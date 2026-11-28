@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { CocosRenderModelRenderer, parseColorLiteral } from '../../src/adapters/cocos/cocos-renderer.js';
+import { CocosRenderModelRenderer, createColorFactory, parseColorLiteral } from '../../src/adapters/cocos/cocos-renderer.js';
 import { PooledLabelSource } from '../../src/adapters/cocos/label-pool.js';
 import { Viewport } from '../../src/core/render/viewport.js';
 import { RenderModelBuilder } from '../../src/core/render/render-model.js';
@@ -88,17 +89,7 @@ function fakeLabels(measure?: (text: string, fontSize: number) => number) {
 }
 
 // BD-50 判例：mock 必须走与宿主同一条解析（parseColorLiteral），不得再手抄 hex-only 缺陷实现。
-const colors = {
-  fromHex: (hex: string, alpha = 1) => {
-    const c = parseColorLiteral(hex);
-    return {
-      r: c.r,
-      g: c.g,
-      b: c.b,
-      a: Math.round(Math.min(1, Math.max(0, c.a * alpha)) * 255),
-    };
-  },
-};
+const colors = createColorFactory((r, g, b, a) => ({ r, g, b, a }));
 
 function makeSetup(measure?: (text: string, fontSize: number) => number) {
   const { g, calls } = fakeGraphics();
@@ -364,6 +355,24 @@ describe('CocosRenderModelRenderer', () => {
     expect(bad).toEqual({ r: 0, g: 0, b: 0, a: 1 }); // 与旧行为一致的黑底兜底，但绝不再 NaN
   });
 
+  it('颜色工厂按色串与量化后的 alpha 缓存，同一档复用同一实例', () => {
+    let created = 0;
+    const f = createColorFactory((r, g, b, a) => {
+      created += 1;
+      return { r, g, b, a };
+    });
+    const first = f.fromHex('#FFD23F', 0.501);
+    expect(first).toEqual({ r: 255, g: 210, b: 63, a: Math.round(0.501 * 255) });
+    expect(f.fromHex('#FFD23F', 0.502), '同一 8-bit alpha 档应复用').toBe(first);
+    expect(created).toBe(1);
+    expect(f.fromHex('rgba(255,255,255,0.5)', 0.5)).toEqual({
+      r: 255, g: 255, b: 255, a: Math.round(0.25 * 255),
+    });
+    expect(created).toBe(2);
+    for (let i = 0; i <= 1000; i += 1) f.fromHex('#fff', i / 1000);
+    expect(created, 'alpha 必须量化到 8-bit，缓存不能随浮点帧数无界增长').toBeLessThanOrEqual(258);
+  });
+
   // ── G3 可测半（WXG-T-077）：`_anchorForText` 消费宿主注入的实测宽度 ──
   it('nudges left/right text by the host-measured width, symmetrically (G3)', () => {
     // 注入一个与 0.55 不同斜率的测量出口；若渲染器真消费它，偏移应与降级值不同。
@@ -400,6 +409,43 @@ describe('CocosRenderModelRenderer', () => {
     expect(created[0]!.x).toBeCloseTo(10 + estHalf - 100);
     // 与实测路径（10+24-100=-66）不同，证明两分支选型正确。
     expect(created[0]!.x).not.toBeCloseTo(10 + 24 - 100);
+  });
+
+  // ── `[WXG-T-1118]` 文本通道：居中不测宽、同文本同字号按 label 缓存 ──
+  it('居中文字不测宽（偏移恒 0，测量是死计算）', () => {
+    const seen: string[] = [];
+    const { renderer, created } = makeSetup((t, s) => {
+      seen.push(`${t}@${s}`);
+      return t.length * s * 0.6;
+    });
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.text(100, 30, 'ABCD', { fill: '#fff', font: '20px sans', align: 'center' });
+    renderer.draw(b.end());
+    expect(seen).toEqual([]);
+    expect(created[0]!.x).toBeCloseTo(100 - 100); // x 原样（只做居中换算）
+  });
+
+  it('同文本同字号跨帧只问宿主一次（缓存），文本变才重测', () => {
+    const seen: string[] = [];
+    const { renderer, created } = makeSetup((t, s) => {
+      seen.push(`${t}@${s}`);
+      return t.length * s * 0.6;
+    });
+    const draw = (label: string) => {
+      const b = new RenderModelBuilder(200, 400);
+      b.begin();
+      b.text(10, 30, label, { fill: '#fff', font: '20px sans', align: 'left' });
+      renderer.draw(b.end());
+    };
+    draw('ABCD');
+    draw('ABCD'); // 同标签复用同一池位 ⇒ 命中缓存，不再回问宿主
+    expect(seen).toEqual(['ABCD@20']);
+    // 缓存命中不影响版式：两帧锚点一致。
+    const half = (4 * 20 * 0.6) / 2;
+    expect(created[0]!.x).toBeCloseTo(10 + half - 100);
+    draw('ABCDE'); // 文本变 ⇒ 重测一次
+    expect(seen).toEqual(['ABCD@20', 'ABCDE@20']);
   });
 });
 
@@ -504,5 +550,262 @@ describe('CocosRenderModelRenderer backGraphics（底图通道）', () => {
     b.rect(0, 0, 10, 10, { fill: '#fff', back: true });
     renderer.draw(b.end());
     expect(calls).toContain('rect(-100,-200,10,10)');
+  });
+});
+
+// `[WXG-T-1122]` tile 之上、珠之下的中间矢量层：抬起影靠它压在珠位图下面，
+// ⛔ 不改 `back`（会被不透明底 tile 吃掉）；carrier off 的宿主仍走主 Graphics。
+describe('CocosRenderModelRenderer tileOverlayGraphics（中间矢量通道）', () => {
+  const frame = () => {
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.polygon([0, 0, 10, 0, 10, 10], { fill: '#000000', overTiles: true });
+    return b.end();
+  };
+  const emptyFrame = () => {
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    return b.end();
+  };
+
+  function make(withCarrier: boolean) {
+    const main = fakeGraphics();
+    const overlay = fakeGraphics();
+    const { source } = fakeLabels();
+    const viewport = new Viewport(200, 400);
+    viewport.resize(200, 400);
+    const renderer = new CocosRenderModelRenderer(main.g, source, colors, viewport, {
+      tileOverlayGraphics: overlay.g,
+      ...(withCarrier ? { blitCarrier: { accept: () => {}, beginFrame: () => {}, endFrame: () => {} } } : {}),
+    });
+    return { mainCalls: main.calls, overlayCalls: overlay.calls, renderer };
+  }
+
+  it('有载体 ⇒ overTiles polygon 落中间层，主层不画', () => {
+    const s = make(true);
+    s.renderer.draw(frame());
+    expect(s.overlayCalls).toContain('moveTo(-100,-200)');
+    expect(s.mainCalls.filter((c) => c.startsWith('moveTo'))).toHaveLength(0);
+  });
+
+  it('抬起结束后中间层清屏一次，随后连续空帧不再重复清屏', () => {
+    const s = make(true);
+    s.renderer.draw(frame());
+    expect(s.overlayCalls.filter((c) => c.startsWith('moveTo'))).toHaveLength(1);
+    s.renderer.draw(emptyFrame());
+    s.renderer.draw(emptyFrame());
+    expect(s.overlayCalls.filter((c) => c === 'clear'), '只在上一帧写过影时清一次').toHaveLength(1);
+    expect(s.overlayCalls.filter((c) => c.startsWith('moveTo')), '空帧不得留下旧影').toHaveLength(1);
+  });
+
+  it('静态守卫：中间层清屏必须由“上一帧写过”标志门控', () => {
+    const src = readFileSync(new URL('../../src/adapters/cocos/cocos-renderer.ts', import.meta.url), 'utf8');
+    expect(src).toContain('if (this._tileOverlayUsed && this._tileOverlay) this._tileOverlay.clear();');
+    expect(src).not.toContain('if (this._blitCarrier && this._tileOverlay) this._tileOverlay.clear();');
+    expect(src).toContain('this._tileOverlayUsed = true;');
+  });
+
+  it('无载体 ⇒ 回落主层（carrier off 逐字节不变）', () => {
+    const s = make(false);
+    s.renderer.draw(frame());
+    expect(s.mainCalls).toContain('moveTo(-100,-200)');
+    expect(s.overlayCalls.filter((c) => c.startsWith('moveTo'))).toHaveLength(0);
+  });
+});
+
+// ── WXG-T-1112：载体帧边界 beginFrame / endFrame 配对 ────────────────────────
+describe('CocosRenderModelRenderer 载体 endFrame', () => {
+  function makeWithCarrier() {
+    const { g } = fakeGraphics();
+    const { source } = fakeLabels();
+    const viewport = new Viewport(200, 400);
+    const events: string[] = [];
+    const renderer = new CocosRenderModelRenderer(g, source, colors, viewport, {
+      blitCarrier: {
+        accept: () => { events.push('accept'); },
+        beginFrame: () => { events.push('begin'); },
+        endFrame: () => { events.push('end'); },
+      },
+    });
+    return { renderer, events };
+  }
+
+  it('一次 draw 恰好 begin→accept→end 各按序一次（差分复用契约）', () => {
+    const { renderer, events } = makeWithCarrier();
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.rect(0, 0, 10, 10, { fill: '#fff' });
+    b.blit('tex', 0, 0, 10, 10);
+    b.blit('tex', 5, 0, 10, 10);
+    renderer.draw(b.end());
+    expect(events).toEqual(['begin', 'accept', 'accept', 'end']);
+    // 再来一帧：begin 重置 → end 收尾，事件序列同形（载体据此外推差分）。
+    const b2 = new RenderModelBuilder(200, 400);
+    b2.begin();
+    renderer.draw(b2.end());
+    expect(events.slice(4)).toEqual(['begin', 'end']);
+  });
+
+  it('载体未实现 endFrame ⇒ draw 末尾零调用（可选契约，旧行为逐字节不变）', () => {
+    const { g } = fakeGraphics();
+    const { source } = fakeLabels();
+    const viewport = new Viewport(200, 400);
+    const events: string[] = [];
+    const renderer = new CocosRenderModelRenderer(g, source, colors, viewport, {
+      blitCarrier: { accept: () => { events.push('accept'); } },
+    });
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    renderer.draw(b.end());
+    expect(events).toEqual([]);
+  });
+});
+
+// ── WXG-T-1111：分段计时探针（矢量 / 位图 / 文字 / 其余）────────────────────
+describe('CocosRenderModelRenderer 分段计时', () => {
+  function setup() {
+    let t = 0;
+    let reads = 0;
+    const clock = (): number => {
+      reads += 1;
+      t += 2; // 每次读表前进 2 ms ⇒ 每条命令的耗时恰好 2 ms（可机检）
+      return t;
+    };
+    const { g } = fakeGraphics();
+    const { source } = fakeLabels();
+    const viewport = new Viewport(200, 400);
+    const accepted: string[] = [];
+    const renderer = new CocosRenderModelRenderer(g, source, colors, viewport, {
+      clock,
+      blitCarrier: { accept: () => { accepted.push('blit'); } },
+    });
+    return { renderer, reads: () => reads, accepted };
+  }
+
+  it('未开 measureBreakdown ⇒ clock 一次都不读，分段全 0（release 零开销）', () => {
+    const { renderer, reads } = setup();
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.rect(0, 0, 10, 10, { fill: '#fff' });
+    renderer.draw(b.end());
+    expect(reads()).toBe(0);
+    expect(renderer.lastBreakdown).toMatchObject({
+      vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0,
+      vectorCalls: 0, blitCalls: 0, textCalls: 0,
+    });
+  });
+
+  it('开后逐命令归类，四段之和 = 帧内卡表总量；下一帧重置', () => {
+    const { renderer, reads, accepted } = setup();
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.beginContainer('probe');
+    b.rect(0, 0, 10, 10, { fill: '#fff', stroke: '#000' });
+    b.text(1, 2, 'x', { fill: '#fff' });
+    b.blit('tex', 0, 0, 10, 10);
+    b.endContainer();
+    const model = b.end();
+
+    renderer.measureBreakdown = true;
+    renderer.draw(model);
+    const before = reads();
+    const d = renderer.lastBreakdown;
+    // 帧首 1 对 + 5 条命令各 1 对 + 帧尾 1 对（`[WXG-T-1125]` 帧尾也计时）= 14 次读表；
+    // 每对 2 ms。容器 / 容器尾 / 帧首 / 帧尾四条都归「余」。
+    expect(before).toBe(14);
+    expect(d).toMatchObject({
+      vectorMs: 2, blitMs: 2, textMs: 2, scopeMs: 8,
+      vectorCalls: 1, blitCalls: 1, textCalls: 1,
+    });
+    expect(d.vectorMs + d.blitMs + d.textMs + d.scopeMs).toBe(14);
+    expect(accepted).toEqual(['blit']);
+
+    // 同一对象逐帧覆写，不累积、不新建。
+    const same = renderer.lastBreakdown;
+    renderer.draw(model);
+    expect(renderer.lastBreakdown).toBe(same);
+    expect(renderer.lastBreakdown).toMatchObject({ vectorMs: 2, scopeMs: 8 });
+  });
+});
+
+// `[WXG-T-1115]` Outline 静态层冻结协议：几何签名（back polygon 顶点/色哈希）相同 ⇒
+// 不清屏、不重画，只把节点平移 `model.backPan`（引擎 setPosition 无等值短路 ⇒
+// 渲染器自行等值门控）；签名变 ⇒ 解冻清屏重画一次。back 的 rect/line 冻结帧照画。
+describe('CocosRenderModelRenderer Outline 静态层（WXG-T-1115）', () => {
+  // viewport 200×400、居中原点 ⇒ ox=-100, oy=-200。
+  function makeOutlineSetup() {
+    const { g, calls } = fakeGraphics();
+    const { source } = fakeLabels();
+    const outlineRec = fakeGraphics();
+    const positions: string[] = [];
+    const outline = {
+      ...outlineRec.g,
+      node: { setPosition: (x: number, y: number, z?: number) => positions.push(`(${x},${y},${z ?? 0})`) },
+    };
+    const viewport = new Viewport(200, 400);
+    viewport.resize(200, 400);
+    const renderer = new CocosRenderModelRenderer(g, source, colors, viewport, { outlineGraphics: outline });
+    return { g, calls, outlineCalls: outlineRec.calls, positions, renderer };
+  }
+
+  /** 一帧：一个 back polygon（可选 pan / 可选几何变体）。 */
+  const frame = (pan: { x: number; y: number } | undefined, yBottom = 120) => {
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    if (pan) b.setBackPan(pan.x, pan.y);
+    b.polygon([10, 100, 30, 100, 30, yBottom, 10, yBottom], { fill: '#111111', back: true });
+    return b.end();
+  };
+
+  const clears = (cs: readonly string[]): number => cs.filter((c) => c === 'clear').length;
+  const polys = (cs: readonly string[]): number => cs.filter((c) => c.startsWith('moveTo')).length;
+
+  it('首帧重建；同几何换 pan ⇒ 冻结只平移节点；同 pan ⇒ 全免', () => {
+    const s = makeOutlineSetup();
+    s.renderer.draw(frame({ x: 0, y: 0 }));
+    expect(s.outlineCalls).toContain('clear');
+    expect(polys(s.outlineCalls)).toBe(1);
+    // `[WXG-T-1116]` 顶点发**原始设计坐标**：居中偏移（ox/oy）只由节点位承担一次。
+    // 两边都加 = 偏移算两遍 ⇒ 真机描边整层画到左下（本行即防复发的钉子）。
+    expect(s.outlineCalls).toContain('moveTo(10,100)');
+    expect(s.outlineCalls).not.toContain('moveTo(-90,-100)');
+    expect(s.positions).toEqual(['(-100,-200,0)']);
+
+    s.renderer.draw(frame({ x: 5, y: 0 }));
+    expect(clears(s.outlineCalls)).toBe(1); // 不清屏
+    expect(polys(s.outlineCalls)).toBe(1); // 不重画
+    expect(s.positions).toEqual(['(-100,-200,0)', '(-95,-200,0)']);
+
+    s.renderer.draw(frame({ x: 5, y: 0 }));
+    expect(clears(s.outlineCalls)).toBe(1); // 同 pan：连节点位都不动
+    expect(s.positions).toHaveLength(2);
+  });
+
+  it('几何变 ⇒ 解冻重建；无 backPan 的帧（菜单）走清屏路径且节点位回落 ox/oy', () => {
+    const s = makeOutlineSetup();
+    s.renderer.draw(frame({ x: 3, y: 4 }));
+    s.renderer.draw(frame({ x: 3, y: 4 }, 130)); // 顶点变 ⇒ 签名变 ⇒ 重建
+    expect(clears(s.outlineCalls)).toBe(2);
+    expect(polys(s.outlineCalls)).toBe(2);
+    expect(s.positions).toEqual(['(-97,-196,0)', '(-97,-196,0)']); // 重建帧重落同位
+
+    s.renderer.draw(frame(undefined)); // 菜单帧：无 backPan、无 back poly ⇒ 清屏 + 回 (ox,oy)
+    expect(clears(s.outlineCalls)).toBe(3);
+    expect(s.positions).toEqual(['(-97,-196,0)', '(-97,-196,0)', '(-100,-200,0)']);
+  });
+
+  it('冻结帧里 back 的 rect/line 照画（回落主 Graphics，屏幕空间不随 pan）', () => {
+    const s = makeOutlineSetup();
+    s.renderer.draw(frame({ x: 0, y: 0 }));
+    const mainBefore = s.calls.length;
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.setBackPan(0, 0);
+    b.polygon([10, 100, 30, 100, 30, 120, 10, 120], { fill: '#111111', back: true }); // 同几何 ⇒ 冻结跳画
+    b.rect(0, 0, 10, 10, { fill: '#222222', back: true }); // 屏幕 space 面板底：照画
+    s.renderer.draw(b.end());
+    expect(clears(s.outlineCalls)).toBe(1); // outline 不清屏
+    expect(s.calls.length).toBeGreaterThan(mainBefore); // rect 落主 Graphics
+    expect(s.calls).toContain('rect(-100,-200,10,10)');
   });
 });

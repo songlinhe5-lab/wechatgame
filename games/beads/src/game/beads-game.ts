@@ -50,6 +50,7 @@ import {
   SaveManager,
   StateMachine,
   type AudioVoices,
+  type DrawCostReading,
   type GameServices,
   type RankBoard,
 } from '@wxgame/framework';
@@ -120,6 +121,9 @@ import {
   type BeadsSave,
 } from './save-schema.js';
 import type { BeadsPalette } from '../view/palette.js'; // WXG-T-420 T9：只取类型作字段面，渲染绑定已上移
+import { dbgChipAt, perfPanelHit } from '../config/perf-panel.js'; // `[WXG-T-1116/1119]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）
+import { PERF_UI_REFRESH_FRAMES } from '../config/perf-panel.js'; // `[WXG-T-1120]` 覆层数值降频周期
+import { DBG_CAP_30, DBG_CHIP_BITS } from '../config/debug-flags.js'; // `[WXG-T-1119]` 归因位（视图只读同一张表）
 // **EP12-S8**：整套皮肤的注册真源（注册序即循环序；`DEFAULT_SKIN_ID` = 默认肤，⛔ 不另写字面量）。
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
 import type { UiDebugState } from '../ui/ui-host.js';
@@ -499,6 +503,24 @@ export class BeadsGame {
   private _debugOutlines = false;
   /** DEBUG：帧耗时 EMA（ms，α=0.1）；覆层关闭不更新、恒 0，view 派生 fps。 */
   private _frameMs = 0;
+  /**
+   * `[WXG-T-1116]` 性能面板展开态（运行时内存态，⛔ 不入 settings 存档）：
+   * **默认收起**，点面板矩形切换。重开 debugInfo / 重启游戏都回到收起。
+   */
+  private _debugExpanded = false;
+  /**
+   * `[WXG-T-1119]` 性能归因开关位掩码（`config/debug-flags.ts`；⛔ 不入存档）。
+   * 只由覆层 chip 点击翻转；`debugInfo` 关掉即清零并复位帧率上限。
+   */
+  private _debugFlags = 0;
+  /** `[WXG-T-1116]` 上一帧 `debugState` 投影的分段 / 探针行在场标记（tap 命中矩形同源用）。 */
+  private _dbgSegmented = false;
+  private _dbgProbed = false;
+  /**
+   * `[WXG-T-1120]` 覆层数值降频投影的帧计数（见 `debugState` 与 `PERF_UI_REFRESH_FRAMES`）。
+   * ⛔ 不入存档、不参与玩法；覆层关时不推进。
+   */
+  private _uiTick = 0;
   /** 暂停面板「回主菜单」回调（options.onMenuRequest；无 shell 时 undefined）。 */
   private readonly _onMenuRequest?: () => void;
   /** 新局开局体力闸门（options.canStartRun；无 shell 时 undefined ⇒ 不设门）。 */
@@ -645,6 +667,8 @@ export class BeadsGame {
       get sprintBestScore() { return self._sprintBestScore; },
       get isNewBest() { return self._isNewBest; },
       get debugOutlines() { return self._debugOutlines; },
+      // `[WXG-T-1119]` 双保险：即使 `_debugFlags` 因故残留，覆层关掉时快照也恒 0（release 零分支）。
+      get debugFlags() { return self._settings.values.debugInfo ? self._debugFlags : 0; },
       get frameMs() { return self._frameMs; },
       get hudDy() { return self._hudDy(); },
       get safeTop() { return self._safeTop; },
@@ -1141,6 +1165,18 @@ export class BeadsGame {
   }
 
   /**
+   * `[WXG-T-1122]` 拖动窗口逐帧成本读取（供壳累积拖动期均值，抬手后钉在覆层三行上）。
+   *
+   * 两处与 `debugState` 同一口径：① 覆层关 ⇒ 返回 `null` 且**一个字段都不读**
+   * （`readDrawCost()` 会打开 App 的逐帧计时分支，见 `debugState` 的告警）；
+   * ② 未接线宿主 ⇒ `null`，调用方据此跳过累积（面板照旧不画那几行）。
+   */
+  readCostForDrag(): DrawCostReading | null {
+    if (!this._settings.values.debugInfo) return null;
+    return this._services?.readDrawCost?.() ?? null;
+  }
+
+  /**
    * 调试层数据投影（UI-25 / UI-50）：文案与开关的**唯一出处**，由 `UiRoot` 的宿主
    * 实现逐帧调用（旧的 `drawDebugLayer` 直调已在 UI-50 退役）。写入调用方对象并返回，
    * 热路径零分配。
@@ -1148,12 +1184,78 @@ export class BeadsGame {
   debugState(out: UiDebugState, onMenu = false): UiDebugState {
     const s = this._snapshot;
     out.enabled = this._settings.values.debugInfo;
-    out.frameMs = this._frameMs;
+    // `[WXG-T-1120]` 数值段**降频**投影（覆层自身 5.7ms 的根因，见 `PERF_UI_REFRESH_FRAMES`）：
+    // 覆层关 ⇒ 每帧都清 0（必须立刻归零，不能等窗口）；覆层开 ⇒ 每 N 帧才采纳一次 EMA。
+    // 窗口内复用同一批数字 ⇒ 覆层拼出的字符串逐字不变 ⇒ 池化 label 脏门全命中（0 次重排）。
+    const refresh = out.enabled && this._uiTick++ % PERF_UI_REFRESH_FRAMES === 0;
+    if (refresh) {
+      out.frameMs = this._frameMs;
+      // `[WXG-T-1110]` 绘制成本由 App 在 `onRender` 里量（游戏量不到宿主几何重建那段）；
+      // 读的是**上一渲染帧**的 EMA —— 覆层晚一帧不影响判定，但能直接分开「帧变慢」
+      // 与「我们画得慢」。未接线 / 首帧前 ⇒ drawMs = 0，覆层不出这一行。
+      // ⚠ **必须只在覆层开着时才读**：`readDrawCost()` 会打开 App 的逐帧计时/计数分支，
+      //   release 路径读一次就关不回去了（关掉的腿走下面的清零分支，一个字段都不读）。
+      const cost = this._services?.readDrawCost?.();
+      out.drawMs = cost ? cost.drawMs : 0;
+      out.paintCalls = cost ? cost.paintCalls : 0;
+      out.commands = cost ? cost.commands : 0;
+      // `[WXG-T-1111]` 逐字段拷进复用对象（零分配）；宿主未回投时清成全 0。
+      const b = out.breakdown;
+      const src = cost?.breakdown;
+      b.vectorMs = src ? src.vectorMs : 0;
+      b.blitMs = src ? src.blitMs : 0;
+      b.textMs = src ? src.textMs : 0;
+      b.scopeMs = src ? src.scopeMs : 0;
+      b.vectorCalls = src ? src.vectorCalls : 0;
+      b.blitCalls = src ? src.blitCalls : 0;
+      b.textCalls = src ? src.textCalls : 0;
+      // `[WXG-T-1113]` tick 段 / 引擎渲染段 EMA（未接线 / 未量过时为 0，覆层不画探针行）。
+      out.tickMs = cost ? cost.tickMs : 0;
+      out.engineDrawMs = cost ? cost.engineDrawMs : 0;
+      // `[WXG-T-1114]` 帧间空档 EMA（GPU/present 反压 / 调度推迟的指纹）。
+      out.idleMs = cost ? cost.idleMs : 0;
+    } else if (!out.enabled) {
+      out.frameMs = 0;
+      out.drawMs = 0;
+      out.paintCalls = 0;
+      out.commands = 0;
+      out.tickMs = 0;
+      out.engineDrawMs = 0;
+      out.idleMs = 0;
+      const b = out.breakdown;
+      b.vectorMs = 0; b.blitMs = 0; b.textMs = 0; b.scopeMs = 0;
+      b.vectorCalls = 0; b.blitCalls = 0; b.textCalls = 0;
+    }
     out.phase = onMenu ? 'menu' : s.phase;
     out.level = onMenu ? '' : s.mode === 'sprint' ? '冲刺' : `L${s.levelIndex + 1}`;
     // [WXG-T-1101] 权威盘面珠数：数变 ⇒ 查逻辑/守恒；数不变但视觉缺珠 ⇒ 查渲染/宿主载体（K-095/K-216）。
     out.detail = onMenu ? '' : `pitch ${s.gridPitch.toFixed(1)} · LOD ${s.beadLodLayers} · beads ${this._grid.filledCount}`;
+    // `[WXG-T-1116]` 展开态随帧投影；tap 命中矩形要与绘制同行数 ⇒ 顺带记下行是否存在标记。
+    out.expanded = this._debugExpanded;
+    // `[WXG-T-1119]` 归因 chip 的选中态（chip 行随 `expanded` 一起出现；关覆层时清零）。
+    out.debugFlags = out.enabled ? this._debugFlags : 0;
+    this._dbgSegmented = out.enabled && out.drawMs > 0
+      && out.breakdown.vectorMs + out.breakdown.blitMs + out.breakdown.textMs + out.breakdown.scopeMs > 0;
+    this._dbgProbed = out.enabled && (out.tickMs > 0 || out.engineDrawMs > 0);
     return out;
+  }
+
+  /**
+   * `[WXG-T-1116]` 调试面板点击：开关关 ⇒ 不判定（返回 false，零开销）；面板矩形内
+   * ⇒ 切换展开/收起并**吞掉**本次点击（调用方不得再派发）。命中矩形与绘制同源
+   * （`perfPanelHit`，行数公式同一出处）⇒ 「画在哪、点哪生效」永不脱节。
+   */
+  tapDebugPanel(x: number, y: number): boolean {
+    if (!this._settings.values.debugInfo) return false;
+    const designH = liveDesignHeight();
+    if (!perfPanelHit(x, y, designH, this._dbgSegmented, this._dbgProbed, this._debugExpanded)) return false;
+    // `[WXG-T-1119]` 展开态最下一行是 4 个归因 chip：命中即翻转该位并吞掉点击（面板保持展开）。
+    if (this._debugExpanded) {
+        const chip = dbgChipAt(x, y, designH, this._dbgSegmented, this._dbgProbed);
+        if (chip >= 0) return this.toggleDebugFlag(DBG_CHIP_BITS[chip]!);
+    }
+    this._debugExpanded = !this._debugExpanded;
+    return true;
   }
 
   /**
@@ -2545,6 +2647,12 @@ export class BeadsGame {
 
   private _routeTap(x: number, y: number): void {
     this._consumedTap = false;
+    // `[WXG-T-1116]` 调试面板 = 恒置顶层 UI（`UI_DEBUG_SCOPE` 容器画在一切路由之上）：
+    // tap 最前判定，命中即切换展开并吞掉——不漏给榜面 / 购买弹窗 / HUD / 棋盘。
+    if (this.tapDebugPanel(x, y)) {
+      this._consumedTap = true;
+      return;
+    }
     // 好友榜面板 = 模态（ADR-0035 §5.2 S-3）：可见期吞掉一切其它点击，只派发面板按钮。
     if (this._rankPanel.visible) {
       this._consumedTap = true;
@@ -3224,7 +3332,25 @@ export class BeadsGame {
   setDebugInfo(on: boolean): void {
     if (this._settings.values.debugInfo === on) return;
     this._frameMs = 0; // 重开时从首帧实测值重新起步，不读旧 EMA
+    this._uiTick = 0; // `[WXG-T-1120]` 重开 ⇒ 下一次投影立刻刷新读数（不等降频窗口）
+    // `[WXG-T-1119]` 关覆层 ⇒ 归因开关一并清零 + 帧率上限复位（否则限帧 30 会留在正式玩法里）。
+    this._debugFlags = 0;
+    this._services?.setPreferredFps?.(60);
     this._settings.setDebugInfo(on);
+  }
+
+  /**
+   * `[WXG-T-1119]` 翻转一个性能归因位（覆层 chip 点击的唯一入口）。
+   *
+   * 覆层没开 ⇒ 早退 `false`（调用方照常派发 tap）；翻转成功 ⇒ `true`，调用方须**吞掉**本次点击。
+   * `DBG_CAP_30` 是唯一有副作用的位：直接调平台 `setPreferredFps`（关掉回 60），
+   * 用于验证「稳定 30fps 这条腿」能把「空」压掉多少。⛔ 不碰渲染管线、不持久化。
+   */
+  toggleDebugFlag(bit: number): boolean {
+    if (!this._settings.values.debugInfo) return false;
+    this._debugFlags ^= bit;
+    this._services?.setPreferredFps?.((this._debugFlags & DBG_CAP_30) !== 0 ? 30 : 60);
+    return true;
   }
 
   /**

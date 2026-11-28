@@ -23,6 +23,8 @@ import {
   _decorator,
   Color,
   Component,
+  director,
+  Director,
   Graphics,
   HorizontalTextAlignment,
   input as ccInput,
@@ -39,7 +41,7 @@ import {
 import { App } from '../../compose/app';
 import type { Game } from '../../core/game/game';
 import { armMotionProbe } from '../../core/performance/performance';
-import { CocosRenderModelRenderer, parseColorLiteral } from './cocos-renderer';
+import { CocosRenderModelRenderer, createColorFactory } from './cocos-renderer';
 import type { CocosBlitCarrierLike, CocosClipHostLike } from './cocos-renderer';
 import { CocosInputBridge } from './input-bridge';
 import { CocosLoopBridge } from './loop-bridge';
@@ -72,9 +74,34 @@ export class Bootstrap extends Component {
 
   private _app: App | null = null;
   private _loop: CocosLoopBridge | null = null;
+  /**
+   * `[WXG-T-1113]` 引擎渲染段卡表的起点（`platform.now()`；`0` = 无进行中的卡表）。
+   * 引擎 render 相位在我们的 update（tick）之后 —— 帧间隔里 `tickMs` 之外的那段
+   * （batcher 提交 + mesh 上传 + present）就落在这里。
+   */
+  private _engineDrawT0 = 0;
+  private _onEngineBeforeDraw = (): void => {
+    const app = this._app;
+    if (!app || !app.drawCostWanted) return;
+    this._engineDrawT0 = app.platform.now();
+  };
+  private _onEngineAfterDraw = (): void => {
+    if (this._engineDrawT0 <= 0) return;
+    const app = this._app;
+    if (!app) return;
+    const end = app.platform.now();
+    app.reportEngineDrawMs(end - this._engineDrawT0);
+    // `[WXG-T-1114]` 引擎渲染终点墙钟：下一帧 tick 起点据此算空档 idleMs。
+    app.noteEngineDrawEnd(end);
+    this._engineDrawT0 = 0;
+  };
   private _graphics: Graphics | null = null;
   /** `[WXG-T-256]` 底图提交体（`model.background` 的全屏 rect），恒在珠下。 */
   private _back: Graphics | null = null;
+  /** `[WXG-T-1115]` Outline 静态层（盘面剪影描边），Background 之上、BlitLayer 之下。 */
+  private _outline: Graphics | null = null;
+  /** `[WXG-T-1122]` 抬起影矢量层：BlitTiles 之上、BlitAtlas 之下。 */
+  private _tileOverlay: Graphics | null = null;
   /** `[WXG-T-256]` blit 载体层（珠）：夹在底图与矢量 UI 之间。 */
   private _blitLayer: Node | null = null;
   /** `[WXG-T-271 / ADR-0031]` UI 位图层：夹在矢量 UI 与 `Labels` 之间（全彩静态位图专用）。 */
@@ -176,7 +203,12 @@ export class Bootstrap extends Component {
     });
 
     app.onRender = (model) => {
-      this._renderer?.draw(model);
+      const renderer = this._renderer;
+      if (!renderer) return;
+      // `[WXG-T-1111]` 分段探针只在有人读绘制成本时开；⛔ release 零计时开销。
+      renderer.measureBreakdown = app.drawCostWanted;
+      renderer.draw(model);
+      if (app.drawCostWanted) app.reportDrawBreakdown(renderer.lastBreakdown);
     };
 
     // `[WXG-T-1077]` 运动节奏取样（真机 / 开发者工具侧）。⚠ 本层拿不到棋盘相机
@@ -202,6 +234,10 @@ export class Bootstrap extends Component {
     };
 
     this._app = app;
+    // `[WXG-T-1113]` 引擎渲染段探针：按 `drawCostWanted` 门控，release 一次时钟都不读；
+    // onDestroy 对称 off（Director 是引擎单例，不随节点销毁自动解绑）。
+    director.on(Director.EVENT_BEFORE_DRAW, this._onEngineBeforeDraw, this);
+    director.on(Director.EVENT_AFTER_DRAW, this._onEngineAfterDraw, this);
     // 动态高：GameRoot 尺寸跟上实际设计高（构造基准档下为恒等操作）。
     this._root?.getComponent(UITransform)?.setContentSize(app.viewport.designWidth, app.viewport.designHeight);
     this._bindRenderer();
@@ -209,7 +245,13 @@ export class Bootstrap extends Component {
     // [WXG-T-1005] 等 blit carrier warmup resolve —— 菜单第一帧才能有 menuBitmapResolver，
     // 招牌/CTA/背景直接走位图（不闪 v1 矢量腿）。无 warmup 时立即通过。
     await (this._warmupPromise ?? Promise.resolve());
-    this._loop = new CocosLoopBridge(app, this);
+    this._loop = new CocosLoopBridge(
+      app,
+      this,
+      undefined,
+      // `[WXG-T-1113]` tick 段卡表（loop-bridge 内部再按 drawCostWanted 门控）。
+      () => app.platform.now(),
+    );
     this._loop.start();
     // Must run AFTER the loop starts: CocosLoopBridge.start() calls
     // App.startHostDriven() (WXG-T-122), which re-fits the viewport to
@@ -273,6 +315,9 @@ export class Bootstrap extends Component {
       target?.call(globalThis, 'resize', this._onWindowResize);
       this._resizeBound = false;
     }
+    // `[WXG-T-1113]` 引擎渲染段探针对称解绑。
+    director.off(Director.EVENT_BEFORE_DRAW, this._onEngineBeforeDraw, this);
+    director.off(Director.EVENT_AFTER_DRAW, this._onEngineAfterDraw, this);
     this._loop?.stop();
     this._app?.dispose();
     this._app = null;
@@ -295,9 +340,22 @@ export class Bootstrap extends Component {
     root.addChild(backNode);
     this._back = backNode.addComponent(Graphics);
 
+    // `[WXG-T-1115]` Outline 静态层：盘面剪影描边（back polygon）的专属提交体，
+    // 位于 Background 之上、BlitLayer 之下（= 旧 back polygon 的观感层序）。
+    // 冻结协议见 `CocosRendererOptions.outlineGraphics`：几何不变时只平移本节点。
+    const outlineNode = new Node('BoardOutline');
+    root.addChild(outlineNode);
+    this._outline = outlineNode.addComponent(Graphics);
+
     const blitLayer = new Node('BlitLayer');
     root.addChild(blitLayer);
     this._blitLayer = blitLayer;
+
+    // `[WXG-T-1122]` 抬起影专用矢量层：先建 ⇒ 宿主的 `BlitTiles` 随后钉到首位、
+    // `BlitAtlas` 再追加，层序一次固定为 tile → 影 → 珠；热路径零兄弟重排。
+    const tileOverlayNode = new Node('BlitShadow');
+    blitLayer.addChild(tileOverlayNode);
+    this._tileOverlay = tileOverlayNode.addComponent(Graphics);
 
     const graphicsNode = new Node('Graphics');
     root.addChild(graphicsNode);
@@ -483,16 +541,8 @@ export class Bootstrap extends Component {
     this._renderer = new CocosRenderModelRenderer(
       this._graphics,
       this._labels,
-      {
-        fromHex: (hex, alpha = 1) => {
-          // BD-50（WXG-T-156）：改走 parseColorLiteral——旧 parseHex 只识 #hex，
-          // 视图层 withAlpha() 的 `rgba(…)` 串被 parseInt 吐 NaN ⇒ 静默画成不透明纯黑
-          // （裁定②彩带「Cocos 未渲染」真因）。嵌入 α 与命令级 alpha 相乘，对齐 canvas2d。
-          const c = parseColorLiteral(hex);
-          const a = Math.min(1, Math.max(0, c.a * alpha));
-          return new Color(c.r, c.g, c.b, Math.round(a * 255));
-        },
-      },
+      // `[WXG-T-1122]` 解析与缓存走可测同源实现；宿主只保留引擎 Color 构造器。
+      createColorFactory((r, g, b, a) => new Color(r, g, b, a)),
       this._app.viewport,
       {
         // WXG-T-132 / ADR-0014：整屏缩放宿主 = GameRoot 节点缩放。
@@ -524,9 +574,15 @@ export class Bootstrap extends Component {
         clipHost: this._menuClip?.host,
         // [WXG-T-256] 底图提交体：没注入的宿主（breakout 等）行为零变更。
         backGraphics: this._back ?? undefined,
+        // `[WXG-T-1115]` Outline 静态层：盘面剪影描边几何不变时只平移节点（省 GPU 顶点提交）。
+        outlineGraphics: this._outline ?? undefined,
+        // `[WXG-T-1122]` 抬起影：底 tile 之上、珠 blit 之下（carrier off 时自然不被消费）。
+        tileOverlayGraphics: this._tileOverlay ?? undefined,
         // `[UI-60 P1 / ADR-0033 DEC-3]` 容器 × 段层树：视图发 `beginContainer` 才落层，
         // 不发则四 kind 静默忽略 ⇒ 未接线视图（breakout）与旧行为逐字节一致。
         scopeHost: this._scopes ?? undefined,
+        // `[WXG-T-1111]` 分段计时表：宿主平台自带 perf.now / Date.now 兜底。
+        clock: () => this._app?.platform.now() ?? 0,
       },
     );
   }

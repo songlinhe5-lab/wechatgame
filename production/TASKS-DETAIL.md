@@ -13429,3 +13429,560 @@ const bw = snap.gridCols * snap.gridPitch, bh = snap.gridRows * snap.gridPitch;
 **判据（`tests/drag-window-probe.test.ts` 5 例，断言走「画出来的字」而非内部字段）**：① 按下（未越阈）仍画常规行 → 越阈后每帧画 `拖动采集中`（第 31 帧读数 = `拖动采集中 31 帧`）→ 抬手画 `拖 平滑 60fps 零步0% 峰17` → 再 600 帧后回到 `pitch …`；② 覆层关闭时这两行一条都不出现；③④⑤ `motionLine` 五种判定词、零步占比取整、空样本不出 `NaN`。
 
 **验证**：beads 全量 **137 文件 / 1678 passed / 2 skipped**；`typecheck`（framework + beads + breakout）绿；`framework:sync` 写入 3、`framework:sync:check` 一致；`check:arch` 绿（先红后修，见上）；`check:size` / `cocos:check` / `check:links` 绿。金样与封箱不受影响（覆层只在 `debugInfo` 开时出图，十态全关）。
+
+**首次真机读数（2026-11-27，用户口述原文：「现在帧率只有30左右，掉帧29fps 零步0% 峰42」）**：面板第一次产出**真**读数——`拖 掉帧 29fps 零步0% 峰42`。
+
+- 折算：中位帧间隔 ≈ 1000/29 ≈ **34.5 ms**（即真机在拖动期只画出约 29–30 帧/秒，不是仪表误差；旧口径在这里会写 60）；
+- `零步0%` 的意义：宿主帧率（30）**低于**固定步率（60）⇒ 每个渲染帧都跑满 2 个固定步、不存在「零步帧」⇒ 可以排除 `refresh-halved`（高刷屏半帧率）与 `accumulator-jitter`（0/2 步循环）两格；
+- `峰42`：窗口内最坏一帧 42 ms（≈ 漏掉一个 30Hz vsync）；
+- 与用户「各种动画都不是很流畅」的自述一致：动画按固定步 1/60 推进、但每帧一次补两步 ⇒ 一切运动实际按 30Hz 呈现。
+
+**尚未定性（⛔ 不许猜，K-225）**：29fps 的成因只剩两格，必须再取一个读数才能分开——
+① **宿主被系统/平台限到 30**（iOS 低电量模式、Android 省电模式、或设备能力）⇒ 与本项目绘制成本无关，代码层只能改「30 帧怎么更好看」（呈现插值）；
+② **本项目每帧绘制超预算**（拖动期一帧 ≈ 1650 条命令 / 496 个多边形 + blit）⇒ 手指按住**不动**时画面无变化、脏帧门跳过重绘，此时如果首行回到 60fps、一动就掉到 30，即坐实此项。
+
+判别动作（无需出包）：开「性能信息」→ 拖动中看首行 ≈30 → **手指按住不动 2 秒**再看首行。回到 60 ⇒ 属 ②；仍 30 ⇒ 属 ①（同时查手机是否开了低电量/省电模式）。
+
+## WXG-T-1110
+
+**性能覆层加绘制成本读数（drawMs + 下笔次数）：把「帧慢」与「我们画得慢」分开** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承用户「查下现在每帧的性能瓶颈，分析解决方案，是否可以做批量处理？」。分析结论：13×12 最坏盘面 2382 条命令 / **3010 次 `fill()/stroke()`**（1870 fill + 1140 stroke），而 `buildRenderModel` 0.50 ms、命令分派 0.15 ms（Mac/Node）——**框架侧不是瓶颈**，几何重建在 Cocos `Graphics` 里同步跑完，这段只有宿主能量到。本单把这段读数送上覆层，作为「要不要上批处理/缓存」的定性前提（`render-perf-device-baseline.md §3.1` 本来就要求「建模段 / flush 段分开记」）。
+
+**做法（框架量、游戏读、零日志通道）**：
+- 计时点只能是 `App._render` 包住 `onRender`（`CocosRenderModelRenderer.draw` 在其中逐图元调 `fill/stroke`）；EMA α=0.1。⛔ 不在游戏层自量——那里拿不到宿主耗时。
+- `paintCalls` 口径 = 像素图元的 `fill` 次数 + `stroke` 次数；`text` / `blit` / 容器与裁切命令**不计**（实测 1860 + 1140 与逐形状蹲点一致；`text` 的 `fill` 不是 `Graphics.fill`）。
+- 下发通道 = `GameServices.readDrawCost?: () => DrawCostReading`（App 恒接线，返回**同一个**对象 ⇒ 热路径零分配）。**没人读就一次表都不读、命令流不扫** ⇒ release 路径零额外开销（首读后才打开统计，代价 = 每帧两次 `platform.now()` + 一遍命令流计数）。
+- 脏帧门跳过的帧**不采样**（那些帧没画，混进 EMA 会把成本摊薄）。
+- 覆层第四行 `绘 X ms · N 次`：四行等距 38、面板 136 → **174**（`dy` −148 → −186）向下长；空行不占槽（菜单腿不会出现空白）；`drawMs = 0`（未接线 / 首帧前）时不出该行。
+
+**判读口径（写进注释，防误读）**：`绘` 与首行 ms **同升** ⇒ 这一帧是我们画慢的（几何/上传），才轮到批处理或缓存腿；`fps` 掉而 `绘` 不变 ⇒ 宿主被限帧/降频/被别处占 CPU，改渲染代码无用。
+
+**判据（新增 8 例：框架 3 / beads 3 / 覆层 2）**：框架 `tests/compose/app.test.ts` 三例——① 首读只开统计（三项全 0）→ 次帧给出 `paintCalls = 2`（rect fill+stroke）且 text/blit/容器不计、`commands = 5`；② `drawMs` 吃 onRender 墙钟差、脏帧门跳过的帧不混进 EMA（SteppingPlatform 每次读表 +4 ms）；③ 每次返回同一对象。beads `tests/perf-frame-clock.test.ts` 三例——宿主有 `readDrawCost` ⇒ 字段原样进 `debugState`；没接线 ⇒ 两项为 0；**覆层关闭时一次都不读 `readDrawCost`**（`UiRoot` 每帧都调 `debugState`，首版无此门会让 release 一开局就打开计时/计数分支，已补回归钉死）。`tests/debug-layer.test.ts` 三例重钉（面板几何、第四行文案与 y 序列、菜单腿不占空槽）。
+
+**验证（2026-11-28 实跑）**：framework 全量 **56 文件 / 616 passed**；beads 全量 **137 文件 / 1683 passed / 2 skipped**（较 T-1109 的 1678 +5）；`typecheck`（framework + beads + breakout）绿；`framework:sync` 写入 8、再同步写入 2，`framework:sync:check` 一致；`check:arch`（1 warning = L1 编辑器产物，常态）/ `check:size` / `check:links` / `check:tasks` 绿；**`pnpm run verify` 24/24 PASS，0 WARN / 0 FAIL**。金样与封箱不受影响（覆层仅在 `debugInfo` 开时出图，十态与封箱均关）；`check:board-seam` 与 `check:frozen-values` 一并绿。
+
+**下一步（设备侧，30 秒）**：暂停面板开「性能信息」→ 回对局拖动读 `绘 X ms · N 次`。判读：`绘 ≥ 12 ms` ⇒ 几何/上传确为主项，走「适配器按画法分组」或「盘面烘焙/图集」；`绘 < 5 ms` 而首行仍 ~30 ⇒ 不是我们画慢的，回到限帧/降频腿（与 T-1109 的判别同源）。⚠️ 本机 `build:cocos` 不会真编译，需在 Cocos Creator 面板重建后才有新读数。
+
+## WXG-T-1111
+
+**绘制成本四段探针：把 22.8 ms 拆成矢量 / 位图 / 文字 / 其余** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1110 落地的首条真机读数（用户原文：`fps 27`、`绘 22.8ms 195次`）。折算：27fps ⇒ 帧间隔 ≈ **37 ms**，`drawMs` 占 **62%** ⇒ 绘制确是主项；但 `paintCalls` 仅 **195**（13×12 满盘矢量实测是 **3010**），差一个数量级 ⇒ **按画法分组减少 fill/stroke 调用这条腿基本被否**：省不了几次调用，成本必在别处（`paintCalls` 不数 blit，也不反映每次下笔的贵贱）。
+
+**三个候选**：① blit 载体 `accept` 里的逐节点属性更新 / 纹理上传；② 少数大面积半透明填充（QA 单 H-FILL 假设，`bufferSubData` 被 GPU 反压阻塞也会记在 onRender 墙钟里）；③ 文字测宽 / Label 更新。三者都能解释「调用少但耗时长」，⛔ 未定性前不再改渲染逻辑。
+
+**做法（分段计时，仍不碰绘制路径）**：
+- `CocosRendererOptions.clock`（宿主注入 `platform.now`）+ `CocosRenderModelRenderer.measureBreakdown` 开关；`draw` 内按命令类别（0 矢量 / 1 位图 / 2 文字 / 3 其余）逐条卡表，帧首段（清屏 / 作用域 beginFrame / 底图 / 变换）单独卡一次。四段之和 = 同帧 `drawMs`。
+- 宿主 `bindings.ts` 按 `App.drawCostWanted` 逐帧开关探针并在 `draw` 后 `app.reportDrawBreakdown(renderer.lastBreakdown)`；逐字段覆写、对象恒定 ⇒ 零分配，release 路径 **clock 一次都不读**。
+- `DrawCostReading` / `UiDebugState` 加 `breakdown` 与 `commands`；覆层第四行改为 `绘 X ms · N笔/M令`，第五行 `矢 … 位 … 文 … 余 … ms`（四段全 0 = 未接线，不画空槽；面板 174 → 212）。⛔ 段值不做 EMA —— 必须与 `drawMs` 同帧才能归因。
+
+**判据（新增 5 例）**：框架 `cocos-renderer.test.ts` 两例——① `measureBreakdown=false` ⇒ clock 零调用、分段全 0；② 打开后 5 条命令（容器 / rect / blit / text / 容器尾）在假表上精确归到 `vectorMs=2 / blitMs=2 / textMs=2 / scopeMs=6`、读表 12 次、条数 1/1/1，下一帧覆写同一对象。`app.test.ts` 一例——分段回投逐字段覆写、嵌套对象不换。`perf-frame-clock.test.ts` 一例断言分段原样进 `debugState`。`debug-layer.test.ts` 两例——第五行文案 / 面板几何 / 行 y 序列，以及全 0 时不画空行。
+
+**验证（2026-11-28 实跑）**：framework 全量 **56 文件 / 619 passed**（+3）；beads 全量 **137 文件 / 1685 passed / 2 skipped**（+2）；`typecheck`（framework + beads + breakout）绿；`framework:sync` 写入 9 / 4、`framework:sync:check` 一致；**`pnpm run verify` 24/24 PASS，0 WARN / 0 FAIL**（含 `check:arch` / `check:size` / `check:tasks` / `check:links` / `cocos:check` / harness:smoke）；金样 / 封箱 / `check:board-seam` / `check:frozen-values` 均绿（覆层关时零指令）。
+
+**下一步（设备侧，30 秒）**：新包开「性能信息」读第五行。`位图` 显著最大 ⇒ 修 blit 载体（节点属性更新 / 纹理上传 / 脏标记）；`矢量` 最大 ⇒ 回到几何重建腿（此时 195 次下笔贵在单次图元，不是次数）；`其余` 最大 ⇒ 查 `scopeHost.beginFrame` / `backGraphics` / 容器切换；`文字` 最大 ⇒ 查 Label 测宽。⚠️ 本机 `build:cocos` 不会真编译，需 Cocos Creator 面板重建。
+
+## WXG-T-1112
+
+**blit 载体差分复用 + 热路径短路：打「位」段 10 ms** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1111 探针的首条分段读数（用户原文：`绘 25ms 195笔/1104令`、`矢 2.0 位 10 文 5 余 5.0ms`）。定性：四段之和 ≈ 22 ms 与 `drawMs` 25 ms 相符（差值为逐命令计时开销）；**「位」10 ms 居首**（40%），矢量段仅 2 ms ⇒ 批量减 fill/stroke 调用与矢量侧优化双双出局。1104 条命令 − ≤195 次下笔 ⇒ 本屏约 **890 条 blit/帧**，全部过 `beads-blit-carrier.accept`。
+
+**四嫌疑证据闭合（T-1111 后的本会话审计，引擎 3.8.8 源码逐条实核）**：
+1. **每帧整池 active 翻转**（`beginFrame` 逐个 `active=false` + `_borrow` `=true`）：引擎 `Node.active` setter 等值才短路 ⇒ 每渲染帧每珠 **2 次完整 onEnable/onDisable 周期**（组件回调 + batcher 重登记）。这同时解释「拖动（每帧重绘）卡、静止不卡（脏帧门跳过）」的形态。
+2. 每条 blit `getChildByName('BlitAtlas')` 线性扫。
+3. `setSiblingIndex` 引擎内每次必跑 `siblings.indexOf(this)`（O(children)，有 `index !== oldIndex` 短路但短路前就扫完）。
+4. 每条 blit 两次 `getComponent`（注释禁令与代码相悖，BD 类登记）。
+**无罪释放**：`setContentSize`（引擎 approx 短路）、`Sprite.type` setter（`!==` 短路）、`spriteFrame`/`trim`（载体已守卫）、`fx` 六读（单属性查表）。
+
+**修法（不碰绘制语义，五刀）**：
+- `CocosBlitCarrierLike` 加可选 **`endFrame()`**（框架 `draw()` 末尾调，未实现 = 旧行为逐字节不变）；载体 `beginFrame` 改**差分复用**：借用恒为顺序前缀（第 i 次借 = 池位 i）⇒ 上帧借过的 `[0, _usedPrev)` 保持 active 直接复用，`endFrame` 只关 `[本帧, 上帧)` 尾段。稳态（拖动期 blit 数恒定）**零翻转**；play→menu 骤减由 endFrame 收尾，残影窗口在同 tick 内闭合（引擎渲染在 tick 后），WXG-T-269 案例同口径闭合。
+- `_atlasNode` 结果缓存（`isValid` 复核）；池位建档时缓存 `UITransform`/`UIOpacity` 引用（`_poolUiT`/`_poolUiO` 平行数组）。
+- `setPosition` 本地等值比较（**引擎 3.8.8 `setPosition` 无等值短路**，每次必走 `invalidateChildren(POSITION)`——源码实核）；`setSiblingIndex` 前置 `getSiblingIndex() !== sib` 比较（O(1) 读缓存位，省引擎内 indexOf）。
+
+**判据（新增 6 例）**：框架 `cocos-renderer.test.ts` 两例——一次 draw 恰好 `begin → accept… → end` 按序各一次、第二帧同形；载体未实现 endFrame ⇒ 零调用。beads 新增 `blit-carrier-reuse.test.ts` 三例静态门（host 顶层 `import 'cc'` 不可导入，同 `blitdbg-switch` 口径）：beginFrame 不再含 `active=false`、accept 热路径零 getComponent、引擎无短路处必须本地守卫。**反向自证**：`git stash` 载体旧源 ⇒ 三例全红，还原即绿。
+
+**验证（2026-11-28 实跑）**：framework 全量 **56 文件 / 621 passed**（+2）；beads 全量 **138 文件 / 1688 passed / 2 skipped**（+3，新增载体静态门文件）；`typecheck`（framework + beads + breakout）绿；`framework:sync` 写入 1 / 1、`framework:sync:check` 一致；**`pnpm run verify` 24/24 PASS，0 WARN / 0 FAIL**；金样 / 封箱 / `check:board-seam` / `check:frozen-values` 均绿（本刀不产像素：只改池位生命周期与守卫，同帧最终提交态与旧实现逐位一致）。beads 版本 1.0.118。
+
+**下一步（设备侧）**：重建出包后再读分段行。预期「位」从 10 ms 降到 2–4 ms（稳态零翻转 + 短路省掉的固定开销）；若「位」仍 >6 ms，下一嫌疑是 `beginFrame` 收尾循环之外的 batcher 层（Sprite 逐帧改 `spriteFrame` 触发合并重建）。**文字段 5 ms 留待下一单**（`measureWidth` 每帧实测 + Label 池借用，候选 = 文本不变跳过测宽 / 池位对齐复用）。⚠️ 需 Cocos Creator 面板重建；本机 `build:cocos` 不会真编译。
+
+## WXG-T-1113
+
+**tick 段 + 引擎渲染段探针：找 48.9 − 19 ≈ 30 ms 帧缺口** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1112 后的真机读数（用户截图：`fps 20 · 48.9 ms / 绘 11.9ms · 195笔/1116令 / 矢 2.0 位 2.0 文 5.0 余 1.0ms`）。定性：位段 10→2.0 ms（载体修复生效），但帧间隔 48.9 ms 与已量段（固定步 + 建模 + 绘 11.9，≈19 ms）之间**缺 ≈30 ms**，形状 = 60 Hz 屏每帧漏 2 个 vsync。缺失段只能落在**引擎渲染相位**（我们的 tick 全在引擎 update 相位，引擎 render 在其后）：batcher 提交 + Graphics mesh 上传（~10 万顶点/帧）+ 890 sprite 合批 + present/GPU 反压。本单把两段缺口量出来。
+
+**实现（全走 `drawCostWanted` 门控，release 一次时钟都不读）**：
+- `CocosLoopBridge` 构造器加可选第 4 形参 **`clock`**（bindings 注入 `app.platform.now()`）：有人读过成本时每次 tick 对 `app.tick` 全程卡表并 `app.reportTickCost(ms)` 回投 ⇒ **`tickMs`**（EMA α=0.1，首样本直写；含固定步 + 建模 + onRender/drawMs）。
+- `bindings.ts` 注册 **`Director.EVENT_BEFORE_DRAW` → `EVENT_AFTER_DRAW`** 卡表，`app.reportEngineDrawMs(ms)` 回投 ⇒ **`engineDrawMs`**（引擎渲染段：batcher / mesh 上传 / present；与 tickMs 相位不重叠 ⇒ 帧 ≈ tick + 引）。onDestroy 对称 off。
+- `DrawCostReading` 加 `tickMs` / `engineDrawMs`（同一只读对象，零分配）；`UiDebugState` 加同名字段；覆层第六行 **`tick X 引 X ms`**（面板随行数 ×38 递增；全 0 = 未接线不画空槽）。
+- 判读口径（写进覆层注释）：`帧 ≈ tick + 引`；`tick` 大 ⇒ 回固定步/建模/onRender（看分段行）；`引` 大 ⇒ 引擎渲染段（mesh 上传 / 合批 / GPU），`tick` 小 `引` 大即坐实缺口归属。
+
+**判据（新增 5 例）**：framework `app.test.ts` 一例（回投首样本直写 + EMA 0.9/0.1 + 同对象零分配）；`cocos-loop-bridge.test.ts` 两例（注入 clock + 开门 ⇒ 两次读表、tickMs=5；没开门 ⇒ clock 零调用、tickMs 恒 0）；beads `debug-layer.test.ts` 两例（六行版式 250 高 + 探针全 0 不画空行）。
+
+**验证（2026-11-28 实跑）**：`pnpm run verify` 24/24 PASS / 0 FAIL（typecheck 含 beads 测试夹具补字段后全绿）；framework 56 文件 624 passed；beads 138 文件 1690 passed / 2 skipped；`framework:sync` 写入 5、`framework:sync:check` 一致。beads 版本 1.0.119。
+
+**下一步（设备侧）**：Cocos Creator 面板重建出包后读第六行。`引` ≈ 30 ms ⇒ 缺口坐实引擎渲染段，下一单打 mesh 上传（Graphics 顶点瘦身 / blit 顶点缓存）；`tick` ≈ 30 ms ⇒ 回到固定步/建模侧；文字段 5 ms 仍留待独立单。
+
+**真机读数回填（2026-11-28，用户截图 L9）**：`fps 22 · 45.3 ms / 绘 10.9ms · 195笔/1117令 / 矢 0.0 位 2.0 文 7.0 余 0.0ms / tick 13.7 引 4.6ms`。判读：
+- **载体验证通过**：位 2.0（T-1112 修复持续生效）、矢 0.0、余 0.0；绘 10.9 里**文 7.0 升为首位**（此前 5.0）——文字段成为 draw 内最大腿（Label 测宽/重建）。
+- **tick 13.7 = 固定步 + 建模 + 绘 10.9 ⇒ 我们侧 JS 全程只有 ~2.8 ms**，完全健康。
+- **预判证伪**：`引` 只有 4.6 ms ≠ 预估 30 ms ⇒ 缺口**不在引擎渲染 JS 段**。帧 45.3 − tick 13.7 − 引 4.6 ≈ **27 ms 落在「AFTER_DRAW → 下一帧 tick 起点」的空档**：该段 JS 不执行，唯一解释 = GPU/present 反压（引擎每帧提交 ~10 万顶点 Graphics mesh + 890 sprite，GPU 跟不上 ⇒ 运行时推迟下一帧 rAF）或宿主调度等待——CPU 侧探针天然量不到。
+- **结论**：瓶颈定性为 **GPU 侧**（顶点量/overdraw），JS 侧（tick/引/绘）均健康；下一刀应打 GPU 负载（减顶点/减 overdraw）或先落 idleMs 探针坐实空档归属。
+
+## WXG-T-1114
+
+**帧间空档探针 idleMs：坐实 27ms GPU/present 反压假设** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1113 真机读数的缺口（帧 45.3 − tick 13.7 − 引 4.6 ≈ 27 ms）。用户拍板走「先落 idle 探针坐实，再动 GPU 减负刀」。口径：**空 = 本帧 tick 起点 − 上帧 `EVENT_AFTER_DRAW` 终点**（该段 JS 不执行；读数大 ⇒ GPU/present 反压或宿主调度推迟 rAF；读数 ≈0 ⇒ 缺口另有未量段）。
+
+**实现（同样只走 `drawCostWanted` 门控）**：
+- `App.noteEngineDrawEnd(nowMs)`：bindings 在 `_onEngineAfterDraw` 末尾登记渲染终点墙钟（同源 `platform.now`）。
+- `App.sampleIdleAt(nowMs)`：loop-bridge 在 tick 起点调用（t0 读表后、tick 前）；无基线（首帧）/时钟倒退 ⇒ 跳过采样不污染 EMA；EMA α = 0.1、首样本直写。
+- `DrawCostReading.idleMs` / `UiDebugState.idleMs`；覆层第六行扩为 **`tick X 引 X 空 X ms`**——`空` 未量到（0）时**不画**该段（不误导成零空档，行文本按段拼接）。
+
+**判据（新增 4 例）**：framework `app.test.ts` 一例（首样本直写 + EMA 0.9/0.1 + 倒退跳过）；`cocos-loop-bridge.test.ts` 一例（首帧无基线跳过、登记终点后次帧 idle = 5）；beads `debug-layer.test.ts` 两例（空 27 进行文本 / 空 0 不画「空」段）。
+
+**验证（2026-11-28 实跑）**：`pnpm run typecheck` 绿（framework + beads + breakout）；framework 全量 **56 文件 / 626 passed**；beads 全量 **138 文件 / 1691 passed / 2 skipped**；breakout 全绿；其余 verify 项逐项实跑全过（arch / es5spread / secrets / levels / palettes / a11y / mcp / cocos-mask / bead-style-pool / size / sync:check / board-seam / frozen-values / harness:build / mask:diff / harness:smoke / host-tests / selftest:fast 15/15 / assets / tools node --test 12）。beads 版本 1.0.120。
+
+**下一步（设备侧）**：Cocos Creator 面板重建出包读第六行。`空 ≈ 27 ms` ⇒ 坐实 GPU/present 反压，下一单走 GPU 减负（盘面描边带三角化瘦身 / 珠面全量位图腿 / LOD A/B）；`空 ≈ 0` ⇒ 缺口另有未量段（嫌疑转回引擎 update 相位里 tick 之外的组件或事件处理）。
+
+**真机读数回填（2026-11-28，用户截图 L9，1.0.120 包）**：`fps 21 · 47.7 ms / 绘 11.9ms · 195笔/1117令 / 矢 2.0 位 1.0 文 6.0 余 1.0ms / tick 15.0 引 5.1 空 27.5ms`。判读：
+- **假设坐实**：帧 47.7 ≈ tick 15.0 + 引 5.1 + 空 27.5（差 0.1 = 带宽内）⇒ **58% 的帧间隔耗在 AFTER_DRAW → 下一 tick 的空档**。该段 JS 不执行，CPU 探针全绿（位 1.0、绘 11.9、tick 15.0），唯一像样解释 = **GPU/present 反压**：每帧 Graphics 重建的 ~10 万顶点 + 890 sprite 超 GPU 吞吐，运行时推迟下一帧 rAF。
+- **T-1114 探针使命完成**：三段账（tick/引/空）与帧间隔闭合，缺口归属从「推算」升为「实测」。
+- **下一单方向**：GPU 减负刀（顶点量 / overdraw），JS 侧不再有值得动的大腿（文 6.0 上限 ~6ms，次要）。
+
+## WXG-T-1115
+
+**盘面描边静态层：冻结几何，纯 pan 帧免重提交** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1114 判读（58% 帧间隔耗在 GPU/present 反压；用户拍板走「盘面描边静态化」刀）。根因链：`gridLayoutFor` 把相机 pan 烘进 `left/top` ⇒ 描边形状缓存键含 pan（每帧必 miss）⇒ 拖动期每帧重建 shapes + Cocos 侧每帧 `clear()` + 重新三角化 + 重新上传全部顶点（~10 万/帧）⇒ GPU 吃不消，运行时推迟下一帧 rAF。
+
+**实现（协议三层）**：
+1. **恒等坐标发射**（beads `bead-outline.ts`）：`drawBoardOutline` 用 `gridLayoutFor(cols, rows, {zoom, 0, 0})` 求恒等布局（模块级 scratch 形参，零分配），描边以恒等相机坐标发出；相机 pan = `snap.gridLeft/gridTop − base.left/top`，经 **`builder.setBackPan(x, y)`**（`RenderModelBuilder` 新方法，标量槽零分配）下发 ⇒ `RenderModel.backPan`（仅对局帧产出小冻结对象，菜单帧零分配零字段）。
+2. **Cocos Outline 静态层**（`cocos-renderer.ts` + `bindings.ts`）：新可选提交体 `outlineGraphics`（宿主 `BoardOutline` 节点，Background 之上、BlitLayer 之下 = 旧 back polygon 观感层序）。冻结协议：`hashBackPolys`（back polygon 顶点 ×64 量化 + 色/α 的 FNV-1a，空帧恒常数）帧首求签名——签名 + 视口（ox/oy）不变 ⇒ **不清屏、不重画、只平移节点**（pan 变时等值门控 setPosition，引擎无短路）；签名/视口变 ⇒ 清屏重画一次。冻结帧里 back 的 rect/line（托盘面板，屏幕空间）照走 `backGraphics` 旧路径不受影响。未注入 outline 宿主 ⇒ back polygon 走 `back ?? pen` 旧路径逐字节等价（breakout 零漂移）。
+3. **canvas2d 同源**（`canvas2d-renderer.ts`）：back polygon 落笔时平移 `model.backPan`（与 Cocos 节点平移同源量）⇒ 金样本 harness 视觉逐位一致。
+
+**顺带修掉的隐患**：旧形状缓存键含 pan 烘焙坐标（每帧必 miss）⇒ 缓存从不命中，但也因此掩盖了「cells 缓冲跨帧复用（引用不变）⇒ 锁定态/void 变化会被缓存吞掉」的潜在 bug。恒等坐标后键自然稳定，新增 **occSig**（逐格 void/locked 的 FNV 签名）入键 ⇒ 内容变化必重建。
+
+**判据（新增 8 例）**：framework `render-model.test.ts` 1（setBackPan / begin 复位）；`cocos-renderer.test.ts` 3（首帧重建→换 pan 冻结只平移→同 pan 全免；几何变解冻重建 + 菜单帧回落 ox/oy；冻结帧 back rect 照画）；`canvas2d-renderer.test.ts` 2（back polygon 平移 / 无 backPan 零平移）；beads `thumb-outline.test.ts` 2（纯 pan 帧几何逐位不变 + backPan 平移；同 cells 引用下锁定态变化必重建）+ 2 例 T-1106 旧用例改钉恒等坐标 + backPan 契约。
+
+**验证（2026-11-28 实跑）**：`pnpm run typecheck` 绿；framework 全量 56 文件 632 passed；beads 全量 138 文件 1693 passed / 2 skipped；breakout 全绿；`framework:sync` 写入 9 / `sync:check` 一致；**金样 / 封箱 / `check:board-seam` / `check:frozen-values` / `check:cocos-mask` / `check:bead-style-pool` 零漂移全绿（无需重抓）**；其余 verify 项（arch / es5spread / secrets / levels / palettes / a11y / mcp / size / harness:build / mask:diff / harness:smoke / host-tests / selftest:fast 15/15 / assets / tools node --test 12）逐项实跑全过。beads 版本 1.0.121。
+
+**下一步（设备侧）**：Cocos Creator 面板重建出包，拖动盘面读覆层。预期 `空` 从 27.5ms 显著回落（拖动期描边顶点提交归零）；若 `空` 仍 >10ms，剩余 GPU 负载 = 珠 blit 合批 + 波浪动画期矢量，下一刀走「LOD 降档 A/B」或「描边带几何瘦身」。
+
+## WXG-T-1116
+
+**调试面板展开/收起：默认收起，命中与绘制同源矩形** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承用户原话「debug面板增加一个展开收起的功能，默认收起」。T-1108～1114 六行性能覆层常驻占屏顶大块，收起态只留一行 fps。
+
+**实现**：
+1. **几何唯一真源外移**（新 `src/config/perf-panel.ts`）：`PERF_PANEL` / `PERF_ROW_GAP` / `perfPanelRows` / `perfPanelHit` 落 config 而非 view —— 绘制（`debug-layer.ts`）与命中（`beads-game.ts tapDebugPanel`）吃同一份矩形公式；落 config 是 **WXG-T-420 T9 架构门**要求（`beads-game` 运行时闭包不加载 view）。
+2. **收起分支**（`drawPerfOverlay` 末参 `expanded`，缺省 true 兼容旧直调）：收起 = 1 行面板（高 22，上缘 `top-34`），单行垂直居中 `fps X · Y ms 点按展开`；分段 / 探针数据在场也不展开。展开 = 原五行 + 按需追加行逐字不变（金样本口径零漂移：开关关零指令不变）。
+3. **状态与投影**：`BeadsGame._debugExpanded` 运行时内存态**默认 false**（⛔ 不入 settings 存档——避免 save schema 风险，重启/重开调试都回收起）；`UiDebugState.expanded` 必填字段逐帧投影（复用对象零分配）；`debugState` 顺带记 `_dbgSegmented/_dbgProbed` 两布尔（命中矩形行数与绘制同源的数据面）。
+4. **tap 前置消费**：对局腿 `_routeTap` 最前、菜单腿 `_dispatchMetaTap` 最前调 `tapDebugPanel(x, y)`——开关关零开销早退；面板矩形内即切换并**吞掉**本次点击（调试层画在 `UI_DEBUG_SCOPE` 恒置顶容器 ⇒ 命中序与绘制层序一致，不漏给榜面/购买弹窗/HUD/棋盘）。回放腿未接（演示屏，后续按需）。
+
+**判据（新增 5 例）**：`debug-layer.test.ts` 2（收起态只画 rect+1 行且含「点按展开」、单行垂直居中 top-23；`perfPanelHit` 收起/展开矩形与横向越界不命中）；`drag-window-probe.test.ts` 1 处适配（T-1109 用例先 `tapDebugPanel` 展开再断言 pitch/拖动读数行——收起态本就不画细节行）；`ui-root.test.ts` 3 处夹具补 `expanded` 字段（真源收敛无行为改动）。
+
+**验证（2026-11-28 实跑）**：`npm run typecheck` 0 错；beads 全量 138 文件 **1695 passed / 2 skipped**（含金样 / 封箱 / 板缝零漂移——收起分支只在新参数下生效，旧调用路径逐字不变）。beads 版本 **1.0.122**。framework 未动。
+
+**真机验证项**：Cocos Creator 重建 1.0.122 包后：① 面板默认只一行；② 点面板展开出全六行、再点收起；③ 展开态点面板区域不误触齿轮/棋盘/托盘。
+
+## WXG-T-1117
+
+**修 T-1115 真机回归：Outline 层居中偏移算两遍（描边整层画到左下）** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承用户真机截图原话「珠面轮廓画错地方了吧？画到左下了」。截图同时证实 T-1116 已生效（覆层默认收起为一行 `fps 40 · 25.0 ms 点按展开`）。
+
+**根因**：Cocos UI 空间以画布中心为原点，框架设计空间原点在左下 ⇒ 渲染器用 `(ox, oy) = (-designW/2, -designH/2)` 做换算。T-1115 把描边搬进独立 `BoardOutline` 节点做「几何冻结、只平移节点」时，**两条腿各摊了一半换算**：
+1. 顶点发射沿用旧路径 `verts + ox/oy`（`cocos-renderer.ts` Outline 分支）；
+2. 节点又定位到 `(ox + panX, oy + panY)`。
+
+⇒ 实际偏移 = `2×(ox, oy) + pan`，即描边比盘面多偏了半屏宽 + 半屏高（750×1334 下 = 375 / 667 设计 px），方向左下——与截图中描边只剩左半 + 下半、左侧被屏边裁掉完全吻合。canvas2d 走设计坐标 + `backPan` 平移（无居中换算）⇒ 金样本 harness 全绿，故此 bug 只在真机 Cocos 腿暴露；framework 的 T-1115 用例只断言了多边形**条数**与节点位，没钉子顶点坐标 ⇒ 漏网。
+
+**修法**：Outline 分支顶点改发**原始设计坐标**（去掉 `+ ox/+ oy`），居中偏移只由节点位 `(ox + panX, oy + panY)` 承担一次。冻结签名（`hashBackPolys` 对原始顶点哈希）、画布腿、金样本均不受影响。
+
+**判据（新增钉子断言）**：`packages/framework/tests/adapters/cocos-renderer.test.ts` Outline describe 首例加 `moveTo(10,100)`（原始坐标在场）+ `not.toContain('moveTo(-90,-100)')`（双算版本不在场，旧代码必红）。
+
+**验证（2026-11-28 实跑）**：`npm run typecheck` 0 错；framework 全量 56 文件 **632 passed**；beads 未改源码（仅版本号）⇒ 金样本 / 封箱零漂移继承 T-1116 全绿结果。beads 版本 **1.0.123**。
+
+**真机验证项**：Cocos Creator 重建 1.0.123 包：描边须重新贴住盘面轮廓（外置带、`shadowInk`、随拖动/缩放同步移动），且拖动期覆层读数不劣化（冻结协议仍生效）。
+
+## WXG-T-1118
+
+**文本通道脏检查：居中不测宽 + 实测宽按 label 缓存 + setter 脏门** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 1.0.123 真机读数（`fps 21 · 48.3ms`；`tick 14.6 引 4.9 空 28.8`；分段 `矢 4.0 位 3.0 文 9.0 余 1.0`），用户拍板「先做文字通道脏检查」。
+
+**三刀**：
+1. **居中不测宽**（`cocos-renderer.ts::_anchorForText`）：居中对齐偏移恒 0（原文 `x += 0`），却照样调测量出口 —— 而宿主的 `measureWidth` 内部是 `label.updateRenderData(true)`（**强制重排文本**）⇒ 纯死计算。改为仅 left/right 才测。
+2. **实测宽按 label 缓存**（`_measureTextWidth` + WeakMap）：同节点「文本 + 字号」不变 ⇒ 直接返回上次宽度，不再回问宿主（省掉每帧重排）。文本/字号变才重测；退回字符估算的档不缓存。
+3. **池化 label setter 脏门**（`label-pool.ts::memoizeLabel`）：每个池位套一层记「最近一次写入值」的包装，`setText / setPosition / setFontSize / setColor / setAlign / setVisible / setSiblingIndex` 值不变一律不发引擎调用（颜色按通道比较 —— 渲染器每帧 `fromHex` 产新对象，同值必须判等）。包装层是节点状态的唯一写入者 ⇒ 缓存恒等于真值；池复用跨帧成立；初值用 `null/NaN/''` 哨兵 ⇒ 首帧必透传。
+
+**判据（新增 6 例）**：`cocos-renderer.test.ts` 2（居中文字测量调用 0 次且 x 不偏；同文本同字号跨帧只问宿主一次、文本变重测一次）；新 `label-pool.test.ts` 4（重复同值只透传一次 / 池复用跨帧仍拦 / 哨兵不吞首帧 / measureWidth 原样转发）。
+
+**验证（2026-11-28 实跑）**：typecheck 0 错；framework 全量 57 文件 **638 passed**；beads 全量 138 文件 **1695 passed / 2 skipped**（金样 / 封箱零漂移：canvas2d 腿不经过 label 池）。beads 版本 **1.0.124**（`build:cocos` 自动递增 build 号）。
+
+**真机验证项**：Cocos Creator 重建 1.0.124 包，展开覆层看：`文` 段应从 9ms 降到 3–4ms 量级，`tick` 随之回落；`空` 不变（本轮不动 GPU）。
+
+## WXG-T-1119
+
+**性能归因 4 开关：隐珠 / 隐盘 / 隐 HUD / 限帧 30（覆层展开态最下一排 chip）** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 1.0.124 真机读数（`fps 26 · 39.1ms`；`tick 10.4 引 5.7 空 22.9`；`矢 1.0 位 2.0 文 2.0 余 0.0`；`绘 7.1ms · 195笔/1117令`），用户令「加 4 个 debug 开关」——目标不是再猜哪条腿贵，而是**逐项关掉再看帧账**，把 `空 22.9ms` 落到具体绘制内容上。
+
+**四个位**（`src/config/debug-flags.ts`，`DBG_CHIP_BITS` 顺序 = 面板从左到右）：
+
+| 位 | 文案 | 关掉什么 | 判读 |
+|---|---|---|---|
+| `DBG_HIDE_BEADS` | 珠 | 盘面珠体 + 珠影 + 锁珠（同一 blit 通道） | 「空」跟着掉 ⇒ 珠体顶点/blit 量是成本源 |
+| `DBG_HIDE_BOARD` | 盘 | 底 tile（B0 合并）+ 盘面剪影描边 + 格坑（`drawEmptySocket`） | 掉 ⇒ 底图马赛克（150 格 × tile）是成本源 |
+| `DBG_HIDE_HUD` | HUD | 缩放条 / 托盘 / 展开钮 / 道具卡带 / 扫光 / 连击 / 顶部 HUD 整组 | 掉 ⇒ UI 层（文字 + 纸面板）是成本源 |
+| `DBG_CAP_30` | 30 | ——（不删绘制）走平台 `setPreferredFps(30)`，关回 60 | 稳定 30fps 下「空」的绝对值 ⇒ 反压是否随目标帧率变 |
+
+**接线（五处，全部读同一张表，⛔ 不各写一套）**：
+1. `debug-flags.ts`：位常量 + chip 序号表 + 文案（唯一真源）。
+2. `state.ts` / `snapshot-shards.ts` / `snapshot-projection.ts`：`debugFlags` 落**调试片**（分片越界会当场编译红），初值 0。
+3. `beads-game.ts`：`_debugFlags`（运行时内存态，⛔ 不入存档）+ 快照源 getter 加门 `debugInfo ? _debugFlags : 0`（覆层关 ⇒ 快照恒 0，双保险）；`toggleDebugFlag(bit)` 覆层关时早退 `false`；`setDebugInfo(false)` 清位并把帧率复位 60（限帧不许留在正式玩法里）。
+4. `config/perf-panel.ts`：`perfPanelRows` 展开态 +1 行给 chip；`dbgChipWidth / dbgChipX / dbgChipY / dbgChipAt` —— **绘制与命中同源**（T9 架构门：`beads-game` 不得加载 `view/**`，故几何必须住 `config/`）。
+5. `view/debug-layer.ts` 画 chip（选中 = 米白实底 + 深字，未选中 = 16% 米白），`view/play-page.ts` 按位跳过六个绘制入口；chip 的画布宽度按设计 px 四等分，贴面板底（文字行自顶向下排，底部恒留一条带子）。
+
+**判据（新增 5 + 改写 10 例）**：新 `tests/debug-flags.test.ts` 5（位不重叠且顺序 = 珠/盘/HUD/30；覆层关 ⇒ 位不可翻 / 快照恒 0 / 面板不吃 tap；覆层开 ⇒ 翻位即入快照与投影、chip 点击走同一命中并吞 tap、再点翻回；`DBG_CAP_30` 开 30 / 关 60；关覆层 ⇒ 清位 + `setPreferredFps(60)`）；`tests/debug-layer.test.ts` 加 chip 行命中四例与「收起态无 chip」，其余版式断言按新的行数（展开基准 6 行、细分 7、探针 8）与 chip 拆分口径改写；`tests/ui-root.test.ts` 指令序列补 chip 行。
+
+**验证（2026-11-28 实跑）**：typecheck 0 错；beads 全量 **139 文件 1702 passed / 2 skipped**（金样 `ui-golden` / 封箱零漂移：覆层关时 `debugFlags ≡ 0`，六个绘制入口与原路径逐字节等价）；版本 **1.0.125**。
+
+**真机验证（交用户执行，⛔ 不由 AI 代跑）**：`pnpm -C games/beads run build:cocos` ⇒ 真机预览 ⇒ 点性能面板展开 ⇒ 逐个点 chip，每次稳定 3–5 秒后记一行 `fps / tick 引 空 / 文`。四组读数合起来即可判定「空 22.9ms」归谁；`30` 那一组同时验证「稳定 30fps」这条腿是否值得做。
+
+## WXG-T-1120
+
+**覆层读数降频：把「测量工具自己吃掉的 5.7ms」去掉** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1119 四 chip 的真机五档读数（同一关 L9、同一相机 `pitch 27.8 · LOD 7`）：
+
+| 档位 | fps / 帧 | tick 引 空 | 矢 位 文 余 | 绘 · 笔/令 |
+|---|---|---|---|---|
+| 全开（基线） | 27 / 36.6ms | 9.0 5.8 **21.7** | 2.0 0.0 2.0 1.0 | 5.8ms · 203/677 |
+| 隐珠 | 26 / 38.5ms | 10.8 5.5 22.2 | 3.0 1.0 2.0 0.0 | 6.4ms · 203/1125 |
+| 隐珠 + 隐盘 | 26 / 38.1ms | 8.4 5.2 24.6 | 2.0 0.0 4.0 0.0 | 6.9ms · 75/101 |
+| + 隐 HUD（三项全关） | 46 / **21.7ms** | 3.4 2.7 15.7 | 1.0 0.0 1.0 0.0 | 2.6ms · 9/17 |
+| 三项全关 + 面板收起 | **62 / 16.0ms** | ——（只留 fps 行） | —— | —— |
+
+**三条结论**：
+1. **盘面 ≈ 0**：关掉 150 颗珠 + 150 块底 tile + 描边，帧耗 38.5 → 38.1（甚至略升）⇒ 之前「空 22.9ms = GPU 顶点量」的假设**被推翻**，顶点/blit 量根本不是瓶颈。
+2. **HUD 是最大成本源 ≈ 16.4ms**：38.1 → 21.7（tick −5.0 / 引 −2.5 / 空 −8.9，帧账闭合）。托盘面板 + 12 槽 + 3 张道具卡 + 顶部 HUD 是**大面积半透明圆角填充 + 柔投影叠层**（填充率/overdraw 型），不是顶点型。
+3. **覆层自身 5.7ms**：21.7（展开）→ 16.0（收起，62fps 跑满）⇒ 之前每一份真机读数都自带了 ~5.7ms 的测量偏差。根因在文字通道：5 行读数每帧数字都在变（`toFixed(1)` 的 EMA），T-1118 的池化 label 脏门**全不命中** ⇒ 每帧 5 次 label 重排 + mesh 重建。
+
+**本单改动**（只动调试面板，零观感风险）：
+- `config/perf-panel.ts` 新增 `PERF_UI_REFRESH_FRAMES = 15`（60fps ≈ 250ms）。
+- `BeadsGame.debugState`：数值段（frameMs / drawMs / paintCalls / commands / tickMs / engineDrawMs / idleMs / breakdown，含 `readDrawCost()` 调用）只在窗口帧采纳；窗口内**不写**这些字段 ⇒ 覆层拼出的字符串逐字不变 ⇒ 脏门全命中。非数值段（enabled / phase / level / detail / expanded / debugFlags）仍逐帧写。
+- 覆层关 ⇒ 走清零分支每帧归零（首行 fps 不许留旧值，且一个字段都不读 `readDrawCost`）；`setDebugInfo(on)` 重置计数 ⇒ 开覆层当帧就出数，不等窗口。
+
+**判据（新增 2 例）**：`tests/perf-frame-clock.test.ts` —— ① 窗口内读数冻结（宿主换成 9 也仍读 5），第 15 次调用才采纳新值；② 关掉覆层立即归零（frameMs / drawMs / tickMs / breakdown 全 0）。既有 T-1108 帧耗时用例改为「最多等一个窗口必刷新」（`freshState`）——降频后单次调用可能落在窗口内，这正是本单要的语义。
+
+**验证（2026-11-28 实跑）**：typecheck 0 错；beads 全量 **139 文件 1704 passed / 2 skipped**；版本 **1.0.126**。
+
+**预期（待真机确认）**：同样「三项全关」应看到 21.7 → ≈16ms 量级、fps 46 → ≈60；基线 36.6 → ≈31ms。⚠ 这不是性能优化，只是让后续读数不再自带 5.7ms 偏差 —— 真正的优化对象是 HUD（见 T-1121 待立）。
+
+## WXG-T-1121
+
+**HUD 三位细分 chip（托 / 卡 / 顶）：把 16.4ms 定位到具体部件** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1119 真机结论（盘面 ≈ 0、HUD ≈ 16.4ms、覆层自身 5.7ms），用户选「丙：先定位」。HUD 整组一键关只能证明「HUD 贵」，不知道贵在哪 —— 托盘面板是 5 层同尺寸覆盖（投影 + 面/描边 + 3 段内阴影）叠 1204×140，卡片是 3 层，顶栏是小件；三者量级差一个数量级，必须分开量。
+
+**三位**（`config/debug-flags.ts`，与 HUD 总开关**取并集**，总开关仍一键全关）：
+
+| 位 | 文案 | 关掉什么 |
+|---|---|---|
+| `DBG_HIDE_TRAY` | 托 | 托盘面板 + 12 槽 + 托盘珠 + 「扩展」钮（`drawTray` / `drawExpandButton`） |
+| `DBG_HIDE_CARDS` | 卡 | 三张道具卡（卡面 + 投影 + 图标 + 角标 + ×N + 卡名） |
+| `DBG_HIDE_TOPBAR` | 顶 | 时间胶囊 / LV 徽章 / 帮助钮（`drawHud`） |
+
+`play-page.ts::drawPlayPage` 改成分块卫语句：`hudOff` 关整组；否则 `托` / `卡` / `顶` 各自跳过一块，扫光与连击（`drawSweep` / `drawComboVfx`）仍只归总开关（它们平时无进度不画，量级可忽略）。
+
+**chip 改两行**：7 枚挤一行每枚只剩 ~35px（`HUD` 放不下）⇒ `DBG_CHIP_ROWS = [4, 3]`，第一行内容族（珠/盘/HUD/30）、第二行 HUD 细分（托/卡/顶）。几何全部按行派生：`dbgChipWidth(rowBits)` / `dbgChipX(rowBits, i)` / `dbgChipY(..., row)` / `dbgChipAt(...)`（遍历两行返回全局序号），`perfPanelRows` = `5 + dbgChipRowCount() + 细分 + 探针` ⇒ 展开态 7 行（基准）/ 8 行（+细分）/ 9 行（+探针），面板高 250 / 288 / 326。
+
+**判据**：新 1 例渲染层断言（`tests/debug-flags.test.ts`）—— 基线三块标记都在（「扩展」/「熨贴片」/「LV 」）；开「托」只剩后两者且命令数下降；开「卡」/「顶」同理；HUD 总开关三者全清。`tests/debug-layer.test.ts` 版式断言按 7 行/两行 chip 改写（含「行 1 更宽、行间不重叠」的几何钉）；`tests/ui-root.test.ts` 指令序列补 3 枚。
+
+**验证（2026-11-28 实跑）**：typecheck 0 错；beads 全量 **139 文件 1705 passed / 2 skipped**；版本 **1.0.127**。
+
+**真机读数回填（2026-11-28 · 1.0.127 · L9 · `pitch 27.4 · LOD 7` · 同一轮四张）**：
+
+| 档位 | fps / 帧 | tick 引 空 | 矢 位 文 余 |
+|---|---|---|---|
+| 基线 | 58 / 17.3ms | 6.3 2.6 8.4 | 9.0 2.0 4.0 2.0 |
+| 隐卡 | 58 / 17.2ms | 7.8 2.6 6.8 | 11.0 2.0 4.0 1.0 |
+| 隐托 | 58 / 17.2ms | 7.0 2.8 7.3 | **1.0** 2.0 4.0 2.0 |
+| 隐 HUD（整组） | 62 / 16.0ms | 3.5 1.6 10.9 | 0.0 2.0 2.0 0.0 |
+
+**结论（推翻 T-1119 那批读数的「HUD ≈ 16.4ms」）**：同轮对照下 HUD 整组只值 **≈1.3ms**（17.3 → 16.0），隐托/隐卡各 0.1ms（噪声）。托盘那 9ms 矢量**不在关键路径**——省掉 8ms 矢量，帧耗一动不动（GPU present 等待同步吸收了它）。⇒ **九宫格纹理化不值得做**：上限 1.3ms，代价是出图 + 夹具重抓 + 调色真源迁移；且纹理只省顶点不省填充。
+真痛点转为**拖动期**：`拖 掉帧 29fps 零步0% 峰44`（三张图同值）⇒ 拖动时 ~34ms/帧、峰 44ms。
+
+**补判据（同批）**：`tests/debug-flags.test.ts` 增「HUD 全关时模型里不得出现 `mm:ss`」——真机图 3 曾见「胶囊底消失、`00:59` 字还在」，本断言把视图侧钉死（模型已无该字 ⇒ 残留只可能出自宿主通道或截图落在未重绘帧），待复现后归因。
+
+## WXG-T-1122
+
+**拖动窗口通道归因：一次拖动就把「34ms/帧花在哪」读出来** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1121 回填：静止 17.3ms 只超 60fps 预算 0.6ms，真痛点在拖动期（三张读数同值 `拖 掉帧 29fps 零步0% 峰44` ⇒ ~34ms/帧、峰 44ms）。用户选「A：拖动窗口加通道归因」。原冻结行只有帧间隔（判定词 + fps + 零步 + 峰），而 `绘 / 分段 / 探针` 三行抬手后已让回**实时**值——手在屏上时又读不到 ⇒「拖动期这 34ms 落哪条腿」两头顶不上。
+
+**做法**（⛔ 不新开面板行：面板 316 设计 px 已被 `拖…` 行占满；也⛔ 不改版式）：
+
+- `BeadsGame.readCostForDrag()`（`beads-game.ts`）：覆层关 ⇒ 返回 `null` 且**一个字段都不读**（同 `debugState` 的告警：读一次即打开 App 的计时分支）；宿主未接线 ⇒ `null`。
+- 壳侧 `_accumulateDragCost()`：拖动期间**逐帧**把 `drawMs / paintCalls / commands / tickMs / engineDrawMs / idleMs` 与分段 `vectorMs / blitMs / textMs / scopeMs`（含三个 calls）累加进复用对象（热路径零分配）；新一次拖动开始 `_resetDragCost()`（⛔ 不跨拖动混算）。
+- 抬手后 `_applyDragCost(out)`：把三行钉成拖动期**均值**，停留时长与冻结结论行同源（`DRAG_LINE_LINGER_FRAMES = 600`）；计数取整（面板直接拼整数，带小数会露面板右缘）。冻结行到期 ⇒ 三行让回实时值。
+
+**口径诚实边界**：取的是**均值**不是中位数——`drawMs` 本身已是 α=0.1 的 EMA，均值即可；尖峰信息由冻结行的 `峰44` 那一列承担。数值段仍是 15 帧一跳（T-1120 降频），冻结行恰好消失的那一帧可能还停在旧值，属采样节拍不是残留（用例为此多等 20 帧）。
+
+**代价**：拖动期每帧多一次 `readDrawCost()`（覆层开着时那个计时分支本来就在跑）；宿主没接线的老路径整条腿静默跳过，面板照旧不画那三行。
+
+**顺带修门**：`UI_DEBUG_CHIP_ON_TEXT = '#2A2E43'` 落在 `view/ui-theme.ts` ⇒ `check:arch` §3「硬编码色值」FAIL（T-1119 起就红，本单暴露）。移到 `config/debug-flags.ts::DBG_CHIP_ON_TEXT_HEX`（`check:arch` §3 认 `config/**` 为色值家；`palette.ts` 另有封箱色表锁——`bead-render.test.ts` 条数 + 指纹，诊断件不该动它），`debug-layer.ts` 与 `tests/debug-layer.test.ts` 改引用 ⇒ 门复绿。
+
+**判据**（`tests/drag-window-probe.test.ts` 新 2 例）：① 拖动期 34.4ms、抬手后宿主回 8.0ms ⇒ 冻结行在显示的 600 帧内三行读 **34.4**（不被实时值顶掉），到期后读 8.0；② 宿主没接线 `readDrawCost` ⇒ 不出三行，冻结行照出。
+
+**验证（2026-11-28 实跑）**：typecheck 0 错；beads 全量 **139 文件 1707 passed / 2 skipped**；`check:arch` OK（1 条 editor 产物 warning）；`harness:smoke` OK（breakout, beads）；`framework:sync` 已重跑（写入 2）；版本 **1.0.128**。
+
+**追补（2026-11-28 · 1.0.129）：结论行停留 600 → 1800 帧（≈30 s）**。真机首轮实验按「收起面板 → 拖动 → 再展开」做，展开时详情行已经是 `pitch …`——`拖…` 行的 10 s 停留不够走完「抬手、点面板、抬头看」，而它**只在展开态可见**（收起态那一行是 `fps … 点按展开`）。已核 `tapDebugPanel` 只翻转展开位、不碰拖动状态，所以不是点面板清掉了它。判据同步：两条用例的到期等待 600/620 → 1820 帧（`tests/drag-window-probe.test.ts`）。
+
+**真机读数（第二轮 · 1.0.128 · L9 · 同一手势两种面板态，都是拖动窗均值）**：
+
+| 拖动时面板态 | 判定 | tick / 引 / 空 | 绘 · 矢 位 文 余 |
+|---|---|---|---|
+| 展开（7 行 + 7 chip） | 掉帧 **29fps** 零步0% 峰71 | 10.0 / 6.1 / 19.6 | 6.4 · 1.9 1.5 1.7 0.8 |
+| 收起（1 行） | 掉帧 **53fps** 零步0% 峰45 | 7.7 / 4.0 / 9.9 | 4.3 · 1.4 1.5 0.5 0.6 |
+
+**判读（修正 T-1119/1121 那批「拖动 34ms」的口径）**：34ms 是**带展开面板**测出来的。收起态同一手势是 **18.9ms / 53fps**，即展开面板在拖动期额外吃掉 ≈4.4ms 工作量（16.1 → 11.7），并把这帧推过 16.67 的 vsync 线（空 9.9 → 19.6 是悬崖效应，不是线性开销）。⇒ **测拖动性能必须收起面板**，否则测的是仪表。
+
+**剩下的真账**：收起态 tick 7.7（其中绘 4.3 ⇒ 更新+建模 3.4）+ 引 4.0 = 11.7ms 工作量，墙钟 18.9ms；离 60fps 还差 ≈2.2ms。三个候选砍点都只有 1–2ms 量级（矢 1.4 / 位 1.5 / 引 4.0），不存在单一大头 ⇒ 这是「贴着线掉」，不是架构性瓶颈。
+
+**未排除的混杂**：两次拖动的缩放未记录（`pitch / LOD` 那行被 `拖…` 行顶掉），静止那张是 `pitch 27.8 · LOD 7`；若要严格对照，需在同一缩放下各拖一次。
+
+**根因核查（读码 · 2026-11-28 · 未改码）**：拖动期 `引` 从 2.0 翻到 4.0 的机制已定位，不是「一条全盘 blit 被重烘」，而是**逐珠 setPosition**：
+
+- 盘面是**每条珠/每格 tile 各一条 blit**（`view/play-page.ts:561-566` 逐格循环；`view/bead-render.ts:527` 底 tile、`877-878` 珠面）⇒ 449 珠 × 2 = ~890 条/帧，与读数 `209 笔/1100 令` 吻合。
+- **相机被烘进每条 blit 的坐标**：`config/tuning/board.ts:530-539` 的 `gridLayoutFor` 把 pan 折进 `left/top`，快照直取（`snapshot-projection.ts:235`）⇒ 平移帧**每一条** `cmd.x/y` 都变。
+- 载体 `cocos/assets/scripts/host/beads-blit-carrier.ts:638-641` 做 `sp.node.setPosition(px, py, 0)`；Cocos 3.8.8 的 `setPosition` **无等值短路**（本仓已源码实核，判据在 §详见 `blit-carrier-reuse.test.ts:43-45`）⇒ 平移帧 ~890 次必走 `invalidateChildren(POSITION)` ⇒ 引擎渲染段为这些 Sprite 重算世界顶点并重传，这正是 `引` 翻倍。
+- 次要嫌疑 `:634` `sp.spriteFrame !== frame`：平移时离屏剔除（`play-page.ts:574-581`）改变「本帧发哪些格」，而池位是顺序前缀借用 ⇒ 槽位换珠换色 ⇒ 引擎 `_applySpriteFrame` 触发**整条 sprite 顶点/UV 重组装**；静止帧不命中，故只在拖动期出现。
+- `accept()` 内部没有任何 `markDirty` / `_flushAssembler` 直调；纹理只在首见配色时 `uploadData`（`:694`），平移帧不重传。`endFrame()`（`:508-513`）只关尾段池位，稳态为零。
+- **现成「恒等坐标 + 只挪节点」路径只有描边那一条**（`bead-outline.ts:134-142` + `cocos-renderer.ts:494-523` 的 Outline 静态层）。blit 通道**没有**等价协议：`CocosBlitCarrierLike`（`cocos-renderer.ts:290-332`）无 pan 形参，`accept` 收绝对坐标（`:677`）。
+- ⇒ 真要拿回这 ~2ms，得给珠层新开「板内恒等坐标 + 容器节点平移」通道（沿 Outline 那条腿的形态），属 ADR-0030 级追加；**收益上限就是这个 2ms**，且 Cocos 2D 会把世界坐标烘进 sprite 顶点，整层平移能否真省顶点⛔ 仓内无法自证，须真机 A/B。
+
+**A/B 未遂（第三个样本 · 2026-11-28）**：让用户点 `珠` + `盘` 关层再拖，本次读数 `拖 掉帧 45fps 零步0% 峰54` / `绘 5.8ms · 195笔/1082令` / `tick 7.8 引 4.6 空 11.1`。**判据证伪**：命令数与全开时（1100 令 / 209 笔）几乎一致 ⇒ 盘面那一拖仍是全画的，层没关（或拖完才关），这一样本⛔ 不能当 A/B 用。
+
+**副产品：单次拖动方差很大**。同配置的拖动样本已有三个：展开 #1 = 29fps（10.0 / 6.1 / 19.6，峰 71）、收起 #1 = 53fps（7.7 / 4.0 / 9.9，峰 45）、本样本 = 45fps（7.8 / 4.6 / 11.1，峰 54）。其中 #1 明显是离群（`空` 19.6、`峰` 71）⇒ **「展开面板吃 15ms」这个结论要打折**，它至少有一部分是那一次的瞬时抖动。后续任何拖动 A/B **必须带机械见证**（`绘` 行的命令数是否按预期下降）并至少重复 2 次，⛔ 不用单次读数下结论。
+
+**A/B 结果：上述根因假设被实测推翻（2026-11-28 · 第四个样本）**。用户点 `珠` + `盘` 关掉整层盘面后再拖（见证实锤：命令数 **1082 → 107**、`位 0.0` ⇒ 近 890 条珠/格 blit 全部消失、载体零调用）：
+
+| 段 | 全开（样本 3） | 关掉 `珠`+`盘` | 变化 |
+|---|---|---|---|
+| 命令数 / 下笔 | 1082 / 195 | **107 / 81** | −90% |
+| `绘`（矢 位 文 余） | 5.8（1.5 1.7 0.8 0.7） | 4.2（1.8 0.0 1.6 0.6） | 略降 |
+| `tick` | 7.8 | 4.9 | −2.9 |
+| `引` | 4.6 | **4.9** | **没降** |
+| `空` | 11.1 | **23.0** | 变大 |
+| 判定 | 45fps / 峰 54 | **30fps / 峰 83** | 更差 |
+
+**判读**：绘制量砍 90% 后 `引` 纹丝不动 ⇒ **平移期引擎段不是被我们的命令/顶点量决定**，它更像 present/swap 的地板成本（0→2.0ms 的「静止 2.0 / 拖动 4.9」差额也来自这里，不是逐珠 `setPosition`）。上面「根因核查」里那条「~890 次 setPosition ⇒ 引翻倍」**已被数据否掉**（留档不删，K-053）。
+
+**新的可疑面：帧耗落在渲染内容之外**。空盘面 + 4.2ms 绘制下仍是 33ms 帧、`空 23.0`、`峰 83` ⇒ 拖动期宿主把 rAF 打慢（等下一次 rAF 的时间全记在 `空` 里）比我们画得慢更能解释读数。候选：① 平台在「手指按住 + 连续 touchmove」时降频/调度抖动；② 场景静止（盘面被关掉后平移不改变任何可见像素）触发的省电降帧；③ 输入事件风暴。
+
+**下一步（零成本三向试验，无需改码）**：同一关、同一缩放，分别读三次 `拖 …`：① 快划（约 0.3 s）② 慢拖（约 2 s）③ **按住不动几秒再抬手**（仍在 `dragging`，但无 touchmove）。判读：③ 若回升到 60fps ⇒ 是 touchmove 事件频率；①②③ 全 30fps ⇒ 是「触摸状态本身」或平台降频；只有①正常 ⇒ 与拖动速度/位移量相关。
+
+**`空` 这个桶里到底装了什么（读码 · 2026-11-28 · 未改码）**：口径 = 上帧引擎渲染终点（`bindings.ts::_onEngineAfterDraw` → `noteEngineDrawEnd`）→ 本帧 `tick` 起点（`loop-bridge.ts:41`）。因此 `空` 大**不指认**任何单一机制，它同时含三样：
+
+1. 等下一次 rAF/vsync（平台给的节奏）；
+2. 引擎在同一次 rAF 回调里、`tick` 之前做的活（`director.tick` 前段）；触摸事件的 `_onTouchMove` 是 `wx.onTouch*` 系回调，跑在 rAF 之间，账同样落在这里；
+3. 上帧 `AFTER_DRAW` 之后引擎仍要做的事（present/swap 若落在该事件之后）。
+
+**这一轮先排掉三条**：
+
+- **输入风暴（旧③）在 JS 侧站不住**：`CocosInputBridge::_push` 只写字段（`input-bridge.ts:60-70`），`InputManager.push` 是纯标量赋值（`input-manager.ts:126-160`）；每事件唯一分配是那个 `PointerSample` 小对象，量级 ~120/s，够不上 20ms。除非 `readTouch` 的坐标映射贵（`bindings.ts:714`，一次 `getUILocation` + 一次分配）—— 那也只有微秒级。
+- **「按住就硬锁 30」与已有样本互斥**：收起态同一手势是 **53fps**（`7.7 / 4.0 / 9.9`）⇒ 触摸按住期间平台并非硬性 30Hz 上限。
+- **没人降档**：`wx.setPreferredFramesPerSecond(60)` 在 init 就调过（`platform/weapp.ts:403-406`），全仓无运行时降档调用点。
+
+⇒ 剩两个活候选，读数上**同形**（都是 33.3ms 帧 + 二十几 ms 的 `空`）：
+
+- **(A) vsync 落档后不回弹**：一次超线 ⇒ 双缓冲只每两个 vsync 换一次，于是稳定卡 33.3ms，等待时间全记在 `空`。修法 = 把跨线那 ~2ms 砍掉（贴线掉帧），不是找隐藏大头。
+- **(B) present/swap 反压**：GPU 侧成本堵在 `AFTER_DRAW` 之后，与手指无关。
+
+**区分只靠试验 ③**：工作量与 ①② 相同、但无 touchmove ⇒ (A) 因不再触发新的超线而**回弹到 60fps**；(B) 则**仍 33ms**。若落 (B)/平台节流，下一步才是给引擎加 `EVENT_BEGIN_FRAME` 级卡表把 `空` 一劈两半（需动覆层版式，先请你拍板）。
+
+**三向试验结果（真机 · 2026-11-28 · 用户实跑）**：
+
+| 手势 | 时长 | 结果 |
+|---|---|---|
+| ① 快划 | ≈0.3 s | 当时记为「不掉」；**复测后作废**（见下方订正：n≈18 < 24 ⇒ 判定表出「待采」，没有资格判「不掉」） |
+| ② 慢拖 | ≈2 s | 当时记为「掉 30fps」；**复测后订正为 ~50fps**，且**与拖多远无关** |
+| ③ 按住不动（仍在 `dragging`、无 touchmove） | 数秒 | **不掉**（帧数足够，样本有效；但见下方脏帧门折扣） |
+
+**读数订正（用户复测 · 2026-11-28）**：慢拖**不管拖多远**都掉，但只掉到 **50fps**，此前 30fps 的读数**有误差**（`拖…` 行是抬手后按 EMA 均值/中位混出来的单次样本，单次方差本来就大，这条已在 §「副产品：单次拖动方差很大」记过）。⇒ 本单前四张「掉 30/29fps」的脸要打折，**「锁 30 + 双缓冲」整条线随之作废**（不再需要 `EVENT_BEGIN_FRAME` 拆桶那步）。
+
+**50fps 这个数的真实口径**：`motionLine` 的 fps = `Math.round(1000 / dtMedianMs)`（`beads-shell.ts:148`）⇒ 50fps = **帧间隔中位数 20 ms**。20 ms 既不是 60Hz 的 16.7，也不是 30fps 的 33.3，而是**中位数落在两档之间**——最省事的解释是「16.7 与 25 各占约一半」（120Hz 屏上每 2 vsync 一帧 vs 每 3 vsync 一帧），即**一部分帧滑了一档**，而不是整段被压到 50Hz。要证实/否证，缺的是 `dtCv`（`judgeMotionJudder` 算了但面板没显示）与「峰」的读数。
+
+**判读（已按订正更新）**：
+
+- 三次手指**全程按在屏上** ⇒ 排除「触摸状态本身 / 平台按住即降频」，也排除 `wx.setPreferredFramesPerSecond` 猜测（三条都没碰它）。
+- **「与位移量正相关」被用户直接否掉**：慢拖不管多远都掉 ⇒ 单位是**时间**，不是像素。
+- ② 与 ③ 的差别只剩一件事：**② 有持续 touchmove 流，③ 没有**。⇒ 变量收敛到「**触摸事件流的持续时间 × 事件率**」，不是「工作内容」。
+- ⛔ **③ 要打个折**：按住不动时盘面内容签名可能整段不变 ⇒ 脏帧门放行与否未记录，`buildRenderModel` 照跑（`beads-shell.ts:680-689` 注释明说门拦不到本函数）所以帧间隔采样有效，**但真正提交绘制的那一步可能被跳过** ⇒ ③ 的 60fps 只能证明「我们的循环跑满 60」，不能证明「引擎在同样负载下能跑满 60」。
+- ⛔ **① 作废的另一层理由**：0.3 s × 60fps ≈ 18 帧 < 判定表 `n < 24` 门槛（`performance.ts:213`）⇒ 那条样本的判定词只会是「待采」。**任何短于 0.4 s 的拖动样本都不进判据**（本单新增纪律）。
+
+**订正上一段的读码口径（K-053 不静默删）**：`readTouch`（`bindings.ts:777-793`）不走 `getUILocation`（那个被明令禁用），它每次调 `e.getLocation()`（返回新 Vec2）＋ `normalizeCocosTouchWx`（纯算术）；**而 `_touchSpace()`（`bindings.ts:597-607`）每次事件都同步调一次 `wx.getWindowInfo()`——真机上是 JS↔原生桥调用，且无缓存**。120 Hz 慢拖 2 s ≈ 240 次原生桥。这是全仓唯一「每触摸事件必付的桥成本」，也是唯一可能的按事件计价项。⇒ 事件流假设有了具体落点，但**能否值 16 ms/帧尚未证实**（240 次 × 单次成本，需真机才知道单次多贵）。
+
+**下一步（零成本，仍不改码）**：
+
+1. **④ 微动试验**：手指按住 ≥1.5 s，只画极小的圈（位移 ~几 px/帧，touchmove 照常有，但平移重排几乎不动）。判读：**微动也掉** ⇒ 事件流/桥成本（落点见上，修法 = `_touchSpace()` 按 resize 缓存 + `readTouch` 去分配）；**微动不掉、真拖才掉** ⇒ 与「真平移带来的每帧重排」相关，回到 `绘/引` 那条腿。⛔ 时长必须 ≥1.5 s，否则重犯 ① 的 n<24。
+2. **慢拖那次 `拖 …` 行的逐字读数**（四个数）：判定词、fps、`零步N%`、`峰N`。这是当前最缺也是最便宜的一手：`峰` >40 ⇒ 出现单帧大坑（判定词会出「掉帧」）；`峰` ~25 ⇒ 只是部分帧滑档（判定词可能反而出「平滑」/「累加抖」）。
+3. **机型与屏幕刷新率**（是否 120 Hz ProMotion）—— 直接决定 20 ms 中位该怎么读。
+4. **慢拖时的三行均值**：`绘 · 矢位文余` / `tick 引 空`。若 `tick` 或 `绘` 随慢拖上涨 ⇒ 事件堆积被单帧吃掉（我们侧）；若只有 `空` 涨 ⇒ 平台/桥侧。
+5. **慢拖时盯实时 `fps` 行**（`拖…` 行抬手才出）：记掉档是「一开始就慢」还是「拖到某刻突然掉」。
+
+**记录纪律（本轮新增两条）**：① 拖动样本必须记**手势时长与快慢**；② **任何短于 0.4 s 的拖动样本不进判据**（`n < 24` ⇒ 判定词只会是「待采」）。⛔ 此后不用单次拖动读数下结论（单次方差已达 8fps 级）。
+
+**新对照（用户 2026-11-28 真机观察 · 托盘状态是强相关变量）**：
+
+| 局面 | 静止 | 慢拖 |
+|---|---|---|
+| 盘面**满豆**（托盘空） | — | 最多掉到 **50fps** |
+| **部分珠进了托盘**（盘面有洞） | `fps 58 · 17.2 ms` | **20 多帧**（拖得越"空"越差） |
+
+⇒ 抖动幅度与「**托盘里有珠**」强相关，与拖多远无关（前一条已证）。静止 17.2 ms / 58fps 说明这不是「盘子一变就永久变慢」，而是**拖动期多出来的那部分**被托盘的某种状态放大。
+
+**机制候选（读码 · 2026-11-28 · 未改码）**：托盘珠是全项目**唯一强制走矢量通道的珠**——`play-page.ts:1262` `forceVector: true`（注里写明「与面板同层（graphics），层序由绘制顺序决定」），而盘面珠走 tint **blit**（纹理复用 + 池位借用，只改 `setPosition`/`spriteFrame`）。矢量通道每帧要清空重发命令并重建网格，blit 通道复用。托盘有珠 ⇒ 每帧多出 ~30 颗珠的全套矢量图元；盘面珠减少的只是 blit 条数。这与「托盘越满、拖动越差」的方向一致。
+
+**但这与旧读数冲突，必须先证**：T-1121 实测「隐 HUD 整组」只省 1.3 ms（17.3 → 16.0），若托盘 30 颗矢量珠真值 20+ ms，那条读数不可能成立。⇒ 两种可能：① T-1121 那次托盘是空的/只有几颗（**未记录托盘状态**——属「不记状态不作对照」同族问题）；② 托盘珠的矢量成本只在拖动期被放大（如矢量通道与 blit 通道争同一次网格重建）。
+
+**下一步（A/B，带机械见证）**：保持「托盘有珠」这个局面，同一缩放：
+
+1. 先拖一次，读 `拖 …` + `绘 · 矢位文余` / `tick 引 空` / 命令数 / 峰；
+2. 点 **`托`** chip 关掉托盘，再拖一次，读同样五项；
+3. 见证判据：命令数必须按托盘珠数**明显下降**（否则层没关，样本作废）；fps 若不回升 ⇒ 不是托盘，转查盘面 `珠`/`盘`；
+4. 每个配置**重复 2 次**（单次方差 8fps 级）。
+
+若坐实是托盘：候选修法（3 选 1，待你拍板）——① 托盘珠也走纹理 blit（撤 `forceVector`，只保留首见配色时的矢量回退）；② 拖动期冻结 HUD（托盘/卡/顶栏）重绘，沿 Outline 静态层那条腿；③ 托盘珠改烘焙成一张位图（ADR-0031 UI 位图层已有通道）。
+
+**用户报「底槽盖到珠面上面 / 珠面消失」（2026-11-28 · 两张真机截图）** —— 已做像素取样与层序核查，结论与用户直觉**不一致**，先记录取证再改：
+
+- **采样（498×1080 原图 · 托盘首行某颗绿珠，珠面 `#5fb06e` 为 1.00×）**：顶点亮带 `#9cd4a7` = **1.6–1.7×**（`lit`）；珠面 1.00×（`base`）；**中心深块 `#38683e` = 0.60×**；下沿 `#3b7044` = 0.65×（`edge` 档）。
+- 中心深块的**尺寸 ≈ 0.46× 珠宽**，与规格孔 ⌀12 / 珠 26 的比例（0.46）**吻合**；颜色彩相与珠面一致、明度 0.60× ⇒ 是**被珠色 tint 的坑（pit ≈ 0.56）**，不是中性 `traySlot`（#4A5060 带蓝相）。
+- ⇒ 那块深色**不是一整套底槽压上来**，而是**透过珠孔看到的坑底**：`drawEmptySocket` 的有珠槽分支改走 tint 臂后，mask blit 被 `tintSocketSize` 缩到珠面尺寸（`play-page.ts:1189-1197`），tint 基色 = **珠色**（`drawEmptySocket` 的 `base = beadColorOf(colorIdx)`）⇒ 孔里透出的是「珠色 × 0.56~0.60」，比珠面暗一档。
+- **层序上「blit 盖住矢量珠」不可能成立**：容器子树的通道序是 `BlitLayerUI`（先）→ `Graphics`（后）→ `Labels` → `Segments`（`bindings.ts:444-455`，注释写明 blit 必须在 Graphics 之前）⇒ 容器内 tint blit **恒在**容器 Graphics 之下，托盘珠（`forceVector: true`，走 Graphics）必然盖住坑 blit。
+- ⇒ 观感成因是**孔底口径与盘面不一致**：盘面珠的孔透出 B0（目标色 0.70 档，且**珠色常 ≠ 目标色** ⇒ 读作一颗亮色小点）；托盘槽的珠色恒 == 槽目标色，孔透出「同色彩相 × 0.60」⇒ 48 颗同色珠一起看，**整片像珠面被压暗**。
+
+**修法三选（待你拍板；推荐 ②，它正是 T-261 二批你裁过的「孔要透明透底」）**：
+
+1. **孔底换档**：有珠槽的坑 blit tint 基色由「珠色」改为「目标色的 `edge` 档（0.70×）」⇒ 与盘面孔同一明度语言。改动 1 行，但孔仍比珠面暗。
+2. **有珠槽不画坑 blit**（跳过该次 `drawEmptySocket` 的 tint 臂）⇒ 孔**真透**到槽底 rect（`traySlot` 中性灰）⇒ 孔读作「深灰小孔」，不再像被压暗的珠面。需先确认垫底 rect 在珠下可见（`tintBasePainted` 那条已在容器外预铺）。
+3. **缩孔**：只把 `tintSocketSize` 收到孔区以内（≈ ⌀12 等比），坑图不外露 ⇒ 与「豆底图案不要超过豆子轮廓」同一条用户裁定的延伸。
+
+⛔ 这与「拖动时珠子整颗消失」**不是同一现象**：若真有某帧整颗珠（连亮带都没有）不见，那是另一条腿（blit 落空 / `_bail` 丢弃 / 池位未借到），需要那一帧的 `[blitdbg]` 复现，不能拿本次样本推。
+
+**放大后拖动读数（用户真机截图 · 2026-11-28 · 第一张带全五项的样本）**：
+
+```
+fps 59 · 16.9 ms        ← 同一局面静止（覆层收起时的实时行）
+拖 掉帧 26fps 零步0% 峰56
+绘 15.0ms · 840笔/1269令
+矢 11.2  位 2.3  文 0.4  余 0.7 ms
+tick 18.1  引 3.5  空 16.4 ms
+```
+
+**判读**：
+
+- **`矢` 11.2ms 是绝对大头**（正常缩放下同一段只有 1.4–1.9ms）⇒ 放大把矢量通道成本抬了 **6–8 倍**；`位` 只 2.3ms。
+- 帧账自洽：`tick 18.1`（含绘 15.0）+ `引 3.5` + `空 16.4` ≈ 38ms ⇒ 26fps。工作 21.6ms 早已超 16.7 预算 ⇒ 必然掉档。
+- **「放大回退阀把珠面踢回矢量」这条解释被代码否掉**：`TINT_LOD_MAX_UPSCALE = null`（`config/tuning/board.ts:149`）且**宿主没有实现 `allowTint()`**（全仓 grep 只有接口与文档，无实现）⇒ `allowTint?.() ?? true` 恒真 ⇒ tint 臂在放大时不会关，珠面仍走 blit。
+- 命令量 `840 笔 / 1269 令`，比正常缩放的 `195 笔` 涨 4 倍，而放大后**可见珠更少** ⇒ 单位图元的成本随尺寸上升（大路径 / 圆角三角化），不是命令条数堆出来的。
+- 恒在屏上且不受缩放影响的矢量件只有：**托盘 48 颗珠**（`forceVector: true`）+ 托盘槽沿描边。⇒ 高倍下 `矢` 的大头要么是它，要么是盘面某类矢量件随尺寸膨胀。
+
+**下一步（一次构建、三次拖动）**：保持放大 + 托盘满，依次关 `托` / `珠` / `盘` 各拖一次，每次读 `矢`（顺带 `绘` 与命令数）：
+
+| 关掉 | `矢` 若大跌 | 结论 |
+|---|---|---|
+| `托` | 11.2 → ~5 | 托盘 48 颗矢量珠占一半 ⇒ 撤 `forceVector` 改位图（与前面那条「珠面也走位图」是同一刀） |
+| `珠` | 大跌 | 盘面珠在高倍下走了矢量（须再查 tint 臂为何没命中该帧） |
+| `盘` | 大跌 | 底 tile / 坑在高倍下走矢量 |
+
+**真机待你验（本轮不代跑，分工铁律）**：`pnpm -C games/beads run build:cocos` 后进 L9，覆层展开，按住盘面拖 2–3 秒再抬手，读那三行（此时就是拖动期的账）。判读：
+
+- `绘` ≈ 34 且 `矢` 大 ⇒ 拖动期每帧全量重画珠体/描边 ⇒ 减层、减面积或拖动期降档才有效；
+- `绘` 小、`空` 大 ⇒ GPU/present 反压（顶点量超吞吐）⇒ 要减顶点，不是减 JS；
+- `tick` 大 ⇒ 瓶颈在我们自己的固定步 / 建模 ⇒ 查 `update` 与 `buildRenderModel` 的逐帧重建。
+
+**盘面层序修复与性能回归（续 · 2026-11-28）**：真机放大实帧确认整格底 tile 偶发压住相邻珠面（绿底盖紫珠），根因是 tile 与珠同属宿主 below 图集、池位复用后兄弟序不保证命令先后。第一版给每块 tile 每帧 `setSiblingIndex(0)`（`0878cb1e`）观感修好，但拖动跌到 **7fps**，分段 `绘 66.2ms / 位 65.2ms`（此前位图段约 2.3ms）⇒ 逐帧全量兄弟数组重排是用性能换正确性的假修复。第二版改为独立 `BlitTiles` 节点挂在 `BlitLayer` 首位（`8fbf240e`），层级一次固定、热路径零兄弟重排；静态门同步改写并跑红→绿。两版均只改宿主运行时，RenderModel 与金样/封箱命令流未变。
+
+**知识沉淀（`kb:sync --task=WXG-T-1122`）**：新增 1 条 —— K-230 [引擎Cocos]「修 Cocos 层序不要逐帧钉全量兄弟位：建独立父节点把层级一次固定」；修改 1 条（该条标题 ID 订正）；激活 0；归档 0。`kb:audit` 无相似命中，`ctx:build` 已刷新索引面。
+
+## WXG-T-1123
+
+**内容指纹补 `backPan`：纯底图平移帧必须判脏** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+起因：为用户「2/3」第 3 项（建模前置门可行性）盘 `signature()` 的覆盖面时发现缺口——指纹混了宽高 / 背景 / `transform` / 命令流 / 顶点区，唯独**没有混 `setBackPan`**（`RenderModelBuilder._backPanSet/_backPanX/_backPanY`，`end()` 时才写进 `model.backPan`）。底图通道（`back`）平移而其它命令不变时，命令流可逐字节相同 ⇒ 脏帧门判「净」直接 return，结果是珠子跟着相机走了、描边留在原地。`App.dirtyGate` 现为开（默认 true），所以这是**现役路径上的缺口**，不是纯理论。
+
+**做法**（`packages/framework/src/core/render/render-model.ts::signature()`）：混完 `_tScale/_tAx/_tAy` 后，**仅当 `_backPanSet`** 才掺 `1, _backPanX, _backPanY`。缺省帧零掺 ⇒ 菜单/静默帧指纹与旧实现**逐位相同**（不触碰任何在册基线、不改变既有干净帧的判定）；量化沿用既有 1/64 设计 px（亚像素平移本就低于可见门）。doc 契约补一条「帧级字段也入哈希」。
+
+**判据**（`packages/framework/tests/core/render-model.test.ts` 新 1 例）：同一条 `back: true` 命令流下，`(0,0)` / `(0.5,0)` / `(0,-3)` / 未设四态指纹两两不同，且 `(0,0)` 逐帧稳定。红测先红（`expected 3425347338 not to be 3425347338`）后绿。
+
+**验证（2026-11-28 实跑）**：`render-model.test.ts` **28/28 passed**；`pnpm run verify` **PASS 24 / WARN 0 / SKIP 0 / FAIL 0**（含 typecheck、`framework:sync:check`、`test`、`harness:smoke`）；`framework:sync` 已重跑（beads / breakout 各写入 1）。
+
+**未做（本单边界）**：建模前置门（影子模式 + 假净计数）仍停在评估结论，未落码——它需要壳侧 `buildRenderModel` 副作用先迁出（`games/beads/src/game/beads-shell.ts:679-696` 的 `sampleDrawFrame` / `_sampleDragWindow` / `_stepsSinceDraw` / `syncPhase`）且要有游戏侧 O(1) 输入指纹（beads 现无状态 revision），属独立一单。
+
+## WXG-T-1124
+
+**静态 60fps 达标判定（A 腿真机读数）：建模层不动** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **判定完成（2026-11-28）**
+
+背景：用户选 A（先取干净静态读数，再决定要不要动建模层）。读数来自真机 L9 静置，覆层**展开**——比方案要求的收起态**更严格**（面板自身工作量也在这一帧里），所以结论对收起态同样成立（只会更好）。
+
+**读数（`fps 60 · 16.6 ms`）**
+
+| 行 | 读数 | 口径 |
+|---|---|---|
+| fps / 帧间隔 | **60 · 16.6 ms** | 渲染 tick 间隔 EMA（α=0.1，>250 ms 样本丢弃） |
+| 场景 | `playing · L9 · pitch 27.8 · LOD 7 · beads 44×` | 与 T-1122 同场景同缩放 |
+| 绘 | **11.3 ms · 209 笔 / 1131 令** | `onRender` EMA，**只在重画帧更新** |
+| 矢 / 位 / 文 / 余 | 1.0 / 1.0 / **3.0** / 1.0 = 6.0 ms | **最后一帧瞬时值**（T-1111 明令 ⛔ 不做 EMA） |
+| tick / 引 / 空 | 4.0 / 2.0 / **10.6** = 16.6 ms | 三相不重叠，与帧间隔自洽 |
+
+**判定**
+
+1. **静态达标，建模层不是瓶颈。** 干净帧（脏帧门命中、不重画）我们自己的 JS 只有 **4.0 ms**（含 `update` + `buildRenderModel` + 输入），引擎 2.0 ms，vsync 空档 **10.6 ms** ⇒ 余量 63%。即便把建模归零，也只是 4.0 ms 里的一部分，用户零感知 ⇒ **前置门（B 案）不做**，裁定与数据同页。
+2. **真正吃预算的是重画帧**：绘 EMA 11.3 ms + 引 2.0 ms 已贴近 16.67 ms ⇒ 只有「逐帧重画」的场景（动画脉冲、拖动）会掉帧，与 T-1122 拖动 18.9 ms 同源。下一刀落在重画成本，不在建模。
+3. **口径告诫（防后续会话误算）**：`绘` 是 EMA 且只在重画帧采样（约 1 次/秒 ⇒ 收敛需 ~10 秒，含入场尖峰）；`矢/位/文/余` 是**最后一帧**瞬时值。两者不可直接相减求「未归因」——最近一帧四段合计 6.0 ms 对 EMA 11.3 ms，差的是**不同帧**，不是漏计。
+4. **保守边界**：缩图下 chip 亮/暗状态无法可靠判读；若当时有关掉的分区，`绘` 会偏低。但 `209 笔 / 1131 令` ≈ T-1122 全量读数（209 笔/1100 令）⇒ 本行按**全量内容**读。
+
+**下一步候选（待拍板）**：甲 = 给宿主 `draw` 的「逐命令派发 / `clear` / scope 应用 / 节点属性写」加临时分段，定位重画成本里四段之外的部分；乙 = 先查 `文 3.0 ms`（文字命令仅 ~10 条，疑似 Label 字符串更新/重排）；丙 = 补一次静置 30 秒后的读数，确认 `绘` 的收敛值再动手。
+
+## WXG-T-1125
+
+**标签池按序复用：真机「文 3.0ms」的翻转账清零** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **代码完成（2026-11-28）**
+
+承 T-1124 判定（静态 60fps 已达标、重画帧才是预算消耗处）。用户选「丙 / 乙 / 甲」，本单 = 乙 + 甲。
+
+**根因（乙）**：`PooledLabelSource` 用 `ObjectPool` 的**栈序**借出（后进先出），而「回收」被实现成逐枚 `setVisible(false)`。两件事相乘 ⇒ **相邻两帧的「池位 ↔ 文本」整表翻转**：第 2 帧第 1 条文字拿到的是第 1 帧最后一枚节点 ⇒ T-1118 的 setter 脏门（值不变就不发引擎调用）**永远打不中**。于是每次重画都是 N 次 `label.string = …`（Cocos 文本重排）+ 2N 次 `node.active` 翻转 + 按 label 缓存的文本宽度全 miss（`_measureTextWidth` 走 `updateRenderData(true)` 再排一次）。T-1118 把「文」从 9ms 压到 3ms 靠的是同值拦截，剩下的 3ms 正是这笔翻转。
+
+**修法**：
+- `packages/framework/src/adapters/cocos/label-pool.ts`：改为**按序号复用**（第 i 条文字恒用第 i 枚节点，⛔ 不再走 `ObjectPool` 栈）；复用位**不隐藏**。
+- 新增 `endFrame?()`（`CocosLabelSource` 可选方法）：帧尾只把「本帧没用到的尾段」隐藏一次 ⇒ 收起仍发生在**本帧内**（不留一帧残影），而同内容帧的 `setText` / `setVisible` / `setPosition` / `setColor` / `setSiblingIndex` 全被脏门拦掉。
+- 帧首 `releaseAll()` 语义收窄为「本层本帧没画过 ⇒ 全隐藏」；画过的层已由 `endFrame()` 收尾 ⇒ 空转（`_closed` 标志，同帧二次调用亦 no-op）。
+- `cocos-renderer.ts::draw()` 帧尾对 `_seenScopes` 各层与本层标签池调 `endFrame`。未实现该方法的旧宿主 / 测试假件零调用，行为不变。
+
+**甲（同单收口）**：T-1124 里「绘 11.3ms 对四段合计 6.0ms」的那条尾巴，读码后确认**不是漏计的桶**——四段本来覆盖帧首与逐条命令；真正没计时的是帧尾（载体池位回收 + 标签尾段）且两者口径不同（绘=EMA / 四段=末帧瞬时）。本单把帧尾也计入「余」段（不新开面板行：316px 已满）⇒ `绘 − Σ四段` 不再留无主残差。
+
+**判据**（`packages/framework/tests/adapters/label-pool.test.ts` 6 例，含 3 条新契约）：① 同内容连画两帧 ⇒ 引擎零调用（红测证据：旧实现第 2 帧冒 `text:a`，池位翻转）；② 文本数变少 ⇒ **同一帧内**只隐藏尾段（`['visible:false']`）；③ 整层本帧没画 ⇒ 帧首 `releaseAll` 全隐藏。另 `cocos-renderer.test.ts` 的分段计时用例按新口径更新（帧尾 1 对时钟 = 14 次读表，`scopeMs` 6→8）。
+
+**验证（2026-11-28 实跑）**：framework **57 文件 647 passed**；`pnpm run verify` **PASS 24 / WARN 0 / SKIP 0 / FAIL 0**（含 typecheck、`framework:sync:check`、`test`、`harness:smoke`、`check:host-tests`）；`framework:sync` 已重跑（beads / breakout 镜像同步）。
+
+**未验（需真机）**：`文` 是否从 3.0ms 掉到近 0（本单只动标签提交腿，不动矢量/位图）。复测时须同时看 `绘` 的收敛值，见 T-1124 丙项。
+
+**真机复测（2026-11-28 · 1.0.137 候选包 · L9 静置 30s）**：`绘 9.8ms ｜ 矢 3.0 位 3.0 文 3.0 余 1.0ms ｜ tick 6.8 引 3.8 空 6.0ms`（16.6ms = 60fps）。
+
+| 口径对照 | T-1124（改造前） | 本轮（改造后） | 说明 |
+|---|---|---|---|
+| 绘（EMA，只在重画帧采样） | 11.3 | **9.8** | −1.5ms |
+| 四段合计（末帧瞬时） | 6.0（矢1/位1/文3/余1） | **10.0**（矢3/位3/文3/余1） | 帧尾已计入「余」⇒ 与 `绘` 自洽（10.0 ≈ 9.8） |
+| tick / 引 / 空 | 4.0 / 2.0 / 10.6 | 6.8 / 3.8 / 6.0 | 与上两行同源：上一次是「部分内容关掉」的帧，两次内容不同 ⇒ **11.3→9.8 不得当标签池净收益** |
+
+**判读**：四段与 `绘` 终于自洽（这是 T-1125 帧尾计时的直接证据）；`文` 仍 3.0 说明「池位翻转」不是文字段的全部成本——最可能是 15 帧一跑的**面板数值刷新帧**（7 行数字同时换 ⇒ 7 次 Label 重排 ≈ 0.4ms/条）。判别法：连读 3 次，若 `文` 在 ≈0 与 3.0 之间跳 ⇒ 是刷新帧尖峰（每秒 4 帧 × 3ms ≈ 12ms/s，与 fps 无关，不必再优化文字）；若恒 3.0 ⇒ 另有来源，需再查。
+
+**结论（静态与动态分开）**：静态 60fps 成立（`空 6.0ms`）；**重画一帧 = 10ms**（矢 3 + 位 3 + 文 3 + 余 1），拖动/动画期逐帧重画 ⇒ `10 + 引 3.8 + 非绘制 tick` ≈ 15–17ms 贴线，与 T-1122「拖动收起态 18.9ms」同源。⇒ 真正要砍的是**全量重画的 10ms**，文字不是主项。

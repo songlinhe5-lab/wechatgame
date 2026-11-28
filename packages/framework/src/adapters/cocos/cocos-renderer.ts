@@ -26,6 +26,7 @@
 
 import type { BlitCommand, DrawCommand, RenderModel, UiSegment } from '../../core/render/render-model.js';
 import type { Viewport } from '../../core/render/viewport.js';
+import type { DrawCostBreakdown } from '../../core/performance/performance.js';
 
 /** Structural colour (Cocos `Color` uses 0–255 channels). */
 export interface ColorLike {
@@ -50,6 +51,15 @@ export interface CocosGraphicsLike {
   close(): void;
   fill(): void;
   stroke(): void;
+}
+
+/**
+ * `[WXG-T-1115]` Outline 静态层 = `cc.Graphics` + 节点平移口（冻结协议里
+ * 「几何不变、只挪节点」的那一刀）。引擎 `setPosition` 无等值短路，
+ * 渲染器在冻结路径自行做等值门（见 draw 内 `_outlinePanX/Y` 比较）。
+ */
+export interface CocosOutlineLayerLike extends CocosGraphicsLike {
+  readonly node: { setPosition(x: number, y: number, z?: number): unknown };
 }
 
 /** Structural view of a pooled `cc.Label`. */
@@ -81,6 +91,12 @@ export interface CocosLabelSource {
   acquire(): CocosLabelLike;
   /** Return labels not used this frame. */
   releaseAll(): void;
+  /**
+   * `[WXG-T-1125]` 帧尾收口（可选）：把本帧没用到的标签在**本帧内**隐藏，同时
+   * 放过本帧复用到的那些（不复位 ⇒ 下一帧 setter 脏门全命中）。实现方必须容忍
+   * 同帧二次调用（默认层与主标签池常是同一个池）。
+   */
+  endFrame?(): void;
 }
 
 /**
@@ -177,6 +193,24 @@ export interface CocosRendererOptions {
    */
   readonly backGraphics?: CocosGraphicsLike;
   /**
+   * `[WXG-T-1115]` **Outline 静态层提交体**（宿主注入，可选）。宿主把它挂在
+   * Background 之上、blit 载体之下（层序 = 旧 back polygon 的观感不变）。
+   * 消费 `back: true` 的 **polygon**（= 盘面剪影描边；back 的 rect/line 仍走
+   * `backGraphics`，它们是屏幕空间的托盘面板，不随盘面 pan）。
+   *
+   * 冻结协议（配合 `model.backPan`）：游戏以**恒等相机坐标**发描边 ⇒
+   * 几何签名（back polygon 的顶点/色哈希）逐帧相等时**不清屏、不重画、
+   * 不重三角化**，只把本层节点平移 `backPan` —— 纯拖动帧 GPU 顶点提交归零。
+   * 签名变（换关 / 缩放 / 锁定态）⇒ 清屏重画一次。缺省 ⇒ back polygon 走
+   * `backGraphics` 旧路径（逐帧重画，与 T-1106 行为逐字节等价）。
+   */
+  readonly outlineGraphics?: CocosOutlineLayerLike;
+  /**
+   * `[WXG-T-1122]` 中间矢量提交体：宿主挂在底 tile blit 与珠 blit 之间。
+   * 只消费 `overTiles: true` 的 polygon（抬起影）；未注入或无 blit 载体 ⇒ 回落主 `Graphics`。
+   */
+  readonly tileOverlayGraphics?: CocosGraphicsLike;
+  /**
    * 矩形裁切宿主（菜单走马灯）。缺省 ⇒ `clip`/`unclip` 不做事，其余命令照旧
    * （breakout 与未接线宿主零漂移）。`graphics` 与主 `Graphics` 同一坐标系。
    */
@@ -189,6 +223,63 @@ export interface CocosRendererOptions {
    * - 有宿主 ⇒ 矢量与文字按 `host.current` 落笔；默认作用域 = 旧那两个提交体。
    */
   readonly scopeHost?: CocosUiScopeHostLike;
+  /**
+   * `[WXG-T-1111]` 分段计时表（宿主注入 `platform.now`）。缺省 ⇒ 即使 `measureBreakdown`
+   * 为真也不计时，未接线宿主零开销。`⛔` 只在调试探针打开时才调它。
+   */
+  readonly clock?: () => number;
+}
+
+/** 分段时间的可写槽（对外以 `DrawCostBreakdown` 只读暴露）。 */
+interface MutableBreakdown {
+  vectorMs: number;
+  blitMs: number;
+  textMs: number;
+  scopeMs: number;
+  vectorCalls: number;
+  blitCalls: number;
+  textCalls: number;
+}
+
+/** `[WXG-T-1111]` 一条命令属于哪一段：0 矢量 / 1 位图 / 2 文字 / 3 其余。 */
+function costCategory(cmd: DrawCommand): number {
+  switch (cmd.kind) {
+    case 'blit': return 1;
+    case 'text': return 2;
+    case 'rect':
+    case 'circle':
+    case 'line':
+    case 'polygon': return 0;
+    default: return 3;
+  }
+}
+
+/**
+ * `[WXG-T-1115]` Outline 层几何签名：FNV-1a 散列全部 `back: true` polygon 的
+ * 顶点（×64 量化，与 builder `signature()` 同一口径）+ 颜色/α。游戏以恒等相机
+ * 坐标发描边 ⇒ 纯拖动帧哈希逐帧相等 ⇒ 冻结；换关 / 缩放（pitch 变）/ 锁定态变
+ * ⇒ 哈希变 ⇒ 重建。空帧（菜单）哈希恒为同一常数 ⇒ 冻结后菜单帧零 back 开销。
+ * 每帧一趟命令扫描 + 几千次浮点整乘 ≈ 微秒级（远小于被省掉的重三角化/上传）。
+ */
+function hashBackPolys(model: RenderModel): number {
+  let h = 0x811c9dc5 | 0;
+  const verts = model.vertices;
+  const cmds = model.commands;
+  for (let i = 0; i < cmds.length; i += 1) {
+    const cmd = cmds[i]!;
+    if (cmd.kind !== 'polygon' || !cmd.back) continue;
+    const o = cmd.offset;
+    const n = cmd.count;
+    h = (Math.imul(h, 16777619) + o) | 0;
+    h = (Math.imul(h, 16777619) + n) | 0;
+    const fill = cmd.fill;
+    for (let k = 0; fill !== undefined && k < fill.length; k += 1) h = (Math.imul(h, 16777619) + fill.charCodeAt(k)) | 0;
+    const stroke = cmd.stroke;
+    for (let k = 0; stroke !== undefined && k < stroke.length; k += 1) h = (Math.imul(h, 16777619) + stroke.charCodeAt(k)) | 0;
+    if (cmd.alpha !== undefined) h = (Math.imul(h, 16777619) + ((cmd.alpha * 256) | 0)) | 0;
+    for (let k = 0; k < n * 2; k += 1) h = (Math.imul(h, 16777619) + ((verts[o + k]! * 64) | 0)) | 0;
+  }
+  return h >>> 0;
 }
 
 /**
@@ -234,6 +325,21 @@ export interface CocosBlitCarrierLike {
    * Optional: absent ⇒ the renderer calls nothing and behaviour is unchanged.
    */
   beginFrame?(): void;
+  /**
+   * `[WXG-T-1112]` Called once at the **end** of every `draw()` — the frame-end
+   * hook. Paired with `beginFrame` this enables **differential pool reuse**: the
+   * carrier can keep last frame's pool nodes active through the redraw and only
+   * deactivate the tail this frame didn't borrow, so a steady-state frame pays
+   * **zero** `onEnable`/`onDisable` cycles (each full cycle costs component
+   * callbacks + batcher re-registration; at ~890 blits/frame that was the
+   * measured 10 ms「位」leg).
+   *
+   * Semantics contract with `beginFrame`: whatever `beginFrame` leaves active
+   * must be either re-borrowed this frame or deactivated here, **within the same
+   * JS tick** — the engine renders after the tick, so no ghost frame can leak.
+   * Optional: absent ⇒ renderer calls nothing (old behaviour, byte-identical).
+   */
+  endFrame?(): void;
 }
 
 /**
@@ -258,6 +364,10 @@ export class CocosRenderModelRenderer {
   private readonly _transformHost: CocosTransformHostLike | undefined;
   private readonly _blitCarrier: CocosBlitCarrierLike | undefined;
   private readonly _back: CocosGraphicsLike | undefined;
+  private readonly _outline: CocosOutlineLayerLike | undefined;
+  private readonly _tileOverlay: CocosGraphicsLike | undefined;
+  /** `[WXG-T-1122]` 上一帧是否把 polygon 写进中间层（决定本帧是否需要清屏）。 */
+  private _tileOverlayUsed = false;
   private readonly _clipHost: CocosClipHostLike | undefined;
   private _labelsUsed = 0;
   private _clipped = false;
@@ -268,6 +378,35 @@ export class CocosRenderModelRenderer {
   private readonly _seenScopes: CocosUiScopeLike[] = [];
   private _lastPaintedScope: CocosUiScopeLike | null = null;
   private _labelSeq = 0;
+  /** `[WXG-T-1111]` 宿主注入的墙钟；未注入 ⇒ 分段计时整段短路。 */
+  private readonly _clock: (() => number) | undefined;
+  private readonly _breakdown: MutableBreakdown = {
+    vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0,
+    vectorCalls: 0, blitCalls: 0, textCalls: 0,
+  };
+  /**
+   * `[WXG-T-1115]` Outline 层冻结协议状态。`_outlineSig = -1`（真实哈希恒 ≥0 ⇒ 首帧必重建）；
+   * pan/ox/oy 用 `NaN` 起步（与任何实数不相等 ⇒ 首帧必落节点位置）。引擎 `setPosition`
+   * 无等值短路 ⇒ 冻结路径的节点平移由本状态自行等值门控。
+   */
+  private _outlineSig = -1;
+  private _outlinePanX = Number.NaN;
+  private _outlinePanY = Number.NaN;
+  private _outlineOx = Number.NaN;
+  private _outlineOy = Number.NaN;
+  /** 本帧 back polygon 是否冻结跳画（true ⇒ 命令循环里只跳过、不清屏）。 */
+  private _outlineFrozen = false;
+  /**
+   * `[WXG-T-1118]` 文本实测宽缓存（per label：最近一次 文本 + 字号 ⇒ 宽）。
+   * label 由池复用 ⇒ 同一节点跨帧比对即可；文本/字号不变就不回问宿主的
+   * `measureWidth`（其内部强制 `updateRenderData(true)` 重排文本）。
+   */
+  private readonly _textWidth = new WeakMap<CocosLabelLike, { text: string; size: number; w: number }>();
+  /**
+   * `[WXG-T-1111]` 由宿主按 `App.drawCostWanted` 开关；打开后每帧重置并逐命令计时。
+   * ⚠ 计时本身有成本（每命令两次 `now()`），release 恒为 false。
+   */
+  measureBreakdown = false;
 
   constructor(
     private readonly _graphics: CocosGraphicsLike,
@@ -280,8 +419,25 @@ export class CocosRenderModelRenderer {
     this._transformHost = options.transformHost;
     this._blitCarrier = options.blitCarrier;
     this._back = options.backGraphics;
+    this._outline = options.outlineGraphics;
+    this._tileOverlay = options.tileOverlayGraphics;
     this._clipHost = options.clipHost;
     this._scopeHost = options.scopeHost;
+    this._clock = options.clock;
+  }
+
+  /** `[WXG-T-1111]` 本帧分段时间（同一个对象，逐帧覆写，零分配）。 */
+  get lastBreakdown(): DrawCostBreakdown {
+    return this._breakdown;
+  }
+
+  /** 每段累加一次；调用方保证 `clock` 存在（由 `measureBreakdown` 门控）。 */
+  private _stamp(br: MutableBreakdown, cat: number, at: number): void {
+    const dt = Math.max(0, this._clock!() - at);
+    if (cat === 0) { br.vectorMs += dt; br.vectorCalls += 1; }
+    else if (cat === 1) { br.blitMs += dt; br.blitCalls += 1; }
+    else if (cat === 2) { br.textMs += dt; br.textCalls += 1; }
+    else br.scopeMs += dt;
   }
 
   /** Labels borrowed during the last frame (telemetry / budget checks). */
@@ -308,6 +464,14 @@ export class CocosRenderModelRenderer {
   }
 
   draw(model: RenderModel): void {
+    // `[WXG-T-1111]` 分段计时（调试探针）：未开或未注入 clock ⇒ 下面所有分支短路。
+    const clock = this.measureBreakdown ? this._clock : null;
+    const br = this._breakdown;
+    if (clock) {
+      br.vectorMs = 0; br.blitMs = 0; br.textMs = 0; br.scopeMs = 0;
+      br.vectorCalls = 0; br.blitCalls = 0; br.textCalls = 0;
+    }
+    const preAt = clock ? clock() : 0;
     const g = this._graphics;
     const scopeHost = this._scopeHost;
     // `[UI-60 P0 / ADR-0033 DEC-3]` 有宿主 ⇒ 帧首清层与归还标签交给宿主（它同时清默认作用域
@@ -317,6 +481,10 @@ export class CocosRenderModelRenderer {
       g.clear();
       this._labels.releaseAll();
     }
+    // `[WXG-T-1122]` 抬起影层不是 scopeHost 管理的任一 Graphics：不清屏会让旧影
+    // 留在上一帧坐标，拖动时串成弧状拖尾。只在上一帧真写过时清，连续空帧零调用。
+    if (this._tileOverlayUsed && this._tileOverlay) this._tileOverlay.clear();
+    this._tileOverlayUsed = false;
     this._labelsUsed = 0;
     this._labelSeq = 0;
     this._seenScopes.length = 0;
@@ -342,6 +510,37 @@ export class CocosRenderModelRenderer {
     const ox = this._centered ? -this._viewport.designWidth / 2 : 0;
     const oy = this._centered ? -this._viewport.designHeight / 2 : 0;
 
+    // `[WXG-T-1115]` Outline 静态层冻结协议：几何签名（back polygon 顶点/色哈希）
+    // 相同 ⇒ 不清屏、不重画，只把节点平移 `backPan`（等值门控，引擎 setPosition
+    // 无短路）；签名或视口变了 ⇒ 清屏重画一次。未注入 outline 宿主 ⇒ 整块短路。
+    const outline = this._outline;
+    if (outline) {
+      const pan = model.backPan;
+      const px = pan ? pan.x : 0;
+      const py = pan ? pan.y : 0;
+      const sig = hashBackPolys(model);
+      // 视口（ox/oy）参与冻结判定：resize 后节点位置必须跟上，冻结态不得跨视口续命。
+      const frozen = sig === this._outlineSig && ox === this._outlineOx && oy === this._outlineOy;
+      if (frozen) {
+        if (px !== this._outlinePanX || py !== this._outlinePanY) {
+          outline.node.setPosition(ox + px, oy + py, 0);
+          this._outlinePanX = px;
+          this._outlinePanY = py;
+        }
+      } else {
+        outline.clear();
+        outline.node.setPosition(ox + px, oy + py, 0);
+        this._outlineSig = sig;
+        this._outlinePanX = px;
+        this._outlinePanY = py;
+        this._outlineOx = ox;
+        this._outlineOy = oy;
+      }
+      this._outlineFrozen = frozen;
+    } else {
+      this._outlineFrozen = false;
+    }
+
     // [WXG-T-256] 底图：与 canvas2d 同源语义（那里是一帧起手的 fillRect）。坐标走同一对
     // ox/oy ⇒ 与其他分支共用一次换算；无 backGraphics 的宿主一行不多跑。
     const back = this._back;
@@ -356,24 +555,32 @@ export class CocosRenderModelRenderer {
 
     // Vertex arena (ADR-0024): indexed directly below — no per-command view.
     const verts = model.vertices;
+    // 帧首（清屏 / 作用域 beginFrame / 底图 / 变换）归「其余」段，单独卡一次表。
+    if (clock) br.scopeMs += Math.max(0, clock() - preAt);
 
     for (const cmd of model.commands) {
+      const at = clock ? clock() : 0;
+      const cat = clock ? costCategory(cmd) : 3;
       // `[UI-60 P0]` 容器 / 段命令：只切换作用域，⛔ 不产像素。未注入宿主 ⇒ 静默忽略，
       // 其余命令的绘制序列与旧行为逐字一致（P0 真机零漂移的根据）。
       if (cmd.kind === 'container') {
         if (scopeHost) { scopeHost.enterContainer(cmd.id); this._labelSeq = 0; }
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
       if (cmd.kind === 'segment') {
         if (scopeHost) { scopeHost.enterSegment(cmd.segment); this._labelSeq = 0; }
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
       if (cmd.kind === 'containerEnd') {
         if (scopeHost) { scopeHost.exitContainer(); this._labelSeq = 0; }
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
       if (cmd.kind === 'segmentEnd') {
         if (scopeHost) { scopeHost.exitSegment(); this._labelSeq = 0; }
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
       if (cmd.kind === 'clip') {
@@ -381,6 +588,7 @@ export class CocosRenderModelRenderer {
         // ⇒ 回落全局 clipHost（菜单走马灯旧腿，行为不变）。
         if (this._scopeHost?.enterClip?.(cmd.x + ox, cmd.y + oy, cmd.w, cmd.h) === true) {
           this._scopedClip = true;
+      if (clock) this._stamp(br, cat, at);
           continue;
         }
         const host = this._clipHost;
@@ -389,17 +597,20 @@ export class CocosRenderModelRenderer {
           this._clipped = true;
         }
         if (carrier && carrier.pushClip) carrier.pushClip();
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
       if (cmd.kind === 'unclip') {
         if (this._scopedClip) {
           this._scopeHost?.exitClip?.();
           this._scopedClip = false;
+      if (clock) this._stamp(br, cat, at);
           continue;
         }
         if (this._clipHost) this._clipHost.pop();
         if (carrier && carrier.popClip) carrier.popClip();
         this._clipped = false;
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
       // 本条命令落到哪个作用域（无宿主 = null ⇒ 走旧单层）。裁切 / 层级命令已在上面
@@ -408,6 +619,7 @@ export class CocosRenderModelRenderer {
       this._notePaint(scope);
       if (cmd.kind === 'text') {
         this._drawText(cmd, ox, oy, scope ? scope.labels : this._labels);
+      if (clock) this._stamp(br, cat, at);
         continue;
       }
 
@@ -450,7 +662,26 @@ export class CocosRenderModelRenderer {
           if (n < 2) break;
           // `[WXG-T-1106]` 底图通道（与 `rect` / `line` 同口径）：盘面剪影描边必须在
           // blit 之下（珠 / 底 tile 是 tint blit，`graphics` 恒在它们之上）。
-          const t = cmd.back ? (back ?? pen) : pen;
+          // `[WXG-T-1115]` 注入了 Outline 静态层 ⇒ back polygon 改投该层并在冻结帧
+          // 整段跳画（几何已提交、只平移节点）；冻结帧里 back 的 rect/line 不受影响
+          // （托盘面板是屏幕空间，不随盘面 pan）。未注入 ⇒ 回落 `back ?? pen` 旧路径。
+          // ⚠ 顶点发**原始设计坐标**（不加 ox/oy）：居中偏移已由节点位 `(ox+pan)` 承担
+          // —— 两边都加 = 偏移算两遍（`[WXG-T-1116]` 真机报「描边整层画到左下」的根因）。
+          if (cmd.back && this._outline) {
+            if (this._outlineFrozen) break;
+            const t = this._outline;
+            const o = cmd.offset;
+            t.moveTo(verts[o]!, verts[o + 1]!);
+            for (let k = 1; k < n; k += 1) t.lineTo(verts[o + k * 2]!, verts[o + k * 2 + 1]!);
+            t.close();
+            this._paint(t, cmd.fill, cmd.stroke, cmd.lineWidth ?? 1, cmd.alpha);
+            break;
+          }
+          // `[WXG-T-1122]` 抬起影走 tile/珠之间的中间矢量层；无载体时回落主层，
+          // 否则无 blit 的宿主会被自家矢量 tile 盖掉（carrier off 逐字节不变）。
+          const useOverlay = cmd.overTiles && this._blitCarrier !== undefined && this._tileOverlay !== undefined;
+          const t = useOverlay ? this._tileOverlay! : cmd.back ? (back ?? pen) : pen;
+          if (useOverlay) this._tileOverlayUsed = true;
           const o = cmd.offset;
           t.moveTo(verts[o]! + ox, verts[o + 1]! + oy);
           for (let k = 1; k < n; k += 1) t.lineTo(verts[o + k * 2]! + ox, verts[o + k * 2 + 1]! + oy);
@@ -476,7 +707,22 @@ export class CocosRenderModelRenderer {
           break;
         }
       }
+      if (clock) this._stamp(br, cat, at);
     }
+    // `[WXG-T-1112]` 帧边界收尾：载体在本帧最后一条命令交出后关掉「上帧有、本帧无」的
+    // 尾段池位（差分复用契约见 `CocosBlitCarrierLike.endFrame`）。没实现 ⇒ 零调用。
+    const tailAt = clock ? clock() : 0;
+    if (carrier && carrier.endFrame) carrier.endFrame();
+    // `[WXG-T-1125]` 标签同理：只收起本帧没用到的尾段，复用位保持可见 ⇒ 下一帧
+    // `setText` / `setVisible` 全被 setter 脏门拦掉（真机「文 3.0ms」的翻转账清零）。
+    // 未实现 `endFrame` 的标签源（旧宿主 / 测试假件）零调用，行为不变。
+    const seen = this._seenScopes;
+    for (let i = 0; i < seen.length; i += 1) seen[i]!.labels.endFrame?.();
+    if (this._labels.endFrame) this._labels.endFrame();
+    // `[WXG-T-1125]` 帧尾（载体池位回收 + 标签尾段）也算这次 draw 的成本，归「余」段：
+    // 否则 `绘 − (矢+位+文+余)` 会留下一条无主的尾巴，被误读成「漏计了一块」
+    // （WXG-T-1124 的口径告诫就是踩在这个坑上）。
+    if (clock) br.scopeMs += Math.max(0, clock() - tailAt);
   }
   private _blitWarned = false;
 
@@ -530,7 +776,9 @@ export class CocosRenderModelRenderer {
     const align = cmd.align ?? 'left';
     const baseline = cmd.baseline ?? 'middle';
     const size = parseFontSize(cmd.font);
-    const textWidth = this._measureTextWidth(cmd.text, size, label);
+    // `[WXG-T-1118]` 居中文字不吃字宽（`x += 0`）⇒ 连测量都不做。宿主测量出口要
+    // `updateRenderData(true)` 强制重排文本（真机「文 9ms」的主成本），白测一次不划算。
+    const textWidth = align === 'center' ? 0 : this._measureTextWidth(cmd.text, size, label);
     let x = cmd.x;
     if (align === 'center') x += 0;
     else if (align === 'left') x += textWidth / 2;
@@ -544,6 +792,11 @@ export class CocosRenderModelRenderer {
   /**
    * 文本宽度：优先用宿主注入的实测出口（G3 正道），否则退回保守估算。
    * 放在 `_drawText` 中 `setText` 之后调用，宿主可基于已设文本回读真实尺寸。
+   *
+   * `[WXG-T-1118]` 按 label 缓存「最近一次（文本, 字号）⇒ 宽」：宿主的测量出口
+   * （`bindings.ts`）内部是 `label.updateRenderData(true)` —— **强制重排文本**，
+   * 同文本同字号每帧重测纯属白烧（真机分段读数「文」段 9ms/帧的主成本）。
+   * 文本或字号真变了才回问宿主；退回估算的档不缓存（估算本身是纯乘法）。
    */
   private _measureTextWidth(
     text: string,
@@ -552,8 +805,19 @@ export class CocosRenderModelRenderer {
   ): number {
     const measure = label.measureWidth;
     if (measure) {
+      const hit = this._textWidth.get(label);
+      if (hit !== undefined && hit.text === text && hit.size === fontSize) return hit.w;
       const w = measure.call(label, text, fontSize);
-      if (typeof w === 'number' && w > 0) return w;
+      if (typeof w === 'number' && w > 0) {
+        if (hit !== undefined) {
+          hit.text = text;
+          hit.size = fontSize;
+          hit.w = w;
+        } else {
+          this._textWidth.set(label, { text, size: fontSize, w });
+        }
+        return w;
+      }
     }
     return text.length * fontSize * FALLBACK_CHAR_WIDTH_RATIO;
   }
@@ -618,4 +882,35 @@ export function parseColorLiteral(input: string): { r: number; g: number; b: num
     return { r: 0, g: 0, b: 0, a: 1 };
   }
   return { r: 0, g: 0, b: 0, a: 1 };
+}
+
+/**
+ * `[WXG-T-1122]` 可测的颜色工厂：宿主只负责造 `Color`，解析与缓存走引擎无关实现。
+ *
+ * 缓存按色串 + 量化到 8-bit 的最终 alpha 复用实例：动画 alpha 是连续浮点，
+ * ⛔ 不能拿原始 alpha 当 key（会无界增长）；`Color.a` 本来就是 0–255，量化零视觉损失。
+ */
+export function createColorFactory<T extends ColorLike>(create: (r: number, g: number, b: number, a: number) => T): CocosColorFactory {
+  const parsed = new Map<string, { r: number; g: number; b: number; a: number }>();
+  const colors = new Map<string, Map<number, T>>();
+  return {
+    fromHex(hex, alpha = 1) {
+      let byAlpha = colors.get(hex);
+      if (byAlpha === undefined) {
+        byAlpha = new Map<number, T>();
+        colors.set(hex, byAlpha);
+      }
+      let c = parsed.get(hex);
+      if (c === undefined) {
+        c = parseColorLiteral(hex);
+        parsed.set(hex, c);
+      }
+      const byte = Math.round(Math.min(1, Math.max(0, c.a * alpha)) * 255);
+      const hit = byAlpha.get(byte);
+      if (hit !== undefined) return hit;
+      const color = create(c.r, c.g, c.b, byte);
+      byAlpha.set(byte, color);
+      return color;
+    },
+  };
 }

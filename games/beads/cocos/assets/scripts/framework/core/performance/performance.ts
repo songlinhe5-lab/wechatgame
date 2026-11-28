@@ -270,3 +270,81 @@ export function armMotionProbe(host: MotionProbeHost, options: MotionProbeOption
     stop: (): void => { host.motionProbe = null; },
   };
 }
+
+// ── WXG-T-1110 宿主绘制成本（P0 诊断：把「画一帧花多少」送上覆层）──────────────
+//
+// 与上面两条腿正交：`PerformanceSnapshot` 是周期快照（fps/heap），`MotionRecorder`
+// 是位移分布；本投影量的是**一帧内部的成本拆分**——`onRender` 里那段时间（宿主
+// `Graphics` 逐图元重建几何 + 提交）到底吃掉多少毫秒、这帧一共下了几次笔。
+//
+// 为什么必须由 App 计时：`buildRenderModel` 只产命令流，真正的几何重建发生在宿主
+// `onRender` 内部（Cocos 侧在 `renderer.draw` 的 `fill()/stroke()` 里同步跑完）；
+// 游戏层看不到那段，所以只能由 `App._render` 卡表并投影给游戏读。
+//
+// ⛔ 不要把它做成模块级单例：那是隐式全局状态，harness/多 App 并存时读数会串台。
+//    本投影经 `GameServices.readDrawCost` 显式下发，谁持有 App 谁才读得到。
+
+/** 一帧绘制成本读数（只读投影；`App` 每渲染 tick 更新）。 */
+export interface DrawCostReading {
+  /**
+   * `onRender` 内墙钟毫秒的 EMA（α = 0.1）。含宿主渲染器的**全部**同步成本：
+   * Cocos 侧 = 逐图元路径写入 + 三角化 + 描边扩张 + mesh 上传提交。
+   *
+   * ⚠️ 三项在「还没量过」时全为 `0`（首帧前 / 刚有人读的第一帧）：0 只表示无样本，
+   * 消费端 `> 0` 才显示（⛔ 不要拿 0 当「本帧零耗时」）。
+   */
+  readonly drawMs: number;
+  /**
+   * 本帧**真下笔**次数 = 像素图元（rect / circle / line / polygon）的
+   * `fill` 次数 + `stroke` 次数。文字 / 位图 / 容器命令**不计**（它们不走
+   * `Graphics.fill/stroke`）。
+   */
+  readonly paintCalls: number;
+  /** 本帧命令总条数（含 text / blit / 容器与裁切命令），用于分辨「命令多但下笔少」。 */
+  readonly commands: number;
+  /**
+   * `[WXG-T-1111]` 宿主分段时间；未接线的宿主恒为全 0（消费端据此隐藏细分行）。
+   * 与上面三项共用同一个对象 ⇒ 读取零分配。
+   */
+  readonly breakdown: DrawCostBreakdown;
+  /**
+   * `[WXG-T-1113]` `App.tick` 全程墙钟 EMA（α = 0.1）：固定步循环 + 建模 + `onRender`
+   * （即 `drawMs` 含在内）。引擎调度的 update 相位就在这段里。`0` = 还没量过
+   * （loop-bridge 未注入 clock / 无人读过成本 ⇒ 未接线），消费端 `> 0` 才显示。
+   */
+  readonly tickMs: number;
+  /**
+   * `[WXG-T-1113]` 引擎渲染段墙钟 EMA（α = 0.1）：`Director.EVENT_BEFORE_DRAW` →
+   * `EVENT_AFTER_DRAW`（batcher 提交 + mesh 上传 + present）。与 `tickMs` 不重叠
+   * （引擎 render 相位在 update 之后）⇒ `tickMs + engineDrawMs` ≈ 整帧。`0` = 未接线。
+   */
+  readonly engineDrawMs: number;
+  /**
+   * `[WXG-T-1114]` 帧间空档 EMA（α = 0.1）：上帧 `EVENT_AFTER_DRAW` 终点 → 本帧
+   * `tick` 起点。该段 JS 不执行——理想 ≈ 0，读数大 ⇒ GPU/present 反压或宿主调度
+   * 推迟了 rAF（引擎每帧提交的顶点量超过 GPU 吞吐时的指纹）。`0` = 未量过
+   * （首帧前 / 探针未接线），消费端 `> 0` 才显示。
+   */
+  readonly idleMs: number;
+}
+
+/**
+ * `[WXG-T-1111]` 绘制成本分段时间（宿主渲染器测量，经 `App.reportDrawBreakdown` 回投）。
+ *
+ * 四段之和 ≈ `drawMs`（宿主只计自己的分派段；段外开销归 `scopeMs`）。每段是**本帧**
+ * 的墙钟毫秒，⛔ 不做 EMA —— 要与总数同帧对齐，才能判断 22.8 ms 到底落在哪条腿。
+ */
+export interface DrawCostBreakdown {
+  /** 矢量图元段：rect / circle / line / polygon 的路径写入 + `fill()/stroke()`。 */
+  readonly vectorMs: number;
+  /** 位图段：`blitCarrier.accept(...)` 内的节点属性更新 / 纹理绑定 / 上传。 */
+  readonly blitMs: number;
+  /** 文字段：Label 借用、测宽、setText / setPosition。 */
+  readonly textMs: number;
+  /** 其余：帧首清屏、容器/段/裁切切换、变换、底图提交体。 */
+  readonly scopeMs: number;
+  /** 落到各段的命令条数（矢量 / 位图 / 文字），用于分辨「少而贵」还是「多而快」。 */
+  readonly vectorCalls: number;
+  readonly blitCalls: number;
+  readonly textCalls: number;
+}

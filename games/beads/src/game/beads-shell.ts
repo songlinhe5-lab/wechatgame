@@ -118,10 +118,15 @@ const PANEL_PHASE: Readonly<Record<PlayPanelName, BeadsPhase>> = {
 };
 
 /**
- * `[WXG-T-1109]` 抬手后拖动读数在性能覆层上停留的渲染帧数（600 帧 ≈ 60Hz 下 10 s）。
- * 留够「抬手 → 抬头看面板」的时窗，又不会永久顶掉 pitch / LOD / beads 那行。
+ * `[WXG-T-1109 / 1122]` 抬手后拖动读数在性能覆层上停留的渲染帧数（1800 帧 ≈ 60Hz 下 30 s）。
+ *
+ * 原为 600 帧（10 s）。T-1122 的真机实验需要「收起面板 → 拖动 → 再展开读那行」，10 s 连
+ * 「抬手、点面板、抬头看」都不够一次（用户实测展开后那行已过期）⇒ 放宽到 30 s。
+ * 结论行只在展开态可见，收起态拖得再对也读不到，所以留够时窗比省屏幕更重要。
+ *
+ * 仍不会永久顶掉 `pitch / LOD / beads` 那行 —— 30 s 后照旧让回。
  */
-const DRAG_LINE_LINGER_FRAMES = 600;
+const DRAG_LINE_LINGER_FRAMES = 1800;
 
 /** `[WXG-T-1109]` 判定结论 → 面板用词（阈值与结论本身在框架 `judgeMotionJudder`）。 */
 const MOTION_VERDICT_LABEL: Readonly<Record<MotionVerdict, string>> = {
@@ -381,7 +386,7 @@ export class BeadsShell implements Game {
     /** 事件总线订阅退订器（WXG-T-403 haptic:trigger 等；`init` 登记、`dispose` 释放）。 */
     private readonly _eventOffs: Array<() => void> = [];
     /** UI-25：UiRoot 的调试投影复用对象（与 `BeadsGame.debugState` 同口径）。 */
-    private readonly _uiDebug: UiDebugState = { enabled: false, frameMs: 0, phase: '', level: '', detail: '' };
+    private readonly _uiDebug: UiDebugState = { enabled: false, frameMs: 0, drawMs: 0, paintCalls: 0, commands: 0, phase: '', level: '', detail: '', tickMs: 0, engineDrawMs: 0, idleMs: 0, expanded: false, debugFlags: 0, breakdown: { vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0, vectorCalls: 0, blitCalls: 0, textCalls: 0 } };
     /**
      * `[WXG-T-1108]` 上一渲染帧的壁钟（ms）。`0` = 尚无基准（首帧不采样）。
      * 只在 `buildRenderModel` 里推进 —— 那里每个渲染 tick 恰好被调一次。
@@ -400,6 +405,20 @@ export class BeadsShell implements Game {
     /** 抬手后冻结的读数行 + 剩余显示帧数（`0` = 不显示，恢复常规细节行）。 */
     private _dragLine = '';
     private _dragLineFrames = 0;
+    /**
+     * `[WXG-T-1122]` 拖动窗口的**成本均值累加器**（复用对象，逐帧就地加 ⇒ 零分配）。
+     *
+     * 手在屏上时读不了实时读数（那几行每 15 帧才刷新一次，抬头看已停手）⇒ 抬手后
+     * 覆层面板的「绘 / 分段 / 探针」三行改钉成拖动期的均值，停留时长与冻结结论行同源
+     * （`_dragLineFrames`）。三行的行数与宽度都不动：⛔ 不新开一行（面板 316 设计 px 已满）。
+     */
+    private _dragCostN = 0;
+    private readonly _dragCost = {
+        drawMs: 0, paintCalls: 0, commands: 0,
+        tickMs: 0, engineDrawMs: 0, idleMs: 0,
+        vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0,
+        vectorCalls: 0, blitCalls: 0, textCalls: 0,
+    };
     /** UI-25：组合根（开关关闭时不参与绘制/推进）。 */
     private readonly _uiRoot: UiRoot;
     /** UI-42：导航唯一真源 —— 屏幕 / 覆盖层 / 选关页大关上下文都由这个栈投影。 */
@@ -471,7 +490,12 @@ export class BeadsShell implements Game {
                 // `[WXG-T-1109]` 拖动读数占详情行：采集中报帧数（有反馈才知道在采），
                 // 抬手后报冻结结论；两者都不在时保留 pitch/LOD/beads 常规行。
                 if (this._dragRec) this._uiDebug.detail = `拖动采集中 ${this._dragFrames} 帧`;
-                else if (this._dragLine !== '') this._uiDebug.detail = this._dragLine;
+                else if (this._dragLine !== '') {
+                    this._uiDebug.detail = this._dragLine;
+                    // `[WXG-T-1122]` 冻结行在显示 ⇒ 「绘 / 分段 / 探针」三行同窗钉成拖动期均值
+                    // （手在屏上时读不到实时值；抬手后这才是拖动期那几帧的账）。
+                    this._applyDragCost(this._uiDebug);
+                }
                 return this._uiDebug;
             },
         });
@@ -683,8 +707,12 @@ export class BeadsShell implements Game {
      */
     private _sampleDragWindow(frameMs: number): void {
         if (this.play.dragging) {
-            if (!this._dragRec) this._dragRec = new MotionRecorder(240);
+            if (!this._dragRec) {
+                this._dragRec = new MotionRecorder(240);
+                this._resetDragCost(); // 新一次拖动 ⇒ 上一窗口的均值作废（⛔ 不跨拖动混算）
+            }
             this._dragRec.frame(frameMs, this._stepsSinceDraw, true, this.play.snapshot.gridLeft);
+            this._accumulateDragCost();
             this._dragFrames += 1;
             this._dragLine = '';
             this._dragLineFrames = 0;
@@ -700,6 +728,62 @@ export class BeadsShell implements Game {
             this._dragLineFrames -= 1;
             if (this._dragLineFrames === 0) this._dragLine = '';
         }
+    }
+
+    /** `[WXG-T-1122]` 清空拖动期均值累加器（新一次拖动开始 ⇒ 上一窗口作废）。 */
+    private _resetDragCost(): void {
+        this._dragCostN = 0;
+        const a = this._dragCost;
+        a.drawMs = 0; a.paintCalls = 0; a.commands = 0;
+        a.tickMs = 0; a.engineDrawMs = 0; a.idleMs = 0;
+        a.vectorMs = 0; a.blitMs = 0; a.textMs = 0; a.scopeMs = 0;
+        a.vectorCalls = 0; a.blitCalls = 0; a.textCalls = 0;
+    }
+
+    /** `[WXG-T-1122]` 累积本帧成本；未接线宿主 ⇒ `readCostForDrag` 返回 null，静默跳过。 */
+    private _accumulateDragCost(): void {
+        const c = this.play.readCostForDrag();
+        if (!c) return;
+        const a = this._dragCost;
+        const b = c.breakdown;
+        a.drawMs += c.drawMs;
+        a.paintCalls += c.paintCalls;
+        a.commands += c.commands;
+        a.tickMs += c.tickMs;
+        a.engineDrawMs += c.engineDrawMs;
+        a.idleMs += c.idleMs;
+        a.vectorMs += b.vectorMs;
+        a.blitMs += b.blitMs;
+        a.textMs += b.textMs;
+        a.scopeMs += b.scopeMs;
+        a.vectorCalls += b.vectorCalls;
+        a.blitCalls += b.blitCalls;
+        a.textCalls += b.textCalls;
+        this._dragCostN += 1;
+    }
+
+    /**
+     * `[WXG-T-1122]` 把拖动期均值钉进覆层读数（`_dragCostN === 0` ⇒ 不动，照旧读实时值）。
+     * 计数取整：面板直接 `$ {}` 拼整数（不 `toFixed`），带小数会露出面板右缘。
+     */
+    private _applyDragCost(out: UiDebugState): void {
+        const n = this._dragCostN;
+        if (n === 0) return;
+        const a = this._dragCost;
+        const b = out.breakdown;
+        out.drawMs = a.drawMs / n;
+        out.paintCalls = Math.round(a.paintCalls / n);
+        out.commands = Math.round(a.commands / n);
+        out.tickMs = a.tickMs / n;
+        out.engineDrawMs = a.engineDrawMs / n;
+        out.idleMs = a.idleMs / n;
+        b.vectorMs = a.vectorMs / n;
+        b.blitMs = a.blitMs / n;
+        b.textMs = a.textMs / n;
+        b.scopeMs = a.scopeMs / n;
+        b.vectorCalls = Math.round(a.vectorCalls / n);
+        b.blitCalls = Math.round(a.blitCalls / n);
+        b.textCalls = Math.round(a.textCalls / n);
     }
 
     onPause(): void {
@@ -1002,6 +1086,8 @@ export class BeadsShell implements Game {
 
     /** 命中 + 派发的唯一腿（菜单 / overlay 共用）；返回是否被控件消费。 */
     private _dispatchMetaTap(x: number, y: number): boolean {
+        // `[WXG-T-1116]` 调试面板画在 UiRoot 最后（恒置顶）：菜单腿 tap 先判它，命中即吞。
+        if (this.play.tapDebugPanel(x, y)) return true;
         const btn = hitTestMeta(this._phase.overlay, x, y, this._viewData.anchors, this._settingsScroll);
         if (!btn) return false;
         return this._applyMetaAction(btn);
