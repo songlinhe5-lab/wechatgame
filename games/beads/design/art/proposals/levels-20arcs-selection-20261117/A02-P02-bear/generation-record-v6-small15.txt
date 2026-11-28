@@ -1,0 +1,34 @@
+A02-P02 棕熊 · v6 小盘重做记录（2026-11-28）
+==========================================
+
+背景
+----
+A02 原序列无「简单」关（难2 / 中6 / 超1）。按用户指示，P2/P5 改为小盘简单关，同时降低章总时长。
+
+母版与生成
+----------
+- 母版：a02p02-v5fix-s42-rgba.png（沿用 v5fix，不改形态）
+- studio：cols=rows=15、palette=10、colors=4、colorsmode=error、cellmode=mode、smooth=0、
+  swaps=0、noframe=1、notrim=1、mis=max、draft=1
+- 响应：studio-full-response-a02p02-v6-small15-c4.json
+- 最终：15×15 / N=143 / C=3（奶白 48 / 赭棕 45 / 深棕 50；33.6 / 31.5 / 35.0%）
+- 错位：level-derange.mjs derangeCell(mode='max')；M=143/143、F=0、每色守恒。
+
+实测定价（beads-bot，真引擎）
+-----------------------------
+- taps=82（mv41 / 放14 / 直22 / 取5）
+- stepsByCap = {12:41, 24:27, 48:24}；定价档 24 槽 steps=27
+- tier=0（新口径 D=C+N/250=3.572 简单）；time=77s；cleared=true
+- 告警：24 槽 27 步 > 2★ 预算 21；3★ 预算 18 < 任何容量档最省 24（与既有小盘 L00002 同类，只告警不拒装）
+
+落库
+----
+- singles/L00022.json：15×15、time 77、pricing 按 bot 实测
+- tuning/gameplay.ts（src + cocos 镜像）：LEGACY_UIDS 移除 'L00022'
+- manifest.json contentVersion 50→51
+- levels-data.ts（src + cocos 镜像）重新生成
+
+文件
+----
+- studio-full-response-a02p02-v6-small15-c4.json
+- a02p02-v6-small15-c4-beads-plain.png

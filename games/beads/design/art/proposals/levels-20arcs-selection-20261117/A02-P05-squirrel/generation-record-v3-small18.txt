@@ -1,0 +1,35 @@
+A02-P05 松鼠 · v3 小盘重做记录（2026-11-28）
+==========================================
+
+背景
+----
+A02 原序列无「简单」关（难2 / 中6 / 超1）。按用户指示，P2/P5 改为小盘简单关，同时降低章总时长。
+
+母版与生成
+----------
+- 母版：a02p05-v2fix2-s42-rgba.png（沿用 v2fix2，不改形态）
+- studio：cols=rows=18、palette=10、colors=5、colorsmode=error、cellmode=mode、smooth=0、
+  swaps=0、noframe=1、notrim=1、mis=max、draft=1
+- 响应：studio-full-response-a02p05-v3-small18-c5.json
+- 最终：18×18 / N=148 / C=5（奶白 38 / 橙 41 / 赭棕 38 / 深棕 28 / 炭黑 3；
+  25.7 / 27.7 / 25.7 / 18.9 / 2.0%）
+- 错位：level-derange.mjs derangeCell(mode='max')；M=148/148、F=0、每色守恒。
+
+实测定价（beads-bot，真引擎）
+-----------------------------
+- taps=116（mv58 / 放18 / 直36 / 取4）
+- stepsByCap = {12:58, 24:38, 48:36}；定价档 24 槽 steps=38
+- tier=0（新口径 D=C+N/250=5.592 简单）；time=109s；cleared=true
+- 告警：24 槽 38 步 > 2★ 预算 31；3★ 预算 25 < 任何容量档最省 36（与既有小盘 L00002 同类，只告警不拒装）
+
+落库
+----
+- singles/L00025.json：18×18、time 109、pricing 按 bot 实测
+- tuning/gameplay.ts（src + cocos 镜像）：LEGACY_UIDS 移除 'L00025'
+- manifest.json contentVersion 50→51
+- levels-data.ts（src + cocos 镜像）重新生成
+
+文件
+----
+- studio-full-response-a02p05-v3-small18-c5.json
+- a02p05-v3-small18-c5-beads-plain.png
