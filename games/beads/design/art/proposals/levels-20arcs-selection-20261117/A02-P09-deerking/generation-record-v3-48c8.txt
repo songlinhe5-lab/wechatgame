@@ -1,0 +1,42 @@
+A02-P09 鹿王 · v3 重做记录（2026-11-28）
+======================================
+
+背景
+----
+旧数据：32×32 / 6 色 / N=305 / 230s / legacy 档 3（结构上低于本关 P2，四章最弱 boss）。
+重做目标：48 base、8 色、N≈700、超难档，作为 A02 章末高潮。
+
+母版与生成
+----------
+- 母版：a02p09-v2fix-s42-rgba.png（沿用 v2fix，不改形态）
+- studio：cols=rows=48、palette=10、colors=8、colorsmode=error、cellmode=mode、smooth=0、
+  swaps=0、noframe=1、notrim=1、mis=max、draft=1
+- 响应：studio-full-response-a02p09-v3-max-48-c8.json
+- studio 原图只聚出 6 色（奶白/橙/草绿/赭棕/深棕/炭黑）；另按「拆色不增珠」补 2 色：
+  1) 草绿项圈右半（local '3'，x>=20）→ 湖蓝 #3D7BF5（全局色号 7）
+  2) 橙色后腿整块（local '2'，x>=33 且 y>=29）→ 柠黄 #FFD23F（全局色号 2）
+- 最终 8 色：奶白 164 / 深棕 157 / 赭棕 109 / 橙 56 / 草绿 49 / 湖蓝 47 / 柠黄 43 / 炭黑 13
+  （占比 25.7 / 24.6 / 17.1 / 8.8 / 7.7 / 7.4 / 6.7 / 2.0%）
+- 错位：level-derange.mjs derangeCell(mode='max') 重算；M=638/638、F=0、每色守恒。
+
+实测定价（beads-bot，真引擎）
+-----------------------------
+- 48×48 / N=638 / C=8
+- taps=395（mv198 / 放54 / 直130 / 取14）
+- stepsByCap = {12:198, 24:157, 48:117}；定价档 24 槽 steps=157
+- tier=3（D=C+N/250=10.552）；time=522s；cleared=true
+- 告警：24 槽 157 步 > 2★ 预算 148；3★ 需 ≤121 步，48 槽 117 步可达（只告警不拒装）
+- 与 A03 boss 对照：A01 boss 731/6/393s、A02 新 boss 638/8/522s、A03 boss 735/10/535s
+
+落库
+----
+- singles/L00029.json：cols/rows 48、time 522、pricing 按 bot 实测
+- tuning/gameplay.ts（src + cocos 镜像）：LEGACY_UIDS 移除 'L00029'（27→26）
+- manifest.json contentVersion 49→50
+- levels-data.ts（src + cocos 镜像）重新生成
+
+文件
+----
+- studio-full-response-a02p09-v3-max-48-c8.json（studio 原始 6 色响应）
+- a02p09-v3-max-48-c8-beads-plain.png（studio 原图预览）
+- a02p09-v3-max-48-c8-final-beads-plain.png（最终 8 色预览）
