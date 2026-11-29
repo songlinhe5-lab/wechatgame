@@ -197,7 +197,8 @@ function drawDashedSocket(builder: RenderModelBuilder, b: Box, color: string): v
 }
 
 /**
- * 橱窗 ◀▶：直接绘制整枚正本抠图（含圆木底板与立体箭头，边界态直接隐藏不留半透明残影）。
+ * 橱窗 ◀▶：共享去箭头圆木底板 `MENU_TEXTURES.arrowBg` + 抠图左右箭头 `arrowIconLeft/Right`，
+ * 高亮态由 normal 图程序化高亮（按下微移 + 提亮光环），边界态直接隐藏不留半透明残影。
  */
 function drawArrow(
     builder: RenderModelBuilder,
@@ -211,27 +212,30 @@ function drawArrow(
     if (disabled) return;
     const pressed = isPressed(data, dir === 'left' ? 'carousel-prev' : 'carousel-next');
     const dy = pressDy(data, pressed);
-    const normalId = dir === 'left' ? MENU_TEXTURES.prevBtn : MENU_TEXTURES.nextBtn;
-    const pressedId = dir === 'left' ? MENU_TEXTURES.prevBtnPressed : MENU_TEXTURES.nextBtnPressed;
-    const texId = pressed && menuBitmapReady(pressedId) ? pressedId : normalId;
-    if (menuBitmapReady(texId)) {
-        builder.blit(texId, b.x, b.y + dy, b.w, b.h);
-        return;
-    }
     const cx = b.x + b.w / 2;
     const cy = b.y + dy + b.h / 2;
     const r = Math.min(b.w, b.h) * 0.44;
-    builder.circle(cx, cy, r, { fill: palette.woodFace });
     if (pressed) {
-        builder.circle(cx, cy, r, { fill: palette.woodText, alpha: 0.16 });
+        // 程序化高亮外圈（绕圆周外缘，Cocos Graphics 层可见）
+        builder.circle(cx, cy, r + 3, { stroke: '#FFE880', lineWidth: 5, alpha: 0.9 });
     }
-    builder.text(cx, cy + 2, dir === 'left' ? '‹' : '›', {
-        fill: palette.woodText,
-        font: 'bold 52px "PingFang SC", "Helvetica Neue", sans-serif',
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: palette.shadowInk, offsetX: 0, offsetY: -2, blur: 2 },
-    });
+    if (menuBitmapReady(MENU_TEXTURES.arrowBg)) {
+        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h, pressed ? { alpha: 0.86 } : undefined);
+    } else {
+        builder.circle(cx, cy, r, { fill: palette.woodFace });
+    }
+    const iconId = dir === 'left' ? MENU_TEXTURES.arrowIconLeft : MENU_TEXTURES.arrowIconRight;
+    if (menuBitmapReady(iconId)) {
+        builder.blit(iconId, b.x, b.y + dy, b.w, b.h);
+    } else {
+        builder.text(cx, cy + 2, dir === 'left' ? '‹' : '›', {
+            fill: palette.woodText,
+            font: 'bold 52px "PingFang SC", "Helvetica Neue", sans-serif',
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: palette.shadowInk, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+    }
 }
 
 /**

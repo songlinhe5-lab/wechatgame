@@ -251,15 +251,17 @@ describe('WXG-T-522 橱窗单一作品', () => {
 
     // `[WXG-T-587]` v1 的圆底 `btnArrow` / 矢量向标 `iconArrow*` 已**删键出包** ⇒ 本判据只剩正向部分：
     // 有整枚件就画整枚件，且落位 = `MENU_V2.prev/next` 读数。
-    it('翻页钮 = 正本整枚抠图（`prevBtn`/`nextBtn`），落位按 `MENU_V2.prev/next`', () => {
-        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.prevBtn, MENU_TEXTURES.nextBtn);
+    it('翻页钮 = 共享圆木底板（`arrowBg`）+ 抠图左右箭头（`arrowIconLeft/Right`），落位按 `MENU_V2.prev/next`', () => {
+        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.arrowBg, MENU_TEXTURES.arrowIconLeft, MENU_TEXTURES.arrowIconRight);
         const cmds = frame(data());
-        const prevs = blitsOf(cmds, MENU_TEXTURES.prevBtn);
-        const nexts = blitsOf(cmds, MENU_TEXTURES.nextBtn);
-        expect(prevs.length).toBe(1);
-        expect(nexts.length).toBe(1);
-        expect([prevs[0]!.w, prevs[0]!.h]).toEqual([MENU_V2.prev.w, MENU_V2.prev.h]);
-        expect([nexts[0]!.w, nexts[0]!.h]).toEqual([MENU_V2.next.w, MENU_V2.next.h]);
+        const bgs = blitsOf(cmds, MENU_TEXTURES.arrowBg);
+        const lefts = blitsOf(cmds, MENU_TEXTURES.arrowIconLeft);
+        const rights = blitsOf(cmds, MENU_TEXTURES.arrowIconRight);
+        expect(bgs.length).toBe(2);
+        expect(lefts.length).toBe(1);
+        expect(rights.length).toBe(1);
+        expect([bgs[0]!.w, bgs[0]!.h]).toEqual([MENU_V2.prev.w, MENU_V2.prev.h]);
+        expect([bgs[1]!.w, bgs[1]!.h]).toEqual([MENU_V2.next.w, MENU_V2.next.h]);
     });
 
     // `[WXG-T-1031]` 用户问「白色外框是否是图案边界」⇒ 是（1 号珠边界带，置灰成近白）；

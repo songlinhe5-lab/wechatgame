@@ -189,11 +189,10 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 招牌 1098×722（绳 118）；开始钮整枚 378×179（「开始」已烘进图，源 756×358）；按下态走程序化。
     [MENU_TEXTURES.signboard]: { path: 'ui_menu_signboard' },
     [MENU_TEXTURES.ctaV2]: { path: 'ui_menu_cta' },
-    // 翻页钮整枚抠图（含圆木底板与立体箭头，normal/highlight 两态）+ 通关章。
-    [MENU_TEXTURES.prevBtn]: { path: 'ui_menu_arrow_left' },
-    [MENU_TEXTURES.prevBtnPressed]: { path: 'ui_menu_arrow_left_highlight' },
-    [MENU_TEXTURES.nextBtn]: { path: 'ui_menu_arrow_right' },
-    [MENU_TEXTURES.nextBtnPressed]: { path: 'ui_menu_arrow_right_highlight' },
+    // 翻页钮共享去箭头圆木底板 + 左右抠图箭头（高亮态由 normal 图程序化实现）+ 通关章。
+    [MENU_TEXTURES.arrowBg]: { path: 'ui_menu_arrow_bg' },
+    [MENU_TEXTURES.arrowIconLeft]: { path: 'ui_menu_icon_arrow_left' },
+    [MENU_TEXTURES.arrowIconRight]: { path: 'ui_menu_icon_arrow_right' },
     [MENU_TEXTURES.seal]: { path: 'ui_menu_seal' },
 
     // `[WXG-T-601]` 关卡详情道具行框图（336² @4x）。`[WXG-T-1019]` 用户裁定「拆分共背景」：
