@@ -11,25 +11,31 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import {
+    BEAD_STYLE_PRICES_COINS,
     DESIGN_H,
-    DESIGN_W,
     LEVEL_DETAIL_GEO,
     LEVEL_DETAIL_TITLE_SHADOW,
-    SKINS_CARD_H,
-    SKINS_CARD_TOP_INSET,
-    SKIN_PRICES_COINS,
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
     UI_CONTAINER,
+    beadStyleLabel,
 } from '../config/tuning.js';
-import { registeredSkins } from '../config/skins/registry.js';
+import { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../config/bead-styles/registry.js';
 import { drawFilledBead } from './bead-render.js';
 import { levelDetailPlate } from './meta-layout.js';
 import type { MetaLayout, MetaViewData } from './meta-types.js';
 import { drawCloseInset, drawModalPlate, menuBitmapReady } from './meta-widgets.js';
 import { type BeadsPalette, withAlpha } from './palette.js';
 import type { SettingsBox } from './settings-content.js';
+import {
+    SKIN_CARD_GRID,
+    SKIN_CONFIRM_GEO,
+    skinCardBoxes,
+    skinConfirmPlate,
+} from './skins-geometry.js';
 import { UI_FONT, pressOffset } from './ui-theme.js';
+
+export { SKIN_CARD_GRID, SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate };
 
 /** 标题：`tokens.md §7` 无对应键 ⇒ 承 `SIGNIN_TITLE` 判例维持字面（⛔ 不为此新造令牌）。 */
 export const SKINS_TITLE = '装扮馆';
@@ -63,10 +69,10 @@ const BTN_YELLOW_HIGHLIGHT_FILL = '#FFD640';
 const BTN_YELLOW_HIGHLIGHT_STROKE = '#FFE880';
 
 /** 卡内节奏（三段布局：名称 / 单行 4 颗放大珠子 / 底部共用操作按钮）。 */
-const CARD_PAD = 18;
-const CARD_TITLE_H = 36;
-const CARD_BTN_H = 56;
-const CARD_BEAD_SIZE = 44;
+const CARD_PAD = 14;
+const CARD_TITLE_H = 34;
+const CARD_BTN_H = 48;
+const CARD_BEAD_SIZE = 40;
 const CARD_BEAD_GAP = 6;
 /** 4 颗不同颜色的固定色槽索引（红 / 黄 / 蓝 / 绿，模块级零分配）。 */
 const PREVIEW_COLOR_INDICES: readonly number[] = [0, 1, 2, 3];
@@ -80,71 +86,13 @@ export function setSkinOwnedResolver(fn?: (skinId: string) => boolean): void {
     _skinOwned = fn ?? (() => false);
 }
 
-/** 装扮馆卡区列几何（在 581 宽木牌内左右 2 列陈列）。 */
-export const SKIN_CARD_GRID = Object.freeze({ sideInset: 36, colGap: 20, cols: 2 });
-
-/**
- * 二次确认弹窗几何（复用 `TIMEOUT_GEO.plate` 549×586 木牌，底部按钮下移给内容区留足空间）。
- */
-export const SKIN_CONFIRM_GEO = Object.freeze({
-    w: TIMEOUT_GEO.plate.w,
-    h: TIMEOUT_GEO.plate.h,
-    contentW: 456,
-    contentH: 256,
-    contentTopInset: 146,
-    closeSize: 38,
-    closeArm: 10,
-    closeInsetX: 38,
-    closeInsetY: 38,
-    btnW: 216,
-    btnH: 76,
-    btnGap: 24,
-    btnBottom: 42,
-    beadSize: 60,
-    beadGap: 14,
-});
-
-/** 二次确认弹窗居中木牌外框（设计空间 y-up）。 */
-export function skinConfirmPlate(): SettingsBox {
-    return {
-        x: (DESIGN_W - SKIN_CONFIRM_GEO.w) / 2,
-        y: (DESIGN_H - SKIN_CONFIRM_GEO.h) / 2,
-        w: SKIN_CONFIRM_GEO.w,
-        h: SKIN_CONFIRM_GEO.h,
-    };
-}
-
-/**
- * 卡区版式：**列几何单源 = `SKIN_CARD_GRID`**，卡高 / 卡顶缘住 `tuning.ts`；
- * 槽序 = `registeredSkins()` **注册序**（⛔ 页面另排序，判例 = S9 §8-15）。
- */
-export function skinCardBoxes(plate: SettingsBox): SettingsBox[] {
-    const cols = SKIN_CARD_GRID.cols;
-    const rowW = plate.w - SKIN_CARD_GRID.sideInset * 2;
-    const colW = (rowW - SKIN_CARD_GRID.colGap * (cols - 1)) / cols;
-    const top = plate.y + plate.h - SKINS_CARD_TOP_INSET;
-    const n = registeredSkins().length;
-    const cards: SettingsBox[] = [];
-    for (let i = 0; i < n; i++) {
-        const row = (i / cols) | 0;
-        const col = i % cols;
-        cards.push({
-            x: plate.x + SKIN_CARD_GRID.sideInset + col * (colW + SKIN_CARD_GRID.colGap),
-            y: top - SKINS_CARD_H - row * (SKINS_CARD_H + SKIN_CARD_GRID.colGap),
-            w: colW,
-            h: SKINS_CARD_H,
-        });
-    }
-    return cards;
-}
-
 /**
  * 状态按钮文案四态（ux v1.58 §3.8）：`穿戴中` / `穿戴` / `解锁 {价}` / `不可购买`。
  */
-function statusText(skinId: string, currentSkinId: string): string {
-    if (skinId === currentSkinId) return '穿戴中';
-    if (_skinOwned(skinId)) return '穿戴';
-    const price = SKIN_PRICES_COINS[skinId];
+function statusText(styleId: string, currentStyleId: string): string {
+    if (styleId === currentStyleId) return '穿戴中';
+    if (_skinOwned(styleId)) return '穿戴';
+    const price = BEAD_STYLE_PRICES_COINS[styleId];
     return price === undefined ? '不可购买' : `解锁 ${price}`;
 }
 
@@ -235,6 +183,7 @@ function drawFourPreviewBeads(
     cy: number,
     beadSize: number,
     beadGap: number,
+    styleId: string,
 ): void {
     const totalW = PREVIEW_COLOR_INDICES.length * beadSize + (PREVIEW_COLOR_INDICES.length - 1) * beadGap;
     const startX = cx - totalW / 2 + beadSize / 2;
@@ -244,36 +193,36 @@ function drawFourPreviewBeads(
             startX + i * (beadSize + beadGap),
             cy,
             PREVIEW_COLOR_INDICES[i]!,
-            { size: beadSize },
+            { size: beadSize, styleId },
         );
     }
 }
 
 /**
- * 画一张皮肤卡（`card` 来自 {@link skinCardBoxes}，与热区同一盒子）。
+ * 画一张珠面卡（`card` 来自 {@link skinCardBoxes}，与热区同一盒子）。
  */
 export function drawSkinCard(
     builder: RenderModelBuilder,
     card: SettingsBox,
-    skinIndex: number,
-    currentSkinId: string,
+    styleIndex: number,
+    currentStyleId: string,
     pressed: boolean,
     reduceMotion: boolean,
 ): void {
-    const skin = registeredSkins()[skinIndex];
-    if (!skin) return;
-    const equipped = skin.id === currentSkinId;
+    const styleId = registeredStyleIds()[styleIndex];
+    if (!styleId) return;
+    const equipped = styleId === currentStyleId;
     const dy = pressOffset(pressed, reduceMotion);
     const top = card.y + card.h;
 
     // 共用带黄色边框内容背景框
     drawSkinContentFrame(builder, card.x, card.y + dy, card.w, card.h, equipped);
 
-    // 1. 顶部居中：豆面名称
+    // 1. 顶部居中：珠面名称
     builder.text(
         card.x + card.w / 2,
         top - CARD_PAD - CARD_TITLE_H / 2 + dy,
-        skin.label,
+        beadStyleLabel(styleId),
         {
             fill: WOOD_CONTENT_TEXT,
             font: UI_FONT.body,
@@ -283,7 +232,7 @@ export function drawSkinCard(
         },
     );
 
-    // 2. 中间居中：单行并排 4 颗不同颜色的放大珠子
+    // 2. 中间居中：单行并排 4 颗不同颜色的对应珠面放大珠子
     const midTop = top - CARD_PAD - CARD_TITLE_H;
     const midBottom = card.y + CARD_PAD + CARD_BTN_H;
     drawFourPreviewBeads(
@@ -292,6 +241,7 @@ export function drawSkinCard(
         (midTop + midBottom) / 2 + dy,
         CARD_BEAD_SIZE,
         CARD_BEAD_GAP,
+        styleId,
     );
 
     // 3. 底部共用操作按钮（穿戴中 = Normal + 程序化黄色 Highlight 态）
@@ -301,7 +251,7 @@ export function drawSkinCard(
         card.y + CARD_PAD + dy,
         card.w - CARD_PAD * 2,
         CARD_BTN_H,
-        statusText(skin.id, currentSkinId),
+        statusText(styleId, currentStyleId),
         UI_FONT.label,
         'confirm',
         equipped,
@@ -335,13 +285,14 @@ export function drawSkinsPage(
         },
     });
 
+    const currentStyleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
     for (const b of layout.buttons) {
         if (b.id !== 'skin-tap') continue;
         drawSkinCard(
             builder,
             b.box,
             b.slot ?? 0,
-            data.skinId,
+            currentStyleId,
             data.pressed === b,
             data.reduceMotion,
         );
@@ -369,8 +320,8 @@ export function drawSkinConfirmPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    const skin = registeredSkins()[data.skinConfirmIndex ?? -1];
-    if (!skin) return;
+    const styleId = registeredStyleIds()[data.skinConfirmIndex ?? -1];
+    if (!styleId) return;
     const mode = data.skinConfirmMode ?? 'equip';
     const plate = skinConfirmPlate();
 
@@ -385,7 +336,7 @@ export function drawSkinConfirmPage(
 
     const isBuy = mode === 'buy';
     const title = isBuy ? '确认解锁' : '确认穿戴';
-    const price = SKIN_PRICES_COINS[skin.id];
+    const price = BEAD_STYLE_PRICES_COINS[styleId];
     const prompt = isBuy && price !== undefined
         ? `确定消耗 ${price} 豆子解锁该豆面吗？`
         : '确定切换穿戴该豆面吗？';
@@ -421,17 +372,18 @@ export function drawSkinConfirmPage(
     const innerY = plate.y + plate.h - SKIN_CONFIRM_GEO.contentTopInset - SKIN_CONFIRM_GEO.contentH;
     drawSkinContentFrame(builder, innerX, innerY, SKIN_CONFIRM_GEO.contentW, SKIN_CONFIRM_GEO.contentH);
 
-    // 4 颗并排放大珠子
+    // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
     drawFourPreviewBeads(
         builder,
         plate.x + plate.w / 2,
         innerY + SKIN_CONFIRM_GEO.contentH * 0.64,
         SKIN_CONFIRM_GEO.beadSize,
         SKIN_CONFIRM_GEO.beadGap,
+        styleId,
     );
 
     // 豆面名称 + 确认提示文案
-    builder.text(plate.x + plate.w / 2, innerY + SKIN_CONFIRM_GEO.contentH * 0.30, skin.label, {
+    builder.text(plate.x + plate.w / 2, innerY + SKIN_CONFIRM_GEO.contentH * 0.30, beadStyleLabel(styleId), {
         fill: WOOD_CONTENT_TEXT,
         font: UI_FONT.body,
         align: 'center',

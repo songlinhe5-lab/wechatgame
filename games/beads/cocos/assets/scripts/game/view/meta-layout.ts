@@ -9,7 +9,7 @@
 import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { signinCellLayout } from './signin-content';
-import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-content';
+import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry';
 import type { Box, MetaButton, MetaLayout, MetaOverlay } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };

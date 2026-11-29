@@ -36,11 +36,12 @@ import {
 } from '../src/view/settings-content.js';
 import { SKIN_CARD_GRID } from '../src/view/skins-content.js';
 import { DEFAULT_SKIN_ID, registeredSkins } from '../src/config/skins/registry.js';
+import { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../src/config/bead-styles/registry.js';
 import {
+    BEAD_STYLE_PRICES_COINS,
     DESIGN_H,
     DESIGN_W,
     SKINS_CARD_H,
-    SKIN_PRICES_COINS,
     STAMINA_MAX,
     STAMINA_START_COST,
     WALL_ROWS,
@@ -521,9 +522,10 @@ describe('BeadsShell — save sidecar isolation', () => {
 
 // ══════════════════════════════════ WXG-T-363 装扮馆（ux-spec v1.25 §3.8）
 
-describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭环 · 拥有态门', () => {
-    const SECOND = registeredSkins()[1]!; // 未买断腿靠它（价目已在册）
-    const SECOND_PRICE = SKIN_PRICES_COINS[SECOND.id]!;
+describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买断闭环 · 二次确认', () => {
+    const SECOND_STYLE = registeredStyleIds()[1]!; // 未买断腿靠它（价目已在册）
+    const SECOND_STYLE_PRICE = BEAD_STYLE_PRICES_COINS[SECOND_STYLE]!;
+    const SECOND = registeredSkins()[1]!; // 暂停面板换肤拥有态门仍测皮肤循环
 
     /** 入口只有一条腿：顶栏中档（**WXG-T-365** · 提案 P4-甲；原公告预留位升格）。 */
     function openSkins(r: Rig): void {
@@ -582,9 +584,9 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭�
         expect(r.shell.overlay).toBe('none'); // 顶栏入口 = 单层 ⇒ 关闭直接回主菜单
     });
 
-    it('卡区：复用关卡详情木牌 · 槽序 = 注册序 · 列几何走 SKIN_CARD_GRID', () => {
+    it('卡区：复用关卡详情木牌 · 槽序 = 珠面注册序 · 列几何走 SKIN_CARD_GRID', () => {
         const cs = cards();
-        expect(cs.map((b) => b.slot)).toEqual(registeredSkins().map((_, i) => i));
+        expect(cs.map((b) => b.slot)).toEqual(registeredStyleIds().map((_, i) => i));
         const plate = levelDetailPlate();
         const expectedColW =
             (plate.w - SKIN_CARD_GRID.sideInset * 2 - SKIN_CARD_GRID.colGap * (SKIN_CARD_GRID.cols - 1))
@@ -592,8 +594,8 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭�
         expect(cs[0]!.box.w).toBe(expectedColW);
         expect(plate.w).toBe(581);
         expect(cs[0]!.box.h).toBe(SKINS_CARD_H);
-        // 木牌顶 124+1044=1168，卡上缘 = 1168 − `SKINS_CARD_TOP_INSET` 190 = 978 ⇒ 卡带 y∈[678,978]。
-        expect(cs[0]!.box.y).toBe(678);
+        // 木牌顶 124+1044=1168，卡上缘 = 1168 − `SKINS_CARD_TOP_INSET` 190 = 978 ⇒ 卡带 y∈[738,978]。
+        expect(cs[0]!.box.y).toBe(738);
         expect(cs[0]!.box.y + cs[0]!.box.h).toBe(978);
         expect(cs[1]!.box.x).toBeGreaterThan(cs[0]!.box.x + cs[0]!.box.w); // 左右同排分居
         expect(cs[1]!.box.y).toBe(cs[0]!.box.y);
@@ -604,25 +606,25 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭�
         openSkins(r);
         const texts = textsOf(r);
         expect(texts).toContain('装扮馆');
-        expect(texts).toContain('穿戴中'); // 默认肤 = 已拥有 + 当前穿戴
-        expect(texts).toContain(`解锁 ${SECOND_PRICE}`);
+        expect(texts).toContain('穿戴中'); // 默认珠面 = 已拥有 + 当前穿戴
+        expect(texts).toContain(`解锁 ${SECOND_STYLE_PRICE}`);
         expect(texts).not.toContain('点击穿戴');
     });
 
-    it('点未拥有卡 = 弹出购买二次确认框（确认后买断并穿戴，余额不足 ⇒ 零扣款零入档）', () => {
-        const rich = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_PRICE + 50 } });
+    it('点未拥有珠面卡 = 弹出购买二次确认框（确认后买断并穿戴，余额不足 ⇒ 零扣款零入档）', () => {
+        const rich = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_STYLE_PRICE + 50 } });
         openSkins(rich);
         const p = centerOf('skins', 'skin-tap', 1);
         expect(rich.shell.tapMeta(p.x, p.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skin-confirm');
-        expect(rich.shell.play.skinId).toBe(DEFAULT_SKIN_ID); // 确认前未切换
+        expect(rich.shell.play.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID); // 确认前未切换
         expect(textsOf(rich)).toContain('确认解锁');
         const ok = centerOf('skin-confirm', 'skin-confirm-ok');
         expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skins');
-        expect(rich.shell.play.skinId).toBe(SECOND.id);
+        expect(rich.shell.play.beadStyle).toBe(SECOND_STYLE);
         expect(rich.shell.meta!.coins).toBe(50);
-        expect(rich.shell.meta!.ownsSkin(SECOND.id)).toBe(true);
+        expect(rich.shell.meta!.ownsBeadStyle(SECOND_STYLE)).toBe(true);
         expect(textsOf(rich)).toContain('穿戴中'); // 买断后同位改写态
 
         // 已拥有但未穿戴（切回第 0 档）⇒ 弹出「确认穿戴」二次确认框，取消零副作用、确认才切换
@@ -633,31 +635,31 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭�
         const cancel = centerOf('skin-confirm', 'skin-confirm-cancel');
         expect(rich.shell.tapMeta(cancel.x, cancel.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skins');
-        expect(rich.shell.play.skinId).toBe(SECOND.id); // 取消保持不变
+        expect(rich.shell.play.beadStyle).toBe(SECOND_STYLE); // 取消保持不变
         expect(rich.shell.tapMeta(p0.x, p0.y)).toBe(true);
         expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
-        expect(rich.shell.play.skinId).toBe(DEFAULT_SKIN_ID);
+        expect(rich.shell.play.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
 
-        const poor = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_PRICE - 1 } });
+        const poor = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_STYLE_PRICE - 1 } });
         openSkins(poor);
         const metaBefore = poor.storage.get(META_KEY);
         expect(poor.shell.tapMeta(p.x, p.y)).toBe(true);
         expect(poor.shell.overlay).toBe('skin-confirm');
         expect(poor.shell.tapMeta(ok.x, ok.y)).toBe(false);
-        expect(poor.shell.play.skinId).toBe(DEFAULT_SKIN_ID);
-        expect(poor.shell.meta!.coins).toBe(SECOND_PRICE - 1);
-        expect(poor.shell.meta!.ownsSkin(SECOND.id)).toBe(false);
+        expect(poor.shell.play.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
+        expect(poor.shell.meta!.coins).toBe(SECOND_STYLE_PRICE - 1);
+        expect(poor.shell.meta!.ownsBeadStyle(SECOND_STYLE)).toBe(false);
         expect(poor.storage.get(META_KEY)).toBe(metaBefore); // 零扣款 ⇒ 零写档
     });
 
-    it('点已拥有且在穿的卡 = 恒等零弹窗零写档', () => {
+    it('点已拥有且在穿的珠面卡 = 恒等零弹窗零写档', () => {
         const r = rig({ initialScreen: 'menu' });
         openSkins(r);
         const playBefore = r.storage.get(PLAY_KEY);
         const p = centerOf('skins', 'skin-tap', 0);
         expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
         expect(r.shell.overlay).toBe('skins');
-        expect(r.shell.play.skinId).toBe(DEFAULT_SKIN_ID);
+        expect(r.shell.play.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
         expect(r.storage.get(PLAY_KEY)).toBe(playBefore);
     });
 

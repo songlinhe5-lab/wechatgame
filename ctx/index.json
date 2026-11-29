@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "2d90af87a6a70745fd480ab9e8f79627406e410a163dca58efb14cd7118bd8ce",
+      "sha256": "6d5b77286c5d65af36724c4f7e6636c9332971fa827bfea5e1fcff722d616751",
       "tier": "normal",
       "sections": [
         {
@@ -793,12 +793,12 @@
           ]
         },
         {
-          "anchor": "§`my-skills/INDEX.md` — 161 行 / 5047 tok / 实测读 61 次",
+          "anchor": "§`my-skills/INDEX.md` — 162 行 / 5142 tok / 实测读 61 次",
           "level": 2,
           "startLine": 36,
           "endLine": 40,
           "tokens": 133,
-          "summary": "§wxgame skill 家族 IND…=1+162 · §1 清单（现役 49 个挂四 IDE …=6+35 · §",
+          "summary": "§wxgame skill 家族 IND…=1+163 · §1 清单（现役 49 个挂四 IDE …=6+36 · §",
           "keywords": [
             "my-skills/INDEX.md",
             "§1",
@@ -59996,17 +59996,17 @@
     },
     {
       "path": "my-skills/INDEX.md",
-      "tokens": 5047,
-      "lines": 161,
-      "sha256": "60aaa3f85a22db8d8721bc5e47b05387351cedc1a248737ac3cc0b76a039645a",
+      "tokens": 5142,
+      "lines": 162,
+      "sha256": "d32a65d5c0e3f8114b6b1b416b0321ca2f609bb45cdbe8df2c969ec058acb09a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame skill 家族 INDEX",
           "level": 1,
           "startLine": 1,
-          "endLine": 162,
-          "tokens": 5040,
+          "endLine": 163,
+          "tokens": 5135,
           "summary": "本文件是 my-skills/ 全家族的统一约定（人读 + 编排者读）。",
           "keywords": [
             "wxgame",
@@ -60020,8 +60020,8 @@
           "anchor": "§1 清单（现役 49 个挂四 IDE 链接；存档 1 个仅本目录留档）",
           "level": 2,
           "startLine": 6,
-          "endLine": 40,
-          "tokens": 1900,
+          "endLine": 41,
+          "tokens": 1995,
           "summary": "说明 — 云端 AI 能力的 key/端点与实测值不在 skill 里复述（两处漂移风险）：唯一事实单 = games/",
           "keywords": [
             "IDE",
@@ -60035,8 +60035,8 @@
         {
           "anchor": "§1b. 外来通用·AI 编程工作流（28 个挂四 IDE 链接；含 1b.1 五件 + 1b.2 七件）",
           "level": 2,
-          "startLine": 41,
-          "endLine": 109,
+          "startLine": 42,
+          "endLine": 110,
           "tokens": 2163,
           "summary": "来源均为标准 SKILL.md 格式（MIT），安全审计通过（无危险命令/外传行为）。正本在本目录，git 克隆留档 _",
           "keywords": [
@@ -60051,8 +60051,8 @@
         {
           "anchor": "§1b.1 2026-09-24 批（5 件）",
           "level": 3,
-          "startLine": 62,
-          "endLine": 89,
+          "startLine": 63,
+          "endLine": 90,
           "tokens": 873,
           "summary": "cloudflare/security-audit-skill security-audit 六阶段安全审计（侦察 → ",
           "keywords": [
@@ -60065,8 +60065,8 @@
         {
           "anchor": "§1b.2 2026-10-20 批（7 件：ponytail 家族 6 + headroom）",
           "level": 3,
-          "startLine": 90,
-          "endLine": 109,
+          "startLine": 91,
+          "endLine": 110,
           "tokens": 793,
           "summary": "DietrichGebert/ponytail ponytail 强制最简可用解（七级阶梯 / YAGNI，lite·f",
           "keywords": [
@@ -60081,8 +60081,8 @@
         {
           "anchor": "§2 默认管线顺序与何时不走全 SOP",
           "level": 2,
-          "startLine": 110,
-          "endLine": 117,
+          "startLine": 111,
+          "endLine": 118,
           "tokens": 140,
           "summary": "全 SOP（新游戏/大功能）：orchestration 阶段诊断 → 按九阶段表 spawn",
           "keywords": [
@@ -60096,8 +60096,8 @@
         {
           "anchor": "§3 Skill 优先级（冲突时高者胜）",
           "level": 2,
-          "startLine": 118,
-          "endLine": 136,
+          "startLine": 119,
+          "endLine": 137,
           "tokens": 312,
           "summary": "",
           "keywords": [
@@ -60109,8 +60109,8 @@
         {
           "anchor": "§4 路径约定",
           "level": 2,
-          "startLine": 137,
-          "endLine": 150,
+          "startLine": 138,
+          "endLine": 151,
           "tokens": 223,
           "summary": "游戏（策划/美术/源码） games/<game>/design · games/<game>/art · games/",
           "keywords": [
@@ -60124,8 +60124,8 @@
         {
           "anchor": "§5 冲突裁决链",
           "level": 2,
-          "startLine": 151,
-          "endLine": 157,
+          "startLine": 152,
+          "endLine": 158,
           "tokens": 85,
           "summary": "1. games/<game>/design/gdd/systems-index.md §3 冻结常量 是数值唯一真源",
           "keywords": [
@@ -60140,8 +60140,8 @@
         {
           "anchor": "§6 Provenance 说明",
           "level": 2,
-          "startLine": 158,
-          "endLine": 162,
+          "startLine": 159,
+          "endLine": 163,
           "tokens": 60,
           "summary": "除 audio-spec（框架版）外，各 wxgame-* 均提炼自 Breakout demo 的实际产物，",
           "keywords": [
@@ -76489,6 +76489,111 @@
           "keywords": [
             "BGM",
             "交付与验收"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "my-skills/wxgame-bead-surface/SKILL.md",
+      "tokens": 856,
+      "lines": 54,
+      "sha256": "21332c51d81388d3f0a42487f26a75918c48d1434e599397dd1c12a163276c72",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§wxgame-bead-surface — 珠面持续设计双轨工作流",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 55,
+          "tokens": 741,
+          "summary": "所有珠面最终统一落为 128×128 RGBA tint 掩码双档（holed + holeless），运行时走 tin",
+          "keywords": [
+            "wxgame",
+            "bead",
+            "surface",
+            "RGBA",
+            "tint",
+            "holed"
+          ]
+        },
+        {
+          "anchor": "§1 工具入口",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 39,
+          "tokens": 338,
+          "summary": "脚本正本：games/beads/design/ai-workflows/bead-surface-gen.py（仅依赖",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "workflows",
+            "bead",
+            "surface"
+          ]
+        },
+        {
+          "anchor": "§轨道 A · Studio 参数化设计（零网络、零 Token、即时迭代）",
+          "level": 3,
+          "startLine": 14,
+          "endLine": 23,
+          "tokens": 87,
+          "summary": "适合磨砂、果冻、珠光、棱面、木纹等可控物理光照质感：",
+          "keywords": [
+            "Studio",
+            "Token",
+            "轨道",
+            "参数化设计",
+            "零网络",
+            "即时迭代"
+          ]
+        },
+        {
+          "anchor": "§轨道 B · AI 生图设计（Token Plan `qwen-image-3.0-pro` + 通道提取）",
+          "level": 3,
+          "startLine": 24,
+          "endLine": 39,
+          "tokens": 172,
+          "summary": "适合复杂天然材质（琥珀、裂纹釉、琉璃、大理石纹等）：",
+          "keywords": [
+            "qwen-image-3.0-pro",
+            "Token",
+            "Plan",
+            "qwen",
+            "image",
+            "pro"
+          ]
+        },
+        {
+          "anchor": "§2 产物规范与预览验收",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 46,
+          "tokens": 116,
+          "summary": "产物默认落入 games/beads/design/art/final/assets/beads/tint-masks/",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "final",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§3 接入工程与装扮馆清单",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 55,
+          "tokens": 201,
+          "summary": "1. 导入纹理与 .meta（铁律 L1）：在 Cocos 编辑器将 holed / holeless 两张 PNG 拖",
+          "keywords": [
+            "meta",
+            "Cocos",
+            "holed",
+            "holeless",
+            "PNG",
+            "接入工程与装"
           ]
         }
       ]

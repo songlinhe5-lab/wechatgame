@@ -3376,6 +3376,11 @@ export class BeadsGame {
     this._settings.wearSkin(skinId);
   }
 
+  /** 装扮馆定向穿戴珠面风格（生效 = 下一帧、零过渡）。 */
+  wearBeadStyle(styleId: string): void {
+    this._settings.wearBeadStyle(styleId);
+  }
+
   /**
    * 调试只读口（`BeadsBootstrap` 在 `__WXG_TOUCH_DEBUG` 下暴露给探针 / 真机调试 Console）。
    *

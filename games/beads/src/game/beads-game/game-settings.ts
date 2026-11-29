@@ -25,7 +25,7 @@ import {
 } from '../../config/tuning.js';
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, registeredSkins, skinById } from '../../config/skins/registry.js';
 import type { PausePanelAction } from '../../systems/pause-panel.js';
-import { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../../config/bead-styles/registry.js';
+import { DEFAULT_BEAD_STYLE_ID, isRegisteredStyleId, registeredStyleIds } from '../../config/bead-styles/registry.js';
 import type { BeadsPalette } from '../../view/palette.js';
 import type { BeadsSave, BeadsSettings } from '../save-schema.js';
 
@@ -244,6 +244,13 @@ export class GameSettings {
    * 本函数只动 `beadStyle`，绝不顺手写 `beadSize`）；② 不切相位、不推计时、不动棋局（L5）；
    * ③ 零分配热路径友好——面板点击非每帧，但仍走索引扫而不用 `find`/`map`（§2 纪律统一）。
    */
+  /** 定向穿戴珠面风格（装扮馆点卡）：已是当前档 ⇒ 零写档。 */
+  wearBeadStyle(id: string): void {
+    if (this._v.beadStyle === id || !isRegisteredStyleId(id)) return;
+    this._v.beadStyle = id;
+    this.persist();
+  }
+
   private _cycleBeadStyle(): void {
     const ids = registeredStyleIds();
     let next = 0;

@@ -1,0 +1,67 @@
+/**
+ * 装扮馆几何（WXG-T-1133 拆出）：卡区列几何与二次确认弹窗外框。
+ *
+ * 为什么独立成件：`skins-content.ts` 画页面时要 `levelDetailPlate()`，而 `meta-layout.ts`
+ * 做热区时又要这里的 `SKIN_CONFIRM_GEO` / `skinCardBoxes()` ⇒ 两边互引会触发 L6 循环。
+ * 本件只依赖 tuning / skin registry / 类型，不引任何 view 页面 ⇒ 两条依赖都指向本件、无环。
+ */
+
+import { DESIGN_H, DESIGN_W, SKINS_CARD_H, SKINS_CARD_TOP_INSET, TIMEOUT_GEO } from '../config/tuning';
+import { registeredStyleIds } from '../config/bead-styles/registry';
+import type { SettingsBox } from './settings-content';
+
+/** 装扮馆卡区列几何（在 581 宽木牌内左右 2 列陈列）。 */
+export const SKIN_CARD_GRID = Object.freeze({ sideInset: 36, colGap: 20, cols: 2 });
+
+/** 二次确认弹窗几何（复用 `TIMEOUT_GEO.plate` 549×586 木牌，底部按钮下移给内容区留足空间）。 */
+export const SKIN_CONFIRM_GEO = Object.freeze({
+    w: TIMEOUT_GEO.plate.w,
+    h: TIMEOUT_GEO.plate.h,
+    contentW: 456,
+    contentH: 256,
+    contentTopInset: 146,
+    closeSize: 38,
+    closeArm: 10,
+    closeInsetX: 38,
+    closeInsetY: 38,
+    btnW: 216,
+    btnH: 76,
+    btnGap: 24,
+    btnBottom: 42,
+    beadSize: 60,
+    beadGap: 14,
+});
+
+/** 二次确认弹窗居中木牌外框（设计空间 y-up）。 */
+export function skinConfirmPlate(): SettingsBox {
+    return {
+        x: (DESIGN_W - SKIN_CONFIRM_GEO.w) / 2,
+        y: (DESIGN_H - SKIN_CONFIRM_GEO.h) / 2,
+        w: SKIN_CONFIRM_GEO.w,
+        h: SKIN_CONFIRM_GEO.h,
+    };
+}
+
+/**
+ * 卡区版式：**列几何单源 = `SKIN_CARD_GRID`**，卡高 / 卡顶缘住 `tuning.ts`；
+ * 槽序 = `registeredSkins()` **注册序**（⛔ 页面另排序，判例 = S9 §8-15）。
+ */
+export function skinCardBoxes(plate: SettingsBox): SettingsBox[] {
+    const cols = SKIN_CARD_GRID.cols;
+    const rowW = plate.w - SKIN_CARD_GRID.sideInset * 2;
+    const colW = (rowW - SKIN_CARD_GRID.colGap * (cols - 1)) / cols;
+    const top = plate.y + plate.h - SKINS_CARD_TOP_INSET;
+    const n = registeredStyleIds().length;
+    const cards: SettingsBox[] = [];
+    for (let i = 0; i < n; i++) {
+        const row = (i / cols) | 0;
+        const col = i % cols;
+        cards.push({
+            x: plate.x + SKIN_CARD_GRID.sideInset + col * (colW + SKIN_CARD_GRID.colGap),
+            y: top - SKINS_CARD_H - row * (SKINS_CARD_H + SKIN_CARD_GRID.colGap),
+            w: colW,
+            h: SKINS_CARD_H,
+        });
+    }
+    return cards;
+}
