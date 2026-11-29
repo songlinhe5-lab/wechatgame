@@ -1,19 +1,18 @@
 P08 甲虫 · 40×40 · 6 色
 
-【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 68，prompt_extend=False。
-版本取舍：无（v1 母版可用）
+【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 68（v1）/ 75（v2），prompt_extend=False。
+版本取舍：v2 采用（2026-11-29 用户令「A05 昆虫做卡通大头」）；v1 作废。
 
 【处理链】
-- v1 母版：背面俯视、丁香紫大椭圆硬壳 + 竖直黑分缝 + 左右柠黄弧带、玫红头 + 黑独角、六条短粗黑足、奶白眼、草绿叶。
-- 0 调用配比重分配（fix-a05.py P8）：紫 42.9%→34.6%（壳面并入红/黄/黑小斑）、玫红 9.1%→16.6%、黄 18.6%、黑 19.1%、草绿 9.0%、奶白 2.1%。
-- N 初值 496（D=7.98 差 0.02 未入「难」）：叶尖补 16 格绿 → 512（D=8.05）。
+- v2 母版（seed 75）：顶部玫红大圆头（≈画布 36%）+ 奶白大圆眼、头顶炭黑大独角；丁香紫大椭圆硬壳 + 黑竖分缝 + 左右柠黄弧带；六条黑短足；壳底草绿叶。
+- 0 调用配比（fix-a05.py P8）：N 初值 479（D=7.92 差 0.08 未入「难」）⇒ 叶底补 24 格草绿 → 503（D=8.01）；再按 紫 30 / 黑 27 / 红 18 / 黄 8 / 绿 12 / 奶白 5 镜像重分配。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（40×40）：importable=True、blockers=[]、voidCells=0、F=0、N=512、D=8.05、colorsUsed=6。
-- bot：steps=90、tier=2、time=244s、cleared=True。
-- 色占比（%）：#8E6FD9 34.6 / #33333D 19.1 / #FFD23F 18.6 / #E84C3D 16.6 / #3FBF6B 9.0 / #FDF6E9 2.1
+- studio（40×40）：importable=True、blockers=[]、voidCells=0、F=0、N=503、D=8.01、colorsUsed=6。
+- bot：steps=99（pricing steps=74）、tier=2、time=236s、cleared=True。
+- 色占比（%）：#8E6FD9 29.4 / #33333D 25.8 / #E84C3D 18.1 / #3FBF6B 12.1 / #FFD23F 8.3 / #FDF6E9 6.2
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt、a05p08-v1-s68.png、a05p08-v1-s68-rgba.png、a05p08-v1-max-40-c7-beads-plain.png、a05p08-v1fix1-s68-rgba.png、a05p08-v1fix1-max-40-c7-beads-plain.png、studio-full-response-v1fix1-max-40-c7.json、studio-full-verify-v1fix1-max-40-c7.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p08-v2-s75.png、a05p08-v2-s75-rgba.png、a05p08-v2-max-40-c7-beads-plain.png、a05p08-v2fix1-s75-rgba.png、a05p08-v2fix1-max-40-c7-beads-plain.png、studio-full-response-v2fix1-max-40-c7.json、studio-full-verify-v2fix1-max-40-c7.json、fix-a05.py（批次共用）。

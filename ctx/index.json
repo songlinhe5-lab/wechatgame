@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "5f0f52dbe4f37e16793434918d3a9827777fab36f2e9f0eac15f584ee2bd2a82",
+      "sha256": "d0013e0ecb6054d1adab870d52294ffe76b83e94bc531aad845d4363bab84b15",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 407,
-          "summary": "1 production/TASKS-DETAIL.md 457925 14171 normal",
+          "summary": "1 production/TASKS-DETAIL.md 457978 14171 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "7f6e393e16e5547128d6b0edc79b76875858ce27fe1900da43238a1cebd5ae50",
+      "sha256": "95161a57ac9d219460644f7b6b003253a33da2fb3f5c13b232ba6380aaaadf2b",
       "tier": "normal",
       "sections": [
         {
@@ -761,7 +761,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 434 行 / 135476 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 434 行 / 135483 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1080,7 +1080,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14171 行 / 457925 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14171 行 / 457978 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -18046,7 +18046,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
       "tokens": 7209,
       "lines": 228,
-      "sha256": "0d6f1e8a5eff98179441cea21d540ad63d3126e936b10bf227b9167b265583a9",
+      "sha256": "a5170691cabf7a94db85f7403f6dc20701dea6881ae7c001a7fd5eae9ae0046d",
       "tier": "normal",
       "sections": [
         {
@@ -18357,7 +18357,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
       "tokens": 9341,
       "lines": 247,
-      "sha256": "84ad66bf9f56dee7ac09126ccc797d14dee1ddfbc7846415240023be141d8b3c",
+      "sha256": "f272dd5e380ce5334ecbfc157e023ed9a2783dd2b5ceeba872595396816a07f6",
       "tier": "normal",
       "sections": [
         {
@@ -78390,9 +78390,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 457925,
+      "tokens": 457978,
       "lines": 14171,
-      "sha256": "5904f6158ab98eebe8eec8d0fa03e8ad93487754f92e78dc5b9a7407f3dd3a9f",
+      "sha256": "6118e40b36b8d3fb03dce364a7e87398b98fc4f906274218350057fd21f915ff",
       "tier": "normal",
       "sections": [
         {
@@ -78400,7 +78400,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14172,
-          "tokens": 457908,
+          "tokens": 457962,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -97397,7 +97397,7 @@
           "level": 2,
           "startLine": 14139,
           "endLine": 14157,
-          "tokens": 878,
+          "tokens": 932,
           "summary": "名称：A05 虫虫园九关关卡设计与建章（L00048–L00056）",
           "keywords": [
             "WXG",
@@ -97424,9 +97424,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 135476,
+      "tokens": 135483,
       "lines": 434,
-      "sha256": "ee051600c3dd710fe689b99bb21ea799d2049da098a6aef9d4383ea0d5d2e461",
+      "sha256": "308943e0c909dfed7c671773b4f263669ad11d54d8255ac4302722a0d7fd0827",
       "tier": "hot",
       "sections": [
         {
@@ -97434,7 +97434,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 435,
-          "tokens": 135467,
+          "tokens": 135474,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -113588,9 +113588,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 23283,
+      "tokens": 23488,
       "lines": 240,
-      "sha256": "ea7cd42836c1109d38f4504fdbc86fb32859aa5049941e6d2f3a962ce8c7bcd8",
+      "sha256": "437729794c650cb98f30158f0b7446de4f04a213475c64e54f860905e9abbe11",
       "tier": "normal",
       "sections": [
         {
@@ -113598,7 +113598,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 23267,
+          "tokens": 23472,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113697,7 +113697,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 241,
-          "tokens": 17759,
+          "tokens": 17963,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",

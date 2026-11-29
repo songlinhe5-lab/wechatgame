@@ -1,18 +1,18 @@
 P05 蚂蚁 · 32×32 · 5 色
 
-【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 65，prompt_extend=False。
-版本取舍：无（v1 母版可用）
+【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 65（v1）/ 74（v2），prompt_extend=False。
+版本取舍：v2 采用（2026-11-29 用户令「A05 昆虫做卡通大头」）；v1 作废。
 
 【处理链】
-- v1 母版：背面俯视、炭黑头 + 玫红胸 + 炭黑腹三节、草绿六条短粗足与触角、奶白眼/横带、柠黄胸带。
-- 0 调用配比重分配（fix-a05.py P5，镜像成对 nibble）：草绿 38.4%→33.5%、炭黑 37.1%→33.5%，玫红 15.5%→22.6%、奶白 6.5%、柠黄 3.9%。
+- v2 母版（seed 74）：顶部炭黑大圆头（≈画布 38%）+ 两枚奶白大圆眼与黑瞳、两根草绿触角；玫红前胸 + 柠黄窄腰带；炭黑后腹；草绿六足。
+- 0 调用配比（fix-a05.py P5）：黑头使炭黑高达 49.3%（超 35% 上限）⇒ 后腹 y21–28 的 48 格改玫红（火蚁配色），腰带 y17 的 8 格补柠黄；随后按 草绿 26 / 炭黑 32.5 / 玫红 26 / 奶白 12.5 / 柠黄 3 镜像重分配。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=310、D=6.24、colorsUsed=5。
-- bot：steps=61、tier=1、time=185s、cleared=True。
-- 色占比（%）：#3FBF6B 33.5 / #33333D 33.5 / #E84C3D 22.6 / #FDF6E9 6.5 / #FFD23F 3.9
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=286、D=6.14、colorsUsed=5。
+- bot：steps=90（pricing steps=64）、tier=1、time=190s、cleared=True。
+- 色占比（%）：#3FBF6B 26.6 / #33333D 31.5 / #E84C3D 25.9 / #FDF6E9 13.3 / #FFD23F 2.8
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt、a05p05-v1-s65.png、a05p05-v1-s65-rgba.png、a05p05-v1-max-32-c5-beads-plain.png、a05p05-v1fix1-s65-rgba.png、a05p05-v1fix1-max-32-c5-beads-plain.png、studio-full-response-v1fix1-max-32-c5.json、studio-full-verify-v1fix1-max-32-c5.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p05-v2-s74.png、a05p05-v2-s74-rgba.png、a05p05-v2-max-32-c5-beads-plain.png、a05p05-v2fix1-s74-rgba.png、a05p05-v2fix1-max-32-c5-beads-plain.png、studio-full-response-v2fix1-max-32-c5.json、studio-full-verify-v2fix1-max-32-c5.json、fix-a05.py（批次共用）。

@@ -29,8 +29,12 @@ CONST = ["#FFD23F", "#E84C3D", "#3FBF6B", "#FDF6E9", "#8E6FD9", "#33333D"]
 CFG = {
     "P1": dict(d="A05-P01-butterfly", suf="v1", cols=24, rows=24, colors=4, sym=True,
                t={"#8E6FD9": .28, "#FFD23F": .33, "#E84C3D": .33, "#33333D": .06}),
-    "P2": dict(d="A05-P02-bee", suf="v1", cols=32, rows=32, colors=4, sym=True,
-               t={"#FFD23F": .30, "#33333D": .34, "#FDF6E9": .30, "#E84C3D": .06}),
+    "P2": dict(d="A05-P02-bee", suf="v2", cols=32, rows=32, colors=4, sym=True,
+               # 2026-11-29 大头卡通 v2：原图尾针太小被 kmeans 并入黄/黑，只剩 3 色（BOOT 下限 4）。
+               # 0 调用补回玫红：腹端三行改玫红（18 格 ≈5.2%），其余配比不动。
+               add_palette=["#E84C3D"],
+               paint=[(12, 19, 24, 26, "#E84C3D")],
+               t={"#FDF6E9": .26, "#FFD23F": .35, "#33333D": .34, "#E84C3D": .05}),
     "P3": dict(d="A05-P03-ladybug", suf="v1", cols=32, rows=32, colors=5, sym=True,
                t={"#E84C3D": .32, "#33333D": .16, "#3FBF6B": .32, "#FDF6E9": .06, "#FFD23F": .14}),
     "P4": dict(d="A05-P04-dragonfly", suf="v2fix1", out_suf="v2fix2", cols=28, rows=28, colors=4, sym=True,
@@ -39,8 +43,13 @@ CFG = {
                # 改奶白，黑只留贴胸一侧的细带 + 眼瞳/胸节/尾尖；0 次 Token Plan 调用。
                whiten=[(9, y) for y in range(9, 15)] + [(18, y) for y in range(9, 15)],
                t={"#FDF6E9": .35, "#8E6FD9": .34, "#3FBF6B": .15, "#33333D": .16}),
-    "P5": dict(d="A05-P05-ant", suf="v1", cols=32, rows=32, colors=5, sym=True,
-               t={"#3FBF6B": .33, "#33333D": .33, "#E84C3D": .23, "#FDF6E9": .07, "#FFD23F": .04}),
+    "P5": dict(d="A05-P05-ant", suf="v2", cols=32, rows=32, colors=5, sym=True,
+               # 大头卡通 v2：黑头 49.3% 超 35% 上限 ⇒ 后腹改玫红（火蚁配色）、
+               # 腰部补一条柠黄横带（原图黄带被并色吞掉）；0 调用。
+               add_palette=["#FFD23F"],
+               paint=[(13, 18, 21, 21, "#E84C3D"), (12, 19, 22, 23, "#E84C3D"),
+                      (0, 31, 24, 28, "#E84C3D"), (12, 19, 17, 17, "#FFD23F")],
+               t={"#3FBF6B": .26, "#33333D": .325, "#E84C3D": .26, "#FDF6E9": .125, "#FFD23F": .03}),
     "P6": dict(d="A05-P06-snail", suf="v1c", cols=32, rows=32, colors=7, sym=False,
                post=[(x, y, "#33333D") for x in (6, 7, 8, 9) for y in (9, 10, 11, 12)],
                t={"#E84C3D": .27, "#FDF6E9": .27, "#3FBF6B": .24, "#8E6FD9": .16,
@@ -48,10 +57,11 @@ CFG = {
     "P7": dict(d="A05-P07-firefly", suf="v2", cols=32, rows=32, colors=5, sym=True,
                protect=[(12, 19, 25, 30)],
                t={"#33333D": .345, "#FDF6E9": .30, "#FFD23F": .17, "#E84C3D": .12, "#3FBF6B": .065}),
-    "P8": dict(d="A05-P08-beetle", suf="v1", cols=40, rows=40, colors=7, sym=True,
-               fill=("#3FBF6B", 16),
-               t={"#8E6FD9": .345, "#33333D": .20, "#FFD23F": .185, "#E84C3D": .16,
-                  "#3FBF6B": .09, "#FDF6E9": .02}),
+    "P8": dict(d="A05-P08-beetle", suf="v2", cols=40, rows=40, colors=7, sym=True,
+               # 大头卡通 v2：N=479 差 21 格才进「难」档 ⇒ 叶底补 24 格草绿（N=503、D=8.01）。
+               fill=("#3FBF6B", 24),
+               t={"#8E6FD9": .30, "#33333D": .27, "#E84C3D": .18, "#FFD23F": .08,
+                  "#3FBF6B": .12, "#FDF6E9": .05}),
     "P9": dict(d="A05-P09-butterfly-queen", suf="v1", cols=48, rows=48, colors=6, sym=True,
                t={"#8E6FD9": .366, "#E84C3D": .246, "#FFD23F": .165, "#33333D": .158,
                   "#FDF6E9": .045, "#3FBF6B": .020}),
@@ -264,6 +274,11 @@ def main(tag):
             rgba_file = os.path.join(d, f)
     resp = json.load(open(pat_file))
     pal = resp["paletteHex"]
+    # 补色：kmeans 把占比很小的点睛色并掉后（如 P2 玫红尾针、P5 柠黄腰带），
+    # 允许在固定色板上追加该色，再由 paint 定点落回，避免多花一次生图调用。
+    for h in cfg.get("add_palette", []):
+        if h not in pal and h in CONST:
+            pal.append(h)
     rows = resp["pattern"]
     rows = rows if isinstance(rows, list) else rows.splitlines()
     H, W = len(rows), len(rows[0])

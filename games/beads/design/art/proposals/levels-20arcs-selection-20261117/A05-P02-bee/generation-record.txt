@@ -1,18 +1,18 @@
 P02 蜜蜂 · 32×32 · 4 色
 
-【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 62，prompt_extend=False。
-版本取舍：无（v1 母版可用）
+【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 62（v1）/ 73（v2），prompt_extend=False。
+版本取舍：v2 采用（2026-11-29 用户令「A05 昆虫做卡通大头」）；v1 作废。
 
 【处理链】
-- v1 母版：正面头朝上、柠黄椭圆身体 + 两条炭黑横纹、奶白实心双翅、玫红腹端、短粗足。
-- 0 调用配比重分配（fix-a05.py P2，镜像成对 nibble）：炭黑 37.7%→33.7%、奶白 35.6%→30.5%，柠黄 20.3%→29.9%；翅/条纹边界并入黄。
+- v2 母版（seed 73）：顶部横向大圆头（≈画布 40%）、两枚炭黑大复眼 + 奶白眼点、奶白窄额头；头下柠黄椭圆身体 + 两条炭黑横带；胸侧两片奶白实心翅；玫红腹针。
+- 0 调用配比（fix-a05.py P2）：原图玫红尾针太小被 kmeans 并入黄/黑，只剩 3 色 ⇒ 腹端三行（y24–26，18 格）定点补玫红；随后按目标 奶白 26 / 柠黄 35 / 炭黑 34 / 玫红 5 做镜像重分配。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=374、D=5.50、colorsUsed=4。
-- bot：steps=64、tier=0、time=182s、cleared=True。
-- 色占比（%）：#33333D 33.7 / #FDF6E9 30.5 / #FFD23F 29.9 / #E84C3D 5.9
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=348、D=5.39、colorsUsed=4。
+- bot：steps=82（pricing steps=55）、tier=0、time=153s、cleared=True。
+- 色占比（%）：#FFD23F 35.1 / #33333D 34.5 / #FDF6E9 25.9 / #E84C3D 4.6
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt、a05p02-v1-s62.png、a05p02-v1-s62-rgba.png、a05p02-v1-max-32-c4-beads-plain.png、a05p02-v1fix1-s62-rgba.png、a05p02-v1fix1-max-32-c4-beads-plain.png、studio-full-response-v1fix1-max-32-c4.json、studio-full-verify-v1fix1-max-32-c4.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p02-v2-s73.png、a05p02-v2-s73-rgba.png、a05p02-v2-max-32-c4-beads-plain.png、a05p02-v2fix1-s73-rgba.png、a05p02-v2fix1-max-32-c4-beads-plain.png、studio-full-response-v2fix1-max-32-c4.json、studio-full-verify-v2fix1-max-32-c4.json、fix-a05.py（批次共用）。
