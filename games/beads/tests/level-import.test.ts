@@ -6,6 +6,7 @@ import {
     fetchResults,
     importLatest,
     measuredLevelTime,
+    measuredLevelTimeByFlow,
     measuredLevelTimeByTaps,
     studioUrl,
     tierStepBudget,
@@ -71,6 +72,78 @@ describe('WXG-T-179 · level-import 转换与定价', () => {
         expect(measuredLevelTimeByTaps(5, 1).time).toBe(LEVEL_TIME_MIN);
         expect(measuredLevelTimeByTaps(Number.NaN, 1).time).toBe(LEVEL_TIME_MIN);
         expect(measuredLevelTimeByTaps(3000, 3).time).toBe(LEVEL_TIME_MAX);
+    });
+
+    it('measuredLevelTimeByFlow（P1 双分量心流模型）：三档严格递减 / 近色与缩放单调 / 物理下界与极值保护', () => {
+        const normal = measuredLevelTimeByFlow({
+            taps: 140,
+            steps12: 65,
+            steps24: 48,
+            tier: 1,
+            base: 24,
+            cEff: 5.5,
+            closePairs25: 0,
+        });
+        expect(normal.clamped).toBe(false);
+        expect(normal.time).toBeGreaterThanOrEqual(LEVEL_TIME_MIN);
+        expect(normal.time).toBeLessThanOrEqual(LEVEL_TIME_MAX);
+        expect(normal.t3).toBeLessThan(normal.t2);
+        expect(normal.t2).toBeLessThan(normal.time);
+        expect(normal.starTierK[0]).toBe(1);
+        expect(normal.starTierK[1]).toBeLessThan(1);
+        expect(normal.starTierK[2]).toBeLessThan(normal.starTierK[1]);
+        expect(normal.starTierK[2]).toBeGreaterThan(0);
+
+        // 近色与大画布倍率使 T2 单调上升
+        const harder = measuredLevelTimeByFlow({
+            taps: 140,
+            steps12: 65,
+            steps24: 48,
+            tier: 1,
+            base: 42,
+            cEff: 5.5,
+            closePairs25: 4,
+        });
+        expect(harder.t2).toBeGreaterThan(normal.t2);
+
+        // 3★ 人类物理操作下界与至少 max(6, round(0.10*T2)) 档差保护
+        const highTap = measuredLevelTimeByFlow({
+            taps: 420,
+            steps12: 95,
+            steps24: 75,
+            tier: 3,
+            base: 48,
+            cEff: 12.0,
+            closePairs25: 3,
+        });
+        expect(highTap.t2 - highTap.t3).toBeGreaterThanOrEqual(Math.max(6, Math.round(0.1 * highTap.t2)));
+
+        // 非法极小输入与超大极值输入均保底合法、不产 NaN、starTierK 仍严格递减
+        const tiny = measuredLevelTimeByFlow({
+            taps: Number.NaN,
+            steps12: -10,
+            tier: 0,
+            base: 0,
+            cEff: 0,
+        });
+        expect(tiny.time).toBeGreaterThanOrEqual(LEVEL_TIME_MIN);
+        expect(tiny.starTierK[0]).toBe(1);
+        expect(tiny.starTierK[2]).toBeGreaterThan(0);
+        expect(tiny.starTierK[2]).toBeLessThan(tiny.starTierK[1]);
+
+        const huge = measuredLevelTimeByFlow({
+            taps: 5000,
+            steps12: 1800,
+            steps24: 1500,
+            tier: 3,
+            base: 64,
+            cEff: 16,
+            closePairs25: 10,
+        });
+        expect(huge.clamped).toBe(true);
+        expect(huge.time).toBe(LEVEL_TIME_MAX);
+        expect(huge.t3).toBeLessThan(huge.t2);
+        expect(huge.t2).toBeLessThan(huge.time);
     });
 
     it('estimateLevelTime（静态兜底）= round(M×0.8) 步，与实测共用 clamp 出口；N/C/A 不再影响时长', () => {

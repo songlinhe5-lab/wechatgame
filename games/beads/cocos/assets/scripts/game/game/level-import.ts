@@ -11,7 +11,15 @@
  */
 
 import { validateBeadsLevel } from '../config/levels';
-import { LEVEL_TIME_MAX, LEVEL_TIME_MIN, SEC_PER_STEP, SEC_PER_TAP_BY_TIER, STAR_TIER_K, tierSecondsFor } from '../config/tuning';
+import {
+    FLOW_TIMING_WEIGHTS,
+    LEVEL_TIME_MAX,
+    LEVEL_TIME_MIN,
+    SEC_PER_STEP,
+    SEC_PER_TAP_BY_TIER,
+    STAR_TIER_K,
+    tierSecondsFor,
+} from '../config/tuning';
 import { assembleFromMisplaced, fillableCells } from './misplaced-assembler';
 import type { BeadsLevelRaw } from '../config/levels-data';
 
@@ -151,6 +159,91 @@ export function measuredLevelTimeByTaps(taps: number, tier: number): { time: num
         time,
         difficulty: Math.round((100 * time) / LEVEL_TIME_MAX),
         clamped: Math.ceil(raw) !== time,
+    };
+}
+
+export interface FlowTimeInput {
+    readonly taps: number;
+    readonly steps12: number;
+    readonly steps24?: number;
+    readonly tier: number;
+    readonly base: number;
+    readonly cEff: number;
+    readonly closePairs25?: number;
+}
+
+export interface FlowTimeResult {
+    /** 1★ 倒计时总时长（即关卡 `time` 字段，经 [LEVEL_TIME_MIN, LEVEL_TIME_MAX] 钳位）。 */
+    readonly time: number;
+    /** 2★ 倒计时阈值（秒，心流基准 ≈ 首通中位用时）。 */
+    readonly t2: number;
+    /** 3★ 倒计时阈值（秒，受人类物理操作下界保护）。 */
+    readonly t3: number;
+    /** 写入关卡的 `[1, k2, k3]` 比例数组（严格满足 `1 > k2 > k3 > 0`）。 */
+    readonly starTierK: readonly [number, number, number];
+    readonly difficulty: number;
+    readonly clamped: boolean;
+}
+
+const round4 = (x: number): number => Math.round(x * 10000) / 10000;
+
+/**
+ * **双分量心流 1★ / 2★ / 3★ 倒计时定价**（P1 · T5，由 A01 首通 `t_act` 拟合定标）。
+ *
+ * 将时间拆分为「全局扫视 + 单步找色决策 + 批量执行连击」，叠加棋盘缩放倍率、ΔE < 25 近色罚时与长盘疲劳曲线；
+ * 以拟合 `T2 ≈ 首通中位用时` 为核心锚点，分别推导出充裕容错的 1★ 限时与受人类极限下界保护的 3★ 冲星线，
+ * 保证 `starTierK = [1, k2, k3]` 严格递减且 `3★/2★` 拉开可体感差距。
+ */
+export function measuredLevelTimeByFlow(input: FlowTimeInput): FlowTimeResult {
+    const w = FLOW_TIMING_WEIGHTS;
+    const taps = Number.isFinite(input.taps) && input.taps > 0 ? input.taps : 0;
+    const steps12 = Number.isFinite(input.steps12) && input.steps12 > 0 ? input.steps12 : 0;
+    const steps24 = Number.isFinite(input.steps24) && input.steps24! > 0 ? input.steps24! : steps12;
+    const tier = Math.max(0, Math.min(3, Number.isFinite(input.tier) ? Math.round(input.tier) : 0));
+    const base = Number.isFinite(input.base) && input.base > 0 ? input.base : 0;
+    const cEff = Number.isFinite(input.cEff) && input.cEff > 1 ? input.cEff : 1;
+    const closePairs25 = Number.isFinite(input.closePairs25) && input.closePairs25! > 0 ? input.closePairs25! : 0;
+
+    const tScan = w.scanBase + w.scanPerCeff * cEff;
+    const tDec = steps12 * (w.dec0 + w.dec1 * Math.log2(Math.max(1, cEff)));
+    const tExec = Math.max(0, taps - steps12) * w.exec;
+    const zoomMul = 1 + w.zoom * Math.max(0, base - w.zoomBase);
+    const closeMul = 1 + w.closeBonus * closePairs25;
+    const tRaw = (tScan + tDec + tExec) * zoomMul * closeMul;
+    const fatigueMul = 1 + w.fatigueSlope * Math.max(0, (tRaw - w.fatigueKnee) / w.fatigueScale);
+    const t2Raw = Math.max(w.t2Floor, Math.round(tRaw * fatigueMul));
+
+    const a1 = tier <= 1 ? w.a1EasyMid : w.a1HardExtreme;
+    const t1Unclamped = Math.max(LEVEL_TIME_MIN, Math.round(t2Raw * a1));
+    const time = Math.min(LEVEL_TIME_MAX, Math.max(LEVEL_TIME_MIN, t1Unclamped));
+    const clamped = t1Unclamped !== time;
+
+    const t2 = Math.max(2, Math.min(time - 2, t2Raw));
+    const a3 = t2 < w.a3ShortMaxT2 ? w.a3Short : t2 < w.a3MidMaxT2 ? w.a3Mid : w.a3Long;
+    const stepsOpt = Math.min(steps12, steps24);
+    const tHumanMin = w.humanBase + w.humanExec * Math.max(0, taps - stepsOpt) + w.humanDec * stepsOpt;
+    const minGap = Math.max(w.starGapMinSec, Math.round(w.starGapRatio * t2));
+    const maxAllowedT3 = Math.max(1, t2 - minGap);
+    const t3Floor = Math.min(maxAllowedT3, w.t3Floor);
+    let t3 = Math.max(
+        t3Floor,
+        Math.min(maxAllowedT3, Math.max(Math.round(t2 * a3), Math.round(w.humanSafetyMul * tHumanMin))),
+    );
+    if (t3 >= t2) t3 = Math.max(1, t2 - 1);
+
+    let k2 = round4(t2 / time);
+    if (k2 >= 1) k2 = 0.9999;
+    let k3 = round4(t3 / time);
+    if (k3 >= k2) k3 = round4(Math.max(0.0001, k2 - 0.0001));
+    if (k3 <= 0) k3 = 0.0001;
+
+    return {
+        time,
+        t2,
+        t3,
+        starTierK: [1, k2, k3],
+        difficulty: Math.round((100 * time) / LEVEL_TIME_MAX),
+        clamped,
     };
 }
 

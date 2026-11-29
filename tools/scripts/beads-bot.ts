@@ -20,9 +20,16 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createBeadsHarness, simpleTestLevel } from '../../games/beads/tests/helpers.js';
-import { measuredLevelTimeByTaps, tierStepBudget } from '../../games/beads/src/game/level-import.js';
+import {
+    measuredLevelTimeByFlow,
+    measuredLevelTimeByTaps,
+    tierStepBudget,
+    type FlowTimeResult,
+} from '../../games/beads/src/game/level-import.js';
 import { difficultyOf } from '../../games/beads/src/game/difficulty.js';
 import {
+    FLOW_OPENING_BLOBS_MIN,
+    FLOW_TIER_TARGETS,
     LEVEL_TIME_MAX,
     SEC_PER_STEP,
     SEC_PER_TAP_BY_TIER,
@@ -80,6 +87,16 @@ export interface MeasureResult {
     readonly tier: number;
     readonly time: number;
     readonly difficulty: number;
+    /** 12 槽实测过程中托盘最大占用槽位数（P1 托盘压力心流指标）。 */
+    readonly peakTrayUsed12: number;
+    /** 12 槽实测过程中托盘触及满容量的次数。 */
+    readonly trayFullHits12: number;
+    /** 初始错位盘满足档位阈值的大连通块数（破冰块数）。 */
+    readonly openingBlobs: number;
+    /** 香农有效色数。 */
+    readonly cEff: number;
+    /** 双分量心流 1★/2★/3★ 倒计时推荐读数。 */
+    readonly flow: FlowTimeResult;
     /** 硬拦判据（非空 ⇒ 不可入关）；阈值全来自 `tuning`（§3.13/§3.5）。 */
     readonly blockers: readonly string[];
     /**
@@ -103,6 +120,8 @@ interface Leg {
     /** 初始错位同色连通块尺寸（升序；`bMed` 与下界都从它派生）。 */
     readonly sizes: readonly number[];
     readonly m: number;
+    readonly peakTrayUsed: number;
+    readonly trayFullHits: number;
 }
 
 /**
@@ -139,12 +158,23 @@ function runLeg(
     const g = h.game as unknown as Record<string, unknown>;
     const orig: ((...a: never[]) => boolean)[] = [];
     let taps = 0;
+    let peakTrayUsed = 0;
+    let trayFullHits = 0;
     CMDS.forEach((name, i) => {
         const fn = g[name] as (...a: never[]) => boolean;
         orig[i] = fn.bind(h.game) as (...a: never[]) => boolean;
         g[name] = (...a: never[]): boolean => {
             const r = orig[i]!(...a);
-            if (r) taps++;
+            if (r) {
+                taps++;
+                const tray = h.game.tray;
+                let used = 0;
+                for (let k = 0; k < tray.capacity; k++) {
+                    if (tray.slot(k)?.state !== 'free') used++;
+                }
+                if (used > peakTrayUsed) peakTrayUsed = used;
+                if (used >= tray.capacity) trayFullHits++;
+            }
             return r;
         };
     });
@@ -173,7 +203,17 @@ function runLeg(
      * 托盘容量**递增**（L5 64/68/110），容量轴不可解释。换 `ACB` 后 10 关全单调，且
      * `Spearman(DI,steps)` 反而升到 0.95（BAC 时代是 0.833）。
      */
-    return { steps: r.places + r.directFills + r.retrieves, taps, cleared: r.cleared, stuck: r.stuck, split, sizes, m: grid.misplacedCount };
+    return {
+        steps: r.places + r.directFills + r.retrieves,
+        taps,
+        cleared: r.cleared,
+        stuck: r.stuck,
+        split,
+        sizes,
+        m: grid.misplacedCount,
+        peakTrayUsed,
+        trayFullHits,
+    };
 }
 
 /** 装一盘（生产 BOOT 装配）→ bot 在三档容量上各打到通关 → 实测点击数与时长。 */
@@ -191,8 +231,18 @@ export function measureBoard(raw: BeadsLevelRaw, seed = 'beads-bot'): MeasureRes
     const steps = base.steps;
     // 定价自变量 = 点击数（公式 v1.0，2026-11-25 用户拍板）；单价按四档难度取斜率。
     // 旧口径 `steps × SEC_PER_STEP` 的残差来自 `taps ÷ steps` 跨 2.07–4.00，本式直接消除该轴。
-    const tier = difficultyOf(raw).tier;
+    const diff = difficultyOf(raw);
+    const tier = diff.tier;
     const { time, difficulty, clamped } = measuredLevelTimeByTaps(base.taps, tier);
+    const flow = measuredLevelTimeByFlow({
+        taps: base.taps,
+        steps12: steps,
+        steps24: stepsByCap[24] ?? steps,
+        tier,
+        base: Math.max(raw.cols, raw.rows),
+        cEff: diff.cEff,
+        closePairs25: diff.closePairs25,
+    });
     const blockers: string[] = [];
     if (!base.cleared) blockers.push(`bot 未通关（${base.stuck.slice(0, 40)}）⇒ 可解性未证实，不可入关`);
     // 规模闸（§3.13）**只用真值**：实测步数 × 每步单价 击空倒计时预算 ⇒ 拒。
@@ -243,6 +293,13 @@ export function measureBoard(raw: BeadsLevelRaw, seed = 'beads-bot'): MeasureRes
             warnings.push(`容量闸自洽：低档最省仍差 ${tight} 步 ⇒ 「必须 ${needCap} 槽」成立`);
         }
     }
+    const flowTarget = FLOW_TIER_TARGETS[tier];
+    if (flowTarget && base.peakTrayUsed > flowTarget.peakTrayMax12) {
+        warnings.push(`12 槽峰值占用 ${base.peakTrayUsed}/${TRAY_BASE_SLOTS} > 档位上限 ${flowTarget.peakTrayMax12}（满盘 ${base.trayFullHits} 次）`);
+    }
+    if (full && diff.openingBlobs < FLOW_OPENING_BLOBS_MIN) {
+        warnings.push(`开局破冰大块仅 ${diff.openingBlobs} 个（建议 ≥${FLOW_OPENING_BLOBS_MIN}）`);
+    }
     return {
         id: raw.id,
         name: raw.name,
@@ -259,6 +316,11 @@ export function measureBoard(raw: BeadsLevelRaw, seed = 'beads-bot'): MeasureRes
         tier,
         time,
         difficulty,
+        peakTrayUsed12: base.peakTrayUsed,
+        trayFullHits12: base.trayFullHits,
+        openingBlobs: diff.openingBlobs,
+        cEff: diff.cEff,
+        flow,
         blockers,
         warnings,
     };
@@ -282,12 +344,12 @@ export function measureBoard(raw: BeadsLevelRaw, seed = 'beads-bot'): MeasureRes
  * `clamped` = `taps × SEC_PER_TAP` 被 `LEVEL_TIME_MIN/MAX` 钳过 ⇒ `levels:check`
  * 的等式不变式跳过本关（钳位上下界住在 `tuning.ts`，本脚本不跨语言再抄一份）。
  */
-export function pricingOf(res: MeasureResult) {
+export function pricingOf(res: MeasureResult, useFlow = false) {
     // §3.5 v2.03（用户 2026-11-22 令）：定价档 = **24 槽**（TRAY_TIER_SLOTS[1]），
     // 不再用 12 槽基础档 —— 「按 24 槽计算，保持紧凑」。stepsByCap 仍三档全留作设计依据。
     const pricingCap = TRAY_TIER_SLOTS[1]!;
     const steps = res.stepsByCap[pricingCap] ?? res.steps;
-    return {
+    const basePricing = {
         source: 'bot' as const,
         steps,
         stepsLB: res.actionsLB,
@@ -302,10 +364,23 @@ export function pricingOf(res: MeasureResult) {
         secPerTap: SEC_PER_TAP_BY_TIER[res.tier] ?? SEC_PER_TAP_BY_TIER[1]!,
         /** 步数单价：自查 v1.0 起只服务规模闸/门禁⑦，⛔ 不再参与 `time` 推导。 */
         secPerStep: SEC_PER_STEP,
+        peakTrayUsed12: res.peakTrayUsed12,
+        trayFullHits12: res.trayFullHits12,
+        cleared: res.cleared,
+    };
+    if (useFlow) {
+        return {
+            ...basePricing,
+            formula: 'flow-v2' as const,
+            flowTime: res.flow.time,
+            clamped: res.flow.clamped,
+        };
+    }
+    return {
+        ...basePricing,
         /** 定价基准档系数（§3.5 v1.84：`STAR_TIER_K[1]` = 2★ 档，等式 = `time == ceil(ceil(taps×单价)÷tierK)`）。 */
         tierK: STAR_TIER_K[1]!,
         clamped: measuredLevelTimeByTaps(res.taps, res.tier).clamped,
-        cleared: res.cleared,
     };
 }
 
@@ -329,12 +404,13 @@ const target = argv.find((a) => !a.startsWith('--'));
 const idArg = argv.indexOf('--id');
 const wantId = idArg >= 0 ? Number(argv[idArg + 1]) : null;
 const patch = argv.includes('--patch');
+const useFlow = argv.includes('--flow');
 if (!target) {
-    console.error('用法：beads-bot.ts <pattern.json | levels.json> [--id N] [--patch]');
+    console.error('用法：beads-bot.ts <pattern.json | level.json | levels.json> [--id N] [--patch] [--flow]');
     process.exit(2);
 }
 
-const doc = JSON.parse(readFileSync(target, 'utf8')) as PatternDoc & Partial<LevelsDoc & { levels: SourceLevel[] }>;
+const doc = JSON.parse(readFileSync(target, 'utf8')) as PatternDoc & Partial<LevelsDoc & { levels: SourceLevel[] } & SourceLevel>;
 const results: MeasureResult[] = [];
 
 if (Array.isArray(doc.levels)) {
@@ -348,9 +424,30 @@ if (Array.isArray(doc.levels)) {
             const i = doc.levels.findIndex((l) => l.id === res.id);
             // 实测值回写真源（sync-levels-data 随后同步进 src/cocos）；整体替换而非赋值
             // —— `BeadsLevelRaw.time` 是 readonly（关卡数据不可局部突变）。
-            if (i >= 0) doc.levels[i] = { ...doc.levels[i]!, time: res.time, pricing: pricingOf(res) };
+            if (i >= 0) {
+                doc.levels[i] = {
+                    ...doc.levels[i]!,
+                    time: useFlow ? res.flow.time : res.time,
+                    ...(useFlow ? { starTierK: [...res.flow.starTierK] } : {}),
+                    pricing: pricingOf(res, useFlow),
+                };
+            }
         }
         writeFileSync(target, JSON.stringify(doc, null, 2) + '\n');
+    }
+} else if (Array.isArray(doc.pattern) && !doc.levelDraft) {
+    // 单关源 JSON 模式（如 design/levels/singles/L00066.json）。
+    const rawLevel = doc as unknown as BeadsLevelRaw;
+    const res = measureBoard(rawLevel);
+    results.push(res);
+    if (patch) {
+        const nextDoc = {
+            ...doc,
+            time: useFlow ? res.flow.time : res.time,
+            ...(useFlow ? { starTierK: [...res.flow.starTierK] } : {}),
+            pricing: pricingOf(res, useFlow),
+        };
+        writeFileSync(target, JSON.stringify(nextDoc, null, 2) + '\n');
     }
 } else {
     // pattern.json 模式（beads-gen 产物）：用 levelDraft 装盘。
@@ -376,11 +473,15 @@ if (Array.isArray(doc.levels)) {
         // 写回位置 = **前端契约**：beads-studio `index.html` 读 `report.difficulty.{score,timeEst,misplaced}`，
         // 装盘读 `levelDraft.time`。字段名不变，值源从 v0.1 公式换成实测；
         // `taps`/`bMed`/`split`/`blockers` 是 v0.2 新增的取证字段。
-        if (doc.levelDraft) { doc.levelDraft.time = res.time; (doc.levelDraft as Record<string, unknown>).pricing = pricingOf(res); }
+        if (doc.levelDraft) {
+            doc.levelDraft.time = useFlow ? res.flow.time : res.time;
+            if (useFlow) (doc.levelDraft as Record<string, unknown>).starTierK = [...res.flow.starTierK];
+            (doc.levelDraft as Record<string, unknown>).pricing = pricingOf(res, useFlow);
+        }
         if (doc.report) {
             doc.report.difficulty = {
                 score: res.difficulty,
-                timeEst: res.time,
+                timeEst: useFlow ? res.flow.time : res.time,
                 misplaced: res.m,
                 taps: res.taps,
                 bMed: res.bMed,
@@ -388,10 +489,15 @@ if (Array.isArray(doc.levels)) {
                 steps: res.steps,
                 cleared: res.cleared,
                 tier: res.tier,
+                peakTrayUsed12: res.peakTrayUsed12,
+                trayFullHits12: res.trayFullHits12,
+                openingBlobs: res.openingBlobs,
+                cEff: res.cEff,
+                flow: res.flow,
                 secPerTap: SEC_PER_TAP_BY_TIER[res.tier] ?? SEC_PER_TAP_BY_TIER[1]!,
                 secPerStep: SEC_PER_STEP,
                 blockers: res.blockers,
-                formula: 'v1.0（真引擎实测点击数 × 按四档难度的秒/点击）',
+                formula: useFlow ? 'flow-v2（双分量心流模型）' : 'v1.0（真引擎实测点击数 × 按四档难度的秒/点击）',
             };
         }
         writeFileSync(target, JSON.stringify(doc, null, 2) + '\n');
@@ -403,13 +509,13 @@ for (const res of results) {
         `${res.name} ${res.dims}｜M=${res.m}｜B_med=${res.bMed}｜taps=${res.taps}` +
         `（mv${res.split.moves}/放${res.split.places}/直${res.split.directFills}/取${res.split.retrieves}）` +
         `｜通关=${res.cleared ? 'Y' : 'N'}` +
-        `｜time=${res.time}s｜D=${res.difficulty}` +
+        `｜time=${res.time}s｜tray12=${res.peakTrayUsed12}/${TRAY_BASE_SLOTS}(满${res.trayFullHits12})｜flow=${res.flow.time}/${res.flow.t2}/${res.flow.t3}s｜D=${res.difficulty}` +
         (res.blockers.length ? `｜⛔ ${res.blockers.join('；')}` : '') +
         (res.warnings.length ? `｜⚠ ${res.warnings.join('；')}` : ''),
     );
 }
 // stdout 末行 = 调用方契约（`server.mjs measureWithBot/measureCells` 直接 JSON.parse）：
 // 除 `MeasureResult` 本身外附带 `pricing` 溯源块 ⇒ 调用方不重建构造式，单一真源在 `pricingOf`。
-const out = results.map((r) => ({ ...r, pricing: pricingOf(r) }));
+const out = results.map((r) => ({ ...r, pricing: pricingOf(r, useFlow) }));
 console.log(JSON.stringify(out.length === 1 ? out[0] : out));
 if (results.some((r) => r.blockers.length > 0)) process.exit(4); // 硬拦：调用方据退出码拒产/拒收

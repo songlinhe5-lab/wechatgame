@@ -201,6 +201,71 @@ export const BASE_SIDE_MAX = 64;
 export const TIER_N_MIN = Object.freeze([120, 220, 260, 600] as const);
 export const TIER_N_MAX = Object.freeze([500, 550, 720, 1300] as const);
 
+/**
+ * **心流难度分档基线目标**（P1 · T4，来源：`level-flow-calibration-report-20261130.md`）。
+ *
+ * 与既有 `TIER_N_MIN/MAX`（legacy 兼容硬闸）解耦：本组专供心流质量闸（`checkFlowQualityGate`）
+ * 与开局破冰/视觉区分/托盘压力诊断使用（默认 WARN，设 `BEADS_FLOW_STRICT=1` 转硬红）。
+ */
+export interface FlowTierTarget {
+  readonly nMin: number;
+  readonly nMax: number;
+  readonly cEffMin: number;
+  readonly maxShareCap: number;
+  readonly islandCap: number;
+  readonly openingMinSize: number;
+  readonly peakTrayMax12: number;
+}
+
+export const FLOW_TIER_TARGETS: readonly FlowTierTarget[] = Object.freeze([
+  Object.freeze({ nMin: 140, nMax: 240, cEffMin: 3.2, maxShareCap: 0.40, islandCap: 0.02, openingMinSize: 5, peakTrayMax12: 8 }),
+  Object.freeze({ nMin: 250, nMax: 380, cEffMin: 4.8, maxShareCap: 0.35, islandCap: 0.02, openingMinSize: 5, peakTrayMax12: 8 }),
+  Object.freeze({ nMin: 400, nMax: 560, cEffMin: 7.0, maxShareCap: 0.28, islandCap: 0.05, openingMinSize: 4, peakTrayMax12: 10 }),
+  Object.freeze({ nMin: 600, nMax: 850, cEffMin: 9.5, maxShareCap: 0.22, islandCap: 0.05, openingMinSize: 4, peakTrayMax12: 11 }),
+]);
+
+/** 章内同档或升档相邻关 2★ 时长最大允许跃迁倍率（防锯齿断崖）。 */
+export const FLOW_SAWTOOTH_MAX_JUMP = 1.70;
+/** 简单/中等档视觉区分门槛（CIE76 ΔE < 28 计为近色风险对）。 */
+export const FLOW_CLOSE_DELTA_E_GATE = 28;
+/** 双分量心流模型里用于额外认知罚时的近色阈值（ΔE < 25）。 */
+export const FLOW_CLOSE_DELTA_E_TIMING = 25;
+/** 开局破冰大块最少个数。 */
+export const FLOW_OPENING_BLOBS_MIN = 2;
+
+/**
+ * **双分量心流倒计时权重**（P0 A01 首通实测 `t_act` 拟合定标）。
+ * 消费方：`level-import.ts::measuredLevelTimeByFlow`。
+ */
+export const FLOW_TIMING_WEIGHTS = Object.freeze({
+  scanBase: 4.0,
+  scanPerCeff: 0.6,
+  dec0: 0.60,
+  dec1: 0.18,
+  exec: 0.425,
+  zoom: 0.004,
+  zoomBase: 26,
+  closeBonus: 0.025,
+  fatigueSlope: 0.12,
+  fatigueKnee: 180,
+  fatigueScale: 300,
+  a1EasyMid: 1.25,
+  a1HardExtreme: 1.18,
+  a3Short: 0.82,
+  a3Mid: 0.78,
+  a3Long: 0.75,
+  a3ShortMaxT2: 90,
+  a3MidMaxT2: 240,
+  humanBase: 4.0,
+  humanExec: 0.38,
+  humanDec: 0.75,
+  humanSafetyMul: 1.08,
+  t2Floor: 26,
+  t3Floor: 22,
+  starGapMinSec: 6,
+  starGapRatio: 0.10,
+});
+
 
 // ─────────────────────────────────────────── WXG-T-266 EP12-S5 难度分 DI（level-difficulty §3.1）
 /**

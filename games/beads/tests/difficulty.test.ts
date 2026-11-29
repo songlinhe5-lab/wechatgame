@@ -304,3 +304,83 @@ describe('章末 BOSS 难度闸 · A00 豁免 / A01 起必须超难', () => {
         expect(all.get(lastIdOf(ARCS[0]!))!.tier).toBeLessThan(3);
     });
 });
+
+describe('P1 · T4 心流扩展指标（C_eff / maxShare / ΔE / islandRatio / openingBlobs）', () => {
+    it('香农有效色数 cEff 与 maxShare：均匀 4 色 ⇒ 4.0；单主色占 90% ⇒ < 2.0', () => {
+        const balanced = difficultyOf({
+            pattern: ['11223344', '11223344', '11223344', '11223344'],
+        });
+        expect(balanced.cEff).toBe(4);
+        expect(balanced.maxShare).toBe(0.25);
+
+        const skewed = difficultyOf({
+            pattern: [
+                '1111111111',
+                '1111111111',
+                '1111111234',
+            ],
+        });
+        expect(skewed.cEff).toBeLessThan(2);
+        expect(skewed.maxShare).toBe(0.9);
+    });
+
+    it('CIE76 色距：传入近色组 ⇒ closePairs28=1 & minDeltaE < 15；高对比色组 ⇒ closePairs28=0', () => {
+        const close = difficultyOf({
+            pattern: ['12', '12'],
+            paletteHex: ['#FF0000', '#FA1010'],
+        });
+        expect(close.closePairs28).toBe(1);
+        expect(close.closePairs25).toBe(1);
+        expect(close.minDeltaE).toBeLessThan(15);
+
+        const distinct = difficultyOf({
+            pattern: ['12', '12'],
+            paletteHex: ['#FFFFFF', '#000000'],
+        });
+        expect(distinct.closePairs28).toBe(0);
+        expect(distinct.closePairs25).toBe(0);
+        expect(distinct.minDeltaE).toBeGreaterThan(90);
+    });
+
+    it('8 邻域孤立碎点 islandRatio 与开局破冰大块 openingBlobs', () => {
+        // 目标盘：3 颗孤立（'2' 仅 1 颗、两颗分离的 '3' 各 1 颗）+ 6 颗连续的 '1' ⇒ 3/9 = 0.3333
+        const res = difficultyOf({
+            pattern: [
+                '111111',
+                '2.3..3',
+            ],
+        });
+        expect(res.islandRatio).toBe(0.3333);
+        expect(res.openingBlobs).toBe(0); // 无 misplaced 时恒为 0
+
+        // 构造 T0 档（openingMinSize=5）错位盘：两块 6 颗大块 + 1 块 2 颗小块 ⇒ openingBlobs=2
+        const withMis = difficultyOf({
+            pattern: [
+                '111111',
+                '222222',
+                '3344..',
+            ],
+            misplaced: [
+                '222222',
+                '111111',
+                '4433..',
+            ],
+        });
+        expect(withMis.tier).toBe(0);
+        expect(withMis.openingBlobs).toBe(2);
+    });
+
+    it('A07 全章 9 关扩展指标全部有限且满足确定性（G2）', () => {
+        for (const uid of ['L00066', 'L00067', 'L00068', 'L00069', 'L00070', 'L00071', 'L00072', 'L00073', 'L00074']) {
+            const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
+            const r1 = difficultyOf({ ...lv, uid });
+            const r2 = difficultyOf({ ...lv, uid });
+            expect(r1).toEqual(r2);
+            expect(r1.cEff).toBeGreaterThan(0);
+            expect(r1.maxShare).toBeGreaterThan(0);
+            expect(r1.minDeltaE).toBeGreaterThan(0);
+            expect(r1.islandRatio).toBeGreaterThanOrEqual(0);
+            expect(r1.openingBlobs).toBeGreaterThanOrEqual(0);
+        }
+    });
+});

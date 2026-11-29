@@ -15,7 +15,16 @@
  * 消费方：EP12-S6 陈列序 · `sync-levels-data.mjs` 门禁⑥（G6 生成期无退化）。
  */
 
-import { DIFFICULTY, DIFFICULTY_TIERS } from '../config/tuning.js';
+import {
+    DIFFICULTY,
+    DIFFICULTY_TIERS,
+    FLOW_CLOSE_DELTA_E_GATE,
+    FLOW_CLOSE_DELTA_E_TIMING,
+    FLOW_TIER_TARGETS,
+} from '../config/tuning.js';
+import { LEVELS_DATA } from '../config/levels-data.js';
+import { PALETTES } from '../config/palettes-data.js';
+import { colorIndexOfChar } from '../config/bead-charset.js';
 import { boardStats } from './level-import.js';
 import { assembleFromMisplaced, type AssembledBoard } from './misplaced-assembler.js';
 import { BeadGrid, collectMisplacedGroup } from '../entities/grid.js';
@@ -34,6 +43,12 @@ export interface DifficultyLevel {
     readonly misplaced?: readonly string[];
     /** 交换构造法（无 misplaced 时走此，恒 2-环 ⇒ M = 2k；无错位初盘 ⇒ G 修正不启用）。 */
     readonly swaps?: readonly (readonly [number, number, number, number])[];
+    /** 可选品牌色板 slug（用于 CIE76 ΔE 视觉区分度评估）。 */
+    readonly palette?: string;
+    /** 可选品牌色号表（与 palette 成对使用）。 */
+    readonly paletteCodes?: readonly string[];
+    /** 可选显式 hex 色板覆盖（缺省回落 LEVELS_DATA.palette）。 */
+    readonly paletteHex?: readonly string[];
 }
 
 /** 主序结果：`tier` 对外，`di` 对内；`a/k/fC/fK` 为旧体系史证读数（不参与主序）。 */
@@ -62,10 +77,181 @@ export interface DifficultyResult {
     readonly fC: number;
     /** f_K = 旧碎片度因子（三位；史证读数）。 */
     readonly fK: number;
+    /** 香农有效色数 exp(-Σ p_i ln p_i)（三位，防“主色占绝大多数的伪多色”）。 */
+    readonly cEff: number;
+    /** 最大单色占比（四位）。 */
+    readonly maxShare: number;
+    /** 本关实配颜色间最小 CIE76 ΔE（两位；不足 2 色时为 99）。 */
+    readonly minDeltaE: number;
+    /** CIE76 ΔE < 28 的近色对数（简单/中等可读性门槛）。 */
+    readonly closePairs28: number;
+    /** CIE76 ΔE < 25 的近色对数（双分量心流认知罚时用）。 */
+    readonly closePairs25: number;
+    /** 目标盘 8 邻域同色连通块 size <= 2 的格子占总珠数 N 的比例（四位）。 */
+    readonly islandRatio: number;
+    /** 初始错位盘 8 邻域同色块满足 size >= FLOW_TIER_TARGETS[tier].openingMinSize 的个数。 */
+    readonly openingBlobs: number;
 }
 
-/** 三位小数（§3.2 逐字口径，跨端一致否则漂移）。 */
+/** 确定性小数取整（§3.2 逐字口径，跨端一致否则漂移）。 */
+const round2 = (x: number): number => Math.round(x * 100) / 100;
 const round3 = (x: number): number => Math.round(x * 1000) / 1000;
+const round4 = (x: number): number => Math.round(x * 10000) / 10000;
+
+/** 解析本关实配色板 hex 列表（优先显式 paletteHex ⇒ 品牌查表 ⇒ LEVELS_DATA 默认表）。 */
+function resolveLevelPaletteHex(level: DifficultyLevel): readonly string[] {
+    if (level.paletteHex && level.paletteHex.length > 0) return level.paletteHex;
+    if (level.palette !== undefined && level.paletteCodes && level.paletteCodes.length > 0) {
+        const entry = PALETTES[level.palette];
+        if (entry) {
+            return level.paletteCodes.map((code) => {
+                const idx = entry.codes.indexOf(code);
+                return idx >= 0 ? (entry.palette[idx] ?? '') : '';
+            });
+        }
+    }
+    return LEVELS_DATA.palette ?? [];
+}
+
+/** sRGB `#RRGGBB` → CIE76 Lab（D65 标准光源）。非法格式返回 null。 */
+function hexToLab(hex: string): readonly [number, number, number] | null {
+    const clean = hex.startsWith('#') ? hex.slice(1) : hex;
+    if (clean.length !== 6) return null;
+    const rRaw = Number.parseInt(clean.slice(0, 2), 16);
+    const gRaw = Number.parseInt(clean.slice(2, 4), 16);
+    const bRaw = Number.parseInt(clean.slice(4, 6), 16);
+    if (!Number.isFinite(rRaw) || !Number.isFinite(gRaw) || !Number.isFinite(bRaw)) return null;
+    const lin = (v: number): number => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+    };
+    const r = lin(rRaw);
+    const g = lin(gRaw);
+    const b = lin(bRaw);
+    const x = (r * 0.4124 + g * 0.3576 + b * 0.1805) / 0.95047;
+    const y = (r * 0.2126 + g * 0.7152 + b * 0.0722) / 1.0;
+    const z = (r * 0.0193 + g * 0.1192 + b * 0.9505) / 1.08883;
+    const f = (t: number): number => (t > 0.008856 ? t ** (1 / 3) : 7.787 * t + 16 / 116);
+    return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+}
+
+function deltaE76(a: readonly [number, number, number], b: readonly [number, number, number]): number {
+    return Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+}
+
+/** 统计目标盘面的有效色数、最大占比、8 邻域孤立碎点占比及用色索引列表。 */
+function patternFlowStats(pattern: readonly string[]): {
+    readonly cEff: number;
+    readonly maxShare: number;
+    readonly islandRatio: number;
+    readonly usedColorIndices: readonly number[];
+} {
+    const h = pattern.length;
+    let w = 0;
+    for (let r = 0; r < h; r++) {
+        if ((pattern[r]?.length ?? 0) > w) w = pattern[r]!.length;
+    }
+    const counts = new Map<number, number>();
+    let n = 0;
+    for (let r = 0; r < h; r++) {
+        const row = pattern[r] ?? '';
+        for (let c = 0; c < row.length; c++) {
+            const idx = colorIndexOfChar(row[c]!);
+            if (typeof idx !== 'number') continue;
+            n++;
+            counts.set(idx, (counts.get(idx) ?? 0) + 1);
+        }
+    }
+    if (n === 0) {
+        return { cEff: 0, maxShare: 0, islandRatio: 0, usedColorIndices: [] };
+    }
+    let entropy = 0;
+    let maxCount = 0;
+    for (const cnt of counts.values()) {
+        const p = cnt / n;
+        entropy -= p * Math.log(p);
+        if (cnt > maxCount) maxCount = cnt;
+    }
+    const cEff = round3(Math.exp(entropy));
+    const maxShare = round4(maxCount / n);
+
+    const seen = new Uint8Array(h * w);
+    const qr: number[] = [];
+    const qc: number[] = [];
+    let islandCells = 0;
+    for (let r = 0; r < h; r++) {
+        const row = pattern[r] ?? '';
+        for (let c = 0; c < row.length; c++) {
+            const idx = colorIndexOfChar(row[c]!);
+            if (typeof idx !== 'number') continue;
+            const start = r * w + c;
+            if (seen[start]) continue;
+            seen[start] = 1;
+            qr.length = 0;
+            qc.length = 0;
+            qr.push(r);
+            qc.push(c);
+            for (let qi = 0; qi < qr.length; qi++) {
+                const cr = qr[qi]!;
+                const cc = qc[qi]!;
+                for (let dr = -1; dr <= 1; dr++) {
+                    for (let dc = -1; dc <= 1; dc++) {
+                        if (dr === 0 && dc === 0) continue;
+                        const nr = cr + dr;
+                        const nc = cc + dc;
+                        if (nr < 0 || nr >= h) continue;
+                        const nRow = pattern[nr] ?? '';
+                        if (nc < 0 || nc >= nRow.length) continue;
+                        const nFlat = nr * w + nc;
+                        if (seen[nFlat]) continue;
+                        if (colorIndexOfChar(nRow[nc]!) !== idx) continue;
+                        seen[nFlat] = 1;
+                        qr.push(nr);
+                        qc.push(nc);
+                    }
+                }
+            }
+            if (qr.length <= 2) islandCells += qr.length;
+        }
+    }
+
+    return {
+        cEff,
+        maxShare,
+        islandRatio: round4(islandCells / n),
+        usedColorIndices: [...counts.keys()],
+    };
+}
+
+/** 计算实配色之间的最小 ΔE 及近色对数（仅统计当前盘面用到的颜色）。 */
+function colorDistanceStats(
+    usedColorIndices: readonly number[],
+    paletteHex: readonly string[],
+): { readonly minDeltaE: number; readonly closePairs28: number; readonly closePairs25: number } {
+    const labs: (readonly [number, number, number])[] = [];
+    for (const colorIdx of usedColorIndices) {
+        const hex = paletteHex[colorIdx - 1];
+        if (!hex) continue;
+        const lab = hexToLab(hex);
+        if (lab) labs.push(lab);
+    }
+    let minDeltaE = Number.POSITIVE_INFINITY;
+    let closePairs28 = 0;
+    let closePairs25 = 0;
+    for (let i = 0; i < labs.length; i++) {
+        for (let j = i + 1; j < labs.length; j++) {
+            const de = deltaE76(labs[i]!, labs[j]!);
+            if (de < minDeltaE) minDeltaE = de;
+            if (de < FLOW_CLOSE_DELTA_E_GATE) closePairs28++;
+            if (de < FLOW_CLOSE_DELTA_E_TIMING) closePairs25++;
+        }
+    }
+    return {
+        minDeltaE: Number.isFinite(minDeltaE) ? round2(minDeltaE) : 99,
+        closePairs28,
+        closePairs25,
+    };
+}
 
 /**
  * 错位初盘上的同色连通块尺寸。复用 `collectMisplacedGroup`（8 邻域一步 BFS），
@@ -162,8 +348,24 @@ export function difficultyOf(level: DifficultyLevel): DifficultyResult {
         + c * DIFFICULTY_TIERS.KEY_C
         + g[0];
 
+    const flowStats = patternFlowStats(level.pattern);
+    const paletteHex = resolveLevelPaletteHex(level);
+    const colorDist = colorDistanceStats(flowStats.usedColorIndices, paletteHex);
+    const openingMinSize = FLOW_TIER_TARGETS[tier]?.openingMinSize ?? 4;
+    let openingBlobs = 0;
+    for (const sz of sizes) {
+        if (sz >= openingMinSize) openingBlobs++;
+    }
+
     return {
         n, c, tier, label: DIFFICULTY_TIERS.LABELS[tier], g, di,
         a, k, m, rho: n ? m / n : 0, fC, fK,
+        cEff: flowStats.cEff,
+        maxShare: flowStats.maxShare,
+        minDeltaE: colorDist.minDeltaE,
+        closePairs28: colorDist.closePairs28,
+        closePairs25: colorDist.closePairs25,
+        islandRatio: flowStats.islandRatio,
+        openingBlobs,
     };
 }

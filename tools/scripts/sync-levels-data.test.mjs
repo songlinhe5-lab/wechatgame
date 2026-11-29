@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assertPricing, checkDifficultyDegeneracy, checkStepsGate, checkTierScaleGate, uidSlotsToLevelRefs, openPrefixLength, checkChapterCapacity, assertNoSourceTitle, injectChapterTitles, assembleArcs, assertOpenPrefix, assertChapterPackUniform, identityToken, assertLevelIdentities, assembleFromManifest } from './sync-levels-data.mjs';
+import { assertPricing, checkChapterSawtoothGate, checkDifficultyDegeneracy, checkFlowQualityGate, checkStepsGate, checkTierScaleGate, uidSlotsToLevelRefs, openPrefixLength, checkChapterCapacity, assertNoSourceTitle, injectChapterTitles, assembleArcs, assertOpenPrefix, assertChapterPackUniform, identityToken, assertLevelIdentities, assembleFromManifest } from './sync-levels-data.mjs';
 
 // 锚 = L5 `studio-5-21cd` 真值：BAC 199 步 × 1.69s = 336s。
 const bot = (o = {}) => ({
@@ -326,4 +326,64 @@ test('S-1 拒收第二真源：源关卡记录手写 uid ⇒ 抛（身份只能�
         () => assembleFromManifest(mkArcFixture({ files: { 'singles/L00001.json': { uid: 'HACKED', id: 1, name: 'fx-1' } } })),
         /源关卡记录自带 uid/,
     );
+});
+
+// ── P1 · T6：flow-v2 定价溯源 + 门禁⑪心流质量闸 + 门禁⑫章内锯齿波跃迁闸 ──
+const FLOW_TARGETS = [
+    { nMin: 140, nMax: 240, cEffMin: 3.2, maxShareCap: 0.40, islandCap: 0.02, openingMinSize: 5, peakTrayMax12: 8 },
+    { nMin: 250, nMax: 380, cEffMin: 4.8, maxShareCap: 0.35, islandCap: 0.02, openingMinSize: 5, peakTrayMax12: 8 },
+    { nMin: 400, nMax: 560, cEffMin: 7.0, maxShareCap: 0.28, islandCap: 0.05, openingMinSize: 4, peakTrayMax12: 10 },
+    { nMin: 600, nMax: 850, cEffMin: 9.5, maxShareCap: 0.22, islandCap: 0.05, openingMinSize: 4, peakTrayMax12: 11 },
+];
+
+test('assertPricing：formula=flow-v2 匹配放行 / 篡改 time 抛错 / clamped 跳过', () => {
+    const flowPricing = bot({ formula: 'flow-v2', flowTime: 210 });
+    assertPricing('L66', { time: 210, pricing: flowPricing });
+    assert.throws(() => assertPricing('L66', { time: 250, pricing: flowPricing }), /flowTime=210 不符/);
+    assertPricing('L66', { time: 30, pricing: { ...flowPricing, clamped: true } });
+});
+
+test('门禁⑪ checkFlowQualityGate：全达标返回 []；违规在默认 WARN 不抛、strict:true 抛；legacy 豁免', () => {
+    const okRow = {
+        uid: 'L00075', id: 75, tier: 0, n: 180, cEff: 3.8, maxShare: 0.32,
+        closePairs28: 0, islandRatio: 0.01, openingBlobs: 3, hasMisplaced: true, peakTrayUsed12: 6, legacy: false,
+    };
+    assert.deepEqual(checkFlowQualityGate('beads', [okRow], FLOW_TARGETS, { strict: true }), []);
+
+    const badRow = {
+        uid: 'L00076', id: 76, tier: 0, n: 110, cEff: 2.5, maxShare: 0.55,
+        closePairs28: 2, islandRatio: 0.08, openingBlobs: 1, hasMisplaced: true, peakTrayUsed12: 10, legacy: false,
+    };
+    const warns = checkFlowQualityGate('beads', [badRow], FLOW_TARGETS, { strict: false });
+    assert.equal(warns.length, 1);
+    assert.match(warns[0], /L00076\(N=110.*Ceff=2\.5.*maxShare=55%.*closeΔE<28\(2\).*island=8\.0%.*openBlobs=1<2.*peakTray12=10>8\)/);
+    assert.throws(() => checkFlowQualityGate('beads', [badRow], FLOW_TARGETS, { strict: true }), /门禁⑪ 心流质量未达标/);
+
+    // legacy 豁免
+    assert.deepEqual(checkFlowQualityGate('beads', [{ ...badRow, legacy: true }], FLOW_TARGETS, { strict: true }), []);
+});
+
+test('门禁⑫ checkChapterSawtoothGate：≤1.70× 或降档放行；>1.70× 在 strict 模式抛错；legacy 豁免', () => {
+    const smooth = [{
+        id: 'A08', legacy: false,
+        levels: [
+            { uid: 'L1', tier: 0, t2: 60 },
+            { uid: 'L2', tier: 1, t2: 100 }, // 1.67x <= 1.70x
+            { uid: 'L3', tier: 0, t2: 55 },  // 降档不查
+        ],
+    }];
+    assert.deepEqual(checkChapterSawtoothGate('beads', smooth, 1.70, { strict: true }), []);
+
+    const spiky = [{
+        id: 'A08', legacy: false,
+        levels: [
+            { uid: 'L1', tier: 0, t2: 50 },
+            { uid: 'L2', tier: 1, t2: 110 }, // 2.20x > 1.70x
+        ],
+    }];
+    const warns = checkChapterSawtoothGate('beads', spiky, 1.70, { strict: false });
+    assert.equal(warns.length, 1);
+    assert.match(warns[0], /A08:L1->L2\(2\.20×>1\.7×\)/);
+    assert.throws(() => checkChapterSawtoothGate('beads', spiky, 1.70, { strict: true }), /门禁⑫ 章内锯齿波/);
+    assert.deepEqual(checkChapterSawtoothGate('beads', [{ ...spiky[0], legacy: true }], 1.70, { strict: true }), []);
 });

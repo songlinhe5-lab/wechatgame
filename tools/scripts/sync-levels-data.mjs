@@ -317,6 +317,15 @@ export function assertPricing(uid, lv) {
     throw new Error(`${uid}: stepsLB=${p.stepsLB} > steps=${p.steps} ⇒ 错位组数下界被突破，疑回归`);
   if (p.cleared === false)
     throw new Error(`${uid}: pricing.cleared=false ⇒ 可解性未证实，不可入关（§5.0 硬拦闸）`);
+  if (p.formula === 'flow-v2') {
+    if (!Number.isInteger(p.flowTime) || p.flowTime <= 0)
+      throw new Error(`${uid}: pricing.formula=flow-v2 但 flowTime=${JSON.stringify(p.flowTime)} 非法`);
+    if (!p.clamped && Math.abs(lv.time - p.flowTime) > 1)
+      throw new Error(
+        `${uid}: time=${lv.time} 与 flowTime=${p.flowTime} 不符 ⇒ 改了 pattern/time 未重跑 beads-bot --patch --flow`,
+      );
+    return;
+  }
   // 定价基准档（§3.5 v1.84）：`tierK` 缺省 = 1（旧 1★ 基准记录，等式不变）；
   // 现值 0.85 = 2★ 档（点击数装进 2★ 时钟 = 紧平衡）。
   const tierK = p.tierK ?? 1;
@@ -759,22 +768,58 @@ async function assertDifficultyChain(games) {
     const { difficultyOf } = await import(pathToFileURL(diffPath).href);
     const tunePath = join(GAMES_DIR, game.name, 'src', 'config', 'tuning.ts');
     const t = isFile(tunePath) ? await import(pathToFileURL(tunePath).href) : {};
-    const { levels } = assembleFromManifest(game);
+    const assembled = assembleFromManifest(game);
+    const { levels, palette } = assembled;
+    const peakTrayByUid = new Map();
+    if (Array.isArray(t.FLOW_TIER_TARGETS)) {
+      const man = JSON.parse(readFileSync(game.manifestPath, 'utf8'));
+      for (const e of man.entries ?? []) {
+        if (e.retired) continue;
+        const obj = JSON.parse(readFileSync(join(game.levelsDir, e.file), 'utf8'));
+        if (e.kind === 'plate') {
+          (obj.cells ?? []).forEach((cell, ci) => {
+            peakTrayByUid.set(identityToken(e.uid, ci + 1), cell.pricing?.peakTrayUsed12);
+          });
+        } else {
+          peakTrayByUid.set(identityToken(e.uid, 1), obj.pricing?.peakTrayUsed12);
+        }
+      }
+    }
     // 隐含类别分组（CH-C 前恒单类；有 category 字段则按其分组）。
     const rows = [];
     const scaleRows = [];
+    const flowRows = [];
+    const diffById = new Map();
     const legacyUids = t.DIFFICULTY_TIERS?.LEGACY_UIDS ?? [];
     for (const lv of levels) {
       if (!Array.isArray(lv.pattern)) continue; // 非拼豆型关卡（无 pattern）跳过
-      const res = difficultyOf(lv);
+      const res = difficultyOf({ ...lv, paletteHex: lv.palette ? undefined : palette });
+      const legacy = legacyUids.includes(lv.uid);
       rows.push({ id: lv.id, di: res.di, category: lv.category ?? '__default__' });
       scaleRows.push({
         id: lv.id,
         n: res.n,
         tier: res.tier,
         base: Math.max(lv.pattern.length, lv.pattern[0].length),
-        legacy: legacyUids.includes(lv.uid),
+        legacy,
       });
+      diffById.set(lv.id, { lv, res, legacy });
+      if (Array.isArray(t.FLOW_TIER_TARGETS)) {
+        flowRows.push({
+          uid: lv.uid,
+          id: lv.id,
+          tier: res.tier,
+          n: res.n,
+          cEff: res.cEff,
+          maxShare: res.maxShare,
+          closePairs28: res.closePairs28,
+          islandRatio: res.islandRatio,
+          openingBlobs: res.openingBlobs,
+          hasMisplaced: Array.isArray(lv.misplaced) && lv.misplaced.length > 0,
+          peakTrayUsed12: peakTrayByUid.get(lv.uid),
+          legacy,
+        });
+      }
     }
     checkDifficultyDegeneracy(game.name, rows);
     if (Number.isFinite(t.BASE_SIDE_MIN)) {
@@ -784,6 +829,34 @@ async function assertDifficultyChain(games) {
         tierNMin: t.TIER_N_MIN,
         tierNMax: t.TIER_N_MAX,
       });
+    }
+    if (Array.isArray(t.FLOW_TIER_TARGETS)) {
+      checkFlowQualityGate(game.name, flowRows, t.FLOW_TIER_TARGETS, {
+        openingBlobsMin: t.FLOW_OPENING_BLOBS_MIN,
+      });
+    }
+    if (game.hasChapters && Number.isFinite(t.FLOW_SAWTOOTH_MAX_JUMP)) {
+      const { arcs } = assembleArcs(game);
+      const defaultK2 = t.STAR_TIER_K?.[1] ?? 0.85;
+      const chapterRows = arcs.map((arc) => {
+        const arcLevels = [];
+        let hasLegacy = false;
+        for (const [from, to] of arc.levelRefs) {
+          for (let id = from; id <= to; id++) {
+            const entry = diffById.get(id);
+            if (!entry) continue;
+            if (entry.legacy) hasLegacy = true;
+            const k2 = entry.lv.starTierK?.[1] ?? defaultK2;
+            arcLevels.push({
+              uid: entry.lv.uid,
+              tier: entry.res.tier,
+              t2: Math.round(entry.lv.time * k2),
+            });
+          }
+        }
+        return { id: arc.id, legacy: hasLegacy, levels: arcLevels };
+      });
+      checkChapterSawtoothGate(game.name, chapterRows, t.FLOW_SAWTOOTH_MAX_JUMP);
     }
   }
 }
@@ -871,6 +944,79 @@ export function checkTierScaleGate(gameName, rows, bounds) {
         `${gameName}: 门禁⑩ L${r.id} tier=${r.tier} N=${r.n} 越出 [${lo}, ${hi}] ⇒ base 与珠数不匹配（防高 base 稀疏盘稀释难度）`,
       );
   }
+}
+
+/**
+ * 门禁⑪（P1 · T6）：心流分档结构与托盘压力质量闸。
+ *
+ * 检查项：`N` 心流区间 / 有效色数 `cEff` 下限 / 主色占比 `maxShare` / 简单与中等 `ΔE < 28` 近色对 /
+ * 孤立碎点占比 `islandRatio` / 开局破冰大块数 `openingBlobs` / 12 槽峰值占用 `peakTrayUsed12`。
+ *
+ * 与门禁⑧（`checkLegibility`）采用同款灰度模式：**默认 WARN 汇总告警**，
+ * 设 `BEADS_FLOW_STRICT=1` 或传 `strict: true` 转硬红阻断（保证存量 72 关不断线）。
+ */
+export function checkFlowQualityGate(
+  gameName,
+  rows,
+  targets,
+  { openingBlobsMin = 2, strict = process.env.BEADS_FLOW_STRICT === '1' } = {},
+) {
+  const bad = [];
+  for (const r of rows) {
+    if (r.legacy) continue;
+    const spec = targets?.[r.tier];
+    if (!spec) continue;
+    const fails = [];
+    if (Number.isFinite(r.n) && (r.n < spec.nMin || r.n > spec.nMax))
+      fails.push(`N=${r.n}∉[${spec.nMin},${spec.nMax}]`);
+    if (Number.isFinite(r.cEff) && r.cEff < spec.cEffMin)
+      fails.push(`Ceff=${r.cEff.toFixed(1)}<${spec.cEffMin}`);
+    if (Number.isFinite(r.maxShare) && r.maxShare > spec.maxShareCap)
+      fails.push(`maxShare=${Math.round(r.maxShare * 100)}%>${Math.round(spec.maxShareCap * 100)}%`);
+    if (r.tier <= 1 && Number.isFinite(r.closePairs28) && r.closePairs28 > 0)
+      fails.push(`closeΔE<28(${r.closePairs28})`);
+    if (Number.isFinite(r.islandRatio) && r.islandRatio > spec.islandCap)
+      fails.push(`island=${(r.islandRatio * 100).toFixed(1)}%>${Math.round(spec.islandCap * 100)}%`);
+    if (r.hasMisplaced && Number.isFinite(r.openingBlobs) && r.openingBlobs < openingBlobsMin)
+      fails.push(`openBlobs=${r.openingBlobs}<${openingBlobsMin}`);
+    if (Number.isFinite(r.peakTrayUsed12) && r.peakTrayUsed12 > spec.peakTrayMax12)
+      fails.push(`peakTray12=${r.peakTrayUsed12}>${spec.peakTrayMax12}`);
+    if (fails.length) bad.push(`${r.uid ?? `L${r.id}`}(${fails.join(',')})`);
+  }
+  if (!bad.length) return [];
+  const msg = `${gameName}: 门禁⑪ 心流质量未达标 ${bad.length} 关 ⇒ ${bad.slice(0, 8).join(' ')}${bad.length > 8 ? ` …(+${bad.length - 8})` : ''}`;
+  if (strict) throw new Error(`${msg}（正本 design/proposals/level-flow-calibration-report-20261130.md）`);
+  console.warn(`⚠ ${msg}\n   （WARN 模式：设 BEADS_FLOW_STRICT=1 转硬红；仅列出前 8 关摘要）`);
+  return bad;
+}
+
+/**
+ * 门禁⑫（P1 · T6）：章内同档或升档相邻关 2★ 耗时跃迁锯齿波检查（默认 WARN，BEADS_FLOW_STRICT=1 转硬红）。
+ */
+export function checkChapterSawtoothGate(
+  gameName,
+  chapters,
+  maxJump,
+  { strict = process.env.BEADS_FLOW_STRICT === '1' } = {},
+) {
+  const jumps = [];
+  for (const ch of chapters) {
+    if (ch.legacy) continue;
+    const list = ch.levels ?? [];
+    for (let i = 1; i < list.length; i++) {
+      const prev = list[i - 1];
+      const curr = list[i];
+      if (!prev || !curr) continue;
+      if (curr.tier >= prev.tier && prev.t2 > 0 && curr.t2 > prev.t2 * maxJump) {
+        jumps.push(`${ch.id}:${prev.uid}->${curr.uid}(${(curr.t2 / prev.t2).toFixed(2)}×>${maxJump}×)`);
+      }
+    }
+  }
+  if (!jumps.length) return [];
+  const msg = `${gameName}: 门禁⑫ 章内锯齿波耗时跃迁 ${jumps.length} 处 ⇒ ${jumps.slice(0, 8).join(' ')}${jumps.length > 8 ? ` …(+${jumps.length - 8})` : ''}`;
+  if (strict) throw new Error(`${msg}（建议调整章节选关或平滑 T2 时长梯度）`);
+  console.warn(`⚠ ${msg}\n   （WARN 模式：设 BEADS_FLOW_STRICT=1 转硬红）`);
+  return jumps;
 }
 
 /**
