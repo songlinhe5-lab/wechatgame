@@ -166,12 +166,12 @@ describe('WXG-T-522 橱窗单一作品', () => {
     });
 
     it('背板就绪：珠面落位同源，内景已烘 ⇒ 不再画层板/光锥', () => {
-        hostWith(MENU_TEXTURES.backdrop);
+        hostWith(MENU_TEXTURES.backdropFull);
         expectBeadOnShelf(frame(data()));
     });
 
     it('`[WXG-T-1006]` 通关页（进度 1）：基色全彩，锁形退场', () => {
-        hostWith(MENU_TEXTURES.backdrop, MENU_TEXTURES.lock);
+        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.lock);
         const cmds = frame(data({ carouselState: 'cleared' as const }));
         const rects = beadRects(cmds);
         expect(countIn(rects, COLOR_HEXES), '通关 = 全彩（圈内格）').toBe(SHOWN_CELLS.length / 3);
@@ -180,7 +180,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     });
 
     it('`[WXG-T-1006]` 进度 0：整幅置灰（未通关部分 = 灰）', () => {
-        hostWith(MENU_TEXTURES.backdrop);
+        hostWith(MENU_TEXTURES.backdropFull);
         const cmds = frame(data({ carouselState: 'pushing' as const, carouselProgress: 0 }));
         const rects = beadRects(cmds);
         expect(countIn(rects, GRAY_HEXES), '进度 0 = 整幅灰（圈内格）').toBe(SHOWN_CELLS.length / 3);
@@ -209,7 +209,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     });
 
     it('`[WXG-T-1006]` 进度 0.5：自下而上恰好一半行全彩，其余置灰', () => {
-        hostWith(MENU_TEXTURES.backdrop);
+        hostWith(MENU_TEXTURES.backdropFull);
         const cmds = frame(data({ carouselState: 'pushing' as const, carouselProgress: 0.5 }));
         const rects = beadRects(cmds);
         const colored = countIn(rects, COLOR_HEXES);
@@ -225,7 +225,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     });
 
     it('`[WXG-T-916]` 未开启态：锁图占位——不画珠面展品，橱窗只留锁形', () => {
-        hostWith(MENU_TEXTURES.backdrop, MENU_TEXTURES.lock);
+        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.lock);
         const cmds = frame(data({ carouselState: 'locked' as const }));
         expect(beadRects(cmds).length, '未开启不画珠面').toBe(0);
         // `[WXG-T-578]` 锁形改按纹理宽高比出高（192×260 竖长件）⇒ 断言高 = 宽 / aspect。
@@ -237,7 +237,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     });
 
     it('`[WXG-T-917]` 锁图占位 art 定版：宽 = 作品框宽 × 0.45，锚点 = 玻璃可视区中心', () => {
-        hostWith(MENU_TEXTURES.backdrop, MENU_TEXTURES.lock);
+        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.lock);
         const lock = blitsOf(frame(data({ carouselState: 'locked' as const })), MENU_TEXTURES.lock)[0] as
             { x: number; y: number; w: number; h: number };
         const w = MENU_V2.art.w * MENU_LOCKED_ICON.scale;
@@ -252,7 +252,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     // `[WXG-T-587]` v1 的圆底 `btnArrow` / 矢量向标 `iconArrow*` 已**删键出包** ⇒ 本判据只剩正向部分：
     // 有整枚件就画整枚件，且落位 = `MENU_V2.prev/next` 读数。
     it('翻页钮 = 整枚位图（`prevBtn`/`nextBtn`），落位按 `MENU_V2.prev/next`', () => {
-        hostWith(MENU_TEXTURES.backdrop, MENU_TEXTURES.prevBtn, MENU_TEXTURES.nextBtn);
+        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.prevBtn, MENU_TEXTURES.nextBtn);
         const cmds = frame(data());
         const left = blitsOf(cmds, MENU_TEXTURES.prevBtn);
         const right = blitsOf(cmds, MENU_TEXTURES.nextBtn);
@@ -265,7 +265,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     // `[WXG-T-1031]` 用户问「白色外框是否是图案边界」⇒ 是（1 号珠边界带，置灰成近白）；
     // 令「边界缩小一圈，外框底部正好落在托板上」⇒ 展示侧裁最外一圈、锚定沿用。
     it('`[WXG-T-1031]` 展示侧裁最外一圈：外圈珠不画，底边仍贴台面', () => {
-        hostWith(MENU_TEXTURES.backdrop);
+        hostWith(MENU_TEXTURES.backdropFull);
         const cmds = frame(data());
         const rects = beadRects(cmds);
         // L9 全墨 612 格 > 圈内格数 ⇒ 最外圈机械不画；落位判据（含底边贴台面）随裁圈口径复核。
@@ -278,7 +278,7 @@ describe('WXG-T-522 橱窗单一作品', () => {
     // 托盘上，左右居中」⇒ debug框 = `showcaseFrameBox`（纯几何，`[WXG-T-1034]` 压边描边退场），
     // 豆面 contain-fit + 居中；框几何判据在 `meta-menu-wall` 验收⑥（热区同框）。
     it('`[WXG-T-1032]` 豆面贴宽/高对齐且框内居中；压边描边已退场', () => {
-        hostWith(MENU_TEXTURES.backdrop);
+        hostWith(MENU_TEXTURES.backdropFull);
         const cmds = frame(data());
         // `[WXG-T-1034]` M3 压边退场：橱窗区不再有 panelBorder/panel 1px 描边矩形。
         const frameStrokes = cmds.filter(

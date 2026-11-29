@@ -3,7 +3,7 @@
  * 几何一律取自 `meta-layout.ts` 的锚定档，控件画法取自 `meta-widgets.ts` ⇒ 页面只编排、不另算。
  */
 
-import { DESIGN_H, DESIGN_W, type MenuAnchors, MENU_BAR_BAKED_LABEL_INSET, MENU_FULLSTAR_FRAME, MENU_LOCKED_ICON, MENU_MOUNT, MENU_PLACEMENT, MENU_PLATE_PILL, MENU_SIGNIN_DOT_R, MENU_TEXTURES, MENU_TOPBAR_ICON_D, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, MENU_V2_BG_EXPAND, MENU_V2_BG_H, MENU_V2_DESK_FILL,
+import { DESIGN_H, DESIGN_W, type MenuAnchors, MENU_BAR_BAKED_LABEL_INSET, MENU_FULLSTAR_FRAME, MENU_LOCKED_ICON, MENU_MOUNT, MENU_PLACEMENT, MENU_PLATE_PILL, MENU_SIGNIN_DOT_R, MENU_TEXTURES, MENU_TOPBAR_ICON_D, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, MENU_V2_BG_EXPAND, MENU_V2_BG_H,
     SIGN_BEAD_PITCH, menuBackdropTopPad, SIGN_MATRIX_N, TOUCH_MIN, UI_CONTAINER, WALL_SLOT_DASH, WALL_SLOT_DASH_GAP } from '../config/tuning';
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { ARC_COMING_SOON } from '../config/arcs';
@@ -546,29 +546,18 @@ export function drawMenuBackdrop(
     palette: BeadsPalette,
     a: MenuAnchors,
 ): void {
-    const hasBackdrop = menuBitmapReady(MENU_TEXTURES.backdrop);
+    const hasBackdrop = menuBitmapReady(MENU_TEXTURES.backdropFull);
     if (hasBackdrop) {
-        // `[WXG-T-585]` 背板 = 750×1334 **整屏烘焙场景**（木屋 / 玻璃柜 / 射灯 / 层板 / 空木牌 /
-        // 左右陈设 / 桌面拼豆全在图里）⇒ 只按 1:1 贴，⛔ 不拉高（纵向拉伸会把柜体与圆台拉变形；
-        // v1「把背板拉满屏」的腿已随切生产删除）。
-        // 先铺一层全屏墙色：背板 + 两条补带之间若出现亚像素缝，也不会透出画布底色（浅米）。
+        // `[WXG-T-585]` 甲案：Figma 整张扩图（750×1750）**一次 blit** 覆盖全部机型（木屋 / 玻璃柜 /
+        // 射灯 / 层板 / 空木牌 / 左右陈设 / 桌面拼豆全在图里），⛔ 不拉高（纵向拉伸会把柜体与圆台拉变形）。
+        // 先铺一层全屏墙色：防止亚像素缝透出画布底色（浅米）。
         builder.rect(0, 0, DESIGN_W, a.H, { fill: palette.plaqueFace });
-        // 背板不可拉伸（一拉柜体/圆台就变形）。落位判据见 `menuBackdropTopPad`。
         const topPad = menuBackdropTopPad(a.H, a.st, a.btTopY, a.sb);
-        const botPad = Math.max(0, a.H - topPad - DESIGN_H);
-        if (menuBitmapReady(MENU_TEXTURES.backdropFull)) {
-            // `[WXG-T-585]` 甲案：Figma 整张扩图（750×1750）**一次 blit** 覆盖全部机型。
-            // 框底 = H − topPad − (E + 1334) ⇒ 图内 y=E 恒落在屏 y=topPad；屏内窗口随 H
-            // 自动滑到「上扩 pad + 原 1334 + 下扩 pad」，`MENU_V2.*` 全部 y 读数零改动、零接缝。
-            builder.blit(MENU_TEXTURES.backdropFull,
-                0, a.H - topPad - (MENU_V2_BG_EXPAND + DESIGN_H),
-                DESIGN_W, MENU_V2_BG_H);
-        } else {
-            // 整图缺失的降级腿：纯色补带 + 原 1334 背板，保证画面不空（正常路径已不需要）。
-            if (topPad > 0) builder.rect(0, a.H - topPad, DESIGN_W, topPad, { fill: palette.plaqueFace });
-            if (botPad > 0) builder.rect(0, 0, DESIGN_W, botPad, { fill: MENU_V2_DESK_FILL });
-            builder.blit(MENU_TEXTURES.backdrop, 0, a.H - topPad - DESIGN_H, DESIGN_W, DESIGN_H);
-        }
+        // 框底 = H − topPad − (E + 1334) ⇒ 图内 y=E 恒落在屏 y=topPad；屏内窗口随 H
+        // 自动滑到「上扩 pad + 原 1334 + 下扩 pad」，`MENU_V2.*` 全部 y 读数零改动、零接缝。
+        builder.blit(MENU_TEXTURES.backdropFull,
+            0, a.H - topPad - (MENU_V2_BG_EXPAND + DESIGN_H),
+            DESIGN_W, MENU_V2_BG_H);
     } else {
         // 桌面暖带 + 分界线（CTA 后画，会盖住它）
         builder.rect(0, 0, DESIGN_W, MENU_WARM.deskH, {

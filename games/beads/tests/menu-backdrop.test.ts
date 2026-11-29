@@ -59,7 +59,7 @@ describe('P0 静态温暖 · 背板两条腿', () => {
     // 屏内窗口随 H 自动滑位 ⇒ 版面不再由「拉高背板」承担；程序化暖带/暗角/分界线同样整批退场，
     // 只剩一层全屏墙色底（背板与补带之间的亚像素缝兜底，免透出画布浅米）。
     it('命中整图（750×1750 扩图）：全屏一次 blit，程序化底全退场（暖带/暗角/分界线一条不留）', () => {
-        hostWith(MENU_TEXTURES.backdrop, MENU_TEXTURES.backdropFull);
+        hostWith(MENU_TEXTURES.backdropFull);
         const cmds = frame();
         expect(blits(cmds)).toEqual([MENU_TEXTURES.backdropFull]);
         expect(count(cmds, 'rect'), '叠上去会双重压暗 ⇒ 只剩墙色底').toBe(1);
@@ -73,9 +73,9 @@ describe('P0 静态温暖 · 背板两条腿', () => {
     });
 
     it('命中背板：光束一并退场（背板自带；陶盆已随 WXG-T-1022 退场）', () => {
-        hostWith(MENU_TEXTURES.backdrop, MENU_TEXTURES.beam);
+        hostWith(MENU_TEXTURES.backdropFull, MENU_TEXTURES.beam);
         const cmds = frame();
-        expect(blits(cmds)).toEqual([MENU_TEXTURES.backdrop]);
+        expect(blits(cmds)).toEqual([MENU_TEXTURES.backdropFull]);
     });
 
     it('无背板但有光束：照旧画一次（回落腿不吞掉既有装饰；陶盆退场后缺图腿仅剩光束氛围件）', () => {

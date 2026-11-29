@@ -176,9 +176,7 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // `[WXG-T-579]` 满星态珠圈框（正本 854² → 投放 518² pal-256，1x；@2x 需 158 KB 超出主包余量）。
     [MENU_TEXTURES.arcRing]: { path: 'ui_menu_arc_ring' },
     [MENU_TEXTURES.beam]: { path: 'ui_menu_beam' },
-    // `[P0 静态温暖 · 2026-10-31]` 整屏木屋背板。未导入 ⇒ 不登记 ⇒ `drawMenuBackdrop` 走程序化底。
-    [MENU_TEXTURES.backdrop]: { path: 'ui_menu_backdrop' },
-    // `[WXG-T-585]` 甲案整张扩图（750×1750，JPEG q85）。只在 baked 腿消费 ⇒ 未导入时自动回退三图。
+    // `[WXG-T-585]` 甲案整张扩图（750×1750，JPEG）：单图通吃全部机型；未导入时自动回退程序化底。
     [MENU_TEXTURES.backdropFull]: { path: 'ui_menu_backdrop_expanded' },
     // `[WXG-T-585]` 2026-11-07 宿主接入批：v2 件**独立 key**（v1 腿仍用上面的老件，⛔ 不许换 key 共用）。
     // 招牌 1098×722（绳 118）；开始钮整枚 378×179（「开始」已烘进图，源 756×358）。

@@ -638,13 +638,7 @@ export const MENU_TEXTURES = {
    * ⚠ 只有 1x（518²，pal-256 53.5 KB）—— `@2x` 需 ≈158 KB，超出主包余量。
    */
   arcRing: 'bitmap__menu_arc_ring',
-  /**
-   * `[P0 静态温暖 · 2026-10-31]` 整屏木屋背景（本地 Qwen-Image-2.1 重绘，752×1344 转 32 色）。
-   * 暗角与桌面暖带已烘进图里 ⇒ 命中时 `drawMenuBackdrop` 不再叠程序化那 5 条（否则双重压暗）；
-   * 缺位图 ⇒ 退回原程序化底（Cocos 宿主未注册本键时行为不变）。
-   */
-  backdrop: 'bitmap__menu_backdrop',
-  /** `[WXG-T-585]` Figma 整张扩图（750×1750 设计 / @2x 1500×3500）；就绪即走一次 blit，缺图自动回退三图。 */
+  /** `[WXG-T-585]` Figma 整张扩图（750×1750 设计 / @2x 1500×3500）；就绪即走一次 blit 覆盖全机型，缺图回落程序化底。 */
   backdropFull: 'bitmap__menu_backdrop_expanded',
   // `[2026-11-21]` v1 结算背板三键（木纹标题牌 / 9-slice 木框 / 纸面板）已清理出包；
   // `[WXG-T-581]` 更早的 `woodFrame` 亦已删键出包（历史留痕 K-053）。
