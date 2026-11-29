@@ -14136,6 +14136,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **结论（本轮只登记，不改码）**：release 默认档（`debugInfo` 关）下，覆层绘制、`readDrawCost` 分支、Cocos 逐命令计时、新增「堆/忙」采样**全部为零开销**；唯一常驻的是 P-2 那条 10s 采样。
 
+## WXG-T-1135
+
+**名称**：详情页双标签：难度 = 色数、工作量 = 时长
+
+**触发**：用户「`D = C + N/250` 定档如何调」讨论后拍板「双标签」——档位只由色数定（认知难度），第二维用「约时长」表达工作量；落点 = 关卡详情页。用户要求「先写规格再落码」，本单只交付规格。
+
+**结果（规格）**：
+- `level-detail-spec.md` v1.1 新增 §13：口径（`difficultyOf().label` + `detailLevel.time`）、版式（难度标签左锚 x=160、星组 279..471、时长 x=482 同排）、数据契约（新增 shell 投影 `detailTierLabel`，视图不 import `difficultyOf`）、验收 5 条、偏差（不再显示精确 `时限：mm:ss`，改 `约 X 分钟`）。
+- `level-difficulty.md` §10.8：记录双标签裁定与理由（N 已在 `time = taps × SEC_PER_TAP_BY_TIER[tier]` 计过一次，再升档 = 重复计价；加法兑换无界，A03–A05 27 关中 15 关破色数下限）；引擎兜底（无 uid 合成盘走色数档、A03–A05 uid `L00030`–`L00056` 冻 D）留待落码批。
+- 未改代码；`pnpm run check:links` OK。
+
+**下一步（落码批）**：`difficultyOf` 兜底改道 + `MetaViewData.detailTierLabel` 投影 + 详情页三件同排 + `tests/meta-level-detail.test.ts` 门。
+
+**证据**：`games/beads/design/ux/level-detail-spec.md §13`、`games/beads/design/art/proposals/ui-style-redesign/level-difficulty.md §10.8`。
+
+---
+
 ## WXG-T-1134
 
 **名称**：A06 甜品屋九关生图与建章（L00057–L00065）＋ 档位改「色数硬定档」
