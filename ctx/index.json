@@ -36553,9 +36553,9 @@
     },
     {
       "path": "games/beads/design/forensics/level-flow-calibration-report-20261130.md",
-      "tokens": 3278,
+      "tokens": 3242,
       "lines": 118,
-      "sha256": "311860d81880b30f1b0c0dfee394d9c92ff7164ca9b52f44c5e8d724257c5d11",
+      "sha256": "59b72a833395b2bdea704bd7195ab88bbfaddd3664d64b0b1a224cd938fbaf60",
       "tier": "normal",
       "sections": [
         {
@@ -36563,7 +36563,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 119,
-          "tokens": 3254,
+          "tokens": 3217,
           "summary": "基于全库 81 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
           "keywords": [
             "A01",
@@ -36596,7 +36596,7 @@
           "startLine": 23,
           "endLine": 32,
           "tokens": 125,
-          "summary": "珠数 N 越出建议区间（防倒挂）：18 / 72 关",
+          "summary": "珠数 N 越出建议区间（防倒挂）：13 / 72 关",
           "keywords": [
             "全部新口径关",
             "门禁体检命中",
@@ -36608,7 +36608,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 119,
-          "tokens": 2818,
+          "tokens": 2781,
           "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 99.0/0.0% ",
           "keywords": [
             "L00001",

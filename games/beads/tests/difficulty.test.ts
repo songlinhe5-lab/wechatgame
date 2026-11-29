@@ -275,14 +275,14 @@ describe('全库统一色数硬定档 · A02 起', () => {
         expect(got).toEqual([0, 0, 1, 0, 0, 2, 1, 2, 3]);
     });
 
-    it('A08 书桌角九关实做色数落档：5/5/7/5/7/9/7/9/14 → 0/0/1/0/1/2/1/2/3', () => {
+    it('A08 书桌角九关实做色数落档：5/5/7/5/7/8/7/9/14 → 0/0/1/0/1/1/1/2/3', () => {
         const uids = ['L00075', 'L00076', 'L00077', 'L00078', 'L00079',
             'L00080', 'L00081', 'L00082', 'L00083'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
+        expect(got).toEqual([0, 0, 1, 0, 1, 1, 1, 2, 3]);
     });
 });
 
