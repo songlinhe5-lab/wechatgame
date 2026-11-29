@@ -197,8 +197,7 @@ function drawDashedSocket(builder: RenderModelBuilder, b: Box, color: string): v
 }
 
 /**
- * 橱窗 ◀▶：共享单张圆木底板 `MENU_TEXTURES.arrowBg`，背景由程序化承担 highlight（按下）与 disable（边界）；
- * 左右箭头由程序化线段绘制，与底板完全分离。
+ * 橱窗 ◀▶：直接绘制整枚正本抠图（含圆木底板与立体箭头，边界态直接隐藏不留半透明残影）。
  */
 function drawArrow(
     builder: RenderModelBuilder,
@@ -212,18 +211,20 @@ function drawArrow(
     if (disabled) return;
     const pressed = isPressed(data, dir === 'left' ? 'carousel-prev' : 'carousel-next');
     const dy = pressDy(data, pressed);
+    const normalId = dir === 'left' ? MENU_TEXTURES.prevBtn : MENU_TEXTURES.nextBtn;
+    const pressedId = dir === 'left' ? MENU_TEXTURES.prevBtnPressed : MENU_TEXTURES.nextBtnPressed;
+    const texId = pressed && menuBitmapReady(pressedId) ? pressedId : normalId;
+    if (menuBitmapReady(texId)) {
+        builder.blit(texId, b.x, b.y + dy, b.w, b.h);
+        return;
+    }
     const cx = b.x + b.w / 2;
     const cy = b.y + dy + b.h / 2;
     const r = Math.min(b.w, b.h) * 0.44;
-    if (menuBitmapReady(MENU_TEXTURES.arrowBg)) {
-        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h);
-    } else {
-        builder.circle(cx, cy, r, { fill: palette.woodFace });
-    }
+    builder.circle(cx, cy, r, { fill: palette.woodFace });
     if (pressed) {
         builder.circle(cx, cy, r, { fill: palette.woodText, alpha: 0.16 });
     }
-    // 箭头走 Labels 文字层（位于 Cocos BlitLayerUI 之上），确保不被圆木底板遮挡
     builder.text(cx, cy + 2, dir === 'left' ? '‹' : '›', {
         fill: palette.woodText,
         font: 'bold 52px "PingFang SC", "Helvetica Neue", sans-serif',
