@@ -27,9 +27,9 @@ import {
 } from './palette.js';
 
 /**
- * The 10 bead symbols in palette order: `BEAD_SYMBOLS[i]` ↔ `beadColor(i + 1)`
+ * The 16 bead symbols in palette order: `BEAD_SYMBOLS[i]` ↔ `beadColor(i + 1)`
  * (奶白 ○ · 柠黄 ★ · 活力橙 ● · 草绿 ■ · 玫红 ♥ · 丁香紫 ◐ · 湖蓝 ▽ · 赭棕 ▲ ·
- * 深棕 ◆ · 炭黑 ✚).
+ * 深棕 ◆ · 炭黑 ✚ · 蜜桃粉 ✿ · 薄荷青 ⬢ · 海蓝 ◁ · 苔绿 ⬟ · 紫罗兰 ⊙ · 中灰 ▬).
  */
 export const BEAD_SYMBOLS = Object.freeze([
   'ring',
@@ -42,6 +42,12 @@ export const BEAD_SYMBOLS = Object.freeze([
   'tri-up',
   'diamond',
   'cross',
+  'flower',
+  'hex',
+  'tri-left',
+  'pent',
+  'ring-dot',
+  'bar',
 ] as const);
 
 export type BeadSymbol = (typeof BEAD_SYMBOLS)[number];
@@ -218,6 +224,41 @@ export function emitSymbol(
       // ✚ 十字 — two 22×6 bars, orthogonal.
       builder.rect(cx - u(11), cy - u(3), u(22), u(6), { fill: ink });
       builder.rect(cx - u(3), cy - u(11), u(6), u(22), { fill: ink });
+      return;
+
+    case 'flower':
+      // ✿ 四瓣花 — four r=5 petals + centre disc.
+      builder.circle(cx - u(6), cy, u(5), { fill: ink });
+      builder.circle(cx + u(6), cy, u(5), { fill: ink });
+      builder.circle(cx, cy - u(6), u(5), { fill: ink });
+      builder.circle(cx, cy + u(6), u(5), { fill: ink });
+      builder.circle(cx, cy, u(4), { fill: ink });
+      return;
+
+    case 'hex':
+      // ⬢ 六边形 — regular hexagon, apex up.
+      builder.polygon(regularPoints(cx, cy, u(R), 6, 90), { fill: ink });
+      return;
+
+    case 'tri-left':
+      // ◁ 左三角 — equilateral, apex left.
+      builder.polygon(regularPoints(cx, cy, u(24 / Math.sqrt(3)), 3, 180), { fill: ink });
+      return;
+
+    case 'pent':
+      // ⬟ 五边形 — regular pentagon, apex up.
+      builder.polygon(regularPoints(cx, cy, u(R), 5, 90), { fill: ink });
+      return;
+
+    case 'ring-dot':
+      // ⊙ 环中圆 — ring r=13, stroke 2.5, plus centre dot r=5.
+      builder.circle(cx, cy, u(R), { stroke: ink, lineWidth: stroke(2.5) });
+      builder.circle(cx, cy, u(5), { fill: ink });
+      return;
+
+    case 'bar':
+      // ▬ 横条 — 22×7 rounded bar.
+      builder.rect(cx - u(11), cy - u(3.5), u(22), u(7), { fill: ink, radius: u(3.5) });
       return;
 
     default:

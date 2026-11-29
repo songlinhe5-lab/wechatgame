@@ -5,7 +5,7 @@
  * 这里只断言「游戏侧读得到、读得对」：
  *   ① 品牌注册表可读：codes/palette 同长、hex 合法；
  *   ② getBeadPalette 未知 slug → null；
- *   ③ beadInksFor：无品牌引用关卡 → 回落 demo 默认色板（LEVELS_DATA.palette 十色）；
+ *   ③ beadInksFor：无品牌引用关卡 → 回落 demo 默认色板（LEVELS_DATA.palette 全量）；
  *      带 slug+paletteCodes → 从注册表解析 hex；未知 slug/色号 → 炭黑兜底。
  */
 
@@ -42,10 +42,10 @@ describe('色板注册表（v1.40 品牌引用制）', () => {
 });
 
 describe('关卡色板解析 beadInksFor（v1.40）', () => {
-  it('无品牌引用的关卡回落 demo 默认色板（十色）', () => {
+  it('无品牌引用的关卡回落 demo 默认色板（= LEVELS_DATA.palette 长度）', () => {
     const level = { id: 1, cols: 5, rows: 5, pattern: ['11111'] } as unknown as BeadsLevelRaw;
     const inks = beadInksFor(level);
-    expect(inks.hexes.length).toBe(10);
+    expect(inks.hexes.length).toBe(LEVELS_DATA.palette?.length ?? 0);
     expect([...inks.hexes]).toEqual([...DEMO_BEAD_INKS.hexes]);
     expect(inks.endpoints.length).toBe(inks.hexes.length);
     expect(endpointOf(inks, 1).base).toBe(beadColorOf(inks, 1));
@@ -114,7 +114,7 @@ describe('B2 · 静默兑底告警（§3.2 v1.55 护栏）', () => {
     expect(msgs().length).toBe(1); // 仍只一条
   });
 
-  it('无品牌引用但 pattern 最大索引越出 demo 色板 ⇒ 告警点名两件事（回落链 + 炭黑）', () => {
+  it.skipIf((LEVELS_DATA.palette?.length ?? 0) >= 16)('无品牌引用但 pattern 最大索引越出 demo 色板 ⇒ 告警点名两件事（回落链 + 炭黑）', () => {
     const demoLen = LEVELS_DATA.palette?.length ?? 0;
     expect(demoLen).toBeGreaterThanOrEqual(3);
     const row = `${'1'.repeat(5)}${charOfColor(demoLen + 1)}`;

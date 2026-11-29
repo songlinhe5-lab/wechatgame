@@ -223,6 +223,8 @@ describe('beads BOOT validator (architecture-beads §6)', () => {
  */
 describe('B1 · >demo 色板必携品牌引用（§3.2 v1.55 护栏）', () => {
   const demoLen = LEVELS_DATA.palette?.length ?? 0;
+  /** demo 色板已等于设计上限（16）⇒「>demo 且 ≤max」样本不存在，B1 护栏不可达。 */
+  const GUARD_REACHABLE = demoLen < BEAD_COLOR_MAX;
 
   /** 造一个「用满 `n` 色且最大索引 = `n`」的 6×5 盘（行内轮转，保证 ≥3 色、同色不连续）。 */
   const patternWithColors = (n: number): string[] => {
@@ -250,14 +252,14 @@ describe('B1 · >demo 色板必携品牌引用（§3.2 v1.55 护栏）', () => {
     expect(demoLen).toBeGreaterThanOrEqual(3);
   });
 
-  it('越 demo 色板且无品牌引用 ⇒ 拒收（错误含最大索引与 demo 长度）', () => {
+  it.skipIf(!GUARD_REACHABLE)('越 demo 色板且无品牌引用 ⇒ 拒收（错误含最大索引与 demo 长度）', () => {
     const over = simpleTestLevel({ pattern: patternWithColors(demoLen + 1) });
     const errors = validateBeadsLevel(over);
     expect(hasError(errors, `pattern 最大色索引 ${demoLen + 1} > demo 色板 ${demoLen} 色`)).toBe(true);
     expect(hasError(errors, '必携 palette + paletteCodes')).toBe(true);
   });
 
-  it('同一盘补上成对品牌引用 ⇒ 放行（红→绿，不拦合法多色关）', () => {
+  it.skipIf(!GUARD_REACHABLE)('同一盘补上成对品牌引用 ⇒ 放行（红→绿，不拦合法多色关）', () => {
     const over = simpleTestLevel({ pattern: patternWithColors(demoLen + 1) });
     expect(validateBeadsLevel(over).length).toBeGreaterThan(0); // 上例的「红」
     const brand = brandWithCodes(demoLen + 1);
@@ -273,7 +275,7 @@ describe('B1 · >demo 色板必携品牌引用（§3.2 v1.55 护栏）', () => {
     expect(validateBeadsLevel(simpleTestLevel({ pattern: patternWithColors(demoLen) }))).toEqual([]);
   });
 
-  it('携了引用但色号不够长 / 不够成对 / slug 未知 ⇒ 仍按原规则拒收', () => {
+  it.skipIf(!GUARD_REACHABLE)('携了引用但色号不够长 / 不够成对 / slug 未知 ⇒ 仍按原规则拒收', () => {
     const pattern = patternWithColors(demoLen + 1);
     const brand = brandWithCodes(demoLen + 1);
     expect(
@@ -292,7 +294,7 @@ describe('B1 · >demo 色板必携品牌引用（§3.2 v1.55 护栏）', () => {
 
   // 入关期同校（正本 §5-B3）：游戏内「一键导入」走的是同一个 `validateBeadsLevel`，
   // 不得出现「dev 关表绿、产物红」（也不得反过来：转换层自己放宽）。
-  it('level-import 转换层同校：>demo 色板的草案一样被拒，≤demo 的照旧导入', () => {
+  it.skipIf(!GUARD_REACHABLE)('level-import 转换层同校：>demo 色板的草案一样被拒，≤demo 的照旧导入', () => {
     const draftOver = {
       cols: 6,
       rows: 5,

@@ -366,9 +366,9 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4389,
+      "tokens": 4390,
       "lines": 144,
-      "sha256": "58c32b39f5464254e64ebf75ea74aa6ef52cdd77d223e09cdd258016598cdf7f",
+      "sha256": "7215eef847a5eaa31344e134d60cbbad2ebab655d713b4f67762fbc3bbacb3ed",
       "tier": "normal",
       "sections": [
         {
@@ -376,7 +376,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 145,
-          "tokens": 4376,
+          "tokens": 4377,
           "summary": "生成：2026-11-29 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -18044,9 +18044,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7305,
+      "tokens": 7326,
       "lines": 230,
-      "sha256": "a49927a231206c8ec43179c4dceff13aaf4ef005559289035a42040f6563fd51",
+      "sha256": "0d53479fbf51cac5db3598ca12ee2d7a985673f147e56685a868e7a5b0cb878a",
       "tier": "normal",
       "sections": [
         {
@@ -18054,7 +18054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 231,
-          "tokens": 7287,
+          "tokens": 7308,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -18135,7 +18135,7 @@
           "level": 3,
           "startLine": 129,
           "endLine": 150,
-          "tokens": 716,
+          "tokens": 737,
           "summary": "立意：甜点的圆形、层叠与糖霜结构颜色分区明确，与美术锚点'糖果质感'直接呼应。",
           "keywords": [
             "A06",
@@ -18355,17 +18355,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 9855,
-      "lines": 264,
-      "sha256": "5b90dd8e6e8ea730d0987ac0f67f50ebee81d315d91495e0470de30995d4e2bc",
+      "tokens": 10073,
+      "lines": 276,
+      "sha256": "06a87ef398c5817c82bf22d348133fae5010e9f141fa82f5618f694768af56ad",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§20 大关生图系列规范 · 明细册（A01–A20 + 逐张模板）",
           "level": 1,
           "startLine": 1,
-          "endLine": 265,
-          "tokens": 9833,
+          "endLine": 277,
+          "tokens": 10050,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18380,20 +18380,20 @@
           "anchor": "§6 20 套系列规范",
           "level": 2,
           "startLine": 8,
-          "endLine": 245,
-          "tokens": 9185,
-          "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十色板 HEX 子集）、九关差异轴、特有禁忌、P9 boss",
+          "endLine": 257,
+          "tokens": 9403,
+          "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十六色板 HEX 子集）、九关差异轴、特有禁忌、P9 bos",
           "keywords": [
             "HEX",
-            "boss",
+            "bos",
             "套系列规范"
           ]
         },
         {
           "anchor": "§A01 花间集 · 花卉植物",
           "level": 3,
-          "startLine": 16,
-          "endLine": 30,
+          "startLine": 29,
+          "endLine": 43,
           "tokens": 940,
           "summary": "系列文案：「从第一朵雏菊到戴冠的花之王，把一整座花园拼进方寸之间。」",
           "keywords": [
@@ -18405,8 +18405,8 @@
         {
           "anchor": "§A02 林中友 · 森林走兽",
           "level": 3,
-          "startLine": 31,
-          "endLine": 42,
+          "startLine": 44,
+          "endLine": 55,
           "tokens": 980,
           "summary": "系列文案：「尖耳、蓬尾与分叉的角，九位林中朋友依次登场。」",
           "keywords": [
@@ -18418,8 +18418,8 @@
         {
           "anchor": "§A03 深海湾 · 海洋生物",
           "level": 3,
-          "startLine": 43,
-          "endLine": 53,
+          "startLine": 56,
+          "endLine": 66,
           "tokens": 724,
           "summary": "系列文案：「冷蓝的水里，一尾小鱼最终长成破浪的鲸之王。」",
           "keywords": [
@@ -18431,8 +18431,8 @@
         {
           "anchor": "§A04 飞羽集 · 鸟类",
           "level": 3,
-          "startLine": 54,
-          "endLine": 63,
+          "startLine": 67,
+          "endLine": 76,
           "tokens": 377,
           "summary": "系列文案：「从剪刀尾的燕子，到尾羽如焰的原创不死鸟。」",
           "keywords": [
@@ -18444,8 +18444,8 @@
         {
           "anchor": "§A05 虫虫园 · 昆虫",
           "level": 3,
-          "startLine": 64,
-          "endLine": 76,
+          "startLine": 77,
+          "endLine": 89,
           "tokens": 777,
           "summary": "系列文案：「对称的翅与斑点，是最小也最好认的拼豆题。」",
           "keywords": [
@@ -18457,9 +18457,9 @@
         {
           "anchor": "§A06 甜品屋 · 甜点美食",
           "level": 3,
-          "startLine": 77,
-          "endLine": 103,
-          "tokens": 772,
+          "startLine": 90,
+          "endLine": 115,
+          "tokens": 721,
           "summary": "系列文案：「奶油、糖霜与蜡烛，一层一层叠出庆祝的味道。」",
           "keywords": [
             "A06",
@@ -18470,8 +18470,8 @@
         {
           "anchor": "§A07 果篮子 · 鲜果",
           "level": 3,
-          "startLine": 104,
-          "endLine": 113,
+          "startLine": 116,
+          "endLine": 125,
           "tokens": 251,
           "summary": "系列文案：「一颗苹果开始，收在一只满溢的果篮。」",
           "keywords": [
@@ -18483,8 +18483,8 @@
         {
           "anchor": "§A08 书桌角 · 文具器物",
           "level": 3,
-          "startLine": 114,
-          "endLine": 123,
+          "startLine": 126,
+          "endLine": 135,
           "tokens": 271,
           "summary": "系列文案：「直边与转角，练的是把一条线拼得干干净净。」",
           "keywords": [
@@ -18496,8 +18496,8 @@
         {
           "anchor": "§A09 小小城 · 建筑",
           "level": 3,
-          "startLine": 124,
-          "endLine": 133,
+          "startLine": 136,
+          "endLine": 145,
           "tokens": 263,
           "summary": "系列文案：「三角屋顶、尖塔与拱桥，一座城按秩序长起来。」",
           "keywords": [
@@ -18509,8 +18509,8 @@
         {
           "anchor": "§A10 节庆宴 · 节庆符号",
           "level": 3,
-          "startLine": 134,
-          "endLine": 143,
+          "startLine": 146,
+          "endLine": 155,
           "tokens": 297,
           "summary": "系列文案：「灯笼、烟花与彩蛋，把喜庆收进一枚枚色块。」",
           "keywords": [
@@ -18522,8 +18522,8 @@
         {
           "anchor": "§A11 乐之声 · 乐器",
           "level": 3,
-          "startLine": 144,
-          "endLine": 153,
+          "startLine": 156,
+          "endLine": 165,
           "tokens": 269,
           "summary": "系列文案：「弦、管与键盘，九种形状各响一声。」",
           "keywords": [
@@ -18535,8 +18535,8 @@
         {
           "anchor": "§A12 出行记 · 交通载具",
           "level": 3,
-          "startLine": 154,
-          "endLine": 163,
+          "startLine": 166,
+          "endLine": 175,
           "tokens": 293,
           "summary": "系列文案：「两只圆轮起步，终点是破浪的大游轮。」",
           "keywords": [
@@ -18548,8 +18548,8 @@
         {
           "anchor": "§A13 星河间 · 宇宙星空",
           "level": 3,
-          "startLine": 164,
-          "endLine": 173,
+          "startLine": 176,
+          "endLine": 185,
           "tokens": 333,
           "summary": "系列文案：「冷色的空里，暖色的星与日是最亮的那点。」",
           "keywords": [
@@ -18561,8 +18561,8 @@
         {
           "anchor": "§A14 远古纪 · 史前恐龙",
           "level": 3,
-          "startLine": 174,
-          "endLine": 183,
+          "startLine": 186,
+          "endLine": 195,
           "tokens": 261,
           "summary": "系列文案：「头盾、背板与长颈，九只史前巨影依次站定。」",
           "keywords": [
@@ -18574,8 +18574,8 @@
         {
           "anchor": "§A15 幻兽国 · 幻想生物",
           "level": 3,
-          "startLine": 184,
-          "endLine": 193,
+          "startLine": 196,
+          "endLine": 205,
           "tokens": 296,
           "summary": "系列文案：「全是没见过的生物，全都能一颗一颗拼出来。」",
           "keywords": [
@@ -18587,8 +18587,8 @@
         {
           "anchor": "§A16 天象记 · 天气气象",
           "level": 3,
-          "startLine": 194,
-          "endLine": 203,
+          "startLine": 206,
+          "endLine": 215,
           "tokens": 382,
           "summary": "系列文案：「云、雨、雪、虹、电与风，把看不见的东西拼成看得见的形状。」",
           "keywords": [
@@ -18600,8 +18600,8 @@
         {
           "anchor": "§A17 游乐场 · 运动玩具",
           "level": 3,
-          "startLine": 204,
-          "endLine": 213,
+          "startLine": 216,
+          "endLine": 225,
           "tokens": 287,
           "summary": "系列文案：「皮球、秋千到摩天轮，圆与杆拼出一整个下午。」",
           "keywords": [
@@ -18613,8 +18613,8 @@
         {
           "anchor": "§A18 温馨家 · 家居生活",
           "level": 3,
-          "startLine": 214,
-          "endLine": 223,
+          "startLine": 226,
+          "endLine": 235,
           "tokens": 273,
           "summary": "系列文案：「茶杯、沙发与壁炉，圆一件方一件地摆回家。」",
           "keywords": [
@@ -18626,8 +18626,8 @@
         {
           "anchor": "§A19 山水间 · 山水风景",
           "level": 3,
-          "startLine": 224,
-          "endLine": 233,
+          "startLine": 236,
+          "endLine": 245,
           "tokens": 310,
           "summary": "系列文案：「三角的远山、半轮红日，最后收在一幅群山日出的全景里。」",
           "keywords": [
@@ -18639,8 +18639,8 @@
         {
           "anchor": "§A20 晶石集 · 宝石矿物",
           "level": 3,
-          "startLine": 234,
-          "endLine": 245,
+          "startLine": 246,
+          "endLine": 257,
           "tokens": 320,
           "summary": "系列文案：「从一根六棱晶柱，长到拔地而起的水晶王。」",
           "keywords": [
@@ -18652,8 +18652,8 @@
         {
           "anchor": "§7 提示词模板占位（逐张确认时逐条填，本件不填）",
           "level": 2,
-          "startLine": 246,
-          "endLine": 265,
+          "startLine": 258,
+          "endLine": 277,
           "tokens": 489,
           "summary": "每条提示词 = 固定段（§2 G1–G10 的口语化版本）+ 该套宪法段（§6 对应节）+ 下列占位：",
           "keywords": [
@@ -21475,17 +21475,17 @@
     },
     {
       "path": "games/beads/design/art/specs/art-bible.md",
-      "tokens": 38414,
-      "lines": 530,
-      "sha256": "3053cbd9c6aac2de59245477a449ec6af40b17e6a0c621dc03c9fac67ca32f5e",
+      "tokens": 38553,
+      "lines": 536,
+      "sha256": "540ab08446f258b34a991cb7e98b31e9ab2e643e3508835af0c19877b001e74b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《拼豆》美术圣经（视觉身份规范）",
           "level": 1,
           "startLine": 1,
-          "endLine": 531,
-          "tokens": 38397,
+          "endLine": 537,
+          "tokens": 38536,
           "summary": "项目：微信小游戏矩阵 · 第二款《拼豆填色消除》",
           "keywords": [
             "拼豆",
@@ -21520,8 +21520,8 @@
           "anchor": "§3 配色系统（含具体 HEX）",
           "level": 2,
           "startLine": 56,
-          "endLine": 169,
-          "tokens": 5109,
+          "endLine": 175,
+          "tokens": 5248,
           "summary": "",
           "keywords": [
             "HEX",
@@ -21546,11 +21546,11 @@
           ]
         },
         {
-          "anchor": "§3.2 珠子色板（**核心**，10 色）",
+          "anchor": "§3.2 珠子色板（**核心**，16 色）",
           "level": 3,
           "startLine": 109,
-          "endLine": 128,
-          "tokens": 433,
+          "endLine": 134,
+          "tokens": 567,
           "summary": "设计原则：高饱和糖果色 × 明度分层；每色绑定唯一符号（§3.3），色盲下靠符号+明度可辨。",
           "keywords": [
             "§3.3",
@@ -21561,10 +21561,10 @@
         {
           "anchor": "§3.3 珠子三重编码（色盲友好硬要求）",
           "level": 3,
-          "startLine": 129,
-          "endLine": 139,
-          "tokens": 1109,
-          "summary": "① 颜色 §3.2 十色 HEX 第一通道，但不承担唯一识别",
+          "startLine": 135,
+          "endLine": 145,
+          "tokens": 1114,
+          "summary": "① 颜色 §3.2 十六色 HEX 第一通道，但不承担唯一识别",
           "keywords": [
             "§3.2",
             "HEX",
@@ -21575,8 +21575,8 @@
         {
           "anchor": "§3.4 珠子状态视觉语义（对齐玩法状态；S3/S4 状态定义已核对，v1.1 确认）",
           "level": 3,
-          "startLine": 140,
-          "endLine": 155,
+          "startLine": 146,
+          "endLine": 161,
           "tokens": 941,
           "summary": "filled 已填 完整 3D 珠（高光+倒角+符号） 已正确放置",
           "keywords": [
@@ -21591,8 +21591,8 @@
         {
           "anchor": "§3.5 强调色纪律（铁律 4「一屏一焦点」的操作化） `[v1.3·F6]`",
           "level": 3,
-          "startLine": 156,
-          "endLine": 169,
+          "startLine": 162,
+          "endLine": 175,
           "tokens": 312,
           "summary": "暖橙 #F59B23（=珠色3） 仅珠子本体 任何 UI 填充/文字/角标/按钮",
           "keywords": [
@@ -21607,8 +21607,8 @@
         {
           "anchor": "§4 构图与布局",
           "level": 2,
-          "startLine": 170,
-          "endLine": 198,
+          "startLine": 176,
+          "endLine": 204,
           "tokens": 720,
           "summary": "",
           "keywords": [
@@ -21618,8 +21618,8 @@
         {
           "anchor": "§4.1 设计分辨率（权威定义）",
           "level": 3,
-          "startLine": 172,
-          "endLine": 176,
+          "startLine": 178,
+          "endLine": 182,
           "tokens": 58,
           "summary": "设计分辨率：750 × 1334（竖屏）（已裁定，与 breakout 一致）。",
           "keywords": [
@@ -21631,8 +21631,8 @@
         {
           "anchor": "§4.2 安全区（微信平台）",
           "level": 3,
-          "startLine": 177,
-          "endLine": 183,
+          "startLine": 183,
+          "endLine": 189,
           "tokens": 75,
           "summary": "顶部安全区 y ∈ [1214, 1334]（120px） 状态栏 + 胶囊按钮；右侧 x ∈ [560, 750] 为",
           "keywords": [
@@ -21643,8 +21643,8 @@
         {
           "anchor": "§4.3 纵向布局（已对齐 `systems-index.md` §3.1 布局带，v1.0 冻结值）",
           "level": 3,
-          "startLine": 184,
-          "endLine": 198,
+          "startLine": 190,
+          "endLine": 204,
           "tokens": 536,
           "summary": "顶部 HUD 条 y ∈ [1214, 1334]（HUD_BAND） 左：设置齿轮（88×88 热区）；中：倒计时胶囊",
           "keywords": [
@@ -21659,8 +21659,8 @@
         {
           "anchor": "§5 形状语言",
           "level": 2,
-          "startLine": 199,
-          "endLine": 208,
+          "startLine": 205,
+          "endLine": 214,
           "tokens": 646,
           "summary": "基础形状：圆角方形（珠子）、圆形（图标底/指示点）、胶囊（倒计时/按钮）、圆角矩形（面板/托盘）。",
           "keywords": [
@@ -21670,8 +21670,8 @@
         {
           "anchor": "§6 元素视觉语言（逐项）",
           "level": 2,
-          "startLine": 209,
-          "endLine": 224,
+          "startLine": 215,
+          "endLine": 230,
           "tokens": 1029,
           "summary": "背景 bg_base 冷底（[v1.5-r3] 以下层次叠层全部退役：屏面只剩这一色）+ ~~极淡冷色层次叠层~~（bg",
           "keywords": [
@@ -21683,8 +21683,8 @@
         {
           "anchor": "§7 动效气质与动态质感语言（毫秒值，已对齐 `design/ux/ux-spec.md` §5）",
           "level": 2,
-          "startLine": 225,
-          "endLine": 489,
+          "startLine": 231,
+          "endLine": 495,
           "tokens": 18194,
           "summary": "气质关键词：轻、软、落座感。下表数值为权威值，真源 = ux-spec §5；统一缓动：进入 ease-out、退出 e",
           "keywords": [
@@ -21699,8 +21699,8 @@
         {
           "anchor": "§7.1 冲刺模式连击三档特效（视觉语言增补）",
           "level": 3,
-          "startLine": 251,
-          "endLine": 269,
+          "startLine": 257,
+          "endLine": 275,
           "tokens": 733,
           "summary": "真源：ux-spec §5 连击三档行。色值全部沿用 §3 色板，本文不定义新色值。",
           "keywords": [
@@ -21715,8 +21715,8 @@
         {
           "anchor": "§7.2 动态质感四要素（v1.4 新增，G8 根因对策）",
           "level": 3,
-          "startLine": 270,
-          "endLine": 283,
+          "startLine": 276,
+          "endLine": 289,
           "tokens": 654,
           "summary": "G8 诊断：v1.3 把静态质感做满了（十层珠卡、暖光 band、冷底 token），但动态质感四项（G1–G4）全欠账",
           "keywords": [
@@ -21730,8 +21730,8 @@
         {
           "anchor": "§7.3 逐条视觉语言（G1–G7）",
           "level": 3,
-          "startLine": 284,
-          "endLine": 440,
+          "startLine": 290,
+          "endLine": 446,
           "tokens": 11288,
           "summary": "通用约定：① 所有 t 为该动效自触发起的毫秒数，p = t / 时长 ∈ [0,1]；② 所有几何量为设计空间 px（",
           "keywords": [
@@ -21741,8 +21741,8 @@
         {
           "anchor": "§7.4 性能纪律与 LOD 回退阀（v1.4 新增）",
           "level": 3,
-          "startLine": 441,
-          "endLine": 469,
+          "startLine": 447,
+          "endLine": 475,
           "tokens": 2890,
           "summary": "基线：珠子已 十层（§8 / assets-spec §1.1），最坏 13×12 = 156 珠 = 1560 图元/",
           "keywords": [
@@ -21757,8 +21757,8 @@
         {
           "anchor": "§7.5 红线核算汇总（v1.4 新增）",
           "level": 3,
-          "startLine": 470,
-          "endLine": 489,
+          "startLine": 476,
+          "endLine": 495,
           "tokens": 1244,
           "summary": "G1 §5 落座 120 ✓不改 关 scale/L0b，留 L0a α 单峰；⚠️ [v1.5-r2] D1 下 sc",
           "keywords": [
@@ -21773,8 +21773,8 @@
         {
           "anchor": "§8 材质与光照",
           "level": 2,
-          "startLine": 490,
-          "endLine": 513,
+          "startLine": 496,
+          "endLine": 519,
           "tokens": 1355,
           "summary": "单光源假设：左上顶光。全部物体的高光在左上、暗部在右下，全局一致，不得出现反向受光珠子。",
           "keywords": [
@@ -21784,8 +21784,8 @@
         {
           "anchor": "§9 变更记录",
           "level": 2,
-          "startLine": 514,
-          "endLine": 531,
+          "startLine": 520,
+          "endLine": 537,
           "tokens": 4703,
           "summary": "v1.0 2026-09-11 初稿：八节视觉身份（demo 程序化绘制，动效占位） 林绘澄",
           "keywords": [
@@ -32382,9 +32382,9 @@
     },
     {
       "path": "games/beads/design/levels/levels-spec.md",
-      "tokens": 43715,
+      "tokens": 43753,
       "lines": 956,
-      "sha256": "a01bcacfcca002ae3b3b0b79260872b85953ca485e4b7fe6b77917273bfde53f",
+      "sha256": "fb480590465c772459435f194f91b2a188a3e38aa83270119a05dacb557ff5e4",
       "tier": "normal",
       "sections": [
         {
@@ -32392,7 +32392,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 957,
-          "tokens": 43702,
+          "tokens": 43739,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.24 · 任务号 WXG-T-975（v1.24 = B 全",
           "keywords": [
             "Levels",
@@ -32408,7 +32408,7 @@
           "level": 2,
           "startLine": 13,
           "endLine": 38,
-          "tokens": 1285,
+          "tokens": 1323,
           "summary": "",
           "keywords": [
             "文件结构总览"

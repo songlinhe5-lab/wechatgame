@@ -79,9 +79,9 @@ describe('TC-STY-08 · C11 触门五项 + 双反例臂（§12.2 C7/C11）', () =
 describe('TC-STY-09 · C12 主体色不变式·主判据（弱读法，逐 inks 色）', () => {
     const ok = runPool([]);
 
-    it('facet-4 逐色（10 色全跑）珠面占比最大端点色 ∈ 本格 base 同族 ⇒ 零「∉」输出', () => {
+    it('facet-4 逐色（16 色全跑）珠面占比最大端点色 ∈ 本格 base 同族 ⇒ 零「∉」输出', () => {
         // 判定式（八批正本）：主体色 = 珠面 pixel 占比最大端点色；统计域排除底衬/描边 rect 与孔。
-        for (let ci = 1; ci <= 10; ci++) {
+        for (let ci = 1; ci <= 16; ci++) {
             const line = ok.out.match(new RegExp(`colorIdx=${ci} argmax=#\\w+`));
             expect(line, `colorIdx=${ci} 认定行存在且 argmax 非空`).toBeTruthy();
         }
@@ -103,7 +103,7 @@ describe('TC-STY-09 · C12 主体色不变式·主判据（弱读法，逐 inks 
         expect(ok.code).toBe(0);
         expect(ok.out).toMatch(/^STATUS: OK$/m);
         // ① 全量分布表在场（数值上台面，不静默消解）：逐色 4 条目，非端点层显式标「不参赛」。
-        for (let ci = 1; ci <= 10; ci++) {
+        for (let ci = 1; ci <= 16; ci++) {
             expect(ok.out, `colorIdx=${ci} 分布表行`).toMatch(
                 new RegExp(`colorIdx=${ci} argmax=#\\w+\\(\\d+\\.\\d%\\) facetPx=\\d+/\\d+ 分布=`),
             );
@@ -125,7 +125,7 @@ describe('TC-STY-09 · C12 主体色不变式·主判据（弱读法，逐 inks 
         //   ⚠ **handdrawn v2 测量口径修正（2026-10-07）**：stroke-only 层（fill 空）不再计为覆盖
         //     ⇒ 孔环带下的 facet 像素重见天日，facetPx 回到 9207、四枚顶面回到 2301/2274/2314/2318
         //     （= T-221 让像素前的旧台面，当时缩的是测量假象不是几何）；占比序与弱读结论不变。
-        expect(ok.out).toMatch(/C12 近并列登记 \[facet-4\]：10\/10 色/);
+        expect(ok.out).toMatch(/C12 近并列登记 \[facet-4\]：16\/16 色/);
         expect(ok.out).toMatch(/argmax=#fef9f1 25\.0% vs base #FDF6E9 0\.0%/);
         // ②′ 占比台面上的 facetPx 也是实测值（统计域尺寸变了 ⇒ 一并钉，⛔ 不只钉百分数）。
         expect(ok.out).toMatch(/colorIdx=1 argmax=#fef9f1\(25\.0%\) facetPx=9207\/14641/);
@@ -157,9 +157,9 @@ describe('TC-STY-09 · C12 主体色不变式·主判据（弱读法，逐 inks 
             expect(seg).toContain('colorIdx=10 argmax=#');
             expect(seg).not.toContain('∉ 本格 base 同族');
         }
-        // 正面对照腿（阳性）：两套族内非 base ⇒ 注记必在（`13` 的 argmax = pit，10/10 色）。
-        expect(ok.out).toMatch(/C12 近并列登记 \[dual-tone-13\]：10\/10 色/);
-        expect(ok.out).toMatch(/C12 近并列登记 \[facet-4\]：10\/10 色/);
+        // 正面对照腿（阳性）：两套族内非 base ⇒ 注记必在（`13` 的 argmax = pit，16/16 色）。
+        expect(ok.out).toMatch(/C12 近并列登记 \[dual-tone-13\]：16\/16 色/);
+        expect(ok.out).toMatch(/C12 近并列登记 \[facet-4\]：16\/16 色/);
         // 缺位腿：`18` 的 argmax 即 base ⇒ 不近并列（与上方两条在场对照，本条才有判别力）。
         expect(ok.out).not.toMatch(/C12 近并列登记 \[lineart-18\]/);
         expect(ok.out).not.toContain('C12 判红');
