@@ -18044,9 +18044,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7207,
+      "tokens": 7222,
       "lines": 228,
-      "sha256": "3352b69f076b01429f36bb0a9ae94e81856570c2e751fe127da57bced29e1794",
+      "sha256": "697d85a5b0c46b9a51547f44e233fd68bf9605eb403189dbf42d11f4ce7399b5",
       "tier": "normal",
       "sections": [
         {
@@ -18054,7 +18054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 229,
-          "tokens": 7189,
+          "tokens": 7204,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -18122,7 +18122,7 @@
           "level": 3,
           "startLine": 107,
           "endLine": 128,
-          "tokens": 807,
+          "tokens": 822,
           "summary": "立意：小型生物对称性强、色块分明，蝴蝶与瓢虫是拼豆玩家熟悉的高辨识母题。",
           "keywords": [
             "A05",
