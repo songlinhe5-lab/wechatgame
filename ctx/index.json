@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "6884d09dbe52dc55a2538e76ab8765761e4889da1c66485c30ef0079f5532055",
+      "sha256": "5960e7972582b8983f2b9d87427b4a89dcfb78a0799e47199be6284105e04cef",
       "tier": "normal",
       "sections": [
         {
@@ -18046,7 +18046,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
       "tokens": 7209,
       "lines": 228,
-      "sha256": "993c625b265245a28b5ba3529161ca99a8f22ee05c3fc7ec94fe654165a4556b",
+      "sha256": "03404200b9e921a6345f40dfef457c150dcc94b4a4d971626aafb9b7037830fc",
       "tier": "normal",
       "sections": [
         {
@@ -18355,17 +18355,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 9216,
-      "lines": 246,
-      "sha256": "b20a914e1019c20236863f32e22dfed979e3242a86820d6168079d74b3bf4dc9",
+      "tokens": 9300,
+      "lines": 247,
+      "sha256": "2f4e489e58b599a916820e22872ad20460c7e8274b35920d511598b243ed821a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§20 大关生图系列规范 · 明细册（A01–A20 + 逐张模板）",
           "level": 1,
           "startLine": 1,
-          "endLine": 247,
-          "tokens": 9194,
+          "endLine": 248,
+          "tokens": 9277,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18380,8 +18380,8 @@
           "anchor": "§6 20 套系列规范",
           "level": 2,
           "startLine": 8,
-          "endLine": 227,
-          "tokens": 8546,
+          "endLine": 228,
+          "tokens": 8630,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十色板 HEX 子集）、九关差异轴、特有禁忌、P9 boss",
           "keywords": [
             "HEX",
@@ -18445,8 +18445,8 @@
           "anchor": "§A05 虫虫园 · 昆虫",
           "level": 3,
           "startLine": 64,
-          "endLine": 75,
-          "tokens": 653,
+          "endLine": 76,
+          "tokens": 737,
           "summary": "系列文案：「对称的翅与斑点，是最小也最好认的拼豆题。」",
           "keywords": [
             "A05",
@@ -18457,8 +18457,8 @@
         {
           "anchor": "§A06 甜品屋 · 甜点美食",
           "level": 3,
-          "startLine": 76,
-          "endLine": 85,
+          "startLine": 77,
+          "endLine": 86,
           "tokens": 257,
           "summary": "系列文案：「奶油、糖霜与蜡烛，一层一层叠出庆祝的味道。」",
           "keywords": [
@@ -18470,8 +18470,8 @@
         {
           "anchor": "§A07 果篮子 · 鲜果",
           "level": 3,
-          "startLine": 86,
-          "endLine": 95,
+          "startLine": 87,
+          "endLine": 96,
           "tokens": 251,
           "summary": "系列文案：「一颗苹果开始，收在一只满溢的果篮。」",
           "keywords": [
@@ -18483,8 +18483,8 @@
         {
           "anchor": "§A08 书桌角 · 文具器物",
           "level": 3,
-          "startLine": 96,
-          "endLine": 105,
+          "startLine": 97,
+          "endLine": 106,
           "tokens": 271,
           "summary": "系列文案：「直边与转角，练的是把一条线拼得干干净净。」",
           "keywords": [
@@ -18496,8 +18496,8 @@
         {
           "anchor": "§A09 小小城 · 建筑",
           "level": 3,
-          "startLine": 106,
-          "endLine": 115,
+          "startLine": 107,
+          "endLine": 116,
           "tokens": 263,
           "summary": "系列文案：「三角屋顶、尖塔与拱桥，一座城按秩序长起来。」",
           "keywords": [
@@ -18509,8 +18509,8 @@
         {
           "anchor": "§A10 节庆宴 · 节庆符号",
           "level": 3,
-          "startLine": 116,
-          "endLine": 125,
+          "startLine": 117,
+          "endLine": 126,
           "tokens": 297,
           "summary": "系列文案：「灯笼、烟花与彩蛋，把喜庆收进一枚枚色块。」",
           "keywords": [
@@ -18522,8 +18522,8 @@
         {
           "anchor": "§A11 乐之声 · 乐器",
           "level": 3,
-          "startLine": 126,
-          "endLine": 135,
+          "startLine": 127,
+          "endLine": 136,
           "tokens": 269,
           "summary": "系列文案：「弦、管与键盘，九种形状各响一声。」",
           "keywords": [
@@ -18535,8 +18535,8 @@
         {
           "anchor": "§A12 出行记 · 交通载具",
           "level": 3,
-          "startLine": 136,
-          "endLine": 145,
+          "startLine": 137,
+          "endLine": 146,
           "tokens": 293,
           "summary": "系列文案：「两只圆轮起步，终点是破浪的大游轮。」",
           "keywords": [
@@ -18548,8 +18548,8 @@
         {
           "anchor": "§A13 星河间 · 宇宙星空",
           "level": 3,
-          "startLine": 146,
-          "endLine": 155,
+          "startLine": 147,
+          "endLine": 156,
           "tokens": 333,
           "summary": "系列文案：「冷色的空里，暖色的星与日是最亮的那点。」",
           "keywords": [
@@ -18561,8 +18561,8 @@
         {
           "anchor": "§A14 远古纪 · 史前恐龙",
           "level": 3,
-          "startLine": 156,
-          "endLine": 165,
+          "startLine": 157,
+          "endLine": 166,
           "tokens": 261,
           "summary": "系列文案：「头盾、背板与长颈，九只史前巨影依次站定。」",
           "keywords": [
@@ -18574,8 +18574,8 @@
         {
           "anchor": "§A15 幻兽国 · 幻想生物",
           "level": 3,
-          "startLine": 166,
-          "endLine": 175,
+          "startLine": 167,
+          "endLine": 176,
           "tokens": 296,
           "summary": "系列文案：「全是没见过的生物，全都能一颗一颗拼出来。」",
           "keywords": [
@@ -18587,8 +18587,8 @@
         {
           "anchor": "§A16 天象记 · 天气气象",
           "level": 3,
-          "startLine": 176,
-          "endLine": 185,
+          "startLine": 177,
+          "endLine": 186,
           "tokens": 382,
           "summary": "系列文案：「云、雨、雪、虹、电与风，把看不见的东西拼成看得见的形状。」",
           "keywords": [
@@ -18600,8 +18600,8 @@
         {
           "anchor": "§A17 游乐场 · 运动玩具",
           "level": 3,
-          "startLine": 186,
-          "endLine": 195,
+          "startLine": 187,
+          "endLine": 196,
           "tokens": 287,
           "summary": "系列文案：「皮球、秋千到摩天轮，圆与杆拼出一整个下午。」",
           "keywords": [
@@ -18613,8 +18613,8 @@
         {
           "anchor": "§A18 温馨家 · 家居生活",
           "level": 3,
-          "startLine": 196,
-          "endLine": 205,
+          "startLine": 197,
+          "endLine": 206,
           "tokens": 273,
           "summary": "系列文案：「茶杯、沙发与壁炉，圆一件方一件地摆回家。」",
           "keywords": [
@@ -18626,8 +18626,8 @@
         {
           "anchor": "§A19 山水间 · 山水风景",
           "level": 3,
-          "startLine": 206,
-          "endLine": 215,
+          "startLine": 207,
+          "endLine": 216,
           "tokens": 310,
           "summary": "系列文案：「三角的远山、半轮红日，最后收在一幅群山日出的全景里。」",
           "keywords": [
@@ -18639,8 +18639,8 @@
         {
           "anchor": "§A20 晶石集 · 宝石矿物",
           "level": 3,
-          "startLine": 216,
-          "endLine": 227,
+          "startLine": 217,
+          "endLine": 228,
           "tokens": 320,
           "summary": "系列文案：「从一根六棱晶柱，长到拔地而起的水晶王。」",
           "keywords": [
@@ -18652,8 +18652,8 @@
         {
           "anchor": "§7 提示词模板占位（逐张确认时逐条填，本件不填）",
           "level": 2,
-          "startLine": 228,
-          "endLine": 247,
+          "startLine": 229,
+          "endLine": 248,
           "tokens": 489,
           "summary": "每条提示词 = 固定段（§2 G1–G10 的口语化版本）+ 该套宪法段（§6 对应节）+ 下列占位：",
           "keywords": [
@@ -78392,7 +78392,7 @@
       "path": "production/TASKS-DETAIL.md",
       "tokens": 457716,
       "lines": 14170,
-      "sha256": "4a7ecb2089ea64b402c1065b8b3527000fb3d6abe5b367e566cf43221cb974a3",
+      "sha256": "542994d7c83110ace8de5ff9f1842c660d6ae02be40b7feda593a040b3cf7779",
       "tier": "normal",
       "sections": [
         {
@@ -113588,9 +113588,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 22952,
+      "tokens": 23056,
       "lines": 240,
-      "sha256": "0c32060e5b935143d8a8d1e466fa623a0a98e79c57847d7a5fdb51d0eaa722b3",
+      "sha256": "73e54577ca98eef987debbdc08de0b81f3fc9dfc901e734f758dad97d620de0f",
       "tier": "normal",
       "sections": [
         {
@@ -113598,7 +113598,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 22936,
+          "tokens": 23040,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113697,7 +113697,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 241,
-          "tokens": 17428,
+          "tokens": 17531,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",

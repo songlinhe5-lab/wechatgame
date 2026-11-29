@@ -34,7 +34,10 @@ CFG = {
     "P3": dict(d="A05-P03-ladybug", suf="v1", cols=32, rows=32, colors=5, sym=True,
                t={"#E84C3D": .32, "#33333D": .16, "#3FBF6B": .32, "#FDF6E9": .06, "#FFD23F": .14}),
     "P4": dict(d="A05-P04-dragonfly", suf="v1", cols=32, rows=32, colors=4, sym=True,
-               t={"#FDF6E9": .34, "#8E6FD9": .35, "#3FBF6B": .24, "#33333D": .07}),
+               recolor_all={"#3FBF6B": "#FDF6E9"},
+               paint=[(13, 14, 8, 9, "#3FBF6B"), (17, 18, 8, 9, "#3FBF6B")],
+               protect=[(12, 15, 7, 10), (16, 19, 7, 10)],
+               t={"#FDF6E9": .35, "#8E6FD9": .34, "#33333D": .28, "#3FBF6B": .03}),
     "P5": dict(d="A05-P05-ant", suf="v1", cols=32, rows=32, colors=5, sym=True,
                t={"#3FBF6B": .33, "#33333D": .33, "#E84C3D": .23, "#FDF6E9": .07, "#FFD23F": .04}),
     "P6": dict(d="A05-P06-snail", suf="v1c", cols=32, rows=32, colors=7, sym=False,
@@ -42,7 +45,13 @@ CFG = {
                t={"#E84C3D": .27, "#FDF6E9": .27, "#3FBF6B": .24, "#8E6FD9": .16,
                   "#FFD23F": .04, "#33333D": .02}),
     "P7": dict(d="A05-P07-firefly", suf="v1", cols=32, rows=32, colors=5, sym=True,
-               t={"#33333D": .35, "#FDF6E9": .30, "#FFD23F": .24, "#3FBF6B": .09, "#E84C3D": .02}),
+               recolor_all={"#3FBF6B": "#FDF6E9"},
+               paint=[(14, 17, 28, 28, "#3FBF6B"), (13, 18, 29, 29, "#3FBF6B"),
+                      (12, 18, 8, 8, "#E84C3D"), (13, 13, 7, 7, "#E84C3D"),
+                      (18, 18, 7, 7, "#E84C3D"), (13, 13, 9, 9, "#E84C3D"),
+                      (18, 18, 9, 9, "#E84C3D")],
+               protect=[(13, 18, 28, 29)],
+               t={"#33333D": .345, "#FDF6E9": .30, "#FFD23F": .29, "#E84C3D": .035, "#3FBF6B": .016}),
     "P8": dict(d="A05-P08-beetle", suf="v1", cols=40, rows=40, colors=7, sym=True,
                fill=("#3FBF6B", 16),
                t={"#8E6FD9": .345, "#33333D": .20, "#FFD23F": .185, "#E84C3D": .16,
@@ -97,7 +106,7 @@ def add_fill(grid, W, H, char, count):
     return added
 
 
-def rebalance(grid, W, H, targets, sym, pal, max_iter=4000):
+def rebalance(grid, W, H, targets, sym, pal, protect=None, max_iter=4000):
     """targets: hex→count。按镜像对 nibble。"""
     char_by_hex = {}
     for i, h in enumerate(pal):
@@ -155,6 +164,8 @@ def rebalance(grid, W, H, targets, sym, pal, max_iter=4000):
                     stack.append(n)
         if len(comp) <= 6 and col in under0:
             locked.update(comp)
+    if protect:
+        locked |= set(protect)
 
     for _ in range(max_iter):
         cnt = counts()
@@ -263,6 +274,22 @@ def main(tag):
     grid = {(x, y): rows[y][x] for y in range(H) for x in range(W) if rows[y][x] != "."}
 
     grid = merge_offpalette(grid, pal)
+    for src, dst in (cfg.get("recolor_all") or {}).items():
+        if src in pal and dst in pal:
+            sc, dc = CH[pal.index(src)], CH[pal.index(dst)]
+            for c in list(grid):
+                if grid[c] == sc:
+                    grid[c] = dc
+    for (x0, x1, y0, y1, ph) in cfg.get("paint", []):
+        if ph not in pal:
+            continue
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if (x, y) in grid:
+                    grid[(x, y)] = CH[pal.index(ph)]
+    protect = set()
+    for (x0, x1, y0, y1) in cfg.get("protect", []):
+        protect |= {(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
     if cfg.get("fill"):
         fh, fn = cfg["fill"]
         added = add_fill(grid, W, H, CH[pal.index(fh)], fn)
@@ -275,7 +302,7 @@ def main(tag):
         big = max(tgt, key=lambda h: tgt[h])
         tgt[big] += diff
 
-    grid = rebalance(grid, W, H, tgt, cfg["sym"], pal)
+    grid = rebalance(grid, W, H, tgt, cfg["sym"], pal, protect)
     grid = clean_tiny(grid)
     for (px, py, ph) in cfg.get("post", []):
         if (px, py) in grid and ph in pal:

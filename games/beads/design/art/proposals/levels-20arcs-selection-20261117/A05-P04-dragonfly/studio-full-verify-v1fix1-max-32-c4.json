@@ -20,15 +20,15 @@
     "voidCells": 0,
     "colorsUsed": 4,
     "cap": 129,
-    "maxFreqBefore": 90,
-    "maxFreqAfter": 90,
+    "maxFreqBefore": 89,
+    "maxFreqAfter": 89,
     "balancedChanged": 0,
     "balanceNote": "mis=max 最大化错位：跳过配色平衡（保形优先；错位取守恒极值 M_max 而非强制 0 固定点）",
     "derangement": "MAXIMAL（M=259/259 错位，固定点 = 理论下限 F=0）",
     "mis": {
       "mode": "max",
       "N": 259,
-      "m": 90,
+      "m": 89,
       "M": 259,
       "F": 0,
       "M_max": 259
@@ -58,17 +58,17 @@
     },
     "clusteringBefore": {
       "blocks": 13,
-      "largest": 62,
+      "largest": 58,
       "avg": 19.9,
       "tinyCells": 0,
-      "adjRate": 0.818
+      "adjRate": 0.863
     },
     "clusteringAfter": {
       "blocks": 13,
-      "largest": 62,
+      "largest": 58,
       "avg": 19.9,
       "tinyCells": 0,
-      "adjRate": 0.818
+      "adjRate": 0.863
     },
     "smoothChanged": 0,
     "mergedCells": 0,
@@ -80,10 +80,10 @@
     },
     "clusteringMisplaced": {
       "blocks": 16,
-      "largest": 62,
+      "largest": 45,
       "avg": 16.2,
-      "tinyCells": 2,
-      "adjRate": 0.778
+      "tinyCells": 3,
+      "adjRate": 0.849
     },
     "difficulty": {
       "error": "beads-bot 不可用（exit=9）：未实测，难度/时长待入关期补测",
