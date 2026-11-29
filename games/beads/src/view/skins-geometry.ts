@@ -6,28 +6,29 @@
  * 本件只依赖 tuning / skin registry / 类型，不引任何 view 页面 ⇒ 两条依赖都指向本件、无环。
  */
 
-import { DESIGN_H, DESIGN_W, SKINS_CARD_H, SKINS_CARD_TOP_INSET } from '../config/tuning.js';
-import { registeredSkins } from '../config/skins/registry.js';
+import { DESIGN_H, DESIGN_W, SKINS_CARD_H, SKINS_CARD_TOP_INSET, TIMEOUT_GEO } from '../config/tuning.js';
+import { registeredStyleIds } from '../config/bead-styles/registry.js';
 import type { SettingsBox } from './settings-content.js';
 
 /** 装扮馆卡区列几何（在 581 宽木牌内左右 2 列陈列）。 */
 export const SKIN_CARD_GRID = Object.freeze({ sideInset: 36, colGap: 20, cols: 2 });
 
-/** 二次确认弹窗几何（居中小型木牌，叠在 `skins` 之上）。 */
+/** 二次确认弹窗几何（复用 `TIMEOUT_GEO.plate` 549×586 木牌，底部按钮下移给内容区留足空间）。 */
 export const SKIN_CONFIRM_GEO = Object.freeze({
-    w: 520,
-    h: 480,
-    pad: 28,
-    titleH: 64,
+    w: TIMEOUT_GEO.plate.w,
+    h: TIMEOUT_GEO.plate.h,
+    contentW: 456,
+    contentH: 256,
+    contentTopInset: 146,
     closeSize: 38,
     closeArm: 10,
-    closeInsetX: 44,
-    closeInsetY: 42,
-    btnW: 206,
-    btnH: 72,
+    closeInsetX: 38,
+    closeInsetY: 38,
+    btnW: 216,
+    btnH: 76,
     btnGap: 24,
-    btnBottom: 30,
-    beadSize: 64,
+    btnBottom: 42,
+    beadSize: 60,
     beadGap: 14,
 });
 
@@ -50,7 +51,7 @@ export function skinCardBoxes(plate: SettingsBox): SettingsBox[] {
     const rowW = plate.w - SKIN_CARD_GRID.sideInset * 2;
     const colW = (rowW - SKIN_CARD_GRID.colGap * (cols - 1)) / cols;
     const top = plate.y + plate.h - SKINS_CARD_TOP_INSET;
-    const n = registeredSkins().length;
+    const n = registeredStyleIds().length;
     const cards: SettingsBox[] = [];
     for (let i = 0; i < n; i++) {
         const row = (i / cols) | 0;

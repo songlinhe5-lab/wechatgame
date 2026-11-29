@@ -385,7 +385,20 @@ export const BEAD_STYLE_LABELS: Readonly<Record<string, string>> = Object.freeze
   [FACET4_STYLE_ID]: '经典四棱',
   [DUAL13_STYLE_ID]: '双色对角',
   [LINEART18_STYLE_ID]: '线稿描边',
+  [HANDDRAWN_STYLE_ID]: '手绘轮廓',
   [DIAGONAL_FACET_STYLE_ID]: '对角四棱',
+});
+
+/**
+ * 珠面风格买断价（装扮馆改造 · 按 styleId 建表，与 {@link SKIN_PRICES_COINS} 同构）。
+ * 默认珠面 `facet-4` 不入表，走存档初值 `ownedBeadStyleIds = [DEFAULT_BEAD_STYLE_ID]`；
+ * 未列入本表的 styleId 视为不可购买。
+ */
+export const BEAD_STYLE_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze({
+  [LINEART18_STYLE_ID]: 150,
+  [DUAL13_STYLE_ID]: 200,
+  [HANDDRAWN_STYLE_ID]: 250,
+  [DIAGONAL_FACET_STYLE_ID]: 300,
 });
 
 /**

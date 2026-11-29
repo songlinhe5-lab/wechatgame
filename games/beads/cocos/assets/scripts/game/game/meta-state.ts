@@ -23,6 +23,7 @@
 
 import { SaveManager, type Storage } from '../../framework/index';
 import {
+    BEAD_STYLE_PRICES_COINS,
     CLEAR_COIN_FIRST,
     CLEAR_COIN_FIRST_BOSS,
     CLEAR_COIN_REPLAY_BOSS,
@@ -108,6 +109,8 @@ export class MetaState {
     private _replayDate: string;
     /** 已买断/初始拥有的皮肤（落档集合，§3.7 v1.83；真源 = `BeadsMeta.ownedSkinIds`）。 */
     private _ownedSkins: Set<string>;
+    /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
+    private _ownedBeadStyles: Set<string>;
 
     constructor(options: MetaStateOptions) {
         this._clock = options.clock;
@@ -138,6 +141,7 @@ export class MetaState {
         this._replayCoins = d.replayCoinsToday;
         this._replayDate = d.replayCoinsDate;
         this._ownedSkins = new Set(d.ownedSkinIds);
+        this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
     }
@@ -229,6 +233,17 @@ export class MetaState {
     /** 该皮肤的可买价（`SKIN_PRICES_COINS` 未在册 ⇒ `null` = 不可购买，供 UI 分态）。 */
     skinPrice(id: string): number | null {
         const price = SKIN_PRICES_COINS[id];
+        return price === undefined ? null : price;
+    }
+
+    /** 是否已拥有该珠面风格。 */
+    ownsBeadStyle(id: string): boolean {
+        return this._ownedBeadStyles.has(id);
+    }
+
+    /** 该珠面风格的可买价（`BEAD_STYLE_PRICES_COINS` 未在册 ⇒ `null` = 不可购买）。 */
+    beadStylePrice(id: string): number | null {
+        const price = BEAD_STYLE_PRICES_COINS[id];
         return price === undefined ? null : price;
     }
 
@@ -425,6 +440,28 @@ export class MetaState {
         if (id === '' || this._ownedSkins.has(id)) return;
         this._ownedSkins.add(id);
         this._save.patch({ ownedSkinIds: Array.from(this._ownedSkins) });
+        this._save.save();
+    }
+
+    /** 买断珠面风格（与 {@link buySkin} 同口径：原子扣款 + 入档）。 */
+    buyBeadStyle(id: string): boolean {
+        if (this._ownedBeadStyles.has(id)) return true;
+        const price = this.beadStylePrice(id);
+        if (price === null) return false;
+        if (this._coins < price) return false;
+        this._coins -= price;
+        this._ownedBeadStyles.add(id);
+        this._save.patch({ coins: this._coins, ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
+        this._save.save();
+        this._emit('wallet:changed', { coins: this._coins });
+        return true;
+    }
+
+    /** 启动期 grandfather 已选中的珠面风格。 */
+    ensureBeadStyleOwnership(id: string): void {
+        if (id === '' || this._ownedBeadStyles.has(id)) return;
+        this._ownedBeadStyles.add(id);
+        this._save.patch({ ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
         this._save.save();
     }
 

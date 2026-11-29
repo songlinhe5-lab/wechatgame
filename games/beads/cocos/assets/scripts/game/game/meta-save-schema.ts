@@ -15,6 +15,7 @@
 
 import type { SaveDocument } from '../../framework/index';
 import { STAMINA_MAX, HEART_AD_GAIN, HEART_AD_DAILY_LIMIT } from '../config/tuning';
+import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
 
 /**
@@ -67,6 +68,11 @@ export interface BeadsMeta extends SaveDocument {
      * 初值 = `[DEFAULT_SKIN_ID]`，且 normalize **强制默认肤恒在**（⛔ 不回收）。
      */
     ownedSkinIds: string[];
+    /**
+     * 已买断（或初始拥有）的珠面风格 id（价目 = `BEAD_STYLE_PRICES_COINS`）。
+     * 初值 = `[DEFAULT_BEAD_STYLE_ID]`，且 normalize 强制默认珠面恒在。
+     */
+    ownedBeadStyleIds: string[];
     /**
      * 三件道具的免费额度是否已永久耗尽（§3.6 v1.95：**账号级永久每型 1 次**，
      * WXG-T-419；内部类型名与显示名解耦，显示名 = 熨贴片 / 抖豆筛 / 扫豆刷）。
@@ -123,6 +129,7 @@ export function defaultBeadsMeta(): BeadsMeta {
         replayCoinsToday: 0,
         replayCoinsDate: '',
         ownedSkinIds: [DEFAULT_SKIN_ID],
+        ownedBeadStyleIds: [DEFAULT_BEAD_STYLE_ID],
         powerupFreeUsedWindow: false,
         powerupFreeUsedRandom: false,
         powerupFreeUsedTray: false,
@@ -153,12 +160,12 @@ function flag(value: unknown): boolean {
  * 已拥有皮肤集合：只收非空字符串、去重，并**强制含默认肤**（⛔ 不回收）。
  * 仅在载入时跑（非热路径），⛔ 不得放进 `update` / `buildRenderModel`。
  */
-function ownedIds(value: unknown): string[] {
+function ownedIds(value: unknown, defaultId: string): string[] {
     const list = Array.isArray(value)
         ? value.filter((v): v is string => typeof v === 'string' && v !== '')
         : [];
     const set = new Set(list);
-    set.add(DEFAULT_SKIN_ID);
+    set.add(defaultId);
     return Array.from(set);
 }
 
@@ -205,7 +212,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         heartAdDate: str(raw['heartAdDate'], ''),
         replayCoinsToday: int(raw['replayCoinsToday'], 0),
         replayCoinsDate: str(raw['replayCoinsDate'], ''),
-        ownedSkinIds: ownedIds(raw['ownedSkinIds']),
+        ownedSkinIds: ownedIds(raw['ownedSkinIds'], DEFAULT_SKIN_ID),
+        ownedBeadStyleIds: ownedIds(raw['ownedBeadStyleIds'], DEFAULT_BEAD_STYLE_ID),
         powerupFreeUsedWindow: flag(raw['powerupFreeUsedWindow']),
         powerupFreeUsedRandom: flag(raw['powerupFreeUsedRandom']),
         powerupFreeUsedTray: flag(raw['powerupFreeUsedTray']),
@@ -224,6 +232,7 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['replayCoinsToday'] !== meta.replayCoinsToday ||
         raw['replayCoinsDate'] !== meta.replayCoinsDate ||
         !sameIds(raw['ownedSkinIds'], meta.ownedSkinIds) ||
+        !sameIds(raw['ownedBeadStyleIds'], meta.ownedBeadStyleIds) ||
         raw['powerupFreeUsedWindow'] !== meta.powerupFreeUsedWindow ||
         raw['powerupFreeUsedRandom'] !== meta.powerupFreeUsedRandom ||
         raw['powerupFreeUsedTray'] !== meta.powerupFreeUsedTray;

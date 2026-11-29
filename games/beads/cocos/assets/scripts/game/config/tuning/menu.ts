@@ -245,7 +245,7 @@ export const SKIN_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze
  * 300 = 卡面两行内容（`skins-content` 的 2×40 行高 + 2×24 内缩 + 12 行距 = 152）
  * + 148 余量（留给真美术预览图位 `[待 art]`）。
  */
-export const SKINS_CARD_H = 300;
+export const SKINS_CARD_H = 240;
 /**
  * 卡顶缘自木牌顶缘下缩（ux-spec v1.57 §3.8）：复用 581×1044 关卡详情木牌后，
  * 190 避开顶部「装扮馆」牌匾槽，两行 300 高卡仍留出充足底边距。

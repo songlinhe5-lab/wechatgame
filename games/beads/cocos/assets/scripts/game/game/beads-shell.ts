@@ -52,9 +52,9 @@ import {
     REPLAY_PROGRESS_HIT,
     REPLAY_SEEK_HINT_MS,
     REPLAY_FX_SHIFT,
+    BEAD_STYLE_PRICES_COINS,
     menuAnchors,
     powerupBuyPrice,
-    SKIN_PRICES_COINS,
     setLiveDesignHeight,
     type MenuAnchors,
     type PowerupType,
@@ -82,7 +82,8 @@ import {
     type MetaViewData,
 } from '../view/meta-view';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
-import { DEFAULT_SKIN_ID, registeredSkins } from '../config/skins/registry';
+import { DEFAULT_SKIN_ID } from '../config/skins/registry';
+import { registeredStyleIds } from '../config/bead-styles/registry';
 // `[WXG-T-363]` 装扮馆：拥有态注入腿（视图标签）+ 卡区画法单源同文件，判例 = `setMenuBitmapResolver`。
 import { setSkinOwnedResolver } from '../view/skins-content';
 import { MainMenuPresenter } from '../ui/main-menu-presenter';
@@ -444,7 +445,8 @@ export class BeadsShell implements Game {
         // `[WXG-T-363]` 拥有态单源（惰性读 `this.meta`，`init()` 前 / 无 meta 的宿主 ⇒ 不设门）：
         // 卡面标签与穿/循两道门读**同一条腿** ⇒ ⛔ 出现「显示解锁价、点击却白穿」的不一致。
         const ownsSkin = (skinId: string): boolean => this.meta?.ownsSkin(skinId) ?? true;
-        setSkinOwnedResolver(ownsSkin);
+        const ownsBeadStyle = (styleId: string): boolean => this.meta?.ownsBeadStyle(styleId) ?? true;
+        setSkinOwnedResolver(ownsBeadStyle);
         this.play = new BeadsGame({
             // EP12-S8：shell 级 palette 选项真正下传 play（此前只作用于菜单侧的独立副本，
             // 与 play 各持一份；收编单源后默认肤 tokens = DEFAULT_PALETTE，缺省行为不变）。
@@ -639,6 +641,7 @@ export class BeadsShell implements Game {
         // §3.7 v1.83 grandfather（提案 §4.3）：改判前「皮肤免费循环」时代选中的肤计入已拥有，
         // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
         this.meta.ensureSkinOwnership(this.play.skinId);
+        this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
         // 启动路由（ux-spec v1.7 §6.3：直进玩法；0 心老玩家落菜单——体力系统生效，非违约）。
         if (this._phase.screen === 'play') {
             if (this.meta.stamina < STAMINA_START_COST) {
@@ -1214,16 +1217,16 @@ export class BeadsShell implements Game {
             case 'open-rank':
                 this.play.openRank('settle-total', '');
                 return true;
-            // `[WXG-T-363 · ux v1.57]` 装扮馆点卡：已穿戴 = 恒等零操作；未拥有 / 已拥有未穿戴 =
-            // 弹出二次确认对话框（`skin-confirm`），确认后再执行买断/穿戴。
+            // `[WXG-T-363 · ux v1.59]` 装扮馆点卡（珠面风格）：已穿戴 = 恒等零操作；
+            // 未拥有 / 已拥有未穿戴 = 弹出二次确认对话框（`skin-confirm`），确认后再执行买断/穿戴。
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
-                const skin = registeredSkins()[slot];
-                if (!skin) return false;
-                if (skin.id === this.play.skinId) return true;
+                const styleId = registeredStyleIds()[slot];
+                if (!styleId) return false;
+                if (styleId === this.play.beadStyle) return true;
                 const m = this.meta;
-                const owned = !m || m.ownsSkin(skin.id);
-                if (!owned && SKIN_PRICES_COINS[skin.id] === undefined) return false;
+                const owned = !m || m.ownsBeadStyle(styleId);
+                if (!owned && BEAD_STYLE_PRICES_COINS[styleId] === undefined) return false;
                 this._viewData.skinConfirmIndex = slot;
                 this._viewData.skinConfirmMode = owned ? 'equip' : 'buy';
                 this._phase.openModal('skin-confirm');
@@ -1231,19 +1234,19 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'skin-confirm-ok': {
-                const skin = registeredSkins()[this._viewData.skinConfirmIndex ?? -1];
+                const styleId = registeredStyleIds()[this._viewData.skinConfirmIndex ?? -1];
                 const mode = this._viewData.skinConfirmMode;
-                if (!skin) {
+                if (!styleId) {
                     this._clearSkinConfirm();
                     this._phase.close();
                     this._emitOverlay(false);
                     return false;
                 }
                 const m = this.meta;
-                if (mode === 'buy' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id)) {
+                if (mode === 'buy' && m && !m.ownsBeadStyle(styleId) && !m.buyBeadStyle(styleId)) {
                     return false;
                 }
-                this.play.wearSkin(skin.id);
+                this.play.wearBeadStyle(styleId);
                 this._clearSkinConfirm();
                 this._phase.close();
                 this._emitOverlay(false);
