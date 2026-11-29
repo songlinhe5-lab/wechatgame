@@ -186,10 +186,8 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // 通关章。v1 的 logo / cta / plate / caseFrame / btnArrow / iconArrow* / iconCoin|Stamina 已删键出包。
   [MENU_TEXTURES.signboard]: 'background/ui_menu_signboard_figma@2x.png',
   [MENU_TEXTURES.ctaV2]: 'buttons/ui_btn_start_normal@2x.png',
-  [MENU_TEXTURES.ctaPressedV2]: 'buttons/ui_btn_start_highlight@2x.png',
   // `[WXG-T-585]` v2 开始钮（整枚 756×358 @2x ⇒ 378×179，「开始」已烘进图）。
   [MENU_TEXTURES.btnCircle]: 'buttons/ui_btn_circle_normal@2x.png',
-  [MENU_TEXTURES.btnCirclePressed]: 'buttons/ui_btn_circle_pressed@2x.png',
   [MENU_TEXTURES.iconSettings]: 'icons/ui_icon_settings@2x.png',
   // `[WXG-T-1013]` iconSound 零消费件出包 ⇒ harness 也不再登记（tuning 键留作候选件）。
   [MENU_TEXTURES.iconCalendar]: 'icons/ui_icon_calendar@2x.png',
@@ -223,11 +221,6 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[WXG-T-585]` 甲案：Figma 整张扩图（用户手动导出后放此路径）。
   // 文件未到位时这里 404 ⇒ `menuBitmapReady(backdropFull)` 为 false ⇒ 自动回退三图/纯色，零回归。
   [MENU_TEXTURES.backdropFull]: 'background/ui_menu_backdrop@2x.png',
-  // `[WXG-T-585]` v2 翻页钮（整枚 220×232 / 218×232 @2x，左右件像素不同 ⇒ 四键分开登记）。
-  [MENU_TEXTURES.prevBtn]: 'buttons/ui_btn_prev_normal@2x.png',
-  [MENU_TEXTURES.prevBtnPressed]: 'buttons/ui_btn_prev_highlight@2x.png',
-  [MENU_TEXTURES.nextBtn]: 'buttons/ui_btn_next_normal@2x.png',
-  [MENU_TEXTURES.nextBtnPressed]: 'buttons/ui_btn_next_highlight@2x.png',
   // `[WXG-T-585]` v2 通关章 90×89.5。
   [MENU_TEXTURES.seal]: 'badges/ui_menu_seal@2x.png',
   // `[WXG-T-601]` 关卡详情道具行框图（正本 336² @4x ⇒ 84×84 设计尺度）。`[WXG-T-1019]`
