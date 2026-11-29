@@ -544,3 +544,12 @@ DI_target(d) = DI_START + (d − 1) × ΔDI          // 类别内第 d 关的目
 - **章序（2026-11-30 回退）**：解锁按 `LEVELS_DATA.levels` 装配下标走，下标由 `manifest.entries[].order` 排序决定 ⇒ 只改章节 `order` 会与解锁冲突。2026-11-29 曾据此把果篮子排 `order 10–18`、A01–A06 `+9`；2026-11-30 用户令整体回退为 **果篮子 64–72、A01–A06 10–63**，章节 `order` 回到 mandala 0 / A01 3 … A06 8 / A07 9。`DEMO_LEVEL_COUNT` 63→72、`ARC_OPEN_MAX` 7→8 保留。
 - **存档安全**：`SAVE_VERSION = 6` 起进度按稳定 uid 存（`maxUnlockedKey` / `lastPlayedKey` / `starsByUid`），uid 不变 ⇒ 已存档不受影响。
 - **验证**：`difficulty.test.ts` 新增 A07 九关落档用例（4/4/6/4/6/9/6/9/13 → 0/0/1/0/1/2/1/2/3）；`arcs.test.ts`、`sync-levels-data.test.mjs`、`levels:check` 全绿。
+
+### 10.11 新增 · A08 书桌角九关按新分档规范并入（2026-11-30 · WXG-T-1136 续）
+
+- **规范来源**：`design/levels/prompt-tier-spec.md`（四档 `base` / N / C / Ceff / maxShare / island 矩阵与 T0–T1 近色硬禁）+ `ai-workflows/level-art-preflight.py`（量化前体检）。
+- **九关读数（2026-11-30 收口）**：色数 **5/5/7/5/7/9/7/9/14**，档位 **简·简·中·简·中·难·中·难·超**，`base` **18/18/24/18/24/30/24/32/36**（全落规范档带），N **240/191/380/218/295/440/380/543/800**，time **85/68/209/115/152/355/185/266/763s**；九关 `pricing.source=bot`、`cleared=true`、全错位 F=0、每色 ≥2%、T0–T1 近色对 0。
+- **质量指标**（`difficultyOf` 实算）：Ceff 3.68/4.78/5.28/4.73/6.35/7.99/5.76/7.84/11.34，maxShare 32.9%/27.2%/30.5%/27.5%/20.3%/17.0%/25.8%/20.1%/17.3%，islandRatio 0/0/0/0/0/4.3%/0/0/0.4%，均落 `FLOW_TIER_TARGETS`。
+- **P6 回归处理**：首版 30×30 N733 / steps 178 越门禁⑦普通关上限 ⇒ 裁外圈至 N440，并把最大单色 C 的同心环分色改为**角度四分**（C/2/4/E）降低行段碎片，steps 压到 130。
+- **章序与常量**：A08 `chapters` order 10/open，entries L00075–L00083 → order 73–81（P9 boss），`contentVersion` 72→81、`DEMO_LEVEL_COUNT` 72→81、`ARC_OPEN_MAX` 8→9。
+- **验证**：`difficulty.test.ts` 新增 A08 落档与扩展指标用例；`arcs.test.ts`、`sync-levels-data.test.mjs`、`levels:check` 全绿；门禁⑪（峰值托盘 12/12）与门禁⑧（豆面可读性）为 WARN，与存量 72 关同态。
