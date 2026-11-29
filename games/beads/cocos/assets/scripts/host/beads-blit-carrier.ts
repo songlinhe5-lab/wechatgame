@@ -38,7 +38,7 @@ import { tintFxBase } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
 import { nineSliceFxRead } from '../framework/core/bake/nine-slice-fx';
 import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../game/view/bead-render';
-import { requiredTintMaskIds } from '../game/view/bead-tint-mask';
+import { extraStyleTintMaskIds, requiredTintMaskIds } from '../game/view/bead-tint-mask';
 import { setLevelThumbBitmapResolver } from '../game/view/menu-signage';
 import { setMenuBitmapResolver } from '../game/view/meta-view';
 
@@ -118,7 +118,15 @@ const MASK_ASSETS: Readonly<Record<string, { uuid: string; path: string }>> = {
     'mask__bead__holeless': { uuid: '29396c51-96d5-47ac-b365-34d9f1cc599a', path: 'bead-holeless-tint-128-mask' },
     'mask__grid__holed': { uuid: 'f384842f-4f57-469c-a088-e07e16dd3fd1', path: 'grid-hole-tint-128-mask' },
     'mask__grid__holeless': { uuid: '53ccf050-9caa-4bc5-9a95-5cb8562f4db4', path: 'grid-holeless-tint-128-mask' },
+    'mask__bead__matte__holed': { uuid: 'e4ca13aa-30cc-431f-ab1c-f13eca4bc7b7', path: 'bead-matte-hole-tint-128-mask' },
+    'mask__bead__matte__holeless': { uuid: 'f843a705-34ec-43c7-bea7-35abc34c55dc', path: 'bead-matte-holeless-tint-128-mask' },
+    'mask__bead__jelly__holed': { uuid: '2c8553a2-2c10-4033-b317-d45169f66af9', path: 'bead-jelly-hole-tint-128-mask' },
+    'mask__bead__jelly__holeless': { uuid: '8a0cfe4d-dbb7-4d9d-afa4-48c5b8fa0ae0', path: 'bead-jelly-holeless-tint-128-mask' },
+    'mask__bead__pearl__holed': { uuid: '7b836d4c-e97d-4724-8c49-655dbd84d737', path: 'bead-pearl-hole-tint-128-mask' },
+    'mask__bead__pearl__holeless': { uuid: 'd5bf54ab-40a0-4ee4-8eb8-ebfd0c0b9245', path: 'bead-pearl-holeless-tint-128-mask' },
 };
+
+const EXTRA_MASK_IDS: readonly string[] = extraStyleTintMaskIds();
 
 /**
  * 本宿主**实际要装**的那几张（`[WXG-T-255]` 由档位宏派生，⛔ 不写死 4 张）。
@@ -392,6 +400,14 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         );
         const loaded = images.reduce((a, b) => a + b, 0);
         if (loaded < MASK_IDS.length) return loaded;
+        await Promise.all(
+            EXTRA_MASK_IDS.map(async (id) => {
+                const entry = MASK_ASSETS[id.split('__v')[0]!];
+                if (!entry) return;
+                const img = await loadImageAsset(entry);
+                if (img) this._masks.set(id, img);
+            }),
+        );
 
         const canvas = createOffscreen(MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);
         if (!canvas) return 0;

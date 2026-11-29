@@ -20,7 +20,7 @@ import {
     UI_CONTAINER,
     beadStyleLabel,
 } from '../config/tuning.js';
-import { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../config/bead-styles/registry.js';
+import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry.js';
 import { drawFilledBead } from './bead-render.js';
 import { levelDetailPlate } from './meta-layout.js';
 import type { MetaLayout, MetaViewData } from './meta-types.js';
@@ -209,7 +209,7 @@ export function drawSkinCard(
     pressed: boolean,
     reduceMotion: boolean,
 ): void {
-    const styleId = registeredStyleIds()[styleIndex];
+    const styleId = skinHallStyleIds()[styleIndex];
     if (!styleId) return;
     const equipped = styleId === currentStyleId;
     const dy = pressOffset(pressed, reduceMotion);
@@ -320,7 +320,7 @@ export function drawSkinConfirmPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    const styleId = registeredStyleIds()[data.skinConfirmIndex ?? -1];
+    const styleId = skinHallStyleIds()[data.skinConfirmIndex ?? -1];
     if (!styleId) return;
     const mode = data.skinConfirmMode ?? 'equip';
     const plate = skinConfirmPlate();

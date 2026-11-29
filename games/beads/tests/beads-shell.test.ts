@@ -36,7 +36,7 @@ import {
 } from '../src/view/settings-content.js';
 import { SKIN_CARD_GRID } from '../src/view/skins-content.js';
 import { DEFAULT_SKIN_ID, registeredSkins } from '../src/config/skins/registry.js';
-import { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../src/config/bead-styles/registry.js';
+import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../src/config/bead-styles/registry.js';
 import {
     BEAD_STYLE_PRICES_COINS,
     DESIGN_H,
@@ -523,7 +523,7 @@ describe('BeadsShell — save sidecar isolation', () => {
 // ══════════════════════════════════ WXG-T-363 装扮馆（ux-spec v1.25 §3.8）
 
 describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买断闭环 · 二次确认', () => {
-    const SECOND_STYLE = registeredStyleIds()[1]!; // 未买断腿靠它（价目已在册）
+    const SECOND_STYLE = skinHallStyleIds()[1]!; // 未买断腿靠它（价目已在册）
     const SECOND_STYLE_PRICE = BEAD_STYLE_PRICES_COINS[SECOND_STYLE]!;
     const SECOND = registeredSkins()[1]!; // 暂停面板换肤拥有态门仍测皮肤循环
 
@@ -586,7 +586,7 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
 
     it('卡区：复用关卡详情木牌 · 槽序 = 珠面注册序 · 列几何走 SKIN_CARD_GRID', () => {
         const cs = cards();
-        expect(cs.map((b) => b.slot)).toEqual(registeredStyleIds().map((_, i) => i));
+        expect(cs.map((b) => b.slot)).toEqual(skinHallStyleIds().map((_, i) => i));
         const plate = levelDetailPlate();
         const expectedColW =
             (plate.w - SKIN_CARD_GRID.sideInset * 2 - SKIN_CARD_GRID.colGap * (SKIN_CARD_GRID.cols - 1))
