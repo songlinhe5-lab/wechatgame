@@ -294,6 +294,15 @@ describe('全库统一色数硬定档 · A02 起', () => {
         });
         expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
     });
+    it('A10 节庆宴九关实做色数落档：5/5/8/5/7/11/8/9/13 → 0/0/1/0/1/2/1/2/3', () => {
+        const uids = ['L00093', 'L00094', 'L00095', 'L00096', 'L00097',
+            'L00098', 'L00099', 'L00100', 'L00101'];
+        const got = uids.map((uid) => {
+            const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
+            return difficultyOf({ ...lv, uid }).tier;
+        });
+        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
+    });
 });
 
 // ── 章末 BOSS 难度闸（用户 2026-11-24 裁定，WXG-T-1050）──────────────────────
@@ -402,6 +411,21 @@ describe('P1 · T4 心流扩展指标（C_eff / maxShare / ΔE / islandRatio / o
             expect(r1.minDeltaE).toBeGreaterThan(0);
             expect(r1.islandRatio).toBeGreaterThanOrEqual(0);
             expect(r1.openingBlobs).toBeGreaterThanOrEqual(0);
+        }
+    });
+
+    it('A10 全章 9 关扩展指标全部有限且满足确定性（G2）', () => {
+        for (const uid of ['L00093', 'L00094', 'L00095', 'L00096', 'L00097', 'L00098', 'L00099', 'L00100', 'L00101']) {
+            const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
+            const r1 = difficultyOf({ ...lv, uid });
+            const r2 = difficultyOf({ ...lv, uid });
+            expect(r1).toEqual(r2);
+            expect(r1.cEff).toBeGreaterThan(0);
+            expect(r1.maxShare).toBeGreaterThan(0);
+            expect(r1.minDeltaE).toBeGreaterThan(0);
+            expect(r1.islandRatio).toBeGreaterThanOrEqual(0);
+            expect(r1.openingBlobs).toBeGreaterThanOrEqual(0);
+            if (r1.tier <= 1) expect(r1.closePairs28).toBe(0);
         }
     });
 
