@@ -614,8 +614,11 @@ export const MENU_TEXTURES = {
   iconRank: 'bitmap__menu_icon_rank',
   /** `[WXG-T-493]` 装扮馆（顶栏右下第二枚）= 衣架 + 圆领小衫切图，闭 WXG-T-365 的 `[待 UI 设计]`。 */
   iconSkins: 'bitmap__menu_icon_skin',
-  /** 橱窗翻页钮共享圆木底板（110×116）；左右箭头与 highlight/disable 状态由程序化叠层绘制。 */
-  arrowBg: 'bitmap__menu_arrow_bg',
+  /** 橱窗左/右翻页钮整枚抠图（含木纹底板与立体箭头，110×116 / 109×116）。 */
+  prevBtn: 'bitmap__menu_prev_btn',
+  prevBtnPressed: 'bitmap__menu_prev_btn_pressed',
+  nextBtn: 'bitmap__menu_next_btn',
+  nextBtnPressed: 'bitmap__menu_next_btn_pressed',
   /** `[WXG-T-585]` 通关章 90×89.5（玻璃右上），`[WXG-T-566]` 退场后本批按 v2 坐标图复位。 */
   seal: 'bitmap__menu_seal',
   /**
