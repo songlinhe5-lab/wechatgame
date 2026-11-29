@@ -1,19 +1,19 @@
-P04 蜻蜓 · 32×32 · 4 色
+P04 蜻蜓 · 28×28 · 4 色
 
-【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 64，prompt_extend=False。
-版本取舍：无（v1 母版可用）
+【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，prompt_extend=False。
+版本取舍：v2 采用（用户 2026-11-29 令「头做大一点更有卡通感，而且也好分配颜色」）；v1 作废。
 
 【处理链】
-- v1 母版：背面俯视、四片长实心翅（奶白 + 紫外端带）、丁香紫分节躯干、草绿大复眼、炭黑瞳/尾尖。
-- 0 调用配比重分配（fix-a05.py P4，镜像成对 nibble）：奶白 72.2%→34.0%、紫 22.4%→34.7%、草绿 3.9%→23.9%、黑 1.5%→7.3%。
-- 人眼复核改色（2026-11-29，0 调用）：初版草绿占满四翅上半（23.9%），复核指出「像四片荷叶」；改为翅面白/紫/黑分层，草绿只留头部两枚 2×2 复眼（8 格，3.1%），黑色翼内板补到 28.6%。
+- v2 母版（seed 71）：顶部大圆头（约 2 倍胸宽）、两枚巨大草绿复眼 + 炭黑圆瞳、两眼间奶白额头；紫色分节躯干；四片奶白长翅 + 紫色外端带。
+- 0 调用配比重分配（fix-a05.py P4）：奶白 46.9%→34.6%、炭黑 4.6%→15.6%（翅根/分节）、草绿 14.6%→15.4%、紫 33.8%→34.4%；保护两眼之间的奶白额头，避免双眼中缝被吃掉。
+- 盘面 32→28：N 496→390，D 5.98→5.56，回到「简」档并压时长。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=259、D=5.04、colorsUsed=4。
-- bot：steps=53、tier=0、time=116s、cleared=True。
-- 色占比（%）：#FDF6E9 34.4 / #8E6FD9 34.0 / #33333D 28.6 / #3FBF6B 3.1
+- studio（28×28）：importable=True、blockers=[]、voidCells=0、F=0、N=390、D=5.56、colorsUsed=4。
+- bot：steps=81、tier=0、time=211s、cleared=True。
+- 色占比（%）：#FDF6E9 34.6 / #8E6FD9 34.4 / #3FBF6B 15.4 / #33333D 15.6
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt、a05p04-v1-s64.png、a05p04-v1-s64-rgba.png、a05p04-v1-max-32-c4-beads-plain.png、a05p04-v1fix1-s64-rgba.png、a05p04-v1fix1-max-32-c4-beads-plain.png、studio-full-response-v1fix1-max-32-c4.json、studio-full-verify-v1fix1-max-32-c4.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p04-v2-s71.png、a05p04-v2-s71-rgba.png、a05p04-v2-max-28-c4-beads-plain.png、a05p04-v2fix1-s71-rgba.png、a05p04-v2fix1-max-28-c4-beads-plain.png、studio-full-response-v2fix1-max-28-c4.json、studio-full-verify-v2fix1-max-28-c4.json、fix-a05.py（批次共用）。

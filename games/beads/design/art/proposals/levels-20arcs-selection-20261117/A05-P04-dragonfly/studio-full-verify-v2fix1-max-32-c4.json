@@ -1,0 +1,109 @@
+{
+  "board": "a05p04-v2fix1-max-32-c4",
+  "importable": true,
+  "blockers": [],
+  "voidCells": 0,
+  "colorsUsed": null,
+  "paletteHex": [
+    "#FDF6E9",
+    "#3FBF6B",
+    "#8E6FD9",
+    "#33333D"
+  ],
+  "balancedChanged": null,
+  "mis": {},
+  "pricing": null,
+  "adjacency": null,
+  "colorErrorFinal": null,
+  "report": {
+    "fillable": 496,
+    "voidCells": 0,
+    "colorsUsed": 4,
+    "cap": 248,
+    "maxFreqBefore": 175,
+    "maxFreqAfter": 175,
+    "balancedChanged": 0,
+    "balanceNote": "mis=max 最大化错位：跳过配色平衡（保形优先；错位取守恒极值 M_max 而非强制 0 固定点）",
+    "derangement": "MAXIMAL（M=496/496 错位，固定点 = 理论下限 F=0）",
+    "mis": {
+      "mode": "max",
+      "N": 496,
+      "m": 175,
+      "M": 496,
+      "F": 0,
+      "M_max": 496
+    },
+    "clusteringParams": {
+      "sample": 8,
+      "smooth": 0,
+      "minblock": 1,
+      "colors": 4
+    },
+    "colorLimit": {
+      "requested": 4,
+      "palette": 10,
+      "mode": "pixel-kmeans/mode",
+      "used": 4,
+      "changed": 0,
+      "kept": [
+        1,
+        4,
+        6,
+        10
+      ]
+    },
+    "colorError": {
+      "beforeColorLimit": 0,
+      "final": 0
+    },
+    "clusteringBefore": {
+      "blocks": 20,
+      "largest": 79,
+      "avg": 24.8,
+      "tinyCells": 0,
+      "adjRate": 0.833
+    },
+    "clusteringAfter": {
+      "blocks": 20,
+      "largest": 79,
+      "avg": 24.8,
+      "tinyCells": 0,
+      "adjRate": 0.833
+    },
+    "smoothChanged": 0,
+    "mergedCells": 0,
+    "adjacency": {
+      "minDE": 20,
+      "maxDriftDE": 12,
+      "changed": 0,
+      "conflicts": 0
+    },
+    "clusteringMisplaced": {
+      "blocks": 21,
+      "largest": 117,
+      "avg": 23.6,
+      "tinyCells": 7,
+      "adjRate": 0.845
+    },
+    "difficulty": {
+      "score": 8,
+      "timeEst": 211,
+      "misplaced": 0,
+      "taps": 226,
+      "bMed": 0,
+      "split": {
+        "moves": 113,
+        "places": 37,
+        "directFills": 61,
+        "retrieves": 15
+      },
+      "steps": 113,
+      "cleared": true,
+      "tier": 0,
+      "secPerTap": 0.79,
+      "secPerStep": 3,
+      "blockers": [],
+      "formula": "v1.0（真引擎实测点击数 × 按四档难度的秒/点击）"
+    }
+  }
+}

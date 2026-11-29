@@ -220,8 +220,6 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.arcRing]: 'badges/ui_menu_frame@2x.png',
   // `[P0 静态温暖]` 左上光束（400×650 RGBA 白，alpha 承载提亮强度）；陶盆已随 WXG-T-1022 退场。
   [MENU_TEXTURES.beam]: 'ui_menu_beam.png',
-  // `[WXG-T-585]` v2 整屏烘焙背板（正本 1500×2668 @2x；Cocos 投放件 = 750×1334 JPEG q85，125.4 KB）。
-  [MENU_TEXTURES.backdrop]: 'background/ui_menu_backdrop_figma@2x.png',
   // `[WXG-T-585]` 甲案：Figma 整张扩图（用户手动导出后放此路径）。
   // 文件未到位时这里 404 ⇒ `menuBitmapReady(backdropFull)` 为 false ⇒ 自动回退三图/纯色，零回归。
   [MENU_TEXTURES.backdropFull]: 'background/ui_menu_backdrop@2x.png',

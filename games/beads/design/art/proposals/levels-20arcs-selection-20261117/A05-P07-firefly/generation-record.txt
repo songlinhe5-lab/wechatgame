@@ -1,19 +1,18 @@
 P07 萤火虫 · 32×32 · 5 色
 
-【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 67，prompt_extend=False。
-版本取舍：无（v1 母版可用）
+【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，prompt_extend=False。
+版本取舍：v2 采用（用户 2026-11-29 令「头做大一点更有卡通感，而且也好分配颜色」）；v1 作废。
 
 【处理链】
-- v1 母版：背面俯视、炭黑分节躯干、奶白实心双翅 + 紫外缘、柠黄实心尾灯（白灯心，无光晕）、玫红胸带、草绿窄叶。
-- 0 调用配比重分配（fix-a05.py P7，镜像成对 nibble）：炭黑 40.9%→33.4%、奶白 39.1%→31.6%（翅面并入黄），柠黄 7.2%→23.1%（尾灯与腹节扩块），草绿 10.0%、玫红 1.9%。
-- 人眼复核改色（2026-11-29，0 调用）：初版草绿落在两翅根成斜块（10.0%），复核指出「翅面被打断」；改为翅根绿并回奶白，草绿只留底部小叶 5 格（1.6%）；玫红胸带加大到 12 格（3.8%）以保住 5 色不被量化吞掉。
+- v2 母版（seed 72）：大圆炭黑头 + 两枚奶白大圆眼、玫红宽胸甲、黑腹白带、黄色大尾灯（白灯心、无光晕）、奶白翅 + 黄内翼 + 黑细边、底部草绿叶。
+- 0 调用配比重分配（fix-a05.py P7）：炭黑 38.3%→31.9%、奶白 29.5%→31.9%、柠黄 14.6%→17.5%、玫红 10.5%→11.7%、草绿 7.0% 保持；保护底部绿叶与眼部。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=320、D=6.28、colorsUsed=5。
-- bot：steps=59、tier=1、time=171s、cleared=True。
-- 色占比（%）：#33333D 34.4 / #FDF6E9 30.6 / #FFD23F 29.7 / #E84C3D 3.8 / #3FBF6B 1.6
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=342、D=6.37、colorsUsed=5。
+- bot：steps=75、tier=1、time=175s、cleared=True。
+- 色占比（%）：#33333D 31.9 / #FDF6E9 31.9 / #FFD23F 17.5 / #E84C3D 11.7 / #3FBF6B 7.0
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt、a05p07-v1-s67.png、a05p07-v1-s67-rgba.png、a05p07-v1-max-32-c5-beads-plain.png、a05p07-v1fix1-s67-rgba.png、a05p07-v1fix1-max-32-c5-beads-plain.png、studio-full-response-v1fix1-max-32-c5.json、studio-full-verify-v1fix1-max-32-c5.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p07-v2-s72.png、a05p07-v2-s72-rgba.png、a05p07-v2-max-32-c5-beads-plain.png、a05p07-v2fix1-s72-rgba.png、a05p07-v2fix1-max-32-c5-beads-plain.png、studio-full-response-v2fix1-max-32-c5.json、studio-full-verify-v2fix1-max-32-c5.json、fix-a05.py（批次共用）。
