@@ -26,6 +26,7 @@
 - git 仓库 2026-09-11 才初始化；首个提交 `8263e58` 只含 skill 路径，项目代码基线尚未提交。
 - **提交前必须先同步目标分支（2026-11-29 用户令）**：每次 `git commit` 前先 `git fetch`，再对目标分支（默认 `develop`）执行 `git pull --rebase`（或 `merge`），确认已跟上远端、无冲突后才提交；特性分支要先合入最新 `develop` 再提交。⛔ 在落后分支上直接提交（判例：A02 分支未先同步，落后 develop 43 个提交，收尾才补合并）。
 - **设计图 / 资源图格式统一 PNG**（2026-10-17 用户令）：小程序不支持 WebP。之后所有设计图到资源图的生成与落盘一律 `.png`（脚本输出、final 台账、交付清单）；已存在的 `.webp` 原件不回溯转换，除非用户另令。
+- **按钮资源只保留 `normal` 底图，状态全走程序化**（2026-11-29 用户令）：所有按钮（含主菜单、设置、过关结算、HUD）只保留 1 张 `normal` 底图（UI 带透明底走 8-bit 调色板量化 PNG，纯不透明全屏背景走 JPG），不再单出 `pressed` / `highlight` / `disabled` 贴图；按下/高亮态统一走 `pressDy` 位移 + 叠层压暗/提亮，禁用态走 `alpha` 置灰程序化实现；左右翻页类按钮共享单张圆底板，箭头与背景分离。
 - 框架核心 `packages/framework/src/core` 禁止依赖 DOM / `cc` / `wx`，保证能在 Node 里单元测试。
 - Cocos 绑定 `packages/framework/src/adapters/cocos/bindings.ts` 不进入框架 barrel，不能由浏览器 harness 直接编译。
 - 浏览器验证器：`dev/harness` 通过 `tsconfig.harness.json` 单独编译为 ESM，用 `<script type="importmap">` 解析 `@wxgame/framework`。
