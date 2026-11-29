@@ -33161,6 +33161,105 @@
       ]
     },
     {
+      "path": "games/beads/design/levels/prompt-tier-spec.md",
+      "tokens": 1830,
+      "lines": 70,
+      "sha256": "c94da24d6f794514376e0c8a59c95080fea7ff603f7e5b57c5db5e17894253ba",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§分档关卡 AI 生图规范与 16 色分区配色模板（P0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 71,
+          "tokens": 1809,
+          "summary": "适用阶段：后续章节（A07+）使用 Token Plan（qwen-image-3.0-pro）生成原画时前置约束构图、",
+          "keywords": [
+            "A07",
+            "Token",
+            "Plan",
+            "qwen",
+            "image",
+            "pro"
+          ]
+        },
+        {
+          "anchor": "§1 四档量化目标矩阵（严禁高 `base` 稀疏盘与凑色）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 17,
+          "tokens": 216,
+          "summary": "简单 0 18–24 140–240 ≥ 0.35 4–5 ≥ 3.2 ≤ 40% ≤ 2% 0 对（硬禁） 60–11",
+          "keywords": [
+            "base",
+            "四档量化目标",
+            "矩阵",
+            "严禁高",
+            "稀疏盘与凑色"
+          ]
+        },
+        {
+          "anchor": "§2 构图与画风硬约束（生图阶段锁死心流手感）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 30,
+          "tokens": 345,
+          "summary": "1. 造型与填充率匹配：",
+          "keywords": [
+            "构图与画风硬",
+            "约束",
+            "生图阶段锁死",
+            "心流手感"
+          ]
+        },
+        {
+          "anchor": "§3 16 色生产色板中文词典（对齐 `palette.json`）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 57,
+          "tokens": 559,
+          "summary": "生图 Prompt 中的颜色描述不要泛写「五颜六色」，必须按目标色数从下表挑选并写明「部位 → 颜色」：",
+          "keywords": [
+            "palette.json",
+            "palette",
+            "json",
+            "Prompt",
+            "色生产色板中",
+            "文词典"
+          ]
+        },
+        {
+          "anchor": "§4 四档 Prompt 模板（可直接套用）",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 71,
+          "tokens": 514,
+          "summary": "",
+          "keywords": [
+            "Prompt",
+            "四档",
+            "模板",
+            "可直接套用"
+          ]
+        },
+        {
+          "anchor": "§通用尾缀（所有档位固定追加）",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 71,
+          "tokens": 498,
+          "summary": "纯白背景(#FFFFFF)，主体占画面宽高88%以上，外轮廓紧凑饱满无细长伸出枝条；扁平珐琅徽章矢量插画风格(flat ",
+          "keywords": [
+            "FFFFFF",
+            "flat",
+            "通用尾缀",
+            "所有档位固定",
+            "追加"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
@@ -36851,6 +36950,78 @@
             "不是风险",
             "是本方案要付",
             "的账"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/proposals/level-flow-calibration-report-20261130.md",
+      "tokens": 2707,
+      "lines": 99,
+      "sha256": "224469180ab460b0f74116e3f738dec5978b5e7e7bdaf146dce48184319b0eb9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 100,
+          "tokens": 2682,
+          "summary": "基于全库 63 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
+          "keywords": [
+            "A01",
+            "t_act",
+            "JSON",
+            "关卡心流难度",
+            "倒计时校准报",
+            "只读体检"
+          ]
+        },
+        {
+          "anchor": "§1 A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 22,
+          "tokens": 225,
+          "summary": "拟合权重：dec0=0.6, dec1=0.18, exec=0.425, zoom=0.004",
+          "keywords": [
+            "T2 ≈ t_act",
+            "A01",
+            "t_act",
+            "dec0",
+            "dec1",
+            "exec"
+          ]
+        },
+        {
+          "anchor": "§2 全库 54 关（A01–A06）门禁体检命中统计",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 32,
+          "tokens": 125,
+          "summary": "珠数 N 越出建议区间（防倒挂）：27 / 54 关",
+          "keywords": [
+            "A01",
+            "A06",
+            "全库",
+            "门禁体检命中",
+            "统计"
+          ]
+        },
+        {
+          "anchor": "§3 全库 63 关现行 vs 新建议倒计时对照",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 100,
+          "tokens": 2248,
+          "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 99.0/0.0% ",
+          "keywords": [
+            "L00001",
+            "mandala",
+            "studio",
+            "f57f",
+            "全库",
+            "关现行"
           ]
         }
       ]
