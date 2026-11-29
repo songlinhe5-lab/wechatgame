@@ -2,18 +2,20 @@ P04 蜻蜓 · 28×28 · 4 色
 
 【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，prompt_extend=False。
 版本取舍：v2 采用（用户 2026-11-29 令「头做大一点更有卡通感，而且也好分配颜色」）；v1 作废。
+v2fix2（2026-11-29 用户令「炭黑再压、翅面更透白」，0 次 Token Plan 调用）：把两侧翅内黑带最外一列（x=9 / x=18，y=9..14）改奶白，黑只留贴胸一侧细带 + 眼瞳 / 胸节 / 尾尖。
 
 【处理链】
 - v2 母版（seed 71）：顶部大圆头（约 2 倍胸宽）、两枚巨大草绿复眼 + 炭黑圆瞳、两眼间奶白额头；紫色分节躯干；四片奶白长翅 + 紫色外端带。
 - 0 调用配比重分配（fix-a05.py P4）：奶白 46.9%→34.6%、炭黑 4.6%→15.6%（翅根/分节）、草绿 14.6%→15.4%、紫 33.8%→34.4%；保护两眼之间的奶白额头，避免双眼中缝被吃掉。
 - 盘面 32→28：N 496→390，D 5.98→5.56，回到「简」档并压时长。
 - minblock=1 收口，F=0、tiny=0。
+- v2fix2 定点白化：炭黑 15.6%→13.1%（51 格），奶白 34.6%→38.2%，紫 34.4%→33.8%，草绿 15.4%→14.9%；N=390 不变、F=0、tiny=0。
 
 【终值】
-- studio（28×28）：importable=True、blockers=[]、voidCells=0、F=0、N=390、D=5.56、colorsUsed=4。
-- bot：steps=81、tier=0、time=211s、cleared=True。
-- 色占比（%）：#FDF6E9 34.6 / #8E6FD9 34.4 / #3FBF6B 15.4 / #33333D 15.6
+- studio（28×28，v2fix2）：importable=True、blockers=[]、voidCells=0、F=0、N=390、D=5.56、colorsUsed=4。
+- bot：steps=80、tier=0、time=205s、cleared=True。
+- 色占比（%）：#FDF6E9 38.2 / #8E6FD9 33.8 / #3FBF6B 14.9 / #33333D 13.1
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt（作废）、prompt-v2.txt、a05p04-v2-s71.png、a05p04-v2-s71-rgba.png、a05p04-v2-max-28-c4-beads-plain.png、a05p04-v2fix1-s71-rgba.png、a05p04-v2fix1-max-28-c4-beads-plain.png、studio-full-response-v2fix1-max-28-c4.json、studio-full-verify-v2fix1-max-28-c4.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p04-v2-s71.png、a05p04-v2-s71-rgba.png、a05p04-v2-max-28-c4-beads-plain.png、a05p04-v2fix1-s71-rgba.png、a05p04-v2fix1-max-28-c4-beads-plain.png、studio-full-response-v2fix1-max-28-c4.json、studio-full-verify-v2fix1-max-28-c4.json、a05p04-v2fix2-s71-rgba.png、a05p04-v2fix2-max-28-c4-beads-plain.png、studio-full-response-v2fix2-max-28-c4.json、studio-full-verify-v2fix2-max-28-c4.json、fix-a05.py（批次共用）。

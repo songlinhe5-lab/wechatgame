@@ -33,8 +33,11 @@ CFG = {
                t={"#FFD23F": .30, "#33333D": .34, "#FDF6E9": .30, "#E84C3D": .06}),
     "P3": dict(d="A05-P03-ladybug", suf="v1", cols=32, rows=32, colors=5, sym=True,
                t={"#E84C3D": .32, "#33333D": .16, "#3FBF6B": .32, "#FDF6E9": .06, "#FFD23F": .14}),
-    "P4": dict(d="A05-P04-dragonfly", suf="v2", cols=28, rows=28, colors=4, sym=True,
+    "P4": dict(d="A05-P04-dragonfly", suf="v2fix1", out_suf="v2fix2", cols=28, rows=28, colors=4, sym=True,
                protect=[(14, 17, 2, 7)],
+               # 2026-11-29 用户令「炭黑再压、翅面更透白」：把两侧翅内黑带最外一列（x=9 / x=18）
+               # 改奶白，黑只留贴胸一侧的细带 + 眼瞳/胸节/尾尖；0 次 Token Plan 调用。
+               whiten=[(9, y) for y in range(9, 15)] + [(18, y) for y in range(9, 15)],
                t={"#FDF6E9": .35, "#8E6FD9": .34, "#3FBF6B": .15, "#33333D": .16}),
     "P5": dict(d="A05-P05-ant", suf="v1", cols=32, rows=32, colors=5, sym=True,
                t={"#3FBF6B": .33, "#33333D": .33, "#E84C3D": .23, "#FDF6E9": .07, "#FFD23F": .04}),
@@ -300,6 +303,12 @@ def main(tag):
     for (px, py, ph) in cfg.get("post", []):
         if (px, py) in grid and ph in pal:
             grid[(px, py)] = CH[pal.index(ph)]
+    # 定点「黑→奶白」（翅面透白微调）：只对当前是炭黑的格子生效，其余格不动。
+    if cfg.get("whiten") and "#33333D" in pal and "#FDF6E9" in pal:
+        bc, wc = CH[pal.index("#33333D")], CH[pal.index("#FDF6E9")]
+        for (px, py) in cfg["whiten"]:
+            if grid.get((px, py)) == bc:
+                grid[(px, py)] = wc
     if cfg.get("trim"):
         th, tk = cfg["trim"]
         tc = CH[pal.index(th)]
@@ -332,7 +341,8 @@ def main(tag):
             y0, y1 = int(y * Hp / H), int((y + 1) * Hp / H)
             im[y0:y1, x0:x1, 3] = 0
     sNN = os.path.basename(rgba_file).split("-s")[-1].split("-")[0].split(".")[0]
-    out = os.path.join(d, f"a05p{num}-{cfg['suf']}fix1-s{sNN}-rgba.png")
+    out_suf = cfg.get("out_suf") or f"{cfg['suf']}fix1"
+    out = os.path.join(d, f"a05p{num}-{out_suf}-s{sNN}-rgba.png")
     Image.fromarray(im, "RGBA").save(out)
     hx = {pal[CH.index(c)]: cnt[c] for c in cnt}
     print(f"{tag} N {N0}->{N} D={len(cnt)}colors")

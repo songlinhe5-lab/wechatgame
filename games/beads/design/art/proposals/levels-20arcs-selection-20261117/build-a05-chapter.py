@@ -18,7 +18,7 @@ JOBS = [  # (dir, response, uid, id, name)
     ("A05-P01-butterfly", "studio-full-response-v1fix1-max-24-c4.json", "L00048", 46, "蝴蝶"),
     ("A05-P02-bee", "studio-full-response-v1fix1-max-32-c4.json", "L00049", 47, "蜜蜂"),
     ("A05-P03-ladybug", "studio-full-response-v1fix1-max-32-c5.json", "L00050", 48, "瓢虫"),
-    ("A05-P04-dragonfly", "studio-full-response-v2fix1-max-28-c4.json", "L00051", 49, "蜻蜓"),
+    ("A05-P04-dragonfly", "studio-full-response-v2fix2-max-28-c4.json", "L00051", 49, "蜻蜓"),
     ("A05-P05-ant", "studio-full-response-v1fix1-max-32-c5.json", "L00052", 50, "蚂蚁"),
     ("A05-P06-snail", "studio-full-response-v1cfix1-max-32-c7.json", "L00053", 51, "蜗牛"),
     ("A05-P07-firefly", "studio-full-response-v2fix1-max-32-c5.json", "L00054", 52, "萤火虫"),
