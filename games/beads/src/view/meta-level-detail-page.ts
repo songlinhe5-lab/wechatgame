@@ -14,7 +14,7 @@ import { BEAD_GAP, DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETA
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { POWERUP_LABELS } from '../systems/powerups.js';
 import { type BeadsPalette, withAlpha } from './palette.js';
-import { UI_FONT, formatTime } from './ui-theme.js';
+import { UI_FONT } from './ui-theme.js';
 import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, drawCloseInset, drawModalPlate, isPressed, label, menuBitmapReady } from './meta-widgets.js';
 import { drawButton } from './ui-widgets.js';
@@ -36,6 +36,8 @@ const SHOWCASE_DY = dyBottom(GEO.showcase.yDown, GEO.showcase.h);
 const THUMB_DY = dyBottom(GEO.thumb.yDown, GEO.thumb.h); // 405
 const STARS_DY = dyBottom(GEO.stars.yDown, GEO.stars.h); // 292
 const TIME_DY = dyCenter(GEO.time.cyDown); // 300
+/** `[WXG-T-1135]` 难度标签与时限同一行（GEO.difficulty.cyDown = 889 ⇒ 同为 300）。 */
+const DIFF_DY = dyCenter(GEO.difficulty.cyDown);
 const ITEMS_DY = dyBottom(GEO.items.yDown, GEO.items.size); // 214
 const START_DY = dyBottom(GEO.start.yDown, GEO.start.h); // 29
 const CLOSE_DY = dyCenter(GEO.close.cyDown); // 1006（y_up 中心 1130）
@@ -160,8 +162,19 @@ export function drawLevelDetailPage(
         });
     }
 
-    // 时限：稿 14px（低于可读地板）⇒ 取 22 档；按稿左缘锚（x=482），⛔ 居中会压第三枚星。
-    builder.text(plate.x + (GEO.time.x - GEO.plate.x), plate.y + TIME_DY, `时限：${formatTime(level.time)}`, {
+    // `[WXG-T-1135]` 双标签左段：难度 = 色数档（shell 投影）；缺省不画，⛔ 视图不猜。
+    if (data.detailTierLabel) {
+        builder.text(plate.x + (GEO.difficulty.x - GEO.plate.x), plate.y + DIFF_DY, `难度：${data.detailTierLabel}`, {
+            fill: palette.plateTitleInk,
+            font: UI_FONT.cell,
+            align: 'left',
+            baseline: 'middle',
+        });
+    }
+
+    // `[WXG-T-1135]` 双标签右段：工作量 = 约时长（`time` 取整到分钟）；按稿左缘锚 x=482，⛔ 居中会压第三枚星。
+    const minutes = Math.max(1, Math.round(level.time / 60));
+    builder.text(plate.x + (GEO.time.x - GEO.plate.x), plate.y + TIME_DY, `约 ${minutes} 分钟`, {
         fill: palette.plateTitleInk,
         font: UI_FONT.cell,
         align: 'left',

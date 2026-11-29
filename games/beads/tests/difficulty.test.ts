@@ -211,37 +211,38 @@ describe('EP12-S5 · §7 守卫', () => {
 });
 
 // ── WXG-T-1060 双口径四档（用户 2026-11-26 裁定）────────────────────────────
-// 新口径（A03 起）：D = C + N ÷ 250，档界 [6, 8, 10) ⇒ 0/1/2/3；G 修正不参与。
-// 旧口径（LEGACY_UIDS 存量 27 关冻结）：N 150/300/700 + C≥6 + G(12) ±1。
-describe('双口径四档 · 新口径 D = C + N/250（A03 起）', () => {
+// D 公式（A02–A05）：D = C + N ÷ 250，档界 [6, 8, 10) ⇒ 0/1/2/3；G 修正不参与。
+// 旧口径（LEGACY_UIDS 存量 18 关冻结）：N 150/300/700 + C≥6 + G(12) ±1。
+describe('双口径四档 · D = C + N/250（A02–A05）', () => {
     it('D 跨 6/8/10 边界时 tier 依次为 0/1/2/3（单色合成盘）', () => {
-        const tierOf = (n: number) => difficultyOf({ pattern: ['1'.repeat(n)] }).tier;
+        const tierOf = (n: number) => difficultyOf({ uid: 'L00030', pattern: ['1'.repeat(n)] }).tier;
         expect([100, 1250, 1750, 2250].map(tierOf)).toEqual([0, 1, 2, 3]);
     });
 
     it('四档标签对外可读：tier 与中文 label 一一对应', () => {
         const labels = [100, 1250, 1750, 2250].map(
-            (n) => difficultyOf({ pattern: ['1'.repeat(n)] }).label,
+            (n) => difficultyOf({ uid: 'L00030', pattern: ['1'.repeat(n)] }).label,
         );
         expect(labels).toEqual(['简单', '中等', '难', '超难']);
     });
 
     it('10 色起步即超难（用户 2026-11-26「超难起码 10～12 色」）', () => {
-        const tenColors = difficultyOf({ pattern: ['123456789A' + '1'.repeat(40)] });
+        const tenColors = difficultyOf({ uid: 'L00030', pattern: ['123456789A' + '1'.repeat(40)] });
         expect(tenColors.c).toBe(10);
         expect(tenColors.tier).toBe(3);
     });
 
     it('珠数补偿色数：同 C=8 下 N 100→600 由「难」升「超难」（每 250 珠≈1 色）', () => {
-        const small = difficultyOf({ pattern: ['12345678' + '1'.repeat(92)] });
-        const big = difficultyOf({ pattern: ['12345678' + '1'.repeat(592)] });
+        const small = difficultyOf({ uid: 'L00030', pattern: ['12345678' + '1'.repeat(92)] });
+        const big = difficultyOf({ uid: 'L00030', pattern: ['12345678' + '1'.repeat(592)] });
         expect([small.c, big.c]).toEqual([8, 8]);
         expect([small.tier, big.tier]).toEqual([2, 3]);
     });
 
-    it('G(12) 不参与新口径：碎块盘与整块盘同档（±1 修正仅 legacy 保留）', () => {
-        const plain = difficultyOf({ pattern: ['1'.repeat(100)] });
+    it('G(12) 不参与 D 公式：碎块盘与整块盘同档（±1 修正仅 legacy 保留）', () => {
+        const plain = difficultyOf({ uid: 'L00030', pattern: ['1'.repeat(100)] });
         const fragmented = difficultyOf({
+            uid: 'L00030',
             pattern: ['12'.repeat(50)],
             misplaced: ['21'.repeat(50)],
         });
@@ -292,6 +293,14 @@ describe('色数硬定档 · A06 起', () => {
 
     it('A05 及以前仍走 D 公式（不追溯）：L00056 的 6 色大珠数仍为超难', () => {
         expect(difficultyOf({ uid: 'L00056', pattern: pat(6, 1100) }).tier).toBe(3);
+    });
+
+    it('缺省 uid 的合成盘走色数档（不再落 D）：4 色大珠数仍为简单', () => {
+        expect(difficultyOf({ pattern: pat(4, 800) }).tier).toBe(0);
+    });
+
+    it('A03 起点 L00030 仍走 D 公式', () => {
+        expect(difficultyOf({ uid: 'L00030', pattern: pat(6, 1100) }).tier).toBe(3);
     });
 });
 

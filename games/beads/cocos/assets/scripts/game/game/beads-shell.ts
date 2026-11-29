@@ -65,8 +65,9 @@ import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../s
 import { BeadsGame, type BeadsGameOptions } from './beads-game';
 import { LEVELS } from '../config/levels';
 import type { BeadsLevelRaw } from '../config/levels-data';
-// 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序 ⇒ 移除 difficultyOf 依赖
-// （DI 真源仍住 difficulty.ts，供门禁⑥/分带用）。
+// 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
+// `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
+import { difficultyOf } from './difficulty';
 import { MetaState } from './meta-state';
 import {
     buildMetaModal,
@@ -365,6 +366,8 @@ export class BeadsShell implements Game {
         detailLevel: undefined as BeadsLevelRaw | undefined,
         /** `[WXG-T-602]` 详情副标题用大关名（`pick-level` 时按 `ARCS[levelsArc].title` 投影）。 */
         detailChapterTitle: undefined as string | undefined,
+        /** `[WXG-T-1135]` 详情双标签的难度文案（`difficultyOf().label`，色数口径）。 */
+        detailTierLabel: undefined as string | undefined,
         /** 三道具可用数（熨/筛/扫；shell 从免费额度三布尔派生，预分配 8 档常量表）。 */
         powerupStocks: POWERUP_STOCKS_TABLES[0] as readonly number[],
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
@@ -1164,6 +1167,10 @@ export class BeadsShell implements Game {
                 this._viewData.detailLevel = this._wallBaseLevels[levelIdx];
                 // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
                 this._viewData.detailChapterTitle = ARCS[this._phase.levelsArc]?.title;
+                // `[WXG-T-1135]` 双标签：难度只取 `difficultyOf().label`（色数口径），视图不自查关表。
+                this._viewData.detailTierLabel = this._viewData.detailLevel
+                    ? difficultyOf(this._viewData.detailLevel).label
+                    : undefined;
                 this._phase.openModal('level-detail');
                 this._emitOverlay(true);
                 return true;
@@ -1300,6 +1307,7 @@ export class BeadsShell implements Game {
         this._viewData.detailLevelIndex = -1;
         this._viewData.detailLevel = undefined;
         this._viewData.detailChapterTitle = undefined;
+        this._viewData.detailTierLabel = undefined;
     }
 
     /** `[ux v1.57]` 清装扮馆二次确认态。 */

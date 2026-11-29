@@ -40,6 +40,9 @@ export const LEVEL_DETAIL_GEO = {
   thumbFit: { w: 360, h: 340 },
   /** 星级行（`147:36`，3×58×60 @279,858，净距 9）。 */
   stars: { x: 279, yDown: 858, size: 58, h: 60, gap: 9, count: 3 },
+  /** `[WXG-T-1135]` 难度标签（双标签左段）：与星级 / 时限同一行，左锚 x=160、中线 yDown 889。
+   *  文案 `难度：<label>`；shell 未投影 `detailTierLabel` 时不画（⛔ 视图自查关表）。 */
+  difficulty: { x: 160, cyDown: 889 },
   /** 时限（`145:36`，80×17 @482,880 ⇒ 中心 888.5；稿 14px 低于可读地板，实现取 `UI_FONT.cell`）。
    *  左对齐锚 x=482：稿面字号只 14，22 档字宽会越过 80 槽，居中会压到第三枚星 ⇒ 用左缘锚。 */
   time: { x: 482, cyDown: 889 },

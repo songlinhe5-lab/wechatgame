@@ -240,6 +240,11 @@ export interface MetaViewData {
      * 缺省 ⇒ 视图只显「第 N 关」。shell 打开详情时投影，视图 ⛔ 自查关表（L5）。
      */
     readonly detailChapterTitle?: string;
+    /**
+     * `[WXG-T-1135]` 详情「双标签」的难度文案（`difficultyOf(level).label`，色数口径）；
+     * shell 打开详情时投影，视图 ⛔ 自查关表（L5）。缺省 ⇒ 不画难度标签。
+     */
+    readonly detailTierLabel?: string;
     readonly detailLevelIndex?: number;
     readonly detailLevel?: BeadsLevelRaw;
     readonly powerupStocks?: readonly number[];

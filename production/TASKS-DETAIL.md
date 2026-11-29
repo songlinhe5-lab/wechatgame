@@ -14144,10 +14144,15 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **结果（规格）**：
 - `level-detail-spec.md` v1.1 新增 §13：口径（`difficultyOf().label` + `detailLevel.time`）、版式（难度标签左锚 x=160、星组 279..471、时长 x=482 同排）、数据契约（新增 shell 投影 `detailTierLabel`，视图不 import `difficultyOf`）、验收 5 条、偏差（不再显示精确 `时限：mm:ss`，改 `约 X 分钟`）。
-- `level-difficulty.md` §10.8：记录双标签裁定与理由（N 已在 `time = taps × SEC_PER_TAP_BY_TIER[tier]` 计过一次，再升档 = 重复计价；加法兑换无界，A03–A05 27 关中 15 关破色数下限）；引擎兜底（无 uid 合成盘走色数档、A03–A05 uid `L00030`–`L00056` 冻 D）留待落码批。
+- `level-difficulty.md` §10.8：记录双标签裁定与理由（N 已在 `time = taps × SEC_PER_TAP_BY_TIER[tier]` 计过一次，再升档 = 重复计价；加法兑换无界，A02–A05 36 关中 23 关不满足色数下限）；引擎兜底（无 uid 合成盘走色数档、A02–A05 uid `L00021`–`L00056` 冻 D）留待落码批。
 - 未改代码；`pnpm run check:links` OK。
 
-**下一步（落码批）**：`difficultyOf` 兜底改道 + `MetaViewData.detailTierLabel` 投影 + 详情页三件同排 + `tests/meta-level-detail.test.ts` 门。
+### 落码与验证（2026-11-29）
+
+- 引擎：`difficultyOf` 第三口径拆 `dFormula`（A02–A05，uid `L00021`–`L00056`）与色数档（A06 起 + 缺省 uid）；新增 `D_FORMULA_MIN_UID`。A02 章末 boss 仍保持超难。
+- 详情页：`LEVEL_DETAIL_GEO.difficulty`（x=160 / cyDown=889）+ `MetaViewData.detailTierLabel`（shell 投影 `difficultyOf().label`，视图不 import）；时限文案改 `约 N 分钟`。
+- 测试：`difficulty.test.ts` 新增缺省 uid 走色数档、L00030 仍走 D 两例；`meta-level-detail.test.ts` 改难度/约时长断言；定向 34/34 绿，`levels:check` / `framework:sync:check` OK。
+- 全量 `verify`：21 PASS / 0 WARN / 2 SKIP / 1 FAIL；唯一 FAIL = `check:arch` 命中远端 WXG-T-363 的 `skins-content.ts` 硬编码色（非本单；用户令不动 skins）。
 
 **证据**：`games/beads/design/ux/level-detail-spec.md §13`、`games/beads/design/art/proposals/ui-style-redesign/level-difficulty.md §10.8`。
 

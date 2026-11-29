@@ -9,7 +9,7 @@
 
 | Task ID | 名称 | 负责 | 状态 | 产出 |
 |---|---|---|---|---|
-| WXG-T-1135 | 详情页双标签：难度=色数、工作量=时长 | 主理人(Trae CN)·设计轨 | 🚧 **规格完成 / 待落码 2026-11-29**：仅改文档，未动代码 | `games/beads/design/ux/level-detail-spec.md §13`、`level-difficulty.md §10.8`；见详情 |
+| WXG-T-1135 | 详情页双标签：难度=色数、工作量=时长 | 主理人(Trae CN)·设计轨 | ✅ **完成 2026-11-29**：引擎兜底改色数档（A02–A05 冻 D）+ 详情页难度/约时长同排；定向 34 例绿 | `level-detail-spec.md §13`、`difficulty.ts`、`meta-level-detail-page.ts`；见详情 |
 | WXG-T-1134 | A06 甜品屋九关生图与建章＋档位色数硬定档 | 主理人(Trae CN)·美术轨 | ✅ **完成 2026-11-29**：九关达标 + 建章 + 引擎口径；`verify` 22 PASS / 0 WARN / 2 SKIP / 0 FAIL | `games/beads/design/levels/chapters/A06.json`、`singles/L00057-65.json`；见详情 |
 | WXG-T-1133 | A05 虫虫园九关关卡设计与建章 | 主理人(Trae CN)·美术轨 | ✅ **完成 2026-11-29**：九关达标 + 建章 + 文档；`verify` 22 PASS / 2 SKIP / 0 FAIL | `games/beads/design/levels/chapters/A05.json`、`singles/L00048-56.json`；见详情 |
 | WXG-T-1132 | A04 飞羽集九关关卡设计与建章 | 主理人(Trae CN)·美术轨 | ✅ **完成 2026-11-29**：九关达标 + 建章 + 文档；`verify` 19/24（3 项环境失败） | `games/beads/design/levels/chapters/A04.json`、`singles/L00039-47.json`；见详情 |

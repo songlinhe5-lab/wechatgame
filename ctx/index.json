@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "cd5126e2b7f298fcf404e4b28f15d205799ff5e714213bee3cedf77a30b93665",
+      "sha256": "7fe84200fb794899e56829f07c67b5e82d429dd674501fc6c353bf8aeeb1380a",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 459368 14207 normal",
+          "summary": "1 production/TASKS-DETAIL.md 459558 14212 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "6d5b77286c5d65af36724c4f7e6636c9332971fa827bfea5e1fcff722d616751",
+      "sha256": "37972d4007e2c0257ddc79375d50904f6cb9e267909b36df5f43de0072c034fb",
       "tier": "normal",
       "sections": [
         {
@@ -761,7 +761,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 436 行 / 135826 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 436 行 / 135841 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1080,12 +1080,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14207 行 / 459368 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14212 行 / 459558 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14208 · §WXG-T-1124=13931+25 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14213 · §WXG-T-1124=13931+25 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -19633,9 +19633,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/ui-style-redesign/level-difficulty.md",
-      "tokens": 19403,
+      "tokens": 19424,
       "lines": 524,
-      "sha256": "7782652702c594c2e15d9f7677e789e3260934e24c0d8aff814705490045c5d9",
+      "sha256": "5acc08c578e31b2015415db19f1b30e9a01c53a3c7b76984b9c35aa9384cb08b",
       "tier": "normal",
       "sections": [
         {
@@ -19643,7 +19643,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 525,
-          "tokens": 19384,
+          "tokens": 19405,
           "summary": "角色：文策渊（设计策略）· 接 WXG-T-265；配套 menu-architecture.md（陈列序与类别阈值均消",
           "keywords": [
             "WXG",
@@ -20037,7 +20037,7 @@
           "level": 2,
           "startLine": 342,
           "endLine": 525,
-          "tokens": 7471,
+          "tokens": 7492,
           "summary": "1 §4.0（新增） Q6 双轨裁定：门禁=契约（只锁单调）· 生成器=默认实现（等差，可配可替换）+ 三条理由 A-1",
           "keywords": [
             "§10.1",
@@ -20195,7 +20195,7 @@
           "level": 3,
           "startLine": 513,
           "endLine": 525,
-          "tokens": 385,
+          "tokens": 406,
           "summary": "用户裁定：「双标签」——档位只由色数定（认知难度），第二维用「约时长」表达工作量；展示落点 = 关卡详情页（level-",
           "keywords": [
             "WXG",
@@ -78614,17 +78614,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 459368,
-      "lines": 14207,
-      "sha256": "47bc9d030ed139e9d74b26b7a66fcfbcdc866f291bd703aed755844096de8feb",
+      "tokens": 459558,
+      "lines": 14212,
+      "sha256": "5d0f62d3c0cfa2134e94852e53ad5df1696cd48d05e74ab1ee378e8f6cb52f15",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14208,
-          "tokens": 459351,
+          "endLine": 14213,
+          "tokens": 459542,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -97620,18 +97620,34 @@
           "anchor": "§WXG-T-1135",
           "level": 2,
           "startLine": 14139,
-          "endLine": 14155,
-          "tokens": 427,
+          "endLine": 14160,
+          "tokens": 617,
           "summary": "名称：详情页双标签：难度 = 色数、工作量 = 时长",
           "keywords": [
             "WXG"
           ]
         },
         {
+          "anchor": "§落码与验证（2026-11-29）",
+          "level": 3,
+          "startLine": 14150,
+          "endLine": 14160,
+          "tokens": 266,
+          "summary": "引擎：difficultyOf 第三口径拆 dFormula（A02–A05，uid L00021–L00056）与色数",
+          "keywords": [
+            "difficultyOf",
+            "dFormula",
+            "A02",
+            "A05",
+            "uid",
+            "L00021"
+          ]
+        },
+        {
           "anchor": "§WXG-T-1134",
           "level": 2,
-          "startLine": 14156,
-          "endLine": 14174,
+          "startLine": 14161,
+          "endLine": 14179,
           "tokens": 954,
           "summary": "名称：A06 甜品屋九关生图与建章（L00057–L00065）＋ 档位改「色数硬定档」",
           "keywords": [
@@ -97644,8 +97660,8 @@
         {
           "anchor": "§WXG-T-1133",
           "level": 2,
-          "startLine": 14175,
-          "endLine": 14193,
+          "startLine": 14180,
+          "endLine": 14198,
           "tokens": 934,
           "summary": "名称：A05 虫虫园九关关卡设计与建章（L00048–L00056）",
           "keywords": [
@@ -97658,8 +97674,8 @@
         {
           "anchor": "§WXG-T-1132",
           "level": 2,
-          "startLine": 14194,
-          "endLine": 14208,
+          "startLine": 14199,
+          "endLine": 14213,
           "tokens": 469,
           "summary": "名称：A04 飞羽集九关关卡设计与建章（L00039–L00047）",
           "keywords": [
@@ -97673,9 +97689,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 135826,
+      "tokens": 135841,
       "lines": 436,
-      "sha256": "db39a14a6a7068ec6f8e0a4db1da80352c5ea9cf9a72f270cbae17a8a531afa2",
+      "sha256": "eaa754aa2db30e4884e5f277f28d2d434eb1050b4ffd9c9b9276afebdea24d5e",
       "tier": "hot",
       "sections": [
         {
@@ -97683,7 +97699,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 437,
-          "tokens": 135817,
+          "tokens": 135832,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

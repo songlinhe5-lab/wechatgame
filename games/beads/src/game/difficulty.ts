@@ -25,8 +25,8 @@ export interface DifficultyLevel {
     /**
      * 关卡身份（manifest uid）。三口径分流：
      * - 命中 `DIFFICULTY_TIERS.LEGACY_UIDS` 的存量关 ⇒ 旧档口径（N 150/300/700 + C≥6 + G 修正）；
-     * - uid ≥ `DIFFICULTY_TIERS.COLOR_TIER_MIN_UID`（A06 起）⇒ 色数硬定档（4–5/6–8/9–12/13–16）；
-     * - 其余（A03–A05 与缺省 uid 的合成盘）⇒ 新口径 D 公式（WXG-T-1060）。
+     * - A02–A05（`D_FORMULA_MIN_UID` ≤ uid < `COLOR_TIER_MIN_UID`）⇒ D 公式（WXG-T-1060，不追溯）；
+     * - 其余（A06 起与缺省 uid 的合成盘）⇒ 色数硬定档（4–5/6–8/9–12/13–16）。
      */
     readonly uid?: string;
     readonly pattern: readonly string[];
@@ -100,11 +100,11 @@ const gAt = (sizes: readonly number[], t: number): number =>
 /**
  * 三口径四档（WXG-T-1060 / 用户 2026-11-29 色数下限裁定）：
  *
- * - **色数硬定档（A06 起，uid ≥ COLOR_TIER_MIN_UID）**：档位只由 C 落在哪个区间决定 ——
+ * - **色数硬定档（A06 起与缺省 uid）**：档位只由 C 落在哪个区间决定 ——
  *   简 4–5 / 中 6–8 / 难 9–12 / 超 13–16；N 不参与定档（只决定时长与同档内排序）。
- * - **新口径（A03–A05）**：`D = C + N ÷ 250` ⇒ 档界 `[6, 8, 10)` = 简单/中等/难/超难。
- *   语义 = 「难度和颜色数要有对应」——10–12 色起步即超难；珠数可补偿色数（每 250 珠≈1 色）。
- *   ⛔ 新口径不参与 G 修正（G 只留作主键末位消歧与史证读数）。
+ * - **D 公式（A02–A05，uid ∈ [D_FORMULA_MIN_UID, COLOR_TIER_MIN_UID)）**：`D = C + N ÷ 250`
+ *   ⇒ 档界 `[6, 8, 10)` = 简单/中等/难/超难；珠数可补偿色数（每 250 珠≈1 色）。
+ *   ⛔ D 公式不参与 G 修正（G 只留作主键末位消歧与史证读数）。
  * - **旧口径（存量冻结）**：仅 `DIFFICULTY_TIERS.LEGACY_UIDS`（2026-11-26 已落库 27 关）命中时生效 =
  *   N 档 150/300/700 + C≥6 升一档 + G(12) 一次性升降档。A01/A02 已验收档位零扰动。
  *
@@ -137,8 +137,10 @@ export function difficultyOf(level: DifficultyLevel): DifficultyResult {
     const g: [number, number, number] = [gAt(sizes, t[0]), gAt(sizes, t[1]), gAt(sizes, t[2])];
 
     const legacy = level.uid !== undefined && DIFFICULTY_TIERS.LEGACY_UIDS.includes(level.uid);
-    const colorTier = !legacy && level.uid !== undefined
-        && level.uid >= DIFFICULTY_TIERS.COLOR_TIER_MIN_UID;
+    // `[WXG-T-1135]` A02–A05 冻在 D 公式；缺省 uid 的合成盘改走色数档（不再落 D）。
+    const dFormula = !legacy && level.uid !== undefined
+        && level.uid >= DIFFICULTY_TIERS.D_FORMULA_MIN_UID
+        && level.uid < DIFFICULTY_TIERS.COLOR_TIER_MIN_UID;
     let tier: number;
     if (legacy) {
         // ── 旧口径（仅 LEGACY_UIDS 冻结档）：N 档 150/300/700 + C≥6 升档 + G(12) 修正 ──
@@ -153,16 +155,16 @@ export function difficultyOf(level: DifficultyLevel): DifficultyResult {
             if (ratio > DIFFICULTY_TIERS.G_PROMOTE_RATIO) tier += 1;
             else if (ratio < DIFFICULTY_TIERS.G_DEMOTE_RATIO) tier -= 1;
         }
-    } else if (colorTier) {
-        // ── 色数硬定档（A06 起，用户 2026-11-29）：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16 ──
-        const [m1, m2, m3] = DIFFICULTY_TIERS.COLOR_TIER_MAX_C;
-        tier = c <= m1 ? 0 : c <= m2 ? 1 : c <= m3 ? 2 : 3;
-    } else {
-        // ── 新口径（A03–A05，WXG-T-1060）：D = C + N ÷ 250 ⇒ 珠数与色数可互相补偿 ──
+    } else if (dFormula) {
+        // ── D 公式（A03–A05，WXG-T-1060）：D = C + N ÷ 250 ⇒ 珠数与色数可互相补偿 ──
         // 用户 2026-11-26：「超难起码也要到 10～12 色……珠数在档位上限可适当降色数」。
         const d = c + n / DIFFICULTY_TIERS.D_N_PER_COLOR;
         const [b1, b2, b3] = DIFFICULTY_TIERS.D_TIER_BOUNDS;
         tier = d < b1 ? 0 : d < b2 ? 1 : d < b3 ? 2 : 3;
+    } else {
+        // ── 色数硬定档（A06 起与缺省 uid，用户 2026-11-29）：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16 ──
+        const [m1, m2, m3] = DIFFICULTY_TIERS.COLOR_TIER_MAX_C;
+        tier = c <= m1 ? 0 : c <= m2 ? 1 : c <= m3 ? 2 : 3;
     }
     tier = Math.min(DIFFICULTY_TIERS.TIER_MAX, Math.max(0, tier));
 

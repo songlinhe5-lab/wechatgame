@@ -264,9 +264,13 @@ export const DIFFICULTY_TIERS = Object.freeze({
    * 定档规则：简 4–5 色 / 中 6–8 色 / 难 9–12 色 / 超 13–16 色（16 = `BEAD_COLOR_MAX`）；
    * 档位**只由色数落在哪个区间决定**，珠数 N 不参与定档（N 只决定时长与同档内排序）。
    *
-   * 生效范围：uid ≥ 本阈值（A06 `L00057` 起）且不在 `LEGACY_UIDS`；A03–A05 仍走 `D` 公式、
+   * 生效范围：uid ≥ 本阈值（A06 `L00057` 起）且不在 `LEGACY_UIDS`；A02–A05 仍走 `D` 公式、
    * 不追溯（否则 A05 6 色 boss 会从超难掉档，与已验收章冲突）。
    */
+  /** `[WXG-T-1135]` A02–A05 存量关的 uid 起点（含）：这段仍走 D 公式、不追溯
+   *  （A01 走 `LEGACY_UIDS` 旧档；A02 已于 2026-11-28 改走 D）；上界 = `COLOR_TIER_MIN_UID`（开区间），
+   *  缺省 uid 的合成盘不再落 D。 */
+  D_FORMULA_MIN_UID: 'L00021',
   COLOR_TIER_MIN_UID: 'L00057',
   /** 色数档上界：C≤5 简单 / ≤8 中等 / ≤12 难 / ≥13 超难。 */
   COLOR_TIER_MAX_C: [5, 8, 12],
