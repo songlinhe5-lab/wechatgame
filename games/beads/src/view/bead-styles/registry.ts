@@ -19,9 +19,12 @@
  * ⛔ 未注册风格**不得预留 styleId**（`16`/`19` 已移出池、`06` 只出池条件，epics Out of Scope）；
  *   注册数 ≤ 1 ⇒ 设置钮不呈现（S9 §8-19）。
  *
- * **注册序 = 池序 = `bead-visual-style-spec §12.6` 入选池表的行序**（正本行序为
- * 四棱 → `18` → `16` → `13` → `06` → `19`，剔除已移出/未出池者 ⇒ 实际注册序
- * **四棱 → `18` → `13`**）。注册序即设置钮循环序（S9 §8-15「注册序」真源）⇒ ⛔ 随手append。
+ * **2026-11-29 池收敛（用户令）**：可选池 = `facet-4 / matte / jelly / pearl` 四款
+ * （`lineart-18` / `dual-tone-13` / `handdrawn` / `diagonal-facet` 退为**池外参考实现**：
+ * 绘制器仍在本文件 `STYLE_BY_ID` 内、供历史契约测试与差分对照直接引用，
+ * ⛔ 不进 `REGISTRY`/设置循环/门禁审计；存档命中旧 id ⇒ `styleById` 返 undefined ⇒ 渲染侧回落默认档）。
+ *
+ * **注册序 = 池序**（S9 §8-15 设置钮循环序真源）⇒ ⛔ 随手 append。
  * 两条结构性约束另钉住「四棱必须居首」：① `DEFAULT_BEAD_STYLE` 直引注册项本身；
  * ② 门禁脚本 `--probe-argmax`（TC-STY-10 臂 B）取 `registeredStyles()[0]` 作探针对象。
  *
@@ -89,8 +92,6 @@ const REGISTRY: readonly BeadStyle[] = Object.freeze(registeredStyleIds().map((i
     return style;
 }));
 
-const BY_ID: ReadonlyMap<string, BeadStyle> = new Map(REGISTRY.map((s) => [s.id, s]));
-
 /**
  * **默认风格 = 四棱**（§12.9 步 3 转正；S5 设置两钮 + 存档落地前玩家不可改）。
  * 直接引用注册项本身（不查表）⇒ 不存在「默认档掉出池而渲染链静默回退」的形态；
@@ -102,7 +103,12 @@ export function registeredStyles(): readonly BeadStyle[] {
     return REGISTRY;
 }
 
-/** 按 id 取风格；未注册 ⇒ undefined（调用方负责降级，⛔ 不得静默回退他档）。 */
+/**
+ * 按 id 取**绘制器**（含池外参考实现：`lineart-18`/`dual-tone-13`/`handdrawn`/`diagonal-facet`）。
+ * ⚠ 2026-11-29 池收敛后语义拆分：**可选池**由 `isRegisteredStyleId()` / `registeredStyles()` 判，
+ * 本函数只负责「这个 id 有没有绘制器」（缩略图/历史契约/差分对照直接按 id 取用，同 `legacy-ten`
+ * 的 registry 外通道判例）；未知 id ⇒ undefined（调用方回落默认档）。
+ */
 export function styleById(id: string): BeadStyle | undefined {
-    return BY_ID.get(id);
+    return STYLE_BY_ID.get(id);
 }

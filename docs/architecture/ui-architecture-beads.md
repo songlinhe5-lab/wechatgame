@@ -144,6 +144,7 @@ games/beads/src/ui/
 | P0 准备 | UI-00 ✅ | 让他会话在途改动落地。**已完成（2026-10-20 核实）**：四文件已随 `bd964a0` 入库、工作区干净 | S | — | 相关文件工作区干净 ✔ | 用户 |
 | | UI-01 ✅ | 评审并裁定 ADR-0032 §5 的 D1–D5，ADR 状态改 Accepted（2026-10-20 已 Accepted） | S | — | ADR 头部状态更新 | 工程负责人 |
 | | UI-02 ✅ | 建金样本：每界面 × 关键状态抓取现行 RenderModel 指令序列（2026-10-20 随 WXG-T-298 落：`tests/ui-golden-{scenes,capture,test}.ts` + 十态封箱夹具；复取可重复、只读对拍进全量） | M | UI-00 | 覆盖十个单元；对拍工具可重复运行 | 质量负责人 |
+| | UI-02 补登 | **视觉变更登记（2026-11-29，用户令「珠面可选池换成 facet-4 / matte / jelly / pearl」）**：池由 8 款收敛为 4 款，设置钮循环文案与各界面「当前珠面」读数随之变化 ⇒ `main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` 五态指令总数各 −8（1570→1562 / 4877→4869 / 4877→4869 / 1623→1615 / 其余同），其余六态 sha 逐字未变；按 `tests/ui-golden-capture.ts` 在可复现锚重抓，⛔ 未手改夹具 | S | UI-02 | 五态重抓后全绿、其余态 sha 不变 | 质量负责人 |
 | P1 机制层 | UI-10 ✅ | Navigator（基于 SceneStack，页 / 弹窗类型、输入屏障、可见集） | M | UI-01 | 单测覆盖 push / pop / replace / reset 与屏障 | 工程负责人 |
 | | UI-11 ✅ | ModalLifecycle（四态 + 进度，`dt` 驱动） | S | UI-01 | 单测覆盖开合与中途反转 | 工程负责人 |
 | | UI-12 ✅ | PressTracker，对照 `input-control` v2.13 判据 | S | UI-01 | 单测覆盖移出取消、同帧即时点击 | 工程负责人 |

@@ -244,13 +244,16 @@ describe('EP12-S8 ② normalizeSettings skinId：缺字段 / 非字符串 / 未�
     const LEGAL_BUT_UNREGISTERED = 'porcelain-white-not-registered';
 
     it('四构造各回落默认肤，其余字段无损（不弃整档）', () => {
-        const base = normalizeSettings({ beadStyle: 'lineart-18', beadSize: 'small', vibrate: true, debugInfo: true });
+        // `beadStyle` 取**池内非默认档**（2026-11-29 池收敛后 lineart-18 已出池，
+        // 未注册 id 会被 normalizeSettings 降级 ⇒ 不再适合充当「其余字段无损」的对照）。
+        const KEEP_STYLE = 'matte';
+        const base = normalizeSettings({ beadStyle: KEEP_STYLE, beadSize: 'small', vibrate: true, debugInfo: true });
         expect(base.skinId).toBe(DEFAULT_SKIN_ID); // 阳性基线：合法档缺 skinId 字段 ⇒ 默认肤
         // ① 缺字段（上例已覆盖）② 类型错：
         for (const bad of [42, null, true, {}, [], ['warm-paper']]) {
-            const s = normalizeSettings({ skinId: bad, beadStyle: 'lineart-18' });
+            const s = normalizeSettings({ skinId: bad, beadStyle: KEEP_STYLE });
             expect(s.skinId).toBe(DEFAULT_SKIN_ID);
-            expect(s.beadStyle).toBe('lineart-18'); // 互不牵连
+            expect(s.beadStyle).toBe(KEEP_STYLE); // 互不牵连
         }
         // ③ 合法字符串但未注册（含空串）：
         for (const bad of [LEGAL_BUT_UNREGISTERED, '']) {

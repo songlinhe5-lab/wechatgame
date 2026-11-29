@@ -54,6 +54,10 @@ import {
     withAlpha,
 } from '../src/view/palette.js';
 import { DEFAULT_BEAD_STYLE, styleById } from '../src/view/bead-styles/registry.js';
+// 2026-11-29 池收敛（facet-4 / matte / jelly / pearl）：13、18 退为池外参考实现，
+// 但仍是本文件「逐风格政策」契约的承载体 ⇒ 直接引绘制器模块，⛔ 不再要求它们可注册。
+import { DUAL_TONE_13 } from '../src/view/bead-styles/dual-tone-13.js';
+import { LINEART_18 } from '../src/view/bead-styles/lineart-18.js';
 import {
     endpointFamily,
     isRealAlphaLayer,
@@ -83,12 +87,17 @@ const baseLayers = () =>
  * 未注册 ⇒ 当场红（`toBeTruthy` + `throw`），这就是本批的**红基线**形态：
  * 断言失败 = 「风格没出池」，而不是静默跳过（K-060）。
  */
+const OUT_OF_POOL_STYLES = new Map([
+    ['dual-tone-13', DUAL_TONE_13],
+    ['lineart-18', LINEART_18],
+]);
+
 function styleLayersOf(
     id: string,
     input: Partial<BeadStyleInput> & { inks: BeadStyleInput['inks']; colorIdx: number },
 ): BeadStyleLayer[] {
-    const style = styleById(id);
-    if (!style) throw new Error(`风格 ${id} 未注册 ⇒ 本批判据无对象可跑（红基线）`);
+    const style = styleById(id) ?? OUT_OF_POOL_STYLES.get(id);
+    if (!style) throw new Error(`风格 ${id} 既未注册也非池外参考实现 ⇒ 本批判据无对象可跑（红基线）`);
     return style.beadLayers({ size: SIZE, ...input }).map((l) => ({
         ...l,
         ...(l.kind === 'polygon' ? { points: [...l.points] as typeof l.points } : {}),
@@ -867,7 +876,7 @@ describe('§K.5 十二行迁移台账（EP11-S3 四棱转正 · 逐行落点）'
         // 变异自证（K-060）四型：
         //  Ⅰ 往**禁 stroke 的风格**（dual-tone-13）塞一枚带 stroke 的 rect ⇒ 政策门必红。
         //  （注：facet-4 已于 2026-09-27 放宽 stroke ⇒ 孔描边入池）
-        const ls13 = styleById('dual-tone-13')!.beadLayers({ size: 22, colorIdx: 1, inks: DEMO_BEAD_INKS });
+        const ls13 = DUAL_TONE_13.beadLayers({ size: 22, colorIdx: 1, inks: DEMO_BEAD_INKS });
         expect(() =>
             assertKindWhitelist([...ls13, { ...ls13[0]!, stroke: BEAD_SHADOW_HEX } as BeadStyleLayer], 'dual-tone-13'),
         ).toThrow(/allowStroke=false/);

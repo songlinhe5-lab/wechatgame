@@ -55,6 +55,7 @@ import {
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { registeredStyleIds } from '../src/view/bead-styles/registry.js';
+import { tintMaskId } from '../src/view/bead-tint-mask.js';
 import { metaLayout, type MetaAction } from '../src/view/meta-view.js';
 import { levelDetailPlate } from '../src/view/meta-layout.js';
 import {
@@ -442,40 +443,24 @@ describe('TC-STY-03 · §8-16 风格 × 豆径双轴正交：各写各字段 · 
 // ───────────────────────── TC-STY-04 · S9 §8-17 + §12.2 C8（下一帧生效 · 恰一帧 · B0 不变）
 
 describe('TC-STY-04 · §8-17/C8 三段硬断言：珠体族 Δ ≠ 0 · B0 逐字段不变 · 中间帧数 = 1', () => {
-    it('① 切档前一帧与后一帧的珠体族图元集**不相等**，且差值 = 本帧珠数 × 每颗常数（Δ 线性）', () => {
-        // 差值断言（K-060）：⛔ 不以「存在某条差异」糊弄。
-        // 手法 = 同一夹具改两个不同的**本帧珠数**，断言两次的逐 kind Δ **除以本帧珠数后逐 kind 相等**
-        //       ⇒ 变化严格来自珠体族（面板/HUD/B0 的枚数与珠数无关），且不拿纸面数替代实测（C7/K-051）。
-        const measure = (fillCount: number): { d: Record<string, number>; n: number } => {
-            const { storage } = spyStorage(newStorage());
-            const harness = boot(storage, 5);
-            const game = pauseAfterFill(harness, fillCount);
-            const n = beadsDrawn(game);
-            const before = kindCount(frame(harness));
-            game.applySettingsAction('cycle-bead-style');
-            const after = kindCount(frame(harness));
-            return { d: deltas(before, after), n };
-        };
+    it('① 切档前一帧与后一帧的珠体族图元集**逐条相等**（池内四款同几何），换档承载体 = 珠面 tint mask 选择', () => {
+        // **2026-11-29 池收敛后**：可选池 = facet-4 / matte / jelly / pearl，四款共用 facet-4
+        // 矢量层集 ⇒ 矢量命令集切档后**必须逐条相等**（差异只在纹理 mask）。
+        // 判别力（K-060）：⛔ 只断言「帧相等」会漏掉「切档根本没生效」⇒ 必配 mask id 改变的正腿。
+        const { storage } = spyStorage(newStorage());
+        const harness = boot(storage, 5);
+        const game = pauseAfterFill(harness, 13);
+        expect(game.beadStyle).toBe(FIRST);
+        const before = frame(harness);
+        const maskBefore = tintMaskId('bead', 'holed', game.beadStyle);
+        expect(maskBefore).toBeTruthy(); // 阳性对照：默认档确有定稿 mask
 
-        const m13 = measure(13);
-        const m26 = measure(26);
-        expect(m13.n).toBeGreaterThan(0);
-        expect(m26.n).toBeGreaterThan(m13.n); // 两臂珠数确实不同 ⇒ 比例式有判别力
-
-        // ① 珠体族确实变了（不是「两帧全等」）。
-        expect(Object.values(m13.d).some((v) => v !== 0)).toBe(true);
-        // ① 整除性 + 每颗 Δ 一致性（两臂互推，⛔ 不断言具体数字）。
-        const kinds = new Set([...Object.keys(m13.d), ...Object.keys(m26.d)]);
-        for (const kind of kinds) {
-            const d13 = m13.d[kind] ?? 0;
-            const d26 = m26.d[kind] ?? 0;
-            // ⚠ 用 `Number.isInteger(d/n)` 而非 `d % n === 0`：JS 的 -52 % 13 得 **-0**，`toBe(0)` 会误红。
-            expect(Number.isInteger(d13 / m13.n), `kind ${kind} Δ=${d13} 不被本帧珠数 ${m13.n} 整除 ⇒ 变化不只在珠体族`).toBe(true);
-            expect(Number.isInteger(d26 / m26.n), `kind ${kind} Δ=${d26} 不被 ${m26.n} 整除`).toBe(true);
-            expect(d26 / m26.n).toBe(d13 / m13.n); // 每颗成本变化与臂无关
-        }
-        // 整帧总命令数也确实变化（⛔ 排除「只在 kind 间挪位、总量不变」的假象）。
-        expect(total(m13.d)).not.toBe(0);
+        game.applySettingsAction('cycle-bead-style');
+        expect(game.beadStyle).toBe(SECOND);
+        expect(frame(harness)).toEqual(before); // 同几何：矢量命令零变化（实测钉值）
+        const maskAfter = tintMaskId('bead', 'holed', game.beadStyle);
+        expect(maskAfter).toBeTruthy();
+        expect(maskAfter).not.toBe(maskBefore); // 换档的真实承载体 = 纹理 mask
     });
 
     it('② B0 目标色底图输出**逐字段等值**（kind/x/y/w/h/radius/fill 全列）', () => {
@@ -501,15 +486,18 @@ describe('TC-STY-04 · §8-17/C8 三段硬断言：珠体族 Δ ≠ 0 · B0 逐�
         expect(b0Tiles(harness)).toEqual(before);
     });
 
-    it('③ 中间帧数 = 1：切档后**下一帧即新档**，再下一帧不再渐变', () => {
+    it('③ 中间帧数 = 1：切档后**下一帧即新档**（mask 已换），再下一帧不再渐变', () => {
         const { storage } = spyStorage(newStorage());
         const harness = boot(storage);
         const game = pauseAfterFill(harness, 13);
 
         const f0 = frame(harness);
+        const mask0 = tintMaskId('bead', 'holed', game.beadStyle);
         game.applySettingsAction('cycle-bead-style');
+        expect(game.beadStyle).toBe(SECOND); // 下一帧即新档（⛔ 不留过渡态）
         const f1 = frame(harness); // 切档后的第一帧（下一帧）
-        expect(f1).not.toEqual(f0); // 非零帧同帧变 ⇒ 恰在此帧生效
+        expect(f1).toEqual(f0); // 同几何 ⇒ 矢量帧不变；变化在 mask（下条断言）
+        expect(tintMaskId('bead', 'holed', game.beadStyle)).not.toBe(mask0);
 
         harness.advance(1 / 60); // 再过一帧，无任何新输入
         const f2 = frame(harness);
@@ -545,7 +533,12 @@ describe('TC-STY-05 · ux §4：切档后点「继续」⇒ 出栈携新档，�
         game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).not.toBe(styleBefore);
         const framePausedNew = frame(harness);
-        expect(framePausedNew).not.toEqual(framePausedOld); // 面板内即已换肤
+        expect(framePausedNew).toEqual(framePausedOld); // 同几何 ⇒ 矢量帧不变
+        expect(game.beadStyle).toBe(SECOND);
+        // 换档在面板内即已生效：承载体 = 珠面 tint mask。
+        expect(tintMaskId('bead', 'holed', game.beadStyle)).not.toBe(
+            tintMaskId('bead', 'holed', styleBefore),
+        );
 
         const r = buttonPoint('resume');
         expect(game.tapDesign(r.x, r.y)).toBe(true);
@@ -555,14 +548,16 @@ describe('TC-STY-05 · ux §4：切档后点「继续」⇒ 出栈携新档，�
         expect(boardFilled(game)).toBe(placed); // 本局已填珠无损
         expect(game.beadStyle).not.toBe(styleBefore); // 携新档出栈
 
-        // 「新档已在画面」的可机检形式：同盘同态下，新档帧与旧档帧**逐 kind 不等**，
-        // 且旧档帧只能靠改回旧档重现（⛔ 不是拿面板帧做区域过滤那种脆弱比较）。
+        // 「新档已在画面」的可机检形式（2026-11-29 池收敛后）：四款同几何 ⇒ 矢量帧全程相等；
+        // 判别力改由「转一圈回到旧档 ⇒ mask 回到旧值；新档 mask ≠ 旧档 mask」承接（K-060 正反腿）。
+        const maskNew = tintMaskId('bead', 'holed', game.beadStyle);
         const framePlayingNew = kindCount(frame(harness));
         game.applySettingsAction('cycle-bead-style'); // 转一整圈回到旧档（测试侧改档，不动盘）
         for (let i = 0; i < IDS.length - 2; i++) game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).toBe(styleBefore);
         const framePlayingOld = kindCount(frame(harness));
-        expect(framePlayingNew).not.toEqual(framePlayingOld); // 玩法态画面已携新档（同帧换肤、无二次刷新）
+        expect(framePlayingNew).toEqual(framePlayingOld); // 同几何：玩法态画面命令一致
+        expect(maskNew).not.toBe(tintMaskId('bead', 'holed', game.beadStyle)); // 承载体确实换回来了
 
         // 棋局零写入（L5）：两次改档来回，盘与计分一字未动。
         expect(boardFilled(game)).toBe(placed);
@@ -1128,13 +1123,16 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         expect(circles(smallTray)).toBeLessThan(circles(base));
         expect(maxR(smallTray)).toBeLessThan(maxR(base));
 
-        // 正腿②（K-060）：风格档**作于**托盘 ⇒ 上一条「变」是豆径通道，不是渲染坏死。
+        // 正腿②（K-060）：风格档**作于**托盘 ⇒ 与网格珠同参（2026-11-29 池收敛后：
+        // 四款同几何 ⇒ 矢量层不变，换档承载体 = 托盘珠 tint mask；小豆档无孔 ⇒ 孔层不复活）。
         game.applySettingsAction('cycle-bead-style');
         expect(game.beadStyle).toBe(SECOND);
         const after = trayOf(frame(harness));
-        expect(after).not.toEqual(smallTray);
-        // 小豆档无孔 ⇒ 孔层不因换风格复活（与网格珠同参）。
+        expect(after).toEqual(smallTray); // 同几何：矢量层一字不动
         expect(circles(after)).toBe(0);
+        expect(tintMaskId('bead', 'holeless', SECOND)).not.toBe(
+            tintMaskId('bead', 'holeless', FIRST),
+        ); // 托盘珠 mask 必随风格
     });
 
     it('「豆子尺寸」钮文案 = 现档显示（菜单设置 overlay 逐档实测，⛔ 不写死档数与款名）', () => {

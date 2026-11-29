@@ -62,17 +62,16 @@ describe('TC-STY-08 · C11 触门五项 + 双反例臂（§12.2 C7/C11）', () =
         expect(seg).toMatch(/⑤ 与基线四棱 7\/0 差值 = 命令 -2 \/ 真 α \+3/);
     });
 
-    it('真实 registry（三套已注册风格）常门过 = 合规不误伤（臂 C 的门禁侧，测面在 TC-STY-10）', () => {
+    it('真实 registry（四款已注册风格）常门过 = 合规不误伤（臂 C 的门禁侧，测面在 TC-STY-10）', () => {
         const ok = runPool([]);
         expect(ok.code).toBe(0);
         expect(ok.out).toMatch(/^STATUS: OK$/m);
         // 数值表恒打（K-051 禁引纸面值）：facet-4 实测 7 命令 / 0 真 α（WXG-T-221 六裁：孔拆环+底）。
         expect(ok.out).toMatch(/\[facet-4\] 命令=7 真α=0/);
-        // **WXG-T-211-S4（步 4）新增两行的实测钉值**（⛔ 不是把 `assets-spec §7.11.2/7.11.3`
-        // 的纸面值 3/0 与 5/1 抄进来当断言 —— 纸面值只是**本次复算的对照物**；两行不符即红，
-        // 与本文件头注的 K-051 纪律同构：以实测为准，不符如实回报，不反改判据）。
-        expect(ok.out).toMatch(/\[dual-tone-13\] 命令=3 真α=0/);
-        expect(ok.out).toMatch(/\[lineart-18\] 命令=5 真α=1/);
+        // **2026-11-29 池收敛**：matte / jelly / pearl 当前复用 facet-4 层集（仅换 id）⇒ 读数逐值同源。
+        for (const id of ['matte', 'jelly', 'pearl']) {
+            expect(ok.out).toMatch(new RegExp(`\\[${id}\\] 命令=7 真α=0`));
+        }
     });
 });
 
@@ -147,21 +146,20 @@ describe('TC-STY-09 · C12 主体色不变式·主判据（弱读法，逐 inks 
      * 判别力构造（K-060：⛔ 单条「无注记」是缺位断言）：同一输出里 **facet-4 与 `13` 两条注记行
      * 必须在场**（正面对照），`18` 一条必不在 ⇒ 三套的注记**有无**彼此区分，不是恒真也不是恒假。
      */
-    it('三套逐风格腿（步 4）：13 argmax = pit（族内⇒过+注记在场）、18 argmax = base（注记不在场）、零判红', () => {
+    it('四款逐风格腿（池收敛后）：全部 argmax ∈ base 同族 ⇒ 近并列注记四套在场、零判红', () => {
         expect(ok.code).toBe(0);
-        // 每套都真被逐色审计（10 色 × 3 套）：三套的 ci=1 认定行各自在场。
-        for (const id of ['facet-4', 'dual-tone-13', 'lineart-18']) {
+        // 每套都真被逐色审计（16 色 × 4 套）：各套的 ci=1/ci=10 认定行各自在场。
+        for (const id of ['facet-4', 'matte', 'jelly', 'pearl']) {
             const seg = ok.out.split(`[${id}] 命令=`)[1];
             expect(seg, `${id} 审计段在场`).toBeTruthy();
             expect(seg).toContain('colorIdx=1 argmax=#');
             expect(seg).toContain('colorIdx=10 argmax=#');
             expect(seg).not.toContain('∉ 本格 base 同族');
         }
-        // 正面对照腿（阳性）：两套族内非 base ⇒ 注记必在（`13` 的 argmax = pit，16/16 色）。
-        expect(ok.out).toMatch(/C12 近并列登记 \[dual-tone-13\]：16\/16 色/);
-        expect(ok.out).toMatch(/C12 近并列登记 \[facet-4\]：16\/16 色/);
-        // 缺位腿：`18` 的 argmax 即 base ⇒ 不近并列（与上方两条在场对照，本条才有判别力）。
-        expect(ok.out).not.toMatch(/C12 近并列登记 \[lineart-18\]/);
+        // 正面对照腿（阳性）：四套均「族内非 base」⇒ 注记必须逐套在场（⛔ 恒真式：只查一条会被「统一打印」蒙过）。
+        for (const id of ['facet-4', 'matte', 'jelly', 'pearl']) {
+            expect(ok.out).toMatch(new RegExp(`C12 近并列登记 \\[${id}\\]：16\\/16 色`));
+        }
         expect(ok.out).not.toContain('C12 判红');
     });
 });
@@ -255,30 +253,23 @@ describe('TC-STY-10 · C12 反例三臂（验收门：臂 B 不过 ⇒ 门禁不
 describe('C12 重叠哨兵改写 · 逐风格钉值 + 死层硬门（§12.2 C12 / assets-spec §7.11.3 层集形状）', () => {
     const ok = runPool([]);
 
-    it('腿 ①（前提失效的台面凭证）：18 重叠 3453px ≫ 旧 10% 阈值，但常门仍 OK 且占比归一', () => {
+    it('腿 ①（逐风格钉值，非阈值）：四款注册风格重叠 = 登记值 119px', () => {
         expect(ok.code).toBe(0);
-        // 旧门在这行上会判红（14641×10% = 1464 < 3453）⇒ 本条即「前提失效」的可复现登记。
-        expect(ok.out).toMatch(/\[lineart-18\] 命令=5 真α=1 facet重叠px=3453/);
-        // 顶面胜出实测逐层 px 钉值（= §6 差分记录的输入，K-051：实算值，⛔ 非解析推导值）。
-        expect(ok.out).toMatch(/\[lineart-18\][^\n]*facet顶面px=#2:8961 #3:1592 #4:1579/);
-        // 占比归一自证：三枚顶面之和 == 统计域总像素（叠压不重复计数）。
-        // ⚠ WXG-T-214 同步：孔径取整⇒ 18 的孔边缘让出像素；⚠ WXG-T-221 四裁同步：外缘制
-        // 孔 ⌀12→⌀14 外缘 ⇒ 三枚顶面 px 变小（8961/1592/1579 → 8543/1390/1427）；
-        // ⚠ **六裁真透制回正**：本风格无孔环层 ⇒ 孔半径直接就是真透 r=6 ⇒ 台面值**回到四裁前**
-        // 的 8961/1592/1579（和=12132=facetPx）。三值同为实测钉值，非手工推算。
-        expect(8961 + 1592 + 1579).toBe(12132);
+        // 2026-11-29 池收敛：matte / jelly / pearl 复用 facet-4 层集 ⇒ 重叠与四枚顶面逐 texel 同构。
+        // 登记值来自实算（K-051），⛔ 不写区间、不因「都是 facet 副本」就免检。
+        for (const id of ['facet-4', 'matte', 'jelly', 'pearl']) {
+            expect(ok.out).toMatch(new RegExp(`\\[${id}\\][^\\n]*facet重叠px=119`));
+        }
     });
 
-    it('腿 ②（其余两套钉值在场 + 零死层）：facet-4 四枚、13 单枚顶面均 > 0', () => {
-        // ⚠ WXG-T-218 同步：圆角扇几何重写 ⇒ 四枚刻面各让 ~500px² 给 plate 描边环（1805→2301 等）。
-        // ⚠ WXG-T-221 四裁同步：外缘制孔变大 ⇒ 四枚各再让 ~200px²（2301→2108 等，实测台面值重取）。
-        //   六裁真透制下 facet-4 墨覆盖带等值 ⇒ 本行不变；`13` 无环层 ⇒ 孔 7→6 ⇒ 顶面回到 3676。
-        // ⚠ handdrawn v2 测量口径修正（2026-10-07）：stroke-only 孔环不再计覆盖 ⇒ 读数回到
-        //   T-221 让像素前的 2301/2274/2314/2318（当时缩的是测量假象，见 TC-STY-09 注）。
-        expect(ok.out).toMatch(/\[facet-4\][^\n]*facet重叠px=119 facet顶面px=#2:2301 #3:2274 #4:2314 #5:2318/);
-        expect(ok.out).toMatch(/\[dual-tone-13\][^\n]*facet重叠px=0 facet顶面px=#2:3676/);
-        // [2026-11-17 方案 D] diagonal-facet 复用 facet-4 writeFan/insets ⇒ 重叠与四枚顶面逐值同源同构。
-        expect(ok.out).toMatch(/\[diagonal-facet\][^\n]*facet重叠px=119 facet顶面px=#2:2301 #3:2274 #4:2314 #5:2318/);
+    it('腿 ②（四款顶面钉值 + 零死层）：四枚刻面各 > 0，无死层/缺登记/漂移', () => {
+        // ⚠ WXG-T-218 圆角扇几何重写 ⇒ 四枚刻面各让 ~500px² 给 plate 描边环（1805→2301 等）。
+        // ⚠ 六裁真透制下 facet-4 墨覆盖带等值 ⇒ 本行不变（2301/2274/2314/2318 为实测钉值）。
+        for (const id of ['facet-4', 'matte', 'jelly', 'pearl']) {
+            expect(ok.out).toMatch(
+                new RegExp(`\\[${id}\\][^\\n]*facet顶面px=#2:2301 #3:2274 #4:2314 #5:2318`),
+            );
+        }
         expect(ok.out).not.toContain('C12 死层');
         expect(ok.out).not.toContain('C12 重叠登记缺失');
         expect(ok.out).not.toContain('C12 重叠钉值漂移');
@@ -371,15 +362,14 @@ describe('TC-STY-11 · 行4 钮先行哨兵（S9 §8-19 + K.1a 阳性对照腿�
     //  ① 注册数 ≥ 2（入池事实）与**注册序 = `§12.6` 池序**（表行序剔除已移出的 16/19）；
     //  ② 注册数 ≥ 2 且默认档不飘。**步 4 当时另钉的「面板仍无钮 = 计划内时序」后半句已随
     //     EP11-S5（行4 两钮落码）收口** ⇒ 该句现由上方腿 A 的反向断言接管（present）。
-    it('前提哨兵（步 4 已翻转）：注册数 ≥ 2 且序 = §12.6 池序；「面板无钮」已随步 5 收口（腿 A 断）', async () => {
+    it('前提哨兵（2026-11-29 池收敛）：注册数 ≥ 2 且序 = facet-4 / matte / jelly / pearl；默认档不飘', async () => {
         const registry = await import('../src/view/bead-styles/registry.js');
         const ids = registry.registeredStyleIds();
         expect(ids.length).toBeGreaterThanOrEqual(2);
-        // 序真源 = `bead-visual-style-spec §12.6` 入选池表行序（16/19 已移出）：四棱 → 18 → 13；
-        // 末二位 `handdrawn` = MVP 原型档（2026-10-07 树形参考图批，⛔ 未过 §12.6 入池评审，
-        // 转正/退出登记见 registry.ts 项注）；`diagonal-facet` = 2026-11-17 用户定稿方案 D
-        //（四棱圆角扇工艺 + 对角两档 lit/pit，替换直角三角硬纸片感），append 末位不扰前四档。
-        expect(ids).toEqual(['facet-4', 'lineart-18', 'dual-tone-13', 'handdrawn', 'diagonal-facet']);
+        // 序真源 = `config/bead-styles/registry.ts` 的 id 注册序（= 设置循环序）。
+        // 2026-11-29 用户令：可选池由 8 款收敛为 4 款；13 / 18 / handdrawn / diagonal-facet 退为
+        // 池外参考实现（绘制器保留、门禁不再审计、存档命中按默认档回落）。
+        expect(ids).toEqual(['facet-4', 'matte', 'jelly', 'pearl']);
         // 默认档不得随入池飘移（直引 facet-4 ⇒ 盘面与 seal 基准不受本批影响）。
         expect(registry.DEFAULT_BEAD_STYLE_ID).toBe('facet-4');
     });
