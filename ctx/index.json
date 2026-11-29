@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "7215eef847a5eaa31344e134d60cbbad2ebab655d713b4f67762fbc3bbacb3ed",
+      "sha256": "fb8e2a66ca98cc69ac93500c133e03b9101ae98c2f1c468f58af76c4a6f394da",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 457980 14171 normal",
+          "summary": "1 production/TASKS-DETAIL.md 458938 14190 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "fddbdfc844bf7ed2c78077f6eb24d568a3e2be1cce3ae07f0c613eff6fdc531d",
+      "sha256": "a96d3761dbaf0b0d7a1974a2d73aca875845ccf2bb8da6413c51f9554e93167c",
       "tier": "normal",
       "sections": [
         {
@@ -761,12 +761,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 434 行 / 135489 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 435 行 / 135746 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+435 · §待排（backlog，无号，立项时领取…=405+31",
+          "summary": "§WXG 任务台账（SSOT）=1+436 · §待排（backlog，无号，立项时领取…=406+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1080,12 +1080,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14171 行 / 457980 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14190 行 / 458938 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 131,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14172 · §WXG-T-1122=13724+193 · §WXG",
+          "tokens": 130,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14191 · §WXG-T-1123=13917+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -18044,9 +18044,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7326,
+      "tokens": 7426,
       "lines": 230,
-      "sha256": "0d53479fbf51cac5db3598ca12ee2d7a985673f147e56685a868e7a5b0cb878a",
+      "sha256": "3f6134e654a0a4b80241c407e38c46f7fd8160d1dea73749d96ea01d2a4010c5",
       "tier": "normal",
       "sections": [
         {
@@ -18054,7 +18054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 231,
-          "tokens": 7308,
+          "tokens": 7408,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -18135,7 +18135,7 @@
           "level": 3,
           "startLine": 129,
           "endLine": 150,
-          "tokens": 737,
+          "tokens": 837,
           "summary": "立意：甜点的圆形、层叠与糖霜结构颜色分区明确，与美术锚点'糖果质感'直接呼应。",
           "keywords": [
             "A06",
@@ -18355,17 +18355,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 10073,
-      "lines": 276,
-      "sha256": "06a87ef398c5817c82bf22d348133fae5010e9f141fa82f5618f694768af56ad",
+      "tokens": 10424,
+      "lines": 278,
+      "sha256": "829977410251a5fd9e6b80395de4ccaf97353caa89ee6a22e8faf23b2e1286ad",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§20 大关生图系列规范 · 明细册（A01–A20 + 逐张模板）",
           "level": 1,
           "startLine": 1,
-          "endLine": 277,
-          "tokens": 10050,
+          "endLine": 279,
+          "tokens": 10401,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18380,8 +18380,8 @@
           "anchor": "§6 20 套系列规范",
           "level": 2,
           "startLine": 8,
-          "endLine": 257,
-          "tokens": 9403,
+          "endLine": 259,
+          "tokens": 9754,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十六色板 HEX 子集）、九关差异轴、特有禁忌、P9 bos",
           "keywords": [
             "HEX",
@@ -18458,8 +18458,8 @@
           "anchor": "§A06 甜品屋 · 甜点美食",
           "level": 3,
           "startLine": 90,
-          "endLine": 115,
-          "tokens": 721,
+          "endLine": 117,
+          "tokens": 1072,
           "summary": "系列文案：「奶油、糖霜与蜡烛，一层一层叠出庆祝的味道。」",
           "keywords": [
             "A06",
@@ -18470,8 +18470,8 @@
         {
           "anchor": "§A07 果篮子 · 鲜果",
           "level": 3,
-          "startLine": 116,
-          "endLine": 125,
+          "startLine": 118,
+          "endLine": 127,
           "tokens": 251,
           "summary": "系列文案：「一颗苹果开始，收在一只满溢的果篮。」",
           "keywords": [
@@ -18483,8 +18483,8 @@
         {
           "anchor": "§A08 书桌角 · 文具器物",
           "level": 3,
-          "startLine": 126,
-          "endLine": 135,
+          "startLine": 128,
+          "endLine": 137,
           "tokens": 271,
           "summary": "系列文案：「直边与转角，练的是把一条线拼得干干净净。」",
           "keywords": [
@@ -18496,8 +18496,8 @@
         {
           "anchor": "§A09 小小城 · 建筑",
           "level": 3,
-          "startLine": 136,
-          "endLine": 145,
+          "startLine": 138,
+          "endLine": 147,
           "tokens": 263,
           "summary": "系列文案：「三角屋顶、尖塔与拱桥，一座城按秩序长起来。」",
           "keywords": [
@@ -18509,8 +18509,8 @@
         {
           "anchor": "§A10 节庆宴 · 节庆符号",
           "level": 3,
-          "startLine": 146,
-          "endLine": 155,
+          "startLine": 148,
+          "endLine": 157,
           "tokens": 297,
           "summary": "系列文案：「灯笼、烟花与彩蛋，把喜庆收进一枚枚色块。」",
           "keywords": [
@@ -18522,8 +18522,8 @@
         {
           "anchor": "§A11 乐之声 · 乐器",
           "level": 3,
-          "startLine": 156,
-          "endLine": 165,
+          "startLine": 158,
+          "endLine": 167,
           "tokens": 269,
           "summary": "系列文案：「弦、管与键盘，九种形状各响一声。」",
           "keywords": [
@@ -18535,8 +18535,8 @@
         {
           "anchor": "§A12 出行记 · 交通载具",
           "level": 3,
-          "startLine": 166,
-          "endLine": 175,
+          "startLine": 168,
+          "endLine": 177,
           "tokens": 293,
           "summary": "系列文案：「两只圆轮起步，终点是破浪的大游轮。」",
           "keywords": [
@@ -18548,8 +18548,8 @@
         {
           "anchor": "§A13 星河间 · 宇宙星空",
           "level": 3,
-          "startLine": 176,
-          "endLine": 185,
+          "startLine": 178,
+          "endLine": 187,
           "tokens": 333,
           "summary": "系列文案：「冷色的空里，暖色的星与日是最亮的那点。」",
           "keywords": [
@@ -18561,8 +18561,8 @@
         {
           "anchor": "§A14 远古纪 · 史前恐龙",
           "level": 3,
-          "startLine": 186,
-          "endLine": 195,
+          "startLine": 188,
+          "endLine": 197,
           "tokens": 261,
           "summary": "系列文案：「头盾、背板与长颈，九只史前巨影依次站定。」",
           "keywords": [
@@ -18574,8 +18574,8 @@
         {
           "anchor": "§A15 幻兽国 · 幻想生物",
           "level": 3,
-          "startLine": 196,
-          "endLine": 205,
+          "startLine": 198,
+          "endLine": 207,
           "tokens": 296,
           "summary": "系列文案：「全是没见过的生物，全都能一颗一颗拼出来。」",
           "keywords": [
@@ -18587,8 +18587,8 @@
         {
           "anchor": "§A16 天象记 · 天气气象",
           "level": 3,
-          "startLine": 206,
-          "endLine": 215,
+          "startLine": 208,
+          "endLine": 217,
           "tokens": 382,
           "summary": "系列文案：「云、雨、雪、虹、电与风，把看不见的东西拼成看得见的形状。」",
           "keywords": [
@@ -18600,8 +18600,8 @@
         {
           "anchor": "§A17 游乐场 · 运动玩具",
           "level": 3,
-          "startLine": 216,
-          "endLine": 225,
+          "startLine": 218,
+          "endLine": 227,
           "tokens": 287,
           "summary": "系列文案：「皮球、秋千到摩天轮，圆与杆拼出一整个下午。」",
           "keywords": [
@@ -18613,8 +18613,8 @@
         {
           "anchor": "§A18 温馨家 · 家居生活",
           "level": 3,
-          "startLine": 226,
-          "endLine": 235,
+          "startLine": 228,
+          "endLine": 237,
           "tokens": 273,
           "summary": "系列文案：「茶杯、沙发与壁炉，圆一件方一件地摆回家。」",
           "keywords": [
@@ -18626,8 +18626,8 @@
         {
           "anchor": "§A19 山水间 · 山水风景",
           "level": 3,
-          "startLine": 236,
-          "endLine": 245,
+          "startLine": 238,
+          "endLine": 247,
           "tokens": 310,
           "summary": "系列文案：「三角的远山、半轮红日，最后收在一幅群山日出的全景里。」",
           "keywords": [
@@ -18639,8 +18639,8 @@
         {
           "anchor": "§A20 晶石集 · 宝石矿物",
           "level": 3,
-          "startLine": 246,
-          "endLine": 257,
+          "startLine": 248,
+          "endLine": 259,
           "tokens": 320,
           "summary": "系列文案：「从一根六棱晶柱，长到拔地而起的水晶王。」",
           "keywords": [
@@ -18652,8 +18652,8 @@
         {
           "anchor": "§7 提示词模板占位（逐张确认时逐条填，本件不填）",
           "level": 2,
-          "startLine": 258,
-          "endLine": 277,
+          "startLine": 260,
+          "endLine": 279,
           "tokens": 489,
           "summary": "每条提示词 = 固定段（§2 G1–G10 的口语化版本）+ 该套宪法段（§6 对应节）+ 下列占位：",
           "keywords": [
@@ -19633,17 +19633,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/ui-style-redesign/level-difficulty.md",
-      "tokens": 18559,
-      "lines": 494,
-      "sha256": "a7f0159f35549a6b112cc63f6149a76bafb1a4a93ae83a0186d43bf213c9056c",
+      "tokens": 18989,
+      "lines": 511,
+      "sha256": "c8ba83b676221d4c499b5bf731d2af23316ed00c4dfb84e31cb346f8bd7fdf90",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§关卡难度公式（DI）与图元线性律 · WXG-T-266",
           "level": 1,
           "startLine": 1,
-          "endLine": 495,
-          "tokens": 18540,
+          "endLine": 512,
+          "tokens": 18971,
           "summary": "角色：文策渊（设计策略）· 接 WXG-T-265；配套 menu-architecture.md（陈列序与类别阈值均消",
           "keywords": [
             "WXG",
@@ -20036,8 +20036,8 @@
           "anchor": "§10 本轮改动清单（第三轮 · 2026-10-07；**换盘后刷新见 §10.1**）",
           "level": 2,
           "startLine": 342,
-          "endLine": 495,
-          "tokens": 6628,
+          "endLine": 512,
+          "tokens": 7058,
           "summary": "1 §4.0（新增） Q6 双轨裁定：门禁=契约（只锁单调）· 生成器=默认实现（等差，可配可替换）+ 三条理由 A-1",
           "keywords": [
             "§10.1",
@@ -20163,7 +20163,7 @@
           "level": 3,
           "startLine": 478,
           "endLine": 495,
-          "tokens": 754,
+          "tokens": 746,
           "summary": "用户裁定（逐字）：「难度和颜色数要有一定对应，我看其中超难才 6 色，系统设计色数上限 16 色，我觉得起码也要到 10",
           "keywords": [
             "D = C + N/250",
@@ -20172,6 +20172,22 @@
             "变更",
             "难度分双口径",
             "存量"
+          ]
+        },
+        {
+          "anchor": "§10.7 变更 · A06 起改「色数硬定档」，A03–A05 不追溯（2026-11-29 · WXG-T-1134）",
+          "level": 3,
+          "startLine": 496,
+          "endLine": 512,
+          "tokens": 409,
+          "summary": "用户裁定（逐字）：「超难才 6 色，这不太符合吧？我说颜色上限 16 色，每个难度颜色需要有下限」。",
+          "keywords": [
+            "A06",
+            "A03",
+            "A05",
+            "WXG",
+            "变更",
+            "起改"
           ]
         }
       ]
@@ -78390,17 +78406,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 457980,
-      "lines": 14171,
-      "sha256": "58cd8e247df39508ce51664f738ab7433055693c67f7dd043d6a1bc76a9b2844",
+      "tokens": 458938,
+      "lines": 14190,
+      "sha256": "b8e0f616547a7f501e63a761ea0972890a9c562066e1981144cf626904283e7e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14172,
-          "tokens": 457964,
+          "endLine": 14191,
+          "tokens": 458921,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -97393,10 +97409,24 @@
           ]
         },
         {
-          "anchor": "§WXG-T-1133",
+          "anchor": "§WXG-T-1134",
           "level": 2,
           "startLine": 14139,
           "endLine": 14157,
+          "tokens": 954,
+          "summary": "名称：A06 甜品屋九关生图与建章（L00057–L00065）＋ 档位改「色数硬定档」",
+          "keywords": [
+            "WXG",
+            "A06",
+            "L00057",
+            "L00065"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1133",
+          "level": 2,
+          "startLine": 14158,
+          "endLine": 14176,
           "tokens": 934,
           "summary": "名称：A05 虫虫园九关关卡设计与建章（L00048–L00056）",
           "keywords": [
@@ -97409,8 +97439,8 @@
         {
           "anchor": "§WXG-T-1132",
           "level": 2,
-          "startLine": 14158,
-          "endLine": 14172,
+          "startLine": 14177,
+          "endLine": 14191,
           "tokens": 469,
           "summary": "名称：A04 飞羽集九关关卡设计与建章（L00039–L00047）",
           "keywords": [
@@ -97424,17 +97454,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 135489,
-      "lines": 434,
-      "sha256": "56608d9e2d0741e398cefb3c211d1e486132a48d670c40d4f4e131b4d99e1a55",
+      "tokens": 135746,
+      "lines": 435,
+      "sha256": "bb6c62cd62724583e73f5a9205cd4f8384dcfde7d386abbb0ff55b550b426bbd",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 435,
-          "tokens": 135480,
+          "endLine": 436,
+          "tokens": 135738,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -97447,8 +97477,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 405,
-          "endLine": 435,
+          "startLine": 406,
+          "endLine": 436,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -113588,17 +113618,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 24635,
-      "lines": 253,
-      "sha256": "e48f8ba6621a8a9f40e4b158696c7ac637c2adbc7e04b8e847b7181e21101555",
+      "tokens": 25343,
+      "lines": 255,
+      "sha256": "4b8f50f47b0eabca20ba652ee0004c2a35ffc8d803f37b63dffe125d4e105ef4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 254,
-          "tokens": 24619,
+          "endLine": 256,
+          "tokens": 25327,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113696,8 +113726,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 254,
-          "tokens": 19111,
+          "endLine": 256,
+          "tokens": 19818,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",

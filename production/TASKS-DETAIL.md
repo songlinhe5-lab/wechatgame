@@ -14136,6 +14136,25 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **结论（本轮只登记，不改码）**：release 默认档（`debugInfo` 关）下，覆层绘制、`readDrawCost` 分支、Cocos 逐命令计时、新增「堆/忙」采样**全部为零开销**；唯一常驻的是 P-2 那条 10s 采样。
 
+## WXG-T-1134
+
+**名称**：A06 甜品屋九关生图与建章（L00057–L00065）＋ 档位改「色数硬定档」
+
+**触发**：用户令「按新色数把 A06 九关提示词补到 6/9/10/13 色，再开始生图」；初版九关量化后用户判「超难才 6 色，这不太符合吧？我说颜色上限 16 色，每个难度颜色需要有下限」⇒ A06 章节规格改为色数区间硬门，生图前先补提示词，入关前用户拍板「改引擎后入关」。
+
+**结果**：
+- 九关色数 **4/4/6/4/6/9/6/10/13**，全部 `importable=true` / `blockers=[]` / `voidCells=0` / `F=0` / `tinyCells=0`。
+- 实做读数：P1 纸杯蛋糕 24×24·4色·N173·简·64s ｜ P2 甜甜圈 28·4·N379·简·165s ｜ P3 冰淇淋 32·6·N237·中·104s ｜ P4 蛋糕切块 28·4·N297·简·93s ｜ P5 棒棒糖 32·6·N236·中·125s ｜ P6 马卡龙 36·9·N596·难·317s ｜ P7 布丁 32·6·N487·中·198s ｜ P8 曲奇 40·10·N659·难·363s ｜ P9 生日蛋糕 48·13·N1149·超·808s。
+- Token Plan 12 次调用 / 出图 12 / 浪费 3 / 锁定 9（首轮 seed 90–98；P6/P8/P9 重写 `prompt-v3` 后 seed 99–101 各重抽 1 张，v2 三张作废）。
+- 新增 0 调用工具 `studio-a06.py`（`palette=16`，13 色关不再被 demo 10 色板截断）与 `fix-a06.py`（挖真孔、自动撒糖屑、分层/小连通块改色、扩珠）。关键修复：P1 白 48%/棕 44.5% 双超标 ⇒ 樱桃扩 6×4、杯底改深棕；P2 炭黑实心「孔」挖成真孔并补黄/蓝糖屑；P4 白盘 47.5% ⇒ 改赭棕木托；P5 红 56.8%>N/2（F=32）⇒ 补薄荷青压红 34%；P7 黄 43.5%⇒33% 并补红/绿/紫各 6%；P6 补奶白夹心；P8 缩框 N1179→659 压回 steps≤160；P9 补丁香紫/深棕两色并把三小色扩到 ≥2%。
+- 引擎：`difficultyOf` 增第三口径「色数硬定档」（A06 起 uid ≥ `L00057`；简4–5 / 中6–8 / 难9–12 / 超13–16），A03–A05 仍走 D 公式不追溯（正本 `level-difficulty.md §10.7`）；bot 定价与 `difficultyOf` 同源，P6/P8 由 tier3 重算为 tier2（351/402→317/363s）。
+- 建 `singles/L00057..L00065.json`、`chapters/A06.json`（order 8/open）、manifest `contentVersion` 63；`DEMO_LEVEL_COUNT` 54→63、`ARC_OPEN_MAX` 6→7；`levels:sync` + `levels:check` + `harness:build` 通过；`preview/arc-A06.png` 按实做终稿重生成。
+- 漂移：实做 N 普遍低于规划（P1 173/330、P3 237/450、P4 297/380、P5 236/400、P6 596/650、P7 487/400、P8 659/650、P9 1149/1150；N 现只定时长、档位由色数守）；构图漂移 P5 补薄荷青与紫包装带、P6 三枚叠放、P8 六瓣糖霜、P9 四层换色（为满足 9/10/13 色下限）。已登记 `series-spec-catalog.md §A06`、`arcs-detail-A01-A10.md §A06`、`level-difficulty.md §10.7`。
+
+**验证**：`pnpm run verify` 24 项 = **22 PASS / 0 WARN / 2 SKIP / 0 FAIL**（SKIP = `check:size`、`check:cocos-mask` 子命令自报未覆盖）；`ctx:check`、`levels:check`、`beads` 单测 139 文件 / 1740 例全绿。
+
+**证据**：`games/beads/design/art/proposals/levels-20arcs-selection-20261117/A06-P01…P09/`（prompt-v1/v2/v3、母版/rgba、beads-plain、studio-full-response/verify）、`studio-a06.py`、`fix-a06.py`、`rescale-a06p08.py`、`build-a06-chapter.py`、`preview/arc-A06.png`。
+
 ## WXG-T-1133
 
 **名称**：A05 虫虫园九关关卡设计与建章（L00048–L00056）

@@ -271,6 +271,30 @@ describe('双口径四档 · 新口径 D = C + N/250（A03 起）', () => {
     });
 });
 
+// ── 色数硬定档（用户 2026-11-29 裁定，A06 L00057 起）────────────────────────
+// 「每个难度颜色需要有下限」：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16；N 不参与定档。
+// A03–A05 仍走 D 公式（不追溯），A01/A02 走 LEGACY_UIDS 旧口径。
+describe('色数硬定档 · A06 起', () => {
+    const pat = (colors: number, repeat: number) =>
+        ['123456789ABCDEFG'.slice(0, colors) + '1'.repeat(repeat)];
+    const tierOfUid = (uid: string, colors: number, repeat = 40) =>
+        difficultyOf({ uid, pattern: pat(colors, repeat) }).tier;
+
+    it('4–5 / 6–8 / 9–12 / 13–16 依次落 0/0/1/1/2/2/3/3 档', () => {
+        expect([4, 5, 6, 8, 9, 12, 13, 16].map((c) => tierOfUid('L00057', c)))
+            .toEqual([0, 0, 1, 1, 2, 2, 3, 3]);
+    });
+
+    it('同色数下珠数不再改档（N 只决定时长与档内排序）', () => {
+        expect(tierOfUid('L00060', 9, 0)).toBe(2);
+        expect(tierOfUid('L00060', 9, 800)).toBe(2);
+    });
+
+    it('A05 及以前仍走 D 公式（不追溯）：L00056 的 6 色大珠数仍为超难', () => {
+        expect(difficultyOf({ uid: 'L00056', pattern: pat(6, 1100) }).tier).toBe(3);
+    });
+});
+
 // ── 章末 BOSS 难度闸（用户 2026-11-24 裁定，WXG-T-1050）──────────────────────
 // 「A00 关 boss 不用太难，从 A01 开始要严格卡难度」⇒ A00（L00009）豁免超难硬闸，
 // A01 起每章末关必须档 3「超难」。这里只做准入守卫，不改任何盘面 / 阈值。
