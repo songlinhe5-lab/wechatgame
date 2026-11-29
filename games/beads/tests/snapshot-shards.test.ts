@@ -145,7 +145,8 @@ describe('WXG-T-420 T8 · 快照分片契约（同构 / 纯度 / 完备性 / 零
         const order = ['projectPlayShard', 'projectPanelShard', 'projectMenuShard', 'projectDebugShard', 'projectFxShard'];
         let cursor = -1;
         for (const name of order) {
-            const at = body.indexOf(`${name}(s, src);`);
+            // `[WXG-T-1130]` play 片多一个 `debugLog` 形参 ⇒ 只比对「片名(s, src」前缀，不锁尾参。
+            const at = body.indexOf(`${name}(s, src`);
             expect(at, `调度缺腿：${name}`).toBeGreaterThan(cursor);
             cursor = at;
         }

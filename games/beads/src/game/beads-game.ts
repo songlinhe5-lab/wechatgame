@@ -3592,7 +3592,8 @@ export class BeadsGame {
   }
 
   private _syncSnapshot(): void {
-    projectSnapshot(this._snapshot, this._snapshotSource);
+    // `[WXG-T-1130]` `[slotdbg]` 日志跟着 `debugInfo` 走 ⇒ 生产档快照投影零 console 写入。
+    projectSnapshot(this._snapshot, this._snapshotSource, this.debugInfo);
     this._applyDragResidual();  // [WXG-T-1081] post-project：只覆写 snapshot 可写字段
   }
 

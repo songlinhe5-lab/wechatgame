@@ -72,7 +72,7 @@ describe('WXG-T-420 T6 · 快照投影契约（逐字段对拍一致 / 原地写
         expect(s.cells[0]!.state).not.toBe('empty');
     });
 
-    it('③ 珠槽出现/消失时按帧聚合打一条变化数量日志', () => {
+    it('③ 珠槽出现/消失时按帧聚合打一条变化数量日志（`[WXG-T-1130]` 只在 debugInfo 开时打）', () => {
         const h = booted();
         const g = h.game;
         const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -80,13 +80,14 @@ describe('WXG-T-420 T6 · 快照投影契约（逐字段对拍一致 / 原地写
             void g.snapshot; // 先定基线，避免把装配读成变化
             spy.mockClear();
 
+            // 生产档（debugInfo 默认关）：变化照算，但**一个字节都不写** console。
             expect(g.grid.fill(1, 2, 1)).toBe(true);
             expect(g.grid.fill(2, 2, 1)).toBe(true);
             void g.snapshot;
-            expect(spy).toHaveBeenCalledTimes(1);
-            expect(spy).toHaveBeenCalledWith(expect.stringContaining('[slotdbg] +2 -0 changed=2 beads=2'));
+            expect(spy, '生产档必须零写入').toHaveBeenCalledTimes(0);
 
-            spy.mockClear();
+            // 调试档：同一次变化照旧聚合一行（且只打一次）。
+            g.setDebugInfo(true);
             expect(g.selectBoardBead(2, 2)).toBe(true);
             expect(g.retrieveSelectedGroup()).toBe(true);
             void g.snapshot;

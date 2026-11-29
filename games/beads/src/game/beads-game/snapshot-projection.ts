@@ -156,8 +156,13 @@ export interface SnapshotSource {
  * 先写后用；原本跨块读 `s.phase` 的三处（banner / revive 门 / 引导门）改直读权威源
  * `src.machine.current`（`projectPlayShard` 已在本帧先写入同值 ⇒ 逐字节不变）。
  */
-export function projectSnapshot(s: BeadsSnapshot, src: SnapshotSource): void {
-    projectPlayShard(s, src);
+// `[WXG-T-1130]` `debugLog` = 是否写 `[slotdbg]` 落珠/消除计数日志（**生产恒 false**）。
+// 由 `_syncSnapshot` 传 `this.debugInfo`：这条日志此前**没有闸门**，每次落珠/消除都拼串写
+// console（真机 console 走调试通道，是实打实的开销 + 撑大日志缓冲）。
+// ⚠ 签名刻意保持**单行且行末 `{`**：`tests/snapshot-shards.test.ts::fnBody` 按「含 `name(` 且行末 `{`」
+// 定位定义行（多行签名会让那条契约腿当场抛「函数定义未找到」）。
+export function projectSnapshot(s: BeadsSnapshot, src: SnapshotSource, debugLog = false): void {
+    projectPlayShard(s, src, debugLog);
     projectPanelShard(s, src);
     projectMenuShard(s, src);
     projectDebugShard(s, src);
@@ -184,7 +189,11 @@ function aimHintAtFirstFillable(s: SnapshotPlay, colorIdx: number): void {
 }
 
 /** 片一 · 对局：相位 / 关卡 / 计时 / 棋盘 / 托盘 / 选择锚 / 相机 / 道具体 / 首屏引导。 */
-function projectPlayShard(s: SnapshotPlay, src: SnapshotSource): void {
+/**
+ * `debugLog` `[WXG-T-1130]`：只影响本片末尾那条 `[slotdbg]` 计数日志（生产恒 false）；
+ * 分片形参仍只收 `SnapshotPlay` 分片面 ⇒ 越片写字段照旧是编译错误。
+ */
+function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false): void {
     s.phase = src.machine.current;
     s.phaseElapsed = src.machine.elapsed;
     s.mode = src.mode;
@@ -229,7 +238,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource): void {
         out.beadColorIdx = cell.beadColorIdx;
         out.void = cell.void;
     }
-    if (appeared !== 0 || disappeared !== 0) {
+    // `[WXG-T-1130]` ⛔ 生产不写：这条只在 `debugInfo` 开时才有意义（计数照算，成本是两个 int）。
+    if (debugLog && (appeared !== 0 || disappeared !== 0)) {
         console.warn(`[slotdbg] +${appeared} -${disappeared} changed=${appeared + disappeared} beads=${src.grid.filledCount}`);
     }
     s.gridLeft = src.layout.left;

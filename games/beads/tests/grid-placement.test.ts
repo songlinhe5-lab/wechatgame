@@ -207,4 +207,26 @@ describe('S3 bead-grid', () => {
     expect(warn).toHaveBeenCalledTimes(2);
     expect(game.phase).toBe('playing');
   });
+
+  // `[WXG-T-1130]` `[slotdbg]` 日志挂 `debugInfo`：生产档（默认关）落珠/消除**零 console 写入**。
+  it('`[slotdbg]` log is gated by debugInfo (production writes nothing)', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const harness = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel()],
+      saveKey: 'wxgame.beads.test.slotdbg',
+    });
+    const game = harness.game;
+    const slotdbg = () => warn.mock.calls.filter((c) => String(c[0]).startsWith('[slotdbg]'));
+
+    expect(placeColor(game, 1, 0, 0)).toBe(true);
+    expect(game.snapshot.gridCols, '读快照 ⇒ 强制投影一次').toBe(6);
+    expect(slotdbg(), '生产档必须零写入（真机 console 走调试通道，有实际开销）').toHaveLength(0);
+
+    game.setDebugInfo(true);
+    // 测试关 pattern 为 `123123` ⇒ 第 0 行只有 (0,3) 吃 colorIdx 1。
+    expect(placeColor(game, 1, 0, 3)).toBe(true);
+    expect(game.snapshot.gridCols).toBe(6);
+    expect(slotdbg().length, '调试档照写（归因用）').toBeGreaterThan(0);
+  });
 });

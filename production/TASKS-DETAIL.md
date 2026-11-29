@@ -14101,3 +14101,37 @@ tick 18.1  引 3.5  空 16.4 ms
 
 - 耗电**没有**仓内可测的绝对值，`忙` 只能做版本间相对比较；真功耗要外部工具（微信 Android 胶囊→开发调试→性能监控面板 / PerfDog）。
 - JS 堆看不见纹理与显存；纹理由 Cocos 资产/烘焙缓存持有（见 ADR-0025），本项不覆盖。
+
+## WXG-T-1130
+
+**`[slotdbg]` 日志挂 `debugInfo`** · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ **完成（2026-11-29）**
+
+用户令：「把 `[slotdbg]` 那行挂到 debugInfo 上」。
+
+**根因**：`game/beads-game/snapshot-projection.ts` 在每帧投影末尾按 `appeared/disappeared` 拼串 `console.warn('[slotdbg] …')`，**没有任何闸门** ⇒ 生产档每次落珠/消除都写一次 console（真机 console 走调试通道，有实际开销并撑大日志缓冲）。这是全仓唯一「默认就开着」的性能日志。
+
+**改法**（最小面）：`projectSnapshot(s, src, debugLog = false)` → `projectPlayShard(s, src, debugLog = false)`；`BeadsGame._syncSnapshot` 传 `this.debugInfo`。计数照算（两个 `int`），只闸日志 ⇒ 分片形参仍只收 `SnapshotPlay` 分片面（越片写字段照旧编译错误）。
+
+**判据**：`tests/grid-placement.test.ts` 新增用例——生产档（`debugInfo` 默认关）落一颗珠后 `game.snapshot` 强制投影，`[slotdbg]` 调用数 **0**；`setDebugInfo(true)` 后再落一颗，调用数 **> 0**。改前该断言必红（生产档会写一次）。
+
+**门禁**：`framework:sync` 写入 4 件镜像 → `tsc --noEmit` 绿 → `pnpm run verify` = **PASS 24 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。
+
+## WXG-T-1131
+
+**上线前性能遥测收口（登记，待办）** · 负责：主理人(CodeBuddy)·工程轨 · 状态：⏳ **待办（上线前收尾阶段执行）**
+
+用户令：「其他结论和 todo 项目记录下来，之后继续开始上线前收尾时候再给我提出来解决」。
+
+**登记位置**：`production/release/beads/release-checklist.md §6.1`（新增表 P-1…P-5，跟着发布流程走，避免躺在会话里丢失）。
+
+| # | 项 | 结论 | 上线前动作 |
+|---|---|---|---|
+| P-1 | `[slotdbg]` | ✅ 已修（T-1130），生产零写入 | 无；回归有单测 |
+| P-2 | 每 600 帧 `getPerformance()` 采样 | release 也在跑；`system:perf-sample` **全仓无监听者**（数据被丢） | 二选一：接上报消费方 / 纳入 `debugInfo` 门控。上线包不得留无人消费的常驻采样 |
+| P-3 | `readDrawCost()` 详细段 | **一次性锁存** + 每命令两次 `now()` | ⛔ 禁接线上远端开关；线上要详细段只能出 debug 包 |
+| P-4 | 线上上报 | 仓内无 telemetry 模块；只有 `httpGet` / `getPerformance` 钩子 | 三前置齐才开工：合法域名 / 隐私保护指引声明设备信息 / 灰度与远端开关 |
+| P-5 | 线上大盘 | — | 先用「小游戏数据助手 · 性能分析」看 P50/P90（零代码），作为 P-4 值不值得做的判据 |
+
+**口径要点（供 P-4 实施时直接抄）**：只报**已经免费算出**的量（帧间隔 p50/p90、`clampedFrames`、`heapBytesUsed/Total`、关卡/结算事件、机型档 `model/platform/benchmarkLevel/memorySize`）；10s 聚合；在结算/暂停等非游戏帧批量 POST；失败静默；远端开关 + 本地设置都能关。
+
+**结论（本轮只登记，不改码）**：release 默认档（`debugInfo` 关）下，覆层绘制、`readDrawCost` 分支、Cocos 逐命令计时、新增「堆/忙」采样**全部为零开销**；唯一常驻的是 P-2 那条 10s 采样。
