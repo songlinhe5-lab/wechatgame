@@ -23,7 +23,7 @@ JOBS = [  # (dir, response, uid, id, name)
     ("A05-P06-snail", "studio-full-response-v2fix1-max-36-c7.json", "L00053", 51, "蜗牛"),
     ("A05-P07-firefly", "studio-full-response-v2fix1-max-32-c5.json", "L00054", 52, "萤火虫"),
     ("A05-P08-beetle", "studio-full-response-v2fix1-max-40-c7.json", "L00055", 53, "甲虫"),
-    ("A05-P09-butterfly-queen", "studio-full-response-v4sfix1-max-48-c6.json", "L00056", 54, "蝶之后"),
+    ("A05-P09-butterfly-queen", "studio-full-response-v5sfix1-max-48-c6.json", "L00056", 54, "蝶之后"),
 ]
 
 CHARS = "123456789ABCDEFGH"

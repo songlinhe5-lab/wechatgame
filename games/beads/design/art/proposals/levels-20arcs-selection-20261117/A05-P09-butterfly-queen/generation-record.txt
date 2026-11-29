@@ -1,19 +1,19 @@
 P09 蝶之后 · 48×48 · 6 色
 
-【Token Plan 用量】4 次调用 / 出图 4 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69/79/81/82，prompt_extend=False。
-版本取舍：v4（缩幅版 v4s）采用（2026-11-29 用户令「蝴蝶头大一些」）；v1/v2/v3 作废。
+【Token Plan 用量】5 次调用 / 出图 5 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69/79/81/82/83，prompt_extend=False。
+版本取舍：v5（缩幅版 v5s）采用（2026-11-29 用户令「头再大一圈、翅膀收一点」）；v1–v4 作废。
 
 【处理链】
-- v4 母版（seed 82）：头宽提到≈画布 26%（明显大于胸宽），奶白大圆眼 + 黑瞳；冠座一条草绿横带 + 三个柠黄冠尖；四片大翅（紫缘 + 玫红内块）、四枚简化眼斑；黑躯干。母版 N=1376、时长 878s（超预算）。
-- 等比缩幅：整幅 RGBA 缩到 86.5% 居中 ⇒ N=1043、D=10.17 仍「超」、时长 665s。
+- v5 母版（seed 83）：头宽≈画布 32%（约胸宽 2 倍），奶白大圆眼 + 黑瞳；冠座草绿横带 + 三个柠黄冠尖；四片收小的翅（紫缘 + 玫红内块）、四枚简化眼斑；黑躯干。母版 N=990、D=8.96（差 0.1 未入「超」）。
+- 等比放大：整幅 NEAREST 放大 3% 居中 ⇒ N=1043、D=10.17「超」、时长 678s。
 - 0 调用配比（fix-a05.py P9）：冠座补绿成 12 格横带（2.3%）、双眼扩成 4×4 白块并重建 2×2 黑瞳（2.5%）、红压到 38.4%；清掉 2 处 1–2 格碎岛。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
 - studio（48×48）：importable=True、blockers=[]、voidCells=0、F=0、N=1043、D=10.17、colorsUsed=6。
-- bot：steps=252（pricing steps=252）、tier=3、time=659s、cleared=True。
-- 色占比（%）：#E84C3D 38.4 / #8E6FD9 36.1 / #33333D 11.4 / #FFD23F 9.3 / #FDF6E9 2.5 / #3FBF6B 2.3
+- bot：steps=257（pricing steps=257）、tier=3、time=573s、cleared=True。
+- 色占比（%）：#8E6FD9 39.6 / #E84C3D 37.5 / #FFD23F 9.8 / #33333D 8.7 / #FDF6E9 2.3 / #3FBF6B 2.1
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1/2/3.txt（作废）、prompt-v4.txt、a05p09-v4-s82.png、a05p09-v4-s82-rgba.png、a05p09-v4s-s82-rgba.png、a05p09-v4s-max-48-c6-beads-plain.png、a05p09-v4sfix1-s82-rgba.png、a05p09-v4sfix1-max-48-c6-beads-plain.png、studio-full-response-v4sfix1-max-48-c6.json、studio-full-verify-v4sfix1-max-48-c6.json、fix-a05.py（批次共用）。
+prompt-v1/2/3/4.txt（作废）、prompt-v5.txt、a05p09-v5-s83.png、a05p09-v5-s83-rgba.png、a05p09-v5s-s83-rgba.png、a05p09-v5s-max-48-c6-beads-plain.png、a05p09-v5sfix1-s83-rgba.png、a05p09-v5sfix1-max-48-c6-beads-plain.png、studio-full-response-v5sfix1-max-48-c6.json、studio-full-verify-v5sfix1-max-48-c6.json、fix-a05.py（批次共用）。

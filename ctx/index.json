@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "43e11184c486caece58524f3afa482062282d1c190f0ef2c80285b478ee958da",
+      "sha256": "438fe2a0e4685b1b810dd486811c2e50a1a945943bb473d738f5d05968472ffe",
       "tier": "normal",
       "sections": [
         {
@@ -18046,7 +18046,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
       "tokens": 7225,
       "lines": 228,
-      "sha256": "94214f5e898a70e5a775837cd1c88e33560c2819c9c460964038f2c94f3904ea",
+      "sha256": "20a71baf36f127807871fd8b67b5f9975a3f2bb6c7b802499fcb41c0ec1e1473",
       "tier": "normal",
       "sections": [
         {
@@ -18357,7 +18357,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
       "tokens": 9340,
       "lines": 247,
-      "sha256": "a463ca265967bf60c4d9334de5c14a4d8d413e6993456f26ca20a65af365733e",
+      "sha256": "4d1c7d169e0903b06e5dc66ce3dd411d38ce0fb7281f9037ceb3bda9b297ac16",
       "tier": "normal",
       "sections": [
         {
@@ -78392,7 +78392,7 @@
       "path": "production/TASKS-DETAIL.md",
       "tokens": 457980,
       "lines": 14171,
-      "sha256": "2700c434c00c3562ba0188d566f7b9b02d622c8d6cdc113391967dc74bf258a4",
+      "sha256": "58cd8e247df39508ce51664f738ab7433055693c67f7dd043d6a1bc76a9b2844",
       "tier": "normal",
       "sections": [
         {
@@ -113588,17 +113588,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 23977,
-      "lines": 240,
-      "sha256": "e5c628a037ed4a1d099391b118aa8cdffd6db4e8303faa40b88db36308f4e6e8",
+      "tokens": 24109,
+      "lines": 242,
+      "sha256": "09e8e9aa641b1ed95604fceed19437d5fe252574196c1ec7fac69397400e94a2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 241,
-          "tokens": 23961,
+          "endLine": 243,
+          "tokens": 24093,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113696,8 +113696,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 241,
-          "tokens": 18453,
+          "endLine": 243,
+          "tokens": 18585,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
