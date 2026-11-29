@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "5960e7972582b8983f2b9d87427b4a89dcfb78a0799e47199be6284105e04cef",
+      "sha256": "46f006cf57a61e663bde155bc62534cb2e9ef3b849e6c204d51ffb5242411042",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 407,
-          "summary": "1 production/TASKS-DETAIL.md 457716 14170 normal",
+          "summary": "1 production/TASKS-DETAIL.md 457868 14171 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "21d55d2cc9ca21b967729d36c33acc2a3bd2cf078f5e9e4f54422cb6aebfff8a",
+      "sha256": "79a2c181cd88adcce691fe2c0301c69e8c1c4c6b6e7ec3cda6d824e454039355",
       "tier": "normal",
       "sections": [
         {
@@ -761,7 +761,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 434 行 / 135456 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 434 行 / 135476 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1080,12 +1080,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14170 行 / 457716 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14171 行 / 457868 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 131,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14171 · §WXG-T-1122=13724+193 · §WXG",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14172 · §WXG-T-1122=13724+193 · §WXG",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -14692,17 +14692,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 67128,
-      "lines": 465,
-      "sha256": "9a1c208b4b1b65670ac1b6f0ec9a4e545de79957ae39b44446c363f3987fa2c8",
+      "tokens": 67534,
+      "lines": 467,
+      "sha256": "3e4b1d73bb04788c32d9e878c2dfe43be608ff81c5beb748c34ff15e030209bb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 466,
-          "tokens": 67109,
+          "endLine": 468,
+          "tokens": 67515,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -14872,8 +14872,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 462,
-          "tokens": 62056,
+          "endLine": 464,
+          "tokens": 62462,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -14884,8 +14884,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 463,
-          "endLine": 466,
+          "startLine": 465,
+          "endLine": 468,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -18046,7 +18046,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
       "tokens": 7209,
       "lines": 228,
-      "sha256": "03404200b9e921a6345f40dfef457c150dcc94b4a4d971626aafb9b7037830fc",
+      "sha256": "680fe51aa200305772bf2ab05d62b5017c4ec0448a8e686a9f46b4bd1c0a2379",
       "tier": "normal",
       "sections": [
         {
@@ -18355,9 +18355,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 9300,
+      "tokens": 9341,
       "lines": 247,
-      "sha256": "2f4e489e58b599a916820e22872ad20460c7e8274b35920d511598b243ed821a",
+      "sha256": "877e80252b0cab432e883e079b3f4e260d78688dff3ac8c9e91f8025e0adeee2",
       "tier": "normal",
       "sections": [
         {
@@ -18365,7 +18365,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 248,
-          "tokens": 9277,
+          "tokens": 9319,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18381,7 +18381,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 228,
-          "tokens": 8630,
+          "tokens": 8671,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十色板 HEX 子集）、九关差异轴、特有禁忌、P9 boss",
           "keywords": [
             "HEX",
@@ -18446,7 +18446,7 @@
           "level": 3,
           "startLine": 64,
           "endLine": 76,
-          "tokens": 737,
+          "tokens": 778,
           "summary": "系列文案：「对称的翅与斑点，是最小也最好认的拼豆题。」",
           "keywords": [
             "A05",
@@ -78390,17 +78390,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 457716,
-      "lines": 14170,
-      "sha256": "542994d7c83110ace8de5ff9f1842c660d6ae02be40b7feda593a040b3cf7779",
+      "tokens": 457868,
+      "lines": 14171,
+      "sha256": "7f5bdd342c2b0ebe56612152749d3c23fe67ab7686f7eefcc40258206b910420",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14171,
-          "tokens": 457699,
+          "endLine": 14172,
+          "tokens": 457851,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -97396,8 +97396,8 @@
           "anchor": "§WXG-T-1133",
           "level": 2,
           "startLine": 14139,
-          "endLine": 14156,
-          "tokens": 669,
+          "endLine": 14157,
+          "tokens": 821,
           "summary": "名称：A05 虫虫园九关关卡设计与建章（L00048–L00056）",
           "keywords": [
             "WXG",
@@ -97409,8 +97409,8 @@
         {
           "anchor": "§WXG-T-1132",
           "level": 2,
-          "startLine": 14157,
-          "endLine": 14171,
+          "startLine": 14158,
+          "endLine": 14172,
           "tokens": 469,
           "summary": "名称：A04 飞羽集九关关卡设计与建章（L00039–L00047）",
           "keywords": [
@@ -97424,9 +97424,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 135456,
+      "tokens": 135476,
       "lines": 434,
-      "sha256": "24281b1d4ef722df733613f9c2f802ff8d5c97f4af8cc3f7c5356bac3193eea9",
+      "sha256": "ee051600c3dd710fe689b99bb21ea799d2049da098a6aef9d4383ea0d5d2e461",
       "tier": "hot",
       "sections": [
         {
@@ -97434,7 +97434,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 435,
-          "tokens": 135447,
+          "tokens": 135467,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -113588,9 +113588,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 23056,
+      "tokens": 23229,
       "lines": 240,
-      "sha256": "73e54577ca98eef987debbdc08de0b81f3fc9dfc901e734f758dad97d620de0f",
+      "sha256": "d406276927cb838899e433c6770322a58013a32eeaf8d3d49b32dbd0802a713e",
       "tier": "normal",
       "sections": [
         {
@@ -113598,7 +113598,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 23040,
+          "tokens": 23213,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113697,7 +113697,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 241,
-          "tokens": 17531,
+          "tokens": 17704,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
