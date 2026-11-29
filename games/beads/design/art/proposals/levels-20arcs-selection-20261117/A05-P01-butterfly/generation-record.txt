@@ -1,3 +1,5 @@
+【已作废】2026-11-29 用户判「P1 蝴蝶与 boss 蝶之后重复」⇒ P1 改为蝉（见 A05-P01-cicada）；本目录 v1/v2 均不再入关，仅留档。
+
 P01 蝴蝶 · 24×24 · 4 色
 
 【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 61（v1）/ 76（v2），prompt_extend=False。

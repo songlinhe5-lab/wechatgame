@@ -1,0 +1,18 @@
+P01 蝉 · 24×24 · 4 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 80，prompt_extend=False。
+来历：2026-11-29 用户判「P1 蝴蝶与 boss 蝶之后重复」⇒ P1 换蝉；原 A05-P01-butterfly 全部作废（其 seed 61/76 两次调用计入浪费）。
+
+【处理链】
+- 母版（seed 80）：顶部草绿宽圆头 + 两枚炭黑大眼（各含柠黄小点）、草绿竖椭圆身体 + 三条柠黄横带；左右两片丁香紫收拢长翅（各带一条黑纵脉）；六条黑足。
+- 0 调用配比（fix-a05.py P1）：草绿 40.4% / 紫 36.1% 超 35% 上限 ⇒ 按 绿 33 / 紫 32 / 黑 20 / 黄 15 镜像重分配。
+- minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（24×24）：importable=True、blockers=[]、voidCells=0、F=0、N=285、D=5.14、colorsUsed=4。
+- bot：steps=87（pricing steps=69）、tier=0、time=130s、cleared=True。
+- 色占比（%）：#3FBF6B 33.3 / #8E6FD9 32.3 / #33333D 19.3 / #FFD23F 15.1
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p01-v1-s80.png、a05p01-v1-s80-rgba.png、a05p01-v1-max-24-c4-beads-plain.png、a05p01-v1fix1-s80-rgba.png、a05p01-v1fix1-max-24-c4-beads-plain.png、studio-full-response-v1fix1-max-24-c4.json、studio-full-verify-v1fix1-max-24-c4.json、fix-a05.py（批次共用）。

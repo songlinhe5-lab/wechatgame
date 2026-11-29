@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "8b21bb5b32d87afd4cdd2b6713725800c919385958800d4a32703c415a0a9253",
+      "sha256": "ef4f818b67bf0426188ec4a6c724dbe1d4764f214ab0c8b3a31a9a068979dddb",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 407,
-          "summary": "1 production/TASKS-DETAIL.md 457978 14171 normal",
+          "summary": "1 production/TASKS-DETAIL.md 457980 14171 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "830f432d4f20bfb5e51d7cc4bee40874e95a7ac45b0458ca6ced5ec7d09a6b47",
+      "sha256": "1ac721e4958fb2c691960e0dca37ffee290721353e058244dda818503d17813b",
       "tier": "normal",
       "sections": [
         {
@@ -761,7 +761,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 434 行 / 135484 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 434 行 / 135489 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1080,7 +1080,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14171 行 / 457978 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14171 行 / 457980 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -18044,9 +18044,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7222,
+      "tokens": 7225,
       "lines": 228,
-      "sha256": "697d85a5b0c46b9a51547f44e233fd68bf9605eb403189dbf42d11f4ce7399b5",
+      "sha256": "83db7553f597028ca2d2dbb8e78ad04fbf880e84492f319811a1f8afc7661788",
       "tier": "normal",
       "sections": [
         {
@@ -18054,7 +18054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 229,
-          "tokens": 7204,
+          "tokens": 7207,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -18122,7 +18122,7 @@
           "level": 3,
           "startLine": 107,
           "endLine": 128,
-          "tokens": 822,
+          "tokens": 825,
           "summary": "立意：小型生物对称性强、色块分明，蝴蝶与瓢虫是拼豆玩家熟悉的高辨识母题。",
           "keywords": [
             "A05",
@@ -18355,9 +18355,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 9341,
+      "tokens": 9340,
       "lines": 247,
-      "sha256": "186c77277170424b5ccd6069c53cd72a892331502251775affb7e8afc5b4c142",
+      "sha256": "f15b37d7294a7c070f289997cef4c7f4cd7c91a706528866be6a9b431c7faa16",
       "tier": "normal",
       "sections": [
         {
@@ -18365,7 +18365,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 248,
-          "tokens": 9319,
+          "tokens": 9318,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18381,7 +18381,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 228,
-          "tokens": 8671,
+          "tokens": 8670,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十色板 HEX 子集）、九关差异轴、特有禁忌、P9 boss",
           "keywords": [
             "HEX",
@@ -18446,7 +18446,7 @@
           "level": 3,
           "startLine": 64,
           "endLine": 76,
-          "tokens": 778,
+          "tokens": 777,
           "summary": "系列文案：「对称的翅与斑点，是最小也最好认的拼豆题。」",
           "keywords": [
             "A05",
@@ -78390,9 +78390,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 457978,
+      "tokens": 457980,
       "lines": 14171,
-      "sha256": "45cf16a988d1994f0afc196a2152bc9d8ed7f8739e7ea5120cbd9d303329e700",
+      "sha256": "fc86c5609ced0fa7c5f5171bc3d0c6e29a5e2e7e106970fbec43b69fb33851de",
       "tier": "normal",
       "sections": [
         {
@@ -78400,7 +78400,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14172,
-          "tokens": 457962,
+          "tokens": 457964,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -97397,7 +97397,7 @@
           "level": 2,
           "startLine": 14139,
           "endLine": 14157,
-          "tokens": 932,
+          "tokens": 934,
           "summary": "名称：A05 虫虫园九关关卡设计与建章（L00048–L00056）",
           "keywords": [
             "WXG",
@@ -97424,9 +97424,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 135484,
+      "tokens": 135489,
       "lines": 434,
-      "sha256": "25a902c85adfe8e26970bae4efd180b73bb32687c4257aaec209ff5c11a1fea3",
+      "sha256": "56608d9e2d0741e398cefb3c211d1e486132a48d670c40d4f4e131b4d99e1a55",
       "tier": "hot",
       "sections": [
         {
@@ -97434,7 +97434,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 435,
-          "tokens": 135475,
+          "tokens": 135480,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -113588,9 +113588,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 23665,
+      "tokens": 23871,
       "lines": 240,
-      "sha256": "23bd539f84ab3a45f197d8d443e23bd96d7d7309c47ee02d34d9b3fd9601903b",
+      "sha256": "1b846416232a8cfd73e758f46035e814ae380c12b4adfcbaf77a294a3c69b86d",
       "tier": "normal",
       "sections": [
         {
@@ -113598,7 +113598,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 23648,
+          "tokens": 23855,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113697,7 +113697,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 241,
-          "tokens": 18140,
+          "tokens": 18346,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",

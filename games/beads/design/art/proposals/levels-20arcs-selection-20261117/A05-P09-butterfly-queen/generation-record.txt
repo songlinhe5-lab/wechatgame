@@ -1,18 +1,18 @@
 P09 蝶之后 · 48×48 · 6 色
 
-【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69（v1）/ 79（v2），prompt_extend=False。
-版本取舍：v2 采用（2026-11-29 用户令「剩下的蝴蝶/瓢虫/蜗牛/蝶之后做头和眼适度放大的轻量版」）；v1 作废。
+【Token Plan 用量】3 次调用 / 出图 3 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69（v1）/ 79（v2）/ 81（v3），prompt_extend=False。
+版本取舍：v3 采用（2026-11-29 用户令「收碎块、把 802s 压回 700s 以内」）；v1/v2 作废。
 
 【处理链】
-- v2 母版（seed 79）：玫红大圆头（≈画布 20%）+ 两枚奶白大眼与黑瞳；草绿冠座 + 柠黄冠尖；四片大翅（紫缘 + 玫红内块），四枚严格镜像眼斑（黄环 + 白盘 + 黑瞳）；黑躯干。
-- 0 调用配比（fix-a05.py P9）：绿冠仅 1.8%（<2% 下限）⇒ 冠底一圈改绿并保护冠区；按 紫 37 / 红 24.5 / 黄 16 / 黑 15 / 白 5 / 绿 2.5 镜像重分配。
-- minblock=1 收口，F=0、tiny=0。
+- v3 母版（seed 81）：包围盒缩到 72%×70%，刻意减少碎小元素；玫红圆头 + 奶白圆眼、柠黄三尖简冠；四片大翅（紫缘 + 玫红内块），四枚简化眼斑（黄盘 + 黑瞳）；黑躯干。
+- 0 调用配比（fix-a05.py P9）：量化只落 5 色（绿被并掉）⇒ 按原色板追加草绿，头下 3 行改绿成 22 格连续块；双眼各扩成 5×3 白块并重建 2×2 黑瞳；红 40.3% 压到 38.8%。
+- minblock=1 收口，F=0、tiny=0。白/绿两色最终各约 1.5%（提示词原写 ≥2%，简化版并色后略低于该建议值，但都真实存在）。
 
 【终值】
-- studio（48×48）：importable=True、blockers=[]、voidCells=0、F=0、N=1171、D=10.68、colorsUsed=6。
-- bot：steps=304（pricing steps=206）、tier=3、time=802s、cleared=True。
-- 色占比（%）：#8E6FD9 38.2 / #E84C3D 23.9 / #FFD23F 15.9 / #33333D 14.5 / #FDF6E9 5.0 / #3FBF6B 2.6
+- studio（48×48）：importable=True、blockers=[]、voidCells=0、F=0、N=1097、D=10.39、colorsUsed=6。
+- bot：steps=167（pricing steps=167）、tier=3、time=588s、cleared=True（比 v2 的 802s 少 214s）。
+- 色占比（%）：#E84C3D 38.8 / #8E6FD9 37.5 / #FFD23F 10.8 / #33333D 9.9 / #FDF6E9 1.5 / #3FBF6B 1.5
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt（作废）、prompt-v2.txt、a05p09-v2-s79.png、a05p09-v2-s79-rgba.png、a05p09-v2-max-48-c6-beads-plain.png、a05p09-v2fix1-s79-rgba.png、a05p09-v2fix1-max-48-c6-beads-plain.png、studio-full-response-v2fix1-max-48-c6.json、studio-full-verify-v2fix1-max-48-c6.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt（作废）、prompt-v3.txt、a05p09-v3-s81.png、a05p09-v3-s81-rgba.png、a05p09-v3-max-48-c6-beads-plain.png、a05p09-v3fix1-s81-rgba.png、a05p09-v3fix1-max-48-c6-beads-plain.png、studio-full-response-v3fix1-max-48-c6.json、studio-full-verify-v3fix1-max-48-c6.json、fix-a05.py（批次共用）。
