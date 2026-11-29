@@ -230,6 +230,14 @@ export class BeadsShell implements Game {
     private _studioBusy = false;
     private _perfCounter = 0;
     /**
+     * `[WXG-T-1129]` 覆层「堆」读数缓存（JS 堆字节）。覆层开着时每 60 固定步（≈1s）采一次；
+     * `0` = 还没采到 / 宿主无 `getPerformance` ⇒ 覆层不显示该项（⛔ 不新增行、不占槽）。
+     * ⚠ 只含 JS 堆，**不含纹理/显存**。
+     */
+    private _heapUsedBytes = 0;
+    private _heapTotalBytes = 0;
+    private _heapCounter = 0;
+    /**
      * 陈列序基准表引用：与 {@link BeadsGame} 构造式 `options.levels ?? LEVELS` **逐字同表达式**
      * ⇒ shell 与 play 读同一张关表（宿主传自定义关表时也不漂移），且**只在构造期取一次**。
      * ⛔ 不向 play 要关表（`_levels` 是 play 私有面，本批不扩其契约）。
@@ -487,6 +495,9 @@ export class BeadsShell implements Game {
         this._uiRoot = new UiRoot({
             debugState: () => {
                 this.play.debugState(this._uiDebug, this._phase.screen !== 'play');
+                // `[WXG-T-1129]` 堆占用（覆层关 ⇒ 直接给 0，不读任何字段）。
+                this._uiDebug.heapUsedBytes = this.play.debugInfo ? this._heapUsedBytes : 0;
+                this._uiDebug.heapTotalBytes = this.play.debugInfo ? this._heapTotalBytes : 0;
                 // `[WXG-T-1109]` 拖动读数占详情行：采集中报帧数（有反馈才知道在采），
                 // 抬手后报冻结结论；两者都不在时保留 pitch/LOD/beads 常规行。
                 if (this._dragRec) this._uiDebug.detail = `拖动采集中 ${this._dragFrames} 帧`;
@@ -644,6 +655,15 @@ export class BeadsShell implements Game {
             if (snap && this._services?.events) {
                 const bus = this._services.events as unknown as { emit: (t: string, p: unknown) => void };
                 bus.emit('system:perf-sample', snap);
+            }
+        }
+        // `[WXG-T-1129]` 覆层「堆」：覆层关 ⇒ 一个字段都不读（release 零开销）；开则每 60 固定步采一次。
+        if (this.play.debugInfo && this._heapCounter++ >= 60) {
+            this._heapCounter = 0;
+            const heap = this._services?.getPerformance?.();
+            if (heap) {
+                this._heapUsedBytes = heap.heapBytesUsed ?? 0;
+                this._heapTotalBytes = heap.heapBytesTotal ?? 0;
             }
         }
         // UI-50：路由栈是唯一导航真源，每帧推进栈顶。

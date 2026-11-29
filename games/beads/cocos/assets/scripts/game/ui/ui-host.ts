@@ -43,6 +43,14 @@ export interface UiDebugState {
      * 该段 JS 不执行：读数大 = GPU/present 反压或宿主调度推迟 rAF。`0` = 未量过。
      */
     idleMs: number;
+    /**
+     * `[WXG-T-1129]` JS 堆占用（字节，`wx.getPerformance().memory.usedJSHeapSize`）。
+     * **可选**：宿主无 `getPerformance`（Node / 旧基础库）或还没采到 ⇒ 缺省，覆层不显示。
+     * ⚠ 只含 **JS 堆**，不含纹理 / 显存 ⇒ 「堆小」不等于「内存没问题」。
+     */
+    heapUsedBytes?: number;
+    /** `[WXG-T-1129]` JS 堆上限（字节），与 `heapUsedBytes` 同源；缺省 ⇒ 只显示已用。 */
+    heapTotalBytes?: number;
     /** 相位，菜单腿为 `'menu'`。 */
     phase: string;
     /** 关卡标签，菜单腿为空。 */

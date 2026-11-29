@@ -171,7 +171,9 @@ describe('drawPerfOverlay', () => {
             'pitch 27.8 · LOD 7',
             '绘 11.9ms · 195笔/1116令',
             '矢 2.0 位 2.0 文 5.0 余 1.0ms',
-            'tick 30.0 引 8.4 空 27.0ms',
+            // `[WXG-T-1129]` 行尾追加忙占比（= (tick+引)/帧间隔 = (30.0+8.4)/48.9 ≈ 79%），
+            // 不新增行 ⇒ 面板几何与上一批逐位相同。
+            'tick 30.0 引 8.4 空 27.0ms 忙 79%',
         ]);
         const ys = calls.filter((c) => c.kind === 'text' && !(CHIP_LABELS as readonly string[]).includes(String(c.args[2])))
             .map((c) => Number(c.args[1]));
@@ -191,8 +193,20 @@ describe('drawPerfOverlay', () => {
         const bd = { vectorMs: 2.0, blitMs: 2.0, textMs: 7.0, scopeMs: 0.0, vectorCalls: 12, blitCalls: 156, textCalls: 8 };
         drawPerfOverlay(builder, P, true, 45.3, 'playing', 'L9', 'pitch 27.8 · LOD 7', 10.9, 195, 1117, bd, 13.7, 4.6, 0);
         const last = lineTexts(calls).at(-1);
-        expect(last).toBe('tick 13.7 引 4.6ms');
+        // `[WXG-T-1129]` 忙 = (13.7+4.6)/45.3 ≈ 40%，同一行尾追加。
+        expect(last).toBe('tick 13.7 引 4.6ms 忙 40%');
         expect(last).not.toContain('空');
+    });
+
+    it('`[WXG-T-1129]` 堆占用挂相位行尾（整数 MB），未采到（0）时整段不出现且行数不变', () => {
+        const hit = recorder();
+        drawPerfOverlay(hit.builder, P, true, 16.7, 'playing', 'L9', '', 0, 0, 0, null, 0, 0, 0, true, 0, 123 * 1048576, 256 * 1048576);
+        expect(lineTexts(hit.calls)).toEqual(['fps 60 · 16.7 ms', 'playing · L9 · 堆 123/256M']);
+        const miss = recorder();
+        drawPerfOverlay(miss.builder, P, true, 16.7, 'playing', 'L9', '');
+        // 未采到 ⇒ 与加功能前逐字相同（封箱/旧用例零扰动）。
+        expect(lineTexts(miss.calls)).toEqual(['fps 60 · 16.7 ms', 'playing · L9']);
+        expect(miss.calls[0]!.args.slice(0, 4)).toEqual(hit.calls[0]!.args.slice(0, 4));
     });
 
     it('`[WXG-T-1116]` 收起：只画一行紧凑面板，分段 / 探针数据在场也不展开', () => {

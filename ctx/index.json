@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "168403f7519b74b164666af596885b3c7478a05cf484b30a419d09e9ecd5dff0",
+      "sha256": "c16f9f8dfc9b0c33cfe6f6e2a11425d99775f537a232e3d4f7e74ac4d98e8556",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 407,
-          "summary": "1 production/TASKS-DETAIL.md 454596 14069 normal",
+          "summary": "1 production/TASKS-DETAIL.md 455599 14103 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "ecefaf7f6f0b8c026a1f7eb40aec91792a97b892077619ba9cde064ef6082bc2",
+      "sha256": "706c6f0f3a535af7329343ca9b1fb8a62b673d616bbda357e0f10e0177b12d50",
       "tier": "normal",
       "sections": [
         {
@@ -761,12 +761,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 429 行 / 134113 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 430 行 / 134476 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+430 · §待排（backlog，无号，立项时领取…=400+31",
+          "summary": "§WXG 任务台账（SSOT）=1+431 · §待排（backlog，无号，立项时领取…=401+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1080,12 +1080,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14069 行 / 454596 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14103 行 / 455599 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 131,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14070 · §WXG-T-1117=13593+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14104 · §WXG-T-1118=13613+17 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -94688,17 +94688,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 454596,
-      "lines": 14069,
-      "sha256": "abc645c0a7f8c541c688c916c90679e73e52cb6b60bbbccfb1695c57185b566f",
+      "tokens": 455599,
+      "lines": 14103,
+      "sha256": "a703e5fddbd627586b35b1fa44691db53dbc55ebbdfec0c7bc14c7f11cb0f7e0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14070,
-          "tokens": 454579,
+          "endLine": 14104,
+          "tokens": 455583,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -113591,22 +113591,94 @@
             "fps",
             "CodeBuddy"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1129",
+          "level": 2,
+          "startLine": 14071,
+          "endLine": 14104,
+          "tokens": 1000,
+          "summary": "性能优化打法手册 + 覆层「堆 / 忙」两项 · 负责：主理人(CodeBuddy)·工程轨 · 状态：✅ 完成（202",
+          "keywords": [
+            "WXG",
+            "CodeBuddy"
+          ]
+        },
+        {
+          "anchor": "§1 交付 A — `production/qa/beads/render-perf-device-baseline.md` §14（v1.5）",
+          "level": 3,
+          "startLine": 14077,
+          "endLine": 14086,
+          "tokens": 370,
+          "summary": "把 T-1110…T-1128 的实践折成一张可照做的表，五节：",
+          "keywords": [
+            "§14",
+            "production",
+            "beads",
+            "render",
+            "perf",
+            "device"
+          ]
+        },
+        {
+          "anchor": "§2 交付 B — 覆层两项（都不新增行 ⇒ 面板几何与命中零变化）",
+          "level": 3,
+          "startLine": 14087,
+          "endLine": 14095,
+          "tokens": 290,
+          "summary": "堆 X/YM 相位行尾（playing · L9 · 堆 123/256M） services.getPerforman",
+          "keywords": [
+            "playing",
+            "services",
+            "getPerforman",
+            "交付",
+            "覆层两项",
+            "都不新增行"
+          ]
+        },
+        {
+          "anchor": "§3 门禁",
+          "level": 3,
+          "startLine": 14096,
+          "endLine": 14099,
+          "tokens": 63,
+          "summary": "framework:sync（写入 4 件镜像）→ tsc --noEmit 绿 → pnpm run verify =",
+          "keywords": [
+            "framework",
+            "sync",
+            "tsc",
+            "noEmit",
+            "pnpm",
+            "run"
+          ]
+        },
+        {
+          "anchor": "§4 诚实边界",
+          "level": 3,
+          "startLine": 14100,
+          "endLine": 14104,
+          "tokens": 96,
+          "summary": "耗电没有仓内可测的绝对值，忙 只能做版本间相对比较；真功耗要外部工具（微信 Android 胶囊→开发调试→性能监控面板",
+          "keywords": [
+            "Android",
+            "诚实边界"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 134113,
-      "lines": 429,
-      "sha256": "5666d02387c5bb6bf2d474f2ea58238728c5bcb403ee540b254f4e22e7db8e4d",
+      "tokens": 134476,
+      "lines": 430,
+      "sha256": "5c37f390bc1f7d89f1fdd1ccce29acf2c1713f0d7500cc581c0d7fe9ad1ce99e",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 430,
-          "tokens": 134104,
+          "endLine": 431,
+          "tokens": 134468,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -113619,8 +113691,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 400,
-          "endLine": 430,
+          "startLine": 401,
+          "endLine": 431,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -123027,17 +123099,17 @@
     },
     {
       "path": "production/qa/beads/render-perf-device-baseline.md",
-      "tokens": 18543,
-      "lines": 492,
-      "sha256": "27042c455d9f4561e389ab5a65db5a221f4fa9344293fc300d53a55458e6a3b0",
+      "tokens": 18686,
+      "lines": 494,
+      "sha256": "f29119fa5411d78b865880cc39bb3144ddd0fe72779d163f1b45ee99566dfa2b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads 渲染性能真机测量单 — ADR-0022 §7 D1 / D2 / D7 / D8",
           "level": 1,
           "startLine": 1,
-          "endLine": 493,
-          "tokens": 18524,
+          "endLine": 495,
+          "tokens": 18666,
           "summary": "项目：games/beads ｜ 落位：production/qa/beads/ ｜ 作者：严守真（quality-le",
           "keywords": [
             "§7",
@@ -123462,8 +123534,8 @@
           "anchor": "§14 优化打法手册（v1.5 增补，工程侧；**非判据、不改任何通过线**）",
           "level": 2,
           "startLine": 425,
-          "endLine": 493,
-          "tokens": 1810,
+          "endLine": 495,
+          "tokens": 1953,
           "summary": "来源：T-1110…T-1128 的真机读数与逐条落码。用途：再掉帧时照着走，不用重推一遍。",
           "keywords": [
             "优化打法手册",
@@ -123477,8 +123549,8 @@
           "anchor": "§14.1 读数口径（先读，读错口径必错判）",
           "level": 3,
           "startLine": 430,
-          "endLine": 444,
-          "tokens": 376,
+          "endLine": 446,
+          "tokens": 519,
           "summary": "绘 onRender 墙钟 EMA（α=0.1，只在重画帧采样） 当成末帧瞬时值；当成帧率",
           "keywords": [
             "onRender",
@@ -123491,8 +123563,8 @@
         {
           "anchor": "§14.2 判定树（从读数指纹到腿）",
           "level": 3,
-          "startLine": 445,
-          "endLine": 455,
+          "startLine": 447,
+          "endLine": 457,
           "tokens": 219,
           "summary": "空 >8ms 且 位 高、引 高 GPU 填充率 / 提交反压 减覆盖像素（减过绘层、整层缓存），⛔ 减命令没用",
           "keywords": [
@@ -123504,8 +123576,8 @@
         {
           "anchor": "§14.3 已落地优化（复发时先确认这些还在）",
           "level": 3,
-          "startLine": 456,
-          "endLine": 470,
+          "startLine": 458,
+          "endLine": 472,
           "tokens": 443,
           "summary": "1 无法定位 20ms 落在哪 只有总帧时 分段计时 + 绘/四段/tick·引·空 五组读数（T-1110/1111/",
           "keywords": [
@@ -123518,8 +123590,8 @@
         {
           "anchor": "§14.4 预算线与失效条件",
           "level": 3,
-          "startLine": 471,
-          "endLine": 477,
+          "startLine": 473,
+          "endLine": 479,
           "tokens": 162,
           "summary": "可用工作量 ≈ 6.9ms/帧，拟合式 帧 ≈ 16.7 + 0.92 × (work − 6.9)（work 取 ti",
           "keywords": [
@@ -123531,8 +123603,8 @@
         {
           "anchor": "§14.5 复发处置 SOP（按序，别跳）",
           "level": 3,
-          "startLine": 478,
-          "endLine": 485,
+          "startLine": 480,
+          "endLine": 487,
           "tokens": 200,
           "summary": "1. 取三态读数：静息 / 拖动（2–3s，别让判定出 待采）/ 抬手。每种都抄 fps·ms、绘…笔/令、矢/位/文/",
           "keywords": [
@@ -123546,8 +123618,8 @@
         {
           "anchor": "§14.6 未解项与禁止事项",
           "level": 3,
-          "startLine": 486,
-          "endLine": 493,
+          "startLine": 488,
+          "endLine": 495,
           "tokens": 255,
           "summary": "未解：抬起档 37fps。候选 ①tileOverlay 每帧 clear+重建（cocos-renderer.ts:4",
           "keywords": [

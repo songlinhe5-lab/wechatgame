@@ -71,6 +71,9 @@ export function drawPerfOverlay(
     idleMs = 0,
     expanded = true,
     debugFlags = 0,
+    /** `[WXG-T-1129]` JS 堆已用 / 上限（字节）。`0` = 未采到 ⇒ 该行不追加，⛔ 不占槽。 */
+    heapUsedBytes = 0,
+    heapTotalBytes = 0,
 ): void {
     if (!enabled) return;
     const fps = frameMs > 0 ? Math.round(1000 / frameMs) : 0;
@@ -106,10 +109,21 @@ export function drawPerfOverlay(
         return;
     }
     // 逐行下移 38：空行不占槽（否则菜单腿会出现一段空白）。
+    // `[WXG-T-1129]` 内存与耗电代理**都不新增行**（面板行数与命中几何零变化）：
+    // - 堆占用挂相位行尾（`playing · L9 · 堆 123/256M`），只显示整数 MB —— 小数只会在
+    //   池化 label 上抖出重排；`0` = 宿主没有 `getPerformance` ⇒ 不追加。
+    // - 忙 = (tick + 引) / 帧间隔：小游戏**没有耗电读数 API**，这是唯一能自比两版功耗的代理
+    //   （耗电与 CPU/GPU 占用强相关；真功耗仍要外部工具，见本行注释的台账）。
+    const heapLabel = heapUsedBytes > 0
+        ? ` · 堆 ${Math.round(heapUsedBytes / 1048576)}/${heapTotalBytes > 0 ? Math.round(heapTotalBytes / 1048576) : '?'}M`
+        : '';
+    const busyPct = frameMs > 0 && probed
+        ? Math.min(999, Math.max(0, Math.round(((tickMs + engineDrawMs) / frameMs) * 100)))
+        : 0;
     let y = top - PERF_ROW_GAP;
     line(y, `fps ${fps} · ${frameMs.toFixed(1)} ms`);
     y -= PERF_ROW_GAP;
-    line(y, level ? `${phase} · ${level}` : phase);
+    line(y, level ? `${phase} · ${level}${heapLabel}` : `${phase}${heapLabel}`);
     if (detail) {
         y -= PERF_ROW_GAP;
         line(y, detail);
@@ -134,7 +148,9 @@ export function drawPerfOverlay(
         // 调度推迟 rAF（顶点量超 GPU 吞吐的指纹）。`空` 未量到时不画（不误导成 0）。
         const probe = [`tick ${tickMs.toFixed(1)}`, `引 ${engineDrawMs.toFixed(1)}`];
         if (idleMs > 0) probe.push(`空 ${idleMs.toFixed(1)}`);
-        line(y, `${probe.join(' ')}ms`);
+        // `[WXG-T-1129]` 忙占比追加在同一行尾（不新增行）：>100% 表示本帧 JS+GPU 工作量
+        // 已超出一个帧间隔（掉帧的算术解释），读数与 `空` 一起看 ⇒ 空大而忙低 = 等 GPU/present。
+        line(y, `${probe.join(' ')}ms` + (busyPct > 0 ? ` 忙 ${busyPct}%` : ''));
     }
     // `[WXG-T-1119/1121]` 归因 chip（面板最底部，两行：内容 / HUD 细分）：逐项关掉再看帧账
     // ⇒ 把「空」落到具体绘制内容。几何与命中同源（`dbgChip*`），⛔ 不在这里另算坐标。
