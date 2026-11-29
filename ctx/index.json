@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "d4db5d0c7b55e1be4b52624c2e329a0c4e2b662dff916a23ad10b0c4e7998d5d",
+      "sha256": "81c5626ca05cfe8c77bd1f2a566a5a2d68881cb5583c583a67311594fd7ba89d",
       "tier": "normal",
       "sections": [
         {
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "2f50cc9d0fd4ae916a8cd60e17102934423d7a58941e56c5768aac8c1d52eb1e",
+      "sha256": "69d734c797c56cac897ee17b61c5e7527f7de38e33d68a669f0298e73984d8bb",
       "tier": "normal",
       "sections": [
         {
@@ -745,12 +745,12 @@
           ]
         },
         {
-          "anchor": "§`memory/MEMORY.md` — 84 行 / 5329 tok / 实测读 16 次",
+          "anchor": "§`memory/MEMORY.md` — 85 行 / 5440 tok / 实测读 16 次",
           "level": 2,
           "startLine": 24,
           "endLine": 27,
           "tokens": 64,
-          "summary": "§wechatgame 项目长期笔记=1+85 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=",
+          "summary": "§wechatgame 项目长期笔记=1+86 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=",
           "keywords": [
             "memory/MEMORY.md",
             "memory",
@@ -71649,17 +71649,17 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "tokens": 5329,
-      "lines": 84,
-      "sha256": "3f205c15b6a57affe95742a8afde40606e9670badff7fe9466c9f09869823474",
+      "tokens": 5440,
+      "lines": 85,
+      "sha256": "8b43c32d8a4ed8230f5a02963d4ff379e940e1599c97c39c0e74d245b5c8d38d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§wechatgame 项目长期笔记",
           "level": 1,
           "startLine": 1,
-          "endLine": 85,
-          "tokens": 5320,
+          "endLine": 86,
+          "tokens": 5430,
           "summary": "正本路径：仓库根 memory/MEMORY.md。",
           "keywords": [
             "wechatgame",
@@ -71733,8 +71733,8 @@
           "anchor": "§Rules",
           "level": 2,
           "startLine": 52,
-          "endLine": 54,
-          "tokens": 35,
+          "endLine": 55,
+          "tokens": 146,
           "summary": "常驻规则正本：my-rules/agents-md.md；四 IDE rules/ 为相对符号链接（见 my-rules",
           "keywords": [
             "Rules",
@@ -71746,8 +71746,8 @@
         {
           "anchor": "§Hooks",
           "level": 2,
-          "startLine": 55,
-          "endLine": 61,
+          "startLine": 56,
+          "endLine": 62,
           "tokens": 632,
           "summary": "实践正本：docs/agent/hooks-best-practices.md",
           "keywords": [
@@ -71762,8 +71762,8 @@
         {
           "anchor": "§Headless / CI",
           "level": 2,
-          "startLine": 62,
-          "endLine": 69,
+          "startLine": 63,
+          "endLine": 70,
           "tokens": 143,
           "summary": "正本：docs/agent/headless-ci-pr-review.md",
           "keywords": [
@@ -71777,8 +71777,8 @@
         {
           "anchor": "§已知限制",
           "level": 2,
-          "startLine": 70,
-          "endLine": 85,
+          "startLine": 71,
+          "endLine": 86,
           "tokens": 1711,
           "summary": "需要安装 @resvg/resvg-js 到 WorkBuddy 托管 Node workspace：cd ~/.wor",
           "keywords": [
@@ -92793,17 +92793,17 @@
     },
     {
       "path": "my-skills/wxgame-bead-surface/SKILL.md",
-      "tokens": 945,
-      "lines": 56,
-      "sha256": "6ec68ff9fb2ddf3c0c58d6eb76f394bd145e67c4fcd5c41a2d95a3e28f17f26e",
+      "tokens": 859,
+      "lines": 45,
+      "sha256": "4483dfc9d0a06e69a699c5335d434c250b78068fc87d6b8b2c58f620a83e217b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame-bead-surface — 珠面持续设计双轨工作流",
           "level": 1,
           "startLine": 6,
-          "endLine": 57,
-          "tokens": 830,
+          "endLine": 46,
+          "tokens": 744,
           "summary": "所有珠面最终统一落为 128×128 RGBA tint 掩码双档（holed + holeless），运行时走 tin",
           "keywords": [
             "wxgame",
@@ -92817,9 +92817,9 @@
         {
           "anchor": "§1 工具入口",
           "level": 2,
-          "startLine": 10,
-          "endLine": 41,
-          "tokens": 378,
+          "startLine": 11,
+          "endLine": 30,
+          "tokens": 231,
           "summary": "脚本正本：games/beads/design/ai-workflows/bead-surface-gen.py（仅依赖",
           "keywords": [
             "games",
@@ -92831,26 +92831,10 @@
           ]
         },
         {
-          "anchor": "§轨道 A · Studio 参数化设计（零网络、零 Token、即时迭代）",
+          "anchor": "§轨道 B（唯一正途）· AI 生图设计（Token Plan `qwen-image-3.0-pro` + 通道提取）",
           "level": 3,
-          "startLine": 14,
-          "endLine": 25,
-          "tokens": 128,
-          "summary": "适合磨砂、果冻、珠光、棱面、木纹等可控物理光照质感：",
-          "keywords": [
-            "Studio",
-            "Token",
-            "轨道",
-            "参数化设计",
-            "零网络",
-            "即时迭代"
-          ]
-        },
-        {
-          "anchor": "§轨道 B · AI 生图设计（Token Plan `qwen-image-3.0-pro` + 通道提取）",
-          "level": 3,
-          "startLine": 26,
-          "endLine": 41,
+          "startLine": 15,
+          "endLine": 30,
           "tokens": 172,
           "summary": "适合复杂天然材质（琥珀、裂纹釉、琉璃、大理石纹等）：",
           "keywords": [
@@ -92865,8 +92849,8 @@
         {
           "anchor": "§2 产物规范与预览验收",
           "level": 2,
-          "startLine": 42,
-          "endLine": 48,
+          "startLine": 31,
+          "endLine": 37,
           "tokens": 166,
           "summary": "产物默认落入 games/beads/design/art/final/assets/beads/tint-masks/",
           "keywords": [
@@ -92881,8 +92865,8 @@
         {
           "anchor": "§3 接入工程与装扮馆清单",
           "level": 2,
-          "startLine": 49,
-          "endLine": 57,
+          "startLine": 38,
+          "endLine": 46,
           "tokens": 201,
           "summary": "1. 导入纹理与 .meta（铁律 L1）：在 Cocos 编辑器将 holed / holeless 两张 PNG 拖",
           "keywords": [
@@ -130151,17 +130135,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 25595,
-      "lines": 260,
-      "sha256": "64fc19035be9c2c5bdc30bed16b8b678d991c5e3d11a173e4fd50308f9b4db81",
+      "tokens": 25729,
+      "lines": 262,
+      "sha256": "ed07b931f1619b07a5d31237529df04a02981db2b5a896c20d1cdf8d93ec7dda",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 260,
-          "tokens": 25579,
+          "endLine": 262,
+          "tokens": 25713,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -130259,8 +130243,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 260,
-          "tokens": 20070,
+          "endLine": 262,
+          "tokens": 20204,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
