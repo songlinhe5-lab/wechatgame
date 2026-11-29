@@ -15,7 +15,7 @@ import type { RankPanelView } from '../systems/rank-panel.js';
  * {@link overlayPlate} 容器）；入口 = 顶栏中档 `open-skins`（ux-spec §3.8 · 提案 P4-甲，
  * 由 **WXG-T-365** 自设置弹窗行5 左格上提）。
  */
-export type MetaOverlay = 'none' | 'signin' | 'settings' | 'levels' | 'skins' | 'profile' | 'level-detail';
+export type MetaOverlay = 'none' | 'signin' | 'settings' | 'levels' | 'skins' | 'skin-confirm' | 'profile' | 'level-detail';
 
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
@@ -243,6 +243,9 @@ export interface MetaViewData {
     readonly detailLevelIndex?: number;
     readonly detailLevel?: BeadsLevelRaw;
     readonly powerupStocks?: readonly number[];
+    /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
+    readonly skinConfirmIndex?: number;
+    readonly skinConfirmMode?: 'buy' | 'equip';
 }
 
 /**
@@ -326,12 +329,16 @@ export type MetaAction =
      */
     | 'close-levels'
     | 'dismiss-levels'
-    /**
-     * `[WXG-T-936]` 设置弹窗关闭：右上角 ✕ / 点木牌外空白，语义 = 关设置弹窗。
-     * ⛔ 复用 `back` 会让底部返回与右上 ✕ 无法分画（`drawCloseInset` 的按下态按 id 判）。
-     */
+    /** `[WXG-T-936]` 设置弹窗关闭：右上角 ✕ / 点木牌外空白，语义 = 关设置弹窗。 */
     | 'close-settings'
-    | 'dismiss-settings';
+    | 'dismiss-settings'
+    /** `[ux v1.57]` 装扮馆关闭与二次确认弹窗动作。 */
+    | 'close-skins'
+    | 'dismiss-skins'
+    | 'skin-confirm-ok'
+    | 'skin-confirm-cancel'
+    | 'close-skin-confirm'
+    | 'dismiss-skin-confirm';
 
 export interface Box {
     readonly x: number;

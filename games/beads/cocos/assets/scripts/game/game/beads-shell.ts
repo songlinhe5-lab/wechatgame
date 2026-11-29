@@ -54,6 +54,7 @@ import {
     REPLAY_FX_SHIFT,
     menuAnchors,
     powerupBuyPrice,
+    SKIN_PRICES_COINS,
     setLiveDesignHeight,
     type MenuAnchors,
     type PowerupType,
@@ -365,6 +366,9 @@ export class BeadsShell implements Game {
         detailChapterTitle: undefined as string | undefined,
         /** 三道具可用数（熨/筛/扫；shell 从免费额度三布尔派生，预分配 8 档常量表）。 */
         powerupStocks: POWERUP_STOCKS_TABLES[0] as readonly number[],
+        /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
+        skinConfirmIndex: -1,
+        skinConfirmMode: undefined as 'buy' | 'equip' | undefined,
     };
     /** UI-40：走马灯页位 / 位移 / 吸附 / 玻璃手势全在 Presenter（本壳零走马灯字段）。 */
     private readonly _menu = new MainMenuPresenter();
@@ -1210,16 +1214,48 @@ export class BeadsShell implements Game {
             case 'open-rank':
                 this.play.openRank('settle-total', '');
                 return true;
-            // `[WXG-T-363]` 装扮馆点卡 = 买断闭环：已拥有 ⇒ 直接穿上；未拥有 ⇒ **先买后穿**；
-            // `coins` 不足 ⇒ `buySkin` 返回 false ⇒ 零扣款零入档零穿肤零事件（⛔ 部分成交）。
+            // `[WXG-T-363 · ux v1.57]` 装扮馆点卡：已穿戴 = 恒等零操作；未拥有 / 已拥有未穿戴 =
+            // 弹出二次确认对话框（`skin-confirm`），确认后再执行买断/穿戴。
             case 'skin-tap': {
-                const skin = registeredSkins()[btn.slot ?? -1];
+                const slot = btn.slot ?? -1;
+                const skin = registeredSkins()[slot];
                 if (!skin) return false;
+                if (skin.id === this.play.skinId) return true;
                 const m = this.meta;
-                if (m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id)) return false;
-                this.play.wearSkin(skin.id);
+                const owned = !m || m.ownsSkin(skin.id);
+                if (!owned && SKIN_PRICES_COINS[skin.id] === undefined) return false;
+                this._viewData.skinConfirmIndex = slot;
+                this._viewData.skinConfirmMode = owned ? 'equip' : 'buy';
+                this._phase.openModal('skin-confirm');
+                this._emitOverlay(true);
                 return true;
             }
+            case 'skin-confirm-ok': {
+                const skin = registeredSkins()[this._viewData.skinConfirmIndex ?? -1];
+                const mode = this._viewData.skinConfirmMode;
+                if (!skin) {
+                    this._clearSkinConfirm();
+                    this._phase.close();
+                    this._emitOverlay(false);
+                    return false;
+                }
+                const m = this.meta;
+                if (mode === 'buy' && m && !m.ownsSkin(skin.id) && !m.buySkin(skin.id)) {
+                    return false;
+                }
+                this.play.wearSkin(skin.id);
+                this._clearSkinConfirm();
+                this._phase.close();
+                this._emitOverlay(false);
+                return true;
+            }
+            case 'skin-confirm-cancel':
+            case 'close-skin-confirm':
+            case 'dismiss-skin-confirm':
+                this._clearSkinConfirm();
+                this._phase.close();
+                this._emitOverlay(false);
+                return true;
             // `[WXG-T-604]` 关卡详情关闭：右上 ✕ / 点木牌外空白 ⇒ 与「返回」同语义（回选关页、清详情态）。
             // `[WXG-T-605]` 选关弹窗同款凹槽 ✕ / 牌外点击 ⇒ 同「返回」（回主菜单，详情态本就为空）。
             case 'close-detail':
@@ -1229,6 +1265,8 @@ export class BeadsShell implements Game {
             // `[WXG-T-936]` 设置弹窗：右上 ✕ / 点木牌外空白 ⇒ 同「返回」关设置。
             case 'close-settings':
             case 'dismiss-settings':
+            case 'close-skins':
+            case 'dismiss-skins':
             case 'back':
                 // UI-42 前置（WXG-T-314）：**仅选关页**走淡出 150ms（弹窗仍即时关，口径不变）。
                 // 淡出期间 overlay 仍归页（命中路径不变）⇒ 终点才置 `none` 并发关闭事件。
@@ -1237,6 +1275,7 @@ export class BeadsShell implements Game {
                 } else {
                     // `[WXG-T-601]` 关卡详情返回 ⇒ 清详情态（防「重开弹窗闪旧关」）。
                     this._clearDetailLevel();
+                    this._clearSkinConfirm();
                     this._phase.close();
                     this._emitOverlay(false);
                 }
@@ -1258,6 +1297,12 @@ export class BeadsShell implements Game {
         this._viewData.detailLevelIndex = -1;
         this._viewData.detailLevel = undefined;
         this._viewData.detailChapterTitle = undefined;
+    }
+
+    /** `[ux v1.57]` 清装扮馆二次确认态。 */
+    private _clearSkinConfirm(): void {
+        this._viewData.skinConfirmIndex = -1;
+        this._viewData.skinConfirmMode = undefined;
     }
 
     /**

@@ -1,0 +1,26 @@
+装扮馆弹窗视觉草案（2026-11-29）
+=================================
+
+1. qwen-image-3.0-pro（阿里云 Token Plan）
+- 通道：--profile token-plan，i2i（--ref games/beads/design/art/final/prototypes/menu-design-baseline-cat-topbar-final-slotbar-20261102.png）
+- 尺寸：752*1344，seed 42，耗时 42.5s
+- 调用：1 次调用 / 出图 1 张 / 留档 1 张
+- 产物：qwen3pro-s42.png
+
+2. image-generator（Antigravity 内置）
+- 状态：失败（HTTP 429 RESOURCE_EXHAUSTED，配额/容量耗尽，约 4h31m54s 后重置）
+- 产物：无
+
+3. 装扮馆复用关卡详情木牌 + 二次确认对话框（qwen-image-3.0-pro，--ref level-select-redesign-20261109/preview-grid-implemented.png，752*1344，seed 42）
+- skins-main-v2-s42.png：16.0s，装扮馆主弹窗（复用关卡详情木牌底板与标题槽、左右两列豆面卡片、豆面名称+放大珠子+底部按钮）
+- skins-confirm-buy-s42.png：17.0s，购买解锁二次确认对话框（确认解锁 / 磨砂哑光 / 4 颗放大珠 / 确定消耗 200 豆子解锁该豆面吗？ / 取消 + 确认购买）
+- skins-confirm-equip-s42.png：19.2s，切换穿戴二次确认对话框（确认穿戴 / 水晶果冻 / 4 颗放大珠 / 确定切换穿戴该豆面吗？ / 取消 + 确认穿戴）
+- 本批小计：3 次调用 / 出图 3 张 / 留档 3 张
+
+4. 装扮馆主弹窗 v3（qwen-image-3.0-pro，--ref skins-main-v2-s42.png，752*1344，seed 42）
+- skins-main-v3-s42.png：18.8s，4 张卡内均改为单行并排 4 颗不同颜色放大珠子
+- 本批小计：1 次调用 / 出图 1 张 / 留档 1 张
+
+5. 装扮馆主弹窗 v4（qwen-image-3.0-pro，--ref level-select-redesign-20261109/preview-grid-implemented.png，752*1344，seed 42）
+- skins-main-v4-s42.png：16.5s，改回木牌 ref 重生，单行 4 颗不同颜色放大珠子
+- 本批小计：1 次调用 / 出图 1 张 / 留档 1 张

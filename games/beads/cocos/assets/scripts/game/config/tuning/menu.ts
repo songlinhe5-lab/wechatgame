@@ -247,11 +247,10 @@ export const SKIN_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze
  */
 export const SKINS_CARD_H = 300;
 /**
- * 卡顶缘自底板顶缘下缩（同上正本）。82 ⇒ 卡上缘 945，与设置弹窗「标题下缘 957 / 净空 12」
- * 同一避让口径（`meta-view::settingsLayout` 注）；卡下缘 645 > 返回钮上缘 445 ⇒ 净空 200。
- * ⚠ 底板高 720 不改，注册肤数 > `SETTINGS_GRID.cols`（第二行）会压进返回钮带 ⇒ 届时改卡高或转整页。
+ * 卡顶缘自木牌顶缘下缩（ux-spec v1.57 §3.8）：复用 581×1044 关卡详情木牌后，
+ * 190 避开顶部「装扮馆」牌匾槽，两行 300 高卡仍留出充足底边距。
  */
-export const SKINS_CARD_TOP_INSET = 82;
+export const SKINS_CARD_TOP_INSET = 190;
 
 // 2026-10-13 用户裁定第二批：底部次级行（签到 / 设置纸钮）**整行退役** ⇒
 // `MENU_SECONDARY_W` / `MENU_ROW_GAP` / `MENU_SECONDARY_GAP` 三常量零消费者已删

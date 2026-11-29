@@ -40,7 +40,7 @@ import { drawHitBox, drawSafeGuideLines, drawTapTrace } from './debug-layer.js';
 import { UI_FONT } from './ui-theme.js';
 import { SIGNIN_TITLE, drawSigninContent } from './signin-content.js';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
-import { SKINS_TITLE, drawSkinCard } from './skins-content.js';
+import { drawSkinConfirmPage, drawSkinsPage } from './skins-content.js';
 import { PROFILE_TITLE, drawProfileContent } from './meta-pages-content.js';
 import {
     anchoredGeo,
@@ -58,7 +58,7 @@ import { drawSettingsPage } from './meta-settings-page.js';
 // `[WXG-T-432]` 好友榜面板占位视图（叠在菜单页之上；见下方 `buildMetaView` 末段）。
 import { drawRankPanel } from './rank-view.js';
 import { rankPanelLayout } from '../systems/rank-panel.js';
-import type { Box, MetaLayout, MetaOverlay, MetaViewData, MetaViewVariant } from './meta-types.js';
+import type { MetaLayout, MetaOverlay, MetaViewData, MetaViewVariant } from './meta-types.js';
 
 export type { MetaAction, MetaBossState, MetaButton, MetaLayout, MetaOverlay, MetaViewData, MetaViewVariant } from './meta-types.js';
 export { hitTestMeta, inBox, levelDetailPlate, metaLayout, settingsScrollLimit, settingsViewport } from './meta-layout.js';
@@ -111,11 +111,6 @@ function panelPage(
             // 选关格恒不由本循环铺；未配服务的导入钮不画也不该被点。
             if (b.id === 'pick-level') continue;
             if (b.id === 'studio-import' && !data.studioEnabled) continue;
-            // `[WXG-T-363]` 装扮馆卡：卡面 = 皮肤自己的令牌（非通用钮画法），画法单源 `skins-content`。
-            if (b.id === 'skin-tap') {
-                drawSkinCard(builder, b.box as Box, b.slot ?? -1, data.skinId, data.pressed === b, data.reduceMotion, palette);
-                continue;
-            }
             drawMetaButton(builder, palette, data, b);
         }
     };
@@ -168,7 +163,12 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     // `[WXG-T-935]` 设置页自持木牌容器（非 `panelPage`）：标题 / 两列滚动内容 / 返回 / 关于
     // 单源在 `meta-settings-page.ts` + `settings-content.ts`。
     settings: SETTINGS_PAGE,
-    skins: panelPage(SKINS_TITLE),
+    skins: (builder, data, palette, layout) => {
+        drawSkinsPage(builder, data, palette, layout);
+    },
+    'skin-confirm': (builder, data, palette, layout) => {
+        drawSkinConfirmPage(builder, data, palette, layout);
+    },
     // `[WXG-T-472]` 名片页（批 1）；`[WXG-T-501]` 图鉴 / 本地榜两页下线，只剩名片。
     // 标题读 `meta-pages-content` 单源常量（真源 = `tokens.md §7`）。
     profile: panelPage(PROFILE_TITLE, drawProfileContent),
@@ -190,6 +190,7 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     signin: null,
     settings: null,
     skins: null,
+    'skin-confirm': null,
     // `[WXG-T-470/471/472]` 批 1：名片页弹窗态叠主菜单（`[WXG-T-501]` 图鉴 / 本地榜下线）。
     profile: null,
     // `[WXG-T-601]` 关卡详情弹窗叠选关页之上（弹窗态 ⇒ 底页主菜单）。

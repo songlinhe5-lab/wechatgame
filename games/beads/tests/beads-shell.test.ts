@@ -26,7 +26,7 @@ import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
-import { anchoredGeo, levelDetailPlate, overlayPlate } from '../src/view/meta-layout.js';
+import { anchoredGeo, levelDetailPlate } from '../src/view/meta-layout.js';
 import {
     settingsContentButtons,
     settingsContentViewport,
@@ -577,29 +577,26 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭�
         expect(col.every((c) => c.alpha === undefined)).toBe(true);
         openSkins(r);
         expect(r.overlayEvents.some((e) => e.open && e.name === 'skins')).toBe(true);
-        const back = centerOf('skins', 'back');
-        r.shell.tapMeta(back.x, back.y);
-        expect(r.shell.overlay).toBe('none'); // 顶栏入口 = 单层 ⇒ 返回直接回主菜单
+        const close = centerOf('skins', 'close-skins');
+        r.shell.tapMeta(close.x, close.y);
+        expect(r.shell.overlay).toBe('none'); // 顶栏入口 = 单层 ⇒ 关闭直接回主菜单
     });
 
-    it('卡区：槽序 = 注册序 · 列几何走 SKIN_CARD_GRID（⛔ 第二套列宽）', () => {
+    it('卡区：复用关卡详情木牌 · 槽序 = 注册序 · 列几何走 SKIN_CARD_GRID', () => {
         const cs = cards();
         expect(cs.map((b) => b.slot)).toEqual(registeredSkins().map((_, i) => i));
-        // `[WXG-T-935]` 设置已换 581 宽木牌 ⇒ 两页底板宽度不同、列宽按各自 plate 套同一公式；
-        // 2026-11-14：卡区列几何改走 `SKIN_CARD_GRID`（设置页已单列，不再共享列宽）。
+        const plate = levelDetailPlate();
         const expectedColW =
-            (overlayPlate().w - SKIN_CARD_GRID.sideInset * 2 - SKIN_CARD_GRID.colGap * (SKIN_CARD_GRID.cols - 1))
+            (plate.w - SKIN_CARD_GRID.sideInset * 2 - SKIN_CARD_GRID.colGap * (SKIN_CARD_GRID.cols - 1))
             / SKIN_CARD_GRID.cols;
         expect(cs[0]!.box.w).toBe(expectedColW);
-        expect(overlayPlate().w).toBe(600);
+        expect(plate.w).toBe(581);
         expect(cs[0]!.box.h).toBe(SKINS_CARD_H);
-        // 钉**具体数**（⛔ 只比常量名）：`tuning::SKINS_CARD_H/TOP_INSET` 漏定义时 `undefined === undefined`
-        // 会假绿，而 NaN 盒子的唯一症状是「热区永远打不中」（WXG-T-363 实测踩过）。
-        // 卡带 = y∈[645,945]：上缘 = 底板顶 1027 − `SKINS_CARD_TOP_INSET` 82 ⇒ 距标题下缘 957 净空 12。
-        expect(cs[0]!.box.y).toBe(645);
-        expect(cs[0]!.box.y + cs[0]!.box.h).toBe(945);
+        // 木牌顶 124+1044=1168，卡上缘 = 1168 − `SKINS_CARD_TOP_INSET` 190 = 978 ⇒ 卡带 y∈[678,978]。
+        expect(cs[0]!.box.y).toBe(678);
+        expect(cs[0]!.box.y + cs[0]!.box.h).toBe(978);
         expect(cs[1]!.box.x).toBeGreaterThan(cs[0]!.box.x + cs[0]!.box.w); // 左右同排分居
-        expect(cs[1]!.box.y).toBe(cs[0]!.box.y); // 当前只容一行
+        expect(cs[1]!.box.y).toBe(cs[0]!.box.y);
     });
 
     it('未买断卡的态文案走文案通道：「穿戴中」/「解锁 {价}」并存 · 零红点', () => {
@@ -612,32 +609,54 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 买断闭�
         expect(texts).not.toContain('点击穿戴');
     });
 
-    it('点未拥有卡 = 先买后穿（同腿闭环）；余额不足 ⇒ 零扣款零入档零穿戴', () => {
+    it('点未拥有卡 = 弹出购买二次确认框（确认后买断并穿戴，余额不足 ⇒ 零扣款零入档）', () => {
         const rich = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_PRICE + 50 } });
         openSkins(rich);
         const p = centerOf('skins', 'skin-tap', 1);
         expect(rich.shell.tapMeta(p.x, p.y)).toBe(true);
+        expect(rich.shell.overlay).toBe('skin-confirm');
+        expect(rich.shell.play.skinId).toBe(DEFAULT_SKIN_ID); // 确认前未切换
+        expect(textsOf(rich)).toContain('确认解锁');
+        const ok = centerOf('skin-confirm', 'skin-confirm-ok');
+        expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
+        expect(rich.shell.overlay).toBe('skins');
         expect(rich.shell.play.skinId).toBe(SECOND.id);
         expect(rich.shell.meta!.coins).toBe(50);
         expect(rich.shell.meta!.ownsSkin(SECOND.id)).toBe(true);
         expect(textsOf(rich)).toContain('穿戴中'); // 买断后同位改写态
 
+        // 已拥有但未穿戴（切回第 0 档）⇒ 弹出「确认穿戴」二次确认框，取消零副作用、确认才切换
+        const p0 = centerOf('skins', 'skin-tap', 0);
+        expect(rich.shell.tapMeta(p0.x, p0.y)).toBe(true);
+        expect(rich.shell.overlay).toBe('skin-confirm');
+        expect(textsOf(rich)).toContain('确认穿戴');
+        const cancel = centerOf('skin-confirm', 'skin-confirm-cancel');
+        expect(rich.shell.tapMeta(cancel.x, cancel.y)).toBe(true);
+        expect(rich.shell.overlay).toBe('skins');
+        expect(rich.shell.play.skinId).toBe(SECOND.id); // 取消保持不变
+        expect(rich.shell.tapMeta(p0.x, p0.y)).toBe(true);
+        expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
+        expect(rich.shell.play.skinId).toBe(DEFAULT_SKIN_ID);
+
         const poor = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_PRICE - 1 } });
         openSkins(poor);
         const metaBefore = poor.storage.get(META_KEY);
-        expect(poor.shell.tapMeta(p.x, p.y)).toBe(false);
+        expect(poor.shell.tapMeta(p.x, p.y)).toBe(true);
+        expect(poor.shell.overlay).toBe('skin-confirm');
+        expect(poor.shell.tapMeta(ok.x, ok.y)).toBe(false);
         expect(poor.shell.play.skinId).toBe(DEFAULT_SKIN_ID);
         expect(poor.shell.meta!.coins).toBe(SECOND_PRICE - 1);
         expect(poor.shell.meta!.ownsSkin(SECOND.id)).toBe(false);
         expect(poor.storage.get(META_KEY)).toBe(metaBefore); // 零扣款 ⇒ 零写档
     });
 
-    it('点已拥有且在穿的卡 = 恒等零写档', () => {
+    it('点已拥有且在穿的卡 = 恒等零弹窗零写档', () => {
         const r = rig({ initialScreen: 'menu' });
         openSkins(r);
         const playBefore = r.storage.get(PLAY_KEY);
         const p = centerOf('skins', 'skin-tap', 0);
         expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
+        expect(r.shell.overlay).toBe('skins');
         expect(r.shell.play.skinId).toBe(DEFAULT_SKIN_ID);
         expect(r.storage.get(PLAY_KEY)).toBe(playBefore);
     });

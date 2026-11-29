@@ -29,11 +29,11 @@ import type { UiRoute } from './ui-root';
 export type ShellScreen = 'play' | 'menu' | 'replay';
 
 /** 菜单侧覆盖层（与 `MetaOverlay` 的呈现侧取值一一对应）。 */
-export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'profile' | 'level-detail';
+export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'profile' | 'level-detail';
 
 /** `[WXG-T-470/471/472]` 批 1：菜单侧覆盖层合法路由名（含 levels 页 + 弹窗；`[WXG-T-501]` 图鉴 / 本地榜下线）。 */
 const MENU_OVERLAY_NAMES: ReadonlySet<MetaOverlay> = new Set<MetaOverlay>([
-    'none', 'levels', 'signin', 'settings', 'skins', 'profile', 'level-detail',
+    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'profile', 'level-detail',
 ]);
 
 /**
@@ -122,8 +122,10 @@ export class PhaseRouteBinder {
             signin: { name: 'signin', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'signin') },
             // `[WXG-T-935]` 设置页沿用自家 0.3 遮罩档（只换底板，不换遮罩档）。
             settings: { name: 'settings', kind: 'modal', scrimAlpha: UI_SCRIM.settingsAlpha, draw: (b) => drawers.modal(b, 'settings') },
-            /** `[WXG-T-363]` 装扮馆弹窗（入口 = 设置弹窗行5 左格 `open-skins`）。 */
+            /** `[WXG-T-363]` 装扮馆弹窗（入口 = 顶栏右列第二枚 `open-skins`）。 */
             skins: { name: 'skins', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'skins') },
+            /** `[ux v1.57]` 装扮馆二次确认弹窗（购买解锁 / 切换穿戴，叠 skins 之上）。 */
+            'skin-confirm': { name: 'skin-confirm', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'skin-confirm') },
             // `[WXG-T-472]` 批 1：名片弹窗（`[WXG-T-501]` 图鉴 / 本地榜下线）。
             profile: { name: 'profile', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'profile') },
             // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始；叠 levels 之上）。
