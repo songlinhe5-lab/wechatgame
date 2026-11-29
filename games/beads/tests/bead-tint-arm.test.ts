@@ -275,8 +275,8 @@ describe('托盘珠孔真透（WXG-T-261 二批撤 liveHole ⇒ 透出槽底）'
 });
 
 describe('白名单（DEC-5 · 显式化）', () => {
-    it('当前只有 facet-4 在白名单里', () => {
-        expect(whitelistedTintStyles()).toEqual([TINT_MASK_STYLE_ID]);
+    it('已定稿珠面风格在白名单里（facet-4 / matte / jelly / pearl）', () => {
+        expect(whitelistedTintStyles()).toEqual([TINT_MASK_STYLE_ID, 'matte', 'jelly', 'pearl']);
     });
 
     it('maskId = 白名单(kind, gauge, styleId)，带 MASK_SCHEMA_VERSION', () => {

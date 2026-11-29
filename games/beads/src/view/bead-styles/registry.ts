@@ -30,6 +30,11 @@
  *   `tests/bead-style-pool.test.ts::TC-STY-11` 腿 A 已从「无钮」**翻转**为「有钮 + 精确文案」。
  *   ⛔ 循环序真源是 config 的 id 注册序；新增风格须同时挂绘制器，钮与循环自动跟随。
  */
+import {
+  JELLY_STYLE_ID,
+  MATTE_STYLE_ID,
+  PEARL_STYLE_ID,
+} from '../../config/tuning.js';
 import { registeredStyleIds } from '../../config/bead-styles/registry.js';
 export { DEFAULT_BEAD_STYLE_ID, registeredStyleIds } from '../../config/bead-styles/registry.js';
 import { DIAGONAL_FACET } from './diagonal-facet.js';
@@ -70,9 +75,13 @@ const HANDDRAWN_STYLE: BeadStyle = HANDDRAWN;
  */
 const DIAGONAL_FACET_STYLE: BeadStyle = DIAGONAL_FACET;
 
+const MATTE_STYLE: BeadStyle = { ...FACET4, id: MATTE_STYLE_ID };
+const JELLY_STYLE: BeadStyle = { ...FACET4, id: JELLY_STYLE_ID };
+const PEARL_STYLE: BeadStyle = { ...FACET4, id: PEARL_STYLE_ID };
+
 /** 按 config 的 id 注册序装配绘制器；缺绘制器在模块装载时直接报错，不静默换档。 */
 const STYLE_BY_ID: ReadonlyMap<string, BeadStyle> = new Map(
-    [FACET4_STYLE, LINEART18_STYLE, DUAL13_STYLE, HANDDRAWN_STYLE, DIAGONAL_FACET_STYLE].map((s) => [s.id, s]),
+    [FACET4_STYLE, MATTE_STYLE, JELLY_STYLE, PEARL_STYLE, LINEART18_STYLE, DUAL13_STYLE, HANDDRAWN_STYLE, DIAGONAL_FACET_STYLE].map((s) => [s.id, s]),
 );
 const REGISTRY: readonly BeadStyle[] = Object.freeze(registeredStyleIds().map((id) => {
     const style = STYLE_BY_ID.get(id);

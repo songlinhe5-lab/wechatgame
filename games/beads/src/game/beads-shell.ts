@@ -84,7 +84,7 @@ import {
 } from '../view/meta-view.js';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
-import { registeredStyleIds } from '../config/bead-styles/registry.js';
+import { skinHallStyleIds } from '../config/bead-styles/registry.js';
 // `[WXG-T-363]` 装扮馆：拥有态注入腿（视图标签）+ 卡区画法单源同文件，判例 = `setMenuBitmapResolver`。
 import { setSkinOwnedResolver } from '../view/skins-content.js';
 import { MainMenuPresenter } from '../ui/main-menu-presenter.js';
@@ -1228,7 +1228,7 @@ export class BeadsShell implements Game {
             // 未拥有 / 已拥有未穿戴 = 弹出二次确认对话框（`skin-confirm`），确认后再执行买断/穿戴。
             case 'skin-tap': {
                 const slot = btn.slot ?? -1;
-                const styleId = registeredStyleIds()[slot];
+                const styleId = skinHallStyleIds()[slot];
                 if (!styleId) return false;
                 if (styleId === this.play.beadStyle) return true;
                 const m = this.meta;
@@ -1241,7 +1241,7 @@ export class BeadsShell implements Game {
                 return true;
             }
             case 'skin-confirm-ok': {
-                const styleId = registeredStyleIds()[this._viewData.skinConfirmIndex ?? -1];
+                const styleId = skinHallStyleIds()[this._viewData.skinConfirmIndex ?? -1];
                 const mode = this._viewData.skinConfirmMode;
                 if (!styleId) {
                     this._clearSkinConfirm();

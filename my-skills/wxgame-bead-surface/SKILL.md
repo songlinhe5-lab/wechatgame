@@ -6,22 +6,13 @@ description: 珠面持续设计双轨工作流（Studio 参数化光照生成 + 
 # wxgame-bead-surface — 珠面持续设计双轨工作流
 
 > 所有珠面最终统一落为 **128×128 RGBA tint 掩码双档**（`holed` + `holeless`），运行时走 `tint 臂` 单条 `blit` 绘制，**禁止新增纯程序化矢量珠面**。
+> **硬裁定（2026-11-29 用户令）**：之后生成新珠面纹理**必须全部使用轨道 B（AI 生图 `--mode ai`）**，⛔ **不得再使用轨道 A（程序化 Studio 生成）**。
 
 ## 1. 工具入口
 
 脚本正本：`games/beads/design/ai-workflows/bead-surface-gen.py`（仅依赖 `numpy` / `PIL`）。
 
-### 轨道 A · Studio 参数化设计（零网络、零 Token、即时迭代）
-
-适合磨砂、果冻、珠光、棱面、木纹等可控物理光照质感：
-
-```bash
-python3 games/beads/design/ai-workflows/bead-surface-gen.py \
-  --mode studio --style <styleId> --preset <glossy|matte|jelly|pearl|wood> \
-  [--spec-pow 12 --spec-amp 0.9 --pit-amp 0.25 --ring-w 0.08 --facet 6 --hole-ratio 0.30]
-```
-
-### 轨道 B · AI 生图设计（Token Plan `qwen-image-3.0-pro` + 通道提取）
+### 轨道 B（唯一正途）· AI 生图设计（Token Plan `qwen-image-3.0-pro` + 通道提取）
 
 适合复杂天然材质（琥珀、裂纹釉、琉璃、大理石纹等）：
 
@@ -39,10 +30,10 @@ python3 games/beads/design/ai-workflows/bead-surface-gen.py \
 
 ## 2. 产物规范与预览验收
 
-产物默认落入 `games/beads/design/art/final/assets/beads/tint-masks/`：
-- `bead-<style>-holed-tint-128-mask.png`（有孔：`R=受光高光, G=背光凹陷, B=珠体alpha(孔区0), A=255`）
-- `bead-<style>-holeless-tint-128-mask.png`（无孔：`B` 通道实心无孔）
-- `preview-<style>.png`（红/黄/蓝/绿四色 `tintFx` 模拟着色预览图，目视验收质感与孔缘抗锯齿）
+产物默认落入 `games/beads/design/art/final/assets/beads/tint-masks/`（**尺寸与轮廓 B 通道直接对齐经典四棱正本** `games/beads/cocos/assets/textures/bead-hole-tint-128-mask.png` 与 `bead-holeless-tint-128-mask.png`，两者尺寸不同）：
+- `bead-<style>-holed-tint-128-mask.png`（有孔：`R=d 暗系数, G=l 亮系数, B=shape(孔区0), A=255`）
+- `bead-<style>-holeless-tint-128-mask.png`（无孔：`B` 通道实心无孔，表面材质与有孔版完全同源）
+- `preview-<style>.png`（红/黄/蓝/绿四色 `out = base·d + (1−base)·l` 双行对照预览图，上行有孔、下行无孔）
 
 ## 3. 接入工程与装扮馆清单
 

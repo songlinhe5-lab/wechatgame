@@ -17,10 +17,19 @@
  */
 
 import { MASK_CANONICAL_SIZE, MASK_SCHEMA_VERSION, MASK_TILE_SUFFIX, type BeadMaskGauge, type BeadMaskKind } from '../../framework/index';
-import { TINT_LOD_MAX_UPSCALE, TINT_MASK_GAUGE_PIN } from '../config/tuning';
+import {
+    JELLY_STYLE_ID,
+    MATTE_STYLE_ID,
+    PEARL_STYLE_ID,
+    TINT_LOD_MAX_UPSCALE,
+    TINT_MASK_GAUGE_PIN,
+} from '../config/tuning';
 
-/** 唯一已定稿的风格（= 默认皮肤 `facet-4`）。 */
+/** 默认已定稿的风格（= 默认皮肤 `facet-4`）。 */
 export const TINT_MASK_STYLE_ID = 'facet-4';
+
+/** 所有已定稿并拥有专属 AI tint mask 的额外珠面风格。 */
+const EXTRA_TINT_STYLE_IDS: readonly string[] = [MATTE_STYLE_ID, JELLY_STYLE_ID, PEARL_STYLE_ID];
 
 /**
  * `[WXG-T-226 EP12-B4 / ADR-0029 DEC-4]` 放大回退判据（纯函数，⛔ 不读宿主状态）。
@@ -54,17 +63,52 @@ const MASK_ID_TABLE: Readonly<
             holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
         },
     },
+    [MATTE_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__matte__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__matte__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
+    [JELLY_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__jelly__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__jelly__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
+    [PEARL_STYLE_ID]: {
+        bead: {
+            holed: `mask__bead__pearl__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__bead__pearl__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+        cell: {
+            holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}`,
+            holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}`,
+        },
+    },
 };
 
-/**
- * `[WXG-T-254 / ADR-0030 S5′-2]` **L0 底 tile** 形态的 id 表（画布 = 格距 + 出血、内容 = 格径居中）。
- *
- * 与 `cell` 同一张源 mask（⛔ 不新造资产），只多一个 `__tile` 后缀 ⇒ 缓存侧按后缀分流到
- * `composeMaskTile`。单开一张表而不扩 `BeadMaskKind`：那个联合类型同时是**烘焙面种**
- * （`computeMaskField` 要按它选层集），而 tile 不是一种新面、只是一种新**包装**。
- */
 const MASK_TILE_ID_TABLE: Readonly<Record<string, Readonly<Record<BeadMaskGauge, string>>>> = {
     [TINT_MASK_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [MATTE_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [JELLY_STYLE_ID]: {
+        holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+        holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
+    },
+    [PEARL_STYLE_ID]: {
         holed: `mask__grid__holed__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
         holeless: `mask__grid__holeless__v${MASK_SCHEMA_VERSION}${MASK_TILE_SUFFIX}`,
     },
@@ -105,6 +149,21 @@ export function requiredTintMaskIds(
         const g = gauges[i]!;
         out.push(`mask__bead__${g}__v${MASK_SCHEMA_VERSION}`);
         out.push(`mask__grid__${g}__v${MASK_SCHEMA_VERSION}`);
+    }
+    return out;
+}
+
+/** 额外珠面风格（`matte` / `jelly` / `pearl`）的珠体 tint mask 逻辑 id 列表（供宿主加载）。 */
+export function extraStyleTintMaskIds(
+    pin: BeadMaskGauge | null = TINT_MASK_GAUGE_PIN,
+): readonly string[] {
+    const gauges = pin === null ? ALL_GAUGES : [pin];
+    const out: string[] = [];
+    for (let s = 0; s < EXTRA_TINT_STYLE_IDS.length; s++) {
+        const sid = EXTRA_TINT_STYLE_IDS[s]!;
+        for (let i = 0; i < gauges.length; i++) {
+            out.push(`mask__bead__${sid}__${gauges[i]!}__v${MASK_SCHEMA_VERSION}`);
+        }
     }
     return out;
 }

@@ -219,6 +219,9 @@ export const BEAD_STYLE_MAX_ALPHA_LAYERS = 2;
    各判红一次，证据 `temp/wxg-t-211-s3/16-c4-mutation.txt`。已知限制：剔注释后扫描，
    ⛔ 不解析字符串字面量（诚实登记，不冒充完整 AST 门）。 */
 export const FACET4_STYLE_ID = 'facet-4';
+export const MATTE_STYLE_ID = 'matte';
+export const JELLY_STYLE_ID = 'jelly';
+export const PEARL_STYLE_ID = 'pearl';
 /**
  * 复刻·四棱 #1 底 rect 的 `mix(base, −0.44)`（暗底兼描边；§7.11.1 的 #1 `plate`）。
  * ⚠ 职能 = 底衬/描边 ⇒ **不进 C12 珠面族统计域**（contract.ts 层 role 标 `plate`）。
@@ -383,6 +386,9 @@ export const LINEART_EDGE_RADIUS = 0.08;
 /** styleId → 玩家侧标签（内部正名见各风格模块头注：`facet-4` = 复刻·四棱刻面）。 */
 export const BEAD_STYLE_LABELS: Readonly<Record<string, string>> = Object.freeze({
   [FACET4_STYLE_ID]: '经典四棱',
+  [MATTE_STYLE_ID]: '磨砂哑光',
+  [JELLY_STYLE_ID]: '水晶果冻',
+  [PEARL_STYLE_ID]: '珍珠贝母',
   [DUAL13_STYLE_ID]: '双色对角',
   [LINEART18_STYLE_ID]: '线稿描边',
   [HANDDRAWN_STYLE_ID]: '手绘轮廓',
@@ -395,6 +401,9 @@ export const BEAD_STYLE_LABELS: Readonly<Record<string, string>> = Object.freeze
  * 未列入本表的 styleId 视为不可购买。
  */
 export const BEAD_STYLE_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze({
+  [MATTE_STYLE_ID]: 200,
+  [JELLY_STYLE_ID]: 300,
+  [PEARL_STYLE_ID]: 400,
   [LINEART18_STYLE_ID]: 150,
   [DUAL13_STYLE_ID]: 200,
   [HANDDRAWN_STYLE_ID]: 250,

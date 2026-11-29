@@ -7,7 +7,7 @@
  */
 
 import { DESIGN_H, DESIGN_W, SKINS_CARD_H, SKINS_CARD_TOP_INSET, TIMEOUT_GEO } from '../config/tuning.js';
-import { registeredStyleIds } from '../config/bead-styles/registry.js';
+import { skinHallStyleIds } from '../config/bead-styles/registry.js';
 import type { SettingsBox } from './settings-content.js';
 
 /** 装扮馆卡区列几何（在 581 宽木牌内左右 2 列陈列）。 */
@@ -51,7 +51,7 @@ export function skinCardBoxes(plate: SettingsBox): SettingsBox[] {
     const rowW = plate.w - SKIN_CARD_GRID.sideInset * 2;
     const colW = (rowW - SKIN_CARD_GRID.colGap * (cols - 1)) / cols;
     const top = plate.y + plate.h - SKINS_CARD_TOP_INSET;
-    const n = registeredStyleIds().length;
+    const n = skinHallStyleIds().length;
     const cards: SettingsBox[] = [];
     for (let i = 0; i < n; i++) {
         const row = (i / cols) | 0;

@@ -28,7 +28,7 @@ import { BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES
 import { setDevSafeInsets, setShowSafeGuides } from '../../games/beads/src/config/tuning/layout.js';
 import { OPEN_ARCS } from '../../games/beads/src/config/arcs.js';
 import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
-import { requiredTintMaskIds } from '../../games/beads/src/view/bead-tint-mask.js';
+import { extraStyleTintMaskIds, requiredTintMaskIds } from '../../games/beads/src/view/bead-tint-mask.js';
 import { setBeadTintRuntime, createWhitelistBeadTintRuntime } from '../../games/beads/src/view/bead-render.js';
 import { createBreakoutGame, type BreakoutGame } from '../../games/breakout/src/index.js';
 import { createBeadsShell, type BeadsShell } from '../../games/beads/src/index.js';
@@ -132,6 +132,7 @@ const tintEnabled = harnessParams.get('tint') !== 'off';
  * 同一个函数 ⇒ 两端「要哪几张」恒一致（ADR-0030 DEC-3 同源）。
  */
 const MASK_IDS: readonly string[] = requiredTintMaskIds();
+const EXTRA_MASK_IDS: readonly string[] = extraStyleTintMaskIds();
 const MASK_URL_PREFIX = '/mask-assets/';
 /**
  * 逻辑名（不含 `__vN`）→ 定稿 PNG。**四张完整目录**（含宏当前不用的 `holeless` 两张）
@@ -142,6 +143,12 @@ const MASK_FILE: Readonly<Record<string, string>> = {
   'mask__bead__holeless': 'bead-holeless-tint-128-mask.png',
   'mask__grid__holed': 'grid-hole-tint-128-mask.png',
   'mask__grid__holeless': 'grid-holeless-tint-128-mask.png',
+  'mask__bead__matte__holed': 'bead-matte-hole-tint-128-mask.png',
+  'mask__bead__matte__holeless': 'bead-matte-holeless-tint-128-mask.png',
+  'mask__bead__jelly__holed': 'bead-jelly-hole-tint-128-mask.png',
+  'mask__bead__jelly__holeless': 'bead-jelly-holeless-tint-128-mask.png',
+  'mask__bead__pearl__holed': 'bead-pearl-hole-tint-128-mask.png',
+  'mask__bead__pearl__holeless': 'bead-pearl-holeless-tint-128-mask.png',
 };
 
 /** mask 纹理注册表（mask 逻辑 id → 可 drawImage 的 ImageBitmap）。 */
@@ -418,6 +425,15 @@ async function loadMasks(): Promise<void> {
       // ⛔ 不静默：加载失败会让 tint 臂「看起来没生效」，必须在 HUD + 控制台可见
       tintStats.failed.push(`${id}(${String(err)})`);
       console.warn('[tint] mask 加载失败', id, file, err);
+    }
+  }));
+  await Promise.all(EXTRA_MASK_IDS.map(async (id) => {
+    const file = `${MASK_URL_PREFIX}${MASK_FILE[id.split('__v')[0]!]}`;
+    try {
+      const img = await loadImage(file);
+      if (img.naturalWidth > 0) maskRegistry.set(id, img as unknown as object);
+    } catch {
+      // 额外珠面纹理缺失时由 tintMaskId 回落矢量臂，不阻断主流程
     }
   }));
   tintStats.ready = true;
