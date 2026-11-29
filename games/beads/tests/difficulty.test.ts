@@ -263,6 +263,16 @@ describe('全库统一色数硬定档 · A02 起', () => {
         expect([l1.res.n, l1.res.c]).toEqual([l6.res.n, l6.res.c]);
         expect(l1.res.g[0]).not.toBe(l6.res.g[0]);
     });
+
+    it('A07 果篮子九关实做色数落档：4/4/6/4/6/9/6/9/13 → 0/0/1/0/1/2/1/2/3', () => {
+        const uids = ['L00066', 'L00067', 'L00068', 'L00069', 'L00070',
+            'L00071', 'L00072', 'L00073', 'L00074'];
+        const got = uids.map((uid) => {
+            const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
+            return difficultyOf({ ...lv, uid }).tier;
+        });
+        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
+    });
 });
 
 // ── 章末 BOSS 难度闸（用户 2026-11-24 裁定，WXG-T-1050）──────────────────────

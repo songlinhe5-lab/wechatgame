@@ -14228,3 +14228,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **文档**：`levels-spec.md §7.1` + v1.25、`level-difficulty.md §10.6/§10.7/§10.9`、`series-spec-catalog.md` 五章、`level-detail-spec.md`。
 
 **未做**：legacy 9 关（A00 曼陀罗，`LEGACY_UIDS` 冻结；A01 已移出）、A06 九关（已 4/4/6/4/6/9/6/10/13）、`skins-*` / `meta-layout.ts`。
+
+**2026-11-29 续 · A07 果篮子九关并入并提前为第 1 章**：新增 L00066–L00074（苹果/香蕉/西瓜/草莓/葡萄/橘子/梨/樱桃/果篮），实做色数 **4/4/6/4/6/9/6/9/13**、档位 **简·简·中·简·中·难·中·难·超**、base 24/28/32/28/32/36/32/40/48、N 223/291/444/306/392/505/451/495/1300、time 76/97/255/122/183/286/180/217/950s，九关 `F=0` / 每色 ≥2% / `cleared=true`。章序重排：`manifest.entries` 果篮子 order 10–18、A01–A06 共 54 关 order/id `+9`（uid 不变，存档按 uid 不受影响）；chapters A07=3、A01=4 … A06=9；`DEMO_LEVEL_COUNT` 63→72、`ARC_OPEN_MAX` 7→8。验证：`difficulty.test.ts` 增九关落档用例，`arcs.test.ts` / `sync-levels-data.test.mjs` / `levels:check` 绿。

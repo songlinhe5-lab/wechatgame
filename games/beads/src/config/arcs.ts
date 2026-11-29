@@ -60,8 +60,8 @@ export const ARCS: readonly ArcEntry[] = [
     ],
   },
   {
-    id: "A01",
-    title: "花间集",
+    id: "A07",
+    title: "果篮子",
     levelRefs: [
       [
         10,
@@ -70,8 +70,8 @@ export const ARCS: readonly ArcEntry[] = [
     ],
   },
   {
-    id: "A02",
-    title: "林中友",
+    id: "A01",
+    title: "花间集",
     levelRefs: [
       [
         19,
@@ -80,8 +80,8 @@ export const ARCS: readonly ArcEntry[] = [
     ],
   },
   {
-    id: "A03",
-    title: "深海湾",
+    id: "A02",
+    title: "林中友",
     levelRefs: [
       [
         28,
@@ -90,8 +90,8 @@ export const ARCS: readonly ArcEntry[] = [
     ],
   },
   {
-    id: "A04",
-    title: "飞羽集",
+    id: "A03",
+    title: "深海湾",
     levelRefs: [
       [
         37,
@@ -100,8 +100,8 @@ export const ARCS: readonly ArcEntry[] = [
     ],
   },
   {
-    id: "A05",
-    title: "虫虫园",
+    id: "A04",
+    title: "飞羽集",
     levelRefs: [
       [
         46,
@@ -110,8 +110,8 @@ export const ARCS: readonly ArcEntry[] = [
     ],
   },
   {
-    id: "A06",
-    title: "甜品屋",
+    id: "A05",
+    title: "虫虫园",
     levelRefs: [
       [
         55,
@@ -119,10 +119,20 @@ export const ARCS: readonly ArcEntry[] = [
       ],
     ],
   },
+  {
+    id: "A06",
+    title: "甜品屋",
+    levelRefs: [
+      [
+        64,
+        72,
+      ],
+    ],
+  },
 ];
 
 /** 本版开放的大关数 = `open:true` 前缀长度（生成派生；真源 = manifest.chapters[].open）。 */
-export const ARC_OPEN_MAX = 7;
+export const ARC_OPEN_MAX = 8;
 
 /** 本版实际投放的大关。长度 = {@link ARC_OPEN_MAX}。 */
 export const OPEN_ARCS: readonly ArcEntry[] = ARCS.slice(0, ARC_OPEN_MAX);

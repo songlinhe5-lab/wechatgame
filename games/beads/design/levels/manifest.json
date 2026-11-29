@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": 63,
+  "contentVersion": 72,
   "gameId": "beads",
   "description": "关卡内容管线目录化真源（P1/P2）。WXG-T-203 pre-release 重置第二批：原 demo 8 关（L00001–L00008）已按用户裁定移出，关表由 beads-studio 生成的盘逐张入关重建；uid 5 位零填充、order 从 1 只追加。字符集与色板口径见 levels-spec §2 / art-bible §3.2。",
   "paletteFile": "palette.json",
@@ -69,382 +69,445 @@
       "order": 9
     },
     {
+      "uid": "L00066",
+      "kind": "single",
+      "file": "singles/L00066.json",
+      "pack": "main",
+      "order": 10
+    },
+    {
+      "uid": "L00067",
+      "kind": "single",
+      "file": "singles/L00067.json",
+      "pack": "main",
+      "order": 11
+    },
+    {
+      "uid": "L00068",
+      "kind": "single",
+      "file": "singles/L00068.json",
+      "pack": "main",
+      "order": 12
+    },
+    {
+      "uid": "L00069",
+      "kind": "single",
+      "file": "singles/L00069.json",
+      "pack": "main",
+      "order": 13
+    },
+    {
+      "uid": "L00070",
+      "kind": "single",
+      "file": "singles/L00070.json",
+      "pack": "main",
+      "order": 14
+    },
+    {
+      "uid": "L00071",
+      "kind": "single",
+      "file": "singles/L00071.json",
+      "pack": "main",
+      "order": 15
+    },
+    {
+      "uid": "L00072",
+      "kind": "single",
+      "file": "singles/L00072.json",
+      "pack": "main",
+      "order": 16
+    },
+    {
+      "uid": "L00073",
+      "kind": "single",
+      "file": "singles/L00073.json",
+      "pack": "main",
+      "order": 17
+    },
+    {
+      "uid": "L00074",
+      "kind": "boss",
+      "file": "singles/L00074.json",
+      "pack": "main",
+      "order": 18
+    },
+    {
       "uid": "L00012",
       "kind": "single",
       "file": "singles/L00012.json",
       "pack": "main",
-      "order": 10
+      "order": 19
     },
     {
       "uid": "L00013",
       "kind": "single",
       "file": "singles/L00013.json",
       "pack": "main",
-      "order": 11
+      "order": 20
     },
     {
       "uid": "L00014",
       "kind": "single",
       "file": "singles/L00014.json",
       "pack": "main",
-      "order": 12
+      "order": 21
     },
     {
       "uid": "L00015",
       "kind": "single",
       "file": "singles/L00015.json",
       "pack": "main",
-      "order": 13
+      "order": 22
     },
     {
       "uid": "L00016",
       "kind": "single",
       "file": "singles/L00016.json",
       "pack": "main",
-      "order": 14
+      "order": 23
     },
     {
       "uid": "L00017",
       "kind": "single",
       "file": "singles/L00017.json",
       "pack": "main",
-      "order": 15
+      "order": 24
     },
     {
       "uid": "L00018",
       "kind": "single",
       "file": "singles/L00018.json",
       "pack": "main",
-      "order": 16
+      "order": 25
     },
     {
       "uid": "L00019",
       "kind": "single",
       "file": "singles/L00019.json",
       "pack": "main",
-      "order": 17
+      "order": 26
     },
     {
       "uid": "L00020",
       "kind": "boss",
       "file": "singles/L00020.json",
       "pack": "main",
-      "order": 18
+      "order": 27
     },
     {
       "uid": "L00021",
       "kind": "single",
       "file": "singles/L00021.json",
       "pack": "main",
-      "order": 19
+      "order": 28
     },
     {
       "uid": "L00022",
       "kind": "single",
       "file": "singles/L00022.json",
       "pack": "main",
-      "order": 20
+      "order": 29
     },
     {
       "uid": "L00023",
       "kind": "single",
       "file": "singles/L00023.json",
       "pack": "main",
-      "order": 21
+      "order": 30
     },
     {
       "uid": "L00024",
       "kind": "single",
       "file": "singles/L00024.json",
       "pack": "main",
-      "order": 22
+      "order": 31
     },
     {
       "uid": "L00025",
       "kind": "single",
       "file": "singles/L00025.json",
       "pack": "main",
-      "order": 23
+      "order": 32
     },
     {
       "uid": "L00026",
       "kind": "single",
       "file": "singles/L00026.json",
       "pack": "main",
-      "order": 24
+      "order": 33
     },
     {
       "uid": "L00027",
       "kind": "single",
       "file": "singles/L00027.json",
       "pack": "main",
-      "order": 25
+      "order": 34
     },
     {
       "uid": "L00028",
       "kind": "single",
       "file": "singles/L00028.json",
       "pack": "main",
-      "order": 26
+      "order": 35
     },
     {
       "uid": "L00029",
       "kind": "boss",
       "file": "singles/L00029.json",
       "pack": "main",
-      "order": 27
+      "order": 36
     },
     {
       "uid": "L00030",
       "kind": "single",
       "file": "singles/L00030.json",
       "pack": "main",
-      "order": 28
+      "order": 37
     },
     {
       "uid": "L00031",
       "kind": "single",
       "file": "singles/L00031.json",
       "pack": "main",
-      "order": 29
+      "order": 38
     },
     {
       "uid": "L00032",
       "kind": "single",
       "file": "singles/L00032.json",
       "pack": "main",
-      "order": 30
+      "order": 39
     },
     {
       "uid": "L00033",
       "kind": "single",
       "file": "singles/L00033.json",
       "pack": "main",
-      "order": 31
+      "order": 40
     },
     {
       "uid": "L00034",
       "kind": "single",
       "file": "singles/L00034.json",
       "pack": "main",
-      "order": 32
+      "order": 41
     },
     {
       "uid": "L00035",
       "kind": "single",
       "file": "singles/L00035.json",
       "pack": "main",
-      "order": 33
+      "order": 42
     },
     {
       "uid": "L00036",
       "kind": "single",
       "file": "singles/L00036.json",
       "pack": "main",
-      "order": 34
+      "order": 43
     },
     {
       "uid": "L00037",
       "kind": "single",
       "file": "singles/L00037.json",
       "pack": "main",
-      "order": 35
+      "order": 44
     },
     {
       "uid": "L00038",
       "kind": "boss",
       "file": "singles/L00038.json",
       "pack": "main",
-      "order": 36
+      "order": 45
     },
     {
       "uid": "L00039",
       "kind": "single",
       "file": "singles/L00039.json",
       "pack": "main",
-      "order": 37
+      "order": 46
     },
     {
       "uid": "L00040",
       "kind": "single",
       "file": "singles/L00040.json",
       "pack": "main",
-      "order": 38
+      "order": 47
     },
     {
       "uid": "L00041",
       "kind": "single",
       "file": "singles/L00041.json",
       "pack": "main",
-      "order": 39
+      "order": 48
     },
     {
       "uid": "L00042",
       "kind": "single",
       "file": "singles/L00042.json",
       "pack": "main",
-      "order": 40
+      "order": 49
     },
     {
       "uid": "L00043",
       "kind": "single",
       "file": "singles/L00043.json",
       "pack": "main",
-      "order": 41
+      "order": 50
     },
     {
       "uid": "L00044",
       "kind": "single",
       "file": "singles/L00044.json",
       "pack": "main",
-      "order": 42
+      "order": 51
     },
     {
       "uid": "L00045",
       "kind": "single",
       "file": "singles/L00045.json",
       "pack": "main",
-      "order": 43
+      "order": 52
     },
     {
       "uid": "L00046",
       "kind": "single",
       "file": "singles/L00046.json",
       "pack": "main",
-      "order": 44
+      "order": 53
     },
     {
       "uid": "L00047",
       "kind": "boss",
       "file": "singles/L00047.json",
       "pack": "main",
-      "order": 45
+      "order": 54
     },
     {
       "uid": "L00048",
       "kind": "single",
       "file": "singles/L00048.json",
       "pack": "main",
-      "order": 46
+      "order": 55
     },
     {
       "uid": "L00049",
       "kind": "single",
       "file": "singles/L00049.json",
       "pack": "main",
-      "order": 47
+      "order": 56
     },
     {
       "uid": "L00050",
       "kind": "single",
       "file": "singles/L00050.json",
       "pack": "main",
-      "order": 48
+      "order": 57
     },
     {
       "uid": "L00051",
       "kind": "single",
       "file": "singles/L00051.json",
       "pack": "main",
-      "order": 49
+      "order": 58
     },
     {
       "uid": "L00052",
       "kind": "single",
       "file": "singles/L00052.json",
       "pack": "main",
-      "order": 50
+      "order": 59
     },
     {
       "uid": "L00053",
       "kind": "single",
       "file": "singles/L00053.json",
       "pack": "main",
-      "order": 51
+      "order": 60
     },
     {
       "uid": "L00054",
       "kind": "single",
       "file": "singles/L00054.json",
       "pack": "main",
-      "order": 52
+      "order": 61
     },
     {
       "uid": "L00055",
       "kind": "single",
       "file": "singles/L00055.json",
       "pack": "main",
-      "order": 53
+      "order": 62
     },
     {
       "uid": "L00056",
       "kind": "boss",
       "file": "singles/L00056.json",
       "pack": "main",
-      "order": 54
+      "order": 63
     },
     {
       "uid": "L00057",
       "kind": "single",
       "file": "singles/L00057.json",
       "pack": "main",
-      "order": 55
+      "order": 64
     },
     {
       "uid": "L00058",
       "kind": "single",
       "file": "singles/L00058.json",
       "pack": "main",
-      "order": 56
+      "order": 65
     },
     {
       "uid": "L00059",
       "kind": "single",
       "file": "singles/L00059.json",
       "pack": "main",
-      "order": 57
+      "order": 66
     },
     {
       "uid": "L00060",
       "kind": "single",
       "file": "singles/L00060.json",
       "pack": "main",
-      "order": 58
+      "order": 67
     },
     {
       "uid": "L00061",
       "kind": "single",
       "file": "singles/L00061.json",
       "pack": "main",
-      "order": 59
+      "order": 68
     },
     {
       "uid": "L00062",
       "kind": "single",
       "file": "singles/L00062.json",
       "pack": "main",
-      "order": 60
+      "order": 69
     },
     {
       "uid": "L00063",
       "kind": "single",
       "file": "singles/L00063.json",
       "pack": "main",
-      "order": 61
+      "order": 70
     },
     {
       "uid": "L00064",
       "kind": "single",
       "file": "singles/L00064.json",
       "pack": "main",
-      "order": 62
+      "order": 71
     },
     {
       "uid": "L00065",
       "kind": "boss",
       "file": "singles/L00065.json",
       "pack": "main",
-      "order": 63
+      "order": 72
     }
   ],
   "chapters": [
@@ -455,39 +518,45 @@
       "open": true
     },
     {
+      "id": "A07",
+      "file": "chapters/A07.json",
+      "order": 3,
+      "open": true
+    },
+    {
       "id": "A01",
       "file": "chapters/A01.json",
-      "order": 3,
+      "order": 4,
       "open": true
     },
     {
       "id": "A02",
       "file": "chapters/A02.json",
-      "order": 4,
+      "order": 5,
       "open": true
     },
     {
       "id": "A03",
       "file": "chapters/A03.json",
-      "order": 5,
+      "order": 6,
       "open": true
     },
     {
       "id": "A04",
       "file": "chapters/A04.json",
-      "order": 6,
+      "order": 7,
       "open": true
     },
     {
       "id": "A05",
       "file": "chapters/A05.json",
-      "order": 7,
+      "order": 8,
       "open": true
     },
     {
       "id": "A06",
       "file": "chapters/A06.json",
-      "order": 8,
+      "order": 9,
       "open": true
     }
   ]
