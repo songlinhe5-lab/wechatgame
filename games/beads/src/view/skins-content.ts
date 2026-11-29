@@ -13,17 +13,15 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import {
     DESIGN_H,
-    DESIGN_W,
     LEVEL_DETAIL_GEO,
     LEVEL_DETAIL_TITLE_SHADOW,
-    SKINS_CARD_H,
-    SKINS_CARD_TOP_INSET,
     SKIN_PRICES_COINS,
     UI_CONTAINER,
 } from '../config/tuning.js';
 import { registeredSkins } from '../config/skins/registry.js';
 import { drawFilledBead } from './bead-render.js';
 import { levelDetailPlate } from './meta-layout.js';
+import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry.js';
 import type { MetaLayout, MetaViewData } from './meta-types.js';
 import { drawCloseInset, drawModalPlate } from './meta-widgets.js';
 import { type BeadsPalette, withAlpha } from './palette.js';
@@ -57,64 +55,7 @@ export function setSkinOwnedResolver(fn?: (skinId: string) => boolean): void {
     _skinOwned = fn ?? (() => false);
 }
 
-/**
- * 装扮馆卡区列几何（在 581 宽木牌内左右 2 列陈列）。
- */
-export const SKIN_CARD_GRID = Object.freeze({ sideInset: 36, colGap: 20, cols: 2 });
-
-/**
- * 二次确认弹窗几何（居中小型木牌，叠在 `skins` 之上）。
- */
-export const SKIN_CONFIRM_GEO = Object.freeze({
-    w: 520,
-    h: 480,
-    pad: 28,
-    titleH: 64,
-    closeSize: 38,
-    closeArm: 10,
-    closeInsetX: 44,
-    closeInsetY: 42,
-    btnW: 206,
-    btnH: 72,
-    btnGap: 24,
-    btnBottom: 30,
-    beadSize: 64,
-    beadGap: 14,
-});
-
-/** 二次确认弹窗居中木牌外框（设计空间 y-up）。 */
-export function skinConfirmPlate(): SettingsBox {
-    return {
-        x: (DESIGN_W - SKIN_CONFIRM_GEO.w) / 2,
-        y: (DESIGN_H - SKIN_CONFIRM_GEO.h) / 2,
-        w: SKIN_CONFIRM_GEO.w,
-        h: SKIN_CONFIRM_GEO.h,
-    };
-}
-
-/**
- * 卡区版式：**列几何单源 = `SKIN_CARD_GRID`**，卡高 / 卡顶缘住 `tuning.ts`；
- * 槽序 = `registeredSkins()` **注册序**（⛔ 页面另排序，判例 = S9 §8-15）。
- */
-export function skinCardBoxes(plate: SettingsBox): SettingsBox[] {
-    const cols = SKIN_CARD_GRID.cols;
-    const rowW = plate.w - SKIN_CARD_GRID.sideInset * 2;
-    const colW = (rowW - SKIN_CARD_GRID.colGap * (cols - 1)) / cols;
-    const top = plate.y + plate.h - SKINS_CARD_TOP_INSET;
-    const n = registeredSkins().length;
-    const cards: SettingsBox[] = [];
-    for (let i = 0; i < n; i++) {
-        const row = (i / cols) | 0;
-        const col = i % cols;
-        cards.push({
-            x: plate.x + SKIN_CARD_GRID.sideInset + col * (colW + SKIN_CARD_GRID.colGap),
-            y: top - SKINS_CARD_H - row * (SKINS_CARD_H + SKIN_CARD_GRID.colGap),
-            w: colW,
-            h: SKINS_CARD_H,
-        });
-    }
-    return cards;
-}
+export { SKIN_CARD_GRID, SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry.js';
 
 /**
  * 状态按钮文案四态（ux v1.57 §3.8）：`穿戴中` / `穿戴` / `解锁 {价}` / `不可购买`。
