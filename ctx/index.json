@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4389,
       "lines": 144,
-      "sha256": "256be9b876071da771b3d0ee16335a5258f20f2b974f0feade45aadd6bbd3132",
+      "sha256": "58c32b39f5464254e64ebf75ea74aa6ef52cdd77d223e09cdd258016598cdf7f",
       "tier": "normal",
       "sections": [
         {
@@ -18044,17 +18044,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7225,
-      "lines": 228,
-      "sha256": "20a71baf36f127807871fd8b67b5f9975a3f2bb6c7b802499fcb41c0ec1e1473",
+      "tokens": 7305,
+      "lines": 230,
+      "sha256": "a49927a231206c8ec43179c4dceff13aaf4ef005559289035a42040f6563fd51",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§逐关明细 · A01–A10（花卉植物 → 节庆宴）",
           "level": 1,
           "startLine": 1,
-          "endLine": 229,
-          "tokens": 7207,
+          "endLine": 231,
+          "tokens": 7287,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -18134,8 +18134,8 @@
           "anchor": "§A06 · 甜品屋（甜点美食）",
           "level": 3,
           "startLine": 129,
-          "endLine": 148,
-          "tokens": 636,
+          "endLine": 150,
+          "tokens": 716,
           "summary": "立意：甜点的圆形、层叠与糖霜结构颜色分区明确，与美术锚点'糖果质感'直接呼应。",
           "keywords": [
             "A06",
@@ -18146,8 +18146,8 @@
         {
           "anchor": "§A07 · 果篮子（鲜果）",
           "level": 3,
-          "startLine": 149,
-          "endLine": 168,
+          "startLine": 151,
+          "endLine": 170,
           "tokens": 632,
           "summary": "立意：水果轮廓极简、色数低，是练手与色感培养的理想题材；收尾果篮做多色综合。",
           "keywords": [
@@ -18159,8 +18159,8 @@
         {
           "anchor": "§A08 · 书桌角（文具器物）",
           "level": 3,
-          "startLine": 169,
-          "endLine": 188,
+          "startLine": 171,
+          "endLine": 190,
           "tokens": 610,
           "summary": "立意：文具多为直边几何形，训练直线与转角填充，与曲线生物章形成节奏对比。",
           "keywords": [
@@ -18172,8 +18172,8 @@
         {
           "anchor": "§A09 · 小小城（建筑）",
           "level": 3,
-          "startLine": 189,
-          "endLine": 208,
+          "startLine": 191,
+          "endLine": 210,
           "tokens": 616,
           "summary": "立意：建筑的对称与几何秩序贴合拼豆网格，塔、桥、风车提供由简到繁的进阶梯度。",
           "keywords": [
@@ -18185,8 +18185,8 @@
         {
           "anchor": "§A10 · 节庆宴（节庆符号）",
           "level": 3,
-          "startLine": 209,
-          "endLine": 229,
+          "startLine": 211,
+          "endLine": 231,
           "tokens": 654,
           "summary": "立意：节庆符号色彩喜庆、语义普适（不绑定单一宗教或现实节日 IP），星、环、放射形丰富表现力。",
           "keywords": [
@@ -18355,17 +18355,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 9340,
-      "lines": 247,
-      "sha256": "4d1c7d169e0903b06e5dc66ce3dd411d38ce0fb7281f9037ceb3bda9b297ac16",
+      "tokens": 9855,
+      "lines": 264,
+      "sha256": "5b90dd8e6e8ea730d0987ac0f67f50ebee81d315d91495e0470de30995d4e2bc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§20 大关生图系列规范 · 明细册（A01–A20 + 逐张模板）",
           "level": 1,
           "startLine": 1,
-          "endLine": 248,
-          "tokens": 9318,
+          "endLine": 265,
+          "tokens": 9833,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18380,8 +18380,8 @@
           "anchor": "§6 20 套系列规范",
           "level": 2,
           "startLine": 8,
-          "endLine": 228,
-          "tokens": 8670,
+          "endLine": 245,
+          "tokens": 9185,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十色板 HEX 子集）、九关差异轴、特有禁忌、P9 boss",
           "keywords": [
             "HEX",
@@ -18458,8 +18458,8 @@
           "anchor": "§A06 甜品屋 · 甜点美食",
           "level": 3,
           "startLine": 77,
-          "endLine": 86,
-          "tokens": 257,
+          "endLine": 103,
+          "tokens": 772,
           "summary": "系列文案：「奶油、糖霜与蜡烛，一层一层叠出庆祝的味道。」",
           "keywords": [
             "A06",
@@ -18470,8 +18470,8 @@
         {
           "anchor": "§A07 果篮子 · 鲜果",
           "level": 3,
-          "startLine": 87,
-          "endLine": 96,
+          "startLine": 104,
+          "endLine": 113,
           "tokens": 251,
           "summary": "系列文案：「一颗苹果开始，收在一只满溢的果篮。」",
           "keywords": [
@@ -18483,8 +18483,8 @@
         {
           "anchor": "§A08 书桌角 · 文具器物",
           "level": 3,
-          "startLine": 97,
-          "endLine": 106,
+          "startLine": 114,
+          "endLine": 123,
           "tokens": 271,
           "summary": "系列文案：「直边与转角，练的是把一条线拼得干干净净。」",
           "keywords": [
@@ -18496,8 +18496,8 @@
         {
           "anchor": "§A09 小小城 · 建筑",
           "level": 3,
-          "startLine": 107,
-          "endLine": 116,
+          "startLine": 124,
+          "endLine": 133,
           "tokens": 263,
           "summary": "系列文案：「三角屋顶、尖塔与拱桥，一座城按秩序长起来。」",
           "keywords": [
@@ -18509,8 +18509,8 @@
         {
           "anchor": "§A10 节庆宴 · 节庆符号",
           "level": 3,
-          "startLine": 117,
-          "endLine": 126,
+          "startLine": 134,
+          "endLine": 143,
           "tokens": 297,
           "summary": "系列文案：「灯笼、烟花与彩蛋，把喜庆收进一枚枚色块。」",
           "keywords": [
@@ -18522,8 +18522,8 @@
         {
           "anchor": "§A11 乐之声 · 乐器",
           "level": 3,
-          "startLine": 127,
-          "endLine": 136,
+          "startLine": 144,
+          "endLine": 153,
           "tokens": 269,
           "summary": "系列文案：「弦、管与键盘，九种形状各响一声。」",
           "keywords": [
@@ -18535,8 +18535,8 @@
         {
           "anchor": "§A12 出行记 · 交通载具",
           "level": 3,
-          "startLine": 137,
-          "endLine": 146,
+          "startLine": 154,
+          "endLine": 163,
           "tokens": 293,
           "summary": "系列文案：「两只圆轮起步，终点是破浪的大游轮。」",
           "keywords": [
@@ -18548,8 +18548,8 @@
         {
           "anchor": "§A13 星河间 · 宇宙星空",
           "level": 3,
-          "startLine": 147,
-          "endLine": 156,
+          "startLine": 164,
+          "endLine": 173,
           "tokens": 333,
           "summary": "系列文案：「冷色的空里，暖色的星与日是最亮的那点。」",
           "keywords": [
@@ -18561,8 +18561,8 @@
         {
           "anchor": "§A14 远古纪 · 史前恐龙",
           "level": 3,
-          "startLine": 157,
-          "endLine": 166,
+          "startLine": 174,
+          "endLine": 183,
           "tokens": 261,
           "summary": "系列文案：「头盾、背板与长颈，九只史前巨影依次站定。」",
           "keywords": [
@@ -18574,8 +18574,8 @@
         {
           "anchor": "§A15 幻兽国 · 幻想生物",
           "level": 3,
-          "startLine": 167,
-          "endLine": 176,
+          "startLine": 184,
+          "endLine": 193,
           "tokens": 296,
           "summary": "系列文案：「全是没见过的生物，全都能一颗一颗拼出来。」",
           "keywords": [
@@ -18587,8 +18587,8 @@
         {
           "anchor": "§A16 天象记 · 天气气象",
           "level": 3,
-          "startLine": 177,
-          "endLine": 186,
+          "startLine": 194,
+          "endLine": 203,
           "tokens": 382,
           "summary": "系列文案：「云、雨、雪、虹、电与风，把看不见的东西拼成看得见的形状。」",
           "keywords": [
@@ -18600,8 +18600,8 @@
         {
           "anchor": "§A17 游乐场 · 运动玩具",
           "level": 3,
-          "startLine": 187,
-          "endLine": 196,
+          "startLine": 204,
+          "endLine": 213,
           "tokens": 287,
           "summary": "系列文案：「皮球、秋千到摩天轮，圆与杆拼出一整个下午。」",
           "keywords": [
@@ -18613,8 +18613,8 @@
         {
           "anchor": "§A18 温馨家 · 家居生活",
           "level": 3,
-          "startLine": 197,
-          "endLine": 206,
+          "startLine": 214,
+          "endLine": 223,
           "tokens": 273,
           "summary": "系列文案：「茶杯、沙发与壁炉，圆一件方一件地摆回家。」",
           "keywords": [
@@ -18626,8 +18626,8 @@
         {
           "anchor": "§A19 山水间 · 山水风景",
           "level": 3,
-          "startLine": 207,
-          "endLine": 216,
+          "startLine": 224,
+          "endLine": 233,
           "tokens": 310,
           "summary": "系列文案：「三角的远山、半轮红日，最后收在一幅群山日出的全景里。」",
           "keywords": [
@@ -18639,8 +18639,8 @@
         {
           "anchor": "§A20 晶石集 · 宝石矿物",
           "level": 3,
-          "startLine": 217,
-          "endLine": 228,
+          "startLine": 234,
+          "endLine": 245,
           "tokens": 320,
           "summary": "系列文案：「从一根六棱晶柱，长到拔地而起的水晶王。」",
           "keywords": [
@@ -18652,8 +18652,8 @@
         {
           "anchor": "§7 提示词模板占位（逐张确认时逐条填，本件不填）",
           "level": 2,
-          "startLine": 229,
-          "endLine": 248,
+          "startLine": 246,
+          "endLine": 265,
           "tokens": 489,
           "summary": "每条提示词 = 固定段（§2 G1–G10 的口语化版本）+ 该套宪法段（§6 对应节）+ 下列占位：",
           "keywords": [
