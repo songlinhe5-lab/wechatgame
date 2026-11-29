@@ -1,19 +1,18 @@
 P03 瓢虫 · 32×32 · 5 色
 
-【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 63，prompt_extend=False。
-版本取舍：无（v1 母版可用）
+【Token Plan 用量】2 次调用 / 出图 2 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 63（v1）/ 77（v2），prompt_extend=False。
+版本取舍：v2 采用（2026-11-29 用户令「剩下的蝴蝶/瓢虫/蜗牛/蝶之后做头和眼适度放大的轻量版」）；v1 作废。
 
 【处理链】
-- v1 母版：背面俯视、玫红圆壳 + 柠黄壳缘 + 竖直黑中缝、6 枚炭黑圆斑（左右镜像）、炭黑头 + 奶白脸斑、六条短粗足、草绿宽叶。
-- 0 调用配比重分配（fix-a05.py P3）：草绿 53.0%→32.4%（叶外缘并入黑/黄）、炭黑 23%→15.5%、玫红 30.1%→32.5%，6 斑保持 ≥3 格。
-- 初版黑占比 23% 时头部过重，回调到 15.5% 后复检通过。
+- v2 母版（seed 77）：炭黑大圆头（≈画布 24%，比 v1 明显放大）+ 两片奶白大脸斑；玫红大圆壳 + 柠黄壳缘环带 + 黑中缝 + 六枚镜像黑斑；六足与草绿叶。
+- 0 调用配比（fix-a05.py P3）：壳变大后玫红一度 45.6%（超 35%）⇒ 按 玫红 34 / 黄 20 / 黑 32 / 绿 9 / 奶白 5 镜像重分配，红只留壳面主块。
 - minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=624、D=7.50、colorsUsed=5。
-- bot：steps=111、tier=1、time=311s、cleared=True。
-- 色占比（%）：#E84C3D 32.5 / #3FBF6B 32.4 / #33333D 15.5 / #FFD23F 13.5 / #FDF6E9 6.1
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=423、D=6.69、colorsUsed=5。
+- bot：steps=118（pricing steps=96）、tier=1、time=249s、cleared=True。
+- 色占比（%）：#E84C3D 34.3 / #33333D 31.4 / #FFD23F 19.1 / #3FBF6B 10.6 / #FDF6E9 4.5
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt、a05p03-v1-s63.png、a05p03-v1-s63-rgba.png、a05p03-v1-max-32-c5-beads-plain.png、a05p03-v1fix1-s63-rgba.png、a05p03-v1fix1-max-32-c5-beads-plain.png、studio-full-response-v1fix1-max-32-c5.json、studio-full-verify-v1fix1-max-32-c5.json、fix-a05.py（批次共用）。
+prompt-v1.txt（作废）、prompt-v2.txt、a05p03-v2-s77.png、a05p03-v2-s77-rgba.png、a05p03-v2-max-32-c5-beads-plain.png、a05p03-v2fix1-s77-rgba.png、a05p03-v2fix1-max-32-c5-beads-plain.png、studio-full-response-v2fix1-max-32-c5.json、studio-full-verify-v2fix1-max-32-c5.json、fix-a05.py（批次共用）。

@@ -27,16 +27,22 @@ CONST = ["#FFD23F", "#E84C3D", "#3FBF6B", "#FDF6E9", "#8E6FD9", "#33333D"]
 
 # level: dir, resp_suffix, cols, rows, colors, symmetric, targets(hex→fraction)
 CFG = {
-    "P1": dict(d="A05-P01-butterfly", suf="v1", cols=24, rows=24, colors=4, sym=True,
-               t={"#8E6FD9": .28, "#FFD23F": .33, "#E84C3D": .33, "#33333D": .06}),
+    "P1": dict(d="A05-P01-butterfly", suf="v2", cols=24, rows=24, colors=4, sym=True,
+               # 翅斑被 clean_tiny 吃掉（黑 1.0%），四片翅各补 2×2 黑斑并保护。
+               paint=[(5, 6, 7, 8, "#33333D"), (17, 18, 7, 8, "#33333D"),
+                      (5, 6, 15, 16, "#33333D"), (17, 18, 15, 16, "#33333D")],
+               post=[(7, 13, "#8E6FD9"), (8, 13, "#8E6FD9"), (9, 13, "#8E6FD9"),
+                     (14, 13, "#8E6FD9"), (15, 13, "#8E6FD9"), (16, 13, "#8E6FD9")],
+               protect=[(5, 6, 7, 8), (17, 18, 7, 8), (5, 6, 15, 16), (17, 18, 15, 16)],
+               t={"#8E6FD9": .285, "#FFD23F": .34, "#E84C3D": .33, "#33333D": .045}),
     "P2": dict(d="A05-P02-bee", suf="v2", cols=32, rows=32, colors=4, sym=True,
                # 2026-11-29 大头卡通 v2：原图尾针太小被 kmeans 并入黄/黑，只剩 3 色（BOOT 下限 4）。
                # 0 调用补回玫红：腹端三行改玫红（18 格 ≈5.2%），其余配比不动。
                add_palette=["#E84C3D"],
                paint=[(12, 19, 24, 26, "#E84C3D")],
                t={"#FDF6E9": .26, "#FFD23F": .35, "#33333D": .34, "#E84C3D": .05}),
-    "P3": dict(d="A05-P03-ladybug", suf="v1", cols=32, rows=32, colors=5, sym=True,
-               t={"#E84C3D": .32, "#33333D": .16, "#3FBF6B": .32, "#FDF6E9": .06, "#FFD23F": .14}),
+    "P3": dict(d="A05-P03-ladybug", suf="v2", cols=32, rows=32, colors=5, sym=True,
+               t={"#E84C3D": .34, "#FFD23F": .20, "#33333D": .32, "#3FBF6B": .09, "#FDF6E9": .05}),
     "P4": dict(d="A05-P04-dragonfly", suf="v2fix1", out_suf="v2fix2", cols=28, rows=28, colors=4, sym=True,
                protect=[(14, 17, 2, 7)],
                # 2026-11-29 用户令「炭黑再压、翅面更透白」：把两侧翅内黑带最外一列（x=9 / x=18）
@@ -50,10 +56,12 @@ CFG = {
                paint=[(13, 18, 21, 21, "#E84C3D"), (12, 19, 22, 23, "#E84C3D"),
                       (0, 31, 24, 28, "#E84C3D"), (12, 19, 17, 17, "#FFD23F")],
                t={"#3FBF6B": .26, "#33333D": .325, "#E84C3D": .26, "#FDF6E9": .125, "#FFD23F": .03}),
-    "P6": dict(d="A05-P06-snail", suf="v1c", cols=32, rows=32, colors=7, sym=False,
-               post=[(x, y, "#33333D") for x in (6, 7, 8, 9) for y in (9, 10, 11, 12)],
-               t={"#E84C3D": .27, "#FDF6E9": .27, "#3FBF6B": .24, "#8E6FD9": .16,
-                  "#FFD23F": .04, "#33333D": .02}),
+    "P6": dict(d="A05-P06-snail", suf="v2", cols=36, rows=36, colors=7, sym=False,
+               # 大头轻量版：32 盘只 N=453（D=7.81 中）⇒ 36 盘 N=559 回「难」；壳心补黑 4×4 到 ≥2%。
+               post=[(x, y, "#33333D") for x in range(17, 21) for y in range(14, 18)]
+                    + [(15, 20, "#FFD23F"), (16, 20, "#FFD23F")],
+               t={"#FDF6E9": .34, "#E84C3D": .26, "#3FBF6B": .23, "#8E6FD9": .12,
+                  "#FFD23F": .025, "#33333D": .025}),
     "P7": dict(d="A05-P07-firefly", suf="v2", cols=32, rows=32, colors=5, sym=True,
                protect=[(12, 19, 25, 30)],
                t={"#33333D": .345, "#FDF6E9": .30, "#FFD23F": .17, "#E84C3D": .12, "#3FBF6B": .065}),
@@ -62,9 +70,12 @@ CFG = {
                fill=("#3FBF6B", 24),
                t={"#8E6FD9": .30, "#33333D": .27, "#E84C3D": .18, "#FFD23F": .08,
                   "#3FBF6B": .12, "#FDF6E9": .05}),
-    "P9": dict(d="A05-P09-butterfly-queen", suf="v1", cols=48, rows=48, colors=6, sym=True,
-               t={"#8E6FD9": .366, "#E84C3D": .246, "#FFD23F": .165, "#33333D": .158,
-                  "#FDF6E9": .045, "#3FBF6B": .020}),
+    "P9": dict(d="A05-P09-butterfly-queen", suf="v2", cols=48, rows=48, colors=6, sym=True,
+               # 绿冠仅 1.8%（<2% 下限）⇒ 冠底 y10 一圈改绿；其余按原配比收口。
+               paint=[(20, 25, 10, 10, "#3FBF6B")],
+               protect=[(18, 27, 5, 12)],
+               t={"#8E6FD9": .37, "#E84C3D": .245, "#FFD23F": .16, "#33333D": .15,
+                  "#FDF6E9": .05, "#3FBF6B": .025}),
 }
 
 
