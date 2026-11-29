@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "cec2c2ac4e84523dc2c593ceb1b65c22954003ea06c75355595a9ff1c4f89191",
+      "sha256": "c9ddb18acf105063be28ba9f71c6f4008c0aee2396e4764c8db5c5fe636f647a",
       "tier": "normal",
       "sections": [
         {
@@ -406,7 +406,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 461373 14236 normal",
+          "summary": "1 production/TASKS-DETAIL.md 461389 14236 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "f9e70185c616148082bbcdc9830615b126e2075b2378eaa16915fb788b66c887",
+      "sha256": "6c5f7f4c1f542bb23c3cc2db08413ba03fc8165e5028689a9095e92e887dc41d",
       "tier": "normal",
       "sections": [
         {
@@ -1080,7 +1080,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14236 行 / 461373 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14236 行 / 461389 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -18044,9 +18044,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7881,
+      "tokens": 7897,
       "lines": 236,
-      "sha256": "0383256231e937913f42ec87b66af2da38b0f10a18b4853cb0ca024e8fe36605",
+      "sha256": "08577801323b5487f08c582b541539b608104c5c6924b0c89dde07e33acb24fe",
       "tier": "normal",
       "sections": [
         {
@@ -18054,7 +18054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 237,
-          "tokens": 7863,
+          "tokens": 7879,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -18174,7 +18174,7 @@
           "level": 3,
           "startLine": 195,
           "endLine": 216,
-          "tokens": 758,
+          "tokens": 774,
           "summary": "立意：建筑的对称与几何秩序贴合拼豆网格，塔、桥、风车提供由简到繁的进阶梯度。",
           "keywords": [
             "A09",
@@ -18355,9 +18355,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 11667,
+      "tokens": 11714,
       "lines": 287,
-      "sha256": "d28657a278fe56bfa1dd375a597c6eb7fa21e9a1c8cf21641f5a390e0bc34c53",
+      "sha256": "6be266315c986e8f7e10ae0455fa877d71632d57f1bff408a1bf43a89fb8e986",
       "tier": "normal",
       "sections": [
         {
@@ -18365,7 +18365,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 288,
-          "tokens": 11645,
+          "tokens": 11692,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -18381,7 +18381,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 268,
-          "tokens": 10997,
+          "tokens": 11044,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十六色板 HEX 子集）、九关差异轴、特有禁忌、P9 bos",
           "keywords": [
             "HEX",
@@ -18498,7 +18498,7 @@
           "level": 3,
           "startLine": 145,
           "endLine": 156,
-          "tokens": 530,
+          "tokens": 577,
           "summary": "系列文案：「三角屋顶、尖塔与拱桥，一座城按秩序长起来。」",
           "keywords": [
             "A09",
@@ -19633,9 +19633,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/ui-style-redesign/level-difficulty.md",
-      "tokens": 21791,
+      "tokens": 21808,
       "lines": 564,
-      "sha256": "79d78b86ea6655bb03efe8557b6c3e405d73b5e5bf103830dd37d789fc5d0ae1",
+      "sha256": "87c85ee38110668e9bc57e1c6abc394c195ccc912b4ca0b716f64243e1a18e21",
       "tier": "normal",
       "sections": [
         {
@@ -19643,7 +19643,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 565,
-          "tokens": 21773,
+          "tokens": 21789,
           "summary": "角色：文策渊（设计策略）· 接 WXG-T-265；配套 menu-architecture.md（陈列序与类别阈值均消",
           "keywords": [
             "WXG",
@@ -20037,7 +20037,7 @@
           "level": 2,
           "startLine": 342,
           "endLine": 565,
-          "tokens": 9860,
+          "tokens": 9876,
           "summary": "1 §4.0（新增） Q6 双轨裁定：门禁=契约（只锁单调）· 生成器=默认实现（等差，可配可替换）+ 三条理由 A-1",
           "keywords": [
             "§10.1",
@@ -20259,7 +20259,7 @@
           "level": 3,
           "startLine": 557,
           "endLine": 565,
-          "tokens": 484,
+          "tokens": 500,
           "summary": "规范来源：design/levels/prompt-tier-spec.md（四档矩阵 + T0–T1 近色硬禁）+ a",
           "keywords": [
             "A09",
@@ -78917,9 +78917,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 461373,
+      "tokens": 461389,
       "lines": 14236,
-      "sha256": "6de0ea07322ac2558a1ce10388da52acab5c6917f7aac4092c2902c519cfc61e",
+      "sha256": "aa3cc5f23bd708264378347ccfe1323b0b4e205bcd238e471d379be6e31a6184",
       "tier": "normal",
       "sections": [
         {
@@ -78927,7 +78927,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14237,
-          "tokens": 461356,
+          "tokens": 461372,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -97993,7 +97993,7 @@
           "level": 2,
           "startLine": 14214,
           "endLine": 14237,
-          "tokens": 1811,
+          "tokens": 1827,
           "summary": "全库色数硬定档：A02–A05 补色 23 关 + base/N 双区间",
           "keywords": [
             "WXG",
@@ -114170,17 +114170,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 27403,
-      "lines": 271,
-      "sha256": "083abc74365646c9acdce959dd3d7beac4164858b1940f9e569dcbd8cc24a1da",
+      "tokens": 27571,
+      "lines": 273,
+      "sha256": "06fef7720590f163a202aea7f7ccfa2849c62bbec067678df996a816d261d781",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 272,
-          "tokens": 27386,
+          "endLine": 274,
+          "tokens": 27555,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -114278,8 +114278,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 272,
-          "tokens": 21878,
+          "endLine": 274,
+          "tokens": 22046,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
