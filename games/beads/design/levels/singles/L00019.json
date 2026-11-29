@@ -3,7 +3,7 @@
   "name": "蒲公英",
   "cols": 35,
   "rows": 35,
-  "time": 450,
+  "time": 353,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 2,
     "secPerTap": 1.01,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 78,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 353,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -104,5 +107,10 @@
     "...................................",
     "...................................",
     "..................................."
+  ],
+  "starTierK": [
+    1,
+    0.847,
+    0.6346
   ]
 }

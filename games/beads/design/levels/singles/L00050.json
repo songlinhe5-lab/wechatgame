@@ -3,7 +3,7 @@
   "name": "瓢虫",
   "cols": 32,
   "rows": 32,
-  "time": 244,
+  "time": 219,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 1,
     "secPerTap": 0.89,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 68,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 219,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -98,5 +101,10 @@
     "...............555..............",
     "...............55...............",
     "................................"
+  ],
+  "starTierK": [
+    1,
+    0.7991,
+    0.6347
   ]
 }

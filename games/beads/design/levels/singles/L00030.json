@@ -25,9 +25,12 @@
     "tier": 0,
     "secPerTap": 0.79,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 38,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 105,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -90,5 +93,10 @@
     "............................",
     "............................",
     "............................"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6571
   ]
 }

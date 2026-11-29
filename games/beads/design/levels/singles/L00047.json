@@ -3,7 +3,7 @@
   "name": "凤凰",
   "cols": 48,
   "rows": 48,
-  "time": 883,
+  "time": 841,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 3,
     "secPerTap": 1.12,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 178,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 841,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -130,5 +133,10 @@
     "......................2332......................",
     ".......................33.......................",
     "................................................"
+  ],
+  "starTierK": [
+    1,
+    0.8478,
+    0.6361
   ]
 }

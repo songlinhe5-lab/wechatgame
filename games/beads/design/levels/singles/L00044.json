@@ -3,7 +3,7 @@
   "name": "企鹅",
   "cols": 32,
   "rows": 32,
-  "time": 336,
+  "time": 275,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 2,
     "secPerTap": 1.01,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 72,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 275,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -98,5 +101,10 @@
     "........7777777..7777777........",
     "........7777777..7777777........",
     "........7771117..7111777........"
+  ],
+  "starTierK": [
+    1,
+    0.8473,
+    0.6618
   ]
 }

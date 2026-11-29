@@ -3,7 +3,7 @@
   "name": "鲸之王",
   "cols": 42,
   "rows": 42,
-  "time": 542,
+  "time": 478,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 3,
     "secPerTap": 1.12,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 170,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 478,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -118,5 +121,10 @@
     "..........................................",
     "..........................................",
     ".........................................."
+  ],
+  "starTierK": [
+    1,
+    0.8473,
+    0.636
   ]
 }

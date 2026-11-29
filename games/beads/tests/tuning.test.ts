@@ -287,12 +287,19 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
       // 225s ≤ 228s ⇒ 3★（边界含 ≤）；229s ⇒ 2★
       expect(computeClearStars(546 - 225, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(3);
       expect(computeClearStars(546 - 229, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(2);
-      // 数据侧：现池只有 L9 带覆盖，且必须是严格递减的三元组
+      // 数据侧：L00009 锁定 [1, 0.85, 0.5305] 既有契约；P2 起 A01–A07 共 60 关按 flow-v2 写入非对称三档系数。
       const withK = LEVELS_DATA.levels.filter((lv) => lv.starTierK);
-      expect(withK.map((lv) => lv.id)).toEqual([9]);
-      // 2026-11-22（WXG-T-985，24 槽/3.0 重定价）：系数按「55 步 × 3.0s ÷ time 311s」重推
-      // = 0.5305（旧 4.14/12 槽口径为 0.4176），语义「L9 3★ 必须开 48 槽且很赶」不变。
-      expect(withK[0]!.starTierK).toEqual([1, 0.85, 0.5305]);
+      const l9 = withK.find((lv) => lv.uid === 'L00009');
+      expect(l9?.starTierK).toEqual([1, 0.85, 0.5305]);
+      expect(withK.length).toBeGreaterThanOrEqual(61);
+      for (const lv of withK) {
+        const k = lv.starTierK!;
+        expect(k.length).toBe(3);
+        expect(k[0]).toBe(1);
+        expect(k[1]).toBeGreaterThan(k[2]!);
+        expect(k[1]).toBeLessThan(1);
+        expect(k[2]).toBeGreaterThan(0);
+      }
     });
 
     it('逐关三档时钟必须严格单调（§3.7 v1.82 防塌缩 · 取代旧「常量 vs 历史极值」断言）', () => {
@@ -307,6 +314,14 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
         const c = tierSecondsFor(lv.time, 3);
         if (!(c < b && b < a)) {
           collapsed.push(`L${String(lv.id).padStart(5, '0')} ${a}/${b}/${c}`);
+        }
+        if (lv.starTierK) {
+          const sa = tierSecondsFor(lv.time, 1, lv.starTierK);
+          const sb = tierSecondsFor(lv.time, 2, lv.starTierK);
+          const sc = tierSecondsFor(lv.time, 3, lv.starTierK);
+          if (!(sc < sb && sb < sa)) {
+            collapsed.push(`L${String(lv.id).padStart(5, '0')}(custom) ${sa}/${sb}/${sc}`);
+          }
         }
       }
       expect(collapsed).toEqual([]);

@@ -3,7 +3,7 @@
   "name": "海龟",
   "cols": 28,
   "rows": 28,
-  "time": 329,
+  "time": 276,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 2,
     "secPerTap": 1.01,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 32,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 276,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -90,5 +93,10 @@
     "............................",
     "............................",
     "............................"
+  ],
+  "starTierK": [
+    1,
+    0.8478,
+    0.663
   ]
 }

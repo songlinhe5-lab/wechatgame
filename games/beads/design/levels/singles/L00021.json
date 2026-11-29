@@ -3,7 +3,7 @@
   "name": "狐狸",
   "cols": 20,
   "rows": 20,
-  "time": 66,
+  "time": 69,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 0,
     "secPerTap": 0.79,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 18,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 69,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -74,5 +77,10 @@
     "....................",
     "....................",
     "...................."
+  ],
+  "starTierK": [
+    1,
+    0.7971,
+    0.6522
   ]
 }

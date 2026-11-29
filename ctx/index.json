@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "8f1a6574fe3d0c823d5b0ea5f342910abbf91c436c8f396b04a3fe938cf755f7",
+      "sha256": "1ddaacbd016fc864e1f63811d76b73f3391e8b51e84338b42ecd437ef08e3aa4",
       "tier": "normal",
       "sections": [
         {
@@ -45105,9 +45105,9 @@
     },
     {
       "path": "games/beads/design/proposals/level-flow-calibration-report-20261130.md",
-      "tokens": 3053,
+      "tokens": 2983,
       "lines": 108,
-      "sha256": "0e7a1629af52b35b9f1f37b655c1de25f45bd8b830c919dd1cbc297732b88f91",
+      "sha256": "21f8068687a52f88f6af4409d1f021a73e959ebd655a99debae7f49ac2c32c3e",
       "tier": "normal",
       "sections": [
         {
@@ -45115,7 +45115,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 109,
-          "tokens": 3028,
+          "tokens": 2958,
           "summary": "基于全库 72 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
           "keywords": [
             "A01",
@@ -45148,7 +45148,7 @@
           "startLine": 23,
           "endLine": 32,
           "tokens": 125,
-          "summary": "珠数 N 越出建议区间（防倒挂）：33 / 63 关",
+          "summary": "珠数 N 越出建议区间（防倒挂）：16 / 63 关",
           "keywords": [
             "全部新口径关",
             "门禁体检命中",
@@ -45160,7 +45160,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 109,
-          "tokens": 2592,
+          "tokens": 2522,
           "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 99.0/0.0% ",
           "keywords": [
             "L00001",

@@ -3,7 +3,7 @@
   "name": "蝶之后",
   "cols": 48,
   "rows": 48,
-  "time": 784,
+  "time": 719,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 3,
     "secPerTap": 1.12,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 176,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 719,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -130,5 +133,10 @@
     "................................................",
     "................................................",
     "................................................"
+  ],
+  "starTierK": [
+    1,
+    0.847,
+    0.6356
   ]
 }

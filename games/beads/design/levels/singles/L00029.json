@@ -3,7 +3,7 @@
   "name": "鹿王",
   "cols": 48,
   "rows": 48,
-  "time": 604,
+  "time": 536,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 3,
     "secPerTap": 1.12,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 136,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 536,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -130,5 +133,10 @@
     "..................111.111.......................",
     "................................................",
     "................................................"
+  ],
+  "starTierK": [
+    1,
+    0.847,
+    0.6362
   ]
 }

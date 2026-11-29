@@ -3,7 +3,7 @@
   "name": "花之王",
   "cols": 43,
   "rows": 43,
-  "time": 636,
+  "time": 578,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 3,
     "secPerTap": 1.12,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 134,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 578,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -120,5 +123,10 @@
     "...........................................",
     "...........................................",
     "..........................................."
+  ],
+  "starTierK": [
+    1,
+    0.8478,
+    0.6367
   ]
 }

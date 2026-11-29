@@ -3,7 +3,7 @@
   "name": "螃蟹",
   "cols": 32,
   "rows": 32,
-  "time": 199,
+  "time": 198,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 1,
     "secPerTap": 0.89,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 28,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 198,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -98,5 +101,10 @@
     "................................",
     "................................",
     "................................"
+  ],
+  "starTierK": [
+    1,
+    0.798,
+    0.6212
   ]
 }

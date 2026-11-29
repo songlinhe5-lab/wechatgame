@@ -3,7 +3,7 @@
   "name": "火烈鸟",
   "cols": 40,
   "rows": 40,
-  "time": 317,
+  "time": 258,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 2,
     "secPerTap": 1.01,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 86,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 258,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -114,5 +117,10 @@
     "................AAA..AAA................",
     "........................................",
     "........................................"
+  ],
+  "starTierK": [
+    1,
+    0.8488,
+    0.6628
   ]
 }

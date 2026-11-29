@@ -3,7 +3,7 @@
   "name": "仙人掌",
   "cols": 30,
   "rows": 30,
-  "time": 309,
+  "time": 290,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 1,
     "secPerTap": 0.89,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 52,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 290,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -94,5 +97,10 @@
     "..............................",
     "..............................",
     ".............................."
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6241
   ]
 }

@@ -3,7 +3,7 @@
   "name": "纸杯蛋糕",
   "cols": 24,
   "rows": 24,
-  "time": 64,
+  "time": 68,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 0,
     "secPerTap": 0.79,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 18,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 68,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -82,5 +85,10 @@
     "........11111111........",
     "........................",
     "........................"
+  ],
+  "starTierK": [
+    1,
+    0.7941,
+    0.6471
   ]
 }

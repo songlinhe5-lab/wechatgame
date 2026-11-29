@@ -3,7 +3,7 @@
   "name": "棕熊",
   "cols": 15,
   "rows": 15,
-  "time": 77,
+  "time": 78,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -25,9 +25,12 @@
     "tier": 0,
     "secPerTap": 0.79,
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
-    "cleared": true
+    "peakTrayUsed12": 12,
+    "trayFullHits12": 16,
+    "cleared": true,
+    "formula": "flow-v2",
+    "flowTime": 78,
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -64,5 +67,10 @@
     "..111111991111.",
     "..111111991111.",
     ".....88........"
+  ],
+  "starTierK": [
+    1,
+    0.7949,
+    0.6538
   ]
 }
