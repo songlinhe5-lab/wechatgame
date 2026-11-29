@@ -306,6 +306,9 @@ def _downsample_and_save(d_hi, l_hi, shape_hi, out_path, ref_mask_path=None):
     if ref_mask_path and os.path.exists(ref_mask_path):
         ref_b = np.array(Image.open(ref_mask_path).convert("RGBA"), dtype=np.uint8)[..., 2]
         arr[..., 2] = ref_b
+        outside = ref_b == 0
+        arr[..., 0][outside] = 0
+        arr[..., 1][outside] = 0
     else:
         b = arr[..., 2]
         arr[..., 2] = np.where(b <= SHAPE_RINGING_FLOOR, 0, b)
@@ -403,30 +406,41 @@ def _extract_from_ai_image(src_path, style, out_dir):
     d_holed = d_val * (1.0 - hrw) + 0.46 * hrw
     l_holed = l_val * (1.0 - hrw) + 0.06 * hrw
 
-    # 无孔版：低频用平滑漫反射渐变，高频肌理从上方安全环带平移复用，彻底避免中心星芒收缩
-    from PIL import ImageFilter
+    # 无孔版：按 24/26 比例缩放表面肌理以匹配 24dp 无孔轮廓，并在 24dp 外缘施加 1dp 外框
     c = (RENDER - 1) / 2.0
     yy, xx = np.mgrid[0:RENDER, 0:RENDER]
+    # 将 24dp 坐标反向映射到 26dp 采样坐标，使无孔珠表面完整缩小到 24dp
+    scale_24_26 = 26.0 / 24.0
+    sx_s = np.clip(np.round(c + (xx - c) * scale_24_26).astype(np.int32), 0, RENDER - 1)
+    sy_s = np.clip(np.round(c + (yy - c) * scale_24_26).astype(np.int32), 0, RENDER - 1)
+    d_base_s = d_val[sy_s, sx_s]
+    l_base_s = l_val[sy_s, sx_s]
+
     r_dp = np.sqrt(((xx - c) / PX) ** 2 + ((yy - c) / PX) ** 2)
-    ring_mask = (r_dp >= 7.6) & (r_dp <= 10.2)
-    # 提取高频肌理（原图减 9px 高斯模糊）
-    d_low = np.array(Image.fromarray(np.clip(d_val * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), dtype=np.float32) / 255.0
-    l_low = np.array(Image.fromarray(np.clip(l_val * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), dtype=np.float32) / 255.0
-    d_hi_freq = d_val - d_low
-    l_hi_freq = l_val - l_low
-    # 从正上方纯净材质区取样并衰减高频，保留真实肌理同时消除重复网格感
+    ring_mask = (r_dp >= 7.0) & (r_dp <= 9.6)
+    from PIL import ImageFilter
+    d_low = np.array(Image.fromarray(np.clip(d_base_s * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), dtype=np.float32) / 255.0
+    l_low = np.array(Image.fromarray(np.clip(l_base_s * 255, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(9)), dtype=np.float32) / 255.0
+    d_hi_freq = d_base_s - d_low
+    l_hi_freq = l_base_s - l_low
     p_d = d_hi_freq[76:136, 200:312] * 0.42
     p_l = l_hi_freq[76:136, 200:312] * 0.42
     tile_d = p_d[yy % p_d.shape[0], xx % p_d.shape[1]]
     tile_l = p_l[yy % p_l.shape[0], xx % p_l.shape[1]]
-    d_ring_mean = float(np.mean(d_val[ring_mask]))
-    l_ring_mean = float(np.mean(l_val[ring_mask]))
+    d_ring_mean = float(np.mean(d_base_s[ring_mask]))
+    l_ring_mean = float(np.mean(l_base_s[ring_mask]))
     grad = np.clip(((-geo_s["nx"] * 0.55 - geo_s["ny"] * 0.65) + 0.35) * 0.12, -0.06, 0.09)
     d_fill = np.clip(d_ring_mean + grad + tile_d, 0.48, 1.0)
     l_fill = np.clip(l_ring_mean + grad * 0.5 + tile_l, 0.0, 0.60)
-    center_w = _smoothstep(7.8, 6.0, r_dp)
-    d_holeless = d_val * (1.0 - center_w) + d_fill * center_w
-    l_holeless = l_val * (1.0 - center_w) + l_fill * center_w
+    center_w = _smoothstep(7.4, 5.6, r_dp)
+    d_holeless = d_base_s * (1.0 - center_w) + d_fill * center_w
+    l_holeless = l_base_s * (1.0 - center_w) + l_fill * center_w
+
+    # 在无孔 24dp 自身外缘施加 1dp 外框（不再沿用 26dp 外框）
+    dot_edge_s = np.clip(geo_s["nx"] * -0.55 + geo_s["ny"] * -0.65 + 0.45, 0.0, 1.0)
+    fw_s = geo_s["frame_w"]
+    d_holeless = d_holeless * (1.0 - fw_s) + (0.54 + 0.14 * dot_edge_s) * fw_s
+    l_holeless = l_holeless * (1.0 - fw_s) + (0.12 * dot_edge_s) * fw_s
 
     os.makedirs(out_dir, exist_ok=True)
     holed_p = os.path.join(out_dir, f"bead-{style}-holed-tint-128-mask.png")
