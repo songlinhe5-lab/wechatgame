@@ -5,11 +5,11 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { assertPricing, checkDifficultyDegeneracy, checkStepsGate, uidSlotsToLevelRefs, openPrefixLength, checkChapterCapacity, assertNoSourceTitle, injectChapterTitles, assembleArcs, assertOpenPrefix, assertChapterPackUniform, identityToken, assertLevelIdentities, assembleFromManifest } from './sync-levels-data.mjs';
+import { assertPricing, checkDifficultyDegeneracy, checkStepsGate, checkTierScaleGate, uidSlotsToLevelRefs, openPrefixLength, checkChapterCapacity, assertNoSourceTitle, injectChapterTitles, assembleArcs, assertOpenPrefix, assertChapterPackUniform, identityToken, assertLevelIdentities, assembleFromManifest } from './sync-levels-data.mjs';
 
 // 锚 = L5 `studio-5-21cd` 真值：BAC 199 步 × 1.69s = 336s。
 const bot = (o = {}) => ({
-    source: 'bot', steps: 199, stepsLB: 33, taps: 471, secPerStep: 1.69, clamped: false, cleared: true, ...o,
+    source: 'bot', steps: 199, stepsLB: 33, taps: 471, secPerStep: 1.69, secPerTap: 1.13, tier: 1, clamped: false, cleared: true, ...o,
 });
 
 test('无 pricing（老关卡 / breakout）⇒ 不断言，放行', () => {
@@ -17,8 +17,8 @@ test('无 pricing（老关卡 / breakout）⇒ 不断言，放行', () => {
     assertPricing('L1', { time: 300, pricing: undefined });
 });
 
-test('source=bot：time = round(steps × secPerStep) 通过；改了 time 未重跑 bot ⇒ 抛', () => {
-    assertPricing('L5', { time: 336, pricing: bot() }); // 199 × 1.69 = 336.31 → 336
+test('source=bot：time = ceil(ceil(taps × secPerTap) ÷ tierK) 通过；改了 time 未重跑 bot ⇒ 抛', () => {
+    assertPricing('L5', { time: 533, pricing: bot() }); // ceil(471 × 1.13) = 533
     assert.throws(() => assertPricing('L5', { time: 400, pricing: bot() }), /未重跑 beads-bot/);
 });
 
@@ -96,6 +96,30 @@ test('G7 boss steps 未跳档 ⇒ 抛', () => {
 
 test('G7 无实测 steps（非拼豆关）⇒ 不拦', () => {
     checkStepsGate('beads', [srow(3, undefined), srow(4, Number.NaN)], B);
+});
+
+// ── 门禁⑩（WXG-T-1136，2026-11-29）：base 边长区间 + 档位↔总珠数区间 ──
+const TB = { baseMin: 10, baseMax: 64, tierNMin: [120, 220, 260, 600], tierNMax: [500, 550, 720, 1300] };
+const trow = (id, base, n, tier, legacy = false) => ({ id, base, n, tier, legacy });
+
+test('G10 现池口径绿：四档 N 落带、base 在 [10,64]、legacy 豁免', () => {
+    checkTierScaleGate('beads', [
+        trow(21, 20, 141, 0), trow(23, 32, 351, 1), trow(26, 32, 494, 2), trow(29, 48, 638, 3),
+        trow(1, 32, 549, 3, true), // legacy：越档也不拦
+    ], TB);
+});
+
+test('G10 base 越出全局区间 ⇒ 抛', () => {
+    assert.throws(() => checkTierScaleGate('beads', [trow(2, 9, 141, 0)], TB), /base=9 越出 \[10, 64\]/);
+    assert.throws(() => checkTierScaleGate('beads', [trow(2, 65, 800, 3)], TB), /base=65 越出 \[10, 64\]/);
+});
+
+test('G10 高 base + 稀疏盘（N 低于档位下限）⇒ 抛', () => {
+    assert.throws(() => checkTierScaleGate('beads', [trow(2, 48, 300, 3)], TB), /tier=3 N=300 越出 \[600, 1300\]/);
+});
+
+test('G10 简单档塞过多珠（N 高于档位上限）⇒ 抛', () => {
+    assert.throws(() => checkTierScaleGate('beads', [trow(2, 32, 700, 0)], TB), /tier=0 N=700 越出 \[120, 500\]/);
 });
 
 // ── 大关（chapter）配置层（WXG-T-336 CH-S2 §11.5）：区间合并 / open 前缀 / 墙容量 ──

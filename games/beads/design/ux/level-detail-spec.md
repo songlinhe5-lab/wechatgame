@@ -185,7 +185,7 @@
 | 难度 | `difficultyOf(level).label`（色数口径） | `难度：简单 / 中等 / 难 / 超难` | `DIFFICULTY_TIERS.LABELS`，⛔ 视图不硬编中文 |
 | 工作量 | `detailLevel.time`（1★ 时钟） | `约 X 分钟`，`X = max(1, round(time/60))` | `levels-data` 的 `time` |
 
-- 档位只由色数定（A06 起；A03–A05 冻结 D 公式、不追溯），N 不再进档位；N 的差异由时长表达。
+- 档位只由色数定（除 `LEGACY_UIDS` 冻结关外全库统一，WXG-T-1136），N 不再进档位；N 的差异由时长表达。
 - 精确秒数仍留在 `level.time` 与开局星级档位（`tierSecondsFor`）；详情页只给量级。
 
 ### 13.2 版式（帧内 y 向下；实现 y 向上，偏移相对牌下缘）

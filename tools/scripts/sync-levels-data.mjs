@@ -69,6 +69,8 @@
  *   ⑦ 目录模式且该游戏 tuning 声明 `NORMAL_STEPS_MIN` ⇒ 普通关 `steps` 落区间 / boss 高于阈值 / 首关豁免（门禁⑦，2026-10-10）
  *   ⑨ 目录模式 ⇒ 每条关卡记录**自带稳定身份** `uid`（ADR-0034 §6 S-1 · DEC-1/DEC-2；判据 = `save-progress v1.3 §8-22`）：
  *     token 全表唯一（plate 逐格互异）且序 == `order` 展开序；身份 = 存档记账轴，与数值 `id`（装配下标）解耦
+ *   ⑩ 目录模式且 tuning 声明 `BASE_SIDE_MIN` ⇒ `base ∈ [BASE_SIDE_MIN, BASE_SIDE_MAX]` 且非 legacy 关
+ *     `N ∈ [TIER_N_MIN[tier], TIER_N_MAX[tier]]`（门禁⑩，WXG-T-1136；防高 base 稀疏盘稀释难度）
  * 前三条是 K-031 的结构性补丁：**只要游戏加了关卡数据就会被强制登记**。
  * ⇒ ⑥ 需引游戏侧 TS 单一真源 ⇒ `levels:sync`/`levels:check` 带 `--import=./tools/scripts/lib/ts-js-resolve.mjs` 钩子运行。
  *
@@ -755,14 +757,34 @@ async function assertDifficultyChain(games) {
     const diffPath = join(GAMES_DIR, game.name, 'src', 'game', 'difficulty.ts');
     if (!isFile(diffPath)) continue; // 该游戏无难度真源 ⇒ 门禁⑥ 不适用
     const { difficultyOf } = await import(pathToFileURL(diffPath).href);
+    const tunePath = join(GAMES_DIR, game.name, 'src', 'config', 'tuning.ts');
+    const t = isFile(tunePath) ? await import(pathToFileURL(tunePath).href) : {};
     const { levels } = assembleFromManifest(game);
     // 隐含类别分组（CH-C 前恒单类；有 category 字段则按其分组）。
     const rows = [];
+    const scaleRows = [];
+    const legacyUids = t.DIFFICULTY_TIERS?.LEGACY_UIDS ?? [];
     for (const lv of levels) {
       if (!Array.isArray(lv.pattern)) continue; // 非拼豆型关卡（无 pattern）跳过
-      rows.push({ id: lv.id, di: difficultyOf(lv).di, category: lv.category ?? '__default__' });
+      const res = difficultyOf(lv);
+      rows.push({ id: lv.id, di: res.di, category: lv.category ?? '__default__' });
+      scaleRows.push({
+        id: lv.id,
+        n: res.n,
+        tier: res.tier,
+        base: Math.max(lv.pattern.length, lv.pattern[0].length),
+        legacy: legacyUids.includes(lv.uid),
+      });
     }
     checkDifficultyDegeneracy(game.name, rows);
+    if (Number.isFinite(t.BASE_SIDE_MIN)) {
+      checkTierScaleGate(game.name, scaleRows, {
+        baseMin: t.BASE_SIDE_MIN,
+        baseMax: t.BASE_SIDE_MAX,
+        tierNMin: t.TIER_N_MIN,
+        tierNMax: t.TIER_N_MAX,
+      });
+    }
   }
 }
 
@@ -818,6 +840,36 @@ export function checkStepsGate(gameName, rows, bounds) {
         `${gameName}: 门禁⑦ 普通关 L${r.id} steps=${r.steps} 越出 [${bounds.normalMin}, ${bounds.normalMax}] ⇒ 过空或逼近 boss`,
       );
     }
+  }
+}
+
+/**
+ * 门禁⑩（WXG-T-1136，用户 2026-11-29）：`base` 边长区间 + 「档位 ↔ 总珠数 N」区间。
+ *
+ * 目的：档位只由色数 C 决定后，防止「大画布 + 稀疏图形」把 N 稀释 ⇒ 工作量/时长掉下来、
+ * 体感难度降低。两条判据互相独立：① base 必须落全局 `[baseMin, baseMax]`；② N 必须落该档
+ * `[tierNMin[tier], tierNMax[tier]]`。legacy 冻结关（`LEGACY_UIDS`）豁免（其档位走旧 N 口径）。
+ *
+ * 纯函数（入参预算好）⇒ 可 `node --test` 直测。真源 = 游戏侧 tuning.ts（`BASE_SIDE_*` / `TIER_N_*`）。
+ *
+ * @param rows [{ id, base, n, tier, legacy? }]
+ * @param bounds { baseMin, baseMax, tierNMin, tierNMax }
+ */
+export function checkTierScaleGate(gameName, rows, bounds) {
+  for (const r of rows) {
+    if (r.legacy) continue;
+    if (!Number.isInteger(r.base) || !Number.isFinite(r.n)) continue;
+    if (r.base < bounds.baseMin || r.base > bounds.baseMax)
+      throw new Error(
+        `${gameName}: 门禁⑩ L${r.id} base=${r.base} 越出 [${bounds.baseMin}, ${bounds.baseMax}] ⇒ 画布边长不在生成区间`,
+      );
+    const lo = bounds.tierNMin[r.tier];
+    const hi = bounds.tierNMax[r.tier];
+    if (!Number.isFinite(lo) || !Number.isFinite(hi)) continue;
+    if (r.n < lo || r.n > hi)
+      throw new Error(
+        `${gameName}: 门禁⑩ L${r.id} tier=${r.tier} N=${r.n} 越出 [${lo}, ${hi}] ⇒ base 与珠数不匹配（防高 base 稀疏盘稀释难度）`,
+      );
   }
 }
 
