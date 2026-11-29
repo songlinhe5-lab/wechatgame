@@ -24,6 +24,7 @@
   - ⚠ **隔离树的磁盘面 ≠ 主仓**：`games/*/cocos/extensions/`（`.gitignore:92`，编辑器装的 vendor `cocos-mcp-server/README*.md`）不在 checkout 里 ⇒ 树内 `ctx:build` 只采到 **472** 个文件（主仓口径 **494**，差 22）⇒ 提交前先核 `ctx/index.json` 的 `files` 数，或先把该目录的 `*.md` 复制进树再 build（否则入库的索引替主仓“新文件”面，下次必报红）。`ctx:check` 只看树内自指，**拦不到这一类偏差**。
   - ⚠ 新树无构建产物 ⇒ `verify` 里 `check:size` / `check:cocos-mask` 必 SKIP（干净态实测 PASS 20｜SKIP 2｜FAIL 0）；要满档先在树内 `pnpm run build:cocos`。⚠ 另有一类假 FAIL：树里有**未入库的文档改动**时，`selftest:fast` 的 `ctx:check`（默认 HEAD 口径）会报「索引已过期」⇒ 这是 K-136 的暂存态形态，⛔ 不是隔离树的缺陷，入库即消。钩子跟仓库级 `core.hooksPath` ⇒ pre-commit / commitlint / K 项在树内照常跑。
 - git 仓库 2026-09-11 才初始化；首个提交 `8263e58` 只含 skill 路径，项目代码基线尚未提交。
+- **提交前必须先同步目标分支（2026-11-29 用户令）**：每次 `git commit` 前先 `git fetch`，再对目标分支（默认 `develop`）执行 `git pull --rebase`（或 `merge`），确认已跟上远端、无冲突后才提交；特性分支要先合入最新 `develop` 再提交。⛔ 在落后分支上直接提交（判例：A02 分支未先同步，落后 develop 43 个提交，收尾才补合并）。
 - **设计图 / 资源图格式统一 PNG**（2026-10-17 用户令）：小程序不支持 WebP。之后所有设计图到资源图的生成与落盘一律 `.png`（脚本输出、final 台账、交付清单）；已存在的 `.webp` 原件不回溯转换，除非用户另令。
 - 框架核心 `packages/framework/src/core` 禁止依赖 DOM / `cc` / `wx`，保证能在 Node 里单元测试。
 - Cocos 绑定 `packages/framework/src/adapters/cocos/bindings.ts` 不进入框架 barrel，不能由浏览器 harness 直接编译。
