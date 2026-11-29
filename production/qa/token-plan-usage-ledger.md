@@ -256,3 +256,5 @@ ls temp/wan27-probe-20261101 temp/wan27-full-20261101 \
 
 
 **追加（2026-11-29 · 珠面设计「水晶果冻」AI 生图 + tint 掩码提取）**：Token Plan **1 次调用 / 出图 1 张 / 浪费 0 次 / 留档 1 张**（`qwen-image-3.0-pro` t2i `--size '1024*1024'` seed 42，16.1s）。原画：`games/beads/design/art/final/assets/beads/tint-masks/raw-ai-jelly-ai-s42.png`；提取产物：`bead-jelly-ai-{holed,holeless}-tint-128-mask.png` 与 `preview-jelly-ai.png`。
+
+**追加（2026-11-29 · 珠面设计三材质 AI 重绘：水晶果冻 v2 / 珍珠贝母 / 磨砂哑光）**：Token Plan **3 次调用 / 出图 3 张 / 浪费 0 次 / 留档 3 张**（`qwen-image-3.0-pro` t2i `--size '1024*1024'` seed 101/102/103，14.4s / 12.8s / 12.6s）。原画：`raw-ai-{jelly-ai2-s101,pearl-ai-s102,matte-ai-s103}.png`；提取产物：`bead-{jelly-ai2,pearl-ai,matte-ai}-{holed,holeless}-tint-128-mask.png` 与 `preview-{jelly-ai2,pearl-ai,matte-ai}.png`。
