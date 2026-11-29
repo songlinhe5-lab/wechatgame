@@ -208,32 +208,29 @@ function drawArrow(
     dir: 'left' | 'right',
 ): void {
     const disabled = dir === 'left' ? data.carouselFirst : data.carouselLast;
-    const pressed = !disabled && isPressed(data, dir === 'left' ? 'carousel-prev' : 'carousel-next');
+    // 滑到最左/最右边界时按钮直接隐藏，不留半透明底板遮挡橱窗边框
+    if (disabled) return;
+    const pressed = isPressed(data, dir === 'left' ? 'carousel-prev' : 'carousel-next');
     const dy = pressDy(data, pressed);
     const cx = b.x + b.w / 2;
     const cy = b.y + dy + b.h / 2;
     const r = Math.min(b.w, b.h) * 0.44;
     if (menuBitmapReady(MENU_TEXTURES.arrowBg)) {
-        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h, disabled ? { alpha: 0.45 } : undefined);
+        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h);
     } else {
-        builder.circle(cx, cy, r, {
-            fill: disabled ? palette.woodFaceDisabled : palette.woodFace,
-            alpha: disabled ? 0.55 : 1,
-        });
+        builder.circle(cx, cy, r, { fill: palette.woodFace });
     }
     if (pressed) {
         builder.circle(cx, cy, r, { fill: palette.woodText, alpha: 0.16 });
     }
-    const sign = dir === 'left' ? -1 : 1;
-    const tipX = cx + sign * 11;
-    const tailX = cx - sign * 9;
-    const armY = 17;
-    const shadowAlpha = disabled ? 0.25 : 0.6;
-    const arrowAlpha = disabled ? 0.5 : 0.96;
-    builder.line(tailX, cy + armY - 2, tipX, cy - 2, palette.shadowInk, 10, shadowAlpha);
-    builder.line(tailX, cy - armY - 2, tipX, cy - 2, palette.shadowInk, 10, shadowAlpha);
-    builder.line(tailX, cy + armY, tipX, cy, palette.woodText, 10, arrowAlpha);
-    builder.line(tailX, cy - armY, tipX, cy, palette.woodText, 10, arrowAlpha);
+    // 箭头走 Labels 文字层（位于 Cocos BlitLayerUI 之上），确保不被圆木底板遮挡
+    builder.text(cx, cy + 2, dir === 'left' ? '‹' : '›', {
+        fill: palette.woodText,
+        font: 'bold 52px "PingFang SC", "Helvetica Neue", sans-serif',
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: palette.shadowInk, offsetX: 0, offsetY: -2, blur: 2 },
+    });
 }
 
 /**
