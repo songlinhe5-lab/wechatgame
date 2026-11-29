@@ -379,10 +379,10 @@ function main() {
         lines.push(`| ${r.uid} | ${r.name} | ${r.actual}s | ${r.oldT2}s | ${r.newT2}s | ${Number(diff) >= 0 ? '+' : ''}${diff}% |`);
     }
 
-    lines.push('');
-    lines.push('## 2. 全库 54 关（A01–A06）门禁体检命中统计');
-    lines.push('');
     const postA01 = enriched.filter((m) => m.uid > 'L00009');
+    lines.push('');
+    lines.push(`## 2. 全部新口径关（${postA01.length} 关）门禁体检命中统计`);
+    lines.push('');
     const countFlag = (prefix) => postA01.filter((m) => m.flags.some((f) => f.startsWith(prefix))).length;
     lines.push(`- 珠数 \`N\` 越出建议区间（防倒挂）：**${countFlag('N(')} / ${postA01.length}** 关`);
     lines.push(`- 有效色数 \`C_eff\` 低于下限（防凑色）：**${countFlag('Ceff(')} / ${postA01.length}** 关`);
@@ -393,7 +393,7 @@ function main() {
     lines.push(`- 章内进阶关耗时跃迁超 1.70×（锯齿断崖）：**${sawtoothJumps}** 处`);
 
     lines.push('');
-    lines.push('## 3. 全库 63 关现行 vs 新建议倒计时对照');
+    lines.push(`## 3. 全库 ${enriched.length} 关现行 vs 新建议倒计时对照`);
     lines.push('');
     lines.push('| UID | 章 | 名称 | T | B/N/Fill | C/Ceff | ΔEmin/碎点 | taps/s12 | 现行 T1/T2/T3 | 新建议 T1/T2/T3 | 体检告警 |');
     lines.push('|---|---|---|---|---|---|---|---|---|---|---|');
