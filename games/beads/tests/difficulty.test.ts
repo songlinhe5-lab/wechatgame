@@ -213,7 +213,7 @@ describe('EP12-S5 · §7 守卫', () => {
 // ── 全库统一色数硬定档（用户 2026-11-29 裁定；WXG-T-1136 并入 A02–A05）────────
 // 「每个难度颜色需要有下限」：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16；N 不参与定档。
 // 旧 D = C + N/250 已退役（7 色大珠数判「难」与色带冲突）。
-// 旧口径（LEGACY_UIDS 存量 18 关冻结）：N 150/300/700 + C≥6 + G(12) ±1。
+// 旧口径（LEGACY_UIDS 存量 9 关冻结：A00 曼陀罗）：N 150/300/700 + C≥6 + G(12) ±1。
 describe('全库统一色数硬定档 · A02 起', () => {
     const tierOf = (uid: string, c: number, n = 40) =>
         difficultyOf({ uid, pattern: ['123456789ABCDEFG'.slice(0, c) + '1'.repeat(n)] }).tier;
@@ -241,10 +241,12 @@ describe('全库统一色数硬定档 · A02 起', () => {
         expect(difficultyOf({ pattern: ['1234' + '1'.repeat(800)] }).tier).toBe(0);
     });
 
-    it('存量 uid 命中 LEGACY_UIDS ⇒ 沿用旧口径（A01 章末 boss 仍超难）', () => {
-        const boss = JSON.parse(readFileSync(join(SINGLES, 'L00020.json'), 'utf8'));
-        expect(difficultyOf(withUid(boss)).tier).toBe(3);
+    it('存量 uid 命中 LEGACY_UIDS ⇒ 沿用旧口径（A00 章末 boss 仍按 N 档 2）', () => {
+        const boss = JSON.parse(readFileSync(join(SINGLES, 'L00009.json'), 'utf8'));
+        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(2);
         expect(DIFFICULTY_TIERS.LEGACY_UIDS).not.toContain('L00030');
+        // A01 已于 2026-11-29 并入色数硬定档 ⇒ 其 boss 按 13 色落超难（不再靠旧口径）
+        expect(DIFFICULTY_TIERS.LEGACY_UIDS).not.toContain('L00020');
     });
 
     it('G(T) 对 12→24→48 槽单调不增（主序锁 12，后两档只作参考）', () => {

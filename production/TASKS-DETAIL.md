@@ -14217,14 +14217,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **触发（用户原话）**：「根据新的难度计算公式，看下现在关卡是否同时满足颜色数和难度等级」→ 拍板「方案 A」；追加「base 数在一个区间，生成后的总株数，每个难度也要在一个区间，不能 base 高，生成的珠子少，导致难度降低」。
 
-**裁定**：档位只由色数 C 决定（简 4–5 / 中 6–8 / 难 9–12 / 超 13–16），`D = C + N/250` 退役；23 关补色保持原档位；`base` 由「可读性下限 + 工时上限 + 章内阶梯」夹定，并新增 `base ∈ [10,64]` 与按档 N 区间（简 120–500 / 中 220–550 / 难 260–720 / 超 600–1300），防高 base 稀疏盘稀释难度。
+**裁定**：档位只由色数 C 决定（简 4–5 / 中 6–8 / 难 9–12 / 超 13–16），`D = C + N/250` 退役；A02–A05 23 关 + A01 九关补色保持原档位；`base` 由「可读性下限 + 工时上限 + 章内阶梯」夹定，并新增 `base ∈ [10,64]` 与按档 N 区间（简 120–500 / 中 220–550 / 难 260–720 / 超 600–1300），防高 base 稀疏盘稀释难度。
 
 **代码**：`game/difficulty.ts` 删 D 公式分支与 uid 区间（legacy 仍走旧档）；`tuning/gameplay.ts` 删 `D_*`，新增 `BASE_SIDE_MIN/MAX`、`TIER_N_MIN/MAX`；`sync-levels-data.mjs` 新增门禁⑩ `checkTierScaleGate`；`sync-levels-data.test.mjs` 增 4 例并把陈旧 pricing fixture 补 `secPerTap/tier`（42/42 绿）。
 
-**关卡**：A02 8 关、A03 3 关、A04 6 关、A05 6 关，共 23 关补色；逐关 `beads-bot --patch` 重算 time/pricing；base/N 未动。实做色数：A02 4/4/6/4/6/9/6/9/13、A03 4/5/6/4/6/9/7/9/13、A04 与 A05 均 4/4/6/4/6/9/6/9/13。
+**关卡**：A02 8 关、A03 3 关、A04 6 关、A05 6 关，共 23 关补色；**A01 九关同日并入**（L00012/13/15 已达标不动，L00014/16/17/18/19/20 补色，前者移出 `LEGACY_UIDS` 18→9）。逐关 `beads-bot --patch` 重算 time/pricing；base/N 未动。实做色数：A01 4/5/6/4/6/9/6/9/13、A02 4/4/6/4/6/9/6/9/13、A03 4/5/6/4/6/9/7/9/13、A04 与 A05 均 4/4/6/4/6/9/6/9/13。
 
-**验证**：A02–A06 45 关「档位不符 0 / 色数不达带 0 / base-N 越界 0」；逐关 BOOT OK、F=0、outlineMismatch=0；`difficulty.test.ts` 20 例 + `meta-level-detail.test.ts` 8 例绿；`levels:check` OK；`verify` 18 PASS / 4 FAIL（`check:arch` 既有 skins-content；`check:tasks` 本条补齐后应转绿；`framework:sync:check` / `selftest:fast` 为既有 node18 环境项）。
+**验证**：A02–A06 45 关 + A01 九关「档位不符 0 / 色数不达带 0 / base-N 越界 0」；逐关 BOOT OK、F=0、outlineMismatch=0；门禁⑦ 普通关 steps（24 槽）全落 [9,160]（A01 最大 157 = L00019，boss L00020 = 192 仅看下限）；`difficulty.test.ts` 20 例 + `meta-level-detail.test.ts` 8 例绿；`levels:check` OK；`verify` 18 PASS / 4 FAIL（`check:arch` 既有 skins-content；`check:tasks` 本条补齐后应转绿；`framework:sync:check` / `selftest:fast` 为既有 node18 环境项）。
 
-**文档**：`levels-spec.md §7.1` + v1.25、`level-difficulty.md §10.9`、`series-spec-catalog.md` 四章、`level-detail-spec.md`。
+**文档**：`levels-spec.md §7.1` + v1.25、`level-difficulty.md §10.6/§10.7/§10.9`、`series-spec-catalog.md` 五章、`level-detail-spec.md`。
 
-**未做**：legacy 18 关（`LEGACY_UIDS` 冻结）、A06 九关（已 4/4/6/4/6/9/6/10/13）、`skins-*` / `meta-layout.ts`。
+**未做**：legacy 9 关（A00 曼陀罗，`LEGACY_UIDS` 冻结；A01 已移出）、A06 九关（已 4/4/6/4/6/9/6/10/13）、`skins-*` / `meta-layout.ts`。
