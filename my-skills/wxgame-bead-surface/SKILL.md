@@ -17,8 +17,10 @@ description: 珠面持续设计双轨工作流（Studio 参数化光照生成 + 
 
 ```bash
 python3 games/beads/design/ai-workflows/bead-surface-gen.py \
-  --mode studio --style <styleId> --preset <glossy|matte|jelly|pearl|wood> \
-  [--spec-pow 12 --spec-amp 0.9 --pit-amp 0.25 --ring-w 0.08 --facet 6 --hole-ratio 0.30]
+  --mode studio --style <styleId> --variant <jelly-v1|jelly-v2|jelly-v3|pearl-v1|pearl-v2|pearl-v3|matte-v1|matte-v2|matte-v3>
+
+# 批量生成全部 3 材质 × 3 样式 × 有孔/无孔（18 张掩码 + 双行对照预览）
+python3 games/beads/design/ai-workflows/bead-surface-gen.py --mode batch-all
 ```
 
 ### 轨道 B · AI 生图设计（Token Plan `qwen-image-3.0-pro` + 通道提取）
@@ -39,10 +41,10 @@ python3 games/beads/design/ai-workflows/bead-surface-gen.py \
 
 ## 2. 产物规范与预览验收
 
-产物默认落入 `games/beads/design/art/final/assets/beads/tint-masks/`：
-- `bead-<style>-holed-tint-128-mask.png`（有孔：`R=受光高光, G=背光凹陷, B=珠体alpha(孔区0), A=255`）
-- `bead-<style>-holeless-tint-128-mask.png`（无孔：`B` 通道实心无孔）
-- `preview-<style>.png`（红/黄/蓝/绿四色 `tintFx` 模拟着色预览图，目视验收质感与孔缘抗锯齿）
+产物默认落入 `games/beads/design/art/final/assets/beads/tint-masks/`（造型与经典四棱亮面一致：`holed` = 26dp 圆角 8dp + ⌀12dp 真透孔，`holeless` = 24dp 圆角 7dp 实心）：
+- `bead-<style>-holed-tint-128-mask.png`（有孔：`R=d 暗系数, G=l 亮系数, B=shape(孔区0), A=255`）
+- `bead-<style>-holeless-tint-128-mask.png`（无孔：`B` 通道实心无孔，表面材质与有孔版完全同源）
+- `preview-<style>.png`（红/黄/蓝/绿四色 `out = base·d + (1−base)·l` 双行对照预览图，上行有孔、下行无孔）
 
 ## 3. 接入工程与装扮馆清单
 
