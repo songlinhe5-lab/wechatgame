@@ -28406,7 +28406,7 @@
       "path": "games/beads/design/forensics/level-flow-calibration-report-20261130.md",
       "tokens": 3242,
       "lines": 118,
-      "sha256": "59b72a833395b2bdea704bd7195ab88bbfaddd3664d64b0b1a224cd938fbaf60",
+      "sha256": "abb517c918421cb07a549458e4c761043d2a60ebd99a31a834fe8d6e23d573e5",
       "tier": "normal",
       "sections": [
         {
@@ -28447,7 +28447,7 @@
           "startLine": 23,
           "endLine": 32,
           "tokens": 125,
-          "summary": "珠数 N 越出建议区间（防倒挂）：13 / 72 关",
+          "summary": "珠数 N 越出建议区间（防倒挂）：12 / 72 关",
           "keywords": [
             "全部新口径关",
             "门禁体检命中",
