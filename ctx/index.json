@@ -366,9 +366,9 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4391,
+      "tokens": 4389,
       "lines": 144,
-      "sha256": "438fe2a0e4685b1b810dd486811c2e50a1a945943bb473d738f5d05968472ffe",
+      "sha256": "256be9b876071da771b3d0ee16335a5258f20f2b974f0feade45aadd6bbd3132",
       "tier": "normal",
       "sections": [
         {
@@ -376,7 +376,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 145,
-          "tokens": 4378,
+          "tokens": 4376,
           "summary": "生成：2026-11-29 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -405,7 +405,7 @@
           "level": 2,
           "startLine": 21,
           "endLine": 45,
-          "tokens": 407,
+          "tokens": 405,
           "summary": "1 production/TASKS-DETAIL.md 457980 14171 normal",
           "keywords": [
             "Top",
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "1ac721e4958fb2c691960e0dca37ffee290721353e058244dda818503d17813b",
+      "sha256": "fddbdfc844bf7ed2c78077f6eb24d568a3e2be1cce3ae07f0c613eff6fdc531d",
       "tier": "normal",
       "sections": [
         {
@@ -857,7 +857,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 39232 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 39523 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -43288,9 +43288,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 39232,
+      "tokens": 39523,
       "lines": 528,
-      "sha256": "d6501e3a35bb8dcb517f5bfedf432284774d313e1d078b2d2cd7365de415451c",
+      "sha256": "865dc073f367ae024f81c1e164d98201b3aa3c228c2667cf1badac4fc4c8a2b1",
       "tier": "normal",
       "sections": [
         {
@@ -43298,7 +43298,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 529,
-          "tokens": 39222,
+          "tokens": 39514,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.59 · 任务号 WXG-T-1004（v1.59 = 失败",
           "keywords": [
             "Spec",
@@ -43341,7 +43341,7 @@
           "level": 2,
           "startLine": 64,
           "endLine": 284,
-          "tokens": 8247,
+          "tokens": 8538,
           "summary": "",
           "keywords": [
             "§3.1",
@@ -43453,7 +43453,7 @@
           "level": 3,
           "startLine": 253,
           "endLine": 284,
-          "tokens": 1573,
+          "tokens": 1865,
           "summary": "用户 2026-10-24 令「接入口 丙」= 独立皮肤页；四案对比与路线论证只在提案正本",
           "keywords": [
             "skins",
@@ -113588,17 +113588,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 24109,
-      "lines": 242,
-      "sha256": "09e8e9aa641b1ed95604fceed19437d5fe252574196c1ec7fac69397400e94a2",
+      "tokens": 24635,
+      "lines": 253,
+      "sha256": "e48f8ba6621a8a9f40e4b158696c7ac637c2adbc7e04b8e847b7181e21101555",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 243,
-          "tokens": 24093,
+          "endLine": 254,
+          "tokens": 24619,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113696,8 +113696,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 243,
-          "tokens": 18585,
+          "endLine": 254,
+          "tokens": 19111,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",

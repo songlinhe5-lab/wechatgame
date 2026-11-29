@@ -9,7 +9,7 @@
 import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content.js';
 import { signinCellLayout } from './signin-content.js';
-import { skinCardBoxes } from './skins-content.js';
+import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-content.js';
 import type { Box, MetaButton, MetaLayout, MetaOverlay } from './meta-types.js';
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };
@@ -209,21 +209,57 @@ function settingsLayout(): MetaLayout {
 }
 
 /**
- * `[WXG-T-363]` 装扮馆弹窗（ux-spec v1.25 §3.8）：同一 {@link overlayPlate} 底板 + 卡区热区 + 底部返回。
- * 卡区几何单源在 `view/skins-content.ts::skinCardBoxes`（共读 `SETTINGS_GRID` 列宽）；
- * `back` 与 `settings` 的返回**同几何**（240×TOUCH_MIN @ 板底 + 50 居中）。
+ * `[WXG-T-363 · ux v1.57]` 装扮馆弹窗：复用关卡详情木牌 `levelDetailPlate()` + 卡区热区 +
+ * 右上角凹槽 ✕（`close-skins`）+ 牌外四条贴边带关闭（`dismiss-skins`）。
  */
 function skinsLayout(): MetaLayout {
-    const plate = overlayPlate();
+    const plate = levelDetailPlate();
     const cards = skinCardBoxes(plate);
     const buttons: MetaButton[] = [];
     for (let i = 0; i < cards.length; i++) buttons.push({ id: 'skin-tap', slot: i, box: cards[i]! });
-    const backW = 240;
-    buttons.push({
-        id: 'back',
-        box: box(plate.x + (plate.w - backW) / 2, plate.y + 50, backW, TOUCH_MIN),
-    });
+    const close = LEVEL_DETAIL_GEO.close;
+    const closeCy = DESIGN_H - close.cyDown + dialogShiftY();
+    const closeHit = TOUCH_MIN;
+    buttons.push(
+        {
+            id: 'close-skins',
+            box: box(close.cx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit),
+        },
+        { id: 'dismiss-skins', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+        { id: 'dismiss-skins', box: box(0, 0, DESIGN_W, plate.y) },
+        { id: 'dismiss-skins', box: box(0, plate.y, plate.x, plate.h) },
+        {
+            id: 'dismiss-skins',
+            box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h),
+        },
+    );
     return { buttons, signinCells: [] };
+}
+
+/**
+ * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：取消 / 确认按钮 + 右上角 ✕ + 牌外四条贴边带关闭。
+ */
+function skinConfirmLayout(): MetaLayout {
+    const plate = skinConfirmPlate();
+    const g = SKIN_CONFIRM_GEO;
+    const totalBtnW = g.btnW * 2 + g.btnGap;
+    const btnLeft = plate.x + (plate.w - totalBtnW) / 2;
+    const btnY = plate.y + g.btnBottom;
+    const closeCx = plate.x + plate.w - g.closeInsetX;
+    const closeCy = plate.y + plate.h - g.closeInsetY;
+    const closeHit = TOUCH_MIN;
+    return {
+        buttons: [
+            { id: 'skin-confirm-cancel', box: box(btnLeft, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
+            { id: 'skin-confirm-ok', box: box(btnLeft + g.btnW + g.btnGap, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
+            { id: 'close-skin-confirm', box: box(closeCx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit) },
+            { id: 'dismiss-skin-confirm', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+            { id: 'dismiss-skin-confirm', box: box(0, 0, DESIGN_W, plate.y) },
+            { id: 'dismiss-skin-confirm', box: box(0, plate.y, plate.x, plate.h) },
+            { id: 'dismiss-skin-confirm', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+        ],
+        signinCells: [],
+    };
 }
 
 /**
@@ -291,6 +327,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors) => Met
     settings: () => settingsLayout(),
     levels: (rows) => levelsLayout(rows),
     skins: () => skinsLayout(),
+    'skin-confirm': () => skinConfirmLayout(),
     // `[WXG-T-470/471/472]` 批 1 三弹窗 → `[WXG-T-501]` 图鉴 / 本地榜下线，只剩名片。
     profile: () => infoPageLayout(),
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
