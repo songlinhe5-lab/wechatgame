@@ -1275,6 +1275,9 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(metaFrame(shell).join('\n')).not.toContain('fps ');
 
         shell.play.setDebugInfo(true);
+        // `[WXG-T-1116]` 覆层默认收起 ⇒ 首帧只有一行「点按展开」，相位标签只在展开态出现。
+        // 本用例验「菜单帧带 phase=menu」，先点一下面板展开（命中矩形见 `perfPanelHit`）。
+        expect(shell.play.tapDebugPanel(100, DESIGN_H - 23)).toBe(true);
         shell.update(1 / 60);
         const on = metaFrame(shell).join('\n');
         expect(on).toContain('fps ');
