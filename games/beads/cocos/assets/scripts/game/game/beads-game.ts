@@ -55,7 +55,7 @@ import {
   type RankBoard,
 } from '../../framework/index';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_BONUS_SEC, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, STAMINA_REFILL_PLACEMENT, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, STAMINA_REFILL_PLACEMENT, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import {
   LEVELS,
@@ -412,6 +412,8 @@ export class BeadsGame {
   private _reviveCount = 0;
   /** Seconds of fail-page bonus still attached to the playable clock. */
   private _reviveBonusSec = 0;
+  /** Boss 关单色清色奖秒已触发位图（bit = colorIdx & 31，每关/冲刺局清零）。 */
+  private _colorBonusMask = 0;
   /** True while `rewardedAd.show()` for fail-continue is in flight. */
   private _watchingAd = false;
   /** Fail-panel hint (Noop / rejected show). Cleared on the next overlay action. */
@@ -2482,6 +2484,7 @@ export class BeadsGame {
     this._clockArmed = this._armClockOnStart;
     this._sprint.reset();
     this._stageIndex = 0;
+    this._colorBonusMask = 0;
     this._isNewBest = false;
     this._clearReviveBookkeeping();
     // EP15-S3 影子上下文（DEC-2-6）：仅内存镜像，⛔ 写档 / ⛔ 影响真实账号星账。
@@ -2495,6 +2498,7 @@ export class BeadsGame {
   private _setupSprintRun(): void {
     this._sprint.reset();
     this._sprintCap = this.tuning.sprintTime;
+    this._colorBonusMask = 0;
     this._isNewBest = false;
     this._loadStage(0);
     this._timer.reset(this._sprintCap);
@@ -3007,9 +3011,10 @@ export class BeadsGame {
     if (this._machine.current !== 'game-over') return;
     if (this._mode !== 'normal') return;
     if (this._reviveCount >= REVIVE_MAX_PER_LEVEL) return;
-    const cap = Math.max(this._timer.total, REVIVE_BONUS_SEC);
-    this._timer.addTime(REVIVE_BONUS_SEC, cap);
-    this._reviveBonusSec += REVIVE_BONUS_SEC;
+    const bonus = reviveBonusFor(this._timer.total);
+    const cap = Math.max(this._timer.total, bonus);
+    this._timer.addTime(bonus, cap);
+    this._reviveBonusSec += bonus;
     this._reviveCount += 1;
     this._failHint = '';
     // A05-19：只在**真加时**的那一帧发奖励音（零加时 ⇒ 零 `sfx_revive_ok`）。
@@ -3586,6 +3591,23 @@ export class BeadsGame {
       }
     }
     this._fx.markColorAligned(colorIdx);
+    const bit = 1 << (colorIdx & 31);
+    const level = this._levels[this._levelIndex];
+    if (
+      this._mode === 'normal'
+      && level !== undefined
+      && isBossLevelId(level.id)
+      && (this._colorBonusMask & bit) === 0
+    ) {
+      this._colorBonusMask |= bit;
+      const after = this._timer.addTime(BOSS_COLOR_CLEAR_BONUS_SEC, this._timer.total);
+      this._emit('timer:bonus', {
+        seconds: BOSS_COLOR_CLEAR_BONUS_SEC,
+        reason: 'color-clear',
+        colorIdx,
+        remaining: Math.ceil(after - 1e-9),
+      });
+    }
   }
 
   /** 每关历史最好星级（`0` = 未通关）—— 通关画面总览的数据源（测试读它）。 */

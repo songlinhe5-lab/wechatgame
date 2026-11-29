@@ -3,7 +3,7 @@
   "name": "葡萄",
   "cols": 30,
   "rows": 30,
-  "time": 174,
+  "time": 169,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,7 +29,7 @@
     "trayFullHits12": 50,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 174,
+    "flowTime": 169,
     "clamped": false
   },
   "decoys": [],
@@ -100,7 +100,7 @@
   ],
   "starTierK": [
     1,
-    0.7989,
-    0.6207
+    0.7988,
+    0.6391
   ]
 }

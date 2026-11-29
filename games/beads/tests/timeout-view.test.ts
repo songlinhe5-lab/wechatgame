@@ -6,8 +6,8 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, nineSliceFx, type DrawCommand } from '@wxgame/framework';
-import { DESIGN_H, DESIGN_W, REVIVE_BONUS_SEC, TIMEOUT_GEO, TIMEOUT_TEXTURES } from '../src/config/tuning.js';
-import { failPanelLayout } from '../src/systems/fail-panel.js';
+import { DESIGN_H, DESIGN_W, REVIVE_BONUS_SEC, TIMEOUT_GEO, TIMEOUT_TEXTURES, reviveBonusFor } from '../src/config/tuning.js';
+import { failPanelHint, failPanelLayout } from '../src/systems/fail-panel.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
@@ -87,7 +87,7 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
             expect(face, label).toHaveLength(1);
             expect(face[0]!.x).toBe(layout.buttons[i]!.rect.xMin + geo[i]!.textCx);
         }
-        expect(texts(cmds).some((t) => t.text === `看广告能增加${REVIVE_BONUS_SEC}秒时间`)).toBe(true);
+        expect(texts(cmds).some((t) => t.text === `看广告能增加${reviveBonusFor(s.timeTotal)}秒时间`)).toBe(true);
     });
 
     it('缺图 ⇒ 同几何程序化回退：零 blit、钮面纯色、文字回钮心（⛔ 不留左偏）', () => {
@@ -153,5 +153,13 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         const subN = frame(() => true, snap({ reviveAvailable: false }));
         const subL = frame(() => true, snap({ reviveAvailable: false, largeText: true }));
         expect(subFont(subL)).not.toBe(subFont(subN));
+    });
+
+    it('按本关总时长缩放续时文案，大关 600s 显示 +210 秒且同秒数复用同一字符串引用', () => {
+        const s = snap({ timeTotal: 600 });
+        const cmds = frame(() => true, s);
+        expect(texts(cmds).some((t) => t.text === '看广告能增加210秒时间')).toBe(true);
+        expect(failPanelHint(210)).toBe(failPanelHint(210));
+        expect(failPanelHint()).toBe(`看广告能增加${REVIVE_BONUS_SEC}秒时间`);
     });
 });

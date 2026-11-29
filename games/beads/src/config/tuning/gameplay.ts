@@ -468,6 +468,23 @@ export function powerupBuyPrice(_type: PowerupType): number {
  * 与 `revived` 2★ 封顶逻辑按本常量自动放大，无需另改。
  */
 export const REVIVE_BONUS_SEC = 180;
+/** 续时加秒下限（短关保护，防 60–90s 小关续时过短）。 */
+export const REVIVE_BONUS_MIN_SEC = 60;
+/** 续时加秒占本关总时长的目标比例（短/中/大 Boss 关体感对齐）。 */
+export const REVIVE_BONUS_RATIO = 0.35;
+/** 续时加秒上限（防极端长盘/测试关溢出）。 */
+export const REVIVE_BONUS_MAX_SEC = 300;
+/** Boss 关单色全部归位时的即时奖励秒数（每色至多触发一次，上限钳至本关初始总时长）。 */
+export const BOSS_COLOR_CLEAR_BONUS_SEC = 8;
+
+/** 按本关总时长计算激励续时秒数：`clamp(round(levelTime × 0.35), 60, 300)`；非法入参回落 `REVIVE_BONUS_SEC`。 */
+export function reviveBonusFor(levelTime: number): number {
+  if (!Number.isFinite(levelTime) || levelTime <= 0) return REVIVE_BONUS_SEC;
+  return Math.min(
+    REVIVE_BONUS_MAX_SEC,
+    Math.max(REVIVE_BONUS_MIN_SEC, Math.round(levelTime * REVIVE_BONUS_RATIO)),
+  );
+}
 /** Successful revives allowed per attempt (reset on full level restart). */
 export const REVIVE_MAX_PER_LEVEL = 1;
 /**

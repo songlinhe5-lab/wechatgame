@@ -128,7 +128,7 @@ export const LEVELS_DATA: LevelsData = {
     "#5FD3C4",
     "#1F5FA8",
     "#7A9A3C",
-    "#B98AF0",
+    "#E0288A",
     "#8A8F98",
   ],
   description: "关卡内容管线目录化真源（P1/P2）。WXG-T-203 pre-release 重置第二批：原 demo 8 关（L00001–L00008）已按用户裁定移出，关表由 beads-studio 生成的盘逐张入关重建；uid 5 位零填充、order 从 1 只追加。字符集与色板口径见 levels-spec §2 / art-bible §3.2。",
@@ -1044,7 +1044,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "蒲公英",
       cols: 35,
       rows: 35,
-      time: 353,
+      time: 343,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -1124,8 +1124,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.847,
-        0.6346,
+        0.8484,
+        0.6472,
       ],
     },
     {
@@ -1134,7 +1134,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "花之王",
       cols: 43,
       rows: 43,
-      time: 578,
+      time: 563,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -1230,8 +1230,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8478,
-        0.6367,
+        0.8472,
+        0.6359,
       ],
       title: "花间集",
     },
@@ -4799,7 +4799,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "生日蛋糕",
       cols: 38,
       rows: 38,
-      time: 556,
+      time: 540,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -4885,8 +4885,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8471,
-        0.6349,
+        0.8481,
+        0.637,
       ],
       title: "甜品屋",
     },
@@ -5164,7 +5164,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "葡萄",
       cols: 30,
       rows: 30,
-      time: 174,
+      time: 169,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5234,8 +5234,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.7989,
-        0.6207,
+        0.7988,
+        0.6391,
       ],
     },
     {
@@ -5520,7 +5520,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "果篮",
       cols: 36,
       rows: 36,
-      time: 745,
+      time: 723,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5602,8 +5602,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.847,
-        0.6349,
+        0.8479,
+        0.6362,
       ],
       title: "果篮子",
     },

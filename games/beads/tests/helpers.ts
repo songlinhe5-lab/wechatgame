@@ -142,6 +142,7 @@ export function createBeadsHarness(options: HarnessOptions = {}): Harness {
     'powerup:used',
     'timer:tick',
     'timer:urgent',
+    'timer:bonus',
     'level:cleared',
     'level:failed',
     'game:paused',

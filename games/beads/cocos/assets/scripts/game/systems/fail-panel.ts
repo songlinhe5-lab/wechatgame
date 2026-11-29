@@ -174,21 +174,23 @@ export const FAIL_PANEL_TITLE = '时间到';
 /** 仅重试档的说明行（产品补文案，稿上无此行）。 */
 export const FAIL_PANEL_SUBTITLE = '本关已续时';
 /**
- * 续时钮副行（稿 `233:40`「看广告能增加60秒时间」）——**秒数由 §3.11 冻结值派生**：
- * 稿写死 60，与 `REVIVE_BONUS_SEC = 180`（v1.25 冻结）冲突 ⇒ 按 AGENTS §4 以 §3 为准取 180，
- * 漂移登记见 `design/ux/timeout-panel-spec.md §5`。模块级一次成串 ⇒ 逐帧返回**同一引用**（零分配）。
+ * 续时钮副行（稿 `233:40`「看广告能增加60秒时间」）——**秒数由 §3.11 缩放值派生**：
+ * 模块级按整数秒缓存文案 ⇒ `updateTimeoutViewModel` 逐帧热路径零字符串分配。
  */
-const REVIVE_HINT = `看广告能增加${REVIVE_BONUS_SEC}秒时间`;
+const _reviveHintCache = new Map<number, string>();
 
-/**
- * Button copy — 主行只写动作（稿 `233:39` / `233:49`）；「增加多少秒」落在副行
- * {@link failPanelHint}，⛔ 不再把 `+180秒` 塞进主行（稿面主行无此时长）。
- */
+/** Button copy — 主行只写动作（稿 `233:39` / `233:49`）；「增加多少秒」落在副行 {@link failPanelHint}。 */
 export function failPanelLabel(id: FailPanelAction): string {
   return id === 'revive' ? '继续本关' : '重试本关';
 }
 
-/** 续时钮副行文案（含 `REVIVE_BONUS_SEC`，不只说「看视频」）。 */
-export function failPanelHint(): string {
-  return REVIVE_HINT;
+/** 续时钮副行文案（按本关实际加秒数生成并缓存，缺省回落 `REVIVE_BONUS_SEC`）。 */
+export function failPanelHint(bonusSec: number = REVIVE_BONUS_SEC): string {
+  const sec = Number.isFinite(bonusSec) && bonusSec > 0 ? Math.round(bonusSec) : REVIVE_BONUS_SEC;
+  let text = _reviveHintCache.get(sec);
+  if (text === undefined) {
+    text = `看广告能增加${sec}秒时间`;
+    _reviveHintCache.set(sec, text);
+  }
+  return text;
 }

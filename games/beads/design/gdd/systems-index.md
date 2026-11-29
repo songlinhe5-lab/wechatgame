@@ -227,10 +227,14 @@ S9 暂停与设置（控制 S1 状态 + 写 S8）
 ### 3.11 失败续时（Revive）· 2026-09-14 用户拍板冻结（WXG-T-057 / T-B）；v1.25 量级变更 60→180（WXG-T-149，用户 2026-09-17 拍板，对齐参考视频 ref-video §10.5 实测 +180s）
 | 常量 | 值 | 说明 |
 |---|---|---|
-| `REVIVE_BONUS_SEC` | 180 s | 失败页激励视频看完（`onRewarded`）后写入可玩钟的秒数。**v1.25 冻结变更 60→180**（WXG-T-149）：参考视频失败挽留实测 +180s，原 60s 量级差 3 倍（timer-gameover 曾自标"值得复核"） |
+| `REVIVE_BONUS_SEC` | 180 s（无时长兜底；实算走缩放 `clamp(round(T₁×0.35), 60, 300)`） | 失败页激励视频看完（`onRewarded`）后写入可玩钟的秒数。**v1.25 冻结变更 60→180**（WXG-T-149）：参考视频失败挽留实测 +180s，原 60s 量级差 3 倍（timer-gameover 曾自标"值得复核"）。**v2.08 体量缩放**：保留 180s 作无时长兜底与符号锚点；实算改为 `reviveBonusFor(levelTime) = clamp(round(levelTime × REVIVE_BONUS_RATIO), REVIVE_BONUS_MIN_SEC, REVIVE_BONUS_MAX_SEC)`，短关不溢出、大 Boss 关可翻盘 |
+| `REVIVE_BONUS_MIN_SEC` | 60 s | 激励续时加秒下限（短关保底） |
+| `REVIVE_BONUS_RATIO` | 0.35 | 激励续时加秒占本关总时长的目标比例 |
+| `REVIVE_BONUS_MAX_SEC` | 300 s | 激励续时加秒上限（长关封顶） |
+| `BOSS_COLOR_CLEAR_BONUS_SEC` | 8 s | **Boss 关清色奖秒**（普通模式、全盘未完时某色首次全部归位，可玩钟 +8s，上限钳至本关初始总时长） |
 | `REVIVE_MAX_PER_LEVEL` | 1 | 同一次尝试（进关或重试起，至下一次整关重置）成功续时上限 |
 | 激励主位 | 失败页续时 + **广告加心** | **v1.28 变更**：live 激励位 1→2。**v1.80 语义订正（用户 2026-10-22 拍板）**：第二位由「体力回满」改为「**广告加心**」——一次 `HEART_AD_GAIN=5` 心（**v1.99：可突破体力上限、满心也可看、计次**）、日上限 `HEART_AD_DAILY_LIMIT=5` 次（§3.14）；局内 `AD_PLACEMENTS=4`（3 道具+扩展）自 v1.80 起**全部不拉广告**（3 道具位改豆子购买、扩展位维持占位） |
-| 续打语义 | 不走整关重置 | 保留网格 / 托盘 / 扩展 / 道具次数 / 供料累加器；仅 S5 写 `remaining += REVIVE_BONUS_SEC` 与续时记账（`reviveBonusSec` / `revived`） |
+| 续打语义 | 不走整关重置 | 保留网格 / 托盘 / 扩展 / 道具次数 / 供料累加器；仅 S5 写 `remaining += reviveBonusFor(total)` 与续时记账（`reviveBonusSec` / `revived`） |
 | 冲刺 | 不续时 | 冲刺归零走冲刺结算，不进失败续时面板 |
 | Won't | 强制插屏 / 未看完发奖 | **v1.28：体力移出 Won't**（M5 反转，见 §3.14）；激励须玩家主动点主钮；仅 `onRewarded` 发奖（加时/~~回满~~ **广告加心**，v1.80 订正） |
 

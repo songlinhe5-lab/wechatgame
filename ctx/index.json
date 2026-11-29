@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "15b972ce1fc722d3aaa1883a7235a044d4fc59d1be50e5d3129039e6dd4f4a2e",
+      "sha256": "cfeb55ede47dff57851b2379429b03e3eae6cd497037ab9dc9b4d3e32b518022",
       "tier": "normal",
       "sections": [
         {
@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "1ddaacbd016fc864e1f63811d76b73f3391e8b51e84338b42ecd437ef08e3aa4",
+      "sha256": "2273a865eeb9dc00536cc8f2196f7a82879604605d9e85863522f482ef7366c3",
       "tier": "normal",
       "sections": [
         {
@@ -729,12 +729,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 354 行 / 46793 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 358 行 / 47015 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
           "tokens": 273,
-          "summary": "§系统清单与依赖索引（Systems I…=1+355 · §1 系统清单=9+17 · §2 依赖排序（Depende",
+          "summary": "§系统清单与依赖索引（Systems I…=1+359 · §1 系统清单=9+17 · §2 依赖排序（Depende",
           "keywords": [
             "§1",
             "§2",
@@ -39833,17 +39833,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 46793,
-      "lines": 354,
-      "sha256": "d4a71079c9c1d8361a6fb0832ffa2271b0093a93d1a900302127857a03fdbfaa",
+      "tokens": 47015,
+      "lines": 358,
+      "sha256": "618cbf0bc5c0794abc6e98976e42922812120ca3e9d60ab9c735847cfbd7c89b",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§系统清单与依赖索引（Systems Index）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 355,
-          "tokens": 46776,
+          "endLine": 359,
+          "tokens": 46998,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.07 · 任务号 WXG-T-1075（v2.07 = §3",
           "keywords": [
             "§3",
@@ -39885,8 +39885,8 @@
           "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
           "level": 2,
           "startLine": 56,
-          "endLine": 307,
-          "tokens": 31569,
+          "endLine": 311,
+          "tokens": 31791,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -40046,9 +40046,9 @@
           "anchor": "§3.11 失败续时（Revive）· 2026-09-14 用户拍板冻结（WXG-T-057 / T-B）；v1.25 量级变更 60→180（WXG-T-149，用户 2026-09-17 拍板，对齐参考视频 ref-video §10.5 实测 +180s）",
           "level": 3,
           "startLine": 227,
-          "endLine": 236,
-          "tokens": 432,
-          "summary": "REVIVE_BONUS_SEC 180 s 失败页激励视频看完（onRewarded）后写入可玩钟的秒数。v1.25 ",
+          "endLine": 240,
+          "tokens": 654,
+          "summary": "REVIVE_BONUS_SEC 180 s（无时长兜底；实算走缩放 clamp(round(T₁×0.35), 60,",
           "keywords": [
             "§10.5",
             "Revive",
@@ -40061,8 +40061,8 @@
         {
           "anchor": "§3.14 体力与钱包（Stamina & Wallet）· v1.28 新增冻结（WXG-T-164，用户 2026-09-18 八项拍板；反转 meta-framework M5 与「三货币不做」禁令）",
           "level": 3,
-          "startLine": 237,
-          "endLine": 248,
+          "startLine": 241,
+          "endLine": 252,
           "tokens": 1689,
           "summary": "STAMINA_MAX 8 体力（心）上限（宽容包 B，用户拍板）",
           "keywords": [
@@ -40077,8 +40077,8 @@
         {
           "anchor": "§3.12 音频（Audio）· 2026-09-14 波次1建档（WXG-T-083 / 阮和鸣）",
           "level": 3,
-          "startLine": 249,
-          "endLine": 263,
+          "startLine": 253,
+          "endLine": 267,
           "tokens": 1179,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
@@ -40093,8 +40093,8 @@
         {
           "anchor": "§3.13 错位参数（Misplaced）· v1.22 新增冻结（WXG-T-130，用户 2026-09-16 裁定案 A）",
           "level": 3,
-          "startLine": 264,
-          "endLine": 277,
+          "startLine": 268,
+          "endLine": 281,
           "tokens": 1955,
           "summary": "MISPLACED_PAIRS_MIN 1 单关错位交换对数下限；0 = 无错位 = 无玩法 ⇒ 非法，BOOT 拒收",
           "keywords": [
@@ -40109,8 +40109,8 @@
         {
           "anchor": "§3.15 机器人玩家与过程回放（Bot & Replay）· v2.01 新增（WXG-T-983）",
           "level": 3,
-          "startLine": 278,
-          "endLine": 307,
+          "startLine": 282,
+          "endLine": 311,
           "tokens": 1106,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
@@ -40125,8 +40125,8 @@
         {
           "anchor": "§4 事件总线约定（供程序落码参考）",
           "level": 2,
-          "startLine": 308,
-          "endLine": 340,
+          "startLine": 312,
+          "endLine": 344,
           "tokens": 1497,
           "summary": "沿用 breakout 的事件命名风格 <域>:<事件>，payload 一律带 levelId（v1.28 补注：局内",
           "keywords": [
@@ -40140,8 +40140,8 @@
         {
           "anchor": "§5 与框架层的接口假设",
           "level": 2,
-          "startLine": 341,
-          "endLine": 349,
+          "startLine": 345,
+          "endLine": 353,
           "tokens": 325,
           "summary": "引擎/平台：Cocos Creator 3.8 LTS + 微信小游戏（adapters/cocos + platfor",
           "keywords": [
@@ -40156,8 +40156,8 @@
         {
           "anchor": "§6 变更记录",
           "level": 2,
-          "startLine": 350,
-          "endLine": 355,
+          "startLine": 354,
+          "endLine": 359,
           "tokens": 200,
           "summary": "本节的全部内容已拆分为 systems-index-changelog.md（WXG-T-062，因本文累积超过 ctx",
           "keywords": [
@@ -41311,9 +41311,9 @@
     },
     {
       "path": "games/beads/design/levels/prompt-tier-spec.md",
-      "tokens": 1830,
+      "tokens": 1812,
       "lines": 70,
-      "sha256": "c94da24d6f794514376e0c8a59c95080fea7ff603f7e5b57c5db5e17894253ba",
+      "sha256": "8b1f48c0415c07fc4c8bb41ae421e2034df428574e798efc1c74c1667714628d",
       "tier": "normal",
       "sections": [
         {
@@ -41321,7 +41321,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 71,
-          "tokens": 1809,
+          "tokens": 1791,
           "summary": "适用阶段：后续章节（A07+）使用 Token Plan（qwen-image-3.0-pro）生成原画时前置约束构图、",
           "keywords": [
             "A07",
@@ -41366,7 +41366,7 @@
           "level": 2,
           "startLine": 31,
           "endLine": 57,
-          "tokens": 559,
+          "tokens": 540,
           "summary": "生图 Prompt 中的颜色描述不要泛写「五颜六色」，必须按目标色数从下表挑选并写明「部位 → 颜色」：",
           "keywords": [
             "palette.json",
@@ -45105,9 +45105,9 @@
     },
     {
       "path": "games/beads/design/proposals/level-flow-calibration-report-20261130.md",
-      "tokens": 2983,
+      "tokens": 2979,
       "lines": 108,
-      "sha256": "21f8068687a52f88f6af4409d1f021a73e959ebd655a99debae7f49ac2c32c3e",
+      "sha256": "5affceea7829eaa03b3ba84a15a70a2581abbd534a4133b250c294dcaca68670",
       "tier": "normal",
       "sections": [
         {
@@ -45115,7 +45115,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 109,
-          "tokens": 2958,
+          "tokens": 2954,
           "summary": "基于全库 72 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
           "keywords": [
             "A01",
@@ -45160,7 +45160,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 109,
-          "tokens": 2522,
+          "tokens": 2518,
           "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 99.0/0.0% ",
           "keywords": [
             "L00001",

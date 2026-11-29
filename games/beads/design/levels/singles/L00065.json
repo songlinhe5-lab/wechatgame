@@ -3,7 +3,7 @@
   "name": "生日蛋糕",
   "cols": 38,
   "rows": 38,
-  "time": 556,
+  "time": 540,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,7 +29,7 @@
     "trayFullHits12": 182,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 556,
+    "flowTime": 540,
     "clamped": false
   },
   "decoys": [],
@@ -116,7 +116,7 @@
   ],
   "starTierK": [
     1,
-    0.8471,
-    0.6349
+    0.8481,
+    0.637
   ]
 }

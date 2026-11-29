@@ -56,6 +56,8 @@ export interface BeadsEvents extends Record<string, unknown> {
     };
     'timer:tick': { remaining: number };
     'timer:urgent': { remaining: number };
+    /** Boss 关单色全部归位奖励加时（P2 · T8）。 */
+    'timer:bonus': { seconds: number; reason: 'color-clear'; colorIdx: number; remaining: number };
     'level:cleared': { levelId: string; remaining: number; ratio: number; stars: number };
     'level:failed': { levelId: string };
     'game:paused': Record<string, never>;

@@ -9,6 +9,7 @@
  * （不复制坐标、不新建框）；文案一律取 `systems/fail-panel` 的常量与纯函数 ⇒ 与命中侧同源。
  */
 import type { BeadsSnapshot } from '../game/state';
+import { reviveBonusFor } from '../config/tuning';
 import {
     FAIL_CONFIRM_NO,
     FAIL_CONFIRM_TITLE,
@@ -122,7 +123,7 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
         slot.id = b.id;
         slot.rect = b.rect;
         slot.label = failPanelLabel(b.id);
-        slot.hint = b.id === 'revive' ? failPanelHint() : '';
+        slot.hint = b.id === 'revive' ? failPanelHint(reviveBonusFor(snap.timeTotal)) : '';
         slot.disabled = b.id === 'revive' && snap.watchingAd;
         slot.pressDy = pressOffset(snap.pressedButton === b.id, snap.reduceMotion);
     }

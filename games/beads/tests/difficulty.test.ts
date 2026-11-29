@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DIFFICULTY, DIFFICULTY_TIERS } from '../src/config/tuning.js';
 import { ARCS } from '../src/config/arcs.js';
+import { LEVELS_DATA } from '../src/config/levels-data.js';
 import { difficultyOf } from '../src/game/difficulty.js';
 import { measuredLevelTime } from '../src/game/level-import.js';
 
@@ -382,5 +383,17 @@ describe('P1 · T4 心流扩展指标（C_eff / maxShare / ΔE / islandRatio / o
             expect(r1.islandRatio).toBeGreaterThanOrEqual(0);
             expect(r1.openingBlobs).toBeGreaterThanOrEqual(0);
         }
+    });
+
+    it('T7 · 16 色板第 15 色替换为 #E0288A，与其余 15 色 minDeltaE > 45 且 A07 葡萄零 ΔE<28 近色', () => {
+        expect(LEVELS_DATA.palette?.[14]).toBe('#E0288A');
+        // 字符 '6' (#8E6FD9) 与 'F' (#E0288A) 组合 ⇒ minDeltaE > 45, closePairs28 = 0
+        const pairCheck = difficultyOf({ pattern: ['6F', 'F6'] });
+        expect(pairCheck.minDeltaE).toBeGreaterThan(45);
+        expect(pairCheck.closePairs28).toBe(0);
+
+        const grapes = JSON.parse(readFileSync(join(SINGLES, 'L00070.json'), 'utf8'));
+        const gRes = difficultyOf({ ...grapes, uid: 'L00070' });
+        expect(gRes.closePairs28).toBe(0);
     });
 });
