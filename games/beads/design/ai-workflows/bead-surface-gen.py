@@ -293,8 +293,8 @@ def _evaluate_surface(geo, variant_name: str):
     return np.clip(d, 0.0, 1.0), np.clip(l, 0.0, 1.0)
 
 
-def _downsample_and_save(d_hi, l_hi, shape_hi, out_path):
-    """512×512 → LANCZOS ÷4 → 128×128，并对 B 通道执行 SHAPE_RINGING_FLOOR=8 去振铃。"""
+def _downsample_and_save(d_hi, l_hi, shape_hi, out_path, ref_mask_path=None):
+    """512×512 → LANCZOS ÷4 → 128×128，并与经典四棱基准 mask 的 B(shape) 通道逐像素对齐。"""
     hi = np.zeros((RENDER, RENDER, 4), dtype=np.uint8)
     hi[..., 0] = np.clip(np.round(d_hi * 255.0), 0, 255).astype(np.uint8)
     hi[..., 1] = np.clip(np.round(l_hi * 255.0), 0, 255).astype(np.uint8)
@@ -303,8 +303,12 @@ def _downsample_and_save(d_hi, l_hi, shape_hi, out_path):
 
     im_128 = Image.fromarray(hi, "RGBA").resize((OUT, OUT), Image.Resampling.LANCZOS)
     arr = np.array(im_128, dtype=np.uint8)
-    b = arr[..., 2]
-    arr[..., 2] = np.where(b <= SHAPE_RINGING_FLOOR, 0, b)
+    if ref_mask_path and os.path.exists(ref_mask_path):
+        ref_b = np.array(Image.open(ref_mask_path).convert("RGBA"), dtype=np.uint8)[..., 2]
+        arr[..., 2] = ref_b
+    else:
+        b = arr[..., 2]
+        arr[..., 2] = np.where(b <= SHAPE_RINGING_FLOOR, 0, b)
     arr[..., 3] = 255
     Image.fromarray(arr, "RGBA").save(out_path)
 
@@ -429,8 +433,10 @@ def _extract_from_ai_image(src_path, style, out_dir):
     holeless_p = os.path.join(out_dir, f"bead-{style}-holeless-tint-128-mask.png")
     preview_p = os.path.join(out_dir, f"preview-{style}.png")
 
-    _downsample_and_save(d_holed, l_holed, geo_h["shape"], holed_p)
-    _downsample_and_save(d_holeless, l_holeless, geo_s["shape"], holeless_p)
+    ref_holed = os.path.join(REPO, "games", "beads", "cocos", "assets", "textures", "bead-hole-tint-128-mask.png")
+    ref_holeless = os.path.join(REPO, "games", "beads", "cocos", "assets", "textures", "bead-holeless-tint-128-mask.png")
+    _downsample_and_save(d_holed, l_holed, geo_h["shape"], holed_p, ref_mask_path=ref_holed)
+    _downsample_and_save(d_holeless, l_holeless, geo_s["shape"], holeless_p, ref_mask_path=ref_holeless)
     render_preview(holed_p, preview_p, holeless_p)
     print(f"AI 掩码提取完成:\n  holed:    {holed_p}\n  holeless: {holeless_p}\n  preview:  {preview_p}")
 

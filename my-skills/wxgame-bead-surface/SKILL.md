@@ -30,7 +30,7 @@ python3 games/beads/design/ai-workflows/bead-surface-gen.py \
 
 ## 2. 产物规范与预览验收
 
-产物默认落入 `games/beads/design/art/final/assets/beads/tint-masks/`（造型与经典四棱亮面一致：`holed` = 26dp 圆角 8dp + ⌀12dp 真透孔，`holeless` = 24dp 圆角 7dp 实心）：
+产物默认落入 `games/beads/design/art/final/assets/beads/tint-masks/`（**尺寸与轮廓 B 通道直接对齐经典四棱正本** `games/beads/cocos/assets/textures/bead-hole-tint-128-mask.png` 与 `bead-holeless-tint-128-mask.png`，两者尺寸不同）：
 - `bead-<style>-holed-tint-128-mask.png`（有孔：`R=d 暗系数, G=l 亮系数, B=shape(孔区0), A=255`）
 - `bead-<style>-holeless-tint-128-mask.png`（无孔：`B` 通道实心无孔，表面材质与有孔版完全同源）
 - `preview-<style>.png`（红/黄/蓝/绿四色 `out = base·d + (1−base)·l` 双行对照预览图，上行有孔、下行无孔）

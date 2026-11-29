@@ -51,7 +51,7 @@
 
 ## Rules
 - 常驻规则正本：`my-rules/agents-md.md`；四 IDE `rules/` 为相对符号链接（见 `my-rules/INDEX.md`）。
-- **珠面设计硬裁定（2026-11-29 用户令）**：之后生成珠面纹理**一律必须使用 AI 生图（`bead-surface-gen.py --mode ai` + Token Plan `qwen-image-3.0-pro`）**，⛔ **禁止使用程序化/Studio 生成**；造型须对齐经典四棱亮面（`holed` 26dp/8dp+⌀12dp 孔，`holeless` 24dp/7dp 实心），有孔与无孔表面设计须一致。
+- **珠面设计硬裁定（2026-11-29 用户令）**：① 之后生成珠面纹理**一律必须使用 AI 生图（`bead-surface-gen.py --mode ai` + Token Plan `qwen-image-3.0-pro`）**，⛔ **禁止使用程序化/Studio 生成**；② 生成最终 tint 纹理图时，有孔与无孔的**尺寸与轮廓（B 通道）必须直接对齐经典四棱纹理**（`games/beads/cocos/assets/textures/bead-hole-tint-128-mask.png` 与 `bead-holeless-tint-128-mask.png`，两者尺寸与轮廓不同），所有新板式均须与之保持一致，且有孔与无孔表面设计须一致。
 
 ## Hooks
 - 实践正本：`docs/agent/hooks-best-practices.md`
