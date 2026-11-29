@@ -1,0 +1,17 @@
+P07 猫头鹰 · 32×32 · 5 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 49，prompt_extend=False。
+版本取舍：无（v1 可用）
+
+【处理链】
+- v1 正面猫头鹰（橙身 / 白脸盘 / 黄眼 / 蓝翼 / 双耳羽 / 黄爪）。
+- 初值橙 45.8%、黑 1.4%、tiny 5 ⇒ 0 调用修复：双瞳 2×3 黑、白腹下延、黄脚外扩、分爪、清凸台与孤格。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=411、D=6.64。
+- bot：steps=65、tier=1、time=200s、cleared=True。
+- 色占比（%）：#FDF6E9 26.8 / #FFD23F 14.8 / #F59B23 34.8 / #3D7BF5 20.7 / #33333D 2.9
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a04p07-v1-max-32-c5-beads-plain.png、a04p07-v1-s49-rgba.png、a04p07-v1-s49.png、a04p07-v1fix1-max-32-c5-beads-plain.png、a04p07-v1fix1-s49-rgba.png、studio-full-response-v1fix1-max-32-c5.json、studio-full-verify-v1fix1-max-32-c5.json、a04p07-v1-max-32-c5-beads-plain.png、a04p07-v1fix1-max-32-c5-beads-plain.png、脚本 fix-a04p07-v1.py。

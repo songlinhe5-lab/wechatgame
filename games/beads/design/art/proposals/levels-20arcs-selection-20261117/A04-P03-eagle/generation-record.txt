@@ -1,0 +1,17 @@
+P03 老鹰 · 32×32 · 5 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 44，prompt_extend=False。
+版本取舍：无（v1 可用）
+
+【处理链】
+- v1 母版正面平展双翼 + 钩喙；量化初值主色越限、碎格偏多。
+- 0 调用修复七轮（v1fix…v1fix7）：补眼/爪、清碎格、五色占比收敛到目标。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=423、D=6.69。
+- bot：steps=99、tier=1、time=242s、cleared=True。
+- 色占比（%）：#FDF6E9 29.8 / #FFD23F 11.6 / #F59B23 22.9 / #3D7BF5 31.9 / #33333D 3.8
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a04p03-v1-max-32-c5-beads-plain.png、a04p03-v1-s44-rgba.png、a04p03-v1-s44.png、a04p03-v1fix-max-32-c5-beads-plain.png、a04p03-v1fix-s44-rgba.png、a04p03-v1fix2-max-32-c5-beads-plain.png、a04p03-v1fix2-s44-rgba.png、a04p03-v1fix3-max-32-c5-beads-plain.png、a04p03-v1fix3-s44-rgba.png、a04p03-v1fix4-max-32-c5-beads-plain.png、a04p03-v1fix4-s44-rgba.png、a04p03-v1fix5-max-32-c5-beads-plain.png、a04p03-v1fix5-s44-rgba.png、a04p03-v1fix6-max-32-c5-beads-plain.png、a04p03-v1fix6-s44-rgba.png、a04p03-v1fix6b-max-32-c6-beads-plain.png、a04p03-v1fix6b-s44-rgba.png、a04p03-v1fix7-max-32-c6-beads-plain.png、a04p03-v1fix7-s44-rgba.png、studio-full-response-v1fix7-max-32-c6.json、studio-full-verify-v1fix7-max-32-c6.json、a04p03-v1-max-32-c5-beads-plain.png、a04p03-v1fix-max-32-c5-beads-plain.png、a04p03-v1fix2-max-32-c5-beads-plain.png、a04p03-v1fix3-max-32-c5-beads-plain.png、a04p03-v1fix4-max-32-c5-beads-plain.png、a04p03-v1fix5-max-32-c5-beads-plain.png、a04p03-v1fix6-max-32-c5-beads-plain.png、a04p03-v1fix6b-max-32-c6-beads-plain.png、a04p03-v1fix7-max-32-c6-beads-plain.png、脚本 fix-a04p03-*.py。

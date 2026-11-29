@@ -1,0 +1,18 @@
+P08 火烈鸟 · 40×40 · 6 色
+
+【Token Plan 用量】2 次调用 / 出图 2 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 50/60，prompt_extend=False。
+版本取舍：v1 侧视单腿过瘦（N=156，只到中档）弃用，出 v2
+
+【处理链】
+- v1 侧视单腿剪影 N 仅 156，D 只到中档；系列语法允许「翼展/收」⇒ 改正面展翼。
+- v2 展翼后 40 盘 N=508（难档）；0 调用修复（v2fix1）：白翼下缘橙带加厚、尾羽上延、黑翼尖（飞羽）、清杂黑。
+- colors=7 + minblock=5 才得 6 色且 tiny=0。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=508、D=8.03。
+- bot：steps=74、tier=2、time=244s、cleared=True。
+- 色占比（%）：#FDF6E9 32.5 / #FFD23F 1.2 / #F59B23 29.7 / #E84C3D 17.7 / #3D7BF5 15.4 / #33333D 3.5
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、prompt-v2.txt、a04p08-v1-max-32-c6-beads-plain.png、a04p08-v1-s50-rgba.png、a04p08-v1-s50.png、a04p08-v2-max-32-c6-beads-plain.png、a04p08-v2-max-40-c6-beads-plain.png、a04p08-v2-s60-rgba.png、a04p08-v2-s60.png、a04p08-v2fix1-max-40-c6-beads-plain.png、a04p08-v2fix1-max-40-c7-beads-plain.png、a04p08-v2fix1-max-40-c7-mb5-beads-plain.png、a04p08-v2fix1-s60-rgba.png、studio-full-response-v2fix1-max-40-c7-mb5.json、studio-full-verify-v2fix1-max-40-c7-mb5.json、a04p08-v1-max-32-c6-beads-plain.png、a04p08-v2-max-32-c6-beads-plain.png、a04p08-v2-max-40-c6-beads-plain.png、a04p08-v2fix1-max-40-c6-beads-plain.png、a04p08-v2fix1-max-40-c7-beads-plain.png、a04p08-v2fix1-max-40-c7-mb5-beads-plain.png、脚本 fix-a04p08-v1.py。

@@ -1,0 +1,18 @@
+P06 企鹅 · 32×32 · 6 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 48，prompt_extend=False。
+版本取舍：无（v1 可用）
+
+【处理链】
+- v1 母版正面企鹅（蓝背头 / 白腹脸 / 黄颊 / 紫围巾 / 橙喙脚 / 黑眼）。
+- 初值白腹 43%、N=398（只到中档）⇒ 0 调用手术：加粗蓝轮廓、放大橙脚与颊斑、眼 2×2、分腿，N 抬到 500（难档）。
+- colors 请求 7 才保住 6 色（6 时黑被并）。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=500、D=8.0。
+- bot：steps=84、tier=2、time=289s、cleared=True。
+- 色占比（%）：#FDF6E9 32.6 / #FFD23F 5.8 / #F59B23 14.8 / #8E6FD9 10.4 / #3D7BF5 33.6 / #33333D 2.8
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a04p06-v1-max-32-c6-beads-plain.png、a04p06-v1-s48-rgba.png、a04p06-v1-s48.png、a04p06-v1fix1-max-32-c6-beads-plain.png、a04p06-v1fix1-s48-rgba.png、a04p06-v1fix2-max-32-c6-beads-plain.png、a04p06-v1fix2-max-32-c7-beads-plain.png、a04p06-v1fix2-s48-rgba.png、studio-full-response-v1fix2-max-32-c7.json、studio-full-verify-v1fix2-max-32-c7.json、a04p06-v1-max-32-c6-beads-plain.png、a04p06-v1fix1-max-32-c6-beads-plain.png、a04p06-v1fix2-max-32-c6-beads-plain.png、a04p06-v1fix2-max-32-c7-beads-plain.png、脚本 fix-a04p06-v1.py（废案）、fix-a04p06-v2.py。

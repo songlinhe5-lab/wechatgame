@@ -1,0 +1,38 @@
+{
+  "size": [
+    2048,
+    2048
+  ],
+  "seeded_corners": [
+    [
+      0,
+      0
+    ],
+    [
+      2047,
+      0
+    ],
+    [
+      0,
+      2047
+    ],
+    [
+      2047,
+      2047
+    ]
+  ],
+  "alpha0_pct": 70.765,
+  "alpha255_pct": 29.235,
+  "four_corners_transparent": true,
+  "nearblack_left_in_subject_px": 8,
+  "subject_single_connected": true,
+  "subject_reached_px": 1226199,
+  "subject_bbox": [
+    84,
+    94,
+    1965,
+    1977
+  ],
+  "subject_bbox_pct": 84.54,
+  "rgb_unchanged": true
+}

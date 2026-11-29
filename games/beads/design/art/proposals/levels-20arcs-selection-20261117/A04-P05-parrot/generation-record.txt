@@ -1,0 +1,17 @@
+P05 金刚鹦鹉 · 32×32 · 5 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 47，prompt_extend=False。
+版本取舍：无（v1 可用）
+
+【处理链】
+- v1 侧视站立蓝黄金刚（蓝背翼长尾 / 黄胸腹 / 白脸 / 橙钩喙脚 / 黑眼）。
+- colors 请求 6 才保住 5 色（k-means 易吞小色）；0 调用修复三轮（v1fix1…v1fix3）。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=267、D=6.07。
+- bot：steps=56、tier=1、time=139s、cleared=True。
+- 色占比（%）：#FDF6E9 22.1 / #FFD23F 31.1 / #F59B23 9.4 / #3D7BF5 34.8 / #33333D 2.6
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a04p05-v1-max-32-c5-beads-plain.png、a04p05-v1-s47-rgba.png、a04p05-v1-s47.png、a04p05-v1fix1-max-32-c5-beads-plain.png、a04p05-v1fix1-s47-rgba.png、a04p05-v1fix2-max-32-c5-beads-plain.png、a04p05-v1fix2-s47-rgba.png、a04p05-v1fix3-max-32-c5-beads-plain.png、a04p05-v1fix3-max-32-c6-beads-plain.png、a04p05-v1fix3-s47-rgba.png、studio-full-response-v1fix3-max-32-c6.json、studio-full-verify-v1fix3-max-32-c6.json、a04p05-v1-max-32-c5-beads-plain.png、a04p05-v1fix1-max-32-c5-beads-plain.png、a04p05-v1fix2-max-32-c5-beads-plain.png、a04p05-v1fix3-max-32-c5-beads-plain.png、a04p05-v1fix3-max-32-c6-beads-plain.png、脚本 fix-a04p05-v1*.py、clean-a04p05-v1fix1.py。

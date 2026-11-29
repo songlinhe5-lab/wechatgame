@@ -1,0 +1,18 @@
+P09 凤凰 · 48×48 · 6 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 51，prompt_extend=False。
+版本取舍：无（v1 可用）
+
+【处理链】
+- v1 母版展翼原创凤凰（蓝翼黄缘 / 橙身 / 白胸 / 玫红华冠 / 橙黄焰尾 / 黑眼）。
+- 初值无黑、棕混合色 3%、tiny 25、N=902（未到超档）⇒ 0 调用手术：棕并邻色、补黑眼 2×2、翼缝补黄、尾缝补黑细缝，N=1005（超档）。
+- minblock=3 收碎格，最终 6 色、F=0、tiny=0。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=1005、D=10.02。
+- bot：steps=162、tier=3、time=573s、cleared=True。
+- 色占比（%）：#FDF6E9 3.9 / #FFD23F 20.3 / #F59B23 30.2 / #E84C3D 2.7 / #3D7BF5 36.6 / #33333D 6.3
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a04p09-v1-max-48-c6-beads-plain.png、a04p09-v1-max-52-c6-beads-plain.png、a04p09-v1-max-52-c7-mb5-beads-plain.png、a04p09-v1-s51-rgba.png、a04p09-v1-s51.png、a04p09-v1fix1-max-48-c6-beads-plain.png、a04p09-v1fix1-max-48-c6-mb3-beads-plain.png、a04p09-v1fix1-s51-rgba.png、studio-full-response-v1fix1-max-48-c6-mb3.json、studio-full-verify-v1fix1-max-48-c6-mb3.json、a04p09-v1-max-48-c6-beads-plain.png、a04p09-v1-max-52-c6-beads-plain.png、a04p09-v1-max-52-c7-mb5-beads-plain.png、a04p09-v1fix1-max-48-c6-beads-plain.png、a04p09-v1fix1-max-48-c6-mb3-beads-plain.png、脚本 fix-a04p09-v1.py。

@@ -1,0 +1,17 @@
+P04 孔雀 · 28×28 · 4 色
+
+【Token Plan 用量】2 次调用 / 出图 2 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 45/46，prompt_extend=False。
+版本取舍：v1 眼斑细碎弃用，出 v2
+
+【处理链】
+- v1 开屏眼斑过细（<3 珠格）⇒ 弃用。
+- v2 收敛眼斑至 ≤6 枚且每枚 ≥3 格；0 调用修复三轮（v2fix1…v2fix3），盘面 32→28 提密度。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=463、D=5.85。
+- bot：steps=66、tier=0、time=182s、cleared=True。
+- 色占比（%）：#FFD23F 30.2 / #F59B23 32.2 / #3D7BF5 33.5 / #33333D 4.1
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、prompt-v2.txt、a04p04-v1-max-32-c4-beads-plain.png、a04p04-v1-s45-rgba.png、a04p04-v1-s45.png、a04p04-v1fix1-max-32-c4-beads-plain.png、a04p04-v1fix1-s45-rgba.png、a04p04-v2-max-32-c4-beads-plain.png、a04p04-v2-s46-rgba.png、a04p04-v2-s46.png、a04p04-v2fix1-max-28-c4-beads-plain.png、a04p04-v2fix1-max-32-c4-beads-plain.png、a04p04-v2fix1-s46-rgba.png、a04p04-v2fix2-max-32-c4-beads-plain.png、a04p04-v2fix2-s46-rgba.png、a04p04-v2fix3-max-28-c4-beads-plain.png、a04p04-v2fix3-s46-rgba.png、studio-full-response-v2fix3-max-28-c4.json、studio-full-verify-v2fix3-max-28-c4.json、a04p04-v1-max-32-c4-beads-plain.png、a04p04-v1fix1-max-32-c4-beads-plain.png、a04p04-v2-max-32-c4-beads-plain.png、a04p04-v2fix1-max-28-c4-beads-plain.png、a04p04-v2fix1-max-32-c4-beads-plain.png、a04p04-v2fix2-max-32-c4-beads-plain.png、a04p04-v2fix3-max-28-c4-beads-plain.png、脚本 fix-a04p04-v2.py。

@@ -1,0 +1,17 @@
+P01 燕子 · 32×32 · 4 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 42，prompt_extend=False。
+版本取舍：无（v1 直接可用）
+
+【处理链】
+- v1 母版形态可达（正面展双翼 + 剪刀尾、橙躯干 / 蓝翼 / 白翼缘 / 黑眼喙）。
+- 0 调用珠格修复三轮（v1fix → v1fix2 → v1fix3）：清杂点、压主色到 15–35%、补眼与翼缘。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=283、D=5.13。
+- bot：steps=55、tier=0、time=111s、cleared=True。
+- 色占比（%）：#FDF6E9 30.7 / #F59B23 30.4 / #3D7BF5 34.6 / #33333D 4.2
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a04p01-v1-max-32-c4-beads-plain.png、a04p01-v1-s42-rgba.png、a04p01-v1-s42.png、a04p01-v1fix-max-32-c4-beads-plain.png、a04p01-v1fix-s42-rgba.png、a04p01-v1fix2-max-32-c4-beads-plain.png、a04p01-v1fix2-s42-rgba.png、a04p01-v1fix3-max-32-c4-beads-plain.png、a04p01-v1fix3-s42-rgba.png、studio-full-response-v1fix3-max-32-c4.json、studio-full-verify-v1fix3-max-32-c4.json、a04p01-v1-max-32-c4-beads-plain.png、a04p01-v1fix-max-32-c4-beads-plain.png、a04p01-v1fix2-max-32-c4-beads-plain.png、a04p01-v1fix3-max-32-c4-beads-plain.png、脚本 fix-a04p01-v1.py（历史）。

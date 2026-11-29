@@ -1,0 +1,17 @@
+P02 天鹅 · 28×28 · 4 色
+
+【Token Plan 用量】2 次调用 / 出图 2 张 / 锁定 1 张；模型 qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 42/43，prompt_extend=False。
+版本取舍：v1 构图过扁/颈部过细弃用，出 v2
+
+【处理链】
+- v1 侧颈浮姿但躯干过扁、颈细不足 2 珠格 ⇒ 弃用。
+- v2 重写颈宽与躯干比例；0 调用修复五轮（v2fix…v2fix5），盘面 32→28 提密度、压主色。
+
+【终值】
+- studio：importable=True、blockers=[]、voidCells=0、colorsUsed=None、F=None、N=237、D=4.95。
+- bot：steps=41、tier=0、time=105s、cleared=True。
+- 色占比（%）：#FDF6E9 31.6 / #F59B23 31.2 / #3D7BF5 34.2 / #33333D 3.0
+- 碎格：clusteringAfter.tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、prompt-v2.txt、a04p02-v1-max-28-c4-beads-plain.png、a04p02-v1-s42-rgba.png、a04p02-v1-s42.png、a04p02-v2-max-28-c4-beads-plain.png、a04p02-v2-s43-rgba.png、a04p02-v2-s43.png、a04p02-v2fix-max-28-c4-beads-plain.png、a04p02-v2fix-s43-rgba.png、a04p02-v2fix2-max-28-c4-beads-plain.png、a04p02-v2fix2-s43-rgba.png、a04p02-v2fix3-max-28-c4-beads-plain.png、a04p02-v2fix3-s43-rgba.png、a04p02-v2fix4-max-28-c4-beads-plain.png、a04p02-v2fix4-s43-rgba.png、a04p02-v2fix5-max-28-c4-beads-plain.png、a04p02-v2fix5-s43-rgba.png、studio-full-response-v2fix5-max-28-c4.json、studio-full-verify-v2fix5-max-28-c4.json、a04p02-v1-max-28-c4-beads-plain.png、a04p02-v2-max-28-c4-beads-plain.png、a04p02-v2fix-max-28-c4-beads-plain.png、a04p02-v2fix2-max-28-c4-beads-plain.png、a04p02-v2fix3-max-28-c4-beads-plain.png、a04p02-v2fix4-max-28-c4-beads-plain.png、a04p02-v2fix5-max-28-c4-beads-plain.png、脚本 fix-a04p02-v2*.py。

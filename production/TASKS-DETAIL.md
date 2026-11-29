@@ -14135,3 +14135,18 @@ tick 18.1  引 3.5  空 16.4 ms
 **口径要点（供 P-4 实施时直接抄）**：只报**已经免费算出**的量（帧间隔 p50/p90、`clampedFrames`、`heapBytesUsed/Total`、关卡/结算事件、机型档 `model/platform/benchmarkLevel/memorySize`）；10s 聚合；在结算/暂停等非游戏帧批量 POST；失败静默；远端开关 + 本地设置都能关。
 
 **结论（本轮只登记，不改码）**：release 默认档（`debugInfo` 关）下，覆层绘制、`readDrawCost` 分支、Cocos 逐命令计时、新增「堆/忙」采样**全部为零开销**；唯一常驻的是 P-2 那条 10s 采样。
+
+## WXG-T-1132
+
+**名称**：A04 飞羽集九关关卡设计与建章（L00039–L00047）
+
+**触发**：用户令「继续开始A04关卡设计」。按 A03 已验证管线：母版 → 抠图 → studio 量化（draft=1）→ 0 调用珠格修复 → bot 实测 → 建章 → 同步校验。
+
+**结果**：
+- 九关 `importable=true`、`blockers=[]`、`voidCells=0`、`F=0`、`tinyCells=0`。
+- `D = C + N/250` 波浪：P1 简 5.13（4 色/N283/time111）、P2 简 4.95（4/237/105）、P3 中 6.69（5/423/242）、P4 简 5.85（4/463/182）、P5 中 6.07（5/267/139）、P6 难 8.00（6/500/289）、P7 中 6.64（5/411/200）、P8 难 8.03（6/508/244）、P9 超 10.02（6/1005/573）。
+- Token Plan 12 次调用 / 出图 12 / 浪费 3 / 锁定 9（seed 42–51 + P8 v2 s60）。
+- 建 `singles/L00039..L00047.json`、`chapters/A04.json`（order 6）、manifest `contentVersion` 53；`DEMO_LEVEL_COUNT` 36→45；`levels:sync` + cocos 副本 + `--check` 通过。
+- 漂移登记：P4 盘面 32→28；P8 盘面 32→40 且改正面展翼；P5 实测 N=267（低于计划 420，D 仍落中档）；色数由旧「P1–P8 4 色」改为 4/5/6 波浪（`series-spec-catalog.md §A04`、`arcs-detail-A01-A10.md §A04` 已改）。
+
+**验证**：`pnpm run verify` 24 项：19 PASS / 2 SKIP / 3 FAIL。FAIL = `framework:sync:check`（单独重跑通过，疑与并行 cp 竞争）、`test`、`selftest:fast`；后两者为环境限制——本机 Node 26 已移除 `--experimental-transform-types`，仓库测试脚本仍在使用该 flag（非本批改动引入）。`check:links`、`levels:check`、`typecheck`、`check:frozen-values` 均 PASS。
