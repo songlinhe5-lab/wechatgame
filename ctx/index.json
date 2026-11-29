@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "9cb7613861f74f4a98d18282200186a88d97afdc145ca69e3f264e515be433c2",
+      "sha256": "c061a51ec9789eb45108b75c20395f6e9bb1b65c18a2a39b4f3b8178b464ba4d",
       "tier": "normal",
       "sections": [
         {
@@ -36547,6 +36547,76 @@
             "附录",
             "槽位机制提案",
             "待确认项汇总"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/forensics/level-flow-calibration-report-20261130.md",
+      "tokens": 3278,
+      "lines": 118,
+      "sha256": "311860d81880b30f1b0c0dfee394d9c92ff7164ca9b52f44c5e8d724257c5d11",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 119,
+          "tokens": 3254,
+          "summary": "基于全库 81 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
+          "keywords": [
+            "A01",
+            "t_act",
+            "JSON",
+            "关卡心流难度",
+            "倒计时校准报",
+            "只读体检"
+          ]
+        },
+        {
+          "anchor": "§1 A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 22,
+          "tokens": 225,
+          "summary": "拟合权重：dec0=0.6, dec1=0.18, exec=0.425, zoom=0.004",
+          "keywords": [
+            "T2 ≈ t_act",
+            "A01",
+            "t_act",
+            "dec0",
+            "dec1",
+            "exec"
+          ]
+        },
+        {
+          "anchor": "§2 全部新口径关（72 关）门禁体检命中统计",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 32,
+          "tokens": 125,
+          "summary": "珠数 N 越出建议区间（防倒挂）：18 / 72 关",
+          "keywords": [
+            "全部新口径关",
+            "门禁体检命中",
+            "统计"
+          ]
+        },
+        {
+          "anchor": "§3 全库 81 关现行 vs 新建议倒计时对照",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 119,
+          "tokens": 2818,
+          "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 99.0/0.0% ",
+          "keywords": [
+            "L00001",
+            "mandala",
+            "studio",
+            "f57f",
+            "全库",
+            "关现行"
           ]
         }
       ]
