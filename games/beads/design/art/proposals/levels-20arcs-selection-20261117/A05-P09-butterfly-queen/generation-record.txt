@@ -1,18 +1,19 @@
 P09 蝶之后 · 48×48 · 6 色
 
-【Token Plan 用量】3 次调用 / 出图 3 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69（v1）/ 79（v2）/ 81（v3），prompt_extend=False。
-版本取舍：v3 采用（2026-11-29 用户令「收碎块、把 802s 压回 700s 以内」）；v1/v2 作废。
+【Token Plan 用量】4 次调用 / 出图 4 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69/79/81/82，prompt_extend=False。
+版本取舍：v4（缩幅版 v4s）采用（2026-11-29 用户令「蝴蝶头大一些」）；v1/v2/v3 作废。
 
 【处理链】
-- v3 母版（seed 81）：包围盒缩到 72%×70%，刻意减少碎小元素；玫红圆头 + 奶白圆眼、柠黄三尖简冠；四片大翅（紫缘 + 玫红内块），四枚简化眼斑（黄盘 + 黑瞳）；黑躯干。
-- 0 调用配比（fix-a05.py P9）：量化只落 5 色（绿被并掉）⇒ 按原色板追加草绿，头下 3 行改绿成 22 格连续块；双眼各扩成 5×3 白块并重建 2×2 黑瞳；红 40.3% 压到 38.8%。
-- minblock=1 收口，F=0、tiny=0。白/绿两色最终各约 1.5%（提示词原写 ≥2%，简化版并色后略低于该建议值，但都真实存在）。
+- v4 母版（seed 82）：头宽提到≈画布 26%（明显大于胸宽），奶白大圆眼 + 黑瞳；冠座一条草绿横带 + 三个柠黄冠尖；四片大翅（紫缘 + 玫红内块）、四枚简化眼斑；黑躯干。母版 N=1376、时长 878s（超预算）。
+- 等比缩幅：整幅 RGBA 缩到 86.5% 居中 ⇒ N=1043、D=10.17 仍「超」、时长 665s。
+- 0 调用配比（fix-a05.py P9）：冠座补绿成 12 格横带（2.3%）、双眼扩成 4×4 白块并重建 2×2 黑瞳（2.5%）、红压到 38.4%；清掉 2 处 1–2 格碎岛。
+- minblock=1 收口，F=0、tiny=0。
 
 【终值】
-- studio（48×48）：importable=True、blockers=[]、voidCells=0、F=0、N=1097、D=10.39、colorsUsed=6。
-- bot：steps=167（pricing steps=167）、tier=3、time=588s、cleared=True（比 v2 的 802s 少 214s）。
-- 色占比（%）：#E84C3D 38.8 / #8E6FD9 37.5 / #FFD23F 10.8 / #33333D 9.9 / #FDF6E9 1.5 / #3FBF6B 1.5
+- studio（48×48）：importable=True、blockers=[]、voidCells=0、F=0、N=1043、D=10.17、colorsUsed=6。
+- bot：steps=252（pricing steps=252）、tier=3、time=659s、cleared=True。
+- 色占比（%）：#E84C3D 38.4 / #8E6FD9 36.1 / #33333D 11.4 / #FFD23F 9.3 / #FDF6E9 2.5 / #3FBF6B 2.3
 - 碎格：tinyCells=0。
 
 【证据清单】
-prompt-v1.txt（作废）、prompt-v2.txt（作废）、prompt-v3.txt、a05p09-v3-s81.png、a05p09-v3-s81-rgba.png、a05p09-v3-max-48-c6-beads-plain.png、a05p09-v3fix1-s81-rgba.png、a05p09-v3fix1-max-48-c6-beads-plain.png、studio-full-response-v3fix1-max-48-c6.json、studio-full-verify-v3fix1-max-48-c6.json、fix-a05.py（批次共用）。
+prompt-v1/2/3.txt（作废）、prompt-v4.txt、a05p09-v4-s82.png、a05p09-v4-s82-rgba.png、a05p09-v4s-s82-rgba.png、a05p09-v4s-max-48-c6-beads-plain.png、a05p09-v4sfix1-s82-rgba.png、a05p09-v4sfix1-max-48-c6-beads-plain.png、studio-full-response-v4sfix1-max-48-c6.json、studio-full-verify-v4sfix1-max-48-c6.json、fix-a05.py（批次共用）。

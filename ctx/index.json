@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4391,
       "lines": 144,
-      "sha256": "ef4f818b67bf0426188ec4a6c724dbe1d4764f214ab0c8b3a31a9a068979dddb",
+      "sha256": "43e11184c486caece58524f3afa482062282d1c190f0ef2c80285b478ee958da",
       "tier": "normal",
       "sections": [
         {
@@ -18046,7 +18046,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
       "tokens": 7225,
       "lines": 228,
-      "sha256": "83db7553f597028ca2d2dbb8e78ad04fbf880e84492f319811a1f8afc7661788",
+      "sha256": "94214f5e898a70e5a775837cd1c88e33560c2819c9c460964038f2c94f3904ea",
       "tier": "normal",
       "sections": [
         {
@@ -18357,7 +18357,7 @@
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
       "tokens": 9340,
       "lines": 247,
-      "sha256": "f15b37d7294a7c070f289997cef4c7f4cd7c91a706528866be6a9b431c7faa16",
+      "sha256": "a463ca265967bf60c4d9334de5c14a4d8d413e6993456f26ca20a65af365733e",
       "tier": "normal",
       "sections": [
         {
@@ -78392,7 +78392,7 @@
       "path": "production/TASKS-DETAIL.md",
       "tokens": 457980,
       "lines": 14171,
-      "sha256": "fc86c5609ced0fa7c5f5171bc3d0c6e29a5e2e7e106970fbec43b69fb33851de",
+      "sha256": "2700c434c00c3562ba0188d566f7b9b02d622c8d6cdc113391967dc74bf258a4",
       "tier": "normal",
       "sections": [
         {
@@ -113588,9 +113588,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 23871,
+      "tokens": 23977,
       "lines": 240,
-      "sha256": "1b846416232a8cfd73e758f46035e814ae380c12b4adfcbaf77a294a3c69b86d",
+      "sha256": "e5c628a037ed4a1d099391b118aa8cdffd6db4e8303faa40b88db36308f4e6e8",
       "tier": "normal",
       "sections": [
         {
@@ -113598,7 +113598,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 241,
-          "tokens": 23855,
+          "tokens": 23961,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -113697,7 +113697,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 241,
-          "tokens": 18346,
+          "tokens": 18453,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
