@@ -553,3 +553,12 @@ DI_target(d) = DI_START + (d − 1) × ΔDI          // 类别内第 d 关的目
 - **P6 回归处理**：首版 30×30 N733 / steps 178 越门禁⑦普通关上限 ⇒ 裁外圈至 N440，并把最大单色 C 的同心环分色改为**角度四分**（C/2/4/E）降低行段碎片，steps 压到 130。
 - **章序与常量**：A08 `chapters` order 10/open，entries L00075–L00083 → order 73–81（P9 boss），`contentVersion` 72→81、`DEMO_LEVEL_COUNT` 72→81、`ARC_OPEN_MAX` 8→9。
 - **验证**：`difficulty.test.ts` 新增 A08 落档与扩展指标用例；`arcs.test.ts`、`sync-levels-data.test.mjs`、`levels:check` 全绿；门禁⑪（峰值托盘 12/12）与门禁⑧（豆面可读性）为 WARN，与存量 72 关同态。
+
+### 10.12 新增 · A09 小小城九关按新分档规范并入（2026-11-30 · WXG-T-1136 续）
+
+- **规范来源**：`design/levels/prompt-tier-spec.md`（四档矩阵 + T0–T1 近色硬禁）+ `ai-workflows/level-art-preflight.py`（量化前体检）。
+- **九关读数（2026-11-30 收口）**：色数 **5/5/7/4/8/9/6/10/13**，档位 **简·简·中·简·中·难·中·难·超**，`base` **18/18/24/18/24/30/24/30/36**（全落规范档带），N **178/172/377/220/368/483/367/556/849**，time **89/93/233/146/179/355/225/336/763s**；九关 `pricing.source=bot`、`cleared=true`、全错位 F=0、每色 ≥2%、T0–T1 近色对 0。
+- **质量指标**（`fix-a09.mjs` 实算）：Ceff 4.18/3.87/5.89/3.94/5.61/7.08/5.77/7.92/11.69，maxShare 34.8%/34.9%/22.3%/32.7%/25.3%/26.1%/25.3%/26.1%/13.2%，islandRatio 0/0/0.3%/1.8%/0/3.5%/1.1%/0.9%/2.0%，均落 `FLOW_TIER_TARGETS`。
+- **重生处理**：P4/P5/P8/P9 首版单件构图填充率 0.25–0.44 不足 ⇒ 改满幅圆形徽章重出（seed 149–152）；P6 首版 N663 / steps 211 ⇒ 裁 C 外圈至 N483，steps 压到 114。
+- **章序与常量**：A09 `chapters` order 11/open，entries L00084–L00092 → order 82–90（P9 boss），`contentVersion` 81→90、`DEMO_LEVEL_COUNT` 81→90、`ARC_OPEN_MAX` 9→10。
+- **验证**：`difficulty.test.ts` 新增 A09 落档与扩展指标用例；`arcs.test.ts`、`levels:check` 全绿；门禁⑪ 峰值托盘 12/12 与门禁⑧ 豆面可读性仍为 WARN，与存量 81 关同态。
