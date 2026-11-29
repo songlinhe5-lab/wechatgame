@@ -85,8 +85,8 @@ function drawTopbar(
     const pressed = isPressed(data, 'open-settings');
     const scy = cy + pressDy(data, pressed);
     if (circleReady) {
-        const tex = pressed && menuBitmapReady(MENU_TEXTURES.btnCirclePressed) ? MENU_TEXTURES.btnCirclePressed : circleTex;
-        builder.blit(tex, cxc - r, scy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        builder.blit(circleTex, cxc - r, scy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        if (pressed) builder.circle(cxc, scy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
     } else {
         builder.circle(cxc, scy, r, {
             fill: pressed ? palette.cardPressed : palette.panel,
@@ -107,10 +107,8 @@ function drawTopbar(
     const mailPressed = isPressed(data, 'open-signin');
     const mcy = cy + pressDy(data, mailPressed);
     if (circleReady) {
-        const tex = mailPressed && menuBitmapReady(MENU_TEXTURES.btnCirclePressed)
-            ? MENU_TEXTURES.btnCirclePressed
-            : circleTex;
-        builder.blit(tex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        builder.blit(circleTex, mcx - r, mcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        if (mailPressed) builder.circle(mcx, mcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
     } else {
         builder.circle(mcx, mcy, r, {
             fill: mailPressed ? palette.cardPressed : palette.panel,
@@ -142,10 +140,8 @@ function drawTopbar(
     // `WXG-T-486` 曾迁左列第二枚 ⇒ `WXG-T-487`（2026-10-28）复位「右列第二枚」，与左列好友榜钮同一行距。
     const skcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, skinsPressed);
     if (circleReady) {
-        const tex = skinsPressed && menuBitmapReady(MENU_TEXTURES.btnCirclePressed)
-            ? MENU_TEXTURES.btnCirclePressed
-            : circleTex;
-        builder.blit(tex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        builder.blit(circleTex, skx - r, skcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        if (skinsPressed) builder.circle(skx, skcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
     } else {
         builder.circle(skx, skcy, r, {
             fill: skinsPressed ? palette.cardPressed : palette.panel,
@@ -165,10 +161,8 @@ function drawTopbar(
     const rankPressed = isPressed(data, 'open-rank');
     const rkcy = cy - MENU_TOPBAR_ROW2_DY + pressDy(data, rankPressed);
     if (circleReady) {
-        const tex = rankPressed && menuBitmapReady(MENU_TEXTURES.btnCirclePressed)
-            ? MENU_TEXTURES.btnCirclePressed
-            : circleTex;
-        builder.blit(tex, rkx - r, rkcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        builder.blit(circleTex, rkx - r, rkcy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+        if (rankPressed) builder.circle(rkx, rkcy, r * 0.92, { fill: palette.shadowInk, alpha: 0.14 });
     } else {
         builder.circle(rkx, rkcy, r, {
             fill: rankPressed ? palette.cardPressed : palette.panel,
@@ -203,25 +197,43 @@ function drawDashedSocket(builder: RenderModelBuilder, b: Box, color: string): v
 }
 
 /**
- * 橱窗 ◀▶（`[WXG-T-280]` 落地单 §3 · `[WXG-T-585]` 切生产后）：
- * **整枚位图**（木圆盘 + 箭头烘在同一张图，左右件像素不同）⇒ 一次 blit 完事，
- * ⛔ 不叠圆底 + 向标两段拼，也⛔ 不画 ◀/▶ 字模降级腿（缺图即露空，按切生产口径不静默降级）。
- * 几何由 {@link anchoredGeo} 传入，本函数不复算。
+ * 橱窗 ◀▶：共享单张圆木底板 `MENU_TEXTURES.arrowBg`，背景由程序化承担 highlight（按下）与 disable（边界）；
+ * 左右箭头由程序化线段绘制，与底板完全分离。
  */
 function drawArrow(
     builder: RenderModelBuilder,
+    palette: BeadsPalette,
     data: MetaViewData,
     b: Box,
     dir: 'left' | 'right',
 ): void {
-    const pressed = isPressed(data, dir === 'left' ? 'carousel-prev' : 'carousel-next');
-    // `[BD-62]` 边界隐藏：首张不画 ◀、末张不画 ▶（与 `_nudge` 的 clamp 语义一致）。
-    if (dir === 'left' ? data.carouselFirst : data.carouselLast) return;
+    const disabled = dir === 'left' ? data.carouselFirst : data.carouselLast;
+    const pressed = !disabled && isPressed(data, dir === 'left' ? 'carousel-prev' : 'carousel-next');
     const dy = pressDy(data, pressed);
-    const tex = dir === 'left'
-        ? (pressed ? MENU_TEXTURES.prevBtnPressed : MENU_TEXTURES.prevBtn)
-        : (pressed ? MENU_TEXTURES.nextBtnPressed : MENU_TEXTURES.nextBtn);
-    builder.blit(tex, b.x, b.y + dy, b.w, b.h);
+    const cx = b.x + b.w / 2;
+    const cy = b.y + dy + b.h / 2;
+    const r = Math.min(b.w, b.h) * 0.44;
+    if (menuBitmapReady(MENU_TEXTURES.arrowBg)) {
+        builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h, disabled ? { alpha: 0.45 } : undefined);
+    } else {
+        builder.circle(cx, cy, r, {
+            fill: disabled ? palette.woodFaceDisabled : palette.woodFace,
+            alpha: disabled ? 0.55 : 1,
+        });
+    }
+    if (pressed) {
+        builder.circle(cx, cy, r, { fill: palette.woodText, alpha: 0.16 });
+    }
+    const sign = dir === 'left' ? -1 : 1;
+    const tipX = cx + sign * 11;
+    const tailX = cx - sign * 9;
+    const armY = 17;
+    const shadowAlpha = disabled ? 0.25 : 0.6;
+    const arrowAlpha = disabled ? 0.5 : 0.96;
+    builder.line(tailX, cy + armY - 2, tipX, cy - 2, palette.shadowInk, 10, shadowAlpha);
+    builder.line(tailX, cy - armY - 2, tipX, cy - 2, palette.shadowInk, 10, shadowAlpha);
+    builder.line(tailX, cy + armY, tipX, cy, palette.woodText, 10, arrowAlpha);
+    builder.line(tailX, cy - armY, tipX, cy, palette.woodText, 10, arrowAlpha);
 }
 
 /**
@@ -649,8 +661,8 @@ export function drawMenuAnchored(
     }
     // `[WXG-T-1043 → T-1054]` 门槛预告知胶囊条退场（用户 2026-11-24 令「去掉」；缺口保留在木牌第二行）。
     // ◀▶ 翻页（热区 = `carousel-prev/next`；无热区语义 ⇒ 壳侧处理）。
-    drawArrow(builder, data, g.arrowL, 'left');
-    drawArrow(builder, data, g.arrowR, 'right');
+    drawArrow(builder, palette, data, g.arrowL, 'left');
+    drawArrow(builder, palette, data, g.arrowR, 'right');
     // 招牌：位图优先（`ui_menu_signboard` 1098×722，绳 118）；缺 ⇒ beadText / 系统字体回落
     // （两腿互斥，同静态档；中心 = signBox 中心）。`ui_menu_logo` 960×772 的 v1 件已随切生产退场。
     if (menuBitmapReady(MENU_TEXTURES.signboard)) {
@@ -679,10 +691,15 @@ export function drawMenuAnchored(
     // ⚠ 2026-11-07 切生产后 `ui_btn_start_9s` 九宫腿与 `ctaLabel` 艺术字腿已删除（v2 件非九宫、文字已烘）。
     const ctaPressed = isPressed(data, 'start');
     if (menuBitmapReady(MENU_TEXTURES.ctaV2)) {
-        const bakedPress = ctaPressed && menuBitmapReady(MENU_TEXTURES.ctaPressedV2);
-        const dy = bakedPress ? 0 : pressDy(data, ctaPressed);
-        builder.blit(bakedPress ? MENU_TEXTURES.ctaPressedV2 : MENU_TEXTURES.ctaV2,
-            g.ctaBox.x, g.ctaBox.y + dy, g.ctaBox.w, g.ctaBox.h);
+        const dy = pressDy(data, ctaPressed);
+        builder.blit(MENU_TEXTURES.ctaV2, g.ctaBox.x, g.ctaBox.y + dy, g.ctaBox.w, g.ctaBox.h);
+        if (ctaPressed) {
+            builder.rect(g.ctaBox.x + 12, g.ctaBox.y + dy + 10, g.ctaBox.w - 24, g.ctaBox.h - 20, {
+                fill: palette.shadowInk,
+                alpha: 0.12,
+                radius: 48,
+            });
+        }
         // `[WXG-T-593]` 2026-11-07 用户令「去掉『继续 · 第N关』字样」：整枚 CTA 位图**已烘「开始」**，
         // 任何再叠字都会与烙字压在一起（旧逻辑在离开起点页时叠 `继续 · 第{n}关`）⇒ **恒不叠字**。
         // `textDy`（按下态同比例下沉的写字基准）随之退役 —— 无文字消费方；

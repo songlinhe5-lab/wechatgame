@@ -162,7 +162,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // ⛔ 不新分包）。全部入库为调色板量化 PNG（微信包内白名单不含 webp，见代码包文档）；
     // 未导入/解不出 ⇒ 不登记 ⇒ 该元素程序化腿（同 boss 缩略语义，不 gate `_ready`）。
     [MENU_TEXTURES.btnCircle]: { path: 'ui_btn_circle_normal' },
-    [MENU_TEXTURES.btnCirclePressed]: { path: 'ui_btn_circle_pressed' },
     [MENU_TEXTURES.iconSettings]: { path: 'ui_icon_settings' },
     // `[WXG-T-1013]` iconSound 件出包：tuning 键保留为「公告条目图标」候选件 + 旧文案债留档，
     // 但 WXG-T-493 起零画法消费 ⇒ 不再预装载（原 `ui_icon_sound.png` 2.9 KB 已删）。
@@ -179,16 +178,11 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // `[WXG-T-585]` 甲案整张扩图（750×1750，JPEG）：单图通吃全部机型；未导入时自动回退程序化底。
     [MENU_TEXTURES.backdropFull]: { path: 'ui_menu_backdrop_expanded' },
     // `[WXG-T-585]` 2026-11-07 宿主接入批：v2 件**独立 key**（v1 腿仍用上面的老件，⛔ 不许换 key 共用）。
-    // 招牌 1098×722（绳 118）；开始钮整枚 378×179（「开始」已烘进图，源 756×358）。
+    // 招牌 1098×722（绳 118）；开始钮整枚 378×179（「开始」已烘进图，源 756×358）；按下态走程序化。
     [MENU_TEXTURES.signboard]: { path: 'ui_menu_signboard' },
     [MENU_TEXTURES.ctaV2]: { path: 'ui_menu_cta' },
-    [MENU_TEXTURES.ctaPressedV2]: { path: 'ui_menu_cta_highlight' },
-    // 翻页钮四件两两成族（normal ↔ highlight）+ 通关章：`drawArrow` / 盖章处本来就有 baked 分支
-    // ⇒ 登记后 v2 档走整枚位图，未登记时仍回退 v1「圆底 + 向标」与「不盖章」，零回归。
-    [MENU_TEXTURES.prevBtn]: { path: 'ui_menu_arrow_left' },
-    [MENU_TEXTURES.prevBtnPressed]: { path: 'ui_menu_arrow_left_highlight' },
-    [MENU_TEXTURES.nextBtn]: { path: 'ui_menu_arrow_right' },
-    [MENU_TEXTURES.nextBtnPressed]: { path: 'ui_menu_arrow_right_highlight' },
+    // 翻页钮共享圆木底板（左右箭头与 highlight/disable 走程序化）+ 通关章。
+    [MENU_TEXTURES.arrowBg]: { path: 'ui_menu_arrow_left' },
     [MENU_TEXTURES.seal]: { path: 'ui_menu_seal' },
 
     // `[WXG-T-601]` 关卡详情道具行框图（336² @4x）。`[WXG-T-1019]` 用户裁定「拆分共背景」：

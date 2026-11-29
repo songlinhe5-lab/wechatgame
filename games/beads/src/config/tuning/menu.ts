@@ -588,9 +588,7 @@ export const MENU_TEXTURES = {
    */
   signboard: 'bitmap__menu_signboard',
   ctaV2: 'bitmap__menu_cta_v2',
-  ctaPressedV2: 'bitmap__menu_cta_pressed_v2',
   btnCircle: 'bitmap__menu_btn_circle',
-  btnCirclePressed: 'bitmap__menu_btn_circle_pressed',
   iconSettings: 'bitmap__menu_icon_settings',
   /**
    * 喇叭（在册语义 = 公告，切图规格 B2）。[WXG-T-493] 起**零消费者**：该枚自 WXG-T-365
@@ -617,14 +615,8 @@ export const MENU_TEXTURES = {
   iconRank: 'bitmap__menu_icon_rank',
   /** `[WXG-T-493]` 装扮馆（顶栏右下第二枚）= 衣架 + 圆领小衫切图，闭 WXG-T-365 的 `[待 UI 设计]`。 */
   iconSkins: 'bitmap__menu_icon_skin',
-  /**
-   * `[WXG-T-585]` v2 翻页钮 = **整枚位图**（木圆盘 + 箭头已烘进图，左右件像素不同 ⇒ 不能共用一键）。
-   * 四态两两成族（normal ↔ highlight）⇒ 宿主侧必须各自登记，⛔ 不得退回 `btnArrow` 圆底 + 向标两段拼。
-   */
-  prevBtn: 'bitmap__menu_prev',
-  prevBtnPressed: 'bitmap__menu_prev_pressed',
-  nextBtn: 'bitmap__menu_next',
-  nextBtnPressed: 'bitmap__menu_next_pressed',
+  /** 橱窗翻页钮共享圆木底板（110×116）；左右箭头与 highlight/disable 状态由程序化叠层绘制。 */
+  arrowBg: 'bitmap__menu_arrow_bg',
   /** `[WXG-T-585]` 通关章 90×89.5（玻璃右上），`[WXG-T-566]` 退场后本批按 v2 坐标图复位。 */
   seal: 'bitmap__menu_seal',
   /**
