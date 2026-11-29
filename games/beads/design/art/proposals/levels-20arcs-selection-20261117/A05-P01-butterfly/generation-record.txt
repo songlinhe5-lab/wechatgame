@@ -1,0 +1,18 @@
+P01 蝴蝶 · 24×24 · 4 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 61，prompt_extend=False。
+版本取舍：无（v1 母版可用）
+
+【处理链】
+- v1 母版：正面展四翅、丁香紫外缘 / 柠黄内块 / 玫红躯干与触角 / 炭黑翅斑与眼，左右对称。
+- 0 调用配比重分配（fix-a05.py P1，镜像成对 nibble）：紫 52.6%→28.8%，下翅并入玫红、补黑斑；N 567(32 盘)→445(28 盘)→340(24 盘)，回「简」档。
+- 终版 24×24，minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（24×24）：importable=True、blockers=[]、voidCells=0、F=0、N=340、D=5.36、colorsUsed=4。
+- bot：steps=49、tier=0、time=137s、cleared=True。
+- 色占比（%）：#FFD23F 34.1 / #E84C3D 33.2 / #8E6FD9 28.8 / #33333D 3.8
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p01-v1-s61.png、a05p01-v1-s61-rgba.png、a05p01-v1-max-24-c4-beads-plain.png、a05p01-v1fix1-s61-rgba.png、a05p01-v1fix1-max-24-c4-beads-plain.png、studio-full-response-v1fix1-max-24-c4.json、studio-full-verify-v1fix1-max-24-c4.json、fix-a05.py（批次共用）。

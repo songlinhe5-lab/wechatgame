@@ -1,0 +1,18 @@
+P07 萤火虫 · 32×32 · 5 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 67，prompt_extend=False。
+版本取舍：无（v1 母版可用）
+
+【处理链】
+- v1 母版：背面俯视、炭黑分节躯干、奶白实心双翅 + 紫外缘、柠黄实心尾灯（白灯心，无光晕）、玫红胸带、草绿窄叶。
+- 0 调用配比重分配（fix-a05.py P7，镜像成对 nibble）：炭黑 40.9%→33.4%、奶白 39.1%→31.6%（翅面并入黄），柠黄 7.2%→23.1%（尾灯与腹节扩块），草绿 10.0%、玫红 1.9%。
+- minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=320、D=6.28、colorsUsed=5。
+- bot：steps=59、tier=1、time=172s、cleared=True。
+- 色占比（%）：#33333D 33.4 / #FDF6E9 31.6 / #FFD23F 23.1 / #3FBF6B 10.0 / #E84C3D 1.9
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p07-v1-s67.png、a05p07-v1-s67-rgba.png、a05p07-v1-max-32-c5-beads-plain.png、a05p07-v1fix1-s67-rgba.png、a05p07-v1fix1-max-32-c5-beads-plain.png、studio-full-response-v1fix1-max-32-c5.json、studio-full-verify-v1fix1-max-32-c5.json、fix-a05.py（批次共用）。

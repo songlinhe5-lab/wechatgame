@@ -1,0 +1,19 @@
+P06 蜗牛 · 32×32 · 6 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 66，prompt_extend=False。
+版本取舍：无（v1 母版可用）
+
+【处理链】
+- v1 母版：侧面朝右、玫红螺旋壳 + 丁香紫宽螺带 + 柠黄壳缘、奶白软身与双触角、草绿宽叶。
+- 0 调用填率处理：原图主体包围盒 76%，32 盘仅 N=350（D=7.4 落「中」）；按主体 bbox+6% 裁边后同盘 N=552（D=8.21 入「难」）。缩图放大无效（studio 按整帧归一），已弃用。
+- 0 调用配比重分配（fix-a05.py P6，非对称单格 nibble）：紫 11.4%→15.4% 补足第 4 主色、炭黑 0.7%→2.9%（壳心 4×4）、并掉 #A5652C 棕混色；黄壳缘收至 3.3%。
+- minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=552、D=8.21、colorsUsed=6。
+- bot：steps=136、tier=2、time=345s、cleared=True。
+- 色占比（%）：#FDF6E9 27.9 / #E84C3D 26.3 / #3FBF6B 24.3 / #8E6FD9 15.4 / #FFD23F 3.3 / #33333D 2.9
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p06-v1-s66.png、a05p06-v1-s66-rgba.png、a05p06-v1c-s66-rgba.png、a05p06-v1c-max-32-c7-beads-plain.png、a05p06-v1cfix1-s66-rgba.png、a05p06-v1cfix1-max-32-c7-beads-plain.png、studio-full-response-v1cfix1-max-32-c7.json、studio-full-verify-v1cfix1-max-32-c7.json、fix-a05.py（批次共用）。

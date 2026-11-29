@@ -1,0 +1,18 @@
+P09 蝶之后 · 48×48 · 6 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 69，prompt_extend=False。
+版本取舍：无（v1 母版可用）
+
+【处理链】
+- v1 母版：正面全展双翅、丁香紫外缘带 + 玫红内块、上大下小四翅、四枚严格镜像眼斑（柠黄环 + 奶白盘 + 炭黑瞳）、草绿小冠 + 柠黄冠心、黑躯干/足/触角。
+- 0 调用配比重分配（fix-a05.py P9，镜像成对 nibble）：紫 48.2%→37.2%（≤40 boss 主导线，下翅内并入红/黄/黑）、黑 12.2%→15.0%（第 4 主色）、黄 10.7%→16.5%、红 22.3%→24.6%、白 4.6%、绿 2.1%。
+- 眼斑 ≥3 格且左右严格镜像保持；minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（48×48）：importable=True、blockers=[]、voidCells=0、F=0、N=1180、D=10.72、colorsUsed=6。
+- bot：steps=180、tier=3、time=631s、cleared=True。
+- 色占比（%）：#8E6FD9 37.2 / #E84C3D 24.6 / #FFD23F 16.5 / #33333D 15.0 / #FDF6E9 4.6 / #3FBF6B 2.1
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p09-v1-s69.png、a05p09-v1-s69-rgba.png、a05p09-v1-max-48-c6-beads-plain.png、a05p09-v1fix1-s69-rgba.png、a05p09-v1fix1-max-48-c6-beads-plain.png、studio-full-response-v1fix1-max-48-c6.json、studio-full-verify-v1fix1-max-48-c6.json、fix-a05.py（批次共用）。

@@ -1,0 +1,326 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""A05 九关 0 调用珠格配比重分配（对称保形 nibble）。
+
+思路：按 studio 量化结果（minblock=1）读 pattern；
+  · 先并掉调色板外混色（如 #A5652C 棕）；
+  · 以「左右镜像成对」为单位，把超额色的边界格改判给「当前不足且相邻最多」的目标色，
+    避免破坏左右对称与色块连贯；
+  · 最后清 ≤2 格碎块（并入邻域主色），0 次 Token Plan 调用。
+用法：python3 fix-a05.py <P1..P9>
+输出：A05-Pxx-*/a05pxx-<suf>fix1-sNN-rgba.png（供 studio 复算）
+"""
+import json
+import os
+import sys
+from collections import Counter
+
+import numpy as np
+from PIL import Image
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+CH = "123456789ABCDEFGH"
+NB4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+NB8 = tuple((dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if (dx, dy) != (0, 0))
+
+CONST = ["#FFD23F", "#E84C3D", "#3FBF6B", "#FDF6E9", "#8E6FD9", "#33333D"]
+
+# level: dir, resp_suffix, cols, rows, colors, symmetric, targets(hex→fraction)
+CFG = {
+    "P1": dict(d="A05-P01-butterfly", suf="v1", cols=24, rows=24, colors=4, sym=True,
+               t={"#8E6FD9": .28, "#FFD23F": .33, "#E84C3D": .33, "#33333D": .06}),
+    "P2": dict(d="A05-P02-bee", suf="v1", cols=32, rows=32, colors=4, sym=True,
+               t={"#FFD23F": .30, "#33333D": .34, "#FDF6E9": .30, "#E84C3D": .06}),
+    "P3": dict(d="A05-P03-ladybug", suf="v1", cols=32, rows=32, colors=5, sym=True,
+               t={"#E84C3D": .32, "#33333D": .16, "#3FBF6B": .32, "#FDF6E9": .06, "#FFD23F": .14}),
+    "P4": dict(d="A05-P04-dragonfly", suf="v1", cols=32, rows=32, colors=4, sym=True,
+               t={"#FDF6E9": .34, "#8E6FD9": .35, "#3FBF6B": .24, "#33333D": .07}),
+    "P5": dict(d="A05-P05-ant", suf="v1", cols=32, rows=32, colors=5, sym=True,
+               t={"#3FBF6B": .33, "#33333D": .33, "#E84C3D": .23, "#FDF6E9": .07, "#FFD23F": .04}),
+    "P6": dict(d="A05-P06-snail", suf="v1c", cols=32, rows=32, colors=7, sym=False,
+               post=[(x, y, "#33333D") for x in (6, 7, 8, 9) for y in (9, 10, 11, 12)],
+               t={"#E84C3D": .27, "#FDF6E9": .27, "#3FBF6B": .24, "#8E6FD9": .16,
+                  "#FFD23F": .04, "#33333D": .02}),
+    "P7": dict(d="A05-P07-firefly", suf="v1", cols=32, rows=32, colors=5, sym=True,
+               t={"#33333D": .35, "#FDF6E9": .30, "#FFD23F": .24, "#3FBF6B": .09, "#E84C3D": .02}),
+    "P8": dict(d="A05-P08-beetle", suf="v1", cols=40, rows=40, colors=7, sym=True,
+               fill=("#3FBF6B", 16),
+               t={"#8E6FD9": .345, "#33333D": .20, "#FFD23F": .185, "#E84C3D": .16,
+                  "#3FBF6B": .09, "#FDF6E9": .02}),
+    "P9": dict(d="A05-P09-butterfly-queen", suf="v1", cols=48, rows=48, colors=6, sym=True,
+               t={"#8E6FD9": .366, "#E84C3D": .246, "#FFD23F": .165, "#33333D": .158,
+                  "#FDF6E9": .045, "#3FBF6B": .020}),
+}
+
+
+def hex2rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def dist(h1, h2):
+    a, b = hex2rgb(h1), hex2rgb(h2)
+    return sum((x - y) ** 2 for x, y in zip(a, b)) ** .5
+
+
+def merge_offpalette(grid, pal):
+    """把调色板外的混合色（棕/深棕等）并入邻域中最近的宪法色。"""
+    for c, v in list(grid.items()):
+        hx = pal[CH.index(v)]
+        if hx in CONST and hx in pal:
+            continue
+        nb = [pal[CH.index(grid[(c[0] + dx, c[1] + dy)])]
+              for dx, dy in NB8 if (c[0] + dx, c[1] + dy) in grid]
+        nb = [x for x in nb if x in CONST and x in pal]
+        best = min(nb, key=lambda x: dist(hx, x)) if nb else min(pal, key=lambda x: dist(hx, x))
+        grid[c] = CH[pal.index(best)]
+    return grid
+
+
+def add_fill(grid, W, H, char, count):
+    """在指定色底部向外补 count 格（镜像成对），用于抬 N。"""
+    added = 0
+    for _ in range(count):
+        cand = []
+        for (x, y), v in grid.items():
+            if v != char:
+                continue
+            for dx, dy in NB4:
+                n = (x + dx, y + dy)
+                if n not in grid and 0 <= n[0] < W and 0 <= n[1] < H:
+                    cand.append(n)
+        if not cand:
+            break
+        n = max(set(cand), key=lambda p: (p[1], -abs(p[0] - (W - 1) / 2)))
+        grid[n] = char
+        added += 1
+    return added
+
+
+def rebalance(grid, W, H, targets, sym, pal, max_iter=4000):
+    """targets: hex→count。按镜像对 nibble。"""
+    char_by_hex = {}
+    for i, h in enumerate(pal):
+        if h in targets:
+            char_by_hex[h] = CH[i]
+    # 若目标色不在 pal 中（理论上不会），补位
+    for h in targets:
+        if h not in char_by_hex:
+            char_by_hex[h] = CH[CONST.index(h)]
+    tgt = {char_by_hex[h]: n for h, n in targets.items()}
+
+    def counts():
+        return Counter(grid.values())
+
+    # 锁定：≤3 格小块（眼睛/瞳）一律不动；≤6 格且属于「目标不足色」的块也保护
+    def small_cells(limit):
+        seen, out = set(), set()
+        for c in list(grid):
+            if c in seen:
+                continue
+            col, stack, comp = grid[c], [c], []
+            seen.add(c)
+            while stack:
+                cur = stack.pop()
+                comp.append(cur)
+                for dx, dy in NB8:
+                    n = (cur[0] + dx, cur[1] + dy)
+                    if n in grid and n not in seen and grid[n] == col:
+                        seen.add(n)
+                        stack.append(n)
+            if len(comp) <= limit:
+                out.update(comp)
+        return out
+
+    cnt0 = Counter(grid.values())
+    under0 = {c for c in tgt if tgt[c] > cnt0[c]}
+    locked = small_cells(3)
+    for c in list(grid):
+        if grid[c] in under0:
+            pass
+    # 目标不足色的 ≤6 块保护
+    seen, comps = set(), []
+    for c in list(grid):
+        if c in seen:
+            continue
+        col, stack, comp = grid[c], [c], []
+        seen.add(c)
+        while stack:
+            cur = stack.pop()
+            comp.append(cur)
+            for dx, dy in NB8:
+                n = (cur[0] + dx, cur[1] + dy)
+                if n in grid and n not in seen and grid[n] == col:
+                    seen.add(n)
+                    stack.append(n)
+        if len(comp) <= 6 and col in under0:
+            locked.update(comp)
+
+    for _ in range(max_iter):
+        cnt = counts()
+        over = sorted([(c, cnt[c] - tgt[c]) for c in tgt if cnt[c] - tgt[c] > 0],
+                      key=lambda kv: -kv[1])
+        under = [(c, tgt[c] - cnt[c]) for c in tgt if tgt[c] - cnt[c] > 0]
+        if not over or not under:
+            break
+        moved = False
+        for oc, ov in over:
+            # 候选镜像对（非对称关用单格）
+            pairs = []
+            if sym:
+                for y in range(H):
+                    for x in range(W // 2):
+                        a, b = (x, y), (W - 1 - x, y)
+                        if grid.get(a) == oc and grid.get(b) == oc:
+                            pairs.append((a, b))
+                    if W % 2:
+                        a = (W // 2, y)
+                        if grid.get(a) == oc:
+                            pairs.append((a, a))
+            else:
+                pairs = [[c] for c in grid if grid[c] == oc]
+            if not pairs:
+                continue
+            best = None
+            for uc, uv in under:
+                for pr in pairs:
+                    if all(p in locked for p in pr):
+                        continue
+                    adj = 0
+                    for p in pr:
+                        for dx, dy in NB8:
+                            if grid.get((p[0] + dx, p[1] + dy)) == uc:
+                                adj += 1
+                    score = adj * 10 + uv
+                    if best is None or score > best[0]:
+                        best = (score, pr, uc, adj)
+            if best is None:
+                continue
+            _, pr, uc, adj = best
+            if adj == 0:
+                for pr2 in pairs:
+                    if any((pr2[0][0] + dx, pr2[0][1] + dy) in grid for dx, dy in NB4):
+                        pr = pr2
+                        break
+            for p in pr:
+                grid[p] = uc
+            moved = True
+            break
+        if not moved:
+            break
+    return grid
+
+
+def clean_tiny(grid):
+    """清 ≤2 格同色块（并入 4 邻域主色），保留 ≥3 的块。"""
+    for _ in range(12):
+        seen, comps = set(), []
+        for c in sorted(grid):
+            if c in seen:
+                continue
+            col, stack, comp = grid[c], [c], []
+            seen.add(c)
+            while stack:
+                cur = stack.pop()
+                comp.append(cur)
+                for dx, dy in NB8:
+                    n = (cur[0] + dx, cur[1] + dy)
+                    if n in grid and n not in seen and grid[n] == col:
+                        seen.add(n)
+                        stack.append(n)
+            comps.append((col, comp))
+        fixed = False
+        for col, comp in comps:
+            if len(comp) > 2:
+                continue
+            nb = Counter(grid[(x + dx, y + dy)] for x, y in comp for dx, dy in NB4
+                         if (x + dx, y + dy) in grid and grid[(x + dx, y + dy)] != col)
+            if not nb:
+                continue
+            new = nb.most_common(1)[0][0]
+            for cc in comp:
+                grid[cc] = new
+            fixed = True
+        if not fixed:
+            break
+    return grid
+
+
+def main(tag):
+    cfg = CFG[tag]
+    d = os.path.join(BASE, cfg["d"])
+    pat_file = os.path.join(d, f"studio-full-response-{cfg['suf']}-max-{cfg['cols']}-c{cfg['colors']}.json")
+    num = f"{int(tag[1:]):02d}"
+    rgba_file = None
+    for f in sorted(os.listdir(d)):
+        if f.startswith(f"a05p{num}-{cfg['suf']}-s") and f.endswith("-rgba.png"):
+            rgba_file = os.path.join(d, f)
+    resp = json.load(open(pat_file))
+    pal = resp["paletteHex"]
+    rows = resp["pattern"]
+    rows = rows if isinstance(rows, list) else rows.splitlines()
+    H, W = len(rows), len(rows[0])
+    grid = {(x, y): rows[y][x] for y in range(H) for x in range(W) if rows[y][x] != "."}
+
+    grid = merge_offpalette(grid, pal)
+    if cfg.get("fill"):
+        fh, fn = cfg["fill"]
+        added = add_fill(grid, W, H, CH[pal.index(fh)], fn)
+        print(f"{tag} fill +{added} {fh}")
+    N0 = len(grid)
+    # 精确目标（保持总数）
+    tgt = {h: round(f * N0) for h, f in cfg["t"].items()}
+    diff = N0 - sum(tgt.values())
+    if diff:
+        big = max(tgt, key=lambda h: tgt[h])
+        tgt[big] += diff
+
+    grid = rebalance(grid, W, H, tgt, cfg["sym"], pal)
+    grid = clean_tiny(grid)
+    for (px, py, ph) in cfg.get("post", []):
+        if (px, py) in grid and ph in pal:
+            grid[(px, py)] = CH[pal.index(ph)]
+    if cfg.get("trim"):
+        th, tk = cfg["trim"]
+        tc = CH[pal.index(th)]
+        for c in list(grid):
+            if grid[c] != tc:
+                continue
+            x, y = c
+            if min(x + y, (W - 1 - x) + y, x + (H - 1 - y), (W - 1 - x) + (H - 1 - y)) < tk:
+                del grid[c]
+    cnt = Counter(grid.values())
+    N = sum(cnt.values())
+
+    # 重涂 RGBA
+    im = np.array(Image.open(rgba_file).convert("RGBA"))
+    Hp, Wp = im.shape[:2]
+    rows_out = ["".join(grid.get((x, y), ".") for x in range(W)) for y in range(H)]
+    rgb = {c: hex2rgb(pal[CH.index(c)]) for c in cnt}
+    for (x, y), v in grid.items():
+        x0, x1 = int(x * Wp / W), int((x + 1) * Wp / W)
+        y0, y1 = int(y * Hp / H), int((y + 1) * Hp / H)
+        im[y0:y1, x0:x1, :3] = rgb[v]
+        im[y0:y1, x0:x1, 3] = 255
+    # 空格外透明
+    filled = set(grid)
+    for y in range(H):
+        for x in range(W):
+            if (x, y) in filled:
+                continue
+            x0, x1 = int(x * Wp / W), int((x + 1) * Wp / W)
+            y0, y1 = int(y * Hp / H), int((y + 1) * Hp / H)
+            im[y0:y1, x0:x1, 3] = 0
+    sNN = os.path.basename(rgba_file).split("-s")[-1].split("-")[0].split(".")[0]
+    out = os.path.join(d, f"a05p{num}-{cfg['suf']}fix1-s{sNN}-rgba.png")
+    Image.fromarray(im, "RGBA").save(out)
+    hx = {pal[CH.index(c)]: cnt[c] for c in cnt}
+    print(f"{tag} N {N0}->{N} D={len(cnt)}colors")
+    for h in pal:
+        if h in hx:
+            print(f"  {h} {hx[h]:4d} {hx[h]/N*100:5.1f}%  target {tgt.get(h,0)/N*100:5.1f}%")
+    print("  saved", os.path.basename(out))
+
+
+if __name__ == "__main__":
+    main(sys.argv[1])

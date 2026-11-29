@@ -14136,6 +14136,24 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **结论（本轮只登记，不改码）**：release 默认档（`debugInfo` 关）下，覆层绘制、`readDrawCost` 分支、Cocos 逐命令计时、新增「堆/忙」采样**全部为零开销**；唯一常驻的是 P-2 那条 10s 采样。
 
+## WXG-T-1133
+
+**名称**：A05 虫虫园九关关卡设计与建章（L00048–L00056）
+
+**触发**：用户令「review A04 如果没有问题，请开始A05」。A04 review PASS（机械校验 + 九关 importable/F/void/tiny 全绿 + `verify` 22/0 FAIL + 已推送 `5a7dcb01`）后按同一管线推进。
+
+**结果**：
+- 九关 `importable=true`、`blockers=[]`、`voidCells=0`、`F=0`、`tinyCells=0`。
+- `D = C + N/250` 波浪：P1 简 5.36（4 色/N340/24×24/137s）、P2 简 5.50（4/374/32/182）、P3 中 7.50（5/624/32/311）、P4 简 5.04（4/259/32/137）、P5 中 6.24（5/310/32/185）、P6 难 8.21（6/552/32/345）、P7 中 6.28（5/320/32/172）、P8 难 8.05（6/512/40/244）、P9 超 10.72（6/1180/48/631）。bot tier 序列 0/0/1/0/1/2/1/2/3 = 简简中简中难中难超。
+- Token Plan 9 次调用 / 出图 9 / 浪费 0 / 锁定 9（seed 61–69）。
+- 新增 0 调用工具 `fix-a05.py`：按左右镜像对做配比重分配（超额色边界格改判给相邻不足色），清 ≤2 碎块、并调色板外混色；P6 非对称走单格。关键修复：P1 紫 52.6%→28.8% 并 32→28→24 盘；P3 叶绿 53%→32.4%；P4 白翅 72.2%→34.0%；P6 主体裁边 N350→552；P7 黑/白→33.4/31.6；P8 紫 42.9%→34.6% + 叶尖补 16 格；P9 紫 48.2%→37.2%（≤40 boss 线）。
+- 建 `singles/L00048..L00056.json`、`chapters/A05.json`（order 7）、manifest `contentVersion` 54；`DEMO_LEVEL_COUNT` 45→54；`sync-levels-data --game=beads` + cocos 副本 + `--check` 通过。
+- 漂移登记：色数由旧「P1–P8 4 色」改为 4/4/5/4/5/6/5/6/6 心流波浪；P1 盘面 24×24（首关压时长）、P8 盘面 40×40（同 A04 P8 先例）；炭黑在蜜蜂/瓢虫/蚂蚁/萤火虫/甲虫/蝶之后兼作条纹或主体件，不套 2–8% 点睛上限（`series-spec-catalog.md §A05`、`arcs-detail-A01-A10.md §A05` 已改）。
+
+**验证**：`pnpm run verify` 22 PASS / 2 SKIP / 0 FAIL；`check:links`、`levels:check`、`typecheck`、`framework:sync:check` 均 PASS。可读性 WARN 模式对 37–54 关提示 T2（与 A04 同族，非硬红）。
+
+**证据**：批目录 `A05-P01-butterfly/`…`A05-P09-butterfly-queen/`（prompt-v1、母版/rgba、beads-plain、studio-full-response/verify、generation-record）、`fix-a05.py`、`build-a05-chapter.py`、`studio-a04.py`（复用）。
+
 ## WXG-T-1132
 
 **名称**：A04 飞羽集九关关卡设计与建章（L00039–L00047）

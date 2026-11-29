@@ -1,0 +1,18 @@
+P04 蜻蜓 · 32×32 · 4 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 64，prompt_extend=False。
+版本取舍：无（v1 母版可用）
+
+【处理链】
+- v1 母版：背面俯视、四片长实心翅（奶白 + 紫外端带）、丁香紫分节躯干、草绿大复眼、炭黑瞳/尾尖。
+- 0 调用配比重分配（fix-a05.py P4，镜像成对 nibble）：奶白 72.2%→34.0%（翅内并入紫/绿）、紫 22.4%→34.7%、草绿 3.9%→23.9%（复眼扩块）、黑 1.5%→7.3%。
+- minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=259、D=5.04、colorsUsed=4。
+- bot：steps=50、tier=0、time=137s、cleared=True。
+- 色占比（%）：#8E6FD9 34.7 / #FDF6E9 34.0 / #3FBF6B 23.9 / #33333D 7.3
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p04-v1-s64.png、a05p04-v1-s64-rgba.png、a05p04-v1-max-32-c4-beads-plain.png、a05p04-v1fix1-s64-rgba.png、a05p04-v1fix1-max-32-c4-beads-plain.png、studio-full-response-v1fix1-max-32-c4.json、studio-full-verify-v1fix1-max-32-c4.json、fix-a05.py（批次共用）。

@@ -1,0 +1,97 @@
+{
+  "board": "a05p09-v1fix1-max-48-c6",
+  "importable": true,
+  "blockers": [],
+  "voidCells": 0,
+  "colorsUsed": null,
+  "paletteHex": [
+    "#FDF6E9",
+    "#FFD23F",
+    "#3FBF6B",
+    "#E84C3D",
+    "#8E6FD9",
+    "#33333D"
+  ],
+  "balancedChanged": null,
+  "mis": {},
+  "pricing": null,
+  "adjacency": null,
+  "colorErrorFinal": null,
+  "report": {
+    "fillable": 1180,
+    "voidCells": 0,
+    "colorsUsed": 6,
+    "cap": 590,
+    "maxFreqBefore": 439,
+    "maxFreqAfter": 439,
+    "balancedChanged": 0,
+    "balanceNote": "mis=max 最大化错位：跳过配色平衡（保形优先；错位取守恒极值 M_max 而非强制 0 固定点）",
+    "derangement": "MAXIMAL（M=1180/1180 错位，固定点 = 理论下限 F=0）",
+    "mis": {
+      "mode": "max",
+      "N": 1180,
+      "m": 439,
+      "M": 1180,
+      "F": 0,
+      "M_max": 1180
+    },
+    "clusteringParams": {
+      "sample": 8,
+      "smooth": 0,
+      "minblock": 1,
+      "colors": 6
+    },
+    "colorLimit": {
+      "requested": 6,
+      "palette": 10,
+      "mode": "pixel-kmeans/mode",
+      "used": 6,
+      "changed": 0,
+      "kept": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        10
+      ]
+    },
+    "colorError": {
+      "beforeColorLimit": 0,
+      "final": 0
+    },
+    "clusteringBefore": {
+      "blocks": 26,
+      "largest": 147,
+      "avg": 45.4,
+      "tinyCells": 0,
+      "adjRate": 0.804
+    },
+    "clusteringAfter": {
+      "blocks": 26,
+      "largest": 147,
+      "avg": 45.4,
+      "tinyCells": 0,
+      "adjRate": 0.804
+    },
+    "smoothChanged": 0,
+    "mergedCells": 0,
+    "adjacency": {
+      "minDE": 20,
+      "maxDriftDE": 12,
+      "changed": 0,
+      "conflicts": 0
+    },
+    "clusteringMisplaced": {
+      "blocks": 28,
+      "largest": 439,
+      "avg": 42.1,
+      "tinyCells": 4,
+      "adjRate": 0.818
+    },
+    "difficulty": {
+      "error": "beads-bot 不可用（exit=9）：未实测，难度/时长待入关期补测",
+      "stderr": ""
+    }
+  }
+}

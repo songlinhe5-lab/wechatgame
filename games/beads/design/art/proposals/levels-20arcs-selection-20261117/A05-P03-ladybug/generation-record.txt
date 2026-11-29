@@ -1,0 +1,19 @@
+P03 瓢虫 · 32×32 · 5 色
+
+【Token Plan 用量】1 次调用 / 出图 1 张；qwen-image-3.0-pro，t2i，--size '2048*2048'，seed 63，prompt_extend=False。
+版本取舍：无（v1 母版可用）
+
+【处理链】
+- v1 母版：背面俯视、玫红圆壳 + 柠黄壳缘 + 竖直黑中缝、6 枚炭黑圆斑（左右镜像）、炭黑头 + 奶白脸斑、六条短粗足、草绿宽叶。
+- 0 调用配比重分配（fix-a05.py P3）：草绿 53.0%→32.4%（叶外缘并入黑/黄）、炭黑 23%→15.5%、玫红 30.1%→32.5%，6 斑保持 ≥3 格。
+- 初版黑占比 23% 时头部过重，回调到 15.5% 后复检通过。
+- minblock=1 收口，F=0、tiny=0。
+
+【终值】
+- studio（32×32）：importable=True、blockers=[]、voidCells=0、F=0、N=624、D=7.50、colorsUsed=5。
+- bot：steps=111、tier=1、time=311s、cleared=True。
+- 色占比（%）：#E84C3D 32.5 / #3FBF6B 32.4 / #33333D 15.5 / #FFD23F 13.5 / #FDF6E9 6.1
+- 碎格：tinyCells=0。
+
+【证据清单】
+prompt-v1.txt、a05p03-v1-s63.png、a05p03-v1-s63-rgba.png、a05p03-v1-max-32-c5-beads-plain.png、a05p03-v1fix1-s63-rgba.png、a05p03-v1fix1-max-32-c5-beads-plain.png、studio-full-response-v1fix1-max-32-c5.json、studio-full-verify-v1fix1-max-32-c5.json、fix-a05.py（批次共用）。
