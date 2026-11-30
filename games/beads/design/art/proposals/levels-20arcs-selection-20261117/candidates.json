@@ -818,8 +818,8 @@
       "arcId": "A11",
       "title": "乐之声",
       "domain": "乐器",
-      "overview": "吉他·钢琴·小提琴·鼓·小号·竖琴·笛子·风铃·留声机",
-      "rationale": "乐器形态差异大（弦/管/键盘），训练多样剪影；留声机作复古收尾有记忆点。",
+      "overview": "吉他·钢琴·木琴·康加鼓·手风琴·竖琴·排箫·口琴·管风琴",
+      "rationale": "乐器形态差异大（键盘/膜/管），取厚实块面结构训练多样剪影；管风琴作气势收尾有记忆点。细条高风险物件已换为饱满块面乐器（WXG-T-1136）。",
       "patterns": [
         {
           "id": "P1",
@@ -832,32 +832,32 @@
         {
           "id": "P2",
           "name": "钢琴",
-          "desc": "黑白键排列、掀起一角琴盖",
-          "suggestedColors": 3,
+          "desc": "方正琴体配掀角琴盖、黑白键厚条（键条≥3格）",
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P3",
-          "name": "小提琴",
-          "desc": "厚实琴身配宽琴颈，斜搭粗实心琴弓直接相接（不画细弦）",
-          "suggestedColors": 4,
-          "legibility": "中等",
+          "name": "木琴",
+          "desc": "横排 3 块厚音板（红/绿/蓝各一）配厚框、斜搭粗槌（槌杆≥3格）",
+          "suggestedColors": 5,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P4",
-          "name": "鼓",
-          "desc": "圆鼓面配筒身、两支鼓槌交叉",
-          "suggestedColors": 3,
+          "name": "康加鼓",
+          "desc": "两只筒鼓并排紧贴（无槌），鼓皮/筒身/箍/底托分层",
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P5",
-          "name": "小号",
-          "desc": "长管弯回、前端喇叭口张开",
-          "suggestedColors": 3,
+          "name": "手风琴",
+          "desc": "左右厚键块配中间折叠风箱（褶条≥3格），斜放",
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -865,31 +865,31 @@
           "id": "P6",
           "name": "竖琴",
           "desc": "加厚实心三角框内嵌 3 条粗竖色柱（≥3格宽，不做细弦）",
-          "suggestedColors": 3,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P7",
-          "name": "笛子",
-          "desc": "两支粗管短笛斜交叉相接、配 2 个厚实音符块（增密防细长）",
-          "suggestedColors": 3,
+          "name": "排箫",
+          "desc": "5–6 根粗短管由宽绑带连成斜排，每管一色",
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P8",
-          "name": "风铃",
-          "desc": "宽顶梁下直接相接 3 根粗短实心铃管（无悬空细绳）",
-          "suggestedColors": 3,
-          "legibility": "中等",
+          "name": "口琴",
+          "desc": "横放厚格栅，格纹为实心色块交替（4×6）",
+          "suggestedColors": 10,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P9",
-          "name": "留声机",
-          "desc": "木箱上支起大喇叭、旁置唱盘",
-          "suggestedColors": 5,
+          "name": "管风琴",
+          "desc": "中央粗管群多色配两侧木箱与台阶底座",
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }

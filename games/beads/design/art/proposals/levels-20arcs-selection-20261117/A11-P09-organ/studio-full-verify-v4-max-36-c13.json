@@ -1,0 +1,143 @@
+{
+  "board": "a11p09-v4-max-36-c13",
+  "importable": true,
+  "blockers": [],
+  "voidCells": 0,
+  "colorsUsed": null,
+  "paletteHex": [
+    "#FDF6E9",
+    "#FFD23F",
+    "#F59B23",
+    "#3FBF6B",
+    "#E84C3D",
+    "#8E6FD9",
+    "#3D7BF5",
+    "#A5652C",
+    "#6B3E1E",
+    "#33333D",
+    "#5FD3C4",
+    "#1F5FA8",
+    "#E0288A"
+  ],
+  "balancedChanged": null,
+  "mis": {},
+  "pricing": null,
+  "adjacency": null,
+  "colorErrorFinal": null,
+  "report": {
+    "fillable": 761,
+    "voidCells": 0,
+    "colorsUsed": 13,
+    "cap": 380,
+    "maxFreqBefore": 168,
+    "maxFreqAfter": 168,
+    "balancedChanged": 0,
+    "balanceNote": "mis=max 最大化错位：跳过配色平衡（保形优先；错位取守恒极值 M_max 而非强制 0 固定点）",
+    "derangement": "MAXIMAL（M=761/761 错位，固定点 = 理论下限 F=0）",
+    "mis": {
+      "mode": "max",
+      "N": 761,
+      "m": 168,
+      "M": 761,
+      "F": 0,
+      "M_max": 761
+    },
+    "clusteringParams": {
+      "sample": 8,
+      "smooth": 0,
+      "minblock": 1,
+      "colors": 13
+    },
+    "colorLimit": {
+      "requested": 13,
+      "palette": 16,
+      "mode": "pixel-kmeans/mode",
+      "used": 13,
+      "changed": 0,
+      "kept": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        12,
+        13,
+        15
+      ]
+    },
+    "colorError": {
+      "beforeColorLimit": 20.6,
+      "final": 20.6
+    },
+    "clusteringBefore": {
+      "blocks": 29,
+      "largest": 168,
+      "avg": 26.2,
+      "tinyCells": 11,
+      "adjRate": 0.802
+    },
+    "clusteringAfter": {
+      "blocks": 29,
+      "largest": 168,
+      "avg": 26.2,
+      "tinyCells": 11,
+      "adjRate": 0.802
+    },
+    "smoothChanged": 0,
+    "mergedCells": 0,
+    "adjacency": {
+      "minDE": 20,
+      "maxDriftDE": 12,
+      "changed": 0,
+      "conflicts": 0
+    },
+    "clusteringMisplaced": {
+      "blocks": 36,
+      "largest": 136,
+      "avg": 21.1,
+      "tinyCells": 9,
+      "adjRate": 0.776
+    },
+    "difficulty": {
+      "score": 26,
+      "timeEst": 659,
+      "misplaced": 0,
+      "taps": 500,
+      "bMed": 0,
+      "split": {
+        "moves": 250,
+        "places": 60,
+        "directFills": 175,
+        "retrieves": 15
+      },
+      "steps": 250,
+      "cleared": true,
+      "tier": 3,
+      "peakTrayUsed12": 12,
+      "trayFullHits12": 154,
+      "openingBlobs": 25,
+      "cEff": 10.701,
+      "flow": {
+        "time": 603,
+        "t2": 511,
+        "t3": 383,
+        "starTierK": [
+          1,
+          0.8474,
+          0.6352
+        ],
+        "difficulty": 24,
+        "clamped": false
+      },
+      "secPerTap": 1.12,
+      "secPerStep": 3,
+      "blockers": [],
+      "formula": "v1.0（真引擎实测点击数 × 按四档难度的秒/点击）"
+    }
+  }
+}
