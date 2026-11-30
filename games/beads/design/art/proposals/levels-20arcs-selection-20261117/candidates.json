@@ -575,13 +575,13 @@
       "arcId": "A08",
       "title": "书桌角",
       "domain": "文具器物",
-      "overview": "铅笔·橡皮·书本·调色盘·书包·台灯·计算器·地球仪·笔筒",
+      "overview": "蜡笔盒·橡皮·书本·调色盘·书包·小闹钟·计算器·地球仪·笔筒",
       "rationale": "文具多为直边几何形，训练直线与转角填充，与曲线生物章形成节奏对比。",
       "patterns": [
         {
           "id": "P1",
-          "name": "铅笔",
-          "desc": "两支粗短彩铅斜交叉并排，紧贴一块圆角橡皮成单连通整体",
+          "name": "蜡笔盒",
+          "desc": "胖方敞口彩盒紧贴露出 3 支粗蜡笔头（厚实块面，替代细长铅笔）",
           "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
@@ -620,10 +620,10 @@
         },
         {
           "id": "P6",
-          "name": "台灯",
-          "desc": "粗直灯柱连着大梯形灯罩与厚圆底座，旁紧贴一本小笔记本",
-          "suggestedColors": 3,
-          "legibility": "中等",
+          "name": "小闹钟",
+          "desc": "双铃大圆卡通桌面闹钟配粗底座与粗指针（高填充厚实，替代细柱台灯）",
+          "suggestedColors": 6,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
