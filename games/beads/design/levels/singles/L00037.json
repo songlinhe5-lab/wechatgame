@@ -3,7 +3,7 @@
   "name": "贝壳",
   "cols": 32,
   "rows": 32,
-  "time": 273,
+  "time": 294,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 90,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 273,
-    "clamped": true,
-    "tierK": 0.8462
+    "flowTime": 294,
+    "clamped": false,
+    "tierK": 0.8469
   },
   "decoys": [],
   "pattern": [
@@ -105,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8462,
-    0.7033
+    0.8469,
+    0.6531
   ],
   "palette": "artkal-s",
   "paletteCodes": [

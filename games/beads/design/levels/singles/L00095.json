@@ -3,7 +3,7 @@
   "name": "红包",
   "cols": 24,
   "rows": 24,
-  "time": 93,
+  "time": 136,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "tierK": 0.7957,
-    "clamped": true,
+    "tierK": 0.8015,
+    "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 93
+    "flowTime": 136
   },
   "decoys": [],
   "pattern": [
@@ -97,7 +97,7 @@
   ],
   "starTierK": [
     1,
-    0.7957,
-    0.7204
+    0.8015,
+    0.7206
   ]
 }

@@ -3,7 +3,7 @@
   "name": "彩蛋",
   "cols": 30,
   "rows": 30,
-  "time": 248,
+  "time": 335,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 82,
     "cleared": true,
-    "tierK": 0.7984,
-    "clamped": true,
+    "tierK": 0.8,
+    "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 248
+    "flowTime": 335
   },
   "decoys": [],
   "pattern": [
@@ -112,7 +112,7 @@
   ],
   "starTierK": [
     1,
-    0.7984,
-    0.7177
+    0.8,
+    0.6
   ]
 }

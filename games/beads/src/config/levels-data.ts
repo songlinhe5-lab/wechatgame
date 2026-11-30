@@ -662,7 +662,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "向日葵",
       cols: 17,
       rows: 17,
-      time: 70,
+      time: 113,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -714,8 +714,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8,
-        0.7143,
+        0.7965,
+        0.6814,
       ],
     },
     {
@@ -866,7 +866,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "三叶草",
       cols: 32,
       rows: 32,
-      time: 86,
+      time: 139,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -940,8 +940,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8023,
-        0.7209,
+        0.7986,
+        0.6691,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -959,7 +959,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "荷花",
       cols: 32,
       rows: 32,
-      time: 138,
+      time: 240,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -1033,8 +1033,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8478,
-        0.7609,
+        0.8458,
+        0.6833,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -1236,7 +1236,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "花之王",
       cols: 43,
       rows: 43,
-      time: 301,
+      time: 518,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -1332,8 +1332,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8472,
-        0.7608,
+        0.8475,
+        0.6351,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -1483,7 +1483,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "小鹿",
       cols: 32,
       rows: 32,
-      time: 116,
+      time: 150,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -1557,8 +1557,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8017,
-        0.7241,
+        0.8,
+        0.6933,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -1643,7 +1643,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "松鼠",
       cols: 26,
       rows: 26,
-      time: 131,
+      time: 138,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -1705,8 +1705,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8015,
-        0.7176,
+        0.7971,
+        0.7029,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -2001,7 +2001,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "鹿王",
       cols: 48,
       rows: 48,
-      time: 367,
+      time: 506,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -2107,8 +2107,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8474,
-        0.733,
+        0.8478,
+        0.6364,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -2469,7 +2469,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "水母",
       cols: 32,
       rows: 32,
-      time: 128,
+      time: 134,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -2543,8 +2543,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.7969,
-        0.6641,
+        0.7985,
+        0.6343,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -2562,7 +2562,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "海龟",
       cols: 28,
       rows: 28,
-      time: 204,
+      time: 248,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -2628,8 +2628,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.848,
-        0.7402,
+        0.8468,
+        0.6613,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -2744,7 +2744,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "贝壳",
       cols: 32,
       rows: 32,
-      time: 273,
+      time: 294,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -2818,8 +2818,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8462,
-        0.7033,
+        0.8469,
+        0.6531,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -3127,7 +3127,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "老鹰",
       cols: 30,
       rows: 30,
-      time: 155,
+      time: 174,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -3197,8 +3197,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8,
-        0.7226,
+        0.7989,
+        0.7184,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -3380,7 +3380,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "企鹅",
       cols: 32,
       rows: 32,
-      time: 153,
+      time: 253,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -3454,8 +3454,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8497,
-        0.7647,
+        0.8458,
+        0.6601,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -3677,7 +3677,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "凤凰",
       cols: 42,
       rows: 42,
-      time: 413,
+      time: 599,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -3771,8 +3771,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8475,
-        0.7627,
+        0.8481,
+        0.6361,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -4193,7 +4193,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "蜗牛",
       cols: 36,
       rows: 36,
-      time: 253,
+      time: 304,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -4275,8 +4275,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8458,
-        0.7628,
+        0.8487,
+        0.6612,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -4502,7 +4502,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "蝶之后",
       cols: 42,
       rows: 42,
-      time: 365,
+      time: 537,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -4596,8 +4596,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8466,
-        0.7616,
+        0.8473,
+        0.635,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -4698,7 +4698,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "甜甜圈",
       cols: 19,
       rows: 19,
-      time: 101,
+      time: 141,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -4746,8 +4746,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.802,
-        0.7228,
+        0.8014,
+        0.7234,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -5020,7 +5020,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "马卡龙",
       cols: 31,
       rows: 31,
-      time: 172,
+      time: 207,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5092,8 +5092,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8488,
-        0.7616,
+        0.8454,
+        0.6618,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -5193,7 +5193,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "曲奇",
       cols: 35,
       rows: 35,
-      time: 201,
+      time: 260,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5273,8 +5273,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8458,
-        0.7562,
+        0.8462,
+        0.6615,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -5296,7 +5296,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "生日蛋糕",
       cols: 42,
       rows: 42,
-      time: 341,
+      time: 568,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5390,8 +5390,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8475,
-        0.7625,
+        0.8468,
+        0.6356,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -5563,7 +5563,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "西瓜",
       cols: 26,
       rows: 26,
-      time: 104,
+      time: 121,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5625,8 +5625,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.7981,
-        0.7212,
+        0.8017,
+        0.719,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -5791,7 +5791,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "橘子",
       cols: 36,
       rows: 36,
-      time: 160,
+      time: 215,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -5873,8 +5873,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.85,
-        0.7625,
+        0.8465,
+        0.6605,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -6092,7 +6092,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "果篮",
       cols: 38,
       rows: 38,
-      time: 302,
+      time: 538,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -6178,8 +6178,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8477,
-        0.7616,
+        0.8476,
+        0.6357,
       ],
       palette: "artkal-s",
       paletteCodes: [
@@ -6343,7 +6343,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "书本",
       cols: 24,
       rows: 24,
-      time: 85,
+      time: 139,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -6411,8 +6411,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8,
-        0.7176,
+        0.7986,
+        0.6835,
       ],
     },
     {
@@ -6731,7 +6731,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "地球仪",
       cols: 36,
       rows: 36,
-      time: 190,
+      time: 266,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -6827,8 +6827,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8474,
-        0.7632,
+        0.8459,
+        0.6617,
       ],
     },
     {
@@ -6837,7 +6837,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "笔筒",
       cols: 36,
       rows: 36,
-      time: 322,
+      time: 391,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -6934,8 +6934,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8478,
-        0.7112,
+        0.8465,
+        0.6343,
       ],
       title: "书桌角",
     },
@@ -7564,7 +7564,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "城堡主楼",
       cols: 36,
       rows: 36,
-      time: 247,
+      time: 343,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -7660,8 +7660,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8462,
-        0.7611,
+        0.8484,
+        0.6472,
       ],
       title: "小小城",
     },
@@ -7819,7 +7819,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "红包",
       cols: 24,
       rows: 24,
-      time: 93,
+      time: 136,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -7885,8 +7885,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.7957,
-        0.7204,
+        0.8015,
+        0.7206,
       ],
     },
     {
@@ -8044,7 +8044,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "彩蛋",
       cols: 30,
       rows: 30,
-      time: 248,
+      time: 335,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -8125,8 +8125,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.7984,
-        0.7177,
+        0.8,
+        0.6,
       ],
     },
     {
@@ -8212,7 +8212,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "舞狮头",
       cols: 32,
       rows: 32,
-      time: 238,
+      time: 349,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -8297,8 +8297,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.7983,
-        0.7185,
+        0.7994,
+        0.6418,
       ],
     },
     {
@@ -8307,7 +8307,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "节庆树",
       cols: 38,
       rows: 38,
-      time: 381,
+      time: 746,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -8409,8 +8409,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8478,
-        0.7638,
+        0.8472,
+        0.6354,
       ],
       title: "节庆宴",
     },
@@ -8810,7 +8810,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "口琴",
       cols: 26,
       rows: 26,
-      time: 210,
+      time: 329,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -8872,8 +8872,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8476,
-        0.7619,
+        0.848,
+        0.6383,
       ],
     },
     {
@@ -8962,7 +8962,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "管风琴",
       cols: 36,
       rows: 36,
-      time: 489,
+      time: 609,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -9044,8 +9044,8 @@ export const LEVELS_DATA: LevelsData = {
       ],
       starTierK: [
         1,
-        0.8466,
-        0.6503,
+        0.8473,
+        0.6355,
       ],
       title: "乐之声",
     },

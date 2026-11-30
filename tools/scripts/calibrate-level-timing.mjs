@@ -362,9 +362,8 @@ function main() {
         flags: collectGateFlags(m),
     }));
 
-    // 章内锯齿波耗时平滑钳位（A01–A11 相邻进阶关 T2 增幅 ≤ 1.70×）
+    // 章内锯齿波耗时跃迁只读告警（A01–A11 相邻进阶关 T2 增幅 > 1.70×，仅预警不硬砍倒计时）
     const byUid = new Map(enriched.map((m) => [m.uid, m]));
-    let smoothedJumps = 0;
     let sawtoothJumps = 0;
     if (existsSync(chapDir)) {
         for (const f of readdirSync(chapDir).sort()) {
@@ -375,14 +374,6 @@ function main() {
                 const prev = byUid.get(ids[i - 1]);
                 const curr = byUid.get(ids[i]);
                 if (!prev || !curr) continue;
-                if (curr.tier >= prev.tier && curr.prop.t2 > prev.prop.t2 * 1.70) {
-                    const rawT2 = curr.prop.t2;
-                    const clampedT2 = Math.max(26, Math.floor(prev.prop.t2 * 1.70));
-                    curr.prop = deriveProposedTimes(curr, fit.bestW, clampedT2);
-                    curr.clampedJump = true;
-                    curr.flags.push(`平滑钳位(${rawT2}→${clampedT2}s, ≤1.70×)`);
-                    smoothedJumps++;
-                }
                 if (curr.tier >= prev.tier && curr.prop.t2 > prev.prop.t2 * 1.70) {
                     sawtoothJumps++;
                     curr.flags.push(`章内跃迁(${(curr.prop.t2 / prev.prop.t2).toFixed(2)}×>1.7×)`);
@@ -408,7 +399,7 @@ function main() {
                     raw.pricing.formula = 'flow-v2';
                     raw.pricing.flowTime = m.prop.t1;
                     raw.pricing.tierK = m.prop.k[1];
-                    raw.pricing.clamped = Boolean(m.clampedJump);
+                    raw.pricing.clamped = false;
                 }
             }
             writeFileSync(p, `${JSON.stringify(raw, null, 2)}\n`, 'utf8');
@@ -420,9 +411,9 @@ function main() {
     const outPath = outArgIdx >= 0 ? process.argv[outArgIdx + 1] : '';
 
     const lines = [];
-    lines.push(`# 关卡心流难度与 1★/2★/3★ 倒计时校准报告（${applyMode ? '已平滑写回' : 'P0 只读体检'}）`);
+    lines.push(`# 关卡心流难度与 1★/2★/3★ 倒计时校准报告（${applyMode ? '已按心流写回' : 'P0 只读体检'}）`);
     lines.push('');
-    lines.push(`> 基于全库 **${enriched.length} 关** 与 A01 首通实测 \`t_act\` 拟合；${applyMode ? `已将平滑后 \`time\` / \`starTierK\` 写回 **${appliedCount} 关** JSON（章内跃迁钳位 ${smoothedJumps} 处）。` : '只读分析，不修改现有关卡 JSON。'}`);
+    lines.push(`> 基于全库 **${enriched.length} 关** 与 A01 首通实测 \`t_act\` 拟合；${applyMode ? `已将心流模型 \`time\` / \`starTierK\` 写回 **${appliedCount} 关** JSON（优先保证 2★ 合理时长，章内 \`>1.70×\` 仅作参考告警）。` : '只读分析，不修改现有关卡 JSON。'}`);
     lines.push('');
     lines.push('## 1. A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）');
     lines.push('');
@@ -448,7 +439,7 @@ function main() {
     lines.push(`- 简单/中等存在 \`ΔE < 28\` 近色对：**${countFlag('近色<28')} / ${postA01.length}** 关`);
     lines.push(`- 1–2 颗孤立碎点占比超标：**${countFlag('碎点(')} / ${postA01.length}** 关`);
     lines.push(`- 开局破冰大块不足 2 个：**${countFlag('破冰块(')} / ${postA01.length}** 关`);
-    lines.push(`- 章内进阶关耗时跃迁超 1.70×（锯齿断崖）：**${sawtoothJumps}** 处（已平滑钳位 **${smoothedJumps}** 处）`);
+    lines.push(`- 章内进阶关耗时跃迁超 1.70×（仅参考告警，不硬砍）：**${sawtoothJumps}** 处`);
 
     lines.push('');
     lines.push(`## 3. 全库 ${enriched.length} 关现行 vs 新建议倒计时对照`);
@@ -467,7 +458,7 @@ function main() {
         const absOut = resolve(ROOT, outPath);
         mkdirSync(dirname(absOut), { recursive: true });
         writeFileSync(absOut, report, 'utf8');
-        console.log(`校准完成：已写入 ${outPath}${applyMode ? `，并平滑写回 ${appliedCount} 关（章内钳位 ${smoothedJumps} 处）` : ''}（A01 新 MAPE ${(fit.newMape * 100).toFixed(1)}% vs 现行 ${(fit.oldMape * 100).toFixed(1)}%）`);
+        console.log(`校准完成：已写入 ${outPath}${applyMode ? `，并按心流写回 ${appliedCount} 关` : ''}（A01 新 MAPE ${(fit.newMape * 100).toFixed(1)}% vs 现行 ${(fit.oldMape * 100).toFixed(1)}%）`);
     } else {
         console.log(report);
     }

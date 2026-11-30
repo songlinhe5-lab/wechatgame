@@ -128549,18 +128549,18 @@
     },
     {
       "path": "production/qa/level-flow-calibration-report-20261130.md",
-      "tokens": 4148,
+      "tokens": 4099,
       "lines": 144,
-      "sha256": "2a6305ee2b4a313b0c162ec1049b26ca33d1f3029366a89c691f3f2a37a6af81",
+      "sha256": "727d750ebf7afbb314b86bd5e38007f35651035264cdf0e09492ac27db4d619c",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（已平滑写回）",
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（已按心流写回）",
           "level": 1,
           "startLine": 1,
           "endLine": 145,
-          "tokens": 4123,
-          "summary": "基于全库 108 关 与 A01 首通实测 t_act 拟合；已将平滑后 time / starTierK 写回 99 ",
+          "tokens": 4073,
+          "summary": "基于全库 108 关 与 A01 首通实测 t_act 拟合；已将心流模型 time / starTierK 写回 99",
           "keywords": [
             "A01",
             "t_act",
@@ -128591,7 +128591,7 @@
           "level": 2,
           "startLine": 23,
           "endLine": 32,
-          "tokens": 134,
+          "tokens": 129,
           "summary": "珠数 N 越出建议区间（防倒挂）：24 / 99 关",
           "keywords": [
             "全部新口径关",
@@ -128604,7 +128604,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 145,
-          "tokens": 3660,
+          "tokens": 3601,
           "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 18.4/0.0% ",
           "keywords": [
             "L00001",

@@ -3,7 +3,7 @@
   "name": "海龟",
   "cols": 28,
   "rows": 28,
-  "time": 204,
+  "time": 248,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 32,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 204,
-    "clamped": true,
-    "tierK": 0.848
+    "flowTime": 248,
+    "clamped": false,
+    "tierK": 0.8468
   },
   "decoys": [],
   "pattern": [
@@ -97,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.848,
-    0.7402
+    0.8468,
+    0.6613
   ],
   "palette": "artkal-s",
   "paletteCodes": [

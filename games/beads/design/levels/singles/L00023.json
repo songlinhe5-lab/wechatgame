@@ -3,7 +3,7 @@
   "name": "小鹿",
   "cols": 32,
   "rows": 32,
-  "time": 116,
+  "time": 150,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 54,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 116,
-    "clamped": true,
-    "tierK": 0.8017
+    "flowTime": 150,
+    "clamped": false,
+    "tierK": 0.8
   },
   "decoys": [],
   "pattern": [
@@ -105,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8017,
-    0.7241
+    0.8,
+    0.6933
   ],
   "palette": "artkal-s",
   "paletteCodes": [

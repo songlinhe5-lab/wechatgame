@@ -3,7 +3,7 @@
   "name": "西瓜",
   "cols": 26,
   "rows": 26,
-  "time": 106,
+  "time": 121,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 40,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 106,
-    "clamped": true,
-    "tierK": 0.8019
+    "flowTime": 121,
+    "clamped": false,
+    "tierK": 0.8017
   },
   "decoys": [],
   "pattern": [
@@ -93,8 +93,8 @@
   ],
   "starTierK": [
     1,
-    0.8019,
-    0.717
+    0.8017,
+    0.719
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "地球仪",
   "cols": 36,
   "rows": 36,
-  "time": 190,
+  "time": 266,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 56,
     "cleared": true,
-    "tierK": 0.8474,
-    "clamped": true,
+    "tierK": 0.8459,
+    "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 190
+    "flowTime": 266
   },
   "decoys": [],
   "pattern": [
@@ -127,7 +127,7 @@
   ],
   "starTierK": [
     1,
-    0.8474,
-    0.7632
+    0.8459,
+    0.6617
   ]
 }

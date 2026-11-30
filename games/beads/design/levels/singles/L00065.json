@@ -3,7 +3,7 @@
   "name": "生日蛋糕",
   "cols": 42,
   "rows": 42,
-  "time": 341,
+  "time": 568,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 152,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 341,
-    "clamped": true,
-    "tierK": 0.8475
+    "flowTime": 568,
+    "clamped": false,
+    "tierK": 0.8468
   },
   "decoys": [],
   "pattern": [
@@ -125,8 +125,8 @@
   ],
   "starTierK": [
     1,
-    0.8475,
-    0.7625
+    0.8468,
+    0.6356
   ],
   "palette": "artkal-s",
   "paletteCodes": [

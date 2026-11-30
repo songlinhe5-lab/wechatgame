@@ -3,7 +3,7 @@
   "name": "舞狮头",
   "cols": 32,
   "rows": 32,
-  "time": 238,
+  "time": 349,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 60,
     "cleared": true,
-    "tierK": 0.7983,
-    "clamped": true,
+    "tierK": 0.7994,
+    "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 238
+    "flowTime": 349
   },
   "decoys": [],
   "pattern": [
@@ -116,7 +116,7 @@
   ],
   "starTierK": [
     1,
-    0.7983,
-    0.7185
+    0.7994,
+    0.6418
   ]
 }

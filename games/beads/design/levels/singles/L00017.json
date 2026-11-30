@@ -3,7 +3,7 @@
   "name": "荷花",
   "cols": 32,
   "rows": 32,
-  "time": 138,
+  "time": 240,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 62,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 138,
-    "clamped": true,
-    "tierK": 0.8478
+    "flowTime": 240,
+    "clamped": false,
+    "tierK": 0.8458
   },
   "decoys": [],
   "pattern": [
@@ -105,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8478,
-    0.7609
+    0.8458,
+    0.6833
   ],
   "palette": "artkal-s",
   "paletteCodes": [

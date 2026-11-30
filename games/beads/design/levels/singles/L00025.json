@@ -3,7 +3,7 @@
   "name": "松鼠",
   "cols": 26,
   "rows": 26,
-  "time": 131,
+  "time": 138,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "tierK": 0.8015,
-    "clamped": true,
+    "tierK": 0.7971,
+    "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 131
+    "flowTime": 138
   },
   "decoys": [],
   "pattern": [
@@ -93,8 +93,8 @@
   ],
   "starTierK": [
     1,
-    0.8015,
-    0.7176
+    0.7971,
+    0.7029
   ],
   "palette": "artkal-s",
   "paletteCodes": [

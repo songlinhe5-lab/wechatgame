@@ -3,7 +3,7 @@
   "name": "曲奇",
   "cols": 35,
   "rows": 35,
-  "time": 201,
+  "time": 260,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 90,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 201,
-    "clamped": true,
-    "tierK": 0.8458
+    "flowTime": 260,
+    "clamped": false,
+    "tierK": 0.8462
   },
   "decoys": [],
   "pattern": [
@@ -111,8 +111,8 @@
   ],
   "starTierK": [
     1,
-    0.8458,
-    0.7562
+    0.8462,
+    0.6615
   ],
   "palette": "artkal-s",
   "paletteCodes": [

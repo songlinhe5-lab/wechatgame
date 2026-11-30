@@ -3,7 +3,7 @@
   "name": "果篮",
   "cols": 38,
   "rows": 38,
-  "time": 302,
+  "time": 538,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,9 +29,9 @@
     "trayFullHits12": 146,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 302,
-    "clamped": true,
-    "tierK": 0.8477
+    "flowTime": 538,
+    "clamped": false,
+    "tierK": 0.8476
   },
   "decoys": [],
   "pattern": [
@@ -117,8 +117,8 @@
   ],
   "starTierK": [
     1,
-    0.8477,
-    0.7616
+    0.8476,
+    0.6357
   ],
   "palette": "artkal-s",
   "paletteCodes": [

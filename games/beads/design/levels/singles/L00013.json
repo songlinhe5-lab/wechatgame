@@ -3,12 +3,12 @@
   "name": "向日葵",
   "cols": 17,
   "rows": 17,
-  "time": 71,
+  "time": 113,
   "cycleProfile": "long",
   "pricing": {
     "source": "playtest",
-    "tAct": 57,
-    "k": 1.2456,
+    "tAct": 90,
+    "k": 1.2556,
     "steps": 49,
     "stepsLB": 18,
     "baseCap": 24,
@@ -83,7 +83,7 @@
   ],
   "starTierK": [
     1,
-    0.8028,
-    0.7183
+    0.7965,
+    0.6814
   ]
 }

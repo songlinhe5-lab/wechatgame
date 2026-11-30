@@ -3,7 +3,7 @@
   "name": "书本",
   "cols": 24,
   "rows": 24,
-  "time": 86,
+  "time": 139,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 38,
     "cleared": true,
-    "tierK": 0.8023,
-    "clamped": true,
+    "tierK": 0.7986,
+    "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 86
+    "flowTime": 139
   },
   "decoys": [],
   "pattern": [
@@ -99,7 +99,7 @@
   ],
   "starTierK": [
     1,
-    0.8023,
-    0.7209
+    0.7986,
+    0.6835
   ]
 }
