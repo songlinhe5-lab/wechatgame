@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "ca34c26f2ef82c019565f3f1f347b01c83d817a3cbde7809da9df61a0be2646d",
+      "sha256": "61ea77acfa6ef7d2bbf1028186289001e647ebac859825296b530816c0ed0c33",
       "tier": "normal",
       "sections": [
         {
@@ -793,12 +793,12 @@
           ]
         },
         {
-          "anchor": "§`my-skills/INDEX.md` — 162 行 / 5142 tok / 实测读 61 次",
+          "anchor": "§`my-skills/INDEX.md` — 163 行 / 5241 tok / 实测读 61 次",
           "level": 2,
           "startLine": 36,
           "endLine": 40,
           "tokens": 133,
-          "summary": "§wxgame skill 家族 IND…=1+163 · §1 清单（现役 49 个挂四 IDE …=6+36 · §",
+          "summary": "§wxgame skill 家族 IND…=1+164 · §1 清单（现役 49 个挂四 IDE …=6+37 · §",
           "keywords": [
             "my-skills/INDEX.md",
             "§1",
@@ -76873,17 +76873,17 @@
     },
     {
       "path": "my-skills/INDEX.md",
-      "tokens": 5142,
-      "lines": 162,
-      "sha256": "d32a65d5c0e3f8114b6b1b416b0321ca2f609bb45cdbe8df2c969ec058acb09a",
+      "tokens": 5241,
+      "lines": 163,
+      "sha256": "95e3c00e9817ea888e3695fc10c580abcd64e142149aa5a198ddbe4559153a8b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame skill 家族 INDEX",
           "level": 1,
           "startLine": 1,
-          "endLine": 163,
-          "tokens": 5135,
+          "endLine": 164,
+          "tokens": 5233,
           "summary": "本文件是 my-skills/ 全家族的统一约定（人读 + 编排者读）。",
           "keywords": [
             "wxgame",
@@ -76897,8 +76897,8 @@
           "anchor": "§1 清单（现役 49 个挂四 IDE 链接；存档 1 个仅本目录留档）",
           "level": 2,
           "startLine": 6,
-          "endLine": 41,
-          "tokens": 1995,
+          "endLine": 42,
+          "tokens": 2094,
           "summary": "说明 — 云端 AI 能力的 key/端点与实测值不在 skill 里复述（两处漂移风险）：唯一事实单 = games/",
           "keywords": [
             "IDE",
@@ -76912,8 +76912,8 @@
         {
           "anchor": "§1b. 外来通用·AI 编程工作流（28 个挂四 IDE 链接；含 1b.1 五件 + 1b.2 七件）",
           "level": 2,
-          "startLine": 42,
-          "endLine": 110,
+          "startLine": 43,
+          "endLine": 111,
           "tokens": 2163,
           "summary": "来源均为标准 SKILL.md 格式（MIT），安全审计通过（无危险命令/外传行为）。正本在本目录，git 克隆留档 _",
           "keywords": [
@@ -76928,8 +76928,8 @@
         {
           "anchor": "§1b.1 2026-09-24 批（5 件）",
           "level": 3,
-          "startLine": 63,
-          "endLine": 90,
+          "startLine": 64,
+          "endLine": 91,
           "tokens": 873,
           "summary": "cloudflare/security-audit-skill security-audit 六阶段安全审计（侦察 → ",
           "keywords": [
@@ -76942,8 +76942,8 @@
         {
           "anchor": "§1b.2 2026-10-20 批（7 件：ponytail 家族 6 + headroom）",
           "level": 3,
-          "startLine": 91,
-          "endLine": 110,
+          "startLine": 92,
+          "endLine": 111,
           "tokens": 793,
           "summary": "DietrichGebert/ponytail ponytail 强制最简可用解（七级阶梯 / YAGNI，lite·f",
           "keywords": [
@@ -76958,8 +76958,8 @@
         {
           "anchor": "§2 默认管线顺序与何时不走全 SOP",
           "level": 2,
-          "startLine": 111,
-          "endLine": 118,
+          "startLine": 112,
+          "endLine": 119,
           "tokens": 140,
           "summary": "全 SOP（新游戏/大功能）：orchestration 阶段诊断 → 按九阶段表 spawn",
           "keywords": [
@@ -76973,8 +76973,8 @@
         {
           "anchor": "§3 Skill 优先级（冲突时高者胜）",
           "level": 2,
-          "startLine": 119,
-          "endLine": 137,
+          "startLine": 120,
+          "endLine": 138,
           "tokens": 312,
           "summary": "",
           "keywords": [
@@ -76986,8 +76986,8 @@
         {
           "anchor": "§4 路径约定",
           "level": 2,
-          "startLine": 138,
-          "endLine": 151,
+          "startLine": 139,
+          "endLine": 152,
           "tokens": 223,
           "summary": "游戏（策划/美术/源码） games/<game>/design · games/<game>/art · games/",
           "keywords": [
@@ -77001,8 +77001,8 @@
         {
           "anchor": "§5 冲突裁决链",
           "level": 2,
-          "startLine": 152,
-          "endLine": 158,
+          "startLine": 153,
+          "endLine": 159,
           "tokens": 85,
           "summary": "1. games/<game>/design/gdd/systems-index.md §3 冻结常量 是数值唯一真源",
           "keywords": [
@@ -77017,8 +77017,8 @@
         {
           "anchor": "§6 Provenance 说明",
           "level": 2,
-          "startLine": 159,
-          "endLine": 163,
+          "startLine": 160,
+          "endLine": 164,
           "tokens": 60,
           "summary": "除 audio-spec（框架版）外，各 wxgame-* 均提炼自 Breakout demo 的实际产物，",
           "keywords": [
@@ -93366,6 +93366,124 @@
           "keywords": [
             "BGM",
             "交付与验收"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "my-skills/wxgame-bead-level-gen/SKILL.md",
+      "tokens": 1871,
+      "lines": 80,
+      "sha256": "c399570da125dd08eeb46b8d104f0b38a315dd60acf9e28477a3d4abaeee6f08",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§拼豆关卡双管线制作流程（Token Plan & Figma）",
+          "level": 1,
+          "startLine": 6,
+          "endLine": 81,
+          "tokens": 1752,
+          "summary": "本 skill 将「选主题 → 写提示词 → 生图 → 出豆量化 → 精修验收」固化为两条可随时切换的执行管线。当用户指",
+          "keywords": [
+            "Token",
+            "Plan",
+            "Figma",
+            "skill",
+            "拼豆关卡双管",
+            "线制作流程"
+          ]
+        },
+        {
+          "anchor": "§0 开工路由与真源",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 27,
+          "tokens": 356,
+          "summary": "选材与提示词正本 games/beads/design/levels/prompt-tier-spec.md（§0 选材",
+          "keywords": [
+            "§0",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "prompt"
+          ]
+        },
+        {
+          "anchor": "§阶段 1：主题选材与小关内容规划（双管线共用）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 40,
+          "tokens": 303,
+          "summary": "开工前先按 prompt-tier-spec.md §0 过选材关，避免源头结构就容易碎裂：",
+          "keywords": [
+            "§0",
+            "prompt",
+            "tier",
+            "spec",
+            "阶段",
+            "主题选材与小"
+          ]
+        },
+        {
+          "anchor": "§阶段 2：提示词撰写与自检（双管线共用）",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 51,
+          "tokens": 246,
+          "summary": "每条 Prompt 必须通过 prompt-tier-spec.md §4 自检清单：",
+          "keywords": [
+            "§4",
+            "Prompt",
+            "prompt",
+            "tier",
+            "spec",
+            "阶段"
+          ]
+        },
+        {
+          "anchor": "§阶段 3A：Token Plan 管线（云端生图 → 抠图 → 量化入关）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 59,
+          "tokens": 169,
+          "summary": "1. 云端生图：调用 dashscope-generate.py --profile token-plan（qwen-i",
+          "keywords": [
+            "Token",
+            "Plan",
+            "dashscope",
+            "generate",
+            "profile",
+            "token"
+          ]
+        },
+        {
+          "anchor": "§阶段 3B：Figma 管线（矢量草图 → 自动转豆去碎点 → 画布精修）",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 69,
+          "tokens": 284,
+          "summary": "1. 准备画布与色板：在目标 Figma 文件（use_figma 先读 figma-use + figma-gener",
+          "keywords": [
+            "Figma",
+            "use_figma",
+            "figma",
+            "use",
+            "gener",
+            "阶段"
+          ]
+        },
+        {
+          "anchor": "§阶段 4：质量验收与产物交付",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 81,
+          "tokens": 201,
+          "summary": "1. 量化门禁核验：",
+          "keywords": [
+            "阶段",
+            "质量验收与产",
+            "物交付"
           ]
         }
       ]

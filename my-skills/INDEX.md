@@ -31,6 +31,7 @@
 | 执行 | `wxgame-audio-gen` | **生成音频资产并接工程**（三条产出路）：BGM 走阿里云百炼 `fun-music`（同步返回音频 url，需 key+业务空间 ID，计费）；音效走本地 `jsfxr`（零网络、零付费、确定性）；**UI 口播走 §1.3 云端 TTS（`gen-tts.py`，Token Plan，零 Beatra 依赖）**。⇒ 不装外部 pack 也能交付全套音频。**接线现状：产物可用，运行时消费者未接 ⇒ 只生成文件不会响** |
 | 执行 | `wxgame-image-gen` | **生成/修改图像资产**：四能力（原型・固定风格二级页・单元素切图・定稿局部微调）各配 top2 模型与可复制命令；**两条云后端 `--profile maas｜token-plan`**（后者多一条**图像编辑**腿，但无 2.1 系、无非 pro 3.0）；**抠图默认本地 PIL 洪水填充，默认不上大模型**。选型裁定正本仍是 `games/beads/design/ai-workflows/model-matrix.md`（端点参数实测值→同目录 `backend-token-plan.md`）⇒ 冲突以矩阵为准 |
 | 执行 | `wxgame-bead-surface` | **珠面持续设计双轨工作流**（`games/beads/design/ai-workflows/bead-surface-gen.py`）：Studio 参数化光照生成 + AI 生图通道提取，统一产出 128×128 RGBA `holed/holeless` tint 掩码与四色着色预览图，并附装扮馆与 `bead-tint-mask.ts` 接线清单 |
+| 执行 | `wxgame-bead-level-gen` | **拼豆关卡双管线制作工作流（Token Plan & Figma）**：从主题选材、小关梯度分配、防碎点提示词编写，到走 Token Plan（`qwen-image-3.0-pro`）或 Figma（`generate_vector_illustration` + `figma-to-bead.py` + 画布精修）出豆与量化验收的完整闭环 |
 | 点名兜底 | `game-studio` | 通用引擎知识库（Godot/Unity/Unreal）；`disable-model-invocation: true`，仅明确点名时加载；references 按需单文件读取 |
 | 存档 | `game-dev-tool-free` | 市场 Boilerplate，不可用；未挂链接，留档备查 |
 
