@@ -3,7 +3,7 @@
   "name": "橡皮",
   "cols": 20,
   "rows": 20,
-  "time": 51,
+  "time": 50,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 20,
     "cleared": true,
-    "tierK": 0.8039,
+    "tierK": 0.8,
     "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 51
+    "flowTime": 50
   },
   "decoys": [],
   "pattern": [
@@ -82,13 +82,13 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "SP8",
-    "S27",
+    "S14",
     "S03",
     "ST5"
   ],
   "starTierK": [
     1,
-    0.8039,
-    0.6863
+    0.8,
+    0.68
   ]
 }

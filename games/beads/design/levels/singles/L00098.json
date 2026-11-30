@@ -3,7 +3,7 @@
   "name": "彩蛋",
   "cols": 30,
   "rows": 30,
-  "time": 261,
+  "time": 248,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 82,
     "cleared": true,
-    "tierK": 0.8008,
+    "tierK": 0.7984,
     "clamped": true,
     "formula": "flow-v2",
-    "flowTime": 261
+    "flowTime": 248
   },
   "decoys": [],
   "pattern": [
@@ -102,7 +102,7 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "SP8",
-    "S27",
+    "S14",
     "S03",
     "ST5",
     "S12",
@@ -112,7 +112,7 @@
   ],
   "starTierK": [
     1,
-    0.8008,
-    0.7203
+    0.7984,
+    0.7177
   ]
 }

@@ -3,7 +3,7 @@
   "name": "月饼",
   "cols": 24,
   "rows": 24,
-  "time": 154,
+  "time": 146,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.7987,
+    "tierK": 0.8014,
     "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 154
+    "flowTime": 146
   },
   "decoys": [],
   "pattern": [
@@ -90,15 +90,15 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "SP8",
-    "S27",
+    "S14",
     "S03",
     "S66",
     "S41",
-    "S17"
+    "S16"
   ],
   "starTierK": [
     1,
-    0.7987,
-    0.6429
+    0.8014,
+    0.6781
   ]
 }

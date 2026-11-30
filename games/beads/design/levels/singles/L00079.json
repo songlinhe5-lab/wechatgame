@@ -3,7 +3,7 @@
   "name": "书包",
   "cols": 26,
   "rows": 26,
-  "time": 121,
+  "time": 119,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.8017,
+    "tierK": 0.7983,
     "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 121
+    "flowTime": 119
   },
   "decoys": [],
   "pattern": [
@@ -94,7 +94,7 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "SP8",
-    "S27",
+    "S14",
     "S03",
     "ST5",
     "S66",
@@ -103,7 +103,7 @@
   ],
   "starTierK": [
     1,
-    0.8017,
-    0.6694
+    0.7983,
+    0.6807
   ]
 }

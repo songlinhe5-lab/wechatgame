@@ -3,7 +3,7 @@
   "name": "雏菊",
   "cols": 20,
   "rows": 20,
-  "time": 43,
+  "time": 41,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,10 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 12,
     "cleared": true,
-    "tierK": 0.7907,
+    "tierK": 0.8049,
     "clamped": false,
     "formula": "flow-v2",
-    "flowTime": 43
+    "flowTime": 41
   },
   "decoys": [],
   "pattern": [
@@ -82,13 +82,13 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "S03",
-    "S48",
+    "S14",
     "SE1",
     "ST5"
   ],
   "starTierK": [
     1,
-    0.7907,
-    0.6512
+    0.8049,
+    0.6585
   ]
 }

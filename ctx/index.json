@@ -26326,6 +26326,173 @@
       ]
     },
     {
+      "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/A11-乐之声-通关策略.md",
+      "tokens": 2379,
+      "lines": 86,
+      "sha256": "9e40f30e8f61a36e1287d0cc343ac9ffb267f204cb1fb6b2b183ec0c08e4dbd7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§A11 乐之声 · 通关策略文档",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 87,
+          "tokens": 2367,
+          "summary": "与《A11 乐之声 · 通关攻略》（玩家向导览）互为姊妹篇：本文从九关 misplaced 初盘的逐格乱豆分布出发，给出",
+          "keywords": [
+            "A11",
+            "misplaced",
+            "乐之声",
+            "通关策略文档"
+          ]
+        },
+        {
+          "anchor": "§1 解法模型（三章通用）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 238,
+          "summary": "1. 双换优先：若 A 区里全是 B 豆、B 区里也正好全是 A 豆（互换成对），一次交换双归位。九关中双换机会不多（吉",
+          "keywords": [
+            "解法模型",
+            "三章通用"
+          ]
+        },
+        {
+          "anchor": "§2 逐关策略表",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 69,
+          "tokens": 1543,
+          "summary": "「M=错位珠数」即初盘错位总数；「双换」=可互换成对数；「下限」=理论最少交换次数（M−双换）；流转链为各关乱豆主结构。",
+          "keywords": [
+            "逐关策略表"
+          ]
+        },
+        {
+          "anchor": "§L00102 吉他",
+          "level": 3,
+          "startLine": 16,
+          "endLine": 21,
+          "tokens": 142,
+          "summary": "M=179｜双换=15｜下限=164",
+          "keywords": [
+            "L00102",
+            "吉他"
+          ]
+        },
+        {
+          "anchor": "§L00103 钢琴",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 118,
+          "summary": "M=193｜双换=0｜下限=193",
+          "keywords": [
+            "L00103",
+            "钢琴"
+          ]
+        },
+        {
+          "anchor": "§L00104 木琴",
+          "level": 3,
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 128,
+          "summary": "M=279｜双换=0｜下限=279",
+          "keywords": [
+            "L00104",
+            "木琴"
+          ]
+        },
+        {
+          "anchor": "§L00105 竖琴",
+          "level": 3,
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 150,
+          "summary": "M=373｜双换=23｜下限=350",
+          "keywords": [
+            "L00105",
+            "竖琴"
+          ]
+        },
+        {
+          "anchor": "§L00106 手风琴",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 151,
+          "summary": "M=394｜双换=1｜下限=393",
+          "keywords": [
+            "L00106",
+            "手风琴"
+          ]
+        },
+        {
+          "anchor": "§L00107 康加鼓",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 183,
+          "summary": "M=406｜双换=0｜下限=406",
+          "keywords": [
+            "L00107",
+            "康加鼓"
+          ]
+        },
+        {
+          "anchor": "§L00108 口琴",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 57,
+          "tokens": 181,
+          "summary": "M=541｜双换=0｜下限=541",
+          "keywords": [
+            "L00108",
+            "口琴"
+          ]
+        },
+        {
+          "anchor": "§L00109 排箫",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 63,
+          "tokens": 149,
+          "summary": "M=545｜双换=0｜下限=545",
+          "keywords": [
+            "L00109",
+            "排箫"
+          ]
+        },
+        {
+          "anchor": "§L00110 管风琴（Boss）",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 69,
+          "tokens": 232,
+          "summary": "M=800｜双换=0｜下限=800",
+          "keywords": [
+            "L00110",
+            "Boss",
+            "管风琴"
+          ]
+        },
+        {
+          "anchor": "§3 全章节奏与效率预算",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 87,
+          "tokens": 407,
+          "summary": "吉他 179 15 164 25 76s 四色大环，教学关",
+          "keywords": [
+            "全章节奏与效",
+            "率预算"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/README.md",
       "tokens": 3676,
       "lines": 105,
@@ -128382,9 +128549,9 @@
     },
     {
       "path": "production/qa/level-flow-calibration-report-20261130.md",
-      "tokens": 4199,
+      "tokens": 4148,
       "lines": 144,
-      "sha256": "11ff2fdb611256b2fece0b97c1075e3d8be4e69a45f8a63982c9dfd99fe306cb",
+      "sha256": "2a6305ee2b4a313b0c162ec1049b26ca33d1f3029366a89c691f3f2a37a6af81",
       "tier": "normal",
       "sections": [
         {
@@ -128392,7 +128559,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 145,
-          "tokens": 4174,
+          "tokens": 4123,
           "summary": "基于全库 108 关 与 A01 首通实测 t_act 拟合；已将平滑后 time / starTierK 写回 99 ",
           "keywords": [
             "A01",
@@ -128437,7 +128604,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 145,
-          "tokens": 3711,
+          "tokens": 3660,
           "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 18.4/0.0% ",
           "keywords": [
             "L00001",
