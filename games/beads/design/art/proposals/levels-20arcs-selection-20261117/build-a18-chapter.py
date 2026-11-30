@@ -22,7 +22,7 @@ RAW = [
     ("A18-P02-sofa", "studio-full-response-f1-max-22-c5.json", "沙发"),
     ("A18-P03-bed", "studio-full-response-f1-max-28-c6.json", "床"),
     ("A18-P04-clock", "studio-full-response-f1-max-28-c6.json", "时钟"),
-    ("A18-P05-key", "studio-full-response-f1-max-32-c7.json", "钥匙"),
+    ("A18-P05-key", "studio-full-response-f1-max-32-c6.json", "钥匙"),
     ("A18-P06-umbrella", "studio-full-response-f1-max-34-c9.json", "雨伞"),
     ("A18-P07-vase", "studio-full-response-f1-max-38-c9.json", "花瓶"),
     ("A18-P08-mirror", "studio-full-response-f1-max-34-c9.json", "镜子"),
