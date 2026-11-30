@@ -26177,9 +26177,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/README.md",
-      "tokens": 3620,
+      "tokens": 3639,
       "lines": 105,
-      "sha256": "9d8851988d308bf3000dbb88191fc5e34a23ec326a0a44b7900dd413d6cc8452",
+      "sha256": "3ad8a7ea4c5c82c0a1df8ff0a9f9d281bd204aa2486d13bb3a0121e20ad4078c",
       "tier": "normal",
       "sections": [
         {
@@ -26187,7 +26187,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 106,
-          "tokens": 3602,
+          "tokens": 3621,
           "summary": "任务号 WXG-T-974 ｜ 美术指导（林绘澄）纯甄选产出 ｜ 2026-11-17",
           "keywords": [
             "beads",
@@ -26257,7 +26257,7 @@
           "level": 2,
           "startLine": 49,
           "endLine": 75,
-          "tokens": 1539,
+          "tokens": 1558,
           "summary": "A01 花间集 花卉植物 雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·蒲公英·花之王 花卉是最经典的拼豆母题，圆瓣",
           "keywords": [
             "A01",
@@ -26462,9 +26462,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A11-A20.md",
-      "tokens": 6523,
+      "tokens": 6929,
       "lines": 206,
-      "sha256": "f70c9e2954bd172bac97bdde0aad94720afe261b5b318b09d2fee384cf3bde99",
+      "sha256": "1d50e290f01c4924d9cf28b3874ef8b2497bac82e73be28a077c1ab169aa5a17",
       "tier": "normal",
       "sections": [
         {
@@ -26472,7 +26472,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 207,
-          "tokens": 6507,
+          "tokens": 6913,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -26514,7 +26514,7 @@
           "level": 3,
           "startLine": 47,
           "endLine": 66,
-          "tokens": 627,
+          "tokens": 693,
           "summary": "立意：宇宙题材色块干净、留白多，以冷色为底、暖色星日点睛，直接呼应冷暖色温对撞锚点。",
           "keywords": [
             "A13",
@@ -26549,16 +26549,16 @@
           ]
         },
         {
-          "anchor": "§A16 · 天象记（天气气象）",
+          "anchor": "§A16 · 农庄乐（农庄田园）",
           "level": 3,
           "startLine": 107,
           "endLine": 126,
-          "tokens": 610,
-          "summary": "立意：气象是抽象度最高的一章，训练色带与对称（彩虹、雪花）；作为辨识度挑战章有意为之。",
+          "tokens": 721,
+          "summary": "立意：替换原易碎气象题材；农庄作物与农具全为实心厚块面、暖色高对比，天然适配拼豆网格。",
           "keywords": [
             "A16",
-            "天象记",
-            "天气气象"
+            "农庄乐",
+            "农庄田园"
           ]
         },
         {
@@ -26589,16 +26589,16 @@
           ]
         },
         {
-          "anchor": "§A19 · 山水间（山水风景）",
+          "anchor": "§A19 · 东方雅集（东方器物）",
           "level": 3,
           "startLine": 167,
           "endLine": 186,
-          "tokens": 596,
-          "summary": "立意：东方山水意境，层叠三角与圆弧营造远近；收尾群山日出自带史诗感。",
+          "tokens": 718,
+          "summary": "立意：替换原无边界山水风景题材；东方传统器物既有文化意境，又具备明确封闭外轮廓与实心分色。",
           "keywords": [
             "A19",
-            "山水间",
-            "山水风景"
+            "东方雅集",
+            "东方器物"
           ]
         },
         {
@@ -26606,7 +26606,7 @@
           "level": 3,
           "startLine": 187,
           "endLine": 207,
-          "tokens": 619,
+          "tokens": 726,
           "summary": "立意：矿物晶体的棱面、同心纹与通透感是拼豆少见的题材，作为终章拓展色阶与质感表现。",
           "keywords": [
             "A20",

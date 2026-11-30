@@ -980,13 +980,13 @@
       "arcId": "A13",
       "title": "星河间",
       "domain": "宇宙星空",
-      "overview": "月亮·星星·太阳·行星·彗星·宇航员·飞碟·星座·空间站",
+      "overview": "月亮·星星·太阳·行星·彗星·宇航员·飞碟·火箭·空间站",
       "rationale": "宇宙题材色块干净、留白多，以冷色为底、暖色星日点睛，直接呼应冷暖色温对撞锚点。",
       "patterns": [
         {
           "id": "P1",
           "name": "月亮",
-          "desc": "弯弯月牙旁缀两颗小星",
+          "desc": "弯弯大月牙紧贴一颗大五角星底座成单连通整体（不画散点小星）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -994,7 +994,7 @@
         {
           "id": "P2",
           "name": "星星",
-          "desc": "一颗大五角星、周围缀着小光点",
+          "desc": "一大一小两颗圆角五角星边缘直接相接叠放（无外圈散点光点）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -1018,7 +1018,7 @@
         {
           "id": "P5",
           "name": "彗星",
-          "desc": "亮圆头拖一条渐细长尾",
+          "desc": "亮圆头紧接 3 条厚实硬边色带尾迹（≥3格厚，无渐变散点）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -1041,10 +1041,10 @@
         },
         {
           "id": "P8",
-          "name": "星座",
-          "desc": "几点亮星由细线连成图形",
+          "name": "火箭",
+          "desc": "圆润尖头火箭配双侧厚实尾翼与实心喷焰底座（替代细线星座）",
           "suggestedColors": 3,
-          "legibility": "偏难",
+          "legibility": "好拼",
           "isBoss": false
         },
         {
@@ -1221,80 +1221,80 @@
     },
     {
       "arcId": "A16",
-      "title": "天象记",
-      "domain": "天气气象",
-      "overview": "云朵·雨滴·雪花·彩虹·闪电·风·冰晶·晨雾·天象之眼",
-      "rationale": "气象是抽象度最高的一章，训练色带与对称（彩虹、雪花）；作为辨识度挑战章有意为之。",
+      "title": "农庄乐",
+      "domain": "农庄田园",
+      "overview": "玉米·南瓜·麦穗·谷仓·拖拉机·稻草人·牛奶罐·水井·农场风车",
+      "rationale": "替换原易碎气象题材；农庄作物与农具全为实心厚块面、暖色高对比，天然适配拼豆网格。",
       "patterns": [
         {
           "id": "P1",
-          "name": "云朵",
-          "desc": "几团圆弧叠成蓬松云",
-          "suggestedColors": 2,
+          "name": "玉米",
+          "desc": "金黄饱满玉米棒由两片厚实绿苞叶紧贴包裹",
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P2",
-          "name": "雨滴",
-          "desc": "一颗大水滴拖着两滴小的",
-          "suggestedColors": 2,
+          "name": "南瓜",
+          "desc": "扁圆橙红南瓜分出厚实瓣纹、顶带粗短绿瓜蒂",
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P3",
-          "name": "雪花",
-          "desc": "六角对称、每角分出小枝",
-          "suggestedColors": 3,
-          "legibility": "中等",
+          "name": "麦穗",
+          "desc": "两支厚实金黄麦穗交叠绑成一束（颗粒为≥3格实心块）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P4",
-          "name": "彩虹",
-          "desc": "层层同心圆弧彩带",
+          "name": "谷仓",
+          "desc": "红墙人字屋顶谷仓配厚实白十字谷仓门与草地底座",
           "suggestedColors": 5,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P5",
-          "name": "闪电",
-          "desc": "折线电光劈开暗云",
-          "suggestedColors": 2,
-          "legibility": "好拼",
+          "name": "拖拉机",
+          "desc": "亮色方车身配一大一小实心厚圆轮与粗短烟囱",
+          "suggestedColors": 6,
+          "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P6",
-          "name": "风",
-          "desc": "几道卷曲流线表示吹拂",
-          "suggestedColors": 2,
+          "name": "稻草人",
+          "desc": "戴草帽穿背带裤的卡通稻草人站在宽草坡底座上",
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P7",
-          "name": "冰晶",
-          "desc": "菱形结晶体中心透亮",
-          "suggestedColors": 3,
+          "name": "牛奶罐",
+          "desc": "大号铁皮牛奶桶旁紧贴一瓶满装奶油白牛奶瓶",
+          "suggestedColors": 5,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P8",
-          "name": "晨雾",
-          "desc": "山间层叠的朦胧雾带",
-          "suggestedColors": 3,
-          "legibility": "偏难",
+          "name": "水井",
+          "desc": "石砌圆井台立起双木柱与尖顶瓦棚、悬粗木桶相接",
+          "suggestedColors": 7,
+          "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P9",
-          "name": "天象之眼",
-          "desc": "风云雷电环绕中央一枚圆眼",
-          "suggestedColors": 6,
+          "name": "农场风车",
+          "desc": "红白塔楼风车配四片厚实大风叶，底部紧接谷仓与南瓜群",
+          "suggestedColors": 10,
           "legibility": "中等",
           "isBoss": true
         }
@@ -1464,80 +1464,80 @@
     },
     {
       "arcId": "A19",
-      "title": "山水间",
-      "domain": "山水风景",
-      "overview": "山峰·日出·云海·湖·瀑布·松树·小舟·亭子·山巅",
-      "rationale": "东方山水意境，层叠三角与圆弧营造远近；收尾群山日出自带史诗感。",
+      "title": "东方雅集",
+      "domain": "东方器物",
+      "overview": "折扇·茶壶·玉佩·青花瓶·团扇·香炉·古灯·画卷·博古架",
+      "rationale": "替换原无边界山水风景题材；东方传统器物既有文化意境，又具备明确封闭外轮廓与实心分色。",
       "patterns": [
         {
           "id": "P1",
-          "name": "山峰",
-          "desc": "三角尖山覆一顶白雪",
-          "suggestedColors": 3,
+          "name": "折扇",
+          "desc": "半圆展开扇面分 3 大实心色块、下接粗实心扇骨柄",
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P2",
-          "name": "日出",
-          "desc": "半轮红日从云海中升起",
+          "name": "茶壶",
+          "desc": "圆润紫砂壶配粗弯嘴与大提梁，旁紧贴小茶杯",
           "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P3",
-          "name": "湖",
-          "desc": "圆湖映出山与云的倒影",
-          "suggestedColors": 3,
-          "legibility": "偏难",
-          "isBoss": false
-        },
-        {
-          "id": "P4",
-          "name": "瀑布",
-          "desc": "悬崖间垂下一匹白练",
-          "suggestedColors": 3,
-          "legibility": "中等",
-          "isBoss": false
-        },
-        {
-          "id": "P5",
-          "name": "松树",
-          "desc": "层叠三角松冠立于曲干上",
-          "suggestedColors": 3,
+          "name": "玉佩",
+          "desc": "双色厚实平安扣玉佩顶接粗短中国结与宽流苏块",
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
+          "id": "P4",
+          "name": "青花瓶",
+          "desc": "撇口收腹瓷瓶饰大块蓝白几何纹（≥3格厚块，不做细花纹）",
+          "suggestedColors": 5,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "团扇",
+          "desc": "圆润团扇面内嵌简笔红梅大色块，下接木柄与粗流苏",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
           "id": "P6",
-          "name": "云海",
-          "desc": "层叠云浪间露出远山尖",
-          "suggestedColors": 4,
+          "name": "香炉",
+          "desc": "三足铜香炉配双耳与厚实镂空盖，座于木底座上",
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P7",
-          "name": "小舟",
-          "desc": "一叶扁舟浮在波纹上",
-          "suggestedColors": 3,
-          "legibility": "好拼",
+          "name": "古灯",
+          "desc": "六角木框宫灯上下宽框相接，灯面暖黄实心发光块",
+          "suggestedColors": 6,
+          "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P8",
-          "name": "亭子",
-          "desc": "六角飞檐顶下几根立柱",
-          "suggestedColors": 3,
+          "name": "画卷",
+          "desc": "半展开横幅卷轴配两端粗木轴头与实心印章色块",
+          "suggestedColors": 7,
           "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P9",
-          "name": "山巅",
-          "desc": "群山环抱一轮红日、云海与小亭点缀",
-          "suggestedColors": 6,
+          "name": "博古架",
+          "desc": "深棕木格架内满摆青花瓶、茶壶、玉佩与折扇等实心器物群像",
+          "suggestedColors": 11,
           "legibility": "中等",
           "isBoss": true
         }
@@ -1553,7 +1553,7 @@
         {
           "id": "P1",
           "name": "水晶",
-          "desc": "几根六棱晶柱簇生、尖端透亮",
+          "desc": "几根六棱晶柱簇生、顶部用硬边亮色几何切面分色（无半透明渐变）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -1561,7 +1561,7 @@
         {
           "id": "P2",
           "name": "钻石",
-          "desc": "倒三角刻面闪出高光",
+          "desc": "倒三角多面钻石由硬边纯色几何切面拼接（每切面≥3×3格，无闪光散点）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -1577,9 +1577,9 @@
         {
           "id": "P4",
           "name": "玛瑙",
-          "desc": "同心环带层层套色",
+          "desc": "厚实椭圆形玛瑙切面，仅保留 3 层同心厚实色环（≥3格宽，不细碎）",
           "suggestedColors": 4,
-          "legibility": "偏难",
+          "legibility": "中等",
           "isBoss": false
         },
         {
@@ -1593,7 +1593,7 @@
         {
           "id": "P6",
           "name": "原矿",
-          "desc": "岩石上长出参差晶簇",
+          "desc": "深色岩石底座上长出硬边纯色棱柱晶簇（≥3格厚）",
           "suggestedColors": 4,
           "legibility": "中等",
           "isBoss": false
@@ -1601,7 +1601,7 @@
         {
           "id": "P7",
           "name": "宝石",
-          "desc": "八边形切割面中央高光",
+          "desc": "八边形宝石由硬边纯色大切面拼接（中心用亮色整块表现）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -1609,7 +1609,7 @@
         {
           "id": "P8",
           "name": "金块",
-          "desc": "不规则黄金矿块、棱面闪光",
+          "desc": "不规则黄金矿块由 3–4 个明暗硬边纯色棱面组成",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -1617,7 +1617,7 @@
         {
           "id": "P9",
           "name": "水晶王",
-          "desc": "巨大晶簇拔地而起、主晶高耸通透",
+          "desc": "岩石底座上簇生多色硬边几何晶柱群像（全实心纯色切面，无半透明）",
           "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": true
