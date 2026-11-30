@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "01474e7a552ad5fe65d28f354b0b6d95740ade543618e0b964c99de54b3ff2d8",
+      "sha256": "32c0dd5a8e588694dbec0ff32e38d8a7b69009144ebbae3884a1a0892817515b",
       "tier": "normal",
       "sections": [
         {
@@ -114972,9 +114972,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 33567,
+      "tokens": 33767,
       "lines": 300,
-      "sha256": "17aba0c73dd80b8db8c755d1685bbd0828a0b98f8b7316fe804fdce3ed00cb12",
+      "sha256": "2d2fcf275354dd92f79f9947fc6a932b2de83f4f023317ab710c5f5f35e0a193",
       "tier": "normal",
       "sections": [
         {
@@ -114982,7 +114982,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 301,
-          "tokens": 33551,
+          "tokens": 33751,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -115081,7 +115081,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 301,
-          "tokens": 28042,
+          "tokens": 28242,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
