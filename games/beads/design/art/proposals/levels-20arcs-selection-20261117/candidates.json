@@ -1304,7 +1304,7 @@
       "arcId": "A17",
       "title": "游乐场",
       "domain": "运动玩具",
-      "overview": "皮球·风筝·陀螺·积木·跷跷板·秋千·滑梯·跳绳·摩天轮",
+      "overview": "皮球·风筝·陀螺·沙堡·拨浪鼓·碰碰车·滑梯·小木马·摩天轮",
       "rationale": "游乐器材与孩童日常强关联，结构多为圆、杆、面组合；摩天轮放射对称适合作 boss。",
       "patterns": [
         {
@@ -1333,25 +1333,25 @@
         },
         {
           "id": "P4",
-          "name": "积木",
-          "desc": "各色方块错落堆成小塔",
-          "suggestedColors": 4,
+          "name": "沙堡",
+          "desc": "宽基座上三座厚塔连体、各带厚三角顶与门窗色块（替代过简积木塔）",
+          "suggestedColors": 7,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P5",
-          "name": "跷跷板",
-          "desc": "横板架在三角支点上、两端各坐一人",
-          "suggestedColors": 3,
-          "legibility": "中等",
+          "name": "拨浪鼓",
+          "desc": "大圆鼓身上下两色分半、侧边两颗大球、厚手柄与顶帽（替代原旋转茶杯）",
+          "suggestedColors": 7,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P6",
-          "name": "秋千",
-          "desc": "粗门框支架下以加厚双柱连着宽座板与草坡底座",
-          "suggestedColors": 3,
+          "name": "碰碰车",
+          "desc": "厚车身外圈厚保险杠、轮与座椅全贴合（替代细杆秋千）",
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
