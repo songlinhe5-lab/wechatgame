@@ -14250,3 +14250,17 @@ tick 18.1  引 3.5  空 16.4 ms
 **文档**：`series-spec-catalog.md` A19 段由「山水间·山水风景」（旧）改为「东方雅集·东方器物」（实做色数 P1–P4 4 / P5–P7 6 / P8 7 / P9 13）；`arcs-detail-A11-A20.md` A19 表 P4 5→4、P9 11→13。
 
 **提交纪律**：本条的登记面（TASKS.md + TASKS-DETAIL.md）与 A19 数据同批入库；此前的 `WXG-T-1136 续` 署号仅为临时挂靠，现单独登记为 1137。
+
+## WXG-T-1138
+
+**A20 晶石集九关入关（Figma 管线）**
+
+**触发（用户原话）**：「A20通过figma能力生成关卡数据」→ 拍板 P04 玛瑙「改为两层环（T0 4 色）」并「P04 定稿后立即入关」。
+
+**入关**：`singles/L00183–191.json`（金块 167 · 钻石 176 · 原矿 197 · 珍珠 200 · 玛瑙 208 · 琥珀 216 · 宝石 216 · 水晶 228 · 水晶王 691，boss = L00191）；`chapters/A20.json`（order 22，晶石集）；`manifest.json` contentVersion 189；`src/config/arcs.ts`（A20 `levelRefs [181,189]`，`ARC_OPEN_MAX` 20→21）；`DEMO_LEVEL_COUNT` 180→189（src 与 cocos 镜像）。档位 T0 ×8 / T3 ×1。
+
+**量化门槛（figma-to-bead，artkal-s）**：T0 八关 base 20–26、C=4、N 167–228、adj 80.7–90.9%（水晶 78.8% 余量较小，已记录）；水晶王 T3 base 39、C=13、N 691、adj 87.3%。各关 studio `importable=True`、无 blockers、`F=0`。
+
+**草图修订（共 6 次）**：P03 昆虫改为实心深灰块（草图误用纯黑 #000000 会变成背景空洞）；P03 F=32 经 16 格棕边改色压至 0；P04 三圈环 adj 仅 77.1%（N≤240 无解）→ 按拍板改两层环 + 棕色包体 + 奶白弧块，adj 81.5%；P09 水晶王第一版仅 12 色（落 T2），补深海军蓝晶柱后 13 色。
+
+**文档与留痕**：草图与量化中间件在 `temp/figma/a20-sketches`、`temp/figma/a20-beads`（不入库）；预览包 `games/beads/design/levels/figma-a20-alt/`。
