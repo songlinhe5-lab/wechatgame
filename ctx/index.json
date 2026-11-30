@@ -93372,17 +93372,17 @@
     },
     {
       "path": "my-skills/wxgame-bead-level-gen/SKILL.md",
-      "tokens": 1871,
-      "lines": 80,
-      "sha256": "c399570da125dd08eeb46b8d104f0b38a315dd60acf9e28477a3d4abaeee6f08",
+      "tokens": 1931,
+      "lines": 81,
+      "sha256": "f395f9ff5e992566370412bb718e6f1ac80d4dde57da35f3961602bbb5089569",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§拼豆关卡双管线制作流程（Token Plan & Figma）",
           "level": 1,
           "startLine": 6,
-          "endLine": 81,
-          "tokens": 1752,
+          "endLine": 82,
+          "tokens": 1812,
           "summary": "本 skill 将「选主题 → 写提示词 → 生图 → 出豆量化 → 精修验收」固化为两条可随时切换的执行管线。当用户指",
           "keywords": [
             "Token",
@@ -93397,8 +93397,8 @@
           "anchor": "§0 开工路由与真源",
           "level": 2,
           "startLine": 10,
-          "endLine": 27,
-          "tokens": 356,
+          "endLine": 28,
+          "tokens": 416,
           "summary": "选材与提示词正本 games/beads/design/levels/prompt-tier-spec.md（§0 选材",
           "keywords": [
             "§0",
@@ -93412,8 +93412,8 @@
         {
           "anchor": "§阶段 1：主题选材与小关内容规划（双管线共用）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 40,
+          "startLine": 29,
+          "endLine": 41,
           "tokens": 303,
           "summary": "开工前先按 prompt-tier-spec.md §0 过选材关，避免源头结构就容易碎裂：",
           "keywords": [
@@ -93428,8 +93428,8 @@
         {
           "anchor": "§阶段 2：提示词撰写与自检（双管线共用）",
           "level": 2,
-          "startLine": 41,
-          "endLine": 51,
+          "startLine": 42,
+          "endLine": 52,
           "tokens": 246,
           "summary": "每条 Prompt 必须通过 prompt-tier-spec.md §4 自检清单：",
           "keywords": [
@@ -93444,8 +93444,8 @@
         {
           "anchor": "§阶段 3A：Token Plan 管线（云端生图 → 抠图 → 量化入关）",
           "level": 2,
-          "startLine": 52,
-          "endLine": 59,
+          "startLine": 53,
+          "endLine": 60,
           "tokens": 169,
           "summary": "1. 云端生图：调用 dashscope-generate.py --profile token-plan（qwen-i",
           "keywords": [
@@ -93460,8 +93460,8 @@
         {
           "anchor": "§阶段 3B：Figma 管线（矢量草图 → 自动转豆去碎点 → 画布精修）",
           "level": 2,
-          "startLine": 60,
-          "endLine": 69,
+          "startLine": 61,
+          "endLine": 70,
           "tokens": 284,
           "summary": "1. 准备画布与色板：在目标 Figma 文件（use_figma 先读 figma-use + figma-gener",
           "keywords": [
@@ -93476,8 +93476,8 @@
         {
           "anchor": "§阶段 4：质量验收与产物交付",
           "level": 2,
-          "startLine": 70,
-          "endLine": 81,
+          "startLine": 71,
+          "endLine": 82,
           "tokens": 201,
           "summary": "1. 量化门禁核验：",
           "keywords": [

@@ -12,7 +12,8 @@ description: 拼豆关卡从主题选材、提示词撰写、生图（Token Plan
 | 项 | 内容 |
 |---|---|
 | **选材与提示词正本** | `games/beads/design/levels/prompt-tier-spec.md`（§0 选材规范、§1 四档矩阵、§2–§4 提示词模板与自检） |
-| **16 色生产色板** | `games/beads/design/levels/palette.json`（`CHARS = 1..9A..G`） |
+| **品牌色板直出** | `games/beads/design/art/specs/artkal-s.json`（210 色，默认剔除对 `#000000` $\Delta E < 20$ 的近黑珠；关卡写 `palette: "artkal-s"` + `paletteCodes`） |
+| **16 色回落板** | `games/beads/design/levels/palette.json`（仅 `--palette 16` 兼容回落时用） |
 | **量化体检脚本** | `games/beads/design/ai-workflows/level-art-preflight.py`（`cellmode=mode` + `notrim=1`） |
 | **管线 A（Token Plan）** | `games/beads/design/ai-workflows/dashscope-generate.py --profile token-plan`（`qwen-image-3.0-pro`）+ `production/qa/token-plan-usage-ledger.md` |
 | **管线 B（Figma）** | `games/beads/design/ai-workflows/figma-bead-pipeline.md` + `games/beads/design/ai-workflows/figma-to-bead.py` |
