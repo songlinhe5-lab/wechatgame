@@ -619,24 +619,19 @@ describe('EP12-S6 Deliverable 5 · P-7 文案令牌单源（⛔ 屏内字面散�
         expect(ms).not.toContain('开始拼豆');
     });
 
-    // `[WXG-T-477]` 补 WXG-T-476 首轮 review 的 F1：批 1 页面标题原为视图内联字面
-    // （`panelPage('图鉴', …)`），而 signin/skins 早走 `*_TITLE` 单源 ⇒ 收敛到同判例。
-    // `[WXG-T-501]` 图鉴 / 本地榜两页下线 ⇒ 只剩名片一页仍守此门。
-    it('静态门：名片标题走单源常量（⛔ 内联字面已退场）', () => {
-        const content = CODE('view/meta-pages-content.ts');
-        expect(content, '正向：常量在册（值 = tokens.md §7 panel_profile_title）').toContain(
-            "export const PROFILE_TITLE = '名片';",
-        );
-        expect(content, '负向：图鉴 / 本地榜标题常量与页面一并退场').not.toContain('ALBUM_TITLE');
-        expect(content).not.toContain('LOCAL_RANK_TITLE');
-
+    // 2026-11-30 用户裁「drop」：名片撤除（页面 / 入口 / 文案 / 类型）。静态门守住回流。
+    it('静态门：名片已撤除（⛔ 页面 / 入口 / 文案不得残留）', () => {
         const mv = CODE('view/meta-view.ts');
-        expect(mv, '正向：视图侧 import 名片常量').toContain('PROFILE_TITLE, drawProfileContent');
-        expect(mv).toContain('panelPage(PROFILE_TITLE');
-
-        expect(mv, '负向：⛔ 视图内不得有裸标题字面').not.toMatch(/panelPage\('名片'/);
-        expect(mv, '负向：图鉴 / 本地榜页面已下线').not.toContain('panelPage(ALBUM_TITLE');
-        expect(mv).not.toContain('panelPage(LOCAL_RANK_TITLE');
+        const layout = CODE('view/meta-layout.ts');
+        const shell = CODE('game/beads-shell.ts');
+        const route = CODE('ui/phase-route-binder.ts');
+        for (const src of [mv, layout, shell, route]) {
+            expect(src).not.toContain('open-profile');
+            expect(src).not.toContain('PROFILE_TITLE');
+            expect(src).not.toContain('drawProfileContent');
+        }
+        expect(route, '⛔ 路由不得再声明 profile 弹窗').not.toMatch(/\bprofile:\s*\{/);
+        expect(CODE('config/copy-tokens.ts')).not.toContain('btn_profile_label');
     });
 });
 
@@ -896,7 +891,10 @@ describe('WXG-T-432 S-3 · 菜单好友榜入口与菜单腿模态门', () => {
     it('菜单腿模态：榜单开着时点「开始游戏」被吞（不切屏、不扣心），点面板「返回」才退', () => {
         const r = rig();
         const anchored = anchoredLayout(r.shell);
-        const cta = centerOf(anchored.buttons.find((b) => b.id === 'start')!.box);
+        // 好友榜木牌 581×1044 盖住屏幕底部：主菜单 CTA 的位置恰落在面板「返回」钮下（同一屏幕区域），
+        // 点它会按面板按钮处理。模态探针改取板内列表区中心（非钮 ⇒ 被吞），语义不变。
+        const rankList = rankPanelLayout(false).list;
+        const cta = { x: (rankList.xMin + rankList.xMax) / 2, y: (rankList.yMin + rankList.yMax) / 2 };
         const rankBtn = anchored.buttons.find((b) => b.id === 'open-rank')!;
         expect(r.shell.tapMeta(...centerTuple(rankBtn.box))).toBe(true);
         expect(r.shell.play.rankOpen).toBe(true);

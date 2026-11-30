@@ -46,7 +46,7 @@ import {
 } from '../src/config/tuning.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
-import { RANK_BUTTON_BACK, RANK_PANEL_SUBTITLE_TOTAL, RANK_PANEL_TITLE, rankPanelLayout, rankStatusText } from '../src/systems/rank-panel.js';
+import { RANK_BUTTON_BACK, RANK_PANEL_SUBTITLE_TOTAL, RANK_PANEL_TITLE, RANK_SUBTITLE_SEP, rankPanelLayout, rankStatusText } from '../src/systems/rank-panel.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { failPanelLayout } from '../src/systems/fail-panel.js';
 import { sprintSettleLayout } from '../src/systems/sprint-settle.js';
@@ -318,7 +318,12 @@ describe('WXG-T-443 — 对话框内容随面板伸缩（ModalFrame 契约）', 
 
         const view = shell.play.rankView();
         const panel = rankPanelLayout(false).panel;
-        const wanted = [RANK_PANEL_TITLE, RANK_PANEL_SUBTITLE_TOTAL, rankStatusText(view.state, view.count), RANK_BUTTON_BACK];
+        // 2026-11-30 定稿：ready 态副标题合并计数（`总榜 · 共 N 位好友上榜`）；其余态状态文案进空态卡。
+        const status = rankStatusText(view.state, view.count);
+        const subtitle = view.state === 'ready'
+            ? `${RANK_PANEL_SUBTITLE_TOTAL}${RANK_SUBTITLE_SEP}${status}`
+            : RANK_PANEL_SUBTITLE_TOTAL;
+        const wanted = [RANK_PANEL_TITLE, subtitle, ...(view.state === 'ready' ? [] : [status]), RANK_BUTTON_BACK];
 
         const textsA = panelTexts(frameOf(shell), panel, wanted);
         expect(Object.keys(textsA).sort(), '面板四文在册').toEqual([...wanted].sort());

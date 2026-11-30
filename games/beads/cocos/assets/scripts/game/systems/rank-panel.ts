@@ -11,17 +11,14 @@
  *  - `open` 只发 `init`；收到 `ready` 且版本兼容才发 `rank:query`（同一次 open 只发一次）。
  *
  * 布局与命中同源（`rankPanelLayout` 按 `hasSettings` 缓存两份）；开合走四弹窗共享的
- * `ResultPanelClock`（UI-33）。`PANEL_SIZE` 560×480 冻结，零改动。
+ * `ResultPanelClock`（UI-33）。板面 = 关卡详情木牌 581×1044（2026-11-30 Figma `501:40` 定稿）。
  */
 
 import {
   DESIGN_H,
-  DESIGN_W,
-  PANEL_BUTTON_H,
-  PANEL_PADDING,
-  PANEL_PRIMARY_W,
-  PANEL_ROW_GAP,
-  PANEL_SIZE,
+  LEVEL_DETAIL_GEO,
+  RANK_PANEL_GEO,
+  RANK_RULE_LINES,
   TOUCH_MIN,
   dialogShiftY,
 } from '../config/tuning';
@@ -45,8 +42,8 @@ export type RankPanelState =
   | 'fail'
   | 'incompatible';
 
-/** 面板按钮动作（`back` 常驻；`settings` 仅宿主提供钩子时出现）。 */
-export type RankPanelAction = 'back' | 'settings';
+/** 面板按钮动作（`back` 常驻；`settings` 仅宿主提供钩子时出现；`close` = 右上 ✕，同 `back`）。 */
+export type RankPanelAction = 'back' | 'settings' | 'close';
 
 export interface RankButton {
   readonly id: RankPanelAction;
@@ -59,6 +56,12 @@ export interface RankPanelLayout {
   readonly buttons: readonly RankButton[];
   readonly titleY: number;
   readonly subtitleY: number;
+  /** 规则说明三行的中线 y（顺序 = `RANK_RULE_LINES`）。 */
+  readonly rulesY: readonly number[];
+  /** 好友列表容器（子域画布区；ready 时由子域填充）。 */
+  readonly list: PanelRect;
+  /** 空态卡（非 ready 时主域画卡 + 状态文案）。 */
+  readonly card: PanelRect;
   readonly statusY: number;
 }
 
@@ -86,14 +89,17 @@ export const RANK_PANEL_SUBTITLE_TOTAL = '总榜';
 export const RANK_PANEL_SUBTITLE_LEVEL = '本关';
 export const RANK_BUTTON_BACK = '返回';
 export const RANK_BUTTON_SETTINGS = '去设置开启';
+/** 副标题 `总榜 · 共 N 位好友上榜` 的分隔符（ready 态拼接）。 */
+export const RANK_SUBTITLE_SEP = ' · ';
 /** 单次查询条数（`rank:query.limit`）；主域拿不到明细，只影响子域画布行数。 */
 export const RANK_QUERY_LIMIT = 10;
 
 /** 主题源（结构类型 ⇒ systems 层⛔ 依赖 `view/palette.ts`；调用方传 `BeadsPalette` 即可）。 */
 export interface RankThemeSource {
   readonly panel: string;
-  readonly slot: string;
   readonly woodFace: string;
+  readonly woodFacePressed: string;
+  readonly woodText: string;
   readonly text: string;
   readonly accentPrimary: string;
 }
@@ -103,12 +109,14 @@ export interface RankThemeSource {
  * 构造期调用一次即可；返回对象不被本层缓存。
  */
 export function rankTheme(palette: RankThemeSource): OpenDataTheme {
+  // 2026-11-30 Figma 定稿：行底 = 设置项木面（`woodFace`）；行字 = 奶油 `woodText`（#F8E0BC 同族）；
+  // 自己行 = 深一档木面（黄色高亮由子域画布自绘，主题只管底色）。
   return {
     bg: palette.panel,
-    rowBg: palette.slot,
-    rowBgSelf: palette.woodFace,
-    text: palette.text,
-    accent: palette.accentPrimary,
+    rowBg: palette.woodFace,
+    rowBgSelf: palette.woodFacePressed,
+    text: palette.woodText,
+    accent: palette.woodText,
     avatarSize: 56,
     rowH: TOUCH_MIN,
     fontPx: 26,
@@ -148,32 +156,43 @@ export function rankPanelLayout(hasSettings: boolean): RankPanelLayout {
 }
 
 function build(hasSettings: boolean): RankPanelLayout {
-  const panel = rect(
-    (DESIGN_W - PANEL_SIZE.w) / 2,
-    (DESIGN_H - PANEL_SIZE.h) / 2 + dialogShiftY(),
-    PANEL_SIZE.w,
-    PANEL_SIZE.h,
-  );
-  // 设计空间 y 向上：`yMin` = 面板下缘 ⇒ 按钮行贴底（与 clear / sprint-settle 同式）。
-  const rowY = panel.yMin + PANEL_PADDING;
+  // 木牌 = 关卡详情同款（`LEVEL_DETAIL_GEO.plate`，yDown 166 ⇒ 底缘距屏底 124）；几何单源 `RANK_PANEL_GEO`。
+  const p = LEVEL_DETAIL_GEO.plate;
+  const panel = rect(p.x, DESIGN_H - p.yDown - p.h + dialogShiftY(), p.w, p.h);
+  const g = RANK_PANEL_GEO;
+  // 板内相对锚（y 向下）→ 设计空间 y 向上：`yMax − yDown`。
+  const up = (yDown: number): number => panel.yMax - yDown;
+  const btnW = g.btn.w;
+  const btnH = g.btn.h;
+  const rowY = up(g.btn.yDown) - btnH;
   const buttons: RankButton[] = [];
   if (hasSettings) {
-    // 两钮均分：左「返回」/ 右「去设置开启」。
-    const cellW = (PANEL_SIZE.w - PANEL_PADDING * 2 - PANEL_ROW_GAP) / 2;
-    buttons.push({ id: 'back', rect: rect(panel.xMin + PANEL_PADDING, rowY, cellW, PANEL_BUTTON_H) });
-    buttons.push({
-      id: 'settings',
-      rect: rect(panel.xMin + PANEL_PADDING + cellW + PANEL_ROW_GAP, rowY, cellW, PANEL_BUTTON_H),
-    });
+    // 两钮整行居中：左「返回」/ 右「去设置开启」（整行宽 = 空态卡宽）。
+    const total = btnW * 2 + g.btn.gap;
+    const left = panel.xMin + (p.w - total) / 2;
+    buttons.push({ id: 'back', rect: rect(left, rowY, btnW, btnH) });
+    buttons.push({ id: 'settings', rect: rect(left + btnW + g.btn.gap, rowY, btnW, btnH) });
   } else {
-    buttons.push({ id: 'back', rect: rect((DESIGN_W - PANEL_PRIMARY_W) / 2, rowY, PANEL_PRIMARY_W, PANEL_BUTTON_H) });
+    buttons.push({ id: 'back', rect: rect(panel.xMin + (p.w - btnW) / 2, rowY, btnW, btnH) });
+  }
+  // ✕：视觉 38² 居中于 `close.cx/cyDown`，热区 `TOUCH_MIN` 方钮。
+  const closeX = panel.xMin + g.close.cx;
+  const closeY = up(g.close.cyDown);
+  buttons.push({ id: 'close', rect: rect(closeX - TOUCH_MIN / 2, closeY - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+
+  const rulesY: number[] = [];
+  for (let i = 0; i < RANK_RULE_LINES.length; i += 1) {
+    rulesY.push(up(g.rules.firstCyDown + i * g.rules.pitch));
   }
   return {
     panel,
     buttons,
-    titleY: panel.yMax - PANEL_PADDING - 40,
-    subtitleY: panel.yMax - PANEL_PADDING - 92,
-    statusY: panel.yMax - 236,
+    titleY: up(g.title.cyDown),
+    subtitleY: up(g.subtitle.cyDown),
+    rulesY,
+    list: rect(panel.xMin + (p.w - g.card.w) / 2, up(g.list.top) - g.list.h, g.card.w, g.list.h),
+    card: rect(panel.xMin + (p.w - g.card.w) / 2, up(g.card.top) - g.card.h, g.card.w, g.card.h),
+    statusY: up(g.card.top + g.card.h / 2),
   };
 }
 
@@ -304,10 +323,10 @@ export class RankPanel {
   }
 
   tap(action: RankPanelAction): void {
-    if (action === 'back') {
-      this.close();
-    } else {
+    if (action === 'settings') {
       this._openSettings?.();
+    } else {
+      this.close();
     }
   }
 

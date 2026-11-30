@@ -6,9 +6,9 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
-import { signinCellLayout } from './signin-content';
+import { signinButtonBox, signinCellLayout } from './signin-content';
 import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry';
 import type { Box, MetaButton, MetaLayout, MetaOverlay } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
@@ -46,6 +46,7 @@ function syncDesignHeightCache(): void {
     if (_cachedDesignH === h) return;
     _cachedDesignH = h;
     _overlayPlate = null;
+    _signinPlate = null;
     _levelDetailPlate = null;
     _settingsViewportBox = null;
     _settingsScrollLimit = -1;
@@ -56,7 +57,7 @@ function syncDesignHeightCache(): void {
 }
 
 /**
- * 弹窗纸面板宽高（`signin` / `skins` / `profile` 共用；`settings` 自 v1.9 起改用
+ * 弹窗纸面板宽高（`skins` 与 `skin-confirm` 共用；`settings` 自 v1.9 起改用
  * {@link levelDetailPlate} 木牌；`levels` 自 ADR-0032 D5 起是**整页**，不走纸面板）。
  */
 const OVERLAY_W = 600;
@@ -78,6 +79,20 @@ export function overlayPlate(): Box {
         );
     }
     return _overlayPlate;
+}
+
+/**
+ * 七日签到**木牌**（短背景框 549×586，逐机垂直居中 + `dialogShiftY()`）；几何单源 {@link SIGNIN_GEO}。
+ * 与 {@link overlayPlate} 分开：签到不再用 600×720 纸面板。
+ */
+let _signinPlate: Box | null = null;
+export function signinPlate(): Box {
+    syncDesignHeightCache();
+    if (_signinPlate === null) {
+        const p = SIGNIN_GEO.plate;
+        _signinPlate = box((DESIGN_W - p.w) / 2, (DESIGN_H - p.h) / 2 + dialogShiftY(), p.w, p.h);
+    }
+    return _signinPlate;
 }
 
 /**
@@ -178,22 +193,20 @@ function levelsLayout(rows: number): MetaLayout {
 }
 
 function signinLayout(): MetaLayout {
-    const plate = overlayPlate();
-    const buttons: MetaButton[] = [];
-    // 7 格版式单源（UI-32）：4 + 3 居中，几何见 `view/signin-content.ts`。
-    const cells = signinCellLayout(plate);
-    // 领取 + 返回 ⇒ `[WXG-T-479]` 加「名片」（USER 2026-10-28 裁「乙·拆分」）后改**三钮一行**：
-    // 200 宽 ×、间隔 25、整行居中（3×200 + 2×25 = 650 @x50）⇒ 左右各留 50 边距；
-    // 顺位 = 名片｜领取｜返回（主行动居中，退出仍最右，与改前「领取在左、返回在右」的相对序一致）。
-    const btnW = 200;
-    const btnY = plate.y + 60;
-    const gap = 25;
-    const total = btnW * 3 + gap * 2;
-    const left = plate.x + (plate.w - total) / 2;
-    buttons.push({ id: 'open-profile', box: box(left, btnY, btnW, TOUCH_MIN) });
-    buttons.push({ id: 'claim', box: box(left + btnW + gap, btnY, btnW, TOUCH_MIN) });
-    buttons.push({ id: 'back', box: box(left + (btnW + gap) * 2, btnY, btnW, TOUCH_MIN) });
-    return { buttons, signinCells: cells };
+    const plate = signinPlate();
+    // 热区 = `TOUCH_MIN` 高（触控地板）；视觉钮 {@link signinButtonBox} 居中于热区内。
+    const hit = (index: 0 | 1): Box => {
+        const v = signinButtonBox(plate, index);
+        return box(v.x, v.y + v.h / 2 - TOUCH_MIN / 2, v.w, TOUCH_MIN);
+    };
+    // 2026-11-30 Figma 定稿：名片入口撤除（用户裁「drop」）⇒ 底部仅 领取｜返回 两钮。
+    return {
+        buttons: [
+            { id: 'claim', box: hit(0) },
+            { id: 'back', box: hit(1) },
+        ],
+        signinCells: signinCellLayout(plate),
+    };
 }
 
 function settingsLayout(includeDebug = true): MetaLayout {
@@ -324,23 +337,6 @@ function levelDetailLayout(): MetaLayout {
 }
 
 /**
- * `[WXG-T-478]` **纯展示弹窗版面**（图鉴 / 本地榜 / 名片）：只有底部「返回」钮。
- * 原三页复用 {@link skinsLayout} ⇒ 多出两张 `skin-tap` 卡热区，且 `panelPage` 对 `skin-tap`
- * 一律调 `drawSkinCard` ⇒ 皮肤卡盖住内容块（2026-10-28 真帧出图暴露）。返回钮几何与
- * `skinsLayout` 逐字一致（240 × `TOUCH_MIN` @ 板底 + 50 居中）。
- */
-function infoPageLayout(): MetaLayout {
-    const plate = overlayPlate();
-    const backW = 240;
-    return {
-        buttons: [
-            { id: 'back', box: box(plate.x + (plate.w - backW) / 2, plate.y + 50, backW, TOUCH_MIN) },
-        ],
-        signinCells: [],
-    };
-}
-
-/**
  * overlay → 版面构造器（**表查**，⛔ 不串判导航态）。签名统一吃 `(rows, a)`：
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
  * （行为与表化前的 `buildLayout` 逐字一致）。
@@ -352,8 +348,6 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includ
     levels: (rows) => levelsLayout(rows),
     skins: () => skinsLayout(),
     'skin-confirm': () => skinConfirmLayout(),
-    // `[WXG-T-470/471/472]` 批 1 三弹窗 → `[WXG-T-501]` 图鉴 / 本地榜下线，只剩名片。
-    profile: () => infoPageLayout(),
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
 };

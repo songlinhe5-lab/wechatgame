@@ -17,7 +17,6 @@ import {
     LEVEL_DETAIL_TITLE_SHADOW,
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
-    UI_CONTAINER,
     beadStyleLabel,
 } from '../config/tuning';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry';
@@ -34,6 +33,13 @@ import {
     skinConfirmPlate,
 } from './skins-geometry';
 import { UI_FONT, pressOffset } from './ui-theme';
+// 木面控件单源（内容框 / 通用按钮 / 字色）：装扮馆与签到、好友榜共用同一套画法。
+import {
+    TEXT_SHADOW_DARK,
+    WOOD_CONTENT_TEXT,
+    drawWoodActionButton as drawSkinActionButton,
+    drawWoodContentFrame as drawSkinContentFrame,
+} from './wood-controls';
 
 export { SKIN_CARD_GRID, SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate };
 
@@ -46,27 +52,6 @@ const TITLE_DY = DESIGN_H - GEO.title.cyDown - BASE_PLATE_Y;
 const CLOSE_DY = DESIGN_H - GEO.close.cyDown - BASE_PLATE_Y;
 
 const TIMEOUT_PLAQUE_FX = nineSliceFx(TIMEOUT_GEO.slice.capX, TIMEOUT_GEO.slice.capY);
-
-/** Figma 定稿共享内容框与按钮视觉令牌（模块级常量，零分配）。 */
-const WOOD_CONTENT_BG = '#6B3D1B';
-const WOOD_CONTENT_BORDER_YELLOW = '#F5C759';
-const WOOD_CONTENT_TEXT = '#FDF6E2';
-const TEXT_SHADOW_DARK = 'rgba(46, 22, 6, 0.78)';
-
-const BTN_CONFIRM_BG = '#9B5F2B';
-const BTN_CONFIRM_HIGHLIGHT = '#F2C28E';
-const BTN_CONFIRM_SHADOW = '#42210A';
-const BTN_CONFIRM_STROKE = '#47260D';
-const BTN_CONFIRM_TEXT = '#FFFDF6';
-
-const BTN_CANCEL_BG = '#E6C9A1';
-const BTN_CANCEL_HIGHLIGHT = '#FFF9EB';
-const BTN_CANCEL_SHADOW = '#946B3D';
-const BTN_CANCEL_STROKE = '#613B1A';
-const BTN_CANCEL_TEXT = '#452408';
-
-const BTN_YELLOW_HIGHLIGHT_FILL = '#FFD640';
-const BTN_YELLOW_HIGHLIGHT_STROKE = '#FFE880';
 
 /** 卡内节奏（三段布局：名称 / 单行 4 颗放大珠子 / 底部共用操作按钮）。 */
 const CARD_PAD = 14;
@@ -94,84 +79,6 @@ function statusText(styleId: string, currentStyleId: string): string {
     if (_skinOwned(styleId)) return '穿戴';
     const price = BEAD_STYLE_PRICES_COINS[styleId];
     return price === undefined ? '不可购买' : `解锁 ${price}`;
-}
-
-/**
- * 共用带边框内容背景框（装扮馆 4 张卡片 & 二次确认弹窗内容区同源绘制）：
- * 暖木纹凹槽底色 + 四周统一暖黄色边框（已穿戴态略加粗）。
- */
-function drawSkinContentFrame(
-    builder: RenderModelBuilder,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    equippedHighlight = false,
-): void {
-    builder.rect(x, y, w, h, {
-        fill: WOOD_CONTENT_BG,
-        stroke: WOOD_CONTENT_BORDER_YELLOW,
-        lineWidth: equippedHighlight ? 4 : 3,
-        radius: UI_CONTAINER.radiusCard,
-    });
-}
-
-/**
- * 共用按钮绘制（`穿戴中 / 穿戴 / 解锁 XX / 确认购买 / 确认穿戴 / 取消` 同源）：
- * - Normal 态：焦糖橡木（`confirm`）或暖米浅木（`cancel`）立体倒角胶囊；
- * - Highlight 态（`highlighted` 常驻高亮或 `pressed` 按下态）：直接在 Normal 态上程序化叠加暖黄 Highlight 层。
- */
-function drawSkinActionButton(
-    builder: RenderModelBuilder,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    text: string,
-    font: string,
-    variant: 'confirm' | 'cancel',
-    highlighted: boolean,
-    pressed: boolean,
-    reduceMotion: boolean,
-): void {
-    const by = y + pressOffset(pressed, reduceMotion);
-    const isCancel = variant === 'cancel';
-    const bg = isCancel ? BTN_CANCEL_BG : BTN_CONFIRM_BG;
-    const stroke = isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE;
-    const topLight = isCancel ? BTN_CANCEL_HIGHLIGHT : BTN_CONFIRM_HIGHLIGHT;
-    const botShadow = isCancel ? BTN_CANCEL_SHADOW : BTN_CONFIRM_SHADOW;
-    const txtColor = isCancel ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT;
-
-    // 1. Normal 态立体木胶囊底座
-    builder.rect(x, by, w, h, {
-        fill: bg,
-        stroke,
-        lineWidth: 2,
-        radius: UI_CONTAINER.radiusChip,
-    });
-    // 顶缘受光高光 & 底缘承重暗线
-    builder.rect(x + 6, by + h - 6, w - 12, 3, { fill: topLight, alpha: 0.75, radius: 2 });
-    builder.rect(x + 6, by + 3, w - 12, 4, { fill: botShadow, alpha: 0.70, radius: 2 });
-
-    // 2. 程序化黄色 Highlight 叠加态（穿戴中常驻高亮 / 按下反馈共用）
-    if (highlighted || pressed) {
-        builder.rect(x, by, w, h, {
-            fill: BTN_YELLOW_HIGHLIGHT_FILL,
-            alpha: highlighted ? 0.38 : 0.24,
-            stroke: BTN_YELLOW_HIGHLIGHT_STROKE,
-            lineWidth: 2.5,
-            radius: UI_CONTAINER.radiusChip,
-        });
-    }
-
-    // 3. 按钮文字
-    builder.text(x + w / 2, by + h / 2, text, {
-        fill: txtColor,
-        font,
-        align: 'center',
-        baseline: 'middle',
-        shadow: isCancel ? undefined : { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 1 },
-    });
 }
 
 /**

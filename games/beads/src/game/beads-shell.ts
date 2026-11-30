@@ -1136,12 +1136,6 @@ export class BeadsShell implements Game {
                 this._phase.openModal('skins');
                 this._emitOverlay(true);
                 return true;
-            // `[WXG-T-472]` 批 1 · 名片入口（`[WXG-T-501]` 图鉴 / 本地榜下线）。
-            case 'open-profile':
-                this._cancelPageFx();
-                this._phase.openModal('profile');
-                this._emitOverlay(true);
-                return true;
             // `[WXG-T-432]` 主菜单好友榜：榜页唯一总榜 `settle-total`（ADR-0035 §3.2 Q1=B）。
             case 'open-rank':
                 this.play.openRank('settle-total', '');

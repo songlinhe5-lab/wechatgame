@@ -56,9 +56,6 @@ export function label(id: MetaAction, data: MetaViewData): string {
         // 语义 = 确认进入该关 ⇒ 复用同一文案真源，⛔ 不新造「进入本关」第二套）。
         case 'start-detail':
             return COPY_TOKENS.btn_start_label;
-        // `[WXG-T-472]` 名片入口钮（[WXG-T-501] 图鉴 / 本地榜两入口下线）。
-        case 'open-profile':
-            return COPY_TOKENS.btn_profile_label;
         // UI-30：设置内容块（文案 / 绘制）由 `view/settings-content.ts` 单源；
         // 暂停面板 `view-model::panelLabel` 读同一函数 ⇒ 两入口档位名永不漂移。
         case 'toggle-bgm':

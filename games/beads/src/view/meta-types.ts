@@ -15,7 +15,7 @@ import type { RankPanelView } from '../systems/rank-panel.js';
  * {@link overlayPlate} 容器）；入口 = 顶栏中档 `open-skins`（ux-spec §3.8 · 提案 P4-甲，
  * 由 **WXG-T-365** 自设置弹窗行5 左格上提）。
  */
-export type MetaOverlay = 'none' | 'signin' | 'settings' | 'levels' | 'skins' | 'skin-confirm' | 'profile' | 'level-detail';
+export type MetaOverlay = 'none' | 'signin' | 'settings' | 'levels' | 'skins' | 'skin-confirm' | 'level-detail';
 
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
@@ -323,8 +323,6 @@ export type MetaAction =
      * 卡序走 {@link MetaButton.slot}（= `registeredSkins()` 注册序下标），⛔ 视图不传 skinId。
      */
     | 'skin-tap'
-    /** `[WXG-T-472]` 名片入口（批1）。 */
-    | 'open-profile'
     /** `[WXG-T-601]` 关卡详情弹窗「开始」CTA → 进 `detailLevelIndex` 指向的关。 */
     | 'start-detail'
     /** `[WXG-T-604]` 关卡详情关闭：右上角 ✕ 角钮 / 点木牌外空白（遮罩带）⇒ 同「返回选关页」。 */

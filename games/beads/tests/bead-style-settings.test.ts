@@ -1248,7 +1248,7 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         const defaultAlphaPages = (binder.match(/(\w+): \{ name: '[\w-]+', kind: 'modal', scrimAlpha: UI_SCRIM\.alpha/g) ?? [])
             .map((site) => site.slice(0, site.indexOf(':')))
             .sort();
-        expect(defaultAlphaPages).toEqual(['levels', 'profile', 'signin', 'skins']);
+        expect(defaultAlphaPages).toEqual(['levels', 'signin', 'skins']);
         expect(mv).not.toContain('PANEL_SCRIM_RGB'); // 菜单侧遮罩 RGB 恒历史 `0,0,0`，不与画布侧同源
         const theme = SRC('view/ui-theme.ts');
         expect(theme).toContain('canvas: PANEL_SCRIM_RGB');

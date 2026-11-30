@@ -31,24 +31,21 @@ import {
     SHOW_SAFE_GUIDES,
     THUMB_MATRIX_N,
     type MenuAnchors,
-    UI_CONTAINER,
     WALL_ROWS,
 } from '../config/tuning';
 import { UI_DEBUG_SCOPE_ID, type RenderModelBuilder } from '../../framework/index';
 import { DEBUG_OUTLINE_TILE_HEX, type BeadsPalette } from './palette';
 import { drawHitBox, drawSafeGuideLines, drawTapTrace } from './debug-layer';
 import { UI_FONT } from './ui-theme';
-import { SIGNIN_TITLE, drawSigninContent } from './signin-content';
+import { drawSigninPage } from './signin-content';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
 import { drawSkinConfirmPage, drawSkinsPage } from './skins-content';
-import { PROFILE_TITLE, drawProfileContent } from './meta-pages-content';
 import {
     anchoredGeo,
     DEFAULT_MENU_ANCHORS,
     metaLayout,
-    overlayPlate,
+    signinPlate,
 } from './meta-layout';
-import { drawMetaButton } from './meta-widgets';
 import { drawMenuAnchored, drawMenuBackdrop } from './meta-menu';
 import { drawLevelsPage } from './meta-levels-page';
 // `[WXG-T-601]` 关卡详情弹窗内容带（Figma「关卡详情弹窗 v25b」程序化还原）。
@@ -77,44 +74,6 @@ type PageDraw = (
     withSignage: boolean,
     thumbN: number,
 ) => void;
-
-/** 内容块（弹窗纸面板之上、通用钮之前）：`signin` 七日格 / `levels` 格墙（`settings` 自持木牌页）。 */
-type ContentDraw = (builder: RenderModelBuilder, data: MetaViewData, palette: BeadsPalette, layout: MetaLayout, thumbN: number) => void;
-
-/**
- * 弹窗三页共用的 chrome：遮罩 → 纸面板 → 标题 → 内容块 → 通用钮。
- *
- * `[UI-60 P1 / ADR-0033 DEC-1]` 本函数只由 {@link buildMetaModal} 在**弹窗容器内**调用 ⇒
- * 遮罩与面板同属一个容器，容器整体排在底页命令之上（真机不再被写死五通道压乱；判例
- * WXG-T-324 → T-325 的「底页补画在真机被反超」由此根治）。
- *
- * 遮罩只压半透、⛔ 不改 RGB 与 α 档；标题基线 = 板顶缘下 50。`settings` 自 `[WXG-T-935]`
- * 起复用关卡详情木牌，不走本函数（见 `meta-settings-page`）。
- */
-function panelPage(
-    title: string,
-    content?: ContentDraw,
-): PageDraw {
-    return (builder, data, palette, layout, _a, _withSignage, thumbN) => {
-        // `[WXG-T-1029]` 蒙版已上楼到 `buildMetaModal` 的 `{overlay}:scrim` 容器（本页不再自发，
-        // T-1028 层序翻转后自发蒙版会罩住面板位图腿）。
-        const plate = overlayPlate();
-        builder.rect(plate.x, plate.y, plate.w, plate.h, { fill: palette.panel, radius: UI_CONTAINER.radiusPanel });
-        builder.text(plate.x + plate.w / 2, plate.y + plate.h - 50, title, {
-        fill: palette.text,
-            font: UI_FONT.overlayTitle,
-            align: 'center',
-            baseline: 'middle',
-        });
-        content?.(builder, data, palette, layout, thumbN);
-        for (const b of layout.buttons) {
-            // 选关格恒不由本循环铺；未配服务的导入钮不画也不该被点。
-            if (b.id === 'pick-level') continue;
-            if (b.id === 'studio-import' && !data.studioEnabled) continue;
-            drawMetaButton(builder, palette, data, b);
-        }
-    };
-}
 
 /** 菜单好友榜的渲染容器 id（`UiRoot`/`bindings` 只按容器序排，id 仅供调试读）。 */
 const RANK_SCOPE_ID = 'rank';
@@ -156,10 +115,10 @@ const SETTINGS_PAGE: PageDraw = (builder, data, palette, layout) => {
 const META_PAGES: Record<MetaOverlay, PageDraw> = {
     none: MENU_PAGE,
     levels: LEVELS_PAGE,
-    signin: panelPage(SIGNIN_TITLE, (builder, data, palette, layout) => {
-        // UI-32：签到内容块单源（标题 / 7 格版式 / 格绘制）；chrome 仍走弹窗通用腿。
-        drawSigninContent(builder, layout.signinCells, data.signinDay, data.canClaim, palette);
-    }),
+    // 2026-11-30 Figma 定稿：签到 = 短背景框木牌（非纸面板 chrome）；标题 / 副标题 / 7 格 / 提示 / 领取｜返回 单源在 `signin-content.ts`。
+    signin: (builder, data, palette, layout) => {
+        drawSigninPage(builder, signinPlate(), layout.signinCells, layout.buttons, data, palette);
+    },
     // `[WXG-T-935]` 设置页自持木牌容器（非 `panelPage`）：标题 / 两列滚动内容 / 返回 / 关于
     // 单源在 `meta-settings-page.ts` + `settings-content.ts`。
     settings: SETTINGS_PAGE,
@@ -169,9 +128,6 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     'skin-confirm': (builder, data, palette, layout) => {
         drawSkinConfirmPage(builder, data, palette, layout);
     },
-    // `[WXG-T-472]` 名片页（批 1）；`[WXG-T-501]` 图鉴 / 本地榜两页下线，只剩名片。
-    // 标题读 `meta-pages-content` 单源常量（真源 = `tokens.md §7`）。
-    profile: panelPage(PROFILE_TITLE, drawProfileContent),
     // `[WXG-T-602]` 关卡详情：木牌容器自持版式（非 `panelPage`）—— 木牌 / 橱窗 / 星 / 开始钮均为位图腿，
     // 稿面几何单源在 `config/tuning/level-detail.ts`；缺图逐元素回退到同几何程序化档。
     'level-detail': (builder, data, palette, _layout, _a, _withSignage, _thumbN) => {
@@ -191,8 +147,6 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     settings: null,
     skins: null,
     'skin-confirm': null,
-    // `[WXG-T-470/471/472]` 批 1：名片页弹窗态叠主菜单（`[WXG-T-501]` 图鉴 / 本地榜下线）。
-    profile: null,
     // `[WXG-T-601]` 关卡详情弹窗叠选关页之上（弹窗态 ⇒ 底页主菜单）。
     'level-detail': null,
 };
@@ -284,7 +238,7 @@ export function buildMetaModal(
     // 施加在**弹窗自己的命令**上（底页菜单已由另一条页面路由画完，不跟着淡）。
     // `[WXG-T-1029]` 蒙版不再由本函数发：容器语法禁止嵌套（checkUiContainerOrder DEC-8①），
     // 蒙版由 `UiRoot.draw` 以平级前置容器 `{route.name}:scrim` 发（浓度 = `route.scrimAlpha`）；
-    // ⛔ 页面绘制（drawModalPlate / panelPage）也不得再自发蒙版（双份 = 弹窗被罩暗）。
+    // ⛔ 页面绘制（drawModalPlate 等）也不得再自发蒙版（双份 = 弹窗被罩暗）。
     const fade = data.pageFade;
     if (fade !== undefined && fade < 1) builder.setAlpha(fade);
     META_PAGES[data.overlay](builder, data, palette, layout, A, withSignage, thumbN);

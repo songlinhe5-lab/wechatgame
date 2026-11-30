@@ -27,6 +27,7 @@ import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { anchoredGeo, levelDetailPlate } from '../src/view/meta-layout.js';
+import { rankPanelLayout } from '../src/systems/rank-panel.js';
 import {
     settingsContentButtons,
     settingsContentViewport,
@@ -311,7 +312,8 @@ describe('BeadsShell — overlay stack + meta:overlay events', () => {
         const rankBtn = menuButtons.find((b) => b.id === 'open-rank')!;
         r.shell.tapMeta(rankBtn.box.x + rankBtn.box.w / 2, rankBtn.box.y + rankBtn.box.h / 2);
         expect(r.shell.play.rankOpen).toBe(true);
-        expect(hitBoxes(), '面板钮也入框').toHaveLength(menuButtons.length + 1);
+        // 面板钮 = 返回 + ✕（`[WXG-T-432]` 木牌版 2026-11-30 起 ✕ 为独立热区）。
+        expect(hitBoxes(), '面板钮也入框').toHaveLength(menuButtons.length + rankPanelLayout(false).buttons.length);
     });
 
     it('设置 Debug 打开后，菜单与设置页都画出安全区标定线', () => {
