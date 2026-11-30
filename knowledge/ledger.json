@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 234,
+  "nextId": 236,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -3920,6 +3920,40 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-234",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-image.md",
+      "category": "工具链图像",
+      "title": "N/C 档位错配的终盘：优先补一个盘内不存在的远族色升档，⛔ 裁 N 降档",
+      "contentHash": "464580bec861fb17798da9afff98ae46152c5a9d102d550052313e76a03a42f1",
+      "sourceTask": "WXG-T-1136",
+      "addedDate": "2026-11-30",
+      "lastAccess": "2026-11-30",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-235",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-image.md",
+      "category": "工具链图像",
+      "title": "大盘拆色按物理分区整片双色，⛔ 细条纹/棋盘",
+      "contentHash": "e19f8ae8ad833308ba3bdde4be1c57f9170b6009e0a0f118a2dae4198e6371e2",
+      "sourceTask": "WXG-T-1136",
+      "addedDate": "2026-11-30",
+      "lastAccess": "2026-11-30",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6269,6 +6303,26 @@
         "K-231",
         "K-232",
         "K-233"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-11-30",
+      "taskId": "WXG-T-1136",
+      "kind": "added",
+      "ids": [
+        "K-234",
+        "K-235"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-11-30",
+      "taskId": "WXG-T-1136",
+      "kind": "updated",
+      "ids": [
+        "K-234",
+        "K-235"
       ],
       "note": null
     }

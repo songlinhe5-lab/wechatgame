@@ -1,0 +1,28 @@
+A13 P06 宇航员 · Token Plan 生产记录（WXG-T-1136 续，2026-11-30，终版 commit 79a4349e）
+
+目标档：难档 T2（base 32–38 · C 9–12 · N 400–560 · adj≥75 · isl≤5%）。
+终版：studio-full-response-v3f4-max-34-c9.json（board a13p06-v3f4，34²，
+N488 C9 adj77.4 isl2.87 maxShare36.7 F0 cleared importable）。
+
+调用 3 张（seed 台账：s236 / s242 / s247，qwen-image-3.0-pro 2048×2048）：
+- v1（s236）：盘出 N469 C7 adj79.3 isl8.19（blue36.5 orange28.9 silver14.6
+  black12.0 cream5.7 gold2.6 red2.1），isl 超难档 5% 门、档位 C7 属中档而 N469
+  超 [250,380]。
+- v2（s242）：Prompt 收紧增密（背包/双靴/腰带杠/胸前面板等），仍未收敛到位。
+- v3（s247）：第三构图（侧向挥手机、双腿前后错开、大氧气罐、头盔大面罩）。
+  studio a13p06-v3 34²：N488 C8，blue 36.5% 独大。
+  内存精修 3 轮（恒等重渲法）→ v3f3：N488 C8 adj83.1 isl2.83 max30.3 F0
+  无近色对，但剩 6 处碎点、天蓝 1.8%<2%，且 C8 中档与 N488 档位错配。
+- v3f4（升档修复）：① 胸前面板 rows24–26 cols15–20 橙 → 翠绿 #3FBF6B 21 颗
+  （选绿不选红：盘内原无绿不被 kmeans 并，红与橙 ΔE 近）；② 面罩深蓝
+  rows6–7 cols13–14 → 天蓝增密。palette 扩到 16 槽后渲染上盘。
+  studio 保持 C9：N488 C9（blue25.9 orange21.5 silver17.0 black13.7 cream10.2
+  gold5.9 red5.3 green4.3 sky2.7）adj77.4 isl2.87 F0 cleared importable，
+  难档全部门禁落位。
+
+教训：
+- N/C 档位错配 → 补一个盘内不存在的远族色升档，优于裁 N 降档（裁 22% 珠面伤剪影）；
+- 同族色对补色会被 studio kmeans 并掉（P05 红被并的教训在 P06 应用：直接选绿）；
+- <2% 副色在有语义部位（面罩）整块增密而非撒点。
+参数口径：palette=16&colors=9&colorsmode=error&cellmode=mode&smooth=0&swaps=0
+&noframe=1&notrim=1&mis=max&draft=1

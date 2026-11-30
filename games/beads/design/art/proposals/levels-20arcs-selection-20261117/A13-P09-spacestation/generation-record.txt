@@ -1,0 +1,39 @@
+A13 P09 空间站（Boss）· Token Plan 生产记录（WXG-T-1136 续，2026-11-30，终版 commit 79a4349e）
+
+目标档：超难档 T3 Boss（base 38–44 · C 13–16 · N 600–850 · boardFill≥0.44 ·
+adj≥72 · isl≤5%）。
+终版：studio-full-response-v4f1-max-40-c13.json（board a13p09-v4f1，40²，
+N813 C13 adj83.7 isl4.31 max24.0 minDE21.6 F0 cleared importable）。
+
+调用 3 张（seed 台账：s239 / s245 / s249，qwen-image-3.0-pro 2048×2048）：
+- v1（s239）/ v2（s245）：结构迭代，色数不足档。
+- v3（s249）：十字构型（中央舱体 + 左右太阳能翼 + 顶部天线 + 底部桁架）。
+  studio a13p09-v3 40²：N897 C8 adj85.6 isl5.35 max50.6（深蓝独大）F11——
+  isl 超门、C8 距 13–16 档差 5 色、N 超上限。
+  内存精修 3 轮（注入红/粉特征色 + 碎块同化）失败：studio kmeans 把新色并回
+  近色（仍 C8），且并色过程反造新碎点（isl 3.6–5.0）。
+
+v4 拆盘（确定性转换 + 内存 selfcheck 迭代，脚本 temp/p09_recolor.py）：
+1. 橄榄绿'7' → 银灰'8'（ΔE36 远族，studio 未并）；
+2. 太阳能翼双色拆分（深蓝#1F5FA8 / 天蓝#3D7BF5，ΔE33）：
+   - 竖条纹版（ci%2）→ 上盘实测 adj 62.5 ❌
+   - 2×2 块棋盘版 → 上盘实测 adj 61.9 ❌
+   - **左翼整片深蓝、右翼整片天蓝 → 内存自检 adj 83.7 ✓**
+   （colorAdjacency 按 4 邻域同色率：条纹/棋盘把横向邻接对全变异色对，
+     adj 结构性砍掉 ~20pp，与色数碎点无关）
+3. 裁两翼外圈各 2 列（rows7–27 的 cols2,3,36,37）：N889→813 落 T3 [600,850]；
+4. 特征模块整块矩形注入（勿逐格点缀）：天线金黄 rows1–6（41）、舱体丁香紫
+   rows9–11×cols16–21（18）、警示红 rows13–15×cols18–23（18）、对接粉
+   rows20–22×cols15–20（18）、舱门橙 rows23–25×cols19–24（18）、薄荷窗
+   rows14–18×cols15–17 原有 24 → C13 全色 ≥2.2%。
+5. v4f1 一次上盘：studio 返回与内存预校验读数**完全一致**
+   （N813 C13 adj83.7 isl4.31 comps1 F0，shares 逐色吻合）。
+
+教训：
+- 大盘拆色按物理分区整片双色，⛔ 细条纹/棋盘；
+- 精修版 studio 重盘会漂移长新碎点 → 先内存自检（同色 4 邻接率/碎点/连通块）
+  收敛到全门禁达标再一次上盘（承 A11「一次收」纪律）；
+- 裁 N 优先裁部件外圈整列，勿散点挖洞；
+- 难/超档 minDE21.6 允许（ΔE<28 近色禁令仅 T0–T1）。
+参数口径：palette=16&colors=13&colorsmode=error&cellmode=mode&smooth=0
+&swaps=0&noframe=1&notrim=1&mis=max&draft=1
