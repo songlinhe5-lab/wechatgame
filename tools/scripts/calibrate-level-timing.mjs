@@ -102,6 +102,30 @@ function collect8Components(rows, targetRows = null) {
     return sizes;
 }
 
+const BRAND_PALETTE_CACHE = new Map();
+
+function resolveLevelPalette(raw, globalPalette) {
+    if (Array.isArray(raw.palette)) return raw.palette;
+    if (typeof raw.palette === 'string' && Array.isArray(raw.paletteCodes)) {
+        let codeMap = BRAND_PALETTE_CACHE.get(raw.palette);
+        if (!codeMap) {
+            codeMap = new Map();
+            const specPath = join(ROOT, 'games/beads/design/art/specs', `${raw.palette}.json`);
+            if (existsSync(specPath)) {
+                const spec = JSON.parse(readFileSync(specPath, 'utf8'));
+                const codes = spec.codes ?? [];
+                const colors = spec.palette ?? [];
+                for (let i = 0; i < codes.length; i++) {
+                    if (colors[i]) codeMap.set(codes[i], colors[i]);
+                }
+            }
+            BRAND_PALETTE_CACHE.set(raw.palette, codeMap);
+        }
+        return raw.paletteCodes.map((code) => codeMap.get(code) ?? '#888888');
+    }
+    return globalPalette;
+}
+
 function computeLevelMetrics(uid, raw, globalPalette, chapterMap) {
     const pat = raw.pattern ?? [];
     const rows = pat.length;
@@ -145,7 +169,7 @@ function computeLevelMetrics(uid, raw, globalPalette, chapterMap) {
     const adjRate = adjTot > 0 ? adjSame / adjTot : 0;
 
     // 计算本关实配颜色之间的最小感知色距 ΔE
-    const pal = raw.palette ?? globalPalette;
+    const pal = resolveLevelPalette(raw, globalPalette);
     const labs = [];
     for (const ch of counts.keys()) {
         const idx = COLOR_ALPHABET.indexOf(ch);

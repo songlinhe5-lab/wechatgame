@@ -677,7 +677,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "61ea77acfa6ef7d2bbf1028186289001e647ebac859825296b530816c0ed0c33",
+      "sha256": "ec12e92a1cf2b7983ccf86842a6ef8d88dfc4a50469fce092581a2c24ab74556",
       "tier": "normal",
       "sections": [
         {
@@ -26171,6 +26171,156 @@
             "rgba",
             "png",
             "g42"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/A11-乐之声-通关攻略.md",
+      "tokens": 2703,
+      "lines": 89,
+      "sha256": "a3dea0ec31bb1b1b2ad82f2b3660a775b5d4e1742686f6ac42f13d7986b89886",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§A11 乐之声 · 通关攻略",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 90,
+          "tokens": 2693,
+          "summary": "适用版本 contentVersion 108（singles L00102–L00110）。乱豆机制：盘面上一部分豆被",
+          "keywords": [
+            "A11",
+            "contentVersion",
+            "singles",
+            "L00102",
+            "L00110",
+            "乐之声"
+          ]
+        },
+        {
+          "anchor": "§0 章节总览",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 23,
+          "tokens": 313,
+          "summary": "1 吉他 22×22 4 179 76s 25 ★",
+          "keywords": [
+            "章节总览"
+          ]
+        },
+        {
+          "anchor": "§1 吉他 ★",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 29,
+          "tokens": 195,
+          "summary": "乱豆分布：三个对调圈——焦糖 ⇄ 正红（下中琴体大区，49 粒）、炭黑 ⇄ 焦糖（中部琴颈带，37 粒）、正红 ⇄ 炭黑",
+          "keywords": [
+            "吉他"
+          ]
+        },
+        {
+          "anchor": "§2 钢琴 ★",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 193,
+          "summary": "乱豆分布：三色循环圈——焦糖 ⇄ 明黄（中部琴体↔掀盖互换，49 粒）、明黄 ⇄ 玫红（下中，47 粒）、玫红 ⇄ 焦糖",
+          "keywords": [
+            "钢琴"
+          ]
+        },
+        {
+          "anchor": "§3 木琴 ★★",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 172,
+          "summary": "乱豆分布：翠绿 ⇄ 炭黑（中部音板区，54 粒）、炭黑 ⇄ 焦糖（上中木框，49 粒）、正红 ⇄ 翠绿（上中音板，32 ",
+          "keywords": [
+            "木琴"
+          ]
+        },
+        {
+          "anchor": "§4 竖琴 ★★★",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 47,
+          "tokens": 223,
+          "summary": "乱豆分布：深海蓝 ⇄ 炭黑（中部框内大区，92 粒本章最大单区）、奶油白 ⇄ 炭黑（下中底座，38 粒）、炭黑 ⇄ 焦糖",
+          "keywords": [
+            "竖琴"
+          ]
+        },
+        {
+          "anchor": "§5 手风琴 ★★★",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 53,
+          "tokens": 205,
+          "summary": "乱豆分布：集中在风箱褶条——炭黑 ⇄ 天蓝（63 粒）、天蓝 ⇄ 明黄（63 粒）都在中中风箱区；琴盒侧 炭黑 ⇄ 正红",
+          "keywords": [
+            "手风琴"
+          ]
+        },
+        {
+          "anchor": "§6 康加鼓 ★★★",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 202,
+          "summary": "乱豆分布：正红 ⇄ 翠绿（中右↔中中，两只鼓筒身几乎整体对调，68 粒）、深可可 ⇄ 正红（中左底托，63 粒）、翠绿 ",
+          "keywords": [
+            "康加鼓"
+          ]
+        },
+        {
+          "anchor": "§7 口琴 ★★★★",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 65,
+          "tokens": 257,
+          "summary": "乱豆分布：奶油白 ⇄ 银灰（中中盖板/端塞，88 粒）、明黄 ⇄ 奶油白（上中，73 粒）、翠绿 ⇄ 明黄（中中格区，6",
+          "keywords": [
+            "口琴"
+          ]
+        },
+        {
+          "anchor": "§8 排箫 ★★★★",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 71,
+          "tokens": 220,
+          "summary": "乱豆分布：薄荷青 ⇄ 炭黑（下中底衬区，61 粒）、深可可 ⇄ 天蓝（上右绑带区，59 粒）、薄荷青 ⇄ 深可可（下中，",
+          "keywords": [
+            "排箫"
+          ]
+        },
+        {
+          "anchor": "§9 管风琴（Boss）★★★★★",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 77,
+          "tokens": 276,
+          "summary": "乱豆分布：深海蓝 ⇄ 炭黑（下中台阶区，95 粒全章最大）、深可可 ⇄ 焦糖（下中木箱，64 粒）、炭黑 ⇄ 焦糖（下中",
+          "keywords": [
+            "Boss",
+            "管风琴"
+          ]
+        },
+        {
+          "anchor": "§附：本章近色陷阱总表",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 90,
+          "tokens": 246,
+          "summary": "深海蓝 #1F5FA8 / 天蓝 #3D7BF5 竖琴、手风琴、管风琴 深=海、亮=天",
+          "keywords": [
+            "F5FA8",
+            "D7BF5",
+            "本章近色陷阱",
+            "总表"
           ]
         }
       ]
@@ -128226,6 +128376,76 @@
             "PASS",
             "A11Y",
             "的剩余条件"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/qa/level-flow-calibration-report-20261130.md",
+      "tokens": 4124,
+      "lines": 144,
+      "sha256": "01fa134c29c670213797eed1df68d3a5bc47d5beea9f52e55de1143d9f9d18a4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 145,
+          "tokens": 4100,
+          "summary": "基于全库 108 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
+          "keywords": [
+            "A01",
+            "t_act",
+            "JSON",
+            "关卡心流难度",
+            "倒计时校准报",
+            "只读体检"
+          ]
+        },
+        {
+          "anchor": "§1 A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 22,
+          "tokens": 226,
+          "summary": "拟合权重：dec0=0.35, dec1=0.18, exec=0.525, zoom=0.004",
+          "keywords": [
+            "T2 ≈ t_act",
+            "A01",
+            "t_act",
+            "dec0",
+            "dec1",
+            "exec"
+          ]
+        },
+        {
+          "anchor": "§2 全部新口径关（99 关）门禁体检命中统计",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 32,
+          "tokens": 125,
+          "summary": "珠数 N 越出建议区间（防倒挂）：24 / 99 关",
+          "keywords": [
+            "全部新口径关",
+            "门禁体检命中",
+            "统计"
+          ]
+        },
+        {
+          "anchor": "§3 全库 108 关现行 vs 新建议倒计时对照",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 145,
+          "tokens": 3662,
+          "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 18.4/0.0% ",
+          "keywords": [
+            "L00001",
+            "mandala",
+            "studio",
+            "f57f",
+            "全库",
+            "关现行"
           ]
         }
       ]
