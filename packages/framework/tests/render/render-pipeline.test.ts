@@ -65,6 +65,7 @@ describe('RenderPipeline & Renderer Conformance', () => {
     };
 
     const pipeline = new RenderPipeline({ target, passes: [p1, p2] });
+    expect(pipeline.target).toBe(target);
     const builder = new RenderModelBuilder(750, 1334);
     builder.begin();
     const model = builder.end();
@@ -88,8 +89,8 @@ describe('RenderPipeline & Renderer Conformance', () => {
     const vp = new Viewport(750, 1334);
     vp.resize(375, 667);
 
-    const canvasRenderer: Renderer = new Canvas2DRenderer(stubCanvas2D(), vp);
-    const cocosRenderer: Renderer = new CocosRenderModelRenderer(
+    const canvasRenderer = new Canvas2DRenderer(stubCanvas2D(), vp);
+    const cocosRenderer = new CocosRenderModelRenderer(
       {
         clear: () => {},
         fillColor: { r: 0, g: 0, b: 0, a: 255 },
@@ -107,6 +108,19 @@ describe('RenderPipeline & Renderer Conformance', () => {
       createColorFactory((r, g, b, a) => ({ r, g, b, a })),
       vp,
     );
+
+    expect(canvasRenderer.capabilities).toEqual({
+      backend: 'canvas2d',
+      supportsClip: true,
+      supportsBlitFx: true,
+      supportsScopedContainers: true,
+    });
+    expect(cocosRenderer.capabilities).toEqual({
+      backend: 'cocos',
+      supportsClip: true,
+      supportsBlitFx: true,
+      supportsScopedContainers: true,
+    });
 
     const builder = new RenderModelBuilder(750, 1334);
     builder.begin();

@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   DouyinMiniGameDriver,
   MiniGamePlatform,
+  WeappPlatform,
   WechatMiniGameDriver,
   detectPlatform,
+  subpackageNamesOf,
 } from '../../src/platform/index.js';
 import type { WxApi } from '../../src/platform/minigame/drivers/wechat.js';
 import type { TtApi } from '../../src/platform/minigame/drivers/douyin.js';
@@ -145,5 +147,63 @@ describe('MiniGame drivers & MiniGamePlatform', () => {
 
     const lifecycle = platform.createLifecyclePort();
     expect(lifecycle.getLaunchQuery()).toEqual({ studio: 'http://localhost:8787', carrier: 'on' });
+  });
+
+  it('wires WeappPlatform rewarded-ad lifecycle and subpackageNamesOf deduplication', async () => {
+    let closeCb: ((res: { isEnded: boolean }) => void) | undefined;
+    let createOpts: { adUnitId?: string } | undefined;
+    const wx = makeMockWx();
+    wx.createRewardedVideoAd = (opts) => {
+      createOpts = opts;
+      return {
+        load: () => Promise.resolve(),
+        show: () => Promise.resolve(),
+        onLoad: () => {},
+        offLoad: () => {},
+        onError: () => {},
+        offError: () => {},
+        onClose: (cb) => {
+          closeCb = cb;
+        },
+        offClose: () => {},
+        destroy: vi.fn(),
+      };
+    };
+
+    const weapp = new WeappPlatform(wx, { adUnitId: 'adunit-xyz' });
+    const ad = weapp.createRewardedAdProvider();
+    expect(createOpts).toEqual({ adUnitId: 'adunit-xyz' });
+    expect(ad.isReady()).toBe(false);
+
+    const onError = vi.fn();
+    const onRewarded = vi.fn();
+    const onClose = vi.fn();
+    ad.onError(onError);
+    ad.onRewarded(onRewarded);
+    ad.onClose(onClose);
+
+    // Calling show() before load completes emits error and does not reward
+    ad.show();
+    expect(onError).toHaveBeenCalledTimes(1);
+
+    ad.load('fail-continue');
+    await Promise.resolve();
+    expect(ad.isReady()).toBe(true);
+
+    ad.show();
+    closeCb?.({ isEnded: true });
+    expect(onRewarded).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledWith({ reason: 'completed' });
+    expect(ad.isReady()).toBe(false);
+
+    ad.destroy();
+
+    expect(
+      subpackageNamesOf({
+        bgm: { durationMs: 1000, assetFile: 'subpackages/audio/bgm.mp3' },
+        sfx: { durationMs: 200, assetFile: 'subpackages/audio/sfx.mp3' },
+        vo: { durationMs: 300, assetFile: 'subpackages/voice/hi.mp3' },
+      }),
+    ).toEqual(['audio', 'voice']);
   });
 });

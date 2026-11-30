@@ -22,6 +22,10 @@ export class RenderPipeline implements Renderer {
     }
   }
 
+  get target(): Renderer {
+    return this._target;
+  }
+
   get passCount(): number {
     return this._passes.length;
   }

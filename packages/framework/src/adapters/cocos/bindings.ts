@@ -39,6 +39,7 @@ import {
 } from 'cc';
 
 import { App } from '../../compose/app.js';
+import type { RenderPass } from '../../contracts/render.js';
 import type { Game } from '../../core/game/game.js';
 import type { PlatformConfig } from '../../core/ports/index.js';
 import {
@@ -49,6 +50,7 @@ import {
   type AppPlugin,
 } from '../../core/diagnostics/index.js';
 import type { Platform } from '../../platform/platform.js';
+import { RenderPipeline } from '../../render/render-pipeline.js';
 import { CocosRenderModelRenderer, createColorFactory } from './cocos-renderer.js';
 import type { CocosBlitCarrierLike, CocosClipHostLike } from './cocos-renderer.js';
 import { createEngineHostEnv, type EngineHostEnv } from './host-env.js';
@@ -261,15 +263,6 @@ export class Bootstrap extends Component {
       // `[WXG-T-280]` 宽恒定版式（菜单链式底锚需要真全屏高）；逐游戏声明，默认关。
       dynamicHeight: this.useDynamicHeight(),
     });
-
-    app.onRender = (model) => {
-      const renderer = this._renderer;
-      if (!renderer) return;
-      // `[WXG-T-1111]` 分段探针只在有人读绘制成本时开；⛔ release 零计时开销。
-      renderer.measureBreakdown = app.drawCostWanted;
-      renderer.draw(model);
-      if (app.drawCostWanted) app.reportDrawBreakdown(renderer.lastBreakdown);
-    };
 
     this._app = app;
     // `[WXG-T-1113]` 引擎渲染段探针：按 `drawCostWanted` 门控，release 一次时钟都不读；
@@ -624,6 +617,19 @@ export class Bootstrap extends Component {
         clock: () => this._app?.platform.now() ?? 0,
       },
     );
+    const renderer = this._renderer;
+    const app = this._app;
+    const drawCostPass: RenderPass = {
+      id: 'cocos-draw-cost-probe',
+      beforeDraw() {
+        // `[WXG-T-1111]` 分段探针只在有人读绘制成本时开；⛔ release 零计时开销。
+        renderer.measureBreakdown = app.drawCostWanted;
+      },
+      afterDraw() {
+        if (app.drawCostWanted) app.reportDrawBreakdown(renderer.lastBreakdown);
+      },
+    };
+    app.setRenderer(new RenderPipeline({ target: renderer, passes: [drawCostPass] }));
   }
 
   /**

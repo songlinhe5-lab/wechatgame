@@ -24,7 +24,14 @@
  * (breakout, every unwired scene) are byte-identical to before.
  */
 
-import type { BlitCommand, DrawCommand, RenderModel, Renderer, UiSegment } from '../../contracts/render.js';
+import type {
+  BlitCommand,
+  DrawCommand,
+  RenderBackendCapabilities,
+  RenderModel,
+  Renderer,
+  UiSegment,
+} from '../../contracts/render.js';
 import type { Viewport } from '../../core/render/viewport.js';
 import type { DrawCostBreakdown } from '../../core/performance/performance.js';
 
@@ -360,6 +367,12 @@ export interface CocosTransformHostLike {
 const FALLBACK_CHAR_WIDTH_RATIO = 0.55;
 
 export class CocosRenderModelRenderer implements Renderer {
+  readonly capabilities: RenderBackendCapabilities = Object.freeze({
+    backend: 'cocos',
+    supportsClip: true,
+    supportsBlitFx: true,
+    supportsScopedContainers: true,
+  });
   private readonly _centered: boolean;
   private readonly _transformHost: CocosTransformHostLike | undefined;
   private readonly _blitCarrier: CocosBlitCarrierLike | undefined;
