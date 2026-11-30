@@ -239,10 +239,20 @@ export const ARCS: readonly ArcEntry[] = [
       ],
     ],
   },
+  {
+    id: "A19",
+    title: "东方雅集",
+    levelRefs: [
+      [
+        172,
+        180,
+      ],
+    ],
+  },
 ];
 
 /** 本版开放的大关数 = `open:true` 前缀长度（生成派生；真源 = manifest.chapters[].open）。 */
-export const ARC_OPEN_MAX = 19;
+export const ARC_OPEN_MAX = 20;
 
 /** 本版实际投放的大关。长度 = {@link ARC_OPEN_MAX}。 */
 export const OPEN_ARCS: readonly ArcEntry[] = ARCS.slice(0, ARC_OPEN_MAX);
