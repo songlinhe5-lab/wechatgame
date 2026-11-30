@@ -1,0 +1,848 @@
+{
+  "taskId": "未登记（待用户分配 WXG-T 号）",
+  "status": "草案 · 待用户确认 · 不入库 · 不生图 · 不入关",
+  "note": "A21–A30 按物件类型或场景类型定义（2026-11-30 用户裁定：不再按流行趋势选题，改为便于 9 关同类展开的主题）。每关 9 图案同属一类物件或场景，P9 为 BOSS。题材域与 A01–A20 不重复。前一版流行趋势稿（露营趣、奶茶屋、竖屏短剧、漫剧分镜、盲盒驾到、赛博潮玩、夹娃娃等）已作废，其 trend 数据一并移除。 2026-11-30 第二次调整：树木园、自然地貌、街角小景因单关轮廓相近、难以拆出 9 个可辨小关，已替换为帽子架（A27）、天气图标（A28）、城市标志（A29）；A25 的毛线帽移出，改为雨靴。 2026-11-30 第三次调整：天气图标（A28）改为符号徽章（图标符号），九种图标轮廓各不相同。 2026-11-30 第四次调整：中等风险五关（A23 锅碗瓢盆、A24 工具箱、A25 穿搭衣柜、A26 数码小物、A30 牧场动物）整关换主题，改为冰雪场景（A23）、饮品（A24）、医疗用品（A25）、运动器材（A26）、实验用品（A30）。",
+  "paletteRef": "games/beads/design/art/specs/art-bible.md §3.2（十色珠板）；母版风格见 series-spec.md §1–§2（G1–G13）",
+  "arcs": [
+    {
+      "arcId": "A21",
+      "title": "蔬菜篮",
+      "domain": "蔬菜",
+      "overview": "胡萝卜·西红柿·茄子·白萝卜·洋葱·土豆·豌豆荚·蘑菇·蔬菜篮",
+      "rationale": "蔬菜是最常见的日常物件，果实与叶片形态各异（长条、圆球、弯弓、团块），剪影辨识度高，适合作为新池的开篇。",
+      "beadFit": "适合（叶块须 ≥3×3 格）",
+      "boundary": "不含玉米、南瓜（A16 农庄）；不含白菜（A20 翡翠白菜）。",
+      "ipSafety": "通用蔬菜，无 IP 指向。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "胡萝卜",
+          "desc": "橙色锥形胡萝卜，顶部一簇绿叶块（每块 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "西红柿",
+          "desc": "红色圆润番茄，顶部一片绿色萼片块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "茄子",
+          "desc": "紫色弯长茄身，顶部一簇绿色萼帽",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "白萝卜",
+          "desc": "圆润奶油白萝卜，顶部淡粉肩部，三片翠绿宽叶，底部深可可棕短尾根（与胡萝卜橙色、洋葱黄色区分）",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "洋葱",
+          "desc": "金黄洋葱球，底部一小块根，顶部一截葱尾块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "土豆",
+          "desc": "棕色椭圆土豆，表面三个深色芽眼块（每个 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "豌豆荚",
+          "desc": "饱满长豆荚，荚内三颗圆豆块（每颗 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "蘑菇",
+          "desc": "伞形蘑菇，菌盖 ≥3 格高，菌柄宽 ≥3 格",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "蔬菜篮",
+          "desc": "竹编篮内堆满胡萝卜、番茄与青椒块，篮沿一圈棕色",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A22",
+      "title": "主食料理",
+      "domain": "主食料理",
+      "overview": "饺子·包子·披萨·汉堡·寿司·拉面碗·炸鸡腿·三明治·主食拼盘",
+      "rationale": "主食料理是正餐场景的常见物件，轮廓分明（半月、圆鼓、三角、层叠），且色块对比强，适合拼豆的大色块表现。",
+      "beadFit": "适合（海苔、面条须改为块面）",
+      "boundary": "只取正餐主食，不含甜点（A06）与鲜果（A07）。",
+      "ipSafety": "通用料理，无 IP 指向。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "饺子",
+          "desc": "三只半月形饺子并排，每只边缘一排压花块（≥3 格宽）",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "包子",
+          "desc": "圆鼓包子带褶顶，底下一块蒸笼纸托",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "披萨",
+          "desc": "三角披萨块，芝士层奶白色，表面三颗红色圆块（每颗 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "汉堡",
+          "desc": "三层汉堡：面包顶、菜层、肉饼，层层各 ≥3 格高",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "寿司",
+          "desc": "两件长方寿司：米饭奶白块，顶部一条橙色三文鱼块，海苔为深色整块",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "拉面碗",
+          "desc": "大碗装面，面条为一整片浅黄块，顶上一块叉烧与一段葱块",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "炸鸡腿",
+          "desc": "金黄炸鸡腿，骨柄奶白块，骨柄宽 ≥3 格",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "三明治",
+          "desc": "三角三明治，三层面包夹一层生菜块，切面一条色带",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "主食拼盘",
+          "desc": "木盘上摆饺子、汉堡、披萨三件小食，三者相接成单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A23",
+      "title": "冰雪小镇",
+      "domain": "冰雪场景",
+      "overview": "雪人·冰屋·雪橇·雪板·雪山·雪球堆·冰块·火炉·冰雪小镇",
+      "rationale": "冰雪场景的物件以圆球、圆顶、方块、山形为主，白蓝配色的块面关系清楚，适合做成一组同调的冬季小景。",
+      "beadFit": "适合（雪橇与雪板改为宽板，无细杆；白色主体靠湖蓝阴影分界，需目测）",
+      "boundary": "不含雪花（细枝状，易退化为细线）、企鹅（A04 飞羽集）、圣诞树（A10 节庆宴）；冰屋只作单件雪屋造型，不做城堡（A09）。",
+      "ipSafety": "通用冬季场景，无 IP 指向。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "雪人",
+          "desc": "三层雪球叠成的雪人，胡萝卜鼻块（≥3×3 格），颈间一条红色围巾块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "冰屋",
+          "desc": "圆顶雪屋，外壁奶白块，门洞为湖蓝深色块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "雪橇",
+          "desc": "木雪橇，车身为一整块宽板（宽 ≥3 格），前端微微上翘",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "雪板",
+          "desc": "两块并排的宽雪板（每块宽 ≥3 格），板头上翘，板面一条色带",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "雪山",
+          "desc": "两座大三角雪山，山顶奶白块与岩色块分界（湖蓝阴影）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "雪球堆",
+          "desc": "三颗雪球堆成三角，雪球之间相接（每颗 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "冰块",
+          "desc": "一块立方冰块，三个面分三色（湖蓝、浅湖蓝、奶白）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "火炉",
+          "desc": "方形铁炉，炉口一簇火焰块（≥3×3 格），炉脚深棕块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "冰雪小镇",
+          "desc": "冰屋、雪人与雪山相接，底部一条雪地色带成单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A24",
+      "title": "饮品小铺",
+      "domain": "饮品",
+      "overview": "可乐罐·啤酒杯·果汁杯·汽水瓶·酸奶瓶·椰子·奶昔杯·保温杯·饮品架",
+      "rationale": "饮品容器形态清楚（罐、杯、瓶、椰壳），每件的颜色与液体块面都能各自成形，适合做成一组夏日饮品系列。",
+      "beadFit": "适合（泡沫与奶昔的奶白需靠湖蓝或柠黄分界；不做吸管）",
+      "boundary": "不含茶壶、茶杯（A19、A18 已用）；不含吸管与细把手（G4）。",
+      "ipSafety": "通用饮品容器，不借任何品牌包装或标识。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "可乐罐",
+          "desc": "圆柱罐身玫红色，罐顶一圈湖蓝拉环块（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "啤酒杯",
+          "desc": "厚玻璃杯，杯内金黄酒体，杯顶一圈奶白泡沫块（≥3 格高）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "果汁杯",
+          "desc": "矮玻璃杯，橙色果汁块，杯沿一片柠黄切片（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "汽水瓶",
+          "desc": "圆肚汽水瓶，瓶身草绿，瓶颈一段深棕瓶盖（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "酸奶瓶",
+          "desc": "圆肚酸奶瓶，瓶身奶白，宽盖为湖蓝块（≥3 格高）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "椰子",
+          "desc": "棕壳椰子，顶部切口一圈奶白果肉块（≥3 格宽）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "奶昔杯",
+          "desc": "圆肚杯，杯身玫红，杯顶一圈奶白奶油块（≥3 格高）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "保温杯",
+          "desc": "直筒保温杯，杯身湖蓝，杯盖柠黄块（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "饮品架",
+          "desc": "三杯（果汁、啤酒、可乐罐）并排立在木托盘上，单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A25",
+      "title": "医药箱",
+      "domain": "医疗用品",
+      "overview": "药瓶·胶囊·创可贴·口罩·药膏管·绷带卷·洗手液·红十字药箱·急救包",
+      "rationale": "医疗用品多为规整的瓶、盒、卷与包装，块面清楚，颜色上以白、蓝、玫红形成干净的系列感。",
+      "beadFit": "适合（器械类细长件已剔除，口罩耳带改为两侧色块）",
+      "boundary": "不含注射器、听诊器、体温计等细长器械（G4 风险）；十字仅作通用医疗标识，不做品牌标识或药品包装。",
+      "ipSafety": "通用医疗器物，不借任何药品品牌或标识。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "药瓶",
+          "desc": "棕色圆肚药瓶，奶白瓶盖块（宽 ≥3 格），瓶身一块奶白标签块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "胶囊",
+          "desc": "斜放双色胶囊，一半柠黄、一半玫红，两端圆润",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "创可贴",
+          "desc": "奶白长方创可贴，中间一块米色吸垫（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "口罩",
+          "desc": "方形口罩，三段折褶色条（每条宽 ≥2 格），两侧耳带以色块代替",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "药膏管",
+          "desc": "竖放软管，管身湖蓝，管头折口为深色块，管尾翘起",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "绷带卷",
+          "desc": "绷带卷正面为圆环，外圈奶白，中心孔为深色块（≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "洗手液",
+          "desc": "方瓶身草绿，泵头深色块（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "红十字药箱",
+          "desc": "奶白箱体居中，玫红十字块（臂宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "急救包",
+          "desc": "药箱、药瓶与绷带卷相接，单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A26",
+      "title": "运动器材",
+      "domain": "运动器材",
+      "overview": "哑铃·滑板·护膝·拳击手套·哨子·乒乓拍·跑鞋·铁饼·器材架",
+      "rationale": "运动器材的外形以块面、圆盘与护具为主，轮廓扎实，与拼豆的硬边大色块匹配。",
+      "beadFit": "适合（不含球类与网状拍面，哨子、拍柄宽 ≥3 格）",
+      "boundary": "不含球类（皮球见 A17 运动玩具）；不含羽毛球拍、网球拍等网格细线。",
+      "ipSafety": "通用运动器材，不借任何品牌或运动员 IP。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "哑铃",
+          "desc": "两端炭黑圆盘（直径 ≥5 格），中间一根宽 ≥3 格的杠",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "滑板",
+          "desc": "木色板面横放，两端上翘，两颗轮子块（每颗 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "护膝",
+          "desc": "两只圆角护膝块，中间一圈魔术贴色带（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "拳击手套",
+          "desc": "大拳击手套，玫红拳身，腕带为奶白块（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "哨子",
+          "desc": "哨身为块面（宽 ≥3 格），哨口一条深棕块，挂绳省略",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "乒乓拍",
+          "desc": "圆拍面（直径 ≥6 格）配粗柄（柄宽 ≥3 格），拍面玫红",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "跑鞋",
+          "desc": "低帮跑鞋，鞋身活力橙，奶白厚底（≥2 格高）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "铁饼",
+          "desc": "椭圆铁饼斜放，盘面中间一块深色（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "器材架",
+          "desc": "哑铃、拳击手套、滑板排成一列，相接成单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A27",
+      "title": "帽子架",
+      "domain": "帽子",
+      "overview": "礼帽·草帽·贝雷帽·厨师帽·安全帽·尖顶帽·渔夫帽·皇冠·帽架",
+      "rationale": "帽子按帽顶与帽檐的组合区分，九种轮廓各不相同（高圆、宽平、扁圆、高褶、半球、尖顶、低圆、尖齿），小关之间剪影差异大，适合做成清楚可辨的系列。",
+      "beadFit": "适合（尖顶帽与皇冠尖齿须 ≥3 格）",
+      "boundary": "帽子独立成类，不含鞋袜、衣物等其他服饰，不含头戴耳机与圣诞帽（A10）。",
+      "ipSafety": "通用帽型，无 IP 指向；皇冠为通用造型，不借特定角色王冠。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "礼帽",
+          "desc": "高圆顶礼帽，帽顶高 ≥5 格，宽平帽檐，帽身一圈深色帽带块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "草帽",
+          "desc": "宽平檐草帽，帽顶扁圆，帽带一圈亮色块（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "贝雷帽",
+          "desc": "扁圆贝雷帽，帽身略歪，顶端一颗绒球块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "厨师帽",
+          "desc": "高褶厨师帽，帽身三层高圆块，底部一圈深棕箍",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "安全帽",
+          "desc": "半球安全帽配前方短檐，帽身亮黄块，中间一条色带（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "尖顶帽",
+          "desc": "尖顶圆檐高帽，尖顶向一侧弯，檐宽 ≥3 格",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "渔夫帽",
+          "desc": "低圆帽身配一圈短檐，帽身一圈色带",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "皇冠",
+          "desc": "五尖齿皇冠，中间尖齿顶一颗宝石块（尖齿宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "帽架",
+          "desc": "立柱挂三顶帽子（礼帽、草帽、厨师帽），三者相接成单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A28",
+      "title": "符号徽章",
+      "domain": "图标符号",
+      "overview": "心形·盾牌·挂锁·铃铛·旗帜·奖杯·齿轮·灯泡·徽章组合",
+      "rationale": "通用图标的外轮廓各不相同（心、盾、锁、钟、旗、杯、齿、泡），不靠文字或细节即可辨认，九种剪影之间几乎不会混淆。",
+      "beadFit": "适合（齿轮齿、旗杆、锁梁须 ≥3 格，需目测）",
+      "boundary": "不含星星（A13）、钥匙（A18）与皇冠（A27）；不含任何品牌标识，图标均为通用造型。",
+      "ipSafety": "通用图标造型，无品牌与 IP 指向。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "心形",
+          "desc": "饱满心形，心尖朝下，中心一块高光色块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "盾牌",
+          "desc": "上平下尖盾牌，中间一道竖向色条（宽 ≥3 格），盾面分两色",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "挂锁",
+          "desc": "挂锁，锁梁为半圆弧（梁宽 ≥3 格），锁体为方块，锁孔为深色块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "铃铛",
+          "desc": "钟形铃铛，底边一圈色带（宽 ≥2 格），顶端一颗小圆扣（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "旗帜",
+          "desc": "旗杆（宽 ≥3 格）挂一面三角旗，旗面两色分区",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "奖杯",
+          "desc": "杯身碗形，两侧把手为环（宽 ≥3 格），杯下细柄与底座块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "齿轮",
+          "desc": "八齿齿轮（齿宽 ≥3 格），中心圆孔为深色块",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "灯泡",
+          "desc": "圆灯泡配方形灯口，灯口一圈深色条（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "徽章组合",
+          "desc": "盾牌居中，心形与旗帜分列两侧，底部一条色带相接成单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A29",
+      "title": "城市标志",
+      "domain": "城市标志",
+      "overview": "八角停止牌·三角警示牌·圆形禁令牌·蓝色指示牌·菱形牌·路锥·红绿灯·邮筒·十字路口",
+      "rationale": "城市标志的外轮廓各不相同（八角、三角、圆、方、菱形、锥形、高箱、圆柱），且不需要文字即可辨认，适合做成九种清楚的剪影。",
+      "beadFit": "适合（禁令斜杠须 ≥3 格，路锥反光带需目测）",
+      "boundary": "不含交通工具（A12）与建筑（A09）；标识牌一律不写字、不写数字（G9）。",
+      "ipSafety": "通用城市标志的几何形，不写字，不复制任何具体国家标准图样。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "八角停止牌",
+          "desc": "红色八角形停止牌，中间一块白色横条（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "三角警示牌",
+          "desc": "黄色正三角警示牌，中间一个深色竖条加一个圆点块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "圆形禁令牌",
+          "desc": "白底红圈禁令牌，红圈宽 ≥2 格，中间一条斜杠（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "蓝色指示牌",
+          "desc": "蓝色方形指示牌，中间一个白色方块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "菱形牌",
+          "desc": "黄色菱形牌，中间一条粗向上箭头（宽 ≥3 格）",
+          "suggestedColors": 4,
+          "legibility": "中等",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "路锥",
+          "desc": "橙红色锥形路锥，底座宽块，中部一道白色反光带（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "红绿灯",
+          "desc": "竖立灯箱，三个圆灯（每个 ≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "邮筒",
+          "desc": "圆顶红邮筒，投递口一条深色块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "十字路口",
+          "desc": "十字路口：红绿灯居中，四角各一块标志牌",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    },
+    {
+      "arcId": "A30",
+      "title": "实验器材",
+      "domain": "实验用品",
+      "overview": "烧杯·圆底烧瓶·三角瓶·量筒·漏斗·U形磁铁·电池·培养皿·实验台",
+      "rationale": "实验器皿以圆底、方底、圆柱为主，形态差异清楚，液体块面与颜色对比鲜明，适合做成一组科学小景。",
+      "beadFit": "适合（器皿改为块面，无试管等细管；液体用色块，不做透明）",
+      "boundary": "不含试管、显微镜、天平、滴管等细管与细臂器械（G4 风险）；不写化学式或文字。",
+      "ipSafety": "通用实验器材，无 IP 指向。",
+      "patterns": [
+        {
+          "id": "P1",
+          "name": "烧杯",
+          "desc": "厚底烧杯，杯身上半一块湖蓝液体块，杯口一圈奶白沿（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P2",
+          "name": "圆底烧瓶",
+          "desc": "圆肚烧瓶，颈管宽 ≥3 格，瓶内一块玫红液体",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P3",
+          "name": "三角瓶",
+          "desc": "锥形三角瓶，瓶口宽 ≥3 格，瓶内草绿液体块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P4",
+          "name": "量筒",
+          "desc": "圆柱量筒（宽 ≥5 格），深棕底座，筒内柠黄液体块",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P5",
+          "name": "漏斗",
+          "desc": "倒置漏斗，上宽下窄，漏口宽 ≥3 格，颈管为一块宽梯形",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P6",
+          "name": "U形磁铁",
+          "desc": "U形磁铁，两极分别为玫红与湖蓝块（每极 ≥3×3 格），弯臂宽 ≥3 格",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P7",
+          "name": "电池",
+          "desc": "长方电池，正极一颗小凸块，外壳柠黄，腰带深棕（宽 ≥2 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P8",
+          "name": "培养皿",
+          "desc": "圆形培养皿，皿底奶白，中央一块草绿培养块（≥3×3 格）",
+          "suggestedColors": 4,
+          "legibility": "好拼",
+          "isBoss": false
+        },
+        {
+          "id": "P9",
+          "name": "实验台",
+          "desc": "烧杯、圆底烧瓶与三角瓶排成一列，台面一条深棕色带相接成单连通",
+          "suggestedColors": 6,
+          "legibility": "中等",
+          "isBoss": true
+        }
+      ]
+    }
+  ]
+}

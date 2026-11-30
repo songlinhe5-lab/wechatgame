@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": 189,
+  "contentVersion": 207,
   "gameId": "beads",
   "description": "关卡内容管线目录化真源（P1/P2）。WXG-T-203 pre-release 重置第二批：原 demo 8 关（L00001–L00008）已按用户裁定移出，关表由 beads-studio 生成的盘逐张入关重建；uid 5 位零填充、order 从 1 只追加。字符集与色板口径见 levels-spec §2 / art-bible §3.2。",
   "paletteFile": "palette.json",
@@ -1327,6 +1327,132 @@
       "file": "singles/L00191.json",
       "pack": "main",
       "order": 189
+    },
+    {
+      "uid": "L00192",
+      "kind": "single",
+      "file": "singles/L00192.json",
+      "pack": "main",
+      "order": 190
+    },
+    {
+      "uid": "L00193",
+      "kind": "single",
+      "file": "singles/L00193.json",
+      "pack": "main",
+      "order": 191
+    },
+    {
+      "uid": "L00194",
+      "kind": "single",
+      "file": "singles/L00194.json",
+      "pack": "main",
+      "order": 192
+    },
+    {
+      "uid": "L00195",
+      "kind": "single",
+      "file": "singles/L00195.json",
+      "pack": "main",
+      "order": 193
+    },
+    {
+      "uid": "L00196",
+      "kind": "single",
+      "file": "singles/L00196.json",
+      "pack": "main",
+      "order": 194
+    },
+    {
+      "uid": "L00197",
+      "kind": "single",
+      "file": "singles/L00197.json",
+      "pack": "main",
+      "order": 195
+    },
+    {
+      "uid": "L00198",
+      "kind": "single",
+      "file": "singles/L00198.json",
+      "pack": "main",
+      "order": 196
+    },
+    {
+      "uid": "L00199",
+      "kind": "single",
+      "file": "singles/L00199.json",
+      "pack": "main",
+      "order": 197
+    },
+    {
+      "uid": "L00200",
+      "kind": "boss",
+      "file": "singles/L00200.json",
+      "pack": "main",
+      "order": 198
+    },
+    {
+      "uid": "L00201",
+      "kind": "single",
+      "file": "singles/L00201.json",
+      "pack": "main",
+      "order": 199
+    },
+    {
+      "uid": "L00202",
+      "kind": "single",
+      "file": "singles/L00202.json",
+      "pack": "main",
+      "order": 200
+    },
+    {
+      "uid": "L00203",
+      "kind": "single",
+      "file": "singles/L00203.json",
+      "pack": "main",
+      "order": 201
+    },
+    {
+      "uid": "L00204",
+      "kind": "single",
+      "file": "singles/L00204.json",
+      "pack": "main",
+      "order": 202
+    },
+    {
+      "uid": "L00205",
+      "kind": "single",
+      "file": "singles/L00205.json",
+      "pack": "main",
+      "order": 203
+    },
+    {
+      "uid": "L00206",
+      "kind": "single",
+      "file": "singles/L00206.json",
+      "pack": "main",
+      "order": 204
+    },
+    {
+      "uid": "L00207",
+      "kind": "single",
+      "file": "singles/L00207.json",
+      "pack": "main",
+      "order": 205
+    },
+    {
+      "uid": "L00208",
+      "kind": "single",
+      "file": "singles/L00208.json",
+      "pack": "main",
+      "order": 206
+    },
+    {
+      "uid": "L00209",
+      "kind": "boss",
+      "file": "singles/L00209.json",
+      "pack": "main",
+      "order": 207
     }
   ],
   "chapters": [
@@ -1454,6 +1580,18 @@
       "id": "A20",
       "file": "chapters/A20.json",
       "order": 22,
+      "open": true
+    },
+    {
+      "id": "A21",
+      "file": "chapters/A21.json",
+      "order": 23,
+      "open": true
+    },
+    {
+      "id": "A22",
+      "file": "chapters/A22.json",
+      "order": 24,
       "open": true
     }
   ]

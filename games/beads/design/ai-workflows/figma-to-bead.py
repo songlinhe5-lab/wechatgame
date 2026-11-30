@@ -163,8 +163,18 @@ def refine_bead_grid(grid, keep_chars=(), max_kept_islands=3):
     return ["".join(r) for r in g]
 
 
-def render_preview(pattern, box_size=320):
-    """生成高对比浅紫底豆面预览图。"""
+def preview_hexes(res):
+    """预览用真色：按 paletteCodes（品牌色号）查色板 HEX，而非 palette.json 顺序（后者只是设计参考色板）。"""
+    codes = res.get("paletteCodes")
+    if not codes or not res.get("palette"):
+        return None
+    spec = json.loads((REPO / "games" / "beads" / "design" / "art" / "specs" / f"{res['palette']}.json").read_text(encoding="utf-8"))
+    code2hex = dict(zip(spec["codes"], spec["palette"]))
+    return {CHARS[i]: code2hex[c] for i, c in enumerate(codes)}
+
+
+def render_preview(pattern, box_size=320, hexes=None):
+    """生成高对比浅紫底豆面预览图；hexes 为品牌真色映射（缺省回退 palette.json 顺序）。"""
     h, w = len(pattern), len(pattern[0])
     img = Image.new("RGB", (box_size, box_size), "#EAE8F2")
     d = ImageDraw.Draw(img)
@@ -177,7 +187,7 @@ def render_preview(pattern, box_size=320):
                 continue
             d.rectangle(
                 [ox + c * cell + 0.5, oy + r * cell + 0.5, ox + (c + 1) * cell - 0.5, oy + (r + 1) * cell - 0.5],
-                fill=COLOR_MAP.get(ch, "#CCC"),
+                fill=(hexes or {}).get(ch) or COLOR_MAP.get(ch, "#CCC"),
             )
     return img
 
@@ -265,7 +275,7 @@ def main():
             )
             uid = it["id"]
             results[uid] = {"name": it.get("name", uid), "tier": it.get("tier", 0), **res}
-            render_preview(res["pattern"]).save(out_dir / f"{uid}.png")
+            render_preview(res["pattern"], hexes=preview_hexes(res)).save(out_dir / f"{uid}.png")
             m = res["refined_metrics"]
             print(f"{uid} {it.get('name','')}: scale={res['scale']}x -> N={m['n']}, C={m['c']}, adj={m['adj']}%, isl={m['isl']}%, comps={m['comps']}")
         (out_dir / "patterns.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -280,7 +290,7 @@ def main():
     if args.out_json:
         Path(args.out_json).write_text(json.dumps(res, ensure_ascii=False, indent=2), encoding="utf-8")
     if args.out_preview:
-        render_preview(res["pattern"]).save(args.out_preview)
+        render_preview(res["pattern"], hexes=preview_hexes(res)).save(args.out_preview)
 
 
 if __name__ == "__main__":

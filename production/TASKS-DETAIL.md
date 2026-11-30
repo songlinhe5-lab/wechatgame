@@ -14279,3 +14279,23 @@ tick 18.1  引 3.5  空 16.4 ms
 - **门槛**：studio importable、F=0；studio 返回档位 P1/P2/P4=0、P3/P5/P7=1、P6/P8=2、P9=3，与规划一致。
 - **工程**：prep 的 LEVELS 档位同步；清除 5 个目录内旧 studio 响应（防 glob 误取）；章节按 DI 排序（与 A19 同约定），章内显示序为单调递增，规划中的「波浪序」仅保留在源 P 编号上（若要按波浪播放序，改 build 脚本排序即可）；`levels:sync` / `levels:check` / cocos 镜像 / vitest 46 通过。
 - **文档**：series-spec-catalog A20 段（配色宪法、差异轴、色数目标按档位回填）；arcs-detail A20 表（P3/P5/P6/P7/P8 色数与描述）；candidates.json A20 同步。
+
+## WXG-T-1140
+
+**A21 蔬菜篮 + A22 主食料理九关入关（Figma 管线）**
+
+**触发（用户原话）**：「继续用figma生成A22关卡数据」→ 选「提交」（WXG-T 编号由主理人自查为 1140，见领号锚）。
+
+**入关**：A21 `singles/L00192–200.json`（蔬菜篮，boss L00200 T3 C13）；A22 `singles/L00201–209.json`（主食料理，boss L00209 主食拼盘 T3 C13）；`chapters/A21.json`（order 23）、`chapters/A22.json`（order 24）；`manifest.json` contentVersion 207；`src/config/arcs.ts` 同步；`DEMO_LEVEL_COUNT` 198→207（src 与 cocos 镜像）。
+
+**A22 量化（artkal-s，figma-to-bead）**：饺子 b23 N201 · 包子 b21 N200 · 披萨 b22 N197 · 汉堡 b22 N198 · 寿司 b24 N206 · 拉面 b25 N219（为避开游戏侧 DI 与草莓 L00067 并列而换底边）· 炸鸡腿 b22 N198 · 三明治 b25 N193 · 主食拼盘 b40 C13 N799；九关 F=0、importable、studio blockers 为空。
+
+**口径留痕（⚠ 与规范有差，已如实记录）**：饺子主色 40%（规范 ≤40% 边缘）、邻接率 70%（规范 ≥78%）；披萨邻接率 75%（规范 ≥78%）；主食拼盘邻接率 64%（T3 参考 ≥72%）。F=0 为验收硬门，邻接/主色占比按 WXG-T 口径为参考值（`sync-levels-data` 门禁未卡 adj）。门禁⑧ 对 A22 披萨/饺子/寿司/主食拼盘给 WARN，与存量同类。
+
+**草图修订**：A22 P01/P02/P03/P09 各重画一次（饺子去条纹、包子收缩奶白、披萨收少小块、拼盘改蓝盘 + 食物占盘面 ≥85%）；P09 BOSS 首版仅 10 色、木盘占 54%，v2 达 13 色、dom 23.5%。
+
+**留痕**：草图与量化中间件在 `temp/figma/a22-sketches-v1|v2`、`temp/figma/a22-*`（不入库）；预览包 `games/beads/design/levels/figma-a22-alt/`；A21 预览包 `figma-a21-alt/`（本单一并入）。Figma 页 523:71 留有被替换的旧草稿节点，待人工清理。
+
+**测试**：`levels:sync` ✅、`levels:check` ✅（2 款游戏）、beads vitest 1890 passed / 15 failed（失败集与 A21 前一致，存量：A08/A09 章末 BOSS 档位、ui-golden ×7、save-schema ×2、stars-tier ×1、powerups-account ×1）。
+
+**未决（待用户拍板）**：`proposals/.../arcs-detail-A21-A30.md` P9 行仍写 6 色，实做为 T3/13 色，需回填文档；A22 的 `candidates.json` / `README.md` 尚未同步到 A22 实做。
