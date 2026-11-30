@@ -24,8 +24,8 @@ img = Image.new("RGB", (W, H), "#ECEAF3")
 dr = ImageDraw.Draw(img)
 try:
     from PIL import ImageFont
-    font = ImageFont.truetype("/System/Library/Fonts/PingFang.ttc", 26)
-    flabel = ImageFont.truetype("/System/Library/Fonts/PingFang.ttc", 15)
+    font = ImageFont.truetype("/System/Library/Fonts/STHeiti Medium.ttc", 26)
+    flabel = ImageFont.truetype("/System/Library/Fonts/STHeiti Medium.ttc", 15)
 except Exception:
     font = flabel = None
 dr.text((PAD, 20), f"{arc} · {title}", fill="#33333D", font=font)

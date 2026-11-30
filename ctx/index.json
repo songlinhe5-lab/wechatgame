@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "93b09d8f4973402ba526d89a45b112a1fd15c95611fa5c2d69c78f517cd6fda6",
+      "sha256": "4c303c2054e543d72a2ac22708c0500bd32a161dd046c06deeff418deeb16b76",
       "tier": "normal",
       "sections": [
         {
@@ -114972,17 +114972,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 30619,
-      "lines": 288,
-      "sha256": "8973677f012ddf18c537991ba14f44fa716ef0f3a9e0aaef4c00bd21ce7349f0",
+      "tokens": 31566,
+      "lines": 292,
+      "sha256": "26b12230439f8542d3fc346bd7ab6666312e5dc987cde1d766f7b85116e1f748",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 289,
-          "tokens": 30603,
+          "endLine": 293,
+          "tokens": 31550,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -115080,8 +115080,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 289,
-          "tokens": 25095,
+          "endLine": 293,
+          "tokens": 26041,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",

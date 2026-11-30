@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "contentVersion": 117,
+  "contentVersion": 126,
   "gameId": "beads",
   "description": "关卡内容管线目录化真源（P1/P2）。WXG-T-203 pre-release 重置第二批：原 demo 8 关（L00001–L00008）已按用户裁定移出，关表由 beads-studio 生成的盘逐张入关重建；uid 5 位零填充、order 从 1 只追加。字符集与色板口径见 levels-spec §2 / art-bible §3.2。",
   "paletteFile": "palette.json",
@@ -823,6 +823,69 @@
       "file": "singles/L00119.json",
       "pack": "main",
       "order": 117
+    },
+    {
+      "uid": "L00120",
+      "kind": "single",
+      "file": "singles/L00120.json",
+      "pack": "main",
+      "order": 118
+    },
+    {
+      "uid": "L00121",
+      "kind": "single",
+      "file": "singles/L00121.json",
+      "pack": "main",
+      "order": 119
+    },
+    {
+      "uid": "L00122",
+      "kind": "single",
+      "file": "singles/L00122.json",
+      "pack": "main",
+      "order": 120
+    },
+    {
+      "uid": "L00123",
+      "kind": "single",
+      "file": "singles/L00123.json",
+      "pack": "main",
+      "order": 121
+    },
+    {
+      "uid": "L00124",
+      "kind": "single",
+      "file": "singles/L00124.json",
+      "pack": "main",
+      "order": 122
+    },
+    {
+      "uid": "L00125",
+      "kind": "single",
+      "file": "singles/L00125.json",
+      "pack": "main",
+      "order": 123
+    },
+    {
+      "uid": "L00126",
+      "kind": "single",
+      "file": "singles/L00126.json",
+      "pack": "main",
+      "order": 124
+    },
+    {
+      "uid": "L00127",
+      "kind": "single",
+      "file": "singles/L00127.json",
+      "pack": "main",
+      "order": 125
+    },
+    {
+      "uid": "L00128",
+      "kind": "boss",
+      "file": "singles/L00128.json",
+      "pack": "main",
+      "order": 126
     }
   ],
   "chapters": [
@@ -902,6 +965,12 @@
       "id": "A12",
       "file": "chapters/A12.json",
       "order": 14,
+      "open": true
+    },
+    {
+      "id": "A13",
+      "file": "chapters/A13.json",
+      "order": 15,
       "open": true
     }
   ]
