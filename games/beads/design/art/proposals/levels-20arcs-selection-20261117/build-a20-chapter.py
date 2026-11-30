@@ -19,7 +19,7 @@ LV = REPO / "games/beads/design/levels"
 
 # (dir, name) — response 文件按 glob 取最新的 studio-full-response-*.json
 RAW = [
-    ("A20-P01-crystal", "水晶"),
+    ("A20-P01-jade-cabbage", "翡翠白菜"),
     ("A20-P02-diamond", "钻石"),
     ("A20-P03-amber", "琥珀"),
     ("A20-P04-agate", "玛瑙"),

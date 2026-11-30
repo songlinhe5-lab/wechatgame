@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "b48f6dc425226815b759b475ccfd1c8954065b753b88090e2addef7ecdc5d957",
+      "sha256": "c5caf8b2889f36a50dfd751d6fa5f0e63bedaf4134e0e5ca947d05f6175a912e",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 462684 14266 normal",
+          "summary": "1 production/TASKS-DETAIL.md 463659 14281 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "d6cc4bce239399c20e1d2fd3ba64b6aeea0cd7fabca9992e61ddffb6a0822d4a",
+      "sha256": "103f79c8ef5d819a5e443f2af2d15f9e1323ac0e04319514b3b7b9114e824993",
       "tier": "normal",
       "sections": [
         {
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14266 行 / 462684 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14281 行 / 463659 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14267 · §WXG-T-1127=14017+23 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14282 · §WXG-T-1127=14017+23 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -26992,9 +26992,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/README.md",
-      "tokens": 3676,
+      "tokens": 3678,
       "lines": 105,
-      "sha256": "1df259a8374187c7e7910aaac3d1a009ed7b94f70bf878820ef7d51846ce008b",
+      "sha256": "1fd18dcaece444b34e503d484e8c7c0c9c82cf5ae317851d684fdcf5ce0f262b",
       "tier": "normal",
       "sections": [
         {
@@ -27002,7 +27002,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 106,
-          "tokens": 3658,
+          "tokens": 3660,
           "summary": "任务号 WXG-T-974 ｜ 美术指导（林绘澄）纯甄选产出 ｜ 2026-11-17",
           "keywords": [
             "beads",
@@ -27072,7 +27072,7 @@
           "level": 2,
           "startLine": 49,
           "endLine": 75,
-          "tokens": 1595,
+          "tokens": 1597,
           "summary": "A01 花间集 花卉植物 雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·绣球花·花之王 花卉是最经典的拼豆母题，圆瓣",
           "keywords": [
             "A01",
@@ -27277,9 +27277,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A11-A20.md",
-      "tokens": 7004,
+      "tokens": 7139,
       "lines": 206,
-      "sha256": "df2c3177bbb35e3535aef6e25b9509b976cb793ef28efe433912cdac45a3e124",
+      "sha256": "7dc45cde94e59555509c26816617ce295eef3db38e2b05706976eaa45ea03623",
       "tier": "normal",
       "sections": [
         {
@@ -27287,7 +27287,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 207,
-          "tokens": 6987,
+          "tokens": 7122,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -27421,7 +27421,7 @@
           "level": 3,
           "startLine": 187,
           "endLine": 207,
-          "tokens": 726,
+          "tokens": 860,
           "summary": "立意：矿物晶体的棱面、同心纹与通透感是拼豆少见的题材，作为终章拓展色阶与质感表现。",
           "keywords": [
             "A20",
@@ -27433,9 +27433,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/series-spec-catalog.md",
-      "tokens": 12263,
+      "tokens": 12501,
       "lines": 291,
-      "sha256": "d3afda9d2996992cee459817300fd442b98956b6ac21c72c37a60a5e03c26f1c",
+      "sha256": "4e7ea34af3336ff773bef9587e682d8c4b2cae7839b4a3e0902e953c5becb56e",
       "tier": "normal",
       "sections": [
         {
@@ -27443,7 +27443,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 292,
-          "tokens": 12240,
+          "tokens": 12478,
           "summary": "配套正本：[series-spec.md](./series-spec.md)（§0–§5 风格宪法与纯黑采样处置、§8",
           "keywords": [
             "§0",
@@ -27459,7 +27459,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 272,
-          "tokens": 11593,
+          "tokens": 11831,
           "summary": "每套给出：玩家可见的系列文案、该章共享的形态语法、配色宪法（十六色板 HEX 子集）、九关差异轴、特有禁忌、P9 bos",
           "keywords": [
             "HEX",
@@ -27719,7 +27719,7 @@
           "level": 3,
           "startLine": 261,
           "endLine": 272,
-          "tokens": 320,
+          "tokens": 558,
           "summary": "系列文案：「从一根六棱晶柱，长到拔地而起的水晶王。」",
           "keywords": [
             "A20",
@@ -96481,17 +96481,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 462684,
-      "lines": 14266,
-      "sha256": "e469fea8da3c49dedda65151d3e38ff6305d765327d6d8da70ae22d07ceceadb",
+      "tokens": 463659,
+      "lines": 14281,
+      "sha256": "3d953ccf778a46b33788bf4e3f28c5b199670cca0835e00b38d74b46a86b59ab",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14267,
-          "tokens": 462667,
+          "endLine": 14282,
+          "tokens": 463642,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -115582,8 +115582,8 @@
           "anchor": "§WXG-T-1138",
           "level": 2,
           "startLine": 14254,
-          "endLine": 14267,
-          "tokens": 428,
+          "endLine": 14282,
+          "tokens": 1404,
           "summary": "A20 晶石集九关入关（Figma 管线）",
           "keywords": [
             "WXG",

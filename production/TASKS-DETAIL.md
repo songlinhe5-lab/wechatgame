@@ -14264,3 +14264,18 @@ tick 18.1  引 3.5  空 16.4 ms
 **草图修订（共 6 次）**：P03 昆虫改为实心深灰块（草图误用纯黑 #000000 会变成背景空洞）；P03 F=32 经 16 格棕边改色压至 0；P04 三圈环 adj 仅 77.1%（N≤240 无解）→ 按拍板改两层环 + 棕色包体 + 奶白弧块，adj 81.5%；P09 水晶王第一版仅 12 色（落 T2），补深海军蓝晶柱后 13 色。
 
 **文档与留痕**：草图与量化中间件在 `temp/figma/a20-sketches`、`temp/figma/a20-beads`（不入库）；预览包 `games/beads/design/levels/figma-a20-alt/`。
+
+**续（用户令：「水晶王，回填文档；P01换个物品，和水晶王重复了；A20文档同步」）**
+
+- **P01 换题**：水晶（与水晶王同为晶簇，题材重复）→ **翡翠白菜**（叶块层叠 + 奶白菜梗 + 深灰底座，与其余八关不重复）。草图 `temp/figma/a20-sketches/A20-P01.png`（旧版留作 `A20-P01-crystal-v1.png`）；量化 base 22、C4、N 207、adj 88.1%，T0 门过。入关：`singles/L00187.json`（翡翠白菜，G22），原 L00190 水晶按 DI 排序让位；章内顺序 金块·钻石·原矿·珍珠·翡翠白菜·玛瑙·琥珀·宝石·水晶王。
+- **水晶王回填**：T3 实做 13 色、base 39、N 691、adj 87.3%，文档由「6 色」回填为 13 色（series-spec-catalog A20 段「色数目标（已按实做回填）」、arcs-detail 表 P9 行）。
+- **A20 文档同步**：README A20 行改为「翡翠白菜·…·水晶王」；series-spec-catalog A20 段配色宪法按 Artkal-S 实色号重写、九关差异轴/P9 描述更新；arcs-detail A20 表 P1 换为翡翠白菜、P1–P8 建议主色数回填为实做 4、P4 两带结构描述、剪影适配去掉与禁忌冲突的「高光点」；candidates.json A20 定义同步（P1/P4 描述、色数）。
+- **工程**：`A20-P01-crystal/` 目录改名为 `A20-P01-jade-cabbage/`（prep/studio/build 脚本同步）；清除残留旧 `studio-full-response-f1-max-26-c4.json`（构建按字典序取最后一个，残留会读到旧水晶数据）；`levels:sync` / `levels:check` 通过；cocos `levels-data.ts` 与 src 一致；`figma-a20-alt/` 预览包重建；vitest arcs/levels/levels-dir-pipeline/level-import 46 通过、5 跳过。
+
+**续2（用户问：「A20里的关卡颜色数量好像不太符合难度设定」→ 裁定「按规划序列重做」）**
+
+- **根因**：A20 八关 P1–P8 原全按 4 色、T0 量化，游戏按色数定档（C≤5 简、6–8 中、9–12 难、13+ 超难）⇒ 八关全为「简」，与系列档位序列「简·简·中·简·中·难·中·难·超」不符，中、难两档台阶缺失。
+- **重做 5 关**（草图经 Figma 重画，每色面积 ≥4%–8%，避免细碎色块拉低邻接率）：P3 琥珀 中 6 色 base 29 N367 adj 80.0%（L00188）；P5 珍珠 中 6 色 base 28 N302 adj 87.2%（L00186）；P7 宝石 中 6 色 base 28 N340 adj 89.1%（L00187）；P6 原矿 难 9 色 base 36 N471 adj 89.4%（L00190）；P8 金块 难 9 色 base 36 N429 adj 85.6%（L00189）。P1/P2/P4 保持简 4 色，P9 水晶王超难 13 色不变。
+- **门槛**：studio importable、F=0；studio 返回档位 P1/P2/P4=0、P3/P5/P7=1、P6/P8=2、P9=3，与规划一致。
+- **工程**：prep 的 LEVELS 档位同步；清除 5 个目录内旧 studio 响应（防 glob 误取）；章节按 DI 排序（与 A19 同约定），章内显示序为单调递增，规划中的「波浪序」仅保留在源 P 编号上（若要按波浪播放序，改 build 脚本排序即可）；`levels:sync` / `levels:check` / cocos 镜像 / vitest 46 通过。
+- **文档**：series-spec-catalog A20 段（配色宪法、差异轴、色数目标按档位回填）；arcs-detail A20 表（P3/P5/P6/P7/P8 色数与描述）；candidates.json A20 同步。

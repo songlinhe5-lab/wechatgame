@@ -1547,14 +1547,14 @@
       "arcId": "A20",
       "title": "晶石集",
       "domain": "宝石矿物",
-      "overview": "水晶·钻石·琥珀·玛瑙·珍珠·原矿·宝石·金块·水晶王",
+      "overview": "翡翠白菜·钻石·琥珀·玛瑙·珍珠·原矿·宝石·金块·水晶王",
       "rationale": "矿物晶体的棱面、同心纹与通透感是拼豆少见的题材，作为终章拓展色阶与质感表现。",
       "patterns": [
         {
           "id": "P1",
-          "name": "水晶",
-          "desc": "几根六棱晶柱簇生、顶部用硬边亮色几何切面分色（无半透明渐变）",
-          "suggestedColors": 3,
+          "name": "翡翠白菜",
+          "desc": "三至四片厚实叶块层叠，叶心浅绿、底部奶白菜梗，深灰底座（硬边纯色块，无细脉与高光）",
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -1562,22 +1562,22 @@
           "id": "P2",
           "name": "钻石",
           "desc": "倒三角多面钻石由硬边纯色几何切面拼接（每切面≥3×3格，无闪光散点）",
-          "suggestedColors": 3,
+          "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P3",
           "name": "琥珀",
-          "desc": "椭圆树脂内封一只小虫",
-          "suggestedColors": 3,
+          "desc": "椭圆树脂内封一只块状小虫（无细腿，实心剪影），橙色主体配深琥珀环带、金色高光块与奶白气泡",
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P4",
           "name": "玛瑙",
-          "desc": "厚实椭圆形玛瑙切面，仅保留 3 层同心厚实色环（≥3格宽，不细碎）",
+          "desc": "厚实椭圆形玛瑙切面，两带结构：外层红色厚环（≥3格宽）、橙色内核、奶白弧月与棕色内含物，不细碎",
           "suggestedColors": 4,
           "legibility": "中等",
           "isBoss": false
@@ -1585,32 +1585,32 @@
         {
           "id": "P5",
           "name": "珍珠",
-          "desc": "贝壳托着一颗圆润珍珠",
-          "suggestedColors": 3,
+          "desc": "扇形洋红贝壳托着一颗圆润奶白珍珠，贝壳上两道宽色带（珊瑚红、金），底座深棕",
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P6",
           "name": "原矿",
-          "desc": "深色岩石底座上长出硬边纯色棱柱晶簇（≥3格厚）",
-          "suggestedColors": 4,
+          "desc": "深灰岩石底座上长出六棱柱异色晶簇（每柱 ≥3 格宽），另配奶白柱尖与珊瑚红中柱",
+          "suggestedColors": 9,
           "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P7",
           "name": "宝石",
-          "desc": "八边形宝石由硬边纯色大切面拼接（中心用亮色整块表现）",
-          "suggestedColors": 3,
+          "desc": "八边形宝石由 6 个硬边大切面拼接（外切面蓝/紫交替，中切面绿/青，顶面青柠，中心奶白台面）",
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
         {
           "id": "P8",
           "name": "金块",
-          "desc": "不规则黄金矿块由 3–4 个明暗硬边纯色棱面组成",
-          "suggestedColors": 3,
+          "desc": "不规则黄金矿块由 4 个明暗硬边棱面组成，表面嵌石英、橄榄、朱红与青色小块，底座深灰",
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -1618,7 +1618,7 @@
           "id": "P9",
           "name": "水晶王",
           "desc": "岩石底座上簇生多色硬边几何晶柱群像（全实心纯色切面，无半透明）",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }

@@ -19,7 +19,7 @@ from PIL import Image
 BATCH = os.path.dirname(os.path.abspath(__file__))
 PORT = os.environ.get("STUDIO_PORT", "8787")
 DIRS = [
-    "A20-P01-crystal",
+    "A20-P01-jade-cabbage",
     "A20-P02-diamond",
     "A20-P03-amber",
     "A20-P04-agate",
