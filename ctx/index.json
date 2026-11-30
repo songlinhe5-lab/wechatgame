@@ -24585,17 +24585,17 @@
     },
     {
       "path": "games/beads/design/ai-workflows/figma-bead-pipeline.md",
-      "tokens": 960,
-      "lines": 62,
-      "sha256": "2c4ae607e5d3f1677e4741c2c76ce760d7c84d1fcb3f8861dd122a1846eadf48",
+      "tokens": 1172,
+      "lines": 68,
+      "sha256": "6afa1123c48033c04207fb8d89ca8bdce24a7fd3d518e7a13fcef0c430deaac6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Figma 矢量草图 → 豆面量化与精修标准流程",
           "level": 1,
           "startLine": 1,
-          "endLine": 63,
-          "tokens": 942,
+          "endLine": 69,
+          "tokens": 1154,
           "summary": "适用于在 Figma 内直接用 AI 生成扁平矢量草图，自动对齐目标珠数 N、去除抗锯齿碎点，并回写为可逐颗编辑的 Fi",
           "keywords": [
             "Figma",
@@ -24617,11 +24617,27 @@
           ]
         },
         {
-          "anchor": "§Step 1：在 Figma 生成矢量草图",
+          "anchor": "§Step 0：主题选材与小关规划（先过选材关再写 Prompt）",
           "level": 2,
           "startLine": 23,
-          "endLine": 31,
-          "tokens": 157,
+          "endLine": 28,
+          "tokens": 143,
+          "summary": "开新大关或挑小关前，先按 [prompt-tier-spec.md](../levels/prompt-tier-spe",
+          "keywords": [
+            "Step",
+            "Prompt",
+            "prompt",
+            "tier",
+            "spec",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§Step 1：在 Figma 生成矢量草图",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 37,
+          "tokens": 203,
           "summary": "选中草图页（如 豆面草图 · A07 范式），调用 generate_vector_illustration。",
           "keywords": [
             "Step",
@@ -24634,8 +24650,8 @@
         {
           "anchor": "§Step 2–3：自动对齐 `N`、众数采样与去碎点",
           "level": 2,
-          "startLine": 32,
-          "endLine": 53,
+          "startLine": 38,
+          "endLine": 59,
           "tokens": 347,
           "summary": "使用 [figma-to-bead.py](./figma-to-bead.py) 执行量化与精修：",
           "keywords": [
@@ -24650,8 +24666,8 @@
         {
           "anchor": "§Step 4：回写 Figma 画布做可编辑终修",
           "level": 2,
-          "startLine": 54,
-          "endLine": 58,
+          "startLine": 60,
+          "endLine": 64,
           "tokens": 80,
           "summary": "通过 use_figma 在目标 Frame（如 512×512 BeadGrid）内批量创建圆角矩形豆子 bead_<",
           "keywords": [
@@ -24666,8 +24682,8 @@
         {
           "anchor": "§Step 5：双版本留档与参考产物",
           "level": 2,
-          "startLine": 59,
-          "endLine": 63,
+          "startLine": 65,
+          "endLine": 69,
           "tokens": 82,
           "summary": "现行生产关卡位于 games/beads/design/levels/singles/*.json。",
           "keywords": [
@@ -41527,32 +41543,73 @@
     },
     {
       "path": "games/beads/design/levels/prompt-tier-spec.md",
-      "tokens": 3169,
-      "lines": 91,
-      "sha256": "92f5e362b5db6c184054683366c4da0afcc7d9bea97082ef7f53321b448613d4",
+      "tokens": 4331,
+      "lines": 125,
+      "sha256": "987d172e932c61674c8564bb59ce09e826991cd569bd169277e54cdbb88274cd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§分档关卡 AI 生图规范与 16 色分区配色模板（v2 · A07 标杆版）",
           "level": 1,
           "startLine": 1,
-          "endLine": 92,
-          "tokens": 3142,
-          "summary": "版本与适用阶段：v2（以 A07 果篮子为标杆，废除强制圆形徽章底牌，适用 A10+ 及后续重绘关）。配合 [serie",
+          "endLine": 126,
+          "tokens": 4305,
+          "summary": "版本与适用阶段：v2（以 A07 果篮子为标杆，废除强制圆形徽章底牌，适用 A10+ 及后续重绘关，同时覆盖 Token",
           "keywords": [
             "A07",
             "A10",
-            "serie",
+            "Token",
             "分档关卡",
             "生图规范与",
             "色分区配色模"
           ]
         },
         {
-          "anchor": "§1 四档量化目标矩阵（A07 标杆校准）",
+          "anchor": "§0 主题选材与小关内容挑选规范（双流程源头控制）",
           "level": 2,
           "startLine": 7,
-          "endLine": 19,
+          "endLine": 31,
+          "tokens": 777,
+          "summary": "豆面质量 70% 决定于选什么题和怎么写提示词；先选对题材，再按档位拆 9 个小关，Token Plan 与 Figma",
+          "keywords": [
+            "Token",
+            "Plan",
+            "Figma",
+            "主题选材与小",
+            "关内容挑选规",
+            "双流程源头控"
+          ]
+        },
+        {
+          "anchor": "§0.1 大关主题选材原则",
+          "level": 3,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 329,
+          "summary": "高色块友好题材（优先）：主体具备清晰大剪影 + 自然分区色块 + 高饱和对比色，无需写实纹理或渐变即可辨识（例：鲜果、甜",
+          "keywords": [
+            "大关主题选材",
+            "原则"
+          ]
+        },
+        {
+          "anchor": "§0.2 9 个小关（P1–P9）内容挑选原则",
+          "level": 3,
+          "startLine": 18,
+          "endLine": 31,
+          "tokens": 359,
+          "summary": "按目标难度档挑选结构复杂度匹配的子图案，严禁「极简物硬拉成 Boss」或「多部件群像硬塞进 T0」：",
+          "keywords": [
+            "Boss",
+            "个小关",
+            "内容挑选原则"
+          ]
+        },
+        {
+          "anchor": "§1 四档量化目标矩阵（A07 标杆校准）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 44,
           "tokens": 397,
           "summary": "为什么不再强求高 fill 与低 base：A07 全章九关实测平均 boardFill = 0.41、bboxFill",
           "keywords": [
@@ -41567,8 +41624,8 @@
         {
           "anchor": "§2 构图与画风硬约束（A07 自然轮廓范式）",
           "level": 2,
-          "startLine": 20,
-          "endLine": 44,
+          "startLine": 45,
+          "endLine": 69,
           "tokens": 1018,
           "summary": "",
           "keywords": [
@@ -41581,8 +41638,8 @@
         {
           "anchor": "§规则 1（核心）：严禁圆形徽章底牌与人为加框",
           "level": 3,
-          "startLine": 22,
-          "endLine": 25,
+          "startLine": 47,
+          "endLine": 50,
           "tokens": 145,
           "summary": "硬禁：对非天然圆形的物体（如铅笔、剪刀、建筑、灯塔、风车、城堡、桥梁、动物、工具），禁止添加「圆形底牌」「满幅圆形徽章」",
           "keywords": [
@@ -41595,8 +41652,8 @@
         {
           "anchor": "§规则 2：A07「自然伴随物贴合增密法」（替代圆形底牌）",
           "level": 3,
-          "startLine": 26,
-          "endLine": 32,
+          "startLine": 51,
+          "endLine": 57,
           "tokens": 373,
           "summary": "当主题物本身偏细长、单薄或色块难拆分时（如铅笔、剪刀、灯塔、风车、教堂、钟楼），禁止加圆盘背景，改用 A07 已验证有效",
           "keywords": [
@@ -41610,8 +41667,8 @@
         {
           "anchor": "§规则 3：回归纯黑 `#000000` mask 背景 + `76%×74%` 居中留白",
           "level": 3,
-          "startLine": 33,
-          "endLine": 37,
+          "startLine": 58,
+          "endLine": 62,
           "tokens": 209,
           "summary": "统一回归 [series-spec.md](../art/proposals/levels-20arcs-selecti",
           "keywords": [
@@ -41626,8 +41683,8 @@
         {
           "anchor": "§规则 4：高邻接度平涂写法（反碎点、少单豆）",
           "level": 3,
-          "startLine": 38,
-          "endLine": 44,
+          "startLine": 63,
+          "endLine": 69,
           "tokens": 200,
           "summary": "画风词固定为：平涂矢量插画风格（删除「珐琅徽章」与 flat cel-shading 徽章引导词）。",
           "keywords": [
@@ -41642,8 +41699,8 @@
         {
           "anchor": "§3 16 色生产色板中文词典（对齐 `palette.json`）",
           "level": 2,
-          "startLine": 45,
-          "endLine": 71,
+          "startLine": 70,
+          "endLine": 96,
           "tokens": 608,
           "summary": "生图 Prompt 中的颜色描述不要泛写「五颜六色」，必须按目标色数从下表挑选并写明「部位 → 颜色 + Hex + 占",
           "keywords": [
@@ -41658,9 +41715,9 @@
         {
           "anchor": "§4 四档 Prompt 模板（A07 范式 · 可直接套用）",
           "level": 2,
-          "startLine": 72,
-          "endLine": 92,
-          "tokens": 890,
+          "startLine": 97,
+          "endLine": 126,
+          "tokens": 1212,
           "summary": "",
           "keywords": [
             "Prompt",
@@ -41674,8 +41731,8 @@
         {
           "anchor": "§固定首尾约束（所有档位统一套用）",
           "level": 3,
-          "startLine": 74,
-          "endLine": 77,
+          "startLine": 99,
+          "endLine": 102,
           "tokens": 231,
           "summary": "开头：平涂矢量插画风格，<主题物与伴随物完整自然组合描述>，所有部件边缘直接相接成一个单连通整体，无悬浮、无缝隙、无白色",
           "keywords": [
@@ -41685,10 +41742,25 @@
           ]
         },
         {
+          "anchor": "§提示词撰写自检清单（面向出豆与去碎点 · 双流程通用）",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 111,
+          "tokens": 296,
+          "summary": "1. 只写实体结构，不写氛围词：删除「梦幻、治愈、高级感、光影质感、细腻纹理」等诱导模型画渐变与噪点的形容词。",
+          "keywords": [
+            "提示词撰写自",
+            "检清单",
+            "面向出豆与去",
+            "碎点",
+            "双流程通用"
+          ]
+        },
+        {
           "anchor": "§分档构图模版",
           "level": 3,
-          "startLine": 78,
-          "endLine": 92,
+          "startLine": 112,
+          "endLine": 126,
           "tokens": 635,
           "summary": "T0 简单（4–5 色 · base 20–26 · N 140–240）：",
           "keywords": [
