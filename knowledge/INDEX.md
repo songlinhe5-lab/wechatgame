@@ -342,4 +342,6 @@
 | K-233 | 工具链图像 | toolchain-image | 浅色/近黑部件在 kmeans 限色时会被并到近色 ⇒ 像素层先精确重映射到色板 hex 再上送 | WXG-T-1136 | 2026-11-30 | 0 | active |
 | K-234 | 工具链图像 | toolchain-image | N/C 档位错配的终盘：优先补一个盘内不存在的远族色升档，⛔ 裁 N 降档 | WXG-T-1136 | 2026-11-30 | 0 | active |
 | K-235 | 工具链图像 | toolchain-image | 大盘拆色按物理分区整片双色，⛔ 细条纹/棋盘 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-236 | 工具链图像 | toolchain-image | F=0 的前提是主色 <50%：固定点下界 = 2·maxFreq − N | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-237 | 工具链图像 | toolchain-image | 档位 N 越界先反推 `base`（N≈fill×base²），⛔ 重生成/裁图 | WXG-T-1136 | 2026-11-30 | 0 | active |
 <!-- kb:active:end -->
