@@ -26177,9 +26177,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/README.md",
-      "tokens": 3619,
+      "tokens": 3620,
       "lines": 105,
-      "sha256": "d127d69556ef118f22ac4a81d9ca66977462c37f936d4b8fbf25ac5d2230304f",
+      "sha256": "9d8851988d308bf3000dbb88191fc5e34a23ec326a0a44b7900dd413d6cc8452",
       "tier": "normal",
       "sections": [
         {
@@ -26187,7 +26187,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 106,
-          "tokens": 3601,
+          "tokens": 3602,
           "summary": "任务号 WXG-T-974 ｜ 美术指导（林绘澄）纯甄选产出 ｜ 2026-11-17",
           "keywords": [
             "beads",
@@ -26257,7 +26257,7 @@
           "level": 2,
           "startLine": 49,
           "endLine": 75,
-          "tokens": 1538,
+          "tokens": 1539,
           "summary": "A01 花间集 花卉植物 雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·蒲公英·花之王 花卉是最经典的拼豆母题，圆瓣",
           "keywords": [
             "A01",
@@ -26307,17 +26307,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 7983,
-      "lines": 238,
-      "sha256": "a35142827f182f6afc9d600597f6f4e305e8f675bea874fddefd5a5afc3d9c51",
+      "tokens": 6454,
+      "lines": 206,
+      "sha256": "a9119d52e57a9a89009502d917a311143c2750eeadab1e6da7b638ad7f5881dc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§逐关明细 · A01–A10（花卉植物 → 节庆宴）",
           "level": 1,
           "startLine": 1,
-          "endLine": 239,
-          "tokens": 7965,
+          "endLine": 207,
+          "tokens": 6437,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -26345,8 +26345,8 @@
           "anchor": "§A02 · 林中友（森林走兽）",
           "level": 3,
           "startLine": 27,
-          "endLine": 50,
-          "tokens": 871,
+          "endLine": 46,
+          "tokens": 620,
           "summary": "立意：拟人化森林兽类轮廓圆润、特征（耳/尾/角）夸张，剪影辨识度高且亲和力强，覆盖低龄玩家。",
           "keywords": [
             "A02",
@@ -26357,8 +26357,8 @@
         {
           "anchor": "§A03 · 深海湾（海洋生物）",
           "level": 3,
-          "startLine": 51,
-          "endLine": 70,
+          "startLine": 47,
+          "endLine": 66,
           "tokens": 618,
           "summary": "立意：海洋生物形态跨度大（流线/放射/圆壳），蓝紫冷色为主、以暖色点睛，天然贴合'冷底暖珠'视觉身份。",
           "keywords": [
@@ -26370,9 +26370,9 @@
         {
           "anchor": "§A04 · 飞羽集（鸟类）",
           "level": 3,
-          "startLine": 71,
-          "endLine": 106,
-          "tokens": 920,
+          "startLine": 67,
+          "endLine": 86,
+          "tokens": 606,
           "summary": "立意：鸟类的翼、尾、颈提供清晰的剪影语言；孔雀开屏与原创不死鸟可作章节视觉高潮。",
           "keywords": [
             "A04",
@@ -26383,9 +26383,9 @@
         {
           "anchor": "§A05 · 虫虫园（昆虫）",
           "level": 3,
-          "startLine": 107,
-          "endLine": 128,
-          "tokens": 825,
+          "startLine": 87,
+          "endLine": 106,
+          "tokens": 620,
           "summary": "立意：小型生物对称性强、色块分明，蝴蝶与瓢虫是拼豆玩家熟悉的高辨识母题。",
           "keywords": [
             "A05",
@@ -26396,9 +26396,9 @@
         {
           "anchor": "§A06 · 甜品屋（甜点美食）",
           "level": 3,
-          "startLine": 129,
-          "endLine": 150,
-          "tokens": 837,
+          "startLine": 107,
+          "endLine": 126,
+          "tokens": 636,
           "summary": "立意：甜点的圆形、层叠与糖霜结构颜色分区明确，与美术锚点'糖果质感'直接呼应。",
           "keywords": [
             "A06",
@@ -26409,9 +26409,9 @@
         {
           "anchor": "§A07 · 果篮子（鲜果）",
           "level": 3,
-          "startLine": 151,
-          "endLine": 172,
-          "tokens": 814,
+          "startLine": 127,
+          "endLine": 146,
+          "tokens": 632,
           "summary": "立意：水果轮廓极简、色数低，是练手与色感培养的理想题材；收尾果篮做多色综合。",
           "keywords": [
             "A07",
@@ -26422,9 +26422,9 @@
         {
           "anchor": "§A08 · 书桌角（文具器物）",
           "level": 3,
-          "startLine": 173,
-          "endLine": 194,
-          "tokens": 741,
+          "startLine": 147,
+          "endLine": 166,
+          "tokens": 610,
           "summary": "立意：文具多为直边几何形，训练直线与转角填充，与曲线生物章形成节奏对比。",
           "keywords": [
             "A08",
@@ -26435,9 +26435,9 @@
         {
           "anchor": "§A09 · 小小城（建筑）",
           "level": 3,
-          "startLine": 195,
-          "endLine": 216,
-          "tokens": 774,
+          "startLine": 167,
+          "endLine": 186,
+          "tokens": 616,
           "summary": "立意：建筑的对称与几何秩序贴合拼豆网格，塔、桥、风车提供由简到繁的进阶梯度。",
           "keywords": [
             "A09",
@@ -26448,9 +26448,9 @@
         {
           "anchor": "§A10 · 节庆宴（节庆符号）",
           "level": 3,
-          "startLine": 217,
-          "endLine": 239,
-          "tokens": 740,
+          "startLine": 187,
+          "endLine": 207,
+          "tokens": 654,
           "summary": "立意：节庆符号色彩喜庆、语义普适（不绑定单一宗教或现实节日 IP），星、环、放射形丰富表现力。",
           "keywords": [
             "A10",
@@ -26462,9 +26462,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A11-A20.md",
-      "tokens": 6321,
+      "tokens": 6523,
       "lines": 206,
-      "sha256": "f2d81019b7a9d70e77502e3f46a2ff7ff413f8a3141405824d34daad8d8e0ad8",
+      "sha256": "f70c9e2954bd172bac97bdde0aad94720afe261b5b318b09d2fee384cf3bde99",
       "tier": "normal",
       "sections": [
         {
@@ -26472,7 +26472,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 207,
-          "tokens": 6304,
+          "tokens": 6507,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -26488,7 +26488,7 @@
           "level": 3,
           "startLine": 7,
           "endLine": 26,
-          "tokens": 607,
+          "tokens": 678,
           "summary": "立意：乐器形态差异大（弦/管/键盘），训练多样剪影；留声机作复古收尾有记忆点。",
           "keywords": [
             "A11",
@@ -26501,7 +26501,7 @@
           "level": 3,
           "startLine": 27,
           "endLine": 46,
-          "tokens": 636,
+          "tokens": 661,
           "summary": "立意：载具是儿童高熟悉度题材，圆轮+方身组合易拼易认；横向延展的船与火车适合做大幅。",
           "keywords": [
             "A12",
@@ -26527,7 +26527,7 @@
           "level": 3,
           "startLine": 67,
           "endLine": 86,
-          "tokens": 610,
+          "tokens": 626,
           "summary": "立意：恐龙剪影特征（头盾、背板、长颈）夸张好认，补足男孩向与史前题材的受众覆盖。",
           "keywords": [
             "A14",
@@ -26540,7 +26540,7 @@
           "level": 3,
           "startLine": 87,
           "endLine": 106,
-          "tokens": 610,
+          "tokens": 633,
           "summary": "立意：全部原创幻想生物（不引用任何现成 IP 形象），满足想象力题材同时守住原创红线。",
           "keywords": [
             "A15",
@@ -26566,7 +26566,7 @@
           "level": 3,
           "startLine": 127,
           "endLine": 146,
-          "tokens": 615,
+          "tokens": 659,
           "summary": "立意：游乐器材与孩童日常强关联，结构多为圆、杆、面组合；摩天轮放射对称适合作 boss。",
           "keywords": [
             "A17",
@@ -26580,7 +26580,7 @@
           "level": 3,
           "startLine": 147,
           "endLine": 166,
-          "tokens": 618,
+          "tokens": 642,
           "summary": "立意：家居小物温暖亲切，补足生活化题材；圆形（钟、杯）与方形（沙发、床）交替维持视觉节奏。",
           "keywords": [
             "A18",
