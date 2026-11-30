@@ -8,7 +8,7 @@
       "arcId": "A01",
       "title": "花间集",
       "domain": "花卉植物",
-      "overview": "雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·蒲公英·花之王",
+      "overview": "雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·绣球花·花之王",
       "rationale": "花卉是最经典的拼豆母题，圆瓣+花心天然形成高对比色块，低色数即可辨认，适合作为内容扩池的开篇章。",
       "patterns": [
         {
@@ -69,10 +69,10 @@
         },
         {
           "id": "P8",
-          "name": "蒲公英",
-          "desc": "放射绒球连细长直茎",
-          "suggestedColors": 3,
-          "legibility": "中等",
+          "name": "绣球花",
+          "desc": "饱满大簇多色绣球花球配两片厚实宽绿叶与花盆底座（≥3格厚花瓣块，替代细芒蒲公英）",
+          "suggestedColors": 9,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
@@ -737,7 +737,7 @@
       "arcId": "A10",
       "title": "节庆宴",
       "domain": "节庆符号",
-      "overview": "灯笼·圣诞树·红包·烟花·月饼·彩蛋·礼物盒·蜡烛·节庆树",
+      "overview": "灯笼·圣诞树·红包·中国结·月饼·彩蛋·礼物盒·舞狮头·节庆树",
       "rationale": "节庆符号色彩喜庆、语义普适（不绑定单一宗教或现实节日 IP），星、环、放射形丰富表现力。",
       "patterns": [
         {
@@ -766,9 +766,9 @@
         },
         {
           "id": "P4",
-          "name": "烟花",
-          "desc": "中心向外迸射的放射火星",
-          "suggestedColors": 4,
+          "name": "中国结",
+          "desc": "厚实正红盘长中国结主体配金黄流苏块与顶部挂环直接相接（替代散点烟花）",
+          "suggestedColors": 5,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -798,9 +798,9 @@
         },
         {
           "id": "P8",
-          "name": "蜡烛",
-          "desc": "细立柱顶一簇暖色火苗",
-          "suggestedColors": 3,
+          "name": "舞狮头",
+          "desc": "喜庆红金舞狮头配大圆眼、厚绒毛边框与宽彩穗底座（9色大块面，替代细蜡烛）",
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },

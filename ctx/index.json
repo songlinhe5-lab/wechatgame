@@ -368,7 +368,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "10d4ac7721e7e702fd5a67d169bf7fd3b66adf121e9684b26a130973c06ca7d8",
+      "sha256": "226627de4abe146c6a59f38dc3509f933fbf0c517f5e209f52399ea607171f51",
       "tier": "normal",
       "sections": [
         {
@@ -26177,9 +26177,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/README.md",
-      "tokens": 3641,
+      "tokens": 3645,
       "lines": 105,
-      "sha256": "a0f792c424adadbbba535da23aeaa2c6caa01da81f83e222037bbe63b412bf77",
+      "sha256": "a41dac759a490e09b28aeac52165219ec15a4540e198a071cd692af0c38b67a5",
       "tier": "normal",
       "sections": [
         {
@@ -26187,7 +26187,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 106,
-          "tokens": 3623,
+          "tokens": 3627,
           "summary": "任务号 WXG-T-974 ｜ 美术指导（林绘澄）纯甄选产出 ｜ 2026-11-17",
           "keywords": [
             "beads",
@@ -26257,8 +26257,8 @@
           "level": 2,
           "startLine": 49,
           "endLine": 75,
-          "tokens": 1560,
-          "summary": "A01 花间集 花卉植物 雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·蒲公英·花之王 花卉是最经典的拼豆母题，圆瓣",
+          "tokens": 1564,
+          "summary": "A01 花间集 花卉植物 雏菊·向日葵·郁金香·玫瑰·三叶草·荷花·仙人掌·绣球花·花之王 花卉是最经典的拼豆母题，圆瓣",
           "keywords": [
             "A01",
             "大关主题总表"
@@ -26307,9 +26307,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-20arcs-selection-20261117/arcs-detail-A01-A10.md",
-      "tokens": 6602,
+      "tokens": 6708,
       "lines": 206,
-      "sha256": "38753be9fd11dec6312c916ba4608731a6c22f2690b7c940f06de6ae58924bd3",
+      "sha256": "dd56ce045c73a36000d17573e03ea1e29c02129310a1626a350bf56473084f75",
       "tier": "normal",
       "sections": [
         {
@@ -26317,7 +26317,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 207,
-          "tokens": 6585,
+          "tokens": 6690,
           "summary": "WXG-T-974 甄选草案 §5 分册 · 主件 README.md · 数据源 candidates.json（改后",
           "keywords": [
             "§5",
@@ -26333,7 +26333,7 @@
           "level": 3,
           "startLine": 7,
           "endLine": 26,
-          "tokens": 677,
+          "tokens": 714,
           "summary": "立意：花卉是最经典的拼豆母题，圆瓣+花心天然形成高对比色块，低色数即可辨认，适合作为内容扩池的开篇章。",
           "keywords": [
             "A01",
@@ -26424,7 +26424,7 @@
           "level": 3,
           "startLine": 147,
           "endLine": 166,
-          "tokens": 688,
+          "tokens": 706,
           "summary": "立意：文具多为直边几何形，训练直线与转角填充，与曲线生物章形成节奏对比。",
           "keywords": [
             "A08",
@@ -26450,7 +26450,7 @@
           "level": 3,
           "startLine": 187,
           "endLine": 207,
-          "tokens": 654,
+          "tokens": 704,
           "summary": "立意：节庆符号色彩喜庆、语义普适（不绑定单一宗教或现实节日 IP），星、环、放射形丰富表现力。",
           "keywords": [
             "A10",
@@ -130846,17 +130846,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 28497,
-      "lines": 278,
-      "sha256": "1bc0ebc24a4b57c0617302685c353e375b762e7affaa0dead83449d30d604b4e",
+      "tokens": 28779,
+      "lines": 282,
+      "sha256": "4dbdf1a791afa68787a38e41b14adbc4fe74799cdae0994693e1c70db41203e4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 279,
-          "tokens": 28481,
+          "endLine": 283,
+          "tokens": 28763,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -130954,8 +130954,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 279,
-          "tokens": 22972,
+          "endLine": 283,
+          "tokens": 23254,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
