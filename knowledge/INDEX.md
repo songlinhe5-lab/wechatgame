@@ -333,15 +333,17 @@
 | K-224 | 流程台账协作 | process-ledger-sync | 共享工作树里对台账文件做整文件 `git add`，会把并发会话刚写好的行与详情节一起替它提交 | WXG-T-1068 | 2026-11-25 | 0 | active |
 | K-225 | 判据实测取证 | criteria-measure-evidence | 性能面板「帧耗时稳定」不能证伪卡顿——耗时量的是每帧成本，卡顿感来自位移在时间轴上的分布 | WXG-T-1076 | 2026-11-25 | 0 | active |
 | K-226 | 测试守卫 | testing-guard | 在嵌入式/后台浏览器里跑帧节奏类取样，拿不到读数不是「仪表坏了」——hidden 页面的 RAF 被节流到近 0fps | WXG-T-1077 | 2026-11-25 | 0 | active |
-| K-227 | 工具链图像 | toolchain-image | 档位卡边关（D 距档界 < 0.2）只准拆色，靠补珠凑色数必跨档 | WXG-T-1060 | 2026-11-26 | 0 | active |
-| K-228 | 工具链图像 | toolchain-image | studio 量化器的 tier/time 是旧判档口径，⛔ 不能直接当游戏侧档位与定价真源 | WXG-T-1060 | 2026-11-26 | 0 | active |
-| K-229 | 工具链图像 | toolchain-image | 在 pattern 上 `paint_rect` 补格 = 悬空矩形色块；装饰必须先存在于母版 | WXG-T-1060 | 2026-11-26 | 0 | active |
+| K-227 | 工具链拼豆 | toolchain-bead | 档位卡边关（D 距档界 < 0.2）只准拆色，靠补珠凑色数必跨档 | WXG-T-1060 | 2026-11-26 | 0 | active |
+| K-228 | 工具链拼豆 | toolchain-bead | studio 量化器的 tier/time 是旧判档口径，⛔ 不能直接当游戏侧档位与定价真源 | WXG-T-1060 | 2026-11-26 | 0 | active |
+| K-229 | 工具链拼豆 | toolchain-bead | 在 pattern 上 `paint_rect` 补格 = 悬空矩形色块；装饰必须先存在于母版 | WXG-T-1060 | 2026-11-26 | 0 | active |
 | K-230 | 引擎Cocos | engine-cocos | 修 Cocos 层序不要逐帧钉全量兄弟位：建独立父节点把层级一次固定 | WXG-T-1122 | 2026-11-28 | 0 | active |
-| K-231 | 工具链图像 | toolchain-image | 紧裁的 bbox ⛔ 不能按「非零 alpha」取：边缘 AA 光晕散点会把框撑满整图 | WXG-T-1136 | 2026-11-30 | 0 | active |
-| K-232 | 工具链图像 | toolchain-image | studio 逐格众数采样会吞掉 <1 格厚的最小件；色数缺口在像素层补，⛔ 靠提示词 | WXG-T-1136 | 2026-11-30 | 0 | active |
-| K-233 | 工具链图像 | toolchain-image | 浅色/近黑部件在 kmeans 限色时会被并到近色 ⇒ 像素层先精确重映射到色板 hex 再上送 | WXG-T-1136 | 2026-11-30 | 0 | active |
-| K-234 | 工具链图像 | toolchain-image | N/C 档位错配的终盘：优先补一个盘内不存在的远族色升档，⛔ 裁 N 降档 | WXG-T-1136 | 2026-11-30 | 0 | active |
-| K-235 | 工具链图像 | toolchain-image | 大盘拆色按物理分区整片双色，⛔ 细条纹/棋盘 | WXG-T-1136 | 2026-11-30 | 0 | active |
-| K-236 | 工具链图像 | toolchain-image | F=0 的前提是主色 <50%：固定点下界 = 2·maxFreq − N | WXG-T-1136 | 2026-11-30 | 0 | active |
-| K-237 | 工具链图像 | toolchain-image | 档位 N 越界先反推 `base`（N≈fill×base²），⛔ 重生成/裁图 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-231 | 工具链拼豆 | toolchain-bead | 紧裁的 bbox ⛔ 不能按「非零 alpha」取：边缘 AA 光晕散点会把框撑满整图 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-232 | 工具链拼豆 | toolchain-bead | studio 逐格众数采样会吞掉 <1 格厚的最小件；色数缺口在像素层补，⛔ 靠提示词 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-233 | 工具链拼豆 | toolchain-bead | 浅色/近黑部件在 kmeans 限色时会被并到近色 ⇒ 像素层先精确重映射到色板 hex 再上送 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-234 | 工具链拼豆 | toolchain-bead | N/C 档位错配的终盘：优先补一个盘内不存在的远族色升档，⛔ 裁 N 降档 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-235 | 工具链拼豆 | toolchain-bead | 大盘拆色按物理分区整片双色，⛔ 细条纹/棋盘 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-236 | 工具链拼豆 | toolchain-bead | F=0 的前提是主色 <50%：固定点下界 = 2·maxFreq − N | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-237 | 工具链拼豆 | toolchain-bead | 档位 N 越界先反推 `base`（N≈fill×base²），⛔ 重生成/裁图 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-238 | 工具链拼豆 | toolchain-bead | 生图返回的「纯黑 mask 底」并非 #000000（实测 [1,1,0] 附近杂值）⇒ 抠图背景判据用亮度阈值 + scipy 连通域，⛔ floodfill 严格等于黑 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-239 | 工具链拼豆 | toolchain-bead | 碎簇收敛用「贪心碎点求解器」迭代，⛔ 手改 FIX 字典逐轮对拆 | WXG-T-1136 | 2026-11-30 | 0 | active |
 <!-- kb:active:end -->
