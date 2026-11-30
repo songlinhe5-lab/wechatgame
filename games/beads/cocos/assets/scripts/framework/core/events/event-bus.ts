@@ -10,8 +10,9 @@
  */
 
 import type { EventHandler, EventMap } from '../../contracts/primitives';
+import type { EventBusLike } from '../../contracts/runtime';
 
-export type { EventHandler, EventMap };
+export type { EventBusLike, EventHandler, EventMap };
 
 interface Subscription<T> {
   handler: EventHandler<T>;
@@ -23,7 +24,7 @@ interface Subscription<T> {
   order: number;
 }
 
-export class EventBus<M extends EventMap = EventMap> {
+export class EventBus<M extends EventMap = EventMap> implements EventBusLike<M> {
   private readonly _subs = new Map<keyof M, Subscription<never>[]>();
   private _order = 0;
   /** Non-zero while `emit()` is walking a subscriber list. */

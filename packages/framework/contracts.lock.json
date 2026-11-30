@@ -1,7 +1,20 @@
 {
   "schemaVersion": 1,
-  "frozenByRfc": "ADR-0040",
+  "frozenByRfc": "ADR-0041",
   "contracts": {
+    "audio.ts": {
+      "sha256": "4905ca03718d4430fcb10d5962acafaa89e30737b4a076fad4e6ea2a5d6734b6",
+      "symbols": [
+        "AudioBackend",
+        "AudioBackendOptions",
+        "AudioBus",
+        "AudioNote",
+        "AudioPlayOptions",
+        "AudioSchedulerLike",
+        "AudioVoice",
+        "AudioVoices"
+      ]
+    },
     "gesture.ts": {
       "sha256": "f33b2ddbff046ba23c040aed662b2498d34bd45d0450f4861e0e3a43af8552f6",
       "symbols": [
@@ -17,16 +30,17 @@
       ]
     },
     "index.ts": {
-      "sha256": "4f0a858faff6136c9b5fbcd963cd61976761de75f9d4d29a9cfe5045da9f9389",
+      "sha256": "5a6fd5276ad1493ff25c172bbf4b8a8782304cf2e924b99239654a74a97f3d3e",
       "symbols": [
         "CONTRACTS_API_VERSION"
       ]
     },
     "platform.ts": {
-      "sha256": "6db18bf208619b7ebdb0b54e570dac6b9192fa7aba91162c8efb16eb91628b4b",
+      "sha256": "5c65a3ebe0863d301b8585c62ec7b715403bf32af5d8a1de4bd91649fa27c76c",
       "symbols": [
         "AdOutcome",
         "AdService",
+        "AdServiceHooks",
         "AnalyticsParams",
         "AnalyticsPort",
         "BackendConfig",
@@ -38,20 +52,31 @@
         "CloudDoc",
         "CloudInvokeResult",
         "CloudPort",
+        "DrawCostBreakdown",
+        "DrawCostReading",
+        "FrameHandle",
         "HostErrorInfo",
         "HostLifecyclePort",
         "HostToOpenData",
+        "LogLevel",
         "OpenDataProvider",
         "OpenDataTheme",
         "OpenDataToHost",
+        "PerformanceSnapshot",
+        "Platform",
         "PlatformCapability",
         "PlatformChannel",
         "PlatformConfig",
         "PlatformInfo",
         "RankBoard",
         "RankErrorCode",
+        "RewardedAdCloseEvent",
+        "RewardedAdCloseReason",
+        "RewardedAdPlacement",
+        "RewardedAdProvider",
         "SaveDocOptions",
         "SaveDocResult",
+        "ScreenSize",
         "SocialPort",
         "UserSession"
       ]
@@ -104,15 +129,23 @@
       ]
     },
     "runtime.ts": {
-      "sha256": "74e58c87a783ef0b2cb285ddb9a910e06e8c3c4ae932f37a52d1b0292fcc16ff",
+      "sha256": "6b8377a3ce3688c26ab55ce0680d17790afce0bb780c55485d610d24ef4db989",
       "symbols": [
+        "AppPluginContextContract",
+        "AppPluginContract",
+        "AppPluginHostView",
         "AssetProvider",
         "Breadcrumb",
         "DiagLogLevel",
         "DiagnosticBundle",
         "DiagnosticEnvelope",
         "DiagnosticKind",
+        "DiagnosticsHubLike",
+        "EventBusLike",
+        "GameContract",
+        "GameServicesContract",
         "HostEnvSummary",
+        "InputManagerLike",
         "InspectorEntry",
         "LogEntry",
         "RenderModelConsumer",

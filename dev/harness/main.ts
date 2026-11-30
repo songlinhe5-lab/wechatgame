@@ -16,6 +16,7 @@ import {
   DevConsolePlugin,
   ErrorMonitorPlugin,
   PerfTelemetryPlugin,
+  RenderPipeline,
 } from '@wxgame/framework';
 import {
   TintSpriteCache,
@@ -108,10 +109,7 @@ const game = isBeads
 const breakout = game as BreakoutGame;
 const beadsShell = game as BeadsShell;
 const beads = beadsShell.play;
-const boardCamX = (): number => {
-  const b = (beads as unknown as { _board?: { camera?: { offsetX?: number } } })._board;
-  return b?.camera?.offsetX ?? 0;
-};
+const boardCamX = (): number => beads.boardCameraOffsetX;
 const app = new App({
   game,
   designWidth: 750,
@@ -487,10 +485,8 @@ const renderer = new Canvas2DRenderer(ctx, app.viewport, {
   pixelRatio: dpr,
   blitResolver,
 });
-
-app.onRender = (model) => {
-  renderer.draw(model);
-};
+const renderPipeline = new RenderPipeline({ target: renderer });
+app.setRenderer(renderPipeline);
 
 /**
  * Match the canvas backing store to the window.

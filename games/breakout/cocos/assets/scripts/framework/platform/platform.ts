@@ -11,7 +11,6 @@
  */
 
 import type { HapticKind, ShareOptions } from '../core/haptics';
-import type { PerformanceSnapshot } from '../core/performance/performance';
 import type { Storage } from '../core/save/storage';
 import type { AudioBackend, AudioBackendOptions } from '../core/audio/audio';
 import type { AssetProvider, PlatformInfo } from '../core/game/game';
@@ -33,129 +32,26 @@ import {
   type HostLifecyclePort,
   type SocialPort,
 } from '../core/ports/index';
+import type {
+  AdServiceHooks,
+  FrameHandle,
+  LogLevel,
+  Platform,
+  ScreenSize,
+} from '../contracts/platform';
 
 /**
- * Re-export core intent types so consumers importing from the platform
- * barrel still see them (preserves `import type { HapticKind } from '@wxgame/framework'`).
+ * Re-export core/L0 types so consumers importing from the platform barrel still see them.
  */
-export type { HapticKind, ShareOptions };
-
-export interface ScreenSize {
-  readonly width: number;
-  readonly height: number;
-  readonly pixelRatio: number;
-}
-
-export interface FrameHandle {
-  cancel(): void;
-}
-
-export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
-
-export interface AdServiceHooks {
-  readonly suspendAudio?: () => void;
-  readonly resumeAudio?: () => void;
-  readonly analytics?: AnalyticsPort;
-}
-
-export interface Platform {
-  readonly info: PlatformInfo;
-  readonly buildEnv?: BuildEnv;
-  /** Monotonic clock in milliseconds. */
-  now(): number;
-  /** Wall-clock time in milliseconds (for logging/saves, not simulation). */
-  wallClock(): number;
-  createStorage(): Storage;
-  /**
-   * Audio sink for this platform. `options.voices` is the game's clip → recipe
-   * table, forwarded by the App (`compose/app.ts`) — adapters must stay silent
-   * for ids they have no voice for rather than inventing a timbre.
-   * Node returns `NullAudioBackend` so unit tests never touch a real clock.
-   */
-  createAudioBackend(options?: AudioBackendOptions): AudioBackend;
-  createAssetProvider(): AssetProvider;
-  /** Rewarded video. Node/web = Mock; weapp = Noop until a real pull is approved. */
-  createRewardedAdProvider(): RewardedAdProvider;
-  /**
-   * Open-data-domain provider (ADR-0035 S-2). Optional because a host may have no
-   * open data domain at all; Node/web default to a Noop, and the real weapp
-   * implementation lands with S-5.
-   */
-  createOpenDataProvider?(): OpenDataProvider;
-  createAdService?(hooks?: AdServiceHooks): AdService;
-  createAnalyticsPort?(): AnalyticsPort;
-  createCloudPort?(): CloudPort;
-  createSocialPort?(): SocialPort;
-  createLifecyclePort?(): HostLifecyclePort;
-  getLaunchQuery?(): Readonly<Record<string, string>>;
-  createOffscreenCanvas?(width: number, height: number): unknown | null;
-  loadSubpackage?(name: string): Promise<boolean>;
-  /**
-   * Tactile feedback. Node/harness = noop; weapp = `wx.vibrateShort`/`wx.vibrateLong`;
-   * web = `navigator.vibrate` when available.
-   */
-  haptic?(kind: HapticKind): void;
-  /**
-   * Trigger a share (host-dependent). weapp = `wx.shareAppMessage`;
-   * hosts without a native share sheet leave this undefined.
-   */
-  share?(opts?: ShareOptions): void;
-  /**
-   * Subscribe to "new version ready" event (weapp update manager fired when
-   * a fresh package finishes downloading). Hosts without OTA leave this
-   * undefined; returns an unsubscribe function.
-   */
-  onUpdateReady?(callback: () => void): () => void;
-  /** Trigger an OTA restart. Undefined on hosts without OTA. */
-  applyUpdate?(): void;
-  /**
-   * Subscribe to "low-memory warning" event (weapp fires when the JS heap
-   * approaches the host's memory cap). Hosts without OTA/memory management
-   * leave this undefined; returns an unsubscribe function.
-   */
-  onMemoryWarning?(callback: () => void): () => void;
-  /**
-   * Platform-agnostic HTTP GET. weapp wraps `wx.request` → Promise;
-   * web/node use `fetch`. Returns parsed JSON (unknown shape — caller guards).
-   * Undefined on hosts with no network access.
-   */
-  httpGet?(url: string): Promise<unknown>;
-  /**
-   * Platform-agnostic HTTP POST (JSON body + optional headers) for diagnostics/telemetry sinks.
-   */
-  httpPost?(
-    url: string,
-    body: unknown,
-    headers?: Readonly<Record<string, string>>,
-  ): Promise<unknown>;
-  /**
-   * Set preferred render frame rate (weapp only). Values: 60 (default) or 30
-   * (battery/low-end mode). Silently ignored on hosts that don't support it.
-   * This is a one-shot initialization — the framework calls it on startup;
-   * game code shouldn't need to flip it mid-session.
-   */
-  setPreferredFps?(fps: 30 | 60): void;
-  /**
-   * Pull a runtime performance snapshot (WXG-T-414). Optional because not
-   * every host exposes memory introspection — callers guard with `?.()`.
-   * WeChat gives real heap numbers; web/node can compute FPS from frame
-   * deltas but know nothing of JS heap.
-   *
-   * Loop counters are pushed into the platform by the App layer after each
-   * `FixedStepLoop.advance()` — the platform doesn't own the loop.
-   */
-  getPerformance?(): PerformanceSnapshot;
-  /** (internal) Called by App after each loop advance — pushes loop counters. */
-  _feedLoopStats?(ticks: number, timeSeconds: number, clampedFrames: number): void;
-  getScreenSize(): ScreenSize;
-  /** Schedule the next frame. The callback receives the delta in ms. */
-  requestFrame(callback: (dtMs: number) => void): FrameHandle;
-  /** App went to background. Returns an unsubscribe function. */
-  onHide(callback: () => void): () => void;
-  /** App returned to foreground. Returns an unsubscribe function. */
-  onShow(callback: () => void): () => void;
-  log(level: LogLevel, message: string, ...args: unknown[]): void;
-}
+export type {
+  AdServiceHooks,
+  FrameHandle,
+  HapticKind,
+  LogLevel,
+  Platform,
+  ScreenSize,
+  ShareOptions,
+};
 
 /** Shared plumbing for concrete platforms. */
 export abstract class BasePlatform implements Platform {

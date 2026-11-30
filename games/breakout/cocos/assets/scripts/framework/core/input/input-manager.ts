@@ -16,8 +16,9 @@ import type {
   PointerPhase,
   PointerSample,
 } from '../../contracts/gesture';
+import type { InputManagerLike } from '../../contracts/runtime';
 
-export type { InputSnapshot, PointerPhase, PointerSample };
+export type { InputManagerLike, InputSnapshot, PointerPhase, PointerSample };
 
 const EMPTY: InputSnapshot = Object.freeze({
   isDown: false,
@@ -55,7 +56,7 @@ const EMPTY: InputSnapshot = Object.freeze({
  * dropped frame makes `loop.advance()` run several substeps, and each substep
  * must see a one-shot down/up **exactly once** (input-control §8-3/§8-10).
  */
-export class InputManager {
+export class InputManager implements InputManagerLike {
   private _isDown = false;
   private _prevDown = false;
   private _downThisFrame = false;

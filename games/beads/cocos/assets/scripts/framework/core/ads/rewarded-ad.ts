@@ -5,6 +5,20 @@
  * this slice and must never leak `wx` into core.
  */
 
+import type {
+  RewardedAdCloseEvent,
+  RewardedAdCloseReason,
+  RewardedAdPlacement,
+  RewardedAdProvider,
+} from '../../contracts/platform';
+
+export type {
+  RewardedAdCloseEvent,
+  RewardedAdCloseReason,
+  RewardedAdPlacement,
+  RewardedAdProvider,
+};
+
 /**
  * @deprecated Game-specific ad placement ids belong in each game's `config/`
  * (e.g. `games/beads/src/config/ad-placements.ts`). Kept only for backward
@@ -17,28 +31,3 @@ export const REWARDED_PLACEMENT = {
   powerupRandom: 'powerup-random',
   trayExpand: 'tray-expand',
 } as const;
-
-export type RewardedAdPlacement =
-  (typeof REWARDED_PLACEMENT)[keyof typeof REWARDED_PLACEMENT] | string;
-
-export type RewardedAdCloseReason = 'completed' | 'skipped';
-
-export interface RewardedAdCloseEvent {
-  readonly reason: RewardedAdCloseReason;
-}
-
-export interface RewardedAdProvider {
-  /** Prepare a placement. Safe to call more than once. */
-  load(placement: RewardedAdPlacement): void;
-  /** True after a successful load and while not currently showing. */
-  isReady(): boolean;
-  /**
-   * Present the ad. Rejects (onError, never onRewarded) when not ready, already
-   * showing, or destroyed. At most one `onRewarded` per successful `show`.
-   */
-  show(): void;
-  onRewarded(cb: () => void): () => void;
-  onClose(cb: (event: RewardedAdCloseEvent) => void): () => void;
-  onError(cb: (error: Error) => void): () => void;
-  destroy(): void;
-}

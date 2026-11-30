@@ -13394,6 +13394,120 @@
       ]
     },
     {
+      "path": "docs/architecture/adr/ADR-0041-core-runtime-contracts-and-renderer-pipeline.md",
+      "tokens": 1145,
+      "lines": 51,
+      "sha256": "c10e4fce90f47e548805851074c2833db8203dd7c601e1b39b6cd99312f4011d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§ADR-0041 · L0 运行期核心契约扩展与 App Renderer 管线接入（批 B）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 52,
+          "tokens": 1120,
+          "summary": "状态：Accepted（2026-11-30，批 B 架构演进）",
+          "keywords": [
+            "ADR",
+            "App",
+            "Renderer",
+            "Accepted",
+            "运行期核心契",
+            "约扩展与"
+          ]
+        },
+        {
+          "anchor": "§1 上下文与问题",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 23,
+          "tokens": 322,
+          "summary": "ADR-0040 冻结了第一批 L0 核心契约（primitives、render、gesture、platform、r",
+          "keywords": [
+            "ADR",
+            "primitives",
+            "render",
+            "gesture",
+            "platform",
+            "上下文与问题"
+          ]
+        },
+        {
+          "anchor": "§2 决策内容",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 47,
+          "tokens": 569,
+          "summary": "",
+          "keywords": [
+            "决策内容"
+          ]
+        },
+        {
+          "anchor": "§2.1 授权扩展 L0 冻结契约并重新签发 `contracts.lock.json`",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 34,
+          "tokens": 343,
+          "summary": "1. 新增 packages/framework/src/contracts/audio.ts（@frozen-cont",
+          "keywords": [
+            "contracts.lock.json",
+            "contracts",
+            "lock",
+            "json",
+            "packages",
+            "framework"
+          ]
+        },
+        {
+          "anchor": "§2.2 `App` 原生接入 `Renderer` / `RenderPipeline`",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 113,
+          "summary": "AppOptions 新增可选 readonly renderer?: Renderer，App 新增 get rend",
+          "keywords": [
+            "App",
+            "Renderer",
+            "RenderPipeline",
+            "AppOptions",
+            "readonly",
+            "renderer"
+          ]
+        },
+        {
+          "anchor": "§2.3 消除私有字段穿透",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 47,
+          "tokens": 66,
+          "summary": "BeadsGame 新增公开只读 getter boardCameraOffsetX；",
+          "keywords": [
+            "BeadsGame",
+            "getter",
+            "boardCameraOffsetX",
+            "消除私有字段",
+            "穿透"
+          ]
+        },
+        {
+          "anchor": "§3 后果与门禁",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 100,
+          "summary": "正向：packages/framework/src/contracts/ 完整覆盖游戏启动、模拟、音频、性能、插件、渲染",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "后果与门禁"
+          ]
+        }
+      ]
+    },
+    {
       "path": "docs/architecture/adr/IMPACT-0020a-beads-unit-5mm32-vs-render-50-52.md",
       "tokens": 16757,
       "lines": 487,

@@ -1,9 +1,11 @@
 /**
- * @frozen-contract ADR-0040
+ * @frozen-contract ADR-0041
  * L0 Core Contracts — platform channels, capability ports, and host configuration.
  */
 
-import type { CapsuleRect, ShareOptions, Storage } from './primitives.js';
+import type { AudioBackend, AudioBackendOptions } from './audio.js';
+import type { CapsuleRect, HapticKind, ShareOptions, Storage } from './primitives.js';
+import type { AssetProvider } from './runtime.js';
 
 export type PlatformChannel =
   | 'wechat'
@@ -247,4 +249,116 @@ export interface CapabilityPorts {
   readonly cloud: CloudPort;
   readonly social: SocialPort;
   readonly lifecycle: HostLifecyclePort;
+}
+
+export type RewardedAdPlacement = string;
+
+export type RewardedAdCloseReason = 'completed' | 'skipped';
+
+export interface RewardedAdCloseEvent {
+  readonly reason: RewardedAdCloseReason;
+}
+
+export interface RewardedAdProvider {
+  /** Prepare a placement. Safe to call more than once. */
+  load(placement: RewardedAdPlacement): void;
+  /** True after a successful load and while not currently showing. */
+  isReady(): boolean;
+  /** Present the ad; rejects via onError when unavailable/busy/destroyed. */
+  show(): void;
+  onRewarded(cb: () => void): () => void;
+  onClose(cb: (event: RewardedAdCloseEvent) => void): () => void;
+  onError(cb: (error: Error) => void): () => void;
+  destroy(): void;
+}
+
+export interface PerformanceSnapshot {
+  readonly fps: number | null;
+  readonly heapBytesUsed: number | null;
+  readonly heapBytesTotal: number | null;
+  readonly clampedFrames: number;
+  readonly ticks: number;
+  readonly loopTimeSeconds: number;
+  readonly targetFps: number;
+  readonly frameBudgetMiss: boolean;
+}
+
+export interface DrawCostBreakdown {
+  readonly vectorMs: number;
+  readonly blitMs: number;
+  readonly textMs: number;
+  readonly scopeMs: number;
+  readonly vectorCalls: number;
+  readonly blitCalls: number;
+  readonly textCalls: number;
+}
+
+export interface DrawCostReading {
+  readonly drawMs: number;
+  readonly paintCalls: number;
+  readonly commands: number;
+  readonly breakdown: DrawCostBreakdown;
+  readonly tickMs: number;
+  readonly engineDrawMs: number;
+  readonly idleMs: number;
+}
+
+export interface ScreenSize {
+  readonly width: number;
+  readonly height: number;
+  readonly pixelRatio: number;
+}
+
+export interface FrameHandle {
+  cancel(): void;
+}
+
+export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
+
+export interface AdServiceHooks {
+  readonly suspendAudio?: () => void;
+  readonly resumeAudio?: () => void;
+  readonly analytics?: AnalyticsPort;
+}
+
+/**
+ * Host abstraction separating browser, mini-game channels, and Node tests from L2 core.
+ */
+export interface Platform {
+  readonly info: PlatformInfo;
+  readonly buildEnv?: BuildEnv;
+  now(): number;
+  wallClock(): number;
+  createStorage(): Storage;
+  createAudioBackend(options?: AudioBackendOptions): AudioBackend;
+  createAssetProvider(): AssetProvider;
+  createRewardedAdProvider(): RewardedAdProvider;
+  createOpenDataProvider?(): OpenDataProvider;
+  createAdService?(hooks?: AdServiceHooks): AdService;
+  createAnalyticsPort?(): AnalyticsPort;
+  createCloudPort?(): CloudPort;
+  createSocialPort?(): SocialPort;
+  createLifecyclePort?(): HostLifecyclePort;
+  getLaunchQuery?(): Readonly<Record<string, string>>;
+  createOffscreenCanvas?(width: number, height: number): unknown | null;
+  loadSubpackage?(name: string): Promise<boolean>;
+  haptic?(kind: HapticKind): void;
+  share?(opts?: ShareOptions): void;
+  onUpdateReady?(callback: () => void): () => void;
+  applyUpdate?(): void;
+  onMemoryWarning?(callback: () => void): () => void;
+  httpGet?(url: string): Promise<unknown>;
+  httpPost?(
+    url: string,
+    body: unknown,
+    headers?: Readonly<Record<string, string>>,
+  ): Promise<unknown>;
+  setPreferredFps?(fps: 30 | 60): void;
+  getPerformance?(): PerformanceSnapshot;
+  _feedLoopStats?(ticks: number, timeSeconds: number, clampedFrames: number): void;
+  getScreenSize(): ScreenSize;
+  requestFrame(callback: (dtMs: number) => void): FrameHandle;
+  onHide(callback: () => void): () => void;
+  onShow(callback: () => void): () => void;
+  log(level: LogLevel, message: string, ...args: unknown[]): void;
 }

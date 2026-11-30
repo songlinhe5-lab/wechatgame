@@ -323,6 +323,10 @@ export class BeadsGame {
   get tierThisLevel(): number {
     return this._tierThisLevel;
   }
+  /** Read-only horizontal board camera offset in design units (for diagnostics/motion probes). */
+  get boardCameraOffsetX(): number {
+    return this._board.camera.offsetX;
+  }
   /** 已触发过入场音效的**关数**（每关一次，逐关 150ms）。 */
   private _finishRowsAnnounced = 0;
   /**

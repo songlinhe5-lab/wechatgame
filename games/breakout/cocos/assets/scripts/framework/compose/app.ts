@@ -20,6 +20,7 @@ import { AudioScheduler } from '../core/audio/audio';
 import { createRng, type Rng } from '../core/math/rng';
 import { Viewport } from '../core/render/viewport';
 import { RenderModelBuilder, type RenderModel } from '../core/render/render-model';
+import type { Renderer } from '../contracts/render';
 import { FixedStepLoop } from '../core/loop/game-loop';
 import type { AssetProvider, Game, GameServices } from '../core/game/game';
 import type { DrawCostBreakdown } from '../core/performance/performance';
@@ -70,6 +71,8 @@ export interface AppOptions {
   readonly plugins?: readonly AppPlugin[];
   /** Diagnostics hub configuration (log buffer, breadcrumbs, telemetry pipeline). */
   readonly diagnostics?: DiagnosticsHubOptions;
+  /** Optional first-class renderer (or RenderPipeline) bound to App lifecycle. */
+  readonly renderer?: Renderer;
 }
 
 export class App {
@@ -142,9 +145,11 @@ export class App {
   private _lastSig = Number.NaN;
   private _unsubs: (() => void)[] = [];
   private readonly _costTracker = new DrawCostTracker();
+  private _renderer: Renderer | null = null;
 
   constructor(options: AppOptions) {
     this.game = options.game;
+    this._renderer = options.renderer ?? null;
     this.platform = options.platform ?? detectPlatform(options.platformConfig);
     this.viewport = new Viewport(options.designWidth ?? 750, options.designHeight ?? 1334, options.dynamicHeight === true);
     this._builder = new RenderModelBuilder(this.viewport.designWidth, this.viewport.designHeight);
@@ -238,6 +243,20 @@ export class App {
   /** True when the host owns the frame loop (see {@link startHostDriven}). */
   get hostDriven(): boolean {
     return this._hostDriven;
+  }
+
+  /** Active renderer (or `RenderPipeline`) bound to this App, if any. */
+  get renderer(): Renderer | null {
+    return this._renderer;
+  }
+
+  /**
+   * Bind or replace the active {@link Renderer} (for example a `RenderPipeline`).
+   * Invalidates the dirty-frame signature so the next frame always draws.
+   */
+  setRenderer(renderer: Renderer | null): void {
+    this._renderer = renderer;
+    this._lastSig = Number.NaN;
   }
 
   /**
@@ -398,6 +417,7 @@ export class App {
   /** Tear down the game as well (scene teardown / hot reload). */
   dispose(): void {
     this.stop();
+    this._renderer?.dispose?.();
     this._plugins.disposeAll();
     this.diagnostics.dispose();
     this.services.capabilities?.ads.destroy();
@@ -437,6 +457,7 @@ export class App {
     this.viewport.resize(width, height);
     // 动态高档：builder 的设计高必须跟上（`end()` 写进 model 的高供游戏侧读）。
     this._builder.resize(this.viewport.designWidth, this.viewport.designHeight);
+    this._renderer?.resize?.(width, height);
     // The design rect is unchanged, so the content hash is unchanged too — but
     // the host has just re-sized its surface and whatever was on it is gone.
     this._lastSig = Number.NaN;
@@ -494,18 +515,22 @@ export class App {
       // drawn under a different regime.
       this._lastSig = Number.NaN;
     }
-    if (this.onRender) {
-      // `[WXG-T-1110]` 绘制成本：卡表只包 `onRender`（建模那段由游戏自己量）。
+    const activeRenderer = this._renderer;
+    const renderCb = this.onRender;
+    if (activeRenderer || renderCb) {
+      // `[WXG-T-1110]` 绘制成本：卡表只包 `onRender`/`renderer.draw`（建模那段由游戏自己量）。
       // ⚠ 脏帧门跳过的帧**不采样** —— 那些帧根本没画，混进 EMA 会把成本摊薄。
       // ⚠ 没人读过（release 常态）就一次表都不读：两次 `now()` 也是热路径成本。
       let drawSpent = 0;
       if (this._costTracker.wanted) {
         const t0 = this.platform.now();
-        this.onRender(model, alpha);
+        activeRenderer?.draw(model, alpha);
+        renderCb?.(model, alpha);
         drawSpent = this.platform.now() - t0;
         this._costTracker.reportDraw(drawSpent, model.commands);
       } else {
-        this.onRender(model, alpha);
+        activeRenderer?.draw(model, alpha);
+        renderCb?.(model, alpha);
       }
       this._drewThisTick = true; // 脏帧门放行且真有宿主 ⇒ 这一帧改变了画面
       this._plugins.afterRender(model, drawSpent);

@@ -142,4 +142,17 @@ describe('Beads pluggable diagnostics & ShellPerfProbe (E4)', () => {
     expect(out.heapUsedBytes).toBe(0);
     expect(out.heapTotalBytes).toBe(0);
   });
+
+  it('exposes read-only boardCameraOffsetX without touching internal _board field', () => {
+    const shell = createBeadsShell({ initialScreen: 'play' });
+    const app = new App({
+      game: shell,
+      platform: new NodePlatform(),
+    });
+    app.startHostDriven();
+    app.tick(1 / 60);
+    expect(typeof shell.play.boardCameraOffsetX).toBe('number');
+    expect(Number.isFinite(shell.play.boardCameraOffsetX)).toBe(true);
+    app.dispose();
+  });
 });
