@@ -34,7 +34,7 @@
           "id": "P3",
           "name": "茄子",
           "desc": "紫色弯长茄身，顶部一簇绿色萼帽",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -50,7 +50,7 @@
           "id": "P5",
           "name": "洋葱",
           "desc": "金黄洋葱球，底部一小块根，顶部一截葱尾块",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -58,7 +58,7 @@
           "id": "P6",
           "name": "土豆",
           "desc": "棕色椭圆土豆，表面三个深色芽眼块（每个 ≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -66,7 +66,7 @@
           "id": "P7",
           "name": "豌豆荚",
           "desc": "饱满长豆荚，荚内三颗圆豆块（每颗 ≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -74,7 +74,7 @@
           "id": "P8",
           "name": "蘑菇",
           "desc": "伞形蘑菇，菌盖 ≥3 格高，菌柄宽 ≥3 格",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -118,7 +118,7 @@
           "id": "P3",
           "name": "披萨",
           "desc": "三角披萨块，芝士层奶白色，表面三颗红色圆块（每颗 ≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -134,7 +134,7 @@
           "id": "P5",
           "name": "寿司",
           "desc": "两件长方寿司：米饭奶白块，顶部一条橙色三文鱼块，海苔为深色整块",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -142,7 +142,7 @@
           "id": "P6",
           "name": "拉面碗",
           "desc": "大碗装面，面条为一整片浅黄块，顶上一块叉烧与一段葱块",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "中等",
           "isBoss": false
         },
@@ -150,7 +150,7 @@
           "id": "P7",
           "name": "炸鸡腿",
           "desc": "金黄炸鸡腿，骨柄奶白块，骨柄宽 ≥3 格",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -158,7 +158,7 @@
           "id": "P8",
           "name": "三明治",
           "desc": "三角三明治，三层面包夹一层生菜块，切面一条色带",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -202,7 +202,7 @@
           "id": "P3",
           "name": "雪橇",
           "desc": "木雪橇，车身为一整块宽板（宽 ≥3 格），前端微微上翘",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -218,7 +218,7 @@
           "id": "P5",
           "name": "雪山",
           "desc": "两座大三角雪山，山顶奶白块与岩色块分界（湖蓝阴影）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -226,7 +226,7 @@
           "id": "P6",
           "name": "雪球堆",
           "desc": "三颗雪球堆成三角，雪球之间相接（每颗 ≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -234,7 +234,7 @@
           "id": "P7",
           "name": "冰块",
           "desc": "一块立方冰块，三个面分三色（湖蓝、浅湖蓝、奶白）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -242,7 +242,7 @@
           "id": "P8",
           "name": "火炉",
           "desc": "方形铁炉，炉口一簇火焰块（≥3×3 格），炉脚深棕块",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -286,7 +286,7 @@
           "id": "P3",
           "name": "果汁杯",
           "desc": "矮玻璃杯，橙色果汁块，杯沿一片柠黄切片（≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -302,7 +302,7 @@
           "id": "P5",
           "name": "酸奶瓶",
           "desc": "圆肚酸奶瓶，瓶身奶白，宽盖为湖蓝块（≥3 格高）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -310,7 +310,7 @@
           "id": "P6",
           "name": "椰子",
           "desc": "棕壳椰子，顶部切口一圈奶白果肉块（≥3 格宽）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -318,7 +318,7 @@
           "id": "P7",
           "name": "奶昔杯",
           "desc": "圆肚杯，杯身玫红，杯顶一圈奶白奶油块（≥3 格高）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -326,7 +326,7 @@
           "id": "P8",
           "name": "保温杯",
           "desc": "直筒保温杯，杯身湖蓝，杯盖柠黄块（宽 ≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -370,7 +370,7 @@
           "id": "P3",
           "name": "创可贴",
           "desc": "奶白长方创可贴，中间一块米色吸垫（≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -386,7 +386,7 @@
           "id": "P5",
           "name": "药膏管",
           "desc": "竖放软管，管身湖蓝，管头折口为深色块，管尾翘起",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -394,7 +394,7 @@
           "id": "P6",
           "name": "绷带卷",
           "desc": "绷带卷正面为圆环，外圈奶白，中心孔为深色块（≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -402,7 +402,7 @@
           "id": "P7",
           "name": "洗手液",
           "desc": "方瓶身草绿，泵头深色块（宽 ≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -410,7 +410,7 @@
           "id": "P8",
           "name": "红十字药箱",
           "desc": "奶白箱体居中，玫红十字块（臂宽 ≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -454,7 +454,7 @@
           "id": "P3",
           "name": "护膝",
           "desc": "两只圆角护膝块，中间一圈魔术贴色带（宽 ≥2 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -470,7 +470,7 @@
           "id": "P5",
           "name": "哨子",
           "desc": "哨身为块面（宽 ≥3 格），哨口一条深棕块，挂绳省略",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -478,7 +478,7 @@
           "id": "P6",
           "name": "乒乓拍",
           "desc": "圆拍面（直径 ≥6 格）配粗柄（柄宽 ≥3 格），拍面玫红",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -486,7 +486,7 @@
           "id": "P7",
           "name": "跑鞋",
           "desc": "低帮跑鞋，鞋身活力橙，奶白厚底（≥2 格高）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -494,7 +494,7 @@
           "id": "P8",
           "name": "铁饼",
           "desc": "椭圆铁饼斜放，盘面中间一块深色（≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -538,7 +538,7 @@
           "id": "P3",
           "name": "贝雷帽",
           "desc": "扁圆贝雷帽，帽身略歪，顶端一颗绒球块（≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -554,7 +554,7 @@
           "id": "P5",
           "name": "安全帽",
           "desc": "半球安全帽配前方短檐，帽身亮黄块，中间一条色带（宽 ≥2 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -562,7 +562,7 @@
           "id": "P6",
           "name": "尖顶帽",
           "desc": "尖顶圆檐高帽，尖顶向一侧弯，檐宽 ≥3 格",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "中等",
           "isBoss": false
         },
@@ -570,7 +570,7 @@
           "id": "P7",
           "name": "渔夫帽",
           "desc": "低圆帽身配一圈短檐，帽身一圈色带",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -578,7 +578,7 @@
           "id": "P8",
           "name": "皇冠",
           "desc": "五尖齿皇冠，中间尖齿顶一颗宝石块（尖齿宽 ≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -622,7 +622,7 @@
           "id": "P3",
           "name": "挂锁",
           "desc": "挂锁，锁梁为半圆弧（梁宽 ≥3 格），锁体为方块，锁孔为深色块（≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -638,7 +638,7 @@
           "id": "P5",
           "name": "旗帜",
           "desc": "旗杆（宽 ≥3 格）挂一面三角旗，旗面两色分区",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -646,7 +646,7 @@
           "id": "P6",
           "name": "奖杯",
           "desc": "杯身碗形，两侧把手为环（宽 ≥3 格），杯下细柄与底座块",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -654,7 +654,7 @@
           "id": "P7",
           "name": "齿轮",
           "desc": "八齿齿轮（齿宽 ≥3 格），中心圆孔为深色块",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -662,7 +662,7 @@
           "id": "P8",
           "name": "灯泡",
           "desc": "圆灯泡配方形灯口，灯口一圈深色条（宽 ≥2 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -706,7 +706,7 @@
           "id": "P3",
           "name": "圆形禁令牌",
           "desc": "白底红圈禁令牌，红圈宽 ≥2 格，中间一条斜杠（宽 ≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -722,7 +722,7 @@
           "id": "P5",
           "name": "菱形牌",
           "desc": "黄色菱形牌，中间一条粗向上箭头（宽 ≥3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "中等",
           "isBoss": false
         },
@@ -730,7 +730,7 @@
           "id": "P6",
           "name": "路锥",
           "desc": "橙红色锥形路锥，底座宽块，中部一道白色反光带（宽 ≥2 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -738,7 +738,7 @@
           "id": "P7",
           "name": "红绿灯",
           "desc": "竖立灯箱，三个圆灯（每个 ≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -746,7 +746,7 @@
           "id": "P8",
           "name": "邮筒",
           "desc": "圆顶红邮筒，投递口一条深色块",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -790,7 +790,7 @@
           "id": "P3",
           "name": "三角瓶",
           "desc": "锥形三角瓶，瓶口宽 ≥3 格，瓶内草绿液体块",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -806,7 +806,7 @@
           "id": "P5",
           "name": "漏斗",
           "desc": "倒置漏斗，上宽下窄，漏口宽 ≥3 格，颈管为一块宽梯形",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -814,7 +814,7 @@
           "id": "P6",
           "name": "U形磁铁",
           "desc": "U形磁铁，两极分别为玫红与湖蓝块（每极 ≥3×3 格），弯臂宽 ≥3 格",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -822,7 +822,7 @@
           "id": "P7",
           "name": "电池",
           "desc": "长方电池，正极一颗小凸块，外壳柠黄，腰带深棕（宽 ≥2 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 6,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -830,7 +830,7 @@
           "id": "P8",
           "name": "培养皿",
           "desc": "圆形培养皿，皿底奶白，中央一块草绿培养块（≥3×3 格）",
-          "suggestedColors": 4,
+          "suggestedColors": 9,
           "legibility": "好拼",
           "isBoss": false
         },

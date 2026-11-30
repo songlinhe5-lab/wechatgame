@@ -14298,4 +14298,4 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **测试**：`levels:sync` ✅、`levels:check` ✅（2 款游戏）、beads vitest 1890 passed / 15 failed（失败集与 A21 前一致，存量：A08/A09 章末 BOSS 档位、ui-golden ×7、save-schema ×2、stars-tier ×1、powerups-account ×1）。
 
-**续（2026-12-01，用户令「P9 写 6 色是遗留，需修改」）**：提案口径统一为 P9 BOSS = T3 / 13 色（10 关）。改动：`arcs-detail-A21-A30.md` 十个 P9 行与 §0/§11 口径、`candidates.json` 十个 BOSS 的 `suggestedColors` 6→13 并更新 A22 P9 描述、`README.md` §0 第 8 条与 §1/§5 口径。A23–A30 的 BOSS 仍待实做。
+**续（2026-12-01，用户令「P9 写 6 色是遗留，需修改」）**：提案口径统一为 P9 BOSS = T3 / 13 色（10 关）。改动：`arcs-detail-A21-A30.md` 十个 P9 行与 §0/§11 口径、`candidates.json` 十个 BOSS 的 `suggestedColors` 6→13 并更新 A22 P9 描述、`README.md` §0 第 8 条与 §1/§5 口径。A23–A30 的 BOSS 仍待实做。**续二（2026-12-01，用户令「P1 到 P9 都需要改，统一成新的难度布局」）**：提案 P1–P9 统一按档位序列 简·简·中·简·中·难·中·难·超 定色数，P1→P9 = 4/4/6/4/6/9/6/9/13（色带见 `level-difficulty.md §10.7`），改 `arcs-detail-A21-A30.md` 90 格、`candidates.json` 90 个 `suggestedColors`、`README.md` §0/§1/§2。⚠ A21/A22 已入关数据仍为 P1–P8 4 色，未改，待用户裁定是否重做。

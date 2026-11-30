@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "02562e9fad8d7fbe26022ea735e0ab22b6103853dd51d72269bd64dac8ad580e",
+      "sha256": "035525b0d794a8133fdadda0523811614c533959d471aa95762a6cdb774c1a5f",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 464404 14301 normal",
+          "summary": "1 production/TASKS-DETAIL.md 464540 14301 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "f0a436f7256db2a24b6d1fce06b9dcc0e6c9beb9d857505a398b9447791a05ba",
+      "sha256": "7035e907a65048c0f7339fd68a2b310d1cce4049881224e1d2d88cd351fda68a",
       "tier": "normal",
       "sections": [
         {
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14301 行 / 464404 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14301 行 / 464540 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -27982,17 +27982,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-trend10-20261130/README.md",
-      "tokens": 2780,
-      "lines": 109,
-      "sha256": "daf3c3dc6242f1c6c10dfbaca1375ea7c9c7ff26a757e6592997318eaa286a84",
+      "tokens": 2904,
+      "lines": 111,
+      "sha256": "15db753878d74c69708f839da9bacd7aba6a1709a3b984d406a9dcd856b585d4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§物件与场景类 10 大关准备稿（A21–A30）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 110,
-          "tokens": 2761,
+          "endLine": 112,
+          "tokens": 2885,
           "summary": "状态：草案 · 待用户确认 · 不入库 · 不生图 · 不入关。",
           "keywords": [
             "A21",
@@ -28006,8 +28006,8 @@
           "anchor": "§0 裁定沿革",
           "level": 2,
           "startLine": 11,
-          "endLine": 30,
-          "tokens": 744,
+          "endLine": 32,
+          "tokens": 816,
           "summary": "1. 第一轮（用户原话）：「再调研现在比较流行的 10 个主题，再准备生成 10 个大关。主题可以包括一些流行元素，比如",
           "keywords": [
             "裁定沿革"
@@ -28016,9 +28016,9 @@
         {
           "anchor": "§1 选题原则（物件与场景类）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 41,
-          "tokens": 316,
+          "startLine": 33,
+          "endLine": 43,
+          "tokens": 359,
           "summary": "1. 同类展开：每关 9 个图案同属一类物件或场景，系列感来自同类，辨识度来自各自轮廓。",
           "keywords": [
             "选题原则",
@@ -28028,9 +28028,9 @@
         {
           "anchor": "§2 豆面适配体检（逐关结论）",
           "level": 2,
-          "startLine": 42,
-          "endLine": 67,
-          "tokens": 485,
+          "startLine": 44,
+          "endLine": 69,
+          "tokens": 495,
           "summary": "结论：按设计口径，10 关全部适合。第六轮替换的五关（A23–A26、A30）均按「无细杆、无细线、白色靠湖蓝分界」重新",
           "keywords": [
             "A23",
@@ -28043,8 +28043,8 @@
         {
           "anchor": "§3 10 大关总表",
           "level": 2,
-          "startLine": 68,
-          "endLine": 84,
+          "startLine": 70,
+          "endLine": 86,
           "tokens": 449,
           "summary": "A21 蔬菜篮 蔬菜 胡萝卜·西红柿·茄子·白萝卜·洋葱·土豆·豌豆荚·蘑菇·蔬菜篮 ✅",
           "keywords": [
@@ -28055,8 +28055,8 @@
         {
           "anchor": "§4 风险与边界",
           "level": 2,
-          "startLine": 85,
-          "endLine": 97,
+          "startLine": 87,
+          "endLine": 99,
           "tokens": 255,
           "summary": "细管与细臂 试管、滴管、吸管、台灯臂、器械杆 统一改宽 ≥3 格，或改为块面；本版已剔除试管、滴管、吸管类",
           "keywords": [
@@ -28066,8 +28066,8 @@
         {
           "anchor": "§5 下一步（需用户确认）",
           "level": 2,
-          "startLine": 98,
-          "endLine": 110,
+          "startLine": 100,
+          "endLine": 112,
           "tokens": 331,
           "summary": "1. 确认 10 个类别与顺序：蔬菜、主食、冰雪场景、饮品、医疗用品、运动器材、帽子、符号徽章、城市标志、实验用品。",
           "keywords": [
@@ -28079,9 +28079,9 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-trend10-20261130/arcs-detail-A21-A30.md",
-      "tokens": 6545,
+      "tokens": 6744,
       "lines": 247,
-      "sha256": "cc8a902f3787622af1eb09a6a76d729ffc3241dfd7ccf60d938fc041df977427",
+      "sha256": "1c32532a8a14ab9dff4b160b1230ba76a1f6c459d2967267419bfde319a154fa",
       "tier": "normal",
       "sections": [
         {
@@ -28089,7 +28089,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 248,
-          "tokens": 6527,
+          "tokens": 6726,
           "summary": "按物件类型或场景类型定义的 10 个大关，格式对齐 [arcs-detail-A11-A20.md](../levels",
           "keywords": [
             "A21",
@@ -28105,7 +28105,7 @@
           "level": 2,
           "startLine": 9,
           "endLine": 41,
-          "tokens": 895,
+          "tokens": 911,
           "summary": "选题口径（2026-11-30 用户裁定）：不再按流行趋势选题，改为同一类物件或同一类场景，每关 9 个图案都在这一类里",
           "keywords": [
             "选题口径与豆",
@@ -28117,7 +28117,7 @@
           "level": 2,
           "startLine": 42,
           "endLine": 61,
-          "tokens": 499,
+          "tokens": 517,
           "summary": "立意：蔬菜是最常见的日常物件，果实与叶片形态各异（长条、圆球、弯弓、团块），剪影辨识度高，适合作为新池的开篇。",
           "keywords": [
             "A21",
@@ -28130,7 +28130,7 @@
           "level": 2,
           "startLine": 62,
           "endLine": 81,
-          "tokens": 518,
+          "tokens": 536,
           "summary": "立意：正餐主食的轮廓分明（半月、圆鼓、三角、层叠），色块对比强，适合拼豆的大色块表现。",
           "keywords": [
             "A22",
@@ -28142,7 +28142,7 @@
           "level": 2,
           "startLine": 82,
           "endLine": 101,
-          "tokens": 535,
+          "tokens": 553,
           "summary": "立意：冰雪场景的物件以圆球、圆顶、方块、山形为主，白蓝配色的块面关系清楚，适合做成一组同调的冬季小景。",
           "keywords": [
             "A23",
@@ -28155,7 +28155,7 @@
           "level": 2,
           "startLine": 102,
           "endLine": 121,
-          "tokens": 500,
+          "tokens": 518,
           "summary": "立意：饮品容器形态清楚（罐、杯、瓶、椰壳），每件的颜色与液体块面都能各自成形，适合做成一组夏日饮品系列。",
           "keywords": [
             "A24",
@@ -28168,7 +28168,7 @@
           "level": 2,
           "startLine": 122,
           "endLine": 141,
-          "tokens": 486,
+          "tokens": 504,
           "summary": "立意：医疗用品多为规整的瓶、盒、卷与包装，块面清楚，颜色上以白、蓝、玫红形成干净的系列感。",
           "keywords": [
             "A25",
@@ -28181,7 +28181,7 @@
           "level": 2,
           "startLine": 142,
           "endLine": 161,
-          "tokens": 472,
+          "tokens": 490,
           "summary": "立意：运动器材的外形以块面、圆盘与护具为主，轮廓扎实，与拼豆的硬边大色块匹配。",
           "keywords": [
             "A26",
@@ -28193,7 +28193,7 @@
           "level": 2,
           "startLine": 162,
           "endLine": 181,
-          "tokens": 547,
+          "tokens": 565,
           "summary": "立意：帽子按帽顶与帽檐的组合区分，九种轮廓各不相同（高圆、宽平、扁圆、高褶、半球、尖顶、低圆、尖齿），小关之间剪影差异大",
           "keywords": [
             "A27",
@@ -28206,7 +28206,7 @@
           "level": 2,
           "startLine": 182,
           "endLine": 201,
-          "tokens": 554,
+          "tokens": 572,
           "summary": "立意：通用图标的外轮廓各不相同（心、盾、锁、钟、旗、杯、齿、泡），不靠文字或细节即可辨认，适合做成九种清楚的剪影。",
           "keywords": [
             "A28",
@@ -28219,7 +28219,7 @@
           "level": 2,
           "startLine": 202,
           "endLine": 221,
-          "tokens": 548,
+          "tokens": 566,
           "summary": "立意：城市标志的外轮廓各不相同（八角、三角、圆、方、菱形、锥形、方箱、圆柱），且不需要文字即可辨认，适合做成九种清楚的剪",
           "keywords": [
             "A29",
@@ -28231,7 +28231,7 @@
           "level": 2,
           "startLine": 222,
           "endLine": 241,
-          "tokens": 506,
+          "tokens": 524,
           "summary": "立意：实验器皿以圆底、方底、圆柱为主，形态差异清楚，液体块面与颜色对比鲜明，适合做成一组科学小景。",
           "keywords": [
             "A30",
@@ -28244,7 +28244,7 @@
           "level": 2,
           "startLine": 242,
           "endLine": 248,
-          "tokens": 183,
+          "tokens": 186,
           "summary": "未生图、未出 32×32 量化：「≥3×3 / 宽 ≥3 格」为设计口径，须在 studio 量化后目测（T1/T4）。",
           "keywords": [
             "studio",
@@ -96755,9 +96755,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 464404,
+      "tokens": 464540,
       "lines": 14301,
-      "sha256": "522073b422ab736b5f5479c8187dc94681740b602e40a96ec4683988ecd7b5a8",
+      "sha256": "54273f027a0378466e155959678fe3085b32ea45bff5cb4abf6e01fdb5becc32",
       "tier": "normal",
       "sections": [
         {
@@ -96765,7 +96765,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14302,
-          "tokens": 464387,
+          "tokens": 464523,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -115870,7 +115870,7 @@
           "level": 2,
           "startLine": 14283,
           "endLine": 14302,
-          "tokens": 742,
+          "tokens": 877,
           "summary": "A21 蔬菜篮 + A22 主食料理九关入关（Figma 管线）",
           "keywords": [
             "WXG",
