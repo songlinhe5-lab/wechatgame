@@ -3,7 +3,7 @@
   "name": "拱桥",
   "cols": 26,
   "rows": 26,
-  "time": 188,
+  "time": 155,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 56,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 155
   },
   "decoys": [],
   "pattern": [
@@ -97,5 +99,10 @@
     "S69",
     "S103",
     "S159"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6774
   ]
 }

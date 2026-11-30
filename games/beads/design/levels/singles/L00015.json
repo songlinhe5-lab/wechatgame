@@ -3,7 +3,7 @@
   "name": "玫瑰",
   "cols": 16,
   "rows": 16,
-  "time": 60,
+  "time": 51,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 20,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8039,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 51
   },
   "decoys": [],
   "pattern": [
@@ -75,5 +77,10 @@
     "S03",
     "ST5",
     "S66"
+  ],
+  "starTierK": [
+    1,
+    0.8039,
+    0.6863
   ]
 }

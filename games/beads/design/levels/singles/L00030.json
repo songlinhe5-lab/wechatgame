@@ -3,7 +3,7 @@
   "name": "小鱼",
   "cols": 24,
   "rows": 24,
-  "time": 69,
+  "time": 61,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 34,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 69,
-    "clamped": false
+    "flowTime": 61,
+    "clamped": false,
+    "tierK": 0.8033
   },
   "decoys": [],
   "pattern": [
@@ -88,8 +89,8 @@
   ],
   "starTierK": [
     1,
-    0.7971,
-    0.6522
+    0.8033,
+    0.7049
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "棕熊",
   "cols": 15,
   "rows": 15,
-  "time": 78,
+  "time": 69,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 16,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 78,
-    "clamped": false
+    "flowTime": 69,
+    "clamped": false,
+    "tierK": 0.7971
   },
   "decoys": [],
   "pattern": [
@@ -70,8 +71,8 @@
   ],
   "starTierK": [
     1,
-    0.7949,
-    0.6538
+    0.7971,
+    0.7101
   ],
   "palette": "artkal-s",
   "paletteCodes": [

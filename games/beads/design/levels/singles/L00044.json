@@ -3,7 +3,7 @@
   "name": "企鹅",
   "cols": 32,
   "rows": 32,
-  "time": 275,
+  "time": 153,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 72,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 275,
-    "clamped": false
+    "flowTime": 153,
+    "clamped": true,
+    "tierK": 0.8497
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8473,
-    0.6618
+    0.8497,
+    0.7647
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "瓢虫",
   "cols": 28,
   "rows": 28,
-  "time": 163,
+  "time": 131,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8015,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 131
   },
   "decoys": [],
   "pattern": [
@@ -95,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.7989,
-    0.6257
+    0.8015,
+    0.7176
   ],
   "palette": "artkal-s",
   "paletteCodes": [

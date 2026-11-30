@@ -3,7 +3,7 @@
   "name": "笔筒",
   "cols": 36,
   "rows": 36,
-  "time": 493,
+  "time": 322,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 100,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8478,
+    "clamped": true,
+    "formula": "flow-v2",
+    "flowTime": 322
   },
   "decoys": [],
   "pattern": [
@@ -123,5 +125,10 @@
     "S69",
     "SP4",
     "SE5"
+  ],
+  "starTierK": [
+    1,
+    0.8478,
+    0.7112
   ]
 }

@@ -3,7 +3,7 @@
   "name": "萤火虫",
   "cols": 32,
   "rows": 32,
-  "time": 203,
+  "time": 183,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 50,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 203,
-    "clamped": false
+    "flowTime": 183,
+    "clamped": false,
+    "tierK": 0.7978
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.798,
-    0.6207
+    0.7978,
+    0.6831
   ],
   "palette": "artkal-s",
   "paletteCodes": [

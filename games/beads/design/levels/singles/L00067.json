@@ -3,7 +3,7 @@
   "name": "香蕉",
   "cols": 22,
   "rows": 22,
-  "time": 69,
+  "time": 63,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 28,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 69,
-    "clamped": false
+    "flowTime": 63,
+    "clamped": false,
+    "tierK": 0.7937
   },
   "decoys": [],
   "pattern": [
@@ -84,8 +85,8 @@
   ],
   "starTierK": [
     1,
-    0.7971,
-    0.7101
+    0.7937,
+    0.6984
   ],
   "palette": "artkal-s",
   "paletteCodes": [

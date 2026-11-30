@@ -3,7 +3,7 @@
   "name": "节庆树",
   "cols": 38,
   "rows": 38,
-  "time": 852,
+  "time": 381,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 54,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8478,
+    "clamped": true,
+    "formula": "flow-v2",
+    "flowTime": 381
   },
   "decoys": [],
   "pattern": [
@@ -128,5 +130,10 @@
     "SP8",
     "SE06",
     "SE17"
+  ],
+  "starTierK": [
+    1,
+    0.8478,
+    0.7638
   ]
 }

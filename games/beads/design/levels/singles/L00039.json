@@ -3,7 +3,7 @@
   "name": "燕子",
   "cols": 28,
   "rows": 28,
-  "time": 98,
+  "time": 88,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 34,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 98,
-    "clamped": false
+    "flowTime": 88,
+    "clamped": false,
+    "tierK": 0.7955
   },
   "decoys": [],
   "pattern": [
@@ -96,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.7959,
-    0.6735
+    0.7955,
+    0.7159
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "章鱼",
   "cols": 24,
   "rows": 24,
-  "time": 84,
+  "time": 75,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 34,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 84,
-    "clamped": false
+    "flowTime": 75,
+    "clamped": false,
+    "tierK": 0.8
   },
   "decoys": [],
   "pattern": [
@@ -88,8 +89,8 @@
   ],
   "starTierK": [
     1,
-    0.7976,
-    0.6548
+    0.8,
+    0.72
   ],
   "palette": "artkal-s",
   "paletteCodes": [

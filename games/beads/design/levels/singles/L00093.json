@@ -3,7 +3,7 @@
   "name": "灯笼",
   "cols": 22,
   "rows": 22,
-  "time": 70,
+  "time": 63,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 16,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7937,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 63
   },
   "decoys": [],
   "pattern": [
@@ -88,5 +90,10 @@
     "S03",
     "S66",
     "S17"
+  ],
+  "starTierK": [
+    1,
+    0.7937,
+    0.6984
   ]
 }

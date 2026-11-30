@@ -3,7 +3,7 @@
   "name": "城堡主楼",
   "cols": 36,
   "rows": 36,
-  "time": 448,
+  "time": 247,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 86,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8462,
+    "clamped": true,
+    "formula": "flow-v2",
+    "flowTime": 247
   },
   "decoys": [],
   "pattern": [
@@ -122,5 +124,10 @@
     "SP4",
     "S103",
     "S159"
+  ],
+  "starTierK": [
+    1,
+    0.8462,
+    0.7611
   ]
 }

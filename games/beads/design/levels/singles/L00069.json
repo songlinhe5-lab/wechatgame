@@ -3,7 +3,7 @@
   "name": "草莓",
   "cols": 22,
   "rows": 22,
-  "time": 71,
+  "time": 64,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 24,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 71,
-    "clamped": false
+    "flowTime": 64,
+    "clamped": false,
+    "tierK": 0.7969
   },
   "decoys": [],
   "pattern": [
@@ -84,8 +85,8 @@
   ],
   "starTierK": [
     1,
-    0.8028,
-    0.6761
+    0.7969,
+    0.7031
   ],
   "palette": "artkal-s",
   "paletteCodes": [

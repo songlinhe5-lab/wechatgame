@@ -3,7 +3,7 @@
   "name": "凤凰",
   "cols": 42,
   "rows": 42,
-  "time": 635,
+  "time": 413,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 144,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 635,
-    "clamped": false
+    "flowTime": 413,
+    "clamped": true,
+    "tierK": 0.8475
   },
   "decoys": [],
   "pattern": [
@@ -124,8 +125,8 @@
   ],
   "starTierK": [
     1,
-    0.8472,
-    0.6362
+    0.8475,
+    0.7627
   ],
   "palette": "artkal-s",
   "paletteCodes": [

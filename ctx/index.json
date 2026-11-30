@@ -128382,25 +128382,25 @@
     },
     {
       "path": "production/qa/level-flow-calibration-report-20261130.md",
-      "tokens": 4124,
+      "tokens": 4199,
       "lines": 144,
-      "sha256": "01fa134c29c670213797eed1df68d3a5bc47d5beea9f52e55de1143d9f9d18a4",
+      "sha256": "11ff2fdb611256b2fece0b97c1075e3d8be4e69a45f8a63982c9dfd99fe306cb",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）",
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（已平滑写回）",
           "level": 1,
           "startLine": 1,
           "endLine": 145,
-          "tokens": 4100,
-          "summary": "基于全库 108 关 与 A01 首通实测 t_act 拟合；不修改任何现有关卡 JSON。",
+          "tokens": 4174,
+          "summary": "基于全库 108 关 与 A01 首通实测 t_act 拟合；已将平滑后 time / starTierK 写回 99 ",
           "keywords": [
             "A01",
             "t_act",
-            "JSON",
+            "time",
+            "starTierK",
             "关卡心流难度",
-            "倒计时校准报",
-            "只读体检"
+            "倒计时校准报"
           ]
         },
         {
@@ -128424,7 +128424,7 @@
           "level": 2,
           "startLine": 23,
           "endLine": 32,
-          "tokens": 125,
+          "tokens": 134,
           "summary": "珠数 N 越出建议区间（防倒挂）：24 / 99 关",
           "keywords": [
             "全部新口径关",
@@ -128437,7 +128437,7 @@
           "level": 2,
           "startLine": 33,
           "endLine": 145,
-          "tokens": 3662,
+          "tokens": 3711,
           "summary": "L00001 mandala studio-1-f57f T0 13/102/0.60 3/2.7 18.4/0.0% ",
           "keywords": [
             "L00001",

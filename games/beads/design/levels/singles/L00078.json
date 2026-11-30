@@ -3,7 +3,7 @@
   "name": "订书机",
   "cols": 20,
   "rows": 20,
-  "time": 83,
+  "time": 76,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 22,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8026,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 76
   },
   "decoys": [],
   "pattern": [
@@ -84,5 +86,10 @@
     "S69",
     "SE5",
     "S159"
+  ],
+  "starTierK": [
+    1,
+    0.8026,
+    0.6842
   ]
 }

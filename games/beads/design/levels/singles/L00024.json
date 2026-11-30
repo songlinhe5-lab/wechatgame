@@ -3,7 +3,7 @@
   "name": "兔子",
   "cols": 20,
   "rows": 20,
-  "time": 85,
+  "time": 78,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 18,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 85,
-    "clamped": false
+    "flowTime": 78,
+    "clamped": false,
+    "tierK": 0.7949
   },
   "decoys": [],
   "pattern": [
@@ -80,8 +81,8 @@
   ],
   "starTierK": [
     1,
-    0.8,
-    0.6824
+    0.7949,
+    0.7179
   ],
   "palette": "artkal-s",
   "paletteCodes": [

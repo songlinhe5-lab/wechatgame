@@ -3,7 +3,7 @@
   "name": "小闹钟",
   "cols": 26,
   "rows": 26,
-  "time": 112,
+  "time": 98,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7959,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 98
   },
   "decoys": [],
   "pattern": [
@@ -96,5 +98,10 @@
     "S66",
     "S69",
     "SE5"
+  ],
+  "starTierK": [
+    1,
+    0.7959,
+    0.7041
   ]
 }

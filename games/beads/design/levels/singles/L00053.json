@@ -3,7 +3,7 @@
   "name": "蜗牛",
   "cols": 36,
   "rows": 36,
-  "time": 332,
+  "time": 253,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 76,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 332,
-    "clamped": false
+    "flowTime": 253,
+    "clamped": true,
+    "tierK": 0.8458
   },
   "decoys": [],
   "pattern": [
@@ -112,8 +113,8 @@
   ],
   "starTierK": [
     1,
-    0.8464,
-    0.6355
+    0.8458,
+    0.7628
   ],
   "palette": "artkal-s",
   "paletteCodes": [

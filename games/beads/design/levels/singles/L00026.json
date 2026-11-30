@@ -3,7 +3,7 @@
   "name": "刺猬",
   "cols": 32,
   "rows": 32,
-  "time": 203,
+  "time": 184,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 78,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 203,
-    "clamped": false
+    "flowTime": 184,
+    "clamped": false,
+    "tierK": 0.8478
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8473,
-    0.6601
+    0.8478,
+    0.663
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "中国结",
   "cols": 22,
   "rows": 22,
-  "time": 112,
+  "time": 96,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 20,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8021,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 96
   },
   "decoys": [],
   "pattern": [
@@ -88,5 +90,10 @@
     "S66",
     "S17",
     "S88"
+  ],
+  "starTierK": [
+    1,
+    0.8021,
+    0.7188
   ]
 }

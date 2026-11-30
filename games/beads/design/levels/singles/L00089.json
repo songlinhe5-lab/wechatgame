@@ -3,7 +3,7 @@
   "name": "蒙古包",
   "cols": 30,
   "rows": 30,
-  "time": 153,
+  "time": 133,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.797,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 133
   },
   "decoys": [],
   "pattern": [
@@ -104,5 +106,10 @@
     "ST5",
     "S66",
     "S17"
+  ],
+  "starTierK": [
+    1,
+    0.797,
+    0.7143
   ]
 }

@@ -3,7 +3,7 @@
   "name": "橡皮",
   "cols": 20,
   "rows": 20,
-  "time": 55,
+  "time": 51,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 20,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8039,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 51
   },
   "decoys": [],
   "pattern": [
@@ -83,5 +85,10 @@
     "S27",
     "S03",
     "ST5"
+  ],
+  "starTierK": [
+    1,
+    0.8039,
+    0.6863
   ]
 }

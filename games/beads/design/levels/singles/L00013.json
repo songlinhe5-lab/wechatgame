@@ -3,12 +3,12 @@
   "name": "向日葵",
   "cols": 17,
   "rows": 17,
-  "time": 101,
+  "time": 71,
   "cycleProfile": "long",
   "pricing": {
     "source": "playtest",
-    "tAct": 86,
-    "k": 1.1765,
+    "tAct": 57,
+    "k": 1.2456,
     "steps": 49,
     "stepsLB": 18,
     "baseCap": 24,
@@ -25,11 +25,13 @@
       "retrieves": 4
     },
     "secPerStep": 3,
-    "tierK": 0.85,
-    "clamped": false,
+    "tierK": 0.8028,
+    "clamped": true,
     "cleared": true,
     "tier": 0,
-    "secPerTap": 1
+    "secPerTap": 1,
+    "formula": "flow-v2",
+    "flowTime": 71
   },
   "decoys": [],
   "pattern": [
@@ -78,5 +80,10 @@
     "SP3",
     "ST5",
     "S17"
+  ],
+  "starTierK": [
+    1,
+    0.8028,
+    0.7183
   ]
 }

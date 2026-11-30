@@ -3,7 +3,7 @@
   "name": "蜡笔盒",
   "cols": 22,
   "rows": 22,
-  "time": 102,
+  "time": 89,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 38,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7978,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 89
   },
   "decoys": [],
   "pattern": [
@@ -87,5 +89,10 @@
     "S27",
     "S66",
     "SE06"
+  ],
+  "starTierK": [
+    1,
+    0.7978,
+    0.7191
   ]
 }

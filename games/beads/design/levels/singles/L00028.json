@@ -3,7 +3,7 @@
   "name": "小狼",
   "cols": 32,
   "rows": 32,
-  "time": 235,
+  "time": 216,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 48,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 235,
-    "clamped": false
+    "flowTime": 216,
+    "clamped": false,
+    "tierK": 0.8472
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8468,
-    0.6596
+    0.8472,
+    0.662
   ],
   "palette": "artkal-s",
   "paletteCodes": [

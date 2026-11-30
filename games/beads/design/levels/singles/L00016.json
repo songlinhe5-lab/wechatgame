@@ -3,7 +3,7 @@
   "name": "三叶草",
   "cols": 32,
   "rows": 32,
-  "time": 155,
+  "time": 86,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 46,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 155,
-    "clamped": false
+    "flowTime": 86,
+    "clamped": true,
+    "tierK": 0.8023
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8,
-    0.6258
+    0.8023,
+    0.7209
   ],
   "palette": "artkal-s",
   "paletteCodes": [

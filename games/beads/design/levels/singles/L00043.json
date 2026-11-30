@@ -3,7 +3,7 @@
   "name": "金刚鹦鹉",
   "cols": 32,
   "rows": 32,
-  "time": 106,
+  "time": 96,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 40,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 106,
-    "clamped": false
+    "flowTime": 96,
+    "clamped": false,
+    "tierK": 0.8021
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8019,
-    0.6604
+    0.8021,
+    0.6563
   ],
   "palette": "artkal-s",
   "paletteCodes": [

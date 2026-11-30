@@ -3,7 +3,7 @@
   "name": "马卡龙",
   "cols": 31,
   "rows": 31,
-  "time": 235,
+  "time": 172,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 80,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 235,
-    "clamped": false
+    "flowTime": 172,
+    "clamped": true,
+    "tierK": 0.8488
   },
   "decoys": [],
   "pattern": [
@@ -102,8 +103,8 @@
   ],
   "starTierK": [
     1,
-    0.8468,
-    0.6596
+    0.8488,
+    0.7616
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "梨",
   "cols": 28,
   "rows": 28,
-  "time": 136,
+  "time": 123,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 48,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 136,
-    "clamped": false
+    "flowTime": 123,
+    "clamped": false,
+    "tierK": 0.7967
   },
   "decoys": [],
   "pattern": [
@@ -96,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.8015,
-    0.625
+    0.7967,
+    0.6829
   ],
   "palette": "artkal-s",
   "paletteCodes": [

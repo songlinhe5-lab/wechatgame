@@ -3,7 +3,7 @@
   "name": "棒棒糖",
   "cols": 32,
   "rows": 32,
-  "time": 119,
+  "time": 108,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 34,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 119,
-    "clamped": false
+    "flowTime": 108,
+    "clamped": false,
+    "tierK": 0.7963
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.7983,
-    0.6218
+    0.7963,
+    0.6667
   ],
   "palette": "artkal-s",
   "paletteCodes": [

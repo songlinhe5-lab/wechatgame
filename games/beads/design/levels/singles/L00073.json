@@ -3,7 +3,7 @@
   "name": "樱桃",
   "cols": 40,
   "rows": 40,
-  "time": 191,
+  "time": 178,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 90,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 191,
-    "clamped": false
+    "flowTime": 178,
+    "clamped": false,
+    "tierK": 0.8483
   },
   "decoys": [],
   "pattern": [
@@ -120,8 +121,8 @@
   ],
   "starTierK": [
     1,
-    0.8482,
-    0.6597
+    0.8483,
+    0.6629
   ],
   "palette": "artkal-s",
   "paletteCodes": [

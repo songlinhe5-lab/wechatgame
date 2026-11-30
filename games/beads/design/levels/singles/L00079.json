@@ -3,7 +3,7 @@
   "name": "书包",
   "cols": 26,
   "rows": 26,
-  "time": 152,
+  "time": 121,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8017,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 121
   },
   "decoys": [],
   "pattern": [
@@ -98,5 +100,10 @@
     "S66",
     "S12",
     "SE06"
+  ],
+  "starTierK": [
+    1,
+    0.8017,
+    0.6694
   ]
 }

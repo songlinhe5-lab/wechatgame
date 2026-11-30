@@ -3,7 +3,7 @@
   "name": "狐狸",
   "cols": 20,
   "rows": 20,
-  "time": 50,
+  "time": 46,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 12,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8043,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 46
   },
   "decoys": [],
   "pattern": [
@@ -79,8 +81,8 @@
   ],
   "starTierK": [
     1,
-    0.7971,
-    0.6522
+    0.8043,
+    0.6739
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "老鹰",
   "cols": 30,
   "rows": 30,
-  "time": 194,
+  "time": 155,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 54,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 194,
-    "clamped": false
+    "flowTime": 155,
+    "clamped": true,
+    "tierK": 0.8
   },
   "decoys": [],
   "pattern": [
@@ -100,8 +101,8 @@
   ],
   "starTierK": [
     1,
-    0.799,
-    0.6546
+    0.8,
+    0.7226
   ],
   "palette": "artkal-s",
   "paletteCodes": [

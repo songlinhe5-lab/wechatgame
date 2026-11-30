@@ -3,7 +3,7 @@
   "name": "计算器",
   "cols": 26,
   "rows": 26,
-  "time": 133,
+  "time": 119,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 52,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7983,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 119
   },
   "decoys": [],
   "pattern": [
@@ -96,5 +98,10 @@
     "S66",
     "S69",
     "SE5"
+  ],
+  "starTierK": [
+    1,
+    0.7983,
+    0.6639
   ]
 }

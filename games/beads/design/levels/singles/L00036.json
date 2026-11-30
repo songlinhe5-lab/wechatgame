@@ -3,7 +3,7 @@
   "name": "螃蟹",
   "cols": 32,
   "rows": 32,
-  "time": 198,
+  "time": 170,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 28,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 198,
-    "clamped": false
+    "flowTime": 170,
+    "clamped": false,
+    "tierK": 0.8
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.798,
-    0.6212
+    0.8,
+    0.6706
   ],
   "palette": "artkal-s",
   "paletteCodes": [

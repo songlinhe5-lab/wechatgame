@@ -3,7 +3,7 @@
   "name": "月饼",
   "cols": 24,
   "rows": 24,
-  "time": 183,
+  "time": 154,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7987,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 154
   },
   "decoys": [],
   "pattern": [
@@ -93,5 +95,10 @@
     "S66",
     "S41",
     "S17"
+  ],
+  "starTierK": [
+    1,
+    0.7987,
+    0.6429
   ]
 }

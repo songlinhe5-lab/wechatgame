@@ -3,7 +3,7 @@
   "name": "海豚",
   "cols": 32,
   "rows": 32,
-  "time": 133,
+  "time": 116,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 42,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 133,
-    "clamped": false
+    "flowTime": 116,
+    "clamped": false,
+    "tierK": 0.8017
   },
   "decoys": [],
   "pattern": [
@@ -104,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.797,
-    0.6241
+    0.8017,
+    0.6724
   ],
   "palette": "artkal-s",
   "paletteCodes": [

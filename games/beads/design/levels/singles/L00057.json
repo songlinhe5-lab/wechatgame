@@ -3,7 +3,7 @@
   "name": "纸杯蛋糕",
   "cols": 24,
   "rows": 24,
-  "time": 68,
+  "time": 61,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 18,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 68,
-    "clamped": false
+    "flowTime": 61,
+    "clamped": false,
+    "tierK": 0.8033
   },
   "decoys": [],
   "pattern": [
@@ -88,8 +89,8 @@
   ],
   "starTierK": [
     1,
-    0.7941,
-    0.6471
+    0.8033,
+    0.7049
   ],
   "palette": "artkal-s",
   "paletteCodes": [

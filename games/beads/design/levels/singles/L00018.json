@@ -3,7 +3,7 @@
   "name": "仙人掌",
   "cols": 30,
   "rows": 30,
-  "time": 290,
+  "time": 251,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 52,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 290,
-    "clamped": false
+    "flowTime": 251,
+    "clamped": false,
+    "tierK": 0.8008
   },
   "decoys": [],
   "pattern": [
@@ -100,8 +101,8 @@
   ],
   "starTierK": [
     1,
-    0.8,
-    0.6241
+    0.8008,
+    0.6892
   ],
   "palette": "artkal-s",
   "paletteCodes": [

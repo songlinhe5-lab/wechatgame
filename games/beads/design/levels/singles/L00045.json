@@ -3,7 +3,7 @@
   "name": "猫头鹰",
   "cols": 30,
   "rows": 30,
-  "time": 188,
+  "time": 169,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 48,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 188,
-    "clamped": false
+    "flowTime": 169,
+    "clamped": false,
+    "tierK": 0.7988
   },
   "decoys": [],
   "pattern": [
@@ -100,8 +101,8 @@
   ],
   "starTierK": [
     1,
-    0.7979,
-    0.6223
+    0.7988,
+    0.6864
   ],
   "palette": "artkal-s",
   "paletteCodes": [

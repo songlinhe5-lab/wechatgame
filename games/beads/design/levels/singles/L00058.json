@@ -3,7 +3,7 @@
   "name": "甜甜圈",
   "cols": 19,
   "rows": 19,
-  "time": 158,
+  "time": 104,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 20,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 158,
-    "clamped": false
+    "flowTime": 104,
+    "clamped": true,
+    "tierK": 0.7981
   },
   "decoys": [],
   "pattern": [
@@ -78,8 +79,8 @@
   ],
   "starTierK": [
     1,
-    0.7975,
-    0.6582
+    0.7981,
+    0.7212
   ],
   "palette": "artkal-s",
   "paletteCodes": [

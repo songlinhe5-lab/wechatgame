@@ -3,7 +3,7 @@
   "name": "蜜蜂",
   "cols": 26,
   "rows": 26,
-  "time": 115,
+  "time": 103,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 32,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 115,
-    "clamped": false
+    "flowTime": 103,
+    "clamped": false,
+    "tierK": 0.7961
   },
   "decoys": [],
   "pattern": [
@@ -92,8 +93,8 @@
   ],
   "starTierK": [
     1,
-    0.8,
-    0.6609
+    0.7961,
+    0.7184
   ],
   "palette": "artkal-s",
   "paletteCodes": [

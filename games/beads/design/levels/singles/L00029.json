@@ -3,7 +3,7 @@
   "name": "鹿王",
   "cols": 48,
   "rows": 48,
-  "time": 536,
+  "time": 367,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 136,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 536,
-    "clamped": false
+    "flowTime": 367,
+    "clamped": true,
+    "tierK": 0.8474
   },
   "decoys": [],
   "pattern": [
@@ -136,8 +137,8 @@
   ],
   "starTierK": [
     1,
-    0.847,
-    0.6362
+    0.8474,
+    0.733
   ],
   "palette": "artkal-s",
   "paletteCodes": [

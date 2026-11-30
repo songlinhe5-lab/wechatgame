@@ -3,7 +3,7 @@
   "name": "天鹅",
   "cols": 28,
   "rows": 28,
-  "time": 101,
+  "time": 91,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 32,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 101,
-    "clamped": false
+    "flowTime": 91,
+    "clamped": false,
+    "tierK": 0.8022
   },
   "decoys": [],
   "pattern": [
@@ -96,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.802,
-    0.6634
+    0.8022,
+    0.7253
   ],
   "palette": "artkal-s",
   "paletteCodes": [

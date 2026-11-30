@@ -3,7 +3,7 @@
   "name": "雏菊",
   "cols": 20,
   "rows": 20,
-  "time": 48,
+  "time": 43,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 12,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7907,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 43
   },
   "decoys": [],
   "pattern": [
@@ -83,5 +85,10 @@
     "S48",
     "SE1",
     "ST5"
+  ],
+  "starTierK": [
+    1,
+    0.7907,
+    0.6512
   ]
 }

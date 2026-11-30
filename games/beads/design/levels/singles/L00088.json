@@ -3,7 +3,7 @@
   "name": "教堂",
   "cols": 26,
   "rows": 26,
-  "time": 128,
+  "time": 110,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 36,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 110
   },
   "decoys": [],
   "pattern": [
@@ -96,5 +98,10 @@
     "SE06",
     "S17",
     "S159"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.7182
   ]
 }

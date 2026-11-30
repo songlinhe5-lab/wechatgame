@@ -3,7 +3,7 @@
   "name": "花之王",
   "cols": 43,
   "rows": 43,
-  "time": 563,
+  "time": 301,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 134,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 563,
-    "clamped": false
+    "flowTime": 301,
+    "clamped": true,
+    "tierK": 0.8472
   },
   "decoys": [],
   "pattern": [
@@ -127,7 +128,7 @@
   "starTierK": [
     1,
     0.8472,
-    0.6359
+    0.7608
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "城堡",
   "cols": 18,
   "rows": 18,
-  "time": 93,
+  "time": 85,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 22,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 85
   },
   "decoys": [],
   "pattern": [
@@ -80,5 +82,10 @@
     "S66",
     "SE06",
     "S41"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.7176
   ]
 }

@@ -3,7 +3,7 @@
   "name": "小屋",
   "cols": 18,
   "rows": 18,
-  "time": 89,
+  "time": 81,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 24,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8025,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 81
   },
   "decoys": [],
   "pattern": [
@@ -80,5 +82,10 @@
     "S66",
     "SE06",
     "S41"
+  ],
+  "starTierK": [
+    1,
+    0.8025,
+    0.6667
   ]
 }

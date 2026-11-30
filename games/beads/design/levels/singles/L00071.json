@@ -3,7 +3,7 @@
   "name": "橘子",
   "cols": 36,
   "rows": 36,
-  "time": 234,
+  "time": 160,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 78,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 234,
-    "clamped": false
+    "flowTime": 160,
+    "clamped": true,
+    "tierK": 0.85
   },
   "decoys": [],
   "pattern": [
@@ -112,8 +113,8 @@
   ],
   "starTierK": [
     1,
-    0.8462,
-    0.6581
+    0.85,
+    0.7625
   ],
   "palette": "artkal-s",
   "paletteCodes": [

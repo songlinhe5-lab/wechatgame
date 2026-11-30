@@ -11,7 +11,7 @@
  * 3. 输出全库 63 关的现行 vs 新建议 1★/2★/3★ 倒计时、starTierK 及 P1 门禁体检结果。
  *
  * 用法：
- *   node tools/scripts/calibrate-level-timing.mjs [--write-report <path>]
+ *   node tools/scripts/calibrate-level-timing.mjs [--write-report <path>] [--apply]
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -304,20 +304,20 @@ function fitCalibrationWeights(levels) {
     };
 }
 
-function deriveProposedTimes(m, w) {
-    const t2 = Math.max(26, predictT2(m, w));
+function deriveProposedTimes(m, w, t2Override = null) {
+    const t2 = Math.max(26, t2Override ?? predictT2(m, w));
     const a1 = m.tier <= 1 ? 1.25 : 1.18;
-    const t1 = Math.max(30, Math.round(t2 * a1));
+    const t1 = Math.max(t2 + 4, Math.min(2500, Math.max(30, Math.round(t2 * a1))));
     const a3 = t2 < 90 ? 0.82 : t2 < 240 ? 0.78 : 0.75;
     const stepsOpt = Math.min(m.steps12, m.steps24 || m.steps12);
     const tHumanMin = 4 + 0.38 * Math.max(0, m.taps - stepsOpt) + 0.75 * stepsOpt;
     const maxAllowedT3 = t2 - Math.max(6, Math.round(0.10 * t2));
-    const t3 = Math.max(22, Math.min(maxAllowedT3, Math.max(Math.round(t2 * a3), Math.round(1.08 * tHumanMin))));
+    const t3 = Math.max(22, Math.min(t2 - 4, maxAllowedT3, Math.max(Math.round(t2 * a3), Math.round(1.08 * tHumanMin))));
     return {
         t1,
         t2,
         t3,
-        k: [1.0, Number((t2 / t1).toFixed(4)), Number((t3 / t1).toFixed(4))],
+        k: [1, Number((t2 / t1).toFixed(4)), Number((t3 / t1).toFixed(4))],
     };
 }
 
@@ -362,8 +362,9 @@ function main() {
         flags: collectGateFlags(m),
     }));
 
-    // 章内锯齿波耗时跃迁检查（A01–A06 相邻进阶关 T2 增幅 > 1.70×）
+    // 章内锯齿波耗时平滑钳位（A01–A11 相邻进阶关 T2 增幅 ≤ 1.70×）
     const byUid = new Map(enriched.map((m) => [m.uid, m]));
+    let smoothedJumps = 0;
     let sawtoothJumps = 0;
     if (existsSync(chapDir)) {
         for (const f of readdirSync(chapDir).sort()) {
@@ -375,6 +376,14 @@ function main() {
                 const curr = byUid.get(ids[i]);
                 if (!prev || !curr) continue;
                 if (curr.tier >= prev.tier && curr.prop.t2 > prev.prop.t2 * 1.70) {
+                    const rawT2 = curr.prop.t2;
+                    const clampedT2 = Math.max(26, Math.floor(prev.prop.t2 * 1.70));
+                    curr.prop = deriveProposedTimes(curr, fit.bestW, clampedT2);
+                    curr.clampedJump = true;
+                    curr.flags.push(`平滑钳位(${rawT2}→${clampedT2}s, ≤1.70×)`);
+                    smoothedJumps++;
+                }
+                if (curr.tier >= prev.tier && curr.prop.t2 > prev.prop.t2 * 1.70) {
                     sawtoothJumps++;
                     curr.flags.push(`章内跃迁(${(curr.prop.t2 / prev.prop.t2).toFixed(2)}×>1.7×)`);
                 }
@@ -382,13 +391,38 @@ function main() {
         }
     }
 
+    const applyMode = process.argv.includes('--apply');
+    let appliedCount = 0;
+    if (applyMode) {
+        for (const m of enriched) {
+            if (m.uid <= 'L00009') continue;
+            const p = join(singlesDir, `${m.uid}.json`);
+            const raw = JSON.parse(readFileSync(p, 'utf8'));
+            raw.time = m.prop.t1;
+            raw.starTierK = m.prop.k;
+            if (raw.pricing && typeof raw.pricing === 'object') {
+                if (raw.pricing.source === 'playtest') {
+                    raw.pricing.tAct = m.prop.t2;
+                    raw.pricing.k = Number((m.prop.t1 / m.prop.t2).toFixed(4));
+                } else {
+                    raw.pricing.formula = 'flow-v2';
+                    raw.pricing.flowTime = m.prop.t1;
+                    raw.pricing.tierK = m.prop.k[1];
+                    raw.pricing.clamped = Boolean(m.clampedJump);
+                }
+            }
+            writeFileSync(p, `${JSON.stringify(raw, null, 2)}\n`, 'utf8');
+            appliedCount++;
+        }
+    }
+
     const outArgIdx = process.argv.indexOf('--write-report');
     const outPath = outArgIdx >= 0 ? process.argv[outArgIdx + 1] : '';
 
     const lines = [];
-    lines.push('# 关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）');
+    lines.push(`# 关卡心流难度与 1★/2★/3★ 倒计时校准报告（${applyMode ? '已平滑写回' : 'P0 只读体检'}）`);
     lines.push('');
-    lines.push(`> 基于全库 **${enriched.length} 关** 与 A01 首通实测 \`t_act\` 拟合；不修改任何现有关卡 JSON。`);
+    lines.push(`> 基于全库 **${enriched.length} 关** 与 A01 首通实测 \`t_act\` 拟合；${applyMode ? `已将平滑后 \`time\` / \`starTierK\` 写回 **${appliedCount} 关** JSON（章内跃迁钳位 ${smoothedJumps} 处）。` : '只读分析，不修改现有关卡 JSON。'}`);
     lines.push('');
     lines.push('## 1. A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）');
     lines.push('');
@@ -414,7 +448,7 @@ function main() {
     lines.push(`- 简单/中等存在 \`ΔE < 28\` 近色对：**${countFlag('近色<28')} / ${postA01.length}** 关`);
     lines.push(`- 1–2 颗孤立碎点占比超标：**${countFlag('碎点(')} / ${postA01.length}** 关`);
     lines.push(`- 开局破冰大块不足 2 个：**${countFlag('破冰块(')} / ${postA01.length}** 关`);
-    lines.push(`- 章内进阶关耗时跃迁超 1.70×（锯齿断崖）：**${sawtoothJumps}** 处`);
+    lines.push(`- 章内进阶关耗时跃迁超 1.70×（锯齿断崖）：**${sawtoothJumps}** 处（已平滑钳位 **${smoothedJumps}** 处）`);
 
     lines.push('');
     lines.push(`## 3. 全库 ${enriched.length} 关现行 vs 新建议倒计时对照`);
@@ -433,7 +467,7 @@ function main() {
         const absOut = resolve(ROOT, outPath);
         mkdirSync(dirname(absOut), { recursive: true });
         writeFileSync(absOut, report, 'utf8');
-        console.log(`校准完成：已写入 ${outPath}（A01 新 MAPE ${(fit.newMape * 100).toFixed(1)}% vs 现行 ${(fit.oldMape * 100).toFixed(1)}%）`);
+        console.log(`校准完成：已写入 ${outPath}${applyMode ? `，并平滑写回 ${appliedCount} 关（章内钳位 ${smoothedJumps} 处）` : ''}（A01 新 MAPE ${(fit.newMape * 100).toFixed(1)}% vs 现行 ${(fit.oldMape * 100).toFixed(1)}%）`);
     } else {
         console.log(report);
     }

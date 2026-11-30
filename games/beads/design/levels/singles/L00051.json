@@ -3,7 +3,7 @@
   "name": "蜻蜓",
   "cols": 22,
   "rows": 22,
-  "time": 138,
+  "time": 124,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -29,8 +29,9 @@
     "trayFullHits12": 36,
     "cleared": true,
     "formula": "flow-v2",
-    "flowTime": 138,
-    "clamped": false
+    "flowTime": 124,
+    "clamped": false,
+    "tierK": 0.7984
   },
   "decoys": [],
   "pattern": [
@@ -84,8 +85,8 @@
   ],
   "starTierK": [
     1,
-    0.7971,
-    0.6884
+    0.7984,
+    0.7177
   ],
   "palette": "artkal-s",
   "paletteCodes": [

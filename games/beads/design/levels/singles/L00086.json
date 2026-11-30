@@ -3,7 +3,7 @@
   "name": "灯塔",
   "cols": 26,
   "rows": 26,
-  "time": 120,
+  "time": 108,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 38,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7963,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 108
   },
   "decoys": [],
   "pattern": [
@@ -96,5 +98,10 @@
     "S66",
     "S41",
     "S103"
+  ],
+  "starTierK": [
+    1,
+    0.7963,
+    0.6852
   ]
 }

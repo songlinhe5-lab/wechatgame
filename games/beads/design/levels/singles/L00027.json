@@ -3,7 +3,7 @@
   "name": "浣熊",
   "cols": 28,
   "rows": 28,
-  "time": 185,
+  "time": 146,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 46,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8014,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 146
   },
   "decoys": [],
   "pattern": [
@@ -95,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.7988,
-    0.6213
+    0.8014,
+    0.6712
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "钟楼",
   "cols": 30,
   "rows": 30,
-  "time": 172,
+  "time": 154,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7987,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 154
   },
   "decoys": [],
   "pattern": [
@@ -107,5 +109,10 @@
     "S69",
     "S103",
     "S159"
+  ],
+  "starTierK": [
+    1,
+    0.7987,
+    0.6234
   ]
 }

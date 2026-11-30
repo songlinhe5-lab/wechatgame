@@ -3,7 +3,7 @@
   "name": "孔雀",
   "cols": 22,
   "rows": 22,
-  "time": 108,
+  "time": 93,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -28,8 +28,10 @@
     "peakTrayUsed12": 12,
     "trayFullHits12": 40,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.7957,
+    "clamped": false,
+    "formula": "flow-v2",
+    "flowTime": 93
   },
   "decoys": [],
   "pattern": [
@@ -83,8 +85,8 @@
   ],
   "starTierK": [
     1,
-    0.8,
-    0.6385
+    0.7957,
+    0.7204
   ],
   "palette": "artkal-s",
   "paletteCodes": [
