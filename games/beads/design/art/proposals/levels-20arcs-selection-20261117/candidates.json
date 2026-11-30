@@ -575,13 +575,13 @@
       "arcId": "A08",
       "title": "书桌角",
       "domain": "文具器物",
-      "overview": "铅笔·橡皮·书本·直尺·书包·台灯·剪刀·地球仪·笔筒",
+      "overview": "铅笔·橡皮·书本·调色盘·书包·台灯·计算器·地球仪·笔筒",
       "rationale": "文具多为直边几何形，训练直线与转角填充，与曲线生物章形成节奏对比。",
       "patterns": [
         {
           "id": "P1",
           "name": "铅笔",
-          "desc": "长条笔杆削出尖头、尾端一块橡皮",
+          "desc": "两支粗短彩铅斜交叉并排，紧贴一块圆角橡皮成单连通整体",
           "suggestedColors": 4,
           "legibility": "好拼",
           "isBoss": false
@@ -604,9 +604,9 @@
         },
         {
           "id": "P4",
-          "name": "直尺",
-          "desc": "细长条身上一排刻度",
-          "suggestedColors": 3,
+          "name": "调色盘",
+          "desc": "大块圆润木调色盘上摆 4 团高饱和实心颜料块（≥3格厚，替代细长直尺）",
+          "suggestedColors": 5,
           "legibility": "好拼",
           "isBoss": false
         },
@@ -621,17 +621,17 @@
         {
           "id": "P6",
           "name": "台灯",
-          "desc": "梯形灯罩斜挂在弯杆与圆底座上",
+          "desc": "粗直灯柱连着大梯形灯罩与厚圆底座，旁紧贴一本小笔记本",
           "suggestedColors": 3,
           "legibility": "中等",
           "isBoss": false
         },
         {
           "id": "P7",
-          "name": "剪刀",
-          "desc": "双环柄交叉出两片刀刃",
-          "suggestedColors": 3,
-          "legibility": "中等",
+          "name": "计算器",
+          "desc": "圆角几何计算器机身配大块深色屏幕与 6 颗厚实方块按键（替代细环剪刀）",
+          "suggestedColors": 5,
+          "legibility": "好拼",
           "isBoss": false
         },
         {
@@ -678,7 +678,7 @@
         {
           "id": "P3",
           "name": "灯塔",
-          "desc": "高塔红白斜纹、顶端灯室放光",
+          "desc": "粗壮灯塔配宽礁石底座、红白≥3格宽色带与紧贴灯室（禁画放射光线）",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -686,7 +686,7 @@
         {
           "id": "P4",
           "name": "风车",
-          "desc": "锥形塔身顶着四片风叶",
+          "desc": "厚实风车塔配 4 片加宽实心风叶与宽草坡底座直接相接",
           "suggestedColors": 3,
           "legibility": "好拼",
           "isBoss": false
@@ -694,7 +694,7 @@
         {
           "id": "P5",
           "name": "教堂",
-          "desc": "尖顶钟塔配拱窗、顶端十字",
+          "desc": "宽教堂主楼配侧钟塔与宽台阶，大块实心红屋顶与≥2格厚十字（去细窗）",
           "suggestedColors": 4,
           "legibility": "中等",
           "isBoss": false
@@ -710,7 +710,7 @@
         {
           "id": "P7",
           "name": "拱桥",
-          "desc": "半圆拱洞架在桥墩上、上有栏杆",
+          "desc": "厚实石砌拱桥配宽桥面与实心矮护栏（不画细栏杆柱），下接实心水波底座",
           "suggestedColors": 3,
           "legibility": "中等",
           "isBoss": false
