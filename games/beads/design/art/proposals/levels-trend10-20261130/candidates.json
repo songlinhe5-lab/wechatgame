@@ -82,7 +82,7 @@
           "id": "P9",
           "name": "蔬菜篮",
           "desc": "竹编篮内堆满胡萝卜、番茄与青椒块，篮沿一圈棕色",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -165,8 +165,8 @@
         {
           "id": "P9",
           "name": "主食拼盘",
-          "desc": "木盘上摆饺子、汉堡、披萨三件小食，三者相接成单连通",
-          "suggestedColors": 6,
+          "desc": "深海蓝圆盘内铺满饺子、包子、汉堡与披萨，食物占盘面约 85%，一双筷子斜压其上，整体单连通",
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -250,7 +250,7 @@
           "id": "P9",
           "name": "冰雪小镇",
           "desc": "冰屋、雪人与雪山相接，底部一条雪地色带成单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -334,7 +334,7 @@
           "id": "P9",
           "name": "饮品架",
           "desc": "三杯（果汁、啤酒、可乐罐）并排立在木托盘上，单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -418,7 +418,7 @@
           "id": "P9",
           "name": "急救包",
           "desc": "药箱、药瓶与绷带卷相接，单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -502,7 +502,7 @@
           "id": "P9",
           "name": "器材架",
           "desc": "哑铃、拳击手套、滑板排成一列，相接成单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -586,7 +586,7 @@
           "id": "P9",
           "name": "帽架",
           "desc": "立柱挂三顶帽子（礼帽、草帽、厨师帽），三者相接成单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -670,7 +670,7 @@
           "id": "P9",
           "name": "徽章组合",
           "desc": "盾牌居中，心形与旗帜分列两侧，底部一条色带相接成单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -754,7 +754,7 @@
           "id": "P9",
           "name": "十字路口",
           "desc": "十字路口：红绿灯居中，四角各一块标志牌",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }
@@ -838,7 +838,7 @@
           "id": "P9",
           "name": "实验台",
           "desc": "烧杯、圆底烧瓶与三角瓶排成一列，台面一条深棕色带相接成单连通",
-          "suggestedColors": 6,
+          "suggestedColors": 13,
           "legibility": "中等",
           "isBoss": true
         }

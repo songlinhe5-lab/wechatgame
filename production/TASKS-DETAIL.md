@@ -14298,4 +14298,4 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **测试**：`levels:sync` ✅、`levels:check` ✅（2 款游戏）、beads vitest 1890 passed / 15 failed（失败集与 A21 前一致，存量：A08/A09 章末 BOSS 档位、ui-golden ×7、save-schema ×2、stars-tier ×1、powerups-account ×1）。
 
-**未决（待用户拍板）**：`proposals/.../arcs-detail-A21-A30.md` P9 行仍写 6 色，实做为 T3/13 色，需回填文档；A22 的 `candidates.json` / `README.md` 尚未同步到 A22 实做。
+**续（2026-12-01，用户令「P9 写 6 色是遗留，需修改」）**：提案口径统一为 P9 BOSS = T3 / 13 色（10 关）。改动：`arcs-detail-A21-A30.md` 十个 P9 行与 §0/§11 口径、`candidates.json` 十个 BOSS 的 `suggestedColors` 6→13 并更新 A22 P9 描述、`README.md` §0 第 8 条与 §1/§5 口径。A23–A30 的 BOSS 仍待实做。
