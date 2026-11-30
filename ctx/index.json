@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "7035e907a65048c0f7339fd68a2b310d1cce4049881224e1d2d88cd351fda68a",
+      "sha256": "721f90733a94f2beb5360cb4b4ecebc34f34e8fd802b8c58c025f0a2e153c890",
       "tier": "normal",
       "sections": [
         {
@@ -119221,6 +119221,208 @@
             "pop",
             "待批决策",
             "请逐条拍板"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-01-minigame-platform-capabilities-plan.md",
+      "tokens": 3071,
+      "lines": 107,
+      "sha256": "d28dbb012c3e154db8d35fcbc3b58022051aa4c6efb32a28b370fb10c13e0871",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§多平台云服务调研与微信小游戏能力接入规划（TODO 跟进单）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 108,
+          "tokens": 3044,
+          "summary": "创建日期：2026-12-01",
+          "keywords": [
+            "TODO",
+            "多平台云服务",
+            "调研与微信小",
+            "游戏能力接入",
+            "规划",
+            "跟进单"
+          ]
+        },
+        {
+          "anchor": "§1 多平台小游戏云服务横向调研",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 26,
+          "tokens": 667,
+          "summary": "微信小游戏 云开发（CloudBase） / 微信云托管 wx.cloud.callFunction / 云数据库 / ",
+          "keywords": [
+            "CloudBase",
+            "cloud",
+            "callFunction",
+            "多平台小游戏",
+            "云服务横向调"
+          ]
+        },
+        {
+          "anchor": "§2 微信小游戏三大能力规划与现状差距",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 58,
+          "tokens": 658,
+          "summary": "",
+          "keywords": [
+            "微信小游戏三",
+            "大能力规划与",
+            "现状差距"
+          ]
+        },
+        {
+          "anchor": "§2.1 能力 A · 微信云服务（进度 / 货币 / 公告 / 时钟校准）",
+          "level": 3,
+          "startLine": 29,
+          "endLine": 36,
+          "tokens": 165,
+          "summary": "已落地：",
+          "keywords": [
+            "能力",
+            "微信云服务",
+            "进度",
+            "货币",
+            "公告",
+            "时钟校准"
+          ]
+        },
+        {
+          "anchor": "§2.2 能力 B · 微信好友关系链（开放数据域好友榜）",
+          "level": 3,
+          "startLine": 37,
+          "endLine": 46,
+          "tokens": 184,
+          "summary": "已落地：",
+          "keywords": [
+            "能力",
+            "微信好友关系",
+            "开放数据域好",
+            "友榜"
+          ]
+        },
+        {
+          "anchor": "§2.3 能力 C · 微信小游戏广告接入（流量主变现）",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 58,
+          "tokens": 239,
+          "summary": "已落地：",
+          "keywords": [
+            "能力",
+            "微信小游戏广",
+            "告接入",
+            "流量主变现"
+          ]
+        },
+        {
+          "anchor": "§3 可执行 TODO List（持续跟进）",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 102,
+          "tokens": 1377,
+          "summary": "",
+          "keywords": [
+            "TODO",
+            "List",
+            "可执行",
+            "持续跟进"
+          ]
+        },
+        {
+          "anchor": "§Track 0 · 平台账号与资质前置（USER 主导）",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 67,
+          "tokens": 170,
+          "summary": "[ ] TODO-PRE-01：完成正式微信小游戏账号注册与主体/软著/ICP 备案（替代当前测试号 wx8cf9f75",
+          "keywords": [
+            "Track",
+            "USER",
+            "TODO",
+            "PRE",
+            "ICP",
+            "wx8cf9f75"
+          ]
+        },
+        {
+          "anchor": "§Track 1 · 微信云服务接入（CloudBase + `cloud/gateway`）",
+          "level": 3,
+          "startLine": 68,
+          "endLine": 76,
+          "tokens": 316,
+          "summary": "[ ] TODO-CLD-01：为 cloud/gateway/ 增加微信云函数打包入口与构建脚本（导出 main(ev",
+          "keywords": [
+            "cloud/gateway",
+            "Track",
+            "CloudBase",
+            "cloud",
+            "gateway",
+            "TODO"
+          ]
+        },
+        {
+          "anchor": "§Track 2 · 微信好友关系链（开放数据域 `ADR-0035` S-4 / S-5）",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 85,
+          "tokens": 355,
+          "summary": "[ ] TODO-SOC-01（S-5a）：在 WechatMiniGameDriver 实现真实 createOpen",
+          "keywords": [
+            "ADR-0035",
+            "Track",
+            "ADR",
+            "TODO",
+            "SOC",
+            "WechatMiniGameDriver"
+          ]
+        },
+        {
+          "anchor": "§Track 3 · 微信广告接入与商业化护栏（`AdService`）",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 94,
+          "tokens": 317,
+          "summary": "[ ] TODO-AD-01：完善 DefaultAdService 激励视频展示失败后的 load() -> show",
+          "keywords": [
+            "AdService",
+            "Track",
+            "TODO",
+            "DefaultAdService",
+            "load",
+            "show"
+          ]
+        },
+        {
+          "anchor": "§Track 4 · 多平台横向扩展（二期）",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 124,
+          "summary": "[ ] TODO-MULTI-01：基于 DouyinCloudProvider + cloud/gateway/src",
+          "keywords": [
+            "Track",
+            "TODO",
+            "MULTI",
+            "DouyinCloudProvider",
+            "cloud",
+            "gateway"
+          ]
+        },
+        {
+          "anchor": "§4 变更与跟进记录",
+          "level": 2,
+          "startLine": 103,
+          "endLine": 108,
+          "tokens": 76,
+          "summary": "2026-12-01 初版建档：汇总微信/抖音/支付宝/快手云服务调研与官方入口，盘点仓内云服务、开放数据域、广告底座现",
+          "keywords": [
+            "变更与跟进记"
           ]
         }
       ]
