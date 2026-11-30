@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 231,
+  "nextId": 234,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -3869,6 +3869,57 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-231",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-image.md",
+      "category": "工具链图像",
+      "title": "紧裁的 bbox ⛔ 不能按「非零 alpha」取：边缘 AA 光晕散点会把框撑满整图",
+      "contentHash": "99f89cefe13c044073a9cc059eba1479e9673b4e511b3038d058458f7e5f3a6e",
+      "sourceTask": "WXG-T-1136",
+      "addedDate": "2026-11-30",
+      "lastAccess": "2026-11-30",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-232",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-image.md",
+      "category": "工具链图像",
+      "title": "studio 逐格众数采样会吞掉 <1 格厚的最小件；色数缺口在像素层补，⛔ 靠提示词",
+      "contentHash": "89c8651370da2ae1e10a8306ffa8fd552e886dd4085ffd5b4a1ecce46ff1c54a",
+      "sourceTask": "WXG-T-1136",
+      "addedDate": "2026-11-30",
+      "lastAccess": "2026-11-30",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-233",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-image.md",
+      "category": "工具链图像",
+      "title": "浅色/近黑部件在 kmeans 限色时会被并到近色 ⇒ 像素层先精确重映射到色板 hex 再上送",
+      "contentHash": "9964d078e7c1a9c5ac281ccbc79c9b46100e01a471183b4cc97e9f7b2a68768b",
+      "sourceTask": "WXG-T-1136",
+      "addedDate": "2026-11-30",
+      "lastAccess": "2026-11-30",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6207,6 +6258,17 @@
       "kind": "updated",
       "ids": [
         "K-230"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-11-30",
+      "taskId": "WXG-T-1136",
+      "kind": "added",
+      "ids": [
+        "K-231",
+        "K-232",
+        "K-233"
       ],
       "note": null
     }

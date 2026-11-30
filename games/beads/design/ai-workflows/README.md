@@ -162,6 +162,25 @@ ui_<类别>_<名称>_<状态>.png
 - 按钮/面板用 9-slice（Sprite Type → SLICED）减少资产数量
 - 导出 @2x 为主，高端机加 @3x；主包 UI 预算 ~200KB
 
+## 关卡底图前处理：紧裁放大（进 studio 量化之前）
+
+生图主体常只占画布 25–35%，直接量化得到的有效珠数 `N` 会低于档位区间。先紧裁透明留白再放大，
+`N` 随面积线性上升，结构不变；这一步在**像素层**完成，不走网格，因此不会引入边界重采样残粒。
+
+```bash
+PYTHONPATH=/tmp/pylibs python3 games/beads/design/ai-workflows/tight-crop-zoom.py \
+    <in-alpha.png> <out-alpha.png> --zoom 1.0
+# → ok out-alpha.png bbox=(68,21)-(1991,1991) scale=1.039 fg=0.370
+```
+
+要点：
+
+- **bbox 不用 `getbbox()` / `alpha>8`**：边缘残留的 AA 光晕散点会把框撑到整图，紧裁等于没做；
+  脚本改按「列/行前景计数 > `--edge-ratio`」取 bbox（`--alpha-min` 默认 128）。
+- `--zoom` 是「最长边占画布 1/zoom」，默认 `1.0` 已顶到 `--margin`（4%）上限；`>1` 是再留白，不是再放大。
+- `--keep-size` 只裁不缩，用于调试 bbox 取值。
+- 裁完仍不达档时，下一步是像素层 sculpt（加厚小件 / 精确换色），⛔ 不是继续放大到失真。
+
 ## 包体预算参考
 
 | 资产类型 | 单张大小 | 数量 | 总计 |
@@ -184,6 +203,7 @@ ui_<类别>_<名称>_<状态>.png
 | `workflows/flux-dev-sticker.api.json` | Flux-dev GGUF 贴纸 workflow（flux1-dev-Q5_K_S + flat-illus-flux-v1/EnvyFluxKawaiiSticker01 双 LoRA；无负面入口，种子在 RandomNoise）。⚠ 实测（2026-10-09，7 轮冒烟 00006–00012）：**结构 prior 强于 SDXL**（零空心/零多主体），但默认采样参数出图柔糊（steps20/simple/shift1.15 太弱）；steps=28+max_shift=1.6 恢复锐度。风格侧：48 kawaii=柔边高光元凶、47 flat-illus=模切白边+投影；最优形态＝**双 LoRA 全关裸 flux**（闭合粗描边+平涂，00011），残留病＝flat-design 长投影（prompt 压不住，00012 反增纸艺纹理）。✅ **2026-10-09 晚突破**：48 换挂 `STICKER_FLUX.safetensors`（47 flat-illus 保留 + steps28/shift1.6）→ 黑闭合粗描边+填实+白底全达标（00013 PASS，CONCERNS：左上 4 点粉高光+右侧暗红阴影略多算）；待全套验证 → ✅ **全套已跑（9/9，`temp/comfy-flux-batch.sh` → `teaching-set-flux/`）**：零崩图、描边优于 qwen v5；butterfly/smiley/star PASS，flower 触边/apple/house CONCERNS，rainbow 5 带与 boss ~9 档超色预算＝与 qwen v5 同病（自然语言限色约束两模型均不服，留给转化器 k-means 强限色）。⚠ **2026-10-12 补第二 seed 后推翻**：同配方 heart @seed 4211 出**白底 + 撑满触边**（4201 虽黑底但多一圈模切白边与双层心叠影）→ 「9/9 达标」属**单 seed 结论**，不满足矩阵 §1 顶部「≥2 seed 一致才可翻案」门槛。**裁定：底图产线维持 qwen-image 2.1 v5**，正本见 `model-matrix.md` §6 |
 | `style-brief-for-lora.md` | 关卡底图美术风格规格书（LoRA 选型需求单：四硬指标/限色预算/禁词表/SDXL 失败根因/验收流程） |
 | `studio-batch-report.py` | 批量「导出+自检+效果对比」驱动：起 beads-studio 服务 → 逐张 `POST /api/generate`（限色/错位/服务端 `--patch` 回填真引擎 report）→ PIL 渲染对位/错位珠盘 → 可选 `--ingest`（真写 design/levels + sync，失败原子回滚）→ HTML 报告。默认档对齐 UI（普通关 16×16、boss 32×32、noframe 0）。零第三方依赖（urllib+Pillow） |
+| `tight-crop-zoom.py` | 关卡底图进 studio 量化前的紧裁放大：按列/行前景计数取稳健 bbox（挡 AA 光晕散点）→ 裁到内容 → 按「最长边占画布 1/zoom」重采样到 2048，输出 bbox/倍率/前景占比一行诊断。纯本地像素层，0 次生图调用 |
 | `dashscope-generate.py` | 阿里云百炼 DashScope 云端生图驱动（本地 qwen2.1 之外的云端后端）：`--model`选模型（qwen-image-3.0-pro/2.1-pro/2.1-turbo、wan2.7-image）、`--level boss|1..8` 或 `--text` 选提示词（取 `temp/beads-positive.sh` 正本）。读 `.env.local` 的 `DASHSCOPE_API_KEY`。仅标准库 |
 | `boss-tune.py` | Boss 连贯度调优实验：复用上述两脚本，重生 3.0-pro（白带 2 格+限色 5 大色块），以 speckle（孤立豆占比）量化「提示词端 + studio smooth 端」双杠杆效果 |
 | `README.md` | 本文件 |

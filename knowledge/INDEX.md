@@ -337,4 +337,7 @@
 | K-228 | 工具链图像 | toolchain-image | studio 量化器的 tier/time 是旧判档口径，⛔ 不能直接当游戏侧档位与定价真源 | WXG-T-1060 | 2026-11-26 | 0 | active |
 | K-229 | 工具链图像 | toolchain-image | 在 pattern 上 `paint_rect` 补格 = 悬空矩形色块；装饰必须先存在于母版 | WXG-T-1060 | 2026-11-26 | 0 | active |
 | K-230 | 引擎Cocos | engine-cocos | 修 Cocos 层序不要逐帧钉全量兄弟位：建独立父节点把层级一次固定 | WXG-T-1122 | 2026-11-28 | 0 | active |
+| K-231 | 工具链图像 | toolchain-image | 紧裁的 bbox ⛔ 不能按「非零 alpha」取：边缘 AA 光晕散点会把框撑满整图 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-232 | 工具链图像 | toolchain-image | studio 逐格众数采样会吞掉 <1 格厚的最小件；色数缺口在像素层补，⛔ 靠提示词 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-233 | 工具链图像 | toolchain-image | 浅色/近黑部件在 kmeans 限色时会被并到近色 ⇒ 像素层先精确重映射到色板 hex 再上送 | WXG-T-1136 | 2026-11-30 | 0 | active |
 <!-- kb:active:end -->
