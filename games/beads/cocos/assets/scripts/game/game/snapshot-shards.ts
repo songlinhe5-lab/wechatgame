@@ -35,7 +35,7 @@ export const PLAY_SHARD_FIELDS = [
     'remaining', 'timeTotal', 'urgent',
     'gridCols', 'gridRows', 'cells',
     'gridLeft', 'gridTop', 'gridPitch', 'gridCell',
-    'beadLodLayers', 'zoomSliderT', 'camZoom', 'hudDy',
+    'beadLodLayers', 'zoomSliderT', 'camZoom', 'showZoomControl', 'hudDy',
     'traySlots', 'trayExpanded', 'trayCanExpand', 'traySelected',
     'boardSelectedRow', 'boardSelectedCol', 'boardGroupRows', 'boardGroupCols', 'boardGroupCount',
     'powerupFreeUses', 'powerupHint',
@@ -59,7 +59,7 @@ export const PANEL_SHARD_FIELDS = [
     'sprintSettleVisible', 'sprintSettleProgress', 'sprintSettleInteractive',
     'sprintRunBestStage', 'sprintRunBestStreak',
     'banner', 'subBanner', 'bootError',
-    'reviveAvailable', 'revived', 'watchingAd', 'failHint', 'failConfirming',
+    'reviveAvailable', 'revived', 'watchingAd', 'failHint', 'failConfirming', 'failOverlayActive',
     // `[WXG-T-432]` S-3 好友榜面板只读视图（真源 = `RankPanel.view()`）⇒ 面板侧。
     'rankPanel',
 ] as const;

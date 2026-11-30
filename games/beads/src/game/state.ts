@@ -233,6 +233,8 @@ export interface BeadsSnapshot {
    */
   zoomSliderT: number;
   camZoom: number;
+  /** Whether the play-page zoom control strip should be drawn (game-side projection, L5/§20-3). */
+  showZoomControl: boolean;
 
   /** Banner text for the current phase ('' when none). */
   banner: string;
@@ -251,6 +253,8 @@ export interface BeadsSnapshot {
   failHint: string;
   /** True when the fail-panel "dismiss" confirm dialog is showing. */
   failConfirming: boolean;
+  /** Whether the normal-mode fail overlay is active (game-side projection, L5/§20-3). */
+  failOverlayActive: boolean;
 
   /**
    * S6 **剩余免费次数**，每道具一项（`0..POWERUP_FREE_USES`）。视图把 `0` 的卡
@@ -525,6 +529,7 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     beadLodLayers: 0,
     zoomSliderT: 0,
     camZoom: 1,
+    showZoomControl: false,
     hudDy: 0,
     traySlots: [],
     trayExpanded: false,
@@ -593,6 +598,7 @@ function createPanelShard(): SnapshotPanel {
     watchingAd: false,
     failHint: '',
     failConfirming: false,
+    failOverlayActive: false,
     // `[WXG-T-432]` 好友榜只读视图 = 面板侧数据 ⇒ 关档初值随本片预分配。
     rankPanel: CLOSED_RANK_VIEW,
   };

@@ -9,8 +9,9 @@
  * See control-manifest.md → "events are notifications, not state".
  */
 
-export type EventMap = Record<string, unknown>;
-export type EventHandler<T> = (payload: T) => void;
+import type { EventHandler, EventMap } from '../../contracts/primitives';
+
+export type { EventHandler, EventMap };
 
 interface Subscription<T> {
   handler: EventHandler<T>;

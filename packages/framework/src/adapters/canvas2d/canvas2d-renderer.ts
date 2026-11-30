@@ -12,7 +12,7 @@
  * so this file stays runnable under Node.
  */
 
-import type { BlitCommand, DrawCommand, RenderModel } from '../../core/render/render-model.js';
+import type { BlitCommand, DrawCommand, RenderModel, Renderer } from '../../contracts/render.js';
 import type { Viewport } from '../../core/render/viewport.js';
 
 /**
@@ -120,7 +120,7 @@ export interface Canvas2DRendererOptions {
 }
 
 /** Draw a {@link RenderModel} onto a 2D context. */
-export class Canvas2DRenderer {
+export class Canvas2DRenderer implements Renderer {
   private readonly _applyTransform: boolean;
   private readonly _dpr: number;
   private readonly _textures: TextureRegistry | undefined;

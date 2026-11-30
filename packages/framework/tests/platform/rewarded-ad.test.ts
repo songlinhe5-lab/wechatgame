@@ -199,13 +199,18 @@ describe('WxgRewardedAdProvider (WXG-T-402)', () => {
     expect(provider).toBeInstanceOf(WxgRewardedAdProvider);
   });
 
-  it('factory passes adUnitId through', () => {
+  it('factory passes adUnitId through to createRewardedVideoAd', () => {
     const mock = mockWxVideoAd();
-    const wx = { createRewardedVideoAd: () => mock } as any;
+    let createOpts: { adUnitId?: string } | undefined;
+    const wx = {
+      createRewardedVideoAd: (opts?: { adUnitId?: string }) => {
+        createOpts = opts;
+        return mock;
+      },
+    } as any;
     const provider = new WeappPlatform(wx, { adUnitId: 'ad-123' }).createRewardedAdProvider();
     expect(provider).toBeInstanceOf(WxgRewardedAdProvider);
-    provider.load('fail-continue');
-    expect(mock._adUnitIdArg()).toBe('ad-123');
+    expect(createOpts).toEqual({ adUnitId: 'ad-123' });
   });
 
   it('load resolve sets isReady true', async () => {

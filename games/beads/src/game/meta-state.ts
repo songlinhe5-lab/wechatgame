@@ -75,6 +75,8 @@ export interface MetaStateOptions {
     readonly emit?: MetaEmit;
     /** Overridable so tests get isolated storage. */
     readonly metaKey?: string;
+    /** Optional hook invoked after meta mutations persist locally (used for cloud sync). */
+    readonly onSaveWritten?: () => void;
 }
 
 /** One signin cell's payout (§3.14: day 3/5 各 1 心；币数额不冻结). */
@@ -93,6 +95,7 @@ export class MetaState {
     private readonly _save: SaveManager<BeadsMeta>;
     private readonly _clock: () => number;
     private readonly _emit: MetaEmit;
+    private readonly _onSaveWritten?: () => void;
 
     // In-memory mirrors of the persisted doc (fast reads; written through on change).
     private _cur: number;
@@ -115,6 +118,7 @@ export class MetaState {
     constructor(options: MetaStateOptions) {
         this._clock = options.clock;
         this._emit = options.emit ?? ((): void => { });
+        this._onSaveWritten = options.onSaveWritten;
         this._save = new SaveManager<BeadsMeta>(options.storage, {
             key: options.metaKey ?? META_SAVE_KEY,
             version: META_SAVE_VERSION,
@@ -144,6 +148,33 @@ export class MetaState {
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
+    }
+
+    get saveManager(): SaveManager<BeadsMeta> {
+        return this._save;
+    }
+
+    /** Hydrate local save and in-memory mirrors from a merged cloud meta document. */
+    applyMergedMeta(doc: BeadsMeta): void {
+        const norm = normalizeBeadsMeta(doc);
+        this._save.patch(norm.meta);
+        this._save.save();
+        const d = this._save.data;
+        this._cur = d.staminaCur;
+        this._anchor = d.staminaAnchorMs > 0 ? d.staminaAnchorMs : this._clock();
+        this._coins = d.coins;
+        this._claims = d.signinClaims;
+        this._lastDate = d.signinLastDate;
+        this._heartBuys = d.heartBuysToday;
+        this._heartDate = d.heartBuysDate;
+        this._heartAds = d.heartAdToday;
+        this._heartAdDate = d.heartAdDate;
+        this._replayCoins = d.replayCoinsToday;
+        this._replayDate = d.replayCoinsDate;
+        this._ownedSkins = new Set(d.ownedSkinIds);
+        this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
+        this._emit('wallet:changed', { coins: this._coins });
+        this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
 
     // ───────────────────────────────────────────────────────────── read-only
@@ -227,7 +258,7 @@ export class MetaState {
         if (flags.tray !== undefined) patch.powerupFreeUsedTray = flags.tray;
         if (Object.keys(patch).length === 0) return;
         this._save.patch(patch);
-        this._save.save();
+        this._saveAndNotify();
     }
 
     /** 该皮肤的可买价（`SKIN_PRICES_COINS` 未在册 ⇒ `null` = 不可购买，供 UI 分态）。 */
@@ -321,7 +352,7 @@ export class MetaState {
             heartAdToday: this._heartAds,
             heartAdDate: this._heartAdDate,
         });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
         return true;
     }
@@ -425,7 +456,7 @@ export class MetaState {
         this._coins -= price;
         this._ownedSkins.add(id);
         this._save.patch({ coins: this._coins, ownedSkinIds: Array.from(this._ownedSkins) });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
         return true;
     }
@@ -440,7 +471,7 @@ export class MetaState {
         if (id === '' || this._ownedSkins.has(id)) return;
         this._ownedSkins.add(id);
         this._save.patch({ ownedSkinIds: Array.from(this._ownedSkins) });
-        this._save.save();
+        this._saveAndNotify();
     }
 
     /** 买断珠面风格（与 {@link buySkin} 同口径：原子扣款 + 入档）。 */
@@ -452,7 +483,7 @@ export class MetaState {
         this._coins -= price;
         this._ownedBeadStyles.add(id);
         this._save.patch({ coins: this._coins, ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
         return true;
     }
@@ -462,7 +493,7 @@ export class MetaState {
         if (id === '' || this._ownedBeadStyles.has(id)) return;
         this._ownedBeadStyles.add(id);
         this._save.patch({ ownedBeadStyleIds: Array.from(this._ownedBeadStyles) });
-        this._save.save();
+        this._saveAndNotify();
     }
 
     /**
@@ -479,7 +510,7 @@ export class MetaState {
         this._save.patch({ signinClaims: this._claims, signinLastDate: this._lastDate });
         this.addCoins(reward.coins); // 写档 + wallet:changed
         if (reward.hearts > 0) this.addStamina(reward.hearts); // 写档 + stamina:changed
-        this._save.save();
+        this._saveAndNotify();
         this._emit('signin:claimed', { day, coins: reward.coins, hearts: reward.hearts });
         return reward;
     }
@@ -512,7 +543,7 @@ export class MetaState {
             staminaCur: this._cur,
             staminaAnchorMs: this._anchor,
         });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
         return true;
@@ -525,15 +556,21 @@ export class MetaState {
 
     // ───────────────────────────────────────────────────────────── internals
 
+    private _saveAndNotify(): void {
+        if (this._save.save()) {
+            this._onSaveWritten?.();
+        }
+    }
+
     private _persistStamina(): void {
         this._save.patch({ staminaCur: this._cur, staminaAnchorMs: this._anchor });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
 
     private _persistWallet(): void {
         this._save.patch({ coins: this._coins });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
     }
 
@@ -544,7 +581,7 @@ export class MetaState {
             replayCoinsToday: this._replayCoins,
             replayCoinsDate: this._replayDate,
         });
-        this._save.save();
+        this._saveAndNotify();
         this._emit('wallet:changed', { coins: this._coins });
     }
 }

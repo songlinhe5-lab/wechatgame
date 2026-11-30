@@ -9,6 +9,7 @@
 export * from './math/index.js';
 export * from './loop/game-loop.js';
 export * from './events/event-bus.js';
+export * from './events/system-events.js';
 export * from './fsm/state-machine.js';
 export * from './scene/scene-stack.js';
 export * from './input/input-manager.js';
@@ -23,8 +24,11 @@ export * from './render/viewport.js';
 export * from './render/render-model.js';
 export * from './render/ui-container-order.js'; // [UI-60 DEC-8①] 容器/段命令流结构机检（无 `cc`，Node 可测）
 export * from './game/game.js';
+export * from './game/feature.js';
 export * from './ads/rewarded-ad.js';
+export * from './ads/ad-service.js';
 export * from './opendata/index.js';
+export * from './ports/index.js';
 export * from './bake/bake-key.js';
 export * from './bake/bake-budget.js';
 export * from './bake/bake-surface.js';
@@ -38,3 +42,6 @@ export * from './bake/tint-composite.js';
 export * from './bake/gray-fx.js';
 export * from './bake/nine-slice-fx.js';
 export * from './performance/performance.js'; // [WXG-T-1075] 运动节奏取样（无 cc/DOM/wx，Node 可测）
+export * from './performance/draw-cost-tracker.js';
+export * from './diagnostics/index.js';
+export * from './cloud/index.js';

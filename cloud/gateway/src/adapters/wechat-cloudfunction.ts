@@ -1,0 +1,42 @@
+/**
+ * Thin WeChat CloudBase Cloud Function adapter (`game-gateway/index.js`).
+ * Extracts verified `OPENID` from `wx-server-sdk` context and forwards to `handleGatewayRequest`.
+ */
+
+import { handleGatewayRequest } from '../router.js';
+import type { GatewayResponse, GatewayStore, GatewayUser } from '../types.js';
+
+export interface WechatCloudFunctionDeps {
+  readonly store: GatewayStore;
+  readonly getOpenId: () => string | null;
+  readonly clock?: () => number;
+}
+
+export interface WechatCloudFunctionEvent {
+  readonly action?: string;
+  readonly payload?: unknown;
+}
+
+export async function handleWechatCloudFunction(
+  event: WechatCloudFunctionEvent,
+  deps: WechatCloudFunctionDeps,
+): Promise<GatewayResponse> {
+  const openId = deps.getOpenId();
+  const user: GatewayUser | null = openId
+    ? {
+        uid: `wx:${openId}`,
+        channel: 'wechat',
+        isGuest: false,
+      }
+    : null;
+
+  return handleGatewayRequest(
+    {
+      action: typeof event?.action === 'string' ? event.action : '',
+      payload: event?.payload,
+    },
+    user,
+    deps.store,
+    deps.clock,
+  );
+}

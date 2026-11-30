@@ -11,49 +11,13 @@
  * converts them to design space.
  */
 
-export type PointerPhase = 'down' | 'move' | 'up' | 'cancel';
+import type {
+  InputSnapshot,
+  PointerPhase,
+  PointerSample,
+} from '../../contracts/gesture';
 
-export interface PointerSample {
-  /** Numeric pointer id; mouse is 0, touches are >= 1. */
-  readonly id: number;
-  /** Raw screen-space position in CSS pixels. */
-  readonly x: number;
-  readonly y: number;
-  readonly phase: PointerPhase;
-  /** Timestamp in milliseconds (monotonic). */
-  readonly time: number;
-}
-
-/** Per-frame, read-only view of pointer state. */
-export interface InputSnapshot {
-  /** A pointer is currently held down. */
-  readonly isDown: boolean;
-  /** A pointer went down during this frame. */
-  readonly justDown: boolean;
-  /** A pointer was released during this frame. */
-  readonly justUp: boolean;
-  /** Current position, in screen pixels. */
-  readonly x: number;
-  readonly y: number;
-  /** Delta since the previous frame, in screen pixels. */
-  readonly dx: number;
-  readonly dy: number;
-  /** Seconds the current press has been held (0 when not down). */
-  readonly holdTime: number;
-  /**
-   * Second-pointer (pinch) state — WXG-T-169 / ADR-0015 甲′. Only two pointers
-   * are tracked; a third finger is ignored. Owner fields above keep identical
-   * single-pointer semantics, so breakout-style games are unaffected.
-   * Deliberately no `justDown2`/`justUp2`: gameplay derives gesture edges from
-   * `isDown2` across frames.
-   */
-  readonly isDown2: boolean;
-  /** Second pointer position / per-frame delta, in screen pixels. */
-  readonly x2: number;
-  readonly y2: number;
-  readonly dx2: number;
-  readonly dy2: number;
-}
+export type { InputSnapshot, PointerPhase, PointerSample };
 
 const EMPTY: InputSnapshot = Object.freeze({
   isDown: false,
@@ -103,6 +67,7 @@ export class InputManager {
   private _downAt = 0;
   private _holdTime = 0;
   private _snapshot: InputSnapshot = EMPTY;
+  private _snapshotDirty = false;
   /** The pointer id that owns the current gesture (first pointer down wins). */
   private _ownerId: number | null = null;
   // Second-pointer (pinch) slot — flat scalars, no array/object, mirroring
@@ -124,6 +89,7 @@ export class InputManager {
 
   /** Feed one native pointer event. */
   push(sample: PointerSample): void {
+    this._snapshotDirty = true;
     switch (sample.phase) {
       case 'down':
         // Slot 0 = owner (single-pointer semantics unchanged from before).
@@ -195,8 +161,9 @@ export class InputManager {
     /* no-op: prev state is settled in endFrame */
   }
 
-  /** Build the immutable snapshot for gameplay to read. */
+  /** Build (and cache per frame) the immutable snapshot for gameplay to read. */
   get snapshot(): InputSnapshot {
+    if (!this._snapshotDirty) return this._snapshot;
     const justDown = this._downThisFrame;
     const justUp = this._upThisFrame || (!this._isDown && this._prevDown);
     const dx = this._x - this._prevX;
@@ -218,6 +185,7 @@ export class InputManager {
       dx2,
       dy2,
     });
+    this._snapshotDirty = false;
     return this._snapshot;
   }
 
@@ -239,6 +207,7 @@ export class InputManager {
     this._prevY = this._y;
     this._prevX2 = this._x2;
     this._prevY2 = this._y2;
+    this._snapshotDirty = true;
   }
 
   /** Drop all state (e.g. when a scene loses focus on WeChat hide). */
@@ -256,6 +225,7 @@ export class InputManager {
     this._prevX2 = 0;
     this._prevY2 = 0;
     this._snapshot = EMPTY;
+    this._snapshotDirty = false;
   }
 
   /** Milliseconds timestamp of the current press, or 0 when not pressed. */

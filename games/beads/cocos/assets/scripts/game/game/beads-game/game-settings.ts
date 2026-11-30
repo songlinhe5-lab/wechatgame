@@ -62,6 +62,7 @@ export interface GameSettingsHost {
    * ⇒ **不设门**，行为逐字回到注入前。
    */
   ownsSkin?(skinId: string): boolean;
+  onSaveWritten?(): void;
 }
 
 export class GameSettings {
@@ -167,7 +168,9 @@ export class GameSettings {
     const save = this._host.save;
     if (!save) return;
     save.patch({ settings: { ...this._v } });
-    save.save();
+    if (save.save()) {
+      this._host.onSaveWritten?.();
+    }
   }
 
   /**

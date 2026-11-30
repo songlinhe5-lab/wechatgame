@@ -7,24 +7,36 @@
  */
 
 import { MemoryStorage, type Storage } from '../core/save/storage.js';
+import { ProviderBackedAdService } from '../core/ads/ad-service.js';
 import {
   NullAudioBackend,
   type AudioBackend,
   type AudioBackendOptions,
 } from '../core/audio/audio.js';
 import type { PlatformInfo } from '../core/game/game.js';
-import { BasePlatform, type FrameHandle, type LogLevel, type ScreenSize } from './platform.js';
+import {
+  resolveBuildEnv,
+  type AdService,
+  type BuildEnv,
+  type CloudPort,
+  type PlatformConfig,
+} from '../core/ports/index.js';
+import { BasePlatform, type AdServiceHooks, type FrameHandle, type LogLevel, type ScreenSize } from './platform.js';
+import { createCloudPortFromConfig } from './cloud/index.js';
 import { MockRewardedAdProvider } from './rewarded-ad.js';
 
 export class NodePlatform extends BasePlatform {
   readonly info: PlatformInfo = {
     name: 'node',
     isMiniGame: false,
+    channel: 'node',
+    capabilities: new Set(),
     safeAreaTop: 0,
     safeAreaBottom: 0,
     capsuleBottomDp: null,
     capsuleRectDp: null,
   };
+  override readonly buildEnv: BuildEnv = resolveBuildEnv({ mode: 'dev' });
 
   private _pending: ((dtMs: number) => void) | null = null;
   private _lastFrameTime = 0;
@@ -32,8 +44,10 @@ export class NodePlatform extends BasePlatform {
 
   constructor(
     private readonly _screen: ScreenSize = { width: 1280, height: 720, pixelRatio: 1 },
+    private readonly _config: PlatformConfig = {},
   ) {
     super();
+    this.buildEnv = resolveBuildEnv(_config.buildEnv);
   }
 
   now(): number {
@@ -59,6 +73,14 @@ export class NodePlatform extends BasePlatform {
     return new MemoryStorage();
   }
 
+  override createCloudPort(): CloudPort {
+    return createCloudPortFromConfig(this._config, {
+      channel: 'node',
+      httpPost: (url, body, headers) => this.httpPost(url, body, headers),
+      clock: () => this.wallClock(),
+    });
+  }
+
   /**
    * Node 永远静音：voice 表被**接受并忽略**。单测依赖 `NullAudioBackend.played`
    * 断言派发，不得触碰真时钟 / 真 `AudioContext`（ADR-0013）。
@@ -69,6 +91,10 @@ export class NodePlatform extends BasePlatform {
 
   override createRewardedAdProvider() {
     return new MockRewardedAdProvider(null);
+  }
+
+  override createAdService(_hooks?: AdServiceHooks): AdService {
+    return new ProviderBackedAdService(this.createRewardedAdProvider(), false);
   }
 
   getScreenSize(): ScreenSize {
@@ -94,6 +120,29 @@ export class NodePlatform extends BasePlatform {
       return Promise.reject(new Error('[platform] fetch unavailable (Node <18 without global fetch)'));
     }
     return g.fetch(url).then((r) => r.json());
+  }
+
+  httpPost(
+    url: string,
+    body: unknown,
+    headers: Readonly<Record<string, string>> = {},
+  ): Promise<unknown> {
+    const g = globalThis as unknown as {
+      fetch?: (
+        u: string | URL,
+        init?: { method?: string; headers?: Record<string, string>; body?: string },
+      ) => Promise<{ json(): Promise<unknown> }>;
+    };
+    if (typeof g.fetch !== 'function') {
+      return Promise.reject(new Error('[platform] fetch unavailable (Node <18 without global fetch)'));
+    }
+    return g
+      .fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      })
+      .then((r) => (typeof r.json === 'function' ? r.json() : null));
   }
 
   setPreferredFps(_fps: 30 | 60): void { /* noop */ }

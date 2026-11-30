@@ -46,7 +46,6 @@
  */
 
 import {
-  REWARDED_PLACEMENT,
   SaveManager,
   StateMachine,
   type AudioVoices,
@@ -54,8 +53,9 @@ import {
   type GameServices,
   type RankBoard,
 } from '@wxgame/framework';
+import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, STAMINA_REFILL_PLACEMENT, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -143,9 +143,9 @@ import { ControlMap } from './beads-game/control-map.js';
 import { hitTraySlot } from './beads-game/hit-test.js';
 import {
   attachAudioCues,
-  fireRewardedAd,
   fireShare,
   hapticKindFor,
+  requestRewardedAd,
 } from './beads-game/effects-dispatch.js';
 import { projectSnapshot, type SnapshotSource } from './beads-game/snapshot-projection.js';
 
@@ -547,6 +547,7 @@ export class BeadsGame {
    * 穿/循腿行为逐字回到注入前。受理单点仍在 `GameSettings`（本类只负引用转交）。
    */
   private readonly _ownsSkin?: (skinId: string) => boolean;
+  private readonly _onSaveWritten?: () => void;
   /** 回放影子沙箱（options.replaySandbox；缺省 false）。见 `beads-game-types.ts`。 */
   private readonly _replaySandbox: boolean;
   /** 录制钩子（options.onCommandApplied；无 = 不上报）。 */
@@ -613,6 +614,7 @@ export class BeadsGame {
     this._onClearCoins = options.onClearCoins;
     this._canAdvanceAcrossArc = options.canAdvanceAcrossArc;
     this._ownsSkin = options.ownsSkin;
+    this._onSaveWritten = options.onSaveWritten;
     this._replaySandbox = options.replaySandbox ?? false;
     this._onCommandApplied = options.onCommandApplied;
     this._isReplayAvailable = options.isReplayAvailable;
@@ -700,6 +702,7 @@ export class BeadsGame {
       emitVibrate(on) { self._emit('settings:vibrate', { on }); },
       // `[WXG-T-363]` 买断门：拥有态只经本口子读 shell 的 `MetaState`（⛔ 本类不存副本）。
       ownsSkin: this._ownsSkin,
+      onSaveWritten: this._onSaveWritten,
     });
     this._fx = new FeedbackFx({
       get playing() { return self._machine.current === 'playing'; },
@@ -931,6 +934,33 @@ export class BeadsGame {
 
   get sprintBestScore(): number {
     return this._sprintBestScore;
+  }
+
+  /** Readonly SaveManager access for cloud sync orchestration (null before init). */
+  get saveManager(): SaveManager<BeadsSave> | null {
+    return this._save;
+  }
+
+  /** Frozen level identity key axis aligned with `_levels` (ADR-0034). */
+  get levelKeys(): readonly string[] {
+    return this._levelKeys;
+  }
+
+  /** Hydrate local save and memory mirrors from a merged cloud save document. */
+  applyMergedSave(doc: BeadsSave): void {
+    const save = this._save;
+    if (!save || this._levels.length === 0) return;
+    const normalized = normalizeBeadsSave(doc, this._levels.length, this._levelKeys);
+    save.patch(toBeadsSavePatch(normalized.save, normalized.staleKeys));
+    save.save();
+    this._sprintBestScore = normalized.save.sprintBestScore;
+    this._sprintBestStage = normalized.save.sprintBestStage;
+    this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
+    this._settleBestByUid = normalized.save.settleBestByUid;
+    this._maxUnlockedIndex = normalized.maxUnlockedIndex;
+    this._lastPlayedIndex = normalized.lastPlayedIndex;
+    this._onboardDone = normalized.save.onboarded;
+    this._settings.load(normalized.save.settings);
   }
 
   get isNewBest(): boolean {
@@ -1818,11 +1848,22 @@ export class BeadsGame {
   requestTrayExpand(): boolean {
     if (!this._tray.canExpand) return false;
     if (this._watchingAd) return false;
-    const ad = this._services?.rewardedAd;
-    if (!ad) return this.expandTray(); // 无广告位宿主 ⇒ 同降级口径直发
+    const services = this._services;
+    if (!services) return this.expandTray(); // 无宿主服务时（纯逻辑单测）直发
+    if (
+      services.platform.isMiniGame &&
+      services.capabilities?.ads &&
+      !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.trayExpand)
+    ) {
+      return false;
+    }
     this._adKind = 'trayExpand';
     this._watchingAd = true;
-    fireRewardedAd(ad, REWARDED_PLACEMENT.trayExpand);
+    requestRewardedAd(services, BEADS_AD_PLACEMENTS.trayExpand, {
+      onRewarded: () => this._onAdRewarded(),
+      onDismissed: () => this._onAdDismissed(),
+      onError: () => this._onAdError(),
+    });
     return true;
   }
 
@@ -2008,12 +2049,24 @@ export class BeadsGame {
     if (this._mode !== 'normal') return false;
     if (this._reviveCount >= REVIVE_MAX_PER_LEVEL) return false;
     if (this._watchingAd) return false;
-    const ad = this._services?.rewardedAd;
-    if (!ad) return false;
+    const services = this._services;
+    if (!services) return false;
+    if (
+      services.platform.isMiniGame &&
+      services.capabilities?.ads &&
+      !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.failContinue)
+    ) {
+      this._failHint = '即将开放';
+      return false;
+    }
     this._failHint = '';
     this._adKind = 'revive';
     this._watchingAd = true;
-    fireRewardedAd(ad, REWARDED_PLACEMENT.failContinue);
+    requestRewardedAd(services, BEADS_AD_PLACEMENTS.failContinue, {
+      onRewarded: () => this._onAdRewarded(),
+      onDismissed: () => this._onAdDismissed(),
+      onError: () => this._onAdError(),
+    });
     if (this._watchingAd) return true;
     if (this._machine.current !== 'game-over') return true;
     this._failHint = '即将开放';
@@ -2039,15 +2092,26 @@ export class BeadsGame {
    */
   private _requestStaminaRefill(proceed: () => boolean): void {
     if (this._watchingAd) return;
-    const ad = this._services?.rewardedAd;
-    if (!ad || !this._onStaminaRefill) return;
+    const services = this._services;
+    if (!services || !this._onStaminaRefill) return;
     // §3.14 v1.99 闸门 = 仅日限：不可加心时不拉广告（避免「看完啥也没有」）。
     if (this._canWatchStaminaAd && !this._canWatchStaminaAd()) return;
+    if (
+      services.platform.isMiniGame &&
+      services.capabilities?.ads &&
+      !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.staminaRefill)
+    ) {
+      return;
+    }
     this._failHint = '';
     this._adKind = 'staminaRefill';
     this._pendingRunStart = proceed;
     this._watchingAd = true;
-    fireRewardedAd(ad, STAMINA_REFILL_PLACEMENT);
+    requestRewardedAd(services, BEADS_AD_PLACEMENTS.staminaRefill, {
+      onRewarded: () => this._onAdRewarded(),
+      onDismissed: () => this._onAdDismissed(),
+      onError: () => this._onAdError(),
+    });
   }
 
   /** From the FINISH screen: replay the whole normal campaign from level 1. */
@@ -2143,7 +2207,7 @@ export class BeadsGame {
       maxUnlockedKey: maxKey !== '' ? maxKey : save.data.maxUnlockedKey,
       lastPlayedKey: key,
     });
-    save.save();
+    if (save.save()) this._onSaveWritten?.();
   }
 
   /**
@@ -2414,13 +2478,7 @@ export class BeadsGame {
         this._watchingAd = false;
       }),
       ad.onError(() => {
-        this._watchingAd = false;
-        // 托盘扩容降级（用户 2026-10-25 裁「失败即免费给」）：weapp 激励位是 Noop ⇒
-        // 真机必走本分支。⛔ 该分支随真广告接入删除（否则 = 白送槽位）。
-        if (this._adKind === 'trayExpand') {
-          this._adKind = null;
-          this.expandTray();
-        }
+        this._onAdError();
       }),
     );
 
@@ -2979,6 +3037,23 @@ export class BeadsGame {
     this._abandoned = false; // 新局装配 = 重新入局（弃局标只活到下一次装配）
   }
 
+  private _onAdDismissed(): void {
+    if (this._watchingAd) this._sfx(AUDIO_CLIP_REJECT);
+    this._watchingAd = false;
+    this._adKind = null;
+    this._pendingRunStart = null;
+  }
+
+  private _onAdError(): void {
+    const wasRevive = this._adKind === 'revive';
+    this._watchingAd = false;
+    this._adKind = null;
+    this._pendingRunStart = null;
+    if (wasRevive && this._machine.current === 'game-over') {
+      this._failHint = '即将开放';
+    }
+  }
+
   /** 广告发奖分发：按在飞种类路由到托盘扩容 / 续时（revive）/ 广告加心（staminaRefill）。 */
   private _onAdRewarded(): void {
     this._watchingAd = false;
@@ -3093,7 +3168,7 @@ export class BeadsGame {
           if (!this._onboardDone) {
             this._onboardDone = true;
             this._save?.patch({ onboarded: true });
-            this._save?.save();
+            if (this._save?.save()) this._onSaveWritten?.();
           }
 
           // [WXG-T-434] 归位连击（普通模式 · 纯感官）：与冲刺腿并列、互不干扰。
@@ -3200,7 +3275,7 @@ export class BeadsGame {
         sprintBestScore: score,
         sprintBestStage: Math.max(this._sprintBestStage, bestStage),
       });
-      save.save();
+      if (save.save()) this._onSaveWritten?.();
       this._sprintBestScore = score;
       this._sprintBestStage = Math.max(this._sprintBestStage, bestStage);
     }
@@ -3250,7 +3325,7 @@ export class BeadsGame {
       // v6 品质分最佳账：稀疏镜像的浅拷贝（⛔ 直接把可变态交给存档层 ⇒ 避免别名）。
       settleBestByUid: { ...this._settleBestByUid },
     });
-    save.save();
+    if (save.save()) this._onSaveWritten?.();
   }
 
   // ───────────────────────────────────────────────────────────── hit testing

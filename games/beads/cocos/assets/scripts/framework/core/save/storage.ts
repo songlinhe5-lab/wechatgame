@@ -7,14 +7,9 @@
  * `src/platform`.
  */
 
-export interface Storage {
-  get(key: string): string | null;
-  set(key: string, value: string): void;
-  remove(key: string): void;
-  /** All keys this storage owns, used for namespaced cleanup/telemetry. */
-  keys(): string[];
-  clear(): void;
-}
+import type { Storage } from '../../contracts/primitives';
+
+export type { Storage };
 
 /** In-memory storage — used by tests and as a last-resort fallback. */
 export class MemoryStorage implements Storage {

@@ -1,0 +1,149 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  DouyinMiniGameDriver,
+  MiniGamePlatform,
+  WechatMiniGameDriver,
+  detectPlatform,
+} from '../../src/platform/index.js';
+import type { WxApi } from '../../src/platform/minigame/drivers/wechat.js';
+import type { TtApi } from '../../src/platform/minigame/drivers/douyin.js';
+
+function makeMockWx(): WxApi {
+  const store = new Map<string, string>();
+  return {
+    getStorageSync: (k) => store.get(k) ?? '',
+    setStorageSync: (k, v) => {
+      store.set(k, v);
+    },
+    removeStorageSync: (k) => {
+      store.delete(k);
+    },
+    getStorageInfoSync: () => ({ keys: Array.from(store.keys()) }),
+    getWindowInfo: () => ({ windowWidth: 390, windowHeight: 844, pixelRatio: 3, safeArea: { top: 47, bottom: 810 } }),
+    getMenuButtonBoundingClientRect: () => ({ top: 48, bottom: 80, left: 280, right: 375 }),
+    getLaunchOptionsSync: () => ({ query: { studio: 'http://localhost:8787', carrier: 'on' } }),
+    createCanvas: () => ({ width: 0, height: 0, getContext: () => null }),
+    loadSubpackage: () => ({}),
+    createRewardedVideoAd: () => ({
+      load: () => Promise.resolve(),
+      show: () => Promise.resolve(),
+      onLoad: () => {},
+      offLoad: () => {},
+      onError: () => {},
+      offError: () => {},
+      onClose: () => {},
+      offClose: () => {},
+      destroy: () => {},
+    }),
+    reportEvent: vi.fn(),
+    request: ({ success }) => success?.({ data: { ok: true }, statusCode: 200 }),
+  };
+}
+
+function makeMockTt(): TtApi {
+  const store = new Map<string, string>();
+  return {
+    getStorageSync: (k) => store.get(k) ?? '',
+    setStorageSync: (k, v) => {
+      store.set(k, v);
+    },
+    removeStorageSync: (k) => {
+      store.delete(k);
+    },
+    getStorageInfoSync: () => ({ keys: Array.from(store.keys()) }),
+    getSystemInfoSync: () => ({ windowWidth: 412, windowHeight: 915, pixelRatio: 2.5, safeArea: { top: 36, bottom: 880 } }),
+    getMenuButtonBoundingClientRect: () => ({ top: 40, bottom: 72 }),
+    getLaunchOptionsSync: () => ({ query: { blitdbg: '1' } }),
+    createCanvas: () => ({ width: 0, height: 0, getContext: () => null }),
+    createRewardedVideoAd: () => ({
+      load: () => Promise.resolve(),
+      show: () => Promise.resolve(),
+      onLoad: () => {},
+      offLoad: () => {},
+      onError: () => {},
+      offError: () => {},
+      onClose: () => {},
+      offClose: () => {},
+      destroy: () => {},
+    }),
+    reportAnalytics: vi.fn(),
+    checkScene: ({ success }) => success?.({ isExist: true }),
+    navigateToScene: ({ success }) => success?.(),
+    setImRankData: ({ success }) => success?.(),
+    request: ({ success }) => success?.({ data: { channel: 'douyin' }, statusCode: 200 }),
+  };
+}
+
+describe('MiniGame drivers & MiniGamePlatform', () => {
+  it('detects WeChat and Douyin channels and honors channelOverride', () => {
+    const g = globalThis as unknown as { tt?: TtApi; wx?: WxApi };
+    const prevTt = g.tt;
+    const prevWx = g.wx;
+    try {
+      g.tt = makeMockTt();
+      const ttPlatform = detectPlatform({ buildEnv: { mode: 'release', debugAllowed: false } });
+      expect(ttPlatform.info.channel).toBe('douyin');
+      expect(ttPlatform.info.isMiniGame).toBe(true);
+      expect(ttPlatform.buildEnv?.debugAllowed).toBe(false);
+
+      const overrideWeb = detectPlatform({ channelOverride: 'web' });
+      expect(overrideWeb.info.channel).toBe('web');
+
+      const overrideNode = detectPlatform({ channelOverride: 'node' });
+      expect(overrideNode.info.channel).toBe('node');
+    } finally {
+      g.tt = prevTt;
+      g.wx = prevWx;
+    }
+  });
+
+  it('delegates Douyin capabilities: launch query, httpGet, analytics, sidebar & rank', async () => {
+    const tt = makeMockTt();
+    const driver = new DouyinMiniGameDriver(tt);
+    const platform = new MiniGamePlatform(driver, {
+      adUnitIds: { 'fail-continue': 'tt-ad-1' },
+      buildEnv: { mode: 'dev', debugAllowed: true },
+    });
+
+    expect(platform.info.channel).toBe('douyin');
+    expect(platform.info.capabilities?.has('sidebar-revisit')).toBe(true);
+    expect(platform.info.capabilities?.has('direct-rank')).toBe(true);
+    expect(platform.info.capabilities?.has('open-data-rank')).toBe(false);
+    expect(platform.getLaunchQuery()).toEqual({ blitdbg: '1' });
+    await expect(platform.httpGet('https://example.com/a')).resolves.toEqual({ channel: 'douyin' });
+
+    const analytics = platform.createAnalyticsPort();
+    analytics.track('level:cleared', { stars: 3 });
+    expect(tt.reportAnalytics).toHaveBeenCalledWith('level:cleared', { stars: 3 });
+
+    const social = platform.createSocialPort();
+    expect(await social.checkSidebarAvailable?.()).toBe(true);
+    expect(await social.navigateToSidebar?.()).toBe(true);
+    expect(await social.submitRankScore?.('main', 'score', 999)).toBe(true);
+
+    const ads = platform.createAdService();
+    expect(ads.isPlacementEnabled('fail-continue')).toBe(true);
+    ads.destroy();
+  });
+
+  it('delegates WeChat driver analytics, request, and lifecycle ports', async () => {
+    const wx = makeMockWx();
+    const driver = new WechatMiniGameDriver(wx);
+    const platform = new MiniGamePlatform(driver, {
+      adUnitIds: { 'tray-expand': 'wx-ad-2' },
+    });
+
+    expect(platform.info.channel).toBe('wechat');
+    expect(platform.info.capabilities?.has('rewarded-ad')).toBe(true);
+    expect(platform.info.capabilities?.has('subpackage')).toBe(true);
+    expect(platform.getLaunchQuery()).toEqual({ studio: 'http://localhost:8787', carrier: 'on' });
+    await expect(platform.httpGet('https://example.com/b')).resolves.toEqual({ ok: true });
+
+    const analytics = platform.createAnalyticsPort();
+    analytics.track('powerup:used', { type: 'windowRestore' });
+    expect(wx.reportEvent).toHaveBeenCalledWith('powerup:used', { type: 'windowRestore' });
+
+    const lifecycle = platform.createLifecyclePort();
+    expect(lifecycle.getLaunchQuery()).toEqual({ studio: 'http://localhost:8787', carrier: 'on' });
+  });
+});

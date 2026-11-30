@@ -19,21 +19,30 @@ import { InputManager } from '../core/input/input-manager';
 import { AudioScheduler } from '../core/audio/audio';
 import { createRng, type Rng } from '../core/math/rng';
 import { Viewport } from '../core/render/viewport';
-import { RenderModelBuilder, type DrawCommand, type RenderModel } from '../core/render/render-model';
+import { RenderModelBuilder, type RenderModel } from '../core/render/render-model';
 import { FixedStepLoop } from '../core/loop/game-loop';
 import type { AssetProvider, Game, GameServices } from '../core/game/game';
 import type { DrawCostBreakdown } from '../core/performance/performance';
-
-/** `[WXG-T-1111]` 分段回投槽的可写形状（对外一律以只读 `DrawCostBreakdown` 暴露）。 */
-interface MutableDrawBreakdown {
-  vectorMs: number;
-  blitMs: number;
-  textMs: number;
-  scopeMs: number;
-  vectorCalls: number;
-  blitCalls: number;
-  textCalls: number;
-}
+import { DrawCostTracker } from '../core/performance/draw-cost-tracker';
+import {
+  DiagnosticsHub,
+  PlatformAnalyticsSink,
+  PluginHost,
+  type AppPlugin,
+  type AppPluginContext,
+  type DiagnosticsHubOptions,
+} from '../core/diagnostics/index';
+import {
+  NullAdService,
+  NullAnalyticsPort,
+  NullCloudPort,
+  NullHostLifecyclePort,
+  NullSocialPort,
+  resolveBuildEnv,
+  type BuildEnv,
+  type PlatformChannel,
+  type PlatformConfig,
+} from '../core/ports/index';
 import { detectPlatform, type Platform } from '../platform/index';
 
 export interface AppOptions {
@@ -53,6 +62,14 @@ export interface AppOptions {
   readonly seed?: string | number;
   /** Injected assets (textures/atlases) resolved by the render adapter. */
   readonly assets?: AssetProvider;
+  /** Optional host configuration forwarded to `detectPlatform` when `platform` is omitted. */
+  readonly platformConfig?: PlatformConfig;
+  /** Optional build environment override (`dev` / `staging` / `release`). */
+  readonly buildEnv?: Partial<BuildEnv>;
+  /** Pluggable non-invasive diagnostics/engineering plugins. */
+  readonly plugins?: readonly AppPlugin[];
+  /** Diagnostics hub configuration (log buffer, breadcrumbs, telemetry pipeline). */
+  readonly diagnostics?: DiagnosticsHubOptions;
 }
 
 export class App {
@@ -63,6 +80,9 @@ export class App {
   readonly services: GameServices;
   readonly events: EventBus<EventMap>;
   readonly input: InputManager;
+  readonly diagnostics: DiagnosticsHub;
+  private readonly _plugins: PluginHost;
+  private _pluginCtx: AppPluginContext | null = null;
 
   /**
    * Draw callback supplied by the host adapter. Receives the frame's render
@@ -121,73 +141,72 @@ export class App {
    */
   private _lastSig = Number.NaN;
   private _unsubs: (() => void)[] = [];
-  /**
-   * `[WXG-T-1110]` 上一渲染帧的绘制成本投影（`GameServices.readDrawCost` 的返回体）。
-   *
-   * 计时点只能是这里：几何重建发生在宿主 `onRender` 内部（Cocos 侧同步跑完
-   * `fill()/stroke()`），游戏层量不到。对象**恒为同一个**（热路径零分配）。
-   */
-  /**
-   * `[WXG-T-1111]` 宿主分段成本回投槽：字段逐个覆写，对象恒为同一个（零分配）。
-   */
-  private readonly _breakdown: MutableDrawBreakdown = {
-    vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0,
-    vectorCalls: 0, blitCalls: 0, textCalls: 0,
-  };
-  private readonly _drawCost: {
-    drawMs: number; paintCalls: number; commands: number;
-    tickMs: number; engineDrawMs: number; idleMs: number;
-    breakdown: MutableDrawBreakdown;
-  } = {
-    drawMs: 0,
-    paintCalls: 0,
-    commands: 0,
-    tickMs: 0,
-    engineDrawMs: 0,
-    idleMs: 0,
-    breakdown: this._breakdown,
-  };
-  /** 已累计的绘制样本数（0 ⇒ 还没量过；用来区分「首样本」与「EMA 尚未收敛」）。 */
-  private _drawSamples = 0;
-  /** `[WXG-T-1113]` tick 段 / 引擎渲染段的样本数（0 ⇒ 首样本直写，不走 EMA）。 */
-  private _tickSamples = 0;
-  private _engineDrawSamples = 0;
-  /** `[WXG-T-1114]` 上帧引擎渲染终点（`platform.now()`；`0` = 尚未回投过 ⇒ 不采空档）。 */
-  private _lastEngineDrawEnd = 0;
-  private _idleSamples = 0;
-  /**
-   * 有人读过绘制成本后置 true ⇒ 才逐帧统计 `paintCalls`（要扫一遍命令流）。
-   * 没人读（release 常态）就一帧都不扫，热路径零额外开销。
-   */
-  private _drawCostWanted = false;
+  private readonly _costTracker = new DrawCostTracker();
 
   constructor(options: AppOptions) {
     this.game = options.game;
-    this.platform = options.platform ?? detectPlatform();
+    this.platform = options.platform ?? detectPlatform(options.platformConfig);
     this.viewport = new Viewport(options.designWidth ?? 750, options.designHeight ?? 1334, options.dynamicHeight === true);
     this._builder = new RenderModelBuilder(this.viewport.designWidth, this.viewport.designHeight);
 
     this.events = new EventBus<EventMap>();
     this.input = new InputManager();
     const rng: Rng = createRng(options.seed ?? Date.now());
+    const env = resolveBuildEnv(options.buildEnv ?? options.platformConfig?.buildEnv ?? this.platform.buildEnv);
+    const storage = this.platform.createStorage();
+    const audio = new AudioScheduler(
+      this.platform.createAudioBackend(
+        options.game.audioVoices ? { voices: options.game.audioVoices } : undefined,
+      ),
+    );
+    const analytics = this.platform.createAnalyticsPort?.() ?? new NullAnalyticsPort();
+    const ads =
+      this.platform.createAdService?.({
+        analytics,
+      }) ?? new NullAdService();
+    const cloud = this.platform.createCloudPort?.() ?? new NullCloudPort();
+    const social = this.platform.createSocialPort?.() ?? new NullSocialPort();
+    const lifecycle = this.platform.createLifecyclePort?.() ?? new NullHostLifecyclePort();
+
+    const channel: PlatformChannel =
+      this.platform.info.channel ?? (this.platform.info.isMiniGame ? 'wechat' : 'web');
+    this.diagnostics = new DiagnosticsHub(channel, env, {
+      ...options.diagnostics,
+      storage,
+      rng,
+      clock: () => this.platform.wallClock(),
+    });
+    if (!(analytics instanceof NullAnalyticsPort)) {
+      this.diagnostics.addSink(new PlatformAnalyticsSink(analytics));
+    }
+    this._plugins = new PluginHost(options.plugins ?? [], (pluginId, hook, error) => {
+      this.diagnostics.logger.warn('plugin-host', `Plugin ${pluginId}.${hook} failed`, {
+        message: error instanceof Error ? error.message : String(error),
+      });
+    });
 
     this.services = {
       events: this.events,
       input: this.input,
-      audio: new AudioScheduler(
-        this.platform.createAudioBackend(
-          options.game.audioVoices ? { voices: options.game.audioVoices } : undefined,
-        ),
-      ),
-      storage: this.platform.createStorage(),
+      audio,
+      storage,
       rng,
+      clock: () => this.platform.wallClock(),
       viewport: this.viewport,
       assets: options.assets ?? this.platform.createAssetProvider(),
       platform: this.platform.info,
+      env,
+      capabilities: {
+        ads,
+        analytics,
+        cloud,
+        social,
+        lifecycle,
+      },
       rewardedAd: this.platform.createRewardedAdProvider(),
       // WXG-T-470：激励入口可用态透传（PlatformInfo 未声明语义的平台 ⇒ undefined ⇒ 消费端 ?? true）。
       rewardedAdAvailable: this.platform.info.rewardedAdConfigured,
-      openData: this.platform.createOpenDataProvider?.(),
+      openData: social.openData ?? this.platform.createOpenDataProvider?.(),
       haptic: this.platform.haptic?.bind(this.platform),
       share: this.platform.share?.bind(this.platform),
       onUpdateReady: this.platform.onUpdateReady?.bind(this.platform),
@@ -197,10 +216,7 @@ export class App {
       setPreferredFps: this.platform.setPreferredFps?.bind(this.platform),
       getPerformance: this.platform.getPerformance?.bind(this.platform),
       // `[WXG-T-1110]` 绘制成本投影：返回**同一个**对象（只读视图），首读即打开逐帧统计。
-      readDrawCost: () => {
-        this._drawCostWanted = true;
-        return this._drawCost;
-      },
+      readDrawCost: () => this._costTracker.read(),
     };
 
     this.loop = new FixedStepLoop(
@@ -229,7 +245,7 @@ export class App {
    * `bindings.ts` 据此决定要不要每次 `draw` 逐命令卡表 —— release 路径零开销。
    */
   get drawCostWanted(): boolean {
-    return this._drawCostWanted;
+    return this._costTracker.wanted;
   }
 
   /**
@@ -237,14 +253,7 @@ export class App {
    * 未接线的宿主不调 ⇒ 细分行恒 0，覆层自动隐藏。
    */
   reportDrawBreakdown(b: DrawCostBreakdown): void {
-    const t = this._breakdown;
-    t.vectorMs = b.vectorMs;
-    t.blitMs = b.blitMs;
-    t.textMs = b.textMs;
-    t.scopeMs = b.scopeMs;
-    t.vectorCalls = b.vectorCalls;
-    t.blitCalls = b.blitCalls;
-    t.textCalls = b.textCalls;
+    this._costTracker.reportBreakdown(b);
   }
 
   /**
@@ -252,10 +261,7 @@ export class App {
    * 调用方（loop-bridge）已按 `drawCostWanted` 门控；未接线的宿主不调 ⇒ 恒 0。
    */
   reportTickCost(ms: number): void {
-    const c = this._drawCost;
-    if (this._tickSamples === 0) c.tickMs = ms;
-    else c.tickMs = c.tickMs * 0.9 + ms * 0.1;
-    this._tickSamples += 1;
+    this._costTracker.reportTickCost(ms);
   }
 
   /**
@@ -263,10 +269,7 @@ export class App {
    * （EMA 同口径）。覆盖引擎渲染段（batcher / mesh 上传 / present），与 `tickMs` 不重叠。
    */
   reportEngineDrawMs(ms: number): void {
-    const c = this._drawCost;
-    if (this._engineDrawSamples === 0) c.engineDrawMs = ms;
-    else c.engineDrawMs = c.engineDrawMs * 0.9 + ms * 0.1;
-    this._engineDrawSamples += 1;
+    this._costTracker.reportEngineDrawMs(ms);
   }
 
   /**
@@ -274,7 +277,7 @@ export class App {
    * （绝对时间戳，同源 `platform.now`）。下一帧 tick 起点据此算空档。
    */
   noteEngineDrawEnd(nowMs: number): void {
-    this._lastEngineDrawEnd = nowMs;
+    this._costTracker.noteEngineDrawEnd(nowMs);
   }
 
   /**
@@ -282,12 +285,7 @@ export class App {
    * AFTER_DRAW 终点（EMA α = 0.1）。尚无终点基线 / 时钟倒退时跳过本帧采样。
    */
   sampleIdleAt(nowMs: number): void {
-    const idle = nowMs - this._lastEngineDrawEnd;
-    if (this._lastEngineDrawEnd <= 0 || idle < 0) return;
-    const c = this._drawCost;
-    if (this._idleSamples === 0) c.idleMs = idle;
-    else c.idleMs = c.idleMs * 0.9 + idle * 0.1;
-    this._idleSamples += 1;
+    this._costTracker.sampleIdleAt(nowMs);
   }
 
   /** Initialise the game and begin the frame loop. */
@@ -347,14 +345,41 @@ export class App {
     // 全屏图元（暂停 / 结算遮罩）在高屏机顶部漏出未遮盖的一条。
     this._builder.resize(this.viewport.designWidth, this.viewport.designHeight);
 
-    this.game.init(this.services);
+    this.diagnostics.pipeline.restorePending();
+    const hostView = {
+      platformInfo: this.platform.info,
+      env: this.services.env!,
+      getPerformance: () => this.services.getPerformance?.(),
+      readDrawCost: () => this._costTracker.read(),
+      setMotionProbe: (fn: ((dtMs: number, steps: number, drew: boolean) => void) | null): void => {
+        this.motionProbe = fn;
+      },
+    };
+    this._pluginCtx = {
+      app: hostView,
+      services: this.services,
+      diagnostics: this.diagnostics,
+      httpPost: this.platform.httpPost?.bind(this.platform),
+    };
 
-    this._unsubs.push(this.platform.onHide(() => this.game.onPause?.()));
-    this._unsubs.push(this.platform.onShow(() => {
-      this.loop.reset();
-      this._lastSig = Number.NaN;
-      this.game.onResume?.();
-    }));
+    this.game.init(this.services);
+    this._plugins.initAll(this._pluginCtx);
+
+    this._unsubs.push(
+      this.platform.onHide(() => {
+        this.game.onPause?.();
+        this._plugins.pause();
+        void this.diagnostics.flush();
+      }),
+    );
+    this._unsubs.push(
+      this.platform.onShow(() => {
+        this.loop.reset();
+        this._lastSig = Number.NaN;
+        this.game.onResume?.();
+        this._plugins.resume();
+      }),
+    );
 
     this._running = true;
     this._lastFrameMs = this.platform.now();
@@ -373,6 +398,9 @@ export class App {
   /** Tear down the game as well (scene teardown / hot reload). */
   dispose(): void {
     this.stop();
+    this._plugins.disposeAll();
+    this.diagnostics.dispose();
+    this.services.capabilities?.ads.destroy();
     this.services.rewardedAd.destroy();
     this.services.openData?.destroy();
     this.game.dispose?.();
@@ -391,9 +419,12 @@ export class App {
    */
   tick(frameDtSeconds: number): number {
     this._drewThisTick = false;
+    this._plugins.beforeTick(frameDtSeconds);
     const steps = this.loop.advance(frameDtSeconds);
     // 取样钩子在 advance 之后读：`_render` 已由循环调完，`drew` 才是本帧的真值。
     this.motionProbe?.(frameDtSeconds * 1000, steps, this._drewThisTick);
+    this._plugins.afterTick(frameDtSeconds, steps, this._drewThisTick);
+    this.diagnostics.tick(frameDtSeconds);
     this.services.audio.flush(frameDtSeconds);
     // WXG-T-414: push loop counters into platform for perf snapshots.
     (this.platform as { _feedLoopStats?: (t: number, ts: number, c: number) => void })
@@ -467,48 +498,17 @@ export class App {
       // `[WXG-T-1110]` 绘制成本：卡表只包 `onRender`（建模那段由游戏自己量）。
       // ⚠ 脏帧门跳过的帧**不采样** —— 那些帧根本没画，混进 EMA 会把成本摊薄。
       // ⚠ 没人读过（release 常态）就一次表都不读：两次 `now()` 也是热路径成本。
-      if (this._drawCostWanted) {
+      let drawSpent = 0;
+      if (this._costTracker.wanted) {
         const t0 = this.platform.now();
         this.onRender(model, alpha);
-        const spent = this.platform.now() - t0;
-        const cost = this._drawCost;
-        if (this._drawSamples === 0) cost.drawMs = spent;
-        else cost.drawMs = cost.drawMs * 0.9 + spent * 0.1;
-        this._drawSamples += 1;
-        cost.commands = model.commands.length;
-        cost.paintCalls = countPaintCalls(model.commands);
+        drawSpent = this.platform.now() - t0;
+        this._costTracker.reportDraw(drawSpent, model.commands);
       } else {
         this.onRender(model, alpha);
       }
       this._drewThisTick = true; // 脏帧门放行且真有宿主 ⇒ 这一帧改变了画面
+      this._plugins.afterRender(model, drawSpent);
     }
   }
-}
-
-/**
- * `[WXG-T-1110]` 一帧的**真下笔**次数 = 像素图元的 `fill` + `stroke` 次数。
- *
- * 逐命令扫一遍、零分配（只累加）。文字走 `cc.Label`、位图走 blit 载体、容器/裁切
- * 命令不产像素 —— 三者都不计，否则读数会虚高（实测口径：13×12 盘 2382 条命令里
- * 1860 fill + 1140 stroke，而 `text` 的 10 条 `fill` 不产生 `Graphics.fill`）。
- */
-function countPaintCalls(commands: readonly DrawCommand[]): number {
-  let n = 0;
-  for (let i = 0; i < commands.length; i += 1) {
-    const cmd = commands[i]!;
-    switch (cmd.kind) {
-      case 'rect':
-      case 'circle':
-      case 'polygon':
-        if (cmd.fill) n += 1;
-        if (cmd.stroke) n += 1;
-        break;
-      case 'line':
-        n += 1; // `line` 的 `stroke` 是必填字段
-        break;
-      default:
-        break;
-    }
-  }
-  return n;
 }

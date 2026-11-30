@@ -51,6 +51,8 @@ export interface MetaViewData {
     readonly debugInfo: boolean;
     /** 设置 Debug 开关：菜单上画安全区顶 / 胶囊底 / 安全区底三条标定线。 */
     readonly debugGuides: boolean;
+    /** 宿主环境是否允许暴露调试入口（默认 true；release 构建传 false 隐藏调试设置项）。 */
+    readonly debugAllowed?: boolean;
     /**
      * `[WXG-T-445]` Debug 下的**触点探针**：最近一次菜单点击被判定到的设计坐标 + 命中的钮 id。
      * 显示成十字 + 圆环 ⇒ 与手指实际位置一比即可分辨「热区画错」还是「手指→设计坐标换算偏了」。

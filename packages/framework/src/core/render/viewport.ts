@@ -10,21 +10,11 @@
  * Design space origin is bottom-left, matching Cocos's default 2D origin.
  */
 
-export interface FitResult {
-  /** Uniform scale factor from design units to screen pixels. */
-  readonly scale: number;
-  /** Screen-pixel offset of the design rect's bottom-left corner. */
-  readonly offsetX: number;
-  readonly offsetY: number;
-  /** Size of the design rect on screen, in pixels. */
-  readonly viewWidth: number;
-  readonly viewHeight: number;
-  /** Total screen size the viewport was fitted to. */
-  readonly screenWidth: number;
-  readonly screenHeight: number;
-}
+import type { FitResult, ViewportLike } from '../../contracts/primitives.js';
 
-export class Viewport {
+export type { FitResult };
+
+export class Viewport implements ViewportLike {
   readonly designWidth: number;
   /**
    * `[WXG-T-280]` 设计高。静态档（默认）= 构造值恒定 + letterbox；

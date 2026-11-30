@@ -40,10 +40,10 @@ const AS_JSON = args.includes('--json');
 const STRICT_SCENES = args.includes('--strict-scenes');
 const AS_SELFTEST = args.includes('--selftest');
 
-/** Strip line and block comments so documentation examples never trip a rule. */
+/** Strip line and block comments while preserving line numbers. */
 function stripComments(source) {
   return source
-    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ''))
     .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
 }
 
@@ -124,6 +124,11 @@ const CORE_LAYER_IMPORT = {
   message: 'core imports a higher layer (adapters/platform/compose) — the arrow must point inward',
   pattern: /from\s+['"][^'"]*\/(adapters|platform|compose)\//,
 };
+const CHANNEL_LEAK = {
+  id: 'L2-channel-leak',
+  message: 'adapters / cocos host scripts must not access wx./tt. globals directly — route via EngineHostEnv/MiniGameDriver',
+  pattern: /\b(?:wx|tt)\s*\.|globalThis\s*(?:as\b[^)]*)?\)?\s*\.\s*(?:wx|tt)\b|\.\s*(?:wx|tt)\s*\?\./,
+};
 const MATH_RANDOM = {
   id: 'L4',
   message: 'uses Math.random() — use services.rng (createRng(seed)) for determinism',
@@ -146,9 +151,7 @@ const GAME_IMPORT_CC = CC_IMPORT;
 
 /** Registered legacy deviations — see control-manifest §20 "现状" notes (UI-51). */
 const UI_ARCH_EXCEPTIONS = new Map([
-  // WXG-T-420 T7：`meta-view` 拆片并把 overlay 分支改成 `META_PAGES` / `LAYOUT_BUILDERS` 表查
-  //   ⇒ 菜单侧⛔ 不再出现导航态串判，本条目摘除（新片默认受 §20-3 扫，不需登记）。
-  ['view/view-model.ts', '旧门面 buildBeadsView 按 phase 选结算层'],
+  // WXG-T-420 / Phase1 A4：全部视图层 `phase/overlay` 直判已归零。
 ]);
 
 /** Files allowed to hold the raw colour / chrome primitives by definition. */
@@ -210,6 +213,16 @@ const REPLAY_UI_IMPORT = {
   message: 'replay/** 依赖 UI / palette —— 回放设施必须无头可跑（ADR-0038 DEC-1）',
   pattern: /from\s+['"][^'"]*\/(view|ui)\/|from\s+['"][^'"]*palette/,
 };
+const DIAG_PLUGIN_IMPORT = {
+  id: 'L6-diagnostics-isolation',
+  message: '玩法/系统/视图层禁止引入诊断插件集（diagnostics/*-plugins）—— 工程插件只从宿主组合根挂载',
+  pattern: /from\s+['"][^'"]*(?:diagnostics\/(?:beads-)?plugins|core\/diagnostics\/plugins)/,
+};
+const DIAG_GLOBAL_WRITE = {
+  id: 'L6-diagnostics-isolation',
+  message: '业务/视图代码禁止直写 globalThis.__* 调试全局 —— 请迁入 diagnostics/ 插件',
+  pattern: /\bglobalThis\b[^;\n]*\.__[A-Z0-9_]+\s*=/,
+};
 
 /** §20 violations for one `games/beads/src` file; pure so the selftest shares it. */
 function beadsUiViolations(rel, source) {
@@ -265,25 +278,43 @@ function beadsUiViolations(rel, source) {
     out.push(...scanSource(body, [UI_BOT_IMPORT]));
   }
   if (rel.startsWith('replay/')) out.push(...scanSource(body, [REPLAY_UI_IMPORT]));
+  if (
+    rel.startsWith('game/') ||
+    rel.startsWith('entities/') ||
+    rel.startsWith('systems/') ||
+    rel.startsWith('view/')
+  ) {
+    out.push(...scanSource(body, [DIAG_PLUGIN_IMPORT]));
+  }
+  if (!rel.startsWith('diagnostics/')) {
+    out.push(...scanSource(body, [DIAG_GLOBAL_WRITE]));
+  }
 
   return out;
 }
 
-/** L6 存量反向边（WXG-T-420）：只放行逐条登记的旧边，新反向 import 必红。 */
+/** L6 存量反向边（WXG-T-420 / Phase1 A4）：已全部收敛清零。 */
 const GAME_VIEW_EXCEPTIONS = new Map([
-  ['game/beads-shell.ts -> view/meta-view.ts', '旧菜单壳直调 view，待 T7 收敛'],
-  ['game/beads-shell.ts -> view/skins-content.ts', '装扮馆拥有态注入，待菜单投影下沉'],
-  ['game/beads-shell.ts -> view/bead-render.ts', '壳读取烘焙运行时'],
-  // WXG-T-420 T9：`beads-game` 的三条 view 边（view-model / palette / combo-vfx）与
-  // `feedback-fx → combo-vfx` 已摘除 —— 渲染绑定上移 `ui/play-binding.ts`，
-  // 效果规格 `combo-vfx` 归域 `systems/`。登记集只减不增，摸回来当场红（K-144）。
 ]);
+
+function channelLeakViolations(source) {
+  const out = [];
+  const cleaned = stripComments(source).split('\n');
+  for (let i = 0; i < cleaned.length; i++) {
+    const text = cleaned[i] ?? '';
+    if (CHANNEL_LEAK.pattern.test(text)) {
+      out.push({ rule: CHANNEL_LEAK.id, line: i + 1, message: CHANNEL_LEAK.message });
+    }
+    CHANNEL_LEAK.pattern.lastIndex = 0;
+  }
+  return out;
+}
 
 /** Static relative imports; type-only declarations are erased and do not enter the runtime graph. */
 function beadImports(rel, source) {
   const body = stripComments(source);
   const out = [];
-  const pattern = /(?:^|\n)\s*(import|export)\s+([^;]+);/g;
+  const pattern = /(?:^|\n)[ \t]*(import|export)\s+([^;]+);/g;
   let match;
   while ((match = pattern.exec(body)) !== null) {
     const statement = match[2].trim();
@@ -312,6 +343,15 @@ function beadsDependencyViolations(files) {
         out.push({ rule: 'L6-direction', file: entry.file, line: edge.line, message: 'view 运行时依赖 game —— 只允许 import type 快照契约' });
       } else if (!edge.typeOnly && entry.file.startsWith('game/') && edge.target.startsWith('view/') && !GAME_VIEW_EXCEPTIONS.has(key)) {
         out.push({ rule: 'L6-direction', file: entry.file, line: edge.line, message: '新增 game → view 运行时依赖 —— 旧边须逐条登记且只减不增' });
+      } else if (
+        !edge.typeOnly &&
+        entry.file.startsWith('features/') &&
+        entry.file !== 'features/index.ts' &&
+        entry.file !== 'features/types.ts' &&
+        edge.target.startsWith('features/') &&
+        edge.target !== 'features/types.ts'
+      ) {
+        out.push({ rule: 'L6-feature-isolation', file: entry.file, line: edge.line, message: 'feature 模块禁止横向交叉引用 peer feature，仅允许依赖 ./types.js' });
       }
     }
   }
@@ -340,6 +380,80 @@ function beadsDependencyViolations(files) {
   return out;
 }
 
+function classifyFrameworkLayer(rel) {
+  if (rel === 'index.ts') return 'entry';
+  if (rel.startsWith('contracts/')) return 'L0';
+  if (rel.startsWith('toolkit/')) return 'L1';
+  if (/^core\/(?:math|pool|fsm|save|config|loop)\//.test(rel) || rel === 'core/events/event-bus.ts') {
+    return 'L1';
+  }
+  if (rel.startsWith('gesture/') || rel.startsWith('render/') || rel.startsWith('core/')) return 'L2';
+  if (rel === 'adapters/cocos/bindings.ts' || rel.startsWith('compose/') || rel.startsWith('runtime/')) {
+    return 'L4';
+  }
+  if (rel.startsWith('adapters/')) return 'L3a';
+  if (rel.startsWith('platform/')) return 'L3b';
+  return 'other';
+}
+
+/** 6-layer capability dependency guard for `packages/framework/src/**` (ADR-0040). */
+function frameworkLayerViolations(files) {
+  const out = [];
+  for (const entry of files) {
+    const srcLayer = classifyFrameworkLayer(entry.file);
+    if (srcLayer === 'entry' || srcLayer === 'other') continue;
+    const body = stripComments(entry.src);
+    const pattern = /(?:^|\n)[ \t]*(?:import|export)\s+([^;]+);/g;
+    let match;
+    while ((match = pattern.exec(body)) !== null) {
+      const statement = match[1].trim();
+      const spec = statement.match(/\bfrom\s*['"](\.[^'"]+)['"]/) ?? statement.match(/^['"](\.[^'"]+)['"]/);
+      if (!spec) continue;
+      const targetRel = posix.normalize(posix.join(posix.dirname(entry.file), spec[1])).replace(/\.js$/, '.ts');
+      const targetLayer = classifyFrameworkLayer(targetRel);
+      const line = body.slice(0, match.index).split('\n').length + (match[0].startsWith('\n') ? 1 : 0);
+
+      if (srcLayer === 'L0' && targetLayer !== 'L0') {
+        out.push({
+          rule: 'L0-contracts',
+          file: entry.file,
+          line,
+          message: `L0 contracts 只能导入同层 contracts，禁止引用 ${targetRel} (${targetLayer})`,
+        });
+      } else if (srcLayer === 'L1' && targetLayer !== 'L0' && targetLayer !== 'L1') {
+        out.push({
+          rule: 'L1-toolkit',
+          file: entry.file,
+          line,
+          message: `L1 toolkit 禁止向上引用 ${targetRel} (${targetLayer})`,
+        });
+      } else if (srcLayer === 'L2' && !['L0', 'L1', 'L2'].includes(targetLayer)) {
+        out.push({
+          rule: 'L2-subsystems',
+          file: entry.file,
+          line,
+          message: `L2 子系统禁止反向依赖上层 ${targetRel} (${targetLayer})`,
+        });
+      } else if (srcLayer === 'L3a' && (targetLayer === 'L3b' || targetLayer === 'L4')) {
+        out.push({
+          rule: 'L3-adapter-isolation',
+          file: entry.file,
+          line,
+          message: `L3a 渲染/引擎适配器禁止依赖 ${targetRel} (${targetLayer})`,
+        });
+      } else if (srcLayer === 'L3b' && (targetLayer === 'L3a' || targetLayer === 'L4')) {
+        out.push({
+          rule: 'L3-platform-isolation',
+          file: entry.file,
+          line,
+          message: `L3b 平台适配层禁止依赖 ${targetRel} (${targetLayer})`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
 /** §20/L6 negative samples: every rule must fire, every registered exception must pass. */
 function runSelftest() {
   const cases = [
@@ -359,9 +473,9 @@ function runSelftest() {
     { name: '§20-2 UiTheme 放行', file: 'view/ui-theme.ts', src: "const s = 'rgba(0,0,0,0.5)';", want: null },
     { name: '§20-3 overlay 判断被拦', file: 'view/y.ts', src: "if (overlay === 'levels') {}", want: '§20-3' },
     { name: '§20-3 !== 判断被拦', file: 'view/y.ts', src: "if (phase !== 'play') {}", want: '§20-3' },
-    { name: '§20-3 登记偏离放行', file: 'view/view-model.ts', src: "if (overlay === 'levels') {}", want: null },
+    // Phase1 A4：`view/view-model.ts` 已摘除 `UI_ARCH_EXCEPTIONS` ⇒ 同一条判断重新入扫必须红
+    { name: '§20-3 view-model 豁免已摘 ⇒ 重新入扫', file: 'view/view-model.ts', src: "if (overlay === 'levels') {}", want: '§20-3' },
     // WXG-T-420 T7：`view/meta-view.ts` 已从 `UI_ARCH_EXCEPTIONS` 摘除 ⇒ 同一名不再享有放行
-    //（正向腿与上一例配对 ⇒ 豁免条目被人摸回来时本例当场红，K-144）。
     { name: '§20-3 菜单侧豁免已摘 ⇒ 重新入扫', file: 'view/meta-view.ts', src: "if (overlay === 'levels') {}", want: '§20-3' },
     {
       name: '§20-4 命中另算被拦',
@@ -388,6 +502,25 @@ function runSelftest() {
     { name: '§21-d replay 引 view 被拦', file: 'replay/x.ts', src: "import { draw } from '../view/play-page.js';", want: '§21-d' },
     { name: '§21-d replay 引 palette 被拦', file: 'replay/x.ts', src: "import { p } from '../view/palette.js';", want: '§21-d' },
     { name: '§21-d replay 纯设施放行', file: 'replay/x.ts', src: "import { createRngFromState } from '@wxgame/framework';", want: null },
+    // E4 诊断/调试插件隔离守卫。
+    {
+      name: 'L6-diagnostics-isolation game 引 beads-plugins 被拦',
+      file: 'game/beads-shell.ts',
+      src: "import { createBeadsAppPlugins } from '../diagnostics/beads-plugins.js';",
+      want: 'L6-diagnostics-isolation',
+    },
+    {
+      name: 'L6-diagnostics-isolation view 直写 globalThis.__* 被拦',
+      file: 'view/debug-layer.ts',
+      src: 'globalThis.__WXG_HACK = 1;',
+      want: 'L6-diagnostics-isolation',
+    },
+    {
+      name: 'L6-diagnostics-isolation diagnostics 插件文件允许放行',
+      file: 'diagnostics/beads-plugins.ts',
+      src: "import { DevConsolePlugin } from '@wxgame/framework';\nconst g = globalThis as Record<string, unknown>;",
+      want: null,
+    },
   ];
 
   let pass = 0;
@@ -416,8 +549,24 @@ function runSelftest() {
       want: 'L6-direction',
     },
     {
-      name: 'L6 已登记存量 game → view 暂时放行',
+      name: 'L6 Phase1 A4 已摘除的 beads-shell → view 边重新入扫',
       files: [{ file: 'game/beads-shell.ts', src: "import { buildMetaView } from '../view/meta-view.js';" }],
+      want: 'L6-direction',
+    },
+    {
+      name: 'L6 features 横向交叉引用被拦',
+      files: [
+        { file: 'features/analytics-feature.ts', src: "import { OtaMemoryFeature } from './ota-memory-feature.js';" },
+        { file: 'features/ota-memory-feature.ts', src: 'export class OtaMemoryFeature {}' },
+      ],
+      want: 'L6-feature-isolation',
+    },
+    {
+      name: 'L6 features 仅引入 types 与 index 组装放行',
+      files: [
+        { file: 'features/analytics-feature.ts', src: "import type { BeadsFeatureContext } from './types.js';" },
+        { file: 'features/index.ts', src: "import { AnalyticsFeature } from './analytics-feature.js';" },
+      ],
       want: null,
     },
     // WXG-T-420 T9：`game/beads-game.ts → view/view-model.ts` 已从 `GAME_VIEW_EXCEPTIONS` 摘除
@@ -466,6 +615,70 @@ function runSelftest() {
     console.log(`  ${ok ? '✅' : '❌'} ${c.name}${ok ? '' : ` —— got [${got.join(', ')}]`}`);
   }
 
+  const channelCases = [
+    { name: 'L2-channel-leak adapter 直调 wx. 被拦', src: 'const info = wx.getWindowInfo();', want: 'L2-channel-leak' },
+    { name: 'L2-channel-leak host 直调 tt. 被拦', src: 'tt.createCanvas();', want: 'L2-channel-leak' },
+    { name: 'L2-channel-leak globalThis.wx 被拦', src: 'const w = (globalThis as { wx?: any }).wx;', want: 'L2-channel-leak' },
+    { name: 'L2-channel-leak 走 EngineHostEnv 放行', src: 'const q = hostEnv.getLaunchQuery();', want: null },
+  ];
+  for (const c of channelCases) {
+    const got = channelLeakViolations(c.src).map((v) => v.rule);
+    const ok = c.want === null ? got.length === 0 : got.includes(c.want);
+    if (ok) pass += 1;
+    else fail += 1;
+    console.log(`  ${ok ? '✅' : '❌'} ${c.name}${ok ? '' : ` —— got [${got.join(', ')}]`}`);
+  }
+
+  const fwLayerCases = [
+    {
+      name: 'L0-contracts 引用 L1 被拦',
+      files: [{ file: 'contracts/bad.ts', src: "import type { Rng } from '../core/math/rng.js';" }],
+      want: 'L0-contracts',
+    },
+    {
+      name: 'L1-toolkit 引用 L2 被拦',
+      files: [{ file: 'toolkit/bad.ts', src: "import { GestureRecognizer } from '../gesture/gesture-recognizer.js';" }],
+      want: 'L1-toolkit',
+    },
+    {
+      name: 'L2-subsystems 引用 L3 platform 被拦',
+      files: [{ file: 'gesture/bad.ts', src: "import { NodePlatform } from '../platform/node.js';" }],
+      want: 'L2-subsystems',
+    },
+    {
+      name: 'L3-adapter-isolation adapter 引用 platform 被拦',
+      files: [{ file: 'adapters/canvas2d/bad.ts', src: "import { detectPlatform } from '../../platform/index.js';" }],
+      want: 'L3-adapter-isolation',
+    },
+    {
+      name: 'L3-platform-isolation platform 引用 adapters 被拦',
+      files: [{ file: 'platform/bad.ts', src: "import { Canvas2DRenderer } from '../adapters/canvas2d/canvas2d-renderer.js';" }],
+      want: 'L3-platform-isolation',
+    },
+    {
+      name: 'L2-subsystems 依赖 L0 + L1 放行',
+      files: [
+        { file: 'gesture/good.ts', src: "import type { InputSnapshot } from '../contracts/gesture.js';\nimport { clamp } from '../toolkit/index.js';" },
+      ],
+      want: null,
+    },
+  ];
+  for (const c of fwLayerCases) {
+    const got = frameworkLayerViolations(c.files).map((v) => v.rule);
+    const ok = c.want === null ? got.length === 0 : got.includes(c.want);
+    if (ok) pass += 1;
+    else fail += 1;
+    console.log(`  ${ok ? '✅' : '❌'} ${c.name}${ok ? '' : ` —— got [${got.join(', ')}]`}`);
+  }
+
+  // Exact line number preservation after multi-line /* ... */ block comments
+  const multiLineSrc = ['/*', ' * line 2', ' * line 3', ' */', "import { x } from '../platform/node.js';"].join('\n');
+  const lineHits = frameworkLayerViolations([{ file: 'gesture/line-check.ts', src: multiLineSrc }]);
+  const lineOk = lineHits.length === 1 && lineHits[0].line === 5;
+  if (lineOk) pass += 1;
+  else fail += 1;
+  console.log(`  ${lineOk ? '✅' : '❌'} 多行注释后违规行号精确保留${lineOk ? '' : ` —— got line=${lineHits[0]?.line}`}`);
+
   console.log(`\ncheck-architecture --selftest: PASS=${pass} FAIL=${fail}`);
   process.exit(fail === 0 ? 0 : 1);
 }
@@ -478,15 +691,30 @@ const frameworkSrc = join(ROOT, 'packages/framework/src');
 const coreDir = join(frameworkSrc, 'core');
 const gamesDir = join(ROOT, 'games');
 
-// core: full engine-free rule set
-for (const file of walk(coreDir, isTs)) {
-  scanTs(file, [CC_IMPORT, WX_GLOBAL, DOM_GLOBAL, CORE_LAYER_IMPORT, MATH_RANDOM, RAW_STORAGE]);
+// engine-free layers (contracts, toolkit, gesture, render, core): full L2/L4 rule set
+for (const layerDir of ['contracts', 'toolkit', 'gesture', 'render', 'core']) {
+  for (const file of walk(join(frameworkSrc, layerDir), isTs)) {
+    scanTs(file, [CC_IMPORT, WX_GLOBAL, DOM_GLOBAL, CORE_LAYER_IMPORT, MATH_RANDOM, RAW_STORAGE]);
+  }
+}
+
+// 6-layer capability dependency matrix across packages/framework/src/**
+{
+  const fwFiles = [];
+  for (const file of walk(frameworkSrc, isTs)) {
+    const rel = relative(frameworkSrc, file).split('\\').join('/');
+    const raw = read(file);
+    if (raw !== null) fwFiles.push({ file: rel, src: raw });
+  }
+  for (const v of frameworkLayerViolations(fwFiles)) {
+    report(v.rule, join(frameworkSrc, v.file), v.line, v.message);
+  }
 }
 
 // adapters + platform: may touch engines/hosts, but must not import a game
 for (const layer of ['adapters', 'platform', 'compose']) {
   for (const file of walk(join(frameworkSrc, layer), isTs)) {
-    scanTs(file, [
+    const rules = [
       {
         id: 'ADR-0002',
         message: 'framework layer imports game code — dependency must point inward',
@@ -497,7 +725,20 @@ for (const layer of ['adapters', 'platform', 'compose']) {
         message: 'uses Math.random() — use the injected Rng instead',
         pattern: /Math\.random\s*\(/,
       },
-    ]);
+    ];
+    if (layer === 'adapters') rules.push(CHANNEL_LEAK);
+    scanTs(file, rules);
+  }
+}
+
+// cocos host scripts & game adapters (outside synced framework/platform/**): forbid raw wx./tt.
+for (const gameName of safeReaddir(gamesDir)) {
+  const hostScripts = join(gamesDir, gameName, 'cocos/assets/scripts');
+  if (!existsDir(hostScripts)) continue;
+  for (const file of walk(hostScripts, isTs)) {
+    const rel = relative(hostScripts, file).split('\\').join('/');
+    if (rel.startsWith('framework/platform/')) continue;
+    scanTs(file, [CHANNEL_LEAK]);
   }
 }
 

@@ -8,52 +8,26 @@
  * Engine-free: no `cc`, no DOM, no `wx`, no `platform/*` imports (L2).
  */
 
+import type {
+  HostToOpenData,
+  OpenDataTheme,
+  OpenDataToHost,
+  RankBoard,
+  RankErrorCode,
+} from '../../contracts/platform';
+
+export type {
+  HostToOpenData,
+  OpenDataTheme,
+  OpenDataToHost,
+  RankBoard,
+  RankErrorCode,
+};
+
 /** Handshake version. The subdomain ships independently, so mismatches must be detectable. */
 export const OPEN_DATA_VERSION = 1;
 
-/**
- * Which leaderboard a message targets (ADR-0035 §3.2).
- * - `settle-total` — the only board on the rank page (Σ best per level).
- * - `settle`       — per-level context board opened from the settlement panel.
- * - `sprint`       — reserved for phase 2 (WXG-T-422); defined but never enabled here.
- */
-export type RankBoard = 'settle' | 'settle-total' | 'sprint';
-
-/** Colours/sizes travel with `init` because the subdomain cannot import `palette.ts`. */
-export interface OpenDataTheme {
-  readonly bg: string;
-  readonly rowBg: string;
-  readonly rowBgSelf: string;
-  readonly text: string;
-  readonly accent: string;
-  readonly avatarSize: number;
-  readonly rowH: number;
-  readonly fontPx: number;
-}
-
-/** Host → subdomain. One-way push, not RPC. */
-export type HostToOpenData =
-  | { readonly type: 'init'; readonly version: number; readonly theme: OpenDataTheme; readonly board: RankBoard }
-  | {
-      readonly type: 'rank:query';
-      readonly board: RankBoard;
-      readonly key: string;
-      readonly order: 'asc' | 'desc';
-      readonly limit: number;
-    }
-  | { readonly type: 'rank:refresh'; readonly board: RankBoard }
-  | { readonly type: 'render:resize'; readonly width: number; readonly height: number; readonly dpr: number }
-  | { readonly type: 'render:visible'; readonly visible: boolean };
-
 export const RANK_ERROR_CODES = ['no-auth', 'empty', 'api-missing', 'fail'] as const;
-
-export type RankErrorCode = (typeof RANK_ERROR_CODES)[number];
-
-/** Subdomain → host. Status only — never friend rows (minimal privacy surface). */
-export type OpenDataToHost =
-  | { readonly type: 'ready'; readonly version: number }
-  | { readonly type: 'rank:ready'; readonly board: RankBoard; readonly count: number }
-  | { readonly type: 'rank:error'; readonly board: RankBoard; readonly code: RankErrorCode };
 
 function isRankBoard(value: unknown): value is RankBoard {
   return value === 'settle' || value === 'settle-total' || value === 'sprint';

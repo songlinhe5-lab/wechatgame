@@ -584,7 +584,7 @@ describe('T-097 BD-15 btn_expand 路由与占位（input-control §2.1/§2.2 · 
         expect(h.game.snapshot.tapHintText).toBe(''); // 占位轻提示已退役（原「即将开放」）
     });
 
-    it('广告失败 ⇒ 降级照发一档（weapp Noop 口径，用户 2026-10-25 裁）', () => {
+    it('广告失败 ⇒ 不免费白送扩容，托盘保持 12 槽（Phase1 A2 安全收口）', () => {
         const h = mk();
         h.advance(1 / 60);
         expect(h.game.tapDesign(BTN_MID.x, BTN_MID.y)).toBe(true);
@@ -593,8 +593,8 @@ describe('T-097 BD-15 btn_expand 路由与占位（input-control §2.1/§2.2 · 
         mockAd(h).settle('error');
 
         expect(h.game.watchingAd).toBe(false);
-        expect(h.game.tray.capacity).toBe(TRAY_TIER_SLOTS[1]); // 失败也升档（开发期降级）
-        expect(h.count('tray:expanded')).toBe(1);
+        expect(h.game.tray.capacity).toBe(TRAY_TIER_SLOTS[0]);
+        expect(h.count('tray:expanded')).toBe(0);
     });
 
     it('两档之后顶档（48 槽）⇒ 按钮消失、`trayCanExpand` 为假、不可再拉广告', () => {

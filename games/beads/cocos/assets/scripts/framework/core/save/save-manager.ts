@@ -7,13 +7,11 @@
  * corrupt save on a user's phone never bricks the game.
  */
 
+import type { SaveDocument } from '../../contracts/primitives';
 import type { Storage } from './storage';
 import { JsonStorage } from './storage';
 
-/** A save document must expose a numeric schema version and an id. */
-export interface SaveDocument {
-  version: number;
-}
+export type { SaveDocument };
 
 /**
  * Upgrades a v`n` document to v`n+1`. Receives and returns loose records; the

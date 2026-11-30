@@ -1,0 +1,27 @@
+/**
+ * Meta screen UI binding (A4): lifts `beads-shell.ts -> view/*` runtime edges up to `ui/`.
+ */
+
+import { getBeadBakeRuntime } from '../view/bead-render';
+
+export {
+  buildMetaModal,
+  buildMetaView,
+  hitTestMeta,
+  inBox,
+  settingsScrollLimit,
+  settingsViewport,
+} from '../view/meta-view';
+export { setSkinOwnedResolver } from '../view/skins-content';
+
+/**
+ * Shrink or evict the cached bead-bake atlas under low-memory warnings.
+ */
+export function shrinkBeadBakeCache(maxBytes: number): void {
+  const lruRuntime = getBeadBakeRuntime();
+  if (lruRuntime?.shrinkTo) {
+    lruRuntime.shrinkTo(maxBytes);
+  } else if (lruRuntime?.evictAll) {
+    lruRuntime.evictAll();
+  }
+}

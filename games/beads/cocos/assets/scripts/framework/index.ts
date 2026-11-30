@@ -8,6 +8,10 @@
  * The dependency arrow never points the other way (see ADR-0002).
  */
 
+export * from './contracts/index';
+export * from './toolkit/index';
+export * from './gesture/index';
+export * from './render/index';
 export * from './core/index';
 export * from './platform/index';
 export * from './compose/app';

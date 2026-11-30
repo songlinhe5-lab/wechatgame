@@ -20,6 +20,19 @@ import type { RewardedAdProvider } from '../core/ads/rewarded-ad';
 import { NoopRewardedAdProvider } from './rewarded-ad';
 import type { OpenDataProvider } from '../core/opendata/provider';
 import { NoopOpenDataProvider } from '../core/opendata/provider';
+import {
+  NullAdService,
+  NullAnalyticsPort,
+  NullCloudPort,
+  NullHostLifecyclePort,
+  NullSocialPort,
+  type AdService,
+  type AnalyticsPort,
+  type BuildEnv,
+  type CloudPort,
+  type HostLifecyclePort,
+  type SocialPort,
+} from '../core/ports/index';
 
 /**
  * Re-export core intent types so consumers importing from the platform
@@ -39,8 +52,15 @@ export interface FrameHandle {
 
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error';
 
+export interface AdServiceHooks {
+  readonly suspendAudio?: () => void;
+  readonly resumeAudio?: () => void;
+  readonly analytics?: AnalyticsPort;
+}
+
 export interface Platform {
   readonly info: PlatformInfo;
+  readonly buildEnv?: BuildEnv;
   /** Monotonic clock in milliseconds. */
   now(): number;
   /** Wall-clock time in milliseconds (for logging/saves, not simulation). */
@@ -62,6 +82,14 @@ export interface Platform {
    * implementation lands with S-5.
    */
   createOpenDataProvider?(): OpenDataProvider;
+  createAdService?(hooks?: AdServiceHooks): AdService;
+  createAnalyticsPort?(): AnalyticsPort;
+  createCloudPort?(): CloudPort;
+  createSocialPort?(): SocialPort;
+  createLifecyclePort?(): HostLifecyclePort;
+  getLaunchQuery?(): Readonly<Record<string, string>>;
+  createOffscreenCanvas?(width: number, height: number): unknown | null;
+  loadSubpackage?(name: string): Promise<boolean>;
   /**
    * Tactile feedback. Node/harness = noop; weapp = `wx.vibrateShort`/`wx.vibrateLong`;
    * web = `navigator.vibrate` when available.
@@ -92,6 +120,14 @@ export interface Platform {
    * Undefined on hosts with no network access.
    */
   httpGet?(url: string): Promise<unknown>;
+  /**
+   * Platform-agnostic HTTP POST (JSON body + optional headers) for diagnostics/telemetry sinks.
+   */
+  httpPost?(
+    url: string,
+    body: unknown,
+    headers?: Readonly<Record<string, string>>,
+  ): Promise<unknown>;
   /**
    * Set preferred render frame rate (weapp only). Values: 60 (default) or 30
    * (battery/low-end mode). Silently ignored on hosts that don't support it.
@@ -124,6 +160,7 @@ export interface Platform {
 /** Shared plumbing for concrete platforms. */
 export abstract class BasePlatform implements Platform {
   abstract readonly info: PlatformInfo;
+  readonly buildEnv?: BuildEnv;
   private readonly _assetProvider = new NullAssetProvider();
 
   /** Sliding window of recent frame deltas (seconds) — shared for FPS rolling avg. */
@@ -174,6 +211,38 @@ export abstract class BasePlatform implements Platform {
   /** Default: accepts messages and delivers nothing (S-5 wires the real weapp host). */
   createOpenDataProvider(): OpenDataProvider {
     return new NoopOpenDataProvider();
+  }
+
+  createAdService(_hooks?: AdServiceHooks): AdService {
+    return new NullAdService();
+  }
+
+  createAnalyticsPort(): AnalyticsPort {
+    return new NullAnalyticsPort();
+  }
+
+  createCloudPort(): CloudPort {
+    return new NullCloudPort();
+  }
+
+  createSocialPort(): SocialPort {
+    return new NullSocialPort();
+  }
+
+  createLifecyclePort(): HostLifecyclePort {
+    return new NullHostLifecyclePort();
+  }
+
+  getLaunchQuery(): Readonly<Record<string, string>> {
+    return {};
+  }
+
+  createOffscreenCanvas(_width: number, _height: number): unknown | null {
+    return null;
+  }
+
+  loadSubpackage(_name: string): Promise<boolean> {
+    return Promise.resolve(false);
   }
 
   onHide(_callback: () => void): () => void {

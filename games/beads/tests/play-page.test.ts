@@ -106,7 +106,7 @@ describe('UI-41 · PlayPage', () => {
         }
         expect(play).toContain('export function drawPlayPage(');
         expect(play).toContain('export function drawGear(');
-        expect(vm).toContain('drawPlayPage(builder, snap, palette, inks, snap.phase === \'playing\');');
+        expect(vm).toContain('drawPlayPage(builder, snap, palette, inks, snap.showZoomControl);');
         for (const gone of ['function drawHud(', 'function drawGrid(', 'function drawTray(', 'function drawPowerupBand(', 'function drawZoomControls(', 'export function drawGear(']) {
             expect(vm).not.toContain(gone);
         }

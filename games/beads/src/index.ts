@@ -36,3 +36,4 @@ export * from './game/beads-shell.js';
 export * from './view/palette.js';
 export * from './view/view-model.js';
 export * from './view/meta-view.js';
+export * from './diagnostics/beads-plugins.js';

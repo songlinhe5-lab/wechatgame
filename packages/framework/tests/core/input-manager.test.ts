@@ -239,4 +239,23 @@ describe('InputManager', () => {
     expect(input.snapshot.dx).toBe(0);
     expect(input.snapshot.dy).toBe(0);
   });
+
+  it('caches the frozen snapshot across repeated reads within the same frame', () => {
+    const input = new InputManager();
+    input.beginFrame();
+    input.push(sample(1, 20, 30, 'down'));
+    const snap1 = input.snapshot;
+    const snap2 = input.snapshot;
+    expect(snap1).toBe(snap2);
+
+    input.push(sample(1, 25, 35, 'move'));
+    const snap3 = input.snapshot;
+    expect(snap3).not.toBe(snap2);
+    expect(snap3.x).toBe(25);
+
+    input.endFrame(1 / 60);
+    const snap4 = input.snapshot;
+    expect(snap4).not.toBe(snap3);
+    expect(snap4).toBe(input.snapshot);
+  });
 });

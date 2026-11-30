@@ -49,6 +49,8 @@ export interface SettingsContentData {
     readonly vibrate: boolean;
     readonly debugInfo: boolean;
     readonly debugGuides: boolean;
+    /** 宿主环境是否允许暴露调试入口（默认 true；false 时隐藏性能信息与 Debug 项）。 */
+    readonly debugAllowed?: boolean;
     /**
      * `[WXG-T-434]` E4 幽灵符号开关。**可选**：缺省 = 关（旧夹具免填；
      * 判读一律用真值判断，⛔ 不写 `=== false`）。
@@ -127,6 +129,10 @@ const MENU_ORDER: readonly SettingsAction[] = [
  * ⛔ 不得再从暂停面板另开一份排布表）。
  */
 const ACTION_SET: ReadonlySet<string> = new Set<string>(MENU_ORDER);
+const DEBUG_ACTIONS: ReadonlySet<string> = new Set<string>([
+    'toggle-debug-info',
+    'toggle-debug-guides',
+]);
 
 export function isSettingsAction(id: string): id is SettingsAction {
     return ACTION_SET.has(id);
@@ -136,22 +142,27 @@ export function isSettingsAction(id: string): id is SettingsAction {
  * 菜单版式：按钮从**木牌中间可视窗上缘**往下排（单列、行距 12）。
  * `[WXG-T-935]` 底板换成关卡详情木牌 581×1044 ⇒ 旧 `firstRowFromBottom = 170` 会顶进标题槽，
  * 改由 {@link SETTINGS_GRID.viewTopInset} 定首行上缘。
+ * `includeDebug = false`（release 环境）时略过调试条目且不留空槽。
  */
-export function settingsContentButtons(plate: SettingsBox): SettingsButton[] {
+export function settingsContentButtons(plate: SettingsBox, includeDebug = true): SettingsButton[] {
     const rowW = plate.w - SETTINGS_GRID.sideInset * 2;
     const rowX = plate.x + SETTINGS_GRID.sideInset;
     const topY = plate.y + plate.h - SETTINGS_GRID.viewTopInset - SETTINGS_GRID.rowH;
     const out: SettingsButton[] = [];
+    let row = 0;
     for (let i = 0; i < MENU_ORDER.length; i++) {
+        const id = MENU_ORDER[i]!;
+        if (!includeDebug && DEBUG_ACTIONS.has(id)) continue;
         out.push({
-            id: MENU_ORDER[i]!,
+            id,
             box: {
                 x: rowX,
-                y: topY - i * (SETTINGS_GRID.rowH + SETTINGS_GRID.rowGap),
+                y: topY - row * (SETTINGS_GRID.rowH + SETTINGS_GRID.rowGap),
                 w: rowW,
                 h: SETTINGS_GRID.rowH,
             },
         });
+        row += 1;
     }
     return out;
 }
@@ -166,15 +177,16 @@ export function settingsContentViewport(plate: SettingsBox): SettingsBox {
     };
 }
 
-/** 11 行 cell 的纵向总高（行高 + 行距）。 */
-export function settingsContentHeight(): number {
-    const rows = Math.ceil(MENU_ORDER.length / SETTINGS_GRID.cols);
+/** 内容区 cell 纵向总高（行高 + 行距）。 */
+export function settingsContentHeight(includeDebug = true): number {
+    const visibleCount = includeDebug ? MENU_ORDER.length : MENU_ORDER.length - DEBUG_ACTIONS.size;
+    const rows = Math.ceil(visibleCount / SETTINGS_GRID.cols);
     return rows * SETTINGS_GRID.rowH + (rows - 1) * SETTINGS_GRID.rowGap;
 }
 
 /** 最大滚动量；内容不超窗 ⇒ 0（此时手势被钳住、滚动条不画）。 */
-export function settingsScrollMax(plate: SettingsBox): number {
-    return Math.max(0, settingsContentHeight() - settingsContentViewport(plate).h);
+export function settingsScrollMax(plate: SettingsBox, includeDebug = true): number {
+    return Math.max(0, settingsContentHeight(includeDebug) - settingsContentViewport(plate).h);
 }
 
 /**
@@ -457,6 +469,7 @@ export function drawSettingsContent(
     for (let i = 0; i < buttons.length; i++) {
         const b = buttons[i]!;
         if (!isSettingsAction(b.id)) continue;
+        if (data.debugAllowed === false && DEBUG_ACTIONS.has(b.id)) continue;
         const pressed = data.pressed?.id === b.id;
         // `[WXG-T-943]` 有开关的行整行不响应 ⇒ 既不亮按下态，也不做按下位移；只有开关自身压暗。
         const sink = pressed && !isToggleAction(b.id) ? pressOffset(pressed, data.reduceMotion) : 0;

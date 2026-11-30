@@ -10,7 +10,15 @@
  * and can be unit-tested with a fake scheduler.
  */
 
-import type { App } from '../../compose/app.js';
+/** Structural view of the framework `App` loop methods used by CocosLoopBridge. */
+export interface HostAppLoopLike {
+  readonly drawCostWanted: boolean;
+  startHostDriven(): void;
+  stop(): void;
+  tick(dt: number): void;
+  sampleIdleAt(tMs: number): void;
+  reportTickCost(ms: number): void;
+}
 
 /** Structural view of the `Component` scheduling API. */
 export interface SchedulerLike {
@@ -23,7 +31,7 @@ export class CocosLoopBridge {
   private _started = false;
 
   constructor(
-    private readonly _app: App,
+    private readonly _app: HostAppLoopLike,
     private readonly _scheduler: SchedulerLike,
     private readonly _onFrame?: () => void,
     /**

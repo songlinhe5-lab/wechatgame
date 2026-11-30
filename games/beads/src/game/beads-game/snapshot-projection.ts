@@ -298,6 +298,7 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.sprintBestScore = src.sprintBestScore;
     s.isNewBest = src.isNewBest;
     s.hudDy = src.hudDy; // 动态高 + 胶囊避让：HUD 带与齿轮热区同读（`hitGear`）
+    s.showZoomControl = src.machine.current === 'playing';
 
     // GAP-03 首屏引导：仅普通模式 PLAYING、首玩且本会话未落过子时激活（§6.3）。
     // [WXG-T-239] `ONBOARDING_ENABLED = false` ⇒ 引导**显示已屏蔽**（设计与规格全留档，恢复见该常量头注）。
@@ -408,6 +409,7 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.watchingAd = src.watchingAd;
     s.failHint = src.failHint;
     s.failConfirming = src.failConfirming;
+    s.failOverlayActive = src.machine.current === 'game-over' && src.mode === 'normal';
 }
 
 /**

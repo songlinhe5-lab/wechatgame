@@ -92,6 +92,8 @@ const STEPS = Object.freeze([
   // `[WXG-T-1013]` 入包位图资产门：Bundle 整目录入包 ⇒ 反向差集（孤儿 / 断链 / 死登记）。
   // 不依赖构建产物 ⇒ 恒跑，补 `check:cocos-mask`（只做正向）与 `check:size`（只卡总量）之间的空档。
   'check:assets',
+  // ADR-0040：L0 核心契约不可变冻结锁 + 纯契约门禁（生成后禁止未经 RFC 修改）。
+  'check:contracts',
 ]);
 
 const STATUS_RE = /^STATUS:\s*(OK|WARN|SKIP|FAIL)\b/m;

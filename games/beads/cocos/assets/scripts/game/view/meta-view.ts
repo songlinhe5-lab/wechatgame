@@ -226,7 +226,7 @@ export function buildMetaView(
     META_PAGES[base](builder, data, palette, layout, A, withSignage, thumbN);
     // 四条腿历史上都在末尾画标定线 ⇒ 表化后统一提到一处（顺序与内容与改前逐字一致）。
     // `[ADR-0033 §S1]` 标定线同属调试层 ⇒ 走恒置顶容器，弹窗打开时也不被遮罩压掉。
-    if (data.debugGuides) {
+    if (data.debugGuides && data.debugAllowed !== false) {
         builder.beginContainer(UI_DEBUG_SCOPE_ID);
         // `[WXG-T-444]` 按钮**响应区**边界 —— 画的必须是**命中腿真正比的那张表**：
         // `hitTestMeta` 走 `metaLayout(overlay, WALL_ROWS, anchors)`（逐机 anchors），
@@ -279,7 +279,7 @@ export function buildMetaModal(
     const thumbN = variant?.thumbN ?? THUMB_MATRIX_N;
     const withSignage = variant?.signage !== false;
     const A = data.anchors ?? DEFAULT_MENU_ANCHORS;
-    const layout = metaLayout(data.overlay, rows);
+    const layout = metaLayout(data.overlay, rows, A, data.debugAllowed !== false);
     // `[WXG-T-503]` 选关改回弹窗：保留菜单↔选关的 `pageFade`（100ms/200ms）⇒ 只把不透明度
     // 施加在**弹窗自己的命令**上（底页菜单已由另一条页面路由画完，不跟着淡）。
     // `[WXG-T-1029]` 蒙版不再由本函数发：容器语法禁止嵌套（checkUiContainerOrder DEC-8①），

@@ -40,9 +40,18 @@ import {
 
 import { App } from '../../compose/app.js';
 import type { Game } from '../../core/game/game.js';
-import { armMotionProbe } from '../../core/performance/performance.js';
+import type { PlatformConfig } from '../../core/ports/index.js';
+import {
+  DevConsolePlugin,
+  ErrorMonitorPlugin,
+  MotionDiagPlugin,
+  PerfTelemetryPlugin,
+  type AppPlugin,
+} from '../../core/diagnostics/index.js';
+import type { Platform } from '../../platform/platform.js';
 import { CocosRenderModelRenderer, createColorFactory } from './cocos-renderer.js';
 import type { CocosBlitCarrierLike, CocosClipHostLike } from './cocos-renderer.js';
+import { createEngineHostEnv, type EngineHostEnv } from './host-env.js';
 import { CocosInputBridge } from './input-bridge.js';
 import { CocosLoopBridge } from './loop-bridge.js';
 import { PooledLabelSource } from './label-pool.js';
@@ -123,11 +132,29 @@ export class Bootstrap extends Component {
   /** GameRoot 容器（WXG-T-132 全局变换的缩放宿主）；位置恒自 (0,0) 出发。 */
   private _root: Node | null = null;
   private _resizeBound = false;
+  /** Cached host platform + engine host adapter (initialized lazily via `getHostEnv()` or `launch()`). */
+  private _platform: Platform | null = null;
+  private _hostEnv: EngineHostEnv | null = null;
   /** [WXG-T-1005] blit carrier warmup Promise；null = 无载体或载体无 warmup。 */
   protected _warmupPromise: Promise<unknown> | null = null;
 
   /** Bound once in `launch()`; re-fits the viewport when the page resizes. */
   private readonly _onWindowResize = (): void => this._fitToGameCanvas();
+
+  /** Subclasses may override to supply buildEnv, adUnitIds, defaultShare, etc. */
+  protected createPlatformConfig(): PlatformConfig {
+    return {};
+  }
+
+  /** Lazily resolves and caches the platform + multi-channel EngineHostEnv. */
+  protected getHostEnv(): EngineHostEnv {
+    if (!this._hostEnv) {
+      const platform = this._platform ?? detectPlatform(this.createPlatformConfig());
+      this._platform = platform;
+      this._hostEnv = createEngineHostEnv(platform);
+    }
+    return this._hostEnv;
+  }
 
   /** Subclasses / games override this to supply their Game implementation. */
   protected createGame(): Game {
@@ -152,7 +179,12 @@ export class Bootstrap extends Component {
    * 同一层会被 `Graphics` 的底色矩形整个盖住（浏览器产物 A/B 实测：blit 已发出、槽位无像素）
    * ⇒ 两条腿需要两个层。不用位图腿的实现者可忽略它。
    */
-  protected createBlitCarrier(_layer: Node, _uiLayer: Node, _clipLayer?: Node): CocosBlitCarrierLike | null {
+  protected createBlitCarrier(
+    _layer: Node,
+    _uiLayer: Node,
+    _clipLayer?: Node,
+    _hostEnv?: EngineHostEnv,
+  ): CocosBlitCarrierLike | null {
     return null;
   }
 
@@ -192,10 +224,38 @@ export class Bootstrap extends Component {
     if (this.autoStart) this.launch(this.createGame());
   }
 
+  protected createPlugins(_game: Game, hostEnv: EngineHostEnv): AppPlugin[] {
+    const plugins: AppPlugin[] = [
+      new ErrorMonitorPlugin(),
+      new PerfTelemetryPlugin(),
+    ];
+    if (hostEnv.debugAllowed) {
+      plugins.push(
+        new MotionDiagPlugin({
+          autoStart: true,
+          autoReportFrames: 420,
+          mountGlobal: true,
+          log: (line): void => {
+            // eslint-disable-next-line no-console
+            console.log(`[MOTION] ${line}`);
+          },
+        }),
+        new DevConsolePlugin(),
+      );
+    }
+    return plugins;
+  }
+
   async launch(game: Game): Promise<void> {
+    const platformConfig = this.createPlatformConfig();
+    const platform = this._platform ?? detectPlatform(platformConfig);
+    this._platform = platform;
+    if (!this._hostEnv) this._hostEnv = createEngineHostEnv(platform);
     const app = new App({
       game,
-      platform: detectPlatform(),
+      platform,
+      platformConfig,
+      plugins: this.createPlugins(game, this._hostEnv),
       designWidth: DESIGN_WIDTH,
       designHeight: DESIGN_HEIGHT,
       // `[WXG-T-280]` 宽恒定版式（菜单链式底锚需要真全屏高）；逐游戏声明，默认关。
@@ -209,28 +269,6 @@ export class Bootstrap extends Component {
       renderer.measureBreakdown = app.drawCostWanted;
       renderer.draw(model);
       if (app.drawCostWanted) app.reportDrawBreakdown(renderer.lastBreakdown);
-    };
-
-    // `[WXG-T-1077]` 运动节奏取样（真机 / 开发者工具侧）。⚠ 本层拿不到棋盘相机
-    // （framework 不 import 游戏）⇒ 位移列恒 0，但 dtMs / steps / drew 三列已足以分辨
-    // refresh-halved 与 accumulator-jitter；要位移列就在浏览器 harness 里采（有相机口）。
-    // 用法（真机远程日志 / 工具控制台）：__motion.start() → 匀速拖 1~2s → __motion.report()。
-    const motionProbe = armMotionProbe(app, {
-      capacity: 600,
-      // 自动落一行到日志，省得必须接上调试器才能拿到数（帧数 = 约 3.5s @120Hz / 7s @60Hz）。
-      autoReportFrames: 420,
-      log: (line): void => {
-        // eslint-disable-next-line no-console
-        console.log(`[MOTION] ${line}`);
-      },
-    });
-    // 与浏览器 harness 的 `__motion` 同形（那边要手动 start，这边开机即采 ⇒ start 为空操作），
-    // ⛔ 两处 API 不一样，否则采数的人按同一套动作会拿到「未 start」的空读数。
-    (globalThis as Record<string, unknown>).__motion = {
-      start: (): void => {},
-      stop: (): void => motionProbe.stop(),
-      report: (): string => motionProbe.report(),
-      frames: (): unknown => motionProbe.frames(),
     };
 
     this._app = app;
@@ -531,6 +569,7 @@ export class Bootstrap extends Component {
         this._blitLayer ?? this._root,
         this._blitLayerUI ?? this._root,
         this._menuClip?.blitLayer,
+        this._hostEnv ?? undefined,
       )
       : null;
     // [WXG-T-1005] 拿 warmupPromise 等它 resolve 再 start loop —— 菜单第一帧不闪 v1 矢量腿。
@@ -599,12 +638,11 @@ export class Bootstrap extends Component {
   private _touchSpace(): CocosTouchSpaceWx {
     const canvasHeightCss = this._app ? this._app.viewport.fit.screenHeight : 0;
     const dpr = engineDpr();
-    // WXG-T-129 / **WXG-T-161 勘误**：微信宿主需 `wx.getWindowInfo().windowHeight`
-    //（**逻辑 px**）参与逆变换 —— 引擎翻转基准 `screenAdapter.windowSize.height`
-    //  = 它 × dpr（物理 px，量纲与 `clientY×dpr` 一致），故逆变换与 web 分支同形；
-    //  非微信环境填 canvasHeightCss（占位，web 分支不读它）。
-    const wxGlobal = (globalThis as { wx?: { getWindowInfo?: () => { windowHeight: number } } }).wx;
-    const windowHeight = wxGlobal?.getWindowInfo?.().windowHeight ?? canvasHeightCss;
+    // WXG-T-129 / WXG-T-161：小游戏宿主从平台度量读 `windowHeight`（逻辑 px）参与逆变换；
+    // 非小游戏宿主填 canvasHeightCss（占位，web 分支不读它）。
+    const useRawScreenY = this._hostEnv?.quirks.touchUsesRawScreenY ?? false;
+    const windowHeight =
+      useRawScreenY && this._app ? this._app.platform.getScreenSize().height || canvasHeightCss : canvasHeightCss;
     return { canvasHeightCss, dpr, windowHeight };
   }
 
@@ -706,24 +744,24 @@ export class Bootstrap extends Component {
 
   private _onTouchStart(e: EventTouch): void {
     if (!this._app || !this._bridge) return;
-    const q = readTouch(e, this._touchSpace());
+    const q = readTouch(e, this._touchSpace(), this._hostEnv);
     this._bridge.onTouchStart(q);
     this._drawTouchDebug(e, q);
   }
 
   private _onTouchMove(e: EventTouch): void {
     if (!this._bridge) return;
-    this._bridge.onTouchMove(readTouch(e, this._touchSpace()));
+    this._bridge.onTouchMove(readTouch(e, this._touchSpace(), this._hostEnv));
   }
 
   private _onTouchEnd(e: EventTouch): void {
     if (!this._bridge) return;
-    this._bridge.onTouchEnd(readTouch(e, this._touchSpace()));
+    this._bridge.onTouchEnd(readTouch(e, this._touchSpace(), this._hostEnv));
   }
 
   private _onTouchCancel(e: EventTouch): void {
     if (!this._bridge) return;
-    this._bridge.onTouchCancel(readTouch(e, this._touchSpace()));
+    this._bridge.onTouchCancel(readTouch(e, this._touchSpace(), this._hostEnv));
   }
 }
 
@@ -775,16 +813,14 @@ function engineDpr(): number {
 function readTouch(
   e: CocosTouchEvent,
   space: CocosTouchSpaceWx,
+  hostEnv: EngineHostEnv | null = null,
 ): { id: number; x: number; y: number } {
   const id = e.getID ? e.getID() : 0;
   const p = e.getLocation ? e.getLocation() : { x: 0, y: 0 };
-  // WXG-T-129：微信宿主走 wx 逆变换（翻转基准量纲与 web 不同源）；**WXG-T-161
-  // 勘误**：引擎 `windowSize` 本身已 ×dpr ⇒ 两分支量纲一致、数学同形，旧 wx 式
-  // （现已在 touch-normalize.ts 修正）会引入 −H·(dpr−1)/dpr 的全屏偏移 ⇒ 真机
-  // 点击全落空。web 分支行为一字不变。以 wx 全局存在性判定宿主（构建产物运行
-  // 在微信环境下 `wx` 恒存在，且该判定与 pal/minigame 的 WECHAT 常量同源可靠）。
-  const isWx = typeof (globalThis as { wx?: unknown }).wx !== 'undefined';
-  const q = isWx ? normalizeCocosTouchWx(p, space) : normalizeCocosTouch(p, space);
+  // WXG-T-129 / WXG-T-161：小游戏宿主按 quirks.touchUsesRawScreenY 路由逆变换，
+  // 不再硬编码检测全局 wx。
+  const useRawScreenY = hostEnv?.quirks.touchUsesRawScreenY ?? false;
+  const q = useRawScreenY ? normalizeCocosTouchWx(p, space) : normalizeCocosTouch(p, space);
   return { id, x: q.x, y: q.y };
 }
 

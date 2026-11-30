@@ -12,3 +12,4 @@ export * from './ui-scope-tree'; // [UI-60 P1] 容器×段层树内核（无 `cc
 export * from './input-bridge';
 export * from './loop-bridge';
 export * from './label-pool';
+export * from './host-env';

@@ -36,14 +36,14 @@
  */
 
 import type { Game, GameServices, RenderModelBuilder } from '../../framework/index';
-import { LOW_MEMORY_BAKE_BUDGET_BYTES, MotionRecorder, judgeMotionJudder } from '../../framework/index';
-import type { MotionJudder, MotionVerdict } from '../../framework/index';
+import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES } from '../../framework/index';
+import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index';
+import { ShellPerfProbe, motionLine } from '../diagnostics/shell-perf-probe';
 import {
     FACET4_STYLE_ID,
     BEAD_SIZE_DEFAULT,
     STAR_MAX,
     STAMINA_START_COST,
-    STAMINA_REFILL_PLACEMENT,
     WALL_CAPACITY,
     PANEL_IN_MS,
     PANEL_OUT_MS,
@@ -60,7 +60,9 @@ import {
     type PowerupType,
 } from '../config/tuning';
 import { ARC_OPEN_MAX, ARCS } from '../config/arcs';
+import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 import { COPY_TOKENS } from '../config/copy-tokens';
+import { requestRewardedAd } from './beads-game/effects-dispatch';
 import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../systems/arc-ticket';
 import { BeadsGame, type BeadsGameOptions } from './beads-game';
 import { LEVELS } from '../config/levels';
@@ -69,24 +71,17 @@ import type { BeadsLevelRaw } from '../config/levels-data';
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
 import { difficultyOf } from './difficulty';
 import { MetaState } from './meta-state';
-import {
-    buildMetaModal,
-    buildMetaView,
-    hitTestMeta,
-    inBox,
-    settingsScrollLimit,
-    settingsViewport,
-    type MetaAction,
-    type MetaBossState,
-    type MetaButton,
-    type MetaOverlay,
-    type MetaViewData,
-} from '../view/meta-view';
+import { BeadsCloudSyncController } from './cloud-sync';
+import type {
+    MetaAction,
+    MetaBossState,
+    MetaButton,
+    MetaOverlay,
+    MetaViewData,
+} from '../view/meta-types';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
 import { skinHallStyleIds } from '../config/bead-styles/registry';
-// `[WXG-T-363]` 装扮馆：拥有态注入腿（视图标签）+ 卡区画法单源同文件，判例 = `setMenuBitmapResolver`。
-import { setSkinOwnedResolver } from '../view/skins-content';
 import { MainMenuPresenter } from '../ui/main-menu-presenter';
 import type { BeadsPalette } from '../view/palette';
 import type { PausePanelAction } from '../systems/pause-panel';
@@ -98,7 +93,16 @@ import type { BeadsPhase } from './state';
 import { PhaseRouteBinder, type ShellScreen } from '../ui/phase-route-binder';
 // WXG-T-420 T9：对局页的视图绑定上移到组装层（Game 只出快照）。
 import { renderPlayPage, renderPlayPanel } from '../ui/play-binding';
-import { getBeadBakeRuntime } from '../view/bead-render';
+import {
+    buildMetaModal,
+    buildMetaView,
+    hitTestMeta,
+    inBox,
+    setSkinOwnedResolver,
+    settingsScrollLimit,
+    settingsViewport,
+    shrinkBeadBakeCache,
+} from '../ui/meta-binding';
 import { ReplayRecorder } from '../replay/recorder';
 import type { ReplayRecording } from '../replay/recorder';
 import { precomputeBotDemo } from '../replay/demo';
@@ -129,29 +133,8 @@ const PANEL_PHASE: Readonly<Record<PlayPanelName, BeadsPhase>> = {
  *
  * 仍不会永久顶掉 `pitch / LOD / beads` 那行 —— 30 s 后照旧让回。
  */
-const DRAG_LINE_LINGER_FRAMES = 1800;
-
-/** `[WXG-T-1109]` 判定结论 → 面板用词（阈值与结论本身在框架 `judgeMotionJudder`）。 */
-const MOTION_VERDICT_LABEL: Readonly<Record<MotionVerdict, string>> = {
-    insufficient: '待采',
-    smooth: '平滑',
-    'refresh-halved': '半帧率',
-    'accumulator-jitter': '累加抖',
-    stall: '掉帧',
-};
-
-/**
- * `[WXG-T-1109]` 拖动窗口读数一行（顶替性能覆层的详情行约 10 s）。
- *
- * 只放「一眼能对上表格」的四个数：判定词、中位帧率、零步帧占比、最长帧间隔。
- * 判定词与阈值全部来自框架判定表（⛔ 这里不另写第二套判据）。
- * 长度按面板可写宽裁剪过（22px 字体、中文按整宽算），再长会露出面板。
- */
-export function motionLine(j: MotionJudder): string {
-    const fps = j.dtMedianMs > 0 ? Math.round(1000 / j.dtMedianMs) : 0;
-    const zero = Math.round(j.zeroStepShare * 100);
-    return `拖 ${MOTION_VERDICT_LABEL[j.verdict]} ${fps}fps 零步${zero}% 峰${Math.round(j.dtMaxMs)}`;
-}
+/** `[WXG-T-1109]` 诊断输出格式化已下沉 `diagnostics/shell-perf-probe.ts`，此处再导出保单测兼容。 */
+export { motionLine };
 
 /**
  * `[WXG-T-601]` 关卡详情道具行角标的 8 档预分配常量表（索引 = 已用位图
@@ -220,7 +203,11 @@ export class BeadsShell implements Game {
     private _replayReturn: ShellScreen = 'play';
     private readonly _replayVm: ReplayViewModel = createReplayViewModel();
     private readonly _clock: () => number;
+    private readonly _saveKey?: string;
     private readonly _metaKey?: string;
+    private _serverClockOffsetMs = 0;
+    private _cloudSync: BeadsCloudSyncController | null = null;
+    private _disposed = false;
     /**
      * `[WXG-T-314]` 选关页转场（ADR-0032 D5 / arc-level-select-spec §5 的 200 / 150）：
      * `_pageFxDir`：1 = 淡入（菜单→页，页已可交互）、-1 = 淡出（页→菜单，路径仍归页）、0 = 静息；
@@ -231,15 +218,9 @@ export class BeadsShell implements Game {
     private readonly _studio?: StudioImportOptions;
     /** 拉取在途门标（防连点重复导入）。 */
     private _studioBusy = false;
-    private _perfCounter = 0;
-    /**
-     * `[WXG-T-1129]` 覆层「堆」读数缓存（JS 堆字节）。覆层开着时每 60 固定步（≈1s）采一次；
-     * `0` = 还没采到 / 宿主无 `getPerformance` ⇒ 覆层不显示该项（⛔ 不新增行、不占槽）。
-     * ⚠ 只含 JS 堆，**不含纹理/显存**。
-     */
-    private _heapUsedBytes = 0;
-    private _heapTotalBytes = 0;
-    private _heapCounter = 0;
+    /** `[WXG-T-1129 / E4]` 惰性性能与拖动卡顿探针（仅 `debugInfo` 开启时实例化，release 零开销）。 */
+    private _perfProbe: ShellPerfProbe | null = null;
+    private readonly _features = new FeatureRegistry<BeadsFeatureContext>();
     /**
      * 陈列序基准表引用：与 {@link BeadsGame} 构造式 `options.levels ?? LEVELS` **逐字同表达式**
      * ⇒ shell 与 play 读同一张关表（宿主传自定义关表时也不漂移），且**只在构造期取一次**。
@@ -292,6 +273,7 @@ export class BeadsShell implements Game {
         bgmMuted: false,
         debugInfo: false,
         debugGuides: false,
+        debugAllowed: true,
         // `[WXG-T-445]` Debug 触点探针（缺省无 ⇒ 渲染层零指令）。
         tapTrace: undefined as { x: number; y: number; label: string } | undefined,
         ghostSymbol: false,
@@ -408,33 +390,7 @@ export class BeadsShell implements Game {
      * 只在 `buildRenderModel` 里推进 —— 那里每个渲染 tick 恰好被调一次。
      */
     private _lastDrawAt = 0;
-    /**
-     * `[WXG-T-1109]` **拖动窗口**的运动节奏取样（K-225 三列读数的真机落地腿）。
-     *
-     * 只用一帧两数就能分辨三种工况：`_stepsSinceDraw`（本渲染帧跑了几个固定步：0 / 1 / 补 2）
-     * 与壁钟间隔；判定表不在这里另写一套 —— 直接吃框架的 `judgeMotionJudder`。
-     * 开关关时整条腿不跑（`_dragRec` 恒 null、`_dragLine` 恒空）。
-     */
     private _stepsSinceDraw = 0;
-    private _dragRec: MotionRecorder | null = null;
-    private _dragFrames = 0;
-    /** 抬手后冻结的读数行 + 剩余显示帧数（`0` = 不显示，恢复常规细节行）。 */
-    private _dragLine = '';
-    private _dragLineFrames = 0;
-    /**
-     * `[WXG-T-1122]` 拖动窗口的**成本均值累加器**（复用对象，逐帧就地加 ⇒ 零分配）。
-     *
-     * 手在屏上时读不了实时读数（那几行每 15 帧才刷新一次，抬头看已停手）⇒ 抬手后
-     * 覆层面板的「绘 / 分段 / 探针」三行改钉成拖动期的均值，停留时长与冻结结论行同源
-     * （`_dragLineFrames`）。三行的行数与宽度都不动：⛔ 不新开一行（面板 316 设计 px 已满）。
-     */
-    private _dragCostN = 0;
-    private readonly _dragCost = {
-        drawMs: 0, paintCalls: 0, commands: 0,
-        tickMs: 0, engineDrawMs: 0, idleMs: 0,
-        vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0,
-        vectorCalls: 0, blitCalls: 0, textCalls: 0,
-    };
     /** UI-25：组合根（开关关闭时不参与绘制/推进）。 */
     private readonly _uiRoot: UiRoot;
     /** UI-42：导航唯一真源 —— 屏幕 / 覆盖层 / 选关页大关上下文都由这个栈投影。 */
@@ -442,6 +398,7 @@ export class BeadsShell implements Game {
 
     constructor(options: BeadsShellOptions) {
         this._clock = options.clock;
+        this._saveKey = options.play?.saveKey;
         this._metaKey = options.metaKey;
         this._studio = options.studio;
         this._wallBaseLevels = options.play?.levels ?? LEVELS;
@@ -489,6 +446,7 @@ export class BeadsShell implements Game {
             // 返回的原因整句直接上结算面板「星级下方一行」——⛔ 面板侧不另行拼文案。
             onClearCoins: (stars, isBoss, prevStars) =>
                 this.meta?.grantClearCoins(stars, isBoss, prevStars),
+            onSaveWritten: () => this._cloudSync?.markProgressDirty(),
         });
         // §3.6 v1.95：meta 载档后把三布尔注入 PowerupSystem（账号级永久额度，启动一次）。
         // 无 meta 的宿主（部分测试 harness）⇒ 缺省全 false = 额度未用，行为不变。
@@ -504,17 +462,11 @@ export class BeadsShell implements Game {
         this._uiRoot = new UiRoot({
             debugState: () => {
                 this.play.debugState(this._uiDebug, this._phase.screen !== 'play');
-                // `[WXG-T-1129]` 堆占用（覆层关 ⇒ 直接给 0，不读任何字段）。
-                this._uiDebug.heapUsedBytes = this.play.debugInfo ? this._heapUsedBytes : 0;
-                this._uiDebug.heapTotalBytes = this.play.debugInfo ? this._heapTotalBytes : 0;
-                // `[WXG-T-1109]` 拖动读数占详情行：采集中报帧数（有反馈才知道在采），
-                // 抬手后报冻结结论；两者都不在时保留 pitch/LOD/beads 常规行。
-                if (this._dragRec) this._uiDebug.detail = `拖动采集中 ${this._dragFrames} 帧`;
-                else if (this._dragLine !== '') {
-                    this._uiDebug.detail = this._dragLine;
-                    // `[WXG-T-1122]` 冻结行在显示 ⇒ 「绘 / 分段 / 探针」三行同窗钉成拖动期均值
-                    // （手在屏上时读不到实时值；抬手后这才是拖动期那几帧的账）。
-                    this._applyDragCost(this._uiDebug);
+                if (this._perfProbe) {
+                    this._perfProbe.applyToDebugState(this._uiDebug, this.play.debugInfo);
+                } else {
+                    this._uiDebug.heapUsedBytes = 0;
+                    this._uiDebug.heapTotalBytes = 0;
                 }
                 return this._uiDebug;
             },
@@ -561,9 +513,20 @@ export class BeadsShell implements Game {
         return this._viewData.anchors;
     }
 
+    /** Most recent server clock offset (`serverMs - localMs`) calibrated by cloud sync. */
+    get serverClockOffsetMs(): number {
+        return this._serverClockOffsetMs;
+    }
+
+    /** Active cloud sync controller (`null` when cloud is unavailable / offline). */
+    get cloudSync(): BeadsCloudSyncController | null {
+        return this._cloudSync;
+    }
+
     // ───────────────────────────────────────────────────────────── Game contract
 
     init(services: GameServices): void {
+        this._disposed = false;
         this._services = services;
         // `[WXG-T-280]` 菜单链锚：接口值算定一次（顶栏避让 `bt` 已在链内）。⚠ 小游戏宿主下传接口实值；
         // 非小游戏宿主（浏览器 harness / node）无硬件刘海/Home 条 ⇒ **真值 0**（[WXG-T-281] 排障：旧档传 null
@@ -610,41 +573,64 @@ export class BeadsShell implements Game {
                 haptic?.(p.kind as never);
             }),
         );
-        // WXG-T-407 热更提示：订阅 OTA ready 事件 → emit 给 UI 层。
-        // 当前 beads 无通用 confirm modal ⇒ UI 提示可后续接；applyUpdate 已在 App 层透传。
-        const onUpdateReady = services.onUpdateReady;
-        if (onUpdateReady) {
-            onUpdateReady(() => {
-                const bus = services.events as unknown as { emit: (t: string, p: unknown) => void };
-                bus.emit('update:ready', null);
-            });
+        // 可拔插运行时特性（A3）：遥测转发、OTA 热更提示、低内存 LRU 收缩、性能快照采样。
+        if (this._features.size === 0) {
+            const features = createBeadsFeatures();
+            for (let i = 0; i < features.length; i += 1) {
+                this._features.register(features[i]!);
+            }
         }
-        // WXG-T-409 内存告警：LRU 收缩（烘焙臂）+ emit system 事件。
-        // reduceMotion 自动切 = 游戏侧可后续接（当前无通用 confirm）。
-        const onMemWarn = services.onMemoryWarning;
-        if (onMemWarn) {
-            onMemWarn(() => {
-                const lruRuntime = getBeadBakeRuntime();
-                if (lruRuntime?.shrinkTo) {
-                    lruRuntime.shrinkTo(LOW_MEMORY_BAKE_BUDGET_BYTES);
-                } else if (lruRuntime?.evictAll) {
-                    lruRuntime.evictAll();
-                }
-                const bus = services.events as unknown as { emit: (t: string, p: unknown) => void };
-                bus.emit('system:memory-warning', null);
-            });
-        }
-        const bus = services.events as unknown as { emit: (t: string, p: unknown) => void };
+        this._features.initAll({
+            services,
+            shrinkBakeCache: () => shrinkBeadBakeCache(LOW_MEMORY_BAKE_BUDGET_BYTES),
+        });
         this.meta = new MetaState({
             storage: services.storage,
-            clock: this._clock,
-            emit: (type, payload) => bus.emit(type, payload),
+            clock: () => this._clock() + this._serverClockOffsetMs,
+            emit: (type, payload) => services.events.emit(type, payload),
             metaKey: this._metaKey,
+            onSaveWritten: () => this._cloudSync?.markMetaDirty(),
         });
         // §3.7 v1.83 grandfather（提案 §4.3）：改判前「皮肤免费循环」时代选中的肤计入已拥有，
         // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
         this.meta.ensureSkinOwnership(this.play.skinId);
         this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
+        // Optional cloud sync + server clock calibration (zero overhead when offline / NullCloudPort).
+        const cloud = services.capabilities?.cloud;
+        const progressSave = this.play.saveManager;
+        if (cloud && cloud.isAvailable() && progressSave) {
+            this._cloudSync = new BeadsCloudSyncController({
+                cloud,
+                storage: services.storage,
+                clock: this._clock,
+                progressSave,
+                progressKey: this._saveKey,
+                levelKeys: this.play.levelKeys,
+                metaSave: this.meta.saveManager,
+                metaKey: this._metaKey,
+                onProgressApplied: (merged) => {
+                    if (this._disposed) return;
+                    this.play.applyMergedSave(merged);
+                },
+                onMetaApplied: (merged) => {
+                    if (this._disposed) return;
+                    this.meta?.applyMergedMeta(merged);
+                    const updatedFree = this.meta?.powerupFreeUsed;
+                    if (updatedFree) {
+                        this.play.setPowerupFreeDepleted({
+                            windowRestore: updatedFree.window,
+                            randomRestore: updatedFree.random,
+                            trayRestore: updatedFree.tray,
+                        });
+                    }
+                },
+            });
+            void this._cloudSync.syncOnBoot().then(() => {
+                if (this._disposed || !this._cloudSync) return;
+                this._serverClockOffsetMs = this._cloudSync.clockOffsetMs;
+                this.meta?.refresh();
+            });
+        }
         // 启动路由（ux-spec v1.7 §6.3：直进玩法；0 心老玩家落菜单——体力系统生效，非违约）。
         if (this._phase.screen === 'play') {
             if (this.meta.stamina < STAMINA_START_COST) {
@@ -658,23 +644,11 @@ export class BeadsShell implements Game {
     update(dt: number): void {
         // `[WXG-T-1109]` 每个固定步加一，`buildRenderModel` 读走并清零 ⇒ 得到「本渲染帧跑了几步」。
         this._stepsSinceDraw += 1;
-        // WXG-T-414：每 600 帧（≈10s @60Hz）拉一次性能快照。
-        if (this._perfCounter++ >= 600) {
-            this._perfCounter = 0;
-            const snap = this._services?.getPerformance?.();
-            if (snap && this._services?.events) {
-                const bus = this._services.events as unknown as { emit: (t: string, p: unknown) => void };
-                bus.emit('system:perf-sample', snap);
-            }
-        }
-        // `[WXG-T-1129]` 覆层「堆」：覆层关 ⇒ 一个字段都不读（release 零开销）；开则每 60 固定步采一次。
-        if (this.play.debugInfo && this._heapCounter++ >= 60) {
-            this._heapCounter = 0;
-            const heap = this._services?.getPerformance?.();
-            if (heap) {
-                this._heapUsedBytes = heap.heapBytesUsed ?? 0;
-                this._heapTotalBytes = heap.heapBytesTotal ?? 0;
-            }
+        this._features.updateAll(dt);
+        this._cloudSync?.tick(dt * 1000);
+        // `[WXG-T-1129 / E4]` 覆层「堆」：覆层关 ⇒ 不创建探针（release 零开销）；开则每 60 固定步采一次。
+        if (this.play.debugInfo) {
+            (this._perfProbe ??= new ShellPerfProbe()).stepHeapSample(this._services?.getPerformance);
         }
         // UI-50：路由栈是唯一导航真源，每帧推进栈顶。
         this._uiRoot.update(dt);
@@ -715,8 +689,16 @@ export class BeadsShell implements Game {
         this._lastDrawAt = now;
         const frameMs = prev > 0 ? now - prev : 0;
         if (frameMs > 0) this.play.sampleDrawFrame(frameMs);
-        // `[WXG-T-1109]` 拖动窗口取样：手指在动的那几帧才值得定性（其余帧掉不掉帧不影响「跟手」）。
-        if (this.play.debugInfo && frameMs > 0) this._sampleDragWindow(frameMs);
+        // `[WXG-T-1109 / E4]` 拖动窗口取样委托外部诊断探针（`debugInfo` 关时不实例化）。
+        if (this.play.debugInfo && frameMs > 0) {
+            (this._perfProbe ??= new ShellPerfProbe()).sampleFrame(
+                frameMs,
+                this.play.dragging,
+                this._stepsSinceDraw,
+                this.play.snapshot.gridLeft,
+                () => this.play.readCostForDrag(),
+            );
+        }
         this._stepsSinceDraw = 0;
         // UI-50：唯一绘制入口 —— 可见路由自下而上画内容，最后叠调试层。
         // 基础页路由的 `draw` 闭已绑到视图入口（菜单腿 `buildMetaView` / 对局腿
@@ -726,106 +708,28 @@ export class BeadsShell implements Game {
         this._uiRoot.draw(builder, this.play.palette);
     }
 
-    /**
-     * `[WXG-T-1109]` 拖动**窗口**取样与结论落字（K-225 三列读数的真机落地腿）。
-     *
-     * 窗口 = `play.dragging`（越阈后的单指平移）。三列：帧间隔、本渲染帧跑掉的固定步数
-     * （0 / 1 / 补 2）、被跟踪位移（`snapshot.gridLeft`，含呈现残差 ⇒ 就是眼睛看到的那条线）。
-     * `drew` 恒传 `true` 的理由：拖动期相机必变 ⇒ 内容签名必变 ⇒ 脏帧门必放行；手指停住且
-     * 画面无需变时「不重绘」本来就是对的，判定表也不消费这一列。
-     * 判定不在这里另写阈值 —— 直接吃框架的 `judgeMotionJudder`（同一张表，⛔ 不许两套）。
-     */
-    private _sampleDragWindow(frameMs: number): void {
-        if (this.play.dragging) {
-            if (!this._dragRec) {
-                this._dragRec = new MotionRecorder(240);
-                this._resetDragCost(); // 新一次拖动 ⇒ 上一窗口的均值作废（⛔ 不跨拖动混算）
-            }
-            this._dragRec.frame(frameMs, this._stepsSinceDraw, true, this.play.snapshot.gridLeft);
-            this._accumulateDragCost();
-            this._dragFrames += 1;
-            this._dragLine = '';
-            this._dragLineFrames = 0;
-            return;
-        }
-        if (this._dragRec) {
-            // 抬手那一帧落结论：冻结成一行，读得完再让回常规细节行。
-            this._dragLine = motionLine(judgeMotionJudder(this._dragRec.frames()));
-            this._dragLineFrames = DRAG_LINE_LINGER_FRAMES;
-            this._dragRec = null;
-            this._dragFrames = 0;
-        } else if (this._dragLineFrames > 0) {
-            this._dragLineFrames -= 1;
-            if (this._dragLineFrames === 0) this._dragLine = '';
-        }
-    }
-
-    /** `[WXG-T-1122]` 清空拖动期均值累加器（新一次拖动开始 ⇒ 上一窗口作废）。 */
-    private _resetDragCost(): void {
-        this._dragCostN = 0;
-        const a = this._dragCost;
-        a.drawMs = 0; a.paintCalls = 0; a.commands = 0;
-        a.tickMs = 0; a.engineDrawMs = 0; a.idleMs = 0;
-        a.vectorMs = 0; a.blitMs = 0; a.textMs = 0; a.scopeMs = 0;
-        a.vectorCalls = 0; a.blitCalls = 0; a.textCalls = 0;
-    }
-
-    /** `[WXG-T-1122]` 累积本帧成本；未接线宿主 ⇒ `readCostForDrag` 返回 null，静默跳过。 */
-    private _accumulateDragCost(): void {
-        const c = this.play.readCostForDrag();
-        if (!c) return;
-        const a = this._dragCost;
-        const b = c.breakdown;
-        a.drawMs += c.drawMs;
-        a.paintCalls += c.paintCalls;
-        a.commands += c.commands;
-        a.tickMs += c.tickMs;
-        a.engineDrawMs += c.engineDrawMs;
-        a.idleMs += c.idleMs;
-        a.vectorMs += b.vectorMs;
-        a.blitMs += b.blitMs;
-        a.textMs += b.textMs;
-        a.scopeMs += b.scopeMs;
-        a.vectorCalls += b.vectorCalls;
-        a.blitCalls += b.blitCalls;
-        a.textCalls += b.textCalls;
-        this._dragCostN += 1;
-    }
-
-    /**
-     * `[WXG-T-1122]` 把拖动期均值钉进覆层读数（`_dragCostN === 0` ⇒ 不动，照旧读实时值）。
-     * 计数取整：面板直接 `$ {}` 拼整数（不 `toFixed`），带小数会露出面板右缘。
-     */
-    private _applyDragCost(out: UiDebugState): void {
-        const n = this._dragCostN;
-        if (n === 0) return;
-        const a = this._dragCost;
-        const b = out.breakdown;
-        out.drawMs = a.drawMs / n;
-        out.paintCalls = Math.round(a.paintCalls / n);
-        out.commands = Math.round(a.commands / n);
-        out.tickMs = a.tickMs / n;
-        out.engineDrawMs = a.engineDrawMs / n;
-        out.idleMs = a.idleMs / n;
-        b.vectorMs = a.vectorMs / n;
-        b.blitMs = a.blitMs / n;
-        b.textMs = a.textMs / n;
-        b.scopeMs = a.scopeMs / n;
-        b.vectorCalls = Math.round(a.vectorCalls / n);
-        b.blitCalls = Math.round(a.blitCalls / n);
-        b.textCalls = Math.round(a.textCalls / n);
-    }
-
     onPause(): void {
         if (this._phase.screen === 'play') this.play.onPause();
         if (this._phase.screen === 'replay') this._replayPlayer?.pause(); // 后台暂停回放
+        void this._cloudSync?.flushNow();
     }    onResume(): void {
         if (this._phase.screen === 'play') this.play.onResume();
     }
 
+    private get _debugAllowed(): boolean {
+        return this._services?.env?.debugAllowed ?? true;
+    }
+
     dispose(): void {
+        this._disposed = true;
+        this._features.disposeAll();
+        this._perfProbe?.reset();
+        this._perfProbe = null;
         for (const off of this._adOffs) off();
         for (const off of this._eventOffs) off();
+        const cloudSync = this._cloudSync;
+        this._cloudSync = null;
+        void cloudSync?.flushNow();
         this._replay.discard();
         this._replayPlayer?.dispose();
         this._replayPlayer = null;
@@ -1080,12 +984,23 @@ export class BeadsShell implements Game {
      * 无广告服务/无 meta/已有在飞/日限用尽 ⇒ 零副作用（被拒即停在本页，可再点）。
      */
     private _requestStaminaRefill(): void {
-        const ad = this._services?.rewardedAd;
-        if (!ad || !this.meta || this._refillPending) return;
+        const services = this._services;
+        if (!services || !this.meta || this._refillPending) return;
         if (!this.meta.canWatchHeartAd) return; // 日限用尽 ⇒ 不拉广告（满心也可看，§3.14 v1.99）
         this._refillPending = true;
-        ad.load(STAMINA_REFILL_PLACEMENT);
-        ad.show();
+        requestRewardedAd(services, BEADS_AD_PLACEMENTS.staminaRefill, {
+            onRewarded: () => {
+                if (!this._refillPending) return;
+                this._refillPending = false;
+                this.meta?.grantAdHearts();
+            },
+            onDismissed: () => {
+                this._refillPending = false;
+            },
+            onError: () => {
+                this._refillPending = false;
+            },
+        });
     }
 
     /** 道具超限购买扣款（§3.6 v1.80）：豆子够则扣并放行，否则 false（play 侧只落轻提示）。 */
@@ -1110,7 +1025,7 @@ export class BeadsShell implements Game {
      * 滚到底部之后的行（第 6 行起）只有滚动后才在窗内，单测靠它点中这些行。
      */
     setSettingsScroll(y: number): void {
-        const max = settingsScrollLimit();
+        const max = settingsScrollLimit(this._debugAllowed);
         this._settingsScroll = y < 0 ? 0 : y > max ? max : y;
     }
 
@@ -1118,7 +1033,14 @@ export class BeadsShell implements Game {
     private _dispatchMetaTap(x: number, y: number): boolean {
         // `[WXG-T-1116]` 调试面板画在 UiRoot 最后（恒置顶）：菜单腿 tap 先判它，命中即吞。
         if (this.play.tapDebugPanel(x, y)) return true;
-        const btn = hitTestMeta(this._phase.overlay, x, y, this._viewData.anchors, this._settingsScroll);
+        const btn = hitTestMeta(
+            this._phase.overlay,
+            x,
+            y,
+            this._viewData.anchors,
+            this._settingsScroll,
+            this._debugAllowed,
+        );
         if (!btn) return false;
         return this._applyMetaAction(btn);
     }
@@ -1369,12 +1291,12 @@ export class BeadsShell implements Game {
         const studio = this._studio;
         if (!studio || this._studioBusy) return;
         this._studioBusy = true;
-        const bus = this._services?.events as unknown as { emit?: (t: string, p: unknown) => void } | undefined;
+        const events = this._services?.events;
         const done = (ok: boolean, detail: string): void => {
             this._studioBusy = false;
             // 失败不得只进事件（无 UI 监听 ⇒ 静默）；console 是调试通道的最低反馈（WXG-T-179）。
             console.info(`[studio] ${ok ? '导入成功' : '导入失败'}：${detail}`);
-            bus?.emit?.('meta:studio-import', { ok, detail });
+            events?.emit('meta:studio-import', { ok, detail });
         };
         const get: HttpGet =
             this._services?.httpGet ??
@@ -1450,7 +1372,7 @@ export class BeadsShell implements Game {
                     this._viewData.pressed = null;
                 }
                 if (this._settingsDragging) {
-                    const max = settingsScrollLimit();
+                    const max = settingsScrollLimit(this._debugAllowed);
                     const next = this._settingsDragStartScroll + dy;
                     this._settingsScroll = next < 0 ? 0 : next > max ? max : next;
                 }
@@ -1472,7 +1394,12 @@ export class BeadsShell implements Game {
         }
         if (snap.justDown) {
             const btn = hitTestMeta(
-                this._phase.overlay, this._pointer.x, this._pointer.y, this._viewData.anchors, this._settingsScroll,
+                this._phase.overlay,
+                this._pointer.x,
+                this._pointer.y,
+                this._viewData.anchors,
+                this._settingsScroll,
+                this._debugAllowed,
             );
             // `[WXG-T-445]` 记下「判定到的点 + 吃这颗点的钮」，Debug 开时画成十字探针。
             this._tapTrace = { x: this._pointer.x, y: this._pointer.y, label: btn ? btn.id : 'MISS' };
@@ -1497,7 +1424,12 @@ export class BeadsShell implements Game {
         this._viewData.pressed = this._menu.dragging
             ? null
             : hitTestMeta(
-                this._phase.overlay, this._pointer.x, this._pointer.y, this._viewData.anchors, this._settingsScroll,
+                this._phase.overlay,
+                this._pointer.x,
+                this._pointer.y,
+                this._viewData.anchors,
+                this._settingsScroll,
+                this._debugAllowed,
             );
     }
 
@@ -1510,7 +1442,12 @@ export class BeadsShell implements Game {
         this._menuPress = null;
         if (!press) return;
         const hit = hitTestMeta(
-            this._phase.overlay, this._pointer.x, this._pointer.y, this._viewData.anchors, this._settingsScroll,
+            this._phase.overlay,
+            this._pointer.x,
+            this._pointer.y,
+            this._viewData.anchors,
+            this._settingsScroll,
+            this._debugAllowed,
         );
         if (hit && hit.id === press.id && hit.slot === press.slot) {
             this._applyMetaAction(hit);
@@ -1939,6 +1876,7 @@ export class BeadsShell implements Game {
         v.vibrate = this.play.vibrateOn;
         v.debugInfo = this.play.debugInfo;
         v.debugGuides = this.play.debugGuides;
+        v.debugAllowed = this._debugAllowed;
         // `[WXG-T-445]` 触点探针只在 Debug 开时外发（关 ⇒ 字段缺省 ⇒ 渲染层零指令）。
         v.tapTrace = this.play.debugGuides ? this._tapTrace : undefined;
         // [WXG-T-434] E4 幽灵符号开关回显（暂停面板行5 与盘面渲染共读同一 getter）。
@@ -2050,10 +1988,7 @@ export class BeadsShell implements Game {
     }
 
     private _emitOverlay(open: boolean): void {
-        const services = this._services;
-        if (!services) return;
-        const bus = services.events as unknown as { emit: (t: string, p: unknown) => void };
-        bus.emit('meta:overlay', { open, name: open ? this._phase.overlay : 'none' });
+        this._services?.events.emit('meta:overlay', { open, name: open ? this._phase.overlay : 'none' });
     }
 }
 

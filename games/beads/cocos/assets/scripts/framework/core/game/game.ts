@@ -24,67 +24,13 @@ import type { RewardedAdProvider } from '../ads/rewarded-ad';
 import type { OpenDataProvider } from '../opendata/provider';
 import type { HapticKind, ShareOptions } from '../haptics';
 import type { DrawCostReading, PerformanceSnapshot } from '../performance/performance';
+import type { BuildEnv, CapabilityPorts } from '../ports/index';
 
-/**
- * Opaque texture reference resolved by the render adapter. The core never
- * inspects it — it is whatever the platform's asset system hands back.
- */
-export type TextureHandle = unknown;
+import type { CapsuleRect } from '../../contracts/primitives';
+import type { PlatformInfo } from '../../contracts/platform';
+import type { AssetProvider, TextureHandle } from '../../contracts/runtime';
 
-export interface AssetProvider {
-  /** True when a logical asset id exists. */
-  has(id: string): boolean;
-  /** Resolve a logical id to a texture handle, or `undefined`. */
-  getTexture(id: string): TextureHandle | undefined;
-  /** Escape hatch for loaders that ran ahead of gameplay. */
-  getRaw(id: string): unknown;
-}
-
-/**
- * Screen-space rectangle in logical px (dp), origin = top-left, y down —
- * the same orientation the WeChat API returns.
- */
-export interface CapsuleRect {
-  readonly left: number;
-  readonly top: number;
-  readonly right: number;
-  readonly bottom: number;
-}
-
-export interface PlatformInfo {
-  readonly name: 'web' | 'weapp' | 'node' | 'unknown';
-  readonly isMiniGame: boolean;
-  /** Safe-area insets in logical px (dp, notches); 0 when unknown. */
-  readonly safeAreaTop: number;
-  readonly safeAreaBottom: number;
-  /**
-   * WeChat menu-button (胶囊) **bottom edge in logical px (dp), measured from the
-   * screen top** — the one top-edge obstacle that *swallows* taps, so top-bar layout
-   * must be derived from it rather than from a static band.
-   *
-   * `null` = 「这个宿主没有接口值」（web / node 无胶囊；小游戏基库缺该 API 或返回值不合法）。
-   * ⚠ 适配层**不得用 0 代替「未知」**：真实胶囊底缘恒 > 0（胶囊坐在状态栏之下），
-   * 因此 `0` / 负数 / NaN 一律归一为 `null`，调用方只分支 `null` 走兜底。
-   * Provenance: `wx.getMenuButtonBoundingClientRect()`（基础库 2.1.0+，返回逻辑 px）.
-   */
-  readonly capsuleBottomDp: number | null;
-  /**
-   * WeChat menu-button (胶囊) **full rect in logical px (dp)**, origin top-left,
-   * y down (the API's own orientation; `capsuleBottomDp === capsuleRectDp.bottom`).
-   *
-   * `null` = 「这个宿主没有接口值」（web / node 无胶囊；小游戏基库缺该 API 或
-   * 返回值不合法）。⛔ 不得用零矩形代替「未知」——与 {@link capsuleBottomDp} 同一口径。
-   */
-  readonly capsuleRectDp: CapsuleRect | null;
-  /**
-   * 真激励视频位已配置（WXG-T-470 · X-07 首发裁定）：`true` = 宿主注入了 `adUnitId`
-   * （`wx.createRewardedVideoAd` 可出真广告）；`false` = 小游戏宿主无广告位 ⇒
-   * 消费端（UI）**不得展示激励入口**（如失败页复活钮），避免「点不出广告」的
-   * 功能-文案不符。`undefined`（web/node 等未声明语义的平台）⇒ 消费端自择缺省
-   * （beads 取 `?? true` 保 harness/独立 BeadsGame 旧演示语义）。
-   */
-  readonly rewardedAdConfigured?: boolean;
-}
+export type { AssetProvider, CapsuleRect, PlatformInfo, TextureHandle };
 
 /** Everything a game may depend on. Constructed by the App, injected once. */
 export interface GameServices {
@@ -93,9 +39,15 @@ export interface GameServices {
   readonly audio: AudioScheduler;
   readonly storage: Storage;
   readonly rng: Rng;
+  /** Wall-clock milliseconds (`Date.now()` in production, virtual/fake in tests). */
+  readonly clock?: () => number;
   readonly viewport: Viewport;
   readonly assets: AssetProvider;
   readonly platform: PlatformInfo;
+  /** Build mode & debug permission (populated by App; defaults to dev when omitted in tests). */
+  readonly env?: BuildEnv;
+  /** High-level capability ports (ads, analytics, cloud, social, lifecycle). */
+  readonly capabilities?: CapabilityPorts;
   /** Optional rewarded-video. Always present; weapp ships a Noop until approved. */
   readonly rewardedAd: RewardedAdProvider;
   /**

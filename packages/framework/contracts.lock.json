@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "frozenByRfc": "ADR-0040",
+  "contracts": {
+    "gesture.ts": {
+      "sha256": "f33b2ddbff046ba23c040aed662b2498d34bd45d0450f4861e0e3a43af8552f6",
+      "symbols": [
+        "GestureConfig",
+        "GestureEvent",
+        "GestureKind",
+        "GestureListener",
+        "GestureRecognizerPort",
+        "InputSnapshot",
+        "PointerPhase",
+        "PointerSample",
+        "SwipeDirection"
+      ]
+    },
+    "index.ts": {
+      "sha256": "4f0a858faff6136c9b5fbcd963cd61976761de75f9d4d29a9cfe5045da9f9389",
+      "symbols": [
+        "CONTRACTS_API_VERSION"
+      ]
+    },
+    "platform.ts": {
+      "sha256": "6db18bf208619b7ebdb0b54e570dac6b9192fa7aba91162c8efb16eb91628b4b",
+      "symbols": [
+        "AdOutcome",
+        "AdService",
+        "AnalyticsParams",
+        "AnalyticsPort",
+        "BackendConfig",
+        "BackendMode",
+        "BuildEnv",
+        "BuildMode",
+        "CapabilityPorts",
+        "CloudAnnouncement",
+        "CloudDoc",
+        "CloudInvokeResult",
+        "CloudPort",
+        "HostErrorInfo",
+        "HostLifecyclePort",
+        "HostToOpenData",
+        "OpenDataProvider",
+        "OpenDataTheme",
+        "OpenDataToHost",
+        "PlatformCapability",
+        "PlatformChannel",
+        "PlatformConfig",
+        "PlatformInfo",
+        "RankBoard",
+        "RankErrorCode",
+        "SaveDocOptions",
+        "SaveDocResult",
+        "SocialPort",
+        "UserSession"
+      ]
+    },
+    "primitives.ts": {
+      "sha256": "dde95369e680bcaced9f10d192d777cc448d9c01ed523fb2e3cbab86c60cf0fe",
+      "symbols": [
+        "CapsuleRect",
+        "EventHandler",
+        "EventMap",
+        "FitResult",
+        "GameFeature",
+        "HapticKind",
+        "Rng",
+        "SaveDocument",
+        "ShareOptions",
+        "Storage",
+        "ViewportLike"
+      ]
+    },
+    "render.ts": {
+      "sha256": "9edb9eb4b34f843c91c2bf7afba160d91c9241185b3282ebe813e9c045ca6379",
+      "symbols": [
+        "BlitCommand",
+        "BlitFx",
+        "BlitFxValue",
+        "BlitOptions",
+        "CircleCommand",
+        "ClipCommand",
+        "ContainerCommand",
+        "ContainerEndCommand",
+        "DrawCommand",
+        "LineCommand",
+        "PolygonCommand",
+        "RectCommand",
+        "RenderBackendCapabilities",
+        "RenderModel",
+        "RenderPass",
+        "RenderTransform",
+        "Renderer",
+        "SegmentCommand",
+        "SegmentEndCommand",
+        "TextAlign",
+        "TextBaseline",
+        "TextCommand",
+        "TextShadow",
+        "UI_SEGMENT_ORDER",
+        "UiSegment",
+        "UnclipCommand"
+      ]
+    },
+    "runtime.ts": {
+      "sha256": "74e58c87a783ef0b2cb285ddb9a910e06e8c3c4ae932f37a52d1b0292fcc16ff",
+      "symbols": [
+        "AssetProvider",
+        "Breadcrumb",
+        "DiagLogLevel",
+        "DiagnosticBundle",
+        "DiagnosticEnvelope",
+        "DiagnosticKind",
+        "HostEnvSummary",
+        "InspectorEntry",
+        "LogEntry",
+        "RenderModelConsumer",
+        "TelemetrySink",
+        "TextureHandle"
+      ]
+    }
+  }
+}

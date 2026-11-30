@@ -9,24 +9,9 @@
  * Use an `Rng` from `createRng(seed)` instead. See control-manifest.md.
  */
 
-export interface Rng {
-  /** Raw uniform float in [0, 1). */
-  next(): number;
-  /** Uniform float in [min, max). */
-  float(min: number, max: number): number;
-  /** Uniform integer in [min, max] (inclusive). */
-  int(min: number, max: number): number;
-  /** True with probability `p` (default 0.5). */
-  bool(p?: number): boolean;
-  /** Uniform pick from a non-empty array. Throws on empty input. */
-  pick<T>(items: readonly T[]): T;
-  /** Fisher–Yates shuffle, in place. Returns the same array for chaining. */
-  shuffle<T>(items: T[]): T[];
-  /** Derive an independent, deterministically-seeded child generator. */
-  fork(salt?: string | number): Rng;
-  /** Serialisable state so saves can persist the exact stream position. */
-  readonly state: number;
-}
+import type { Rng } from '../../contracts/primitives';
+
+export type { Rng };
 
 /** 32-bit string hash (FNV-1a). Stable across runs and platforms. */
 export function hashSeed(seed: string | number): number {

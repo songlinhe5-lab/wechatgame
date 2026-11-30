@@ -114,8 +114,8 @@ export function buildBeadsView(
 ): void {
   // UI-41：对局页基础场景（伪震屏 / 底色 / HUD / 棋盘 / 缩放 / 托盘 / 展开 / 道具带 / 扫光 / 连击）
   // 收口在 `view/play-page.ts::drawPlayPage`，层序与拆分前逐字一致。
-  // 缩放条仅 PLAYING 画：相位判断留本门面（已登记偏离），子 View 不比较 phase（守则 §20-3）。
-  drawPlayPage(builder, snap, palette, inks, snap.phase === 'playing');
+  // 缩放条仅 PLAYING 画：由 game 侧投影 `snap.showZoomControl`，视图层不再比较 phase（§20-3）。
+  drawPlayPage(builder, snap, palette, inks, snap.showZoomControl);
   // G6 MAIN 36 枚：结算彩带的「远处」一半，恒在相位面板容器**之下**（§1.6.6 sandwich 的下半）。
   drawConfetti(builder, snap, false);
   // 相位横幅：面板可见时自身早退 ⇒ 落页面层与旧序等价。
@@ -313,7 +313,7 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
 }
 
 function usesFailOverlay(snap: BeadsSnapshot): boolean {
-  return snap.phase === 'game-over' && snap.mode === 'normal';
+  return snap.failOverlayActive;
 }
 
 // ─────────────────────────────────────── sprint settle (ux-spec §3.5 左列)

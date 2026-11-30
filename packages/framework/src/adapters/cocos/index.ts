@@ -12,3 +12,4 @@ export * from './ui-scope-tree.js'; // [UI-60 P1] 容器×段层树内核（无 
 export * from './input-bridge.js';
 export * from './loop-bridge.js';
 export * from './label-pool.js';
+export * from './host-env.js';

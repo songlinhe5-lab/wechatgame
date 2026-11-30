@@ -7,10 +7,20 @@
  */
 
 import { MemoryStorage, type Storage } from '../core/save/storage.js';
+import { ProviderBackedAdService } from '../core/ads/ad-service.js';
 import { computeFps } from '../core/performance/performance.js';
 import { NullAudioBackend, type AudioBackend, type AudioBackendOptions } from '../core/audio/audio.js';
 import type { PlatformInfo } from '../core/game/game.js';
-import { BasePlatform, type FrameHandle, type HapticKind, type ScreenSize } from './platform.js';
+import {
+  resolveBuildEnv,
+  type AdService,
+  type BuildEnv,
+  type CloudPort,
+  type PlatformCapability,
+  type PlatformConfig,
+} from '../core/ports/index.js';
+import { BasePlatform, type AdServiceHooks, type FrameHandle, type HapticKind, type ScreenSize } from './platform.js';
+import { createCloudPortFromConfig } from './cloud/index.js';
 import { MockRewardedAdProvider } from './rewarded-ad.js';
 import { SynthAudioBackend, type SynthContext, type SynthInnerAudio } from './audio-synth.js';
 
@@ -40,7 +50,11 @@ interface GlobalWithDom {
   devicePixelRatio?: number;
   addEventListener?: (type: string, cb: (ev?: unknown) => void, opts?: unknown) => void;
   removeEventListener?: (type: string, cb: (ev?: unknown) => void, opts?: unknown) => void;
-  document?: { visibilityState?: string };
+  document?: {
+    visibilityState?: string;
+    createElement?(tag: string): unknown;
+  };
+  location?: { search?: string };
   AudioContext?: new () => unknown;
   webkitAudioContext?: new () => unknown;
   /** 长音频文件路线用（`AudioVoice.assetFile`）；非浏览器环境可缺。 */
@@ -87,15 +101,22 @@ class DomStorage implements Storage {
 
 export class WebPlatform extends BasePlatform {
   readonly info: PlatformInfo;
+  override readonly buildEnv: BuildEnv;
 
   private readonly _storage: Storage;
+  private readonly _config: PlatformConfig;
 
-  constructor(options: { storage?: Storage } = {}) {
+  constructor(options: { storage?: Storage } & PlatformConfig = {}) {
     super();
+    this._config = options;
     const g = dom();
+    this.buildEnv = resolveBuildEnv(options.buildEnv);
+    const caps = new Set<PlatformCapability>(['rewarded-ad', 'web-audio', 'inner-audio']);
     this.info = {
       name: 'web',
       isMiniGame: false,
+      channel: 'web',
+      capabilities: caps,
       safeAreaTop: 0,
       safeAreaBottom: 0,
       // 浏览器宿主无微信胶囊 ⇒ `null`（「无接口值」），不是 0 / 零矩形。
@@ -113,6 +134,14 @@ export class WebPlatform extends BasePlatform {
 
   createStorage(): Storage {
     return this._storage;
+  }
+
+  override createCloudPort(): CloudPort {
+    return createCloudPortFromConfig(this._config, {
+      channel: 'web',
+      httpPost: (url, body, headers) => this.httpPost(url, body, headers),
+      clock: () => this.wallClock(),
+    });
   }
 
   /**
@@ -202,6 +231,43 @@ export class WebPlatform extends BasePlatform {
     return new MockRewardedAdProvider('complete');
   }
 
+  override createAdService(_hooks?: AdServiceHooks): AdService {
+    return new ProviderBackedAdService(this.createRewardedAdProvider(), true);
+  }
+
+  override getLaunchQuery(): Readonly<Record<string, string>> {
+    const search = dom().location?.search;
+    if (!search || search.length <= 1) return {};
+    const out: Record<string, string> = {};
+    const pairs = search.slice(1).split('&');
+    for (let i = 0; i < pairs.length; i += 1) {
+      const part = pairs[i];
+      if (!part) continue;
+      const eq = part.indexOf('=');
+      if (eq < 0) {
+        out[decodeURIComponent(part)] = '';
+      } else {
+        out[decodeURIComponent(part.slice(0, eq))] = decodeURIComponent(part.slice(eq + 1));
+      }
+    }
+    return out;
+  }
+
+  override createOffscreenCanvas(width: number, height: number): unknown | null {
+    const doc = dom().document;
+    if (typeof doc?.createElement !== 'function') return null;
+    try {
+      const c = doc.createElement('canvas') as { width?: number; height?: number } | null;
+      if (c && width > 0 && height > 0) {
+        c.width = width;
+        c.height = height;
+      }
+      return c;
+    } catch {
+      return null;
+    }
+  }
+
   /**
    * Browser tacticle feedback via `navigator.vibrate` (Web Vibration API).
    * 支持有限（Chrome/Android 上可用；iOS Safari 全禁）。无 API ⇒ 静默 noop。
@@ -221,6 +287,29 @@ export class WebPlatform extends BasePlatform {
       return Promise.reject(new Error('[platform] fetch unavailable (web without global fetch)'));
     }
     return g.fetch(url).then((r) => r.json());
+  }
+
+  httpPost(
+    url: string,
+    body: unknown,
+    headers: Readonly<Record<string, string>> = {},
+  ): Promise<unknown> {
+    const g = globalThis as unknown as {
+      fetch?: (
+        u: string | URL,
+        init?: { method?: string; headers?: Record<string, string>; body?: string },
+      ) => Promise<{ ok?: boolean; status?: number; json(): Promise<unknown> }>;
+    };
+    if (typeof g.fetch !== 'function') {
+      return Promise.reject(new Error('[platform] fetch unavailable (web without global fetch)'));
+    }
+    return g
+      .fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers },
+        body: JSON.stringify(body),
+      })
+      .then((r) => (typeof r.json === 'function' ? r.json() : null));
   }
 
   setPreferredFps(_fps: 30 | 60): void {

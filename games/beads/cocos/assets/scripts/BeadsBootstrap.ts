@@ -16,130 +16,90 @@ import { _decorator, Director, director, Node } from 'cc';
 
 import { Bootstrap } from './framework/adapters/cocos/bindings';
 import type { CocosBlitCarrierLike, CocosClipHostLike } from './framework/adapters/cocos/cocos-renderer';
+import type { EngineHostEnv } from './framework/adapters/cocos/host-env';
+import type { AppPlugin } from './framework/core/diagnostics/types';
 import type { Game } from './framework/core/game/game';
-import { createBeadsShell } from './game/index';
+import type { PlatformConfig } from './framework/core/ports/index';
+import { COPY_TOKENS } from './game/config/copy-tokens';
+import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
 import { installBeadFieldSpike } from './spike/bead-field-host';
 import { maybeInstallCarrierBench } from './spike/carrier-bench';
 
 const { ccclass } = _decorator;
 
-/**
- * 调试读回口（WXG-T-167 预检 / QA `test-cases.md §A4c.3`）：仅读，不写玩法状态。
- *
- * 为何需要：探针与真机调试 Console 只能看到画面，读不到「相机把布局变成了什么」，
- * 于是 **zoom≠1 时点的还是不是那一格**（TC-CAM-DEV-01，P0）无法客观判定。曝光
- * `snapshot` 里的布局标量（渲染与命中同源的那一份）+ 盘面尺寸 + 已填格数后，
- * [B]/[R] 两侧都能算出差值与「这一点到底落子了吗」的客观读数。
- *
- * 开关与现有的 `__WXG_TOUCH_DEBUG` 共用（默认关）⇒ release 路径不对外暴露内部状态；
- * 返回值是**新鲜拷贝的标量**，调用方不得持有活对象（L5：读侧只消费快照）。
- */
-interface WxgDebugGlobal {
-  __WXG_TOUCH_DEBUG?: boolean;
-  __WXG_GAME_DEBUG?: (() => Record<string, string | number> | null) | undefined;
-  __WXG_HIT_DEBUG?: ((x: number, y: number) => { row: number; col: number } | null) | undefined;
-  __WXG_CELL_DEBUG?: ((row: number, col: number) => { x: number; y: number } | null) | undefined;
-  __WXG_GESTURE_DEBUG?: (() => Record<string, string | number | boolean> | null) | undefined;
-}
-
 @ccclass('BeadsBootstrap')
 export class BeadsBootstrap extends Bootstrap {
+  /** 平台配置注入：默认被动/主动分享文案与封面。 */
+  protected createPlatformConfig(): PlatformConfig {
+    return {
+      defaultShare: {
+        title: COPY_TOKENS.share_title,
+        imageUrl: 'share-card.jpg',
+      },
+    };
+  }
+
   /** beads 版式已按动态设计高适配（菜单锚点链 + 对局 HUD `hudDy`）。 */
   protected useDynamicHeight(): boolean {
     return true;
   }
 
+  /** E4：把生产遥测 + 研发调试插件从业务壳外挂到组合根（零入侵 `BeadsShell`）。 */
+  protected createPlugins(game: Game, hostEnv: EngineHostEnv): AppPlugin[] {
+    return createBeadsAppPlugins(game as BeadsShell, {
+      debugAllowed: hostEnv.debugAllowed,
+      httpPost: (url, body, headers) => hostEnv.httpPost(url, body, headers),
+      autoStartMotion: true,
+      motionAutoReportFrames: hostEnv.debugAllowed ? 420 : 0,
+      motionLog: (line): void => {
+        // eslint-disable-next-line no-console
+        console.log(`[MOTION] ${line}`);
+      },
+    });
+  }
+
   protected createGame(): Game {
-    // Shell 组合 play + meta（WXG-T-164 批0）；clock 默认 Date.now，weapp 可用。
+    // Shell 组合 play + meta（WXG-T-164 批0）；clock 默认 Date.now，小游戏可用。
     // 在线导入（WXG-T-179）：开发者工具「编译模式 → 启动参数」传
     //   studio=http://<局域网 IP>:8787  ⇒ 主菜单设置页出现「导入」钮。
-    // 不传 ⇒ 零入口（release 路径不受影响）；微信侧走 wx.request，非微信宿主回退 fetch。
-    const host = globalThis as unknown as {
-      wx?: {
-        getLaunchOptionsSync?: () => { query?: Record<string, string> };
-        request?: (opts: {
-          url: string;
-          success: (res: { data: unknown }) => void;
-          fail: (err: { errMsg?: string }) => void;
-        }) => void;
-      };
-      location?: { search?: string };
-    };
-    const studioBase =
-      host.wx?.getLaunchOptionsSync?.()?.query?.studio ?? host.location?.search?.match(/studio=([^&]+)/)?.[1];
-    // 微信运行时**没有全局 fetch**（实测 `typeof fetch === "undefined"`）⇒ shell 缺省通道会在
-    // 点「导入」时抛 TypeError 被 reject 吃掉（静默失败，WXG-T-179 续修）；有 wx.request 时由宿主注入。
-    const wxReq = host.wx?.request;
+    // 不传 ⇒ 零入口（release 路径不受影响）；由 EngineHostEnv 统一路由到对应平台请求能力。
+    const hostEnv = this.getHostEnv();
+    const launchQuery = hostEnv.getLaunchQuery();
+    const search =
+      typeof (globalThis as { location?: { search?: string } }).location?.search === 'string'
+        ? (globalThis as { location?: { search?: string } }).location!.search!
+        : '';
+    const studioBase = launchQuery.studio ?? search.match(/studio=([^&]+)/)?.[1];
     const shell = createBeadsShell(
       studioBase
         ? {
           studio: {
             baseUrl: decodeURIComponent(studioBase),
-            ...(wxReq
-              ? {
-                get: (url: string): Promise<unknown> =>
-                  new Promise((resolve, reject) =>
-                    wxReq({
-                      url,
-                      success: (res) => resolve(res.data),
-                      fail: (err) => reject(new Error(`wx.request 失败：${err?.errMsg ?? '?'}`)),
-                    }),
-                  ),
-              }
-              : {}),
+            get: (url: string): Promise<unknown> => hostEnv.httpGet(url),
           },
         }
         : {},
     );
-    const g = globalThis as WxgDebugGlobal;
-    g.__WXG_GAME_DEBUG = () => {
-      if (!g.__WXG_TOUCH_DEBUG) return null;
-      const s = shell.play.snapshot;
-      let filled = 0;
-      for (let i = 0; i < s.cells.length; i++) if (s.cells[i]!.state === 'filled') filled++;
-      return {
-        screen: shell.screen,
-        phase: s.phase,
-        levelIndex: s.levelIndex,
-        cols: s.gridCols,
-        rows: s.gridRows,
-        filled,
-        gridLeft: s.gridLeft,
-        gridTop: s.gridTop,
-        gridPitch: s.gridPitch,
-        gridCell: s.gridCell,
-      };
-    };
-    // 命中与格心均**由游戏自己算**（`play.debug*`）——探针不得自推公式（K-042）。
-    g.__WXG_HIT_DEBUG = (x, y) => (g.__WXG_TOUCH_DEBUG ? shell.play.debugHitCell(x, y) : null);
-    g.__WXG_CELL_DEBUG = (row, col) =>
-      g.__WXG_TOUCH_DEBUG ? shell.play.debugCellCenter(row, col) : null;
-    // 拖拽链闸位（手指还在按下时采样）：定位「能缩放不能拖动」到底卡在哪个分支。
-    g.__WXG_GESTURE_DEBUG = () => (g.__WXG_TOUCH_DEBUG ? shell.play.debugGestureState() : null);
-    // ADR-0022 Spike（D4/D5/D7）：仅 `?spike=1` 生效，默认零开销。
-    installBeadFieldSpike();
-    // WXG-T-247 / ADR-0030 S0·S2 三臂载体取证：仅 `?bench=1` 生效，默认零开销。
-    maybeInstallCarrierBench();
+    if (hostEnv.debugAllowed) {
+      // ADR-0022 Spike（D4/D5/D7）：仅 `?spike=1` 且允许调试时生效，release 零挂载。
+      installBeadFieldSpike();
+      // WXG-T-247 / ADR-0030 S0·S2 三臂载体取证：仅 `?bench=1` 且允许调试时生效。
+      maybeInstallCarrierBench();
+    }
     return shell;
   }
 
   /**
    * `[WXG-T-253 / ADR-0030 S5′-1]` blit 载体（甲′ 珠层：按色图集 + `Sprite` 池）。
-   *
-   * 默认**开**（用户 2026-10-05 裁）：`?carrier=off` / 启动参数 `carrier=off`（或 `0`）才不接线
-   * ⇒ 框架走 warn-once skip ⇒ 渲染与矢量臂逐字节相同。打开后珠面由 sprite 提交，
-   * `Graphics` 只留非珠图层。
-   *
-   * ⚠ 形参 `[WXG-T-256 / S5′-3]` = 框架专用的 **BlitLayer** 节点（底图之上、`Graphics` 之下），
-   * ⛔ 不是 GameRoot：直接把图集节点挂到 GameRoot 末尾会让珠层排在 `Graphics`/`Labels` 之后
-   * ⇒ 珠子盖住暂停/结算面板与 scrim（旧残留，已在本单消）。
-   *
-   * ⚠ 第二形参 `[WXG-T-271 / ADR-0031 §6]` = **BlitLayerUI**（`Graphics` 之上）：boss 缩略这类全彩
-   * 静态位图画在 UI 卡底里，挂珠层会被 `Graphics` 底色盖住（产物实测：blit 已发、屏上零像素）。
    */
-  protected createBlitCarrier(layer: Node, uiLayer: Node, clipLayer?: Node): CocosBlitCarrierLike | null {
-    return maybeCreateBeadsBlitCarrier(layer, uiLayer, clipLayer);
+  protected createBlitCarrier(
+    layer: Node,
+    uiLayer: Node,
+    clipLayer?: Node,
+    hostEnv?: EngineHostEnv,
+  ): CocosBlitCarrierLike | null {
+    return maybeCreateBeadsBlitCarrier(layer, uiLayer, clipLayer, hostEnv ?? this.getHostEnv());
   }
 
   protected createMenuClip(parent: Node): { host: CocosClipHostLike; blitLayer: Node } {

@@ -23,6 +23,7 @@
 import { AssetManager, assetManager, Color, Graphics, ImageAsset, Node, Rect, Size, Sprite, SpriteFrame, sys, Texture2D, UIOpacity, UITransform } from 'cc';
 
 import type { CocosBlitCarrierLike, CocosClipHostLike } from '../framework/adapters/cocos/cocos-renderer';
+import type { EngineHostEnv } from '../framework/adapters/cocos/host-env';
 import type { BlitCommand } from '../framework/core/render/render-model';
 import {
     TintSpriteCache,
@@ -59,12 +60,9 @@ let _blitDbgPrevTile = -1;
 let _blitDbgPrevBead = -1;
 const _dbgHost = globalThis as unknown as {
     __BLITDBG?: (on?: boolean) => boolean;
-    wx?: { getLaunchOptionsSync?: () => { query?: Record<string, string> } };
     location?: { search?: string };
 };
-let _dbgWxFlag: string | undefined;
-try { _dbgWxFlag = _dbgHost.wx?.getLaunchOptionsSync?.()?.query?.blitdbg; } catch { /* 宿主未就绪 ⇒ 仅 web/console 开关 */ }
-const _dbgFlag = _dbgWxFlag ?? /[?&]blitdbg=([^&]+)/.exec(_dbgHost.location?.search ?? '')?.[1];
+const _dbgFlag = /[?&]blitdbg=([^&]+)/.exec(_dbgHost.location?.search ?? '')?.[1];
 _blitDbg = _dbgFlag === '1' || _dbgFlag === 'true';
 // [WXG-T-1102] 回显 + 无参查询：真机远程 Console 能自证开关是否生效（默认关时零开销）。
 _dbgHost.__BLITDBG = (on?: boolean): boolean => {
@@ -275,19 +273,19 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
 type AnyObj = Record<string, any>;
 
 /**
- * 离屏 canvas：web = `document.createElement`，微信 = `wx.createCanvas`（无参 = 离屏）。
+ * 离屏 canvas：web = `document.createElement`，小游戏渠道 = `hostEnv.createOffscreenCanvas(w, h)`。
  * 返回 `null` = 本宿主没有 2D 离屏能力 ⇒ 调用方放弃载体（不是放弃珠子：矢量臂照旧）。
  *
  * ⚠ 与丙′ 的 `S0-1` 不是同一风险面：这里只在**预热期**用离屏 canvas 烘一次图集，
  * 不进每帧上传路径（丙′ 挂的正是「每帧整张 canvas 上传」）。
  */
-function createOffscreen(w: number, h: number): TintCanvasLike | null {
+function createOffscreen(w: number, h: number, hostEnv?: EngineHostEnv): TintCanvasLike | null {
     const host = globalThis as AnyObj;
     let c: AnyObj | null = null;
     if (host.document && host.document.createElement) {
         c = host.document.createElement('canvas');
-    } else if (host.wx && host.wx.createCanvas) {
-        c = host.wx.createCanvas();
+    } else if (hostEnv) {
+        c = hostEnv.createOffscreenCanvas(w, h) as AnyObj | null;
     }
     if (!c) return null;
     c.width = w;
@@ -299,14 +297,13 @@ function createOffscreen(w: number, h: number): TintCanvasLike | null {
 
 /**
  * 灰度开关（**默认开**，用户 2026-10-05 裁「默认 carrier=on，需要关闭才用 carrier=off」）：
- * `?carrier=off` / `0`（web）或启动参数同名（wx）才关；`on` / `1` 显式开（旧写法兼容）。
+ * `?carrier=off` / `0`（web）或启动参数同名（小游戏）才关；`on` / `1` 显式开（旧写法兼容）。
  */
-function carrierSwitchOn(): boolean {
+function carrierSwitchOn(hostEnv?: EngineHostEnv): boolean {
     const host = globalThis as unknown as {
         location?: { search?: string };
-        wx?: { getLaunchOptionsSync?: () => { query?: Record<string, string> } };
     };
-    const q = host.wx?.getLaunchOptionsSync?.()?.query?.carrier;
+    const q = hostEnv?.getLaunchQuery().carrier;
     const v = q ?? host.location?.search?.match(/(?:^|[?&])carrier=([^&]*)/)?.[1];
     return v !== 'off' && v !== '0';
 }
@@ -382,9 +379,18 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      *   `[WXG-T-271 / ADR-0031 §6]` 全彩静态位图腿落这里。旧写法两条腿同挂 BlitLayer
      *   ⇒ 选关墙的卡底/槽位矩形由后置的 `Graphics` 画，位图被底色整个盖住（装载全绿但屏上零像素）。
      */
-    constructor(private readonly _layer: Node, private readonly _uiLayer: Node, private readonly _clipLayer: Node | null = null) { }
+    constructor(
+        private readonly _layer: Node,
+        private readonly _uiLayer: Node,
+        private readonly _clipLayer: Node | null = null,
+        private readonly _hostEnv?: EngineHostEnv,
+    ) { }
     /** 裁切期间的 blit 改挂到蒙版下（坐标与 UI 层相同）。 */
     private _clipOn = false;
+
+    private _createOffscreen(w: number, h: number): TintCanvasLike | null {
+        return createOffscreen(w, h, this._hostEnv);
+    }
 
     /**
      * 预热：载**需求集**（`MASK_IDS`，由档位宏派生）的 mask → 建合成缓存 → **成功后**才打开 tint 运行时。
@@ -411,11 +417,11 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             }),
         );
 
-        const canvas = createOffscreen(MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);
+        const canvas = this._createOffscreen(MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);
         if (!canvas) return 0;
         const maskSource = { get: (id: string): object | undefined => this._masks.get(id) };
         this._tintCache = new TintSpriteCache(
-            { createCanvas: (w: number, h: number) => createOffscreen(w, h) as TintCanvasLike },
+            { createCanvas: (w: number, h: number) => this._createOffscreen(w, h) as TintCanvasLike },
             maskSource,
             {
                 // `ImageData` 是宿主能力（真实浏览器 `putImageData` 只收实例、不收裸数组）：
@@ -423,7 +429,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 createImageData: (w: number, h: number): TintImageDataLike => {
                     const Ctor = (globalThis as AnyObj).ImageData;
                     if (Ctor) return new Ctor(w, h);
-                    const c = createOffscreen(w, h) as TintCanvasLike;
+                    const c = this._createOffscreen(w, h) as TintCanvasLike;
                     return (c.getContext('2d') as AnyObj).createImageData(w, h);
                 },
                 // 定稿 mask 已是屏幕朝向（`tint-sprite-cache.ts` §flipY 的 A/B 实测）⇒ 不预镜像。
@@ -797,12 +803,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const image = this._bitmapImages.get(textureId)
             ?? (((tex as unknown as AnyObj).image as AnyObj | null)?.data as object | undefined);
         if (!image || w === 0 || h === 0) return undefined;
-        const read = createOffscreen(w, h);
+        const read = this._createOffscreen(w, h);
         const readCtx = read ? read.getContext('2d') : null;
         if (!read || !readCtx) return undefined;
         readCtx.drawImage(image, 0, 0, w, h);
         const baked = frostPixels(readCtx.getImageData(0, 0, w, h).data, w, h, r, g);
-        const canvas = createOffscreen(baked.width, baked.height);
+        const canvas = this._createOffscreen(baked.width, baked.height);
         const ctx = canvas ? canvas.getContext('2d') : null;
         if (!canvas || !ctx) return undefined;
         const pixels = ctx.getImageData(0, 0, baked.width, baked.height);
@@ -840,7 +846,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const image = this._bitmapImages.get(textureId)
             ?? (((tex as unknown as AnyObj).image as AnyObj | null)?.data as object | undefined);
         if (!image || w === 0 || h === 0) return undefined;
-        const canvas = createOffscreen(w, h);
+        const canvas = this._createOffscreen(w, h);
         const ctx = canvas ? canvas.getContext('2d') : null;
         if (!canvas || !ctx) return undefined;
         ctx.drawImage(image, 0, 0, w, h);
@@ -962,7 +968,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         if (this._atlasTex && this._atlasCtx) return true;
         const w = ATLAS_COLS * MASK_CANONICAL_SIZE;
         const h = ATLAS_ROWS * MASK_CANONICAL_SIZE;
-        const canvas = createOffscreen(w, h) as TintCanvasLike | null;
+        const canvas = this._createOffscreen(w, h) as TintCanvasLike | null;
         const ctx = canvas ? (canvas.getContext('2d') as TintContext2DLike) : null;
         if (!canvas || !ctx) return false;
         const tex = new Texture2D();
@@ -1159,9 +1165,17 @@ export function createShowcaseClip(parent: Node): { host: CocosClipHostLike; bli
  * @param uiLayer `bindings.ts` 的 BlitLayerUI 节点（`Graphics` 之上，静态位图腿专用，[WXG-T-271]）
  * @returns 载体；**任何**前置不满足 ⇒ `null`（= 不注入 = 今日行为）
  */
-export function maybeCreateBeadsBlitCarrier(layer: Node, uiLayer: Node, clipLayer?: Node): CocosBlitCarrierLike | null {
-    if (!carrierSwitchOn()) return null;
-    const carrier = new BeadsBlitCarrier(layer, uiLayer, clipLayer ?? null);
+export function maybeCreateBeadsBlitCarrier(
+    layer: Node,
+    uiLayer: Node,
+    clipLayer?: Node,
+    hostEnv?: EngineHostEnv,
+): CocosBlitCarrierLike | null {
+    const dbgQ = hostEnv?.getLaunchQuery().blitdbg;
+    if (dbgQ === '1' || dbgQ === 'true') _blitDbg = true;
+    else if (dbgQ === '0' || dbgQ === 'false') _blitDbg = false;
+    if (!carrierSwitchOn(hostEnv)) return null;
+    const carrier = new BeadsBlitCarrier(layer, uiLayer, clipLayer ?? null, hostEnv);
     // 预热是异步的；就绪前 tint 运行时不打开 ⇒ 该窗口内游戏仍发矢量命令，载体一条也收不到。
     // [WXG-T-1005] 把 Promise 暴露给 Bootstrap launch，等它 resolve 再 start loop ——
     // 菜单第一帧的 setMenuBitmapResolver 已经注入 ⇒ 招牌/CTA/背景直接走位图。

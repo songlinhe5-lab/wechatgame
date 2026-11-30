@@ -184,4 +184,6 @@ export interface BeadsGameOptions {
      * 缺省（无 shell / 无经济层的独立 `BeadsGame`）⇒ **不设门**，行为逐字不变（后向兼容）。
      */
     readonly ownsSkin?: (skinId: string) => boolean;
+    /** Optional hook invoked after player save mutations persist locally (used for cloud sync). */
+    readonly onSaveWritten?: () => void;
 }

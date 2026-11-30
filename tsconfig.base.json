@@ -18,8 +18,8 @@
     "sourceMap": true,
     "baseUrl": ".",
     "paths": {
-      "@wxg/framework": ["packages/framework/src/index.ts"],
-      "@wxg/framework/*": ["packages/framework/src/*"]
+      "@wxgame/framework": ["packages/framework/src/index.ts"],
+      "@wxgame/framework/*": ["packages/framework/src/*"]
     }
   }
 }

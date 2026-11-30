@@ -6,7 +6,7 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { signinCellLayout } from './signin-content';
 import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry';
@@ -31,13 +31,29 @@ export function inBox(b: Box, x: number, y: number, pad = 0): boolean {
  * ⛔ 不再按导航态分支选缓存（§20-3）。shell 恒存同一个 anchors ⇒ 每帧命中同一对象
  * （`pressed` 引用比对与热路径零分配依赖此身份）。
  */
-const _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
+let _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
+let _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
 /**
  * **变参布局缓存**（仅供 {@link MetaViewVariant} 的 K-6 差分腿使用）。二级 `Map<overlay, Map<rows, layout>>`
  * ⇒ 非默认档也**只算一次**；键为枚举串与 `number` ⇒ 查表**零字符串拼接分配**（每帧路径走默认档一级缓存）。
  * ⛔ 生产链路不传 variant ⇒ 本缓存恒空。
  */
 const _layoutsByRows = new Map<MetaOverlay, Map<number, MetaLayout>>();
+let _cachedDesignH = -1;
+
+function syncDesignHeightCache(): void {
+    const h = liveDesignHeight();
+    if (_cachedDesignH === h) return;
+    _cachedDesignH = h;
+    _overlayPlate = null;
+    _levelDetailPlate = null;
+    _settingsViewportBox = null;
+    _settingsScrollLimit = -1;
+    _settingsScrollLimitNoDebug = -1;
+    _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
+    _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
+    _layoutsByRows.clear();
+}
 
 /**
  * 弹窗纸面板宽高（`signin` / `skins` / `profile` 共用；`settings` 自 v1.9 起改用
@@ -47,14 +63,12 @@ const OVERLAY_W = 600;
 const OVERLAY_H = 720;
 
 /**
- * 弹窗纸面板底板（`signin` / `settings` 同一块）。**首次算定后缓用**：`buildMetaView` 每帧调用
- * ⇒ 每帧新建 Box 属 `control-manifest §2` 热路径分配，就此收敛。
- *
- * `[WXG-T-323]` 中心对齐**手机中心** ⇒ 底缘 = 基准居中 + 逐机位移。位移由 `BeadsShell.init`
- * 在任何面板几何首次构造前写入 ⇒ 缓存首次即拿真值（H 运行期不变，见 `dialogShiftY` 注）。
+ * 弹窗纸面板底板（`signin` / `settings` 同一块）。按当前 `liveDesignHeight()` 缓用（A4）：
+ * `setLiveDesignHeight` 变化时自动失效重建，避免横竖切换或测试切换高度后沿用旧坐标。
  */
 let _overlayPlate: Box | null = null;
 export function overlayPlate(): Box {
+    syncDesignHeightCache();
     if (_overlayPlate === null) {
         _overlayPlate = box(
             (DESIGN_W - OVERLAY_W) / 2,
@@ -72,6 +86,7 @@ export function overlayPlate(): Box {
  */
 let _levelDetailPlate: Box | null = null;
 export function levelDetailPlate(): Box {
+    syncDesignHeightCache();
     if (_levelDetailPlate === null) {
         const p = LEVEL_DETAIL_GEO.plate;
         _levelDetailPlate = box(p.x, DESIGN_H - p.yDown - p.h + dialogShiftY(), p.w, p.h);
@@ -82,17 +97,26 @@ export function levelDetailPlate(): Box {
 /** `[WXG-T-935]` 设置可视窗（缓存）—— 绘制 / 命中 / 拖拽同读一个 Box 身份，热路径零分配。 */
 let _settingsViewportBox: Box | null = null;
 export function settingsViewport(): Box {
+    syncDesignHeightCache();
     if (_settingsViewportBox === null) _settingsViewportBox = settingsContentViewport(levelDetailPlate());
     return _settingsViewportBox;
 }
 
 /** `[WXG-T-935]` 设置最大滚动量（缓存；内容不超窗 ⇒ 0）。 */
 let _settingsScrollLimit = -1;
-export function settingsScrollLimit(): number {
-    if (_settingsScrollLimit < 0) {
-        _settingsScrollLimit = Math.max(0, settingsContentHeight() - settingsViewport().h);
+let _settingsScrollLimitNoDebug = -1;
+export function settingsScrollLimit(includeDebug = true): number {
+    syncDesignHeightCache();
+    if (includeDebug) {
+        if (_settingsScrollLimit < 0) {
+            _settingsScrollLimit = Math.max(0, settingsContentHeight(true) - settingsViewport().h);
+        }
+        return _settingsScrollLimit;
     }
-    return _settingsScrollLimit;
+    if (_settingsScrollLimitNoDebug < 0) {
+        _settingsScrollLimitNoDebug = Math.max(0, settingsContentHeight(false) - settingsViewport().h);
+    }
+    return _settingsScrollLimitNoDebug;
 }
 
 /**
@@ -172,7 +196,7 @@ function signinLayout(): MetaLayout {
     return { buttons, signinCells: cells };
 }
 
-function settingsLayout(): MetaLayout {
+function settingsLayout(includeDebug = true): MetaLayout {
     // `[WXG-T-935]` 设置弹窗复用关卡详情木牌（581×1044）：与详情 / 选关同底板、同位（底缘距屏底 124）。
     const plate = levelDetailPlate();
     // UI-30 / `[WXG-T-935]`：内容块单源（`view/settings-content.ts`）= 11 钮 = 单列 11 行（2026-11-14 Figma cell 列表）
@@ -181,7 +205,7 @@ function settingsLayout(): MetaLayout {
     //   ① 首行上缘 948 < 标题字面下缘 ≈1024 ⇒ 净空 76；
     //   ② 底行下缘 360 > 返回钮上缘 262（plate.y+50+88）⇒ 净空 98，不与「返回」/「在线导入」重叠。
     // 6 行实高 588 < 窗高 662 ⇒ 当前不触发滚动；滚动腿见 `settingsScrollMax`（右侧滚动条已删）。
-    const buttons: MetaButton[] = settingsContentButtons(plate);
+    const buttons: MetaButton[] = settingsContentButtons(plate, includeDebug);
     // 底部「返回」已删（Figma 设置页 2026-11-14）；关闭 = 右上 ✕ / 点木牌外。
     // 在线导入（WXG-T-179 调试入口）：仅宿主配了服务地址时绘制（钮始终可命中，shell 在未启用时空响）。
     buttons.push({
@@ -321,10 +345,10 @@ function infoPageLayout(): MetaLayout {
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
  * （行为与表化前的 `buildLayout` 逐字一致）。
  */
-const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors) => MetaLayout> = {
+const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includeDebug: boolean) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
     signin: () => signinLayout(),
-    settings: () => settingsLayout(),
+    settings: (_rows, _a, includeDebug) => settingsLayout(includeDebug),
     levels: (rows) => levelsLayout(rows),
     skins: () => skinsLayout(),
     'skin-confirm': () => skinConfirmLayout(),
@@ -545,18 +569,21 @@ export function metaLayout(
     overlay: MetaOverlay,
     rows: number = WALL_ROWS,
     anchors?: MenuAnchors,
+    includeDebug = true,
 ): MetaLayout {
+    syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
     const a = anchors ?? DEFAULT_MENU_ANCHORS;
     if (rows === WALL_ROWS) {
-        let byOverlay = _layoutsByAnchors.get(a);
+        const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
+        let byOverlay = cache.get(a);
         if (byOverlay === undefined) {
             byOverlay = new Map<MetaOverlay, MetaLayout>();
-            _layoutsByAnchors.set(a, byOverlay);
+            cache.set(a, byOverlay);
         }
         let layout = byOverlay.get(overlay);
         if (layout === undefined) {
-            layout = LAYOUT_BUILDERS[overlay](rows, a);
+            layout = LAYOUT_BUILDERS[overlay](rows, a, includeDebug);
             byOverlay.set(overlay, layout);
         }
         return layout;
@@ -567,10 +594,10 @@ export function metaLayout(
         byRows = new Map<number, MetaLayout>();
         _layoutsByRows.set(overlay, byRows);
     }
-    const cached = byRows.get(rows);
+    const cached = includeDebug ? byRows.get(rows) : undefined;
     if (cached !== undefined) return cached;
-    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS);
-    byRows.set(rows, layout);
+    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS, includeDebug);
+    if (includeDebug) byRows.set(rows, layout);
     return layout;
 }
 
@@ -596,8 +623,9 @@ export function hitTestMeta(
     y: number,
     anchors?: MenuAnchors,
     settingsScroll = 0,
+    includeDebug = true,
 ): MetaButton | null {
-    const buttons = metaLayout(overlay, WALL_ROWS, anchors).buttons;
+    const buttons = metaLayout(overlay, WALL_ROWS, anchors, includeDebug).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。
     const viewportOf = CONTENT_VIEWPORT[overlay];

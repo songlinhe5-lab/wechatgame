@@ -129,6 +129,12 @@ export function attachAudioCues(
   ];
 }
 
+export interface RewardedAdHandlers {
+  onRewarded: () => void;
+  onDismissed?: () => void;
+  onError?: () => void;
+}
+
 /**
  * 激励广告 / 体力弹窗点火单点：`load(placement)` → `show()`（序即真机契约）。
  * 「宿主无广告位」「已在飞」「相位不符」等**降级 / 闸门判据**由调用方先决（属状态机），
@@ -137,6 +143,37 @@ export function attachAudioCues(
 export function fireRewardedAd(ad: RewardedAdProvider, placement: RewardedAdPlacement): void {
   ad.load(placement);
   ad.show();
+}
+
+/**
+ * 统一激励广告请求入口（A2）：
+ * - 真小游戏宿主（`isMiniGame && capabilities.ads`）走原子化 `AdService.showRewarded(placement)`；
+ * - Node / Web harness 等非小游戏宿主继续走 `services.rewardedAd` 既有事件流以兼容测试替身。
+ */
+export function requestRewardedAd(
+  services: GameServices,
+  placement: RewardedAdPlacement,
+  handlers: RewardedAdHandlers,
+): void {
+  const adService = services.platform.isMiniGame ? services.capabilities?.ads : undefined;
+  if (adService) {
+    void adService.showRewarded(placement).then(
+      (outcome) => {
+        if (outcome.status === 'rewarded') {
+          handlers.onRewarded();
+        } else if (outcome.status === 'skipped') {
+          handlers.onDismissed?.();
+        } else {
+          handlers.onError?.();
+        }
+      },
+      () => {
+        handlers.onError?.();
+      },
+    );
+    return;
+  }
+  fireRewardedAd(services.rewardedAd, placement);
 }
 
 /**
