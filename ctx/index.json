@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "e0e477ba1f859d19069769b60d0b48a4d009fd30990adf79b3992e8ec06dc9cb",
+      "sha256": "a5e55ab7c2bd08fbece8ad8370cfda718adaf30f70e84dfe9427bacbd7a8d1cb",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "8e4bd297074dadb017f3c56a56c8d6105e262089e90a161d44b15b068af08c16",
+      "sha256": "d98e68dde52fc93c15421ba6e3955f5a0ebb8720b61cfd63178a2e0ad168ad87",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 445 行 / 137512 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 445 行 / 137648 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -99650,9 +99650,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 137512,
+      "tokens": 137648,
       "lines": 445,
-      "sha256": "777cd002d78bfae29cdd334d7220b12bf7534565164e546d7e54eee972d66978",
+      "sha256": "28c25de7cb33b65ee6b9c1c91acdce8abd71037a820c1ed63387059b314b25ae",
       "tier": "hot",
       "sections": [
         {
@@ -99660,7 +99660,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 446,
-          "tokens": 137503,
+          "tokens": 137639,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101765,9 +101765,9 @@
     },
     {
       "path": "production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md",
-      "tokens": 5182,
+      "tokens": 5195,
       "lines": 180,
-      "sha256": "5c26ca4f81dee4ead26f4d718600a9b07e739b80ba163c6aab1d7e042ae5e64c",
+      "sha256": "d50c62792a1dc51daf5cc892e848e4ce99f609f0c9e3ea302a0649d46e43983d",
       "tier": "normal",
       "sections": [
         {
@@ -101775,7 +101775,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 181,
-          "tokens": 5157,
+          "tokens": 5171,
           "summary": "日期：2026-10-26",
           "keywords": [
             "TODO",
