@@ -62,5 +62,5 @@ PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
 
 ## 5. 基线噪声（非本单引入）
 
-- `check:arch` 存量 1 条 §3 颜色违规：`games/beads/src/view/meta-menu.ts:220`（`#FFE880`，源自 WXG-T-363）。
+- ~~`check:arch` 存量 1 条 §3 颜色违规：`games/beads/src/view/meta-menu.ts:220`（`#FFE880`，源自 WXG-T-363）~~ **已清理 2026-12-01**：改引现成常量 `BTN_YELLOW_HIGHLIGHT_STROKE`（正本 = `config/wood-palette.ts` 的 `yellowStroke`，经 `view/wood-controls.ts` 导出），零新 hex、不触动色表锁；`check:arch` 全绿。
 - `games/beads` 全量 vitest 存在存量失败（UI-02 金样本 / 色数落档 / S6 核算等），与本单文件无关。

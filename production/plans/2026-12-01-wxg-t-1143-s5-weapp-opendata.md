@@ -195,5 +195,5 @@ export class WeappOpenDataProviderImpl implements WeappOpenDataProvider { /* pos
   - beads：`RankPanel` canvas 宿主发送序列 `render:visible → render:resize → init → rank:query`；`rank-view` canvas 模式只露榜名 + blit；结算总分变化上报总榜 KV；`openRank` 走授权流（拒授权 → `no-auth` + 去设置）；`blit-carrier` 动态纹理注册 + `DYNAMIC_UPLOAD_MS=[0,300,800,1500,2500]` 定时重贴。
   - 构建：`tools/scripts/build-opendata.mjs`（esbuild IIFE 单文件 + patch `game.json.openDataContext`）；`build-cocos.mjs` 产物后置打包。
 - **验证**：framework vitest **690 全绿**（含新增 provider 用例）；beads `opendata` + `rank-panel` **35 用例全绿**；framework/beads typecheck（含 opendata tsconfig）通过；`check:contracts`、`framework:sync:check`、`opendata:protocol:check` 绿；`build-opendata` 脚本级产物验（5.3K IIFE、无框架引用、`game.json.openDataContext='opendata'`）。
-- **基线噪声（非本单引入）**：`check:arch` 存量 1 条 §3 违规（`games/beads/src/view/meta-menu.ts:220` 的 `#FFE880`，源自 WXG-T-363）；beads 全量 vitest 存在存量失败（UI-02 金样本 / 色数落档 / S6 核算），与本单无关。
+- **基线噪声（非本单引入）**：~~`check:arch` 存量 1 条 §3 违规（`meta-menu.ts:220` 的 `#FFE880`，源自 WXG-T-363）~~ **已清理 2026-12-01**（改引现成 `BTN_YELLOW_HIGHLIGHT_STROKE`，零新 hex，`check:arch` 全绿）；beads 全量 vitest 存在存量失败（UI-02 金样本 / 色数落档 / S6 核算），与本单无关。
 - **未做（真机 / 完整构建）**：R1 授权流、R2 纹理方向与定时重贴、R3 空榜/版本不匹配文案、R4 自己行高亮 —— **均未真机验证**；完整 `build:cocos` 产物需 Cocos 编辑器，未跑。

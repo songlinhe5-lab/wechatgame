@@ -103172,9 +103172,9 @@
     },
     {
       "path": "production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md",
-      "tokens": 4379,
+      "tokens": 4405,
       "lines": 199,
-      "sha256": "a22f4c792dc9a7d49965f6d383f83733bd70a8f2c3f3a6ce4dbc55ec58113352",
+      "sha256": "29c53fdd3d8bf34c765efd3f2f5bed016f77e233995df6237f93b222a0acdee7",
       "tier": "normal",
       "sections": [
         {
@@ -103182,7 +103182,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 200,
-          "tokens": 4346,
+          "tokens": 4372,
           "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
           "keywords": [
             "WXG",
@@ -103398,7 +103398,7 @@
           "level": 2,
           "startLine": 190,
           "endLine": 200,
-          "tokens": 546,
+          "tokens": 573,
           "summary": "S-5a 已落 363d3486：driver.createOpenDataProvider?、WeappOpenDat",
           "keywords": [
             "d3486",
@@ -106637,9 +106637,9 @@
     },
     {
       "path": "production/qa/beads/evidence/wxg-t-1143-opendata-s5.md",
-      "tokens": 1276,
+      "tokens": 1342,
       "lines": 66,
-      "sha256": "7865b059775cf1173455a9102036e9cb6a86489c9c7cbfbe240e0f8dbc438263",
+      "sha256": "0aa5cf8b051b53f2017053d141cd040ce41b3318e1a647b810fe7bc2779ddc6f",
       "tier": "normal",
       "sections": [
         {
@@ -106647,7 +106647,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 67,
-          "tokens": 1250,
+          "tokens": 1315,
           "summary": "证据等级：[N] = Node 单测；[B] = 构建产物；[R] = 真机。",
           "keywords": [
             "WXG",
@@ -106720,8 +106720,8 @@
           "level": 2,
           "startLine": 63,
           "endLine": 67,
-          "tokens": 74,
-          "summary": "check:arch 存量 1 条 §3 颜色违规：games/beads/src/view/meta-menu.ts:",
+          "tokens": 140,
+          "summary": "~~check:arch 存量 1 条 §3 颜色违规：games/beads/src/view/meta-menu.t",
           "keywords": [
             "§3",
             "check",

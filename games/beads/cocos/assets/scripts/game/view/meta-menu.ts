@@ -11,6 +11,7 @@ import { plateFade } from '../config/menu-carousel';
 import { type RenderModelBuilder } from '../../framework/index';
 import { type BeadsPalette } from './palette';
 import { drawBeadText, drawShowcaseFace } from './menu-signage';
+import { BTN_YELLOW_HIGHLIGHT_STROKE } from './wood-controls';
 import { drawGear } from './play-page';
 import { type BeadsLevelRaw } from '../config/levels-data';
 import { UI_FONT } from './ui-theme';
@@ -217,7 +218,7 @@ function drawArrow(
     const r = Math.min(b.w, b.h) * 0.44;
     if (pressed) {
         // 程序化高亮外圈（绕圆周外缘，Cocos Graphics 层可见）
-        builder.circle(cx, cy, r + 3, { stroke: '#FFE880', lineWidth: 5, alpha: 0.9 });
+        builder.circle(cx, cy, r + 3, { stroke: BTN_YELLOW_HIGHLIGHT_STROKE, lineWidth: 5, alpha: 0.9 });
     }
     if (menuBitmapReady(MENU_TEXTURES.arrowBg)) {
         builder.blit(MENU_TEXTURES.arrowBg, b.x, b.y + dy, b.w, b.h, pressed ? { alpha: 0.86 } : undefined);
