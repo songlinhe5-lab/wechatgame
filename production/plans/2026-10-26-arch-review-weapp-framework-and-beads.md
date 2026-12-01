@@ -16,7 +16,7 @@
 | TODO-5 内存告警 | ✅ 已落地 | WXG-T-409 `fd7f9ec6`；`onMemoryWarning` → LRU 收缩 |
 | TODO-6 HTTP | ✅ 已落地 | WXG-T-411 `d3520761`；`wx.request` |
 | TODO-7 帧率档 | ✅ 已落地 | WXG-T-414 `3bae99b1`；`setPreferredFramesPerSecond` + `getPerformance` |
-| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4·S-5 未开工 | ADR-0035；`core/opendata/` + 面板占位已并 `develop` |
+| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4·S-5 已出施工单（未落码） | ADR-0035；施工单 WXG-T-1144（S-4）/ WXG-T-1143（S-5）；一期只上总榜 |
 | TODO-9 `beads-game.ts` 瘦身 | ✅ 已判定收尾 | T-1142 快照投影下沉 `snapshot-projection.ts`；判定不再续拆（现 3783 行） |
 | TODO-10 `tuning.ts` 拆分 | ✅ 已完成 | `config/tuning/` 分域文件 + `tuning.ts` 仅 30 行 barrel |
 | TODO-11 菜单投影下沉 | 🟡 部分完成 | T-1142 arc/wall 归约下沉 `menu-projection.ts`；`_metaViewData` / 门票缓存 / `_refreshArcGate` view 写入仍留壳 |
@@ -96,7 +96,7 @@
 ### TODO-8 开放数据域（好友榜）——先挂 backlog
 - **证据**：无 `getOpenDataContext`。架构影响大（主域/子域 postMessage 协议 + 渲染层预留），非独立小改。
 - **建议**：不排期，立项时单开 ADR。**规模**：L。
-- **进展（2026-10-26 · WXG-T-418）**：已单开 [ADR-0035](../../docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md)（Proposed）。结论 = **好友榜零后端**（微信托管云存储 `setUserCloudStorage` + 子域 `getFriendCloudStorage`，需 `scope.WxFriendInteraction` 授权）；**仅全服/赛季/运营榜才需后端**，触发条件见该 ADR §6。**Q1/Q2/Q3 已拍板（2026-10-26）**：Q1 = **B 品质分榜；口径 = 榜页唯一总榜 + 分关排名下放结算面板上下文入口**（用户同日追裁「分关太多，用户是否真的关注每一关的排名」⇒ 9 个分关榜不进榜页，只在刚打完该关时从结算面板看「好友这关第 N」；WXG-T-423）；冲刺榜 = **二期需求**（同日追裁「冲刺模式作为二期需求，先上普通模式」，登 WXG-T-422）；总星数硬顶并列已否决，Q2 = 首开榜弹授权（拒绝走空态 + `wx.openSetting` 回流），Q3 = 协议采纳 ADR §3.1（version 握手 + theme 下发 + 不回传明细）。**S-1 前置三件**（ADR §3.2.1）：① 存档 `settleBestByUid`（save v5→v6）② 结算面板加一行「品质分 N · 最佳 M」（落位已定 = 面板顶部得分条，共享 `PANEL_SIZE` 冻结）——**① ② 已落码（WXG-T-421）**；③ 榜单说明文案（公式 + 同关历史最佳）待 S-4。**纠错**：冲刺模式**已落码**且 `sprintBestScore` 已存 save v5。仅 **Q4**（渲染推荐 R2）待拍。**后记（2026-10-26）**：Q4 已拍 = **R2**（面板打开贴一次 + `rank:ready` / `rank:refresh` 重贴；`render:visible=false` 停帧；⛔ 不挂每帧 blit；WXG-T-424）⇒ 四项决策全部收口；**S-1/S-2/S-3 已完工并入 `develop`（`43b9a85c` / `ce5363ad` / `f3726ef2`），下一步 = S-4（`opendata/` 子域骨架）**。
+- **进展（2026-10-26 · WXG-T-418）**：已单开 [ADR-0035](../../docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md)（Proposed）。结论 = **好友榜零后端**（微信托管云存储 `setUserCloudStorage` + 子域 `getFriendCloudStorage`，需 `scope.WxFriendInteraction` 授权）；**仅全服/赛季/运营榜才需后端**，触发条件见该 ADR §6。**Q1/Q2/Q3 已拍板（2026-10-26）**：Q1 = **B 品质分榜；口径 = 榜页唯一总榜 + 分关排名下放结算面板上下文入口**（用户同日追裁「分关太多，用户是否真的关注每一关的排名」⇒ 9 个分关榜不进榜页，只在刚打完该关时从结算面板看「好友这关第 N」；WXG-T-423）；冲刺榜 = **二期需求**（同日追裁「冲刺模式作为二期需求，先上普通模式」，登 WXG-T-422）；总星数硬顶并列已否决，Q2 = 首开榜弹授权（拒绝走空态 + `wx.openSetting` 回流），Q3 = 协议采纳 ADR §3.1（version 握手 + theme 下发 + 不回传明细）。**S-1 前置三件**（ADR §3.2.1）：① 存档 `settleBestByUid`（save v5→v6）② 结算面板加一行「品质分 N · 最佳 M」（落位已定 = 面板顶部得分条，共享 `PANEL_SIZE` 冻结）——**① ② 已落码（WXG-T-421）**；③ 榜单说明文案（公式 + 同关历史最佳）待 S-4。**纠错**：冲刺模式**已落码**且 `sprintBestScore` 已存 save v5。仅 **Q4**（渲染推荐 R2）待拍。**后记（2026-10-26）**：Q4 已拍 = **R2**（面板打开贴一次 + `rank:ready` / `rank:refresh` 重贴；`render:visible=false` 停帧；⛔ 不挂每帧 blit；WXG-T-424）⇒ 四项决策全部收口；**S-1/S-2/S-3 已完工并入 `develop`（`43b9a85c` / `ce5363ad` / `f3726ef2`），下一步 = S-4（`opendata/` 子域骨架）**。**2026-12-01 规划收口**：施工单 WXG-T-1144（S-4，一期只读总榜 KV）/ WXG-T-1143（S-5，总榜上报 + 定时重贴纹理）；官方补充实测：通信单向（子域→主域无通道）、每人 128 KV / 单项 1KB ⇒ 总榜存单键 `beads_settle_total`；分关榜入口已由 WXG-T-509 删除，一期不做。
 
 ---
 

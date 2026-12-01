@@ -14329,3 +14329,25 @@ tick 18.1  引 3.5  空 16.4 ms
 **未做**：TODO-9 不再继续 —— 快照投影已由 WXG-T-420 T6 拆至 `beads-game/snapshot-projection.ts`；`_boot` 静态校验仅 6 行，`_setupLevel` 强依赖 25+ 私有成员，再拆需大宿主接口，收益低。
 
 **验证**：`games/beads` typecheck 仅存量 3 条（`tests/bead-style-settings.test.ts` 未用变量）；`vitest` arc-* / menu-* / `beads-shell.test.ts` 共 10 文件 112 用例全绿。
+
+## WXG-T-1143
+
+**S-5 weapp 开放数据域真实现（施工单已出，待开工）**
+
+**范围**：driver 层补 `createOpenDataProvider?` + weapp `postMessage` 通道与 `sharedCanvas` 暴露；结算帧上报总榜；授权降级；纹理定时重贴；esbuild 打包 + 产物 `game.json.openDataContext` patch。施工单 = `production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md`。
+
+**关键修正（2026-12-01 官方文档实测）**：① 开放数据域通信单向，主域收不到子域消息 ⇒ `OpenDataToHost` 仅 Mock/harness；② 每人最多 128 个 KV、单项 key+value ≤1KB ⇒ 一期只存单键 `beads_settle_total`，逐关 KV 暂缓；③ 纹理触发改「面板可见期定时重贴 5 次」（0/300/800/1500/2500ms），关闭即停。
+
+**分片**：S-5a = driver 通道 / 能力 / provider（Node 可验）；S-5b = 上报 / 授权 / 纹理 / 构建（真机面）。
+
+**状态**：📋 待开工（2026-12-01 出单）；真机项一律标「未真机验证」。
+
+## WXG-T-1144
+
+**S-4 开放数据域子域骨架（施工单已出，待开工）**
+
+**范围**：`games/beads/opendata/` 独立 tsconfig + 构建期生成的协议副本 + 纯函数 `rank-data/layout/render` + `wx.onMessage` 入口；测试放 `games/beads/tests/opendata/`。一期只读 `beads_settle_total`；分关榜不做。施工单 = `production/plans/2026-12-01-wxg-t-1144-s4-opendata-subdomain.md`。
+
+**连带**：`check-architecture.mjs` 增 opendata 禁区检查；根脚本 `opendata:protocol:check` 守生成物漂移；③ 榜单说明行由主域 `RANK_RULE_LINES` 已满足（子域不画说明、不加 theme 文案字段）。
+
+**状态**：📋 待开工（2026-12-01 出单）。

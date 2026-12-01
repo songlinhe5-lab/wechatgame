@@ -95,7 +95,7 @@ type HostToOpenData =
   | { type: 'render:resize'; width: number; height: number; dpr: number }
   | { type: 'render:visible'; visible: boolean };   // 面板开合 ⇒ 子域可停帧（省电）
 
-// 子域 → 主域（只回状态，不回传成绩明细，隐私面最小）
+// 子域 → 主域（⚠ 2026-12-01 修正：官方通信单向，主域收不到以下消息；该类型仅 Mock/harness 用）
 type OpenDataToHost =
   | { type: 'ready'; version: 1 }                    // 握手回执，版本不符主域走降级
   | { type: 'rank:ready'; board: RankBoard; count: number }
@@ -120,6 +120,7 @@ type OpenDataTheme = {
 2. **`theme` 随 `init` 下发**：子域**不能** import `src/view/palette.ts`（W3），颜色/字号只能靠消息传，否则美术双轨必然跑偏（§4.2）。
 3. **`render:visible`**：面板不开时子域停 `requestAnimationFrame`，否则白烧帧与电。
 4. **不回传明细**：好友昵称/头像/分数一律不过界，主域只拿「有没有数据、几条」⇒ 隐私面最小，也避免主域二次真源。
+5. **通信单向（2026-12-01 按官方文档修正）**：仅主域 `postMessage` → 子域 `wx.onMessage`；**主域无法接收子域消息**（[官方文档](https://developers.weixin.qq.com/minigame/dev/guide/open-ability/opendata/basic.html)）。⇒ 第 4 条的 `OpenDataToHost` 在 weapp **不可达**，只能作为 Mock/harness 缝；真机上「是否画完 / 空态」由子域自绘，授权由主域 `wx.getSetting` 判定，纹理改为可见期定时重贴（§3.3 修正）。
 
 **「我在榜上高亮」怎么定**：⛔ 不用 `viewerUid`——主域无后端拿不到 openid（`wx.login` 只给 code）。子域内用 `wx.getUserInfo()` 的昵称+头像与好友条目匹配即可（同 `wx.getFriendCloudStorage` 返回项自带 nickname/avatarUrl）。
 
@@ -149,7 +150,7 @@ SETTLE_SCORE = stars×1000 + round(ratio×1000) − powerupsUsed×50 + (未用�
 |---|---|---|---|
 | ① | **存档新增字段** | `settleBestByUid: Record<string, number>`（逐关历史最佳品质分，键 = 关卡身份 token，与 `starsByLevel` 同族）；存档 **v5 → v6**，旧档默认 `{}`；通关帧 `Math.max` 写入并持久化 | ✅ **已落码（WXG-T-421）**：`save-schema.ts` v6 + `migrateV5ToV6`；**稀疏账**（0 = 无记录）；`SETTLE_SCORE_MAX` 派生的钳制上界；`beads-game.ts` 通关帧 `Math.max` + `_persistProgress` 落盘 |
 | ② | **结算面板加一行** | 普通关 `LEVEL_CLEAR` 面板显示「品质分 N · 最佳 M」。⚠️ `PANEL_SIZE` = 560×480 为 `ux-spec §3.4` 冻结且被结算/失败/通关面板共用 ⇒ **落位需 UI 拍板**（新增行会挤压既有 5 行；候选：面板仅结算加高 / 并入发豆行 / 用面板顶部留白），⛔ 不擅自改共享 `PANEL_SIZE` | ✅ **已落码（WXG-T-421）**：落位 = **面板顶部得分条**（缎带上方空带 `clear-panel.ts::qualityY`），`PANEL_SIZE` 零改动、既有六行零挤压；串 = `品质分 N`，历史更高时附 ` · 最佳 M`；`ux-spec §3.4` v1.27；金样本 `clear` 态 620 → 621 |
-| ③ | **说明榜单上的数值** | 榜页（总榜）顶部固定说明行：「品质分 = 星级×1000 + 剩余时间×1000 − 道具×50 + 未扩容200（满分 4200）」+ 副行「Σ 各关历史最佳」；结算面板上下文小榜副行「本关历史最佳」。文案随协议 `theme` 下发（子域不 import 主域文案），主域结算页用同一句 → 玩家在榜上看到的数字**能在结算页对上** | ⏳ **待 S-4 子域 UI 落码**（文案口径已定；主域结算页 `品质分 N` 与两处榜值同源 = `settleBestByUid`） |
+| ③ | **说明榜单上的数值** | 榜页（总榜）顶部固定说明行：「品质分 = 星级×1000 + 剩余时间×1000 − 道具×50 + 未扩容200（满分 4200）」+ 副行「Σ 各关历史最佳」；结算面板上下文小榜副行「本关历史最佳」。⚙ **2026-12-01 修正：文案由主域绘制，⛔ 不随 `theme` 下发**——`OpenDataTheme` 是冻结契约且无文案字段，加字段即改 L0；子域只画好友行。主域 `RANK_RULE_LINES` 三行已落码（`rank-view.ts`），与结算页同源 = `settleBestByUid` | ✅ **已满足（主域三行已画）**；分关副行「本关历史最佳」随分关榜暂缓（WXG-T-509 已删入口） |
 
 **候选就绪度（保留，供回溯）**：
 
@@ -166,10 +167,10 @@ SETTLE_SCORE = stars×1000 + round(ratio×1000) − powerupsUsed×50 + (未用�
 | 路 | 做法 | 风险 |
 |---|---|---|
 | R1 | 主域把 `sharedCanvas` 每帧贴成纹理（WebGL `texImage2D`） | 每帧上传有带宽成本；Cocos 侧需自管 `Texture2D`（ADR-0030 已有 blit 载体经验可复用） |
-| R2 | 只在面板打开时贴一次 + 变更时重贴 | 省带宽；需 `rank:ready` 触发重贴（协议已留） | ✅ **已拍板（Q4，2026-10-26）** |
+| R2 | 面板可见期定时重贴（0/300/800/1500/2500ms） | 省带宽；⚠ 官方无反向通道，`rank:ready` 在真机不可达，不能拿它触发 | ✅ **Q4 拍板 R2；2026-12-01 触发方式修正为定时重贴** |
 | R3 | 子域 `requestAnimationFrame` 自绘，主域**不**中转，直接把子域 canvas 作为独立 DOM canvas 覆盖层 | **不可行**：小游戏无 DOM 覆盖层 |
 
-⇒ **拍板 = R2**（2026-10-26）：面板打开贴一次 + `rank:ready` / `rank:refresh` 时重贴，`render:visible=false` 时子域停帧；成本最低且与 §3.1 协议天然契合。落码时主域只在**收到 `rank:ready` 后**上传一次纹理（⛔ 不挂每帧 blit），纹理尺寸随 `render:resize` 更新。
+⇒ **拍板 = R2**（2026-10-26）。⚙ **2026-12-01 修正**：官方通信单向，`rank:ready` 在真机不可达 ⇒ 触发改为**面板可见期定时重贴 5 次**（0/300/800/1500/2500ms），关闭即停；纹理尺寸随 `render:resize` 更新；⛔ 不挂每帧 blit（落码单 WXG-T-1143）。
 
 ### 3.4 授权与降级路径（**Q2 已拍板 2026-10-26：首次打开榜单时弹**）
 
@@ -186,9 +187,9 @@ SETTLE_SCORE = stars×1000 + round(ratio×1000) − powerupsUsed×50 + (未用�
 |---|---|
 | 1 | 榜单入口常驻（结算面板「炫耀一下」旁 / 主菜单），未授权时**不**弹任何东西 |
 | 2 | 玩家点击 → 面板先出**说明页**（「好友榜需要读取同玩好友成绩」）→ 按钮触发 `wx.authorize({scope:'scope.WxFriendInteraction'})` |
-| 3 | 授权通过 → `postMessage({type:'rank:query'})` → 子域读数据画榜 → `rank:ready` 贴纹理 |
+| 3 | 授权通过 → `postMessage({type:'init'})` + `postMessage({type:'rank:query'})` → 子域读数据画榜；主域按定时重贴纹理（真机无 `rank:ready`） |
 | 4 | 授权拒绝 → 面板显示**空态**「未授权，无法显示好友榜」+「去设置开启」按钮（`wx.openSetting()` 回流）；本次会话**不再弹** |
-| 5 | 好友数据为空（新号 / 好友未玩过）→ 空态「还没有好友上榜，去邀请一位」，不报错（协议 `rank:error: empty`） |
+| 5 | 好友数据为空（新号 / 好友未玩过）→ 子域自画空态「还没有好友上榜，去邀请一位」；真机无反向通道，主域收不到 `rank:error` |
 | 6 | 面板再次打开 → 不缓存授权结果断言，每次进入重查 `wx.getSetting` 的 `scope.WxFriendInteraction` 真值 |
 
 ## 4. 后果（Consequences）
@@ -226,12 +227,12 @@ SETTLE_SCORE = stars×1000 + round(ratio×1000) − powerupsUsed×50 + (未用�
 | S-1 | `core/opendata/`：协议判别联合 + `NoopOpenDataProvider` + `MockOpenDataProvider`（harness 可跑）；施工单 = **WXG-T-426**（[S-1 施工单](../../../production/plans/2026-10-26-wxg-t-426-s1-opendata-protocol.md)）；**✅ 已完工（commit `43b9a85c`，14 例纯 Node 单测）** | ✅ 纯 Node 单测 |
 | S-2 | `Platform.createOpenDataProvider?()` + `GameServices.openData?` 透传；施工单 = **WXG-T-430**（`ce5363ad`）：`Platform` 新增可选工厂 + `BasePlatform` 默认 `NoopOpenDataProvider`、`GameServices.openData?` 由 `App` 接线、`dispose` 销毁；**✅ 已完工（6 例单测）** | ✅ 单测 |
 | S-3 | beads 榜单面板占位（路由 + 空态文案 + 未授权态）；施工单 = **WXG-T-432**（[S-3 施工单](../../../production/plans/2026-10-26-wxg-t-432-s3-rank-panel.md)）：`systems/rank-panel.ts` 七态状态机 + `view/rank-view.ts`（复用 `drawModalFrame`）+ 结算「好友这关榜」上下文入口（`settle`）+ 主菜单「好友榜」入口（`settle-total`）；**✅ 已完工（commit `f3726ef2` + 布局修正 `c8af2dc9`，10 例单测 + harness 验收见 `production/qa/beads/evidence/wxg-t-432-rank-panel.md`）**；⚠ 无真实子域时（三宿主默认 Noop Provider）面板停在 `loading`，`unsupported` 仅当服务未注入 ⇒ S-5 接真 Provider 后消失 | ✅ harness 截图 |
-| S-4 | `opendata/` 子域骨架（独立 tsconfig，`onMessage` 收协议，Mock 数据自绘） | ✅ 子域单测（纯函数化排序/布局） |
-| S-5 | weapp 真实现：`getOpenDataContext` + `setUserCloudStorage` + `sharedCanvas` 纹理贴图 + 授权引导 | ❌ **仅真机**（EP-10） |
+| S-4 | `opendata/` 子域骨架（独立 tsconfig，`onMessage` 收协议，一期只读总榜 KV）；施工单 = **WXG-T-1144**（[S-4 施工单](../../../production/plans/2026-12-01-wxg-t-1144-s4-opendata-subdomain.md)）；📋 **待开工（2026-12-01）** | ✅ 子域单测（纯函数化排序/布局） |
+| S-5 | weapp 真实现：`getOpenDataContext` + 总榜 `setUserCloudStorage` + `sharedCanvas` 定时重贴 + 授权引导；施工单 = **WXG-T-1143**（[S-5 施工单](../../../production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md)）；📋 **待开工（2026-12-01）** | ❌ **仅真机**（EP-10） |
 
-**上报点（Q1=B 落地口径）**：普通关**通关结算帧**写一次 `wx.setUserCloudStorage({ KVDataList: [{ key: 'beads_settle', value: JSON.stringify({ v: 1, best: settleBestByUid }) }] })`。逐关最佳打包进**一个** KV（现池关数 × ~12 字节，远低于 1KB / 128 KV 上限）⇒ 子域按 `key = 关卡 uid` 取字段排序；失败静默（不阻断结算）。
+**上报点（2026-12-01 收口：一期只上总榜）**：普通关**通关结算帧**，若 Σ 各关历史最佳（`settleBestByUid` 求和）变化，调一次 `submitRankScore('settle-total','',total)` → weapp 写 `wx.setUserCloudStorage({ KVDataList: [{ key: 'beads_settle_total', value: String(total) }] })`。单键单值，远低于「每人 128 个 KV / 单项 key+value ≤1KB」限制（[官方限制](https://developers.weixin.qq.com/minigame/dev/api/open-api/data/wx.setUserCloudStorage.html)）；失败静默（不阻断结算）。⛔ 一期不写逐关 KV——现池 207 关会超 128 键上限；分关榜入口恢复时另开单定分块编码。
 
-**总榜（`settle-total`）不另存**：子域对同一 KV 的 `settleBestByUid` 各字段求和得到 Σ（未通关关 = 0）⇒ 零额外 KV、零额外上报。冲刺榜 `beads_sprint_best` **二期再补**（用户 2026-10-26 裁定；前置 = 冲刺入口复建，WXG-T-422）。
+**总榜直接存 `beads_settle_total`**（不再由子域求和）：子域只读这一个 KV 排序。冲刺榜 `beads_sprint_best` **二期再补**（用户 2026-10-26 裁定；前置 = 冲刺入口复建，WXG-T-422）。
 
 ### 5.3 验证纪律
 
@@ -257,10 +258,11 @@ SETTLE_SCORE = stars×1000 + round(ratio×1000) − powerupsUsed×50 + (未用�
 | Q1 | 榜单指标 | 文策渊 | ✅ **已拍板 2026-10-26：B = 品质分榜；口径 = 榜页唯一总榜（Σ 各关历史最佳）+ 分关排名下放结算面板上下文入口**（同日追裁「分关太多，用户不关注每关排名」；总星数已否决；WXG-T-423）。**冲刺榜 = 二期需求**（同日追裁「先上普通模式」⇒ 一期不排；WXG-T-422）。S-1 前置三件 ①② 已落码（WXG-T-421）、③ 随 S-4，见 §3.2.1 |
 | Q2 | 授权时机 | 产品 + 工程 | ✅ **已拍板 2026-10-26：首次打开榜单时弹**（通关后不弹；拒绝后空态 + `wx.openSetting` 回流，详见 §3.4） |
 | Q3 | 协议形状是否采纳 §3.1 | 工程 | ✅ **已拍板 2026-10-26：采纳**（单向 + `version` 握手 + `theme` 下发 + `render:visible`；不回传明细） |
-| Q4 | 渲染预留选 R1 / R2 / R3 | 工程 | ✅ **已拍板 2026-10-26：R2**（面板打开贴一次 + `rank:ready` / `rank:refresh` 重贴；`render:visible=false` 停帧；⛔ 不挂每帧 blit） |
+| Q4 | 渲染预留选 R1 / R2 / R3 | 工程 | ✅ **已拍板 2026-10-26：R2**；⚙ 2026-12-01 修正触发方式：官方无反向通道 ⇒ 面板可见期**定时重贴 5 次**（0/300/800/1500/2500ms），关闭即停（见 §3.3） |
 
 ## 8. 与提案批次的衔接
 
 - 架构评审 P1 批次（TODO-3~7）已全部落地：WXG-T-405 / 408 / 410 / 411 / 414。
 - TODO-8 由「backlog」升级为**本 ADR（Proposed）**：结论 = **好友榜零后端**，本里程碑不写后端。
 - 后续：Q1=B（**榜页唯一总榜 + 分关下放结算面板**，WXG-T-423）已定 + Q2/Q3/Q4 **全部已拍**（Q4 = R2，WXG-T-424）+ §3.2.1 ① ② **已落码**（WXG-T-421：save v6 / 结算面板品质分行）→ **S-1 已完工 = WXG-T-426**（`core/opendata` 协议 + Noop/Mock Provider，commit `43b9a85c`）→ **S-2 已完工 = WXG-T-430**（`Platform.createOpenDataProvider?()` + `GameServices.openData?` 透传 + `dispose` 销毁，commit `ce5363ad`，三宿主默认 Noop）→ **S-3 已完工 = WXG-T-432**（榜单面板七态 + 主菜单「好友榜」入口 + 结算「好友这关榜」上下文入口，commit `f3726ef2` / 布局修正 `c8af2dc9` / 金样本 `02015845`；harness 验收见 `production/qa/beads/evidence/wxg-t-432-rank-panel.md`）→ 下一步 **S-4**（`opendata/` 子域骨架 + ③ 榜单说明行）→ R2 纹理通道随 **S-5**（真机面）落 → 按 §5.3 验证纪律推进。**二期**（不在一期范围）= 冲刺模式恢复 + 冲刺榜（WXG-T-422）。
+- **2026-12-01 规划收口**：用户拍板一期**只上总榜**（分关榜入口已由 WXG-T-509 删除）+ 好友行**定时重贴 5 次**；出施工单 **WXG-T-1144（S-4）/ WXG-T-1143（S-5）**。官方文档两项实测修正已落本 ADR：① 通信单向（`OpenDataToHost` 仅 Mock/harness）；② 每人 128 KV / 单项 1KB 限制 ⇒ 总榜改存单键 `beads_settle_total`，逐关 KV 暂缓。
