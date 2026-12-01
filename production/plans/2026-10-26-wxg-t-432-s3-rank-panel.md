@@ -1,7 +1,7 @@
 # WXG-T-432 · S-3 施工单：榜单面板占位 + 结算面板「好友这关榜」上下文入口
 
 - **上位**：`docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` §3.1 协议 / §3.2 Q1=B（榜页唯一总榜 `settle-total`；分关榜 `settle` 只作结算面板上下文入口）/ §3.4 授权流程 / §5.2 **S-3**
-- **状态**：✅ **已批准**（2026-10-26）。⚠ 任务号原拟 431，但 431 已被「§3.6 v1.95 道具落码批」占用（`f2c115a0` / `a53e52a3`，已在 origin）⇒ 本单按 TASKS 头注机械改用 **432**，施工内容不变。
+- **状态**：✅ **已完工并合入 `develop`**（2026-10-26 批准并完工）。commit：主体 `f3726ef2` / 布局修正 `c8af2dc9` / 金样本重抓 `02015845` / ADR 回填 `43a38039`；10 例单测 + harness 验收见 `production/qa/beads/evidence/wxg-t-432-rank-panel.md`。⚠ 任务号原拟 431，但 431 已被「§3.6 v1.95 道具落码批」占用（`f2c115a0` / `a53e52a3`，已在 origin）⇒ 本单按 TASKS 头注机械改用 **432**，施工内容不变。
 - **前序**：S-1 `43b9a85c`（WXG-T-426，core 协议 + Noop/Mock）；S-2 `ce5363ad`（WXG-T-430，`Platform.createOpenDataProvider?()` + `GameServices.openData?` + `App.dispose`）
 - **目标**：在两处入口（主菜单 + 结算面板）挂出榜单面板**占位**：路由、开合动画、空态 / 未授权 / 无能力 / 版本错位文案全部就位；**不接真宿主、不画好友行**（`rank:ready` 只回 `count`，主域拿不到名次与明细）。验收 = harness 截图。
 

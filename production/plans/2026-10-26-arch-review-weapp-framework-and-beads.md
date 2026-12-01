@@ -2,8 +2,29 @@
 
 - **日期**：2026-10-26
 - **范围**：`packages/framework`（微信平台适配）+ `games/beads`
-- **性质**：提案计划（**未领号、未开工**）。执行时逐条去 `production/TASKS.md` 领 WXG-T-401+ 并回填。
+- **性质**：提案计划（2026-10-26）。**复核（2026-12-01，读码 + 提交核验）**：原「未开工」已过时；下表按实际代码/提交回填。执行台账 = `production/TASKS.md` 的 WXG-T-401 行。
 - **取证方式**：全量读码 + grep 验证（铁律合规见 §4）
+
+**复核状态（2026-12-01）**
+
+| TODO | 状态 | 落点 / 证据 |
+|---|---|---|
+| TODO-1 激励视频 | ✅ 已落地 | WXG-T-402 `ab4448b6`；`WeappRewardedAdProvider`（`weapp.ts` 委派 `WxgRewardedAdProvider`） |
+| TODO-2 振动 | ✅ 已落地 | WXG-T-403 `e32fa7c3`；`platform/minigame/drivers/wechat.ts` `vibrateShort` |
+| TODO-3 分享 | ✅ 已落地 | WXG-T-405 `58e56e4c`；`shareAppMessage` |
+| TODO-4 热更 | ✅ 已落地 | WXG-T-407 `b7f79ae7`；`getUpdateManager` |
+| TODO-5 内存告警 | ✅ 已落地 | WXG-T-409 `fd7f9ec6`；`onMemoryWarning` → LRU 收缩 |
+| TODO-6 HTTP | ✅ 已落地 | WXG-T-411 `d3520761`；`wx.request` |
+| TODO-7 帧率档 | ✅ 已落地 | WXG-T-414 `3bae99b1`；`setPreferredFramesPerSecond` + `getPerformance` |
+| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4·S-5 未开工 | ADR-0035；`core/opendata/` + 面板占位已并 `develop` |
+| TODO-9 `beads-game.ts` 瘦身 | ✅ 已判定收尾 | T-1142 快照投影下沉 `snapshot-projection.ts`；判定不再续拆（现 3783 行） |
+| TODO-10 `tuning.ts` 拆分 | ✅ 已完成 | `config/tuning/` 分域文件 + `tuning.ts` 仅 30 行 barrel |
+| TODO-11 菜单投影下沉 | 🟡 部分完成 | T-1142 arc/wall 归约下沉 `menu-projection.ts`；`_metaViewData` / 门票缓存 / `_refreshArcGate` view 写入仍留壳 |
+| TODO-12 `spawner.ts` 清理 | 🟡 仅摘 barrel | `index.ts` 已不导出；类 `systems/spawner.ts` + `tests/tray-spawner.test.ts` 仍在，整删待 D3 |
+| TODO-13 事件总线类型扩展 | ✅ 已完成 | `beads-shell.ts` 两处 `as unknown as { emit }` 强转已移除 |
+| TODO-14 视图大文件拆分 | ✅ meta-view 已拆 | 1604→278 行（拆出 `meta-menu/meta-levels-page/meta-settings-page/meta-level-detail-page/signin-content`）；`play-page.ts`(1639)/`bead-render.ts`(1376) 可续拆，非阻塞 |
+| TODO-15 真机帧率 | ⬜ 未做 | 待真机（EP-10） |
+| TODO-16 菜单静止帧短路 | ⬜ 未做 | 先量化再决定 |
 
 ---
 
@@ -75,7 +96,7 @@
 ### TODO-8 开放数据域（好友榜）——先挂 backlog
 - **证据**：无 `getOpenDataContext`。架构影响大（主域/子域 postMessage 协议 + 渲染层预留），非独立小改。
 - **建议**：不排期，立项时单开 ADR。**规模**：L。
-- **进展（2026-10-26 · WXG-T-418）**：已单开 [ADR-0035](../../docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md)（Proposed）。结论 = **好友榜零后端**（微信托管云存储 `setUserCloudStorage` + 子域 `getFriendCloudStorage`，需 `scope.WxFriendInteraction` 授权）；**仅全服/赛季/运营榜才需后端**，触发条件见该 ADR §6。**Q1/Q2/Q3 已拍板（2026-10-26）**：Q1 = **B 品质分榜；口径 = 榜页唯一总榜 + 分关排名下放结算面板上下文入口**（用户同日追裁「分关太多，用户是否真的关注每一关的排名」⇒ 9 个分关榜不进榜页，只在刚打完该关时从结算面板看「好友这关第 N」；WXG-T-423）；冲刺榜 = **二期需求**（同日追裁「冲刺模式作为二期需求，先上普通模式」，登 WXG-T-422）；总星数硬顶并列已否决，Q2 = 首开榜弹授权（拒绝走空态 + `wx.openSetting` 回流），Q3 = 协议采纳 ADR §3.1（version 握手 + theme 下发 + 不回传明细）。**S-1 前置三件**（ADR §3.2.1）：① 存档 `settleBestByUid`（save v5→v6）② 结算面板加一行「品质分 N · 最佳 M」（落位已定 = 面板顶部得分条，共享 `PANEL_SIZE` 冻结）——**① ② 已落码（WXG-T-421）**；③ 榜单说明文案（公式 + 同关历史最佳）待 S-4。**纠错**：冲刺模式**已落码**且 `sprintBestScore` 已存 save v5。仅 **Q4**（渲染推荐 R2）待拍。**后记（2026-10-26）**：Q4 已拍 = **R2**（面板打开贴一次 + `rank:ready` / `rank:refresh` 重贴；`render:visible=false` 停帧；⛔ 不挂每帧 blit；WXG-T-424）⇒ 四项决策全部收口，下一步 = 主理人发 S-1 落码单。
+- **进展（2026-10-26 · WXG-T-418）**：已单开 [ADR-0035](../../docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md)（Proposed）。结论 = **好友榜零后端**（微信托管云存储 `setUserCloudStorage` + 子域 `getFriendCloudStorage`，需 `scope.WxFriendInteraction` 授权）；**仅全服/赛季/运营榜才需后端**，触发条件见该 ADR §6。**Q1/Q2/Q3 已拍板（2026-10-26）**：Q1 = **B 品质分榜；口径 = 榜页唯一总榜 + 分关排名下放结算面板上下文入口**（用户同日追裁「分关太多，用户是否真的关注每一关的排名」⇒ 9 个分关榜不进榜页，只在刚打完该关时从结算面板看「好友这关第 N」；WXG-T-423）；冲刺榜 = **二期需求**（同日追裁「冲刺模式作为二期需求，先上普通模式」，登 WXG-T-422）；总星数硬顶并列已否决，Q2 = 首开榜弹授权（拒绝走空态 + `wx.openSetting` 回流），Q3 = 协议采纳 ADR §3.1（version 握手 + theme 下发 + 不回传明细）。**S-1 前置三件**（ADR §3.2.1）：① 存档 `settleBestByUid`（save v5→v6）② 结算面板加一行「品质分 N · 最佳 M」（落位已定 = 面板顶部得分条，共享 `PANEL_SIZE` 冻结）——**① ② 已落码（WXG-T-421）**；③ 榜单说明文案（公式 + 同关历史最佳）待 S-4。**纠错**：冲刺模式**已落码**且 `sprintBestScore` 已存 save v5。仅 **Q4**（渲染推荐 R2）待拍。**后记（2026-10-26）**：Q4 已拍 = **R2**（面板打开贴一次 + `rank:ready` / `rank:refresh` 重贴；`render:visible=false` 停帧；⛔ 不挂每帧 blit；WXG-T-424）⇒ 四项决策全部收口；**S-1/S-2/S-3 已完工并入 `develop`（`43b9a85c` / `ce5363ad` / `f3726ef2`），下一步 = S-4（`opendata/` 子域骨架）**。
 
 ---
 
