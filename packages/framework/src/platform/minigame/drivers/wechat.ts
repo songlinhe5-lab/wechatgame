@@ -129,6 +129,15 @@ export interface WxApi {
   createCanvas?(): unknown;
   getOpenDataContext?(): WxOpenDataContext;
   setUserCloudStorage?(opts: WxSetUserCloudStorageOptions): void;
+  getSetting?(opts: {
+    success?: (res: { authSetting?: Record<string, boolean> }) => void;
+    fail?: () => void;
+  }): void;
+  authorize?(opts: { scope: string; success?: () => void; fail?: () => void }): void;
+  openSetting?(opts: {
+    success?: (res: { authSetting?: Record<string, boolean> }) => void;
+    fail?: () => void;
+  }): void;
   reportEvent?(eventId: string, data?: Record<string, unknown>): void;
   onError?(cb: (err: string | { message?: string; stack?: string }) => void): void;
   offError?(cb: (err: string | { message?: string; stack?: string }) => void): void;
@@ -599,7 +608,7 @@ export class WechatMiniGameDriver implements MiniGameDriver {
     const create = wx?.getOpenDataContext;
     if (!wx || typeof create !== 'function') return undefined;
     try {
-      return new WeappOpenDataProviderImpl(create.call(wx));
+      return new WeappOpenDataProviderImpl(create.call(wx), wx);
     } catch {
       return undefined;
     }

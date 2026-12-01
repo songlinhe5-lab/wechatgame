@@ -10,6 +10,7 @@ import {
 import type { WxApi } from '../../src/platform/minigame/drivers/wechat.js';
 import type { TtApi } from '../../src/platform/minigame/drivers/douyin.js';
 import type { WeappOpenDataProvider } from '../../src/platform/minigame/weapp-open-data.js';
+import { FRIEND_INTERACTION_SCOPE } from '../../src/platform/minigame/weapp-open-data.js';
 
 function makeMockWx(): WxApi {
   const store = new Map<string, string>();
@@ -178,6 +179,18 @@ describe('MiniGame drivers & MiniGamePlatform', () => {
     // Per-level upload is deferred (128-key limit); only the total board writes.
     await expect(social.submitRankScore!('settle', 'L00174', 3900)).resolves.toBe(false);
     expect(kv).toHaveLength(1);
+
+    // Friend-interaction authorization surface (S-5b).
+    const authSetting = { [FRIEND_INTERACTION_SCOPE]: true };
+    wx.getSetting = ({ success }) => success?.({ authSetting });
+    wx.authorize = vi.fn(({ scope, success }) => {
+      expect(scope).toBe(FRIEND_INTERACTION_SCOPE);
+      success?.();
+    });
+    wx.openSetting = ({ success }) => success?.({ authSetting });
+    await expect(provider.hasAuth!()).resolves.toBe(true);
+    await expect(provider.requestAuth!()).resolves.toBe(true);
+    await expect(provider.openSettings!()).resolves.toBe(true);
 
     provider.destroy();
     provider.send({ type: 'rank:refresh', board: 'settle-total' });

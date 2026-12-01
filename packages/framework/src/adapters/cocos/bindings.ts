@@ -41,6 +41,7 @@ import {
 import { App } from '../../compose/app.js';
 import type { RenderPass } from '../../contracts/render.js';
 import type { Game } from '../../core/game/game.js';
+import type { OpenDataProvider } from '../../core/opendata/provider.js';
 import type { PlatformConfig } from '../../core/ports/index.js';
 import {
   DevConsolePlugin,
@@ -186,6 +187,7 @@ export class Bootstrap extends Component {
     _uiLayer: Node,
     _clipLayer?: Node,
     _hostEnv?: EngineHostEnv,
+    _openData?: OpenDataProvider | null,
   ): CocosBlitCarrierLike | null {
     return null;
   }
@@ -563,6 +565,7 @@ export class Bootstrap extends Component {
         this._blitLayerUI ?? this._root,
         this._menuClip?.blitLayer,
         this._hostEnv ?? undefined,
+        this._app.services.openData ?? null,
       )
       : null;
     // [WXG-T-1005] 拿 warmupPromise 等它 resolve 再 start loop —— 菜单第一帧不闪 v1 矢量腿。

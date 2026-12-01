@@ -10,6 +10,32 @@ import type { HostToOpenData, OpenDataToHost } from './protocol';
 
 export type { OpenDataProvider };
 
+/** Structural extension: hosts that expose the subdomain canvas for texturing. */
+export interface OpenDataCanvasProvider extends OpenDataProvider {
+  readonly sharedCanvas?: unknown | null;
+}
+
+/** True when the provider carries a usable `sharedCanvas` (weapp real host). */
+export function isCanvasBackedOpenData(
+  provider: OpenDataProvider | null | undefined,
+): provider is OpenDataCanvasProvider {
+  return provider != null && (provider as OpenDataCanvasProvider).sharedCanvas != null;
+}
+
+/** Optional auth surface (not part of the frozen L0 contract). */
+export interface OpenDataAuthProvider extends OpenDataProvider {
+  hasAuth?(): Promise<boolean>;
+  requestAuth?(): Promise<boolean>;
+  openSettings?(): Promise<boolean>;
+}
+
+/** True when the host can drive the friend-interaction authorization flow. */
+export function canAuthorizeOpenData(
+  provider: OpenDataProvider | null | undefined,
+): provider is OpenDataAuthProvider {
+  return provider != null && typeof (provider as OpenDataAuthProvider).requestAuth === 'function';
+}
+
 /** Node / web / hosts without an open data domain: accepts everything, delivers nothing. */
 export class NoopOpenDataProvider implements OpenDataProvider {
   send(_message: HostToOpenData): void {}
