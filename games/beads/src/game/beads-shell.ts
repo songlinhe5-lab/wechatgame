@@ -1647,7 +1647,12 @@ export class BeadsShell implements Game {
      * - ⛔ 不回写存档 / `play.maxUnlockedLevel`；真进关时的 `unlockAcrossArc` 棘轮语义不变。
      * 未跨章界 ⇒ 零额外开销（不调门票归约）；跨章界 ⇒ 复用缓存出参（O(上一章槽数)、零分配）。
      */
+    private get _debugUnlockAll(): boolean {
+        return this._debugAllowed && this.play.debugInfo;
+    }
+
     private _unlockedFrontier(arc: number): number {
+        if (this._debugUnlockAll) return this.play.levelCount;
         const max = this.play.maxUnlockedLevel;
         const first = ARCS[arc]?.levelRefs[0]?.[0];
         if (first === undefined || first <= max) return max;
@@ -1690,6 +1695,7 @@ export class BeadsShell implements Game {
      * ⛔ 两处各写一份 —— 那份漂移会让「落在 T 页却显示已开」或反之。
      */
     private _arcGateOpen(arc: number, ticket?: ArcTicketResult): boolean {
+        if (this._debugUnlockAll) return true;
         const t = ticket ?? this._arcTicketSatisfied(arc);
         const firstLevel = ARCS[arc]?.levelRefs[0]?.[0] ?? 1;
         return t.satisfied || this.play.maxUnlockedLevel >= firstLevel;
@@ -1791,6 +1797,9 @@ export class BeadsShell implements Game {
         v.reduceMotion = this.play.reduceMotion;
         v.largeText = this.play.largeText;
         v.vibrate = this.play.vibrateOn;
+        if (v.debugInfo !== this.play.debugInfo) {
+            this._refreshArcGate(this._menu.offset);
+        }
         v.debugInfo = this.play.debugInfo;
         v.debugGuides = this.play.debugGuides;
         v.debugAllowed = this._debugAllowed;
