@@ -14340,7 +14340,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **分片**：S-5a = driver 通道 / 能力 / provider（Node 可验）；S-5b = 上报 / 授权 / 纹理 / 构建（真机面）。
 
-**状态**：📋 待开工（2026-12-01 出单）；真机项一律标「未真机验证」。
+**状态**：🔄 **S-5a 已落 2026-12-01**（commit `363d3486`）：driver `createOpenDataProvider?` + weapp `postMessage`/`sharedCanvas` + `beads_settle_total` 上报 + `'open-data-rank'` 能力；framework 690 用例全绿。**S-5b 待开工**：授权、纹理定时重贴、esbuild 打包 + `game.json` patch。真机项一律「未真机验证」。
 
 ## WXG-T-1144
 
@@ -14350,4 +14350,4 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **连带**：`check-architecture.mjs` 增 opendata 禁区检查；根脚本 `opendata:protocol:check` 守生成物漂移；③ 榜单说明行由主域 `RANK_RULE_LINES` 已满足（子域不画说明、不加 theme 文案字段）。
 
-**状态**：📋 待开工（2026-12-01 出单）。
+**状态**：🔄 **代码已落 2026-12-01**（commit `f395a8c6`）：`games/beads/opendata/` 独立 tsconfig + 生成协议 + 纯函数 `rank-data/layout/render` + `wx.onMessage` 入口；23 个 opendata 用例全绿；`opendata:protocol:check` 与 `check:arch` 的 opendata 规则（含 4 条 selftest）已入验证链。真机纹理/授权联调随 WXG-T-1143 S-5b。

@@ -1,7 +1,7 @@
 # WXG-T-1144 · S-4 施工单：开放数据域子域骨架（一期总榜）
 
 - **上位**：`docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` §3.1 协议 / §3.2.1 ③ / §5.2 **S-4**；架构升级后 L0 契约冻结、平台层为 driver 分层
-- **状态**：📋 **待开工（2026-12-01 出单）**；范围按用户同日拍板收口：**一期只上总榜**，分关榜入口（WXG-T-509 已删）不做
+- **状态**：🔄 **已落码（`f395a8c6`，2026-12-01），待 S-5b 联调**；范围按用户同日拍板收口：**一期只上总榜**，分关榜入口（WXG-T-509 已删）不做
 - **前序**：S-1 `43b9a85c`（core 协议 + Noop/Mock）、S-3 `f3726ef2`（面板七态）
 - **并行**：S-5 = **WXG-T-1143**（weapp 真实现 + 构建打包；本单产物由它打包进 `game.json`）
 - **目标**：在 `games/beads/opendata/` 建**独立子域工程**：收 `HostToOpenData`、读好友总榜 KV、排序/布局/绘制；纯逻辑可在 Node 单测。**不接真宿主**（S-5），不产出编辑器产物。
@@ -209,3 +209,10 @@ wx.onMessage((raw: unknown) => {
 2. `pnpm run typecheck` 覆盖 opendata 独立 tsconfig。
 3. ADR-0035 §5.2 S-4 回填 commit；台账 `WXG-T-1144` 更新。
 4. 交接 S-5：产物入口 `games/beads/opendata/src/index.ts`、KV `beads_settle_total`、绘制区域 = 主域 `layout.list`。
+
+## 9. 落地记录（2026-12-01）
+
+- **已落 `f395a8c6`**：`games/beads/opendata/`（入口 / 生成协议 / rank-data / layout / render / 独立 tsconfig）、`gen-opendata-protocol.mjs` + `opendata:protocol:check`、`check:arch` opendata 规则 + 4 条 selftest、23 个单测。
+- **验证**：`pnpm --filter @wxgame/beads typecheck` 绿（含独立 tsconfig）；`vitest tests/opendata` 4 文件 23 用例绿；`opendata:protocol:check` 绿；`check-architecture --selftest` 51/51。
+- **基线噪声（非本单引入）**：beads 全量 vitest 存量失败（UI-02 金样本 / 色数落档 / S6 核算等）；`check:arch` 存量 1 条 §3 违规（`meta-menu.ts:220`，WXG-T-363）。本单新增代码零违规。
+- **待 S-5b**：`sharedCanvas` 纹理与授权联调。

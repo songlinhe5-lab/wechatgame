@@ -1,7 +1,7 @@
 # WXG-T-1143 · S-5 施工单：weapp 开放数据域真实现（通道 / 总榜上报 / 纹理 / 授权）
 
 - **上位**：`docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` §3.1 协议 / §3.4 授权 / §5.2 **S-5**；架构升级后以 ADR-0039/0040/0041 的 driver 分层与 L0 冻结契约为准
-- **状态**：📋 **待开工（2026-12-01 出单）**；范围已按用户同日拍板收口：**一期只上总榜**（分关榜入口已被 WXG-T-509 删除）、**好友行定时重贴 5 次**
+- **状态**：🔄 **S-5a 已完工（`363d3486`，2026-12-01）/ S-5b 待开工**；范围已按用户同日拍板收口：**一期只上总榜**（分关榜入口已被 WXG-T-509 删除）、**好友行定时重贴 5 次**
 - **前序**：S-1 `43b9a85c`（core 协议 + Noop/Mock）、S-2 `ce5363ad`（`Platform.createOpenDataProvider?()` + `GameServices.openData?`）、S-3 `f3726ef2`（榜单面板七态）
 - **并行**：S-4 = **WXG-T-1144**（`games/beads/opendata/` 子域骨架，一期只读总榜 KV）
 - **目标**：把 S-3 的面板从「Mock/空态」接到真宿主：weapp `postMessage` 通道、总榜成绩上报、`sharedCanvas` 纹理、授权降级。**无真机只能交付代码 + 标「未真机验证」**（ADR §5.3）。
@@ -186,3 +186,10 @@ export class WeappOpenDataProviderImpl implements WeappOpenDataProvider { /* pos
 2. 构建产物含 `opendata/index.js` + `game.json.openDataContext`（[B]）。
 3. ADR-0035 回填 S-5 状态与 commit；台账 `WXG-T-1143` 行状态更新。
 4. 真机项列出**逐条操作清单**并标「未验」。
+
+## 9. 落地记录（2026-12-01）
+
+- **S-5a 已落 `363d3486`**：`driver.createOpenDataProvider?`、`WeappOpenDataProviderImpl`（postMessage / sharedCanvas / noop onMessage）、weapp `submitRankScore('settle-total')` → `beads_settle_total`、`'open-data-rank'` 能力、`MiniGamePlatform` 委派。
+- **验证**：framework vitest **690 全绿**（含新增 provider 用例）；`check:contracts`、`framework:sync:check` 绿。
+- **基线噪声（非本单引入）**：`check:arch` 存量 1 条 §3 违规（`games/beads/src/view/meta-menu.ts:220` 的 `#FFE880`，源自 WXG-T-363）；beads 全量 vitest 存在存量失败（UI-02 金样本 / 色数落档 / S6 核算），与本单无关。
+- **S-5b 未做**：授权、纹理定时重贴、esbuild 打包 + `game.json` patch、真机验证。

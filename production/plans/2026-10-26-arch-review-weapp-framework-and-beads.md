@@ -16,7 +16,7 @@
 | TODO-5 内存告警 | ✅ 已落地 | WXG-T-409 `fd7f9ec6`；`onMemoryWarning` → LRU 收缩 |
 | TODO-6 HTTP | ✅ 已落地 | WXG-T-411 `d3520761`；`wx.request` |
 | TODO-7 帧率档 | ✅ 已落地 | WXG-T-414 `3bae99b1`；`setPreferredFramesPerSecond` + `getPerformance` |
-| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4·S-5 已出施工单（未落码） | ADR-0035；施工单 WXG-T-1144（S-4）/ WXG-T-1143（S-5）；一期只上总榜 |
+| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4 ✅ 代码 / S-5a ✅ / S-5b 待开工 | ADR-0035；S-4 `f395a8c6`、S-5a `363d3486`；一期只上总榜 |
 | TODO-9 `beads-game.ts` 瘦身 | ✅ 已判定收尾 | T-1142 快照投影下沉 `snapshot-projection.ts`；判定不再续拆（现 3783 行） |
 | TODO-10 `tuning.ts` 拆分 | ✅ 已完成 | `config/tuning/` 分域文件 + `tuning.ts` 仅 30 行 barrel |
 | TODO-11 菜单投影下沉 | 🟡 部分完成 | T-1142 arc/wall 归约下沉 `menu-projection.ts`；`_metaViewData` / 门票缓存 / `_refreshArcGate` view 写入仍留壳 |
