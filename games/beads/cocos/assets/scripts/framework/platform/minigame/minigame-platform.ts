@@ -14,6 +14,7 @@ import {
 } from '../../core/audio/audio';
 import type { PlatformInfo } from '../../core/game/game';
 import type { HapticKind, ShareOptions } from '../../core/haptics';
+import type { OpenDataProvider } from '../../core/opendata/provider';
 import { computeFps, type PerformanceSnapshot } from '../../core/performance/performance';
 import {
   resolveBuildEnv,
@@ -250,6 +251,11 @@ export class MiniGamePlatform extends BasePlatform {
         : undefined,
       clock: () => this.wallClock(),
     });
+  }
+
+  /** Driver-provided open-data bridge; hosts without one degrade to Noop. */
+  override createOpenDataProvider(): OpenDataProvider {
+    return this._driver.createOpenDataProvider?.() ?? super.createOpenDataProvider();
   }
 
   override createSocialPort(): SocialPort {

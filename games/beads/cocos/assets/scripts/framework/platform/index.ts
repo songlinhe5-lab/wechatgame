@@ -36,6 +36,11 @@ export { NodePlatform } from './node';
 export { WebPlatform } from './web';
 export { WeappPlatform, WeappStorage, WxgRewardedAdProvider, isWeapp, subpackageNamesOf } from './weapp';
 export { MiniGamePlatform } from './minigame/minigame-platform';
+export { WeappOpenDataProviderImpl } from './minigame/weapp-open-data';
+export type {
+  WeappOpenDataProvider,
+  WxOpenDataContext,
+} from './minigame/weapp-open-data';
 export type { MiniGameDriver, RawMemoryMetrics, RawWindowMetrics } from './minigame/driver';
 export { WechatMiniGameDriver } from './minigame/drivers/wechat';
 export type {
@@ -43,6 +48,7 @@ export type {
   WxCloudApi,
   WxCloudDatabase,
   WxCloudDatabaseCollection,
+  WxSetUserCloudStorageOptions,
 } from './minigame/drivers/wechat';
 export { DouyinMiniGameDriver, isDouyin } from './minigame/drivers/douyin';
 export type {

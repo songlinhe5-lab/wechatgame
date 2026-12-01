@@ -11,8 +11,13 @@ import type {
   PlatformCapability,
 } from '../../../core/ports/index';
 import { MemoryStorage, type Storage } from '../../../core/save/storage';
+import type { OpenDataProvider } from '../../../core/opendata/provider';
 import type { SynthInnerAudio } from '../../audio-synth';
 import type { FrameHandle } from '../../platform';
+import {
+  WeappOpenDataProviderImpl,
+  type WxOpenDataContext,
+} from '../weapp-open-data';
 import type { MiniGameDriver, RawMemoryMetrics, RawWindowMetrics } from '../driver';
 
 export interface WxWindowInfo {
@@ -75,6 +80,12 @@ export interface WxCloudApi {
   }>;
 }
 
+export interface WxSetUserCloudStorageOptions {
+  KVDataList: Array<{ key: string; value: string }>;
+  success?: () => void;
+  fail?: (err?: { errMsg?: string }) => void;
+}
+
 export interface WxApi {
   getStorageSync(key: string): unknown;
   setStorageSync(key: string, value: string): void;
@@ -116,6 +127,8 @@ export interface WxApi {
   getUpdateManager?(): WxUpdateManager;
   getLaunchOptionsSync?(): { query?: Record<string, string> };
   createCanvas?(): unknown;
+  getOpenDataContext?(): WxOpenDataContext;
+  setUserCloudStorage?(opts: WxSetUserCloudStorageOptions): void;
   reportEvent?(eventId: string, data?: Record<string, unknown>): void;
   onError?(cb: (err: string | { message?: string; stack?: string }) => void): void;
   offError?(cb: (err: string | { message?: string; stack?: string }) => void): void;
@@ -196,6 +209,7 @@ function buildWechatCaps(wx?: WxApi): ReadonlySet<PlatformCapability> {
   if (typeof wx.loadSubpackage === 'function') caps.add('subpackage');
   if (typeof wx.createWebAudioContext === 'function') caps.add('web-audio');
   if (typeof wx.createInnerAudioContext === 'function') caps.add('inner-audio');
+  if (typeof wx.getOpenDataContext === 'function') caps.add('open-data-rank');
   if (typeof wx.openCustomerServiceConversation === 'function') caps.add('customer-service');
   if (typeof wx.requestSubscribeMessage === 'function') caps.add('subscribe-message');
   if (wx.cloud) {
@@ -577,6 +591,43 @@ export class WechatMiniGameDriver implements MiniGameDriver {
     } catch {
       return null;
     }
+  }
+
+  /** Real open-data bridge; `undefined` means the host has no open-data domain. */
+  createOpenDataProvider(): OpenDataProvider | undefined {
+    const wx = this._wx;
+    const create = wx?.getOpenDataContext;
+    if (!wx || typeof create !== 'function') return undefined;
+    try {
+      return new WeappOpenDataProviderImpl(create.call(wx));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * Total-score upload (ADR-0035 §5.2, 2026-12-01 收口 = 一期只上总榜).
+   * One KV keeps us far below WeChat's 128-key / 1KB limits; per-level KVs are
+   * deferred until the per-level board entry returns.
+   */
+  submitRankScore(board: string, key: string, score: number): Promise<boolean> {
+    void key;
+    const set = this._wx?.setUserCloudStorage;
+    if (typeof set !== 'function' || board !== 'settle-total') {
+      return Promise.resolve(false);
+    }
+    const total = Number.isFinite(score) && score > 0 ? Math.round(score) : 0;
+    return new Promise<boolean>((resolve) => {
+      try {
+        set.call(this._wx, {
+          KVDataList: [{ key: 'beads_settle_total', value: String(total) }],
+          success: () => resolve(true),
+          fail: () => resolve(false),
+        });
+      } catch {
+        resolve(false);
+      }
+    });
   }
 
   haptic(kind: HapticKind): void {

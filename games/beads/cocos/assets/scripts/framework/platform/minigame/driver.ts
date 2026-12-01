@@ -16,6 +16,7 @@ import type {
   PlatformChannel,
 } from '../../core/ports/index';
 import type { Storage } from '../../core/save/storage';
+import type { OpenDataProvider } from '../../core/opendata/provider';
 import type { SynthInnerAudio } from '../audio-synth';
 import type { FrameHandle } from '../platform';
 
@@ -58,6 +59,7 @@ export interface MiniGameDriver {
   onPassiveShare?(cb: () => ShareOptions): void;
   showShareMenu?(): void;
   submitRankScore?(board: string, key: string, score: number): Promise<boolean>;
+  createOpenDataProvider?(): OpenDataProvider | undefined;
   openCustomerService?(): Promise<boolean>;
   requestSubscribe?(templateIds: readonly string[]): Promise<Readonly<Record<string, boolean>>>;
   checkSidebarAvailable?(): Promise<boolean>;

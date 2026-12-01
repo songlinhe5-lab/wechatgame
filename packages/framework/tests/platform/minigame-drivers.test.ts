@@ -9,6 +9,7 @@ import {
 } from '../../src/platform/index.js';
 import type { WxApi } from '../../src/platform/minigame/drivers/wechat.js';
 import type { TtApi } from '../../src/platform/minigame/drivers/douyin.js';
+import type { WeappOpenDataProvider } from '../../src/platform/minigame/weapp-open-data.js';
 
 function makeMockWx(): WxApi {
   const store = new Map<string, string>();
@@ -126,6 +127,61 @@ describe('MiniGame drivers & MiniGamePlatform', () => {
     const ads = platform.createAdService();
     expect(ads.isPlacementEnabled('fail-continue')).toBe(true);
     ads.destroy();
+  });
+
+  it('wires WeChat open-data provider, sharedCanvas and total-score upload', async () => {
+    const sent: unknown[] = [];
+    const sharedCanvas = { width: 509, height: 576 };
+    const kv: Array<{ key: string; value: string }> = [];
+    const wx = makeMockWx();
+    wx.getOpenDataContext = () => ({
+      postMessage: (message) => sent.push(message),
+      canvas: sharedCanvas,
+    });
+    wx.setUserCloudStorage = ({ KVDataList, success }) => {
+      kv.push(...KVDataList);
+      success?.();
+    };
+
+    const platform = new MiniGamePlatform(new WechatMiniGameDriver(wx));
+    expect(platform.info.capabilities?.has('open-data-rank')).toBe(true);
+
+    const social = platform.createSocialPort();
+    const provider = social.openData as WeappOpenDataProvider;
+    expect(provider.sharedCanvas).toBe(sharedCanvas);
+
+    provider.send({
+      type: 'init',
+      version: 1,
+      theme: {
+        bg: '#000000',
+        rowBg: '#111111',
+        rowBgSelf: '#222222',
+        text: '#ffffff',
+        accent: '#ffff00',
+        avatarSize: 56,
+        rowH: 88,
+        fontPx: 26,
+      },
+      board: 'settle-total',
+    });
+    expect(sent).toHaveLength(1);
+
+    // Official API is one-way: no subdomain → host callbacks.
+    const events: unknown[] = [];
+    provider.onMessage((event) => events.push(event));
+    expect(events).toHaveLength(0);
+
+    await expect(social.submitRankScore!('settle-total', '', 4200)).resolves.toBe(true);
+    expect(kv).toEqual([{ key: 'beads_settle_total', value: '4200' }]);
+
+    // Per-level upload is deferred (128-key limit); only the total board writes.
+    await expect(social.submitRankScore!('settle', 'L00174', 3900)).resolves.toBe(false);
+    expect(kv).toHaveLength(1);
+
+    provider.destroy();
+    provider.send({ type: 'rank:refresh', board: 'settle-total' });
+    expect(sent).toHaveLength(1);
   });
 
   it('delegates WeChat driver analytics, request, and lifecycle ports', async () => {
