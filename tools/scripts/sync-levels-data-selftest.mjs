@@ -49,7 +49,8 @@ function fixture({ entries, files = {} }) {
 
 /** 单关最小合法记录（只需过 stripDevFields/withIdentity，不含 title）。 */
 const level = { id: 1, cols: 2, rows: 2, time: 1, decoys: 0, pattern: ['11', '11'], swaps: 0 };
-const cell = (row, col, extra = {}) => ({ row, col, cols: 2, rows: 2, ...extra });
+// I3 契约：plate 子格的坐标在 `cellPos:{row,col}`，不是顶层 row/col。
+const cell = (row, col, extra = {}) => ({ cellPos: { row, col }, cols: 2, rows: 2, ...extra });
 const plate = (cells, gridCols = 2, gridRows = 2) => ({
   plateUid: 'P0001', name: 'plate', gridCols, gridRows, cells,
 });
@@ -120,6 +121,12 @@ expectThrow('plate 缺 cellPos 1,1', {
   files: { 'plates/P0001.json': plate([cell(0, 0), cell(0, 1), cell(1, 0), cell(1, 2)]) },
 }, /缺 cellPos 1,1/);
 
+// ⑨ 子格缺 cellPos 对象（I3 契约错位：坐标写在顶层 row/col）
+expectThrow('plate 子格缺 cellPos', {
+  entries: [{ uid: 'P0001', kind: 'plate', file: 'plates/P0001.json', pack: 'main', order: 1 }],
+  files: { 'plates/P0001.json': plate([{ row: 0, col: 0, cols: 2, rows: 2 }], 1, 1) },
+}, /缺 cellPos \{row,col\}/);
+
 // 正例：合法 plate 必须能装配，且逐格派生 uid（防止守卫把正常盘也拒了）
 {
   const { dir, game } = fixture({
@@ -143,5 +150,5 @@ if (failed > 0) {
   console.error(`\nlevels:sync:selftest —— ${failed} 项失败`);
   process.exit(1);
 }
-console.log('\nlevels:sync:selftest —— 全部通过（8 负例 + 1 正例）');
+console.log('\nlevels:sync:selftest —— 全部通过（9 负例 + 1 正例）');
 process.exit(0);

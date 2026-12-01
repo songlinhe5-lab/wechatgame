@@ -525,12 +525,15 @@ function expandEntries(game) {
         );
       const seenPos = new Set();
       for (const c of cells) {
+        const cp = c.cellPos;
+        if (!cp || !Number.isInteger(cp.row) || !Number.isInteger(cp.col))
+          throw new Error(`${game.name}: plate ${e.uid} 子格缺 cellPos {row,col}（I3 契约）`);
         if (!(c.cols >= 1 && c.cols <= GRID_MAX && c.rows >= 1 && c.rows <= GRID_MAX))
           throw new Error(
-            `${game.name}: plate ${e.uid} 子格 ${c.row},${c.col} 尺寸 ${c.cols}×${c.rows} ` +
+            `${game.name}: plate ${e.uid} 子格 ${cp.row},${cp.col} 尺寸 ${c.cols}×${c.rows} ` +
             `越界（1..${GRID_MAX}）`,
           );
-        const pos = `${c.row},${c.col}`;
+        const pos = `${cp.row},${cp.col}`;
         if (seenPos.has(pos)) throw new Error(`${game.name}: plate ${e.uid} cellPos 重复 ${pos}`);
         seenPos.add(pos);
       }
