@@ -146,16 +146,6 @@ function boardFilled(game: BeadsGame): number {
     return game.snapshot.cells.filter((c) => c.beadColorIdx !== 0).length;
 }
 
-/**
- * 本帧**实际被换肤的珠数** = 盘面已填 + 托盘持珠。
- * ⚠ 托盘珠也随风格、且（2026-11-17 起）随豆径 ⇒ 珠体族 Δ 的乘数是本值而非格数；
- *   拿写死的「已填数」去除会把真判据测成假红。
- */
-function beadsDrawn(game: BeadsGame): number {
-    const tray = game.snapshot.traySlots.reduce((n, s) => n + (s.state === 'free' ? 0 : 1), 0);
-    return boardFilled(game) + tray;
-}
-
 function fillableCells(game: BeadsGame): number {
     let n = 0;
     for (let row = 0; row < game.grid.rows; row++) {
@@ -889,18 +879,6 @@ describe('TC-SAVE-13 运行时腿 · S8 §8-13：不含两字段的存量档 ⇒
 });
 
 // ─────────────────────────────────────────────────────────────────── 内部小工具
-
-function deltas(a: Record<string, number>, b: Record<string, number>): Record<string, number> {
-    const out: Record<string, number> = {};
-    for (const kind of new Set([...Object.keys(a), ...Object.keys(b)])) {
-        out[kind] = (b[kind] ?? 0) - (a[kind] ?? 0);
-    }
-    return out;
-}
-
-function total(kinds: Record<string, number>): number {
-    return Object.values(kinds).reduce((a, b) => a + b, 0);
-}
 
 /** 旧档面板：剥掉两新字段后的 `settings`（故意以无索引签名写入，模拟存量档）。 */
 function legacySettings(): Record<string, unknown> {
