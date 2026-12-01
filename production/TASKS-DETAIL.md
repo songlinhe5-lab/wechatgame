@@ -14299,3 +14299,23 @@ tick 18.1  引 3.5  空 16.4 ms
 **测试**：`levels:sync` ✅、`levels:check` ✅（2 款游戏）、beads vitest 1890 passed / 15 failed（失败集与 A21 前一致，存量：A08/A09 章末 BOSS 档位、ui-golden ×7、save-schema ×2、stars-tier ×1、powerups-account ×1）。
 
 **续（2026-12-01，用户令「P9 写 6 色是遗留，需修改」）**：提案口径统一为 P9 BOSS = T3 / 13 色（10 关）。改动：`arcs-detail-A21-A30.md` 十个 P9 行与 §0/§11 口径、`candidates.json` 十个 BOSS 的 `suggestedColors` 6→13 并更新 A22 P9 描述、`README.md` §0 第 8 条与 §1/§5 口径。A23–A30 的 BOSS 仍待实做。**续二（2026-12-01，用户令「P1 到 P9 都需要改，统一成新的难度布局」）**：提案 P1–P9 统一按档位序列 简·简·中·简·中·难·中·难·超 定色数，P1→P9 = 4/4/6/4/6/9/6/9/13（色带见 `level-difficulty.md §10.7`），改 `arcs-detail-A21-A30.md` 90 格、`candidates.json` 90 个 `suggestedColors`、`README.md` §0/§1/§2。⚠ A21/A22 已入关数据仍为 P1–P8 4 色，未改，待用户裁定是否重做。
+
+## WXG-T-1141
+
+**A21/A22 五关色数替换（原地同 uid）**
+
+**触发（用户原话）**：「继续任务」（承 A21/A22 P3/P5/P6/P7/P8 色数重做）；此前裁定：原地替换、保留 L00192–209 编号与顺序、走 Figma 路线。
+
+**替换清单（uid 不变，id/name/顺序不变）**：A21 P3 L00194 蘑菇 6 色 · P5 L00196 豌豆荚 6 色 · P6 L00197 白萝卜 9 色 · P7 L00198 西红柿 6 色 · P8 L00199 土豆 9 色；A22 P3 L00203 汉堡 6 色 · P5 L00205 包子 6 色 · P6 L00206 饺子 9 色 · P7 L00207 寿司 6 色 · P8 L00208 拉面 9 色。
+
+**流程**：Figma `generate_vector_illustration`（厚色块提示词，强制每个颜色块 ≥3% 画面）→ `figma.mjs img` 导出 → `figma-to-bead.py --batch` 量化 → 8px RGBA → beads-studio `/api/generate`（artkal-s，draft=1，mis=max）→ 覆盖 `singles/`。旧文件备份在 `temp/figma/a21a22-regen/backup-singles/`（不入库）。
+
+**两轮返工留痕**：第一轮草图 8 关色数不足（4–8 色）；第二轮厚色块重绘后，包子因褶线灰 `#D8D2C8` 与奶白 `#FCF6E9` 同吸附到 `SP8`（ΔE 4.7 与 9.9）丢色，白萝卜草稿只画出 8 色；第三轮包子改深灰褶线 `#33333D`、白萝卜改 9 色（新增深绿、紫红等与既有色号不同的颜色）；汉堡/寿司/包子/饺子珠数超档位区间，分别降 base（汉堡 26、包子 26、寿司 25、饺子 32），珠数回落到区间内。
+
+**结果**：10 关 C 全部达标（中档 6 色、难档 9 色）；studio importable、blockers 为空；tier：蘑菇/豌豆荚/西红柿/汉堡/包子/寿司为中，白萝卜/饺子/土豆/拉面为难。
+
+**未处理的已知风险**：白萝卜草稿的萝卜顶部叶柄与根部之间仍有条带，可能读作“嘴”，需在游戏内实看；门禁⑧（豆面可读性）与门禁⑪（心流）WARN 集合与存量同类，本单未新增硬红。
+
+**测试**：`levels:sync` ✅（仅写出 `games/beads/src/config/levels-data.ts`）、`levels:check` ✅（beads、breakout）；beads vitest 1890 passed / 15 failed（失败集与 1140 一致，存量）。
+
+**未做**：`arcs-detail-A21-A30.md` / `candidates.json` 中 A21/A22 的 P 索引与实做色数对照未同步（1140 续二已留痕）；manifest（uid/顺序/数量）未变，未改 contentVersion。Figma 页 523:71 留有被替换的草稿节点，待人工清理。
