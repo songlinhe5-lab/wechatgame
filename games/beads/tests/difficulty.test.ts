@@ -275,33 +275,35 @@ describe('全库统一色数硬定档 · A02 起', () => {
         expect(got).toEqual([0, 0, 1, 0, 0, 2, 1, 2, 3]);
     });
 
-    it('A08 书桌角九关实做色数落档：5/5/7/5/7/8/7/9/14 → 0/0/1/0/1/1/1/2/3', () => {
+    // A08–A10 三线于 WXG-T-1136 重建批换稿（预量化重建 / 分档规范入关）⇒ 本组逐值表
+    // 2026-12-01 按现盘重录；章末超难闸另见下一 describe（重建后 A08/A09 章末未达标，待内容裁定）。
+    it('A08 书桌角九关实做色数落档：4/4/7/5/7/5/5/11/12 → 0/0/1/0/1/0/0/2/2', () => {
         const uids = ['L00075', 'L00076', 'L00077', 'L00078', 'L00079',
             'L00080', 'L00081', 'L00082', 'L00083'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 1, 1, 1, 2, 3]);
+        expect(got).toEqual([0, 0, 1, 0, 1, 0, 0, 2, 2]);
     });
 
-    it('A09 小小城九关实做色数落档：5/5/7/4/8/9/7/10/13 → 0/0/1/0/1/2/1/2/3', () => {
+    it('A09 小小城九关实做色数落档：5/5/5/4/5/5/6/8/11 → 0/0/0/0/0/0/1/1/2', () => {
         const uids = ['L00084', 'L00085', 'L00086', 'L00087', 'L00088',
             'L00089', 'L00090', 'L00091', 'L00092'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
+        expect(got).toEqual([0, 0, 0, 0, 0, 0, 1, 1, 2]);
     });
-    it('A10 节庆宴九关实做色数落档：5/5/8/5/7/11/8/9/13 → 0/0/1/0/1/2/1/2/3', () => {
+    it('A10 节庆宴九关实做色数落档：5/5/5/5/6/8/6/8/13 → 0/0/0/0/1/1/1/1/3', () => {
         const uids = ['L00093', 'L00094', 'L00095', 'L00096', 'L00097',
             'L00098', 'L00099', 'L00100', 'L00101'];
         const got = uids.map((uid) => {
             const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
             return difficultyOf({ ...lv, uid }).tier;
         });
-        expect(got).toEqual([0, 0, 1, 0, 1, 2, 1, 2, 3]);
+        expect(got).toEqual([0, 0, 0, 0, 1, 1, 1, 1, 3]);
     });
 });
 

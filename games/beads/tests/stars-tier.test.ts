@@ -55,10 +55,13 @@ describe('星级新制集成（§3.7 v1.78 · EP14-S1）', () => {
   it('慢通（用时 >2★ 线）⇒ 拿 1★；下次进场 2★ 档；再 2★ 通关 ⇒ 再进 3★ 档', () => {
     const key = 'wxgame.beads.test.stars-tier.slow';
     const h1 = makeHarness(key);
-    // 耗 260s（> 2★ 线 255、< 倒计时 300）后填盘 ⇒ 用时判 1★
-    for (let i = 0; i < 520; i++) h1.advance(0.5);
+    // 耗 280s 后填盘；填盘会触发逐色清空加时（`timer:bonus`）抵扣用时 ⇒ 多耗 20s 留裕量，
+    // 并用下方守卫钉住「净用时仍 > 2★ 线 255」（加时口径再变时这里先红，⛔ 不静默改判）。
+    for (let i = 0; i < 560; i++) h1.advance(0.5);
     fillBoard(h1.game);
     expect(h1.game.phase).toBe('level-clear');
+    const bonus = h1.all<{ seconds: number }>('timer:bonus').reduce((s, b) => s + b.seconds, 0);
+    expect(280 - bonus).toBeGreaterThan(255);
     expect(h1.last<{ stars: number }>('level:cleared')!.stars).toBe(1);
     const h2 = makeHarness(key, h1);
     expect(h2.game.tierThisLevel).toBe(2); // 1★ + 1
