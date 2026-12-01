@@ -14340,7 +14340,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **分片**：S-5a = driver 通道 / 能力 / provider（Node 可验）；S-5b = 上报 / 授权 / 纹理 / 构建（真机面）。
 
-**状态**：🔄 **S-5a 已落 2026-12-01**（commit `363d3486`）：driver `createOpenDataProvider?` + weapp `postMessage`/`sharedCanvas` + `beads_settle_total` 上报 + `'open-data-rank'` 能力；framework 690 用例全绿。**S-5b 待开工**：授权、纹理定时重贴、esbuild 打包 + `game.json` patch。真机项一律「未真机验证」。
+**状态**：🔄 **S-5a `363d3486` / S-5b `e3a80dcf`+`59c81513` 代码已落 2026-12-01，真机未验**：driver `createOpenDataProvider?` + weapp `postMessage`/`sharedCanvas` + `beads_settle_total` 上报 + `'open-data-rank'` 能力；授权流 / canvas 面板模式 / 动态纹理定时重贴 / esbuild 打包 + `game.json` patch。framework 690 全绿、beads opendata+rank-panel 35 全绿、typecheck 通过、`opendata:protocol:check` 绿；`build-opendata` 脚本级产物验。**R1–R4 全部未真机验证**；完整 `build:cocos` 产物需 Cocos 编辑器，未跑。
 
 ## WXG-T-1144
 

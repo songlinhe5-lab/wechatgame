@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "132fc7577726cf80f77aaebfd5730c99877a7e5c8d5eef60717449127faa8a48",
+      "sha256": "71462c871de93ba4252eb1f9b8a2f7101aea10b2a574dd8380aa53b07db51117",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 466241 14353 normal",
+          "summary": "1 production/TASKS-DETAIL.md 466303 14353 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "86487d30536d12e06afdbf1b93b1abb69004384fd87cc96afc7bc737da7e9feb",
+      "sha256": "6ca3aba5e18540eb6be20b1741a669f8ddd9b89dd97c75952a491e4f9e63ccd6",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 444 行 / 137276 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 444 行 / 137278 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14353 行 / 466241 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14353 行 / 466303 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -12116,9 +12116,9 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md",
-      "tokens": 8601,
+      "tokens": 8669,
       "lines": 269,
-      "sha256": "89332ba24973d6accc5e405b9f1de7bc9d837e4af2b08a36d254927ae1d39c56",
+      "sha256": "c7214084dea5e392936a0d41125d545d53813de92d28c0bc27cbe1c2af338307",
       "tier": "normal",
       "sections": [
         {
@@ -12126,7 +12126,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 270,
-          "tokens": 8567,
+          "tokens": 8635,
           "summary": "状态：Proposed（Q1 指标 = B 品质分榜（榜页唯一总榜 + 分关榜下放结算面板，用户 2026-10-26 ",
           "keywords": [
             "ADR",
@@ -12413,7 +12413,7 @@
           "level": 2,
           "startLine": 215,
           "endLine": 241,
-          "tokens": 1012,
+          "tokens": 1033,
           "summary": "",
           "keywords": [
             "ADR",
@@ -12441,7 +12441,7 @@
           "level": 3,
           "startLine": 223,
           "endLine": 236,
-          "tokens": 852,
+          "tokens": 873,
           "summary": "S-1 core/opendata/：协议判别联合 + NoopOpenDataProvider + MockOpenD",
           "keywords": [
             "core",
@@ -12497,7 +12497,7 @@
           "level": 2,
           "startLine": 263,
           "endLine": 270,
-          "tokens": 555,
+          "tokens": 602,
           "summary": "架构评审 P1 批次（TODO-3~7）已全部落地：WXG-T-405 / 408 / 410 / 411 / 414。",
           "keywords": [
             "TODO",
@@ -80457,9 +80457,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 466241,
+      "tokens": 466303,
       "lines": 14353,
-      "sha256": "d0a9bbdbd729ccd3ccd0ccc7074e6b81ffe214934b974bd75ebe52c84dae4637",
+      "sha256": "d31c4fa891f8ee98915307469eded2265cbee8be1a7e868b248aee3909c22640",
       "tier": "normal",
       "sections": [
         {
@@ -80467,7 +80467,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14354,
-          "tokens": 466224,
+          "tokens": 466286,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -99616,7 +99616,7 @@
           "level": 2,
           "startLine": 14333,
           "endLine": 14344,
-          "tokens": 364,
+          "tokens": 426,
           "summary": "S-5 weapp 开放数据域真实现（施工单已出，待开工）",
           "keywords": [
             "WXG",
@@ -99638,9 +99638,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 137276,
+      "tokens": 137278,
       "lines": 444,
-      "sha256": "c12f2ae0ae5803b1c8c47e55b0e5a5fc8855a7ed698b4929b2cb950bf0a89aad",
+      "sha256": "a3015f829c4115443720f3be01db97a56056c34ac6fbaeb1db1ed06fc2bc1865",
       "tier": "hot",
       "sections": [
         {
@@ -99648,7 +99648,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 445,
-          "tokens": 137267,
+          "tokens": 137270,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103172,17 +103172,17 @@
     },
     {
       "path": "production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md",
-      "tokens": 4043,
-      "lines": 195,
-      "sha256": "f9ece9a15704ecd33bc13a5331e1f7f2dc6a37d36b506b885a3b5bb1d5449231",
+      "tokens": 4379,
+      "lines": 199,
+      "sha256": "a22f4c792dc9a7d49965f6d383f83733bd70a8f2c3f3a6ce4dbc55ec58113352",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1143 · S-5 施工单：weapp 开放数据域真实现（通道 / 总榜上报 / 纹理 / 授权）",
           "level": 1,
           "startLine": 1,
-          "endLine": 196,
-          "tokens": 4010,
+          "endLine": 200,
+          "tokens": 4346,
           "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
           "keywords": [
             "WXG",
@@ -103397,8 +103397,8 @@
           "anchor": "§9 落地记录（2026-12-01）",
           "level": 2,
           "startLine": 190,
-          "endLine": 196,
-          "tokens": 218,
+          "endLine": 200,
+          "tokens": 546,
           "summary": "S-5a 已落 363d3486：driver.createOpenDataProvider?、WeappOpenDat",
           "keywords": [
             "d3486",
@@ -106637,25 +106637,25 @@
     },
     {
       "path": "production/qa/beads/evidence/wxg-t-1143-opendata-s5.md",
-      "tokens": 800,
-      "lines": 50,
-      "sha256": "a7986c37e99eda7eb72b86b85fd0d845a331b65baead094cadcf36ee189efd19",
+      "tokens": 1276,
+      "lines": 66,
+      "sha256": "7865b059775cf1173455a9102036e9cb6a86489c9c7cbfbe240e0f8dbc438263",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§WXG-T-1143 · S-5 开放数据域真实现（S-5a 已完成 / S-5b 未开工）",
+          "anchor": "§WXG-T-1143 · S-5 开放数据域真实现（S-5a/S-5b 代码已落 / 真机未验）",
           "level": 1,
           "startLine": 1,
-          "endLine": 51,
-          "tokens": 776,
+          "endLine": 67,
+          "tokens": 1250,
           "summary": "证据等级：[N] = Node 单测；[B] = 构建产物；[R] = 真机。",
           "keywords": [
             "WXG",
             "Node",
             "开放数据域真",
             "实现",
-            "已完成",
-            "未开工"
+            "代码已落",
+            "真机未验"
           ]
         },
         {
@@ -106677,48 +106677,49 @@
           "anchor": "§2 可复现命令",
           "level": 2,
           "startLine": 13,
-          "endLine": 23,
-          "tokens": 100,
+          "endLine": 29,
+          "tokens": 211,
           "summary": "",
           "keywords": [
             "可复现命令"
           ]
         },
         {
-          "anchor": "§3 结果（2026-12-01，commit `363d3486`）",
+          "anchor": "§3 结果（S-5a `363d3486`；S-5b `e3a80dcf` + `59c81513`，2026-12-01）",
           "level": 2,
-          "startLine": 24,
-          "endLine": 36,
-          "tokens": 199,
+          "startLine": 30,
+          "endLine": 52,
+          "tokens": 518,
           "summary": "1 假 wx.getOpenDataContext() ⇒ social.openData 为 weapp provid",
           "keywords": [
             "363d3486",
-            "commit",
+            "e3a80dcf",
+            "59c81513",
             "d3486",
-            "getOpenDataContext",
-            "social",
-            "openData"
+            "c81513",
+            "getOpenDataContext"
           ]
         },
         {
-          "anchor": "§4 未执行（S-5b / 真机）",
+          "anchor": "§4 未执行（真机 / 完整构建）",
           "level": 2,
-          "startLine": 37,
-          "endLine": 46,
-          "tokens": 155,
+          "startLine": 53,
+          "endLine": 62,
+          "tokens": 182,
           "summary": "R1 wx.getSetting / authorize 授权流与拒绝后的「去设置开启」 ⏳ 未真机验证",
           "keywords": [
             "getSetting",
             "authorize",
             "未执行",
-            "真机"
+            "真机",
+            "完整构建"
           ]
         },
         {
           "anchor": "§5 基线噪声（非本单引入）",
           "level": 2,
-          "startLine": 47,
-          "endLine": 51,
+          "startLine": 63,
+          "endLine": 67,
           "tokens": 74,
           "summary": "check:arch 存量 1 条 §3 颜色违规：games/beads/src/view/meta-menu.ts:",
           "keywords": [

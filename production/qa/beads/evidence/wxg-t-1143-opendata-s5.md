@@ -1,7 +1,7 @@
-# WXG-T-1143 · S-5 开放数据域真实现（S-5a 已完成 / S-5b 未开工）
+# WXG-T-1143 · S-5 开放数据域真实现（S-5a/S-5b 代码已落 / 真机未验）
 
 > **证据等级**：`[N]` = Node 单测；`[B]` = 构建产物；`[R]` = 真机。
-> 本文件当前只含 **S-5a 的 [N] 证据**；S-5b 与全部 `[R]` 项**未执行**，一律标「未真机验证」（ADR-0035 §5.3）。
+> 本文件含 **S-5a/S-5b 的 [N] 证据** + `build-opendata` 脚本级 `[B]`；全部 `[R]` 项**未执行**，一律标「未真机验证」（ADR-0035 §5.3）。
 
 ## 1. 要回答的问题
 
@@ -18,10 +18,16 @@ PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
 PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
   pnpm --filter @wxgame/framework run typecheck
 PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
-  pnpm run check:contracts && pnpm run framework:sync:check
+  pnpm --filter @wxgame/beads exec vitest run tests/rank-panel.test.ts tests/opendata
+PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
+  pnpm --filter @wxgame/beads run typecheck
+PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
+  node tools/scripts/build-opendata.mjs --game=games/beads --product=/tmp/beads-opendata-test
+PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
+  pnpm run check:contracts && pnpm run framework:sync:check && pnpm run opendata:protocol:check
 ```
 
-## 3. 结果（2026-12-01，commit `363d3486`）
+## 3. 结果（S-5a `363d3486`；S-5b `e3a80dcf` + `59c81513`，2026-12-01）
 
 | # | 断言 | 结果 |
 |---|---|---|
@@ -32,17 +38,27 @@ PATH=/tmp/node-v22.18.0-darwin-x64/bin:/tmp/pnpm-shim:$PATH \
 | 5 | 非 `settle-total`（如 `settle`）返回 `false` 且不写 KV | ✅ `[N]` |
 | 6 | 宿主支持 `getOpenDataContext` ⇒ 能力集含 `'open-data-rank'` | ✅ `[N]` |
 | 7 | framework 全量单测 | ✅ **690 通过** |
-| 8 | `check:contracts` / `framework:sync:check` | ✅ 绿 |
+| 8 | `check:contracts` / `framework:sync:check` / `opendata:protocol:check` | ✅ 绿 |
+| 9 | `OpenDataCanvasProvider`/`OpenDataAuthProvider` 守卫对 Noop/Mock 返回 false；canvas 型返回 true | ✅ `[N]` |
+| 10 | 授权：`hasAuth=false` → `requestAuth` → `openSettings` 三段可调；拒绝时 `no-auth` 路径 | ✅ `[N]` |
+| 11 | `RankPanel` canvas 宿主发送序列 = `['render:visible','render:resize','init','rank:query']` | ✅ `[N]` |
+| 12 | `authDenied` 时只发 `render:visible`，状态 `no-auth` | ✅ `[N]` |
+| 13 | `rank-view` canvas 模式：只露榜名、不画空态卡、按 `RANK_OPEN_DATA_TEXTURE` 出 blit | ✅ `[N]` |
+| 14 | 结算总分变化触发 `submitRankScore('settle-total','',total)`，同分不重复上报 | ✅ `[N]` |
+| 15 | 动态纹理：`DYNAMIC_UPLOAD_MS` 5 个时间点重贴、`accept()` 优先走动态纹理 | ✅ `[N]`（载体逻辑单测覆盖） |
+| 16 | `build-opendata` 脚本级产物：IIFE 单文件 ~5.3K、无 `@wxgame/packages` 引用、`game.json.openDataContext='opendata'` | ✅ `[B]`（脚本级） |
+| 17 | beads `opendata` + `rank-panel` 用例 | ✅ **35 通过** |
+| 18 | framework + beads（含 `opendata/tsconfig.json`）typecheck | ✅ 通过 |
 
-## 4. 未执行（S-5b / 真机）
+## 4. 未执行（真机 / 完整构建）
 
 | # | 项 | 状态 |
 |---|---|---|
 | R1 | `wx.getSetting` / `authorize` 授权流与拒绝后的「去设置开启」 | ⏳ **未真机验证** |
-| R2 | 好友行 `sharedCanvas` 纹理方向 / 清晰度 / 定时重贴 5 次 | ⏳ **未真机验证** |
+| R2 | 好友行 `sharedCanvas` 纹理方向 / 清晰度 / 定时重贴 5 次（0/300/800/1500/2500ms） | ⏳ **未真机验证** |
 | R3 | 空榜 / 好友未玩 / 版本不匹配子域文案 | ⏳ **未真机验证** |
 | R4 | 自己行高亮（昵称 + 头像匹配） | ⏳ **未真机验证** |
-| B1 | `build:cocos` 产物含 `opendata/index.js` 且 `game.json.openDataContext='opendata'` | ⏳ **未开工** |
+| B1 | 完整 `build:cocos` 产物含 `opendata/index.js` 且 `game.json.openDataContext='opendata'` | ⏳ **未跑**（需 Cocos 编辑器；脚本级 `[B]` 已验，见 #16） |
 
 ## 5. 基线噪声（非本单引入）
 
