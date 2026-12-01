@@ -119241,45 +119241,45 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 10717,
-      "lines": 267,
-      "sha256": "2bf011ce0082187462439cb9ef3c6f7b62917dec231a158e0707c4133ec5c220",
+      "tokens": 12409,
+      "lines": 285,
+      "sha256": "4636cbd548db16739d81935126d57485a99135e0c61a990a729a7d293995bcd5",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（v2 心流交互修订版）",
+          "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（v3 实施蓝图终稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 268,
-          "tokens": 10684,
-          "summary": "创建日期：2026-12-01（v2 修订：2026-12-01）",
+          "endLine": 286,
+          "tokens": 12377,
+          "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
             "玩法调研",
             "现状诊断与体",
             "验优化规划",
-            "心流交互修订"
+            "实施蓝图终稿"
           ]
         },
         {
-          "anchor": "§待拍板决策速览（落码前确认）",
+          "anchor": "§已拍板核心交互决策（DEC-1 / DEC-2 / DEC-3）",
           "level": 3,
           "startLine": 15,
-          "endLine": 23,
-          "tokens": 269,
-          "summary": "DEC-1 [待拍板] 取回入托盘减税手势 推荐 2A + 2C：扩大托盘空白热区（2A）+ 当该色当前盘面 0 空格时",
+          "endLine": 24,
+          "tokens": 452,
+          "summary": "DEC-1 [已拍板] 取回入托盘减税手势 采纳 2A + 2C：扩大托盘空白热区（2A）+ 当选中色此刻盘面 0 空格",
           "keywords": [
             "DEC",
-            "待拍板决策速",
-            "落码前确认"
+            "已拍板核心交",
+            "互决策"
           ]
         },
         {
           "anchor": "§一、行业拼豆与排序消除品类最佳实践对标",
           "level": 2,
-          "startLine": 24,
-          "endLine": 36,
-          "tokens": 835,
+          "startLine": 25,
+          "endLine": 37,
+          "tokens": 852,
           "summary": "核心循环与心流压力 用“有限暂存槽位溢出风险”制造轻量策略博弈，或提供无倒计时解压填色；让玩家感到失败源于失误而非时间催",
           "keywords": [
             "行业拼豆与排",
@@ -119288,25 +119288,26 @@
           ]
         },
         {
-          "anchor": "§二、「千面拼豆」既有优势、十大问题与 v1→v2 代码级勘误",
+          "anchor": "§二、「千面拼豆」既有优势、十大问题与三轮代码级复审勘误",
           "level": 2,
-          "startLine": 37,
-          "endLine": 80,
-          "tokens": 2143,
+          "startLine": 38,
+          "endLine": 77,
+          "tokens": 2363,
           "summary": "",
           "keywords": [
             "千面拼豆",
             "既有优势",
-            "十大问题与",
-            "代码级勘误"
+            "十大问题与三",
+            "轮代码级复审",
+            "勘误"
           ]
         },
         {
           "anchor": "§2.1 既有优势（值得保留并放大）",
           "level": 3,
-          "startLine": 39,
-          "endLine": 44,
-          "tokens": 259,
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 267,
           "summary": "1. 差异化核心规则：对比纯填色，“全满错位 → 剥皮取回/8 向组直填（planGroupFill + planCon",
           "keywords": [
             "planGroupFill",
@@ -119318,9 +119319,9 @@
         {
           "anchor": "§2.2 核心问题清单（附仓内证据）",
           "level": 3,
-          "startLine": 45,
-          "endLine": 57,
-          "tokens": 1059,
+          "startLine": 46,
+          "endLine": 58,
+          "tokens": 1073,
           "summary": "GAP-01 [P0] 首关新手引导长期关闭且口径过时：beads-game.ts:398 的 ONBOARDING_E",
           "keywords": [
             "GAP",
@@ -119332,27 +119333,40 @@
           ]
         },
         {
-          "anchor": "§2.3 v1 → v2 代码级复审勘误（必须修正的 4 项坑点 + 3 项代码新发现）",
+          "anchor": "§2.3 v1 → v2 代码级复审勘误（撤回 4 项坑点 + 登记 3 项隐患）",
           "level": 3,
-          "startLine": 58,
-          "endLine": 80,
-          "tokens": 764,
-          "summary": "在对照 input-router.ts、board-tap-router.ts、board-camera-control",
+          "startLine": 59,
+          "endLine": 66,
+          "tokens": 314,
+          "summary": "1. 撤回棋盘格双击缩放（修正原 TODO-UX-03）：input-router.ts 与 board-tap-rou",
           "keywords": [
+            "TODO",
             "input",
             "router",
             "board",
             "tap",
-            "camera",
-            "control"
+            "rou"
           ]
         },
         {
-          "anchor": "§三、心流（Flow State）六大核心交互逻辑规格",
+          "anchor": "§2.4 v2 → v3 第三轮复审 6 项工程修补摘要",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 77,
+          "tokens": 636,
+          "summary": "1. DEC-2 延迟软切入与“取回露洞”黄金连招：自动预选必须延迟 ~160–200ms 等当批飞行/落座收尾后再切（",
+          "keywords": [
+            "DEC",
+            "第三轮复审",
+            "项工程修补摘"
+          ]
+        },
+        {
+          "anchor": "§三、心流（Flow State）七大核心交互规格与零回归红线",
           "level": 2,
-          "startLine": 81,
-          "endLine": 183,
-          "tokens": 3884,
+          "startLine": 78,
+          "endLine": 198,
+          "tokens": 4706,
           "summary": "心流在拼豆品类中的核心公式：极低视觉搜索成本（Zero Visual Search） × 极低手指往返摩擦（Zero F",
           "keywords": [
             "Flow",
@@ -119366,9 +119380,9 @@
         {
           "anchor": "§3.1 手势与相机 6 态状态机（零双击延迟、单手可控）",
           "level": 3,
-          "startLine": 85,
-          "endLine": 109,
-          "tokens": 785,
+          "startLine": 82,
+          "endLine": 107,
+          "tokens": 868,
           "summary": "",
           "keywords": [
             "手势与相机",
@@ -119378,35 +119392,35 @@
           ]
         },
         {
-          "anchor": "§3.2 锚点流转、智能续选与取回减税",
+          "anchor": "§3.2 锚点流转、智能续选与取回减税（`DEC-1 / DEC-2` 定稿版）",
           "level": 3,
-          "startLine": 110,
+          "startLine": 108,
           "endLine": 131,
-          "tokens": 739,
-          "summary": "#### 1. 4 级智能续选决策树（Smart Chain）[DEC-2 · 待拍板]",
+          "tokens": 862,
+          "summary": "#### 1. DEC-2 4 级智能续选决策树（默认开启，设置可关）",
           "keywords": [
-            "Smart",
-            "Chain",
+            "DEC-1 / DEC-2",
             "DEC",
             "锚点流转",
             "智能续选与取",
-            "回减税"
+            "回减税",
+            "定稿版"
           ]
         },
         {
-          "anchor": "§3.3 大盘 Focus Dim 与双向视觉桥参数规格（严守 L5 与热路径零分配）",
+          "anchor": "§3.3 大盘 Focus Dim 与双向视觉桥（Blit 原生零 Graphics 增量版）",
           "level": 3,
           "startLine": 132,
           "endLine": 147,
-          "tokens": 674,
+          "tokens": 619,
           "summary": "1. 只读比特掩码投影（Zero-Allocation）：",
           "keywords": [
             "Focus",
             "Dim",
+            "Blit",
+            "Graphics",
             "Zero",
-            "Allocation",
-            "大盘",
-            "与双向视觉桥"
+            "Allocation"
           ]
         },
         {
@@ -119414,15 +119428,15 @@
           "level": 3,
           "startLine": 148,
           "endLine": 161,
-          "tokens": 517,
-          "summary": "针对 effects-dispatch.ts 与 beads-game.ts 查实的三处沉默断点，建立音震与视觉同钟队列",
+          "tokens": 482,
+          "summary": "调度完全位于表现/派发层（effects-dispatch / AudioScheduler），不污染玩法核心状态，单测",
           "keywords": [
             "ASMR",
             "effects",
             "dispatch",
-            "beads",
-            "game",
-            "拼豆"
+            "AudioScheduler",
+            "拼豆",
+            "感官节拍器与"
           ]
         },
         {
@@ -119430,38 +119444,70 @@
           "level": 3,
           "startLine": 162,
           "endLine": 171,
-          "tokens": 505,
-          "summary": "现网根因：旧引导（ONBOARDING_ENABLED = false）基于已退役的供料体系编写，只亮“托盘→空格”，无",
+          "tokens": 415,
+          "summary": "现网根因：旧引导（ONBOARDING_ENABLED = false）基于退役供料模型编写，且 beads-game.",
           "keywords": [
             "ONBOARDING_ENABLED",
             "false",
+            "beads",
+            "game",
             "首关",
-            "秒零文字",
-            "步软引导脚本"
+            "秒零文字"
           ]
         },
         {
-          "anchor": "§3.6 「烫熨融合成型」3 段式 1400ms 收尾仪式",
+          "anchor": "§3.6 「烫熨融合成型」3 段式 1400ms 收尾仪式（零新贴图/零 Shader 版）",
           "level": 3,
           "startLine": 172,
-          "endLine": 183,
-          "tokens": 473,
-          "summary": "架构约定：完全复用现有 level-clear 状态机与 waveProgress 延迟门（state.ts:427，面",
+          "endLine": 181,
+          "tokens": 446,
+          "summary": "架构约定：复用现有 level-clear 与 waveProgress 延迟门（state.ts:427），严格等待最",
           "keywords": [
+            "Shader",
             "level",
             "clear",
             "waveProgress",
             "state",
-            "烫熨融合成型",
-            "段式"
+            "烫熨融合成型"
+          ]
+        },
+        {
+          "anchor": "§3.7 非阻塞分路径「轻抛微弧飞入」规格（`DEC-3` 新增）",
+          "level": 3,
+          "startLine": 182,
+          "endLine": 191,
+          "tokens": 554,
+          "summary": "4 条架构铁律：① 数据第 0 帧即提交（复用 glHidden 机制，落位到达前目标格暂隐，玩家第 50ms 即可继续",
+          "keywords": [
+            "DEC-3",
+            "DEC",
+            "glHidden",
+            "非阻塞分路径",
+            "轻抛微弧飞入",
+            "规格"
+          ]
+        },
+        {
+          "anchor": "§3.8 封箱金样与单测零回归红线",
+          "level": 3,
+          "startLine": 192,
+          "endLine": 198,
+          "tokens": 214,
+          "summary": "1. 封箱快照逐字节零漂移：在静态未选中 + fitZoom 默认帧 + 无飞行动画状态下，Focus Dim 调制参数",
+          "keywords": [
+            "fitZoom",
+            "Focus",
+            "Dim",
+            "封箱金样与单",
+            "测零回归红线"
           ]
         },
         {
           "anchor": "§四、分阶段体验与玩法优化路线",
           "level": 2,
-          "startLine": 184,
-          "endLine": 208,
-          "tokens": 946,
+          "startLine": 199,
+          "endLine": 224,
+          "tokens": 976,
           "summary": "",
           "keywords": [
             "分阶段体验与",
@@ -119469,28 +119515,28 @@
           ]
         },
         {
-          "anchor": "§4.1 Phase 1 · 心流核心手感与留存止血（第 1–2 周）",
+          "anchor": "§4.1 Phase 1 · 心流交互闭环与手感三件套（第 1–2 周）",
           "level": 3,
-          "startLine": 186,
-          "endLine": 193,
-          "tokens": 387,
-          "summary": "1. 双向视觉桥与 Focus Dim（TODO-FLOW-01）：实现 emptyColorMask / trayAc",
+          "startLine": 201,
+          "endLine": 209,
+          "tokens": 419,
+          "summary": "1. Blit 原生双向视觉桥与 Focus Dim（TODO-FLOW-01）：实现 emptyColorMask /",
           "keywords": [
             "Phase",
+            "Blit",
             "Focus",
             "Dim",
             "TODO",
-            "FLOW",
-            "emptyColorMask"
+            "FLOW"
           ]
         },
         {
           "anchor": "§4.2 Phase 2 · 拼豆仪式感、真采样音色与心流校准（第 2–4 周）",
           "level": 3,
-          "startLine": 194,
-          "endLine": 199,
-          "tokens": 213,
-          "summary": "1. 「烫熨融合成型」3 段式高潮演出（TODO-AV-01）：落地 0–300–1050–1400ms 助烫纸扫光与融",
+          "startLine": 210,
+          "endLine": 215,
+          "tokens": 210,
+          "summary": "1. 「烫熨融合成型」3 段式高潮演出（TODO-AV-01）：落地 0–300–1050–1400ms 助烫纸扫光 +",
           "keywords": [
             "Phase",
             "TODO",
@@ -119502,8 +119548,8 @@
         {
           "anchor": "§4.3 Phase 3 · 长线收藏、轻社交互动与商业化放大（第 4–6 周）",
           "level": 3,
-          "startLine": 200,
-          "endLine": 208,
+          "startLine": 216,
+          "endLine": 224,
           "tokens": 271,
           "summary": "1. 「我的拼豆展厅」与一键成品海报（TODO-MT-01/02）：主菜单按章节陈列已烫熨完成的像素画作（支持切换已解锁",
           "keywords": [
@@ -119515,43 +119561,43 @@
           ]
         },
         {
-          "anchor": "§五、可执行 TODO List（v2 对齐 Track 分组跟进）",
+          "anchor": "§五、可执行 TODO List（v3 实施蓝图 Track 分组跟进）",
           "level": 2,
-          "startLine": 209,
-          "endLine": 249,
-          "tokens": 1608,
+          "startLine": 225,
+          "endLine": 266,
+          "tokens": 1883,
           "summary": "",
           "keywords": [
             "TODO",
             "List",
             "Track",
             "可执行",
-            "对齐",
+            "实施蓝图",
             "分组跟进"
           ]
         },
         {
-          "anchor": "§Track A · 心流交互闭环与新手止血（P0 最高优）",
+          "anchor": "§Track A · 心流交互闭环、飞行池与新手止血（P0 最高优）",
           "level": 3,
-          "startLine": 211,
-          "endLine": 218,
-          "tokens": 497,
-          "summary": "[ ] TODO-FLOW-01：实现「双向视觉桥与 Focus Dim」：snapshot-projection.ts",
+          "startLine": 227,
+          "endLine": 235,
+          "tokens": 699,
+          "summary": "[ ] TODO-FLOW-01：实现「Blit 原生双向视觉桥与 Focus Dim」：snapshot-projec",
           "keywords": [
             "Track",
             "TODO",
             "FLOW",
+            "Blit",
             "Focus",
-            "Dim",
-            "snapshot"
+            "Dim"
           ]
         },
         {
-          "anchor": "§Track B · 相机稳定性与真机压测验证（P1）",
+          "anchor": "§Track B · 相机稳定性、飞行池验证与真机压测（P1）",
           "level": 3,
-          "startLine": 219,
-          "endLine": 225,
-          "tokens": 207,
+          "startLine": 236,
+          "endLine": 242,
+          "tokens": 233,
           "summary": "[ ] TODO-UX-01：补充 board-camera.ts 双指中点焦点缩放（applyPinch 反向 off",
           "keywords": [
             "Track",
@@ -119565,9 +119611,9 @@
         {
           "anchor": "§Track C · 「烫熨」高潮仪式与 ASMR 音色资产（P1）",
           "level": 3,
-          "startLine": 226,
-          "endLine": 232,
-          "tokens": 268,
+          "startLine": 243,
+          "endLine": 249,
+          "tokens": 306,
           "summary": "[ ] TODO-AV-01：实现过关 3 段式 1400ms「烫熨融合成型」收尾演出（复用 waveProgress ",
           "keywords": [
             "Track",
@@ -119581,8 +119627,8 @@
         {
           "anchor": "§Track D · 关卡心流与近色质量收敛（P1）",
           "level": 3,
-          "startLine": 233,
-          "endLine": 239,
+          "startLine": 250,
+          "endLine": 256,
           "tokens": 269,
           "summary": "[ ] TODO-LV-01：清理 level-flow-calibration-report-20261130.md ",
           "keywords": [
@@ -119597,8 +119643,8 @@
         {
           "anchor": "§Track E · 长线留存、展厅与商业化放大（P2）",
           "level": 3,
-          "startLine": 240,
-          "endLine": 249,
+          "startLine": 257,
+          "endLine": 266,
           "tokens": 270,
           "summary": "[ ] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
@@ -119613,10 +119659,10 @@
         {
           "anchor": "§六、核心验证指标（Playtest / 上线阶段对齐）",
           "level": 2,
-          "startLine": 250,
-          "endLine": 261,
-          "tokens": 254,
-          "summary": "首关完成率 未开启引导 [待真机] 上线 TODO-FLOW-01 + FLOW-04 后 ≥ 92%",
+          "startLine": 267,
+          "endLine": 278,
+          "tokens": 259,
+          "summary": "首关完成率 未开启引导 [待真机] 上线 TODO-FLOW-01 + FLOW-06 后 ≥ 92%",
           "keywords": [
             "Playtest",
             "TODO",
@@ -119628,9 +119674,9 @@
         {
           "anchor": "§七、变更与跟进记录",
           "level": 2,
-          "startLine": 262,
-          "endLine": 268,
-          "tokens": 239,
+          "startLine": 279,
+          "endLine": 286,
+          "tokens": 363,
           "summary": "2026-12-01（v1） 初版建档：完成拼豆/排序消除品类行业对标、诊断「千面拼豆」现状 10 项体验与机制问题，输",
           "keywords": [
             "变更与跟进记"
