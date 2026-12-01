@@ -20,7 +20,7 @@
  * 陈列序（2026-10-10 用户裁定 #2 · **退役 EP12-S6 DI 升序陈列**）：墙槽 `i` = 关卡索引 `i`（**配置文件
  * 顺序** = manifest `order` 升序 = 关号序），**不再按 DI 重排** ⇒ 陈列序 = 解锁序 = id 序，消除
  * 「首屏第一格（DI 最易但 id 靠后）被锁」的反直觉。难度递增改由**生成期门禁⑦**约束（新关按序追加、boss 殿后）。
- * {@link _rebuildWallSlots} 产出 **`slot → levelIndex` 恒等映射**（截断到 `WALL_CAPACITY`），绘制与命中
+ * `menu-projection.ts::rebuildWallSlots` 产出 **`slot → levelIndex` 恒等映射**（截断到 `WALL_CAPACITY`），绘制与命中
  * 两条腿仍只经映射取关索引；视图侧 `MetaButton` 只携带 `slot`。表是**一次性缓存**（失效键 = `play.levelCount`），
  * 每帧 `buildRenderModel` 只读引用 ⇒ 热路径零 sort / 零分配（`control-manifest §2`）。
  *
@@ -44,7 +44,6 @@ import {
     BEAD_SIZE_DEFAULT,
     STAR_MAX,
     STAMINA_START_COST,
-    WALL_CAPACITY,
     PANEL_IN_MS,
     PANEL_OUT_MS,
     TAP_SLOP_CSS,
@@ -64,6 +63,16 @@ import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { requestRewardedAd } from './beads-game/effects-dispatch.js';
 import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../systems/arc-ticket.js';
+import {
+    arcBossLevel,
+    arcIndexOfLevel,
+    arcProgress,
+    arcShowcaseLevel,
+    arcState,
+    canAdvanceAcrossArc,
+    rebuildWallLevels,
+    rebuildWallSlots,
+} from './beads-game/menu-projection.js';
 import { BeadsGame, type BeadsGameOptions } from './beads-game.js';
 import { LEVELS } from '../config/levels.js';
 import type { BeadsLevelRaw } from '../config/levels-data.js';
@@ -1493,8 +1502,8 @@ export class BeadsShell implements Game {
         const n = this.play.levelCount;
         const arc = this._phase.levelsArc;
         if (n !== this._wallSlotsForCount || arc !== this._wallSlotsForArc) {
-            this._wallSlots = this._rebuildWallSlots(arc, n);
-            this._wallLevels = this._rebuildWallLevels(this._wallSlots);
+            this._wallSlots = rebuildWallSlots(arc, n);
+            this._wallLevels = rebuildWallLevels(this._wallBaseLevels, this._wallSlots);
             this._wallSlotsForCount = n;
             this._wallSlotsForArc = arc;
             // S-4：换页 / 关表变长 ⇒ 门票与 n/N 同批重算（非每帧：只在重建分支）。
@@ -1513,42 +1522,9 @@ export class BeadsShell implements Game {
         return this._wallLevels;
     }
 
-    /**
-     * 按已定陈列序取关卡本体。基准表外的项（beads-studio 导入的追加关）在本 shell 可见面内
-     * **无 raw** ⇒ `undefined` ⇒ 视图该格回落编号占位（与本文件注的「DI 不可得 ⇒ 墙尾后置」同限制）。
-     */
-    private _rebuildWallLevels(slots: readonly number[]): readonly (BeadsLevelRaw | undefined)[] {
-        const base = this._wallBaseLevels;
-        const out: (BeadsLevelRaw | undefined)[] = [];
-        for (let s = 0; s < slots.length; s++) out.push(base[slots[s]!]);
-        return out;
-    }
-
-    /**
-     * `slot → levelIndex` = **本大关清单展开**（EP13-S2，`tls §4` 注 A：只换集合来源）：
-     * 大关行的 `levelRefs`（1-based 连续区间）逐区间展开为 0-based 关索引，按区间书写序排列；
-     * 截断到 `WALL_CAPACITY`（本版 9 ≤ 12 ⇒ 不触发溢出；清单短于容量 ⇒ 空槽由视图读成
-     * `undefined` ⇒ 画空槽、零事件）。大关页无实体（空橱窗页）或清单为空 ⇒ 空表（R12 空态）。
-     * 保留 `slot` 间接层（视图 `MetaButton` 契约不变，仍拿不到关索引）。
-     * ponytail: 每次重建走区间循环 ≤ `WALL_CAPACITY` 次，非评分热点；若日后清单行多到百级再谈预展开。
-     */
-    private _rebuildWallSlots(arc: number, n: number): readonly number[] {
-        const slots: number[] = [];
-        const refs = ARCS[arc]?.levelRefs;
-        if (!refs) return slots;
-        for (let r = 0; r < refs.length; r++) {
-            const [from, to] = refs[r]!;
-            for (let lv = from; lv <= to && slots.length < WALL_CAPACITY && lv <= n; lv++) slots.push(lv - 1);
-        }
-        return slots;
-    }
-
     /** 大关收尾关（`levelRefs` 末区间 `to`，1-based）→ 关卡本体；越界/空表 ⇒ `undefined`。 */
     private _arcBossLevel(arcIdx: number): BeadsLevelRaw | undefined {
-        const refs = ARCS[arcIdx]?.levelRefs;
-        if (!refs) return undefined;
-        const last = refs[refs.length - 1]!;
-        return this._wallBaseLevels[last[1] - 1];
+        return arcBossLevel(arcIdx, this._wallBaseLevels);
     }
 
     /**
@@ -1628,19 +1604,14 @@ export class BeadsShell implements Game {
      * 只读星账原始引用 + 解锁位，单趟整数、零分配（每帧两页 × ≤9 关）。
      */
     private _arcShowcaseLevel(arcIdx: number): BeadsLevelRaw | undefined {
-        const refs = ARCS[arcIdx]?.levelRefs;
-        if (!refs) return undefined;
-        const stars = this.play.starsByLevelRaw;
         // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（门票成立 ⇒ 章首必已解锁）。
-        const maxUnlocked = this._unlockedFrontier(arcIdx);
-        const n = this.play.levelCount;
-        for (let r = 0; r < refs.length; r++) {
-            const range = refs[r]!;
-            for (let lv = range[0]; lv <= range[1] && lv <= n && lv <= maxUnlocked; lv++) {
-                if ((stars[lv - 1] ?? 0) === 0) return this._wallBaseLevels[lv - 1];
-            }
-        }
-        return this._arcBossLevel(arcIdx);
+        return arcShowcaseLevel(
+            arcIdx,
+            this.play.starsByLevelRaw,
+            this.play.levelCount,
+            this._unlockedFrontier(arcIdx),
+            this._wallBaseLevels,
+        );
     }
 
     /**
@@ -1650,30 +1621,13 @@ export class BeadsShell implements Game {
      * 单趟整数循环、零分配（本池 9 关 ⇒ 每帧至多两页 × 9）。
      */
     private _arcState(arcIdx: number): MetaBossState | undefined {
-        const refs = ARCS[arcIdx]?.levelRefs;
-        if (!refs) return undefined;
-        const stars = this.play.starsByLevelRaw;
         // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（门票成立 ⇒ 章首必已解锁，单一判据）。
-        const maxUnlocked = this._unlockedFrontier(arcIdx);
-        const n = this.play.levelCount;
-        let anyLevel = false;
-        let anyUnlocked = false;
-        let allCleared = true;
-        let allFullStar = true;
-        for (let r = 0; r < refs.length; r++) {
-            const range = refs[r]!;
-            for (let lv = range[0]; lv <= range[1] && lv <= n; lv++) {
-                anyLevel = true;
-                if (lv <= maxUnlocked) anyUnlocked = true;
-                const got = stars[lv - 1] ?? 0;
-                if (got <= 0) allCleared = false;
-                if (got < STAR_MAX) allFullStar = false;
-            }
-        }
-        if (!anyLevel) return undefined;
-        if (!anyUnlocked) return 'locked';
-        if (allFullStar) return 'fullstar';
-        return allCleared ? 'cleared' : 'pushing';
+        return arcState(
+            arcIdx,
+            this.play.starsByLevelRaw,
+            this.play.levelCount,
+            this._unlockedFrontier(arcIdx),
+        );
     }
 
     /**
@@ -1682,20 +1636,7 @@ export class BeadsShell implements Game {
      * 单趟整数、零分配；空表 ⇒ 0。
      */
     private _arcProgress(arcIdx: number): number {
-        const refs = ARCS[arcIdx]?.levelRefs;
-        if (!refs) return 0;
-        const stars = this.play.starsByLevelRaw;
-        const n = this.play.levelCount;
-        let done = 0;
-        let total = 0;
-        for (let r = 0; r < refs.length; r++) {
-            const range = refs[r]!;
-            for (let lv = range[0]; lv <= range[1] && lv <= n; lv++) {
-                total += 1;
-                if ((stars[lv - 1] ?? 0) > 0) done += 1;
-            }
-        }
-        return total === 0 ? 0 : done / total;
+        return arcProgress(arcIdx, this.play.starsByLevelRaw, this.play.levelCount);
     }
 
     /**
@@ -1796,30 +1737,16 @@ export class BeadsShell implements Game {
         return this._arcPrevPresent;
     }
 
-    /** 关索引 → 所属大关下标（`levelRefs` 1-based 区间）；无归属 ⇒ `-1`（数据异常，⛔ 猜）。 */
-    private _arcIndexOfLevel(index: number): number {
-        const lv = index + 1;
-        for (let a = 0; a < ARCS.length; a += 1) {
-            const refs = ARCS[a]?.levelRefs;
-            if (!refs) continue;
-            for (let r = 0; r < refs.length; r += 1) {
-                const range = refs[r]!;
-                if (lv >= range[0] && lv <= range[1]) return a;
-            }
-        }
-        return -1;
-    }
-
     /**
      * `[WXG-T-490]` 起点页 = 续玩关（`play.levelIndex`，即主钮真实目标）所属大关页；
-     * 无归属（dev 导入关 = `-1`）⇒ 首页兜底（⛔ 猜页）。与 `_arcIndexOfLevel` 同一条腿 ⇒
+     * 无归属（dev 导入关 = `-1`）⇒ 首页兜底（⛔ 猜页）。与 `arcIndexOfLevel` 同一条腿 ⇒
      * 启动定位与每帧「在不在起点页」比较恒同源。
      * `[WXG-T-1039 → T-1043 甲]` 续玩位 = **章末关**且有下一章：
      * 门票**已达成** ⇒ 仍落下一章页（T-1039 原动机不变）；门票**未达** ⇒ **停在上一章 T 页**，
      * 使门槛预告知条首屏可见（用户 2026-11-24 裁「提示放在上一章正在推关、第一时间看到」）。
      */
     private _startArcPage(): number {
-        const arc = this._arcIndexOfLevel(this.play.levelIndex);
+        const arc = arcIndexOfLevel(this.play.levelIndex);
         if (arc < 0) return 0;
         const refs = ARCS[arc]?.levelRefs;
         const next = arc + 1;
@@ -1835,11 +1762,7 @@ export class BeadsShell implements Game {
      * - 相邻跨章（`to` = 下一章首关）⇒ 目标章门票（= 上一章全通关且累计星达标）。
      */
     private _canAdvanceAcrossArc(fromIndex: number, toIndex: number): boolean {
-        const fromArc = this._arcIndexOfLevel(fromIndex);
-        const toArc = this._arcIndexOfLevel(toIndex);
-        if (fromArc < 0 || toArc < 0 || fromArc === toArc) return true;
-        if (toArc !== fromArc + 1) return true;
-        return this._arcTicketSatisfied(toArc).satisfied;
+        return canAdvanceAcrossArc(fromIndex, toIndex, (arc) => this._arcTicketSatisfied(arc).satisfied);
     }
 
     private _metaViewData(): MetaViewData {

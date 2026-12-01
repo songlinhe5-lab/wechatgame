@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4390,
       "lines": 144,
-      "sha256": "3d9c4bfe7a6cbb943ac78a428e964f4b2c5e2c859d85db91eec99c760579ffe5",
+      "sha256": "568839f2be10749b98dad51d2240297cf66a2d7c0f5054a1f7663fe757654503",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 465262 14321 normal",
+          "summary": "1 production/TASKS-DETAIL.md 465579 14331 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "1c21dbf6c5b4630e753dd0fc52c0646208f2a1bf16ccd7740e64e5c81fdd0804",
+      "sha256": "c6243bda94fb9852e973fb3dae77ffbd9e51f500b6eaf26a092c4e9be69d6b4f",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 441 行 / 136883 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 442 行 / 136986 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+442 · §待排（backlog，无号，立项时领取…=412+31",
+          "summary": "§WXG 任务台账（SSOT）=1+443 · §待排（backlog，无号，立项时领取…=413+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14321 行 / 465262 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14331 行 / 465579 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14322 · §WXG-T-1129=14071+34 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14332 · §WXG-T-1130=14105+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -80457,17 +80457,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 465262,
-      "lines": 14321,
-      "sha256": "272a33dcb1be4bde8283873f3a5cb83ffc7dee985be94992821660010c62f87d",
+      "tokens": 465579,
+      "lines": 14331,
+      "sha256": "13a49e5c1bf095fdff33c2cf6a5d3a2e712d60d54bea372423a317b3af6288b7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14322,
-          "tokens": 465245,
+          "endLine": 14332,
+          "tokens": 465562,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -99594,22 +99594,38 @@
             "A22",
             "uid"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1142",
+          "level": 2,
+          "startLine": 14323,
+          "endLine": 14332,
+          "tokens": 313,
+          "summary": "范围：TODO-11（production/plans/2026-10-26-arch-review-weapp-fra",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "production",
+            "plans",
+            "arch",
+            "review"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 136883,
-      "lines": 441,
-      "sha256": "ebc257263fc02584cca36108ff65fd6be795cbf606e79323e3dc1b1f76918149",
+      "tokens": 136986,
+      "lines": 442,
+      "sha256": "209800da178d1a35026343381144bd253d9148f1a0d81452bff417f313b788d0",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 442,
-          "tokens": 136874,
+          "endLine": 443,
+          "tokens": 136977,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -99622,8 +99638,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 412,
-          "endLine": 442,
+          "startLine": 413,
+          "endLine": 443,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -101714,17 +101730,17 @@
     },
     {
       "path": "production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md",
-      "tokens": 4321,
-      "lines": 157,
-      "sha256": "1b30c06c68653e2b4cb6a65aa15ed87f1f3d6a02897f763db9c203092b88472c",
+      "tokens": 4472,
+      "lines": 159,
+      "sha256": "0e36867561ed6687727668203753b0a9c60c1d82e7b32e907d049498291bd1ba",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§架构评审 TODO：微信小游戏框架能力补齐 + beads 架构优化",
           "level": 1,
           "startLine": 1,
-          "endLine": 158,
-          "tokens": 4297,
+          "endLine": 160,
+          "tokens": 4448,
           "summary": "日期：2026-10-26",
           "keywords": [
             "TODO",
@@ -101903,8 +101919,8 @@
           "anchor": "§P2 — beads 架构优化（重构，逐字节保行为）",
           "level": 2,
           "startLine": 82,
-          "endLine": 115,
-          "tokens": 959,
+          "endLine": 117,
+          "tokens": 1110,
           "summary": "",
           "keywords": [
             "beads",
@@ -101917,23 +101933,23 @@
           "anchor": "§TODO-9 `beads-game.ts` 瘦身第三批（现 3022 行）",
           "level": 3,
           "startLine": 84,
-          "endLine": 88,
-          "tokens": 142,
-          "summary": "证据：[beads-game.ts:23-37](file:///Users/stephenhe/Development",
+          "endLine": 89,
+          "tokens": 221,
+          "summary": "进展（2026-12-01 · WXG-T-1142）：快照投影已由 WXG-T-420 T6 拆至 beads-gam",
           "keywords": [
             "beads-game.ts",
             "TODO",
             "beads",
             "game",
-            "file",
-            "Users"
+            "WXG",
+            "gam"
           ]
         },
         {
           "anchor": "§TODO-10 `tuning.ts` 拆分（现 3283 行）",
           "level": 3,
-          "startLine": 89,
-          "endLine": 93,
+          "startLine": 90,
+          "endLine": 94,
           "tokens": 151,
           "summary": "证据：[tuning.ts:2-13](file:///Users/stephenhe/Development/work",
           "keywords": [
@@ -101948,24 +101964,24 @@
         {
           "anchor": "§TODO-11 菜单投影从 shell 下沉（现 987 行）",
           "level": 3,
-          "startLine": 94,
-          "endLine": 98,
-          "tokens": 154,
-          "summary": "证据：[beads-shell.ts:899-971](file:///Users/stephenhe/Developm",
+          "startLine": 95,
+          "endLine": 100,
+          "tokens": 226,
+          "summary": "进展（2026-12-01 · WXG-T-1142）：arc/wall 归约（墙表、三态、进度、陈列关、跨章闸门）已下",
           "keywords": [
             "TODO",
             "shell",
-            "beads",
-            "file",
-            "Users",
-            "stephenhe"
+            "WXG",
+            "arc",
+            "wall",
+            "菜单投影从"
           ]
         },
         {
           "anchor": "§TODO-12 死代码清理：`spawner.ts`",
           "level": 3,
-          "startLine": 99,
-          "endLine": 103,
+          "startLine": 101,
+          "endLine": 105,
           "tokens": 139,
           "summary": "证据：[beads-game.ts:17-21](file:///Users/stephenhe/Development",
           "keywords": [
@@ -101980,8 +101996,8 @@
         {
           "anchor": "§TODO-13 事件总线类型扩展点",
           "level": 3,
-          "startLine": 104,
-          "endLine": 108,
+          "startLine": 106,
+          "endLine": 110,
           "tokens": 178,
           "summary": "证据：[beads-shell.ts:351](file:///Users/stephenhe/Development/",
           "keywords": [
@@ -101996,8 +102012,8 @@
         {
           "anchor": "§TODO-14 视图大文件拆分（次优先）",
           "level": 3,
-          "startLine": 109,
-          "endLine": 115,
+          "startLine": 111,
+          "endLine": 117,
           "tokens": 107,
           "summary": "证据：meta-view.ts 1604 行 / play-page.ts 1483 / bead-render.ts ",
           "keywords": [
@@ -102012,8 +102028,8 @@
         {
           "anchor": "§P3 — 性能 / 真机验证",
           "level": 2,
-          "startLine": 116,
-          "endLine": 130,
+          "startLine": 118,
+          "endLine": 132,
           "tokens": 384,
           "summary": "",
           "keywords": [
@@ -102024,8 +102040,8 @@
         {
           "anchor": "§TODO-15 真机帧率实测（关闭 R1 风险）",
           "level": 3,
-          "startLine": 118,
-          "endLine": 123,
+          "startLine": 120,
+          "endLine": 125,
           "tokens": 188,
           "summary": "证据：[architecture-beads.md §8 R1](file:///Users/stephenhe/Dev",
           "keywords": [
@@ -102040,8 +102056,8 @@
         {
           "anchor": "§TODO-16 菜单静止帧构建短路（可选，先量化再决定）",
           "level": 3,
-          "startLine": 124,
-          "endLine": 130,
+          "startLine": 126,
+          "endLine": 132,
           "tokens": 156,
           "summary": "证据：[app.ts:299-314](file:///Users/stephenhe/Development/work",
           "keywords": [
@@ -102056,8 +102072,8 @@
         {
           "anchor": "§需用户拍板的决策点（✅ 已拍板 2026-10-26）",
           "level": 2,
-          "startLine": 131,
-          "endLine": 139,
+          "startLine": 133,
+          "endLine": 141,
           "tokens": 195,
           "summary": "D1 激励视频（TODO-1） ① 本版实现 weapp wrapper ② MVP 继续占位 ✅ ① 实现（游戏闭环已",
           "keywords": [
@@ -102072,8 +102088,8 @@
         {
           "anchor": "§建议执行顺序（拍板后）",
           "level": 2,
-          "startLine": 140,
-          "endLine": 150,
+          "startLine": 142,
+          "endLine": 152,
           "tokens": 192,
           "summary": "1. 第一批（P0）：TODO-1（WXG-T-402）→ TODO-2（WXG-T-403）—— framework ",
           "keywords": [
@@ -102087,8 +102103,8 @@
         {
           "anchor": "§附：取证摘要（2026-10-26 读码）",
           "level": 2,
-          "startLine": 151,
-          "endLine": 158,
+          "startLine": 153,
+          "endLine": 160,
           "tokens": 251,
           "summary": "铁律合规：games/beads/src grep Math.random / import 'cc' / 裸 wx. ",
           "keywords": [

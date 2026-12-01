@@ -82,6 +82,7 @@
 ## P2 — beads 架构优化（重构，逐字节保行为）
 
 ### TODO-9 `beads-game.ts` 瘦身第三批（现 3022 行）
+- **进展（2026-12-01 · WXG-T-1142）**：快照投影已由 WXG-T-420 T6 拆至 `beads-game/snapshot-projection.ts`（`_syncSnapshot` 仅委派）；判定**已完成**，不再拆 `_setupLevel`（强依赖 25+ 私有成员，需大宿主接口，收益低）。
 - **证据**：[beads-game.ts:23-37](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/src/game/beads-game.ts#L23-L37) 模块地图——已拆 10 个子模块，但本类仍持状态机、托盘锚裁决、解环器表现、快照投影（`_syncSnapshot`）、BOOT 装配。
 - **方案**：拆 `snapshot-projector.ts`（纯投影）与 `level-boot.ts`（校验装配）；编排类只留状态机裁决 + 订阅。测试全部只绿不红。
 - **规模**：M。
@@ -92,6 +93,7 @@
 - **规模**：M。
 
 ### TODO-11 菜单投影从 shell 下沉（现 987 行）
+- **进展（2026-12-01 · WXG-T-1142）**：arc/wall 归约（墙表、三态、进度、陈列关、跨章闸门）已下沉 `game/beads-game/menu-projection.ts`；`_metaViewData`、门票缓存与 `_refreshArcGate` 的 view 写入仍留壳。
 - **证据**：[beads-shell.ts:899-971](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/src/game/beads-shell.ts#L899-L971) `_metaViewData` 每帧覆写 50+ 字段；墙表缓存（`_wallSlotsFor`）、门票闸门（`_refreshArcGate`）、走马灯投影全混在路由壳里。
 - **方案**：提取 `MenuProjection` 服务对象（墙表/门票/走马灯三组缓存与投影），shell 只留路由与扣心闸门。行为零变化（`meta-menu-wall` / `arc-*` 测试护体）。
 - **规模**：M。

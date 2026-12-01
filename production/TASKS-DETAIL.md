@@ -14319,3 +14319,13 @@ tick 18.1  引 3.5  空 16.4 ms
 **测试**：`levels:sync` ✅（仅写出 `games/beads/src/config/levels-data.ts`）、`levels:check` ✅（beads、breakout）；beads vitest 1890 passed / 15 failed（失败集与 1140 一致，存量）。
 
 **未做**：`arcs-detail-A21-A30.md` / `candidates.json` 中 A21/A22 的 P 索引与实做色数对照未同步（1140 续二已留痕）；manifest（uid/顺序/数量）未变，未改 contentVersion。Figma 页 523:71 留有被替换的草稿节点，待人工清理。
+
+## WXG-T-1142
+
+**范围**：TODO-11（`production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md`）菜单投影归约下沉。
+
+**改动**：新增 `games/beads/src/game/beads-game/menu-projection.ts`，承载 `rebuildWallSlots` / `rebuildWallLevels` / `arcBossLevel` / `arcShowcaseLevel` / `arcState` / `arcProgress` / `arcIndexOfLevel` / `canAdvanceAcrossArc` 八个纯函数；`beads-shell.ts` 对应方法改为委派，删除 `_rebuildWallSlots` / `_rebuildWallLevels` / `_arcIndexOfLevel` 三个包装。`_metaViewData`、门票缓存（`_arcTicket` / `_arcPrevSlots` / `_arcSeqSlots`）与 `_refreshArcGate`（写 `_viewData`）仍留壳，按「壳保留 view 写入」边界不动。
+
+**未做**：TODO-9 不再继续 —— 快照投影已由 WXG-T-420 T6 拆至 `beads-game/snapshot-projection.ts`；`_boot` 静态校验仅 6 行，`_setupLevel` 强依赖 25+ 私有成员，再拆需大宿主接口，收益低。
+
+**验证**：`games/beads` typecheck 仅存量 3 条（`tests/bead-style-settings.test.ts` 未用变量）；`vitest` arc-* / menu-* / `beads-shell.test.ts` 共 10 文件 112 用例全绿。
