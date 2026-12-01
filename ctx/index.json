@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "a9cc23fd3a986caada54a5ef43c855979dc83360f64d3fe4187e91c060de3b92",
+      "sha256": "6269395cccffe7dc2ef8c61da88008b95ed2f8e67bf876a028bc200fc52280fd",
       "tier": "normal",
       "sections": [
         {
@@ -119235,6 +119235,259 @@
             "pop",
             "待批决策",
             "请逐条拍板"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
+      "tokens": 5190,
+      "lines": 137,
+      "sha256": "f48c4364341edd6667d4831df5ccd394b8fea56ada0157ecd436fec0f192c5a6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（TODO 跟进单）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 138,
+          "tokens": 5161,
+          "summary": "创建日期：2026-12-01",
+          "keywords": [
+            "TODO",
+            "千面拼豆",
+            "玩法调研",
+            "现状诊断与体",
+            "验优化规划",
+            "跟进单"
+          ]
+        },
+        {
+          "anchor": "§一、行业拼豆与排序消除品类最佳实践对标",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 29,
+          "tokens": 798,
+          "summary": "核心循环与心流压力 用“有限暂存槽位溢出风险”制造轻量策略博弈，或提供无倒计时解压填色；让玩家感到失败源于失误而非时间催",
+          "keywords": [
+            "行业拼豆与排",
+            "序消除品类最",
+            "佳实践对标"
+          ]
+        },
+        {
+          "anchor": "§二、「千面拼豆」既有优势与十大问题诊断",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 52,
+          "tokens": 1183,
+          "summary": "",
+          "keywords": [
+            "千面拼豆",
+            "既有优势与十",
+            "大问题诊断"
+          ]
+        },
+        {
+          "anchor": "§2.1 既有优势（值得保留并放大）",
+          "level": 3,
+          "startLine": 32,
+          "endLine": 37,
+          "tokens": 206,
+          "summary": "1. 差异化核心规则：对比纯填色，“全满错位 → 剥皮取回/8 向组直填（planGroupFill + planCon",
+          "keywords": [
+            "planGroupFill",
+            "planCon",
+            "既有优势",
+            "值得保留并放"
+          ]
+        },
+        {
+          "anchor": "§2.2 核心问题清单（附仓内证据）",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 52,
+          "tokens": 946,
+          "summary": "GAP-01 [P0] 首关新手引导长期关闭：beads-game.ts:398 的 ONBOARDING_ENABLE",
+          "keywords": [
+            "GAP",
+            "beads",
+            "game",
+            "ONBOARDING_ENABLE",
+            "核心问题清单",
+            "附仓内证据"
+          ]
+        },
+        {
+          "anchor": "§三、分阶段体验与玩法优化方案",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 80,
+          "tokens": 1092,
+          "summary": "",
+          "keywords": [
+            "分阶段体验与",
+            "玩法优化方案"
+          ]
+        },
+        {
+          "anchor": "§3.1 Phase 1 · 留存止血与核心手感（第 1–2 周）",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 63,
+          "tokens": 365,
+          "summary": "1. 首关轻量 3 步零文字动效引导：恢复轻量引导开关（不消费账号级道具额度），首关开局高亮第 1 组错位珠与匹配空格，",
+          "keywords": [
+            "Phase",
+            "留存止血与核",
+            "心手感"
+          ]
+        },
+        {
+          "anchor": "§3.2 Phase 2 · 拼豆仪式感、ASMR 与心流校准（第 2–4 周）",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 71,
+          "tokens": 329,
+          "summary": "1. 「烫熨融合成型」通关高潮演出：错位清零后增加 1.2s–1.6s 可跳过/自动推进的拼豆专属高潮：暖光烫熨光带自上",
+          "keywords": [
+            "Phase",
+            "ASMR",
+            "拼豆仪式感",
+            "与心流校准"
+          ]
+        },
+        {
+          "anchor": "§3.3 Phase 3 · 长线收藏、轻社交互动与商业化放大（第 4–6 周）",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 80,
+          "tokens": 329,
+          "summary": "1. 「我的拼豆展厅」与一键成品海报：主菜单新增展厅入口，按章节陈列已烫熨完成的像素画作（支持切换已解锁珠面材质预览、查",
+          "keywords": [
+            "Phase",
+            "长线收藏",
+            "轻社交互动与",
+            "商业化放大"
+          ]
+        },
+        {
+          "anchor": "§四、可执行 TODO List（按 Track 分组跟进）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 121,
+          "tokens": 1414,
+          "summary": "",
+          "keywords": [
+            "TODO",
+            "List",
+            "Track",
+            "可执行",
+            "分组跟进"
+          ]
+        },
+        {
+          "anchor": "§Track A · 新手体验与残豆防卡死（P0）",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 90,
+          "tokens": 334,
+          "summary": "[ ] TODO-GP-01：制定首关 3 步零文字动效引导规范（不写死教学文案，复用现有选择高亮与 FeedbackF",
+          "keywords": [
+            "Track",
+            "TODO",
+            "FeedbackF",
+            "新手体验与残",
+            "豆防卡死"
+          ]
+        },
+        {
+          "anchor": "§Track B · 大盘相机与操控手感（P1）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 97,
+          "tokens": 235,
+          "summary": "[ ] TODO-UX-01：将 board-camera.ts 中 applyPinch 升级为双指中点焦点缩放（先计",
+          "keywords": [
+            "Track",
+            "TODO",
+            "board",
+            "camera",
+            "applyPinch",
+            "大盘相机与操"
+          ]
+        },
+        {
+          "anchor": "§Track C · 感官 ASMR 与「烫熨」高潮仪式（P1）",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 104,
+          "tokens": 226,
+          "summary": "[ ] TODO-AV-01：设计并实现过关「烫熨融合成型」动画序列（FeedbackFx 新增 ironingElap",
+          "keywords": [
+            "Track",
+            "ASMR",
+            "TODO",
+            "FeedbackFx",
+            "ironingElap",
+            "感官"
+          ]
+        },
+        {
+          "anchor": "§Track D · 关卡心流与近色质量收敛（P1）",
+          "level": 3,
+          "startLine": 105,
+          "endLine": 111,
+          "tokens": 263,
+          "summary": "[ ] TODO-LV-01：清理 level-flow-calibration-report-20261130.md ",
+          "keywords": [
+            "Track",
+            "TODO",
+            "level",
+            "flow",
+            "calibration",
+            "report"
+          ]
+        },
+        {
+          "anchor": "§Track E · 长线留存、展厅与商业化放大（P2）",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 121,
+          "tokens": 268,
+          "summary": "[ ] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已通关图鉴、材质预览切换、收藏",
+          "keywords": [
+            "Track",
+            "TODO",
+            "Gallery",
+            "长线留存",
+            "展厅与商业化",
+            "放大"
+          ]
+        },
+        {
+          "anchor": "§五、核心验证指标（Playtest / 上线阶段对齐）",
+          "level": 2,
+          "startLine": 122,
+          "endLine": 132,
+          "tokens": 202,
+          "summary": "首关完成率 未开启引导 [待真机] 开启 TODO-GP-01 + GP-02 后 ≥ 92%",
+          "keywords": [
+            "Playtest",
+            "TODO",
+            "核心验证指标",
+            "上线阶段对齐"
+          ]
+        },
+        {
+          "anchor": "§六、变更与跟进记录",
+          "level": 2,
+          "startLine": 133,
+          "endLine": 138,
+          "tokens": 78,
+          "summary": "2026-12-01 初版建档：完成拼豆/排序消除品类行业对标、诊断「千面拼豆」现状 10 项体验与机制问题，输出 3 ",
+          "keywords": [
+            "变更与跟进记"
           ]
         }
       ]
