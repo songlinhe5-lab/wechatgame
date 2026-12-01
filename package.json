@@ -27,6 +27,7 @@
     "check:mcp": "node tools/scripts/build-mcp-configs.mjs --check",
     "levels:sync": "node --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/sync-levels-data.mjs",
     "levels:check": "node --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/sync-levels-data.mjs --check",
+    "levels:sync:selftest": "node tools/scripts/sync-levels-data-selftest.mjs",
     "palettes:sync": "node tools/scripts/sync-palettes.mjs",
     "palettes:check": "node tools/scripts/sync-palettes.mjs --check",
     "framework:sync": "node tools/scripts/sync-framework-to-cocos.mjs",

@@ -90,6 +90,8 @@ import { analyze as analyzePattern, judge as judgePattern } from './lib/pattern-
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..', '..');
 const GAMES_DIR = join(root, 'games');
+/** 单格边长上限（= 冻结常量 GRID_MAX 的数值，spec §3.3；此处只用于 plate 展开校验，不新增阈值）。 */
+const GRID_MAX = 50;
 
 const HEADER_FILE = 'levels-data.header.txt';
 const TARGET_REL = 'src/config/levels-data.ts';
@@ -510,7 +512,33 @@ function expandEntries(game) {
     // S-1（ADR-0034 DEC-1 / DEC-2）：每条关卡记录自带稳定身份 token（= 存档记账轴，与 `id` 轴解耦）。
     // plate 按 1-based 格序逐格派生（首格无后缀、c≥2 加 `#c`）⇒ 「一格一星」有唯一可记名。
     if (e.kind === 'plate') {
-      obj.cells.forEach((c, ci) => {
+      // P2 切块契约（spec §0/§3）：cells 数 == gridCols*gridRows、每个 position 全覆盖不重、
+      // 子格 ≤ GRID_MAX。任一不成立即**整板拒收**（不静默留半成品，K-031 同口径）。
+      const cells = obj.cells;
+      if (!Array.isArray(cells))
+        throw new Error(`${game.name}: plate ${e.uid} 缺 cells[]（${e.file}）`);
+      const want = obj.gridCols * obj.gridRows;
+      if (cells.length !== want)
+        throw new Error(
+          `${game.name}: plate ${e.uid} cells=${cells.length} ≠ gridCols*gridRows=` +
+          `${obj.gridCols}*${obj.gridRows}（${want}）`,
+        );
+      const seenPos = new Set();
+      for (const c of cells) {
+        if (!(c.cols >= 1 && c.cols <= GRID_MAX && c.rows >= 1 && c.rows <= GRID_MAX))
+          throw new Error(
+            `${game.name}: plate ${e.uid} 子格 ${c.row},${c.col} 尺寸 ${c.cols}×${c.rows} ` +
+            `越界（1..${GRID_MAX}）`,
+          );
+        const pos = `${c.row},${c.col}`;
+        if (seenPos.has(pos)) throw new Error(`${game.name}: plate ${e.uid} cellPos 重复 ${pos}`);
+        seenPos.add(pos);
+      }
+      for (let r = 0; r < obj.gridRows; r++)
+        for (let cc = 0; cc < obj.gridCols; cc++)
+          if (!seenPos.has(`${r},${cc}`))
+            throw new Error(`${game.name}: plate ${e.uid} 缺 cellPos ${r},${cc}`);
+      cells.forEach((c, ci) => {
         const token = identityToken(e.uid, ci + 1);
         levels.push(withIdentity(stripDevFields(c), token));
         tokens.push(token);

@@ -20,6 +20,7 @@ interface Entry {
   file: string;
   pack: string;
   order: number;
+  retired?: boolean;
 }
 interface Manifest {
   schemaVersion: number;
@@ -77,6 +78,25 @@ describe('P1 目录化真源不变量', () => {
       uids.add(e.uid);
     });
     expect(manifest.entries.length).toBeGreaterThan(0);
+  });
+
+  /**
+   * P2 Task 4 Step 2：关卡数按 manifest **Plate-aware** 计算——single/boss 各占 1 槽，
+   * plate 占 `cells.length` 槽。钉住「切块产物全部展开进 LEVELS_DATA、不漏不重」；
+   * 当前无 plate ⇒ 退化为 singles 计数（仍能咬住漏装配）。
+   */
+  it('关卡数 = singles/boss 各 1 + plates Σcells（plate-aware）', () => {
+    const expected = manifest.entries
+      .filter((e) => !e.retired)
+      .reduce((n, e) => {
+        if (e.kind !== 'plate') return n + 1;
+        const plate = JSON.parse(readFileSync(at(`${LEVELS_DIR}${e.file}`), 'utf8')) as {
+          cells: unknown[];
+        };
+        return n + plate.cells.length;
+      }, 0);
+    const assembled = (bodyOf(product).match(/^\s*uid: /gm) ?? []).length;
+    expect(assembled).toBe(expected);
   });
 
   it('每个 entry 引用的文件存在，且目录模式无孤儿关卡 json', () => {
