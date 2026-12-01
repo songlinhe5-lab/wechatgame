@@ -14351,3 +14351,15 @@ tick 18.1  引 3.5  空 16.4 ms
 **连带**：`check-architecture.mjs` 增 opendata 禁区检查；根脚本 `opendata:protocol:check` 守生成物漂移；③ 榜单说明行由主域 `RANK_RULE_LINES` 已满足（子域不画说明、不加 theme 文案字段）。
 
 **状态**：🔄 **代码已落 2026-12-01**（commit `f395a8c6`）：`games/beads/opendata/` 独立 tsconfig + 生成协议 + 纯函数 `rank-data/layout/render` + `wx.onMessage` 入口；23 个 opendata 用例全绿；`opendata:protocol:check` 与 `check:arch` 的 opendata 规则（含 4 条 selftest）已入验证链。真机纹理/授权联调随 WXG-T-1143 S-5b。
+
+---
+
+## WXG-T-1145
+
+**承用户令**：「开始金样本重抓批，先核对 7 帧漂移的 Figma 登记」（2026-12-01）。
+
+**取证法**：夹具锚 = `cbcdb5d9`（2026-11-29 珠面池收敛批）。`git worktree --detach @ cbcdb5d9` 干净检出跑 `ui-golden-capture.ts --dump`，十一帧基线流 sha **逐帧 ≡ 在册夹具**（复取可复现 ✔，K-167）；再与 `temp/ui-golden/*.actual.jsonl` 多重集合差分逐帧定量。
+
+**漂移裁定**：① 菜单系五帧 = artkal-s 品牌色板迁移（`5f03ee27` 等，WXG-T-363）纯 hex 重映射，结构零变；② `signin` 另叠七日签到/好友榜 Figma 重排（`8016f4b3`，WXG-T-479 关联）+5 rect/+3 text；③ `fail` = 激励续时体量缩放（`8f2854ff`，GDD §3 v2.08 已冻结）文案 180→60s；④ `clear` = 测试关号 90 在章扩批（WXG-T-1136~1141）后成第 10 章章末 ⇒ `isBossLevelId(90)=true` 顺带翻 Boss 发豆表（+90→+180），**非视觉裁定**，用户拍板钉非章末关号 91（章末恒 9k）复原，不入重抓范围。
+
+**产出**：§12 追认登记 3 条（按源批分条，用户拍板拆法）+ `ui-golden-scenes.ts` clear 钉号 + 六帧（main-menu / level-select / level-select-mid / settings / signin / fail）按 commit 锚官方复取器重抓。

@@ -265,7 +265,11 @@ const STATES: readonly GoldenStateDef[] = [
         unit: 'ClearResultModal',
         note: '过关结算：空盘填满 30 格 → 过波浪延迟后面板全开（3★）',
         build: () => {
-            const shell = rig({ levels: [simpleTestLevel()], noAssemble: true });
+            // `[WXG-T-1145]` 钉关号 91：章末（Boss）恒为 9 的倍数 ⇒ 91 永不为章末，
+            // 首通发豆恒走普通关档（★3 累计 90）。原默认 90 在章扩批（WXG-T-1136~1141）
+            // 后成为第 10 章章末，结算帧被顺带翻成 Boss 档（+90→+180）——夹具不该被
+            // 生产关卡数据顺带波及，这里显式钉死。
+            const shell = rig({ levels: [simpleTestLevel({ id: 91 })], noAssemble: true });
             startGame(shell);
             advance(shell, 0.2);
             fillBoard(shell);
