@@ -1,6 +1,8 @@
 # 关卡内容管线 P1（目录化真源 + manifest 驱动 sync）实现计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: 用 subagent-driven-development 或 executing-plans 逐任务实现。步骤用 `- [ ]` 跟踪。
+> **状态：✅ 已完成并归档（2026-12-01）** — 真源目录化、manifest 装配、零漂移快照、旧 JSON 删除均已落地，`levels:check` 常绿；漂移/结构断言落在 `games/beads/tests/levels-dir-pipeline.test.ts`（文件名与计划不同，覆盖等价）。
+
+> **For agentic workers:** REQUIRED SUB-SKILL: 用 subagent-driven-development 或 executing-plans 逐任务实现。步骤用 `- [x]` 跟踪。
 
 **Goal:** 把 beads 关卡真源从「单文件 `levels-01-08.json`」迁移为「`manifest.json` + `palette.json` + `singles/` + `plates/`（空）」目录化结构，并把 `sync-levels-data.mjs` 改造成 manifest 驱动装配，**产物 `levels-data.ts` 数据体逐字节不变**（零行为漂移）。
 
@@ -50,7 +52,7 @@
 - Consumes: `games/beads/design/levels/levels-01-08.json`（现网真源，含 version/gameId/palette/description/levels[]）。
 - Produces: `manifest.json`、`palette.json`、`singles/L00NN.json`、`plates/README.md`；`entry.uid = "L" + String(oldId).padStart(4,"0")`，`order = 旧数组序（1-based）`，`pack = "main"`，`kind = "single"`。
 
-- [ ] **Step 1: 冻结「迁移前产物数据体」为期望快照**
+- [x] **Step 1: 冻结「迁移前产物数据体」为期望快照**
 
 先跑一次现网 sync 确保 `src/config/levels-data.ts` 与真源一致，然后取对象体（`export const LEVELS_DATA` 之后到文件末）存为测试内联快照基准：
 
@@ -61,7 +63,7 @@ awk '/^export const LEVELS_DATA/{p=1} p' src/config/levels-data.ts > /tmp/levels
 node -e "const s=require('fs').readFileSync('/tmp/levels-body.snapshot','utf8');process.stdout.write(JSON.stringify(s))" > /tmp/levels-body.json
 ```
 
-- [ ] **Step 2: 写迁移脚本**
+- [x] **Step 2: 写迁移脚本**
 
 `tools/scripts/migrate-levels-to-dir.mjs`：
 
@@ -97,12 +99,12 @@ writeFileSync(join(dir, 'plates', 'README.md'), '# 组合图（Plate）真源占
 console.log(`迁移完成：${src.levels.length} 关 → singles/；palette.json；manifest.json`);
 ```
 
-- [ ] **Step 3: 跑迁移**
+- [x] **Step 3: 跑迁移**
 
 Run: `node tools/scripts/migrate-levels-to-dir.mjs`
 Expected: 打印「迁移完成：9 关」；`design/levels/singles/` 下 9 个 `L000N.json`；`manifest.json`、`palette.json`、`plates/README.md` 生成。
 
-- [ ] **Step 4: 提交前暂存新真源（旧 json 此步保留，Task 4 统一删）**
+- [x] **Step 4: 提交前暂存新真源（旧 json 此步保留，Task 4 统一删）**
 
 ```bash
 git add games/beads/design/levels/manifest.json games/beads/design/levels/palette.json \
@@ -121,7 +123,7 @@ git add games/beads/design/levels/manifest.json games/beads/design/levels/palett
 - Consumes: Task 1 产物 `manifest.json` / `palette.json` / `singles/*.json`（`plates/*.json` 结构预留在装配器内，P1 空）。
 - Produces: 与现网同形的 `LEVELS_DATA`（顶层键序：`version, gameId, palette, description, levels`；levels 按 manifest `order`）。
 
-- [ ] **Step 1: 写目录模式检测与装配（先让测试可跑）**
+- [x] **Step 1: 写目录模式检测与装配（先让测试可跑）**
 
 在 `sync-levels-data.mjs` 顶部常量区加 `const MANIFEST_FILE = 'manifest.json';`；把 `discover()` 内每游戏的判定改为**双模式**（替换原「断言④ 恰 1 JSON」段，`jsonFiles.length > 1` 分支之前）：
 
@@ -186,7 +188,7 @@ function assembleFromManifest(game) {
 
 > `assembleFromManifest` 断言（缺失即在函数内 throw，供 --check 报错）：每个 `e.file` 存在；`singles/`+`plates/` 下每个 json 必须被 manifest 引用（无孤儿）；`uid` 唯一；`order` 连续 1..N；Plate 展开期校验 `cells.length===gridCols*gridRows` 且每 cell 尺寸 ≤ `GRID_MAX`。孤儿检测遍历 `readdirSync(levelsDir/singles)` 与 `.../plates` 的 `.json`。
 
-- [ ] **Step 2: 更新 legacy push 与 `describeGame`/`printHelp`**
+- [x] **Step 2: 更新 legacy push 与 `describeGame`/`printHelp`**
 
 legacy 分支 `games.push({ name, mode:'single', jsonPath, jsonName: jsonFiles2[0], headerPath, targetPath })`；`printHelp` 与文件头注释「每游戏恰好 1 JSON」→「manifest 目录模式 或 单 JSON 模式」。header.txt「Source of truth」行改：
 
@@ -194,7 +196,7 @@ legacy 分支 `games.push({ name, mode:'single', jsonPath, jsonName: jsonFiles2[
  * Source of truth: games/beads/design/levels/{manifest.json,palette.json,singles/,plates/}
 ```
 
-- [ ] **Step 3: 运行 sync，产物数据体必须与快照逐字节一致**
+- [x] **Step 3: 运行 sync，产物数据体必须与快照逐字节一致**
 
 Run: `node tools/scripts/sync-levels-data.mjs --game=beads`
 Then:
@@ -204,7 +206,7 @@ diff <(cat /tmp/levels-body.snapshot) <(cat /tmp/levels-body.new) && echo "✅ �
 ```
 Expected: `✅ 数据体零漂移`。
 
-- [ ] **Step 4: levels:check 全绿（含 breakout 未受影响）**
+- [x] **Step 4: levels:check 全绿（含 breakout 未受影响）**
 
 Run: `pnpm run levels:check`
 Expected: `✅ levels:check OK —— 2 款游戏全部一致（beads、breakout）`。
@@ -217,7 +219,7 @@ Expected: `✅ levels:check OK —— 2 款游戏全部一致（beads、breakout
 - Test: `games/beads/tests/levels-dir-sync.test.ts`
 - Consumes: `sync-levels-data.mjs` 导出的 `buildModuleSource` / `describeGame` / `assembleFromManifest`（后者需 export）。
 
-- [ ] **Step 1: 加导出并写失败测试**
+- [x] **Step 1: 加导出并写失败测试**
 
 `sync-levels-data.mjs` 导出 `assembleFromManifest`（加 `export`）。新测试：
 
@@ -256,16 +258,16 @@ describe('breakout legacy 单 JSON 模式不受影响', () => {
 
 把 Step-1-of-Task1 的 `/tmp/levels-body.snapshot` 存为 `games/beads/tests/__fixtures__/levels-body.snapshot`。
 
-- [ ] **Step 2: 跑测试看红（未存 fixture / 未导出前）**
+- [x] **Step 2: 跑测试看红（未存 fixture / 未导出前）**
 
 Run: `pnpm --filter @beads/app exec vitest run tests/levels-dir-sync.test.ts`（按本仓 beads 测试实际调用方式，可能是 `pnpm -r run test` 或 `cd games/beads && pnpm test`）
 Expected: 先 FAIL（缺 export/fixture），补齐后 PASS。
 
-- [ ] **Step 3: 加断言负例（孤儿/歧义）到测试**
+- [x] **Step 3: 加断言负例（孤儿/歧义）到测试**
 
 用临时目录构造「manifest + 顶层 stray json」与「有 singles 文件未被 manifest 引用」两例，断言 `discover()` 产出对应 `problems`。（实现见 sync 内孤儿/歧义检测。）
 
-- [ ] **Step 4: 全绿**
+- [x] **Step 4: 全绿**
 
 Run: beads 测试全量 + `pnpm run levels:check`
 Expected: PASS。
@@ -274,23 +276,23 @@ Expected: PASS。
 
 ## Task 4: 删旧真源 + 镜像同步 + 全量验证 + 提交
 
-- [ ] **Step 1: 删 `levels-01-08.json`**
+- [x] **Step 1: 删 `levels-01-08.json`**
 
 Run: `git rm games/beads/design/levels/levels-01-08.json`
 Then: `pnpm run levels:sync && pnpm run levels:check`
 Expected: check 绿（目录模式接管，产物不变）。
 
-- [ ] **Step 2: Cocos 镜像同步**
+- [x] **Step 2: Cocos 镜像同步**
 
 Run: `pnpm run framework:sync`
 Expected: `games/beads/cocos/assets/scripts/.../levels-data.ts` 镜像更新（若头部注释变了）。
 
-- [ ] **Step 3: 全量验证**
+- [x] **Step 3: 全量验证**
 
 Run: `pnpm run verify`
 Expected: 全绿（含 levels:check / palettes:check / typecheck / beads 单测 / ctx 门 / 镜像门）。
 
-- [ ] **Step 4: 提交（脏文件隔离——只 add 本任务文件）**
+- [x] **Step 4: 提交（脏文件隔离——只 add 本任务文件）**
 
 ```bash
 git add games/beads/design/levels/manifest.json games/beads/design/levels/palette.json \

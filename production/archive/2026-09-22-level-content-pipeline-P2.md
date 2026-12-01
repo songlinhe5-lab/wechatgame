@@ -1,6 +1,8 @@
 # 关卡内容管线 P2（切块产 Plate + 目录模式入关）实现计划
 
-> **For agentic workers:** REQUIRED SUB-SKILL: 用 executing-plans 逐任务实现（本计划按方法 A：inline + CodeReview 评审门）。步骤用 `- [ ]` 跟踪。
+> **状态：✅ 已完成并归档（2026-12-01）** — 切块/入关/装配校验/守卫负例全部落地，`levels:sync:selftest` 已进 `selftest:fast`。Task 3 Step 4 以**临时沙箱冒烟**替代正式入关（60×60 → 2×2 → beads-bot 4 格 cleared → assemble 4 槽），并据此修正子格坐标契约 `cellPos:{row,col}`（commit `e37ec6bb`）。
+
+> **For agentic workers:** REQUIRED SUB-SKILL: 用 executing-plans 逐任务实现（本计划按方法 A：inline + CodeReview 评审门）。步骤用 `- [x]` 跟踪。
 
 **Goal:** 让 beads-studio「一键入关」在 P1 目录化真源上复活：≤50 关写成 `singles/L00NN.json`；任一维 >50 的母版按纯尺寸均分算法切成 `plates/P00NN.json`（含 N 个 Cell-Level），每格时长走 beads-bot 真引擎实测，追加 `manifest.json` entry 并 `contentVersion++`。
 
@@ -49,7 +51,7 @@
   - `cells` 序：行优先（r 外层、c 内层），`row=0..gridRows-1`、`col=0..gridCols-1`。
 - Consumes：仅入参，无 IO/依赖。
 
-- [ ] **Step 1: 写失败单测**（切块算法 + 裁剪）
+- [x] **Step 1: 写失败单测**（切块算法 + 裁剪）
 
 ```js
 // tools/scripts/level-slice.test.mjs
@@ -91,9 +93,9 @@ test('sliceBoard 裁剪 misplaced 与 pattern 同格对齐', () => {
 });
 ```
 
-- [ ] **Step 2: 跑，确认 FAIL**（模块不存在）。Run: `node --test tools/scripts/level-slice.test.mjs`
+- [x] **Step 2: 跑，确认 FAIL**（模块不存在）。Run: `node --test tools/scripts/level-slice.test.mjs`
 
-- [ ] **Step 3: 实现 `level-slice.mjs`**
+- [x] **Step 3: 实现 `level-slice.mjs`**
 
 ```js
 #!/usr/bin/env node
@@ -134,9 +136,9 @@ export function sliceBoard({ pattern, misplaced, cols, rows, gridMax = 50 }) {
 }
 ```
 
-- [ ] **Step 4: 跑，PASS**。Run: `node --test tools/scripts/level-slice.test.mjs`
+- [x] **Step 4: 跑，PASS**。Run: `node --test tools/scripts/level-slice.test.mjs`
 
-- [ ] **Step 5: 提交**（连同 Task 2 前）`git add tools/scripts/level-slice.mjs tools/scripts/level-slice.test.mjs`（提交动作并入 Task 5 统一；本步仅暂存意图，实际 commit 见 Task 5）。
+- [x] **Step 5: 提交**（连同 Task 2 前）`git add tools/scripts/level-slice.mjs tools/scripts/level-slice.test.mjs`（提交动作并入 Task 5 统一；本步仅暂存意图，实际 commit 见 Task 5）。
 
 ---
 
@@ -153,7 +155,7 @@ export function sliceBoard({ pattern, misplaced, cols, rows, gridMax = 50 }) {
   - `writeLevelFile(levelsDir, relFile, obj)` / `writeManifest(levelsDir, manifest)`（薄 IO）
 - Consumes: 文件系统真源。
 
-- [ ] **Step 1: 写单测**（临时目录；uid 续号、order 追加、contentVersion++、数字 id 跳 plate cells）
+- [x] **Step 1: 写单测**（临时目录；uid 续号、order 追加、contentVersion++、数字 id 跳 plate cells）
 
 ```js
 import { test } from 'node:test';
@@ -178,10 +180,10 @@ test('appendEntry 只追加、order 续、contentVersion++', () => {
 });
 ```
 
-- [ ] **Step 2: 跑 FAIL**。Run: `node --test tools/scripts/level-store.test.mjs`
-- [ ] **Step 3: 实现 `level-store.mjs`**（按上面签名；`nextNumericId` 读 manifest 各 file：single 取 `obj.id`，plate 取 `max(cell.id)`；`assignUid` 用正则 `/^([LP])(\d{4})$/` 扫现有 uid 集取同种最大 +1）。
-- [ ] **Step 4: 跑 PASS**。
-- [ ] **Step 5:（提交并入 Task 5）**
+- [x] **Step 2: 跑 FAIL**。Run: `node --test tools/scripts/level-store.test.mjs`
+- [x] **Step 3: 实现 `level-store.mjs`**（按上面签名；`nextNumericId` 读 manifest 各 file：single 取 `obj.id`，plate 取 `max(cell.id)`；`assignUid` 用正则 `/^([LP])(\d{4})$/` 扫现有 uid 集取同种最大 +1）。
+- [x] **Step 4: 跑 PASS**。
+- [x] **Step 5:（提交并入 Task 5）**
 
 ---
 
@@ -191,11 +193,11 @@ test('appendEntry 只追加、order 续、contentVersion++', () => {
 - Consumes: `sliceBoard` / `level-store` / 现有 `measureWithBot`（改为可喂 `{levels:[...]}`）。
 - Produces: `ingestLevel` 走目录模式；删 501 桩。
 
-- [ ] **Step 1: 改 `importBlockers`**：`cols/rows > 50` 不再是 blocker（改由 plate 路径承载）；仅保留「异常小」「用色 >10」「无 pattern」等。≤50 → single；>50 → plate（切块）。注释标 spec §0。
+- [x] **Step 1: 改 `importBlockers`**：`cols/rows > 50` 不再是 blocker（改由 plate 路径承载）；仅保留「异常小」「用色 >10」「无 pattern」等。≤50 → single；>50 → plate（切块）。注释标 spec §0。
 
-- [ ] **Step 2: 加 `measureCells(cells)`**：构造 `tmpLevels = {levels: cells.map(c => ({ ...c, time: 0 }))}`（cell 已含 pattern/misplaced/cols/rows/decoys/palette?/paletteCodes?），写临时 `{levels}` JSON 文件，`spawnSync` beads-bot 指向它（bot `Array.isArray(doc.levels)` 分支），解析 stdout 末行**数组**，逐格回填 `time` 并收集 blockers；任一格 `blockers` 非空或 `cleared!==true` ⇒ 返回失败。临时文件 `finally` 删。
+- [x] **Step 2: 加 `measureCells(cells)`**：构造 `tmpLevels = {levels: cells.map(c => ({ ...c, time: 0 }))}`（cell 已含 pattern/misplaced/cols/rows/decoys/palette?/paletteCodes?），写临时 `{levels}` JSON 文件，`spawnSync` beads-bot 指向它（bot `Array.isArray(doc.levels)` 分支），解析 stdout 末行**数组**，逐格回填 `time` 并收集 blockers；任一格 `blockers` 非空或 `cleared!==true` ⇒ 返回失败。临时文件 `finally` 删。
 
-- [ ] **Step 3: 重写 `ingestLevel` 目录分支**（替换 501 桩 + 旧单文件写入）：
+- [x] **Step 3: 重写 `ingestLevel` 目录分支**（替换 501 桩 + 旧单文件写入）：
 
 ```
 1. 读 manifest；取现有 uid 集、数字 id 水位。
@@ -218,14 +220,14 @@ test('appendEntry 只追加、order 续、contentVersion++', () => {
 ```
 > 回滚：记录「本次新建的文件路径清单 + 改动前 manifest 原文」；失败删除新建文件 + 写回 manifest 原文 + runSync()。
 
-- [ ] **Step 4: 手工冒烟（本地，需 beads-bot）**：起 studio（`node apps/beads-studio/server.mjs`，本地仓模式），对一个 ≤50 生成结果点「入关」→ 期望写 `singles/L0010.json` + manifest +1、`levels:check` 绿；对 >50（如 60×60）→ 期望写 `plates/P0001.json`（含 4 cells）、manifest 追加 plate entry、sync 展开 4 格进产物。若 bot/环境不可用，标注阻塞并至少跑 Task 4 的合成 fixture 验证装配。
-- [ ] **Step 5:（提交并入 Task 5）**
+- [x] **Step 4: 手工冒烟（本地，需 beads-bot）**：起 studio（`node apps/beads-studio/server.mjs`，本地仓模式），对一个 ≤50 生成结果点「入关」→ 期望写 `singles/L0010.json` + manifest +1、`levels:check` 绿；对 >50（如 60×60）→ 期望写 `plates/P0001.json`（含 4 cells）、manifest 追加 plate entry、sync 展开 4 格进产物。若 bot/环境不可用，标注阻塞并至少跑 Task 4 的合成 fixture 验证装配。
+- [x] **Step 5:（提交并入 Task 5）**
 
 ---
 
 ## Task 4: sync Plate 展开校验（收 P1 parked #2）+ P1 测试 Plate-aware + 守卫负例接 CI
 
-- [ ] **Step 1: `assembleFromManifest` plate 分支加校验**（替换 `if (e.kind==='plate') for (const c of obj.cells) levels.push(c);`）：
+- [x] **Step 1: `assembleFromManifest` plate 分支加校验**（替换 `if (e.kind==='plate') for (const c of obj.cells) levels.push(c);`）：
 
 ```js
     if (e.kind === 'plate') {
@@ -246,28 +248,28 @@ test('appendEntry 只追加、order 续、contentVersion++', () => {
     } else levels.push(obj);
 ```
 
-- [ ] **Step 2: P1 测试 Plate-aware**：`levels-dir-pipeline.test.ts` 把 `d.levels.length === entries.length` 改为「按 manifest 算期望」：`singles 各 1 + plate 各 cells.length`（读 plate 文件求和）。当前无 plate → 仍等；加 plate 后不破。
+- [x] **Step 2: P1 测试 Plate-aware**：`levels-dir-pipeline.test.ts` 把 `d.levels.length === entries.length` 改为「按 manifest 算期望」：`singles 各 1 + plate 各 cells.length`（读 plate 文件求和）。当前无 plate → 仍等；加 plate 后不破。
 
-- [ ] **Step 3: 守卫负例自测** `tools/scripts/sync-levels-data-selftest.mjs`：临时目录构造 bad manifest，动态 `import('./sync-levels-data.mjs')` 调 `assembleFromManifest`，断言各坏例 **throw**：kind=Plate 大写 / pack=sub-01 / 文件重复引用 / 孤儿 / order 非递增 / plate cells≠grid / cell>50 / cellPos 缺。全通过 `exit 0`，任一未拦 `exit 1`。
+- [x] **Step 3: 守卫负例自测** `tools/scripts/sync-levels-data-selftest.mjs`：临时目录构造 bad manifest，动态 `import('./sync-levels-data.mjs')` 调 `assembleFromManifest`，断言各坏例 **throw**：kind=Plate 大写 / pack=sub-01 / 文件重复引用 / 孤儿 / order 非递增 / plate cells≠grid / cell>50 / cellPos 缺。全通过 `exit 0`，任一未拦 `exit 1`。
 
-- [ ] **Step 4: 接 fast selftests（先 `git status` 确认 `package.json`/`selftests.mjs` 干净，被占用则登记延后）**：
+- [x] **Step 4: 接 fast selftests（先 `git status` 确认 `package.json`/`selftests.mjs` 干净，被占用则登记延后）**：
   - `package.json` scripts 加 `"levels:sync:selftest": "node tools/scripts/sync-levels-data-selftest.mjs"`。
   - `selftests.mjs` `TIERS.fast` 加 `{ script: 'levels:sync:selftest', argv: ['node', `${S}/sync-levels-data-selftest.mjs`] }`（完整性守卫要求两处同名一致）。
   - Run: `pnpm run selftest:fast` → 新项 PASS 且守卫不报「未入档」。
 
-- [ ] **Step 5: 全量** `pnpm run verify` 全绿。
+- [x] **Step 5: 全量** `pnpm run verify` 全绿。
 
 ---
 
 ## Task 5: 提交（脏文件隔离）
 
-- [ ] 确认 `git status`：本计划改动仅 `level-slice.mjs`/`.test`、`level-store.mjs`/`.test`、`selftest.mjs`、`server.mjs`、`sync-levels-data.mjs`、`levels-dir-pipeline.test.ts`、`package.json`、`selftests.mjs`（+ 冒烟若真入关则含新增 singles/plate + manifest + 再生产物 + 镜像）。外来电游文件不纳。
-- [ ] 逻辑分批 commit：
+- [x] 确认 `git status`：本计划改动仅 `level-slice.mjs`/`.test`、`level-store.mjs`/`.test`、`selftest.mjs`、`server.mjs`、`sync-levels-data.mjs`、`levels-dir-pipeline.test.ts`、`package.json`、`selftests.mjs`（+ 冒烟若真入关则含新增 singles/plate + manifest + 再生产物 + 镜像）。外来电游文件不纳。
+- [x] 逻辑分批 commit：
   1. `feat(beads): level-slice 均分切块纯函数 + 单测 (WXG-T-185)`
   2. `feat(beads): level-store manifest 追加/uid 分配 + 单测 (WXG-T-185)`
   3. `feat(beads): studio 一键入关目录模式 + plate 切块逐格实测 (WXG-T-185)`
   4. `test(beads): plate 展开校验 + 装配守卫负例接 fast selftests (WXG-T-185)`
-- [ ] 每 commit 前 `pnpm run verify`（或至少 levels:check + 相关测试）。pre-commit 镜像门：若动了 `src/config/levels-data.ts`（真入了关）须 `framework:sync` 一并暂存。
+- [x] 每 commit 前 `pnpm run verify`（或至少 levels:check + 相关测试）。pre-commit 镜像门：若动了 `src/config/levels-data.ts`（真入了关）须 `framework:sync` 一并暂存。
 
 ---
 

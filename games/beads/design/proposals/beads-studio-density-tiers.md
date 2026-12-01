@@ -442,7 +442,7 @@ games/beads/src/config/levels-data.ts     →  总 12,510 B
 
 1. 与本件**之外**的既有 13 份 `proposals/*.md` 同层同类（目录现共 14 份；`level-content-pipeline.md`、`board-size-29-mvp.md`、`tray-capacity-large-board-playability.md`、`v2-album-dense-boards.md` 都是「待拍板设计提案」，且都带自己的未决清单与「零 §3 变更」声明）。
 2. 本件含 **15 条未决问题**（§5），性质是**提案**不是**计划**。
-3. 仓内既有链条即为「proposals 定稿 → `production/plans/` 拆执行计划」：`production/plans/` 现仅有 `2026-09-22-level-content-pipeline-P1/P2.md`，正是 `proposals/level-content-pipeline.md` 的下游。本件若获拍板，P1/P2 式执行计划再由工程侧产出。
+3. 仓内既有链条即为「proposals 定稿 → `production/plans/` 拆执行计划」：`proposals/level-content-pipeline.md` 的下游 P1/P2 执行计划已完成并归档至 `production/archive/`。本件若获拍板，P1/P2 式执行计划再由工程侧产出。
 
 ## §8 变更记录
 
