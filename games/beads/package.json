@@ -14,7 +14,7 @@
     "separateEngine": true
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p opendata/tsconfig.json --noEmit",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "build:cocos": "node ../../tools/scripts/build-cocos.mjs",

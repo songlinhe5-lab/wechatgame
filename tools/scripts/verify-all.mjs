@@ -94,6 +94,8 @@ const STEPS = Object.freeze([
   'check:assets',
   // ADR-0040：L0 核心契约不可变冻结锁 + 纯契约门禁（生成后禁止未经 RFC 修改）。
   'check:contracts',
+  // ADR-0035 §5.2 S-4：子域协议副本由 core 协议 + L0 契约生成，漂移即红。
+  'opendata:protocol:check',
 ]);
 
 const STATUS_RE = /^STATUS:\s*(OK|WARN|SKIP|FAIL)\b/m;

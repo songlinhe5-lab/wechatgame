@@ -27,10 +27,12 @@ export type {
 /** Handshake version. The subdomain ships independently, so mismatches must be detectable. */
 export const OPEN_DATA_VERSION = 1;
 
+export const RANK_BOARDS = ['settle', 'settle-total', 'sprint'] as const;
+
 export const RANK_ERROR_CODES = ['no-auth', 'empty', 'api-missing', 'fail'] as const;
 
 function isRankBoard(value: unknown): value is RankBoard {
-  return value === 'settle' || value === 'settle-total' || value === 'sprint';
+  return typeof value === 'string' && (RANK_BOARDS as readonly string[]).includes(value);
 }
 
 function isRankErrorCode(value: unknown): value is RankErrorCode {

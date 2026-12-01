@@ -1,0 +1,99 @@
+import { describe, expect, it } from 'vitest';
+import {
+  markSelf,
+  parseFriendRows,
+  sortRows,
+  topRows,
+  type FriendRow,
+} from '../../opendata/src/rank-data.js';
+
+const row = (id: string, score: number, nickname = '好友'): FriendRow => ({
+  id,
+  nickname,
+  avatarUrl: '',
+  score,
+});
+
+describe('rank-data · parseFriendRows', () => {
+  it('reads beads_settle_total and keeps friend identity', () => {
+    const rows = parseFriendRows({
+      data: [
+        {
+          openid: 'o1',
+          nickname: '阿豆',
+          avatarUrl: 'https://avatar/1',
+          KVDataList: [
+            { key: 'other', value: '9' },
+            { key: 'beads_settle_total', value: '4200' },
+          ],
+        },
+      ],
+    });
+    expect(rows).toEqual([
+      { id: 'o1', nickname: '阿豆', avatarUrl: 'https://avatar/1', score: 4200 },
+    ]);
+  });
+
+  it('skips missing, non-integer, negative and non-numeric totals', () => {
+    const rows = parseFriendRows({
+      data: [
+        { openid: 'a', KVDataList: [{ key: 'beads_settle_total', value: 'abc' }] },
+        { openid: 'b', KVDataList: [{ key: 'beads_settle_total', value: '-1' }] },
+        { openid: 'c', KVDataList: [{ key: 'beads_settle_total', value: '1.5' }] },
+        { openid: 'd', KVDataList: [{ key: 'other', value: '10' }] },
+        { openid: 'e' },
+      ],
+    });
+    expect(rows).toEqual([]);
+  });
+
+  it('tolerates empty/malformed results', () => {
+    expect(parseFriendRows(null)).toEqual([]);
+    expect(parseFriendRows({})).toEqual([]);
+    expect(parseFriendRows({ data: null as never })).toEqual([]);
+  });
+});
+
+describe('rank-data · sortRows / topRows', () => {
+  it('sorts by score desc then id asc (deterministic)', () => {
+    const sorted = sortRows([row('b', 100), row('a', 100), row('c', 300)]);
+    expect(sorted.map((r) => r.id)).toEqual(['c', 'a', 'b']);
+  });
+
+  it('does not mutate the input', () => {
+    const input = [row('a', 1), row('b', 2)];
+    sortRows(input);
+    expect(input.map((r) => r.id)).toEqual(['a', 'b']);
+  });
+
+  it('applies a positive limit only', () => {
+    const rows = [row('a', 3), row('b', 2), row('c', 1)];
+    expect(topRows(rows, 2).map((r) => r.id)).toEqual(['a', 'b']);
+    expect(topRows(rows, 0)).toEqual([]);
+    expect(topRows(rows, Number.NaN)).toEqual([]);
+  });
+});
+
+describe('rank-data · markSelf', () => {
+  it('marks the first matching nickname only', () => {
+    const rows = [row('a', 3, '同名'), row('b', 2, '同名'), row('c', 1, '别人')];
+    const marked = markSelf(rows, { nickname: '同名' });
+    expect(marked.map((r) => Boolean(r.isSelf))).toEqual([true, false, false]);
+  });
+
+  it('uses avatar to disambiguate when both sides have one', () => {
+    const rows = [
+      { ...row('a', 3, '同名'), avatarUrl: 'https://a' },
+      { ...row('b', 2, '同名'), avatarUrl: 'https://b' },
+    ];
+    const marked = markSelf(rows, { nickname: '同名', avatarUrl: 'https://b' });
+    expect(marked.map((r) => Boolean(r.isSelf))).toEqual([false, true]);
+  });
+
+  it('returns a copy when self is unknown', () => {
+    const rows = [row('a', 1)];
+    const marked = markSelf(rows, null);
+    expect(marked).toEqual(rows);
+    expect(marked).not.toBe(rows);
+  });
+});

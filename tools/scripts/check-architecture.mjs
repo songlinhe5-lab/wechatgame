@@ -146,6 +146,34 @@ const RAW_STORAGE = {
 };
 const GAME_IMPORT_CC = CC_IMPORT;
 
+// ── ADR-0035 §5.2 S-4: open-data subdomain isolation
+// `games/<game>/opendata/**` is a separate JS runtime. It may use `wx` (that is
+// its whole point) but must not import framework or main-game source.
+const OPENDATA_MAIN_IMPORT = {
+  id: 'ADR-0035/S-4',
+  message: 'open-data subdomain imports main domain / framework — keep it standalone',
+  pattern: /from\s+['"](?:@wxgame\/framework|[^'"]*\/src\/|[^'"]*packages\/)/,
+};
+const OPENDATA_CC_IMPORT = {
+  id: 'ADR-0035/S-4',
+  message: "open-data subdomain imports 'cc' — it must stay engine-free",
+  pattern: /(from\s+['"]cc['"])|(require\(\s*['"]cc['"]\s*\))/,
+};
+
+/** Pure helper so `--selftest` can exercise the opendata rule. */
+function opendataSourceViolations(source) {
+  const rules = [OPENDATA_MAIN_IMPORT, OPENDATA_CC_IMPORT, MATH_RANDOM];
+  const hits = [];
+  const lines = stripComments(source).split('\n');
+  for (let i = 0; i < lines.length; i += 1) {
+    for (const rule of rules) {
+      if (rule.pattern.test(lines[i])) hits.push({ rule: rule.id, line: i + 1, message: rule.message });
+      rule.pattern.lastIndex = 0;
+    }
+  }
+  return hits;
+}
+
 // ── §20 UI architecture rules (ADR-0032 §8 / control-manifest §20)
 // Only beads is scanned: it is the game that owns the ui/ layer.
 
@@ -671,6 +699,37 @@ function runSelftest() {
     console.log(`  ${ok ? '✅' : '❌'} ${c.name}${ok ? '' : ` —— got [${got.join(', ')}]`}`);
   }
 
+  // ADR-0035 §5.2 S-4: open-data subdomain must stay standalone (wx allowed).
+  const opendataCases = [
+    {
+      name: 'opendata 引用主域被拦',
+      src: "import { openLevelRank } from '../../src/systems/rank-panel.js';",
+      want: 'ADR-0035/S-4',
+    },
+    {
+      name: 'opendata 引用 framework 被拦',
+      src: "import { OPEN_DATA_VERSION } from '@wxgame/framework';",
+      want: 'ADR-0035/S-4',
+    },
+    {
+      name: 'opendata 使用 wx 放行',
+      src: 'declare const wx: { onMessage(cb: (data: unknown) => void): void };',
+      want: null,
+    },
+    {
+      name: 'opendata 使用 Math.random 被拦',
+      src: 'const x = Math.random();',
+      want: 'L4',
+    },
+  ];
+  for (const c of opendataCases) {
+    const got = opendataSourceViolations(c.src).map((v) => v.rule);
+    const ok = c.want === null ? got.length === 0 : got.includes(c.want);
+    if (ok) pass += 1;
+    else fail += 1;
+    console.log(`  ${ok ? '✅' : '❌'} ${c.name}${ok ? '' : ` —— got [${got.join(', ')}]`}`);
+  }
+
   // Exact line number preservation after multi-line /* ... */ block comments
   const multiLineSrc = ['/*', ' * line 2', ' * line 3', ' */', "import { x } from '../platform/node.js';"].join('\n');
   const lineHits = frameworkLayerViolations([{ file: 'gesture/line-check.ts', src: multiLineSrc }]);
@@ -754,6 +813,15 @@ for (const gameName of safeReaddir(gamesDir)) {
     const isColourHome = basename(file) === 'palette.ts' || isUnderConfig(file);
     if (!isColourHome) rules.push(HEX_COLOR);
     scanTs(file, rules);
+  }
+}
+
+// open-data subdomains: separate runtime, must not reach into main game/framework
+for (const gameName of safeReaddir(gamesDir)) {
+  const opendataDir = join(gamesDir, gameName, 'opendata');
+  if (!existsDir(opendataDir)) continue;
+  for (const file of walk(opendataDir, isTs)) {
+    scanTs(file, [OPENDATA_MAIN_IMPORT, OPENDATA_CC_IMPORT, MATH_RANDOM]);
   }
 }
 
