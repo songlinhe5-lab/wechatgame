@@ -19,9 +19,11 @@ import type { CocosBlitCarrierLike, CocosClipHostLike } from './framework/adapte
 import type { EngineHostEnv } from './framework/adapters/cocos/host-env';
 import type { AppPlugin } from './framework/core/diagnostics/types';
 import type { Game } from './framework/core/game/game';
+import type { OpenDataProvider } from './framework/core/opendata/provider';
 import type { PlatformConfig } from './framework/core/ports/index';
 import { COPY_TOKENS } from './game/config/copy-tokens';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
+import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
 import { installBeadFieldSpike } from './spike/bead-field-host';
 import { maybeInstallCarrierBench } from './spike/carrier-bench';
@@ -98,8 +100,16 @@ export class BeadsBootstrap extends Bootstrap {
     uiLayer: Node,
     clipLayer?: Node,
     hostEnv?: EngineHostEnv,
+    openData?: OpenDataProvider | null,
   ): CocosBlitCarrierLike | null {
-    return maybeCreateBeadsBlitCarrier(layer, uiLayer, clipLayer, hostEnv ?? this.getHostEnv());
+    return maybeCreateBeadsBlitCarrier(
+      layer,
+      uiLayer,
+      clipLayer,
+      hostEnv ?? this.getHostEnv(),
+      openData ?? null,
+      RANK_OPEN_DATA_TEXTURE,
+    );
   }
 
   protected createMenuClip(parent: Node): { host: CocosClipHostLike; blitLayer: Node } {

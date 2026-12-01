@@ -50,6 +50,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stampReleaseLabel } from './lib/version-label.mjs';
+import { bundleOpenData, patchOpenDataContext } from './build-opendata.mjs';
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 const COCOS_APP = '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/MacOS/CocosCreator';
@@ -270,6 +271,11 @@ if (SEPARATE_ENGINE) assertSeparateEngineProduct(productDir);
 bumpAndStampVersion({ game, gameDir, productDir, platform });
 stageExtraAssets({ gameDir, productDir });
 stageShareAssets({ gameDir, productDir });
+// ADR-0035 §5.2 S-5b：有 opendata 子域的游戏，打包单文件并声明 openDataContext。
+if (await bundleOpenData({ gameDir, productDir })) {
+  patchOpenDataContext(productDir);
+  console.log('  🧩 开放数据域：opendata/index.js + game.json.openDataContext');
+}
 printSummary({ game, platform, productDir, entry, secs });
 printNextSteps({ cocosDir, gameDir, platform, productDir });
 process.exit(0);

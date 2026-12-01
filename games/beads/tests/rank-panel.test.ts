@@ -145,7 +145,7 @@ describe('WXG-T-432 S-3 · RankPanel 状态机与 Provider 收发', () => {
     expect(panel.count).toBe(3);
   });
 
-  it('hitTest 命中「返回」；带 openSettings ⇒ settings 钮可命中且钩子只调一次', () => {
+  it('hitTest 命中「返回」；授权宿主才有 settings 钮，钩子只调一次', () => {
     const mock = new MockOpenDataProvider({ rows: 3 });
     const plain = makePanel();
     plain.attach(mock);
@@ -156,7 +156,9 @@ describe('WXG-T-432 S-3 · RankPanel 状态机与 Provider 收发', () => {
 
     const hook = vi.fn();
     const withSettings = makePanel(hook);
-    withSettings.attach(mock);
+    const authMock = mock as MockOpenDataProvider & { requestAuth(): Promise<boolean> };
+    authMock.requestAuth = async () => true;
+    withSettings.attach(authMock);
     withSettings.open('settle-total', '');
     expect(withSettings.view().settings).toBe(true);
     const settings = rankPanelLayout(true).buttons[1]!;
@@ -164,6 +166,40 @@ describe('WXG-T-432 S-3 · RankPanel 状态机与 Provider 收发', () => {
     expect(withSettings.hitTest(...centre(settings.rect))).toBe('settings');
     withSettings.tap('settings');
     expect(hook).toHaveBeenCalledTimes(1);
+  });
+
+  it('画布宿主：open 不等 ready，直接发 query 并落 ready', () => {
+    const sent: HostToOpenData[] = [];
+    const canvasProvider = {
+      sharedCanvas: { width: 10, height: 10 },
+      send(message: HostToOpenData) {
+        sent.push(message);
+      },
+      onMessage: () => () => {},
+      destroy: () => {},
+    };
+    const panel = makePanel();
+    panel.attach(canvasProvider);
+    panel.open('settle-total', '');
+
+    expect(panel.state).toBe('ready');
+    expect(panel.view().canvas).toBe(true);
+    expect(sent.map((m) => m.type)).toEqual([
+      'render:visible',
+      'render:resize',
+      'init',
+      'rank:query',
+    ]);
+  });
+
+  it('授权拒绝：落 no-auth，且只发 render:visible', () => {
+    const mock = new MockOpenDataProvider({ rows: 3 });
+    const panel = makePanel();
+    panel.attach(mock);
+    panel.open('settle-total', '', true);
+
+    expect(panel.state).toBe('no-auth');
+    expect(mock.sent.map((m) => m.type)).toEqual(['render:visible']);
   });
 
   it('其它 board 的回执被忽略（board 不匹配 ⇒ state/count 不变）', () => {

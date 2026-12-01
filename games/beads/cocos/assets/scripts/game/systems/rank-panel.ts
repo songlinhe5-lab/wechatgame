@@ -22,13 +22,14 @@ import {
   TOUCH_MIN,
   dialogShiftY,
 } from '../config/tuning';
-import { OPEN_DATA_VERSION, isCompatibleOpenDataVersion } from '../../framework/index';
+import { OPEN_DATA_VERSION, canAuthorizeOpenData, isCanvasBackedOpenData } from '../../framework/index';
 import type {
   OpenDataProvider,
   OpenDataTheme,
   OpenDataToHost,
   RankBoard,
 } from '../../framework/index';
+import { isCompatibleOpenDataVersion } from '../../framework/index';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
 
@@ -65,7 +66,7 @@ export interface RankPanelLayout {
   readonly statusY: number;
 }
 
-/** 视图只读契约；`settings` = 是否渲染「去设置开启」（S-3 恒 false）。 */
+/** 视图只读契约；`settings` = 是否渲染「去设置开启」（需宿主支持授权）；`canvas` = 好友行由子域画布绘制。 */
 export interface RankPanelView {
   readonly visible: boolean;
   readonly progress: number;
@@ -74,6 +75,7 @@ export interface RankPanelView {
   readonly count: number;
   readonly board: RankBoard;
   readonly settings: boolean;
+  readonly canvas: boolean;
 }
 
 export interface RankPanelOptions {
@@ -93,6 +95,10 @@ export const RANK_BUTTON_SETTINGS = '去设置开启';
 export const RANK_SUBTITLE_SEP = ' · ';
 /** 单次查询条数（`rank:query.limit`）；主域拿不到明细，只影响子域画布行数。 */
 export const RANK_QUERY_LIMIT = 10;
+/** 子域画布纹理 id（宿主 blit 载体按此 id 解析 `sharedCanvas`）。 */
+export const RANK_OPEN_DATA_TEXTURE = 'opendata.rank.canvas';
+/** 子域画布超采样倍率（固定 2x：纹理清晰度与显存折中；真机可调）。 */
+export const RANK_CANVAS_DPR = 2;
 
 /** 主题源（结构类型 ⇒ systems 层⛔ 依赖 `view/palette.ts`；调用方传 `BeadsPalette` 即可）。 */
 export interface RankThemeSource {
@@ -225,6 +231,7 @@ interface MutableRankPanelView {
   count: number;
   board: RankBoard;
   settings: boolean;
+  canvas: boolean;
 }
 
 /** 关档默认视图（快照缺省 / 金样本字面量用；冻结共享实例）。 */
@@ -236,6 +243,7 @@ export const CLOSED_RANK_VIEW: RankPanelView = Object.freeze({
   count: 0,
   board: 'settle-total',
   settings: false,
+  canvas: false,
 });
 
 export class RankPanel {
@@ -244,6 +252,8 @@ export class RankPanel {
   private readonly _openSettings: (() => void) | undefined;
   private _provider: OpenDataProvider | null = null;
   private _unsub: (() => void) | null = null;
+  private _canvasBacked = false;
+  private _canAuth = false;
   private _board: RankBoard = 'settle-total';
   private _key = '';
   private _state: RankPanelState = 'unsupported';
@@ -257,6 +267,7 @@ export class RankPanel {
     count: 0,
     board: 'settle-total',
     settings: false,
+    canvas: false,
   };
 
   constructor(options: RankPanelOptions) {
@@ -270,6 +281,8 @@ export class RankPanel {
     this.detach();
     if (!provider) return;
     this._provider = provider;
+    this._canvasBacked = isCanvasBackedOpenData(provider);
+    this._canAuth = canAuthorizeOpenData(provider);
     this._unsub = provider.onMessage((event) => this._onMessage(event));
   }
 
@@ -278,26 +291,55 @@ export class RankPanel {
     this._unsub?.();
     this._unsub = null;
     this._provider = null;
+    this._canvasBacked = false;
+    this._canAuth = false;
   }
 
   /**
    * 打开面板。先 `render:visible=true` + `init`；`ready` 后在
    * {@link _onMessage} 里补 `rank:query`。
+   *
+   * `authDenied` = 宿主已判定授权拒绝 ⇒ 直接落 `no-auth`（真机无反向通道，
+   * 不能等子域回 `rank:error`）。画布宿主没有 `ready` 回执 ⇒ 立即 query。
    */
-  open(board: RankBoard, key: string): void {
+  open(board: RankBoard, key: string, authDenied = false): void {
     this._board = board;
     this._key = key;
     this._count = 0;
     this._queried = false;
     this._clock.open();
-    this._state = 'loading';
     const provider = this._provider;
     if (!provider) {
       this._state = 'unsupported';
       return;
     }
     provider.send({ type: 'render:visible', visible: true });
+    if (authDenied) {
+      this._state = 'no-auth';
+      return;
+    }
+    if (this._canvasBacked) {
+      provider.send({
+        type: 'render:resize',
+        width: RANK_PANEL_GEO.card.w,
+        height: RANK_PANEL_GEO.list.h,
+        dpr: RANK_CANVAS_DPR,
+      });
+    }
+    this._state = 'loading';
     provider.send({ type: 'init', version: OPEN_DATA_VERSION, theme: this._theme, board });
+    if (this._canvasBacked) {
+      // WeChat has no subdomain → host channel: don't wait for `ready`.
+      this._state = 'ready';
+      this._queried = true;
+      provider.send({
+        type: 'rank:query',
+        board,
+        key,
+        order: 'desc',
+        limit: RANK_QUERY_LIMIT,
+      });
+    }
   }
 
   /** 关闭面板（退场期仍可见；`render:visible=false` 只发一次）。 */
@@ -314,12 +356,12 @@ export class RankPanel {
 
   hitTest(x: number, y: number): RankPanelAction | null {
     if (!this.interactive) return null;
-    return hitRankPanel(x, y, this._openSettings !== undefined);
+    return hitRankPanel(x, y, this._settingsVisible);
   }
 
   /** 静态边界命中（相位无关；退场期余震判定见 {@link rankPanelContains}）。 */
   contains(x: number, y: number): boolean {
-    return rankPanelContains(x, y, this._openSettings !== undefined);
+    return rankPanelContains(x, y, this._settingsVisible);
   }
 
   tap(action: RankPanelAction): void {
@@ -339,8 +381,13 @@ export class RankPanel {
     v.state = this._state;
     v.count = this._count;
     v.board = this._board;
-    v.settings = this._openSettings !== undefined;
+    v.settings = this._settingsVisible;
+    v.canvas = this._canvasBacked;
     return v;
+  }
+
+  private get _settingsVisible(): boolean {
+    return this._openSettings !== undefined && this._canAuth;
   }
 
   get visible(): boolean {

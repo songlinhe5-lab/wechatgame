@@ -48,9 +48,12 @@
 import {
   SaveManager,
   StateMachine,
+  canAuthorizeOpenData,
   type AudioVoices,
   type DrawCostReading,
   type GameServices,
+  type OpenDataAuthProvider,
+  type OpenDataProvider,
   type RankBoard,
 } from '../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
@@ -204,6 +207,15 @@ interface SolverFxQueue {
 
 /** 结算面板选项两档常量（命中/按下态每帧查表 ⇒ ⛔ 不逐次造对象）。 */
 
+/** Σ 各关历史最佳（一期总榜 KV 的唯一来源；未知关 = 0）。 */
+function settleTotalOf(best: Readonly<Record<string, number>>): number {
+  let total = 0;
+  for (const key in best) {
+    if (Object.prototype.hasOwnProperty.call(best, key)) total += best[key] ?? 0;
+  }
+  return total;
+}
+
 /**
  * 权威玩法态（WXG-T-420 T9：不再 `implements Game` —— 去掉了 `buildRenderModel` 这条腿，
  * 框架 `Game` 契约由 `BeadsShell` 承担；`createBeadsGame` 因此**不再可直接 drop-in** 给
@@ -349,6 +361,8 @@ export class BeadsGame {
    * 宿主 Provider 由 `init(services)` attach。
    */
   private readonly _rankPanel: RankPanel;
+  private _openDataProvider: OpenDataProvider | null = null;
+  private _lastReportedRankTotal = 0;
   /** 反馈特效时钟（协作类，见 beads-game/feedback-fx.ts）：连击 / 脉冲 / 抬起 / 各反馈计时全归其内。 */
   private readonly _fx: FeedbackFx;
   /**
@@ -605,7 +619,12 @@ export class BeadsGame {
     this.tuning = options.tuning ?? DEFAULT_TUNING;
     // EP12-S8：默认肤 tokens 直引 DEFAULT_PALETTE ⇒ 不传 options.palette 时渲染逐字节不变。
     this.palette = options.palette ?? DEFAULT_SKIN.tokens;
-    this._rankPanel = new RankPanel({ theme: rankTheme(this.palette) });
+    this._rankPanel = new RankPanel({
+      theme: rankTheme(this.palette),
+      openSettings: () => {
+        void this._openRankSettings();
+      },
+    });
     this._saveKey = options.saveKey ?? SAVE_KEY;
     this._levels = options.levels ?? LEVELS;
     this._noBootAssembly = options.noBootAssembly ?? false;
@@ -961,6 +980,7 @@ export class BeadsGame {
     this._sprintBestStage = normalized.save.sprintBestStage;
     this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
     this._settleBestByUid = normalized.save.settleBestByUid;
+    this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
     this._maxUnlockedIndex = normalized.maxUnlockedIndex;
     this._lastPlayedIndex = normalized.lastPlayedIndex;
     this._onboardDone = normalized.save.onboarded;
@@ -1086,8 +1106,9 @@ export class BeadsGame {
     // 恢复 tick 调用即可（直接用 `services.rng`，无需重建字段）。
     // S6 的 `random` 只能抽自注入的 Rng（铁律 L4；§8-4 有架构守卫）。
     this._powerups.attach(services.rng);
-    // 好友榜（ADR-0035 S-3）：宿主有能力才订阅；Node / web / 旧宿主传 null ⇒ 打开落 unsupported。
-    this._rankPanel.attach(services.openData ?? null);
+    // 好友榜（ADR-0035 S-3/S-5）：宿主有能力才订阅；Node / web / 旧宿主传 null ⇒ 打开落 unsupported。
+    this._openDataProvider = services.openData ?? null;
+    this._rankPanel.attach(this._openDataProvider);
 
     // Preserve an unreadable document before SaveManager discards it — best effort.
     // 影子沙箱（ADR-0038 DEC-2-1）：拿到的是**影子私有内存 storage**（不传真实键、
@@ -1139,6 +1160,7 @@ export class BeadsGame {
     this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
     // v6 品质分最佳账：归一产物本身就是新对象（稀疏），直接作内存镜像（同星账边界）。
     this._settleBestByUid = normalized.save.settleBestByUid;
+    this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
     // 两根进度指针的身份 → 下标镜像（S-2b：这是**唯一**换算处，DEC-3）。
     this._maxUnlockedIndex = normalized.maxUnlockedIndex;
     this._lastPlayedIndex = normalized.lastPlayedIndex;
@@ -1324,6 +1346,7 @@ export class BeadsGame {
     for (const unsub of this._unsubs) unsub();
     this._unsubs.length = 0;
     this._rankPanel.detach();
+    this._openDataProvider = null;
     this._save?.flush();
     this._services = null;
   }
@@ -2364,6 +2387,16 @@ export class BeadsGame {
             const prevBest = game._settleBestByUid[settleKey] ?? 0;
             if (game._lastSettleScore > prevBest) {
               game._settleBestByUid[settleKey] = game._lastSettleScore;
+              // 一期只上总榜（ADR-0035 §5.2，2026-12-01）：总分变化才写 1 个 KV。
+              const total = settleTotalOf(game._settleBestByUid);
+              if (total > 0 && total !== game._lastReportedRankTotal) {
+                game._lastReportedRankTotal = total;
+                void game._services?.capabilities?.social?.submitRankScore?.(
+                  'settle-total',
+                  '',
+                  total,
+                );
+              }
             }
           }
           game._emit('level:cleared', { levelId, remaining, ratio, stars });
@@ -2808,7 +2841,46 @@ export class BeadsGame {
 
   /** 打开榜单面板（`settle-total` = 菜单总榜；`settle` = 结算面板上下文榜）。 */
   openRank(board: RankBoard, key: string): void {
+    const provider = this._openDataProvider;
+    if (provider && canAuthorizeOpenData(provider)) {
+      void this._openRankWithAuth(board, key, provider);
+      return;
+    }
     this._rankPanel.open(board, key);
+  }
+
+  private async _openRankWithAuth(
+    board: RankBoard,
+    key: string,
+    provider: OpenDataAuthProvider,
+  ): Promise<void> {
+    let granted = true;
+    try {
+      granted = provider.hasAuth ? await provider.hasAuth() : true;
+    } catch {
+      granted = false;
+    }
+    if (!granted && provider.requestAuth) {
+      try {
+        granted = await provider.requestAuth();
+      } catch {
+        granted = false;
+      }
+    }
+    this._rankPanel.open(board, key, !granted);
+  }
+
+  /** 「去设置开启」：回到系统设置，授权后重开当前榜。 */
+  private async _openRankSettings(): Promise<void> {
+    const provider = this._openDataProvider;
+    if (!provider || !canAuthorizeOpenData(provider) || !provider.openSettings) return;
+    let granted = false;
+    try {
+      granted = await provider.openSettings();
+    } catch {
+      granted = false;
+    }
+    if (granted) this._rankPanel.open(this._rankPanel.board, '');
   }
 
   /** 结算面板「好友这关榜」：当前关的稳定身份 token 作 key。 */

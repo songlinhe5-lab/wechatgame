@@ -21,6 +21,7 @@ import type { RankPanelView } from '../systems/rank-panel';
 import {
     RANK_BUTTON_BACK,
     RANK_BUTTON_SETTINGS,
+    RANK_OPEN_DATA_TEXTURE,
     RANK_PANEL_SUBTITLE_LEVEL,
     RANK_PANEL_SUBTITLE_TOTAL,
     RANK_PANEL_TITLE,
@@ -64,9 +65,9 @@ export function drawRankPanel(
         },
     });
 
-    // 副标题：ready 态合并计数（`总榜 · 共 N 位好友上榜`）；其余态只露榜名，状态写进空态卡。
+    // 副标题：ready 态合并计数（`总榜 · 共 N 位好友上榜`）；画布宿主拿不到计数，只露榜名。
     const boardLabel = view.board === 'settle-total' ? RANK_PANEL_SUBTITLE_TOTAL : RANK_PANEL_SUBTITLE_LEVEL;
-    const subText = view.state === 'ready'
+    const subText = view.state === 'ready' && !view.canvas
         ? `${boardLabel}${RANK_SUBTITLE_SEP}${rankStatusText(view.state, view.count)}`
         : boardLabel;
     builder.text(geo.cx, frameY(geo, layout.subtitleY), subText, {
@@ -87,8 +88,20 @@ export function drawRankPanel(
         });
     }
 
-    // 空态卡：非 ready 时画奶油卡 + 状态文案（`loading` 只换文案、不画进度条）。
-    if (view.state !== 'ready') {
+    // 好友行：画布宿主由子域绘制（状态/空态也在画布里），主域只贴纹理。
+    if (view.canvas) {
+        const l = layout.list;
+        builder.blit(
+            RANK_OPEN_DATA_TEXTURE,
+            frameX(geo, l.xMin),
+            frameY(geo, l.yMin),
+            frameLen(geo, l.xMax - l.xMin),
+            frameLen(geo, l.yMax - l.yMin),
+        );
+    }
+
+    // 空态卡：非 ready 且非画布宿主时画奶油卡 + 状态文案（`loading` 只换文案、不画进度条）。
+    if (view.state !== 'ready' && !view.canvas) {
         const c = layout.card;
         builder.rect(frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, c.xMax - c.xMin), frameLen(geo, c.yMax - c.yMin), {
             fill: palette.panel,

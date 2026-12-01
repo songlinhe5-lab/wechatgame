@@ -24,6 +24,7 @@ import { AssetManager, assetManager, Color, Graphics, ImageAsset, Node, Rect, Si
 
 import type { CocosBlitCarrierLike, CocosClipHostLike } from '../framework/adapters/cocos/cocos-renderer';
 import type { EngineHostEnv } from '../framework/adapters/cocos/host-env';
+import type { OpenDataProvider } from '../framework/core/opendata/provider';
 import type { BlitCommand } from '../framework/core/render/render-model';
 import {
     TintSpriteCache,
@@ -308,6 +309,18 @@ function carrierSwitchOn(hostEnv?: EngineHostEnv): boolean {
     return v !== 'off' && v !== '0';
 }
 
+/** 可见期定时重贴时刻（ms，相对首次 blit）；官方无 `rank:ready` 回执，只能定时补偿。 */
+const DYNAMIC_UPLOAD_MS = [0, 300, 800, 1500, 2500] as const;
+
+interface DynamicTextureEntry {
+    readonly tex: Texture2D;
+    readonly frame: SpriteFrame;
+    readonly source: () => unknown | null;
+    startedAt: number;
+    uploaded: number;
+    lastSeenAt: number;
+}
+
 class BeadsBlitCarrier implements CocosBlitCarrierLike {
     /** `[WXG-T-1122]` maskId → base → 图集格；命中不拼字符串（首见才合成 + 整张重传）。 */
     private readonly _cells = new Map<string, Map<string, SpriteFrame>>();
@@ -315,6 +328,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     private readonly _masks = new Map<string, object>();
     /** `[WXG-T-271 / ADR-0031 C′]` `textureId` → 预载全彩位图 `SpriteFrame`（静态位图注册表腿）。 */
     private readonly _bitmaps = new Map<string, SpriteFrame>();
+
+    /**
+     * `[WXG-T-1143]` 动态纹理腿：好友榜 `sharedCanvas` → GPU 纹理。
+     * 官方无子域→主域回执 ⇒ 按可见期定时重贴（0/300/800/1500/2500ms），关闭 500ms 后重置。
+     */
+    private readonly _dynamic = new Map<string, DynamicTextureEntry>();
     /**
      * `textureId` → 可 `drawImage` 的原图（`ImageAsset.data`）。
      * 真机/模拟器上 `SpriteFrame.texture.image` 可能不可读（bake 取不到像素 ⇒ 揭彩帧烘不出），
@@ -566,7 +585,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // `[WXG-T-271 / ADR-0031 DEC=C′]` 效果叠加管线（frost+gray 组合）→ 先 frost 再叠 gray；
         // 其余效果腿（tint / nineSlice / gray 单独 / grayWipe / frost 单独）保持互斥。
         let frame: SpriteFrame | undefined;
-        if (tint !== undefined) frame = this._cell(cmd.textureId, tint);
+        const dynamic = this._dynamic.get(cmd.textureId);
+        if (dynamic !== undefined) frame = this._dynamicFrame(dynamic);
+        else if (tint !== undefined) frame = this._cell(cmd.textureId, tint);
         else if (ns !== undefined) frame = this._bitmaps.get(cmd.textureId); // nineSlice = 静态位图 + 引擎 SLICED（border 由 _ensureSliceBorder 首见写入）
         // `[WXG-T-617]` 回归修复：T-567 效果管线重构误把本支写成 frame=undefined，
         // 随即被下方空帧守卫 _bail ⇒ 所有九宫格位图（木牌/托盘）在 Cocos 腿静默回退。
@@ -578,7 +599,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         else frame = this._bitmaps.get(cmd.textureId);
         if (frame === undefined) {
             return this._bail(
-                base !== undefined
+                dynamic !== undefined
+                    ? '开放数据域画布未就绪'
+                    : base !== undefined
                     ? '图集格解不出（缓存未命中或格用尽）'
                     : gray !== undefined && gray > 0
                         ? '灰度变体烘不出（纹理不可读或离屏不可用）'
@@ -702,6 +725,45 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     }
 
     /** 图集格（含首见合成）。⛔ 不在热路径 `new`：命中缓存时零分配。 */
+    /** `[WXG-T-1143]` 登记一条动态纹理（好友榜 `sharedCanvas`）。重复登记幂等。 */
+    registerDynamicTexture(textureId: string, source: () => unknown | null): void {
+        if (this._dynamic.has(textureId)) return;
+        this._dynamic.set(textureId, {
+            tex: new Texture2D(),
+            frame: new SpriteFrame(),
+            source,
+            startedAt: 0,
+            uploaded: -1,
+            lastSeenAt: 0,
+        });
+    }
+
+    /** 按 0/300/800/1500/2500ms 重贴；连续 500ms 无 blit ⇒ 视为面板关闭并重置。 */
+    private _dynamicFrame(entry: DynamicTextureEntry): SpriteFrame | undefined {
+        const now = Date.now();
+        if (entry.lastSeenAt !== 0 && now - entry.lastSeenAt > 500) {
+            entry.startedAt = 0;
+            entry.uploaded = -1;
+        }
+        entry.lastSeenAt = now;
+        if (entry.startedAt === 0) entry.startedAt = now;
+        const elapsed = now - entry.startedAt;
+        while (
+            entry.uploaded + 1 < DYNAMIC_UPLOAD_MS.length &&
+            elapsed >= DYNAMIC_UPLOAD_MS[entry.uploaded + 1]!
+        ) {
+            const canvas = entry.source();
+            if (!canvas) break;
+            const w = Math.max(1, Math.round(Number((canvas as { width?: number }).width) || 1));
+            const h = Math.max(1, Math.round(Number((canvas as { height?: number }).height) || 1));
+            entry.tex.reset({ width: w, height: h });
+            entry.tex.uploadData(canvas as never);
+            entry.frame.texture = entry.tex;
+            entry.uploaded += 1;
+        }
+        return entry.uploaded >= 0 ? entry.frame : undefined;
+    }
+
     private _cell(maskId: string, base: string): SpriteFrame | undefined {
         let byBase = this._cells.get(maskId);
         const hit = byBase?.get(base);
@@ -1170,12 +1232,20 @@ export function maybeCreateBeadsBlitCarrier(
     uiLayer: Node,
     clipLayer?: Node,
     hostEnv?: EngineHostEnv,
+    openData?: OpenDataProvider | null,
+    openDataTextureId?: string,
 ): CocosBlitCarrierLike | null {
     const dbgQ = hostEnv?.getLaunchQuery().blitdbg;
     if (dbgQ === '1' || dbgQ === 'true') _blitDbg = true;
     else if (dbgQ === '0' || dbgQ === 'false') _blitDbg = false;
     if (!carrierSwitchOn(hostEnv)) return null;
     const carrier = new BeadsBlitCarrier(layer, uiLayer, clipLayer ?? null, hostEnv);
+    if (openData && openDataTextureId) {
+        carrier.registerDynamicTexture(openDataTextureId, () => {
+            const canvas = (openData as { sharedCanvas?: unknown }).sharedCanvas;
+            return canvas ?? null;
+        });
+    }
     // 预热是异步的；就绪前 tint 运行时不打开 ⇒ 该窗口内游戏仍发矢量命令，载体一条也收不到。
     // [WXG-T-1005] 把 Promise 暴露给 Bootstrap launch，等它 resolve 再 start loop ——
     // 菜单第一帧的 setMenuBitmapResolver 已经注入 ⇒ 招牌/CTA/背景直接走位图。
