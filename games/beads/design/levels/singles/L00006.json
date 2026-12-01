@@ -1,6 +1,6 @@
 {
   "id": 6,
-  "name": "studio-5-f0d3",
+  "name": "蝴蝶",
   "cols": 14,
   "rows": 11,
   "time": 37,
@@ -60,7 +60,7 @@
   "palette": "artkal-s",
   "paletteCodes": [
     "S148",
-    "S150",
+    "S12",
     "SE3"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "id": 4,
-  "name": "studio-2-7e27",
+  "name": "太阳帽",
   "cols": 12,
   "rows": 12,
   "time": 53,
@@ -63,7 +63,7 @@
   "paletteCodes": [
     "S16",
     "S27",
-    "S86",
+    "SP8",
     "SP2"
   ]
 }

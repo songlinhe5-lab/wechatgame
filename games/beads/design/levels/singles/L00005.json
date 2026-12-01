@@ -1,6 +1,6 @@
 {
   "id": 5,
-  "name": "studio-2-23ca",
+  "name": "苹果",
   "cols": 12,
   "rows": 14,
   "time": 51,
@@ -67,7 +67,7 @@
   "paletteCodes": [
     "S15",
     "S21",
-    "S34",
+    "S88",
     "S66"
   ]
 }
