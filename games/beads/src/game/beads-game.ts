@@ -1207,6 +1207,9 @@ export class BeadsGame {
     this._input.readFrame();
     this._pressedButton = this._controls.pressedButton();
     this._machine.update(dt);
+    // `[WXG-T-1148]` 相机手势步进（惯性滑行 Gliding 推进 + pan 速度采样排空）：紧随输入段，
+    // 与非 playing 相位自守（面板期间清速，防回 playing 后无人驾驶起飞）。
+    this._board.step(dt);
     // G2′ 相 B 到点动手：**先于**面板与表现层步进，因为本步会写棋盘并可能达成过关
     // （`cleared-priority`，core-loop §2.2.2 ⇒ 完成判定排在同一帧的事件之后）。
     this._stepSolverFx(dt);

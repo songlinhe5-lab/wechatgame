@@ -14393,3 +14393,16 @@ tick 18.1  引 3.5  空 16.4 ms
 **测试**：A05-01 改判重写（落子帧静默 → 触底窗内恰 1 记 → 不重复；扫描窗不猜浮点帧边界）；`board:selected` 1.12x 新道；FeedbackFx 单元 3 条（4 颗拍率序列与触觉图案 / 窗内顺延与断窗归零 / pulse 引爆恰一次）；scene-vfx pulse 道适配让位门（落子帧 =0 + armedIdx 放行 + 扫描窗 +12 帧）；confetti 真链「零新 clip」采样序适配（清盘后先放行 0.5s 让尾音拍/引爆音出队再截样，0.5s < `WAVE_MS` 不越面板开启门）。
 
 **验证**：`typecheck` 绿；framework **691 全绿**；beads 全量 1927 passed / **12 failed = 基线存量**（stash 对照逐条一致：settings-content×6 / arc / arch-features / bead-style 11 钮 / finish / powerups / sprint，零新红）；`framework:sync` 镜像已刷；`check:links` 绿。真机听感（错峰密度、五声音阶亮度）候 `[R]` 批。
+
+## WXG-T-1148
+
+**承用户令**：「FLOW-03」（Track A 第三单，计划 §3.1 单手大盘相机）+ AskUserQuestion 两项拍板：① **三段垂直切片**（S1 手势 6 态+惯性+BrakeSwallow+捏合焦点/退单指防抖 → S2 22dp 智能阈+≥4 放行+220ms 聚焦 → S3 全景/返回胶囊+屏外方向箭头，每段独立验证+commit+push）；② **22dp = 设计 px 口径**（`layout.pitch < 22` ⇔ zoom < 0.733）。本单 = **S1**。
+
+**先文档后码**：`systems-index §3.3` 新增**相机手感组**冻结行（`CAMERA_FLICK_V_MIN 80` / `CAMERA_GLIDE_KEEP 0.12`（≈半衰期 330ms）/ `CAMERA_GLIDE_V_STOP 12` 均 `[待真机]`；`CAMERA_BRAKE_V 120` 计划 §3.1 冻结；采样窗 = 最近 4 固定步 ≈67ms，单位设计 px/s，行为正本=input-control §2.1）；`input-control.md` **v2.14** 四处（头注版本行、§2.1 标题、六态机新 bullet、§9 变更记录行）。systems-index 头注版本行与 changelog（含 v2.08 欠账）**留 TODO-FLOW-03 批尾 v2.09 统一收口**（K-053 不静默补史）。
+
+**落码**：① `board-camera-controller.ts` **态机重写**——`BoardGestureState = idle|pendingTap|panning|gliding|pinching|brakeSwallow` 唯一真源 `_state`，旧三旗位换同构 getter（`tapActive`/`tapMoved`/`pinched`）+ 新增 `state`/`glideSpeed` 判据 getter；② **抬手惯性**——`_vRing=Float64Array(8)`/`_dtRing=Float64Array(4)` 环形 4 帧线性权重采样，`endGesture` 模长 ≥ `CAMERA_FLICK_V_MIN` ⇒ gliding（⛔ 热路径零分配，复用环形缓冲）；`step(dt)` 每帧 `v *= KEEP^dt`，< `V_STOP` 收敛回 idle；非 PLAYING 相位即时清速；③ **BrakeSwallow**——`pressBoard` 滑行中按下且 v > `CAMERA_BRAKE_V` ⇒ 清零 + 吞本指 tap（≤ 本值仅停滑回 pendingTap；按下续拖越阈无缝切 panning）；④ **捏合中点焦点**——`applyPinch` 增 focal 参数，`offset = r·(o+Δ)+(1−r)·K`（不喂中点走旧盘心口径 ⇒ 既有测试零破坏；clampCamera 四格护栏优先）；⑤ **退单指防抖**——任意一指先抬 ⇒ 强制 panning + 当前点重锚（`_panLatched=true` 本帧零位移），绝不回 pendingTap ⇒ 抬手零误点；⑥ `beads-game.ts::update` 接 `step(dt)`。半衰期注释勘误 165→**330ms**（ln2/ln(1/0.12)）。**本窗口确诊修复**：`endGesture` 进 gliding 后漏把 `_flickX/_flickY` 写回 `_glideVx/_glideVy` ⇒ step 首帧 0 速即收敛回 idle（插桩测试逐帧 dump 定位，用完即删）。
+
+**测试**：`tests/board-camera.test.ts` 新增 WXG-T-1148 四判据——focal 中点保位 + 对照腿必漂 / 甩动滑行衰减收敛 / 刹停吞 tap（零选取且二次不起飞）/ 退单指 pinching→panning 零误点；慢拖零滑行腿复用既有用例。排障记录：`gestureOf` 私有读取陷阱（`as unknown as { _board: T }['_board']` 运行时返回 game 本身，须 `(game as …).\_board`，不为此扩公开 API）；收敛环 120→**300 帧**（v0≈2400 px/s → V_STOP=12 实测需 ≈149 帧，留余量；注意 clampCamera 夹取可能掩盖「位移稳定」断言）。
+
+**验证**：`board-camera.test.ts` **32/32 绿**；beads 全量 1925 passed / **18 failed = 基线存量**（旧 12 名单 + **ui-golden×6 经 stash 对照 HEAD 即红**，疑与 1145 金样重抓欠账相关，本单只归因不修，零新红）；**cocos 镜像 4 件**（`config/tuning/board.ts`、`systems/board-camera.ts`、`game/beads-game.ts`、`game/beads-game/board-camera-controller.ts`）——游戏侧无同步脚本，sed 双规则（去 `.js` + framework 相对路径替换）已在 HEAD 上逐字节复现现网镜像后重生成，`check-cocos-scripts` 绿。**批尾欠账**：systems-index 头注 v2.09 + changelog 收口（含 v2.08）；S2（22dp `ZOOM_FOCUS_GRID_PX` 智能阈 + ≥4 连通放行 + 220ms 聚焦）/ S3（全景/返回胶囊 + 屏外方向箭头）本单后续切片。
+

@@ -561,3 +561,154 @@ describe('[WXG-T-1090] 相机边界 = 至少 4 格可见（拖动与缩放同源
     expect(high.top - high.bottom).toBeGreaterThan(0);
   });
 });
+
+// ─────────── [WXG-T-1148 · TODO-FLOW-03 S1] 焦点捏合 + 惯性 + 刹停 + 退单指防抖 ───────────
+
+const STEP_S = 1 / 60;
+
+/** 一帧完整固定步（与 `board-drag-follow.test.ts` 同形）。 */
+function gframe(h: Harness, samples: Array<{ id: number; x: number; y: number; phase: 'down' | 'move' | 'up' }>): void {
+  h.input.beginFrame();
+  for (const s of samples) h.input.push({ ...s, time: 0 });
+  h.game.update(STEP_S);
+  h.input.endFrame(STEP_S);
+}
+
+function gscreen(h: Harness, designX: number, designY: number): { x: number; y: number } {
+  const s = { x: 0, y: 0 };
+  h.services.viewport.designToScreen(s, designX, designY);
+  return s;
+}
+
+/** 手势态机只读（同 `cameraOf` 的私有读取判例，不为此扩公开 API）。 */
+function gestureOf(game: BeadsGame): { state: string; glideSpeed: number } {
+  return (game as unknown as { _board: { state: string; glideSpeed: number } })._board;
+}
+
+describe('[WXG-T-1148] applyPinch 中点焦点（计划 §3.1「双指缩放严格按两指设计中点」）', () => {
+  it('缩放前后中点下方的盘上内容保位；⛔ 旧盘心锚「假通过」由对照腿钉死', () => {
+    const cols = 16;
+    const rows = 16;
+    const mid = { x: DESIGN_W / 2 + 90, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - 60 };
+    const frac = (c: BoardCamera) => {
+      const L = gridLayoutFor(cols, rows, c);
+      return { fx: (mid.x - L.left) / L.pitch, fy: (L.top - mid.y) / L.pitch };
+    };
+    const c = cam();
+    c.zoom = 0.8;
+    const before = frac(c);
+    const s0: PinchInput = { isDown: true, isDown2: true, x: mid.x - 50, y: mid.y, x2: mid.x + 50, y2: mid.y };
+    const g = createGesture();
+    applyPinch(s0, c, g, cols, rows, mid.x, mid.y); // 锚帧：零跳
+    expect(c.zoom).toBeCloseTo(0.8, 9);
+    applyPinch({ ...s0, x2: mid.x + 100 }, c, g, cols, rows, mid.x, mid.y); // dist×1.5 ⇒ zoom×1.5
+    expect(c.zoom).toBeCloseTo(1.2, 6);
+    const after = frac(c);
+    expect(after.fx, '焦点捏合：中点下内容列位不变').toBeCloseTo(before.fx, 2);
+    expect(after.fy, '焦点捏合：中点下内容行位不变').toBeCloseTo(before.fy, 2);
+
+    // 对照腿：不喂中点 = 旧盘心锚 ⇒ 同缩放比下中点内容必漂（focal 真在起作用）。
+    const c2 = cam();
+    c2.zoom = 0.8;
+    const g2 = createGesture();
+    applyPinch(s0, c2, g2, cols, rows);
+    applyPinch({ ...s0, x2: mid.x + 100 }, c2, g2, cols, rows);
+    expect(Math.abs(frac(c2).fx - before.fx), '盘心锚必漂（⛔ 对照腿假绿）').toBeGreaterThan(0.2);
+  });
+});
+
+describe('[WXG-T-1148] 惯性平移 Gliding + BrakeSwallow 刹停 + 退单指防抖', () => {
+  const harness = (key: string): Harness =>
+    createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: `wxgame.beads.test.${key}` });
+
+  /** 快速甩盘（右向）→ 抬手 ⇒ 进入滑行。返回 harness。 */
+  function flingRight(h: Harness): void {
+    const p = gscreen(h, DESIGN_W / 2, (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    let x = p.x;
+    for (let i = 0; i < 4; i++) {
+      x += 40;
+      gframe(h, [{ id: 1, x, y: p.y, phase: 'move' }]);
+    }
+    gframe(h, [{ id: 1, x, y: p.y, phase: 'up' }]);
+  }
+
+  it('甩动抬手 ⇒ 盘面继续滑行并自行收敛；慢拖抬手 ⇒ 零自造位移', () => {
+    const h = harness('cam-glide');
+    flingRight(h);
+    const gl = gestureOf(h.game);
+    expect(gl.state, '快甩抬手应进 Gliding').toBe('gliding');
+    const x0 = cameraOf(h.game).offsetX;
+    gframe(h, []);
+    gframe(h, []);
+    expect(cameraOf(h.game).offsetX - x0, '滑行推进（⛔ 零惯性即红）').toBeGreaterThan(2);
+    for (let i = 0; i < 300; i++) gframe(h, []); // v0≈2400 → V_STOP=12 需 KEEP=0.12 衰减 ≈2.5s（150 帧），留余量
+    const conv = cameraOf(h.game).offsetX;
+    gframe(h, []);
+    expect(cameraOf(h.game).offsetX).toBeCloseTo(conv, 9);
+    expect(gl.state, '衰减到 vStop 收敛回 idle').toBe('idle');
+
+    // 慢拖腿：越阈后 4 帧微速（≈30 设计px/s < FLICK_V_MIN）⇒ 抬手零滑行。
+    const h2 = harness('cam-glide-slow');
+    const p = gscreen(h2, DESIGN_W / 2, (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2);
+    gframe(h2, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    let x = p.x;
+    for (let i = 0; i < 5; i++) {
+      x += i === 0 ? 10 : 0.5;
+      gframe(h2, [{ id: 1, x, y: p.y, phase: 'move' }]);
+    }
+    gframe(h2, [{ id: 1, x, y: p.y, phase: 'up' }]);
+    expect(gestureOf(h2.game).state, '慢拖抬手不进惯性').toBe('idle');
+    const sx = cameraOf(h2.game).offsetX;
+    gframe(h2, []);
+    expect(cameraOf(h2.game).offsetX).toBeCloseTo(sx, 9);
+  });
+
+  it('滑行中短按即放 = 刹停吞 tap：零选取、速度清零、不再起飞', () => {
+    const h = harness('cam-brake');
+    flingRight(h);
+    const gl = gestureOf(h.game);
+    expect(gl.state).toBe('gliding');
+    gframe(h, []); // 让滑行推一两帧（速度仍 > CAMERA_BRAKE_V）
+    gframe(h, []);
+    const p = gscreen(h, DESIGN_W / 2, (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    expect(gl.state, '高速按下 ⇒ BrakeSwallow').toBe('brakeSwallow');
+    expect(gl.glideSpeed, '刹停帧速度清零').toBe(0);
+    const evBefore = h.count('board:selected');
+    gframe(h, [{ id: 1, x: p.x + 3, y: p.y + 3, phase: 'up' }]); // 未越 8 阈 ⇒ 吞 tap
+    expect(h.count('board:selected'), 'BrakeSwallow 抬手零派发（⛔ 零误选）').toBe(evBefore);
+    expect(gl.state).toBe('idle');
+    const x1 = cameraOf(h.game).offsetX;
+    gframe(h, []);
+    gframe(h, []);
+    expect(cameraOf(h.game).offsetX, '吞 tap 后不得二次起飞').toBeCloseTo(x1, 9);
+  });
+
+  it('双指退单指 ⇒ 强制 Panning 重锚，续拖抬手零误点（⛔ 不回 PendingTap）', () => {
+    const h = harness('cam-pinch-exit');
+    const mid = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, mid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, mid);
+    const gl = gestureOf(h.game);
+    const ev0 = h.count('board:selected');
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'down' }]);
+    // 次指落下 + 拉开 ⇒ Pinching
+    gframe(h, [
+      { id: 1, x: p1.x, y: p1.y, phase: 'move' },
+      { id: 2, x: p2.x, y: p2.y, phase: 'down' },
+    ]);
+    expect(gl.state, '双指在场 = pinching').toBe('pinching');
+    gframe(h, [{ id: 2, x: p2.x + 30, y: p2.y, phase: 'move' }]);
+    // 次指先抬 ⇒ 退单指：强制 panning（绝不 pendingTap）
+    gframe(h, [{ id: 2, x: p2.x + 30, y: p2.y, phase: 'up' }]);
+    expect(gl.state, '退单指 = panning 重锚').toBe('panning');
+    expect(h.count('board:selected'), '退指帧零派发').toBe(ev0);
+    // 续拖再抬手 ⇒ 全程不误选
+    const ox = cameraOf(h.game).offsetX;
+    gframe(h, [{ id: 1, x: p1.x + 20, y: p1.y, phase: 'move' }]);
+    expect(Math.abs(cameraOf(h.game).offsetX - ox), '续拖即平移（无缝接力）').toBeGreaterThan(1);
+    gframe(h, [{ id: 1, x: p1.x + 20, y: p1.y, phase: 'up' }]);
+    expect(h.count('board:selected'), '捏合链抬手零误点').toBe(ev0);
+  });
+});

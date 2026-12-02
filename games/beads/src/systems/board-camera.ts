@@ -77,15 +77,27 @@ export interface Gesture {
   pinchDist0: number;
   /** camera zoom captured at that anchor */
   zoom0: number;
+  /**
+   * `[WXG-T-1148 · TODO-FLOW-03 S1]` 焦点捏合（计划 §3.1「双指缩放严格按两指设计中点做
+   * 焦点补偿」）：true = 调用方每帧喂了设计中点，缩放绕**上一帧中点**保位 + 中点位移跟拖；
+   * false = 旧盘心锚口径（调用方未给中点 ⇒ 既有测试/链路零行为变化）。
+   */
+  focused: boolean;
+  /** 上一帧双指中点（设计坐标，仅 focused 时消费）。 */
+  midX: number;
+  midY: number;
 }
 
 export function createGesture(): Gesture {
-  return { pinchDist0: 0, zoom0: IDENTITY_CAMERA.zoom };
+  return { pinchDist0: 0, zoom0: IDENTITY_CAMERA.zoom, focused: false, midX: 0, midY: 0 };
 }
 
 export function resetGesture(g: Gesture): void {
   g.pinchDist0 = 0;
   g.zoom0 = IDENTITY_CAMERA.zoom;
+  g.focused = false;
+  g.midX = 0;
+  g.midY = 0;
 }
 
 function clamp(v: number, lo: number, hi: number): number {
@@ -150,10 +162,11 @@ export function fitCamera(cam: BoardCamera, cols: number, rows: number, contentC
  * The ratio is `current / anchor two-finger distance`, so the gesture is
  * scale-relative and never jumps when the second finger lands.
  *
- * ponytail: zoom is anchored at the board centre (gridLayoutFor scales pitch
- * about the band centre). Pinch-to-focal-point (keep the pinched spot under the
- * fingers) is a feel refinement deferred to playtest; add a counter-offset term
- * here if it earns its keep.
+ * `[WXG-T-1148 · TODO-FLOW-03 S1]` 给定双指**设计坐标中点**（调用方经 viewport 换算）即切
+ * 焦点锚：offset = r·(o + Δ) + (1−r)·K，r = 本帧新 zoom / 上一帧实际 zoom，Δ = 中点帧间位移
+ * （双指平移跟手），K = 中点−锚心（`gridLayoutFor` 的缩放锚 = 带心，⛔ 不另推屏幕式，K-085）。
+ * 逐帧基线自洽（含上钳/夹取后的实际 zoom），退锚即旧盘心口径。夹取越界时焦点不严格保位
+ * ——`clampCamera` 4 格护栏优先（同 `zoomAtPoint` 既有裁定）。
  */
 export function applyPinch(
   snap: PinchInput,
@@ -161,6 +174,8 @@ export function applyPinch(
   g: Gesture,
   cols: number,
   rows: number,
+  midDesignX?: number,
+  midDesignY?: number,
 ): boolean {
   if (!snap.isDown2) {
     // Second finger up (or never down): drop the pinch anchor. The remaining
@@ -173,10 +188,26 @@ export function applyPinch(
   if (g.pinchDist0 === 0) {
     g.pinchDist0 = dist; // just became two-finger — anchor baseline + zoom
     g.zoom0 = cam.zoom;
+    g.focused = midDesignX !== undefined && midDesignY !== undefined;
+    if (g.focused) {
+      g.midX = midDesignX as number;
+      g.midY = midDesignY as number;
+    }
     return true;
   }
   if (dist > 0) {
-    cam.zoom = clamp((g.zoom0 * dist) / g.pinchDist0, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
+    const zNew = clamp((g.zoom0 * dist) / g.pinchDist0, CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX);
+    if (g.focused && midDesignX !== undefined && midDesignY !== undefined && cam.zoom > 0) {
+      // 先跟中点平移，再绕中点缩放（上一帧基线 ⇒ 不跳）。
+      const ox = cam.offsetX + (midDesignX - g.midX);
+      const oy = cam.offsetY + (midDesignY - g.midY);
+      const r = zNew / cam.zoom;
+      cam.offsetX = r * ox + (1 - r) * (midDesignX - DESIGN_W / 2);
+      cam.offsetY = r * oy + (1 - r) * (midDesignY - BAND_MID_Y);
+      g.midX = midDesignX;
+      g.midY = midDesignY;
+    }
+    cam.zoom = zNew;
     clampCamera(cam, cols, rows);
   }
   return true;

@@ -447,6 +447,19 @@ export const CAMERA_ZOOM_MAX = 2.0;
  */
 export const ZOOM_TAP_MIN = 0.7; // [待真机]
 
+// ───────────── 相机手感组：惯性平移 + 刹停吞 tap（WXG-T-1148 · TODO-FLOW-03 S1）─────────────
+// 规格正本 = 玩法优化计划 §3.1（6 态状态机）；数值真源 = systems-index §3.3 新增行。
+// 抬手速度 = 最近 4 个固定步（≈67ms @60fps，落在计划 60–80ms 采样窗）位移按线性权重
+// （越新越重）求 Σw·dx / Σw·dt；单位 = **设计 px/s**（与本文件其余尺子同基准）。
+/** 抬手速度模长 ≥ 本值才进 Gliding 滑行（低于 = 直接 Idle，⛔ 无自造微动）。 */
+export const CAMERA_FLICK_V_MIN = 80; // [待真机]
+/** 滑行每秒速度保留率（指数衰减 `v *= KEEP^dt`；0.12 ⇒ ≈半衰期 330ms）。 */
+export const CAMERA_GLIDE_KEEP = 0.12; // [待真机]
+/** 滑行速度衰减到本值以下 ⇒ 收敛回 Idle（零残留，防无限微滚）。 */
+export const CAMERA_GLIDE_V_STOP = 12; // [待真机]
+/** 计划 §3.1 冻结：滑行中按下速度 > 本值 ⇒ BrakeSwallow（立即清零速度 + 吞 tap）。 */
+export const CAMERA_BRAKE_V = 120;
+
 // ───────────── 棋盘缩放控件（盘面下方净空带 · 与上方相机组同口径）─────────────
 // ⚠ `ZOOM_CTRL_HOT` 等几何为工程参；净空公式随 §3.3 v1.59 换源（旧 × SPAN）。
 /**
