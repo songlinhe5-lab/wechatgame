@@ -111793,9 +111793,9 @@
     },
     {
       "path": "production/plans/wxg-t-226-tint-pipeline-plan.md",
-      "tokens": 14023,
+      "tokens": 14162,
       "lines": 522,
-      "sha256": "c1b57ff2663ea13b45ada48e78120abce0a31a606384106eb623a615ef84bf22",
+      "sha256": "21549e9c15d49d7a35551eb2803ae26398c445db6a065189d4cfa05adfd17843",
       "tier": "normal",
       "sections": [
         {
@@ -111803,7 +111803,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 523,
-          "tokens": 13996,
+          "tokens": 14135,
           "summary": "执笔：程基岩（engineering-lead） · 日期：2026-09-29 · 任务号：WXG-T-226（P0 ",
           "keywords": [
             "WXG",

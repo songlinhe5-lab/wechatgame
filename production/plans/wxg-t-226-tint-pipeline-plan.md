@@ -1,7 +1,7 @@
 # WXG-T-226 · 珠面/格面 tint mask 正式管线接入方案（含 Epic/Story 拆分）
 
 - **执笔**：程基岩（engineering-lead） · **日期**：2026-09-29 · **任务号**：**WXG-T-226**（P0 关键路径）
-- **状态**：**方案件——未落码**。本单只交付「方案 + 拆分」，⛔ 未获主理人批准前不动 `packages/framework/src/**` 与 `games/beads/src/**`。
+- **状态**：**已落码 · 余真机腿**。~~方案件——未落码~~（原 2026-09-29 口径）。**复核（2026-12-02）**：tint 臂已落 `games/beads/src`（harness 装配，`?tint=off` 回退阀在位）；§0.3 两条环境事实已解除——构建链通（`build:cocos` release 基线档，v1.0.152 已上传，主包 3562.9KB/222 文件）、真机可测（开发者工具模拟器出画面正常）；同批结算面板加「重玩」钮（用户裁 A，`18382057`）。**余项**：V-8 = T2'/T3'/T4' 真机读数未回传（EP-10 进行中，⛔ 未回传前维持 DEFERRED）；TODO-15 真机帧率同批。
 - **派单原话范围**：把定稿 v1.1 / v1.0-holeless 接入正式管线——① `drawFilledBead`/`drawEmptySocket` 走 tint 路径、② `makeBeadRecipe`/`makeCellRecipe` 改产 d/l mask、③ 有孔/无孔双档位切换（豆径档驱动）、④ 包体与性能估算、⑤ 风险与回滚。
 
 > ## ⛔ 本单三条铁律（贯穿全文，逐条不得违反）
