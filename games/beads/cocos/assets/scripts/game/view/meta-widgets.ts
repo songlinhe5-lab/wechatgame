@@ -5,7 +5,7 @@
 
 import { LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES, UI_CONTAINER } from '../config/tuning';
 import { COPY_TOKENS } from '../config/copy-tokens';
-import { type RenderModelBuilder } from '../../framework/index';
+import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import { beadFadedInksFor, withAlpha, type BeadsPalette } from './palette';
 import { drawBeadFace, resetSignageWarnings } from './menu-signage';
 import { drawHitBox } from './debug-layer';
@@ -159,6 +159,9 @@ function drawCellStars(
  * {@link drawLevelSelectCellArt} 同组 `cellArt` 常量现算，画在 'hud' 段内 ⇒ 框压在牌 / 星之上，
  * 不被饰层遮住（⛔ 不在容器图案腿内画，否则框在饰层之下看不见）。
  */
+const LEVEL_BRAND_FX = nineSliceFx(14, 10);
+const LEVEL_CELL_FONT_SIZE = 20;
+
 export function drawLevelSelectCell(
     builder: RenderModelBuilder,
     cell: LevelSelectCellViewModel,
@@ -169,20 +172,19 @@ export function drawLevelSelectCell(
     const y = cell.box.y + cell.pressDy;
     const a = LEVEL_SELECT_GEO.cellArt;
 
-    // 编号牌（稿 `182:75 grid-brand`，65×35 贴格视觉顶）：`[WXG-T-611]` 背景读稿面资源；
-    // 数字仍由 VM 程序化（稿 `176:67` 烘死「1」，九格复用会写死，⛔ 不切字）。缺图 ⇒ 程序化木牌回退。
-    const bx = x + (w - a.brandW) / 2, by = y + h - a.brandH;
+    // 关卡名牌（贴格视觉顶）：文字优先取小关名，背景宽度按字数动态适配（九宫格防拉伸）。
+    const label = cell.level !== undefined ? (cell.level.name || `${cell.level.id}`) : '';
+    const textW = label ? [...label].length * LEVEL_CELL_FONT_SIZE : 0;
+    const brandW = label ? Math.max(a.brandW, Math.min(w - 16, textW + 24)) : a.brandW;
+    const bx = x + (w - brandW) / 2, by = y + h - a.brandH;
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.brand)) {
-        builder.blit(LEVEL_SELECT_TEXTURES.brand, bx, by, a.brandW, a.brandH);
+        builder.blit(LEVEL_SELECT_TEXTURES.brand, bx, by, brandW, a.brandH, { fx: LEVEL_BRAND_FX });
     } else {
-        builder.rect(bx, by, a.brandW, a.brandH, { fill: palette.woodEdge, radius: 8 });
+        builder.rect(bx, by, brandW, a.brandH, { fill: palette.woodEdge, radius: 8 });
     }
-    // `[WXG-T-915]` 编号牌口径 = **全局关号**（`level.id`，用户 2026-11-12 裁）：与详情副标题 /
-    // HUD `LV n/N` / 大关木牌关序同轴。此前印**章内格位** `slot + 1` ⇒ 第二章 boss（id 10）读成
-    // 「1」，同一关两个号。越界空槽无关卡引用 ⇒ 只留牌底、不印数字（⛔ 不拿格位冒充关号）。
-    if (cell.level !== undefined) {
-        builder.text(x + w / 2, by + a.brandH / 2, `${cell.level.id}`, {
-            fill: palette.plateSubInk, font: UI_FONT.button, align: 'center', baseline: 'middle',
+    if (label) {
+        builder.text(x + w / 2, by + a.brandH / 2, label, {
+            fill: palette.plateSubInk, font: UI_FONT.levelCellName, align: 'center', baseline: 'middle',
         });
     }
 

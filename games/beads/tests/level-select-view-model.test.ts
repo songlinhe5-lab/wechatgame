@@ -149,28 +149,27 @@ describe('WXG-T-607 选关弹窗 View/ViewModel', () => {
  * 判据取绘制形态：编号牌文字 = 页内唯一 `UI_FONT.button` 文字腿（关闭钮位图就位时不落文字）
  * ⇒ 按「文字内容 + 牌心坐标」对撞；⛔ 不按格位推号。
  */
-describe('WXG-T-915 选关页编号牌 = 全局关号', () => {
+describe('WXG-T-915 选关页名牌 = 关卡名字（宽度随文字自适应）', () => {
     const brandTexts = (cmds: readonly DrawCommand[]) => cmds.filter(
-        (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.button,
+        (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.levelCellName,
     ) as readonly { x: number; y: number; text: string }[];
     const pickBoxes = () => buttons.filter((b) => b.id === 'pick-level');
 
-    it('第一章（九关全是真实关）⇒ 牌面仍 1..9（视觉零变化），锁格也印真实关号', () => {
-        expect(brandTexts(frame(() => true)).map((t) => t.text)).toEqual(
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        );
-        expect(brandTexts(frame(() => true, { maxUnlockedLevel: 1 })).map((t) => t.text), '锁格不改口径').toEqual(
-            ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
-        );
+    it('第一章（九关全是真实关）⇒ 牌面显示关卡名字，锁格也印关卡名字', () => {
+        const expected = LEVELS.slice(0, 9).map((l) => l.name || `${l.id}`);
+        expect(brandTexts(frame(() => true)).map((t) => t.text)).toEqual(expected);
+        expect(brandTexts(frame(() => true, { maxUnlockedLevel: 1 })).map((t) => t.text), '锁格不改口径').toEqual(expected);
     });
 
-    it('第二章（清单 1 关，boss 全局关号 10）⇒ 牌面「10」，越界空槽不印数字', () => {
+    it('第二章（清单 1 关，显示关卡名字），越界空槽不印文字', () => {
+        const lv = LEVELS[9]!;
+        const expectedName = lv.name || `${lv.id}`;
         const texts = brandTexts(frame(() => true, {
             wallSlots: [9],
-            wallLevels: [LEVELS[9]!],
-            chapterTitle: '照片冒烟 32',
+            wallLevels: [lv],
+            chapterTitle: '自然小品',
         }));
-        expect(texts.map((t) => t.text), '唯一编号 = 全局关号，⛔ 不是格位「1」').toEqual(['10']);
+        expect(texts.map((t) => t.text), '名牌文字 = 小关名').toEqual([expectedName]);
         const a = LEVEL_SELECT_GEO.cellArt;
         const box = pickBoxes()[0]!.box;
         expect(texts[0]!.x, '牌心 x').toBe(box.x + box.w / 2);
