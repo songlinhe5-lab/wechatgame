@@ -197,3 +197,4 @@ export class WeappOpenDataProviderImpl implements WeappOpenDataProvider { /* pos
 - **验证**：framework vitest **690 全绿**（含新增 provider 用例）；beads `opendata` + `rank-panel` **35 用例全绿**；framework/beads typecheck（含 opendata tsconfig）通过；`check:contracts`、`framework:sync:check`、`opendata:protocol:check` 绿；`build-opendata` 脚本级产物验（5.3K IIFE、无框架引用、`game.json.openDataContext='opendata'`）。
 - **基线噪声（非本单引入）**：~~`check:arch` 存量 1 条 §3 违规（`meta-menu.ts:220` 的 `#FFE880`，源自 WXG-T-363）~~ **已清理 2026-12-01**（改引现成 `BTN_YELLOW_HIGHLIGHT_STROKE`，零新 hex，`check:arch` 全绿）；beads 全量 vitest 存在存量失败（UI-02 金样本 / 色数落档 / S6 核算），与本单无关。
 - **未做（真机 / 完整构建）**：R1 授权流、R2 纹理方向与定时重贴、R3 空榜/版本不匹配文案、R4 自己行高亮 —— **均未真机验证**；完整 `build:cocos` 产物需 Cocos 编辑器，未跑。
+- **追记（2026-12-02）**：Cocos 编辑器已装（3.8.8），`build:cocos` release 基线档实跑通过并上传 **v1.0.152**——产物级确认 `opendata/index.js` 在包 + `game.json.openDataContext='opendata'` ⇒ **DoD 2 [B] 达成**；R1–R4 仍待 EP-10 真机读数。

@@ -10,7 +10,7 @@
 | Task ID | 名称 | 负责 | 状态 | 产出 |
 |---|---|---|---|---|
 | WXG-T-1145 | 金样本重抓批（7 帧漂移核对 + §12 追认登记 + 复取） | 主理人(Trae CN)·质量轨 | 🔄 **进行中 2026-12-01**：干净 worktree @`cbcdb5d9` 复现基线流（sha ≡ 夹具 ✔）；漂移定位 = artkal-s 色板迁移（五帧 hex）+ 签到 Figma 重排（signin +5r/+3t）+ 续时缩放（fail 180→60s）+ clear 关号 90 变章末（钉 91 复原，不重抓）；§12 追认 3 条已登 | `docs/architecture/ui-architecture-beads.md §12`、`games/beads/tests/ui-golden-scenes.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json` |
-| WXG-T-1144 | S-4 开放数据域子域骨架（一期总榜） | 主理人(Trae CN)·工程轨 | 🔄 **代码已落 2026-12-01**：子域骨架 + 协议生成门 + 23 用例；commit `f395a8c6`；真机联调随 1143 | [详情](production/TASKS-DETAIL.md#wxg-t-1144) |
+| WXG-T-1144 | S-4 开放数据域子域骨架（一期总榜） | 主理人(Trae CN)·工程轨 | ✅ **完工归档（2026-12-02）**：子域骨架 + 协议生成门 + 23 用例（`f395a8c6`）；卷移 `production/archive/`；真机联调随 1143 | [详情](production/TASKS-DETAIL.md#wxg-t-1144) |
 | WXG-T-1143 | S-5 weapp 开放数据域真实现（总榜上报/纹理/授权） | 主理人(Trae CN)·工程轨 | 🔄 **代码已落 2026-12-01**：S-5a `363d3486` / S-5b `e3a80dcf`+`59c81513`；framework 690 + beads 35 用例全绿；真机 R1–R4 未验 | [详情](production/TASKS-DETAIL.md#wxg-t-1143) |
 | WXG-T-1142 | TODO-11 菜单投影归约下沉（arc/wall → menu-projection） | 主理人(Trae CN) | ✅ **完成 2026-12-01**：arc 三态/进度/陈列关/墙表/跨章闸门 8 个纯函数迁至 `game/beads-game/menu-projection.ts`；壳保留 `_metaViewData`、门票缓存与 `_refreshArcGate` 写 view | [详情](production/TASKS-DETAIL.md#wxg-t-1142) |
 | WXG-T-1141 | A21/A22 五关色数替换（P3/P5/P6/P7/P8，原地同 uid） | 主理人(Cursor)·美术轨 | ✅ **完成 2026-12-01**：10 关按定档色数替换（A21：L00194 蘑菇 6、L00196 豌豆荚 6、L00197 白萝卜 9、L00198 西红柿 6、L00199 土豆 9；A22：L00203 汉堡 6、L00205 包子 6、L00206 饺子 9、L00207 寿司 6、L00208 拉面 9）；10 关 studio importable、blockers 为空；`levels:sync`/`levels:check` ✅ | `games/beads/design/levels/singles/L00194、L00196–199、L00203、L00205–208（逐文件）`、`games/beads/src/config/levels-data.ts`；见详情 |

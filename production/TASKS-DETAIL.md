@@ -14346,7 +14346,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **S-4 开放数据域子域骨架（施工单已出，待开工）**
 
-**范围**：`games/beads/opendata/` 独立 tsconfig + 构建期生成的协议副本 + 纯函数 `rank-data/layout/render` + `wx.onMessage` 入口；测试放 `games/beads/tests/opendata/`。一期只读 `beads_settle_total`；分关榜不做。施工单 = `production/plans/2026-12-01-wxg-t-1144-s4-opendata-subdomain.md`。
+**范围**：`games/beads/opendata/` 独立 tsconfig + 构建期生成的协议副本 + 纯函数 `rank-data/layout/render` + `wx.onMessage` 入口；测试放 `games/beads/tests/opendata/`。一期只读 `beads_settle_total`；分关榜不做。施工单 = `production/archive/2026-12-01-wxg-t-1144-s4-opendata-subdomain.md`。
 
 **连带**：`check-architecture.mjs` 增 opendata 禁区检查；根脚本 `opendata:protocol:check` 守生成物漂移；③ 榜单说明行由主域 `RANK_RULE_LINES` 已满足（子域不画说明、不加 theme 文案字段）。
 

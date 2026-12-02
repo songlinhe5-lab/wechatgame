@@ -1,5 +1,7 @@
 # WXG-T-1144 · S-4 施工单：开放数据域子域骨架（一期总榜）
 
+> **已归档（2026-12-02）**：DoD 1–4 全达成（23 用例绿、typecheck 含独立 tsconfig、ADR/台账回填、交接清单见 §9）；卷移入 `production/archive/`。真机联调属 WXG-T-1143 / EP-10，不在本单范围。
+
 - **上位**：`docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` §3.1 协议 / §3.2.1 ③ / §5.2 **S-4**；架构升级后 L0 契约冻结、平台层为 driver 分层
 - **状态**：🔄 **已落码（`f395a8c6`，2026-12-01），待 S-5b 联调**；范围按用户同日拍板收口：**一期只上总榜**，分关榜入口（WXG-T-509 已删）不做
 - **前序**：S-1 `43b9a85c`（core 协议 + Noop/Mock）、S-3 `f3726ef2`（面板七态）

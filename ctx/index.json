@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "933a7f0ddf8e99f76c934d1e1990de68dee8995b3d122b77337148824af1e188",
+      "sha256": "f0b92b11171f81a3d702e982a1c4d4af74a46a6eaa0472f0bc40322d1ab55187",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "a84033b3ac6305436f03c28fe237bdf0f775f729422d216e2760ee64e1a3fc58",
+      "sha256": "553fb31a2e5ee40cd8aa828fa7bb53f5d9565a7e008f0e58bef0151c35d9754d",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 445 行 / 137648 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 445 行 / 137657 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -12116,9 +12116,9 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md",
-      "tokens": 8670,
+      "tokens": 8685,
       "lines": 269,
-      "sha256": "5dc3c206921eeb2d401b3c5a3f0135a4047c55b3e3542b82ad0d2edb8b0a9d1b",
+      "sha256": "99e94fa037b2fb786cc1b2cb91f80de283f394cb2e5f2ba2e2dfaa0a16b66f43",
       "tier": "normal",
       "sections": [
         {
@@ -12126,7 +12126,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 270,
-          "tokens": 8636,
+          "tokens": 8651,
           "summary": "状态：Proposed（Q1 指标 = B 品质分榜（榜页唯一总榜 + 分关榜下放结算面板，用户 2026-10-26 ",
           "keywords": [
             "ADR",
@@ -12413,7 +12413,7 @@
           "level": 2,
           "startLine": 215,
           "endLine": 241,
-          "tokens": 1034,
+          "tokens": 1049,
           "summary": "",
           "keywords": [
             "ADR",
@@ -12441,7 +12441,7 @@
           "level": 3,
           "startLine": 223,
           "endLine": 236,
-          "tokens": 874,
+          "tokens": 889,
           "summary": "S-1 core/opendata/：协议判别联合 + NoopOpenDataProvider + MockOpenD",
           "keywords": [
             "core",
@@ -88608,7 +88608,7 @@
       "path": "production/TASKS-DETAIL.md",
       "tokens": 466684,
       "lines": 14365,
-      "sha256": "8ffce9acb800062246ee552e0efc51805ff5f5727d3eb261d55560bcd142aa17",
+      "sha256": "d3d3ec247eb8b82cd4e0b9a6487dedf650510d9deceb7d7f1a22e7fbe2b90a0f",
       "tier": "normal",
       "sections": [
         {
@@ -88616,7 +88616,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14366,
-          "tokens": 466667,
+          "tokens": 466668,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107777,7 +107777,7 @@
           "level": 2,
           "startLine": 14345,
           "endLine": 14356,
-          "tokens": 292,
+          "tokens": 293,
           "summary": "S-4 开放数据域子域骨架（施工单已出，待开工）",
           "keywords": [
             "WXG"
@@ -107799,9 +107799,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 137648,
+      "tokens": 137657,
       "lines": 445,
-      "sha256": "28c25de7cb33b65ee6b9c1c91acdce8abd71037a820c1ed63387059b314b25ae",
+      "sha256": "1ef3535c3d4599d49ccb642ebaf2e7ccbb93c5108f5372ca82eec7d0db466453",
       "tier": "hot",
       "sections": [
         {
@@ -107809,7 +107809,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 446,
-          "tokens": 137639,
+          "tokens": 137649,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -110951,17 +110951,17 @@
     },
     {
       "path": "production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md",
-      "tokens": 4405,
-      "lines": 199,
-      "sha256": "29c53fdd3d8bf34c765efd3f2f5bed016f77e233995df6237f93b222a0acdee7",
+      "tokens": 4486,
+      "lines": 200,
+      "sha256": "b8554bc0d893e2b59484442e68b9e708440b17797f5f9c6cf75d38a74bcae5cc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1143 · S-5 施工单：weapp 开放数据域真实现（通道 / 总榜上报 / 纹理 / 授权）",
           "level": 1,
           "startLine": 1,
-          "endLine": 200,
-          "tokens": 4372,
+          "endLine": 201,
+          "tokens": 4453,
           "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
           "keywords": [
             "WXG",
@@ -111176,8 +111176,8 @@
           "anchor": "§9 落地记录（2026-12-01）",
           "level": 2,
           "startLine": 190,
-          "endLine": 200,
-          "tokens": 573,
+          "endLine": 201,
+          "tokens": 653,
           "summary": "S-5a 已落 363d3486：driver.createOpenDataProvider?、WeappOpenDat",
           "keywords": [
             "d3486",
@@ -111185,226 +111185,6 @@
             "createOpenDataProvider",
             "WeappOpenDat",
             "落地记录"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/2026-12-01-wxg-t-1144-s4-opendata-subdomain.md",
-      "tokens": 3373,
-      "lines": 218,
-      "sha256": "2a6d44e543c8c47a048e0db1594498dfd74dee98811963c7cdb78ece51576232",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§WXG-T-1144 · S-4 施工单：开放数据域子域骨架（一期总榜）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 219,
-          "tokens": 3348,
-          "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
-          "keywords": [
-            "WXG",
-            "docs",
-            "architecture",
-            "adr",
-            "ADR",
-            "minigame"
-          ]
-        },
-        {
-          "anchor": "§0 关键事实（决定了本单形状）",
-          "level": 2,
-          "startLine": 11,
-          "endLine": 20,
-          "tokens": 356,
-          "summary": "1. 官方通信单向：主域 postMessage → 子域 wx.onMessage，主域无法接收子域消息（[官方文档]",
-          "keywords": [
-            "postMessage",
-            "onMessage",
-            "关键事实",
-            "决定了本单形"
-          ]
-        },
-        {
-          "anchor": "§1 范围（In / Out）",
-          "level": 2,
-          "startLine": 21,
-          "endLine": 47,
-          "tokens": 386,
-          "summary": "In",
-          "keywords": [
-            "Out",
-            "范围"
-          ]
-        },
-        {
-          "anchor": "§2 目录与签名",
-          "level": 2,
-          "startLine": 48,
-          "endLine": 149,
-          "tokens": 1237,
-          "summary": "",
-          "keywords": [
-            "目录与签名"
-          ]
-        },
-        {
-          "anchor": "§2.1 数据（`rank-data.ts`）",
-          "level": 3,
-          "startLine": 61,
-          "endLine": 83,
-          "tokens": 260,
-          "summary": "",
-          "keywords": [
-            "rank-data.ts",
-            "rank",
-            "data",
-            "数据"
-          ]
-        },
-        {
-          "anchor": "§2.2 布局与绘制（`layout.ts` / `render.ts`）",
-          "level": 3,
-          "startLine": 84,
-          "endLine": 116,
-          "tokens": 382,
-          "summary": "",
-          "keywords": [
-            "layout.ts",
-            "render.ts",
-            "layout",
-            "render",
-            "布局与绘制"
-          ]
-        },
-        {
-          "anchor": "§2.3 入口（`index.ts`）",
-          "level": 3,
-          "startLine": 117,
-          "endLine": 140,
-          "tokens": 326,
-          "summary": "",
-          "keywords": [
-            "index.ts",
-            "index",
-            "入口"
-          ]
-        },
-        {
-          "anchor": "§2.4 协议生成（`gen-opendata-protocol.mjs`）",
-          "level": 3,
-          "startLine": 141,
-          "endLine": 149,
-          "tokens": 131,
-          "summary": "输入：packages/framework/src/core/opendata/protocol.ts；输出：games",
-          "keywords": [
-            "gen-opendata-protocol.mjs",
-            "gen",
-            "opendata",
-            "protocol",
-            "mjs",
-            "packages"
-          ]
-        },
-        {
-          "anchor": "§3 修改点（逐文件）",
-          "level": 2,
-          "startLine": 150,
-          "endLine": 162,
-          "tokens": 177,
-          "summary": "games/beads/opendata/ 新增（§2）",
-          "keywords": [
-            "§2",
-            "games",
-            "beads",
-            "opendata",
-            "修改点",
-            "逐文件"
-          ]
-        },
-        {
-          "anchor": "§4 测试（先红后绿，纯 Node）",
-          "level": 2,
-          "startLine": 163,
-          "endLine": 177,
-          "tokens": 284,
-          "summary": "A tests/opendata/rank-data.test.ts 合法 KV 解析；缺 key / 非整数 / 负数",
-          "keywords": [
-            "Node",
-            "tests",
-            "opendata",
-            "rank",
-            "data",
-            "test"
-          ]
-        },
-        {
-          "anchor": "§5 提交",
-          "level": 2,
-          "startLine": 178,
-          "endLine": 185,
-          "tokens": 65,
-          "summary": "代码 + 台账同一笔：feat(beads): 开放数据域子域骨架（一期总榜，WXG-T-1144）。",
-          "keywords": [
-            "feat",
-            "beads",
-            "WXG",
-            "提交"
-          ]
-        },
-        {
-          "anchor": "§6 已拍板",
-          "level": 2,
-          "startLine": 186,
-          "endLine": 196,
-          "tokens": 119,
-          "summary": "D1 一期榜范围 ✅ 只上总榜；分关榜不做",
-          "keywords": [
-            "已拍板"
-          ]
-        },
-        {
-          "anchor": "§7 红线自证",
-          "level": 2,
-          "startLine": 197,
-          "endLine": 205,
-          "tokens": 87,
-          "summary": "[ ] L0：未改 contracts/",
-          "keywords": [
-            "contracts",
-            "红线自证"
-          ]
-        },
-        {
-          "anchor": "§8 DoD",
-          "level": 2,
-          "startLine": 206,
-          "endLine": 212,
-          "tokens": 100,
-          "summary": "1. 子域纯逻辑单测全绿（≥10 例），opendata:protocol:check / check:arch 绿。",
-          "keywords": [
-            "DoD",
-            "opendata",
-            "protocol",
-            "check",
-            "arch"
-          ]
-        },
-        {
-          "anchor": "§9 落地记录（2026-12-01）",
-          "level": 2,
-          "startLine": 213,
-          "endLine": 219,
-          "tokens": 213,
-          "summary": "已落 f395a8c6：games/beads/opendata/（入口 / 生成协议 / rank-data / la",
-          "keywords": [
-            "f395a8c6",
-            "games",
-            "beads",
-            "opendata",
-            "rank",
-            "data"
           ]
         }
       ]
