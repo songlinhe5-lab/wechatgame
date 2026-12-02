@@ -30,7 +30,7 @@
 | 6 | `docs/architecture/ui-architecture-beads.md` | 68460 | 474 | normal |
 | 7 | `games/beads/design/gdd/systems-index-changelog.md` | 56408 | 116 | normal |
 | 8 | `games/beads/design/gdd/systems-index.md` | 47015 | 358 | hot |
-| 9 | `games/beads/design/levels/levels-spec.md` | 45233 | 987 | normal |
+| 9 | `games/beads/design/levels/levels-spec.md` | 45343 | 990 | normal |
 | 10 | `docs/architecture/adr/ADR-0030-beads-cocos-production-blit-carrier.md` | 45150 | 1307 | normal |
 | 11 | `games/beads/design/proposals/bead-visual-style-spec.md` | 43689 | 1206 | normal |
 | 12 | `docs/architecture/adr/ADR-0034-beads-save-uid-index-flatten.md` | 41181 | 502 | normal |
@@ -57,7 +57,7 @@
 | `docs/architecture/ui-architecture-beads.md` | 68460 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/systems-index-changelog.md` | 56408 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/systems-index.md` | 47015 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `games/beads/design/levels/levels-spec.md` | 45233 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `games/beads/design/levels/levels-spec.md` | 45343 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/adr/ADR-0030-beads-cocos-production-blit-carrier.md` | 45150 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/proposals/bead-visual-style-spec.md` | 43689 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/adr/ADR-0034-beads-save-uid-index-flatten.md` | 41181 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
