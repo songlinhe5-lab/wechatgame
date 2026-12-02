@@ -3,7 +3,7 @@
   "name": "天鹅",
   "cols": 28,
   "rows": 28,
-  "time": 91,
+  "time": 147,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 7
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 32,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 91,
     "clamped": false,
-    "tierK": 0.8022
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 237
   },
   "decoys": [],
   "pattern": [
@@ -97,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.8022,
-    0.7253
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

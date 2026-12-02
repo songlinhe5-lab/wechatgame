@@ -207,24 +207,24 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
   });
 
   describe('三档时钟与选档闸门 (§3.7 v1.78 档内计时判星)', () => {
-    it('tierSecondsFor：1★ = time，2★/3★ = ×0.85 / ×0.70，地板按档取 STAR_TIER_FLOOR（§3.7 v1.82）', () => {
-      expect(STAR_TIER_K).toEqual([1.0, 0.85, 0.7]);
+    it('tierSecondsFor：1★ = time，2★/3★ = ×0.80 / ×0.60，地板按档取 STAR_TIER_FLOOR（§3.7 v1.82 + 2026-12-02 校准）', () => {
+      expect(STAR_TIER_K).toEqual([1.0, 0.8, 0.6]);
       expect(STAR_TIER_MIN_GAP).toBe(4);
       expect(STAR_TIER_FLOOR).toEqual([30, 26, 22]);
       expect(tierSecondsFor(200, 1)).toBe(200);
-      expect(tierSecondsFor(200, 2)).toBe(170);
-      expect(tierSecondsFor(200, 3)).toBe(140);
+      expect(tierSecondsFor(200, 2)).toBe(160);
+      expect(tierSecondsFor(200, 3)).toBe(120);
       // 小关的 3★ 不得被钳到与 1★ 同值（旧 MIN=120 会把三档塌缩成一个数）。
-      expect(tierSecondsFor(84, 3)).toBe(59);
+      expect(tierSecondsFor(84, 3)).toBe(50);
       // v1.81 以前这里钳到 30 ⇒ 与 1★ 同值（三档全塌）；v1.82 起 3★ 地板 = 22。
       expect(tierSecondsFor(30, 3)).toBe(22);
       expect(tierSecondsFor(30, 2)).toBe(26);
-      // 塌缩三关的新读数（WXG-T-353 逐关实算 · 体检 R-2 核销依据）
-      expect(tierSecondsFor(32, 2)).toBe(27);
+      // 塌缩三关的新读数
+      expect(tierSecondsFor(32, 2)).toBe(26);
       expect(tierSecondsFor(32, 3)).toBe(22);
-      expect(tierSecondsFor(37, 2)).toBe(31);
-      expect(tierSecondsFor(37, 3)).toBe(26);
-      expect(tierSecondsFor(200, 99)).toBe(140); // 越界钳到 3★
+      expect(tierSecondsFor(37, 2)).toBe(30);
+      expect(tierSecondsFor(37, 3)).toBe(22);
+      expect(tierSecondsFor(200, 99)).toBe(120); // 越界钳到 3★
       expect(tierSecondsFor(200, 0)).toBe(200); // 下界钳到 1★
     });
 
@@ -249,8 +249,8 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
       // ② 用时 230s ⇒ 2★；③ 用时 280s ⇒ 1★（倒计时内完成保底 1★）
       expect(computeClearStars(70, 300, 300, 1).stars).toBe(2);
       expect(computeClearStars(20, 300, 300, 1).stars).toBe(1);
-      // ④ 3★ 档（total=210）倒计时内完成 ⇒ 用时必 ≤210 ⇒ 必 3★（压线含边界）
-      expect(computeClearStars(0, 210, 300, 3).stars).toBe(3);
+      // ④ 3★ 档（total=180）倒计时内完成 ⇒ 用时必 ≤180 ⇒ 必 3★（压线含边界）
+      expect(computeClearStars(0, 180, 300, 3).stars).toBe(3);
       // ⑤ 续时保底 = 进场档位星（用过广告 ⇒ ⛔ 不按用时跳档，R4）
       expect(computeClearStars(290, 300, 300, 2, true).stars).toBe(2);
       expect(computeClearStars(290, 300, 300, 1, true).stars).toBe(1);
@@ -268,10 +268,8 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
       expect(SEC_PER_STEP).toBe(3.0);
     });
 
-    it('SEC_PER_TAP_BY_TIER = 四档难度的 2★ 秒/点击（斜率 v1.1，2026-11-25 A01 九关实测回调）', () => {
-      // v1.0 = [1.00, 1.13, 1.28, 1.42]（八关 s/点击中位 1.13 + 用户选「标准」斜率）。
-      // v1.1 = 九关实测 s/点击均值 0.906 ÷ 现役加权均值 1.152 = 缩放 0.7867 ⇒ 保四档相对形状。
-      expect([...SEC_PER_TAP_BY_TIER]).toEqual([0.79, 0.89, 1.01, 1.12]);
+    it('SEC_PER_TAP_BY_TIER = 四档难度的 2★ 秒/点击（2026-12-02 第一稿实测校准）', () => {
+      expect([...SEC_PER_TAP_BY_TIER]).toEqual([0.95, 1.0, 1.18, 1.23]);
       // 单调递增：难度越高，每点击预算越宽
       for (let i = 1; i < SEC_PER_TAP_BY_TIER.length; i++)
         expect(SEC_PER_TAP_BY_TIER[i]!).toBeGreaterThan(SEC_PER_TAP_BY_TIER[i - 1]!);
@@ -279,11 +277,11 @@ describe('beads tuning derivation (systems-index §3 mirrors)', () => {
 
     it('单关三档系数 starTierK 覆盖（§3.7 v1.86/87 · L9 boss 3★ 必须开 48 槽且很赶）', () => {
       // L00009：time=546，单关系数 3★=0.4176 ⇒ 3★ = round(546×0.4176) = 228s（全局 0.70 会给 382s）
-      expect(tierSecondsFor(546, 3)).toBe(382); // 全局默认不受影响
+      expect(tierSecondsFor(546, 3)).toBe(328); // 全局默认 0.60
       expect(tierSecondsFor(546, 3, [1, 0.85, 0.4176])).toBe(228);
-      // 判星随之改口径：用时 330s 在全局线下是 3★，在单关线下落到 2★
-      expect(computeClearStars(546 - 330, 546, 546, 1).stars).toBe(3);
-      expect(computeClearStars(546 - 330, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(2);
+      // 判星随之改口径：用时 300s 在全局线下是 3★，在单关线下落到 2★
+      expect(computeClearStars(546 - 300, 546, 546, 1).stars).toBe(3);
+      expect(computeClearStars(546 - 300, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(2);
       // 225s ≤ 228s ⇒ 3★（边界含 ≤）；229s ⇒ 2★
       expect(computeClearStars(546 - 225, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(3);
       expect(computeClearStars(546 - 229, 546, 546, 1, false, [1, 0.85, 0.4176]).stars).toBe(2);

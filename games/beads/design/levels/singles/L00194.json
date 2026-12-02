@@ -3,7 +3,7 @@
   "name": "蘑菇",
   "cols": 28,
   "rows": 28,
-  "time": 158,
+  "time": 210,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 8
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 312
   },
   "decoys": [],
   "pattern": [
@@ -104,7 +106,7 @@
   ],
   "starTierK": [
     1,
-    0.8014,
-    0.6233
+    0.8,
+    0.6
   ]
 }

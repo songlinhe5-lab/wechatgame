@@ -3,7 +3,7 @@
   "name": "霸王龙",
   "cols": 30,
   "rows": 30,
-  "time": 200,
+  "time": 238,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 11
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 348
   },
   "decoys": [],
   "pattern": [
@@ -99,7 +101,7 @@
   ],
   "starTierK": [
     1,
-    0.7989,
-    0.6313
+    0.8,
+    0.6
   ]
 }

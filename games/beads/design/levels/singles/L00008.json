@@ -3,7 +3,7 @@
   "name": "小屋",
   "cols": 11,
   "rows": 12,
-  "time": 49,
+  "time": 70,
   "cycleProfile": "short",
   "pricing": {
     "source": "bot",
@@ -23,11 +23,13 @@
       "retrieves": 5
     },
     "secPerStep": 3,
-    "tierK": 0.85,
+    "tierK": 0.8,
     "clamped": false,
     "cleared": true,
     "tier": 0,
-    "secPerTap": 0.79
+    "secPerTap": 0.95,
+    "minSecPerBead": 0.62,
+    "beadCount": 112
   },
   "decoys": [],
   "pattern": [
@@ -64,5 +66,10 @@
     "S81",
     "S96",
     "SP8"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6
   ]
 }

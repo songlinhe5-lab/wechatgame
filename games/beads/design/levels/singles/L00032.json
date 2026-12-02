@@ -3,7 +3,7 @@
   "name": "海豚",
   "cols": 32,
   "rows": 32,
-  "time": 116,
+  "time": 188,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 7
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 116,
     "clamped": false,
-    "tierK": 0.8017
+    "tierK": 0.8,
+    "minSecPerBead": 0.67,
+    "beadCount": 280
   },
   "decoys": [],
   "pattern": [
@@ -105,8 +105,8 @@
   ],
   "starTierK": [
     1,
-    0.8017,
-    0.6724
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

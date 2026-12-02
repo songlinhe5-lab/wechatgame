@@ -3,7 +3,7 @@
   "name": "吉他",
   "cols": 22,
   "rows": 22,
-  "time": 69,
+  "time": 111,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 6
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 26,
     "cleared": true,
-    "tierK": 0.7971,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 69
+    "minSecPerBead": 0.62,
+    "beadCount": 179
   },
   "decoys": [],
   "pattern": [
@@ -85,7 +85,7 @@
   ],
   "starTierK": [
     1,
-    0.7971,
-    0.6812
+    0.8,
+    0.6
   ]
 }

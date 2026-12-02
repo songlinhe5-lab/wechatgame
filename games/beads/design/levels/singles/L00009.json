@@ -3,7 +3,7 @@
   "name": "曼陀罗",
   "cols": 30,
   "rows": 30,
-  "time": 251,
+  "time": 332,
   "starTierK": [
     1,
     0.85,
@@ -28,11 +28,13 @@
       "retrieves": 9
     },
     "secPerStep": 3,
-    "tierK": 0.85,
+    "tierK": 0.8,
     "clamped": false,
     "cleared": true,
     "tier": 2,
-    "secPerTap": 1.01
+    "secPerTap": 1.18,
+    "minSecPerBead": 0.74,
+    "beadCount": 448
   },
   "decoys": [],
   "pattern": [

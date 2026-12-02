@@ -3,7 +3,7 @@
   "name": "苹果",
   "cols": 12,
   "rows": 14,
-  "time": 51,
+  "time": 79,
   "cycleProfile": "short",
   "pricing": {
     "source": "bot",
@@ -23,11 +23,13 @@
       "retrieves": 6
     },
     "secPerStep": 3,
-    "tierK": 0.85,
+    "tierK": 0.8,
     "clamped": false,
     "cleared": true,
     "tier": 0,
-    "secPerTap": 0.79
+    "secPerTap": 0.95,
+    "minSecPerBead": 0.62,
+    "beadCount": 127
   },
   "decoys": [],
   "pattern": [
@@ -69,5 +71,10 @@
     "S21",
     "S88",
     "S66"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6
   ]
 }

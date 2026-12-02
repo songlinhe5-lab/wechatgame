@@ -3,7 +3,7 @@
   "name": "瓢虫",
   "cols": 28,
   "rows": 28,
-  "time": 131,
+  "time": 218,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 8
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "tierK": 0.8015,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 131
+    "minSecPerBead": 0.67,
+    "beadCount": 324
   },
   "decoys": [],
   "pattern": [
@@ -97,8 +97,8 @@
   ],
   "starTierK": [
     1,
-    0.8015,
-    0.7176
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

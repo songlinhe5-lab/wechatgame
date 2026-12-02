@@ -3,7 +3,7 @@
   "name": "口琴",
   "cols": 26,
   "rows": 26,
-  "time": 329,
+  "time": 527,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 10
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 88,
     "cleared": true,
-    "tierK": 0.848,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 329
+    "minSecPerBead": 0.74,
+    "beadCount": 541
   },
   "decoys": [],
   "pattern": [
@@ -93,7 +93,7 @@
   ],
   "starTierK": [
     1,
-    0.848,
-    0.6383
+    0.8,
+    0.6
   ]
 }

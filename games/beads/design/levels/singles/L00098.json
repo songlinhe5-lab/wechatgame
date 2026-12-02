@@ -3,7 +3,7 @@
   "name": "彩蛋",
   "cols": 36,
   "rows": 36,
-  "time": 322,
+  "time": 399,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 6
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 90,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 454
   },
   "decoys": [],
   "pattern": [
@@ -123,7 +125,7 @@
   ],
   "starTierK": [
     1,
-    0.848,
-    0.6351
+    0.8,
+    0.6
   ]
 }

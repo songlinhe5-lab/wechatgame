@@ -3,7 +3,7 @@
   "name": "蛋糕切块",
   "cols": 22,
   "rows": 22,
-  "time": 74,
+  "time": 133,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 6
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 30,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 74,
     "clamped": false,
-    "tierK": 0.7973
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 214
   },
   "decoys": [],
   "pattern": [
@@ -85,8 +85,8 @@
   ],
   "starTierK": [
     1,
-    0.7973,
-    0.6757
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

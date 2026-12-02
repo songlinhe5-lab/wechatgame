@@ -3,7 +3,7 @@
   "name": "蝴蝶",
   "cols": 14,
   "rows": 11,
-  "time": 37,
+  "time": 64,
   "cycleProfile": "short",
   "pricing": {
     "source": "bot",
@@ -23,11 +23,13 @@
       "retrieves": 5
     },
     "secPerStep": 3,
-    "tierK": 0.85,
+    "tierK": 0.8,
     "clamped": false,
     "cleared": true,
     "tier": 0,
-    "secPerTap": 0.79
+    "secPerTap": 0.95,
+    "minSecPerBead": 0.62,
+    "beadCount": 102
   },
   "decoys": [],
   "pattern": [
@@ -62,5 +64,10 @@
     "S148",
     "S12",
     "SE3"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6
   ]
 }

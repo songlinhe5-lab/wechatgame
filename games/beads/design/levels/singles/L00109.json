@@ -3,7 +3,7 @@
   "name": "排箫",
   "cols": 30,
   "rows": 30,
-  "time": 288,
+  "time": 473,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 11
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 84,
     "cleared": true,
-    "tierK": 0.8472,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 288
+    "minSecPerBead": 0.74,
+    "beadCount": 545
   },
   "decoys": [],
   "pattern": [
@@ -101,7 +101,7 @@
   ],
   "starTierK": [
     1,
-    0.8472,
-    0.6458
+    0.8,
+    0.6
   ]
 }

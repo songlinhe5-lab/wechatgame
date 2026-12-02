@@ -3,7 +3,7 @@
   "name": "布丁",
   "cols": 25,
   "rows": 25,
-  "time": 125,
+  "time": 226,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 9
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 125,
     "clamped": false,
-    "tierK": 0.8
+    "tierK": 0.8,
+    "minSecPerBead": 0.67,
+    "beadCount": 336
   },
   "decoys": [],
   "pattern": [
@@ -92,7 +92,7 @@
   "starTierK": [
     1,
     0.8,
-    0.696
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

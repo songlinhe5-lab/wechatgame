@@ -3,7 +3,7 @@
   "name": "蒙古包",
   "cols": 35,
   "rows": 35,
-  "time": 231,
+  "time": 353,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 10
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 76,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 477
   },
   "decoys": [],
   "pattern": [
@@ -120,8 +122,8 @@
   ],
   "starTierK": [
     1,
-    0.8462,
-    0.6593
+    0.8,
+    0.6
   ],
   "swaps": []
 }

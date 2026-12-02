@@ -3,7 +3,7 @@
   "name": "小鱼",
   "cols": 24,
   "rows": 24,
-  "time": 61,
+  "time": 124,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 6
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 34,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 61,
     "clamped": false,
-    "tierK": 0.8033
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 200
   },
   "decoys": [],
   "pattern": [
@@ -89,8 +89,8 @@
   ],
   "starTierK": [
     1,
-    0.8033,
-    0.7049
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

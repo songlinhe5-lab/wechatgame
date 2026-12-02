@@ -3,7 +3,7 @@
   "name": "风车",
   "cols": 22,
   "rows": 22,
-  "time": 71,
+  "time": 112,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 7
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 24,
     "cleared": true,
-    "tierK": 0.8028,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 71
+    "minSecPerBead": 0.62,
+    "beadCount": 180
   },
   "decoys": [],
   "pattern": [
@@ -92,7 +92,7 @@
   ],
   "starTierK": [
     1,
-    0.8028,
-    0.7183
+    0.8,
+    0.6
   ]
 }

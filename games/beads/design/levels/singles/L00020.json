@@ -3,7 +3,7 @@
   "name": "花之王",
   "cols": 43,
   "rows": 43,
-  "time": 518,
+  "time": 746,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 15
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 134,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 518,
     "clamped": false,
-    "tierK": 0.8475
+    "tierK": 0.8,
+    "minSecPerBead": 1.02,
+    "beadCount": 731
   },
   "decoys": [],
   "pattern": [
@@ -127,8 +127,8 @@
   ],
   "starTierK": [
     1,
-    0.8475,
-    0.6351
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

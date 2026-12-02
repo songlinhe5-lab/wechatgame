@@ -3,7 +3,7 @@
   "name": "笔筒",
   "cols": 40,
   "rows": 40,
-  "time": 523,
+  "time": 776,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 138,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 1.02,
+    "beadCount": 760
   },
   "decoys": [],
   "pattern": [
@@ -136,7 +138,7 @@
   ],
   "starTierK": [
     1,
-    0.8476,
-    0.6362
+    0.8,
+    0.6
   ]
 }

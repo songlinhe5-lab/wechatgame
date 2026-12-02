@@ -3,7 +3,7 @@
   "name": "小龙",
   "cols": 36,
   "rows": 36,
-  "time": 450,
+  "time": 559,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 70,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 506
   },
   "decoys": [],
   "pattern": [
@@ -111,7 +113,7 @@
   ],
   "starTierK": [
     1,
-    0.848,
-    0.6373
+    0.8,
+    0.6
   ]
 }

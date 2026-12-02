@@ -3,7 +3,7 @@
   "name": "冰淇淋",
   "cols": 28,
   "rows": 28,
-  "time": 169,
+  "time": 201,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 11
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 299
   },
   "decoys": [],
   "pattern": [
@@ -105,7 +107,7 @@
   ],
   "starTierK": [
     1,
-    0.7975,
-    0.6196
+    0.8,
+    0.6
   ]
 }

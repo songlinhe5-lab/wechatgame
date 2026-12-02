@@ -3,7 +3,7 @@
   "name": "蔬菜篮",
   "cols": 40,
   "rows": 40,
-  "time": 520,
+  "time": 813,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 15
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 130,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 1.02,
+    "beadCount": 797
   },
   "decoys": [],
   "pattern": [
@@ -135,7 +137,7 @@
   ],
   "starTierK": [
     1,
-    0.848,
-    0.636
+    0.8,
+    0.6
   ]
 }

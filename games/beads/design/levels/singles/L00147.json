@@ -3,7 +3,7 @@
   "name": "玉米",
   "cols": 22,
   "rows": 22,
-  "time": 83,
+  "time": 121,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 8
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 30,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 194
   },
   "decoys": [],
   "pattern": [
@@ -90,7 +92,7 @@
   ],
   "starTierK": [
     1,
-    0.8025,
-    0.679
+    0.8,
+    0.6
   ]
 }

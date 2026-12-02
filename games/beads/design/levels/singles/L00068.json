@@ -3,7 +3,7 @@
   "name": "西瓜",
   "cols": 28,
   "rows": 28,
-  "time": 217,
+  "time": 258,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 12
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 32,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 299
   },
   "decoys": [],
   "pattern": [
@@ -104,7 +106,7 @@
   ],
   "starTierK": [
     1,
-    0.801,
-    0.6597
+    0.8,
+    0.6
   ]
 }

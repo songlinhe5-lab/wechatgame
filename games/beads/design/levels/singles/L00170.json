@@ -3,7 +3,7 @@
   "name": "花瓶",
   "cols": 38,
   "rows": 38,
-  "time": 260,
+  "time": 323,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 56,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 410
   },
   "decoys": [],
   "pattern": [
@@ -127,7 +129,7 @@
   ],
   "starTierK": [
     1,
-    0.8478,
-    0.6609
+    0.8,
+    0.6
   ]
 }

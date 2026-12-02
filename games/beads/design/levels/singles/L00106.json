@@ -3,7 +3,7 @@
   "name": "手风琴",
   "cols": 21,
   "rows": 21,
-  "time": 179,
+  "time": 213,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 46,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 316
   },
   "decoys": [],
   "pattern": [
@@ -80,8 +82,8 @@
   ],
   "starTierK": [
     1,
-    0.7987,
-    0.7013
+    0.8,
+    0.6
   ],
   "swaps": []
 }

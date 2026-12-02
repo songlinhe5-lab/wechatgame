@@ -205,7 +205,7 @@ describe('S7 结算面板 · 时长文案（[WXG-T-509]）', () => {
     const hint = two.find((c) => c.kind === 'text' && c.text.startsWith('再快')) as
       | Extract<DrawCommand, { kind: 'text' }>
       | undefined;
-    expect(hint?.text).toBe('再快10秒可得3★');
+    expect(hint?.text).toBe('再快40秒可得3★');
 
     // 续时局：星级与用时无关 ⇒ 整行不画。
     const revived = render(h, {
@@ -229,7 +229,7 @@ describe('S7 结算面板 · 时长文案（[WXG-T-509]）', () => {
     });
     const texts = cmds.filter((c) => c.kind === 'text').map((c) => String((c as { text?: string }).text ?? ''));
     expect(texts).toContain('用时3分45秒');
-    expect(texts).toContain('再快15秒可得3★');
+    expect(texts).toContain('再快45秒可得3★');
   });
 
   it('`[WXG-T-946]` 大字号（E2）放大说明行：提示 28→35，数字 / 标题不缩放', () => {

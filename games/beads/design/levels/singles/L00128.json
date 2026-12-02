@@ -3,7 +3,7 @@
   "name": "空间站",
   "cols": 40,
   "rows": 40,
-  "time": 680,
+  "time": 830,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 15
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 162,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 1.02,
+    "beadCount": 813
   },
   "decoys": [],
   "pattern": [
@@ -119,7 +121,7 @@
   ],
   "starTierK": [
     1,
-    0.8479,
-    0.6364
+    0.8,
+    0.6
   ]
 }

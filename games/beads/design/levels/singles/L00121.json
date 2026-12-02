@@ -3,7 +3,7 @@
   "name": "月亮",
   "cols": 22,
   "rows": 22,
-  "time": 85,
+  "time": 146,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 10
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 32,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 234
   },
   "decoys": [],
   "pattern": [
@@ -84,6 +86,6 @@
   "starTierK": [
     1,
     0.8,
-    0.675
+    0.6
   ]
 }

@@ -3,7 +3,7 @@
   "name": "苹果",
   "cols": 24,
   "rows": 24,
-  "time": 65,
+  "time": 139,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 10
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 32,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 65,
     "clamped": false,
-    "tierK": 0.8
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 223
   },
   "decoys": [],
   "pattern": [
@@ -90,7 +90,7 @@
   "starTierK": [
     1,
     0.8,
-    0.7077
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

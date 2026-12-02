@@ -3,7 +3,7 @@
   "name": "蝶之后",
   "cols": 42,
   "rows": 42,
-  "time": 537,
+  "time": 819,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 20
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 148,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 537,
     "clamped": false,
-    "tierK": 0.8473
+    "tierK": 0.8,
+    "minSecPerBead": 1.02,
+    "beadCount": 802
   },
   "decoys": [],
   "pattern": [
@@ -125,8 +125,8 @@
   ],
   "starTierK": [
     1,
-    0.8473,
-    0.635
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "胡萝卜",
   "cols": 22,
   "rows": 22,
-  "time": 57,
+  "time": 109,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 6
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 22,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 175
   },
   "decoys": [],
   "pattern": [
@@ -90,7 +92,7 @@
   ],
   "starTierK": [
     1,
-    0.7966,
-    0.661
+    0.8,
+    0.6
   ]
 }

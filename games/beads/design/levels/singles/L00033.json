@@ -3,7 +3,7 @@
   "name": "章鱼",
   "cols": 24,
   "rows": 24,
-  "time": 75,
+  "time": 144,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 7
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 34,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 75,
     "clamped": false,
-    "tierK": 0.8
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 232
   },
   "decoys": [],
   "pattern": [
@@ -90,7 +90,7 @@
   "starTierK": [
     1,
     0.8,
-    0.72
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

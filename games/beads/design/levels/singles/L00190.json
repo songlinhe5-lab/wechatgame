@@ -3,7 +3,7 @@
   "name": "原矿",
   "cols": 36,
   "rows": 36,
-  "time": 238,
+  "time": 349,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 16
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 74,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 471
   },
   "decoys": [],
   "pattern": [
@@ -123,7 +125,7 @@
   ],
   "starTierK": [
     1,
-    0.8462,
-    0.6587
+    0.8,
+    0.6
   ]
 }

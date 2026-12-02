@@ -3,7 +3,7 @@
   "name": "蕨类",
   "cols": 34,
   "rows": 34,
-  "time": 384,
+  "time": 475,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 16
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 92,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 560
   },
   "decoys": [],
   "pattern": [
@@ -107,7 +109,7 @@
   ],
   "starTierK": [
     1,
-    0.8476,
-    0.6372
+    0.8,
+    0.6
   ]
 }

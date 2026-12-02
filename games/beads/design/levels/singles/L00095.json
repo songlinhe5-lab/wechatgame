@@ -3,7 +3,7 @@
   "name": "红包",
   "cols": 24,
   "rows": 24,
-  "time": 191,
+  "time": 228,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 7
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 50,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 333
   },
   "decoys": [],
   "pattern": [
@@ -98,7 +100,7 @@
   ],
   "starTierK": [
     1,
-    0.7979,
-    0.6223
+    0.8,
+    0.6
   ]
 }

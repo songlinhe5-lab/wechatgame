@@ -3,7 +3,7 @@
   "name": "火烈鸟",
   "cols": 40,
   "rows": 40,
-  "time": 243,
+  "time": 393,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 13
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 86,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 243,
     "clamped": false,
-    "tierK": 0.8477
+    "tierK": 0.8,
+    "minSecPerBead": 0.74,
+    "beadCount": 508
   },
   "decoys": [],
   "pattern": [
@@ -121,8 +121,8 @@
   ],
   "starTierK": [
     1,
-    0.8477,
-    0.6626
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

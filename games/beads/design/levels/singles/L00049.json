@@ -3,7 +3,7 @@
   "name": "蜜蜂",
   "cols": 23,
   "rows": 23,
-  "time": 111,
+  "time": 142,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 7
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 26,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 185
   },
   "decoys": [],
   "pattern": [
@@ -84,8 +86,8 @@
   ],
   "starTierK": [
     1,
-    0.7961,
-    0.7184
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "橡皮",
   "cols": 22,
   "rows": 22,
-  "time": 92,
+  "time": 118,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 6
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 24,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 185
   },
   "decoys": [],
   "pattern": [
@@ -90,7 +92,7 @@
   ],
   "starTierK": [
     1,
-    0.8022,
-    0.6593
+    0.8,
+    0.6
   ]
 }

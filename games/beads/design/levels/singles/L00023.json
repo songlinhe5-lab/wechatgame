@@ -3,7 +3,7 @@
   "name": "小鹿",
   "cols": 32,
   "rows": 32,
-  "time": 150,
+  "time": 236,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 11
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 54,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 150,
     "clamped": false,
-    "tierK": 0.8
+    "tierK": 0.8,
+    "minSecPerBead": 0.67,
+    "beadCount": 351
   },
   "decoys": [],
   "pattern": [
@@ -106,7 +106,7 @@
   "starTierK": [
     1,
     0.8,
-    0.6933
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

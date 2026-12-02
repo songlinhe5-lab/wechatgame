@@ -3,7 +3,7 @@
   "name": "古灯",
   "cols": 38,
   "rows": 38,
-  "time": 249,
+  "time": 345,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 12
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 68,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 466
   },
   "decoys": [],
   "pattern": [
@@ -126,8 +128,8 @@
   ],
   "starTierK": [
     1,
-    0.8476,
-    0.6585
+    0.8,
+    0.6
   ],
   "swaps": []
 }

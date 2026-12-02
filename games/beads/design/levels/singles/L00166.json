@@ -3,7 +3,7 @@
   "name": "沙发",
   "cols": 22,
   "rows": 22,
-  "time": 80,
+  "time": 103,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 6
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 24,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 166
   },
   "decoys": [],
   "pattern": [
@@ -92,6 +94,6 @@
   "starTierK": [
     1,
     0.8,
-    0.6588
+    0.6
   ]
 }

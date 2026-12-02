@@ -44,30 +44,27 @@ function draftOf(over: Partial<LevelDraft> = {}): LevelDraft {
 }
 
 describe('WXG-T-179 · level-import 转换与定价', () => {
-    it('measuredLevelTime：步数 × SEC_PER_STEP ÷ 2★系数（公式 v0.5，§3.5 v2.02）—— 锚值 / clamp / 非法输入', () => {
-        // 锚：109 个批量动作 × 3.0s ⇒ need = ceil(327) = 327s ⇒ ÷0.85 再 ceil = **385s**（1★ 时钟）。
-        // 语义 = 「基础 12 槽的步数刚好塞满 2★ 档」⇒ 2★ 是紧平衡、3★ 要靠扩容省步数。
-        // ⚠️ difficulty 的分母 = `LEVEL_TIME_MAX`（开发期 2500）⇒ D 不可跨档比较。
-        expect(measuredLevelTime(109)).toEqual({ time: 385, difficulty: 15, clamped: false });
+    it('measuredLevelTime：步数 × SEC_PER_STEP ÷ 2★系数（公式 v0.5）—— 锚值 / clamp / 非法输入', () => {
+        // 锚：109 个批量动作 × 3.0s ⇒ need = ceil(327) = 327s ⇒ ÷0.80 再 ceil = **409s**（1★ 时钟）。
+        expect(measuredLevelTime(109)).toEqual({ time: 409, difficulty: 16, clamped: false });
         // `ceil` 的保证：2★ 档预算**恒 ≥** 定价步数（改 round 就会把边沿关判成「2★ 拿不到」）。
         expect(tierStepBudget(measuredLevelTime(109).time, 2)).toBeGreaterThanOrEqual(109);
-        // 单关系数进 tierStepBudget：L9 的 3★ 预算 = 55 步
-        // （48 槽最省可达 50 步 + 5 步余量；24 槽最省 71 步 ⇒ 24 槽必不够 ⇒ 必须开 48）
-        expect(tierStepBudget(546, 3)).toBe(127); // 全局 0.70 ⇒ 382s ⇒ 127 步
-        expect(tierStepBudget(546, 3, [1, 0.85, 0.4176])).toBe(76); // 单关 0.4176 ⇒ 228s ⇒ 76 步
-        expect(measuredLevelTime(5).time).toBe(LEVEL_TIME_MIN); // ceil(15)/0.85=18 ⇒ 钳到下限 30
-        expect(measuredLevelTime(1480).time).toBe(LEVEL_TIME_MAX); // ceil(4440)/0.85 ⇒ 钳到上限
+        expect(tierStepBudget(546, 3)).toBe(109); // 全局 0.60 ⇒ 328s ⇒ 109 步
+        expect(tierStepBudget(546, 3, [1, 0.8, 0.4176])).toBe(76); // 单关 0.4176 ⇒ 228s ⇒ 76 步
+        expect(measuredLevelTime(5).time).toBe(LEVEL_TIME_MIN); // ceil(15)/0.80=19 ⇒ 钳到下限 30
+        expect(measuredLevelTime(1480).time).toBe(LEVEL_TIME_MAX); // ceil(4440)/0.80 ⇒ 钳到上限
         // 非法输入 ⇒ 0 步 ⇒ 下限（不产生 NaN 倒计时：NaN 永不到零 = 失败条件永不触发）
         expect(measuredLevelTime(Number.NaN).time).toBe(LEVEL_TIME_MIN);
         expect(measuredLevelTime(-5).time).toBe(LEVEL_TIME_MIN);
     });
 
-    it('measuredLevelTimeByTaps：点击数 × 难度档秒/点击 ÷ 2★系数（公式 v1.0 / 斜率 v1.1）—— 锚值 / clamp', () => {
-        // 锚：taps=109、中等档 0.89 s/点击（v1.1）⇒ need = ceil(97.01) = 98s ⇒ ÷0.85 再 ceil = 116s。
-        expect(measuredLevelTimeByTaps(109, 1)).toEqual({ time: 116, difficulty: 5, clamped: false });
-        // 简单档更紧、超难档更宽（v1.1 斜率，2026-11-25 A01 九关实测回调）
-        expect(measuredLevelTimeByTaps(109, 0).time).toBe(103); // ceil(86.11) = 87 ÷0.85 = 102.4
-        expect(measuredLevelTimeByTaps(109, 3).time).toBe(145); // ceil(122.08) = 123 ÷0.85 = 144.7
+    it('measuredLevelTimeByTaps：点击数 × 难度档秒/点击 ÷ 2★系数 + 豆数保底（2026-12-02 第一稿）', () => {
+        // 锚：taps=109、中等档 1.00 s/点击 ⇒ need = 109s ÷ 0.80 = 137s。
+        expect(measuredLevelTimeByTaps(109, 1)).toEqual({ time: 137, difficulty: 5, clamped: false });
+        // 简单档更紧、超难档更宽；传入大 beadCount 时按豆数保底托起（L00012 182 颗 × 0.62 = 113s）
+        expect(measuredLevelTimeByTaps(109, 0).time).toBe(130); // ceil(103.55)=104 ÷ 0.80 = 130
+        expect(measuredLevelTimeByTaps(109, 3).time).toBe(169); // ceil(134.07)=135 ÷ 0.80 = 169
+        expect(measuredLevelTimeByTaps(65, 0, 182).time).toBe(113); // 豆数保底 182×0.62=113s > 78s
         // clamp：非法/极小 ⇒ 下限；超大盘 ⇒ 上限
         expect(measuredLevelTimeByTaps(5, 1).time).toBe(LEVEL_TIME_MIN);
         expect(measuredLevelTimeByTaps(Number.NaN, 1).time).toBe(LEVEL_TIME_MIN);

@@ -3,7 +3,7 @@
   "name": "橘子",
   "cols": 36,
   "rows": 36,
-  "time": 215,
+  "time": 374,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 14
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 78,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 215,
     "clamped": false,
-    "tierK": 0.8465
+    "tierK": 0.8,
+    "minSecPerBead": 0.74,
+    "beadCount": 505
   },
   "decoys": [],
   "pattern": [
@@ -113,8 +113,8 @@
   ],
   "starTierK": [
     1,
-    0.8465,
-    0.6605
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

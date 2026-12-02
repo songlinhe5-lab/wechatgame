@@ -3,7 +3,7 @@
   "name": "螃蟹",
   "cols": 28,
   "rows": 28,
-  "time": 202,
+  "time": 240,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 13
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 291
   },
   "decoys": [],
   "pattern": [
@@ -105,7 +107,7 @@
   ],
   "starTierK": [
     1,
-    0.7979,
-    0.6223
+    0.8,
+    0.6
   ]
 }

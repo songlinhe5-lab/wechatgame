@@ -3,7 +3,7 @@
   "name": "鹿王",
   "cols": 48,
   "rows": 48,
-  "time": 506,
+  "time": 705,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 15
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 136,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 506,
     "clamped": false,
-    "tierK": 0.8478
+    "tierK": 0.8,
+    "minSecPerBead": 1.02,
+    "beadCount": 638
   },
   "decoys": [],
   "pattern": [
@@ -137,8 +137,8 @@
   ],
   "starTierK": [
     1,
-    0.8478,
-    0.6364
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

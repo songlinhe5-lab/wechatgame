@@ -3,7 +3,7 @@
   "name": "竖琴",
   "cols": 26,
   "rows": 26,
-  "time": 116,
+  "time": 250,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 12
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "tierK": 0.8017,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 116
+    "minSecPerBead": 0.67,
+    "beadCount": 373
   },
   "decoys": [],
   "pattern": [
@@ -93,7 +93,7 @@
   ],
   "starTierK": [
     1,
-    0.8017,
-    0.7241
+    0.8,
+    0.6
   ]
 }

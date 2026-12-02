@@ -3,7 +3,7 @@
   "name": "三明治",
   "cols": 25,
   "rows": 25,
-  "time": 64,
+  "time": 120,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 5
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 24,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 193
   },
   "decoys": [],
   "pattern": [
@@ -96,7 +98,7 @@
   ],
   "starTierK": [
     1,
-    0.803,
-    0.6515
+    0.8,
+    0.6
   ]
 }

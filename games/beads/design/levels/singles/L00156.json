@@ -3,7 +3,7 @@
   "name": "皮球",
   "cols": 22,
   "rows": 22,
-  "time": 64,
+  "time": 112,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 7
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 22,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 180
   },
   "decoys": [],
   "pattern": [
@@ -91,6 +93,6 @@
   "starTierK": [
     1,
     0.8,
-    0.6615
+    0.6
   ]
 }

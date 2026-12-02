@@ -3,7 +3,7 @@
   "name": "教堂",
   "cols": 26,
   "rows": 26,
-  "time": 204,
+  "time": 243,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 7
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 58,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 330
   },
   "decoys": [],
   "pattern": [
@@ -102,7 +104,7 @@
   ],
   "starTierK": [
     1,
-    0.798,
-    0.6207
+    0.8,
+    0.6
   ]
 }

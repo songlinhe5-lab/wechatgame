@@ -3,7 +3,7 @@
   "name": "团扇",
   "cols": 32,
   "rows": 32,
-  "time": 135,
+  "time": 216,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 14
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 321
   },
   "decoys": [],
   "pattern": [
@@ -112,7 +114,7 @@
   ],
   "starTierK": [
     1,
-    0.7966,
-    0.6186
+    0.8,
+    0.6
   ]
 }

@@ -3,7 +3,7 @@
   "name": "贝壳",
   "cols": 32,
   "rows": 32,
-  "time": 310,
+  "time": 395,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 11
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 86,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 533
   },
   "decoys": [],
   "pattern": [
@@ -115,7 +117,7 @@
   ],
   "starTierK": [
     1,
-    0.8487,
-    0.6605
+    0.8,
+    0.6
   ]
 }

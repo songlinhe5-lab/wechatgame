@@ -117,7 +117,17 @@ export const SEC_PER_STEP = 3.0;
  * ⚠ 原生分档均值**非单调**（tier2 1.13 > tier3 0.94）且 tier2/tier3 仅 2/1 样本 ⇒ 不直取分档均值，
  * 取统一缩放以保四档相对形状；tier3 的 1.12 仍是单样本先验。全部 `[待 playtest]`。
  */
-export const SEC_PER_TAP_BY_TIER = Object.freeze([0.79, 0.89, 1.01, 1.12] as const);
+/**
+ * 四档 2★ 秒/点击（2026-12-02 第一稿，基于 T0–T3 全四档 12/24/48 槽真人实测定稿）：
+ * 配合 `MIN_SEC_PER_BEAD_BY_TIER`（按豆数保底），保证 1★ 留 +25%~30% 容错。
+ */
+export const SEC_PER_TAP_BY_TIER = Object.freeze([0.95, 1.00, 1.18, 1.23] as const);
+
+/**
+ * 四档 1★ 按豆数保底单价（秒/颗，2026-12-02 第一稿）：
+ * 防止 T0 等少色大色块关卡因 bot taps 偏低而低估人类认图与点选下限。
+ */
+export const MIN_SEC_PER_BEAD_BY_TIER = Object.freeze([0.62, 0.67, 0.74, 1.02] as const);
 
 /**
  * 生成期「工作量」难度门禁（**门禁⑦**，2026-10-10 用户裁定：普通关落区间 / boss 高于阈值）。
@@ -512,7 +522,7 @@ export const STAMINA_REFILL_PLACEMENT = 'stamina-refill';
  * **v1.82 补（WXG-T-353 · R-2）**：v1.50–v1.81 期间三档共用 `LEVEL_TIME_MIN` 一个地板 ⇒
  * 短关（`time` 30–37 s）的 2★/3★ 会双双触底塌成同一个数，现改为按档分设（见 `STAR_TIER_FLOOR`）。
  */
-export const STAR_TIER_K = [1.00, 0.85, 0.70] as const;
+export const STAR_TIER_K = [1.00, 0.80, 0.60] as const;
 /** 档位数（1★/2★/3★）。 */
 export const STAR_TIER_COUNT = 3;
 

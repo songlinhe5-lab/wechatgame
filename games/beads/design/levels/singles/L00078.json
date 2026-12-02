@@ -3,7 +3,7 @@
   "name": "订书机",
   "cols": 20,
   "rows": 20,
-  "time": 76,
+  "time": 107,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 5
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 22,
     "cleared": true,
-    "tierK": 0.8026,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 76
+    "minSecPerBead": 0.62,
+    "beadCount": 172
   },
   "decoys": [],
   "pattern": [
@@ -89,7 +89,7 @@
   ],
   "starTierK": [
     1,
-    0.8026,
-    0.6842
+    0.8,
+    0.6
   ]
 }

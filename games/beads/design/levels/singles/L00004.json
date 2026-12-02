@@ -3,7 +3,7 @@
   "name": "太阳帽",
   "cols": 12,
   "rows": 12,
-  "time": 53,
+  "time": 76,
   "cycleProfile": "short",
   "pricing": {
     "source": "bot",
@@ -23,11 +23,13 @@
       "retrieves": 6
     },
     "secPerStep": 3,
-    "tierK": 0.85,
+    "tierK": 0.8,
     "clamped": false,
     "cleared": true,
     "tier": 0,
-    "secPerTap": 0.79
+    "secPerTap": 0.95,
+    "minSecPerBead": 0.62,
+    "beadCount": 122
   },
   "decoys": [],
   "pattern": [
@@ -65,5 +67,10 @@
     "S27",
     "SP8",
     "SP2"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6
   ]
 }

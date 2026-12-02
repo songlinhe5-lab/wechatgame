@@ -3,7 +3,7 @@
   "name": "星星",
   "cols": 22,
   "rows": 22,
-  "time": 89,
+  "time": 136,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 32,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.62,
+    "beadCount": 219
   },
   "decoys": [],
   "pattern": [
@@ -83,7 +85,7 @@
   ],
   "starTierK": [
     1,
-    0.7976,
-    0.6548
+    0.8,
+    0.6
   ]
 }

@@ -3,7 +3,7 @@
   "name": "月饼",
   "cols": 24,
   "rows": 24,
-  "time": 146,
+  "time": 218,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 10
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.8014,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 146
+    "minSecPerBead": 0.67,
+    "beadCount": 293
   },
   "decoys": [],
   "pattern": [
@@ -98,7 +98,7 @@
   ],
   "starTierK": [
     1,
-    0.8014,
-    0.6781
+    0.8,
+    0.6
   ]
 }

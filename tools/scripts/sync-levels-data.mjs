@@ -331,10 +331,12 @@ export function assertPricing(uid, lv) {
   // 定价基准档（§3.5 v1.84）：`tierK` 缺省 = 1（旧 1★ 基准记录，等式不变）；
   // 现值 0.85 = 2★ 档（点击数装进 2★ 时钟 = 紧平衡）。
   const tierK = p.tierK ?? 1;
-  const priced = Math.ceil(Math.ceil(p.taps * p.secPerTap) / tierK);
+  const byTaps = Math.ceil(Math.ceil(p.taps * p.secPerTap) / tierK);
+  const byBeads = p.minSecPerBead > 0 && p.beadCount > 0 ? Math.ceil(p.beadCount * p.minSecPerBead) : 0;
+  const priced = Math.max(byTaps, byBeads);
   if (!p.clamped && Math.abs(lv.time - priced) > 1)
     throw new Error(
-      `${uid}: time=${lv.time} 与 ceil(ceil(taps=${p.taps} × secPerTap=${p.secPerTap}) ÷ tierK=${tierK})=${priced} 不符 ⇒ 改了 pattern/time 未重跑 beads-bot --patch`,
+      `${uid}: time=${lv.time} 与定价(${priced}) 不符 ⇒ 改了 pattern/time 未重跑 beads-bot --patch`,
     );
 }
 

@@ -3,7 +3,7 @@
   "name": "生日蛋糕",
   "cols": 40,
   "rows": 40,
-  "time": 591,
+  "time": 784,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 15
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 136,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 1.02,
+    "beadCount": 768
   },
   "decoys": [],
   "pattern": [
@@ -118,8 +120,8 @@
   ],
   "starTierK": [
     1,
-    0.8468,
-    0.6356
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

@@ -3,7 +3,7 @@
   "name": "兔子",
   "cols": 20,
   "rows": 20,
-  "time": 78,
+  "time": 108,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 5
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 18,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 78,
     "clamped": false,
-    "tierK": 0.7949
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 162
   },
   "decoys": [],
   "pattern": [
@@ -81,8 +81,8 @@
   ],
   "starTierK": [
     1,
-    0.7949,
-    0.7179
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

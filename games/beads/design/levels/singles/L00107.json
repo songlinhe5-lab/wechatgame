@@ -3,7 +3,7 @@
   "name": "康加鼓",
   "cols": 20,
   "rows": 20,
-  "time": 116,
+  "time": 204,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 5
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 50,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 303
   },
   "decoys": [],
   "pattern": [
@@ -78,8 +80,8 @@
   ],
   "starTierK": [
     1,
-    0.8015,
-    0.626
+    0.8,
+    0.6
   ],
   "swaps": []
 }

@@ -3,7 +3,7 @@
   "name": "小屋",
   "cols": 18,
   "rows": 18,
-  "time": 81,
+  "time": 113,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 5
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 24,
     "cleared": true,
-    "tierK": 0.8025,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 81
+    "minSecPerBead": 0.62,
+    "beadCount": 178
   },
   "decoys": [],
   "pattern": [
@@ -85,7 +85,7 @@
   ],
   "starTierK": [
     1,
-    0.8025,
-    0.6667
+    0.8,
+    0.6
   ]
 }

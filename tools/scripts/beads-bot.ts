@@ -31,6 +31,7 @@ import {
     FLOW_OPENING_BLOBS_MIN,
     FLOW_TIER_TARGETS,
     LEVEL_TIME_MAX,
+    MIN_SEC_PER_BEAD_BY_TIER,
     SEC_PER_STEP,
     SEC_PER_TAP_BY_TIER,
     STAR_TIER_K,
@@ -45,6 +46,7 @@ export interface MeasureResult {
     readonly id: number;
     readonly name: string;
     readonly dims: string;
+    readonly beadCount: number;
     /** M = 装配后实算错位珠数（全错位模式 = 可填豆数；交换模式 = 2k）。 */
     readonly m: number;
     /** 错位同色 8 向连通块中位大小（组选真码度量；交换模式下无意义 ⇒ 0）。 */
@@ -233,7 +235,9 @@ export function measureBoard(raw: BeadsLevelRaw, seed = 'beads-bot'): MeasureRes
     // 旧口径 `steps × SEC_PER_STEP` 的残差来自 `taps ÷ steps` 跨 2.07–4.00，本式直接消除该轴。
     const diff = difficultyOf(raw);
     const tier = diff.tier;
-    const { time, difficulty, clamped } = measuredLevelTimeByTaps(base.taps, tier);
+    let beadCount = 0;
+    for (const r of raw.pattern) for (const ch of r) if (ch !== '.' && ch !== 'x' && ch !== ' ') beadCount++;
+    const { time, difficulty, clamped } = measuredLevelTimeByTaps(base.taps, tier, beadCount);
     const flow = measuredLevelTimeByFlow({
         taps: base.taps,
         steps12: steps,
@@ -315,6 +319,7 @@ export function measureBoard(raw: BeadsLevelRaw, seed = 'beads-bot'): MeasureRes
         cleared: base.cleared,
         tier,
         time,
+        beadCount,
         difficulty,
         peakTrayUsed12: base.peakTrayUsed,
         trayFullHits12: base.trayFullHits,
@@ -359,9 +364,11 @@ export function pricingOf(res: MeasureResult, useFlow = false) {
         stepsByCap: res.stepsByCap,
         taps: res.taps,
         actionsSplit: res.split,
-        /** 定价自变量 = 点击数；单价按难度档取 `SEC_PER_TAP_BY_TIER[tier]`（公式 v1.0）。 */
+        /** 定价自变量 = 点击数 + 豆数保底；单价按难度档取 `SEC_PER_TAP_BY_TIER[tier]` / `MIN_SEC_PER_BEAD_BY_TIER[tier]`。 */
         tier: res.tier,
         secPerTap: SEC_PER_TAP_BY_TIER[res.tier] ?? SEC_PER_TAP_BY_TIER[1]!,
+        minSecPerBead: MIN_SEC_PER_BEAD_BY_TIER[res.tier] ?? MIN_SEC_PER_BEAD_BY_TIER[1]!,
+        beadCount: res.beadCount,
         /** 步数单价：自查 v1.0 起只服务规模闸/门禁⑦，⛔ 不再参与 `time` 推导。 */
         secPerStep: SEC_PER_STEP,
         peakTrayUsed12: res.peakTrayUsed12,
@@ -378,9 +385,9 @@ export function pricingOf(res: MeasureResult, useFlow = false) {
     }
     return {
         ...basePricing,
-        /** 定价基准档系数（§3.5 v1.84：`STAR_TIER_K[1]` = 2★ 档，等式 = `time == ceil(ceil(taps×单价)÷tierK)`）。 */
+        /** 定价基准档系数（`STAR_TIER_K[1]` = 2★ 档）。 */
         tierK: STAR_TIER_K[1]!,
-        clamped: measuredLevelTimeByTaps(res.taps, res.tier).clamped,
+        clamped: measuredLevelTimeByTaps(res.taps, res.tier, res.beadCount).clamped,
     };
 }
 

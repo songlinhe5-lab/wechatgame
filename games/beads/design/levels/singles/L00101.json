@@ -3,7 +3,7 @@
   "name": "节庆树",
   "cols": 40,
   "rows": 40,
-  "time": 602,
+  "time": 702,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 7
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 130,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 1.02,
+    "beadCount": 673
   },
   "decoys": [],
   "pattern": [
@@ -135,7 +137,7 @@
   ],
   "starTierK": [
     1,
-    0.8481,
-    0.636
+    0.8,
+    0.6
   ]
 }

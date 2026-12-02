@@ -3,7 +3,7 @@
   "name": "独角兽",
   "cols": 28,
   "rows": 28,
-  "time": 183,
+  "time": 218,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 10
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 301
   },
   "decoys": [],
   "pattern": [
@@ -95,7 +97,7 @@
   ],
   "starTierK": [
     1,
-    0.7977,
-    0.6243
+    0.8,
+    0.6
   ]
 }

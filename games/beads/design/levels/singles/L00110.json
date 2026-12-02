@@ -3,7 +3,7 @@
   "name": "管风琴",
   "cols": 36,
   "rows": 36,
-  "time": 609,
+  "time": 847,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 11
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 192,
     "cleared": true,
-    "tierK": 0.8473,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 609
+    "minSecPerBead": 1.02,
+    "beadCount": 800
   },
   "decoys": [],
   "pattern": [
@@ -113,7 +113,7 @@
   ],
   "starTierK": [
     1,
-    0.8473,
-    0.6355
+    0.8,
+    0.6
   ]
 }

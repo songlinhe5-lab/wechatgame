@@ -3,7 +3,7 @@
   "name": "摩天轮",
   "cols": 40,
   "rows": 40,
-  "time": 520,
+  "time": 714,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 16
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 120,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 1.02,
+    "beadCount": 700
   },
   "decoys": [],
   "pattern": [
@@ -136,7 +138,7 @@
   ],
   "starTierK": [
     1,
-    0.8465,
-    0.6343
+    0.8,
+    0.6
   ]
 }

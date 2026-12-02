@@ -3,7 +3,7 @@
   "name": "迅猛龙",
   "cols": 34,
   "rows": 34,
-  "time": 268,
+  "time": 332,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 10
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 54,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 405
   },
   "decoys": [],
   "pattern": [
@@ -107,7 +109,7 @@
   ],
   "starTierK": [
     1,
-    0.8468,
-    0.6622
+    0.8,
+    0.6
   ]
 }

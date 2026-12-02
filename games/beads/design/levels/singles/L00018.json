@@ -3,7 +3,7 @@
   "name": "仙人掌",
   "cols": 27,
   "rows": 27,
-  "time": 269,
+  "time": 320,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 10
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 42,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 312
   },
   "decoys": [],
   "pattern": [
@@ -92,8 +94,8 @@
   ],
   "starTierK": [
     1,
-    0.8008,
-    0.6892
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

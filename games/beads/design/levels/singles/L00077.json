@@ -3,7 +3,7 @@
   "name": "书本",
   "cols": 24,
   "rows": 24,
-  "time": 139,
+  "time": 200,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 9
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 38,
     "cleared": true,
-    "tierK": 0.7986,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 139
+    "minSecPerBead": 0.67,
+    "beadCount": 290
   },
   "decoys": [],
   "pattern": [
@@ -99,7 +99,7 @@
   ],
   "starTierK": [
     1,
-    0.7986,
-    0.6835
+    0.8,
+    0.6
   ]
 }

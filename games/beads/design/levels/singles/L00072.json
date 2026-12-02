@@ -3,7 +3,7 @@
   "name": "梨",
   "cols": 28,
   "rows": 28,
-  "time": 120,
+  "time": 232,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 12
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 48,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 120,
     "clamped": false,
-    "tierK": 0.8
+    "tierK": 0.8,
+    "minSecPerBead": 0.67,
+    "beadCount": 345
   },
   "decoys": [],
   "pattern": [
@@ -98,7 +98,7 @@
   "starTierK": [
     1,
     0.8,
-    0.7
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

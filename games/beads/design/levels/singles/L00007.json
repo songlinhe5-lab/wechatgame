@@ -3,7 +3,7 @@
   "name": "彩虹",
   "cols": 14,
   "rows": 8,
-  "time": 82,
+  "time": 102,
   "cycleProfile": "short",
   "pricing": {
     "source": "bot",
@@ -23,11 +23,13 @@
       "retrieves": 2
     },
     "secPerStep": 3,
-    "tierK": 0.85,
+    "tierK": 0.8,
     "clamped": false,
     "cleared": true,
     "tier": 2,
-    "secPerTap": 1.01
+    "secPerTap": 1.18,
+    "minSecPerBead": 0.74,
+    "beadCount": 60
   },
   "decoys": [],
   "pattern": [
@@ -59,5 +61,10 @@
     "S86",
     "SE1",
     "SE06"
+  ],
+  "starTierK": [
+    1,
+    0.8,
+    0.6
   ]
 }

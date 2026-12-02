@@ -3,7 +3,7 @@
   "name": "小狼",
   "cols": 36,
   "rows": 36,
-  "time": 270,
+  "time": 347,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 13
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 66,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 468
   },
   "decoys": [],
   "pattern": [
@@ -110,8 +112,8 @@
   ],
   "starTierK": [
     1,
-    0.8472,
-    0.662
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

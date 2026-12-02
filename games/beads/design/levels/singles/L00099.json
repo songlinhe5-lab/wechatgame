@@ -3,7 +3,7 @@
   "name": "礼物盒",
   "cols": 24,
   "rows": 24,
-  "time": 140,
+  "time": 238,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 15
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 46,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 140
+    "minSecPerBead": 0.67,
+    "beadCount": 355
   },
   "decoys": [],
   "pattern": [
@@ -99,6 +99,6 @@
   "starTierK": [
     1,
     0.8,
-    0.7214
+    0.6
   ]
 }

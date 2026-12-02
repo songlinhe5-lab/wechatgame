@@ -3,7 +3,7 @@
   "name": "拱桥",
   "cols": 26,
   "rows": 26,
-  "time": 155,
+  "time": 223,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 9
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 56,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 155
+    "minSecPerBead": 0.67,
+    "beadCount": 331
   },
   "decoys": [],
   "pattern": [
@@ -103,6 +103,6 @@
   "starTierK": [
     1,
     0.8,
-    0.6774
+    0.6
   ]
 }

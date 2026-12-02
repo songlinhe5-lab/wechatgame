@@ -3,7 +3,7 @@
   "name": "书包",
   "cols": 26,
   "rows": 26,
-  "time": 119,
+  "time": 197,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 13
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.7983,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 119
+    "minSecPerBead": 0.67,
+    "beadCount": 293
   },
   "decoys": [],
   "pattern": [
@@ -103,7 +103,7 @@
   ],
   "starTierK": [
     1,
-    0.7983,
-    0.6807
+    0.8,
+    0.6
   ]
 }

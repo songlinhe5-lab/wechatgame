@@ -3,7 +3,7 @@
   "name": "鲸之王",
   "cols": 42,
   "rows": 42,
-  "time": 440,
+  "time": 750,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 15
     },
     "tier": 3,
-    "secPerTap": 1.12,
+    "secPerTap": 1.23,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 170,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 440,
     "clamped": false,
-    "tierK": 0.8477
+    "tierK": 0.8,
+    "minSecPerBead": 1.02,
+    "beadCount": 735
   },
   "decoys": [],
   "pattern": [
@@ -125,8 +125,8 @@
   ],
   "starTierK": [
     1,
-    0.8477,
-    0.6364
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

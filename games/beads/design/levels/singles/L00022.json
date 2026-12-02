@@ -3,7 +3,7 @@
   "name": "棕熊",
   "cols": 15,
   "rows": 15,
-  "time": 69,
+  "time": 98,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 5
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 16,
     "cleared": true,
-    "formula": "flow-v2",
-    "flowTime": 69,
     "clamped": false,
-    "tierK": 0.7971
+    "tierK": 0.8,
+    "minSecPerBead": 0.62,
+    "beadCount": 143
   },
   "decoys": [],
   "pattern": [
@@ -71,8 +71,8 @@
   ],
   "starTierK": [
     1,
-    0.7971,
-    0.7101
+    0.8,
+    0.6
   ],
   "palette": "artkal-s",
   "paletteCodes": [

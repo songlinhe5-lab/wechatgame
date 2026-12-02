@@ -3,7 +3,7 @@
   "name": "舞狮头",
   "cols": 30,
   "rows": 30,
-  "time": 258,
+  "time": 308,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 44,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 351
   },
   "decoys": [],
   "pattern": [
@@ -110,7 +112,7 @@
   ],
   "starTierK": [
     1,
-    0.7992,
-    0.622
+    0.8,
+    0.6
   ]
 }

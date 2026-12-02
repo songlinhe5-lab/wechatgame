@@ -3,7 +3,7 @@
   "name": "中国结",
   "cols": 22,
   "rows": 22,
-  "time": 96,
+  "time": 143,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,15 +23,15 @@
       "retrieves": 7
     },
     "tier": 0,
-    "secPerTap": 0.79,
+    "secPerTap": 0.95,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 20,
     "cleared": true,
-    "tierK": 0.8021,
+    "tierK": 0.8,
     "clamped": false,
-    "formula": "flow-v2",
-    "flowTime": 96
+    "minSecPerBead": 0.62,
+    "beadCount": 153
   },
   "decoys": [],
   "pattern": [
@@ -93,7 +93,7 @@
   ],
   "starTierK": [
     1,
-    0.8021,
-    0.7188
+    0.8,
+    0.6
   ]
 }

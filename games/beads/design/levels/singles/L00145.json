@@ -3,7 +3,7 @@
   "name": "美人鱼",
   "cols": 36,
   "rows": 36,
-  "time": 303,
+  "time": 415,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 10
     },
     "tier": 2,
-    "secPerTap": 1.01,
+    "secPerTap": 1.18,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 116,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.74,
+    "beadCount": 560
   },
   "decoys": [],
   "pattern": [
@@ -111,7 +113,7 @@
   ],
   "starTierK": [
     1,
-    0.8459,
-    0.6617
+    0.8,
+    0.6
   ]
 }

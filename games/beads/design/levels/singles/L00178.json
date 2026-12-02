@@ -3,7 +3,7 @@
   "name": "香炉",
   "cols": 30,
   "rows": 30,
-  "time": 110,
+  "time": 193,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
@@ -23,13 +23,15 @@
       "retrieves": 9
     },
     "tier": 1,
-    "secPerTap": 0.89,
+    "secPerTap": 1,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
     "trayFullHits12": 34,
     "cleared": true,
-    "tierK": 0.85,
-    "clamped": false
+    "tierK": 0.8,
+    "clamped": false,
+    "minSecPerBead": 0.67,
+    "beadCount": 288
   },
   "decoys": [],
   "pattern": [
@@ -108,7 +110,7 @@
   ],
   "starTierK": [
     1,
-    0.7961,
-    0.6505
+    0.8,
+    0.6
   ]
 }

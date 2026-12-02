@@ -15,6 +15,7 @@ import {
     FLOW_TIMING_WEIGHTS,
     LEVEL_TIME_MAX,
     LEVEL_TIME_MIN,
+    MIN_SEC_PER_BEAD_BY_TIER,
     SEC_PER_STEP,
     SEC_PER_TAP_BY_TIER,
     STAR_TIER_K,
@@ -149,11 +150,18 @@ export function measuredLevelTime(steps: number): { time: number; difficulty: nu
  * ⚠ 只给「新关先验」：已人工试玩过的关一律用实测 `t_act` 定 T₁（`pricing.source='playtest'`）。
  * `tier` 取 `difficultyOf(level).tier`（0 简单 / 1 中等 / 2 难 / 3 超难）。
  */
-export function measuredLevelTimeByTaps(taps: number, tier: number): { time: number; difficulty: number; clamped: boolean } {
+export function measuredLevelTimeByTaps(
+    taps: number,
+    tier: number,
+    beadCount = 0,
+): { time: number; difficulty: number; clamped: boolean } {
     const n = Number.isFinite(taps) && taps > 0 ? Math.round(taps) : 0;
     const rate = SEC_PER_TAP_BY_TIER[tier] ?? SEC_PER_TAP_BY_TIER[1]!;
     const need = Math.ceil(n * rate);
-    const raw = need / STAR_TIER_K[1]!;
+    const byTaps = need / STAR_TIER_K[1]!;
+    const beadRate = MIN_SEC_PER_BEAD_BY_TIER[tier] ?? 0;
+    const byBeads = beadCount > 0 ? Math.ceil(beadCount * beadRate) : 0;
+    const raw = Math.max(byTaps, byBeads);
     const time = Math.min(LEVEL_TIME_MAX, Math.max(LEVEL_TIME_MIN, Math.ceil(raw)));
     return {
         time,
