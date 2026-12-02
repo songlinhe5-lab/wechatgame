@@ -432,7 +432,12 @@ export class BeadsShell implements Game {
             // 暂停面板「回主菜单」次钮 → 切到菜单（真机反馈裁定：弃本局棋盘——下次「开始游戏」= 全新开当前关）。
             onMenuRequest: () => this.showMenu(),
             // 新局开局体力闸门（§3.14）：retry/restart 前扣 1 心；0 心返回 false（play 转广告加心位）。
-            canStartRun: () => (this.meta ? this.meta.spendStamina(STAMINA_START_COST) : true),
+            canStartRun: () =>
+                this._debugInfiniteStamina
+                    ? true
+                    : this.meta
+                      ? this.meta.spendStamina(STAMINA_START_COST)
+                      : true,
             // 广告加心发奖（§3.11 第二 live 位；§3.14 v1.99 固定 HEART_AD_GAIN，可突破上限）。
             onStaminaRefill: () => this.meta?.grantAdHearts(),
             // §3.14 v1.99 闸门 = 仅日限（满心也可看）：不可加心时不拉广告。
@@ -641,7 +646,7 @@ export class BeadsShell implements Game {
             });
         }
         // 启动路由（ux-spec v1.7 §6.3：直进玩法；0 心老玩家落菜单——体力系统生效，非违约）。
-        if (this._phase.screen === 'play') {
+        if (this._phase.screen === 'play' && !this._debugInfiniteStamina) {
             if (this.meta.stamina < STAMINA_START_COST) {
                 this._phase.resetTo('menu');
             } else {
@@ -976,7 +981,7 @@ export class BeadsShell implements Game {
      */
     private _startLevel(index: number, acrossArc = false): boolean {
         if (!this.meta) return false;
-        if (!this.meta.spendStamina(STAMINA_START_COST)) {
+        if (!this._debugInfiniteStamina && !this.meta.spendStamina(STAMINA_START_COST)) {
             this._requestStaminaRefill();
             return false;
         }
@@ -1090,7 +1095,7 @@ export class BeadsShell implements Game {
                 // `[WXG-T-601]` 体力闸前移：0 心时点格**先**给加心位（EP13-S3 R7 原判据不变），
                 // 不放详情 —— 否则玩家要点「开始」才被告知没心，多一步且破 R7 口径。
                 // 返回值沿用旧口径「tap 被消费但不导航」= true。
-                if (this.meta && this.meta.stamina < STAMINA_START_COST) {
+                if (!this._debugInfiniteStamina && this.meta && this.meta.stamina < STAMINA_START_COST) {
                     this._requestStaminaRefill();
                     return true;
                 }
@@ -1648,6 +1653,10 @@ export class BeadsShell implements Game {
      * 未跨章界 ⇒ 零额外开销（不调门票归约）；跨章界 ⇒ 复用缓存出参（O(上一章槽数)、零分配）。
      */
     private get _debugUnlockAll(): boolean {
+        return this._debugAllowed && this.play.debugInfo;
+    }
+
+    private get _debugInfiniteStamina(): boolean {
         return this._debugAllowed && this.play.debugInfo;
     }
 
