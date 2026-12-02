@@ -32,6 +32,7 @@ import {
   CLEAR_PANEL_SIZE,
   CLEAR_PANEL_TOP_DOWN,
   CLEAR_REWARD_DY,
+  CLEAR_RETRY_W,
   CLEAR_ROW_BOTTOM,
   CLEAR_ROW_LEFT,
   CLEAR_SECONDARY_H,
@@ -49,8 +50,11 @@ import {
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
 
-/** 面板按钮能请求的三件事（动作由 `BeadsGame` 执行）。 */
-export type ClearPanelAction = 'next' | 'menu' | 'replay';
+/**
+ * 面板按钮能请求的四件事（动作由 `BeadsGame` 执行）。
+ * ⚠️ `retry` = 重玩本关（走 `_gateRunStart`，再扣体力）；`replay` = 观战回放（ADR-0038），⛔ 勿混。
+ */
+export type ClearPanelAction = 'next' | 'retry' | 'menu' | 'replay';
 
 export interface ClearButton {
   readonly id: ClearPanelAction;
@@ -127,10 +131,20 @@ function build(): ClearPanelLayout {
       id: 'next',
       rect: rect(CLEAR_ROW_LEFT, rowTop - CLEAR_ACTION_H, CLEAR_ACTION_W, CLEAR_ACTION_H),
     },
+    // `[WXG-T-226]` 重玩本关（用户裁 A：三钮一行；刷关 / 补 3★ 入口，走体力闸门）。
+    {
+      id: 'retry',
+      rect: rect(
+        CLEAR_ROW_LEFT + CLEAR_ACTION_W + CLEAR_PAIR_GAP,
+        rowTop - CLEAR_SECONDARY_H,
+        CLEAR_RETRY_W,
+        CLEAR_SECONDARY_H,
+      ),
+    },
     {
       id: 'menu',
       rect: rect(
-        CLEAR_ROW_LEFT + CLEAR_ACTION_W + CLEAR_PAIR_GAP,
+        CLEAR_ROW_LEFT + CLEAR_ACTION_W + CLEAR_PAIR_GAP + CLEAR_RETRY_W + CLEAR_PAIR_GAP,
         rowTop - CLEAR_SECONDARY_H,
         CLEAR_SECONDARY_W,
         CLEAR_SECONDARY_H,
@@ -159,6 +173,7 @@ function build(): ClearPanelLayout {
 /** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项）。 */
 export function clearPanelLabel(id: ClearPanelAction, lastLevel: boolean): string {
   if (id === 'menu') return '回主界面';
+  if (id === 'retry') return '重玩';
   if (id === 'replay') return '回放';
   return lastLevel ? '查看结果' : '下一关';
 }

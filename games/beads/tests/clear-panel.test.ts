@@ -15,6 +15,7 @@ import {
   CLEAR_ACTION_W,
   CLEAR_PANEL_SIZE,
   CLEAR_PANEL_TOP_DOWN,
+  CLEAR_RETRY_W,
   CLEAR_REWARD_DY,
   CLEAR_SECONDARY_H,
   CLEAR_SECONDARY_W,
@@ -61,7 +62,7 @@ function fillBoard(harness: Harness): void {
   }
 }
 
-function tapButton(harness: Harness, id: 'next' | 'menu', lastLevel = false): boolean {
+function tapButton(harness: Harness, id: 'next' | 'menu' | 'retry', lastLevel = false): boolean {
   const rect = clearPanelLayout({ lastLevel }).buttons.find((b) => b.id === id)!.rect;
   return harness.game.tapDesign((rect.xMin + rect.xMax) / 2, (rect.yMin + rect.yMax) / 2);
 }
@@ -106,22 +107,26 @@ describe('S7 结算面板 · 精简几何（ux-spec §3.4 v1.58）', () => {
     expect(layout.rewardY).toBe(plate.yMax - CLEAR_REWARD_DY);
     // `[2026-11-21]` v1 程序化标题牌（380×96）随旧背板清理退场 ⇒ 判据见下方 v2 背板 describe。
 
-    // EP15-S4：双钮 + 独立回放小钮（160×96，底 192；用户裁定：不动原双钮）。
-    const actionButtons = layout.buttons.filter((b) => b.id === 'next' || b.id === 'menu');
-    expect(actionButtons).toHaveLength(2);
-    const [next, menu] = actionButtons;
-    expect(next!.id).toBe('next');
-    expect(next!.rect.xMax - next!.rect.xMin).toBe(CLEAR_ACTION_W);
-    expect(next!.rect.yMax - next!.rect.yMin).toBe(CLEAR_ACTION_H);
-    expect(menu!.id).toBe('menu');
-    expect(menu!.rect.xMax - menu!.rect.xMin).toBe(CLEAR_SECONDARY_W);
-    expect(menu!.rect.yMax - menu!.rect.yMin).toBe(CLEAR_SECONDARY_H);
-    expect(menu!.rect.yMax - menu!.rect.yMin).toBeGreaterThanOrEqual(TOUCH_MIN);
-    // 同行**顶对齐**（Figma 双钮同 y=751）、主左次右、都在板内。
-    expect(next!.rect.yMax).toBe(menu!.rect.yMax);
-    expect(next!.rect.xMax).toBeLessThan(menu!.rect.xMin);
-    expect(next!.rect.xMin).toBeGreaterThan(plate.xMin);
-    expect(menu!.rect.xMax).toBeLessThan(plate.xMax);
+    // `[WXG-T-226]` 三钮一行（用户裁 A）+ 独立回放小钮（160×96，不动原行几何）。
+    const actionButtons = layout.buttons.filter((b) => b.id !== 'replay');
+    expect(actionButtons.map((b) => b.id)).toEqual(['next', 'retry', 'menu']);
+    const next = layout.buttons.find((b) => b.id === 'next')!;
+    const retry = layout.buttons.find((b) => b.id === 'retry')!;
+    const menu = layout.buttons.find((b) => b.id === 'menu')!;
+    expect(next.rect.xMax - next.rect.xMin).toBe(CLEAR_ACTION_W);
+    expect(next.rect.yMax - next.rect.yMin).toBe(CLEAR_ACTION_H);
+    expect(retry.rect.xMax - retry.rect.xMin).toBe(CLEAR_RETRY_W);
+    expect(menu.rect.xMax - menu.rect.xMin).toBe(CLEAR_SECONDARY_W);
+    for (const b of [retry, menu]) {
+      expect(b.rect.yMax - b.rect.yMin).toBe(CLEAR_SECONDARY_H);
+      expect(b.rect.xMax - b.rect.xMin).toBeGreaterThanOrEqual(TOUCH_MIN);
+    }
+    // 同行**顶对齐**、主左→重玩→次回右、都在板内。
+    expect(next.rect.yMax).toBe(menu.rect.yMax);
+    expect(next.rect.xMax).toBeLessThan(retry.rect.xMin);
+    expect(retry.rect.xMax).toBeLessThan(menu.rect.xMin);
+    expect(next.rect.xMin).toBeGreaterThan(plate.xMin);
+    expect(menu.rect.xMax).toBeLessThan(plate.xMax);
   });
 
   it('四行自上而下：牌 > 星 > 用时 > 豆 > 提示（双钮下方），且全在 545×465 内容区内', () => {
@@ -147,15 +152,19 @@ describe('S7 结算面板 · 精简几何（ux-spec §3.4 v1.58）', () => {
     expect(clearPanelLabel('menu', false)).toBe('回主界面');
   });
 
-  it('命中两钮；板外 / 原冲刺位零命中', () => {
+  it('命中三钮；板外 / 钮间隙零命中', () => {
     const layout = clearPanelLayout(NORMAL);
-    const [next, menu] = layout.buttons;
+    const next = layout.buttons.find((b) => b.id === 'next')!;
+    const retry = layout.buttons.find((b) => b.id === 'retry')!;
+    const menu = layout.buttons.find((b) => b.id === 'menu')!;
     const centre = (r: { xMin: number; xMax: number; yMin: number; yMax: number }) =>
       [(r.xMin + r.xMax) / 2, (r.yMin + r.yMax) / 2] as const;
-    expect(hitClearPanel(...centre(next!.rect), NORMAL)).toBe('next');
-    expect(hitClearPanel(...centre(menu!.rect), NORMAL)).toBe('menu');
+    expect(hitClearPanel(...centre(next.rect), NORMAL)).toBe('next');
+    expect(hitClearPanel(...centre(retry.rect), NORMAL)).toBe('retry');
+    expect(hitClearPanel(...centre(menu.rect), NORMAL)).toBe('menu');
+    expect(hitClearPanel((next.rect.xMax + retry.rect.xMin) / 2, centre(next.rect)[1], NORMAL)).toBeNull();
     expect(hitClearPanel(0, 0, NORMAL)).toBeNull();
-    expect(hitClearPanel(next!.rect.xMin - 5, next!.rect.yMin + 5, NORMAL)).toBeNull();
+    expect(hitClearPanel(next.rect.xMin - 5, next.rect.yMin + 5, NORMAL)).toBeNull();
   });
 });
 
@@ -352,6 +361,20 @@ describe('S7 结算面板 · 时序与流转（不改）', () => {
     hidden.game.tapDesign(onlyBtn.xMax + 5, onlyBtn.yMin + 5);
     expect(hidden.game.phase).toBe('level-clear');
     expect(hidden.game.mode).toBe('normal');
+  });
+
+  it('`[WXG-T-226]` 重玩钮：重开当前关（不推进 levelIndex），走 `_gateRunStart` 体力闸门', () => {
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ id: 91 }), simpleTestLevel({ id: 92 })],
+      saveKey: 'wxgame.beads.test.cp-retry',
+    });
+    fillBoard(h);
+    advancePastClearWave(h);
+    expect(h.game.phase).toBe('level-clear');
+    expect(tapButton(h, 'retry')).toBe(true);
+    expect(h.game.phase).toBe('playing');
+    expect(h.game.levelIndex).toBe(0);
   });
 
   it('assembles the settle data the panel shows (§8-2 C7 + stars)', () => {

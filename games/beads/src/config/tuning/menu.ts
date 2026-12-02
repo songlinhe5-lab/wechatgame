@@ -95,10 +95,15 @@ export const CLEAR_STAR_GAP = 24;
 export const CLEAR_PANEL_SIZE = { w: 545, h: 585 } as const;
 /** 木牌顶边距屏顶的设计 y（Figma 356）⇒ 运行时按 `DESIGN_H − 356 − h` 换算。 */
 export const CLEAR_PANEL_TOP_DOWN = 356;
-/** `[WXG-T-949]` 结算双钮：主 279×106（橙）/ 次 192×101（奶油）；顶对齐，水平间隔 17。 */
-export const CLEAR_ACTION_W = 279;
+/**
+ * `[WXG-T-949]` 结算钮：主 200×106（橙）/ 重玩 124×101 / 次 130×101（奶油）；顶对齐，间隔 17。
+ * `[WXG-T-226]` 三钮一行（用户 2026-12-02 裁 A）：Figma 双钮定稿 279/192 缩排，
+ * 行宽 200+17+124+17+130 = 488 与原行同界（133..621），其余版面不动。
+ */
+export const CLEAR_ACTION_W = 200;
 export const CLEAR_ACTION_H = 106;
-export const CLEAR_SECONDARY_W = 192;
+export const CLEAR_RETRY_W = 124;
+export const CLEAR_SECONDARY_W = 130;
 export const CLEAR_SECONDARY_H = 101;
 export const CLEAR_PAIR_GAP = 17;
 /** 双钮行左缘 / 底缘（相对木牌左下角，Figma 133 / 84）。 */

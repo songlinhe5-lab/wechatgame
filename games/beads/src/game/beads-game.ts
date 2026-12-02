@@ -2028,9 +2028,13 @@ export class BeadsGame {
     return slot;
   }
 
-  /** Retry after game over: normal → same level fresh; sprint → new run. */
+  /**
+   * Retry after game over: normal → same level fresh; sprint → new run.
+   * `[WXG-T-226]` 也作结算面板「重玩」腿（phase `level-clear` 入口，用户 2026-12-02 裁 A：
+   * 同走 `_gateRunStart` 再扣 1 心）。
+   */
   retryLevel(): boolean {
-    if (this._machine.current !== 'game-over') return false;
+    if (this._machine.current !== 'game-over' && this._machine.current !== 'level-clear') return false;
     // §3.14：普通局重开 = 新局开局，扣 1 心；0 心 → 看广告加心再重试（冲刺消耗不冻结，不设门）。
     if (this._mode === 'normal' && !this._gateRunStart(() => this.retryLevel())) return false;
     this._watchingAd = false;

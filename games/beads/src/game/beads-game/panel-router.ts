@@ -108,6 +108,7 @@ export class PanelRouter {
         if (!action) return false;
         h.sfx(AUDIO_CLIP_UI_TAP);
         if (action === 'next') h.advanceAfterClear();
+        else if (action === 'retry') h.retryLevel();
         else if (action === 'replay') h.openReplay();
         else h.openMenu();
         return true;
