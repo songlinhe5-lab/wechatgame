@@ -1877,6 +1877,11 @@ export class BeadsGame {
     if (this._watchingAd) return false;
     const services = this._services;
     if (!services) return this.expandTray(); // 无宿主服务时（纯逻辑单测）直发
+    // Debug 试玩模式（debugAllowed && debugInfo）下点击扩容直接升档，方便无广告位时实测 12/24/48 槽。
+    const debugAllowed = services.env?.debugAllowed ?? true;
+    if (debugAllowed && this._settings.values.debugInfo) {
+      return this.expandTray();
+    }
     if (
       services.platform.isMiniGame &&
       services.capabilities?.ads &&
