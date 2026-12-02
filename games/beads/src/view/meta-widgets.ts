@@ -65,6 +65,7 @@ export function label(id: MetaAction, data: MetaViewData): string {
         case 'toggle-vibrate':
         case 'toggle-debug-info':
         case 'toggle-debug-guides':
+        case 'toggle-debug-playtest':
         case 'cycle-bead-style':
         case 'cycle-bead-size':
         case 'cycle-skin':

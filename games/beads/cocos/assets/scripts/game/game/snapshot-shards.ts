@@ -75,7 +75,7 @@ export const MENU_SHARD_FIELDS = [
 
 // ─────────────────────────────────────────── 片四 · 调试与度量
 export const DEBUG_SHARD_FIELDS = [
-    'debugOutlines', 'debugInfo', 'debugGuides', 'perfFrameMs',
+    'debugOutlines', 'debugInfo', 'debugGuides', 'debugPlaytest', 'perfFrameMs',
     'safeTop', 'capsuleBottom', 'safeBottom',
     // `[WXG-T-1119]` 性能归因位掩码（只让视图少画；`debugInfo` 关时恒 0）。
     'debugFlags',

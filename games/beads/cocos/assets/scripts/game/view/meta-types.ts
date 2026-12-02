@@ -61,6 +61,8 @@ export interface MetaViewData {
     readonly debugInfo: boolean;
     /** 设置 Debug 开关：菜单上画安全区顶 / 胶囊底 / 安全区底三条标定线。 */
     readonly debugGuides: boolean;
+    /** 试玩全开开关：所有关卡全开 + 5× 宽时间 + 无限体力 + 扩展底槽直通。 */
+    readonly debugPlaytest?: boolean;
     /** 宿主环境是否允许暴露调试入口（默认 true；release 构建传 false 隐藏调试设置项）。 */
     readonly debugAllowed?: boolean;
     /**
@@ -309,6 +311,7 @@ export type MetaAction =
     | 'toggle-debug-info'
     /** 设置 Debug：安全区标定线。与 `PausePanelAction` 同串值，shell 走 default → `applySettingsAction`。 */
     | 'toggle-debug-guides'
+    | 'toggle-debug-playtest'
     /**
      * `[WXG-T-434]` E4 幽灵符号开关（暂停面板行5）。同串值通道：shell 走 default →
      * `applySettingsAction`；⛔ 不进设置弹窗 `MENU_ORDER`（5 行已满）。

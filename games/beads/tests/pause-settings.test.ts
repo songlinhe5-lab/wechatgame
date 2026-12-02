@@ -831,6 +831,7 @@ describe('S9 pause & settings', () => {
       'toggle-debug-info': '性能信息',
       'toggle-ghost-symbol': '幽灵符号',
       'toggle-debug-guides': 'Debug',
+      'toggle-debug-playtest': '试玩全开',
       'toggle-assist': '托管',
       'cycle-bead-style': '珠子风格',
       'cycle-bead-size': '豆子尺寸',

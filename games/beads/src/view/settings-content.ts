@@ -38,6 +38,7 @@ export type SettingsAction =
     | 'cycle-bead-size'
     | 'cycle-skin'
     | 'toggle-debug-guides'
+    | 'toggle-debug-playtest'
     | 'toggle-ghost-symbol';
 
 /** 宿主投影：设置弹窗与暂停面板的同名字段子集（结构兼容，⛔ 不复制对象）。 */
@@ -49,6 +50,7 @@ export interface SettingsContentData {
     readonly vibrate: boolean;
     readonly debugInfo: boolean;
     readonly debugGuides: boolean;
+    readonly debugPlaytest?: boolean;
     /** 宿主环境是否允许暴露调试入口（默认 true；false 时隐藏性能信息与 Debug 项）。 */
     readonly debugAllowed?: boolean;
     /**
@@ -122,6 +124,7 @@ const MENU_ORDER: readonly SettingsAction[] = [
     'cycle-bead-size',
     'toggle-ghost-symbol',
     'toggle-debug-guides',
+    'toggle-debug-playtest',
 ];
 
 /**
@@ -132,6 +135,7 @@ const ACTION_SET: ReadonlySet<string> = new Set<string>(MENU_ORDER);
 const DEBUG_ACTIONS: ReadonlySet<string> = new Set<string>([
     'toggle-debug-info',
     'toggle-debug-guides',
+    'toggle-debug-playtest',
 ]);
 
 export function isSettingsAction(id: string): id is SettingsAction {
@@ -215,6 +219,8 @@ export function settingsContentLabel(id: SettingsAction, data: SettingsContentDa
             return `皮肤  ${skinLabel(data.skinId)}`;
         case 'toggle-debug-guides':
             return `Debug  ${data.debugGuides ? '开' : '关'}`;
+        case 'toggle-debug-playtest':
+            return `试玩全开  ${data.debugPlaytest ? '开' : '关'}`;
         case 'toggle-ghost-symbol':
             return `幽灵符号  ${data.ghostSymbol ? '开' : '关'}`;
     }
@@ -324,6 +330,8 @@ export function settingsCellParts(id: SettingsAction, data: SettingsContentData)
             return { name: '皮肤', hint: `当前：${skinLabel(data.skinId)}`, toggle: null, icon: null };
         case 'toggle-debug-guides':
             return { name: 'Debug', hint: '', toggle: data.debugGuides, icon: null };
+        case 'toggle-debug-playtest':
+            return { name: '试玩全开', hint: '全关解锁 + 宽时间', toggle: !!data.debugPlaytest, icon: null };
     }
 }
 
@@ -337,6 +345,7 @@ const TOGGLE_ACTIONS: ReadonlySet<string> = new Set<string>([
     'toggle-debug-info',
     'toggle-ghost-symbol',
     'toggle-debug-guides',
+    'toggle-debug-playtest',
 ]);
 
 export function isToggleAction(id: string): boolean {

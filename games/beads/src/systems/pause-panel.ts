@@ -59,6 +59,7 @@ export type PausePanelAction =
   | 'toggle-debug-info'
   | 'toggle-ghost-symbol'
   | 'toggle-debug-guides'
+  | 'toggle-debug-playtest'
   /** EP15-S2：托管开关行（几何归 S4 `ux-bot §8.2-4`）。 */
   | 'toggle-assist'
   | 'cycle-bead-style'

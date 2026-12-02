@@ -164,6 +164,8 @@ export interface BeadsSnapshot {
   debugInfo: boolean;
   /** 菜单安全区标定线（`BeadsGame.setDebugGuides`）；持久化，玩法快照只回显。 */
   debugGuides: boolean;
+  /** 试玩全开开关（全关卡解锁 + 5× 宽时间 + 无限体力 + 扩展底槽直通）。 */
+  debugPlaytest: boolean;
   /** DEBUG：帧耗时 EMA（ms），view 派生 fps；开关关闭恒 0（热路径零开销）。 */
   perfFrameMs: number;
   /**
@@ -629,6 +631,7 @@ function createDebugShard(): SnapshotDebug {
     debugOutlines: false,
     debugInfo: false,
     debugGuides: false,
+    debugPlaytest: false,
     perfFrameMs: 0,
     safeTop: 0,
     capsuleBottom: 0,

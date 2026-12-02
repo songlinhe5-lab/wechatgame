@@ -283,6 +283,7 @@ export class BeadsShell implements Game {
         bgmMuted: false,
         debugInfo: false,
         debugGuides: false,
+        debugPlaytest: false,
         debugAllowed: true,
         // `[WXG-T-445]` Debug 触点探针（缺省无 ⇒ 渲染层零指令）。
         tapTrace: undefined as { x: number; y: number; label: string } | undefined,
@@ -1663,11 +1664,11 @@ export class BeadsShell implements Game {
      * 未跨章界 ⇒ 零额外开销（不调门票归约）；跨章界 ⇒ 复用缓存出参（O(上一章槽数)、零分配）。
      */
     private get _debugUnlockAll(): boolean {
-        return this._debugAllowed && this.play.debugInfo;
+        return this._debugAllowed && this.play.debugPlaytest;
     }
 
     private get _debugInfiniteStamina(): boolean {
-        return this._debugAllowed && this.play.debugInfo;
+        return this._debugAllowed && this.play.debugPlaytest;
     }
 
     private _unlockedFrontier(arc: number): number {
@@ -1818,11 +1819,12 @@ export class BeadsShell implements Game {
         v.reduceMotion = this.play.reduceMotion;
         v.largeText = this.play.largeText;
         v.vibrate = this.play.vibrateOn;
-        if (v.debugInfo !== this.play.debugInfo) {
+        if (v.debugPlaytest !== this.play.debugPlaytest) {
             this._refreshArcGate(this._menu.offset);
         }
         v.debugInfo = this.play.debugInfo;
         v.debugGuides = this.play.debugGuides;
+        v.debugPlaytest = this.play.debugPlaytest;
         v.debugAllowed = this._debugAllowed;
         // `[WXG-T-445]` 触点探针只在 Debug 开时外发（关 ⇒ 字段缺省 ⇒ 渲染层零指令）。
         v.tapTrace = this.play.debugGuides ? this._tapTrace : undefined;

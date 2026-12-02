@@ -521,6 +521,8 @@ export class BeadsGame {
   private readonly _settings: GameSettings;
   /** DEBUG 虚线轮廓开关（不持久化；仅 dev/harness 与 Console 临时开，走 snapshot 暴露给 view）。 */
   private _debugOutlines = false;
+  /** 试玩全开开关（全关卡解锁 + 5× 宽时间 + 无限体力 + 扩展底槽直通；仅运行时，不写存档）。 */
+  private _debugPlaytest = false;
   /** DEBUG：帧耗时 EMA（ms，α=0.1）；覆层关闭不更新、恒 0，view 派生 fps。 */
   private _frameMs = 0;
   /**
@@ -694,6 +696,7 @@ export class BeadsGame {
       get sprintBestScore() { return self._sprintBestScore; },
       get isNewBest() { return self._isNewBest; },
       get debugOutlines() { return self._debugOutlines; },
+      get debugPlaytest() { return self._debugPlaytest; },
       // `[WXG-T-1119]` 双保险：即使 `_debugFlags` 因故残留，覆层关掉时快照也恒 0（release 零分支）。
       get debugFlags() { return self._settings.values.debugInfo ? self._debugFlags : 0; },
       get frameMs() { return self._frameMs; },
@@ -1042,6 +1045,11 @@ export class BeadsGame {
   /** 菜单安全区标定线（设置 Debug 开关；view 只读）。 */
   get debugGuides(): boolean {
     return this._settings.values.debugGuides;
+  }
+
+  /** 试玩全开开关（全关卡解锁 + 5× 宽时间 + 无限体力 + 扩展底槽直通）。 */
+  get debugPlaytest(): boolean {
+    return this._debugPlaytest;
   }
 
   /**
@@ -1877,9 +1885,9 @@ export class BeadsGame {
     if (this._watchingAd) return false;
     const services = this._services;
     if (!services) return this.expandTray(); // 无宿主服务时（纯逻辑单测）直发
-    // Debug 试玩模式（debugAllowed && debugInfo）下点击扩容直接升档，方便无广告位时实测 12/24/48 槽。
+    // 试玩全开模式（debugAllowed && debugPlaytest）下点击扩容直接升档，方便无广告位时实测 12/24/48 槽。
     const debugAllowed = services.env?.debugAllowed ?? true;
-    if (debugAllowed && this._settings.values.debugInfo) {
+    if (debugAllowed && this._debugPlaytest) {
       return this.expandTray();
     }
     if (
@@ -2292,6 +2300,9 @@ export class BeadsGame {
       case 'toggle-debug-guides':
         this.setDebugGuides(!this._settings.values.debugGuides);
         return;
+      case 'toggle-debug-playtest':
+        this.setDebugPlaytest(!this._debugPlaytest);
+        return;
       case 'toggle-assist':
         // EP15-S2：暂停面板托管开关（生效于继续后的 PLAYING）。
         this.setAssist(this._assist === 'bot' ? 'off' : 'bot');
@@ -2582,7 +2593,7 @@ export class BeadsGame {
     this._tierThisLevel = nextTierFor(this._starsByLevel[index] ?? 0);
     const baseSec = tierSecondsFor(level.time, this._tierThisLevel, level.starTierK);
     const debugAllowed = this._services?.env?.debugAllowed ?? true;
-    const clockSec = debugAllowed && this._settings.values.debugInfo ? Math.max(300, baseSec * 5) : baseSec;
+    const clockSec = debugAllowed && this._debugPlaytest ? Math.max(300, baseSec * 5) : baseSec;
     this._timer.reset(clockSec);
     this._clockArmed = this._armClockOnStart;
     this._sprint.reset();
@@ -3529,6 +3540,11 @@ export class BeadsGame {
     this._debugOutlines = on;
     if (this._settings.values.debugGuides === on) return;
     this._settings.setDebugGuides(on);
+  }
+
+  /** 试玩全开开关（全关卡解锁 + 5× 宽时间 + 无限体力 + 扩展底槽直通）。 */
+  setDebugPlaytest(on: boolean): void {
+    this._debugPlaytest = on;
   }
 
   /**
