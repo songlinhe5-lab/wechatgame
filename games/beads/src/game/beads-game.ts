@@ -2233,6 +2233,8 @@ export class BeadsGame {
    * 无身份槽（`''` = dev 导入草案，未过生成器）⇒ 不推指针（与 `_persistProgress` 同判据）。
    */
   unlockAcrossArc(index: number): void {
+    // 试玩全开模式（debugAllowed && debugPlaytest）下临时放行全关，绝不推进真实存档进度位。
+    if ((this._services?.env?.debugAllowed ?? true) && this._debugPlaytest) return;
     if (this._levels.length === 0) return;
     const clamped = Math.max(0, Math.min(index, this._levels.length - 1));
     const key = this._levelKeys[clamped] ?? '';
@@ -3389,6 +3391,8 @@ export class BeadsGame {
   private _persistProgress(): void {
     // 影子沙箱（ADR-0038 DEC-2-2）：结算链在结构上不写档。
     if (this._replaySandbox) return;
+    // 试玩全开模式（debugAllowed && debugPlaytest）下不推进真实解锁位、不污染星账/存档。
+    if ((this._services?.env?.debugAllowed ?? true) && this._debugPlaytest) return;
     const save = this._save;
     if (!save) return;
     const levelCount = this._levels.length;

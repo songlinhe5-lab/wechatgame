@@ -1120,7 +1120,7 @@ export class BeadsShell implements Game {
                     return true;
                 }
                 this._clearDetailLevel();
-                if (levelIdx + 1 <= this.play.maxUnlockedLevel) {
+                if (this._debugUnlockAll || levelIdx + 1 <= this.play.maxUnlockedLevel) {
                     this._startLevel(levelIdx);
                     return true;
                 }
