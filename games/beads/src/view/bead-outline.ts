@@ -32,7 +32,7 @@
  */
 
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { BEAD_PITCH, gridLayoutFor, TILE_BLEED } from '../config/tuning/board.js';
+import { BEAD_CELL, BEAD_PITCH, gridLayoutFor, TILE_BLEED } from '../config/tuning/board.js';
 import type { BeadsLevelRaw } from '../config/levels-data.js';
 import type { BeadsSnapshot } from '../game/state.js';
 
@@ -131,20 +131,22 @@ export function drawBoardOutline(
     snap: BeadsSnapshot,
     color: string,
 ): void {
-    // `[WXG-T-1115]` 描边以**恒等相机坐标**发出（`gridLayoutFor` 平移归零），相机 pan
-    // 经 `builder.setBackPan` 下发 ⇒ Cocos Outline 静态层几何逐帧不变，纯拖动帧
-    // 免清屏 / 免重三角化 / 免重上传（T-1114 实测 58% 帧间隔耗在 GPU/present 反压）。
+    // `[WXG-T-1115]` 描边以**1:1 恒等相机坐标**发出（`zoom = 1`、`offset = 0`），相机 pan 与 zoom
+    // 经 `builder.setBackPan(panX, panY, zoom)` 下发 ⇒ Cocos Outline 静态层几何在**平移和缩放**下均逐帧不变，
+    // 免去 `buildShapes` 重建、清屏、重三角化与 GPU 顶点重上传。
     // base 布局与 `gridLayoutFor` 的平移项公式同源（同函数求值，⛔ 不复写公式防漂移）。
-    _identityPanCam.zoom = snap.gridPitch / BEAD_PITCH;
+    const zoom = snap.gridPitch / BEAD_PITCH;
     const base = gridLayoutFor(snap.gridCols, snap.gridRows, _identityPanCam);
-    const panX = snap.gridLeft - base.left;
-    const panY = snap.gridTop - base.top;
-    builder.setBackPan(panX, panY);
-    const left = base.left + snap.gridCell / 2 - snap.gridPitch / 2;
-    const top = base.top - snap.gridCell / 2 + snap.gridPitch / 2;
+    const left = base.left + BEAD_CELL / 2 - BEAD_PITCH / 2;
+    const top = base.top - BEAD_CELL / 2 + BEAD_PITCH / 2;
+    const targetLeft = snap.gridLeft + snap.gridCell / 2 - snap.gridPitch / 2;
+    const targetTop = snap.gridTop - snap.gridCell / 2 + snap.gridPitch / 2;
+    const panX = targetLeft - left * zoom;
+    const panY = targetTop - top * zoom;
+    builder.setBackPan(panX, panY, zoom);
     // `[WXG-T-1115]` 内容签名：格子缓冲是跨帧复用对象（引用不变）⇒ void 图案与锁定态
-    // 的变化必须逐格签名才进得了缓存键。旧键含 pan 烘焙的 left/top（每帧必 miss），
-    // 换恒等坐标后键自然稳定 —— 没有本签名，锁定态变化会被旧缓存吞掉（顺带修掉）。
+    // 的变化必须逐格签名才进得了缓存键。旧键含 pan/zoom（缩放每帧必 miss），
+    // 换 1:1 恒等坐标后键在 pan 与 zoom 期间均稳定。
     let occSig = 0;
     const cells = snap.cells;
     for (let i = 0; i < cells.length; i += 1) {
@@ -162,8 +164,8 @@ export function drawBoardOutline(
         hit.cols !== snap.gridCols ||
         hit.left !== left ||
         hit.top !== top ||
-        hit.pitch !== snap.gridPitch ||
-        hit.lockedFace !== snap.gridCell ||
+        hit.pitch !== BEAD_PITCH ||
+        hit.lockedFace !== BEAD_CELL ||
         hit.occSig !== occSig
     ) {
         const cols = snap.gridCols;
@@ -179,10 +181,10 @@ export function drawBoardOutline(
             cols,
             left,
             top,
-            pitch: snap.gridPitch,
-            lockedFace: snap.gridCell,
+            pitch: BEAD_PITCH,
+            lockedFace: BEAD_CELL,
             occSig,
-            shapes: buildShapes(snap.gridRows, cols, occ, locked, left, top, snap.gridPitch, snap.gridCell, boardOutlineWidth(snap.gridPitch), true),
+            shapes: buildShapes(snap.gridRows, cols, occ, locked, left, top, BEAD_PITCH, BEAD_CELL, boardOutlineWidth(BEAD_PITCH), true),
         };
         _boardCache = hit;
     }

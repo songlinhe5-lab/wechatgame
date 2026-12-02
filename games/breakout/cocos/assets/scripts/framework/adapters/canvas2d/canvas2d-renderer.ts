@@ -143,7 +143,7 @@ export class Canvas2DRenderer implements Renderer {
    * 盘面剪影描边）。Cocos 侧把它乘到 Outline 层节点上，这里在落笔时平移同源
    * 量 ⇒ 两端视觉逐位一致。缺省 = null（零平移，旧行为）。
    */
-  private _backPan: { readonly x: number; readonly y: number } | null = null;
+  private _backPan: { readonly x: number; readonly y: number; readonly scale?: number } | null = null;
 
   constructor(
     private readonly _ctx: Canvas2DLike,
@@ -241,9 +241,10 @@ export class Canvas2DRenderer implements Renderer {
         const pan = cmd.back ? this._backPan : null;
         const dx = pan ? pan.x : 0;
         const dy = pan ? pan.y : 0;
+        const bs = pan?.scale ?? 1;
         ctx.beginPath();
-        ctx.moveTo(verts[o]! + dx, verts[o + 1]! + dy);
-        for (let k = 1; k < n; k += 1) ctx.lineTo(verts[o + k * 2]! + dx, verts[o + k * 2 + 1]! + dy);
+        ctx.moveTo(verts[o]! * bs + dx, verts[o + 1]! * bs + dy);
+        for (let k = 1; k < n; k += 1) ctx.lineTo(verts[o + k * 2]! * bs + dx, verts[o + k * 2 + 1]! * bs + dy);
         ctx.closePath();
         this._paint(cmd.fill, cmd.stroke, cmd.lineWidth ?? 1, cmd.alpha);
         break;

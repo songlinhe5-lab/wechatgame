@@ -66,7 +66,10 @@ export interface CocosGraphicsLike {
  * 渲染器在冻结路径自行做等值门（见 draw 内 `_outlinePanX/Y` 比较）。
  */
 export interface CocosOutlineLayerLike extends CocosGraphicsLike {
-  readonly node: { setPosition(x: number, y: number, z?: number): unknown };
+  readonly node: {
+    setPosition(x: number, y: number, z?: number): unknown;
+    setScale?(x: number, y: number, z?: number): unknown;
+  };
 }
 
 /** Structural view of a pooled `cc.Label`. */
@@ -405,6 +408,7 @@ export class CocosRenderModelRenderer implements Renderer {
   private _outlineSig = -1;
   private _outlinePanX = Number.NaN;
   private _outlinePanY = Number.NaN;
+  private _outlineScale = Number.NaN;
   private _outlineOx = Number.NaN;
   private _outlineOy = Number.NaN;
   /** 本帧 back polygon 是否冻结跳画（true ⇒ 命令循环里只跳过、不清屏）。 */
@@ -531,6 +535,7 @@ export class CocosRenderModelRenderer implements Renderer {
       const pan = model.backPan;
       const px = pan ? pan.x : 0;
       const py = pan ? pan.y : 0;
+      const scale = pan?.scale ?? 1;
       const sig = hashBackPolys(model);
       // 视口（ox/oy）参与冻结判定：resize 后节点位置必须跟上，冻结态不得跨视口续命。
       const frozen = sig === this._outlineSig && ox === this._outlineOx && oy === this._outlineOy;
@@ -540,12 +545,21 @@ export class CocosRenderModelRenderer implements Renderer {
           this._outlinePanX = px;
           this._outlinePanY = py;
         }
+        if (scale !== this._outlineScale) {
+          outline.node.setScale?.(scale, scale, 1);
+          this._outlineScale = scale;
+        }
       } else {
         outline.clear();
         outline.node.setPosition(ox + px, oy + py, 0);
+        if (scale !== this._outlineScale) {
+          outline.node.setScale?.(scale, scale, 1);
+          this._outlineScale = scale;
+        }
         this._outlineSig = sig;
         this._outlinePanX = px;
         this._outlinePanY = py;
+        this._outlineScale = scale;
         this._outlineOx = ox;
         this._outlineOy = oy;
       }

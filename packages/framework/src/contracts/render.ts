@@ -159,7 +159,7 @@ export interface RenderModel {
   readonly background?: string;
   readonly transform?: RenderTransform;
   readonly commands: readonly DrawCommand[];
-  readonly backPan?: { readonly x: number; readonly y: number };
+  readonly backPan?: { readonly x: number; readonly y: number; readonly scale?: number };
   readonly vertices: Float64Array;
 }
 

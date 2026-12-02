@@ -125,6 +125,7 @@ export class RenderModelBuilder {
   private _backPanSet = false;
   private _backPanX = 0;
   private _backPanY = 0;
+  private _backPanScale = 1;
   private _width: number;
   private _height: number;
 
@@ -153,6 +154,7 @@ export class RenderModelBuilder {
     this._tAy = 0;
     this._alpha = 1;
     this._backPanSet = false;
+    this._backPanScale = 1;
   }
 
   /** Set/replace the frame background fill. */
@@ -178,10 +180,11 @@ export class RenderModelBuilder {
    * 在发 back polygon 之前调用一次（beads `drawBoardOutline`）；不调 ⇒ 本帧无 backPan
    * ⇒ 渲染器走旧路径（back 图元逐帧清屏重画）。标量形参，热路径零分配。
    */
-  setBackPan(x: number, y: number): void {
+  setBackPan(x: number, y: number, scale = 1): void {
     this._backPanSet = true;
     this._backPanX = x;
     this._backPanY = y;
+    this._backPanScale = scale;
   }
 
   /**
@@ -450,6 +453,7 @@ export class RenderModelBuilder {
       mix(1);
       mix(this._backPanX);
       mix(this._backPanY);
+      if (this._backPanScale !== 1) mix(this._backPanScale);
     }
 
     for (const cmd of this._commands) {
@@ -478,7 +482,13 @@ export class RenderModelBuilder {
         transform: Object.freeze({ scale: this._tScale, anchorX: this._tAx, anchorY: this._tAy }),
       } : {}),
       // `[WXG-T-1115]` 只在对局帧（视图调过 setBackPan）产出，菜单/静默帧零分配。
-      ...(this._backPanSet ? { backPan: Object.freeze({ x: this._backPanX, y: this._backPanY }) } : {}),
+      ...(this._backPanSet ? {
+        backPan: Object.freeze(
+          this._backPanScale !== 1
+            ? { x: this._backPanX, y: this._backPanY, scale: this._backPanScale }
+            : { x: this._backPanX, y: this._backPanY },
+        ),
+      } : {}),
       commands: Object.freeze([...this._commands]),
       vertices,
     });
