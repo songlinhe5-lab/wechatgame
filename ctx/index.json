@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "b93933b4af7f49d779f888576f8c44e104895155b796ae041105ae137d8d943b",
+      "sha256": "933a7f0ddf8e99f76c934d1e1990de68dee8995b3d122b77337148824af1e188",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "5de55210530fc7eefad47db7b847ab2e1ec357bba57c4f56dced9e65724d72bf",
+      "sha256": "a84033b3ac6305436f03c28fe237bdf0f775f729422d216e2760ee64e1a3fc58",
       "tier": "normal",
       "sections": [
         {
@@ -12116,9 +12116,9 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md",
-      "tokens": 8669,
+      "tokens": 8670,
       "lines": 269,
-      "sha256": "c7214084dea5e392936a0d41125d545d53813de92d28c0bc27cbe1c2af338307",
+      "sha256": "5dc3c206921eeb2d401b3c5a3f0135a4047c55b3e3542b82ad0d2edb8b0a9d1b",
       "tier": "normal",
       "sections": [
         {
@@ -12126,7 +12126,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 270,
-          "tokens": 8635,
+          "tokens": 8636,
           "summary": "状态：Proposed（Q1 指标 = B 品质分榜（榜页唯一总榜 + 分关榜下放结算面板，用户 2026-10-26 ",
           "keywords": [
             "ADR",
@@ -12413,7 +12413,7 @@
           "level": 2,
           "startLine": 215,
           "endLine": 241,
-          "tokens": 1033,
+          "tokens": 1034,
           "summary": "",
           "keywords": [
             "ADR",
@@ -12441,7 +12441,7 @@
           "level": 3,
           "startLine": 223,
           "endLine": 236,
-          "tokens": 873,
+          "tokens": 874,
           "summary": "S-1 core/opendata/：协议判别联合 + NoopOpenDataProvider + MockOpenD",
           "keywords": [
             "core",
@@ -110298,388 +110298,6 @@
             "grep",
             "Math",
             "random"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/2026-10-26-wxg-t-426-s1-opendata-protocol.md",
-      "tokens": 2856,
-      "lines": 198,
-      "sha256": "70b448e616fed5cefb954c69ab9dbdfd2f9dd5fa83e27f862041f9e756480be4",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§WXG-T-426 · S-1 施工单：opendata 协议层 + Noop / Mock Provider",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 199,
-          "tokens": 2836,
-          "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
-          "keywords": [
-            "WXG",
-            "opendata",
-            "Noop",
-            "Mock",
-            "Provider",
-            "docs"
-          ]
-        },
-        {
-          "anchor": "§1 范围（In / Out 一刀切）",
-          "level": 2,
-          "startLine": 9,
-          "endLine": 31,
-          "tokens": 337,
-          "summary": "In（本单只做这些）",
-          "keywords": [
-            "Out",
-            "范围",
-            "一刀切"
-          ]
-        },
-        {
-          "anchor": "§2 交付物与签名",
-          "level": 2,
-          "startLine": 32,
-          "endLine": 114,
-          "tokens": 972,
-          "summary": "",
-          "keywords": [
-            "交付物与签名"
-          ]
-        },
-        {
-          "anchor": "§2.1 `core/opendata/protocol.ts`",
-          "level": 3,
-          "startLine": 34,
-          "endLine": 73,
-          "tokens": 501,
-          "summary": "",
-          "keywords": [
-            "core/opendata/protocol.ts",
-            "core",
-            "opendata",
-            "protocol"
-          ]
-        },
-        {
-          "anchor": "§2.2 `core/opendata/provider.ts`",
-          "level": 3,
-          "startLine": 74,
-          "endLine": 88,
-          "tokens": 163,
-          "summary": "",
-          "keywords": [
-            "core/opendata/provider.ts",
-            "core",
-            "opendata",
-            "provider"
-          ]
-        },
-        {
-          "anchor": "§2.3 `core/opendata/mock.ts`",
-          "level": 3,
-          "startLine": 89,
-          "endLine": 108,
-          "tokens": 234,
-          "summary": "",
-          "keywords": [
-            "core/opendata/mock.ts",
-            "core",
-            "opendata",
-            "mock"
-          ]
-        },
-        {
-          "anchor": "§2.4 barrel",
-          "level": 3,
-          "startLine": 109,
-          "endLine": 114,
-          "tokens": 44,
-          "summary": "core/opendata/index.ts 导出上述三件；core/index.ts 在 export * from ",
-          "keywords": [
-            "barrel",
-            "core",
-            "opendata",
-            "index",
-            "export",
-            "from"
-          ]
-        },
-        {
-          "anchor": "§3 实现硬约束",
-          "level": 2,
-          "startLine": 115,
-          "endLine": 124,
-          "tokens": 229,
-          "summary": "1. 零平台依赖：core/opendata/ ⛔ import cc / DOM / wx / window / do",
-          "keywords": [
-            "core",
-            "opendata",
-            "import",
-            "DOM",
-            "window",
-            "实现硬约束"
-          ]
-        },
-        {
-          "anchor": "§4 测试计划（**先红后绿**）",
-          "level": 2,
-          "startLine": 125,
-          "endLine": 151,
-          "tokens": 334,
-          "summary": "先写断言、跑红（文件不存在即红），再实现。用例清单：",
-          "keywords": [
-            "测试计划",
-            "先红后绿"
-          ]
-        },
-        {
-          "anchor": "§5 验证命令",
-          "level": 2,
-          "startLine": 152,
-          "endLine": 166,
-          "tokens": 154,
-          "summary": "",
-          "keywords": [
-            "验证命令"
-          ]
-        },
-        {
-          "anchor": "§6 风险与待观察",
-          "level": 2,
-          "startLine": 167,
-          "endLine": 174,
-          "tokens": 193,
-          "summary": "1. 协议常量双份：子域不能 import 主域代码 ⇒ S-4 必须构建期生成一份（从 protocol.ts 抽取）",
-          "keywords": [
-            "import",
-            "protocol",
-            "风险与待观察"
-          ]
-        },
-        {
-          "anchor": "§7 红线自证（交付时逐条打勾）",
-          "level": 2,
-          "startLine": 175,
-          "endLine": 184,
-          "tokens": 93,
-          "summary": "[x] L2：core/opendata/ 零 cc / DOM / wx / window / document（ch",
-          "keywords": [
-            "core",
-            "opendata",
-            "DOM",
-            "window",
-            "document",
-            "红线自证"
-          ]
-        },
-        {
-          "anchor": "§8 完成定义（DoD）",
-          "level": 2,
-          "startLine": 185,
-          "endLine": 193,
-          "tokens": 113,
-          "summary": "1. 两个测试文件全绿，新增用例 ≥ 12（A ≥ 5 / B ≥ 6）。✅ 14 例（A = 5 / B = 9）。",
-          "keywords": [
-            "DoD",
-            "完成定义"
-          ]
-        },
-        {
-          "anchor": "§9 交接给 S-2 / S-3 / S-5",
-          "level": 2,
-          "startLine": 194,
-          "endLine": 199,
-          "tokens": 153,
-          "summary": "S-2：Platform.createOpenDataProvider?(): OpenDataProvider und",
-          "keywords": [
-            "Platform",
-            "createOpenDataProvider",
-            "OpenDataProvider",
-            "und",
-            "交接给"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/2026-10-26-wxg-t-432-s3-rank-panel.md",
-      "tokens": 4169,
-      "lines": 211,
-      "sha256": "1c5f2e0155369c65cc12067be1c94f7afd30e5cb4d5ff91543d8bfd2b628b796",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§WXG-T-432 · S-3 施工单：榜单面板占位 + 结算面板「好友这关榜」上下文入口",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 212,
-          "tokens": 4137,
-          "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
-          "keywords": [
-            "WXG",
-            "docs",
-            "architecture",
-            "adr",
-            "ADR",
-            "minigame"
-          ]
-        },
-        {
-          "anchor": "§0 开工前状态（已解除）",
-          "level": 2,
-          "startLine": 10,
-          "endLine": 20,
-          "tokens": 151,
-          "summary": "原阻塞 = 工作区有一批 WXG-T-419/429 在途改动（12 个文件，道具换版）且基线 typecheck 红。",
-          "keywords": [
-            "WXG",
-            "typecheck",
-            "开工前状态",
-            "已解除"
-          ]
-        },
-        {
-          "anchor": "§1 范围（In / Out 一刀切）",
-          "level": 2,
-          "startLine": 21,
-          "endLine": 47,
-          "tokens": 487,
-          "summary": "In",
-          "keywords": [
-            "Out",
-            "范围",
-            "一刀切"
-          ]
-        },
-        {
-          "anchor": "§2 新文件签名",
-          "level": 2,
-          "startLine": 48,
-          "endLine": 149,
-          "tokens": 1183,
-          "summary": "",
-          "keywords": [
-            "新文件签名"
-          ]
-        },
-        {
-          "anchor": "§2.1 `games/beads/src/systems/rank-panel.ts`",
-          "level": 3,
-          "startLine": 50,
-          "endLine": 130,
-          "tokens": 943,
-          "summary": "",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "systems",
-            "rank",
-            "panel"
-          ]
-        },
-        {
-          "anchor": "§2.2 `games/beads/src/view/rank-view.ts`",
-          "level": 3,
-          "startLine": 131,
-          "endLine": 149,
-          "tokens": 218,
-          "summary": "",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "view",
-            "rank"
-          ]
-        },
-        {
-          "anchor": "§3 修改点（逐文件精确接线）",
-          "level": 2,
-          "startLine": 150,
-          "endLine": 167,
-          "tokens": 1056,
-          "summary": "games/beads/src/game/state.ts BeadsSnapshot 末尾加 readonly ran",
-          "keywords": [
-            "games",
-            "beads",
-            "src",
-            "game",
-            "state",
-            "BeadsSnapshot"
-          ]
-        },
-        {
-          "anchor": "§4 测试（先红后绿）",
-          "level": 2,
-          "startLine": 168,
-          "endLine": 191,
-          "tokens": 413,
-          "summary": "",
-          "keywords": [
-            "测试",
-            "先红后绿"
-          ]
-        },
-        {
-          "anchor": "§4.1 新 `games/beads/tests/rank-panel.test.ts`",
-          "level": 3,
-          "startLine": 170,
-          "endLine": 183,
-          "tokens": 225,
-          "summary": "用 MockOpenDataProvider（packages/framework/src/core/opendata/",
-          "keywords": [
-            "games",
-            "beads",
-            "tests",
-            "rank",
-            "panel",
-            "test"
-          ]
-        },
-        {
-          "anchor": "§4.2 复用既有测试",
-          "level": 3,
-          "startLine": 184,
-          "endLine": 191,
-          "tokens": 166,
-          "summary": "games/beads/tests/clear-panel.test.ts（若存在）：hitClearPanel(ran",
-          "keywords": [
-            "games",
-            "beads",
-            "tests",
-            "clear",
-            "panel",
-            "test"
-          ]
-        },
-        {
-          "anchor": "§5 门禁与提交",
-          "level": 2,
-          "startLine": 192,
-          "endLine": 202,
-          "tokens": 250,
-          "summary": "1. 基线已绿（§0）→ 开工。",
-          "keywords": [
-            "§0",
-            "门禁与提交"
-          ]
-        },
-        {
-          "anchor": "§6 待批决策（请逐条拍板）",
-          "level": 2,
-          "startLine": 203,
-          "endLine": 212,
-          "tokens": 164,
-          "summary": "D1 工作区 419/429 三个脏文件的处理 甲：stash → S-3 → pop",
-          "keywords": [
-            "stash",
-            "pop",
-            "待批决策",
-            "请逐条拍板"
           ]
         }
       ]

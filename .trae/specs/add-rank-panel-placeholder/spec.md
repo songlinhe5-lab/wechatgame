@@ -31,7 +31,7 @@ ADR-0035 把微信小游戏开放数据域的好友榜拆成三片：S-1 协议�
 
 - Affected specs：ADR-0035 §5.2 S-3
 - Affected code：`games/beads/src/systems/rank-panel.ts`、`games/beads/src/view/rank-view.ts`、`games/beads/src/game/state.ts`、`games/beads/src/game/beads-game.ts`、`games/beads/src/systems/clear-panel.ts`、`games/beads/src/game/beads-game/panel-router.ts`、`games/beads/src/view/view-model.ts`、`games/beads/src/view/meta-view.ts`、`games/beads/src/game/beads-shell.ts`、`games/beads/tests/**`、`production/TASKS*.md`、`docs/architecture/adr/ADR-0035-*.md`
-- 施工细则：`production/plans/2026-10-26-wxg-t-432-s3-rank-panel.md`
+- 施工细则：`production/archive/2026-10-26-wxg-t-432-s3-rank-panel.md`
 
 ## ADDED Requirements
 

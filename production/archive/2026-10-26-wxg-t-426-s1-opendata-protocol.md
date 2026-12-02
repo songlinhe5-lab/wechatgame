@@ -1,5 +1,7 @@
 # WXG-T-426 · S-1 施工单：opendata 协议层 + Noop / Mock Provider
 
+> **已归档（2026-12-02）**：全部 DoD 达成（见 §8），卷移入 `production/archive/`；真机侧后续见 WXG-T-1143/1144 与 EP-10。
+
 - **上位**：`docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` §5.2 **S-1**（Q1–Q4 已于 2026-10-26 全部拍板：榜页唯一总榜 + 分关下放结算面板 / 首开榜弹授权 / §3.1 协议形状 / R2 按需重贴）
 - **状态**：✅ **已完工（2026-10-26，提交 `43b9a85c`）**
 - **目标**：在**没有 `wx`、没有子域工程**的前提下，把「主域 ⇄ 子域」的消息形状与 Provider 契约**定死在 core**，并用纯 Node 单测证明三件事：版本握手可判、降级可走、Mock 能驱动后续 UI。
