@@ -315,6 +315,10 @@ describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件
         // 波浪期内（面板未开）不臂：0 = 未激活哨兵
         expect(h.game.snapshot.confettiProgress).toBe(0);
         const eventsBefore = TRACKED.map((t) => h.count(t));
+        // [WXG-T-1147 · TODO-FLOW-02] 触底拍让声跟真实落位帧 ⇒ 清盘后仍有 ≤~0.35s 尾音
+        // （place 拍 + pulse 引爆）。先放行进波浪窗（0.5s < `WAVE_MS` ⇒ 面板仍未开）、
+        // 再 flush 排空，尾音才不会混进臂帧的「零新 clip」样本。
+        h.advance(0.5);
         h.services.audio.flush(0);
         h.audio.played.length = 0;
 

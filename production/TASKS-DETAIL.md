@@ -14377,3 +14377,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **新增判据**：`selection-anchor.test.ts` 三条——掩码只读投影与锚无关 / 呼吸环未选中 0 枚·选中恰 = 同色空格数 / `focusDimProgress` 0→1 钉顶。
 
 **验证**：`typecheck` 绿；`beads test` 1923 passed / 12 failed（全 = 基线存量，零新红）；`check:links` 绿；封箱红线（静态未选中零新图元、`bead:placed` 契约、save=null）由 `activeColorIdx=-1` 全门保证，金样未取景选中态 ⇒ 零漂移待主表 1145 收口批统一复核。
+
+---
+
+## WXG-T-1147
+
+**承用户令**：「`2026-12-01-beads-gameplay-research-and-optimization.md` 根据任务开始执行」（Track A 第二单，计划 §3.4）。
+
+**先文档后码**：`systems-index.md §3.12` 登记新冻结常量 `AUDIO_PLACE_BEAT_MIN_INTERVAL=0.035`；`audio-events.md` 三处改判（§1 `sfx_select` 触发源补 board 锚、§3.2 批量落子注「触底拍」口径、A05-01 判据改绑真实触底帧）。倍频表 / 2.5s 窗 / 1.12 变率属音色实现参数住 `tuning/audio.ts`（+5 常量，注真源）。
+
+**框架 rate 通道**（ADR-0041 `@frozen-contract` 加**可选**字段，旧调用零破坏）：`AudioPlayOptions.rate?` → `core/audio` `PendingRequest` 透传 → `SynthAudioBackend._startOneShot` **构造期一次性**静态赋值 `src.playbackRate.value`（⛔ AudioParam 时间自动化 = 微信 iOS 存活配方，判例 BD-51）；`_track` 尾音时长按 rate 折算。weapp 后端支持 `[R]` 真机复核。框架自测 +1 道（rate 透传）。
+
+**游戏侧落码**：① `feedback-fx.ts` 触底拍调度器——`_groupLandBeatMs(order,maxOrder)` 跨层同式复制 view 侧 `scene-vfx.ts` 错峰公式（spread/offset/perBead 三行，注释互指，game 不依赖 view）；`stepLandings` 内扫拍游标 `beats`，到拍调 `host.placeBeat(rate, vibrate)`（首拍/每 2 颗/末拍 light）；五声音阶 `rates=[1.0,1.122,1.26,1.498,1.682,2.0]` 音阶基浮点索引线性插值，建批时 2.5s 连续窗内起始顺延半档、断窗归零（不播 combo_break）；`pulse` 档并入 `_colorWavePendingIdx` 让位门，门释放帧回调 `host.colorCueClimax()`（引爆和弦复用 `AUDIO_CLIP_COMBO_T3`，TODO-AV-02 换专属样本；⛔ 不新增 clip id，A05-24 20-clip 闭合集）+ medium 触觉。② `effects-dispatch.ts`：`attachAudioCues` 第三参 `isBatchLanding`（默认 `()=>false` 旧调用零破坏）——队列在臂 ⇒ `bead:placed` 不即时发声（解环/单发走原口径逐字不变）；`board:selected` 补 `sfx_select` 1.12x 变体（哑巴②）。③ `beads-game.ts`：`_execTrayPlan`/`_placeSelected` 循环先 `pushGroupLand` 后 `_emit('bead:placed')`（抑制门发事件时读得到队列）；host 接 `placeBeat`/`colorCueClimax`；`_sfx(clipId, opts?)` 透传。④ `game-settings.ts::sfx` 加 opts（minInterval 覆盖 + rate）。`bead:placed` 事件序逐字节不变。
+
+**测试**：A05-01 改判重写（落子帧静默 → 触底窗内恰 1 记 → 不重复；扫描窗不猜浮点帧边界）；`board:selected` 1.12x 新道；FeedbackFx 单元 3 条（4 颗拍率序列与触觉图案 / 窗内顺延与断窗归零 / pulse 引爆恰一次）；scene-vfx pulse 道适配让位门（落子帧 =0 + armedIdx 放行 + 扫描窗 +12 帧）；confetti 真链「零新 clip」采样序适配（清盘后先放行 0.5s 让尾音拍/引爆音出队再截样，0.5s < `WAVE_MS` 不越面板开启门）。
+
+**验证**：`typecheck` 绿；framework **691 全绿**；beads 全量 1927 passed / **12 failed = 基线存量**（stash 对照逐条一致：settings-content×6 / arc / arch-features / bead-style 11 钮 / finish / powerups / sprint，零新红）；`framework:sync` 镜像已刷；`check:links` 绿。真机听感（错峰密度、五声音阶亮度）候 `[R]` 批。

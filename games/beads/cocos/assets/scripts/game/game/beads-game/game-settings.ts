@@ -202,10 +202,15 @@ export class GameSettings {
    *
    * `minInterval` 按 clip 分档（§3.2）——**不得**回到统一 0.05（那会把 reject 推成
    * 20 次/秒，违反 §3.8 红线，判据 A05-05/06）。
+   * [WXG-T-1147] `opts` 透传触底拍的显式地板（`AUDIO_PLACE_BEAT_MIN_INTERVAL`）与
+   * 五声音阶 `rate`；不传则逐字保持旧口径。
    */
-  sfx(clipId: string): void {
+  sfx(clipId: string, opts?: { rate?: number; minInterval?: number }): void {
     if (this._v.sfxMuted) return;
-    this._host.services?.audio.play(clipId, { minInterval: SFX_MIN_INTERVAL[clipId] ?? 0 });
+    this._host.services?.audio.play(clipId, {
+      minInterval: opts?.minInterval ?? SFX_MIN_INTERVAL[clipId] ?? 0,
+      rate: opts?.rate,
+    });
   }
 
   /**

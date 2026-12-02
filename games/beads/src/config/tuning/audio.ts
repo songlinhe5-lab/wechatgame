@@ -31,6 +31,23 @@ export const AUDIO_CLIP_DENIED = 'sfx_denied';
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
 export const AUDIO_SFX_MIN_INTERVAL = 0.05;
+/**
+ * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」抽稀地板（§3.12 冻结镜像）：
+ * 一批珠在 150–220ms 窗内逐颗触底发声而不糊成机关枪（帧量化 16.7ms ⇒
+ * 实际间隔 ~33–50ms，奏出 4–6 记，计划 §3.4）。
+ */
+export const AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.035;
+/**
+ * [WXG-T-1147] 五声音阶倍频表（计划 §3.4）：第 i 档 = 基准音 × 表值，零新增
+ * 音频资源。逐颗音阶基为**浮点**（批起始可占半档），相邻两档线性插值。
+ */
+export const AUDIO_PLACE_PENTATONIC_RATES: readonly number[] = [1.0, 1.122, 1.26, 1.498, 1.682, 2.0];
+/** [WXG-T-1147] 音阶顺延连续窗（ms）：断窗 >2.5s ⇒ **静默**回落基准（不播 combo_break）。 */
+export const AUDIO_PLACE_SCALE_WINDOW_MS = 2500;
+/** [WXG-T-1147] 窗内每批起始音阶顺延量（半档 = 0.5 个表索引）。 */
+export const AUDIO_PLACE_SCALE_LEAN = 0.5;
+/** [WXG-T-1147] 盘面珠选（`board:selected`）变调 = `sfx_select` 的 1.12x 变体（哑巴修复②）。 */
+export const AUDIO_BOARD_SELECT_RATE = 1.12;
 /** `sfx_reject` 限流 = §3.8「错误反馈 ≤2 次/秒」的音频侧换算。 */
 export const AUDIO_REJECT_MIN_INTERVAL = 0.5;
 /** 告急心跳周期：**不新造数值** = `TIMER_TICK`（与 §5 视觉 1000ms 脉冲同周期）。 */

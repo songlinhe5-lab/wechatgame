@@ -21,6 +21,9 @@ import type { ColorCueMode } from '../state.js';
 import type { SnapshotFx } from '../snapshot-shards.js';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx.js';
 import {
+  AUDIO_PLACE_PENTATONIC_RATES,
+  AUDIO_PLACE_SCALE_LEAN,
+  AUDIO_PLACE_SCALE_WINDOW_MS,
   CLEAR_PANEL_DELAY_MS,
   COLOR_WAVE_MS,
   COLOR_WAVE_SWEEP_MS,
@@ -32,6 +35,8 @@ import {
   FILL_POP_RESTART_GATE_MS,
   FOCUS_DIM_MS,
   GROUP_LAND_MAX,
+  GROUP_LAND_MIN_GAP_MS,
+  GROUP_LAND_SPREAD_MS,
   GROUP_LAND_TOTAL_MS,
   SELECT_LIFT_MS,
   SWEEP_MS,
@@ -44,6 +49,18 @@ import {
 export interface FeedbackFxHost {
   /** 当前是否 PLAYING（托盘进珠 / 组落座表现在非 PLAYING 相位作废）。 */
   readonly playing: boolean;
+  /**
+   * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」：第 i 颗珠跨过**真实触底时刻**
+   * （= 错峰偏移 + 单珠落位窗，与 view 侧 `scene-vfx` 同式）那一帧回调。
+   * `rate` = 五声音阶 playbackRate（调用方据此请求 `sfx_place` 变调）；
+   * `vibrate` = 首拍 / 每 2 颗 / 末拍 light 节拍（计划 §3.4）。
+   */
+  placeBeat?(rate: number, vibrate: boolean): void;
+  /**
+   * [WXG-T-1147] 单色齐备**引爆帧**：让位门释放（末珠触底、落位通道全空）那一帧回调，
+   * 调用方播和弦音 + medium 触觉（哑巴修复③：声与光同在门释放帧，不在落子帧）。
+   */
+  colorCueClimax?(colorIdx: number): void;
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
@@ -55,6 +72,8 @@ type GroupLandFx = {
   count: number;
   elapsedMs: number;
   totalMs: number;
+  /** [WXG-T-1147] 已发触底拍计数（扫拍游标，与 `steps` 同序）。 */
+  beats: number;
 };
 type TrayLandFx = { slots: number[]; steps: number[]; elapsedMs: number; totalMs: number };
 /**
@@ -108,6 +127,13 @@ export class FeedbackFx {
   }));
   /** [T-244] 组批量落座队列（定长 `GROUP_LAND_MAX`，首次登记惰性建）。 */
   private _groupLandFx: GroupLandFx | null = null;
+  /**
+   * [WXG-T-1147 · TODO-FLOW-02] 落子音阶基（浮点表索引）：连续窗（≤`AUDIO_PLACE_SCALE_WINDOW_MS`）内
+   * 每批 +半档递增，断窗静默归零（不播 combo_break）。
+   */
+  private _placeScaleBase = 0;
+  /** 上一批建批时刻（`_pulseClock` ms）；`-Infinity` = 无历史批。 */
+  private _placeBatchAtMs = Number.NEGATIVE_INFINITY;
   /** G3 `vfx_powerup_sweep` 扫光：一个计时标量（`-1` = 未播放）。 */
   private _sweepElapsedMs = -1;
   /** G6 `vfx_confetti` 结算彩带：一个计时标量（`-1` = 未播放）。 */
@@ -119,8 +145,9 @@ export class FeedbackFx {
   /** 本条波浪的主角色（`_colorWaveElapsedMs >= 0` 时有效，0 = 无）。 */
   private _colorWaveIdx = 0;
   /**
-   * [T-244 十八批] **让位门**（只管 `jump` 档）：某色刚齐但落位动画还在跑 ⇒ 存待播 `colorIdx`
-   * （0 = 无），`_stepColorWave` 等落位三通道（place / group / solver）全空才接管。
+   * [T-244 十八批] **让位门**（`jump` / [WXG-T-1147] `pulse` 共用）：某色刚齐但落位动画还在跑
+   * ⇒ 存待播 `colorIdx`（0 = 无），`_stepColorWave` 等落位三通道（place / group / solver）全空
+   * 才接管并引爆（`colorCueClimax`）。
    * ⛔ 不用定长让位期：解环器相 B 长度可变（`solverSequenceMs`），等队列空比猜时长可靠。
    */
   private _colorWavePendingIdx = 0;
@@ -156,6 +183,14 @@ export class FeedbackFx {
   /** 庆祝波浪是否在播（结算面板的延迟门读它）。 */
   get waveActive(): boolean {
     return this._waveElapsedMs >= 0;
+  }
+
+  /**
+   * [WXG-T-1147 · TODO-FLOW-02] 组落座队列是否在臂——`bead:placed` 总线即时声的**批量抑制门**
+   * 读它（在臂 ⇒ 发声改由触底拍接管；解环/单发无队列 ⇒ 总线即时声口径不变）。
+   */
+  get groupLanding(): boolean {
+    return this._groupLandFx !== null;
   }
 
   /** 通关庆祝波浪起播（非 D1 路径）。 */
@@ -283,7 +318,14 @@ export class FeedbackFx {
         count: 0,
         elapsedMs: 0,
         totalMs: 0,
+        beats: 0,
       };
+      // [WXG-T-1147] 建批即定音阶基：连续窗内 +半档顺延，断窗静默归零。
+      this._placeScaleBase =
+        this._pulseClock - this._placeBatchAtMs > AUDIO_PLACE_SCALE_WINDOW_MS
+          ? 0
+          : Math.min(this._placeScaleBase + AUDIO_PLACE_SCALE_LEAN, AUDIO_PLACE_PENTATONIC_RATES.length - 1);
+      this._placeBatchAtMs = this._pulseClock;
     }
     const fx = this._groupLandFx;
     if (fx.count >= fx.rows.length) return; // 定长越界静默丢
@@ -296,18 +338,16 @@ export class FeedbackFx {
 
   /**
    * [T-244 十六批] 某色的全部珠子归位（判据在 BeadsGame 的 `_maybeColorCue`）⇒ 锁定位图置位，
-   * 并按表达档起播：`pulse` 当场起播（亮通道与位移通道正交）；`jump` 记入让位门等落位队列空；
+   * 并按表达档起播：[WXG-T-1147] `pulse` / `jump` 均记入让位门等落位队列空（声光同在引爆帧）；
    * `lock` / `off` 只置位图。
    * ponytail: 单槽——一色接管前一色（400ms 内连齐两色时前一色被截）；要并存再上定长槽数组。
    */
   markColorAligned(colorIdx: number): void {
     this._colorLockMask |= 1 << colorIdx;
-    if (this._colorCue === 'jump') {
-      this._colorWavePendingIdx = colorIdx; // 让位门 ⇒ 不在此处起播
-    } else if (this._colorCue === 'pulse') {
-      this._colorWavePendingIdx = 0;
-      this._colorWaveElapsedMs = 0;
-      this._colorWaveIdx = colorIdx;
+    // [WXG-T-1147 · 哑巴修复③] `pulse` 与 `jump` 同进让位门：等末珠触底（落位通道全空）
+    // 那一帧由 `_stepColorWave` 释放并引爆（和弦音 + medium 触觉），不再当场起播。
+    if (this._colorCue === 'jump' || this._colorCue === 'pulse') {
+      this._colorWavePendingIdx = colorIdx;
     }
   }
 
@@ -344,6 +384,13 @@ export class FeedbackFx {
         this._groupLandFx = null;
       } else {
         glfx.elapsedMs += Math.max(0, dt) * 1000;
+        // [WXG-T-1147 · TODO-FLOW-02] 触底拍：跨过每颗真实触底时刻那一帧回调发声。
+        // 抽稀不在本层做（交给 scheduler 的 `AUDIO_PLACE_BEAT_MIN_INTERVAL` 地板）。
+        const maxOrder = glfx.count - 1;
+        while (glfx.beats < glfx.count && glfx.elapsedMs >= this._groupLandBeatMs(glfx.beats, maxOrder)) {
+          const i = glfx.beats++;
+          this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder);
+        }
         if (glfx.elapsedMs >= glfx.totalMs) this._groupLandFx = null;
       }
     }
@@ -512,6 +559,8 @@ export class FeedbackFx {
       this._colorWavePendingIdx = 0;
       this._colorWaveIdx = pending;
       this._colorWaveElapsedMs = 0;
+      // [WXG-T-1147] 引爆帧：和弦音 + medium 触觉（调用方接线，本类不碰 audio/总线）。
+      this._host.colorCueClimax?.(pending);
       return;
     }
     this._colorWaveElapsedMs += Math.max(0, dt) * 1000;
@@ -527,6 +576,29 @@ export class FeedbackFx {
    */
   private _colorWaveTotalMs(): number {
     return this._colorCue === 'pulse' ? COLOR_WAVE_SWEEP_MS : COLOR_WAVE_MS;
+  }
+
+  /**
+   * [WXG-T-1147] 第 `order` 颗的**触底时刻**（ms，自建批起算）= 错峰偏移 + 单珠落位窗。
+   * 与 view 侧 `scene-vfx.ts::groupLandOffsetMs + groupLandPerBeadMs` **跨层同式**（注释互指，
+   * game 不依赖 view）：下落包络 (1−p)² 在 p=1 到位，即 offset + perBead 那一帧。
+   */
+  private _groupLandBeatMs(order: number, maxOrder: number): number {
+    const spread = maxOrder <= 0 ? 0 : Math.min(GROUP_LAND_SPREAD_MS, maxOrder * GROUP_LAND_MIN_GAP_MS);
+    const offset = maxOrder <= 0 ? 0 : (spread * order) / maxOrder;
+    return offset + Math.max(1, GROUP_LAND_TOTAL_MS - spread);
+  }
+
+  /**
+   * [WXG-T-1147] 第 i 拍的 playbackRate = 音阶基浮点索引在倍频表上的线性插值
+   * （半档顺延落在相邻两音之间），钳到表尾不越界。
+   */
+  private _placeBeatRate(i: number): number {
+    const table = AUDIO_PLACE_PENTATONIC_RATES;
+    const idx = Math.min(this._placeScaleBase + i, table.length - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    return table[lo]! + (table[hi]! - table[lo]!) * (idx - lo);
   }
 
   private _stepTapHint(dt: number): void {

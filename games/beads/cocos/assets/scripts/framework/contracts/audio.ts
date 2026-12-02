@@ -8,6 +8,12 @@ export interface AudioPlayOptions {
   readonly loop?: boolean;
   /** Rate-limit window in seconds; identical clips inside it are dropped. */
   readonly minInterval?: number;
+  /**
+   * Sample playback rate (pitch shift, 1 = native). [WXG-T-1147 / TODO-FLOW-02]
+   * Optional by design: backends without a rate knob ignore it silently（不支持的后端
+   * 原速发声，同一 clip 只变调，不破 A05-24 20-clip 闭合集）.
+   */
+  readonly rate?: number;
 }
 
 /**
@@ -57,7 +63,10 @@ export interface AudioBackendOptions {
 
 /** Lowest-level sink implemented by platform adapters. */
 export interface AudioBackend {
-  play(clipId: string, opts: Required<Pick<AudioPlayOptions, 'volume' | 'loop'>>): void;
+  play(
+    clipId: string,
+    opts: Required<Pick<AudioPlayOptions, 'volume' | 'loop'>> & Pick<AudioPlayOptions, 'rate'>,
+  ): void;
   stop(clipId: string): void;
   stopAll(): void;
 }

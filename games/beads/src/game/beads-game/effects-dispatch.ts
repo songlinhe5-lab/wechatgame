@@ -27,6 +27,7 @@ import type {
   RewardedAdProvider,
 } from '@wxgame/framework';
 import {
+  AUDIO_BOARD_SELECT_RATE,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
@@ -75,6 +76,12 @@ export function hapticKindFor(type: string): HapticKind | undefined {
   return HAPTIC_MAP.get(type);
 }
 
+/** sfx 请求选项（与 `GameSettings.sfx` 同形；[WXG-T-1147] 触底拍地板/变调透传）。 */
+export interface SfxOpts {
+  readonly rate?: number;
+  readonly minInterval?: number;
+}
+
 /**
  * 音频派发订阅（WXG-T-096 / BD-05）：clip 选择**只**按 `audio-events §1` 的触发源事件，
  * 时长与限流不在这里发明（真源 = §1 表 + §3.2 分档 + §3.12 冻结值，均在 `GameSettings.sfx`
@@ -82,14 +89,23 @@ export function hapticKindFor(type: string): HapticKind | undefined {
  *
  * ⛔ 注册序即原 `_subscribe` 音频块序，逐条对齐；调用点须在数据投影订阅（bead:placed →
  * tray.consumeNeeded）之后，保持同一事件上「投影先于发声」的既有先后。
+ *
+ * [WXG-T-1147 · TODO-FLOW-02] `isBatchLanding` = 批量抑制门：组落座队列在臂时 `bead:placed`
+ * **不即时发声**（发声改由 `FeedbackFx` 触底拍接管，计划 §3.4）；解环/单发无队列 ⇒
+ * 本即时声口径逐字不变。事件本身照发（`bead:placed` 事件序零改动）。
  */
 export function attachAudioCues(
   bus: EventBus<EventMap>,
-  sfx: (clipId: string) => void,
+  sfx: (clipId: string, opts?: SfxOpts) => void,
+  isBatchLanding: () => boolean = () => false,
 ): (() => void)[] {
   return [
-    bus.on('bead:placed', () => sfx(AUDIO_CLIP_PLACE)),
+    bus.on('bead:placed', () => {
+      if (!isBatchLanding()) sfx(AUDIO_CLIP_PLACE);
+    }),
     bus.on('tray:selected', () => sfx(AUDIO_CLIP_SELECT)),
+    // [WXG-T-1147 · 哑巴修复②] 盘面珠选原先全程无声：补接同 clip 的 1.12x 变体（计划 §3.4）。
+    bus.on('board:selected', () => sfx(AUDIO_CLIP_SELECT, { rate: AUDIO_BOARD_SELECT_RATE })),
     bus.on('bead:rejected', () => sfx(AUDIO_CLIP_REJECT)),
     // A05-07：道具生效帧两条并存（id 不同 ⇒ 不被同帧去重吞掉）；
     //         `affectedCells` 为空 ⇒ **零发声**（powerups §4 零噪声原则）。

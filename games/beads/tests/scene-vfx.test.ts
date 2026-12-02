@@ -505,17 +505,22 @@ describe('单色齐备提示 · 某色全部归位（T-244 十六/十七/十八�
 
   it('`pulse`：光带**从左到右扫过**该色格（列 0 先亮、列 3 后亮）⇒ 珠体零位移；邻色不亮；扫完即消', () => {
     const { h, restA } = setup('wxgame.beads.test.color-wave-pulse', 'pulse');
-    expect(h.game.snapshot.colorWaveColorIdx, '`pulse` 不占位移通道 ⇒ 应当场起播').toBe(1);
+    // [WXG-T-1147 · 哑巴修复③] `pulse` 与 `jump` 同进让位门：落子帧不再当场起播，
+    // 声（引爆和弦）与光同在队列释放帧。
+    expect(h.game.snapshot.colorWaveColorIdx, '落位队列未空就当场起播 ⇒ 让位门失效').toBe(0);
     // cols=6 ⇒ 错峰 = 600/5 = 120ms、单珠闪 200ms ⇒ 列 0 与列 3 的首亮帧必须差开。
     // ⛔ 不猜采样点（门释放/帧粒度会浮动）：扫全程，只问顺序与墙钟时长这两个事实。
     let firstLit0 = -1;
     let firstLit3 = -1;
     let lastLit = -1;
     let sawWash = false;
-    const steps = Math.ceil(COLOR_WAVE_SWEEP_MS / 20) + 4; // 通道全长 + 4 帧收尾
+    let armedIdx = 0;
+    // 通道全长 + 收尾 4 帧；[WXG-T-1147] 再留 12 帧给让位门（末珠触底 ≤200ms 才起播）。
+    const steps = Math.ceil(COLOR_WAVE_SWEEP_MS / 20) + 4 + 12;
     for (let k = 0; k < steps; k++) {
       h.advance(0.02);
       const s = h.game.snapshot;
+      armedIdx = armedIdx || s.colorWaveColorIdx;
       const lit0 = ringAlphaAt(s, 0, 0, LIT1) > 0;
       const lit3 = ringAlphaAt(s, 0, 3, LIT1) > 0;
       if (firstLit0 < 0 && lit0) firstLit0 = k;
@@ -526,6 +531,7 @@ describe('单色齐备提示 · 某色全部归位（T-244 十六/十七/十八�
       expect(ringAlphaAt(s, 0, 1, LIT2), '邻色跟着亮 ⇒ 参与集过宽').toBe(0);
     }
     const end = h.game.snapshot;
+    expect(armedIdx, '让位门从未放行 ⇒ 主角色没上').toBe(1);
     expect(firstLit0, '该色格从未亮 ⇒ 亮度通道没接上').toBeGreaterThanOrEqual(0);
     expect(firstLit3, '光带没扫到后列 ⇒ 不是「从左到右」').toBeGreaterThan(firstLit0);
     // 二十批：通道比旧的 `COLOR_WAVE_MS` 长 ⇒ 墙钟上“最后一次亮”必须落在旧通道结束之后。

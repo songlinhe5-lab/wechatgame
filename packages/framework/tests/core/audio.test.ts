@@ -36,6 +36,22 @@ describe('AudioScheduler', () => {
     expect(backend.played).toEqual(['hit', 'hit']);
   });
 
+  // [WXG-T-1147 / TODO-FLOW-02] 五声音阶变调的透传通道：缺省 1，传了就到底。
+  it('forwards rate to the backend (default 1)', () => {
+    const received: (number | undefined)[] = [];
+    const backend = {
+      play: (_id: string, opts: { volume: number; loop: boolean; rate?: number }) =>
+        received.push(opts.rate),
+      stop: () => {},
+      stopAll: () => {},
+    };
+    const audio = new AudioScheduler(backend);
+    audio.play('a');
+    audio.play('b', { rate: 1.26 });
+    audio.flush(1 / 60);
+    expect(received).toEqual([1, 1.26]);
+  });
+
   it('caps the number of distinct sounds per frame', () => {
     const backend = new NullAudioBackend();
     const audio = new AudioScheduler(backend, { maxPerFrame: 2 });

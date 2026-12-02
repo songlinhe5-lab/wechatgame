@@ -254,6 +254,7 @@ S9 暂停与设置（控制 S1 状态 + 写 S8）
 | 常量 | 值 | 说明 |
 |---|---|---|
 | `AUDIO_SFX_MIN_INTERVAL` | 0.05 s | 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔默认档；`beads-game.ts` L1484 现状值转正 |
+| `AUDIO_PLACE_BEAT_MIN_INTERVAL` | 0.035 s | **[WXG-T-1147 · TODO-FLOW-02]** 批量落子「触底拍」专用抽稀地板（出处 = 计划 §3.4：150–220ms 窗奏出 4–6 记）；仅覆盖批量路径的显式 `minInterval`，单发/解环路径仍走上一行 0.05 档。五声音阶 `playbackRate` 倍频表与 2.5s 顺延窗属**音色实现参数**（住 `tuning/audio.ts` + `audio-voices` 精神），不进本表 |
 | `AUDIO_REJECT_MIN_INTERVAL` | 0.5 s | `sfx_reject` 最小重触发间隔 = §3.8「错误反馈 ≤2 次/秒」音频侧换算；**修正现状违约**（统一 0.05s 致 reject 达 20 次/秒）。分档表见 `design/audio/audio-events.md` §3.2 |
 | `AUDIO_CLIP_TOTAL` | **20** | 19 SFX + 1 BGM（v1.26 +`sfx_denied` 不可填格轻压，WXG-T-128 裁定 3 / WXG-T-152 原子批：与 `audio-events.md §1` 表行、`tuning.ts`、`audio-voices.ts`、`SPEC_CLIPS` 同批，勿拆）；**新增音效应先改 `audio-events.md §1` 再改本表**（判据 A05-24：`tuning.ts` clip 集 ≡ §1 表，双向无孤儿） |
 | `AUDIO_MAX_PER_FRAME` | **6** | 单帧派发上限 = `core/audio/audio.ts` 默认值的**显式冻结**（防无声漂移）。audio-events §3.1 同帧最坏情形核算均 ≤6 ⇒ MVP 不依赖抢占 |

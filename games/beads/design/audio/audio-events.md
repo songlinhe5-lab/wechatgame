@@ -32,7 +32,7 @@
 | ID | 触发源事件（systems-index §4） | §5 行 | 时长 (ms) | 音效描述（§5 原文，不自创） | 对齐的视觉通道（同帧） | 状态 |
 |---|---|---|---|---|---|---|
 | `sfx_place` | `bead:placed` | 珠子落座 | 120 | 落座"嗒"（软） | `vfx_fill_pop` scale 1.06→1.0 | 待做 |
-| `sfx_select` | `tray:selected` | 托盘选中 | 100 | 轻"啵" | 上移 4px + 投影加深 + 圆点 | 待做 |
+| `sfx_select` | `tray:selected` / `board:selected` | 托盘选中 | 100 | 轻"啵" | 上移 4px + 投影加深 + 圆点 | 待做 |
 | `sfx_reject` | `bead:rejected` | 放错拒绝 | 200 | 低"咚"（≤2 次/秒） | `vfx_wrong_shake` ±3px ×2 + danger 描边闪 2 次 | 待做 |
 | `sfx_dissolve` | `powerup:used` | 消除（道具） | 200 | 溶解"沙" | `vfx_clear_dissolve` scale→0.6 淡出 | 待做 |
 | `sfx_powerup` | `powerup:used` | 道具生效 | 400 | 魔法"叮" | 全屏轻扫光 | 待做 |
@@ -141,7 +141,7 @@
 | `sfx_denied` | **0.25** | = 视觉侧同格重启门 `DENIED_PRESS_RESTART_GATE_MS`（250 ms）/1000 换算，**不新造数值**（Q-A05-5 ⑥ / assets-spec §1.6.7） |
 | `sfx_urgent_beat` | **0.9** | 周期 = `TIMER_TICK` 1.0s，留 0.1s 余量吸收 fixedStep 累加抖动，防偶发双拍 |
 | `sfx_tray_full` | **1.0** | 事件本身间隔 ≥ `SPAWN_INTERVAL` 下界 2.0s（§3.4），1.0s 仅作防御 |
-| `sfx_place` / `sfx_select` | **0.05**（沿用现状） | 高频短音需保留连打手感；防糊靠**音色短促 + 同帧去重**而非拉长限流（`audio-spec.md` §2.4） |
+| `sfx_place` / `sfx_select` | **0.05**（沿用现状） | 高频短音需保留连打手感；防糊靠**音色短促 + 同帧去重**而非拉长限流（`audio-spec.md` §2.4）。**[WXG-T-1147 · TODO-FLOW-02] 注**：组批量落子改走**触底拍**专用地板 `AUDIO_PLACE_BEAT_MIN_INTERVAL=0.035`（§3.12 同批新增；声绑每颗珠真实触底时刻 = `groupLandOffsetMs+perBead`，playbackRate 映射五声音阶，计划 §3.4）；单发/解环路径仍走本行 0.05 档。`board:selected` 取盘珠选 = 同 clip 的 **1.12x 变调**（不新造 clip，零新增资源） |
 | 其余（一次性事件音） | **0**（不限流） | 由状态机天然单次触发（过关/结算/面板/续时/stage） |
 
 ---
@@ -154,7 +154,7 @@
 
 | # | 事件 ID | 判据（可执行） | 道次 |
 |---|---|---|---|
-| A05-01 | `sfx_place` | 广播 `bead:placed` 的那一 `tick(1/60)` 内入队，帧末 `flush()` 后 `backend.played` 新增且**仅新增** `sfx_place`；同 tick 的 render model 中该格呈 `vfx_fill_pop` 起始态（scale=1.06 侧）⇒ 音视频同帧 | `[N]` |
+| A05-01 | `sfx_place` | **[WXG-T-1147 改判]** 广播 `bead:placed` 的落子帧**零发声**（组落座队列在臂 ⇒ 批量抑制门）；推进到该颗真实触底时刻（≤`GROUP_LAND_TOTAL_MS`=200ms）后 `flush()` 新增且**仅新增** `sfx_place`；解环器/单发路径（无队列）仍保持原「同帧入队帧末派发」口径不变 | `[N]` |
 | A05-02 | `sfx_place` | 端到端延迟 ≤1 帧（16.67 ms）：从事件广播到 `backend.play()` 之间不跨越第二次 `flush()` | `[N]` |
 | A05-03 | `sfx_place` | 实际发声时长 ≤120 ms（§5）；软起音、无 click 爆音 | `[B]`+`[P]` |
 | A05-04 | `sfx_select` | `tray:selected` 帧内入队 `sfx_select`，时长 ≤100 ms；同帧托盘珠呈上移 4px 态 | `[N]`（入队/同帧）·`[B]`（时长） |

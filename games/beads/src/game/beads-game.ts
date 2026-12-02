@@ -58,7 +58,7 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -732,6 +732,18 @@ export class BeadsGame {
     });
     this._fx = new FeedbackFx({
       get playing() { return self._machine.current === 'playing'; },
+      // [WXG-T-1147 · TODO-FLOW-02] 触底拍：声跟真实触底帧（五声音阶变调 + 0.035 抽稀地板），
+      // 触觉跟节拍（首拍 / 每 2 颗 / 末拍 light）。
+      placeBeat(rate, vibrate) {
+        self._sfx(AUDIO_CLIP_PLACE, { rate, minInterval: AUDIO_PLACE_BEAT_MIN_INTERVAL });
+        if (vibrate) self._emit('haptic:trigger', { kind: 'light' });
+      },
+      // [WXG-T-1147 · 哑巴修复③] 单色齐备引爆帧：和弦爆发复用 `combo_t3`（TODO-AV-02 换专属
+      // 样本；⛔ 不新增 clip id，A05-24 闭合集）+ medium 触觉。
+      colorCueClimax() {
+        self._sfx(AUDIO_CLIP_COMBO_T3);
+        self._emit('haptic:trigger', { kind: 'medium' });
+      },
     });
     this._board = new BoardCameraController({
       get grid() { return self._grid; },
@@ -1700,8 +1712,10 @@ export class BeadsGame {
       this._tray.takeBead(m.slot);
       // `[WXG-T-1084]` **真正落下一步**的统一生效点（空位填 / 换出两支都经过）⇒ 起跑。
       this._clockArmed = true;
-      this._emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: bead, slot: m.slot });
+      // [WXG-T-1147] 先 push 后 emit：批量抑制门（`attachAudioCues` 读 `fx.groupLanding`）
+      // 在发事件时必须已见队列 ⇒ 本批发声改由触底拍接管。事件序逐颗不变。
       this._fx.pushGroupLand(m.targetRow, m.targetCol, i);
+      this._emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: bead, slot: m.slot });
       this._conservation.check('trayRestore 归位');
     }
     // 同帧可能达成零错位 ⇒ cleared-priority（与 _stepSolverFx 序列末同判例）。
@@ -2545,7 +2559,9 @@ export class BeadsGame {
     // （T5 效果派发协作模块）。注册序、clip 映射、限流口径与 tray:full 死路径注释逐条随迁；
     // 返回的 unsub 并入 `_unsubs`，`dispose()` 统一解绑。调用点仍在数据投影订阅之后
     // ⇒「同一 bead:placed 上投影先于发声」的既有先后不变。
-    this._unsubs.push(...attachAudioCues(bus, (clipId) => this._sfx(clipId)));
+    this._unsubs.push(
+      ...attachAudioCues(bus, (clipId, opts) => this._sfx(clipId, opts), () => this._fx.groupLanding),
+    );
   }
 
   /** Load a normal level: fresh grid/tray/rhythm/timer (S5 §2.4 reset list). */
@@ -3244,7 +3260,8 @@ export class BeadsGame {
           // 首格 = 被点格，已由 `judgePlacement` 写入；后续 BFS 格在此落子。
           if (i > 0 && !this._grid.fill(c.row, c.col, colorIdx)) break; // 防御：格已被占
           this._tray.takeBead(slot);
-          this._emit('bead:placed', { row: c.row, col: c.col, colorIdx, slot });
+          // [WXG-T-1147 · TODO-FLOW-02] 先 push 后 emit：`bead:placed` 总线即时声的批量抑制门
+          // 读得到已建队列 ⇒ 本批发声改由触底拍接管（事件序逐颗不变）。
           // [T-244 修正 · 2026-10-04 用户报「没有错峰落子/没有下压/顺序不由近及远」]
           // 病灶：本循环每颗调 `FeedbackFx.armPlace`（**G1 单槽**）⟹ 逐颗互相覆盖，只有**最后一颗**
           // 有落座动画 ⟹ 组批量时：无错峰、无下压、顺序无从谈起（**首版挂错了路径**——
@@ -3262,6 +3279,7 @@ export class BeadsGame {
           // ⛔ 撤销修正二批的「环号 + 同环同时」：用户明确改口径为**按落珠顺序**逐颗延迟。
           // 「由近及远」仍成立 —— `planGroupFill` 的填充序本身 = 被点格 + BFS 由近及远。
           this._fx.pushGroupLand(c.row, c.col, i);
+          this._emit('bead:placed', { row: c.row, col: c.col, colorIdx, slot });
           // GAP-03：首次落子即清引导（事件驱动，无计时器，§6.1）。
           // BD-32：引导完成**显式落盘** —— patch 只置 dirty，杀进程场景 flush 前丢
           // 写 ⇒ 此处一次性低频 IO 直接 save()。幂等守卫：仅首次落子写一次（后续
@@ -3386,9 +3404,9 @@ export class BeadsGame {
 
   // ──────────────────────────────────────────────── S9 settings & audio channels
 
-  /** 音频请求门（实现与限流分档见 `GameSettings.sfx`）。 */
-  private _sfx(clipId: string): void {
-    this._settings.sfx(clipId);
+  /** 音频请求门（实现与限流分档见 `GameSettings.sfx`；[WXG-T-1147] opts = 触底拍地板/变调透传）。 */
+  private _sfx(clipId: string, opts?: { rate?: number; minInterval?: number }): void {
+    this._settings.sfx(clipId, opts);
   }
 
   /** Normal-mode clear → unlock progression (write on key events only). */

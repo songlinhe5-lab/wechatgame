@@ -17,6 +17,7 @@ import { describe, expect, it } from 'vitest';
 
 import { MockRewardedAdProvider } from '@wxgame/framework';
 import {
+  AUDIO_BOARD_SELECT_RATE,
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
@@ -48,6 +49,7 @@ import {
   TIMER_URGENT_T,
 } from '../src/config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../src/config/audio-voices.js';
+import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { clearPanelLayout, type ClearPanelAction } from '../src/systems/clear-panel.js';
 import { pausePanelLayout, type PausePanelAction } from '../src/systems/pause-panel.js';
 import {
@@ -270,7 +272,7 @@ describe('bgm_main 曲谱不变式（Track 1 · F 大调 ♩=72 · 6 小节）',
 });
 
 describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
-  it('bead:placed 的那一帧 flush 后**仅**新增 sfx_place', () => {
+  it('[WXG-T-1147 改判] 落子帧零发声（批量抑制门），触底帧恰一发 sfx_place', () => {
     const h = makeHarness();
     const slot = h.game.giveTrayBead(h.game.grid.requiredColor(0, 0));
     h.game.selectTraySlot(slot);
@@ -280,7 +282,17 @@ describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
       h.game.tapGridCell(0, 0);
       h.services.audio.flush(FRAME);
     });
-    expect(added).toEqual([AUDIO_CLIP_PLACE]);
+    // 组落座队列在臂 ⇒ 落子帧不即时发声（发声改由触底拍接管，计划 §3.4）
+    expect(added).toEqual([]);
+    // 单颗 = spread 0 ⇒ 触底时刻 = `GROUP_LAND_TOTAL_MS`(200ms)：11 帧（≈183ms）内仍静默；
+    // 再扫到 16 帧必须出现且只出现一记（浮点累加不猜边界，ponytail: 只问事实）。
+    const places = () => h.audio.played.filter((id) => id === AUDIO_CLIP_PLACE);
+    for (let i = 0; i < 11; i++) tick(h);
+    expect(places()).toHaveLength(0);
+    for (let i = 0; i < 5 && places().length === 0; i++) tick(h);
+    expect(places()).toHaveLength(1);
+    for (let i = 0; i < 3; i++) tick(h);
+    expect(places()).toHaveLength(1); // 队列已清 ⇒ 不重复发声
   });
 
   it('端到端延迟 ≤1 帧：入队后不跨第二次 flush 即已派发', () => {
@@ -291,6 +303,83 @@ describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
     expect(h.audio.played).toHaveLength(0);
     h.services.audio.flush(FRAME);
     expect(h.audio.played).toEqual([AUDIO_CLIP_SELECT]);
+  });
+
+  // [WXG-T-1147 · 哑巴修复②] 盘面珠选原先全程无声：board:selected 补接 select 的 1.12x 变体。
+  it('board:selected ⇒ sfx_select 带 1.12x rate 入队', () => {
+    const h = makeHarness();
+    clearPlayed(h);
+    const opts: Array<{ rate?: number }> = [];
+    const sched = h.services.audio as unknown as {
+      play: (id: string, o?: { rate?: number }) => void;
+    };
+    const orig = sched.play.bind(h.services.audio);
+    sched.play = (id, o) => {
+      opts.push(o ?? {});
+      orig(id, o);
+    };
+    h.events.emit('board:selected', { row: 0, col: 0, colorIdx: 1, count: 1 });
+    h.services.audio.flush(FRAME);
+    sched.play = orig;
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_SELECT)).toHaveLength(1);
+    expect(opts[0]?.rate).toBe(AUDIO_BOARD_SELECT_RATE);
+  });
+});
+
+/**
+ * [WXG-T-1147 · TODO-FLOW-02] 触底拍调度器（`FeedbackFx` 单元道，不经过总线/调度器）：
+ * 验「声绑真实触底时刻 + 五声音阶 + 2.5s 窗 + 引爆帧」四件事；抽稀/变调透传分归
+ * 框架 `audio.test.ts`（rate 通道）与本文件 A05-01 真链道。
+ */
+describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => {
+  it('批量 4 颗：逐颗跨触底时刻发声，音阶逐级上行，节拍震动 = 首/每 2/末', () => {
+    const beats: Array<{ rate: number; vibrate: boolean }> = [];
+    const fx = new FeedbackFx({
+      playing: true,
+      placeBeat: (rate, vibrate) => beats.push({ rate, vibrate }),
+    });
+    for (let i = 0; i < 4; i++) fx.pushGroupLand(0, i, i);
+    // maxOrder=3 ⇒ spread=130，触底时刻 = 70 / 113.3 / 156.7 / 200ms
+    fx.stepLandings(0.05); // 50ms：未及第一颗
+    expect(beats).toHaveLength(0);
+    for (let f = 0; f < 10; f++) fx.stepLandings(FRAME); // 累计 ≈217ms
+    expect(beats).toHaveLength(4);
+    // 首批（断窗 ⇒ 基 0）：rate = 五声表前四档
+    expect(beats.map((b) => b.rate)).toEqual([1.0, 1.122, 1.26, 1.498]);
+    // 首拍(0)/每 2 颗(2)/末拍(3) light，第 2 颗不震
+    expect(beats.map((b) => b.vibrate)).toEqual([true, false, true, true]);
+  });
+
+  it('2.5s 连续窗内第二批顺延半档（相邻倍频插值）；断窗静默归零', () => {
+    const fired: number[] = [];
+    const fx = new FeedbackFx({ playing: true, placeBeat: (rate) => fired.push(rate) });
+    fx.pushGroupLand(0, 0, 0);
+    fx.stepLandings(0.25); // 单颗 200ms 触底
+    expect(fired[0]).toBeCloseTo(1.0, 6);
+    // 同帧连续窗内再批 ⇒ 基 = 0.5 档 ⇒ rate = (1.0+1.122)/2
+    fx.pushGroupLand(0, 1, 0);
+    fx.stepLandings(0.25);
+    expect(fired[1]).toBeCloseTo((1.0 + 1.122) / 2, 6);
+    // 断窗 >2.5s（`stepPresentation` 推 `_pulseClock`）⇒ 静默回落基准（不播 combo_break）
+    fx.stepPresentation(3, false);
+    fx.pushGroupLand(0, 2, 0);
+    fx.stepLandings(0.25);
+    expect(fired[2]).toBeCloseTo(1.0, 6);
+  });
+
+  it('pulse 档并入让位门：波浪与引爆同在落位队列清空那一帧', () => {
+    let climax = 0;
+    const fx = new FeedbackFx({ playing: true, colorCueClimax: () => climax++ });
+    fx.setCue('pulse');
+    fx.pushGroupLand(0, 0, 0);
+    fx.markColorAligned(2);
+    fx.stepPresentation(FRAME, false); // 队列在臂 ⇒ 让位，不起播不引爆
+    expect(climax).toBe(0);
+    fx.stepLandings(0.25); // 末珠触底 ⇒ 队列清
+    fx.stepPresentation(FRAME, false); // 释放帧：起播 + 引爆恰一次
+    expect(climax).toBe(1);
+    fx.stepPresentation(FRAME, false); // 后续帧不重复引爆
+    expect(climax).toBe(1);
   });
 });
 

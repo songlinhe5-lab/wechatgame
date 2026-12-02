@@ -48,6 +48,7 @@ interface PendingRequest {
   volume: number;
   loop: boolean;
   minInterval: number;
+  rate: number;
 }
 
 export class AudioScheduler implements AudioSchedulerLike {
@@ -102,6 +103,7 @@ export class AudioScheduler implements AudioSchedulerLike {
       volume: opts.volume ?? 1,
       loop: opts.loop ?? false,
       minInterval,
+      rate: opts.rate ?? 1,
     });
   }
 
@@ -121,6 +123,7 @@ export class AudioScheduler implements AudioSchedulerLike {
       this._backend.play(req.clipId, {
         volume: req.volume * this._masterVolume,
         loop: req.loop,
+        rate: req.rate,
       });
     }
     this._pending.length = 0;

@@ -381,7 +381,7 @@ export class SynthAudioBackend implements AudioBackend {
     }
   }
 
-  play(clipId: string, opts: { volume: number; loop: boolean }): void {
+  play(clipId: string, opts: { volume: number; loop: boolean; rate?: number }): void {
     const voice = this._voices[clipId];
     if (!voice) {
       // 未登记 ⇒ **不发明音色**（框架里没有声音库，见 ADR-0013 的取舍）。
@@ -397,7 +397,7 @@ export class SynthAudioBackend implements AudioBackend {
       if (ctx) this._startLoop(clipId, voice, opts.volume, ctx);
       return;
     }
-    if (ctx) this._startOneShot(clipId, voice, volume, ctx);
+    if (ctx) this._startOneShot(clipId, voice, volume, ctx, opts.rate ?? 1);
   }
 
   /** `keepWanted`：退后台停曲用 —— 停实际发声但保留「应该还在播」的事实。 */
@@ -518,8 +518,16 @@ export class SynthAudioBackend implements AudioBackend {
    * 一次性 clip 播放（BD-51 存活配方）：预渲染 buffer + BufferSource + 静态增益 +
    * **无参** `start()`。不碰任何 AudioParam 时间自动化，也不 `start(when > 0)` ——
    * 微信 iOS 的 `currentTime` 恒为 0，这两条路都通向永久静音。
+   * `rate`（[WXG-T-1147] 五声音阶变调）是**构造期一次性静态赋值**（同增益判例），
+   * 不进任何时间轴自动化；weapp WebAudioContext 对 `playbackRate` 的支持需 `[R]` 复核。
    */
-  private _startOneShot(clipId: string, voice: AudioVoice, volume: number, ctx: SynthContext): void {
+  private _startOneShot(
+    clipId: string,
+    voice: AudioVoice,
+    volume: number,
+    ctx: SynthContext,
+    rate = 1,
+  ): void {
     const buffer = this._shotBuffer(clipId, voice, ctx);
     if (!buffer) return;
     const src = ctx.createBufferSource?.();
@@ -529,12 +537,14 @@ export class SynthAudioBackend implements AudioBackend {
     }
     src.buffer = buffer;
     src.loop = false;
+    if (rate !== 1 && src.playbackRate) src.playbackRate.value = rate;
     const env = ctx.createGain();
     env.gain.value = Math.max(EPS, volume); // 包络已烘进 buffer，这里只乘电平
     src.connect(env);
     env.connect(this._outputFor(voice, ctx));
     src.start();
-    this._track(src, clipId, ctx.currentTime + buffer.length / buffer.sampleRate);
+    // 变调后实际时长 = 样本时长 / rate（自清环登记跟着物理终点走）。
+    this._track(src, clipId, ctx.currentTime + buffer.length / (buffer.sampleRate * (rate > 0 ? rate : 1)));
   }
 
   /** clipId → 一次性渲染缓存：同 clip 只 CPU 算一次（复用面，⑥）。 */
