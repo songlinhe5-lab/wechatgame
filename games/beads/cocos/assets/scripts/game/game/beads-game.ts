@@ -2575,7 +2575,10 @@ export class BeadsGame {
     // §3.7 v1.78 三档时钟：关卡 `time` = **1★ 档时钟**；本局档 = 本关历史最高 +1（封顶 3★，
     // 单条件闸门 R5），时钟按档缩放。**必须在写 `_starsByLevel` 之前算**（否则刚通的星会当场推高本局档）。
     this._tierThisLevel = nextTierFor(this._starsByLevel[index] ?? 0);
-    this._timer.reset(tierSecondsFor(level.time, this._tierThisLevel, level.starTierK));
+    const baseSec = tierSecondsFor(level.time, this._tierThisLevel, level.starTierK);
+    const debugAllowed = this._services?.env?.debugAllowed ?? true;
+    const clockSec = debugAllowed && this._settings.values.debugInfo ? Math.max(300, baseSec * 5) : baseSec;
+    this._timer.reset(clockSec);
     this._clockArmed = this._armClockOnStart;
     this._sprint.reset();
     this._stageIndex = 0;
