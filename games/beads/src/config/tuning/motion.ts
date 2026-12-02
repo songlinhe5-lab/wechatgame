@@ -554,3 +554,34 @@ export const DANGER_PULSE_MS = 1000;
  * 见 `assets-spec §1.5` `tray_panel_danger`）；`reduceMotion` 下退为静态描边（D1）。
  */
 export const TRAY_FULL_PULSE_MS = 500;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1146 · 2026-12-01 计划 §3.3] **Focus Dim 双向视觉桥**（TODO-FLOW-01）。
+ * 真源 = `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`
+ * §3.3；同 `WRONG_FX_MS` / `HINT_PULSE_MS` 判例属**表现层动效参数** ⇒ 落 `tuning`，
+ * **不进 `systems-index §3`**。呼吸周期均落 §3.8 ≤3Hz 红线内；`reduceMotion` 一律退静态档（D1）。
+ */
+
+/** 非目标格暖化退让的过渡时长（ms，与 DEC-2 软切换齐步；抬起斜坡同触发点）。 */
+export const FOCUS_DIM_MS = 120;
+/** 退让满档：向底板暖色混入的比例（计划定稿 26%）。 */
+export const FOCUS_DIM_MIX = 0.26;
+/** 目标 `empty` 空格呼吸环周期（≈0.91Hz）。 */
+export const FOCUS_RING_PERIOD_MS = 1100;
+/** 呼吸环 α 波段下/上沿。 */
+export const FOCUS_RING_ALPHA_MIN = 0.45;
+export const FOCUS_RING_ALPHA_MAX = 0.9;
+/** D1（`reduceMotion`）静态档。 */
+export const FOCUS_RING_ALPHA_STATIC = 0.75;
+/** 呼吸环线宽（设计 px）。 */
+export const FOCUS_RING_LINEWIDTH = 2;
+/** 0 空格「挡路豆」外沿轻提示：复用呼吸通道，α 更轻（数值 `[待playtest]`，计划只定「极轻」）。 */
+export const FOCUS_BLOCK_RING_ALPHA_MIN = 0.18;
+export const FOCUS_BLOCK_RING_ALPHA_MAX = 0.42;
+export const FOCUS_BLOCK_RING_ALPHA_STATIC = 0.3;
+/** 托盘「可直清」组首槽微光点：脉冲周期（≈0.83Hz）、α 波段、D1 静态档、半径（px，计划「4px」）。 */
+export const TRAY_DOT_PERIOD_MS = 1200;
+export const TRAY_DOT_ALPHA_MIN = 0.55;
+export const TRAY_DOT_ALPHA_MAX = 0.95;
+export const TRAY_DOT_ALPHA_STATIC = 0.85;
+export const TRAY_DOT_RADIUS_PX = 4;

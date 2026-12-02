@@ -38,6 +38,15 @@ import {
     EXPAND_BTN_LABEL,
     EXPAND_BTN_LABEL_W,
     EXPAND_BTN_RADIUS,
+    FOCUS_BLOCK_RING_ALPHA_MAX,
+    FOCUS_BLOCK_RING_ALPHA_MIN,
+    FOCUS_BLOCK_RING_ALPHA_STATIC,
+    FOCUS_DIM_MIX,
+    FOCUS_RING_ALPHA_MAX,
+    FOCUS_RING_ALPHA_MIN,
+    FOCUS_RING_ALPHA_STATIC,
+    FOCUS_RING_LINEWIDTH,
+    FOCUS_RING_PERIOD_MS,
     GEAR_HOLE_R,
     GEAR_HUB_R,
     GEAR_TEETH,
@@ -62,6 +71,11 @@ import {
     TIMER_CAPSULE_SHADOW_ALPHA,
     TIMER_CAPSULE_SHADOW_DY,
     TRAY_COLS,
+    TRAY_DOT_ALPHA_MAX,
+    TRAY_DOT_ALPHA_MIN,
+    TRAY_DOT_ALPHA_STATIC,
+    TRAY_DOT_PERIOD_MS,
+    TRAY_DOT_RADIUS_PX,
     TRAY_FULL_PULSE_MS,
     TRAY_PLATE,
     TRAY_SLOT,
@@ -111,6 +125,7 @@ import {
     POWERUP_INK_STAR,
     POWERUP_INK_STRAW,
     POWERUP_INK_WAND,
+    TRAY_DOT_INK,
     endpointOf,
     withAlpha,
     type BeadInks,
@@ -291,6 +306,24 @@ function hintAlpha(clock: number, reduce: boolean): number {
 /** GAP-10 告急 α 脉冲：0.6↔1.0 @1000ms；D1 减弱动效 → 静态红字（α=1）。 */
 function dangerAlpha(clock: number, reduce: boolean): number {
     return reduce ? 1 : breathe(clock, DANGER_PULSE_MS, 0.6, 1);
+}
+
+/**
+ * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 目标 `empty` 空格同色呼吸环 α：
+ * 0.45↔0.90 @1100ms；D1 → 静态 0.75。
+ */
+function focusRingAlpha(clock: number, reduce: boolean): number {
+    return reduce ? FOCUS_RING_ALPHA_STATIC : breathe(clock, FOCUS_RING_PERIOD_MS, FOCUS_RING_ALPHA_MIN, FOCUS_RING_ALPHA_MAX);
+}
+
+/** [WXG-T-1146] 0 空格「挡路豆」外沿轻提示 α：同周期、波段更轻；D1 → 静态。 */
+function focusBlockRingAlpha(clock: number, reduce: boolean): number {
+    return reduce ? FOCUS_BLOCK_RING_ALPHA_STATIC : breathe(clock, FOCUS_RING_PERIOD_MS, FOCUS_BLOCK_RING_ALPHA_MIN, FOCUS_BLOCK_RING_ALPHA_MAX);
+}
+
+/** [WXG-T-1146] 托盘「可直清」组首槽微光点 α：0.55↔0.95 @1200ms；D1 → 静态 0.85。 */
+function trayDotAlpha(clock: number, reduce: boolean): number {
+    return reduce ? TRAY_DOT_ALPHA_STATIC : breathe(clock, TRAY_DOT_PERIOD_MS, TRAY_DOT_ALPHA_MIN, TRAY_DOT_ALPHA_MAX);
 }
 
 /**
@@ -539,7 +572,24 @@ function drawGrid(
      * `drawEmptySocket`。档位与珠/槽**同一把尺**（`sizeSmall` ⇒ 无孔档），⛔ 不新增推导。
      * 本框在循环外建一次（旧写法每格新建两个同形字面量 ⇒ 顺手收掉）。
      */
-    const tileOpts: TargetTileOptions = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle };
+    const tileOpts: { -readonly [K in keyof TargetTileOptions]: TargetTileOptions[K] } = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle };
+    /**
+     * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] **Focus Dim 双向视觉桥**：选中锚的主角色派生
+     * 全部在循环外算一次（L5：只读快照；循环内只覆写 `tileOpts.dimMix` 一个整型槽）。
+     * 无锚 ⇒ `activeColorIdx = -1` ⇒ `dimMix = 0` 且两个环门全关 ⇒ **静态默认帧零图元漂移**
+     *（封箱红线）。退让只走 blit 基色调制，⛔ 不叠 `Graphics` 遮罩矩形（48×48 大盘 ~2000/帧）。
+     */
+    const activeColor = snap.activeColorIdx;
+    const dimOn = activeColor > 0;
+    tileOpts.dimToward = palette.background; // 退让方向色 = 底板暖米纸
+    // D1（`reduceMotion`）⇒ 跳斜坡直接满档（与 lift 的 view 侧施法同口径）；否则吃 120ms 进格量。
+    const dimMix = dimOn ? FOCUS_DIM_MIX * (snap.reduceMotion ? 1 : snap.focusDimProgress) : 0;
+    // 同色呼吸环 / 挡路豆轻提示的墨与 α（主角色 `lit` 端点，循环外一次派生）。
+    const focusInk = dimOn ? endpointOf(inks, activeColor).lit : '';
+    const focusRingA = dimOn ? focusRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
+    const blockCueOn =
+        dimOn && snap.traySelected >= 0 && (snap.emptyColorMask & (1 << activeColor)) === 0;
+    const blockRingA = blockCueOn ? focusBlockRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     /**
      * 抬起量的等比因子（**盘面与托盘同一式**，T-244 十三批④）⇒ 理据与负面后果见
      * `selectLiftScale` 函数注（本行不再重列，⛔ 两处各写一遍就是本批要收掉的东西）。
@@ -631,6 +681,7 @@ function drawGrid(
                 // [WXG-T-254] **wrong 抖动的本格不合并**：坑已住在底图里 ⇒ 吃不到 `dx` 就丢了这个部件。
                 // 合并后若把 tile 也推到 `bx`，就是 T-242 要修的「地皮在抖」（露 2px 白缝）⇒
                 // 该格（同屏最多 1 格、≤200ms）退回两条的旧路径，其余格照旧一条。
+                tileOpts.dimMix = dimMix > 0 && cell.colorIdx !== activeColor ? dimMix : 0;
                 const tileMerged = hideBoard ? false : drawTargetTile(
                     builder, cx, cy, cell.colorIdx, inks, snap.gridPitch, isWrong ? undefined : tileOpts,
                 );
@@ -657,6 +708,11 @@ function drawGrid(
                 // 故⛔ 不门 `snap.onboarding`（无提示时 `hintRow = -1`，坐标从不为负 ⇒ 天然不命中）。
                 if (i === snap.hintRow && j === snap.hintCol) {
                     drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+                }
+                // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（主角色 `lit`，线宽 2dp）；
+                // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
+                if (dimOn && cell.colorIdx === activeColor) {
+                    drawStateRing(builder, bx, cy, snap.gridCell, focusInk, focusRingA, FOCUS_RING_LINEWIDTH);
                 }
                 // GAP-04 `wrong`：danger 描边**单次脉冲**（与抖动同格同帧，WXG-T-102/BD-29）。
                 if (isWrong) {
@@ -758,6 +814,10 @@ function drawGrid(
                 // `[WXG-T-226 EP12-S4]` tint 臂档位驱动：⛔ 与 `hideHole` **恒同步**（无孔 ⇔ holeless），
                 // 否则会出现「档位说有孔、mask 是无孔」的错配。⛔ 不传 ⇒ tint 臂不命中（V-5 绿线锚）。
                 maskGauge: sizeSmall ? 'holeless' : 'holed',
+                // [WXG-T-1146] 非目标**珠色**的珠体向暖退让（判定用珠色 `beadColorIdx || colorIdx`，
+                // ⛔ 不是底色；dim 只进 tint 臂基色，矢量/烘焙臂零消费）。
+                dimMix: dimMix > 0 && (cell.beadColorIdx || cell.colorIdx) !== activeColor ? dimMix : 0,
+                dimToward: palette.background,
             };
             // §5 抬起斜坡值单独存 `groupLift`：下方的分离影要用它，而 `draft.lift`
             // 随后可能被 G4 波浪覆写（同格重叠窗口 ⇒ 读 draft.lift 会让影在波峰处消失）。
@@ -813,6 +873,7 @@ function drawGrid(
             // B0 连续目标色底图：与 empty 分支同图元同色档 ⇒ 整片谜面一张图（v1.5-r8）。
             // ⛔ 锁格心、不吃 lift / scale / pop 包络（§1.6.1 P0 陷阱 #2）。
             // 边长同上：= 缩放后格距，与 `opts.size`（`snap.gridCell`）同尺（ADR-0020 甲案）。
+            tileOpts.dimMix = dimMix > 0 && cell.colorIdx !== activeColor ? dimMix : 0;
             const tileMergedFilled = hideBoard ? false : drawTargetTile(builder, bx, cy, cell.colorIdx, inks, snap.gridPitch, tileOpts);
             // §5 分离影（仅选中组）：珠抬起来 ⇒ 影留在格面。默认皮肤 `facet-4` 无阴影层，
             // 本层是盘面**唯一**随高度变化的通道（= 斜俯视的立体感载体）。函数内注释含口径。
@@ -861,6 +922,15 @@ function drawGrid(
             // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
             // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
             if (!glHidden && !hideBeads) drawFilledBead(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, opts);
+            // [WXG-T-1146 §3.3] tray 锚选中色在盘面已无可填空格 ⇒ 对占据目标色格的异色「挡路豆」
+            // 给极轻外沿脉冲（搬开即露洞读数）；环在珠体之上，与状态环同层。
+            if (
+                blockCueOn &&
+                cell.colorIdx === activeColor &&
+                (cell.beadColorIdx || cell.colorIdx) !== activeColor
+            ) {
+                drawStateRing(builder, bx, cy, snap.gridCell, focusInk, blockRingA, FOCUS_RING_LINEWIDTH);
+            }
             // [T-244 十八批] `pulse` 档：本格目标色的 `lit`（= `mix(base, #FFF, 0.38)`，端点表内既有档）
             // 只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与 `wrong`/`named`/`denied` 同一个
             // `drawStateRing` ⇒ 「这格有话说」是既有语言）。⛔ 零位移零缩放 ⇒ 与落位动画结构性正交。
@@ -1098,6 +1168,11 @@ function drawTray(
             }
         }
     }
+    // [WXG-T-1146 TODO-FLOW-01 · §3.3] 可直清徽标：每色**组首槽**位跟踪（整型位轮询，零分配）；
+    // `trayActionableMask = 0`（无选中/无可落色）⇒ 门全关 ⇒ 静态默认帧零图元。
+    let traySeenMask = 0;
+    const dotOn = snap.trayActionableMask !== 0;
+    const dotA = dotOn ? trayDotAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     builder.beginContainer(TRAY_SCOPE_ID);
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         const slot = snap.traySlots[idx]!;
@@ -1134,6 +1209,10 @@ function drawTray(
         }
 
         const selected = slot.state === 'selected';
+        // [WXG-T-1146] 本色首次出现的有珠槽 = 组首槽（同色连续成块，首见即首槽）。
+        const colorBit = 1 << slot.colorIdx;
+        const isGroupHead = (traySeenMask & colorBit) === 0;
+        traySeenMask |= colorBit;
         // Selected: lift + darker L0 shadow + indicator dot (§1.2 selected row).
         // §5 v1.5-r10：与板锚组共用 `liftProgress` ⇒ 不会出现“板上的珠在抬、托盘的珠瞬跳”。
         // [T-244 十三批 ③④ · 用户裁「抬起量并轨 + 乘 `liftScale`」] 曾与盘面**逐字一条式**：
@@ -1297,6 +1376,16 @@ function drawTray(
         // GAP-03 引导：首珠所在槽外描边脉冲呼吸（与目标格 `hint` 同周期、同色）。
         if (snap.onboarding && idx === snap.guideSlot) {
             drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+        }
+        // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
+        // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
+        if (dotOn && isGroupHead && !tlHidden && (snap.trayActionableMask & colorBit) !== 0) {
+            builder.circle(
+                cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2,
+                cy - TRAY_SLOT / 2 + TRAY_DOT_RADIUS_PX + 2,
+                TRAY_DOT_RADIUS_PX,
+                { fill: withAlpha(TRAY_DOT_INK, dotA) }, // [WXG-T-1146] 固定暖白，⛔ 不读随肤 token
+            );
         }
     }
     builder.endContainer(); // `[WXG-T-1096]` 与上方 beginContainer(TRAY_SCOPE_ID) 成对

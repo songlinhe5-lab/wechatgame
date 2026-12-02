@@ -225,6 +225,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     }
     let appeared = 0;
     let disappeared = 0;
+    // [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 双向视觉桥的两个颜色位图（bit = colorIdx，
+    // 局部整型累加 ⇒ 逐帧零新数组、零 Set、零分配）。
+    let emptyColorMask = 0;
+    let trayColorMask = 0;
     for (let i = 0; i < cellsNeeded; i++) {
         const row = Math.floor(i / src.grid.cols);
         const col = i % src.grid.cols;
@@ -238,6 +242,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         out.colorIdx = cell.colorIdx;
         out.beadColorIdx = cell.beadColorIdx;
         out.void = cell.void;
+        // 盘面存在 ≥1 个同色可填空格（locked/void/无色不入位；口径同 `aimHintAtFirstFillable`）。
+        if (cell.state === 'empty' && !cell.void && cell.colorIdx > 0) {
+            emptyColorMask |= 1 << cell.colorIdx;
+        }
     }
     // `[WXG-T-1130]` ⛔ 生产不写：这条只在 `debugInfo` 开时才有意义（计数照算，成本是两个 int）。
     if (debugLog && (appeared !== 0 || disappeared !== 0)) {
@@ -273,6 +281,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         const out = s.traySlots[i]!;
         out.state = slot.state;
         out.colorIdx = slot.colorIdx;
+        // [WXG-T-1146] 托盘持有色位图（与 emptyColorMask 求交 ⇒ 「点击即可直接落位」色）。
+        if (slot.state !== 'free' && slot.colorIdx > 0) trayColorMask |= 1 << slot.colorIdx;
     }
     s.trayExpanded = src.tray.expanded;
     s.trayCanExpand = src.tray.canExpand;
@@ -290,6 +300,12 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         }
     }
     s.boardSelectedCol = src.boardSelected ? src.boardSelected.col : -1;
+    // [WXG-T-1146 TODO-FLOW-01 · §3.3] 双向视觉桥三字段：位图纯整数位与；主角色按锚派生
+    //（tray 锚 = 选中组珠色，board 锚 = 锚珠 `beadColorIdx`，两侧互斥至多一侧 ≥ 0）⇒ view 只读（L5）。
+    s.emptyColorMask = emptyColorMask;
+    s.trayActionableMask = trayColorMask & emptyColorMask;
+    s.activeColorIdx =
+        s.traySelected >= 0 ? src.tray.selectedColor : (src.boardSelected ? src.boardSelected.color : -1);
 
     // Sprint HUD (normal mode keeps zeros — the view hides the block).
     s.score = src.mode === 'sprint' ? src.sprint.score : 0;

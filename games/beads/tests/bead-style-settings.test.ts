@@ -46,6 +46,7 @@ import {
     DESIGN_H, DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, POWERUP_BAND, TRAY_BAND, PUZZLE_BAND,
     PANEL_SCRIM_ALPHA, PANEL_SCRIM_RGB, SETTINGS_SCRIM_ALPHA,
     TILE_BLEED,
+    TRAY_DOT_RADIUS_PX,
     gridLayoutFor,
 } from '../src/config/tuning.js';
 import {
@@ -1086,7 +1087,10 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         const game = ensurePlaying(harness);
         expect(game.giveTrayBead(1)).toBeGreaterThanOrEqual(0);
         const trayOf = (flow: readonly string[]): DrawCommand[] => cmdList(flow).filter(inTray);
-        const circles = (cmds: DrawCommand[]): number => cmds.filter((c) => c.kind === 'circle').length;
+        const circles = (cmds: DrawCommand[]): number =>
+            // [WXG-T-1146] 托盘可直清组首槽的暖白微光点（r=TRAY_DOT_RADIUS_PX）是提示 UI 族，
+            // 不属本判据服务的**珠孔 circle** 族 ⇒ 排除。
+            cmds.filter((c) => c.kind === 'circle' && (c as unknown as { r: number }).r !== TRAY_DOT_RADIUS_PX).length;
         const maxR = (cmds: DrawCommand[]): number =>
             Math.max(...cmds.filter((c) => c.kind === 'circle').map((c) => (c as unknown as { r: number }).r));
 

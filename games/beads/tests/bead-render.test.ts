@@ -1153,11 +1153,13 @@ describe('v1.57 art 硬约束（assets-spec §1.10.9 四条）', () => {
   //    四枚专用墨入表（Figma 稿实测）：`clear_title_ink #F9D8A7` / `clear_text_ink #FFF4DC` /
   //    `clear_reward_ink #F9D86B` / `clear_menu_ink #3D2E1E`。全部压在**烘图木牌/双钮**上
   //    （跨肤同底，判例同 `bar_value` / `plate_*`）⇒ 新底新墨 ⇒ 53 → **57** 条 / `248d…`→`e9fff87929b7`。
+  //    [WXG-T-1146 · TODO-FLOW-01] 托盘可直清组暖白微光点固定墨 `TRAY_DOT_INK #FFF6E8` 入表
+  //    （计划 §3.3；⛔ 不读 `woodText`——那是随肤 token，曾破 EP12-S8 珠面族铁律）⇒ 57 → **58** 条 / `e9ff…`→`1cdca78b49d8`。
   it('④ 色表锁：palette.ts 代码内 hex 条数与指纹不变（§1.9.7①）', () => {
     const src = readFileSync(new URL('../src/view/palette.ts', import.meta.url), 'utf8');
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     const hexes = code.match(/#[0-9A-Fa-f]{6}/g) ?? [];
-    expect(hexes.length).toBe(57);
-    expect(createHash('sha1').update(hexes.join('|')).digest('hex').slice(0, 12)).toBe('e9fff87929b7');
+    expect(hexes.length).toBe(58);
+    expect(createHash('sha1').update(hexes.join('|')).digest('hex').slice(0, 12)).toBe('1cdca78b49d8');
   });
 });

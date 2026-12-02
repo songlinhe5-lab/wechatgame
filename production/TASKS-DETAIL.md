@@ -14363,3 +14363,17 @@ tick 18.1  引 3.5  空 16.4 ms
 **漂移裁定**：① 菜单系五帧 = artkal-s 品牌色板迁移（`5f03ee27` 等，WXG-T-363）纯 hex 重映射，结构零变；② `signin` 另叠七日签到/好友榜 Figma 重排（`8016f4b3`，WXG-T-479 关联）+5 rect/+3 text；③ `fail` = 激励续时体量缩放（`8f2854ff`，GDD §3 v2.08 已冻结）文案 180→60s；④ `clear` = 测试关号 90 在章扩批（WXG-T-1136~1141）后成第 10 章章末 ⇒ `isBossLevelId(90)=true` 顺带翻 Boss 发豆表（+90→+180），**非视觉裁定**，用户拍板钉非章末关号 91（章末恒 9k）复原，不入重抓范围。
 
 **产出**：§12 追认登记 3 条（按源批分条，用户拍板拆法）+ `ui-golden-scenes.ts` clear 钉号 + 六帧（main-menu / level-select / level-select-mid / settings / signin / fail）按 commit 锚官方复取器重抓。
+
+---
+
+## WXG-T-1146
+
+**承用户令**：「`2026-12-01-beads-gameplay-research-and-optimization.md` 根据任务开始执行」（Track A 第一单，计划 §3.3）。
+
+**落码**（七件 src + 镜像八件随 `framework:sync`）：① `snapshot-projection.ts` 零分配位掩码 `emptyColorMask`/`trayActionableMask`（bit=colorIdx，逐帧整数位或）+ `activeColorIdx`（tray 选中优先 board 锚，无锚 -1），登记 PLAY 片；② `feedback-fx.ts` 新增 `_dimElapsedMs` 与 `resetLift()` 同锚清零，120ms 单向入坡投影 `focusDimProgress` 登记 FX 片（`state.ts` 接口 + 初值 + `snapshot-shards.ts` 分片三处同步）；③ `bead-render.ts` tint 臂基色调制腿 `dimBaseColor()`（`mixWith(base, 暖白, 0.26×progress)`），⛔ 遮罩矩形 ⇒ 矢量/烘焙臂逐字节不变（V-5 绿线锚）；④ `play-page.ts` drawGrid 同色空格 `drawStateRing` 呼吸环（lit 墨、2dp、0.45↔0.90@1100ms、D1 静态 0.75）+ 0 空格挡路豆极轻外沿脉冲（`[待playtest]` α 0.18↔0.42）；⑤ drawTray 可直清组首槽右上 4px 暖白微光点（0.55↔0.95@1200ms、D1 静态 0.85）。常量组十二条入 `config/tuning/motion.ts`。
+
+**排障记录**：首跑 15 红 = 基线存量 12（stash 对照逐条一致：settings-content×6 / arc / arch-features / bead-style 11 钮 / finish / powerups / sprint）+ 本批新引入 3：ⓐ 微光点误读随肤 `palette.woodText` 破 EP12-S8「珠面族不随肤」铁律 ⇒ 改新固定墨 `TRAY_DOT_INK #FFF6E8`（palette.ts，色表锁 57→58 / `e9ff…`→`1cdca78b49d8` 按新底新墨判例登记）；ⓑ scene-vfx「抬起不新增 rect」旧不变式被呼吸环（stroke rect）正当更新 ⇒ 计数改 fill-rect 口径；ⓒ bead-style 珠孔 circle 判据排微光点（提示 UI 族）。
+
+**新增判据**：`selection-anchor.test.ts` 三条——掩码只读投影与锚无关 / 呼吸环未选中 0 枚·选中恰 = 同色空格数 / `focusDimProgress` 0→1 钉顶。
+
+**验证**：`typecheck` 绿；`beads test` 1923 passed / 12 failed（全 = 基线存量，零新红）；`check:links` 绿；封箱红线（静态未选中零新图元、`bead:placed` 契约、save=null）由 `activeColorIdx=-1` 全门保证，金样未取景选中态 ⇒ 零漂移待主表 1145 收口批统一复核。

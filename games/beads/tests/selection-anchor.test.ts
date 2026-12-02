@@ -11,7 +11,7 @@
  */
 
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { BEAD_CELL, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
+import { BEAD_CELL, FOCUS_DIM_MS, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
 import {
   GROUP_LAND_DROP_PX,
   TAP_HINT_NO_SELECTION_TEXT,
@@ -753,5 +753,78 @@ describe('抬起影墨与进珠「出现」两处同口径（T-244 十二/十三
     // ⇒ 珠与影的坐标集体位移 ⇒ 本两条同时红（实测已验）。
     expect(traySig(2), '⛔ 托盘图元不得随盘面 zoom 位移').toBe(one);
     expect(traySig(0.5), '⛔ 托盘图元不得随盘面 zoom 位移').toBe(one);
+  });
+});
+
+// ──────────────  WXG-T-1146 · TODO-FLOW-01 Focus Dim 投影（计划 §3.3）
+
+describe('WXG-T-1146 · Focus Dim 双掩码 / 活性色 / 呼吸环零图元门（§3.3）', () => {
+  it('掩码 = 只读投影不依赖锚；trayActionable = 盘空色 ∩ 托有珠；锚建才出 activeColorIdx', () => {
+    const h = mkHarness('wxgame.beads.test.flow01-masks');
+    const game = h.game;
+    // 期望集同口径手扫（⛔ 不复用投影实现自证）。
+    let emptyExpect = 0;
+    for (let r = 0; r < game.grid.rows; r++) {
+      for (let c = 0; c < game.grid.cols; c++) {
+        const cell = game.grid.cell(r, c)!;
+        if (cell.state === 'empty' && !cell.void && cell.colorIdx > 0) emptyExpect |= 1 << cell.colorIdx;
+      }
+    }
+    expect(emptyExpect, '前置：夹具盘面须有目标空格').toBeGreaterThan(0);
+    // 无锚帧：掩码恒投影（纯读），锚系字段全关。
+    expect(game.snapshot.emptyColorMask).toBe(emptyExpect);
+    expect(game.snapshot.trayActionableMask).toBe(0);
+    expect(game.snapshot.activeColorIdx).toBe(-1);
+
+    const lowBit = ((m: number): number => { let i = 0; while (((m >> i) & 1) === 0) i += 1; return i; })(emptyExpect);
+    const slot = game.giveTrayBead(lowBit);
+    expect(slot).toBeGreaterThanOrEqual(0);
+    // 托盘有珠 ≠ 锚：actionable 集已非空，但 activeColorIdx 仍 -1（封箱静态帧零新图元的前提）。
+    expect(game.snapshot.trayActionableMask).toBe(1 << lowBit);
+    expect(game.snapshot.activeColorIdx).toBe(-1);
+    expect(game.selectTraySlot(slot)).toBe(true);
+    expect(game.snapshot.activeColorIdx).toBe(lowBit);
+  });
+
+  it('同色呼吸环：未选中帧 0 枚；选中锚后恰 = 同色空格数（stroke=lit 可辨）', () => {
+    const h = mkHarness('wxgame.beads.test.flow01-rings');
+    const game = h.game;
+    const litOf = (idx: number): string => endpointOf(DEMO_BEAD_INKS, idx).lit;
+    // 选一个盘上确有的目标色（与掩码同源：最低位）。
+    const color = ((m: number): number => { let i = 0; while (((m >> i) & 1) === 0) i += 1; return i; })(game.snapshot.emptyColorMask);
+    const expectCells = (() => {
+      let n = 0;
+      for (let r = 0; r < game.grid.rows; r++) {
+        for (let c = 0; c < game.grid.cols; c++) {
+          const cell = game.grid.cell(r, c)!;
+          if (cell.state === 'empty' && !cell.void && cell.colorIdx === color) n += 1;
+        }
+      }
+      return n;
+    })();
+    expect(expectCells).toBeGreaterThan(0);
+    const ringCount = (snap: BeadsSnapshot): number =>
+      renderSnap(snap).filter(
+        (c) => c.kind === 'rect' && (c as unknown as { stroke?: string }).stroke === litOf(color),
+      ).length;
+    expect(ringCount(game.snapshot), '未选中帧不得画呼吸环（封箱红线）').toBe(0);
+    // giveTrayBead 返回值 = 分组排序后的最终槽位（`tray:spawned` 同源）。
+    const slotIdx = game.giveTrayBead(color);
+    expect(slotIdx).toBeGreaterThanOrEqual(0);
+    expect(game.selectTraySlot(slotIdx)).toBe(true);
+    h.advance(FOCUS_DIM_MS / 1000 + 0.02); // 进格斜坡满档，排除混色途中的待稳态
+    expect(ringCount(game.snapshot), '选中后同色空格各一枚环').toBe(expectCells);
+  });
+
+  it('focusDimProgress 120ms 入坡：锚建帧 0 → 斜坡后钉顶 1（与 lift 同时钟族）', () => {
+    const h = mkHarness('wxgame.beads.test.flow01-dimramp');
+    const game = h.game;
+    const color = ((m: number): number => { let i = 0; while (((m >> i) & 1) === 0) i += 1; return i; })(game.snapshot.emptyColorMask);
+    const slotIdx = game.giveTrayBead(color);
+    expect(slotIdx).toBeGreaterThanOrEqual(0);
+    expect(game.selectTraySlot(slotIdx)).toBe(true);
+    expect(game.snapshot.focusDimProgress, '锚建帧应从 0 入坡').toBe(0);
+    h.advance(FOCUS_DIM_MS / 1000 + 0.02);
+    expect(game.snapshot.focusDimProgress, '斜坡过 FOCUS_DIM_MS 后钉顶').toBe(1);
   });
 });

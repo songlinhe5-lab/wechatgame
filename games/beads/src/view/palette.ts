@@ -712,6 +712,13 @@ export const EXPAND_BTN_INK = '#8A5B34';
 /** `btn_expand` 的 ▶ 与「扩展」字（[EP12-S3] 白 → `wood_text #FFF6E8`，改读 `palette.woodText`）。 */
 export const EXPAND_BTN_TEXT = '#FFF6E8';
 
+/**
+ * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 托盘「可直清组」首槽暖白微光点的固定墨。
+ * ⛔ **不随肤变**（同 `POWERUP_BADGE_GLYPH` 判例：资产参数而非主题 token）——
+ * 曾误读 `palette.woodText`（肤 B = 纯白）⇒ 托盘带珠体族命令随肤漂移，破 EP12-S8 铁律。
+ */
+export const TRAY_DOT_INK = '#FFF6E8';
+
 function parseHex(hex: string): { r: number; g: number; b: number } {
   let h = hex.replace('#', '');
   if (h.length === 3) {

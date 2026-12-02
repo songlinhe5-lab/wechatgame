@@ -30,6 +30,7 @@ import {
   DENIED_PRESS_RESTART_GATE_MS,
   FILL_POP_MS,
   FILL_POP_RESTART_GATE_MS,
+  FOCUS_DIM_MS,
   GROUP_LAND_MAX,
   GROUP_LAND_TOTAL_MS,
   SELECT_LIFT_MS,
@@ -78,6 +79,13 @@ export class FeedbackFx {
   private _pulseClock = 0;
   /** §5 选中抬起斜坡计时（ms）。板锚组与托盘珠共用一个时钟；选中判定只读（`liftElapsedMs`）。 */
   private _liftElapsedMs = 0;
+  /**
+   * [WXG-T-1146 TODO-FLOW-01] Focus Dim 退让斜坡计时（ms）：与抬起斜坡**同触发点**
+   * （`resetLift`，新锚建起）⇒ 计步与钳位照 `_liftElapsedMs` 判例。
+   * ⚠ 单向入坡（`ponytail:` 计划 §3.3 只定切入 120ms；取消锚 ⇒ `activeColorIdx = -1`
+   *   ⇒ view 直接不画，退场无缓动；若 playtest 判取消闪切，再加逆时钟）。
+   */
+  private _dimElapsedMs = 0;
   /** [T-244 九批] 托盘进珠多槽队列（push 不覆盖；总窗恒 `GROUP_LAND_TOTAL_MS`）。 */
   private _trayLandFx: TrayLandFx | null = null;
   /** GAP-04 `wrong` 态：被拒格心 + 播放进度（`WRONG_FX_MS` 后自清）。 */
@@ -139,9 +147,10 @@ export class FeedbackFx {
     return this._liftElapsedMs;
   }
 
-  /** §5 新锚建起 ⇒ 抬起斜坡重来。 */
+  /** §5 新锚建起 ⇒ 抬起斜坡重来；[WXG-T-1146] Focus Dim 退让同步走（DEC-2 软切换齐步）。 */
   resetLift(): void {
     this._liftElapsedMs = 0;
+    this._dimElapsedMs = 0;
   }
 
   /** 庆祝波浪是否在播（结算面板的延迟门读它）。 */
@@ -359,6 +368,8 @@ export class FeedbackFx {
     this._pulseClock += Math.max(0, dt) * 1000; // 循环脉冲基准（同判例不冻结）
     // §5 抬起斜坡：上限钳在 SELECT_LIFT_MS，不等“满了还累”造成无界计数。
     this._liftElapsedMs = Math.min(SELECT_LIFT_MS, this._liftElapsedMs + Math.max(0, dt) * 1000);
+    // [WXG-T-1146] Focus Dim 斜坡：同判例钳上限（120ms 到位后不无界累加）。
+    this._dimElapsedMs = Math.min(FOCUS_DIM_MS, this._dimElapsedMs + Math.max(0, dt) * 1000);
     this._stepWrong(dt);
     this._stepPlace(dt);
     this._stepDenied(dt);
@@ -393,6 +404,8 @@ export class FeedbackFx {
     s.placeProgress = pfx ? Math.min(1, pfx.elapsedMs / FILL_POP_MS) : 0;
     // §5 抬起斜坡**进格量**（0→1，未缓动）；D1 与 ease 由 view 侧施。
     s.liftProgress = Math.min(1, this._liftElapsedMs / SELECT_LIFT_MS);
+    // [WXG-T-1146] Focus Dim 进格量（混色比例与 D1 由 view 侧施，L5）。
+    s.focusDimProgress = Math.min(1, this._dimElapsedMs / FOCUS_DIM_MS);
     // [T-244 九批] 托盘进珠快照（多槽队列）。⛔ 无动画时写共享空数组，不逐帧新建 `[]`。
     s.trayLandSlots = this._trayLandFx ? this._trayLandFx.slots : NO_TRAY_LAND_SLOTS;
     s.trayLandSteps = this._trayLandFx ? this._trayLandFx.steps : NO_TRAY_LAND_STEPS;

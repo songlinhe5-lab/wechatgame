@@ -38,6 +38,8 @@ export const PLAY_SHARD_FIELDS = [
     'beadLodLayers', 'zoomSliderT', 'camZoom', 'showZoomControl', 'hudDy',
     'traySlots', 'trayExpanded', 'trayCanExpand', 'traySelected',
     'boardSelectedRow', 'boardSelectedCol', 'boardGroupRows', 'boardGroupCols', 'boardGroupCount',
+    // `[WXG-T-1146]` TODO-FLOW-01 双向视觉桥：选中主角色 + 可落/可直清颜色位图（选锚区同源 ⇒ play 片）。
+    'activeColorIdx', 'emptyColorMask', 'trayActionableMask',
     'powerupFreeUses', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
     'onboarding', 'hintRow', 'hintCol', 'guideSlot',
@@ -87,6 +89,8 @@ export const FX_SHARD_FIELDS = [
     'pulseClock',
     'wrongRow', 'wrongCol', 'wrongProgress',
     'placeRow', 'placeCol', 'placeProgress', 'liftProgress',
+    // `[WXG-T-1146]` Focus Dim 退让斜坡（与抬起同时钟触发点 ⇒ 特效片，`FeedbackFx` 写出）。
+    'focusDimProgress',
     'solverProgress', 'solverCellRows', 'solverCellCols', 'solverCellCount',
     'solverLandRows', 'solverLandCols', 'solverLandSteps', 'solverLandCount',
     'groupLandRows', 'groupLandCols', 'groupLandSteps', 'groupLandCount', 'groupLandElapsedMs',

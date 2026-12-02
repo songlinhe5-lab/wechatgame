@@ -75,6 +75,7 @@ import {
   EMPTY_GHOST_ALPHA,
   endpointOf,
   mix,
+  mixWith,
   SOCKET_EDGE_DARK_MIX,
   SOCKET_LIT_MIX,
   SOCKET_PIT_DARKEN,
@@ -288,6 +289,13 @@ export interface FilledBeadOptions {
    * ⚠ 本参另有一条几何副作用：传入 ⇒ 珠体吃 `BEAD_DRAW_INSET` 内缩以露出 B0 底图。
    */
   readonly targetColorIdx?: number;
+  /**
+   * [WXG-T-1146 TODO-FLOW-01 · §3.3] Focus Dim：珠体**基色**（`colorIdx` 珠色，⛔ 非 target）
+   * 向 `dimToward` 暖色退让的混色比例；只走 tint 臂，矢量/烘焙臂零消费（逐字节锚）。
+   */
+  readonly dimMix?: number;
+  /** 退让方向色（`palette.background`），与 `dimMix` 成对传。 */
+  readonly dimToward?: string;
   /**
    * 珠色墨水组（v1.40 关卡色板）：hex 表 + 预烘焙端点。缺省 ⇒ demo 默认色板
    * （`LEVELS_DATA.palette`）。调用方（view-model）每帧复用同一引用 ⇒ 零分配。
@@ -523,7 +531,8 @@ export function drawTargetTile(
     if (tileId !== undefined) {
       // `fx.base` = 本格**目标色本色**（与 `drawEmptySocket` 同源）；mask 的 d=0.70 外圈
       // 合成后 = `mix(base, −0.30)` = 旧 B0 的 `edge` ⇒ 零新色、零新系数。
-      tintBlitOpts.fx = tintFx(beadColorOf(inks, colorIdx));
+      // [WXG-T-1146] Focus Dim：非目标格在**基色**上向暖退让（Blit 原生调制，⛔ 不叠遮罩矩形）。
+      tintBlitOpts.fx = tintFx(dimBaseColor(beadColorOf(inks, colorIdx), options.dimMix, options.dimToward));
       builder.blit(tileId, cx - s / 2, cy - s / 2, s, s, tintBlitOpts);
       return true;
     }
@@ -541,6 +550,26 @@ export interface TargetTileOptions {
   readonly maskGauge?: BeadMaskGauge;
   /** 风格白名单键；不传 ⇒ `DEFAULT_BEAD_STYLE_ID`。 */
   readonly styleId?: string;
+  /**
+   * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] Focus Dim：向 `dimToward` 暖色退让的混色比例
+   *（斜坡满档 = `FOCUS_DIM_MIX × focusDimProgress`）。**只走 tint-blit 基色调制**
+   * ⇒ 0 新增图元；`undefined`/0 ⇒ 逐字节 = 今日（矢量臂不变，V-5 绿线锚）。
+   */
+  readonly dimMix?: number;
+  /** 退让方向色（底板暖米纸 `palette.background`），与 `dimMix` 成对传。 */
+  readonly dimToward?: string;
+}
+
+/**
+ * [WXG-T-1146] Focus Dim 基色调制：仅当 `dimMix > 0` 且方向色在场时向暖色混；
+ * 否则**原色返回** ⇒ 不传参路径逐字节 = 今日。过渡期（≤120ms）每格一次
+ * `mixWith` 字符串临时分配（同 `withAlpha` 呼吸环判例）；稳态 `dimMix` 恒定时
+ * 分配量与本色同阶（⛔ 不进无选中的静态默认帧）。
+ */
+function dimBaseColor(base: string, dimMix: number | undefined, dimToward: string | undefined): string {
+  return dimMix !== undefined && dimMix > 0 && dimToward !== undefined
+    ? mixWith(base, dimToward, dimMix)
+    : base;
 }
 
 
@@ -877,7 +906,8 @@ export function drawFilledBead(
       // 而错位/交换态（`beads-game.ts:2290` 的 `beadColorIdx !== colorIdx`）真实存在
       // ⇒ 取 targetColorIdx 会让**两臂渲出不同颜色**（实测逐扇 ΔE ≈ 52，2026-10-03）。
       // `[ADR-0029 §8.2]` 具象化在效果模块（`tintFx`），⛔ 不在 beads 手写 `{ base }` 字面量。
-      tintBlitOpts.fx = tintFx(beadColorOf(inks, colorIdx));
+      // [WXG-T-1146] Focus Dim：非目标珠基色向暖退让（同 tile 一条调制腿）。
+      tintBlitOpts.fx = tintFx(dimBaseColor(beadColorOf(inks, colorIdx), options.dimMix, options.dimToward));
       // `[WXG-T-1122]` 抬起放大补回位图臂：mask 有透明留白，整帧放 4% 才等于珠面放 4%。
       // ⛔ 只吃 `liftT` 通道；`options.scale`（pop/wave/denied）仍不入 blit（旧口径不变）。
       const tintOuter = outer * (1 + BEAD_CARD.liftScaleGain * liftT);

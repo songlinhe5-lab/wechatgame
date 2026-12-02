@@ -132,6 +132,21 @@ export interface BeadsSnapshot {
   boardSelectedRow: number;
   boardSelectedCol: number;
   /**
+   * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 当前选中锚的主角色（`colorIdx`，无锚 = -1）：
+   * tray 锚 = 选中组珠色，board 锚 = 锚珠 `beadColorIdx`。投影侧算好入快照 ⇒ view 只读（L5）。
+   */
+  activeColorIdx: number;
+  /**
+   * [WXG-T-1146] **盘面存在 ≥1 个同色 `empty` 格**的颜色位图（bit = `colorIdx`，`colorIdx ≤ 16`，
+   * 口径同 `colorLockedMask` 先例）；game 侧置位、view 查位 ⇒ 合 L5，逐帧整数位或零分配。
+   */
+  emptyColorMask: number;
+  /**
+   * [WXG-T-1146] 托盘中「此刻点击即可直接落位清槽」的颜色位图
+   * = `trayColorMask & emptyColorMask`（托盘可直清微光点的判据）。
+   */
+  trayActionableMask: number;
+  /**
    * board 锚的**连通错位珠组**（WXG-T-148 ③，预分配 64 容量写值不新建）。
    * `boardGroupCount = 0` 表示无锚；组内格渲染层画统一抬起效果。
    */
@@ -373,6 +388,12 @@ export interface BeadsSnapshot {
    */
   liftProgress: number;
   /**
+   * [WXG-T-1146 TODO-FLOW-01] Focus Dim 非目标格暖化退让的**进格量**（0→1，未缓动，
+   * `FOCUS_DIM_MS` 斜坡）：与抬起斜坡同触发点（`resetLift`，新锚建起）⇒ DEC-2 软切换齐步。
+   * 混色比例与 D1 退化由 view 侧施（L5）。
+   */
+  focusDimProgress: number;
+  /**
    * G2′ `vfx_solver_restore` 解环器归位（WXG-T-150 / `assets-spec §1.6.2a`）：
    * 整条序列（相 A 预警 + 相 B 逐颗落座）的单调进度，`0` = 不播放。
    * 绝对毫秒 = `solverProgress × solverSequenceMs(solverCellCount)`（单一真源在 `tuning`，
@@ -539,6 +560,10 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     traySelected: -1,
     boardSelectedRow: -1,
     boardSelectedCol: -1,
+    // [WXG-T-1146] 双向视觉桥三字段：无锚初值（静态默认帧 ⇒ 零图元，封箱红线）。
+    activeColorIdx: -1,
+    emptyColorMask: 0,
+    trayActionableMask: 0,
     boardGroupRows: new Array<number>(64).fill(-1),
     boardGroupCols: new Array<number>(64).fill(-1),
     boardGroupCount: 0,
@@ -656,6 +681,8 @@ function createFxShard(): SnapshotFx {
     placeCol: -1,
     placeProgress: 0,
     liftProgress: 0,
+    // [WXG-T-1146] Focus Dim 斜坡：0 = 不退让（静态默认帧零漂移）。
+    focusDimProgress: 0,
     // G2′（WXG-T-150）：预分配容量 ⇒ 逐帧只写值、不新建（热路径零分配）。
     // 上界 = `SOLVER_MAX_CELLS`（点名）与其 2 倍（交换一步两格）。
     solverProgress: 0,
