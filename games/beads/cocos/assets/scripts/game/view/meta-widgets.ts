@@ -160,7 +160,7 @@ function drawCellStars(
  * 不被饰层遮住（⛔ 不在容器图案腿内画，否则框在饰层之下看不见）。
  */
 const LEVEL_BRAND_FX = nineSliceFx(14, 10);
-const LEVEL_CELL_FONT_SIZE = 20;
+const LEVEL_CELL_FONT_SIZE = 24;
 
 export function drawLevelSelectCell(
     builder: RenderModelBuilder,
@@ -175,7 +175,7 @@ export function drawLevelSelectCell(
     // 关卡名牌（贴格视觉顶）：文字优先取小关名，背景宽度按字数动态适配（九宫格防拉伸）。
     const label = cell.level !== undefined ? (cell.level.name || `${cell.level.id}`) : '';
     const textW = label ? [...label].length * LEVEL_CELL_FONT_SIZE : 0;
-    const brandW = label ? Math.max(a.brandW, Math.min(w - 16, textW + 24)) : a.brandW;
+    const brandW = label ? Math.max(96, Math.min(w - 8, textW + 32)) : a.brandW;
     const bx = x + (w - brandW) / 2, by = y + h - a.brandH;
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.brand)) {
         builder.blit(LEVEL_SELECT_TEXTURES.brand, bx, by, brandW, a.brandH, { fx: LEVEL_BRAND_FX });

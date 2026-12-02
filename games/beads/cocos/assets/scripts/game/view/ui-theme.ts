@@ -117,8 +117,8 @@ export const UI_FONT = {
     settingsName: 'bold 44px sans-serif',
     /** 设置项 cell 提示（Figma 设置项提示 Medium 18.7）。 */
     settingsHint: '500 19px sans-serif',
-    /** 选关格顶部关卡名牌（20px Bold，兼容 2–4 字小关名）。 */
-    levelCellName: 'bold 20px sans-serif',
+    /** 选关格顶部关卡名牌（24px Bold，兼容 2–4 字小关名）。 */
+    levelCellName: 'bold 24px sans-serif',
 } as const;
 
 /**
