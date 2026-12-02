@@ -99,9 +99,10 @@ export function drawLevelDetailPage(
         },
     });
 
-    // 副标题：大关名·第 N 关（稿 28 Bold 深藏青；大关名缺省 ⇒ 只显关序）。
+    // 副标题：大关名·小关名（无名字时回退关序）。
     const chapter = data.detailChapterTitle;
-    const subtitle = chapter ? `${chapter}·第 ${levelIdx + 1} 关` : `第 ${levelIdx + 1} 关`;
+    const levelName = level.name || `第 ${levelIdx + 1} 关`;
+    const subtitle = chapter ? `${chapter}·${levelName}` : levelName;
     builder.text(plate.x + (GEO.subtitle.cx - GEO.plate.x), plate.y + SUB_DY, subtitle, {
         fill: palette.text,
         font: data.largeText ? UI_FONT.bodyLarge : UI_FONT.labelBold,

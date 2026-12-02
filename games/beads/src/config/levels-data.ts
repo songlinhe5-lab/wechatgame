@@ -881,6 +881,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8039,
         0.6863,
       ],
+      swaps: [],
     },
     {
       uid: "L00016",
@@ -1153,6 +1154,7 @@ export const LEVELS_DATA: LevelsData = {
         "S83",
         "S17",
       ],
+      swaps: [],
     },
     {
       uid: "L00019",
@@ -2017,6 +2019,7 @@ export const LEVELS_DATA: LevelsData = {
         "SE5",
         "S21",
       ],
+      swaps: [],
     },
     {
       uid: "L00029",
@@ -3282,6 +3285,7 @@ export const LEVELS_DATA: LevelsData = {
         "SE06",
         "S69",
       ],
+      swaps: [],
     },
     {
       uid: "L00043",
@@ -3928,6 +3932,7 @@ export const LEVELS_DATA: LevelsData = {
         "S66",
         "S69",
       ],
+      swaps: [],
     },
     {
       uid: "L00050",
@@ -4079,6 +4084,7 @@ export const LEVELS_DATA: LevelsData = {
         "S12",
         "S69",
       ],
+      swaps: [],
     },
     {
       uid: "L00052",
@@ -5370,6 +5376,7 @@ export const LEVELS_DATA: LevelsData = {
         "S88",
         "S159",
       ],
+      swaps: [],
       title: "甜品屋",
     },
     {
@@ -6231,6 +6238,7 @@ export const LEVELS_DATA: LevelsData = {
         0.7978,
         0.7191,
       ],
+      swaps: [],
     },
     {
       uid: "L00076",
@@ -7139,6 +7147,7 @@ export const LEVELS_DATA: LevelsData = {
         0.7963,
         0.6574,
       ],
+      swaps: [],
     },
     {
       uid: "L00087",
@@ -7394,6 +7403,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8462,
         0.6593,
       ],
+      swaps: [],
     },
     {
       uid: "L00090",
@@ -7579,6 +7589,7 @@ export const LEVELS_DATA: LevelsData = {
         0.848,
         0.6618,
       ],
+      swaps: [],
     },
     {
       uid: "L00092",
@@ -8639,6 +8650,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8018,
         0.6757,
       ],
+      swaps: [],
     },
     {
       uid: "L00105",
@@ -8772,6 +8784,7 @@ export const LEVELS_DATA: LevelsData = {
         0.7987,
         0.7013,
       ],
+      swaps: [],
     },
     {
       uid: "L00107",
@@ -8831,6 +8844,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8015,
         0.626,
       ],
+      swaps: [],
     },
     {
       uid: "L00108",
@@ -9633,6 +9647,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8481,
         0.636,
       ],
+      swaps: [],
     },
     {
       uid: "L00119",
@@ -14868,6 +14883,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8496,
         0.6617,
       ],
+      swaps: [],
     },
     {
       uid: "L00180",
@@ -15068,6 +15084,7 @@ export const LEVELS_DATA: LevelsData = {
         0.8476,
         0.6585,
       ],
+      swaps: [],
     },
     {
       uid: "L00182",
