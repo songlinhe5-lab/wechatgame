@@ -748,6 +748,12 @@ export class BeadsGame {
     this._board = new BoardCameraController({
       get grid() { return self._grid; },
       get playing() { return self._machine.current === 'playing'; },
+      selectedColor() {
+        // `[WXG-T-1148 S2]` 低倍智能门读当前选中色：优先托盘组色，其次 board 锚色。⛔ 与路由侧选色取同一判据。
+        if (self._tray.selectedSlot >= 0) return self._tray.selectedColor;
+        const a = self._boardSelected;
+        return a ? a.color : -1;
+      },
       handleTap(x, y) { self._input.handleTap(x, y); },
       layoutChanged() { self._recomputeLayout(); },
     });

@@ -45,9 +45,14 @@ import {
   GRID_MIN_COLS,
   GRID_MIN_ROWS,
   LEVEL_TIME_MIN,
+  ZOOM_FOCUS_MS,
+  ZOOM_FOCUS_RELEASE_CELLS,
+  ZOOM_FOCUS_TARGET,
   gridLayoutFor,
+  hitGridCell,
   liveDesignHeight,
 } from '../src/config/tuning.js';
+import { countEmptyColorRun } from '../src/systems/placement.js';
 import { STAGE_PATTERN_POOL } from '../src/config/levels.js';
 
 const cam = (): BoardCamera => ({ zoom: 1, offsetX: 0, offsetY: 0 });
@@ -709,6 +714,110 @@ describe('[WXG-T-1148] 惯性平移 Gliding + BrakeSwallow 刹停 + 退单指防
     gframe(h, [{ id: 1, x: p1.x + 20, y: p1.y, phase: 'move' }]);
     expect(Math.abs(cameraOf(h.game).offsetX - ox), '续拖即平移（无缝接力）').toBeGreaterThan(1);
     gframe(h, [{ id: 1, x: p1.x + 20, y: p1.y, phase: 'up' }]);
-    expect(h.count('board:selected'), '捏合链抬手零误点').toBe(ev0);
+   expect(h.count('board:selected'), '捏合链抬手零误点').toBe(ev0);
+  });
+});
+
+// ─── WXG-T-1148 S2 ────────────────────────────────────────────────────────────
+
+describe('[WXG-T-1148 S2] countEmptyColorRun（智能放行纯函数判据）', () => {
+  it('≥4 连通同色空区 → count ≥ RELEASE_CELLS', () => {
+    // 6x5: 前两行前三列 colorIdx=1 → 6 格 8-连通 ≥ 4
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ pattern: ['111223', '111223', '123123', '123123', '123123'] })],
+      saveKey: 'wxgame.beads.test.s2-run4',
+    });
+    expect(
+      countEmptyColorRun(h.game.grid, 0, 0, 1, ZOOM_FOCUS_RELEASE_CELLS),
+    ).toBeGreaterThanOrEqual(ZOOM_FOCUS_RELEASE_CELLS);
+  });
+
+  it('孤立同色（周围异色） → count < RELEASE_CELLS', () => {
+    // cell(0,0)='1', (0,1)='2', (1,0)='2', (1,1)='3' → 无相邻 '1'
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ pattern: ['123123', '231323', '312123', '123123', '123123'] })],
+      saveKey: 'wxgame.beads.test.s2-iso',
+    });
+    expect(
+      countEmptyColorRun(h.game.grid, 0, 0, 1, ZOOM_FOCUS_RELEASE_CELLS),
+    ).toBeLessThan(ZOOM_FOCUS_RELEASE_CELLS);
+  });
+
+  it('filled 格 → 0（不满足 empty 前提）', () => {
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ pattern: ['111223', '111223', '123123', '123123', '123123'] })],
+      saveKey: 'wxgame.beads.test.s2-fil',
+    });
+    h.game.grid.fill(0, 0); // state → 'filled'
+    expect(
+      countEmptyColorRun(h.game.grid, 0, 0, 1, ZOOM_FOCUS_RELEASE_CELLS),
+    ).toBe(0);
+  });
+});
+
+describe('[WXG-T-1148 S2] 低倍 tap → 220ms ease-out 聚焦动画', () => {
+  const s2h = (key: string): Harness =>
+    createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: `wxgame.beads.test.${key}` });
+
+  it('pitch < 22 → 聚焦吞 tap、动画终态 zoom→TARGET、focusActive 归 false', () => {
+    const h = s2h('s2-focus');
+    const c = cameraOf(h.game);
+    c.zoom = 0.6; // pitch = 32×0.6 = 19.2 < 22
+    (h.game as unknown as { _recomputeLayout(): void })._recomputeLayout();
+    const mid = { x: DESIGN_W / 2, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 };
+    const p = gscreen(h, mid.x, mid.y);
+    const ev0 = h.count('board:selected');
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'up' }]);
+    expect(h.count('board:selected'), '低倍聚焦吞 tap（零选中）').toBe(ev0);
+    const board = (h.game as unknown as { _board: { _focusActive: boolean } })._board;
+    expect(board._focusActive, '聚焦动画已启动').toBe(true);
+    // 推进 > 220ms（≈ 14 帧）
+    const frames = Math.ceil(ZOOM_FOCUS_MS / 1000 / STEP_S) + 2;
+    for (let i = 0; i < frames; i++) gframe(h, []);
+    expect(board._focusActive, '动画自然结束').toBe(false);
+    expect(c.zoom, '终态 ≈ TARGET').toBeCloseTo(ZOOM_FOCUS_TARGET, 2);
+  });
+
+  it('pitch ≥ 22（zoom=1） → 聚焦不触发（tap 交 handleTap）', () => {
+    const h = s2h('s2-pass');
+    // identity camera zoom=1 → pitch=32 > 22 → gate 不触发
+    // 制造错位珠使 board:selected 可触发: fill(2,2, wrongColor) → misplaced
+    h.game.grid.fill(2, 2, 2); // cell(2,2) colorIdx=3, bead=2 → misplaced
+    const mid = { x: DESIGN_W / 2, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 };
+    const p = gscreen(h, mid.x, mid.y);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'up' }]);
+    const board = (h.game as unknown as { _board: { _focusActive: boolean } })._board;
+    expect(board._focusActive, '非低倍 → 聚焦不触发').toBe(false);
+    expect(h.count('board:selected'), '非低倍 ⇒ tap 到达 handleTap').toBeGreaterThan(0);
+  });
+});
+
+describe('[WXG-T-1148 S2] 聚焦动画中手势打断 → snap 取目标', () => {
+  it('新按下 ⇒ focusActive 清零、相机一步到位', () => {
+    const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.s2-snap' });
+    const c = cameraOf(h.game);
+    c.zoom = 0.6;
+    (h.game as unknown as { _recomputeLayout(): void })._recomputeLayout();
+    const mid = { x: DESIGN_W / 2, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 };
+    const p = gscreen(h, mid.x, mid.y);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'up' }]);
+    const board = (h.game as unknown as { _board: { _focusActive: boolean; _focusTo: { zoom: number } } })._board;
+    expect(board._focusActive).toBe(true);
+    const targetZoom = board._focusTo.zoom;
+    // 推进 2 帧（动画中段）
+    gframe(h, []);
+    gframe(h, []);
+    expect(board._focusActive, '打断前仍 active').toBe(true);
+    // 新按下 → pressBoard → _snapFocus
+    const p2 = gscreen(h, DESIGN_W / 2 + 40, (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 + 20);
+    gframe(h, [{ id: 1, x: p2.x, y: p2.y, phase: 'down' }]);
+    expect(board._focusActive, '打断后聚焦停止').toBe(false);
+    expect(c.zoom, '相机 snap 到目标').toBeCloseTo(targetZoom, 6);
   });
 });

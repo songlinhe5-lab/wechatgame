@@ -14404,5 +14404,11 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **测试**：`tests/board-camera.test.ts` 新增 WXG-T-1148 四判据——focal 中点保位 + 对照腿必漂 / 甩动滑行衰减收敛 / 刹停吞 tap（零选取且二次不起飞）/ 退单指 pinching→panning 零误点；慢拖零滑行腿复用既有用例。排障记录：`gestureOf` 私有读取陷阱（`as unknown as { _board: T }['_board']` 运行时返回 game 本身，须 `(game as …).\_board`，不为此扩公开 API）；收敛环 120→**300 帧**（v0≈2400 px/s → V_STOP=12 实测需 ≈149 帧，留余量；注意 clampCamera 夹取可能掩盖「位移稳定」断言）。
 
-**验证**：`board-camera.test.ts` **32/32 绿**；beads 全量 1925 passed / **18 failed = 基线存量**（旧 12 名单 + **ui-golden×6 经 stash 对照 HEAD 即红**，疑与 1145 金样重抓欠账相关，本单只归因不修，零新红）；**cocos 镜像 4 件**（`config/tuning/board.ts`、`systems/board-camera.ts`、`game/beads-game.ts`、`game/beads-game/board-camera-controller.ts`）——游戏侧无同步脚本，sed 双规则（去 `.js` + framework 相对路径替换）已在 HEAD 上逐字节复现现网镜像后重生成，`check-cocos-scripts` 绿。**批尾欠账**：systems-index 头注 v2.09 + changelog 收口（含 v2.08）；S2（22dp `ZOOM_FOCUS_GRID_PX` 智能阈 + ≥4 连通放行 + 220ms 聚焦）/ S3（全景/返回胶囊 + 屏外方向箭头）本单后续切片。
+**S1 验证**：`board-camera.test.ts` **32/32 绿**；beads 全量 1925 passed / **18 failed = 基线存量**（旧 12 名单 + **ui-golden×6 经 stash 对照 HEAD 即红**，疑与 1145 金样重抓欠账相关，本单只归因不修，零新红）；**cocos 镜像 4 件**（`config/tuning/board.ts`、`systems/board-camera.ts`、`game/beads-game.ts`、`game/beads-game/board-camera-controller.ts`）——游戏侧无同步脚本，sed 双规则（去 `.js` + framework 相对路径替换）已在 HEAD 上逐字节复现现网镜像后重生成，`check-cocos-scripts` 绿。**批尾欠账**：systems-index 头注 v2.09 + changelog 收口（含 v2.08）。
+
+**S2 先文档后码**：`input-control.md` **v2.15** 五处（头注版本行、§2.1 标题、低倍行换式 pitch<22、新 bullet ⑤ 智能放行+聚焦动画、§9 变更记录）；`systems-index §3.3` 低倍判据行换式（旧 `ZOOM_TAP_MIN` → `layout.pitch < ZOOM_FOCUS_GRID_PX`）+ 相机手感组追加 `ZOOM_FOCUS_GRID_PX 22` / `ZOOM_FOCUS_TARGET 1.15` / `ZOOM_FOCUS_MS 220` / `ZOOM_FOCUS_RELEASE_CELLS 4`。
+
+**S2 落码**：`tuning/board.ts` 4 新常量 + `ZOOM_TAP_MIN` 标作废；`placement.ts` 新增 `countEmptyColorRun`（复用 `planGroupFill` BFS）；`board-camera-controller.ts` 聚焦动画态机（`_focusActive` 五字段 + `_lowZoomGate` + `_startFocus` + `_advanceFocus` ease-out quad + `_snapFocus` 取目标）+ `pressBoard`/`zoomDown` 接入 snap + `step(dt)` 接 advanceFocus + host 接口新增 `selectedColor()`；`beads-game.ts` 宿主 `selectedColor()` 实现。
+
+**S2 测试**：`board-camera.test.ts` 新增 6 判据——`countEmptyColorRun` ≥4 连通 / 孤立 <4 / filled=0 + 低倍聚焦吞 tap→动画终态 zoom≈TARGET + 非低倍放行（board:selected 到达）+ 聚焦中按下 snap 取目标。38/38 绿；beads 全量 1931 passed / 18 failed = 基线；cocos 镜像 4 件同步。
 

@@ -137,3 +137,23 @@ export function planGroupFill(
   }
   return out;
 }
+
+/**
+ * 低倍智能放行判据（WXG-T-1148 · TODO-FLOW-03 S2，行为正本 `input-control §2.1`）：
+ * 从被点格起 8 向连通「`empty` 且底色 = `colorIdx`」的空区**总格数**（含被点格本身），
+ * 至多数到 `cap`（早退）。与 `planGroupFill` 同 BFS / 同 8 邻域序 ⇒ 复用不另写 flood fill。
+ * 差异：本函数被点格**未填**，故先自计 1 再以其为源扩 `cap−1` 格（`planGroupFill` 不校验源态）。
+ * 冷路径（一次点击一次）⇒ 允许分配。
+ */
+export function countEmptyColorRun(
+  grid: BeadGrid,
+  row: number,
+  col: number,
+  colorIdx: number,
+  cap: number,
+): number {
+  if (cap <= 0) return 0;
+  const cell = grid.cell(row, col);
+  if (!cell || cell.void || cell.state !== 'empty' || cell.colorIdx !== colorIdx) return 0;
+  return 1 + planGroupFill(grid, row, col, colorIdx, cap - 1).length;
+}

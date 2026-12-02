@@ -26,11 +26,17 @@ import {
   CAMERA_GLIDE_V_STOP,
   IDENTITY_CAMERA,
   ZOOM_CONTROLS_VISIBLE,
-  ZOOM_TAP_MIN,
+  ZOOM_FOCUS_GRID_PX,
+  ZOOM_FOCUS_MS,
+  ZOOM_FOCUS_RELEASE_CELLS,
+  ZOOM_FOCUS_TARGET,
+  gridLayoutFor,
+  hitGridCell,
   zoomControlLayout,
   type BoardCamera,
 } from '../../config/tuning';
 import type { BeadGrid } from '../../entities/grid';
+import { countEmptyColorRun } from '../../systems/placement';
 import {
   applyPan,
   applyPinch,
@@ -50,6 +56,11 @@ export interface BoardCameraHost {
   readonly grid: BeadGrid;
   /** 当前是否 PLAYING（低倍 tap 聚焦与棋盘 tap 提交只在 PLAYING 生效）。 */
   readonly playing: boolean;
+  /**
+   * `[WXG-T-1148 S2]` 当前选中色（低倍智能门判据）：优先托盘组色，其次 board 锚色；
+   * 无选中 ⇒ −1（智能放行仅在有选中色时生效）。
+   */
+  selectedColor(): number;
   /** 棋盘 tap 的玩法入口（BeadsGame 的 `_handleTap`：计量 + 路由）。 */
   handleTap(x: number, y: number): void;
   /** 相机变化后：BeadsGame 重算 `_layout` 与 `_beadLod`。 */
@@ -108,6 +119,16 @@ export class BoardCameraController {
   /** 双指中点 screen→design scratch。 */
   private readonly _pinchMid = { x: 0, y: 0 };
   /**
+   * `[WXG-T-1148 S2]` 低倍聚焦动画（相机态，独立于手势态）：`_focusActive` 期间由
+   * `step(dt)` 逐帧 ease-out 从 `_focusFrom` 插值到 `_focusTo`（终态 = `zoomAtPoint`
+   * 居中点击格后的相机）。新按下/捏合 ⇒ `_snapFocus` 立即取目标（手势优先）。
+   */
+  private _focusActive = false;
+  private _focusT = 0;
+  private _focusDur = 0;
+  private readonly _focusFrom = { zoom: 1, ox: 0, oy: 0 };
+  private readonly _focusTo = { zoom: 1, ox: 0, oy: 0 };
+  /**
    * 调试专用逐帧累计（`debugGestureState` 读）：pan 分支跑了多少帧、pan 总位移、
    * 进 drag 态的帧数。预分配常量字段，热路径**零分配**，不影响行为。
    */
@@ -163,6 +184,7 @@ export class BoardCameraController {
     this._vCount = 0;
     this._panDx = 0;
     this._panDy = 0;
+    this._focusActive = false; // `[WXG-T-1148 S2]` 换关不留聚焦在途
   }
 
   /** 缩放控件命中（热区各 88×88）：`reset`「1:1」/ `fit` 适配 / `track` slider。
@@ -186,6 +208,7 @@ export class BoardCameraController {
   zoomDown(x: number, y: number, justUp: boolean): boolean {
     const hit = this.zoomHit(x, y);
     if (!hit) return false;
+    if (this._focusActive) this._snapFocus(); // `[WXG-T-1148 S2]` 控件操作优先取目标
     if (hit === 'reset') {
       resetCamera(this._cam);
       clampCamera(this._cam, this._host.grid.cols, this._host.grid.rows);
@@ -230,6 +253,8 @@ export class BoardCameraController {
    * ≤ 本值 ⇒ 只停滑，回到正常 PendingTap。
    */
   pressBoard(x: number, y: number, justUp: boolean): void {
+    // `[WXG-T-1148 S2]` 聚焦动画中新按下 ⇒ 立即取目标，手势优先接管（计划 §3.1）。
+    if (this._focusActive) this._snapFocus();
     if (this._state === 'gliding') {
       const sp = Math.hypot(this._glideVx, this._glideVy);
       this._glideVx = 0;
@@ -393,6 +418,9 @@ export class BoardCameraController {
     }
     this._panDx = 0;
     this._panDy = 0;
+    // `[WXG-T-1148 S2]` 低倍聚焦动画：相机态、独立于手势链，与 Gliding 互斥（聚焦由 tap 提交
+    // 触发，此时手指已离屏 ⇒ state = idle），故先于下方 Gliding 早退处理。
+    if (this._focusActive) this._advanceFocus(dt);
     if (this._state !== 'gliding' || dt <= 0) return;
     if (!this._host.playing) {
       this._state = 'idle';
@@ -440,16 +468,95 @@ export class BoardCameraController {
   }
 
   /**
-   * 棋盘区 tap 提交口：低倍（`zoom < ZOOM_TAP_MIN`，PLAYING）下不放珠，改以点击处为焦点放大到 1.0
-   * （相机态、零玩法指令，计量口径同 drag/捏合，不占 `_tapsPlaying`）；否则交宿主 `handleTap`。
+   * 棋盘区 tap 提交口。`[WXG-T-1148 S2]` 低倍智能门（计划 §3.1）：屏幕格径
+   * `layout.pitch < ZOOM_FOCUS_GRID_PX`（PLAYING）下——① 已选中色且被点格属 ≥
+   * `ZOOM_FOCUS_RELEASE_CELLS` 连通同色空区 ⇒ 智能放行交宿主 `handleTap`（照常落子）；
+   * ② 否则起 220ms ease-out 聚焦动画至 `ZOOM_FOCUS_TARGET` 并居中点击格（相机态、
+   * 零玩法指令，不占 `_tapsPlaying`）。非低倍 ⇒ 直交宿主。
    */
   private _commitTap(x: number, y: number): void {
-    if (this._host.playing && this._cam.zoom < ZOOM_TAP_MIN) {
-      zoomAtPoint(this._cam, x, y, 1, this._host.grid.cols, this._host.grid.rows);
-      this._changed();
+    if (this._host.playing && this._lowZoomGate(x, y)) return;
+    this._host.handleTap(x, y);
+  }
+
+  /**
+   * `[WXG-T-1148 S2]` 低倍 tap 智能门：返回 true = 已起聚焦（本次 tap 被相机吞掉）；
+   * false = 交宿主照常路由。智能放行判据与 `planGroupFill` 同源（`countEmptyColorRun`）。
+   */
+  private _lowZoomGate(x: number, y: number): boolean {
+    const cols = this._host.grid.cols;
+    const rows = this._host.grid.rows;
+    const layout = gridLayoutFor(cols, rows, this._cam);
+    if (layout.pitch >= ZOOM_FOCUS_GRID_PX) return false; // 非低倍（格径足够大）⇒ 直放行
+    const cell = hitGridCell(layout, this._cam.zoom, x, y);
+    if (cell) {
+      const sel = this._host.selectedColor();
+      if (
+        sel >= 0 &&
+        countEmptyColorRun(this._host.grid, cell.row, cell.col, sel, ZOOM_FOCUS_RELEASE_CELLS) >=
+          ZOOM_FOCUS_RELEASE_CELLS
+      ) {
+        return false; // 智能放行：整片可落，无误触风险
+      }
+    }
+    this._startFocus(x, y);
+    return true;
+  }
+
+  /**
+   * `[WXG-T-1148 S2]` 起聚焦：先拿 `zoomAtPoint`（居中点击格 + 夹取）算终态入 `_focusTo`，
+   * 再回卷 `_cam` 到起点，交 `step(dt)` 逐帧插值（真值与硬切腿逐字一致，仅多了动画）。
+   */
+  private _startFocus(x: number, y: number): void {
+    const cols = this._host.grid.cols;
+    const rows = this._host.grid.rows;
+    const from = this._focusFrom;
+    from.zoom = this._cam.zoom;
+    from.ox = this._cam.offsetX;
+    from.oy = this._cam.offsetY;
+    zoomAtPoint(this._cam, x, y, ZOOM_FOCUS_TARGET, cols, rows);
+    const to = this._focusTo;
+    to.zoom = this._cam.zoom;
+    to.ox = this._cam.offsetX;
+    to.oy = this._cam.offsetY;
+    this._cam.zoom = from.zoom;
+    this._cam.offsetX = from.ox;
+    this._cam.offsetY = from.oy;
+    this._focusT = 0;
+    this._focusDur = ZOOM_FOCUS_MS / 1000;
+    this._focusActive = true;
+    this._changed();
+  }
+
+  /** `[WXG-T-1148 S2]` 聚焦逐帧推进（`step(dt)` 调）：ease-out quad 插值 zoom + offset，终帧钉目标。 */
+  private _advanceFocus(dt: number): void {
+    if (dt <= 0) return;
+    if (!this._host.playing) {
+      this._snapFocus(); // 非 PLAYING（面板/相位切换）不跑动画 ⇒ 直接取目标
       return;
     }
-    this._host.handleTap(x, y);
+    this._focusT += dt;
+    const p = this._focusT >= this._focusDur ? 1 : this._focusT / this._focusDur;
+    const e = 1 - (1 - p) * (1 - p); // ease-out
+    const from = this._focusFrom;
+    const to = this._focusTo;
+    this._cam.zoom = from.zoom + (to.zoom - from.zoom) * e;
+    this._cam.offsetX = from.ox + (to.ox - from.ox) * e;
+    this._cam.offsetY = from.oy + (to.oy - from.oy) * e;
+    clampCamera(this._cam, this._host.grid.cols, this._host.grid.rows);
+    this._changed();
+    if (p >= 1) this._focusActive = false;
+  }
+
+  /** `[WXG-T-1148 S2]` 取目标：相机直接到位并停动画（手势/控件介入或非 PLAYING）。 */
+  private _snapFocus(): void {
+    const to = this._focusTo;
+    this._cam.zoom = to.zoom;
+    this._cam.offsetX = to.ox;
+    this._cam.offsetY = to.oy;
+    clampCamera(this._cam, this._host.grid.cols, this._host.grid.rows);
+    this._focusActive = false;
+    this._changed();
   }
 
   /** slider x（设计空间）→ zoom：轨道线性映射绝对档 `[CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX]`（§3.3 v1.59）。 */

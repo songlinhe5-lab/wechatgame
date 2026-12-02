@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "d242c0ee009c8b34238daf1f523f381b96a5c8aaee7c857d4cb257cd6ded1fc9",
+      "sha256": "52efc7a305c0c63ead15dbd3a0918eabc4705a6054b61bdea020290ba0415534",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 469456 14408 normal",
+          "summary": "1 production/TASKS-DETAIL.md 469758 14414 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5209,
       "lines": 159,
-      "sha256": "eb0d808cfd0e8296bf7877870396f1b7a962cd9d031f4e7a8bf79c14de672067",
+      "sha256": "cb613a91dd26cb6c242112dc4342d3a3820c8392f1a8009c13b8cd8ac6871142",
       "tier": "normal",
       "sections": [
         {
@@ -785,7 +785,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 360 行 / 47389 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 360 行 / 47668 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 448 行 / 138964 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 448 行 / 139010 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14408 行 / 469456 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14414 行 / 469758 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14409 · §WXG-T-1136=14214+26 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14415 · §WXG-T-1136=14214+26 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -38822,18 +38822,18 @@
     },
     {
       "path": "games/beads/design/gdd/input-control.md",
-      "tokens": 21015,
-      "lines": 208,
-      "sha256": "5fa76e5f0d3fb67187438b73660a792546a1463dfc83682bb96e7138397c3862",
+      "tokens": 21937,
+      "lines": 210,
+      "sha256": "39323d960f5493fda7ceeb228d55ef09166dac09d0f9053f510cabaac83660bf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · S2 输入与操控（Input Control）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 209,
-          "tokens": 21000,
-          "summary": "项目：games/beads · 版本 v2.14 · 任务号 WXG-T-1148（v2.14 = §2.1 棋盘区手",
+          "endLine": 211,
+          "tokens": 21921,
+          "summary": "项目：games/beads · 版本 v2.15 · 任务号 WXG-T-1148（v2.15 = §2.1 低倍棋盘",
           "keywords": [
             "§2.1",
             "GDD",
@@ -38858,34 +38858,34 @@
           "anchor": "§2 机制",
           "level": 2,
           "startLine": 13,
-          "endLine": 72,
-          "tokens": 4853,
+          "endLine": 73,
+          "tokens": 5237,
           "summary": "",
           "keywords": [
             "机制"
           ]
         },
         {
-          "anchor": "§2.1 触摸路由表（v2.14 = 棋盘区手势层 6 态机（惯性/刹停/退单指/中点焦点）；v2.13 = 提交时基统一：棋盘区与区外**按钮**均抬起才提交，区外非按钮仍按下即响应；v2.5 = 分区提交时基；v2.0 = 统一选择锚）",
+          "anchor": "§2.1 触摸路由表（v2.15 = 低倍棋盘 tap 智能门 22dp + 220ms 聚焦；v2.14 = 棋盘区手势层 6 态机（惯性/刹停/退单指/中点焦点）；v2.13 = 提交时基统一：棋盘区与区外**按钮**均抬起才提交，区外非按钮仍按下即响应；v2.5 = 分区提交时基；v2.0 = 统一选择锚）",
           "level": 3,
           "startLine": 15,
-          "endLine": 45,
-          "tokens": 2945,
+          "endLine": 46,
+          "tokens": 3312,
           "summary": "提交时基（v2.5 新增，v2.13 统一，ADR-0015 §3.5 C-3 = (a) + 用户 2026-10-1",
           "keywords": [
             "§3.5",
+            "tap",
             "ADR",
             "触摸路由表",
-            "棋盘区手势层",
-            "态机",
-            "惯性"
+            "低倍棋盘",
+            "智能门"
           ]
         },
         {
           "anchor": "§2.2 热区规则（来源 §3.8）",
           "level": 3,
-          "startLine": 46,
-          "endLine": 53,
+          "startLine": 47,
+          "endLine": 54,
           "tokens": 448,
           "summary": "最小热区 TOUCH_MIN = 88px（≈44pt）。",
           "keywords": [
@@ -38898,8 +38898,8 @@
         {
           "anchor": "§2.3 状态门禁（什么状态下点什么有效）",
           "level": 3,
-          "startLine": 54,
-          "endLine": 65,
+          "startLine": 55,
+          "endLine": 66,
           "tokens": 365,
           "summary": "PLAYING 上表全部",
           "keywords": [
@@ -38912,8 +38912,8 @@
         {
           "anchor": "§2.4 非法输入处理（对齐 core-loop §6）",
           "level": 3,
-          "startLine": 66,
-          "endLine": 72,
+          "startLine": 67,
+          "endLine": 73,
           "tokens": 963,
           "summary": "锁定格 / 已就位珠（v2.0：filled 且珠色=底色；错位珠不适用本条，错位珠可选中）点击：路由到 S3 但 S3",
           "keywords": [
@@ -38928,8 +38928,8 @@
         {
           "anchor": "§3 输入",
           "level": 2,
-          "startLine": 73,
-          "endLine": 81,
+          "startLine": 74,
+          "endLine": 82,
           "tokens": 169,
           "summary": "玩家 单指 tap（棋盘区 = 按下→抬起、位移 < 阈值 [待确认]；区外按钮 = 按下→抬起且同钮，v2.13；区外",
           "keywords": [
@@ -38940,8 +38940,8 @@
         {
           "anchor": "§4 输出与反馈",
           "level": 2,
-          "startLine": 82,
-          "endLine": 93,
+          "startLine": 83,
+          "endLine": 94,
           "tokens": 370,
           "summary": "tray:selected {slot, colorIdx, count} 点 holding 槽（4a；v2.3：同色",
           "keywords": [
@@ -38956,8 +38956,8 @@
         {
           "anchor": "§5 数值",
           "level": 2,
-          "startLine": 94,
-          "endLine": 97,
+          "startLine": 95,
+          "endLine": 98,
           "tokens": 64,
           "summary": "全部引用 systems-index §3：§3.8（TOUCH_MIN、错误反馈频率）、§3.1（HUD_BAND/T",
           "keywords": [
@@ -38972,8 +38972,8 @@
         {
           "anchor": "§6 边界条件",
           "level": 2,
-          "startLine": 98,
-          "endLine": 121,
+          "startLine": 99,
+          "endLine": 122,
           "tokens": 1089,
           "summary": "极端值",
           "keywords": [
@@ -38983,8 +38983,8 @@
         {
           "anchor": "§7 依赖",
           "level": 2,
-          "startLine": 122,
-          "endLine": 126,
+          "startLine": 123,
+          "endLine": 127,
           "tokens": 101,
           "summary": "上游：S1（状态门禁）、S4（selection 锚、空槽与 holding 状态查询）、S3（错位格查询）。",
           "keywords": [
@@ -38996,8 +38996,8 @@
         {
           "anchor": "§8 验收标准（可测试硬判据，QA 直接造用例）",
           "level": 2,
-          "startLine": 127,
-          "endLine": 184,
+          "startLine": 128,
+          "endLine": 185,
           "tokens": 6226,
           "summary": "v2.5 时基翻转范表（WXG-T-167，ADR-0015 C-3 前置）：被翻 = 判据 2 / 4 / 9 / 1",
           "keywords": [
@@ -39011,9 +39011,9 @@
         {
           "anchor": "§9 变更记录",
           "level": 2,
-          "startLine": 185,
-          "endLine": 209,
-          "tokens": 6291,
+          "startLine": 186,
+          "endLine": 211,
+          "tokens": 6615,
           "summary": "v2.10 2026-09-23 §2.1 路由 4b 取回落槽回退「自动归类」（WXG-T-204，推翻 v2.6 /",
           "keywords": [
             "§2.1",
@@ -41154,9 +41154,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 47389,
+      "tokens": 47668,
       "lines": 360,
-      "sha256": "fbbec79705cfde643ff6a321196437df8989daff35fb49b381197223e251e760",
+      "sha256": "a36c1dda761e9d80693541e66c75d035a6ede1cd6f12454fe94741ea292e6831",
       "tier": "hot",
       "sections": [
         {
@@ -41164,7 +41164,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 361,
-          "tokens": 47372,
+          "tokens": 47651,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.07 · 任务号 WXG-T-1075（v2.07 = §3",
           "keywords": [
             "§3",
@@ -41207,7 +41207,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 313,
-          "tokens": 32165,
+          "tokens": 32444,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -41253,7 +41253,7 @@
           "level": 3,
           "startLine": 96,
           "endLine": 118,
-          "tokens": 4136,
+          "tokens": 4416,
           "summary": "BEAD_PITCH 32 网格 pitch（设计 px，格心距）。v1.57 升为冻结量（旧：由 BEAD_CELL+",
           "keywords": [
             "Bead",
@@ -88606,17 +88606,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 469456,
-      "lines": 14408,
-      "sha256": "f71564e12c3a544a03fd3aa3cc4dd3672e7d1c32c3a311c484ff55ab5d1db9cf",
+      "tokens": 469758,
+      "lines": 14414,
+      "sha256": "d70ef31768be5a367dd61d72a43b07680e2bd19568a0dd89326ddea60865ae95",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14409,
-          "tokens": 469439,
+          "endLine": 14415,
+          "tokens": 469742,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -107831,8 +107831,8 @@
           "anchor": "§WXG-T-1148",
           "level": 2,
           "startLine": 14397,
-          "endLine": 14409,
-          "tokens": 1136,
+          "endLine": 14415,
+          "tokens": 1438,
           "summary": "承用户令：「FLOW-03」（Track A 第三单，计划 §3.1 单手大盘相机）+ AskUserQuestion ",
           "keywords": [
             "§3.1",
@@ -107846,9 +107846,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 138964,
+      "tokens": 139010,
       "lines": 448,
-      "sha256": "6d8ec53545c39094fcf2cf68827746c15fbf287b5074f3f0667107b58c6bffee",
+      "sha256": "ec5a7173278906e10e698a36f6de666453149e4ae77692890686e3011eecce8d",
       "tier": "hot",
       "sections": [
         {
@@ -107856,7 +107856,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 449,
-          "tokens": 138955,
+          "tokens": 139002,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

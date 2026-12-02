@@ -445,7 +445,12 @@ export const CAMERA_ZOOM_MAX = 2.0;
  * 理由 = 0.2 档珠热区仅 `GRID_HIT_SIZE × 0.2 ≈ 9` 设计 px 不可命中；
  * 行为正本 = GDD `input-control §2.1`「棋盘区 tap·低倍档」行（v2.11）。
  */
-export const ZOOM_TAP_MIN = 0.7; // [待真机]
+/**
+ * 【WXG-T-1148 S2 作废】低倍点击门旧写死倍率（§3.3 v1.59）。
+ * ⇒ 判定已换为屏幕实际格径 `ZOOM_FOCUS_GRID_PX`（下方）；本常量不再被代码消费，
+ * 保留仅供 ux-spec / proposals 旧引用回查（⛔ 新代码不得依赖）。
+ */
+export const ZOOM_TAP_MIN = 0.7; // [已作废 · WXG-T-1148 S2]
 
 // ───────────── 相机手感组：惯性平移 + 刹停吞 tap（WXG-T-1148 · TODO-FLOW-03 S1）─────────────
 // 规格正本 = 玩法优化计划 §3.1（6 态状态机）；数值真源 = systems-index §3.3 新增行。
@@ -459,6 +464,17 @@ export const CAMERA_GLIDE_KEEP = 0.12; // [待真机]
 export const CAMERA_GLIDE_V_STOP = 12; // [待真机]
 /** 计划 §3.1 冻结：滑行中按下速度 > 本值 ⇒ BrakeSwallow（立即清零速度 + 吞 tap）。 */
 export const CAMERA_BRAKE_V = 120;
+
+// ────── 低倍智能门 + 聚焦动画（WXG-T-1148 · TODO-FLOW-03 S2）──────
+// 规格正本 = 玩法优化计划 §3.1（低倍自适应聚焦）；数值真源 = systems-index §3.3 相机手感组 S2 行。
+/** 屏幕实际格径（`gridLayoutFor().pitch` = `BEAD_PITCH × zoom`，设计 px）< 本值 ⇒ 低倍，触发聚焦。 */
+export const ZOOM_FOCUS_GRID_PX = 22; // [待真机]
+/** 触发聚焦时的目标绝对倍率（旧硬切 1.0 抬为平滑至本值，居中点击格）。 */
+export const ZOOM_FOCUS_TARGET = 1.15; // [待真机]
+/** 聚焦动画时长（ms，ease-out 逐帧插值）。 */
+export const ZOOM_FOCUS_MS = 220;
+/** 智能放行阈值：被点格属 ≥ 本值 8 向连通同色匹配空格 ⇒ 不中断、照常落子。 */
+export const ZOOM_FOCUS_RELEASE_CELLS = 4;
 
 // ───────────── 棋盘缩放控件（盘面下方净空带 · 与上方相机组同口径）─────────────
 // ⚠ `ZOOM_CTRL_HOT` 等几何为工程参；净空公式随 §3.3 v1.59 换源（旧 × SPAN）。
