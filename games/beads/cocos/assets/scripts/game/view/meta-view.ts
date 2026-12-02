@@ -39,7 +39,7 @@ import { drawHitBox, drawSafeGuideLines, drawTapTrace } from './debug-layer';
 import { UI_FONT } from './ui-theme';
 import { drawSigninPage } from './signin-content';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
-import { drawSkinConfirmPage, drawSkinsPage } from './skins-content';
+import { drawSkinConfirmPage, drawSkinsPage, drawStaminaEmptyPage } from './skins-content';
 import {
     anchoredGeo,
     DEFAULT_MENU_ANCHORS,
@@ -133,6 +133,9 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     'level-detail': (builder, data, palette, _layout, _a, _withSignage, _thumbN) => {
         drawLevelDetailPage(builder, data, palette);
     },
+    'stamina-empty': (builder, data, palette, layout) => {
+        drawStaminaEmptyPage(builder, data, palette, layout);
+    },
 };
 
 /**
@@ -149,6 +152,7 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     'skin-confirm': null,
     // `[WXG-T-601]` 关卡详情弹窗叠选关页之上（弹窗态 ⇒ 底页主菜单）。
     'level-detail': null,
+    'stamina-empty': null,
 };
 
 /**

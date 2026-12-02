@@ -15,7 +15,15 @@ import type { RankPanelView } from '../systems/rank-panel.js';
  * {@link overlayPlate} 容器）；入口 = 顶栏中档 `open-skins`（ux-spec §3.8 · 提案 P4-甲，
  * 由 **WXG-T-365** 自设置弹窗行5 左格上提）。
  */
-export type MetaOverlay = 'none' | 'signin' | 'settings' | 'levels' | 'skins' | 'skin-confirm' | 'level-detail';
+export type MetaOverlay =
+    | 'none'
+    | 'signin'
+    | 'settings'
+    | 'levels'
+    | 'skins'
+    | 'skin-confirm'
+    | 'level-detail'
+    | 'stamina-empty';
 
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
@@ -26,6 +34,8 @@ export interface MetaViewData {
      * ⇒ 资源条只显示 `心 n/n`，⛔ 不显示次数。
      */
     readonly heartAdsLeft?: number;
+    /** 距离下次自然恢复 1 点体力的剩余秒数（缺省 = 0）。 */
+    readonly staminaNextRegenSec?: number;
     readonly coins: number;
     readonly overlay: MetaOverlay;
     /**
@@ -343,7 +353,12 @@ export type MetaAction =
     | 'skin-confirm-ok'
     | 'skin-confirm-cancel'
     | 'close-skin-confirm'
-    | 'dismiss-skin-confirm';
+    | 'dismiss-skin-confirm'
+    /** 体力不足二次确认弹窗动作（叠 level-detail 之上）。 */
+    | 'stamina-refill-ok'
+    | 'stamina-refill-cancel'
+    | 'close-stamina-empty'
+    | 'dismiss-stamina-empty';
 
 export interface Box {
     readonly x: number;

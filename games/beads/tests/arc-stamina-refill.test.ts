@@ -107,17 +107,28 @@ function confirmDetailStart(r: Rig): boolean {
     return r.shell.tapMeta(c.x, c.y);
 }
 
-describe('EP13-S3 · R7 主臂（0 心点可进格）', () => {
-    it('不进关、不扣心、拉起既有加心位；发奖 +=HEART_AD_GAIN 后留本页，再点即进', () => {
+function confirmStaminaRefill(r: Rig): boolean {
+    const btn = metaLayout('stamina-empty').buttons.find((b) => b.id === 'stamina-refill-ok')!;
+    const c = centerOf(btn.box);
+    return r.shell.tapMeta(c.x, c.y);
+}
+
+describe('EP13-S3 · R7 主臂（0 心点可进格 → 进详情 → 点开始弹体力不足）', () => {
+    it('0 心点格可进详情；点开始弹 stamina-empty 提示；点领体力拉起加心位，发奖 +=HEART_AD_GAIN 后留详情页，再点开始即进', () => {
         const r = rig({ stamina: 0, maxUnlocked: 9 });
         openLevels(r.shell);
-        const eventsBefore = r.overlayEvents.length;
-        expect(tapCell(r, 2), '0 心 ⇒ 由加心位承接（tap 被消费，但不导航）').toBe(true);
+        expect(tapCell(r, 2), '0 心仍可打开关卡详情').toBe(true);
         expect(r.shell.screen).toBe('menu');
-        expect(r.shell.overlay, '玩家留本页').toBe('levels');
+        expect(r.shell.overlay).toBe('level-detail');
+        expect(r.ad.showing, '进详情不拉广告').toBe(false);
+
+        expect(confirmDetailStart(r), '0 心点详情「开始」⇒ 弹出体力不足').toBe(true);
+        expect(r.shell.overlay).toBe('stamina-empty');
         expect(r.shell.meta!.stamina, '不扣心（本就 0）').toBe(0);
         expect(r.shell.play.levelIndex, '不得进关装配（关卡指针未动）').toBe(0);
-        expect(r.overlayEvents.length, '零新增 overlay 事件').toBe(eventsBefore);
+
+        expect(confirmStaminaRefill(r), '点「领体力」⇒ 拉起既有广告加心激励位').toBe(true);
+        expect(r.shell.overlay, '关体力不足弹窗，回到关卡详情').toBe('level-detail');
         expect(r.ad.showing, '拉起既有广告加心激励位').toBe(true);
         expect(r.ad.placement, '走既有 stamina-refill 位（零新 placement）').toBe(STAMINA_REFILL_PLACEMENT);
 
@@ -125,10 +136,8 @@ describe('EP13-S3 · R7 主臂（0 心点可进格）', () => {
         // §3.14 v1.80（WXG-T-351）：奖励由「回满 STAMINA_MAX」改「固定 +HEART_AD_GAIN」。
         expect(r.shell.meta!.stamina, '发奖 = 固定 +HEART_AD_GAIN（非回满）').toBe(HEART_AD_GAIN);
         expect(r.shell.screen, '发奖不得自动进关（再点才进）').toBe('menu');
-        expect(r.shell.overlay).toBe('levels');
-
-        expect(tapCell(r, 2), '加心后再点成功（开详情）').toBe(true);
         expect(r.shell.overlay).toBe('level-detail');
+
         expect(confirmDetailStart(r), '详情「开始」→ 进关').toBe(true);
         expect(r.shell.screen).toBe('play');
         expect(r.shell.play.phase).toBe('playing');
@@ -136,15 +145,19 @@ describe('EP13-S3 · R7 主臂（0 心点可进格）', () => {
         expect(r.shell.meta!.stamina).toBe(HEART_AD_GAIN - 1);
     });
 
-    it('跳过（skip）→ 不加心、留本页；再次点格可重新拉起加心位', () => {
+    it('跳过（skip）→ 不加心、留详情页；再次点开始可重新弹框并拉起加心位', () => {
         const r = rig({ stamina: 0, maxUnlocked: 9 });
         openLevels(r.shell);
         expect(tapCell(r, 0)).toBe(true);
+        expect(confirmDetailStart(r)).toBe(true);
+        expect(confirmStaminaRefill(r)).toBe(true);
         r.ad.settle('skip');
         expect(r.shell.meta!.stamina).toBe(0);
         expect(r.shell.screen).toBe('menu');
         expect(r.ad.showing).toBe(false);
-        expect(tapCell(r, 0), '仍在 0 心 ⇒ 再次交给加心位').toBe(true);
+        expect(confirmDetailStart(r), '仍在 0 心 ⇒ 再次弹体力不足').toBe(true);
+        expect(r.shell.overlay).toBe('stamina-empty');
+        expect(confirmStaminaRefill(r)).toBe(true);
         expect(r.ad.showing, '在途标记已清 ⇒ 加心位可再拉起').toBe(true);
     });
 
@@ -188,7 +201,9 @@ describe('EP13-S3 · 串道反例（DoD 硬项）', () => {
         r.shell.showMenu();
         expect(r.shell.screen).toBe('menu');
         openLevels(r.shell);
-        expect(tapCell(r, 0), '0 心 ⇒ 留本页（加心位承接）').toBe(true);
+        expect(tapCell(r, 0), '0 心可进详情').toBe(true);
+        expect(confirmDetailStart(r), '0 心点开始弹体力不足').toBe(true);
+        expect(confirmStaminaRefill(r), '点领体力拉起加心位').toBe(true);
         expect(r.shell.screen).toBe('menu');
         expect(r.ad.showing).toBe(true);
         expect(r.ad.placement).toBe(STAMINA_REFILL_PLACEMENT);
@@ -203,11 +218,10 @@ describe('EP13-S3 · 串道反例（DoD 硬项）', () => {
         expect(r.shell.play.reviveBonusSec, '⛔ 零加时（⇒ 零 sfx_revive_ok，A05-19 同源）').toBe(reviveBefore);
         expect(r.shell.play.remaining, '⛔ 计时未被加时').toBe(remainingBefore);
         expect(r.shell.screen, '玩家仍留菜单').toBe('menu');
-        expect(r.shell.overlay).toBe('levels');
+        expect(r.shell.overlay).toBe('level-detail');
         expect(r.shell.meta!.stamina, '菜单侧加心照常到账').toBe(HEART_AD_GAIN);
 
-        // 再点 ⇒ 开详情；详情「开始」⇒ 全新开该关（弃局标随装配清除）。
-        expect(tapCell(r, 0), '有心上 ⇒ 开详情').toBe(true);
+        // 详情「开始」⇒ 全新开该关（弃局标随装配清除）。
         expect(confirmDetailStart(r), '详情「开始」→ 进关').toBe(true);
         expect(r.shell.screen).toBe('play');
         expect(r.shell.play.phase).toBe('playing');

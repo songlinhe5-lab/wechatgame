@@ -29,11 +29,11 @@ import type { UiRoute } from './ui-root.js';
 export type ShellScreen = 'play' | 'menu' | 'replay';
 
 /** 菜单侧覆盖层（与 `MetaOverlay` 的呈现侧取值一一对应）。 */
-export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail';
+export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty';
 
 /** `[WXG-T-470/471/472]` 批 1：菜单侧覆盖层合法路由名（含 levels 页 + 弹窗；`[WXG-T-501]` 图鉴 / 本地榜下线）。 */
 const MENU_OVERLAY_NAMES: ReadonlySet<MetaOverlay> = new Set<MetaOverlay>([
-    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail',
+    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty',
 ]);
 
 /**
@@ -128,6 +128,8 @@ export class PhaseRouteBinder {
             'skin-confirm': { name: 'skin-confirm', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'skin-confirm') },
             // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始；叠 levels 之上）。
             'level-detail': { name: 'level-detail', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'level-detail') },
+            /** 体力不足弹窗（点开始体力不足时叠 level-detail 之上）。 */
+            'stamina-empty': { name: 'stamina-empty', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'stamina-empty') },
         };
         // `[WXG-T-440]` 相位面板路由（构造期一次建表；`draw` 与 `presenter` 同源，⛔ 两处真源）。
         const phaseRoute = (name: PhaseModal): UiRoute => ({

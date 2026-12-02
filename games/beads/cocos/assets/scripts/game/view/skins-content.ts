@@ -13,8 +13,11 @@ import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import {
     BEAD_STYLE_PRICES_COINS,
     DESIGN_H,
+    HEART_AD_DAILY_LIMIT,
+    HEART_AD_GAIN,
     LEVEL_DETAIL_GEO,
     LEVEL_DETAIL_TITLE_SHADOW,
+    STAMINA_START_COST,
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
     beadStyleLabel,
@@ -218,21 +221,14 @@ export function drawSkinsPage(
     );
 }
 
-/**
- * 画装扮馆二次确认弹窗（`skin-confirm`：复用倒计时结束弹窗木牌与标题样式 + 共用内容框 + 共用按钮）。
- */
-export function drawSkinConfirmPage(
+function drawWoodConfirmShell(
     builder: RenderModelBuilder,
     data: MetaViewData,
     palette: BeadsPalette,
-    layout: MetaLayout,
-): void {
-    const styleId = skinHallStyleIds()[data.skinConfirmIndex ?? -1];
-    if (!styleId) return;
-    const mode = data.skinConfirmMode ?? 'equip';
+    title: string,
+    closeId: MetaViewData['pressed'] extends infer P ? (P extends { id: infer I } ? I : never) : never,
+): { plate: ReturnType<typeof skinConfirmPlate>; innerX: number; innerY: number } {
     const plate = skinConfirmPlate();
-
-    // 复用倒计时结束弹窗木牌底板（549×586 九宫格），缺图回退同几何程序化木牌
     if (menuBitmapReady(TIMEOUT_TEXTURES.plaque)) {
         builder.blit(TIMEOUT_TEXTURES.plaque, plate.x, plate.y, plate.w, plate.h, {
             fx: TIMEOUT_PLAQUE_FX,
@@ -241,14 +237,6 @@ export function drawSkinConfirmPage(
         drawModalPlate(builder, palette, plate);
     }
 
-    const isBuy = mode === 'buy';
-    const title = isBuy ? '确认解锁' : '确认穿戴';
-    const price = BEAD_STYLE_PRICES_COINS[styleId];
-    const prompt = isBuy && price !== undefined
-        ? `确定消耗 ${price} 豆子解锁该豆面吗？`
-        : '确定切换穿戴该豆面吗？';
-
-    // 复用倒计时结束弹窗标题槽位与字效
     builder.text(plate.x + plate.w / 2, plate.y + plate.h - TIMEOUT_GEO.title.cyDown, title, {
         fill: palette.plateSubInk,
         font: UI_FONT.detailTitle,
@@ -262,7 +250,6 @@ export function drawSkinConfirmPage(
         },
     });
 
-    // 右上角 ✕
     drawCloseInset(
         builder,
         palette,
@@ -271,13 +258,35 @@ export function drawSkinConfirmPage(
         SKIN_CONFIRM_GEO.closeSize,
         SKIN_CONFIRM_GEO.closeSize,
         SKIN_CONFIRM_GEO.closeArm,
-        data.pressed?.id === 'close-skin-confirm',
+        data.pressed?.id === closeId,
     );
 
-    // 共用带黄色边框的内容背景框（给下方按钮下移留足空间）
     const innerX = plate.x + (plate.w - SKIN_CONFIRM_GEO.contentW) / 2;
     const innerY = plate.y + plate.h - SKIN_CONFIRM_GEO.contentTopInset - SKIN_CONFIRM_GEO.contentH;
     drawSkinContentFrame(builder, innerX, innerY, SKIN_CONFIRM_GEO.contentW, SKIN_CONFIRM_GEO.contentH);
+    return { plate, innerX, innerY };
+}
+
+/**
+ * 画装扮馆二次确认弹窗（`skin-confirm`：复用倒计时结束弹窗木牌与标题样式 + 共用内容框 + 共用按钮）。
+ */
+export function drawSkinConfirmPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    const styleId = skinHallStyleIds()[data.skinConfirmIndex ?? -1];
+    if (!styleId) return;
+    const mode = data.skinConfirmMode ?? 'equip';
+    const isBuy = mode === 'buy';
+    const title = isBuy ? '确认解锁' : '确认穿戴';
+    const price = BEAD_STYLE_PRICES_COINS[styleId];
+    const prompt = isBuy && price !== undefined
+        ? `确定消耗 ${price} 豆子解锁该豆面吗？`
+        : '确定切换穿戴该豆面吗？';
+
+    const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, title, 'close-skin-confirm');
 
     // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
     drawFourPreviewBeads(
@@ -319,6 +328,79 @@ export function drawSkinConfirmPage(
             UI_FONT.button,
             isOk ? 'confirm' : 'cancel',
             false,
+            data.pressed === b,
+            data.reduceMotion,
+        );
+    }
+}
+
+/**
+ * 画体力不足提示弹窗（`stamina-empty`：方案 A，木质二次确认弹窗 · 广告补心 + 恢复倒计时）。
+ */
+export function drawStaminaEmptyPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, '体力不足', 'close-stamina-empty');
+    const cx = plate.x + plate.w / 2;
+    const h = SKIN_CONFIRM_GEO.contentH;
+
+    builder.text(cx, innerY + h * 0.72, `♥ ${data.stamina} / ${data.staminaMax}`, {
+        fill: palette.danger,
+        font: UI_FONT.detailTitle,
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    builder.text(cx, innerY + h * 0.45, `每局需消耗 ${STAMINA_START_COST} 点体力`, {
+        fill: WOOD_CONTENT_TEXT,
+        font: UI_FONT.body,
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    const adsLeft = data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT;
+    const adText = adsLeft > 0
+        ? `看视频立即恢复 +${HEART_AD_GAIN} 体力（今日剩余 ${adsLeft}/${HEART_AD_DAILY_LIMIT} 次）`
+        : '今日视频领体力次数已用完';
+    builder.text(cx, innerY + h * 0.27, adText, {
+        fill: WOOD_CONTENT_TEXT,
+        font: UI_FONT.label,
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    const regenSec = Math.max(0, data.staminaNextRegenSec ?? 0);
+    const mm = String(Math.floor(regenSec / 60)).padStart(2, '0');
+    const ss = String(regenSec % 60).padStart(2, '0');
+    const regenText = regenSec > 0 ? `距离下次恢复还剩 ${mm}:${ss}（每 8 分钟 +1）` : '每 8 分钟自然恢复 1 点体力';
+    builder.text(cx, innerY + h * 0.13, regenText, {
+        fill: WOOD_CONTENT_TEXT,
+        font: UI_FONT.settingsHint,
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    for (const b of layout.buttons) {
+        if (b.id !== 'stamina-refill-cancel' && b.id !== 'stamina-refill-ok') continue;
+        const isOk = b.id === 'stamina-refill-ok';
+        const disabled = isOk && adsLeft <= 0;
+        drawSkinActionButton(
+            builder,
+            b.box.x,
+            b.box.y,
+            b.box.w,
+            b.box.h,
+            isOk ? (adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : '今日已领完') : '知道了',
+            UI_FONT.button,
+            isOk ? 'confirm' : 'cancel',
+            disabled,
             data.pressed === b,
             data.reduceMotion,
         );

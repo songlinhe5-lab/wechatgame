@@ -10,7 +10,7 @@ import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIG
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { signinButtonBox, signinCellLayout } from './signin-content';
 import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry';
-import type { Box, MetaButton, MetaLayout, MetaOverlay } from './meta-types';
+import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };
 }
@@ -273,10 +273,12 @@ function skinsLayout(): MetaLayout {
     return { buttons, signinCells: [] };
 }
 
-/**
- * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：取消 / 确认按钮 + 右上角 ✕ + 牌外四条贴边带关闭。
- */
-function skinConfirmLayout(): MetaLayout {
+function twoButtonConfirmLayout(
+    cancelId: MetaAction,
+    okId: MetaAction,
+    closeId: MetaAction,
+    dismissId: MetaAction,
+): MetaLayout {
     const plate = skinConfirmPlate();
     const g = SKIN_CONFIRM_GEO;
     const totalBtnW = g.btnW * 2 + g.btnGap;
@@ -287,16 +289,28 @@ function skinConfirmLayout(): MetaLayout {
     const closeHit = TOUCH_MIN;
     return {
         buttons: [
-            { id: 'skin-confirm-cancel', box: box(btnLeft, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
-            { id: 'skin-confirm-ok', box: box(btnLeft + g.btnW + g.btnGap, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
-            { id: 'close-skin-confirm', box: box(closeCx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit) },
-            { id: 'dismiss-skin-confirm', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-            { id: 'dismiss-skin-confirm', box: box(0, 0, DESIGN_W, plate.y) },
-            { id: 'dismiss-skin-confirm', box: box(0, plate.y, plate.x, plate.h) },
-            { id: 'dismiss-skin-confirm', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+            { id: cancelId, box: box(btnLeft, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
+            { id: okId, box: box(btnLeft + g.btnW + g.btnGap, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
+            { id: closeId, box: box(closeCx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit) },
+            { id: dismissId, box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+            { id: dismissId, box: box(0, 0, DESIGN_W, plate.y) },
+            { id: dismissId, box: box(0, plate.y, plate.x, plate.h) },
+            { id: dismissId, box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
         ],
         signinCells: [],
     };
+}
+
+/**
+ * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：取消 / 确认按钮 + 右上角 ✕ + 牌外四条贴边带关闭。
+ */
+function skinConfirmLayout(): MetaLayout {
+    return twoButtonConfirmLayout('skin-confirm-cancel', 'skin-confirm-ok', 'close-skin-confirm', 'dismiss-skin-confirm');
+}
+
+/** 体力不足弹窗（`stamina-empty`）：复用同款居中木牌与双按钮布局。 */
+function staminaEmptyLayout(): MetaLayout {
+    return twoButtonConfirmLayout('stamina-refill-cancel', 'stamina-refill-ok', 'close-stamina-empty', 'dismiss-stamina-empty');
 }
 
 /**
@@ -350,6 +364,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includ
     'skin-confirm': () => skinConfirmLayout(),
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
+    'stamina-empty': () => staminaEmptyLayout(),
 };
 
 // ───────────────────────────────────────────────── [WXG-T-280] anchored menu

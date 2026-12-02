@@ -229,6 +229,13 @@ export class MetaState {
         return this.heartAdsLeft > 0;
     }
 
+    /** 距离下次自然恢复 1 颗心的剩余毫秒数（已满 STAMINA_MAX ⇒ 0）。 */
+    get nextHeartMs(): number {
+        if (this._cur >= STAMINA_MAX) return 0;
+        const elapsed = Math.max(0, this._clock() - this._anchor);
+        return Math.max(0, STAMINA_REGEN_MIN_MS - (elapsed % STAMINA_REGEN_MIN_MS));
+    }
+
     /** 该皮肤是否已拥有（只看落档集合，⛔ 不查星数等派生量，提案 §4.3）。 */
     ownsSkin(id: string): boolean {
         return this._ownedSkins.has(id);

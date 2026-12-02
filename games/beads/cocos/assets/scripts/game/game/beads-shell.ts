@@ -269,6 +269,7 @@ export class BeadsShell implements Game {
         stamina: 0,
         staminaMax: 0,
         heartAdsLeft: 0,
+        staminaNextRegenSec: 0,
         coins: 0,
         overlay: 'none' as MetaOverlay,
         signinDay: 0,
@@ -1092,13 +1093,6 @@ export class BeadsShell implements Game {
                 // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（**唯一判据**）：门票成立 ⇒ 章首关必已解锁，
                 // 旧「线性 + slot===0 门票」两腿合并到本函数；章首之外仍越不过。
                 if (levelIdx + 1 > this._unlockedFrontier(this._phase.levelsArc)) return false;
-                // `[WXG-T-601]` 体力闸前移：0 心时点格**先**给加心位（EP13-S3 R7 原判据不变），
-                // 不放详情 —— 否则玩家要点「开始」才被告知没心，多一步且破 R7 口径。
-                // 返回值沿用旧口径「tap 被消费但不导航」= true。
-                if (!this._debugInfiniteStamina && this.meta && this.meta.stamina < STAMINA_START_COST) {
-                    this._requestStaminaRefill();
-                    return true;
-                }
                 this._viewData.detailLevelIndex = levelIdx;
                 this._viewData.detailLevel = this._wallBaseLevels[levelIdx];
                 // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
@@ -1119,6 +1113,11 @@ export class BeadsShell implements Game {
                 const levelIdx = this._viewData.detailLevelIndex;
                 if (levelIdx < 0) return false;
                 if (levelIdx + 1 > this._unlockedFrontier(this._phase.levelsArc)) return false;
+                if (!this._debugInfiniteStamina && this.meta && this.meta.stamina < STAMINA_START_COST) {
+                    this._phase.openModal('stamina-empty');
+                    this._emitOverlay(true);
+                    return true;
+                }
                 this._clearDetailLevel();
                 if (levelIdx + 1 <= this.play.maxUnlockedLevel) {
                     this._startLevel(levelIdx);
@@ -1189,6 +1188,17 @@ export class BeadsShell implements Game {
                 this._emitOverlay(false);
                 return true;
             }
+            case 'stamina-refill-ok':
+                this._requestStaminaRefill();
+                this._phase.close();
+                this._emitOverlay(false);
+                return true;
+            case 'stamina-refill-cancel':
+            case 'close-stamina-empty':
+            case 'dismiss-stamina-empty':
+                this._phase.close();
+                this._emitOverlay(false);
+                return true;
             case 'skin-confirm-cancel':
             case 'close-skin-confirm':
             case 'dismiss-skin-confirm':
@@ -1785,6 +1795,8 @@ export class BeadsShell implements Game {
         const m = this.meta;
         v.stamina = m ? m.stamina : 0;
         v.staminaMax = m ? m.staminaMax : 0;
+        v.heartAdsLeft = m ? m.heartAdsLeft : 0;
+        v.staminaNextRegenSec = m ? Math.ceil(m.nextHeartMs / 1000) : 0;
         // §3.14 v1.99：心条只出 `cur/max`（旧「未满心时追 ▶N 日限尾段」已废）；本字段仅留作只读快照。
         v.heartAdsLeft = m ? m.heartAdsLeft : 0;
         v.coins = m ? m.coins : 0;
