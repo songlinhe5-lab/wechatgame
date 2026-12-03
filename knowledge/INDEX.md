@@ -346,4 +346,8 @@
 | K-237 | 工具链拼豆 | toolchain-bead | 档位 N 越界先反推 `base`（N≈fill×base²），⛔ 重生成/裁图 | WXG-T-1136 | 2026-11-30 | 0 | active |
 | K-238 | 工具链拼豆 | toolchain-bead | 生图返回的「纯黑 mask 底」并非 #000000（实测 [1,1,0] 附近杂值）⇒ 抠图背景判据用亮度阈值 + scipy 连通域，⛔ floodfill 严格等于黑 | WXG-T-1136 | 2026-11-30 | 0 | active |
 | K-239 | 工具链拼豆 | toolchain-bead | 碎簇收敛用「贪心碎点求解器」迭代，⛔ 手改 FIX 字典逐轮对拆 | WXG-T-1136 | 2026-11-30 | 0 | active |
+| K-240 | 工具链上下文 | toolchain-context | 走盘生成器从 `readdirSync` 升级 `git ls-files` 时必须叠加磁盘软链过滤并保留 `ENOENT` 语义 | WXG-T-1160 | 2026-12-03 | 0 | active |
+| K-241 | 流程 | process | 规划极端边界测试场景前须先用闭式不等式验可达性，避免把数学不可达分支写进 spec | WXG-T-1159 | 2026-12-03 | 0 | active |
+| K-242 | 流程对账 | process-audit | 纯测试补强单遇「另开单修的已知 bug」：盲审须跑「未来修法变异」并核对前置断言字段值域 | WXG-T-1157 | 2026-12-03 | 0 | active |
+| K-243 | 跨IDE | cross-ide | 交接单须明示「存量/环境红只报不修」，防执行端越界改源码或删资产 | WXG-T-1157 | 2026-12-03 | 0 | active |
 <!-- kb:active:end -->

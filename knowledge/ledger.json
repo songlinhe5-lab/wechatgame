@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 240,
+  "nextId": 244,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4022,6 +4022,74 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-240",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-context.md",
+      "category": "工具链上下文",
+      "title": "走盘生成器从 `readdirSync` 升级 `git ls-files` 时必须叠加磁盘软链过滤并保留 `ENOENT` 语义",
+      "contentHash": "c9261595bf9f44d539e33e34e64162c4b48dac1ca2bd05521a64e4871c2908f8",
+      "sourceTask": "WXG-T-1160",
+      "addedDate": "2026-12-03",
+      "lastAccess": "2026-12-03",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-241",
+      "state": "active",
+      "file": "knowledge/lessons/process.md",
+      "category": "流程",
+      "title": "规划极端边界测试场景前须先用闭式不等式验可达性，避免把数学不可达分支写进 spec",
+      "contentHash": "6c1281c9fcd6bf3a32f5033def79e205a9f3726e95e3b5950c683d27b9c8d752",
+      "sourceTask": "WXG-T-1159",
+      "addedDate": "2026-12-03",
+      "lastAccess": "2026-12-03",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-242",
+      "state": "active",
+      "file": "knowledge/lessons/process-audit.md",
+      "category": "流程对账",
+      "title": "纯测试补强单遇「另开单修的已知 bug」：盲审须跑「未来修法变异」并核对前置断言字段值域",
+      "contentHash": "b8a63d74cd505f487941518a5c97e8a483f97dd07b2fc661ef9ecb201a829253",
+      "sourceTask": "WXG-T-1157",
+      "addedDate": "2026-12-03",
+      "lastAccess": "2026-12-03",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-243",
+      "state": "active",
+      "file": "knowledge/lessons/cross-ide.md",
+      "category": "跨IDE",
+      "title": "交接单须明示「存量/环境红只报不修」，防执行端越界改源码或删资产",
+      "contentHash": "36b62f074fbade3fb5567cefd82dcf54badd15ce77970d1b902d92e2a0b3a4f2",
+      "sourceTask": "WXG-T-1157",
+      "addedDate": "2026-12-03",
+      "lastAccess": "2026-12-03",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6441,6 +6509,18 @@
         "K-237",
         "K-238",
         "K-239"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-03",
+      "taskId": "WXG-T-1161",
+      "kind": "added",
+      "ids": [
+        "K-240",
+        "K-241",
+        "K-242",
+        "K-243"
       ],
       "note": null
     }

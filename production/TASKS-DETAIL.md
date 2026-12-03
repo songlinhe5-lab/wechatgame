@@ -14714,5 +14714,31 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
+---
+
+## WXG-T-1161
+
+**本批教训候选入库 `knowledge/`（`K-240`~`K-243`）** · 负责：主理人(Cursor)·治理轨 · 状态：✅ **完成（2026-12-03）**
+
+承用户指令「把本批积累的教训候选入库 knowledge/」，将 `WXG-T-1157`~`WXG-T-1160` 沉淀的 4 条高复用工程/盲审/交接教训按 `knowledge/INDEX.md §2–§4` 正式入库并同步账本与上下文索引：
+
+1. **`K-240`**（`knowledge/lessons/toolchain-context.md`，`5671 / 8000 tok`，余量 2329）：走盘生成器从 `readdirSync` 升级 `git ls-files` 时必须叠加磁盘软链过滤并保留 `ENOENT` 语义（来源 WXG-T-1160 / `8cae5282`，承接 K-058、K-218）。
+2. **`K-241`**（`knowledge/lessons/process.md`，`7347 / 8000 tok`，余量 653）：规划极端边界测试场景前须先用闭式不等式验可达性，避免把数学不可达分支写进 spec（来源 WXG-T-1159 / `ac09c18f`、`655e1bea`）。
+3. **`K-242`**（`knowledge/lessons/process-audit.md`，`1710 / 8000 tok`，余量 6290）：纯测试补强单遇「另开单修的已知 bug」：盲审须跑「未来修法变异」并核对前置断言字段值域（来源 WXG-T-1157 / `353bb4ae`、`61bb33f0`）。
+4. **`K-243`**（`knowledge/lessons/cross-ide.md`，`7965 / 8000 tok`，余量 35，零豁免）：交接单须明示「存量/环境红只报不修」，防执行端越界改源码或删资产（来源 WXG-T-1157/1158 / `55eaa070`、`c69ac3c9`）。
+
+**门禁验证**：
+- `pnpm run kb:sync -- --task=WXG-T-1161`：活跃 240 / 归档 0 / `nextId = 244`。
+- `pnpm run kb:audit`：0 归档候选、0 归档相似命中（Jaccard ≥ 0.34）。
+- `pnpm run kb:check`：✅ 十重校验 PASSED。
+- `pnpm run ctx:build && pnpm run ctx:check`：✅ OK（A/B/C/D/D2 + E3 全通过；4 个 lessons 分片均未越 B 门 8000，零新增豁免）。
+- `pnpm run check:tasks && pnpm run check:links`：✅ 全绿。
+
+**沉淀统计（`kb:sync`）**：
+- 新增 **4 条**：`K-240`、`K-241`、`K-242`、`K-243`
+- 修改 **0 条**
+- 激活 **0 条**
+- 归档 **0 条**
+
 
 
