@@ -101,8 +101,8 @@
 | D3 | `ui_menu_seal_cleared` ≈130×150 | **已被取代** | `MENU_TEXTURES.seal`（`ui_menu_seal.png`）90×90 @ `MENU_V2.seal` 545,405；只在已通关 / 满星两态盖 |
 | E1 | `ui_menu_boss_frame` ≈420×420 | **退场（已烘）** | 画框 / 玻璃属背板；作品绘制框 = `MENU_V2.art` 325×314 @212,530（实际绘制包围盒见 [`menu-showcase-mount-spec.md`](menu-showcase-mount-spec.md) §1） |
 | E2 | `bitmap__boss_l{N}` 256×256 | **主菜单退场（2026-11-20）· 资源在役** | `l9-boss-mandala-256` / `photo32-smoke-boss-256` 在 `themes` 分包；`[WXG-T-954]` 已补 1px `shadowInk` 剪影描边。⚠ 2026-11-20 用户令「主界面 boss 关图案取消纹理展示」⇒ 主菜单橱窗不再消费本行（`drawShowcaseFace` 固定样式展示腿：色板基色填充 + 按进度自下而上置灰），纹理保留给过关结算陈列条等其它消费面。⛔ 原「9 关 = 9 张」是上限预估，未全量出图 |
-| F1 | `ui_btn_prev` 88×88 | **已被取代** | `MENU_TEXTURES.prevBtn/prevBtnPressed`（`ui_menu_arrow_left[_highlight]`）110×116 @18,605；整枚位图，只有 normal / pressed 两态 |
-| F2 | `ui_btn_next` 88×88 | **已被取代** | `MENU_TEXTURES.nextBtn/nextBtnPressed`（`ui_menu_arrow_right[_highlight]`）109×116 @625,605；同上 |
+| F1 | `ui_btn_prev` 88×88 | **已被取代** | 现役 = 共享底板 `MENU_TEXTURES.arrowBg`（`ui_menu_arrow_bg`）+ 左箭头 `arrowIconLeft`（`ui_menu_icon_arrow_left`），按下态用 alpha 0.86 表达。~~`prevBtn/prevBtnPressed`（`ui_menu_arrow_left[_highlight]`）110×116 @18,605 整枚位图~~ 已退场，纹理文件已于 WXG-T-1158 删除 |
+| F2 | `ui_btn_next` 88×88 | **已被取代** | 同 F1，右箭头 `arrowIconRight`（`ui_menu_icon_arrow_right`）。~~`nextBtn/nextBtnPressed`（`ui_menu_arrow_right[_highlight]`）109×116 @625,605~~ 已退场，纹理文件已于 WXG-T-1158 删除 |
 | G1 | `ui_btn_start` ≈480×120 | **已被取代** | `MENU_TEXTURES.ctaV2/ctaPressedV2`（`ui_menu_cta[_highlight]`）378×179 @186,1051；「开始」已烘、⛔ 九宫拉伸、无 `_disabled` 变体 |
 
 > **盘面残留（已于 `WXG-T-956` 清理）**：孤儿 meta `cocos/assets/textures/ui_showcase_bg.png.meta`（无同名 png）与根镜像 `games/beads/assets/menu/ui_menu_logo.png`（与 `final/v1` 同 md5）均已删除；`menu-proto-coords.py` / `b15-preview.py` 的输入改指 `final/v1` 存档件。⚠ `ui_btn_settings_9s.png` 是**设置弹窗**按钮 9-slice（`[WXG-T-938]`），与 B1 顶栏设置钮无关。

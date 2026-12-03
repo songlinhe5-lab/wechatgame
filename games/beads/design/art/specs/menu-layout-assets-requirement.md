@@ -21,7 +21,7 @@
 | 7 | `ui_menu_badge_pushing.png` 128² | **已删（v1 内已裁）** | 推关态改「彩色作品 + 竖向揭彩」`grayWipe`（`triStateFx`），无独立推关徽标 |
 | 8 | `ui_menu_badge_locked.png` 128² | **在役（改名）** | `MENU_TEXTURES.lock`；文件已同名覆盖为 **Figma 192×260**（`47:19`），用途 = 选关锁定格 + 橱窗锁定态；旧 128² 描述作废 |
 | 9 | `ui_menu_badge_done.png` 320² | **已删（v1 内已裁）** | 现役 `MENU_TEXTURES.seal`（`ui_menu_seal.png`）90×90 @ `MENU_V2.seal` 545,405；只在已通关 / 满星两态盖 |
-| 10 | `ui_btn_arrow_bg_normal/pressed.png` + `ui_icon_arrow_left/right.png` | **退场** | 现役 `MENU_TEXTURES.prevBtn/prevBtnPressed/nextBtn/nextBtnPressed`（`ui_menu_arrow_left/right(_highlight)`）110×116 / 109×116 整枚位图，左右件像素不同、不能共用一键 |
+| 10 | `ui_btn_arrow_bg_normal/pressed.png` + `ui_icon_arrow_left/right.png` | **退场** | 现役 = 共享底板 `MENU_TEXTURES.arrowBg`（`ui_menu_arrow_bg`）+ 左右箭头 `arrowIconLeft/Right`（`ui_menu_icon_arrow_left/right`）。~~`prevBtn/prevBtnPressed/nextBtn/nextBtnPressed`（`ui_menu_arrow_left/right(_highlight)`）110×116 / 109×116 整枚位图~~ 已退场，纹理文件已于 WXG-T-1158 删除 |
 
 ### 5.1 v1 原台账（史证，⛔ 不据此接线）
 

@@ -31,7 +31,7 @@
 - [x] 不适用：未改生产代码，无需 `framework:sync`、无需重抓金样本
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1157` 完成状态与实测摘要（新增用例数、全量通过数）
-- [ ] 计划文档 `TODO-UX-02` 勾选与落地记录由收口方回填
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1157` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1157` 完成状态与实测摘要（新增用例数、全量通过数）
+- [x] 计划文档 `TODO-UX-02` 勾选与落地记录由收口方回填
+- [x] `pnpm run kb:sync -- --task=WXG-T-1157` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

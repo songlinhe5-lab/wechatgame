@@ -14623,5 +14623,38 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-038、K-085、K-089、K-036、K-046（领号：工作树全局最大号 1156 ⇒ 1157）。
 
-**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+**状态**：✅ 完成（2026-12-03）。
+
+**施工与盲审**：
+
+- 执行端首交 `f348fa42`（22 例）。
+- 第 1 轮盲审 **FAIL**（`353bb4ae`）：G1/G2 用 d=80 快甩撞 clamp，「贴边仍 gliding」钉住 Q1；模拟 Q1 修法后 G1、G2 变红。另有 3 项 P2：全景前置断言恒真（`state` 无 `'focus'` 值）、Z5 可见格数只取决于 zoom、B2–B5 缺未贴边断言。已追加 T-Fix-01..04。
+- 返工 `61bb33f0`：G1/G2 改用 `BRAKE_FLING_D`，v₀=360，总滑行 ≈170 px < clamp 余量 ≈570 px，并逐帧断言 offsetX 变化；前置断言改读 `_focusActive`；Z5 改为盘面边界与屏幕/带求交；B2–B5 补 `glideStepNotClamped`。
+- 第 2 轮盲审 **PASS**：Q1 修法模拟下 22/22 全绿；T-Fix-02 能红自证（前置置真 ⇒ M 组 4 例红）。
+
+**实测**：定向 22/22；beads **152 文件 / 2103 passed / 7 skipped**；typecheck、arch、frozen-values、links、tasks、es5spread、assets 全绿；`verify` PASS 25 / FAIL 1。唯一的 FAIL 是 `selftest:fast` 中 ctx 索引含 17 个被忽略的 `cocos/extensions/**` README，属工具问题。
+
+**越界提交**：执行端另交 `55eaa070`，含 es5spread 两行等价改写，并删除 4 张无引用箭头纹理及其 `.meta`，超出本单白名单。用户 2026-12-03 裁定保留，另开 **WXG-T-1158** 追认。
+
+**沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
+
+## WXG-T-1158
+
+**追认 WXG-T-1157 执行端越界清理 `55eaa070` ＋ 美术文档「现役」描述订正**
+
+**触发（用户裁定 2026-12-03）**：WXG-T-1157 第 2 轮盲审发现执行端越出白名单提交 `55eaa070`，用户选「保留，另开清理单追认归档，并顺带修正两份美术文档里的『现役』描述」。
+
+**追认内容（盲审端已核）**：
+
+- **源码**：`games/beads/src/game/difficulty.ts:222` `[...counts.keys()]` → `Array.from(counts.keys())`；`games/beads/src/view/meta-widgets.ts:178` `[...label]` → `Array.from(label)`。二者都是按迭代器 / 码点展开，语义等价。cocos 镜像同步，与 `src` 只差导入路径后缀。`check:es5spread` 由红转绿。
+- **纹理**：删除 `games/beads/cocos/assets/textures/ui_menu_arrow_{left,left_highlight,right,right_highlight}.png` 及其 `.meta`。4 个 uuid 在 `cocos/assets` / `settings` 中零引用；代码现役为 `MENU_TEXTURES.arrowBg` 加 `arrowIconLeft/Right`。`check:assets` 由红转绿。
+- **流程**：违反 WXG-T-1157 白名单，以及 L1 精神（⛔ 未经许可动 `.meta`）和「删除产物须用户明确要求」。本次由用户事后追认，不作先例。
+
+**本单改动**：`games/beads/design/art/specs/menu-showcase-asset-spec.md` F1/F2 与 `menu-layout-assets-requirement.md` 第 10 行，把「现役 `ui_menu_arrow_*` 整枚位图」改为现役 `arrowBg` 加 `arrowIcon*`，旧描述划线留档（K-053）。
+
+**未改**：`games/beads/design/ai-workflows/menu-v2-ship.py:49–52` 仍输出这 4 个文件名，属历史出图脚本，重跑会再生成孤儿图，留待需要时另处理。
+
+**状态**：✅ 完成（2026-12-03）。
+
+**沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
