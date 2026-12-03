@@ -70,4 +70,43 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
-> 当前无待修复项。
+
+- [ ] T-Fix-01 [P1] 修复 `tools/scripts/beads-ux03-bench.mjs` 合成盘 `C0` 空盘与 48 槽空托盘夹具失真，并重采 Base vs Post 补齐 QA 对照报告缺失列
+  - **级别**：`P1`
+  - **目标文件**：`tools/scripts/beads-ux03-bench.mjs`、`production/qa/beads/ux03-large-board-perf-baseline.md`
+  - **具体修改要求**：
+    1. **修复合成盘 `C0` 空盘失真**（`tools/scripts/beads-ux03-bench.mjs:119-129`）：`SYN-32x32` 与 `SYN-48x48` 走 `noBootAssembly: true` 起局全空，原 `if (ch !== 'C0')` 导致 `C0` 为 0 颗盘面珠空盘（`SYN-48x48` `C0` 仅 2,352 blit 而 `C1` 突增至 4,656 blit），违背 `spec.md §3.3`「全满 1024/2304 格合成盘」与 `§3.2`「Focus Dim 相对静态基线 blit 零增量」。改为：**所有通道（含 `C0`）在合成盘均预填全部非 void/非 locked 格为 `filled`**（错位珠或就位珠统一口径，确保 `C0` 与 `C1` 盘面珠数完全一致、`C1` 相对 `C0` 的 `rect`/`blit` 增量为精确 `0`）；真关 `L00016` / `L00029` 保持真实开局盘面或统一满盘口径（若改写盘面，须在 `C0..C3` 保持完全一致）。
+    2. **修复 `SYN-48x48` 48 槽托盘全空失真**（`tools/scripts/beads-ux03-bench.mjs:82,106,119-187`）：`SYN-48x48` 虽调用两次 `expandTray()` 扩至 48 槽，但 48 槽全为 `'free'`，导致基准全程未覆盖 H3（`trayBeadDraft` + `trayFilledSocketOpts`），且 `C3` 的 `trayActionableMask = 0b111110` 产出 0 枚微光点（`circle` 恒为 3）。改为：在 `SYN-48x48`（`fullTray: true`）夹具中将 48 槽填充为持珠态（例如确定性循环色 1..6，`slot.state = 'holding'`，并在 `C1`/`C3` 设至少 1 个选中槽），使 H3 热路径与 `C3` 可直清微光点真实生效。
+    3. **顺手清理两处 P2**：`BOARDS` 改用已导入的 `LEVELS.findIndex((l) => l.uid === ...)` 替代硬编码索引 `13`/`26`；清理 `logicStep` 第 209 行空调用 `tick(services, game, 0)`，并按飞行池空槽补齐目标满载度而非仅补 1 颗即 `break`。
+    4. **同口径重采并补齐 QA 报告**（`production/qa/beads/ux03-large-board-perf-baseline.md`）：使用修复后的基准脚本分别在 Base（`78c39be1` 原始 `play-page.ts`）与 Post（当前优化后 `play-page.ts`）同机复跑 `--warmup=30 --frames=120`（采集 Base 时切勿污染或提交其他文件，采完立即还原并过 `framework:sync:check`）；在报告 §2 中补齐 `spec.md §6 S6` 明确要求的 **`p50/p95/mean ms`（含 `p95`）**、**`--expose-gc` 视图层/逻辑层每帧堆增量（B/帧）** 与 **逻辑层实测读数**，消除「表格显示 `C0→C1` 涨 +2,304 blit，正文却写零增量」的自相矛盾。
+  - **验证命令**：`pnpm run bench:beads:ux03 -- --warmup=30 --frames=120 && pnpm run ctx:build && pnpm run ctx:check`
+
+- [ ] T-Fix-02 [P1] 修复 S2 假绿测试（K-089 / K-144），改为真实调用 `drawPlayPage` 验证 H2 生产代码等价性与 `C2b` 落盘目标格隐藏
+  - **级别**：`P1`
+  - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
+  - **具体修改要求**：
+    1. 删除第 180–215 行「测试内手抄 `guarded` 对拍手抄 `brute`、全程不调生产代码」的套套逻辑测试。
+    2. 改为直接调用 `drawPlayPage` 对 `48×48` 大盘渲染 `C2a`（32 槽 `BOARD_TO_TRAY`）、`C2b`（16 槽 `TRAY_TO_BOARD` + 16 槽 `BOARD_TO_BOARD`）与 `C3`（三通道混合，覆盖盘面四角与中心目标格），以真实生产输出命令流核验：
+       - **落盘目标格隐藏（不双画）**：对比无飞行基线帧，盘面网格容器/区域中所有在途落盘目标格（`flightProgress < 1`）的珠体 `blit` 命令均被跳过（隐藏坐标集合与暴力遍历 `0..31` 槽所得目标格集合 **100% 一致**），而非目标格与 `BOARD_TO_TRAY` 格均保持渲染不误伤；
+       - **等价性前哨**：在 `reduceMotion = true` 或将全部落盘槽 `flightProgress` 置为 `1` 时，盘面所有格恢复绘制且 `flights` 容器仍成对闭合，证明 H2 包围盒精确命中真实渲染路径而非恒跳过。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts`
+
+- [ ] T-Fix-03 [P1] 补齐 S4 零跨格串漏守卫：覆盖 H3 托盘复用草稿槽（`trayBeadDraft`）与 H1 全部条件字段（`placeProgress` / `lodLayers` / `dimMix`）
+  - **级别**：`P1`
+  - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
+  - **具体修改要求**：
+    1. **补齐 H1 条件字段复位覆盖**（`ux03-render-baseline.test.ts:275-314`）：在首格 `(0,0)` 同时激活 `groupLift > 0`、`placeProgress > 0`（覆盖 `scale`/`contactAlpha`/`contactWidth`/`shadowAlpha`/`shadowDy`；且 `placeRow=0, placeCol=0`）、`dimMix > 0`（设 `activeColorIdx` 等于 `(0,1)` 珠色而异于 `(0,0)` 珠色，确保 `(0,0)` 被置暗而 `(0,1)` 不被置暗），并在 `vector` 与 `tint` 双臂下断言：`(0,0)` 命令流确有变化（前置定位腿），而紧邻静息格 `(0,1)` 的命令流与独立静息基线逐条全等。另补一组 `beadLodLayers > 0` 复位对照（或 `isWave` 列波浪首列 vs 非波浪紧邻列）证明 `lodLayers` 与 `scale`/`lift` 无跨格串漏。
+    2. **新增 H3 托盘草稿槽零跨槽串漏用例**（`spec.md §6 S4` 必测项）：在同一帧托盘中紧邻排列槽 0（`state = 'selected'`，带 `liftProgress = 1` 触发 `lift`、`liftX` 与 `shadowAlpha = SELECTED_SHADOW_ALPHA`）与槽 1（`state = 'holding'`，未选中普通有珠槽），分别在 `vector` 与 `tint` 双臂下渲染，断言槽 0 命令流相对未选中基线确有差异（前置腿），且槽 1 发出的全部 `DrawCommand` 与将其单独置于静息托盘快照渲染的结果逐字段全等（确保 `lift`/`liftX`/`scale`/`shadowAlpha` 无跨槽残留）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts`
+
+- [ ] T-Fix-04 [P1] 补齐 S1 真关 `L00016` / `L00029` 对比与 S3 48 槽满托盘精准断言（含在途隐藏槽抑制）
+  - **级别**：`P1`
+  - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
+  - **具体修改要求**：
+    1. **S1 补真关与目标色反证**（`ux03-render-baseline.test.ts:148-176`）：将 `L00016`（32×32）与 `L00029`（48×48）纳入 S1 的 `C0` vs `C1` 对照循环（覆盖真实关卡的 void/空格/已填混合态），断言 `rect` 与 `blit` 数量严格相等、非目标色 `blit` 的 `alpha` 为 `1 - FOCUS_DIM_MIX`、目标色 `blit` 确有未置暗条目（`dimmed.length < blits(c1).length` 且不含 `alpha` 键）、且 `fx.base` 色集不膨胀。
+    2. **S3 扩满 48 槽并收紧容器级精确断言**（`ux03-render-baseline.test.ts:248-263`）：调用两次 `h.game.expandTray()` 使 `snap.traySlots.length === 48` 并填满 48 槽（含多色同色重复槽 = 非组首槽）；切片提取 `container('tray') .. containerEnd` 内部命令，断言：
+       - `trayActionableMask === 0` 时，托盘容器内可直清微光点 `circle` 精确为 `0`；
+       - 多色可直清（如色 1..5）且均为可见组首槽时，微光点 `circle` 增量精确等于 `5`（非组首槽不重复发点）；
+       - 将其中 1 个可直清色的组首槽挂上在途 `BOARD_TO_TRAY` 飞行（`flightProgress = 0.5`，触发 `flightHidden`）时，托盘微光点精确减 1 变为 `4`（验证在途隐藏槽抑制）。
+    3. **顺手加强 S6 静态守卫（P2）**：在 `drawTray` 守卫中同步断言循环体内不含匿名 `drawEmptySocket(..., {` / `drawFilledBead(..., {` 字面量分配回流。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts && pnpm run verify`

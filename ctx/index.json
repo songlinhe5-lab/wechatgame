@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "16a4dc6cf0825f459995d062470f96fb03d9caf276a506b02d69f88c5e2e2ba8",
+      "sha256": "371b9bf11ea53cd0cc7db175feb16e8db8666b5300abb9ca432c267e195dbcd3",
       "tier": "normal",
       "sections": [
         {
@@ -123290,17 +123290,17 @@
     },
     {
       "path": "production/specs/beads-ux-03-render-perf-baseline/tasks.md",
-      "tokens": 2254,
-      "lines": 73,
-      "sha256": "c29606ef69cabc5b152f9496b42f3b8a6202b052d1fb5e41b7fb6a29e5c504a5",
+      "tokens": 4557,
+      "lines": 112,
+      "sha256": "0d459b525d827b869e9ccbc3bd44328b9b8e96994816d99a72cb566b9d164b35",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线、热路径零分配收口与金样零漂移",
           "level": 1,
           "startLine": 1,
-          "endLine": 74,
-          "tokens": 2222,
+          "endLine": 113,
+          "tokens": 4525,
           "summary": "关联 Spec：production/specs/beads-ux-03-render-perf-baseline/sp",
           "keywords": [
             "Tasks",
@@ -123360,8 +123360,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 70,
-          "endLine": 74,
-          "tokens": 47,
+          "endLine": 113,
+          "tokens": 2350,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
