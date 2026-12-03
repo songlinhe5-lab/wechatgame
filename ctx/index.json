@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "21395b4ad6f63051afcc1f9bb2486665f85b45c69ec7c9b5de8de38492f49253",
+      "sha256": "32ccab96f652cf49a0af671f1b1c29e3b5783fbaef94f180283898d8183986cc",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 479252 14600 normal",
+          "summary": "1 production/TASKS-DETAIL.md 479661 14609 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "9a8c0805c1ac2a12131703fec27ca427d3d4cc4ce756c55cc8607ca3922be1bf",
+      "sha256": "d6ab733e13e8c344602bd21dede7b532440e8b9de60e4418def9c07a82947abf",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 456 行 / 140841 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 456 行 / 140871 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14600 行 / 479252 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14609 行 / 479661 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14601 · §WXG-T-1145=14357+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14610 · §WXG-T-1145=14357+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97990,17 +97990,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 479252,
-      "lines": 14600,
-      "sha256": "e390317f85307e5e6453c134369662e0f6c8928422ff660358cc6e881fc9ae8a",
+      "tokens": 479661,
+      "lines": 14609,
+      "sha256": "4aa55ead8184dd0705c2a3ff9fe21fc633268f0dd7c920e0fb2fd9e9eb8acbc2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14601,
-          "tokens": 479235,
+          "endLine": 14610,
+          "tokens": 479644,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117312,8 +117312,8 @@
           "anchor": "§WXG-T-1155",
           "level": 2,
           "startLine": 14554,
-          "endLine": 14571,
-          "tokens": 867,
+          "endLine": 14580,
+          "tokens": 1277,
           "summary": "TODO-UX-01 · 相机焦点捏合与退单指单测交接包",
           "keywords": [
             "WXG",
@@ -117323,8 +117323,8 @@
         {
           "anchor": "§WXG-T-1156",
           "level": 2,
-          "startLine": 14572,
-          "endLine": 14601,
+          "startLine": 14581,
+          "endLine": 14610,
           "tokens": 1169,
           "summary": "相机与盘面触摸跨相位门禁修复交接包（UX-01 Q2）",
           "keywords": [
@@ -117335,9 +117335,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 140841,
+      "tokens": 140871,
       "lines": 456,
-      "sha256": "5059e351602be47915be41dd07f9d72190cdd8183002751cc97d349353fa4855",
+      "sha256": "cad47bda8d209012a1fce864e9d2b21f402bd724b3be456b5339053dbf66b8c3",
       "tier": "hot",
       "sections": [
         {
@@ -117345,7 +117345,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 457,
-          "tokens": 140832,
+          "tokens": 140863,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -119840,9 +119840,9 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 13328,
+      "tokens": 13391,
       "lines": 286,
-      "sha256": "0cc71bbab93671b92800b4e131c064b9463b501d87c58de7cece2dc5b30e4a5e",
+      "sha256": "e042200c8dac5d05910d14760bc123ae3edec53f660eb8d77e42e9dd73544818",
       "tier": "normal",
       "sections": [
         {
@@ -119850,7 +119850,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 287,
-          "tokens": 13296,
+          "tokens": 13360,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -120164,7 +120164,7 @@
           "level": 2,
           "startLine": 225,
           "endLine": 266,
-          "tokens": 2315,
+          "tokens": 2378,
           "summary": "",
           "keywords": [
             "TODO",
@@ -120196,8 +120196,8 @@
           "level": 3,
           "startLine": 236,
           "endLine": 242,
-          "tokens": 233,
-          "summary": "[ ] TODO-UX-01：补充 board-camera.ts 双指中点焦点缩放（applyPinch 反向 off",
+          "tokens": 297,
+          "summary": "[x] TODO-UX-01：补充 board-camera.ts 双指中点焦点缩放（applyPinch 反向 off",
           "keywords": [
             "Track",
             "TODO",
@@ -138485,17 +138485,17 @@
     },
     {
       "path": "production/specs/beads-ux-01-camera-tests/checklist.md",
-      "tokens": 1226,
-      "lines": 38,
-      "sha256": "e59bffbaba593fceedda01d7b08423211c3b0947d02da526f7ce0a8d1a2d67f7",
+      "tokens": 1741,
+      "lines": 47,
+      "sha256": "39c887d672b24e3bffab2f240f712f8b936febacc7fcb8b6160e801af45cb147",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-UX-01 相机双指焦点缩放与退单指状态切换全覆盖单测",
           "level": 1,
           "startLine": 1,
-          "endLine": 39,
-          "tokens": 1199,
+          "endLine": 48,
+          "tokens": 1714,
           "summary": "关联：production/specs/beads-ux-01-camera-tests/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -138573,8 +138573,8 @@
           "level": 2,
           "startLine": 34,
           "endLine": 39,
-          "tokens": 124,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 145,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -138582,6 +138582,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 盲审记录（wxgame-handoff-review，2026-12-03）",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 48,
+          "tokens": 478,
+          "summary": "结论：PASS（0 P0 / 0 P1 / 3 P2），审阅范围 fe6b9d7e..f07c2a61（Base ab7",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "PASS",
+            "fe6b9d7e",
+            "f07c2a61"
           ]
         }
       ]

@@ -32,7 +32,16 @@
 - [ ] 不适用：未改 UI 几何/颜色/渲染流，无需重抓金样本
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1155` 完成状态与实测摘要（新增用例数、全量通过数）
-- [ ] 计划文档 `TODO-UX-01` 勾选与落地记录由收口方回填
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1155` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1155` 完成状态与实测摘要（新增用例数、全量通过数）
+- [x] 计划文档 `TODO-UX-01` 勾选与落地记录由收口方回填
+- [x] `pnpm run kb:sync -- --task=WXG-T-1155` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证（收口提交）
+
+## 6. 盲审记录（wxgame-handoff-review，2026-12-03）
+
+- **结论**：PASS（0 P0 / 0 P1 / 3 P2），审阅范围 `fe6b9d7e..f07c2a61`（Base `ab73a016` 起的区间另含三个规划提交，单列不计）+ 工作树。
+- **变异复核**（临时改坏 `src/systems/board-camera.ts::applyPinch`，验后 git 还原）：去掉中点跟随平移 ⇒ A1–A4、B4 红；去掉捏合后 `clampCamera` ⇒ B3–B5 红；不更新上一帧中点 ⇒ A3 红；次指抬起不清锚 ⇒ 新段不红，属等价变异（控制器退捏合会再清锚），由既有用例「2nd finger up drops the anchor」抓住。
+- **门禁实测**：本文件在 WXG-T-1156 修复前后的控制器上均 63/63；beads 151 文件 / 2081 passed / 7 skipped；`typecheck` / `check:arch` / `check:frozen-values` / `check:links` / `check:tasks` 通过；`verify` 24 PASS / 0 SKIP / 2 FAIL（`check:es5spread` 两行出自 `219e16bd` / `2989ee06`，`check:assets` 4 个孤儿菜单箭头图标，均存量）。
+- **P2-1**：D2（第 1080 行）断言文案「endGesture 可能瞬时置 gliding」在 WXG-T-1156 后已过时：手势在抬手帧先被取消，不再经过 gliding。断言本身仍成立，留待下次动该文件时顺改。
+- **P2-2**：§1 第一条写 `ab73a016..HEAD` 只含测试文件，实际区间含三个规划提交；本单自身提交确实只改白名单文件，属措辞不精确。
+- **P2-3**：§3 回报的 `check:size` SKIP 本次未复现（实测 0 SKIP）；另执行端提交的 `ctx/index.json` 删去 17 个被忽略的 Cocos 扩展 README 索引，属索引生成器随环境变化的工具问题（同 WXG-T-1156 P2-4）。

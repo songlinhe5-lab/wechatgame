@@ -14567,7 +14567,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-085（几何从 `gridLayoutFor` 取数）、K-038（集成腿走 `gframe` 真输入链）、K-089（新断言先自证能红）、K-036（不删不放宽既有断言）、K-046（领号防撞：工作树全局最大号 1154 ⇒ 1155）。
 
-**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+**状态**：✅ 完成（2026-12-03）。执行端提交 `f07c2a61`；盲审 PASS（0 P0 / 0 P1 / 3 P2）。
+
+**盲审摘要**（详 `production/specs/beads-ux-01-camera-tests/checklist.md §6`）：
+- 白名单：`fe6b9d7e..f07c2a61` 只含 `board-camera.test.ts`（+460 / −0，只追加 4 个 `[WXG-T-1155]` describe 段与两行 import）、本包 tasks/checklist、钩子生成的 ctx 文件；`src/` 零改动。
+- 覆盖：spec §6 的 A1–A6、B1–B5、C1–C6、D1–D2 共 19 例逐条对应；零 `Math.random` / `only` / `skip` / `todo`；常量全部 import。
+- 变异复核（临时改坏 `applyPinch`，验后 git 还原）：去掉中点跟随平移 ⇒ A1–A4、B4 红；去掉捏合后 `clampCamera` ⇒ B3–B5 红；不更新上一帧中点 ⇒ A3 红；次指抬起不清锚 ⇒ 新段不红，但控制器退捏合时会再清一次锚（WXG-T-1154），属等价变异，纯函数层由既有用例「2nd finger up drops the anchor」抓住。
+- 门禁：`board-camera.test.ts` 在 1156 修复前后的控制器上均 63/63；beads 151 文件 / 2081 passed / 7 skipped；`verify` 24 PASS / 0 SKIP / 2 FAIL（`check:es5spread` 两行、`check:assets` 孤儿图标，均存量）。
+- P2：D2 第 1080 行注释「endGesture 可能瞬时置 gliding」在 1156 修复后已过时（断言仍成立）；checklist §1 写的 `ab73a016..HEAD` 实含规划提交，措辞不精确；执行端回报的 `check:size` SKIP 未复现。
+
+**沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
 ## WXG-T-1156
 

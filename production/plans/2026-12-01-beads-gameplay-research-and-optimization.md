@@ -235,7 +235,7 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 
 ### Track B · 相机稳定性、飞行池验证与真机压测（P1）
 
-- [ ] **TODO-UX-01**：补充 `board-camera.ts` 双指中点焦点缩放（`applyPinch` 反向 offset 补偿 + 4 格 `clampCamera`）与退单指状态切换全覆盖单测。
+- [x] **TODO-UX-01**：补充 `board-camera.ts` 双指中点焦点缩放（`applyPinch` 反向 offset 补偿 + 4 格 `clampCamera`）与退单指状态切换全覆盖单测。（已落地 WXG-T-1155 / `f07c2a61`，盲审 PASS 收口：`board-camera.test.ts` 追加 19 例 A1–A6 / B1–B5 / C1–C6 / D1–D2；侦察出的跨相位相机 bug 另由 WXG-T-1156 / `4ea779a7` 修复并盲审 PASS。）
 - [ ] **TODO-UX-02**：补充 `BoardCameraController` 惯性衰减、`BrakeSwallow` 刹停吞 tap、`< 22dp` 阈放行与「全景 ↔ 返回」记忆栈边界用例测试。
 - [ ] **TODO-UX-03**：完成 32×32~48×48 大盘下 Focus Dim（Blit 调制）、`FLIGHT_POOL_MAX = 32` 与 `trayActionableMask` 渲染通道的逐帧耗时基线对照，确认零 GC 分配与封箱金样快照零漂移。
 - [ ] **TODO-UX-04**：补齐真机（iOS / Android 微信小游戏）大倍率下触控采样率与 `ShellPerfProbe` 帧间隔压测取证，验证惯性、飞行池叠加与高频短震不掉帧。
