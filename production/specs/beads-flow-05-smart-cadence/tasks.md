@@ -84,3 +84,25 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P1]** `games/beads/src/game/beads-game.ts` — `_runSmartSelect` 未传 `visibleBounds` 导致树③无视口约束，且 `_applyPanelAction` 遗漏 `'toggle-smart-auto-select'`
+  - **目标文件**：`games/beads/src/game/beads-game.ts`
+  - **修改要求**：
+    1. 在 `_runSmartSelect()` 调用 `decideSmartAutoSelectAfterPlace(...)` 时，基于 `this._layout`、`PUZZLE_BAND`（`yMin..yMax`）与 `0..this.tuning.width` 计算当前可视格范围 `visibleBounds`（使用纯标量计算并复用实例 scratch 对象，保持热路径零分配），作为第 5 参传入 `decideSmartAutoSelectAfterPlace`，确保 Path A 决策树③仅在唯一残余错位组**至少 1 颗落在可视窗内**时才软预选（满足 `spec.md §3.2` / `§6-5` 与蓝本 `§3.2-1`）。
+    2. 在 `_applyPanelAction` 的设置转发 `switch` 补入 `case 'toggle-smart-auto-select':`，与 `toggle-ghost-symbol` 保持一致。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/smart-cadence.test.ts`
+
+- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/play-page.ts` — 满槽告警时未强化 `trayActionableMask` 可直清色块微光点
+  - **目标文件**：`games/beads/src/view/play-page.ts`
+  - **修改要求**：在 `drawTray` 绘制 `trayActionableMask` 组首槽微光点处，当 `snap.trayFullAlertProgress > 0` 时对命中 `trayActionableMask` 的可直清色块微光点做视觉强化（例如在 `pulse = snap.reduceMotion ? 1 : Math.sin(alert * Math.PI)` 驱动下放大微光点半径 / 拉满 α 并叠绘同源 `TRAY_DOT_INK` 细外环；⛔ 不改 `palette.ts`、不新增裸 hex；`trayFullAlertProgress === 0` 时必须逐字节保持旧图元零变化，守金样零漂移）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/play-page.test.ts tests/smart-cadence.test.ts tests/ui-golden.test.ts`
+
+- [ ] `T-Fix-03` **[P1]** `games/beads/tests/smart-cadence.test.ts`、`games/beads/tests/play-page.test.ts` — 补齐 5 条边界/负向/渲染断言
+  - **目标文件**：`games/beads/tests/smart-cadence.test.ts`、`games/beads/tests/play-page.test.ts`
+  - **修改要求**：补齐以下 5 条缺失的边界/负向真断言：
+    1. `2C` 满槽**部分收纳后再点告警**（3 颗错位组 + 1 空槽 ⇒ 首击 `2C` 收 1 颗、余 2 颗留 `boardSelected` ⇒ 二击 `2C` 触发 `tray:full` + `trayFullAlertProgress > 0`、零 `tray:stored`）；
+    2. `DEC-2` **`colorWave` 在播让位门**（单色齐备光带激活期推进 `180ms` 不触发软选，光带结束后放行）；
+    3. `DEC-2` Path A 树③ **屏外不可见残组负例**（放大平移使唯一残组完全在视口外 ⇒ 不软选 `boardSelected === null`）；
+    4. `2C` 多同色空格时 `hintRow/hintCol` 指向**切比雪夫最近**空格；
+    5. `play-page` 渲染断言验证 `trayFullAlertProgress > 0` 时 `trayActionableMask` 微光点确实出现强化图元/放大，且 `trayFullAlertProgress === 0` 时零新增图元。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/smart-cadence.test.ts tests/play-page.test.ts && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run typecheck && pnpm run check:arch && pnpm run verify`

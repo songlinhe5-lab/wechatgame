@@ -3,7 +3,7 @@
 > 关联：`production/specs/beads-flow-05-smart-cadence/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1151`
 
 ## 1. 契约与白名单
-- [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（无越界修改、未触碰 `games/beads/package.json` 或未追踪 `.meta`）
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（首轮 3 件测试文件已于 blind review 追认补录；返工中待复审）
 - [x] `SMART_AUTO_SELECT_DELAY_MS`、`TRAY_FULL_ALERT_MS`、`DIRECT_FILL_FLASH_MS`、`SMART_AUTO_SELECT_DEFAULT` 在 `motion.ts` 与 `systems-index.md §3` 完全一致
 - [x] `hitTrayPanel`、`SmartSelectProposal`、`decideSmartAutoSelectAfterPlace`、`decideSmartAutoSelectAfterRetrieve` 签名与 `spec.md §3` 一致
 - [x] `BeadsSettings.smartAutoSelect` 默认 `true`，缺字段旧档向后兼容，且未 bump `SAVE_VERSION`
@@ -16,7 +16,7 @@
 - [x] 性能与色板：`update` / `step` / `buildRenderModel` 热路径零不必要对象分配，未改动 `palette.ts` 也未新增裸 hex
 
 ## 3. 测试覆盖与自动化门禁
-- [x] `games/beads/tests/smart-cadence.test.ts` 真实断言 `spec.md §6` 全部 8 个场景（含空白边界、满槽部分收纳、竞争取消与只读计数）
+- [ ] `games/beads/tests/smart-cadence.test.ts` 真实断言 `spec.md §6` 全部 8 个场景（待 `T-Fix-03` 补齐 5 条边界/负向/渲染断言）
 - [x] 未选中默认帧下 `trayFullAlertProgress === 0`、`hintRow === -1`，既有金样本与默认帧零漂移
 - [x] `pnpm run typecheck` 通过
 - [x] `pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values` 通过

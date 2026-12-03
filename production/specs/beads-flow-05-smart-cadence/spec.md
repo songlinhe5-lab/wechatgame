@@ -111,6 +111,10 @@
 - `games/beads/tests/settings-content.test.ts`
 - `games/beads/tests/retrieve-landing.test.ts`
 - `games/beads/tests/misplaced-group.test.ts`
+- `games/beads/tests/bead-style-settings.test.ts`（首轮盲审追认：仅新增 `smartAutoSelect` 对照臂）
+- `games/beads/tests/pause-settings.test.ts`（首轮盲审追认：仅新增 `smartAutoSelect` / `toggle-smart-auto-select` 穷举项）
+- `games/beads/tests/selection-anchor.test.ts`（首轮盲审追认：改以 `selectBoardBead` 验证 `§8-6` 低层幂等）
+- `games/beads/tests/play-page.test.ts`（`T-Fix-03` 补充满槽强化微光点渲染断言）
 - `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`（验收后勾选 `TODO-FLOW-05`）
 - `production/specs/beads-flow-05-smart-cadence/tasks.md`
 - `production/specs/beads-flow-05-smart-cadence/checklist.md`
