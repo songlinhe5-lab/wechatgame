@@ -1643,12 +1643,18 @@ function drawTray(
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         if (snap.traySlots[idx]!.state === 'free') freeSlots++;
     }
-    if (snap.traySlots.length > 0 && freeSlots === 0) {
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C/2A] 点击触发的呼吸告警叠加：`trayFullAlertProgress > 0`
+    // 期在 BD-10 常态满槽呼吸上取 **0→1→0 单次包络**（`TRAY_FULL_ALERT_MS` 窗；reduceMotion ⇒ 恒 1，
+    // 同 BD-10 减弱档判例）。`progress === 0` ⇒ 本块逐字回到旧描边（零新增图元 ⇒ 金样默认帧零漂移）。
+    const alert = snap.trayFullAlertProgress;
+    if (snap.traySlots.length > 0 && (freeSlots === 0 || alert > 0)) {
+        const base = freeSlots === 0 ? trayFullAlpha(snap.pulseClock, snap.reduceMotion) : 0;
+        const pulse = alert > 0 ? (snap.reduceMotion ? 1 : Math.sin(alert * Math.PI)) : 0;
         builder.rect(lay.panelX, lay.panelBottom, lay.panelW, lay.panelH, {
             stroke: palette.danger,
             lineWidth: 2,
             radius: UI_CONTAINER.radiusPanel,
-            alpha: trayFullAlpha(snap.pulseClock, snap.reduceMotion),
+            alpha: Math.max(base, pulse),
         });
     }
 }

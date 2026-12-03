@@ -53,6 +53,12 @@ export interface BoardTapRouterHost {
   armDenied(row: number, col: number): void;
   /** [WXG-T-1151 · TODO-FLOW-05 DEC-2] 直填清锚 ⇒ 挂起智能续选（路径 A）。 */
   armSmartSelect(path: number, refRow: number, refCol: number, color: number): void;
+  /** [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 盘面是否存在该色 `empty` 空格（纯扫格零分配）。 */
+  hasEmptyOfColor(color: number): boolean;
+  /** [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 闪烁引导直填格（`DIRECT_FILL_FLASH_MS` 定时，超时自清）。 */
+  armDirectFillHintForColor(color: number, row: number, col: number): void;
+  /** [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 满槽呼吸告警（`TRAY_FULL_ALERT_MS` 计时 + `tray:full` 音效）。 */
+  triggerTrayFullAlert(): void;
 }
 
 export class BoardTapRouter {
@@ -90,7 +96,13 @@ export class BoardTapRouter {
   }
 
   /**
-   * 路由 5 · 网格带内部分支（input-control §2.1 v2.0；带级次序不变）：
+   * 路由 5 · 网格带内部分支（input-control §2.1 v2.17；带级次序不变）：
+   *  - **2C 同锚再点**（[WXG-T-1151 · TODO-FLOW-05 DEC-1]，先于 5a）→ 命中**当前锚珠**
+   *    （`boardSelected.row/col`）⇒ 取回减税三分支：盘面有该色 `empty` 空格 ⇒ 闪烁引导
+   *    直填（`armDirectFillHintForColor`，⛔ 不入托盘）；0 空格且 `freeCount > 0` ⇒
+   *    `retrieveSelectedGroup`（部分收纳后余珠留 `boardSelected`）；满槽 ⇒
+   *    `triggerTrayFullAlert`（呼吸告警 + `sfx_tray_full`，零状态写）。
+   *    ⚠ 低层命令 `selectBoardBead` **保持幂等**（§8-6，bot/replay 不受本路由影响）。
    *  - **5a `filled(错位)`** → `selectBoardBead`（锚置 board，发 `board:selected`）。
    *    错位判定**只用 grid 派生谓词** `isMisplaced`，不在路由层复制逻辑。
    *  - **5b `empty`** → 锚 = tray ⇒ `_placeSelected`（S3 裁决 placed/rejected）；
@@ -101,6 +113,21 @@ export class BoardTapRouter {
    *    （scale 1.00→0.96→1.00 + `sfx_denied`；**零事件零状态写**红线不变）。
    */
   routeGridCell(row: number, col: number): void {
+    const anchor = this._host.boardSelected;
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 二次轻点已抬起锚珠 = 取回减税出口（触摸路由层）。
+    if (anchor && anchor.row === row && anchor.col === col) {
+      if (this._host.hasEmptyOfColor(anchor.color)) {
+        // 盘面有同色空格 ⇒ 闪烁引导直填，⛔ 不入托盘（零状态写）。
+        this._host.armDirectFillHintForColor(anchor.color, row, col);
+      } else if (this._host.tray.freeCount > 0) {
+        // 0 空格 + 有空槽 ⇒ 整组取回（内含部分收纳 + 露洞黄金连招挂起）。
+        this._host.retrieveSelectedGroup();
+      } else {
+        // 满槽 ⇒ 呼吸告警 + `sfx_tray_full`，锚保留可续点。
+        this._host.triggerTrayFullAlert();
+      }
+      return;
+    }
     if (this._host.grid.isMisplaced(row, col)) {
       this._host.selectBoardBead(row, col); // 5a
       return;

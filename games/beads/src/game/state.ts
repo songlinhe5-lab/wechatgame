@@ -523,6 +523,12 @@ export interface BeadsSnapshot {
    * `'expand'` = 落在 `btn_expand` 正下方的空白带隙（BD-15，`AD_HINT_TEXT_Y`）。
    */
   tapHintAnchor: 'cell' | 'expand';
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 满槽呼吸告警进度（0..1；非告警期恒 `0`，
+   * 真源 = `FeedbackFx` 计时 ⇒ FX 分片）。`play-page.drawTray` 仅在本值 `> 0` 时叠加
+   * 面板告警描边包络（`0` 时零新增图元 ⇒ 静态默认帧零漂移）。
+   */
+  trayFullAlertProgress: number;
 
   /**
    * 好友榜面板只读视图（ADR-0035 §5.2 S-3）。**可选** ⇒ 既有测试字面量零改动；
@@ -760,6 +766,8 @@ function createFxShard(): SnapshotFx {
     tapHintRow: -1,
     tapHintCol: -1,
     tapHintAnchor: 'cell',
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-1] 满槽告警初值 0（非告警期 ⇒ 默认帧零图元）。
+    trayFullAlertProgress: 0,
   };
 }
 

@@ -366,6 +366,13 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     ) {
         aimHintAtFirstFillable(s, src.tray.selectedColor);
     }
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 直填引导闪烁：FX 提示期（`DIRECT_FILL_FLASH_MS`
+    // 到点自清回 -1）⇒ `hint` 通道覆写指向最近可直填空格（复用载体④同一蓝环通道，L5 只读）。
+    const dfRow = src.fx.directFillHintRow;
+    if (dfRow >= 0) {
+        s.hintRow = dfRow;
+        s.hintCol = src.fx.directFillHintCol;
+    }
 }
 
 /** 片二 · 面板族：购买确认 / 结算 / 通关 / 冲刺结算 / 暂停 / 失败横幅。 */

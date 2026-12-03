@@ -40,7 +40,7 @@ export type SettingsAction =
     | 'toggle-debug-guides'
     | 'toggle-debug-playtest'
     | 'toggle-ghost-symbol'
-    | 'toggle-smart-select';
+    | 'toggle-smart-auto-select';
 
 /** 宿主投影：设置弹窗与暂停面板的同名字段子集（结构兼容，⛔ 不复制对象）。 */
 export interface SettingsContentData {
@@ -61,9 +61,9 @@ export interface SettingsContentData {
     readonly ghostSymbol?: boolean;
     /**
      * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选开关。**可选**：缺省 = **开**
-     * （判读用 `data.smartSelect !== false`，⛔ 不写 `=== true`——旧夹具免填即得默认开）。
+     * （判读用 `data.smartAutoSelect !== false`，⛔ 不写 `=== true`——旧夹具免填即得默认开）。
      */
-    readonly smartSelect?: boolean;
+    readonly smartAutoSelect?: boolean;
     readonly beadStyle: string;
     readonly beadSize: BeadSizeKind;
     readonly skinId: string;
@@ -129,7 +129,7 @@ const MENU_ORDER: readonly SettingsAction[] = [
     'cycle-bead-style',
     'cycle-bead-size',
     'toggle-ghost-symbol',
-    'toggle-smart-select',
+    'toggle-smart-auto-select',
     'toggle-debug-guides',
     'toggle-debug-playtest',
 ];
@@ -230,8 +230,8 @@ export function settingsContentLabel(id: SettingsAction, data: SettingsContentDa
             return `试玩全开  ${data.debugPlaytest ? '开' : '关'}`;
         case 'toggle-ghost-symbol':
             return `幽灵符号  ${data.ghostSymbol ? '开' : '关'}`;
-        case 'toggle-smart-select':
-            return `智能续选  ${data.smartSelect !== false ? '开' : '关'}`;
+        case 'toggle-smart-auto-select':
+            return `智能续选  ${data.smartAutoSelect !== false ? '开' : '关'}`;
     }
 }
 
@@ -335,8 +335,8 @@ export function settingsCellParts(id: SettingsAction, data: SettingsContentData)
             return { name: '豆子尺寸', hint: `当前：${BEAD_SIZE_LABELS[data.beadSize] ?? data.beadSize}`, toggle: null, icon: null };
         case 'toggle-ghost-symbol':
             return { name: '幽灵符号', hint: '', toggle: !!data.ghostSymbol, icon: null };
-        case 'toggle-smart-select':
-            return { name: '智能续选', hint: '落子取回后自动预选下家', toggle: data.smartSelect !== false, icon: null };
+        case 'toggle-smart-auto-select':
+            return { name: '智能续选', hint: '落子取回后自动预选下家', toggle: data.smartAutoSelect !== false, icon: null };
         case 'cycle-skin':
             return { name: '皮肤', hint: `当前：${skinLabel(data.skinId)}`, toggle: null, icon: null };
         case 'toggle-debug-guides':
@@ -355,7 +355,7 @@ const TOGGLE_ACTIONS: ReadonlySet<string> = new Set<string>([
     'toggle-large-text',
     'toggle-debug-info',
     'toggle-ghost-symbol',
-    'toggle-smart-select',
+    'toggle-smart-auto-select',
     'toggle-debug-guides',
     'toggle-debug-playtest',
 ]);

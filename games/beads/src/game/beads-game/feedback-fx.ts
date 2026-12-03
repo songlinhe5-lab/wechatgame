@@ -49,9 +49,11 @@ import {
   GROUP_LAND_MIN_GAP_MS,
   GROUP_LAND_SPREAD_MS,
   GROUP_LAND_TOTAL_MS,
+  DIRECT_FILL_FLASH_MS,
   SELECT_LIFT_MS,
   SWEEP_MS,
   TAP_HINT_MS,
+  TRAY_FULL_ALERT_MS,
   WAVE_MS,
   WRONG_FX_MS,
   WRONG_FX_RESTART_GATE_MS,
@@ -215,6 +217,18 @@ export class FeedbackFx {
    * `TAP_HINT_MS` 后自清；不发事件、不走 `sfx_reject`。
    */
   private _tapHint: TapHintFx | null = null;
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 满槽呼吸告警计时（`-1` = 非告警期）；
+   * 时长 `TRAY_FULL_ALERT_MS`，`trayFullAlertProgress` 只读投影（0..1）。
+   */
+  private _trayFullAlertElapsedMs = -1;
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 直填引导闪烁（`-1` = 非提示期，坐标恒 `-1`）：
+   * `DIRECT_FILL_FLASH_MS` 定时指向可直填空格，超时自动回 `-1`（复用盘面 `hint` 呼吸环通道）。
+   */
+  private _directFillElapsedMs = -1;
+  private _directFillRow = -1;
+  private _directFillCol = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {}
 
@@ -254,6 +268,50 @@ export class FeedbackFx {
    */
   get colorWavePending(): boolean {
     return this._colorWavePendingIdx !== 0;
+  }
+
+  /** `[WXG-T-1151 · spec §3.4]` 飞行池是否有在途飞行（执行门只读口）。 */
+  get hasActiveFlights(): boolean {
+    return this._hasFlyingFlights();
+  }
+
+  /** `[WXG-T-1151 · spec §3.4]` 单色齐备光带是否在播/在臂（执行门只读口）。 */
+  get isColorWaveActive(): boolean {
+    return this._colorWaveElapsedMs >= 0 || this._colorWavePendingIdx !== 0;
+  }
+
+  /**
+   * `[WXG-T-1151 · spec §3.4]` 满槽呼吸告警起播（`TRAY_FULL_ALERT_MS` 计时；
+   * `trayFullAlertProgress` 只读投影 0..1，非告警期恒 0）。
+   */
+  armTrayFullAlert(): void {
+    this._trayFullAlertElapsedMs = 0;
+  }
+
+  /** `[WXG-T-1151 · spec §3.4]` 满槽告警进度（0..1；非告警期恒 0）。 */
+  get trayFullAlertProgress(): number {
+    if (this._trayFullAlertElapsedMs < 0) return 0;
+    return Math.min(1, this._trayFullAlertElapsedMs / TRAY_FULL_ALERT_MS);
+  }
+
+  /**
+   * `[WXG-T-1151 · spec §3.4]` 直填引导闪烁（`DIRECT_FILL_FLASH_MS` 定时，超时自动清零；
+   * 非提示期 `hintRow/hintCol` 恒 `-1`；复用盘面 `hint` 呼吸环通道，⛔ 不新增图元）。
+   */
+  armDirectFillHint(row: number, col: number): void {
+    this._directFillElapsedMs = 0;
+    this._directFillRow = row;
+    this._directFillCol = col;
+  }
+
+  /** 直填引导目标格（非提示期 `-1`；投影侧据此覆写 `hintRow`，只读零分配）。 */
+  get directFillHintRow(): number {
+    return this._directFillElapsedMs < 0 ? -1 : this._directFillRow;
+  }
+
+  /** 直填引导目标格列（非提示期 `-1`）。 */
+  get directFillHintCol(): number {
+    return this._directFillElapsedMs < 0 ? -1 : this._directFillCol;
   }
 
   /** 通关庆祝波浪起播（非 D1 路径）；有末珠在飞时先挂起。 */
@@ -554,6 +612,11 @@ export class FeedbackFx {
     this._groupLandFx = null;
     for (let i = 0; i < this._flights.length; i++) this._flights[i]!.active = false;
     this._wavePending = false;
+    // [WXG-T-1151 · TODO-FLOW-05] 换关 / 重试 ⇒ 满槽告警与直填引导不复存于新盘（旧格坐标失效）。
+    this._trayFullAlertElapsedMs = -1;
+    this._directFillElapsedMs = -1;
+    this._directFillRow = -1;
+    this._directFillCol = -1;
   }
 
   /**
@@ -615,6 +678,19 @@ export class FeedbackFx {
     this._stepConfetti(dt);
     this._stepColorWave(dt, solverBusy);
     this._stepTapHint(dt);
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-1] 满槽告警 / 直填引导：定长计时到点自清（标量零分配）。
+    if (this._trayFullAlertElapsedMs >= 0) {
+      this._trayFullAlertElapsedMs += Math.max(0, dt) * 1000;
+      if (this._trayFullAlertElapsedMs >= TRAY_FULL_ALERT_MS) this._trayFullAlertElapsedMs = -1;
+    }
+    if (this._directFillElapsedMs >= 0) {
+      this._directFillElapsedMs += Math.max(0, dt) * 1000;
+      if (this._directFillElapsedMs >= DIRECT_FILL_FLASH_MS) {
+        this._directFillElapsedMs = -1;
+        this._directFillRow = -1;
+        this._directFillCol = -1;
+      }
+    }
   }
 
   /**
@@ -709,6 +785,8 @@ export class FeedbackFx {
     s.tapHintRow = th ? th.row : -1;
     s.tapHintCol = th ? th.col : -1;
     s.tapHintAnchor = th ? th.anchor : 'cell';
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-1] 满槽呼吸告警进度（非告警期恒 0 ⇒ 静态默认帧零图元）。
+    s.trayFullAlertProgress = this.trayFullAlertProgress;
   }
 
   // ─────────────────────────────────────────────── 推进（私有）

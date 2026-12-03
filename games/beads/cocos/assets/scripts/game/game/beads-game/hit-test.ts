@@ -84,20 +84,14 @@ export function hitTraySlot(
 }
 
 /**
- * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2A]` **托盘面板带命中**（取回减税）：
+ * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2A]` **托盘面板带命中**（取回减税，spec §3.3 签名）：
  * 点面板矩形内**任意**落点（含槽间空白 / 面板边距 / 末行下方留白）即算命中托盘带，
- * 与 `hitTraySlot` 同读 `trayLayout()`（§3.4 单一真源，WXG-T-062 判例）。
+ * 与 `hitTraySlot` / `drawTray` 同读 `trayLayout(rows, width)`（§3.4 单一真源，WXG-T-062 判例）。
+ * `rows` = **绘制行数**（调用方传 `_trayDrawRows()`，含预览虚线行 ⇒ 与 `drawTray` 同源）。
  * 调用侧守卫：仅 `boardSelected` 激活时启用本谓词（2A = 空白背景等价 4b 空槽触发；
  * holding 槽仍走 `hitTraySlot` 的 4a 互斥换选，⛔ 不得被本谓词截胡）。
  */
-export function hitTrayPanel(
-  x: number,
-  y: number,
-  capacity: number,
-  width: number,
-  drawRows?: number,
-): boolean {
-  const rows = drawRows ?? Math.ceil(capacity / TRAY_COLS);
+export function hitTrayPanel(x: number, y: number, rows: number, width: number): boolean {
   const lay = trayLayout(rows, width);
   // 面板矩形 = [panelBottom, panelBottom + panelH]（`panelBottom` 是**底缘**，见 `trayLayout` 注）。
   return (

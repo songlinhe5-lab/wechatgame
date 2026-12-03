@@ -324,7 +324,10 @@ S9 暂停与设置（控制 S1 状态 + 写 S8）
 | `FLIGHT_TRAY_TO_BOARD_MS` | 155 ms | 托→盘单颗时长，冻结区间 140–170ms；N>`FLIGHT_TRAY_TO_BOARD_LARGE_N`=6 时整串错峰 `FLIGHT_TRAY_TO_BOARD_SPREAD_MS`=80ms（冻结区间 70–90ms） |
 | `FLIGHT_BOARD_TO_BOARD_MS` | 160 ms | 盘→盘单颗时长，冻结区间 140–180ms；`planConsumeOrder` 与 `planGroupFill` 逐颗配对 |
 | `FLIGHT_ARC_DIST_RATIO` | 0.18 | 盘→盘低拱弧高度系数；`clamp(dist×0.18, FLIGHT_ARC_MIN_PX=18, FLIGHT_ARC_MAX_PX=64)` |
-| `SMART_SELECT_DELAY_MS` | 180 ms | [WXG-T-1151 · DEC-2] 智能续选软切入延迟（冻结区间 160–200ms，与 `FLIGHT_BOARD_TO_TRAY_MS` 同拍）；设置 `smartSelect` 默认开可关；光带在播 ⇒ 100ms 延后重试 |
+| `SMART_AUTO_SELECT_DELAY_MS` | 180 ms | [WXG-T-1151 · DEC-2] 智能续选软切入延迟（冻结区间 160–200ms，与 `FLIGHT_BOARD_TO_TRAY_MS` 同拍）；设置 `smartAutoSelect` 默认开可关；光带在播 ⇒ 100ms 延后重试 |
+| `TRAY_FULL_ALERT_MS` | 500 ms | [WXG-T-1151 · DEC-1 2C] 满槽呼吸告警时长（对齐 audio-events 500ms 呼吸口径；`FeedbackFx.armTrayFullAlert` 计时） |
+| `DIRECT_FILL_FLASH_MS` | 900 ms | [WXG-T-1151 · DEC-1 2C] 直填引导闪烁时长（`FeedbackFx.armDirectFillHint` 定时，超时自动回 -1） |
+| `SMART_AUTO_SELECT_DEFAULT` | true | [WXG-T-1151 · DEC-2] 智能续选默认开关（新玩家即得；旧档缺字段逐字段降级 true） |
 | 触底门 | 末珠到达后释放 | `colorCue` 的 `pulse`/`jump` 与 `level-clear` 波浪均等末珠真实触底；离开 PLAYING 不清已承诺末珠；音效继续走 `placeBeat` |
 
 ## 4. 事件总线约定（供程序落码参考）

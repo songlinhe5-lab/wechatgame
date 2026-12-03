@@ -624,10 +624,19 @@ export const FLIGHT_ARC_MIN_PX = 18;
 export const FLIGHT_ARC_MAX_PX = 64;
 
 /**
- * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.2-1）。
+ * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.1 / §3.2-1）。
  *
  * 落子 / 取回收齐清空锚后**延迟本值再软预选**，等本批飞行与落座队列排空
  * （防 Focus Dim 第 0 帧闪切）。取 `160–200` 区间中值、与 `FLIGHT_BOARD_TO_TRAY_MS`
  * （175）同拍 ⇒ 入槽飞行结束瞬间软切入（黄金连招口径）。属玩法时序（K-052）。
  */
-export const SMART_SELECT_DELAY_MS = 180;
+export const SMART_AUTO_SELECT_DELAY_MS = 180;
+
+/** `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 满槽呼吸告警时长（计划 §3.1；对齐 audio-events 500ms 呼吸口径）。 */
+export const TRAY_FULL_ALERT_MS = 500;
+
+/** `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 直填引导闪烁时长（计划 §3.1；`2C` 存在同色空格时闪烁引导直填格）。 */
+export const DIRECT_FILL_FLASH_MS = 900;
+
+/** `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选默认开关（计划 §3.1；默认开 = 新玩家即得）。 */
+export const SMART_AUTO_SELECT_DEFAULT = true;

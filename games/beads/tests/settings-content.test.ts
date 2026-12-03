@@ -107,7 +107,7 @@ describe('UI-30 · SettingsContent', () => {
             'cycle-bead-style',
             'cycle-bead-size',
             'toggle-ghost-symbol',
-            'toggle-smart-select',
+            'toggle-smart-auto-select',
             'toggle-debug-guides',
             'toggle-debug-playtest',
         ]);

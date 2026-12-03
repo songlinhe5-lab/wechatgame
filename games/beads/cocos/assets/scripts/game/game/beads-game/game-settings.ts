@@ -21,6 +21,7 @@ import {
   BEAD_SIZE_DEFAULT,
   BEAD_SIZE_ORDER,
   DENIED_PRESS_RESTART_GATE_MS,
+  SMART_AUTO_SELECT_DEFAULT,
   VIBRATE_DEFAULT,
 } from '../../config/tuning';
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, registeredSkins, skinById } from '../../config/skins/registry';
@@ -77,7 +78,7 @@ export class GameSettings {
     // [WXG-T-434] E4 幽灵符号 **默认关**（`systems-index §3.8` v1.23 转正为设置开关）。
     ghostSymbol: false,
     // [WXG-T-1151 · TODO-FLOW-05 DEC-2] 智能续选 **默认开**（设置弹窗可关；玩家 0 成本互斥换选不受影响）。
-    smartSelect: true,
+    smartAutoSelect: SMART_AUTO_SELECT_DEFAULT,
     beadStyle: DEFAULT_BEAD_STYLE_ID,
     beadSize: BEAD_SIZE_DEFAULT,
     skinId: DEFAULT_SKIN_ID,
@@ -140,10 +141,10 @@ export class GameSettings {
         v.ghostSymbol = !v.ghostSymbol;
         this.persist();
         return;
-      case 'toggle-smart-select':
+      case 'toggle-smart-auto-select':
         // [WXG-T-1151 · TODO-FLOW-05 DEC-2] 智能续选开关：写档 + 生效于后续锚收尾
         //（`_armSmartSelect` 读实时值）；不切相位、不动棋局（L5）。
-        v.smartSelect = !v.smartSelect;
+        v.smartAutoSelect = !v.smartAutoSelect;
         this.persist();
         return;
       case 'cycle-bead-size':

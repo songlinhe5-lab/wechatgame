@@ -14463,12 +14463,16 @@ tick 18.1  引 3.5  空 16.4 ms
 - `production/specs/beads-flow-05-smart-cadence/{spec,tasks,checklist}.md`：锁定 `Base Commit = ca3815fa573f072cf46fe3296d006610507aa827`、新增冻结常量（`SMART_AUTO_SELECT_DELAY_MS = 180` / `TRAY_FULL_ALERT_MS = 500` / `DIRECT_FILL_FLASH_MS = 900` / `SMART_AUTO_SELECT_DEFAULT = true`）、纯函数 `systems/smart-select.ts`、`hitTrayPanel`、`BeadsSettings.smartAutoSelect`（不 bump `SAVE_VERSION`）、硬文件白名单与 8 条边界验收场景。
 - `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`：同步勾选已完成项 `TODO-FLOW-01`（WXG-T-1146）、`TODO-FLOW-02`（WXG-T-1147）、`TODO-FLOW-03`（WXG-T-1148）。
 
-**执行端施工记录（2026-12-03 · Trae 会话，承用户「TODO-FLOW-05 执行」）**：
-- **DEC-1**：2A = `_routeTap` 4b′ 托盘面板空白带（新命中函数 `hitTrayPanel`，同读 `trayLayout` §3.4 真源）；2C = `selectBoardBead` 幂等分支改三分支（有同色空格 ⇒ `resetLift` 闪烁引导 / 满槽 ⇒ `tray:full` 告警 / 0 空格 ⇒ 直收入槽复用 FLOW-04 飞行池）。
-- **DEC-2**：`_armSmartSelect`/`_runSmartSelect` 软预选腿，延迟 `SMART_SELECT_DELAY_MS = 180ms`（已入 `systems-index §3`）+ 4 级决策树 + 取回露洞黄金连招 + 光带延后重试门；设置项 `smartSelect` 默认开可关（save-schema 逐字段降级，⛔ 不 bump `SAVE_VERSION`），设置链 12 文件（含 cocos 镜像）。
-- **规格修订**：`input-control v2.17` §2.1/§2.4/§8-6；`selection-anchor.test.ts` 旧幂等例重写 + 新增 6 例。
+**执行端施工记录（2026-12-03 · Trae 会话，承用户「TODO-FLOW-05 执行」；已按 spec 契约对齐重构）**：
+- **冻结常量**（`motion.ts` ↔ `systems-index §3`）：`SMART_AUTO_SELECT_DELAY_MS = 180` / `TRAY_FULL_ALERT_MS = 500` / `DIRECT_FILL_FLASH_MS = 900` / `SMART_AUTO_SELECT_DEFAULT = true`；`check:frozen-values` 三方对账绿。
+- **DEC-1**：2A = `_routeTap` 托盘面板空白带（`hitTrayPanel(x, y, rows, width)` 复用 `trayLayout` §3.4 真源；`holding` 槽 4a 换选仍先手不截胡）；2C = **触摸路由层** `BoardTapRouter.routeGridCell` 三分支（有同色空格 ⇒ `armDirectFillHintForColor` 闪烁引导 / 满槽 ⇒ `triggerTrayFullAlert` 呼吸告警 / 0 空格有空槽 ⇒ `retrieveSelectedGroup` 直收复用 FLOW-04 飞行池）；`selectBoardBead` 低层命令**保持幂等**（bot/replay 不受 2C 污染）。
+- **DEC-2**：新建纯函数决策器 `systems/smart-select.ts`（`decideSmartAutoSelectAfterPlace` Path A 四级树 + `decideSmartAutoSelectAfterRetrieve` Path B 黄金连招，位掩码零分配）；`BeadsGame` 标量挂起槽 + `update` 延迟腿，执行门 `!hasActiveFlights && !isColorWaveActive && playing && !isComplete && smartAutoSelect && assist!=='bot' && 无当前锚`，手动选/道具/换关/离 playing 即时取消；软选不增 `tapsPlaying`、不进录制。
+- **FeedbackFx**：新增 `armTrayFullAlert`/`trayFullAlertProgress`（0..1）/`armDirectFillHint`（复用 `hintRow/hintCol` 呼吸环通道）/`hasActiveFlights`/`isColorWaveActive`；`BeadsSnapshot.trayFullAlertProgress` 归 FX 分片逐帧投影；`play-page.drawTray` 仅 `progress>0` 绘告警描边（复用既有 palette 告警 token，⛔ 新裸 hex），常态零新图元 ⇒ 金样默认帧零漂移。
+- **设置**：`BeadsSettings.smartAutoSelect` 默认 `true`（save-schema 逐字段降级，⛔ 不 bump `SAVE_VERSION`），action `'toggle-smart-auto-select'`，设置链含 cocos 镜像。
+- **规格修订**：`input-control v2.17` §2.1/§2.4/§8-6；`selection-anchor.test.ts` 旧幂等例恢复。
 - **前置修红**：HEAD 既有 18 红由 WXG-T-1152 批清零（金样按 `66b0a714` 锚重抓等）。
-- **验证**：beads 全量 `1986 passed / 0 failed`；typecheck、`sync:check`、金样零漂移。
+- **新增测试**：`smart-cadence.test.ts` 21 例覆盖 spec §6 全 8 场景（正+负/边界）。
+- **验证**：beads 全量 `2001 passed / 0 failed / 7 skipped`；typecheck、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、金样零漂移全绿。
 
 **状态**：🔄 **已施工待盲审**，待 Neon（`wxgame-handoff-review`）对 `ca3815fa..HEAD` 全量盲审收口。
 

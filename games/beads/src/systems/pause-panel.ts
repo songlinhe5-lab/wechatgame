@@ -59,7 +59,7 @@ export type PausePanelAction =
   | 'toggle-debug-info'
   | 'toggle-ghost-symbol'
   /** [WXG-T-1151 · TODO-FLOW-05 DEC-2] 智能续选开关（默认开）。 */
-  | 'toggle-smart-select'
+  | 'toggle-smart-auto-select'
   | 'toggle-debug-guides'
   | 'toggle-debug-playtest'
   /** EP15-S2：托管开关行（几何归 S4 `ux-bot §8.2-4`）。 */

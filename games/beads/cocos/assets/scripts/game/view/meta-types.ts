@@ -77,7 +77,7 @@ export interface MetaViewData {
      */
     readonly ghostSymbol?: boolean;
     /** [WXG-T-1151 DEC-2] 智能续选开关回显（缺省 = 开，判读用 `!== false`）。 */
-    readonly smartSelect?: boolean;
+    readonly smartAutoSelect?: boolean;
     /** EP11-S5 行4 两钮的菜单侧同串值入口（与暂停面板共读同一对 game getter ⇒ 两入口恒一致）。 */
     readonly beadStyle: string;
     readonly beadSize: BeadSizeKind;
@@ -320,7 +320,7 @@ export type MetaAction =
      */
     | 'toggle-ghost-symbol'
     /** [WXG-T-1151 · TODO-FLOW-05 DEC-2] 智能续选开关（设置弹窗行；同串值通道，⛔ 不进暂停面板格）。 */
-    | 'toggle-smart-select'
+    | 'toggle-smart-auto-select'
     /** EP11-S5：与 `PausePanelAction` 同名同语义的选择器钮（行4）；shell 直串值入
      *  `BeadsGame.applySettingsAction`（既有通道，⛔ 不新造动作名）。 */
     | 'cycle-bead-style'
