@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "10326f70d47fffd0f8b0b596c9adbea0e24de99d9ee415ba2363087a5f87bc83",
+      "sha256": "87f2f9a7bee23745b9a8a1138ac3bc796780e796b62f165e77f2d3a7dab3ce8d",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 471710 14453 normal",
+          "summary": "1 production/TASKS-DETAIL.md 472053 14466 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "894d840bebfd6544584f167691e57b9e5550d3f1c805f68723e5fefa5102247d",
+      "sha256": "499f6bf50180284967db6d495f06ab67835ef53f0012c38f933c64291ac65554",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 450 行 / 139612 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 451 行 / 139754 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+451 · §待排（backlog，无号，立项时领取…=421+31",
+          "summary": "§WXG 任务台账（SSOT）=1+452 · §待排（backlog，无号，立项时领取…=422+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14453 行 / 471710 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14466 行 / 472053 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14454 · §WXG-T-1138=14254+29 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14467 · §WXG-T-1140=14283+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97924,17 +97924,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 471710,
-      "lines": 14453,
-      "sha256": "58715d3cead619793313d6539063e059509308a95834c5ae98d82bd5769b011d",
+      "tokens": 472053,
+      "lines": 14466,
+      "sha256": "8943461484e6e3e261c3a7dca9895fead3fbb8985fc450b18ea6cc18187fee75",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14454,
-          "tokens": 471694,
+          "endLine": 14467,
+          "tokens": 472036,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117177,8 +117177,8 @@
           "anchor": "§WXG-T-1150",
           "level": 2,
           "startLine": 14443,
-          "endLine": 14454,
-          "tokens": 597,
+          "endLine": 14457,
+          "tokens": 599,
           "summary": "承用户令：「规划类似 Orchestrator 能力（Neon 规划需求、拆任务落文档、别的 IDE 执行完回来让 Ne",
           "keywords": [
             "WXG",
@@ -117186,22 +117186,38 @@
             "Neon",
             "IDE"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1151",
+          "level": 2,
+          "startLine": 14458,
+          "endLine": 14467,
+          "tokens": 338,
+          "summary": "承用户令：以 production/plans/2026-12-01-beads-gameplay-research-a",
+          "keywords": [
+            "WXG",
+            "production",
+            "plans",
+            "beads",
+            "gameplay",
+            "research"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 139612,
-      "lines": 450,
-      "sha256": "4573565e79cbc11781d43a8d7f1ba82d09c61a6c667ba91481a307a2baeef4ed",
+      "tokens": 139754,
+      "lines": 451,
+      "sha256": "7f613309d7786046a8e55fd238e9267492bbaf9e4224bb68787ada533c943a9d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 451,
-          "tokens": 139603,
+          "endLine": 452,
+          "tokens": 139745,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117214,8 +117230,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 421,
-          "endLine": 451,
+          "startLine": 422,
+          "endLine": 452,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -119696,9 +119712,9 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 12409,
+      "tokens": 12448,
       "lines": 285,
-      "sha256": "a913e317473153558cd169907c357ace971b7c7cce0b63bf7edd6df073dc0ae5",
+      "sha256": "b7cb53b02b796e348080836ebd853f14201bb3400f651be9cfc42d161b087e4b",
       "tier": "normal",
       "sections": [
         {
@@ -119706,7 +119722,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 286,
-          "tokens": 12377,
+          "tokens": 12417,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -120020,7 +120036,7 @@
           "level": 2,
           "startLine": 225,
           "endLine": 266,
-          "tokens": 1883,
+          "tokens": 1922,
           "summary": "",
           "keywords": [
             "TODO",
@@ -120036,8 +120052,8 @@
           "level": 3,
           "startLine": 227,
           "endLine": 235,
-          "tokens": 699,
-          "summary": "[ ] TODO-FLOW-01：实现「Blit 原生双向视觉桥与 Focus Dim」：snapshot-projec",
+          "tokens": 739,
+          "summary": "[x] TODO-FLOW-01：实现「Blit 原生双向视觉桥与 Focus Dim」：snapshot-projec",
           "keywords": [
             "Track",
             "TODO",
@@ -136204,6 +136220,555 @@
           "startLine": 44,
           "endLine": 52,
           "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-05-smart-cadence/checklist.md",
+      "tokens": 773,
+      "lines": 34,
+      "sha256": "6df9475ffbba8c7dc443df308e8edd715059c3d82ccab67a122f7025c9b9c5e3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-FLOW-05 · DEC-1 (2A+2C) 与 DEC-2 智能续选",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 755,
+          "summary": "关联：production/specs/beads-flow-05-smart-cadence/spec.md ｜ ta",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "FLOW",
+            "DEC",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 193,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 games/beads/pack",
+          "keywords": [
+            "§4",
+            "spec",
+            "games",
+            "beads",
+            "pack",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 118,
+          "summary": "[ ] L1：未手工编辑任何 .scene / .prefab / .meta 文件",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 206,
+          "summary": "[ ] games/beads/tests/smart-cadence.test.ts 真实断言 spec.md §6 ",
+          "keywords": [
+            "§6",
+            "games",
+            "beads",
+            "tests",
+            "smart",
+            "cadence"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像（Cocos）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 29,
+          "tokens": 30,
+          "summary": "[ ] 已执行 pnpm run framework:sync，pnpm run framework:sync:chec",
+          "keywords": [
+            "Cocos",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "chec"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（Neon 盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 119,
+          "summary": "[ ] production/plans/2026-12-01-beads-gameplay-research-and-",
+          "keywords": [
+            "Neon",
+            "PASS",
+            "production",
+            "plans",
+            "beads",
+            "gameplay"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-05-smart-cadence/spec.md",
+      "tokens": 4007,
+      "lines": 165,
+      "sha256": "0bf07639ce530ca3ffc3d967e2a130e062329c5ff03b4e61efaf869a40698962",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-FLOW-05 · 取回减税 DEC-1 (2A+2C) 与智能续选 DEC-2 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 166,
+          "tokens": 3987,
+          "summary": "Feature: beads-flow-05-smart-cadence",
+          "keywords": [
+            "TODO",
+            "FLOW",
+            "DEC",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 19,
+          "tokens": 231,
+          "summary": "消除错位珠取回入槽的“点珠 → 精准点 30px 空槽”双重操作税与清组断奏痛点（GAP-03），落地已拍板的 DEC-",
+          "keywords": [
+            "Why",
+            "GAP",
+            "DEC"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 30,
+          "tokens": 414,
+          "summary": "games/beads/src/config/tuning/motion.ts：新增并冻结 SMART_AUTO_SEL",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 82,
+          "tokens": 1608,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增冻结常量（`games/beads/src/config/tuning/motion.ts` ↔ `systems-index.md §3`）",
+          "level": 3,
+          "startLine": 33,
+          "endLine": 38,
+          "tokens": 123,
+          "summary": "export const SMART_AUTO_SELECT_DELAY_MS = 180;（位于 160–200ms ",
+          "keywords": [
+            "systems-index.md §3",
+            "§3",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3.2 纯函数决策器（`games/beads/src/systems/smart-select.ts`）",
+          "level": 3,
+          "startLine": 39,
+          "endLine": 55,
+          "tokens": 427,
+          "summary": "导出类型：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "smart",
+            "select"
+          ]
+        },
+        {
+          "anchor": "§3.3 托盘面板命中与 2A / 2C 路由（`hit-test.ts`、`board-tap-router.ts`、`beads-game.ts`）",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 67,
+          "tokens": 352,
+          "summary": "hit-test.ts 导出：export function hitTrayPanel(x: number, y: nu",
+          "keywords": [
+            "hit-test.ts",
+            "board-tap-router.ts",
+            "beads-game.ts",
+            "hit",
+            "test",
+            "board"
+          ]
+        },
+        {
+          "anchor": "§3.4 FeedbackFx 与延迟软切入（`feedback-fx.ts`、`beads-game.ts`、`state.ts`、`play-page.ts`）",
+          "level": 3,
+          "startLine": 68,
+          "endLine": 78,
+          "tokens": 476,
+          "summary": "FeedbackFx：",
+          "keywords": [
+            "feedback-fx.ts",
+            "beads-game.ts",
+            "state.ts",
+            "play-page.ts",
+            "FeedbackFx",
+            "feedback"
+          ]
+        },
+        {
+          "anchor": "§3.5 设置持久化（`save-schema.ts`、`game-settings.ts`、`settings-content.ts` 等）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 82,
+          "tokens": 97,
+          "summary": "BeadsSettings 新增 readonly smartAutoSelect: boolean;（默认 SMART",
+          "keywords": [
+            "save-schema.ts",
+            "game-settings.ts",
+            "settings-content.ts",
+            "save",
+            "schema",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 125,
+          "tokens": 493,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 88,
+          "tokens": 22,
+          "summary": "games/beads/src/systems/smart-select.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "smart",
+            "select"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 117,
+          "tokens": 351,
+          "summary": "games/beads/src/config/tuning/motion.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 118,
+          "endLine": 125,
+          "tokens": 102,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 126,
+          "endLine": 132,
+          "tokens": 77,
+          "summary": "❌ TODO-FLOW-06（首关 15 秒 3 步软引导与 ONBOARDING_ENABLED）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "TODO",
+            "FLOW",
+            "ONBOARDING_ENABLED",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 133,
+          "endLine": 166,
+          "tokens": 875,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: `2A` 扩大托盘空白热区取回（holding 仍优先换选）",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 138,
+          "tokens": 86,
+          "summary": "WHEN boardSelected 已激活且托盘存在空槽，玩家点击托盘面板内未命中任何具体槽位的空白背景区",
+          "keywords": [
+            "2A",
+            "Scenario",
+            "holding",
+            "WHEN",
+            "boardSelected",
+            "扩大托盘空白"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: `2C` 盘面 0 空格时二次轻点已抬起错位豆",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 142,
+          "tokens": 96,
+          "summary": "WHEN boardSelected 已选中错位珠组，盘面当前 0 个同色 empty 空格且托盘有空槽，玩家再次经棋盘",
+          "keywords": [
+            "2C",
+            "Scenario",
+            "WHEN",
+            "boardSelected",
+            "empty",
+            "盘面"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: `2C` 盘面存在同色空格时二次轻点已抬起错位豆",
+          "level": 3,
+          "startLine": 143,
+          "endLine": 146,
+          "tokens": 75,
+          "summary": "WHEN boardSelected 已选中错位珠组，盘面存在 ≥1 个同色 empty 空格，玩家再次轻点当前锚珠",
+          "keywords": [
+            "2C",
+            "Scenario",
+            "WHEN",
+            "boardSelected",
+            "empty",
+            "盘面存在同色"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 满槽再点告警闭环",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 150,
+          "tokens": 88,
+          "summary": "WHEN 托盘 freeCount === 0（含部分收纳满槽后），玩家经 2A 点托盘空白或经 2C 在 0 空格下二",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "freeCount",
+            "满槽再点告警",
+            "闭环"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: `DEC-2` Path A 落子清空锚后 4 级智能软续选",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 154,
+          "tokens": 127,
+          "summary": "WHEN 托盘或直填落子清空当前锚且非过关，经过 SMART_AUTO_SELECT_DELAY_MS（且在途飞行全部结",
+          "keywords": [
+            "DEC-2",
+            "Scenario",
+            "DEC",
+            "Path",
+            "WHEN",
+            "SMART_AUTO_SELECT_DELAY_MS"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: `DEC-2` Path B 取回露洞黄金连招",
+          "level": 3,
+          "startLine": 155,
+          "endLine": 158,
+          "tokens": 82,
+          "summary": "WHEN retrieveSelectedGroup() 清空 boardSelected，且新露出的空格底色 C_ho",
+          "keywords": [
+            "DEC-2",
+            "Scenario",
+            "DEC",
+            "Path",
+            "WHEN",
+            "retrieveSelectedGroup"
+          ]
+        },
+        {
+          "anchor": "§Scenario 7: `DEC-2` 禁用、竞争取消与只读计量护栏",
+          "level": 3,
+          "startLine": 159,
+          "endLine": 162,
+          "tokens": 84,
+          "summary": "WHEN settings.smartAutoSelect === false、assist === 'bot'、col",
+          "keywords": [
+            "DEC-2",
+            "Scenario",
+            "DEC",
+            "WHEN",
+            "settings",
+            "smartAutoSelect"
+          ]
+        },
+        {
+          "anchor": "§Scenario 8: 静态默认帧零漂移与存档向后兼容",
+          "level": 3,
+          "startLine": 163,
+          "endLine": 166,
+          "tokens": 78,
+          "summary": "WHEN 未选中默认帧渲染，以及读取不含 smartAutoSelect 字段的旧版 BeadsSave",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "smartAutoSelect",
+            "BeadsSave",
+            "静态默认帧零",
+            "漂移与存档向"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-05-smart-cadence/tasks.md",
+      "tokens": 2385,
+      "lines": 86,
+      "sha256": "c7c98829065a6537f556d30d3228d2936e1eba286c47422e1ef1203bfed55147",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-FLOW-05 · 取回减税 DEC-1 (2A+2C) 与智能续选 DEC-2",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 87,
+          "tokens": 2364,
+          "summary": "关联 Spec：production/specs/beads-flow-05-smart-cadence/spec.md",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "FLOW",
+            "DEC",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 345,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 75,
+          "tokens": 1879,
+          "summary": "[ ] Task 1: 冻结常量与 GDD 规格先行落盘",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "GDD"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 76,
+          "endLine": 83,
+          "tokens": 42,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

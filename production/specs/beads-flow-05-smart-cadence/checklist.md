@@ -1,0 +1,34 @@
+# Checklist: TODO-FLOW-05 · DEC-1 (2A+2C) 与 DEC-2 智能续选
+
+> 关联：`production/specs/beads-flow-05-smart-cadence/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1151`
+
+## 1. 契约与白名单
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（无越界修改、未触碰 `games/beads/package.json` 或未追踪 `.meta`）
+- [ ] `SMART_AUTO_SELECT_DELAY_MS`、`TRAY_FULL_ALERT_MS`、`DIRECT_FILL_FLASH_MS`、`SMART_AUTO_SELECT_DEFAULT` 在 `motion.ts` 与 `systems-index.md §3` 完全一致
+- [ ] `hitTrayPanel`、`SmartSelectProposal`、`decideSmartAutoSelectAfterPlace`、`decideSmartAutoSelectAfterRetrieve` 签名与 `spec.md §3` 一致
+- [ ] `BeadsSettings.smartAutoSelect` 默认 `true`，缺字段旧档向后兼容，且未 bump `SAVE_VERSION`
+- [ ] `input-control.md` 已升 v2.17 同步 `2A/2C` 裁定；未触碰 `spec.md §5` 任何 Out of Scope 项
+
+## 2. 工程红线（L1–L5 与微信小游戏性能）
+- [ ] L1：未手工编辑任何 `.scene` / `.prefab` / `.meta` 文件
+- [ ] L2/L3：`packages/framework/src/**` 零改动，`games/beads/src/**` 无 `import 'cc'`
+- [ ] L4/L5：未使用 `Math.random()`；`buildRenderModel()` 只读、视图层不持有游戏状态
+- [ ] 性能与色板：`update` / `step` / `buildRenderModel` 热路径零不必要对象分配，未改动 `palette.ts` 也未新增裸 hex
+
+## 3. 测试覆盖与自动化门禁
+- [ ] `games/beads/tests/smart-cadence.test.ts` 真实断言 `spec.md §6` 全部 8 个场景（含空白边界、满槽部分收纳、竞争取消与只读计数）
+- [ ] 未选中默认帧下 `trayFullAlertProgress === 0`、`hintRow === -1`，既有金样本与默认帧零漂移
+- [ ] `pnpm run typecheck` 通过
+- [ ] `pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values` 通过
+- [ ] `pnpm run check:links` 与 `pnpm run check:tasks` 通过
+- [ ] `pnpm --filter @wxgame/beads exec vitest run tests/smart-cadence.test.ts` 与相关定向用例全绿
+- [ ] `pnpm run verify` 非短路门禁执行完毕（如存在既有基线 `SKIP`/`FAIL`，已核实与本单无关并逐项列出）
+
+## 4. 框架镜像（Cocos）
+- [ ] 已执行 `pnpm run framework:sync`，`pnpm run framework:sync:check` 与 `pnpm run cocos:check` 通过
+
+## 5. 收尾闭环（Neon 盲审 PASS 后执行）
+- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已将 `TODO-FLOW-05` 标为 `[x]`
+- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已更新 `WXG-T-1151` 完成状态与实测摘要
+- [ ] `pnpm run kb:sync -- --task=WXG-T-1151` 已执行并记录沉淀统计
+- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证

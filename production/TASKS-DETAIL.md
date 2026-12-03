@@ -14451,3 +14451,16 @@ tick 18.1  引 3.5  空 16.4 ms
 4. **索引与台账**：`my-skills/INDEX.md`（`§1` 现役计数更新为 56 + `§4` 路径表）、`ctx/ROUTES.md:144`（同步 `INDEX.md §1` 锚点）、`docs/agent/repo-layout.md`（补 `specs/`）、`production/TASKS.md` 与本详情小节成对登记 `WXG-T-1150`。
 
 **验证与环境状态**：`node tools/scripts/check-ide-links.mjs` 通过（`agents=7 skills=56`）；`node tools/scripts/check-tasks.mjs` 通过；`games/beads/package.json` 既有合并冲突按用户裁定保留 `1.0.163` 并隔离在本单提交之外。
+
+
+---
+
+## WXG-T-1151
+
+**承用户令**：以 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 为蓝本推进功能闭环，落盘下一 P0 子包 **`TODO-FLOW-05`（DEC-1 `2A+2C` 取回减税 + DEC-2 智能续选）** 的跨 IDE 交接三件套，并同步蓝本中已完工的 `TODO-FLOW-01~03` 勾选状态。
+
+**落盘产物（纯规划/台账，零业务代码）**：
+- `production/specs/beads-flow-05-smart-cadence/{spec,tasks,checklist}.md`：锁定 `Base Commit = ca3815fa573f072cf46fe3296d006610507aa827`、新增冻结常量（`SMART_AUTO_SELECT_DELAY_MS = 180` / `TRAY_FULL_ALERT_MS = 500` / `DIRECT_FILL_FLASH_MS = 900` / `SMART_AUTO_SELECT_DEFAULT = true`）、纯函数 `systems/smart-select.ts`、`hitTrayPanel`、`BeadsSettings.smartAutoSelect`（不 bump `SAVE_VERSION`）、硬文件白名单与 8 条边界验收场景。
+- `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`：同步勾选已完成项 `TODO-FLOW-01`（WXG-T-1146）、`TODO-FLOW-02`（WXG-T-1147）、`TODO-FLOW-03`（WXG-T-1148）。
+
+**状态**：🔄 **规划就绪**，待外部执行端 IDE 按 `wxgame-handoff-exec` 施工后交 Neon（`wxgame-handoff-review`）盲审收口。
