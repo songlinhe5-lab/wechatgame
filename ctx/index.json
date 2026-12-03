@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "32ccab96f652cf49a0af671f1b1c29e3b5783fbaef94f180283898d8183986cc",
+      "sha256": "66e4bdb984f2bc6dd574be63d6161616b80c578a274801df99a9d6bda776b61a",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 479661 14609 normal",
+          "summary": "1 production/TASKS-DETAIL.md 480470 14627 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "d6ab733e13e8c344602bd21dede7b532440e8b9de60e4418def9c07a82947abf",
+      "sha256": "96b69dad3d17797ccddd3cdec76ad52e07d71e0c6f8e3ed9cdfc62834221c115",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 456 行 / 140871 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 457 行 / 141184 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+457 · §待排（backlog，无号，立项时领取…=427+31",
+          "summary": "§WXG 任务台账（SSOT）=1+458 · §待排（backlog，无号，立项时领取…=428+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14609 行 / 479661 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14627 行 / 480470 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14610 · §WXG-T-1145=14357+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14628 · §WXG-T-1146=14369+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97990,17 +97990,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 479661,
-      "lines": 14609,
-      "sha256": "4aa55ead8184dd0705c2a3ff9fe21fc633268f0dd7c920e0fb2fd9e9eb8acbc2",
+      "tokens": 480470,
+      "lines": 14627,
+      "sha256": "100eb6977146500f2bf93c33d0939bee5b08f8f45bf8ed3717c5b62bc6381990",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14610,
-          "tokens": 479644,
+          "endLine": 14628,
+          "tokens": 480453,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117324,28 +117324,40 @@
           "anchor": "§WXG-T-1156",
           "level": 2,
           "startLine": 14581,
-          "endLine": 14610,
+          "endLine": 14609,
           "tokens": 1169,
           "summary": "相机与盘面触摸跨相位门禁修复交接包（UX-01 Q2）",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1157",
+          "level": 2,
+          "startLine": 14610,
+          "endLine": 14628,
+          "tokens": 806,
+          "summary": "TODO-UX-02 · 相机惯性/刹停/低倍放行/全景记忆单测交接包",
+          "keywords": [
+            "WXG",
+            "TODO"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 140871,
-      "lines": 456,
-      "sha256": "cad47bda8d209012a1fce864e9d2b21f402bd724b3be456b5339053dbf66b8c3",
+      "tokens": 141184,
+      "lines": 457,
+      "sha256": "757a6070e41d5c4fca46efad634594e6d0e1c67dbcd78057593b363487b5bd10",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 457,
-          "tokens": 140863,
+          "endLine": 458,
+          "tokens": 141175,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117358,8 +117370,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 427,
-          "endLine": 457,
+          "startLine": 428,
+          "endLine": 458,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -138908,6 +138920,415 @@
           "endLine": 61,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-02-camera-feel-tests/checklist.md",
+      "tokens": 751,
+      "lines": 34,
+      "sha256": "f6a6b8e27744448a13a54a79bc0181eb881c3df4604a815a49dd432294694ba3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-UX-02 相机惯性 / 刹停 / 低倍放行 / 全景记忆边界单测",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 724,
+          "summary": "关联：production/specs/beads-ux-02-camera-feel-tests/spec.md ｜ ",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "production",
+            "specs",
+            "beads",
+            "camera"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 149,
+          "summary": "[ ] 本单提交只含 games/beads/tests/camera-feel.test.ts 与本目录 tasks.",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "camera",
+            "feel",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 112,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 212,
+          "summary": "[ ] spec §6 G1–G5、B1–B5、Z1–Z6、M1–M6 逐条有对应 it，标题含场景编号；无 skip ",
+          "keywords": [
+            "§6",
+            "spec",
+            "skip",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 29,
+          "tokens": 27,
+          "summary": "[ ] 不适用：未改生产代码，无需 framework:sync、无需重抓金样本",
+          "keywords": [
+            "framework",
+            "sync",
+            "视觉",
+            "金样本",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 124,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-02-camera-feel-tests/spec.md",
+      "tokens": 3408,
+      "lines": 97,
+      "sha256": "e63016d1683b3777b950c3281fe629e8c061d40a1e0399070b21c2cb6b573151",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-UX-02 相机惯性 / 刹停 / 低倍放行 / 全景记忆边界单测 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 98,
+          "tokens": 3383,
+          "summary": "Feature: beads-ux-02-camera-feel-tests",
+          "keywords": [
+            "TODO",
+            "Spec",
+            "Feature",
+            "beads",
+            "camera",
+            "feel"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 109,
+          "summary": "WXG-T-1148 落地了惯性滑行、刹停吞点击、低倍聚焦与全景胶囊，WXG-T-1154 补了若干修复腿。现有测试只覆",
+          "keywords": [
+            "Why",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 23,
+          "tokens": 56,
+          "summary": "新增 games/beads/tests/camera-feel.test.ts：§6 的 G / B / Z / M ",
+          "keywords": [
+            "§6",
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "tests"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 30,
+          "tokens": 280,
+          "summary": "被测入口（只读，不改签名）：真输入链 gframe → InputRouter.readFrame → 控制器；h.ga",
+          "keywords": [
+            "gframe",
+            "InputRouter",
+            "readFrame",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 45,
+          "tokens": 213,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 33,
+          "endLine": 35,
+          "tokens": 11,
+          "summary": "games/beads/tests/camera-feel.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "camera",
+            "feel",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 39,
+          "tokens": 44,
+          "summary": "production/specs/beads-ux-02-camera-feel-tests/tasks.md（勾选进度",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "camera",
+            "feel",
+            "tests"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 45,
+          "tokens": 140,
+          "summary": "⛔ games/beads/src/、packages/framework/src/ 全部生产代码（含侦察疑点的“顺手修",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "packages",
+            "framework",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 52,
+          "tokens": 149,
+          "summary": "❌ §7 Q1（滑行贴边仍吞点击）与 Q2（聚焦动画中途点全景记下中间视角）的修复，以及钉住这两种现行为的断言；另开 W",
+          "keywords": [
+            "§7",
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 88,
+          "tokens": 1758,
+          "summary": "夹具：G / B / M 组用 22×17 大盘（simpleTestLevel({ cols: 22, rows: 1",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "simpleTestLevel",
+            "cols",
+            "rows",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§G 组 · 惯性衰减",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 65,
+          "tokens": 304,
+          "summary": "G1 衰减律：WHEN 快甩抬手进 gliding，读抬手帧后的 glideSpeed 为 v₀ THEN 之后每帧（仍",
+          "keywords": [
+            "WHEN",
+            "gliding",
+            "glideSpeed",
+            "THEN",
+            "惯性衰减"
+          ]
+        },
+        {
+          "anchor": "§B 组 · 刹停吞点击（全部满足贴边约束）",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 72,
+          "tokens": 283,
+          "summary": "B1 阈值下方照常落子：WHEN 以 d = CAMERA_BRAKE_V × STEP_S × 3 的速度甩出，推进到",
+          "keywords": [
+            "WHEN",
+            "CAMERA_BRAKE_V",
+            "STEP_S",
+            "刹停吞点击",
+            "全部满足贴边",
+            "约束"
+          ]
+        },
+        {
+          "anchor": "§Z 组 · 低倍智能门（格径 < `ZOOM_FOCUS_GRID_PX`）",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 80,
+          "tokens": 391,
+          "summary": "Z1 格径边界：WHEN 倍率 = ZOOM_FOCUS_GRID_PX / BEAD_PITCH（前置断言 gridL",
+          "keywords": [
+            "ZOOM_FOCUS_GRID_PX",
+            "WHEN",
+            "BEAD_PITCH",
+            "gridL",
+            "低倍智能门",
+            "格径"
+          ]
+        },
+        {
+          "anchor": "§M 组 · 全景 / 返回记忆（⛔ 在聚焦补间进行中点胶囊，见 Q2）",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 88,
+          "tokens": 419,
+          "summary": "M1 捏合放大作废记忆：WHEN 进入全景（模式 2）并等补间结束，再双指张开使 zoom > fit + PANORA",
+          "keywords": [
+            "WHEN",
+            "zoom",
+            "fit",
+            "PANORA",
+            "全景",
+            "返回记忆"
+          ]
+        },
+        {
+          "anchor": "§7 预期行为 vs 疑点（✅ 用户 2026-12-03 已裁定）",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 98,
+          "tokens": 354,
+          "summary": "Q1 22×17 盘每帧 +80 屏幕 px 快甩，第 4 帧 offsetX 已钉在 598 不动，glideSpee",
+          "keywords": [
+            "offsetX",
+            "glideSpee",
+            "预期行为",
+            "疑点",
+            "用户",
+            "已裁定"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-02-camera-feel-tests/tasks.md",
+      "tokens": 1900,
+      "lines": 58,
+      "sha256": "cfe2215f54076b19b6e4dacf4b98310312aaa53e77f33225ec56b12e99f30bc7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-UX-02 相机惯性 / 刹停 / 低倍放行 / 全景记忆边界单测",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 59,
+          "tokens": 1875,
+          "summary": "关联 Spec：production/specs/beads-ux-02-camera-feel-tests/spec.",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 473,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 55,
+          "tokens": 1311,
+          "summary": "[ ] Task 1: 新建测试文件与本地 helper",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "helper"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 59,
+          "tokens": 20,
+          "summary": "<!-- 盲审端（wxgame-handoff-review）在此追加 T-Fix-01..N -->",
           "keywords": [
             "Review",
             "Fix",
