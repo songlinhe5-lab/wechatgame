@@ -303,9 +303,19 @@ export class BoardCameraController {
     }
     if (this._panoramaMode !== 1) return false;
     const m = this._memory;
-    m.zoom = this._cam.zoom;
-    m.ox = this._cam.offsetX;
-    m.oy = this._cam.offsetY;
+    // `[WXG-T-1159 · Q2]` 补间（focus/target）中途点「全景」：记忆 = `_focusTo`（补间终点、
+    // 已 clamp）而非半路插值态；⛔ `_snapFocus()` ⇒ 全景补间仍从当前 `_cam` 平滑缩回 fit
+    // （零瞬跳），返回时精确落回目标视角。静止/其他态照旧抄 `_cam`。
+    if (this._focusActive && (this._tweenKind === 'focus' || this._tweenKind === 'target')) {
+      const ft = this._focusTo;
+      m.zoom = ft.zoom;
+      m.ox = ft.ox;
+      m.oy = ft.oy;
+    } else {
+      m.zoom = this._cam.zoom;
+      m.ox = this._cam.offsetX;
+      m.oy = this._cam.offsetY;
+    }
     this._memoryActive = true;
     this._panoramaMode = 2;
     this._returnTtl = PANORAMA_RETURN_MS / 1000;
@@ -323,11 +333,27 @@ export class BoardCameraController {
       return false;
     }
     const layout = this._host.layout;
-    const to = this._focusTo;
-    to.zoom = this._cam.zoom;
-    to.ox = this._cam.offsetX + (DESIGN_W / 2 - layout.colCenterX(this._targetCol));
+    const cols = this._host.grid.cols;
+    const rows = this._host.grid.rows;
+    // `[WXG-T-1159 · Q2]` 目标位预夹取（与 `_startFocus` 同构、借 `_focusFrom` scratch
+    // 暂存当前相机，零分配）：先在 `_cam` 上算居中目标并 `clampCamera`，抄入 `_focusTo`
+    // 后还原 ⇒ 补间中途点「全景」记忆到的始终是合法目标视角。
+    const from = this._focusFrom;
+    from.zoom = this._cam.zoom;
+    from.ox = this._cam.offsetX;
+    from.oy = this._cam.offsetY;
+    const cam = this._cam;
+    cam.offsetX = cam.offsetX + (DESIGN_W / 2 - layout.colCenterX(this._targetCol));
     // `[WXG-T-1154 · P1-8]` 居中基准 = 可视盘面带中心（⛔ 整屏高会把目标推到 HUD/托盘带）。
-    to.oy = this._cam.offsetY + ((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - layout.rowCenterY(this._targetRow));
+    cam.offsetY = cam.offsetY + ((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - layout.rowCenterY(this._targetRow));
+    clampCamera(cam, cols, rows);
+    const to = this._focusTo;
+    to.zoom = cam.zoom;
+    to.ox = cam.offsetX;
+    to.oy = cam.offsetY;
+    cam.zoom = from.zoom;
+    cam.offsetX = from.ox;
+    cam.offsetY = from.oy;
     this._startTween('target', OFFSCREEN_TARGET_MS / 1000);
     return true;
   }
@@ -647,8 +673,23 @@ export class BoardCameraController {
       this._glideVy = 0;
       return;
     }
-    applyPan(this._glideVx * dt, this._glideVy * dt, this._cam, this._host.grid.cols, this._host.grid.rows);
-    this._changed();
+    // `[WXG-T-1159 · Q1]` 按轴撞墙清零：`applyPan` 后实际位移与预期位移按轴比对（容差同
+    // `_startTween` 风格 1e-6），被 `clampCamera` 截断的轴当帧清零滑行速度 ⇒ 贴边后不再
+    // 残留「幽灵速度」吞点击（brakeSwallow）；残余模长 < `CAMERA_GLIDE_V_STOP` 当帧转
+    // idle。仅偏移实际变化才 `_changed()`（贴边空转帧不触发布局重算）。热路径零分配。
+    const ox = this._cam.offsetX;
+    const oy = this._cam.offsetY;
+    const dx = this._glideVx * dt;
+    const dy = this._glideVy * dt;
+    applyPan(dx, dy, this._cam, this._host.grid.cols, this._host.grid.rows);
+    if (this._glideVx !== 0 && Math.abs(this._cam.offsetX - (ox + dx)) > 1e-6) this._glideVx = 0;
+    if (this._glideVy !== 0 && Math.abs(this._cam.offsetY - (oy + dy)) > 1e-6) this._glideVy = 0;
+    if (Math.hypot(this._glideVx, this._glideVy) < CAMERA_GLIDE_V_STOP) {
+      this._state = 'idle';
+      this._glideVx = 0;
+      this._glideVy = 0;
+    }
+    if (this._cam.offsetX !== ox || this._cam.offsetY !== oy) this._changed();
   }
   
   /**
