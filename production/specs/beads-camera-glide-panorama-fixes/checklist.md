@@ -31,7 +31,18 @@
 - [x] `games/beads/design/gdd/input-control.md` 第 30 行、第 32 行补述 + 版本头 `v2.19` + 修订表 `v2.19` 行已写入，旧口径未删改（K-053）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1159` 完成状态与实测摘要
-- [ ] `production/specs/beads-ux-02-camera-feel-tests/spec.md §7 Q1/Q2` 与计划文档 `TODO-UX-02` 遗留注由收口方回填「已由 WXG-T-1159 修复」
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1159` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1159` 完成状态与实测摘要
+- [x] `production/specs/beads-ux-02-camera-feel-tests/spec.md §7 Q1/Q2` 与计划文档 `TODO-UX-02` 遗留注由收口方回填「已由 WXG-T-1159 修复」
+- [x] `pnpm run kb:sync -- --task=WXG-T-1159` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+## 6. 盲审记录（wxgame-handoff-review，2026-12-03）
+
+- **结论**：PASS（0 P0 / 0 P1 / 2 P2），审阅范围 `cd9263ef..655e1bea`（执行端自有提交 `655e1bea`；区间外 `ac09c18f` / `cd9263ef` 为规划提交）+ 工作树。
+- **白名单**：仅含 `board-camera-controller.ts`、Cocos 镜像、`input-control.md`、新增测试、`tasks.md`/`checklist.md` 与钩子自动刷新的 `ctx/`；既有测试、`.meta`、`§3` 及工作区并发脏文件零触碰。
+- **红证据与变异复现**：临时切回 `c69ac3c9` 版控制器跑新测试 ⇒ **5 failed / 3 passed**（Q1-1、Q1-2、Q1-3、Q2-1、Q2-2 必红）；变异把 `activatePanorama` 改为 `_snapFocus()` ⇒ **2 failed**（Q2-1、Q2-2 零瞬跳断言必红）；还原后 **8/8 绿**。
+- **门禁实测**：相机组合 5 文件 **124/124**；beads 全量 **153 文件 / 2111 passed / 7 skipped**；`framework:sync:check` / `typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `check:links` / `check:tasks` 全部 exit 0；`verify` **25 PASS / 0 SKIP / 1 FAIL**（唯一 FAIL = `selftest:fast` 内 `ctx:check` 忽略目录抖动，归已立项工具单 `WXG-T-1160`，与本单零相关）。
+- **P2-1**：Q1-1 的 `glideUntilAxisStops` 在 `now === prev`（撞边下一帧）退出，单靠 Q1-1 区分不出「撞边当帧」与「撞边下一帧」清零（Q1-2/Q1-3 已在抬手同帧实证当帧清零，不阻断）。
+- **P2-2**：Q2-2 的 22×17 / zoom 1.5 夹具在居中左下角块时未触达 `clampCamera` 截断分支（变异删预夹取仍 8/8 绿），但源码预夹取逻辑逐行审计无误且 Q2-2 在 Base 与 `_snapFocus` 变异下均必红，不阻断。
+- **规范偏差**：Q1-4 前提「某轴 `minOff === maxOff`」经数值证全域不可达，执行端经用户裁定改为全域数值守卫例并留档。
+

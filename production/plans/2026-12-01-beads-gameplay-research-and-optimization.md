@@ -238,7 +238,7 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 - [x] **TODO-UX-01**：补充 `board-camera.ts` 双指中点焦点缩放（`applyPinch` 反向 offset 补偿 + 4 格 `clampCamera`）与退单指状态切换全覆盖单测。（已落地 WXG-T-1155 / `f07c2a61`，盲审 PASS 收口：`board-camera.test.ts` 追加 19 例 A1–A6 / B1–B5 / C1–C6 / D1–D2；侦察出的跨相位相机 bug 另由 WXG-T-1156 / `4ea779a7` 修复并盲审 PASS。）
 - [x] **TODO-UX-02**：补充 `BoardCameraController` 惯性衰减、`BrakeSwallow` 刹停吞 tap、`< 22dp` 阈放行与「全景 ↔ 返回」记忆栈边界用例测试。
   - 落地：WXG-T-1157（2026-12-03），新增 `games/beads/tests/camera-feel.test.ts` 22 例（G1–G5 / B1–B5 / Z1–Z6 / M1–M6），两轮盲审后 PASS。
-  - 遗留：侦察裁定的 Q1（滑行贴边仍吞点击）与 Q2（聚焦补间中途点全景记下中间视角）为 bug，待另开修复单。
+  - 遗留闭环：侦察裁定的 Q1（滑行贴边仍吞点击）与 Q2（聚焦补间中途点全景记下中间视角）已由 **WXG-T-1159**（2026-12-03，`655e1bea`，盲审 PASS）修复；`games/beads/tests/camera-glide-panorama-fixes.test.ts` 8 例覆盖，`input-control.md` 升 v2.19。
 - [ ] **TODO-UX-03**：完成 32×32~48×48 大盘下 Focus Dim（Blit 调制）、`FLIGHT_POOL_MAX = 32` 与 `trayActionableMask` 渲染通道的逐帧耗时基线对照，确认零 GC 分配与封箱金样快照零漂移。
 - [ ] **TODO-UX-04**：补齐真机（iOS / Android 微信小游戏）大倍率下触控采样率与 `ShellPerfProbe` 帧间隔压测取证，验证惯性、飞行池叠加与高频短震不掉帧。
 

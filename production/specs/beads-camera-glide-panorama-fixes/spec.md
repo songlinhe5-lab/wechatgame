@@ -100,6 +100,7 @@
 ### Scenario Q1-4：无可拖余量轴（窄盘退化居中）快甩抬手即 `idle`
 - **WHEN** 构造某轴 `minOff === maxOff` 的小盘与倍率（前置断言沿该轴 `applyPan` 偏移纹丝不动），沿该轴快甩 4 帧并抬手
 - **THEN** 抬手同帧即 `state === 'idle'`、`glideSpeed === 0`，无空滑
+- **施工实证修订（用户 2026-12-03 裁定）**：现行 `clampCamera` 公式下，两轴余量 `DESIGN_W − 2·minVis(z) + b.w(z)`（≥ 298px）与 `liveDesignHeight − 2·minVis(z) + b.h(z)`（≥ 882px）在 `z ∈ [0.2, 2.0]`、任意盘幅下恒 > 0，`minOff === maxOff` 前提数学不可达。经用户裁定跳过原场景，保留 Q1-4 编号改写为全域数值守卫例。
 
 ### Scenario Q1-5：未贴边正常滑行与刹停回归对照
 - **WHEN** 在远离边界处以不贴边速度（如 `BRAKE_FLING_D`）快甩抬手

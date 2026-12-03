@@ -14675,7 +14675,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-038、K-089、K-036、K-053、K-046（工作树全局最大号 1158 ⇒ 1159）、K-085。
 
-**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+**施工与盲审（`655e1bea`）**：
+- 白名单干净：仅 `board-camera-controller.ts`、Cocos 镜像（`framework:sync:check` ✅）、`input-control.md`（v2.19）、新增 `camera-glide-panorama-fixes.test.ts`（8 例）、本包 tasks/checklist 与钩子生成的 `ctx/`；既有测试、`.meta`、`§3` 与工作区并发脏文件零触碰。
+- 盲审实测复现 Base Commit 红证据（5 failed / 3 passed：Q1-1、Q1-2、Q1-3、Q2-1、Q2-2 必红）；`_snapFocus()` 变异复现零瞬跳断言必红（Q2-1、Q2-2 红）；Q1-4 原场景前提 `minOff === maxOff` 经数值证明在现行 `clampCamera` 公式下全域不可达，经用户裁定改写为全域数值守卫例并回填 spec。
+- 两项不阻断 P2：Q1-1 `glideUntilAxisStops` 在撞边下一帧退出（Q1-2/Q1-3 已在抬手同帧证当帧清零）；Q2-2 22×17/zoom 1.5 夹具未触达 `centerOffscreenTarget` 的 clamp 截断分支（源码预夹取逻辑经逐行审计无误）。
+- **实测门禁**：相机组合 5 文件 **124/124**；beads 全量 **153 文件 / 2111 passed / 7 skipped**；`framework:sync:check` / `typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `check:links` / `check:tasks` 全 exit 0；`verify` **25 PASS / 0 SKIP / 1 FAIL**（唯一 FAIL 为 `selftest:fast` 内 `ctx:check` 忽略目录抖动，归工具单 WXG-T-1160）。
+- **结论**：PASS，已同步回填 `beads-ux-02-camera-feel-tests/spec.md §7 Q1/Q2` 与计划文档 `TODO-UX-02` 闭环记录。
+
+**状态**：✅ 完成（2026-12-03）。
+
+**沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
 ## WXG-T-1160
 
