@@ -85,6 +85,7 @@
     "check:a11y": "node tools/scripts/check-a11y-anchors.mjs",
     "verify:strict": "node tools/scripts/verify-all.mjs --strict",
     "verify:selftest": "bash tools/scripts/verify-all-selftest.sh",
+    "bench:beads:ux03": "node --expose-gc --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/beads-ux03-bench.mjs",
     "selftest:fast": "node tools/scripts/selftests.mjs --tier=fast",
     "selftest:heavy": "node tools/scripts/selftests.mjs --tier=heavy",
     "ci:review:selftest": "bash tools/scripts/ci-pr-review-selftest.sh",

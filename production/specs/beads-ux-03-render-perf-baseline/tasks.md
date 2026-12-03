@@ -15,25 +15,25 @@
 
 ## Tasks
 
-- [ ] Task 1: 编写可复跑大盘基准脚本并采集「优化前（Base Commit）」基线数据
-  - [ ] SubTask 1.1: 新增 `tools/scripts/beads-ux03-bench.mjs` 并在根 `package.json` 注册 `"bench:beads:ux03"`
+- [x] Task 1: 编写可复跑大盘基准脚本并采集「优化前（Base Commit）」基线数据
+  - [x] SubTask 1.1: 新增 `tools/scripts/beads-ux03-bench.mjs` 并在根 `package.json` 注册 `"bench:beads:ux03"`
     - **目标文件**：`tools/scripts/beads-ux03-bench.mjs`、`package.json`
     - **具体改法**：
       - 按 `spec.md §3.3` 实现确定性基准脚本（禁止 `Math.random()`，走 `node --expose-gc --import=./tools/scripts/lib/ts-js-resolve.mjs`）；
       - 覆盖 4 组盘面（真实 `L00016` 32×32、真实 `L00029` 48×48、全满合成 `SYN-32x32`、全满合成 `SYN-48x48`）× 5 组通道状态（`C0` 静态基线 / `C1` Focus Dim 满档 / `C2a` 32 槽盘→托 / `C2b` 32 槽落盘混合 / `C3` 三通道全开极限），均注入确定性 tint runtime mock；
       - 分层采样逻辑/快照层与视图建模层的 `p50 / p95 / mean ms`、命令数分项（`total / blit / rect / circle / dimmedBlit`）与 `--expose-gc` 稳态每帧堆增量；支持 `--warmup=30 --frames=120 --json`。
     - **验证命令**：`pnpm run bench:beads:ux03`
-  - [ ] SubTask 1.2: 在**尚未改动 `play-page.ts`** 的基线状态下跑一次完整基准，留存「优化前（Base `78c39be1`）」原始读数（供 Task 4 写入对照报告）
+  - [x] SubTask 1.2: 在**尚未改动 `play-page.ts`** 的基线状态下跑一次完整基准，留存「优化前（Base `78c39be1`）」原始读数（供 Task 4 写入对照报告）
     - **目标文件**：终端记录（勿提交临时文件到仓库）
     - **具体改法**：运行 `pnpm run bench:beads:ux03 -- --warmup=30 --frames=120` 并保存输出供优化后对照。
     - **验证命令**：`pnpm run bench:beads:ux03 -- --warmup=30 --frames=120`
 
-- [ ] Task 2: 收口 `play-page.ts` 三处视图热路径热点（H1 / H2 / H3）并同步 Cocos 镜像
-  - [ ] SubTask 2.1: 按 `spec.md §3.1` 收口 H1（`drawGrid` filled `beadDraft` 循环外复用 + 全可选字段逐格显式复位）、H2（`drawGrid` 循环前一次扫 32 槽求落盘飞行数与目标行列包围盒短路 + `flightIndexForBoard` 跳过 `BOARD_TO_TRAY`）、H3（`drawTray` 槽循环外提 3 份草稿槽 + `trayLand` 复用 `flightPopScratch`）
+- [x] Task 2: 收口 `play-page.ts` 三处视图热路径热点（H1 / H2 / H3）并同步 Cocos 镜像
+  - [x] SubTask 2.1: 按 `spec.md §3.1` 收口 H1（`drawGrid` filled `beadDraft` 循环外复用 + 全可选字段逐格显式复位）、H2（`drawGrid` 循环前一次扫 32 槽求落盘飞行数与目标行列包围盒短路 + `flightIndexForBoard` 跳过 `BOARD_TO_TRAY`）、H3（`drawTray` 槽循环外提 3 份草稿槽 + `trayLand` 复用 `flightPopScratch`）
     - **目标文件**：`games/beads/src/view/play-page.ts`
     - **具体改法**：严守 `spec.md §3.1` 字段复位表，不改任何几何/颜色/绘制序逻辑，确保输出命令流逐字节等价。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/bead-style-seal.test.ts tests/play-page.test.ts tests/flight-fx.test.ts tests/flow-audit-regressions.test.ts`
-  - [ ] SubTask 2.2: 同步 Cocos 镜像并复核镜像一致性
+  - [x] SubTask 2.2: 同步 Cocos 镜像并复核镜像一致性
     - **目标文件**：`games/beads/cocos/assets/scripts/game/view/play-page.ts`（自动生成）
     - **具体改法**：运行 `pnpm run framework:sync` 自动同步，⛔ 禁止手工编辑镜像文件。
     - **验证命令**：`pnpm run framework:sync:check && pnpm run cocos:check`

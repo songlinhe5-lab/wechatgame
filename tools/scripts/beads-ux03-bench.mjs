@@ -1,0 +1,326 @@
+#!/usr/bin/env node
+/**
+ * beads-ux03-bench.mjs — WXG-T-1162 / TODO-UX-03 **32×32~48×48 大盘渲染耗时基线**测量脚本。
+ *
+ * 覆盖 = 4 盘面（真关 `L00016` 32×32、真关 `L00029` 48×48、全满合成 `SYN-32x32`、
+ * 全满合成 `SYN-48x48`（48 槽满托盘））× 5 通道状态（C0 静态 / C1 Focus Dim 满档 /
+ * C2a 32 槽盘→托 / C2b 32 槽落盘混合 / C3 三通道全开极限），均注入确定性 tint runtime
+ * （`createWhitelistBeadTintRuntime(id => id)`）使 `drawTargetTile` / `drawFilledBead`
+ * 命中真实 Blit 调制臂（`spec.md §3.3`）。
+ *
+ * 分层口径（`spec.md §3.2`）：
+ *   · 逻辑/快照层 = `game.update(dt)`（systems + FeedbackFx.step + projectSnapshot）；
+ *   · 视图建模层 = `drawPlayPage(builder, snap, ...)`（本单 H1/H2/H3 收口的目标层）；
+ *   · 框架 `RenderModelBuilder` 每命令 `push({...})` 属边界既有分配，⛔ 不计入视图层收口。
+ *
+ * 视图夹具 = 一次 `update` 投影后**冻结快照**（直接覆写 cells / traySlots / flight 系列 / mask
+ * 标量槽），测量循环内不再 `update` ⇒ 通道状态 120 帧恒定、零墙钟依赖、零 `Math.random`（L4）。
+ *
+ * 用法（根 package.json 已注册 `bench:beads:ux03`）：
+ *   node --expose-gc --experimental-transform-types \
+ *        --import=./tools/scripts/lib/ts-js-resolve.mjs \
+ *        tools/scripts/beads-ux03-bench.mjs [--warmup=30] [--frames=120] [--json]
+ *
+ * ⚠ `--experimental-transform-types` = 仓内既有先例（`beads-gen.mjs`），Node 原生
+ *   strip-only 不吃 parameter property（`FeedbackFx` 构造器）⇒ 必须走 transform 档。
+ */
+import { execSync } from 'node:child_process';
+import os from 'node:os';
+import {
+    EventBus,
+    InputManager,
+    AudioScheduler,
+    NullAudioBackend,
+    NullAssetProvider,
+    RenderModelBuilder,
+    Viewport,
+    createRng,
+} from '../../packages/framework/src/index.js';
+import { NodePlatform } from '../../packages/framework/src/platform/node.js';
+import { BeadsGame } from '../../games/beads/src/game/beads-game.js';
+import { drawPlayPage } from '../../games/beads/src/view/play-page.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../../games/beads/src/view/palette.js';
+import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../../games/beads/src/view/bead-render.js';
+import { LEVELS } from '../../games/beads/src/config/levels.js';
+import { DESIGN_H, DESIGN_W } from '../../games/beads/src/config/tuning.js';
+import {
+    FLIGHT_KIND_BOARD_TO_BOARD,
+    FLIGHT_KIND_BOARD_TO_TRAY,
+    FLIGHT_KIND_TRAY_TO_BOARD,
+    FLIGHT_POOL_MAX,
+} from '../../games/beads/src/config/tuning.js';
+
+const arg = (k, d) => {
+    const hit = process.argv.find((a) => a.startsWith(`--${k}=`));
+    return hit ? Number(hit.split('=')[1]) : d;
+};
+const AS_JSON = process.argv.includes('--json');
+const WARMUP = arg('warmup', 30);
+const FRAMES = arg('frames', 120);
+const STEP = 1 / 60;
+
+// ── 盘面夹具 ────────────────────────────────────────────────────────────────
+const SYN_COLORS = '1234567'; // 合成盘底色循环字面（确定性，⛔ 无随机）
+function synthLevel(n) {
+    const pattern = [];
+    for (let r = 0; r < n; r++) {
+        let row = '';
+        for (let c = 0; c < n; c++) row += SYN_COLORS[(r + c) % SYN_COLORS.length];
+        pattern.push(row);
+    }
+    return {
+        uid: `L900${n}`, id: 9000 + n, name: `合成${n}`, cols: n, rows: n, time: 600,
+        // 校验器要求 swaps ∈ [1,8]（`noBootAssembly` 下不实际装配，但关卡仍须过校验）。
+        // 取前两格（底色循环 ⇒ 相邻两列异色）作一对合法 swap，零 `Math.random`。
+        swaps: [[0, 0, 0, 1]], cycleProfile: 'short', decoys: [], pattern,
+    };
+}
+const BOARDS = [
+    { id: 'L00016', label: 'L00016 32×32（真关三叶草）', levelIdx: 13, real: true },
+    { id: 'L00029', label: 'L00029 48×48（真关鹿王）', levelIdx: 26, real: true },
+    { id: 'SYN-32x32', label: 'SYN-32x32（全满合成）', level: synthLevel(32) },
+    { id: 'SYN-48x48', label: 'SYN-48x48（全满合成·48 槽满托）', level: synthLevel(48), fullTray: true },
+];
+const CHANNELS = ['C0', 'C1', 'C2a', 'C2b', 'C3'];
+
+function makeGame(board) {
+    const platform = new NodePlatform({ width: DESIGN_W, height: DESIGN_H, pixelRatio: 2 });
+    const services = {
+        events: new EventBus(),
+        input: new InputManager(),
+        audio: new AudioScheduler(new NullAudioBackend()),
+        storage: platform.createStorage(),
+        rng: createRng('beads-ux03-bench'), // 固定种子（L4）
+        viewport: new Viewport(DESIGN_W, DESIGN_H),
+        assets: new NullAssetProvider(),
+        platform: platform.info,
+        rewardedAd: platform.createRewardedAdProvider(),
+    };
+    const game = new BeadsGame({
+        saveKey: `wxgame.beads.ux03.${board.id}`,
+        ...(board.real ? {} : { levels: [board.level], noBootAssembly: true }),
+    });
+    game.init(services);
+    if (board.real) game.goToLevel(board.levelIdx);
+    else game.goToLevel(0);
+    if (board.fullTray) { game.expandTray(); game.expandTray(); } // 12→24→48
+    tick(services, game, 1);
+    return { game, services };
+}
+function tick(services, game, frames) {
+    for (let i = 0; i < frames; i++) {
+        services.input.beginFrame();
+        game.update(STEP);
+        services.input.endFrame(STEP);
+    }
+}
+
+/** 视图夹具注入：冻结快照的通道态（`spec.md §3.3` 通道矩阵）。 */
+function injectChannel(snap, ch) {
+    const cells = snap.cells;
+    if (ch !== 'C0') {
+        // 全满盘：非 void 非 locked 的格全部 filled 就位（H1/H2 的最坏负载）。
+        for (let k = 0; k < cells.length; k++) {
+            const cell = cells[k];
+            if (cell.void || cell.state === 'locked') continue;
+            cell.state = 'filled';
+            cell.beadColorIdx = cell.colorIdx;
+        }
+    }
+    // 飞行池清零后再按通道写。
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+        snap.flightKinds[i] = 0;
+        snap.flightFromRows[i] = -1; snap.flightFromCols[i] = -1;
+        snap.flightToRows[i] = -1; snap.flightToCols[i] = -1;
+        snap.flightSlots[i] = -1; snap.flightColors[i] = 0;
+        snap.flightProgress[i] = 0; snap.flightPopProgress[i] = 0;
+    }
+    snap.flightCount = 0;
+    snap.activeColorIdx = -1;
+    snap.focusDimProgress = 0;
+    snap.trayActionableMask = 0;
+    const trayN = snap.traySlots.length;
+    if (ch === 'C1' || ch === 'C3') {
+        snap.activeColorIdx = 1;
+        snap.focusDimProgress = 1;
+    }
+    if (ch === 'C2a' || ch === 'C3') {
+        // 32 槽盘→托：起点绕盘面散布，落槽绕托盘散布。
+        const n = ch === 'C3' ? 16 : FLIGHT_POOL_MAX;
+        for (let i = 0; i < n; i++) {
+            snap.flightKinds[i] = FLIGHT_KIND_BOARD_TO_TRAY;
+            snap.flightFromRows[i] = (i * 7) % snap.gridRows;
+            snap.flightFromCols[i] = (i * 11) % snap.gridCols;
+            snap.flightSlots[i] = i % trayN;
+            snap.flightColors[i] = 1 + (i % 6);
+            snap.flightProgress[i] = (1 + (i % 8)) / 9;
+        }
+        snap.flightCount = n;
+    }
+    if (ch === 'C2b' || ch === 'C3') {
+        const base = ch === 'C3' ? 16 : 0;
+        const half = ch === 'C3' ? 8 : 16;
+        for (let i = 0; i < half; i++) {
+            const k = base + i;
+            snap.flightKinds[k] = FLIGHT_KIND_TRAY_TO_BOARD;
+            snap.flightSlots[k] = i % trayN;
+            snap.flightToRows[k] = (k * 5) % snap.gridRows;
+            snap.flightToCols[k] = (k * 13) % snap.gridCols;
+            snap.flightColors[k] = 1 + (k % 6);
+            snap.flightProgress[k] = (1 + (k % 8)) / 9;
+        }
+        for (let i = 0; i < half; i++) {
+            const k = base + half + i;
+            snap.flightKinds[k] = FLIGHT_KIND_BOARD_TO_BOARD;
+            snap.flightFromRows[k] = (k * 3) % snap.gridRows;
+            snap.flightFromCols[k] = (k * 17) % snap.gridCols;
+            snap.flightToRows[k] = (k * 11) % snap.gridRows;
+            snap.flightToCols[k] = (k * 7) % snap.gridCols;
+            snap.flightColors[k] = 1 + (k % 6);
+            snap.flightProgress[k] = (1 + (k % 8)) / 9;
+        }
+        snap.flightCount = ch === 'C3' ? 32 : FLIGHT_POOL_MAX;
+    }
+    if (ch === 'C3') {
+        snap.trayActionableMask = 0b111110; // 色 1..5 可直清（合成位图，视图只读位）
+    }
+}
+
+/** 逻辑层夹具：真 `FeedbackFx` 推池（C2 通道），其余通道 = 常规步进。 */
+function logicStep(services, game, ch) {
+    if (ch === 'C2a' || ch === 'C2b' || ch === 'C3') {
+        const fx = game._fx;
+        const snap = game.snapshot;
+        const trayN = snap.traySlots.length;
+        const want = ch === 'C2b'
+            ? [['t', 16], ['b', 16]]
+            : ch === 'C3' ? [['r', 16], ['t', 8], ['b', 8]] : [['r', 32]];
+        let pushed = 0;
+        for (const [kind, cnt] of want) {
+            for (let i = 0; i < cnt && snap.flightCount < FLIGHT_POOL_MAX; i++) {
+                const g = (pushed * 13) % snap.gridRows;
+                const c2 = (pushed * 17) % snap.gridCols;
+                const ok = kind === 'r'
+                    ? fx.pushBoardToTray(g, c2, pushed % trayN, 1 + (pushed % 6), pushed, 32)
+                    : kind === 't'
+                        ? fx.pushTrayToBoard(pushed % trayN, g, c2, 1 + (pushed % 6), pushed, 32)
+                        : fx.pushBoardToBoard(g, c2, (pushed * 7) % snap.gridRows, (pushed * 3) % snap.gridCols, 1 + (pushed % 6), pushed, 32);
+                if (ok) pushed++;
+                tick(services, game, 0); // 读最新投影
+                break; // 每帧至多补一颗空槽（保持池≈满载且不忙等）
+            }
+        }
+    }
+    tick(services, game, 1);
+}
+
+// ── 采样 ────────────────────────────────────────────────────────────────────
+/**
+ * GC churn 探针：年轻代分配不体现在 gc 前后的 retained 堆（会被 scavenge 回收），
+ * 但会推高 scavenge 次数与耗时 ⇒ 用 `PerformanceObserver('gc')` 数被测帧窗口内的
+ * GC 事件（`spec.md §3.2` 第 2 层「视图层每帧分配可量化下降」的机械证据，守 K-051）。
+ */
+async function measureGc(fn) {
+    let count = 0;
+    let totalMs = 0;
+    const obs = new PerformanceObserver((list) => {
+        for (const e of list.getEntries()) { count++; totalMs += e.duration; }
+    });
+    obs.observe({ entryTypes: ['gc'] });
+    const out = fn();
+    // GC 条目经异步回调投递 ⇒ 留一个宏任务 tick 让待处理条目 flush，再断流。
+    await new Promise((r) => setTimeout(r, 0));
+    obs.disconnect();
+    return { gcCount: count, gcMs: totalMs, ...out };
+}
+function stats(ms) {
+    const s = [...ms].sort((a, b) => a - b);
+    const mean = s.reduce((x, y) => x + y, 0) / s.length;
+    return { p50: s[Math.floor(s.length * 0.5)], p95: s[Math.floor(s.length * 0.95)], mean };
+}
+function cmdBreakdown(commands) {
+    let blit = 0, rect = 0, circle = 0, dimmed = 0;
+    for (const c of commands) {
+        if (c.kind === 'blit') { blit++; if ('alpha' in c) dimmed++; }
+        else if (c.kind === 'rect') rect++;
+        else if (c.kind === 'circle') circle++;
+    }
+    return { total: commands.length, blit, rect, circle, dimmedBlit: dimmed };
+}
+
+function benchView(board, ch) {
+    const { game, services } = makeGame(board);
+    const snap = game.snapshot;
+    injectChannel(snap, ch);
+    setBeadTintRuntime(createWhitelistBeadTintRuntime((id) => id));
+    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    const draw = () => { builder.begin(); drawPlayPage(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, true); return builder.end(); };
+    for (let i = 0; i < WARMUP; i++) draw();
+    return measureGc(() => {
+        global.gc();
+        const h0 = process.memoryUsage().heapUsed;
+        const ms = [];
+        let last;
+        for (let i = 0; i < FRAMES; i++) {
+            const t0 = performance.now();
+            last = draw();
+            ms.push(performance.now() - t0);
+        }
+        global.gc();
+        return { ms, heap: (process.memoryUsage().heapUsed - h0) / FRAMES, cmds: cmdBreakdown(last.commands) };
+    }).then((r) => {
+        setBeadTintRuntime(undefined);
+        return { ...stats(r.ms), heap: r.heap, cmds: r.cmds, gcCount: r.gcCount, gcMs: r.gcMs };
+    });
+}
+
+function benchLogic(board, ch) {
+    const { game, services } = makeGame(board);
+    for (let i = 0; i < WARMUP; i++) logicStep(services, game, ch);
+    return measureGc(() => {
+        global.gc();
+        const h0 = process.memoryUsage().heapUsed;
+        const ms = [];
+        for (let i = 0; i < FRAMES; i++) {
+            const t0 = performance.now();
+            logicStep(services, game, ch);
+            ms.push(performance.now() - t0);
+        }
+        global.gc();
+        return { ms, heap: (process.memoryUsage().heapUsed - h0) / FRAMES };
+    }).then((r) => ({ ...stats(r.ms), heap: r.heap, gcCount: r.gcCount, gcMs: r.gcMs }));
+}
+
+// ── 主流程 ──────────────────────────────────────────────────────────────────
+if (typeof global.gc !== 'function') {
+    console.error('⛔ 需要 --expose-gc（pnpm run bench:beads:ux03 已带）');
+    process.exit(1);
+}
+const env = {
+    node: process.version,
+    platform: `${os.type()} ${os.release()} ${os.arch()}`,
+    cpu: os.cpus()[0]?.model ?? 'unknown',
+    commit: (() => { try { return execSync('git rev-parse HEAD', { encoding: 'utf8' }).trim(); } catch { return 'unknown'; } })(),
+    warmup: WARMUP, frames: FRAMES, step: '1/60',
+};
+const rows = [];
+for (const board of BOARDS) {
+    for (const ch of CHANNELS) {
+        const view = await benchView(board, ch);
+        const logic = await benchLogic(board, ch);
+        rows.push({ board: board.id, ch, view, logic });
+        process.stderr.write(`· ${board.id}/${ch} view p50=${view.p50.toFixed(3)}ms gc=${view.gcCount} logic p50=${logic.p50.toFixed(3)}ms\n`);
+    }
+}
+if (AS_JSON) {
+    console.log(JSON.stringify({ env, rows }, null, 2));
+} else {
+    console.log(`\n环境：node ${env.node} ｜ ${env.platform} ｜ ${env.cpu} ｜ commit ${env.commit} ｜ warmup=${WARMUP} frames=${FRAMES}\n`);
+    console.log('| 盘面 | 通道 | 视图 p50/p95/mean ms | 视图 GC 次/耗时ms | 视图堆 B/帧 | 命令 total/blit/rect/circle/dimmed | 逻辑 p50/p95/mean ms | 逻辑 GC 次 |');
+    console.log('|---|---|---|---|---|---|---|---|');
+    for (const r of rows) {
+        const f = (x) => `${x.p50.toFixed(3)}/${x.p95.toFixed(3)}/${x.mean.toFixed(3)}`;
+        const c = r.view.cmds;
+        console.log(`| ${r.board} | ${r.ch} | ${f(r.view)} | ${r.view.gcCount}/${r.view.gcMs.toFixed(1)} | ${r.view.heap.toFixed(1)} | ${c.total}/${c.blit}/${c.rect}/${c.circle}/${c.dimmedBlit} | ${f(r.logic)} | ${r.logic.gcCount} |`);
+    }
+}

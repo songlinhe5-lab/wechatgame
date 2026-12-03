@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "dbdd00d9ef36c45aa41cebda97a0d6532393d16bb12fe0a20cfa130e37d5ea1f",
+      "sha256": "3e06d5d5ba59acb5108f044c4c493f3cc6fbd0e66a219569ee8e11a8a96b7718",
       "tier": "normal",
       "sections": [
         {
@@ -433,7 +433,7 @@
           "startLine": 1,
           "endLine": 146,
           "tokens": 4424,
-          "summary": "生成：2026-12-03 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-04 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -123175,7 +123175,7 @@
       "path": "production/specs/beads-ux-03-render-perf-baseline/tasks.md",
       "tokens": 2254,
       "lines": 73,
-      "sha256": "bf618ef4f973dbf82aef1048c66afd46cedc85070aaef0387572d205bb28df32",
+      "sha256": "667997e6f2607078a663ce6cb02cf51890c98c62f7c8d48dc5a5d00bdd828902",
       "tier": "normal",
       "sections": [
         {
@@ -123216,7 +123216,7 @@
           "startLine": 16,
           "endLine": 62,
           "tokens": 1597,
-          "summary": "[ ] Task 1: 编写可复跑大盘基准脚本并采集「优化前（Base Commit）」基线数据",
+          "summary": "[x] Task 1: 编写可复跑大盘基准脚本并采集「优化前（Base Commit）」基线数据",
           "keywords": [
             "Tasks",
             "Task",

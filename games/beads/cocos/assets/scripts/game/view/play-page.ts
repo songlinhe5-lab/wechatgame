@@ -119,6 +119,7 @@ import {
     drawTargetTile,
     fillPopEnvelope,
     socketTintArmActive,
+    type EmptySocketTintOptions,
     type FillPopEnvelope,
     type FilledBeadOptions,
     type TargetTileOptions,
@@ -634,7 +635,10 @@ function boardCenterY(snap: BeadsSnapshot, row: number): number {
 function flightIndexForBoard(snap: BeadsSnapshot, row: number, col: number): number {
   if (snap.flightCount <= 0) return -1;
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
-    if (snap.flightKinds[i] === 0) continue;
+    const kind = snap.flightKinds[i];
+    // `[WXG-T-1162 · TODO-UX-03 H2]` 盘→托飞行 `toRow/toCol = -1`（`feedback-fx::pushBoardToTray`），
+    // 本就不可能匹配有效盘格 ⇒ 显式跳过，与 `drawGrid` 循环前的落盘包围盒短路口径一致。
+    if (kind === 0 || kind === FLIGHT_KIND_BOARD_TO_TRAY) continue;
     if (snap.flightToRows[i] === row && snap.flightToCols[i] === col) return i;
   }
   return -1;
@@ -833,6 +837,32 @@ function drawGrid(
      */
     const tileOpts: { -readonly [K in keyof TargetTileOptions]: TargetTileOptions[K] } = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle };
     /**
+     * `[WXG-T-1162 · TODO-UX-03 H1]` **filled 珠体草稿槽**（与同函数 `tileOpts` 同作用域，
+     * 循环外建一次）。旧写法每个 filled 格新建一份 `FilledBeadOptions` 字面量 ⇒ 48×48 满盘
+     * 每帧至多 2,304 个对象（年轻代 churn，实测视图 GC 13~14 次/120 帧）。本槽逐格无条件覆写
+     * 全部常驻字段 + 显式复位全部条件字段 ⇒ 零跨格串漏（S4 守卫），产出命令流与 Base 逐字节等价
+     * （`bead-render` 对本槽字段一律值判定，`undefined` 经 `JSON.stringify` 不落键）。
+     */
+    const beadDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K] } = {
+        targetColorIdx: 0,
+        size: snap.gridCell,
+        inks,
+        styleId: snap.beadStyle,
+        drawInset: beadDrawInset,
+        hideHole: sizeSmall,
+        maskGauge: sizeSmall ? 'holeless' : 'holed',
+        dimMix: 0,
+        lift: undefined,
+        liftX: undefined,
+        scale: undefined,
+        contactAlpha: undefined,
+        contactWidth: undefined,
+        shadowAlpha: undefined,
+        shadowDy: undefined,
+        lodLayers: undefined,
+        forceVector: undefined,
+    };
+    /**
      * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] **Focus Dim 双向视觉桥**：选中锚的主角色派生
      * 全部在循环外算一次（L5：只读快照；循环内只覆写 `tileOpts.dimMix` 一个整型槽）。
      * 无锚 ⇒ `activeColorIdx = -1` ⇒ `dimMix = 0` 且两个环门全关 ⇒ **静态默认帧零图元漂移**
@@ -868,6 +898,34 @@ function drawGrid(
     //   真正把描边压到珠面下面的是 `back`（宿主 `backGraphics` = 节点树最底）；
     //   位置放前只是让 canvas2d 腿 / 封箱命令序也读作「底图先画」，⛔ 别据此以为改位置能修观感。
     if (!hideBoard) drawBoardOutline(builder, snap, palette.shadowInk);
+    /**
+     * `[WXG-T-1162 · TODO-UX-03 H2]` **落盘飞行包围盒短路**：旧写法每个 filled 格调一次
+     * `flightIndexForBoard`（内部线性扫满 32 槽）⇒ 48×48 满盘 × 32 = 每帧至多 73,728 次数组读，
+     * 即便 32 槽全是盘→托（目标不在盘面）也逐格全扫。本段仅在 `flightCount > 0` 时**一次**扫
+     * 32 槽（至多 32 次整数读），统计**落盘飞行**（`kind !== 0 && kind !== BOARD_TO_TRAY &&
+     * toRow >= 0 && toCol >= 0`）的数量与目标行列包围盒 ⇒ 循环内先做 4 次标量比较再短路。
+     * 全为栈上标量（零分配），数学语义与全扫 100% 等价（`flightIndexForBoard` 同步过滤
+     * `BOARD_TO_TRAY`，其 `toRow < 0` 本就不可能匹配有效盘格）。
+     */
+    let boardFlightCount = 0;
+    let bfMinR = 0;
+    let bfMaxR = -1;
+    let bfMinC = 0;
+    let bfMaxC = -1;
+    if (snap.flightCount > 0) {
+        for (let k = 0; k < FLIGHT_POOL_MAX; k++) {
+            const kind = snap.flightKinds[k]!;
+            if (kind === 0 || kind === FLIGHT_KIND_BOARD_TO_TRAY) continue;
+            const tr = snap.flightToRows[k]!;
+            const tc = snap.flightToCols[k]!;
+            if (tr < 0 || tc < 0) continue;
+            boardFlightCount++;
+            if (tr < bfMinR || boardFlightCount === 1) bfMinR = tr;
+            if (tr > bfMaxR) bfMaxR = tr;
+            if (tc < bfMinC || boardFlightCount === 1) bfMinC = tc;
+            if (tc > bfMaxC) bfMaxC = tc;
+        }
+    }
     for (let i = 0; i < snap.gridRows; i++) {
         for (let j = 0; j < snap.gridCols; j++) {
             const cell = snap.cells[i * snap.gridCols + j]!;
@@ -1041,7 +1099,12 @@ function drawGrid(
             // [T-244 七批] 组落座：`step` = **落珠序号** ⟹ 每颗等差错峰（80ms 预算内均分，总时长恒 200ms）。
             // 「由近及远」由 `planGroupFill` 填充序保证（被点格 + BFS）。
             // 优先级最前：组归位是本格最新事件（同帧与 G1/solver 互斥由 game 侧保证）。
-            const flightIdx = flightIndexForBoard(snap, i, j);
+            // `[WXG-T-1162 · TODO-UX-03 H2]` 包围盒短路：仅当本格落在落盘飞行目标行列包围盒内才
+            // 调 `flightIndexForBoard`（否则 `-1`）⇒ 与逐格全扫 100% 等价（ux03 S2 逐条对拍钉死）。
+            const flightIdx =
+                boardFlightCount > 0 && i >= bfMinR && i <= bfMaxR && j >= bfMinC && j <= bfMaxC
+                    ? flightIndexForBoard(snap, i, j)
+                    : -1;
             const flightOwnsTarget = flightIdx >= 0;
             const flightHidden = flightOwnsTarget && snap.flightProgress[flightIdx]! < 1 && !snap.reduceMotion;
             const glStep = flightOwnsTarget ? -1 : groupLandStep(snap, i, j);
@@ -1067,26 +1130,30 @@ function drawGrid(
                     break;
                 }
             }
-            // FilledBeadOptions 全只读 ⇒ 组装为可变草稿再定型的既有模式（零类分配）。
-            const draft: {
-                -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K];
-            } = {
-                targetColorIdx: cell.colorIdx,
-                size: snap.gridCell,
-                inks,
-                // EP11-S5 换肤两参：风格按 snapshot id 查 registry（view 不推断）；豆径档走
-                // 同一内缩通道 + 小豆无孔。默认档（`facet-4` + `full`）下 ⇒ `bead-render` 三个
-                // 分支均落到与改前完全同值的路径 ⇒ 封箱基准逐字节不变（由 seal 测试守）。
-                styleId: snap.beadStyle,
-                drawInset: beadDrawInset,
-                hideHole: sizeSmall,
-                // `[WXG-T-226 EP12-S4]` tint 臂档位驱动：⛔ 与 `hideHole` **恒同步**（无孔 ⇔ holeless），
-                // 否则会出现「档位说有孔、mask 是无孔」的错配。⛔ 不传 ⇒ tint 臂不命中（V-5 绿线锚）。
-                maskGauge: sizeSmall ? 'holeless' : 'holed',
-                // [WXG-T-1146 → WXG-T-1154 · P0-1] 非目标**珠色**的珠体退让走 tint 臂 `alpha`
-                // 原生调制（判定用珠色 `beadColorIdx || colorIdx`，⛔ 不是底色；矢量/烘焙臂零消费）。
-                dimMix: dimMix > 0 && (cell.beadColorIdx || cell.colorIdx) !== activeColor ? dimMix : 0,
-            };
+            // `[WXG-T-1162 · TODO-UX-03 H1]` 复用循环外 `beadDraft`（旧写法此处每格新建字面量）。
+            // 逐格**无条件覆写全部常驻字段** + **显式复位全部条件字段为 `undefined`** ⇒ 零跨格串漏
+            //（S4 守卫）。默认档（`facet-4` + `full`）下 `bead-render` 三分支均落到与改前同值路径
+            // ⇒ 封箱基准逐字节不变（由 seal / ux03 测试守）。
+            const draft = beadDraft;
+            draft.targetColorIdx = cell.colorIdx;
+            draft.size = snap.gridCell;
+            draft.inks = inks;
+            draft.styleId = snap.beadStyle;
+            draft.drawInset = beadDrawInset;
+            draft.hideHole = sizeSmall;
+            draft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+            // [WXG-T-1146 → WXG-T-1154 · P0-1] 非目标**珠色**的珠体退让走 tint 臂 `alpha`
+            // 原生调制（判定用珠色 `beadColorIdx || colorIdx`，⛔ 不是底色；矢量/烘焙臂零消费）。
+            draft.dimMix = dimMix > 0 && (cell.beadColorIdx || cell.colorIdx) !== activeColor ? dimMix : 0;
+            draft.lift = undefined;
+            draft.liftX = undefined;
+            draft.scale = undefined;
+            draft.contactAlpha = undefined;
+            draft.contactWidth = undefined;
+            draft.shadowAlpha = undefined;
+            draft.shadowDy = undefined;
+            draft.lodLayers = undefined;
+            draft.forceVector = undefined;
             // §5 抬起斜坡值单独存 `groupLift`：下方的分离影要用它，而 `draft.lift`
             // 随后可能被 G4 波浪覆写（同格重叠窗口 ⇒ 读 draft.lift 会让影在波峰处消失）。
             // D1(`reduceMotion`) ⇒ 直接归 1：无斜坡、无错峰、无回弹（静态到位），与其余动效同口径。
@@ -1450,6 +1517,33 @@ function drawTray(
     const dotA = dotOn ? trayDotAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     // [WXG-T-1151 · T-Fix-02] 告警进度上提：微光点强化与面板描边共用同一包络量。
     const alert = snap.trayFullAlertProgress;
+    /**
+     * `[WXG-T-1162 · TODO-UX-03 H3]` 槽循环外提 3 份草稿（旧写法每槽新建 2 个 socket 字面量 +
+     * 1 个 `FilledBeadOptions` 字面量 ⇒ 48 槽/帧）。`trayEmptySocketOpts` / `trayFilledSocketOpts`
+     * 的字段全为**帧常量**（`sizeSmall` / `tintArm` / `snap.beadStyle` / `socketFace`）⇒ 建一次直接传；
+     * `trayBeadDraft` 逐槽覆写。`drawEmptySocket` 只读 options（⛔ 不写）⇒ 复用零串漏。
+     */
+    const trayEmptySocketOpts: EmptySocketTintOptions = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintBasePainted: tintArm };
+    const trayFilledSocketOpts: EmptySocketTintOptions = { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintSocketSize: socketFace, tintBasePainted: tintArm };
+    const trayBeadDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K] } = {
+        size: TRAY_SLOT,
+        targetColorIdx: 0,
+        drawInset: trayInset,
+        hideHole: sizeSmall,
+        maskGauge: sizeSmall ? 'holeless' : 'holed',
+        lift: 0,
+        liftX: 0,
+        scale: 1,
+        inks,
+        styleId: snap.beadStyle,
+        shadowAlpha: undefined,
+        contactAlpha: undefined,
+        contactWidth: undefined,
+        shadowDy: undefined,
+        lodLayers: undefined,
+        dimMix: undefined,
+        forceVector: undefined,
+    };
     builder.beginContainer(TRAY_SCOPE_ID);
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         const slot = snap.traySlots[idx]!;
@@ -1482,7 +1576,7 @@ function drawTray(
                     builder, cx, cy, palette, TRAY_SLOT, undefined, inks, false, trayInset,
                     // `tintBasePainted`：槽底已由上方（容器外）预铺 ⇒ tint 臂跳过自带的 back 底 rect
                     //（容器内矢量 rect 会落 Graphics 通道盖住自己的 mask，见容器开 lazy 处注）。
-                    { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintBasePainted: tintArm },
+                    trayEmptySocketOpts,
                 );
             }
             // [WXG-T-1153 · TODO-FLOW-06] Step 1 取回落点 = 最前**空槽**：呼吸环 + 脉冲示意环。
@@ -1560,7 +1654,7 @@ function drawTray(
             // 走 tint 落全局 blit 被面板盖住），mask blit 用 `tintSocketSize` 缩到**珠面尺寸**
             // ⇒ 坑图案全藏珠下（真透露底）、四周不越珠轮廓；垫底 base rect 同尺寸（容器外预铺）。
             // 珠（矢量）与槽沿（rim ≡ 珠轮廓）在容器 Graphics 通道压其上，绘制序不变。
-            { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintSocketSize: socketFace, tintBasePainted: tintArm },
+            trayFilledSocketOpts,
         );
         // [WXG-T-242 · 2026-10-04 用户裁「阴影要加深、凸显被选中的效果」] 托盘**补分离影**。
         //
@@ -1599,9 +1693,11 @@ function drawTray(
                 tlHidden = tlStep > 0 && tlT <= 0;
                 tlDrop = groupLandDropDy(tlP, GROUP_LAND_DROP_PX);
                 if (tlP > 0) {
-                    const tp: FillPopEnvelope = { scale: 1, contactAlpha: 0, contactWidth: 0, shadowAlpha: 0, shadowDy: 0 };
-                    fillPopEnvelope(tlP, snap.reduceMotion, tp);
-                    tlScale = tp.scale;
+                    // `[WXG-T-1162 · TODO-UX-03 H3]` 复用模块级 `flightPopScratch`（旧写法每槽新建
+                    // `FillPopEnvelope`）。本块受 `!flightOwnsTarget` 门，与下方 `flightPopP` 块
+                    // （`flightOwnsTarget`）严格互斥 ⇒ 同一 scratch 不冲突；`fillPopEnvelope` 全字段覆写。
+                    fillPopEnvelope(tlP, snap.reduceMotion, flightPopScratch);
+                    tlScale = flightPopScratch.scale;
                 }
             }
         }
@@ -1616,19 +1712,22 @@ function drawTray(
         //   下落包络的影仍属未闭项（影顶会跟不上快速下落的珠底）。
         if (!flightHidden) drawLiftShadowOn(builder, cx, cy, slot.colorIdx, inks, TRAY_SLOT, trayInset, lift);
         // [T-244 十三批] 相位未到 ⇒ 整颗珠不画（同盘面 `glHidden`）；槽底已在上方画过 ⇒ 读作「坑先亮、珠后现」。
-        if (!tlHidden && !flightHidden) drawFilledBead(builder, cx, cy, slot.colorIdx, {
+        // `[WXG-T-1162 · TODO-UX-03 H3]` 复用循环外 `trayBeadDraft`（旧写法每槽新建字面量）。逐槽
+        // 无条件覆写全部常驻字段 + `shadowAlpha`（未选中复位 `undefined` = 旧 `...(selected?...)` 省略键）。
+        if (!tlHidden && !flightHidden) {
+            const tb = trayBeadDraft;
             // [WXG-T-261 · 2026-10-06 用户裁「托盘整体放大」] `outer` = `TRAY_SLOT`（**48**，v4.0 的 1:1 已推翻），
             // 内缩按 `outer / BEAD_CELL` 等比 ⇒ 珠面 ≈ **41.6**（盘面珠面 26 的 1.6×）。mask 仍用**盘面那一张**
             // （⛔ 无托盘专属 mask），变的只是 blit 边长。⚠ `TRAY_BEAD_SIZE 44` 不参与绘制（只当命中框基准）。
             // ⚠ `targetColorIdx` 必须与盘面同传：`drawFilledBead` 的 `inset` 只在它存在时才生效
             // ⇒ 不传则矢量臂按满幅画、tint 臂按内缩画 ⇒ **两臂不同形**（同八轮修过的那类错配）。
-            size: TRAY_SLOT,
-            targetColorIdx: slot.colorIdx,
-            drawInset: trayInset,
+            tb.size = TRAY_SLOT;
+            tb.targetColorIdx = slot.colorIdx;
+            tb.drawInset = trayInset;
             // EP11-S5 作用域（2026-11-17 扩到托盘）：托盘珠**随风格 + 随豆径档**；
             // 小豆档 = 缩小 + 无孔，两参恒同步（同网格珠，⛔ 不得只传其一）。
-            hideHole: sizeSmall,
-            maskGauge: sizeSmall ? 'holeless' : 'holed',
+            tb.hideHole = sizeSmall;
+            tb.maskGauge = sizeSmall ? 'holeless' : 'holed';
             // `[WXG-T-1122]` 撤 `forceVector`：托盘珠与空槽同走 tint blit（T-1096 容器
             // BlitLayerUI 排在默认通道之后 ⇒ 压过 graphics 面板）。代价：tint 臂只吃
             // `outer`，`liftScaleGain` / `tlScale` 放大消失；夹具未注入 tint runtime，流不变。
@@ -1636,13 +1735,14 @@ function drawTray(
             // **撤 `liveHole` 补孔**（2026-10-05 一版药方）：当时病灶 = 格底近白、真透透出近白；
             // 现槽底已加深 `traySlot` 深灰 ⇒ 真透**正该透出槽底** ⇒ 补孔反而盖底。撤后与盘面珠同构
             // （DEC-2 孔区真透 · mask B 通道自带），⛔ 盘面珠 / 矢量臂 / 烘焙臂零改动。
-            lift: lift + tlDrop,
-            liftX,
-            scale: tlScale,
-            inks,
-            styleId: snap.beadStyle,
-            ...(selected ? { shadowAlpha: SELECTED_SHADOW_ALPHA } : {}),
-        });
+            tb.lift = lift + tlDrop;
+            tb.liftX = liftX;
+            tb.scale = tlScale;
+            tb.inks = inks;
+            tb.styleId = snap.beadStyle;
+            tb.shadowAlpha = selected ? SELECTED_SHADOW_ALPHA : undefined;
+            drawFilledBead(builder, cx, cy, slot.colorIdx, tb);
+        }
         // `[WXG-T-1086 · 用户 2026-11-26「底槽背景要盖在珠面上面」]` **坑沿压在珠之上**：
         // 坑是实心块，不能整块后画（会盖死珠子）；只补**一圈描边**（不填充）⇒ 珠面外缘被槽沿压住，
         // 读作「珠子嵌在底槽里」。⛔ 用 `stroke` 无 `fill` ⇒ 不遮珠面任何像素。
