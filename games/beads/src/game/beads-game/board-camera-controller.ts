@@ -33,6 +33,7 @@ import {
   PANORAMA_RECT,
   PANORAMA_RETURN_MS,
   PANORAMA_SHOW_DELTA,
+  PUZZLE_BAND,
   TOUCH_MIN,
   ZOOM_CONTROLS_VISIBLE,
   ZOOM_FOCUS_GRID_PX,
@@ -41,7 +42,6 @@ import {
   ZOOM_FOCUS_TARGET,
   gridLayoutFor,
   hitGridCell,
-  liveDesignHeight,
   zoomControlLayout,
   type BoardCamera,
 } from '../../config/tuning.js';
@@ -56,7 +56,6 @@ import {
   resetCamera,
   resetGesture,
   setCameraZoom,
-  zoomAtPoint,
   zoomFromSliderT,
   computeFitZoom,
   type Gesture,
@@ -137,8 +136,9 @@ export class BoardCameraController {
   private readonly _pinchMid = { x: 0, y: 0 };
   /**
    * `[WXG-T-1148 S2]` 低倍聚焦动画（相机态，独立于手势态）：`_focusActive` 期间由
-   * `step(dt)` 逐帧 ease-out 从 `_focusFrom` 插值到 `_focusTo`（终态 = `zoomAtPoint`
-   * 居中点击格后的相机）。新按下/捏合 ⇒ `_snapFocus` 立即取目标（手势优先）。
+   * `step(dt)` 逐帧 ease-out 从 `_focusFrom` 插值到 `_focusTo`（终态 = 点击格居中到
+   * `PUZZLE_BAND` 带中心的相机，`WXG-T-1154 · P1-7`）。新按下/捏合 ⇒ `_snapFocus`
+   * 立即取目标（手势优先）。
    */
   private _focusActive = false;
   private _focusT = 0;
@@ -175,7 +175,8 @@ export class BoardCameraController {
 
   /** `[WXG-T-1148 S3]` 导航快照只读面（视图不扫描棋盘）。 */
   get panoramaMode(): number {
-    return this._panoramaMode;
+    // `[WXG-T-1154 · P1-9]` 非 PLAYING（暂停/面板期）⇒ 导航胶囊不露出。
+    return this._host.playing ? this._panoramaMode : 0;
   }
   get offscreenArrowVisible(): boolean {
     return this._offscreenArrowVisible;
@@ -325,7 +326,8 @@ export class BoardCameraController {
     const to = this._focusTo;
     to.zoom = this._cam.zoom;
     to.ox = this._cam.offsetX + (DESIGN_W / 2 - layout.colCenterX(this._targetCol));
-    to.oy = this._cam.offsetY + (liveDesignHeight() / 2 - layout.rowCenterY(this._targetRow));
+    // `[WXG-T-1154 · P1-8]` 居中基准 = 可视盘面带中心（⛔ 整屏高会把目标推到 HUD/托盘带）。
+    to.oy = this._cam.offsetY + ((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - layout.rowCenterY(this._targetRow));
     this._startTween('target', OFFSCREEN_TARGET_MS / 1000);
     return true;
   }
@@ -337,6 +339,8 @@ export class BoardCameraController {
   zoomDown(x: number, y: number, justUp: boolean): boolean {
     const hit = this.zoomHit(x, y);
     if (!hit) return false;
+    // `[WXG-T-1154 · P1-7]` 控件设倍与惯性互斥：清在途 Gliding（⛔ 滑行覆写控件结果）。
+    this._clearGlide();
     if (this._focusActive) this._snapFocus(); // `[WXG-T-1148 S2]` 控件操作优先取目标
     if (hit === 'reset') {
       resetCamera(this._cam);
@@ -357,6 +361,8 @@ export class BoardCameraController {
    * 同一布局重算），越界由 `setCameraZoom` 自带 clamp 兜住。
    */
   setZoom(zoom: number): void {
+    // `[WXG-T-1154 · P1-7]` 直设倍率同样清在途 Gliding。
+    this._clearGlide();
     setCameraZoom(this._cam, zoom, this._host.grid.cols, this._host.grid.rows);
     this._changed();
   }
@@ -418,6 +424,11 @@ export class BoardCameraController {
     if (st === 'idle' || st === 'gliding' || !snap.isDown) return false;
     if (snap.isDown2) {
       this._state = 'pinching';
+      // `[WXG-T-1154 · P1-7]` 进捏合清惯性采样环：旧单指拖拽速度不得在抬手后复活。
+      this._vHead = 0;
+      this._vCount = 0;
+      this._panDx = 0;
+      this._panDy = 0;
       // 双指设计中点（screen → design，同一 vp 腿与命中同源）：焦点补偿的锚（计划 §3.1）。
       vp.screenToDesign(this._pinchMid, (snap.x + snap.x2) / 2, (snap.y + snap.y2) / 2);
       if (
@@ -432,6 +443,18 @@ export class BoardCameraController {
         )
       ) {
         this._changed();
+        // `[WXG-T-1154 · P1-7]` 手动放大越阈 ⇒ 作废全景记忆（胶囊回「全景」态，
+        // ⛔ 按钮长期卡在「返回」；`_changed` → `refreshNavigation` 按 zoom 重导）。
+        if (
+          this._memoryActive &&
+          this._cam.zoom >
+            computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan()) +
+              PANORAMA_SHOW_DELTA -
+              1e-9
+        ) {
+          this._memoryActive = false;
+          this._returnTtl = 0;
+        }
       }
       return true;
     }
@@ -443,6 +466,13 @@ export class BoardCameraController {
       this._panLatched = true; // 新锚 = 当前点，无死区可补
       this._tapStart.x = this._pt.x;
       this._tapStart.y = this._pt.y;
+      // `[WXG-T-1154 · P1-7]` 捏合后重锚单指：清手势缓存（旧双指基线不得混入新单指）
+      // 与惯性采样环（旧捏合期位移不得进抬手速度）。
+      resetGesture(this._gesture);
+      this._vHead = 0;
+      this._vCount = 0;
+      this._panDx = 0;
+      this._panDy = 0;
       return true;
     }
     if (st === 'panning') {
@@ -550,6 +580,16 @@ export class BoardCameraController {
     // `[WXG-T-1148 S2]` 低倍聚焦动画：相机态、独立于手势链，与 Gliding 互斥（聚焦由 tap 提交
     // 触发，此时手指已离屏 ⇒ state = idle），故先于下方 Gliding 早退处理。
     if (this._focusActive) this._advanceFocus(dt);
+    // `[WXG-T-1154 · P1-9]` 非 PLAYING：清速护栏保留，但 `_returnTtl` **不扣**（暂停期
+    // 全景记忆不被倒计时蒸发 ⇒ 回 PLAYING 胶囊仍在「返回」态）。
+    if (!this._host.playing) {
+      if (this._state === 'gliding') {
+        this._state = 'idle';
+        this._glideVx = 0;
+        this._glideVy = 0;
+      }
+      return;
+    }
     if (this._memoryActive && this._tweenKind !== 'return' && this._returnTtl > 0) {
       this._returnTtl -= dt;
       if (this._returnTtl <= 0) {
@@ -558,12 +598,6 @@ export class BoardCameraController {
       }
     }
     if (this._state !== 'gliding' || dt <= 0) return;
-    if (!this._host.playing) {
-      this._state = 'idle';
-      this._glideVx = 0;
-      this._glideVy = 0;
-      return;
-    }
     const k = Math.pow(CAMERA_GLIDE_KEEP, dt);
     this._glideVx *= k;
     this._glideVy *= k;
@@ -577,6 +611,17 @@ export class BoardCameraController {
     this._changed();
   }
   
+  /**
+   * `[WXG-T-1154 · P1-7]` 清在途 Gliding（补间/控件设倍入口统一调用）：
+   * ⛔ 惯性滑行与补间/设倍双通道同帧写相机 ⇒ 后到者静默覆写前者。
+   */
+  private _clearGlide(): void {
+    if (this._state !== 'gliding') return;
+    this._state = 'idle';
+    this._glideVx = 0;
+    this._glideVy = 0;
+  }
+
   /**
    * 环形缓存解算抬手速度（线性权重，越新越重）：v = Σw·dx / Σw·dt。结果写
    * `_flickX/_flickY` scratch（⛔ 不返对象），返回速度模长（设计 px/s）。
@@ -646,8 +691,11 @@ export class BoardCameraController {
   }
 
   /**
-   * `[WXG-T-1148 S2]` 起聚焦：先拿 `zoomAtPoint`（居中点击格 + 夹取）算终态入 `_focusTo`，
-   * 再回卷 `_cam` 到起点，交 `step(dt)` 逐帧插值（真值与硬切腿逐字一致，仅多了动画）。
+   * `[WXG-T-1148 S2]` 起聚焦：按目标倍率 `ZOOM_FOCUS_TARGET` 求「点击格居中到可视盘面带中心
+   * `(DESIGN_W / 2, (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2)`」的相机偏移（`clampCamera` 夹取）
+   * 入 `_focusTo`，再回卷 `_cam` 到起点，交 `step(dt)` 逐帧插值。
+   * `[WXG-T-1154 · P1-7]` 旧 `zoomAtPoint` 只把点击点**原位放大**（格留在手指处、不居中）
+   * ⇒ 换为带中心居中腿（计划 §3.1「低倍 tap 聚焦」本意）。
    */
   private _startFocus(x: number, y: number): void {
     const cols = this._host.grid.cols;
@@ -656,11 +704,20 @@ export class BoardCameraController {
     from.zoom = this._cam.zoom;
     from.ox = this._cam.offsetX;
     from.oy = this._cam.offsetY;
-    zoomAtPoint(this._cam, x, y, ZOOM_FOCUS_TARGET, cols, rows);
+    const layout = gridLayoutFor(cols, rows, this._cam);
+    const cell = hitGridCell(layout, this._cam.zoom, x, y);
+    const col = cell ? cell.col : Math.floor(cols / 2);
+    const row = cell ? cell.row : Math.floor(rows / 2);
+    const fresh = gridLayoutFor(cols, rows, { zoom: ZOOM_FOCUS_TARGET, offsetX: 0, offsetY: 0 });
+    const cam = this._cam;
+    cam.zoom = ZOOM_FOCUS_TARGET;
+    cam.offsetX = DESIGN_W / 2 - fresh.colCenterX(col);
+    cam.offsetY = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - fresh.rowCenterY(row);
+    clampCamera(cam, cols, rows);
     const to = this._focusTo;
-    to.zoom = this._cam.zoom;
-    to.ox = this._cam.offsetX;
-    to.oy = this._cam.offsetY;
+    to.zoom = cam.zoom;
+    to.ox = cam.offsetX;
+    to.oy = cam.offsetY;
     this._cam.zoom = from.zoom;
     this._cam.offsetX = from.ox;
     this._cam.offsetY = from.oy;
@@ -669,6 +726,8 @@ export class BoardCameraController {
 
   /** `[WXG-T-1148 S3]` 通用相机补间入口；保留 S2 字段名以兼容既有回归。 */
   private _startTween(kind: Exclude<CameraTweenKind, null>, dur: number): void {
+    // `[WXG-T-1154 · P1-7]` 补间与惯性互斥：起补间即清在途 Gliding（⛔ 双通道同帧写相机）。
+    this._clearGlide();
     const from = this._focusFrom;
     from.zoom = this._cam.zoom;
     from.ox = this._cam.offsetX;
@@ -747,13 +806,13 @@ export class BoardCameraController {
     const endgame = selected < 0 && grid.misplacedCount <= OFFSCREEN_ENDGAME_MAX_MISPLACED;
     if (selected < 0 && !endgame) return;
     const layout = this._host.layout;
-    const vw = DESIGN_W;
-    const vh = liveDesignHeight();
-    const cx = vw / 2;
-    const cy = vh / 2;
+    // `[WXG-T-1154 · P1-8]` 可见性与锚框一律按**可视盘面带** `PUZZLE_BAND`（旧版用整屏高
+    // `liveDesignHeight()` ⇒ 落在 HUD / 托盘带的格被误判「在屏」，箭头该亮不亮）。
+    const bandYMin = PUZZLE_BAND.yMin;
+    const bandYMax = PUZZLE_BAND.yMax;
+    const cx = DESIGN_W / 2;
+    const cy = (bandYMin + bandYMax) / 2;
     let nearest = Infinity;
-    let found = false;
-    let allOffscreen = true;
     let nearestRow = -1;
     let nearestCol = -1;
     let nearestColor = -1;
@@ -769,13 +828,9 @@ export class BoardCameraController {
           if (cell.state !== 'filled' || cell.beadColorIdx === cell.colorIdx) continue;
           color = cell.beadColorIdx;
         }
-        found = true;
         const x = layout.colCenterX(col);
         const y = layout.rowCenterY(row);
-        if (x >= 0 && x <= vw && y >= 0 && y <= vh) {
-          allOffscreen = false;
-          continue;
-        }
+        if (x >= 0 && x <= DESIGN_W && y >= bandYMin && y <= bandYMax) return; // 带内目标在场 ⇒ 箭头不亮，早退
         const dx = x - cx;
         const dy = y - cy;
         const d2 = dx * dx + dy * dy;
@@ -787,17 +842,29 @@ export class BoardCameraController {
         }
       }
     }
-    if (!found || !allOffscreen || nearestRow < 0) return;
+    if (nearestRow < 0) return;
     const tx = layout.colCenterX(nearestCol);
     const ty = layout.rowCenterY(nearestRow);
     const dx = tx - cx;
     const dy = ty - cy;
-    const sx = dx === 0 ? Infinity : (dx > 0 ? vw - OFFSCREEN_ARROW_INSET - cx : OFFSCREEN_ARROW_INSET - cx) / dx;
-    const sy = dy === 0 ? Infinity : (dy > 0 ? vh - OFFSCREEN_ARROW_INSET - cy : OFFSCREEN_ARROW_INSET - cy) / dy;
+    const sx =
+      dx === 0 ? Infinity : (dx > 0 ? DESIGN_W - OFFSCREEN_ARROW_INSET - cx : OFFSCREEN_ARROW_INSET - cx) / dx;
+    const sy =
+      dy === 0 ? Infinity : (dy > 0 ? bandYMax - OFFSCREEN_ARROW_INSET - cy : bandYMin + OFFSCREEN_ARROW_INSET - cy) / dy;
     const s = Math.min(sx, sy);
     this._offscreenArrowVisible = true;
     this._offscreenArrowX = cx + dx * s;
     this._offscreenArrowY = cy + dy * s;
+    // `[WXG-T-1154 · P1-8]` 落点与全景胶囊重叠 ⇒ 上移 `h + 12` 避让（Y 向上设计坐标）。
+    const pr = PANORAMA_RECT;
+    if (
+      this._offscreenArrowX >= pr.x &&
+      this._offscreenArrowX <= pr.x + pr.w &&
+      this._offscreenArrowY >= pr.y &&
+      this._offscreenArrowY <= pr.y + pr.h
+    ) {
+      this._offscreenArrowY += pr.h + 12;
+    }
     this._offscreenArrowAngle = Math.atan2(dy, dx);
     this._offscreenArrowColorIdx = nearestColor;
     this._targetRow = nearestRow;

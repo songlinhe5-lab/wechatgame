@@ -39,6 +39,7 @@ import {
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_URGENT_BEAT,
+  FLIGHT_TRAY_TO_BOARD_MS,
   TIMER_URGENT_T,
 } from '../src/config/tuning.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
@@ -228,6 +229,10 @@ describe('K-106 接线证明 · 震动派生经 BeadsGame._emit 真正走到', (
     expect(haptics).toEqual([]);
 
     expect(h.game.tapGridCell(0, 0)).toBe(true); // bead:placed —— 映射 ⇒ light
-    expect(haptics.some((p) => (p as { kind: string }).kind === 'light')).toBe(true);
+    // `[WXG-T-1154 · P0-4]` 飞行接管批的帧 0 重复震动被门控（⛔ 抢跑 ~140ms）；
+    // 触觉改由触底拍按「首拍 / 每 2 / 末拍」在真实触底帧触发。
+    expect(haptics.filter((p) => (p as { kind: string }).kind === 'light'), '第 0 帧零抢跑震动').toHaveLength(0);
+    h.advance((FLIGHT_TRAY_TO_BOARD_MS + 20) / 1000);
+    expect(haptics.some((p) => (p as { kind: string }).kind === 'light'), '触底拍仍派生 light').toBe(true);
   });
 });

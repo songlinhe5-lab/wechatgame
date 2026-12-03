@@ -314,3 +314,87 @@ describe('[ADR-0037] 逐容器裁切（clip 子树 + 后置层）', () => {
     expect(created.filter((c) => c.key === 'settings·post')).toHaveLength(1);
   });
 });
+
+// ───────────────────────── WXG-T-1154 · P0-6：延迟首建容器的帧内单调序校验
+// 旧「容器序 = 首现兄弟位」在**绘制序与首现序相反**时翻车：`panel` 先建（兄弟位 0），
+// `flights` 直到有飞行帧才首建（兄弟位 1 ⇒ 永远压住弹窗）。修法 = `enterContainer`
+// 帧内游标：重入的早建容器若序被逆转 ⇒ `raise` 压回后来者之上；正常按序帧零 `raise`。
+
+describe('WXG-T-1154 P0-6 — 延迟首建容器不再恒压先建弹窗', () => {
+  it('先建 panel 再首建 flights ⇒ 重入 panel 自动 raise，其后稳态帧零 raise', () => {
+    const raised: string[] = [];
+    const { tree } = makeTree({ raise: (scope) => { raised.push(String((scope.handle as { name: string }).name)); } });
+    // 帧 1：只有 panel（无飞行 ⇒ flights 不存在）。
+    tree.beginFrame();
+    tree.enterContainer('panel');
+    void tree.current;
+    tree.exitContainer();
+    // 帧 2：绘制序 flights → panel；flights 首建兄弟位更靠后 ⇒ 旧实现 panel 被压。
+    tree.beginFrame();
+    tree.enterContainer('flights');
+    void tree.current;
+    tree.exitContainer();
+    tree.enterContainer('panel');
+    void tree.current;
+    tree.exitContainer();
+    expect(raised, 'panel 重入被 raise 回 flights 之上').toEqual(['panel']);
+    // 帧 3+：序已修正 ⇒ 同绘制序零额外引擎调用。
+    for (let i = 0; i < 3; i++) {
+      tree.beginFrame();
+      tree.enterContainer('flights');
+      void tree.current;
+      tree.exitContainer();
+      tree.enterContainer('panel');
+      void tree.current;
+      tree.exitContainer();
+    }
+    expect(raised, '稳态帧零 raise').toEqual(['panel']);
+  });
+
+  it('正常按序（首建即按绘制序）⇒ 全程零 raise；游标不干扰懒建', () => {
+    const raised: string[] = [];
+    const { tree, created } = makeTree({ raise: (scope) => { raised.push(String((scope.handle as { name: string }).name)); } });
+    for (let i = 0; i < 4; i++) {
+      tree.beginFrame();
+      tree.enterContainer('grid');
+      void tree.current;
+      tree.exitContainer();
+      tree.enterContainer('flights');
+      void tree.current;
+      tree.exitContainer();
+      tree.enterContainer('panel');
+      void tree.current;
+      tree.exitContainer();
+    }
+    expect(raised).toHaveLength(0);
+    expect(created.filter((c) => c.parent === 'root')).toHaveLength(3); // 每容器只建一次（跨帧复用）
+  });
+
+  it('未落笔（own 不存在）的容器不参与 raise；topMost 调试层行为不变', () => {
+    const raised: string[] = [];
+    const { tree } = makeTree({
+      topMost: UI_DEBUG_SCOPE_ID,
+      raise: (scope) => { raised.push(String((scope.handle as { name: string }).name)); },
+    });
+    tree.beginFrame();
+    tree.enterContainer('panel'); // 只 enter 不落笔 ⇒ own null
+    tree.exitContainer();
+    tree.beginFrame();
+    tree.enterContainer('flights');
+    void tree.current;
+    tree.exitContainer();
+    tree.enterContainer('panel'); // own 仍 null ⇒ 无从 raise（建层时按最新兄弟位落位）
+    void tree.current;
+    tree.exitContainer();
+    tree.enterContainer(UI_DEBUG_SCOPE_ID);
+    void tree.current;
+    tree.exitContainer();
+    expect(raised, '调试层首建不 raise（建层即置顶）').toEqual([]);
+    // 帧 3：再进调试层 ⇒ 既有 §S1 语义每次压回末位（与新游标互不干扰）。
+    tree.beginFrame();
+    tree.enterContainer(UI_DEBUG_SCOPE_ID);
+    void tree.current;
+    tree.exitContainer();
+    expect(raised, '调试层每次进入都压回末位（既有语义不变）').toEqual([UI_DEBUG_SCOPE_ID]);
+  });
+});

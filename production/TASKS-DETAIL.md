@@ -14539,4 +14539,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - `production/specs/beads-flow-01-04-audit-fixes/tasks.md`（5 个有序 Task + 执行端启动指令）
 - `production/specs/beads-flow-01-04-audit-fixes/checklist.md`（契约 / L0 锁 / L1–L5 / 镜像 / 全量门禁核对表）
 
-**状态**：🔄 **规划就绪（2026-12-03）** — 待外部 IDE（Cursor / Trae）按 `production/specs/beads-flow-01-04-audit-fixes/tasks.md` 集中修复后回交 Neon 盲审。
+**执行端施工记录（2026-12-03 · Trae 会话，承用户「按 wxgame-handoff-exec SOP 执行 beads-flow-01-04-audit-fixes」）**：
+- **T1**：新增 `ADR-0042`（追认 `audio.ts::rate?` 与 `render.ts::backPan/setBackPan` 向后兼容扩展）+ `--freeze --approve-rfc=ADR-0042` 重锁 `contracts.lock.json`（check:contracts 违例 **2→0**）；`audio-synth.ts` `playbackRate` 有限正数校验 + `try/catch` 降级；`ui-scope-tree.ts` 帧内顶层容器单调序校验（序落后才 `raise`，稳态零额外引擎调用）。
+- **T2（P0-1/P1-1/P1-2）**：`bead-render.ts` Focus Dim 改 `tintBlitOpts.alpha = 1 − dimMix` 原生调制（`fx.base` 恒为原始色板 hex ⇒ `(maskId, base)` 键数 ≤ 色数×2 不击穿 64 格图集；删 `mixWith` 腿 ⇒ 48×48 热路径零堆分配；无选中态 `alpha === undefined` 逐字节等价旧帧）；`play-page.ts` 微光点 Y 轴改右上角 + 掩码 `colorIdx ≤ 30` 防御。
+- **T3（P0-3/4/5 + P1-4/5/6）**：`feedback-fx.ts` `pushTrayToBoard`/`pushBoardToBoard` `n≥2` 错峰（≤80ms）；`_hasPlacementFlights()` 落子/取回分路（`BOARD_TO_TRAY` 零 `placeBeat` 零震动）；五声音阶批内 +1 / 跨批 2.5s 内顺延 0.5 / 35ms 抽稀不推进游标 / `lastInBatch` 末珠强制放行（`minInterval: 0` 不被吞）；`popMs = -1` 哨兵精确触底门；`reduceMotion` `delayMs = 0`；`shiftTrayFlightTargets(delta=-1)` 先取消 `=== fromSlot`（防 `-1`/误藏邻槽）；`resetForLevel` 清飞行/音阶/pending 全态。`beads-game.ts`：`_emit` `groupLanding` 期跳过第 0 帧 `HAPTIC_MAP`；`_loadStage` 调 `resetForLevel()`；进 `level-clear` 清 `_colorWavePendingIdx`。`play-page.drawFlights` 无条件 `beginContainer('flights')`（矢量臂压托盘；静态金样帧零容器命令）。
+- **T4（P1-7~11）**：`board-camera-controller.ts` 捏合进/退清 `_vRing`+`resetGesture`、手捏放大清 `_memoryActive`；屏外箭头按 `PUZZLE_BAND` 判可见/避让 `PANORAMA_RECT`/首可见早退/居中 `BAND_MID_Y`；`panoramaMode` 非 PLAYING 返 0 且暂停不扣 TTL；`_startTween`/`zoomDown`/`setZoom` 清 `Gliding`；`_startFocus` 居中点击格。`input-router.ts` `buyConfirmOpen` 时导航让位。文档：changelog 补 `v2.08`、`audio-events.md` 对齐飞行落地时序。
+- **测试（T5）**：新增 `flow-audit-regressions.test.ts` 24 例覆盖 §6 Scenario 1–10 正负向；framework 补 `audio-synth` / `ui-scope-tree` 8 例；`flight-fx.test.ts` L78–85 取回误音断言按 spec 改负向。
+- **验证**：beads 全量 `2055 passed / 0 failed / 7 skipped`（含 ui-golden 13/13 逐字节零漂移、夹具未动）；framework `699/699`；双端 tsc 0 错；`check:contracts` OK、`check:arch`/`frozen-values`/`framework:sync:check`/`cocos:check`/`check:tasks`/`links`/`ctx` 全绿；`verify-all` 23 PASS，FAIL 仅既有基线（es5spread 2 / assets 4 孤儿），无新增。
+
+**⚠ 白名单缺口披露（待盲审裁定）**：`games/beads/tests/effects-dispatch.test.ts` 不在 spec §4，但 §6 Scenario 5 直接推翻其 K-106「帧 0 即 light」旧口径，已做最小修改（帧 0 断言改零抢跑 + 推进至触底帧断言 light 仍派生——两阶段更强），checklist §1 已附注。
+
+**状态**：🔄 **已施工待盲审（2026-12-03）** — 待 Neon 按 `wxgame-handoff-review` 对 `7003627f..HEAD` 核验 P0×6 + P1×11 清零与白名单缺口裁定。

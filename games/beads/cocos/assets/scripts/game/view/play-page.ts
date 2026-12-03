@@ -664,10 +664,10 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
   const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
   const lay = flightTrayLayoutFor(rows);
   const sizeSmall = snap.beadSize === BEAD_SIZE_SMALL;
-  // 矢量臂与托盘/盘面同属 Graphics，靠绘制序即可置顶；只有 tint blit 需要独立 UI 容器。
-  // ⛔ 无 tint 的封箱帧不新增 container/containerEnd 两枚命令。
-  const flightContainer = socketTintArmActive();
-  if (flightContainer) builder.beginContainer('flights');
+  // `[WXG-T-1154 · P0-6]` **无条件**成对容器（原 `socketTintArmActive()` 门使 `carrier=off`
+  // 矢量臂飞行珠留在 `tray` 之下被托盘遮挡）；静态金样帧 `flightCount === 0` 在上方
+  // 早退 ⇒ 不产生任何 container/containerEnd 命令，`CONTAINER_EXPECT` 不变。
+  builder.beginContainer('flights');
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     const kind = snap.flightKinds[i]!;
     if (kind === 0) continue; // 物理槽空洞 ≠ 活跃序列前缀
@@ -770,7 +770,7 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     flightDraft.scale = 1;
     drawFilledBead(builder, x, y + Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
   }
-  if (flightContainer) builder.endContainer();
+  builder.endContainer();
 }
 
 // ────────────────────────────────────────────────────────────────────── grid
@@ -836,18 +836,19 @@ function drawGrid(
      * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] **Focus Dim 双向视觉桥**：选中锚的主角色派生
      * 全部在循环外算一次（L5：只读快照；循环内只覆写 `tileOpts.dimMix` 一个整型槽）。
      * 无锚 ⇒ `activeColorIdx = -1` ⇒ `dimMix = 0` 且两个环门全关 ⇒ **静态默认帧零图元漂移**
-     *（封箱红线）。退让只走 blit 基色调制，⛔ 不叠 `Graphics` 遮罩矩形（48×48 大盘 ~2000/帧）。
+     *（封箱红线）。退让只走 blit `alpha` 原生调制（`WXG-T-1154 · P0-1`），⛔ 不叠 `Graphics`
+     *  遮罩矩形（48×48 大盘 ~2000/帧）、⛔ 不混色进 `fx.base`（图集键数）。
      */
     const activeColor = snap.activeColorIdx;
     const dimOn = activeColor > 0;
-    tileOpts.dimToward = palette.background; // 退让方向色 = 底板暖米纸
     // D1（`reduceMotion`）⇒ 跳斜坡直接满档（与 lift 的 view 侧施法同口径）；否则吃 120ms 进格量。
     const dimMix = dimOn ? FOCUS_DIM_MIX * (snap.reduceMotion ? 1 : snap.focusDimProgress) : 0;
     // 同色呼吸环 / 挡路豆轻提示的墨与 α（主角色 `lit` 端点，循环外一次派生）。
     const focusInk = dimOn ? endpointOf(inks, activeColor).lit : '';
     const focusRingA = dimOn ? focusRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     const blockCueOn =
-        dimOn && snap.traySelected >= 0 && (snap.emptyColorMask & (1 << activeColor)) === 0;
+        // `[WXG-T-1154 · P1-1]` `activeColor <= 30`：越界色号 `1 << n` 回绕 ⇒ 误开挡路提示
+        dimOn && activeColor <= 30 && snap.traySelected >= 0 && (snap.emptyColorMask & (1 << activeColor)) === 0;
     const blockRingA = blockCueOn ? focusBlockRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     /**
      * 抬起量的等比因子（**盘面与托盘同一式**，T-244 十三批④）⇒ 理据与负面后果见
@@ -1082,10 +1083,9 @@ function drawGrid(
                 // `[WXG-T-226 EP12-S4]` tint 臂档位驱动：⛔ 与 `hideHole` **恒同步**（无孔 ⇔ holeless），
                 // 否则会出现「档位说有孔、mask 是无孔」的错配。⛔ 不传 ⇒ tint 臂不命中（V-5 绿线锚）。
                 maskGauge: sizeSmall ? 'holeless' : 'holed',
-                // [WXG-T-1146] 非目标**珠色**的珠体向暖退让（判定用珠色 `beadColorIdx || colorIdx`，
-                // ⛔ 不是底色；dim 只进 tint 臂基色，矢量/烘焙臂零消费）。
+                // [WXG-T-1146 → WXG-T-1154 · P0-1] 非目标**珠色**的珠体退让走 tint 臂 `alpha`
+                // 原生调制（判定用珠色 `beadColorIdx || colorIdx`，⛔ 不是底色；矢量/烘焙臂零消费）。
                 dimMix: dimMix > 0 && (cell.beadColorIdx || cell.colorIdx) !== activeColor ? dimMix : 0,
-                dimToward: palette.background,
             };
             // §5 抬起斜坡值单独存 `groupLift`：下方的分离影要用它，而 `draft.lift`
             // 随后可能被 G4 波浪覆写（同格重叠窗口 ⇒ 读 draft.lift 会让影在波峰处消失）。
@@ -1496,9 +1496,11 @@ function drawTray(
 
         const selected = slot.state === 'selected';
         // [WXG-T-1146] 本色首次出现的有珠槽 = 组首槽（同色连续成块，首见即首槽）。
-        const colorBit = 1 << slot.colorIdx;
-        const isGroupHead = (traySeenMask & colorBit) === 0;
-        traySeenMask |= colorBit;
+        // `[WXG-T-1154 · P1-1]` 32-bit 位掩码防御边界：仅 `1..30` 色参与（越界色号 `1 << n`
+        // 会回绕/变负 ⇒ 误判组首与误亮徽标；投影侧 `trayColorMask` 同域守卫）。
+        const colorBit = slot.colorIdx > 0 && slot.colorIdx <= 30 ? 1 << slot.colorIdx : 0;
+        const isGroupHead = colorBit !== 0 && (traySeenMask & colorBit) === 0;
+        if (colorBit !== 0) traySeenMask |= colorBit;
         // Selected: lift + darker L0 shadow + indicator dot (§1.2 selected row).
         // §5 v1.5-r10：与板锚组共用 `liftProgress` ⇒ 不会出现“板上的珠在抬、托盘的珠瞬跳”。
         // [T-244 十三批 ③④ · 用户裁「抬起量并轨 + 乘 `liftScale`」] 曾与盘面**逐字一条式**：
@@ -1672,7 +1674,9 @@ function drawTray(
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
         if (dotOn && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
             const dotX = cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
-            const dotY = cy - TRAY_SLOT / 2 + TRAY_DOT_RADIUS_PX + 2;
+            // `[WXG-T-1154 · P1-2]` 设计坐标系 **Y 轴向上** ⇒ 右上角 = `cy + 半槽 − 半径 − 2`
+            //（旧式 `cy − 半槽 + …` 落在右下角，与计划 §3.3-2「右上角」相反）。
+            const dotY = cy + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
             // [WXG-T-1151 · T-Fix-02] 满槽告警强化：`alert > 0` 期按 0→1→0 包络放大半径 /
             // 拉满 α / 叠绘同源 `TRAY_DOT_INK` 细外环（⛔ 不新增裸 hex）；`alert === 0` ⇒
             // `boost = 0`，本块图元序列与旧版逐字节一致（金样默认帧零漂移）。

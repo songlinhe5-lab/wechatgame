@@ -114,7 +114,15 @@ class ContainerFrame {
   post: UiScopeChannels | null = null;
   postActive = false;
 
-  constructor(readonly key: string, readonly sibling: number) {}
+  /**
+   * `[WXG-T-1154 · P0-6]` 当前层序游标（初值 = 首现兄弟位）；帧内单调序校验后可被
+   * `raise` 推进为最新序号（跨帧保留 ⇒ 稳态帧零 `raise`）。
+   */
+  order: number;
+
+  constructor(readonly key: string, readonly sibling: number) {
+    this.order = sibling;
+  }
 }
 
 export class UiScopeTree implements CocosUiScopeHostLike {
@@ -123,6 +131,12 @@ export class UiScopeTree implements CocosUiScopeHostLike {
   private readonly _all: UiScopeChannels[] = [];
   private _warnedSegmentWithoutContainer = false;
   private _warnedNestedClip = false;
+  /**
+   * `[WXG-T-1154 · P0-6]` 帧内已出现的非置顶顶层容器最大层序游标（`beginFrame` 归 −1）。
+   * 延迟首建容器（如 `flights` 只在有飞行帧才进）兄弟位比先建弹窗更靠后 ⇒ 出现序被逆转；
+   * 本游标让**重入**的早建容器 `raise` 回后来者之上，正常按序帧零额外引擎调用。
+   */
+  private _frameMaxOrder = -1;
 
   constructor(private readonly _hooks: UiScopeTreeHooks) {}
 
@@ -135,6 +149,7 @@ export class UiScopeTree implements CocosUiScopeHostLike {
     // 帧首：清栈（跨帧复用已建的层），并把**所有**曾建出来的层清空归还——包括默认层。
     // 未被本帧使用的层因此不留上帧像素（DEC-3 的「帧首清层」义务在这里兑现）。
     this._stack.length = 0;
+    this._frameMaxOrder = -1;
     const scopes = this._all;
     for (let i = 0; i < scopes.length; i += 1) {
       scopes[i]!.graphics.clear();
@@ -162,7 +177,17 @@ export class UiScopeTree implements CocosUiScopeHostLike {
     this._stack.push(frame);
     // `[ADR-0033 §S1]` 恒置顶容器每次进入都压回末位：后来新建的容器是 addChild 追加
     // ⇒ 不重压就会被顶到它下面（调试层必须永远看得见）。
-    if (id === this._hooks.topMost && frame.own) this._hooks.raise?.(frame.own);
+    if (id === this._hooks.topMost) {
+      if (frame.own) this._hooks.raise?.(frame.own);
+      return;
+    }
+    // `[WXG-T-1154 · P0-6]` 帧内单调序校验：本容器早先帧首建得更晚（兄弟位被后建者顶高），
+    // 当前帧绘制序却被逆转 ⇒ 重入时 `raise` 压回后来者之上并推进游标；正常按序帧零 `raise`。
+    if (frame.own && frame.order <= this._frameMaxOrder) {
+      this._hooks.raise?.(frame.own);
+      frame.order = this._frameMaxOrder + 1;
+    }
+    if (frame.order > this._frameMaxOrder) this._frameMaxOrder = frame.order;
   }
 
   /** 未进容器时开段 = 语义错误：忽略（warn-once），仍画默认层，⛔ 不猜父层。 */

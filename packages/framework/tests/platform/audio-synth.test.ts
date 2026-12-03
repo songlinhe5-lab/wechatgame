@@ -670,3 +670,72 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     expect(rec.buffers.length).toBeGreaterThan(0);
   });
 });
+
+// ───────────────────────── rate 变调加固（WXG-T-1154 · P0-2 / ADR-0042）
+// 契约面：`AudioPlayOptions.rate?` 为可选向后兼容扩展；非法值（≤0 / NaN / Infinity）
+// 与「运行时 playbackRate 缺失 / 只读」一律**原速降级、零抛错**（K-108：静默降级
+// 必须有机验，不许裸奔）。
+
+describe('SynthAudioBackend · rate 变调与非法值降级（ADR-0042）', () => {
+  it('合法 rate ⇒ 写入 playbackRate.value 并照常起源', () => {
+    const h = makeBackend();
+    h.backend.play('sfx_test', { volume: 1, loop: false, rate: 1.26 });
+    const src = h.rec.sources.find((s) => !s.loop)!;
+    expect(src.playbackRate.value).toBeCloseTo(1.26, 6);
+    expect(src.starts).toHaveLength(1);
+  });
+
+  it('rate 缺省 / = 1 ⇒ 完全不碰 playbackRate（逐字 = 旧原速路径）', () => {
+    const h = makeBackend();
+    h.backend.play('sfx_test', { volume: 1, loop: false });
+    h.backend.play('sfx_two_notes', { volume: 1, loop: false, rate: 1 });
+    for (const src of h.rec.sources) expect(src.playbackRate.value).toBe(0); // 假件初值 0 = 从未写入
+  });
+
+  it('非法 rate（0 / 负 / NaN / Infinity）⇒ 原速降级零抛错，源仍起', () => {
+    const h = makeBackend();
+    for (const bad of [0, -2, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(() => h.backend.play('sfx_test', { volume: 1, loop: false, rate: bad })).not.toThrow();
+    }
+    const shots = h.rec.sources.filter((s) => !s.loop);
+    expect(shots).toHaveLength(4);
+    for (const src of shots) expect(src.playbackRate.value).toBe(0); // 未下发任何变调
+  });
+
+  it('运行时 playbackRate 缺失 ⇒ 静默跳过变调、不抛（weapp 老内核面）', () => {
+    const { ctx, rec } = fakeAudio();
+    (ctx as unknown as { createBufferSource: () => SynthBufferSource }).createBufferSource =
+      () => {
+        const bare = new FakeBufferSource();
+        delete (bare as Partial<SynthBufferSource>).playbackRate;
+        rec.sources.push(bare);
+        return bare as SynthBufferSource;
+      };
+    const b = new SynthAudioBackend(() => ctx, VOICES);
+    b.unlock();
+    expect(() => b.play('sfx_test', { volume: 1, loop: false, rate: 1.498 })).not.toThrow();
+    const src = rec.sources.find((s) => !s.loop)!;
+    expect(src.starts).toHaveLength(1); // 原速仍发声（⛔ 不是吞掉）
+  });
+
+  it('运行时 playbackRate.value 写入抛错 ⇒ try/catch 兜底，源仍起（特定小游戏内核）', () => {
+    const { ctx, rec } = fakeAudio();
+    (ctx as unknown as { createBufferSource: () => SynthBufferSource }).createBufferSource =
+      () => {
+        const src = new FakeBufferSource();
+        Object.defineProperty(src.playbackRate, 'value', {
+          get: () => 0,
+          set: () => {
+            throw new Error('playbackRate.value is read-only here');
+          },
+          configurable: true,
+        });
+        rec.sources.push(src);
+        return src;
+      };
+    const b = new SynthAudioBackend(() => ctx, VOICES);
+    b.unlock();
+    expect(() => b.play('sfx_test', { volume: 1, loop: false, rate: 2 })).not.toThrow();
+    expect(rec.sources.filter((s) => !s.loop)).toHaveLength(1);
+  });
+});

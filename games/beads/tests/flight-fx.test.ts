@@ -8,6 +8,7 @@ import {
   FLIGHT_KIND_BOARD_TO_TRAY,
   FLIGHT_POOL_MAX,
   FLIGHT_TRAY_TO_BOARD_MS,
+  FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
   TRAY_COLS,
   trayLayout,
 } from '../src/config/tuning.js';
@@ -75,14 +76,18 @@ function emptyHarness(saveKey: string): Harness {
 afterEach(() => setBeadTintRuntime(undefined));
 
 describe('TODO-FLOW-04 · 定长飞行池', () => {
-  it('容量为 32；第 33 颗拒绝入池并立即触底发声，已承诺飞行不被覆盖', () => {
+  it('容量为 32；第 33 颗取回拒绝入池但立即落位，⛔ 不奏落子触底拍（取回零发声）', () => {
     const beats: number[] = [];
     const fx = new FeedbackFx({ playing: true, placeBeat: (rate) => beats.push(rate) });
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
       expect(fx.pushBoardToTray(0, i, i, 1, i, FLIGHT_POOL_MAX)).toBe(true);
     }
     expect(fx.pushBoardToTray(1, 0, 0, 2, 0, 1)).toBe(false);
-    expect(beats).toHaveLength(1);
+    // `[WXG-T-1154 · P0-3]` 旧口径把取回（`BOARD_TO_TRAY`）也当落子奏 `placeBeat`（误音）；
+    // 修正为**负向断言**：取回路径触底（含池满立即落位）恒 0 记落子音。
+    expect(beats, '取回飞行不得奏落子触底拍').toHaveLength(0);
+    stepFx(fx, (FLIGHT_BOARD_TO_TRAY_MS + 1) / 1000);
+    expect(beats, '取回飞行触底同样零发声').toHaveLength(0);
     const snap = snapOf(fx);
     expect(snap.flightCount).toBe(FLIGHT_POOL_MAX);
     expect(snap.flightKinds[0]).toBe(1);
@@ -98,7 +103,9 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
       expect(fx.pushBoardToBoard(0, i, 4, i, 1, i, FLIGHT_POOL_MAX)).toBe(true);
     }
-    stepFx(fx, (FLIGHT_BOARD_TO_BOARD_MS + 1) / 1000);
+    // `[WXG-T-1154 · P0-3]` 盘→盘 `n>=2` 现已错峰（总偏移 ≤ `SPREAD_MS`）⇒ 步进窗加满
+    // 错峰上限再判「全部已触底」，旧无错峰口径的 `+1ms` 会把未到位的飞行画进 blit。
+    stepFx(fx, (FLIGHT_BOARD_TO_BOARD_MS + FLIGHT_TRAY_TO_BOARD_SPREAD_MS + 1) / 1000);
     expect(snapOf(fx).flightCount).toBe(FLIGHT_POOL_MAX);
 
     fx.pushGroupLand(1, 1, 1);

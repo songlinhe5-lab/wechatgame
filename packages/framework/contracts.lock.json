@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "frozenByRfc": "ADR-0041",
+  "frozenByRfc": "ADR-0042",
   "contracts": {
     "audio.ts": {
-      "sha256": "4905ca03718d4430fcb10d5962acafaa89e30737b4a076fad4e6ea2a5d6734b6",
+      "sha256": "ad1e8aa2ae8ed844f168a3bad960b50d77044d557f7bcf440717e92b2493248f",
       "symbols": [
         "AudioBackend",
         "AudioBackendOptions",
@@ -98,7 +98,7 @@
       ]
     },
     "render.ts": {
-      "sha256": "9edb9eb4b34f843c91c2bf7afba160d91c9241185b3282ebe813e9c045ca6379",
+      "sha256": "aeef5c95f1a8f422456ee6e51265e6056a237ca2b88e0028b333a3068f0ae335",
       "symbols": [
         "BlitCommand",
         "BlitFx",

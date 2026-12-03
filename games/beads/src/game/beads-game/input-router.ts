@@ -19,6 +19,11 @@ export interface InputRouterHost {
   readonly phase: BeadsPhase;
   readonly services: GameServices | null;
   readonly board: BoardCameraController;
+  /**
+   * `[WXG-T-1154 · P1-11]` 购买确认弹窗是否在屏：弹窗钮与底部导航条带重叠时，
+   * `navigationHit` 必须让位给弹窗腿（⛔ 误触切走关卡）。
+   */
+  readonly buyConfirmOpen: boolean;
   /** 按下腿 / 抬起腿共用的控件映射；返回控件 id，非按钮 / 无命中 ⇒ `''`。 */
   hitUiControl(x: number, y: number): string;
   /**
@@ -92,7 +97,11 @@ export class InputRouter {
         return;
       }
       // `[WXG-T-1148 S3]` 相机导航钮先于棋盘起手域：只登记、抬起同钮提交，且不计玩法点击。
-      const nav = playing ? this._host.board.navigationHit(this._pointer.x, this._pointer.y) : null;
+      // `[WXG-T-1154 · P1-11]` 购买确认弹窗在屏 ⇒ 导航钮让位（重叠区点按归弹窗腿）。
+      const nav =
+        playing && !this._host.buyConfirmOpen
+          ? this._host.board.navigationHit(this._pointer.x, this._pointer.y)
+          : null;
       if (nav) {
         this._uiPressTarget = nav;
         if (snap.justUp) this.commitUiTap();

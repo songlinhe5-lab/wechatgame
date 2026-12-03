@@ -537,14 +537,22 @@ export class SynthAudioBackend implements AudioBackend {
     }
     src.buffer = buffer;
     src.loop = false;
-    if (rate !== 1 && src.playbackRate) src.playbackRate.value = rate;
+    // `[WXG-T-1154 · P0-2]` `rate` 加固：非有限正数（NaN / ≤0 / Infinity）一律按原速降级。
+    const effRate = Number.isFinite(rate) && rate > 0 ? rate : 1;
+    if (effRate !== 1 && src.playbackRate) {
+      try {
+        src.playbackRate.value = effRate;
+      } catch {
+        // 特定小游戏运行时 `playbackRate` 只读抛错 ⇒ 原速降级，零抛错（ADR-0042）。
+      }
+    }
     const env = ctx.createGain();
     env.gain.value = Math.max(EPS, volume); // 包络已烘进 buffer，这里只乘电平
     src.connect(env);
     env.connect(this._outputFor(voice, ctx));
     src.start();
     // 变调后实际时长 = 样本时长 / rate（自清环登记跟着物理终点走）。
-    this._track(src, clipId, ctx.currentTime + buffer.length / (buffer.sampleRate * (rate > 0 ? rate : 1)));
+    this._track(src, clipId, ctx.currentTime + buffer.length / (buffer.sampleRate * effRate));
   }
 
   /** clipId → 一次性渲染缓存：同 clip 只 CPU 算一次（复用面，⑥）。 */

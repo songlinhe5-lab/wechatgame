@@ -21,6 +21,7 @@ import type { ColorCueMode } from '../state.js';
 import type { SnapshotFx } from '../snapshot-shards.js';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx.js';
 import {
+  AUDIO_PLACE_BEAT_MIN_INTERVAL,
   AUDIO_PLACE_PENTATONIC_RATES,
   AUDIO_PLACE_SCALE_LEAN,
   AUDIO_PLACE_SCALE_WINDOW_MS,
@@ -68,9 +69,11 @@ export interface FeedbackFxHost {
    * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」：第 i 颗珠跨过**真实触底时刻**
    * （= 错峰偏移 + 单珠落位窗，与 view 侧 `scene-vfx` 同式）那一帧回调。
    * `rate` = 五声音阶 playbackRate（调用方据此请求 `sfx_place` 变调）；
-   * `vibrate` = 首拍 / 每 2 颗 / 末拍 light 节拍（计划 §3.4）。
+   * `vibrate` = 首拍 / 每 2 颗 / 末拍 light 节拍（计划 §3.4）；
+   * `[WXG-T-1154 · P0-3]` `lastInBatch` = 本批末珠拍 ⇒ 调用方须以 `minInterval: 0`
+   * 透传 scheduler，保证末音不被同窗吞掉、严格卡在末珠触底帧。
    */
-  placeBeat?(rate: number, vibrate: boolean): void;
+  placeBeat?(rate: number, vibrate: boolean, lastInBatch?: boolean): void;
   /**
    * [WXG-T-1147] 单色齐备**引爆帧**：让位门释放（末珠触底、落位通道全空）那一帧回调，
    * 调用方播和弦音 + medium 触觉（哑巴修复③：声与光同在门释放帧，不在落子帧）。
@@ -107,6 +110,10 @@ type FlightSlot = {
   delayMs: number;
   durationMs: number;
   elapsedMs: number;
+  /**
+   * `[WXG-T-1154 · P1-5]` fillPop 已推进毫秒；**未触底期恒 `-1`**（旧 `0` 使
+   * `localMs === durationMs` 当帧仍被在途判据误计 ⇒ 触底门滞后 1 帧）。
+   */
   popMs: number;
   beatFired: boolean;
 };
@@ -257,9 +264,11 @@ export class FeedbackFx {
   /**
    * [WXG-T-1147 · TODO-FLOW-02] 组落座队列是否在臂——`bead:placed` 总线即时声的**批量抑制门**
    * 读它（在臂 ⇒ 发声改由触底拍接管；解环/单发无队列 ⇒ 总线即时声口径不变）。
+   * `[WXG-T-1154 · P0-3]` 飞行腿只数**落子**飞行（`BOARD_TO_TRAY` 取回不得误门 ⇒ 取回期
+   * 并发落子仍走即时声/触底拍，⛔ 不被取回吞音或误阻塞）。
    */
   get groupLanding(): boolean {
-    return this._groupLandFx !== null || this._hasFlyingFlights();
+    return this._groupLandFx !== null || this._hasPlacementFlights();
   }
 
   /**
@@ -472,17 +481,25 @@ export class FeedbackFx {
     return this._pushFlight(FLIGHT_KIND_BOARD_TO_TRAY, fromRow, fromCol, -1, -1, slot, colorIdx, order, n, delay, FLIGHT_BOARD_TO_TRAY_MS);
   }
 
-  /** [WXG-T-1149] 托→盘：N>6 时整串错峰 80ms（落在 70–90ms 冻结区间）。 */
+  /** [WXG-T-1149] 托→盘：N>6 时整串错峰 80ms（落在 70–90ms 冻结区间）。
+   *  `[WXG-T-1154 · P0-3]` `N=2..6` 同样错峰（每颗 40ms 步进、上限 `SPREAD_MS`）⇒
+   *  盘内直填与托→盘真正**逐颗错峰触底**，五声音阶瀑布不再齐落成一记。 */
   pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
     const n = Math.max(1, count);
-    const spread = n > FLIGHT_TRAY_TO_BOARD_LARGE_N ? FLIGHT_TRAY_TO_BOARD_SPREAD_MS : 0;
+    const spread = n > FLIGHT_TRAY_TO_BOARD_LARGE_N
+      ? FLIGHT_TRAY_TO_BOARD_SPREAD_MS
+      : Math.min(FLIGHT_TRAY_TO_BOARD_SPREAD_MS, (n - 1) * 40); // spec §3.3 明文步进（40ms/颗）
     const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
     return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, FLIGHT_TRAY_TO_BOARD_MS);
   }
 
-  /** [WXG-T-1149] 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记。 */
+  /** [WXG-T-1149] 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记。
+   *  `[WXG-T-1154 · P0-3]` `n >= 2` 启用同式错峰（总时长仍钉在 `140–240ms` 预算内）。 */
   pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
-    return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, count, 0, FLIGHT_BOARD_TO_BOARD_MS);
+    const n = Math.max(1, count);
+    const spread = n >= 2 ? Math.min(FLIGHT_TRAY_TO_BOARD_SPREAD_MS, (n - 1) * 40) : 0; // spec §3.3 明文步进
+    const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
+    return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, n, delay, FLIGHT_BOARD_TO_BOARD_MS);
   }
 
   private _pushFlight(
@@ -510,7 +527,10 @@ export class FeedbackFx {
     if (!target) {
       // 池满 ⇒ 原地落座即真实触底帧；同时作废调用方先登记的旧动画项，避免目标继续被遮。
       this._cancelLegacyForImmediateLanding(kind, toRow, toCol, slot);
-      this._fireFlightBeatAt(Math.max(0, order), Math.max(0, order) >= n - 1);
+      // `[WXG-T-1154 · P0-3]` 取回（`BOARD_TO_TRAY`）⛔ 不落子音/音阶游标。
+      if (kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
+        this._fireFlightBeatAt(Math.max(0, order), Math.max(0, order) >= n - 1);
+      }
       return false;
     }
     target.active = true;
@@ -523,26 +543,45 @@ export class FeedbackFx {
     target.colorIdx = colorIdx;
     target.order = Math.max(0, order);
     target.lastInBatch = target.order >= n - 1;
-    target.delayMs = Math.max(0, delayMs);
+    // `[WXG-T-1154 · P1-4]` `reduceMotion` ⇒ 零错峰延后（`delayMs = 0`）+ 1ms 触底门。
+    target.delayMs = this._host.reduceMotion ? 0 : Math.max(0, delayMs);
     target.durationMs = this._host.reduceMotion ? 1 : Math.max(1, durationMs);
     target.elapsedMs = 0;
-    target.popMs = 0;
+    // `[WXG-T-1154 · P1-5]` 未触底哨兵 `-1`（旧 `0` 使 `localMs === durationMs` 当帧
+    // 仍被 `_hasFlyingFlights` 判在途 ⇒ 触底门滞后 1 帧）。
+    target.popMs = -1;
     target.beatFired = false;
     this._markGroupLandFlightOwned(kind, toRow, toCol);
     return true;
   }
 
-  /** [WXG-T-1149] 托盘插入/压缩后重映射在途盘→托目标，避免绝对槽号错绑。 */
+  /** [WXG-T-1149] 托盘插入/压缩后重映射在途盘→托目标，避免绝对槽号错绑。
+   *  `[WXG-T-1154 · P0-5]` `delta === -1`（取走槽 `fromSlot`）：命中该槽的在途取回飞行
+   *  **立即取消**（珠已被玩家拿走 ⇒ ⛔ 不得 `-1` 移位成负槽/误藏邻槽）；更大槽号前移一位。 */
   shiftTrayFlightTargets(fromSlot: number, delta: 1 | -1): void {
     if (fromSlot < 0) return;
     for (let i = 0; i < this._flights.length; i++) {
       const f = this._flights[i]!;
-      if (f.active && f.kind === FLIGHT_KIND_BOARD_TO_TRAY && f.slot >= fromSlot) f.slot += delta;
+      if (!f.active || f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) continue;
+      if (delta === -1) {
+        if (f.slot === fromSlot) {
+          f.active = false; // 消费槽取消：珠已离槽，飞行作废
+        } else if (f.slot > fromSlot) {
+          f.slot -= 1;
+        }
+      } else if (f.slot >= fromSlot) {
+        f.slot += 1;
+      }
     }
     const tlf = this._trayLandFx;
     if (!tlf) return;
     for (let i = 0; i < tlf.slots.length; i++) {
-      if (tlf.slots[i]! >= fromSlot) tlf.slots[i]! += delta;
+      if (delta === -1) {
+        if (tlf.slots[i] === fromSlot) tlf.slots[i] = -1;
+        else if (tlf.slots[i]! > fromSlot) tlf.slots[i]! -= 1;
+      } else if (tlf.slots[i]! >= fromSlot) {
+        tlf.slots[i]! += 1;
+      }
     }
   }
 
@@ -612,11 +651,26 @@ export class FeedbackFx {
     this._groupLandFx = null;
     for (let i = 0; i < this._flights.length; i++) this._flights[i]!.active = false;
     this._wavePending = false;
+    // `[WXG-T-1154 · P0-3/P0-4]` 换关清残留：取回队列 / 触底拍游标与窗 / 音阶基准
+    //（⛔ 上一关的错峰与音阶不得渗进新关首拍）。
+    this._trayLandFx = null;
+    this._flightBeatOrdinal = 0;
+    this._flightBeatAtMs = Number.NEGATIVE_INFINITY;
+    this._placeScaleBase = 0;
+    this._placeBatchAtMs = Number.NEGATIVE_INFINITY;
     // [WXG-T-1151 · TODO-FLOW-05] 换关 / 重试 ⇒ 满槽告警与直填引导不复存于新盘（旧格坐标失效）。
     this._trayFullAlertElapsedMs = -1;
     this._directFillElapsedMs = -1;
     this._directFillRow = -1;
     this._directFillCol = -1;
+  }
+
+  /**
+   * `[WXG-T-1154 · P1-6]` 进入 `level-clear` 时作废单色让位门：末珠同帧齐色的
+   * `combo_t3` 和弦与 medium 触觉不得泄漏到通关面板期。
+   */
+  clearColorWavePending(): void {
+    this._colorWavePendingIdx = 0;
   }
 
   /**
@@ -808,7 +862,20 @@ export class FeedbackFx {
   private _hasFlyingFlights(): boolean {
     for (let i = 0; i < this._flights.length; i++) {
       const f = this._flights[i]!;
-      if (f.active && f.popMs <= 0) return true;
+      // `[WXG-T-1154 · P1-5]` 触底当帧 `popMs = 0`（非旧 `-1`/`0` 混判）⇒ 不再滞后 1 帧。
+      if (f.active && f.popMs < 0) return true;
+    }
+    return false;
+  }
+
+  /**
+   * `[WXG-T-1154 · P0-3]` 是否有**落子**飞行在途（`TRAY_TO_BOARD` / `BOARD_TO_BOARD` 且未触底）：
+   * `groupLanding` 与 `_stepColorWave` 让位门读它 ⇒ 取回飞行不误阻塞引爆、不误吞音。
+   */
+  private _hasPlacementFlights(): boolean {
+    for (let i = 0; i < this._flights.length; i++) {
+      const f = this._flights[i]!;
+      if (f.active && f.popMs < 0 && f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) return true;
     }
     return false;
   }
@@ -819,7 +886,7 @@ export class FeedbackFx {
     for (let i = 0; i < this._flights.length; i++) {
       const f = this._flights[i]!;
       if (!f.active) continue;
-      if (f.popMs > 0) {
+      if (f.popMs >= 0) {
         f.popMs += stepMs;
         if (f.popMs >= FILL_POP_MS) f.active = false;
         continue;
@@ -829,9 +896,10 @@ export class FeedbackFx {
       if (localMs < f.durationMs) continue;
       if (!f.beatFired) {
         f.beatFired = true;
-        this._fireFlightBeat(f);
+        // `[WXG-T-1154 · P0-3]` 仅落子路径发触底拍；取回（`BOARD_TO_TRAY`）⛔ 零 `placeBeat`。
+        if (f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) this._fireFlightBeat(f);
       }
-      f.popMs = localMs - f.durationMs;
+      f.popMs = Math.max(0, localMs - f.durationMs);
       if (f.popMs >= FILL_POP_MS) f.active = false;
     }
   }
@@ -840,18 +908,31 @@ export class FeedbackFx {
     this._fireFlightBeatAt(f.order, f.lastInBatch);
   }
 
+  /**
+   * `[WXG-T-1154 · P0-3]` 触底拍步进（恢复 FLOW-02 批次口径，⛔ 逐拍 +0.5 微音程已废）：
+   *  · 同批（`order === 0` 起批）逐拍索引 **+1** 爬升 `AUDIO_PLACE_PENTATONIC_RATES`；
+   *  · 批起始基准 = `pushGroupLand` 建批时已定的 `_placeScaleBase`（连续窗 ≤
+   *    `AUDIO_PLACE_SCALE_WINDOW_MS` 内 +`AUDIO_PLACE_SCALE_LEAN` 顺延、断窗静默归零）；
+   *  · 非末珠按 `AUDIO_PLACE_BEAT_MIN_INTERVAL × 1000`（35ms）地板抽稀——被抽稀的拍
+   *    **不推进音阶游标、不发 `placeBeat`**（地板基准 = 上一记**实际发声**）；
+   *  · `lastInBatch === true` 末珠拍**强制放行**（整批 ≥3 记且末音钉在末珠触底帧）。
+   */
   private _fireFlightBeatAt(order: number, lastInBatch: boolean): void {
-    if (this._pulseClock - this._flightBeatAtMs > AUDIO_PLACE_SCALE_WINDOW_MS) {
-      this._flightBeatOrdinal = 0;
+    const now = this._pulseClock;
+    if (order === 0) {
+      // 新批：起批基准取建批时已顺延好的音阶基（`pushGroupLand` 单一真源，⛔ 双计顺延）。
+      this._flightBeatOrdinal = this._placeScaleBase;
     }
+    if (!lastInBatch && now - this._flightBeatAtMs < AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000) return;
     const table = AUDIO_PLACE_PENTATONIC_RATES;
-    const idx = Math.min(this._flightBeatOrdinal, table.length - 1);
+    const lastIdx = table.length - 1;
+    const idx = Math.min(this._flightBeatOrdinal, lastIdx);
     const lo = Math.floor(idx);
     const hi = Math.ceil(idx);
     const rate = table[lo]! + (table[hi]! - table[lo]!) * (idx - lo);
-    this._flightBeatOrdinal = Math.min(idx + AUDIO_PLACE_SCALE_LEAN, table.length - 1);
-    this._flightBeatAtMs = this._pulseClock;
-    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch);
+    this._flightBeatOrdinal = Math.min(idx + 1, lastIdx);
+    this._flightBeatAtMs = now;
+    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch);
   }
 
   private _stepCombo(dt: number): void {
@@ -906,7 +987,8 @@ export class FeedbackFx {
     if (this._colorWaveElapsedMs < 0) {
       const pending = this._colorWavePendingIdx;
       const legacyGroupBusy = this._hasLegacyGroupBusy();
-      if (pending === 0 || this._placeFx !== null || legacyGroupBusy || this._hasFlyingFlights() || solverBusy) {
+      // `[WXG-T-1154 · P0-3]` 让位门只等**落子**飞行（取回飞行不误阻塞引爆）。
+      if (pending === 0 || this._placeFx !== null || legacyGroupBusy || this._hasPlacementFlights() || solverBusy) {
         return;
       }
       this._colorWavePendingIdx = 0;

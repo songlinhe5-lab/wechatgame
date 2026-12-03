@@ -756,8 +756,12 @@ export class BeadsGame {
       get reduceMotion() { return self._settings.values.reduceMotion; },
       // [WXG-T-1147 · TODO-FLOW-02] 触底拍：声跟真实触底帧（五声音阶变调 + 0.035 抽稀地板），
       // 触觉跟节拍（首拍 / 每 2 颗 / 末拍 light）。
-      placeBeat(rate, vibrate) {
-        self._sfx(AUDIO_CLIP_PLACE, { rate, minInterval: AUDIO_PLACE_BEAT_MIN_INTERVAL });
+      // `[WXG-T-1154 · P0-3]` 末珠拍 `minInterval: 0` 强制放行 ⇒ 末音严格卡在末珠触底帧。
+      placeBeat(rate, vibrate, lastInBatch) {
+        self._sfx(AUDIO_CLIP_PLACE, {
+          rate,
+          minInterval: lastInBatch ? 0 : AUDIO_PLACE_BEAT_MIN_INTERVAL,
+        });
         if (vibrate) self._emit('haptic:trigger', { kind: 'light' });
       },
       // [WXG-T-1147 · 哑巴修复③] 单色齐备引爆帧：和弦爆发复用 `combo_t3`（TODO-AV-02 换专属
@@ -870,6 +874,9 @@ export class BeadsGame {
       get phase() { return self._machine.current; },
       get services() { return self._services; },
       get board() { return self._board; },
+      // `[WXG-T-1154 · P1-11]` 购买确认弹窗在屏 ⇒ `navigationHit` 让位（⛔ 弹窗钮与
+      // 底部导航条带重叠时误触切走关卡）。
+      get buyConfirmOpen() { return self._pendingBuy !== null; },
       hitUiControl(x: number, y: number) { return self._controls.hitUi(x, y); },
       // `[WXG-T-1089]` 起手域扩展：带外命中盘面格也算棋盘腿（抬起提交 + 可拖动）。
       hitBoardCellAt(x: number, y: number) { return self.hitBoardCellAt(x, y); },
@@ -2619,6 +2626,9 @@ export class BeadsGame {
       })
       .addState('level-clear', {
         onEnter: (game) => {
+          // `[WXG-T-1154 · P1-6]` 末珠同帧齐色 ⇒ 作废单色让位门：`combo_t3` 和弦与
+          // medium 触觉不得泄漏到通关面板期（引爆通道让位给 G4 过关波浪）。
+          game._fx.clearColorWavePending();
           const level = game._levels[game._levelIndex]!;
           const levelId = levelIdOf(level);
           const remaining = game._timer.remaining;
@@ -2903,6 +2913,9 @@ export class BeadsGame {
     this._stageIndex = n;
     // [T-244 二十二批] 换 stage ⇒ 棋盘已换且故意是空盘 ⇒ 只重算基准，不体检。
     this._conservation.resetBaseline(false);
+    // `[WXG-T-1154 · P0-3/P0-4]` 冲刺换 stage = 换关语义 ⇒ 清在途飞行/触底拍/音阶窗，
+    // 上一关残留飞行不得渗进新关（与 `_setupLevel` 那处合计 2 点，复位点判例同 F3 甲）。
+    this._fx.resetForLevel();
   }
 
   /**
@@ -4181,6 +4194,9 @@ export class BeadsGame {
     bus.emit(type as string, payload);
     // 衍生 haptic —— 防 haptic:trigger 自身递归（映射表迁至 effects-dispatch.ts::hapticKindFor）
     if (type === 'haptic:trigger') return;
+    // `[WXG-T-1154 · P0-4]` 批量落子进行中：`bead:placed` 帧 0 重复震动改由触底拍统一
+    // 按「首拍 / 每 2 颗 / 末拍」节奏触发 light（⛔ 帧 0 抢跑 ⇒ 首拍提前 ~140ms）。
+    if (type === 'bead:placed' && this._fx.groupLanding) return;
     const kind = hapticKindFor(type as string);
     if (kind !== undefined) {
       bus.emit('haptic:trigger', { kind });

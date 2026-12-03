@@ -960,7 +960,7 @@ describe('[WXG-T-1148 S3] 屏外方向箭头', () => {
     return h;
   };
 
-  it('仅当全部目标在屏外时显示；箭头贴在视口内缩 28dp 边界且用目标色', () => {
+  it('仅当全部目标在屏外时显示；箭头贴在盘面带内缩 28dp 边界且用目标色', () => {
     const h = arrowH('s3-arrow');
     const c = cameraOf(h.game);
     c.zoom = 2;
@@ -970,13 +970,15 @@ describe('[WXG-T-1148 S3] 屏外方向箭头', () => {
     const snap = h.game.snapshot;
     expect(snap.offscreenArrowVisible, '唯一目标已移出屏 ⇒ 显示箭头').toBe(true);
     expect(snap.offscreenArrowColorIdx, '箭头颜色 = 选中目标色').toBe(1);
+    // `[WXG-T-1154 · P1-8]` 锚框改**可视盘面带** `PUZZLE_BAND` 内缩 28（旧整屏高把
+    // HUD/托盘带误算可视区）。
     const edge = [
       Math.abs(snap.offscreenArrowX - 28),
       Math.abs(snap.offscreenArrowX - (DESIGN_W - 28)),
-      Math.abs(snap.offscreenArrowY - 28),
-      Math.abs(snap.offscreenArrowY - (liveDesignHeight() - 28)),
+      Math.abs(snap.offscreenArrowY - (PUZZLE_BAND.yMin + 28)),
+      Math.abs(snap.offscreenArrowY - (PUZZLE_BAND.yMax - 28)),
     ];
-    expect(Math.min(...edge), '箭头中心落在四边内缩 28dp').toBeLessThan(1e-6);
+    expect(Math.min(...edge), '箭头中心落在盘面带四边内缩 28dp').toBeLessThan(1e-6);
   });
 
   it('点击箭头 240ms 平移居中目标，且不计玩法点击', () => {
@@ -996,7 +998,8 @@ describe('[WXG-T-1148 S3] 屏外方向箭头', () => {
     for (let i = 0; i < 16; i++) gframe(h, []);
     const layout = gridLayoutFor(cols, rows, c);
     expect(layout.colCenterX(target.col)).toBeCloseTo(DESIGN_W / 2, 4);
-    expect(layout.rowCenterY(target.row)).toBeCloseTo(liveDesignHeight() / 2, 4);
+    // `[WXG-T-1154 · P1-8]` 居中基准 = 盘面带中心（⛔ 整屏高）。
+    expect(layout.rowCenterY(target.row)).toBeCloseTo((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2, 4);
     expect(h.game.snapshot.offscreenArrowVisible, '目标居中后箭头隐藏').toBe(false);
   });
 });
