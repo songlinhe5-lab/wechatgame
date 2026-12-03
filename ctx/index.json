@@ -122702,17 +122702,17 @@
     },
     {
       "path": "production/specs/ctx-indexer-gitignore-exclude/checklist.md",
-      "tokens": 644,
-      "lines": 27,
-      "sha256": "942c6ded08f40535c7e9cd42b5739a663cf7d2dec5076921712be9042410455c",
+      "tokens": 1140,
+      "lines": 28,
+      "sha256": "342ba54781b34d5a3ef597936110a80b44d9d74e491c207f7aa3570db0f75648",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: ctx 索引器排除 .gitignore 目录修复",
           "level": 1,
           "startLine": 1,
-          "endLine": 28,
-          "tokens": 628,
+          "endLine": 29,
+          "tokens": 1124,
           "summary": "关联：production/specs/ctx-indexer-gitignore-exclude/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -122726,26 +122726,26 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 5,
-          "endLine": 11,
-          "tokens": 232,
-          "summary": "[ ] git diff --name-only ac09c18f..HEAD 与工作树改动仅含 spec.md §4 ",
+          "startLine": 6,
+          "endLine": 12,
+          "tokens": 480,
+          "summary": "[x] git diff --name-only 改动仅含 spec.md §4 白名单路径——实测 = tools/s",
           "keywords": [
             "§4",
             "git",
             "diff",
             "name",
             "only",
-            "ac09c18f"
+            "spec"
           ]
         },
         {
           "anchor": "§2 工程红线",
           "level": 2,
-          "startLine": 12,
-          "endLine": 16,
-          "tokens": 70,
-          "summary": "[ ] L1：未编辑 .scene / .prefab / .meta",
+          "startLine": 13,
+          "endLine": 17,
+          "tokens": 125,
+          "summary": "[x] L1：未编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -122756,23 +122756,24 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 17,
-          "endLine": 23,
-          "tokens": 134,
-          "summary": "[ ] TDD 红证据：S1、S2 在 Base Commit 源码上为红，失败摘要已记入回传报告（K-089）",
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 263,
+          "summary": "[x] TDD 红证据：旧版 context-index.mjs 上 结果: PASS=6 FAIL=8（exit 1）",
           "keywords": [
             "TDD",
-            "Base",
-            "Commit",
-            "测试覆盖与自",
-            "动化门禁"
+            "context",
+            "index",
+            "mjs",
+            "PASS",
+            "FAIL"
           ]
         },
         {
           "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 24,
-          "endLine": 28,
+          "startLine": 25,
+          "endLine": 29,
           "tokens": 108,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -123082,17 +123083,17 @@
     },
     {
       "path": "production/specs/ctx-indexer-gitignore-exclude/tasks.md",
-      "tokens": 1737,
-      "lines": 55,
-      "sha256": "5b4f71825b597e9cc5eb568295144ee58606c2fb5764b18118727c2100d53d51",
+      "tokens": 2224,
+      "lines": 60,
+      "sha256": "202394e124cc4d8475d102d860f779d1c3063986484d7347dea02bbb44ccb3b2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: ctx 索引器排除 .gitignore 目录修复",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1722,
+          "endLine": 61,
+          "tokens": 2209,
           "summary": "关联 Spec：production/specs/ctx-indexer-gitignore-exclude/spec.",
           "keywords": [
             "Tasks",
@@ -123123,9 +123124,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 17,
-          "endLine": 46,
-          "tokens": 1019,
-          "summary": "[ ] Task 1: 先写装置自测（TDD 红）",
+          "endLine": 51,
+          "tokens": 1507,
+          "summary": "[x] Task 1: 先写装置自测（TDD 红）",
           "keywords": [
             "Tasks",
             "Task",
@@ -123135,8 +123136,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 47,
-          "endLine": 52,
+          "startLine": 52,
+          "endLine": 57,
           "tokens": 32,
           "summary": "Task 2 depends on Task 1（必须先见红）",
           "keywords": [
@@ -123148,8 +123149,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 53,
-          "endLine": 56,
+          "startLine": 58,
+          "endLine": 61,
           "tokens": 20,
           "summary": "<!-- 盲审端（wxgame-handoff-review）在此追加 T-Fix-01..N -->",
           "keywords": [
