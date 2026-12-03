@@ -28,7 +28,7 @@
 - [x] 已执行 `pnpm run framework:sync`，`pnpm run framework:sync:check` 与 `pnpm run cocos:check` 通过
 
 ## 5. 收尾闭环（Neon 盲审 PASS 后执行）
-- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已将 `TODO-FLOW-05` 标为 `[x]`
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已更新 `WXG-T-1151` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1151` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已将 `TODO-FLOW-05` 标为 `[x]`
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已更新 `WXG-T-1151` 完成状态与实测摘要（Neon 二轮盲审 PASS：`fd4707d6`，148 文件 2006 passed）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1151` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0；活跃条目 236）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证

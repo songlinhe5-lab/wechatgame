@@ -14475,7 +14475,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **验证**：beads 全量 `2001 passed / 0 failed / 7 skipped`；typecheck、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、金样零漂移全绿。
 - **盲审返工（2026-12-03 · `f9c6b039` 判 FAIL 后）**：`T-Fix-01` = `_runSmartSelect` 补 `visibleBounds`（`_computeSmartBounds()` 经 `_layout` 折叠相机换算 `PUZZLE_BAND` 可视格范围，构造期 scratch 零分配；树③屏外残组不再误触发）+ `_applyPanelAction` 补 `'toggle-smart-auto-select'` 转发；`T-Fix-02` = `drawTray` 满槽告警期 `trayActionableMask` 微光点强化（`boost=sin(alert·π)` 放大半径/拉满 α/叠绘 `TRAY_DOT_INK` 细外环，`alert=0` 逐字节同旧）；`T-Fix-03` = 补 5 条边界/负向/渲染真断言（部分收纳告警链、光带让位门、屏外负例、切比雪夫最近 hint、强化图元+零新增）。返工后 beads 全量 `2006 passed / 0 failed / 7 skipped`，金样 13 例零漂移、夹具未动。
 
-**状态**：🔄 **已施工待盲审**，待 Neon（`wxgame-handoff-review`）对 `ca3815fa..HEAD` 全量盲审收口。
+**状态**：✅ **完成（2026-12-03，Neon 二轮盲审 PASS 收口）** — `T-Fix-01..03` 全闭环（`fd4707d6`）；beads 全量 **148 文件 / 2006 passed / 0 failed / 7 skipped**（含 `ui-golden.test.ts` 13/13、`smart-cadence.test.ts` 25/25、`play-page.test.ts` 10/10）；`beads`+`opendata` `tsc --noEmit`、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、`check:links`、`check:tasks` 全绿；`kb:sync` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（活跃条目 236）。
 
 
 ---
