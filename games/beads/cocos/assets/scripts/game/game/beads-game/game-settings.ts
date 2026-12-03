@@ -1,7 +1,7 @@
 /**
  * S9 设置与音频通道（pause-settings / save-progress §2.2 即写族）。
  *
- * 自 `beads-game.ts` 拆出（BeadsGame 重构 · 协作类 ②）：十个设置值的内存镜像、
+ * 自 `beads-game.ts` 拆出（BeadsGame 重构 · 协作类 ②）：十二个设置值的内存镜像、
  * 「开关切换即写档」、换肤单点、两条音频通道（bgm = 循环 clip 的启停；sfx = 请求门）全部收在这里。
  * 宿主只交出存档 / 服务 / 换 `palette` 引用 / 发震动事件四个口子（均惰性读：`init()` 后才有 save 与 services）。
  */
@@ -76,6 +76,8 @@ export class GameSettings {
     debugGuides: false,
     // [WXG-T-434] E4 幽灵符号 **默认关**（`systems-index §3.8` v1.23 转正为设置开关）。
     ghostSymbol: false,
+    // [WXG-T-1151 · TODO-FLOW-05 DEC-2] 智能续选 **默认开**（设置弹窗可关；玩家 0 成本互斥换选不受影响）。
+    smartSelect: true,
     beadStyle: DEFAULT_BEAD_STYLE_ID,
     beadSize: BEAD_SIZE_DEFAULT,
     skinId: DEFAULT_SKIN_ID,
@@ -83,7 +85,7 @@ export class GameSettings {
 
   constructor(private readonly _host: GameSettingsHost) {}
 
-  /** 十个设置值的只读视图（snapshot / getter 读它；写入只经本类方法）。 */
+  /** 十二个设置值的只读视图（snapshot / getter 读它；写入只经本类方法）。 */
   get values(): Readonly<BeadsSettings> {
     return this._v;
   }
@@ -136,6 +138,12 @@ export class GameSettings {
         // [WXG-T-434] E4 幽灵符号（A2b/A3 恢复通道）：写档 + 经 snapshot 回显给
         // 盘面渲染（`drawEmptySocket.options.ghostSymbol`）；不切相位、不动棋局。
         v.ghostSymbol = !v.ghostSymbol;
+        this.persist();
+        return;
+      case 'toggle-smart-select':
+        // [WXG-T-1151 · TODO-FLOW-05 DEC-2] 智能续选开关：写档 + 生效于后续锚收尾
+        //（`_armSmartSelect` 读实时值）；不切相位、不动棋局（L5）。
+        v.smartSelect = !v.smartSelect;
         this.persist();
         return;
       case 'cycle-bead-size':

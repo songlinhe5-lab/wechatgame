@@ -51,6 +51,8 @@ export interface BoardTapRouterHost {
   /** 本次点击已被消费（直填路径）。 */
   markConsumed(): void;
   armDenied(row: number, col: number): void;
+  /** [WXG-T-1151 · TODO-FLOW-05 DEC-2] 直填清锚 ⇒ 挂起智能续选（路径 A）。 */
+  armSmartSelect(path: number, refRow: number, refCol: number, color: number): void;
 }
 
 export class BoardTapRouter {
@@ -234,6 +236,10 @@ export class BoardTapRouter {
     // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。
     if (used >= consumption.length) {
       this._host.boardSelected = null;
+      // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 A] 直填清空锚 ⇒ 挂起软预选
+      //（参照点 = 末颗直填格；同色残余支 = 锚未清，不挂）。
+      const last = targets[Math.min(used, targets.length) - 1]!;
+      this._host.armSmartSelect(1, last.row, last.col, -1);
     } else {
       const head = consumption[used]!;
       this._host.boardSelected = {

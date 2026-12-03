@@ -14463,7 +14463,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - `production/specs/beads-flow-05-smart-cadence/{spec,tasks,checklist}.md`：锁定 `Base Commit = ca3815fa573f072cf46fe3296d006610507aa827`、新增冻结常量（`SMART_AUTO_SELECT_DELAY_MS = 180` / `TRAY_FULL_ALERT_MS = 500` / `DIRECT_FILL_FLASH_MS = 900` / `SMART_AUTO_SELECT_DEFAULT = true`）、纯函数 `systems/smart-select.ts`、`hitTrayPanel`、`BeadsSettings.smartAutoSelect`（不 bump `SAVE_VERSION`）、硬文件白名单与 8 条边界验收场景。
 - `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`：同步勾选已完成项 `TODO-FLOW-01`（WXG-T-1146）、`TODO-FLOW-02`（WXG-T-1147）、`TODO-FLOW-03`（WXG-T-1148）。
 
-**状态**：🔄 **规划就绪**，待外部执行端 IDE 按 `wxgame-handoff-exec` 施工后交 Neon（`wxgame-handoff-review`）盲审收口。
+**执行端施工记录（2026-12-03 · Trae 会话，承用户「TODO-FLOW-05 执行」）**：
+- **DEC-1**：2A = `_routeTap` 4b′ 托盘面板空白带（新命中函数 `hitTrayPanel`，同读 `trayLayout` §3.4 真源）；2C = `selectBoardBead` 幂等分支改三分支（有同色空格 ⇒ `resetLift` 闪烁引导 / 满槽 ⇒ `tray:full` 告警 / 0 空格 ⇒ 直收入槽复用 FLOW-04 飞行池）。
+- **DEC-2**：`_armSmartSelect`/`_runSmartSelect` 软预选腿，延迟 `SMART_SELECT_DELAY_MS = 180ms`（已入 `systems-index §3`）+ 4 级决策树 + 取回露洞黄金连招 + 光带延后重试门；设置项 `smartSelect` 默认开可关（save-schema 逐字段降级，⛔ 不 bump `SAVE_VERSION`），设置链 12 文件（含 cocos 镜像）。
+- **规格修订**：`input-control v2.17` §2.1/§2.4/§8-6；`selection-anchor.test.ts` 旧幂等例重写 + 新增 6 例。
+- **前置修红**：HEAD 既有 18 红由 WXG-T-1152 批清零（金样按 `66b0a714` 锚重抓等）。
+- **验证**：beads 全量 `1986 passed / 0 failed`；typecheck、`sync:check`、金样零漂移。
+
+**状态**：🔄 **已施工待盲审**，待 Neon（`wxgame-handoff-review`）对 `ca3815fa..HEAD` 全量盲审收口。
 
 
 ---

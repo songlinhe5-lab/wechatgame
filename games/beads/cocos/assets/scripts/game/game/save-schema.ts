@@ -68,6 +68,13 @@ export interface BeadsSettings {
    */
   readonly ghostSymbol: boolean;
   /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` **智能续选**开关（默认**开**，玩家可 0 成本关）。
+   * 开启后落子/取回清空锚 ⇒ 延迟 `SMART_SELECT_DELAY_MS` 软预选下家（4 级决策树 +
+   * 黄金连招，计划 §3.2-1）。缺字段逐字段降级 **true**（默认开 = 新玩家即得；
+   * ⛔ SAVE_VERSION 不 bump，同 `debugInfo` 判例）。
+   */
+  readonly smartSelect: boolean;
+  /**
    * 换肤两字段（**EP11-S5 / S8 v1.1 §8-11~13**）：珠子风格与豆径档的末值。
    * - `beadStyle`：string styleId，默认 `DEFAULT_BEAD_STYLE_ID`（= `facet-4`）；
    * - `beadSize`：枚举 BeadSizeKind，默认 BEAD_SIZE_DEFAULT（= 'full' 满豆）。
@@ -246,6 +253,7 @@ export function defaultBeadsSave(): BeadsSave {
       debugInfo: false,
       debugGuides: false,
       ghostSymbol: false,
+      smartSelect: true, // [WXG-T-1151 DEC-2] 智能续选默认开
       beadStyle: DEFAULT_BEAD_STYLE_ID,
       beadSize: BEAD_SIZE_DEFAULT,
       skinId: DEFAULT_SKIN_ID,
@@ -290,6 +298,8 @@ export function normalizeSettings(raw: unknown): BeadsSettings {
     debugInfo: boolField(raw, 'debugInfo', false),
     debugGuides: boolField(raw, 'debugGuides', false),
     ghostSymbol: boolField(raw, 'ghostSymbol', false),
+    // [WXG-T-1151 DEC-2] 智能续选默认**开**（与四开关的 false 相反，同 `vibrate` 判例）。
+    smartSelect: boolField(raw, 'smartSelect', true),
     beadStyle:
       typeof styleRaw === 'string' && isRegisteredStyleId(styleRaw)
         ? styleRaw
@@ -523,6 +533,7 @@ function settingsEqual(a: BeadsSettings, b: BeadsSettings): boolean {
     a.debugInfo === b.debugInfo &&
     a.debugGuides === b.debugGuides &&
     a.ghostSymbol === b.ghostSymbol &&
+    a.smartSelect === b.smartSelect &&
     a.beadStyle === b.beadStyle &&
     a.beadSize === b.beadSize &&
     a.skinId === b.skinId

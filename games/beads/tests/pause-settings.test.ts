@@ -360,6 +360,8 @@ describe('S9 pause & settings', () => {
       debugGuides: false,
       // [WXG-T-434] E4 幽灵符号：本腿未触行5 中格 ⇒ 保持默认关。
       ghostSymbol: false,
+      // [WXG-T-1151 DEC-2] 智能续选：本腿未触该行 ⇒ 保持默认开。
+      smartSelect: true,
       // EP11-S5：本腿未触行4 两钮 ⇒ 存档里两新字段保持默认档（S8 §8-11）。
       beadStyle: 'facet-4',
       beadSize: 'full',
@@ -830,6 +832,7 @@ describe('S9 pause & settings', () => {
       'toggle-vibrate': '震动',
       'toggle-debug-info': '性能信息',
       'toggle-ghost-symbol': '幽灵符号',
+      'toggle-smart-select': '智能续选', // [WXG-T-1151 DEC-2] 仅类型穷举；暂停面板无此行（设置弹窗行）
       'toggle-debug-guides': 'Debug',
       'toggle-debug-playtest': '试玩全开',
       'toggle-assist': '托管',

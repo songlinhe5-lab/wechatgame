@@ -58,7 +58,7 @@ import {
 } from '../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import {
   LEVELS,
@@ -143,7 +143,7 @@ import { PanelRouter } from './beads-game/panel-router';
 import { HudRouter } from './beads-game/hud-router';
 import { BoardTapRouter, type BoardAnchor } from './beads-game/board-tap-router';
 import { ControlMap } from './beads-game/control-map';
-import { hitTraySlot } from './beads-game/hit-test';
+import { hitTrayPanel, hitTraySlot } from './beads-game/hit-test';
 import {
   attachAudioCues,
   fireShare,
@@ -617,6 +617,20 @@ export class BeadsGame {
    */
   private _boardSelected: BoardAnchor | null = null;
 
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入剩余毫秒（0 = 无在途）。
+   * 落子 / 取回收齐清空锚时由 `_armSmartSelect` 挂起 `SMART_SELECT_DELAY_MS`，
+   * `update()` 排空后跑 4 级决策树（计划 §3.2-1）。纯标量，⛔ 不建对象（热路径零分配）。
+   */
+  private _smartMs = 0;
+  /** 软切入路径：0 = 无；1 = 路径 A（落子清空锚）；2 = 路径 B（取回收齐，黄金连招优先）。 */
+  private _smartPath = 0;
+  /** 路径 B 的露洞底色 `C_hole`（-1 = 无）；路径 A 不用。 */
+  private _smartColor = -1;
+  /** 刚落子坐标（决策树②「多色取距刚落子最近空格」的参照点）。 */
+  private _smartRefRow = -1;
+  private _smartRefCol = -1;
+
   constructor(options: BeadsGameOptions = {}) {
     this.tuning = options.tuning ?? DEFAULT_TUNING;
     // EP12-S8：默认肤 tokens 直引 DEFAULT_PALETTE ⇒ 不传 options.palette 时渲染逐字节不变。
@@ -790,6 +804,9 @@ export class BeadsGame {
       retrieveSelectedGroup() { return self.retrieveSelectedGroup(); },
       markConsumed() { self._consumedTap = true; },
       armDenied(row: number, col: number) { self._armDeniedFx(row, col); },
+      armSmartSelect(path: number, refRow: number, refCol: number, color: number) {
+        self._armSmartSelect(path, refRow, refCol, color);
+      },
     });
     this._controls = new ControlMap({
       get phase() { return self._machine.current; },
@@ -1094,6 +1111,14 @@ export class BeadsGame {
     return this._settings.values.beadSize;
   }
 
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选开关（默认开；设置弹窗可关）。
+   * 生效面 = 落子/取回清空锚后的延迟软预选（`_armSmartSelect` / `_runSmartSelect`）。
+   */
+  get smartSelect(): boolean {
+    return this._settings.values.smartSelect;
+  }
+
   /** 当前整套皮肤 id（EP12-S8；shell 菜单回显与暂停面板共用同一 getter ⇒ 两入口恒一致）。 */
   get skinId(): string {
     return this._settings.values.skinId;
@@ -1235,6 +1260,11 @@ export class BeadsGame {
     if (this._hintTtlMs > 0) {
       this._hintTtlMs = Math.max(0, this._hintTtlMs - dt * 1000);
       if (this._hintTtlMs === 0) this._powerupHint = '';
+    }
+    // `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选延迟腿：待本批飞行/落座收尾后软切入。
+    if (this._smartMs > 0) {
+      this._smartMs -= dt * 1000;
+      if (this._smartMs <= 0) this._runSmartSelect();
     }
   }
 
@@ -1391,24 +1421,26 @@ export class BeadsGame {
    * 锚置 tray）；再点已选组任一颗 = **整组静默取消**（零事件，锚回 none）。
    * v2.0：成功组选即建立 tray 锚并**清除 board 锚**（互斥换选，input-control §2.1）。
    */
-  selectTraySlot(slot: number): boolean {
+  selectTraySlot(slot: number, soft = false): boolean {
     if (this._machine.current !== 'playing') return false;
     const result = this._tray.select(slot);
     if (result === 'invalid') return false;
     // [WXG-T-240] 同色再点 = **幂等保持选中**：零事件、锚不动（「再点击能取消」是错误行为）。
     // 口径与 `selectBoardBead` 的「同一颗幂等（§8-6）」同构。
     if (result === 'unchanged') {
-      this._reportCommand('selectTraySlot', { slot });
+      if (!soft) this._reportCommand('selectTraySlot', { slot });
       return this._countAction(true);
     }
     if (result === 'deselected') {
-      this._reportCommand('selectTraySlot', { slot });
+      if (!soft) this._reportCommand('selectTraySlot', { slot });
       return this._countAction(true); // 兜底：select 已不再产生该值
     }
     this._boardSelected = null; // 互斥换选：tray 锚建立 ⇒ board 锚清除（零事件）
     const color = this._tray.slot(slot)!.colorIdx;
     this._fx.resetLift(); // §5：托盘选中同样走斜坡（与板锚共用一个时钟）
     this._emit('tray:selected', { slot, colorIdx: color, count: this._tray.selectedCount });
+    // [WXG-T-1151 DEC-2] 软预选腿：锚与事件照发（视觉/声音齐拍），⛔ 不计玩家动作、不进录制。
+    if (soft) return true;
     this._reportCommand('selectTraySlot', { slot });
     return this._countAction(true);
   }
@@ -1416,21 +1448,45 @@ export class BeadsGame {
   /**
    * v2.0 选错位珠命令（S2 route 5a 的公开形态，Epic T-133 E2；与 `selectTraySlot`
    * / `retrieveBead` 同判例——测试与 harness 不伪造触摸）。仅 `filled(错位)` 可选中
-   * （判定直接用 grid 派生谓词 `isMisplaced`，不在路由层复制逻辑）；同一颗幂等
-   * （双击零新事件，§8-6 同型）；换选别的错位珠即转移锚。成功时清除托盘选中
+   * （判定直接用 grid 派生谓词 `isMisplaced`，不在路由层复制逻辑）；**[WXG-T-1151
+   * TODO-FLOW-05 DEC-1 2C] 同颗再点不再纯幂等** ⇒ 三分支：盘面有该色空格 ⇒ 闪烁
+   * 引导直填（零事件、锚不动）；无空格且满槽 ⇒ `tray:full` 告警（零状态写）；
+   * 无空格且有空槽 ⇒ 整组直收入托盘（复用 4b 取回链，飞行池同拍）。
+   * 换选别的错位珠即转移锚。成功时清除托盘选中
    * （互斥，静默零事件）并广播 `board:selected {row, col, colorIdx}`
    * （systems-index §4；`colorIdx` = 珠色 `beadColorIdx`，与 `tray:selected` 的
    * 「珠色」语义对称）。
    *
+   * @param soft [WXG-T-1151 DEC-2] 软预选腿（智能续选内部调用）：锚与事件照发，
+   *   ⛔ 不计玩家动作、不进录制。
    * @returns true only when the anchor was established (or already on this bead).
    */
-  selectBoardBead(row: number, col: number): boolean {
+  selectBoardBead(row: number, col: number, soft = false): boolean {
     if (this._machine.current !== 'playing') return false;
     if (!this._grid.isMisplaced(row, col)) return false;
     const prev = this._boardSelected;
     if (prev && prev.row === row && prev.col === col) {
-      this._reportCommand('selectBoardBead', { row, col }); // 幂等：不重发
-      return this._countAction(true);
+      // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 二次轻点已抬起头珠 = 取回减税出口
+      //（旧 §8-6 盘面侧「同珠双击纯幂等」裁定作废，规格同步改 `input-control §2.4/§8-6`）。
+      if (this._hasEmptyOfColor(prev.color)) {
+        // 盘面有同色空格 ⇒ 闪烁引导直填：斜坡重播（整组再抬一遍 = 眨眼），零事件零状态写。
+        this._fx.resetLift();
+        if (!soft) this._reportCommand('selectBoardBead', { row, col });
+        return this._countAction(true);
+      }
+      if (this._tray.freeCount === 0) {
+        // 满槽 ⇒ 呼吸告警 + `sfx_tray_full`（既有 `tray:full` 通道，500ms 呼吸属视觉、
+        // actionable 徽标为环境态）；零状态写，锚保留可续点。
+        this._emit('tray:full', {});
+        this._fx.resetLift();
+        if (!soft) this._reportCommand('selectBoardBead', { row, col });
+        return this._countAction(true);
+      }
+      // 0 空格 + 有空槽 ⇒ 直飞托盘（整组取回，`retrieveSelectedGroup` 内含部分收纳 +
+      // 露洞黄金连招挂起；余珠留盘锚改指剩余首颗）。
+      const ok = this.retrieveSelectedGroup();
+      if (!soft) this._reportCommand('selectBoardBead', { row, col });
+      return this._countAction(ok);
     }
     // WXG-T-148 ③ → 【WXG-T-157 裁定改写】：组 = 8 向两步（切比雪夫 ≤2）**同色**错位珠
     // （collectMisplacedGroup 内部筛色）；组色 = 锚珠色（规则 2 直填的对应色基准）。
@@ -1466,6 +1522,7 @@ export class BeadsGame {
       colorIdx: this._grid.cell(row, col)!.beadColorIdx,
       count: cells.length,
     });
+    if (soft) return true; // [WXG-T-1151 DEC-2] 软预选腿：不计动作、不进录制
     this._reportCommand('selectBoardBead', { row, col });
     return this._countAction(true);
   }
@@ -1577,6 +1634,11 @@ export class BeadsGame {
     }
     if (count >= ordered.length) {
       this._boardSelected = null; // 整组离格 ⇒ 锚失效
+      // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 B] 黄金连招挂起：刚露出的首洞**底色** `C_hole`
+      // 若此刻已在托盘 ⇒ 延迟到入槽飞行收尾（`SMART_SELECT_DELAY_MS`）软预选该托盘色。
+      const hole = ordered[0]!;
+      const holeCell = this._grid.cell(hole.row, hole.col);
+      this._armSmartSelect(2, hole.row, hole.col, holeCell ? holeCell.colorIdx : -1);
     } else {
       // 部分收纳：剩余珠仍在格上 ⇒ 头珠改指剩余序首（消费序下颗 = 下一个该揭的珠）；
       // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。
@@ -1593,6 +1655,132 @@ export class BeadsGame {
     }
     this._reportCommand('retrieveSelectedGroup', { slot });
     return this._countAction(true);
+  }
+
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-1 2C]` 盘面是否存在该色 `empty` 空格
+   * （= 直填可行域，与快照 `emptyColorMask` 同判据源；纯扫格零分配，仅点击帧调用）。
+   */
+  private _hasEmptyOfColor(color: number): boolean {
+    for (let row = 0; row < this._grid.rows; row++) {
+      for (let col = 0; col < this._grid.cols; col++) {
+        const cell = this._grid.cell(row, col)!;
+        if (cell.state === 'empty' && !cell.void && cell.colorIdx === color) return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 挂起智能续选软切入（计划 §3.2-1）。
+   *
+   * 三道门任一命中即**不挂**：设置关 / 非 playing 相位 / 单色齐备光带在臂（让位门）。
+   * ⛔ 绝不代执行不可逆写入——本函数只挂**预选**（锚 + 事件），落子/取回仍由玩家点击触发。
+   */
+  private _armSmartSelect(path: number, refRow: number, refCol: number, color: number): void {
+    if (!this._settings.values.smartSelect) return;
+    if (this._machine.current !== 'playing') return;
+    this._smartPath = path;
+    this._smartRefRow = refRow;
+    this._smartRefCol = refCol;
+    this._smartColor = color;
+    this._smartMs = SMART_SELECT_DELAY_MS;
+  }
+
+  /** 智能续选排空腿（`update` 每帧至多一次；到点即消费，无论成败）。 */
+  private _runSmartSelect(): void {
+    const path = this._smartPath;
+    this._smartMs = 0;
+    this._smartPath = 0;
+    this._smartColor = -1;
+    if (path === 0) return;
+    if (!this._settings.values.smartSelect) return;
+    if (this._machine.current !== 'playing') return; // 过关/面板期间禁用门
+    if (this._fx.colorWavePending) {
+      // 单色齐备光带在播 ⇒ ⛔ 不闪切抢焦点：**延后重试**（100ms 后再查，光带收尾即软切）。
+      //（计划 §3.2-1「光带期间禁止预选」的落地口径 = 让位等待，非永久作废。）
+      this._smartPath = path;
+      this._smartMs = 100;
+      return;
+    }
+    // 玩家已 0 成本互斥换选（或同色残余锚仍在）⇒ 软预选让位，⛔ 不得抢锚。
+    if (this._boardSelected !== null || this._tray.selectedSlot >= 0) return;
+    // 路径 B 黄金连招：刚露洞底色 `C_hole` 恰在托盘 ⇒ 秒预选该托盘色。
+    if (path === 2 && this._smartColor >= 0 && this._softSelectTrayColor(this._smartColor)) return;
+    // 树② 托盘可落位顺延：托盘持有色 ∩ 盘面同色空格；多色 ⇒ 取**距刚落子最近空格**的色。
+    if (this._softSelectNearestActionableTray()) return;
+    // 树③ 收尾单组软提示：托盘全空且全盘只剩最后 1 组错位珠 ⇒ 预选该组。
+    if (this._softSelectLastGroup()) return;
+    // 树④ 无确定下家 ⇒ 锚回 none（本已 none，零动作）。
+  }
+
+  /** 软预选托盘上 `color` 的组首槽（找不到 ⇒ false）。 */
+  private _softSelectTrayColor(color: number): boolean {
+    for (let i = 0; i < this._tray.capacity; i++) {
+      const s = this._tray.slot(i);
+      if (s && s.state !== 'free' && s.colorIdx === color) return this.selectTraySlot(i, true);
+    }
+    return false;
+  }
+
+  /**
+   * 决策树②：单遍扫格求「托盘持有色中，盘面存在同色空格」且按**切比雪夫距参照点最近**
+   * 的空格定色（视线与拇指留在同一局部区域）。零分配：无集合、无闭包。
+   */
+  private _softSelectNearestActionableTray(): boolean {
+    let trayBits = 0;
+    for (let i = 0; i < this._tray.capacity; i++) {
+      const s = this._tray.slot(i);
+      if (s && s.state !== 'free') trayBits |= 1 << s.colorIdx;
+    }
+    if (trayBits === 0) return false;
+    let bestColor = -1;
+    let bestDist = Infinity;
+    for (let row = 0; row < this._grid.rows; row++) {
+      for (let col = 0; col < this._grid.cols; col++) {
+        const cell = this._grid.cell(row, col)!;
+        if (cell.state !== 'empty' || cell.void) continue;
+        const bit = 1 << cell.colorIdx;
+        if ((trayBits & bit) === 0) continue;
+        const d = Math.max(Math.abs(row - this._smartRefRow), Math.abs(col - this._smartRefCol));
+        if (d < bestDist) {
+          bestDist = d;
+          bestColor = cell.colorIdx;
+        }
+      }
+    }
+    if (bestColor < 0) return false;
+    return this._softSelectTrayColor(bestColor);
+  }
+
+  /**
+   * 决策树③：托盘全空（无珠可顺延）且全盘错位珠**只剩一色** ⇒ 视作最后 1 组，软抬起
+   * 该组头珠。`ponytail:` 判据用「错位珠颜色集合 = 1」近似「连通块 = 1」——同色双断块
+   * 理论会漏抬第二块，但软预选可被玩家 0 成本换选覆盖，且断块场景下第二块本就需再点一次。
+   */
+  private _softSelectLastGroup(): boolean {
+    for (let i = 0; i < this._tray.capacity; i++) {
+      const s = this._tray.slot(i);
+      if (s && s.state !== 'free') return false; // 托盘非空 ⇒ 交树④（无下家回 none）
+    }
+    let color = -1;
+    let headRow = -1;
+    let headCol = -1;
+    for (let row = 0; row < this._grid.rows; row++) {
+      for (let col = 0; col < this._grid.cols; col++) {
+        if (!this._grid.isMisplaced(row, col)) continue;
+        const c = this._grid.cell(row, col)!.beadColorIdx;
+        if (color === -1) {
+          color = c;
+          headRow = row;
+          headCol = col;
+        } else if (c !== color) {
+          return false; // 多色错位 ⇒ 无确定下家
+        }
+      }
+    }
+    if (color === -1) return false; // 零错位 = 已过关，交过关流程
+    return this.selectBoardBead(headRow, headCol, true);
   }
 
   /**
@@ -2851,6 +3039,20 @@ export class BeadsGame {
           this._boardTaps.routeTraySlot(slot);
           return;
         }
+        // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2A] 托盘面板**空白背景**等价 4b 空槽触发：
+        // board 锚激活 + 点面板矩形内未命中任何槽 ⇒ 直接走取回链（免「精准点 30px 空槽」
+        // 双重操作税）。holding 槽仍走上方 4a 互斥换选（`hitTraySlot` 先手，⛔ 不截胡）；
+        // 锚 ∈ {tray, none} 时本分支不进（空白背景不新增托盘选组/取消语义，YAGNI）。
+        if (
+          this._boardSelected !== null
+          && hitTrayPanel(x, y, this._tray.capacity, this.tuning.width, this._trayDrawRows())
+        ) {
+          // board 锚下 `routeTraySlot` 不读 `slot`（4b 取回链按 `insertGrouped` 自动归类），传 0 即可。
+          // 面板空白 tap 恒被消费（等价 4b 槽 tap；`routeTraySlot` 自身不置消费位）。
+          this._boardTaps.routeTraySlot(0);
+          this._consumedTap = true;
+          return;
+        }
         // 5. Grid cell (66² hit area, nearest cell centre wins) — v2.0 内部分支
         //    5a 错位珠 / 5b 空格 / 5c locked・就位，见 `_routeGridCell`。
         const cell = this._hitGridCell(x, y);
@@ -3338,6 +3540,13 @@ export class BeadsGame {
         }
         // 载体④：落子成功 ⇒ 逃生路已走通，闩锁复位。
         this._trayFullRejected = false;
+        // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 A] 本批清空托盘组锚（无同色残余）⇒
+        // 挂起软预选（决策树②③④，参照点 = 本批末颗落子格）。组未清 ⇒ 树①「同色残余
+        // 保持」天然成立（锚还在，`_runSmartSelect` 首行即弃）。
+        if (this._tray.selectedSlot < 0 && cells.length > 0) {
+          const last = cells[cells.length - 1]!;
+          this._armSmartSelect(1, last.row, last.col, -1);
+        }
         // [WXG-T-434] 本批落子结束 ⇒ 发一次最高档归位连击（组填充同批只响一次）。
         this._flushPlaceCombo();
         this._conservation.check('托盘落子 place'); // 每填一格必少一珠，混色重排写坏即报

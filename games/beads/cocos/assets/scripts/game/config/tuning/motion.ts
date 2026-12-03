@@ -622,3 +622,12 @@ export const FLIGHT_BOARD_TO_BOARD_MS = 160;
 export const FLIGHT_ARC_DIST_RATIO = 0.18;
 export const FLIGHT_ARC_MIN_PX = 18;
 export const FLIGHT_ARC_MAX_PX = 64;
+
+/**
+ * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选软切入延迟（计划 §3.2-1）。
+ *
+ * 落子 / 取回收齐清空锚后**延迟本值再软预选**，等本批飞行与落座队列排空
+ * （防 Focus Dim 第 0 帧闪切）。取 `160–200` 区间中值、与 `FLIGHT_BOARD_TO_TRAY_MS`
+ * （175）同拍 ⇒ 入槽飞行结束瞬间软切入（黄金连招口径）。属玩法时序（K-052）。
+ */
+export const SMART_SELECT_DELAY_MS = 180;

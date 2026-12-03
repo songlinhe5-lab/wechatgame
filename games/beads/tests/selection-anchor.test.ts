@@ -14,6 +14,7 @@ import { describe, it, expect, vi, afterEach } from 'vitest';
 import { BEAD_CELL, FOCUS_DIM_MS, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
 import {
   TAP_HINT_NO_SELECTION_TEXT,
+  SMART_SELECT_DELAY_MS,
   gridLayoutFor,
   powerupCardRects,
   trayLayout,
@@ -169,23 +170,30 @@ describe('E2 · 锚互斥与换选转移（input-control §2.1 / §8-12）', () 
     expect(game.boardSelected).toEqual({ row: 0, col: 0 });
   });
 
-  it('同颗错位珠双击幂等（零新事件）；换选另一颗则锚转移 + 第二次 board:selected', () => {
+  it('同颗错位珠再点 = 2C 取回减税（[WXG-T-1151 TODO-FLOW-05 DEC-1]，旧 §8-6 纯幂等作废）；换选另一颗仍转移锚', () => {
     const h = mkHarness('wxgame.beads.test.e2-mutex-d');
     const game = h.game;
     fillBoardInPlace(game);
     game.grid.setBead(0, 0, 3);
     game.grid.setBead(1, 1, 3);
     const p00 = gridPoint(game, 0, 0);
-    const p11 = gridPoint(game, 1, 1);
 
     game.tapDesign(p00.x, p00.y);
-    game.tapDesign(p00.x, p00.y); // 双击同颗：幂等
     expect(h.count('board:selected')).toBe(1);
+    // 二次轻点已抬起头珠（[WXG-T-1151 2C]）：盘面 3 色 0 空格（全在位）+ 托盘有空槽
+    // ⇒ **整组直收入托盘**（旧「双击幂等」裁定作废，规格同步 `input-control §2.4/§8-6`）。
+    game.tapDesign(p00.x, p00.y);
+    expect(h.count('board:selected'), '2C 不重发选中事件').toBe(1);
+    expect(game.boardSelected).toBeNull(); // 整组离盘 ⇒ 锚失效
+    expect(game.snapshot.traySlots.filter((s) => s.state !== 'free')).toHaveLength(2); // 组 2 颗入槽
 
-    game.tapDesign(p11.x, p11.y); // 换选另一颗
+    // 换选腿不受影响：再点 (1,1) 已空 ⇒ 不可选；重造错位后点另一颗照常建锚。
+    game.grid.setBead(2, 2, 4);
+    const p22 = gridPoint(game, 2, 2);
+    game.tapDesign(p22.x, p22.y);
     expect(h.count('board:selected')).toBe(2);
-    expect(h.last('board:selected')).toEqual({ row: 1, col: 1, colorIdx: 3, count: 2 });
-    expect(game.boardSelected).toEqual({ row: 1, col: 1 });
+    expect(h.last('board:selected')).toEqual({ row: 2, col: 2, colorIdx: 4, count: 1 });
+    expect(game.boardSelected!.row).toBe(2);
   });
 });
 
@@ -821,5 +829,135 @@ describe('WXG-T-1146 · Focus Dim 双掩码 / 活性色 / 呼吸环零图元门�
     expect(game.snapshot.focusDimProgress, '锚建帧应从 0 入坡').toBe(0);
     h.advance(FOCUS_DIM_MS / 1000 + 0.02);
     expect(game.snapshot.focusDimProgress, '斜坡过 FOCUS_DIM_MS 后钉顶').toBe(1);
+  });
+});
+
+// ───────────────────────────────────────── [WXG-T-1151 · TODO-FLOW-05] 2A + DEC-2
+
+describe('FLOW-05 · DEC-1 2A 托盘空白热区 + DEC-2 智能续选（input-control §2.1/§2.4 · 计划 §3.2）', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  /** 面板空白背景取样点：面板左缘 +4（槽列带自 `panelX + panelPadX` 起，⛔ 不命中任何槽）。 */
+  function trayBlankPoint(game: BeadsGame): { x: number; y: number } {
+    const unlocked = Math.ceil(game.tray.capacity / TRAY_COLS);
+    const rows = unlocked + (game.snapshot.trayCanExpand && trayPreviewFits(unlocked) ? 1 : 0);
+    const lay = trayLayout(rows, game.tuning.width);
+    return { x: lay.panelX + 4, y: lay.slotCenterY(0) };
+  }
+
+  it('2A：board 锚激活 ⇒ 点托盘面板空白背景即整组取回入槽（免精准点空槽）', () => {
+    const h = mkHarness('wxgame.beads.test.flow05-2a');
+    const game = h.game;
+    fillBoardInPlace(game);
+    game.grid.setBead(0, 0, 3);
+    game.grid.setBead(1, 1, 3);
+    const p00 = gridPoint(game, 0, 0);
+    game.tapDesign(p00.x, p00.y);
+    expect(game.boardSelected).not.toBeNull();
+    const blank = trayBlankPoint(game);
+    expect(game.tapDesign(blank.x, blank.y), '空白背景 tap 应被消费').toBe(true);
+    expect(game.boardSelected).toBeNull(); // 取回收齐 ⇒ 锚失效
+    expect(game.snapshot.traySlots.filter((s) => s.state !== 'free')).toHaveLength(2); // 组 2 颗入槽
+    expect(h.count('board:selected'), '2A 不新增选中事件').toBe(1);
+  });
+
+  it('2C 满槽腿：托盘满 + 0 空格 ⇒ 再点头珠发 `tray:full` 恰一次、零状态写、锚保留', () => {
+    const h = mkHarness('wxgame.beads.test.flow05-full');
+    const game = h.game;
+    fillBoardInPlace(game);
+    for (let i = 0; i < game.tray.capacity; i++) expect(game.giveTrayBead(1 + (i % 5))).toBeGreaterThanOrEqual(0);
+    game.grid.setBead(0, 0, 3);
+    expect(game.selectBoardBead(0, 0)).toBe(true);
+    h.emitted.length = 0;
+    expect(game.selectBoardBead(0, 0)).toBe(true); // 满槽再点 ⇒ 告警
+    expect(h.count('tray:full')).toBe(1);
+    expect(game.boardSelected).not.toBeNull(); // 锚保留可续
+    expect(game.snapshot.traySlots.every((s) => s.state !== 'free')).toBe(true); // 零状态写
+  });
+
+  it('DEC-2 路径 A：落子清空锚 ⇒ 延迟后软顺延托盘下一可落色（树②）', () => {
+    const h = mkHarness('wxgame.beads.test.flow05-smartA');
+    const game = h.game;
+    fillBoardInPlace(game);
+    // 造两个空格：先错置再取回 ⇒ 露洞底色 = 格底色。
+    game.grid.setBead(0, 0, 3);
+    game.grid.setBead(1, 1, 4);
+    expect(game.retrieveBead(0, 0)).toBe(true);
+    expect(game.retrieveBead(1, 1)).toBe(true);
+    const holeA = game.grid.cell(0, 0)!.colorIdx;
+    const holeB = game.grid.cell(1, 1)!.colorIdx;
+    expect(holeA).not.toBe(holeB); // 夹具自证：两洞异色才可验顺延
+    const slotB = game.giveTrayBead(holeB);
+    const slotA = game.giveTrayBead(holeA);
+    expect(game.selectTraySlot(slotA)).toBe(true);
+    const pHoleA = gridPoint(game, 0, 0);
+    game.tapDesign(pHoleA.x, pHoleA.y); // 落子 A ⇒ 组空 ⇒ 清锚挂起
+    expect(game.tray.selectedSlot).toBe(-1);
+    h.advance(0.05); // 延迟未到 ⇒ 不抢锚
+    expect(game.tray.selectedSlot).toBe(-1);
+    h.advance(SMART_SELECT_DELAY_MS / 1000 + 0.05); // 到点 ⇒ 软顺延 B
+    expect(game.tray.selectedSlot).toBe(slotB);
+    expect(game.tray.slot(game.tray.selectedSlot)!.colorIdx).toBe(holeB);
+  });
+
+  it('DEC-2 路径 B 黄金连招：取回露洞底色已在托盘 ⇒ 收尾瞬间软预选该色', () => {
+    const h = mkHarness('wxgame.beads.test.flow05-golden');
+    const game = h.game;
+    fillBoardInPlace(game);
+    game.grid.setBead(0, 0, 3);
+    const holeColor = game.grid.cell(0, 0)!.colorIdx; // 露洞前读底色（在位 = 底色即珠色）
+    expect(game.giveTrayBead(holeColor)).toBeGreaterThanOrEqual(0); // 托盘已持 C_hole
+    expect(game.selectBoardBead(0, 0)).toBe(true);
+    expect(game.retrieveSelectedGroup()).toBe(true); // 收齐 ⇒ 清锚挂 path B
+    expect(game.tray.selectedSlot).toBe(-1);
+    h.advance(SMART_SELECT_DELAY_MS / 1000 + 0.05);
+    expect(game.tray.selectedSlot, '黄金连招应软预选 C_hole 组首槽').toBeGreaterThanOrEqual(0);
+    expect(game.tray.slot(game.tray.selectedSlot)!.colorIdx).toBe(holeColor);
+  });
+
+  it('DEC-2 树③：落子后托盘全空且全盘仅剩一色错位 ⇒ 软抬起该组', () => {
+    const h = mkHarness('wxgame.beads.test.flow05-last');
+    const game = h.game;
+    fillBoardInPlace(game);
+    // 唯一空格：(1,1) 错置再取回 ⇒ 露洞底色 H；取回入槽的杂色珠直接清掉（noAssemble 守恒关）。
+    game.grid.setBead(1, 1, 4);
+    expect(game.retrieveBead(1, 1)).toBe(true);
+    const holeColor = game.grid.cell(1, 1)!.colorIdx;
+    game.tray.clearSlots(game.snapshot.traySlots.map((_, i) => i).filter((i) => game.tray.slot(i)!.state !== 'free'));
+    // 唯一错位珠：(0,0) 置非底色珠 3。
+    expect(game.grid.cell(0, 0)!.colorIdx).not.toBe(3); // 夹具自证
+    game.grid.setBead(0, 0, 3);
+    const slot = game.giveTrayBead(holeColor);
+    expect(game.selectTraySlot(slot)).toBe(true);
+    const pHole = gridPoint(game, 1, 1);
+    game.tapDesign(pHole.x, pHole.y); // 落子 ⇒ 托盘全空 + 清锚挂起
+    expect(game.tray.selectedSlot).toBe(-1);
+    h.advance(SMART_SELECT_DELAY_MS / 1000 + 0.25); // 光带让位延后重试也须覆盖
+    expect(game.boardSelected, '树③应软抬起最后 1 组').not.toBeNull();
+    expect(game.boardSelected!.row).toBe(0); // (0,0) 色 3 组头
+  });
+
+  it('DEC-2 设置关 ⇒ 清空锚后不软预选（toggle-smart-select 生效面）', () => {
+    const h = mkHarness('wxgame.beads.test.flow05-off');
+    const game = h.game;
+    expect(game.smartSelect, '默认开').toBe(true);
+    game.applySettingsAction('toggle-smart-select');
+    expect(game.smartSelect).toBe(false);
+    fillBoardInPlace(game);
+    game.grid.setBead(0, 0, 3);
+    game.grid.setBead(1, 1, 4);
+    expect(game.retrieveBead(0, 0)).toBe(true);
+    expect(game.retrieveBead(1, 1)).toBe(true);
+    const holeA = game.grid.cell(0, 0)!.colorIdx;
+    const holeB = game.grid.cell(1, 1)!.colorIdx;
+    const slotB = game.giveTrayBead(holeB);
+    const slotA = game.giveTrayBead(holeA);
+    expect(game.selectTraySlot(slotA)).toBe(true);
+    const pHoleA = gridPoint(game, 0, 0);
+    game.tapDesign(pHoleA.x, pHoleA.y);
+    h.advance(SMART_SELECT_DELAY_MS / 1000 + 0.05);
+    expect(game.tray.selectedSlot, '关后不得软预选').toBe(-1);
+    expect(game.boardSelected).toBeNull();
+    void slotB;
   });
 });

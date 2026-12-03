@@ -288,6 +288,8 @@ export class BeadsShell implements Game {
         // `[WXG-T-445]` Debug 触点探针（缺省无 ⇒ 渲染层零指令）。
         tapTrace: undefined as { x: number; y: number; label: string } | undefined,
         ghostSymbol: false,
+        // [WXG-T-1151 DEC-2] 智能续选回显（默认开；运行期由 _metaViewData 从 getter 刷）。
+        smartSelect: true,
         sfxMuted: false,
         // `[WXG-T-470/471/472]` 批 1 派生投影字段（初始化占位，_metaViewData 运行期赋值）。
         totalStars: 0,
@@ -1830,6 +1832,8 @@ export class BeadsShell implements Game {
         v.tapTrace = this.play.debugGuides ? this._tapTrace : undefined;
         // [WXG-T-434] E4 幽灵符号开关回显（暂停面板行5 与盘面渲染共读同一 getter）。
         v.ghostSymbol = this.play.ghostSymbol;
+        // [WXG-T-1151 DEC-2] 智能续选开关回显（设置弹窗行共读同一 getter）。
+        v.smartSelect = this.play.smartSelect;
         // EP11-S5 行4 两钮回显（与暂停面板共读同一对 getter ⇒ 两入口恒一致）。
         v.beadStyle = this.play.beadStyle;
         v.beadSize = this.play.beadSize;

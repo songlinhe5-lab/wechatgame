@@ -248,6 +248,14 @@ export class FeedbackFx {
     return this._groupLandFx !== null || this._hasFlyingFlights();
   }
 
+  /**
+   * `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 单色齐备光带是否在臂/在播（让位门只读口）：
+   * 光带期间**禁止软预选**（计划 §3.2-1 禁用门；声光引爆帧优先，⛔ 不得被续选闪切打断）。
+   */
+  get colorWavePending(): boolean {
+    return this._colorWavePendingIdx !== 0;
+  }
+
   /** 通关庆祝波浪起播（非 D1 路径）；有末珠在飞时先挂起。 */
   startWave(): void {
     this._wavePending = true;
