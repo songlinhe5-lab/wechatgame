@@ -35,6 +35,7 @@ import type { BeadsGame } from '../src/game/beads-game.js';
 import {
   IDENTITY_CAMERA,
   type BoardCamera,
+  BOARD_TAP_MOVE_THRESHOLD,
   CAMERA_ZOOM_MIN,
   CAMERA_ZOOM_MAX,
   BEAD_PITCH,
@@ -54,6 +55,7 @@ import {
 } from '../src/config/tuning.js';
 import { countEmptyColorRun } from '../src/systems/placement.js';
 import { STAGE_PATTERN_POOL } from '../src/config/levels.js';
+import { pausePanelLayout, rectContains } from '../src/systems/pause-panel.js';
 
 const cam = (): BoardCamera => ({ zoom: 1, offsetX: 0, offsetY: 0 });
 
@@ -619,6 +621,464 @@ describe('[WXG-T-1148] applyPinch 中点焦点（计划 §3.1「双指缩放严�
     applyPinch(s0, c2, g2, cols, rows);
     applyPinch({ ...s0, x2: mid.x + 100 }, c2, g2, cols, rows);
     expect(Math.abs(frac(c2).fx - before.fx), '盘心锚必漂（⛔ 对照腿假绿）').toBeGreaterThan(0.2);
+  });
+});
+
+// ─────────── [WXG-T-1155 · TODO-UX-01] 焦点平移补偿 / 极值夹取 / 退指对称 / 相位（纯测试补强） ───────────
+// 判据纪律：几何一律从 `gridLayoutFor` 取数（K-085）；集成腿全走 `gframe` 真输入链（K-038）；
+// 上下限一律 `CAMERA_ZOOM_MIN` / `CAMERA_ZOOM_MAX` 符号（⛔ 字面量）。⛔ 不改生产代码。
+
+describe('[WXG-T-1155] applyPinch 中点平移补偿与退化输入', () => {
+  const cols = 16;
+  const rows = 16;
+  // 盘 16×16 起始 zoom 0.8，中点取带心偏右下（A 组全程不触夹，见各例数值腿）。
+  const m0 = { x: DESIGN_W / 2 + 90, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - 60 };
+  /** 中点下方的内容分数格坐标（`[WXG-T-1148]` 段 `frac` 同式，K-085）。 */
+  const fracAt = (c: BoardCamera, mid: { x: number; y: number }) => {
+    const L = gridLayoutFor(cols, rows, c);
+    return { fx: (mid.x - L.left) / L.pitch, fy: (L.top - mid.y) / L.pitch };
+  };
+  const spread = (mid: { x: number; y: number }, half: number): PinchInput =>
+    two(mid.x - half, mid.y, mid.x + half, mid.y);
+
+  it('A1 纯平移：间距不变、中点 Δ=(+40,−30) ⇒ zoom 不变、offset 恰变 Δ', () => {
+    const c = cam();
+    c.zoom = 0.8;
+    const g = createGesture();
+    applyPinch(spread(m0, 50), c, g, cols, rows, m0.x, m0.y); // 锚帧（dist=100）
+    const o0 = { ...c };
+    const m1 = { x: m0.x + 40, y: m0.y - 30 };
+    expect(applyPinch(spread(m1, 50), c, g, cols, rows, m1.x, m1.y)).toBe(true);
+    expect(c.zoom).toBe(o0.zoom); // r = 1 ⇒ 零缩放
+    expect(c.offsetX - o0.offsetX).toBeCloseTo(40, 9);
+    expect(c.offsetY - o0.offsetY).toBeCloseTo(-30, 9);
+  });
+
+  it('A2 平移+缩放同帧：本帧前 M0 下方的内容，本帧后出现在 M1 下方（分数格保位）', () => {
+    const c = cam();
+    c.zoom = 0.8;
+    const g = createGesture();
+    applyPinch(spread(m0, 50), c, g, cols, rows, m0.x, m0.y);
+    const before = fracAt(c, m0);
+    const m1 = { x: m0.x + 60, y: m0.y + 25 };
+    applyPinch(spread(m1, 62.5), c, g, cols, rows, m1.x, m1.y); // dist 100→125 ⇒ ×1.25
+    expect(c.zoom).toBeCloseTo(0.8 * 1.25, 6);
+    const after = fracAt(c, m1);
+    expect(after.fx, 'M0 下内容列位 ⇒ 出现在 M1 下').toBeCloseTo(before.fx, 6);
+    expect(after.fy, 'M0 下内容行位 ⇒ 出现在 M1 下').toBeCloseTo(before.fy, 6);
+  });
+
+  it('A3 多帧连续（≥8 帧斜线 + 先放后缩回锚距）：每帧保位、回锚距 zoom 回 zoom0、无累计漂移', () => {
+    const c = cam();
+    c.zoom = 0.8;
+    const g = createGesture();
+    applyPinch(spread(m0, 50), c, g, cols, rows, m0.x, m0.y);
+    const o0 = { ...c };
+    const steps = 8;
+    const total = { x: 30, y: 20 }; // 斜线总位移（末帧 mid = m0 + total）
+    let prev = { mid: { ...m0 }, frac: fracAt(c, m0) };
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      const mid = { x: m0.x + total.x * t, y: m0.y + total.y * t };
+      // 前半放大到 ×1.5，后半缩回 ×1.0（末帧 dist = 锚距）。
+      const ratio = i <= steps / 2 ? 1 + 0.5 * (i / (steps / 2)) : 1.5 - 0.5 * ((i - steps / 2) / (steps / 2));
+      applyPinch(spread(mid, 50 * ratio), c, g, cols, rows, mid.x, mid.y);
+      const now = fracAt(c, mid);
+      expect(now.fx, `第 ${i} 帧列保位`).toBeCloseTo(prev.frac.fx, 6);
+      expect(now.fy, `第 ${i} 帧行保位`).toBeCloseTo(prev.frac.fy, 6);
+      prev = { mid, frac: now };
+    }
+    expect(c.zoom, '回到锚定间距 ⇒ zoom 回 zoom0').toBeCloseTo(0.8, 9);
+    // 无累计漂移：zoom 回卷后 offset = 初始 + ΣΔ。
+    expect(c.offsetX - o0.offsetX, '列向无累计漂移').toBeCloseTo(total.x, 6);
+    expect(c.offsetY - o0.offsetY, '行向无累计漂移').toBeCloseTo(total.y, 6);
+  });
+
+  it('A4 锚后零距离帧：该帧零改动无 NaN；次帧恢复间距仍按原 pinchDist0，平移补齐两帧累计 Δ', () => {
+    const c = cam();
+    c.zoom = 0.8;
+    const g = createGesture();
+    applyPinch(spread(m0, 50), c, g, cols, rows, m0.x, m0.y);
+    const anchored = { ...c };
+    const dist0 = g.pinchDist0;
+    expect(dist0).toBeCloseTo(100, 9);
+    const mA = { x: m0.x + 25, y: m0.y + 10 };
+    applyPinch(two(mA.x, mA.y, mA.x, mA.y), c, g, cols, rows, mA.x, mA.y); // dist = 0
+    expect(c.zoom).toBe(anchored.zoom);
+    expect(c.offsetX).toBe(anchored.offsetX);
+    expect(c.offsetY).toBe(anchored.offsetY);
+    expect(Number.isFinite(c.offsetX) && Number.isFinite(c.offsetY) && Number.isFinite(c.zoom)).toBe(true);
+    const mB = { x: m0.x + 40, y: m0.y + 18 };
+    applyPinch(spread(mB, 50), c, g, cols, rows, mB.x, mB.y);
+    expect(g.pinchDist0, '比例基线仍是原锚距').toBeCloseTo(dist0, 9);
+    expect(c.zoom).toBeCloseTo(0.8, 6); // dist 回 100 ⇒ r = 1
+    expect(c.offsetX - anchored.offsetX, '平移补齐两帧累计 Δ').toBeCloseTo(mB.x - m0.x, 6);
+    expect(c.offsetY - anchored.offsetY, '平移补齐两帧累计 Δ').toBeCloseTo(mB.y - m0.y, 6);
+  });
+
+  it('A5 零距离锚定：首帧双指重合 ⇒ pinchDist0=0、返回 true、相机不变；次帧 dist>0 成新锚且零跳（钉住现行为）', () => {
+    const c = cam();
+    c.zoom = 0.8;
+    const g = createGesture();
+    const before = { ...c };
+    expect(applyPinch(two(m0.x, m0.y, m0.x, m0.y), c, g, cols, rows, m0.x, m0.y)).toBe(true);
+    expect(g.pinchDist0).toBe(0); // 重合帧锚距 = 0 ⇒ 不构成有效基线
+    expect(g.zoom0).toBe(0.8);
+    expect(c.zoom).toBe(before.zoom);
+    expect(c.offsetX).toBe(before.offsetX);
+    expect(c.offsetY).toBe(before.offsetY);
+    const m1 = { x: m0.x + 10, y: m0.y - 5 };
+    expect(applyPinch(spread(m1, 50), c, g, cols, rows, m1.x, m1.y)).toBe(true);
+    expect(g.pinchDist0, '次帧成为新锚').toBeCloseTo(100, 9);
+    expect(c.zoom, '锚帧零跳').toBe(before.zoom);
+    expect(c.offsetX).toBe(before.offsetX);
+    expect(c.offsetY).toBe(before.offsetY);
+  });
+
+  it('A6 极小非零锚距（现行为钉住，Q1 裁定 2026-12-03）：锚距 0.5→100 ⇒ zoom 夹到 CAMERA_ZOOM_MAX、offset 有限且 ≥4 格可见', () => {
+    const c = cam();
+    c.zoom = 0.8;
+    const g = createGesture();
+    applyPinch(two(m0.x - 0.25, m0.y, m0.x + 0.25, m0.y), c, g, cols, rows, m0.x, m0.y); // 锚距 0.5
+    expect(g.pinchDist0).toBeCloseTo(0.5, 9);
+    applyPinch(spread(m0, 50), c, g, cols, rows, m0.x, m0.y); // ×200 ⇒ 越上钳
+    expect(c.zoom, '无 eps 守卫：直接夹到上限（现行为钉住）').toBe(CAMERA_ZOOM_MAX);
+    expect(Number.isFinite(c.offsetX) && Number.isFinite(c.offsetY)).toBe(true);
+    const L = gridLayoutFor(cols, rows, c);
+    const right = L.left + cols * L.pitch - BEAD_GAP * c.zoom;
+    const visW = Math.min(right, DESIGN_W) - Math.max(L.left, 0);
+    const visH = Math.min(L.top, liveDesignHeight()) - Math.max(L.bottom, 0);
+    expect(visW / L.pitch).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    expect(visH / L.pitch).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+  });
+});
+
+describe('[WXG-T-1155] 焦点捏合 × 绝对档极值 × 4 格夹取', () => {
+  /** 屏幕内可见格数（`[WXG-T-1100]` 同法，K-085：一律从 `gridLayoutFor` 取数）。 */
+  const visCells = (c: BoardCamera, cols: number, rows: number) => {
+    const L = gridLayoutFor(cols, rows, c);
+    const right = L.left + cols * L.pitch - BEAD_GAP * c.zoom;
+    return {
+      w: (Math.min(right, DESIGN_W) - Math.max(L.left, 0)) / L.pitch,
+      h: (Math.min(L.top, liveDesignHeight()) - Math.max(L.bottom, 0)) / L.pitch,
+    };
+  };
+  const clampMid = { x: DESIGN_W / 2 + 80, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 + 40 };
+  const spreadAt = (mid: { x: number; y: number }, half: number): PinchInput =>
+    two(mid.x - half, mid.y, mid.x + half, mid.y);
+
+  it('B1 触上限：焦点放大越过 CAMERA_ZOOM_MAX 钉格；继续张开且中点不动 ⇒ zoom/offset 逐位不变（r=1 无漂移）', () => {
+    const cols = 16;
+    const rows = 16;
+    const c = cam();
+    const g = createGesture();
+    applyPinch(spreadAt(clampMid, 50), c, g, cols, rows, clampMid.x, clampMid.y);
+    applyPinch(spreadAt(clampMid, 5000), c, g, cols, rows, clampMid.x, clampMid.y); // ×100 ⇒ 越上钳
+    expect(c.zoom).toBe(CAMERA_ZOOM_MAX);
+    const frozen = { ...c };
+    applyPinch(spreadAt(clampMid, 9000), c, g, cols, rows, clampMid.x, clampMid.y);
+    expect(c.zoom).toBe(frozen.zoom);
+    expect(c.offsetX).toBe(frozen.offsetX);
+    expect(c.offsetY).toBe(frozen.offsetY);
+  });
+
+  it('B2 触下限：焦点缩小越过 CAMERA_ZOOM_MIN 钉格；继续捏合逐位不变', () => {
+    const cols = 16;
+    const rows = 16;
+    const c = cam();
+    const g = createGesture();
+    applyPinch(spreadAt(clampMid, 50), c, g, cols, rows, clampMid.x, clampMid.y);
+    applyPinch(spreadAt(clampMid, 0.00005), c, g, cols, rows, clampMid.x, clampMid.y); // 1e-4/100 ⇒ 越下钳
+    expect(c.zoom).toBe(CAMERA_ZOOM_MIN);
+    const frozen = { ...c };
+    applyPinch(spreadAt(clampMid, 0.000005), c, g, cols, rows, clampMid.x, clampMid.y);
+    expect(c.zoom).toBe(frozen.zoom);
+    expect(c.offsetX).toBe(frozen.offsetX);
+    expect(c.offsetY).toBe(frozen.offsetY);
+  });
+
+  it('B3 小盘（SC×SR）：中点在盘外远角，放大到 MAX / 缩到 MIN ⇒ 每帧 ≥4 格可见、再 clamp 逐位幂等', () => {
+    const mid = { x: DESIGN_W + 160, y: liveDesignHeight() + 160 };
+    for (const [half2, expectZoom] of [
+      [5000, CAMERA_ZOOM_MAX],
+      [0.00005, CAMERA_ZOOM_MIN],
+    ] as const) {
+      const c = cam();
+      const g = createGesture();
+      applyPinch(spreadAt(mid, 50), c, g, SC, SR, mid.x, mid.y);
+      applyPinch(spreadAt(mid, half2), c, g, SC, SR, mid.x, mid.y);
+      expect(c.zoom, `越界腿钉到 ${expectZoom}`).toBe(expectZoom);
+      const v = visCells(c, SC, SR);
+      expect(v.w, '可见列格数 ≥ MIN_VISIBLE_CELLS').toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+      expect(v.h, '可见行格数 ≥ MIN_VISIBLE_CELLS').toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+      const copy = { ...c };
+      clampCamera(copy, SC, SR);
+      expect(copy, 'clampCamera 幂等').toEqual(c);
+    }
+  });
+
+  it('B4 大盘（48×48）：中点贴屏边放大到 MAX、缩到 MIN、再拖到夹取生效 ⇒ ≥4 格且夹取帧恰 ≈ MIN_VISIBLE_CELLS、幂等', () => {
+    const cols = 48;
+    const rows = 48;
+    const mid = { x: DESIGN_W - 1, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 };
+    const c = cam();
+    const g = createGesture();
+    applyPinch(spreadAt(mid, 50), c, g, cols, rows, mid.x, mid.y);
+    applyPinch(spreadAt(mid, 5000), c, g, cols, rows, mid.x, mid.y); // → MAX
+    expect(c.zoom).toBe(CAMERA_ZOOM_MAX);
+    let v = visCells(c, cols, rows);
+    expect(v.w).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    expect(v.h).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    applyPinch(spreadAt(mid, 1), c, g, cols, rows, mid.x, mid.y); // → MIN
+    expect(c.zoom).toBe(CAMERA_ZOOM_MIN);
+    v = visCells(c, cols, rows);
+    expect(v.w).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    expect(v.h).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    // 低倍下中点沿屏边继续平移 ⇒ 夹取生效帧贴边一侧可见 = 恰 4 格（焦点不保位被允许，clamp 优先）。
+    for (let i = 1; i <= 4; i++) {
+      const m = { x: mid.x + 60 * i, y: mid.y };
+      applyPinch(spreadAt(m, 1), c, g, cols, rows, m.x, m.y);
+      v = visCells(c, cols, rows);
+      expect(v.w, `第 ${i} 帧仍 ≥4 格`).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+      expect(v.h).toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    }
+    expect(v.w, '夹取生效帧贴边一侧可见 ≈ MIN_VISIBLE_CELLS').toBeCloseTo(MIN_VISIBLE_CELLS, 6);
+    const copy = { ...c };
+    clampCamera(copy, cols, rows);
+    expect(copy, 'clampCamera 幂等').toEqual(c);
+  });
+
+  it('B5 先拖到边缘再焦点放大：applyPan(1e4,1e4) 停边后带中点放大到 MAX ⇒ 可见格数仍 ≥4（WXG-T-1100 对称腿）', () => {
+    const cols = 13;
+    const rows = 12;
+    const c = cam();
+    applyPan(1e4, 1e4, c, cols, rows); // 停在拖动允许的边缘（恰好 4 格）
+    const mid = { x: DESIGN_W / 2 + 120, y: (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 + 80 };
+    const g = createGesture();
+    applyPinch(spreadAt(mid, 50), c, g, cols, rows, mid.x, mid.y);
+    applyPinch(spreadAt(mid, 5000), c, g, cols, rows, mid.x, mid.y);
+    expect(c.zoom).toBe(CAMERA_ZOOM_MAX);
+    const v = visCells(c, cols, rows);
+    expect(v.w, 'X 向 ≥ MIN_VISIBLE_CELLS').toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+    expect(v.h, 'Y 向 ≥ MIN_VISIBLE_CELLS').toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
+  });
+});
+
+describe('[WXG-T-1155] 退单指对称分支与多轮重锚（真输入链）', () => {
+  const t1155h = (key: string): Harness =>
+    createBeadsHarness({ noAssemble: true, levels: [bigTestLevel()], saveKey: `wxgame.beads.test.${key}` });
+  const bandMid = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+  /** 控制器只读面（state / glideSpeed / pinchDist0 同宿主 `_board`，私有读取判例）。 */
+  const ctrlOf = (game: BeadsGame): { state: string; glideSpeed: number; pinchDist0: number } =>
+    (game as unknown as { _board: { state: string; glideSpeed: number; pinchDist0: number } })._board;
+  /** 进 pinching 的标准起手：owner 落带内 → 次指落下（落指点在 PUZZLE_BAND 带内 ⇒ 走 pressBoard）。 */
+  const enterPinching = (h: Harness, p1: { x: number; y: number }, p2: { x: number; y: number }): void => {
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'down' }]);
+    gframe(h, [{ id: 2, x: p2.x, y: p2.y, phase: 'down' }]);
+  };
+
+  it('C1 次指先抬（加强）：退指帧 camera 逐位等于上一帧、pinchDist0=0、state=panning', () => {
+    const h = t1155h('t1155-c1');
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, bandMid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, bandMid);
+    const gl = ctrlOf(h.game);
+    enterPinching(h, p1, p2);
+    expect(gl.state).toBe('pinching');
+    gframe(h, [{ id: 2, x: p2.x + 40, y: p2.y, phase: 'move' }]); // 张开 ⇒ zoom 必动
+    const before = { ...cameraOf(h.game) };
+    expect(before.zoom, '前置：本帧确实缩放过（⛔ 零跳断言空转）').not.toBe(1);
+    gframe(h, [{ id: 2, x: p2.x + 40, y: p2.y, phase: 'up' }]);
+    expect(cameraOf(h.game), '退指帧零跳').toEqual(before);
+    expect(gl.pinchDist0, '退指即清锚').toBe(0);
+    expect(gl.state).toBe('panning');
+  });
+
+  it('C2 主指先抬：⇒ idle、零派发；id=2 独走 ≥3 帧 camera 逐位不变（owner 不迁移）；id=2 抬后仍 idle 无 gliding', () => {
+    const h = t1155h('t1155-c2');
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, bandMid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, bandMid);
+    const gl = ctrlOf(h.game);
+    const ev0 = h.count('board:selected');
+    enterPinching(h, p1, p2);
+    gframe(h, [{ id: 2, x: p2.x + 40, y: p2.y, phase: 'move' }]);
+    const frozen = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'up' }]); // 主指先抬
+    expect(gl.state, 'owner 抬 ⇒ idle（次指不接管）').toBe('idle');
+    expect(h.count('board:selected')).toBe(ev0);
+    for (let i = 1; i <= 3; i++) {
+      gframe(h, [{ id: 2, x: p2.x + 40 + i * 30, y: p2.y, phase: 'move' }]);
+      expect(cameraOf(h.game), `id=2 独走第 ${i} 帧零改动`).toEqual(frozen);
+      expect(gl.state).toBe('idle');
+    }
+    gframe(h, [{ id: 2, x: p2.x + 130, y: p2.y, phase: 'up' }]);
+    expect(gl.state).toBe('idle');
+    expect(gl.glideSpeed, '无假惯性').toBe(0);
+    expect(h.count('board:selected')).toBe(ev0);
+  });
+
+  it('C3 主指先抬后再落新指：id=3 成 owner 进 pendingTap；次帧（次指仍在场）进 pinching、锚帧 zoom 零跳', () => {
+    const h = t1155h('t1155-c3');
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, bandMid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, bandMid);
+    const p3 = gscreen(h, DESIGN_W / 2 - 20, bandMid + 30);
+    const gl = ctrlOf(h.game);
+    enterPinching(h, p1, p2);
+    gframe(h, [{ id: 2, x: p2.x + 40, y: p2.y, phase: 'move' }]);
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'up' }]);
+    expect(gl.state).toBe('idle');
+    const frozen = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 3, x: p3.x, y: p3.y, phase: 'down' }]);
+    expect(gl.state, 'id=3 接管 owner ⇒ pendingTap').toBe('pendingTap');
+    gframe(h, []); // 次指（id=2）仍在场
+    expect(gl.state).toBe('pinching');
+    expect(cameraOf(h.game), '重锚帧零跳').toEqual(frozen);
+  });
+
+  it('C4 多轮重锚：panning→pinching→panning→pinching→panning 两轮，锚/退帧零跳、第二轮比例相对第二轮锚、全程零派发、末次慢速抬手不进 gliding', () => {
+    const h = t1155h('t1155-c4');
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, bandMid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, bandMid);
+    const gl = ctrlOf(h.game);
+    const ev0 = h.count('board:selected');
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'down' }]);
+    gframe(h, [{ id: 1, x: p1.x + 20, y: p1.y, phase: 'move' }]);
+    expect(gl.state).toBe('panning');
+    // 第一轮捏合
+    const pre1 = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 2, x: p2.x, y: p2.y, phase: 'down' }]);
+    expect(gl.state).toBe('pinching');
+    expect(cameraOf(h.game), '锚帧 1 零跳').toEqual(pre1);
+    gframe(h, [{ id: 2, x: p2.x + 30, y: p2.y, phase: 'move' }]);
+    const mid1 = { ...cameraOf(h.game) };
+    expect(mid1.zoom, '第一轮缩放生效').not.toBe(pre1.zoom);
+    gframe(h, [{ id: 2, x: p2.x + 30, y: p2.y, phase: 'up' }]);
+    expect(cameraOf(h.game), '退指帧 1 零跳').toEqual(mid1);
+    expect(gl.state).toBe('panning');
+    // 第二轮捏合（重锚）
+    const pre2 = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 2, x: p2.x, y: p2.y, phase: 'down' }]);
+    expect(gl.state).toBe('pinching');
+    expect(cameraOf(h.game), '锚帧 2 零跳').toEqual(pre2);
+    // 第二轮比例：相对**第二轮锚定时的 zoom**（owner 在 p1.x+20 ⇒ dist0 = 100）。
+    const d0 = Math.abs(p2.x - (p1.x + 20));
+    const d1 = d0 + 20;
+    const expected = pre2.zoom * (d1 / d0);
+    expect(expected, '前置：不触上限').toBeLessThan(CAMERA_ZOOM_MAX);
+    gframe(h, [{ id: 2, x: p2.x + 20, y: p2.y, phase: 'move' }]);
+    expect(cameraOf(h.game).zoom, '第二轮 zoom = zoom0₂ × dist/dist0₂').toBeCloseTo(expected, 6);
+    const mid2 = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 2, x: p2.x + 20, y: p2.y, phase: 'up' }]);
+    expect(cameraOf(h.game), '退指帧 2 零跳').toEqual(mid2);
+    expect(gl.state).toBe('panning');
+    // 末次慢速抬手（无位移样本）⇒ 不进 gliding。
+    gframe(h, [{ id: 1, x: p1.x + 20, y: p1.y, phase: 'up' }]);
+    expect(gl.state, '末次慢速抬手不进 gliding').toBe('idle');
+    expect(gl.glideSpeed).toBe(0);
+    expect(h.count('board:selected'), '全程零派发').toBe(ev0);
+  });
+
+  it('C5 次指落下次帧即抬：1 帧 pinching（锚帧零跳）→ 次帧抬 ⇒ panning；owner 抬手零派发', () => {
+    const h = t1155h('t1155-c5');
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, bandMid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, bandMid);
+    const gl = ctrlOf(h.game);
+    const ev0 = h.count('board:selected');
+    enterPinching(h, p1, p2);
+    expect(gl.state).toBe('pinching');
+    const anchored = { ...cameraOf(h.game) };
+    expect(anchored.zoom, '锚帧零跳（恒等档）').toBe(1);
+    gframe(h, [{ id: 2, x: p2.x, y: p2.y, phase: 'up' }]);
+    expect(gl.state).toBe('panning');
+    expect(cameraOf(h.game)).toEqual(anchored);
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'up' }]);
+    expect(h.count('board:selected'), 'owner 抬手零派发').toBe(ev0);
+    expect(gl.state).toBe('idle');
+  });
+
+  it('C6 次指同帧落下并抬起（现行为钉住，Q3 裁定 2026-12-03）：isDown2=false、state 保持 pendingTap、camera 不变；owner 原地抬手提交 1 次 tap（对照腿事件增量一致）', () => {
+    const h = t1155h('t1155-c6');
+    const p1 = gscreen(h, DESIGN_W / 2 - 60, bandMid);
+    const p2 = gscreen(h, DESIGN_W / 2 + 60, bandMid);
+    const gl = ctrlOf(h.game);
+    const ev0 = h.count('board:selected');
+    const taps0 = h.game.tapsThisLevel;
+    const cam0 = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'down' }]);
+    gframe(h, [
+      { id: 2, x: p2.x, y: p2.y, phase: 'down' },
+      { id: 2, x: p2.x, y: p2.y, phase: 'up' },
+    ]);
+    expect(h.services.input.snapshot.isDown2, '同帧 down+up ⇒ 快照看不到次指').toBe(false);
+    expect(gl.state, '仍 pendingTap（⛔ 不回 pinching）').toBe('pendingTap');
+    expect(cameraOf(h.game)).toEqual(cam0);
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'up' }]);
+    expect(h.game.tapsThisLevel, 'owner 原地抬手提交 1 次 tap（现行为钉住）').toBe(taps0 + 1);
+    const selDelta = h.count('board:selected') - ev0;
+    // 对照腿：同夹具同点单指 tap（⛔ 依赖格内具体珠色，只比事件增量）。
+    const h2 = t1155h('t1155-c6-ref');
+    const ev0b = h2.count('board:selected');
+    const taps0b = h2.game.tapsThisLevel;
+    gframe(h2, [{ id: 1, x: p1.x, y: p1.y, phase: 'down' }]);
+    gframe(h2, [{ id: 1, x: p1.x, y: p1.y, phase: 'up' }]);
+    expect(h2.game.tapsThisLevel - taps0b, '对照腿同样提交 1 次 tap').toBe(1);
+    expect(h2.count('board:selected') - ev0b, '两腿 board:selected 增量一致').toBe(selDelta);
+  });
+});
+
+describe('[WXG-T-1155] 非 PLAYING 相位（D3 因 Q2 裁定为 bug 移出本单）', () => {
+  const t1155h = (key: string): Harness =>
+    createBeadsHarness({ noAssemble: true, levels: [bigTestLevel()], saveKey: `wxgame.beads.test.${key}` });
+  const bandMid = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+  const ctrlOf = (game: BeadsGame): { state: string; glideSpeed: number } =>
+    (game as unknown as { _board: { state: string; glideSpeed: number } })._board;
+
+  it('D1 onPause 后双指 down/move：state=idle、camera 逐位不变', () => {
+    const h = t1155h('t1155-d1');
+    const gl = ctrlOf(h.game);
+    h.game.onPause();
+    expect(h.game.phase).toBe('paused');
+    // 落点取暂停面板盘左外（盘板 x∈[95,655]）⇒ 必不落在任何面板按钮上（防误点「继续」）。
+    const mid = { x: 40, y: bandMid };
+    for (const b of pausePanelLayout('normal').buttons) {
+      expect(rectContains(b.rect, mid.x, mid.y), `落点须避开面板按钮 ${b.id}`).toBe(false);
+    }
+    const p1 = gscreen(h, mid.x, mid.y);
+    const p2 = gscreen(h, mid.x + 80, mid.y);
+    const cam0 = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 1, x: p1.x, y: p1.y, phase: 'down' }]);
+    expect(gl.state, '非 PLAYING 起手不进 pendingTap').toBe('idle');
+    gframe(h, [{ id: 2, x: p2.x, y: p2.y, phase: 'down' }]);
+    gframe(h, [
+      { id: 1, x: p1.x + 30, y: p1.y, phase: 'move' },
+      { id: 2, x: p2.x + 30, y: p2.y, phase: 'move' },
+    ]);
+    expect(gl.state).toBe('idle');
+    expect(cameraOf(h.game), '非 PLAYING 双指全程相机零改动').toEqual(cam0);
+  });
+
+  it('D2 PLAYING 中拖动、切 PAUSED 后原地抬手：零派发、不进 gliding、camera 逐位不变（step 非 PLAYING 清速）', () => {
+    const h = t1155h('t1155-d2');
+    const gl = ctrlOf(h.game);
+    const ev0 = h.count('board:selected');
+    const p = gscreen(h, DESIGN_W / 2, bandMid);
+    // 既有 flingRight 是 [WXG-T-1148] 段局部函数 ⇒ 本段另写同节奏腿（每帧 +40 屏幕 px × 4 帧）。
+    expect(40, '前置：节奏越 tap 阈 ⇒ 进 panning').toBeGreaterThan(BOARD_TAP_MOVE_THRESHOLD);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    let x = p.x;
+    for (let i = 0; i < 4; i++) {
+      x += 40;
+      gframe(h, [{ id: 1, x, y: p.y, phase: 'move' }]);
+    }
+    expect(gl.state).toBe('panning');
+    h.game.onPause();
+    expect(h.game.phase).toBe('paused');
+    const camPaused = { ...cameraOf(h.game) };
+    gframe(h, [{ id: 1, x, y: p.y, phase: 'up' }]); // 不移动直接抬手
+    gframe(h, []);
+    gframe(h, []);
+    expect(h.count('board:selected'), '抬手零派发').toBe(ev0);
+    expect(gl.state, 'endGesture 可能瞬时置 gliding，但 step 非 PLAYING 清速 ⇒ 后续帧不在 gliding').not.toBe('gliding');
+    expect(cameraOf(h.game), '暂停期相机逐位不变').toEqual(camPaused);
   });
 });
 
