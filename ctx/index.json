@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "fa5eb003dda64b8f69c34c759ac12672f1edcbf9aea8d2f8b115f4032a0bd899",
+      "sha256": "77fd7108a976a7d9262903d8e3e7fea93a7ee60bfaad744322be7a7bb6365f9f",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 478002 14571 normal",
+          "summary": "1 production/TASKS-DETAIL.md 478079 14571 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "4dd77cbd61054ee5a5b58356bd7061ecfc9518eca658fd582fb2f4d7f9728b91",
+      "sha256": "a3e0a50ae17644523296635b814d2c7ce087045bca103f8303d0a5cd19fd59d9",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 455 行 / 140516 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 455 行 / 140532 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14571 行 / 478002 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14571 行 / 478079 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -97990,9 +97990,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 478002,
+      "tokens": 478079,
       "lines": 14571,
-      "sha256": "1f8c02429ab9c54369ece4e2cab113832a2794701105dc9b7a923a00f8067378",
+      "sha256": "c080830d0166b6a913f30e5b99bcf6540bf38ade1dd2cc8e5a0819d13b897d2a",
       "tier": "normal",
       "sections": [
         {
@@ -98000,7 +98000,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14572,
-          "tokens": 477986,
+          "tokens": 478062,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117313,7 +117313,7 @@
           "level": 2,
           "startLine": 14554,
           "endLine": 14572,
-          "tokens": 791,
+          "tokens": 868,
           "summary": "TODO-UX-01 · 相机焦点捏合与退单指单测交接包",
           "keywords": [
             "WXG",
@@ -117324,9 +117324,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 140516,
+      "tokens": 140532,
       "lines": 455,
-      "sha256": "412caffee208b70889cfb63eaf94bff8a87f99fa4f99ffb310ec5d41c79a97d7",
+      "sha256": "f6290cff87c3d19a6af5c918b25c91b84047e1f3d35dfbd0af556010e275fb40",
       "tier": "hot",
       "sections": [
         {
@@ -117334,7 +117334,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 456,
-          "tokens": 140508,
+          "tokens": 140524,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -137970,9 +137970,9 @@
     },
     {
       "path": "production/specs/beads-ux-01-camera-tests/checklist.md",
-      "tokens": 919,
+      "tokens": 927,
       "lines": 38,
-      "sha256": "40dd50b2fabbc49ca0ee5471cbf6c5b7e267e340426e2ed26611b4f6ec75e42e",
+      "sha256": "09166ef3a98fff573e2fcff54f21e8402e7f38fd1813eda05b5e2e34e553a194",
       "tier": "normal",
       "sections": [
         {
@@ -137980,7 +137980,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 39,
-          "tokens": 892,
+          "tokens": 899,
           "summary": "关联：production/specs/beads-ux-01-camera-tests/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -137996,7 +137996,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 182,
+          "tokens": 189,
           "summary": "[ ] git diff --name-only ab73a016..HEAD 与工作树改动只含 games/beads",
           "keywords": [
             "git",
@@ -138029,7 +138029,7 @@
           "startLine": 19,
           "endLine": 29,
           "tokens": 229,
-          "summary": "[ ] spec §6 A1–A5、B1–B5、C1–C6、D1–D2 逐条有对应 it，标题含场景编号",
+          "summary": "[ ] spec §6 A1–A6、B1–B5、C1–C6、D1–D2 逐条有对应 it，标题含场景编号",
           "keywords": [
             "§6",
             "spec",
@@ -138073,17 +138073,17 @@
     },
     {
       "path": "production/specs/beads-ux-01-camera-tests/spec.md",
-      "tokens": 3056,
-      "lines": 96,
-      "sha256": "c1433c8d9b9456fa2a90ba5b42058cf2caa5eb5fab2e9e1fc3e946089d5f63a9",
+      "tokens": 3308,
+      "lines": 105,
+      "sha256": "fa5ef50081fca34c37bc2ae20f64424e6c148c9b13b5b27db53f4f592271fea7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§TODO-UX-01 相机双指焦点缩放与退单指状态切换全覆盖单测 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 97,
-          "tokens": 3030,
+          "endLine": 106,
+          "tokens": 3282,
           "summary": "Feature: beads-ux-01-camera-tests",
           "keywords": [
             "TODO",
@@ -138197,8 +138197,8 @@
           "level": 2,
           "startLine": 52,
           "endLine": 58,
-          "tokens": 158,
-          "summary": "❌ 修改 applyPinch / boardHeld / input-manager 任何行为（含 §7 疑点的修复；",
+          "tokens": 149,
+          "summary": "❌ 修改 applyPinch / boardHeld / input-manager 任何行为（含 §7 Q2 的修复",
           "keywords": [
             "§7",
             "Out",
@@ -138212,8 +138212,8 @@
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
           "startLine": 59,
-          "endLine": 89,
-          "tokens": 1313,
+          "endLine": 90,
+          "tokens": 1473,
           "summary": "已覆盖（⛔ 不重复造）：applyPinch 单指/锚帧零跳/比例/绝对档夹取/次指抬清锚；[WXG-T-1100] 拖",
           "keywords": [
             "WHEN",
@@ -138227,8 +138227,8 @@
           "anchor": "§A 组 · 双指中点同步平移（纯函数，盘 16×16 起 zoom 0.8，未触夹）",
           "level": 3,
           "startLine": 63,
-          "endLine": 69,
-          "tokens": 296,
+          "endLine": 70,
+          "tokens": 378,
           "summary": "A1 纯平移：WHEN 锚定后双指间距不变、中点移动 Δ=(+40, −30) THEN zoom 不变，offset ",
           "keywords": [
             "zoom",
@@ -138242,8 +138242,8 @@
         {
           "anchor": "§B 组 · 极值叠加 4 格夹取（纯函数）",
           "level": 3,
-          "startLine": 70,
-          "endLine": 76,
+          "startLine": 71,
+          "endLine": 77,
           "tokens": 295,
           "summary": "B1 触上限：WHEN 焦点放大越过 CAMERA_ZOOM_MAX THEN zoom === CAMERA_ZOOM",
           "keywords": [
@@ -138258,9 +138258,9 @@
         {
           "anchor": "§C 组 · 退单指与多轮重锚（真输入链 `gframe`，`bigTestLevel()` 22×17）",
           "level": 3,
-          "startLine": 77,
-          "endLine": 84,
-          "tokens": 382,
+          "startLine": 78,
+          "endLine": 85,
+          "tokens": 438,
           "summary": "C1 次指先抬（加强）：WHEN pinching 中 id=2 抬起 THEN 退指帧 camera 与上一帧逐位相等",
           "keywords": [
             "gframe",
@@ -138274,9 +138274,9 @@
         {
           "anchor": "§D 组 · 非 PLAYING 相位",
           "level": 3,
-          "startLine": 85,
-          "endLine": 89,
-          "tokens": 138,
+          "startLine": 86,
+          "endLine": 90,
+          "tokens": 161,
           "summary": "D1 非 PLAYING 起手：WHEN onPause() 后双指 down/move THEN state === ",
           "keywords": [
             "PLAYING",
@@ -138288,28 +138288,26 @@
           ]
         },
         {
-          "anchor": "§7 预期行为 vs 疑点（⏸ 待用户裁定；裁定前执行端不得为其写断言，也不得改源码）",
+          "anchor": "§7 预期行为 vs 疑点（✅ 用户 2026-12-03 已裁定）",
           "level": 2,
-          "startLine": 90,
-          "endLine": 97,
-          "tokens": 347,
-          "summary": "Q1 锚定帧双指距离极小但非零（如 0.5 px） applyPinch 无 eps 下限：下一帧 zoom0·dist",
+          "startLine": 91,
+          "endLine": 106,
+          "tokens": 465,
+          "summary": "Q1 接受现状（真机两指难以贴得这么近） 新增 A6 钉住现行为",
           "keywords": [
-            "applyPinch",
-            "eps",
-            "zoom0",
-            "dist",
             "预期行为",
-            "疑点"
+            "疑点",
+            "用户",
+            "已裁定"
           ]
         }
       ]
     },
     {
       "path": "production/specs/beads-ux-01-camera-tests/tasks.md",
-      "tokens": 1972,
+      "tokens": 2068,
       "lines": 60,
-      "sha256": "06582b45f9d293607a7d0380f30586d5c07fbaf193fc7bcfe3b0cae41de52245",
+      "sha256": "e282260d8dd8e9a5638b4d4b640c7be49bf7f10b1eda286278610e99bd0eab0a",
       "tier": "normal",
       "sections": [
         {
@@ -138317,7 +138315,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 61,
-          "tokens": 1946,
+          "tokens": 2042,
           "summary": "关联 Spec：production/specs/beads-ux-01-camera-tests/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -138333,7 +138331,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 401,
+          "tokens": 416,
           "summary": "",
           "keywords": [
             "Trae",
@@ -138349,7 +138347,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 47,
-          "tokens": 1305,
+          "tokens": 1386,
           "summary": "[ ] Task 1: 纯函数矩阵（applyPinch 焦点平移补偿 + 极值 + 4 格夹取 + 零距离）",
           "keywords": [
             "Tasks",

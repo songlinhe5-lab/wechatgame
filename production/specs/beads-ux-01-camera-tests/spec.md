@@ -51,7 +51,7 @@
 
 ## 5. Out of Scope（明确不做）
 
-- ❌ 修改 `applyPinch` / `boardHeld` / `input-manager` 任何行为（含 §7 疑点的修复；疑点裁定为 bug 后另开 WXG 单）
+- ❌ 修改 `applyPinch` / `boardHeld` / `input-manager` 任何行为（含 §7 Q2 的修复，另开 WXG 单）
 - ❌ `TODO-UX-02`（惯性衰减、`BrakeSwallow`、`< 22dp` 放行、全景 ↔ 返回记忆栈；含 P1-7 “手动放大作废全景记忆”分支）
 - ❌ `TODO-UX-03`（大盘逐帧耗时/零 GC 基线）与 `TODO-UX-04`（真机压测）
 - ❌ 修正 `board-camera-controller.ts` 中 `_glideVx/_glideVy` 注释“y 向下正”的措辞（注释与实现不一致，但不影响行为）
@@ -66,6 +66,7 @@
 - **A3 多帧连续**：WHEN 连续 ≥8 帧中点沿斜线移动、间距先放大后缩回锚定值 THEN 每帧都满足 A2 不变式；回到锚定间距时 `zoom` 回到 `zoom0`；全程无累计漂移。
 - **A4 锚后零距离帧**：WHEN 已锚定后某帧双指重合（`dist = 0`）且中点移动 THEN 该帧 `zoom/offset` 不变、无 `NaN`；下一帧恢复间距时比例仍按原 `pinchDist0`，平移补齐两帧累计 Δ。
 - **A5 零距离锚定**：WHEN 第二指落下首帧双指重合 THEN `pinchDist0 = 0`、返回 `true`、`zoom/offset` 不变；下一帧 `dist > 0` 成为新锚且零跳（钉住现行为）。
+- **A6 极小非零锚距（Q1 裁定：接受现状并钉住）**：WHEN 锚定帧双指距离 0.5、下一帧距离 100 THEN `zoom === CAMERA_ZOOM_MAX`、`offset` 有限且满足 4 格可见；测试标题注明“现行为钉住（用户 2026-12-03 裁定 Q1）”。
 
 ### B 组 · 极值叠加 4 格夹取（纯函数）
 - **B1 触上限**：WHEN 焦点放大越过 `CAMERA_ZOOM_MAX` THEN `zoom === CAMERA_ZOOM_MAX`；继续张开且中点不动 ⇒ `zoom` 与 `offset` 逐位不变（`r = 1` 无漂移）。
@@ -80,14 +81,22 @@
 - **C3 主指先抬后再落新指**：WHEN C2 中 id=2 未抬、id=3 落下 THEN id=3 成为 owner 进 `pendingTap`；下一帧（次指仍在场）进 `pinching`，锚帧 `zoom` 零跳。
 - **C4 多轮重锚**：WHEN `panning → pinching → panning → pinching → panning`（≥2 轮）THEN 每次进 pinching 的锚帧与每次退指帧 `camera` 零跳；第二轮缩放比例相对**第二轮锚定时的 zoom**；全程 `board:selected` 零增量；末次慢速抬手不进 `gliding`。
 - **C5 次指落下次帧即抬**：WHEN id=2 落下（1 帧 pinching，锚帧零跳）后下一帧抬起 THEN 进 `panning`；owner 抬手零派发。
-- **C6 次指同帧落下并抬起**：WHEN 同一固定步内 id=2 down+up THEN 快照 `isDown2 = false`，`state` 保持 `pendingTap`，`camera` 不变（owner 抬手是否提交 tap 见 §7 Q3，未裁定前不断言）。
+- **C6 次指同帧落下并抬起（Q3 裁定：接受现状并钉住）**：WHEN 同一固定步内 id=2 down+up THEN 快照 `isDown2 = false`，`state` 保持 `pendingTap`，`camera` 不变；owner 随后原地抬手**提交 1 次 tap**——判据用对照腿：另起同夹具 harness 在同一点做单指 tap，两边 `board:selected` 等事件计数增量一致（⛔ 依赖格内具体珠色）。
 
 ### D 组 · 非 PLAYING 相位
 - **D1 非 PLAYING 起手**：WHEN `onPause()` 后双指 down/move THEN `state === 'idle'`、`camera` 逐位不变。
 - **D2 PLAYING 中拖动、切 PAUSED 后原地抬手**：WHEN 快速拖动中 `onPause()`，随后不再移动直接抬手 THEN 零 `board:selected`；后续帧 `state` 不为 `gliding` 且 `camera` 逐位不变（`step` 非 PLAYING 清速）。
-- **D3 进行中手势跨相位继续移动**：⏸ 见 §7 Q2，未裁定前执行端**不实现**。
+- **D3 进行中手势跨相位继续移动**：❌ 本单不实现。Q2 已裁定为 bug（期望非 PLAYING 冻结相机），修复与对应测试归另开的 WXG 单。
 
-## 7. 预期行为 vs 疑点（⏸ 待用户裁定；裁定前执行端不得为其写断言，也不得改源码）
+## 7. 预期行为 vs 疑点（✅ 用户 2026-12-03 已裁定）
+
+| # | 裁定 | 本单处理 |
+|---|---|---|
+| Q1 | 接受现状（真机两指难以贴得这么近） | 新增 A6 钉住现行为 |
+| Q2 | 算 bug：非 PLAYING 应冻结相机 | 本单不测、不修；D3 移出，另开 WXG 单修 `boardHeld` 相位门并补测试 |
+| Q3 | 接受现状（框架采样粒度） | C6 补断言 owner 抬手提交 1 次 tap |
+
+侦察原始记录：
 
 | # | 场景 | 现行为（侦察取证） | 疑点 |
 |---|---|---|---|

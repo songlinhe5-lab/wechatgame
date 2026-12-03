@@ -9,16 +9,16 @@
 1. 完整阅读 `production/specs/beads-ux-01-camera-tests/spec.md`、`tasks.md`、`checklist.md`，以及 Spec 列出的权威来源与 `K-085` / `K-038` / `K-089` / `K-036` 教训。
 2. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
 3. 白名单只有 `games/beads/tests/board-camera.test.ts`（只追加新 describe 段）与本目录 `tasks.md` / `checklist.md`；⛔ 改任何 `src/` 生产代码、其他测试文件、`.scene/.prefab/.meta`、`systems-index.md §3`；⛔ 删改或放宽既有断言；⛔ `Math.random()`。工作区里 `games/beads/package.json` 的未提交改动不属于本单，⛔ 不得 add。
-4. `spec.md §7` 的 Q1/Q2/Q3 与 §6 D3 为「待用户裁定」：未在本文件看到裁定结论前，不为其写断言、不改源码；若新用例暴露其他疑似生产 bug，立即停下回报，⛔ 顺手修。
+4. `spec.md §7` 三项疑点已由用户 2026-12-03 裁定：Q1、Q3 接受现状（分别由 A6、C6 钉住现行为）；Q2 算 bug，另开单修，本单 §6 D3 不实现、不改源码。若新用例暴露其他疑似生产 bug，立即停下回报，⛔ 顺手修。
 5. 按依赖顺序完成 Task 1 → 2 → 3，每项跑通验证命令再勾选 `[x]`；收尾运行 `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、定向 vitest 与 `pnpm run verify`，更新 `checklist.md` 并输出工具调用清单。
 ```
 
 ## Tasks
 
 - [ ] Task 1: 纯函数矩阵（`applyPinch` 焦点平移补偿 + 极值 + 4 格夹取 + 零距离）
-  - [ ] SubTask 1.1: A 组（spec §6 A1–A5）
+  - [ ] SubTask 1.1: A 组（spec §6 A1–A6）
     - **目标文件**：`games/beads/tests/board-camera.test.ts`（新增 `describe('[WXG-T-1155] applyPinch 中点平移补偿与退化输入', …)`，放在既有 `[WXG-T-1148] applyPinch 中点焦点` 段之后）
-    - **具体改法**：盘 16×16、起始 `zoom = 0.8`；用 `two()` 构造双指，每帧传 `midDesignX/Y`。保位判据复用 `[WXG-T-1148]` 段的 `frac` 写法：`fx = (mid.x − L.left) / L.pitch`、`fy = (L.top − mid.y) / L.pitch`，`L = gridLayoutFor(cols, rows, c)`（K-085，⛔ 手推屏幕式）。A2/A3 断言“上一帧 M0 下方的 `(fx, fy)` 本帧出现在 M1 下方”；A3 用 `for` 循环 ≥8 帧；A4/A5 额外断言 `Number.isFinite` 与 `g.pinchDist0` 取值。
+    - **具体改法**：盘 16×16、起始 `zoom = 0.8`；用 `two()` 构造双指，每帧传 `midDesignX/Y`。保位判据复用 `[WXG-T-1148]` 段的 `frac` 写法：`fx = (mid.x − L.left) / L.pitch`、`fy = (L.top − mid.y) / L.pitch`，`L = gridLayoutFor(cols, rows, c)`（K-085，⛔ 手推屏幕式）。A2/A3 断言“上一帧 M0 下方的 `(fx, fy)` 本帧出现在 M1 下方”；A3 用 `for` 循环 ≥8 帧；A4/A5 额外断言 `Number.isFinite` 与 `g.pinchDist0` 取值；A6 锚距 0.5 → 100，断言 `zoom === CAMERA_ZOOM_MAX` 且 4 格可见，标题注明“现行为钉住（Q1 裁定）”。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts -t "WXG-T-1155"`
   - [ ] SubTask 1.2: B 组（spec §6 B1–B5）
     - **目标文件**：同上（新增 `describe('[WXG-T-1155] 焦点捏合 × 绝对档极值 × 4 格夹取', …)`）
@@ -28,9 +28,9 @@
 - [ ] Task 2: 真输入链集成（退单指对称分支 + 多轮重锚 + 非 PLAYING）
   - [ ] SubTask 2.1: C 组（spec §6 C1–C6）
     - **目标文件**：同上（新增 `describe('[WXG-T-1155] 退单指对称分支与多轮重锚（真输入链）', …)`）
-    - **具体改法**：`createBeadsHarness({ noAssemble: true, levels: [bigTestLevel()], saveKey: 'wxgame.beads.test.t1155-…' })`；输入只走 `gframe` + `gscreen`（K-038，⛔ 直接调 `boardHeld`）。逐帧快照 `{ ...cameraOf(h.game) }` 做“零跳”逐位比较；`pinchDist0` 经 `(h.game as unknown as { _board: { pinchDist0: number } })._board` 读取；派发计数用 `h.count('board:selected')`。落指点放在 `PUZZLE_BAND` 带内，确保走 `pressBoard`。C4 断言第二轮 `zoom ≈ zoomAtAnchor2 × dist/dist0_2`（未触上限时）。C6 只断言 `state` 与 `camera`，⛔ 断言 owner 抬手是否提交（Q3 待裁定）。
+    - **具体改法**：`createBeadsHarness({ noAssemble: true, levels: [bigTestLevel()], saveKey: 'wxgame.beads.test.t1155-…' })`；输入只走 `gframe` + `gscreen`（K-038，⛔ 直接调 `boardHeld`）。逐帧快照 `{ ...cameraOf(h.game) }` 做“零跳”逐位比较；`pinchDist0` 经 `(h.game as unknown as { _board: { pinchDist0: number } })._board` 读取；派发计数用 `h.count('board:selected')`。落指点放在 `PUZZLE_BAND` 带内，确保走 `pressBoard`。C4 断言第二轮 `zoom ≈ zoomAtAnchor2 × dist/dist0_2`（未触上限时）。C6 断言 `state` 与 `camera` 后，owner 原地抬手应提交 1 次 tap：另起同夹具 harness 在同一点做单指 tap 作对照，两边事件计数增量一致（Q3 裁定钉住现行为）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts -t "WXG-T-1155"`
-  - [ ] SubTask 2.2: D 组（spec §6 D1–D2；D3 跳过）
+  - [ ] SubTask 2.2: D 组（spec §6 D1–D2；D3 因 Q2 裁定为 bug 移出本单）
     - **目标文件**：同上（并入 2.1 的 describe 或单独 `describe('[WXG-T-1155] 非 PLAYING 相位', …)`）
     - **具体改法**：`h.game.onPause()` 后 `expect(h.game.phase).toBe('paused')` 前置；D1 的落指点须避开 `pausePanelLayout('normal').buttons` 的矩形（防误点“继续”）。D2 在 PLAYING 中按既有 `flingRight` 的节奏（每帧 +40 screen px × 4 帧；该函数是既有 describe 的局部函数，⛔ 搬动它，在新段内另写）拖动但不抬手 → `onPause()` → 不移动直接抬手 → 再推 2 帧，断言零派发、`state !== 'gliding'`、`camera` 逐位不变。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts -t "WXG-T-1155"`

@@ -6,7 +6,7 @@
 - [ ] `git diff --name-only ab73a016..HEAD` 与工作树改动只含 `games/beads/tests/board-camera.test.ts` 与本目录 `tasks.md` / `checklist.md`（无夹带 `games/beads/package.json` 等并发未提交改动）
 - [ ] `games/beads/src/**`、`packages/framework/src/**`、其他测试文件零改动
 - [ ] `board-camera.test.ts` 只追加 `[WXG-T-1155]` 段；既有 `describe` / `it` / 断言零删除、零放宽（K-036）
-- [ ] 未为 `spec.md §7` Q1/Q2/Q3 与 §6 D3 写断言（除非本目录 `tasks.md` 已记录用户裁定）
+- [ ] 按 `spec.md §7` 裁定：A6（Q1）与 C6 tap 提交（Q3）已钉住现行为；未为 Q2 / D3 写断言、未改 `boardHeld`
 - [ ] 未触碰 `spec.md §5` Out of Scope（UX-02~04、生产代码修复、注释措辞）
 
 ## 2. 工程红线（L1–L5 与微信小游戏性能）
@@ -17,7 +17,7 @@
 - [ ] 数据驱动：`CAMERA_ZOOM_MIN` / `CAMERA_ZOOM_MAX` / `MIN_VISIBLE_CELLS` / `BOARD_TAP_MOVE_THRESHOLD` / `BEAD_PITCH` / `DESIGN_W` / `PUZZLE_BAND` 全部 import，无冻结值字面量（K-089）
 
 ## 3. 测试覆盖与自动化门禁
-- [ ] spec §6 A1–A5、B1–B5、C1–C6、D1–D2 逐条有对应 `it`，标题含场景编号
+- [ ] spec §6 A1–A6、B1–B5、C1–C6、D1–D2 逐条有对应 `it`，标题含场景编号
 - [ ] 几何判据全部从 `gridLayoutFor` 取数（K-085）；集成腿全部经 `gframe` 真输入链（K-038）
 - [ ] 能红自证（tasks 3.1）三处变红已记录、且已还原（K-089）
 - [ ] `pnpm --filter @wxgame/beads exec vitest run tests/board-camera.test.ts` 全绿，无 `skip` / `only` / `todo` 遗留
