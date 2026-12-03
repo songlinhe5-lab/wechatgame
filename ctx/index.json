@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "44b805e634655b1a44a0fae3a7f4aa1bde613d6dc1ae2a09c86e0a44b3bc123a",
+      "sha256": "fa5eb003dda64b8f69c34c759ac12672f1edcbf9aea8d2f8b115f4032a0bd899",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 477208 14552 normal",
+          "summary": "1 production/TASKS-DETAIL.md 478002 14571 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "95870ea00794a6a8ff106d85f759cf090ab90301da1bd396b320a9d83fbcb6cd",
+      "sha256": "4dd77cbd61054ee5a5b58356bd7061ecfc9518eca658fd582fb2f4d7f9728b91",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 454 行 / 140278 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 455 行 / 140516 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+455 · §待排（backlog，无号，立项时领取…=425+31",
+          "summary": "§WXG 任务台账（SSOT）=1+456 · §待排（backlog，无号，立项时领取…=426+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14552 行 / 477208 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14571 行 / 478002 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14553 · §WXG-T-1143=14333+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14572 · §WXG-T-1144=14345+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97990,17 +97990,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 477208,
-      "lines": 14552,
-      "sha256": "0997deb2c15937f92c234f64d8bac9f730f1d477775e9c0deec4edcf2d3c73fa",
+      "tokens": 478002,
+      "lines": 14571,
+      "sha256": "1f8c02429ab9c54369ece4e2cab113832a2794701105dc9b7a923a00f8067378",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14553,
-          "tokens": 477191,
+          "endLine": 14572,
+          "tokens": 477986,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117307,22 +117307,34 @@
             "WXG",
             "FLOW"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1155",
+          "level": 2,
+          "startLine": 14554,
+          "endLine": 14572,
+          "tokens": 791,
+          "summary": "TODO-UX-01 · 相机焦点捏合与退单指单测交接包",
+          "keywords": [
+            "WXG",
+            "TODO"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 140278,
-      "lines": 454,
-      "sha256": "a82dae8f00409febaffbd82e3399dfea310cc2457075d18019a58fc34da01207",
+      "tokens": 140516,
+      "lines": 455,
+      "sha256": "412caffee208b70889cfb63eaf94bff8a87f99fa4f99ffb310ec5d41c79a97d7",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 455,
-          "tokens": 140270,
+          "endLine": 456,
+          "tokens": 140508,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117335,8 +117347,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 425,
-          "endLine": 455,
+          "startLine": 426,
+          "endLine": 456,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -137944,6 +137956,428 @@
           "startLine": 83,
           "endLine": 86,
           "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-01-camera-tests/checklist.md",
+      "tokens": 919,
+      "lines": 38,
+      "sha256": "40dd50b2fabbc49ca0ee5471cbf6c5b7e267e340426e2ed26611b4f6ec75e42e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-UX-01 相机双指焦点缩放与退单指状态切换全覆盖单测",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 39,
+          "tokens": 892,
+          "summary": "关联：production/specs/beads-ux-01-camera-tests/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "production",
+            "specs",
+            "beads",
+            "camera"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 182,
+          "summary": "[ ] git diff --name-only ab73a016..HEAD 与工作树改动只含 games/beads",
+          "keywords": [
+            "git",
+            "diff",
+            "name",
+            "only",
+            "ab73a016",
+            "HEAD"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 193,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 29,
+          "tokens": 229,
+          "summary": "[ ] spec §6 A1–A5、B1–B5、C1–C6、D1–D2 逐条有对应 it，标题含场景编号",
+          "keywords": [
+            "§6",
+            "spec",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 33,
+          "tokens": 52,
+          "summary": "[ ] 不适用：未改 packages/framework/src/ 与 games/*/src/，无需 framewo",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "games",
+            "framewo",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 124,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-01-camera-tests/spec.md",
+      "tokens": 3056,
+      "lines": 96,
+      "sha256": "c1433c8d9b9456fa2a90ba5b42058cf2caa5eb5fab2e9e1fc3e946089d5f63a9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-UX-01 相机双指焦点缩放与退单指状态切换全覆盖单测 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 97,
+          "tokens": 3030,
+          "summary": "Feature: beads-ux-01-camera-tests",
+          "keywords": [
+            "TODO",
+            "Spec",
+            "Feature",
+            "beads",
+            "camera",
+            "tests"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 21,
+          "tokens": 136,
+          "summary": "WXG-T-1148（TODO-FLOW-03）落地了相机 6 态状态机与双指焦点缩放，WXG-T-1154（P1-7）",
+          "keywords": [
+            "Why",
+            "WXG",
+            "TODO",
+            "FLOW"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 25,
+          "tokens": 90,
+          "summary": "games/beads/tests/board-camera.test.ts：新增 describe('[WXG-T-1",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "tests",
+            "board"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 35,
+          "tokens": 312,
+          "summary": "被测符号（只读，不改签名）：",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 51,
+          "tokens": 226,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 40,
+          "tokens": 2,
+          "summary": "无",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 76,
+          "summary": "games/beads/tests/board-camera.test.ts（只追加新 describe 段；⛔ 删除或",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "board",
+            "camera",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 131,
+          "summary": "⛔ games/beads/src/ 与 packages/framework/src/ 全部生产代码（含发现疑点时“顺",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "packages",
+            "framework",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 58,
+          "tokens": 158,
+          "summary": "❌ 修改 applyPinch / boardHeld / input-manager 任何行为（含 §7 疑点的修复；",
+          "keywords": [
+            "§7",
+            "Out",
+            "Scope",
+            "applyPinch",
+            "boardHeld",
+            "input"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 89,
+          "tokens": 1313,
+          "summary": "已覆盖（⛔ 不重复造）：applyPinch 单指/锚帧零跳/比例/绝对档夹取/次指抬清锚；[WXG-T-1100] 拖",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "applyPinch",
+            "WXG",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§A 组 · 双指中点同步平移（纯函数，盘 16×16 起 zoom 0.8，未触夹）",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 69,
+          "tokens": 296,
+          "summary": "A1 纯平移：WHEN 锚定后双指间距不变、中点移动 Δ=(+40, −30) THEN zoom 不变，offset ",
+          "keywords": [
+            "zoom",
+            "WHEN",
+            "THEN",
+            "offset",
+            "双指中点同步",
+            "平移"
+          ]
+        },
+        {
+          "anchor": "§B 组 · 极值叠加 4 格夹取（纯函数）",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 76,
+          "tokens": 295,
+          "summary": "B1 触上限：WHEN 焦点放大越过 CAMERA_ZOOM_MAX THEN zoom === CAMERA_ZOOM",
+          "keywords": [
+            "WHEN",
+            "CAMERA_ZOOM_MAX",
+            "THEN",
+            "zoom",
+            "CAMERA_ZOOM",
+            "极值叠加"
+          ]
+        },
+        {
+          "anchor": "§C 组 · 退单指与多轮重锚（真输入链 `gframe`，`bigTestLevel()` 22×17）",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 84,
+          "tokens": 382,
+          "summary": "C1 次指先抬（加强）：WHEN pinching 中 id=2 抬起 THEN 退指帧 camera 与上一帧逐位相等",
+          "keywords": [
+            "gframe",
+            "bigTestLevel()",
+            "bigTestLevel",
+            "WHEN",
+            "pinching",
+            "THEN"
+          ]
+        },
+        {
+          "anchor": "§D 组 · 非 PLAYING 相位",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 89,
+          "tokens": 138,
+          "summary": "D1 非 PLAYING 起手：WHEN onPause() 后双指 down/move THEN state === ",
+          "keywords": [
+            "PLAYING",
+            "WHEN",
+            "onPause",
+            "down",
+            "move",
+            "THEN"
+          ]
+        },
+        {
+          "anchor": "§7 预期行为 vs 疑点（⏸ 待用户裁定；裁定前执行端不得为其写断言，也不得改源码）",
+          "level": 2,
+          "startLine": 90,
+          "endLine": 97,
+          "tokens": 347,
+          "summary": "Q1 锚定帧双指距离极小但非零（如 0.5 px） applyPinch 无 eps 下限：下一帧 zoom0·dist",
+          "keywords": [
+            "applyPinch",
+            "eps",
+            "zoom0",
+            "dist",
+            "预期行为",
+            "疑点"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-01-camera-tests/tasks.md",
+      "tokens": 1972,
+      "lines": 60,
+      "sha256": "06582b45f9d293607a7d0380f30586d5c07fbaf193fc7bcfe3b0cae41de52245",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-UX-01 相机双指焦点缩放与退单指状态切换全覆盖单测",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 61,
+          "tokens": 1946,
+          "summary": "关联 Spec：production/specs/beads-ux-01-camera-tests/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 401,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 47,
+          "tokens": 1305,
+          "summary": "[ ] Task 1: 纯函数矩阵（applyPinch 焦点平移补偿 + 极值 + 4 格夹取 + 零距离）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "applyPinch"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 52,
+          "tokens": 71,
+          "summary": "Task 2 depends on Task 1（复用 Task 1 中可能抽出的本段局部 helper，如 visib",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends",
+            "helper",
+            "visib"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 61,
+          "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

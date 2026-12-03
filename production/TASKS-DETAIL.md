@@ -14550,3 +14550,22 @@ tick 18.1  引 3.5  空 16.4 ms
 **⚠ 白名单缺口披露（待盲审裁定）**：`games/beads/tests/effects-dispatch.test.ts` 不在 spec §4，但 §6 Scenario 5 直接推翻其 K-106「帧 0 即 light」旧口径，已做最小修改（帧 0 断言改零抢跑 + 推进至触底帧断言 light 仍派生——两阶段更强），checklist §1 已附注。
 
 **状态**：✅ **完成（2026-12-03，Neon 独立零信任盲审 PASS 收口）** — 目标提交 `0baed7cb7db78991d4a9444c560f4a02a6972006` 零 `[P0]`、零 `[P1]`，6×P0 + 11×P1 全部清零，Track A（`TODO-FLOW-01 ~ 06`）全量闭环；`games/beads/tests/effects-dispatch.test.ts` 白名单缺口因 `spec.md §6 Scenario 5` 明确推翻第 0 帧震动旧断言且已做最小两阶段改法并透明披露，裁定备案放行。门禁实证：`packages/framework` vitest **67 文件 / 699 passed**、`games/beads` vitest **150 文件 / 2055 passed / 0 failed / 7 skipped**（含 `flow-audit-regressions.test.ts` 24/24、`ui-golden.test.ts` 13/13 逐字节零漂移）、`games/breakout` vitest **12 文件 / 239 passed**、`node --test` 12/12 passed；`check:contracts` PASS（7 锁文件 / 116 冻结符号 / `ADR-0042`）、`typecheck`、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、`harness:build`、`harness:smoke`、`mask:diff`、`check:board-seam`、`check:links`、`check:tasks` 全绿；`pnpm run verify` 26 项全执行 **23 PASS / 3 FAIL**（3 FAIL 均属仓内既有无关基线：`check:es5spread` 2 处、`selftest:fast` 17 个 Cocos 扩展 README、`check:assets` 4 个孤儿 `ui_menu_arrow_*`，零新增 FAIL）；`kb:sync` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（活跃条目 236）。非阻断 P2 观察（1 条）：`games/beads/src/game/beads-game/board-camera-controller.ts:445-457` 中 `applyPinch` 在清除 `_memoryActive = false` 前已先调用 `_changed()`（内含 `refreshNavigation()`），渲染帧由 `snapshot-projection.ts:274` 逐帧重刷自愈且双指捏合中不可点胶囊，非阻断备案；`WXG-T-1146 ~ WXG-T-1149` 独立回溯盲审缺陷已随本单统一收口。
+
+## WXG-T-1155
+
+**TODO-UX-01 · 相机焦点捏合与退单指单测交接包**
+
+**触发（用户原话）**：「请严格按仓库规划 SOP（`my-skills/wxgame-handoff-plan/SKILL.md`）规划 **`TODO-UX-01`**，生成跨 IDE 交接三件套」；规模 = 轻量单域（纯测试补强），不拉九阶段。
+
+**交接包**：`production/specs/beads-ux-01-camera-tests/{spec,tasks,checklist}.md`；Base Commit `ab73a016401731355584a52ca51bf0231cfabf14`；白名单仅 `games/beads/tests/board-camera.test.ts`（只追加 `[WXG-T-1155]` 段）与本目录 tasks/checklist。
+
+**侦察结论（已覆盖，⛔ 重复）**：`[WXG-T-1148]` 中点静止单次焦点保位 + 盘心锚对照腿、次指先抬 ⇒ panning 零派发；`applyPinch` 基础腿（单指、锚帧零跳、比例、绝对档夹取、次指抬清锚）；`[WXG-T-1100]` 拖到边缘后无焦点捏小仍 ≥4 格；`S9①`（WXG-T-1154）甩盘 → 捏合 → 退单指 → 全抬零假惯性。
+
+**缺口矩阵（本单新增）**：A 组 中点同步平移（纯平移、平移+缩放同帧、多帧连续、锚后零距离帧、零距离锚定）；B 组 极值 × 4 格夹取（触 MAX/MIN 后无漂移、小盘 6×5 与大盘 48×48 远角/贴边、先拖到边缘再焦点放大、`clampCamera` 幂等）；C 组 退单指对称分支（次指先抬加强零跳、主指先抬 ⇒ idle 且次指不迁移、主指先抬后再落新指、≥2 轮重锚、次指次帧即抬、次指同帧闪按）；D 组 非 PLAYING（暂停后起手零变化、拖动中暂停原地抬手零派发零滑行）。
+
+**疑点（待用户裁定，⛔ 改源码）**：Q1 锚定帧双指距离极小非零时无 eps 守卫，下一帧倍率直接夹到 `CAMERA_ZOOM_MAX`（`board-camera.ts` L198–199）；Q2 `readFrame` 相位无关调用 `boardHeld` 且后者不查 `playing`，PLAYING 中开始的手势跨入 PAUSED/GAME_OVER 后继续移动相机；Q3 次指在同一固定步内落下又抬起时快照不可见，owner 抬手仍提交 tap（与次帧抬起不提交不对称）。另记：控制器 `_glideVx/_glideVy` 注释写「y 向下正」，与设计空间 y 向上的实现不一致，仅措辞问题，列入 Out of Scope。
+
+**教训命中**：K-085（几何从 `gridLayoutFor` 取数）、K-038（集成腿走 `gframe` 真输入链）、K-089（新断言先自证能红）、K-036（不删不放宽既有断言）、K-046（领号防撞：工作树全局最大号 1154 ⇒ 1155）。
+
+**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+
