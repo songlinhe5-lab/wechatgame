@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "371b9bf11ea53cd0cc7db175feb16e8db8666b5300abb9ca432c267e195dbcd3",
+      "sha256": "bdd4aaf49ae83466c37a7f54ac090ee9056197462c05d7cf83743c538bcf1626",
       "tier": "normal",
       "sections": [
         {
@@ -112878,17 +112878,17 @@
     },
     {
       "path": "production/qa/beads/ux03-large-board-perf-baseline.md",
-      "tokens": 1881,
-      "lines": 69,
-      "sha256": "0b5ab4583151a0d784e454c68d3da575f51b6e0b94f2cc35676b08b877ef614f",
+      "tokens": 3082,
+      "lines": 88,
+      "sha256": "350c0ebe9c11d806af11bc6658d5d3560b9d4cac6a4b774f39b9e5d2011b63e7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线与热路径收口对照报告",
           "level": 1,
           "startLine": 1,
-          "endLine": 70,
-          "tokens": 1855,
+          "endLine": 89,
+          "tokens": 3056,
           "summary": "Task ID：WXG-T-1162 ｜ Spec：production/specs/beads-ux-03-rende",
           "keywords": [
             "TODO",
@@ -112902,9 +112902,9 @@
         {
           "anchor": "§1 实验环境（K-193 可复现取证）",
           "level": 2,
-          "startLine": 6,
-          "endLine": 18,
-          "tokens": 243,
+          "startLine": 7,
+          "endLine": 20,
+          "tokens": 402,
           "summary": "Node v22.23.5（--expose-gc --experimental-transform-types --i",
           "keywords": [
             "Node",
@@ -112916,27 +112916,43 @@
           ]
         },
         {
-          "anchor": "§2 优化前 vs 优化后对照（视图层）",
+          "anchor": "§2 优化前 vs 优化后对照（视图层，ms）",
           "level": 2,
-          "startLine": 19,
-          "endLine": 51,
-          "tokens": 811,
-          "summary": "命令分项 total/blit/rect/circle/dimmedBlit 在全部 20 组（4 盘面 × 5 通道）",
+          "startLine": 21,
+          "endLine": 53,
+          "tokens": 1029,
+          "summary": "命令分项 total/blit/rect/circle/dimmedBlit 在全部 20 组 Base/Post 逐字",
           "keywords": [
             "total",
             "blit",
             "rect",
             "circle",
             "dimmedBlit",
-            "优化前"
+            "Base"
           ]
         },
         {
-          "anchor": "§3 三层「零 GC」结论（spec §3.2）",
+          "anchor": "§3 逻辑层实测与每帧堆增量（`--expose-gc`）",
           "level": 2,
-          "startLine": 52,
-          "endLine": 59,
-          "tokens": 348,
+          "startLine": 54,
+          "endLine": 70,
+          "tokens": 584,
+          "summary": "逻辑层（game.update）本单未触碰 systems/projection，Base/Post 同量级，作为对照锚",
+          "keywords": [
+            "--expose-gc",
+            "expose",
+            "game",
+            "update",
+            "systems",
+            "projection"
+          ]
+        },
+        {
+          "anchor": "§4 三层「零 GC」结论（spec §3.2）",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 78,
+          "tokens": 390,
           "summary": "1. 逻辑/快照层：FeedbackFx 9 条飞行定长数组 + projectSnapshot 的 cells/tra",
           "keywords": [
             "§3.2",
@@ -112948,13 +112964,14 @@
           ]
         },
         {
-          "anchor": "§4 零漂移取证",
+          "anchor": "§5 零漂移取证（T-Fix-02/03/04 返工后）",
           "level": 2,
-          "startLine": 60,
-          "endLine": 66,
-          "tokens": 237,
+          "startLine": 79,
+          "endLine": 85,
+          "tokens": 346,
           "summary": "ui-golden.test.ts 13 态金样（夹具 wxg-t-298-ui-golden.json 未重抓、未改）",
           "keywords": [
+            "Fix",
             "golden",
             "test",
             "wxg",
@@ -112963,10 +112980,10 @@
           ]
         },
         {
-          "anchor": "§5 与 TODO-UX-04 的分工界线",
+          "anchor": "§6 与 TODO-UX-04 的分工界线",
           "level": 2,
-          "startLine": 67,
-          "endLine": 70,
+          "startLine": 86,
+          "endLine": 89,
           "tokens": 96,
           "summary": "本报告为纯 Node 逻辑/视图建模层基线（浏览器 harness 同构，不含 GPU 上屏）。真机（iOS/Andro",
           "keywords": [
@@ -123468,7 +123485,7 @@
       "path": "production/specs/beads-ux-03-render-perf-baseline/tasks.md",
       "tokens": 4557,
       "lines": 112,
-      "sha256": "0d459b525d827b869e9ccbc3bd44328b9b8e96994816d99a72cb566b9d164b35",
+      "sha256": "f112029e168b60d1edc33840bbeff116a1573ceab7f1b29fe21485ba8620d2cb",
       "tier": "normal",
       "sections": [
         {

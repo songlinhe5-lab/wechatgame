@@ -76,11 +76,13 @@ function synthLevel(n) {
     };
 }
 const BOARDS = [
-    { id: 'L00016', label: 'L00016 32×32（真关三叶草）', levelIdx: 13, real: true },
-    { id: 'L00029', label: 'L00029 48×48（真关鹿王）', levelIdx: 26, real: true },
+    { id: 'L00016', label: 'L00016 32×32（真关三叶草）', uid: 'L00016', real: true },
+    { id: 'L00029', label: 'L00029 48×48（真关鹿王）', uid: 'L00029', real: true },
     { id: 'SYN-32x32', label: 'SYN-32x32（全满合成）', level: synthLevel(32) },
     { id: 'SYN-48x48', label: 'SYN-48x48（全满合成·48 槽满托）', level: synthLevel(48), fullTray: true },
 ];
+// 真关索引 = 按 uid 查表（T-Fix-01.3：⛔ 硬编码 13/26）。
+for (const b of BOARDS) if (b.real) b.levelIdx = LEVELS.findIndex((l) => l.uid === b.uid);
 const CHANNELS = ['C0', 'C1', 'C2a', 'C2b', 'C3'];
 
 function makeGame(board) {
@@ -115,16 +117,37 @@ function tick(services, game, frames) {
     }
 }
 
-/** 视图夹具注入：冻结快照的通道态（`spec.md §3.3` 通道矩阵）。 */
-function injectChannel(snap, ch) {
+/**
+ * 视图夹具注入：冻结快照的通道态（`spec.md §3.3` 通道矩阵）。
+ *
+ * `[T-Fix-01.1]` 合成盘（`SYN-32x32` / `SYN-48x48`）**所有通道含 C0** 一律预填全部
+ * 非 void/非 locked 格为 filled（错位珠统一口径）⇒ C0 与 C1 盘面珠数完全一致、
+ * C1 相对 C0 的 `rect`/`blit` 增量精确 0（修前 C0 空盘 → C1 突增 +2,304 blit 的失真）。
+ * 真关（`L00016`/`L00029`）保持**真实开局盘面**，C0..C3 完全一致（⛔ 不改写盘面）。
+ *
+ * `[T-Fix-01.2]` `SYN-48x48`（`fullTray`）48 槽全部填为持珠（色 1..6 确定性循环），
+ * C1/C3 另把槽 0 置 `selected` + `liftProgress=1` ⇒ H3 热路径（`trayBeadDraft` /
+ * `trayFilledSocketOpts` / 选中 `shadowAlpha`）与 C3 可直清微光点真实生效。
+ */
+function injectChannel(snap, ch, board) {
     const cells = snap.cells;
-    if (ch !== 'C0') {
-        // 全满盘：非 void 非 locked 的格全部 filled 就位（H1/H2 的最坏负载）。
+    if (!board.real) {
+        // 合成盘全通道满盘（含 C0）。
         for (let k = 0; k < cells.length; k++) {
             const cell = cells[k];
             if (cell.void || cell.state === 'locked') continue;
             cell.state = 'filled';
-            cell.beadColorIdx = cell.colorIdx;
+            cell.beadColorIdx = (cell.colorIdx % 7) + 1; // 错位珠统一口径（C0..C3 相同）
+        }
+    }
+    if (board.fullTray) {
+        for (let k = 0; k < snap.traySlots.length; k++) {
+            snap.traySlots[k].state = 'holding';
+            snap.traySlots[k].colorIdx = (k % 6) + 1;
+        }
+        if (ch === 'C1' || ch === 'C3') {
+            snap.traySlots[0].state = 'selected';
+            snap.liftProgress = 1;
         }
     }
     // 飞行池清零后再按通道写。
@@ -192,23 +215,19 @@ function logicStep(services, game, ch) {
         const fx = game._fx;
         const snap = game.snapshot;
         const trayN = snap.traySlots.length;
-        const want = ch === 'C2b'
-            ? [['t', 16], ['b', 16]]
-            : ch === 'C3' ? [['r', 16], ['t', 8], ['b', 8]] : [['r', 32]];
-        let pushed = 0;
-        for (const [kind, cnt] of want) {
-            for (let i = 0; i < cnt && snap.flightCount < FLIGHT_POOL_MAX; i++) {
-                const g = (pushed * 13) % snap.gridRows;
-                const c2 = (pushed * 17) % snap.gridCols;
-                const ok = kind === 'r'
-                    ? fx.pushBoardToTray(g, c2, pushed % trayN, 1 + (pushed % 6), pushed, 32)
-                    : kind === 't'
-                        ? fx.pushTrayToBoard(pushed % trayN, g, c2, 1 + (pushed % 6), pushed, 32)
-                        : fx.pushBoardToBoard(g, c2, (pushed * 7) % snap.gridRows, (pushed * 3) % snap.gridCols, 1 + (pushed % 6), pushed, 32);
-                if (ok) pushed++;
-                tick(services, game, 0); // 读最新投影
-                break; // 每帧至多补一颗空槽（保持池≈满载且不忙等）
-            }
+        // `[T-Fix-01.3]` 按池空槽**补齐满载**（旧版每帧至多补 1 颗即 `break` + 空 `tick(…, 0)`）。
+        for (let guard = 0; guard < FLIGHT_POOL_MAX * 2 && snap.flightCount < FLIGHT_POOL_MAX; guard++) {
+            const p = snap.flightCount + guard;
+            const g = (p * 13) % snap.gridRows;
+            const c2 = (p * 17) % snap.gridCols;
+            const color = 1 + (p % 6);
+            const mode = ch === 'C2a' ? 'r' : ch === 'C2b' ? (p % 2 === 0 ? 't' : 'b') : ['r', 't', 'b'][p % 3];
+            const ok = mode === 'r'
+                ? fx.pushBoardToTray(g, c2, p % trayN, color, p, 32)
+                : mode === 't'
+                    ? fx.pushTrayToBoard(p % trayN, g, c2, color, p, 32)
+                    : fx.pushBoardToBoard(g, c2, (p * 7) % snap.gridRows, (p * 3) % snap.gridCols, color, p, 32);
+            if (!ok) break;
         }
     }
     tick(services, game, 1);
@@ -251,7 +270,7 @@ function cmdBreakdown(commands) {
 function benchView(board, ch) {
     const { game, services } = makeGame(board);
     const snap = game.snapshot;
-    injectChannel(snap, ch);
+    injectChannel(snap, ch, board);
     setBeadTintRuntime(createWhitelistBeadTintRuntime((id) => id));
     const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     const draw = () => { builder.begin(); drawPlayPage(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, true); return builder.end(); };
@@ -316,11 +335,11 @@ if (AS_JSON) {
     console.log(JSON.stringify({ env, rows }, null, 2));
 } else {
     console.log(`\n环境：node ${env.node} ｜ ${env.platform} ｜ ${env.cpu} ｜ commit ${env.commit} ｜ warmup=${WARMUP} frames=${FRAMES}\n`);
-    console.log('| 盘面 | 通道 | 视图 p50/p95/mean ms | 视图 GC 次/耗时ms | 视图堆 B/帧 | 命令 total/blit/rect/circle/dimmed | 逻辑 p50/p95/mean ms | 逻辑 GC 次 |');
-    console.log('|---|---|---|---|---|---|---|---|');
+    console.log('| 盘面 | 通道 | 视图 p50/p95/mean ms | 视图 GC 次/耗时ms | 视图堆 B/帧 | 命令 total/blit/rect/circle/dimmed | 逻辑 p50/p95/mean ms | 逻辑 GC 次/耗时ms | 逻辑堆 B/帧 |');
+    console.log('|---|---|---|---|---|---|---|---|---|');
     for (const r of rows) {
         const f = (x) => `${x.p50.toFixed(3)}/${x.p95.toFixed(3)}/${x.mean.toFixed(3)}`;
         const c = r.view.cmds;
-        console.log(`| ${r.board} | ${r.ch} | ${f(r.view)} | ${r.view.gcCount}/${r.view.gcMs.toFixed(1)} | ${r.view.heap.toFixed(1)} | ${c.total}/${c.blit}/${c.rect}/${c.circle}/${c.dimmedBlit} | ${f(r.logic)} | ${r.logic.gcCount} |`);
+        console.log(`| ${r.board} | ${r.ch} | ${f(r.view)} | ${r.view.gcCount}/${r.view.gcMs.toFixed(1)} | ${r.view.heap.toFixed(1)} | ${c.total}/${c.blit}/${c.rect}/${c.circle}/${c.dimmedBlit} | ${f(r.logic)} | ${r.logic.gcCount}/${r.logic.gcMs.toFixed(1)} | ${r.logic.heap.toFixed(1)} |`);
     }
 }

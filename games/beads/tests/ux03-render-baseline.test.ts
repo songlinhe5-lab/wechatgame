@@ -1,15 +1,17 @@
 /**
  * `[WXG-T-1162 · TODO-UX-03]` 32×32~48×48 大盘渲染热路径 **常驻确定性守卫**（S1–S6）。
  *
- * 正本 = `production/specs/beads-ux-03-render-perf-baseline/spec.md §6`。
- * 钉死 H1（filled 草稿槽复用）/ H2（落盘飞行包围盒短路）/ H3（托盘 3 草稿槽）三处收口后，
+ * 正本 = `production/specs/beads-ux-03-render-perf-baseline/spec.md §6` +
+ * `tasks.md §Review Fix Queue T-Fix-02/03/04`（盲审 5e33c8b2 返工）。
+ * 钉死 H1（filled 草稿槽复用）/ H2（落盘飞行包围盒短路）/ H3（托盘 3 草稿槽）收口后，
  * 产出命令流与 Base `78c39be1` **逐字节零漂移**，且热路径零 per-cell/per-slot 分配。
  *
  * 纪律：
  *   · ⛔ 不写墙钟毫秒阈值（防 CI 抖动假红，K-193）；耗时基线归 `bench:beads:ux03` + QA 报告。
  *   · ⛔ 不用 `Math.random()`（L4）；所有夹具确定性。
+ *   · `[T-Fix-02]` 等价性一律经**生产 `drawPlayPage` 输出**核验，⛔ 测试内自写算式对拍。
  *   · 金样 13 态 / 封箱 S3 四腿的逐字节零漂移由 `ui-golden.test.ts` / `bead-style-seal.test.ts`
- *     直接承担（S5 只补真关默认帧的 `alpha` 键腿）。
+ *     直接承担。
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type BlitCommand, type DrawCommand, type RenderModel } from '@wxgame/framework';
@@ -23,6 +25,7 @@ import {
     FLIGHT_POOL_MAX,
     FOCUS_DIM_MIX,
     TRAY_COLS,
+    trayLayout,
 } from '../src/config/tuning.js';
 import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { createSnapshot } from '../src/game/state.js';
@@ -77,6 +80,16 @@ function fullBoardHarness(n: number): Harness {
     return h;
 }
 
+/** 真关 harness（默认 LEVELS 表按 uid 定位 ⇒ 真实开局盘面，无硬编码索引）。 */
+function realHarness(uid: string): Harness {
+    const idx = LEVELS.findIndex((l) => l.uid === uid);
+    expect(idx).toBeGreaterThanOrEqual(0);
+    const h = createBeadsHarness({ saveKey: `wxgame.beads.ux03.${uid}` });
+    h.game.goToLevel(idx);
+    h.advance(FRAME);
+    return h;
+}
+
 /** 把前 `count` 个托盘槽设为持珠（色 1..5 循环 ⇒ 制造组首槽），供 S3 微光点判据。 */
 function fillTray(snap: ReturnType<typeof createSnapshot>, count: number): void {
     for (let i = 0; i < Math.min(count, snap.traySlots.length); i++) {
@@ -85,7 +98,10 @@ function fillTray(snap: ReturnType<typeof createSnapshot>, count: number): void 
     }
 }
 
-/** 视图夹具：冻结快照的通道态（与 `beads-ux03-bench.mjs::injectChannel` 同口径）。 */
+/**
+ * 视图夹具：冻结快照的通道态（与 `beads-ux03-bench.mjs::injectChannel` 同口径）。
+ * 盘面珠由 harness 决定（合成盘=满盘错位珠；真关=真实开局），本函数只动通道标量。
+ */
 function injectChannel(snap: ReturnType<typeof createSnapshot>, ch: string): void {
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
         snap.flightKinds[i] = 0;
@@ -109,7 +125,7 @@ function injectChannel(snap: ReturnType<typeof createSnapshot>, ch: string): voi
             snap.flightFromCols[i] = (i * 11) % snap.gridCols;
             snap.flightSlots[i] = i % trayN;
             snap.flightColors[i] = 1 + (i % 6);
-            snap.flightProgress[i] = (1 + (i % 8)) / 9;
+            snap.flightProgress[i] = 0.5; // `[T-Fix-02]` 半程固定 ⇒ 飞行珠 blit 远离任何格心
         }
         snap.flightCount = n;
     }
@@ -123,7 +139,7 @@ function injectChannel(snap: ReturnType<typeof createSnapshot>, ch: string): voi
             snap.flightToRows[k] = (k * 5) % snap.gridRows;
             snap.flightToCols[k] = (k * 13) % snap.gridCols;
             snap.flightColors[k] = 1 + (k % 6);
-            snap.flightProgress[k] = (1 + (k % 8)) / 9;
+            snap.flightProgress[k] = 0.5;
         }
         for (let i = 0; i < half; i++) {
             const k = base + half + i;
@@ -133,7 +149,7 @@ function injectChannel(snap: ReturnType<typeof createSnapshot>, ch: string): voi
             snap.flightToRows[k] = (k * 11) % snap.gridRows;
             snap.flightToCols[k] = (k * 7) % snap.gridCols;
             snap.flightColors[k] = 1 + (k % 6);
-            snap.flightProgress[k] = (1 + (k % 8)) / 9;
+            snap.flightProgress[k] = 0.5;
         }
         snap.flightCount = ch === 'C3' ? 32 : FLIGHT_POOL_MAX;
     }
@@ -142,16 +158,89 @@ function injectChannel(snap: ReturnType<typeof createSnapshot>, ch: string): voi
 
 const countKind = (cmds: readonly DrawCommand[], kind: string): number => cmds.reduce((a, c) => a + (c.kind === kind ? 1 : 0), 0);
 const blits = (cmds: readonly DrawCommand[]): BlitCommand[] => cmds.filter((c): c is BlitCommand => c.kind === 'blit');
+const baseSet = (cmds: readonly DrawCommand[]): Set<string> =>
+    new Set(blits(cmds).map((b) => (b.fx as { base?: string } | undefined)?.base).filter((x) => x !== undefined));
 
-// ── S1 · Focus Dim Blit 调制零遮罩矩形膨胀 ───────────────────────────────────
+/**
+ * `[T-Fix-02]` 生产输出反推「哪些盘面格画了珠体」：扫描**排除 `flights` 容器内部**的
+ * `mask__bead*` tint blit（珠体专属纹理），按格心坐标映射回 `(i,j)` 集合。
+ * 落盘目标格被 H2 隐藏 ⇒ 该格从集合中消失；不误伤 ⇒ 其余格恒在。
+ */
+function beadCellSet(cmds: readonly DrawCommand[], snap: ReturnType<typeof createSnapshot>): Set<string> {
+    const out = new Set<string>();
+    let flightDepth = 0;
+    for (const c of cmds) {
+        if (c.kind === 'container') { if ((c as { id?: string }).id === 'flights') flightDepth++; continue; }
+        if (c.kind === 'containerEnd') { if (flightDepth > 0) flightDepth--; continue; }
+        if (flightDepth > 0 || c.kind !== 'blit') continue;
+        const b = c as BlitCommand;
+        if (!String(b.textureId).startsWith('mask__bead')) continue;
+        const j = Math.round((b.x + b.w / 2 - (snap.gridLeft + snap.gridCell / 2)) / snap.gridPitch);
+        const i = Math.round(((snap.gridTop - snap.gridCell / 2) - (b.y + b.h / 2)) / snap.gridPitch);
+        if (i >= 0 && i < snap.gridRows && j >= 0 && j < snap.gridCols) out.add(`${i},${j}`);
+    }
+    return out;
+}
+
+/** 暴力遍历 0..31 槽求「应被隐藏的落盘目标格」集合（在途 `progress < 1` 才算）。 */
+function expectedHiddenSet(snap: ReturnType<typeof createSnapshot>): Set<string> {
+    const out = new Set<string>();
+    if (snap.reduceMotion) return out;
+    for (let k = 0; k < FLIGHT_POOL_MAX; k++) {
+        const kind = snap.flightKinds[k]!;
+        if (kind !== FLIGHT_KIND_TRAY_TO_BOARD && kind !== FLIGHT_KIND_BOARD_TO_BOARD) continue;
+        const tr = snap.flightToRows[k]!;
+        const tc = snap.flightToCols[k]!;
+        if (tr < 0 || tc < 0 || snap.flightProgress[k]! >= 1) continue;
+        out.add(`${tr},${tc}`);
+    }
+    return out;
+}
+
+/** 切出 `container('tray') … containerEnd` 内部命令（深度配对）。 */
+function traySlice(cmds: readonly DrawCommand[]): DrawCommand[] {
+    const out: DrawCommand[] = [];
+    let depth = 0;
+    let inTray = 0;
+    for (const c of cmds) {
+        if (c.kind === 'container') {
+            depth++;
+            if (c.id === 'tray') inTray = depth;
+            if (inTray > 0) out.push(c);
+            continue;
+        }
+        if (c.kind === 'containerEnd') {
+            if (inTray === depth) inTray = 0;
+            if (inTray > 0) out.push(c);
+            depth--;
+            continue;
+        }
+        if (inTray > 0) out.push(c);
+    }
+    return out;
+}
+
+/** 托盘容器内「可直清微光点」计数 = 暖白 `TRAY_DOT_INK (#FFF6E8)` fill 的 circle。 */
+function trayDotCount(cmds: readonly DrawCommand[]): number {
+    return traySlice(cmds).filter((c) => {
+        if (c.kind !== 'circle') return false;
+        const fill = (c as { fill?: string }).fill ?? '';
+        return fill.startsWith('rgba(255,246,232');
+    }).length;
+}
+
+// ── S1 · Focus Dim Blit 调制零遮罩矩形膨胀（合成盘 + 真关）─────────────────
 describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + alpha 精确调制', () => {
-    for (const spec of [
-        { label: 'SYN-32x32', n: 32 },
-        { label: 'SYN-48x48', n: 48 },
-    ]) {
-        it(`${spec.label}：C1 相对 C0 rect/blit 总数严格相等，非目标色 alpha = 1−FOCUS_DIM_MIX`, () => {
+    const cases = [
+        { label: 'SYN-32x32', make: () => fullBoardHarness(32) },
+        { label: 'SYN-48x48', make: () => fullBoardHarness(48) },
+        { label: 'L00016 真关', make: () => realHarness('L00016') },
+        { label: 'L00029 真关', make: () => realHarness('L00029') },
+    ];
+    for (const spec of cases) {
+        it(`${spec.label}：C1 相对 C0 rect/blit 总数严格相等，非目标色 alpha = 1−FOCUS_DIM_MIX，目标色未置暗`, () => {
             useTint();
-            const h = fullBoardHarness(spec.n);
+            const h = spec.make();
             const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
             injectChannel(snap, 'C0');
             const c0 = render(snap).commands;
@@ -160,58 +249,55 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + alpha 精确调制', () 
             // ① 零遮罩矩形膨胀、零 blit 总数漂移（Focus Dim 只走 alpha 原生调制）。
             expect(countKind(c1, 'rect')).toBe(countKind(c0, 'rect'));
             expect(countKind(c1, 'blit')).toBe(countKind(c0, 'blit'));
-            // ② 非目标色珠体 blit alpha = 1 − FOCUS_DIM_MIX；目标色 blit 无 alpha 键。
+            // ② 置暗条目存在且 alpha 精确 = 1 − FOCUS_DIM_MIX。
             const dimmed = blits(c1).filter((b) => 'alpha' in b);
             expect(dimmed.length).toBeGreaterThan(0);
             for (const b of dimmed) expect(b.alpha).toBeCloseTo(1 - FOCUS_DIM_MIX, 9);
-            // ③ Focus Dim ⛔ 不派生新 hex：C1 的 fx.base 色集 ⊆ C0 的色集（图集键不膨胀）。
-            const baseSet = (cmds: readonly DrawCommand[]) =>
-                new Set(blits(cmds).map((b) => (b.fx as { base?: string } | undefined)?.base).filter((x) => x !== undefined));
+            // ③ `[T-Fix-04.1]` 目标色反证：置暗条目数 **严格小于** blit 总数 ⇒ 目标色确有未置暗条目。
+            expect(dimmed.length).toBeLessThan(blits(c1).length);
+            // ④ Focus Dim ⛔ 不派生新 hex：C1 的 fx.base 色集 ⊆ C0 的色集。
             const b0 = baseSet(c0);
             for (const hex of baseSet(c1)) expect(b0.has(hex), `Focus Dim 派生新 hex: ${hex}`).toBe(true);
-            // ④ C0 静态基线任意 blit 均不含 alpha 键。
+            // ⑤ C0 静态基线任意 blit 均不含 alpha 键。
             for (const b of blits(c0)) expect('alpha' in b).toBe(false);
         });
     }
 });
 
-// ── S2 · 32 槽满载零分配 + H2 短路等价性 ─────────────────────────────────────
-describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 包围盒短路等价', () => {
-    it('48×48：H2 包围盒短路的 flightIdx ≡ 暴力全扫逐格相等（含 BOARD_TO_TRAY 过滤）', () => {
+// ── S2 · 32 槽满载零分配 + H2 短路等价性（生产输出核验）────────────────────
+describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 短路等价', () => {
+    for (const ch of ['C2b', 'C3'] as const) {
+        it(`${ch}：drawPlayPage 生产输出中落盘目标格隐藏集 ≡ 暴力全扫集，非目标格不误伤`, () => {
+            useTint();
+            const h = fullBoardHarness(48);
+            const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
+            injectChannel(snap, 'C0');
+            const baseCells = beadCellSet(render(snap).commands, snap);
+            expect(baseCells.size).toBeGreaterThan(2000); // 前置定位腿：满盘珠确实成画
+            injectChannel(snap, ch);
+            const flightCells = beadCellSet(render(snap).commands, snap);
+            const expected = expectedHiddenSet(snap);
+            expect(expected.size).toBeGreaterThan(0);
+            const lost = new Set([...baseCells].filter((k) => !flightCells.has(k)));
+            // 隐藏集 100% 一致（不多不少）。
+            expect([...lost].sort()).toEqual([...expected].sort());
+            // 不误伤：飞行帧格集 = 基线 − 隐藏（无额外丢失、无凭空多出）。
+            for (const k of flightCells) expect(baseCells.has(k) || expected.has(k)).toBe(true);
+        });
+    }
+
+    it('等价性前哨：全部落盘槽 progress=1 ⇒ 盘面格恢复绘制且 flights 容器成对闭合', () => {
+        useTint();
         const h = fullBoardHarness(48);
         const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
-        injectChannel(snap, 'C3'); // 混合三 kind，最大化包围盒边界
-        // 复刻收口前的**全扫参照**（无 kind 过滤、无包围盒）。
-        const brute = (i: number, j: number): number => {
-            if (snap.flightCount <= 0) return -1;
-            for (let k = 0; k < FLIGHT_POOL_MAX; k++) {
-                if (snap.flightKinds[k] === 0) continue;
-                if (snap.flightToRows[k] === i && snap.flightToCols[k] === j) return k;
-            }
-            return -1;
-        };
-        // 复刻收口后的**包围盒短路**（与 play-page.ts drawGrid 同式）。
-        let cnt = 0, minR = 0, maxR = -1, minC = 0, maxC = -1;
-        if (snap.flightCount > 0) {
-            for (let k = 0; k < FLIGHT_POOL_MAX; k++) {
-                const kind = snap.flightKinds[k];
-                if (kind === 0 || kind === FLIGHT_KIND_BOARD_TO_TRAY) continue;
-                const tr = snap.flightToRows[k], tc = snap.flightToCols[k];
-                if (tr < 0 || tc < 0) continue;
-                if (cnt === 0) { minR = maxR = tr; minC = maxC = tc; }
-                else { if (tr < minR) minR = tr; if (tr > maxR) maxR = tr; if (tc < minC) minC = tc; if (tc > maxC) maxC = tc; }
-                cnt++;
-            }
-        }
-        const guarded = (i: number, j: number): number =>
-            cnt > 0 && i >= minR && i <= maxR && j >= minC && j <= maxC ? brute(i, j) : -1;
-        let mismatch = 0;
-        for (let i = 0; i < snap.gridRows; i++) {
-            for (let j = 0; j < snap.gridCols; j++) {
-                if (guarded(i, j) !== brute(i, j)) mismatch++;
-            }
-        }
-        expect(mismatch).toBe(0);
+        injectChannel(snap, 'C2b');
+        for (let k = 0; k < FLIGHT_POOL_MAX; k++) if (snap.flightKinds[k] !== 0) snap.flightProgress[k] = 1;
+        const cmds = render(snap).commands;
+        const cells = beadCellSet(cmds, snap);
+        injectChannel(snap, 'C0');
+        expect([...cells].sort()).toEqual([...beadCellSet(render(snap).commands, snap)].sort());
+        expect(countKind(cmds, 'container')).toBe(countKind(cmds, 'containerEnd'));
+        expect(cmds.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flights')).toBe(true);
     });
 
     it('第 33 颗推入返回 false 且 snap.flightCount 恒 ≤ 32；120 帧后 9 条飞行数组引用不变', () => {
@@ -243,22 +329,31 @@ describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 包围盒短路等价', () 
     });
 });
 
-// ── S3 · trayActionableMask 零分配与默认帧零图元 ─────────────────────────────
+// ── S3 · trayActionableMask 零分配与默认帧零图元（48 槽满托精确断言）───────
 describe('UX03-S3 · trayActionableMask 渲染通道', () => {
-    it('mask=0 ⇒ 托盘可直清微光不增；mask≠0 且组首槽持珠 ⇒ 发暖白点', () => {
+    it('48 槽满托：mask=0 ⇒ 托盘容器微光点精确 0；色 1..5 ⇒ 精确 5；组首槽在途 ⇒ 精确 4', () => {
         useTint();
         const h = fullBoardHarness(48);
+        h.game.expandTray();
+        h.game.expandTray(); // 12→24→48
+        h.advance(FRAME);
         const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
-        fillTray(snap, 24); // 前 24 槽持珠（色 1..5 循环 ⇒ 5 个组首槽）
+        expect(snap.traySlots.length).toBe(48);
+        fillTray(snap, 48); // 色 1..5 循环 ⇒ 组首槽 = 槽 0..4，其余为同色非组首
         injectChannel(snap, 'C0');
         snap.trayActionableMask = 0;
-        const off = render(snap).commands;
-        injectChannel(snap, 'C0');
-        fillTray(snap, 24);
+        expect(trayDotCount(render(snap).commands)).toBe(0);
         snap.trayActionableMask = 0b111110; // 色 1..5 可直清
-        const on = render(snap).commands;
-        // mask=0 ⇒ 无微光点（off 的 circle 全属 HUD/其它，非托盘直清徽标）。
-        expect(countKind(off, 'circle')).toBeLessThan(countKind(on, 'circle'));
+        expect(trayDotCount(render(snap).commands)).toBe(5);
+        // `[T-Fix-04.2]` 在途隐藏槽抑制：组首槽 0（色 1）挂 BOARD_TO_TRAY 在途飞行。
+        snap.flightKinds[0] = FLIGHT_KIND_BOARD_TO_TRAY;
+        snap.flightSlots[0] = 0;
+        snap.flightColors[0] = 1;
+        snap.flightProgress[0] = 0.5;
+        snap.flightFromRows[0] = 3; snap.flightFromCols[0] = 3;
+        snap.flightToRows[0] = -1; snap.flightToCols[0] = -1;
+        snap.flightCount = 1;
+        expect(trayDotCount(render(snap).commands)).toBe(4);
     });
 
     it('120 帧 projectSnapshot 前后 cells/traySlots/boardGroupRows/boardGroupCols 引用不变', () => {
@@ -271,25 +366,93 @@ describe('UX03-S3 · trayActionableMask 渲染通道', () => {
     });
 });
 
-// ── S4 · H1/H3 复用草稿槽零跨格字段泄漏 ─────────────────────────────────────
-describe('UX03-S4 · 复用草稿槽零跨格串漏（混合紧邻态守卫）', () => {
-    // 泄漏判据（双臂通用）：把**首个盘格 (0,0)** 设为唯一入组抬起格，其余格静息。若 `beadDraft`
-    // 跨格复位失败，紧邻的 (0,1) 会继承 (0,0) 的 `lift/liftX` ⇒ (0,1) 自身坐标框内的命令被污染。
-    // 断言：(0,1) 框内命令在 special 与 resting 两帧**逐条全等**（无串漏）；(0,0) 框内**确有差异**（前置腿）。
+// ── S4 · H1/H3 复用草稿槽零跨格/跨槽字段泄漏 ───────────────────────────────
+describe('UX03-S4 · 复用草稿槽零串漏（混合紧邻态守卫）', () => {
+    /** 格 (row, col) 自身坐标框内的全部命令（双臂通用：blit/circle/rect 皆按中心归格）。 */
+    function cellBoxCmds(
+        cmds: readonly DrawCommand[],
+        snap: ReturnType<typeof createSnapshot>,
+        row: number,
+        col: number,
+    ): string[] {
+        const pitch = snap.gridPitch;
+        const cx = snap.gridLeft + snap.gridCell / 2 + pitch * col;
+        const cy = snap.gridTop - snap.gridCell / 2 - pitch * row;
+        const half = pitch * 0.45;
+        return cmds
+            .filter((c) => {
+                const a = c as { x?: number; y?: number; w?: number; h?: number };
+                return typeof a.x === 'number' && typeof a.y === 'number'
+                    && Math.abs(a.x + (a.w ?? 0) / 2 - cx) <= half
+                    && Math.abs(a.y + (a.h ?? 0) / 2 - cy) <= half;
+            })
+            .map((c) => JSON.stringify(c));
+    }
+    const resetGlobals = (snap: ReturnType<typeof createSnapshot>): void => {
+        injectChannel(snap, 'C0');
+        snap.beadLodLayers = 0;
+        snap.boardGroupCount = 0;
+        snap.liftProgress = 0;
+        snap.placeRow = -1; snap.placeCol = -1; snap.placeProgress = 0;
+    };
+
     for (const arm of ['vector', 'tint']) {
-        it(`${arm} 臂：仅首格入组抬起 ⇒ 紧邻格 (0,1) 命令流零变化（后续格零串漏）`, () => {
+        it(`${arm} 臂 · H1：首格 groupLift+placeProgress+dimMix+lodLayers 全开 ⇒ 紧邻格 (0,1) 命令流零变化`, () => {
             if (arm === 'tint') useTint();
             const h = fullBoardHarness(32);
             const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
-            // 关闭一切**全局**调制，只留逐格条件字段（避免 focusDim 让每格都变）。
-            injectChannel(snap, 'C0');
-            snap.beadLodLayers = 0;
-            const pitch = snap.gridPitch;
-            const cy = snap.gridTop - snap.gridCell / 2;
-            const x0 = snap.gridLeft + snap.gridCell / 2;
-            const x1 = x0 + pitch;
-            const half = pitch * 0.45;
-            const inCol = (cmds: readonly DrawCommand[], cx: number): string[] =>
+            resetGlobals(snap);
+            // 全局态两帧一致：lod 开 + 主角色 = (0,1) 珠色（(0,1) 不置暗、(0,0) 置暗）。
+            snap.beadLodLayers = 7;
+            snap.activeColorIdx = 3;
+            snap.focusDimProgress = 1;
+            const base00 = cellBoxCmds(render(snap).commands, snap, 0, 0);
+            const base = cellBoxCmds(render(snap).commands, snap, 0, 1);
+            // special：仅 (0,0) 入组抬起 + 落位 pop。
+            snap.boardGroupCount = 1; snap.boardGroupRows[0] = 0; snap.boardGroupCols[0] = 0;
+            snap.liftProgress = 1;
+            snap.placeRow = 0; snap.placeCol = 0; snap.placeProgress = 0.5;
+            const specCmds = render(snap).commands;
+            // 前置定位腿（K-144）：首格确有差异。
+            expect(cellBoxCmds(specCmds, snap, 0, 0)).not.toEqual(base00);
+            // 泄漏腿：紧邻静息格 (0,1) 命令流逐条全等。
+            expect(cellBoxCmds(specCmds, snap, 0, 1)).toEqual(base);
+        });
+
+        it(`${arm} 臂 · H1 lodLayers 复位对照：lod=7 + 首格组抬起 ⇒ (0,1) 与同全局基线全等`, () => {
+            if (arm === 'tint') useTint();
+            const h = fullBoardHarness(32);
+            const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
+            resetGlobals(snap);
+            snap.beadLodLayers = 7;
+            const base00 = cellBoxCmds(render(snap).commands, snap, 0, 0);
+            const base = cellBoxCmds(render(snap).commands, snap, 0, 1);
+            snap.boardGroupCount = 1; snap.boardGroupRows[0] = 0; snap.boardGroupCols[0] = 0;
+            snap.liftProgress = 1;
+            const specCmds = render(snap).commands;
+            // 前置腿：首格 (0,0) 确有差异。
+            expect(cellBoxCmds(specCmds, snap, 0, 0)).not.toEqual(base00);
+            // 泄漏腿：(0,1) 与基线全等。
+            expect(cellBoxCmds(specCmds, snap, 0, 1)).toEqual(base);
+        });
+
+        it(`${arm} 臂 · H3 托盘：槽 0 选中（lift+shadowAlpha）⇒ 紧邻槽 1 命令流零变化`, () => {
+            if (arm === 'tint') useTint();
+            const h = fullBoardHarness(32);
+            const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
+            resetGlobals(snap);
+            // 基线：槽 0/1 同为普通持珠。
+            snap.traySlots[0]!.state = 'holding'; snap.traySlots[0]!.colorIdx = 2;
+            snap.traySlots[1]!.state = 'holding'; snap.traySlots[1]!.colorIdx = 3;
+            // 关闭扩档 ⇒ `drawTray` 绘制行数 = 解锁行数（无预览行歧义）⇒ 槽心 = `trayLayout(1)` 直读。
+            snap.trayCanExpand = false;
+            const rows = Math.ceil(snap.traySlots.length / TRAY_COLS);
+            const lay = trayLayout(rows);
+            const c0x = lay.slotCenterX(0);
+            const c1x = lay.slotCenterX(1);
+            const cy = lay.slotCenterY(0);
+            const half = Math.abs(c1x - c0x) * 0.45;
+            const slotBox = (cmds: readonly DrawCommand[], cx: number): string[] =>
                 cmds
                     .filter((c) => {
                         const a = c as { x?: number; y?: number; w?: number; h?: number };
@@ -298,33 +461,30 @@ describe('UX03-S4 · 复用草稿槽零跨格串漏（混合紧邻态守卫）',
                             && Math.abs(a.y + (a.h ?? 0) / 2 - cy) <= half;
                     })
                     .map((c) => JSON.stringify(c));
-            // resting 基线：无组、无抬起。
-            snap.boardGroupCount = 0; snap.liftProgress = 0;
             const baseCmds = render(snap).commands;
-            // special：仅 (0,0) 入组并抬起。
-            snap.boardGroupCount = 1; snap.boardGroupRows[0] = 0; snap.boardGroupCols[0] = 0;
+            const base0 = slotBox(baseCmds, c0x);
+            const base1 = slotBox(baseCmds, c1x);
+            expect(base0.length).toBeGreaterThan(0); // 前置腿：槽 0 框确实捕获到图元
+            // special：槽 0 选中 + 抬起（`shadowAlpha = SELECTED_SHADOW_ALPHA`、`lift/liftX`）。
+            snap.traySlots[0]!.state = 'selected';
             snap.liftProgress = 1;
             const specCmds = render(snap).commands;
-            // 前置定位腿（K-144）：首格 (0,0) 确实变了（否则两测全等 = 假绿）。
-            expect(inCol(specCmds, x0)).not.toEqual(inCol(baseCmds, x0));
-            // 泄漏腿：紧邻格 (0,1) 命令流逐条全等 ⇒ 高配字段未外溢。
-            expect(inCol(specCmds, x1)).toEqual(inCol(baseCmds, x1));
+            // 前置腿：槽 0 确有差异。
+            expect(slotBox(specCmds, c0x)).not.toEqual(base0);
+            // 泄漏腿：紧邻槽 1 命令流逐条全等（lift/liftX/scale/shadowAlpha 零跨槽残留）。
+            expect(slotBox(specCmds, c1x)).toEqual(base1);
         });
     }
 });
 
-// ── S5 · 真关默认帧无 alpha 键（金样/封箱零漂移由既有测试承担） ──────────────
+// ── S5 · 真关默认帧无 alpha 键（金样/封箱零漂移由既有测试承担） ─────────────
 describe('UX03-S5 · 真关默认帧零 alpha 键', () => {
     for (const uid of ['L00016', 'L00029']) {
         it(`${uid} 默认帧任意 blit 不含 alpha 键`, () => {
             useTint();
-            const idx = LEVELS.findIndex((l) => l.uid === uid);
-            expect(idx).toBeGreaterThanOrEqual(0);
-            const h = createBeadsHarness({ noAssemble: true, levels: [LEVELS[idx]], saveKey: `wxgame.beads.ux03.${uid}` });
-            h.game.goToLevel(0);
-            h.advance(FRAME);
+            const h = realHarness(uid);
             const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
-            snap.activeColorIdx = -1; snap.focusDimProgress = 0; snap.flightCount = 0; snap.trayActionableMask = 0;
+            injectChannel(snap, 'C0');
             for (const b of blits(render(snap).commands)) expect('alpha' in b).toBe(false);
         });
     }
@@ -351,5 +511,10 @@ describe('UX03-S6 · 源码级热路径零 per-cell/per-slot 字面量分配', (
         expect(tray).toContain('trayEmptySocketOpts');
         expect(tray).toContain('trayFilledSocketOpts');
         expect(tray).toContain('trayBeadDraft');
+        // `[T-Fix-04.3]` 调用点匿名对象字面量回流守卫。
+        expect(tray).not.toMatch(/drawEmptySocket\([\s\S]{0,320}?,\s*\{/);
+        expect(tray).not.toMatch(/drawFilledBead\([\s\S]{0,320}?,\s*\{/);
+        expect(tray).toMatch(/drawEmptySocket\([\s\S]{0,320}?tray(Empty|Filled)SocketOpts\s*,/);
+        expect(tray).toMatch(/drawFilledBead\([\s\S]{0,320}?tb\s*\)/);
     });
 });

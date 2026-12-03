@@ -71,7 +71,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] T-Fix-01 [P1] 修复 `tools/scripts/beads-ux03-bench.mjs` 合成盘 `C0` 空盘与 48 槽空托盘夹具失真，并重采 Base vs Post 补齐 QA 对照报告缺失列
+- [x] T-Fix-01 [P1] 修复 `tools/scripts/beads-ux03-bench.mjs` 合成盘 `C0` 空盘与 48 槽空托盘夹具失真，并重采 Base vs Post 补齐 QA 对照报告缺失列
   - **级别**：`P1`
   - **目标文件**：`tools/scripts/beads-ux03-bench.mjs`、`production/qa/beads/ux03-large-board-perf-baseline.md`
   - **具体修改要求**：
@@ -81,7 +81,7 @@
     4. **同口径重采并补齐 QA 报告**（`production/qa/beads/ux03-large-board-perf-baseline.md`）：使用修复后的基准脚本分别在 Base（`78c39be1` 原始 `play-page.ts`）与 Post（当前优化后 `play-page.ts`）同机复跑 `--warmup=30 --frames=120`（采集 Base 时切勿污染或提交其他文件，采完立即还原并过 `framework:sync:check`）；在报告 §2 中补齐 `spec.md §6 S6` 明确要求的 **`p50/p95/mean ms`（含 `p95`）**、**`--expose-gc` 视图层/逻辑层每帧堆增量（B/帧）** 与 **逻辑层实测读数**，消除「表格显示 `C0→C1` 涨 +2,304 blit，正文却写零增量」的自相矛盾。
   - **验证命令**：`pnpm run bench:beads:ux03 -- --warmup=30 --frames=120 && pnpm run ctx:build && pnpm run ctx:check`
 
-- [ ] T-Fix-02 [P1] 修复 S2 假绿测试（K-089 / K-144），改为真实调用 `drawPlayPage` 验证 H2 生产代码等价性与 `C2b` 落盘目标格隐藏
+- [x] T-Fix-02 [P1] 修复 S2 假绿测试（K-089 / K-144），改为真实调用 `drawPlayPage` 验证 H2 生产代码等价性与 `C2b` 落盘目标格隐藏
   - **级别**：`P1`
   - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
   - **具体修改要求**：
@@ -91,7 +91,7 @@
        - **等价性前哨**：在 `reduceMotion = true` 或将全部落盘槽 `flightProgress` 置为 `1` 时，盘面所有格恢复绘制且 `flights` 容器仍成对闭合，证明 H2 包围盒精确命中真实渲染路径而非恒跳过。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts`
 
-- [ ] T-Fix-03 [P1] 补齐 S4 零跨格串漏守卫：覆盖 H3 托盘复用草稿槽（`trayBeadDraft`）与 H1 全部条件字段（`placeProgress` / `lodLayers` / `dimMix`）
+- [x] T-Fix-03 [P1] 补齐 S4 零跨格串漏守卫：覆盖 H3 托盘复用草稿槽（`trayBeadDraft`）与 H1 全部条件字段（`placeProgress` / `lodLayers` / `dimMix`）
   - **级别**：`P1`
   - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
   - **具体修改要求**：
@@ -99,7 +99,7 @@
     2. **新增 H3 托盘草稿槽零跨槽串漏用例**（`spec.md §6 S4` 必测项）：在同一帧托盘中紧邻排列槽 0（`state = 'selected'`，带 `liftProgress = 1` 触发 `lift`、`liftX` 与 `shadowAlpha = SELECTED_SHADOW_ALPHA`）与槽 1（`state = 'holding'`，未选中普通有珠槽），分别在 `vector` 与 `tint` 双臂下渲染，断言槽 0 命令流相对未选中基线确有差异（前置腿），且槽 1 发出的全部 `DrawCommand` 与将其单独置于静息托盘快照渲染的结果逐字段全等（确保 `lift`/`liftX`/`scale`/`shadowAlpha` 无跨槽残留）。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts`
 
-- [ ] T-Fix-04 [P1] 补齐 S1 真关 `L00016` / `L00029` 对比与 S3 48 槽满托盘精准断言（含在途隐藏槽抑制）
+- [x] T-Fix-04 [P1] 补齐 S1 真关 `L00016` / `L00029` 对比与 S3 48 槽满托盘精准断言（含在途隐藏槽抑制）
   - **级别**：`P1`
   - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
   - **具体修改要求**：
