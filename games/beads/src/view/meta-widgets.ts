@@ -175,7 +175,7 @@ export function drawLevelSelectCell(
 
     // 关卡名牌（贴格视觉顶）：文字优先取小关名，背景宽度按字数动态适配（九宫格防拉伸）。
     const label = cell.level !== undefined ? (cell.level.name || `${cell.level.id}`) : '';
-    const textW = label ? [...label].length * LEVEL_CELL_FONT_SIZE : 0;
+    const textW = label ? Array.from(label).length * LEVEL_CELL_FONT_SIZE : 0;
     const brandW = label ? Math.max(96, Math.min(w - 8, textW + 32)) : a.brandW;
     const bx = x + (w - brandW) / 2, by = y + h - a.brandH;
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.brand)) {

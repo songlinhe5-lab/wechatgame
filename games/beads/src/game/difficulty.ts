@@ -219,7 +219,7 @@ function patternFlowStats(pattern: readonly string[]): {
         cEff,
         maxShare,
         islandRatio: round4(islandCells / n),
-        usedColorIndices: [...counts.keys()],
+        usedColorIndices: Array.from(counts.keys()),
     };
 }
 
