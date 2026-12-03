@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "3e06d5d5ba59acb5108f044c4c493f3cc6fbd0e66a219569ee8e11a8a96b7718",
+      "sha256": "a3a1b13773d7f866292ee948b4bc7442ed6abf562884116dca3ff499841d2bb9",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 484946 14770 normal",
+          "summary": "1 production/TASKS-DETAIL.md 485826 14794 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "b999538fff33fd63ce444b3b50bf1cc2773cf3f44721773d08d4e616aa85d23f",
+      "sha256": "16a4dc6cf0825f459995d062470f96fb03d9caf276a506b02d69f88c5e2e2ba8",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 462 行 / 142682 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 463 行 / 142985 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+463 · §待排（backlog，无号，立项时领取…=433+31",
+          "summary": "§WXG 任务台账（SSOT）=1+464 · §待排（backlog，无号，立项时领取…=434+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14770 行 / 484946 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14794 行 / 485826 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14771 · §WXG-T-1151=14458+25 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14795 · §WXG-T-1152=14483+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -80836,17 +80836,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 484946,
-      "lines": 14770,
-      "sha256": "a3ac49e3b116d769d5c3c4ad4fe4671b92ec2cfdd86d6c13002a2360ac42e7e3",
+      "tokens": 485826,
+      "lines": 14794,
+      "sha256": "16280d6c413a6b28bcea340d9b7d49eae0c67bb5a7167bae90a6606bebabe1f9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14771,
-          "tokens": 484929,
+          "endLine": 14795,
+          "tokens": 485810,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100242,29 +100242,42 @@
           "anchor": "§WXG-T-1162",
           "level": 2,
           "startLine": 14745,
-          "endLine": 14771,
-          "tokens": 824,
+          "endLine": 14770,
+          "tokens": 825,
           "summary": "TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线、热路径零分配收口与金样零漂移交接包 · 负责：主理人",
           "keywords": [
             "WXG",
             "TODO"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1163",
+          "level": 2,
+          "startLine": 14771,
+          "endLine": 14795,
+          "tokens": 876,
+          "summary": "TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 惯性/飞行/短震叠加压测仪表与取证规程交",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "ShellPerfProbe"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 142682,
-      "lines": 462,
-      "sha256": "60967157508e0c6a4ddea0133eedb6b410c8e2f291491e1b438da6c2d87b432e",
+      "tokens": 142985,
+      "lines": 463,
+      "sha256": "b128a6d482c907c297077c77bca9f50da1f36b52297be4b7096234fdcbcd508d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 463,
-          "tokens": 142674,
+          "endLine": 464,
+          "tokens": 142976,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100277,8 +100290,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 433,
-          "endLine": 463,
+          "startLine": 434,
+          "endLine": 464,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -123348,6 +123361,488 @@
           "level": 2,
           "startLine": 70,
           "endLine": 74,
+          "tokens": 47,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-04-device-stress-probe/checklist.md",
+      "tokens": 929,
+      "lines": 33,
+      "sha256": "589f02c1be7718d9d6751a23035d4ca92008f1c3fc26a4b51f8c7757a06741b5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 压测仪表与取证规程",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 898,
+          "summary": "关联：production/specs/beads-ux-04-device-stress-probe/spec.md ",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "ShellPerfProbe",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 145,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰并发脏文件 games/beads",
+          "keywords": [
+            "§4",
+            "spec",
+            "games",
+            "beads",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 143,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 290,
+          "summary": "[ ] packages/framework/tests/core/input-manager.test.ts 覆盖 S",
+          "keywords": [
+            "packages",
+            "framework",
+            "tests",
+            "core",
+            "input",
+            "manager"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 56,
+          "summary": "[ ] 已执行 pnpm run framework:sync 同步全部 5 份 Cocos 镜像，且 pnpm run",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "Cocos",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 34,
+          "tokens": 167,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-04-device-stress-probe/spec.md",
+      "tokens": 4919,
+      "lines": 221,
+      "sha256": "d2ad8ee7963e22b9ba8a2b1483dc6258f206c005d30fe6b6fc23e4a6af5f00af",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 惯性/飞行/短震叠加压测仪表与取证规程 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 222,
+          "tokens": 4881,
+          "summary": "Feature: beads-ux-04-device-stress-probe",
+          "keywords": [
+            "TODO",
+            "ShellPerfProbe",
+            "Spec",
+            "Feature",
+            "beads",
+            "device"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 28,
+          "tokens": 440,
+          "summary": "TODO-UX-04 要求在真机（iOS / Android 微信小游戏）大倍率（zoom ≥ 1.5~2.0）下完成触",
+          "keywords": [
+            "Why",
+            "TODO",
+            "iOS",
+            "Android",
+            "zoom"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 41,
+          "tokens": 655,
+          "summary": "packages/framework/src/core/input/input-manager.ts（及 framewo",
+          "keywords": [
+            "What",
+            "Changes",
+            "packages",
+            "framework",
+            "src",
+            "core"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 140,
+          "tokens": 1407,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `packages/framework/src/core/input/input-manager.ts`",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 60,
+          "tokens": 236,
+          "summary": "",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "core",
+            "input",
+            "manager"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/game/beads-game.ts`",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 69,
+          "tokens": 44,
+          "summary": "",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/diagnostics/shell-perf-probe.ts`",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 126,
+          "tokens": 844,
+          "summary": "向后兼容硬契约：既有 DRAG_LINE_LINGER_FRAMES、motionLine(j)、stepHeapSam",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "diagnostics",
+            "shell",
+            "perf"
+          ]
+        },
+        {
+          "anchor": "§3.4 `BeadsShell` 调试柄契约（`globalThis.__ux04`）",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 140,
+          "tokens": 225,
+          "summary": "",
+          "keywords": [
+            "BeadsShell",
+            "globalThis.__ux04",
+            "globalThis",
+            "ux04",
+            "调试柄契约"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 141,
+          "endLine": 173,
+          "tokens": 595,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 146,
+          "endLine": 149,
+          "tokens": 26,
+          "summary": "games/beads/tests/ux04-stress-probe.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "ux04",
+            "stress",
+            "probe"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 150,
+          "endLine": 165,
+          "tokens": 259,
+          "summary": "packages/framework/src/core/input/input-manager.ts",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "core",
+            "input",
+            "manager"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 166,
+          "endLine": 173,
+          "tokens": 203,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 174,
+          "endLine": 180,
+          "tokens": 158,
+          "summary": "❌ 修改 wx.vibrateShort 节流或平台短震行为（待真机实测若坐实短震掉帧再立单，守 K-225）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "vibrateShort",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 181,
+          "endLine": 222,
+          "tokens": 1150,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: `InputManager.moveEventCount` 多重原生触控计数与复位（framework 单测）",
+          "level": 3,
+          "startLine": 183,
+          "endLine": 186,
+          "tokens": 136,
+          "summary": "WHEN 在单个固定步周期内向 InputManager 连续推入 1 次 down + 4 次同 id move（模拟",
+          "keywords": [
+            "InputManager.moveEventCount",
+            "Scenario",
+            "InputManager",
+            "moveEventCount",
+            "framework",
+            "WHEN"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: `ShellPerfProbe` 大倍率平移 + 惯性滑行 + 32 槽飞行 + 高频短震叠加窗口采集",
+          "level": 3,
+          "startLine": 187,
+          "endLine": 199,
+          "tokens": 304,
+          "summary": "WHEN 开启 __ux04.start('zoom2-combo')，在 zoom = 2.0 下连续模拟 60 帧（",
+          "keywords": [
+            "ShellPerfProbe",
+            "Scenario",
+            "WHEN",
+            "ux04",
+            "start",
+            "zoom2"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: 边界 / 空状态 / 异常态守卫",
+          "level": 3,
+          "startLine": 200,
+          "endLine": 207,
+          "tokens": 209,
+          "summary": "WHEN ① 未调用 startStress 时直接 stopStress() / line()；② startStre",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "startStress",
+            "stopStress",
+            "line",
+            "startStre"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: `debugAllowed` / `debugInfo` 门控与既有回归零破坏",
+          "level": 3,
+          "startLine": 208,
+          "endLine": 215,
+          "tokens": 180,
+          "summary": "WHEN ① 以 env: { debugAllowed: false } 初始化 BeadsShell；② 以 deb",
+          "keywords": [
+            "debugAllowed",
+            "debugInfo",
+            "Scenario",
+            "WHEN",
+            "env",
+            "false"
+          ]
+        },
+        {
+          "anchor": "§Scenario S5: 真机压测执行规程完备且零伪造数据",
+          "level": 3,
+          "startLine": 216,
+          "endLine": 222,
+          "tokens": 199,
+          "summary": "WHEN 核查 production/qa/beads/ux04-device-stress-protocol.md",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "production",
+            "beads",
+            "ux04",
+            "device"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-ux-04-device-stress-probe/tasks.md",
+      "tokens": 2420,
+      "lines": 80,
+      "sha256": "cc279b0c359dfd224d3132c1fc1f1529969ca57c5a1a67da187df7753f5f084a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 压测仪表与取证规程",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 81,
+          "tokens": 2390,
+          "summary": "关联 Spec：production/specs/beads-ux-04-device-stress-probe/spe",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "ShellPerfProbe",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 424,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 70,
+          "tokens": 1819,
+          "summary": "[ ] Task 1: 框架层 InputManager 新增零分配原生触控事件计数器",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "InputManager"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 76,
+          "tokens": 25,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 77,
+          "endLine": 81,
           "tokens": 47,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
