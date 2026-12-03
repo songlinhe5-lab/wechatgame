@@ -54,6 +54,9 @@ export const TIERS = {
         // 反例必红（行号说谎 / ROUTES 引用锚点被削 / 无退路声明 / 巨族孤锚）。
         // 它 import 的就是 `lib/context-index.mjs`（与门禁同一份逻辑），故紧跟 ctx:check。
         { script: 'ctx:hotfiles:selftest', argv: ['node', `${S}/context-hotfiles-selftest.mjs`] },
+        // WXG-T-1160：索引器 git 权威源排除 .gitignore 目录的装置自测（S1–S7，tmp 合成 git 仓，
+        // 零污染）——防「走盘链又把编辑器本地扩展 README 固化进 ctx/index.json」复发（K-058）。
+        { script: 'ctx:ignore:selftest', argv: ['node', `${S}/context-ignore-selftest.mjs`] },
         { script: 'check:size:selftest', argv: ['node', `${S}/check-bundle-size.mjs`, '--selftest'] },
         // WXG-T-415：`check-secrets.mjs --selftest` 自 WXG-T-047 起就存在，但**既无
         // package.json 入口、也不在档位里** ⇒ 18 条腿从未在 CI 跑过（完整性守卫只枚举

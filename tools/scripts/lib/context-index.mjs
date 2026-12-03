@@ -21,7 +21,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { estimateTokens } from './context-tokens.mjs';
@@ -67,7 +67,14 @@ export const INDEX_VERSION = 1;
  * 所以"进 .gitignore = 不进索引"在这条链上**不成立**。2026-09-19 实例：vendor 快照入盘后
  * 一次重建就多出 **4.6 万行 / +1.17 MB**（`ctx/index.json` 2.51 MB → 3.68 MB）并被固化进提交。
  * ponytail: 硬编码目录名 = 单一机械开关；新 vendor 目录须同步加这里。
- * 升级路径：改用 `git check-ignore` / `git ls-files` 做唯一真源（价：多一层子进程与平台差异）。
+ * 升级路径（WXG-T-1160 已落地）：`listMarkdown` 改为 `git ls-files` 权威源优先
+ * （天然排除 `.gitignore` 覆盖项，判例 K-058 的根因闭合）；`SKIP_DIRS` 仍保留 =
+ * ① 设计排除（`archive` 等，`kb:check` ③ 依赖）② 非 git 环境回退走盘的保底。
+ *
+ * `extensions`（WXG-T-1160）：`games/<g>/cocos/extensions/`（`.gitignore` 已忽略）与顶层
+ * `extensions/`（未跟踪、未忽略，随编辑器环境有无）是 Cocos 本地扩展，旧走盘链把其中
+ * 28 个多语言 README 固化进 `ctx/index.json` ⇒ 跨环境重建 ±9045 行抖动、`ctx:check`
+ * 反复报「17 个新文件」。git 权威源天然排除前者；后者靠本集合在两种模式下一起挡。
  */
 export const SKIP_DIRS = new Set([
   'node_modules',
@@ -83,6 +90,7 @@ export const SKIP_DIRS = new Set([
   '.smoke',
   'archive',
   '_repos',
+  'extensions',
 ]);
 
 /**
@@ -603,9 +611,59 @@ function toPosix(p) {
   return p.split(sep).join('/');
 }
 
-/** Recursively list every `.md` (dot-dirs and SKIP_DIRS excluded), path-sorted. */
-export function listMarkdown() {
-  const out = [];
+/**
+ * 列出全部应入索引的 `.md`（路径排序，POSIX 相对路径）。
+ *
+ * `[WXG-T-1160]` **git 权威源优先**（判例 K-058 根因闭合）：
+ * `git ls-files --cached --others --exclude-standard -z -- '*.md'` 天然排除所有
+ * `.gitignore` 覆盖的未跟踪文件（如跨环境时有时无的 `games/<g>/cocos/extensions` 下
+ * 28 个多语言 README ⇒ 旧链 `ctx/index.json` 来回 ±9045 行抖动、`ctx:check` 反复报
+ * 「17 个新文件」）。git 枚举后仍叠加两层既有语义过滤：① 任一路径段以 `.` 开头或命中
+ * `SKIP_DIRS` 一律排除（保留 `archive` 等设计排除，守 `kb:check` ③）；② 磁盘存在的符号
+ * 链接排除（与原 `entry.isFile()` 严格同口径，防 `my-skills/<x>/references` 受跟踪软链误收）；
+ * 磁盘缺失但已跟踪的 `ENOENT` **保留**（`resolveContent` 按 HEAD blob 兜底，WXG-T-026）。
+ * `-z` 禁八进制转义（中文路径原生）；`maxBuffer` 显式（判例 K-218）。
+ * 非 git 目录 / 无 git ⇒ 回退既有 `readdirSync` 走盘（`SKIP_DIRS` 含 `extensions` 保底）。
+ */
+export function listMarkdown(root = ROOT) {
+  let paths = null;
+  try {
+    const out = execFileSync(
+      'git',
+      ['ls-files', '--cached', '--others', '--exclude-standard', '-z', '--', '*.md'],
+      {
+        cwd: root,
+        encoding: 'utf8',
+        maxBuffer: 128 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'ignore'],
+      },
+    );
+    paths = out.split('\0').filter(Boolean);
+  } catch {
+    paths = null; // 非 git 目录 / 无 git → 走盘回退
+  }
+  const out = new Set();
+  if (paths !== null) {
+    for (const raw of paths) {
+      const rel = toPosix(raw);
+      const segs = rel.split('/');
+      let skip = false;
+      for (const s of segs) {
+        if (s.startsWith('.') || SKIP_DIRS.has(s)) {
+          skip = true;
+          break;
+        }
+      }
+      if (skip) continue;
+      try {
+        if (lstatSync(join(root, rel)).isSymbolicLink()) continue;
+      } catch {
+        // ENOENT：已跟踪但本地暂删 → 保留（HEAD 契约，WXG-T-026）
+      }
+      out.add(rel);
+    }
+    return [...out].sort();
+  }
   (function walk(dir) {
     let entries;
     try {
@@ -618,10 +676,10 @@ export function listMarkdown() {
       if (SKIP_DIRS.has(entry.name)) continue;
       const full = join(dir, entry.name);
       if (entry.isDirectory()) walk(full);
-      else if (entry.isFile() && entry.name.endsWith('.md')) out.push(toPosix(relative(ROOT, full)));
+      else if (entry.isFile() && entry.name.endsWith('.md')) out.add(toPosix(relative(root, full)));
     }
-  })(ROOT);
-  return out.sort();
+  })(root);
+  return [...out].sort();
 }
 
 function tierFor(relPath) {
