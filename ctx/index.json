@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "353cf57a74545f272ad53c5256a12578f110589a0a271b5032cebf63a3a35337",
+      "sha256": "53da976a143cc858eb6174244b13b5c5f31b3c82b33d11d25ccc054f6a8bb015",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 473431 14492 normal",
+          "summary": "1 production/TASKS-DETAIL.md 474048 14511 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "857cd847abd99b2debcbedbea8c7d732ef203b2dda6ff0fbaad7f1019d53d5dc",
+      "sha256": "637de06bb3fcc13cecf5f131a3f52751f516c6824ef850638e1308e18a1f7954",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 452 行 / 139989 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 453 行 / 140182 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+453 · §待排（backlog，无号，立项时领取…=423+31",
+          "summary": "§WXG 任务台账（SSOT）=1+454 · §待排（backlog，无号，立项时领取…=424+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14492 行 / 473431 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14511 行 / 474048 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14493 · §WXG-T-1141=14303+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14512 · §WXG-T-1142=14323+10 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97924,17 +97924,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 473431,
-      "lines": 14492,
-      "sha256": "bfdd86e3fb6d90460d66b55d394c9626eccdbe94fd170381366cb738fa6ab772",
+      "tokens": 474048,
+      "lines": 14511,
+      "sha256": "1fb5fc6f55c35f122d80b8e69e966c35002d7e6c2bbda952f801b43dae9a46b3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14493,
-          "tokens": 473415,
+          "endLine": 14512,
+          "tokens": 474031,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117207,28 +117207,44 @@
           "anchor": "§WXG-T-1152",
           "level": 2,
           "startLine": 14483,
-          "endLine": 14493,
-          "tokens": 333,
+          "endLine": 14496,
+          "tokens": 335,
           "summary": "基线修复 · 既有 18 项存量红清零（金样六帧追认）",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1153",
+          "level": 2,
+          "startLine": 14497,
+          "endLine": 14512,
+          "tokens": 612,
+          "summary": "承用户令：「开 TODO-FLOW-06」，基于 production/plans/2026-12-01-beads-g",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "FLOW",
+            "production",
+            "plans",
+            "beads"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 139989,
-      "lines": 452,
-      "sha256": "6e0046438cc4db903000e822512929827f416e8ef69f839d4c30af37cec8301e",
+      "tokens": 140182,
+      "lines": 453,
+      "sha256": "6c7cc2031d070b850bac9f86e499df5311e2e898f32cec93cbb5e6503755647a",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 453,
-          "tokens": 139980,
+          "endLine": 454,
+          "tokens": 140173,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117241,8 +117257,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 423,
-          "endLine": 453,
+          "startLine": 424,
+          "endLine": 454,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -136779,6 +136795,476 @@
           "startLine": 84,
           "endLine": 112,
           "tokens": 1496,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-06-onboarding/checklist.md",
+      "tokens": 804,
+      "lines": 33,
+      "sha256": "f569236a454c3363a89b5fe05df2074e2e71240e6c29816aee1b6edfd26dd80e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-FLOW-06 首关 15 秒零文字 3 步软引导",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 785,
+          "summary": "关联：production/specs/beads-flow-06-onboarding/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "FLOW",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 155,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 L00001.json、settings-c",
+          "keywords": [
+            "§4",
+            "spec",
+            "L00001",
+            "json",
+            "settings",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 147,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 25,
+          "tokens": 260,
+          "summary": "[ ] tests/onboarding.test.ts 覆盖 L00001 3 步全闭环、起点优选、非锁死自由度、3 ",
+          "keywords": [
+            "tests",
+            "onboarding",
+            "test",
+            "L00001",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 44,
+          "summary": "[ ] 未改动 packages/framework/src/（framework:sync:check 绿）",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-06-onboarding/spec.md",
+      "tokens": 6109,
+      "lines": 194,
+      "sha256": "6bddcf45dd329b48bb4b9d4bc7d2c08c0a3704a2b7bfe4641945c3367f0514fd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-FLOW-06 首关 15 秒零文字 3 步软引导 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 195,
+          "tokens": 6092,
+          "summary": "Feature: beads-flow-06-onboarding",
+          "keywords": [
+            "TODO",
+            "FLOW",
+            "Spec",
+            "Feature",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 361,
+          "summary": "v1.22 停用定时供料后，托盘开局为空，而旧首屏引导从托盘最前一颗珠派生目标格（snapshot-projection",
+          "keywords": [
+            "Why",
+            "snapshot",
+            "projection"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 37,
+          "tokens": 694,
+          "summary": "games/beads/src/systems/onboarding.ts（新增）：纯函数式 3 步引导解析器 reso",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 95,
+          "tokens": 2819,
+          "summary": "所有导出类型、函数签名、枚举值与常量须在此锁定；数值一律引用 systems-index.md §3 或配置真源，禁止引",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 128,
+          "tokens": 402,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 103,
+          "tokens": 21,
+          "summary": "games/beads/src/systems/onboarding.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "onboarding",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 118,
+          "tokens": 151,
+          "summary": "games/beads/src/game/state.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "state",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 128,
+          "tokens": 180,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1，含工作树既有的 2 个未追踪 .meta）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 129,
+          "endLine": 136,
+          "tokens": 121,
+          "summary": "❌ 修改 L00001.json 关卡结构、生成脚本或关卡定价",
+          "keywords": [
+            "Out",
+            "Scope",
+            "L00001",
+            "json",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 137,
+          "endLine": 195,
+          "tokens": 1398,
+          "summary": "必须同时覆盖正常路径与边界/空状态/异常场景。",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 真实首关 `L00001` 完整 3 步闭环直填退场",
+          "level": 3,
+          "startLine": 141,
+          "endLine": 153,
+          "tokens": 315,
+          "summary": "WHEN 全新 Storage 启动到生产首关 LEVELS[0]（id === 1，mode === 'normal'",
+          "keywords": [
+            "L00001",
+            "Scenario",
+            "WHEN",
+            "Storage",
+            "LEVELS",
+            "mode"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 算法起点优选（小块优先 vs 大块回落）",
+          "level": 3,
+          "startLine": 154,
+          "endLine": 159,
+          "tokens": 130,
+          "summary": "WHEN 构造自定义首关 id: 1 棋盘同时包含「2 颗可闭环错位块」与「15 颗错位块」；对照纯大块首关 LEVEL",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "LEVEL",
+            "算法起点优选",
+            "小块优先",
+            "大块回落"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 非锁死自由度与自主退场阈值",
+          "level": 3,
+          "startLine": 160,
+          "endLine": 166,
+          "tokens": 161,
+          "summary": "WHEN 新玩家在 onboarding === true 期间忽略引导提示，自由点击其余错位珠、点选托盘珠落子",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "onboarding",
+            "true",
+            "非锁死自由度",
+            "与自主退场阈"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: BD-32 杀进程与回访防重放",
+          "level": 3,
+          "startLine": 167,
+          "endLine": 172,
+          "tokens": 115,
+          "summary": "WHEN 首玩未操作或仅放 1 颗未达退场门即重启进程（共享同一 Storage）；对照达退场门或已过关后再重启",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "Storage",
+            "杀进程与回访",
+            "防重放"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: `save = null`、非首关与金样本零拦断 / 零漂移",
+          "level": 3,
+          "startLine": 173,
+          "endLine": 178,
+          "tokens": 125,
+          "summary": "WHEN 不传 storage（save = null）启动 LEVELS[0]、携带 storage 启动 simpl",
+          "keywords": [
+            "save = null",
+            "Scenario",
+            "save",
+            "null",
+            "WHEN",
+            "storage"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: `resetOnboarding()` 引擎 API",
+          "level": 3,
+          "startLine": 179,
+          "endLine": 184,
+          "tokens": 125,
+          "summary": "WHEN 已完成引导（onboarded === true）后在 LEVELS[0] PLAYING 下调用 game.",
+          "keywords": [
+            "resetOnboarding()",
+            "Scenario",
+            "resetOnboarding",
+            "API",
+            "WHEN",
+            "onboarded"
+          ]
+        },
+        {
+          "anchor": "§Scenario 7: 0 文字气泡与 `reduceMotion` 静态退化渲染断言",
+          "level": 3,
+          "startLine": 185,
+          "endLine": 191,
+          "tokens": 147,
+          "summary": "WHEN 分别在 onboardingStep = 0 / 1 / 2（含 reduceMotion = false 与",
+          "keywords": [
+            "reduceMotion",
+            "Scenario",
+            "WHEN",
+            "onboardingStep",
+            "false",
+            "文字气泡与"
+          ]
+        },
+        {
+          "anchor": "§Scenario 8: 边界 / 空状态 / 退化棋盘安全降级",
+          "level": 3,
+          "startLine": 192,
+          "endLine": 195,
+          "tokens": 109,
+          "summary": "WHEN 向 resolveOnboardingGuide 传入：0×0 空盘、全 void 盘、全就位无错位珠且无空槽",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "resolveOnboardingGuide",
+            "void",
+            "边界",
+            "空状态"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-06-onboarding/tasks.md",
+      "tokens": 2181,
+      "lines": 65,
+      "sha256": "bf87e3371837ad361f639c59d3963fe4f987e9c0d5aacc1a6beead0d4f7ca4e5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-FLOW-06 首关 15 秒零文字 3 步软引导",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 66,
+          "tokens": 2164,
+          "summary": "关联 Spec：production/specs/beads-flow-06-onboarding/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "FLOW",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 341,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 56,
+          "tokens": 1701,
+          "summary": "[ ] Task 1: 纯函数 3 步软引导解析器与自主退场判据",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 25,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

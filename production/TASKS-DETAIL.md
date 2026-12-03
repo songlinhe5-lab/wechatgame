@@ -14490,3 +14490,22 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **遗留**：金样为整帧指令流锁，非像素锁；真机观感仍按既有清单另行复验。
 
+
+
+---
+
+## WXG-T-1153
+
+**承用户令**：「开 TODO-FLOW-06」，基于 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md §3.5`（Track A 末项 P0）并经用户拍板三项验收口径后，落盘跨 IDE 交接三件套（纯规划，零业务代码改动）。
+
+**用户三项拍板（2026-12-03）**：
+1. **引导起点策略**：算法动态选定闭环起点，**不改 `L00001.json` 及任何关卡资产**（优先选颗粒数 ≤ 托盘空槽数且总错位更小的可闭环色，大盘回落行主序首个可闭环起点；零关卡定价与资产回归）。
+2. **设置入口边界**：本单仅在 `BeadsGame` 提供公开引擎 API `resetOnboarding(): void`，**暂不向设置弹窗 `settings-content.ts` 加行**（留待后续设置整理单；`settings` 金样本零漂移）。
+3. **首关触发与退场门**：仅首关（`levelIndex === 0 && currentLevel.id === 1`）+ 普通模式 + `save !== null` 触发（`save = null` 保持 `_onboardDone = true` 零拦断）；退场门 = **首次盘内直填** 或 **自主完成 ≥ 3 组且 ≥ 6 颗归位**（普通模式过关 `_persistProgress` 兜底归位）；同步按 K-053 回写 `games/beads/design/ux/ux-spec.md §1/§6.1/§6.3`（严禁改标题行），`ui-golden-scenes.ts` 无需改动夹具。
+
+**落盘产物**：
+- `production/specs/beads-flow-06-onboarding/spec.md`（锁定 `Base Commit = aefd0dcd66a46ed9ec6c7224a3f6e00153acfac6`、纯函数 `systems/onboarding.ts` 契约、快照 `onboardingStep` 分片字段与 `projectPlayShard` 写出规范、`BeadsGame` 退场门与 `resetOnboarding()`、`play-page.ts` 0 文字脉冲示意环、`ux-spec.md` K-053 回写边界、硬文件白名单与 8 条 WHEN/THEN 验收场景）
+- `production/specs/beads-flow-06-onboarding/tasks.md`（4 个有序 Task + 执行端启动指令）
+- `production/specs/beads-flow-06-onboarding/checklist.md`（契约 / L1–L5 / 门禁 / 闭环核对表）
+
+**状态**：🔄 **规划就绪（2026-12-03）** — 待外部 IDE 按 `production/specs/beads-flow-06-onboarding/tasks.md` 施工并回交 Neon 盲审。
