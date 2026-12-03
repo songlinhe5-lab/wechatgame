@@ -1,0 +1,33 @@
+# Checklist: TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 压测仪表与取证规程
+
+> 关联：`production/specs/beads-ux-04-device-stress-probe/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1163`
+
+## 1. 契约与白名单
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（无越界修改、未触碰并发脏文件 `games/beads/package.json` 及两枚未跟踪 `.ts.meta`）
+- [ ] `InputManager.moveEventCount`、`BeadsGame.gliding`、`ShellPerfProbe` 压测会话与 `globalThis.__ux04` 签名与 `spec.md §3` 完全一致
+- [ ] 未触碰 `packages/framework/src/contracts/**`（`check:contracts` 通过）、未改 `wechat.ts` 节流、未改 `play-page.ts`、未改任何金样/封箱夹具
+
+## 2. 工程红线（L1–L5 与微信小游戏性能）
+- [ ] L1：未手工编辑 `.scene` / `.prefab` / `.meta`
+- [ ] L2/L3：`packages/framework/src/core/**` 无 `cc`/DOM/`wx`/`window`/`document`，`games/beads/src/**` 无 `import 'cc'`
+- [ ] L4/L5：零 `Math.random()`；`debugInfo === false` 时 `ShellPerfProbe` 零实例化；`debugAllowed === false` 时 `globalThis.__ux04` 未挂载；`dispose()` 彻底清理
+- [ ] 热路径零分配：`moveEventCount` 单标量自增；压测窗口 `MotionRecorder(600)` 与 16 槽短震时间戳环定长零每帧分配
+
+## 3. 测试覆盖与自动化门禁
+- [ ] `packages/framework/tests/core/input-manager.test.ts` 覆盖 S1（多 `move` 累计、无主忽略、双指累计、`reset()` 归零）
+- [ ] `games/beads/tests/ux04-stress-probe.test.ts` 覆盖 S2–S4（大倍率触控率、惯性+32 槽飞行+短震叠加、尖刺判定、空/超窗/回退边界、`debugAllowed`/`dispose` 门控）
+- [ ] 既有 `drag-window-probe.test.ts`、`beads-diagnostics-plugins.test.ts`、`ui-golden.test.ts`、`bead-style-seal.test.ts` 零修改全绿
+- [ ] `production/qa/beads/ux04-device-stress-protocol.md` 完备且所有实测格为 `[待真机回填]`（零伪造数据、远低于 8,000 tok B 门）
+- [ ] `pnpm run typecheck`、`pnpm run check:contracts`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
+- [ ] `pnpm run ctx:build && pnpm run ctx:check` 通过
+- [ ] `pnpm run verify` 全量门禁通过（若遇白名单外存量/环境红，仅记录回报，严禁越界修，K-243）
+
+## 4. 视觉 / 金样本 / 框架镜像
+- [ ] 已执行 `pnpm run framework:sync` 同步全部 5 份 Cocos 镜像，且 `pnpm run framework:sync:check` 与 `pnpm run cocos:check` 通过
+- [ ] UI 金样 13 态与 S3 封箱四腿零漂移
+
+## 5. 收尾闭环（盲审 PASS 后由盲审端执行）
+- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1163` 完成状态（并明确标注真机实测表待物理机回填）
+- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 如实标注 `TODO-UX-04` 仪表与规程已落地、真机实测回填待物理机执行（未拿仪表完成冒充真机通过，K-036）
+- [ ] `pnpm run kb:sync -- --task=WXG-T-1163` 已执行并记录沉淀统计
+- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证

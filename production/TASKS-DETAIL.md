@@ -14766,5 +14766,29 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-051、K-089、K-144、K-183、K-193、K-241、K-243、K-046（工作树全局最大号 1161 ⇒ 1162）。
 
+---
+
+## WXG-T-1163
+
+**TODO-UX-04 · 真机大倍率触控采样率与 `ShellPerfProbe` 惯性/飞行/短震叠加压测仪表与取证规程交接包** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：🔄 **规划就绪/待施工（2026-12-03）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track B `TODO-UX-04`（第 243 行），按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+
+**只读侦察结论**：
+- 盲区 1（窗口盲区）：`BeadsGame.dragging` 仅在单指按住平移（`_state === 'panning'`）为真，抬手进入 `Gliding` 惯性滑行或触发 `FLIGHT_POOL_MAX = 32` 飞行与短震时立即为假，现役 `ShellPerfProbe` 拖动窗采不到叠加期帧间隔（且既有 `drag-window-probe.test.ts` 锁定抬手帧立即冻结拖动窗结论 ⇒ 必须走正交压测会话，不可改坏拖动窗）。
+- 盲区 2（触控采样率盲区）：`InputManager.push` 收到 `move` 事件仅覆写坐标，未累计原生事件次数，真机 60/120/240Hz 触控采样率不可读；在 `InputManager` 类自身新增零分配只读 `moveEventCount` 可完全不触碰 `packages/framework/src/contracts/**`（L0 冻结契约）。
+- 盲区 3（短震观测盲区）：`ShellPerfProbe` 未记录窗口内 `haptic:trigger` 次数与峰值频率。
+- 环境阻塞：自动化环境无物理 iOS / Android 真机与微信上传私钥 ⇒ 本单交付压测仪表 + 确定性单测 + 真机压测规程（实测表留 `[待真机回填]`），真机取证待用户物理机回填。
+
+**用户拍板**：
+1. 范围：补齐压测仪表（`ShellPerfProbe` 正交叠加压测会话 + 触控采样率 + `__ux04` 免日志抄录柄）+ 确定性单测 + 真机压测规程回填表。
+2. 框架边界：允许在 `InputManager` 新增零分配只读 `moveEventCount`（不改 `InputSnapshot`/L0 契约），短震仅观测计数不改 `wechat.ts` 节流行为（K-225 先取证再优化）。
+
+**交接包**：`production/specs/beads-ux-04-device-stress-probe/{spec,tasks,checklist}.md`；Base Commit `cfaf7758cf29a17c4705d370de124c5ab685ef36`。
+
+**白名单**：新增 `games/beads/tests/ux04-stress-probe.test.ts`、`production/qa/beads/ux04-device-stress-protocol.md`；修改 `packages/framework/src/core/input/input-manager.ts`、`packages/framework/tests/core/input-manager.test.ts`、`games/beads/src/diagnostics/shell-perf-probe.ts`、`games/beads/src/game/{beads-game,beads-shell}.ts`、5 份 Cocos 镜像（仅 `framework:sync` 自动生成）、`ctx/{index.json,BUDGET.md,hot-files.md}`（仅 `ctx:build`）及本目录 `tasks.md` / `checklist.md`。⛔ 碰 `packages/framework/src/contracts/**`、`wechat.ts`、`play-page.ts`（与 `WXG-T-1162` 零冲突）、`.scene/.prefab/.meta`、两份金样/封箱夹具及工作区并发脏文件。
+
+**教训命中**：K-036、K-051、K-089、K-144、K-183、K-193、K-225、K-243、K-046（工作树全局最大号 1162 ⇒ 1163）。
+
 
 
