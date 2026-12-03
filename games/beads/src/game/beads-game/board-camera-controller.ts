@@ -372,6 +372,12 @@ export class BoardCameraController {
    * 与 `boardHeld` 互斥由调用方保证顺序（滑杆优先，同原口径）。
    */
   sliderHeld(snap: InputSnapshot, vp: Viewport): boolean {
+    // `[WXG-T-1156]` 非 PLAYING 滑杆拖拽旁路（input-control 第 124 行）：拖拽态即止，
+    // ⛔ 不再施加倍率（面板弹出前按住滑杆 ⇒ 面板下倍率冻结）。
+    if (!this._host.playing) {
+      this._zoomSliderDrag = false;
+      return false;
+    }
     if (!this._zoomSliderDrag || !snap.isDown) return false;
     vp.screenToDesign(this._pt, snap.x, snap.y);
     this._applySlider(this._pt.x);
@@ -420,6 +426,21 @@ export class BoardCameraController {
    * pendingTap/brakeSwallow 未越阈 = 等待抬起定 tap / 定吞。返回 true = 本帧已消费。
    */
   boardHeld(snap: InputSnapshot, vp: Viewport): boolean {
+    // `[WXG-T-1156]` 非 PLAYING 相机旁路（input-control 第 124 行 / §2.3）：进行中手势在
+    // 相位离开 PLAYING 的首帧即取消（`_cancelGesture`，不转 gliding）。本门必须是**第一条
+    // 语句**（先于 `!snap.isDown` 早退）⇒ 抬手帧也过门，`pendingTap` 不留活口到 releaseTap。
+    // `gliding` 无指在场，保持现状由 `step` 的既有护栏清速（P7b）。
+    if (!this._host.playing) {
+      if (
+        this._state === 'pendingTap' ||
+        this._state === 'panning' ||
+        this._state === 'pinching' ||
+        this._state === 'brakeSwallow'
+      ) {
+        this._cancelGesture();
+      }
+      return false;
+    }
     const st = this._state;
     if (st === 'idle' || st === 'gliding' || !snap.isDown) return false;
     if (snap.isDown2) {
@@ -523,7 +544,9 @@ export class BoardCameraController {
    * ⚠ 调用方顺序固定为 `releaseTap → 区外按钮抬起门 → endGesture`（原口径）。
    */
   releaseTap(snap: InputSnapshot, vp: Viewport): void {
-    if (this._state === 'pendingTap') {
+    // `[WXG-T-1156]` 提交条件加相位门（input-control 第 124 行）：与 `boardHeld` 首条语句
+    // 互为防御腿（调用顺序变化时仍不漏）⇒ 非 PLAYING 抬手绝不提交跨相位点击。
+    if (this._state === 'pendingTap' && this._host.playing) {
       vp.screenToDesign(this._pt, snap.x, snap.y);
       this._commitTap(this._pt.x, this._pt.y);
     }
@@ -559,7 +582,24 @@ export class BoardCameraController {
     this._panDy = 0;
     resetGesture(this._gesture);
   }
-  
+
+  /**
+   * `[WXG-T-1156]` 跨相位手势取消（input-control 第 124 行相机旁路的执行体）：把在途
+   * 手势直接归 Idle 并清采样环 / 锚距 / 滑行速度。⛔ 不走 `endGesture`——它会按抬手
+   * 速度把 panning 转成 gliding（惯性在途 ⇒ 面板下相机仍会漂）。热路径零分配。
+   */
+  private _cancelGesture(): void {
+    this._state = 'idle';
+    this._panLatched = false;
+    resetGesture(this._gesture);
+    this._vHead = 0;
+    this._vCount = 0;
+    this._panDx = 0;
+    this._panDy = 0;
+    this._glideVx = 0;
+    this._glideVy = 0;
+  }
+
   /**
    * `[WXG-T-1148]` 宿主每固定步调用（接线 = `BeadsGame.update`，输入段之后）：
    * ① 排空当帧 pan 位移入 4 帧环形缓存；② 推进 Gliding：指数衰减 + `applyPan`

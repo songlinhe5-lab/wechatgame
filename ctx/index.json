@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "8db9db1016873a389130376013980b5f3d6fc58b4d94ae7423f9339805f78879",
+      "sha256": "144790db0afe346bd3e2e4834a8fcf1f323d5287a94921f5da2d1c9f1a4e8ad2",
       "tier": "normal",
       "sections": [
         {
@@ -38888,20 +38888,20 @@
     },
     {
       "path": "games/beads/design/gdd/input-control.md",
-      "tokens": 24396,
-      "lines": 216,
-      "sha256": "a57839a42e8aacbafdb9fd0daf27f8aee2513019fb211ae7a99854cdf2e28cf9",
+      "tokens": 25038,
+      "lines": 217,
+      "sha256": "53f60bd77c09715f4a0077a36fac2019f66e4e3da15d096f314aa1d3df99782c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · S2 输入与操控（Input Control）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 217,
-          "tokens": 24380,
-          "summary": "项目：games/beads · 版本 v2.16 · 任务号 WXG-T-1148（v2.16 = §2.1 全景/返",
+          "endLine": 218,
+          "tokens": 25023,
+          "summary": "项目：games/beads · 版本 v2.18 · 任务号 WXG-T-1156（v2.18 = §6 补述「进行中",
           "keywords": [
-            "§2.1",
+            "§6",
             "GDD",
             "Input",
             "Control",
@@ -39040,7 +39040,7 @@
           "level": 2,
           "startLine": 103,
           "endLine": 126,
-          "tokens": 1089,
+          "tokens": 1174,
           "summary": "极端值",
           "keywords": [
             "边界条件"
@@ -39078,8 +39078,8 @@
           "anchor": "§9 变更记录",
           "level": 2,
           "startLine": 190,
-          "endLine": 217,
-          "tokens": 7394,
+          "endLine": 218,
+          "tokens": 7749,
           "summary": "v2.10 2026-09-23 §2.1 路由 4b 取回落槽回退「自动归类」（WXG-T-204，推翻 v2.6 /",
           "keywords": [
             "§2.1",
@@ -127333,17 +127333,17 @@
     },
     {
       "path": "production/specs/beads-camera-phase-gate/checklist.md",
-      "tokens": 926,
-      "lines": 42,
-      "sha256": "723a999005124092f16219960c015b25e267f269653ab63bc5f84cb9e8ff4703",
+      "tokens": 1280,
+      "lines": 44,
+      "sha256": "bedaeefc431d690bcd6033910c70cae52039283b568b10db2e90996702a215ca",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 相机与盘面触摸的跨相位门禁修复",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 907,
+          "endLine": 45,
+          "tokens": 1262,
           "summary": "关联：production/specs/beads-camera-phase-gate/spec.md ｜ tasks.",
           "keywords": [
             "Checklist",
@@ -127357,10 +127357,10 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 5,
-          "endLine": 11,
-          "tokens": 181,
-          "summary": "[ ] git diff --name-only 8585c59f..HEAD 与工作树改动只含 spec.md §4 ",
+          "startLine": 7,
+          "endLine": 13,
+          "tokens": 247,
+          "summary": "[x] git diff --name-only 8585c59f..HEAD 与工作树改动只含 spec.md §4 ",
           "keywords": [
             "§4",
             "git",
@@ -127373,10 +127373,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 12,
-          "endLine": 19,
+          "startLine": 14,
+          "endLine": 21,
           "tokens": 141,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -127389,10 +127389,10 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 20,
-          "endLine": 30,
-          "tokens": 263,
-          "summary": "[ ] P1–P5 在 Base Commit 源码上为红（输出摘要已记入回传报告），修复后转绿（K-089）",
+          "startLine": 22,
+          "endLine": 32,
+          "tokens": 509,
+          "summary": "[x] P1–P5 在 Base Commit 源码上为红（红证据摘要已记入回传报告），修复后转绿（K-089）",
           "keywords": [
             "Base",
             "Commit",
@@ -127403,10 +127403,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 31,
-          "endLine": 34,
+          "startLine": 33,
+          "endLine": 36,
           "tokens": 52,
-          "summary": "[ ] pnpm run framework:sync 已执行且 pnpm run framework:sync:che",
+          "summary": "[x] pnpm run framework:sync 已执行且 pnpm run framework:sync:che",
           "keywords": [
             "pnpm",
             "run",
@@ -127419,10 +127419,10 @@
         {
           "anchor": "§5 文档",
           "level": 2,
-          "startLine": 35,
-          "endLine": 37,
-          "tokens": 38,
-          "summary": "[ ] input-control.md 第 124 行补述、版本头 v2.18、修订表 v2.18 行已写入，旧口径未",
+          "startLine": 37,
+          "endLine": 39,
+          "tokens": 49,
+          "summary": "[x] input-control.md 第 124 行补述、版本头 v2.18（顺带补记 v2.17 头未随迁）、修订",
           "keywords": [
             "input",
             "control",
@@ -127432,8 +127432,8 @@
         {
           "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 38,
-          "endLine": 43,
+          "startLine": 40,
+          "endLine": 45,
           "tokens": 123,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -127738,9 +127738,9 @@
     },
     {
       "path": "production/specs/beads-camera-phase-gate/tasks.md",
-      "tokens": 1907,
+      "tokens": 2025,
       "lines": 67,
-      "sha256": "0658c77119de74e865b00dfc67bb276988f0ed66c9ebed734e545a1c4a91c27d",
+      "sha256": "1088f2e41b0ef451b9836db5840fae69f4ce3a0b466ece1018d06ef64ec29ec6",
       "tier": "normal",
       "sections": [
         {
@@ -127748,7 +127748,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 68,
-          "tokens": 1889,
+          "tokens": 2007,
           "summary": "关联 Spec：production/specs/beads-camera-phase-gate/spec.md ｜ T",
           "keywords": [
             "Tasks",
@@ -127780,8 +127780,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 53,
-          "tokens": 1234,
-          "summary": "[ ] Task 1: 先写失败测试（TDD 红）",
+          "tokens": 1352,
+          "summary": "[x] Task 1: 先写失败测试（TDD 红）",
           "keywords": [
             "Tasks",
             "Task",
