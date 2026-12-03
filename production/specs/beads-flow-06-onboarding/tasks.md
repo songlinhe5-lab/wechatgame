@@ -49,7 +49,7 @@
     - **具体改法**：新增局部函数 `drawOnboardingTapRipple`（仅用 `palette.hintBlue` 与 `HINT_PULSE_MS`，`reduceMotion` 退化为静态环，禁止 `builder.text`）；空格（`step === 2`）、有珠（`hintRow/hintCol`）、托盘空槽（`!dashed && guideSlot`）挂入渲染；`!snap.onboarding` 时零新增图元。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/play-page.test.ts tests/ui-golden.test.ts`
     > 执行备注：三挂点全部 `snap.onboarding` 门控；ui-golden 13 帧逐字节不变、play-page 绿。
-  - [ ] SubTask 3.2: 按 K-053 回写 `ux-spec.md` §1 / §6.1 / §6.3（严禁修改任何 `##` / `###` 标题）
+  - [x] SubTask 3.2: 按 K-053 回写 `ux-spec.md` §1 / §6.1 / §6.3（严禁修改任何 `##` / `###` 标题）
     - **目标文件**：`games/beads/design/ux/ux-spec.md`
     - **具体改法**：更新 §1（循环依赖已由 `TODO-FLOW-06` 解除）、§6.1（3 步软引导 + 退场门）、§6.3（首关 `levelIndex===0 && id===1` + `save!==null` + `resetOnboarding()` 预留）；旧表述用删除线留档；不修改任何标题锚点。
     - **验证命令**：`node tools/scripts/ctx-check.mjs`

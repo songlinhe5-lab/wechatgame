@@ -14517,7 +14517,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **测试**：新增 `onboarding.test.ts` 24 例覆盖 spec §6 全 8 场景；迁移 4 份受影响测试（onboarded 双门边界、feedback-vfx 非首关守卫 + 首关激活正例、in-level-snapshot 基线达门消耗、save-identity-boot 预置已引导）——保留原边界守护语义。
 - **验证**：beads 全量 `2031 passed / 0 failed / 7 skipped`；typecheck、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、`ctx:check` 全绿；`verify` 除既有 3 红（es5spread/assets/contracts 基线）无新增 FAIL。
 
-**状态**：🔄 **已施工待盲审**，待 Neon（`wxgame-handoff-review`）对 `aefd0dcd..HEAD` 全量盲审收口。
+**状态**：✅ **完成（2026-12-03，Neon 一轮盲审 PASS 收口）** — `7003627f` 零 P0/P1、白名单严守、0 削弱迁移；beads 全量 **149 文件 / 2031 passed / 0 failed / 7 skipped**（含 `onboarding.test.ts` 24/24、`ui-golden.test.ts` 13/13、`snapshot-shards.test.ts` 9/9）；`tsc --noEmit`（`beads`+`opendata`+全仓 `typecheck`）、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、`harness:smoke`、`check:links`、`check:tasks` 全绿；`pnpm run verify` 22 PASS / 4 既有基线 FAIL（`check:es5spread` / `selftest:fast` 扩展 README / `check:assets` 4 孤儿 / `check:contracts` audio+render，零新增 FAIL）；`kb:sync` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（活跃条目 236）。非阻断 P2 观察（3 条已记录盲审报告）：① `resolveOnboardingGuide` 仅在 `selected && !hasEmpty` 时直接进 Step 1，且 `L00001` 首步因大块 22–24 颗受 12 槽部分收纳仍留旧锚故 2C 兼容、实测 3 步顺畅；② `beads-game.ts:731` 用 `self._levels[0]?.id === 1` 等价 `currentLevel.id === 1`（`levelIndex === 0` 下等价）；③ `onboarded.test.ts:52` 历史注释待清理及 `onboarding.ts:141` `Uint16Array` 防 40k+ 超巨盘溢出。
 
 
 ---
