@@ -27,6 +27,7 @@
 - [x] `pnpm run framework:sync` 已执行且 `pnpm run framework:sync:check` 与 `pnpm run cocos:check` 全绿（beads framework 128 + game 158、breakout 128 + 16 一致；cocos:check 检查 1 跳过 1 失败 0）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1154`（及 `WXG-T-1146~1149` 盲审收口状态）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1154` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] 独立盲审（2026-12-03，目标提交 `0baed7cb`）结论：**`PASS`**（`0 P0 / 0 P1 / 1 P2` 非阻断观察项；`effects-dispatch.test.ts` 白名单缺口透明披露备案放行）
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1154`（及 `WXG-T-1146~1149` 盲审收口状态）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1154` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
