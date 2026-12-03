@@ -38,8 +38,8 @@
     - **具体改法**：运行 `pnpm run framework:sync` 自动同步，⛔ 禁止手工编辑镜像文件。
     - **验证命令**：`pnpm run framework:sync:check && pnpm run cocos:check`
 
-- [ ] Task 3: 新增常驻确定性 Vitest 守卫（覆盖 `spec.md §6` S1–S6）
-  - [ ] SubTask 3.1: 编写 `games/beads/tests/ux03-render-baseline.test.ts`
+- [x] Task 3: 新增常驻确定性 Vitest 守卫（覆盖 `spec.md §6` S1–S6）
+  - [x] SubTask 3.1: 编写 `games/beads/tests/ux03-render-baseline.test.ts`
     - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
     - **具体改法**：
       - 按 `spec.md §6` 实现 S1（32×32 / 48×48 Focus Dim 零遮罩矩形 + alpha 精确调制 + 图集键不膨胀 + 默认帧无 alpha 键）、S2（32 槽满载 + 第 33 颗降级 + H2 短路与全扫逐条等价 + 120 帧数组引用不变）、S3（`trayActionableMask` 默认 0 点 + 组首槽准确 + 120 帧快照缓冲引用不变）、S4（H1/H3 混合紧邻格/槽零跨格字段泄漏，矢量臂 + tint 臂双测）、S5（`L00016`/`L00029` 默认帧无 `alpha` 键）、S6（源码级热路径零字面量回流静态守卫，带函数锚点定位前置腿防假绿）；
