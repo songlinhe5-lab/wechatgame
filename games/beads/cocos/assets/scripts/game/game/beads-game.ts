@@ -3915,6 +3915,11 @@ export class BeadsGame {
     return this._board.tapActive && this._board.tapMoved;
   }
 
+  /** `[WXG-T-1163]` 是否处于抬手惯性滑行态（零分配只读）。 */
+  get gliding(): boolean {
+    return this._board.glideSpeed > 0;
+  }
+
   /**
    * 调试只读：**拖拽/捏合链上的闸位与相机当前值**（WXG-T-167 真机反馈「能缩放不能拖动」复现用）。
    * 不写不测；仅供 [B] 探针与真机 Console 定位「哪一步没走通」，避免靠猜（K-036）。

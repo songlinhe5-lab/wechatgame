@@ -38,7 +38,7 @@
 import type { Game, GameServices, RenderModelBuilder } from '../../framework/index';
 import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES } from '../../framework/index';
 import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index';
-import { ShellPerfProbe, motionLine } from '../diagnostics/shell-perf-probe';
+import { ShellPerfProbe, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe';
 import {
     FACET4_STYLE_ID,
     BEAD_SIZE_DEFAULT,
@@ -146,6 +146,17 @@ const PANEL_PHASE: Readonly<Record<PlayPanelName, BeadsPhase>> = {
 export { motionLine };
 
 /**
+ * `[WXG-T-1163]` 真机压测抄录控制柄（`globalThis.__ux04`，仅 `debugAllowed` 挂载）：
+ * 无日志通道时用 Console/注入面板直接 start/stop 并抄单行读数。
+ */
+export interface Ux04Handle {
+    start(tag?: string): void;
+    stop(): StressSummary | null;
+    report(): StressSummary | null;
+    line(): string;
+}
+
+/**
  * `[WXG-T-601]` 关卡详情道具行角标的 8 档预分配常量表（索引 = 已用位图
  * `window*4 + random*2 + tray`，0 = 三枚全可用 1）。角标档位 = 0/1 两态 ⇒
  * 表覆盖全域、帧内零分配（L5：UI 不逐帧建集合）。
@@ -229,6 +240,8 @@ export class BeadsShell implements Game {
     private _studioBusy = false;
     /** `[WXG-T-1129 / E4]` 惰性性能与拖动卡顿探针（仅 `debugInfo` 开启时实例化，release 零开销）。 */
     private _perfProbe: ShellPerfProbe | null = null;
+    /** `[WXG-T-1163]` 压测抄录控制柄（仅 `debugAllowed` 挂载；`dispose` 时若仍指向本实例则清除）。 */
+    private _ux04: Ux04Handle | null = null;
     private readonly _features = new FeatureRegistry<BeadsFeatureContext>();
     /**
      * 陈列序基准表引用：与 {@link BeadsGame} 构造式 `options.levels ?? LEVELS` **逐字同表达式**
@@ -588,6 +601,10 @@ export class BeadsShell implements Game {
             events.on('haptic:trigger' as string, (payload: unknown) => {
                 const p = payload as { kind?: string };
                 if (!p?.kind || !this.play.vibrateOn) return;
+                // `[WXG-T-1163]` 压测会话内只观测计数，⛔ 不改任何震动派发与节流逻辑。
+                if (this.play.debugInfo && this._perfProbe?.stressActive) {
+                    this._perfProbe.recordHaptic(this._clock());
+                }
                 haptic?.(p.kind as never);
             }),
         );
@@ -657,6 +674,31 @@ export class BeadsShell implements Game {
                 this.meta.spendStamina(STAMINA_START_COST); // 首局开局扣心（§3.14）
             }
         }
+        // `[WXG-T-1163]` 真机压测抄录柄：仅调试许可环境挂载，线上包（debugAllowed=false）零挂载。
+        if (this._debugAllowed) {
+            const shell = this;
+            const handle: Ux04Handle = {
+                start: (tag?: string): void => {
+                    shell.play.setDebugInfo(true);
+                    const probe = (shell._perfProbe ??= new ShellPerfProbe());
+                    probe.startStress(tag ?? 'default', shell._ux04MoveCount());
+                },
+                stop: (): StressSummary | null => shell._perfProbe?.stopStress() ?? null,
+                report: (): StressSummary | null => shell._perfProbe?.lastStressSummary() ?? null,
+                line: (): string => {
+                    const s = shell._perfProbe?.lastStressSummary() ?? null;
+                    return s ? formatStressLine(s) : '';
+                },
+            };
+            this._ux04 = handle;
+            (globalThis as Record<string, unknown>).__ux04 = handle;
+        }
+    }
+
+    /** `[WXG-T-1163]` 读原生触控计数器（框架 `InputManager.moveEventCount`，旧契约对象无此字段时回 0）。 */
+    private _ux04MoveCount(): number {
+        const input = this._services?.input as { readonly moveEventCount?: number } | undefined;
+        return input?.moveEventCount ?? 0;
     }
 
     update(dt: number): void {
@@ -709,13 +751,30 @@ export class BeadsShell implements Game {
         if (frameMs > 0) this.play.sampleDrawFrame(frameMs);
         // `[WXG-T-1109 / E4]` 拖动窗口取样委托外部诊断探针（`debugInfo` 关时不实例化）。
         if (this.play.debugInfo && frameMs > 0) {
-            (this._perfProbe ??= new ShellPerfProbe()).sampleFrame(
+            const probe = (this._perfProbe ??= new ShellPerfProbe());
+            const snap = this.play.snapshot;
+            const dragging = this.play.dragging;
+            probe.sampleFrame(
                 frameMs,
-                this.play.dragging,
+                dragging,
                 this._stepsSinceDraw,
-                this.play.snapshot.gridLeft,
+                snap.gridLeft,
                 () => this.play.readCostForDrag(),
             );
+            // `[WXG-T-1163]` 正交压测会话：仅在激活时多走一腿，未压测零开销。
+            if (probe.stressActive) {
+                probe.sampleStressFrame({
+                    frameMs,
+                    stepsSinceDraw: this._stepsSinceDraw,
+                    gridLeft: snap.gridLeft,
+                    camZoom: snap.camZoom,
+                    dragging,
+                    gliding: this.play.gliding,
+                    flightCount: snap.flightCount,
+                    moveEventCount: this._ux04MoveCount(),
+                    drawCost: this.play.readCostForDrag(),
+                });
+            }
         }
         this._stepsSinceDraw = 0;
         // UI-50：唯一绘制入口 —— 可见路由自下而上画内容，最后叠调试层。
@@ -743,6 +802,12 @@ export class BeadsShell implements Game {
         this._features.disposeAll();
         this._perfProbe?.reset();
         this._perfProbe = null;
+        // `[WXG-T-1163]` 压测抄录柄清理（仅当全局柄仍指向本实例，不误删后继 shell 的）。
+        if (this._ux04) {
+            const g = globalThis as Record<string, unknown>;
+            if (g.__ux04 === this._ux04) delete g.__ux04;
+            this._ux04 = null;
+        }
         for (const off of this._adOffs) off();
         for (const off of this._eventOffs) off();
         const cloudSync = this._cloudSync;

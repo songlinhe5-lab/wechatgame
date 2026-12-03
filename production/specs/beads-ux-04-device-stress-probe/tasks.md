@@ -15,55 +15,55 @@
 
 ## Tasks
 
-- [ ] Task 1: 框架层 `InputManager` 新增零分配原生触控事件计数器
-  - [ ] SubTask 1.1: 在 `packages/framework/src/core/input/input-manager.ts` 增加 `moveEventCount` 只读 getter（`move` 命中主/副指递增 1，`reset()` 归零；不动 `InputSnapshot` 与 `contracts/`）
+- [x] Task 1: 框架层 `InputManager` 新增零分配原生触控事件计数器
+  - [x] SubTask 1.1: 在 `packages/framework/src/core/input/input-manager.ts` 增加 `moveEventCount` 只读 getter（`move` 命中主/副指递增 1，`reset()` 归零；不动 `InputSnapshot` 与 `contracts/`）
     - **目标文件**：`packages/framework/src/core/input/input-manager.ts`
     - **具体改法**：按 `spec.md §3.1` 新增 `_moveEventCount` 标量与 `get moveEventCount(): number`，在 `push` 的 `case 'move'` 命中 `_ownerId` 或 `_id2` 时自增 1，在 `reset()` 归 0。
     - **验证命令**：`pnpm run check:contracts && pnpm --filter @wxgame/framework exec vitest run tests/core/input-manager.test.ts`
-  - [ ] SubTask 1.2: 补齐 `packages/framework/tests/core/input-manager.test.ts` 覆盖 `spec.md §6` S1
+  - [x] SubTask 1.2: 补齐 `packages/framework/tests/core/input-manager.test.ts` 覆盖 `spec.md §6` S1
     - **目标文件**：`packages/framework/tests/core/input-manager.test.ts`
     - **具体改法**：覆盖单帧 4 次同指 `move`、无主陌生 id `move` 忽略、双指捏合主/副指累计、`reset()` 归零及既有 `InputSnapshot` 零回归。
     - **验证命令**：`pnpm --filter @wxgame/framework exec vitest run tests/core/input-manager.test.ts`
 
-- [ ] Task 2: `BeadsGame` / `ShellPerfProbe` / `BeadsShell` 补齐压测采集会话与 `__ux04` 调试柄
-  - [ ] SubTask 2.1: 在 `games/beads/src/game/beads-game.ts` 新增零分配只读 getter `get gliding(): boolean`
+- [x] Task 2: `BeadsGame` / `ShellPerfProbe` / `BeadsShell` 补齐压测采集会话与 `__ux04` 调试柄
+  - [x] SubTask 2.1: 在 `games/beads/src/game/beads-game.ts` 新增零分配只读 getter `get gliding(): boolean`
     - **目标文件**：`games/beads/src/game/beads-game.ts`
     - **具体改法**：`get gliding(): boolean { return this._board.glideSpeed > 0; }`（紧邻 `get dragging()`）。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 2.2: 在 `games/beads/src/diagnostics/shell-perf-probe.ts` 扩展正交压测会话与单行抄录格式化函数
+  - [x] SubTask 2.2: 在 `games/beads/src/diagnostics/shell-perf-probe.ts` 扩展正交压测会话与单行抄录格式化函数
     - **目标文件**：`games/beads/src/diagnostics/shell-perf-probe.ts`
     - **具体改法**：
       - 严格保持既有 `sampleFrame` / `motionLine` / `applyToDebugState` / `DRAG_LINE_LINGER_FRAMES` 行为不变；
       - 按 `spec.md §3.3` 实现 `StressSampleInput`、`StressSummary`、`formatStressLine`、`startStress`、`sampleStressFrame`、`recordHaptic`（16 槽定长环形时间戳缓存，零分配计算 250ms 滑窗峰值 Hz）、`stopStress`、`lastStressSummary`、`stressActive`；
       - 妥善处理 0 帧、`frameMs <= 0`/`NaN`、超 600 帧与 `moveEventCount` 回退保护（绝不产生 `NaN`/`Infinity`/负 Hz）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/drag-window-probe.test.ts tests/beads-diagnostics-plugins.test.ts`
-  - [ ] SubTask 2.3: 在 `games/beads/src/game/beads-shell.ts` 接入压测采样、短震观测与 `globalThis.__ux04`（受 `debugAllowed` 门控）
+  - [x] SubTask 2.3: 在 `games/beads/src/game/beads-shell.ts` 接入压测采样、短震观测与 `globalThis.__ux04`（受 `debugAllowed` 门控）
     - **目标文件**：`games/beads/src/game/beads-shell.ts`
     - **具体改法**：
       - 按 `spec.md §3.4` 在 `init()`（仅 `this._debugAllowed`）挂载 `globalThis.__ux04`，`dispose()` 清理；
       - 在 `buildRenderModel`（`this.play.debugInfo && frameMs > 0`）仅读一次 `const snap = this.play.snapshot`，在 `probe.stressActive` 时调用 `sampleStressFrame`（用 `snap.gridLeft`、`snap.camZoom`、`snap.flightCount`、`this.play.dragging`、`this.play.gliding`、`(this._services?.input as { readonly moveEventCount?: number } | undefined)?.moveEventCount ?? 0`）；
       - 在既有 `haptic:trigger` 回调的 `vibrateOn` 派发支，仅当 `this.play.debugInfo && this._perfProbe?.stressActive` 时调用 `this._perfProbe.recordHaptic(this._clock())`（不改动任何震动派发逻辑）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/drag-window-probe.test.ts tests/beads-diagnostics-plugins.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
-  - [ ] SubTask 2.4: 运行 `pnpm run framework:sync` 自动同步全部 5 份 Cocos 镜像并验证
+  - [x] SubTask 2.4: 运行 `pnpm run framework:sync` 自动同步全部 5 份 Cocos 镜像并验证
     - **目标文件**：`spec.md §4` 列明的 5 份 Cocos 镜像（自动生成）
     - **具体改法**：运行 `pnpm run framework:sync`，⛔ 禁止手工修改镜像。
     - **验证命令**：`pnpm run framework:sync:check && pnpm run cocos:check`
 
-- [ ] Task 3: 新增确定性模拟单测（覆盖 `spec.md §6` S2–S4）
-  - [ ] SubTask 3.1: 编写 `games/beads/tests/ux04-stress-probe.test.ts`
+- [x] Task 3: 新增确定性模拟单测（覆盖 `spec.md §6` S2–S4）
+  - [x] SubTask 3.1: 编写 `games/beads/tests/ux04-stress-probe.test.ts`
     - **目标文件**：`games/beads/tests/ux04-stress-probe.test.ts`
     - **具体改法**：覆盖 S2（大倍率 120Hz 触控 + 惯性滑行 + 32 槽飞行 + 高频短震 + 48ms 尖刺判定 + `formatStressLine` 单行格式 + `vibrateOn=false` 零短震计数）、S3（未启动/0 帧/700 帧超窗/非法 `frameMs`/`moveEventCount` 回退）、S4（`debugAllowed: false` 无 `__ux04`、`dispose()` 清理、`debugInfo: false` 零实例化）；⛔ 禁止 `Math.random()`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux04-stress-probe.test.ts tests/drag-window-probe.test.ts tests/beads-diagnostics-plugins.test.ts`
 
-- [ ] Task 4: 落盘真机压测执行规程与空白回填表并过全量门禁
-  - [ ] SubTask 4.1: 撰写 `production/qa/beads/ux04-device-stress-protocol.md`
+- [x] Task 4: 落盘真机压测执行规程与空白回填表并过全量门禁
+  - [x] SubTask 4.1: 撰写 `production/qa/beads/ux04-device-stress-protocol.md`
     - **目标文件**：`production/qa/beads/ux04-device-stress-protocol.md`
     - **具体改法**：
       - 按 `spec.md §6` S5 写明设备矩阵（iOS + Android 微信小游戏真机）、构建/预览前置与解除条件、大倍率（`zoom ≥ 1.5` / `2.0`）三组标准压测场景（`S-GLIDE` 惯性急停、`S-FLIGHT` 32 槽飞行+惯性叠加、`S-HAPTIC` 高频短震+飞行叠加）；
       - 给出 `__ux04.start/stop/line` 操作法与微信真机免日志抄录指引、通过/预警/失败判据表（对齐 `judgeMotionJudder` 与 `render-perf-device-baseline.md §14`）；
       - 所有实测数据格严格留 `[待真机回填]`，并显式标注真机取证当前 `BLOCKED` 原因（无物理真机与上传私钥）；文件远低于 8,000 tokens（B 门零豁免）。
     - **验证命令**：`pnpm run ctx:build && pnpm run ctx:check`
-  - [ ] SubTask 4.2: 全量自验并勾选 `checklist.md`
+  - [x] SubTask 4.2: 全量自验并勾选 `checklist.md`
     - **目标文件**：`production/specs/beads-ux-04-device-stress-probe/checklist.md`
     - **具体改法**：依次跑 `pnpm run typecheck`、`pnpm run check:contracts`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values`、`pnpm run framework:sync:check`、`pnpm run cocos:check`、`pnpm --filter @wxgame/framework exec vitest run`、`pnpm --filter @wxgame/beads exec vitest run` 与 `pnpm run verify`，核对白名单与并发脏文件未误加。
     - **验证命令**：`pnpm run verify`

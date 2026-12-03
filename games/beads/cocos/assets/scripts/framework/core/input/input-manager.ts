@@ -79,6 +79,16 @@ export class InputManager implements InputManagerLike {
   private _y2 = 0;
   private _prevX2 = 0;
   private _prevY2 = 0;
+  /** `[WXG-T-1163]` 自上次 `reset()` 起累计收到的原生 `move` 事件数（单调递增，零分配）。 */
+  private _moveEventCount = 0;
+
+  /**
+   * `[WXG-T-1163]` 原生触控采样率读数源：只记命中主/副指槽的有效 `move`，
+   * 无主游离事件不计；不进出 `InputSnapshot` / `contracts/` L0 契约。
+   */
+  get moveEventCount(): number {
+    return this._moveEventCount;
+  }
 
   get isDown(): boolean {
     return this._isDown;
@@ -116,9 +126,11 @@ export class InputManager implements InputManagerLike {
         if (sample.id === this._ownerId) {
           this._x = sample.x;
           this._y = sample.y;
+          this._moveEventCount += 1;
         } else if (sample.id === this._id2) {
           this._x2 = sample.x;
           this._y2 = sample.y;
+          this._moveEventCount += 1;
         }
         break;
       case 'up':
@@ -225,6 +237,7 @@ export class InputManager implements InputManagerLike {
     this._y2 = 0;
     this._prevX2 = 0;
     this._prevY2 = 0;
+    this._moveEventCount = 0;
     this._snapshot = EMPTY;
     this._snapshotDirty = false;
   }

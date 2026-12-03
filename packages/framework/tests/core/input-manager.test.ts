@@ -258,4 +258,40 @@ describe('InputManager', () => {
     expect(snap4).not.toBe(snap3);
     expect(snap4).toBe(input.snapshot);
   });
+
+  // ── [WXG-T-1163] S1：原生触控采样率计数器（moveEventCount）──────────────
+
+  it('moveEventCount: counts owner moves, ignores stray/down/up, zeroes on reset', () => {
+    const input = new InputManager();
+    // 单固定步周期：1 down + 4 同指 move（240Hz 屏在 60Hz 帧内 4 次采样）+ 1 无主 move + 1 up。
+    input.beginFrame();
+    input.push(sample(1, 100, 100, 'down'));
+    for (let i = 1; i <= 4; i += 1) input.push(sample(1, 100 + i, 100, 'move'));
+    input.push(sample(99, 0, 0, 'move')); // 无主游离事件不计
+    input.push(sample(1, 104, 100, 'up'));
+    expect(input.moveEventCount).toBe(4);
+    // InputSnapshot 字段语义逐字不变：坐标仍为最后一次有效 move。
+    const s = input.snapshot;
+    expect(s.x).toBe(104);
+    expect(s.isDown).toBe(false);
+    expect(s.justUp).toBe(true);
+    input.endFrame(1 / 60);
+    input.reset();
+    expect(input.moveEventCount).toBe(0);
+  });
+
+  it('moveEventCount: accumulates across both pinch slots and survives frames', () => {
+    const input = new InputManager();
+    input.beginFrame();
+    input.push(sample(1, 10, 10, 'down'));
+    input.push(sample(2, 50, 50, 'down'));
+    input.endFrame(1 / 60);
+    input.beginFrame();
+    input.push(sample(1, 20, 20, 'move')); // 主指
+    input.push(sample(2, 60, 60, 'move')); // 副指
+    input.push(sample(1, 30, 30, 'move'));
+    expect(input.moveEventCount).toBe(3);
+    input.endFrame(1 / 60); // 计数不随帧末清零（单调递增，仅 reset 归零）
+    expect(input.moveEventCount).toBe(3);
+  });
 });
