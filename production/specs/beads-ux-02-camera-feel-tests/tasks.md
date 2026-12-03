@@ -56,3 +56,38 @@
 ## Review Fix Queue
 
 <!-- 盲审端（wxgame-handoff-review）在此追加 T-Fix-01..N -->
+
+> 第 1 轮盲审（2026-12-03，审 `8cdb286e..f348fa42`）：**FAIL（需返工）**。门禁全绿（定向 22/22、beads 全量 2103 passed / 7 skipped、typecheck / check:arch / check:frozen-values / check:links / check:tasks exit 0），但 G1/G2 钉住了已裁定为 bug 的 Q1 现行为。仍只许改 `games/beads/tests/camera-feel.test.ts`，⛔ 改 `src/`。
+
+- [ ] **T-Fix-01**
+  - **级别**：P1
+  - **目标文件**：`games/beads/tests/camera-feel.test.ts` 的 G1（约 657–673 行）、G2（约 675–703 行）
+  - **问题**：两条都用 `flingAt(h, 80, 4, 1, 0)`（约 4800 px/s），相机在滑行早期就撞上 clamp 边界，之后 glideSpeed 在相机不动的情况下继续衰减。G2 断言「n*−1 帧仍 gliding」，等于把「贴边仍在滑行 → 吞点击」（Q1）写成了契约。盲审模拟 Q1 修法（平移量为 0 时停止滑行）后 G1、G2 变红，违反 `spec.md §5/§7`。
+  - **具体修改要求**：
+    1. G1/G2 改用不会贴边的甩动速度，例如 `BRAKE_FLING_D` 或 `CAMERA_FLICK_V_MIN * STEP_S * k`。k 须满足：总滑行距离 \(v_0 / \ln(1/\text{KEEP})\) 小于抬手时该方向剩余的 clamp 余量。请在注释里写出这个不等式。
+    2. G2 从抬手帧到 n*−1 帧，**每帧**都断言 `camera.offsetX` 相对上一帧严格变化（未贴边），然后才断言 gliding / idle。
+    3. G1 的衰减比断言保留不变。
+  - **验证命令**：
+    1. `pnpm --filter @wxgame/beads exec vitest run tests/camera-feel.test.ts`（22/22）。
+    2. 自证不钉 Q1：本地临时把 `board-camera` 控制器的滑行步改成「本帧 clamp 后 offset 未变 ⇒ 速度清零、转 idle」，重跑 G 组须仍全绿，然后 `git checkout -- games/beads/src` 还原；在回传报告里写出这次自证的结果。
+
+- [ ] **T-Fix-02**
+  - **级别**：P2
+  - **目标文件**：`camera-feel.test.ts` 约 499 行（enterPanorama 前置断言）
+  - **问题**：`ctrlOf(h.game).state` 是手势状态机（idle / pendingTap / panning / pinching / gliding / brakeSwallow），永远不会等于 `'focus'`，所以这条断言恒真，起不到守住「不在聚焦补间中点胶囊」的作用。
+  - **具体修改要求**：改为 `expect(ctrlOf(h.game)._focusActive, '前置：非聚焦补间（可点胶囊）').toBe(false)`，并同步修改 checklist 里对应的描述。
+  - **验证命令**：同 T-Fix-01 的第 1 条命令。另须自证：临时把前置条件改成在聚焦补间中途调用，该断言须变红，然后还原。
+
+- [ ] **T-Fix-03**
+  - **级别**：P2
+  - **目标文件**：`camera-feel.test.ts` 约 452–455 行（Z5）
+  - **问题**：`visCols = DESIGN_W / layout.pitch`、`visRows = 带高 / pitch` 只取决于 zoom，与相机落点无关。被夹到盘角后实际可见的格数没有被检验，等于把「行列可见格数 ≥ MIN_VISIBLE_CELLS」重复验成了 zoom 上限。
+  - **具体修改要求**：仿照 UX-01 的 visCells 写法，用 `gridLayoutFor` 得到盘面 left/right/top/bottom，分别与屏幕 `[0, DESIGN_W]`、`[PUZZLE_BAND.yMin, PUZZLE_BAND.yMax]` 求交，再除以 pitch，得到列、行可见格数，然后断言二者都 ≥ `MIN_VISIBLE_CELLS`。
+  - **验证命令**：同 T-Fix-01 的第 1 条命令。
+
+- [ ] **T-Fix-04**
+  - **级别**：P2
+  - **目标文件**：`camera-feel.test.ts` 的 B2–B5（约 250–360 行）
+  - **问题**：`spec.md §6` 要求 B 组凡是「滑行中按下」的用例，按下前一帧都要断言 `camera.offsetX` 相对上上帧仍在变化。目前只有 B1（经 `glideUntilBrakeWindow`）满足，B2–B5 只靠注释「天然不贴边」。
+  - **具体修改要求**：B2–B5 在按下前补上与 `glideUntilBrakeWindow` 同口径的未贴边断言，可抽一个小工具函数复用。
+  - **验证命令**：同 T-Fix-01 的第 1 条命令。
