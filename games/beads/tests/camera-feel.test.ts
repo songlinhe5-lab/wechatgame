@@ -231,6 +231,18 @@ function glideUntilBrakeWindow(h: Harness, end: { x: number; y: number }): { x: 
   return gscreen(h, end.x, end.y);
 }
 
+/**
+ * [T-Fix-04] B2–B5 按下前贴边约束（Q1 防御，与 `glideUntilBrakeWindow` 同口径）：
+ * 抬手帧后推进一个滑行步（v≈360·k≈347 仍在 BRAKE_V 阈上），断言 offsetX 相对上一帧
+ * 严格变化 ⇒ 相机未贴边，按下发生在「仍在滑行」区。
+ */
+function glideStepNotClamped(h: Harness): void {
+  const c = cameraOf(h.game);
+  const oxPrev = c.offsetX;
+  gframe(h, []);
+  expect(c.offsetX, '贴边约束：按下前一帧 offsetX 仍在变化（未贴边）').not.toBe(oxPrev);
+}
+
 describe('[WXG-T-1157] B 刹停吞点击', () => {
   it('B1 阈值下方照常落子：滑行衰减到 ≤ BRAKE_V 后原地点按 ⇒ pendingTap（非 brakeSwallow）、抬手 taps+1、滑行归 0', () => {
     const h = feelHarness('t1157-b1', bigLevel());
@@ -253,8 +265,8 @@ describe('[WXG-T-1157] B 刹停吞点击', () => {
     const end = flingAt(h, BRAKE_FLING_D, 4, 1, 0);
     const e = gscreen(h, end.x, end.y);
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'up' }]);
-    // 抬手帧后首帧即读（v = 180·k > BRAKE_V），无需推进 ⇒ 天然不贴边。
     expect(gl.state).toBe('gliding');
+    glideStepNotClamped(h); // [T-Fix-04] 按下前未贴边断言
     expect(gl.glideSpeed, '前置：速度仍在 BRAKE_V 阈上').toBeGreaterThan(CAMERA_BRAKE_V);
     const taps0 = h.game.tapsThisLevel;
     const ev0 = h.count('board:selected');
@@ -273,6 +285,7 @@ describe('[WXG-T-1157] B 刹停吞点击', () => {
     const e = gscreen(h, end.x, end.y);
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'up' }]);
     expect(gl.state).toBe('gliding');
+    glideStepNotClamped(h); // [T-Fix-04] 按下前未贴边断言
     expect(gl.glideSpeed, '前置：阈上速度').toBeGreaterThan(CAMERA_BRAKE_V);
     const taps0 = h.game.tapsThisLevel;
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'down' }]);
@@ -302,6 +315,7 @@ describe('[WXG-T-1157] B 刹停吞点击', () => {
     const e = gscreen(h, end.x, end.y);
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'up' }]);
     expect(gl.state).toBe('gliding');
+    glideStepNotClamped(h); // [T-Fix-04] 按下前未贴边断言
     expect(gl.glideSpeed, '前置：阈上速度').toBeGreaterThan(CAMERA_BRAKE_V);
     const taps0 = h.game.tapsThisLevel;
     const ev0 = h.count('board:selected');
@@ -335,6 +349,7 @@ describe('[WXG-T-1157] B 刹停吞点击', () => {
     const e = gscreen(h, end.x, end.y);
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'up' }]);
     expect(gl.state).toBe('gliding');
+    glideStepNotClamped(h); // [T-Fix-04] 按下前未贴边断言
     expect(gl.glideSpeed, '前置：阈上速度').toBeGreaterThan(CAMERA_BRAKE_V);
     const taps0 = h.game.tapsThisLevel;
     gframe(h, [
@@ -449,8 +464,14 @@ describe('[WXG-T-1157] Z 低倍智能门', () => {
     expect(gl._focusActive, '补间结束').toBe(false);
     expect(c.zoom, 'zoom 到 TARGET').toBeCloseTo(ZOOM_FOCUS_TARGET, 6);
     const layout = gridLayoutFor(ZC, ZR, c);
-    const visCols = DESIGN_W / layout.pitch;
-    const visRows = (PUZZLE_BAND.yMax - PUZZLE_BAND.yMin) / layout.pitch;
+    // [T-Fix-03] 旧式 visCols/visRows 只取决于 zoom（与落点无关）⇒ 等于重复验 zoom 上限。
+    // 仿 UX-01 visCells：盘面屏幕界（left/right/top/bottom）分别与屏幕 [0, DESIGN_W]、
+    // [PUZZLE_BAND.yMin, yMax] 求交再除 pitch ⇒ 检验夹到盘角后**实际**可见格数。
+    const right = layout.left + ZC * layout.pitch;
+    const visCols = (Math.min(right, DESIGN_W) - Math.max(layout.left, 0)) / layout.pitch;
+    const visRows =
+      (Math.min(layout.top, PUZZLE_BAND.yMax) - Math.max(layout.bottom, PUZZLE_BAND.yMin)) /
+      layout.pitch;
     expect(visCols, '列可见格数 ≥ MIN_VISIBLE_CELLS').toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
     expect(visRows, '行可见格数 ≥ MIN_VISIBLE_CELLS').toBeGreaterThanOrEqual(MIN_VISIBLE_CELLS - 1e-6);
     const before = { ...c };
@@ -496,7 +517,8 @@ describe('[WXG-T-1157] M 全景记忆', () => {
     const fit = computeFitZoom(h.game.grid.cols, h.game.grid.rows, h.game.grid.contentColSpan());
     setZoom(h.game, fit + PANORAMA_SHOW_DELTA + 0.3);
     void h.game.snapshot;
-    expect(ctrlOf(h.game).state, '前置：非聚焦补间（可点胶囊）').not.toBe('focus');
+    // [T-Fix-02] `state` 是手势状态机（无 'focus' 值）⇒ 旧断言恒真；改读 `_focusActive` 真守 Q2 前置。
+    expect(ctrlOf(h.game)._focusActive, '前置：非聚焦补间（可点胶囊）').toBe(false);
     capsuleTap(h);
     for (let i = 0; i < tweenFrames(PANORAMA_MS); i++) gframe(h, []);
     return fit;
@@ -657,7 +679,11 @@ describe('[WXG-T-1157] G 惯性衰减', () => {
   it('G1 衰减律：抬手帧后 v₀ 起，每帧 glideSpeed / 上一帧 = CAMERA_GLIDE_KEEP ** STEP_S', () => {
     const h = feelHarness('t1157-g1', bigLevel());
     const gl = ctrlOf(h.game);
-    const end = flingAt(h, 80, 4, 1, 0);
+    // [T-Fix-01] ⛔ 旧快甩 d=80（v₀≈4800）滑行早期即撞 clamp ⇒ 钉住 Q1「贴边仍滑行」。
+    // 改用 BRAKE_FLING_D（v₀=360）：不等式 总滑行距离 ≈ v₀ / ln(1/KEEP)
+    // = 360 / ln(1/0.12) ≈ 170 设计 px < 抬手时 +X 方向剩余 clamp 余量（maxOffX−offsetX ≈ 570 px）
+    // ⇒ 全程不贴边（G2 逐帧 offsetX 变化断言兜底）。
+    const end = flingAt(h, BRAKE_FLING_D, 4, 1, 0);
     const e = gscreen(h, end.x, end.y);
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'up' }]);
     expect(gl.state, '前置：快甩抬手 ⇒ gliding').toBe('gliding');
@@ -672,11 +698,13 @@ describe('[WXG-T-1157] G 惯性衰减', () => {
     }
   });
 
-  it('G2 收敛帧：n* 由循环求（v₀·k^n < V_STOP），n*−1 帧仍 gliding、n* 帧 idle 且速度归 0，之后相机逐位不变', () => {
+  it('G2 收敛帧：n* 由循环求（v₀·k^n < V_STOP），n*−1 帧仍 gliding 且逐帧 offsetX 变化（未贴边）、n* 帧 idle 且速度归 0，之后相机逐位不变', () => {
     const h = feelHarness('t1157-g2', bigLevel());
     const gl = ctrlOf(h.game);
-    flingAt(h, 80, 4, 1, 0);
-    const end = { x: DESIGN_W / 2 + 80 * 4 + BOARD_TAP_MOVE_THRESHOLD + 1, y: bandMid };
+    const c = cameraOf(h.game);
+    // [T-Fix-01] 与 G1 同口径不贴边甩速（不等式见 G1 注释）：总滑行距离
+    // v₀ / ln(1/KEEP) = 360 / ln(1/0.12) ≈ 170 设计 px < 抬手时 +X 剩余 clamp 余量（≈570 px）。
+    const end = flingAt(h, BRAKE_FLING_D, 4, 1, 0);
     const e = gscreen(h, end.x, end.y);
     gframe(h, [{ id: 1, x: e.x, y: e.y, phase: 'up' }]);
     expect(gl.state).toBe('gliding');
@@ -688,9 +716,13 @@ describe('[WXG-T-1157] G 惯性衰减', () => {
       v *= K_STEP;
       nStar += 1;
     }
-    let i = 1;
-    for (; i < nStar; i++) {
+    // [T-Fix-01] 抬手帧 → n*−1 帧逐帧断言 offsetX 相对上一帧严格变化 ⇒ 相机始终在动（未贴边），
+    // 「仍 gliding」不再可能钉住 Q1（贴边静止仍滑行）现行为。
+    let prevX = c.offsetX;
+    for (let i = 1; i < nStar; i++) {
       gframe(h, []);
+      expect(c.offsetX, `第 ${i} 帧（< n*=${nStar}）offsetX 相对上一帧变化（未贴边）`).not.toBe(prevX);
+      prevX = c.offsetX;
       expect(gl.state, `第 ${i} 帧（< n*=${nStar}）仍 gliding`).toBe('gliding');
     }
     gframe(h, []);
