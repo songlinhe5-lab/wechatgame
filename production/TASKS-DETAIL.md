@@ -14677,4 +14677,24 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
 
+## WXG-T-1160
+
+**ctx 索引器排除 .gitignore 目录修复（根治索引抖动）**
+
+**触发（用户原话）**：「趁执行端施工间隙，规划 ctx 索引器排除 `.gitignore` 目录的工具单，把 `verify` 里最后一项环境红清零。」规模 = 轻量单域（工具链缺陷修复 + 装置自测），与在制单 WXG-T-1159 零源码交集。
+
+**侦察根因（实测钉死）**：
+- `tools/scripts/lib/context-index.mjs::listMarkdown()` 用 `readdirSync` 走盘、仅跳过点目录与 `SKIP_DIRS`（不含 `extensions`），不问 git（K-058）。
+- `games/*/cocos/extensions/` 在 `.gitignore` 中 ⇒ `git status` 不汇报其中的 28 篇扩展 README（`beads` 17 + `breakout` 11）⇒ `dirtySet()` 不含它们 ⇒ `resolveContent()` 误按「已跟踪干净文件」从工作树写进 `ctx/index.json`。不同环境权限/目录有无不同，导致每次提交在 `ctx/index.json` 来回增删 9045 行，`verify` 中 `selftest:fast` → `ctx:check` 报 17 个新文件过期。
+- 实测 `git ls-files --cached --others --exclude-standard -z -- '*.md'` 叠加点目录、`SKIP_DIRS`、磁盘软链（跳过 `my-skills/*/references/*.md` 14 个受跟踪软链，与原 `entry.isFile()` 严格同口径）过滤后，沙盒内外精确恒为 581 篇，较旧 `readdirSync`（609 篇）精确减少 28 篇 `extensions/**` README，零误增误删。
+
+**交接包**：`production/specs/ctx-indexer-gitignore-exclude/{spec,tasks,checklist}.md`；Base Commit `ac09c18ff2fcddb98cff3957a68d26e6e5d99dbe`。
+
+**白名单**：新增 `tools/scripts/context-ignore-selftest.mjs`（S1–S7，TDD 先红后绿）；修改 `tools/scripts/lib/context-index.mjs`（`SKIP_DIRS` 增 `'extensions'`、`listMarkdown(root = ROOT)` 改 git 权威源 + 非 git 回退 `readdirSync`）、`package.json`（加 `ctx:ignore:selftest`）、`tools/scripts/selftests.mjs`（入 `TIERS.fast`）、`ctx/{index.json,BUDGET.md,hot-files.md}`（`ctx:build` 产出）及本目录 tasks/checklist。⛔ 碰 `games/**`、`packages/**`、`docs/**`、`.gitignore`、`ctx/ROUTES.md`、`.scene/.prefab/.meta`；⛔ add 工作区并发未提交项。
+
+**教训命中**：K-058、K-218、K-181、K-189、K-030、K-089、K-036、K-046（工作树全局最大号 1159 ⇒ 1160）。
+
+**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+
+
 

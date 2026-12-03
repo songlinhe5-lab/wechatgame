@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "10d4adde5f25c883b735e42e930a841146817a2c4c41fc06c92d1849d3eb3e40",
+      "sha256": "332e7376b8ba7e8178a141124f711389a921cc3326f23bdd23929814d815a439",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 482021 14680 normal",
+          "summary": "1 production/TASKS-DETAIL.md 482713 14700 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "0b13850699ae7891835b38cab88639718f6ac26c1ee5ad64ee6d91baee41d2f3",
+      "sha256": "29270d1e1a70089faa5d88bd308442ee8ee73b548e3aa4d6814657969d4a39c0",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 459 行 / 141634 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 460 行 / 141910 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+460 · §待排（backlog，无号，立项时领取…=430+31",
+          "summary": "§WXG 任务台账（SSOT）=1+461 · §待排（backlog，无号，立项时领取…=431+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14680 行 / 482021 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14700 行 / 482713 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14681 · §WXG-T-1148=14397+27 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14701 · §WXG-T-1149=14424+19 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97990,17 +97990,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 482021,
-      "lines": 14680,
-      "sha256": "8c144e9c91a6c5cff8ed835fb6a775825295c4f391ea2acbdcd94d32e38bc3f6",
+      "tokens": 482713,
+      "lines": 14700,
+      "sha256": "eac22e4cdfea36a98fbd3095d8f92538e9b3de4f88027828eba58edf8c6a545a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14681,
-          "tokens": 482004,
+          "endLine": 14701,
+          "tokens": 482696,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117359,28 +117359,41 @@
           "anchor": "§WXG-T-1159",
           "level": 2,
           "startLine": 14661,
-          "endLine": 14681,
+          "endLine": 14679,
           "tokens": 646,
           "summary": "相机惯性贴边停滑与补间中途全景记忆修复（UX-02 Q1/Q2）",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1160",
+          "level": 2,
+          "startLine": 14680,
+          "endLine": 14701,
+          "tokens": 689,
+          "summary": "ctx 索引器排除 .gitignore 目录修复（根治索引抖动）",
+          "keywords": [
+            "WXG",
+            "ctx",
+            "gitignore"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 141634,
-      "lines": 459,
-      "sha256": "7f227c98830d355a80fe6633f5911d6853a18dbc02eb9a21038f6bb219796ee1",
+      "tokens": 141910,
+      "lines": 460,
+      "sha256": "d7bc62b5643d025d40ce00a377cc298e8b85413c8d154e248d4e8e662bbc8482",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 460,
-          "tokens": 141625,
+          "endLine": 461,
+          "tokens": 141901,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117393,8 +117406,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 430,
-          "endLine": 460,
+          "startLine": 431,
+          "endLine": 461,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -139837,6 +139850,469 @@
           "startLine": 56,
           "endLine": 96,
           "tokens": 1249,
+          "summary": "<!-- 盲审端（wxgame-handoff-review）在此追加 T-Fix-01..N -->",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/ctx-indexer-gitignore-exclude/checklist.md",
+      "tokens": 644,
+      "lines": 27,
+      "sha256": "942c6ded08f40535c7e9cd42b5739a663cf7d2dec5076921712be9042410455c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: ctx 索引器排除 .gitignore 目录修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 628,
+          "summary": "关联：production/specs/ctx-indexer-gitignore-exclude/spec.md ｜ ",
+          "keywords": [
+            "Checklist",
+            "ctx",
+            "gitignore",
+            "production",
+            "specs",
+            "indexer"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 232,
+          "summary": "[ ] git diff --name-only ac09c18f..HEAD 与工作树改动仅含 spec.md §4 ",
+          "keywords": [
+            "§4",
+            "git",
+            "diff",
+            "name",
+            "only",
+            "ac09c18f"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 16,
+          "tokens": 70,
+          "summary": "[ ] L1：未编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 134,
+          "summary": "[ ] TDD 红证据：S1、S2 在 Base Commit 源码上为红，失败摘要已记入回传报告（K-089）",
+          "keywords": [
+            "TDD",
+            "Base",
+            "Commit",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 28,
+          "tokens": 108,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/ctx-indexer-gitignore-exclude/spec.md",
+      "tokens": 3082,
+      "lines": 124,
+      "sha256": "5513aab0d371e73343e871de4ed12e5366cb1ba79600592519ee7cc9e88a8c03",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§ctx 索引器排除 .gitignore 目录修复 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 125,
+          "tokens": 3067,
+          "summary": "Feature: ctx-indexer-gitignore-exclude",
+          "keywords": [
+            "ctx",
+            "gitignore",
+            "Spec",
+            "Feature",
+            "indexer",
+            "exclude"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 23,
+          "tokens": 338,
+          "summary": "当前 pnpm run verify 仅剩 1 项环境红：selftest:fast → ctx:check 在不同运行",
+          "keywords": [
+            "Why",
+            "pnpm",
+            "run",
+            "verify",
+            "selftest",
+            "fast"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 34,
+          "tokens": 485,
+          "summary": "tools/scripts/lib/context-index.mjs：",
+          "keywords": [
+            "What",
+            "Changes",
+            "tools",
+            "scripts",
+            "lib",
+            "context"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 59,
+          "tokens": 461,
+          "summary": "公开签名向后兼容：export function listMarkdown(root = ROOT): string[]",
+          "keywords": [
+            "export",
+            "function",
+            "listMarkdown",
+            "root",
+            "ROOT",
+            "string"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 79,
+          "tokens": 373,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 64,
+          "tokens": 12,
+          "summary": "tools/scripts/context-ignore-selftest.mjs",
+          "keywords": [
+            "tools",
+            "scripts",
+            "context",
+            "ignore",
+            "selftest",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 72,
+          "tokens": 167,
+          "summary": "tools/scripts/lib/context-index.mjs（仅 SKIP_DIRS 增 'extension",
+          "keywords": [
+            "tools",
+            "scripts",
+            "lib",
+            "context",
+            "index",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 79,
+          "tokens": 176,
+          "summary": "⛔ games/、packages/、docs/、my-skills/、memory/、knowledge/（WXG-T",
+          "keywords": [
+            "games",
+            "packages",
+            "docs",
+            "skills",
+            "memory",
+            "knowledge"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 80,
+          "endLine": 86,
+          "tokens": 85,
+          "summary": "❌ 移除 check-context-budget.mjs 中的 partitionEnvMissing（历史防误报兜底",
+          "keywords": [
+            "Out",
+            "Scope",
+            "check",
+            "context",
+            "budget",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 125,
+          "tokens": 943,
+          "summary": "全部写在 tools/scripts/context-ignore-selftest.mjs（使用 mkdtempSyn",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "tools",
+            "scripts",
+            "context",
+            "ignore"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1：`.gitignore` 忽略目录中的未跟踪 `.md` 被排除（含自定义目录名）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 94,
+          "tokens": 107,
+          "summary": "WHEN 在临时 git 仓中写 .gitignore 忽略 games/beads/cocos/extensions/",
+          "keywords": [
+            ".gitignore",
+            ".md",
+            "Scenario",
+            "gitignore",
+            "WHEN",
+            "git"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2：`.gitignore` 忽略的单个文件模式（如 `*.local.md`）同样被排除",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 98,
+          "tokens": 58,
+          "summary": "WHEN .gitignore 写 *.local.md，工作树放未跟踪的 docs/scratch.local.md",
+          "keywords": [
+            ".gitignore",
+            "*.local.md",
+            "Scenario",
+            "gitignore",
+            "local",
+            "WHEN"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3：受跟踪的 `.md` 符号链接不入索引（同原 `entry.isFile()` 口径）",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 102,
+          "tokens": 65,
+          "summary": "WHEN 临时 git 仓内创建真实文件 docs/real.md 与受跟踪符号链接 my-skills/demo/re",
+          "keywords": [
+            ".md",
+            "entry.isFile()",
+            "Scenario",
+            "entry",
+            "isFile",
+            "WHEN"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4：`SKIP_DIRS`（`archive`）与点目录（`.cursor`）即使已跟踪仍被排除",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 39,
+          "summary": "WHEN 临时 git 仓内提交 knowledge/archive/old.md 与 .cursor/rules/r.",
+          "keywords": [
+            "SKIP_DIRS",
+            "archive",
+            ".cursor",
+            "Scenario",
+            "cursor",
+            "WHEN"
+          ]
+        },
+        {
+          "anchor": "§Scenario S5：已跟踪但磁盘暂删的 `.md` 仍留在列表中（守 WXG-T-026 HEAD 契约）",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 110,
+          "tokens": 50,
+          "summary": "WHEN 临时 git 仓内提交 docs/deleted-local.md 后在磁盘 unlinkSync 删除（不 ",
+          "keywords": [
+            ".md",
+            "Scenario",
+            "WXG",
+            "HEAD",
+            "WHEN",
+            "git"
+          ]
+        },
+        {
+          "anchor": "§Scenario S6：中文文件名与未忽略的未跟踪 `.md` 正常列出",
+          "level": 3,
+          "startLine": 111,
+          "endLine": 114,
+          "tokens": 71,
+          "summary": "WHEN 临时 git 仓内提交 docs/中文设计.md，并新建未忽略的未跟踪文件 docs/draft.md",
+          "keywords": [
+            ".md",
+            "Scenario",
+            "WHEN",
+            "git",
+            "docs",
+            "draft"
+          ]
+        },
+        {
+          "anchor": "§Scenario S7：非 git 目录自动回退 `readdirSync`（含 `SKIP_DIRS` 保底 `'extensions'`）",
+          "level": 3,
+          "startLine": 115,
+          "endLine": 118,
+          "tokens": 79,
+          "summary": "WHEN 在非 git 临时目录（运行子进程并设 GIT_CEILING_DIRECTORIES 阻止向上发现父 git",
+          "keywords": [
+            "readdirSync",
+            "SKIP_DIRS",
+            "'extensions'",
+            "Scenario",
+            "git",
+            "extensions"
+          ]
+        },
+        {
+          "anchor": "§Scenario S8：本仓真实产物校验 + 双环境一致性 + 全量门禁",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 125,
+          "tokens": 156,
+          "summary": "WHEN 运行 pnpm run ctx:build 后分别检验 ctx/index.json、pnpm run sel",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "ctx",
+            "build"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/ctx-indexer-gitignore-exclude/tasks.md",
+      "tokens": 1737,
+      "lines": 55,
+      "sha256": "5b4f71825b597e9cc5eb568295144ee58606c2fb5764b18118727c2100d53d51",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: ctx 索引器排除 .gitignore 目录修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 56,
+          "tokens": 1722,
+          "summary": "关联 Spec：production/specs/ctx-indexer-gitignore-exclude/spec.",
+          "keywords": [
+            "Tasks",
+            "ctx",
+            "gitignore",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 16,
+          "tokens": 574,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 46,
+          "tokens": 1019,
+          "summary": "[ ] Task 1: 先写装置自测（TDD 红）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "TDD"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 52,
+          "tokens": 32,
+          "summary": "Task 2 depends on Task 1（必须先见红）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 56,
+          "tokens": 20,
           "summary": "<!-- 盲审端（wxgame-handoff-review）在此追加 T-Fix-01..N -->",
           "keywords": [
             "Review",
