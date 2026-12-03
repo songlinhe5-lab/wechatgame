@@ -1,0 +1,534 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { RenderModelBuilder, type BlitCommand, type RenderModel } from '@wxgame/framework';
+import {
+  DEFAULT_TUNING,
+  FLIGHT_BOARD_TO_BOARD_MS,
+  FLIGHT_BOARD_TO_TRAY_MS,
+  FLIGHT_KIND_BOARD_TO_BOARD,
+  FLIGHT_KIND_BOARD_TO_TRAY,
+  FLIGHT_POOL_MAX,
+  FLIGHT_TRAY_TO_BOARD_MS,
+  TRAY_COLS,
+  trayLayout,
+} from '../src/config/tuning.js';
+import { DBG_HIDE_HUD } from '../src/config/debug-flags.js';
+import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
+import { createSnapshot } from '../src/game/state.js';
+import { drawPlayPage } from '../src/view/play-page.js';
+import { setBeadTintRuntime } from '../src/view/bead-render.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
+
+const FRAME = 1 / 60;
+
+function snapOf(fx: FeedbackFx) {
+  const snap = createSnapshot(DEFAULT_TUNING);
+  fx.writeSnapshot(snap);
+  return snap;
+}
+
+/** 复刻生产 update 的两段调用；飞行只允许在第二段推进一次。 */
+function stepFx(fx: FeedbackFx, dt: number): void {
+  fx.stepLandings(dt);
+  fx.stepPresentation(dt, false);
+}
+
+function render(snap: ReturnType<typeof createSnapshot>): RenderModel {
+  const builder = new RenderModelBuilder(750, 1334);
+  builder.begin();
+  drawPlayPage(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS, true);
+  return builder.end();
+}
+
+function beadBlits(model: RenderModel): BlitCommand[] {
+  return model.commands.filter(
+    (c): c is BlitCommand => c.kind === 'blit' && c.textureId === 'tex:bead',
+  );
+}
+
+function trayPoint(slot: number): { x: number; y: number } {
+  // 基础 12 槽 + 1 行虚线预览：与 drawTray/drawFlights 的 rows 同源。
+  const lay = trayLayout(2);
+  return {
+    x: lay.slotCenterX(slot % TRAY_COLS),
+    y: lay.slotCenterY(Math.floor(slot / TRAY_COLS)),
+  };
+}
+
+function boardPoint(snap: ReturnType<typeof createSnapshot>, row: number, col: number): { x: number; y: number } {
+  return {
+    x: snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col,
+    y: snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row,
+  };
+}
+
+function emptyHarness(saveKey: string): Harness {
+  const h = createBeadsHarness({
+    noAssemble: true,
+    levels: [simpleTestLevel({ pattern: ['111113', '222223', '111113', '222223', '111113'] })],
+    saveKey,
+  });
+  h.game.goToLevel(0);
+  return h;
+}
+
+afterEach(() => setBeadTintRuntime(undefined));
+
+describe('TODO-FLOW-04 · 定长飞行池', () => {
+  it('容量为 32；第 33 颗拒绝入池并立即触底发声，已承诺飞行不被覆盖', () => {
+    const beats: number[] = [];
+    const fx = new FeedbackFx({ playing: true, placeBeat: (rate) => beats.push(rate) });
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+      expect(fx.pushBoardToTray(0, i, i, 1, i, FLIGHT_POOL_MAX)).toBe(true);
+    }
+    expect(fx.pushBoardToTray(1, 0, 0, 2, 0, 1)).toBe(false);
+    expect(beats).toHaveLength(1);
+    const snap = snapOf(fx);
+    expect(snap.flightCount).toBe(FLIGHT_POOL_MAX);
+    expect(snap.flightKinds[0]).toBe(1);
+    expect(snap.flightKinds[FLIGHT_POOL_MAX - 1]).toBe(1);
+    expect(snap.flightColors[FLIGHT_POOL_MAX - 1]).toBe(1);
+  });
+
+  it('I1：池满 + order>0 时旧队列项作废，目标当帧立即可见', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-i1-pool-full');
+    expect(h.game.grid.fill(1, 1, 2)).toBe(true);
+    const base = h.game.snapshot;
+    const fx = new FeedbackFx({ playing: true });
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+      expect(fx.pushBoardToBoard(0, i, 4, i, 1, i, FLIGHT_POOL_MAX)).toBe(true);
+    }
+    stepFx(fx, (FLIGHT_BOARD_TO_BOARD_MS + 1) / 1000);
+    expect(snapOf(fx).flightCount).toBe(FLIGHT_POOL_MAX);
+
+    fx.pushGroupLand(1, 1, 1);
+    expect(fx.pushTrayToBoard(0, 1, 1, 2, 1, 2)).toBe(false);
+    fx.writeSnapshot(base);
+    expect(base.groupLandRows[0], '旧动画不得继续遮住已到达目标').toBe(-1);
+
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    const blits = beadBlits(render(base));
+    expect(blits).toHaveLength(1);
+    const to = boardPoint(base, 1, 1);
+    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(to.x, 6);
+    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(to.y, 6);
+  });
+
+  it('C1：槽 0 先回收后，物理槽 1 的活跃飞行仍必须可见', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-c1-hole');
+    const base = h.game.snapshot;
+    const fx = new FeedbackFx({ playing: true });
+    expect(fx.pushBoardToTray(0, 0, 0, 1, 0, 1)).toBe(true);
+    stepFx(fx, 0.14);
+    expect(fx.pushBoardToTray(0, 1, 1, 2, 0, 1)).toBe(true);
+    stepFx(fx, 0.165);
+    expect(snapOf(fx).flightCount).toBe(1);
+
+    fx.writeSnapshot(base);
+    expect(base.flightCount).toBe(1);
+    expect(base.flightKinds[0]).toBe(0);
+    expect(base.flightKinds[1]).toBe(FLIGHT_KIND_BOARD_TO_TRAY);
+    expect(base.flightProgress[1]).toBeLessThan(1);
+    expect(base.reduceMotion).toBe(false);
+
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    const blits = beadBlits(render(base));
+    expect(blits).toHaveLength(1);
+    const from = boardPoint(base, 0, 1);
+    const to = trayPoint(1);
+    const progress = base.flightProgress[1]!;
+    const eased = 1 - (1 - progress) * (1 - progress);
+    const arc = Math.max(18, Math.min(64, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
+    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(from.x + (to.x - from.x) * eased, 6);
+    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(
+      from.y + (to.y - from.y) * eased + Math.sin(Math.PI * progress) * arc,
+      6,
+    );
+  });
+
+  it('三路径独立生命周期，多批并发不互截', () => {
+    const fx = new FeedbackFx({ playing: true });
+    expect(fx.pushBoardToTray(0, 0, 0, 1, 0, 1)).toBe(true);
+    expect(fx.pushTrayToBoard(1, 1, 1, 2, 0, 1)).toBe(true);
+    expect(fx.pushBoardToBoard(2, 2, 3, 3, 3, 0, 1)).toBe(true);
+    stepFx(fx,0.05);
+    const mid = snapOf(fx);
+    expect(mid.flightCount).toBe(3);
+    expect(mid.flightKinds.slice(0, 3)).toEqual([1, 2, 3]);
+    expect(mid.flightProgress[0]).toBeGreaterThan(0);
+    expect(mid.flightProgress[1]).toBeGreaterThan(0);
+    expect(mid.flightProgress[2]).toBeGreaterThan(0);
+    stepFx(fx,1);
+    expect(snapOf(fx).flightCount).toBe(0);
+  });
+
+  it('三路径时长落在需求区间；盘→托整批 ≤220ms，托→盘 N>6 错峰 70–90ms', () => {
+    expect(FLIGHT_BOARD_TO_TRAY_MS).toBeGreaterThanOrEqual(160);
+    expect(FLIGHT_BOARD_TO_TRAY_MS).toBeLessThanOrEqual(190);
+    expect(FLIGHT_TRAY_TO_BOARD_MS).toBeGreaterThanOrEqual(140);
+    expect(FLIGHT_TRAY_TO_BOARD_MS).toBeLessThanOrEqual(170);
+    expect(FLIGHT_BOARD_TO_BOARD_MS).toBeGreaterThanOrEqual(140);
+    expect(FLIGHT_BOARD_TO_BOARD_MS).toBeLessThanOrEqual(180);
+
+    const toTray = new FeedbackFx({ playing: true });
+    for (let i = 0; i < 6; i++) toTray.pushBoardToTray(0, i, i, 1, i, 6);
+    stepFx(toTray, 0.219);
+    expect(snapOf(toTray).flightProgress[5]).toBeLessThan(1);
+    stepFx(toTray, 0.002);
+    expect(snapOf(toTray).flightPopProgress[5]).toBeGreaterThan(0);
+
+    const toBoard = new FeedbackFx({ playing: true });
+    for (let i = 0; i < 8; i++) toBoard.pushTrayToBoard(i, 0, i, 1, i, 8);
+    stepFx(toBoard, (FLIGHT_TRAY_TO_BOARD_MS + 69) / 1000);
+    expect(snapOf(toBoard).flightProgress[7]).toBeLessThan(1);
+    stepFx(toBoard, 22 / 1000);
+    expect(snapOf(toBoard).flightPopProgress[7]).toBeGreaterThan(0);
+  });
+
+  it('盘→盘严格保留 planConsumeOrder → planGroupFill 的逐颗配对', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-pair');
+    expect(h.game.grid.fill(0, 0, 2)).toBe(true);
+    expect(h.game.grid.fill(0, 1, 2)).toBe(true);
+    expect(h.game.selectBoardBead(0, 0)).toBe(true);
+    const anchor = h.game.snapshot;
+    const fromRows = Array.from(anchor.boardGroupRows.slice(0, anchor.boardGroupCount));
+    const fromCols = Array.from(anchor.boardGroupCols.slice(0, anchor.boardGroupCount));
+    expect(fromRows).toEqual([0, 0]);
+    expect(fromCols).toEqual([0, 1]);
+
+    expect(h.game.tapGridCell(1, 0)).toBe(true);
+    const snap = h.game.snapshot;
+    expect(snap.flightCount).toBe(2);
+    expect(Array.from(snap.flightFromRows.slice(0, 2))).toEqual(fromRows);
+    expect(Array.from(snap.flightFromCols.slice(0, 2))).toEqual(fromCols);
+    expect(Array.from(snap.flightToRows.slice(0, 2))).toEqual([1, 1]);
+    expect(Array.from(snap.flightToCols.slice(0, 2))).toEqual([0, 1]);
+  });
+});
+
+describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
+  it('数据第 0 帧即提交；目标隐藏，飞行珠从托盘飞向盘面；事件载荷不变', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-frame0');
+    const row = 1;
+    const col = 1;
+    const color = h.game.grid.requiredColor(row, col);
+    const slot = h.game.giveTrayBead(color);
+    expect(slot).toBeGreaterThanOrEqual(0);
+    expect(h.game.selectTraySlot(slot)).toBe(true);
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+
+    expect(h.game.tapGridCell(row, col)).toBe(true);
+    const snap = h.game.snapshot;
+    expect(snap.cells[row * snap.gridCols + col]?.state).toBe('filled');
+    expect(snap.flightCount).toBe(1);
+    expect(snap.flightKinds[0]).toBe(2);
+    expect(snap.flightProgress[0]).toBe(0);
+    expect(h.last('bead:placed')).toEqual({ row, col, colorIdx: color, slot });
+
+    const blits = beadBlits(render(snap));
+    expect(blits).toHaveLength(1);
+    const from = trayPoint(slot);
+    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(from.x, 6);
+    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(from.y, 6);
+  });
+
+  it('C2：生产 update 在 LEVEL_CLEAR 每帧只推进飞行一次', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-c2-single-step');
+    for (let row = 0; row < h.game.grid.rows; row++) {
+      for (let col = 0; col < h.game.grid.cols; col++) {
+        if (row === 0 && col === 0) continue;
+        expect(h.game.grid.fill(row, col, h.game.grid.requiredColor(row, col))).toBe(true);
+      }
+    }
+    const slot = h.game.giveTrayBead(h.game.grid.requiredColor(0, 0));
+    expect(h.game.selectTraySlot(slot)).toBe(true);
+    expect(h.game.tapGridCell(0, 0)).toBe(true);
+    expect(h.game.snapshot.phase).toBe('level-clear');
+    expect(h.game.snapshot.flightCount).toBe(1);
+
+    h.advance(0.075);
+    // 时长断言：5 帧 ×16.7ms ≈ 83ms ⇒ 单步进度 ≈0.54。旧双推进缺陷下 4–5 帧量化都会
+    // 得到 ≥0.87 甚至已触底，0.6 上界对量化不敏感，稳判「每帧只推进一次」。
+    const progress = h.game.snapshot.flightProgress[0]!;
+    expect(progress, '飞行必须已推进').toBeGreaterThan(0);
+    expect(progress, '83ms 只允许单步进度（≈0.54），不得双倍速').toBeLessThan(0.6);
+    h.advance(FLIGHT_TRAY_TO_BOARD_MS / 1000);
+    expect(h.game.snapshot.flightPopProgress[0], '随后仍应在正常时刻进入 fillPop').toBeGreaterThan(0);
+  });
+
+  it('到达后恢复目标并接 fillPop；pop 窗口内不再画飞行珠', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-arrival');
+    const slot = h.game.giveTrayBead(h.game.grid.requiredColor(1, 1));
+    h.game.selectTraySlot(slot);
+    h.game.tapGridCell(1, 1);
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    h.advance((FLIGHT_TRAY_TO_BOARD_MS + 20) / 1000);
+    const snap = h.game.snapshot;
+    expect(snap.flightProgress[0]).toBe(1);
+    expect(snap.flightPopProgress[0]).toBeGreaterThan(0);
+    const blits = beadBlits(render(snap));
+    expect(blits).toHaveLength(1);
+    const to = boardPoint(snap, 1, 1);
+    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(to.x, 6);
+    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(to.y, 6);
+  });
+
+  it('reduceMotion：不画弧线，目标原地出现', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-reduce');
+    h.game.applySettingsAction('toggle-reduce-motion');
+    const slot = h.game.giveTrayBead(h.game.grid.requiredColor(1, 1));
+    h.game.selectTraySlot(slot);
+    h.game.tapGridCell(1, 1);
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    const snap = h.game.snapshot;
+    const blits = beadBlits(render(snap));
+    expect(blits).toHaveLength(1);
+    const to = boardPoint(snap, 1, 1);
+    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(to.x, 6);
+    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(to.y, 6);
+  });
+
+  it('屏外退化：盘→托直接落槽；盘→盘竖直下落；托→盘屏外目标直接落座', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-offscreen');
+    const base = h.game.snapshot;
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+
+    const toTray = {
+      ...base,
+      flightCount: 1,
+      flightKinds: [1, ...base.flightKinds.slice(1)],
+      flightFromRows: [999, ...base.flightFromRows.slice(1)],
+      flightFromCols: [999, ...base.flightFromCols.slice(1)],
+      flightToRows: [-1, ...base.flightToRows.slice(1)],
+      flightToCols: [-1, ...base.flightToCols.slice(1)],
+      flightSlots: [0, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0.5, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    const tray = trayPoint(0);
+    const toTrayBlit = beadBlits(render(toTray))[0]!;
+    expect(toTrayBlit.x + toTrayBlit.w / 2).toBeCloseTo(tray.x, 6);
+    expect(toTrayBlit.y + toTrayBlit.h / 2).toBeCloseTo(tray.y, 6);
+
+    const toBoard = {
+      ...base,
+      flightCount: 1,
+      flightKinds: [3, ...base.flightKinds.slice(1)],
+      flightFromRows: [999, ...base.flightFromRows.slice(1)],
+      flightFromCols: [999, ...base.flightFromCols.slice(1)],
+      flightToRows: [1, ...base.flightToRows.slice(1)],
+      flightToCols: [1, ...base.flightToCols.slice(1)],
+      flightSlots: [-1, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    const target = boardPoint(toBoard, 1, 1);
+    const toBoardBlit = beadBlits(render(toBoard))[0]!;
+    expect(toBoardBlit.x + toBoardBlit.w / 2).toBeCloseTo(target.x, 6);
+    expect(toBoardBlit.y + toBoardBlit.h / 2).toBeCloseTo(target.y + 22, 6);
+
+    const offTarget = {
+      ...base,
+      flightCount: 1,
+      flightKinds: [2, ...base.flightKinds.slice(1)],
+      flightFromRows: [-1, ...base.flightFromRows.slice(1)],
+      flightFromCols: [-1, ...base.flightFromCols.slice(1)],
+      flightToRows: [999, ...base.flightToRows.slice(1)],
+      flightToCols: [999, ...base.flightToCols.slice(1)],
+      flightSlots: [0, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0.5, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    const offBlits = beadBlits(render(offTarget));
+    expect(offBlits).toHaveLength(1);
+    const offTargetPoint = boardPoint(offTarget, 999, 999);
+    expect(offBlits[0]!.x + offBlits[0]!.w / 2).toBeCloseTo(offTargetPoint.x, 6);
+    expect(offBlits[0]!.y + offBlits[0]!.h / 2).toBeCloseTo(offTargetPoint.y, 6);
+
+    const nearOffTarget = {
+      ...offTarget,
+      flightToRows: [20, ...offTarget.flightToRows.slice(1)],
+      flightToCols: [1, ...offTarget.flightToCols.slice(1)],
+    };
+    const panned = {
+      ...nearOffTarget,
+      gridTop: nearOffTarget.gridTop + 20 * nearOffTarget.gridPitch,
+    };
+    const pannedBlits = beadBlits(render(panned));
+    expect(pannedBlits, '相机移入后不得出现目标空洞').toHaveLength(1);
+    const cx = pannedBlits[0]!.x + pannedBlits[0]!.w / 2;
+    const cy = pannedBlits[0]!.y + pannedBlits[0]!.h / 2;
+    expect(cx).toBeGreaterThanOrEqual(0);
+    expect(cx).toBeLessThanOrEqual(750);
+    expect(cy).toBeGreaterThanOrEqual(0);
+    expect(cy).toBeLessThanOrEqual(1334);
+  });
+
+  it('盘→盘微弧高度 = clamp(dist×0.18,18,64)', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-arc');
+    const base = h.game.snapshot;
+    const snap = {
+      ...base,
+      flightCount: 1,
+      flightKinds: [3, ...base.flightKinds.slice(1)],
+      flightFromRows: [0, ...base.flightFromRows.slice(1)],
+      flightFromCols: [0, ...base.flightFromCols.slice(1)],
+      flightToRows: [0, ...base.flightToRows.slice(1)],
+      flightToCols: [5, ...base.flightToCols.slice(1)],
+      flightSlots: [-1, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0.5, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    const blit = beadBlits(render(snap))[0]!;
+    const from = boardPoint(snap, 0, 0);
+    const to = boardPoint(snap, 0, 5);
+    const expectedArc = Math.max(18, Math.min(64, Math.hypot(to.x - from.x, to.y - from.y) * 0.18));
+    const eased = 1 - (1 - 0.5) * (1 - 0.5);
+    expect(blit.x + blit.w / 2).toBeCloseTo(from.x + (to.x - from.x) * eased, 6);
+    expect(blit.y + blit.h / 2).toBeCloseTo(from.y + (to.y - from.y) * eased + expectedArc, 6);
+  });
+
+  it('I4：取走其他珠导致托盘压缩时，在途盘→托目标随身份重映射', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-i4-tray-compact');
+    expect(h.game.giveTrayBead(1)).toBe(0);
+    expect(h.game.grid.fill(0, 0, 2)).toBe(true);
+    expect(h.game.retrieveBead(0, 0)).toBe(true);
+    const before = h.game.snapshot;
+    const flightIdx = before.flightKinds.findIndex((kind) => kind === FLIGHT_KIND_BOARD_TO_TRAY);
+    expect(flightIdx).toBeGreaterThanOrEqual(0);
+    expect(before.flightSlots[flightIdx]).toBe(1);
+
+    expect(h.game.selectTraySlot(0)).toBe(true);
+    expect(h.game.tapGridCell(0, 1)).toBe(true);
+    const after = h.game.snapshot;
+    const remappedIdx = after.flightKinds.findIndex((kind) => kind === FLIGHT_KIND_BOARD_TO_TRAY);
+    expect(remappedIdx).toBeGreaterThanOrEqual(0);
+    expect(after.flightSlots[remappedIdx], '原槽 1 的珠压缩到槽 0，飞行不得再绑旧槽').toBe(0);
+    expect(after.traySlots[0]).toMatchObject({ state: 'holding', colorIdx: 2 });
+  });
+
+  it('M1：DBG_HIDE_HUD 不隐藏已承诺飞行', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-m1-hide-hud');
+    const base = h.game.snapshot;
+    const snap = {
+      ...base,
+      debugFlags: DBG_HIDE_HUD,
+      flightCount: 1,
+      flightKinds: [FLIGHT_KIND_BOARD_TO_BOARD, ...base.flightKinds.slice(1)],
+      flightFromRows: [0, ...base.flightFromRows.slice(1)],
+      flightFromCols: [0, ...base.flightFromCols.slice(1)],
+      flightToRows: [1, ...base.flightToRows.slice(1)],
+      flightToCols: [1, ...base.flightToCols.slice(1)],
+      flightSlots: [-1, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0.5, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    expect(beadBlits(render(snap))).toHaveLength(1);
+  });
+
+  it('M2：无 tint 时活跃飞行走矢量圆，且命令位于托盘之后', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-m2-vector');
+    const base = h.game.snapshot;
+    const snap = {
+      ...base,
+      flightCount: 1,
+      flightKinds: [FLIGHT_KIND_BOARD_TO_BOARD, ...base.flightKinds.slice(1)],
+      flightFromRows: [0, ...base.flightFromRows.slice(1)],
+      flightFromCols: [0, ...base.flightFromCols.slice(1)],
+      flightToRows: [1, ...base.flightToRows.slice(1)],
+      flightToCols: [1, ...base.flightToCols.slice(1)],
+      flightSlots: [-1, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    const model = render(snap);
+    expect(model.commands.some((c) => c.kind === 'blit' && c.textureId === 'tex:bead')).toBe(false);
+    const trayStart = model.commands.findIndex((c) => c.kind === 'container' && c.id === 'tray');
+    expect(trayStart).toBeGreaterThanOrEqual(0);
+    const trayEnd = model.commands.findIndex((c, i) => i > trayStart && c.kind === 'containerEnd');
+    expect(trayEnd).toBeGreaterThan(trayStart);
+    const from = boardPoint(snap, 0, 0);
+    expect(
+      model.commands.slice(trayEnd + 1).some(
+        (c) => c.kind === 'circle' && Math.abs(c.x - from.x) < 1e-6 && Math.abs(c.y - from.y) < 1e-6,
+      ),
+      '飞行珠的矢量圆必须出现在托盘容器之后',
+    ).toBe(true);
+  });
+
+  it('空池 + fitZoom + 未选中默认帧零新增珠图元', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-empty');
+    const snap = h.game.snapshot;
+    expect(snap.flightCount).toBe(0);
+    expect(snap.flightKinds.every((v) => v === 0)).toBe(true);
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    expect(beadBlits(render(snap))).toHaveLength(0);
+  });
+});
+
+describe('TODO-FLOW-04 · 触底门', () => {
+  for (const cue of ['pulse', 'jump'] as const) {
+    it(`${cue} colorCue 等末珠触底；level-clear wave 等末珠触底；离开 PLAYING 不清末珠`, () => {
+      let climax = 0;
+      const beats: number[] = [];
+      const fx = new FeedbackFx({
+        playing: false,
+        placeBeat: (rate) => beats.push(rate),
+        colorCueClimax: () => climax++,
+      });
+      fx.setCue(cue);
+      fx.pushTrayToBoard(0, 0, 0, 1, 0, 1);
+      fx.markColorAligned(1);
+      fx.startWave();
+      fx.stepPresentation(FRAME, false);
+      expect(climax).toBe(0);
+      expect(fx.waveActive).toBe(true);
+      expect(snapOf(fx).waveProgress).toBe(0);
+
+      stepFx(fx,(FLIGHT_TRAY_TO_BOARD_MS + 1) / 1000);
+      expect(beats).toHaveLength(1);
+      fx.stepPresentation(FRAME, false);
+      expect(climax).toBe(1);
+      fx.stepWave(FRAME);
+      expect(snapOf(fx).waveProgress).toBeGreaterThan(0);
+    });
+  }
+
+  it('离开 PLAYING 只清旧兼容队列，不清已承诺飞行', () => {
+    const fx = new FeedbackFx({ playing: false });
+    fx.pushGroupLand(0, 0, 0);
+    fx.pushTrayToBoard(0, 0, 0, 1, 0, 1);
+    fx.stepPresentation(FRAME, false);
+    const snap = snapOf(fx);
+    expect(snap.groupLandCount).toBe(0);
+    expect(snap.flightCount).toBe(1);
+  });
+
+  it('旧 groupLand 兼容队列不拖延新飞行的真实触底门', () => {
+    let climax = 0;
+    const fx = new FeedbackFx({ playing: true, colorCueClimax: () => climax++ });
+    fx.setCue('pulse');
+    fx.pushGroupLand(0, 0, 0);
+    fx.pushTrayToBoard(0, 0, 0, 1, 0, 1);
+    fx.markColorAligned(1);
+    stepFx(fx,(FLIGHT_TRAY_TO_BOARD_MS + 1) / 1000);
+    fx.stepPresentation(FRAME, false);
+    expect(climax).toBe(1);
+  });
+
+  it('盘→托事件载荷逐字不变，飞行登记不改玩法事件', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-event');
+    expect(h.game.grid.fill(0, 0, 2)).toBe(true);
+    expect(h.game.retrieveBead(0, 0)).toBe(true);
+    expect(h.last('tray:stored')).toEqual({ slot: 0, colorIdx: 2, fromRow: 0, fromCol: 0 });
+    expect(h.game.snapshot.flightKinds[0]).toBe(1);
+  });
+});

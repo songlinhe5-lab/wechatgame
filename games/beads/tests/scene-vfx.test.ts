@@ -17,6 +17,7 @@ import {
   BEAD_DRAW_INSET,
   BEAD_PITCH,
   CLEAR_PANEL_DELAY_MS,
+  FLIGHT_TRAY_TO_BOARD_MS,
   HUD_BAND,
   SELECT_LIFT_MS,
   SELECT_LIFT_PX,
@@ -393,7 +394,8 @@ describe('G4 过关庆祝 · 裁定 1 的面板延迟门', () => {
     expect(mid).toBeGreaterThan(0);
     expect(mid).toBeLessThan(1);
     expect(h.game.clearPanel.visible).toBe(false);
-    h.advance((CLEAR_PANEL_DELAY_MS - 0.2 * 1000) / 1000 + 0.1);
+    // C2 修复后飞行每帧只推进一次：面板门 = 末珠飞行时长 + 800ms 庆祝延迟。
+    h.advance((CLEAR_PANEL_DELAY_MS - 0.2 * 1000 + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.1);
     expect(h.game.clearPanel.visible).toBe(true);
     expect(h.game.snapshot.waveProgress).toBe(0);
   });

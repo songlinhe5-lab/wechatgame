@@ -46,6 +46,7 @@ import {
   AUDIO_URGENT_BEAT_PERIOD,
   AUDIO_URGENT_MIN_INTERVAL,
   CLEAR_PANEL_DELAY_MS,
+  FLIGHT_TRAY_TO_BOARD_MS,
   TIMER_URGENT_T,
 } from '../src/config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../src/config/audio-voices.js';
@@ -284,12 +285,11 @@ describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
     });
     // 组落座队列在臂 ⇒ 落子帧不即时发声（发声改由触底拍接管，计划 §3.4）
     expect(added).toEqual([]);
-    // 单颗 = spread 0 ⇒ 触底时刻 = `GROUP_LAND_TOTAL_MS`(200ms)：11 帧（≈183ms）内仍静默；
-    // 再扫到 16 帧必须出现且只出现一记（浮点累加不猜边界，ponytail: 只问事实）。
+    // [WXG-T-1149] 单颗托→盘 = 155ms：9 帧（150ms）内仍静默；再扫到 16 帧必须出现且只出现一记。
     const places = () => h.audio.played.filter((id) => id === AUDIO_CLIP_PLACE);
-    for (let i = 0; i < 11; i++) tick(h);
+    for (let i = 0; i < 9; i++) tick(h);
     expect(places()).toHaveLength(0);
-    for (let i = 0; i < 5 && places().length === 0; i++) tick(h);
+    for (let i = 0; i < 7 && places().length === 0; i++) tick(h);
     expect(places()).toHaveLength(1);
     for (let i = 0; i < 3; i++) tick(h);
     expect(places()).toHaveLength(1); // 队列已清 ⇒ 不重复发声
@@ -365,6 +365,18 @@ describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => 
     fx.pushGroupLand(0, 2, 0);
     fx.stepLandings(0.25);
     expect(fired[2]).toBeCloseTo(1.0, 6);
+  });
+
+  it('I3：并发时旧 groupLand 只抑制自己接管的 target，不吞其他目标的音', () => {
+    const beats: number[] = [];
+    const fx = new FeedbackFx({ playing: true, placeBeat: (rate) => beats.push(rate) });
+    fx.pushGroupLand(0, 0, 0); // 旧队列 A：没有飞行接管，必须正常发声
+    fx.pushGroupLand(0, 1, 1); // 旧队列 B：由飞行池接管，旧通道不再发声
+    expect(fx.pushTrayToBoard(0, 0, 1, 1, 0, 1)).toBe(true);
+
+    fx.stepLandings(0.25);
+    fx.stepPresentation(0.25, false);
+    expect(beats, 'A 的旧触底拍 + B 的飞行触底拍都应保留').toHaveLength(2);
   });
 
   it('pulse 档并入让位门：波浪与引爆同在落位队列清空那一帧', () => {
@@ -602,8 +614,9 @@ describe('A05-18 · 面板入 / 出（四个面板态全覆盖）', () => {
     const c = makeHarness(2); // 两关：「下一关」才会回 PLAYING（单关会改道 FINISH）
     fillBoard(c);
     // 裁定 1（WXG-T-146）：`sfx_panel_in` 跟面板同到 ⇒ 面板在波浪（CLEAR_PANEL_DELAY_MS）后开。
-    // 本例意图不变（进/出各一次），只是推进量从 0.1s 抬到过门；走 `tick` 而非 helper 是为了帧末 flush。
-    tick(c, CLEAR_PANEL_DELAY_MS / 1000 + 0.1);
+    // Task 4：末珠触底后才开始波浪 ⇒ 推进量 = 飞行时长 + 波浪门；走 `tick` 保证帧末 flush。
+    const waitFrames = Math.ceil(((CLEAR_PANEL_DELAY_MS + FLIGHT_TRAY_TO_BOARD_MS + 200) / 1000) / FRAME);
+    for (let i = 0; i < waitFrames; i++) tick(c, FRAME);
     expect(c.game.phase).toBe('level-clear');
     expect(c.audio.played).toContain(AUDIO_CLIP_PANEL_IN);
     expect(c.audio.played).toContain(AUDIO_CLIP_CLEAR);

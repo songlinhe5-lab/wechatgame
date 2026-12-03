@@ -312,6 +312,20 @@ S9 暂停与设置（控制 S1 状态 + 写 S8）
 > **UI 几何不进本节**：ClearPanel 回放入口钮 / 回放页 / 进度条 / 托管徽标的尺寸与坐标住 `ux/bot-replay-spec.md` 与 `tuning/menu.ts`，沿用「颜色与纯呈现几何不进数值真源」判例。
 > **事件总线零新增**：本系统经 `BeadsSnapshot` / `ReplayViewModel` 只读投影，不新增 §4 公共事件。
 
+### 3.16 落子飞行反馈（Bead Flight Feedback）· v2.09 新增（WXG-T-1149 · TODO-FLOW-04）
+
+> 规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。这些时长决定 `bead:placed` 后的**真实触底帧**，属玩法时序而非纯观感参数（K-052）；数据仍在第 0 帧提交，输入不阻塞。代码真源 = `src/config/tuning/motion.ts`。
+
+| 常量 | 值 | 说明 |
+|---|---|---|
+| `FLIGHT_POOL_MAX` | 32 | 定长零分配飞行槽；第 33 颗起原地落座 |
+| `FLIGHT_BOARD_TO_TRAY_MS` | 175 ms | 盘→托单颗时长，冻结区间 160–190ms；多颗总错峰 `FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS`=45ms、整批 ≤220ms |
+| `FLIGHT_BOARD_TO_TRAY_STAGGER_MS` | 10 ms | 盘→托多颗基础错峰步长；总错峰由上行 45ms 钳住 |
+| `FLIGHT_TRAY_TO_BOARD_MS` | 155 ms | 托→盘单颗时长，冻结区间 140–170ms；N>`FLIGHT_TRAY_TO_BOARD_LARGE_N`=6 时整串错峰 `FLIGHT_TRAY_TO_BOARD_SPREAD_MS`=80ms（冻结区间 70–90ms） |
+| `FLIGHT_BOARD_TO_BOARD_MS` | 160 ms | 盘→盘单颗时长，冻结区间 140–180ms；`planConsumeOrder` 与 `planGroupFill` 逐颗配对 |
+| `FLIGHT_ARC_DIST_RATIO` | 0.18 | 盘→盘低拱弧高度系数；`clamp(dist×0.18, FLIGHT_ARC_MIN_PX=18, FLIGHT_ARC_MAX_PX=64)` |
+| 触底门 | 末珠到达后释放 | `colorCue` 的 `pulse`/`jump` 与 `level-clear` 波浪均等末珠真实触底；离开 PLAYING 不清已承诺末珠；音效继续走 `placeBeat` |
+
 ## 4. 事件总线约定（供程序落码参考）
 
 沿用 breakout 的事件命名风格 `<域>:<事件>`，payload 一律带 `levelId`（**v1.28 补注**：**局内**事件一律带；meta 域事件局外发生**不带**，见下表末五行）：

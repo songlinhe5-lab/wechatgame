@@ -47,6 +47,13 @@ import {
     FOCUS_RING_ALPHA_STATIC,
     FOCUS_RING_LINEWIDTH,
     FOCUS_RING_PERIOD_MS,
+    FLIGHT_ARC_DIST_RATIO,
+    FLIGHT_ARC_MAX_PX,
+    FLIGHT_ARC_MIN_PX,
+    FLIGHT_KIND_BOARD_TO_BOARD,
+    FLIGHT_KIND_BOARD_TO_TRAY,
+    FLIGHT_KIND_TRAY_TO_BOARD,
+    FLIGHT_POOL_MAX,
     GEAR_HOLE_R,
     GEAR_HUB_R,
     GEAR_TEETH,
@@ -119,6 +126,7 @@ import {
 import { drawBoardOutline } from './bead-outline.js';
 import {
     BEAD_HIGHLIGHT_HEX,
+    DEMO_BEAD_INKS,
     EXPAND_BTN_TEXT,
     POWERUP_BADGE_GLYPH,
     POWERUP_INK_CAP,
@@ -211,6 +219,11 @@ export function drawPlayPage(
             drawTray(builder, snap, palette, inks);
             drawExpandButton(builder, snap, palette);
         }
+    }
+    // [WXG-T-1149] 飞行珠在盘/托之上、HUD 之下；调试开关不得让已隐藏目标失去可见性。
+    // 空池直接早退 ⇒ 静态封箱零增量。
+    drawFlights(builder, snap, inks);
+    if (!hudOff) {
         if ((dbg & DBG_HIDE_CARDS) === 0) drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
         drawComboVfx(builder, snap, palette);
@@ -550,6 +563,190 @@ export function drawGear(builder: RenderModelBuilder, cx: number, cy: number, pa
     builder.circle(cx, cy, GEAR_HOLE_R, { fill: palette.panel });
 }
 
+// ────────────────────────────────────────────── TODO-FLOW-04 飞行珠顶层绘制
+
+/** 视图只缓存布局派生物（⛔ 不持游戏状态）；容量不变时复用同一对象与闭包。 */
+let flightTrayRows = -1;
+let flightTrayLayout = trayLayout(1);
+const flightDraft: { -readonly [K in keyof FilledBeadOptions]: FilledBeadOptions[K] } = {
+  targetColorIdx: 0,
+  size: BEAD_CELL,
+  inks: DEMO_BEAD_INKS,
+  styleId: '',
+  drawInset: BEAD_DRAW_INSET,
+  hideHole: false,
+  maskGauge: 'holed',
+  dimMix: 0,
+  lift: 0,
+  liftX: 0,
+  scale: 1,
+};
+const flightPopScratch: FillPopEnvelope = {
+  scale: 1,
+  contactAlpha: 0,
+  contactWidth: 0,
+  shadowAlpha: 0,
+  shadowDy: 0,
+};
+
+function flightTrayLayoutFor(rows: number): typeof flightTrayLayout {
+  if (rows !== flightTrayRows) {
+    flightTrayRows = rows;
+    flightTrayLayout = trayLayout(rows);
+  }
+  return flightTrayLayout;
+}
+
+function boardCenterX(snap: BeadsSnapshot, col: number): number {
+  return snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
+}
+
+function boardCenterY(snap: BeadsSnapshot, row: number): number {
+  return snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
+}
+
+function flightIndexForBoard(snap: BeadsSnapshot, row: number, col: number): number {
+  if (snap.flightCount <= 0) return -1;
+  for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+    if (snap.flightKinds[i] === 0) continue;
+    if (snap.flightToRows[i] === row && snap.flightToCols[i] === col) return i;
+  }
+  return -1;
+}
+
+function flightIndexForTray(snap: BeadsSnapshot, slot: number): number {
+  if (snap.flightCount <= 0) return -1;
+  for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+    if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_TRAY && snap.flightSlots[i] === slot) return i;
+  }
+  return -1;
+}
+
+function onScreen(x: number, y: number, size: number, height: number): boolean {
+  const half = size / 2;
+  return x >= -half && x <= DESIGN_W + half && y >= -half && y <= height + half;
+}
+
+/**
+ * [WXG-T-1149 · TODO-FLOW-04] 三路径飞行珠。只读快照推导几何；盘/托目标在飞行期由
+ * `drawGrid` / `drawTray` 隐藏，到达后本函数不再画珠，目标格接 `flightPopProgress` 的 fillPop。
+ * 独立容器让 tint blit 落 `BlitLayerUI`（默认通道之后）⇒ 真机上也是顶层，不靠命令序猜层序。
+ */
+function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: BeadInks): void {
+  if (snap.flightCount <= 0 || snap.reduceMotion) return;
+  const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
+  const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
+  const lay = flightTrayLayoutFor(rows);
+  const sizeSmall = snap.beadSize === BEAD_SIZE_SMALL;
+  // 矢量臂与托盘/盘面同属 Graphics，靠绘制序即可置顶；只有 tint blit 需要独立 UI 容器。
+  // ⛔ 无 tint 的封箱帧不新增 container/containerEnd 两枚命令。
+  const flightContainer = socketTintArmActive();
+  if (flightContainer) builder.beginContainer('flights');
+  for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+    const kind = snap.flightKinds[i]!;
+    if (kind === 0) continue; // 物理槽空洞 ≠ 活跃序列前缀
+    const progress = snap.flightProgress[i]!;
+    if (progress >= 1) continue; // 已触底 ⇒ 目标格自己画 + fillPop
+    const colorIdx = snap.flightColors[i]!;
+    let fromX: number;
+    let fromY: number;
+    let toX: number;
+    let toY: number;
+    let fromSize: number;
+    let toSize: number;
+    let directToTarget = false;
+
+    if (kind === FLIGHT_KIND_BOARD_TO_TRAY) {
+      fromX = boardCenterX(snap, snap.flightFromCols[i]!);
+      fromY = boardCenterY(snap, snap.flightFromRows[i]!);
+      const slot = snap.flightSlots[i]!;
+      toX = lay.slotCenterX(slot % TRAY_COLS);
+      toY = lay.slotCenterY(Math.floor(slot / TRAY_COLS));
+      fromSize = snap.gridCell;
+      toSize = TRAY_SLOT;
+      if (!onScreen(fromX, fromY, fromSize, builder.height)) {
+        // 屏外起点 ⇒ 直接落槽（不画一条从不可见处窜入的长轨迹）。
+        fromX = toX;
+        fromY = toY;
+        directToTarget = true;
+      }
+    } else if (kind === FLIGHT_KIND_TRAY_TO_BOARD) {
+      const slot = snap.flightSlots[i]!;
+      fromX = lay.slotCenterX(slot % TRAY_COLS);
+      fromY = lay.slotCenterY(Math.floor(slot / TRAY_COLS));
+      toX = boardCenterX(snap, snap.flightToCols[i]!);
+      toY = boardCenterY(snap, snap.flightToRows[i]!);
+      fromSize = TRAY_SLOT;
+      toSize = snap.gridCell;
+      // 屏外目标 ⇒ 瞬落。仍发目标珠命令：相机移入后不会留下“目标被隐藏、飞行已跳过”的空洞。
+      if (!onScreen(toX, toY, toSize, builder.height)) {
+        flightDraft.targetColorIdx = colorIdx;
+        flightDraft.size = toSize;
+        flightDraft.inks = inks;
+        flightDraft.styleId = snap.beadStyle;
+        flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
+        flightDraft.hideHole = sizeSmall;
+        flightDraft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+        flightDraft.dimMix = 0;
+        flightDraft.lift = 0;
+        flightDraft.liftX = 0;
+        flightDraft.scale = 1;
+        drawFilledBead(builder, toX, toY, colorIdx, flightDraft);
+        continue;
+      }
+    } else if (kind === FLIGHT_KIND_BOARD_TO_BOARD) {
+      fromX = boardCenterX(snap, snap.flightFromCols[i]!);
+      fromY = boardCenterY(snap, snap.flightFromRows[i]!);
+      toX = boardCenterX(snap, snap.flightToCols[i]!);
+      toY = boardCenterY(snap, snap.flightToRows[i]!);
+      fromSize = snap.gridCell;
+      toSize = snap.gridCell;
+      if (!onScreen(fromX, fromY, fromSize, builder.height)) {
+        // 屏外起点 ⇒ 复用既有 22px 竖直下落，不画跨屏弧线。
+        const drop = (1 - progress) * (1 - progress) * GROUP_LAND_DROP_PX;
+        flightDraft.targetColorIdx = colorIdx;
+        flightDraft.size = toSize;
+        flightDraft.inks = inks;
+        flightDraft.styleId = snap.beadStyle;
+        flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
+        flightDraft.hideHole = sizeSmall;
+        flightDraft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+        flightDraft.dimMix = 0;
+        flightDraft.lift = 0;
+        flightDraft.liftX = 0;
+        flightDraft.scale = 1;
+        drawFilledBead(builder, toX, toY + drop, colorIdx, flightDraft);
+        continue;
+      }
+    } else {
+      continue;
+    }
+
+    const eased = 1 - (1 - progress) * (1 - progress);
+    const x = fromX + (toX - fromX) * eased;
+    const y = fromY + (toY - fromY) * eased;
+    const dx = toX - fromX;
+    const dy = toY - fromY;
+    const arc = directToTarget
+      ? 0
+      : Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
+    const size = fromSize + (toSize - fromSize) * eased;
+    flightDraft.targetColorIdx = colorIdx;
+    flightDraft.size = size;
+    flightDraft.inks = inks;
+    flightDraft.styleId = snap.beadStyle;
+    flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
+    flightDraft.hideHole = sizeSmall;
+    flightDraft.maskGauge = sizeSmall ? 'holeless' : 'holed';
+    flightDraft.dimMix = 0;
+    flightDraft.lift = 0;
+    flightDraft.liftX = 0;
+    flightDraft.scale = 1;
+    drawFilledBead(builder, x, y + Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
+  }
+  if (flightContainer) builder.endContainer();
+}
+
 // ────────────────────────────────────────────────────────────────────── grid
 
 function drawGrid(
@@ -812,7 +1009,10 @@ function drawGrid(
             // [T-244 七批] 组落座：`step` = **落珠序号** ⟹ 每颗等差错峰（80ms 预算内均分，总时长恒 200ms）。
             // 「由近及远」由 `planGroupFill` 填充序保证（被点格 + BFS）。
             // 优先级最前：组归位是本格最新事件（同帧与 G1/solver 互斥由 game 侧保证）。
-            const glStep = groupLandStep(snap, i, j);
+            const flightIdx = flightIndexForBoard(snap, i, j);
+            const flightOwnsTarget = flightIdx >= 0;
+            const flightHidden = flightOwnsTarget && snap.flightProgress[flightIdx]! < 1 && !snap.reduceMotion;
+            const glStep = flightOwnsTarget ? -1 : groupLandStep(snap, i, j);
             // [T-244 七批] maxOrder = 末项序号（序号非递减 ⟹ 末项即最大）⟹ 错峰在 80ms 预算内等差分配
             const glMaxOrder = snap.groupLandCount > 0 ? snap.groupLandSteps[snap.groupLandCount - 1]! : 0;
             const glT = glStep >= 0 ? snap.groupLandElapsedMs - groupLandOffsetMs(glStep, glMaxOrder) : -1;
@@ -820,7 +1020,8 @@ function drawGrid(
             // 起播帧照常画珠 ⟹ 与原 G1 单槽同帧等价 ⟹ 封箱基准不变）。
             const glHidden = glStep > 0 && glT <= 0;
             const glPopP = glStep >= 0 && glT > 0 && glT < groupLandPerBeadMs(glMaxOrder) ? glT / groupLandPerBeadMs(glMaxOrder) : 0;
-            const popProgress = glPopP > 0 ? glPopP : solverPopP > 0 ? solverPopP : popActive ? snap.placeProgress : 0;
+            const flightPopP = flightOwnsTarget ? snap.flightPopProgress[flightIdx]! : 0;
+            const popProgress = flightPopP > 0 ? flightPopP : glPopP > 0 ? glPopP : solverPopP > 0 ? solverPopP : popActive ? snap.placeProgress : 0;
             if (popProgress > 0) fillPopEnvelope(popProgress, snap.reduceMotion, pop);
             // WXG-T-148 用户反馈 ②：board 锚珠抬起（lift 沿用托盘 selected 语义，垫不
             // 参与 lift ⇒ 珠上移露垫 = 抬起读数）；③④ 锚 = 8 邻接连通错位珠组 ⇒ 组内全格统一抬起。
@@ -957,7 +1158,7 @@ function drawGrid(
             }
             // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
             // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
-            if (!glHidden && !hideBeads) drawFilledBead(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, opts);
+            if (!glHidden && !flightHidden && !hideBeads) drawFilledBead(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, opts);
             // [WXG-T-1146 §3.3] tray 锚选中色在盘面已无可填空格 ⇒ 对占据目标色格的异色「挡路豆」
             // 给极轻外沿脉冲（搬开即露洞读数）；环在珠体之上，与状态环同层。
             if (
@@ -1217,6 +1418,9 @@ function drawTray(
         const cx = lay.slotCenterX(col);
         const cy = lay.slotCenterY(row);
         const slotBottom = cy - TRAY_SLOT / 2;
+        const flightIdx = flightIndexForTray(snap, idx);
+        const flightOwnsTarget = flightIdx >= 0;
+        const flightHidden = flightOwnsTarget && snap.flightProgress[flightIdx]! < 1 && !snap.reduceMotion;
         // WXG-T-168：旧式 `row > 0` 把**已开放的第 2 行**也画成虚线 ⇒ 玩家把已开放
         // 的行误读成「未解锁/虚位」。判据 = 是否超出**已解锁行数**（三档制同源）。
         const dashed = row >= unlockedRows;
@@ -1332,7 +1536,7 @@ function drawTray(
         // 错峰、没补这条 ⇒ 未轮到的珠**冻在槽上方 `GROUP_LAND_DROP_PX`(22dp)** 再落下（22 > 半槽 15
         // ⇒ 珠整个悬在槽外沿之上）⇒ 多颗进珠读作「一串珠子浮在托盘上」，与盘面「逐颗浮现」不同话。
         let tlHidden = false;
-        if (snap.trayLandCount > 0) {
+        if (!flightOwnsTarget && snap.trayLandCount > 0) {
             let tlStep = -1;
             for (let k = 0; k < snap.trayLandCount; k++) {
                 if (snap.trayLandSlots[k] === idx) {
@@ -1353,13 +1557,18 @@ function drawTray(
                 }
             }
         }
+        const flightPopP = flightOwnsTarget ? snap.flightPopProgress[flightIdx]! : 0;
+        if (flightPopP > 0) {
+            fillPopEnvelope(flightPopP, snap.reduceMotion, flightPopScratch);
+            tlScale = flightPopScratch.scale;
+        }
         // [T-244 十二批] 口径入 `drawLiftShadowOn`（与盘面共用一处，参该函数注：托盘曾把
         // `TRAY_SLOT` 填进 `colorIdx` 槽位 ⇒ 影墨落进 `FALLBACK_ENDPOINTS` 炭黑）。
         // ⚠ 只吃 `lift`（选中抬起），**不吃 `tlDrop`**（进珠下落）—— 与盘面 `glPopP` 同款口径：
         //   下落包络的影仍属未闭项（影顶会跟不上快速下落的珠底）。
-        drawLiftShadowOn(builder, cx, cy, slot.colorIdx, inks, TRAY_SLOT, trayInset, lift);
+        if (!flightHidden) drawLiftShadowOn(builder, cx, cy, slot.colorIdx, inks, TRAY_SLOT, trayInset, lift);
         // [T-244 十三批] 相位未到 ⇒ 整颗珠不画（同盘面 `glHidden`）；槽底已在上方画过 ⇒ 读作「坑先亮、珠后现」。
-        if (!tlHidden) drawFilledBead(builder, cx, cy, slot.colorIdx, {
+        if (!tlHidden && !flightHidden) drawFilledBead(builder, cx, cy, slot.colorIdx, {
             // [WXG-T-261 · 2026-10-06 用户裁「托盘整体放大」] `outer` = `TRAY_SLOT`（**48**，v4.0 的 1:1 已推翻），
             // 内缩按 `outer / BEAD_CELL` 等比 ⇒ 珠面 ≈ **41.6**（盘面珠面 26 的 1.6×）。mask 仍用**盘面那一张**
             // （⛔ 无托盘专属 mask），变的只是 blit 边长。⚠ `TRAY_BEAD_SIZE 44` 不参与绘制（只当命中框基准）。
@@ -1389,7 +1598,7 @@ function drawTray(
         // `[WXG-T-1086 · 用户 2026-11-26「底槽背景要盖在珠面上面」]` **坑沿压在珠之上**：
         // 坑是实心块，不能整块后画（会盖死珠子）；只补**一圈描边**（不填充）⇒ 珠面外缘被槽沿压住，
         // 读作「珠子嵌在底槽里」。⛔ 用 `stroke` 无 `fill` ⇒ 不遮珠面任何像素。
-        if (!tlHidden) {
+        if (!tlHidden && !flightHidden) {
             // rim ≡ 珠轮廓（算式同上方 `socketFace`，T-1092 口径；T-1096 起共用一个量）。
             const rim = socketFace;
             builder.rect(cx - rim / 2, cy - rim / 2, rim, rim, {
@@ -1415,7 +1624,7 @@ function drawTray(
         }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
-        if (dotOn && isGroupHead && !tlHidden && (snap.trayActionableMask & colorBit) !== 0) {
+        if (dotOn && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
             builder.circle(
                 cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2,
                 cy - TRAY_SLOT / 2 + TRAY_DOT_RADIUS_PX + 2,

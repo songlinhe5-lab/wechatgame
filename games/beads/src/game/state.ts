@@ -18,6 +18,7 @@ import {
   BEAD_SIZE_DEFAULT,
   DENIED_MAX_CELLS,
   FACET4_STYLE_ID,
+  FLIGHT_POOL_MAX,
   POWERUP_FREE_USES,
   GROUP_LAND_MAX,
   SOLVER_MAX_CELLS,
@@ -443,6 +444,22 @@ export interface BeadsSnapshot {
   /** 已播毫秒。 */
   trayLandElapsedMs: number;
   /**
+   * [WXG-T-1149 · TODO-FLOW-04] 非阻塞飞行池（定长 `FLIGHT_POOL_MAX`）。
+   * 数据第 0 帧已提交；本组只描述表现轨迹。`kind` = 1 盘→托 / 2 托→盘 / 3 盘→盘；
+   * 盘坐标缺省 -1，`slot` 在盘→托为目标槽、托→盘为来源槽、盘→盘为 -1。
+   * `progress` 到达后恒 1；随后 `popProgress` 驱动既有 fillPop，直到整颗槽位回收。
+   */
+  flightKinds: number[];
+  flightFromRows: number[];
+  flightFromCols: number[];
+  flightToRows: number[];
+  flightToCols: number[];
+  flightSlots: number[];
+  flightColors: number[];
+  flightProgress: number[];
+  flightPopProgress: number[];
+  flightCount: number;
+  /**
    * G3 `vfx_powerup_sweep` 道具生效扫光（WXG-T-146 / `assets-spec §1.6.3`）：斜带覆盖整个玩法区
    * ⇒ **无空间坐标**，只需一个单调标量（0 = 不绘制）；几何与缓动全在 view 侧推导。
    */
@@ -717,6 +734,16 @@ function createFxShard(): SnapshotFx {
     trayLandSteps: [],
     trayLandCount: 0,
     trayLandElapsedMs: 0,
+    flightKinds: new Array<number>(FLIGHT_POOL_MAX).fill(0),
+    flightFromRows: new Array<number>(FLIGHT_POOL_MAX).fill(-1),
+    flightFromCols: new Array<number>(FLIGHT_POOL_MAX).fill(-1),
+    flightToRows: new Array<number>(FLIGHT_POOL_MAX).fill(-1),
+    flightToCols: new Array<number>(FLIGHT_POOL_MAX).fill(-1),
+    flightSlots: new Array<number>(FLIGHT_POOL_MAX).fill(-1),
+    flightColors: new Array<number>(FLIGHT_POOL_MAX).fill(0),
+    flightProgress: new Array<number>(FLIGHT_POOL_MAX).fill(0),
+    flightPopProgress: new Array<number>(FLIGHT_POOL_MAX).fill(0),
+    flightCount: 0,
     sweepProgress: 0,
     confettiProgress: 0,
     waveProgress: 0,

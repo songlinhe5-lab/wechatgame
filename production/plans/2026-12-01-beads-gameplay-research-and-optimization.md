@@ -229,7 +229,7 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 - [ ] **TODO-FLOW-01**：实现「Blit 原生双向视觉桥与 Focus Dim」：`snapshot-projection.ts` 增设零分配 `emptyColorMask` / `trayActionableMask`；托盘可直清色块微光点；匹配 `empty` 空格呼吸环 + 0 空格挡路豆提示 + **tint-blit `26%` 暖化退让（`120ms` 过渡、零新增 `Graphics` 矩形、静态默认帧 0 漂移）** `[遵循 L5 / 零分配]`。
 - [ ] **TODO-FLOW-02**：重构「落地同钟五声音阶节拍器」并修复 3 处静音缺口：音效绑定 `flightMs + landOffsetMs` 真实落地时刻经 `AudioScheduler` `~35ms` 抽稀在 `150–220ms` 奏出 4–6 记五声音阶 + 间隔 `light` 震动；补接 `board:selected` 轻吸起音；将 `_colorWavePendingIdx` 让位门扩展至 `pulse` 档与单色和弦 + `medium` 触觉，等末珠触底再触发；普通模式断窗静默回落。
 - [ ] **TODO-FLOW-03**：上线「单手大盘相机 6 态状态机与全景胶囊」：双指中点焦点缩放与退单指防抖；带 `60–80ms` 采样与 `BrakeSwallow` 刹停吞 tap 的惯性平移；屏幕格径 `gridPitch * zoom < 22dp` 聚焦阈值 + `≥ 4` 格同色空洞智能放行 + 右下角单手「全景 / 返回」记忆胶囊 + 屏外目标边缘微方向箭头（点击居中）。
-- [ ] **TODO-FLOW-04**：实现「非阻塞分路径轻抛微弧飞入飞行池」：`FeedbackFx` 增设 `FLIGHT_POOL_MAX = 32` 定长零分配飞行槽，支持盘→托（`160–190ms`）、托→盘（`140–170ms`）、盘内直填低拱弧线（`140–180ms`）与屏外退化；`play-page.ts` 顶层 blit 渲染并复用 `glHidden`；串联 `colorCue` 与烫熨触底点火门。
+- [x] **TODO-FLOW-04**：实现「非阻塞分路径轻抛微弧飞入飞行池」：`FeedbackFx` 增设 `FLIGHT_POOL_MAX = 32` 定长零分配飞行槽，支持盘→托（`160–190ms`）、托→盘（`140–170ms`）、盘内直填低拱弧线（`140–180ms`）与屏外退化；`play-page.ts` 顶层 blit 渲染并复用 `glHidden`；串联 `colorCue` 与烫熨触底点火门。
 - [ ] **TODO-FLOW-05**：落地已拍板 `DEC-1 (2A+2C)` 与 `DEC-2`（默认开启可关）：扩大托盘空白入槽热区 + 盘面 `0` 空格时二次轻点已抬起错位豆直飞托盘 / 有空格时闪烁提示直填 + 满槽部分收纳告警；落子及**取回露洞**清空锚后延迟 `~160–200ms` 执行 4 级智能软续选 `[同步更新 §8-6 裁定与对应单测]`。
 - [ ] **TODO-FLOW-06**：重做「首关 15 秒零文字 3 步软引导」（建洞 → 取回露洞 → 瀑布直填），修订 `onboarded` 退场门条件并恢复 `ONBOARDING_ENABLED`，保证 `save = null` 单测路径零拦断 `[需先确认 ux-spec §1 验收口径]`。
 

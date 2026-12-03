@@ -972,6 +972,8 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         const game = ensurePlaying(harness);
         expect(fillRow(game, 26)).toBe(26);
         expect(game.giveTrayBead(1)).toBeGreaterThanOrEqual(0);
+        // [WXG-T-1149] 豆径对比取静态空池帧；飞行 155ms + fillPop 120ms ⇒ 先推进 300ms，避免目标隐藏期被取样。
+        harness.advance(0.3);
 
         const filled = boardFilled(game);
         const trayBeads = game.snapshot.traySlots.reduce((n, s) => (n + (s.state === 'free' ? 0 : 1)), 0);

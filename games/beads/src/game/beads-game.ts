@@ -732,6 +732,7 @@ export class BeadsGame {
     });
     this._fx = new FeedbackFx({
       get playing() { return self._machine.current === 'playing'; },
+      get reduceMotion() { return self._settings.values.reduceMotion; },
       // [WXG-T-1147 · TODO-FLOW-02] 触底拍：声跟真实触底帧（五声音阶变调 + 0.035 抽稀地板），
       // 触觉跟节拍（首拍 / 每 2 颗 / 末拍 light）。
       placeBeat(rate, vibrate) {
@@ -1518,13 +1519,16 @@ export class BeadsGame {
    *
    * @returns true only when the retrieval was stored.
    */
-  retrieveBead(row: number, col: number): boolean {
+  retrieveBead(row: number, col: number, flightOrder = 0, flightCount = 1): boolean {
     if (this._machine.current !== 'playing') return false;
     this._conservation.mark(); // [T-244 二十二批] 哨兵入口（盘→托）
     const verdict = judgeRetrieve(this._grid, this._tray, row, col);
     if (verdict.outcome === 'stored') {
-      // [T-244 九批] 进珠动画登记（多槽队列：push 不覆盖；总窗恒 200ms 承甲案）
+      // [WXG-T-1149] insertGrouped 可能把既有珠右移；先重映射旧飞行，再登记新目标。
+      this._fx.shiftTrayFlightTargets(verdict.slot, 1);
+      // [T-244 九批] 旧托盘队列保留作快照/单测兼容；Task 4 的可见飞行另走定长池。
       this._fx.pushTrayLand(verdict.slot);
+      this._fx.pushBoardToTray(row, col, verdict.slot, verdict.colorIdx, flightOrder, flightCount);
       this._clockArmed = true; // [WXG-T-1084] 取回生效（盘面减少 = 走了一步）⇒ 起跑
       this._emit('tray:stored', {
         slot: verdict.slot,
@@ -1569,7 +1573,7 @@ export class BeadsGame {
     const count = Math.min(ordered.length, this._tray.freeCount);
     for (let i = 0; i < count; i++) {
       const c = ordered[i]!;
-      if (!this.retrieveBead(c.row, c.col)) break; // 保守中断（理论不可达：freeCount 已足）
+      if (!this.retrieveBead(c.row, c.col, i, count)) break; // 保守中断（理论不可达：freeCount 已足）
     }
     if (count >= ordered.length) {
       this._boardSelected = null; // 整组离格 ⇒ 锚失效
@@ -1720,12 +1724,13 @@ export class BeadsGame {
       } else {
         continue; // 防御：被占且无 evict 位（plan 时已保证不发生）
       }
-      this._tray.takeBead(m.slot);
+      if (this._tray.takeBead(m.slot)) this._fx.shiftTrayFlightTargets(m.slot, -1);
       // `[WXG-T-1084]` **真正落下一步**的统一生效点（空位填 / 换出两支都经过）⇒ 起跑。
       this._clockArmed = true;
       // [WXG-T-1147] 先 push 后 emit：批量抑制门（`attachAudioCues` 读 `fx.groupLanding`）
       // 在发事件时必须已见队列 ⇒ 本批发声改由触底拍接管。事件序逐颗不变。
       this._fx.pushGroupLand(m.targetRow, m.targetCol, i);
+      this._fx.pushTrayToBoard(m.slot, m.targetRow, m.targetCol, bead, plan.length - 1 - i, plan.length);
       this._emit('bead:placed', { row: m.targetRow, col: m.targetCol, colorIdx: bead, slot: m.slot });
       this._conservation.check('trayRestore 归位');
     }
@@ -2046,6 +2051,7 @@ export class BeadsGame {
   giveTrayBead(colorIdx: number): number {
     const slot = this._tray.insertGrouped(colorIdx);
     if (slot < 0) return -1;
+    this._fx.shiftTrayFlightTargets(slot, 1);
     // [T-244 二十二批] 本钩子按定义就是「凭空造珠」⇒ 计入体检基准（_invExtra），
     // 否则夹具与 harness 控制台注入会造成假红。玩法命令里的凭空珠仍会报（它不走这里）。
     this._conservation.noteExtra(colorIdx);
@@ -3270,7 +3276,7 @@ export class BeadsGame {
           if (slot < 0) break; // 防御：珠与格严格配对，理论不可达
           // 首格 = 被点格，已由 `judgePlacement` 写入；后续 BFS 格在此落子。
           if (i > 0 && !this._grid.fill(c.row, c.col, colorIdx)) break; // 防御：格已被占
-          this._tray.takeBead(slot);
+          if (this._tray.takeBead(slot)) this._fx.shiftTrayFlightTargets(slot, -1);
           // [WXG-T-1147 · TODO-FLOW-02] 先 push 后 emit：`bead:placed` 总线即时声的批量抑制门
           // 读得到已建队列 ⇒ 本批发声改由触底拍接管（事件序逐颗不变）。
           // [T-244 修正 · 2026-10-04 用户报「没有错峰落子/没有下压/顺序不由近及远」]
@@ -3290,6 +3296,7 @@ export class BeadsGame {
           // ⛔ 撤销修正二批的「环号 + 同环同时」：用户明确改口径为**按落珠顺序**逐颗延迟。
           // 「由近及远」仍成立 —— `planGroupFill` 的填充序本身 = 被点格 + BFS 由近及远。
           this._fx.pushGroupLand(c.row, c.col, i);
+          this._fx.pushTrayToBoard(slot, c.row, c.col, colorIdx, i, cells.length);
           this._emit('bead:placed', { row: c.row, col: c.col, colorIdx, slot });
           // GAP-03：首次落子即清引导（事件驱动，无计时器，§6.1）。
           // BD-32：引导完成**显式落盘** —— patch 只置 dirty，杀进程场景 flush 前丢

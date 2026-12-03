@@ -33,6 +33,17 @@ import {
   DENIED_PRESS_RESTART_GATE_MS,
   FILL_POP_MS,
   FILL_POP_RESTART_GATE_MS,
+  FLIGHT_BOARD_TO_BOARD_MS,
+  FLIGHT_BOARD_TO_TRAY_MS,
+  FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS,
+  FLIGHT_BOARD_TO_TRAY_STAGGER_MS,
+  FLIGHT_KIND_BOARD_TO_BOARD,
+  FLIGHT_KIND_BOARD_TO_TRAY,
+  FLIGHT_KIND_TRAY_TO_BOARD,
+  FLIGHT_POOL_MAX,
+  FLIGHT_TRAY_TO_BOARD_LARGE_N,
+  FLIGHT_TRAY_TO_BOARD_MS,
+  FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
   FOCUS_DIM_MS,
   GROUP_LAND_MAX,
   GROUP_LAND_MIN_GAP_MS,
@@ -47,8 +58,10 @@ import {
 } from '../../config/tuning';
 
 export interface FeedbackFxHost {
-  /** 当前是否 PLAYING（托盘进珠 / 组落座表现在非 PLAYING 相位作废）。 */
+  /** 当前是否 PLAYING（旧托盘/组落座通道在非 PLAYING 相位作废；新飞行池不据此清空）。 */
   readonly playing: boolean;
+  /** [WXG-T-1149] D1：飞行退化为原地出现（仍保留 1ms 触底门，供声/光同帧）。 */
+  readonly reduceMotion?: boolean;
   /**
    * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」：第 i 颗珠跨过**真实触底时刻**
    * （= 错峰偏移 + 单珠落位窗，与 view 侧 `scene-vfx` 同式）那一帧回调。
@@ -74,8 +87,27 @@ type GroupLandFx = {
   totalMs: number;
   /** [WXG-T-1147] 已发触底拍计数（扫拍游标，与 `steps` 同序）。 */
   beats: number;
+  /** [WXG-T-1149] 对应目标是否已由飞行池接管（旧通道不再发声/遮住目标）。 */
+  flightOwned: boolean[];
 };
 type TrayLandFx = { slots: number[]; steps: number[]; elapsedMs: number; totalMs: number };
+type FlightSlot = {
+  active: boolean;
+  kind: number;
+  fromRow: number;
+  fromCol: number;
+  toRow: number;
+  toCol: number;
+  slot: number;
+  colorIdx: number;
+  order: number;
+  lastInBatch: boolean;
+  delayMs: number;
+  durationMs: number;
+  elapsedMs: number;
+  popMs: number;
+  beatFired: boolean;
+};
 /**
  * 无进珠动画时写进快照的共享空数组（WXG-T-420 T8）：view 只读到 `trayLandCount` 为止，
  * 且⛔ 不写回 ⇒ 共用一份实例安全；逐帧 `: []` 会每帧造两个新数组。
@@ -155,6 +187,29 @@ export class FeedbackFx {
   private _colorLockMask = 0;
   /** [T-244 十八批] 当前表达档（默认 `pulse`；dev `?cue=` 可切）。 */
   private _colorCue: ColorCueMode = 'pulse';
+  /** [WXG-T-1149] 三路径共用定长池；每颗独立计时，多批并发不互截。 */
+  private readonly _flights: FlightSlot[] = Array.from({ length: FLIGHT_POOL_MAX }, () => ({
+    active: false,
+    kind: 0,
+    fromRow: -1,
+    fromCol: -1,
+    toRow: -1,
+    toCol: -1,
+    slot: -1,
+    colorIdx: 0,
+    order: 0,
+    lastInBatch: true,
+    delayMs: 0,
+    durationMs: 0,
+    elapsedMs: 0,
+    popMs: 0,
+    beatFired: false,
+  }));
+  /** 触底拍音阶游标（只由飞行到达帧推进；旧 groupLand 单元通道保持原语义）。 */
+  private _flightBeatOrdinal = 0;
+  private _flightBeatAtMs = Number.NEGATIVE_INFINITY;
+  /** level-clear 波浪待末珠触底；`waveActive` 在 pending 期也返回 true，避免面板提前开。 */
+  private _wavePending = false;
   /**
    * 一次性轻提示（BD-16 / BD-15 共用通道，ux-spec §5 WXG-T-097）。表现层计时，
    * `TAP_HINT_MS` 后自清；不发事件、不走 `sfx_reject`。
@@ -180,9 +235,9 @@ export class FeedbackFx {
     this._dimElapsedMs = 0;
   }
 
-  /** 庆祝波浪是否在播（结算面板的延迟门读它）。 */
+  /** 庆祝波浪是否在播或在等末珠触底（结算面板延迟门读它）。 */
   get waveActive(): boolean {
-    return this._waveElapsedMs >= 0;
+    return this._wavePending || this._waveElapsedMs >= 0;
   }
 
   /**
@@ -190,16 +245,18 @@ export class FeedbackFx {
    * 读它（在臂 ⇒ 发声改由触底拍接管；解环/单发无队列 ⇒ 总线即时声口径不变）。
    */
   get groupLanding(): boolean {
-    return this._groupLandFx !== null;
+    return this._groupLandFx !== null || this._hasFlyingFlights();
   }
 
-  /** 通关庆祝波浪起播（非 D1 路径）。 */
+  /** 通关庆祝波浪起播（非 D1 路径）；有末珠在飞时先挂起。 */
   startWave(): void {
-    this._waveElapsedMs = 0;
+    this._wavePending = true;
+    if (!this._hasFlyingFlights()) this._beginWave();
   }
 
   /** 离开结算相位即弃波浪（否则残留延迟门可能在别的相位掀开面板）。 */
   cancelWave(): void {
+    this._wavePending = false;
     this._waveElapsedMs = -1;
   }
 
@@ -213,6 +270,10 @@ export class FeedbackFx {
    * `ClearPanel.update()` 在 `_shown = false` 时早退 ⇒ 星级计时不会在延迟期攒成一次爆发。
    */
   stepWave(dt: number): void {
+    if (this._wavePending) {
+      if (this._hasFlyingFlights()) return;
+      this._beginWave();
+    }
     if (this._waveElapsedMs >= 0) {
       this._waveElapsedMs += Math.max(0, dt) * 1000;
       if (this._waveElapsedMs >= CLEAR_PANEL_DELAY_MS) this._waveElapsedMs = -1;
@@ -319,6 +380,7 @@ export class FeedbackFx {
         elapsedMs: 0,
         totalMs: 0,
         beats: 0,
+        flightOwned: new Array<boolean>(GROUP_LAND_MAX).fill(false),
       };
       // [WXG-T-1147] 建批即定音阶基：连续窗内 +半档顺延，断窗静默归零。
       this._placeScaleBase =
@@ -334,6 +396,117 @@ export class FeedbackFx {
     fx.steps[fx.count] = step;
     fx.count++;
     fx.totalMs = GROUP_LAND_TOTAL_MS;
+  }
+
+  /** [WXG-T-1149] 盘→托：数据已离盘入槽，本方法只登记表现飞行。 */
+  pushBoardToTray(fromRow: number, fromCol: number, slot: number, colorIdx: number, order = 0, count = 1): boolean {
+    const n = Math.max(1, count);
+    const spread = Math.min(FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS, Math.max(0, n - 1) * FLIGHT_BOARD_TO_TRAY_STAGGER_MS);
+    const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
+    return this._pushFlight(FLIGHT_KIND_BOARD_TO_TRAY, fromRow, fromCol, -1, -1, slot, colorIdx, order, n, delay, FLIGHT_BOARD_TO_TRAY_MS);
+  }
+
+  /** [WXG-T-1149] 托→盘：N>6 时整串错峰 80ms（落在 70–90ms 冻结区间）。 */
+  pushTrayToBoard(slot: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
+    const n = Math.max(1, count);
+    const spread = n > FLIGHT_TRAY_TO_BOARD_LARGE_N ? FLIGHT_TRAY_TO_BOARD_SPREAD_MS : 0;
+    const delay = n <= 1 ? 0 : (spread * Math.max(0, order)) / (n - 1);
+    return this._pushFlight(FLIGHT_KIND_TRAY_TO_BOARD, -1, -1, toRow, toCol, slot, colorIdx, order, n, delay, FLIGHT_TRAY_TO_BOARD_MS);
+  }
+
+  /** [WXG-T-1149] 盘→盘：来源/目标严格按调用方给出的配对序逐颗登记。 */
+  pushBoardToBoard(fromRow: number, fromCol: number, toRow: number, toCol: number, colorIdx: number, order = 0, count = 1): boolean {
+    return this._pushFlight(FLIGHT_KIND_BOARD_TO_BOARD, fromRow, fromCol, toRow, toCol, -1, colorIdx, order, count, 0, FLIGHT_BOARD_TO_BOARD_MS);
+  }
+
+  private _pushFlight(
+    kind: number,
+    fromRow: number,
+    fromCol: number,
+    toRow: number,
+    toCol: number,
+    slot: number,
+    colorIdx: number,
+    order: number,
+    count: number,
+    delayMs: number,
+    durationMs: number,
+  ): boolean {
+    let target: FlightSlot | null = null;
+    for (let i = 0; i < this._flights.length; i++) {
+      const candidate = this._flights[i]!;
+      if (!candidate.active) {
+        target = candidate;
+        break;
+      }
+    }
+    const n = Math.max(1, count);
+    if (!target) {
+      // 池满 ⇒ 原地落座即真实触底帧；同时作废调用方先登记的旧动画项，避免目标继续被遮。
+      this._cancelLegacyForImmediateLanding(kind, toRow, toCol, slot);
+      this._fireFlightBeatAt(Math.max(0, order), Math.max(0, order) >= n - 1);
+      return false;
+    }
+    target.active = true;
+    target.kind = kind;
+    target.fromRow = fromRow;
+    target.fromCol = fromCol;
+    target.toRow = toRow;
+    target.toCol = toCol;
+    target.slot = slot;
+    target.colorIdx = colorIdx;
+    target.order = Math.max(0, order);
+    target.lastInBatch = target.order >= n - 1;
+    target.delayMs = Math.max(0, delayMs);
+    target.durationMs = this._host.reduceMotion ? 1 : Math.max(1, durationMs);
+    target.elapsedMs = 0;
+    target.popMs = 0;
+    target.beatFired = false;
+    this._markGroupLandFlightOwned(kind, toRow, toCol);
+    return true;
+  }
+
+  /** [WXG-T-1149] 托盘插入/压缩后重映射在途盘→托目标，避免绝对槽号错绑。 */
+  shiftTrayFlightTargets(fromSlot: number, delta: 1 | -1): void {
+    if (fromSlot < 0) return;
+    for (let i = 0; i < this._flights.length; i++) {
+      const f = this._flights[i]!;
+      if (f.active && f.kind === FLIGHT_KIND_BOARD_TO_TRAY && f.slot >= fromSlot) f.slot += delta;
+    }
+    const tlf = this._trayLandFx;
+    if (!tlf) return;
+    for (let i = 0; i < tlf.slots.length; i++) {
+      if (tlf.slots[i]! >= fromSlot) tlf.slots[i]! += delta;
+    }
+  }
+
+  private _markGroupLandFlightOwned(kind: number, row: number, col: number): void {
+    if (kind === FLIGHT_KIND_BOARD_TO_TRAY) return;
+    const fx = this._groupLandFx;
+    if (!fx) return;
+    for (let i = 0; i < fx.count; i++) {
+      if (fx.rows[i] === row && fx.cols[i] === col) fx.flightOwned[i] = true;
+    }
+  }
+
+  private _cancelLegacyForImmediateLanding(kind: number, row: number, col: number, slot: number): void {
+    if (kind === FLIGHT_KIND_BOARD_TO_TRAY) {
+      const tlf = this._trayLandFx;
+      if (!tlf) return;
+      for (let i = 0; i < tlf.slots.length; i++) {
+        if (tlf.slots[i] === slot) tlf.slots[i] = -1;
+      }
+      return;
+    }
+    const fx = this._groupLandFx;
+    if (!fx) return;
+    for (let i = 0; i < fx.count; i++) {
+      if (fx.rows[i] === row && fx.cols[i] === col) {
+        fx.rows[i] = -1;
+        fx.cols[i] = -1;
+        fx.flightOwned[i] = true;
+      }
+    }
   }
 
   /**
@@ -371,6 +544,8 @@ export class FeedbackFx {
     this._colorWavePendingIdx = 0;
     this._colorLockMask = 0;
     this._groupLandFx = null;
+    for (let i = 0; i < this._flights.length; i++) this._flights[i]!.active = false;
+    this._wavePending = false;
   }
 
   /**
@@ -389,7 +564,8 @@ export class FeedbackFx {
         const maxOrder = glfx.count - 1;
         while (glfx.beats < glfx.count && glfx.elapsedMs >= this._groupLandBeatMs(glfx.beats, maxOrder)) {
           const i = glfx.beats++;
-          this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder);
+          // [WXG-T-1149] 只抑制**该目标**已由飞行池接管的旧拍；并发飞行不得吞掉其他旧队列目标。
+          if (!glfx.flightOwned[i]) this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder);
         }
         if (glfx.elapsedMs >= glfx.totalMs) this._groupLandFx = null;
       }
@@ -411,6 +587,13 @@ export class FeedbackFx {
    * `solverBusy`：解环器队列是否在播（单色让位门的第三通道；调用方在本帧 `_stepSolverFx` 之后传入）。
    */
   stepPresentation(dt: number, solverBusy: boolean): void {
+    // 飞行推进入口唯一：生产 update 每帧调用本方法一次，PLAYING / LEVEL_CLEAR / PAUSED 同速。
+    this._stepFlights(dt);
+    // 旧 groupLand/trayLand 队列在离场时作废，避免其冻结的 elapsed 在飞行结束后重新遮住目标。
+    if (!this._host.playing) {
+      this._groupLandFx = null;
+      this._trayLandFx = null;
+    }
     this._stepCombo(dt);
     this._pulseClock += Math.max(0, dt) * 1000; // 循环脉冲基准（同判例不冻结）
     // §5 抬起斜坡：上限钳在 SELECT_LIFT_MS，不等“满了还累”造成无界计数。
@@ -458,6 +641,26 @@ export class FeedbackFx {
     s.trayLandSteps = this._trayLandFx ? this._trayLandFx.steps : NO_TRAY_LAND_STEPS;
     s.trayLandCount = this._trayLandFx ? this._trayLandFx.slots.length : 0;
     s.trayLandElapsedMs = this._trayLandFx ? this._trayLandFx.elapsedMs : 0;
+    // [WXG-T-1149] 飞行池：定长槽逐帧只写值；空槽写 0/-1，静态默认帧零残留。
+    let flightCount = 0;
+    for (let i = 0; i < this._flights.length; i++) {
+      const f = this._flights[i]!;
+      if (f.active) flightCount++;
+      s.flightKinds[i] = f.active ? f.kind : 0;
+      s.flightFromRows[i] = f.active ? f.fromRow : -1;
+      s.flightFromCols[i] = f.active ? f.fromCol : -1;
+      s.flightToRows[i] = f.active ? f.toRow : -1;
+      s.flightToCols[i] = f.active ? f.toCol : -1;
+      s.flightSlots[i] = f.active ? f.slot : -1;
+      s.flightColors[i] = f.active ? f.colorIdx : 0;
+      s.flightProgress[i] = f.active
+        ? f.popMs > 0
+          ? 1
+          : Math.min(1, Math.max(0, (f.elapsedMs - f.delayMs) / f.durationMs))
+        : 0;
+      s.flightPopProgress[i] = f.active && f.popMs > 0 ? Math.min(1, f.popMs / FILL_POP_MS) : 0;
+    }
+    s.flightCount = flightCount;
     // G7 轻压：仅在播槽可见（120ms 后零残留）。
     let deniedActive = 0;
     for (let i = 0; i < DENIED_MAX_CELLS; i++) {
@@ -501,6 +704,69 @@ export class FeedbackFx {
   }
 
   // ─────────────────────────────────────────────── 推进（私有）
+
+  private _beginWave(): void {
+    this._wavePending = false;
+    this._waveElapsedMs = 0;
+  }
+
+  private _hasLegacyGroupBusy(): boolean {
+    const fx = this._groupLandFx;
+    if (!fx) return false;
+    for (let i = 0; i < fx.count; i++) {
+      if (!fx.flightOwned[i]) return true;
+    }
+    return false;
+  }
+
+  private _hasFlyingFlights(): boolean {
+    for (let i = 0; i < this._flights.length; i++) {
+      const f = this._flights[i]!;
+      if (f.active && f.popMs <= 0) return true;
+    }
+    return false;
+  }
+
+  private _stepFlights(dt: number): void {
+    const stepMs = Math.max(0, dt) * 1000;
+    if (stepMs <= 0) return;
+    for (let i = 0; i < this._flights.length; i++) {
+      const f = this._flights[i]!;
+      if (!f.active) continue;
+      if (f.popMs > 0) {
+        f.popMs += stepMs;
+        if (f.popMs >= FILL_POP_MS) f.active = false;
+        continue;
+      }
+      f.elapsedMs += stepMs;
+      const localMs = f.elapsedMs - f.delayMs;
+      if (localMs < f.durationMs) continue;
+      if (!f.beatFired) {
+        f.beatFired = true;
+        this._fireFlightBeat(f);
+      }
+      f.popMs = localMs - f.durationMs;
+      if (f.popMs >= FILL_POP_MS) f.active = false;
+    }
+  }
+
+  private _fireFlightBeat(f: FlightSlot): void {
+    this._fireFlightBeatAt(f.order, f.lastInBatch);
+  }
+
+  private _fireFlightBeatAt(order: number, lastInBatch: boolean): void {
+    if (this._pulseClock - this._flightBeatAtMs > AUDIO_PLACE_SCALE_WINDOW_MS) {
+      this._flightBeatOrdinal = 0;
+    }
+    const table = AUDIO_PLACE_PENTATONIC_RATES;
+    const idx = Math.min(this._flightBeatOrdinal, table.length - 1);
+    const lo = Math.floor(idx);
+    const hi = Math.ceil(idx);
+    const rate = table[lo]! + (table[hi]! - table[lo]!) * (idx - lo);
+    this._flightBeatOrdinal = Math.min(idx + AUDIO_PLACE_SCALE_LEAN, table.length - 1);
+    this._flightBeatAtMs = this._pulseClock;
+    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch);
+  }
 
   private _stepCombo(dt: number): void {
     const vfx = this._comboVfx;
@@ -553,7 +819,8 @@ export class FeedbackFx {
   private _stepColorWave(dt: number, solverBusy: boolean): void {
     if (this._colorWaveElapsedMs < 0) {
       const pending = this._colorWavePendingIdx;
-      if (pending === 0 || this._placeFx !== null || this._groupLandFx !== null || solverBusy) {
+      const legacyGroupBusy = this._hasLegacyGroupBusy();
+      if (pending === 0 || this._placeFx !== null || legacyGroupBusy || this._hasFlyingFlights() || solverBusy) {
         return;
       }
       this._colorWavePendingIdx = 0;

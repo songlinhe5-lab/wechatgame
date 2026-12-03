@@ -408,6 +408,9 @@ function halfBoardHarness(saveKey: string): { harness: Harness; filled: number }
             if (placeColor(game, game.grid.requiredColor(row, col), row, col)) filled++;
         }
     }
+    // [WXG-T-1149] 封箱对象 = 静态空池帧。Task 4 飞行 155ms + fillPop 120ms ⇒ 推进 300ms 后回收，
+    // 再与既有金样对拍；⛔ 不重抓、不改任何期望 sha/kind/total。
+    harness.advance(0.3);
     return { harness, filled };
 }
 

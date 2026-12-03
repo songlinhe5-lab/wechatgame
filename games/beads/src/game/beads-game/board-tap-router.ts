@@ -222,6 +222,7 @@ export class BoardTapRouter {
       // [T-244] 表现层登记：step = 落珠序（targets[0] = 被点格 ⇒ 「从当前点击的槽开始」）。
       // [T-244 修正四批] step = **落珠序号**（同托盘路径口径）
       this._host.fx.pushGroupLand(t.row, t.col, used - 1);
+      this._host.fx.pushBoardToBoard(src.row, src.col, t.row, t.col, bead, used - 1, targets.length);
       this._host.emit('bead:placed', { row: t.row, col: t.col, colorIdx: bead }); // 盘内移动不经托盘 ⇒ 无 slot
       placedAny = true;
       if (used >= consumption.length) break;

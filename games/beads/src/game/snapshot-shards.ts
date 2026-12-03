@@ -98,6 +98,9 @@ export const FX_SHARD_FIELDS = [
     'solverLandRows', 'solverLandCols', 'solverLandSteps', 'solverLandCount',
     'groupLandRows', 'groupLandCols', 'groupLandSteps', 'groupLandCount', 'groupLandElapsedMs',
     'trayLandSlots', 'trayLandSteps', 'trayLandCount', 'trayLandElapsedMs',
+    // [WXG-T-1149 · TODO-FLOW-04] 三路径独立飞行池 + 到达后 fillPop。
+    'flightKinds', 'flightFromRows', 'flightFromCols', 'flightToRows', 'flightToCols',
+    'flightSlots', 'flightColors', 'flightProgress', 'flightPopProgress', 'flightCount',
     'sweepProgress', 'confettiProgress', 'waveProgress',
     'colorWaveProgress', 'colorWaveColorIdx', 'colorCueMode', 'colorLockedMask',
     'deniedRows', 'deniedCols', 'deniedProgress', 'deniedCount',

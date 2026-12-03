@@ -13,7 +13,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { BEAD_CELL, FOCUS_DIM_MS, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
 import {
-  GROUP_LAND_DROP_PX,
   TAP_HINT_NO_SELECTION_TEXT,
   gridLayoutFor,
   powerupCardRects,
@@ -656,36 +655,32 @@ describe('抬起影墨与进珠「出现」两处同口径（T-244 十二/十三
     expect(added, '⛔ 影不得取格**目标色**（本批之前的旧口径）').not.toContain(inkOf(cell.colorIdx));
   });
 
-  it('托盘进珠：相位未到的珠**不画**（⛔ 不得悬在槽上方等待落下，同盘面 `glHidden`）', () => {
+  it('[WXG-T-1149] 盘→托首帧：目标槽隐藏，飞行珠从盘面来源起飞', () => {
     const h = mkHarness('wxgame.beads.test.t244-tray-hidden');
     const game = h.game;
-    // 本盘默认无错位珠（`noAssemble`）⇒ 同上一例口径手工造两颗同色错位珠。
     fillBoardInPlace(game);
     game.grid.setBead(0, 0, 3);
     game.grid.setBead(1, 1, 3);
     h.advance(0.2);
     expect(game.grid.isMisplaced(0, 0) && game.grid.isMisplaced(1, 1), '前置：两格皆错位珠').toBe(true);
-    // 同帧两次取回 ⟹ 多槽队列 steps = [0,1]（九批），且 `elapsedMs` 仍为 0
     expect(game.retrieveBead(0, 0), '第一颗取回').toBe(true);
     expect(game.retrieveBead(1, 1), '第二颗取回').toBe(true);
     const snap = game.snapshot;
-    expect(snap.trayLandCount, '前置：托盘队列须有 2 颗').toBe(2);
-    expect(snap.trayLandSteps[1], '前置：第二颗错峰序号 > 0').toBeGreaterThan(0);
+    expect(snap.flightCount, '前置：两颗都进飞行池').toBe(2);
+    expect(snap.trayLandCount, '旧快照兼容队列仍在').toBe(2);
 
     const cmds = renderSnap(snap);
-    /** 该槽「悬空位」（槽心 + 22dp）上是否有图元（r=6 ⇒ 只抓得到以珠心为圆心的层）。 */
-    const artAtHover = (slot: number): number => {
-      const p = trayPoint(game, slot);
-      return cmds.filter((k) => {
-        const x = (k as { x?: number; cx?: number }).x ?? (k as { cx?: number }).cx;
-        const y = (k as { y?: number; cy?: number }).y ?? (k as { cy?: number }).cy;
-        return x !== undefined && y !== undefined
-          && Math.hypot(x - p.x, y - (p.y + GROUP_LAND_DROP_PX)) <= 6;
-      }).length;
-    };
-    expect(artAtHover(snap.trayLandSlots[1]!), '⛔ 未轮到的珠不得悬在槽上方').toBe(0);
-    // 对照腿：轮到的那颗（step 0）此刻确实从 22dp 处落下 ⇒ 同高度必须有珠。
-    expect(artAtHover(snap.trayLandSlots[0]!), '对照：step 0 那颗在落体起点').toBeGreaterThan(0);
+    const artNear = (x: number, y: number): number => cmds.filter((k) => {
+      const kx = (k as { x?: number; cx?: number }).x ?? (k as { cx?: number }).cx;
+      const ky = (k as { y?: number; cy?: number }).y ?? (k as { cy?: number }).cy;
+      return kx !== undefined && ky !== undefined && Math.hypot(kx - x, ky - y) <= 6;
+    }).length;
+    const slot = snap.trayLandSlots[0]!;
+    const tray = trayPoint(game, slot);
+    expect(artNear(tray.x, tray.y), '⛔ 已提交目标槽不得提前画珠').toBe(0);
+    const sourceX = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * 0;
+    const sourceY = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * 0;
+    expect(artNear(sourceX, sourceY), '对照：首颗飞行珠在盘面来源').toBeGreaterThan(0);
   });
 
   // ── [用户 2026-10-06 裁定「盘面放大缩小，不能影响托盘的珠子的 zoom」] ──

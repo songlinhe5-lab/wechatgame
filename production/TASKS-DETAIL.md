@@ -14420,3 +14420,19 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **S3 全仓门**：`pnpm run verify` 逐项执行 26 项，首跑 **PASS 19 / SKIP 1 / FAIL 6**。FAIL = `check:es5spread`（既有 `difficulty.ts` / `meta-widgets.ts` 两处展开）、`test`（上述 18 项基线失败）、`selftest:fast`（唯一红为 dirty Markdown 尚未重建的 `ctx:check`）、`check:frozen-values`（既有 `STAR_TIER_K` 三方不一致）、`check:assets`（4 个菜单箭头孤儿）、`check:contracts`（既有 `audio.ts` / `render.ts` 冻结 sha 不匹配）；六项均未触及本单改动文件。`ctx:build --working-tree` + `ctx:check --working-tree` 已通过，生成索引随本笔入库；提交门另捕获并修正镜像重复导入后重跑同步检查。`check:links`、`cocos:check`、typecheck、`git diff --check` 均绿。
 
+
+## WXG-T-1149
+
+**TODO-FLOW-04 · 非阻塞分路径轻抛微弧飞入飞行池**
+
+**触发**：用户「FLOW-04任务继续执行」；权威规格 = `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` §3.7 / §3.4 / §3.6 / §3.8。
+
+**实现**：`FeedbackFx` 新增 `FLIGHT_POOL_MAX=32` 定长零分配飞行槽，三路径独立生命周期：盘→托 175ms（错峰 ≤45ms）、托→盘 155ms（N>6 错峰 80ms）、盘→盘 160ms 并按 `planConsumeOrder` → `planGroupFill` 配对；弧高 `clamp(dist×0.18,18,64)`。数据同帧提交不变；已提交目标在飞行期隐藏、到达后接 `fillPop`。`play-page` 在 grid/tray 后、HUD 前顶层 blit/矢量绘制；屏外按路径退化；`reduceMotion` 原地出现；池满立即落座并作废旧队列；托盘压缩重映射在途飞行；旧 `groupLand/trayLand` 音效按目标是否被飞行接管抑制；`colorCue` 与过关波浪等末珠触底后点火；非 PLAYING 每帧只推进一次。冻结值登记 `systems-index §3.16` + changelog v2.09。
+
+**评审与修复**：首轮评审 2 Critical + 4 Important + 2 Minor，修复轮 1 全部闭环（稀疏池遍历、双推进、池满、屏外空洞、旧拍吞音、托盘错绑、调试隐藏、无 tint 测试）。复审裁定 PASS；遗留 P3：175ms 飞行中自标托盘珠被取走时重映射可能闪现前一槽幻影，数据无碍，待珠身份绑定另案根除。
+
+**验证**：聚焦 9 文件 `163/163`；beads 全量 `1962 passed / 18 failed / 7 skipped`（18 项与 HEAD 基线逐项一致）；typecheck、`framework:sync:check`、`git diff --check`、架构检查通过。已知基线另案：ui-golden×6、settings-content×6、bead-style-settings×1、arc-level-select×1、architecture-features×1、finish-panel×1、powerups-account×1、sprint×1，另有 ES5 展开×2 与 `STAR_TIER_K` 冻结值漂移×1。
+
+**文档**：`games/beads/design/gdd/systems-index.md §3.16`、`systems-index-changelog.md v2.09`；Cocos 镜像 7 件同步。
+
+**未做**：真机 `BlitLayerUI` 层序复验；FLOW-05 / FLOW-06 / AV-01 不在本单范围。

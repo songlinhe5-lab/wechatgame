@@ -20,7 +20,7 @@ import {
 } from '@wxgame/framework';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { BeadsGame } from '../src/game/beads-game.js';
-import { CLEAR_PANEL_DELAY_MS, solverSequenceMs, IDENTITY_CAMERA, type PowerupType } from '../src/config/tuning.js';
+import { CLEAR_PANEL_DELAY_MS, FLIGHT_TRAY_TO_BOARD_MS, solverSequenceMs, IDENTITY_CAMERA, type PowerupType } from '../src/config/tuning.js';
 import { colorIndexOfChar } from '../src/config/bead-charset.js';
 // ADR-0034 **DEC-2** 的身份轴：夹具的星账一律从**关卡表**派生（⛔ 硬写本版 token 快照，K-152）。
 import { LEVELS, levelIdentityKeys, type BeadsLevelRaw } from '../src/config/levels.js';
@@ -407,7 +407,8 @@ export function burnToRemaining(
  * 判据迁移一律走这里 + 余量，**不要**在测试里写字面秒数（真源 = `tuning.ts`）。
  */
 export function advancePastClearWave(harness: Harness): void {
-  harness.advance(CLEAR_PANEL_DELAY_MS / 1000 + 0.1);
+  // C2：末珠飞行每帧只推进一次，波浪门从真实触底帧起算 ⇒ 必须额外等最长单珠飞行。
+  harness.advance((CLEAR_PANEL_DELAY_MS + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.1);
 }
 
 /**

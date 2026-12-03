@@ -585,3 +585,40 @@ export const TRAY_DOT_ALPHA_MIN = 0.55;
 export const TRAY_DOT_ALPHA_MAX = 0.95;
 export const TRAY_DOT_ALPHA_STATIC = 0.85;
 export const TRAY_DOT_RADIUS_PX = 4;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1149 · TODO-FLOW-04] 非阻塞分路径轻抛微弧飞入。
+ * 规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。
+ * 这些时长决定「真实触底帧」⇒ 属玩法时序，不只是观感参数（K-052）。
+ */
+
+/** 定长零分配飞行槽容量；第 33 颗起原地落座。 */
+export const FLIGHT_POOL_MAX = 32;
+/** 路径 id（快照只读整数）。 */
+export const FLIGHT_KIND_BOARD_TO_TRAY = 1;
+export const FLIGHT_KIND_TRAY_TO_BOARD = 2;
+export const FLIGHT_KIND_BOARD_TO_BOARD = 3;
+
+/** 盘→托：单颗 160–190ms；多颗总错峰 ≤60ms、整批 ≤220ms。 */
+export const FLIGHT_BOARD_TO_TRAY_MS_MIN = 160;
+export const FLIGHT_BOARD_TO_TRAY_MS_MAX = 190;
+export const FLIGHT_BOARD_TO_TRAY_MS = 175;
+export const FLIGHT_BOARD_TO_TRAY_STAGGER_MS = 10;
+export const FLIGHT_BOARD_TO_TRAY_SPREAD_MAX_MS = 45;
+
+/** 托→盘：单颗 140–170ms；N>6 时整串错峰 70–90ms。 */
+export const FLIGHT_TRAY_TO_BOARD_MS_MIN = 140;
+export const FLIGHT_TRAY_TO_BOARD_MS_MAX = 170;
+export const FLIGHT_TRAY_TO_BOARD_MS = 155;
+export const FLIGHT_TRAY_TO_BOARD_LARGE_N = 6;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MIN_MS = 70;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MAX_MS = 90;
+export const FLIGHT_TRAY_TO_BOARD_SPREAD_MS = 80;
+
+/** 盘→盘：单颗 140–180ms；低拱弧高度 clamp(dist×0.18,18,64)。 */
+export const FLIGHT_BOARD_TO_BOARD_MS_MIN = 140;
+export const FLIGHT_BOARD_TO_BOARD_MS_MAX = 180;
+export const FLIGHT_BOARD_TO_BOARD_MS = 160;
+export const FLIGHT_ARC_DIST_RATIO = 0.18;
+export const FLIGHT_ARC_MIN_PX = 18;
+export const FLIGHT_ARC_MAX_PX = 64;
