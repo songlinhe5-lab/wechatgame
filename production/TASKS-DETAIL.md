@@ -14509,3 +14509,25 @@ tick 18.1  引 3.5  空 16.4 ms
 - `production/specs/beads-flow-06-onboarding/checklist.md`（契约 / L1–L5 / 门禁 / 闭环核对表）
 
 **状态**：🔄 **规划就绪（2026-12-03）** — 待外部 IDE 按 `production/specs/beads-flow-06-onboarding/tasks.md` 施工并回交 Neon 盲审。
+
+
+---
+
+## WXG-T-1154
+
+**承用户令**：「补做 `FLOW-01 ~ FLOW-04` 独立回溯盲审（选 1 → 选 2 合并单个统一修复包）」，对 `WXG-T-1146 ~ WXG-T-1149`（`84d49190` / `f7506fb8` / `4d9dbd01` / `3c65ad04` / `abd52270` / `66b0a714`）及当前 `HEAD`（`8b030154`）执行四路并行零信任盲审后判 **FAIL**，落盘统一跨 IDE 修复交接包（纯规划，零业务代码改动）。
+
+**回溯盲审核心缺陷（`6` 项 `[P0]` + `11` 项 `[P1]`，详见 Spec）**：
+1. **`[P0-1]`（FLOW-01）**：Focus Dim 120ms 连续混色进 `tintFx(baseHex)` 键空间，首关首点击第 5 帧即打穿 Cocos `BeadsBlitCarrier` 64 格图集致真机丢珠/丢底格（连带 `[P1-2]` 热路径 `mixWith` 每帧 ~32,000 次分配）；`[P1-1]` 托盘微光点 Y 轴画反为右下角；`[P1-3]` 渲染与 `reduceMotion` 单测盲区。
+2. **`[P0-2]`（FLOW-02）**：修改冻结框架契约 `audio.ts`（及既有 `render.ts`）未立 ADR 重锁导致 `check:contracts` FAIL。
+3. **`[P0-3]` + `[P0-4]`（FLOW-02 × FLOW-04 联合回归）**：`pushBoardToBoard`（全量）与 `pushTrayToBoard`（`N<=6`）无错峰坍缩成 1 记单音、`N>6` 末音被 35ms 地板吞掉；`BOARD_TO_TRAY` 取回飞行误触发落子音/震动并吞掉并发音；第 0 帧未抑制 `HAPTIC_MAP` 导致双重震动轰炸；连带 `[P1-4]` 飞行音阶每颗 `+0.5` 走音、`[P1-5]` 冲刺 `_loadStage` 漏清飞行池、`[P1-6]` 精确触底 `popMs===0` 滞后 1 帧及 `reduceMotion` 留 `delayMs` / 过关未清 `_colorWavePendingIdx`。
+4. **`[P0-5]`（FLOW-04）**：`shiftTrayFlightTargets(fromSlot, -1)` 使用 `>=` 而非先取消 `=== fromSlot`，快速取用入槽珠时误藏邻槽珠或把 `slot 0` 改写成 `-1` 飞出托盘面板外。
+5. **`[P0-6]`（FLOW-04）**：Cocos `UiScopeTree` 双臂容器层序反转（`carrier=on` 延迟首建 `'flights'` 后永久压过先开弹窗与 HUD；`carrier=off` 矢量飞行被 `'tray'` 容器遮挡）。
+6. **`[P1-7..11]`（FLOW-03）**：双指退单指残留速度环与 `_gesture` 锚、屏外箭头按整屏而非 `PUZZLE_BAND` 扫描/钳位、非 PLAYING 未隐藏 `panoramaMode`、购买确认弹窗被导航热区吞点击、`Gliding` 未被补间清除、低倍自动聚焦未居中点击格、及 `TASKS.md` / `systems-index-changelog.md` 台账同步滞后。
+
+**落盘产物**：
+- `production/specs/beads-flow-01-04-audit-fixes/spec.md`（锁定 `Base Commit = 8b0301545afb152076d0c947b87acd5ea586a16b`、6×P0 + 11×P1 精确修法、硬文件白名单与 10 条 WHEN/THEN 验收场景）
+- `production/specs/beads-flow-01-04-audit-fixes/tasks.md`（5 个有序 Task + 执行端启动指令）
+- `production/specs/beads-flow-01-04-audit-fixes/checklist.md`（契约 / L0 锁 / L1–L5 / 镜像 / 全量门禁核对表）
+
+**状态**：🔄 **规划就绪（2026-12-03）** — 待外部 IDE（Cursor / Trae）按 `production/specs/beads-flow-01-04-audit-fixes/tasks.md` 集中修复后回交 Neon 盲审。

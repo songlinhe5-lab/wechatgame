@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "53da976a143cc858eb6174244b13b5c5f31b3c82b33d11d25ccc054f6a8bb015",
+      "sha256": "3558d8a880e20cad26e3263919967420958193208900c1aa48a6501518547940",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 474048 14511 normal",
+          "summary": "1 production/TASKS-DETAIL.md 474921 14533 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "637de06bb3fcc13cecf5f131a3f52751f516c6824ef850638e1308e18a1f7954",
+      "sha256": "b6098522e51e3f56ad82e02507c43a94e6beb46650ba0d0ebe9ed6b4b3efb002",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 453 行 / 140182 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 454 行 / 140261 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+454 · §待排（backlog，无号，立项时领取…=424+31",
+          "summary": "§WXG 任务台账（SSOT）=1+455 · §待排（backlog，无号，立项时领取…=425+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14511 行 / 474048 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14533 行 / 474921 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14512 · §WXG-T-1142=14323+10 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14534 · §WXG-T-1143=14333+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97924,17 +97924,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 474048,
-      "lines": 14511,
-      "sha256": "1fb5fc6f55c35f122d80b8e69e966c35002d7e6c2bbda952f801b43dae9a46b3",
+      "tokens": 474921,
+      "lines": 14533,
+      "sha256": "7fd062ae545f11ed4538db4ce42ce122e1d69dd6f57bb11cdd72cddb134e7080",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14512,
-          "tokens": 474031,
+          "endLine": 14534,
+          "tokens": 474905,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117218,8 +117218,8 @@
           "anchor": "§WXG-T-1153",
           "level": 2,
           "startLine": 14497,
-          "endLine": 14512,
-          "tokens": 612,
+          "endLine": 14515,
+          "tokens": 613,
           "summary": "承用户令：「开 TODO-FLOW-06」，基于 production/plans/2026-12-01-beads-g",
           "keywords": [
             "WXG",
@@ -117229,22 +117229,34 @@
             "plans",
             "beads"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1154",
+          "level": 2,
+          "startLine": 14516,
+          "endLine": 14534,
+          "tokens": 868,
+          "summary": "承用户令：「补做 FLOW-01 ~ FLOW-04 独立回溯盲审（选 1 → 选 2 合并单个统一修复包）」，对 WX",
+          "keywords": [
+            "WXG",
+            "FLOW"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 140182,
-      "lines": 453,
-      "sha256": "6c7cc2031d070b850bac9f86e499df5311e2e898f32cec93cbb5e6503755647a",
+      "tokens": 140261,
+      "lines": 454,
+      "sha256": "5d2488800640016bc676d499ac348f0a728136fe0d36a668fd54ccdb53d9520a",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 454,
-          "tokens": 140173,
+          "endLine": 455,
+          "tokens": 140252,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117257,8 +117269,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 424,
-          "endLine": 454,
+          "startLine": 425,
+          "endLine": 455,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -136247,6 +136259,608 @@
           "startLine": 44,
           "endLine": 52,
           "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-01-04-audit-fixes/checklist.md",
+      "tokens": 741,
+      "lines": 31,
+      "sha256": "03e42f598c977e53181605ea40d4ce2cc509051773c6374bb0bdacbe43cbc38f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Track A（FLOW-01~04）独立回溯盲审统一修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 721,
+          "summary": "关联：production/specs/beads-flow-01-04-audit-fixes/spec.md ｜ t",
+          "keywords": [
+            "Checklist",
+            "Track",
+            "FLOW",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 137,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未改写 contracts/*.ts 正文、pale",
+          "keywords": [
+            "§4",
+            "spec",
+            "contracts",
+            "pale",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 135,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 238,
+          "summary": "[ ] spec.md §6 Scenario 1–10 全部覆盖且通过（含真实 AudioScheduler 五声音阶",
+          "keywords": [
+            "§6",
+            "spec",
+            "Scenario",
+            "AudioScheduler",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像同步",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 27,
+          "tokens": 30,
+          "summary": "[ ] pnpm run framework:sync 已执行且 pnpm run framework:sync:che",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "che",
+            "框架镜像同步"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 94,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-01-04-audit-fixes/spec.md",
+      "tokens": 6147,
+      "lines": 189,
+      "sha256": "0257f5c2dad9590d798a3a262d07fee56043af9386d04a1ed97cd136fd2d239e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Track A（FLOW-01~04）独立回溯盲审统一修复 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 190,
+          "tokens": 6129,
+          "summary": "Feature: beads-flow-01-04-audit-fixes",
+          "keywords": [
+            "Track",
+            "FLOW",
+            "Spec",
+            "Feature",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 19,
+          "tokens": 212,
+          "summary": "Track A 的 TODO-FLOW-01 ~ TODO-FLOW-04（WXG-T-1146 ~ WXG-T-114",
+          "keywords": [
+            "Why",
+            "Track",
+            "TODO",
+            "FLOW",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 31,
+          "tokens": 709,
+          "summary": "docs/architecture/adr/ADR-0042-audio-rate-and-backpan-contra",
+          "keywords": [
+            "What",
+            "Changes",
+            "docs",
+            "architecture",
+            "adr",
+            "ADR"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 95,
+          "tokens": 2807,
+          "summary": "所有导出类型、函数签名、枚举值与常量须在此锁定；数值一律引用 systems-index.md §3 或配置真源，禁止引",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `[P0-1]` + `[P1-2]` + `[P1-1]`（FLOW-01 Focus Dim 与托盘微光点）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 44,
+          "tokens": 367,
+          "summary": "games/beads/src/view/bead-render.ts：",
+          "keywords": [
+            "[P0-1]",
+            "[P1-2]",
+            "[P1-1]",
+            "FLOW",
+            "Focus",
+            "Dim"
+          ]
+        },
+        {
+          "anchor": "§3.2 `[P0-2]`（FLOW-02 冻结契约补锁与 `SynthAudioBackend` 加固）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 51,
+          "tokens": 240,
+          "summary": "新增 docs/architecture/adr/ADR-0042-audio-rate-and-backpan-con",
+          "keywords": [
+            "[P0-2]",
+            "SynthAudioBackend",
+            "FLOW",
+            "docs",
+            "architecture",
+            "adr"
+          ]
+        },
+        {
+          "anchor": "§3.3 `[P0-3]` + `[P0-4]` + `[P1-4]` + `[P1-5]` + `[P1-6]`（FLOW-02 × FLOW-04 飞行/音效/震动/生命周期）",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 71,
+          "tokens": 902,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts：",
+          "keywords": [
+            "[P0-3]",
+            "[P0-4]",
+            "[P1-4]",
+            "[P1-5]",
+            "[P1-6]",
+            "FLOW"
+          ]
+        },
+        {
+          "anchor": "§3.4 `[P0-5]`（FLOW-04 `shiftTrayFlightTargets` 取消消费槽）",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 78,
+          "tokens": 157,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts（shiftTrayFlig",
+          "keywords": [
+            "[P0-5]",
+            "shiftTrayFlightTargets",
+            "FLOW",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3.5 `[P0-6]`（FLOW-04 Cocos 双臂容器层序）",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 84,
+          "tokens": 364,
+          "summary": "games/beads/src/view/play-page.ts（drawFlights）：在 snap.flight",
+          "keywords": [
+            "[P0-6]",
+            "FLOW",
+            "Cocos",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3.6 `[P1-7]` ~ `[P1-11]`（FLOW-03 相机 6 态与导航精修 + 文档回写）",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 95,
+          "tokens": 585,
+          "summary": "games/beads/src/game/beads-game/board-camera-controller.ts：",
+          "keywords": [
+            "[P1-7]",
+            "[P1-11]",
+            "FLOW",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 140,
+          "tokens": 636,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 103,
+          "tokens": 34,
+          "summary": "docs/architecture/adr/ADR-0042-audio-rate-and-backpan-contra",
+          "keywords": [
+            "docs",
+            "architecture",
+            "adr",
+            "ADR",
+            "audio",
+            "rate"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 131,
+          "tokens": 388,
+          "summary": "packages/framework/contracts.lock.json",
+          "keywords": [
+            "packages",
+            "framework",
+            "contracts",
+            "lock",
+            "json",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 140,
+          "tokens": 165,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1，含工作树既有的 2 个未追踪 .meta）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 141,
+          "endLine": 148,
+          "tokens": 129,
+          "summary": "❌ 修改任何冻结常量数值（systems-index.md §3）或色表（palette.ts）",
+          "keywords": [
+            "§3",
+            "Out",
+            "Scope",
+            "systems",
+            "index",
+            "palette"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 149,
+          "endLine": 190,
+          "tokens": 1307,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: Focus Dim 零图集扩张与零 `mixWith` 分配",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 154,
+          "tokens": 125,
+          "summary": "WHEN 启用 setBeadTintRuntime，在 6 色与 14 色盘面上选中目标色并完整推进 0..120ms",
+          "keywords": [
+            "mixWith",
+            "Scenario",
+            "Focus",
+            "Dim",
+            "WHEN",
+            "setBeadTintRuntime"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 托盘可直清微光点右上角 + 挡路豆轻环",
+          "level": 3,
+          "startLine": 155,
+          "endLine": 158,
+          "tokens": 91,
+          "summary": "WHEN trayActionableMask 命中多色同色连续组且存在非选中同色尾槽；以及 tray 锚选中某色而盘面",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "trayActionableMask",
+            "tray",
+            "托盘可直清微",
+            "光点右上角"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: `check:contracts` 门禁转绿 + `SynthAudioBackend` `playbackRate` 单测",
+          "level": 3,
+          "startLine": 159,
+          "endLine": 162,
+          "tokens": 83,
+          "summary": "WHEN 运行 node tools/scripts/check-core-contracts.mjs 与 packag",
+          "keywords": [
+            "check:contracts",
+            "SynthAudioBackend",
+            "playbackRate",
+            "Scenario",
+            "check",
+            "contracts"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: FLOW-02 × FLOW-04 真实端到端五声音阶瀑布 + 末珠保底",
+          "level": 3,
+          "startLine": 163,
+          "endLine": 166,
+          "tokens": 136,
+          "summary": "WHEN 通过真实 BeadsGame + AudioScheduler 执行 4 颗 / 8 颗托盘归位与 6 颗盘内",
+          "keywords": [
+            "Scenario",
+            "FLOW",
+            "WHEN",
+            "BeadsGame",
+            "AudioScheduler",
+            "真实端到端五"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 零取回误音 + 零第 0 帧双重震动",
+          "level": 3,
+          "startLine": 167,
+          "endLine": 170,
+          "tokens": 98,
+          "summary": "WHEN 执行 retrieveSelectedGroup（BOARD_TO_TRAY，含池满场景）与批量落子（含 1 ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "retrieveSelectedGroup",
+            "BOARD_TO_TRAY",
+            "零取回误音",
+            "零第"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 快取在途托盘槽零错藏 / 零 `-1` 槽位",
+          "level": 3,
+          "startLine": 171,
+          "endLine": 174,
+          "tokens": 75,
+          "summary": "WHEN 取回入槽 0 或槽 1 后 50ms 立即取出并放置该精确槽位（含同色尾槽 selectedLastSlot）",
+          "keywords": [
+            "-1",
+            "Scenario",
+            "WHEN",
+            "selectedLastSlot",
+            "快取在途托盘",
+            "槽零错藏"
+          ]
+        },
+        {
+          "anchor": "§Scenario 7: Cocos `UiScopeTree` 双臂容器层序",
+          "level": 3,
+          "startLine": 175,
+          "endLine": 178,
+          "tokens": 98,
+          "summary": "WHEN carrier=off 下触发飞行，以及在 UiScopeTree 中先进入 panel 容器再首次进入 fl",
+          "keywords": [
+            "UiScopeTree",
+            "Scenario",
+            "Cocos",
+            "WHEN",
+            "carrier",
+            "off"
+          ]
+        },
+        {
+          "anchor": "§Scenario 8: Sprint 换关清理 + 精确触底边界 + `reduceMotion` 零延后",
+          "level": 3,
+          "startLine": 179,
+          "endLine": 182,
+          "tokens": 123,
+          "summary": "WHEN 冲刺模式末落子通关切至下一 stage；以精确 dt 命中 localMs === f.durationMs；",
+          "keywords": [
+            "reduceMotion",
+            "Scenario",
+            "Sprint",
+            "WHEN",
+            "stage",
+            "localMs"
+          ]
+        },
+        {
+          "anchor": "§Scenario 9: FLOW-03 相机手势与导航全闭环",
+          "level": 3,
+          "startLine": 183,
+          "endLine": 186,
+          "tokens": 204,
+          "summary": "WHEN 依次测：① 速拖 → 捏合 → 退单指 → 抬手 / 再落第二指；② 屏外目标分别在顶栏/托盘区外 vs 盘带",
+          "keywords": [
+            "Scenario",
+            "FLOW",
+            "WHEN",
+            "相机手势与导",
+            "航全闭环"
+          ]
+        },
+        {
+          "anchor": "§Scenario 10: 全仓零回归",
+          "level": 3,
+          "startLine": 187,
+          "endLine": 190,
+          "tokens": 83,
+          "summary": "WHEN 完成全部修复后运行全仓验证门禁",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "全仓零回归"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-01-04-audit-fixes/tasks.md",
+      "tokens": 2506,
+      "lines": 71,
+      "sha256": "13fc6c76832360cc042a5b8d50b2a8def6861c78f4e4df9f7003867b29aca756",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Track A（FLOW-01~04）独立回溯盲审统一修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 72,
+          "tokens": 2488,
+          "summary": "关联 Spec：production/specs/beads-flow-01-04-audit-fixes/spec.m",
+          "keywords": [
+            "Tasks",
+            "Track",
+            "FLOW",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Cursor / Trae / Qoder / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 397,
+          "summary": "",
+          "keywords": [
+            "Cursor",
+            "Trae",
+            "Qoder",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 62,
+          "tokens": 1938,
+          "summary": "[ ] Task 1: 补立 ADR-0042 重锁 L0 契约并加固 AudioSynth 与 UiScopeTree",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "ADR",
+            "AudioSynth",
+            "UiScopeTree"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 68,
+          "tokens": 54,
+          "summary": "Task 2, Task 3, Task 4 depend on Task 1 (ADR-0042 & ui-scope",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depend",
+            "ADR",
+            "scope"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 72,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
