@@ -14587,5 +14587,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-038、K-089、K-036、K-053、K-046（领号：工作树全局最大号 1155 ⇒ 1156）。
 
-**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口；收口时回填 WXG-T-1155 `spec.md §7 Q2` 处理栏。
+**状态**：✅ 完成（2026-12-03）。执行端提交 `4ea779a7`；盲审 PASS（0 P0 / 0 P1 / 4 P2），WXG-T-1155 `spec.md §7 Q2` 处理栏已回填。
+
+**盲审摘要**（详 `production/specs/beads-camera-phase-gate/checklist.md §7`）：
+- 白名单：`f07c2a61..4ea779a7` 只含控制器源码与 Cocos 镜像、新测试、`input-control.md`、本包 tasks/checklist、钩子生成的 ctx 文件；`board-camera.test.ts` 零改动。
+- 契约：三处相位门与 `_cancelGesture` 与 spec §3 逐字一致；`_cancelGesture` 不清 `_dbgPan`，但抬手帧路由照常调用 `endGesture` 清掉，不算缺陷。
+- 红证据：旧控制器跑新测试 P1–P6 红、P7 绿；P3/P4 旧代码相位回 `playing`，泄漏实锤。
+- 门禁：定向 94/94；beads 151 文件 / 2081 passed / 7 skipped；`verify` 23 PASS / 0 SKIP / 3 FAIL，均与本单无关（`check:es5spread` 两行出自 `219e16bd` / `2989ee06`；`check:assets` 孤儿菜单箭头图标；`selftest:fast` → `ctx:check` 把 17 个被忽略的 Cocos 扩展 README 算进索引，结果随运行环境变）。
+- P2：滑杆门生产不可达（`ZOOM_CONTROLS_VISIBLE=false`），P5 私有写钉前置；P4 未逐项断言 `stageIndex`；spec 侦察的「重试」几何取错档，执行端已改取交集点；执行端回报的 verify 计数与实测不符。
+
+**沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 

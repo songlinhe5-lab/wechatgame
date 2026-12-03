@@ -38,7 +38,17 @@
 - [x] `input-control.md` 第 124 行补述、版本头 v2.18（顺带补记 v2.17 头未随迁）、修订表 v2.18 行已写入，旧口径未删改（K-053）
 
 ## 6. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1156` 完成状态与实测摘要
-- [ ] `production/specs/beads-ux-01-camera-tests/spec.md §7 Q2` 处理栏由收口方回填“已由 WXG-T-1156 修复”
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1156` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1156` 完成状态与实测摘要
+- [x] `production/specs/beads-ux-01-camera-tests/spec.md §7 Q2` 处理栏由收口方回填“已由 WXG-T-1156 修复”
+- [x] `pnpm run kb:sync -- --task=WXG-T-1156` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证（收口提交）
+
+## 7. 盲审记录（wxgame-handoff-review，2026-12-03）
+
+- **结论**：PASS（0 P0 / 0 P1 / 4 P2），审阅范围 `f07c2a61..4ea779a7`（区间内 `f07c2a61` 属 WXG-T-1155，单列不计）+ 工作树。
+- **红证据复现**：把控制器临时换回 `f07c2a61` 版跑新测试 ⇒ P1–P6 红、P7 绿（P3/P4 旧代码相位直接回 `playing`，泄漏实锤）；还原后 7/7 绿。
+- **门禁实测**：定向 3 文件 94/94；beads 全量 151 文件 / 2081 passed / 7 skipped；`typecheck` / `check:arch` / `check:frozen-values` / `check:links` / `check:tasks` / `framework:sync:check` 通过；`verify` 23 PASS / 0 SKIP / 3 FAIL，三项均与本单无关（见 P2-4）。
+- **P2-1**：滑杆门在生产中暂不可达（`ZOOM_CONTROLS_VISIBLE=false`），P5 以私有写拖拽态钉前置，属防御腿，已在测试文件头披露。
+- **P2-2**：P4 只断言 `phase` 与 `remaining`，未逐项断言 spec 列的 `stageIndex` / 盘面；`phase === 'game-over'` 已足以证明未重开，不阻断。
+- **P2-3**：spec §1 侦察写的失败面板「重试」y 555–692 是 retryOnly 档；复活可用档中心在带外，执行端改取「重试 ∩ 盘面带」交集点并加前置断言，偏差合理。
+- **P2-4**：`verify` 三项失败均为存量或环境问题：`check:es5spread` 两行出自 `219e16bd` / `2989ee06`，Base 即在；`check:assets` 4 个孤儿菜单箭头图标；`selftest:fast` 内 `ctx:check` 判索引过期 17 个新文件，全是被 `.gitignore` 忽略的 `games/*/cocos/extensions/**` README，三个提交在干净工作树里均新鲜 ⇒ 索引生成器随运行环境把忽略文件算进去。执行端回报的「1 SKIP / 2 FAIL」与本次实测不符，已以实测为准。
