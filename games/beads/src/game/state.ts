@@ -30,6 +30,7 @@ import {
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
 import type { BeadsLevelRaw } from '../config/levels-data.js';
 import { CLOSED_RANK_VIEW, type RankPanelView } from '../systems/rank-panel.js';
+import type { OnboardingStep } from '../systems/onboarding.js';
 import type {
   SnapshotDebug,
   SnapshotFx,
@@ -506,6 +507,11 @@ export interface BeadsSnapshot {
   deniedCount: number;
   /** GAP-03 首屏引导是否激活（runs==0 且本会话未落过子）。 */
   onboarding: boolean;
+  /**
+   * `[WXG-T-1153 · TODO-FLOW-06]` 3 步软引导步号（`-1` = 无引导；`0` 建洞 / `1` 取回露洞 /
+   * `2` 盘内直填）。真源 = `systems/onboarding.ts::resolveOnboardingGuide`，视图只读（L5）。
+   */
+  onboardingStep: OnboardingStep;
   /** GAP-03/04 单一 `hint` 目标格（行主序首个匹配首珠色的空槽；无 = -1）。 */
   hintRow: number;
   hintCol: number;
@@ -617,6 +623,7 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     sprintBestScore: 0,
     isNewBest: false,
     onboarding: false,
+    onboardingStep: -1,
     hintRow: -1,
     hintCol: -1,
     guideSlot: -1,

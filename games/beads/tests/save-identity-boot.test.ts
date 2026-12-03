@@ -268,10 +268,15 @@ describe('§8-19 推进位独立落档（I6）：⛔ 由星数反推推进位', 
 describe('DEC-3 边界唯一性：换算只在两边界点各一次（⛔ 视图 / 结算路径再构造）', () => {
   it('PLAYING 全程零写档；结算帧恰一次，且落盘为身份形（联合 §8-9 / §8-21）', () => {
     const shared = newStorage();
+    // [WXG-T-1153 · TODO-FLOW-06] **预置已引导**（`onboarded: true`）：本用例被测对象是 DEC-3
+    // 换算边界，而新退场门（首次盘内直填 / 自主 ≥3 组且 ≥6 颗）会在 fillBoard 中途合法落
+    // 一笔 `onboarded`，污染「结算帧恰一次」判据 ⇒ 按 spec §4 迁移口径预置（⛔ 不削弱零写守卫：
+    // 预置后局内 + 结算全程只应见结算那一笔，守卫反而更严）。
+    shared.set(SAVE_KEY, JSON.stringify({ ...defaultBeadsSave(), onboarded: true }));
     const spy = spyStorage(shared);
     const harness = boot(POOL, spy.storage);
-    // **基线 = 首落子之后**：首次落子会写 `onboarded`（WXG-T-097 · BD-32，属§2.5 即写族），
-    // 不属本判据的「局内零写档」域；⛔ 拿 BOOT 当场写数作基线会把那一笔合法即写算成红。
+    // **基线 = 首落子之后**：[WXG-T-1153] 旧 BD-32「首次落子即写 onboarded」腿已移除，
+    // 局内落子真正零写档；基线仍在首落子后取（BOOT 当场写数已吸收，§2.5 即写族不变）。
     const grid0 = harness.game.grid;
     {
       const slot = harness.game.giveTrayBead(grid0.requiredColor(0, 0));

@@ -59,6 +59,8 @@ export interface BoardTapRouterHost {
   armDirectFillHintForColor(color: number, row: number, col: number): void;
   /** [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 满槽呼吸告警（`TRAY_FULL_ALERT_MS` 计时 + `tray:full` 音效）。 */
   triggerTrayFullAlert(): void;
+  /** [WXG-T-1153 · TODO-FLOW-06] 盘内直填确认落盘且守恒核验通过 ⇒ 回调宿主（引导退场门）。 */
+  onDirectFillCompleted(placedCount: number): void;
 }
 
 export class BoardTapRouter {
@@ -258,6 +260,8 @@ export class BoardTapRouter {
     }
     if (!placedAny) return false;
     this._host.checkConservation('盘内直填 directFill'); // 在过关/换 stage 转换**之前**核（转换会重建棋盘）
+    // [WXG-T-1153 · TODO-FLOW-06] 落盘 + 守恒通过后上报本批实际落格数（引导退场门消费，零状态写于此）。
+    this._host.onDirectFillCompleted(used);
 
     // 锚更新：组空 ⇒ 清；否则**头珠**（row/col，展示用）改指剩余组首（消费序），
     // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。

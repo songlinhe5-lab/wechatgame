@@ -95,6 +95,7 @@ import {
 } from '../systems/clear-panel.js';
 import { judgeRetrieve } from '../systems/retrieve.js';
 import { judgePlacement, planGroupFill } from '../systems/placement.js';
+import { isAutonomousOnboardingComplete } from '../systems/onboarding.js';
 import { planConsumeOrder } from '../systems/consume-order.js';
 import { Spawner } from '../systems/spawner.js';
 import { GameTimer } from '../systems/timer.js';
@@ -388,34 +389,26 @@ export class BeadsGame {
   /** 首屏引导已完成（老玩家 BOOT 即 true；首次玩家首次落子后置 true）。一置不再重现。 */
   /**
    * **[WXG-T-239 · 2026-10-04 用户裁「先把新手引导留档，实现上先屏蔽掉，后期统一调整」]**
-   * GAP-03/04 首屏引导**总开关 —— 当前 = `false`（屏蔽显示，设计与规格全部留档）**。
+   * ~~GAP-03/04 首屏引导总开关 —— 当前 = `false`（屏蔽显示，设计与规格全部留档）~~
+   * ⇒ **[WXG-T-1153 · TODO-FLOW-06 恢复 = `true`]**：引导按「首关 15 秒零文字 3 步软引导」
+   * 重做后重新开启（正本 = `production/specs/beads-flow-06-onboarding/spec.md`）。
    *
-   * ## 屏蔽的是什么
-   * 仅「**引导的显示**」：目标格呼吸框（`drawStateRing` + `palette.hintBlue` #3D7BF5，
-   * α 0.5↔1 循环 ⇒ 用户观感「闪烁蓝框」）与托盘首珠槽呼吸框，两处同时闪。
-   *
-   * ## ⛔ 明确没动的（留档，保后期可原样恢复）
-   * - **规格与留档全在**：`production/qa/beads/` 与 `ux-spec §6.3`（GAP-03/04）**一字未删**。
-   * - `_onboardDone` 判定链**未动**：仍从 `save.data.onboarded` 读、首次落子仍落盘 `onboarded: true`。
-   * - `hintRow` / `hintCol` / `guideSlot` / `firstColor` 的**算法**未动（仅因 `onboarding === false` 而不执行）。
-   * - 「减弱动效」时呼吸转静态（α=1）的分支未动。
-   *
-   * ## 恢复时必须知道的两件事（⚠ 屏蔽期间产生的状态）
-   * 1. **屏蔽期落子照旧写 `onboarded: true`**（本文件首次落子处）⇒ **恢复后老玩家不会看到引导**
-   *    （这本身合理：引导只给新玩家）。⛔ 但**内部要看效果必须清存档**或手动把
-   *    `onboarded` 置 `false`，否则「恢复后没人看到引导」会被误判为功能坏了。
-   * 2. **既有缺陷（本次不修，留档）**：`this._onboardDone = save ? save.data.onboarded : true`
-   *    —— **无存档时默认 `true`（不引导）** ⇒ 「卸载重装 / 清缓存后首次进入」拿不到首玩提示。
-   *    若后期统一调整引导，应一并修（无 save 时应默认 `false`）。
-   *
-   * ## 后期统一调整时的建议（本批不做）
-   * 弱化而非删除更稳（用户尚未裁「彻底去掉」）：呼吸幅度 `0.5↔1` → `0.75↔1`，
-   * 或周期 `HINT_PULSE_MS` 放慢；再或只保留托盘槽那处、去掉盘面目标格那处。
-   * ⇒ **本开关只做「显示与否」，不做参数化**；参数化留待统一调整时一次做完。
+   * ## 恢复后的口径（WXG-T-1153 逐条核销上方历史注记）
+   * - 触发门收窄：**首关**（`levelIndex === 0 && levels[0]?.id === 1`）+ 普通模式 PLAYING
+   *   + `!_onboardDone`（见 `snapshot-projection.ts` 激活公式）⇒ 测试关（id 90/91）零受扰。
+   * - 退场门改写：首次**盘内直填**（`onDirectFillCompleted`）或自主落子累计
+   *   `≥ 3 组且 ≥ 6 颗`（`isAutonomousOnboardingComplete`）或普通模式过关
+   *   `_persistProgress` 兜底 ⇒ 才写 `onboarded: true`；旧「首次单颗落子即置位」腿已移除。
+   * - 旧缺陷「无存档默认 `true` 不引导」**按本单契约保留**（`save = null` 单测路径零拦断，
+   *   spec §3）；重看演示走引擎 API `resetOnboarding()`（设置弹窗入口 = 后续单）。
    */
-  private static readonly ONBOARDING_ENABLED = false;
+  private static readonly ONBOARDING_ENABLED = true;
 
   private _onboardDone = true;
+  /** `[WXG-T-1153]` 自主退场计数：本关经托盘成功落子的**组数**（`_setupLevel` 复位）。 */
+  private _onboardPlacedGroups = 0;
+  /** `[WXG-T-1153]` 自主退场计数：本关经托盘成功落子的**颗数**（`_setupLevel` 复位）。 */
+  private _onboardPlacedBeads = 0;
   /**
    * 载体④（ux-spec v1.30 · `forensics/wxg-t-182-g3-derangement-deadlock.md` §3 Q1）：
    * 托盘**已满**且选中态点洞被色拒 ⇒ 置真，由快照投影把 `hint` 指回该色可直填的错位格。
@@ -736,6 +729,9 @@ export class BeadsGame {
       get failConfirming() { return self._failConfirming; },
       get beadLod() { return self._beadLod; },
       get onboardDone() { return self._onboardDone; },
+      // `[WXG-T-1153 · TODO-FLOW-06]` 首关触发门：严格限定第 1 关（生产 `id === 1`），
+      // 使 `simpleTestLevel()`（id 90/91）等测试关默认零受扰。
+      get onboardingLevelEligible() { return self._levelIndex === 0 && (self._levels[0]?.id === 1); },
       get trayFullRejected() { return self._trayFullRejected; },
       get onboardingEnabled() { return BeadsGame.ONBOARDING_ENABLED; },
       get finishLevelCount() { return self._finishRowCount(); },
@@ -823,6 +819,8 @@ export class BeadsGame {
         self._armDirectFillHintForColor(color, row, col);
       },
       triggerTrayFullAlert() { self._triggerTrayFullAlert(); },
+      // `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（直填 = 首次「体验盘内整片直填」完成）。
+      onDirectFillCompleted(placedCount: number) { self._onOnboardingDirectFill(placedCount); },
     });
     this._controls = new ControlMap({
       get phase() { return self._machine.current; },
@@ -2262,6 +2260,22 @@ export class BeadsGame {
   }
 
   /**
+   * `[WXG-T-1153 · TODO-FLOW-06]` 重看首关软引导（引擎 API，设置弹窗入口 = 后续单）：
+   * 清内存退场标记 + 自主计数，有档则落盘 `onboarded: false`；`save = null` 只清内存、
+   * 零抛错（且无档时引导本就不开启 —— `_onboardDone` 初值 `true`，spec §3）。
+   */
+  resetOnboarding(): void {
+    this._onboardDone = false;
+    this._onboardPlacedGroups = 0;
+    this._onboardPlacedBeads = 0;
+    if (this._save) {
+      this._save.patch({ onboarded: false });
+      if (this._save.save()) this._onSaveWritten?.();
+    }
+    this._syncSnapshot();
+  }
+
+  /**
    * Retry after game over: normal → same level fresh; sprint → new run.
    * `[WXG-T-226]` 也作结算面板「重玩」腿（phase `level-clear` 入口，用户 2026-12-02 裁 A：
    * 同走 `_gateRunStart` 再扣 1 心）。
@@ -2842,6 +2856,9 @@ export class BeadsGame {
     this._stageIndex = 0;
     this._colorBonusMask = 0;
     this._isNewBest = false;
+    // [WXG-T-1153 · TODO-FLOW-06] 自主退场计数随开/切关复位（引导只数**本关**归位）。
+    this._onboardPlacedGroups = 0;
+    this._onboardPlacedBeads = 0;
     this._clearReviveBookkeeping();
     // EP15-S3 影子上下文（DEC-2-6）：仅内存镜像，⛔ 写档 / ⛔ 影响真实账号星账。
     if (this._replaySandbox && this._replayRevived) this._reviveCount = 1;
@@ -3489,6 +3506,8 @@ export class BeadsGame {
           );
           for (let i = 0; i < rest.length; i++) cells.push(rest[i]!);
         }
+        // [WXG-T-1153 · TODO-FLOW-06] 本批实际落格数（自主退场门计数口径）。
+        let placedCount = 0;
         for (let i = 0; i < cells.length; i++) {
           const c = cells[i]!;
           // 逐颗：从组块尾部取珠（块尾离格 ⇒ 紧凑不变式保持）。
@@ -3518,15 +3537,7 @@ export class BeadsGame {
           this._fx.pushGroupLand(c.row, c.col, i);
           this._fx.pushTrayToBoard(slot, c.row, c.col, colorIdx, i, cells.length);
           this._emit('bead:placed', { row: c.row, col: c.col, colorIdx, slot });
-          // GAP-03：首次落子即清引导（事件驱动，无计时器，§6.1）。
-          // BD-32：引导完成**显式落盘** —— patch 只置 dirty，杀进程场景 flush 前丢
-          // 写 ⇒ 此处一次性低频 IO 直接 save()。幂等守卫：仅首次落子写一次（后续
-          // 落子零 S8 写，守 §8-11「放置不触存档」）。
-          if (!this._onboardDone) {
-            this._onboardDone = true;
-            this._save?.patch({ onboarded: true });
-            if (this._save?.save()) this._onSaveWritten?.();
-          }
+          placedCount++;
 
           // [WXG-T-434] 归位连击（普通模式 · 纯感官）：与冲刺腿并列、互不干扰。
           if (this._mode === 'normal') this._armPlaceCombo(c.row, c.col);
@@ -3554,6 +3565,16 @@ export class BeadsGame {
             // the machine leaves PLAYING before the timer ticks again (S1 §8-5).
             this._machine.transition('level-clear');
             break; // 过关已判 ⇒ 不再续填（同帧口径与单珠版一致）
+          }
+        }
+        // [WXG-T-1153 · TODO-FLOW-06] 自主落子退场门（替代旧「首次单颗落子即写 onboarded」腿）：
+        // 本组有实际落格 ⇒ 组数 +1、颗数 +placedCount；双门（≥3 组且 ≥6 颗）同满才落盘。
+        // 计数不受首关触发门约束（老玩家在任何关自主玩够即视为已会，退场防反复写档）。
+        if (placedCount > 0 && !this._onboardDone && this._mode === 'normal') {
+          this._onboardPlacedGroups += 1;
+          this._onboardPlacedBeads += placedCount;
+          if (isAutonomousOnboardingComplete(this._onboardPlacedGroups, this._onboardPlacedBeads)) {
+            this._completeOnboarding();
           }
         }
         // 载体④：落子成功 ⇒ 逃生路已走通，闩锁复位。
@@ -3681,6 +3702,9 @@ export class BeadsGame {
     // 写空串会把指针打回兜底（降级登记，非发布路径）。
     if (maxKey !== '') this._maxUnlockedIndex = maxIndex;
     if (nextKey !== '') this._lastPlayedIndex = nextIndex;
+    // [WXG-T-1153 · TODO-FLOW-06] 普通模式过关兜底退场：`onboarded` 并入本次 patch，
+    // 零额外 `save()` 调用（结算帧写档次数不变，守 `save-identity-boot` §8-9 判据）。
+    const completeOnboarding = this._mode === 'normal' && !this._onboardDone;
     save.patch({
       maxUnlockedKey: maxKey !== '' ? maxKey : save.data.maxUnlockedKey,
       lastPlayedKey: nextKey !== '' ? nextKey : save.data.lastPlayedKey,
@@ -3690,8 +3714,29 @@ export class BeadsGame {
       starsByUid: collapseStars(this._starsByLevel, this._levelKeys),
       // v6 品质分最佳账：稀疏镜像的浅拷贝（⛔ 直接把可变态交给存档层 ⇒ 避免别名）。
       settleBestByUid: { ...this._settleBestByUid },
+      ...(completeOnboarding ? { onboarded: true } : {}),
     });
+    if (completeOnboarding) this._onboardDone = true;
     if (save.save()) this._onSaveWritten?.();
+  }
+
+  /**
+   * `[WXG-T-1153 · TODO-FLOW-06]` 引导退场统一落点：置内存标记 + 显式落盘（BD-32 判例：
+   * patch 只置 dirty，杀进程 flush 前丢写 ⇒ 低频一次性直接 `save()`）。幂等：调用方已守
+   * `!_onboardDone`，后续落子零 S8 写（守 §8-11「放置不触存档」）。
+   */
+  private _completeOnboarding(): void {
+    this._onboardDone = true;
+    this._save?.patch({ onboarded: true });
+    if (this._save?.save()) this._onSaveWritten?.();
+  }
+
+  /**
+   * `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（`BoardTapRouterHost.onDirectFillCompleted`
+   * 接线）：首次盘内直填落地（`placedCount > 0`）即完成引导 —— 三步闭环的「体验直填」达成。
+   */
+  private _onOnboardingDirectFill(placedCount: number): void {
+    if (placedCount > 0 && !this._onboardDone && this._mode === 'normal') this._completeOnboarding();
   }
 
   // ───────────────────────────────────────────────────────────── hit testing

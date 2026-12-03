@@ -124,14 +124,17 @@ describe('S8 §8-11 崩溃档：onHide 写入与 S8 隔离', () => {
     }
 
     // 回到 PLAYING 后连续落子：S8 常规键**零写**（仅崩溃键会被 onHide 再写）。
-    // WXG-T-097 BD-32：恢复后**第一次落子**会一次性落盘 `onboarded` 标记（合法
-    // 例外）—— 先消耗掉这一次，再断言后续连放零增量。
+    // [WXG-T-1153 · TODO-FLOW-06] 旧 BD-32「首次落子即写 onboarded」腿已移除，新退场门
+    // 自主臂 = 累计 ≥3 组且 ≥6 颗（暂停前已落 2 颗）⇒ 恢复后先落 4 颗把那一笔合法
+    // 即写**消耗进基线**，再断言后续连放零增量（守卫语义不变、⛔ 不削弱）。
     tapResume(game);
     expect(game.phase).toBe('playing');
-    placeColor(game, game.grid.requiredColor(1, 0), 1, 0);
+    for (let i = 0; i < 4; i++) {
+      placeColor(game, game.grid.requiredColor(1, i), 1, i);
+    }
     harness.advance(1 / 60);
     const s8AfterFirstPlace = s8Writes(log);
-    for (let i = 1; i < 40; i++) {
+    for (let i = 4; i < 40; i++) {
       placeColor(game, game.grid.requiredColor(1, i % 6), 1, i % 6); // 命中/未命中都算一次动作
     }
     for (let i = 0; i < 60; i++) harness.advance(1 / 60);

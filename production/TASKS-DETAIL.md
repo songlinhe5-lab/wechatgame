@@ -14508,7 +14508,16 @@ tick 18.1  引 3.5  空 16.4 ms
 - `production/specs/beads-flow-06-onboarding/tasks.md`（4 个有序 Task + 执行端启动指令）
 - `production/specs/beads-flow-06-onboarding/checklist.md`（契约 / L1–L5 / 门禁 / 闭环核对表）
 
-**状态**：🔄 **规划就绪（2026-12-03）** — 待外部 IDE 按 `production/specs/beads-flow-06-onboarding/tasks.md` 施工并回交 Neon 盲审。
+**执行端施工记录（2026-12-03 · Trae 会话，承用户「按 wxgame-handoff-exec SOP 执行 beads-flow-06-onboarding」）**：
+- **新增** `systems/onboarding.ts`：`resolveOnboardingGuide`（2b→2a→1→0→兜底优先级逐字按 spec §3；模块级静态 `Int16Array(32)` 复用、`out` 原地复写，零堆分配含源码级守卫断言）+ `isAutonomousOnboardingComplete`（`≥3 组 && ≥6 颗`）。
+- **快照链**：`state.ts`/`snapshot-shards.ts` 加 `onboardingStep`（初值 `-1`）；`snapshot-projection.ts` 模块级 `_onboardingOut` scratch、四字段 `projectPlayShard` 体内直写（单行签名保持，载体④与 2C 覆写链优先级未动）。
+- **主控**：`ONBOARDING_ENABLED = true`；触发门 `levelIndex===0 && levels[0]?.id===1`；移除首颗落子旧腿，改「首次盘内直填（`onDirectFillCompleted` 回调）或自主 ≥3 组且 ≥6 颗」双门 + `_persistProgress` 过关兜底（条件展开并入同一次 patch，零额外 `save()`）；公开 `resetOnboarding()`；`save = null` 保持 `_onboardDone = true` 零拦断。
+- **渲染**：`play-page.ts` 新增 `drawOnboardingTapRipple`（`palette.hintBlue` + `HINT_PULSE_MS=600`，`reduceMotion` 退化静态环，零 `builder.text`）；有珠格/空格（step===2）/托盘空槽（`!dashed`）三挂点均 `snap.onboarding` 门控 ⇒ 金样 13 帧逐字节零漂移、夹具未动。
+- **文档**：`ux-spec.md` §1/§6.1/§6.3 按 K-053 删除线留档回写（标题锚点零改动）。
+- **测试**：新增 `onboarding.test.ts` 24 例覆盖 spec §6 全 8 场景；迁移 4 份受影响测试（onboarded 双门边界、feedback-vfx 非首关守卫 + 首关激活正例、in-level-snapshot 基线达门消耗、save-identity-boot 预置已引导）——保留原边界守护语义。
+- **验证**：beads 全量 `2031 passed / 0 failed / 7 skipped`；typecheck、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、`ctx:check` 全绿；`verify` 除既有 3 红（es5spread/assets/contracts 基线）无新增 FAIL。
+
+**状态**：🔄 **已施工待盲审**，待 Neon（`wxgame-handoff-review`）对 `aefd0dcd..HEAD` 全量盲审收口。
 
 
 ---

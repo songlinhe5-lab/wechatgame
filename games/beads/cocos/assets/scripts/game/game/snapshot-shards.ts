@@ -45,7 +45,7 @@ export const PLAY_SHARD_FIELDS = [
     'activeColorIdx', 'emptyColorMask', 'trayActionableMask',
     'powerupFreeUses', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
-    'onboarding', 'hintRow', 'hintCol', 'guideSlot',
+    'onboarding', 'onboardingStep', 'hintRow', 'hintCol', 'guideSlot',
     // 契约内嵌的只读 tuning 引用（各片共用，投影 ⛔ 不重写，仅构造期注入）。
     'tuning',
 ] as const;

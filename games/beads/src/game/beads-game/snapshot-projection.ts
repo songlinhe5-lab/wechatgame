@@ -39,6 +39,7 @@ import {
     type PowerupType,
 } from '../../config/tuning.js';
 import { sliderTFromZoom } from '../../systems/board-camera.js';
+import { resolveOnboardingGuide, type OnboardingGuideResult } from '../../systems/onboarding.js';
 import type { BeadGrid } from '../../entities/grid.js';
 import type { Tray } from '../../entities/tray.js';
 import type { PowerupSystem } from '../../systems/powerups.js';
@@ -134,6 +135,8 @@ export interface SnapshotSource {
     readonly beadLod: boolean;
     readonly onboardDone: boolean;
     readonly onboardingEnabled: boolean;
+    /** `[WXG-T-1153 · TODO-FLOW-06]` 首关触发门（`levelIndex === 0 && levels[0]?.id === 1`，见 `beads-game.ts`）。 */
+    readonly onboardingLevelEligible: boolean;
     /** P0-1：FINISH 总览关数（本章结算 = 本章长度；否则全表长度；`core-loop §8-8`）。 */
     readonly finishLevelCount: number;
     /** `[WXG-T-923]` 总览首行关号（1-based）：章末 = 本章首关；全部通关 = 1。 */
@@ -188,6 +191,12 @@ function aimHintAtFirstFillable(s: SnapshotPlay, colorIdx: number): void {
         }
     }
 }
+
+/**
+ * `[WXG-T-1153 · TODO-FLOW-06]` 引导解析的模块级复用 scratch（⛔ 每帧新建；
+ * `resolveOnboardingGuide` 每条分支都全量复写四字段，无需调用前清零）。
+ */
+const _onboardingOut: OnboardingGuideResult = { step: -1, hintRow: -1, hintCol: -1, guideSlot: -1 };
 
 /** 片一 · 对局：相位 / 关卡 / 计时 / 棋盘 / 托盘 / 选择锚 / 相机 / 道具体 / 首屏引导。 */
 /**
@@ -325,32 +334,26 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.hudDy = src.hudDy; // 动态高 + 胶囊避让：HUD 带与齿轮热区同读（`hitGear`）
     s.showZoomControl = src.machine.current === 'playing';
 
-    // GAP-03 首屏引导：仅普通模式 PLAYING、首玩且本会话未落过子时激活（§6.3）。
-    // [WXG-T-239] `ONBOARDING_ENABLED = false` ⇒ 引导**显示已屏蔽**（设计与规格全留档，恢复见该常量头注）。
-    // ⛔ 短路顺序刻意「开关在前」：关闭时**完全不进**引导算法（`hintRow`/`hintCol`/`guideSlot` 保持 -1）
-    //   ⇒ 零额外计算、且从根上排除「引导半途生效」。（相位门原读 `s.phase`，本批改读权威源
-    //   `src.machine.current` —— 同帧同值 ⇒ 逐字节不变。）
+    // GAP-03 首屏引导（[WXG-T-1153 · TODO-FLOW-06] 重做）：仅**首关**（`onboardingLevelEligible`
+    // = levelIndex 0 且 id 1）、普通模式 PLAYING、未退场时激活；测试关（id 90/91）零受扰。
+    // ⛔ 短路顺序刻意「开关在前」：关闭时**完全不进**引导算法（四字段固定归位 -1）⇒ 零额外计算。
     s.onboarding =
         src.onboardingEnabled
+        && src.onboardingLevelEligible
         && src.mode === 'normal'
         && src.machine.current === 'playing'
         && !src.onboardDone;
     if (s.onboarding) {
-        // 首珠 = 托盘当前持有的最前一颗（GAP-02 首供落点）；其色决定单一目标格。
-        let guideSlot = -1;
-        let firstColor = -1;
-        for (let i = 0; i < s.traySlots.length; i++) {
-            const sl = s.traySlots[i]!;
-            if (sl.state !== 'free') {
-                guideSlot = i;
-                firstColor = sl.colorIdx;
-                break;
-            }
-        }
-        s.guideSlot = guideSlot;
-        // 行主序首个匹配该色的可填空槽（单一指向 = 引导设计原则，避免多格同亮）。
-        aimHintAtFirstFillable(s, firstColor);
+        // 3 步软引导（建洞 → 取回露洞 → 盘内直填）：`s` 即只读输入面（cells / traySlots /
+        // 锚 / activeColorIdx / emptyColorMask 均已在本片先写入）；结果经模块级 scratch 复写，
+        // 四字段**在本函数体内直写**（`snapshot-shards.test.ts` 写出面守卫，⛔ 挪进辅助函数）。
+        resolveOnboardingGuide(s, _onboardingOut);
+        s.onboardingStep = _onboardingOut.step;
+        s.hintRow = _onboardingOut.hintRow;
+        s.hintCol = _onboardingOut.hintCol;
+        s.guideSlot = _onboardingOut.guideSlot;
     } else {
+        s.onboardingStep = -1;
         s.hintRow = -1;
         s.hintCol = -1;
         s.guideSlot = -1;

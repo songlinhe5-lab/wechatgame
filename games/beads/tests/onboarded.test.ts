@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { createBeadsHarness, simpleTestLevel } from './helpers.js';
+import { createBeadsHarness, placeColor, simpleTestLevel } from './helpers.js';
 import { SAVE_KEY } from '../src/game/save-schema.js';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 
@@ -10,6 +10,11 @@ import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
  * 重启时 runs=1 被判老玩家 ⇒ 首屏引导永久消失。修后：判定只信 `save.onboarded`
  * （首次落子置 true 并落盘）；v2 存量档（无字段）由 normalize 以 `runs > 0`
  * 一次性迁移。
+ *
+ * **[WXG-T-1153 · TODO-FLOW-06]** 退场门口径改写：旧「首次单颗落子即置位」腿移除，
+ * 改为「首次盘内直填 / 自主 ≥3 组且 ≥6 颗 / 普通模式过关兜底」；触发门收窄至
+ * **首关**（`levelIndex===0 && levels[0]?.id===1`），使 `simpleTestLevel()`（id 90/91）
+ * 默认零受扰。本文件 3 个既有断言按新口径迁移（保留原边界守护语义，⛔ 削弱凑绿）。
  */
 
 function v2Doc(runs: number): Record<string, unknown> {
@@ -40,6 +45,7 @@ describe('WXG-T-097 BD-32 显式引导标记', () => {
       storage,
     });
     h.advance(1 / 60);
+    // [WXG-T-1153] 测试关 id 90/91 触发门收窄 ⇒ 即便 runs=5 也不引导（双保险）。
     expect(h.game.snapshot.onboarding).toBe(false);
   });
 
@@ -72,7 +78,8 @@ describe('WXG-T-097 BD-32 显式引导标记', () => {
       storage,
     });
     first.advance(1 / 60);
-    // [WXG-T-239] 引导显示已屏蔽 ⇒ 断言口径改为「**存档标记**仍为未引导」（本腿真正被测对象）。
+    // [WXG-T-1153] 测试关 id 90/91 触发门收窄 ⇒ 即便 runs=0 也不引导（双保险）。
+    // 真正被测对象 = BD-32 的「BOOT 自增 runs 不得吃掉引导」：存档标记仍为未引导。
     expect(first.game.snapshot.onboarding).toBe(false);
     expect(JSON.parse(String(storage.get(SAVE_KEY)))['onboarded']).toBe(false);
     // ——此处「杀进程」：同一 storage 开新 harness（旧实例弃用，不落子）。
@@ -83,39 +90,54 @@ describe('WXG-T-097 BD-32 显式引导标记', () => {
       storage,
     });
     second.advance(1 / 60);
-    // 旧判定 runs>0 会在此 false（永久失引导）；显式标记下**存档仍标记「未引导」**。
-    // [WXG-T-239] 引导显示已被 `ONBOARDING_ENABLED = false` 屏蔽 ⇒ 断言改看**存档标记**
-    //   （本腿真正被测对象：BD-32 的「BOOT 自增 runs 不得吃掉引导」）。
-    // ⚠ 恢复引导时本行应改回 `expect(second.game.snapshot.onboarding).toBe(true)`。
+    // [WXG-T-1153] 测试关 id 90/91 触发门收窄 ⇒ 即便 runs=0 也不引导（双保险）。
     expect(JSON.parse(String(storage.get(SAVE_KEY)))['onboarded']).toBe(false);
     expect(second.game.snapshot.onboarding).toBe(false);
   });
 
-  it('首次落子置标记并落盘 ⇒ 重启不再见引导', () => {
+  it('[WXG-T-1153] 自主归位双门（≥3 组且 ≥6 颗）前不落盘、达门即落盘 ⇒ 重启不再见引导', () => {
+    // 用首关（id=1）验证触发门「首关」收紧有效；simpleTestLevel 其余口径不变（6×5 全可填、底色 ∈ {1,2,3}）。
+    const prodLevel = simpleTestLevel();
+    (prodLevel as { id: number }).id = 1;
     const first = createBeadsHarness({
       noAssemble: true,
-      levels: [simpleTestLevel()],
+      levels: [prodLevel],
       saveKey: SAVE_KEY,
       storage,
     });
     first.advance(1 / 60);
-    expect(first.game.giveTrayBead(1)).toBeGreaterThanOrEqual(0);
-    expect(first.game.selectTraySlot(0)).toBe(true);
-    // 任意空格放置（归位裁决通过与否不影响「落子即清引导」）——用首个 fillable。
+    // 首关 + 新档未引导 ⇒ 激活。
+    expect(first.game.snapshot.onboarding).toBe(true);
+    // 5 次单颗归位（5 组 5 颗）⇒ 双门未满 ⇒ ⛔ 不落盘（旧口径「首颗即写 onboarded」已移除，本腿守边界）。
     const grid = first.game.grid;
+    let placedGroups = 0;
     outer: for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
-        if (grid.isFillable(r, c)) {
-          first.game.tapGridCell(r, c);
-          break outer;
-        }
+        const cell = grid.cell(r, c);
+        if (!cell || cell.void || cell.state !== 'empty') continue;
+        expect(placeColor(first.game, cell.colorIdx, r, c), `第 ${placedGroups + 1} 组落子`).toBe(true);
+        placedGroups++;
+        if (placedGroups === 5) break outer;
       }
     }
+    expect(JSON.parse(String(storage.get(SAVE_KEY)))['onboarded']).toBe(false);
+    expect(first.game.snapshot.onboarding).toBe(true);
+    // 第 6 颗 ⇒ 6 组 6 颗 ⇒ 双门同满 ⇒ 一次性落盘退场。
+    let done = false;
+    outer2: for (let r = 0; r < grid.rows && !done; r++) {
+      for (let c = 0; c < grid.cols && !done; c++) {
+        const cell = grid.cell(r, c);
+        if (!cell || cell.void || cell.state !== 'empty') continue;
+        done = placeColor(first.game, cell.colorIdx, r, c);
+      }
+    }
+    expect(done, '第 6 颗归位成功').toBe(true);
+    expect(JSON.parse(String(storage.get(SAVE_KEY)))['onboarded']).toBe(true);
     expect(first.game.snapshot.onboarding).toBe(false);
     // 重启：标记已落盘 ⇒ 引导不再出现。
     const second = createBeadsHarness({
       noAssemble: true,
-      levels: [simpleTestLevel()],
+      levels: [prodLevel],
       saveKey: SAVE_KEY,
       storage,
     });

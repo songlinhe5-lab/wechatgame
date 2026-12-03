@@ -1,0 +1,209 @@
+/**
+ * `[WXG-T-1153 · TODO-FLOW-06]` 首关 15 秒零文字 3 步软引导**纯函数解析器**（spec §3）。
+ *
+ * 三步叙事（ux-spec §6.1 v1.5 / 计划 §3.5）：
+ *  - **Step 0 建洞**：指向一颗「取回即露出可被其他错位珠直填的空洞」的盘面错位珠；
+ *  - **Step 1 取回露洞**：指向托盘最前空槽（点空槽收纳；2C 二次轻点同通道兼容）；
+ *  - **Step 2 盘内直填**：先指同色空洞可直填的错位珠（2a），选中后指最近同色空洞（2b）。
+ *
+ * 引擎无关、零游戏状态、非锁死（只给提示指针，不拦截任何合法操作）。
+ * 热路径纪律：结果复写调用方传入的 `out`；颜色统计固定复用模块级静态
+ * `Int16Array(32)` ⇒ ⛔ 每次调用零堆分配（无 new / Set / Map / 字面量集合）。
+ * 判定优先级 = spec §3 逐字锁定：2b → 2a → 1 → 0 → 兜底 → 安全退化 `-1`（绝不抛错）。
+ */
+
+/** 引导步号：`-1` = 无引导；`0` 建洞；`1` 取回露洞；`2` 盘内直填（2a/2b 共用步号）。 */
+export type OnboardingStep = -1 | 0 | 1 | 2;
+
+/** 自主退场门（用户拍板）：仅经托盘归位完成 ≥ 本值**组** ⇒ 才与颗数门共同判完成。 */
+export const ONBOARDING_AUTONOMOUS_GROUPS = 3;
+/** 自主退场门（用户拍板）：归位颗数 ≥ 本值 ⇒ 才与组数门共同判完成。 */
+export const ONBOARDING_AUTONOMOUS_BEADS = 6;
+
+/** 解析结果（调用方持有复用实例，逐帧原地复写；字段与快照引导腿一一对应）。 */
+export interface OnboardingGuideResult {
+  step: OnboardingStep;
+  hintRow: number;
+  hintCol: number;
+  guideSlot: number;
+}
+
+/** 解析输入：只读盘面 / 托盘 / 锚事实（投影已写好的稳定缓冲，⛔ 不持状态）。 */
+export interface OnboardingGuideInput {
+  readonly gridRows: number;
+  readonly gridCols: number;
+  readonly cells: readonly {
+    readonly void: boolean;
+    readonly state: 'empty' | 'filled' | 'locked';
+    readonly colorIdx: number;
+    readonly beadColorIdx: number;
+  }[];
+  readonly traySlots: readonly {
+    readonly state: 'free' | 'holding' | 'selected';
+    readonly colorIdx: number;
+  }[];
+  readonly boardSelectedRow: number;
+  readonly boardSelectedCol: number;
+  readonly activeColorIdx: number;
+  readonly emptyColorMask: number;
+}
+
+/** 各 `beadColorIdx`（1..31）的盘面错位珠总数（模块级复用，Pass 1 清零重算）。 */
+const MISPLACED_COLOR_COUNTS = new Int16Array(32);
+
+/** 安全退化：四字段全归位（无目标可导 ⇒ 视图零图元）。 */
+function retire(out: OnboardingGuideResult): void {
+  out.step = -1;
+  out.hintRow = -1;
+  out.hintCol = -1;
+  out.guideSlot = -1;
+}
+
+/**
+ * 3 步引导解析（spec §3 判定优先级逐字实现）。
+ * ⛔ 零堆分配：`out` 复写 + `MISPLACED_COLOR_COUNTS` 复用；越界 / 空盘 / 满槽
+ * 等一切病态输入稳定走 `retire`，绝不抛错（spec §6 Scenario 8）。
+ */
+export function resolveOnboardingGuide(input: OnboardingGuideInput, out: OnboardingGuideResult): void {
+  const rows = input.gridRows;
+  const cols = input.gridCols;
+  const cells = input.cells;
+  const slots = input.traySlots;
+  const total = rows * cols;
+  const mask = input.emptyColorMask;
+  const selected = input.boardSelectedRow >= 0;
+
+  // ── 优先级 ① Step 2b：已选中与盘面空洞同色的错位珠 ⇒ 指最近同色空洞（切比雪夫，并列行主序）。
+  if (selected && input.activeColorIdx > 0 && (mask & (1 << input.activeColorIdx)) !== 0) {
+    let best = -1;
+    let bestDist = 0x7fffffff;
+    for (let i = 0; i < total; i++) {
+      const c = cells[i]!;
+      if (c.void || c.state !== 'empty' || c.colorIdx !== input.activeColorIdx) continue;
+      const r = (i / cols) | 0;
+      const col = i % cols;
+      const dist = Math.max(Math.abs(r - input.boardSelectedRow), Math.abs(col - input.boardSelectedCol));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    }
+    if (best >= 0) {
+      out.step = 2;
+      out.hintRow = (best / cols) | 0;
+      out.hintCol = best % cols;
+      out.guideSlot = -1;
+      return;
+    }
+  }
+
+  // ── 优先级 ② Step 2a：盘面已有空洞，且存在与任一空洞底色同色的错位珠 ⇒ 行主序首颗。
+  for (let i = 0; i < total; i++) {
+    const c = cells[i]!;
+    if (c.void || c.state !== 'filled') continue;
+    if (c.beadColorIdx === c.colorIdx || c.beadColorIdx <= 0) continue;
+    if (c.beadColorIdx < 32 && (mask & (1 << c.beadColorIdx)) !== 0) {
+      out.step = 2;
+      out.hintRow = (i / cols) | 0;
+      out.hintCol = i % cols;
+      out.guideSlot = -1;
+      return;
+    }
+  }
+
+  // ── 优先级 ③ Step 1：已选中盘面错位珠、盘面尚无直填洞、托盘有空槽 ⇒ 最前空槽。
+  if (selected) {
+    for (let i = 0; i < slots.length; i++) {
+      if (slots[i]!.state === 'free') {
+        out.step = 1;
+        out.hintRow = -1;
+        out.hintCol = -1;
+        out.guideSlot = i;
+        return;
+      }
+    }
+  }
+
+  // ── 优先级 ④ Step 0：开局态 ⇒ 优选「取回即露可闭环洞」的错位珠。
+  // Pass 1（单遍）：托盘空槽数、全盘错位珠色位图、各错位色总数。
+  MISPLACED_COLOR_COUNTS.fill(0);
+  let freeSlots = 0;
+  for (let i = 0; i < slots.length; i++) {
+    if (slots[i]!.state === 'free') freeSlots++;
+  }
+  let misplacedColorMask = 0;
+  for (let i = 0; i < total; i++) {
+    const c = cells[i]!;
+    if (c.void || c.state !== 'filled') continue;
+    const bead = c.beadColorIdx;
+    if (bead <= 0 || bead === c.colorIdx || bead >= 32) continue;
+    misplacedColorMask |= 1 << bead;
+    MISPLACED_COLOR_COUNTS[bead] = (MISPLACED_COLOR_COUNTS[bead] ?? 0) + 1;
+  }
+  // Pass 2（行主序）：闭环候选 = 底色色位图命中（取回即露可被其他错位珠直填的洞）；
+  // 同类中优先「整组可收纳」（count ≤ freeSlots）、再「组更小」（小块优先，15 秒内可完成）、
+  // 再行主序首格；全盘无闭环候选 ⇒ 降级取行主序首个错位格。
+  let loopRow = -1;
+  let loopCol = -1;
+  let loopFits = false;
+  let loopCount = 0;
+  let firstRow = -1;
+  let firstCol = -1;
+  for (let i = 0; i < total; i++) {
+    const c = cells[i]!;
+    if (c.void || c.state !== 'filled') continue;
+    const bead = c.beadColorIdx;
+    if (bead <= 0 || bead === c.colorIdx) continue;
+    const r = (i / cols) | 0;
+    const col = i % cols;
+    if (firstRow < 0) {
+      firstRow = r;
+      firstCol = col;
+    }
+    if (bead >= 32 || (misplacedColorMask & (1 << c.colorIdx)) === 0) continue;
+    const count = MISPLACED_COLOR_COUNTS[bead] ?? 0;
+    const fits = count <= freeSlots;
+    if (
+      loopRow < 0
+      || (fits && !loopFits)
+      || (fits === loopFits && count < loopCount)
+    ) {
+      loopRow = r;
+      loopCol = col;
+      loopFits = fits;
+      loopCount = count;
+    }
+  }
+  if (loopRow >= 0 || firstRow >= 0) {
+    out.step = 0;
+    out.hintRow = loopRow >= 0 ? loopRow : firstRow;
+    out.hintCol = loopRow >= 0 ? loopCol : firstCol;
+    out.guideSlot = -1;
+    return;
+  }
+
+  // ── 优先级 ⑤ 兜底：盘面已无错位珠，但托盘有可落空格的珠 ⇒ 指托盘珠 + 首个同色空格。
+  for (let i = 0; i < slots.length; i++) {
+    const s = slots[i]!;
+    if (s.state === 'free' || s.colorIdx <= 0 || s.colorIdx >= 32) continue;
+    if ((mask & (1 << s.colorIdx)) === 0) continue;
+    for (let k = 0; k < total; k++) {
+      const c = cells[k]!;
+      if (!c.void && c.state === 'empty' && c.colorIdx === s.colorIdx) {
+        out.step = 2;
+        out.hintRow = (k / cols) | 0;
+        out.hintCol = k % cols;
+        out.guideSlot = i;
+        return;
+      }
+    }
+  }
+
+  // ── 安全退化（spec §6 Scenario 8：0×0 / 全 void / 全就位 / 全 locked / 满槽无洞）。
+  retire(out);
+}
+
+/** 自主退场判据（spec §3）：组数与颗数**双门同满**才算完成。 */
+export function isAutonomousOnboardingComplete(placedGroups: number, placedBeads: number): boolean {
+  return placedGroups >= ONBOARDING_AUTONOMOUS_GROUPS && placedBeads >= ONBOARDING_AUTONOMOUS_BEADS;
+}

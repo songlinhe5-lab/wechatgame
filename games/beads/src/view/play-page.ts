@@ -352,6 +352,32 @@ function hintAlpha(clock: number, reduce: boolean): number {
     return reduce ? 1 : breathe(clock, HINT_PULSE_MS, 0.5, 1);
 }
 
+/**
+ * `[WXG-T-1153 · TODO-FLOW-06]` 软引导脉冲示意环（零文字、零堆分配、纯感官）：
+ * 按 `HINT_PULSE_MS` 归一相位 `p = ((clock % period) + period) % period / period`，
+ * 半径从 `0.42 * size` 扩至 `0.68 * size`、α 从 `0.85` 衰减至 `0`（描边圆 2dp）。
+ * `reduceMotion` 退化为静态外圈 `r = 0.52 * size`、α 恒 `0.85`（无往复、不依赖时钟）。
+ * ⛔ 严禁 `builder.text(...)`（spec §6 Scenario 7 零文字气泡）。
+ */
+function drawOnboardingTapRipple(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    size: number,
+    color: string,
+    pulseClock: number,
+    reduceMotion: boolean,
+): void {
+    if (reduceMotion) {
+        builder.circle(cx, cy, 0.52 * size, { stroke: withAlpha(color, 0.85), lineWidth: 2 });
+        return;
+    }
+    const p = (((pulseClock % HINT_PULSE_MS) + HINT_PULSE_MS) % HINT_PULSE_MS) / HINT_PULSE_MS;
+    const r = (0.42 + (0.68 - 0.42) * p) * size;
+    const a = 0.85 * (1 - p);
+    builder.circle(cx, cy, r, { stroke: withAlpha(color, a), lineWidth: 2 });
+}
+
 /** GAP-10 告急 α 脉冲：0.6↔1.0 @1000ms；D1 减弱动效 → 静态红字（α=1）。 */
 function dangerAlpha(clock: number, reduce: boolean): number {
     return reduce ? 1 : breathe(clock, DANGER_PULSE_MS, 0.6, 1);
@@ -941,6 +967,11 @@ function drawGrid(
                 // 故⛔ 不门 `snap.onboarding`（无提示时 `hintRow = -1`，坐标从不为负 ⇒ 天然不命中）。
                 if (i === snap.hintRow && j === snap.hintCol) {
                     drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+                    // [WXG-T-1153 · TODO-FLOW-06] Step 2（直填落点 = 空格）再叠脉冲点击示意环；
+                    // ⛔ 门 `snap.onboarding` ⇒ 非引导帧零新增图元（载体④ / 2C 闪烁帧不受影响）。
+                    if (snap.onboarding && snap.onboardingStep === 2) {
+                        drawOnboardingTapRipple(builder, bx, cy, snap.gridCell, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
+                    }
                 }
                 // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（主角色 `lit`，线宽 2dp）；
                 // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
@@ -1192,6 +1223,13 @@ function drawGrid(
             // G7 D1 退化环：同墨同线宽（§1.6.7 候选甲：size 50、α 恒 1、0 往复）。
             if (deniedP > 0 && snap.reduceMotion) {
                 drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
+            }
+            // [WXG-T-1153 · TODO-FLOW-06] Step 0 / Step 2a 目标 = **盘面错位珠**（有珠格）：
+            // 同一套 `hint` 蓝环 + 脉冲示意环（有珠格分支原无 hint 挂点，本批新增）。
+            // ⛔ 门 `snap.onboarding` ⇒ 非引导帧零新增图元（金样默认帧逐字节不变）。
+            if (snap.onboarding && i === snap.hintRow && j === snap.hintCol) {
+                drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+                drawOnboardingTapRipple(builder, bx, cy, snap.gridCell, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
             }
         }
     }
@@ -1446,6 +1484,12 @@ function drawTray(
                     //（容器内矢量 rect 会落 Graphics 通道盖住自己的 mask，见容器开 lazy 处注）。
                     { maskGauge: sizeSmall ? 'holeless' : 'holed', styleId: snap.beadStyle, trayZone: true, tintBasePainted: tintArm },
                 );
+            }
+            // [WXG-T-1153 · TODO-FLOW-06] Step 1 取回落点 = 最前**空槽**：呼吸环 + 脉冲示意环。
+            // ⛔ 虚线预览行（未解锁几何）不画；`snap.onboarding` 关 ⇒ 非引导帧零新增图元。
+            if (!dashed && snap.onboarding && idx === snap.guideSlot) {
+                drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
+                drawOnboardingTapRipple(builder, cx, cy, TRAY_SLOT, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
             }
             continue;
         }
