@@ -858,6 +858,8 @@ describe('TC-SAVE-13 运行时腿 · S8 §8-13：不含两字段的存量档 ⇒
         complete.settings['debugGuides'] = false;
         // [WXG-T-434] E4 幽灵符号开关同为逐字段降级（同一课：对照臂必须齐备）。
         complete.settings['ghostSymbol'] = false;
+        // [WXG-T-1151 DEC-2] 智能续选同族：对照臂齐备（默认开），否则两臂都补写、差值归零。
+        complete.settings['smartSelect'] = true;
         controlStore.set(SAVE_KEY, JSON.stringify(complete));
         const ctl = spyStorage(controlStore);
         createBeadsHarness({ noAssemble: true, levels: [levelOf(5)], saveKey: SAVE_KEY, storage: ctl.storage });
@@ -1365,7 +1367,7 @@ function settingsRowPoint(shell: BeadsShell, id: MetaAction): { x: number; y: nu
 }
 
 describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）+ ux §4「设置 overlay」行', () => {
-    it('11 钮 = 单列 11 行：三枚选择器钮各恰一次，行距 150（138 + 12）、同列、不超木牌', () => {
+    it('12 钮 = 单列 12 行：三枚选择器钮各恰一次，行距 150（138 + 12）、同列、不超木牌', () => {
         const buttons = metaLayout('settings').buttons;
         // 固定 chrome（在线导入 / 右上 ✕）+ 牌外四条关闭带不属内容列表：
         // `dismiss-settings` 四条同 id ⇒ 必须先剔，否则「每钮唯一」断言被贴边带误伤。
@@ -1380,7 +1382,7 @@ describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）
         expect(ids.filter((i) => i === 'cycle-skin').length).toBe(0);
         expect(ids.filter((i) => i === 'toggle-ghost-symbol').length).toBe(1); // WXG-T-934 由暂停面板迁入
 
-        expect(grid.length).toBe(10); // 8 旧钮 + Debug + 幽灵符号（皮肤行退场；单列 10 行）
+        expect(grid.length).toBe(12); // 8 旧钮 + Debug + 幽灵符号 + 试玩全开 + 智能续选（[WXG-T-1151]；单列 12 行）
         const xs = new Set(grid.map((b) => b.box.x));
         expect(xs.size).toBe(1); // 单列 ⇒ 同一 x
         const rows = grid.map((b) => b.box.y); // 自上而下（y 递减）
@@ -1388,8 +1390,8 @@ describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）
         expect(new Set(gaps).size).toBe(1); // 行距等差
         expect(gaps[0]).toBe(150);
         for (const b of grid) expect(b.box.h).toBe(138); // 行高 = Figma cell 138
-        // Debug 位于末行（第 10 行），可视窗外需先滚；列表总高 1488 > 窗高 744 ⇒ 可滚。
-        expect(grid[grid.length - 1]!.id).toBe('toggle-debug-guides');
+        // 试玩全开位于末行（第 11 行），可视窗外需先滚；列表总高 1638 > 窗高 744 ⇒ 可滚。
+        expect(grid[grid.length - 1]!.id).toBe('toggle-debug-playtest');
     });
 
     it('[WXG-T-936] 右上 ✕ / 点木牌外空白 ⇒ 关设置；牌内空白不关', () => {

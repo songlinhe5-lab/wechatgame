@@ -473,6 +473,8 @@ games/beads/src/ui/
 
 **视觉变更登记（2026-12-02 · WXG-T-226 同批追认 · 207 关校准批波及选关两态金样重抓（源批 WXG-T-1136 `47e102eb`） · K-051 / K-053）**：`calibrate 207 levels with Draft 1 timing` 改了关卡数据 ⇒ `level-select` / `level-select-mid` 两态缩略珠面 sha 变（total/kinds 不变）。本条系 rebase 后**追认重抓**，由 `tests/ui-golden-capture.ts` 在当前干净锚两遍确定性自证 PASS，⛔ 未手改夹具；其余九态逐字未变。
 
+**视觉变更登记（2026-12-03 · WXG-T-1152 追认 · 描边冻结渲染改动波及六态金样重抓（源批 WXG-T-1115 `14f4b768`，锚含 WXG-T-1149 FLOW-04 `66b0a714`） · K-051 / K-053）**：`freeze board outline geometry across zoom via backPan scale` 改了盘面描边几何提交路径 ⇒ `play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` 六态整帧 sha 漂移（该提交未带金样迁移，属漏账）；同批 FLOW-04（`66b0a714`）改 `helpers.ts` 触底门等待 ⇒ `clear` 帧采样口径再变。本条系**合并追认重抓**：由 `tests/ui-golden-capture.ts` 在干净 worktree 锚 `66b0a714` 复取，两遍确定性自证 PASS，⛔ 未手改夹具；其余五态逐字未变。
+
 ## 13. 待你拍板
 
 D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architecture.md)）：两层 / 分级复用 / 遮罩保留双档名 / 常量第一阶段并存 / 选关整页；选关整页版式已裁为**版式 P**（[确认单](../../games/beads/design/ux/level-select-page-layout.md)）。UI-00 已完成。**UI-34a 六项待核已于 2026-10-20（WXG-T-310）清零**（确认单 v0.2 §4.1）；**UI-34 落码已于 2026-10-20（WXG-T-311）完成**；**UI-42 已于 2026-10-20（WXG-T-316）完成壳标志位退役**（屏幕 / 覆盖层改由 `PhaseRouteBinder` 的 Navigator 栈投影，与 `UiRoot` 共用同一栈）；**UI-50 已于 2026-10-20（WXG-T-317）完成绘制入口收口**（`UiRoot` 唯一入口、并行开关退役）；**UI-51 已于 2026-10-20（WXG-T-318）完成文档回写**（目录 / 路由表 / `control-manifest §20` / ROUTES）；**UI-52 机械守已于 2026-10-20（WXG-T-319）落码**（§20 五条 + 负样本入 `selftest:fast`）；**UI-53 已于 2026-10-20（WXG-T-320）验收闭合**（`verify` PASS 22 + harness 双游 + `[R]` 阻塞已登记）。

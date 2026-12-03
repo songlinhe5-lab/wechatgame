@@ -279,8 +279,8 @@ describe('WXG-T-605 · 格内与转场', () => {
         const artAt = sigs.indexOf(refSigs[0]!);
         expect(artAt).toBeGreaterThanOrEqual(0);
         expect(artAt, '珠面图案先于 hud 段（容器 Graphics）').toBeLessThan(hudAt);
-        // 饰层在 'hud' 段内：编号牌数字（全局关号 1）与首格星带文字都晚于段开始。
-        const numAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === '1');
+        // 饰层在 'hud' 段内：编号牌文案（[WXG-T-1136] 起优先小关名，首关 = 「爱心」）与首格星带文字都晚于段开始。
+        const numAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === (LEVELS[0]!.name || '1'));
         expect(numAt, '编号牌数字在 hud 段内').toBeGreaterThan(hudAt);
         const starAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === '☆☆☆');
         expect(starAt, '星带文字在 hud 段内').toBeGreaterThan(hudAt);

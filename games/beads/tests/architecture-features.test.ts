@@ -158,7 +158,7 @@ describe('Phase 1 architecture & features', () => {
 
     expect(full.some((b) => b.id === 'toggle-debug-info' || b.id === 'toggle-debug-guides')).toBe(true);
     expect(releaseOnly.some((b) => b.id === 'toggle-debug-info' || b.id === 'toggle-debug-guides')).toBe(false);
-    expect(releaseOnly.length).toBe(full.length - 2);
+    expect(releaseOnly.length).toBe(full.length - 3); // [WXG-T-1136] DEBUG_ACTIONS = info / guides / playtest 三项
 
     const releaseLayout = metaLayout('settings', WALL_ROWS, undefined, false);
     expect(releaseLayout.buttons.some((b) => b.id === 'toggle-debug-info' || b.id === 'toggle-debug-guides')).toBe(false);

@@ -119,13 +119,13 @@ describe('S7 score-combo', () => {
     expect(sprintTexts.some((t) => t.includes('SCORE'))).toBe(true);
 
     // §3.7 v1.78（K-053 换形不换判据源）：旧 v1.50「星级 = 档位」⇒ 四点全 1★；新制**档内按用时判星**，
-    // 采样点重锤到**绝对三线两侧**（levelTime=300：3★ 线 elapsed 210 ⇒ remaining 90；2★ 线 255 ⇒ remaining 45）。
-    // `ratio` 仍如实上报（C7 结算分要用）。
+    // 采样点重锤到**绝对三线两侧**（levelTime=300：[WXG-T-1136] 校准后 3★ 线 elapsed 180 ⇒ remaining 120；
+    // 2★ 线 240 ⇒ remaining 60）。`ratio` 仍如实上报（C7 结算分要用）。
     const samples: { remaining: number; ratio: number; stars: number }[] = [
-      { remaining: 91, ratio: 91 / 300, stars: 3 }, // 用时 209 ≤ 3★ 线
-      { remaining: 89, ratio: 89 / 300, stars: 2 }, // 越 3★ 线 ⇒ 2★
-      { remaining: 46, ratio: 46 / 300, stars: 2 }, // 用时 254 ≤ 2★ 线
-      { remaining: 44, ratio: 44 / 300, stars: 1 }, // 越 2★ 线 ⇒ 保底 1★
+      { remaining: 121, ratio: 121 / 300, stars: 3 }, // 用时 179 ≤ 3★ 线
+      { remaining: 119, ratio: 119 / 300, stars: 2 }, // 越 3★ 线 ⇒ 2★
+      { remaining: 61, ratio: 61 / 300, stars: 2 }, // 用时 239 ≤ 2★ 线
+      { remaining: 59, ratio: 59 / 300, stars: 1 }, // 越 2★ 线 ⇒ 保底 1★
     ];
     for (const sample of samples) {
       const harness = createBeadsHarness({

@@ -14464,3 +14464,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`：同步勾选已完成项 `TODO-FLOW-01`（WXG-T-1146）、`TODO-FLOW-02`（WXG-T-1147）、`TODO-FLOW-03`（WXG-T-1148）。
 
 **状态**：🔄 **规划就绪**，待外部执行端 IDE 按 `wxgame-handoff-exec` 施工后交 Neon（`wxgame-handoff-review`）盲审收口。
+
+
+---
+
+## WXG-T-1152
+
+**基线修复 · 既有 18 项存量红清零（金样六帧追认）**
+
+**根因与处理**：① `WXG-T-1115`（14f4b768）盘面描边改 1:1 恒等坐标 + `backPan zoom` 后未迁移金样 ⇒ `play/pause/clear/fail/sprint-settle/finish` 六态整帧漂移；由 `tests/ui-golden-capture.ts` 在干净 worktree 锚 `66b0a714` 重抓并两遍确定性自证 PASS，§12 追认登记。② `WXG-T-1136` 校准批把 `STAR_TIER_K` 改 `[1.00,0.80,0.60]`，sprint 采样与 QA 常量速查未回写 ⇒ 判据按新冻结值重导、文档追补。③ 设置页 debug 行泄漏 8 例为测试期望未追平现役行为，逐一迁移并保留行为断言。④ arc 名牌文案断言从固定关号改为 `LEVELS[0].name`。⑤ powerups ΔM 夹具按当前关卡数据回填。
+
+**验证**：beads 全量 `1986 passed / 0 failed / 7 skipped`（工作区含同批 FLOW-05 落码，另单登记）；typecheck、`git diff --check` 通过；金样夹具 `capturedFrom = 66b0a714`、两遍 sha 全等。
+
+**遗留**：金样为整帧指令流锁，非像素锁；真机观感仍按既有清单另行复验。
+

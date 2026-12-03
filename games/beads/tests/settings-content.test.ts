@@ -3,7 +3,7 @@
  *
  * 验收原文：「金样本对拍；全部动作可达」。
  *  - 金样本：`ui-golden.test.ts` 设置态逐字对拍；
- *  - 本文件钉住：单列 cell 列表几何（11 行 × 138 高 / 行距 12）、可视窗与滚动换算、
+ *  - 本文件钉住：单列 cell 列表几何（12 行 × 138 高 / 行距 12）、可视窗与滚动换算、
  *    **每个动作在滚到位后都能命中自己**、文案、按下位移、位图 / 程序化降级，
  *    以及「设置文案单源 = 菜单 settings overlay」（静态门）。
  *
@@ -94,9 +94,9 @@ function visiblePoint(id: SettingsAction): { x: number; y: number; scroll: numbe
 describe('UI-30 · SettingsContent', () => {
     afterEach(() => setMenuBitmapResolver(undefined));
 
-    it('单列 cell 版式：10 行 × 509×138，行距 12，首行贴可视窗上缘（皮肤行已退场）', () => {
+    it('单列 cell 版式：12 行 × 509×138，行距 12，首行贴可视窗上缘（皮肤行已退场；[WXG-T-1136] 试玩全开 + [WXG-T-1151] 智能续选入列）', () => {
         const buttons = settingsContentButtons(levelDetailPlate());
-        expect(buttons).toHaveLength(10);
+        expect(buttons).toHaveLength(12);
         expect(buttons.map((b) => b.id)).toEqual([
             'toggle-bgm',
             'toggle-sfx',
@@ -107,22 +107,24 @@ describe('UI-30 · SettingsContent', () => {
             'cycle-bead-style',
             'cycle-bead-size',
             'toggle-ghost-symbol',
+            'toggle-smart-select',
             'toggle-debug-guides',
+            'toggle-debug-playtest',
         ]);
         // 木牌 581×1044 @ (89,124)：x = 89+36 = 125，w = 581−72 = 509；首行上缘 = 板顶 − 206 = 962。
         expect(buttons[0]!.box).toEqual({ x: 125, y: 824, w: 509, h: 138 });
         // 行距 = 138 + 12 = 150。
         expect(buttons[1]!.box.y).toBe(674);
-        expect(buttons[9]!.box.y).toBe(824 - 9 * 150);
+        expect(buttons[11]!.box.y).toBe(824 - 11 * 150);
         for (const b of buttons) expect(b.box.x).toBe(125);
-        // 总高 = 10×138 + 9×12 = 1488。
-        expect(settingsContentHeight()).toBe(1488);
+        // 总高 = 12×138 + 11×12 = 1788。
+        expect(settingsContentHeight()).toBe(1788);
     });
 
-    it('[WXG-T-935] 可视窗 / 滚动量：内容 1488 > 窗高 744 ⇒ 可滚 744；开关行只有开关热区命中', () => {
+    it('[WXG-T-935] 可视窗 / 滚动量：内容 1788 > 窗高 744 ⇒ 可滚 1044；开关行只有开关热区命中', () => {
         const plate = levelDetailPlate();
         expect(settingsContentViewport(plate)).toEqual({ x: 125, y: 218, w: 509, h: 744 });
-        expect(settingsScrollMax(plate)).toBe(744);
+        expect(settingsScrollMax(plate)).toBe(1044);
 
         // 未滚：窗内第 5 行（大字号）；开关热区中心 x = 125+371+57.5 = 553.5。
         const p = visiblePoint('toggle-large-text');
@@ -138,7 +140,7 @@ describe('UI-30 · SettingsContent', () => {
 
     it('全部动作可达：滚到能看见的位置后，每个按钮按自己的热区命中自己', () => {
         const buttons = metaLayout('settings').buttons.filter((b) => isSettingsAction(b.id));
-        expect(buttons).toHaveLength(10);
+        expect(buttons).toHaveLength(12);
         const plate = levelDetailPlate();
         for (const b of buttons) {
             const p = visiblePoint(b.id as SettingsAction);
@@ -177,16 +179,17 @@ describe('UI-30 · SettingsContent', () => {
         expect(settingsCellParts('toggle-reduce-motion', DATA).hint).toBe('启用后，减少界面动效');
     });
 
-    it('绘制：10 个 cell 各一个名称 + 非空提示；有开关的行按下不亮整行', () => {
+    it('绘制：12 个 cell 各一个名称 + 非空提示；有开关的行按下不亮整行', () => {
         const buttons = settingsContentButtons(levelDetailPlate());
         const idle = recorder();
         drawSettingsContent(idle.b, DATA, PALETTE, buttons);
         const idleTexts = textsOf(idle.calls);
-        for (const name of ['音乐', '音效', '减弱动效', '震动', '大字号', '性能信息', '珠子风格', '豆子尺寸', '幽灵符号', 'Debug']) {
+        for (const name of ['音乐', '音效', '减弱动效', '震动', '大字号', '性能信息', '珠子风格', '豆子尺寸', '幽灵符号', '智能续选', 'Debug', '试玩全开']) {
             expect(idleTexts, name).toContain(name);
         }
-        // 10 名称 + 7 非空提示（Debug / 幽灵符号 / 性能信息无第二行）。
-        expect(idleTexts).toHaveLength(17);
+        // 12 名称 + 9 非空提示（Debug / 幽灵符号 / 性能信息无第二行；[WXG-T-1136] 试玩全开、
+        // [WXG-T-1151] 智能续选带作用说明）。
+        expect(idleTexts).toHaveLength(21);
         expect(idleTexts).not.toContain('皮肤');
 
         const pressed = recorder();
@@ -253,7 +256,7 @@ describe('UI-30 · SettingsContent', () => {
                 .map((c) => (c.args[4] as { fill?: unknown }).fill);
         };
         const idle = cellFills();
-        expect(idle).toHaveLength(10);
+        expect(idle).toHaveLength(12);
         for (const fill of idle) expect(fill).toBe('WOOD_FACE');
         // 有开关的行按下不换整行木面（只有开关压暗）；循环行按下才换面。
         expect(cellFills('toggle-bgm')[0]).toBe('WOOD_FACE');
@@ -273,28 +276,28 @@ describe('UI-30 · SettingsContent', () => {
             return calls;
         };
 
-        // 仅底板就绪：10 枚 cell 底板 blit，图标 / 开关不画（无位图 ⇒ 程序化）。
+        // 仅底板就绪：12 枚 cell 底板 blit，图标 / 开关不画（无位图 ⇒ 程序化）。
         setMenuBitmapResolver((id) => id === MENU_TEXTURES.btnSettings);
         const bgOnly = run();
-        expect(blitTexes(bgOnly)).toEqual(Array(10).fill(MENU_TEXTURES.btnSettings));
+        expect(blitTexes(bgOnly)).toEqual(Array(12).fill(MENU_TEXTURES.btnSettings));
         const bgOpts = bgOnly.find((c) => c.kind === 'blit')!.args[5] as { fx?: unknown };
         expect(bgOpts.fx).toEqual({ nineSliceCapX: 70 });
         // 有开关的行按下只压暗开关本身（0.16），整行木面不变。
         expect(run('toggle-bgm').some((c) => c.kind === 'rect' && (c.args[4] as { fill?: unknown }).fill === 'rgba(61,46,30,0.16)')).toBe(true);
 
-        // 全部位图就绪：底板 10 + 图标 4（音乐 / 音效 / 动效 / 震动）+ 开关 8（有 toggle 的 8 行）。
+        // 全部位图就绪：底板 12 + 图标 4（音乐 / 音效 / 动效 / 震动）+ 开关 10（有 toggle 的 10 行）。
         setMenuBitmapResolver(() => true);
         const all = blitTexes(run());
-        expect(all.filter((t) => t === MENU_TEXTURES.btnSettings)).toHaveLength(10);
+        expect(all.filter((t) => t === MENU_TEXTURES.btnSettings)).toHaveLength(12);
         expect(all.filter((t) => t === MENU_TEXTURES.settingsIconMusic)).toHaveLength(1);
         expect(all.filter((t) => t === MENU_TEXTURES.settingsIconVibrate)).toHaveLength(1);
-        expect(all.filter((t) => t === MENU_TEXTURES.settingsToggleOn || t === MENU_TEXTURES.settingsToggleOff)).toHaveLength(8);
+        expect(all.filter((t) => t === MENU_TEXTURES.settingsToggleOn || t === MENU_TEXTURES.settingsToggleOff)).toHaveLength(10);
 
         // 缺图腿（默认 resolver 全 false）⇒ 0 枚位图，程序化木面 + 文字照常。
         setMenuBitmapResolver(undefined);
         const fallback = run();
         expect(blitTexes(fallback)).toHaveLength(0);
-        expect(textsOf(fallback)).toHaveLength(17);
+        expect(textsOf(fallback)).toHaveLength(21);
     });
 
     it('文案单源：暂停面板已去设置化，view-model 不再引用 settingsContentLabel', () => {

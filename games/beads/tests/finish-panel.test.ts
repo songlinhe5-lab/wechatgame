@@ -338,17 +338,18 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     fillBoard(h); // 首关首盘 ⇒ 1★ 档；快通按用时当场跳 3★（v1.78）
     expect(h.game.starsByLevel[0]).toBe(3);
     // §3.7 v1.78 回归防线（K-053 换形不换判据源）：旧 v1.50「星级 = 档位」臂重写为
-    // **封顶 + 历史最好不降级**两线：已 3★ ⇒ 重打档封顶 3★（单条件 R5），时钟 ×0.70；
+    // **封顶 + 历史最好不降级**两线：已 3★ ⇒ 重打档封顶 3★（单条件 R5），时钟 ×0.60
+    // （[WXG-T-1136] 校准批 `STAR_TIER_K = [1.00, 0.80, 0.60]`）；
     // 3★ 档倒计时内完成用时必 ≤3★ 线 ⇒ 恒 3★，`starsByLevel` 取 max 不因重玩而降。
     h.game.goToLevel(0);
     expect(h.game.tierThisLevel).toBe(3); // 历史 3★ + 1 封顶，不再停在旧 (b) 闸门的 2★
     const total = h.game.remaining;
-    expect(total).toBe(Math.round(300 * 0.7)); // 3★ 时钟，不是 1★ 的 300
+    expect(total).toBe(Math.round(300 * 0.6)); // 3★ 时钟，不是 1★ 的 300
     while (h.game.remaining > total * 0.02 && h.game.phase === 'playing') h.advance(1 / 60);
     // v2.0 供料已关停（WXG-T-136）⇒ 旧「usePowerup('clearAll') 腾托盘」步骤随
     // 死路径删除；托盘在本玩法下恒为空，无需腾挪。
     fillBoard(h);
-    expect(h.game.lastStars).toBe(3); // 烧掉 98% 时钟仍在倒计时内 ⇒ 用时 205.8 ≤ 210 ⇒ 3★
+    expect(h.game.lastStars).toBe(3); // 烧掉 98% 时钟仍在倒计时内 ⇒ 用时 176.4 ≤ 180 ⇒ 3★
     expect(h.game.starsByLevel[0]).toBe(3); // 总览取历史最好（不会因重玩而降）
   });
 });
