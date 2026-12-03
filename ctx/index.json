@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "665171f9bf6a3ad5ac05db8b2b8b53ba01513b6cab7efa5fbbbb95ebb412020b",
+      "sha256": "a3ba65bf586b46b5a447f9b34ab06d80db2ba0507681befbcd40ac14b8f9ac18",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 483144 14709 normal",
+          "summary": "1 production/TASKS-DETAIL.md 483517 14718 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "d2c585279944713165a6ad9c1ef5469157ed4159d2306e80b1bb8e87b94ec39c",
+      "sha256": "87207f2149becf3ec4bdef7217b9eb96340a5b23e50e2f50a91873f245dcb556",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 460 行 / 141980 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 460 行 / 142038 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14709 行 / 483144 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14718 行 / 483517 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14710 · §WXG-T-1149=14424+19 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14719 · §WXG-T-1149=14424+19 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -80812,17 +80812,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 483144,
-      "lines": 14709,
-      "sha256": "27aba72e7c9960479998e0f218f6aa1636108d530f7d43e57a1884de5abc14b2",
+      "tokens": 483517,
+      "lines": 14718,
+      "sha256": "3c9e52fd692f07524cfd62d5b56a0f27007a13d3624f3497f428b5035ad85c98",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14710,
-          "tokens": 483128,
+          "endLine": 14719,
+          "tokens": 483500,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100192,8 +100192,8 @@
           "anchor": "§WXG-T-1160",
           "level": 2,
           "startLine": 14689,
-          "endLine": 14710,
-          "tokens": 689,
+          "endLine": 14719,
+          "tokens": 1062,
           "summary": "ctx 索引器排除 .gitignore 目录修复（根治索引抖动）",
           "keywords": [
             "WXG",
@@ -100205,9 +100205,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 141980,
+      "tokens": 142038,
       "lines": 460,
-      "sha256": "fbc8be146894163d88d2efce5b94ce52fac6dea319c1afa70c2a5663660f195c",
+      "sha256": "538a4e1256d6a28a46c796fa4919de7a854fa73bcf321d5b4ce0d4b59662b07c",
       "tier": "hot",
       "sections": [
         {
@@ -100215,7 +100215,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 461,
-          "tokens": 141972,
+          "tokens": 142030,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -122702,17 +122702,17 @@
     },
     {
       "path": "production/specs/ctx-indexer-gitignore-exclude/checklist.md",
-      "tokens": 1140,
-      "lines": 28,
-      "sha256": "342ba54781b34d5a3ef597936110a80b44d9d74e491c207f7aa3570db0f75648",
+      "tokens": 1549,
+      "lines": 38,
+      "sha256": "6052f194313965a8eada8e6373713a480bc2f9494e42c74a6a4eed046296dd02",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: ctx 索引器排除 .gitignore 目录修复",
           "level": 1,
           "startLine": 1,
-          "endLine": 29,
-          "tokens": 1124,
+          "endLine": 39,
+          "tokens": 1533,
           "summary": "关联：production/specs/ctx-indexer-gitignore-exclude/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -122774,8 +122774,8 @@
           "level": 2,
           "startLine": 25,
           "endLine": 29,
-          "tokens": 108,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 103,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -122783,6 +122783,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§5 盲审记录（wxgame-handoff-review，2026-12-03）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 39,
+          "tokens": 397,
+          "summary": "结论：PASS（0 P0 / 0 P1 / 1 P2），审阅范围 873a7b92..3ba23f32（8cae5282",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "PASS",
+            "a7b92",
+            "ba23f32"
           ]
         }
       ]

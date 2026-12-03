@@ -14703,7 +14703,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-058、K-218、K-181、K-189、K-030、K-089、K-036、K-046（工作树全局最大号 1159 ⇒ 1160）。
 
-**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+**施工与盲审（`8cae5282` + `3ba23f32`）**：
+- 白名单干净：仅 `tools/scripts/lib/context-index.mjs`、`tools/scripts/context-ignore-selftest.mjs`、`package.json`（+1 行）、`tools/scripts/selftests.mjs`（+3 行）、`ctx/{index.json,hot-files.md}` 与本包 tasks/checklist；`games/**`、`.meta`、工作区并发脏文件零触碰。
+- 集合差与双环境一致：`873a7b92:ctx/index.json`（612 项）→ `HEAD`（584 项），精确移除 **28** 篇 `games/{beads,breakout}/cocos/extensions/**` README，新增 0、非扩展移除 0、结果零 `extensions/`；默认沙盒与提权环境下 `listMarkdown()` 均精确为 **584** 且 `ctx:check` 均 PASS。
+- 真实逻辑变异验证：禁用 `git ls-files` 分支只跑 `readdirSync` ⇒ S1/S2/S5 变红（PASS=11 FAIL=3）；删软链过滤 ⇒ S3 变红（PASS=13 FAIL=1）。
+- 不阻断 P2：`context-ignore-selftest.mjs:176-178` S7 注释写 `realpath` 而代码调 `resolve`（macOS 默认 `os.tmpdir()` 无 `/tmp` 软链，仅 `TMPDIR=/tmp` 时有差异）。
+- **实测门禁**：`ctx:ignore:selftest`（14/14）、`ctx:check`、`kb:check`、`selftest:fast`（18/18）、`selftest:heavy`（5/5）、`check:links`、`check:tasks` 全部 exit 0；**`pnpm run verify` = `PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0`**（全量 0 FAIL 达成）。
+
+**状态**：✅ 完成（2026-12-03）。
+
+**沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
 
 

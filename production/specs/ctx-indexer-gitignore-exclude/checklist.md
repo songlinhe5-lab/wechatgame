@@ -23,6 +23,16 @@
 - [x] `pnpm run verify` = **25 PASS / 0 FAIL / 1 SKIP**——**0 FAIL 达成**；SKIP 仅 `check:size`（存量环境项，非本单引入，未越界改动）
 
 ## 4. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1160` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1160` 已执行并记录沉淀统计（如确认更新/补充 `K-058` 进展则同步刷新）
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1160` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1160` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+## 5. 盲审记录（wxgame-handoff-review，2026-12-03）
+
+- **结论**：PASS（0 P0 / 0 P1 / 1 P2），审阅范围 `873a7b92..3ba23f32`（`8cae5282` + `3ba23f32`）+ 工作树。
+- **白名单**：仅含 `tools/scripts/lib/context-index.mjs`、`tools/scripts/context-ignore-selftest.mjs`、`package.json`（+1 行）、`tools/scripts/selftests.mjs`（+3 行）、`ctx/{index.json,hot-files.md}` 与本包 tasks/checklist；`games/**`、`.meta`、工作区并发脏文件零触碰。
+- **集合差与双环境一致**：`873a7b92:ctx/index.json`（612 项）→ `HEAD`（584 项），精确移除 **28** 篇 `games/{beads,breakout}/cocos/extensions/**` README，新增 0、非扩展移除 0、结果零 `extensions/`；沙盒与提权环境下 `listMarkdown()` 均恒为 **584** 且 `ctx:check` 均 PASS。
+- **真实逻辑变异**：禁用 `git ls-files` 分支只跑 `readdirSync` ⇒ S1/S2/S5 变红（PASS=11 FAIL=3）；删软链过滤 ⇒ S3 变红（PASS=13 FAIL=1）。
+- **门禁实测**：`ctx:ignore:selftest`（14/14）、`ctx:check`、`kb:check`、`selftest:fast`（18/18）、`selftest:heavy`（5/5）、`check:links`、`check:tasks` 全部 exit 0；**`pnpm run verify` = `PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0`**（全量 0 FAIL 达成！）。
+- **P2-1**：`context-ignore-selftest.mjs:176-178` S7 注释写 `realpath` 但代码调 `resolve`（macOS 默认 `os.tmpdir()` 无 `/tmp` 软链，仅 `TMPDIR=/tmp` 时有差异，不阻断）。
+
