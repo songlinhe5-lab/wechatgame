@@ -36,6 +36,9 @@ export const PLAY_SHARD_FIELDS = [
     'gridCols', 'gridRows', 'cells',
     'gridLeft', 'gridTop', 'gridPitch', 'gridCell',
     'beadLodLayers', 'zoomSliderT', 'camZoom', 'showZoomControl', 'hudDy',
+    // `[WXG-T-1148 S3]` 全景/返回胶囊与屏外箭头：真源 = 相机控制器 ⇒ play 片。
+    'panoramaMode', 'offscreenArrowVisible', 'offscreenArrowX', 'offscreenArrowY',
+    'offscreenArrowAngle', 'offscreenArrowColorIdx',
     'traySlots', 'trayExpanded', 'trayCanExpand', 'traySelected',
     'boardSelectedRow', 'boardSelectedCol', 'boardGroupRows', 'boardGroupCols', 'boardGroupCount',
     // `[WXG-T-1146]` TODO-FLOW-01 双向视觉桥：选中主角色 + 可落/可直清颜色位图（选锚区同源 ⇒ play 片）。

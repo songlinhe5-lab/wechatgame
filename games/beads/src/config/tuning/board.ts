@@ -476,6 +476,35 @@ export const ZOOM_FOCUS_MS = 220;
 /** 智能放行阈值：被点格属 ≥ 本值 8 向连通同色匹配空格 ⇒ 不中断、照常落子。 */
 export const ZOOM_FOCUS_RELEASE_CELLS = 4;
 
+// ────── 全景/返回记忆胶囊 + 屏外方向箭头（WXG-T-1148 · TODO-FLOW-03 S3）──────
+// 规格正本 = 玩法优化计划 §3.1；数值真源 = systems-index §3.3 全景导航组。
+/** 当前倍率高于 fit 本值 ⇒ 显示「全景」胶囊（滞回上限）。 */
+export const PANORAMA_SHOW_DELTA = 0.1;
+/** 全景胶囊视觉尺寸（设计 px）。 */
+export const PANORAMA_W = 72;
+export const PANORAMA_H = 48;
+/** 胶囊距设计右缘。 */
+export const PANORAMA_RIGHT = 20;
+/** 胶囊距托盘带上沿。 */
+export const PANORAMA_TRAY_GAP = 16;
+/** 进入全景动画时长（ms）。 */
+export const PANORAMA_MS = 220;
+/** 全景返回记忆存活时长（ms）。 */
+export const PANORAMA_RETURN_MS = 4000;
+/** 屏外箭头中心距视口四边内缩量（设计 px）。 */
+export const OFFSCREEN_ARROW_INSET = 28;
+/** 点击箭头后居中目标动画时长（ms）。 */
+export const OFFSCREEN_TARGET_MS = 240;
+/** 无选中色时，仅在本值以内的错位珠才启用终局箭头。 */
+export const OFFSCREEN_ENDGAME_MAX_MISPLACED = 5;
+/** 全景胶囊固定几何（视觉与命中同源）。 */
+export const PANORAMA_RECT = {
+  x: DESIGN_W - PANORAMA_RIGHT - PANORAMA_W,
+  y: TRAY_BAND.yMax + PANORAMA_TRAY_GAP,
+  w: PANORAMA_W,
+  h: PANORAMA_H,
+} as const;
+
 // ───────────── 棋盘缩放控件（盘面下方净空带 · 与上方相机组同口径）─────────────
 // ⚠ `ZOOM_CTRL_HOT` 等几何为工程参；净空公式随 §3.3 v1.59 换源（旧 × SPAN）。
 /**

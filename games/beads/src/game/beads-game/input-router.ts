@@ -91,6 +91,13 @@ export class InputRouter {
         this._host.board.zoomDown(this._pointer.x, this._pointer.y, !!snap.justUp);
         return;
       }
+      // `[WXG-T-1148 S3]` 相机导航钮先于棋盘起手域：只登记、抬起同钮提交，且不计玩法点击。
+      const nav = playing ? this._host.board.navigationHit(this._pointer.x, this._pointer.y) : null;
+      if (nav) {
+        this._uiPressTarget = nav;
+        if (snap.justUp) this.commitUiTap();
+        return;
+      }
       // 棋盘区起手域 = PUZZLE_BAND 整块（不限「命中某格」）：真机拖拽可从盘面任意处起手。
       // `[WXG-T-1089]` 起手域 = 盘面带内 **或** 命中盘面格（大盘溢出到带外时仍走棋盘腿：
       // 抬起提交 + 可拖动）。⛔ 不要退回只判 y：那会让带外珠面按「区外非按钮」按下即提交且拖不动。
@@ -142,6 +149,11 @@ export class InputRouter {
     const snap = services.input.snapshot;
     services.viewport.screenToDesign(this._pointer, snap.x, snap.y);
     if (this._host.hitUiControl(this._pointer.x, this._pointer.y) !== target) return;
+    // `[WXG-T-1148 S3]` 相机按钮只派发导航动作，绕过玩法计数（`tapsPlaying`）。
+    if (target === 'panorama' || target === 'offscreen-target') {
+      this._host.dispatchTap(this._pointer.x, this._pointer.y);
+      return;
+    }
     this.handleTap(this._pointer.x, this._pointer.y);
   }
 

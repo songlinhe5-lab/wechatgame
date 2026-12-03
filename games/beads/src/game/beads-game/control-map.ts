@@ -76,6 +76,8 @@ export class ControlMap {
     if (this._host.buyConfirmOpen) return hitBuyConfirm(x, y) ?? '';
     const phase = this._host.phase;
     if (phase === 'playing') {
+      const nav = this._host.board.navigationHit(x, y);
+      if (nav) return nav;
       const zc = this._host.board.zoomHit(x, y);
       if (zc === 'track') return ''; // 拖拽控件，按下腿已在本函数上方分流
       if (zc) return zc; // 'reset' | 'fit'

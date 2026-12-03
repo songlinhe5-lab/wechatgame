@@ -11,7 +11,7 @@ import { afterEach, describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RenderModelBuilder, type BlitCommand, type RenderModel } from '@wxgame/framework';
+import { RenderModelBuilder, type BlitCommand, type PolygonCommand, type RenderModel } from '@wxgame/framework';
 import {
     BEAD_CARD,
     BEAD_CELL,
@@ -20,12 +20,13 @@ import {
     HUD_BAND,
     POWERUP_TYPES,
     TRAY_BASE_SLOTS,
+    TRAY_BAND,
     expandButtonLayout,
     powerupCardRects,
     trayLayout,
 } from '../src/config/tuning.js';
 import { hitExpandButton, hitGear, hitPowerupCard, hitTraySlot } from '../src/game/beads-game/hit-test.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -183,6 +184,79 @@ describe('UI-41 · PlayPage', () => {
             m.commands.filter((c) => c.kind === 'polygon' && (c as { overTiles?: boolean }).overTiles === true);
         expect(overTileShadows(rest)).toHaveLength(0);
         expect(overTileShadows(up).length, '抬起影必须夹在 tile 与珠之间').toBeGreaterThanOrEqual(2);
+    });
+
+    it('[WXG-T-1148 S3] 默认静态帧不新增胶囊/箭头图元', () => {
+        const h = harness();
+        const cmds = modelOf((b) =>
+            drawPlayPage(b, h.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
+        ).commands;
+        expect(cmds.some((c) => c.kind === 'text' && c.text === '全景')).toBe(false);
+        expect(cmds.some((c) => c.kind === 'text' && c.text === '返回')).toBe(false);
+        expect(h.game.snapshot.panoramaMode).toBe(0);
+        expect(h.game.snapshot.offscreenArrowVisible).toBe(false);
+    });
+
+    it('[WXG-T-1148 S3] 全景胶囊几何与热区同心，返回态只切文案', () => {
+        const h = harness();
+        const x = 750 - 20 - 72;
+        const y = TRAY_BAND.yMax + 16;
+        const draw = (panoramaMode: number) =>
+            modelOf((b) =>
+                drawPlayPage(b, { ...h.game.snapshot, panoramaMode }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
+            ).commands;
+        const wide = draw(1);
+        const label = wide.find((c) => c.kind === 'text' && c.text === '全景') as Extract<(typeof wide)[number], { kind: 'text' }> | undefined;
+        expect(label).toBeTruthy();
+        expect(label!.x).toBeCloseTo(x + 36, 6);
+        expect(label!.y).toBeCloseTo(y + 24, 6);
+        expect(
+            wide.some((c) => c.kind === 'rect' && c.x === x && c.y === y && c.w === 72 && c.h === 48),
+            '胶囊视觉 = 72×48 冻结几何',
+        ).toBe(true);
+        const back = draw(2);
+        expect(back.some((c) => c.kind === 'text' && c.text === '返回')).toBe(true);
+        expect(back.some((c) => c.kind === 'text' && c.text === '全景')).toBe(false);
+    });
+
+    it('[WXG-T-1148 S3] 屏外箭头用目标色并画在快照给出的内缩边界', () => {
+        const h = harness();
+        const colorIdx = 2;
+        const base = modelOf((b) =>
+            drawPlayPage(b, h.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS, true),
+        );
+        const withArrow = modelOf((b) =>
+            drawPlayPage(
+                b,
+                {
+                    ...h.game.snapshot,
+                    offscreenArrowVisible: true,
+                    offscreenArrowX: 28,
+                    offscreenArrowY: 600,
+                    offscreenArrowAngle: -Math.PI / 2,
+                    offscreenArrowColorIdx: colorIdx,
+                },
+                DEFAULT_PALETTE,
+                DEMO_BEAD_INKS,
+                true,
+            ),
+        );
+        const fill = endpointOf(DEMO_BEAD_INKS, colorIdx).lit;
+        const arrows = withArrow.commands.filter(
+            (c): c is PolygonCommand => c.kind === 'polygon' && c.fill === fill,
+        );
+        const before = base.commands.filter((c) => c.kind === 'polygon' && c.fill === fill).length;
+        expect(arrows.length, '目标色多边形恰新增一枚箭头').toBe(before + 1);
+        const arrow = arrows[arrows.length - 1]!;
+        // 快照中心 = 三角形顶点均值（几何中心），不是外接包围盒中心。
+        let sumX = 0;
+        let sumY = 0;
+        for (let i = 0; i < arrow.count; i++) {
+            sumX += withArrow.vertices[arrow.offset + i * 2]!;
+            sumY += withArrow.vertices[arrow.offset + i * 2 + 1]!;
+        }
+        expect(sumX / arrow.count).toBeCloseTo(28, 6);
+        expect(sumY / arrow.count).toBeCloseTo(600, 6);
     });
 
     it('[WXG-T-1088] 托盘面板**不沉底**（提 graphics 压盘面珠），槽/珠同层走矢量', () => {

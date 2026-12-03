@@ -56,6 +56,7 @@ import {
     GROUP_LAND_DROP_PX,
     HINT_PULSE_MS,
     HUD_BAND,
+    PANORAMA_RECT,
     POWERUP_BADGE_GLYPH_EDGE,
     POWERUP_BADGE_INSET,
     POWERUP_BADGE_RADIUS,
@@ -216,8 +217,43 @@ export function drawPlayPage(
         if ((dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
+        drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
     }
 }
+// ───────────── 全景/返回胶囊 + 屏外方向箭头（WXG-T-1148 S3）────────────────
+
+/** 复用顶点缓冲；默认隐藏态直接早退，不产生任何图元。 */
+const offscreenArrowPoints = new Float32Array(6);
+
+function drawCameraNavigation(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    palette: BeadsPalette,
+    inks: BeadInks,
+): void {
+    if (snap.panoramaMode === 0 && !snap.offscreenArrowVisible) return;
+    if (snap.panoramaMode !== 0) {
+        const r = PANORAMA_RECT;
+        drawButton(builder, palette, r.x, r.y, r.w, r.h, 'paper', 16,
+            snap.panoramaMode === 2 ? '返回' : '全景', UI_FONT.hudSmall);
+    }
+    if (!snap.offscreenArrowVisible) return;
+    const a = snap.offscreenArrowAngle;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const tip = 18;
+    const back = 9; // 三角形顶点均值 (18 − 9 − 9) / 3 = 0，落在快照箭头中心
+    const half = 12;
+    const pts = offscreenArrowPoints;
+    pts[0] = snap.offscreenArrowX + tip * cos;
+    pts[1] = snap.offscreenArrowY + tip * sin;
+    pts[2] = snap.offscreenArrowX - back * cos - half * sin;
+    pts[3] = snap.offscreenArrowY - back * sin + half * cos;
+    pts[4] = snap.offscreenArrowX - back * cos + half * sin;
+    pts[5] = snap.offscreenArrowY - back * sin - half * cos;
+    builder.polygon(pts, { fill: endpointOf(inks, snap.offscreenArrowColorIdx).lit }, 6);
+}
+
 // ───────────── 棋盘缩放控件（盘面下方净空带 · `zoomControlLayout` 与命中同源）
 
 /**

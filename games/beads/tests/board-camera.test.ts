@@ -48,8 +48,8 @@ import {
   ZOOM_FOCUS_MS,
   ZOOM_FOCUS_RELEASE_CELLS,
   ZOOM_FOCUS_TARGET,
+  PANORAMA_SHOW_DELTA,
   gridLayoutFor,
-  hitGridCell,
   liveDesignHeight,
 } from '../src/config/tuning.js';
 import { countEmptyColorRun } from '../src/systems/placement.js';
@@ -819,5 +819,184 @@ describe('[WXG-T-1148 S2] 聚焦动画中手势打断 → snap 取目标', () =>
     gframe(h, [{ id: 1, x: p2.x, y: p2.y, phase: 'down' }]);
     expect(board._focusActive, '打断后聚焦停止').toBe(false);
     expect(c.zoom, '相机 snap 到目标').toBeCloseTo(targetZoom, 6);
+  });
+});
+
+// ─── WXG-T-1148 S3 · 全景/返回记忆胶囊 + 屏外方向箭头 ───────────────────────
+
+describe('[WXG-T-1148 S3] 全景/返回记忆胶囊', () => {
+  const cols = 22;
+  const rows = 17;
+  const pattern = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => String(((r + c) % 3) + 1)).join(''),
+  );
+  const s3h = (key: string): Harness =>
+    createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ cols, rows, pattern })],
+      saveKey: `wxgame.beads.test.${key}`,
+    });
+  const capsule = (): { x: number; y: number } => ({ x: 658 + 36, y: 466 + 24 });
+  const tapDesign = (h: Harness, x: number, y: number): void => {
+    // 生产每帧渲染前读 snapshot ⇒ refreshNavigation；夹具显式复现该推进点，
+    // 避免 setZoom() 后尚未投影导航态就点击，把测试顺序误判为实现缺陷。
+    void h.game.snapshot;
+    const p = gscreen(h, x, y);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'up' }]);
+  };
+  const advance = (h: Harness, ms: number): void => {
+    const frames = Math.ceil(ms / 1000 / STEP_S) + 1;
+    for (let i = 0; i < frames; i++) gframe(h, []);
+  };
+
+  it('fit+0.1 滞回显隐；点击胶囊记忆视角、220ms 回 fit，且不计玩法点击', () => {
+    const h = s3h('s3-panorama');
+    const board = (h.game as unknown as { _board: { setZoom(z: number): void } })._board;
+    const c = cameraOf(h.game);
+    const fit = computeFitZoom(cols, rows, h.game.grid.contentColSpan());
+    board.setZoom(fit);
+    expect(h.game.snapshot.panoramaMode, 'fit 档隐藏').toBe(0);
+    board.setZoom(fit + PANORAMA_SHOW_DELTA + 1e-6);
+    expect(h.game.snapshot.panoramaMode, '越过 0.1 滞回显示').toBe(1);
+    c.offsetX = 37;
+    c.offsetY = -19;
+    board.setZoom(fit + 0.3);
+    const taps = h.game.tapsThisLevel;
+    const selected = h.count('board:selected');
+    const p = capsule();
+    tapDesign(h, p.x, p.y);
+    expect(h.game.snapshot.panoramaMode, '进入全景 ⇒ 胶囊切返回').toBe(2);
+    expect(h.game.tapsThisLevel, '相机按钮不计玩法点击').toBe(taps);
+    expect(h.count('board:selected'), '相机按钮不落盘').toBe(selected);
+    advance(h, 220);
+    expect(c.zoom).toBeCloseTo(fit, 6);
+    expect(c.offsetX).toBeCloseTo(0, 6);
+    expect(c.offsetY).toBeCloseTo(0, 6);
+  });
+
+  it('返回记忆 4 秒过期；远区点击立即取消', () => {
+    const h = s3h('s3-panorama-ttl');
+    const c = cameraOf(h.game);
+    const fit = computeFitZoom(cols, rows, h.game.grid.contentColSpan());
+    c.zoom = fit + 0.3;
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(c.zoom);
+    const p = capsule();
+    tapDesign(h, p.x, p.y);
+    advance(h, 220);
+    expect(h.game.snapshot.panoramaMode).toBe(2);
+    advance(h, 4000);
+    expect(h.game.snapshot.panoramaMode, 'TTL 到期回隐藏').toBe(0);
+
+    // TTL 到期只清记忆，不改变当前 fit 视角 ⇒ 必须先重新放大，入口才会按通用规则出现。
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(fit + 0.3);
+    tapDesign(h, p.x, p.y);
+    expect(h.game.snapshot.panoramaMode, '重新进入全景').toBe(2);
+    tapDesign(h, DESIGN_W / 2, (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2);
+    expect(h.game.snapshot.panoramaMode, '远区点击取消返回记忆').toBe(0);
+  });
+
+  it('再点返回飞回记忆点，完成后清记忆；换关复位清空', () => {
+    const h = s3h('s3-panorama-return');
+    const c = cameraOf(h.game);
+    const fit = computeFitZoom(cols, rows, h.game.grid.contentColSpan());
+    c.zoom = fit + 0.35;
+    c.offsetX = 41;
+    c.offsetY = -23;
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(c.zoom);
+    const memory = { zoom: c.zoom, ox: c.offsetX, oy: c.offsetY };
+    const p = capsule();
+    tapDesign(h, p.x, p.y);
+    advance(h, 220);
+    tapDesign(h, p.x, p.y);
+    advance(h, 400);
+    expect(c.zoom).toBeCloseTo(memory.zoom, 6);
+    expect(c.offsetX).toBeCloseTo(memory.ox, 6);
+    expect(c.offsetY).toBeCloseTo(memory.oy, 6);
+    expect(h.game.snapshot.panoramaMode, '返回完成清记忆 ⇒ 仍放大，恢复全景入口').toBe(1);
+
+    tapDesign(h, p.x, p.y);
+    expect(h.game.snapshot.panoramaMode).toBe(2);
+    h.game.goToLevel(0);
+    expect(h.game.snapshot.panoramaMode, '换关不留全景记忆').toBe(0);
+  });
+
+  it('reduceMotion 开启时全景/返回瞬时到位', () => {
+    const h = s3h('s3-panorama-reduce');
+    (h.game as unknown as { _settings: { values: { reduceMotion: boolean } } })._settings.values.reduceMotion = true;
+    const c = cameraOf(h.game);
+    const fit = computeFitZoom(cols, rows, h.game.grid.contentColSpan());
+    c.zoom = fit + 0.3;
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(c.zoom);
+    const p = capsule();
+    tapDesign(h, p.x, p.y);
+    expect(c.zoom, '全景无动画').toBeCloseTo(fit, 6);
+    tapDesign(h, p.x, p.y);
+    expect(c.zoom, '返回无动画').toBeCloseTo(fit + 0.3, 6);
+  });
+});
+
+describe('[WXG-T-1148 S3] 屏外方向箭头', () => {
+  const cols = 30;
+  const rows = 30;
+  const target = { row: 15, col: 15 };
+  const pattern = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => String(((r + c) % 3) + 1)).join(''),
+  );
+  const arrowH = (key: string): Harness => {
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel({ cols, rows, pattern })],
+      saveKey: `wxgame.beads.test.${key}`,
+    });
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if (r !== target.row || c !== target.col) h.game.grid.fill(r, c, 1);
+      }
+    }
+    const slot = h.game.giveTrayBead(1);
+    expect(slot).toBeGreaterThanOrEqual(0);
+    expect(h.game.selectTraySlot(slot)).toBe(true);
+    return h;
+  };
+
+  it('仅当全部目标在屏外时显示；箭头贴在视口内缩 28dp 边界且用目标色', () => {
+    const h = arrowH('s3-arrow');
+    const c = cameraOf(h.game);
+    c.zoom = 2;
+    c.offsetX = 1000;
+    c.offsetY = -1000;
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(2);
+    const snap = h.game.snapshot;
+    expect(snap.offscreenArrowVisible, '唯一目标已移出屏 ⇒ 显示箭头').toBe(true);
+    expect(snap.offscreenArrowColorIdx, '箭头颜色 = 选中目标色').toBe(1);
+    const edge = [
+      Math.abs(snap.offscreenArrowX - 28),
+      Math.abs(snap.offscreenArrowX - (DESIGN_W - 28)),
+      Math.abs(snap.offscreenArrowY - 28),
+      Math.abs(snap.offscreenArrowY - (liveDesignHeight() - 28)),
+    ];
+    expect(Math.min(...edge), '箭头中心落在四边内缩 28dp').toBeLessThan(1e-6);
+  });
+
+  it('点击箭头 240ms 平移居中目标，且不计玩法点击', () => {
+    const h = arrowH('s3-arrow-center');
+    const c = cameraOf(h.game);
+    c.zoom = 2;
+    c.offsetX = 1000;
+    c.offsetY = -1000;
+    (h.game as unknown as { _board: { setZoom(z: number): void } })._board.setZoom(2);
+    const snap = h.game.snapshot;
+    expect(snap.offscreenArrowVisible).toBe(true);
+    const taps = h.game.tapsThisLevel;
+    const p = gscreen(h, snap.offscreenArrowX, snap.offscreenArrowY);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'down' }]);
+    gframe(h, [{ id: 1, x: p.x, y: p.y, phase: 'up' }]);
+    expect(h.game.tapsThisLevel, '箭头按钮不计玩法点击').toBe(taps);
+    for (let i = 0; i < 16; i++) gframe(h, []);
+    const layout = gridLayoutFor(cols, rows, c);
+    expect(layout.colCenterX(target.col)).toBeCloseTo(DESIGN_W / 2, 4);
+    expect(layout.rowCenterY(target.row)).toBeCloseTo(liveDesignHeight() / 2, 4);
+    expect(h.game.snapshot.offscreenArrowVisible, '目标居中后箭头隐藏').toBe(false);
   });
 });

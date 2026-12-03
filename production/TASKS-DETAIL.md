@@ -14396,7 +14396,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1148
 
-**承用户令**：「FLOW-03」（Track A 第三单，计划 §3.1 单手大盘相机）+ AskUserQuestion 两项拍板：① **三段垂直切片**（S1 手势 6 态+惯性+BrakeSwallow+捏合焦点/退单指防抖 → S2 22dp 智能阈+≥4 放行+220ms 聚焦 → S3 全景/返回胶囊+屏外方向箭头，每段独立验证+commit+push）；② **22dp = 设计 px 口径**（`layout.pitch < 22` ⇔ zoom < 0.733）。本单 = **S1**。
+**承用户令**：「FLOW-03」（Track A 第三单，计划 §3.1 单手大盘相机）+ AskUserQuestion 两项拍板：① **三段垂直切片**（S1 手势 6 态+惯性+BrakeSwallow+捏合焦点/退单指防抖 → S2 22dp 智能阈+≥4 放行+220ms 聚焦 → S3 全景/返回胶囊+屏外方向箭头，每段独立验证+commit+push）；② **22dp = 设计 px 口径**（`layout.pitch < 22` ⇔ zoom < 0.6875；本行旧记 0.733 为笔误，S2 已订正）。本单 = **S1 → S2 → S3**。
 
 **先文档后码**：`systems-index §3.3` 新增**相机手感组**冻结行（`CAMERA_FLICK_V_MIN 80` / `CAMERA_GLIDE_KEEP 0.12`（≈半衰期 330ms）/ `CAMERA_GLIDE_V_STOP 12` 均 `[待真机]`；`CAMERA_BRAKE_V 120` 计划 §3.1 冻结；采样窗 = 最近 4 固定步 ≈67ms，单位设计 px/s，行为正本=input-control §2.1）；`input-control.md` **v2.14** 四处（头注版本行、§2.1 标题、六态机新 bullet、§9 变更记录行）。systems-index 头注版本行与 changelog（含 v2.08 欠账）**留 TODO-FLOW-03 批尾 v2.09 统一收口**（K-053 不静默补史）。
 
@@ -14411,4 +14411,12 @@ tick 18.1  引 3.5  空 16.4 ms
 **S2 落码**：`tuning/board.ts` 4 新常量 + `ZOOM_TAP_MIN` 标作废；`placement.ts` 新增 `countEmptyColorRun`（复用 `planGroupFill` BFS）；`board-camera-controller.ts` 聚焦动画态机（`_focusActive` 五字段 + `_lowZoomGate` + `_startFocus` + `_advanceFocus` ease-out quad + `_snapFocus` 取目标）+ `pressBoard`/`zoomDown` 接入 snap + `step(dt)` 接 advanceFocus + host 接口新增 `selectedColor()`；`beads-game.ts` 宿主 `selectedColor()` 实现。
 
 **S2 测试**：`board-camera.test.ts` 新增 6 判据——`countEmptyColorRun` ≥4 连通 / 孤立 <4 / filled=0 + 低倍聚焦吞 tap→动画终态 zoom≈TARGET + 非低倍放行（board:selected 到达）+ 聚焦中按下 snap 取目标。38/38 绿；beads 全量 1931 passed / 18 failed = 基线；cocos 镜像 4 件同步。
+
+**S3 先文档后码**：`input-control.md` v2.16（头注 / §2.1 两路由行 + 全景导航 bullet / §9 变更记录）；`systems-index §3.3` 新增全景导航组 10 常量（`PANORAMA_SHOW_DELTA 0.1` / 胶囊 72×48 / 右距 20 / 托盘间隙 16 / 全景与返回 220ms / 记忆 4000ms / 箭头内缩 28dp / 居中 240ms / 终局错位上限 5）。快照新增 6 个 play 片字段并登记分片。
+
+**S3 落码**：`board-camera-controller.ts` 复用 S2 补间通道（`_tweenKind=focus|panorama|return|target`），新增全景记忆/TTL/远区取消、目标扫描与射线求边、reduceMotion 瞬时分支；`beads-game.ts` 宿主补 `layout`/`reduceMotion`；`snapshot-projection.ts` 投影前统一 `refreshNavigation()`；`control-map.ts` / `input-router.ts` / `hud-router.ts` 同序接入两颗相机按钮（按下登记、抬起同钮提交、绕玩法计数、bot 接管吞点击）；`play-page.ts` 画胶囊与目标色微箭头（模块级顶点缓冲，默认静态帧零新增图元）。
+
+**S3 测试与验证**：`board-camera.test.ts` 新增 6 例（滞回/记忆/不计点击、TTL/远区取消、返回/换关、reduceMotion、箭头边界/目标色、箭头居中）；`play-page.test.ts` 新增 3 例（静态零图元、胶囊同源、箭头色与中心）。专项 **53/53 绿**；beads 全量 **1940 passed / 18 failed / 7 skipped**，失败名单与 HEAD 隔离复跑 **18/18 一致**（零新增回归）。Cocos 镜像 10 件由仓库同步器生成；提交门捕获 `play-page.ts` 一处重复导入漂移，已去重并通过 `framework:sync:check`。
+
+**S3 全仓门**：`pnpm run verify` 逐项执行 26 项，首跑 **PASS 19 / SKIP 1 / FAIL 6**。FAIL = `check:es5spread`（既有 `difficulty.ts` / `meta-widgets.ts` 两处展开）、`test`（上述 18 项基线失败）、`selftest:fast`（唯一红为 dirty Markdown 尚未重建的 `ctx:check`）、`check:frozen-values`（既有 `STAR_TIER_K` 三方不一致）、`check:assets`（4 个菜单箭头孤儿）、`check:contracts`（既有 `audio.ts` / `render.ts` 冻结 sha 不匹配）；六项均未触及本单改动文件。`ctx:build --working-tree` + `ctx:check --working-tree` 已通过，生成索引随本笔入库；提交门另捕获并修正镜像重复导入后重跑同步检查。`check:links`、`cocos:check`、typecheck、`git diff --check` 均绿。
 

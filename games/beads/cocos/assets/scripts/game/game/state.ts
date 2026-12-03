@@ -252,6 +252,14 @@ export interface BeadsSnapshot {
   camZoom: number;
   /** Whether the play-page zoom control strip should be drawn (game-side projection, L5/§20-3). */
   showZoomControl: boolean;
+  /** `[WXG-T-1148 S3]` 全景导航胶囊：0=隐藏，1=全景，2=返回记忆。 */
+  panoramaMode: number;
+  /** `[WXG-T-1148 S3]` 屏外方向箭头（目标扫描与几何均由相机控制器只读投影）。 */
+  offscreenArrowVisible: boolean;
+  offscreenArrowX: number;
+  offscreenArrowY: number;
+  offscreenArrowAngle: number;
+  offscreenArrowColorIdx: number;
 
   /** Banner text for the current phase ('' when none). */
   banner: string;
@@ -553,6 +561,12 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     zoomSliderT: 0,
     camZoom: 1,
     showZoomControl: false,
+    panoramaMode: 0,
+    offscreenArrowVisible: false,
+    offscreenArrowX: 0,
+    offscreenArrowY: 0,
+    offscreenArrowAngle: 0,
+    offscreenArrowColorIdx: -1,
     hudDy: 0,
     traySlots: [],
     trayExpanded: false,

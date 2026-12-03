@@ -49,6 +49,17 @@ export class HudRouter {
       return 'consumed';
     }
 
+    // `[WXG-T-1148 S3]` 相机导航：与 ControlMap 同序，先于棋盘/托盘路由；零玩法指令。
+    const nav = playing ? h.board.navigationHit(x, y) : null;
+    if (nav) {
+      if (h.takeOverFromBot()) return 'swallowed';
+      const handled = nav === 'panorama'
+        ? h.board.activatePanorama()
+        : h.board.centerOffscreenTarget();
+      if (handled) h.sfx(AUDIO_CLIP_UI_TAP);
+      return handled ? 'consumed' : 'swallowed';
+    }
+
     // 2. 齿轮：先于相位分派，非 PLAYING 亦吞掉。
     if (hitGear(x, y, h.hudDy)) {
       if (playing) {

@@ -261,6 +261,14 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     // 缩放控件（盘面下方净空带）：slider 位置与倍率读数，视图只读（L5）。
     s.zoomSliderT = sliderTFromZoom(src.board.camera.zoom);
     s.camZoom = src.board.camera.zoom;
+    // `[WXG-T-1148 S3]` 导航态由相机控制器统一计算，视图只读（不在投影层二次扫描棋盘）。
+    src.board.refreshNavigation();
+    s.panoramaMode = src.board.panoramaMode;
+    s.offscreenArrowVisible = src.board.offscreenArrowVisible;
+    s.offscreenArrowX = src.board.offscreenArrowX;
+    s.offscreenArrowY = src.board.offscreenArrowY;
+    s.offscreenArrowAngle = src.board.offscreenArrowAngle;
+    s.offscreenArrowColorIdx = src.board.offscreenArrowColorIdx;
 
     // S6 cards: remaining free uses per powerup（v1.95 = 账号级永久额度，0 ⇒ 视图
     // 压暗卡片并走双通道面板）+ the one-shot over-limit hint.

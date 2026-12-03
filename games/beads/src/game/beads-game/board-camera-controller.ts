@@ -24,7 +24,16 @@ import {
   CAMERA_FLICK_V_MIN,
   CAMERA_GLIDE_KEEP,
   CAMERA_GLIDE_V_STOP,
+  DESIGN_W,
   IDENTITY_CAMERA,
+  OFFSCREEN_ARROW_INSET,
+  OFFSCREEN_ENDGAME_MAX_MISPLACED,
+  OFFSCREEN_TARGET_MS,
+  PANORAMA_MS,
+  PANORAMA_RECT,
+  PANORAMA_RETURN_MS,
+  PANORAMA_SHOW_DELTA,
+  TOUCH_MIN,
   ZOOM_CONTROLS_VISIBLE,
   ZOOM_FOCUS_GRID_PX,
   ZOOM_FOCUS_MS,
@@ -32,6 +41,7 @@ import {
   ZOOM_FOCUS_TARGET,
   gridLayoutFor,
   hitGridCell,
+  liveDesignHeight,
   zoomControlLayout,
   type BoardCamera,
 } from '../../config/tuning.js';
@@ -48,6 +58,7 @@ import {
   setCameraZoom,
   zoomAtPoint,
   zoomFromSliderT,
+  computeFitZoom,
   type Gesture,
 } from '../../systems/board-camera.js';
 
@@ -56,6 +67,10 @@ export interface BoardCameraHost {
   readonly grid: BeadGrid;
   /** 当前是否 PLAYING（低倍 tap 聚焦与棋盘 tap 提交只在 PLAYING 生效）。 */
   readonly playing: boolean;
+  /** 当前相机布局（与渲染/命中同源，导航扫描零新增分配）。 */
+  readonly layout: ReturnType<typeof gridLayoutFor>;
+  /** D1 减弱动效：S3 导航动画瞬时到位。 */
+  readonly reduceMotion: boolean;
   /**
    * `[WXG-T-1148 S2]` 当前选中色（低倍智能门判据）：优先托盘组色，其次 board 锚色；
    * 无选中 ⇒ −1（智能放行仅在有选中色时生效）。
@@ -68,6 +83,8 @@ export interface BoardCameraHost {
 }
 
 export type ZoomControlHit = 'reset' | 'fit' | 'track' | null;
+export type CameraNavigationHit = 'panorama' | 'offscreen-target' | null;
+type CameraTweenKind = 'focus' | 'panorama' | 'return' | 'target' | null;
 
 /**
  * `[WXG-T-1148]` 手势 6 态（计划 §3.1 状态图逐字对应；Pinching 独立于图面单指链，
@@ -128,6 +145,21 @@ export class BoardCameraController {
   private _focusDur = 0;
   private readonly _focusFrom = { zoom: 1, ox: 0, oy: 0 };
   private readonly _focusTo = { zoom: 1, ox: 0, oy: 0 };
+  /** `[WXG-T-1148 S3]` 同一补间通道承载 focus/panorama/return/target，字段名保留兼容 S2 测试。 */
+  private _tweenKind: CameraTweenKind = null;
+  /** `[WXG-T-1148 S3]` 全景导航态与返回记忆。 */
+  private _panoramaMode = 0;
+  private _memoryActive = false;
+  private _returnTtl = 0;
+  private readonly _memory = { zoom: 1, ox: 0, oy: 0 };
+  /** `[WXG-T-1148 S3]` 屏外箭头只读投影值。 */
+  private _offscreenArrowVisible = false;
+  private _offscreenArrowX = 0;
+  private _offscreenArrowY = 0;
+  private _offscreenArrowAngle = 0;
+  private _offscreenArrowColorIdx = -1;
+  private _targetRow = -1;
+  private _targetCol = -1;
   /**
    * 调试专用逐帧累计（`debugGestureState` 读）：pan 分支跑了多少帧、pan 总位移、
    * 进 drag 态的帧数。预分配常量字段，热路径**零分配**，不影响行为。
@@ -139,6 +171,26 @@ export class BoardCameraController {
   /** 相机只读视图（布局 / 命中 / 快照读它；写入只经本类方法）。 */
   get camera(): Readonly<BoardCamera> {
     return this._cam;
+  }
+
+  /** `[WXG-T-1148 S3]` 导航快照只读面（视图不扫描棋盘）。 */
+  get panoramaMode(): number {
+    return this._panoramaMode;
+  }
+  get offscreenArrowVisible(): boolean {
+    return this._offscreenArrowVisible;
+  }
+  get offscreenArrowX(): number {
+    return this._offscreenArrowX;
+  }
+  get offscreenArrowY(): number {
+    return this._offscreenArrowY;
+  }
+  get offscreenArrowAngle(): number {
+    return this._offscreenArrowAngle;
+  }
+  get offscreenArrowColorIdx(): number {
+    return this._offscreenArrowColorIdx;
   }
 
   /** 调试只读：手势态机与捏合锚距（`debugGestureState` / 残差腿读）。 */
@@ -185,6 +237,11 @@ export class BoardCameraController {
     this._panDx = 0;
     this._panDy = 0;
     this._focusActive = false; // `[WXG-T-1148 S2]` 换关不留聚焦在途
+    this._tweenKind = null;
+    this._panoramaMode = 0;
+    this._memoryActive = false;
+    this._returnTtl = 0;
+    this._hideOffscreenArrow();
   }
 
   /** 缩放控件命中（热区各 88×88）：`reset`「1:1」/ `fit` 适配 / `track` slider。
@@ -199,6 +256,78 @@ export class BoardCameraController {
     if (inside(zc.fit)) return 'fit';
     if (inside(zc.track)) return 'track';
     return null;
+  }
+
+  /** `[WXG-T-1148 S3]` 导航按钮命中；胶囊与箭头均先于棋盘起手域识别。 */
+  navigationHit(x: number, y: number): CameraNavigationHit {
+    if (this._host.playing && this._panoramaMode !== 0) {
+      const r = PANORAMA_RECT;
+      if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) return 'panorama';
+    }
+    if (this._host.playing && this._offscreenArrowVisible) {
+      const half = TOUCH_MIN / 2;
+      if (Math.abs(x - this._offscreenArrowX) <= half && Math.abs(y - this._offscreenArrowY) <= half) {
+        return 'offscreen-target';
+      }
+    }
+    return null;
+  }
+
+  /**
+   * `[WXG-T-1148 S3]` 每帧快照投影前刷新导航态；只读宿主布局，扫描零新增分配。
+   * 全景胶囊按 fit 滞回；箭头仅在放大态、全部目标离屏时出现。
+   */
+  refreshNavigation(): void {
+    if (!this._host.playing) {
+      this._hideOffscreenArrow();
+      return;
+    }
+    const fit = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan());
+    if (!this._memoryActive) {
+      this._panoramaMode = this._cam.zoom > fit + PANORAMA_SHOW_DELTA - 1e-9 ? 1 : 0;
+    }
+    this._refreshOffscreenArrow(fit);
+  }
+
+  /** `[WXG-T-1148 S3]` 胶囊动作：进入全景 / 返回记忆点。 */
+  activatePanorama(): boolean {
+    if (!this._host.playing) return false;
+    if (this._panoramaMode === 2 && this._memoryActive) {
+      const to = this._focusTo;
+      to.zoom = this._memory.zoom;
+      to.ox = this._memory.ox;
+      to.oy = this._memory.oy;
+      this._startTween('return', PANORAMA_MS / 1000);
+      return true;
+    }
+    if (this._panoramaMode !== 1) return false;
+    const m = this._memory;
+    m.zoom = this._cam.zoom;
+    m.ox = this._cam.offsetX;
+    m.oy = this._cam.offsetY;
+    this._memoryActive = true;
+    this._panoramaMode = 2;
+    this._returnTtl = PANORAMA_RETURN_MS / 1000;
+    const to = this._focusTo;
+    to.zoom = computeFitZoom(this._host.grid.cols, this._host.grid.rows, this._host.grid.contentColSpan());
+    to.ox = 0;
+    to.oy = 0;
+    this._startTween('panorama', PANORAMA_MS / 1000);
+    return true;
+  }
+
+  /** `[WXG-T-1148 S3]` 点击屏外箭头：平移使最近目标居中。 */
+  centerOffscreenTarget(): boolean {
+    if (!this._host.playing || !this._offscreenArrowVisible || this._targetRow < 0 || this._targetCol < 0) {
+      return false;
+    }
+    const layout = this._host.layout;
+    const to = this._focusTo;
+    to.zoom = this._cam.zoom;
+    to.ox = this._cam.offsetX + (DESIGN_W / 2 - layout.colCenterX(this._targetCol));
+    to.oy = this._cam.offsetY + (liveDesignHeight() / 2 - layout.rowCenterY(this._targetRow));
+    this._startTween('target', OFFSCREEN_TARGET_MS / 1000);
+    return true;
   }
 
   /**
@@ -421,6 +550,13 @@ export class BoardCameraController {
     // `[WXG-T-1148 S2]` 低倍聚焦动画：相机态、独立于手势链，与 Gliding 互斥（聚焦由 tap 提交
     // 触发，此时手指已离屏 ⇒ state = idle），故先于下方 Gliding 早退处理。
     if (this._focusActive) this._advanceFocus(dt);
+    if (this._memoryActive && this._tweenKind !== 'return' && this._returnTtl > 0) {
+      this._returnTtl -= dt;
+      if (this._returnTtl <= 0) {
+        this._memoryActive = false;
+        this._panoramaMode = 0;
+      }
+    }
     if (this._state !== 'gliding' || dt <= 0) return;
     if (!this._host.playing) {
       this._state = 'idle';
@@ -475,6 +611,12 @@ export class BoardCameraController {
    * 零玩法指令，不占 `_tapsPlaying`）。非低倍 ⇒ 直交宿主。
    */
   private _commitTap(x: number, y: number): void {
+    // `[WXG-T-1148 S3]` 盘面远区点击立即取消返回记忆（相机导航优先于低倍聚焦门）。
+    if (this._memoryActive && this._tweenKind !== 'return') {
+      this._memoryActive = false;
+      this._returnTtl = 0;
+      this._panoramaMode = 0;
+    }
     if (this._host.playing && this._lowZoomGate(x, y)) return;
     this._host.handleTap(x, y);
   }
@@ -522,13 +664,24 @@ export class BoardCameraController {
     this._cam.zoom = from.zoom;
     this._cam.offsetX = from.ox;
     this._cam.offsetY = from.oy;
-    this._focusT = 0;
-    this._focusDur = ZOOM_FOCUS_MS / 1000;
-    this._focusActive = true;
-    this._changed();
+    this._startTween('focus', ZOOM_FOCUS_MS / 1000);
   }
 
-  /** `[WXG-T-1148 S2]` 聚焦逐帧推进（`step(dt)` 调）：ease-out quad 插值 zoom + offset，终帧钉目标。 */
+  /** `[WXG-T-1148 S3]` 通用相机补间入口；保留 S2 字段名以兼容既有回归。 */
+  private _startTween(kind: Exclude<CameraTweenKind, null>, dur: number): void {
+    const from = this._focusFrom;
+    from.zoom = this._cam.zoom;
+    from.ox = this._cam.offsetX;
+    from.oy = this._cam.offsetY;
+    this._tweenKind = kind;
+    this._focusT = 0;
+    this._focusDur = dur;
+    this._focusActive = !this._host.reduceMotion;
+    if (this._host.reduceMotion) this._snapFocus();
+    else this._changed();
+  }
+
+  /** `[WXG-T-1148 S2/S3]` 相机补间逐帧推进：ease-out quad 插值 zoom + offset，终帧钉目标。 */
   private _advanceFocus(dt: number): void {
     if (dt <= 0) return;
     if (!this._host.playing) {
@@ -545,10 +698,13 @@ export class BoardCameraController {
     this._cam.offsetY = from.oy + (to.oy - from.oy) * e;
     clampCamera(this._cam, this._host.grid.cols, this._host.grid.rows);
     this._changed();
-    if (p >= 1) this._focusActive = false;
+    if (p >= 1) {
+      this._focusActive = false;
+      this._finishTween();
+    }
   }
 
-  /** `[WXG-T-1148 S2]` 取目标：相机直接到位并停动画（手势/控件介入或非 PLAYING）。 */
+  /** `[WXG-T-1148 S2/S3]` 取目标：相机直接到位并停动画（手势/控件介入或非 PLAYING）。 */
   private _snapFocus(): void {
     const to = this._focusTo;
     this._cam.zoom = to.zoom;
@@ -556,7 +712,18 @@ export class BoardCameraController {
     this._cam.offsetY = to.oy;
     clampCamera(this._cam, this._host.grid.cols, this._host.grid.rows);
     this._focusActive = false;
+    this._finishTween();
     this._changed();
+  }
+
+  /** `[WXG-T-1148 S3]` 补间收尾：返回完成才清记忆；其余种类只清标记。 */
+  private _finishTween(): void {
+    if (this._tweenKind === 'return') {
+      this._memoryActive = false;
+      this._returnTtl = 0;
+      this._panoramaMode = 0;
+    }
+    this._tweenKind = null;
   }
 
   /** slider x（设计空间）→ zoom：轨道线性映射绝对档 `[CAMERA_ZOOM_MIN, CAMERA_ZOOM_MAX]`（§3.3 v1.59）。 */
@@ -571,7 +738,85 @@ export class BoardCameraController {
     this._changed();
   }
 
+  /** `[WXG-T-1148 S3]` 扫描箭头目标：有选中色找同色空格，否则仅终局少量错位珠。 */
+  private _refreshOffscreenArrow(fit: number): void {
+    this._hideOffscreenArrow();
+    if (this._cam.zoom <= fit + PANORAMA_SHOW_DELTA) return;
+    const grid = this._host.grid;
+    const selected = this._host.selectedColor();
+    const endgame = selected < 0 && grid.misplacedCount <= OFFSCREEN_ENDGAME_MAX_MISPLACED;
+    if (selected < 0 && !endgame) return;
+    const layout = this._host.layout;
+    const vw = DESIGN_W;
+    const vh = liveDesignHeight();
+    const cx = vw / 2;
+    const cy = vh / 2;
+    let nearest = Infinity;
+    let found = false;
+    let allOffscreen = true;
+    let nearestRow = -1;
+    let nearestCol = -1;
+    let nearestColor = -1;
+    for (let row = 0; row < grid.rows; row++) {
+      for (let col = 0; col < grid.cols; col++) {
+        const cell = grid.cell(row, col);
+        if (!cell || cell.void) continue;
+        let color = -1;
+        if (selected >= 0) {
+          if (cell.state !== 'empty' || cell.colorIdx !== selected) continue;
+          color = selected;
+        } else {
+          if (cell.state !== 'filled' || cell.beadColorIdx === cell.colorIdx) continue;
+          color = cell.beadColorIdx;
+        }
+        found = true;
+        const x = layout.colCenterX(col);
+        const y = layout.rowCenterY(row);
+        if (x >= 0 && x <= vw && y >= 0 && y <= vh) {
+          allOffscreen = false;
+          continue;
+        }
+        const dx = x - cx;
+        const dy = y - cy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < nearest) {
+          nearest = d2;
+          nearestRow = row;
+          nearestCol = col;
+          nearestColor = color;
+        }
+      }
+    }
+    if (!found || !allOffscreen || nearestRow < 0) return;
+    const tx = layout.colCenterX(nearestCol);
+    const ty = layout.rowCenterY(nearestRow);
+    const dx = tx - cx;
+    const dy = ty - cy;
+    const sx = dx === 0 ? Infinity : (dx > 0 ? vw - OFFSCREEN_ARROW_INSET - cx : OFFSCREEN_ARROW_INSET - cx) / dx;
+    const sy = dy === 0 ? Infinity : (dy > 0 ? vh - OFFSCREEN_ARROW_INSET - cy : OFFSCREEN_ARROW_INSET - cy) / dy;
+    const s = Math.min(sx, sy);
+    this._offscreenArrowVisible = true;
+    this._offscreenArrowX = cx + dx * s;
+    this._offscreenArrowY = cy + dy * s;
+    this._offscreenArrowAngle = Math.atan2(dy, dx);
+    this._offscreenArrowColorIdx = nearestColor;
+    this._targetRow = nearestRow;
+    this._targetCol = nearestCol;
+  }
+
+  private _hideOffscreenArrow(): void {
+    this._offscreenArrowVisible = false;
+    this._offscreenArrowX = 0;
+    this._offscreenArrowY = 0;
+    this._offscreenArrowAngle = 0;
+    this._offscreenArrowColorIdx = -1;
+    this._targetRow = -1;
+    this._targetCol = -1;
+  }
+
   private _changed(): void {
     this._host.layoutChanged();
+    // 设置倍率/手势可在快照投影前发生（测试直设与真实输入同源）⇒ 同步刷新按钮可见性。
+    this.refreshNavigation();
   }
 }
