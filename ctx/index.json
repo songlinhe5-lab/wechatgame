@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "77fd7108a976a7d9262903d8e3e7fea93a7ee60bfaad744322be7a7bb6365f9f",
+      "sha256": "8db9db1016873a389130376013980b5f3d6fc58b4d94ae7423f9339805f78879",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 478079 14571 normal",
+          "summary": "1 production/TASKS-DETAIL.md 478887 14591 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "a3e0a50ae17644523296635b814d2c7ce087045bca103f8303d0a5cd19fd59d9",
+      "sha256": "d14cd0c3c3051abcd639918b83eeca09bb2996710612a82dcc995b260bc82978",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 455 行 / 140532 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 456 行 / 140783 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+456 · §待排（backlog，无号，立项时领取…=426+31",
+          "summary": "§WXG 任务台账（SSOT）=1+457 · §待排（backlog，无号，立项时领取…=427+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14571 行 / 478079 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14591 行 / 478887 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14572 · §WXG-T-1144=14345+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14592 · §WXG-T-1145=14357+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -97990,17 +97990,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 478079,
-      "lines": 14571,
-      "sha256": "c080830d0166b6a913f30e5b99bcf6540bf38ade1dd2cc8e5a0819d13b897d2a",
+      "tokens": 478887,
+      "lines": 14591,
+      "sha256": "fdd3bd217d30c52ac474fc6c89c10c32ff85ba4aa7a12b239ee1e77b716c61f2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14572,
-          "tokens": 478062,
+          "endLine": 14592,
+          "tokens": 478870,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -117312,29 +117312,40 @@
           "anchor": "§WXG-T-1155",
           "level": 2,
           "startLine": 14554,
-          "endLine": 14572,
-          "tokens": 868,
+          "endLine": 14571,
+          "tokens": 867,
           "summary": "TODO-UX-01 · 相机焦点捏合与退单指单测交接包",
           "keywords": [
             "WXG",
             "TODO"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1156",
+          "level": 2,
+          "startLine": 14572,
+          "endLine": 14592,
+          "tokens": 805,
+          "summary": "相机与盘面触摸跨相位门禁修复交接包（UX-01 Q2）",
+          "keywords": [
+            "WXG"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 140532,
-      "lines": 455,
-      "sha256": "f6290cff87c3d19a6af5c918b25c91b84047e1f3d35dfbd0af556010e275fb40",
+      "tokens": 140783,
+      "lines": 456,
+      "sha256": "cee5e360120a6a6b5fd5f30e06eba30096dabaf14ab730e36377d8f03148e8f5",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 456,
-          "tokens": 140524,
+          "endLine": 457,
+          "tokens": 140774,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -117347,8 +117358,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 426,
-          "endLine": 456,
+          "startLine": 427,
+          "endLine": 457,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -136336,6 +136347,494 @@
           "level": 2,
           "startLine": 44,
           "endLine": 52,
+          "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-camera-phase-gate/checklist.md",
+      "tokens": 926,
+      "lines": 42,
+      "sha256": "723a999005124092f16219960c015b25e267f269653ab63bc5f84cb9e8ff4703",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 相机与盘面触摸的跨相位门禁修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 43,
+          "tokens": 907,
+          "summary": "关联：production/specs/beads-camera-phase-gate/spec.md ｜ tasks.",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "camera",
+            "phase"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 181,
+          "summary": "[ ] git diff --name-only 8585c59f..HEAD 与工作树改动只含 spec.md §4 ",
+          "keywords": [
+            "§4",
+            "git",
+            "diff",
+            "name",
+            "only",
+            "c59f"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 19,
+          "tokens": 141,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 30,
+          "tokens": 263,
+          "summary": "[ ] P1–P5 在 Base Commit 源码上为红（输出摘要已记入回传报告），修复后转绿（K-089）",
+          "keywords": [
+            "Base",
+            "Commit",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 34,
+          "tokens": 52,
+          "summary": "[ ] pnpm run framework:sync 已执行且 pnpm run framework:sync:che",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "che",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 文档",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 37,
+          "tokens": 38,
+          "summary": "[ ] input-control.md 第 124 行补述、版本头 v2.18、修订表 v2.18 行已写入，旧口径未",
+          "keywords": [
+            "input",
+            "control",
+            "文档"
+          ]
+        },
+        {
+          "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 123,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-camera-phase-gate/spec.md",
+      "tokens": 2518,
+      "lines": 103,
+      "sha256": "daa16691f124af39a7be6a6761b16c8b207880cec7166baedac95514f906f416",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§相机与盘面触摸的跨相位门禁修复 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 104,
+          "tokens": 2501,
+          "summary": "Feature: beads-camera-phase-gate",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "camera",
+            "phase",
+            "gate"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 277,
+          "summary": "InputRouter.readFrame 在所有相位都运行，而控制器的三条“按住中”路径都不查相位，导致 PLAYIN",
+          "keywords": [
+            "Why",
+            "InputRouter",
+            "readFrame",
+            "PLAYIN"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 31,
+          "tokens": 136,
+          "summary": "games/beads/src/game/beads-game/board-camera-controller.ts：新",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 42,
+          "tokens": 401,
+          "summary": "公开签名不变：boardHeld(snap, vp): boolean、sliderHeld(snap, vp): bo",
+          "keywords": [
+            "boardHeld",
+            "snap",
+            "boolean",
+            "sliderHeld",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 60,
+          "tokens": 291,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 47,
+          "tokens": 12,
+          "summary": "games/beads/tests/camera-phase-gate.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "camera",
+            "phase",
+            "gate"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 54,
+          "tokens": 128,
+          "summary": "games/beads/src/game/beads-game/board-camera-controller.ts（仅",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "board",
+            "camera"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 60,
+          "tokens": 133,
+          "summary": "⛔ games/beads/tests/board-camera.test.ts（WXG-T-1155 执行端正在该文件",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "board",
+            "camera",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 68,
+          "tokens": 153,
+          "summary": "❌ 相机补间（聚焦 / 全景 / 返回 / 屏外目标）在非 PLAYING 时“直接跳到目标”的既有处理（_advanc",
+          "keywords": [
+            "Out",
+            "Scope",
+            "PLAYING",
+            "advanc",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 104,
+          "tokens": 806,
+          "summary": "夹具：22×17 大盘（fit < 1，可放大）；输入一律走 gframe 真输入链（K-038）；相位切换用 h.ga",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "fit",
+            "gframe",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario P1：捏合进行中切走相位",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 86,
+          "summary": "WHEN PLAYING 中双指捏合已在缩放，随后 onPause()，双指继续张开 / 平移 ≥3 帧",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "PLAYING",
+            "onPause",
+            "捏合进行中切",
+            "走相位"
+          ]
+        },
+        {
+          "anchor": "§Scenario P2：单指拖动进行中切走相位并抬手",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 72,
+          "summary": "WHEN PLAYING 中快速拖动（已进 panning），onPause() 后继续拖 ≥3 帧再抬手",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "PLAYING",
+            "panning",
+            "onPause",
+            "单指拖动进行"
+          ]
+        },
+        {
+          "anchor": "§Scenario P3：跨相位点击泄漏（PAUSED）",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 84,
+          "tokens": 106,
+          "summary": "WHEN PLAYING 中在暂停面板「继续」按钮矩形中心（同时位于 PUZZLE_BAND 内）按下不动，onPaus",
+          "keywords": [
+            "Scenario",
+            "PAUSED",
+            "WHEN",
+            "PLAYING",
+            "PUZZLE_BAND",
+            "onPaus"
+          ]
+        },
+        {
+          "anchor": "§Scenario P4：跨相位点击泄漏（GAME_OVER）",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 88,
+          "tokens": 77,
+          "summary": "WHEN PLAYING 中在失败面板「重试」矩形中心按下不动，burnToRemaining(h, 0) 推到失败，原",
+          "keywords": [
+            "Scenario",
+            "GAME_OVER",
+            "WHEN",
+            "PLAYING",
+            "burnToRemaining",
+            "跨相位点击泄"
+          ]
+        },
+        {
+          "anchor": "§Scenario P5：滑杆拖拽中切走相位",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 92,
+          "tokens": 60,
+          "summary": "WHEN PLAYING 中按住滑杆轨道拖拽，onPause() 后沿轨道继续拖 ≥3 帧再抬手",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "PLAYING",
+            "onPause",
+            "滑杆拖拽中切",
+            "走相位"
+          ]
+        },
+        {
+          "anchor": "§Scenario P6：取消后可正常恢复（不卡死）",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 96,
+          "tokens": 74,
+          "summary": "WHEN P1 或 P2 的手指全部抬起后，回到 PLAYING（暂停面板「继续」真链），重新单指拖动 / 双指捏合",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "PLAYING",
+            "取消后可正常",
+            "恢复",
+            "不卡死"
+          ]
+        },
+        {
+          "anchor": "§Scenario P7：未进 PLAYING 的触摸不受影响",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 100,
+          "tokens": 82,
+          "summary": "WHEN 非 PLAYING 相位下新起触摸（未经 pressBoard），以及 gliding 中切走相位",
+          "keywords": [
+            "Scenario",
+            "PLAYING",
+            "WHEN",
+            "pressBoard",
+            "gliding",
+            "未进"
+          ]
+        },
+        {
+          "anchor": "§Scenario P8：回归",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 104,
+          "tokens": 45,
+          "summary": "WHEN 运行 beads 全量 vitest",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "beads",
+            "vitest",
+            "回归"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-camera-phase-gate/tasks.md",
+      "tokens": 1907,
+      "lines": 67,
+      "sha256": "0658c77119de74e865b00dfc67bb276988f0ed66c9ebed734e545a1c4a91c27d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 相机与盘面触摸的跨相位门禁修复",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 68,
+          "tokens": 1889,
+          "summary": "关联 Spec：production/specs/beads-camera-phase-gate/spec.md ｜ T",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "camera"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 454,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 53,
+          "tokens": 1234,
+          "summary": "[ ] Task 1: 先写失败测试（TDD 红）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "TDD"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 32,
+          "summary": "Task 2 depends on Task 1（必须先见红）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 68,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

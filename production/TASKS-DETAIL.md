@@ -14569,3 +14569,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
 
+## WXG-T-1156
+
+**相机与盘面触摸跨相位门禁修复交接包（UX-01 Q2）**
+
+**触发（用户原话）**：「Q2 的修复单现在规划」；范围经 AskQuestion 拍板「三项一起修：盘面捏合/拖动 + 滑杆拖拽 + 跨相位点击泄漏」。规模 = 轻量单域（输入/相机控制器缺陷修复 + GDD 补述）。
+
+**交接包**：`production/specs/beads-camera-phase-gate/{spec,tasks,checklist}.md`；Base Commit `8585c59ff18c80800713f74bc31532714e81e89c`。
+
+**侦察结论**：`InputRouter.readFrame` 相位无关运行，控制器 `boardHeld` / `sliderHeld` / `releaseTap` 均不查 `playing` ⇒ PLAYING 中开始的触摸在相位切走后仍生效，违反 `input-control.md` 第 124 行「非 PLAYING 相位相机旁路」与 §2.3。三个表现：① 面板下相机继续缩放/平移；② 面板下滑杆继续改倍率；③ 盘面 pendingTap 跨相位原地抬手经 `_commitTap → handleTap` 按坐标命中面板按钮（探针实测全部面板按钮与 `PUZZLE_BAND` y 560–1120 重叠：暂停「继续」y 710–798、失败「重试」y 555–692 等），现实路径 = 倒计时归零瞬间按在盘面 ⇒ 抬手直接重开本关。补间跨相位直接跳到目标属 WXG-T-1148 既有口径，列 Out of Scope。
+
+**修法契约**：新增私有 `_cancelGesture()`（只清字段、零分配，⛔ 走 `endGesture` 以免转 gliding）；`boardHeld` 首条语句加相位门（先于 `!snap.isDown` 早退，覆盖抬手帧）；`sliderHeld` 非 PLAYING 清拖拽态；`releaseTap` 提交条件加 `playing` 防御腿。公开签名不变，不新增常量。
+
+**白名单**：`board-camera-controller.ts`、新增 `tests/camera-phase-gate.test.ts`、`input-control.md`（第 124 行补述 + 版本 v2.18 + 修订表一行；正文已引用 v2.17 = WXG-T-1151 但修订表未登记，顺带记一笔）、Cocos 镜像（仅 `framework:sync` 产出）。⛔ `tests/board-camera.test.ts`（与 WXG-T-1155 执行端隔离，避免同文件冲突）。
+
+**验收场景**：P1 捏合中切相位冻结 / P2 拖动中切相位冻结且不滑行 / P3 暂停面板「继续」点击泄漏 / P4 失败面板「重试」点击泄漏 / P5 滑杆拖拽中切相位冻结 / P6 取消后可正常恢复 / P7 非 PLAYING 新起触摸与 gliding 跨相位行为不变 / P8 全量回归；P1–P5 须先在 Base Commit 上见红（TDD）。
+
+**教训命中**：K-038、K-089、K-036、K-053、K-046（领号：工作树全局最大号 1155 ⇒ 1156）。
+
+**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口；收口时回填 WXG-T-1155 `spec.md §7 Q2` 处理栏。
+
