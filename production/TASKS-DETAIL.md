@@ -14740,5 +14740,31 @@ tick 18.1  引 3.5  空 16.4 ms
 - 激活 **0 条**
 - 归档 **0 条**
 
+---
+
+## WXG-T-1162
+
+**TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线、热路径零分配收口与金样零漂移交接包** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：🔄 **规划就绪/待施工（2026-12-03）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track B `TODO-UX-03`（第 242 行），按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+
+**只读侦察结论**：
+- 真实大盘：`games/beads/src/config/levels-data.ts` 已含 14 关 32×32（如 `L00016` 三叶草）及 1 关 48×48（`L00029` 鹿王），配合全满合成盘覆盖最坏负载。
+- 已达标零分配：`snapshot-projection.ts` 的 `emptyColorMask`/`trayActionableMask`（纯 32 位整型位运算）、`feedback-fx.ts` 的 32 槽飞行池（预分配、原地覆写）、`bead-render.ts` 的 Focus Dim Blit 调制（`tintBlitOpts` 复用 + `dimAlpha` 纯标量，默认帧零漂移）。
+- 检出 3 处 `games/beads/src/view/play-page.ts` 视图热路径热点（用户拍板一并收口并输出优化前后基线对照）：
+  - **H1**（`play-page.ts:1071`）：`drawGrid` filled 内层循环每格新建 `const draft = { ... }`（48×48 满盘每帧至多 2,304 对象字面量）；
+  - **H2**（`play-page.ts:1044`）：`drawGrid` filled 内层循环每格调 `flightIndexForBoard` 扫 32 槽（满池 48×48 达 73,728 次读/帧，含 `BOARD_TO_TRAY` 无效扫描）；
+  - **H3**（`play-page.ts:1485/1563/1602/1619`）：`drawTray` 槽循环内每槽新建选项字面量与 `FillPopEnvelope`。
+
+**用户拍板**：
+1. 范围：基准测量 + 收口 `play-page.ts` H1/H2/H3 热路径并输出优化前后对照（零指令漂移）。
+2. 载体：独立可复跑基准脚本（含 `--expose-gc` 堆增量与 `p50/p95 ms`）+ 常驻 Vitest 确定性守卫（不写墙钟毫秒阈值）+ QA 基线报告。
+
+**交接包**：`production/specs/beads-ux-03-render-perf-baseline/{spec,tasks,checklist}.md`；Base Commit `78c39be111b534222f29ab07a69f0b66cfb093b3`。
+
+**白名单**：新增 `tools/scripts/beads-ux03-bench.mjs`、`games/beads/tests/ux03-render-baseline.test.ts`、`production/qa/beads/ux03-large-board-perf-baseline.md`；修改 `games/beads/src/view/play-page.ts`、镜像 `games/beads/cocos/assets/scripts/game/view/play-page.ts`（仅 `framework:sync` 生成）、根 `package.json`（仅增 1 行 `"bench:beads:ux03"`）、`ctx/{index.json,BUDGET.md,hot-files.md}`（`ctx:build`）及本目录 `tasks.md` / `checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、两份金样/封箱夹具、`packages/framework/**`、`systems-index.md §3` 及工作区并发脏文件（`games/beads/package.json` 与两枚未跟踪 `.ts.meta`）。
+
+**教训命中**：K-051、K-089、K-144、K-183、K-193、K-241、K-243、K-046（工作树全局最大号 1161 ⇒ 1162）。
+
 
 
