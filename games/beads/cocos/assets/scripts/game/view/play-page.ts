@@ -1410,6 +1410,8 @@ function drawTray(
     let traySeenMask = 0;
     const dotOn = snap.trayActionableMask !== 0;
     const dotA = dotOn ? trayDotAlpha(snap.pulseClock, snap.reduceMotion) : 0;
+    // [WXG-T-1151 · T-Fix-02] 告警进度上提：微光点强化与面板描边共用同一包络量。
+    const alert = snap.trayFullAlertProgress;
     builder.beginContainer(TRAY_SCOPE_ID);
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         const slot = snap.traySlots[idx]!;
@@ -1625,12 +1627,24 @@ function drawTray(
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
         if (dotOn && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
+            const dotX = cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
+            const dotY = cy - TRAY_SLOT / 2 + TRAY_DOT_RADIUS_PX + 2;
+            // [WXG-T-1151 · T-Fix-02] 满槽告警强化：`alert > 0` 期按 0→1→0 包络放大半径 /
+            // 拉满 α / 叠绘同源 `TRAY_DOT_INK` 细外环（⛔ 不新增裸 hex）；`alert === 0` ⇒
+            // `boost = 0`，本块图元序列与旧版逐字节一致（金样默认帧零漂移）。
+            const boost = alert > 0 ? (snap.reduceMotion ? 1 : Math.sin(alert * Math.PI)) : 0;
             builder.circle(
-                cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2,
-                cy - TRAY_SLOT / 2 + TRAY_DOT_RADIUS_PX + 2,
-                TRAY_DOT_RADIUS_PX,
-                { fill: withAlpha(TRAY_DOT_INK, dotA) }, // [WXG-T-1146] 固定暖白，⛔ 不读随肤 token
+                dotX,
+                dotY,
+                TRAY_DOT_RADIUS_PX + 2 * boost,
+                { fill: withAlpha(TRAY_DOT_INK, boost > 0 ? TRAY_DOT_ALPHA_MAX : dotA) }, // [WXG-T-1146] 固定暖白，⛔ 不读随肤 token
             );
+            if (boost > 0) {
+                builder.circle(dotX, dotY, TRAY_DOT_RADIUS_PX + 4 + 2 * boost, {
+                    stroke: withAlpha(TRAY_DOT_INK, boost),
+                    lineWidth: 1,
+                });
+            }
         }
     }
     builder.endContainer(); // `[WXG-T-1096]` 与上方 beginContainer(TRAY_SCOPE_ID) 成对
@@ -1646,7 +1660,6 @@ function drawTray(
     // [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C/2A] 点击触发的呼吸告警叠加：`trayFullAlertProgress > 0`
     // 期在 BD-10 常态满槽呼吸上取 **0→1→0 单次包络**（`TRAY_FULL_ALERT_MS` 窗；reduceMotion ⇒ 恒 1，
     // 同 BD-10 减弱档判例）。`progress === 0` ⇒ 本块逐字回到旧描边（零新增图元 ⇒ 金样默认帧零漂移）。
-    const alert = snap.trayFullAlertProgress;
     if (snap.traySlots.length > 0 && (freeSlots === 0 || alert > 0)) {
         const base = freeSlots === 0 ? trayFullAlpha(snap.pulseClock, snap.reduceMotion) : 0;
         const pulse = alert > 0 ? (snap.reduceMotion ? 1 : Math.sin(alert * Math.PI)) : 0;

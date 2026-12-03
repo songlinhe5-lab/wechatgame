@@ -14473,6 +14473,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **前置修红**：HEAD 既有 18 红由 WXG-T-1152 批清零（金样按 `66b0a714` 锚重抓等）。
 - **新增测试**：`smart-cadence.test.ts` 21 例覆盖 spec §6 全 8 场景（正+负/边界）。
 - **验证**：beads 全量 `2001 passed / 0 failed / 7 skipped`；typecheck、`check:arch`、`check:frozen-values`、`framework:sync:check`、`cocos:check`、金样零漂移全绿。
+- **盲审返工（2026-12-03 · `f9c6b039` 判 FAIL 后）**：`T-Fix-01` = `_runSmartSelect` 补 `visibleBounds`（`_computeSmartBounds()` 经 `_layout` 折叠相机换算 `PUZZLE_BAND` 可视格范围，构造期 scratch 零分配；树③屏外残组不再误触发）+ `_applyPanelAction` 补 `'toggle-smart-auto-select'` 转发；`T-Fix-02` = `drawTray` 满槽告警期 `trayActionableMask` 微光点强化（`boost=sin(alert·π)` 放大半径/拉满 α/叠绘 `TRAY_DOT_INK` 细外环，`alert=0` 逐字节同旧）；`T-Fix-03` = 补 5 条边界/负向/渲染真断言（部分收纳告警链、光带让位门、屏外负例、切比雪夫最近 hint、强化图元+零新增）。返工后 beads 全量 `2006 passed / 0 failed / 7 skipped`，金样 13 例零漂移、夹具未动。
 
 **状态**：🔄 **已施工待盲审**，待 Neon（`wxgame-handoff-review`）对 `ca3815fa..HEAD` 全量盲审收口。
 

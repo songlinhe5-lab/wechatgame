@@ -58,7 +58,7 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -636,6 +636,11 @@ export class BeadsGame {
   private _smartRefCol = -1;
   /** 路径 B 的本次取回**新露空格底色位图**（bit = colorIdx；spec §3.4 黄金连招入参）。 */
   private _smartMask = 0;
+  /**
+   * `[WXG-T-1151 · T-Fix-01]` 决策树③可视窗格范围 scratch（spec §3.2-③ / §6-5）：
+   * 构造期一次性建好，调用时只改字段，⛔ 热路径零分配。
+   */
+  private readonly _smartBounds = { minRow: 0, maxRow: 0, minCol: 0, maxCol: 0 };
 
   constructor(options: BeadsGameOptions = {}) {
     this.tuning = options.tuning ?? DEFAULT_TUNING;
@@ -1737,6 +1742,23 @@ export class BeadsGame {
   }
 
   /**
+   * `[WXG-T-1151 · T-Fix-01]` 把当前可视设计矩形（x: `0..tuning.width`；
+   * y: `PUZZLE_BAND.yMin..yMax`）按 `hitGridCell` 同款无缝网格口径换算成格范围，
+   * 写入 `_smartBounds` scratch 返回（⛔ 零分配）。`_layout` 已折叠相机
+   * （left/top 含 pan、pitch 含 zoom，丁-3「布局即相机」），无需再读 zoom/offset。
+   * 整盘越出视口时夹后得到 `min > max` 空区间 ⇒ 树③天然不触发。
+   */
+  private _computeSmartBounds(): { minRow: number; maxRow: number; minCol: number; maxCol: number } {
+    const lay = this._layout;
+    const b = this._smartBounds;
+    b.minCol = Math.max(0, Math.floor((0 - lay.left) / lay.pitch));
+    b.maxCol = Math.min(lay.cols - 1, Math.floor((this.tuning.width - lay.left) / lay.pitch));
+    b.minRow = Math.max(0, Math.floor((lay.top - PUZZLE_BAND.yMax) / lay.pitch));
+    b.maxRow = Math.min(lay.rows - 1, Math.floor((lay.top - PUZZLE_BAND.yMin) / lay.pitch));
+    return b;
+  }
+
+  /**
    * 智能续选排空腿（`update` 每帧至多一次；到点即消费，无论成败）。
    * 执行门（spec §3.4）：倒计时归零 + `!fx.hasActiveFlights && !fx.isColorWaveActive
    * && phase==='playing' && !grid.isComplete() && settings.smartAutoSelect && assist!=='bot'
@@ -1765,9 +1787,10 @@ export class BeadsGame {
     // 玩家已 0 成本互斥换选（或同色残余锚仍在）⇒ 软预选让位，⛔ 不得抢锚。
     if (this._boardSelected !== null || this._tray.selectedSlot >= 0) return;
     // 提案 = 纯函数决策器（spec §3.2；Path B 严格连招，⛔ 不回落 Path A 树）。
+    // Path A 传可视窗格范围（T-Fix-01）：树③软提示仅在残组至少 1 颗落在视口内才触发。
     const proposal = path === 2
       ? decideSmartAutoSelectAfterRetrieve(this._tray, mask, color)
-      : decideSmartAutoSelectAfterPlace(this._grid, this._tray, refRow, refCol);
+      : decideSmartAutoSelectAfterPlace(this._grid, this._tray, refRow, refCol, this._computeSmartBounds());
     if (proposal === null) return; // 树④ 无确定下家 ⇒ 锚回 none（本已 none，零动作）
     if (proposal.kind === 'tray') this.selectTraySlot(proposal.slot, true);
     else this.selectBoardBead(proposal.row, proposal.col, true);
@@ -3221,6 +3244,7 @@ export class BeadsGame {
       case 'toggle-large-text':
       case 'toggle-vibrate':
       case 'toggle-ghost-symbol':
+      case 'toggle-smart-auto-select': // [WXG-T-1151 · T-Fix-01] 设置弹窗「智能续选」开关转发
       case 'cycle-bead-style':
       case 'cycle-bead-size':
       case 'cycle-skin':

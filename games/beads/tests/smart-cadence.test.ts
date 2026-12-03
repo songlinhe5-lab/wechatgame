@@ -138,6 +138,26 @@ describe('WXG-T-1151 · spec §6-3：2C 盘面存在同色空格 ⇒ 闪烁引�
     expect(game.snapshot.hintCol).toBe(0);
   });
 
+  it('边界：多同色空格 ⇒ hintRow/hintCol 指向切比雪夫最近空格（并列行主序）[T-Fix-03]', () => {
+    const h = mkHarness('wxgame.beads.test.sc3-2c-nearest');
+    const game = h.game;
+    fillBoardInPlace(game);
+    // 底色 2 空格三处（图案 123123 ⇒ 列 1/4 底色 2）：距锚 (3,3) 分别 3 / 1 / 1。
+    game.grid.setBead(0, 1, 4);
+    expect(game.retrieveBead(0, 1)).toBe(true); // 洞 (0,1) 底色 2，切比雪夫 3
+    game.grid.setBead(2, 4, 5);
+    expect(game.retrieveBead(2, 4)).toBe(true); // 洞 (2,4) 底色 2，切比雪夫 1（并列行主序胜）
+    game.grid.setBead(4, 4, 6);
+    expect(game.retrieveBead(4, 4)).toBe(true); // 洞 (4,4) 底色 2，切比雪夫 1（并列负）
+    game.grid.setBead(3, 3, 2); // 锚珠色 2（(3,3) 底色 1 ⇒ 错位孤立组）
+    const p33 = gridPoint(game, 3, 3);
+    game.tapDesign(p33.x, p33.y);
+    expect(game.boardSelected).not.toBeNull();
+    game.tapDesign(p33.x, p33.y); // 2C 引导腿
+    expect(game.snapshot.hintRow).toBe(2);
+    expect(game.snapshot.hintCol).toBe(4);
+  });
+
   it('边界：引导超时自动回 -1（DIRECT_FILL_FLASH_MS 到点自清）', () => {
     const h = mkHarness('wxgame.beads.test.sc3-2c-expire');
     const game = h.game;
@@ -198,6 +218,37 @@ describe('WXG-T-1151 · spec §6-4：满槽再点告警闭环（零 tray:stored 
     h.advance(0.6);
     expect(game.snapshot.trayFullAlertProgress).toBe(0);
   });
+
+  it('边界：部分收纳后再点 ⇒ 首击收 1 颗余 2 留锚、二击满槽告警零 tray:stored [T-Fix-03]', () => {
+    const h = mkHarness('wxgame.beads.test.sc4-partial');
+    const game = h.game;
+    fillBoardInPlace(game);
+    // 3 颗同色错位组（(0,0)(0,1)(0,2) 横连，珠色 4）；托盘只留 1 空槽。
+    game.grid.setBead(0, 0, 4);
+    game.grid.setBead(0, 1, 4);
+    game.grid.setBead(0, 2, 4);
+    for (let i = 0; i < game.tray.capacity - 1; i++) {
+      expect(game.giveTrayBead(1)).toBeGreaterThanOrEqual(0);
+    }
+    expect(game.tray.freeCount).toBe(1);
+    const p00 = gridPoint(game, 0, 0);
+    game.tapDesign(p00.x, p00.y);
+    expect(game.boardSelected).not.toBeNull();
+    h.emitted.length = 0;
+    game.tapDesign(p00.x, p00.y); // 2C 首击：0 空格 + 1 空槽 ⇒ 部分收纳
+    expect(h.count('tray:stored'), '首击收进 1 颗').toBe(1);
+    expect(game.boardSelected, '余 2 颗仍留锚').not.toBeNull();
+    expect(game.tray.freeCount).toBe(0);
+    h.emitted.length = 0;
+    const anchor = game.boardSelected!;
+    const pHead = gridPoint(game, anchor.row, anchor.col);
+    game.tapDesign(pHead.x, pHead.y); // 二击（新头珠）：满槽 ⇒ 告警腿
+    expect(h.count('tray:full'), '二击恰 1 次 tray:full').toBe(1);
+    expect(h.count('tray:stored'), '告警腿零入槽').toBe(0);
+    h.advance(0.05);
+    expect(game.snapshot.trayFullAlertProgress).toBeGreaterThan(0);
+    expect(game.boardSelected).not.toBeNull(); // 锚保留可续点
+  });
 });
 
 describe('WXG-T-1151 · spec §6-5：DEC-2 Path A 四级决策树', () => {
@@ -257,6 +308,46 @@ describe('WXG-T-1151 · spec §6-5：DEC-2 Path A 四级决策树', () => {
     expect(game.boardSelected).not.toBeNull();
     expect(game.boardSelected!.row).toBe(0);
     expect(game.boardSelected!.col).toBe(0);
+  });
+
+  it('树③ 负例：唯一残组完全在视口外 ⇒ 不软选（visibleBounds 门）[T-Fix-03]', () => {
+    const h = mkHarness('wxgame.beads.test.sc5-a3-offscreen');
+    const game = h.game;
+    fillBoardInPlace(game);
+    game.grid.setBead(1, 1, 4);
+    expect(game.retrieveBead(1, 1)).toBe(true); // 洞 (1,1) 底色 2
+    game.tray.clearSlots([0]); // 清走取回的 4 色珠 ⇒ 托盘全空
+    game.grid.setBead(0, 0, 5); // 全盘唯一错位组在第 0 行
+    const slot = game.giveTrayBead(2);
+    expect(game.selectTraySlot(slot)).toBe(true);
+    const pHole = gridPoint(game, 1, 1);
+    game.tapDesign(pHole.x, pHole.y); // 落 2 色清锚 ⇒ 挂起 Path A（树③ 候选 = (0,0)）
+    expect(game.tray.selectedSlot).toBe(-1);
+    // 相机下移视口（恒等档 6×5 盘 top=919 ⇒ offsetY=+300 把行 0 珠心推到 1204 > 带上沿 1120，
+    // 行 3–4 仍可见满足「至少 4 格」语义）；读写私有相机 + 重算布局 = pinIdentityCamera 先例。
+    const cam = (game as unknown as { _board: { camera: { offsetY: number } } })._board.camera;
+    cam.offsetY = 300;
+    (game as unknown as { _recomputeLayout(): void })._recomputeLayout();
+    h.advance(1.5);
+    expect(game.boardSelected, '残组全在屏外 ⇒ 树③ 软提示不得触发').toBeNull();
+    expect(game.tray.selectedSlot).toBe(-1);
+  });
+
+  it('让位门：colorWave 激活期推进 180ms+ 不软选，光带结束后放行 [T-Fix-03]', () => {
+    const h = mkHarness('wxgame.beads.test.sc5-wave-gate');
+    const game = h.game;
+    const { slotPlace } = fixtureA1(game);
+    expect(game.selectTraySlot(slotPlace)).toBe(true);
+    const pHole = gridPoint(game, 0, 0);
+    game.tapDesign(pHole.x, pHole.y); // 落 1 色 ⇒ 色 1 全盘齐备起光带（pulse 档 800ms）+ 挂起 Path A
+    const wantSlot = game.snapshot.traySlots.findIndex((s) => s.state !== 'free' && s.colorIdx === 2);
+    expect(wantSlot).toBeGreaterThanOrEqual(0);
+    h.advance(0.4); // 180ms 到点 + 飞行已收尾，但光带（≈1.0s 窗）在播 ⇒ 让位保持挂起
+    expect(game.snapshot.colorWaveProgress > 0, '光带在播').toBe(true);
+    expect(game.tray.selectedSlot, '光带期 ⛔ 不得闪切抢焦点').toBe(-1);
+    expect(game.boardSelected).toBeNull();
+    h.advance(1.2); // 光带收尾 ⇒ 重试腿放行
+    expect(game.tray.selectedSlot).toBe(wantSlot);
   });
 
   it('负例：树④ 无确定下家 ⇒ 保持 none（托盘非空但交集空 + 多组错位）', () => {

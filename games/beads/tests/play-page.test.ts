@@ -21,6 +21,7 @@ import {
     POWERUP_TYPES,
     TRAY_BASE_SLOTS,
     TRAY_BAND,
+    TRAY_DOT_RADIUS_PX,
     expandButtonLayout,
     powerupCardRects,
     trayLayout,
@@ -278,5 +279,46 @@ describe('UI-41 · PlayPage', () => {
             '托盘内阴影须与面板同层',
         ).toBe(0);
         expect(cmds.filter((c) => c.kind === 'clip').length, '⛔ 不靠裁剪盘面').toBe(0);
+    });
+
+    it('[WXG-T-1151 · T-Fix-02] 满槽告警强化组首槽微光点：progress>0 放大+外环，progress=0 零新增图元', () => {
+        const h = harness();
+        const game = h.game;
+        expect(game.giveTrayBead(1), '托盘须有空槽').toBeGreaterThanOrEqual(0); // 组首槽持色 1
+        const mask = 1 << 1;
+        const DOT_INK = 'rgba(255,246,232,'; // TRAY_DOT_INK = #FFF6E8（⛔ 不新增裸 hex，同源色）
+        const draw = (progress: number) =>
+            modelOf((b) =>
+                drawPlayPage(
+                    b,
+                    { ...game.snapshot, trayActionableMask: mask, trayFullAlertProgress: progress },
+                    DEFAULT_PALETTE,
+                    DEMO_BEAD_INKS,
+                    true,
+                ),
+            );
+        type Circle = Extract<RenderModel['commands'][number], { kind: 'circle' }>;
+        const dots = (m: RenderModel) =>
+            m.commands.filter(
+                (c): c is Circle => c.kind === 'circle' && typeof c.fill === 'string' && c.fill.startsWith(DOT_INK),
+            );
+        const rings = (m: RenderModel) =>
+            m.commands.filter(
+                (c): c is Circle => c.kind === 'circle' && typeof c.stroke === 'string' && c.stroke.startsWith(DOT_INK),
+            );
+        const calm = draw(0);
+        const alert = draw(0.5); // boost = sin(0.5π) = 1（非 reduceMotion 档）
+        // progress = 0 ⇒ 微光点仅原尺寸单枚，⛔ 无放大、无外环（零新增图元 ⇒ 金样默认帧零漂移）
+        expect(dots(calm), '常态恰一枚微光点').toHaveLength(1);
+        expect(dots(calm)[0]!.r).toBe(TRAY_DOT_RADIUS_PX);
+        expect(rings(calm), '⛔ progress=0 不得出现强化外环').toHaveLength(0);
+        // progress > 0 ⇒ 半径放大 + α 拉满（TRAY_DOT_ALPHA_MAX=0.95）+ 叠绘同源细外环
+        expect(dots(alert)).toHaveLength(1);
+        expect(dots(alert)[0]!.r, '告警期微光点放大').toBe(TRAY_DOT_RADIUS_PX + 2);
+        expect(dots(alert)[0]!.fill).toBe(`${DOT_INK}0.95)`);
+        expect(rings(alert), '告警期恰一枚细外环').toHaveLength(1);
+        expect(rings(alert)[0]!.r).toBe(TRAY_DOT_RADIUS_PX + 6);
+        expect(rings(alert)[0]!.stroke).toBe(`${DOT_INK}1)`);
+        expect(alert.commands.length - calm.commands.length, '强化腿 = 外环 + 面板告警描边恰两枚').toBe(2);
     });
 });
