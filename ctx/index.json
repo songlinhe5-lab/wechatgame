@@ -112864,6 +112864,110 @@
       ]
     },
     {
+      "path": "production/qa/beads/ux03-large-board-perf-baseline.md",
+      "tokens": 1881,
+      "lines": 69,
+      "sha256": "0b5ab4583151a0d784e454c68d3da575f51b6e0b94f2cc35676b08b877ef614f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线与热路径收口对照报告",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 70,
+          "tokens": 1855,
+          "summary": "Task ID：WXG-T-1162 ｜ Spec：production/specs/beads-ux-03-rende",
+          "keywords": [
+            "TODO",
+            "Task",
+            "WXG",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 实验环境（K-193 可复现取证）",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 18,
+          "tokens": 243,
+          "summary": "Node v22.23.5（--expose-gc --experimental-transform-types --i",
+          "keywords": [
+            "Node",
+            "v22",
+            "expose",
+            "experimental",
+            "transform",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§2 优化前 vs 优化后对照（视图层）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 51,
+          "tokens": 811,
+          "summary": "命令分项 total/blit/rect/circle/dimmedBlit 在全部 20 组（4 盘面 × 5 通道）",
+          "keywords": [
+            "total",
+            "blit",
+            "rect",
+            "circle",
+            "dimmedBlit",
+            "优化前"
+          ]
+        },
+        {
+          "anchor": "§3 三层「零 GC」结论（spec §3.2）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 59,
+          "tokens": 348,
+          "summary": "1. 逻辑/快照层：FeedbackFx 9 条飞行定长数组 + projectSnapshot 的 cells/tra",
+          "keywords": [
+            "§3.2",
+            "spec",
+            "FeedbackFx",
+            "projectSnapshot",
+            "cells",
+            "tra"
+          ]
+        },
+        {
+          "anchor": "§4 零漂移取证",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 66,
+          "tokens": 237,
+          "summary": "ui-golden.test.ts 13 态金样（夹具 wxg-t-298-ui-golden.json 未重抓、未改）",
+          "keywords": [
+            "golden",
+            "test",
+            "wxg",
+            "json",
+            "零漂移取证"
+          ]
+        },
+        {
+          "anchor": "§5 与 TODO-UX-04 的分工界线",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 70,
+          "tokens": 96,
+          "summary": "本报告为纯 Node 逻辑/视图建模层基线（浏览器 harness 同构，不含 GPU 上屏）。真机（iOS/Andro",
+          "keywords": [
+            "TODO",
+            "Node",
+            "harness",
+            "GPU",
+            "iOS",
+            "Andro"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/qa/beads/wxg-t-228-tint-criteria.md",
       "tokens": 16868,
       "lines": 444,
@@ -122751,9 +122855,9 @@
     },
     {
       "path": "production/specs/beads-ux-03-render-perf-baseline/checklist.md",
-      "tokens": 881,
+      "tokens": 878,
       "lines": 34,
-      "sha256": "7326de7040b619ecb7f19e10e7d0d4fb60251f475556c56e39391bd53aff71b5",
+      "sha256": "63fe646bdb72d146a2f09930f4542c9b7b59de8130e834fe7f84a8283efbe71b",
       "tier": "normal",
       "sections": [
         {
@@ -122761,7 +122865,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 847,
+          "tokens": 844,
           "summary": "关联：production/specs/beads-ux-03-render-perf-baseline/spec.md",
           "keywords": [
             "Checklist",
@@ -122778,7 +122882,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 149,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰并发脏文件 games/beads",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰并发脏文件 games/beads",
           "keywords": [
             "§4",
             "spec",
@@ -122793,7 +122897,7 @@
           "startLine": 10,
           "endLine": 15,
           "tokens": 123,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -122808,8 +122912,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 25,
-          "tokens": 272,
-          "summary": "[ ] games/beads/tests/ux03-render-baseline.test.ts 覆盖 spec.m",
+          "tokens": 269,
+          "summary": "[x] games/beads/tests/ux03-render-baseline.test.ts 覆盖 spec.m",
           "keywords": [
             "games",
             "beads",
@@ -122825,7 +122929,7 @@
           "startLine": 26,
           "endLine": 29,
           "tokens": 84,
-          "summary": "[ ] 已执行 pnpm run framework:sync 同步 games/beads/cocos/assets/",
+          "summary": "[x] 已执行 pnpm run framework:sync 同步 games/beads/cocos/assets/",
           "keywords": [
             "pnpm",
             "run",
@@ -123175,7 +123279,7 @@
       "path": "production/specs/beads-ux-03-render-perf-baseline/tasks.md",
       "tokens": 2254,
       "lines": 73,
-      "sha256": "a04848f71813c4b01288b88a7c5fc7a7d082a515b8ec7c60fbfb7467cb3d327d",
+      "sha256": "c29606ef69cabc5b152f9496b42f3b8a6202b052d1fb5e41b7fb6a29e5c504a5",
       "tier": "normal",
       "sections": [
         {

@@ -46,8 +46,8 @@
       - ⛔ 禁止在 Vitest 断言中写死墙钟毫秒阈值（防止 CI 机器波动假红）；禁止使用 `Math.random()`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts`
 
-- [ ] Task 4: 采集「优化后」基线数据、落盘 QA 对照报告并过全量门禁
-  - [ ] SubTask 4.1: 重跑 `pnpm run bench:beads:ux03 -- --warmup=30 --frames=120`，撰写 `production/qa/beads/ux03-large-board-perf-baseline.md`
+- [x] Task 4: 采集「优化后」基线数据、落盘 QA 对照报告并过全量门禁
+  - [x] SubTask 4.1: 重跑 `pnpm run bench:beads:ux03 -- --warmup=30 --frames=120`，撰写 `production/qa/beads/ux03-large-board-perf-baseline.md`
     - **目标文件**：`production/qa/beads/ux03-large-board-perf-baseline.md`
     - **具体改法**：
       - 记清实验环境（Node 版本、OS/CPU、Base Commit `78c39be1` vs 优化后状态、复跑命令与参数）；
@@ -55,7 +55,7 @@
       - 说明框架 `RenderModelBuilder` 分配边界与三层零 GC 结论、封箱 S3 + UI 金样 13 态零漂移取证，以及与 `TODO-UX-04` 真机压测的分工界线；
       - 控制文件体积远低于 8,000 tokens（B 门硬上限，零豁免）。
     - **验证命令**：`pnpm run ctx:build && pnpm run ctx:check`
-  - [ ] SubTask 4.2: 全量自验与收尾核对
+  - [x] SubTask 4.2: 全量自验与收尾核对
     - **目标文件**：`production/specs/beads-ux-03-render-perf-baseline/checklist.md`
     - **具体改法**：依次运行 `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values`、`pnpm run framework:sync:check`、`pnpm run cocos:check`、`pnpm --filter @wxgame/beads exec vitest run` 与 `pnpm run verify`，勾选 `checklist.md` 并核对 `git status` 白名单干净（未误加并发脏文件）。
     - **验证命令**：`pnpm run verify`
