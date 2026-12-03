@@ -23,7 +23,7 @@ games/<game>/
   tests/       vitest（纯 Node）
   cocos/       仅 Bootstrap 壳
 docs/architecture/   主架构 · ADR · 控制清单
-production/qa|release|epics|sprints/
+production/qa|release|epics|sprints|specs/   # specs/ = 跨 IDE 交接包（_template + <feature>）
 dev/harness/         浏览器验证器
 # 顶层 design/proposals 已废弃并入 games/<game>/design/art/proposals；QA 取证按批次留在 production/qa（K-125），不属设计稿
 my-skills/           Agent Skills 正本 + INDEX.md

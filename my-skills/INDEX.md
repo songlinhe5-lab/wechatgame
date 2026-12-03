@@ -3,12 +3,15 @@
 > 本文件是 `my-skills/` 全家族的统一约定（人读 + 编排者读）。
 > 各 IDE 只扫描含 `SKILL.md` 的子目录，本文件不参与自动触发。
 
-## 1. 清单（现役 49 个挂四 IDE 链接；存档 1 个仅本目录留档）
+## 1. 清单（现役 56 个挂五 IDE 与 Antigravity 链接；存档 1 个仅本目录留档）
 
 | 层级 | skill | 职责 |
 |---|---|---|
 | 说明 | — | **云端 AI 能力的 key/端点与实测值不在 skill 里复述**（两处漂移风险）：唯一事实单 = `games/beads/design/ai-workflows/backend-token-plan.md`；标定证据 = `production/qa/decision-model-calibration-20261031.md` |
 | 编排 | `wxgame-orchestration` | 九阶段（0–8）流水线、spawn 模板（八要素，含必读 skill 路径）、成员→skill 路由表、PASS/CONCERNS/FAIL 与 G1–G4 挂钩、**§定期联审（工作室级节奏与汇总裁决，WXG-T-456）** |
+| 编排·交接 | `wxgame-handoff-plan` | 跨 IDE 规划端（Antigravity / Neon）：只读侦察、领号防撞、`Base Commit` 锁定、落盘 `production/specs/<feature>/` 三件套（与 `wxgame-orchestration` 及 `TASKS.md` 分级联动） |
+| 编排·交接 | `wxgame-handoff-exec` | 跨 IDE 执行端（Trae / Qoder / Cursor / CodeBuddy / WorkBuddy）：严守 `spec.md §4` 白名单与 L1–L5 红线、优先清 `T-Fix-*`、跑定向单测与 `verify`、回报工具调用清单 |
+| 编排·交接 | `wxgame-handoff-review` | 跨 IDE 独立盲审端（Antigravity / Neon）：审 `Base Commit..HEAD` + 工作树全量改动、硬核白名单、跑 `verify`、零信任审计、出报告并自动追加 `T-Fix-*` 返工单 |
 | 域·策划 | `wxgame-gdd-writer` | 一页纸概念 → systems-index（冻结常量）→ 八节 GDD → 十查评审；**§5 数值平衡核对**（CCGS `balance-check` 吸收，WXG-T-175；其 ① 漂移比对已改由 `check:frozen-values` 机械守，WXG-T-456） |
 | 域·策划 | `wxgame-gdd-review` | **定期 GDD 漂移审计（只读）**：§3 冻结常量 ↔ 代码 tuning ↔ 各分册三方比对；出漂移表 + PASS/CONCERNS/FAIL，不改文档与代码（WXG-T-434）。数值层已由 `check:frozen-values` 机械守 ⇒ 人只补门看不见的（SKIP 清单 + 魔法数字/范围蔓延） |
 | 域·策划 | `wxgame-ux-spec` | Screen Flow、ASCII 线框、状态×输入矩阵、动效毫秒表、微信首 10 秒留存 |
@@ -145,6 +148,7 @@ wxgame-orchestration（流程与裁决）
 | QA 产物 | `production/qa/` |
 | 发布产物 | `production/release/` |
 | Epic/冲刺 | `production/epics/` · `production/sprints/` |
+| 跨 IDE 交接包 | `production/specs/<feature>/`（模板 `_template/`） |
 | skill 正本 | `my-skills/<name>/`（五 IDE 目录均为相对符号链接，含 Trae，均入库） |
 | SubAgent 正本 | `my-agents/<name>.md`（五 IDE `.*/agents/` 相对符号链接；见 `my-agents/INDEX.md`） |
 | 项目常驻记忆 | 根目录 `AGENTS.md`（四 IDE alwaysApply 指针见该文件文首） |

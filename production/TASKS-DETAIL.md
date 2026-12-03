@@ -14436,3 +14436,18 @@ tick 18.1  引 3.5  空 16.4 ms
 **文档**：`games/beads/design/gdd/systems-index.md §3.16`、`systems-index-changelog.md v2.09`；Cocos 镜像 7 件同步。
 
 **未做**：真机 `BlitLayerUI` 层序复验；FLOW-05 / FLOW-06 / AV-01 不在本单范围。
+
+
+---
+
+## WXG-T-1150
+
+**承用户令**：「规划类似 Orchestrator 能力（Neon 规划需求、拆任务落文档、别的 IDE 执行完回来让 Neon review）」，并拍板 **1B（中性目录 `production/specs/`）+ 2B（全 IDE 共享进 `my-skills/`）+ 3A（与 `TASKS.md` 及 `wxgame-orchestration` 分级联动）**。原拟任务号 `WXG-T-1147` 因并发提交 `f7506fb8`（及后续 1148/1149）已占用，按 K-046 改判为 **`WXG-T-1150`**。
+
+**落盘产物**：
+1. **中性交接区与模板**：`production/specs/README.md` 与 `production/specs/_template/{spec,tasks,checklist}.md`（含 `Base Commit` 锚点、`§3` 接口数值契约、`§4` 硬白名单、`§5 Out of Scope`、`§6` 边界验收、执行端启动指令、`## Review Fix Queue` 返工队列及 L1–L5 核对表；`.trae/specs/` 保留历史归档不动）。
+2. **共享三件套 Skill 正本**：`my-skills/wxgame-handoff-plan/SKILL.md`（Neon 规划拆单 + `wxgame-orchestration` 分级联动 + 领号防撞）、`my-skills/wxgame-handoff-exec/SKILL.md`（执行端白名单与红线约束 + 优先清 `T-Fix-*` + 工具调用清单）、`my-skills/wxgame-handoff-review/SKILL.md`（`Base Commit..HEAD` + 工作树全量盲审、`verify` 门禁、P0/P1 自动追加 `T-Fix-*`）。
+3. **跨 IDE 软链**：五 IDE（`.cursor` / `.codebuddy` / `.workbuddy` / `.qoder` / `.trae`）`skills/` 补齐 3 个相对软链 `../../my-skills/wxgame-handoff-*`；Antigravity `.agents/skills/` 新建并挂入上述 3 件 + `wxgame-orchestration` 共 4 条软链。
+4. **索引与台账**：`my-skills/INDEX.md`（`§1` 现役计数更新为 56 + `§4` 路径表）、`ctx/ROUTES.md:144`（同步 `INDEX.md §1` 锚点）、`docs/agent/repo-layout.md`（补 `specs/`）、`production/TASKS.md` 与本详情小节成对登记 `WXG-T-1150`。
+
+**验证与环境状态**：`node tools/scripts/check-ide-links.mjs` 通过（`agents=7 skills=56`）；`node tools/scripts/check-tasks.mjs` 通过；`games/beads/package.json` 既有合并冲突按用户裁定保留 `1.0.163` 并隔离在本单提交之外。

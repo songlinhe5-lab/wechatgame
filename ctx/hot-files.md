@@ -25,17 +25,17 @@
 
 §wechatgame 项目长期笔记=1+86 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+24 · §常用脚本=37+11 · §SubAgent=48+4 · §Rules=52+4 · §Hooks=56+7 · §Headless / CI=63+8 · §已知限制=71+16
 
-## `production/TASKS.md` — 449 行 / 139389 tok / 实测读 4 次
+## `production/TASKS.md` — 450 行 / 139612 tok / 实测读 4 次
 
-§WXG 任务台账（SSOT）=1+450 · §待排（backlog，无号，立项时领取…=420+31
+§WXG 任务台账（SSOT）=1+451 · §待排（backlog，无号，立项时领取…=421+31
 
 ## `production/qa/beads/test-cases.md` — 67 行 / 3997 tok / 实测读 15 次
 
 §《拼豆填色消除》(beads) 测试用…=1+68 · §分片索引（WXG-T-225 · 13…=19+25 · §锚点迁移表（旧锚点 → 新文件；只到 …=44+18 · §引用与追加规则=62+7
 
-## `my-skills/INDEX.md` — 163 行 / 5241 tok / 实测读 61 次
+## `my-skills/INDEX.md` — 167 行 / 5481 tok / 实测读 61 次
 
-§wxgame skill 家族 IND…=1+164 · §1 清单（现役 49 个挂四 IDE …=6+37 · §1b. 外来通用·AI 编程工作流（2…=43+69 · §2 默认管线顺序与何时不走全 SOP=112+8 · §3 Skill 优先级（冲突时高者胜）=120+19 · §4 路径约定=139+14 · §5 冲突裁决链=153+7 · §6 Provenance 说明=160+5
+§wxgame skill 家族 IND…=1+168 · §1 清单（现役 56 个挂五 IDE …=6+40 · §1b. 外来通用·AI 编程工作流（2…=46+69 · §2 默认管线顺序与何时不走全 SOP=115+8 · §3 Skill 优先级（冲突时高者胜）=123+19 · §4 路径约定=142+15 · §5 冲突裁决链=157+7 · §6 Provenance 说明=164+5
 > 本表只列 8 / 10 节：其余 2 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `my-skills/wxgame-orchestration/SKILL.md` — 127 行 / 2730 tok / 实测读 35 次
@@ -67,7 +67,7 @@
 §Cursor Hooks 与跨 IDE…=1+146 · §1 分层：谁拦什么=6+24 · §2 启用 Git hooks（每人 /…=30+21 · §3 `check:links` 查什么=51+28 · §4 Cursor Hooks 实践清单=79+19 · §5 与 `verify` 的关系=98+9 · §6 失败怎么修=107+14 · §7 装置自指：pre-commit 的…=121+26
 > 本表只列 8 / 10 节：其余 2 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
-## `docs/agent/repo-layout.md` — 36 行 / 606 tok
+## `docs/agent/repo-layout.md` — 36 行 / 624 tok
 
 §仓库目录与产物落位（docs/agen…=1+37 · §目录与产物落位=6+32
 
@@ -117,10 +117,10 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+96 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+86
 
-## `production/TASKS-DETAIL.md` — 14438 行 / 471108 tok
+## `production/TASKS-DETAIL.md` — 14453 行 / 471710 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+14439 · §WXG-T-1137=14240+14 · §WXG-T-1138=14254+29 · §WXG-T-1140=14283+20 · §WXG-T-1141=14303+20 · §WXG-T-1142=14323+10 · §WXG-T-1143=14333+12 · §WXG-T-1144=14345+12 · §WXG-T-1145=14357+12 · §WXG-T-1146=14369+14 · §WXG-T-1147=14383+14 · §WXG-T-1148=14397+27 · §WXG-T-1149=14424+16
-> 本表只列 13 / 1391 节：其余 1378 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
+§WXG 任务台账 · 详情（标题制正文…=1+14454 · §WXG-T-1138=14254+29 · §WXG-T-1140=14283+20 · §WXG-T-1141=14303+20 · §WXG-T-1142=14323+10 · §WXG-T-1143=14333+12 · §WXG-T-1144=14345+12 · §WXG-T-1145=14357+12 · §WXG-T-1146=14369+14 · §WXG-T-1147=14383+14 · §WXG-T-1148=14397+27 · §WXG-T-1149=14424+19 · §WXG-T-1150=14443+12
+> 本表只列 13 / 1392 节：其余 1379 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次
 
@@ -156,4 +156,4 @@
 §GDD · S3 拼图网格与填色（Be…=1+151 · §1 目标=10+4 · §2 机制=14+54 · §3 输入=68+9 · §4 输出与反馈=77+11 · §5 数值=88+4 · §6 边界条件=92+20 · §7 依赖=112+6 · §8 验收标准（可测试硬判据，QA 直接…=118+15 · §9 变更记录=133+19
 > 本表只列 10 / 14 节：其余 4 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
-> 另有 284 个文件既未被 `ctx/ROUTES.md` 引用、也未命中热度/体积门槛，与路由读取无关，故不逐条列出（需要时查 `ctx/index.json`）。
+> 另有 295 个文件既未被 `ctx/ROUTES.md` 引用、也未命中热度/体积门槛，与路由读取无关，故不逐条列出（需要时查 `ctx/index.json`）。
