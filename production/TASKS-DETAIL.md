@@ -14658,3 +14658,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **沉淀统计**：`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
+## WXG-T-1159
+
+**相机惯性贴边停滑与补间中途全景记忆修复（UX-02 Q1/Q2）**
+
+**触发（用户原话）**：承 WXG-T-1157（TODO-UX-02）侦察裁定（Q1、Q2 均算 bug 另开修复单），用户指示「这两张修复单，可以按同样流程规划」；规模 = 轻量单域（输入/相机控制器缺陷修复 + GDD 补述），不拉九阶段。
+
+**用户前置拍板（2026-12-03）**：
+- **排单**：合并为 1 张交接包（`WXG-T-1159`），同文件一次改完、一轮同步与盲审，测试分 Q1 / Q2 两组隔离。
+- **Q1 边界规则**：按轴检测 `applyPan` 后是否被 `clampCamera` 截断（`|cam.offset - (o + d)| > 1e-6`），撞墙当帧清零该轴速度，残余速度 `< CAMERA_GLIDE_V_STOP` 当帧转 `'idle'`；仅在实际偏移变化时调 `_changed()`。一并覆盖单轴撞边、已贴边再快甩、斜向贴单边（消除虚高幽灵速度）、窄盘无余量轴。
+- **Q2 视觉与范围**：进入全景（`_panoramaMode === 1`）时，若 `_focusActive && (_tweenKind === 'focus' || _tweenKind === 'target')`，记忆写入经 `clampCamera` 夹取后的 `_focusTo` 目标位（同步补齐 `centerOffscreenTarget` 写入 `_focusTo` 前的零分配 `clampCamera`），**不**调 `_snapFocus()`，全景补间从当前 `_cam` 平滑缩回 fit（零瞬跳）。`_panoramaMode === 2` 返回分支不动（保护 M5）。
+
+**交接包**：`production/specs/beads-camera-glide-panorama-fixes/{spec,tasks,checklist}.md`；Base Commit `c69ac3c942dc70ea64aa9c7f8e40e98ed1f3df08`。
+
+**白名单**：新增 `games/beads/tests/camera-glide-panorama-fixes.test.ts`；修改 `board-camera-controller.ts`（3 处）+ `framework:sync` 产出的 Cocos 镜像 + `input-control.md`（v2.19）+ 本目录 tasks/checklist。⛔ 改既有测试、其他源码、`.scene/.prefab/.meta`、`systems-index.md §3`；⛔ 顺手修门禁存量/环境红；⛔ add 工作区并发未提交项。
+
+**教训命中**：K-038、K-089、K-036、K-053、K-046（工作树全局最大号 1158 ⇒ 1159）、K-085。
+
+**状态**：🔄 规划就绪，待派执行端（`wxgame-handoff-exec`），完工后由 `wxgame-handoff-review` 盲审收口。
+
+
