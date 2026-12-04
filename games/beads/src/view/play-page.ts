@@ -249,6 +249,17 @@ const ironStarPts: number[] = new Array(16).fill(0);
 const ironBandRect: number[] = new Array(8).fill(0);
 const ironBandMid: number[] = new Array(20).fill(0);
 const ironBandOut: number[] = new Array(20).fill(0);
+// [WXG-T-1164 · T-Fix-03] 烫熨包络 scratch（模块级复用，⛔ 不进 drawGrid 每帧新建；
+// `ironFinaleEnvelope` 无条件覆写全 7 字段 ⇒ 静态帧亦无跨帧粘连）。
+const ironStateScratch: IronFinaleState = {
+    active: false,
+    stage: 0,
+    elapsedMs: 0,
+    sweepProgress: 0,
+    paperAlpha: 0,
+    liftScale: 1,
+    sparkleProgress: 0,
+};
 
 /** 半平面 `x − y ≥ c`（`ge = false` 取 `≤`）裁剪凸多边形，写 `out` 返回顶点数（Sutherland–Hodgman）。 */
 function clipXmY(src: number[], n: number, out: number[], c: number, ge: boolean): number {
@@ -863,16 +874,10 @@ function drawGrid(
     // **静态默认门**：`waveProgress === 0 && !ironFused` ⇒ `ironOn = false` ⇒ 下游全走原分支，
     // 命令流逐字节不变（封箱 / 金样红线 S4-3）。
     const ironOn = snap.waveProgress > 0 || snap.ironFused;
-    const ironState: IronFinaleState = {
-        active: false,
-        stage: 0,
-        elapsedMs: 0,
-        sweepProgress: 0,
-        paperAlpha: 0,
-        liftScale: 1,
-        sparkleProgress: 0,
-    };
-    if (snap.waveProgress > 0) ironFinaleEnvelope(snap.waveProgress, snap.reduceMotion, ironState);
+    const ironState = ironStateScratch;
+    // 无条件调用（[T-Fix-03]）：`waveProgress ≤ 0` 分支由包络自身把全字段归零，
+    // 与模块级 scratch 组合 ⇒ 静态帧零分配且无跨帧残值。
+    ironFinaleEnvelope(snap.waveProgress, snap.reduceMotion, ironState);
     const boardScale = ironState.active ? ironState.liftScale : 1;
     const boardW = snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
     const boardH = snap.gridPitch * (snap.gridRows - 1) + snap.gridCell;
@@ -1419,7 +1424,8 @@ function drawGrid(
             radius: 0,
         });
         if (!snap.reduceMotion && ironState.stage === 2) {
-            // 锋线带心沿 `u = x − y` 轴从左下扫到右上（带宽复用 G3 核心档 `SWEEP_WIDTHS[0]`，
+            // 锋线带心沿 `u = x − y` 轴从 `uMin`（左上）扫到 `uMax`（右下）（Y-up 下
+            // `min(x − y)` 在左上、`max(x − y)` 在右下；带宽复用 G3 核心档 `SWEEP_WIDTHS[0]`，
             // ⛔ 不新造宽度常量）；矩形 × 带域两刀 Sutherland–Hodgman 裁剪 ⇒ 零越界。
             const bandW = SWEEP_WIDTHS[0];
             const uMin = boardX0 - (boardY0 + boardH);

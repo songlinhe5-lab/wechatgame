@@ -13,13 +13,24 @@
  */
 import { afterEach, describe, expect, it } from 'vitest';
 import {
+    AudioScheduler,
+    EventBus,
+    InputManager,
     Navigator,
+    NullAssetProvider,
+    NullAudioBackend,
     RenderModelBuilder,
+    Viewport,
+    createRng,
     polygonVertices,
     type DrawCommand,
+    type EventMap,
+    type GameServices,
     type RectCommand,
     type RenderModel,
 } from '@wxgame/framework';
+import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
+import { createBeadsShell } from '../src/game/beads-shell.js';
 import {
     AUDIO_CLIP_CLEAR,
     AUDIO_CLIP_DISSOLVE,
@@ -29,6 +40,8 @@ import {
     CLEAR_PANEL_DELAY_MS,
     COLOR_WAVE_MS,
     COLOR_WAVE_SWEEP_MS,
+    DESIGN_H,
+    DESIGN_W,
     FLIGHT_TRAY_TO_BOARD_MS,
     IRON_CELL_FUSE_MS,
     IRON_FINALE_MS,
@@ -36,10 +49,13 @@ import {
     IRON_PAPER_BASE_ALPHA,
     IRON_PAPER_EDGE_ALPHA,
     IRON_REDUCE_MOTION_MS,
+    IRON_SKIP_UNLOCK_MS,
     IRON_SPARKLE_COUNT,
     IRON_STAGE1_MS,
     IRON_STAGE2_END_MS,
     IRON_STAGE2_START_MS,
+    PANEL_SCRIM_ALPHA,
+    PANEL_SCRIM_RGB,
     TILE_BLEED,
     WAVE_MS,
 } from '../src/config/tuning.js';
@@ -405,6 +421,18 @@ describe('S1 tint-blit 臂 · 融合格切 holeless mask（双臂一致）', () 
     // 差分判据：融合 ⇒ 盘面珠整批从 holed 切到 holeless（托盘小珠两态恒定，不参与差分）。
     expect(fusedHoleless - plainHoleless).toBe(plainHoled - fusedHoled);
     expect(fusedHoleless - plainHoleless).toBeGreaterThan(0);
+    // [T-Fix-03] 闭缝尺寸腿：融合后盘面珠 blit 边长恒 = `gridPitch + TILE_BLEED×2`（33px，
+    // 与矢量臂 `draft.size` 同式；托盘珠走 holed ⇒ `bead:holeless` 集内无混入）。
+    const fuseSide = fused.gridPitch + TILE_BLEED * 2;
+    const holelessBlits = renderModel(fused).commands.filter(
+      (c) => c.kind === 'blit' && (c as { textureId?: string }).textureId === 'tex:bead:holeless',
+    ) as Array<{ w: number; h: number }>;
+    expect(holelessBlits.length).toBe(fusedHoleless);
+    expect(holelessBlits.length).toBeGreaterThan(0);
+    for (const b of holelessBlits) {
+      expect(b.w).toBeCloseTo(fuseSide, 6);
+      expect(b.h).toBeCloseTo(fuseSide, 6);
+    }
   });
 });
 
@@ -554,5 +582,78 @@ describe('S4 边界与清理', () => {
     expect(BEAD_PITCH + TILE_BLEED * 2).toBe(33);
     expect(BEAD_CELL).toBe(30);
     expect(IRON_STAGE2_END_MS - IRON_STAGE2_START_MS - IRON_CELL_FUSE_MS).toBe(630);
+  });
+});
+
+// ───────────────── S1-2 / S2-2 壳级蒙版门（[T-Fix-01] 自 beads-shell.test.ts 迁入，⛔ 不回迁）
+
+const SCRIM_FILL = `rgba(${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b},${PANEL_SCRIM_ALPHA})`;
+
+/** 最小壳 rig（[WXG-T-1164] 只为蒙版判据；不复制 beads-shell.test.ts 的完整夹具）。 */
+function shellRig(): ReturnType<typeof createBeadsShell> {
+  let now = 1_700_000_000_000;
+  const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
+  const services: GameServices = {
+    events: new EventBus<EventMap>(),
+    input: new InputManager(),
+    audio: new AudioScheduler(new NullAudioBackend()),
+    storage: platform.createStorage(),
+    rng: createRng('iron-finale-shell-seed'),
+    viewport: new Viewport(750, 1334),
+    assets: new NullAssetProvider(),
+    platform: platform.info,
+    rewardedAd: platform.createRewardedAdProvider(),
+  };
+  const shell = createBeadsShell({
+    clock: () => now,
+    metaKey: 'test.if1164.shell.meta',
+    play: { saveKey: 'test.if1164.shell.play', noBootAssembly: true, levels: [simpleTestLevel()] },
+    initialScreen: 'play',
+  });
+  shell.init(services);
+  return shell;
+}
+
+describe('S1 壳级 · 演出期无 clear:scrim + 快进开牌同帧落遮罩（S1-2 / S2-2）', () => {
+  it('烫熨窗内盘面不被提前压暗；快进点击后遮罩随面板同帧落下', () => {
+    const shell = shellRig();
+    const game = shell.play;
+    const grid = game.grid;
+    outer: for (let row = 0; row < grid.rows; row++) {
+      for (let col = 0; col < grid.cols; col++) {
+        if (!grid.isFillable(row, col)) continue;
+        const slot = game.giveTrayBead(grid.requiredColor(row, col));
+        if (slot < 0) throw new Error('tray full');
+        game.selectTraySlot(slot);
+        if (!game.tapGridCell(row, col)) throw new Error('place failed');
+        if (game.phase !== 'playing') break outer;
+      }
+    }
+    for (let i = 0; i < 30 && game.phase === 'playing'; i++) game.update(1 / 60);
+    expect(game.phase).toBe('level-clear');
+    expect(game.clearPanel.visible).toBe(false);
+    const emit = (): readonly DrawCommand[] => {
+      const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+      b.begin();
+      shell.buildRenderModel(b);
+      return b.end().commands;
+    };
+    const hasScrim = (cmds: readonly DrawCommand[]): boolean =>
+      cmds.some(
+        (c) =>
+          c.kind === 'rect' &&
+          (c as RectCommand).w === DESIGN_W &&
+          (c as RectCommand).h === DESIGN_H &&
+          (c as { fill?: string }).fill === SCRIM_FILL,
+      );
+    expect(hasScrim(emit())).toBe(false); // 演出期盘面不被半透黑罩提前压暗
+    // 越过点火门 + 快进解锁点（300ms + 末珠飞行余量），再点任意处。
+    const frames = Math.ceil((IRON_SKIP_UNLOCK_MS + FLIGHT_TRAY_TO_BOARD_MS + 80) / (1000 / 60));
+    for (let i = 0; i < frames; i++) game.update(1 / 60);
+    expect(game.clearPanel.visible).toBe(false); // 仍未到 1400ms 自动开牌点
+    game.tapDesign(375, 120);
+    expect(game.clearPanel.visible).toBe(true); // 快进命中 ⇒ 跳至定型展示态并开牌
+    expect(game.snapshot.ironFused).toBe(true);
+    expect(hasScrim(emit())).toBe(true); // 遮罩随面板同帧落下（裁定 1 延续）
   });
 });
