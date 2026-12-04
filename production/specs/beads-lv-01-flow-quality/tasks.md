@@ -48,12 +48,12 @@
     - **具体改法**：① 更新 `calibrate-level-timing.mjs` 同步统计 `ΔE < 22` 与分层跃迁（保留 2026-11-30 旧报告零改动），生成 `production/qa/level-flow-calibration-report-20261204.md`，明确列出全库 207 关收敛对比与 **T2/T3 `22 ≤ ΔE < 28` 近色关清单（供 `TODO-LV-02` 消费）**；② 新增 `games/beads/tests/level-flow-quality.test.ts` 覆盖 `spec.md §6` S1–S3（T0/T1 `closePairs28 === 0`、全库 `closePairs22 === 0`、4 关与全库新口径 `islandRatio ≤ spec.islandCap`、全 22 章无跨两档断崖且普通 `≤ 2.00×` / BOSS `≤ 2.50×`、每章末位 BOSS 与单段连续 `levelRefs`）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/level-flow-quality.test.ts tests/arcs.test.ts tests/difficulty.test.ts tests/save-schema.test.ts tests/powerups-account.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
-- [ ] Task 4: 框架镜像同步、全量门禁与推送交验
+- [x] Task 4: 框架镜像同步、全量门禁与推送交验
   - [x] SubTask 4.1: 执行 `framework:sync`、全量 `verify` 并回填 `checklist.md`
     - **目标文件**：`games/beads/cocos/assets/scripts/game/**`、`production/specs/beads-lv-01-flow-quality/checklist.md`
     - **具体改法**：执行 `pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`；确认全部 26 项门禁、全部既有测试与 `ui-golden` / `bead-style-seal` 零修改夹具全绿；回填 `checklist.md §1–§4` 与 `§6` 实测摘要（保留 `§5` 等待盲审 PASS）。
     - **验证命令**：`pnpm run verify`
-  - [ ] SubTask 4.2: 提交白名单改动并推送远端取证
+  - [x] SubTask 4.2: 提交白名单改动并推送远端取证
     - **目标文件**：`production/specs/beads-lv-01-flow-quality/{tasks,checklist}.md`
     - **具体改法**：仅显式 `git add` 本单白名单改动（严禁触碰工作区原有 5 个并发脏文件），执行 `commit`（禁 `--no-verify`）+ `git push origin develop`，并用 `git ls-remote origin refs/heads/develop` 与 `git reflog show origin/develop -n 2` 取证回报。
     - **验证命令**：`git ls-remote origin refs/heads/develop && git reflog show origin/develop -n 2`
