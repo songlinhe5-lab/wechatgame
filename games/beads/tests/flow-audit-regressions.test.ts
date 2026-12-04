@@ -15,7 +15,7 @@
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type BlitCommand, type DrawCommand, type RenderModel } from '@wxgame/framework';
 import {
-  AUDIO_CLIP_COMBO_T3,
+  AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_PLACE,
   AUDIO_PLACE_PENTATONIC_RATES,
   DESIGN_W,
@@ -527,7 +527,7 @@ describe('S8 换关/触底边界/表现档清理', () => {
     }
   });
 
-  it('单色齐备同帧过关 ⇒ _colorWavePendingIdx 清零，不误播 combo_t3', () => {
+  it('单色齐备同帧过关 ⇒ _colorWavePendingIdx 清零，不误播 color_complete', () => {
     const h = harness('s8-clear');
     const grid = h.game.grid;
     // 手工造局：全盘只剩 (0,0) 未填，且色 1 仅此一空。
@@ -546,7 +546,9 @@ describe('S8 换关/触底边界/表现档清理', () => {
     expect(h.game.phase, '同帧过关').toBe('level-clear');
     expect((h.game as unknown as { _fx: { _colorWavePendingIdx: number } })._fx._colorWavePendingIdx).toBe(0);
     for (let f = 0; f < 60; f++) h.advance(FRAME);
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_COMBO_T3), '过关面板期不误播 combo_t3').toHaveLength(0);
+    // [WXG-T-1165] 单色齐备引爆音转正为 `sfx_color_complete`（原复用 `sfx_combo_t3` 已撤）
+    // ⇒ 回归判据同步：过关面板期不误播的 clip = color_complete。
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_COLOR_COMPLETE), '过关面板期不误播 color_complete').toHaveLength(0);
   });
 });
 

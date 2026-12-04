@@ -58,7 +58,7 @@ import {
 } from '../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_DISSOLVE, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IRON_STAGE1_MS, IRON_STEAM_AUDIO_RATE, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import {
   LEVELS,
@@ -767,16 +767,18 @@ export class BeadsGame {
       // [WXG-T-1147 · 哑巴修复③] 单色齐备引爆帧：和弦爆发复用 `combo_t3`（TODO-AV-02 换专属
       // 样本；⛔ 不新增 clip id，A05-24 闭合集）+ medium 触觉。
       colorCueClimax() {
-        self._sfx(AUDIO_CLIP_COMBO_T3);
+        self._sfx(AUDIO_CLIP_COLOR_COMPLETE);
         self._emit('haptic:trigger', { kind: 'medium' });
       },
-      // [WXG-T-1164 · TODO-AV-01] 烫熨三段落点：段1 起播 = 相机复位补间；段2 起点 = 热烫音
-      // （`sfx_dissolve` 0.65×，真采样归 TODO-AV-02）；段2 终点/快进 = "叮" + success 震动。
+      // [WXG-T-1164 · TODO-AV-01] 烫熨三段落点：段1 起播 = 相机复位补间；段2 起点 = 热烫音；
+      // 段2 终点/快进 = "叮" + success 震动。
+      // [WXG-T-1165 · TODO-AV-02] 热烫音转正 = 专用 `sfx_iron_steam` 原速（旧借
+      // `sfx_dissolve@0.65` 在 200ms 上限下仅 ≈308ms 提前断尾，已撤）。
       onWaveBegin() {
         self._board.tweenToFit(IRON_STAGE1_MS);
       },
       onIronSteam() {
-        self._sfx(AUDIO_CLIP_DISSOLVE, { rate: IRON_STEAM_AUDIO_RATE });
+        self._sfx(AUDIO_CLIP_IRON_STEAM);
       },
       onIronDing() {
         self._sfx(AUDIO_CLIP_CLEAR);

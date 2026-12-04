@@ -1,8 +1,9 @@
 import { TIMER_TICK } from './gameplay.js';
 
-// ───────────── 音频 clip id（真源：`design/audio/audio-events.md §1`，共 20 条）
+// ───────────── 音频 clip id（真源：`design/audio/audio-events.md §1`，共 22 条）
 // A05-24：本导出集 **≡ §1 表**（双向无孤儿）；新增音效必须先改 §1 再改这里。
 // v1.26（WXG-T-152）：+`sfx_denied`（WXG-T-128 裁定 3，G7 原子批）。
+// WXG-T-1165（TODO-AV-02）：+`sfx_iron_steam` +`sfx_color_complete`（21 sfx + 1 bgm = 22）。
 /** BGM clip played with `loop: true` on the bgm channel (architecture §2). */
 export const AUDIO_CLIP_BGM = 'bgm_main';
 /** UI tap sfx — every panel button uses it（§5 无行 ⇒ 待 Q-A05-1 归位，见 §5 未纳入）。 */
@@ -27,6 +28,12 @@ export const AUDIO_CLIP_PANEL_OUT = 'sfx_panel_out';
 export const AUDIO_CLIP_REVIVE_OK = 'sfx_revive_ok';
 /** G7 不可填格轻压（WXG-T-128 裁定 3 新增第 20 剪辑；ux-spec §5「不可填格轻压」行 = 权威源）。 */
 export const AUDIO_CLIP_DENIED = 'sfx_denied';
+// [WXG-T-1165 · TODO-AV-02] 两条新 clip（与 audio-events §1 / systems-index §3.12 /
+// audio-voices / audioAssets 五方同批转正，A05-24 双向闭包）：
+// `sfx_iron_steam` = 烫熨段 2 热烫起音（原速独占，替代 `sfx_dissolve@0.65` 借道）；
+// `sfx_color_complete` = 单色齐备引爆帧 Fmaj9 和弦（替代 `sfx_combo_t3` 复用）。
+export const AUDIO_CLIP_IRON_STEAM = 'sfx_iron_steam';
+export const AUDIO_CLIP_COLOR_COMPLETE = 'sfx_color_complete';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
@@ -63,5 +70,15 @@ export const AUDIO_URGENT_MIN_INTERVAL = 0.9;
 export const AUDIO_TRAYFULL_MIN_INTERVAL = 1.0;
 /** 单帧派发上限（框架 `AudioScheduler` 默认值的显式冻结，不传参漂移）。 */
 export const AUDIO_MAX_PER_FRAME = 6;
-/** 本游 clip 总数（= §1 表行数；A05-24 闭合判据的账目）。v1.26：19→20（+`sfx_denied`，WXG-T-152）。 */
-export const AUDIO_CLIP_TOTAL = 20;
+/** 本游 clip 总数（= §1 表行数；A05-24 闭合判据的账目）。
+ *  v1.26：19→20（+`sfx_denied`，WXG-T-152）· v2.11：20→22（+`sfx_iron_steam` +`sfx_color_complete`，
+ *  WXG-T-1165 原子批：与 §1 表行、id 常量、audio-voices、audioAssets、SPEC_CLIPS 同批，勿拆）。 */
+export const AUDIO_CLIP_TOTAL = 22;
+
+/** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 104.2 KB）。
+ *  守卫 = `tests/audio-asmr-assets.test.ts`（Σ base64 长度 ≤ 本值）。 */
+export const AUDIO_SFX_BASE64_BUDGET_KB = 120;
+
+/** SFX 解码后 PCM 估算预算（字节 = 1.2 MB；实测估算 990.2 KB）。
+ *  口径 = Σ ceil(durMs/1000 × 44100 × 4)，时长真源 = `audioAssets.ts::AUDIO_ASSET_DURATIONS_MS`。 */
+export const AUDIO_SFX_PCM_BUDGET_BYTES = 1_258_291;

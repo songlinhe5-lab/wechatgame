@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonCommand, type RenderModel } from '@wxgame/framework';
 import {
     AUDIO_CLIP_CLEAR,
-    AUDIO_CLIP_DISSOLVE,
+    AUDIO_CLIP_IRON_STEAM,
     AUDIO_CLIP_PANEL_IN,
     AUDIO_CLIP_STAR,
     CONFETTI_COUNT,
@@ -342,12 +342,13 @@ describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件
         expect(later).toBeGreaterThan(mid); // 单调上行
         expect(TRACKED.map((t) => h.count(t))).toEqual(eventsBefore); // 红线：零事件
         // 彩带零新 clip：窗口内只放行面板/星级既有音 + [WXG-T-1164] 烫熨段界音
-        // （段2 起 `sfx_dissolve` 0.65×、段2 终 `sfx_clear`「叮」——均挂既有 clip，非彩带新增）。
+        // （段2 起 `sfx_iron_steam`、段2 终 `sfx_clear`「叮」——[WXG-T-1165] 蒸汽音转正
+        // 专用 clip，均挂既有表内 id，非彩带新增）。
         h.services.audio.flush(1);
         const IRON_OK = new Set<string>([
             AUDIO_CLIP_PANEL_IN,
             AUDIO_CLIP_STAR,
-            AUDIO_CLIP_DISSOLVE,
+            AUDIO_CLIP_IRON_STEAM,
             AUDIO_CLIP_CLEAR,
         ]);
         expect(h.audio.played.filter((id) => !IRON_OK.has(id))).toEqual([]);

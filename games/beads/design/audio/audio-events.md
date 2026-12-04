@@ -1,6 +1,6 @@
 # 音频事件表（Audio Event Table）· beads
 
-- 项目：`games/beads`（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判据主体归位（冲突 C1）/ §1 时长列分流（冲突 C3，新增 §1.1）：WXG-T-103（2026-09-15）
+- 项目：`games/beads`（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判据主体归位（冲突 C1）/ §1 时长列分流（冲突 C3，新增 §1.1）：WXG-T-103（2026-09-15）；WXG-T-1165（2026-12-04）：§1 +`sfx_iron_steam`/`sfx_color_complete` 两行、`sfx_clear` 触发源改 `onIronDing` 独占、计数 20→22、§3.1/§3.2 两新 clip 分档、§4 A05-16/24/25 同步
 - 方法论：`my-skills/wxgame-audio-spec/SKILL.md` §2（**框架版**：未定数值一律 `[TODO]`，不产伪数值）
 - 配套：`audio-spec.md`（方向/混音/BGM/实现/验证矩阵）；本篇 = 事件表 + 逐事件验收判据
 - **权威来源纪律**：每一行都必须追溯到 `ux/ux-spec.md` **§5 动效毫秒表**的一行或 `gdd/systems-index.md` **§4 事件总线**的一个事件。**§5 未列的音效一律不发明**（见 §5 未纳入清单）。
@@ -43,7 +43,9 @@
 | `sfx_urgent_beat` | `timer:urgent`（**首拍**）+ `timer:tick` 且 `remaining ≤ TIMER_URGENT_T`（**后续每拍**） | 倒计时告急 | ≤1000 | 心跳节拍（同周期） | danger 色 + 1000ms α 脉冲循环 | 待做 |
 | `sfx_tray_full` | `tray:full` | 满槽告警 | ≤500 | 轻提示音 1 次 | 托盘描边呼吸 500ms 循环 | 待做 |
 | `sfx_stage` | `sprint:stage` | stage 切换（冲刺） | 500 | 换场"唰" | 旧图波浪淡出 → 新图波浪淡入 | 待做 |
-| `sfx_clear` | `level:cleared` | 过关庆祝 | 800 | 胜利琶音 | `vfx_complete_wave` 逐列弹跳 20ms/列 | 待做 |
+| `sfx_clear` | `FeedbackFx.onIronDing`（烫熨段 2 终 1050ms / D1 400ms / 快进落点**独占**；原 `level:cleared` 0ms 抢跑映射已随 WXG-T-1165 撤除，事件广播零改动） | 过关庆祝 | 800 | 胜利琶音（揭纸「叮！」泛音叠 + F 大调钟琴琶音） | 烫熨段 3 轻抬定型 + 星屑（`IRON_STAGE3_*`，WXG-T-1164 3 段式） | 待做 |
+| `sfx_iron_steam` | `FeedbackFx.onIronSteam`（烫熨段 2 热烫起帧 300ms，**原速独占**；原借 `sfx_dissolve@0.65` 已随 WXG-T-1165 撤除） | 过关庆祝（段 2） | 750 | 助烫纸热烫「嘶——」（45ms 软起音 + 带通粉噪 900→2600→1400Hz 扫频 + 120ms 丝绒淡出） | 助烫纸扫光锋线 45° 推进（`IRON_STAGE2_*`） | **已做**（WXG-T-1165） |
+| `sfx_color_complete` | `FeedbackFx.colorCueClimax`（单色齐备引爆帧 = 末珠触底同帧；原复用 `sfx_combo_t3` 已随 WXG-T-1165 撤除） | 单色齐备提示 | 400 | Fmaj9 温暖和弦（F5/A5/C6/G6 马林巴分解 ~38ms 错峰） | 同色波扫光 + 齐备珠簇闪光（`COLOR_WAVE_*`） | **已做**（WXG-T-1165） |
 | `sfx_star` | 结算面板逐星入场（`clear-panel.starsShown` 递增帧）；通关画面逐关入场（`finish-panel.rowsShown`） | 结算星入场 | 150 | 每星"叮"上行 | 逐颗 scale 0→1.2→1 弹跳 | **已做**（接线在 `beads-game.ts` L1236/L1248） |
 | `sfx_panel_in` | 面板入（PAUSED / LEVEL_CLEAR / GAME_OVER / FINISH 入场的动效首帧） | 面板入 | 200 | 抽屉音 | scale 0.9→1.0 | 待做 |
 | `sfx_panel_out` | 面板出（恢复 / 下一关 / 重试 的出场动效首帧） | 面板出 | 150 | 抽屉音 | 淡出 | 待做 |
@@ -53,7 +55,7 @@
 | `sfx_ui_tap` | 面板按钮点击（现状 7 处调用） | —（**§5 无独立行**） | `[TODO]` | 轻点音（现状注释自称「抽屉音」） | 按钮态视觉 | **已做**（但 §5 归位待裁，见 §5 未纳入 Q-A05-1） |
 | `bgm_main` | BOOT 装配 / `settings.bgmMuted` 解除静音（`loop: true` 长驻） | —（BGM 不属 §5） | `[TODO]` | 见 `audio-spec.md` §1/§3 | — | **已做**（调用在 L1475/L1477；**内容为零**） |
 
-**计数**：20 个 clip id（19 SFX + 1 BGM）＝ 已存在 3（`bgm_main`/`sfx_ui_tap`/`sfx_star`）+ 新增 16 + `sfx_denied`（v1.26 / WXG-T-152）。
+**计数**：22 个 clip id（21 SFX + 1 BGM）＝ 已存在 3（`bgm_main`/`sfx_ui_tap`/`sfx_star`）+ 新增 16 + `sfx_denied`（v1.26 / WXG-T-152）+ `sfx_iron_steam` + `sfx_color_complete`（v2.11 / WXG-T-1165）。
 `powerup:used` 一行触发**两条** clip（`sfx_powerup` + `sfx_dissolve`，同帧分层）；「续时未看完」复用 `sfx_reject`（§5 两行音效描述逐字相同：低「咚」、≤2 次/秒）⇒ 事件行数 17 ↔ clip 数 18（SFX）非 1:1，对账见 §2。
 
 ### 1.1 时长列分流表（WXG-T-103 / 冲突 C3：原 7 处非纯数字逐条裁定）
@@ -107,11 +109,11 @@
 > 修复后实测：`_assetBuffers` = **Map(19)**、零 `[audio]` 告警。
 > ⇒ 因此本表状态列口径修正为：**样带文件 `已验收`（离线试听，音色可用）；游戏内素材版 = `已做`，重听待用户确认**（音色与相对响度两格均未取证）。
 
-**结论：17/17 行全覆盖，零遗漏。** `[WXG-T-128]` §5 新增两行已逐条归位（一行有意不做、一行已随 WXG-T-152 原子落码）⇒ **仍零遗漏、零发明**；本表 clip 计数 = **20**（`sfx_denied` 已随 §3.12 TOTAL / `tuning.ts` / voice 表 / A05-24 同批转正，四方一致闭合）。
+**结论：17/17 行全覆盖，零遗漏。** `[WXG-T-128]` §5 新增两行已逐条归位（一行有意不做、一行已随 WXG-T-152 原子落码）；`[WXG-T-1165]` 两新 clip 挂 §5「过关庆祝（段 2）」与「单色齐备提示」行 ⇒ **仍零遗漏、零发明**；本表 clip 计数 = **22**（`sfx_iron_steam`/`sfx_color_complete` 已随 §3.12 TOTAL / `tuning.ts` / voice 表 / `audioAssets.ts` / A05-24 同批转正，五方一致闭合）。
 
 ### 2.2 clip → §5（反向：无发明）
 
-19 个 clip 中，18 个可指向 §5 的某一行；**唯一例外 = `sfx_ui_tap`**（已落码、§5 无对应行）与 `bgm_main`（BGM 不属 §5 管辖，归 `audio-spec.md` §3）。
+22 个 clip 中，21 个可指向 §5 的某一行（`sfx_iron_steam`/`sfx_color_complete` 挂「过关庆祝（段 2）」与「单色齐备提示」行，WXG-T-1165）；**例外 = `sfx_ui_tap`**（已落码、§5 无对应行）与 `bgm_main`（BGM 不属 §5 管辖，归 `audio-spec.md` §3）。
 ⇒ `sfx_ui_tap` 登记为**实现先行、规格待归位**（不是我发明的新音效，是既有代码事实），处置见 §5 Q-A05-1。
 **本表未新增任何 §5 之外的玩法音效**：明确否决了「告急进入独立 sting」「失败悲情音」「供料入槽音（`tray:spawned`）」「过关逐列分层音」「UI 口播/人声」「冲刺 BGM 换曲」**六条候选**——§5 无行（或超出 §5 单条描述），一律不做（逐条理由见 §5）。
 
@@ -126,7 +128,7 @@
 | 档 | clip | 可被抢占 | 理由 |
 |---|---|---|---|
 | **P0**（缺了体验崩 / 双通道红线） | `sfx_reject`、`sfx_urgent_beat`、`sfx_clear`、`bgm_main` | **否** | 拒绝=唯一否定反馈通道；告急=时间压力唯一听觉通道；过关=「修复完成爽感」支柱顶点；BGM 长驻非瞬时占用 |
-| **P1**（核心手感） | `sfx_place`、`sfx_combo_t1/t2/t3`、`sfx_powerup`、`sfx_dissolve`、`sfx_revive_ok` | 仅被 P0 挤占 | 落座=「解压」支柱主载体；连击三档=冲刺节奏骨架 |
+| **P1**（核心手感） | `sfx_place`、`sfx_combo_t1/t2/t3`、`sfx_powerup`、`sfx_dissolve`、`sfx_revive_ok`、`sfx_iron_steam`、`sfx_color_complete`（WXG-T-1165） | 仅被 P0 挤占 | 落座=「解压」支柱主载体；连击三档=冲刺节奏骨架；热烫「嘶——」=过关仪式感听觉主轴（同帧有扫光视觉，双通道成立）；单色齐备和弦=归位正反馈顶点 |
 | **P2**（打磨，可让步） | `sfx_select`、`sfx_star`、`sfx_panel_in/out`、`sfx_ui_tap`、`sfx_tray_full`、`sfx_stage`、`sfx_combo_break` | **是** | 均有独立视觉通道，缺一帧不损可玩性 |
 
 **同帧最坏情形核算**（据 §1 触发源穷举）：`powerup:used` 帧 = `sfx_ui_tap`+`sfx_powerup`+`sfx_dissolve` = 3；冲刺 stage 完成帧 = `sfx_stage`+`sfx_clear`+`sfx_place`+`sfx_combo_t*` = 4；过关帧 = `sfx_clear`+`sfx_panel_in`+`sfx_star` = 3；告急期落座帧 = `sfx_urgent_beat`+`sfx_place`+`sfx_select`+`sfx_combo_t1` = 4。**均 ≤6** ⇒ MVP 不依赖抢占即可无损；`maxPerFrame=6` 作为**回归护栏**冻结（拟增常量，见 `audio-spec.md` §7.2）。
@@ -142,6 +144,7 @@
 | `sfx_urgent_beat` | **0.9** | 周期 = `TIMER_TICK` 1.0s，留 0.1s 余量吸收 fixedStep 累加抖动，防偶发双拍 |
 | `sfx_tray_full` | **1.0** | 事件本身间隔 ≥ `SPAWN_INTERVAL` 下界 2.0s（§3.4），1.0s 仅作防御 |
 | `sfx_place` / `sfx_select` | **0.05**（沿用现状） | 高频短音需保留连打手感；防糊靠**音色短促 + 同帧去重**而非拉长限流（`audio-spec.md` §2.4）。**[WXG-T-1147 · TODO-FLOW-02] 注**：组批量落子改走**触底拍**专用地板 `AUDIO_PLACE_BEAT_MIN_INTERVAL=0.035`（§3.12 同批新增；声绑每颗珠真实触底时刻 = `groupLandOffsetMs+perBead`，playbackRate 映射五声音阶，计划 §3.4）；单发/解环路径仍走本行 0.05 档。`board:selected` 取盘珠选 = 同 clip 的 **1.12x 变调**（不新造 clip，零新增资源） |
+| `sfx_iron_steam` / `sfx_color_complete` | **0**（不限流） | WXG-T-1165 一次性事件音：分别由烫熨段 2 起帧 / 单色齐备引爆帧的状态机单次触发天然防连打（`FeedbackFx` 段界旗 / 齐备门） |
 | 其余（一次性事件音） | **0**（不限流） | 由状态机天然单次触发（过关/结算/面板/续时/stage） |
 
 ---
@@ -170,7 +173,7 @@
 | A05-13 | `sfx_urgent_beat` | 听觉闪烁红线：拍频 ≤3 Hz（实为 1 Hz），与 §3.8 视觉闪烁红线同源同界 | `[N]`（周期断言）·`[P]`（主观不致疲劳） |
 | A05-14 | `sfx_tray_full` | 每次 `tray:full` 派发 1 次（**不循环**）；托盘描边呼吸视觉独立按 500ms 循环，两者互不驱动 | `[N]` |
 | A05-15 | `sfx_stage` | `sprint:stage` 帧内派发；250+250 双段结构（出段+入段）与旧图淡出/新图淡入分段对齐 | `[N]`（派发）·`[B]`（双段） |
-| A05-16 | `sfx_clear` | `level:cleared` 帧内派发，时长 ≤800 ms；与 `vfx_complete_wave` 首列弹跳同帧起始（逐列 20ms 延迟属视觉，音频不做逐列分层——见 §5 未纳入） | `[N]`+`[B]` |
+| A05-16 | `sfx_clear` | **[WXG-T-1165 去重改判]** `level:cleared` 帧**零发声零震动**（`hapticKindFor('level:cleared') === undefined`，0ms 抢跑映射已撤）；`sfx_clear` + `haptic('success')` 由 `FeedbackFx.onIronDing`（烫熨段 2 终 1050ms / D1 400ms / 快进落点）**独占各恰 1 次**；时长 ≤800 ms；与段 3 轻抬定型同段起始（逐列弹跳旧契约已随 WXG-T-1164 退役） | `[N]`+`[B]` |
 | A05-17 | `sfx_star` | 结算面板每颗新入场星各派发 1 次（3★ 局恰 3 次，不重播）；通关画面每关行入场各 1 次 | `[N]`（现状已可测） |
 | A05-18 | `sfx_panel_in`/`sfx_panel_out` | 面板入场动效首帧派发 `in`（≤200 ms）、出场首帧派发 `out`（≤150 ms）；四个面板态（PAUSED/LEVEL_CLEAR/GAME_OVER/FINISH）均覆盖；遮罩拦截点击（面板外）**零发声** | `[N]` |
 | A05-19 | `sfx_revive_ok` | `onRewarded` 使 `remaining += REVIVE_BONUS_SEC` 的帧内派发；反馈总时长 ≤400 ms 红线；**未看完/中途关 ⇒ 零 `sfx_revive_ok`**（零加时零奖励音） | `[N]` |
@@ -178,8 +181,8 @@
 | A05-21 | `bgm_main` | BOOT 完成即入队 `{loop:true}` 恰 1 次；`bgmMuted=true` ⇒ `stop('bgm_main')` 且此后零重入队；`false` ⇒ 重新入队（现状已断言，`pause-settings.test.ts` L286-318） | `[N]`（已绿）·`[B]`（无缝循环） |
 | A05-22 | `bgm_main` | **幂等**：重复 `play('bgm_main',{loop:true})` 不得重启播放位置（backend 契约，需后端实现） | `[B]`+`[R]` |
 | A05-23 | 全表·静音可玩 | `sfxMuted=true` ⇒ 任意玩法事件注入后 `pendingCount === 0`（`_sfx()` 门控）；`bgmMuted=true` 且 `sfxMuted=false` ⇒ SFX 照常、BGM 静默（双通道独立，S9 §8-4 已绿）；**两开关全关时游戏全流程可通关**（8 关 + 冲刺 + 续时路径零阻塞） | `[N]` |
-| A05-24 | 全表·清单闭合 | `tuning.ts` 导出的音频 clip 常量集合 **==** 本表 §1 的 20 个 id（双向：无孤儿常量、无未登记 id 被代码引用）⇒ 新增音效应先改本表 | `[N]` |
-| A05-25 | 全表·包体（v1.52 二改） | **v1.51 反转**（原断言「音频文件数 = 0 / 0 KB」随采样改判作废）：新断言 = ① **SFX 侧仍零文件**（合成路线不变）② BGM 文件数 ≤ **3**、总大小 ≤ **1536 KB**（3 × 40 s × 96 kbps mono ≈ 1.44 MB）③ 产物总主包 ≤ `systems-index §3.9` 内部目标（现 4096 KB）④ 格式限 **mp3 / m4a / wav**（iOS 微信不支持 ogg）。<br>**v1.52 二改**：目标态改为「**SFX 亦素材文件**」——SFX 侧实测 base64 合计 **60.5 KB**（19 条，进主包 JS 源码）；⚠ **消费者未接入前运行时仍是合成**，现**已接线**（方案 A：`AudioVoice.asset` + `SynthAudioBackend` 在 unlock 期 `decodeAudioData`，失败回退合成）⇒ 本条改为：主包 JS 内含 base64 资产 **60.5 KB**（路径 `games/beads/src/config/audioAssets.ts`），`cocos/build/*` 内**独立音频文件数仍为 0**（数据在 JS 里，不是文件）；weapp 真机解码能力 `[R]` 待验，验收前不得声称"素材已可闻"| `[C]` |
+| A05-24 | 全表·清单闭合 | `tuning.ts` 导出的音频 clip 常量集合 **==** 本表 §1 的 22 个 id（双向：无孤儿常量、无未登记 id 被代码引用；WXG-T-1165 起含 `sfx_iron_steam`/`sfx_color_complete`，并由 `audio-asmr-assets.test.ts` 加验 `audioAssets.ts` 21 个 `sfx_*` 键 ≡ 表内 SFX 集）⇒ 新增音效应先改本表 | `[N]` |
+| A05-25 | 全表·包体（v1.52 二改） | **v1.51 反转**（原断言「音频文件数 = 0 / 0 KB」随采样改判作废）：新断言 = ① **SFX 侧仍零文件**（合成路线不变）② BGM 文件数 ≤ **3**、总大小 ≤ **1536 KB**（3 × 40 s × 96 kbps mono ≈ 1.44 MB）③ 产物总主包 ≤ `systems-index §3.9` 内部目标（现 4096 KB）④ 格式限 **mp3 / m4a / wav**（iOS 微信不支持 ogg）。<br>**v1.52 二改**：目标态改为「**SFX 亦素材文件**」——SFX 侧实测 base64 合计 **60.5 KB**（19 条，进主包 JS 源码）；⚠ **消费者未接入前运行时仍是合成**，现**已接线**（方案 A：`AudioVoice.asset` + `SynthAudioBackend` 在 unlock 期 `decodeAudioData`，失败回退合成）⇒ 本条改为：主包 JS 内含 base64 资产（路径 `games/beads/src/config/audioAssets.ts`；历史口径 60.5 KB / 19 条 = jsfxr 旧管线旧值，已于 WXG-T-1165 换代）——**现值 = 104.2 KB / 21 条**（确定性物理建模 DSP，96 kbps mono 44.1 kHz，估算解码 PCM 990.2 KB ≤ 1.2 MB，守卫 `AUDIO_SFX_BASE64_BUDGET_KB = 120` / `AUDIO_SFX_PCM_BUDGET_BYTES = 1_258_291` 住 `tuning/audio.ts`），`cocos/build/*` 内**独立音频文件数仍为 0**（数据在 JS 里，不是文件）；weapp 真机解码能力 `[R]` 待验，验收前不得声称"素材已可闻"| `[C]` |
 | A05-26 | 全表·听感 | 连打 8 颗珠（间隔 200 ms）不糊、不炸、无机关枪感；`sfx_place` 被主观评为「软/治愈」而非「硬/街机」（「解压」支柱人耳判据） | `[P]` |
 | A05-27 | 全表·真机 | 微信 iOS 首次手势后出声、退后台→回前台 BGM 恢复、`InnerAudioContext`/`WebAudioContext` 无泄漏（长玩 10 分钟内存平稳） | `[R]` |
 
@@ -211,5 +214,5 @@
 
 | # | 项 | 裁定与解除条件 |
 |---|---|---|
-| Q-A05-5 | **`sfx_denied`（不可填格轻压）= 第 20 个 clip** | **✅ 已解除（WXG-T-152，2026-09-17）**：下列六项解除条件已照单同批落地（①表行 ②§3.12 19→20 + changelog v1.26 ③tuning ④voices 音色配方 ⑤SPEC_CLIPS ⑥§3.2 限流 0.25s）。以下为当初裁定与解除条件原文：用户裁定「新增第 20 个音频剪辑」（而非零音效、也非复用 `sfx_place` 降 volume）。**权威来源已具备**：ux-spec §5「不可填格轻压」行（音效列：极轻闷「哒」）+ §4 矩阵行 ⇒ 不违「§5 未列的音效一律不发明」纪律。**解除条件（原子批，缺一不可）**：① 本表 §1 增行（触发源写「`verdict = ignored` 且 `reason ∈ {occupied, locked}`——表现层零总线事件，判例 = `sfx_star` 行以面板入场帧为触发源」）② `systems-index §3.12` `AUDIO_CLIP_TOTAL` **19→20** + `systems-index-changelog` 新行（主理人串行落笔）③ `tuning.ts` `AUDIO_CLIP_DENIED = 'sfx_denied'` + `AUDIO_CLIP_TOTAL = 20` ④ `audio-voices.ts` 音色配方（**非冻结**，§3.12 已划界「音色合成参数不入 §3」；程序化合成 ⇒ **0 KB、不占包体、无需生成音频文件**）⑤ `audio-dispatch.test.ts` 的 `SPEC_CLIPS` 加 id ⑥ §3.2 限流：建议沿用 `AUDIO_SFX_MIN_INTERVAL`？——**不**，视觉侧重启门已定 250ms ⇒ 音频侧 `minInterval` 取 **0.25s** 与视觉同门（不新造数值，= `DENIED_PRESS_RESTART_GATE_MS` 换算）；听感验收走 A05-26 `[P]` |
+| Q-A05-5 | **`sfx_denied`（不可填格轻压）= 第 20 个 clip** | **✅ 已解除（WXG-T-152，2026-09-17）**：下列六项解除条件已照单同批落地（①表行 ②§3.12 19→20 + changelog v1.26 ③tuning ④voices 音色配方 ⑤SPEC_CLIPS ⑥§3.2 限流 0.25s）。以下为当初裁定与解除条件原文：用户裁定「新增第 20 个音频剪辑」（而非零音效、也非复用 `sfx_place` 降 volume）。**权威来源已具备**：ux-spec §5「不可填格轻压」行（音效列：极轻闷「哒」）+ §4 矩阵行 ⇒ 不违「§5 未列的音效一律不发明」纪律。**解除条件（原子批，缺一不可）**：① 本表 §1 增行（触发源写「`verdict = ignored` 且 `reason ∈ {occupied, locked}`——表现层零总线事件，判例 = `sfx_star` 行以面板入场帧为触发源」）② `systems-index §3.12` `AUDIO_CLIP_TOTAL` **19→20** + `systems-index-changelog` 新行（主理人串行落笔）③ `tuning.ts` `AUDIO_CLIP_DENIED = 'sfx_denied'` + `AUDIO_CLIP_TOTAL = 20`（历史旧值，已于 systems-index v2.11 / WXG-T-1165 升至 22） ④ `audio-voices.ts` 音色配方（**非冻结**，§3.12 已划界「音色合成参数不入 §3」；程序化合成 ⇒ **0 KB、不占包体、无需生成音频文件**）⑤ `audio-dispatch.test.ts` 的 `SPEC_CLIPS` 加 id ⑥ §3.2 限流：建议沿用 `AUDIO_SFX_MIN_INTERVAL`？——**不**，视觉侧重启门已定 250ms ⇒ 音频侧 `minInterval` 取 **0.25s** 与视觉同门（不新造数值，= `DENIED_PRESS_RESTART_GATE_MS` 换算）；听感验收走 A05-26 `[P]` |
 | Q-A05-6 | **结算彩带无音效是否需补** | 本篇判定：**不补**。§5 该行音效列已明写「无」（纯装饰、零信息量、`accessibility` A6 已论证关停合法）⇒ 属「有意不做」而非遗漏。若 Playtest 反馈「彩带无声显得空」，再走 §6 变更（需先回写 ux-spec §5 该行音效列） |

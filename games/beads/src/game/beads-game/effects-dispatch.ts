@@ -28,7 +28,6 @@ import type {
 } from '@wxgame/framework';
 import {
   AUDIO_BOARD_SELECT_RATE,
-  AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
@@ -56,13 +55,15 @@ import { COPY_TOKENS } from '../../config/copy-tokens.js';
  *
  * 故意不映射：tray/*, timer/*, settings/*, meta/*, game/*, sprint/* —
  * 要么太细要么是元事件。
+ * ⚠ **[WXG-T-1165 · TODO-AV-02] `level:cleared → success` 已撤**：过关震动改由
+ * `FeedbackFx.onIronDing`（烫熨段 2 终 / D1 / 快进落点）独占派发，消除 0ms 抢跑双震；
+ * `level:cleared` 事件本身广播零改动（`hapticKindFor('level:cleared') === undefined`）。
  */
 const HAPTIC_MAP: ReadonlyMap<string, HapticKind> = new Map<string, HapticKind>([
   ['bead:placed', 'light'],
   ['bead:rejected', 'heavy'],
   ['combo:up', 'medium'],
   ['combo:break', 'heavy'],
-  ['level:cleared', 'success'],
   ['level:failed', 'warning'],
   ['powerup:used', 'medium'],
 ]);
@@ -141,7 +142,9 @@ export function attachAudioCues(
     // 19-clip 闭合集内（audio-events §1 未删行，音频域文件本单禁改）。
     bus.on('tray:full', () => sfx(AUDIO_CLIP_TRAY_FULL)),
     bus.on('sprint:stage', () => sfx(AUDIO_CLIP_STAGE)),
-    bus.on('level:cleared', () => sfx(AUDIO_CLIP_CLEAR)),
+    // [WXG-T-1165 · TODO-AV-02] `level:cleared → sfx_clear` 订阅已撤：过关"叮"由
+    // `FeedbackFx.onIronDing`（烫熨段 2 终 1050ms / D1 400ms / 快进落点）独占，
+    // 消除与 `level:cleared` 0ms 抢跑的同帧双响；事件广播与 payload 零改动。
   ];
 }
 

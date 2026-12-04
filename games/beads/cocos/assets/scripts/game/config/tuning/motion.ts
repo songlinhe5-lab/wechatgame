@@ -498,7 +498,8 @@ export const IRON_PAPER_BASE_ALPHA = 0.22;
 export const IRON_PAPER_EDGE_ALPHA = 0.55;
 /** 段3 星屑枚数（黄金角确定性布点，⛔ Math.random，L4）。 */
 export const IRON_SPARKLE_COUNT = 8;
-/** 段2 热烫音倍率（`sfx_dissolve` 0.65× 播放，复用既有合成声位）。 */
+/** 段2 热烫音倍率。**[WXG-T-1165 退役]** 蒸汽音已转正为专用 clip `sfx_iron_steam`
+ *（原速独占），本值零消费保留导出仅作 AV-01 回滚锚（回滚 = 恢复 `sfx_dissolve@0.65` 借道）。 */
 export const IRON_STEAM_AUDIO_RATE = 0.65;
 
 /**

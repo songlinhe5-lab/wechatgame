@@ -33,7 +33,7 @@ import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell } from '../src/game/beads-shell.js';
 import {
     AUDIO_CLIP_CLEAR,
-    AUDIO_CLIP_DISSOLVE,
+    AUDIO_CLIP_IRON_STEAM,
     AUDIO_CLIP_PANEL_IN,
     BEAD_CELL,
     BEAD_PITCH,
@@ -367,19 +367,18 @@ describe('S1 完整 3 段式 · game 真链（放大态 + 在途末珠开局）'
     expect(h.game.snapshot.camZoom).toBeLessThan(fit - 0.005);
     h.advance((IRON_STAGE1_MS - 100) / 1000 + 0.05); // 帧量化余量（补间尾帧）
     expect(h.game.snapshot.camZoom).toBeCloseTo(fit, 2); // 段1 终点 = fit 居中
-    // S1-3 段2：热烫音 1 次（0.65× 走既有 DISSOLVE clip）
+    // S1-3 段2：热烫音 1 次（[WXG-T-1165] 专用 `sfx_iron_steam` 原速，⛔ 不再借 DISSOLVE@0.65）
     h.advance((IRON_STAGE2_START_MS - IRON_STAGE1_MS + 60) / 1000);
     h.services.audio.flush(0);
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_DISSOLVE).length).toBe(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_IRON_STEAM).length).toBe(1);
     // S1-4 段2 终点：叮 + success 震动 + ironFused（面板仍未开 = 裁定 1 窗长）
     h.advance((IRON_STAGE2_END_MS - IRON_STAGE2_START_MS + 60) / 1000);
     h.services.audio.flush(0);
     expect(h.game.snapshot.ironFused).toBe(true);
-    // ⚠ 既有 `level:cleared` 帧声震（effects-dispatch L144 + 面板链 success，白名单外）与
-    //   段界"叮"同 clip/同 kind ⇒ 全程各 2 次；段界腿**恰 1** 由「开牌前累计 = 2 而非 3」侧钉
-    //   （S1-5 面板帧不再新增，见下）。双响收编归规划端裁定（回传报告缺口①）。
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(2);
-    expect(haptics.filter((k) => k === 'success').length).toBe(2);
+    // [WXG-T-1165 去重后] `level:cleared` 0ms 抢跑声震映射已撤（effects-dispatch），
+    // `sfx_clear` + `success` 由段界 `onIronDing` **独占恰 1**（AV-01 回传缺口①收编）。
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1);
+    expect(haptics.filter((k) => k === 'success').length).toBe(1);
     expect(h.game.clearPanel.visible).toBe(false);
     // S1-5 段3 到点：面板 + 彩带 + panel_in；定型位保持
     h.advance((IRON_FINALE_MS - IRON_STAGE2_END_MS + 60) / 1000);

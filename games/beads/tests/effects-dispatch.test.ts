@@ -26,7 +26,6 @@ import {
 } from '../src/game/beads-game/effects-dispatch.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import {
-  AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
@@ -51,17 +50,16 @@ function recordingSink(): { played: string[]; sfx: (clipId: string) => void } {
 }
 
 describe('hapticKindFor · 事件 → 触觉 kind 映射（震动派发的唯一真源）', () => {
-  it('七条映射逐条命中（与 WXG-T-403 表一致）', () => {
+  it('六条映射逐条命中（[WXG-T-1165] 撤 level:cleared 后与 WXG-T-403 表差一）', () => {
     expect(hapticKindFor('bead:placed')).toBe('light');
     expect(hapticKindFor('bead:rejected')).toBe('heavy');
     expect(hapticKindFor('combo:up')).toBe('medium');
     expect(hapticKindFor('combo:break')).toBe('heavy');
-    expect(hapticKindFor('level:cleared')).toBe('success');
     expect(hapticKindFor('level:failed')).toBe('warning');
     expect(hapticKindFor('powerup:used')).toBe('medium');
   });
 
-  it('故意不映射的事件返回 undefined（元事件 / 已过细 / haptic 自身防递归）', () => {
+  it('故意不映射的事件返回 undefined（元事件 / 已过细 / haptic 自身防递归；[WXG-T-1165] +`level:cleared` = 过关震动改 onIronDing 独占）', () => {
     for (const type of [
       'haptic:trigger',
       'tray:selected',
@@ -71,6 +69,7 @@ describe('hapticKindFor · 事件 → 触觉 kind 映射（震动派发的唯一
       'timer:urgent',
       'settings:vibrate',
       'sprint:stage',
+      'level:cleared',
       'game:paused',
       'unknown:event',
     ]) {
@@ -87,14 +86,13 @@ describe('attachAudioCues · 事件 → clip 派发契约（audio-events §1 触
     return { bus, played: sink.played, unsubs };
   }
 
-  it('单事件 → 单 clip：place / select / reject / break / stage / clear / tray_full', () => {
+  it('单事件 → 单 clip：place / select / reject / break / stage / tray_full；[WXG-T-1165] level:cleared 零发声（sfx_clear 由 onIronDing 独占）', () => {
     const cases: [string, unknown, string][] = [
       ['bead:placed', { row: 0, col: 0, colorIdx: 0, slot: 0 }, AUDIO_CLIP_PLACE],
       ['tray:selected', { slot: 0, colorIdx: 0 }, AUDIO_CLIP_SELECT],
       ['bead:rejected', { row: 0, col: 0, colorIdx: 0 }, AUDIO_CLIP_REJECT],
       ['combo:break', { reason: 'timeout' }, AUDIO_CLIP_COMBO_BREAK],
       ['sprint:stage', { stageIndex: 1, nextParams: {} }, AUDIO_CLIP_STAGE],
-      ['level:cleared', { levelId: 'L90', remaining: 1, ratio: 1, stars: 3 }, AUDIO_CLIP_CLEAR],
       ['tray:full', {}, AUDIO_CLIP_TRAY_FULL],
     ];
     for (const [type, payload, clip] of cases) {
@@ -102,6 +100,10 @@ describe('attachAudioCues · 事件 → clip 派发契约（audio-events §1 触
       bus.emit(type, payload);
       expect(played, type).toEqual([clip]);
     }
+    // [WXG-T-1165 · A05-16] `level:cleared` 订阅腿已撤 ⇒ 事件照常广播但**零发声**。
+    const cleared = rig();
+    cleared.bus.emit('level:cleared', { levelId: 'L90', remaining: 1, ratio: 1, stars: 3 });
+    expect(cleared.played).toEqual([]);
   });
 
   it('powerup:used 有作用格 ⇒ 同帧两条并存（powerup + dissolve）；空格 ⇒ 零发声', () => {

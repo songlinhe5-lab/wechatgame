@@ -18,25 +18,29 @@ description: 生成可入库的 BGM（百炼 fun-music）或音效（本地 jsfx
 
 ## 1. 三条产出路径
 
-### 1.1 音效 —— 本地 jsfxr（推荐默认）
+### 1.1 音效 —— 本地确定性物理建模 DSP（WXG-T-1165 换代，替代旧 jsfxr）
 
 ```bash
-node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs            # 写 audioAssets.js + 打印实测表
+node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs            # 写 audioAssets.ts + 打印 21 条实测表
 node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --dry --sr 22050 --kbps 64
+node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --raw-dir games/beads/audio/sfx-raw   # 实录覆写轨
 ```
 
-- 依赖：`jsfxr`（pnpm workspace 根 devDependency）+ 本机 `lame`（缺则回退 `ffmpeg`）。
-- **零网络、零付费、确定性**：同一份配方必得同一字节产物（已 md5 复验）。
-- 配方表 `SFX_TABLE` 每条带 `id / desc / durMs`，**id 必须与 `tuning.ts` 的 `AUDIO_CLIP_*` 一致**，
-  `durMs` 取自 `ux-spec §5` 的时长上限（不得凭手感放宽；脚本内置 `fitDuration` 自动贴合，绝不越界）。
-- ⚠ 两个 jsfxr 的坑（已踩，勿重复）：
-  ① 参数对象必须是 `new Params()`，裸对象会报 `p_base_freq of undefined`；
-  ② **别用 `sfxr.toWave()` 的返回值** —— 它走浏览器 `RIFFWAVE` shim，Node 下产出的字节流不是合法 WAV。
-     只取 `new SoundEffect(p).getRawBuffer()` 的 PCM，自己写头（脚本已实现）。
-     内部采样率由 `sample_rate` 决定（`summands = 44100 / sampleRate`），44100 时是全速合成，可信。
-- ⚠ 音色取向：jsfxr 自我定位含 `8-bit / chiptune / retro`，而 `audio-spec §1` 负面清单①写着
-  「不做 8-bit **方波**爆裂音」⇒ 配方一律 `wave_type=2`（三角）或 `3`（噪声）+ 低通，**禁用 0（方波）**。
-  治愈度不够时先加低通与减 `sound_vol`，仍不达意就该换素材来源，不要在配方上无限磨。
+- **双轨**：① `sfx-raw/<id>.wav` 存在 ⇒ 覆写轨优先（ffmpeg `silenceremove=-45dB + loudnorm=-16:tp=-1.5`
+  裁剪归一，无 ffmpeg 时纯 JS 同语义回退；截断 ≤ `capMs` + 末 12ms 淡出）；② 缺省 = 脚本内
+  `RECIPES` 物理建模 DSP 轨（Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 +
+  包络塑形），目标质感 = ABS 塑料珠 1.8–3.8 kHz 硬瞬态 + 260 Hz 木托盘共振。
+- **确定性**：⛔ `Math.random()`；噪声源 = FNV-1a(`wxg-asmr:${id}`) + Mulberry32。同机两遍产物
+  除头注时间戳外逐字节一致（S1-① 判据）。
+- **编码器**：优先 `lame -m m -b <KBPS> -q 2`；本机无 lame 时自动回退 **lamejs**（LAME 3.98 JS 移植，
+  装载自 `$LAMEJS_DIR/node_modules/lamejs` 或仓根 `temp/tools-lamejs/`，⛔ 不入仓）。
+- 配方表 `SFX_TABLE` 21 条（beads 闭合集），每条 `capMs`（= `ux-spec §5` 硬上限，转录进
+  `audio-dispatch DURATION_CAP_MS`）+ `targetMs`（设计时长 ≤ 上限）；**id 必须与 `tuning.ts` 的
+  `AUDIO_CLIP_*` 一致**；产物三导出 = `AUDIO_ASSETS` / `AUDIO_ASSET_SIZES` / `AUDIO_ASSET_DURATIONS_MS`。
+- 预算：全套 base64 ≤ `AUDIO_SFX_BASE64_BUDGET_KB`（120 KB，超则自动降 96→64 kbps 重编）；
+  估算解码 PCM ≤ `AUDIO_SFX_PCM_BUDGET_BYTES`（1.2 MB）。实测值必须贴进会话结论与 QA 台账。
+- ⚠ 旧 jsfxr 路线（8-bit 电子感）已退役；`audio-spec §1` 负面清单①「不做 8-bit 方波爆裂音」
+  由 DSP 轨结构性满足（无方波振荡器，全 modal/噪声 + 低通）。
 
 ### 1.2 背景音乐 —— 阿里云百炼 fun-music
 
@@ -86,14 +90,14 @@ python3 my-skills/wxgame-audio-gen/scripts/gen-tts.py --list lines.tsv --out gam
 
 | 环节 | 状态 |
 |---|---|
-PCM/MP3/base64 产出 | ✅ 可用（SFX 侧已实测：19 条、base64 合计 **60.5 KB**） |
+PCM/MP3/base64 产出 | ✅ 可用（SFX 侧已实测：21 条、base64 合计 **104.2 KB**，WXG-T-1165 DSP 重制） |
 资产文件（base64 路线） | ✅ `games/beads/src/config/audioAssets.ts` —— **必须是 `.ts`**：harness 的 tsconfig 与 `framework:sync` 只收 TS 源文件，放 `assets/` 下的 `.js` 永远不会被编译/镜像进 Cocos 产物（= 又一个"有文件但放不出"） |
 | 资产文件（文件路线） | ✅ 落 **`games/<game>/audio/`**，不要放 `cocos/assets/` 下（下一行是坑）；harness 靠 `dev/harness/audio` 符号链接读同一份真源，构建靠 `build-cocos.mjs::stageExtraAssets()` 入包
 **运行时消费者** | ✅ **已接（方案 A）**：`audio-voices.ts::withAssets()` 把 asset 挂到 `AudioVoice.asset` ⇒ `SynthAudioBackend` 在 `unlock()` 解码一次进 `_assetBuffers`，命中即**优先于** notes 合成 |
 播放通路 | ✅ WebAudio `decodeAudioData`，同时兼容 Promise 式与旧回调式签名；自带 base64 解码（不依赖 `atob` / `Buffer` —— weapp 两者都不保证有） |
 解码不可用时 | ✅ **自动回退 notes 合成，绝不静音**（这条是刻意的：素材路线不能制造"有文件却放不出"的新缺陷） |
 weapp 真机 | ⚠ `[R]` **未取证**：`wx.createWebAudioContext` 是否提供 `decodeAudioData` 未验 ⇒ 最坏是仍播合成音（不是静音）。真机过一遍前不得宣布"素材已可闻" |
-包体口径 | ✅ 进**主包 JS** 60.5 KB（`§3.9` 内部目标已抬至 4096 KB）；数字取 `AUDIO_ASSET_SIZES` 实测，不预估 |
+包体口径 | ✅ 进**主包 JS** 104.2 KB（`§3.9` 内部目标已抬至 4096 KB）；数字取 `AUDIO_ASSET_SIZES` 实测，不预估 |
 **长音频分流** | ✅ **BGM 走 `AudioVoice.assetFile` + 平台原生播放器**（weapp `InnerAudioContext` / web `Audio`）：40 s 走 `decodeAudioData` 会让 **≈7 MB PCM 常驻 JS 堆**；`assetFile` 优先于 `asset`，原生不可用 ⇒ 回退合成。⚠ 短音效**不要**用这条（并发多条撞原生实例池，且 45 KB 不值得起文件） |
 | BGM 启用状态 | ✅ **已启用**（beads）：`games/beads/audio/bgm_porch.mp3` 703.8 KB / 60.03 s，voice 表 `assetFile: 'audio/bgm_porch.mp3'` |
 | **⚠ Cocos 不打包"字符串引用的文件"** | 真机确诊的坑：文件放 `cocos/assets/<任意目录>/` ⇒ 构建产物里 **0 个 mp3**、真机整首没声。Cocos 只打包被场景/预制静态引用的资源与 `resources/`／bundle 目录；运行时用路径字符串交给原生播放器的文件**不在依赖图里**。解法：真源放工程外（`games/<game>/audio/`），由 `build-cocos.mjs::stageExtraAssets()` 在构建后拷进 `build/<platform>/audio/`，运行时相对串 `audio/xxx.mp3` 三端一致 |

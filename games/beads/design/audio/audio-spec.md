@@ -140,7 +140,7 @@
 ⇒ 持续音、弦乐垫、真实器乐质感**在引擎能力之外**，不是调参或改谱能解决的
 （三轮真机反馈「太小 → 难听 → midi 味」的根因；谱面迭代 r11→r13 已证明无效，见 `bgm-main-composition.md §12`）。
 
-**（v1.52 已再次改判）** 原写「SFX 明确保留合成、本改判范围 = 仅 BGM」—— 用户 2026-09-23 确认推翻：**SFX 亦改为素材文件**，由本地 `jsfxr` 按 §4.3 的语义（嗒/啵/咚/沙/叮/唰）与 `ux-spec §5` 时长上限生成，导出 base64 资产表 `games/beads/assets/audio/audioAssets.js`（实测 19 条 = **60.5 KB**，进主包 JS）。保留的取舍：clip 数不变（仍 20）⇒ 不触发六方原子批。<br>**接线已落地（方案 A）**：`AudioVoice.asset` + `SynthAudioBackend._decodeAssets()` 在 unlock 期解码，素材命中即优先于合成、**解码失败或 runtime 无 `decodeAudioData` 自动回退 notes（不静音）**；资产路径 `src/config/audioAssets.ts`（`.js` 不被 tsconfig/镜像收，故必须 .ts）。web/harness 侧路径可用；**weapp 真机解码能力仍是 `[R]` 待验**。
+**（v1.52 已再次改判）** 原写「SFX 明确保留合成、本改判范围 = 仅 BGM」—— 用户 2026-09-23 确认推翻：**SFX 亦改为素材文件**，由本地 `jsfxr` 按 §4.3 的语义（嗒/啵/咚/沙/叮/唰）与 `ux-spec §5` 时长上限生成，导出 base64 资产表 `games/beads/assets/audio/audioAssets.js`（实测 19 条 = **60.5 KB**，进主包 JS；历史旧值，jsfxr 旧管线）。保留的取舍：clip 数不变（仍 20；历史旧值，现已于 systems-index v2.11 升至 22）⇒ 不触发六方原子批。<br>**（WXG-T-1165 三代管线）** jsfxr 8-bit 感被用户否决 ⇒ `gen-sfx.mjs` 换代为**确定性物理建模离线 DSP**（Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 + 包络塑形；FNV-1a+Mulberry32 种子 PRNG，⛔ `Math.random()`），并开**实录 WAV 覆写槽** `games/beads/audio/sfx-raw/<id>.wav`（存在即优先：ffmpeg `silenceremove=-45dB + loudnorm=-16:tp=-1.5` 裁剪归一、无 ffmpeg 时纯 JS 同语义回退，截断 ≤ 上限 + 末 12ms 淡出）；编码 `lame -m m -q 2` 96 kbps mono 44.1 kHz（缺 lame 自动回退 lamejs）。**实测 21 条 = base64 104.2 KB ≤ 120 KB 预算、估算解码 PCM 990.2 KB ≤ 1.2 MB、逐条 ≤ §5 上限**；clip 闭合集 20→22（+`sfx_iron_steam` 750ms +`sfx_color_complete` 400ms，六方原子批同批落）。资产路径 `src/config/audioAssets.ts` 三导出（`AUDIO_ASSETS`/`AUDIO_ASSET_SIZES`/`AUDIO_ASSET_DURATIONS_MS`）。<br>**接线已落地（方案 A）**：`AudioVoice.asset` + `SynthAudioBackend._decodeAssets()` 在 unlock 期解码，素材命中即优先于合成、**解码失败或 runtime 无 `decodeAudioData` 自动回退 notes（不静音）**；资产路径 `src/config/audioAssets.ts`（`.js` 不被 tsconfig/镜像收，故必须 .ts）。web/harness 侧路径可用；**weapp 真机解码能力仍是 `[R]` 待验**。
 
 **BGM 现状（2026-09-23 夜，两笔实测后补记）**：用户提供 `Patterns_on_the_Porch.mp3`
 = **4226.75 KB / 180.09 s / stereo 192 kbps**（单文件即超主包 4096 KB 红线；160–180 s 是自然尾奏
@@ -204,7 +204,8 @@ mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps 
 | ⇒ 预估产物 | 1968 + 1440 ≈ **3408 KB**，距平台红线 4096 KB 余 **688 KB** | 首轮只落 1 首 20 s（≈ 240 KB）⇒ **2208 KB**；三首 40 s 才到 3408 KB |
 | ⚠ 未兑现的代价 | **冷启动下载变大**：与 `ux-spec §6`「≤1.5 s BOOT，程序化绘制零加载资产」正面冲突（分包路线可免，用户仍选主包） | 登记 §7.3 冲突，处置归主理人 |
 | 格式约束 | 仅 **mp3 / m4a / wav**；**ogg 在 iOS 微信不支持** | 平台事实；真机 `[R]` 复验 |
-| 素材来源 | 本仓 `indie-game-ost-pack` 走 `beatra.music.generate`（云端付费）**当前会话未配置该 MCP** ⇒ 实际路线 = **本地离线渲染**（`ffmpeg 7.1.1` + `lame` 已在机）| 离线渲染不受运行时引擎限制（可做 sustain / 多泛音 / 样本级无缝 loop）|
+| 素材来源 | 本仓 `indie-game-ost-pack` 走 `beatra.music.generate`（云端付费）**当前会话未配置该 MCP** ⇒ 实际路线 = **本地离线渲染**（`gen-sfx.mjs` 确定性物理建模 DSP；编码 `lame`，缺则自动回退 `lamejs`（LAME 3.98 JS 移植，装于 gitignore 的 `temp/tools-lamejs/`）；覆写轨 ffmpeg 缺则纯 JS 同语义回退。⚠ 本机 2026-12-04 实测：brew 过旧 + GitHub HTTPS 不可达 ⇒ `lame`/`ffmpeg` CLI 缺位，**现网 21 条产物 = lamejs 编码**）| 离线渲染不受运行时引擎限制（可做 sustain / 多泛音 / 样本级无缝 loop）|
+| **SFX base64 实测（WXG-T-1165 重制）** | 21 条 = **104.2 KB**（≤ 120 KB 预算 `AUDIO_SFX_BASE64_BUDGET_KB`）；估算解码 PCM **990.2 KB**（≤ 1.2 MB `AUDIO_SFX_PCM_BUDGET_BYTES = 1_258_291`）；96 kbps mono 44.1 kHz，逐条 ≤ §5 上限（明细表 = `audio-asmr-assets.test.ts` 机验 + checklist §6） | `games/beads/src/config/audioAssets.ts` 三导出实测 |
 | 合成代码增量 | ≤ `[TODO]` KB（预估数十 KB 量级，须以构建后 `src/` 实测回写） | 当前 `src` 68 KB；合成器 + 19 clip 配方表落 `games/beads/src`（禁 `import 'cc'`，L3） |
 | 若回退采样路线 | SFX ≈54 KB + BGM ≥240 KB ⇒ **须先解除内部目标冲突**（见 §4.1 回退条件） | 3 KB/条 ×18（44.1kHz mono 低码率短音估算）；BGM 30–60s |
 | wechatgame 目标平台产物 | **本轮无 beads `build/wechatgame/`**，无法实测；breakout wechatgame release 实测 1815.1 KB（memory 2026-09-14）仅作量级参照，**不同游戏不同目标平台，不混用** | AGENTS §4「红线与内部目标分清」 |
@@ -232,6 +233,8 @@ mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps 
 | `sfx_panel_in/out` | 短噪 + 低通扫（抽屉「唰」，入/出镜像） | A 短 → D 短 | 低通扫频 | 200 / 150 ms | `[TODO]` |
 | `sfx_revive_ok` | 正弦上滑「叮」（与 `sfx_reject` 语义相反，明亮） | A 极短 → D 中 | 高通 | ≤400（§5 表头反馈红线；§5 该行原写的「150」是**视觉面板出**时长 ⇒ 归 `sfx_panel_out`） | `[TODO]` |
 | `sfx_ui_tap` | 极短正弦/三角点音 | A 极短 → D 极短 | 低通 | `[TODO]`（§5 无行，Q-A05-1；解除 = §5 增行，**不靠实测**） | `[TODO]`（占位 40 ms 仅工程） |
+| `sfx_iron_steam` | 带通**粉噪**热烫「嘶——」（WXG-T-1165 转正，⛔ 不再借 `sfx_dissolve@0.65`——200ms 上限下仅 ≈308ms 提前断尾） | 45ms 软起音 → S → 120ms 丝绒淡出 | 带通扫频（900→2600→1400 Hz） | 750 ms（= `IRON_STAGE2_END_MS − IRON_STAGE2_START_MS`） | `[TODO]`（DSP 轨已定档可听；人耳 `[P]` 定档仍挂起） |
+| `sfx_color_complete` | 马林巴分解和弦（Fmaj9 = F5 698.46/A5 880/C6 1046.5/G6 1567.98，~38ms 错峰；WXG-T-1165 转正，⛔ 不再复用 `sfx_combo_t3`） | 逐音 A 极短 → D 长 | 低通 | 400 ms（= `COLOR_WAVE_MS` 同窗） | `[TODO]` |
 | `bgm_main` | **序列化音符表**（确定性序列，非随机生成）+ 软音色 pad 层（可选） | 循环乐句，节拍 `[TODO]` | 低通（垫底不抢前景） | 循环时长/循环点 `[TODO]`（30–60 s = **设计约束区间**，不是 `[B]` 期望值） | `[TODO]`（占位 8000 ms 仅工程）**→ 曲谱/拍号/调性/时长已定档于 `bgm-main-composition.md` §3（12 小节、♩=72、40.000 s）；绝对包络与增益仍 `[TODO]`** |
 
 **确定性纪律（L4）**：`bgm_main` 序列与任何音色轮转**禁用 `Math.random()`**；如需变化，用 `tuning.ts` 常量表按事件计数取模（可 Node 断言）。**MVP 不做落座音高轮转**（`sfx_place` 单变体）——音色细化属 concept §7 **Could 层**「音效细化（落座/溶解音色区分）」，不进 MVP 验收线；若采纳需增 clip 变体 id（core 无 pitch 参数，变体只能编码进 id），并回写事件表。

@@ -24,8 +24,10 @@ import {
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
+  AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_DISSOLVE,
+  AUDIO_CLIP_IRON_STEAM,
   AUDIO_CLIP_PANEL_IN,
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_PLACE,
@@ -84,7 +86,8 @@ function tapClearButton(harness: Harness, id: ClearPanelAction): boolean {
   );
 }
 
-/** §1 权威清单（20 条；v1.26 起 +`sfx_denied`，WXG-T-152）——A05-24 的双向对账基准。 */
+/** §1 权威清单（22 条；v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam`
+ *  +`sfx_color_complete`，WXG-T-1165）——A05-24 的双向对账基准。 */
 const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_SELECT,
@@ -100,6 +103,8 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_CLEAR,
+  AUDIO_CLIP_IRON_STEAM,
+  AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_STAR,
   AUDIO_CLIP_PANEL_IN,
   AUDIO_CLIP_PANEL_OUT,
@@ -124,6 +129,8 @@ const DURATION_CAP_MS: Readonly<Record<string, number>> = {
   [AUDIO_CLIP_TRAY_FULL]: 500,
   [AUDIO_CLIP_STAGE]: 500, // 250+250
   [AUDIO_CLIP_CLEAR]: 800,
+  [AUDIO_CLIP_IRON_STEAM]: 750, // §5「过关庆祝（段 2）」= IRON_STAGE2_END_MS − IRON_STAGE2_START_MS（WXG-T-1165）
+  [AUDIO_CLIP_COLOR_COMPLETE]: 400, // §5「单色齐备提示」= COLOR_WAVE_MS 同窗（WXG-T-1165）
   [AUDIO_CLIP_STAR]: 150,
   [AUDIO_CLIP_PANEL_IN]: 200,
   [AUDIO_CLIP_PANEL_OUT]: 150,
@@ -499,14 +506,14 @@ describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TRAY_FULL)).toHaveLength(1);
   });
 
-  it('sprint:stage / level:cleared 各派发 sfx_stage / sfx_clear', () => {
+  it('sprint:stage 派发 sfx_stage；[WXG-T-1165 · A05-16] level:cleared 帧**零发声**（sfx_clear 由 onIronDing 独占）', () => {
     const h = makeHarness();
     clearPlayed(h);
     h.events.emit('sprint:stage', { stageIndex: 1, nextParams: {} });
     h.events.emit('level:cleared', { levelId: 'L90', remaining: 10, ratio: 1, stars: 3 });
     h.services.audio.flush(FRAME);
     expect(h.audio.played).toContain(AUDIO_CLIP_STAGE);
-    expect(h.audio.played).toContain(AUDIO_CLIP_CLEAR);
+    expect(h.audio.played).not.toContain(AUDIO_CLIP_CLEAR);
   });
 });
 
@@ -751,9 +758,9 @@ function fillBoard(harness: Harness): void {
 describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
-  it('19 条 SFX 全部带 asset（base64 mp3 data URI）', () => {
+  it('21 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21）', () => {
     const withAsset = ids.filter((id) => id !== AUDIO_CLIP_BGM);
-    expect(withAsset).toHaveLength(19);
+    expect(withAsset).toHaveLength(21);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
       expect(typeof v.asset, id).toBe('string');

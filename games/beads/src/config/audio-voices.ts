@@ -22,12 +22,14 @@ import { AUDIO_ASSETS } from './audioAssets.js';
 import {
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_CLEAR,
+  AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_DISSOLVE,
+  AUDIO_CLIP_IRON_STEAM,
   AUDIO_CLIP_PANEL_IN,
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_PLACE,
@@ -372,6 +374,36 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
     filter: 'highpass',
     filterFreq: 600,
   },
+  // §5「过关庆祝（段 2）」热烫「嘶——」（WXG-T-1165 转正，原速独占，⛔ 不再借
+  // `sfx_dissolve@0.65`）：噪声 + 带通；Hz/ms = 合成回退工程占位（现网 = DSP 素材轨），
+  // 唯一硬值 = 时长上限 750ms（= `IRON_STAGE2_END_MS − IRON_STAGE2_START_MS`，引 §5 行）。
+  [AUDIO_CLIP_IRON_STEAM]: {
+    bus: 'sfx',
+    durationMs: 750,
+    noise: true,
+    gain: 0.3,
+    attackMs: 45,
+    releaseMs: 120,
+    filter: 'bandpass',
+    filterFreq: 1600,
+  },
+  // §5「单色齐备提示」Fmaj9 马林巴分解和弦（WXG-T-1165 转正，⛔ 不再复用 `sfx_combo_t3`）：
+  // F5/A5/C6/G6 错峰 ~38ms；唯一硬值 = 时长上限 400ms（= `COLOR_WAVE_MS` 同窗）。
+  [AUDIO_CLIP_COLOR_COMPLETE]: {
+    bus: 'sfx',
+    durationMs: 400,
+    wave: 'triangle',
+    gain: 0.34,
+    attackMs: 3,
+    filter: 'lowpass',
+    filterFreq: 5600,
+    notes: [
+      { freq: 698.46, durMs: 260 },
+      { freq: 880, startMs: 38, durMs: 250 },
+      { freq: 1046.5, startMs: 76, durMs: 240 },
+      { freq: 1567.98, startMs: 114, durMs: 220, gain: 0.8 },
+    ],
+  },
   // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。
   [AUDIO_CLIP_UI_TAP]: {
     bus: 'ui',
@@ -419,11 +451,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 20 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
- * v1.26 起 +`sfx_denied`，WXG-T-152）。
+ * key 集 = `audio-events §1` 的 22 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165）。
  */
 /**
- * v1.52 素材接线：把 `audioAssets.ts`（jsfxr 离线生成、base64 mp3）按 clip id 挂到 voice 上。
+ * v1.52 素材接线：把 `audioAssets.ts`（WXG-T-1165 起 = 确定性物理建模离线 DSP 生成、base64 mp3；
+ * 历史 jsfxr 管线已退役）按 clip id 挂到 voice 上。
  * 后端在 unlock 时解码，命中即**优先于 notes 合成**；解码失败/无 `decodeAudioData`
  * ⇒ 自动回退下面的 notes（**不会静音**，weapp 侧能力属 `[R]` 真机待验）。
  * BGM 素材尚未生成（需百炼 key）⇒ 只有 `bgm_main` 目前无 asset，继续走合成。
