@@ -62,6 +62,13 @@ export const UI_FONT = {
     /** 面板按钮 30 粗体。 */
     panelButton: 'bold 30px sans-serif',
     /**
+     * `[WXG-T-1170]` 暂停面板继续主钮 48 粗体（Figma `650:73` ExtraBold 48；canvas 无该字族
+     * ⇒ 系统 bold 700，判例同 `detailTitle`）。
+     */
+    pauseResume: 'bold 48px sans-serif',
+    /** `[WXG-T-1170]` 暂停托管钮主行 36 粗体（稿 `654:73` ExtraBold 36；副行走 `plateSub` 22）。 */
+    pauseAssist: 'bold 36px sans-serif',
+    /**
      * `[WXG-T-614]` 倒计时弹窗**续时主钮主行** 44 粗体（稿 `233:39` Bold 44）。
      * ⛔ 不复用 `timer`（同值但语义 = HUD 计时器）：两族调档要能各改各的。
      * 副行（「看广告能增加180秒时间」）走 `plateSub` 22：稿 20 低于本仓可读档，

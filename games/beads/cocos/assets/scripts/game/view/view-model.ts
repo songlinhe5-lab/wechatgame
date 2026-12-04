@@ -21,6 +21,8 @@ import {
   FINISH_ROW_W,
   FINISH_STAR_SIZE,
   MENU_TEXTURES,
+  PAUSE_BTN,
+  LEVEL_DETAIL_TITLE_SHADOW,
   tierSecondsFor,
   THUMB_MATRIX_N,
   THUMB_TOP_INSET,
@@ -61,7 +63,7 @@ import {
   confettiQuad,
 } from './scene-vfx';
 import type { ConfettiBeadState } from './scene-vfx';
-import { drawModalFrame, drawModalScrim, frameFont, frameLen, frameX, frameY } from './modal-frame';
+import { drawModalFrame, drawModalScrim, frameFont, frameLen, frameX, frameY, modalFrameLayout } from './modal-frame';
 import { drawButton, drawDashedRect } from './ui-widgets';
 import { menuBitmapReady } from './meta-widgets';
 import { UI_FONT, UI_SCRIM, bodyFont, drawPaperPanel, formatDurationCn, pressOffset } from './ui-theme';
@@ -86,7 +88,9 @@ function panelLabel(button: PanelButton, snap: BeadsSnapshot): string {
     case 'go-menu':
       return '回主菜单';
     case 'toggle-assist':
-      return snap.assist === 'bot' ? '托管：开' : '托管：关';
+      // `[WXG-T-1170]` 用户裁定「照稿面文案，行为不动」：主行 = 稿「托管」，开/关读数退役
+      //（副行「看广告启动 · 每日3次 · 保证1星」为静态稿文案；点击仍走 toggle-assist）。
+      return '托管';
     default:
       return '';
   }
@@ -211,6 +215,15 @@ export function buildBeadsFrame(
  * (ux-spec §5) — a single ramp per direction, so nothing can exceed the
  * ≤3 Hz flicker red line.
  */
+/**
+ * `[WXG-T-1170]` Figma「暂停对话框」`644:71` **位图全还原**（用户裁定 A + 「托管照稿文案、
+ * 行为不动」）：木板背景 blit + 三行钮面切图 + 稿面字号/墨色。缺图腿 = 纸面板 +
+ * `drawButton` wood/paper 同几何回退（timeout 口径，⛔ 不做第二套版式）。
+ *
+ * 遮罩改由路由 `bitmapPhaseRoute` 注入平级前置容器（T-1097 判例：容器 Graphics 内联
+ * 蒙版会罩暗容器 BlitLayerUI 位图）⇒ 本函数**不再画 scrim**；α 随进度的坡道退役
+ * （fail/clear 同批先例），面板同比缩放动画保留（内容一律过 `frame*` 族）。
+ */
 function drawPausePanel(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
@@ -219,44 +232,96 @@ function drawPausePanel(
   if (!snap.panelVisible) return;
   const t = Math.max(0, Math.min(1, snap.panelProgress));
   const layout = pausePanelLayout(snap.mode);
+  const geo = modalFrameLayout(layout.panel, t);
+  const plate = layout.panel;
 
-  // Scrim covers the whole canvas — therefore always the board *and* the tray
-  // (pause-settings §2.2：防误触 + 防偷看).
-  // v1.8 / WXG-T-934：暂停面板已无设置态 ⇒ 恒读 `PANEL_SCRIM_ALPHA`（0.5），
-  // 不再分列 `SETTINGS_SCRIM_ALPHA`（后者只留菜单 settings overlay）。
-  // UI-22：遮罩 + 纸面板 + 进出场几何统一由 ModalFrame 出（算式与旧实现逐字同形）。
-  const geo = drawModalFrame(builder, {
-    panel: layout.panel,
-    progress: t,
-    scrimRgb: UI_SCRIM.canvas,
-    scrimAlpha: UI_SCRIM.alpha * t,
-    palette,
-    radius: UI_CONTAINER.radiusPanel,
-    shadowAlpha: UI_CONTAINER.shadowAlphaPanel,
-  });
+  const board = menuBitmapReady(MENU_TEXTURES.pauseBoard);
+  if (board) {
+    builder.blit(
+      MENU_TEXTURES.pauseBoard,
+      frameX(geo, plate.xMin),
+      frameY(geo, plate.yMin),
+      frameLen(geo, plate.xMax - plate.xMin),
+      frameLen(geo, plate.yMax - plate.yMin),
+    );
+  } else {
+    drawPaperPanel(builder, geo.x, geo.y, geo.w, geo.h, palette, UI_CONTAINER.radiusPanel, UI_CONTAINER.shadowAlphaPanel);
+  }
 
-  // `[WXG-T-443]` 内容与面板同比伸缩：位置/字号一律过 `frame*`（`scale === 1` 时逐字不变）。
+  // 标题「暂停」：稿 64 ExtraBold #F9D8A7 + DROP_SHADOW(9,7 blur3 α0.8)（内阴影两枚
+  // 不实现，判例同 timeout 板标题 §4.1 缺口）。纸面板回退 ⇒ 换深墨、去影。
   builder.text(geo.cx, frameY(geo, layout.titleY), '暂停', {
-    fill: palette.text,
-    font: frameFont(geo, UI_FONT.panelTitle),
+    fill: board ? palette.clearTitleInk : palette.text,
+    font: frameFont(geo, UI_FONT.detailTitle),
     align: 'center',
     baseline: 'middle',
+    ...(board
+      ? {
+          shadow: {
+            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
+            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
+            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
+            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
+          },
+        }
+      : {}),
   });
 
   for (const button of layout.buttons) {
     const bw = frameLen(geo, button.rect.xMax - button.rect.xMin);
     const bh = frameLen(geo, button.rect.yMax - button.rect.yMin);
     const bx = frameX(geo, button.rect.xMin);
-    const by = frameY(geo, button.rect.yMin);
+    const by = frameY(geo, button.rect.yMin) + pressDy(snap, button.id);
     const pressed = snap.pressedButton === button.id;
-    // v1.8：无色设置项分支——暂停面板只有继续 / 重玩本关 / 回主菜单。
-    // EP12-S4：主钮 = T3 木；次钮 = T1 纸（screens.md §4 矩阵）。
     const label = panelLabel(button, snap);
-    const dy = by + pressDy(snap, button.id);
     if (button.id === 'resume') {
-      drawButton(builder, palette, bx, dy, bw, bh, 'wood', UI_CONTAINER.radiusWood, label, frameFont(geo, UI_FONT.panelButton), pressed);
+      const tex = MENU_TEXTURES.pauseBtnResume;
+      if (menuBitmapReady(tex)) {
+        builder.blit(tex, bx, by, bw, bh);
+        builder.text(bx + bw / 2, by + bh / 2, label, {
+          fill: palette.clearTextInk,
+          font: frameFont(geo, UI_FONT.pauseResume),
+          align: 'center',
+          baseline: 'middle',
+        });
+      } else {
+        drawButton(builder, palette, bx, by, bw, bh, 'wood', UI_CONTAINER.radiusWood, label, frameFont(geo, UI_FONT.pauseResume), pressed);
+      }
+    } else if (button.id === 'toggle-assist') {
+      const tex = MENU_TEXTURES.pauseBtnAssist;
+      if (menuBitmapReady(tex)) {
+        builder.blit(tex, bx, by, bw, bh);
+        // 稿双行：主行 36 #3D2E1E（钮顶下 40）+ 副行 22 #6B4724（钮顶下 80；稿 18 低于
+        // 可读档 ⇒ `plateSub` 22，判例同 T-614 副行 20→22）。
+        const cx = bx + bw / 2;
+        builder.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
+          fill: palette.clearMenuInk,
+          font: frameFont(geo, UI_FONT.pauseAssist),
+          align: 'center',
+          baseline: 'middle',
+        });
+        builder.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), '看广告启动 · 每日3次 · 保证1星', {
+          fill: palette.pauseAssistSubInk,
+          font: frameFont(geo, UI_FONT.plateSub),
+          align: 'center',
+          baseline: 'middle',
+        });
+      } else {
+        drawButton(builder, palette, bx, by, bw, bh, 'paper', UI_CONTAINER.radiusCard, label, frameFont(geo, UI_FONT.pauseAssist), pressed);
+      }
     } else {
-      drawButton(builder, palette, bx, dy, bw, bh, 'paper', UI_CONTAINER.radiusCard, label, frameFont(geo, UI_FONT.panelButton), pressed);
+      const tex = MENU_TEXTURES.pauseBtnSmall;
+      if (menuBitmapReady(tex)) {
+        builder.blit(tex, bx, by, bw, bh);
+        builder.text(bx + bw / 2, by + bh / 2, label, {
+          fill: palette.clearMenuInk,
+          font: frameFont(geo, UI_FONT.panelButton),
+          align: 'center',
+          baseline: 'middle',
+        });
+      } else {
+        drawButton(builder, palette, bx, by, bw, bh, 'paper', UI_CONTAINER.radiusCard, label, frameFont(geo, UI_FONT.panelButton), pressed);
+      }
     }
   }
 }

@@ -1155,11 +1155,13 @@ describe('v1.57 art 硬约束（assets-spec §1.10.9 四条）', () => {
   //    （跨肤同底，判例同 `bar_value` / `plate_*`）⇒ 新底新墨 ⇒ 53 → **57** 条 / `248d…`→`e9fff87929b7`。
   //    [WXG-T-1146 · TODO-FLOW-01] 托盘可直清组暖白微光点固定墨 `TRAY_DOT_INK #FFF6E8` 入表
   //    （计划 §3.3；⛔ 不读 `woodText`——那是随肤 token，曾破 EP12-S8 珠面族铁律）⇒ 57 → **58** 条 / `e9ff…`→`1cdca78b49d8`。
+  //    [WXG-T-1170 · Figma 暂停对话框位图还原] 托管钮副行专用墨 `pauseAssistSubInk #6B4724`
+  //    入表（稿 654:74 实测，压烘图奶油面 ⇒ 新底新墨，判例同 clear 族）⇒ 58 → **59** 条 / `1cdca…`→`3ced7c3efd04`。
   it('④ 色表锁：palette.ts 代码内 hex 条数与指纹不变（§1.9.7①）', () => {
     const src = readFileSync(new URL('../src/view/palette.ts', import.meta.url), 'utf8');
     const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
     const hexes = code.match(/#[0-9A-Fa-f]{6}/g) ?? [];
-    expect(hexes.length).toBe(58);
-    expect(createHash('sha1').update(hexes.join('|')).digest('hex').slice(0, 12)).toBe('1cdca78b49d8');
+    expect(hexes.length).toBe(59);
+    expect(createHash('sha1').update(hexes.join('|')).digest('hex').slice(0, 12)).toBe('3ced7c3efd04');
   });
 });

@@ -241,6 +241,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。
     [MENU_TEXTURES.clearPanelBoard]: { path: 'ui_clear_panel_board' },
     [MENU_TEXTURES.clearStar]: { path: 'ui_clear_star' },
+    // `[WXG-T-1170]` 暂停面板位图四件（母版 `final/assets/menu/pause/`，sharp 量化运行时副本）。
+    // ⚠ `.meta` 待 Cocos 编辑器签发（L1）；未签发 ⇒ 木板回纸面板、钮回纯色面，零功能回归。
+    [MENU_TEXTURES.pauseBoard]: { path: 'ui_pause_board' },
+    [MENU_TEXTURES.pauseBtnResume]: { path: 'ui_btn_pause_resume' },
+    [MENU_TEXTURES.pauseBtnAssist]: { path: 'ui_btn_pause_assist' },
+    [MENU_TEXTURES.pauseBtnSmall]: { path: 'ui_btn_pause_small' },
     // v1 纸面板 / 9-slice 木框已清理；以下两枚按钮底图是设置页缺图腿共用件 ⇒ 保留
     //（`[WXG-T-1019]` 按下态专用纹 `btnWoodPressed` 已随「连腿清理」裁定退场）。
     [MENU_TEXTURES.btnWood]: { path: 'ui_btn_wood_9s' },

@@ -52,9 +52,10 @@ const CONTAINER_EXPECT: Readonly<Record<string, number>> = {
     // docs/architecture/ui-architecture-beads.md §12 登记）。
     // `[WXG-T-1097]` fail/clear 再 +1 = `{name}:scrim` 平级前置蒙版容器（位图木牌/结算板
     // 在容器 BlitLayerUI，容器 Graphics 内联蒙版会罩暗位图 ⇒ 蒙版上楼，同 T-1029 先例）；
-    // pause/sprint-settle/finish 全矢量面板不声明（防双份）。
+    // sprint-settle/finish 全矢量面板不声明（防双份）。
+    // `[WXG-T-1170]` pause 改木板位图腿 ⇒ 同族再 +1（`{pause}:scrim`）。
     play: 1,
-    pause: 2,
+    pause: 3,
     clear: 3,
     fail: 3,
     'sprint-settle': 2,

@@ -1160,9 +1160,10 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(scrimAlphas(playing, `${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b}`)).toEqual([]);
 
         enterPaused(harness); // 静息（t = 1）
+        // `[WXG-T-1170]` 暂停位图腿 ⇒ 内联 scrim 上收路由注入（`{pause}:scrim`，T-1097 判例）；
+        // Node 帧路径（无路由）不得再出现面板 scrim ⇒ 防双份。α 档判据 = binder 声明穷尽（下方静态门）。
         const paused = scrimAlphas(frame(harness), `${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b}`);
-        expect(paused.length).toBe(1); // 阳性对照：确有且仅有一枚面板 scrim
-        expect(paused[0]).toBeCloseTo(PANEL_SCRIM_ALPHA, 10); // 面板态恒 0.5，不再随设置态下调
+        expect(paused).toEqual([]);
 
         // 菜单设置 overlay：同一 α 关系（0 < settingsAlpha < PANEL_SCRIM_ALPHA）在真 shell 渲染链上成立。
         const shell = shellRig(newStorage());
@@ -1191,16 +1192,16 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(vm).not.toMatch(/rgba\(\$\{PANEL_SCRIM_RGB/);
         expect(to).not.toMatch(/rgba\(/);
 
-        // 暂停（动画）/ **购买确认（静态，WXG-T-351）** = 纸面板两件；
-        // `[2026-11-21]` 过关 v1 缺图腿随旧背板清理退场（失败已改木牌位图腿）。
-        expect(frameSites.length).toBe(2);
-        // 冲刺结算 / 全通关 / **过关木牌位图腿（`[WXG-T-949]`）** = 纯遮罩；底板构成不同，不并入纸面板
+        // `[WXG-T-1170]` 暂停改木板位图腿 ⇒ `drawModalFrame` 消费点 2→1（仅剩购买确认）；
+        // 暂停的遮罩+面板由路由注入 + 视图 blit/缺图腿 `drawPaperPanel` 承担。
+        expect(frameSites.length).toBe(1);
+        // 冲刺结算 / 全通关 = 纯遮罩；底板构成不同，不并入纸面板
         // `[WXG-T-1097]` clear 木牌位图腿 ⇒ 内联蒙版上楼路由（`{clear}:scrim` 前置容器）；fail 同批撤净
         // ⇒ 纯遮罩消费点 3→2（sprint-settle / finish，全矢量面板）、timeout 1→0。
         expect(scrimSites.length).toBe(2);
         expect(timeoutScrimSites.length).toBe(0); // 蒙版由路由 scrimAlpha 注入（位图腿不得被容器 Graphics 蒙版罩暗）
         expect(settingsSites.length).toBe(0); // v1.8 起对局面板零设置态；唯一设置态消费点 = 菜单 meta-view
-        expect(panelAlphaSites.length).toBe(2); // 暂停（动画 ×t）+ 购买确认（静态常 α）；过关 v1 缺图腿已清理
+        expect(panelAlphaSites.length).toBe(1); // 购买确认（静态常 α）；暂停已上收路由、过关 v1 缺图腿已清理
         expect(debugOverlay.length).toBe(1); // DEBUG 覆层已搬入 debug-layer（UI-24）
         // 穷尽：view-model 内不得再有裸 `scrimFill`（全部走 ModalFrame；覆层已上楼）。
         const allScrimFill = vm.match(/scrimFill\(UI_SCRIM\.canvas/g) ?? [];
@@ -1235,6 +1236,10 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
             .map((site) => site.slice(0, site.indexOf(':')))
             .sort();
         expect(defaultAlphaPages).toEqual(['levels', 'signin', 'skins']);
+        // `[WXG-T-1170]` 暂停位图腿 ⇒ 面板 scrim α 判据在路由声明穷尽：`bitmapPhaseRoute`
+        //（UI_SCRIM.alpha 常档）三面板 = pause / clear / fail。
+        expect(binder).toContain("pause: bitmapPhaseRoute('pause')");
+        expect(binder.match(/: bitmapPhaseRoute\('/g)?.length).toBe(3);
         expect(mv).not.toContain('PANEL_SCRIM_RGB'); // 菜单侧遮罩 RGB 恒历史 `0,0,0`，不与画布侧同源
         const theme = SRC('view/ui-theme.ts');
         expect(theme).toContain('canvas: PANEL_SCRIM_RGB');

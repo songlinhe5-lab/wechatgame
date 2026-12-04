@@ -7,11 +7,14 @@
  */
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, Viewport } from '@wxgame/framework';
-import { DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, SAFE_EDGE_MARGIN } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, SAFE_EDGE_MARGIN } from '../src/config/tuning.js';
+import { setLiveDesignHeight } from '../src/config/tuning/layout.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
-import { renderPlayFrame } from '../src/ui/play-binding.js';
+import { renderPlayFrame, renderPlayPage, renderPlayPanel } from '../src/ui/play-binding.js';
+import { UiRoot } from '../src/ui/ui-root.js';
+import { PhaseRouteBinder } from '../src/ui/phase-route-binder.js';
 
 /** iPhone X 级 375×812 ⇒ 设计高 round(750×812/375) = 1624。 */
 const TALL_H = 1624;
@@ -60,13 +63,36 @@ describe('对局页 · 动态设计高', () => {
         expect(moved.game.phase).toBe('paused');
     });
 
+    // `[WXG-T-1170]` pause 遮罩上收路由注入（`{pause}:scrim` 平级前置容器，T-1097 判例）
+    // ⇒ 铺满判据走 UiRoot 真装配链：注入腿用 `liveDesignHeight()`（逐机实际屏高）。
     it('暂停遮罩铺满真实屏高（不是 1334）', () => {
         const h = tallHarness('wxgame.beads.test.dh-scrim');
         h.advance(1 / 60);
         h.game.tapDesign(GEAR_HIT_SIZE / 2, (HUD_BAND.yMin + HUD_BAND.yMax) / 2 + DY);
         h.advance(1);
-        const rects = frame(h).commands.filter((c) => c.kind === 'rect' && c.x === 0 && c.y === 0 && c.w === DESIGN_W);
-        expect(rects.some((c) => c.kind === 'rect' && c.h === TALL_H)).toBe(true);
+        expect(h.game.snapshot.panelVisible).toBe(true);
+        setLiveDesignHeight(TALL_H);
+        try {
+            const root = new UiRoot({
+                debugState: () => ({ enabled: false, frameMs: 0, drawMs: 0, paintCalls: 0, commands: 0, tickMs: 0, engineDrawMs: 0, idleMs: 0, breakdown: { vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0, vectorCalls: 0, blitCalls: 0, textCalls: 0 }, phase: 'paused', level: '', detail: '', expanded: false, debugFlags: 0 }),
+            });
+            const binder = new PhaseRouteBinder(root.nav, {
+                menu: () => {},
+                play: (b) => renderPlayPage(h.game, b),
+                replay: () => {},
+                modal: () => {},
+                panel: (b, name) => renderPlayPanel(h.game, b, name),
+                panelTap: () => true,
+            }, 'play');
+            binder.syncPhase('paused', 'normal');
+            const b = new RenderModelBuilder(DESIGN_W, TALL_H);
+            b.begin();
+            root.draw(b, DEFAULT_PALETTE);
+            const rects = b.end().commands.filter((c) => c.kind === 'rect' && c.x === 0 && c.y === 0 && c.w === DESIGN_W);
+            expect(rects.some((c) => c.kind === 'rect' && c.h === TALL_H)).toBe(true);
+        } finally {
+            setLiveDesignHeight(DESIGN_H);
+        }
     });
 
     // `[WXG-T-295 续]` 胶囊避让：真机胶囊值不可在 node 平台复现 ⇒ 白盒钉公式与热区同源。

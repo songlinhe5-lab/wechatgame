@@ -39,14 +39,26 @@ export const GEAR_HIT_SIZE = TOUCH_MIN;
 /** Panel size: 560 × 480 (`panel_dialog`, ux-spec §3.3；结算/过关面板共底板). */
 export const PANEL_SIZE = { w: 560, h: 480 } as const;
 /**
- * 暂停面板专有高度（**v1.8 / WXG-T-934：718 → 364**，暂停面板收敛为三钮两行）。
- * 实算：标题带 100 + 2×88 + 行距 30 + 底衬 58 = **364**；不污染共享 `PANEL_SIZE` 560×480。
- * 历史（K-053）：WXG-T-164 由 480 扩至 600 容第 4 行 → WXG-T-211-S5 扩至 718 容第 5 行；
- * 本次随「全局设置退出暂停面板」收回两行。
- * **避让复核**：plate y∈[485,849] ⇒ 不侵入胶囊区（y≥1214）；面板底 485 > `TRAY_BAND.yMax 450`
- * ⇒ 不再压住托盘本体（遮罩仍全屏，防偷看语义不变）。
+ * 暂停面板专有高度（**`[WXG-T-1170]` 按 Figma「暂停对话框」`644:71` 位图全还原：462 → 1044**，
+ * 木板背景件 581×1044 的自然高；历史 v1.8/WXG-T-934 矢量档 718→364→462 已随位图腿退役）。
+ * 不污染共享 `PANEL_SIZE` 560×480（结算/失败面板仍矢量底板）。
+ * **避让复核**：稿面牌居中（y-up 145..1189）⇒ 顶缘 1189 < 胶囊区 1214 ✓；底缘 145 全屏遮罩
+ * 防偷看语义不变（遮罩仍由路由注入全屏）。
  */
-export const PAUSE_PANEL_H = 462;
+export const PAUSE_PANEL_H = 1044;
+/** `[WXG-T-1170]` 暂停面板专有宽度（Figma 木板背景 581；⛔ 不污染共享 `PANEL_SIZE.w` 560）。 */
+export const PAUSE_PANEL_W = 581;
+/**
+ * `[WXG-T-1170]` 暂停面板钮几何（Figma `644:71`，设计 px；行距 14 = 稿面相邻钮净距）。
+ * 顶缘距牌顶（y-down）：继续 379 / 托管 521 / 小钮行 647；标题中心距牌顶 303。
+ * 宽 400 两枚水平居中（稿 x=175..575）；小钮 192×2 + 16 缝 = 400 同沿对齐。
+ */
+export const PAUSE_BTN = {
+  resume: { w: 400, h: 128, topDown: 379 },
+  assist: { w: 400, h: 112, topDown: 521, titleCyDown: 40, subCyDown: 80 },
+  small: { w: 192, h: 96, topDown: 647, gap: 16 },
+  titleTopDown: 303,
+} as const;
 /** Scrim over board+tray: rgba(42,46,67,0.5) (ux-spec §3.3). */
 export const PANEL_SCRIM_RGB = { r: 42, g: 46, b: 67 } as const;
 export const PANEL_SCRIM_ALPHA = 0.5;
@@ -664,6 +676,16 @@ export const MENU_TEXTURES = {
   clearStar: 'bitmap__ui_clear_star',
   clearNextBtn: 'bitmap__ui_btn_clear_next',
   clearMenuBtn: 'bitmap__ui_btn_clear_menu',
+  /**
+   * `[WXG-T-1170]` 暂停面板位图四件（Figma `暂停对话框 644:71` · 抠图层 `644:72`，2026-12-04
+   * REST `img --scale 2` 节点导出）：木板背景 581×1044（含标题凹槽 / 四角铆钉）、
+   * 橙色继续钮 400×128、奶油托管钮 400×112、奶油小钮 192×96（重玩 / 回菜单共用）。
+   * 母版 `design/art/final/assets/menu/pause/`；缺图腿 = 纸面板 + 纯色圆角钮（同 timeout 口径）。
+   */
+  pauseBoard: 'bitmap__ui_pause_board',
+  pauseBtnResume: 'bitmap__ui_btn_pause_resume',
+  pauseBtnAssist: 'bitmap__ui_btn_pause_assist',
+  pauseBtnSmall: 'bitmap__ui_btn_pause_small',
   /**
    * `[WXG-T-938]` 设置弹窗按钮底板：自选关页「关闭」烘图（`ui_level_select_close@2x`）派生的
    * **无字**厚木 9-slice（235×210，capX 70）。用户令「设置页面的按钮不是选关页面的按钮设计」。

@@ -141,6 +141,37 @@ const NO_DEBUG = {
  * `BeadsGame`），栈只是它的投影；命中链从栈顶向下、modal 在场即屏障。
  */
 describe('WXG-T-440 · 相位面板搬栈', () => {
+    it('[WXG-T-1170] pause 位图腿 ⇒ UiRoot 注入 {pause}:scrim 平级前置蒙版（防偷看判据归路由）', () => {
+        const root = new UiRoot(NO_DEBUG);
+        const calls: string[] = [];
+        const b = new PhaseRouteBinder(
+            root.nav,
+            {
+                menu: () => calls.push('menu'),
+                play: () => calls.push('play'),
+                replay: () => calls.push('replay'),
+                modal: (_builder, name) => calls.push(`modal:${name}`),
+                panel: (_builder, name) => calls.push(`panel:${name}`),
+                panelTap: (name) => {
+                    calls.push(`tap:${name}`);
+                    return true;
+                },
+            },
+            'play',
+        );
+        b.syncPhase('paused', 'normal');
+        const builder = {
+            height: 1334,
+            rect: () => calls.push('rect'),
+            text: () => calls.push('text'),
+            beginContainer: (id: string) => calls.push(`begin:${id}`),
+            endContainer: () => calls.push('end'),
+        } as unknown as RenderModelBuilder;
+        root.draw(builder, {} as BeadsPalette);
+        // 蒙版先发（容器懒建序 ⇒ 整棵在 {pause} 之下 ⇒ 木板位图不被罩暗，T-1097 判例）。
+        expect(calls).toEqual(['play', 'begin:pause:scrim', 'rect', 'end', 'begin:pause', 'panel:pause', 'end']);
+    });
+
     it('syncPhase 幂等：同相位连调不动栈；切相位只换栈顶那一个 modal', () => {
         const { nav, b } = binder('play');
         b.syncPhase('paused', 'normal');

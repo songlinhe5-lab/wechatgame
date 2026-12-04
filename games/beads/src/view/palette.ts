@@ -358,6 +358,8 @@ export interface BeadsPalette {
   readonly clearTextInk: string;
   readonly clearRewardInk: string;
   readonly clearMenuInk: string;
+  /** `[WXG-T-1170]` 暂停托管钮副行墨（Figma 暂停对话框 654:74 稿实测 `(107,71,36)`）。 */
+  readonly pauseAssistSubInk: string;
   /** 纸钮/纸卡按下态面（tokens.md `card_pressed`）。 */
   readonly cardPressed: string;
   /** 纸钮禁用态面（tokens.md `card_disabled`）。 */
@@ -427,6 +429,7 @@ export const DEFAULT_PALETTE: BeadsPalette = {
   clearTextInk: '#FFF4DC', // `[WXG-T-949]` 用时 / 主钮字（Figma #FFF4DC）
   clearRewardInk: '#F9D86B', // `[WXG-T-949]` 豆奖励（Figma #F9D86B）
   clearMenuInk: '#3D2E1E', // `[WXG-T-949]` 次钮字（Figma #3D2E1E）
+  pauseAssistSubInk: '#6B4724', // `[WXG-T-1170]` 暂停托管钮副行（Figma 654:74 #6B4724）
   cardPressed: '#F4EAD7', // card_pressed
   cardDisabled: '#F7F2E6', // card_disabled
   cardDisabledBorder: '#EAE0CC', // card_disabled_border

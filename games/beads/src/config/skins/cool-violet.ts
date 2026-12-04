@@ -68,6 +68,8 @@ const COOL_VIOLET_TOKENS: BeadsPalette = Object.freeze({
     clearTextInk: '#FFF4DC',
     clearRewardInk: '#F9D86B',
     clearMenuInk: '#3D2E1E',
+    // [WXG-T-1170] 暂停托管钮副行同属烘图奶油面专用墨 ⇒ 跨肤同值（判例同上）。
+    pauseAssistSubInk: '#6B4724',
 });
 
 export const COOL_VIOLET_SKIN: BeadsSkin = Object.freeze({

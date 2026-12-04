@@ -393,7 +393,9 @@ describe('beads view model (control-manifest §8)', () => {
     expect(checked).toBe(harness.game.grid.rows * (harness.game.grid.cols - 1)); // 真验了 399 个缝隙
   });
 
-  // ux-spec §3.3：暂停面板必须整屏遮挡（防误触/防偷看），并带「暂停」标题。
+  // ux-spec §3.3：暂停面板带「暂停」标题。`[WXG-T-1170]` 位图腿 ⇒ 遮罩上收路由注入
+  //（`{pause}:scrim` 平级前置容器，层序判据归 `phase-route-binder.test.ts`）；
+  // Node 帧路径**不得再内联 scrim**（防双份 ⇒ 容器 Graphics 蒙版罩暗木板位图，T-1097 判例）。
   it('§3.3 covers the whole canvas with the pause scrim and prints the title', () => {
     const harness = createBeadsHarness({
       noAssemble: true,
@@ -409,7 +411,7 @@ describe('beads view model (control-manifest §8)', () => {
     const scrim = commands.find(
       (c) => c.kind === 'rect' && c.x === 0 && c.y === 0 && c.w === DESIGN_W && c.h === DESIGN_H,
     );
-    expect(scrim).toBeDefined();
+    expect(scrim).toBeUndefined();
     expect(commands.some((c) => c.kind === 'text' && c.text === '暂停')).toBe(true);
   });
 

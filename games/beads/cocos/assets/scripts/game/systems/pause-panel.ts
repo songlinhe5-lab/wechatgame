@@ -12,9 +12,9 @@
  * resolves from a tap.
  *
  * Frozen sources
- *  - layout: `ux/ux-spec.md` §3.3 v1.46 (**560-wide, h = `PAUSE_PANEL_H` = 364**——
- *    WXG-T-934 由五行 718 收到三钮两行；240×88 primary / 240×88 secondary ×2,
- *    row gap 20, rgba(42,46,67,.5) scrim) — mirrored verbatim in `config/tuning.ts`;
+ *  - layout: `[WXG-T-1170]` Figma「暂停对话框」`644:71`（**581×1044 木板位图**，
+ *    继续 400×128 / 托管 400×112 / 小钮 192×96 ×2，行净距 14；scrim rgba(42,46,67,.5)
+ *    不变）——几何镜像在 `config/tuning/menu.ts::PAUSE_BTN`；旧 ux §3.3 v1.46 矢量档退役;
  *  - animation: `ux/ux-spec.md` §5 (入 200ms / 出 150ms, scale 0.9→1.0);
  *  - content list: `pause-settings.md` **v1.8 §2.2 三钮**（继续 / 重玩本关 / 回主菜单；
  *    全局设置全部迁菜单 `settings` 弹窗，暂停面板零设置项）.
@@ -27,20 +27,14 @@ import { ModalLifecycle } from '../../framework/index';
 import {
   DESIGN_H,
   DESIGN_W,
-  PANEL_BUTTON_H,
   PANEL_IN_MS,
   PANEL_OUT_MS,
-  PANEL_PRIMARY_W,
-  PANEL_ROW_GAP,
-  PANEL_SIZE,
-  PANEL_TITLE_BAND_H,
+  PAUSE_BTN,
   PAUSE_PANEL_H,
+  PAUSE_PANEL_W,
   dialogShiftY,
 } from '../config/tuning';
 import type { GameMode } from '../game/state';
-
-/** 托管开关行宽（`ux/bot-replay §3.4`：全宽 440）。 */
-const ASSIST_TOGGLE_W = 440;
 
 /** The things a panel button can ask the game to do. */
 export type PausePanelAction =
@@ -112,55 +106,59 @@ let _normal: PausePanelLayout | null = null;
 let _sprint: PausePanelLayout | null = null;
 
 function panelPlate(): PanelRect {
-  const left = (DESIGN_W - PANEL_SIZE.w) / 2;
-  // 高度用暂停面板专有的 PAUSE_PANEL_H（v1.8 三钮 = 364），宽度沿用共享 PANEL_SIZE.w（560）。
-  // ⚠️ ⛔ 不得回写成 `PANEL_SIZE.h`：那是结算/失败面板共用的 480（任务单「不污染共用 PANEL_SIZE」）。
+  // `[WXG-T-1170]` 稿面木板 581×1044 水平居中、垂直居中（1334 档 y-up 145..1189）。
+  // ⛔ 不得回写成共享 `PANEL_SIZE`（560×480 是结算/失败面板底板）。
   // `[WXG-T-323]` 底缘 = 基准居中 + 逐机位移 ⇒ 面板中心对齐**手机中心**（1334 档位移 0 ⇒ 逐字不变）。
+  const left = (DESIGN_W - PAUSE_PANEL_W) / 2;
   const bottom = (DESIGN_H - PAUSE_PANEL_H) / 2 + dialogShiftY();
-  return rect(left, bottom, PANEL_SIZE.w, PAUSE_PANEL_H);
+  return rect(left, bottom, PAUSE_PANEL_W, PAUSE_PANEL_H);
 }
 
 /**
- * Row 1 primary + **EP15-S2 托管行（440×88）** + row 3 (重玩本关 / 回主菜单)。
- * `ux/bot-replay §3.4`：标题 100 + 3×88 + 2×20 + 底衬 58 = **462 ≤ 480**。
+ * `[WXG-T-1170]` Figma「暂停对话框」`644:71` 稿面几何：继续 400×128 → 托管 400×112 →
+ * 重玩本关 / 回主菜单 192×96 ×2（行净距 14，钮缘距牌顶见 `PAUSE_BTN.topDown`）。
+ * 命中与绘制同源；顶缘一律从 `plate.yMax` 下推 ⇒ `dialogShiftY` 只动牌框、内容不撕裂。
  */
 function normalLayout(): PausePanelLayout {
   if (_normal) return _normal;
   const plate = panelPlate();
   const buttons: PanelButton[] = [];
 
-  // Row 1 — primary "继续", centred, 240×88 (ux-spec §3.3).
-  const primaryTop = plate.yMax - PANEL_TITLE_BAND_H;
-  const primaryBottom = primaryTop - PANEL_BUTTON_H;
+  // Row 1 — primary "继续" 400×128（稿 650:71），水平居中。
   buttons.push({
     id: 'resume',
-    rect: rect((DESIGN_W - PANEL_PRIMARY_W) / 2, primaryBottom, PANEL_PRIMARY_W, PANEL_BUTTON_H),
+    rect: rect(
+      (DESIGN_W - PAUSE_BTN.resume.w) / 2,
+      plate.yMax - PAUSE_BTN.resume.topDown - PAUSE_BTN.resume.h,
+      PAUSE_BTN.resume.w,
+      PAUSE_BTN.resume.h,
+    ),
   });
 
-  // Row 2 — 托管开关（全宽 440×88，ux/bot-replay §3.4）。
-  const assistTop = primaryBottom - PANEL_ROW_GAP;
-  const assistBottom = assistTop - PANEL_BUTTON_H;
+  // Row 2 — 托管钮 400×112（稿 654:71；文案照稿、行为仍 = toggle-assist）。
   buttons.push({
     id: 'toggle-assist',
-    rect: rect((DESIGN_W - ASSIST_TOGGLE_W) / 2, assistBottom, ASSIST_TOGGLE_W, PANEL_BUTTON_H),
+    rect: rect(
+      (DESIGN_W - PAUSE_BTN.assist.w) / 2,
+      plate.yMax - PAUSE_BTN.assist.topDown - PAUSE_BTN.assist.h,
+      PAUSE_BTN.assist.w,
+      PAUSE_BTN.assist.h,
+    ),
   });
 
-  // Row 3 — 重玩本关 / 回主菜单：两枚 240×88、间距 20、整行居中（ux §3.3 v1.46）。
-  const row2Top = assistBottom - PANEL_ROW_GAP;
-  const row2Bottom = row2Top - PANEL_BUTTON_H;
-  const rowGap = 20;
-  const rowW = PANEL_PRIMARY_W * 2 + rowGap;
-  const rowLeft = (DESIGN_W - rowW) / 2;
+  // Row 3 — 重玩本关 / 回主菜单：两枚 192×96、缝 16、整行与上两钮左沿对齐（稿 650:74/77）。
+  const smallY = plate.yMax - PAUSE_BTN.small.topDown - PAUSE_BTN.small.h;
+  const rowLeft = (DESIGN_W - (PAUSE_BTN.small.w * 2 + PAUSE_BTN.small.gap)) / 2;
   buttons.push({
     id: 'restart',
-    rect: rect(rowLeft, row2Bottom, PANEL_PRIMARY_W, PANEL_BUTTON_H),
+    rect: rect(rowLeft, smallY, PAUSE_BTN.small.w, PAUSE_BTN.small.h),
   });
   buttons.push({
     id: 'go-menu',
-    rect: rect(rowLeft + PANEL_PRIMARY_W + rowGap, row2Bottom, PANEL_PRIMARY_W, PANEL_BUTTON_H),
+    rect: rect(rowLeft + PAUSE_BTN.small.w + PAUSE_BTN.small.gap, smallY, PAUSE_BTN.small.w, PAUSE_BTN.small.h),
   });
 
-  _normal = { panel: plate, buttons, titleY: plate.yMax - 60 };
+  _normal = { panel: plate, buttons, titleY: plate.yMax - PAUSE_BTN.titleTopDown };
   return _normal;
 }
 

@@ -14923,6 +14923,30 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1170
+
+**用户令 · 暂停对话框按 Figma 位图全还原** · 负责：执行端(Trae) · 状态：🔧 **进行中（2026-12-04）**
+
+用户令「读取figma里暂停对话框设计，调整游戏中的实现」。Figma `PBIK3RbfGlfzFsAnd97ZsP` · page `644:71 暂停对话框` · frame `644:72`（750×1334）。两裁（AskUserQuestion）：**位图全还原**（照 T-949 先例）+ **托管照稿面文案、行为不动**。
+
+### 落码
+
+- **资产四件**（REST `img --scale 2` 节点导出，effects 空 ⇒ 无裁切）：`644:73` 木板 581×1044 / `650:72` 橙继续钮 400×128 / `654:72` 奶油托管钮 400×112 / `650:75` 奶油小钮 192×96（`650:78` 共用）。母版 `final/assets/menu/pause/`；运行时 sharp 量化（board 238.9 KiB + 钮 87.2 KiB）；来源账 `asset-provenance §0.6`。⚠ `.meta` 待编辑器签发（L1）⇒ 真机暂走缺图腿。
+- **接线**：`MENU_TEXTURES` 四键 + harness `MENU_FILE` + `beads-blit-carrier::BITMAP_ASSETS` 四条。
+- **版式**：`PAUSE_PANEL_W=581` / `PAUSE_PANEL_H=1044`（⛔ 不污染共享 `PANEL_SIZE`）+ `PAUSE_BTN` 稿面几何（topDown 379/521/647、行净距 14、钮内锚 40/80）；`pausePanelLayout` 重写（命中与绘制同源）；`panelPlate` 居中 + `dialogShiftY` 保留。
+- **渲染**：`drawPausePanel` 位图腿（blit 过 `frame*` 族同比缩放）+ 缺图腿（`drawPaperPanel`/`drawButton` 同几何）；标题 64 `detailTitle` + `clearTitleInk` + `LEVEL_DETAIL_TITLE_SHADOW`；继续 48 `clearTextInk`；托管主行 36 + 副行 22（稿 18 低于可读档 ⇒ `plateSub`，判例 T-614）；小钮 30 `clearMenuInk`。新墨 `pauseAssistSubInk #6B4724`（色表锁 58→**59** / `3ced7c3efd04`，两肤同值）。
+- **层序**：pause → `bitmapPhaseRoute`（`{pause}:scrim` 前置注入，T-1097 判例）；视图撤内联 scrim，α×t 坡道退役（fail/clear 先例）；`CONTAINER_EXPECT.pause` 2→3。
+- **文案**：`panelLabel` toggle-assist 「托管：开/关」→「托管」+ 静态副行「看广告启动 · 每日3次 · 保证1星」（点击行为不动）。
+- **登记**：`ui-architecture-beads §12` 视觉变更段（2026-12-04）。
+
+### 判据与验证
+
+- 适配：`pause-settings` §8-1（内联 scrim 负断言）/ §8-5（581×1044）、`view-model` §3.3、`bead-style-settings`（frameSites 2→1 / panelAlphaSites 2→1 / bitmapPhaseRoute ×3 穷尽）、`bead-render` 色表锁、`ui-golden` 容器口径。
+- 新增：`phase-route-binder` `{pause}:scrim` 注入序一例。
+- 金样：pause 态重抓（其余 12 态零动）；`verify` 全绿读数见提交回填。
+
+---
+
 ## WXG-T-1169
 
 **用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **进行中（2026-12-04）**

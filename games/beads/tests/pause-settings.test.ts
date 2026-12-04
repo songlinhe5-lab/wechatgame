@@ -172,18 +172,15 @@ describe('S9 pause & settings', () => {
     // v1.8（WXG-T-934）：面板高 364，标题带内非钮点 = yMax−40。
     const scrimPoint = { x: 375, y: pausePanelLayout('normal').panel.yMax - 40 };
 
-    // The scrim really does cover the board **and** the tray (§2.2).
+    // The scrim has moved to the route-injected `{pause}:scrim` container
+    //（`[WXG-T-1170]` 位图腿 ⇒ T-1097 判例：视图内联蒙版会罩暗木板位图，⛔ 不得回归）。
     const builder = new RenderModelBuilder(750, 1334);
     builder.begin();
     renderPlayFrame(game, builder);
     const commands = builder.end().commands;
     const rects = commands.filter((c): c is RectCommand => c.kind === 'rect');
     const scrim = rects.find((r) => r.fill?.includes('rgba(42,46,67'));
-    expect(scrim).toBeDefined();
-    const coversBand = (yMin: number, yMax: number): boolean =>
-      scrim!.y <= yMin && scrim!.y + scrim!.h >= yMax && scrim!.x <= 0 && scrim!.w >= 750;
-    expect(coversBand(PUZZLE_BAND.yMin, PUZZLE_BAND.yMax)).toBe(true); // board
-    expect(coversBand(TRAY_BAND.yMin, TRAY_BAND.yMax)).toBe(true); // tray
+    expect(scrim).toBeUndefined();
     // And the dialog itself, with **v1.8 三钮** labelled（设置项已全部迁菜单 settings）。
     const labels = commands
       .filter((c): c is TextCommand => c.kind === 'text')
@@ -396,10 +393,10 @@ describe('S9 pause & settings', () => {
     for (const mode of ['normal', 'sprint'] as const) {
       const layout = pausePanelLayout(mode);
       expect(rectsOverlap(layout.panel, CAPSULE_AVOID)).toBe(false);
-      expect(layout.panel.xMax - layout.panel.xMin).toBe(560);
-      // v1.8（WXG-T-934）：暂停面板专有高 364；EP15-S2 托管行 +108 ⇒ **462**。
-      // 避让实算：plate yMax = (1334+462)/2 = 898 < CAPSULE_AVOID.yMin 1214 ✓。
-      expect(layout.panel.yMax - layout.panel.yMin).toBe(462);
+      // `[WXG-T-1170]` Figma 位图全还原：木板 581×1044（稿 `644:73`）。
+      expect(layout.panel.xMax - layout.panel.xMin).toBe(581);
+      expect(layout.panel.yMax - layout.panel.yMin).toBe(1044);
+      // 避让实算：plate yMax = (1334+1044)/2 = 1189 < CAPSULE_AVOID.yMin 1214 ✓。
       // 三钮、零设置项（v1.8 终态）。
       expect(layout.buttons.map((b) => b.id)).toEqual(['resume', 'toggle-assist', 'restart', 'go-menu']);
       // S9 §8-5 行重叠复核：任意两钮共享面积 ⇒ 命中测试会因数组序赢者吞掉后者。
