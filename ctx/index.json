@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "c740268d355e2660fdbf0cb7de83dc3a6af77e229ae05aa77199dfb70792c2df",
+      "sha256": "4f3698124144cfdc84b1f32d2289384d8843950bf1a8029f906bdfe6c3848e7e",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 486188 14799 normal",
+          "summary": "1 production/TASKS-DETAIL.md 486849 14806 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "5473093510eeebcfae922e526a8befc570366adba81509cda1f00b3a16809520",
+      "sha256": "539d2b18a1c56f01e99c2baec3d5af3e8aeeba44601d847856b0b7f3e899c2f7",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 463 行 / 143136 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 463 行 / 143128 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14799 行 / 486188 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14806 行 / 486849 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14800 · §WXG-T-1152=14483+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14807 · §WXG-T-1152=14483+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -80836,17 +80836,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 486188,
-      "lines": 14799,
-      "sha256": "c883eb8d99eeba0868890bdea2d4fedfb2211550568f0cb5918c40e10b7081db",
+      "tokens": 486849,
+      "lines": 14806,
+      "sha256": "1be38f11dbbc3e6dc7f854bb816ad62b3f847980eae63b80290bf178db416d28",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14800,
-          "tokens": 486171,
+          "endLine": 14807,
+          "tokens": 486832,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100254,8 +100254,8 @@
           "anchor": "§WXG-T-1163",
           "level": 2,
           "startLine": 14776,
-          "endLine": 14800,
-          "tokens": 876,
+          "endLine": 14807,
+          "tokens": 1537,
           "summary": "TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 惯性/飞行/短震叠加压测仪表与取证规程交",
           "keywords": [
             "WXG",
@@ -100267,9 +100267,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 143136,
+      "tokens": 143128,
       "lines": 463,
-      "sha256": "a1fcb66237ae5c8f78f18aa00e94ef1daf520cc4a086d76bb7f5669fa670a398",
+      "sha256": "0a1599ce2af1979f704b589862f45ff09b12e2ebf1b9f18875f5695355ac22d5",
       "tier": "hot",
       "sections": [
         {
@@ -100277,7 +100277,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 464,
-          "tokens": 143128,
+          "tokens": 143119,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102772,17 +102772,17 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 13708,
-      "lines": 289,
-      "sha256": "89897d70d92b9f2820d3290be408130fa76465b1ee7b874ff58733675f92b1d1",
+      "tokens": 13851,
+      "lines": 290,
+      "sha256": "ce6ed2b81c4338ae413b158066e4abf41d8550625602226c39aa9d63c865e9bc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（v3 实施蓝图终稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 290,
-          "tokens": 13676,
+          "endLine": 291,
+          "tokens": 13820,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -103095,8 +103095,8 @@
           "anchor": "§五、可执行 TODO List（v3 实施蓝图 Track 分组跟进）",
           "level": 2,
           "startLine": 225,
-          "endLine": 269,
-          "tokens": 2695,
+          "endLine": 270,
+          "tokens": 2838,
           "summary": "",
           "keywords": [
             "TODO",
@@ -103127,8 +103127,8 @@
           "anchor": "§Track B · 相机稳定性、飞行池验证与真机压测（P1）",
           "level": 3,
           "startLine": 236,
-          "endLine": 245,
-          "tokens": 614,
+          "endLine": 246,
+          "tokens": 757,
           "summary": "[x] TODO-UX-01：补充 board-camera.ts 双指中点焦点缩放（applyPinch 反向 off",
           "keywords": [
             "Track",
@@ -103142,8 +103142,8 @@
         {
           "anchor": "§Track C · 「烫熨」高潮仪式与 ASMR 音色资产（P1）",
           "level": 3,
-          "startLine": 246,
-          "endLine": 252,
+          "startLine": 247,
+          "endLine": 253,
           "tokens": 306,
           "summary": "[ ] TODO-AV-01：实现过关 3 段式 1400ms「烫熨融合成型」收尾演出（复用 waveProgress ",
           "keywords": [
@@ -103158,8 +103158,8 @@
         {
           "anchor": "§Track D · 关卡心流与近色质量收敛（P1）",
           "level": 3,
-          "startLine": 253,
-          "endLine": 259,
+          "startLine": 254,
+          "endLine": 260,
           "tokens": 269,
           "summary": "[ ] TODO-LV-01：清理 level-flow-calibration-report-20261130.md ",
           "keywords": [
@@ -103174,8 +103174,8 @@
         {
           "anchor": "§Track E · 长线留存、展厅与商业化放大（P2）",
           "level": 3,
-          "startLine": 260,
-          "endLine": 269,
+          "startLine": 261,
+          "endLine": 270,
           "tokens": 270,
           "summary": "[ ] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
@@ -103190,8 +103190,8 @@
         {
           "anchor": "§六、核心验证指标（Playtest / 上线阶段对齐）",
           "level": 2,
-          "startLine": 270,
-          "endLine": 281,
+          "startLine": 271,
+          "endLine": 282,
           "tokens": 259,
           "summary": "首关完成率 未开启引导 [待真机] 上线 TODO-FLOW-01 + FLOW-06 后 ≥ 92%",
           "keywords": [
@@ -103205,8 +103205,8 @@
         {
           "anchor": "§七、变更与跟进记录",
           "level": 2,
-          "startLine": 282,
-          "endLine": 290,
+          "startLine": 283,
+          "endLine": 291,
           "tokens": 850,
           "summary": "2026-12-01（v1） 初版建档：完成拼豆/排序消除品类行业对标、诊断「千面拼豆」现状 10 项体验与机制问题，输",
           "keywords": [
@@ -123569,17 +123569,17 @@
     },
     {
       "path": "production/specs/beads-ux-04-device-stress-probe/checklist.md",
-      "tokens": 938,
-      "lines": 33,
-      "sha256": "b1e34126aa2c778210d83eef45eb5d40e9fa53324477f4ec1ccc51812cbc7270",
+      "tokens": 999,
+      "lines": 34,
+      "sha256": "77885efc5fa7f44d1f2806bd9872930f99bc69605f167ec84c95c1be009deab5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 压测仪表与取证规程",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 907,
+          "endLine": 35,
+          "tokens": 968,
           "summary": "关联：production/specs/beads-ux-04-device-stress-probe/spec.md ",
           "keywords": [
             "Checklist",
@@ -123657,16 +123657,15 @@
           "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行）",
           "level": 2,
           "startLine": 29,
-          "endLine": 34,
-          "tokens": 167,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "endLine": 35,
+          "tokens": 227,
+          "summary": "[x] 第 1 轮独立零信任盲审（2026-12-04，目标提交 5ac6e1dd）结论：PASS（0 P0 / 0 P",
           "keywords": [
             "PASS",
-            "production",
-            "TASKS",
-            "DETAIL",
-            "WXG",
-            "收尾闭环"
+            "ac6e1dd",
+            "收尾闭环",
+            "盲审",
+            "后由盲审端执"
           ]
         }
       ]

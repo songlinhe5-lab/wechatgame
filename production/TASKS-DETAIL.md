@@ -14775,7 +14775,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1163
 
-**TODO-UX-04 · 真机大倍率触控采样率与 `ShellPerfProbe` 惯性/飞行/短震叠加压测仪表与取证规程交接包** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：🔄 **规划就绪/待施工（2026-12-03）**
+**TODO-UX-04 · 真机大倍率触控采样率与 `ShellPerfProbe` 惯性/飞行/短震叠加压测仪表与取证规程交接包** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ **完成（2026-12-04，第 1 轮盲审 PASS 收口；真机实测表待物理机回填）**
 
 承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track B `TODO-UX-04`（第 243 行），按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
 
@@ -14794,6 +14794,13 @@ tick 18.1  引 3.5  空 16.4 ms
 **白名单**：新增 `games/beads/tests/ux04-stress-probe.test.ts`、`production/qa/beads/ux04-device-stress-protocol.md`；修改 `packages/framework/src/core/input/input-manager.ts`、`packages/framework/tests/core/input-manager.test.ts`、`games/beads/src/diagnostics/shell-perf-probe.ts`、`games/beads/src/game/{beads-game,beads-shell}.ts`、5 份 Cocos 镜像（仅 `framework:sync` 自动生成）、`ctx/{index.json,BUDGET.md,hot-files.md}`（仅 `ctx:build`）及本目录 `tasks.md` / `checklist.md`。⛔ 碰 `packages/framework/src/contracts/**`、`wechat.ts`、`play-page.ts`（与 `WXG-T-1162` 零冲突）、`.scene/.prefab/.meta`、两份金样/封箱夹具及工作区并发脏文件。
 
 **教训命中**：K-036、K-051、K-089、K-144、K-183、K-193、K-225、K-243、K-046（工作树全局最大号 1162 ⇒ 1163）。
+
+**执行与第 1 轮独立零信任盲审实证（2026-12-04 · 提交 `5ac6e1dd4796d7d850cb663fdf9becc92bc7868a`）**：
+- **盲审结论**：**`PASS`**（`0 P0 / 0 P1 / 4 P2` 非阻断观察项；15 项变更文件 100% 落在 `spec.md §4` 硬白名单内，零越界；后续提交未改动本单任何文件）。
+- **门禁与测试实证**：定向单测 `packages/framework/tests/core/input-manager.test.ts` **19/19 passed**、`games/beads` 5 文件（`ux04-stress-probe` 10 / `drag-window-probe` 7 / `beads-diagnostics-plugins` 4 / `ui-golden` 13 / `bead-style-seal` 12）**46/46 passed**；`ctx:check` **OK**；`pnpm run verify` 26 项全执行 **`PASS 26 | WARN 0 | SKIP 0 | FAIL 0`**（`packages/framework` 67/67 文件 **701/701 passed**、`games/beads` 155/155 文件 **2142 passed / 7 skipped**、`games/breakout` 12/12 文件 **239/239 passed**、`node --test` **12/12 passed**；`check:contracts` 7 锁文件 / 116 冻结符号 / `ADR-0042`、`check:arch`、`check:es5spread`、`typecheck`、`framework:sync:check`、`cocos:check`、`check:frozen-values`、`check:assets`、`selftest:fast` 全绿）。
+- **P2 非阻断观察项备案（4 条）**：① `beads-shell.ts:766-776` 压测激活期每帧传新对象字面量（常态/release 零分配，后续可换壳内 scratch）；② `shell-perf-probe.ts:206-215,256,301` `reset()` 未清 `_stress*`（`dispose` 后已置空 `_perfProbe`）、`sampleStressFrame` 未拦截 `Infinity`、`recordHaptic` 未防 `nowMs < t` 回跳；③ `ux04-device-stress-protocol.md:21,41` 措辞微瑕（「缩放滑条」已按 WXG-T-462 隐藏、「从托盘拖放」实为点选托盘+点按盘面）；④ `ux04-stress-probe.test.ts:278` `gliding || dragging` 断言略宽但第 291 行已硬锁 `s.glidingFrames > 0`。
+- **真机阻塞说明（K-036 / K-225）**：自动化环境无物理 iOS / Android 真机与微信上传私钥，`ux04-device-stress-protocol.md §4` 保持 `[待真机回填]` 空白表，未修改 `wechat.ts` 短震节流（待真机实测坐实后再决策），蓝图 `TODO-UX-04` 按 K-036 保持 `[ ]` 不勾选。
+- **知识库沉淀统计**（`node tools/scripts/kb-sync.mjs --task=WXG-T-1163`）：新增 0 / 修改 0 / 激活 0 / 归档 0（活跃条目 240，nextId 244）。
 
 
 

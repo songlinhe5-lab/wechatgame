@@ -242,6 +242,7 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 - [x] **TODO-UX-03**：完成 32×32~48×48 大盘下 Focus Dim（Blit 调制）、`FLIGHT_POOL_MAX = 32` 与 `trayActionableMask` 渲染通道的逐帧耗时基线对照，确认零 GC 分配与封箱金样快照零漂移。
   - 落地：WXG-T-1162（2026-12-04，两轮独立盲审 PASS 收口，`92bc8e78`+`e5eaec2a`+`41a6cfd8`+`2ffa05aa`）。收口 `play-page.ts` H1（`beadDraft` 复用）/ H2（落盘飞行包围盒短路）/ H3（托盘 3 草稿槽 + `flightPopScratch`）并同步 Cocos 镜像；新增 `tools/scripts/beads-ux03-bench.mjs`、`games/beads/tests/ux03-render-baseline.test.ts`（21 例覆盖 S1–S6）与 `production/qa/beads/ux03-large-board-perf-baseline.md`；20 组大盘×通道命令分项优化前后逐字节恒等，SYN-48² Focus Dim GC 总耗时 −36%~−43%，`ui-golden` 13 态与 `bead-style-seal` S3 四腿零修改夹具全绿。
 - [ ] **TODO-UX-04**：补齐真机（iOS / Android 微信小游戏）大倍率下触控采样率与 `ShellPerfProbe` 帧间隔压测取证，验证惯性、飞行池叠加与高频短震不掉帧。
+  - 仪表与规程已落地：**`WXG-T-1163`**（`5ac6e1dd`，2026-12-04 第 1 轮盲审 **PASS**）：补齐 `InputManager.moveEventCount`（零分配不动 L0 契约）、`ShellPerfProbe` 正交压测会话、`globalThis.__ux04` 免日志抄录柄、单测及真机压测规程 `production/qa/beads/ux04-device-stress-protocol.md`；真机实测读数 `[待真机回填]`（物理 iOS / Android 预览回填后再闭环勾选并按 K-225 评估是否另立短震降级单）。
 
 ### Track C · 「烫熨」高潮仪式与 ASMR 音色资产（P1）
 
