@@ -15,17 +15,17 @@
 - [x] 体积与内存：全 21 条 SFX `gen-sfx.mjs` 实测 base64 总量 `<= 120 KB`，估算解码 PCM `<= 1.2 MB`，`check:size` 主包 `<= 3600 KB`（红线 `4096 KB`）；全 21 条时长严格 `<= ux-spec §5` 硬上限；`AUDIO_HEARABLE_FLASH_HZ <= 3 Hz`
 
 ## 3. 测试覆盖与自动化门禁
-- [x] 新增 `games/beads/tests/audio-asmr-assets.test.ts` 并同步更新 5 个受影响单测文件（未削弱核心契约断言）
+- [ ] 新增 `games/beads/tests/audio-asmr-assets.test.ts` 并同步更新 5 个受影响单测文件（未削弱核心契约断言）
 - [x] `pnpm run typecheck` 通过
 - [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
 - [x] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
 - [x] `pnpm run check:size` 通过并记录主包实测读数
-- [x] 定向 `vitest`（`audio-asmr-assets`、`audio-dispatch`、`effects-dispatch`、`iron-finale`、`confetti`、`flow-audit-regressions`、`ui-golden`、`bead-style-seal`）全绿
-- [x] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因，不当作 `PASS`）
+- [ ] 定向 `vitest`（`audio-asmr-assets`、`audio-dispatch`、`effects-dispatch`、`iron-finale`、`confetti`、`flow-audit-regressions`、`ui-golden`、`bead-style-seal`）全绿
+- [ ] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因，不当作 `PASS`）
 
 ## 4. 资产实测表与框架镜像
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
-- [x] 已将 `gen-sfx.mjs` 打印的 21 条实测表（ms / 上限 / mp3KB / b64KB / pcmKB / 状态）与 `check:size` 读数完整回填至下方 `§6`
+- [ ] 已将 `gen-sfx.mjs` 打印的 21 条实测表（ms / 上限 / mp3KB / b64KB / pcmKB / 状态）与 `check:size` 读数完整回填至下方 `§6`
 - [x] `ui-golden.test.ts`（13 态）与 `bead-style-seal.test.ts` 无需改动测试夹具即全绿
 
 ## 5. 收尾闭环（盲审 PASS 后执行）

@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "7aff6a5174eaf72dd6876a5979e07603d1af812c6e067d00d816d1756b17ed97",
+      "sha256": "0f44909ac72bfb5577203328f6e5936d44f97cc785e47ba1be073e69676a3e1e",
       "tier": "normal",
       "sections": [
         {
@@ -120328,7 +120328,7 @@
       "path": "production/specs/beads-av-02-asmr-audio/checklist.md",
       "tokens": 1718,
       "lines": 66,
-      "sha256": "592d06b3abf157e9b4b64e4214d2986059e19bc2e5b95769085fa995c2508f41",
+      "sha256": "6a7e08ff411463ec7e6a60a3b3efa607df537f66633247e08ab23e7352723ed1",
       "tier": "normal",
       "sections": [
         {
@@ -120385,7 +120385,7 @@
           "startLine": 17,
           "endLine": 25,
           "tokens": 186,
-          "summary": "[x] 新增 games/beads/tests/audio-asmr-assets.test.ts 并同步更新 5 个",
+          "summary": "[ ] 新增 games/beads/tests/audio-asmr-assets.test.ts 并同步更新 5 个",
           "keywords": [
             "games",
             "beads",
@@ -120759,17 +120759,17 @@
     },
     {
       "path": "production/specs/beads-av-02-asmr-audio/tasks.md",
-      "tokens": 2784,
-      "lines": 75,
-      "sha256": "cb9aff678f40522fb395811d1e3dd34a965f8a9cf3f673b6e1afa6f2a34100dd",
+      "tokens": 4710,
+      "lines": 116,
+      "sha256": "ec9a5bedfa7a792836da517115267af650e7a574f35a3da2d8dfc328edade42e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads AV-02 ASMR 真实采样音色与双新 Clip 升级",
           "level": 1,
           "startLine": 1,
-          "endLine": 76,
-          "tokens": 2765,
+          "endLine": 117,
+          "tokens": 4690,
           "summary": "关联 Spec：production/specs/beads-av-02-asmr-audio/spec.md ｜ Ta",
           "keywords": [
             "Tasks",
@@ -120828,8 +120828,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 73,
-          "endLine": 76,
-          "tokens": 38,
+          "endLine": 117,
+          "tokens": 1964,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
