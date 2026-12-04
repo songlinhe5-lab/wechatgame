@@ -756,6 +756,9 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     let fromSize: number;
     let toSize: number;
     let directToTarget = false;
+    // 弧线凸向（+1 = 下凸）：盘→盘两格都在珠面，下凸会把珠子压进底槽面板上方
+    // （`flights` 容器在 `BlitLayerUI` 顶层 ⇒ 视觉上「珠子骑在底槽上面」）⇒ 改上凸抛物线。
+    let arcSign = 1;
 
     if (kind === FLIGHT_KIND_BOARD_TO_TRAY) {
       fromX = boardCenterX(snap, snap.flightFromCols[i]!);
@@ -802,6 +805,7 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
       toY = boardCenterY(snap, snap.flightToRows[i]!);
       fromSize = snap.gridCell;
       toSize = snap.gridCell;
+      arcSign = -1; // [BUGFIX] 盘→盘弧线向上凸（⛔ 下凸穿越底槽区域）
       if (!onScreen(fromX, fromY, fromSize, builder.height)) {
         // 屏外起点 ⇒ 复用既有 22px 竖直下落，不画跨屏弧线。
         const drop = (1 - progress) * (1 - progress) * GROUP_LAND_DROP_PX;
@@ -843,7 +847,7 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     flightDraft.lift = 0;
     flightDraft.liftX = 0;
     flightDraft.scale = 1;
-    drawFilledBead(builder, x, y + Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
+    drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
   }
   builder.endContainer();
 }
