@@ -14923,6 +14923,19 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1169
+
+**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **进行中（2026-12-04）**
+
+用户 2026-12-04 裁定：「珠子飞进珠面的槽，需要在托盘下面；珠子飞进托盘的槽，需要在托盘上面」。旧实现全部三路径飞行珠共用 `flights` 容器（`drawTray` 之后、`BlitLayerUI` 顶层）⇒ tray→board / board→board 的越区飞行段骑在底槽面板上。
+
+**改法**：
+- `view/play-page.ts::drawFlights` 加 `toTray` 过滤参数拆两路：`toTray=false`（TRAY_TO_BOARD / BOARD_TO_BOARD）画在 `drawTray` **之前**且**不开容器** ⇒ 矢量臂走命令序、tint 臂走默认 blit 通道（恒低于面板 Graphics，T-1081 通道序判例），双臂一致被面板遮住；`toTray=true`（BOARD_TO_TRAY）容器改名 `flightsTray`（`drawTray` 之后）⇒ 容器子树在默认通道之后，真机也压过面板（P0-6 语义保持）。
+- `view/bead-render.ts::FilledBeadOptions.flight`：tint 臂 blit 打 `fx.flight = 1`（`tintFx` 每珠新建对象 ⇒ 零跨珠泄漏、零额外分配；宿主 resolver 零消费），供测试把在途珠 blit 从「盘面格珠体集」排除（替代原按 `flights` 容器排除）。
+- 测试契约同步：`flight-fx.test.ts` M2 断言反转为「托盘容器**之前**」；`flow-audit-regressions.test.ts` S7 与 `ux03-render-baseline.test.ts` 等价前哨改 `flightsTray`；`beadCellSet` 双容器 id + `fx.flight` 排除。`ui-golden` 静态帧 `flightCount === 0` ⇒ `CONTAINER_EXPECT` 与金样零漂移（13 态零重抓通过）。
+
+**验证**：定向 5 文件 `vitest` 118/118 PASS；`framework:sync` 写入镜像 2 件 + `framework:sync:check` ✅；`pnpm run verify` **26/26 PASS**（WARN 0 | SKIP 0 | FAIL 0）。
+
 ## WXG-T-1168
 
 **TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包** · 负责：主理人(Neon)·规划/盲审轨 ＋ 执行端 · 状态：✅ **完成（2026-12-04）**

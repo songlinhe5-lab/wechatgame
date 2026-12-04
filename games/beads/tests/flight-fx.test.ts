@@ -466,11 +466,13 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
     const trayEnd = model.commands.findIndex((c, i) => i > trayStart && c.kind === 'containerEnd');
     expect(trayEnd).toBeGreaterThan(trayStart);
     const from = boardPoint(snap, 0, 0);
+    // [WXG-T-1169 · 用户 2026-12-04 裁定] 飞入珠面格（board→board / tray→board）的飞行珠
+    // 必须画在**托盘之前**（越过托盘区被面板遮住，⛔ 不得骑在底槽上）。
     expect(
-      model.commands.slice(trayEnd + 1).some(
+      model.commands.slice(0, trayStart).some(
         (c) => c.kind === 'circle' && Math.abs(c.x - from.x) < 1e-6 && Math.abs(c.y - from.y) < 1e-6,
       ),
-      '飞行珠的矢量圆必须出现在托盘容器之后',
+      '飞行珠的矢量圆必须出现在托盘容器之前（托盘面板遮住越区段）',
     ).toBe(true);
   });
 

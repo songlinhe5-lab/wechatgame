@@ -170,10 +170,12 @@ function beadCellSet(cmds: readonly DrawCommand[], snap: ReturnType<typeof creat
     const out = new Set<string>();
     let flightDepth = 0;
     for (const c of cmds) {
-        if (c.kind === 'container') { if ((c as { id?: string }).id === 'flights') flightDepth++; continue; }
+        if (c.kind === 'container') { if ((c as { id?: string }).id === 'flights' || (c as { id?: string }).id === 'flightsTray') flightDepth++; continue; }
         if (c.kind === 'containerEnd') { if (flightDepth > 0) flightDepth--; continue; }
         if (flightDepth > 0 || c.kind !== 'blit') continue;
         const b = c as BlitCommand;
+        // [WXG-T-1169] toGrid 飞行珠不再入容器（默认 blit 通道 ⇒ 被托盘面板遮）⇒ 按 fx.flight 排除。
+        if ((b.fx as { flight?: number } | undefined)?.flight) continue;
         if (!String(b.textureId).startsWith('mask__bead')) continue;
         const j = Math.round((b.x + b.w / 2 - (snap.gridLeft + snap.gridCell / 2)) / snap.gridPitch);
         const i = Math.round(((snap.gridTop - snap.gridCell / 2) - (b.y + b.h / 2)) / snap.gridPitch);
@@ -297,7 +299,8 @@ describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 短路等价', () => {
         injectChannel(snap, 'C0');
         expect([...cells].sort()).toEqual([...beadCellSet(render(snap).commands, snap)].sort());
         expect(countKind(cmds, 'container')).toBe(countKind(cmds, 'containerEnd'));
-        expect(cmds.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flights')).toBe(true);
+        // [WXG-T-1169] board→tray 路容器改名 'flightsTray'（珠全落座仍无条件成对开 ⇒ 本断言语义不变）。
+        expect(cmds.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray')).toBe(true);
     });
 
     it('第 33 颗推入返回 false 且 snap.flightCount 恒 ≤ 32；120 帧后 9 条飞行数组引用不变', () => {
@@ -318,14 +321,15 @@ describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 短路等价', () => {
         after.forEach((a, i) => expect(a).toBe(refs[i])); // 定长数组零重建
     });
 
-    it('飞行在途帧发成对 container(flights)/containerEnd', () => {
+    it('飞行在途帧发成对 container/containerEnd 且带在途珠 blit', () => {
         useTint();
         const h = fullBoardHarness(48);
         const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
         injectChannel(snap, 'C2a');
         const cmds = render(snap).commands;
         expect(countKind(cmds, 'container')).toBe(countKind(cmds, 'containerEnd'));
-        expect(cmds.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flights')).toBe(true);
+        // [WXG-T-1169] toGrid 路无容器 ⇒ 断言改在途珠标记（C2a 帧为落盘在途 = toGrid 珠）。
+        expect(blits(cmds).some((b) => (b.fx as { flight?: number } | undefined)?.flight === 1)).toBe(true);
     });
 });
 

@@ -298,6 +298,11 @@ export interface FilledBeadOptions {
    */
   readonly dimMix?: number;
   /**
+   * `[WXG-T-1169]` 飞行珠标记（仅 tint 臂落 `fx.flight = 1`，供渲染基线测试把在途珠
+   * blit 从「盘面格珠体集」排除；宿主 resolver 零消费，⛔ 不影响合成）。
+   */
+  readonly flight?: boolean;
+  /**
    * 珠色墨水组（v1.40 关卡色板）：hex 表 + 预烘焙端点。缺省 ⇒ demo 默认色板
    * （`LEVELS_DATA.palette`）。调用方（view-model）每帧复用同一引用 ⇒ 零分配。
    */
@@ -908,7 +913,10 @@ export function drawFilledBead(
       // `[ADR-0029 §8.2]` 具象化在效果模块（`tintFx`），⛔ 不在 beads 手写 `{ base }` 字面量。
       // [WXG-T-1146 → WXG-T-1154 · P0-1] Focus Dim：非目标珠退让改走 `alpha` 原生调制
       //（同 tile 一条调制腿；⛔ 混色 hex 不入 `fx.base`，图集键数锁死在色数×2）。
-      tintBlitOpts.fx = tintFx(beadColorOf(inks, colorIdx));
+      // [WXG-T-1169] 飞行珠 blit 打 `fx.flight` 标记（tintFx 每珠新建对象 ⇒ 零跨珠泄漏）。
+      tintBlitOpts.fx = options.flight === true
+        ? Object.assign(tintFx(beadColorOf(inks, colorIdx)), { flight: 1 })
+        : tintFx(beadColorOf(inks, colorIdx));
       tintBlitOpts.alpha = dimAlpha(options.dimMix);
       // `[WXG-T-1122]` 抬起放大补回位图臂：mask 有透明留白，整帧放 4% 才等于珠面放 4%。
       // ⛔ 只吃 `liftT` 通道；`options.scale`（pop/wave/denied）仍不入 blit（旧口径不变）。

@@ -218,20 +218,25 @@ export function drawPlayPage(
     // 代价是盘面上下被切出一条硬直线（用户实帧一眼看出）。盘面必须完整绘制、可越出屏幕，
     // 「底槽背景盖在珠面上面」改由**绘制顺序**承担（托盘面板与槽画在盘面之后，见 `drawTray` 段）。
     drawGrid(builder, snap, palette, inks);
-    // `[WXG-T-1119/1121]` 隐 HUD：总开关（HUD）一键关整组；细分位（托 / 卡 / 顶）各关一块
+    // `[WXG-T-1169 · 用户 2026-12-04 裁定]` 飞行层序按**目的地**拆两路：飞进珠面的槽
+    //（tray→board / board→board）画在托盘面板**之前** ⇒ 越过托盘区被面板遮住（⛔ 不得骑在底槽上）；
+    // 飞进托盘的槽（board→tray）画在托盘**之后** ⇒ 骑在面板上落进坑（见下方 `flightsTray`）。
+    // 缩放控件条仍先于飞行珠（与旧序一致，珠飞越控件带不被控件盖）。
+    // [WXG-T-1119/1121] 隐 HUD：总开关（HUD）一键关整组；细分位（托 / 卡 / 顶）各关一块
     // —— 真机读数显示 HUD ≈ 16.4ms，需要知道落在哪里（`debugInfo` 关时 `debugFlags` 恒 0）。
     const dbg = snap.debugFlags;
     const hudOff = (dbg & DBG_HIDE_HUD) !== 0;
     if (!hudOff) {
         drawZoomControls(builder, snap, palette, zoomControlsVisible); // 缩放控件条（盘面下方净空带，不遮珠）
-        if ((dbg & DBG_HIDE_TRAY) === 0) {
-            drawTray(builder, snap, palette, inks);
-            drawExpandButton(builder, snap, palette);
-        }
     }
-    // [WXG-T-1149] 飞行珠在盘/托之上、HUD 之下；调试开关不得让已隐藏目标失去可见性。
-    // 空池直接早退 ⇒ 静态封箱零增量。
-    drawFlights(builder, snap, inks);
+    // 飞入盘面格：托盘之下（调试开关不得让已隐藏目标失去可见性 ⇒ 门在 hudOff 之外）。
+    drawFlights(builder, snap, inks, false);
+    if (!hudOff && (dbg & DBG_HIDE_TRAY) === 0) {
+        drawTray(builder, snap, palette, inks);
+        drawExpandButton(builder, snap, palette);
+    }
+    // [WXG-T-1149] 飞入托盘槽：盘/托之上、HUD 之下；空池直接早退 ⇒ 静态封箱零增量。
+    drawFlights(builder, snap, inks, true);
     if (!hudOff) {
         if ((dbg & DBG_HIDE_CARDS) === 0) drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
@@ -732,8 +737,15 @@ function onScreen(x: number, y: number, size: number, height: number): boolean {
  * [WXG-T-1149 · TODO-FLOW-04] 三路径飞行珠。只读快照推导几何；盘/托目标在飞行期由
  * `drawGrid` / `drawTray` 隐藏，到达后本函数不再画珠，目标格接 `flightPopProgress` 的 fillPop。
  * 独立容器让 tint blit 落 `BlitLayerUI`（默认通道之后）⇒ 真机上也是顶层，不靠命令序猜层序。
+ *
+ * `[WXG-T-1169 · 用户 2026-12-04 裁定]` 按目的地拆两路（同函数 `toTray` 过滤）：
+ * - `toTray=false`（容器 `flights`，画在 `drawTray` **前**）：tray→board / board→board
+ *   ⇒ 托盘面板（后画的 Graphics）恒遮住越区飞行段（真机 graphics > blit 通道序，T-1081 判例）；
+ * - `toTray=true`（容器 `flightsTray`，画在 `drawTray` **后**）：board→tray ⇒ 骑在面板上落进坑。
+ * 两侧 `flightCount > 0` 均**无条件成对**开容器 ⇒ `beadCellSet` 排除与 S7 计数断言不破坏；
+ * 静态金样帧 `flightCount === 0` 早退 ⇒ `CONTAINER_EXPECT` 不变。
  */
-function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: BeadInks): void {
+function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: BeadInks, toTray: boolean): void {
   if (snap.flightCount <= 0 || snap.reduceMotion) return;
   const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
   const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
@@ -742,10 +754,16 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
   // `[WXG-T-1154 · P0-6]` **无条件**成对容器（原 `socketTintArmActive()` 门使 `carrier=off`
   // 矢量臂飞行珠留在 `tray` 之下被托盘遮挡）；静态金样帧 `flightCount === 0` 在上方
   // 早退 ⇒ 不产生任何 container/containerEnd 命令，`CONTAINER_EXPECT` 不变。
-  builder.beginContainer('flights');
+  // `[WXG-T-1169]` 仅 toTray 路开容器（`flightsTray`，容器子树在默认通道之后 ⇒ 真机也压过
+  // 托盘面板）；toGrid 路**不开容器** ⇒ 珠 blit 走默认通道，恒被托盘面板（Graphics）遮住
+  //（矢量臂 = 命令序，tint 臂 = 通道序，双臂一致）。
+  if (toTray) builder.beginContainer('flightsTray');
+  flightDraft.flight = true; // 模块级共享槽，本函数唯一消费者 ⇒ 置一次即可
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     const kind = snap.flightKinds[i]!;
     if (kind === 0) continue; // 物理槽空洞 ≠ 活跃序列前缀
+    // `[WXG-T-1169]` 目的地过滤：本函数只画本路 kind。
+    if ((kind === FLIGHT_KIND_BOARD_TO_TRAY) !== toTray) continue;
     const progress = snap.flightProgress[i]!;
     if (progress >= 1) continue; // 已触底 ⇒ 目标格自己画 + fillPop
     const colorIdx = snap.flightColors[i]!;
@@ -757,7 +775,7 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     let toSize: number;
     let directToTarget = false;
     // 弧线凸向（+1 = 下凸）：盘→盘两格都在珠面，下凸会把珠子压进底槽面板上方
-    // （`flights` 容器在 `BlitLayerUI` 顶层 ⇒ 视觉上「珠子骑在底槽上面」）⇒ 改上凸抛物线。
+    //（[WXG-T-1169] 后 toGrid 路虽已走面板之下通道，下凸弧仍会穿珠面自身 ⇒ 保持上凸抛物线）。
     let arcSign = 1;
 
     if (kind === FLIGHT_KIND_BOARD_TO_TRAY) {
@@ -849,7 +867,7 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     flightDraft.scale = 1;
     drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
   }
-  builder.endContainer();
+  if (toTray) builder.endContainer();
 }
 
 // ────────────────────────────────────────────────────────────────────── grid

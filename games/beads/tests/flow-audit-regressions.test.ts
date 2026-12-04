@@ -463,14 +463,15 @@ describe('S7 双臂容器层序', () => {
     fx.writeSnapshot(base);
     expect(base.flightCount).toBe(1);
     const cmds = render(base).commands;
-    const opened = cmds.filter((c) => c.kind === 'container' && (c as { id?: string }).id === 'flights');
-    expect(opened.length, '矢量臂飞行必须进 flights 容器').toBe(1);
+    // [WXG-T-1169] board→tray 路容器改名 'flightsTray'（托盘之上专用；toGrid 路已改无容器）。
+    const opened = cmds.filter((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray');
+    expect(opened.length, '矢量臂飞入托盘的珠必须进 flightsTray 容器').toBe(1);
     expect(cmds.some((c) => c.kind === 'containerEnd')).toBe(true);
 
     const staticSnap = harness('s7-static').game.snapshot;
     expect(staticSnap.flightCount).toBe(0);
     expect(
-      render(staticSnap).commands.filter((c) => c.kind === 'container' && (c as { id?: string }).id === 'flights'),
+      render(staticSnap).commands.filter((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray'),
       '静态金样帧零 flights 容器命令（CONTAINER_EXPECT 不变）',
     ).toHaveLength(0);
   });
