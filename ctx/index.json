@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "f9dd9e4654ce1cefb312361438e892abb2ee312526cb81255a01996822dfb8e9",
+      "sha256": "97ea85d2c7d016bd5899dfacec0b58026f8e9ac13e430e8b42509bdba0d69d0e",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 488119 14835 normal",
+          "summary": "1 production/TASKS-DETAIL.md 489120 14860 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "19096cb69fb2861583ff9208e77deea4036d02e648492bf8508db68cfb1988d5",
+      "sha256": "9b6efccbae45f7b405f0846cd023236c395da5d711df96987e97dde76a54b56d",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 464 行 / 143497 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 465 行 / 143700 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+465 · §待排（backlog，无号，立项时领取…=435+31",
+          "summary": "§WXG 任务台账（SSOT）=1+466 · §待排（backlog，无号，立项时领取…=436+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14835 行 / 488119 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14860 行 / 489120 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14836 · §WXG-T-1153=14497+28 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14861 · §WXG-T-1154=14525+29 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81006,17 +81006,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 488119,
-      "lines": 14835,
-      "sha256": "9fbd0c90eaaa00fd15912b2927c3e361add5b134694ed487d59d0a377a249848",
+      "tokens": 489120,
+      "lines": 14860,
+      "sha256": "b7afb1d1d6d7359d4343a90664b8bee0a8d37291d05e2466a2d4ee40cccb7377",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14836,
-          "tokens": 488102,
+          "endLine": 14861,
+          "tokens": 489103,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100437,12 +100437,27 @@
           "anchor": "§WXG-T-1164",
           "level": 2,
           "startLine": 14809,
-          "endLine": 14836,
-          "tokens": 1266,
+          "endLine": 14838,
+          "tokens": 1267,
           "summary": "TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包 · 负责：主理人(Neon)·规划",
           "keywords": [
             "WXG",
             "TODO",
+            "Neon"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1165",
+          "level": 2,
+          "startLine": 14839,
+          "endLine": 14861,
+          "tokens": 996,
+          "summary": "TODO-AV-02 · ASMR 离线物理建模音频管线与双新 clip 交接包 · 负责：主理人(Neon)·规划轨 ",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "ASMR",
+            "clip",
             "Neon"
           ]
         }
@@ -100450,17 +100465,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 143497,
-      "lines": 464,
-      "sha256": "913147dbad75fe8807611396e825047672011db926b88f85e4024c073ac738c1",
+      "tokens": 143700,
+      "lines": 465,
+      "sha256": "448ab06ae5da146b5b7ec67fa544f167ad340050314d9ea23384f689aa350ee1",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 465,
-          "tokens": 143488,
+          "endLine": 466,
+          "tokens": 143691,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100473,8 +100488,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 435,
-          "endLine": 465,
+          "startLine": 436,
+          "endLine": 466,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -120294,6 +120309,524 @@
           "startLine": 78,
           "endLine": 89,
           "tokens": 548,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-02-asmr-audio/checklist.md",
+      "tokens": 936,
+      "lines": 39,
+      "sha256": "6aeaf524fed2a02cb2f356028cb36da5a47276a06f9778d32c9f73efd9589d0e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads AV-02 ASMR 真实采样音色与双新 Clip 升级",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 40,
+          "tokens": 915,
+          "summary": "关联：production/specs/beads-av-02-asmr-audio/spec.md ｜ tasks.m",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "ASMR",
+            "Clip",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 238,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
+          "keywords": [
+            "§4",
+            "spec",
+            "scene",
+            "prefab",
+            "meta",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 149,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 186,
+          "summary": "[ ] 新增 games/beads/tests/audio-asmr-assets.test.ts 并同步更新 5 个",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "audio",
+            "asmr",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§4 资产实测表与框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 97,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "资产实测表与",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行端备注（供盲审，施工完成后回填）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 40,
+          "tokens": 46,
+          "summary": "21 条 SFX gen-sfx.mjs 实测表：[待回填]",
+          "keywords": [
+            "SFX",
+            "gen",
+            "sfx",
+            "mjs",
+            "执行端备注",
+            "供盲审"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-02-asmr-audio/spec.md",
+      "tokens": 4599,
+      "lines": 159,
+      "sha256": "c081880d050ca8dc8b6ceaf70dae7f0648b3756c6b713bddd6e1bf19512e5d93",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads AV-02 ASMR 真实采样音色与双新 Clip 升级 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 160,
+          "tokens": 4581,
+          "summary": "Feature: beads-av-02-asmr-audio",
+          "keywords": [
+            "Beads",
+            "ASMR",
+            "Clip",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why & 用户拍板（Q1–Q4 = A）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 28,
+          "tokens": 599,
+          "summary": "现网 19 条短 SFX 由 my-skills/wxgame-audio-gen/scripts/gen-sfx.mj",
+          "keywords": [
+            "Why",
+            "SFX",
+            "skills",
+            "wxgame",
+            "audio",
+            "gen"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 35,
+          "tokens": 307,
+          "summary": "离线资产工具：升级 my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs 与 S",
+          "keywords": [
+            "What",
+            "Changes",
+            "skills",
+            "wxgame",
+            "audio",
+            "gen"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 90,
+          "tokens": 1867,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `systems-index.md §3.12` & `games/beads/src/config/tuning/audio.ts`（经 `tuning.ts` 导出）",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 48,
+          "tokens": 273,
+          "summary": "新增导出 Clip 常量：",
+          "keywords": [
+            "systems-index.md §3.12",
+            "tuning.ts",
+            "§3.12",
+            "systems",
+            "index",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§3.2 `my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs` & `games/beads/src/config/audioAssets.ts`",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 65,
+          "tokens": 710,
+          "summary": "CLI 参数契约：保留 --dry、--sr（默认 44100）、--kbps（默认 96，超预算时自动/手动切换至 6",
+          "keywords": [
+            "skills",
+            "wxgame",
+            "audio",
+            "gen",
+            "scripts",
+            "sfx"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/config/audio-voices.ts`",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 70,
+          "tokens": 149,
+          "summary": "保留原有 20 条 clip 的合成 notes/单音/噪声回退参数不删（满足解码失败/无 decodeAudioDat",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "audio",
+            "voices"
+          ]
+        },
+        {
+          "anchor": "§3.4 `effects-dispatch.ts` & `beads-game.ts`（接线与双响去重）",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 80,
+          "tokens": 229,
+          "summary": "games/beads/src/game/beads-game/effects-dispatch.ts：",
+          "keywords": [
+            "effects-dispatch.ts",
+            "beads-game.ts",
+            "effects",
+            "dispatch",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3.5 文档与 `check:frozen-values` 同步契约",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 90,
+          "tokens": 405,
+          "summary": "games/beads/design/gdd/systems-index.md：更新版本头注 v2.11 + §3.12",
+          "keywords": [
+            "check:frozen-values",
+            "§3.12",
+            "check",
+            "frozen",
+            "values",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 91,
+          "endLine": 130,
+          "tokens": 532,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 97,
+          "tokens": 12,
+          "summary": "games/beads/tests/audio-asmr-assets.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "audio",
+            "asmr",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 123,
+          "tokens": 369,
+          "summary": "my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs",
+          "keywords": [
+            "skills",
+            "wxgame",
+            "audio",
+            "gen",
+            "scripts",
+            "sfx"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 130,
+          "tokens": 101,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 131,
+          "endLine": 138,
+          "tokens": 130,
+          "summary": "❌ TODO-AV-03（扩展五声音阶倍频表、2.5s 窗口动态抬升与 ~35ms 抽稀阈值调参）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "TODO",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 139,
+          "endLine": 160,
+          "tokens": 782,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: 资产管线确定性、合法性与预算守卫",
+          "level": 3,
+          "startLine": 141,
+          "endLine": 144,
+          "tokens": 211,
+          "summary": "WHEN 运行 node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs，",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "skills",
+            "wxgame",
+            "audio"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: 22-Clip 原子批四方闭合",
+          "level": 3,
+          "startLine": 145,
+          "endLine": 148,
+          "tokens": 112,
+          "summary": "WHEN 校验 systems-index.md §3.12、audio-events.md §1、tuning/aud",
+          "keywords": [
+            "§3.12",
+            "§1",
+            "Scenario",
+            "Clip",
+            "WHEN",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: 单色齐备专属和弦与烫熨专属热烫音",
+          "level": 3,
+          "startLine": 149,
+          "endLine": 152,
+          "tokens": 140,
+          "summary": "WHEN 非过关步触发单色齐备且末珠触底、或同帧达成全盘过关、或烫熨演出进入段 2（300ms）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "单色齐备专属",
+            "和弦与烫熨专",
+            "属热烫音"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: 过关双响双震彻底去重",
+          "level": 3,
+          "startLine": 153,
+          "endLine": 156,
+          "tokens": 125,
+          "summary": "WHEN 完成整关（分别测正常 1400ms 全流程、reduceMotion 400ms 退化流程、300ms 后快进",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "reduceMotion",
+            "过关双响双震",
+            "彻底去重"
+          ]
+        },
+        {
+          "anchor": "§Scenario S5: 频闪红线、静音双通道与零视觉回归",
+          "level": 3,
+          "startLine": 157,
+          "endLine": 160,
+          "tokens": 106,
+          "summary": "WHEN 运行全部音效与画面回归套件",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "频闪红线",
+            "静音双通道与",
+            "零视觉回归"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-02-asmr-audio/tasks.md",
+      "tokens": 2784,
+      "lines": 75,
+      "sha256": "585d83761d0d1fec2f7f61be45dd87e8535bbbc06290202387471265422dd7de",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads AV-02 ASMR 真实采样音色与双新 Clip 升级",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 76,
+          "tokens": 2765,
+          "summary": "关联 Spec：production/specs/beads-av-02-asmr-audio/spec.md ｜ Ta",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "ASMR",
+            "Clip",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 342,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 66,
+          "tokens": 2300,
+          "summary": "[ ] Task 1: 升级物理建模离线 DSP 管线（含实录 WAV 覆写槽）并重产 21 条 SFX",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "DSP",
+            "WAV",
+            "SFX"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 72,
+          "tokens": 27,
+          "summary": "Task 2, Task 3 depend on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depend"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

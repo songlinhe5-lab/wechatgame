@@ -14833,3 +14833,28 @@ tick 18.1  引 3.5  空 16.4 ms
 - **实测门禁**：定向 9 文件 `vitest` **179/179**（`iron-finale` 22、`beads-shell` 32、`scene-vfx` 26、`confetti` 14、`audio-dispatch` 41、`bead-style-seal` 12、`ui-golden` 13、`snapshot-shards` 9、`phase-route-binder` 10）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 156 文件 2164 passed / 7 skipped，`framework:sync:check` 与 `check:contracts` 全绿）。金样 `wxg-t-298-ui-golden.json` 锚定可达提交 `919865b8`，仅 `clear` 场景变动、其余 10 场景零漂移。
 - **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1164` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
 - **后续备忘（不阻塞本单）**：`effects-dispatch.ts` `level:cleared` 与 `onIronDing` 双响留待 `TODO-AV-02`（ASMR 真实采样替换）一并去重；旧 QA 台账 `CLEAR_PANEL_DELAY_MS=WAVE_MS=800ms` 记述留待后续同步。
+
+---
+
+## WXG-T-1165
+
+**TODO-AV-02 · ASMR 离线物理建模音频管线与双新 clip 交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` §3.4、§3.6、§4.2 与 Track C `TODO-AV-02`，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+
+**只读侦察结论**：
+- 现网 `AudioVoice.asset` + `SynthAudioBackend._decodeAssets()` + 五声音阶 `playbackRate` + 自动合成回退均已接通；19 条短 SFX 由 `my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`（`jsfxr`）生成，占 `audioAssets.ts` `62 KB`（解码 PCM ≈ `0.56 MB`）；`check:size` 实测 `games/beads` 微信小游戏主包 `3535.9 KB`（212 文件），距 `4096 KB` 红线余量 `560.1 KB`。本机可用编码器含 `lame`、`ffmpeg`、`ffprobe`、`python3`（无 `sox`）。
+- 现网遗留两处耦合：`sfx_dissolve`（上限 `200 ms`）在 `0.65×` 倍率下仅 ≈`308 ms`，撑不满 AV-01 段 2 `750 ms` 扫光；`effects-dispatch.ts` `level:cleared`（0ms）与 `beads-game.ts` `onIronDing`（1050ms）双发 `sfx_clear` + `haptic('success')`。
+- `check:frozen-values` B 面扫描非历史 `design/` 文档中的 `AUDIO_CLIP_TOTAL = 20` 等式：`powerups-v2.md:2202`、`bgm-main-composition.md:17`、`audio-events.md:214` 需按 `K-053` 补「旧值/历史」标注以避免假红。`systems-index-changelog.md` 当前末行版本为 `v2.10`（本次原子批追 `v2.11`）。
+
+**用户拍板（Q1–Q4 = A）**：
+1. **Q1 样本来源**：确定性**物理建模离线 DSP 合成引擎**（Modal Synthesis + Biquad 滤波 + 微早反射，禁用 `Math.random()`）+ **`games/beads/audio/sfx-raw/<id>.wav` 实录覆写槽**（存在即用 `ffmpeg` 裁剪归一钳位再由 `lame` 编码），同步输出 `temp/sfx-clips/` 供试听。
+2. **Q2 Clip 闭合集**：原子批将 `AUDIO_CLIP_TOTAL` **20 → 22**，新增 `sfx_iron_steam`（`750ms` 热烫「嘶——」）与 `sfx_color_complete`（`400ms` 单色齐备 Fmaj9 温暖和弦，不再复用 `sfx_combo_t3`）。
+3. **Q3 过关去重**：由 `FeedbackFx.onIronDing`（1050ms / D1 400ms / 快进点）独占 `AUDIO_CLIP_CLEAR` + `haptic('success')`，取消 `effects-dispatch.ts` `level:cleared` 0ms 抢跑声音与震动。
+4. **Q4 编码与守卫**：44.1 kHz mono 64–96 kbps MP3，21 条 SFX base64 硬上限 `≤ 120 KB`（主包稳守 `≤ 3600 KB`）、估算 PCM `≤ 1.2 MB`，自动守卫单条时长上限与 `AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz`。
+
+**交接包**：`production/specs/beads-av-02-asmr-audio/{spec,tasks,checklist}.md`；Base Commit `82394ca8ad3fe42d982c76a526374fd0d4eec7f4`。
+
+**白名单**：新增 `games/beads/tests/audio-asmr-assets.test.ts`；修改 `gen-sfx.mjs`、`wxgame-audio-gen/SKILL.md`、`systems-index.md`、`systems-index-changelog.md`、`powerups-v2.md:2202`、`audio-events.md`、`audio-spec.md`、`bgm-main-composition.md:17`、`ux-spec.md §5`（两行音效列）、`tuning/audio.ts`、`tuning/motion.ts`（注）、`audioAssets.ts`、`audio-voices.ts`、`effects-dispatch.ts`、`beads-game.ts`、5 个既有测试文件、`cocos/assets/scripts/game/**`（`framework:sync`）、`ctx/*`、`tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、`packages/framework/**`、`games/breakout/**`、`bgm_porch.mp3`、`src/view/**`、`__fixtures__/**` 与工作区既有 5 个并发脏文件。
+
+**教训命中**：`K-046`、`K-053`、`K-089`、`K-161`、`K-174`、`K-241`、`K-243`。
