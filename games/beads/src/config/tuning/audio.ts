@@ -47,12 +47,29 @@ export const AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.035;
 /**
  * [WXG-T-1147] 五声音阶倍频表（计划 §3.4）：第 i 档 = 基准音 × 表值，零新增
  * 音频资源。逐颗音阶基为**浮点**（批起始可占半档），相邻两档线性插值。
+ * `[WXG-T-1166 · TODO-AV-03]` 扩至 8 档（前 6 档逐字保留兼容既有单测）；尾值硬上限
+ * `≤ 2.245`（ABS 塑料采样高频发尖，计划 §3.4 Q1-A）。
  */
-export const AUDIO_PLACE_PENTATONIC_RATES: readonly number[] = [1.0, 1.122, 1.26, 1.498, 1.682, 2.0];
+export const AUDIO_PLACE_PENTATONIC_RATES: readonly number[] = Object.freeze([
+  1.0, 1.122, 1.26, 1.498, 1.682, 2.0, 2.119, 2.245,
+]);
 /** [WXG-T-1147] 音阶顺延连续窗（ms）：断窗 >2.5s ⇒ **静默**回落基准（不播 combo_break）。 */
 export const AUDIO_PLACE_SCALE_WINDOW_MS = 2500;
 /** [WXG-T-1147] 窗内每批起始音阶顺延量（半档 = 0.5 个表索引）。 */
 export const AUDIO_PLACE_SCALE_LEAN = 0.5;
+/**
+ * [WXG-T-1166 · TODO-AV-03] 批起始音阶基准封顶（表索引）：8 档末索引 `7`，基准只推到
+ * `4` ⇒ 保留顶部 3 档 `4→5→6→7` 给批内逐颗爬升（⛔ 长连后整批贴顶平直）。
+ */
+export const AUDIO_PLACE_SCALE_BASE_MAX = 4;
+/** [WXG-T-1166] 断窗阶梯回落：每完整越过 1 个 `AUDIO_PLACE_SCALE_WINDOW_MS` 静默降 1 档（钳至 0）。 */
+export const AUDIO_PLACE_SCALE_FALLBACK_STEP = 1;
+/**
+ * [WXG-T-1166] 听觉闪烁红线（镜像 `systems-index.md §3.12`，⛔ 不改 §3.12 本体）：
+ * 任一周期性音频源起音密度 `≤ 3 Hz`。机验 = `tests/audio-cadence.test.ts` S4
+ * （此前 review-2026-10-27 L70/L113 登记「未机验」，本单补守卫）。
+ */
+export const AUDIO_HEARABLE_FLASH_HZ = 3;
 /** [WXG-T-1147] 盘面珠选（`board:selected`）变调 = `sfx_select` 的 1.12x 变体（哑巴修复②）。 */
 export const AUDIO_BOARD_SELECT_RATE = 1.12;
 /** `sfx_reject` 限流 = §3.8「错误反馈 ≤2 次/秒」的音频侧换算。 */
@@ -82,3 +99,78 @@ export const AUDIO_SFX_BASE64_BUDGET_KB = 120;
 /** SFX 解码后 PCM 估算预算（字节 = 1.2 MB；实测估算 990.2 KB）。
  *  口径 = Σ ceil(durMs/1000 × 44100 × 4)，时长真源 = `audioAssets.ts::AUDIO_ASSET_DURATIONS_MS`。 */
 export const AUDIO_SFX_PCM_BUDGET_BYTES = 1_258_291;
+
+// ─────────── [WXG-T-1166 · TODO-AV-03] 普通关卡音频调参表（spec §3.1）
+
+/** 普通关卡落子音频节拍调参表（只读；字段一律**派生**自上方冻结镜像，⛔ 二次登记数值 = K-174）。 */
+export interface NormalAudioCadenceTuning {
+  readonly pentatonicRates: readonly number[];
+  readonly scaleWindowMs: number;
+  readonly scaleLeanStep: number;
+  readonly scaleBaseMax: number;
+  readonly scaleFallbackStep: number;
+  readonly beatMinIntervalSec: number;
+  readonly hearableFlashMaxHz: number;
+  readonly silentTimeoutBreak: boolean;
+}
+
+/** 普通关卡音频节拍唯一调参入口（`FeedbackFx` 与单测共读；新增档位只改这里）。 */
+export const NORMAL_AUDIO_CADENCE: NormalAudioCadenceTuning = Object.freeze({
+  pentatonicRates: AUDIO_PLACE_PENTATONIC_RATES,
+  scaleWindowMs: AUDIO_PLACE_SCALE_WINDOW_MS,
+  scaleLeanStep: AUDIO_PLACE_SCALE_LEAN,
+  scaleBaseMax: AUDIO_PLACE_SCALE_BASE_MAX,
+  scaleFallbackStep: AUDIO_PLACE_SCALE_FALLBACK_STEP,
+  beatMinIntervalSec: AUDIO_PLACE_BEAT_MIN_INTERVAL,
+  hearableFlashMaxHz: AUDIO_HEARABLE_FLASH_HZ,
+  silentTimeoutBreak: true,
+});
+
+/**
+ * [WXG-T-1166 · AV-04 预留] 单批落子调制（材质差异化倍频/音量，TODO-AV-04 才实现查表）：
+ * 本单只锁类型签名与 `samplePentatonicRate` 透传口，⛔ 不建材质表。
+ */
+export interface AudioPlaceModulation {
+  readonly rateMul?: number;
+  readonly volumeMul?: number;
+}
+/** AV-04 预留调制器签名：`(基准倍频, 材质 id) → 调制量`。 */
+export type AudioPlaceModulator = (baseRate: number, materialId?: string) => AudioPlaceModulation;
+
+/**
+ * [WXG-T-1166] 批起始音阶基准推进（零分配纯函数，`FeedbackFx` 与单测共调）：
+ * ① 首批/异常时差（非有限或负）⇒ 归 0；
+ * ② 窗内（含精确边界 2500ms）⇒ `+scaleLeanStep`，封顶 `scaleBaseMax`；
+ * ③ 超窗 ⇒ 每完整越过 1 窗静默降 `scaleFallbackStep` 档（阶梯回落，向下钳 0）。
+ */
+export function advancePlaceScaleBase(
+  prevBase: number,
+  elapsedSinceLastBatchMs: number,
+  cadence: NormalAudioCadenceTuning = NORMAL_AUDIO_CADENCE,
+): number {
+  if (!Number.isFinite(elapsedSinceLastBatchMs) || elapsedSinceLastBatchMs < 0) return 0;
+  if (elapsedSinceLastBatchMs <= cadence.scaleWindowMs) {
+    return Math.min(Math.max(0, prevBase) + cadence.scaleLeanStep, cadence.scaleBaseMax);
+  }
+  const missedWindows = Math.floor(elapsedSinceLastBatchMs / cadence.scaleWindowMs);
+  return Math.max(0, Math.min(prevBase, cadence.scaleBaseMax) - missedWindows * cadence.scaleFallbackStep);
+}
+
+/**
+ * [WXG-T-1166] 音阶表采样（零分配纯函数）：浮点索引钳至 `[0, len-1]`（NaN 视作 0）后
+ * 相邻两档线性插值；AV-04 `mod.rateMul` 为有限正数时透传乘算，否则恒等。空表兜底 1。
+ */
+export function samplePentatonicRate(
+  scaleIndex: number,
+  rates: readonly number[] = AUDIO_PLACE_PENTATONIC_RATES,
+  mod?: AudioPlaceModulation,
+): number {
+  if (rates.length === 0) return 1;
+  const last = rates.length - 1;
+  const idx = Math.min(Math.max(Number.isFinite(scaleIndex) ? scaleIndex : 0, 0), last);
+  const lo = Math.floor(idx);
+  const hi = Math.ceil(idx);
+  const baseRate = rates[lo]! + (rates[hi]! - rates[lo]!) * (idx - lo);
+  const mul = mod?.rateMul;
+  return mul !== undefined && Number.isFinite(mul) && mul > 0 ? baseRate * mul : baseRate;
+}

@@ -99,6 +99,7 @@ export function attachAudioCues(
   bus: EventBus<EventMap>,
   sfx: (clipId: string, opts?: SfxOpts) => void,
   isBatchLanding: () => boolean = () => false,
+  isNormalMode: () => boolean = () => false,
 ): (() => void)[] {
   return [
     bus.on('bead:placed', () => {
@@ -127,7 +128,13 @@ export function attachAudioCues(
     }),
     // A05-10：两种 `reason` 同一 clip（§5 只一行）；`wrong` 时与 `sfx_reject` 同帧
     //         并存不互斥（双通道红线优先，Q-A05-3 采推荐项）。
-    bus.on('combo:break', () => sfx(AUDIO_CLIP_COMBO_BREAK)),
+    //         [WXG-T-1166 · TODO-AV-03] 普通模式 `reason='timeout'` **派发层静默**（计划 §3.4：
+    //         停顿超时是中性回落，⛔ 负向声震惩罚；总线事件零改动，`wrong` 与冲刺模式照旧）。
+    bus.on('combo:break', (payload) => {
+      const reason = (payload as { reason?: string }).reason;
+      if (reason === 'timeout' && isNormalMode()) return;
+      sfx(AUDIO_CLIP_COMBO_BREAK);
+    }),
     // A05-D7：首拍由 `timer:urgent` **边沿**驱动，后续每拍由 `timer:tick` 驱动；
     //         同帧两条都到 ⇒ scheduler 入队去重 + 0.9s 限流 ⇒ 仍恰一拍。
     bus.on('timer:urgent', () => sfx(AUDIO_CLIP_URGENT_BEAT)),

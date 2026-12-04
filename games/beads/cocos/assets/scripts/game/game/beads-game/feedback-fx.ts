@@ -21,10 +21,11 @@ import type { ColorCueMode } from '../state';
 import type { SnapshotFx } from '../snapshot-shards';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx';
 import {
+  advancePlaceScaleBase,
   AUDIO_PLACE_BEAT_MIN_INTERVAL,
   AUDIO_PLACE_PENTATONIC_RATES,
-  AUDIO_PLACE_SCALE_LEAN,
-  AUDIO_PLACE_SCALE_WINDOW_MS,
+  NORMAL_AUDIO_CADENCE,
+  samplePentatonicRate,
   COLOR_WAVE_MS,
   COLOR_WAVE_SWEEP_MS,
   CONFETTI_MS,
@@ -128,6 +129,12 @@ type FlightSlot = {
    */
   popMs: number;
   beatFired: boolean;
+  /**
+   * `[WXG-T-1166 · TODO-AV-03]` 所属落子批（`_activeBatchId`）与本批定档基准音阶索引：
+   * 登记飞行时写入，触底拍按批隔离游标（并发 `< 200ms` 两批互不污染）。取回飞行 = `-1`。
+   */
+  batchId: number;
+  batchBase: number;
 };
 /**
  * 无进珠动画时写进快照的共享空数组（WXG-T-420 T8）：view 只读到 `trayLandCount` 为止，
@@ -182,7 +189,8 @@ export class FeedbackFx {
   private _groupLandFx: GroupLandFx | null = null;
   /**
    * [WXG-T-1147 · TODO-FLOW-02] 落子音阶基（浮点表索引）：连续窗（≤`AUDIO_PLACE_SCALE_WINDOW_MS`）内
-   * 每批 +半档递增，断窗静默归零（不播 combo_break）。
+   * 每批 +半档递增（封顶 `AUDIO_PLACE_SCALE_BASE_MAX`，[WXG-T-1166] 留顶部 3 档给批内爬升）；
+   * 断窗按 `AUDIO_PLACE_SCALE_FALLBACK_STEP` **阶梯静默回落**（不播 combo_break）。
    */
   private _placeScaleBase = 0;
   /** 上一批建批时刻（`_pulseClock` ms）；`-Infinity` = 无历史批。 */
@@ -234,10 +242,30 @@ export class FeedbackFx {
     elapsedMs: 0,
     popMs: 0,
     beatFired: false,
+    batchId: -1,
+    batchBase: 0,
   }));
-  /** 触底拍音阶游标（只由飞行到达帧推进；旧 groupLand 单元通道保持原语义）。 */
-  private _flightBeatOrdinal = 0;
+  /**
+   * `[WXG-T-1166 · TODO-AV-03]` 触底拍**批游标双槽**（最近 2 批并发落子各占一槽，
+   * 原始标量零分配）：批 `batchId` 命中槽 ⇒ 沿该槽步进 `+1`；未命中 ⇒ 覆盖**较旧**槽
+   * （id 小者）并以该批 `batchBase` 起步。3+ 批并发只保最近 2 批（`ponytail:` 飞行池
+   * 24 槽下并发批 ≤2 为常态，超限时旧批重入以 base 起步，误差有界）。
+   */
+  private _beatCursorId0 = -1;
+  private _beatCursorOrd0 = 0;
+  private _beatCursorId1 = -1;
+  private _beatCursorOrd1 = 0;
+  /** 35ms 抽稀地板基准 = 上一记**实际发声**时刻（全局一地板，与批无关，同 scheduler 口径）。 */
   private _flightBeatAtMs = Number.NEGATIVE_INFINITY;
+  /** 当前落子批号（`_advancePlaceBatchScale` 递增）；`0` = 无批。 */
+  private _activeBatchId = 0;
+  /** 本批 `pushGroupLand` 尚未领用（`beginPlaceBatch` 置真，领用/新批复位）。 */
+  private _batchOpenForGroup = false;
+  /** 本批首个 `order === 0` 落子飞行尚未领用（同上；领用后并发新批自动另起）。 */
+  private _batchOpenForFlight = false;
+  /** 最近一次领用本批的飞行游标（`order > 0` 的后续颗与池满即时落拍共用，免二次查批）。 */
+  private _curFlightBatchId = -1;
+  private _curFlightBatchBase = 0;
   /** level-clear 波浪待末珠触底；`waveActive` 在 pending 期也返回 true，避免面板提前开。 */
   private _wavePending = false;
   /**
@@ -529,8 +557,35 @@ export class FeedbackFx {
   }
 
   /**
+   * `[WXG-T-1166 · TODO-AV-03]` **落子批前调用**（生产三处：`_placeSelected` / `_execTrayPlan` /
+   * `tryDirectFill` 确认落子处）：解耦 `_groupLandFx` 的 200ms 生命周期，修复快速连批
+   * （`< 200ms`、旧队列仍存活）漏计顺延的缺口。同批内随后的 `pushGroupLand` 与
+   * `pushTrayToBoard`/`pushBoardToBoard` 领用本批基准，**绝不双计顺延**。
+   * @returns 本批定档后的 `_placeScaleBase`。
+   */
+  beginPlaceBatch(): number {
+    this._advancePlaceBatchScale();
+    this._batchOpenForGroup = true;
+    this._batchOpenForFlight = true;
+    return this._placeScaleBase;
+  }
+
+  /** 批基准推进单一真源：`advancePlaceScaleBase`（窗内 +半档封顶 4 / 超窗阶梯回落）+ 批号递增。 */
+  private _advancePlaceBatchScale(): void {
+    this._placeScaleBase = advancePlaceScaleBase(
+      this._placeScaleBase,
+      this._pulseClock - this._placeBatchAtMs,
+      NORMAL_AUDIO_CADENCE,
+    );
+    this._placeBatchAtMs = this._pulseClock;
+    this._activeBatchId += 1;
+  }
+
+  /**
    * [T-244] 组落座登记（纯表现）。惰性建队列；总时长恒 `GROUP_LAND_TOTAL_MS`（错峰预算 + 单珠窗，
    * 与颗数无关），错峰偏移按落珠序号等差分配（view 侧 `groupLandOffsetMs` 同式）。
+   * `[WXG-T-1166]` 音阶批：`beginPlaceBatch` 已开批 ⇒ 建队列只领用不双计；直调兼容路径
+   * （既有单测不经批前调用）⇒ 建队列即自动开批，飞行 `order === 0` 随后领用同批。
    */
   pushGroupLand(row: number, col: number, step: number): void {
     if (!this._groupLandFx) {
@@ -545,12 +600,12 @@ export class FeedbackFx {
         beats: 0,
         flightOwned: new Array<boolean>(GROUP_LAND_MAX).fill(false),
       };
-      // [WXG-T-1147] 建批即定音阶基：连续窗内 +半档顺延，断窗静默归零。
-      this._placeScaleBase =
-        this._pulseClock - this._placeBatchAtMs > AUDIO_PLACE_SCALE_WINDOW_MS
-          ? 0
-          : Math.min(this._placeScaleBase + AUDIO_PLACE_SCALE_LEAN, AUDIO_PLACE_PENTATONIC_RATES.length - 1);
-      this._placeBatchAtMs = this._pulseClock;
+      if (this._batchOpenForGroup) this._batchOpenForGroup = false; // 领用 beginPlaceBatch 已定档的批
+      else {
+        this._advancePlaceBatchScale(); // 兼容直调：建队列即开批（⛔ 不依赖生产批前调用）
+        this._batchOpenForGroup = true;
+        this._batchOpenForFlight = false;
+      }
     }
     const fx = this._groupLandFx;
     if (fx.count >= fx.rows.length) return; // 定长越界静默丢
@@ -603,6 +658,9 @@ export class FeedbackFx {
     delayMs: number,
     durationMs: number,
   ): boolean {
+    // `[WXG-T-1166 · TODO-AV-03]` 落子批首颗（`order === 0`）⇒ 批领用/自动开批先于池判定
+    //（池满即时落拍同批同基准，⛔ 游标串批）。取回（`BOARD_TO_TRAY`）零音阶语义。
+    if (kind !== FLIGHT_KIND_BOARD_TO_TRAY && Math.max(0, order) === 0) this._claimFlightBatch();
     let target: FlightSlot | null = null;
     for (let i = 0; i < this._flights.length; i++) {
       const candidate = this._flights[i]!;
@@ -617,7 +675,7 @@ export class FeedbackFx {
       this._cancelLegacyForImmediateLanding(kind, toRow, toCol, slot);
       // `[WXG-T-1154 · P0-3]` 取回（`BOARD_TO_TRAY`）⛔ 不落子音/音阶游标。
       if (kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
-        this._fireFlightBeatAt(Math.max(0, order), Math.max(0, order) >= n - 1);
+        this._fireFlightBeatAt(this._curFlightBatchId, this._curFlightBatchBase, Math.max(0, order), Math.max(0, order) >= n - 1);
       }
       return false;
     }
@@ -639,8 +697,26 @@ export class FeedbackFx {
     // 仍被 `_hasFlyingFlights` 判在途 ⇒ 触底门滞后 1 帧）。
     target.popMs = -1;
     target.beatFired = false;
+    // [WXG-T-1166] 批归属快照：order>0 后续颗沿用最近 order===0 领用的批（同调用栈串行推送）。
+    target.batchId = kind === FLIGHT_KIND_BOARD_TO_TRAY ? -1 : this._curFlightBatchId;
+    target.batchBase = kind === FLIGHT_KIND_BOARD_TO_TRAY ? 0 : this._curFlightBatchBase;
     this._markGroupLandFlightOwned(kind, toRow, toCol);
     return true;
+  }
+
+  /**
+   * `[WXG-T-1166 · TODO-AV-03]` 落子批首颗领用：
+   * ① `beginPlaceBatch` 已开批（flight 旗真）⇒ 直接沿用并清旗；
+   * ② 兼容路径 groupLand 已开批（group 旗真、flight 旗假）⇒ 领用同批（⛔ 双计顺延）；
+   * ③ 两旗皆假 = 当前批已被上一批 `order === 0` 领用（`< 200ms` 并发连批）⇒
+   *    自动 `_advancePlaceBatchScale()` 开新批（修复旧漏计）。
+   */
+  private _claimFlightBatch(): void {
+    if (this._batchOpenForFlight) this._batchOpenForFlight = false;
+    else if (this._batchOpenForGroup) this._batchOpenForGroup = false;
+    else this._advancePlaceBatchScale();
+    this._curFlightBatchId = this._activeBatchId;
+    this._curFlightBatchBase = this._placeScaleBase;
   }
 
   /** [WXG-T-1149] 托盘插入/压缩后重映射在途盘→托目标，避免绝对槽号错绑。
@@ -746,10 +822,19 @@ export class FeedbackFx {
     // `[WXG-T-1154 · P0-3/P0-4]` 换关清残留：取回队列 / 触底拍游标与窗 / 音阶基准
     //（⛔ 上一关的错峰与音阶不得渗进新关首拍）。
     this._trayLandFx = null;
-    this._flightBeatOrdinal = 0;
     this._flightBeatAtMs = Number.NEGATIVE_INFINITY;
     this._placeScaleBase = 0;
     this._placeBatchAtMs = Number.NEGATIVE_INFINITY;
+    // [WXG-T-1166 · TODO-AV-03] 批状态机与双槽游标彻底清零（⛔ 上一关批号/游标渗入新关）。
+    this._activeBatchId = 0;
+    this._batchOpenForGroup = false;
+    this._batchOpenForFlight = false;
+    this._beatCursorId0 = -1;
+    this._beatCursorOrd0 = 0;
+    this._beatCursorId1 = -1;
+    this._beatCursorOrd1 = 0;
+    this._curFlightBatchId = -1;
+    this._curFlightBatchBase = 0;
     // [WXG-T-1151 · TODO-FLOW-05] 换关 / 重试 ⇒ 满槽告警与直填引导不复存于新盘（旧格坐标失效）。
     this._trayFullAlertElapsedMs = -1;
     this._directFillElapsedMs = -1;
@@ -784,7 +869,11 @@ export class FeedbackFx {
           // [WXG-T-1149] 只抑制**该目标**已由飞行池接管的旧拍；并发飞行不得吞掉其他旧队列目标。
           if (!glfx.flightOwned[i]) this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder);
         }
-        if (glfx.elapsedMs >= glfx.totalMs) this._groupLandFx = null;
+        if (glfx.elapsedMs >= glfx.totalMs) {
+          this._groupLandFx = null;
+          // [WXG-T-1166] 消费完毕 ⇒ 复位批旗（纯 groupLand 连批兼容路径据此才能逐批顺延）。
+          this._batchOpenForGroup = false;
+        }
       }
     }
     const tlf = this._trayLandFx;
@@ -810,6 +899,7 @@ export class FeedbackFx {
     if (!this._host.playing) {
       this._groupLandFx = null;
       this._trayLandFx = null;
+      this._batchOpenForGroup = false; // [WXG-T-1166] 队列作废 ⇒ 批旗同步复位
     }
     this._stepCombo(dt);
     this._pulseClock += Math.max(0, dt) * 1000; // 循环脉冲基准（同判例不冻结）
@@ -1003,32 +1093,41 @@ export class FeedbackFx {
   }
 
   private _fireFlightBeat(f: FlightSlot): void {
-    this._fireFlightBeatAt(f.order, f.lastInBatch);
+    this._fireFlightBeatAt(f.batchId, f.batchBase, f.order, f.lastInBatch);
   }
 
   /**
    * `[WXG-T-1154 · P0-3]` 触底拍步进（恢复 FLOW-02 批次口径，⛔ 逐拍 +0.5 微音程已废）：
-   *  · 同批（`order === 0` 起批）逐拍索引 **+1** 爬升 `AUDIO_PLACE_PENTATONIC_RATES`；
-   *  · 批起始基准 = `pushGroupLand` 建批时已定的 `_placeScaleBase`（连续窗 ≤
-   *    `AUDIO_PLACE_SCALE_WINDOW_MS` 内 +`AUDIO_PLACE_SCALE_LEAN` 顺延、断窗静默归零）；
+   *  · 同批逐拍索引 **+1** 爬升 `AUDIO_PLACE_PENTATONIC_RATES`（`samplePentatonicRate` 半档插值）；
+   *  · 批起始基准 = `_claimFlightBatch` 领用时已定的 `batchBase`（连续窗内 +半档顺延、
+   *    封顶 `AUDIO_PLACE_SCALE_BASE_MAX`、超窗阶梯静默回落，`[WXG-T-1166]` 单一真源
+   *    `advancePlaceScaleBase`）；
+   *  · `[WXG-T-1166]` 游标按批隔离（双槽）：并发 `< 200ms` 两批触底**互不串游标**；
    *  · 非末珠按 `AUDIO_PLACE_BEAT_MIN_INTERVAL × 1000`（35ms）地板抽稀——被抽稀的拍
-   *    **不推进音阶游标、不发 `placeBeat`**（地板基准 = 上一记**实际发声**）；
+   *    **不推进音阶游标、不发 `placeBeat`**（地板基准 = 上一记**实际发声**，全局一地板）；
    *  · `lastInBatch === true` 末珠拍**强制放行**（整批 ≥3 记且末音钉在末珠触底帧）。
    */
-  private _fireFlightBeatAt(order: number, lastInBatch: boolean): void {
+  private _fireFlightBeatAt(batchId: number, batchBase: number, order: number, lastInBatch: boolean): void {
     const now = this._pulseClock;
-    if (order === 0) {
-      // 新批：起批基准取建批时已顺延好的音阶基（`pushGroupLand` 单一真源，⛔ 双计顺延）。
-      this._flightBeatOrdinal = this._placeScaleBase;
+    // 双槽游标定位：命中 ⇒ 沿槽步进；未命中 ⇒ 以本批 base 起步并覆盖较旧槽（id 小者）。
+    let ord: number;
+    if (batchId === this._beatCursorId0) ord = this._beatCursorOrd0;
+    else if (batchId === this._beatCursorId1) ord = this._beatCursorOrd1;
+    else {
+      ord = batchBase;
+      if (this._beatCursorId0 < this._beatCursorId1) {
+        this._beatCursorId0 = batchId;
+        this._beatCursorOrd0 = ord;
+      } else {
+        this._beatCursorId1 = batchId;
+        this._beatCursorOrd1 = ord;
+      }
     }
     if (!lastInBatch && now - this._flightBeatAtMs < AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000) return;
-    const table = AUDIO_PLACE_PENTATONIC_RATES;
-    const lastIdx = table.length - 1;
-    const idx = Math.min(this._flightBeatOrdinal, lastIdx);
-    const lo = Math.floor(idx);
-    const hi = Math.ceil(idx);
-    const rate = table[lo]! + (table[hi]! - table[lo]!) * (idx - lo);
-    this._flightBeatOrdinal = Math.min(idx + 1, lastIdx);
+    const rate = samplePentatonicRate(ord);
+    const nextOrd = Math.min(ord + 1, AUDIO_PLACE_PENTATONIC_RATES.length - 1);
+    if (batchId === this._beatCursorId0) this._beatCursorOrd0 = nextOrd;
+    else this._beatCursorOrd1 = nextOrd;
     this._flightBeatAtMs = now;
     this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch);
   }

@@ -143,7 +143,7 @@
 | `sfx_denied` | **0.25** | = 视觉侧同格重启门 `DENIED_PRESS_RESTART_GATE_MS`（250 ms）/1000 换算，**不新造数值**（Q-A05-5 ⑥ / assets-spec §1.6.7） |
 | `sfx_urgent_beat` | **0.9** | 周期 = `TIMER_TICK` 1.0s，留 0.1s 余量吸收 fixedStep 累加抖动，防偶发双拍 |
 | `sfx_tray_full` | **1.0** | 事件本身间隔 ≥ `SPAWN_INTERVAL` 下界 2.0s（§3.4），1.0s 仅作防御 |
-| `sfx_place` / `sfx_select` | **0.05**（沿用现状） | 高频短音需保留连打手感；防糊靠**音色短促 + 同帧去重**而非拉长限流（`audio-spec.md` §2.4）。**[WXG-T-1147 · TODO-FLOW-02] 注**：组批量落子改走**触底拍**专用地板 `AUDIO_PLACE_BEAT_MIN_INTERVAL=0.035`（§3.12 同批新增；声绑每颗珠真实触底时刻 = `groupLandOffsetMs+perBead`，playbackRate 映射五声音阶，计划 §3.4）；单发/解环路径仍走本行 0.05 档。`board:selected` 取盘珠选 = 同 clip 的 **1.12x 变调**（不新造 clip，零新增资源） |
+| `sfx_place` / `sfx_select` | **0.05**（沿用现状） | 高频短音需保留连打手感；防糊靠**音色短促 + 同帧去重**而非拉长限流（`audio-spec.md` §2.4）。**[WXG-T-1147 · TODO-FLOW-02] 注**：组批量落子改走**触底拍**专用地板 `AUDIO_PLACE_BEAT_MIN_INTERVAL=0.035`（§3.12 同批新增；声绑每颗珠真实触底时刻 = `groupLandOffsetMs+perBead`，playbackRate 映射五声音阶，计划 §3.4）；单发/解环路径仍走本行 0.05 档。`board:selected` 取盘珠选 = 同 clip 的 **1.12x 变调**（不新造 clip，零新增资源）。**[WXG-T-1166 · TODO-AV-03] 注**：批内五声音阶扩至 **8 档**（尾值 `≤ 2.245`）并收口为只读调参表 `NORMAL_AUDIO_CADENCE`（`tuning/audio.ts`，字段全部派生自冻结镜像，K-174）；批起始基准封顶 `AUDIO_PLACE_SCALE_BASE_MAX=4`（留顶部 3 档给批内爬升）、断窗改**阶梯静默回落**（每越 1 个 2.5s 窗降 1 档）；`< 200ms` 并发连批经 `beginPlaceBatch()` + 批游标双槽独立顺延互不串批。听觉闪烁红线常量 `AUDIO_HEARABLE_FLASH_HZ=3`（镜像 §3.12）已由 `tests/audio-cadence.test.ts` **全周期机验**（告急/拒绝/满槽/BGM 起音密度 + 35ms 抽稀 + `maxPerFrame=6`，补 review-2026-10-27 L70/L113「未机验」缺口） |
 | `sfx_iron_steam` / `sfx_color_complete` | **0**（不限流） | WXG-T-1165 一次性事件音：分别由烫熨段 2 起帧 / 单色齐备引爆帧的状态机单次触发天然防连打（`FeedbackFx` 段界旗 / 齐备门） |
 | 其余（一次性事件音） | **0**（不限流） | 由状态机天然单次触发（过关/结算/面板/续时/stage） |
 
@@ -167,7 +167,7 @@
 | A05-08 | `sfx_combo_t1/t2/t3` | `combo:up.tier` = 1/2/3 分别且仅派发 `t1/t2/t3`（三档不串音）；`tier=0`/未升档帧**零发声** | `[N]` |
 | A05-09 | `sfx_combo_t2`（`combo:up.tier=2`，×3） | 时长 = 150 ms（§1 形式 `N`）；且与**伪震屏**同帧起始——同一 `tick(1/60)` 内派发 `sfx_combo_t2`，且该 tick 的 render model `comboVfxKind === 'pseudoShake'` 且 `comboVfxProgress` 处起始侧（`tier=1`/`tier=3` 帧必须为 `particles`/`burst`，不得串档）。**主体归属真源**：§3.10「伪震屏：连击 Lv2（×3）特效，150ms」+ §5 行 7。**诚实边界**：`game/state.ts:172` 自陈「Lv2 整屏 scale 需全局变换通道，当前渲染管线没有」⇒ 本判据只断言 **kind 与同帧**，`scale 1.00→1.015→1.00` 的**画面呈现**另归 `[C]`/`[B]` 视觉取证（属 GAP-04 渲染缺口，不在本条判 FAIL） | `[N]`（同帧·kind）·`[B]`（时长） |
 | A05-09b | `sfx_combo_t3`（`combo:up.tier=3`，×5） | 时长 = 350 ms（§1 形式 `N`）；且与**同档视觉**（边缘径向光 + 珠面波浪，§5 行 8 ⇒ `comboVfxKind === 'burst'`）同帧起始。**本条 = 拆分前 A05-09 的 t3 时长半边换了正确视觉主体**，伪震屏不再挂本条 | `[N]`（同帧·kind）·`[B]`（时长） |
-| A05-10 | `sfx_combo_break` | `combo:break` 两种 `reason`（`wrong`/`timeout`）均派发同一 clip 各 1 次；`reason='wrong'` 时**同帧另有** `sfx_reject`（两者并存不互斥，红线优先） | `[N]` |
+| A05-10 | `sfx_combo_break` | **[WXG-T-1166 · TODO-AV-03 改判]** 普通模式 `reason='timeout'` 在派发层**静默**（零 `sfx_combo_break`、零 `heavy` 震动；总线 `combo:break` 事件照常广播，`place-combo.test.ts` 契约零改动）；普通模式 `reason='wrong'` 与冲刺模式两种 `reason` 均照常派发同一 clip 各 1 次；`reason='wrong'` 时**同帧另有** `sfx_reject`（两者并存不互斥，红线优先） | `[N]` |
 | A05-11 | `sfx_urgent_beat` | `remaining` 下穿 `TIMER_URGENT_T` 的那一帧派发**首拍**（由 `timer:urgent` 边沿驱动）；其后**每个** `timer:tick`（`remaining ≤ TIMER_URGENT_T`）各派发 1 拍，相邻两拍间隔 = 1.0 ±0.05 s ⇒ 与 1000ms α 脉冲同周期同相 | `[N]` |
 | A05-12 | `sfx_urgent_beat` | 解除条件：`remaining` 回到阈值以上（stage 加时 / 续时）后**停止**心跳；PAUSED 期间零拍（计时冻结 ⇒ 无 tick） | `[N]` |
 | A05-13 | `sfx_urgent_beat` | 听觉闪烁红线：拍频 ≤3 Hz（实为 1 Hz），与 §3.8 视觉闪烁红线同源同界 | `[N]`（周期断言）·`[P]`（主观不致疲劳） |

@@ -1928,6 +1928,9 @@ export class BeadsGame {
    * （与手动放珠同视觉通道，`step` = 槽序 ⇒ 逐颗错开的「扫过」观感）。
    */
   private _execTrayPlan(plan: readonly TrayMove[]): void {
+    // [WXG-T-1166 · TODO-AV-03] trayRestore 归位批前开批（`plan.length > 0` 一次；plan 与动手
+    // 同帧、理论必落 ≥1 颗，防御 `continue` 全灭为不可达面）。
+    if (plan.length > 0) this._fx.beginPlaceBatch();
     for (let i = plan.length - 1; i >= 0; i--) {
       const m = plan[i]!;
       this._conservation.mark(); // 哨兵入口（托→盘）
@@ -2817,7 +2820,13 @@ export class BeadsGame {
     // 返回的 unsub 并入 `_unsubs`，`dispose()` 统一解绑。调用点仍在数据投影订阅之后
     // ⇒「同一 bead:placed 上投影先于发声」的既有先后不变。
     this._unsubs.push(
-      ...attachAudioCues(bus, (clipId, opts) => this._sfx(clipId, opts), () => this._fx.groupLanding),
+      // [WXG-T-1166 · TODO-AV-03] 第四参 = 普通模式门：`combo:break(timeout)` 音效静默。
+      ...attachAudioCues(
+        bus,
+        (clipId, opts) => this._sfx(clipId, opts),
+        () => this._fx.groupLanding,
+        () => this._mode === 'normal',
+      ),
     );
   }
 
@@ -3539,6 +3548,9 @@ export class BeadsGame {
 
     switch (verdict.outcome) {
       case 'placed': {
+        // [WXG-T-1166 · TODO-AV-03] 落子批前开批（本分支 `judgePlacement` 已写入被点格 ⇒
+        // 必落 ≥1 颗；rejected/ignored 分支不经此处，⛔ 被拒不误推进音阶基准）。
+        this._fx.beginPlaceBatch();
         // 填充序：被点格最先，其余 = planGroupFill（BFS 距层，至多组珠数 −1）。
         const cells: { row: number; col: number }[] = [
           { row: verdict.row, col: verdict.col },
@@ -4233,6 +4245,15 @@ export class BeadsGame {
     bus.emit(type as string, payload);
     // 衍生 haptic —— 防 haptic:trigger 自身递归（映射表迁至 effects-dispatch.ts::hapticKindFor）
     if (type === 'haptic:trigger') return;
+    // [WXG-T-1166 · TODO-AV-03] 普通模式停顿超时 = 中性回落 ⇒ 跳过 `heavy` 震动派生
+    //（总线 `combo:break` 事件已在上方照常 emit，`place-combo.test.ts` 契约零改动）。
+    if (
+      type === 'combo:break' &&
+      this._mode === 'normal' &&
+      (payload as { reason?: string }).reason === 'timeout'
+    ) {
+      return;
+    }
     // `[WXG-T-1154 · P0-4]` 批量落子进行中：`bead:placed` 帧 0 重复震动改由触底拍统一
     // 按「首拍 / 每 2 颗 / 末拍」节奏触发 light（⛔ 帧 0 抢跑 ⇒ 首拍提前 ~140ms）。
     if (type === 'bead:placed' && this._fx.groupLanding) return;

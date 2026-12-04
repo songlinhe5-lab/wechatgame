@@ -490,12 +490,24 @@ describe('S8 换关/触底边界/表现档清理', () => {
     (h.game as unknown as { _loadStage(n: number): void })._loadStage(2);
     const snap = h.game.snapshot;
     expect(snap.flightCount, '新 stage 活动飞行池 = 0').toBe(0);
+    // [WXG-T-1166 · TODO-AV-03] 边界兼容：旧单游标 `_flightBeatOrdinal` 已重构为**批游标双槽**
+    // ⇒ 断言换到新字段面（判据强度不降：双槽 ord/id + 批号 + 批旗 + 基准全清）。
     const fx = (h.game as unknown as {
-      _fx: { _flightBeatOrdinal: number; _flightBeatAtMs: number; _placeScaleBase: number; _trayLandFx: unknown };
+      _fx: {
+        _beatCursorOrd0: number; _beatCursorOrd1: number; _beatCursorId0: number; _beatCursorId1: number;
+        _flightBeatAtMs: number; _placeScaleBase: number; _activeBatchId: number;
+        _batchOpenForGroup: boolean; _batchOpenForFlight: boolean; _trayLandFx: unknown;
+      };
     })._fx;
-    expect(fx._flightBeatOrdinal).toBe(0);
+    expect(fx._beatCursorOrd0).toBe(0);
+    expect(fx._beatCursorOrd1).toBe(0);
+    expect(fx._beatCursorId0).toBe(-1);
+    expect(fx._beatCursorId1).toBe(-1);
     expect(fx._flightBeatAtMs).toBe(Number.NEGATIVE_INFINITY);
     expect(fx._placeScaleBase).toBe(0);
+    expect(fx._activeBatchId, '批号归零（⛔ 上一 stage 批号渗入）').toBe(0);
+    expect(fx._batchOpenForGroup).toBe(false);
+    expect(fx._batchOpenForFlight).toBe(false);
     expect(fx._trayLandFx).toBeNull();
   });
 

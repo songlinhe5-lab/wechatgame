@@ -474,11 +474,14 @@ describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 
     expect(h.audio.played).toEqual([]);
   });
 
-  it('combo:break 两种 reason 各 1 次同一 clip；reason=wrong 时与 sfx_reject 同帧并存', () => {
-    const h = makeHarness();
+  it('[WXG-T-1166 · A05-10 改判] 普通模式 timeout 派发层静默；wrong 照常且与 sfx_reject 同帧并存', () => {
+    const h = makeHarness(); // 默认 normal 模式
     clearPlayed(h);
     h.events.emit('combo:break', { reason: 'timeout' });
     h.services.audio.flush(FRAME);
+    // 普通模式 `timeout` = 中性回落 ⇒ ⛔ 零 `sfx_combo_break`（真链零 heavy 震动腿见
+    // `audio-cadence.test.ts` S3——本文件走裸总线 emit，不经 `_emit` 触觉派生）。
+    expect(h.audio.played, '普通模式 timeout 静默').not.toContain(AUDIO_CLIP_COMBO_BREAK);
     tick(h, 1.0); // 越过 reject 的 0.5s 限流窗口，隔离下一步
     clearPlayed(h);
     h.events.emit('combo:break', { reason: 'wrong' });

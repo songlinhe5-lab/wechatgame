@@ -249,6 +249,8 @@ export class BoardTapRouter {
         continue; // 该员不消费，余序不变
       }
       used++;
+      // [WXG-T-1166 · TODO-AV-03] 确认首颗成功落格 ⇒ 批前开批恰一次（⛔ 整批失败不误推音阶）。
+      if (!placedAny) this._host.fx.beginPlaceBatch();
       // [T-244] 表现层登记：step = BFS 序（targets[0] = 被点格 ⇒ 「从当前点击的槽开始扩展」）。
       // [T-244] 表现层登记：step = 落珠序（targets[0] = 被点格 ⇒ 「从当前点击的槽开始」）。
       // [T-244 修正四批] step = **落珠序号**（同托盘路径口径）

@@ -106,6 +106,27 @@ describe('attachAudioCues · 事件 → clip 派发契约（audio-events §1 触
     expect(cleared.played).toEqual([]);
   });
 
+  it('[WXG-T-1166 · A05-10] combo:break(timeout) 普通模式静默、wrong 照常；默认 isNormalMode=false 向后兼容', () => {
+    // 普通模式门：timeout ⇒ 零派发；wrong ⇒ 照常同一 clip。
+    const normal = recordingSink();
+    const busN = new EventBus<EventMap>();
+    attachAudioCues(busN, normal.sfx, () => false, () => true);
+    busN.emit('combo:break', { reason: 'timeout' });
+    expect(normal.played, '普通模式 timeout 静默').toEqual([]);
+    busN.emit('combo:break', { reason: 'wrong' });
+    expect(normal.played, '普通模式 wrong 照常').toEqual([AUDIO_CLIP_COMBO_BREAK]);
+    // 默认第四参（冲刺模式 / 旧调用面）⇒ 两种 reason 均照常派发（兼容断言）。
+    const legacy = recordingSink();
+    const busL = new EventBus<EventMap>();
+    attachAudioCues(busL, legacy.sfx);
+    busL.emit('combo:break', { reason: 'timeout' });
+    busL.emit('combo:break', { reason: 'wrong' });
+    expect(legacy.played, '默认 isNormalMode=false ⇒ 两 reason 各 1 次').toEqual([
+      AUDIO_CLIP_COMBO_BREAK,
+      AUDIO_CLIP_COMBO_BREAK,
+    ]);
+  });
+
   it('powerup:used 有作用格 ⇒ 同帧两条并存（powerup + dissolve）；空格 ⇒ 零发声', () => {
     const hit = rig();
     hit.bus.emit('powerup:used', { type: 'clear-slot', affectedCells: [{ row: 0, col: 0 }] });
