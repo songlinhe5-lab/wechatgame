@@ -29,9 +29,9 @@
 - [x] `ui-golden.test.ts`（13 态）与 `bead-style-seal.test.ts` 无需改动测试夹具即全绿
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1165` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1165` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1165` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1165` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 6. 执行端备注（供盲审，施工完成后回填）
 - 21 条 SFX `gen-sfx.mjs` 实测表（ms / 上限 / mp3KB / b64KB / pcmKB / 轨 / 编码器 / 状态；96 kbps mono 44.1 kHz，全 `dsp` + **`lame-cli`（LAME 3.100 源码编译）**，全 `ok`；2026-12-04 lame 装妥后重产，覆盖此前 lamejs 版 104.2 KB；**[T-Fix-01] 修复 `strike()` 对象参错配（9 条全零静音 + 6 条丢模态峰）后再次重产**——CBR 96 kbps 下字节数只由时长决定、各条 ms 不变 ⇒ 下表读数仍有效，且全 21 条 `peak > 0` 经 S6 全集断言机验）：

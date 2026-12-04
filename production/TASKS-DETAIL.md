@@ -14838,7 +14838,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1165
 
-**TODO-AV-02 · ASMR 离线物理建模音频管线与双新 clip 交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+**TODO-AV-02 · ASMR 离线物理建模音频管线与双新 clip 交接包** · 负责：主理人(Neon)·规划/盲审轨 ＋ 执行端 · 状态：✅ **完成（2026-12-04）**
 
 承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` §3.4、§3.6、§4.2 与 Track C `TODO-AV-02`，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
 
@@ -14858,3 +14858,9 @@ tick 18.1  引 3.5  空 16.4 ms
 **白名单**：新增 `games/beads/tests/audio-asmr-assets.test.ts`；修改 `gen-sfx.mjs`、`wxgame-audio-gen/SKILL.md`、`systems-index.md`、`systems-index-changelog.md`、`powerups-v2.md:2202`、`audio-events.md`、`audio-spec.md`、`bgm-main-composition.md:17`、`ux-spec.md §5`（两行音效列）、`tuning/audio.ts`、`tuning/motion.ts`（注）、`audioAssets.ts`、`audio-voices.ts`、`effects-dispatch.ts`、`beads-game.ts`、5 个既有测试文件、`cocos/assets/scripts/game/**`（`framework:sync`）、`ctx/*`、`tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、`packages/framework/**`、`games/breakout/**`、`bgm_porch.mp3`、`src/view/**`、`__fixtures__/**` 与工作区既有 5 个并发脏文件。
 
 **教训命中**：`K-046`、`K-053`、`K-089`、`K-161`、`K-174`、`K-241`、`K-243`。
+
+**完工与两轮盲审实测（2026-12-04）**：
+- **盲审历程**：首轮独立盲审（`26dc4e01`）裁定 **FAIL**（2 P0：`gen-sfx.mjs` `strike()` 对象参错配致 9 条静音/15 条丢模态峰、`audio-asmr-assets.test.ts` S6 必挂致 `verify` FAIL + 2 P1：S5 `capMs` 断言被注释吞掉、`iron-finale.test.ts` 缺三条过关真链去重/原速断言 + 4 P2），追加 `T-Fix-01..05`。执行端返工（`03f6d169`）全清零后，二轮独立复审裁定 **PASS**（0 P0 / 0 P1 / 0 P2，全部变更 100% 落 `spec.md §4` 硬白名单）。
+- **资产与门禁实测**：`gen-sfx.mjs` 实测 21 条 `renderClip` 全部 `peak = 29000` 且 `ms ≤ capMs`，`lame` 3.100 96 kbps mono @44.1 kHz 产物 base64 合计 **112.7 KB ≤ 120 KB**、估算 PCM **990.2 KB ≤ 1.2 MB**；定向 8 文件 `vitest` **156/156**（`audio-asmr-assets` 15、`audio-dispatch` 41、`effects-dispatch` 15、`iron-finale` 22、`confetti` 14、`flow-audit-regressions` 24、`ui-golden` 13、`bead-style-seal` 12）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 157 文件 2179 passed / 7 skipped，`check:frozen-values`、`framework:sync:check`、`check:size`、`check:contracts` 全绿）。
+- **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1165` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
+- **待真机 / 人工项（按 spec §5 保留挂起，不阻塞本单）**：weapp 真机 `decodeAudioData` 21 条 base64 mp3 可闻性 `[R]` 与 21 条 DSP 音色人耳定档 `[P]` 保持挂起。
