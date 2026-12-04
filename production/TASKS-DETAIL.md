@@ -14808,7 +14808,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1164
 
-**TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+**TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包** · 负责：主理人(Neon)·规划/盲审轨 ＋ 执行端 · 状态：✅ **完成（2026-12-04）**
 
 承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` §3.6、§3.8 与 Track C `TODO-AV-01`，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
 
@@ -14827,3 +14827,9 @@ tick 18.1  引 3.5  空 16.4 ms
 **白名单**：新增 `games/beads/tests/iron-finale.test.ts`；修改 `ux-spec.md`、`assets-spec.md`、`tuning/motion.ts`（及必要再导出 `tuning.ts`）、`scene-vfx.ts`、`play-page.ts`、`state.ts`、`snapshot-shards.ts`、`board-camera-controller.ts`、`feedback-fx.ts`、`beads-game.ts`、`phase-route-binder.ts`、`beads-shell.ts`、`scene-vfx.test.ts`、`confetti.test.ts`、`ui-golden.json`（仅官方脚本重抓 `clear` 帧）、`cocos/assets/scripts/game/**`（仅 `framework:sync`）、`ctx/*`（仅 `ctx:build`）与本目录 `tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、`clear-panel.ts`、`palette.ts` `DEFAULT_PALETTE`、`systems-index.md §3`、`wxg-t-211-s3-seal.json`、`packages/framework/**` 及工作区既有脏文件。
 
 **教训命中**：`K-046`、`K-052`、`K-082`、`K-110`、`K-114`、`K-167`、`K-190`、`K-243`。
+
+**完工与两轮盲审实测（2026-12-04）**：
+- **盲审历程**：首轮独立盲审（`c45143c7`）裁定 **FAIL**（1 P0 白名单外改 `beads-shell.test.ts` + 1 P1 金样 `capturedFrom` 悬空锚 `0caa9220` + 3 P2：`ironState` 帧内分配、斜扫注释偏差、tint-blit `blit.w/h` 闭缝断言缺失），追加 `T-Fix-01..03`。执行端返工（`919865b8`、`6b0ee766`、`2399bdd1`）全清零后，二轮独立复审裁定 **PASS**（0 P0 / 0 P1 / 0 P2，全量 30 文件 100% 落 `spec.md §4` 硬白名单）。
+- **实测门禁**：定向 9 文件 `vitest` **179/179**（`iron-finale` 22、`beads-shell` 32、`scene-vfx` 26、`confetti` 14、`audio-dispatch` 41、`bead-style-seal` 12、`ui-golden` 13、`snapshot-shards` 9、`phase-route-binder` 10）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 156 文件 2164 passed / 7 skipped，`framework:sync:check` 与 `check:contracts` 全绿）。金样 `wxg-t-298-ui-golden.json` 锚定可达提交 `919865b8`，仅 `clear` 场景变动、其余 10 场景零漂移。
+- **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1164` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
+- **后续备忘（不阻塞本单）**：`effects-dispatch.ts` `level:cleared` 与 `onIronDing` 双响留待 `TODO-AV-02`（ASMR 真实采样替换）一并去重；旧 QA 台账 `CLEAR_PANEL_DELAY_MS=WAVE_MS=800ms` 记述留待后续同步。

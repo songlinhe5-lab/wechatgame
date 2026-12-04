@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "78887796c299d9cc8c18b5f97b72195204c42041fdade51605b0df54146f8615",
+      "sha256": "f9dd9e4654ce1cefb312361438e892abb2ee312526cb81255a01996822dfb8e9",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 487673 14829 normal",
+          "summary": "1 production/TASKS-DETAIL.md 488119 14835 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "f90235b0a74d05cd1073554203ce14de5d3a3923341976d3264ceb0ead399aab",
+      "sha256": "19096cb69fb2861583ff9208e77deea4036d02e648492bf8508db68cfb1988d5",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 464 行 / 143371 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 464 行 / 143497 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14829 行 / 487673 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14835 行 / 488119 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14830 · §WXG-T-1153=14497+28 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14836 · §WXG-T-1153=14497+28 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81006,17 +81006,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 487673,
-      "lines": 14829,
-      "sha256": "b3e54474f1e9937d3c77b93750bc82f32ae03f3ea7bbab3a45de5624c165ed8a",
+      "tokens": 488119,
+      "lines": 14835,
+      "sha256": "9fbd0c90eaaa00fd15912b2927c3e361add5b134694ed487d59d0a377a249848",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14830,
-          "tokens": 487656,
+          "endLine": 14836,
+          "tokens": 488102,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100437,8 +100437,8 @@
           "anchor": "§WXG-T-1164",
           "level": 2,
           "startLine": 14809,
-          "endLine": 14830,
-          "tokens": 820,
+          "endLine": 14836,
+          "tokens": 1266,
           "summary": "TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包 · 负责：主理人(Neon)·规划",
           "keywords": [
             "WXG",
@@ -100450,9 +100450,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 143371,
+      "tokens": 143497,
       "lines": 464,
-      "sha256": "28ea48ec890fda979c30cb7acd9d1439d5f6b5578bf1bd5726e7ddb44bb78bb4",
+      "sha256": "913147dbad75fe8807611396e825047672011db926b88f85e4024c073ac738c1",
       "tier": "hot",
       "sections": [
         {
@@ -100460,7 +100460,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 465,
-          "tokens": 143362,
+          "tokens": 143488,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -119778,7 +119778,7 @@
       "path": "production/specs/beads-av-01-ironing-finale/checklist.md",
       "tokens": 1437,
       "lines": 43,
-      "sha256": "10de20050263304c289ada65063d86a25bab0665b7c4e4bc18871fcde22a0a27",
+      "sha256": "5fcc811c5b2648a846472aab23acb86d7072f5b71f41b3bcdc45444163681590",
       "tier": "normal",
       "sections": [
         {
@@ -119867,7 +119867,7 @@
           "startLine": 31,
           "endLine": 35,
           "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
