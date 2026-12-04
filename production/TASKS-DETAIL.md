@@ -14864,3 +14864,26 @@ tick 18.1  引 3.5  空 16.4 ms
 - **资产与门禁实测**：`gen-sfx.mjs` 实测 21 条 `renderClip` 全部 `peak = 29000` 且 `ms ≤ capMs`，`lame` 3.100 96 kbps mono @44.1 kHz 产物 base64 合计 **112.7 KB ≤ 120 KB**、估算 PCM **990.2 KB ≤ 1.2 MB**；定向 8 文件 `vitest` **156/156**（`audio-asmr-assets` 15、`audio-dispatch` 41、`effects-dispatch` 15、`iron-finale` 22、`confetti` 14、`flow-audit-regressions` 24、`ui-golden` 13、`bead-style-seal` 12）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 157 文件 2179 passed / 7 skipped，`check:frozen-values`、`framework:sync:check`、`check:size`、`check:contracts` 全绿）。
 - **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1165` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
 - **待真机 / 人工项（按 spec §5 保留挂起，不阻塞本单）**：weapp 真机 `decodeAudioData` 21 条 base64 mp3 可闻性 `[R]` 与 21 条 DSP 音色人耳定档 `[P]` 保持挂起。
+
+---
+
+## WXG-T-1166
+
+**TODO-AV-03 · 普通关卡音频调参表与红线守卫交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` §3.4 与 Track C `TODO-AV-03`，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+
+**只读侦察结论**：
+- `WXG-T-1147`（FLOW-02）与 `WXG-T-1154` 已落地 6 档五声音阶 `[1.0..2.0]`、`2.5s` 顺延窗与 `AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.035 s`，但存在四处缺口：① 音域偏窄且无基准抬升封顶，长连后起音贴顶 `2.0` 失去批内爬升弧线；② `_placeScaleBase` 绑定在 `if (!this._groupLandFx)`（存活 `200ms`）内，导致 `< 200ms` 并发连批漏计顺延/续窗且并发在途共用单游标，且断窗为一刀切归零；③ 普通模式停顿 `COMBO_WINDOW_S (5s)` 仍触发 `sfx_combo_break` + `heavy` 震动，与计划 §3.4 静默回落口径冲突；④ `systems-index.md §3.12` 冻结的 `AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz` 未在 `tuning/audio.ts` 导出，且 `review-2026-10-27.md` 仍记未机验（实测 BGM 半开 1000ms 滑窗去重起音数最大为 `3`，闭式可达 K-241）。
+
+**用户拍板（Q1–Q4 = A）**：
+1. **Q1 调参表与音域**：收口为只读 `NORMAL_AUDIO_CADENCE`（保留旧 `AUDIO_PLACE_*` 导出），倍频表扩至 8 档 `[1.0, 1.122, 1.26, 1.498, 1.682, 2.0, 2.119, 2.245]`（最高 `≤ 2.245`）并设 `AUDIO_PLACE_SCALE_BASE_MAX = 4` 保留顶部 3 档批内爬升空间。
+2. **Q2 独立批次状态机与阶梯回落**：解耦 `_groupLandFx` 200ms 生命周期（新增 `beginPlaceBatch()` + 双槽并发游标修复 `< 200ms` 连批），断窗 `> 2500ms` 改为静默阶梯回落（每越 1 窗降 1 档，向下钳至 0）。
+3. **Q3 普通模式超时静默**：保持 `combo:break` 总线事件与 `place-combo.test.ts` 零改动，仅在派发层对普通模式 `reason='timeout'` 静默（零 `sfx_combo_break`、零 `heavy` 震动）；错色 `wrong` 与冲刺模式维持原声震。
+4. **Q4 红线常量与机验**：不动 `§3.12` 冻结数值，在 `tuning/audio.ts` 补导出 `AUDIO_HEARABLE_FLASH_HZ = 3`，新增 `games/beads/tests/audio-cadence.test.ts` 全量机验周期源 `≤ 3 Hz` + 35ms 抽稀 + `maxPerFrame = 6`，并预留 AV-04 纯函数调制类型签名（`AudioPlaceModulation`/`AudioPlaceModulator`）。
+
+**交接包**：`production/specs/beads-av-03-audio-cadence/{spec,tasks,checklist}.md`；Base Commit `a1fd7c8d8d0caf13dd34d6183b74f971517bdc57`。
+
+**白名单**：新增 `games/beads/tests/audio-cadence.test.ts`；修改 `audio-events.md`（仅 `§3.2` 与 `§4 A05-10`）、`tuning/audio.ts`、`feedback-fx.ts`、`effects-dispatch.ts`、`board-tap-router.ts`、`beads-game.ts`、`audio-dispatch.test.ts`、`effects-dispatch.test.ts`、`flow-audit-regressions.test.ts`、`cocos/assets/scripts/game/**`（`framework:sync`）、`ctx/*`、`tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、`packages/framework/**`、`games/breakout/**`、`systems-index.md`、`audioAssets.ts`、`bgm_porch.mp3`、`src/view/**`、`__fixtures__/**`、`place-combo.test.ts` 与工作区既有 5 个并发脏文件。
+
+**教训命中**：`K-046`、`K-052`、`K-053`、`K-174`、`K-241`、`K-243`。
