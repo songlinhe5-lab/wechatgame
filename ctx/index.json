@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "d8224024588b6459f540b2f4d775a1c7719d7780d41480229709ed9c1ac13009",
+      "sha256": "3ea7634b1121c58485b7841478b48474f9eac5cea95aee2a7e55abd0705403a9",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 492231 14922 normal",
+          "summary": "1 production/TASKS-DETAIL.md 493328 14947 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "20da55cd409cfd0172f8f65ed616e2f6f97e42179787070dcf45fc5186bbdb44",
+      "sha256": "472b566a6b90e25b0a0b09284d7410556827950b783000aa609dfb93989e9089",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 467 行 / 144580 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 468 行 / 144843 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+468 · §待排（backlog，无号，立项时领取…=438+31",
+          "summary": "§WXG 任务台账（SSOT）=1+469 · §待排（backlog，无号，立项时领取…=439+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14922 行 / 492231 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14947 行 / 493328 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14923 · §WXG-T-1156=14581+29 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14948 · §WXG-T-1157=14610+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81009,17 +81009,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 492231,
-      "lines": 14922,
-      "sha256": "ca4491b6b769e6eaa2b65fa14982722e17a9e6e77c276c82b87c0ca762b98237",
+      "tokens": 493328,
+      "lines": 14947,
+      "sha256": "eeff0b0ac9710db12f66120ca5056fc3387f457ba2bc627798aab6fc37ecadb7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14923,
-          "tokens": 492214,
+          "endLine": 14948,
+          "tokens": 493311,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100481,9 +100481,22 @@
           "anchor": "§WXG-T-1167",
           "level": 2,
           "startLine": 14898,
-          "endLine": 14923,
-          "tokens": 1297,
+          "endLine": 14925,
+          "tokens": 1298,
           "summary": "TODO-AV-04 · 珠面材质差异化微振动与音色微调可扩展表交接包 · 负责：主理人(Neon)·规划/盲审轨 ＋ ",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "Neon"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1168",
+          "level": 2,
+          "startLine": 14926,
+          "endLine": 14948,
+          "tokens": 1092,
+          "summary": "TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包 · 负责：主理人(Neon)·规划轨 · 状",
           "keywords": [
             "WXG",
             "TODO",
@@ -100494,17 +100507,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 144580,
-      "lines": 467,
-      "sha256": "ca0f8c37dec1ef20c044e03fb6ad6bff6c144b2ca68d0ace9f76e98b7480dae4",
+      "tokens": 144843,
+      "lines": 468,
+      "sha256": "291c8851a3868a81a91f0b7cb8ada040456d0bd6eb859daf274134e4a784959e",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 468,
-          "tokens": 144571,
+          "endLine": 469,
+          "tokens": 144834,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100517,8 +100530,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 438,
-          "endLine": 468,
+          "startLine": 439,
+          "endLine": 469,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -124422,6 +124435,490 @@
           "level": 2,
           "startLine": 83,
           "endLine": 86,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv-01-flow-quality/checklist.md",
+      "tokens": 1066,
+      "lines": 38,
+      "sha256": "c8888d5978f6821d3aecf92847406c79f4ea916367b2c957bfe8ff8c2153dadd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads LV-01 全库心流质量与近色/碎点/章内跃迁收敛",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 39,
+          "tokens": 1042,
+          "summary": "关联：production/specs/beads-lv-01-flow-quality/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "production",
+            "specs",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 236,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
+          "keywords": [
+            "§4",
+            "spec",
+            "scene",
+            "prefab",
+            "meta",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、珠色守恒与存档兼容）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 158,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "珠色守恒与存",
+            "档兼容"
+          ]
+        },
+        {
+          "anchor": "§3 门禁升级、单测覆盖与自动化验证",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 246,
+          "summary": "[ ] FLOW_CLOSE_DELTA_E_HARD_FLOOR = 22、FLOW_SAWTOOTH_HARD_JU",
+          "keywords": [
+            "FLOW_CLOSE_DELTA_E_HARD_FLOOR",
+            "FLOW_SAWTOOTH_HARD_JU",
+            "门禁升级",
+            "单测覆盖与自",
+            "动化验证"
+          ]
+        },
+        {
+          "anchor": "§4 关卡同步、框架镜像与视觉零回归",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 76,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "关卡同步",
+            "框架镜像与视"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行端备注（供盲审，施工完成后回填）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 114,
+          "summary": "10 关 ΔE < 22 修复前后 minDeltaE 实测对照：",
+          "keywords": [
+            "minDeltaE",
+            "执行端备注",
+            "供盲审",
+            "施工完成后回"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv-01-flow-quality/spec.md",
+      "tokens": 4348,
+      "lines": 131,
+      "sha256": "9b4f8f8fed9907a257bc22c796efac04c3469a528405218a0e41f9d07521b507",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads LV-01 全库心流质量与近色/碎点/章内跃迁收敛 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 132,
+          "tokens": 4325,
+          "summary": "Feature: beads-lv-01-flow-quality",
+          "keywords": [
+            "Beads",
+            "Spec",
+            "Feature",
+            "beads",
+            "flow",
+            "quality"
+          ]
+        },
+        {
+          "anchor": "§1 Why & 一手侦察真相 + 用户拍板（Q1–Q4 = A）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 32,
+          "tokens": 746,
+          "summary": "对比计划引用的 2026-11-30 旧报告（72 关），2026-12-04 实测全库已扩至 207 关（mandal",
+          "keywords": [
+            "Why",
+            "mandal",
+            "一手侦察真相",
+            "用户拍板"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 40,
+          "tokens": 499,
+          "summary": "1. 10 关 ΔE < 22 高危近色清零（不改 pattern / misplaced / 全局 palette.j",
+          "keywords": [
+            "What",
+            "Changes",
+            "pattern",
+            "misplaced",
+            "palette"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 75,
+          "tokens": 1182,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/config/tuning/gameplay.ts` 新增常量（`tuning.ts` barrel 自动透传）",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 53,
+          "tokens": 158,
+          "summary": "",
+          "keywords": [
+            "tuning.ts",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/game/difficulty.ts`",
+          "level": 3,
+          "startLine": 54,
+          "endLine": 56,
+          "tokens": 49,
+          "summary": "DifficultyResult 新增：readonly closePairs22: number;（与 closePa",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "difficulty",
+            "DifficultyResult"
+          ]
+        },
+        {
+          "anchor": "§3.3 `tools/scripts/sync-levels-data.mjs` 门禁⑪/⑫ 契约",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 69,
+          "tokens": 460,
+          "summary": "checkFlowQualityGate(gameName, rows, targets, options)：",
+          "keywords": [
+            "tools",
+            "scripts",
+            "sync",
+            "levels",
+            "data",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§3.4 关卡数据精确修复契约",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 75,
+          "tokens": 446,
+          "summary": "10 关近色修复：L00083、L00092、L00108、L00110、L00117、L00119、L00126、L0",
+          "keywords": [
+            "L00083",
+            "L00092",
+            "L00108",
+            "L00110",
+            "L00117",
+            "L00119"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 76,
+          "endLine": 106,
+          "tokens": 622,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 28,
+          "summary": "games/beads/tests/level-flow-quality.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "level",
+            "flow",
+            "quality"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 96,
+          "tokens": 301,
+          "summary": "games/beads/src/config/tuning/gameplay.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "gameplay"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 106,
+          "tokens": 276,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 114,
+          "tokens": 155,
+          "summary": "❌ ghostSymbol 近色关自动浅显示或对局快捷切换 UI（归下一单 TODO-LV-02）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "ghostSymbol",
+            "TODO",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 115,
+          "endLine": 132,
+          "tokens": 633,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: 近色红线全库清零与硬闸守卫",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 120,
+          "tokens": 125,
+          "summary": "WHEN 全库 207 关运行 difficultyOf 与 checkFlowQualityGate(..., { e",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "difficultyOf",
+            "checkFlowQualityGate",
+            "近色红线全库",
+            "清零与硬闸守"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: 4 关孤立碎点清零与珠色守恒",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 124,
+          "tokens": 108,
+          "summary": "WHEN 检验 L00042、L00049、L00129、L00131",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "L00042",
+            "L00049",
+            "L00129",
+            "L00131"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: 全 22 章心流跃迁收敛与双轴完整",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 160,
+          "summary": "WHEN 检验 A01–A22 共 22 章展示序与 checkChapterSawtoothGate",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "A01",
+            "A22",
+            "checkChapterSawtoothGate",
+            "章心流跃迁收"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: 全量回归、报告交付与镜像同步",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 132,
+          "tokens": 168,
+          "summary": "WHEN 运行同步脚本、全量单测与仓内门禁",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "全量回归",
+            "报告交付与镜",
+            "像同步"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv-01-flow-quality/tasks.md",
+      "tokens": 2734,
+      "lines": 69,
+      "sha256": "59625d7f03fd4ede0cb4c60f351563f909fdf63d2d443fedd3d322c6e89fa813",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads LV-01 全库心流质量与近色/碎点/章内跃迁收敛",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 70,
+          "tokens": 2711,
+          "summary": "关联 Spec：production/specs/beads-lv-01-flow-quality/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 18,
+          "tokens": 525,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 60,
+          "tokens": 2066,
+          "summary": "[ ] Task 1: 升级 tuning/gameplay.ts、difficulty.ts 与 sync-level",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "tuning",
+            "gameplay",
+            "difficulty",
+            "sync"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 70,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

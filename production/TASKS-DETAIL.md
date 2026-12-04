@@ -14920,3 +14920,28 @@ tick 18.1  引 3.5  空 16.4 ms
 - **盲审历程**：一轮独立零信任盲审裁定 **PASS**（执行提交 `213a748c`，0 P0 / 0 P1 / 3 非阻断 P2 观察项，17 个变更文件 100% 落 `spec.md §4` 硬白名单；中间并发合并 `WXG-T-1149` 飞行弧修复 `451580c2`+`aa7d5c4f`+`b3ef2c37` 与工作区既有 5 个脏文件零混入）。
 - **门禁与测试实测**：新增 `games/beads/tests/bead-material-feedback.test.ts`（14 例）并扩展 `games/beads/tests/effects-dispatch.test.ts`（21 例），定向 9 文件 `vitest` **166/166**（`ui-golden` 13、`bead-style-seal` 12、`audio-cadence` 15、`place-combo` 5 均零改夹具全绿）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 159 文件 2214 passed / 7 skipped）；`check:links`（`agents=7 skills=56`）与 `check:tasks` 全绿。
 - **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1167` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
+
+---
+
+## WXG-T-1168
+
+**TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track D `TODO-LV-01`，按 `wxgame-handoff-plan` SOP 完成全库 207 关一手只读侦察、闭式可达性验算（K-241）、用户拍板与交接三件套落盘。
+
+**只读侦察结论（2026-12-04 全库 207 关 = mandala 9 关 + A01–A22 共 198 关）**：
+- **近色风险（`ΔE`）**：T0/T1（132 关）`ΔE < 28` 已为 `0 / 132`（门禁⑪仍处 WARN 未锁硬闸）；T2/T3（66 关）`ΔE < 28` 共 49 关，其中 **`ΔE < 22` 高危近色仅 10 关**（8 关全局色板关 `L00108/110/117/119/126/127/128/136` 均踩 `6 #8E6FD9 ↔ 7 #3D7BF5` `ΔE=21.6`，2 关 `artkal-s` 关 `L00083 笔筒`、`L00092 城堡主楼` `ΔE=20.6/21.0`）。全局 `palette.json` 与 `view/palette.ts` / 金样强绑定，⛔ 不改全局色板。
+- **章内跃迁（`> 1.70×`，门禁⑫ 48 处）**：同档内部 0 处；跨两档断崖 2 处（`A07 P5→P6 2.62×`、`A10 P8→P9 2.28×`）；BOSS 终章结构性 21 处（`1.79×–2.55×`）；常规升档 24 处（其中 `> 2.0×` 重度尖峰 8 处）。
+- **孤立碎点与噪音**：4 关孤立碎点超 `2%`（`L00042 孔雀 3.83%`、`L00049 蜜蜂 2.16%`、`L00129 长颈龙 3.05%`、`L00131 剑龙 2.20%`，各 4–7 颗碎珠）；门禁⑪ `peakTrayUsed12` 198/198 关恒为 12 淹没真风险。
+
+**用户拍板（Q1–Q4 = A）**：
+1. **Q1 近色清理**：清零 10 关 `ΔE < 22` 高危近色（8 关补单关 `artkal-s` 色码、2 关换近色码，实测均可达 `≥ 24.2`，不动全局 `palette.json` 与金样）+ 锁死 T0/T1 `ΔE ≥ 28` 与全库 `ΔE ≥ 22` 硬闸；T2/T3 `22 ≤ ΔE < 28` 留作 `TODO-LV-02` 符号兜底集。
+2. **Q2 锯齿收敛**：修 2 处跨两档断崖（`A07`/`A10`）+ 重排 14 章（`A02–A11/A15/A19/A21/A22`）前 8 关展示序（同步对齐 `manifest.json` 章内 `order` 与 `singles/L*.json` 的 `id`，不动 `mandala`/`A01` 与各章 BOSS）+ 门禁⑫分层硬闸（禁跨两档、普通 `> 2.00×`、BOSS `> 2.50×`，`(1.70, 2.00]` 普通关保留 WARN）。
+3. **Q3 碎点与噪音**：按 K-239 局部合并清理 4 关孤立碎点（保 `N`/`C`/`tier` 不变、K-222 重建 `misplaced`、`beads-bot` 重算 `pricing`/`time`），并剥离门禁⑪ `peakTrayUsed12` 恒红噪音。
+4. **Q4 报告与守卫**：新增 `production/qa/level-flow-calibration-report-20261204.md`（保留 2026-11-30 旧报告留档 K-053，导出 `TODO-LV-02` 近色触发集）并新增 `games/beads/tests/level-flow-quality.test.ts` 常驻守卫。
+
+**交接包**：`production/specs/beads-lv-01-flow-quality/{spec,tasks,checklist}.md`；Base Commit `d42642fafc22269c15d394140fb53dc5ba515890`。
+
+**白名单**：新增 `games/beads/tests/level-flow-quality.test.ts`、`production/qa/level-flow-calibration-report-20261204.md`；修改 `games/beads/src/config/tuning/gameplay.ts`、`games/beads/src/game/difficulty.ts`、`levels-data.ts`/`arcs.ts`（`levels:sync`）、`manifest.json`、`chapters/{A02–A11,A14,A15,A19,A21,A22}.json`、指定 `singles/L*.json`、`tools/scripts/sync-levels-data{.mjs,.test.mjs}`、`tools/scripts/calibrate-level-timing.mjs`、`cocos/assets/scripts/game/**`（`framework:sync`）、`ctx/*`、`tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、`packages/framework/**`、`games/breakout/**`、`systems-index.md`、`palette.json`、`src/view/**`、`__fixtures__/**`、`chapters/{mandala,A01}.json`、`singles/L00001..L00020.json`、2026-11-30 旧报告、既有核心测试与工作区 5 个并发脏文件。
+
+**教训命中**：`K-045`、`K-046`、`K-053`、`K-148`、`K-151`、`K-166`、`K-222`、`K-239`、`K-241`、`K-243`。
