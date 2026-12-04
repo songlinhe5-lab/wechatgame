@@ -63,7 +63,7 @@
     - **目标文件**：`games/beads/tests/iron-finale.test.ts`、`games/beads/tests/scene-vfx.test.ts`、`games/beads/tests/confetti.test.ts`
     - **具体改法**：在 `iron-finale.test.ts` 完整覆盖 `spec.md §6` S1–S4（含 Vector 与 Tint-Blit 双臂断言、`PhaseRouteBinder` 无提前 scrim、300ms 快进防穿透、400ms D1、1×1/48×48 边界、`bead-style-seal` 零漂移及 `COLOR_WAVE_*` 不变）；更新 `scene-vfx.test.ts` 与 `confetti.test.ts` 中绑定旧 `WAVE_MS = 800` / D1 直开面板的断言至新契约。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts tests/scene-vfx.test.ts tests/confetti.test.ts tests/audio-dispatch.test.ts`
-  - [ ] SubTask 5.2: 同步 Cocos 镜像、官方重抓金样本并跑全量门禁
+  - [x] SubTask 5.2: 同步 Cocos 镜像、官方重抓金样本并跑全量门禁
     - **目标文件**：`games/beads/cocos/assets/scripts/game/**`、`games/beads/tests/__fixtures__/ui-golden.json`
     - **具体改法**：运行 `pnpm run framework:sync`；使用官方 `ui-golden-capture` 脚本重抓并确认仅 `clear` 帧随 fused 盘底更新、其余 10 帧零漂移（禁止手改 JSON）；运行 `pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check && pnpm run verify`。
     - **验证命令**：`pnpm run verify`

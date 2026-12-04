@@ -119776,17 +119776,17 @@
     },
     {
       "path": "production/specs/beads-av-01-ironing-finale/checklist.md",
-      "tokens": 855,
-      "lines": 34,
-      "sha256": "824533cba6f1e0fac51bca33231b2ef2891f1d7489185d1a69d99d9283cbafe1",
+      "tokens": 1171,
+      "lines": 42,
+      "sha256": "6416cb4248015a5a5a83f93851ffcfc8e201ef5d7aae3d06e29e171ef64c4520",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads AV-01 过关 3 段式「烫熨融合成型」收尾演出",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 832,
+          "endLine": 43,
+          "tokens": 1147,
           "summary": "关联：production/specs/beads-av-01-ironing-finale/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -119803,7 +119803,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 200,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
           "keywords": [
             "§4",
             "spec",
@@ -119819,7 +119819,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 207,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -119835,7 +119835,7 @@
           "startLine": 18,
           "endLine": 25,
           "tokens": 150,
-          "summary": "[ ] games/beads/tests/iron-finale.test.ts 覆盖 S1–S4 全部场景（未削弱既",
+          "summary": "[x] games/beads/tests/iron-finale.test.ts 覆盖 S1–S4 全部场景（未削弱既",
           "keywords": [
             "games",
             "beads",
@@ -119851,7 +119851,7 @@
           "startLine": 26,
           "endLine": 30,
           "tokens": 94,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -119875,6 +119875,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行端备注（供盲审，2026-12-04 Trae 端）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 43,
+          "tokens": 298,
+          "summary": "提交链：源码批 0caa9220（30 files，含 framework:sync 镜像 10 文件）→ 金样 fix",
+          "keywords": [
+            "Trae",
+            "caa9220",
+            "files",
+            "framework",
+            "sync",
+            "fix"
           ]
         }
       ]
@@ -120210,7 +120226,7 @@
       "path": "production/specs/beads-av-01-ironing-finale/tasks.md",
       "tokens": 2405,
       "lines": 80,
-      "sha256": "67bcc2054fd32290737fed33f9a5ff039863851e1477955b3c655d2bf526ba63",
+      "sha256": "fe9370c0a50e2954beefc6b45305b9f7cd7dff1d15cf073e20d7b21129a27e33",
       "tier": "normal",
       "sections": [
         {
