@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "a52d4c9c1ff7de8f6b27409af7cc4de46645b7ec0f25f1a7bfe7b1a8ba433ca0",
+      "sha256": "20fd19b9f7d62ae98acf63ac489a4a057201dee2aa81225d02c4bac798b3b414",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 490929 14894 normal",
+          "summary": "1 production/TASKS-DETAIL.md 491912 14917 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "a58f5e0ebe6781c2223798064657a63142b37ae8015ae3288ccd70d7e06d62c8",
+      "sha256": "a8c3baa1b086c517c29913261660828dee5a14d0a34f85586f4290d58b810be8",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 466 行 / 144236 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 467 行 / 144485 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+467 · §待排（backlog，无号，立项时领取…=437+31",
+          "summary": "§WXG 任务台账（SSOT）=1+468 · §待排（backlog，无号，立项时领取…=438+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14894 行 / 490929 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14917 行 / 491912 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14895 · §WXG-T-1155=14554+27 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14918 · §WXG-T-1156=14581+29 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81009,17 +81009,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 490929,
-      "lines": 14894,
-      "sha256": "225acf720cb31c152ce0e1003399eff66388909f2a8c1599696fd607f25f48e5",
+      "tokens": 491912,
+      "lines": 14917,
+      "sha256": "fc3c8e07457a51c99267830ac2232ce9469f60de1807c3d9ecb09a7bf6598e3a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14895,
-          "tokens": 490912,
+          "endLine": 14918,
+          "tokens": 491896,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100468,9 +100468,22 @@
           "anchor": "§WXG-T-1166",
           "level": 2,
           "startLine": 14870,
-          "endLine": 14895,
-          "tokens": 1330,
+          "endLine": 14897,
+          "tokens": 1331,
           "summary": "TODO-AV-03 · 普通关卡音频调参表与红线守卫交接包 · 负责：主理人(Neon)·规划/盲审轨 ＋ 执行端 ·",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "Neon"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1167",
+          "level": 2,
+          "startLine": 14898,
+          "endLine": 14918,
+          "tokens": 979,
+          "summary": "TODO-AV-04 · 珠面材质差异化微振动与音色微调可扩展表交接包 · 负责：主理人(Neon)·规划轨 · 状态：",
           "keywords": [
             "WXG",
             "TODO",
@@ -100481,17 +100494,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 144236,
-      "lines": 466,
-      "sha256": "93d0264f631cded825a269de28b88430713a0babc0a30a90b3743763fdd35ce6",
+      "tokens": 144485,
+      "lines": 467,
+      "sha256": "06d45908b62d867979ffc35c2454e0db347c73d49e3cd2d59788f67228c449f0",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 467,
-          "tokens": 144228,
+          "endLine": 468,
+          "tokens": 144477,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100504,8 +100517,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 437,
-          "endLine": 467,
+          "startLine": 438,
+          "endLine": 468,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -121287,6 +121300,479 @@
           "endLine": 52,
           "tokens": 1825,
           "summary": "[x] Task 1: 扩展普通关卡音频调参表、红线镜像与纯函数计算器",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 62,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-04-material-feedback/checklist.md",
+      "tokens": 1062,
+      "lines": 38,
+      "sha256": "f9a403ead9807c10f3162cd4015f2d38e1f4b8a905c258dfbc56415e298c18b2",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads AV-04 珠面材质差异化微振动与音色微调可扩展表",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 39,
+          "tokens": 1037,
+          "summary": "关联：production/specs/beads-av-04-material-feedback/spec.md ｜ ",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "production",
+            "specs",
+            "beads",
+            "material"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 343,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
+          "keywords": [
+            "§4",
+            "spec",
+            "scene",
+            "prefab",
+            "meta",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、ES5 Spread 与微信短震安全）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 188,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "ES5",
+            "Spread",
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 182,
+          "summary": "[ ] 新增 games/beads/tests/bead-material-feedback.test.ts 并扩展 ",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "bead",
+            "material",
+            "feedback"
+          ]
+        },
+        {
+          "anchor": "§4 框架镜像与视觉零回归",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 80,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "框架镜像与视",
+            "觉零回归"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行端备注（供盲审，施工完成后回填）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 39,
+          "tokens": 41,
+          "summary": "定向单测与 pnpm run verify 实测汇总：",
+          "keywords": [
+            "pnpm",
+            "run",
+            "verify",
+            "执行端备注",
+            "供盲审",
+            "施工完成后回"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-04-material-feedback/spec.md",
+      "tokens": 5164,
+      "lines": 174,
+      "sha256": "a95b34b6076004e01cbb84c62e84486668977ce9b1fcc0d607395eb39a319e34",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads AV-04 珠面材质差异化微振动与音色微调可扩展表 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 175,
+          "tokens": 5140,
+          "summary": "Feature: beads-av-04-material-feedback",
+          "keywords": [
+            "Beads",
+            "Spec",
+            "Feature",
+            "beads",
+            "material",
+            "feedback"
+          ]
+        },
+        {
+          "anchor": "§1 Why & 用户拍板（Q1–Q4 = A）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 31,
+          "tokens": 775,
+          "summary": "WXG-T-1166（AV-03）已在 tuning/audio.ts 预留 AudioPlaceModulation ",
+          "keywords": [
+            "Why",
+            "WXG",
+            "tuning",
+            "audio",
+            "AudioPlaceModulation",
+            "用户拍板"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 38,
+          "tokens": 324,
+          "summary": "材质反馈纯数据可扩展表：新增 games/beads/src/config/bead-material-feedback",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 120,
+          "tokens": 2102,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/config/bead-material-feedback.ts`（新增纯数据模块，DAG 零循环）",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 85,
+          "tokens": 1036,
+          "summary": "唯一允许导入：type HapticKind（@wxgame/framework）、FACET4_STYLE_ID/MA",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "bead",
+            "material"
+          ]
+        },
+        {
+          "anchor": "§3.2 `game-settings.ts` & `effects-dispatch.ts`",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 101,
+          "tokens": 494,
+          "summary": "games/beads/src/game/beads-game/game-settings.ts：",
+          "keywords": [
+            "game-settings.ts",
+            "effects-dispatch.ts",
+            "game",
+            "settings",
+            "effects",
+            "dispatch"
+          ]
+        },
+        {
+          "anchor": "§3.3 `feedback-fx.ts`、`beads-game.ts` & `audio-events.md`",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 120,
+          "tokens": 515,
+          "summary": "games/beads/src/game/beads-game/feedback-fx.ts：",
+          "keywords": [
+            "feedback-fx.ts",
+            "beads-game.ts",
+            "audio-events.md",
+            "feedback",
+            "beads",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 121,
+          "endLine": 149,
+          "tokens": 465,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 128,
+          "tokens": 27,
+          "summary": "games/beads/src/config/bead-material-feedback.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "bead",
+            "material"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 139,
+          "tokens": 179,
+          "summary": "games/beads/design/audio/audio-events.md（仅 §3.2 sfx_place / ",
+          "keywords": [
+            "§3.2",
+            "games",
+            "beads",
+            "design",
+            "audio",
+            "events"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 140,
+          "endLine": 149,
+          "tokens": 210,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（含严禁为新镜像 bead-material-feedb",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "bead",
+            "material",
+            "feedb"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 150,
+          "endLine": 157,
+          "tokens": 125,
+          "summary": "❌ 新增 wood / 夜光等新视觉珠面渲染器或修改 bead-styles/registry.ts 可选风格池",
+          "keywords": [
+            "Out",
+            "Scope",
+            "wood",
+            "bead",
+            "styles",
+            "registry"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 158,
+          "endLine": 175,
+          "tokens": 899,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: 材质表完整性、深冻结、安全防线与纯数据可扩展性",
+          "level": 3,
+          "startLine": 160,
+          "endLine": 163,
+          "tokens": 282,
+          "summary": "WHEN 校验 BEAD_MATERIAL_FEEDBACK_TABLE、resolveBeadMaterialFeed",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "BEAD_MATERIAL_FEEDBACK_TABLE",
+            "resolveBeadMaterialFeed",
+            "材质表完整性",
+            "深冻结"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: `effects-dispatch` 物理接触双音调制与非目标音效隔离",
+          "level": 3,
+          "startLine": 164,
+          "endLine": 167,
+          "tokens": 172,
+          "summary": "WHEN 调用 attachAudioCues(..., getMaterialId) 并分别触发 bead:place",
+          "keywords": [
+            "effects-dispatch",
+            "Scenario",
+            "effects",
+            "dispatch",
+            "WHEN",
+            "attachAudioCues"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: 端到端真实 `BeadsGame` 运行时切换材质即时生效",
+          "level": 3,
+          "startLine": 168,
+          "endLine": 171,
+          "tokens": 210,
+          "summary": "WHEN 在真实 BeadsGame 实例上切换 beadStyle（facet-4 → matte → jelly →",
+          "keywords": [
+            "BeadsGame",
+            "Scenario",
+            "WHEN",
+            "beadStyle",
+            "facet",
+            "matte"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: 默认档零回归、框架镜像与视觉封箱",
+          "level": 3,
+          "startLine": 172,
+          "endLine": 175,
+          "tokens": 138,
+          "summary": "WHEN 运行全量回归与仓内静态门禁",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "默认档零回归",
+            "框架镜像与视",
+            "觉封箱"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-04-material-feedback/tasks.md",
+      "tokens": 2356,
+      "lines": 61,
+      "sha256": "1256feabc9e91ad02196f211e9f6b016d3928106b7646353abf5e74159859e5b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads AV-04 珠面材质差异化微振动与音色微调可扩展表",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 62,
+          "tokens": 2332,
+          "summary": "关联 Spec：production/specs/beads-av-04-material-feedback/spec.",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 411,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 52,
+          "tokens": 1800,
+          "summary": "[ ] Task 1: 创建珠面材质反馈纯数据可扩展表与纯函数计算器",
           "keywords": [
             "Tasks",
             "Task"

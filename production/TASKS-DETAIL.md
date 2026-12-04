@@ -14892,3 +14892,26 @@ tick 18.1  引 3.5  空 16.4 ms
 - **盲审历程**：一轮独立零信任盲审裁定 **PASS**（执行提交 `8aa0d658`，0 P0 / 0 P1 / 2 非阻断 P2 备注，19 个变更文件 100% 落 `spec.md §4` 硬白名单；并发提交 `fa6bbbf6`/`5f3a33ac` 及工作区既有 5 个脏文件零混入）。
 - **门禁与测试实测**：新增 `games/beads/tests/audio-cadence.test.ts`（15 例，覆盖 S1–S4：8 档 `≤2.245` + 基准封顶 4 留顶 3 档爬升、`<200ms` 并发两批双槽游标隔离 `[1.0, 1.122, 1.061, 1.191]`、精确 `2500ms` vs `2501ms`/`5100ms` 阶梯静默回落、普通模式 `combo:break(timeout)` 零声零震 / 错色与冲刺照旧、告急 1 Hz / 拒绝 2 Hz / 满槽 1 Hz / BGM 1000ms 半开窗最大起音数 ≤3 + 8 颗 35ms 抽稀与 `maxPerFrame=6`）；定向 10 文件 `vitest` **159/159**（`ui-golden` 13、`bead-style-seal` 12、`place-combo` 5 均零改夹具全绿）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 158 文件 2195 passed / 7 skipped）。
 - **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1166` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
+
+---
+
+## WXG-T-1167
+
+**TODO-AV-04 · 珠面材质差异化微振动与音色微调可扩展表交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track C `TODO-AV-04` 与 `WXG-T-1166`（AV-03）预留的 `AudioPlaceModulation` / `AudioPlaceModulator` 调制口，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+
+**只读侦察结论**：
+- 现役可选珠面已收敛为 `facet-4` / `matte` / `jelly` / `pearl` 四款（`bead-styles/registry.ts`，当前无 `wood` 视觉珠面）；`AudioScheduler` 与微信/抖音/Web/Synth 后端均原生支持 `volume` 与 `rate`，但 `GameSettings.sfx` 与 `SfxOpts` 尚未声明/透传 `volume`；微信平台 `wx.vibrateShort` 仅接受 `'light' | 'medium' | 'heavy'`（传 `'selection'` 等会退化为 400ms `wx.vibrateLong`）；`BeadsGame` 已有实时 `this._settings.values.beadStyle`，但音频与触觉派发层均未读取。
+
+**用户拍板（Q1–Q4 = A）**：
+1. **Q1 材质键与映射**：直接绑定现役 4 款 `beadStyle` 建纯数据可扩展表 `BEAD_MATERIAL_FEEDBACK_TABLE`（`facet-4` 基准 / `matte` / `jelly` / `pearl`），未来新增 `wood` 等珠面只需增表项，未知/池外旧 id 与原型污染键安全回落 `facet-4` 基准。
+2. **Q2 音色微调作用面**：物理接触双音（`sfx_place` 批拍+单发 & `sfx_select` 含盘选 `1.12×` 叠乘），打通 `GameSettings.sfx` / `SfxOpts` / `_sfx` 的 `volume` + `rate` 透传，倍频硬钳 `[0.75, 2.40]`、音量钳 `[0.5, 1.0]`，不动错误/告急/UI/过关音。
+3. **Q3 WeChat 安全双维微震**：严格限定 `MaterialShortHapticKind = Extract<HapticKind, 'light' | 'medium'>` 与 `null` 子集，双维区分 `placeHaptic` + `lastBeatHaptic` + `hapticBeatStride`：`facet-4`（`stride=2, light/light`）等价现网、`matte`（`stride=3, light/light`）、`jelly`（`stride=1` 受 35ms 抽稀, `light/light`）、`pearl`（`stride=2, light/medium`）。
+4. **Q4 冻结边界与改动范围**：零新音频资源、零改 `packages/framework/**`、零改 `systems-index.md §3.12`、零改 UI 视图与金样；新增 `games/beads/src/config/bead-material-feedback.ts`，接入实时 `beadStyle`（下一拍即生效），同步 `audio-events.md §3.2` 注记，新增 `games/beads/tests/bead-material-feedback.test.ts` 全量机验。
+
+**交接包**：`production/specs/beads-av-04-material-feedback/{spec,tasks,checklist}.md`；Base Commit `d52acfb6380ec6f5e88a9c2b3f84e4033fd3cbaa`。
+
+**白名单**：新增 `games/beads/src/config/bead-material-feedback.ts`、`games/beads/tests/bead-material-feedback.test.ts`；修改 `audio-events.md`（仅 `§3.2` `sfx_place / sfx_select` 行）、`game-settings.ts`、`effects-dispatch.ts`、`feedback-fx.ts`、`beads-game.ts`、`effects-dispatch.test.ts`、`cocos/assets/scripts/game/**`（`framework:sync`）、`ctx/*`、`tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`（含不为新镜像建 `.meta`）、`packages/framework/**`、`games/breakout/**`、`systems-index.md`、`audioAssets.ts`、`audio-voices.ts`、`bgm_porch.mp3`、`bead-styles/registry.ts`、`skins/**`、`src/view/**`、`__fixtures__/**`、`audio-cadence.test.ts`、`place-combo.test.ts` 与工作区既有 5 个并发脏文件。
+
+**教训命中**：`K-046`、`K-052`、`K-053`、`K-106`、`K-174`、`K-241`、`K-243`。
