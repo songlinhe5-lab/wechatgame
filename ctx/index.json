@@ -40649,6 +40649,176 @@
       ]
     },
     {
+      "path": "games/beads/design/proposals/settled-cell-merged-atlas-20261204.md",
+      "tokens": 2203,
+      "lines": 84,
+      "sha256": "aa0a1b280669136500321f7e0d45d630cbb24feda9625e356938371cdc508bd8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§备选优化提案 · 正位静止格按需动态合图烘焙（2 blit → 1 blit）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 85,
+          "tokens": 2176,
+          "summary": "日期：2026-12-04 · 提出人：用户 · 整理归档：Antigravity",
+          "keywords": [
+            "blit",
+            "Antigravity",
+            "备选优化提案",
+            "正位静止格按",
+            "需动态合图烘"
+          ]
+        },
+        {
+          "anchor": "§1 提案缘起（用户思路留档）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 17,
+          "tokens": 166,
+          "summary": "现行珠面渲染对每个格子采用多层叠加绘制；当格子内的珠子已经正位（珠色等于目标色且处于静止态）时，可否在需要时按颜色动态烘",
+          "keywords": [
+            "§1",
+            "提案缘起",
+            "用户思路留档"
+          ]
+        },
+        {
+          "anchor": "§2 现役渲染基线纠偏",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 29,
+          "tokens": 278,
+          "summary": "核对 games/beads/src/view/play-page.ts（L1211–1259）与 games/bead",
+          "keywords": [
+            "§2",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play"
+          ]
+        },
+        {
+          "anchor": "§3 核心技术方案（四项硬约束）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 55,
+          "tokens": 884,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "核心技术方案",
+            "四项硬约束"
+          ]
+        },
+        {
+          "anchor": "§1 单张动态图集（合批红线，避免负优化）",
+          "level": 3,
+          "startLine": 32,
+          "endLine": 35,
+          "tokens": 182,
+          "summary": "禁止一色一张独立 Texture2D：若为每色单独创建 Texture2D，相邻不同色格子会打断 Cocos 自动合批，",
+          "keywords": [
+            "Texture2D",
+            "Cocos",
+            "单张动态图集",
+            "合批红线",
+            "避免负优化"
+          ]
+        },
+        {
+          "anchor": "§2 CPU 按需懒烘焙 + `uploadData`",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 40,
+          "tokens": 231,
+          "summary": "合成机制：关卡内首次渲染某颜色的正位静止格时，利用宿主启动时已加载的 grid mask 与 bead mask 像素数",
+          "keywords": [
+            "uploadData",
+            "CPU",
+            "grid",
+            "mask",
+            "bead",
+            "按需懒烘焙"
+          ]
+        },
+        {
+          "anchor": "§3 几何对齐 `TILE_BLEED`（防 1px AA 亮缝）",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 44,
+          "tokens": 157,
+          "summary": "drawTargetTile 的实际绘制边长为 gridPitch + 2 × TILE_BLEED（外扩 0.5px ",
+          "keywords": [
+            "TILE_BLEED",
+            "drawTargetTile",
+            "gridPitch",
+            "几何对齐",
+            "亮缝"
+          ]
+        },
+        {
+          "anchor": "§4 动态态自动回退门（零侵入表现层）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 55,
+          "tokens": 248,
+          "summary": "仅当格子同时满足以下全部条件时才允许走 1-blit 合并纹理：",
+          "keywords": [
+            "blit",
+            "动态态自动回",
+            "退门",
+            "零侵入表现层"
+          ]
+        },
+        {
+          "anchor": "§4 预期收益与代价账",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 68,
+          "tokens": 216,
+          "summary": "理论收益（以正位率 80% 估算）：",
+          "keywords": [
+            "§4",
+            "预期收益与代",
+            "价账"
+          ]
+        },
+        {
+          "anchor": "§5 触发门槛与后续推进路径（对症下药 Playbook）",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 81,
+          "tokens": 331,
+          "summary": "1. 第一步：真机上界归因（先量后改，不猜瓶颈）",
+          "keywords": [
+            "§5",
+            "Playbook",
+            "触发门槛与后",
+            "续推进路径",
+            "对症下药"
+          ]
+        },
+        {
+          "anchor": "§6 范围声明",
+          "level": 2,
+          "startLine": 82,
+          "endLine": 85,
+          "tokens": 54,
+          "summary": "本文件仅作技术方案备选归档，未对 src/、tests/、games/beads/design/gdd/systems-",
+          "keywords": [
+            "§6",
+            "src",
+            "tests",
+            "games",
+            "beads",
+            "design"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/star-collect-rule.md",
       "tokens": 5493,
       "lines": 76,
