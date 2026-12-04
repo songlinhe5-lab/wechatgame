@@ -119776,9 +119776,9 @@
     },
     {
       "path": "production/specs/beads-av-01-ironing-finale/checklist.md",
-      "tokens": 1171,
+      "tokens": 1226,
       "lines": 42,
-      "sha256": "6416cb4248015a5a5a83f93851ffcfc8e201ef5d7aae3d06e29e171ef64c4520",
+      "sha256": "d80468fadac104782631d4505c9726adff01f0e7c5527fd3e13e5e7c41fa0a10",
       "tier": "normal",
       "sections": [
         {
@@ -119786,7 +119786,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 43,
-          "tokens": 1147,
+          "tokens": 1202,
           "summary": "关联：production/specs/beads-av-01-ironing-finale/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -119882,7 +119882,7 @@
           "level": 2,
           "startLine": 36,
           "endLine": 43,
-          "tokens": 298,
+          "tokens": 353,
           "summary": "提交链：源码批 0caa9220（30 files，含 framework:sync 镜像 10 文件）→ 金样 fix",
           "keywords": [
             "Trae",

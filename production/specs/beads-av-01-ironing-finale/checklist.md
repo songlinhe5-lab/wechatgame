@@ -35,7 +35,7 @@
 
 ## 6. 执行端备注（供盲审，2026-12-04 Trae 端）
 
-- 提交链：源码批 `0caa9220`（30 files，含 framework:sync 镜像 10 文件）→ 金样 fixture `50cad0df`（仅 clear 帧 6 行变动，锚 `WXG298_SOURCE_REV=0caa9220`，capture 十一帧确定性自证 PASS）。
+- 提交链：源码批 `0caa9220`（30 files，含 framework:sync 镜像 10 文件）→ 金样 fixture `50cad0df`（仅 clear 帧 6 行变动，锚 `WXG298_SOURCE_REV=0caa9220`，capture 十一帧确定性自证 PASS）。推送前因远端 `31bb03c3` 变基，本地哈希改为源码批 `b0188b43` / fixture `d1030267`（内容逐字不变，capture 锚仍指变基前 `0caa9220` 的同内容树）。
 - `pnpm run verify`：PASS 25 / FAIL 0 / SKIP 1（`check:size` 子命令自报 SKIP，与前轮基线一致，非本单引入）。
 - 白名单外缺口①：`effects-dispatch.ts` L144 `level:cleared → sfx_clear` + HAPTIC_MAP `success` 震动与段界"叮"同 clip/同 kind 双响（全程各 2 次）；`iron-finale.test.ts` 已如实断言 2 并注释，**收编/去重归规划端裁定**。
 - 白名单外缺口②：QA 台账 `production/qa/beads/test-cases-k-ledger-1.md` 仍记 `CLEAR_PANEL_DELAY_MS = WAVE_MS = 800ms`，已过时（现 = `IRON_FINALE_MS = 1400ms`）；K-243 只报不改。
