@@ -250,7 +250,8 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
   - 落地：WXG-T-1164（2026-12-04，两轮独立盲审 PASS 收口，`b0188b43`+`919865b8`+`6b0ee766`+`82394ca8`）。3 段式 1400ms 烫熨融合成型（双臂 `holeless` + `30→33px` 闭缝 + `1.04×` 轻抬星屑 + 300ms 快进防穿透 + D1=400ms、`clear:scrim` 演出期抑制、保留居中木牌）与 Cocos 镜像同步落地；新增 `games/beads/tests/iron-finale.test.ts`（22 例），金样锚定 `919865b8`（仅 `clear` 更新，其余 10 帧零漂移）；定向 9 文件 179/179、`verify` 26/26 PASS；遗留 `effects-dispatch` 与 `onIronDing` 双响已转入 `TODO-AV-02`（`WXG-T-1165`）一并去重。
 - [x] **TODO-AV-02**：升级 `games/beads` 音频资产管线，引入高质感拼豆塑料碰触、落座咔哒、单色和弦与熨烫“嘶——叮”ASMR 短样本，严控单条时长、解码内存与主包体积红线。
   - 落地：WXG-T-1165（2026-12-04，两轮独立盲审 PASS 收口，`d08db16a`+`03f6d169`）。确定性物理建模离线 DSP（Modal+Biquad+早反射+`sfx-raw` WAV 覆写轨）+ 真 `lame` 3.100 96 kbps 重产 21 条非静音 SFX（base64 112.7 KB ≤ 120 KB、PCM 990.2 KB ≤ 1.2 MB），原子批 `AUDIO_CLIP_TOTAL` 20→22（+`sfx_iron_steam` 750ms / +`sfx_color_complete` 400ms），`onIronDing` 独占去重；新增 `games/beads/tests/audio-asmr-assets.test.ts`（15 例），定向 8 文件 156/156、`verify` 26/26 PASS；真机 `[R]` 与人耳 `[P]` 仍留挂起。
-- [ ] **TODO-AV-03**：扩展普通关卡音频调参表（五声音阶倍频表、`2.5s` 连续窗口基准音抬升策略、断窗静默回落与 `~35ms` 抽稀阈值）并守住 `AUDIO_HEARABLE_FLASH_HZ` 红线。
+- [x] **TODO-AV-03**：扩展普通关卡音频调参表（五声音阶倍频表、`2.5s` 连续窗口基准音抬升策略、断窗静默回落与 `~35ms` 抽稀阈值）并守住 `AUDIO_HEARABLE_FLASH_HZ` 红线。
+  - 落地：WXG-T-1166（2026-12-04，一轮独立盲审 PASS 收口，`8aa0d658`）。只读调参表 `NORMAL_AUDIO_CADENCE`（8 档五声音阶尾值 `≤2.245` + `AUDIO_PLACE_SCALE_BASE_MAX=4` 留顶 3 档批内爬升 + AV-04 预留纯函数调制签名）、独立批次状态机与并发双槽游标（修 `<200ms` 连批漏计与 2.5s 超窗阶梯静默回落）、普通模式 `combo:break(timeout)` 派发层零声零震（总线不变，错色与冲刺照旧）、`AUDIO_HEARABLE_FLASH_HZ=3` 全周期机验（告急/拒绝/满槽/BGM 1000ms 窗 + 8 颗 35ms 抽稀与 `maxPerFrame=6`）；新增 `games/beads/tests/audio-cadence.test.ts`（15 例），定向 10 文件 159/159、`verify` 26/26 PASS。
 - [ ] **TODO-AV-04**：打通按珠面材质主题（木质/水晶/磨砂）差异化微振动强度与音色微调的可扩展表设计。
 
 ### Track D · 关卡心流与近色质量收敛（P1）
