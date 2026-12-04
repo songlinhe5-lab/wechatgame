@@ -32,7 +32,6 @@ import {
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
-  AUDIO_CLIP_DISSOLVE,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_POWERUP,
   AUDIO_CLIP_REJECT,
@@ -162,7 +161,9 @@ export function attachAudioCues(
       else sfx(AUDIO_CLIP_SELECT, { rate, volume });
     }),
     bus.on('bead:rejected', () => sfx(AUDIO_CLIP_REJECT)),
-    // A05-07：道具生效帧两条并存（id 不同 ⇒ 不被同帧去重吞掉）；
+    // [WXG-T-1171 · AV-05] `powerup:used` 只播魔法"叮"：溶解"沙"退出播放（同手势叠声挤，
+    //         先写测试后改派发，K-089）。⛔ `AUDIO_CLIP_DISSOLVE` 表项保留不删（K-053 /
+    //         A05-24 对账仍 22），随烫熨段历史与 G2 卡语义重立时可复用。
     //         `affectedCells` 为空 ⇒ **零发声**（powerups §4 零噪声原则）。
     //         BD-49（WXG-T-151 实证 / WXG-T-154 修复）：v1.22 payload 改名旧字段
     //         `affectedSlots` 残留读本分支恒 undefined 早退 ⇒ 真链零发声；现读 L171 契约字段。
@@ -170,21 +171,23 @@ export function attachAudioCues(
       const cells = (payload as { affectedCells?: readonly { row: number; col: number }[] }).affectedCells;
       if (!cells || cells.length === 0) return;
       sfx(AUDIO_CLIP_POWERUP);
-      sfx(AUDIO_CLIP_DISSOLVE);
     }),
     // A05-08：三档分流不串音；`tier=0`（未升档）零发声。
+    // [WXG-T-1171 · AV-05] 普通关 `combo:up` **零连击 clip**：升调只走落座音高阶梯
+    //         （`playbackRate` 路径在触底拍，不在本函数）；冲刺逐字不变。medium 触觉照旧。
     bus.on('combo:up', (payload) => {
+      if (isNormalMode()) return;
       const tier = (payload as { tier: number }).tier;
       if (tier === 3) sfx(AUDIO_CLIP_COMBO_T3);
       else if (tier === 2) sfx(AUDIO_CLIP_COMBO_T2);
       else if (tier === 1) sfx(AUDIO_CLIP_COMBO_T1);
     }),
-    // A05-10：两种 `reason` 同一 clip（§5 只一行）；`wrong` 时与 `sfx_reject` 同帧
-    //         并存不互斥（双通道红线优先，Q-A05-3 采推荐项）。
-    //         [WXG-T-1166 · TODO-AV-03] 普通模式 `reason='timeout'` **派发层静默**（计划 §3.4：
-    //         停顿超时是中性回落，⛔ 负向声震惩罚；总线事件零改动，`wrong` 与冲刺模式照旧）。
+    // [WXG-T-1171 · AV-05 改判 A05-10] `wrong` 断连**任意模式静默**（放错反馈只剩低"咚"
+    //         + heavy 震动，原双音同帧糊）。[WXG-T-1166 · TODO-AV-03] 普通模式 `timeout`
+    //         静默保留；冲刺 `timeout` 仍播。`combo:break → heavy` 触觉表逐字不动。
     bus.on('combo:break', (payload) => {
       const reason = (payload as { reason?: string }).reason;
+      if (reason === 'wrong') return;
       if (reason === 'timeout' && isNormalMode()) return;
       sfx(AUDIO_CLIP_COMBO_BREAK);
     }),

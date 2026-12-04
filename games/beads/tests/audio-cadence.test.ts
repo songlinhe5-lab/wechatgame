@@ -257,7 +257,7 @@ describe('S3 普通模式 combo:break(timeout) 零声零震；错色与冲刺模
     expect(r.haptics.filter((k) => k === 'heavy'), '普通模式 timeout 零 heavy 震动').toHaveLength(0);
   });
 
-  it('普通模式错色落子 ⇒ 照常 sfx_combo_break + sfx_reject 同帧并存 + heavy 震动', () => {
+  it('[WXG-T-1171 改判] 普通模式错色落子 ⇒ 零 sfx_combo_break，仅 sfx_reject + heavy 震动同帧并存', () => {
     const r = rig('wxgame.beads.test.cadence-wrong');
     const { h } = r;
     const s1 = h.game.giveTrayBead(1);
@@ -271,12 +271,13 @@ describe('S3 普通模式 combo:break(timeout) 零声零震；错色与冲刺模
     expect(h.game.selectTraySlot(s2)).toBe(true);
     expect(h.game.tapGridCell(0, 1)).toBe(false);
     expect(h.last<{ reason: string }>('combo:break')?.reason).toBe('wrong');
-    expect(r.clips, 'wrong 照常派发 combo_break').toContain(AUDIO_CLIP_COMBO_BREAK);
+    // [WXG-T-1171 · AV-05] wrong 断连退出 sfx_combo_break 播放（事件与 heavy 触觉照常）。
+    expect(r.clips, 'wrong 零 combo_break（WXG-T-1171）').not.toContain(AUDIO_CLIP_COMBO_BREAK);
     expect(r.clips, 'wrong 与 reject 同帧并存').toContain(AUDIO_CLIP_REJECT);
     expect(r.haptics, 'wrong 保留 heavy 震动').toContain('heavy');
   });
 
-  it('冲刺模式 timeout 与 wrong ⇒ 均照常 sfx_combo_break + heavy', () => {
+  it('[WXG-T-1171 改判] 冲刺模式 timeout ⇒ 照常 sfx_combo_break + heavy；wrong ⇒ 零 clip 但 heavy 照常', () => {
     const r = rig('wxgame.beads.test.cadence-sprint');
     const { h } = r;
     h.game.startSprint();
@@ -311,7 +312,8 @@ describe('S3 普通模式 combo:break(timeout) 零声零震；错色与冲刺模
     expect(h.game.selectTraySlot(s2)).toBe(true);
     expect(h.game.tapGridCell(c1!.row, c1!.col)).toBe(false); // 错色 ⇒ wrong
     expect(h.last<{ reason: string }>('combo:break')?.reason).toBe('wrong');
-    expect(r.clips).toContain(AUDIO_CLIP_COMBO_BREAK);
+    // [WXG-T-1171 · AV-05] wrong 静默门不限模式（冲刺同普通关：只剩 reject/视觉 + heavy）。
+    expect(r.clips, '冲刺 wrong 零 combo_break（WXG-T-1171）').not.toContain(AUDIO_CLIP_COMBO_BREAK);
     expect(r.haptics).toContain('heavy');
   });
 });

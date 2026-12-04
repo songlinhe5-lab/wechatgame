@@ -20,7 +20,8 @@
 - `effects-dispatch.ts`：`powerup:used` 有 `affectedCells` 时只播 `sfx_powerup`；普通关 `combo:up` 不播三档 clip；任意模式 `combo:break` 且 `reason === 'wrong'` 不播 `sfx_combo_break`。
 - `beads-game.ts`：去掉面板入/出的 `AUDIO_CLIP_PANEL_IN` / `AUDIO_CLIP_PANEL_OUT` 调用。面板开关、星级「叮」、按钮音不动。
 - `ux-spec.md` §5 与 `audio-events.md` §1：按下面契约改音效列说明。clip 行保留。
-- `effects-dispatch.test.ts`、`audio-dispatch.test.ts`：按新播放断言改期望。禁止删掉「clip 仍存在」的时长表项。
+- `effects-dispatch.test.ts`、`audio-dispatch.test.ts`、`audio-cadence.test.ts`：按新播放断言改期望。禁止删掉「clip 仍存在」的时长表项。
+- **〔规划端补授权 · 用户 2026-12-04 拍板方案 A〕** 执行编排缺口回报坐实两份白名单外真链测试与 §3 契约相抵，同批翻断言：`audio-cadence.test.ts`（撞契约③：普通关与冲刺的 wrong 腿仍期望 `sfx_combo_break`）、`iron-finale.test.ts` S1-5（撞契约④：结算面板自然开门仍期望 `sfx_panel_in`）；`audio-events.md` §3.1 同帧核算句随迁（仅措辞，封顶数 6 与结论不变）。
 
 ## 3. 接口、数据与数值契约
 
@@ -29,7 +30,7 @@
   1. `powerup:used` 且 `affectedCells.length > 0` → 只 `sfx_powerup`。`affectedCells` 缺失或空 → 仍零发声。
   2. `combo:up` 且 `isNormalMode()` → 零 clip（tier 1/2/3 都不播）。`isNormalMode()` 为假 → tier 1/2/3 仍分别是 `sfx_combo_t1` / `t2` / `t3`；`tier <= 0` 仍零发声。
   3. `combo:break` 且 `reason === 'wrong'` → 零 `sfx_combo_break`（普通关与冲刺都一样）。普通关 `reason === 'timeout'` 维持零发声。冲刺 `reason === 'timeout'` 仍播 `sfx_combo_break`。`bead:rejected` → `sfx_reject` 不变。
-  4. 暂停、失败、通关画面、结算面板打开与从面板态回到 `playing`：零 `sfx_panel_in` / `sfx_panel_out`。`sfx_ui_tap`、`sfx_star`、`sfx_clear`、`sfx_iron_steam`、`sfx_color_complete`、`sfx_place`、`sfx_select`、`sfx_denied`、`sfx_revive_ok`、`sfx_urgent_beat`、`bgm_main` 的现有触发不改。
+  4. 暂停、失败、通关画面、结算面板打开（**自然开门与快进开门都是**）与从面板态回到 `playing`：零 `sfx_panel_in` / `sfx_panel_out`。`sfx_ui_tap`、`sfx_star`、`sfx_clear`、`sfx_iron_steam`、`sfx_color_complete`、`sfx_place`、`sfx_select`、`sfx_denied`、`sfx_revive_ok`、`sfx_urgent_beat`、`bgm_main` 的现有触发不改。
 - **数值**：不改 §3.12 任一格。不改 `tuning.ts` / `audio-voices.ts` / `audioAssets.ts` 的 clip 名单。`AUDIO_CLIP_TOTAL` 保持 22。
 - **触觉**：`combo:up` 的 medium、`combo:break` 的 heavy（含普通关 wrong）保持现网。本单只改音效派发。
 
@@ -44,9 +45,11 @@
 - `games/beads/src/game/beads-game/effects-dispatch.ts`
 - `games/beads/src/game/beads-game.ts`
 - `games/beads/design/ux/ux-spec.md`（只改 §5 里解环器、普通关归位连击、连击断连、面板入/出的音效说明）
-- `games/beads/design/audio/audio-events.md`（只改 §1 对应行的触发说明；不删行、不改 `AUDIO_CLIP_TOTAL` 对账数字）
+- `games/beads/design/audio/audio-events.md`（只改 §1 对应行的触发说明与 §3.1「`powerup:used` 帧」同帧核算半句〔补授权〕；不删行、不改 `AUDIO_CLIP_TOTAL` 对账数字、不改 §3.1 封顶数与「均 ≤6」结论）
 - `games/beads/tests/effects-dispatch.test.ts`
 - `games/beads/tests/audio-dispatch.test.ts`
+- `games/beads/tests/audio-cadence.test.ts`（〔补授权〕只翻 wrong 断连两腿的 clip 期望与用例标题注记，**触觉腿（`heavy` 照常）与总线事件腿逐字不动**）
+- `games/beads/tests/iron-finale.test.ts`（〔补授权〕只改 S1-5 `toContain(AUDIO_CLIP_PANEL_IN)` 断言与行注释，烫熨时序、段界音与 `sfx_dissolve` 零借道断言不动）
 - `games/beads/cocos/assets/scripts/game/game/beads-game.ts`（仅当 `pnpm run framework:sync` 重写该镜像）
 - `games/beads/cocos/assets/scripts/game/game/beads-game/effects-dispatch.ts`（仅当同步命令重写该镜像）
 - `production/specs/beads-av-05-sfx-thin/tasks.md`

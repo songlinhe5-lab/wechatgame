@@ -32,7 +32,6 @@ import {
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
-  AUDIO_CLIP_DISSOLVE,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_POWERUP,
   AUDIO_CLIP_REJECT,
@@ -108,31 +107,28 @@ describe('attachAudioCues · 事件 → clip 派发契约（audio-events §1 触
     expect(cleared.played).toEqual([]);
   });
 
-  it('[WXG-T-1166 · A05-10] combo:break(timeout) 普通模式静默、wrong 照常；默认 isNormalMode=false 向后兼容', () => {
-    // 普通模式门：timeout ⇒ 零派发；wrong ⇒ 照常同一 clip。
+  it('[WXG-T-1171 · A05-10 改判] combo:break：wrong 任意模式静默；timeout 仅普通模式静默（默认 isNormalMode=false 向后兼容）', () => {
+    // 普通模式门：timeout / wrong 均零派发（wrong 只剩 `sfx_reject` + heavy 触觉腿）。
     const normal = recordingSink();
     const busN = new EventBus<EventMap>();
     attachAudioCues(busN, normal.sfx, () => false, () => true);
     busN.emit('combo:break', { reason: 'timeout' });
     expect(normal.played, '普通模式 timeout 静默').toEqual([]);
     busN.emit('combo:break', { reason: 'wrong' });
-    expect(normal.played, '普通模式 wrong 照常').toEqual([AUDIO_CLIP_COMBO_BREAK]);
-    // 默认第四参（冲刺模式 / 旧调用面）⇒ 两种 reason 均照常派发（兼容断言）。
+    expect(normal.played, '普通模式 wrong 静默（WXG-T-1171）').toEqual([]);
+    // 默认第四参（冲刺模式 / 旧调用面）⇒ timeout 照常；wrong 仍静默（任意模式）。
     const legacy = recordingSink();
     const busL = new EventBus<EventMap>();
     attachAudioCues(busL, legacy.sfx);
     busL.emit('combo:break', { reason: 'timeout' });
     busL.emit('combo:break', { reason: 'wrong' });
-    expect(legacy.played, '默认 isNormalMode=false ⇒ 两 reason 各 1 次').toEqual([
-      AUDIO_CLIP_COMBO_BREAK,
-      AUDIO_CLIP_COMBO_BREAK,
-    ]);
+    expect(legacy.played, '冲刺 timeout 各 1 次、wrong 零').toEqual([AUDIO_CLIP_COMBO_BREAK]);
   });
 
-  it('powerup:used 有作用格 ⇒ 同帧两条并存（powerup + dissolve）；空格 ⇒ 零发声', () => {
+  it('[WXG-T-1171 · A05-07 改判] powerup:used 有作用格 ⇒ 只播魔法"叮"（sfx_dissolve 退出播放）；空格 ⇒ 零发声', () => {
     const hit = rig();
     hit.bus.emit('powerup:used', { type: 'clear-slot', affectedCells: [{ row: 0, col: 0 }] });
-    expect(hit.played).toEqual([AUDIO_CLIP_POWERUP, AUDIO_CLIP_DISSOLVE]);
+    expect(hit.played).toEqual([AUDIO_CLIP_POWERUP]);
 
     const empty = rig();
     empty.bus.emit('powerup:used', { type: 'clear-slot', affectedCells: [] });
@@ -157,6 +153,16 @@ describe('attachAudioCues · 事件 → clip 派发契约（audio-events §1 触
     const zero = rig();
     zero.bus.emit('combo:up', { streak: 1, multiplier: 1, tier: 0 });
     expect(zero.played).toEqual([]);
+  });
+
+  it('[WXG-T-1171 · A05-08 改判] combo:up 普通模式 ⇒ tier 1/2/3 零连击 clip（升调只走落座音高）', () => {
+    const normal = recordingSink();
+    const bus = new EventBus<EventMap>();
+    attachAudioCues(bus, normal.sfx, () => false, () => true);
+    for (const tier of [1, 2, 3]) {
+      bus.emit('combo:up', { streak: tier + 1, multiplier: tier, tier });
+    }
+    expect(normal.played, '普通模式三档均零 clip').toEqual([]);
   });
 
   it('告急心跳：timer:urgent 边沿发一拍；timer:tick 仅 remaining ≤ 阈值发拍', () => {
@@ -303,7 +309,7 @@ describe('attachAudioCues · [WXG-T-1167] 材质调制（getMaterialId 第五参
     }
   });
 
-  it('S2② 其余 clip 零调制：传入 getMaterialId 后 reject/combo×4/urgent×2/tray_full/stage/powerup 仍无 opts', () => {
+  it('S2② 其余 clip 零调制：传入 getMaterialId 后 reject/combo×3/urgent×2/tray_full/stage/powerup 仍无 opts', () => {
     const r = materialRig('jelly');
     r.bus.emit('bead:rejected', { row: 0, col: 0, colorIdx: 0 });
     r.bus.emit('combo:up', { streak: 2, multiplier: 1, tier: 1 });
@@ -320,14 +326,12 @@ describe('attachAudioCues · [WXG-T-1167] 材质调制（getMaterialId 第五参
       AUDIO_CLIP_COMBO_T1,
       AUDIO_CLIP_COMBO_T2,
       AUDIO_CLIP_COMBO_T3,
-      AUDIO_CLIP_COMBO_BREAK,
       AUDIO_CLIP_URGENT_BEAT,
       AUDIO_CLIP_URGENT_BEAT,
       AUDIO_CLIP_TRAY_FULL,
       AUDIO_CLIP_STAGE,
       AUDIO_CLIP_POWERUP,
-      AUDIO_CLIP_DISSOLVE,
-    ]);
+    ]); // [WXG-T-1171] wrong 断连已静默（combo_break 不在列）；dissolve 退出播放
     for (const c of r.calls) expect(c.opts, c.id).toBeUndefined();
   });
 

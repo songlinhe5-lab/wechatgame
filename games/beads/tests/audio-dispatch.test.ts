@@ -436,14 +436,14 @@ describe('A05-05/06 · reject 限流分档（红线：≤2 次/秒）', () => {
 });
 
 describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 / 并存 / 不循环）', () => {
-  it('一次 powerup:used ⇒ 同帧两条并存（sfx_powerup + sfx_dissolve）', () => {
+  it('[WXG-T-1171 · A05-07 改判] 一次 powerup:used ⇒ 只播魔法"叮"（sfx_dissolve 退出播放，clip 未删）', () => {
     const h = makeHarness();
     clearPlayed(h);
     // BD-49（WXG-T-154）：夹具字段必须与真链 L171 事件契约（`affectedCells`）同步，
     // 否则旧字段自证循环——handler 断链时单测仍绿，不构反证。
     h.events.emit('powerup:used', { type: 'clear-slot', affectedCells: [{ row: 0, col: 0 }, { row: 0, col: 1 }] });
     h.services.audio.flush(FRAME);
-    expect(h.audio.played).toEqual([AUDIO_CLIP_POWERUP, AUDIO_CLIP_DISSOLVE]);
+    expect(h.audio.played).toEqual([AUDIO_CLIP_POWERUP]);
   });
 
   it('affectedCells 为空 ⇒ 零发声（powerups §4 零噪声原则）', () => {
@@ -454,18 +454,28 @@ describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 
     expect(h.audio.played).toEqual([]);
   });
 
-  it('combo:up 按 tier 分流且不串音；tier=0 零发声', () => {
+  it('[WXG-T-1171 · A05-08 改判] 普通模式 combo:up 零连击 clip；冲刺按 tier 分流不串音；tier=0 零发声', () => {
     const byTier: Record<number, string> = {
       1: AUDIO_CLIP_COMBO_T1,
       2: AUDIO_CLIP_COMBO_T2,
       3: AUDIO_CLIP_COMBO_T3,
     };
+    // 普通模式（makeHarness 默认）⇒ 三档均零 clip（升调只走落座音高）。
+    const normal = makeHarness();
+    clearPlayed(normal);
+    for (const tier of [1, 2, 3]) {
+      normal.events.emit('combo:up', { streak: tier + 1, multiplier: tier, tier });
+    }
+    normal.services.audio.flush(FRAME);
+    expect(normal.audio.played, '普通模式三档零 clip').toEqual([]);
+    // 冲刺模式 ⇒ tier 1/2/3 分别且仅派发 t1/t2/t3（逐例独立 harness，隔离 per-clip 限流）。
     for (const tier of [1, 2, 3]) {
       const h = makeHarness();
+      h.game.startSprint();
       clearPlayed(h);
       h.events.emit('combo:up', { streak: tier + 1, multiplier: tier, tier });
       h.services.audio.flush(FRAME);
-      expect(h.audio.played).toEqual([byTier[tier]]);
+      expect(h.audio.played, `冲刺 tier=${tier}`).toEqual([byTier[tier]]);
     }
     const h = makeHarness();
     clearPlayed(h);
@@ -474,7 +484,7 @@ describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 
     expect(h.audio.played).toEqual([]);
   });
 
-  it('[WXG-T-1166 · A05-10 改判] 普通模式 timeout 派发层静默；wrong 照常且与 sfx_reject 同帧并存', () => {
+  it('[WXG-T-1171 · A05-10 改判] 普通模式 timeout/wrong 均静默；wrong 同帧仍有 sfx_reject（双通道由拒绝音承担）', () => {
     const h = makeHarness(); // 默认 normal 模式
     clearPlayed(h);
     h.events.emit('combo:break', { reason: 'timeout' });
@@ -487,7 +497,8 @@ describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 
     h.events.emit('combo:break', { reason: 'wrong' });
     h.events.emit('bead:rejected', { row: 1, col: 1, colorIdx: 0 });
     h.services.audio.flush(FRAME);
-    expect(h.audio.played).toContain(AUDIO_CLIP_COMBO_BREAK);
+    // wrong 断连不再另播下行单音（WXG-T-1171：放错反馈只剩低"咚" + heavy 震动）。
+    expect(h.audio.played, 'wrong 零 combo_break').not.toContain(AUDIO_CLIP_COMBO_BREAK);
     expect(h.audio.played).toContain(AUDIO_CLIP_REJECT);
   });
 
@@ -581,6 +592,7 @@ describe('A05-11/12/13 · 告急心跳（与 1000ms 视觉脉冲同周期同相�
 
   it('告急期心跳不抢其它通道：一帧内多事件不超 §3.1 最坏情形（≤6）', () => {
     const h = makeHarness();
+    h.game.startSprint(); // [WXG-T-1171] 普通关 combo:up 零 clip ⇒ 本最坏情形腿走冲刺口径
     burnToRemaining(h, TIMER_URGENT_T - 1);
     clearPlayed(h);
     // drain 会把 burn 期间堆在 `_pending` 里的 `tray:full` 派发到当下时钟上 ⇒
@@ -593,48 +605,49 @@ describe('A05-11/12/13 · 告急心跳（与 1000ms 视觉脉冲同周期同相�
     h.events.emit('powerup:used', { type: 'random', affectedCells: [{ row: 1, col: 2 }, { row: 3, col: 4 }] });
     h.services.audio.flush(FRAME);
     expect(h.audio.played.length).toBeLessThanOrEqual(AUDIO_MAX_PER_FRAME);
-    expect(h.audio.played.length).toBe(5); // place + t1 + tray_full + powerup + dissolve
+    expect(h.audio.played.length).toBe(4); // place + t1 + tray_full + powerup（[WXG-T-1171] dissolve 退出播放）
   });
 });
 
-describe('A05-18 · 面板入 / 出（四个面板态全覆盖）', () => {
-  it('PAUSED 进 = panel_in，点「继续」出 = panel_out，各恰一次', () => {
+describe('A05-18 · 面板入 / 出（[WXG-T-1171] 抽屉音退出播放，四个面板态全覆盖零发声）', () => {
+  it('PAUSED 进 / 点「继续」出 ⇒ 均零 panel 音（面板开关视觉照常）', () => {
     const h = makeHarness();
     clearPlayed(h);
     h.game.onPause();
     h.services.audio.flush(FRAME);
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_IN)).toHaveLength(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_IN)).toHaveLength(0);
     clearPlayed(h);
     tapPauseButton(h, 'resume');
     h.services.audio.flush(FRAME);
     expect(h.game.phase).toBe('playing');
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_OUT)).toHaveLength(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_OUT)).toHaveLength(0);
   });
 
-  it('GAME_OVER 进/出、LEVEL_CLEAR 进、FINISH 进 均各一次', () => {
+  it('GAME_OVER 进/出、LEVEL_CLEAR 进、FINISH 进 ⇒ 均零 panel 音（clip 未删，仅退出播放）', () => {
     const h = makeHarness();
     while (h.game.phase === 'playing') tick(h, 0.5);
     expect(h.game.phase).toBe('game-over');
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_IN)).toHaveLength(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_IN)).toHaveLength(0);
     clearPlayed(h);
     h.game.retryLevel();
     h.services.audio.flush(FRAME);
-    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_OUT)).toHaveLength(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_PANEL_OUT)).toHaveLength(0);
 
     const c = makeHarness(2); // 两关：「下一关」才会回 PLAYING（单关会改道 FINISH）
     fillBoard(c);
-    // 裁定 1（WXG-T-146）：`sfx_panel_in` 跟面板同到 ⇒ 面板在波浪（CLEAR_PANEL_DELAY_MS）后开。
-    // Task 4：末珠触底后才开始波浪 ⇒ 推进量 = 飞行时长 + 波浪门；走 `tick` 保证帧末 flush。
+    // 裁定 1（WXG-T-146）的门不变：面板仍在烫熨（CLEAR_PANEL_DELAY_MS）后开；
+    // [WXG-T-1171] 改的是抽屉音退出播放 ⇒ 面板开 + `sfx_clear` 照常，零 panel 音。
     const waitFrames = Math.ceil(((CLEAR_PANEL_DELAY_MS + FLIGHT_TRAY_TO_BOARD_MS + 200) / 1000) / FRAME);
     for (let i = 0; i < waitFrames; i++) tick(c, FRAME);
     expect(c.game.phase).toBe('level-clear');
-    expect(c.audio.played).toContain(AUDIO_CLIP_PANEL_IN);
+    expect(c.audio.played).not.toContain(AUDIO_CLIP_PANEL_IN);
+    expect(c.audio.played).not.toContain(AUDIO_CLIP_PANEL_OUT);
     expect(c.audio.played).toContain(AUDIO_CLIP_CLEAR);
 
     clearPlayed(c);
     tapClearButton(c, 'next');
     tick(c, 0.1);
-    expect(c.audio.played).toContain(AUDIO_CLIP_PANEL_OUT);
+    expect(c.audio.played).not.toContain(AUDIO_CLIP_PANEL_OUT);
   });
 
   it('面板外点击（遮罩拦截）零发声（A05-18 后半）', () => {

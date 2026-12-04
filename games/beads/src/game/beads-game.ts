@@ -58,7 +58,7 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -182,13 +182,6 @@ function warnUnregisteredSkin(id: string): void {
 /** **测试专用**：复位皮肤导入一次性告警门（生产不调）。 */
 export function resetSkinImportWarnings(): void {
   warnedUnregisteredSkin = false;
-}
-
-/** §1「面板入 / 出」的宿主相位：四个面板态均覆盖（A05-18）。 */
-const PANEL_PHASES: readonly BeadsPhase[] = ['paused', 'level-clear', 'game-over', 'finish'];
-
-function isPanelPhase(phase: BeadsPhase | null): boolean {
-  return phase !== null && PANEL_PHASES.indexOf(phase) >= 0;
 }
 
 /**
@@ -2622,9 +2615,8 @@ export class BeadsGame {
       .addState('boot', {})
       .addState('playing', {
         onEnter: (game, from) => {
-          // §1「面板出」= 从四个面板态回到 PLAYING 的那一帧（出场动效首帧）：
-          // 恢复 / 下一关 / 重试 / 续时 / 重玩 / 去冲刺 都经本入口（A05-18）。
-          if (isPanelPhase(from)) game._sfx(AUDIO_CLIP_PANEL_OUT);
+          // [WXG-T-1171 · AV-05] 「面板出」抽屉音退出播放（K-053：`sfx_panel_out` clip 表项
+          // 保留不删）：恢复 / 下一关 / 重试 / 续时 / 重玩 / 去冲刺 的出场动效照常（A05-18 作废）。
           if (from === 'paused') {
             game._pauseIntent = null;
             game._panel.close();
@@ -2649,7 +2641,7 @@ export class BeadsGame {
       .addState('paused', {
         onEnter: (game) => {
           game._panel.open();
-          game._sfx(AUDIO_CLIP_PANEL_IN);
+          // [WXG-T-1171 · AV-05] 面板入场抽屉音退出播放（开关视觉与 `game:paused` 照常）。
           game._emit('game:paused', {});
         },
       })
@@ -2734,7 +2726,7 @@ export class BeadsGame {
             game._sprintSettle.open();
           }
           game._crashIO.clear(); // D-03（提案 §3）：失败即删
-          game._sfx(AUDIO_CLIP_PANEL_IN);
+          // [WXG-T-1171 · AV-05] 失败面板抽屉音退出播放（面板/结算流程逐字不动）。
         },
       })
       .addState('finish', {
@@ -2744,7 +2736,7 @@ export class BeadsGame {
           // 通关画面盘底回到常规态（金样 finish 帧零漂移；旧契约波浪在此早已归零）。
           game._fx.cancelWave();
           game._finishPanel.open();
-          game._sfx(AUDIO_CLIP_PANEL_IN);
+          // [WXG-T-1171 · AV-05] 通关画面抽屉音退出播放（逐关星"叮"在 `_stepFinish` 照常）。
         },
         onUpdate: (game, dt) => {
           game._stepFinish(dt);
@@ -3154,7 +3146,7 @@ export class BeadsGame {
             this._clearPanelPending = false;
             this._clearPanel.open();
             if (!this._settings.values.reduceMotion) this._fx.startConfetti();
-            this._sfx(AUDIO_CLIP_PANEL_IN);
+            // [WXG-T-1171 · AV-05] 快进开门的抽屉音退出播放（防穿透 `_consumedTap` 语义不变）。
             this._consumedTap = true;
           } else {
             this._consumedTap = false; // 段1 未锁 ⇒ 演出继续（不跳、不穿透）
@@ -3373,7 +3365,7 @@ export class BeadsGame {
       this._clearPanel.open();
       // G6 彩带与面板入场同帧启动；[WXG-T-1164] D1 = 整条关停（ux-spec §5 退化行）。
       if (!this._settings.values.reduceMotion) this._fx.startConfetti();
-      this._sfx(AUDIO_CLIP_PANEL_IN);
+      // [WXG-T-1171 · AV-05] 结算面板自然开门的抽屉音退出播放（星"叮"循环在下方照常）。
     }
     const shown = this._clearPanel.starsShown(this._lastStars);
     while (this._clearStarsAnnounced < shown) {

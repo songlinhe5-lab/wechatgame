@@ -382,11 +382,11 @@ describe('S1 完整 3 段式 · game 真链（放大态 + 在途末珠开局）'
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1);
     expect(haptics.filter((k) => k === 'success').length).toBe(1);
     expect(h.game.clearPanel.visible).toBe(false);
-    // S1-5 段3 到点：面板 + 彩带 + panel_in；定型位保持
+    // S1-5 段3 到点：面板 + 彩带（[WXG-T-1171 · AV-05] 抽屉音退出播放 ⇒ 面板仍开、零 panel_in）；定型位保持
     h.advance((IRON_FINALE_MS - IRON_STAGE2_END_MS + 60) / 1000);
     h.services.audio.flush(0);
     expect(h.game.clearPanel.visible).toBe(true);
-    expect(h.audio.played).toContain(AUDIO_CLIP_PANEL_IN);
+    expect(h.audio.played).not.toContain(AUDIO_CLIP_PANEL_IN);
     expect(h.game.snapshot.confettiProgress).toBeGreaterThan(0);
     expect(h.game.snapshot.ironFused).toBe(true);
     expect(h.game.snapshot.waveProgress).toBe(0);
