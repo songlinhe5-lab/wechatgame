@@ -14897,7 +14897,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1167
 
-**TODO-AV-04 · 珠面材质差异化微振动与音色微调可扩展表交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+**TODO-AV-04 · 珠面材质差异化微振动与音色微调可扩展表交接包** · 负责：主理人(Neon)·规划/盲审轨 ＋ 执行端 · 状态：✅ **完成（2026-12-04）**
 
 承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track C `TODO-AV-04` 与 `WXG-T-1166`（AV-03）预留的 `AudioPlaceModulation` / `AudioPlaceModulator` 调制口，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
 
@@ -14915,3 +14915,8 @@ tick 18.1  引 3.5  空 16.4 ms
 **白名单**：新增 `games/beads/src/config/bead-material-feedback.ts`、`games/beads/tests/bead-material-feedback.test.ts`；修改 `audio-events.md`（仅 `§3.2` `sfx_place / sfx_select` 行）、`game-settings.ts`、`effects-dispatch.ts`、`feedback-fx.ts`、`beads-game.ts`、`effects-dispatch.test.ts`、`cocos/assets/scripts/game/**`（`framework:sync`）、`ctx/*`、`tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`（含不为新镜像建 `.meta`）、`packages/framework/**`、`games/breakout/**`、`systems-index.md`、`audioAssets.ts`、`audio-voices.ts`、`bgm_porch.mp3`、`bead-styles/registry.ts`、`skins/**`、`src/view/**`、`__fixtures__/**`、`audio-cadence.test.ts`、`place-combo.test.ts` 与工作区既有 5 个并发脏文件。
 
 **教训命中**：`K-046`、`K-052`、`K-053`、`K-106`、`K-174`、`K-241`、`K-243`。
+
+**完工与一轮盲审实测（2026-12-04）**：
+- **盲审历程**：一轮独立零信任盲审裁定 **PASS**（执行提交 `213a748c`，0 P0 / 0 P1 / 3 非阻断 P2 观察项，17 个变更文件 100% 落 `spec.md §4` 硬白名单；中间并发合并 `WXG-T-1149` 飞行弧修复 `451580c2`+`aa7d5c4f`+`b3ef2c37` 与工作区既有 5 个脏文件零混入）。
+- **门禁与测试实测**：新增 `games/beads/tests/bead-material-feedback.test.ts`（14 例）并扩展 `games/beads/tests/effects-dispatch.test.ts`（21 例），定向 9 文件 `vitest` **166/166**（`ui-golden` 13、`bead-style-seal` 12、`audio-cadence` 15、`place-combo` 5 均零改夹具全绿）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 159 文件 2214 passed / 7 skipped）；`check:links`（`agents=7 skills=56`）与 `check:tasks` 全绿。
+- **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1167` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
