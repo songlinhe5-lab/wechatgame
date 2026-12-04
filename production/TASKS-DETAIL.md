@@ -14804,3 +14804,26 @@ tick 18.1  引 3.5  空 16.4 ms
 
 
 
+---
+
+## WXG-T-1164
+
+**TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-04）**
+
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` §3.6、§3.8 与 Track C `TODO-AV-01`，按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+
+**只读侦察结论**：
+- 末珠触底门（`_wavePending` + `_hasFlyingFlights()`）已在 `feedback-fx.ts` 落码且 `beads-game.ts` 已在 `level-clear` 复用 `waveProgress` 延迟门；但 `PhaseRouteBinder.syncPhase` 在 `level-clear` 首帧即压入带 `scrimAlpha` 的 `clear` 模态路由，会在庆祝动画期提前罩暗盘面。
+- `bead-render.ts` Cocos tint-blit 臂不消费 `options.scale`，只吃 `outer` 与 `maskGauge`，故段 2 的 `30→33px` 无缝融合与段 3 `1.04×` 轻抬须通过 `maskGauge: 'holeless'`、`hideHole: true`、`drawInset → 0` 与 `size`/格坐标按 `boardScale` 缩放统一驱动，确保双端一致。
+
+**用户拍板（Q1–Q4 = A）**：
+1. **Q1 结算木牌**：保持 Figma `过关结算 269:44` 居中 `ClearPanel`（`clear-panel.ts`）不变，演完 1400ms 后再开面板且盘面保留 `ironFused = true` 融合态。
+2. **Q2 时长常量**：保持 `WAVE_MS = 800` 不动（保单色光带节奏），新增 `IRON_FINALE_MS = 1400` 并令 `CLEAR_PANEL_DELAY_MS = IRON_FINALE_MS`。
+3. **Q3 音频契约**：零改 `systems-index.md §3.12`（`AUDIO_CLIP_TOTAL = 20`），段 2 暂复用 `AUDIO_CLIP_DISSOLVE`（`0.65` 倍率）与 `AUDIO_CLIP_CLEAR` + `haptic('success')`，真采样留给 `TODO-AV-02`。
+4. **Q4 `reduceMotion` 退化**：走 `IRON_REDUCE_MOTION_MS = 400`（0ms 复位全景 + 400ms 静态暖光晕与平滑去缝、无移动扫光/无轻抬/无彩带，随时可点击跳过且防穿透）。
+
+**交接包**：`production/specs/beads-av-01-ironing-finale/{spec,tasks,checklist}.md`；Base Commit `0feba30cfd9839f7f0076063d0a86210aefae2a7`。
+
+**白名单**：新增 `games/beads/tests/iron-finale.test.ts`；修改 `ux-spec.md`、`assets-spec.md`、`tuning/motion.ts`（及必要再导出 `tuning.ts`）、`scene-vfx.ts`、`play-page.ts`、`state.ts`、`snapshot-shards.ts`、`board-camera-controller.ts`、`feedback-fx.ts`、`beads-game.ts`、`phase-route-binder.ts`、`beads-shell.ts`、`scene-vfx.test.ts`、`confetti.test.ts`、`ui-golden.json`（仅官方脚本重抓 `clear` 帧）、`cocos/assets/scripts/game/**`（仅 `framework:sync`）、`ctx/*`（仅 `ctx:build`）与本目录 `tasks.md`/`checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、`clear-panel.ts`、`palette.ts` `DEFAULT_PALETTE`、`systems-index.md §3`、`wxg-t-211-s3-seal.json`、`packages/framework/**` 及工作区既有脏文件。
+
+**教训命中**：`K-046`、`K-052`、`K-082`、`K-110`、`K-114`、`K-167`、`K-190`、`K-243`。

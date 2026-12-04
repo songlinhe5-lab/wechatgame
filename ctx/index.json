@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "4f3698124144cfdc84b1f32d2289384d8843950bf1a8029f906bdfe6c3848e7e",
+      "sha256": "9ab371685b6d12ec516b69efb449ea1b6c0730f0e1d9b4e9a92229395cebd1c4",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 486849 14806 normal",
+          "summary": "1 production/TASKS-DETAIL.md 487673 14829 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "11dc5b747b9b3459dfa8e678c29f0f0401d1276f53b9510d32bef46eda62d3ee",
+      "sha256": "9090138db328ff8101628490bc05757113c34309344249f953b388f014028b38",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 463 行 / 143128 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 464 行 / 143371 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+464 · §待排（backlog，无号，立项时领取…=434+31",
+          "summary": "§WXG 任务台账（SSOT）=1+465 · §待排（backlog，无号，立项时领取…=435+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14806 行 / 486849 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14829 行 / 487673 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14807 · §WXG-T-1152=14483+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14830 · §WXG-T-1153=14497+28 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -80836,17 +80836,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 486849,
-      "lines": 14806,
-      "sha256": "1be38f11dbbc3e6dc7f854bb816ad62b3f847980eae63b80290bf178db416d28",
+      "tokens": 487673,
+      "lines": 14829,
+      "sha256": "b3e54474f1e9937d3c77b93750bc82f32ae03f3ea7bbab3a45de5624c165ed8a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14807,
-          "tokens": 486832,
+          "endLine": 14830,
+          "tokens": 487656,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100254,30 +100254,43 @@
           "anchor": "§WXG-T-1163",
           "level": 2,
           "startLine": 14776,
-          "endLine": 14807,
-          "tokens": 1537,
+          "endLine": 14808,
+          "tokens": 1538,
           "summary": "TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 惯性/飞行/短震叠加压测仪表与取证规程交",
           "keywords": [
             "WXG",
             "TODO",
             "ShellPerfProbe"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1164",
+          "level": 2,
+          "startLine": 14809,
+          "endLine": 14830,
+          "tokens": 820,
+          "summary": "TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包 · 负责：主理人(Neon)·规划",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "Neon"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 143128,
-      "lines": 463,
-      "sha256": "0a1599ce2af1979f704b589862f45ff09b12e2ebf1b9f18875f5695355ac22d5",
+      "tokens": 143371,
+      "lines": 464,
+      "sha256": "28ea48ec890fda979c30cb7acd9d1439d5f6b5578bf1bd5726e7ddb44bb78bb4",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 464,
-          "tokens": 143119,
+          "endLine": 465,
+          "tokens": 143362,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100290,8 +100303,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 434,
-          "endLine": 464,
+          "startLine": 435,
+          "endLine": 465,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -119579,6 +119592,522 @@
           "startLine": 44,
           "endLine": 52,
           "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-01-ironing-finale/checklist.md",
+      "tokens": 855,
+      "lines": 34,
+      "sha256": "824533cba6f1e0fac51bca33231b2ef2891f1d7489185d1a69d99d9283cbafe1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads AV-01 过关 3 段式「烫熨融合成型」收尾演出",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 832,
+          "summary": "关联：production/specs/beads-av-01-ironing-finale/spec.md ｜ tas",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "production",
+            "specs",
+            "beads",
+            "ironing"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 200,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
+          "keywords": [
+            "§4",
+            "spec",
+            "clear",
+            "panel",
+            "palette",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 207,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 150,
+          "summary": "[ ] games/beads/tests/iron-finale.test.ts 覆盖 S1–S4 全部场景（未削弱既",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "iron",
+            "finale",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 94,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-01-ironing-finale/spec.md",
+      "tokens": 5097,
+      "lines": 216,
+      "sha256": "9ef3f2e492aa59946ec475356c5c343de634d83e48770678ad4232a415cc3c81",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads AV-01 过关 3 段式「烫熨融合成型」收尾演出 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 217,
+          "tokens": 5075,
+          "summary": "Feature: beads-av-01-ironing-finale",
+          "keywords": [
+            "Beads",
+            "Spec",
+            "Feature",
+            "beads",
+            "ironing",
+            "finale"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 333,
+          "summary": "现网 level-clear 过关仅以 WAVE_MS = 800 执行单峰逐列跳动即打开居中结算木牌，未体现线下拼豆“",
+          "keywords": [
+            "Why",
+            "level",
+            "clear",
+            "WAVE_MS"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 37,
+          "tokens": 517,
+          "summary": "games/beads/design/ux/ux-spec.md & games/beads/design/art/sp",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "design",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 143,
+          "tokens": 2539,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 `games/beads/src/config/tuning/motion.ts`（经 `tuning.ts` 导出）",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 58,
+          "tokens": 270,
+          "summary": "保持不变：export const WAVE_MS = 800;（COLOR_WAVE_MS = 400、COLOR_W",
+          "keywords": [
+            "tuning.ts",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/view/scene-vfx.ts`（纯函数、热路径零分配）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 98,
+          "tokens": 523,
+          "summary": "导出类型与函数：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "scene",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.3 `state.ts` & `snapshot-shards.ts`",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 103,
+          "tokens": 71,
+          "summary": "BeadsSnapshot 新增 ironFused: boolean（createSnapshot() 初值 fals",
+          "keywords": [
+            "state.ts",
+            "snapshot-shards.ts",
+            "state",
+            "snapshot",
+            "shards",
+            "BeadsSnapshot"
+          ]
+        },
+        {
+          "anchor": "§3.4 `board-camera-controller.ts`",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 110,
+          "tokens": 219,
+          "summary": "CameraTweenKind 扩展为 'focus' 'panorama' 'return' 'target' 'fi",
+          "keywords": [
+            "board-camera-controller.ts",
+            "board",
+            "camera",
+            "controller",
+            "CameraTweenKind",
+            "focus"
+          ]
+        },
+        {
+          "anchor": "§3.5 `feedback-fx.ts` & `beads-game.ts`",
+          "level": 3,
+          "startLine": 111,
+          "endLine": 125,
+          "tokens": 675,
+          "summary": "FeedbackFxHost 新增可选回调：onWaveBegin?: () => void;、onIronSteam?",
+          "keywords": [
+            "feedback-fx.ts",
+            "beads-game.ts",
+            "feedback",
+            "beads",
+            "game",
+            "FeedbackFxHost"
+          ]
+        },
+        {
+          "anchor": "§3.6 `phase-route-binder.ts` & `beads-shell.ts`",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 129,
+          "tokens": 103,
+          "summary": "PhaseRouteBinder.syncPhase(phase: BeadsPhase, mode: GameMode",
+          "keywords": [
+            "phase-route-binder.ts",
+            "beads-shell.ts",
+            "phase",
+            "route",
+            "binder",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.7 `games/beads/src/view/play-page.ts`（双端一致与色表零变更）",
+          "level": 3,
+          "startLine": 130,
+          "endLine": 143,
+          "tokens": 567,
+          "summary": "在格循环外预分配 ironState: IronFinaleState（热路径零堆分配）。",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 144,
+          "endLine": 181,
+          "tokens": 520,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 148,
+          "endLine": 150,
+          "tokens": 11,
+          "summary": "games/beads/tests/iron-finale.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "iron",
+            "finale",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 172,
+          "tokens": 294,
+          "summary": "games/beads/design/ux/ux-spec.md",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "spec",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 173,
+          "endLine": 181,
+          "tokens": 166,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 182,
+          "endLine": 188,
+          "tokens": 86,
+          "summary": "❌ TODO-AV-02（真实 ASMR 采样音效资产替换及 AUDIO_CLIP_TOTAL 20→22 变更）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "TODO",
+            "ASMR",
+            "AUDIO_CLIP_TOTAL",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 189,
+          "endLine": 217,
+          "tokens": 801,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: 正常 3 段式路径与末珠触底点火门",
+          "level": 3,
+          "startLine": 191,
+          "endLine": 199,
+          "tokens": 316,
+          "summary": "WHEN 相机处于放大偏移动态且存在最后一颗在途飞珠时完成最后一格填色进入 level-clear",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "level",
+            "clear",
+            "正常",
+            "段式路径与末"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: 300ms 后点击快进与防穿透",
+          "level": 3,
+          "startLine": 200,
+          "endLine": 206,
+          "tokens": 162,
+          "summary": "WHEN 在 150ms 点击屏幕，随后在 400ms 点击 ClearPanel 主钮坐标，再于面板打开后再次点击该按",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "ClearPanel",
+            "后点击快进与",
+            "防穿透"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: `reduceMotion`（D1）退化路径",
+          "level": 3,
+          "startLine": 207,
+          "endLine": 210,
+          "tokens": 92,
+          "summary": "WHEN 开启 reduceMotion 后通关",
+          "keywords": [
+            "reduceMotion",
+            "Scenario",
+            "WHEN",
+            "退化路径"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: 边界、异常清理与零漂移守卫",
+          "level": 3,
+          "startLine": 211,
+          "endLine": 217,
+          "tokens": 165,
+          "summary": "WHEN ① 1×1 极小盘与 48×48 大盘运行烫熨曲线；② 从 level-clear 切出（retryLevel",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "level",
+            "clear",
+            "retryLevel",
+            "边界"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-01-ironing-finale/tasks.md",
+      "tokens": 2405,
+      "lines": 80,
+      "sha256": "f07c8daf20acc3ca30ba5e47622acdf21b2699a771cf35827452c5efff313674",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads AV-01 过关 3 段式「烫熨融合成型」收尾演出",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 81,
+          "tokens": 2383,
+          "summary": "关联 Spec：production/specs/beads-av-01-ironing-finale/spec.md ",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 316,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 70,
+          "tokens": 1937,
+          "summary": "[ ] Task 1: 设计文档先行对齐（ux-spec.md 与 assets-spec.md）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "spec",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 77,
+          "tokens": 32,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
