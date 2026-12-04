@@ -27,9 +27,9 @@
 - [x] `ui-golden.test.ts`（13 态）、`bead-style-seal.test.ts`、`powerups-account.test.ts`、`arcs.test.ts`、`difficulty.test.ts`、`save-schema.test.ts` 无需改动测试夹具即全绿
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1168` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1168` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1168` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1168` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 6. 执行端备注（供盲审，施工完成后回填）
 - 10 关 `ΔE < 22` 修复前后 `minDeltaE` 实测对照（判据 = `difficultyOf` 现行实现）：

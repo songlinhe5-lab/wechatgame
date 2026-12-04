@@ -257,7 +257,8 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 
 ### Track D · 关卡心流与近色质量收敛（P1）
 
-- [ ] **TODO-LV-01**：清理 `level-flow-calibration-report-20261130.md` 标出的高风险关：优先处理 **24 个 `ΔE < 28` 近色风险关**与 **19 处章内耗时跃迁超 `1.70×` 锯齿断点**。
+- [x] **TODO-LV-01**：清理 `level-flow-calibration-report-20261130.md` 标出的高风险关：优先处理 **24 个 `ΔE < 28` 近色风险关**与 **19 处章内耗时跃迁超 `1.70×` 锯齿断点**。
+  - 落地：WXG-T-1168（2026-12-04，一轮独立盲审 PASS 收口，`6aec14c3`+`7f8b215d`）。基于 2026-12-04 全库 207 关实测基线完成四维收敛：10 关 `ΔE < 22` 高危近色清零（8 关补单关 `artkal-s` 色码 + 2 关换近色码，全库 198 新口径关 `closePairs22=0` 且 `minDeltaE ≥ 22.1`，T0/T1 132 关 `closePairs28=0`，不动 `palette.json`/`mandala`/`A01`/金样）；4 关孤立碎点按 K-239 合并清零（`islandRatio ≤ 0.51%`，`N`/`C`/`tier` 严格守恒、`misplaced` 甲重建+多重集守恒 K-222、`beads-bot` 重算定价）；14 章（`A02–A11/A15/A19/A21/A22`）前 8 关按 `(tier, t2)` 升序重排并同步 `manifest.json` `order`（`contentVersion` 207→208）与 `singles/L*.json` `id`（跨两档断崖 2→0、普通 `>2.00×` 8→0、A02–A22 普通最大 1.89×、BOSS 最大 2.49×、`ARCS.levelRefs` 单段连续零破坏、v5 存档零损）；门禁⑪⑫分层硬闸上线并剥离 `peakTrayUsed12` 噪音，新增 `production/qa/level-flow-calibration-report-20261204.md`（导出 47 关非 A01 + 2 关 A01 的 `TODO-LV-02` 近色触发集）与 `games/beads/tests/level-flow-quality.test.ts`（9 例），定向 8 文件 146/146、`verify` 26/26 PASS。
 - [ ] **TODO-LV-02**：评估将近色辅助符号（`ghostSymbol`）从“纯设置开关”升级为“含 `ΔE < 28` 近色关卡自动浅显示或对局快捷切换钮”`[需先过可访问性 specs]`。
 - [ ] **TODO-LV-03**：在选关九宫格与关卡详情木牌暴露**难度角标**（简单/标准/挑战/BOSS）与颜色数/总珠数预期，并降低普通关前半程倒计时视觉焦虑 `[需确认 level-detail-spec]`。
 - [ ] **TODO-LV-04**：基于真机/外部玩家首通 `t_act` 样本完成全池倒计时二次校准（重点排查 `LEVEL_TIME_MAX` 2500s 开发暂放宽值收敛为上线产品阈值）`[需先开 §3 变更单 / 用户拍板]`。
