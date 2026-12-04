@@ -74,7 +74,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P0] 修复 `gen-sfx.mjs` `strike()` 形参错配导致 9 条 MP3 100% 全零静音 / 15 条丢失模态谐振峰，并重产 `audioAssets.ts` 与镜像**
+- [x] `T-Fix-01` **[P0] 修复 `gen-sfx.mjs` `strike()` 形参错配导致 9 条 MP3 100% 全零静音 / 15 条丢失模态谐振峰，并重产 `audioAssets.ts` 与镜像**
   - **目标文件**：`my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`、`games/beads/src/config/audioAssets.ts`、`games/beads/cocos/assets/scripts/game/config/audioAssets.ts`（经 `pnpm run framework:sync`）、`games/beads/design/audio/{audio-events,audio-spec}.md`、`games/beads/design/gdd/systems-index.md`、`my-skills/wxgame-audio-gen/SKILL.md`、`production/specs/beads-av-02-asmr-audio/checklist.md`
   - **具体修改要求**：
     1. `gen-sfx.mjs:166` 的 `strike(buf, sr, t0Ms, f, tauMs, amp, partials = [...], pGains = [...], pTau = [...])` 期望数组，但 L234–362 所有 15 条配方均把对象 `{ partials, pGains, pTau }`（`ABS`/`MARIMBA`/`GLOCK` 或字面量）作为第 7 参传入，导致 `partials.length === undefined`，循环执行 0 次；实测 `sfx_powerup`、`sfx_combo_t1`、`sfx_combo_t2`、`sfx_combo_t3`、`sfx_urgent_beat`、`sfx_tray_full`、`sfx_star`、`sfx_clear`、`sfx_color_complete` 共 9 条 `peak = 0`（全零静音 MP3），另 `sfx_place`/`sfx_select`/`sfx_reject`/`sfx_denied`/`sfx_revive_ok`/`sfx_ui_tap` 共 6 条丢失全部 Modal 谐振峰。请重构 `strike()` 正确支持对象参 `{ partials, pGains, pTau }`（兼容数组参并对 `partials.length > 0` 防御）。
@@ -82,7 +82,7 @@
     3. 重新运行 `node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs` 生成非静音的 21 条 SFX 到 `games/beads/src/config/audioAssets.ts`（确保全 21 条 `peak > 0`、`ms <= capMs`、base64 总量 `<= 120 KB`、估算 PCM `<= 1.2 MB`），执行 `pnpm run framework:sync` 更新 Cocos 镜像；若实测 KB 读数变动，同步回写 `checklist.md §6` 及文档中引用的实测 KB。
   - **验证命令**：`node -e "import('./my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs').then(m=>{for(const s of m.SFX_TABLE){const r=m.renderClip(s);let p=0;for(const v of r.samples)p=Math.max(p,Math.abs(v));if(p<=0)throw new Error('silent:'+s.id);}})" && node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs && pnpm run framework:sync && pnpm run framework:sync:check`
 
-- [ ] `T-Fix-02` **[P0] 修复 `audio-asmr-assets.test.ts` S6 必挂（导致 `pnpm run verify` FAIL）并补齐 21 条 `AUDIO_ASSETS` MP3 帧头、非静音与全量确定性校验**
+- [x] `T-Fix-02` **[P0] 修复 `audio-asmr-assets.test.ts` S6 必挂（导致 `pnpm run verify` FAIL）并补齐 21 条 `AUDIO_ASSETS` MP3 帧头、非静音与全量确定性校验**
   - **目标文件**：`games/beads/tests/audio-asmr-assets.test.ts`
   - **具体修改要求**：
     1. 修复 `S6`（L127–142）：原用例把不存在的 `test.mp3` 传给 `encodeMp3(..., wavPath, wavPath)` 致本机 `lame` CLI 必败，并硬依赖未入仓的 `/private/tmp/tools-lamejs` 且硬编码 `expect(enc).toBe('lamejs')`，在审阅机/CI 下直接报错退出码 1。请改为：
@@ -91,7 +91,7 @@
        - 若保留实时 `encodeMp3` 校验，须先向 `os.tmpdir()` 写入真实 `.wav`（`try/finally` 清理），在存在 `lame` CLI 或 `lamejs` 时断言 `['lame-cli', 'lamejs'].includes(enc)` 且产出合法 MPEG 帧，严禁把私有 `/private/tmp/tools-lamejs` 当作单测硬依赖。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/audio-asmr-assets.test.ts && pnpm run verify`
 
-- [ ] `T-Fix-03` **[P1] 恢复 `audio-asmr-assets.test.ts` S5 被注释吞掉的 `capMs` 钳位断言并消除工作区临时目录污染**
+- [x] `T-Fix-03` **[P1] 恢复 `audio-asmr-assets.test.ts` S5 被注释吞掉的 `capMs` 钳位断言并消除工作区临时目录污染**
   - **目标文件**：`games/beads/tests/audio-asmr-assets.test.ts`
   - **具体修改要求**：
     1. L109 将被写进 `//` 行尾注释里的 `expect(proc.length).toBeLessThanOrEqual(Math.ceil((15 / 1000) * SR));` 换行恢复为真实执行的断言。
@@ -99,7 +99,7 @@
     3. `TMP_DIR` 改用 `os.tmpdir()`（如 `mkdtempSync(join(tmpdir(), 'wxgame-audio-asmr-'))`）并在 `try/finally` 中清理，避免失败时在 `games/beads/temp/` 遗留脏目录。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/audio-asmr-assets.test.ts`
 
-- [ ] `T-Fix-04` **[P1] 补齐 `iron-finale.test.ts` 对 `spec.md §6 S3-③ & S4-②` 三条过关真链的去重与原速断言**
+- [x] `T-Fix-04` **[P1] 补齐 `iron-finale.test.ts` 对 `spec.md §6 S3-③ & S4-②` 三条过关真链的去重与原速断言**
   - **目标文件**：`games/beads/tests/iron-finale.test.ts`
   - **具体修改要求**：
     1. `S1-3`（L370–374）：补充断言 `AUDIO_CLIP_DISSOLVE` 计数为 `0`（验证段 2 不再借道 `sfx_dissolve`）。
@@ -107,7 +107,7 @@
     3. `S3`（`reduceMotion` 400ms 自动开牌退化流程，L531–540）：补齐 `h.services.audio.flush(0)` 后断言 `AUDIO_CLIP_CLEAR` 与 `haptic('success')` 各恰触发 `1` 次（且 `AUDIO_CLIP_IRON_STEAM` 为 `0`）。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts`
 
-- [ ] `T-Fix-05` **[P2] DSP 细节与过时注释/测试标题顺手收口**
+- [x] `T-Fix-05` **[P2] DSP 细节与过时注释/测试标题顺手收口**
   - **目标文件**：`my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`、`games/beads/src/game/beads-game.ts`、`games/beads/cocos/assets/scripts/game/game/beads-game.ts`（经 `framework:sync`）、`games/beads/tests/audio-dispatch.test.ts`
   - **具体修改要求**：
     1. `gen-sfx.mjs:114-126` `pinkSource()` 补齐 Paul Kellet 状态项 `b6 = w * 0.115926;` 更新（目前 `b6` 恒为 0）。

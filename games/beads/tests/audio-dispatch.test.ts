@@ -783,7 +783,7 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
     const kb = statSync(join(ROOT, 'games/beads/audio/bgm_porch.mp3')).size / 1024;
     expect(kb).toBeLessThanOrEqual(1536);
   });
-  it('挂载不改变闭合集：voice 表仍是 20 个 id，notes 也未被抹掉', () => {
+  it('挂载不改变闭合集：voice 表仍是 22 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);
     for (const id of ids) expect(SPEC_CLIPS).toContain(id);
     // 「回退仍可用」= 合成参数（notes 或单音 freq）必须原样保留，不能因为挂上素材就被抹掉。

@@ -121,6 +121,7 @@ function pinkSource(rng) {
         b3 = 0.8665 * b3 + w * 0.3104856;
         b4 = 0.55 * b4 + w * 0.5329522;
         b5 = -0.7616 * b5 - w * 0.016898;
+        b6 = w * 0.115926;
         return (b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362) * 0.11;
     };
 }
@@ -163,7 +164,16 @@ function runBiquad(buf, type, f0, f1, q, sr, fromMs = 0, toMs = null) {
  * 默认分音 = 细棒弯曲模态 [1, 2.76, 5.40]（塑料珠硬瞬态）；马林巴 [1, 3.9, 9.2]；
  * 钟琴类 [1, 3.0, 5.2]。半毫秒起音斜坡防 click。
  */
-function strike(buf, sr, t0Ms, f, tauMs, amp, partials = [1, 2.76, 5.40], pGains = [1, 0.30, 0.12], pTau = [1, 0.55, 0.30]) {
+function strike(buf, sr, t0Ms, f, tauMs, amp, mode, pGainsArg, pTauArg) {
+    // 第 7 参双形态：`{ partials, pGains, pTau }` 配方对象（MARIMBA/GLOCK/ABS）或
+    // 旧式数组 `partials`（第 8/9 参给 pGains/pTau）。缺省 = 细棒弯曲模态。
+    const DEF_P = [1, 2.76, 5.40];
+    const DEF_G = [1, 0.30, 0.12];
+    const DEF_T = [1, 0.55, 0.30];
+    const partials = Array.isArray(mode) ? mode : mode?.partials ?? DEF_P;
+    const pGains = Array.isArray(mode) ? pGainsArg ?? DEF_G : mode?.pGains ?? DEF_G;
+    const pTau = Array.isArray(mode) ? pTauArg ?? DEF_T : mode?.pTau ?? DEF_T;
+    if (!Array.isArray(partials) || partials.length === 0) return; // 防御：⛔ 静默吞掉配方
     const t0 = Math.round((t0Ms / 1000) * sr);
     const atk = Math.max(1, Math.round((0.5 / 1000) * sr));
     for (let p = 0; p < partials.length; p++) {
@@ -333,10 +343,11 @@ const RECIPES = {
         strike(buf, sr, 0, 1568, 380, 0.34, GLOCK);
         strike(buf, sr, 0, 2093, 240, 0.16, GLOCK);
         strike(buf, sr, 0, 3136, 140, 0.08, GLOCK);
-        strike(buf, sr, 60, 523.25, 300, 0.30, GLOCK);
-        strike(buf, sr, 190, 659.25, 300, 0.30, GLOCK);
-        strike(buf, sr, 320, 783.99, 300, 0.30, GLOCK);
-        strike(buf, sr, 450, 1046.5, 320, 0.30, GLOCK);
+        // F 大调胜利琶音（F5/A5/C6/F6），与 sfx_color_complete（Fmaj9）调性一致（T-Fix-05②）。
+        strike(buf, sr, 60, 698.46, 300, 0.30, GLOCK);
+        strike(buf, sr, 190, 880, 300, 0.30, GLOCK);
+        strike(buf, sr, 320, 1046.5, 300, 0.30, GLOCK);
+        strike(buf, sr, 450, 1396.91, 320, 0.30, GLOCK);
         runBiquad(buf, 'lowpass', 7200, null, 0.7, sr);
         earlyReflect(buf, sr, [[12, 0.06], [26, 0.03]]);
     },
@@ -478,11 +489,11 @@ export function jsRawProcess(mono, capMs, sr = SR) {
 export function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUDITION_DIR) {
     const src = join(rawDir, `${id}.wav`);
     if (!existsSync(src)) return null;
-    const hasFfmpeg = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' }).status === 0;
+    const ffmpegPath = findCli('ffmpeg', ['-version']);
     let mono;
-    if (hasFfmpeg) {
+    if (ffmpegPath) {
         const tmp = join(tmpDir, `${id}.raw.wav`);
-        const r = spawnSync('ffmpeg', ['-y', '-i', src, '-ac', '1', '-ar', String(sr),
+        const r = spawnSync(ffmpegPath, ['-y', '-i', src, '-ac', '1', '-ar', String(sr),
             '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=-16:tp=-1.5', tmp], { encoding: 'utf8' });
         if (r.status !== 0) throw new Error(`ffmpeg 覆写轨失败（${id}）：${r.stderr?.slice(-300)}`);
         mono = readWavMono(tmp, sr);
@@ -490,7 +501,7 @@ export function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUD
     } else {
         mono = readWavMono(src, sr);
     }
-    const proc = hasFfmpeg ? (() => {
+    const proc = ffmpegPath ? (() => {
         // ffmpeg 已做 loudnorm：仅补 capMs 硬钳位 + 12ms 淡出。
         const capN = Math.round((capMs / 1000) * sr);
         const x = mono.length > capN ? mono.subarray(0, capN) : Float64Array.from(mono);
@@ -525,12 +536,29 @@ async function loadLamejs() {
     return null;
 }
 
+/** 探测 CLI 可执行路径：先 PATH 内裸名，再显式 Homebrew 默认路径（IDE 精简 PATH 下漏检兜底）。 */
+function findCli(name, versionArgs = ['--version']) {
+    const probe = spawnSync(name, versionArgs, { encoding: 'utf8' });
+    if (probe.status === 0) return name;
+    const extras = ['/opt/homebrew/bin/' + name, '/usr/local/bin/' + name];
+    for (const p of extras) {
+        if (existsSync(p)) {
+            const r = spawnSync(p, versionArgs, { encoding: 'utf8' });
+            if (r.status === 0) return p;
+        }
+    }
+    return null;
+}
+
 /** 导出供 `audio-asmr-assets.test.ts` 机验 MP3 帧魔数。 */
 export { encodeMp3 };
 
 async function encodeMp3(samples, kbps, wavPath, mp3Path) {
-    const cli = spawnSync('lame', ['-m', 'm', '-b', String(kbps), '-q', '2', wavPath, mp3Path], { encoding: 'utf8' });
-    if (cli.status === 0 && existsSync(mp3Path) && statSync(mp3Path).size > 0) return { enc: 'lame-cli' };
+    const lamePath = findCli('lame');
+    if (lamePath) {
+        const cli = spawnSync(lamePath, ['-m', 'm', '-b', String(kbps), '-q', '2', wavPath, mp3Path], { encoding: 'utf8' });
+        if (cli.status === 0 && existsSync(mp3Path) && statSync(mp3Path).size > 0) return { enc: 'lame-cli' };
+    }
     const L = await loadLamejs();
     if (!L) throw new Error('lame CLI 与 lamejs 均不可用 ⇒ 无法编码 MP3（brew install lame 或 npm i lamejs 到 temp/tools-lamejs）');
     const enc = new L.Mp3Encoder(1, SR, kbps);

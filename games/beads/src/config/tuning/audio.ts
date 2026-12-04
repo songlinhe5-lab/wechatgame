@@ -75,7 +75,7 @@ export const AUDIO_MAX_PER_FRAME = 6;
  *  WXG-T-1165 原子批：与 §1 表行、id 常量、audio-voices、audioAssets、SPEC_CLIPS 同批，勿拆）。 */
 export const AUDIO_CLIP_TOTAL = 22;
 
-/** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 104.2 KB）。
+/** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 112.7 KB）。
  *  守卫 = `tests/audio-asmr-assets.test.ts`（Σ base64 长度 ≤ 本值）。 */
 export const AUDIO_SFX_BASE64_BUDGET_KB = 120;
 

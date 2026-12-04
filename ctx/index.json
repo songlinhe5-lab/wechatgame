@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "1113c25f30decf056675d7283df72794de979121c9a4887240b78ae5e40a1561",
+      "sha256": "1fd6029372fdccd05f309b79ad51336adc9bb11022e4f346a4dead86b2f34db2",
       "tier": "normal",
       "sections": [
         {
@@ -28308,7 +28308,7 @@
       "path": "games/beads/design/audio/audio-events.md",
       "tokens": 10507,
       "lines": 218,
-      "sha256": "8c11c5759e2eaa947ad1976fa0e780ee768261fc9956b3f40c6f66aac6408019",
+      "sha256": "a6dc46b945cf0eb6e23e92e88be396e6cd6a9ef2b3f9fe5029a535937bb82240",
       "tier": "normal",
       "sections": [
         {
@@ -28501,9 +28501,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-spec.md",
-      "tokens": 15437,
+      "tokens": 15411,
       "lines": 394,
-      "sha256": "abefd64aa8e793cd8a3b723b2abc02edad79f7f2ddbf9678eb80d66ee9bead92",
+      "sha256": "6165328d415085be3b1e05ce4da7986f3dcf08a1ad5a36c9f6528ffc5bd7f4d8",
       "tier": "normal",
       "sections": [
         {
@@ -28511,7 +28511,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 395,
-          "tokens": 15425,
+          "tokens": 15400,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05：音频实质为",
           "keywords": [
             "Audio",
@@ -28707,7 +28707,7 @@
           "level": 2,
           "startLine": 128,
           "endLine": 268,
-          "tokens": 5944,
+          "tokens": 5919,
           "summary": "",
           "keywords": [
             "Implementation",
@@ -28735,7 +28735,7 @@
           "level": 3,
           "startLine": 195,
           "endLine": 212,
-          "tokens": 816,
+          "tokens": 791,
           "summary": "平台红线（主包） ≤ 4096 KB systems-index §3.9（不可逾越）",
           "keywords": [
             "§3.9",
@@ -33036,7 +33036,7 @@
       "path": "games/beads/design/gdd/systems-index-changelog.md",
       "tokens": 57940,
       "lines": 120,
-      "sha256": "be5ab08deeabfc22438ca3b88011992059fdfa95c6d9512287bba325e74eee09",
+      "sha256": "5ec8bfa1d2ed637ce411bbc267e2b661333b3aa5df6e8dbce37d782bd5c88023",
       "tier": "normal",
       "sections": [
         {
@@ -33074,7 +33074,7 @@
       "path": "games/beads/design/gdd/systems-index.md",
       "tokens": 48962,
       "lines": 379,
-      "sha256": "748af1bfbba1142335eaaed7eb59a57147e08ebe1c5145094e0114d0f16d55b9",
+      "sha256": "cee36cdddd5a96dd83d4dfbc6ef66fa4351ce8c48c3f2c0e7302ce750d56c124",
       "tier": "hot",
       "sections": [
         {
@@ -78257,7 +78257,7 @@
       "path": "my-skills/wxgame-audio-gen/SKILL.md",
       "tokens": 3221,
       "lines": 122,
-      "sha256": "1917b8aa03ef553bf62ba732d5f5a7665b1e9a8258ddd49d081afae767d2e223",
+      "sha256": "1d216bf374427b118d0c920d9754a0dae5410d85b2470d9d5600b773661b43c3",
       "tier": "normal",
       "sections": [
         {
@@ -78353,7 +78353,7 @@
           "startLine": 89,
           "endLine": 108,
           "tokens": 924,
-          "summary": "PCM/MP3/base64 产出 ✅ 可用（SFX 侧已实测：21 条、base64 合计 104.2 KB，WXG-",
+          "summary": "PCM/MP3/base64 产出 ✅ 可用（SFX 侧已实测：21 条、base64 合计 112.7 KB，WXG-",
           "keywords": [
             "PCM",
             "MP3",
@@ -120326,17 +120326,17 @@
     },
     {
       "path": "production/specs/beads-av-02-asmr-audio/checklist.md",
-      "tokens": 1718,
-      "lines": 66,
-      "sha256": "6a7e08ff411463ec7e6a60a3b3efa607df537f66633247e08ab23e7352723ed1",
+      "tokens": 2261,
+      "lines": 67,
+      "sha256": "8c8368e3df820a47ea6d5671291c8204e12668fb3a8e480352cbb48eb1746bcb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads AV-02 ASMR 真实采样音色与双新 Clip 升级",
           "level": 1,
           "startLine": 1,
-          "endLine": 67,
-          "tokens": 1698,
+          "endLine": 68,
+          "tokens": 2240,
           "summary": "关联：production/specs/beads-av-02-asmr-audio/spec.md ｜ tasks.m",
           "keywords": [
             "Checklist",
@@ -120384,8 +120384,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 186,
-          "summary": "[ ] 新增 games/beads/tests/audio-asmr-assets.test.ts 并同步更新 5 个",
+          "tokens": 237,
+          "summary": "[x] 新增 games/beads/tests/audio-asmr-assets.test.ts 并同步更新 5 个",
           "keywords": [
             "games",
             "beads",
@@ -120431,8 +120431,8 @@
           "anchor": "§6 执行端备注（供盲审，施工完成后回填）",
           "level": 2,
           "startLine": 36,
-          "endLine": 67,
-          "tokens": 829,
+          "endLine": 68,
+          "tokens": 1321,
           "summary": "21 条 SFX gen-sfx.mjs 实测表（ms / 上限 / mp3KB / b64KB / pcmKB / 轨",
           "keywords": [
             "SFX",
@@ -120761,7 +120761,7 @@
       "path": "production/specs/beads-av-02-asmr-audio/tasks.md",
       "tokens": 4710,
       "lines": 116,
-      "sha256": "ec9a5bedfa7a792836da517115267af650e7a574f35a3da2d8dfc328edade42e",
+      "sha256": "022ce65984b189ad4f0b2b8ea0eb3c9c6841c4242d6e815839c9a56f7952ea18",
       "tier": "normal",
       "sections": [
         {

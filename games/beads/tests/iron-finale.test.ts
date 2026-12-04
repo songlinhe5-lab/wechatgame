@@ -33,6 +33,7 @@ import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell } from '../src/game/beads-shell.js';
 import {
     AUDIO_CLIP_CLEAR,
+    AUDIO_CLIP_DISSOLVE,
     AUDIO_CLIP_IRON_STEAM,
     AUDIO_CLIP_PANEL_IN,
     BEAD_CELL,
@@ -371,6 +372,7 @@ describe('S1 完整 3 段式 · game 真链（放大态 + 在途末珠开局）'
     h.advance((IRON_STAGE2_START_MS - IRON_STAGE1_MS + 60) / 1000);
     h.services.audio.flush(0);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_IRON_STEAM).length).toBe(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_DISSOLVE).length, '段 2 不再借道 sfx_dissolve').toBe(0);
     // S1-4 段2 终点：叮 + success 震动 + ironFused（面板仍未开 = 裁定 1 窗长）
     h.advance((IRON_STAGE2_END_MS - IRON_STAGE2_START_MS + 60) / 1000);
     h.services.audio.flush(0);
@@ -478,6 +480,8 @@ describe('S2 300ms 快进 · 主钮坐标防穿透', () => {
 
   it('150ms 点击被忽略；400ms 点击 = 快进开牌（不触发 next）；下一次点击正常走按钮', () => {
     const h = mkClear('wxgame.beads.test.if-s2');
+    const haptics: string[] = [];
+    h.events.on('haptic:trigger', (p) => haptics.push((p as { kind: string }).kind));
     h.advance((FLIGHT_TRAY_TO_BOARD_MS + 150) / 1000); // 演出 ~150ms
     const lvlBefore = h.game.levelIndex;
     h.game.tapDesign(nextCx, nextCy);
@@ -491,6 +495,8 @@ describe('S2 300ms 快进 · 主钮坐标防穿透', () => {
     expect(h.game.snapshot.ironFused).toBe(true);
     h.services.audio.flush(0);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1); // 补触发"叮"
+    // [WXG-T-1165 T-Fix-04②] 快进补发的段界叮与 success 震动成对恰 1（⛔ 双响不复现）。
+    expect(haptics.filter((k) => k === 'success').length).toBe(1);
     h.advance(0.6); // 星级动画放行交互
     h.game.tapDesign(nextCx, nextCy);
     expect(h.game.phase).not.toBe('level-clear'); // S2-3 正常按钮命中
@@ -530,6 +536,8 @@ describe('S3 D1 退化 · 400ms 静态窗（相机 0ms 复位 / 无锋线星屑 
 
   it('无点击 ⇒ 400ms 到点自动开牌（不空等 1400ms）', () => {
     const h = mkClear('wxgame.beads.test.if-s3b');
+    const haptics: string[] = [];
+    h.events.on('haptic:trigger', (p) => haptics.push((p as { kind: string }).kind));
     h.game.applySettingsAction('toggle-reduce-motion');
     h.game.retryLevel();
     fillBoard(h);
@@ -537,6 +545,11 @@ describe('S3 D1 退化 · 400ms 静态窗（相机 0ms 复位 / 无锋线星屑 
     h.advance((IRON_REDUCE_MOTION_MS + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.1);
     expect(h.game.clearPanel.visible).toBe(true);
     expect(h.game.snapshot.ironFused).toBe(true);
+    // [WXG-T-1165 T-Fix-04③] D1 退化到点开牌：叮 + success 各恰 1，⛔ 蒸汽音不播（段 2 被跳过）。
+    h.services.audio.flush(0);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1);
+    expect(haptics.filter((k) => k === 'success').length).toBe(1);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_IRON_STEAM).length).toBe(0);
   });
 });
 

@@ -1,12 +1,14 @@
 /**
- * audio-asmr-assets.test.ts — WXG-T-1165 ASMR 音效资产机验（11 条断言）
+ * audio-asmr-assets.test.ts — WXG-T-1165 ASMR 音效资产机验（15 用例）
  *
- * 守卫 `gen-sfx.mjs` 的确定性、预算、时长上限、实录覆写轨、MP3 编码、
- * `audioAssets.ts` 三导出闭合。纯函数测试，零 I/O 副作用（⛔ 不触发主流程）。
+ * 守卫 `gen-sfx.mjs` 的确定性、预算、时长上限、实录覆写轨、MP3 编码（全 21 条
+ * 帧头 + 非静音 + 全集确定性）、`audioAssets.ts` 三导出闭合。临时文件一律
+ * `os.tmpdir()` + `try/finally` 清理；⛔ 不触发脚本主流程、不硬依赖私有目录。
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 // 离线生成脚本 = 无类型 .mjs（⛔ 不为测试给它造 d.ts）；本文件内局部收口 any。
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -34,7 +36,20 @@ import {
 } from '../src/config/tuning.js';
 
 const SR = 44100;
-const TMP_DIR = join(process.cwd(), 'temp/audio-asmr-test');
+/** 临时目录一律走 `os.tmpdir()`（T-Fix-03③：⛔ 不在仓内 temp/ 留脏目录）。 */
+const mkTmp = (): string => mkdtempSync(join(tmpdir(), 'wxgame-audio-asmr-'));
+const B64_PREFIX = 'data:audio/mpeg;base64,';
+/** 合法 MPEG 帧判定：首帧 sync word，或 ID3v2 标签后紧跟 sync word（T-Fix-02①）。 */
+function hasMpegSync(buf: Buffer): boolean {
+  if (buf.length >= 2 && buf[0] === 0xff && (buf[1] & 0xe0) === 0xe0) return true;
+  if (buf.length >= 10 && buf[0] === 0x49 && buf[1] === 0x44 && buf[2] === 0x33) {
+    const size =
+      ((buf[6] & 0x7f) << 21) | ((buf[7] & 0x7f) << 14) | ((buf[8] & 0x7f) << 7) | (buf[9] & 0x7f);
+    const at = 10 + size;
+    return buf.length > at + 1 && buf[at] === 0xff && (buf[at + 1] & 0xe0) === 0xe0;
+  }
+  return false;
+}
 
 describe('S1 确定性（L4 同律）', () => {
   it('同 id 两遍渲染逐字节一致（FNV-1a+Mulberry32 种子 PRNG）', () => {
@@ -93,51 +108,90 @@ describe('S4 audioAssets.ts 三导出闭合', () => {
 
 describe('S5 实录覆写轨（WAV 解析 + 纯 JS 处理）', () => {
   it('readWavMono 解析 16-bit PCM 单声道（线性重采样到 SR）', () => {
-    mkdirSync(TMP_DIR, { recursive: true });
-    const wavPath = join(TMP_DIR, 'test.wav');
-    const samples = new Int16Array(100);
-    for (let i = 0; i < 100; i++) samples[i] = Math.round(Math.sin((i / 10) * Math.PI) * 10000);
-    writeFileSync(wavPath, wavOf(samples, 22050)); // 半采样率 ⇒ 重采样到 44100
-    const mono = readWavMono(wavPath);
-    expect(mono.length).toBe(200); // 100 × (44100/22050)
-    rmSync(TMP_DIR, { recursive: true, force: true });
+    const dir = mkTmp();
+    try {
+      const wavPath = join(dir, 'test.wav');
+      const samples = new Int16Array(100);
+      for (let i = 0; i < 100; i++) samples[i] = Math.round(Math.sin((i / 10) * Math.PI) * 10000);
+      writeFileSync(wavPath, wavOf(samples, 22050)); // 半采样率 ⇒ 重采样到 44100
+      const mono = readWavMono(wavPath);
+      expect(mono.length).toBe(200); // 100 × (44100/22050)
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   it('jsRawProcess 同语义处理：-45dBFS 裁剪 + RMS 归一 + capMs 钳位 + 12ms 淡出', () => {
     const mono = new Float64Array(1000);
     for (let i = 0; i < 1000; i++) mono[i] = Math.sin((i / 50) * Math.PI) * 0.5;
-    const proc = jsRawProcess(mono, 15, SR); // capMs = 15ms ⇒ 钳位到 ~661 采样    expect(proc.length).toBeLessThanOrEqual(Math.ceil((15 / 1000) * SR));
+    const proc = jsRawProcess(mono, 15, SR); // capMs = 15ms ⇒ 钳位到 ~661 采样
+    expect(proc.length).toBeLessThanOrEqual(Math.ceil((15 / 1000) * SR));
     // 末 12ms 淡出 ⇒ 尾采样衰减到 ~0
     expect(Math.abs(proc[proc.length - 1])).toBeLessThan(0.01);
   });
 
-  it('rawTrackToPcm 实录覆写轨：sfx-raw/<id>.wav 存在 ⇒ 优先 DSP 轨', () => {
-    mkdirSync(TMP_DIR, { recursive: true });
-    const rawPath = join(TMP_DIR, 'sfx_place.wav');
-    const samples = new Int16Array(2000);
-    for (let i = 0; i < 2000; i++) samples[i] = Math.round(Math.sin((i / 20) * Math.PI) * 20000);
-    writeFileSync(rawPath, wavOf(samples, SR));
-    const result = rawTrackToPcm('sfx_place', 120, TMP_DIR, SR, TMP_DIR);
-    expect(result).not.toBeNull();
-    expect(result!.ms).toBeLessThanOrEqual(120);
-    rmSync(TMP_DIR, { recursive: true, force: true });
+  it('rawTrackToPcm 实录覆写轨：300ms 超长 WAV ⇒ capMs=120 硬钳位截断', () => {
+    const dir = mkTmp();
+    try {
+      const rawPath = join(dir, 'sfx_place.wav');
+      const samples = new Int16Array(Math.round(0.3 * SR)); // 300ms > capMs 120ms
+      for (let i = 0; i < samples.length; i++) samples[i] = Math.round(Math.sin((i / 20) * Math.PI) * 20000);
+      writeFileSync(rawPath, wavOf(samples, SR));
+      const result = rawTrackToPcm('sfx_place', 120, dir, SR, dir);
+      expect(result).not.toBeNull();
+      expect(result!.ms).toBeLessThanOrEqual(120);
+      expect(result!.samples.length, 'capMs 截断必须真实发生').toBeLessThanOrEqual(Math.round(0.12 * SR));
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 
-describe('S6 MP3 编码（lamejs 回退）', () => {
-  it('lamejs 编码产物 = 合法 MPEG 帧（sync word 0xFFE0）', async () => {
-    const spec = SPECS.find((s) => s.id === 'sfx_ui_tap')!;
-    const { samples } = renderClip(spec);
-    const wavPath = join(TMP_DIR, 'test.mp3');
-    mkdirSync(TMP_DIR, { recursive: true });
-    const { enc } = await encodeMp3(samples, 64, wavPath, wavPath);
-    expect(enc).toBe('lamejs');
-    const buf = readFileSync(wavPath);
-    const b0 = buf[0];
-    const b1 = buf[1];
-    expect(b0).toBe(0xff);
-    expect(b1 & 0xe0).toBe(0xe0); // MPEG sync word
-    rmSync(TMP_DIR, { recursive: true, force: true });
+describe('S6 MP3 编码（lame CLI 优先，lamejs 兜底）', () => {
+  it('全部 21 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
+    const ids = Object.keys(AUDIO_ASSETS);
+    expect(ids.length).toBe(21);
+    for (const id of ids) {
+      const uri = AUDIO_ASSETS[id];
+      expect(uri.startsWith(B64_PREFIX), `${id} 缺 data URI 前缀`).toBe(true);
+      const buf = Buffer.from(uri.slice(B64_PREFIX.length), 'base64');
+      expect(hasMpegSync(buf), `${id} 非合法 MPEG 帧`).toBe(true);
+    }
+  });
+
+  it('全部 21 条 renderClip 非静音（peak > 0，防 strike 配方退化漏网）+ 两遍逐字节一致（S1-① 全集）', () => {
+    for (const spec of SPECS) {
+      const a = renderClip(spec);
+      let peak = 0;
+      for (const v of a.samples) peak = Math.max(peak, Math.abs(v));
+      expect(peak, `${spec.id} 全零静音`).toBeGreaterThan(0);
+      const b = renderClip(spec);
+      expect(b.samples.length).toBe(a.samples.length);
+      for (let i = 0; i < a.samples.length; i++) expect(b.samples[i]).toBe(a.samples[i]);
+    }
+  });
+
+  it('encodeMp3 实链：真实 WAV 入 os.tmpdir() ⇒ 合法 MPEG 帧（⛔ 不硬依赖私有目录；编码器全缺位则跳过）', async () => {
+    const dir = mkTmp();
+    try {
+      const spec = SPECS.find((s) => s.id === 'sfx_ui_tap')!;
+      const { samples } = renderClip(spec);
+      const wavPath = join(dir, 'probe.wav');
+      const mp3Path = join(dir, 'probe.mp3');
+      writeFileSync(wavPath, wavOf(samples, SR));
+      let res: { enc: string };
+      try {
+        res = await encodeMp3(samples, 64, wavPath, mp3Path);
+      } catch (e) {
+        // 审阅机/CI 无 lame CLI 且无 lamejs ⇒ 无编码器可用，跳过（资产腿已全量验帧）。
+        if (String(e).includes('均不可用')) return;
+        throw e;
+      }
+      expect(['lame-cli', 'lamejs']).toContain(res.enc);
+      expect(hasMpegSync(readFileSync(mp3Path))).toBe(true);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

@@ -764,8 +764,8 @@ export class BeadsGame {
         });
         if (vibrate) self._emit('haptic:trigger', { kind: 'light' });
       },
-      // [WXG-T-1147 · 哑巴修复③] 单色齐备引爆帧：和弦爆发复用 `combo_t3`（TODO-AV-02 换专属
-      // 样本；⛔ 不新增 clip id，A05-24 闭合集）+ medium 触觉。
+      // [WXG-T-1165 · TODO-AV-02] 单色齐备引爆帧：专属 `sfx_color_complete`（Fmaj9 马林巴，
+      // ⛔ 不再复用 `combo_t3`）+ medium 触觉。
       colorCueClimax() {
         self._sfx(AUDIO_CLIP_COLOR_COMPLETE);
         self._emit('haptic:trigger', { kind: 'medium' });
