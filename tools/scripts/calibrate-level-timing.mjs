@@ -178,12 +178,14 @@ function computeLevelMetrics(uid, raw, globalPalette, chapterMap) {
     let minDeltaE = Infinity;
     let closePairs28 = 0;
     let closePairs25 = 0;
+    let closePairs22 = 0; // [WXG-T-1168] 全库硬闸红线（ΔE < 22）
     for (let i = 0; i < labs.length; i++) {
         for (let j = i + 1; j < labs.length; j++) {
             const de = deltaE(labs[i], labs[j]);
             if (de < minDeltaE) minDeltaE = de;
             if (de < 28) closePairs28++;
             if (de < 25) closePairs25++;
+            if (de < 22) closePairs22++;
         }
     }
     if (!Number.isFinite(minDeltaE)) minDeltaE = 99;
@@ -219,6 +221,7 @@ function computeLevelMetrics(uid, raw, globalPalette, chapterMap) {
         minDeltaE,
         closePairs28,
         closePairs25,
+        closePairs22,
         adjRate,
         islandRatio,
         openingBlobs,
@@ -362,9 +365,13 @@ function main() {
         flags: collectGateFlags(m),
     }));
 
-    // 章内锯齿波耗时跃迁只读告警（A01–A11 相邻进阶关 T2 增幅 > 1.70×，仅预警不硬砍倒计时）
+    // 章内锯齿波耗时跃迁只读告警（[WXG-T-1168] 分层定标：普通 >1.70× WARN / >2.00× 硬、
+    // BOSS 终章（T3）单列 >2.50× 硬、跨两档断崖单列计数）
     const byUid = new Map(enriched.map((m) => [m.uid, m]));
     let sawtoothJumps = 0;
+    let hardJumps = 0;
+    let bossHardJumps = 0;
+    let skipTierJumps = 0;
     if (existsSync(chapDir)) {
         for (const f of readdirSync(chapDir).sort()) {
             if (!f.endsWith('.json') || f === 'mandala.json') continue;
@@ -374,9 +381,23 @@ function main() {
                 const prev = byUid.get(ids[i - 1]);
                 const curr = byUid.get(ids[i]);
                 if (!prev || !curr) continue;
-                if (curr.tier >= prev.tier && curr.prop.t2 > prev.prop.t2 * 1.70) {
-                    sawtoothJumps++;
-                    curr.flags.push(`章内跃迁(${(curr.prop.t2 / prev.prop.t2).toFixed(2)}×>1.7×)`);
+                const ratio = curr.prop.t2 / prev.prop.t2;
+                if (curr.tier - prev.tier >= 2) {
+                    skipTierJumps++;
+                    curr.flags.push(`跨两档(${(prev.tier)}→${curr.tier} ${ratio.toFixed(2)}×)`);
+                    continue;
+                }
+                if (curr.tier >= prev.tier) {
+                    if (curr.tier === 3 && ratio > 2.5) {
+                        bossHardJumps++;
+                        curr.flags.push(`BOSS跃迁(${ratio.toFixed(2)}×>2.5×)`);
+                    } else if (curr.tier < 3 && ratio > 2.0) {
+                        hardJumps++;
+                        curr.flags.push(`普通硬跃迁(${ratio.toFixed(2)}×>2.0×)`);
+                    } else if (ratio > 1.7) {
+                        sawtoothJumps++;
+                        curr.flags.push(`章内跃迁(${ratio.toFixed(2)}×>1.7×)`);
+                    }
                 }
             }
         }
@@ -437,9 +458,25 @@ function main() {
     lines.push(`- 有效色数 \`C_eff\` 低于下限（防凑色）：**${countFlag('Ceff(')} / ${postA01.length}** 关`);
     lines.push(`- 单色占比超帽：**${countFlag('Max色(')} / ${postA01.length}** 关`);
     lines.push(`- 简单/中等存在 \`ΔE < 28\` 近色对：**${countFlag('近色<28')} / ${postA01.length}** 关`);
+    const hard22 = postA01.filter((m) => m.closePairs22 > 0);
+    lines.push(`- 全库 \`ΔE < 22\` 高危近色对（硬闸红线）：**${hard22.length} / ${postA01.length}** 关`);
     lines.push(`- 1–2 颗孤立碎点占比超标：**${countFlag('碎点(')} / ${postA01.length}** 关`);
     lines.push(`- 开局破冰大块不足 2 个：**${countFlag('破冰块(')} / ${postA01.length}** 关`);
-    lines.push(`- 章内进阶关耗时跃迁超 1.70×（仅参考告警，不硬砍）：**${sawtoothJumps}** 处`);
+    lines.push(`- 章内跃迁 \`>1.70×\` 观察哨：**${sawtoothJumps}** 处；普通 \`>2.00×\` 硬违规：**${hardJumps}** 处；BOSS 终章 \`>2.50×\`：**${bossHardJumps}** 处；跨两档断崖：**${skipTierJumps}** 处`);
+
+    // [WXG-T-1168] §2b：T2/T3 处于 22 ≤ ΔE < 28 的近色关触发集（TODO-LV-02 ghostSymbol 消费清单）
+    lines.push('');
+    lines.push('## 2b. `TODO-LV-02` 近色触发集（T2/T3 且 `22 ≤ ΔE < 28`）');
+    lines.push('');
+    const lv02 = postA01.filter((m) => m.tier >= 2 && m.closePairs22 === 0 && m.closePairs28 > 0 && m.chapter !== 'A01');
+    const lv02A01 = postA01.filter((m) => m.tier >= 2 && m.closePairs22 === 0 && m.closePairs28 > 0 && m.chapter === 'A01');
+    lines.push(`共 **${lv02.length} 关**（全库 \`ΔE < 22\` 已清零，本清单为「可辨识但偏近」灰区，供自动符号兜底精确触发；按 spec §2.3 不含 \`A01\`，A01 另有 ${lv02A01.length} 关灰区：${lv02A01.map((m) => m.uid).join(' / ')}）：`);
+    lines.push('');
+    lines.push('| UID | 章 | 名称 | T | `minΔE` | `closePairs28` | `closePairs25` |');
+    lines.push('|---|---|---|---|---:|---:|---:|');
+    for (const m of lv02) {
+        lines.push(`| ${m.uid} | ${m.chapter} | ${m.name} | T${m.tier} | ${m.minDeltaE.toFixed(1)} | ${m.closePairs28} | ${m.closePairs25} |`);
+    }
 
     lines.push('');
     lines.push(`## 3. 全库 ${enriched.length} 关现行 vs 新建议倒计时对照`);

@@ -19,6 +19,7 @@ import {
     DIFFICULTY,
     DIFFICULTY_TIERS,
     FLOW_CLOSE_DELTA_E_GATE,
+    FLOW_CLOSE_DELTA_E_HARD_FLOOR,
     FLOW_CLOSE_DELTA_E_TIMING,
     FLOW_TIER_TARGETS,
 } from '../config/tuning.js';
@@ -87,6 +88,8 @@ export interface DifficultyResult {
     readonly closePairs28: number;
     /** CIE76 ΔE < 25 的近色对数（双分量心流认知罚时用）。 */
     readonly closePairs25: number;
+    /** `[WXG-T-1168]` CIE76 ΔE < 22 的高危近色对数（全库硬闸红线）。 */
+    readonly closePairs22: number;
     /** 目标盘 8 邻域同色连通块 size <= 2 的格子占总珠数 N 的比例（四位）。 */
     readonly islandRatio: number;
     /** 初始错位盘 8 邻域同色块满足 size >= FLOW_TIER_TARGETS[tier].openingMinSize 的个数。 */
@@ -227,7 +230,7 @@ function patternFlowStats(pattern: readonly string[]): {
 function colorDistanceStats(
     usedColorIndices: readonly number[],
     paletteHex: readonly string[],
-): { readonly minDeltaE: number; readonly closePairs28: number; readonly closePairs25: number } {
+): { readonly minDeltaE: number; readonly closePairs28: number; readonly closePairs25: number; readonly closePairs22: number } {
     const labs: (readonly [number, number, number])[] = [];
     for (const colorIdx of usedColorIndices) {
         const hex = paletteHex[colorIdx - 1];
@@ -238,18 +241,21 @@ function colorDistanceStats(
     let minDeltaE = Number.POSITIVE_INFINITY;
     let closePairs28 = 0;
     let closePairs25 = 0;
+    let closePairs22 = 0;
     for (let i = 0; i < labs.length; i++) {
         for (let j = i + 1; j < labs.length; j++) {
             const de = deltaE76(labs[i]!, labs[j]!);
             if (de < minDeltaE) minDeltaE = de;
             if (de < FLOW_CLOSE_DELTA_E_GATE) closePairs28++;
             if (de < FLOW_CLOSE_DELTA_E_TIMING) closePairs25++;
+            if (de < FLOW_CLOSE_DELTA_E_HARD_FLOOR) closePairs22++;
         }
     }
     return {
         minDeltaE: Number.isFinite(minDeltaE) ? round2(minDeltaE) : 99,
         closePairs28,
         closePairs25,
+        closePairs22,
     };
 }
 
@@ -365,6 +371,7 @@ export function difficultyOf(level: DifficultyLevel): DifficultyResult {
         minDeltaE: colorDist.minDeltaE,
         closePairs28: colorDist.closePairs28,
         closePairs25: colorDist.closePairs25,
+        closePairs22: colorDist.closePairs22,
         islandRatio: flowStats.islandRatio,
         openingBlobs,
     };

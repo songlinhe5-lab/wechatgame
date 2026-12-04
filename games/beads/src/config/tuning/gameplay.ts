@@ -242,6 +242,12 @@ export const FLOW_CLOSE_DELTA_E_GATE = 28;
 export const FLOW_CLOSE_DELTA_E_TIMING = 25;
 /** 开局破冰大块最少个数。 */
 export const FLOW_OPENING_BLOBS_MIN = 2;
+/** `[WXG-T-1168]` 全库（含 T2/T3）不可跌破的最小 CIE76 色距红线（ΔE < 22 一律硬拦）。 */
+export const FLOW_CLOSE_DELTA_E_HARD_FLOOR = 22;
+/** `[WXG-T-1168]` 章内普通相邻升档/同档关 2★ 时长硬拦倍率上限（(1.70, 2.00] 保留 WARN 观察哨）。 */
+export const FLOW_SAWTOOTH_HARD_JUMP = 2.00;
+/** `[WXG-T-1168]` 章末 BOSS（T2 → T3）2★ 时长结构性硬拦倍率上限（≤ 2.50× 不报假红）。 */
+export const FLOW_BOSS_MAX_JUMP = 2.50;
 
 /**
  * **双分量心流倒计时权重**（P0 A01 首通实测 `t_act` 拟合定标）。

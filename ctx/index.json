@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "472b566a6b90e25b0a0b09284d7410556827950b783000aa609dfb93989e9089",
+      "sha256": "071687e5e1b57ce3e1349a0a9afc67dc0f07b780adb95cac0f414d3952782dc7",
       "tier": "normal",
       "sections": [
         {
@@ -114571,6 +114571,108 @@
       ]
     },
     {
+      "path": "production/qa/level-flow-calibration-report-20261204.md",
+      "tokens": 8200,
+      "lines": 316,
+      "sha256": "b597d6c3d3f6d14102377a6ce1682753a3d6f4619e891d5d4d2ea62297ce3ca8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 317,
+          "tokens": 8176,
+          "summary": "基于全库 207 关 与 A01 首通实测 t_act 拟合；只读分析，不修改现有关卡 JSON。",
+          "keywords": [
+            "A01",
+            "t_act",
+            "JSON",
+            "关卡心流难度",
+            "倒计时校准报",
+            "只读体检"
+          ]
+        },
+        {
+          "anchor": "§0 WXG-T-1168 收敛摘要（现行口径实测 · `contentVersion` 207 → 208）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 22,
+          "tokens": 516,
+          "summary": "对比 2026-11-30 基线（level-flow-calibration-report-20261130.md，7",
+          "keywords": [
+            "contentVersion",
+            "WXG",
+            "level",
+            "flow",
+            "calibration",
+            "report"
+          ]
+        },
+        {
+          "anchor": "§1 A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 40,
+          "tokens": 226,
+          "summary": "拟合权重：dec0=0.85, dec1=0.18, exec=0.45, zoom=0.004",
+          "keywords": [
+            "T2 ≈ t_act",
+            "A01",
+            "t_act",
+            "dec0",
+            "dec1",
+            "exec"
+          ]
+        },
+        {
+          "anchor": "§2 全部新口径关（198 关）门禁体检命中统计",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 51,
+          "tokens": 171,
+          "summary": "珠数 N 越出建议区间（防倒挂）：0 / 198 关",
+          "keywords": [
+            "全部新口径关",
+            "门禁体检命中",
+            "统计"
+          ]
+        },
+        {
+          "anchor": "§2b. `TODO-LV-02` 近色触发集（T2/T3 且 `22 ≤ ΔE < 28`）",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 105,
+          "tokens": 684,
+          "summary": "共 47 关（全库 ΔE < 22 已清零，本清单为「可辨识但偏近」灰区，供自动符号兜底精确触发；按 spec §2.3",
+          "keywords": [
+            "TODO-LV-02",
+            "22 ≤ ΔE < 28",
+            "§2.3",
+            "TODO",
+            "spec",
+            "近色触发集"
+          ]
+        },
+        {
+          "anchor": "§3 全库 207 关现行 vs 新建议倒计时对照",
+          "level": 2,
+          "startLine": 106,
+          "endLine": 317,
+          "tokens": 6446,
+          "summary": "L00001 mandala 爱心 T0 13/102/0.60 3/2.7 48.1/0.0% 24/12 64/51",
+          "keywords": [
+            "L00001",
+            "mandala",
+            "全库",
+            "关现行",
+            "新建议倒计时",
+            "对照"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/qa/levels-validation.md",
       "tokens": 1381,
       "lines": 65,
@@ -124450,17 +124552,17 @@
     },
     {
       "path": "production/specs/beads-lv-01-flow-quality/checklist.md",
-      "tokens": 1066,
-      "lines": 38,
-      "sha256": "c8888d5978f6821d3aecf92847406c79f4ea916367b2c957bfe8ff8c2153dadd",
+      "tokens": 2117,
+      "lines": 51,
+      "sha256": "999ca6de2cae7ac99f4d26a6496787b6111ecda7c9214d102cf247c3f34fb42d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads LV-01 全库心流质量与近色/碎点/章内跃迁收敛",
           "level": 1,
           "startLine": 1,
-          "endLine": 39,
-          "tokens": 1042,
+          "endLine": 52,
+          "tokens": 2093,
           "summary": "关联：production/specs/beads-lv-01-flow-quality/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -124477,7 +124579,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 236,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
           "keywords": [
             "§4",
             "spec",
@@ -124493,7 +124595,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 158,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -124509,7 +124611,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 246,
-          "summary": "[ ] FLOW_CLOSE_DELTA_E_HARD_FLOOR = 22、FLOW_SAWTOOTH_HARD_JU",
+          "summary": "[x] FLOW_CLOSE_DELTA_E_HARD_FLOOR = 22、FLOW_SAWTOOTH_HARD_JU",
           "keywords": [
             "FLOW_CLOSE_DELTA_E_HARD_FLOOR",
             "FLOW_SAWTOOTH_HARD_JU",
@@ -124524,7 +124626,7 @@
           "startLine": 25,
           "endLine": 28,
           "tokens": 76,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -124554,11 +124656,12 @@
           "anchor": "§6 执行端备注（供盲审，施工完成后回填）",
           "level": 2,
           "startLine": 34,
-          "endLine": 39,
-          "tokens": 114,
-          "summary": "10 关 ΔE < 22 修复前后 minDeltaE 实测对照：",
+          "endLine": 52,
+          "tokens": 1165,
+          "summary": "10 关 ΔE < 22 修复前后 minDeltaE 实测对照（判据 = difficultyOf 现行实现）：",
           "keywords": [
             "minDeltaE",
+            "difficultyOf",
             "执行端备注",
             "供盲审",
             "施工完成后回"
@@ -124850,7 +124953,7 @@
       "path": "production/specs/beads-lv-01-flow-quality/tasks.md",
       "tokens": 2734,
       "lines": 69,
-      "sha256": "59625d7f03fd4ede0cb4c60f351563f909fdf63d2d443fedd3d322c6e89fa813",
+      "sha256": "a9baf6c3e15aefc1a8b040051c9248d03beb1d34a94e8c1590d69e22533691cf",
       "tier": "normal",
       "sections": [
         {
@@ -124891,7 +124994,7 @@
           "startLine": 19,
           "endLine": 60,
           "tokens": 2066,
-          "summary": "[ ] Task 1: 升级 tuning/gameplay.ts、difficulty.ts 与 sync-level",
+          "summary": "[x] Task 1: 升级 tuning/gameplay.ts、difficulty.ts 与 sync-level",
           "keywords": [
             "Tasks",
             "Task",

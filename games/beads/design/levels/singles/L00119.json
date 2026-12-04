@@ -111,6 +111,25 @@
     ".CCCCCCCCCCCCCCCCCDDDDDDDDDDDDDDDDD.",
     "...................................."
   ],
+  "palette": "artkal-s",
+  "paletteCodes": [
+    "SE1",
+    "S48",
+    "S39",
+    "S08",
+    "S66",
+    "S150",
+    "S53",
+    "S41",
+    "SE17",
+    "S158",
+    "SP4",
+    "S37",
+    "SP6",
+    "S80",
+    "S88",
+    "S07"
+  ],
   "starTierK": [
     1,
     0.8,

@@ -846,6 +846,7 @@ async function assertDifficultyChain(games) {
           cEff: res.cEff,
           maxShare: res.maxShare,
           closePairs28: res.closePairs28,
+          closePairs22: res.closePairs22,
           islandRatio: res.islandRatio,
           openingBlobs: res.openingBlobs,
           hasMisplaced: Array.isArray(lv.misplaced) && lv.misplaced.length > 0,
@@ -866,6 +867,10 @@ async function assertDifficultyChain(games) {
     if (Array.isArray(t.FLOW_TIER_TARGETS)) {
       checkFlowQualityGate(game.name, flowRows, t.FLOW_TIER_TARGETS, {
         openingBlobsMin: t.FLOW_OPENING_BLOBS_MIN,
+        // `[WXG-T-1168]` 硬闸上线：ΔE 红线 / 碎点 / 破冰块无条件拦；
+        // peakTrayUsed12 在 198/198 关恒为 12（bot 12 槽贪心填满）⇒ 剥离噪音（Q3 拍板）。
+        enforceHardFloor: true,
+        includePeakTray: false,
       });
     }
     if (game.hasChapters && Number.isFinite(t.FLOW_SAWTOOTH_MAX_JUMP)) {
@@ -889,7 +894,12 @@ async function assertDifficultyChain(games) {
         }
         return { id: arc.id, legacy: hasLegacy, levels: arcLevels };
       });
-      checkChapterSawtoothGate(game.name, chapterRows, t.FLOW_SAWTOOTH_MAX_JUMP);
+      checkChapterSawtoothGate(game.name, chapterRows, t.FLOW_SAWTOOTH_MAX_JUMP, {
+        // `[WXG-T-1168]` 分层定标：禁跨两档硬拦、普通 >2.00× 硬拦、BOSS 终章单列 ≤2.50×。
+        hardJump: t.FLOW_SAWTOOTH_HARD_JUMP,
+        bossMaxJump: t.FLOW_BOSS_MAX_JUMP,
+        forbidSkipTier: true,
+      });
     }
   }
 }
@@ -983,39 +993,68 @@ export function checkTierScaleGate(gameName, rows, bounds) {
  * 门禁⑪（P1 · T6）：心流分档结构与托盘压力质量闸。
  *
  * 检查项：`N` 心流区间 / 有效色数 `cEff` 下限 / 主色占比 `maxShare` / 简单与中等 `ΔE < 28` 近色对 /
- * 孤立碎点占比 `islandRatio` / 开局破冰大块数 `openingBlobs` / 12 槽峰值占用 `peakTrayUsed12`。
+ * 全库 `ΔE < 22` 高危近色对（`[WXG-T-1168]`）/ 孤立碎点占比 `islandRatio` / 开局破冰大块数 `openingBlobs` /
+ * 12 槽峰值占用 `peakTrayUsed12`。
  *
- * 与门禁⑧（`checkLegibility`）采用同款灰度模式：**默认 WARN 汇总告警**，
- * 设 `BEADS_FLOW_STRICT=1` 或传 `strict: true` 转硬红阻断（保证存量 72 关不断线）。
+ * `[WXG-T-1168]` 分层硬闸（spec §3.3）：`enforceHardFloor: true` 时
+ * ① T0/T1 `closePairs28 > 0`、② 全库 `closePairs22 > 0`、③ `islandRatio > islandCap`、
+ * ④ `hasMisplaced && openingBlobs < openingBlobsMin` 四类**无条件 throw**；
+ * 其余（n/cEff/maxShare/peakTray）仍走 WARN/strict 软道；`includePeakTray: false` 剥离
+ * bot 12 槽恒满噪音。不传新选项时 100% 向后兼容既有单测（与门禁⑧同款灰度模式）。
  */
 export function checkFlowQualityGate(
   gameName,
   rows,
   targets,
-  { openingBlobsMin = 2, strict = process.env.BEADS_FLOW_STRICT === '1' } = {},
+  {
+    openingBlobsMin = 2,
+    strict = process.env.BEADS_FLOW_STRICT === '1',
+    enforceHardFloor = false,
+    includePeakTray = true,
+  } = {},
 ) {
   const bad = [];
+  const hardBad = [];
   for (const r of rows) {
     if (r.legacy) continue;
     const spec = targets?.[r.tier];
     if (!spec) continue;
     const fails = [];
+    let hitHard = false;
     if (Number.isFinite(r.n) && (r.n < spec.nMin || r.n > spec.nMax))
       fails.push(`N=${r.n}∉[${spec.nMin},${spec.nMax}]`);
     if (Number.isFinite(r.cEff) && r.cEff < spec.cEffMin)
       fails.push(`Ceff=${r.cEff.toFixed(1)}<${spec.cEffMin}`);
     if (Number.isFinite(r.maxShare) && r.maxShare > spec.maxShareCap)
       fails.push(`maxShare=${Math.round(r.maxShare * 100)}%>${Math.round(spec.maxShareCap * 100)}%`);
-    if (r.tier <= 1 && Number.isFinite(r.closePairs28) && r.closePairs28 > 0)
+    if (r.tier <= 1 && Number.isFinite(r.closePairs28) && r.closePairs28 > 0) {
       fails.push(`closeΔE<28(${r.closePairs28})`);
-    if (Number.isFinite(r.islandRatio) && r.islandRatio > spec.islandCap)
+      hitHard = true;
+    }
+    if (Number.isFinite(r.closePairs22) && r.closePairs22 > 0) {
+      fails.push(`closeΔE<22(${r.closePairs22})`);
+      hitHard = true;
+    }
+    if (Number.isFinite(r.islandRatio) && r.islandRatio > spec.islandCap) {
       fails.push(`island=${(r.islandRatio * 100).toFixed(1)}%>${Math.round(spec.islandCap * 100)}%`);
-    if (r.hasMisplaced && Number.isFinite(r.openingBlobs) && r.openingBlobs < openingBlobsMin)
+      hitHard = true;
+    }
+    if (r.hasMisplaced && Number.isFinite(r.openingBlobs) && r.openingBlobs < openingBlobsMin) {
       fails.push(`openBlobs=${r.openingBlobs}<${openingBlobsMin}`);
-    if (Number.isFinite(r.peakTrayUsed12) && r.peakTrayUsed12 > spec.peakTrayMax12)
+      hitHard = true;
+    }
+    if (includePeakTray && Number.isFinite(r.peakTrayUsed12) && r.peakTrayUsed12 > spec.peakTrayMax12)
       fails.push(`peakTray12=${r.peakTrayUsed12}>${spec.peakTrayMax12}`);
-    if (fails.length) bad.push(`${r.uid ?? `L${r.id}`}(${fails.join(',')})`);
+    if (!fails.length) continue;
+    const label = `${r.uid ?? `L${r.id}`}(${fails.join(',')})`;
+    if (enforceHardFloor && hitHard) hardBad.push(label);
+    else bad.push(label);
   }
+  if (hardBad.length)
+    throw new Error(
+      `${gameName}: 门禁⑪ 心流质量硬闸违规 ${hardBad.length} 关 ⇒ ${hardBad.slice(0, 8).join(' ')}${hardBad.length > 8 ? ` …(+${hardBad.length - 8})` : ''}` +
+        '（ΔE<28(T0/T1)/ΔE<22/island/openBlobs 四类红线无条件拦，正本 spec §3.3）',
+    );
   if (!bad.length) return [];
   const msg = `${gameName}: 门禁⑪ 心流质量未达标 ${bad.length} 关 ⇒ ${bad.slice(0, 8).join(' ')}${bad.length > 8 ? ` …(+${bad.length - 8})` : ''}`;
   if (strict) throw new Error(`${msg}（正本 design/proposals/level-flow-calibration-report-20261130.md）`);
@@ -1024,15 +1063,28 @@ export function checkFlowQualityGate(
 }
 
 /**
- * 门禁⑫（P1 · T6）：章内同档或升档相邻关 2★ 耗时跃迁锯齿波检查（默认 WARN，BEADS_FLOW_STRICT=1 转硬红）。
+ * 门禁⑫（P1 · T6）：章内同档或升档相邻关 2★ 耗时跃迁锯齿波检查。
+ *
+ * `[WXG-T-1168]` 分层定标（spec §3.3）：
+ * - **硬拦（任一条命中即无条件 throw）**：① `forbidSkipTier` 且跨两档断崖（`curr.tier - prev.tier >= 2`）；
+ *   ② 普通相邻（`curr.tier < 3`）升档/同档 `curr.t2 > prev.t2 × hardJump`；
+ *   ③ BOSS 终章（`curr.tier === 3`）`curr.t2 > prev.t2 × bossMaxJump`。
+ * - **软道（WARN / strict throw）**：`> maxJump`（BOSS 关在 `bossMaxJump` 有限时不重复报，避免 21 章假红）。
+ * 缺省 `hardJump/bossMaxJump = Infinity`、`forbidSkipTier = false` ⇒ 100% 向后兼容既有单测。
  */
 export function checkChapterSawtoothGate(
   gameName,
   chapters,
   maxJump,
-  { strict = process.env.BEADS_FLOW_STRICT === '1' } = {},
+  {
+    strict = process.env.BEADS_FLOW_STRICT === '1',
+    hardJump = Number.POSITIVE_INFINITY,
+    bossMaxJump = Number.POSITIVE_INFINITY,
+    forbidSkipTier = false,
+  } = {},
 ) {
   const jumps = [];
+  const hard = [];
   for (const ch of chapters) {
     if (ch.legacy) continue;
     const list = ch.levels ?? [];
@@ -1040,11 +1092,31 @@ export function checkChapterSawtoothGate(
       const prev = list[i - 1];
       const curr = list[i];
       if (!prev || !curr) continue;
-      if (curr.tier >= prev.tier && prev.t2 > 0 && curr.t2 > prev.t2 * maxJump) {
-        jumps.push(`${ch.id}:${prev.uid}->${curr.uid}(${(curr.t2 / prev.t2).toFixed(2)}×>${maxJump}×)`);
+      const ratio = prev.t2 > 0 ? curr.t2 / prev.t2 : Infinity;
+      const label = `${ch.id}:${prev.uid}->${curr.uid}(${ratio.toFixed(2)}×)`;
+      if (forbidSkipTier && curr.tier - prev.tier >= 2) {
+        hard.push(`${label} 跨两档断崖(≥2档)`);
+        continue;
+      }
+      if (curr.tier >= prev.tier && prev.t2 > 0) {
+        if (curr.tier < 3 && curr.t2 > prev.t2 * hardJump) {
+          hard.push(`${label}>${hardJump}× 普通硬闸`);
+          continue;
+        }
+        if (curr.tier === 3 && Number.isFinite(bossMaxJump) && curr.t2 > prev.t2 * bossMaxJump) {
+          hard.push(`${label}>${bossMaxJump}× BOSS硬闸`);
+          continue;
+        }
+        if (curr.t2 > prev.t2 * maxJump && (curr.tier < 3 || !Number.isFinite(bossMaxJump)))
+          jumps.push(`${ch.id}:${prev.uid}->${curr.uid}(${ratio.toFixed(2)}×>${maxJump}×)`);
       }
     }
   }
+  if (hard.length)
+    throw new Error(
+      `${gameName}: 门禁⑫ 章内跃迁硬闸违规 ${hard.length} 处 ⇒ ${hard.slice(0, 8).join(' ')}${hard.length > 8 ? ` …(+${hard.length - 8})` : ''}` +
+        '（禁跨两档 / 普通 >hardJump / BOSS >bossMaxJump，正本 spec §3.3）',
+    );
   if (!jumps.length) return [];
   const msg = `${gameName}: 门禁⑫ 章内锯齿波耗时跃迁 ${jumps.length} 处 ⇒ ${jumps.slice(0, 8).join(' ')}${jumps.length > 8 ? ` …(+${jumps.length - 8})` : ''}`;
   if (strict) throw new Error(`${msg}（建议调整章节选关或平滑 T2 时长梯度）`);

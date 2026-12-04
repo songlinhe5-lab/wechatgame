@@ -387,3 +387,76 @@ test('门禁⑫ checkChapterSawtoothGate：≤1.70× 或降档放行；>1.70× �
     assert.throws(() => checkChapterSawtoothGate('beads', spiky, 1.70, { strict: true }), /门禁⑫ 章内锯齿波/);
     assert.deepEqual(checkChapterSawtoothGate('beads', [{ ...spiky[0], legacy: true }], 1.70, { strict: true }), []);
 });
+
+// ── [WXG-T-1168] 门禁⑪⑫ 分层硬闸新参数分支 ──────────────────────────────────
+
+test('门禁⑪ enforceHardFloor：ΔE<22 / T0-T1 ΔE<28 / island / openBlobs 无条件抛（strict:false 也抛）', () => {
+    const okRow = {
+        uid: 'L00200', id: 200, tier: 2, n: 450, cEff: 7.5, maxShare: 0.25,
+        closePairs28: 3, closePairs22: 0, islandRatio: 0.03, openingBlobs: 4,
+        hasMisplaced: true, peakTrayUsed12: 12, legacy: false,
+    };
+    // T2 的 closePairs28>0 属软道（22≤ΔE<28 留 TODO-LV-02）；peakTray=12 在 includePeakTray:false 下剥离。
+    assert.deepEqual(
+        checkFlowQualityGate('beads', [okRow], FLOW_TARGETS, { enforceHardFloor: true, includePeakTray: false, strict: false }),
+        [],
+    );
+    // 注入 closePairs22=1 ⇒ 即使 strict:false 也必抛硬闸。
+    assert.throws(
+        () => checkFlowQualityGate('beads', [{ ...okRow, closePairs22: 1 }], FLOW_TARGETS, { enforceHardFloor: true, strict: false }),
+        /门禁⑪ 心流质量硬闸违规/,
+    );
+    // T1 注入 closePairs28=1 ⇒ 必抛。
+    assert.throws(
+        () => checkFlowQualityGate('beads', [{ ...okRow, tier: 1, n: 300, cEff: 5, maxShare: 0.3, closePairs28: 1 }], FLOW_TARGETS, { enforceHardFloor: true, strict: false }),
+        /门禁⑪ 心流质量硬闸违规/,
+    );
+    // island 超 cap ⇒ 必抛。
+    assert.throws(
+        () => checkFlowQualityGate('beads', [{ ...okRow, islandRatio: 0.09 }], FLOW_TARGETS, { enforceHardFloor: true, strict: false }),
+        /门禁⑪ 心流质量硬闸违规/,
+    );
+    // openBlobs < min ⇒ 必抛。
+    assert.throws(
+        () => checkFlowQualityGate('beads', [{ ...okRow, openingBlobs: 1 }], FLOW_TARGETS, { enforceHardFloor: true, strict: false }),
+        /门禁⑪ 心流质量硬闸违规/,
+    );
+    // enforceHardFloor 缺省 false ⇒ 同违规行回落旧 WARN 行为（向后兼容）。
+    const warns = checkFlowQualityGate('beads', [{ ...okRow, closePairs22: 1 }], FLOW_TARGETS, { strict: false });
+    assert.equal(warns.length, 1);
+    assert.match(warns[0], /closeΔE<22\(1\)/);
+    // includePeakTray 缺省 true ⇒ peakTray12 噪音仍进软道。
+    const trayWarns = checkFlowQualityGate('beads', [{ ...okRow, closePairs28: 0 }], FLOW_TARGETS, { strict: false });
+    assert.equal(trayWarns.length, 1);
+    assert.match(trayWarns[0], /peakTray12=12>/);
+});
+
+test('门禁⑫ 分层硬闸：跨两档 / 普通 >hardJump 必抛；BOSS ≤bossMaxJump 放行、> 必抛；(1.70,2.00] 仅 WARN', () => {
+    const opts = { maxJumpArgs: 1.70, hard: { hardJump: 2.0, bossMaxJump: 2.5, forbidSkipTier: true, strict: false } };
+    // 跨两档断崖（T0→T2）⇒ 无条件抛。
+    assert.throws(
+        () => checkChapterSawtoothGate('beads', [{ id: 'A99', legacy: false, levels: [{ uid: 'L1', tier: 0, t2: 100 }, { uid: 'L2', tier: 2, t2: 300 }] }], 1.70, opts.hard),
+        /门禁⑫ 章内跃迁硬闸违规/,
+    );
+    // 普通相邻 2.10× > 2.00× ⇒ 抛。
+    assert.throws(
+        () => checkChapterSawtoothGate('beads', [{ id: 'A99', legacy: false, levels: [{ uid: 'L1', tier: 1, t2: 100 }, { uid: 'L2', tier: 2, t2: 210 }] }], 1.70, opts.hard),
+        /门禁⑫ 章内跃迁硬闸违规/,
+    );
+    // 普通 1.80× ∈ (1.70, 2.00] ⇒ 仅 WARN 放行。
+    const soft = checkChapterSawtoothGate('beads', [{ id: 'A99', legacy: false, levels: [{ uid: 'L1', tier: 1, t2: 100 }, { uid: 'L2', tier: 2, t2: 180 }] }], 1.70, opts.hard);
+    assert.equal(soft.length, 1);
+    // BOSS 终章 2.30× ≤ 2.50× ⇒ 放行且不重复软报（bossMaxJump 有限时 BOSS 不进 WARN）。
+    assert.deepEqual(
+        checkChapterSawtoothGate('beads', [{ id: 'A99', legacy: false, levels: [{ uid: 'L1', tier: 2, t2: 300 }, { uid: 'L2', tier: 3, t2: 690 }] }], 1.70, opts.hard),
+        [],
+    );
+    // BOSS 终章 2.60× > 2.50× ⇒ 抛。
+    assert.throws(
+        () => checkChapterSawtoothGate('beads', [{ id: 'A99', legacy: false, levels: [{ uid: 'L1', tier: 2, t2: 300 }, { uid: 'L2', tier: 3, t2: 780 }] }], 1.70, opts.hard),
+        /门禁⑫ 章内跃迁硬闸违规/,
+    );
+    // 不传新参数（向后兼容）⇒ 跨两档 2.60× 仍只走旧 WARN。
+    const legacyWarns = checkChapterSawtoothGate('beads', [{ id: 'A99', legacy: false, levels: [{ uid: 'L1', tier: 0, t2: 100 }, { uid: 'L2', tier: 2, t2: 260 }] }], 1.70, { strict: false });
+    assert.equal(legacyWarns.length, 1);
+});
