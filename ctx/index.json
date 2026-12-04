@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "f369b40e2ac2f54fd1d8ce5334a9b9e6926c8f54d957de1977075155438cabbd",
+      "sha256": "1958750fe194a581d8635fe7ff5de28388ad137b8ad4a958cd2cc5b26703894f",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 495184 14989 normal",
+          "summary": "1 production/TASKS-DETAIL.md 495746 15013 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "2e85a176724af062579ca1ebc6c0accf57cb5a1e3d5bfe515e1c4b7a47e8a83f",
+      "sha256": "a55d999c3b71a0916dcc6727f00a20a719e338ece85dcb5125d613abb58ab7e8",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 470 行 / 145551 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 471 行 / 145766 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+471 · §待排（backlog，无号，立项时领取…=441+31",
+          "summary": "§WXG 任务台账（SSOT）=1+472 · §待排（backlog，无号，立项时领取…=442+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14989 行 / 495184 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15013 行 / 495746 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+14990 · §WXG-T-1159=14661+28 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15014 · §WXG-T-1160=14689+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81009,17 +81009,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 495184,
-      "lines": 14989,
-      "sha256": "b3eb65153cdeccff5d0577022abcf00406b9793dadda41af957e8b5dd1ddfb78",
+      "tokens": 495746,
+      "lines": 15013,
+      "sha256": "a0242f233e3b7801a19afeb5ce635ac8f6a5189ae5adab027e99f345a113436f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 14990,
-          "tokens": 495167,
+          "endLine": 15014,
+          "tokens": 495730,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100559,22 +100559,35 @@
             "TODO",
             "Neon"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1171",
+          "level": 2,
+          "startLine": 14991,
+          "endLine": 15014,
+          "tokens": 559,
+          "summary": "TODO-AV-05 · 普通关四类叠声退出播放 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：🔄 ",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "Cursor"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 145551,
-      "lines": 470,
-      "sha256": "963a51d47af271f871f43b6f4f9fa84b8f5820709d527145b9615a32ff88b94e",
+      "tokens": 145766,
+      "lines": 471,
+      "sha256": "092cc4cf2555b91533e159878481932d2b476132d822a71365088f9cf7e78d65",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 471,
-          "tokens": 145542,
+          "endLine": 472,
+          "tokens": 145757,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100587,8 +100600,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 441,
-          "endLine": 471,
+          "startLine": 442,
+          "endLine": 472,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -121985,6 +121998,480 @@
           "startLine": 59,
           "endLine": 62,
           "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-05-sfx-thin/checklist.md",
+      "tokens": 680,
+      "lines": 41,
+      "sha256": "e236006b2c8a0428132eda4cb53034d7c093ada4b3142aa9a3f50c056ebe6987",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads AV-05 普通关四类叠声退出播放",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 42,
+          "tokens": 663,
+          "summary": "关联：production/specs/beads-av-05-sfx-thin/spec.md ｜ tasks.md ",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "production",
+            "specs",
+            "beads",
+            "sfx"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 126,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 79,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 156,
+          "summary": "[ ] effects-dispatch.test.ts 覆盖：只叮、空作用零发声、普通关三档零 clip、冲刺三档仍分",
+          "keywords": [
+            "effects",
+            "dispatch",
+            "test",
+            "clip",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 74,
+          "summary": "[ ] 未改绘制。金样本不重抓",
+          "keywords": [
+            "视觉",
+            "金样本",
+            "框架镜像",
+            "如涉及"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 本单实测摘要（执行端填写）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 42,
+          "tokens": 29,
+          "summary": "Base Commit：faf36dfcea37ed3cb2c5c9d613c1b89e93d206a8",
+          "keywords": [
+            "Base",
+            "Commit",
+            "本单实测摘要",
+            "执行端填写"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-05-sfx-thin/spec.md",
+      "tokens": 1905,
+      "lines": 105,
+      "sha256": "2eed1533a0a7d09ee2cb1054010c03578c0c00df939fc03731a710364c3207a1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads AV-05 普通关四类叠声退出播放 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 106,
+          "tokens": 1889,
+          "summary": "Feature: beads-av-05-sfx-thin",
+          "keywords": [
+            "Beads",
+            "Spec",
+            "Feature",
+            "beads",
+            "sfx",
+            "thin"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 84,
+          "summary": "普通关同一手势叠了多条音效，听感挤。三轮复核锁定的改法是少播四类声，不删素材、不改 AUDIO_CLIP_TOTAL。齐",
+          "keywords": [
+            "Why",
+            "AUDIO_CLIP_TOTAL"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 174,
+          "summary": "effects-dispatch.ts：powerup:used 有 affectedCells 时只播 sfx_pow",
+          "keywords": [
+            "What",
+            "Changes",
+            "effects",
+            "dispatch",
+            "powerup",
+            "used"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 35,
+          "tokens": 392,
+          "summary": "签名不变：attachAudioCues(bus, sfx, isBatchLanding = () => false,",
+          "keywords": [
+            "attachAudioCues",
+            "bus",
+            "sfx",
+            "isBatchLanding",
+            "false",
+            "接口"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 61,
+          "tokens": 349,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 2,
+          "summary": "无",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 54,
+          "tokens": 220,
+          "summary": "games/beads/src/game/beads-game/effects-dispatch.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "effects",
+            "dispatch"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 61,
+          "tokens": 109,
+          "summary": "⛔ .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 70,
+          "tokens": 123,
+          "summary": "❌ 删除或改名任何 clip；改音色、包络、响度、maxPerFrame",
+          "keywords": [
+            "Out",
+            "Scope",
+            "clip",
+            "maxPerFrame",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 106,
+          "tokens": 437,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 解环器生效",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 76,
+          "tokens": 34,
+          "summary": "WHEN powerup:used 且 affectedCells 非空",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "powerup",
+            "used",
+            "affectedCells",
+            "解环器生效"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 解环器空作用",
+          "level": 3,
+          "startLine": 77,
+          "endLine": 80,
+          "tokens": 25,
+          "summary": "WHEN powerup:used 且 affectedCells 缺失或长度为 0",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "powerup",
+            "used",
+            "affectedCells",
+            "解环器空作用"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 普通关连击升档",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 84,
+          "tokens": 49,
+          "summary": "WHEN isNormalMode() 为真，combo:up 的 tier 为 1、2 或 3",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "isNormalMode",
+            "combo",
+            "tier",
+            "普通关连击升"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 冲刺连击升档",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 88,
+          "tokens": 43,
+          "summary": "WHEN isNormalMode() 为假，combo:up tier 为 1、2、3",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "isNormalMode",
+            "combo",
+            "tier",
+            "冲刺连击升档"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 放错断连",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 92,
+          "tokens": 47,
+          "summary": "WHEN combo:break 且 reason === 'wrong'（普通关或冲刺）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "combo",
+            "break",
+            "reason",
+            "wrong"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 超时断连",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 98,
+          "tokens": 54,
+          "summary": "WHEN 普通关 combo:break reason === 'timeout'",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "combo",
+            "break",
+            "reason",
+            "timeout"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 面板开关",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 102,
+          "tokens": 73,
+          "summary": "WHEN 进入 paused / game-over / finish、结算面板打开或快进打开、从这些面板回到 play",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "paused",
+            "game",
+            "over",
+            "finish"
+          ]
+        },
+        {
+          "anchor": "§Scenario: clip 账本",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 44,
+          "summary": "WHEN 跑现有 clip 集合对账（A05-24 一类）",
+          "keywords": [
+            "Scenario",
+            "clip",
+            "WHEN",
+            "A05",
+            "账本"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-av-05-sfx-thin/tasks.md",
+      "tokens": 1589,
+      "lines": 59,
+      "sha256": "51f5e2993fbeb48e50d3cf8f54de4e557e0a4cbc1c6b5704a10a2b56f0e23c84",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads AV-05 普通关四类叠声退出播放",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 60,
+          "tokens": 1573,
+          "summary": "关联 Spec：production/specs/beads-av-05-sfx-thin/spec.md ｜ Task",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 327,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 46,
+          "tokens": 1078,
+          "summary": "[ ] Task 1: 先改测试期望（K-089）",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 14,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 60,
+          "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
