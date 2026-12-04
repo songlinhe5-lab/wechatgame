@@ -119776,17 +119776,17 @@
     },
     {
       "path": "production/specs/beads-av-01-ironing-finale/checklist.md",
-      "tokens": 1226,
-      "lines": 42,
-      "sha256": "f589aff8ff28888a21975fd02272e15f4176a7e7c2468f94008cda4b769662cf",
+      "tokens": 1437,
+      "lines": 43,
+      "sha256": "10de20050263304c289ada65063d86a25bab0665b7c4e4bc18871fcde22a0a27",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads AV-01 过关 3 段式「烫熨融合成型」收尾演出",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 1202,
+          "endLine": 44,
+          "tokens": 1414,
           "summary": "关联：production/specs/beads-av-01-ironing-finale/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -119803,7 +119803,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 200,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
           "keywords": [
             "§4",
             "spec",
@@ -119881,8 +119881,8 @@
           "anchor": "§6 执行端备注（供盲审，2026-12-04 Trae 端）",
           "level": 2,
           "startLine": 36,
-          "endLine": 43,
-          "tokens": 353,
+          "endLine": 44,
+          "tokens": 564,
           "summary": "提交链：源码批 0caa9220（30 files，含 framework:sync 镜像 10 文件）→ 金样 fix",
           "keywords": [
             "Trae",
@@ -120226,7 +120226,7 @@
       "path": "production/specs/beads-av-01-ironing-finale/tasks.md",
       "tokens": 2915,
       "lines": 88,
-      "sha256": "4cd3e610619a3b8c159b54327b7abd1651918a6898a1c836385d290860b74056",
+      "sha256": "ff0225f29205ee261a72d54ce9ba74455388b75dc4bb04fb51a53cd045fc8890",
       "tier": "normal",
       "sections": [
         {
