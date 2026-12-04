@@ -43,7 +43,11 @@ const PIN_ARGV = process.argv.find((a) => a.startsWith('--pin='))?.slice('--pin=
  */
 function parseBitmapPaths(src) {
     const out = [];
-    for (const m of src.matchAll(/\[MENU_TEXTURES\.\w+\]:\s*\{\s*path:\s*'([^']+)'(?:[^}]*?bundle:\s*'([^']+)')?\s*\}/g)) {
+    // `[WXG-T-1170]` 先剥注释再匹配（⛔ 不剥行内 `//`：path 值不含该序列，安全）：
+    // `.meta` 未签发时宿主用 `...(FLAG ? {…} : {})` 挂空，字面量仍在文件里（编辑器签发后
+    // 翻开关即接线）⇒ 不剥会把挂空条目误判「缺张」。
+    const code = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/[^\n]*/g, '');
+    for (const m of code.matchAll(/\[MENU_TEXTURES\.\w+\]:\s*\{\s*path:\s*'([^']+)'(?:[^}]*?bundle:\s*'([^']+)')?\s*\}/g)) {
         out.push({ path: m[1], bundle: m[2] || 'textures' });
     }
     return out;

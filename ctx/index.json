@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "d7b5bc46c0ef9913072aecd88d2ed24559dabd5c336af428cedb7afb848b6a78",
+      "sha256": "d9573bd99910f1a1479ad12a24ad937bcf5ab66a439bf60119b80156a6b4b7de",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 495116 14989 normal",
+          "summary": "1 production/TASKS-DETAIL.md 495149 14989 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "e535dd2d3035700bcc9f7023017a6c8959beb24ebf05c28ede78db0dad002026",
+      "sha256": "92d7a199db84fe3be500c5cab15981c9a6d1646b31c90f4b6233a88dd180b645",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 470 行 / 145534 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 470 行 / 145552 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 14989 行 / 495116 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 14989 行 / 495149 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -15242,9 +15242,9 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 69717,
+      "tokens": 69738,
       "lines": 482,
-      "sha256": "b73224da99e9a9569a3514aad4403148d5665d27ab432a8aa32d6a5834ecb25b",
+      "sha256": "5054134a4c4258c9326d6c86b8ecb957df987d035cd79a1a743d17eee0676dff",
       "tier": "normal",
       "sections": [
         {
@@ -15252,7 +15252,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 483,
-          "tokens": 69698,
+          "tokens": 69720,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15423,7 +15423,7 @@
           "level": 2,
           "startLine": 138,
           "endLine": 479,
-          "tokens": 64645,
+          "tokens": 64666,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -81009,9 +81009,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 495116,
+      "tokens": 495149,
       "lines": 14989,
-      "sha256": "eb7129d1367ecb471513b799580dd9a2773eaa2dc7cb27de05f029d42cdab3a2",
+      "sha256": "0d61f7390d0fe73e2276216bc8ef63507beaeac704004492aaa9b26c563ee02e",
       "tier": "normal",
       "sections": [
         {
@@ -81019,7 +81019,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 14990,
-          "tokens": 495099,
+          "tokens": 495132,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100495,7 +100495,7 @@
           "level": 2,
           "startLine": 14926,
           "endLine": 14949,
-          "tokens": 757,
+          "tokens": 791,
           "summary": "用户令 · 暂停对话框按 Figma 位图全还原 · 负责：执行端(Trae) · 状态：🔧 进行中（2026-12-",
           "keywords": [
             "WXG",
@@ -100508,7 +100508,7 @@
           "level": 3,
           "startLine": 14932,
           "endLine": 14941,
-          "tokens": 496,
+          "tokens": 529,
           "summary": "资产四件（REST img --scale 2 节点导出，effects 空 ⇒ 无裁切）：644:73 木板 581×",
           "keywords": [
             "REST",
@@ -100564,9 +100564,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 145534,
+      "tokens": 145552,
       "lines": 470,
-      "sha256": "b615a7573932d2b9a04a64ad38e2e98d04aac60c5f6b2a2f756b800f7d024c73",
+      "sha256": "4e00de6f06a523be3d5b6189a8903c84cddd2912fa1cf93d5f3bfd6dbba53055",
       "tier": "hot",
       "sections": [
         {
@@ -100574,7 +100574,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 471,
-          "tokens": 145526,
+          "tokens": 145543,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -104598,9 +104598,9 @@
     },
     {
       "path": "production/qa/asset-provenance.md",
-      "tokens": 15962,
+      "tokens": 15954,
       "lines": 374,
-      "sha256": "0e5ebaed1bffe77afc6e8e492df642e04e37a6e3d23ea864886aed388c2f7283",
+      "sha256": "393788c8614447c5dc50879c3e42871a329c26cef381f06036e6562303678e19",
       "tier": "normal",
       "sections": [
         {
@@ -104608,7 +104608,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 375,
-          "tokens": 15948,
+          "tokens": 15940,
           "summary": "本件是「每张进 final/ 的图从哪来」的唯一正本。 建件 = 用户 2026-11-01 令「统一使用图片生成文档，",
           "keywords": [
             "Asset",
@@ -104700,7 +104700,7 @@
           "level": 2,
           "startLine": 66,
           "endLine": 95,
-          "tokens": 1059,
+          "tokens": 1050,
           "summary": "用户令「figma 过关结算面板 UI 调整了，请按照设计进行代码调整」。纯 Figma REST 节点导出，⛔ 无模型",
           "keywords": [
             "Figma",
@@ -104716,7 +104716,7 @@
           "level": 3,
           "startLine": 83,
           "endLine": 95,
-          "tokens": 486,
+          "tokens": 478,
           "summary": "用户两裁「位图全还原 + 托管照稿文案」。纯 REST img --scale 2 节点导出，⛔ 无模型 / 无重绘；e",
           "keywords": [
             "WXG",

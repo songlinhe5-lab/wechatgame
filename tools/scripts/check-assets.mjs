@@ -106,7 +106,9 @@ function audit(game) {
 
     const carrier = join(gameDir, 'cocos/assets/scripts/host/beads-blit-carrier.ts');
     const carrierTxt = existsSync(carrier) ? readFileSync(carrier, 'utf8') : '';
-    const refs = new Set([...carrierTxt.matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]));
+    // `[WXG-T-1170]` 剥注释再取装载路径（同 `check-cocos-mask::parseBitmapPaths` 口径）：
+    // `.meta` 未签发时宿主在注释里预告 `path: 'ui_pause_*'` ⇒ 不剥会误判「断链（登记了但源件缺失）」。
+    const refs = new Set([...stripComments(carrierTxt).matchAll(/path:\s*'([^']+)'/g)].map((m) => m[1]));
     const arcs = join(gameDir, 'src/config/arcs.ts');
     if (existsSync(arcs)) {
         for (const m of readFileSync(arcs, 'utf8').matchAll(/art:\s*["']([^"']+)["']/g)) refs.add(m[1]);

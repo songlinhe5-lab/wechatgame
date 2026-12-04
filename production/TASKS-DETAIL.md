@@ -14932,7 +14932,7 @@ tick 18.1  引 3.5  空 16.4 ms
 ### 落码
 
 - **资产四件**（REST `img --scale 2` 节点导出，effects 空 ⇒ 无裁切）：`644:73` 木板 581×1044 / `650:72` 橙继续钮 400×128 / `654:72` 奶油托管钮 400×112 / `650:75` 奶油小钮 192×96（`650:78` 共用）。母版 `final/assets/menu/pause/`；运行时 sharp 量化（board 238.9 KiB + 钮 87.2 KiB）；来源账 `asset-provenance §0.6`。⚠ `.meta` 待编辑器签发（L1）⇒ 真机暂走缺图腿。
-- **接线**：`MENU_TEXTURES` 四键 + harness `MENU_FILE` + `beads-blit-carrier::BITMAP_ASSETS` 四条。
+- **接线**：`MENU_TEXTURES` 四键 + harness `MENU_FILE`；运行时副本**暂不投放**、carrier 不注册（`.meta` 待编辑器签发，T-949 流程 ⇒ 投放即进 mask 门需求集缺张红）。
 - **版式**：`PAUSE_PANEL_W=581` / `PAUSE_PANEL_H=1044`（⛔ 不污染共享 `PANEL_SIZE`）+ `PAUSE_BTN` 稿面几何（topDown 379/521/647、行净距 14、钮内锚 40/80）；`pausePanelLayout` 重写（命中与绘制同源）；`panelPlate` 居中 + `dialogShiftY` 保留。
 - **渲染**：`drawPausePanel` 位图腿（blit 过 `frame*` 族同比缩放）+ 缺图腿（`drawPaperPanel`/`drawButton` 同几何）；标题 64 `detailTitle` + `clearTitleInk` + `LEVEL_DETAIL_TITLE_SHADOW`；继续 48 `clearTextInk`；托管主行 36 + 副行 22（稿 18 低于可读档 ⇒ `plateSub`，判例 T-614）；小钮 30 `clearMenuInk`。新墨 `pauseAssistSubInk #6B4724`（色表锁 58→**59** / `3ced7c3efd04`，两肤同值）。
 - **层序**：pause → `bitmapPhaseRoute`（`{pause}:scrim` 前置注入，T-1097 判例）；视图撤内联 scrim，α×t 坡道退役（fail/clear 先例）；`CONTAINER_EXPECT.pause` 2→3。

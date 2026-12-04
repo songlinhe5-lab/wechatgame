@@ -86,12 +86,12 @@
 
 | 件（实测规格） | 生成方式 | 原图（Figma 节点 / 状态） | 批次出处 |
 |---|---|---|---|
-| `final/assets/menu/pause/ui_pause_board@2x.png` **1162×2088 RGBA**（1010.8 KiB；运行时量化 238.9 KiB） | Figma REST `img` 节点渲染导出（`--scale 2`） | ✅ `PBIK3RbfGlfzFsAnd97ZsP` · page `644:71 暂停对话框` · frame `644:72` · 背景节点 **`644:73`**（581×1044 @85,145）；IMAGE 填充 `f886360b…`（与 clear 木牌同源图纵向变体）；sha256 `5239f312…` | WXG-T-1170 |
-| `final/assets/menu/pause/ui_btn_pause_resume@2x.png` **800×256 RGBA**（158.8 KiB；运行时 30.5 KiB） | 同上 | ✅ 同 page/frame · 继续钮背景 **`650:72`**（400×128 @175,524）；IMAGE 填充 `342f95eb…`（与 clear 主钮同源）；sha256 `1f2f9f4c…` | WXG-T-1170 |
-| `final/assets/menu/pause/ui_btn_pause_assist@2x.png` **800×224 RGBA**（107.9 KiB；运行时 37.1 KiB） | 同上 | ✅ 同 page/frame · 托管钮背景 **`654:72`**（400×112 @175,666）；IMAGE 填充 `cbbf208c…`（与 clear 次钮同源，纵向压展）；sha256 `aa037a43…` | WXG-T-1170 |
-| `final/assets/menu/pause/ui_btn_pause_small@2x.png` **384×192 RGBA**（93.0 KiB；运行时 19.6 KiB） | 同上 | ✅ 同 page/frame · 小钮背景 **`650:75`**（192×96 @175,792；`650:78` 同图同尺寸共用）；IMAGE 填充 `cbbf208c…`；sha256 `11caeb10…` | WXG-T-1170 |
+| `final/assets/menu/pause/ui_pause_board@2x.png` **1162×2088 RGBA**（1010.8 KiB；量化 238.9 KiB） | Figma REST `img --scale 2` | ✅ `PBIK3RbfGlfzFsAnd97ZsP` · page `644:71` · frame `644:72` · **`644:73`**（581×1044 @85,145）；IMAGE `f886360b…`（clear 木牌同源变体）；sha256 `5239f312…` | WXG-T-1170 |
+| `final/assets/menu/pause/ui_btn_pause_resume@2x.png` **800×256 RGBA**（158.8 KiB；量化 30.5 KiB） | 同上 | ✅ 同 page/frame · **`650:72`**（400×128 @175,524）；IMAGE `342f95eb…`（clear 主钮同源）；sha256 `1f2f9f4c…` | WXG-T-1170 |
+| `final/assets/menu/pause/ui_btn_pause_assist@2x.png` **800×224 RGBA**（107.9 KiB；量化 37.1 KiB） | 同上 | ✅ 同 page/frame · **`654:72`**（400×112 @175,666）；IMAGE `cbbf208c…`（clear 次钮同源，纵向压展）；sha256 `aa037a43…` | WXG-T-1170 |
+| `final/assets/menu/pause/ui_btn_pause_small@2x.png` **384×192 RGBA**（93.0 KiB；量化 19.6 KiB） | 同上 | ✅ 同 page/frame · **`650:75`**（192×96 @175,792；`650:78` 共用）；IMAGE `cbbf208c…`；sha256 `11caeb10…` | WXG-T-1170 |
 
-- **接线状态**：harness `MENU_FILE` + carrier `BITMAP_ASSETS` 各四条已注册；⛔ `.meta` 待编辑器签发（L1）⇒ 真机暂走缺图腿（同几何）。
+- **接线状态**：harness `MENU_FILE` 四条已注册（dev 走位图腿）；⛔ 运行时副本**暂不投放**、carrier 不注册（`.meta` 待编辑器，L1 ⇒ 投放即进 mask 门缺张红，T-949 流程）；真机走缺图腿（同几何）；投放副本 + 编辑器 reimport 重建后补 carrier 四条即接线。
 
 ## 1. 本批（2026-10-30 → 11-01）逐件来源账
 
