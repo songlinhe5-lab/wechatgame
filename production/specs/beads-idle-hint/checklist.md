@@ -1,0 +1,35 @@
+# Checklist: 闲置选珠提示
+
+> 关联：`production/specs/beads-idle-hint/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1173`
+
+## 1. 契约与白名单
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内
+- [ ] 四个常量、`pickIdleHints` 签名、快照三字段与 `spec.md §3` 一致
+- [ ] 未把 10000 / 20000 写入 `systems-index.md` §3
+- [ ] 未做 §5 列出的事项（不点亮「没有洞时的托盘空槽」、不压暗、不推镜头、不改 2C 行为）
+- [ ] 未暂存 `games/beads/package.json` 与 `production/specs/beads-focus-dim-multiply/spec.md`
+
+## 2. 工程红线（L1–L5 与微信小游戏性能）
+- [ ] L1：未手工编辑 `.scene` / `.prefab` / `.meta`
+- [ ] L2/L3：未改 `packages/framework`，`games/beads/src` 无 `import 'cc'`
+- [ ] L4/L5：无 `Math.random()`；环的有无只读快照；视图不自己计时
+- [ ] `pickIdleHints` 与每帧投影不新增数组或集合；色值只用 `palette.hintBlue`
+
+## 3. 测试覆盖与自动化门禁
+- [ ] `tests/idle-hint.test.ts` 覆盖 spec §6：10 秒、20 秒、另选一颗、平移与箭头不清环、离开对局、冻结、托盘满、无候选、旧文案与波纹消失、直填仍不收纳、全在带外
+- [ ] 旧的「先选一颗珠子」用例改为断言没有文案，没有删例
+- [ ] `pnpm run typecheck` 通过
+- [ ] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
+- [ ] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
+- [ ] 定向 vitest 全绿
+- [ ] `pnpm run verify` 通过
+
+## 4. 视觉 / 金样本 / 框架镜像（如涉及）
+- [ ] 未改 framework，未跑也未要求 `framework:sync`
+- [ ] 时钟为 0 的未选中默认帧没有闲置环
+- [ ] 金样仅在删除波纹导致命令变化时，用官方脚本重抓；没有手改夹具
+
+## 5. 收尾闭环（盲审 PASS 后执行）
+- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1173`
+- [ ] `pnpm run kb:sync -- --task=WXG-T-1173` 已记录沉淀统计
+- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并以 `git ls-remote` 与 `git reflog show origin/<branch>` 取证

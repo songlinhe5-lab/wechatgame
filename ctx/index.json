@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "6a949ab6d3d2e4f68b3ee49bef354d87588f098c9954f33b5e2a9f74c0315d5b",
+      "sha256": "8ade81b0441b03a98426fd3410d622f7edb0f877a79e168e11c97a41fa2a9310",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 496513 15036 normal",
+          "summary": "1 production/TASKS-DETAIL.md 497175 15052 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "9a4c497bd81a8662dd2eaca486b722b868478706f425afc6e34b0ce0c1cdcf51",
+      "sha256": "496b9a272ac8b32f526f8d4a69f934a33d7c52372a252bac71a42d0b84f1c955",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 472 行 / 146001 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 473 行 / 146217 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+473 · §待排（backlog，无号，立项时领取…=443+31",
+          "summary": "§WXG 任务台账（SSOT）=1+474 · §待排（backlog，无号，立项时领取…=444+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15036 行 / 496513 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15052 行 / 497175 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15037 · §WXG-T-1161=14719+26 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15053 · §WXG-T-1162=14745+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81009,17 +81009,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 496513,
-      "lines": 15036,
-      "sha256": "282cbf9212b2d6aeded468da901dd4be39f9a2b7c7c705fb11edaa2b14a5ba3b",
+      "tokens": 497175,
+      "lines": 15052,
+      "sha256": "8f8290682d6e331ab8b26a7c2f827024721dee01519a565a373994e7dc219877",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15037,
-          "tokens": 496496,
+          "endLine": 15053,
+          "tokens": 497158,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100586,22 +100586,34 @@
             "Dim",
             "Cursor"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1173",
+          "level": 2,
+          "startLine": 15038,
+          "endLine": 15053,
+          "tokens": 659,
+          "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：🔄 规划就绪",
+          "keywords": [
+            "WXG",
+            "Cursor"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 146001,
-      "lines": 472,
-      "sha256": "5624c7ceaff3b0ef34c65c44912b7d647e459a881b0da19c5b459e3ab9a130ff",
+      "tokens": 146217,
+      "lines": 473,
+      "sha256": "64359d6182fdd878d120a72ab44226f0cd842cdc49e54a14a569c4a948856634",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 473,
-          "tokens": 145992,
+          "endLine": 474,
+          "tokens": 146208,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100614,8 +100626,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 443,
-          "endLine": 473,
+          "startLine": 444,
+          "endLine": 474,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -125551,6 +125563,531 @@
           "level": 2,
           "startLine": 58,
           "endLine": 66,
+          "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-idle-hint/checklist.md",
+      "tokens": 633,
+      "lines": 35,
+      "sha256": "6c3f7dd326dc506203fddc0d02d97db34b1c661cd8f4dc44b512b9fa4067e999",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 闲置选珠提示",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 36,
+          "tokens": 623,
+          "summary": "关联：production/specs/beads-idle-hint/spec.md ｜ tasks.md ｜ Tas",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "idle",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 130,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 92,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 163,
+          "summary": "[ ] tests/idle-hint.test.ts 覆盖 spec §6：10 秒、20 秒、另选一颗、平移与箭头不",
+          "keywords": [
+            "§6",
+            "tests",
+            "idle",
+            "hint",
+            "test",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 67,
+          "summary": "[ ] 未改 framework，未跑也未要求 framework:sync",
+          "keywords": [
+            "framework",
+            "sync",
+            "视觉",
+            "金样本",
+            "框架镜像",
+            "如涉及"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 77,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-idle-hint/spec.md",
+      "tokens": 4463,
+      "lines": 218,
+      "sha256": "e092c250a7a663c243dc024befacb62cb477f263e257e9fd9e9c4bed7ba6956a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§闲置选珠提示 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 219,
+          "tokens": 4455,
+          "summary": "Feature: beads-idle-hint",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "idle",
+            "hint",
+            "闲置选珠提示"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 29,
+          "tokens": 224,
+          "summary": "玩家知道规则，图案也不该被常驻提示打乱。长时间盘面和托盘都没有抬起的珠时，用静止蓝环点出 1 到 3 颗不同颜色的珠，点",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 39,
+          "tokens": 303,
+          "summary": "新增纯函数 games/beads/src/systems/idle-hint.ts：过阈值时选定 1–3 组，之后只跟",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 128,
+          "tokens": 1931,
+          "summary": "数值落 games/beads/src/config/tuning/motion.ts，不写入 systems-inde",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§3.1 挑选（只在越过阈值的那一帧调用一次）",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 84,
+          "tokens": 639,
+          "summary": "",
+          "keywords": [
+            "挑选",
+            "只在越过阈值",
+            "的那一帧调用",
+            "一次"
+          ]
+        },
+        {
+          "anchor": "§3.2 时钟",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 94,
+          "tokens": 231,
+          "summary": "持有者是 BeadsGame，不在视图。",
+          "keywords": [
+            "BeadsGame",
+            "时钟"
+          ]
+        },
+        {
+          "anchor": "§3.3 点击后",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 102,
+          "tokens": 164,
+          "summary": "只认落在盘面格或托盘上的点击。点全景、点箭头、点顶栏、点道具、点暂停、平移，都不结束这轮。",
+          "keywords": [
+            "点击后"
+          ]
+        },
+        {
+          "anchor": "§3.4 快照",
+          "level": 3,
+          "startLine": 103,
+          "endLine": 113,
+          "tokens": 119,
+          "summary": "BeadsSnapshot / createPlayShard() 预分配长度 3 的数组，逐帧只写数字：",
+          "keywords": [
+            "BeadsSnapshot",
+            "createPlayShard",
+            "快照"
+          ]
+        },
+        {
+          "anchor": "§3.5 绘制",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 122,
+          "tokens": 358,
+          "summary": "带内的盘面珠或托盘珠：drawStateRing(..., palette.hintBlue, IDLE_HINT_AL",
+          "keywords": [
+            "drawStateRing",
+            "palette",
+            "hintBlue",
+            "IDLE_HINT_AL",
+            "绘制"
+          ]
+        },
+        {
+          "anchor": "§3.6 箭头",
+          "level": 3,
+          "startLine": 123,
+          "endLine": 128,
+          "tokens": 163,
+          "summary": "_refreshOffscreenArrow 现有早退「没有选中且不是终局少量错位珠则直接隐藏」改为：若闲置组已锁存、每",
+          "keywords": [
+            "refreshOffscreenArrow",
+            "箭头"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 129,
+          "endLine": 166,
+          "tokens": 561,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 135,
+          "tokens": 21,
+          "summary": "games/beads/src/systems/idle-hint.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "idle",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 136,
+          "endLine": 158,
+          "tokens": 412,
+          "summary": "games/beads/src/config/tuning/motion.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 159,
+          "endLine": 166,
+          "tokens": 110,
+          "summary": "⛔ .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 167,
+          "endLine": 177,
+          "tokens": 175,
+          "summary": "❌ 抬起后该色没有洞时，点亮托盘空槽",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 178,
+          "endLine": 219,
+          "tokens": 789,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 10 秒后点出珠，点中后下一轮仍是 10 秒",
+          "level": 3,
+          "startLine": 180,
+          "endLine": 184,
+          "tokens": 89,
+          "summary": "WHEN 对局中连续 10 秒没有选中，且至少有一种可提示的颜色",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "秒后点出珠",
+            "点中后下一轮",
+            "仍是"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 点了但没选中",
+          "level": 3,
+          "startLine": 185,
+          "endLine": 189,
+          "tokens": 69,
+          "summary": "WHEN 环已出现，点击落在盘面或托盘，且点击结束后仍然没有选中",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "点了但没选中"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 自己选了别的珠",
+          "level": 3,
+          "startLine": 190,
+          "endLine": 194,
+          "tokens": 57,
+          "summary": "WHEN 环已出现，玩家点中一颗没被点亮的错位珠或托盘珠",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "自己选了别的"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 看图不算结束",
+          "level": 3,
+          "startLine": 195,
+          "endLine": 199,
+          "tokens": 73,
+          "summary": "WHEN 环已出现，玩家平移、点全景或点箭头",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "看图不算结束"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 离开对局与冻结",
+          "level": 3,
+          "startLine": 200,
+          "endLine": 204,
+          "tokens": 80,
+          "summary": "WHEN 累加途中暂停、打开面板、换关；或途中发生飞行、扫光、烫熨、首关引导",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "离开对局与冻"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 托盘已满、没有可提示的珠、色号越界",
+          "level": 3,
+          "startLine": 205,
+          "endLine": 209,
+          "tokens": 77,
+          "summary": "WHEN 托盘没有空槽，且没有「托盘可放」或「可直接填」的颜色；或盘上只剩就位珠和锁格；或色号大于 30",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "托盘已满",
+            "没有可提示的",
+            "色号越界"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 旧提示收掉，直填行为还在",
+          "level": 3,
+          "startLine": 210,
+          "endLine": 214,
+          "tokens": 142,
+          "summary": "WHEN 没有选中时点可填空格；首关引导步；已选中且同色空槽正在呼吸时发生直填闪烁；托盘未满时静置",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "旧提示收掉",
+            "直填行为还在"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 全部在带外",
+          "level": 3,
+          "startLine": 215,
+          "endLine": 219,
+          "tokens": 98,
+          "summary": "WHEN 锁定的每一组代表珠格心都在 PUZZLE_BAND 外，且倍率高于适配倍率加 PANORAMA_SHOW_DE",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "PUZZLE_BAND",
+            "PANORAMA_SHOW_DE",
+            "全部在带外"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-idle-hint/tasks.md",
+      "tokens": 2204,
+      "lines": 75,
+      "sha256": "7c75685e7d65f2e85066b0f1fa450b121a482e0f05cc09dfaaee2fea32ff7359",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 闲置选珠提示",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 76,
+          "tokens": 2196,
+          "summary": "关联 Spec：production/specs/beads-idle-hint/spec.md ｜ Task ID：W",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "idle"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 310,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 61,
+          "tokens": 1709,
+          "summary": "[ ] Task 1: 挑选函数与时长常量",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 67,
+          "tokens": 25,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 76,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

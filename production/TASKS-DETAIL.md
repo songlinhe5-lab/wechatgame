@@ -15034,3 +15034,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **教训命中**：K-110、K-117。
 
 **暂不施工。** 执行端按 `tasks.md` 文首指令开工。
+
+## WXG-T-1173
+
+**长时间不选中才点出至多三色静止蓝环** · 负责：主理人(Cursor)·规划轨 · 状态：🔄 **规划就绪**
+
+玩家知道规则。盘面和托盘都没有抬起的珠、连续 10 秒后，用静止蓝环点出至多 3 种颜色的一颗珠。点中任一颗后下一轮仍是 10 秒；点了盘面或托盘却没选中，下一轮等 20 秒并换颜色。平移、全景和箭头不结束这轮。
+
+**契约**：时长只进 `tuning/motion.ts`（`IDLE_HINT_DELAY_MS=10000`、`IDLE_HINT_REPEAT_MS=20000`、`IDLE_HINT_MAX_COLORS=3`、`IDLE_HINT_ALPHA=0.85`），不进 `systems-index` §3。环用 `palette.hintBlue`，不呼吸、不抬起、不压暗、不进录像。同时删「先选一颗珠子」、点击外扩波纹，以及同色空槽呼吸上再叠的蓝环。托盘小亮点只在满槽告警进度大于 0 时画。没有选中时，仅当这轮锁定的珠全部不在盘面带内且已经放大，才补现有箭头。
+
+**交接包**：`production/specs/beads-idle-hint/{spec,tasks,checklist}.md`；Base Commit `b499ca51557b811e1ea58460bd4897fb517c0fb5`（规划时工作树停在 `64b9d700`，提交前远端已落入 Focus Dim 实现，盲审从这一笔起算）。
+
+**白名单**：新增 `systems/idle-hint.ts` 与 `tests/idle-hint.test.ts`；改 `motion.ts`、`state.ts`、`snapshot-shards.ts`、`beads-game.ts`、`snapshot-projection.ts`、`board-tap-router.ts`、`board-camera-controller.ts`、`play-page.ts`，以及 `ux-spec.md`（只划「示意环」）、`input-control.md`（只注 2C 不再叠蓝环）。既有测试改断言、不删例：`onboarding`、`feedback-vfx`、`selection-anchor`、`board-wrong-fx`、`play-page`、`ux03-render-baseline`、`flow-audit-regressions`。金样仅当删除波纹使某帧变化时用官方脚本重抓。⛔ 不碰 `systems-index.md`、`.scene/.prefab/.meta`、framework、breakout。不暂存已有的 `package.json` 与 `beads-focus-dim-multiply/spec.md`。
+
+**教训命中**：K-012、K-046、K-052、K-053、K-055。
+
+**暂不施工。** 执行端按 `tasks.md` 文首指令开工。Focus Dim（WXG-T-1172）已在 `b499ca51` 落地，本单叠在其上改 `play-page.ts` 与 `motion.ts`，不要回滚乘暗。
