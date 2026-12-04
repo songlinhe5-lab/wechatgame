@@ -1,6 +1,6 @@
 # 音频事件表（Audio Event Table）· beads
 
-- 项目：`games/beads`（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判据主体归位（冲突 C1）/ §1 时长列分流（冲突 C3，新增 §1.1）：WXG-T-103（2026-09-15）；WXG-T-1165（2026-12-04）：§1 +`sfx_iron_steam`/`sfx_color_complete` 两行、`sfx_clear` 触发源改 `onIronDing` 独占、计数 20→22、§3.1/§3.2 两新 clip 分档、§4 A05-16/24/25 同步；WXG-T-1171（2026-12-04 · AV-05）：§1 `sfx_dissolve` 随解环器退出播放（行保留）、`sfx_combo_t1/t2/t3` 触发源加「仅 sprint」、`sfx_combo_break` 触发源改「仅冲刺 timeout」、`sfx_panel_in/out` 退出播放（行全保留，K-053），§3.1 `powerup:used` 帧核算随迁；**计数 22 不变**
+- 项目：`games/beads`（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判据主体归位（冲突 C1）/ §1 时长列分流（冲突 C3，新增 §1.1）：WXG-T-103（2026-09-15）；WXG-T-1165（2026-12-04）：§1 +`sfx_iron_steam`/`sfx_color_complete` 两行、`sfx_clear` 触发源改 `onIronDing` 独占、计数 20→22、§3.1/§3.2 两新 clip 分档、§4 A05-16/24/25 同步；WXG-T-1171（2026-12-04 · AV-05）：§1 `sfx_dissolve` 随解环器退出播放（行保留）、`sfx_combo_t1/t2/t3` 触发源加「仅 sprint」、`sfx_combo_break` 触发源改「仅冲刺 timeout」、`sfx_panel_in/out` 退出播放（行全保留，K-053），§3.1 `powerup:used` 帧核算随迁；**计数 22 不变**；收口把 §2 行 6–9/15、§3.1 过关帧、§4 A05-07/08/10/18 与 Q-A05-1/3 的旧播放句划线，改与现网一致
 - 方法论：`my-skills/wxgame-audio-spec/SKILL.md` §2（**框架版**：未定数值一律 `[TODO]`，不产伪数值）
 - 配套：`audio-spec.md`（方向/混音/BGM/实现/验证矩阵）；本篇 = 事件表 + 逐事件验收判据
 - **权威来源纪律**：每一行都必须追溯到 `ux/ux-spec.md` **§5 动效毫秒表**的一行或 `gdd/systems-index.md` **§4 事件总线**的一个事件。**§5 未列的音效一律不发明**（见 §5 未纳入清单）。
@@ -87,14 +87,14 @@
 | 3 | 放错拒绝 | `sfx_reject` | 1:1；限流 ≥0.5s（§3.2） |
 | 4 | 消除（道具） | `sfx_dissolve` | 与行 5 同源同帧分层（[WXG-T-1171] 起 `powerup:used` 只播行 5，本 clip 零现役触发源） |
 | 5 | 道具生效 | `sfx_powerup` | 与行 4 同源同帧分层 |
-| 6/7/8 | 连击 ×2/×3/×5 | `sfx_combo_t1/t2/t3` | 按 `combo:up.tier` 三档分流 |
-| 9 | 连击断连 | `sfx_combo_break` | `reason` 两值不区分音色（§5 只一行） |
+| 6/7/8 | 连击 ×2/×3/×5 | `sfx_combo_t1/t2/t3` | ~~按 `combo:up.tier` 三档分流~~ [WXG-T-1171] 仅 sprint 按 tier 分流；普通关零 clip |
+| 9 | 连击断连 | `sfx_combo_break` | ~~`reason` 两值不区分音色（§5 只一行）~~ [WXG-T-1171] `wrong` 任意模式静默；普通关 `timeout` 静默；仅冲刺 `timeout` 播下行单音 |
 | 10 | 倒计时告急 | `sfx_urgent_beat` | 心跳周期 = `TIMER_TICK`(1.0s) = §5 脉冲 1000ms，**同周期同相** |
 | 11 | 满槽告警 | `sfx_tray_full` | 音 1 次 / 视觉 500ms 循环（§5 原文即如此，非我拆分） |
 | 12 | stage 切换 | `sfx_stage` | 250+250 双段（出+入） |
 | 13 | 过关庆祝 | `sfx_clear` | 1:1 |
 | 14 | 结算星入场 | `sfx_star` | 已实现，逐颗 150ms |
-| 15 | 面板入 / 出 | `sfx_panel_in` + `sfx_panel_out` | 一行两态 ⇒ 两 clip（200 / 150 时长不同，单 clip 无法承载） |
+| 15 | 面板入 / 出 | `sfx_panel_in` + `sfx_panel_out` | ~~一行两态 ⇒ 两 clip（200 / 150 时长不同，单 clip 无法承载）~~ [WXG-T-1171] 两 clip 保留不删，**退出播放** |
 | 16 | 续时成功 | `sfx_revive_ok` | 1:1 |
 | 17 | 续时未看完 | `sfx_reject`（复用） | §5 描述与行 3 逐字相同 |
 | — | **结算彩带**（WXG-T-128 新增） | **无 clip** | §5 音效列即写「无」（纯装饰、不属关键反馈 ⇒ 双通道红线不适用；判例 = BD-16 无效落点轻提示）⇒ **有意不做**，归 §5 未纳入清单 |
@@ -131,7 +131,7 @@
 | **P1**（核心手感） | `sfx_place`、`sfx_combo_t1/t2/t3`、`sfx_powerup`、`sfx_dissolve`、`sfx_revive_ok`、`sfx_iron_steam`、`sfx_color_complete`（WXG-T-1165） | 仅被 P0 挤占 | 落座=「解压」支柱主载体；连击三档=冲刺节奏骨架；热烫「嘶——」=过关仪式感听觉主轴（同帧有扫光视觉，双通道成立）；单色齐备和弦=归位正反馈顶点 |
 | **P2**（打磨，可让步） | `sfx_select`、`sfx_star`、`sfx_panel_in/out`、`sfx_ui_tap`、`sfx_tray_full`、`sfx_stage`、`sfx_combo_break` | **是** | 均有独立视觉通道，缺一帧不损可玩性 |
 
-**同帧最坏情形核算**（据 §1 触发源穷举）：`powerup:used` 帧 = `sfx_ui_tap`+`sfx_powerup` = 2（[WXG-T-1171 · AV-05] `sfx_dissolve` 退出播放，原三条并存口径作废）；冲刺 stage 完成帧 = `sfx_stage`+`sfx_clear`+`sfx_place`+`sfx_combo_t*` = 4；过关帧 = `sfx_clear`+`sfx_panel_in`+`sfx_star` = 3；告急期落座帧 = `sfx_urgent_beat`+`sfx_place`+`sfx_select`+`sfx_combo_t1` = 4。**均 ≤6** ⇒ MVP 不依赖抢占即可无损；`maxPerFrame=6` 作为**回归护栏**冻结（拟增常量，见 `audio-spec.md` §7.2）。
+**同帧最坏情形核算**（据 §1 触发源穷举）：`powerup:used` 帧 = `sfx_ui_tap`+`sfx_powerup` = 2（[WXG-T-1171 · AV-05] `sfx_dissolve` 退出播放，原三条并存口径作废）；冲刺 stage 完成帧 = `sfx_stage`+`sfx_clear`+`sfx_place`+`sfx_combo_t*` = 4；过关帧 = ~~`sfx_clear`+`sfx_panel_in`+`sfx_star` = 3~~ `sfx_clear`+`sfx_star` = 2（[WXG-T-1171] `sfx_panel_in` 退出播放）；告急期落座帧 = `sfx_urgent_beat`+`sfx_place`+`sfx_select`+`sfx_combo_t1` = 4。**均 ≤6** ⇒ MVP 不依赖抢占即可无损；`maxPerFrame=6` 作为**回归护栏**冻结（拟增常量，见 `audio-spec.md` §7.2）。
 
 ### 3.2 限流（`AudioPlayOptions.minInterval`，单位 s）
 
@@ -163,11 +163,11 @@
 | A05-04 | `sfx_select` | `tray:selected` 帧内入队 `sfx_select`，时长 ≤100 ms；同帧托盘珠呈上移 4px 态 | `[N]`（入队/同帧）·`[B]`（时长） |
 | A05-05 | `sfx_reject` | `bead:rejected` 帧内入队；**连续 10 次拒绝注入（间隔 0.1s）后 `played` 中 `sfx_reject` 计数 ≤ 该窗口秒数 ×2**（≤2 次/秒红线） | `[N]` |
 | A05-06 | `sfx_reject` | `minInterval === 0.5`（限流表 §3.2），非全局 0.05 | `[N]` |
-| A05-07 | `sfx_dissolve` + `sfx_powerup` | 一次 `powerup:used` ⇒ 同帧**两条**均入队且均派发（同帧分层不被去重吞掉：两者 id 不同）；`affectedSlots` 为空时**零发声**（powerups §4「无效果反馈＝零噪声」） | `[N]` |
-| A05-08 | `sfx_combo_t1/t2/t3` | `combo:up.tier` = 1/2/3 分别且仅派发 `t1/t2/t3`（三档不串音）；`tier=0`/未升档帧**零发声** | `[N]` |
+| A05-07 | `sfx_dissolve` + `sfx_powerup` | ~~一次 `powerup:used` ⇒ 同帧**两条**均入队且均派发（同帧分层不被去重吞掉：两者 id 不同）；`affectedSlots` 为空时**零发声**（powerups §4「无效果反馈＝零噪声」）~~ **[WXG-T-1171 · AV-05 改判]** `affectedCells` 非空 ⇒ 只入队并派发 `sfx_powerup`（`sfx_dissolve` 退出播放，clip 保留不删）；`affectedCells` 缺失或空 ⇒ **零发声** | `[N]` |
+| A05-08 | `sfx_combo_t1/t2/t3` | ~~`combo:up.tier` = 1/2/3 分别且仅派发 `t1/t2/t3`（三档不串音）；`tier=0`/未升档帧**零发声**~~ **[WXG-T-1171 · AV-05 改判]** 普通关 tier 1/2/3 **零连击 clip**（升调只走落座音高）；冲刺模式 tier 1/2/3 仍分别且仅派发 `t1/t2/t3`；任意模式 `tier=0` **零发声** | `[N]` |
 | A05-09 | `sfx_combo_t2`（`combo:up.tier=2`，×3） | 时长 = 150 ms（§1 形式 `N`）；且与**伪震屏**同帧起始——同一 `tick(1/60)` 内派发 `sfx_combo_t2`，且该 tick 的 render model `comboVfxKind === 'pseudoShake'` 且 `comboVfxProgress` 处起始侧（`tier=1`/`tier=3` 帧必须为 `particles`/`burst`，不得串档）。**主体归属真源**：§3.10「伪震屏：连击 Lv2（×3）特效，150ms」+ §5 行 7。**诚实边界**：`game/state.ts:172` 自陈「Lv2 整屏 scale 需全局变换通道，当前渲染管线没有」⇒ 本判据只断言 **kind 与同帧**，`scale 1.00→1.015→1.00` 的**画面呈现**另归 `[C]`/`[B]` 视觉取证（属 GAP-04 渲染缺口，不在本条判 FAIL） | `[N]`（同帧·kind）·`[B]`（时长） |
 | A05-09b | `sfx_combo_t3`（`combo:up.tier=3`，×5） | 时长 = 350 ms（§1 形式 `N`）；且与**同档视觉**（边缘径向光 + 珠面波浪，§5 行 8 ⇒ `comboVfxKind === 'burst'`）同帧起始。**本条 = 拆分前 A05-09 的 t3 时长半边换了正确视觉主体**，伪震屏不再挂本条 | `[N]`（同帧·kind）·`[B]`（时长） |
-| A05-10 | `sfx_combo_break` | **[WXG-T-1166 · TODO-AV-03 改判]** 普通模式 `reason='timeout'` 在派发层**静默**（零 `sfx_combo_break`、零 `heavy` 震动；总线 `combo:break` 事件照常广播，`place-combo.test.ts` 契约零改动）；普通模式 `reason='wrong'` 与冲刺模式两种 `reason` 均照常派发同一 clip 各 1 次；`reason='wrong'` 时**同帧另有** `sfx_reject`（两者并存不互斥，红线优先） | `[N]` |
+| A05-10 | `sfx_combo_break` | **[WXG-T-1166 · TODO-AV-03]** 普通模式 `reason='timeout'` 在派发层**静默**（零 `sfx_combo_break`、零 `heavy` 震动；总线 `combo:break` 事件照常广播，`place-combo.test.ts` 契约零改动）。~~普通模式 `reason='wrong'` 与冲刺模式两种 `reason` 均照常派发同一 clip 各 1 次；`reason='wrong'` 时**同帧另有** `sfx_reject`（两者并存不互斥，红线优先）~~ **[WXG-T-1171 · AV-05 改判]** `reason='wrong'` 任意模式零 `sfx_combo_break`，同帧仍有 `sfx_reject`，`heavy` 震动照常（含普通关 wrong）；冲刺 `reason='timeout'` 仍派发 `sfx_combo_break` | `[N]` |
 | A05-11 | `sfx_urgent_beat` | `remaining` 下穿 `TIMER_URGENT_T` 的那一帧派发**首拍**（由 `timer:urgent` 边沿驱动）；其后**每个** `timer:tick`（`remaining ≤ TIMER_URGENT_T`）各派发 1 拍，相邻两拍间隔 = 1.0 ±0.05 s ⇒ 与 1000ms α 脉冲同周期同相 | `[N]` |
 | A05-12 | `sfx_urgent_beat` | 解除条件：`remaining` 回到阈值以上（stage 加时 / 续时）后**停止**心跳；PAUSED 期间零拍（计时冻结 ⇒ 无 tick） | `[N]` |
 | A05-13 | `sfx_urgent_beat` | 听觉闪烁红线：拍频 ≤3 Hz（实为 1 Hz），与 §3.8 视觉闪烁红线同源同界 | `[N]`（周期断言）·`[P]`（主观不致疲劳） |
@@ -175,7 +175,7 @@
 | A05-15 | `sfx_stage` | `sprint:stage` 帧内派发；250+250 双段结构（出段+入段）与旧图淡出/新图淡入分段对齐 | `[N]`（派发）·`[B]`（双段） |
 | A05-16 | `sfx_clear` | **[WXG-T-1165 去重改判]** `level:cleared` 帧**零发声零震动**（`hapticKindFor('level:cleared') === undefined`，0ms 抢跑映射已撤）；`sfx_clear` + `haptic('success')` 由 `FeedbackFx.onIronDing`（烫熨段 2 终 1050ms / D1 400ms / 快进落点）**独占各恰 1 次**；时长 ≤800 ms；与段 3 轻抬定型同段起始（逐列弹跳旧契约已随 WXG-T-1164 退役） | `[N]`+`[B]` |
 | A05-17 | `sfx_star` | 结算面板每颗新入场星各派发 1 次（3★ 局恰 3 次，不重播）；通关画面每关行入场各 1 次 | `[N]`（现状已可测） |
-| A05-18 | `sfx_panel_in`/`sfx_panel_out` | 面板入场动效首帧派发 `in`（≤200 ms）、出场首帧派发 `out`（≤150 ms）；四个面板态（PAUSED/LEVEL_CLEAR/GAME_OVER/FINISH）均覆盖；遮罩拦截点击（面板外）**零发声** | `[N]` |
+| A05-18 | `sfx_panel_in`/`sfx_panel_out` | ~~面板入场动效首帧派发 `in`（≤200 ms）、出场首帧派发 `out`（≤150 ms）；四个面板态（PAUSED/LEVEL_CLEAR/GAME_OVER/FINISH）均覆盖；遮罩拦截点击（面板外）**零发声**~~ **[WXG-T-1171 · AV-05 改判]** 暂停 / 失败 / 通关画面 / 结算面板（自然开门与快进开门）以及从这些面板回到 playing，均**零** `sfx_panel_in` / `sfx_panel_out`（clip 保留不删）；遮罩拦截点击仍零发声 | `[N]` |
 | A05-19 | `sfx_revive_ok` | `onRewarded` 使 `remaining += REVIVE_BONUS_SEC` 的帧内派发；反馈总时长 ≤400 ms 红线；**未看完/中途关 ⇒ 零 `sfx_revive_ok`**（零加时零奖励音） | `[N]` |
 | A05-20 | `sfx_reject`（续时未看完） | 未看完路径派发 `sfx_reject` 且受同一 0.5s 限流（连点主钮不产生 >2 次/秒） | `[N]` |
 | A05-21 | `bgm_main` | BOOT 完成即入队 `{loop:true}` 恰 1 次；`bgmMuted=true` ⇒ `stop('bgm_main')` 且此后零重入队；`false` ⇒ 重新入队（现状已断言，`pause-settings.test.ts` L286-318） | `[N]`（已绿）·`[B]`（无缝循环） |
@@ -205,9 +205,9 @@
 
 | # | 问题 | 我的推荐 |
 |---|---|---|
-| Q-A05-1 | `sfx_ui_tap`（已落码，7 处按钮调用）在 §5 **无对应行**；而 §5「面板入/出＝抽屉音」现状**无接线**（代码注释自称 `sfx_ui_tap` 即抽屉音，属语义错位） | **推荐**：`sfx_panel_in/out` 按 §5 新增挂面板入/出；`sfx_ui_tap` 保留为「面板按钮通用轻点音」并**回写 ux-spec §5 增一行**（按钮点击｜按钮态视觉｜轻点音｜`[TODO]` ms）。理由：按钮音有真实反馈价值且已实现，删掉是倒退；但必须让 §5 与实现闭合，否则 T-084 无法判定谁对 |
+| Q-A05-1 | `sfx_ui_tap`（已落码，7 处按钮调用）在 §5 **无对应行**；~~而 §5「面板入/出＝抽屉音」现状**无接线**（代码注释自称 `sfx_ui_tap` 即抽屉音，属语义错位）~~ | **推荐**：~~`sfx_panel_in/out` 按 §5 新增挂面板入/出；~~ [WXG-T-1171] 面板抽屉音已退出播放，**不得**按本旧推荐把 `sfx_panel_in/out` 接回去。`sfx_ui_tap` 保留为「面板按钮通用轻点音」（§5 增行仍待裁） |
 | Q-A05-2 | 「续时未看完」复用 `sfx_reject` 是否可接受（两行 §5 描述逐字相同，但语义场景不同） | **推荐复用**：省 1 个 clip、省预算、听觉语义一致（温和否定）；若 Playtest 反馈「续时失败像放错珠」造成误解，再拆独立 clip（走 §6 变更） |
-| Q-A05-3 | `reason='wrong'` 断连时 `sfx_reject` + `sfx_combo_break` 同帧并存是否糊 | **推荐先并存**（双通道红线优先，不擅自抑制 §5 明列的音效）；`[B]`/`[P]` 听感验证若判定糊，回退方案 = 抑制 `sfx_combo_break`（需回写本篇 + 经主理人） |
+| Q-A05-3 | `reason='wrong'` 断连时 `sfx_reject` + `sfx_combo_break` 同帧并存是否糊 | ~~**推荐先并存**（双通道红线优先，不擅自抑制 §5 明列的音效）；`[B]`/`[P]` 听感验证若判定糊，回退方案 = 抑制 `sfx_combo_break`（需回写本篇 + 经主理人）~~ **[WXG-T-1171 已采回退]** `wrong` 任意模式不再播 `sfx_combo_break`，同帧只留 `sfx_reject`；冲刺 `timeout` 的下行单音保留。不得按划线句把断连音加回去 |
 | Q-A05-4 | 满槽告警「轻提示音 1 次」的「1 次」口径：每次 `tray:full` 各 1 次（本篇采纳） vs 整个满槽持续期只 1 次 | **推荐每次各 1 次**（事件天然 ≥2s 间隔，不构成噪声）；若 UX 本意是「持续期 1 次」，需 ux-spec §5 补注（不是我改） |
 
 **WXG-T-128 预约项（用户已裁定 2026-09-16；Q-A05-5 已随 WXG-T-152 原子批闭环 2026-09-17）**
