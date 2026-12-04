@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "995119330acdb9fa8a7a8851097e3c1908127badf9e6bccfec94dc1b701fde5f",
+      "sha256": "6a949ab6d3d2e4f68b3ee49bef354d87588f098c9954f33b5e2a9f74c0315d5b",
       "tier": "normal",
       "sections": [
         {
@@ -433,7 +433,7 @@
           "startLine": 1,
           "endLine": 146,
           "tokens": 4425,
-          "summary": "生成：2026-12-04 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-05 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 496132 15020 normal",
+          "summary": "1 production/TASKS-DETAIL.md 496513 15036 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "95a335a4d27a75167a6538c45b5e37c2b970d980d18136022d398acfa4a7e097",
+      "sha256": "9a4c497bd81a8662dd2eaca486b722b868478706f425afc6e34b0ce0c1cdcf51",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 471 行 / 145804 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 472 行 / 146001 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+472 · §待排（backlog，无号，立项时领取…=442+31",
+          "summary": "§WXG 任务台账（SSOT）=1+473 · §待排（backlog，无号，立项时领取…=443+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15020 行 / 496132 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15036 行 / 496513 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15021 · §WXG-T-1160=14689+30 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15037 · §WXG-T-1161=14719+26 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81009,17 +81009,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 496132,
-      "lines": 15020,
-      "sha256": "406ee0a3b701f034f41e2e7dc66198db7f2041d35329ec0ae428b4b293ce9b7b",
+      "tokens": 496513,
+      "lines": 15036,
+      "sha256": "282cbf9212b2d6aeded468da901dd4be39f9a2b7c7c705fb11edaa2b14a5ba3b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15021,
-          "tokens": 496115,
+          "endLine": 15037,
+          "tokens": 496496,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100572,22 +100572,36 @@
             "TODO",
             "Cursor"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1172",
+          "level": 2,
+          "startLine": 15022,
+          "endLine": 15037,
+          "tokens": 378,
+          "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 · 状态：🔄 规划就绪",
+          "keywords": [
+            "WXG",
+            "Focus",
+            "Dim",
+            "Cursor"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 145804,
-      "lines": 471,
-      "sha256": "f45fc94807498e7d0d770e6b55c0f44d17e24bf9f73807cc730906ad44f0e860",
+      "tokens": 146001,
+      "lines": 472,
+      "sha256": "5624c7ceaff3b0ef34c65c44912b7d647e459a881b0da19c5b459e3ab9a130ff",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 472,
-          "tokens": 145795,
+          "endLine": 473,
+          "tokens": 145992,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100600,8 +100614,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 442,
-          "endLine": 472,
+          "startLine": 443,
+          "endLine": 473,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -125113,6 +125127,431 @@
           "startLine": 83,
           "endLine": 86,
           "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-focus-dim-multiply/checklist.md",
+      "tokens": 653,
+      "lines": 36,
+      "sha256": "1db92f2bda097eddfbc0e89a2c2dd4abdbc69bc7ad34a876b28f0a59718d9675",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Focus Dim 改乘暗、不透格底",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 37,
+          "tokens": 639,
+          "summary": "关联：production/specs/beads-focus-dim-multiply/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "Focus",
+            "Dim",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 118,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带 package.json 与 5",
+          "keywords": [
+            "§4",
+            "spec",
+            "package",
+            "json",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 106,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta / tint-mask.effect",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "tint",
+            "mask",
+            "effect"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 145,
+          "summary": "[ ] 框架测试覆盖满档缓存命中、RGB 乘后 A 不动、与「先乘基色再合成」不等",
+          "keywords": [
+            "RGB",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 60,
+          "summary": "[ ] pnpm run framework:sync 已跑，framework:sync:check 通过；镜像未手改",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 盲审记录",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 37,
+          "tokens": 19,
+          "summary": "由 wxgame-handoff-review 填写。规划阶段留空。",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "盲审记录"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-focus-dim-multiply/spec.md",
+      "tokens": 2478,
+      "lines": 135,
+      "sha256": "d195a874396ee49325fadcb458dbe30bb7735b4ec41c8247b22446fc107a81a7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Focus Dim 改乘暗、不透格底",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 136,
+          "tokens": 2467,
+          "summary": "Feature: beads-focus-dim-multiply",
+          "keywords": [
+            "Focus",
+            "Dim",
+            "Feature",
+            "beads",
+            "focus",
+            "dim"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 17,
+          "tokens": 110,
+          "summary": "选中后非目标珠与非目标底图把整张贴图透明度收到 1 − 0.26。透明度会把该格目标色从珠面透出来，炭黑亮面被抬成中灰，",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 139,
+          "summary": "命令：退让不再写 blit.alpha。非目标 tint blit 在 fx 上带斜坡量 dim 与满档 dimStop",
+          "keywords": [
+            "What",
+            "Changes",
+            "blit",
+            "alpha",
+            "tint",
+            "dim"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 69,
+          "tokens": 784,
+          "summary": "数值：FOCUS_DIM_MIX = 0.26，FOCUS_DIM_MS = 120，来源 tuning/motion.",
+          "keywords": [
+            "FOCUS_DIM_MIX",
+            "FOCUS_DIM_MS",
+            "tuning",
+            "motion",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 99,
+          "tokens": 578,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 75,
+          "tokens": 2,
+          "summary": "无",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 92,
+          "tokens": 390,
+          "summary": "packages/framework/src/core/bake/tint-composite.ts",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "core",
+            "bake",
+            "tint"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 99,
+          "tokens": 168,
+          "summary": "⛔ .scene / .prefab / .meta，含 games/beads/cocos/assets/effect",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "cocos"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 109,
+          "tokens": 154,
+          "summary": "❌ 改 FOCUS_DIM_MIX / FOCUS_DIM_MS，或把它们写进 §3",
+          "keywords": [
+            "§3",
+            "Out",
+            "Scope",
+            "FOCUS_DIM_MIX",
+            "FOCUS_DIM_MS",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 110,
+          "endLine": 136,
+          "tokens": 440,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 选中满档",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 116,
+          "tokens": 87,
+          "summary": "WHEN tint 臂开、focusDimProgress = 1、存在选中色",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "tint",
+            "focusDimProgress",
+            "选中满档"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 斜坡中段与未选中",
+          "level": 3,
+          "startLine": 117,
+          "endLine": 121,
+          "tokens": 82,
+          "summary": "WHEN 斜坡约 60ms 再采一帧；以及没有任何选中的默认帧",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "斜坡中段与未",
+            "选中"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 浏览器满档缓存与像素",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 126,
+          "tokens": 104,
+          "summary": "WHEN 同一 mask、同一 base、同一 dimStop，先后用两个不同的 dim（都 > 0）解析",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "mask",
+            "base",
+            "dimStop",
+            "dim"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 真机池位不串味",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 131,
+          "tokens": 76,
+          "summary": "WHEN 一个池位先画带 dim 的 blit，下一帧画不带 dim 但带 alpha 的其他 blit",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "dim",
+            "blit",
+            "alpha",
+            "真机池位不串"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 矢量臂与飞行珠",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 136,
+          "tokens": 37,
+          "summary": "WHEN tint 运行时未注入，或飞行珠",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "tint",
+            "矢量臂与飞行"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-focus-dim-multiply/tasks.md",
+      "tokens": 1505,
+      "lines": 65,
+      "sha256": "04f5a9da37a293e73671b9af19ddbbd591b52a20ab9b910153a52bea7b6d6233",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Focus Dim 改乘暗、不透格底",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 66,
+          "tokens": 1492,
+          "summary": "关联 Spec：production/specs/beads-focus-dim-multiply/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "Focus",
+            "Dim",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 274,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 50,
+          "tokens": 1033,
+          "summary": "[ ] Task 1: 框架侧乘暗公式与 fx 键",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 57,
+          "tokens": 32,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 66,
+          "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

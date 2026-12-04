@@ -15018,3 +15018,19 @@ tick 18.1  引 3.5  空 16.4 ms
 - **门禁**：定向 `effects-dispatch` / `audio-dispatch` / `audio-cadence` / `iron-finale` **100/100**；提权复跑 `pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（珠子测试 2225 通过 / 7 条跳过，跳过项在皮肤、关卡、色板，不在本单）。沙盒内 Cocos 目录 `EPERM` 曾假红 5 项，提权复跑后不计。
 - **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1171` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`；无变化故未改写知识库文件）。
 - **隔离**：未纳入 `games/beads/package.json` 版本号，也未纳入 5 个未跟踪 `.meta`。
+
+## WXG-T-1172
+
+**Focus Dim 非目标改乘暗、不透格底** · 负责：主理人(Cursor)·规划轨 · 状态：🔄 **规划就绪**
+
+选中后非目标珠和底图用透明度退让，格底色从珠面透出，炭黑会被看成中灰。本单改为合成之后乘暗，形状透明度不动。
+
+**契约**：`FOCUS_DIM_MIX` 仍是 0.26，`FOCUS_DIM_MS` 仍是 120。命令改带 `fx.dim`（斜坡）和 `fx.dimStop`（满档），不再写 `blit.alpha`。真机图集不增加格，斜坡用池位 `Sprite.color`。浏览器按 `dimStop` 只烘一张满档，斜坡中间帧也贴这张。未选中帧不带这些键。
+
+**交接包**：`production/specs/beads-focus-dim-multiply/{spec,tasks,checklist}.md`；Base Commit `b6fffd3c29e2e5f55416775311f67b079f2f670c`。
+
+**白名单**：`tint-composite.ts`、`tint-blit-resolver.ts`、`canvas2d-renderer-tint.test.ts`、`bead-render.ts`、`play-page.ts`（只注释）、`tuning/motion.ts`（只注释）、`beads-blit-carrier.ts`、两份珠测试、`framework:sync` 镜像。⛔ 不碰 `tint-mask.effect`、`.scene/.prefab/.meta`、`systems-index.md`、`contracts/**`。不暂存已有的 `package.json` 与 5 个未跟踪 `.meta`。
+
+**教训命中**：K-110、K-117。
+
+**暂不施工。** 执行端按 `tasks.md` 文首指令开工。
