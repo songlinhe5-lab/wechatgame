@@ -86,6 +86,7 @@ alpha    = shape
 - `games/beads/tests/ux03-render-baseline.test.ts`（只改 S1 的 alpha 断言与标题；S5「默认帧无 alpha」保留并加上无 `dim`）
 - `games/beads/cocos/assets/scripts/framework/**` 与 `games/breakout/cocos/assets/scripts/framework/**` 中由 `pnpm run framework:sync` 重写的镜像（禁止手改）
 - `games/beads/cocos/assets/scripts/game/view/bead-render.ts` 与 `play-page.ts`（仅 `framework:sync` 产物）
+- `games/beads/cocos/assets/scripts/game/config/tuning/motion.ts`（仅 `framework:sync` 产物，执行期补列 2026-12-05：本单改了 `FOCUS_DIM_MIX` 注释，sync 必然重写该镜像）
 - `production/specs/beads-focus-dim-multiply/tasks.md`
 - `production/specs/beads-focus-dim-multiply/checklist.md`
 - 预提交钩子改写的 `ctx/BUDGET.md`、`ctx/hot-files.md`、`ctx/index.json` 允许入提交

@@ -601,7 +601,7 @@ export const TRAY_FULL_PULSE_MS = 500;
 
 /** 非目标格暖化退让的过渡时长（ms，与 DEC-2 软切换齐步；抬起斜坡同触发点）。 */
 export const FOCUS_DIM_MS = 120;
-/** 退让满档：向底板暖色混入的比例（计划定稿 26%）。 */
+/** 退让满档：合成结果乘暗的比例（计划定稿 26%；`WXG-T-1172` 起不再向底板暖色混入、格底不透出）。 */
 export const FOCUS_DIM_MIX = 0.26;
 /** 目标 `empty` 空格呼吸环周期（≈0.91Hz）。 */
 export const FOCUS_RING_PERIOD_MS = 1100;

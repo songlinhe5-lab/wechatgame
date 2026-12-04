@@ -125141,17 +125141,17 @@
     },
     {
       "path": "production/specs/beads-focus-dim-multiply/checklist.md",
-      "tokens": 653,
-      "lines": 36,
-      "sha256": "1db92f2bda097eddfbc0e89a2c2dd4abdbc69bc7ad34a876b28f0a59718d9675",
+      "tokens": 701,
+      "lines": 37,
+      "sha256": "b59515e1e2f28c9d41a0572337c8dc957b45a6b0cdd62d077561a8462cca3613",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Focus Dim 改乘暗、不透格底",
           "level": 1,
           "startLine": 1,
-          "endLine": 37,
-          "tokens": 639,
+          "endLine": 38,
+          "tokens": 687,
           "summary": "关联：production/specs/beads-focus-dim-multiply/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -125166,9 +125166,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 9,
-          "tokens": 118,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带 package.json 与 5",
+          "endLine": 10,
+          "tokens": 156,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带 package.json 与 5",
           "keywords": [
             "§4",
             "spec",
@@ -125180,10 +125180,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 15,
+          "startLine": 11,
+          "endLine": 16,
           "tokens": 106,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta / tint-mask.effect",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta / tint-mask.effect",
           "keywords": [
             "scene",
             "prefab",
@@ -125196,10 +125196,10 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 16,
-          "endLine": 24,
-          "tokens": 145,
-          "summary": "[ ] 框架测试覆盖满档缓存命中、RGB 乘后 A 不动、与「先乘基色再合成」不等",
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 154,
+          "summary": "[x] 框架测试覆盖满档缓存命中、RGB 乘后 A 不动、与「先乘基色再合成」不等",
           "keywords": [
             "RGB",
             "测试覆盖与自",
@@ -125209,10 +125209,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
           "level": 2,
-          "startLine": 25,
-          "endLine": 28,
+          "startLine": 26,
+          "endLine": 29,
           "tokens": 60,
-          "summary": "[ ] pnpm run framework:sync 已跑，framework:sync:check 通过；镜像未手改",
+          "summary": "[x] pnpm run framework:sync 已跑，framework:sync:check 通过；镜像未手改",
           "keywords": [
             "pnpm",
             "run",
@@ -125225,8 +125225,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 33,
+          "startLine": 30,
+          "endLine": 34,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -125241,8 +125241,8 @@
         {
           "anchor": "§6 盲审记录",
           "level": 2,
-          "startLine": 34,
-          "endLine": 37,
+          "startLine": 35,
+          "endLine": 38,
           "tokens": 19,
           "summary": "由 wxgame-handoff-review 填写。规划阶段留空。",
           "keywords": [
@@ -125256,17 +125256,17 @@
     },
     {
       "path": "production/specs/beads-focus-dim-multiply/spec.md",
-      "tokens": 2478,
-      "lines": 135,
-      "sha256": "d195a874396ee49325fadcb458dbe30bb7735b4ec41c8247b22446fc107a81a7",
+      "tokens": 2533,
+      "lines": 136,
+      "sha256": "1f7119daf49c14de74019e470d96cafdba217b0ef9de68fbd1cf3b9183330256",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Focus Dim 改乘暗、不透格底",
           "level": 1,
           "startLine": 1,
-          "endLine": 136,
-          "tokens": 2467,
+          "endLine": 137,
+          "tokens": 2522,
           "summary": "Feature: beads-focus-dim-multiply",
           "keywords": [
             "Focus",
@@ -125324,8 +125324,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 70,
-          "endLine": 99,
-          "tokens": 578,
+          "endLine": 100,
+          "tokens": 633,
           "summary": "",
           "keywords": [
             "Hard",
@@ -125348,8 +125348,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 76,
-          "endLine": 92,
-          "tokens": 390,
+          "endLine": 93,
+          "tokens": 445,
           "summary": "packages/framework/src/core/bake/tint-composite.ts",
           "keywords": [
             "packages",
@@ -125363,8 +125363,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 93,
-          "endLine": 99,
+          "startLine": 94,
+          "endLine": 100,
           "tokens": 168,
           "summary": "⛔ .scene / .prefab / .meta，含 games/beads/cocos/assets/effect",
           "keywords": [
@@ -125379,8 +125379,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 100,
-          "endLine": 109,
+          "startLine": 101,
+          "endLine": 110,
           "tokens": 154,
           "summary": "❌ 改 FOCUS_DIM_MIX / FOCUS_DIM_MS，或把它们写进 §3",
           "keywords": [
@@ -125395,8 +125395,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 110,
-          "endLine": 136,
+          "startLine": 111,
+          "endLine": 137,
           "tokens": 440,
           "summary": "",
           "keywords": [
@@ -125408,8 +125408,8 @@
         {
           "anchor": "§Scenario: 选中满档",
           "level": 3,
-          "startLine": 112,
-          "endLine": 116,
+          "startLine": 113,
+          "endLine": 117,
           "tokens": 87,
           "summary": "WHEN tint 臂开、focusDimProgress = 1、存在选中色",
           "keywords": [
@@ -125423,8 +125423,8 @@
         {
           "anchor": "§Scenario: 斜坡中段与未选中",
           "level": 3,
-          "startLine": 117,
-          "endLine": 121,
+          "startLine": 118,
+          "endLine": 122,
           "tokens": 82,
           "summary": "WHEN 斜坡约 60ms 再采一帧；以及没有任何选中的默认帧",
           "keywords": [
@@ -125437,8 +125437,8 @@
         {
           "anchor": "§Scenario: 浏览器满档缓存与像素",
           "level": 3,
-          "startLine": 122,
-          "endLine": 126,
+          "startLine": 123,
+          "endLine": 127,
           "tokens": 104,
           "summary": "WHEN 同一 mask、同一 base、同一 dimStop，先后用两个不同的 dim（都 > 0）解析",
           "keywords": [
@@ -125453,8 +125453,8 @@
         {
           "anchor": "§Scenario: 真机池位不串味",
           "level": 3,
-          "startLine": 127,
-          "endLine": 131,
+          "startLine": 128,
+          "endLine": 132,
           "tokens": 76,
           "summary": "WHEN 一个池位先画带 dim 的 blit，下一帧画不带 dim 但带 alpha 的其他 blit",
           "keywords": [
@@ -125469,8 +125469,8 @@
         {
           "anchor": "§Scenario: 矢量臂与飞行珠",
           "level": 3,
-          "startLine": 132,
-          "endLine": 136,
+          "startLine": 133,
+          "endLine": 137,
           "tokens": 37,
           "summary": "WHEN tint 运行时未注入，或飞行珠",
           "keywords": [
@@ -125486,7 +125486,7 @@
       "path": "production/specs/beads-focus-dim-multiply/tasks.md",
       "tokens": 1505,
       "lines": 65,
-      "sha256": "04f5a9da37a293e73671b9af19ddbbd591b52a20ab9b910153a52bea7b6d6233",
+      "sha256": "d327f7d9b81f1f109d59e1d9f367bda9b50923b40da7e78e7d1b20bf4f4cca45",
       "tier": "normal",
       "sections": [
         {
@@ -125527,7 +125527,7 @@
           "startLine": 15,
           "endLine": 50,
           "tokens": 1033,
-          "summary": "[ ] Task 1: 框架侧乘暗公式与 fx 键",
+          "summary": "[x] Task 1: 框架侧乘暗公式与 fx 键",
           "keywords": [
             "Tasks",
             "Task"

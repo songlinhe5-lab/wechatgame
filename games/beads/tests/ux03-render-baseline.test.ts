@@ -232,7 +232,7 @@ function trayDotCount(cmds: readonly DrawCommand[]): number {
 }
 
 // ── S1 · Focus Dim Blit 调制零遮罩矩形膨胀（合成盘 + 真关）─────────────────
-describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + alpha 精确调制', () => {
+describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + fx.dim 精确乘暗', () => {
     const cases = [
         { label: 'SYN-32x32', make: () => fullBoardHarness(32) },
         { label: 'SYN-48x48', make: () => fullBoardHarness(48) },
@@ -240,7 +240,7 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + alpha 精确调制', () 
         { label: 'L00029 真关', make: () => realHarness('L00029') },
     ];
     for (const spec of cases) {
-        it(`${spec.label}：C1 相对 C0 rect/blit 总数严格相等，非目标色 alpha = 1−FOCUS_DIM_MIX，目标色未置暗`, () => {
+        it(`${spec.label}：C1 相对 C0 rect/blit 总数严格相等，非目标色 dim = FOCUS_DIM_MIX 且无 alpha，目标色未乘暗`, () => {
             useTint();
             const h = spec.make();
             const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
@@ -248,22 +248,45 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + alpha 精确调制', () 
             const c0 = render(snap).commands;
             injectChannel(snap, 'C1');
             const c1 = render(snap).commands;
-            // ① 零遮罩矩形膨胀、零 blit 总数漂移（Focus Dim 只走 alpha 原生调制）。
+            // ① 零遮罩矩形膨胀、零 blit 总数漂移（Focus Dim 只走 fx.dim 乘暗，WXG-T-1172）。
             expect(countKind(c1, 'rect')).toBe(countKind(c0, 'rect'));
             expect(countKind(c1, 'blit')).toBe(countKind(c0, 'blit'));
-            // ② 置暗条目存在且 alpha 精确 = 1 − FOCUS_DIM_MIX。
-            const dimmed = blits(c1).filter((b) => 'alpha' in b);
+            // ② 乘暗条目存在且 `dim = dimStop = FOCUS_DIM_MIX`，⛔ 不再写 alpha。
+            const dimmed = blits(c1).filter((b) => b.fx?.dim !== undefined);
             expect(dimmed.length).toBeGreaterThan(0);
-            for (const b of dimmed) expect(b.alpha).toBeCloseTo(1 - FOCUS_DIM_MIX, 9);
-            // ③ `[T-Fix-04.1]` 目标色反证：置暗条目数 **严格小于** blit 总数 ⇒ 目标色确有未置暗条目。
+            for (const b of dimmed) {
+                expect(b.fx?.dim).toBeCloseTo(FOCUS_DIM_MIX, 9);
+                expect(b.fx?.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
+                expect('alpha' in b).toBe(false);
+            }
+            // ③ `[T-Fix-04.1]` 目标色反证：乘暗条目数 **严格小于** blit 总数 ⇒ 目标色确有未乘暗条目。
             expect(dimmed.length).toBeLessThan(blits(c1).length);
             // ④ Focus Dim ⛔ 不派生新 hex：C1 的 fx.base 色集 ⊆ C0 的色集。
             const b0 = baseSet(c0);
             for (const hex of baseSet(c1)) expect(b0.has(hex), `Focus Dim 派生新 hex: ${hex}`).toBe(true);
-            // ⑤ C0 静态基线任意 blit 均不含 alpha 键。
-            for (const b of blits(c0)) expect('alpha' in b).toBe(false);
+            // ⑤ C0 静态基线任意 blit 均不含 alpha 键与 dim 键。
+            for (const b of blits(c0)) {
+                expect('alpha' in b).toBe(false);
+                expect(b.fx?.dim).toBeUndefined();
+            }
         });
     }
+
+    it('[WXG-T-1172] C3 退让 + 飞行满池：飞行珠 blit 保留 `flight` 标记且从不带 dim/alpha', () => {
+        useTint();
+        const h = realHarness('L00016');
+        const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
+        injectChannel(snap, 'C3');
+        const c3 = blits(render(snap).commands);
+        const flights = c3.filter((b) => b.fx?.flight === 1);
+        expect(flights.length, '满池 32 飞行珠的 blit 在场').toBeGreaterThan(0);
+        for (const b of flights) {
+            expect(b.fx?.dim, '飞行珠 dimMix 恒 0 ⇒ 不得带 dim').toBeUndefined();
+            expect('alpha' in b).toBe(false);
+        }
+        // 同帧盘面非目标珠仍在乘暗（退让与飞行不互斥）。
+        expect(c3.some((b) => b.fx?.flight !== 1 && b.fx?.dim !== undefined)).toBe(true);
+    });
 });
 
 // ── S2 · 32 槽满载零分配 + H2 短路等价性（生产输出核验）────────────────────
@@ -481,15 +504,18 @@ describe('UX03-S4 · 复用草稿槽零串漏（混合紧邻态守卫）', () =>
     }
 });
 
-// ── S5 · 真关默认帧无 alpha 键（金样/封箱零漂移由既有测试承担） ─────────────
-describe('UX03-S5 · 真关默认帧零 alpha 键', () => {
+// ── S5 · 真关默认帧无 alpha / 无 dim 键（金样/封箱零漂移由既有测试承担） ───────
+describe('UX03-S5 · 真关默认帧零 alpha 键、零 dim 键', () => {
     for (const uid of ['L00016', 'L00029']) {
-        it(`${uid} 默认帧任意 blit 不含 alpha 键`, () => {
+        it(`${uid} 默认帧任意 blit 不含 alpha 键与 dim 键`, () => {
             useTint();
             const h = realHarness(uid);
             const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
             injectChannel(snap, 'C0');
-            for (const b of blits(render(snap).commands)) expect('alpha' in b).toBe(false);
+            for (const b of blits(render(snap).commands)) {
+                expect('alpha' in b).toBe(false);
+                expect(b.fx?.dim).toBeUndefined();
+            }
         });
     }
 });

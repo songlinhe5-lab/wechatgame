@@ -126,10 +126,10 @@ function frameClock(h: Harness): {
   };
 }
 
-// ───────────────────────── Scenario 1 · Focus Dim 零图集扩张（P0-1）
+// ───────────────────────── Scenario 1 · Focus Dim 零图集扩张（P0-1 → WXG-T-1172）
 
-describe('S1 Focus Dim：alpha 原生调制，⛔ 混色 hex 不再进 fx.base', () => {
-  it('dimMix>0 ⇒ blit.alpha = 1−dimMix；目标格 alpha undefined；base 恒为原始色板 hex 且跨斜坡帧不变', () => {
+describe('S1 Focus Dim：fx.dim 乘暗（不透格底），⛔ 混色 hex 不再进 fx.base', () => {
+  it('dimMix>0 满档 ⇒ 非目标 blit 无 alpha 键、fx.dim/dimStop = FOCUS_DIM_MIX；目标色无 dim；base 恒为原始色板 hex 且跨斜坡帧不变', () => {
     const h = harness('s1-dim', batchLevel());
     fillBoardExceptRow0Run(h);
     const slot = h.game.giveTrayBead(1);
@@ -140,7 +140,8 @@ describe('S1 Focus Dim：alpha 原生调制，⛔ 混色 hex 不再进 fx.base',
     });
     // 斜坡中段（≈60ms）与满档（>120ms）各采一帧。
     h.advance(0.06);
-    const midBases = new Set(blits(render(h.game.snapshot)).map((c) => c.fx?.base));
+    const mid = blits(render(h.game.snapshot));
+    const midBases = new Set(mid.map((c) => c.fx?.base));
     h.advance(0.1);
     const snap = h.game.snapshot;
     expect(snap.focusDimProgress).toBe(1);
@@ -148,7 +149,7 @@ describe('S1 Focus Dim：alpha 原生调制，⛔ 混色 hex 不再进 fx.base',
     const fullBases = new Set(blits(model).map((c) => c.fx?.base));
     // ① 混色腿已删：base 集合不随 dim 斜坡变化（旧实现每帧新增 mixWith 混色键 ⇒ 必红）。
     expect(fullBases).toEqual(midBases);
-    // ② base 全部为原始 6 位 hex（⛔ 混色串）；唯一 (textureId, base) 键远低图集上限。
+    // ② base 全部为原始 6 位 hex（⛔ 乘暗串）；唯一 (textureId, base) 键远低图集上限。
     for (const b of fullBases) {
       expect(
         b === undefined || (typeof b === 'string' && /^#[0-9a-fA-F]{6}$/.test(b)),
@@ -157,24 +158,40 @@ describe('S1 Focus Dim：alpha 原生调制，⛔ 混色 hex 不再进 fx.base',
     }
     const keys = new Set(blits(model).map((c) => `${c.textureId}|${c.fx?.base ?? ''}`));
     expect(keys.size, '唯一键 ≤ 色数×2 + 槽底（⛔ 随 dim 增长）').toBeLessThanOrEqual(3 * 2 + 2);
-    // ③ 退让走 alpha：非目标色 blit `alpha = 1 − FOCUS_DIM_MIX`，目标色 `undefined`。
+    // ③ 满档退让走 fx.dim：非目标 blit `dim = dimStop = FOCUS_DIM_MIX` 且**无 alpha 键**；
+    //    目标色 blit 无 dim、无 alpha。
     const targetHex = beadColorOf(DEMO_BEAD_INKS, 1);
     let dimmed = 0;
     let targetFull = 0;
     for (const c of blits(model)) {
+      expect(c.alpha, '退让不再写 alpha（不透格底）').toBeUndefined();
       if (c.fx?.base === targetHex) {
-        expect(c.alpha, '目标格 alpha 必须缺省').toBeUndefined();
+        expect(c.fx.dim, '目标色不得乘暗').toBeUndefined();
+        expect(c.fx.dimStop).toBeUndefined();
         targetFull++;
-      } else if (c.alpha !== undefined) {
-        expect(c.alpha).toBeCloseTo(1 - FOCUS_DIM_MIX, 9);
+      } else if (c.fx?.dim !== undefined) {
+        expect(c.fx.dim).toBeCloseTo(FOCUS_DIM_MIX, 9);
+        expect(c.fx.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
         dimmed++;
       }
     }
-    expect(dimmed, '非目标格必须走 alpha 退让').toBeGreaterThan(0);
-    expect(targetFull, '目标格在场且零 alpha 调制').toBeGreaterThan(0);
+    expect(dimmed, '非目标格必须走 fx.dim 乘暗').toBeGreaterThan(0);
+    expect(targetFull, '目标色在场且零乘暗').toBeGreaterThan(0);
+    // ④ 斜坡中段（≈60ms）：`0 < dim < FOCUS_DIM_MIX`，dimStop 恒满档。
+    let midDimmed = 0;
+    for (const c of mid) {
+      expect(c.alpha).toBeUndefined();
+      if (c.fx?.dim !== undefined) {
+        expect(c.fx.dim as number).toBeGreaterThan(0);
+        expect(c.fx.dim as number).toBeLessThan(FOCUS_DIM_MIX);
+        expect(c.fx.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
+        midDimmed++;
+      }
+    }
+    expect(midDimmed, '斜坡中段已在逐帧乘暗').toBeGreaterThan(0);
   });
 
-  it('reduceMotion ⇒ 首帧即满档 alpha；无选中态 ⇒ 全帧零 alpha（逐字节 = 旧默认帧）', () => {
+  it('reduceMotion ⇒ 首帧即满档 dim；无选中态 ⇒ 全帧无 dim 无 alpha（逐字节 = 旧默认帧）', () => {
     const h = harness('s1-reduce', batchLevel());
     fillBoardExceptRow0Run(h);
     (h.game as unknown as { _settings: { values: { reduceMotion: boolean } } })._settings.values.reduceMotion = true;
@@ -187,17 +204,22 @@ describe('S1 Focus Dim：alpha 原生调制，⛔ 混色 hex 不再进 fx.base',
     h.advance(FRAME); // 一帧即满档（⛔ 不吃 120ms 斜坡）
     let dimmed = 0;
     for (const c of blits(render(h.game.snapshot))) {
-      if (c.alpha !== undefined) {
-        expect(c.alpha).toBeCloseTo(1 - FOCUS_DIM_MIX, 9);
+      expect(c.alpha).toBeUndefined();
+      if (c.fx?.dim !== undefined) {
+        expect(c.fx.dim).toBeCloseTo(FOCUS_DIM_MIX, 9);
+        expect(c.fx.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
         dimmed++;
       }
     }
-    expect(dimmed, 'reduceMotion 首帧满档退让').toBeGreaterThan(0);
+    expect(dimmed, 'reduceMotion 首帧满档乘暗').toBeGreaterThan(0);
 
-    // 无选中：全部 alpha 缺省（金样默认帧口径）。
+    // 无选中：全部 blit 既无 alpha 键也无 dim 键（金样默认帧口径）。
     const h2 = harness('s1-nodim', batchLevel());
     fillBoardExceptRow0Run(h2);
-    for (const c of blits(render(h2.game.snapshot))) expect(c.alpha).toBeUndefined();
+    for (const c of blits(render(h2.game.snapshot))) {
+      expect(c.alpha).toBeUndefined();
+      expect(c.fx?.dim).toBeUndefined();
+    }
   });
 });
 

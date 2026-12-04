@@ -36,7 +36,7 @@ import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
 import { BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
 import { OPEN_ARCS } from '../game/config/arcs';
-import { tintFxBase } from '../framework/core/bake/tint-composite';
+import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
 import { nineSliceFxRead } from '../framework/core/bake/nine-slice-fx';
 import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../game/view/bead-render';
@@ -377,6 +377,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     /** `[WXG-T-1122]` 池位级尺寸档案：引擎 `setContentSize` 无等值短路，命中即跳过。 */
     private readonly _poolSizeW: number[] = [];
     private readonly _poolSizeH: number[] = [];
+    /**
+     * `[WXG-T-1172]` Focus Dim 乘暗腿：每池位一枚复用 `Color`（R=G=B、A=255）+
+     * 上次应用字节（255 = 白/无乘暗）。等值不写 ⇒ 静帧零顶点色重传；⛔ 不在每条 blit 上 `new Color`。
+     */
+    private readonly _poolColor: Color[] = [];
+    private readonly _poolTint: number[] = [];
     private _used = 0;
     /**
      * `[WXG-T-1112]` 上一帧借用量（差分复用：`beginFrame` 不再整池 `active=false`，
@@ -699,12 +705,23 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const py = y + cmd.h / 2;
         const lp = sp.node.position;
         if (lp.x !== px || lp.y !== py || lp.z !== 0) sp.node.setPosition(px, py, 0);
-        // `[WXG-T-280]` α 腿落地（旧 warn-once 占位退役）：菜单预留钮发 `alpha=0.5`。
-        // 池位建时已挂 `UIOpacity` ⇒ 每帧只比值赋值，零分配；⛔ 不在热路径 getComponent。
         const opacity = uiO;
+        // `[WXG-T-1172]` Focus Dim 真机腿：带 `dim` ⇒ 斜坡走 `Sprite.color` 乘暗（RGB×(1−dim)、
+        // A=255），`UIOpacity` 钉 255 ⇒ 形状不透格底；⛔ 系数不得写进 `UIOpacity`。
+        // 读不到 `dim` ⇒ 颜色回白（池位跨帧复用不串味），透明度仍按今日 `cmd.alpha`（菜单等非珠 blit）。
+        const dim = tintFxDimRead(cmd.fx);
+        const want = dim !== undefined ? Math.max(0, Math.round((1 - dim) * 255)) : 255;
+        if (this._poolTint[slot] !== want) {
+            this._poolTint[slot] = want;
+            const col = this._poolColor[slot]!;
+            col.set(want, want, want, 255);
+            sp.color = col;
+        }
         if (opacity) {
-            const want = cmd.alpha === undefined || cmd.alpha === 1 ? 255 : Math.round(cmd.alpha * 255);
-            if (opacity.opacity !== want) opacity.opacity = want;
+            const wantO = dim !== undefined
+                ? 255
+                : cmd.alpha === undefined || cmd.alpha === 1 ? 255 : Math.round(cmd.alpha * 255);
+            if (opacity.opacity !== wantO) opacity.opacity = wantO;
         }
         if (_blitDbg) _blitDbgRecs.push({
             tex: cmd.textureId,
@@ -974,6 +991,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             this._poolUiO.push(node.addComponent(UIOpacity));
             this._poolSizeW.push(0);
             this._poolSizeH.push(0);
+            // `[WXG-T-1172]` 乘暗腿池位档案：一枚 `Color` 终身复用（等值不写 ⇒ 静帧零分配零上传）。
+            this._poolColor.push(new Color(255, 255, 255, 255));
+            this._poolTint.push(255);
             sp = node.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
             sp.type = Sprite.Type.SIMPLE;

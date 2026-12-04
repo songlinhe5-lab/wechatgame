@@ -975,8 +975,8 @@ function drawGrid(
      * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] **Focus Dim 双向视觉桥**：选中锚的主角色派生
      * 全部在循环外算一次（L5：只读快照；循环内只覆写 `tileOpts.dimMix` 一个整型槽）。
      * 无锚 ⇒ `activeColorIdx = -1` ⇒ `dimMix = 0` 且两个环门全关 ⇒ **静态默认帧零图元漂移**
-     *（封箱红线）。退让只走 blit `alpha` 原生调制（`WXG-T-1154 · P0-1`），⛔ 不叠 `Graphics`
-     *  遮罩矩形（48×48 大盘 ~2000/帧）、⛔ 不混色进 `fx.base`（图集键数）。
+     *（封箱红线）。退让只走 tint `fx.dim` 乘暗（`WXG-T-1172`，合成结果 ×(1−dim)、形状 alpha 不动），
+     *  ⛔ 不叠 `Graphics` 遮罩矩形（48×48 大盘 ~2000/帧）、⛔ 不混色进 `fx.base`（图集键数）。
      */
     const activeColor = snap.activeColorIdx;
     const dimOn = activeColor > 0;
@@ -1252,8 +1252,8 @@ function drawGrid(
             draft.drawInset = beadDrawInset;
             draft.hideHole = sizeSmall;
             draft.maskGauge = sizeSmall ? 'holeless' : 'holed';
-            // [WXG-T-1146 → WXG-T-1154 · P0-1] 非目标**珠色**的珠体退让走 tint 臂 `alpha`
-            // 原生调制（判定用珠色 `beadColorIdx || colorIdx`，⛔ 不是底色；矢量/烘焙臂零消费）。
+            // [WXG-T-1146 → WXG-T-1172] 非目标**珠色**的珠体退让走 tint 臂 `fx.dim` 乘暗
+            //（判定用珠色 `beadColorIdx || colorIdx`，⛔ 不是底色；矢量/烘焙臂零消费）。
             draft.dimMix = dimMix > 0 && (cell.beadColorIdx || cell.colorIdx) !== activeColor ? dimMix : 0;
             draft.lift = undefined;
             draft.liftX = undefined;

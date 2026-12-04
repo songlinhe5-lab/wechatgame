@@ -14,7 +14,7 @@
  * ⇒ 换一种效果 = 换一个 resolver 实现；**渲染器与 core 都不动**（`ADR-0029 §8.2` 规则 1）。
  */
 
-import { tintFxBase } from '../../core/bake/tint-composite.js';
+import { scaleStraightRgb, tintFxBase, tintFxDimRead, tintFxDimStop } from '../../core/bake/tint-composite.js';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../../core/bake/gray-fx.js';
 import { nineSliceFxRead } from '../../core/bake/nine-slice-fx.js';
 import type { BlitResolver, TextureRegistry } from './canvas2d-renderer.js';
@@ -217,6 +217,36 @@ function bakeFrost(
 }
 
 /**
+ * `[WXG-T-1172]` Focus Dim 满档乘暗预烘：同一 `(mask, base, 量化 dimStop)` 只烘**一张**更暗的
+ * 贴图，斜坡中间帧也贴这张（⛔ 不跟随中间值逐帧重烘）。
+ *
+ * 烘步（spec §3）：先 `cache.get`（内部 `compositeTintMask`），再 `scaleStraightRgb`。
+ * 键 = `texId|base|round(dimStop·256)`，⛔ 不含斜坡 `dim`；未带 `dim` 的命令不得进这张缓存。
+ * 取已合成 sprite 作源（而非重走 mask）⇒ `flipY`/tile 形态/负缓存口径全继承 `TintSpriteCache`。
+ */
+const _dimSlices = new Map<string, CanvasLike>();
+function bakeDimSprite(
+  sprite: object,
+  key: string,
+  k: number,
+  create: (w: number, h: number) => CanvasLike | null,
+): CanvasLike | undefined {
+  const hit = _dimSlices.get(key);
+  if (hit !== undefined) return hit;
+  const src = sprite as Source & { getContext(t: '2d'): Ctx2DLike | null };
+  if (typeof src.width !== 'number' || typeof src.height !== 'number') return undefined;
+  const canvas = create(Math.max(1, Math.round(src.width)), Math.max(1, Math.round(src.height)));
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return undefined;
+  ctx.drawImage(src, 0, 0, src.width, src.height, 0, 0, canvas.width, canvas.height);
+  const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  scaleStraightRgb(image.data, k);
+  ctx.putImageData(image, 0, 0);
+  _dimSlices.set(key, canvas);
+  return canvas;
+}
+
+/**
  * 着色/灰度策略：`fx` 有 `base` ⇒ 取 CPU 预合成 sprite；有 `gray` ⇒ 取灰化副本；
  * 有 `grayWipe` ⇒ 取竖向揭彩副本；有 `frost` ⇒ 取磨砂玻璃副本（1/4 尺寸模糊 + 灰度）；
  * frost + gray 同时存在（gray<1）⇒ **叠加管线**（frost 先跑、gray 在其 blur 产物上再跑）。
@@ -244,7 +274,19 @@ export function createTintBlitResolver(
                 return bakeNineSlice(cmd.textureId, src, cmd.w, cmd.h, ns.capX, ns.capY, createCanvas);
             }
             const base = tintFxBase(cmd.fx);
-            if (base !== undefined) return cache.get(cmd.textureId, base);
+            if (base !== undefined) {
+                // `[WXG-T-1172]` 带 `dim` ⇒ 满档乘暗贴图（键不含斜坡 `dim`）；不带 ⇒ 原缓存。
+                const dim = tintFxDimRead(cmd.fx);
+                const dimStop = dim !== undefined ? tintFxDimStop(cmd.fx) : undefined;
+                if (dim === undefined || dimStop === undefined || createCanvas === undefined) {
+                    return cache.get(cmd.textureId, base);
+                }
+                const hit = _dimSlices.get(`${cmd.textureId}|${base}|${Math.round(dimStop * 256)}`);
+                if (hit !== undefined) return hit;
+                const sprite = cache.get(cmd.textureId, base);
+                if (sprite === undefined) return undefined;
+                return bakeDimSprite(sprite, `${cmd.textureId}|${base}|${Math.round(dimStop * 256)}`, 1 - dimStop, createCanvas);
+            }
             const gray = grayFxRead(cmd.fx);
             const wipe = grayWipeRead(cmd.fx);
             const frost = frostRead(cmd.fx);

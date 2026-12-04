@@ -38,6 +38,10 @@ import type { BlitFx } from '../render/render-model';
 export const TINT_FX_BASE = 'base';
 /** 着色强度 0–1（预留键，core 0 改动即可启用）。 */
 export const TINT_FX_STRENGTH = 'strength';
+/** Focus Dim 斜坡量（`WXG-T-1172`）：当前帧的 dimMix，消费侧乘暗用。 */
+export const TINT_FX_DIM = 'dim';
+/** Focus Dim 满档（`WXG-T-1172`）：恒 = `FOCUS_DIM_MIX`，浏览器只烘这一档。 */
+export const TINT_FX_DIM_STOP = 'dimStop';
 
 /**
  * 构造「着色」效果的 `fx`（**具象化在此，不在 core**）。
@@ -61,6 +65,32 @@ export function tintFxBase(fx: BlitFx | undefined): string | undefined {
     if (fx === undefined) return undefined;
     const v = fx[TINT_FX_BASE];
     return typeof v === 'string' ? v : undefined;
+}
+
+/**
+ * `[WXG-T-1172]` 构造「Focus Dim 乘暗」的 `fx`：合成之后再乘 `1 − dim`，形状透明度不动
+ *（格底不透出）。返回恰好 `{ base, dim, dimStop }` 一个对象（热路径仅此一次分配）。
+ *
+ * @param base 着色基色（色板原色 hex，⛔ 乘暗后的色不得进本字段与图集键）
+ * @param dim 当前斜坡上的 dimMix（0..dimStop）
+ * @param dimStop 满档（生产侧恒 = `FOCUS_DIM_MIX`）
+ */
+export function tintFxDim(base: string, dim: number, dimStop: number): BlitFx {
+    return { [TINT_FX_BASE]: base, [TINT_FX_DIM]: dim, [TINT_FX_DIM_STOP]: dimStop };
+}
+
+/** 读 `fx.dim`：有限数且 `> 0` 才返回，否则 `undefined`（缺键 = 无退让，与今日一致）。 */
+export function tintFxDimRead(fx: BlitFx | undefined): number | undefined {
+    if (fx === undefined) return undefined;
+    const v = fx[TINT_FX_DIM];
+    return typeof v === 'number' && Number.isFinite(v) && v > 0 ? v : undefined;
+}
+
+/** 读 `fx.dimStop`：有限数且 `0 < dimStop ≤ 1` 才返回（满档烘焙的唯一档位来源）。 */
+export function tintFxDimStop(fx: BlitFx | undefined): number | undefined {
+    if (fx === undefined) return undefined;
+    const v = fx[TINT_FX_DIM_STOP];
+    return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 1 ? v : undefined;
 }
 
 /** 解析出的 sRGB 三元组（0..255，各通道独立）。 */
@@ -98,6 +128,25 @@ function hex1(s: string, i: number): number {
 
 function hex2(s: string, i: number): number {
     return hex1(s, i) * 16 + hex1(s, i + 1);
+}
+
+/**
+ * `[WXG-T-1172]` 就地把 straight alpha 缓冲的 R/G/B 乘 `k`（A 不动）。
+ *
+ * 口径（spec §3）：**合成之后再乘**，`out = (base·d + (1−base)·l)·k`；
+ * ⛔ 禁止先把基色乘暗再合成（那会把 l 腿也乘进去，式不等）。
+ * 形状 0 的纹素（`compositeTintMask` 已清零 RGB）乘后仍为 0；A 通道原样。
+ *
+ * @param k 满档系数（`1 − dimStop` 或逐帧 `1 − dim`）；钳在 0..1；`k = 1` 恒等不动
+ */
+export function scaleStraightRgb(dst: Uint8ClampedArray, k: number): void {
+    const kk = k < 0 ? 0 : k > 1 ? 1 : k;
+    if (kk === 1) return;
+    for (let i = 0; i < dst.length; i += 4) {
+        dst[i] = Math.round(dst[i]! * kk);
+        dst[i + 1] = Math.round(dst[i + 1]! * kk);
+        dst[i + 2] = Math.round(dst[i + 2]! * kk);
+    }
 }
 
 /**

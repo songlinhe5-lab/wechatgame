@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { Canvas2DRenderer, type Canvas2DLike, type BlitResolver } from '../../src/adapters/canvas2d/canvas2d-renderer.js';
 import { createTintBlitResolver } from '../../src/adapters/canvas2d/tint-blit-resolver.js';
 import { TintSpriteCache, type TintCanvasFactory, type TintCanvasLike, type TintContext2DLike } from '../../src/adapters/canvas2d/tint-sprite-cache.js';
-import { tintFx } from '../../src/core/bake/tint-composite.js';
+import {
+  compositeTintMask,
+  scaleStraightRgb,
+  tintFx,
+  tintFxDim,
+  tintFxDimRead,
+  tintFxDimStop,
+} from '../../src/core/bake/tint-composite.js';
 import type { BlitCommand, BlitFx } from '../../src/core/render/render-model.js';
 import { Viewport } from '../../src/core/render/viewport.js';
 import { RenderModelBuilder } from '../../src/core/render/render-model.js';
@@ -38,13 +45,14 @@ const SPRITE = { id: 'composited-sprite' };
 
 function makeRenderer(opts: { resolver?: BlitResolver; textures?: Record<string, object> } = {}) {
   const draws: Draw[] = [];
+  const ctx = mockCtx(draws);
   const viewport = new Viewport(100, 100);
   viewport.resize(100, 100);
-  const renderer = new Canvas2DRenderer(mockCtx(draws), viewport, {
+  const renderer = new Canvas2DRenderer(ctx, viewport, {
     textureRegistry: { get: (id) => opts.textures?.[id] },
     blitResolver: opts.resolver,
   });
-  return { renderer, draws };
+  return { renderer, draws, ctx };
 }
 
 function blitModel(fx?: BlitFx): RenderModelBuilder {
@@ -154,5 +162,136 @@ describe('createTintBlitResolver · 着色策略接线', () => {
     const cmd = blitModel(tintFx('#fdf6e9')).end().commands[1] as BlitCommand;
     expect(resolver.resolve(cmd)).toBeUndefined();
     expect(cache.stats.errors).toBe(1);
+  });
+});
+
+// ── [WXG-T-1172] Focus Dim 乘暗：fx 键、后置乘式与满档缓存腿 ───────────────────
+
+describe('tint-composite · Focus Dim 键与 scaleStraightRgb（WXG-T-1172）', () => {
+  it('tintFxDim 返回恰好 { base, dim, dimStop }（键序固定，⛔ 无 alpha 键）', () => {
+    const fx = tintFxDim('#fdf6e9', 0.13, 0.26);
+    expect(Object.keys(fx)).toEqual(['base', 'dim', 'dimStop']);
+    expect(fx.base).toBe('#fdf6e9');
+    expect(fx.dim).toBe(0.13);
+    expect(fx.dimStop).toBe(0.26);
+  });
+
+  it('tintFxDimRead：仅有限数且 > 0 才返回；tintFxDimStop：另需 ≤ 1', () => {
+    expect(tintFxDimRead(undefined)).toBeUndefined();
+    expect(tintFxDimRead({})).toBeUndefined();
+    expect(tintFxDimRead({ dim: 0 })).toBeUndefined();
+    expect(tintFxDimRead({ dim: -0.2 })).toBeUndefined();
+    expect(tintFxDimRead({ dim: Number.NaN })).toBeUndefined();
+    expect(tintFxDimRead({ dim: '0.26' })).toBeUndefined();
+    expect(tintFxDimRead({ dim: 0.26 })).toBe(0.26);
+    expect(tintFxDimStop({ dimStop: 0 })).toBeUndefined();
+    expect(tintFxDimStop({ dimStop: 1.2 })).toBeUndefined();
+    expect(tintFxDimStop({ dimStop: Number.POSITIVE_INFINITY })).toBeUndefined();
+    expect(tintFxDimStop({ dimStop: 'x' })).toBeUndefined();
+    expect(tintFxDimStop({ dimStop: 1 })).toBe(1);
+    expect(tintFxDimStop({ dimStop: 0.26 })).toBe(0.26);
+  });
+
+  it('scaleStraightRgb：先合成再乘 ≠ 先乘基色再合成；A 不动；shape=0 纹素仍 0', () => {
+    // 纹素 ①：d=0.70 / l=0 / shape=1（暗层）；纹素 ②：d=1 / l≈0.502 / shape=1（亮层，
+    // 两口径在此分裂）；纹素 ③：shape=0（compositeTintMask 已清零 RGB）。
+    const mask = new Uint8ClampedArray([
+      179, 0, 255, 255,
+      255, 128, 255, 255,
+      0, 0, 0, 255,
+    ]);
+    const rgb = { r: 253, g: 246, b: 233 };
+    const k = 0.74;
+    const dst = new Uint8ClampedArray(12);
+    compositeTintMask(dst, mask, rgb);
+    const before = Uint8ClampedArray.from(dst);
+    scaleStraightRgb(dst, k);
+    for (let i = 0; i < 8; i += 4) {
+      expect(dst[i]).toBe(Math.round(before[i]! * k));
+      expect(dst[i + 1]).toBe(Math.round(before[i + 1]! * k));
+      expect(dst[i + 2]).toBe(Math.round(before[i + 2]! * k));
+      expect(dst[i + 3]).toBe(before[i + 3]); // A 不动
+    }
+    // 反证：先把基色乘 k 再合成（被禁口径），亮层纹素不等。
+    const alt = new Uint8ClampedArray(12);
+    compositeTintMask(alt, mask, {
+      r: Math.round(rgb.r * k), g: Math.round(rgb.g * k), b: Math.round(rgb.b * k),
+    });
+    expect(alt[4]).not.toBe(dst[4]);
+    // shape=0 乘后仍全 0；负 k 钳 0（A 仍不动）；k=1 恒等。
+    expect([dst[8], dst[9], dst[10], dst[11]]).toEqual([0, 0, 0, 0]);
+    const buf = new Uint8ClampedArray([10, 20, 30, 40]);
+    const snap = Uint8ClampedArray.from(buf);
+    scaleStraightRgb(buf, 1);
+    expect(Array.from(buf)).toEqual(Array.from(snap));
+    scaleStraightRgb(buf, -1);
+    expect(Array.from(buf)).toEqual([0, 0, 0, 40]);
+  });
+});
+
+/** 满档烘面假画布：`drawImage` 吃假 sprite 的 `data`，`putImageData` 落盘可检。 */
+function fakeBakeCanvas(w: number, h: number, log: { created: number }) {
+  log.created += 1;
+  let src: Uint8ClampedArray | null = null;
+  let out = new Uint8ClampedArray(w * h * 4);
+  const canvas = {
+    width: w,
+    height: h,
+    pixels: () => out,
+    getContext: (_t: '2d') => ({
+      drawImage: (image: object) => {
+        const d = (image as { data?: Uint8ClampedArray }).data;
+        src = d ? Uint8ClampedArray.from(d) : new Uint8ClampedArray(w * h * 4);
+      },
+      getImageData: () => ({ data: Uint8ClampedArray.from(src ?? new Uint8ClampedArray(w * h * 4)) }),
+      putImageData: (data: { data: Uint8ClampedArray }) => { out = Uint8ClampedArray.from(data.data); },
+    }),
+  };
+  return canvas;
+}
+
+describe('createTintBlitResolver · Focus Dim 满档缓存腿（WXG-T-1172）', () => {
+  it('不同 dim、同 dimStop ⇒ 只合成只烘一张；无 dim 命令走原缓存不进满档', () => {
+    const SPRITE_FAKE = {
+      width: 2, height: 1,
+      data: new Uint8ClampedArray([200, 100, 50, 255, 0, 0, 0, 0]),
+    };
+    const calls: { maskId: string; tint: string }[] = [];
+    const cache = { get: (maskId: string, tint: string) => { calls.push({ maskId, tint }); return SPRITE_FAKE; } };
+    const log = { created: 0 };
+    const createCanvas = ((w: number, h: number) => fakeBakeCanvas(w, h, log)) as unknown as (
+      w: number, h: number
+    ) => { width: number; height: number } | null;
+    const resolver = createTintBlitResolver(
+      cache as unknown as TintSpriteCache, { get: () => MASK_TEXTURE }, createCanvas as never,
+    );
+    const r1 = resolver.resolve(blitModel(tintFxDim('#a11b23', 0.1, 0.26)).end().commands[1] as BlitCommand);
+    expect(calls).toHaveLength(1); // 首次：合成（cache.get）一次
+    expect(log.created).toBe(1); // 烘满档一张
+    const r2 = resolver.resolve(blitModel(tintFxDim('#a11b23', 0.26, 0.26)).end().commands[1] as BlitCommand);
+    expect(r2).toBe(r1); // 斜坡中段与满档命中同一张
+    expect(calls).toHaveLength(1); // ⛔ 不重新合成
+    expect(log.created).toBe(1); // ⛔ 不重烘
+    // 像素：RGB = 合成结果乘 k=1−0.26 取整，A 不动，shape=0 纹素仍 0。
+    const baked = (r1 as { pixels(): Uint8ClampedArray }).pixels();
+    expect([baked[0], baked[1], baked[2], baked[3]]).toEqual([
+      Math.round(200 * 0.74), Math.round(100 * 0.74), Math.round(50 * 0.74), 255,
+    ]);
+    expect(Array.from(baked.subarray(4, 8))).toEqual([0, 0, 0, 0]);
+    // 未带 dim 的同 base 命令 ⇒ 原缓存，⛔ 不进满档、也不串满档缓存。
+    const r3 = resolver.resolve(blitModel(tintFx('#a11b23')).end().commands[1] as BlitCommand);
+    expect(r3).toBe(SPRITE_FAKE);
+    expect(calls).toHaveLength(2);
+    expect(log.created).toBe(1);
+  });
+
+  it('dim 命令不带 alpha ⇒ 渲染 globalAlpha 恒 1（退让不用透明度）', () => {
+    const { renderer, ctx, draws } = makeRenderer({
+      resolver: { resolve: () => SPRITE },
+      textures: { 'mask-tex': MASK_TEXTURE },
+    });
+    renderer.draw(blitModel(tintFxDim('#fdf6e9', 0.26, 0.26)).end());
+    expect(draws).toHaveLength(1);
+    expect(ctx.globalAlpha).toBe(1);
   });
 });

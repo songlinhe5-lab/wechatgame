@@ -38,7 +38,7 @@
 import type { RenderModelBuilder } from '../../framework/index';
 import { BakeLru, BAKE_SCHEMA_VERSION, type BakeSurface, type BakeKeyInputs } from '../../framework/index';
 import type { BeadMaskGauge, BeadMaskKind } from '../../framework/index';
-import { tintFx, maskTileSourceId, type BlitFx } from '../../framework/index';
+import { tintFx, tintFxDim, maskTileSourceId, type BlitFx } from '../../framework/index';
 import { tintMaskId, tintTileMaskId } from './bead-tint-mask';
 import {
   BAKE_CANONICAL_SIZE,
@@ -46,6 +46,7 @@ import {
   BEAD_CELL,
   BEAD_DRAW_INSET,
   BEAD_PITCH,
+  FOCUS_DIM_MIX,
   LIFT_SHADOW_ALPHA,
   SOCKET_CARD,
   TILE_BLEED,
@@ -226,9 +227,10 @@ export function createWhitelistBeadTintRuntime(
  * ⚠ 若 C2 判据将来要求 fx 壳也零分配，则改为「按 base 字符串缓存 fx 对象」的
  * 预建表（`Map<string, BlitFx>`，条目数 = 关卡色数，实测 7 ⇒ 可忽略）。
  *
- * `[WXG-T-1146 → WXG-T-1154 · P0-1]` `alpha` 通道 = Focus Dim 原生透明度退让。
+ * `[WXG-T-1146 → WXG-T-1154 · P0-1 → WXG-T-1172]` Focus Dim 退让改走 **`fx.dim` 乘暗**
+ *（合成结果 × (1−dim)，形状透明度不动 ⇒ 格底不透出），本槽不再写 `alpha`。
  * ⚠ 复用对象 ⇒ 每个写入点 blit 后**必须复位 `undefined`**，严禁跨格串味
- * （`alpha === undefined` ⇒ `builder.blit` 不落键 ⇒ 静态默认帧逐字节 = 今日）。
+ *（`dimMix` 缺省/0 ⇒ fx 不落 `dim`/`dimStop` 键 ⇒ 静态默认帧逐字节 = 今日）。
  */
 const tintBlitOpts: { fx: BlitFx; alpha?: number } = { fx: {} };
 
@@ -293,8 +295,8 @@ export interface FilledBeadOptions {
    */
   readonly targetColorIdx?: number;
   /**
-   * [WXG-T-1146 TODO-FLOW-01 · §3.3 → WXG-T-1154 · P0-1] Focus Dim：非目标珠 tint 臂的
-   * 退让比例（`alpha = 1 − dimMix` 原生调制）；只走 tint 臂，矢量/烘焙臂零消费（逐字节锚）。
+   * [WXG-T-1146 TODO-FLOW-01 · §3.3 → WXG-T-1172] Focus Dim：非目标珠 tint 臂的
+   * 退让比例（fx 带 `dim`/`dimStop`，合成结果乘暗）；只走 tint 臂，矢量/烘焙臂零消费（逐字节锚）。
    */
   readonly dimMix?: number;
   /**
@@ -537,10 +539,9 @@ export function drawTargetTile(
     if (tileId !== undefined) {
       // `fx.base` = 本格**目标色本色**（与 `drawEmptySocket` 同源）；mask 的 d=0.70 外圈
       // 合成后 = `mix(base, −0.30)` = 旧 B0 的 `edge` ⇒ 零新色、零新系数。
-      // [WXG-T-1146 → WXG-T-1154 · P0-1] Focus Dim：非目标格退让改走 **`alpha` 原生调制**
-      //（⛔ 严禁把混色 hex 写进 `fx.base`：那会让 `(maskId, base)` 键数击穿 64 格图集）。
-      tintBlitOpts.fx = tintFx(beadColorOf(inks, colorIdx));
-      tintBlitOpts.alpha = dimAlpha(options.dimMix);
+      // [WXG-T-1146 → WXG-T-1172] Focus Dim：非目标格退让改走 **`fx.dim` 乘暗**
+      //（⛔ 严禁把乘暗 hex 写进 `fx.base`：那会让 `(maskId, base)` 键数击穿 64 格图集）。
+      tintBlitOpts.fx = focusDimFx(beadColorOf(inks, colorIdx), options.dimMix);
       builder.blit(tileId, cx - s / 2, cy - s / 2, s, s, tintBlitOpts);
       tintBlitOpts.alpha = undefined; // 复用槽严格复位，⛔ 跨格泄漏
       return true;
@@ -560,21 +561,21 @@ export interface TargetTileOptions {
   /** 风格白名单键；不传 ⇒ `DEFAULT_BEAD_STYLE_ID`。 */
   readonly styleId?: string;
   /**
-   * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3 → WXG-T-1154 · P0-1] Focus Dim：非目标格 tint 臂
-   * 的退让比例（`alpha = 1 − dimMix` 原生调制，斜坡满档 = `FOCUS_DIM_MIX × focusDimProgress`）。
+   * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3 → WXG-T-1172] Focus Dim：非目标格 tint 臂
+   * 的退让比例（fx 带 `dim = dimMix` / `dimStop = FOCUS_DIM_MIX` 乘暗，斜坡满档 = `FOCUS_DIM_MIX × focusDimProgress`）。
    * **只走 tint-blit 调制** ⇒ 0 新增图元；`undefined`/0 ⇒ 逐字节 = 今日（V-5 绿线锚）。
    */
   readonly dimMix?: number;
 }
 
 /**
- * [WXG-T-1146 → WXG-T-1154 · P0-1] Focus Dim 退让 α 调制：`dimMix > 0` ⇒ `alpha = 1 − dimMix`
- *（Blit 原生透明度，⛔ 不再 `mixWith` 混色进 `fx.base` ⇒ 图集唯一键恒 ≤ 色数×2、
- *  热路径零字符串分配）；`dimMix` 缺省/0 ⇒ `undefined` ⇒ blit 不落 `alpha` 键，
+ * [WXG-T-1146 → WXG-T-1172] Focus Dim 乘暗 fx：`dimMix > 0` ⇒ `tintFxDim(base, dimMix, FOCUS_DIM_MIX)`
+ *（合成结果 × (1−dim)，形状 alpha 不动 ⇒ 格底不透出；⛔ 乘暗色不入 `fx.base` ⇒ 图集唯一键恒 ≤ 色数×2、
+ *  热路径零字符串分配）；`dimMix` 缺省/0 ⇒ `tintFx(base)`，不落 `dim`/`dimStop`/`alpha` 键，
  *  无选中态逐字节 = 旧默认帧（V-5 绿线锚）。
  */
-function dimAlpha(dimMix: number | undefined): number | undefined {
-  return dimMix !== undefined && dimMix > 0 ? Math.max(0, 1 - dimMix) : undefined;
+function focusDimFx(base: string, dimMix: number | undefined): BlitFx {
+  return dimMix !== undefined && dimMix > 0 ? tintFxDim(base, dimMix, FOCUS_DIM_MIX) : tintFx(base);
 }
 
 
@@ -910,14 +911,13 @@ export function drawFilledBead(
       // 矢量臂 `facet-4.ts:151` 的层集用 `endpointOf(inks, colorIdx)` = **珠色**；
       // 而错位/交换态（`beads-game.ts:2290` 的 `beadColorIdx !== colorIdx`）真实存在
       // ⇒ 取 targetColorIdx 会让**两臂渲出不同颜色**（实测逐扇 ΔE ≈ 52，2026-10-03）。
-      // `[ADR-0029 §8.2]` 具象化在效果模块（`tintFx`），⛔ 不在 beads 手写 `{ base }` 字面量。
-      // [WXG-T-1146 → WXG-T-1154 · P0-1] Focus Dim：非目标珠退让改走 `alpha` 原生调制
-      //（同 tile 一条调制腿；⛔ 混色 hex 不入 `fx.base`，图集键数锁死在色数×2）。
-      // [WXG-T-1169] 飞行珠 blit 打 `fx.flight` 标记（tintFx 每珠新建对象 ⇒ 零跨珠泄漏）。
+      // `[ADR-0029 §8.2]` 具象化在效果模块（`tintFx` / `tintFxDim`），⛔ 不在 beads 手写 `{ base }` 字面量。
+      // [WXG-T-1146 → WXG-T-1172] Focus Dim：非目标珠退让改走 `fx.dim` 乘暗
+      //（同 tile 一条调制腿；⛔ 乘暗色不入 `fx.base`，图集键数锁死在色数×2）。
+      // [WXG-T-1169] 飞行珠 blit 打 `fx.flight` 标记（tintFx 每珠新建对象 ⇒ 零跨珠泄漏；飞行珠恒 dimMix=0）。
       tintBlitOpts.fx = options.flight === true
         ? Object.assign(tintFx(beadColorOf(inks, colorIdx)), { flight: 1 })
-        : tintFx(beadColorOf(inks, colorIdx));
-      tintBlitOpts.alpha = dimAlpha(options.dimMix);
+        : focusDimFx(beadColorOf(inks, colorIdx), options.dimMix);
       // `[WXG-T-1122]` 抬起放大补回位图臂：mask 有透明留白，整帧放 4% 才等于珠面放 4%。
       // ⛔ 只吃 `liftT` 通道；`options.scale`（pop/wave/denied）仍不入 blit（旧口径不变）。
       const tintOuter = outer * (1 + BEAD_CARD.liftScaleGain * liftT);
