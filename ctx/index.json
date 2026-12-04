@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "539d2b18a1c56f01e99c2baec3d5af3e8aeeba44601d847856b0b7f3e899c2f7",
+      "sha256": "11dc5b747b9b3459dfa8e678c29f0f0401d1276f53b9510d32bef46eda62d3ee",
       "tier": "normal",
       "sections": [
         {
@@ -112999,17 +112999,17 @@
     },
     {
       "path": "production/qa/beads/ux04-device-stress-protocol.md",
-      "tokens": 2443,
-      "lines": 101,
-      "sha256": "063719539ff1c475a14cd9ef06c10a655cec56cfc4baa97b4463fb1c2439d193",
+      "tokens": 3175,
+      "lines": 105,
+      "sha256": "9253cfbfb37f2d2edd640ad30019c28845e97cc57c47d70892c7b8d742f86157",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 叠加压测规程（WXG-T-1163）",
           "level": 1,
           "startLine": 1,
-          "endLine": 102,
-          "tokens": 2413,
+          "endLine": 106,
+          "tokens": 3145,
           "summary": "状态：仪表已落地，真机实测 BLOCKED（见 §0）。本文件只落测法、判据与空白回填表；",
           "keywords": [
             "§0",
@@ -113102,8 +113102,8 @@
           "anchor": "§4 实测回填表（⛔ 预填 = 结论作废；全部 [待真机回填]）",
           "level": 2,
           "startLine": 58,
-          "endLine": 97,
-          "tokens": 646,
+          "endLine": 101,
+          "tokens": 1379,
           "summary": "",
           "keywords": [
             "实测回填表",
@@ -113118,9 +113118,11 @@
           "level": 3,
           "startLine": 60,
           "endLine": 69,
-          "tokens": 116,
-          "summary": "机型 / 系统版本 [待真机回填] [待真机回填]",
+          "tokens": 169,
+          "summary": "机型 / 系统版本 [待真机回填] [待真机回填] 华为畅享 70 Pro Max / 鸿蒙系统",
           "keywords": [
+            "Pro",
+            "Max",
             "设备与环境"
           ]
         },
@@ -113128,25 +113130,25 @@
           "anchor": "§4.2 场景读数（每格抄 `__ux04.line()` 原文，一行一格）",
           "level": 3,
           "startLine": 70,
-          "endLine": 88,
-          "tokens": 328,
-          "summary": "iOS zoom1.5 touchbase-iOS-z1.5 [待真机回填] [待真机回填]",
+          "endLine": 92,
+          "tokens": 712,
+          "summary": "HarmonyOS zoom2.0（真机调试） touchbase-iOS-z1.5（占位 tag，实际鸿蒙） [UX0",
           "keywords": [
             "__ux04.line()",
             "ux04",
             "line",
-            "iOS",
-            "zoom1",
+            "HarmonyOS",
+            "zoom2",
             "touchbase"
           ]
         },
         {
           "anchor": "§4.3 归因摘要（回填后填写）",
           "level": 3,
-          "startLine": 89,
-          "endLine": 97,
-          "tokens": 159,
-          "summary": "触控投递率（touch Hz）iOS / Android 各是多少？与标称采样率差多少？ [待真机回填]",
+          "startLine": 93,
+          "endLine": 101,
+          "tokens": 454,
+          "summary": "触控投递率（touch Hz）iOS / Android 各是多少？与标称采样率差多少？ iOS / Android [",
           "keywords": [
             "touch",
             "iOS",
@@ -113158,8 +113160,8 @@
         {
           "anchor": "§5 收尾纪律",
           "level": 2,
-          "startLine": 98,
-          "endLine": 102,
+          "startLine": 102,
+          "endLine": 106,
           "tokens": 99,
           "summary": "回填完成后：本表结论回 production/TASKS.md WXG-T-1163 条目；WARN/FAIL 轮次按 ",
           "keywords": [

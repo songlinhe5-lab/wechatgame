@@ -59,18 +59,22 @@ __ux04.line()
 
 ### 4.1 设备与环境
 
-| 字段 | iOS | Android |
-|---|---|---|
-| 机型 / 系统版本 | [待真机回填] | [待真机回填] |
-| 微信版本 / 基础库 | [待真机回填] | [待真机回填] |
-| 屏幕刷新率（标称） | [待真机回填] | [待真机回填] |
-| 触控采样率（标称） | [待真机回填] | [待真机回填] |
-| 构建 commit | [待真机回填] | [待真机回填] |
+| 字段 | iOS | Android | HarmonyOS（首轮实测 · 2026-12-04） |
+|---|---|---|---|
+| 机型 / 系统版本 | [待真机回填] | [待真机回填] | 华为畅享 70 Pro Max / 鸿蒙系统 |
+| 微信版本 / 基础库 | [待真机回填] | [待真机回填] | 基础库 3.18.1（真机调试通道） |
+| 屏幕刷新率（标称） | [待真机回填] | [待真机回填] | [未测标称] |
+| 触控采样率（标称） | [待真机回填] | [待真机回填] | [未测标称] |
+| 构建 commit | [待真机回填] | [待真机回填] | `6fb70a56` |
 
 ### 4.2 场景读数（每格抄 `__ux04.line()` 原文，一行一格）
 
 | 轮次 | tag | 完整单行读数 | 定级 |
 |---|---|---|---|
+| HarmonyOS zoom2.0（真机调试） | `touchbase-iOS-z1.5`（占位 tag，实际鸿蒙） | `[UX04][touchbase-iOS-z1.5] n=985 zoom=2.00..2.00 touch=31.9Hz(591ev) fps=56(p95=29.0 max=54.0 stall) glide=0f flt=0(0f) hap=0(0.0Hz) tick=6.1 draw=4.9(b=1.8/v=1.9) idle=9.8 heap=0.0M` | **FAIL**（`verdict=stall`, `max=54.0ms`；注：含真机调试通道开销） |
+| HarmonyOS zoom2.0（真机调试） | `glide-iOS-z1.5`（占位 tag，实际鸿蒙） | `[UX04][glide-iOS-z1.5] n=1756 zoom=2.00..2.00 touch=22.6Hz(704ev) fps=63(p95=22.0 max=45.0 stall) glide=436f flt=0(0f) hap=0(0.0Hz) tick=6.1 draw=4.5(b=1.5/v=1.8) idle=9.1 heap=0.0M` | **FAIL**（`verdict=stall`, `max=45.0ms`；注：含真机调试通道开销） |
+| HarmonyOS zoom1.40（真机调试） | `flight-iOS-z1.5`（占位 tag，实际鸿蒙） | `[UX04][flight-iOS-z1.5] n=2566 zoom=1.40..1.40 touch=7.7Hz(394ev) fps=53(p95=46.0 max=96.0 stall) glide=98f flt=24(131f) hap=14(12.0Hz) tick=13.2 draw=8.6(b=2.8/v=4.8) idle=3.3 heap=0.0M` | **FAIL**（`verdict=stall`, `max=96.0ms`；`zoom=1.40 < 1.5`） |
+| HarmonyOS zoom1.40（真机调试） | `haptic-iOS-z1.5`（占位 tag，实际鸿蒙） | `[UX04][haptic-iOS-z1.5] n=2124 zoom=1.40..1.40 touch=6.3Hz(256ev) fps=59(p95=22.0 max=39.0 accumulator-jitter) glide=8f flt=12(131f) hap=13(12.0Hz) tick=12.9 draw=8.3(b=2.7/v=4.7) idle=2.9 heap=0.0M` | **WARN**（`verdict=accumulator-jitter`, `max=39.0ms`；`zoom=1.40 < 1.5`） |
 | iOS zoom1.5 | `touchbase-iOS-z1.5` | [待真机回填] | [待真机回填] |
 | iOS zoom1.5 | `glide-iOS-z1.5` | [待真机回填] | [待真机回填] |
 | iOS zoom1.5 | `flight-iOS-z1.5` | [待真机回填] | [待真机回填] |
@@ -90,10 +94,10 @@ __ux04.line()
 
 | 问题 | 结论 |
 |---|---|
-| 触控投递率（`touch` Hz）iOS / Android 各是多少？与标称采样率差多少？ | [待真机回填] |
-| 惯性滑行 / 32 槽飞行叠加是否引入 dt 尖刺（`stall` 帧出现在哪组）？ | [待真机回填] |
-| 短震高频时 `max`/`p95` 是否显著劣化（S-HAPTIC vs S-FLIGHT 对照）？若坐实 ⇒ 另立节流单 | [待真机回填] |
-| `heap` 峰值与 `idle` 是否支持 GPU/present 反压假设（baseline §14.1「空」口径）？ | [待真机回填] |
+| 触控投递率（`touch` Hz）iOS / Android 各是多少？与标称采样率差多少？ | iOS / Android `[待真机回填]`；HarmonyOS（畅享 70 Pro Max，真机调试态 `zoom=2.00`）`touchbase` 实测 **31.9Hz**（591ev / 985f）。 |
+| 惯性滑行 / 32 槽飞行叠加是否引入 dt 尖刺（`stall` 帧出现在哪组）？ | iOS / Android `[待真机回填]`；HarmonyOS 四组里前 3 组均现 `stall`（`touchbase` 54ms、`glide` 45ms、`flight` 96ms）。关键对照：无飞行时 `tick=6.1ms, draw=4.5~4.9ms(v=1.8~1.9ms), idle=9.1~9.8ms`；飞行并发（`flt=12~24, 131f`）时 **`tick` 翻倍至 `12.9~13.2ms`、`draw` 翻倍至 `8.3~8.6ms(v=4.7~4.8ms)`、`idle` 压至 `2.9~3.3ms`**，总耗时超 16.7ms 预算（注：含真机调试通道开销，待无调试预览对照）。 |
+| 短震高频时 `max`/`p95` 是否显著劣化（S-HAPTIC vs S-FLIGHT 对照）？若坐实 ⇒ 另立节流单 | iOS / Android `[待真机回填]`；HarmonyOS 实测 `haptic`（`hap=13, 12.0Hz`, `fps=59, p95=22.0, max=39.0`）**未劣于**同峰值 `flight`（`hap=14, 12.0Hz`, `fps=53, p95=46.0, max=96.0`），当前证据不支持短震主因（K-225）。 |
+| `heap` 峰值与 `idle` 是否支持 GPU/present 反压假设（baseline §14.1「空」口径）？ | iOS / Android `[待真机回填]`；HarmonyOS `wx.getPerformance` 返回 `heap=0.0M`（未暴露堆读数），`idle` 在飞行并发期从 `9.1~9.8ms` 降至 `2.9~3.3ms`（`tick+draw` 约 `21.2~21.8ms` 已占满 CPU 主线程帧预算）。 |
 
 ## 5. 收尾纪律
 
