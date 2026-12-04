@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "919865b8 · 工作树（WXG-T-298）",
+  "capturedFrom": "ecfecf87 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -181,17 +181,17 @@
         "overlay": "none",
         "phase": "paused"
       },
-      "total": 606,
+      "total": 608,
       "kinds": {
         "polygon": 156,
         "rect": 265,
         "line": 103,
         "circle": 63,
-        "container": 2,
-        "containerEnd": 2,
+        "container": 3,
+        "containerEnd": 3,
         "text": 15
       },
-      "sha": "f3c83618f3046e125158ba219868b0c993a1af10a5d6fcd4dc8dd2393daee225",
+      "sha": "3b4d5fa26a1a7208e7c73898f088b0df680f4676dca1978da3b4fbbd035cbeac",
       "background": "#F1E8D8",
       "transform": null
     },
