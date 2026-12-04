@@ -78,3 +78,11 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P0] 清除白名单外文件改动并迁移测试**：`games/beads/tests/beads-shell.test.ts`（`+67/-2`）不在 `spec.md §4` 硬白名单内，且未经请求修改。用 `git checkout 31bb03c3 -- games/beads/tests/beads-shell.test.ts` 还原该文件，并将其新增的 `clearPanelVisible` / `PhaseRouteBinder` 相关过关面板延迟显示测试迁移至白名单文件 `games/beads/tests/iron-finale.test.ts`。
+- [ ] `T-Fix-02` **[P1] 修复金样本悬空锚 `capturedFrom`**：`games/beads/tests/__fixtures__/ui-golden.json`（第 7 行 `"capturedFrom": "0caa9220 · 工作树（WXG-T-298）"`）指向 rebase 前的悬空提交 `0caa9220`。完成 `T-Fix-01` 与 `T-Fix-03` 后，使用官方 `ui-golden-capture` 重新抓取并落盘 `games/beads/tests/__fixtures__/ui-golden.json`，确保 `capturedFrom` 锚定真实可达提交，且仅 `clear` 场景更新、其余 10 场景逐字节零漂移。
+- [ ] `T-Fix-03` **[P2] 收口热路径分配、斜扫注释与 tint-blit 尺寸断言**：
+  1. `games/beads/src/view/play-page.ts:866`：将 `drawGrid()` 内每次调用新建的 `ironState` 对象字面量提取为模块级预分配复用 scratch（类似 `ironStarPts`），消除 `ironOn === false` 与逐帧热路径堆分配。
+  2. `games/beads/src/view/play-page.ts:1421`：将注释 `"从左下扫到右上"` 修正为与 `u = x - y`（Y-up 下 `min(x - y)` 到 `max(x - y)`，即左上到右下）一致的描述。
+  3. 同步运行 `pnpm run framework:sync` 更新 Cocos 镜像 `games/beads/cocos/assets/scripts/game/view/play-page.ts`。
+  4. `games/beads/tests/iron-finale.test.ts:384-408`：在 Cocos tint-blit 臂用例中补充断言融合后盘面珠格 `blit.w`、`blit.h` 均等于 `snap.gridPitch + TILE_BLEED * 2`。

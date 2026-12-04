@@ -119778,7 +119778,7 @@
       "path": "production/specs/beads-av-01-ironing-finale/checklist.md",
       "tokens": 1226,
       "lines": 42,
-      "sha256": "d80468fadac104782631d4505c9726adff01f0e7c5527fd3e13e5e7c41fa0a10",
+      "sha256": "f589aff8ff28888a21975fd02272e15f4176a7e7c2468f94008cda4b769662cf",
       "tier": "normal",
       "sections": [
         {
@@ -119803,7 +119803,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 200,
-          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未修改 clear-panel.ts、palette",
           "keywords": [
             "§4",
             "spec",
@@ -120224,17 +120224,17 @@
     },
     {
       "path": "production/specs/beads-av-01-ironing-finale/tasks.md",
-      "tokens": 2405,
-      "lines": 80,
-      "sha256": "fe9370c0a50e2954beefc6b45305b9f7cd7dff1d15cf073e20d7b21129a27e33",
+      "tokens": 2915,
+      "lines": 88,
+      "sha256": "4cd3e610619a3b8c159b54327b7abd1651918a6898a1c836385d290860b74056",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Beads AV-01 过关 3 段式「烫熨融合成型」收尾演出",
           "level": 1,
           "startLine": 1,
-          "endLine": 81,
-          "tokens": 2383,
+          "endLine": 89,
+          "tokens": 2893,
           "summary": "关联 Spec：production/specs/beads-av-01-ironing-finale/spec.md ",
           "keywords": [
             "Tasks",
@@ -120292,8 +120292,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 78,
-          "endLine": 81,
-          "tokens": 38,
+          "endLine": 89,
+          "tokens": 548,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

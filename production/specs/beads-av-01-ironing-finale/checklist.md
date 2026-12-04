@@ -3,7 +3,7 @@
 > 关联：`production/specs/beads-av-01-ironing-finale/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1164`
 
 ## 1. 契约与白名单
-- [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（未修改 `clear-panel.ts`、`palette.ts`、`systems-index.md §3`、`wxg-t-211-s3-seal.json`、`packages/framework/**`）
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（未修改 `clear-panel.ts`、`palette.ts`、`systems-index.md §3`、`wxg-t-211-s3-seal.json`、`packages/framework/**`）
 - [x] 未触碰或暂存工作区原有并发脏文件（`games/beads/package.json` 及 4 个未追踪 `.meta`）
 - [x] 导出常量、函数签名与字段（`IRON_*`、`WAVE_MS = 800`、`ironFinaleEnvelope`、`ironCellFuseProgress`、`ironFused`、`tweenToFit`、`snapFinale`、`canSkipWave`、`skipWave`、`syncPhase(..., clearPanelVisible)`）与 `spec.md §3` 完全一致
 - [x] 未触碰 `spec.md §5` 列明的任何 Out of Scope 事项（未改 `AUDIO_CLIP_TOTAL = 20`，未新增纹理/Shader）
@@ -25,7 +25,7 @@
 
 ## 4. 视觉 / 金样本 / 框架镜像
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
-- [x] 已使用官方 `ui-golden-capture` 重抓 `games/beads/tests/__fixtures__/ui-golden.json`，且仅 `clear` 场景变动、其余 10 场景逐字节零漂移
+- [ ] 已使用官方 `ui-golden-capture` 重抓 `games/beads/tests/__fixtures__/ui-golden.json`，且仅 `clear` 场景变动、其余 10 场景逐字节零漂移
 - [x] `games/beads/tests/bead-style-seal.test.ts` 无需改动测试夹具即全绿
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
