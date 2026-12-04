@@ -1,0 +1,143 @@
+/**
+ * [WXG-T-1167 · TODO-AV-04] 珠面材质差异化微振动与音色微调 —— **纯数据可扩展表**。
+ *
+ * 键 = 现役正式珠面 `beadStyle`（`facet-4` / `matte` / `jelly` / `pearl`，真源
+ * `config/bead-styles/registry.ts`）；未来新增材质只增表项，零代码分支（Q1-A）。
+ * 池外 / 未知 / 原型链键一律回落 `facet-4` 恒等基准 ⇒ 默认档逐字等价现网。
+ *
+ * 红线：
+ *  · 微信短震安全（Q3-A）：触觉只允许 `Extract<HapticKind, 'light' | 'medium'> | null`
+ *    （`drivers/wechat.ts` 把其余 kind 退化为 400ms `wx.vibrateLong`，⛔ 不得进入本表）；
+ *  · 倍频硬钳 `[MATERIAL_RATE_MIN, MATERIAL_PLACE_RATE_MAX]`、音量钳
+ *    `[MATERIAL_VOLUME_MIN, MATERIAL_VOLUME_MAX]`（Q2-A，只调 `sfx_place`/`sfx_select`）；
+ *  · 热路径零分配：解析与调制全是查表 + 数值钳位，无对象/集合构造（AGENTS §3）。
+ *
+ * DAG：本模块只依赖 `@wxgame/framework` 类型与 `./tuning/*`，⛔ 不得被 tuning 反向引用。
+ */
+import type { HapticKind } from '@wxgame/framework';
+import { FACET4_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID } from './tuning/bead-style.js';
+import type { AudioPlaceModulation, AudioPlaceModulator } from './tuning/audio.js';
+
+/** WeChat `vibrateShort` 安全子集（`light`/`medium` 之外的 kind 会退化 `vibrateLong`）。 */
+export type MaterialShortHapticKind = Extract<HapticKind, 'light' | 'medium'>;
+
+/** 材质叠乘后的倍频硬上限（`jelly` 最高档 2.245 × 1.06 = 2.3797 ≤ 2.40）。 */
+export const MATERIAL_PLACE_RATE_MAX = 2.4;
+/** 倍频硬下限（防异常表项把音高压成哑声）。 */
+export const MATERIAL_RATE_MIN = 0.75;
+/** 音量钳位下界。 */
+export const MATERIAL_VOLUME_MIN = 0.5;
+/** 音量钳位上界（材质只可减弱，⛔ 不得越过基准响度）。 */
+export const MATERIAL_VOLUME_MAX = 1.0;
+
+/** 单款珠面的音画反馈档案：落子/选珠两路调制 + 落子节拍触觉三量。 */
+export interface BeadMaterialFeedbackProfile {
+  readonly id: string;
+  readonly place: Readonly<Required<AudioPlaceModulation>>;
+  readonly select: Readonly<Required<AudioPlaceModulation>>;
+  /** 批内过程拍触觉（`null` = 该材质过程拍静默）。 */
+  readonly placeHaptic: MaterialShortHapticKind | null;
+  /** 批末拍触觉（`null` = 末拍静默）。 */
+  readonly lastBeatHaptic: MaterialShortHapticKind | null;
+  /** 过程拍稀疏步幅：`order % stride === 0` 才震（≥1 整数）。 */
+  readonly hapticBeatStride: number;
+}
+
+const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
+  id: FACET4_STYLE_ID,
+  place: Object.freeze({ rateMul: 1.0, volumeMul: 1.0 }),
+  select: Object.freeze({ rateMul: 1.0, volumeMul: 1.0 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'light',
+  hapticBeatStride: 2,
+});
+const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
+  id: MATTE_STYLE_ID,
+  place: Object.freeze({ rateMul: 0.94, volumeMul: 0.92 }),
+  select: Object.freeze({ rateMul: 0.95, volumeMul: 0.92 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'light',
+  hapticBeatStride: 3,
+});
+const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
+  id: JELLY_STYLE_ID,
+  place: Object.freeze({ rateMul: 1.06, volumeMul: 0.96 }),
+  select: Object.freeze({ rateMul: 1.08, volumeMul: 0.96 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'light',
+  hapticBeatStride: 1,
+});
+const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
+  id: PEARL_STYLE_ID,
+  place: Object.freeze({ rateMul: 1.02, volumeMul: 0.98 }),
+  select: Object.freeze({ rateMul: 1.03, volumeMul: 0.98 }),
+  placeHaptic: 'light',
+  lastBeatHaptic: 'medium',
+  hapticBeatStride: 2,
+});
+
+/** 材质反馈唯一真源表（深冻结；新增材质 = 只加表项）。 */
+export const BEAD_MATERIAL_FEEDBACK_TABLE: Readonly<Record<string, BeadMaterialFeedbackProfile>> = Object.freeze({
+  [FACET4_STYLE_ID]: FACET4,
+  [MATTE_STYLE_ID]: MATTE,
+  [JELLY_STYLE_ID]: JELLY,
+  [PEARL_STYLE_ID]: PEARL,
+});
+
+/** 池外/未知 id 的恒等回落基准 = `facet-4`（默认档逐字等价现网）。 */
+export const DEFAULT_BEAD_MATERIAL_FEEDBACK: BeadMaterialFeedbackProfile =
+  BEAD_MATERIAL_FEEDBACK_TABLE[FACET4_STYLE_ID]!;
+
+/**
+ * 查表解析（零分配）：⛔ 不用 `in` / 直查，`hasOwnProperty` 防 `toString`/`__proto__`/
+ * `constructor` 等原型链键误命中（S1④）。
+ */
+export function resolveBeadMaterialFeedback(
+  materialId?: string,
+  table: Readonly<Record<string, BeadMaterialFeedbackProfile>> = BEAD_MATERIAL_FEEDBACK_TABLE,
+): BeadMaterialFeedbackProfile {
+  if (
+    typeof materialId === 'string' &&
+    materialId.length > 0 &&
+    Object.prototype.hasOwnProperty.call(table, materialId)
+  ) {
+    return table[materialId]!;
+  }
+  return DEFAULT_BEAD_MATERIAL_FEEDBACK;
+}
+
+/** AV-03 预留调制器接线的落子实现：`(基准倍频, 材质 id) → place 调制`（基准倍频不参与查表）。 */
+export const modulatePlaceByMaterial: AudioPlaceModulator = (_baseRate, materialId) =>
+  resolveBeadMaterialFeedback(materialId).place;
+
+/** `基准倍频 × rateMul` 钳至 `[MATERIAL_RATE_MIN, min(maxRate, MATERIAL_PLACE_RATE_MAX)]`；异常输入回恒等/钳基值。 */
+export function applyMaterialAudioRate(baseRate: number, rateMul: number, maxRate: number = MATERIAL_PLACE_RATE_MAX): number {
+  if (!Number.isFinite(baseRate) || baseRate <= 0) return 1;
+  const safeMax = Number.isFinite(maxRate) && maxRate >= MATERIAL_RATE_MIN ? maxRate : MATERIAL_PLACE_RATE_MAX;
+  const r = Number.isFinite(rateMul) && rateMul > 0 ? baseRate * rateMul : baseRate;
+  return Math.min(Math.max(r, MATERIAL_RATE_MIN), safeMax);
+}
+
+/** `volumeMul` 钳至 `[MATERIAL_VOLUME_MIN, MATERIAL_VOLUME_MAX]`；异常输入回恒等 1。 */
+export function applyMaterialVolume(volumeMul: number): number {
+  if (!Number.isFinite(volumeMul) || volumeMul <= 0) return 1;
+  return Math.min(Math.max(volumeMul, MATERIAL_VOLUME_MIN), MATERIAL_VOLUME_MAX);
+}
+
+/**
+ * 落子节拍触觉判定（零分配）：末拍走 `lastBeatHaptic`；过程拍按 `hapticBeatStride`
+ * 稀疏（`order <= 0` 恒为过程首拍 ⇒ 震）。非法步幅回落 2（facet-4 现网口径）。
+ */
+export function shouldVibrateOnPlaceBeat(
+  order: number,
+  lastInBatch: boolean,
+  profile: BeadMaterialFeedbackProfile,
+): MaterialShortHapticKind | null {
+  if (lastInBatch) return profile.lastBeatHaptic;
+  if (profile.placeHaptic === null) return null;
+  const stride =
+    Number.isFinite(profile.hapticBeatStride) && profile.hapticBeatStride >= 1
+      ? Math.floor(profile.hapticBeatStride)
+      : 2;
+  return order <= 0 || order % stride === 0 ? profile.placeHaptic : null;
+}

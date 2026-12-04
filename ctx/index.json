@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "20fd19b9f7d62ae98acf63ac489a4a057201dee2aa81225d02c4bac798b3b414",
+      "sha256": "943f7670ea4cb87af61807d8c64a70fc9540925fe4368280a4c85dc854a98329",
       "tier": "normal",
       "sections": [
         {
@@ -28306,9 +28306,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-events.md",
-      "tokens": 10794,
+      "tokens": 11025,
       "lines": 218,
-      "sha256": "aaed9f69df17debbc17e6e6cb9d60407162ec2e8fa338ff7260a16d57ee4d014",
+      "sha256": "9901fc16759fe782c14105a638c4a9e0c7e7ac0bfc376a64246cf37fd5bc73b3",
       "tier": "normal",
       "sections": [
         {
@@ -28316,7 +28316,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 219,
-          "tokens": 10780,
+          "tokens": 11011,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判",
           "keywords": [
             "§4",
@@ -28425,7 +28425,7 @@
           "level": 2,
           "startLine": 122,
           "endLine": 151,
-          "tokens": 1307,
+          "tokens": 1538,
           "summary": "",
           "keywords": [
             "混音属性表",
@@ -28455,7 +28455,7 @@
           "level": 3,
           "startLine": 136,
           "endLine": 151,
-          "tokens": 750,
+          "tokens": 981,
           "summary": "⚠️ 现状缺陷（必须修）：beads-game.ts L1484 的 _sfx() 对所有 clip 统一传 minIn",
           "keywords": [
             "AudioPlayOptions.minInterval",
@@ -121338,17 +121338,17 @@
     },
     {
       "path": "production/specs/beads-av-04-material-feedback/checklist.md",
-      "tokens": 1062,
-      "lines": 38,
-      "sha256": "f9a403ead9807c10f3162cd4015f2d38e1f4b8a905c258dfbc56415e298c18b2",
+      "tokens": 1519,
+      "lines": 47,
+      "sha256": "7d7535cd8912f5e8f17b50b759b502c79868a0248b0d792be1e8d3a6810ef240",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads AV-04 珠面材质差异化微振动与音色微调可扩展表",
           "level": 1,
           "startLine": 1,
-          "endLine": 39,
-          "tokens": 1037,
+          "endLine": 48,
+          "tokens": 1493,
           "summary": "关联：production/specs/beads-av-04-material-feedback/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -121365,7 +121365,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 343,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（未触碰 .scene/.prefab/.meta、p",
           "keywords": [
             "§4",
             "spec",
@@ -121381,7 +121381,7 @@
           "startLine": 12,
           "endLine": 18,
           "tokens": 188,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "ES5",
             "Spread",
@@ -121397,7 +121397,7 @@
           "startLine": 19,
           "endLine": 26,
           "tokens": 182,
-          "summary": "[ ] 新增 games/beads/tests/bead-material-feedback.test.ts 并扩展 ",
+          "summary": "[x] 新增 games/beads/tests/bead-material-feedback.test.ts 并扩展 ",
           "keywords": [
             "games",
             "beads",
@@ -121413,7 +121413,7 @@
           "startLine": 27,
           "endLine": 30,
           "tokens": 80,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -121443,8 +121443,8 @@
           "anchor": "§6 执行端备注（供盲审，施工完成后回填）",
           "level": 2,
           "startLine": 36,
-          "endLine": 39,
-          "tokens": 41,
+          "endLine": 48,
+          "tokens": 497,
           "summary": "定向单测与 pnpm run verify 实测汇总：",
           "keywords": [
             "pnpm",
@@ -121731,7 +121731,7 @@
       "path": "production/specs/beads-av-04-material-feedback/tasks.md",
       "tokens": 2356,
       "lines": 61,
-      "sha256": "1256feabc9e91ad02196f211e9f6b016d3928106b7646353abf5e74159859e5b",
+      "sha256": "e540499dd898ab71170e112b9eb483c79bd73739309e2c1e208c2b5e757adf41",
       "tier": "normal",
       "sections": [
         {
@@ -121772,7 +121772,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 1800,
-          "summary": "[ ] Task 1: 创建珠面材质反馈纯数据可扩展表与纯函数计算器",
+          "summary": "[x] Task 1: 创建珠面材质反馈纯数据可扩展表与纯函数计算器",
           "keywords": [
             "Tasks",
             "Task"

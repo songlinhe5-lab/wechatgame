@@ -23,9 +23,11 @@ import {
   fireRewardedAd,
   fireShare,
   hapticKindFor,
+  hapticKindForMaterial,
 } from '../src/game/beads-game/effects-dispatch.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import {
+  AUDIO_BOARD_SELECT_RATE,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
@@ -238,6 +240,133 @@ describe('fireShare · 分享透传（WXG-T-405）', () => {
       throw new Error('share failed');
     });
     expect(() => fireShare({ share } as unknown as GameServices)).not.toThrow();
+  });
+});
+
+// ═════════════════ [WXG-T-1167 · TODO-AV-04] 材质调制腿（spec §6 S2）
+
+interface SfxCall {
+  id: string;
+  opts?: { rate?: number; volume?: number; minInterval?: number };
+}
+
+function optsSink(): { calls: SfxCall[]; sfx: (clipId: string, opts?: SfxCall['opts']) => void } {
+  const calls: SfxCall[] = [];
+  return { calls, sfx: (clipId, opts) => calls.push({ id: clipId, opts }) };
+}
+
+function materialRig(materialId: string) {
+  const bus = new EventBus<EventMap>();
+  const sink = optsSink();
+  attachAudioCues(bus, sink.sfx, () => false, () => false, () => materialId);
+  return { bus, calls: sink.calls };
+}
+
+/** 期望值 = `spec.md §3.1` 冻结表（board rate = `AUDIO_BOARD_SELECT_RATE × select.rateMul`）。 */
+const MATERIAL_EXPECT: Record<
+  string,
+  { place: SfxCall['opts']; select: SfxCall['opts']; board: SfxCall['opts'] }
+> = {
+  'facet-4': { place: undefined, select: undefined, board: { rate: AUDIO_BOARD_SELECT_RATE } },
+  matte: {
+    place: { rate: 0.94, volume: 0.92 },
+    select: { rate: 0.95, volume: 0.92 },
+    board: { rate: AUDIO_BOARD_SELECT_RATE * 0.95, volume: 0.92 },
+  },
+  jelly: {
+    place: { rate: 1.06, volume: 0.96 },
+    select: { rate: 1.08, volume: 0.96 },
+    board: { rate: AUDIO_BOARD_SELECT_RATE * 1.08, volume: 0.96 },
+  },
+  pearl: {
+    place: { rate: 1.02, volume: 0.98 },
+    select: { rate: 1.03, volume: 0.98 },
+    board: { rate: AUDIO_BOARD_SELECT_RATE * 1.03, volume: 0.98 },
+  },
+};
+
+describe('attachAudioCues · [WXG-T-1167] 材质调制（getMaterialId 第五参）', () => {
+  it('S2① 物理接触双音：bead:placed（非批量）/ tray:selected / board:selected 按 4 款材质透传 rate + volume', () => {
+    for (const id of ['facet-4', 'matte', 'jelly', 'pearl']) {
+      const exp = MATERIAL_EXPECT[id]!;
+      const place = materialRig(id);
+      place.bus.emit('bead:placed', { row: 0, col: 0, colorIdx: 0, slot: 0 });
+      expect(place.calls, `${id} bead:placed`).toEqual([{ id: AUDIO_CLIP_PLACE, opts: exp.place }]);
+
+      const tray = materialRig(id);
+      tray.bus.emit('tray:selected', { slot: 0, colorIdx: 0 });
+      expect(tray.calls, `${id} tray:selected`).toEqual([{ id: AUDIO_CLIP_SELECT, opts: exp.select }]);
+
+      const board = materialRig(id);
+      board.bus.emit('board:selected', { row: 0, col: 0, colorIdx: 0 });
+      expect(board.calls, `${id} board:selected`).toEqual([{ id: AUDIO_CLIP_SELECT, opts: exp.board }]);
+    }
+  });
+
+  it('S2② 其余 clip 零调制：传入 getMaterialId 后 reject/combo×4/urgent×2/tray_full/stage/powerup 仍无 opts', () => {
+    const r = materialRig('jelly');
+    r.bus.emit('bead:rejected', { row: 0, col: 0, colorIdx: 0 });
+    r.bus.emit('combo:up', { streak: 2, multiplier: 1, tier: 1 });
+    r.bus.emit('combo:up', { streak: 3, multiplier: 1.5, tier: 2 });
+    r.bus.emit('combo:up', { streak: 5, multiplier: 2, tier: 3 });
+    r.bus.emit('combo:break', { reason: 'wrong' });
+    r.bus.emit('timer:urgent', {});
+    r.bus.emit('timer:tick', { remaining: TIMER_URGENT_T });
+    r.bus.emit('tray:full', {});
+    r.bus.emit('sprint:stage', { stageIndex: 1, nextParams: {} });
+    r.bus.emit('powerup:used', { type: 'clear-slot', affectedCells: [{ row: 0, col: 0 }] });
+    expect(r.calls.map((c) => c.id)).toEqual([
+      AUDIO_CLIP_REJECT,
+      AUDIO_CLIP_COMBO_T1,
+      AUDIO_CLIP_COMBO_T2,
+      AUDIO_CLIP_COMBO_T3,
+      AUDIO_CLIP_COMBO_BREAK,
+      AUDIO_CLIP_URGENT_BEAT,
+      AUDIO_CLIP_URGENT_BEAT,
+      AUDIO_CLIP_TRAY_FULL,
+      AUDIO_CLIP_STAGE,
+      AUDIO_CLIP_POWERUP,
+      AUDIO_CLIP_DISSOLVE,
+    ]);
+    for (const c of r.calls) expect(c.opts, c.id).toBeUndefined();
+  });
+
+  it('S2③ hapticKindForMaterial：bead:placed 随材质解析（4 款 + 池外回落均 light），其余事件逐字委托 hapticKindFor', () => {
+    for (const id of ['facet-4', 'matte', 'jelly', 'pearl', 'lineart-18', '']) {
+      expect(hapticKindForMaterial('bead:placed', id), id).toBe('light');
+    }
+    expect(hapticKindForMaterial('bead:placed')).toBe('light');
+    expect(hapticKindForMaterial('bead:rejected', 'pearl')).toBe('heavy');
+    expect(hapticKindForMaterial('combo:up', 'pearl')).toBe('medium');
+    expect(hapticKindForMaterial('combo:break', 'pearl')).toBe('heavy');
+    expect(hapticKindForMaterial('level:failed', 'pearl')).toBe('warning');
+    expect(hapticKindForMaterial('powerup:used', 'pearl')).toBe('medium');
+    expect(hapticKindForMaterial('tray:selected', 'pearl')).toBeUndefined();
+    expect(hapticKindForMaterial('level:cleared', 'pearl')).toBeUndefined();
+  });
+
+  it('S2④ 向后兼容：未传 getMaterialId ⇒ 三处接触事件与现网 100% 恒等', () => {
+    const sink = optsSink();
+    const bus = new EventBus<EventMap>();
+    attachAudioCues(bus, sink.sfx);
+    bus.emit('bead:placed', { row: 0, col: 0, colorIdx: 0, slot: 0 });
+    bus.emit('tray:selected', { slot: 0, colorIdx: 0 });
+    bus.emit('board:selected', { row: 0, col: 0, colorIdx: 0 });
+    expect(sink.calls).toEqual([
+      { id: AUDIO_CLIP_PLACE, opts: undefined },
+      { id: AUDIO_CLIP_SELECT, opts: undefined },
+      { id: AUDIO_CLIP_SELECT, opts: { rate: AUDIO_BOARD_SELECT_RATE } },
+    ]);
+  });
+
+  it('S2⑤ 池外材质 id 经 getMaterialId 实时回落 facet-4 恒等（零 opts）', () => {
+    const r = materialRig('lineart-18');
+    r.bus.emit('bead:placed', { row: 0, col: 0, colorIdx: 0, slot: 0 });
+    r.bus.emit('tray:selected', { slot: 0, colorIdx: 0 });
+    expect(r.calls).toEqual([
+      { id: AUDIO_CLIP_PLACE, opts: undefined },
+      { id: AUDIO_CLIP_SELECT, opts: undefined },
+    ]);
   });
 });
 

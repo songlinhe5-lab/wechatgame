@@ -76,8 +76,10 @@ export interface FeedbackFxHost {
    * `vibrate` = 首拍 / 每 2 颗 / 末拍 light 节拍（计划 §3.4）；
    * `[WXG-T-1154 · P0-3]` `lastInBatch` = 本批末珠拍 ⇒ 调用方须以 `minInterval: 0`
    * 透传 scheduler，保证末音不被同窗吞掉、严格卡在末珠触底帧。
+   * `[WXG-T-1167 · TODO-AV-04]` `order` = 本拍在批内的原始序号（未抽稀前），供调用方按
+   * 材质 `hapticBeatStride` 判定触觉稀疏度（`vibrate` 的通用节拍仍向后兼容）。
    */
-  placeBeat?(rate: number, vibrate: boolean, lastInBatch?: boolean): void;
+  placeBeat?(rate: number, vibrate: boolean, lastInBatch?: boolean, order?: number): void;
   /**
    * [WXG-T-1147] 单色齐备**引爆帧**：让位门释放（末珠触底、落位通道全空）那一帧回调，
    * 调用方播和弦音 + medium 触觉（哑巴修复③：声与光同在门释放帧，不在落子帧）。
@@ -867,7 +869,7 @@ export class FeedbackFx {
         while (glfx.beats < glfx.count && glfx.elapsedMs >= this._groupLandBeatMs(glfx.beats, maxOrder)) {
           const i = glfx.beats++;
           // [WXG-T-1149] 只抑制**该目标**已由飞行池接管的旧拍；并发飞行不得吞掉其他旧队列目标。
-          if (!glfx.flightOwned[i]) this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder);
+          if (!glfx.flightOwned[i]) this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder, i === maxOrder, i);
         }
         if (glfx.elapsedMs >= glfx.totalMs) {
           this._groupLandFx = null;
@@ -1129,7 +1131,7 @@ export class FeedbackFx {
     if (batchId === this._beatCursorId0) this._beatCursorOrd0 = nextOrd;
     else this._beatCursorOrd1 = nextOrd;
     this._flightBeatAtMs = now;
-    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch);
+    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch, order);
   }
 
   private _stepCombo(dt: number): void {
@@ -1224,13 +1226,11 @@ export class FeedbackFx {
   /**
    * [WXG-T-1147] 第 i 拍的 playbackRate = 音阶基浮点索引在倍频表上的线性插值
    * （半档顺延落在相邻两音之间），钳到表尾不越界。
+   * [WXG-T-1167] 收敛复用 `samplePentatonicRate`（AV-03 P2 观察项关闭：同一采样式
+   * 单一真源，K-174 同族防两处插值漂移）。
    */
   private _placeBeatRate(i: number): number {
-    const table = AUDIO_PLACE_PENTATONIC_RATES;
-    const idx = Math.min(this._placeScaleBase + i, table.length - 1);
-    const lo = Math.floor(idx);
-    const hi = Math.ceil(idx);
-    return table[lo]! + (table[hi]! - table[lo]!) * (idx - lo);
+    return samplePentatonicRate(this._placeScaleBase + i);
   }
 
   private _stepTapHint(dt: number): void {

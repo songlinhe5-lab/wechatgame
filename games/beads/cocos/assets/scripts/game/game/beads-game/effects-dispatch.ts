@@ -43,6 +43,11 @@ import {
   TIMER_URGENT_T,
 } from '../../config/tuning';
 import { COPY_TOKENS } from '../../config/copy-tokens';
+import {
+  applyMaterialAudioRate,
+  applyMaterialVolume,
+  resolveBeadMaterialFeedback,
+} from '../../config/bead-material-feedback';
 
 /**
  * 事件 → haptic kind 映射表（WXG-T-403）。
@@ -77,10 +82,20 @@ export function hapticKindFor(type: string): HapticKind | undefined {
   return HAPTIC_MAP.get(type);
 }
 
-/** sfx 请求选项（与 `GameSettings.sfx` 同形；[WXG-T-1147] 触底拍地板/变调透传）。 */
+/**
+ * [WXG-T-1167 · TODO-AV-04] 材质感知触觉派生：`bead:placed` 按现役珠面解析 WeChat 安全
+ * 短震（`light`/`medium`，`null` ⇒ 不派生）；其余事件逐字委托 `hapticKindFor`。
+ */
+export function hapticKindForMaterial(type: string, materialId?: string): HapticKind | undefined {
+  if (type === 'bead:placed') return resolveBeadMaterialFeedback(materialId).placeHaptic ?? undefined;
+  return hapticKindFor(type);
+}
+
+/** sfx 请求选项（与 `GameSettings.sfx` 同形；[WXG-T-1147] 触底拍地板/变调透传；[WXG-T-1167] 音量透传）。 */
 export interface SfxOpts {
   readonly rate?: number;
   readonly minInterval?: number;
+  readonly volume?: number;
 }
 
 /**
@@ -94,20 +109,58 @@ export interface SfxOpts {
  * [WXG-T-1147 · TODO-FLOW-02] `isBatchLanding` = 批量抑制门：组落座队列在臂时 `bead:placed`
  * **不即时发声**（发声改由 `FeedbackFx` 触底拍接管，计划 §3.4）；解环/单发无队列 ⇒
  * 本即时声口径逐字不变。事件本身照发（`bead:placed` 事件序零改动）。
+ *
+ * [WXG-T-1167 · TODO-AV-04] 第五参 `getMaterialId` = 材质调制门：**未传 ⇒ 行为与现网
+ * 100% 恒等**；传入 ⇒ 仅对物理接触双音（`bead:placed` 单发 / `tray:selected` /
+ * `board:selected` 叠乘 `AUDIO_BOARD_SELECT_RATE`）透传 `rate`+`volume`，其余 clip 零调制。
  */
 export function attachAudioCues(
   bus: EventBus<EventMap>,
   sfx: (clipId: string, opts?: SfxOpts) => void,
   isBatchLanding: () => boolean = () => false,
   isNormalMode: () => boolean = () => false,
+  getMaterialId?: () => string,
 ): (() => void)[] {
   return [
     bus.on('bead:placed', () => {
-      if (!isBatchLanding()) sfx(AUDIO_CLIP_PLACE);
+      if (isBatchLanding()) return;
+      if (!getMaterialId) {
+        sfx(AUDIO_CLIP_PLACE);
+        return;
+      }
+      const place = resolveBeadMaterialFeedback(getMaterialId()).place;
+      if (place.rateMul === 1 && place.volumeMul === 1) sfx(AUDIO_CLIP_PLACE);
+      else
+        sfx(AUDIO_CLIP_PLACE, {
+          rate: applyMaterialAudioRate(1, place.rateMul),
+          volume: applyMaterialVolume(place.volumeMul),
+        });
     }),
-    bus.on('tray:selected', () => sfx(AUDIO_CLIP_SELECT)),
+    bus.on('tray:selected', () => {
+      if (!getMaterialId) {
+        sfx(AUDIO_CLIP_SELECT);
+        return;
+      }
+      const select = resolveBeadMaterialFeedback(getMaterialId()).select;
+      if (select.rateMul === 1 && select.volumeMul === 1) sfx(AUDIO_CLIP_SELECT);
+      else
+        sfx(AUDIO_CLIP_SELECT, {
+          rate: applyMaterialAudioRate(1, select.rateMul),
+          volume: applyMaterialVolume(select.volumeMul),
+        });
+    }),
     // [WXG-T-1147 · 哑巴修复②] 盘面珠选原先全程无声：补接同 clip 的 1.12x 变体（计划 §3.4）。
-    bus.on('board:selected', () => sfx(AUDIO_CLIP_SELECT, { rate: AUDIO_BOARD_SELECT_RATE })),
+    bus.on('board:selected', () => {
+      if (!getMaterialId) {
+        sfx(AUDIO_CLIP_SELECT, { rate: AUDIO_BOARD_SELECT_RATE });
+        return;
+      }
+      const select = resolveBeadMaterialFeedback(getMaterialId()).select;
+      const rate = applyMaterialAudioRate(AUDIO_BOARD_SELECT_RATE, select.rateMul);
+      const volume = applyMaterialVolume(select.volumeMul);
+      if (volume === 1) sfx(AUDIO_CLIP_SELECT, { rate });
+      else sfx(AUDIO_CLIP_SELECT, { rate, volume });
+    }),
     bus.on('bead:rejected', () => sfx(AUDIO_CLIP_REJECT)),
     // A05-07：道具生效帧两条并存（id 不同 ⇒ 不被同帧去重吞掉）；
     //         `affectedCells` 为空 ⇒ **零发声**（powerups §4 零噪声原则）。

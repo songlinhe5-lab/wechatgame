@@ -152,9 +152,15 @@ import { hitTrayPanel, hitTraySlot } from './beads-game/hit-test';
 import {
   attachAudioCues,
   fireShare,
-  hapticKindFor,
+  hapticKindForMaterial,
   requestRewardedAd,
 } from './beads-game/effects-dispatch';
+import {
+  applyMaterialAudioRate,
+  applyMaterialVolume,
+  resolveBeadMaterialFeedback,
+  shouldVibrateOnPlaceBeat,
+} from '../config/bead-material-feedback';
 import { projectSnapshot, type SnapshotSource } from './beads-game/snapshot-projection';
 
 /**
@@ -757,12 +763,18 @@ export class BeadsGame {
       // [WXG-T-1147 · TODO-FLOW-02] 触底拍：声跟真实触底帧（五声音阶变调 + 0.035 抽稀地板），
       // 触觉跟节拍（首拍 / 每 2 颗 / 末拍 light）。
       // `[WXG-T-1154 · P0-3]` 末珠拍 `minInterval: 0` 强制放行 ⇒ 末音严格卡在末珠触底帧。
-      placeBeat(rate, vibrate, lastInBatch) {
+      // `[WXG-T-1167 · TODO-AV-04]` 实时读 `beadStyle`：倍频/音量按材质表调制（同局切换
+      // 下一拍即生效）；触觉改由 `shouldVibrateOnPlaceBeat` 按材质步幅与末拍档驱动
+      // （`facet-4` 恒等 ⇒ 逐字等价旧 `vibrate` 节拍，S4①）。⛔ 禁对象 spread 构造 opts（check:es5spread）。
+      placeBeat(rate, _vibrate, lastInBatch, order) {
+        const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
         self._sfx(AUDIO_CLIP_PLACE, {
-          rate,
+          rate: applyMaterialAudioRate(rate, profile.place.rateMul),
           minInterval: lastInBatch ? 0 : AUDIO_PLACE_BEAT_MIN_INTERVAL,
+          volume: applyMaterialVolume(profile.place.volumeMul),
         });
-        if (vibrate) self._emit('haptic:trigger', { kind: 'light' });
+        const kind = shouldVibrateOnPlaceBeat(order ?? 0, lastInBatch === true, profile);
+        if (kind !== null) self._emit('haptic:trigger', { kind });
       },
       // [WXG-T-1165 · TODO-AV-02] 单色齐备引爆帧：专属 `sfx_color_complete`（Fmaj9 马林巴，
       // ⛔ 不再复用 `combo_t3`）+ medium 触觉。
@@ -2821,11 +2833,13 @@ export class BeadsGame {
     // ⇒「同一 bead:placed 上投影先于发声」的既有先后不变。
     this._unsubs.push(
       // [WXG-T-1166 · TODO-AV-03] 第四参 = 普通模式门：`combo:break(timeout)` 音效静默。
+      // [WXG-T-1167 · TODO-AV-04] 第五参 = 实时材质门：物理接触双音按 `beadStyle` 调制。
       ...attachAudioCues(
         bus,
         (clipId, opts) => this._sfx(clipId, opts),
         () => this._fx.groupLanding,
         () => this._mode === 'normal',
+        () => this._settings.values.beadStyle,
       ),
     );
   }
@@ -3729,8 +3743,8 @@ export class BeadsGame {
 
   // ──────────────────────────────────────────────── S9 settings & audio channels
 
-  /** 音频请求门（实现与限流分档见 `GameSettings.sfx`；[WXG-T-1147] opts = 触底拍地板/变调透传）。 */
-  private _sfx(clipId: string, opts?: { rate?: number; minInterval?: number }): void {
+  /** 音频请求门（实现与限流分档见 `GameSettings.sfx`；[WXG-T-1147] opts = 触底拍地板/变调透传；[WXG-T-1167] +volume）。 */
+  private _sfx(clipId: string, opts?: { rate?: number; minInterval?: number; volume?: number }): void {
     this._settings.sfx(clipId, opts);
   }
 
@@ -4257,7 +4271,7 @@ export class BeadsGame {
     // `[WXG-T-1154 · P0-4]` 批量落子进行中：`bead:placed` 帧 0 重复震动改由触底拍统一
     // 按「首拍 / 每 2 颗 / 末拍」节奏触发 light（⛔ 帧 0 抢跑 ⇒ 首拍提前 ~140ms）。
     if (type === 'bead:placed' && this._fx.groupLanding) return;
-    const kind = hapticKindFor(type as string);
+    const kind = hapticKindForMaterial(type as string, this._settings.values.beadStyle);
     if (kind !== undefined) {
       bus.emit('haptic:trigger', { kind });
     }

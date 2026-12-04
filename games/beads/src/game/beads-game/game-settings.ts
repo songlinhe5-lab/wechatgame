@@ -213,12 +213,15 @@ export class GameSettings {
    * 20 次/秒，违反 §3.8 红线，判据 A05-05/06）。
    * [WXG-T-1147] `opts` 透传触底拍的显式地板（`AUDIO_PLACE_BEAT_MIN_INTERVAL`）与
    * 五声音阶 `rate`；不传则逐字保持旧口径。
+   * [WXG-T-1167 · TODO-AV-04] `volume` 透传至框架 `AudioPlayOptions`（材质音量调制口，
+   * 不传 = scheduler 默认 1，现网口径零漂移）。
    */
-  sfx(clipId: string, opts?: { rate?: number; minInterval?: number }): void {
+  sfx(clipId: string, opts?: { rate?: number; minInterval?: number; volume?: number }): void {
     if (this._v.sfxMuted) return;
     this._host.services?.audio.play(clipId, {
       minInterval: opts?.minInterval ?? SFX_MIN_INTERVAL[clipId] ?? 0,
       rate: opts?.rate,
+      volume: opts?.volume,
     });
   }
 
