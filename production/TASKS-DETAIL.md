@@ -14925,7 +14925,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1170
 
-**用户令 · 暂停对话框按 Figma 位图全还原** · 负责：执行端(Trae) · 状态：🔧 **进行中（2026-12-04）**
+**用户令 · 暂停对话框按 Figma 位图全还原** · 负责：执行端(Trae) · 状态：✅ **完成（2026-12-04）**
 
 用户令「读取figma里暂停对话框设计，调整游戏中的实现」。Figma `PBIK3RbfGlfzFsAnd97ZsP` · page `644:71 暂停对话框` · frame `644:72`（750×1334）。两裁（AskUserQuestion）：**位图全还原**（照 T-949 先例）+ **托管照稿面文案、行为不动**。
 
@@ -14943,7 +14943,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 - 适配：`pause-settings` §8-1（内联 scrim 负断言）/ §8-5（581×1044）、`view-model` §3.3、`bead-style-settings`（frameSites 2→1 / panelAlphaSites 2→1 / bitmapPhaseRoute ×3 穷尽）、`bead-render` 色表锁、`ui-golden` 容器口径。
 - 新增：`phase-route-binder` `{pause}:scrim` 注入序一例。
-- 金样：pause 态重抓（其余 12 态零动）；`verify` 全绿读数见提交回填。
+- 金样：pause 态重抓（其余 12 态零动）；`verify` 终跑 **26/26 PASS**（锚 `ecfecf87` 码批 → `0f4b438a` 金样 → 第二批 T-949 收口：运行时副本撤投放 + 两门禁正则剥注释）。
 
 ---
 
