@@ -849,6 +849,11 @@ A5 重叠核算（**`[v1.5-r6]` 按 B′ 基准 46 重算；旧「珠 = 50」算
   ⇒ **净值恒等（两个口径同时 +156）** ⇒ 这是一个可记忆的巧合，**引用 −624 时必须声明它不带绝对值信息**；绝对值详 §1.6.9 末表。
 ```
 
+> **[WXG-T-1164 · TODO-AV-01] 过关庆祝升级为 3 段式 1400ms「烫熨融合成型」**（真源 `ux-spec §5`「过关庆祝」行同批；本卡上方逐帧/LOD 块为**历史留档**，过关窗不再消费）：
+> · **零新增贴图、零自定义 Shader**——融合直接复用主包既有 `holed` / `holeless` 双套 tint mask（`tint-mask-asset-spec.md`）：45° 助烫纸光带前沿扫过的格切 `maskGauge: 'holeless'` + 孔隐，并在 `IRON_CELL_FUSE_MS` 120ms 内把绘制尺寸由 `BEAD_CELL` 平滑微胀至 `BEAD_PITCH + TILE_BLEED×2`（缝隙 2px 闭合成一体像素画），Canvas2D 矢量臂与 Cocos tint-blit 臂**双端同式**；
+> · 时序 0–300（全景复位）–1050（扫光融合）–1400（轻抬 1.04 定型 + 8 枚黄金角星屑），`reduceMotion` 退化为 400ms 静态暖光晕 + 均匀去缝；`WAVE_MS` / `waveEnvelope` 本体保留（`COLOR_WAVE_*` 派生真源 + 单色齐备提示仍在用），⛔ 逐列弹跳不再作过关表现；
+> · 面板遮罩口径不变（裁定 1 延续）：`CLEAR_PANEL_DELAY_MS` 改挂 `IRON_FINALE_MS`，演出放完再落遮罩；演出期 `clear:scrim` 抑制。
+
 #### 1.6.5 `vfx_wrong_shake` — 放错拒绍（**既有实装，本轮不改，仅登记为骨架判例**）
 
 ```

@@ -473,9 +473,17 @@ export interface BeadsSnapshot {
   /**
    * G4 `vfx_complete_wave` 过关庆祝波浪（WXG-T-146 / `assets-spec §1.6.4`）：
    * 全场逐列弹跳 ⇒ **无逐珠坐标**（列号 = 网格 `j`，窗口时长由 `snap.gridCols` 推导）。
-   * 0 = 不播放；1 = `WAVE_MS` 走完。同时 = 结算面板的**延迟门**（裁定 1）。
+   * 0 = 不播放；1 = 走完。同时 = 结算面板的**延迟门**（裁定 1）。
+   * [WXG-T-1164] 过关窗改挂 3 段式烫熨演出：分母 = `IRON_FINALE_MS`（D1 = `IRON_REDUCE_MOTION_MS`），
+   * 视图侧由 `scene-vfx::ironFinaleEnvelope` 消费（旧逐列弹跳不再作过关表现）。
    */
   waveProgress: number;
+  /**
+   * [WXG-T-1164] 烫熨**融合定型**位：段2 扫完（`IRON_STAGE2_END_MS`）或快进命中即置真，
+   * 保持到离开 `level-clear`。真 ⇒ 全盘已 `holeless` + 闭缝（`fuseP` 恒 1），
+   * 木牌打开后盘面仍按定型态绘制（`waveProgress` 已归零，两者并用作门）。
+   */
+  ironFused: boolean;
   /**
    * [T-244 十六批] **单色齐备提示**的进度（用户令「某色全部对齐 ⇒ 该色珠子从左到右跳一次」）：
    * 与 `waveProgress` **同一条曲线**（`scene-vfx::waveEnvelope`），只把参与集从「全场」
@@ -760,6 +768,7 @@ function createFxShard(): SnapshotFx {
     sweepProgress: 0,
     confettiProgress: 0,
     waveProgress: 0,
+    ironFused: false,
     colorWaveProgress: 0,
     colorWaveColorIdx: 0,
     colorCueMode: 'pulse',

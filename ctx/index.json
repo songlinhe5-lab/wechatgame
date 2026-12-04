@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4437,
       "lines": 145,
-      "sha256": "9ab371685b6d12ec516b69efb449ea1b6c0730f0e1d9b4e9a92229395cebd1c4",
+      "sha256": "78887796c299d9cc8c18b5f97b72195204c42041fdade51605b0df54146f8615",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "9090138db328ff8101628490bc05757113c34309344249f953b388f014028b38",
+      "sha256": "f90235b0a74d05cd1073554203ce14de5d3a3923341976d3264ceb0ead399aab",
       "tier": "normal",
       "sections": [
         {
@@ -913,7 +913,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 40186 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 40741 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -23178,17 +23178,17 @@
     },
     {
       "path": "games/beads/design/art/specs/assets-spec.md",
-      "tokens": 122663,
-      "lines": 2126,
-      "sha256": "8977f6139a20efb59ec337430640383eb3e06a737deb849fa3e485544f1d4990",
+      "tokens": 123010,
+      "lines": 2131,
+      "sha256": "0672a696546e7b2ca8158f5c009cba73048cb3eee7ca695dae6f441cf951a6f9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《拼豆》资产规格表（Asset Spec）",
           "level": 1,
           "startLine": 1,
-          "endLine": 2127,
-          "tokens": 122648,
+          "endLine": 2132,
+          "tokens": 122996,
           "summary": "项目：微信小游戏矩阵 · 第二款《拼豆填色消除》",
           "keywords": [
             "Asset",
@@ -23214,8 +23214,8 @@
           "anchor": "§1 资产清单（可见元素规格表）",
           "level": 2,
           "startLine": 47,
-          "endLine": 2023,
-          "tokens": 96388,
+          "endLine": 2028,
+          "tokens": 96736,
           "summary": "",
           "keywords": [
             "资产清单",
@@ -23298,8 +23298,8 @@
           "anchor": "§1.6 VFX 参数卡（**v1.4 全量升级**：4 行简表 → 7 张可直接落码卡）",
           "level": 3,
           "startLine": 262,
-          "endLine": 1317,
-          "tokens": 39873,
+          "endLine": 1322,
+          "tokens": 40221,
           "summary": "升级理由：v1.3 的 §1.6 只有四行一句话描述（如「scale 1.06→1.0，120ms ease-out-b",
           "keywords": [
             "§1.6",
@@ -23313,8 +23313,8 @@
         {
           "anchor": "§1.7 拼图容器板 + 暖光 band 参数卡（丙案核心，F2/F3） `[v1.3]`",
           "level": 3,
-          "startLine": 1318,
-          "endLine": 1352,
+          "startLine": 1323,
+          "endLine": 1357,
           "tokens": 900,
           "summary": "⛔ [v1.5-r20] 本节整卡退役（WXG-T-256 · 2026-10-05 · 用户拍板「背景框需要去掉，整体",
           "keywords": [
@@ -23329,8 +23329,8 @@
         {
           "anchor": "§1.8 背景层次参数卡（F8，解锁 v1.2「纯色无层次」自限） `[v1.3]`",
           "level": 3,
-          "startLine": 1353,
-          "endLine": 1391,
+          "startLine": 1358,
+          "endLine": 1396,
           "tokens": 3021,
           "summary": "⛔ [v1.5-r20] G2–G4 退役（WXG-T-256，与 §1.7 同批）：背景收成单层纯色 = G1 Ren",
           "keywords": [
@@ -23345,8 +23345,8 @@
         {
           "anchor": "§1.9 材质感质感语言卡（v1.5，WXG-T-131）",
           "level": 3,
-          "startLine": 1392,
-          "endLine": 1778,
+          "startLine": 1397,
+          "endLine": 1783,
           "tokens": 23537,
           "summary": "背景：玩法重塑「错位归位」（WXG-T-130）+ 用户裁定「暂时不需要支持色盲玩家，我需要的是珠子和托盘、棋盘都有质感",
           "keywords": [
@@ -23358,8 +23358,8 @@
         {
           "anchor": "§1.10 32 基珠体质感系数重定表（WXG-T-207-B，`[v1.5-r14]`）",
           "level": 3,
-          "startLine": 1779,
-          "endLine": 1951,
+          "startLine": 1784,
+          "endLine": 1956,
           "tokens": 10188,
           "summary": "⚠ 格内占比标准已独立成文（WXG-T-214，2026-09-26）：[art/cell-standard.md](c",
           "keywords": [
@@ -23374,8 +23374,8 @@
         {
           "anchor": "§1.11 菜单屏图元参数卡（beadText 招牌 / 木框橱窗 / 作品格缩略） `[v1.5-r22 · WXG-T-269-S6]`",
           "level": 3,
-          "startLine": 1952,
-          "endLine": 2023,
+          "startLine": 1957,
+          "endLine": 2028,
           "tokens": 3703,
           "summary": "本节定位（真源分层，⛔ 不建第二口径）：规格正本 = menu-wall-signage-spec.md（位表数据、版面",
           "keywords": [
@@ -23390,8 +23390,8 @@
         {
           "anchor": "§2 未来真实资产替换提示词（AI 生成备用）",
           "level": 2,
-          "startLine": 2024,
-          "endLine": 2034,
+          "startLine": 2029,
+          "endLine": 2039,
           "tokens": 168,
           "summary": "bead_set candy-like 3d perler bead set, rounded square beads",
           "keywords": [
@@ -23406,8 +23406,8 @@
         {
           "anchor": "§3 图集策略",
           "level": 2,
-          "startLine": 2035,
-          "endLine": 2043,
+          "startLine": 2040,
+          "endLine": 2048,
           "tokens": 94,
           "summary": "demo（当前） 不建图集，全 Graphics，主包美术位图 = 0 KB",
           "keywords": [
@@ -23419,8 +23419,8 @@
         {
           "anchor": "§4 命名规范",
           "level": 2,
-          "startLine": 2044,
-          "endLine": 2069,
+          "startLine": 2049,
+          "endLine": 2074,
           "tokens": 757,
           "summary": "全小写 + 下划线；模式 {域}_{实体}_{变体}_{状态}[@2x].{ext}。倍率后缀 @2x 是唯一允许的非下",
           "keywords": [
@@ -23431,8 +23431,8 @@
         {
           "anchor": "§4.1 过关结算面板位图（`[WXG-T-949]`，Figma `过关结算 269:44`）",
           "level": 3,
-          "startLine": 2052,
-          "endLine": 2069,
+          "startLine": 2057,
+          "endLine": 2074,
           "tokens": 521,
           "summary": "ui_clear_panel_board@2x.png 545×585（1090×1170） 整张木牌（含铆钉 / 标题",
           "keywords": [
@@ -23447,8 +23447,8 @@
         {
           "anchor": "§5 包体预算表（微信红线 vs 内部目标，**分清两条线**）",
           "level": 2,
-          "startLine": 2070,
-          "endLine": 2088,
+          "startLine": 2075,
+          "endLine": 2093,
           "tokens": 560,
           "summary": "微信红线（不可越） 主包 ≤ 4096 KB",
           "keywords": [
@@ -23461,8 +23461,8 @@
         {
           "anchor": "§6 交付与验收",
           "level": 2,
-          "startLine": 2089,
-          "endLine": 2127,
+          "startLine": 2094,
+          "endLine": 2132,
           "tokens": 4116,
           "summary": "[ ] 全部元素程序化绘制，无外部图片引用。",
           "keywords": [
@@ -45327,9 +45327,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 40186,
+      "tokens": 40741,
       "lines": 528,
-      "sha256": "229a367520dc8c5cc5d36f394ab4c29183393c9b027ca4540c7f01f202ccb19d",
+      "sha256": "bd397db74a274cbd0d10accfd25448a6933c6dc921c5396ab8cd2ce72499242a",
       "tier": "normal",
       "sections": [
         {
@@ -45337,7 +45337,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 529,
-          "tokens": 40177,
+          "tokens": 40732,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.59 · 任务号 WXG-T-1004（v1.59 = 失败",
           "keywords": [
             "Spec",
@@ -45522,7 +45522,7 @@
           "level": 2,
           "startLine": 362,
           "endLine": 414,
-          "tokens": 7466,
+          "tokens": 8021,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",
@@ -120210,7 +120210,7 @@
       "path": "production/specs/beads-av-01-ironing-finale/tasks.md",
       "tokens": 2405,
       "lines": 80,
-      "sha256": "f07c8daf20acc3ca30ba5e47622acdf21b2699a771cf35827452c5efff313674",
+      "sha256": "67bcc2054fd32290737fed33f9a5ff039863851e1477955b3c655d2bf526ba63",
       "tier": "normal",
       "sections": [
         {
@@ -120251,7 +120251,7 @@
           "startLine": 15,
           "endLine": 70,
           "tokens": 1937,
-          "summary": "[ ] Task 1: 设计文档先行对齐（ux-spec.md 与 assets-spec.md）",
+          "summary": "[x] Task 1: 设计文档先行对齐（ux-spec.md 与 assets-spec.md）",
           "keywords": [
             "Tasks",
             "Task",

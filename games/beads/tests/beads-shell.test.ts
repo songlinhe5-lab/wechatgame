@@ -18,7 +18,9 @@ import {
     Viewport,
     createRng,
     RenderModelBuilder,
+    type DrawCommand,
     type EventMap,
+    type RectCommand,
     type GameServices,
     type Storage,
 } from '@wxgame/framework';
@@ -42,12 +44,17 @@ import {
     BEAD_STYLE_PRICES_COINS,
     DESIGN_H,
     DESIGN_W,
+    FLIGHT_TRAY_TO_BOARD_MS,
+    IRON_SKIP_UNLOCK_MS,
+    PANEL_SCRIM_ALPHA,
+    PANEL_SCRIM_RGB,
     SKINS_CARD_H,
     STAMINA_MAX,
     STAMINA_START_COST,
     WALL_ROWS,
 } from '../src/config/tuning.js';
 import { DEBUG_OUTLINE_TILE_HEX } from '../src/view/palette.js';
+import { simpleTestLevel } from './helpers.js';
 
 const START = 1_700_000_000_000;
 const META_KEY = 'test.shell.meta';
@@ -88,7 +95,12 @@ function settingsRowPoint(id: MetaAction): { x: number; y: number; scroll: numbe
     return { x: box.x + box.w / 2, y: cy + scroll, scroll };
 }
 
-function rig(opts: { initialScreen?: 'play' | 'menu'; seedMeta?: Partial<ReturnType<typeof defaultBeadsMeta>> } = {}): Rig {
+function rig(opts: {
+    initialScreen?: 'play' | 'menu';
+    seedMeta?: Partial<ReturnType<typeof defaultBeadsMeta>>;
+    // [WXG-T-1164] 烫熨用例注入空盘测试关（真实 L1 = 满盘错位开局，装配链不同）。
+    playOptions?: Record<string, unknown>;
+} = {}): Rig {
     let now = START;
     const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
     const storage = platform.createStorage();
@@ -121,7 +133,7 @@ function rig(opts: { initialScreen?: 'play' | 'menu'; seedMeta?: Partial<ReturnT
     const shell = createBeadsShell({
         clock: () => now,
         metaKey: META_KEY,
-        play: { saveKey: PLAY_KEY },
+        play: { saveKey: PLAY_KEY, ...(opts.playOptions ?? {}) },
         ...(opts.initialScreen ? { initialScreen: opts.initialScreen } : {}),
     });
     shell.init(services);
@@ -677,5 +689,56 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         });
         rich.shell.play.applySettingsAction('cycle-skin');
         expect(rich.shell.play.skinId).toBe(SECOND.id);
+    });
+});
+
+// ───────────────── [WXG-T-1164 · TODO-AV-01] 烫熨演出：蒙版抑制 + 快进 ─────────────────
+
+const SCRIM_FILL = `rgba(${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b},${PANEL_SCRIM_ALPHA})`;
+
+describe('BeadsShell — 烫熨演出期 clear 蒙版抑制与快进开牌', () => {
+    it('演出期（木牌未开）不压 clear:scrim；快进点击后遮罩随面板同帧落下（S1-2 / S2-2）', () => {
+        const r = rig({
+            initialScreen: 'play',
+            playOptions: { noBootAssembly: true, levels: [simpleTestLevel()] },
+        });
+        const game = r.shell.play;
+        const grid = game.grid;
+        outer: for (let row = 0; row < grid.rows; row++) {
+            for (let col = 0; col < grid.cols; col++) {
+                if (!grid.isFillable(row, col)) continue;
+                const slot = game.giveTrayBead(grid.requiredColor(row, col));
+                if (slot < 0) throw new Error('tray full');
+                game.selectTraySlot(slot);
+                if (!game.tapGridCell(row, col)) throw new Error('place failed');
+                if (game.phase !== 'playing') break outer;
+            }
+        }
+        for (let i = 0; i < 30 && game.phase === 'playing'; i++) game.update(1 / 60);
+        expect(game.phase).toBe('level-clear');
+        expect(game.clearPanel.visible).toBe(false);
+        const emit = (): readonly DrawCommand[] => {
+            const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+            b.begin();
+            r.shell.buildRenderModel(b);
+            return b.end().commands;
+        };
+        const hasScrim = (cmds: readonly DrawCommand[]): boolean =>
+            cmds.some(
+                (c) =>
+                    c.kind === 'rect' &&
+                    (c as RectCommand).w === DESIGN_W &&
+                    (c as RectCommand).h === DESIGN_H &&
+                    (c as { fill?: string }).fill === SCRIM_FILL,
+            );
+        expect(hasScrim(emit())).toBe(false); // 演出期盘面不被半透黑罩提前压暗
+        // 越过点火门 + 快进解锁点（300ms + 末珠飞行余量），再点任意处。
+        const frames = Math.ceil((IRON_SKIP_UNLOCK_MS + FLIGHT_TRAY_TO_BOARD_MS + 80) / (1000 / 60));
+        for (let i = 0; i < frames; i++) game.update(1 / 60);
+        expect(game.clearPanel.visible).toBe(false); // 仍未到 1400ms 自动开牌点
+        game.tapDesign(375, 120);
+        expect(game.clearPanel.visible).toBe(true); // 快进命中 ⇒ 跳至定型展示态并开牌
+        expect(game.snapshot.ironFused).toBe(true);
+        expect(hasScrim(emit())).toBe(true); // 遮罩随面板同帧落下（裁定 1 延续）
     });
 });

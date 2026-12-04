@@ -89,7 +89,12 @@ import {
     TRAY_SLOT,
     UI_CONTAINER,
     WAVE_BEAD_LOD_LAYERS,
-    WAVE_MS,
+    CONFETTI_GOLDEN_ANGLE,
+    CONFETTI_W,
+    IRON_PAPER_EDGE_ALPHA,
+    IRON_SPARKLE_COUNT,
+    SWEEP_WIDTHS,
+    TILE_BLEED,
     WRONG_FADE_IN_MS,
     WRONG_FADE_OUT_MS,
     WRONG_FX_MS,
@@ -148,6 +153,9 @@ import {
     groupLandOffsetMs,
     groupLandPerBeadMs,
     deniedPressScale,
+    ironCellFuseProgress,
+    ironFinaleEnvelope,
+    type IronFinaleState,
     liftEase,
     liftStaggerPhase,
     solverBeadProgress,
@@ -171,7 +179,7 @@ import {
 } from '../config/debug-flags.js';
 import { UI_FONT, bodyFont, drawPaperPanel, formatTime } from './ui-theme.js';
 import { drawButton, drawDashedRect } from './ui-widgets.js';
-import { arcPoints, starPoints } from './shape-utils.js';
+import { arcPoints, starPoints, starPointsInto } from './shape-utils.js';
 
 /**
  * 对局页基础场景一帧。
@@ -234,6 +242,58 @@ export function drawPlayPage(
         drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
     }
 }
+// ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────
+
+/** 四角星 8 顶点 = 16 float（`number[]` 保 double 精度，`starPointsInto` 头注）。 */
+const ironStarPts: number[] = new Array(16).fill(0);
+const ironBandRect: number[] = new Array(8).fill(0);
+const ironBandMid: number[] = new Array(20).fill(0);
+const ironBandOut: number[] = new Array(20).fill(0);
+
+/** 半平面 `x − y ≥ c`（`ge = false` 取 `≤`）裁剪凸多边形，写 `out` 返回顶点数（Sutherland–Hodgman）。 */
+function clipXmY(src: number[], n: number, out: number[], c: number, ge: boolean): number {
+    let m = 0;
+    for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n;
+        const ax = src[i * 2]!;
+        const ay = src[i * 2 + 1]!;
+        const bxp = src[j * 2]!;
+        const byp = src[j * 2 + 1]!;
+        const da = ax - ay - c;
+        const db = bxp - byp - c;
+        const ina = ge ? da >= 0 : da <= 0;
+        const inb = ge ? db >= 0 : db <= 0;
+        if (ina) {
+            out[m * 2] = ax;
+            out[m * 2 + 1] = ay;
+            m++;
+        }
+        if (ina !== inb) {
+            // 符号相异 ⇒ `da − db ≠ 0`，无除零。
+            const t = da / (da - db);
+            out[m * 2] = ax + (bxp - ax) * t;
+            out[m * 2 + 1] = ay + (byp - ay) * t;
+            m++;
+        }
+    }
+    return m;
+}
+
+/** 盘面矩形 ∩ 45° 光带 `u ∈ [uc, uc + bandW]`（`u = x − y`）：顶点写 `ironBandOut`，返回顶点数。 */
+function ironBandQuad(x0: number, y0: number, w: number, h: number, uc: number, bandW: number): number {
+    const r = ironBandRect;
+    r[0] = x0;
+    r[1] = y0;
+    r[2] = x0 + w;
+    r[3] = y0;
+    r[4] = x0 + w;
+    r[5] = y0 + h;
+    r[6] = x0;
+    r[7] = y0 + h;
+    const n1 = clipXmY(r, 4, ironBandMid, uc, true);
+    return clipXmY(ironBandMid, n1, ironBandOut, uc + bandW, false);
+}
+
 // ───────────── 全景/返回胶囊 + 屏外方向箭头（WXG-T-1148 S3）────────────────
 
 /** 复用顶点缓冲；默认隐藏态直接早退，不产生任何图元。 */
@@ -795,9 +855,31 @@ function drawGrid(
     };
     // G4 `vfx_complete_wave`（WXG-T-146）：同样**循环外**建槽，逐列覆写。
     // D1（`reduceMotion`）= 整条关停（§1.6.4）：合法性 = 结算面板本身即信息通道（A6）。
+    // [WXG-T-1164] 旧 G4 逐列弹跳（`waveT` / `waveWindow`）**退役**：过关窗改挂 3 段式烫熨
+    // 演出（`ironFinaleEnvelope` 消费同一条 `waveProgress`，分母 = 激活窗长）；`wave` 槽保留
+    // 给单色齐备提示（`cwT`）—— 与 ux-spec §5「过关庆祝」行、assets-spec §1.6.4 指针注同批。
     const wave: WaveEnvelope = { scale: 1, dy: 0, active: false };
-    const waveT = snap.waveProgress > 0 && !snap.reduceMotion ? snap.waveProgress * WAVE_MS : -1;
-    const waveWindow = waveWindowMs(snap.gridCols);
+    // `[WXG-T-1164 · TODO-AV-01]` 烫熨演出状态（循环外建槽，热路径零分配；包络每帧全字段覆写）。
+    // **静态默认门**：`waveProgress === 0 && !ironFused` ⇒ `ironOn = false` ⇒ 下游全走原分支，
+    // 命令流逐字节不变（封箱 / 金样红线 S4-3）。
+    const ironOn = snap.waveProgress > 0 || snap.ironFused;
+    const ironState: IronFinaleState = {
+        active: false,
+        stage: 0,
+        elapsedMs: 0,
+        sweepProgress: 0,
+        paperAlpha: 0,
+        liftScale: 1,
+        sparkleProgress: 0,
+    };
+    if (snap.waveProgress > 0) ironFinaleEnvelope(snap.waveProgress, snap.reduceMotion, ironState);
+    const boardScale = ironState.active ? ironState.liftScale : 1;
+    const boardW = snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
+    const boardH = snap.gridPitch * (snap.gridRows - 1) + snap.gridCell;
+    const boardX0 = snap.gridLeft;
+    const boardY0 = snap.gridTop - boardH;
+    const boardCx = boardX0 + boardW / 2;
+    const boardCy = snap.gridTop - boardH / 2;
     // [T-244 十六批] 单色齐备提示（用户令「某色全部对齐 ⇒ 该色珠子从左到右跳一次」，十七批改紧，
     // 十八批按用户裁定拆成三档表达对比）：**不新建曲线** —— 三档都走 `waveEnvelope` 同一条单峰包络，
     // 只换入参 + 一个**参与集**判定（珠色 == 主角色）。`jump` 复用 `waveWindowMs`（与 G4 同式），
@@ -897,7 +979,9 @@ function drawGrid(
     // ⚠ 真机复验：`graphics` 恒在 blit 之上（珠 / 底 tile 是 tint blit）⇒ **命令先后不决定层序**，
     //   真正把描边压到珠面下面的是 `back`（宿主 `backGraphics` = 节点树最底）；
     //   位置放前只是让 canvas2d 腿 / 封箱命令序也读作「底图先画」，⛔ 别据此以为改位置能修观感。
-    if (!hideBoard) drawBoardOutline(builder, snap, palette.shadowInk);
+    // [WXG-T-1164] 段3 轻抬（`boardScale > 1`）⇒ 剪影描边**不随缩放**会露出底框 ⇒ 演出抬升期跳过，
+    // 落回 1.00（定型态）即恢复。静态门：`boardScale === 1` ⇒ 与旧路径逐字节等价。
+    if (!hideBoard && boardScale <= 1) drawBoardOutline(builder, snap, palette.shadowInk);
     /**
      * `[WXG-T-1162 · TODO-UX-03 H2]` **落盘飞行包围盒短路**：旧写法每个 filled 格调一次
      * `flightIndexForBoard`（内部线性扫满 32 槽）⇒ 48×48 满盘 × 32 = 每帧至多 73,728 次数组读，
@@ -1066,7 +1150,7 @@ function drawGrid(
             // G1 落座回弹（WXG-T-128）：单格、相位由 game 侧单调标量驱动（L5 ⇒ 视图不持状态）。
             //   ⛔ scale 只进珠体：`padColorIdx` 走 `outer`、**不参与 scale**（§1.6.1 层序死结论）。
             const isPop = i === snap.placeRow && j === snap.placeCol && snap.placeProgress > 0;
-            // G4 波浪**先算**：本列正在弹跳时让 G1 落座回弹让位 —— 两者不叠加，
+            // 单色 `jump` 档波浪**先算**：本列正在弹跳时让 G1 落座回弹让位 —— 两者不叠加，
             // 否则重叠窗口（≤120ms）会产出「波浪 scale + 落座 α/宽比」的错配帧。
             // [T-244 十六批] 单色提示的**参与集**：本格珠色 == 主角色才参与。
             // 珠色取法与下方 `drawFilledBead` / `drawLiftShadowOn` 逐字同参（`beadColorIdx || colorIdx`）；
@@ -1074,8 +1158,7 @@ function drawGrid(
             const cwHere = cwT > 0 && (cell.beadColorIdx || cell.colorIdx) === cwColor;
             // [T-244 十八批] `pulse` 档的单峰 α（0 = 本帧不画）；`jump` 档不碰它。
             let cwFlash = 0;
-            if (waveT > 0) waveEnvelope(j, waveT, waveWindow, wave);
-            else if (cwHere && cue === 'jump') {
+            if (cwHere && cue === 'jump') {
                 waveEnvelope(j, cwT, cwWindow, wave, COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_LIFT_PX);
             } else if (cwHere && cue === 'pulse') {
                 // 把**跳高参传 1** ⇒ `out.dy` 退化为归一单峰 `sin(πp)` ∈ (0,1]，直接当 α 用
@@ -1090,7 +1173,7 @@ function drawGrid(
             //   G4 全场时每格都被覆写 ⇒ 旧写法从未暴露这个缺口。
             // [T-244 十八批] `pulse` 档也覆写同一个槽 ⇒ 必须按档收紧到 `cue === 'jump'`，
             //   否则亮度通道会被误读成位移（正是本批要消除的那个冲突）。
-            const isWave = (waveT > 0 || (cwHere && cue === 'jump')) && wave.active;
+            const isWave = cwHere && cue === 'jump' && wave.active;
             const popActive = isPop && !isWave;
             // G2′ 相 B：本格若是落座格 ⇒ 走**逐颗队列**通道（每颗一份完整 120ms 包络、
             // 由 `SOLVER_STAGGER_MS` 错位起播），与 G1 单槽互斥（game 侧已保证不重叠）。
@@ -1204,12 +1287,38 @@ function drawGrid(
             if (deniedP > 0 && !snap.reduceMotion) {
                 draft.scale = deniedPressScale(deniedP);
             }
+            // `[WXG-T-1164]` 逐格融合进度（静态门 `ironOn = false` ⇒ `fuseP = 0` ⇒ 下游零分叉）。
+            const fuseP = ironOn
+                ? snap.ironFused
+                    ? 1
+                    : ironState.active
+                        ? ironCellFuseProgress(i, j, snap.gridRows, snap.gridCols, ironState.elapsedMs, snap.reduceMotion)
+                        : 0
+                : 0;
+            let sx = bx;
+            let sy = cy;
+            if (boardScale !== 1) {
+                // 段3 轻抬：格心与珠径同绕盘面中心缩放（tint-blit 臂与矢量臂同一坐标源 ⇒ 双端一致）。
+                sx = boardCx + (bx - boardCx) * boardScale;
+                sy = boardCy + (cy - boardCy) * boardScale;
+                draft.size = snap.gridCell * boardScale;
+            }
+            if (fuseP > 0) {
+                // 光带前沿扫过 ⇒ 切 `holeless` mask + 孔隐 + `drawInset → 0`，边长
+                // `BEAD_CELL → BEAD_PITCH + TILE_BLEED×2`（33px 闭合 2px 缝，零新贴图双端同式）。
+                draft.maskGauge = 'holeless';
+                draft.hideHole = true;
+                draft.drawInset = beadDrawInset * (1 - fuseP);
+                draft.size =
+                    (snap.gridCell + (snap.gridPitch + TILE_BLEED * 2 - snap.gridCell) * fuseP) * boardScale;
+            }
             const opts: FilledBeadOptions = draft;
             // B0 连续目标色底图：与 empty 分支同图元同色档 ⇒ 整片谜面一张图（v1.5-r8）。
             // ⛔ 锁格心、不吃 lift / scale / pop 包络（§1.6.1 P0 陷阱 #2）。
             // 边长同上：= 缩放后格距，与 `opts.size`（`snap.gridCell`）同尺（ADR-0020 甲案）。
             tileOpts.dimMix = dimMix > 0 && cell.colorIdx !== activeColor ? dimMix : 0;
-            const tileMergedFilled = hideBoard ? false : drawTargetTile(builder, bx, cy, cell.colorIdx, inks, snap.gridPitch, tileOpts);
+            // [WXG-T-1164] 抬升期底 tile 中心与边长同乘 `boardScale`（与珠体同步，不露格缝）。
+            const tileMergedFilled = hideBoard ? false : drawTargetTile(builder, sx, sy, cell.colorIdx, inks, snap.gridPitch * boardScale, tileOpts);
             // §5 分离影（仅选中组）：珠抬起来 ⇒ 影留在格面。默认皮肤 `facet-4` 无阴影层，
             // 本层是盘面**唯一**随高度变化的通道（= 斜俯视的立体感载体）。函数内注释含口径。
             if (groupLift > 0) {
@@ -1239,8 +1348,9 @@ function drawGrid(
             // ⇒ 这正是「有珠 / 无珠的格底不是一张图」的**根因**：空格走 mask、有珠格走矢量。
             // [WXG-T-254] 底 tile 命中 ⇒ 槽已在图里 ⇒ 跳过本调用（⛔ 与空格分支共用 `tileOpts`，
             // 上面那段「两分支同参」的约束由同一个对象字面量结构性保证，不再靠两处抄写）。
-            if (!hideBoard && !tileMergedFilled) {
-                drawEmptySocket(builder, bx, cy, palette, snap.gridCell, cell.colorIdx, inks, true, beadDrawInset, tileOpts);
+            // [WXG-T-1164] 融合过半或整体抬升 ⇒ 珠体已盖过槽缘，跳过坑底防未融合底框露边。
+            if (!hideBoard && !tileMergedFilled && !(boardScale > 1 || fuseP >= 0.5)) {
+                drawEmptySocket(builder, sx, sy, palette, snap.gridCell, cell.colorIdx, inks, true, beadDrawInset, tileOpts);
             }
             // `[WXG-T-1119]` 隐珠：珠体与珠影（同一 blit 通道）一起跳过，⛔ 不动坑/环（那是盘的语义）。
             if (groupLift > 0 && !hideBeads) {
@@ -1256,7 +1366,7 @@ function drawGrid(
             }
             // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
             // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
-            if (!glHidden && !flightHidden && !hideBeads) drawFilledBead(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, opts);
+            if (!glHidden && !flightHidden && !hideBeads) drawFilledBead(builder, sx, sy, cell.beadColorIdx || cell.colorIdx, opts);
             // [WXG-T-1146 §3.3] tray 锚选中色在盘面已无可填空格 ⇒ 对占据目标色格的异色「挡路豆」
             // 给极轻外沿脉冲（搬开即露洞读数）；环在珠体之上，与状态环同层。
             if (
@@ -1298,6 +1408,50 @@ function drawGrid(
                 drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
                 drawOnboardingTapRipple(builder, bx, cy, snap.gridCell, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
             }
+        }
+    }
+    // `[WXG-T-1164]` **段2 助烫纸**：全盘暖白底罩（`palette.panel` 既有色，⛔ 不动 DEFAULT_PALETTE）
+    // + 45° 斜穿盘面的暖白扫光锋线（D1 = 只留静态光晕、无移动带）。画在珠体之后 ⇒
+    // 真机上 `graphics` 恒在 blit 之上 = 「隔着磨砂纸看珠」的物理语义。
+    if (ironState.active && ironState.paperAlpha > 0) {
+        builder.rect(boardX0, boardY0, boardW, boardH, {
+            fill: withAlpha(palette.panel, ironState.paperAlpha),
+            radius: 0,
+        });
+        if (!snap.reduceMotion && ironState.stage === 2) {
+            // 锋线带心沿 `u = x − y` 轴从左下扫到右上（带宽复用 G3 核心档 `SWEEP_WIDTHS[0]`，
+            // ⛔ 不新造宽度常量）；矩形 × 带域两刀 Sutherland–Hodgman 裁剪 ⇒ 零越界。
+            const bandW = SWEEP_WIDTHS[0];
+            const uMin = boardX0 - (boardY0 + boardH);
+            const uMax = boardX0 + boardW - boardY0;
+            const uc = uMin - bandW / 2 + ironState.sweepProgress * (uMax - uMin + bandW);
+            const n = ironBandQuad(boardX0, boardY0, boardW, boardH, uc, bandW);
+            if (n > 2) {
+                builder.polygon(ironBandOut, { fill: withAlpha(palette.panel, IRON_PAPER_EDGE_ALPHA) }, n * 2);
+            }
+        }
+    }
+    // `[WXG-T-1164]` **段3 星屑**：盘面外缘 8 枚四角星（黄金角确定性布点，L4 ⛔ `Math.random`；
+    // 墨复用 `clearRewardInk` / `woodSheen` 既有档；α 单峰 `sin(π·p3)` 0 往复）。D1 不画（S3）。
+    if (ironState.active && ironState.stage === 3 && !snap.reduceMotion && ironState.sparkleProgress > 0) {
+        const sparkleA = Math.sin(Math.PI * ironState.sparkleProgress);
+        const rx = (boardW / 2 + CONFETTI_W) * boardScale;
+        const ry = (boardH / 2 + CONFETTI_W) * boardScale;
+        for (let k = 0; k < IRON_SPARKLE_COUNT; k++) {
+            const ang = (k * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180;
+            starPointsInto(
+                ironStarPts,
+                boardCx + Math.cos(ang) * rx,
+                boardCy + Math.sin(ang) * ry,
+                CONFETTI_W,
+                4,
+                k * CONFETTI_GOLDEN_ANGLE,
+            );
+            builder.polygon(
+                ironStarPts,
+                { fill: withAlpha(k % 2 === 0 ? palette.clearRewardInk : palette.woodSheen, sparkleA) },
+                16,
+            );
         }
     }
     // `[WXG-T-927 / T-928 → T-1106]` 珠面描边已上移到格循环**之前**（与底图同层、珠槽/珠面之下）；

@@ -58,7 +58,7 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COMBO_T3, AUDIO_CLIP_DENIED, AUDIO_CLIP_DISSOLVE, AUDIO_CLIP_PANEL_IN, AUDIO_CLIP_PANEL_OUT, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IRON_STAGE1_MS, IRON_STEAM_AUDIO_RATE, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -769,6 +769,18 @@ export class BeadsGame {
       colorCueClimax() {
         self._sfx(AUDIO_CLIP_COMBO_T3);
         self._emit('haptic:trigger', { kind: 'medium' });
+      },
+      // [WXG-T-1164 · TODO-AV-01] 烫熨三段落点：段1 起播 = 相机复位补间；段2 起点 = 热烫音
+      // （`sfx_dissolve` 0.65×，真采样归 TODO-AV-02）；段2 终点/快进 = "叮" + success 震动。
+      onWaveBegin() {
+        self._board.tweenToFit(IRON_STAGE1_MS);
+      },
+      onIronSteam() {
+        self._sfx(AUDIO_CLIP_DISSOLVE, { rate: IRON_STEAM_AUDIO_RATE });
+      },
+      onIronDing() {
+        self._sfx(AUDIO_CLIP_CLEAR);
+        self._emit('haptic:trigger', { kind: 'success' });
       },
     });
     this._board = new BoardCameraController({
@@ -2683,17 +2695,14 @@ export class BeadsGame {
           game._crashIO.clear(); // D-03（提案 §3）：过关即删，避免残局覆盖下次启动
           // 结算面板开：`ux-spec §4` 要求 LEVEL_CLEAR **等按钮**（下一关 / 去冲刺）。
           game._clearStarsAnnounced = 0;
-          // 裁定 1（T-128）：面板**延迟 `CLEAR_PANEL_DELAY_MS` 开** —— 庆祝波浪先行放完再落遮罩。
-          // 代码事实：`drawClearPanel` 首行即全屏遮罩 α0.5 且在 drawGrid 之后 ⇒ 同帧开 = 庆祝被遮死。
-          // D1（reduceMotion）：波浪整条关停 ⇒ **不再空等 800ms**（庆祝是延迟的唯一理由，
-          // 关掉庆祝还让手感多等 = 纯惩罚）。本派生口径已入台账 T-146 待确认。
-          if (game._settings.values.reduceMotion) {
-            game._clearPanel.open();
-            game._sfx(AUDIO_CLIP_PANEL_IN);
-          } else {
-            game._fx.startWave();
-            game._clearPanelPending = true;
-          }
+          // 裁定 1（T-128）+ [WXG-T-1164]：面板**延迟 `CLEAR_PANEL_DELAY_MS`（= `IRON_FINALE_MS`）开**
+          // —— 3 段式烫熨演出先行放完再落遮罩。D1 不再直开面板：走 400ms 退化窗
+          //（静态暖光晕 + 均匀去缝，随时可点击跳过 ⇒ 无「空等」惩罚）。
+          // 进相当帧清选区/锚 ⇒ Focus Dim 与状态环即刻消隐（段1 判据，ux-spec §5）。
+          game._tray.deselectAll();
+          game._boardSelected = null;
+          game._fx.startWave();
+          game._clearPanelPending = true;
         },
         onUpdate: (game, dt) => {
           game._stepLevelClear(dt);
@@ -2714,6 +2723,9 @@ export class BeadsGame {
       .addState('finish', {
         onEnter: (game) => {
           game._finishRowsAnnounced = 0;
+          // [WXG-T-1164] 离开 `level-clear` 即弃烫熨通道（含 `ironFused` 定型位）⇒
+          // 通关画面盘底回到常规态（金样 finish 帧零漂移；旧契约波浪在此早已归零）。
+          game._fx.cancelWave();
           game._finishPanel.open();
           game._sfx(AUDIO_CLIP_PANEL_IN);
         },
@@ -3108,11 +3120,30 @@ export class BeadsGame {
         }
         return;
       }
+      case 'level-clear': {
+        // [WXG-T-1164] 烫熨演出期（面板未开）：任意点击 = 快进尝试，**直接 return**，
+        // ⛔ 绝不穿透 `ClearPanel` 按钮热区（S2 防穿透判据）。300ms 解锁点前 = 忽略。
+        if (this._clearPanelPending) {
+          if (this._fx.skipWave()) {
+            this._board.snapFinale(); // 相机补间在途 ⇒ 即刻吸附 fit 目标
+            this._clearPanelPending = false;
+            this._clearPanel.open();
+            if (!this._settings.values.reduceMotion) this._fx.startConfetti();
+            this._sfx(AUDIO_CLIP_PANEL_IN);
+            this._consumedTap = true;
+          } else {
+            this._consumedTap = false; // 段1 未锁 ⇒ 演出继续（不跳、不穿透）
+          }
+          return;
+        }
+        const phase = this._machine.current;
+        this._consumedTap = this._panelHit ? this._panelHit(phase, x, y) : this.routePanelTap(phase, x, y);
+        return;
+      }
       case 'game-over':
-      case 'level-clear':
       case 'finish':
       case 'paused': {
-        // 面板相位（PAUSED / LEVEL_CLEAR / FINISH / GAME_OVER）：面板外点击零响应。
+        // 面板相位（PAUSED / GAME_OVER / FINISH）：面板外点击零响应。
         // `[WXG-T-440]` 命中已搬上路由栈：壳注入 `_panelHit`（= `UiRoot` 栈顶 presenter）时走它，
         // 未注入（Node 侧直调）回落 `PanelRouter` ⇒ 生产走栈、测试零改动。
         const phase = this._machine.current;
@@ -3315,7 +3346,8 @@ export class BeadsGame {
     ) {
       this._clearPanelPending = false;
       this._clearPanel.open();
-      this._fx.startConfetti(); // G6 彩带与面板入场同帧启动（非 D1 路径；D1 直开不臂 = 整条关停）
+      // G6 彩带与面板入场同帧启动；[WXG-T-1164] D1 = 整条关停（ux-spec §5 退化行）。
+      if (!this._settings.values.reduceMotion) this._fx.startConfetti();
       this._sfx(AUDIO_CLIP_PANEL_IN);
     }
     const shown = this._clearPanel.starsShown(this._lastStars);

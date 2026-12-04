@@ -32,6 +32,14 @@ import {
     GROUP_LAND_MIN_GAP_MS,
     GROUP_LAND_SPREAD_MS,
     GROUP_LAND_TOTAL_MS,
+    IRON_CELL_FUSE_MS,
+    IRON_FINALE_MS,
+    IRON_LIFT_PEAK_SCALE,
+    IRON_PAPER_BASE_ALPHA,
+    IRON_REDUCE_MOTION_MS,
+    IRON_STAGE1_MS,
+    IRON_STAGE2_END_MS,
+    IRON_STAGE2_START_MS,
     SOLVER_STAGGER_MS,
     SOLVER_PER_BEAD_MS,
     SELECT_LIFT_PEAK_T,
@@ -276,6 +284,112 @@ export function waveEnvelope(
     out.dy = liftPx * Math.sin(Math.PI * p);
     out.active = true;
     return out;
+}
+
+// ───────────────────────────────── G8 `vfx_iron_finale`（WXG-T-1164 · TODO-AV-01）
+
+/**
+ * 烫熨演出逐帧状态（[WXG-T-1164] 规格正本 = ux-spec §5「过关庆祝」行 + assets-spec §1.6.4 指针注）。
+ *
+ * 调用方在格循环**外**建槽整帧复用（热路径零分配，与 `WaveEnvelope` 同族约定）；
+ * `ironFinaleEnvelope` 每帧**无条件覆写全部 7 字段** ⇒ 零跨帧粘连。
+ */
+export interface IronFinaleState {
+    active: boolean;
+    stage: 0 | 1 | 2 | 3;
+    elapsedMs: number;
+    sweepProgress: number;
+    paperAlpha: number;
+    liftScale: number;
+    sparkleProgress: number;
+}
+
+/** 归一化钳位（本模块既有各函数内联同式，G8 起收为一个局部式）。 */
+function clamp01(v: number): number {
+    return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+/**
+ * 进度 `p ∈ [0,1]`（分母 = game 侧激活窗长：正常 `IRON_FINALE_MS` / D1 `IRON_REDUCE_MOTION_MS`）
+ * → 三段包络，写入 `out`。
+ *
+ * · `p <= 0` ⇒ 全字段归零 + `active = false`（静态快路径哨兵，调用侧守卫 `active`）。
+ * · D1（`reduceMotion`）⇒ 400ms **静态暖光晕**：单峰 α、`liftScale ≡ 1`、无星屑、
+ *   `sweepProgress` 仅作去缝进度（无移动光带 polygon）。
+ * · 正常 ⇒ 段1（<300ms 纯复位）/ 段2（300–1050ms 扫光融合，α = `sin(π·sweep)` 单峰 0 往复）/
+ *   段3（1050–1400ms 轻抬 `1.00→1.04→1.00` 单峰 + 星屑进度）。
+ */
+export function ironFinaleEnvelope(
+    progress: number,
+    reduceMotion: boolean,
+    out: IronFinaleState,
+): void {
+    if (progress <= 0) {
+        out.active = false;
+        out.stage = 0;
+        out.elapsedMs = 0;
+        out.sweepProgress = 0;
+        out.paperAlpha = 0;
+        out.liftScale = 1;
+        out.sparkleProgress = 0;
+        return;
+    }
+    const p = clamp01(progress);
+    out.active = true;
+    if (reduceMotion) {
+        out.stage = 2;
+        out.elapsedMs = p * IRON_REDUCE_MOTION_MS;
+        out.sweepProgress = p;
+        out.paperAlpha = IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * p);
+        out.liftScale = 1;
+        out.sparkleProgress = 0;
+        return;
+    }
+    const t = p * IRON_FINALE_MS;
+    out.elapsedMs = t;
+    if (t < IRON_STAGE1_MS) {
+        out.stage = 1;
+        out.sweepProgress = 0;
+        out.paperAlpha = 0;
+        out.liftScale = 1;
+        out.sparkleProgress = 0;
+    } else if (t < IRON_STAGE2_END_MS) {
+        out.stage = 2;
+        out.sweepProgress = (t - IRON_STAGE2_START_MS) / (IRON_STAGE2_END_MS - IRON_STAGE2_START_MS);
+        out.paperAlpha = IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * out.sweepProgress);
+        out.liftScale = 1;
+        out.sparkleProgress = 0;
+    } else {
+        out.stage = 3;
+        out.sweepProgress = 1;
+        out.paperAlpha = 0;
+        const p3 = clamp01((t - IRON_STAGE2_END_MS) / (IRON_FINALE_MS - IRON_STAGE2_END_MS));
+        out.liftScale = 1 + (IRON_LIFT_PEAK_SCALE - 1) * Math.sin(Math.PI * p3);
+        out.sparkleProgress = p3;
+    }
+}
+
+/**
+ * 格 `(row, col)` 在演出时刻 `elapsedMs` 的**融合进度** `∈ [0,1]`（0 = 未扫到，1 = 完全闭缝）。
+ *
+ * 错峰 = 行列对角序（`(row+col)` 归一）⇒ 与 45° 光带前沿同向（「从左到右」沿用 G4 语义）。
+ * 派生钉死（spec §3.2）：横穿可用跨度 = `STAGE2_END − STAGE2_START − CELL_FUSE`（末格恰在
+ * 段2 收尾帧到 `fuseP = 1`，无截尾）。D1 ⇒ 全盘**均匀**去缝（无空间错峰）。
+ * `rows + cols − 2 === 0`（1×1 极小盘）⇒ 分母取 1，零 NaN（S4-1）。
+ */
+export function ironCellFuseProgress(
+    row: number,
+    col: number,
+    rows: number,
+    cols: number,
+    elapsedMs: number,
+    reduceMotion: boolean,
+): number {
+    if (reduceMotion) return clamp01(elapsedMs / IRON_REDUCE_MOTION_MS);
+    const d = (row + col) / Math.max(1, rows + cols - 2);
+    const travelSpan = IRON_STAGE2_END_MS - IRON_STAGE2_START_MS - IRON_CELL_FUSE_MS;
+    const tArrive = IRON_STAGE2_START_MS + d * travelSpan;
+    return clamp01((elapsedMs - tArrive) / IRON_CELL_FUSE_MS);
 }
 
 // G7 `vfx_denied_press`（§1.6.7）：分段逐帧公式的正本在规格卡，**零位移/零 α/零描边/零色变**

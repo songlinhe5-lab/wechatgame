@@ -18,6 +18,7 @@ import {
   BEAD_PITCH,
   CLEAR_PANEL_DELAY_MS,
   FLIGHT_TRAY_TO_BOARD_MS,
+  IRON_REDUCE_MOTION_MS,
   HUD_BAND,
   SELECT_LIFT_MS,
   SELECT_LIFT_PX,
@@ -400,15 +401,19 @@ describe('G4 过关庆祝 · 裁定 1 的面板延迟门', () => {
     expect(h.game.snapshot.waveProgress).toBe(0);
   });
 
-  it('D1 路径不空等：波浪整条关停 ⇒ 结算面板同帧开', () => {
+  it('[WXG-T-1164] D1 退化窗：400ms 静态去缝（无逐列弹跳）⇒ 到点开面板、不空等 1400ms', () => {
     const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.g4-d1' });
     h.game.applySettingsAction('toggle-reduce-motion');
     expect(h.game.reduceMotion).toBe(true);
 
     fillBoard(h);
     expect(h.game.phase).toBe('level-clear');
-    expect(h.game.snapshot.waveProgress).toBe(0); // 整条关停
-    expect(h.game.clearPanel.visible).toBe(true); // 无 800ms 惩罚
+    expect(h.game.clearPanel.visible).toBe(false); // D1 不再同帧直开（改走退化窗）
+    h.advance(0.2);
+    expect(h.game.snapshot.waveProgress).toBeGreaterThan(0); // 通道在播（分母 = IRON_REDUCE_MOTION_MS）
+    h.advance((IRON_REDUCE_MOTION_MS - 0.2 * 1000 + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.1);
+    expect(h.game.clearPanel.visible).toBe(true); // 400ms 到点即开（无 1400ms 惩罚）
+    expect(h.game.snapshot.waveProgress).toBe(0);
   });
 });
 

@@ -466,11 +466,47 @@ export function nextBeadLod(cell: number, wasLow: boolean): boolean {
 }
 
 
+/* G8 `vfx_iron_finale` — 过关 3 段式「烫熨融合成型」（WXG-T-1164 / TODO-AV-01）。
+   规格正本 = ux-spec §5「过关庆祝」行 + assets-spec §1.6.4 指针注。
+   ⚠ K-052：本组毫秒决定音震 / 面板 / 快进发生在哪一帧 ⇒ 属玩法时序，game 侧
+   （`FeedbackFx`）与视图侧（`scene-vfx::ironFinaleEnvelope`）**共用同一真源**。
+   ⚠ 非 systems-index §3 冻结常量（Q2/Q3=A：§3 零修改）；`WAVE_MS = 800` 保留作
+   `COLOR_WAVE_*` 派生真源与旧纯函数口径，⛔ 不再作过关窗长。 */
+/** 演出通道全长（段1 复位 + 段2 扫光融合 + 段3 轻抬定型）。 */
+export const IRON_FINALE_MS = 1400;
+/** 段1 全景就位窗（0–300ms）：相机补间回 fitZoom、选区/状态环清零。 */
+export const IRON_STAGE1_MS = 300;
+/** 段2 起点 = 段1 终点（助烫纸扫光起播帧，`onIronSteam` 触发点）。 */
+export const IRON_STAGE2_START_MS = IRON_STAGE1_MS;
+/** 段2 终点（1050ms，扫完落"叮" + success 震动 + `ironFused` 置位帧）。 */
+export const IRON_STAGE2_END_MS = 1050;
+/** 段3 起点 = 段2 终点（轻抬定型起播帧）。 */
+export const IRON_STAGE3_START_MS = IRON_STAGE2_END_MS;
+/** 段3 终点 = 通道全长（到点开结算面板）。 */
+export const IRON_STAGE3_END_MS = IRON_FINALE_MS;
+/** 单格融合窗（光带前沿扫过后 30→33px 闭缝 + holeless 切换的渐变时长）。 */
+export const IRON_CELL_FUSE_MS = 120;
+/** 快进解锁点：段1 内点击忽略，此后任意点击跳至定型展示态（防穿透面板钮）。 */
+export const IRON_SKIP_UNLOCK_MS = IRON_STAGE1_MS;
+/** D1（`reduceMotion`）退化窗：400ms 静态暖光晕 + 均匀去缝，随时可跳过。 */
+export const IRON_REDUCE_MOTION_MS = 400;
+/** 段3 整幅轻抬峰值（单峰 0 往复：1.00 → 1.04 → 1.00）。 */
+export const IRON_LIFT_PEAK_SCALE = 1.04;
+/** 助烫纸暖白底罩峰值 α（复用 `palette.panel` 色，⛔ 不动 DEFAULT_PALETTE）。 */
+export const IRON_PAPER_BASE_ALPHA = 0.22;
+/** 45° 扫光锋线峰值 α（段2 移动光带；D1 下不绘）。 */
+export const IRON_PAPER_EDGE_ALPHA = 0.55;
+/** 段3 星屑枚数（黄金角确定性布点，⛔ Math.random，L4）。 */
+export const IRON_SPARKLE_COUNT = 8;
+/** 段2 热烫音倍率（`sfx_dissolve` 0.65× 播放，复用既有合成声位）。 */
+export const IRON_STEAM_AUDIO_RATE = 0.65;
+
 /**
- * 裁定 1（用户 2026-09-16）：结算面板**延迟 WAVE_MS 开**——庆祝先行放完再落遮罩。
- * 代价已写入 ux-spec §5（过关到可点按钮多等 800ms）。
+ * 裁定 1（用户 2026-09-16）：结算面板**延迟开**——庆祝先行放完再落遮罩。
+ * [WXG-T-1164] 窗长由 `WAVE_MS` 改挂 `IRON_FINALE_MS`（3 段式演出放完才开木牌；
+ * 300ms 起可点击快进，见 `IRON_SKIP_UNLOCK_MS`，代价上限已被快进对冲）。
  */
-export const CLEAR_PANEL_DELAY_MS = WAVE_MS;
+export const CLEAR_PANEL_DELAY_MS = IRON_FINALE_MS;
 
 /* G7 `vfx_denied_press` — 不可填格轻压（WXG-T-152，T-128 动态质感章落码③·音频原子批）。
    规格正本 = assets-spec §1.6.7；毫秒真源 = ux-spec §5「不可填格轻压」行（120ms，

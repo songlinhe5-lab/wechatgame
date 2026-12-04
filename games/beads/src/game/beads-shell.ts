@@ -521,7 +521,8 @@ export class BeadsShell implements Game {
         // `[WXG-T-440]` 命中链改走路由栈：先对账（相位已稳定）再问栈顶 presenter。
         // ⛔ 不注入则 `BeadsGame` 自有 `PanelRouter` 兜底 ⇒ Node 侧直调用例零改动。
         this.play.setPanelPresenter((phase, x, y) => {
-            this._phase.syncPhase(phase, this.play.mode);
+            // [WXG-T-1164] 演出期木牌未开 ⇒ 不压 `clear` 容器（`clear:scrim` 不得提前压暗盘面）。
+            this._phase.syncPhase(phase, this.play.mode, this.play.clearPanel.visible);
             return this._uiRoot.hitTest(x, y);
         });
     }
@@ -781,7 +782,8 @@ export class BeadsShell implements Game {
         // 基础页路由的 `draw` 闭已绑到视图入口（菜单腿 `buildMetaView` / 对局腿
         // `renderPlayPage` ⇒ `buildBeadsView`，WXG-T-420 T9）⇒ 层序与拆分前逐字一致。
         // `[WXG-T-440]` 相位 → 面板路由的幂等对账放在画之前：栈即绘制源，相位是唯一真源。
-        if (this._phase.screen === 'play') this._phase.syncPhase(this.play.phase, this.play.mode);
+        // [WXG-T-1164] 门控同命中腿：`clear` 路由只在木牌可见时入栈。
+        if (this._phase.screen === 'play') this._phase.syncPhase(this.play.phase, this.play.mode, this.play.clearPanel.visible);
         this._uiRoot.draw(builder, this.play.palette);
     }
 

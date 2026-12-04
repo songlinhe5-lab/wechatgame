@@ -25,7 +25,6 @@ import {
   AUDIO_PLACE_PENTATONIC_RATES,
   AUDIO_PLACE_SCALE_LEAN,
   AUDIO_PLACE_SCALE_WINDOW_MS,
-  CLEAR_PANEL_DELAY_MS,
   COLOR_WAVE_MS,
   COLOR_WAVE_SWEEP_MS,
   CONFETTI_MS,
@@ -53,9 +52,13 @@ import {
   DIRECT_FILL_FLASH_MS,
   SELECT_LIFT_MS,
   SWEEP_MS,
+  IRON_FINALE_MS,
+  IRON_REDUCE_MOTION_MS,
+  IRON_SKIP_UNLOCK_MS,
+  IRON_STAGE2_END_MS,
+  IRON_STAGE2_START_MS,
   TAP_HINT_MS,
   TRAY_FULL_ALERT_MS,
-  WAVE_MS,
   WRONG_FX_MS,
   WRONG_FX_RESTART_GATE_MS,
 } from '../../config/tuning';
@@ -79,6 +82,15 @@ export interface FeedbackFxHost {
    * 调用方播和弦音 + medium 触觉（哑巴修复③：声与光同在门释放帧，不在落子帧）。
    */
   colorCueClimax?(colorIdx: number): void;
+  /**
+   * `[WXG-T-1164 · TODO-AV-01]` 烫熨演出**起播帧**（末珠触底点火门释放）：调用方起段1
+   * 相机复位补间（`tweenToFit(IRON_STAGE1_MS)`）。
+   */
+  onWaveBegin?(): void;
+  /** 段2 起点（`IRON_STAGE2_START_MS`）：热烫音 `sfx_dissolve` 0.65× 一次（D1 不触发）。 */
+  onIronSteam?(): void;
+  /** 段2 终点（`IRON_STAGE2_END_MS`）/ 快进 / 到点保底：清脆"叮" + success 震动一次。 */
+  onIronDing?(): void;
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
@@ -179,8 +191,17 @@ export class FeedbackFx {
   private _sweepElapsedMs = -1;
   /** G6 `vfx_confetti` 结算彩带：一个计时标量（`-1` = 未播放）。 */
   private _confettiElapsedMs = -1;
-  /** G4 `vfx_complete_wave` 过关庆祝波浪：一个计时标量（`-1` = 未播放）；同时是结算面板延迟门。 */
+  /**
+   * G4 `vfx_complete_wave` 过关庆祝波浪：一个计时标量（`-1` = 未播放）；同时是结算面板延迟门。
+   * [WXG-T-1164] 通道改挂 3 段式烫熨演出：总时长 = `_waveTotalMs()`（正常 1400 / D1 400）。
+   */
   private _waveElapsedMs = -1;
+  /** [WXG-T-1164] 段2 热烫音已触发旗（每条通道至多一次；startWave 复位）。 */
+  private _ironSteamFired = false;
+  /** [WXG-T-1164] 定型"叮"已触发旗（到点/快进共用，防双响）。 */
+  private _ironDingFired = false;
+  /** [WXG-T-1164] 融合定型位：段2 扫完 / 快进 / 到点置真，离开 `level-clear` 或换关清零。 */
+  private _ironFused = false;
   /** [T-244 十六批] 单色对齐波浪：`-1` = 未播放。时长/错峰按档分派（`_colorWaveTotalMs`）。 */
   private _colorWaveElapsedMs = -1;
   /** 本条波浪的主角色（`_colorWaveElapsedMs >= 0` 时有效，0 = 无）。 */
@@ -323,9 +344,15 @@ export class FeedbackFx {
     return this._directFillElapsedMs < 0 ? -1 : this._directFillCol;
   }
 
-  /** 通关庆祝波浪起播（非 D1 路径）；有末珠在飞时先挂起。 */
+  /**
+   * 通关庆祝起播（[WXG-T-1164] = 3 段式烫熨演出，D1 亦起播、只是窗长退化）；
+   * 有末珠在飞时先挂起（触底点火门）。
+   */
   startWave(): void {
     this._wavePending = true;
+    this._ironSteamFired = false;
+    this._ironDingFired = false;
+    this._ironFused = false;
     if (!this._hasFlyingFlights()) this._beginWave();
   }
 
@@ -333,6 +360,46 @@ export class FeedbackFx {
   cancelWave(): void {
     this._wavePending = false;
     this._waveElapsedMs = -1;
+    this._ironFused = false;
+    this._ironSteamFired = false;
+    this._ironDingFired = false;
+  }
+
+  /** [WXG-T-1164] 融合定型位（view 在 `waveProgress` 归零后仍按定型态绘制盘面）。 */
+  get ironFused(): boolean {
+    return this._ironFused;
+  }
+
+  /** 通道总长按 D1 分派：正常 `IRON_FINALE_MS`（1400）/ 退化 `IRON_REDUCE_MOTION_MS`（400）。 */
+  private _waveTotalMs(): number {
+    return this._host.reduceMotion ? IRON_REDUCE_MOTION_MS : IRON_FINALE_MS;
+  }
+
+  /**
+   * `[WXG-T-1164]` 快进可用门：演出**已在播**（pending 期不可跳，点火门语义保留）且
+   * 过 `IRON_SKIP_UNLOCK_MS` 解锁点（D1 下立即）。
+   */
+  canSkipWave(): boolean {
+    return (
+      !this._wavePending &&
+      this._waveElapsedMs >= 0 &&
+      (this._host.reduceMotion === true || this._waveElapsedMs >= IRON_SKIP_UNLOCK_MS)
+    );
+  }
+
+  /**
+   * `[WXG-T-1164]` 点击快进：跳至定型展示态（`ironFused = true`、通道收尾），
+   * 补齐未响的"叮" + success 震动；返回是否命中（未命中 ⇒ 调用方吞点击但不跳）。
+   */
+  skipWave(): boolean {
+    if (!this.canSkipWave()) return false;
+    this._ironFused = true;
+    this._waveElapsedMs = -1;
+    if (!this._ironDingFired) {
+      this._ironDingFired = true;
+      this._host.onIronDing?.();
+    }
+    return true;
   }
 
   /** G6 彩带与结算面板入场同帧启动（非 D1 路径）。 */
@@ -343,6 +410,7 @@ export class FeedbackFx {
   /**
    * 结算相位内的波浪推进 + 面板延迟门（裁定 1）。本相位内不存在 PAUSED，故照常推进。
    * `ClearPanel.update()` 在 `_shown = false` 时早退 ⇒ 星级计时不会在延迟期攒成一次爆发。
+   * [WXG-T-1164] 音震触发点挂段界（K-052：这些毫秒决定事件发生在哪一帧 ⇒ 玩法时序）。
    */
   stepWave(dt: number): void {
     if (this._wavePending) {
@@ -351,7 +419,27 @@ export class FeedbackFx {
     }
     if (this._waveElapsedMs >= 0) {
       this._waveElapsedMs += Math.max(0, dt) * 1000;
-      if (this._waveElapsedMs >= CLEAR_PANEL_DELAY_MS) this._waveElapsedMs = -1;
+      const d1 = this._host.reduceMotion === true;
+      if (!d1) {
+        if (!this._ironSteamFired && this._waveElapsedMs >= IRON_STAGE2_START_MS) {
+          this._ironSteamFired = true;
+          this._host.onIronSteam?.();
+        }
+        if (!this._ironDingFired && this._waveElapsedMs >= IRON_STAGE2_END_MS) {
+          this._ironDingFired = true;
+          this._ironFused = true;
+          this._host.onIronDing?.();
+        }
+      }
+      if (this._waveElapsedMs >= this._waveTotalMs()) {
+        // 到点保底：D1 未走段界触发点 ⇒ "叮"至少响一次、定型位必置（S1-5 / S3）。
+        if (!this._ironDingFired) {
+          this._ironDingFired = true;
+          this._host.onIronDing?.();
+        }
+        this._ironFused = true;
+        this._waveElapsedMs = -1;
+      }
     }
   }
 
@@ -651,6 +739,10 @@ export class FeedbackFx {
     this._groupLandFx = null;
     for (let i = 0; i < this._flights.length; i++) this._flights[i]!.active = false;
     this._wavePending = false;
+    // [WXG-T-1164] 换关 / 重试 ⇒ 烫熨三旗随通道一并清零（S4-2 判据）。
+    this._ironFused = false;
+    this._ironSteamFired = false;
+    this._ironDingFired = false;
     // `[WXG-T-1154 · P0-3/P0-4]` 换关清残留：取回队列 / 触底拍游标与窗 / 音阶基准
     //（⛔ 上一关的错峰与音阶不得渗进新关首拍）。
     this._trayLandFx = null;
@@ -823,7 +915,11 @@ export class FeedbackFx {
     s.sweepProgress = this._sweepElapsedMs < 0 ? 0 : Math.min(1, this._sweepElapsedMs / SWEEP_MS);
     s.confettiProgress =
       this._confettiElapsedMs < 0 ? 0 : Math.min(1, this._confettiElapsedMs / CONFETTI_MS);
-    s.waveProgress = this._waveElapsedMs < 0 ? 0 : Math.min(1, this._waveElapsedMs / WAVE_MS);
+    // [WXG-T-1164] 分母 = 当前激活窗长（正常 1400 / D1 400，与 `_waveTotalMs()` 同式，
+    // 视图侧 `ironFinaleEnvelope` 的乘数必须同值 ⇒ 否则包络被加速或截尾）。
+    s.waveProgress =
+      this._waveElapsedMs < 0 ? 0 : Math.min(1, this._waveElapsedMs / this._waveTotalMs());
+    s.ironFused = this._ironFused;
     // [T-244 十六批] 单色对齐波浪：分母 = `_colorWaveTotalMs()`（与通道同长，见其头注）。
     s.colorWaveProgress =
       this._colorWaveElapsedMs < 0
@@ -848,6 +944,8 @@ export class FeedbackFx {
   private _beginWave(): void {
     this._wavePending = false;
     this._waveElapsedMs = 0;
+    // [WXG-T-1164] 点火门释放帧 ⇒ 段1 相机复位补间起播（与音/光同帧，K-052 判例）。
+    this._host.onWaveBegin?.();
   }
 
   private _hasLegacyGroupBusy(): boolean {

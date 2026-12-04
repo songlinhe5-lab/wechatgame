@@ -211,8 +211,14 @@ export class PhaseRouteBinder {
      *
      * 调用点：壳在「每帧 draw 前」与「对局 tap 前」各调一次（tap 时相位已稳定 ⇒ 命中链与画面同源）。
      */
-    syncPhase(phase: BeadsPhase, mode: GameMode): void {
-        const want = phaseModal(phase, mode);
+    /**
+     * `[WXG-T-1164 · TODO-AV-01]` `clearPanelVisible` = 结算木牌是否已开：**烫熨演出期（0–1400ms）
+     * 面板未开 ⇒ 不压入 `clear` 模态容器**（其 `clear:scrim` 半透黑罩会把盘面提前压暗）。
+     * 默认 `true` = 旧口径（Node 侧直调与其余相位零改动）。
+     */
+    syncPhase(phase: BeadsPhase, mode: GameMode, clearPanelVisible = true): void {
+        let want = phaseModal(phase, mode);
+        if (want === 'clear' && !clearPanelVisible) want = null;
         const top = this._nav.routes[this._nav.depth - 1];
         const cur = top && PHASE_MODAL_NAMES.has(top.name) ? (top.name as PhaseModal) : null;
         if (cur === want) return;

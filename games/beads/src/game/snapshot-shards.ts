@@ -102,6 +102,8 @@ export const FX_SHARD_FIELDS = [
     'flightKinds', 'flightFromRows', 'flightFromCols', 'flightToRows', 'flightToCols',
     'flightSlots', 'flightColors', 'flightProgress', 'flightPopProgress', 'flightCount',
     'sweepProgress', 'confettiProgress', 'waveProgress',
+    // [WXG-T-1164] 烫熨融合定型位（`FeedbackFx` 计时写出 ⇒ 特效片）。
+    'ironFused',
     'colorWaveProgress', 'colorWaveColorIdx', 'colorCueMode', 'colorLockedMask',
     'deniedRows', 'deniedCols', 'deniedProgress', 'deniedCount',
     'tapHintText', 'tapHintRow', 'tapHintCol', 'tapHintAnchor',

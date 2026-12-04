@@ -83,7 +83,8 @@ export interface BoardCameraHost {
 
 export type ZoomControlHit = 'reset' | 'fit' | 'track' | null;
 export type CameraNavigationHit = 'panorama' | 'offscreen-target' | null;
-type CameraTweenKind = 'focus' | 'panorama' | 'return' | 'target' | null;
+/** [WXG-T-1164] 新增 `'finale'`：过关段1 全景复位补间（唯一允许在非 playing 相位推进的种类）。 */
+type CameraTweenKind = 'focus' | 'panorama' | 'return' | 'target' | 'finale' | null;
 
 /**
  * `[WXG-T-1148]` 手势 6 态（计划 §3.1 状态图逐字对应；Pinching 独立于图面单指链，
@@ -325,6 +326,49 @@ export class BoardCameraController {
     to.oy = 0;
     this._startTween('panorama', PANORAMA_MS / 1000);
     return true;
+  }
+
+  /**
+   * `[WXG-T-1164 · TODO-AV-01]` 段1 全景复位：相机平滑补间回 `fitZoom` 居中（`offsetX/Y = 0`）。
+   *
+   * 与导航三标记互斥（finale 接管相机 ⇒ 清全景记忆 / 屏外箭头 / 在途滑行，⛔ 双通道同帧写）；
+   * 目标经 `clampCamera` 夹紧（与 `_startFocus` 同构借 `_focusFrom` scratch，零分配）。
+   * D1（`reduceMotion`）或 `durationMs <= 0` ⇒ 瞬时到位（`_snapFocus`，S3 判据「0ms 复位」）。
+   */
+  tweenToFit(durationMs: number): void {
+    this._clearGlide();
+    this._hideOffscreenArrow();
+    this._memoryActive = false;
+    this._returnTtl = 0;
+    this._panoramaMode = 0;
+    const cols = this._host.grid.cols;
+    const rows = this._host.grid.rows;
+    const from = this._focusFrom;
+    from.zoom = this._cam.zoom;
+    from.ox = this._cam.offsetX;
+    from.oy = this._cam.offsetY;
+    const cam = this._cam;
+    cam.zoom = computeFitZoom(cols, rows, this._host.grid.contentColSpan());
+    cam.offsetX = 0;
+    cam.offsetY = 0;
+    clampCamera(cam, cols, rows);
+    const to = this._focusTo;
+    to.zoom = cam.zoom;
+    to.ox = cam.offsetX;
+    to.oy = cam.offsetY;
+    cam.zoom = from.zoom;
+    cam.offsetX = from.ox;
+    cam.offsetY = from.oy;
+    if (this._host.reduceMotion || durationMs <= 0) {
+      this._snapFocus();
+      return;
+    }
+    this._startTween('finale', durationMs / 1000);
+  }
+
+  /** `[WXG-T-1164]` 快进吸附：finale 补间在途 ⇒ 相机即刻钉到 fit 目标（其余种类不干预）。 */
+  snapFinale(): void {
+    if (this._focusActive && this._tweenKind === 'finale') this._snapFocus();
   }
 
   /** `[WXG-T-1148 S3]` 点击屏外箭头：平移使最近目标居中。 */
@@ -824,7 +868,8 @@ export class BoardCameraController {
   /** `[WXG-T-1148 S2/S3]` 相机补间逐帧推进：ease-out quad 插值 zoom + offset，终帧钉目标。 */
   private _advanceFocus(dt: number): void {
     if (dt <= 0) return;
-    if (!this._host.playing) {
+    // [WXG-T-1164] `'finale'` 例外：过关演出在 `level-clear`（非 playing）相位仍需逐帧推进。
+    if (!this._host.playing && this._tweenKind !== 'finale') {
       this._snapFocus(); // 非 PLAYING（面板/相位切换）不跑动画 ⇒ 直接取目标
       return;
     }

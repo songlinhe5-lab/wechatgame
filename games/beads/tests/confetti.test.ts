@@ -14,6 +14,8 @@
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonCommand, type RenderModel } from '@wxgame/framework';
 import {
+    AUDIO_CLIP_CLEAR,
+    AUDIO_CLIP_DISSOLVE,
     AUDIO_CLIP_PANEL_IN,
     AUDIO_CLIP_STAR,
     CONFETTI_COUNT,
@@ -33,6 +35,8 @@ import {
     CONFETTI_W,
     DESIGN_H,
     DESIGN_W,
+    FLIGHT_TRAY_TO_BOARD_MS,
+    IRON_REDUCE_MOTION_MS,
     PANEL_SCRIM_ALPHA,
     PANEL_SCRIM_RGB,
 } from '../src/config/tuning.js';
@@ -305,10 +309,10 @@ describe('G6 彩带 · 纯函数（assets-spec §1.6.6，零 RNG）', () => {
 
 // ──────────────────────────── ② game 真链：arm 时机 / 自清 / D1 不臂
 
-describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件零新 clip · 800ms 自清）', () => {
+describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件零新 clip · [WXG-T-1164] 1400ms 演出窗自清）', () => {
     const TRACKED = ['bead:placed', 'bead:rejected', 'powerup:used', 'level:cleared', 'tray:spawned'] as const;
 
-    it('过关：波浪门到点开面板同帧臂起 ⇒ 进度 0→单调上行，800ms 后归零残留；触发全程零玩法事件', () => {
+    it('过关：波浪门到点开面板同帧臂起 ⇒ 进度 0→单调上行，1400ms 后归零残留；触发全程零玩法事件', () => {
         const h = mk('wxgame.beads.test.g6-arm');
         fillBoard(h);
         expect(h.game.phase).toBe('level-clear');
@@ -316,7 +320,7 @@ describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件
         expect(h.game.snapshot.confettiProgress).toBe(0);
         const eventsBefore = TRACKED.map((t) => h.count(t));
         // [WXG-T-1147 · TODO-FLOW-02] 触底拍让声跟真实落位帧 ⇒ 清盘后仍有 ≤~0.35s 尾音
-        // （place 拍 + pulse 引爆）。先放行进波浪窗（0.5s < `WAVE_MS` ⇒ 面板仍未开）、
+        // （place 拍 + pulse 引爆）。先放行进波浪窗（0.5s < `IRON_FINALE_MS` ⇒ 面板仍未开）、
         // 再 flush 排空，尾音才不会混进臂帧的「零新 clip」样本。
         h.advance(0.5);
         h.services.audio.flush(0);
@@ -330,31 +334,38 @@ describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件
                 break;
             }
         }
-        expect(armed, '800ms 波浪 + 1s 内未臂').toBeGreaterThanOrEqual(0);
+        expect(armed, '1400ms 烫熨演出 + 1s 内未臂').toBeGreaterThanOrEqual(0);
         expect(h.game.clearPanel.visible).toBe(true); // arm 与面板入场同帧（裁定 1 延迟门）
         const mid = h.game.snapshot.confettiProgress;
         h.advance(0.1);
         const later = h.game.snapshot.confettiProgress;
         expect(later).toBeGreaterThan(mid); // 单调上行
         expect(TRACKED.map((t) => h.count(t))).toEqual(eventsBefore); // 红线：零事件
-        // 彩带零新 clip：臂帧只放行面板/星级既有音（同帧 `sfx_panel_in` + 首星叮）
+        // 彩带零新 clip：窗口内只放行面板/星级既有音 + [WXG-T-1164] 烫熨段界音
+        // （段2 起 `sfx_dissolve` 0.65×、段2 终 `sfx_clear`「叮」——均挂既有 clip，非彩带新增）。
         h.services.audio.flush(1);
-        expect(
-            h.audio.played.every((id) => id === AUDIO_CLIP_PANEL_IN || id === AUDIO_CLIP_STAR),
-        ).toBe(true);
+        const IRON_OK = new Set<string>([
+            AUDIO_CLIP_PANEL_IN,
+            AUDIO_CLIP_STAR,
+            AUDIO_CLIP_DISSOLVE,
+            AUDIO_CLIP_CLEAR,
+        ]);
+        expect(h.audio.played.filter((id) => !IRON_OK.has(id))).toEqual([]);
 
         h.advance(CONFETTI_MS / 1000 + 0.1); // 到点自清（-1 哨兵 ⇒ 快照回落 0）
         expect(h.game.snapshot.confettiProgress).toBe(0);
     });
 
-    it('D1（reduceMotion）真链：直开面板不臂 ⇒ 全程 confettiProgress = 0（整条关停）', () => {
+    it('D1（reduceMotion）真链 [WXG-T-1164]：走 400ms 退化窗不臂 ⇒ 到点开面板、全程 confettiProgress = 0（彩带整条关停）', () => {
         const h = mk('wxgame.beads.test.g6-d1');
         h.game.applySettingsAction('toggle-reduce-motion');
         expect(h.game.reduceMotion).toBe(true);
 
         fillBoard(h);
         expect(h.game.phase).toBe('level-clear');
-        expect(h.game.clearPanel.visible).toBe(true); // D1 直开（不空等波浪）
+        expect(h.game.clearPanel.visible).toBe(false); // D1 不再直开：400ms 静态去缝窗先行
+        h.advance((IRON_REDUCE_MOTION_MS + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.1);
+        expect(h.game.clearPanel.visible).toBe(true); // 窗到点即开（无 1400ms 等待）
         for (let i = 0; i < 90; i++) {
             h.advance(FRAME);
             expect(h.game.snapshot.confettiProgress).toBe(0);
