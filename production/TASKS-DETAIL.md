@@ -14987,3 +14987,27 @@ tick 18.1  引 3.5  空 16.4 ms
 - **盲审历程**：一轮独立零信任盲审裁定 **PASS**（执行提交 `6aec14c3`+`7f8b215d`，0 P0 / 0 P1 / 3 非阻断 P2 观察项：① `checklist.md §6` 对 `L00092` 换码位与 `L00129` 改珠数表述小笔误；② `calibrate-level-timing.mjs` 新拟合参考统计未排除 `curr.tier === 3`；③ `level-flow-quality.test.ts` 未单独拆分 `A02–A22 ≤ 1.90×` 断言，全部不阻断）。119 个变更文件 100% 落 `spec.md §4` 硬白名单，工作树既有 5 个并发脏文件（`games/beads/package.json` 及 4 个未追踪 `.meta`）零混入。
 - **门禁与测试实测**：新增 `games/beads/tests/level-flow-quality.test.ts`（9 例）与 `production/qa/level-flow-calibration-report-20261204.md`（含 47+2 关 `TODO-LV-02` 触发集），定向 8 文件 `vitest` **146/146 PASS**（`ui-golden` 13、`bead-style-seal` 12、`powerups-account` 10、`arcs` 4、`difficulty` 32、`save-schema` 49、`level-import` 17、`level-flow-quality` 9 均零改夹具全绿）；`node --test tools/scripts/sync-levels-data.test.mjs` 45 pass / 7 fail（7 红已在 `d42642fa` 基线复核为 `FIX_FILES['plates/P0002.json']` 缺 `gridCols/gridRows` 存量红，K-243 只报不修，本单新增 2 例全绿）；`pnpm run verify` **26/26 PASS**（`WARN 0 | SKIP 0 | FAIL 0`，`@wxgame/framework` 67 文件 701 passed、`@wxgame/breakout` 12 文件 239 passed、`@wxgame/beads` 160 文件 2223 passed / 7 skipped）；`check:links`（`agents=7 skills=56`）、`check:tasks`、`levels:check` 与 `framework:sync:check` 全绿。
 - **知识库同步**：`node tools/scripts/kb-sync.mjs --task=WXG-T-1168` → **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 240，`nextId: 244`）。
+
+## WXG-T-1171
+
+**TODO-AV-05 · 普通关四类叠声退出播放** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：🔄 **规划就绪（2026-12-04）**
+
+原拟 **WXG-T-1170**，该号已被暂停对话框位图全还原占用并推送，按 K-046 改判 **WXG-T-1171**。
+
+三轮复核后锁定的播放策略。素材与 `AUDIO_CLIP_TOTAL=22` 不动，只少播四类叠声。
+
+**四条门**：
+1. 解环器有格子时只播 `sfx_powerup`，不再叠 `sfx_dissolve`。空作用仍零发声。
+2. 普通关 `combo:up` 不播 `sfx_combo_t1/t2/t3`。冲刺三档仍分流。落座音高阶梯不动。
+3. `combo:break` 且 `reason === 'wrong'`（普通关与冲刺）不播 `sfx_combo_break`，负反馈只留 `sfx_reject`。普通关超时断连维持静默。冲刺超时断连仍响。
+4. 暂停、失败、通关画面、结算面板的打开与回到对局，不再播 `sfx_panel_in` / `sfx_panel_out`。按钮音与星级「叮」保留。
+
+**不动**：触觉、齐备和弦让位门、烫熨时点、`sfx_select` / `sfx_denied` / `sfx_urgent_beat` / `sfx_stage`、clip 名单。
+
+**交接包**：`production/specs/beads-av-05-sfx-thin/{spec,tasks,checklist}.md`；Base Commit `faf36dfcea37ed3cb2c5c9d613c1b89e93d206a8`。
+
+**白名单**：`effects-dispatch.ts`、`beads-game.ts`（只删面板音调用）、`ux-spec.md` §5 音效说明、`audio-events.md` §1 触发说明、`effects-dispatch.test.ts`、`audio-dispatch.test.ts`，以及这两件脚本的 Cocos 镜像（仅 `framework:sync` 产物）。⛔ 不碰 `.scene/.prefab/.meta`、`systems-index.md`、`audio-voices.ts`、`audioAssets.ts`、`tuning.ts`。工作区已有脏文件 `games/beads/package.json`、`cocos/.../view/bead-render.ts`、`cocos/.../view/play-page.ts` 不暂存、不回滚。
+
+**教训命中**：`K-046`、`K-053`、`K-089`、`K-174`。
+
+**暂不施工。** 执行端按 `tasks.md` 文首指令开工。
