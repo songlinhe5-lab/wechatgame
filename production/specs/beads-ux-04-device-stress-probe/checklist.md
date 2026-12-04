@@ -17,10 +17,10 @@
 - [x] `packages/framework/tests/core/input-manager.test.ts` 覆盖 S1（多 `move` 累计、无主忽略、双指累计、`reset()` 归零）
 - [x] `games/beads/tests/ux04-stress-probe.test.ts` 覆盖 S2–S4（大倍率触控率、惯性+32 槽飞行+短震叠加、尖刺判定、空/超窗/回退边界、`debugAllowed`/`dispose` 门控）
 - [x] 既有 `drag-window-probe.test.ts`、`beads-diagnostics-plugins.test.ts`、`ui-golden.test.ts`、`bead-style-seal.test.ts` 零修改全绿
-- [x] `production/qa/beads/ux04-device-stress-protocol.md` 完备且所有实测格为 `[待真机回填]`（零伪造数据、远低于 8,000 tok B 门）
+- [x] `production/qa/beads/ux04-device-stress-protocol.md` 完备（远低于 8,000 tok B 门）；iOS / Android 实测格保持 `[待真机回填]`，HarmonyOS 首轮读数为后续提交 `0feba30c` 的真实回填（零伪造数据）
 - [x] `pnpm run typecheck`、`pnpm run check:contracts`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
 - [x] `pnpm run ctx:build && pnpm run ctx:check` 通过
-- [x] `pnpm run verify` 全量门禁通过（25 PASS / 0 FAIL / 1 SKIP：`check:size` 仅 breakout 无构建产物未覆盖，beads 自身达标余量 533.1KB；K-243）
+- [x] `pnpm run verify` 全量门禁通过（2026-12-04 最终复验：26 PASS / 0 FAIL / 0 SKIP；framework 701、breakout 239、beads 2179 passed + 7 skipped；beads 包体达标余量 533.1KB）。首次复验曾因并发音频/反馈源码造成 4 份镜像瞬时漂移而 25 PASS / 1 FAIL；并发会话同步完成后复跑转绿，按 K-243 未越界修复。
 
 ## 4. 视觉 / 金样本 / 框架镜像
 - [x] 已执行 `pnpm run framework:sync` 同步全部 5 份 Cocos 镜像，且 `pnpm run framework:sync:check` 与 `pnpm run cocos:check` 通过

@@ -125303,9 +125303,9 @@
     },
     {
       "path": "production/specs/beads-ux-04-device-stress-probe/checklist.md",
-      "tokens": 999,
+      "tokens": 1083,
       "lines": 34,
-      "sha256": "77885efc5fa7f44d1f2806bd9872930f99bc69605f167ec84c95c1be009deab5",
+      "sha256": "a13206d0c891a722f61480c632b879aacee8d5f5f2c940c22565b448a7d8de47",
       "tier": "normal",
       "sections": [
         {
@@ -125313,7 +125313,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 968,
+          "tokens": 1052,
           "summary": "关联：production/specs/beads-ux-04-device-stress-probe/spec.md ",
           "keywords": [
             "Checklist",
@@ -125360,7 +125360,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 24,
-          "tokens": 299,
+          "tokens": 384,
           "summary": "[x] packages/framework/tests/core/input-manager.test.ts 覆盖 S",
           "keywords": [
             "packages",
