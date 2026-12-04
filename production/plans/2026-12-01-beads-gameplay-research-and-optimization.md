@@ -239,7 +239,8 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 - [x] **TODO-UX-02**：补充 `BoardCameraController` 惯性衰减、`BrakeSwallow` 刹停吞 tap、`< 22dp` 阈放行与「全景 ↔ 返回」记忆栈边界用例测试。
   - 落地：WXG-T-1157（2026-12-03），新增 `games/beads/tests/camera-feel.test.ts` 22 例（G1–G5 / B1–B5 / Z1–Z6 / M1–M6），两轮盲审后 PASS。
   - 遗留闭环：侦察裁定的 Q1（滑行贴边仍吞点击）与 Q2（聚焦补间中途点全景记下中间视角）已由 **WXG-T-1159**（2026-12-03，`655e1bea`，盲审 PASS）修复；`games/beads/tests/camera-glide-panorama-fixes.test.ts` 8 例覆盖，`input-control.md` 升 v2.19。
-- [ ] **TODO-UX-03**：完成 32×32~48×48 大盘下 Focus Dim（Blit 调制）、`FLIGHT_POOL_MAX = 32` 与 `trayActionableMask` 渲染通道的逐帧耗时基线对照，确认零 GC 分配与封箱金样快照零漂移。
+- [x] **TODO-UX-03**：完成 32×32~48×48 大盘下 Focus Dim（Blit 调制）、`FLIGHT_POOL_MAX = 32` 与 `trayActionableMask` 渲染通道的逐帧耗时基线对照，确认零 GC 分配与封箱金样快照零漂移。
+  - 落地：WXG-T-1162（2026-12-04，两轮独立盲审 PASS 收口，`92bc8e78`+`e5eaec2a`+`41a6cfd8`+`2ffa05aa`）。收口 `play-page.ts` H1（`beadDraft` 复用）/ H2（落盘飞行包围盒短路）/ H3（托盘 3 草稿槽 + `flightPopScratch`）并同步 Cocos 镜像；新增 `tools/scripts/beads-ux03-bench.mjs`、`games/beads/tests/ux03-render-baseline.test.ts`（21 例覆盖 S1–S6）与 `production/qa/beads/ux03-large-board-perf-baseline.md`；20 组大盘×通道命令分项优化前后逐字节恒等，SYN-48² Focus Dim GC 总耗时 −36%~−43%，`ui-golden` 13 态与 `bead-style-seal` S3 四腿零修改夹具全绿。
 - [ ] **TODO-UX-04**：补齐真机（iOS / Android 微信小游戏）大倍率下触控采样率与 `ShellPerfProbe` 帧间隔压测取证，验证惯性、飞行池叠加与高频短震不掉帧。
 
 ### Track C · 「烫熨」高潮仪式与 ASMR 音色资产（P1）

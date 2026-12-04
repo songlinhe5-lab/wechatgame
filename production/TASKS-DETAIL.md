@@ -14744,9 +14744,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1162
 
-**TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线、热路径零分配收口与金样零漂移交接包** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：🔄 **规划就绪/待施工（2026-12-03）**
+**TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线、热路径零分配收口与金样零漂移交接包** · 负责：主理人(Cursor)·规划/盲审轨 ＋ 执行端 · 状态：✅ **完成（2026-12-04）**
 
-承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track B `TODO-UX-03`（第 242 行），按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘。
+承 `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track B `TODO-UX-03`（第 242 行），按 `wxgame-handoff-plan` SOP 完成只读侦察、用户拍板与交接三件套落盘，经两轮独立盲审 PASS 收口。
 
 **只读侦察结论**：
 - 真实大盘：`games/beads/src/config/levels-data.ts` 已含 14 关 32×32（如 `L00016` 三叶草）及 1 关 48×48（`L00029` 鹿王），配合全满合成盘覆盖最坏负载。
@@ -14765,6 +14765,11 @@ tick 18.1  引 3.5  空 16.4 ms
 **白名单**：新增 `tools/scripts/beads-ux03-bench.mjs`、`games/beads/tests/ux03-render-baseline.test.ts`、`production/qa/beads/ux03-large-board-perf-baseline.md`；修改 `games/beads/src/view/play-page.ts`、镜像 `games/beads/cocos/assets/scripts/game/view/play-page.ts`（仅 `framework:sync` 生成）、根 `package.json`（仅增 1 行 `"bench:beads:ux03"`）、`ctx/{index.json,BUDGET.md,hot-files.md}`（`ctx:build`）及本目录 `tasks.md` / `checklist.md`。⛔ 碰 `.scene/.prefab/.meta`、两份金样/封箱夹具、`packages/framework/**`、`systems-index.md §3` 及工作区并发脏文件（`games/beads/package.json` 与两枚未跟踪 `.ts.meta`）。
 
 **教训命中**：K-051、K-089、K-144、K-183、K-193、K-241、K-243、K-046（工作树全局最大号 1161 ⇒ 1162）。
+
+**独立盲审与收口（2026-12-04）**：
+- **第 1 轮盲审**（`5e33c8b2`）：`FAIL（需返工）`。`play-page.ts` H1/H2/H3 业务实现与 Cocos 镜像无缺陷，但检出 4 项 P1（基准脚本 `SYN-32x32`/`SYN-48x48` 在 `C0` 为空盘且 48 槽托盘全空、QA 报告缺 `p95`/堆增量/逻辑层列、S2 假绿手抄公式对拍自己未调生产 `drawPlayPage`、S4 漏测 H3 托盘与 H1 条件字段复位、S1/S3 缺真关与 48 槽容器切片精确断言），追加 `T-Fix-01..04`。
+- **第 2 轮盲审**（返工提交 `2ffa05aa`）：**`PASS`**（0 P0 / 0 P1 / 0 P2）。4 项返工全部闭合：`beads-ux03-bench.mjs` 修复全满 `C0` + 48 槽持珠并同机重采 Base vs Post，20 组命令分项优化前后逐字节恒等（Focus Dim `C0→C1` 零增量），`SYN-48²` Focus Dim GC 总耗时 −36%~−43%；`ux03-render-baseline.test.ts` 21/21 全绿；定向 6 文件 101/101 全绿（`ui-golden` 13、`bead-style-seal` 12 零修改夹具）；`pnpm run verify` 26/26 PASS（0 WARN / 0 SKIP / 0 FAIL）。
+- **知识库沉淀统计**（`pnpm run kb:sync -- --task=WXG-T-1162`）：新增 0 / 修改 0 / 激活 0 / 归档 0（活跃条目 240，nextId 244）。
 
 ---
 

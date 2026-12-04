@@ -28,7 +28,7 @@
 - [x] `ui-golden.test.ts` 13 态与 `bead-style-seal.test.ts` S3 四腿零修改夹具直接全绿（逐字节零漂移）
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行）
-- [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md` 已回填 `WXG-T-1162` 完成状态与实测摘要
-- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已勾选 `[x] TODO-UX-03` 并附落地摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1162` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md`、`production/TASKS-DETAIL.md` 已回填 `WXG-T-1162` 完成状态与实测摘要
+- [x] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已勾选 `[x] TODO-UX-03` 并附落地摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1162` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
