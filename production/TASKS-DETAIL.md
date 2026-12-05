@@ -14949,7 +14949,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1169
 
-**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **进行中（2026-12-04）**
+**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **代码完成（2026-12-04 施工），待回溯盲审（2026-12-05 回填）**
 
 用户 2026-12-04 裁定：「珠子飞进珠面的槽，需要在托盘下面；珠子飞进托盘的槽，需要在托盘上面」。旧实现全部三路径飞行珠共用 `flights` 容器（`drawTray` 之后、`BlitLayerUI` 顶层）⇒ tray→board / board→board 的越区飞行段骑在底槽面板上。
 
@@ -14959,6 +14959,8 @@ tick 18.1  引 3.5  空 16.4 ms
 - 测试契约同步：`flight-fx.test.ts` M2 断言反转为「托盘容器**之前**」；`flow-audit-regressions.test.ts` S7 与 `ux03-render-baseline.test.ts` 等价前哨改 `flightsTray`；`beadCellSet` 双容器 id + `fx.flight` 排除。`ui-golden` 静态帧 `flightCount === 0` ⇒ `CONTAINER_EXPECT` 与金样零漂移（13 态零重抓通过）。
 
 **验证**：定向 5 文件 `vitest` 118/118 PASS；`framework:sync` 写入镜像 2 件 + `framework:sync:check` ✅；`pnpm run verify` **26/26 PASS**（WARN 0 | SKIP 0 | FAIL 0）。
+
+**回溯盲审 commit range（用户 2026-12-05 令，按 `WXG-T-1154` 回溯盲审口径钉死）**：本单为用户直报 bug 单、无 spec 三件套交接包；施工批次为单提交 —— **Base Commit = `06ece900`（449d0089 之父，WXG-T-1168 一轮盲审 PASS 收尾）→ 目标提交 = `449d0089`**（已在 `origin/develop`）。盲审端（Neon）复审范围即 `06ece900..449d0089` 全量 diff + 当前 HEAD 回归确认（2026-12-05 复跑定向 3 文件 `flight-fx / flow-audit-regressions / ux03-render-baseline` **70/70 PASS**，1172/1173 后续改动无回退）。
 
 ## WXG-T-1168
 

@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "c30d83052a41a10609aa2217bebbc6e6628bbf7b2cb9452171a970f5d4da66ae",
+      "sha256": "cdf292616fedd6030e1845fbffb5fb056aaa8912bfe67bd4e281cf79ee3d6e53",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 498562 15074 normal",
+          "summary": "1 production/TASKS-DETAIL.md 498750 15076 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "6596e3828316d5383e8020e7d2787a51f367c0b880ade82d599473517b5262f3",
+      "sha256": "a11a1b0ac60a592be2eb612130c4ab45b6b22ec7f6625e5137df6457844b61fe",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 474 行 / 146631 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 474 行 / 146692 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15074 行 / 498562 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15076 行 / 498750 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15075 · §WXG-T-1163=14776+33 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15077 · §WXG-T-1163=14776+33 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81030,17 +81030,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 498562,
-      "lines": 15074,
-      "sha256": "2aa460eade2287b5e1fd297c1885b9e4abb6101d344efccd1eeb2ec9b4925a09",
+      "tokens": 498750,
+      "lines": 15076,
+      "sha256": "bfd1a825bfeb0d0bd5c008233dbfa34f3a2916e83d39e68a64864abfc47b74ab",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15075,
-          "tokens": 498546,
+          "endLine": 15077,
+          "tokens": 498734,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100559,9 +100559,9 @@
           "anchor": "§WXG-T-1169",
           "level": 2,
           "startLine": 14950,
-          "endLine": 14962,
-          "tokens": 527,
-          "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：🔧 进行中（2026-12-04",
+          "endLine": 14964,
+          "tokens": 715,
+          "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：🔧 代码完成（2026-12-0",
           "keywords": [
             "WXG",
             "bug",
@@ -100571,8 +100571,8 @@
         {
           "anchor": "§WXG-T-1168",
           "level": 2,
-          "startLine": 14963,
-          "endLine": 14990,
+          "startLine": 14965,
+          "endLine": 14992,
           "tokens": 1590,
           "summary": "TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包 · 负责：主理人(Neon)·规划/盲审轨 ",
           "keywords": [
@@ -100584,8 +100584,8 @@
         {
           "anchor": "§WXG-T-1171",
           "level": 2,
-          "startLine": 14991,
-          "endLine": 15021,
+          "startLine": 14993,
+          "endLine": 15023,
           "tokens": 944,
           "summary": "TODO-AV-05 · 普通关四类叠声退出播放 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完",
           "keywords": [
@@ -100597,8 +100597,8 @@
         {
           "anchor": "§WXG-T-1172",
           "level": 2,
-          "startLine": 15022,
-          "endLine": 15041,
+          "startLine": 15024,
+          "endLine": 15043,
           "tokens": 923,
           "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完成（2",
           "keywords": [
@@ -100611,8 +100611,8 @@
         {
           "anchor": "§WXG-T-1173",
           "level": 2,
-          "startLine": 15042,
-          "endLine": 15061,
+          "startLine": 15044,
+          "endLine": 15063,
           "tokens": 916,
           "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
@@ -100623,8 +100623,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 2,
-          "startLine": 15062,
-          "endLine": 15075,
+          "startLine": 15064,
+          "endLine": 15077,
           "tokens": 581,
           "summary": "beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库） · 负责：盲审端(Qoder",
           "keywords": [
@@ -100639,9 +100639,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 146631,
+      "tokens": 146692,
       "lines": 474,
-      "sha256": "1e4e50a3181e321423a3c1be151f49e74664a3b6aa688c998aeedb7f905d9716",
+      "sha256": "0b0c4e0ade5aba9e8ef698da9d63b45c9b600d5edf32eefd46af7eebe35f5eca",
       "tier": "hot",
       "sections": [
         {
@@ -100649,7 +100649,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 475,
-          "tokens": 146622,
+          "tokens": 146684,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
