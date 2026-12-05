@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "72b1e8642caaa7544b24b8d7bb50d81dbc888e3029af6a7fdba49e4d5fe28d9e",
+      "sha256": "107e5fc9acb07431f9632e58fc2f6f541c61262137e23fd8179faeb5baf35b0d",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 505316 15184 normal",
+          "summary": "1 production/TASKS-DETAIL.md 505883 15186 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "eaeb53dadead2573b6233ff43499893f12f0da7b421b6ac0f08bcf5318a4fe5c",
+      "sha256": "d0c8328d5605cc4b87cbf48d37afa3a167596565b5ffa3be5a0d78702d2d854b",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 477 行 / 148110 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 477 行 / 148173 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15184 行 / 505316 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15186 行 / 505883 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15185 · §WXG-T-1166=14924+28 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15187 · §WXG-T-1166=14924+28 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81133,17 +81133,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 505316,
-      "lines": 15184,
-      "sha256": "44b4cb814eabed37b44c127844e4d5a8c9cf22efde0c176b5a4cab978e5c60f7",
+      "tokens": 505883,
+      "lines": 15186,
+      "sha256": "df803f250dd33c3c6951c894721628639552bb227e6418a9ddc8178da187340c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15185,
-          "tokens": 505299,
+          "endLine": 15187,
+          "tokens": 505866,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100788,9 +100788,9 @@
           "anchor": "§WXG-T-1177",
           "level": 2,
           "startLine": 15172,
-          "endLine": 15185,
-          "tokens": 852,
-          "summary": "烫豆演出熔融感知升级：孔渐缩/鼓胀/光泽/蒸汽/揭纸（交接包） · 负责：主理人(Qoder)·规划轨 · 状态：🔄 ",
+          "endLine": 15187,
+          "tokens": 1419,
+          "summary": "烫豆演出熔融感知升级：孔渐缩/鼓胀/光泽/蒸汽/揭纸（交接包） · 负责：主理人(Qoder)·规划轨 ＋ 执行端(Tr",
           "keywords": [
             "WXG",
             "Qoder"
@@ -100800,9 +100800,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 148110,
+      "tokens": 148173,
       "lines": 477,
-      "sha256": "75e17d0117f36ba966dc1774f33354cc901e890612428eb42faafde1a3c5b8e3",
+      "sha256": "d8967db3d764f6e31521e2675dbad0a3fdcf38e0f736e9aa32c76ea55236e8c0",
       "tier": "hot",
       "sections": [
         {
@@ -100810,7 +100810,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 478,
-          "tokens": 148101,
+          "tokens": 148164,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127137,17 +127137,17 @@
     },
     {
       "path": "production/specs/beads-iron-melt-upgrade/checklist.md",
-      "tokens": 1466,
-      "lines": 41,
-      "sha256": "d19c6a24ece35964a7a6007d4730eedc727bbb3edf2d98bbff6764047512a550",
+      "tokens": 2047,
+      "lines": 50,
+      "sha256": "a1a0a17a34b01f7c7e210a4ffe8af9b7b74869d637d68394040bc6c0a74aedc8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads 烫豆演出「熔融感知」升级（方案 A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 41,
-          "tokens": 1445,
+          "endLine": 50,
+          "tokens": 2025,
           "summary": "关联：production/specs/beads-iron-melt-upgrade/spec.md ｜ tasks.",
           "keywords": [
             "Checklist",
@@ -127162,8 +127162,8 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 10,
-          "tokens": 170,
+          "endLine": 11,
+          "tokens": 270,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
           "keywords": [
             "§4",
@@ -127174,8 +127174,8 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 11,
-          "endLine": 16,
+          "startLine": 12,
+          "endLine": 17,
           "tokens": 141,
           "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
@@ -127190,8 +127190,8 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 17,
-          "endLine": 23,
+          "startLine": 18,
+          "endLine": 24,
           "tokens": 180,
           "summary": "[x] 先红后绿：Task 1 新断言对旧实现红（记录红输出），实现后转绿；既有断言零削弱",
           "keywords": [
@@ -127203,8 +127203,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 24,
-          "endLine": 28,
+          "startLine": 25,
+          "endLine": 29,
           "tokens": 119,
           "summary": "[x] 零漂移硬不变式：ui-golden.json 11 帧零重抓零漂移（git diff 为空）；wxg-t-211",
           "keywords": [
@@ -127219,10 +127219,10 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 33,
+          "startLine": 30,
+          "endLine": 34,
           "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -127235,9 +127235,9 @@
         {
           "anchor": "§6 执行端 / 盲审证据记录（回填区）",
           "level": 2,
-          "startLine": 34,
-          "endLine": 41,
-          "tokens": 639,
+          "startLine": 35,
+          "endLine": 50,
+          "tokens": 1120,
           "summary": "Task 1 先红证据（2026-12-05，Trae 执行端）：vitest run tests/iron-final",
           "keywords": [
             "Task",

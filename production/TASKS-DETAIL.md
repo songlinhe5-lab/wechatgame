@@ -15171,7 +15171,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1177
 
-**烫豆演出熔融感知升级：孔渐缩/鼓胀/光泽/蒸汽/揭纸（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：🔄 **规划就绪（2026-12-05）**
+**烫豆演出熔融感知升级：孔渐缩/鼓胀/光泽/蒸汽/揭纸（交接包）** · 负责：主理人(Qoder)·规划轨 ＋ 执行端(Trae) · 状态：✅ **完成（2026-12-05，施工 + 盲审 PASS 收口）**
 
 用户直报「烫豆动画看起来就是空心珠子变成实心珠子，整体效果感觉不强，请再根据行业案例做需求规划」⇒ 两轮行业调研（电子拼豆 TapTap 1053908「圆孔一点点收小…逐格插值熔化…冒蒸汽」、小猫拼豆 TapTap 1011761「受热鼓胀…豆孔随熔度缩小」+ 轻烫/标准/深烫档位、Let's Bead! 融化融合 ASMR、真实熨烫教程孔渐缩/揭纸要慢/熔后光泽）+ 源码侦察确诊三根因：① `fuseP>0` 当帧即 `maskGauge='holeless'+hideHole=true`（孔二值瞬切，主感知=空心→实心）；② 唯一连续量仅边长 30→33px；③ 助烫纸 1050ms 瞬消、无蒸汽无光泽。
 
@@ -15182,3 +15182,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **产出**：`production/specs/beads-iron-melt-upgrade/{spec,tasks,checklist}.md`；Base Commit `6f137905`（origin/develop 锚；规划期间并发 WXG-T-1145 推进 HEAD 至 `a058f677`，不触本单白名单文件，盲审 range 以 spec Base 为准）。执行端启动指令在 tasks.md 文首；Task 1–5 先红后绿，Review Fix Queue 占位就绪。
 
 **并发隔离（K-045）**：规划收口时工作树存在并发 1145 P2-1 在途件（暂存 `wxg-t-298-ui-golden.json` 自述字段 2 行 + TASKS-DETAIL 1145 段追记），本批提交以 pathspec 隔离，零夹带。
+
+**施工与盲审收口（2026-12-05）**：执行端 Trae 施工提交 `cda4b776`（14 件全在 spec §4 白名单：motion 7 常量 + bead-render melt 双臂 + play-page 五要素接线 + iron-finale 8 新 it + 三件套/台账/CHANGELOG）。盲审 range `6f137905..cda4b776` 归属分离（K-045）：`a058f677`/`6c1e80f9`=并发 1145 金样自述字段、`ba7805dc`=本单规划、施工变更集钉 `cda4b776^..cda4b776`；HEAD=`c2c6b825`（并发 1149，区间外，仅作归属证据）。**门禁实测**：定向 10 文件 252/252、ui-golden 13/13 + flight-fx 合 36/36、verify 26 PASS/0 SKIP/0 FAIL、typecheck/arch/es5spread/frozen-values/sync:check/links/tasks 全绿。**零信任逐行审**：7 常量逐字=spec §3.1；melt 双臂窗外逐字节=今日（tint early return 后原路径无功能跳过、矢量臂局部算 r ⛔ 写 layer）；五要素公式/门/绘制序=spec §3.3；测试口径修正（unfused 在途帧 + zoom=1 钉 gridCell=30）经真链源码证实为修正非削弱（ironFused=true 短路 fuseP=1）；既有 23 断言零削弱；L1–L5 零违规（Math.random 2 命中均为注释警示文本）。**独立变异自证两轮**：①断 melt 接线⇒恰 3 红（S1-①②/S3）②鼓胀→0+蒸汽 k<0+p3→0⇒恰 3 红（S1-③④⑤），还原后 30/30 复绿、工作树干净 ⇒ 新断言有牙。**零漂移实证**：`__fixtures__`/seal 全区间零触碰、ui-golden 零重抓。**结论 PASS + 1 条 P2 归属登记**：`cda4b776` 混入 play-page `drawFlights` 屏外钳边飞入 hunk（含镜像）= WXG-T-1149 根因①，其归属提交 `c2c6b825` 正文显式披露「已随 cda4b776 入库」⇒ 非隐匿夹带、已认领已测试（flight-fx 守卫绿），判 P2 非阻断，归属注已落 checklist §1。**kb:sync**：新增 0/修改 0/激活 0/归档 0（活跃 246，nextId=K-250，写入无）。
