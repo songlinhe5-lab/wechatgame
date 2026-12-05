@@ -137,11 +137,13 @@ function hex2(s: string, i: number): number {
  * ⛔ 禁止先把基色乘暗再合成（那会把 l 腿也乘进去，式不等）。
  * 形状 0 的纹素（`compositeTintMask` 已清零 RGB）乘后仍为 0；A 通道原样。
  *
- * @param k 满档系数（`1 − dimStop` 或逐帧 `1 − dim`）；钳在 0..1；`k = 1` 恒等不动
+ * @param k 满档系数（`1 − dimStop` 或逐帧 `1 − dim`）；钳在 0..1；`k = 1` 恒等不动；非有限（NaN）⇒ 无操作
  */
 export function scaleStraightRgb(dst: Uint8ClampedArray, k: number): void {
     const kk = k < 0 ? 0 : k > 1 ? 1 : k;
-    if (kk === 1) return;
+    // NaN 两侧钳位比较皆 false 会漏进循环（乘后 coerced 成 0 ⇒ 整张压黑）；非有限 ⇒ 不动，
+    // 与 `tintFxDimRead`「非有限即无 dim」同口径（[WXG-T-1172] P2-③ 防御收口）。
+    if (!(kk < 1)) return;
     for (let i = 0; i < dst.length; i += 4) {
         dst[i] = Math.round(dst[i]! * kk);
         dst[i + 1] = Math.round(dst[i + 1]! * kk);

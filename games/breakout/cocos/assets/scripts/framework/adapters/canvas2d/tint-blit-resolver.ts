@@ -281,11 +281,12 @@ export function createTintBlitResolver(
                 if (dim === undefined || dimStop === undefined || createCanvas === undefined) {
                     return cache.get(cmd.textureId, base);
                 }
-                const hit = _dimSlices.get(`${cmd.textureId}|${base}|${Math.round(dimStop * 256)}`);
+                const key = `${cmd.textureId}|${base}|${Math.round(dimStop * 256)}`;
+                const hit = _dimSlices.get(key);
                 if (hit !== undefined) return hit;
                 const sprite = cache.get(cmd.textureId, base);
                 if (sprite === undefined) return undefined;
-                return bakeDimSprite(sprite, `${cmd.textureId}|${base}|${Math.round(dimStop * 256)}`, 1 - dimStop, createCanvas);
+                return bakeDimSprite(sprite, key, 1 - dimStop, createCanvas);
             }
             const gray = grayFxRead(cmd.fx);
             const wipe = grayWipeRead(cmd.fx);

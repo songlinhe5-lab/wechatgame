@@ -15041,6 +15041,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **返工与复审（2026-12-05）**：T-Fix-01 返工 `1c11ad0b`（blit-carrier-reuse.test.ts 追加 WXG-T-1172 静态门 4 例：池位 Color 终身复用 / dim 读+等值短路 / 无 dim 白回位 255 / UIOpacity 钉 255；spec §4 补列该测试文件，T-Fix-01 授权）。复审独立变异自证（隔离 worktree，非采信提交信息）：白回位 255→128、UIOpacity 钉 255→(1−dim)·255 两变异各致 1 例必红，均还原。定向 3 文件 59/59、`verify` 26 PASS / 0 SKIP / 0 FAIL ⇒ **复审 PASS**，P1 清零；遗留 3 P2 不阻断（spec 执行期自补镜像 motion.ts 白名单待用户追认、resolver dim 键双构造、scaleStraightRgb NaN 防御缺口）。`kb:sync` 新增 0/修改 0/激活 0/归档 0；沉淀候选：host/carrier 热路径新增行为腿必须随单配静态门（K-110/K-242 族延伸）。
 
+**P2 收尾（2026-12-05，WXG-T-1175）**：用户双裁定——① spec §4 自补镜像 motion.ts 白名单行**追认保留**（仿 1173，不回改）；②③**本轮修复**（resolver `const key` 单构造 + `scaleStraightRgb` 非有限守卫与 NaN 单例，变异自证必红）。详见 WXG-T-1175 节与 `checklist.md §6`，遗留 P2 清零。
+
 ## WXG-T-1173
 
 **长时间不选中才点出至多三色静止蓝环** · 负责：主理人(Cursor)·规划轨 · 状态：✅ **完成（2026-12-05）**
@@ -15074,3 +15076,17 @@ tick 18.1  引 3.5  空 16.4 ms
 **脏文件取证（只披露不代处置，K-045）**：`games/beads/package.json` version 1.0.157→1.0.164（并发会话构建打号在途）；`games/breakout/cocos/settings/v2/packages/information.json` Cocos 编辑器自写 splash 表单态；未跟踪：`.trae/documents/`、`BACKUP_STUDIO_OLD_BASE/`、`extensions/`、若干框架镜像 `.ts.meta`（编辑器签发候投）。本批均未夹带。
 
 **门禁**：定向 8 文件 162 例全绿；`pnpm run verify` 26 PASS / 0 SKIP / 0 FAIL；无运行时源码改动 ⇒ 镜像零变、金样零重抓。
+
+---
+
+## WXG-T-1175
+
+**beads-focus-dim-multiply 复审收尾批（3 P2 全收）** · 负责：盲审端(Qoder) · 状态：✅ **完成（2026-12-05）**
+
+承 WXG-T-1172 复审 PASS 报告用户双裁定：① spec 自补列**追认保留**（仿 1173 先例）；②③**本轮修复**。
+
+**三项收口**：① spec.md §4 执行期自补的镜像 `motion.ts` 白名单行由用户追认保留、行不回改（该行为 §4 已授权注释改动的 `framework:sync` 必然产物，sync:check 实证非手改）。② `tint-blit-resolver.ts` dim 腿 miss 路径模板串双构造 ⇒ `const key` 单构造，与 `bakeGray`/`bakeFrost` 惯用法对齐。③ `scaleStraightRgb` 守卫 `kk === 1` ⇒ `!(kk < 1)`：NaN 过不了两侧钳位三元会漏进循环（乘后 coerced 成 0 ⇒ 整张压黑），修后非有限 ⇒ 无操作，与 `tintFxDimRead`「非有限即无 dim」同口径；生产行为零变（dimStop 已过有限数校验）。tint 用例追加 NaN 例（`buf.set(snap)` 后 NaN 须原样）。
+
+**验证**：变异自证——守卫回退旧式 ⇒ NaN 例必红（1 failed / 13 passed），还原后 14/14；`framework:sync` 重写 2×2 镜像件，`framework:sync:check` 绿；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**（HEAD `aed96b18` + 工作树）。脏文件（`games/beads/package.json`、breakout `information.json`、未跟踪 `.meta`）零夹带。
+
+**沉淀统计**：`kb:sync --task=WXG-T-1175` 新增 0 / 修改 0 / 激活 0 / 归档 0（钳位三元 NaN 穿透属通用编程常识不入库；静态门随单教训已作 1172 复审沉淀候选登记）。

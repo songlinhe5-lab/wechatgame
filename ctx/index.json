@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "cdf292616fedd6030e1845fbffb5fb056aaa8912bfe67bd4e281cf79ee3d6e53",
+      "sha256": "b5de49595e8e15b8433cab681f431d4e7078718fcc9a1b4ebcff218c3a61ec63",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 498750 15076 normal",
+          "summary": "1 production/TASKS-DETAIL.md 499328 15092 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "a11a1b0ac60a592be2eb612130c4ab45b6b22ec7f6625e5137df6457844b61fe",
+      "sha256": "7fe0351370f2c237479449e865b37d9f5519e9fc12a2e8805cdb19a5cfd11672",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 474 行 / 146692 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 475 行 / 146987 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+475 · §待排（backlog，无号，立项时领取…=445+31",
+          "summary": "§WXG 任务台账（SSOT）=1+476 · §待排（backlog，无号，立项时领取…=446+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15076 行 / 498750 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15092 行 / 499328 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15077 · §WXG-T-1163=14776+33 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15093 · §WXG-T-1164=14809+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81030,17 +81030,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 498750,
-      "lines": 15076,
-      "sha256": "bfd1a825bfeb0d0bd5c008233dbfa34f3a2916e83d39e68a64864abfc47b74ab",
+      "tokens": 499328,
+      "lines": 15092,
+      "sha256": "16e065356cc047bcfab2ecf96351d256a5496eb2192536a4a50e5992778f4746",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15077,
-          "tokens": 498734,
+          "endLine": 15093,
+          "tokens": 499311,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100598,8 +100598,8 @@
           "anchor": "§WXG-T-1172",
           "level": 2,
           "startLine": 15024,
-          "endLine": 15043,
-          "tokens": 923,
+          "endLine": 15045,
+          "tokens": 1028,
           "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完成（2",
           "keywords": [
             "WXG",
@@ -100611,8 +100611,8 @@
         {
           "anchor": "§WXG-T-1173",
           "level": 2,
-          "startLine": 15044,
-          "endLine": 15063,
+          "startLine": 15046,
+          "endLine": 15065,
           "tokens": 916,
           "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
@@ -100623,9 +100623,9 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 2,
-          "startLine": 15064,
-          "endLine": 15077,
-          "tokens": 581,
+          "startLine": 15066,
+          "endLine": 15081,
+          "tokens": 582,
           "summary": "beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库） · 负责：盲审端(Qoder",
           "keywords": [
             "WXG",
@@ -100634,22 +100634,38 @@
             "hint",
             "Qoder"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1175",
+          "level": 2,
+          "startLine": 15082,
+          "endLine": 15093,
+          "tokens": 468,
+          "summary": "beads-focus-dim-multiply 复审收尾批（3 P2 全收） · 负责：盲审端(Qoder) · 状态",
+          "keywords": [
+            "WXG",
+            "beads",
+            "focus",
+            "dim",
+            "multiply",
+            "Qoder"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 146692,
-      "lines": 474,
-      "sha256": "0b0c4e0ade5aba9e8ef698da9d63b45c9b600d5edf32eefd46af7eebe35f5eca",
+      "tokens": 146987,
+      "lines": 475,
+      "sha256": "e55f9d132bbcab95bb342c0e6b4e7548805b43d0fe5174d583a26c0f42a3f36a",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 475,
-          "tokens": 146684,
+          "endLine": 476,
+          "tokens": 146978,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100662,8 +100678,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 445,
-          "endLine": 475,
+          "startLine": 446,
+          "endLine": 476,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -125189,17 +125205,17 @@
     },
     {
       "path": "production/specs/beads-focus-dim-multiply/checklist.md",
-      "tokens": 1630,
-      "lines": 55,
-      "sha256": "307abf6518e663519075237d8180633e5d341b11e76d39ba0c2f9bbd756fbdd6",
+      "tokens": 1990,
+      "lines": 63,
+      "sha256": "a41cd41d7854bf234f875ebe0d9c21fdb48158eb9f35d470adff092756ed1f9b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Focus Dim 改乘暗、不透格底",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 1616,
+          "endLine": 64,
+          "tokens": 1976,
           "summary": "关联：production/specs/beads-focus-dim-multiply/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -125290,8 +125306,8 @@
           "anchor": "§6 盲审记录",
           "level": 2,
           "startLine": 35,
-          "endLine": 56,
-          "tokens": 929,
+          "endLine": 64,
+          "tokens": 1289,
           "summary": "由 wxgame-handoff-review 填写。规划阶段留空。",
           "keywords": [
             "wxgame",
@@ -125329,6 +125345,22 @@
             "Fix",
             "spec",
             "轮复审"
+          ]
+        },
+        {
+          "anchor": "§P2 收尾批（2026-12-05，WXG-T-1175，用户双裁定 + Qoder 落码）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 64,
+          "tokens": 337,
+          "summary": "① 追认保留：spec.md §4 执行期自补的镜像 motion.ts 白名单一行由用户 2026-12-05 追认（",
+          "keywords": [
+            "§4",
+            "WXG",
+            "Qoder",
+            "spec",
+            "motion",
+            "收尾批"
           ]
         }
       ]

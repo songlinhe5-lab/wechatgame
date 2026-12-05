@@ -53,3 +53,11 @@
 - **门禁（主树 HEAD `1c11ad0b`）**：定向 3 文件 **59/59**（blit-carrier-reuse 10 + flow-audit 27 + ux03 22）；`typecheck`/`check:links`/`check:tasks` 绿；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
 - **变异自证（复审独立重做，隔离 worktree `temp/review-1172` @`1c11ad0b`，非采信提交信息）**：基线 10/10 绿；变异① 白回位 255→128 ⇒ 「无 dim 白回位」例必红（1 failed/9 passed）；变异② UIOpacity 钉 255→(1−dim)·255 ⇒ 「opacity 三元」例必红（1 failed/9 passed）；均还原，隔离树已删。accept 段两锚点（L575/L751）实存，切片边界有效。
 - **收尾**：`kb:sync --task=WXG-T-1172` 新增 0/修改 0/激活 0/归档 0；台账回填；沉淀候选 1 条（host/carrier 热路径新增行为腿必须随单配静态门，规划白名单须含守卫测试文件；K-110/K-242 族延伸，待治理批正式入库）。
+
+### P2 收尾批（2026-12-05，WXG-T-1175，用户双裁定 + Qoder 落码）
+
+- **① 追认保留**：spec.md §4 执行期自补的镜像 `motion.ts` 白名单一行由用户 2026-12-05 追认（仿 1173 先例），行不回改——该行为 §4 已授权的注释改动的 sync 必然产物，`framework:sync:check` 已实证非手改。
+- **② 已修**：`tint-blit-resolver.ts` dim 腿 miss 路径模板串双构造 ⇒ `const key` 单构造（与 `bakeGray`/`bakeFrost` 惯用法对齐）。
+- **③ 已修**：`scaleStraightRgb` 守卫 `kk === 1` ⇒ `!(kk < 1)`——NaN 过不了两侧钳位三元、漏进循环乘后 coerced 成 0（整张压黑）；修后非有限 ⇒ 无操作，与 `tintFxDimRead`「非有限即无 dim」同口径；生产行为零变（dimStop 已过有限数校验）。tint 用例追加 NaN 例。
+- **变异自证**：守卫回退旧式 ⇒ NaN 例必红（1 failed / 13 passed），还原后 14/14。
+- **门禁**：`framework:sync` 重写 2×2 镜像件 + `framework:sync:check` 绿；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**（HEAD `aed96b18` + 工作树）；脏文件（`package.json`、breakout `information.json`、未跟踪 `.meta`）零夹带。遗留 P2×3 清零。

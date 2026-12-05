@@ -218,7 +218,7 @@ describe('tint-composite · Focus Dim 键与 scaleStraightRgb（WXG-T-1172）', 
       r: Math.round(rgb.r * k), g: Math.round(rgb.g * k), b: Math.round(rgb.b * k),
     });
     expect(alt[4]).not.toBe(dst[4]);
-    // shape=0 乘后仍全 0；负 k 钳 0（A 仍不动）；k=1 恒等。
+    // shape=0 乘后仍全 0；负 k 钳 0（A 仍不动）；k=1 恒等；NaN ⇒ 无操作（P2-③ 防御收口）。
     expect([dst[8], dst[9], dst[10], dst[11]]).toEqual([0, 0, 0, 0]);
     const buf = new Uint8ClampedArray([10, 20, 30, 40]);
     const snap = Uint8ClampedArray.from(buf);
@@ -226,6 +226,9 @@ describe('tint-composite · Focus Dim 键与 scaleStraightRgb（WXG-T-1172）', 
     expect(Array.from(buf)).toEqual(Array.from(snap));
     scaleStraightRgb(buf, -1);
     expect(Array.from(buf)).toEqual([0, 0, 0, 40]);
+    buf.set(snap);
+    scaleStraightRgb(buf, Number.NaN);
+    expect(Array.from(buf)).toEqual(Array.from(snap)); // 无守卫时 NaN 乘后 coerced 成 0 ⇒ 本例必红
   });
 });
 
