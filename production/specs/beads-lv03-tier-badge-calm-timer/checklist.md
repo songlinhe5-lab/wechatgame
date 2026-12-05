@@ -10,7 +10,7 @@
 - [x] 档名只读 `DIFFICULTY_TIERS.LABELS`（shell import 自 config/tuning 桶）；视图零 import `difficultyOf` / 零自查关表（L5，check:arch 绿）
 - [x] 几何全读 tuning 真源（`cellArt.tierBadge {h:24,r:8,padX:6}` / `GEO.caption {yDown:831}` / 字号读 `UI_FONT.badge`）；测试断言亦从真源取数（badgePx 解析自 UI_FONT.badge）
 - [x] `TIMER_CALM_FRAC` 注释标明「表现层 ⛔ 不进 systems-index §3」；`systems-index.md` 零 diff（check:frozen-values 绿）
-- [x] **契约裁定留档**：spec §3.1 字面「badge 底缘 = iy+imageH」会把角标顶到编号牌带（146..181），与 §6.6「角标不压名牌」矛盾 ⇒ 采**图案槽右上角**解读（顶缘 = 槽顶、底缘 = 槽顶 − tb.h），tuning 注释 + 本条同口径，请盲审确认该裁定
+- [x] **契约裁定留档**：spec §3.1 字面「badge 底缘 = iy+imageH」会把角标顶到编号牌带（146..181），与 §6.6「角标不压名牌」矛盾 ⇒ 采**图案槽右上角**解读（顶缘 = 槽顶、底缘 = 槽顶 − tb.h），tuning 注释 + 本条同口径，请盲审确认该裁定。**盲审确认（2026-12-05）**：y-up 系下 `iy+imageH` = 槽顶，实现 `by = iy+imageH−tb.h` 与用户拍板「图案槽右上角内挂」意图一致，裁定成立；但 tuning `level-select.ts` 注释「底缘 = 槽底（iy+imageH）」措辞与代码/裁定不符 ⇒ P2-1 登记待修
 
 ## L1–L5 红线
 
@@ -37,7 +37,16 @@
 - [x] 夹具仅复取器整份产出；⛔ 手改 sha/total/kinds；覆盖集 11 态零增删（`ui-golden.test.ts` 13 passed）
 - [x] §12 登记行含两因归因 + 实测漂移态清单（角标 = level-select×2 各 +2 rect/+2 text，4869→4873；哑色 = play/pause/clear/finish 纯 fill、计数不变；`fail` 告急态逐字未变）
 - [x] 封箱基线复评登记（白名单外批准件）：`s3.frame0/frame78` 两 sha 重封（`e05c8342…` / `febe50e7…`），total/kinds 零变 ⇒ recheckLedger 无新入账（同 `t1106c` 纯改写先例）；provenance `s3_frame_recheck_t1179` + 测试注释第二十八次复评；**另登记一处既有缺陷**：官方复取器 `bead-style-seal-recapture.ts` frame78 读数 1838（container 2/2）≠ 测试路径 1836 = 工具与测试**本批前已不同步**，⛔ 本批未修（越界），已写入 provenance 待规划端处置
-- [ ] 视觉目检（harness 或 SVG 出图）：**未做** —— 本会话无浏览器/harness 目检取证；几何断言已代证（角标 bh24≤99、超难 bw40≤142、顶缘=槽顶不压编号牌；说明行净空 15/16 断言在测），但 textDim 对 panel 的对比度读数未实测 ⇒ **留盲审/真机批补**（spec §6.6 目检项）
+- [ ] 视觉目检（harness 或 SVG 出图）：**未做** —— 本会话无浏览器/harness 目检取证；几何断言已代证（角标 bh24≤99、超难 bw40≤142、顶缘=槽顶不压编号牌；说明行净空 15/16 断言在测），但 textDim 对 panel 的对比度读数未实测 ⇒ **留盲审/真机批补**（spec §6.6 目检项）。**盲审补测（2026-12-05）**：对比度 = **4.63:1**（textDim `#6E7288` vs 胶囊底 panel `#FFFCF6`，palette 真源计算，WCAG AA 正文 ≥4.5 达标）；harness/真机目检仍留真机批（P2-4）
+
+## 盲审记录（2026-12-05 · Qoder · wxgame-handoff-review · range `0c874256..44c79386`）
+
+**结论：PASS（4 条 P2 非阻断登记）**。门禁实测：定向 11 文件 148/148；typecheck/arch/es5spread/frozen-values/golden-reg/framework:sync:check/links/tasks 退出码全 0；`verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。**独立变异自证**：断哑色腿（timerColor 还原旧三元）⇒ 恰 7 红（play-page 三档断言 1 + 封箱腿 4a/4b 2 + 金样 play/pause/clear/finish 4），漂移态集合与 §12 登记完全一致；还原后 38/38 复绿、工作树干净 ⇒ 断言有牙、归因闭合。白名单 39 件逐一比对：36 件在列 + ctx×3 钩子自动件；镜像×9 经 `framework:sync:check` 绿机械证实与源码一致；封箱扩单件零断言改动（仅注释 + provenance + 2 sha）。金样夹具仅 6 态 sha + level-select×2 total 4869→4873（+2 rect/+2 text），fail 逐字未变；§12 登记行合 `check:golden-reg` 正则。L1–L5 零违规；systems-index/copy-tokens/音频链/金样三件 TS 零 diff。
+
+- **P2-1**：`config/tuning/level-select.ts` tierBadge 注释「底缘 = 槽底（iy+imageH）」与代码（顶缘=槽顶）不符 ⇒ 后续批订正一行（含镜像）。
+- **P2-2**：白名单扩单（镜像×9 + 封箱 2 件 + spec §4 自补行）执行端自述用户 AskUserQuestion 批准，盲审端无法复核会话记录 ⇒ **请用户追认**（仿 WXG-T-1175 ① 判例）；机械核验已过（镜像一致性 + 零断言改动）。
+- **P2-3**：官方复取器 `bead-style-seal-recapture.ts` frame78 读数 1838（container 2/2）≠ 测试路径 1836 = 本批前既有不同步，已登记 provenance `s3_frame_recheck_t1179` ⇒ 规划端另批处置（K-243 只报不修，本批处置正确）。
+- **P2-4**：harness/真机视觉目检未做（对比度 4.63:1 已补测达标、几何断言代证）⇒ 留真机批。
 
 ## 收尾闭环
 
