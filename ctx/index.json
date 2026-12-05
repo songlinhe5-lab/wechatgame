@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "6e2c4c2fb1395e93eb0125dc3e8aed2c19ba736f14ecaedf2593b36d41d7fe83",
+      "sha256": "6d08195548311a28089cc16b124e3256acf8001f88cc68c43c6936a68daa44f1",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 499730 15094 normal",
+          "summary": "1 production/TASKS-DETAIL.md 500101 15096 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "b8193467c2cdc92f36632158e145ca6057ff3c7fdda83d1d73e8df2bdf132bea",
+      "sha256": "5188c9764f820148ccfdf56198a024184916503577aacb380d54624aa748d7ed",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 475 行 / 147058 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 475 行 / 147099 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15094 行 / 499730 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15096 行 / 500101 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15095 · §WXG-T-1164=14809+30 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15097 · §WXG-T-1164=14809+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81030,17 +81030,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 499730,
-      "lines": 15094,
-      "sha256": "a92586da2cb6d9244b525e957900d115f31279dc0b997c05638c71c11ccaeea0",
+      "tokens": 500101,
+      "lines": 15096,
+      "sha256": "cc63ca1bc2b52b3cb857edee51c39577d839264522ba02019b8b2acdd7470489",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15095,
-          "tokens": 499714,
+          "endLine": 15097,
+          "tokens": 500084,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100559,21 +100559,20 @@
           "anchor": "§WXG-T-1169",
           "level": 2,
           "startLine": 14950,
-          "endLine": 14966,
-          "tokens": 1117,
-          "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：🔧 回溯盲审 FAIL 待返工（",
+          "endLine": 14968,
+          "tokens": 1488,
+          "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：✅ 完成（2026-12-05，复",
           "keywords": [
             "WXG",
             "bug",
-            "Trae",
-            "FAIL"
+            "Trae"
           ]
         },
         {
           "anchor": "§WXG-T-1168",
           "level": 2,
-          "startLine": 14967,
-          "endLine": 14994,
+          "startLine": 14969,
+          "endLine": 14996,
           "tokens": 1590,
           "summary": "TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包 · 负责：主理人(Neon)·规划/盲审轨 ",
           "keywords": [
@@ -100585,8 +100584,8 @@
         {
           "anchor": "§WXG-T-1171",
           "level": 2,
-          "startLine": 14995,
-          "endLine": 15025,
+          "startLine": 14997,
+          "endLine": 15027,
           "tokens": 944,
           "summary": "TODO-AV-05 · 普通关四类叠声退出播放 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完",
           "keywords": [
@@ -100598,8 +100597,8 @@
         {
           "anchor": "§WXG-T-1172",
           "level": 2,
-          "startLine": 15026,
-          "endLine": 15047,
+          "startLine": 15028,
+          "endLine": 15049,
           "tokens": 1028,
           "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完成（2",
           "keywords": [
@@ -100612,8 +100611,8 @@
         {
           "anchor": "§WXG-T-1173",
           "level": 2,
-          "startLine": 15048,
-          "endLine": 15067,
+          "startLine": 15050,
+          "endLine": 15069,
           "tokens": 916,
           "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
@@ -100624,8 +100623,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 2,
-          "startLine": 15068,
-          "endLine": 15083,
+          "startLine": 15070,
+          "endLine": 15085,
           "tokens": 582,
           "summary": "beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库） · 负责：盲审端(Qoder",
           "keywords": [
@@ -100639,8 +100638,8 @@
         {
           "anchor": "§WXG-T-1175",
           "level": 2,
-          "startLine": 15084,
-          "endLine": 15095,
+          "startLine": 15086,
+          "endLine": 15097,
           "tokens": 468,
           "summary": "beads-focus-dim-multiply 复审收尾批（3 P2 全收） · 负责：盲审端(Qoder) · 状态",
           "keywords": [
@@ -100656,9 +100655,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 147058,
+      "tokens": 147099,
       "lines": 475,
-      "sha256": "c3f382f65628a632d6da1e3fe6eb64a4b033a67b774a104b0fc8947291850e66",
+      "sha256": "7b0c5095d8d294b44c7f39502ea221ada5ad0fee165a31b730eb9093c42ed226",
       "tier": "hot",
       "sections": [
         {
@@ -100666,7 +100665,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 476,
-          "tokens": 147050,
+          "tokens": 147091,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -123587,17 +123586,17 @@
     },
     {
       "path": "production/specs/beads-flight-tray-layer-guard/checklist.md",
-      "tokens": 991,
-      "lines": 36,
-      "sha256": "625b3d9f3ba4c1ff0a9c96185a012c38dc8f20c32ec158fd76866618fcf6381e",
+      "tokens": 1470,
+      "lines": 44,
+      "sha256": "d0a82a6cb6995632f2f93ef64a4d4fa2ce1ad0f190e8285c577843690c026446",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: beads-flight-tray-layer-guard",
           "level": 1,
           "startLine": 1,
-          "endLine": 36,
-          "tokens": 980,
+          "endLine": 44,
+          "tokens": 1460,
           "summary": "",
           "keywords": [
             "Checklist",
@@ -123666,8 +123665,8 @@
           "level": 2,
           "startLine": 23,
           "endLine": 27,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 111,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -123681,8 +123680,8 @@
           "anchor": "§6 盲审记录",
           "level": 2,
           "startLine": 28,
-          "endLine": 36,
-          "tokens": 470,
+          "endLine": 44,
+          "tokens": 928,
           "summary": "",
           "keywords": [
             "盲审记录"
@@ -123692,7 +123691,7 @@
           "anchor": "§第 1 轮（2026-12-05，Neon，回溯盲审 range `06ece900..449d0089`）",
           "level": 3,
           "startLine": 30,
-          "endLine": 36,
+          "endLine": 37,
           "tokens": 448,
           "summary": "结论：FAIL（需返工） — P0×0 / P1×1（T-Fix-01）/ P2×1（M2 标题陈旧，随单修）",
           "keywords": [
@@ -123702,6 +123701,22 @@
             "ece900",
             "d0089",
             "FAIL"
+          ]
+        },
+        {
+          "anchor": "§第 2 轮（2026-12-05，Neon，复审 range `c19b0658..4bec4160`）",
+          "level": 3,
+          "startLine": 38,
+          "endLine": 44,
+          "tokens": 437,
+          "summary": "结论：PASS — 首轮 P1×1 / P2×1 全清零，无新增缺陷。",
+          "keywords": [
+            "c19b0658..4bec4160",
+            "Neon",
+            "range",
+            "c19b0658",
+            "bec4160",
+            "PASS"
           ]
         }
       ]

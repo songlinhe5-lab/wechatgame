@@ -14949,7 +14949,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1169
 
-**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **回溯盲审 FAIL 待返工（2026-12-05）**
+**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：✅ **完成（2026-12-05，复审 PASS）**
 
 用户 2026-12-04 裁定：「珠子飞进珠面的槽，需要在托盘下面；珠子飞进托盘的槽，需要在托盘上面」。旧实现全部三路径飞行珠共用 `flights` 容器（`drawTray` 之后、`BlitLayerUI` 顶层）⇒ tray→board / board→board 的越区飞行段骑在底槽面板上。
 
@@ -14963,6 +14963,8 @@ tick 18.1  引 3.5  空 16.4 ms
 **回溯盲审 commit range（用户 2026-12-05 令，按 `WXG-T-1154` 回溯盲审口径钉死）**：本单为用户直报 bug 单、无 spec 三件套交接包；施工批次为单提交 —— **Base Commit = `06ece900`（449d0089 之父，WXG-T-1168 一轮盲审 PASS 收尾）→ 目标提交 = `449d0089`**（已在 `origin/develop`）。盲审端（Neon）复审范围即 `06ece900..449d0089` 全量 diff + 当前 HEAD 回归确认（2026-12-05 复跑定向 3 文件 `flight-fx / flow-audit-regressions / ux03-render-baseline` **70/70 PASS**，1172/1173 后续改动无回退）。
 
 **首轮回溯盲审（2026-12-05，Neon，主树 HEAD `4bcd99c7`）**：裁定 **FAIL（需返工）** — P0×0 / **P1×1** / P2×1。业务实现逐行核验正确（含镜像一致、`fx.flight` 零泄漏），但用户裁定后半句「飞进托盘的槽在托盘上面」**零机械覆盖**：隔离 worktree 变异 B（`drawFlights(..., true)` 挪到 `drawTray` 前）下 beads **全量 161 文件 2259 passed / 0 failed / 7 skipped 仍全绿**；变异 A（toGrid 挪到托盘后）M2 必红 1 例（toGrid 半侧有牙）。既有 S7/ux03 只断言 `flightsTray` 容器存在性，存在性 ≠ 层序（同 K-242 / 1172 T-Fix-01 教训族）。P2：M2 标题仍写「命令位于托盘之后」与反转后断言矛盾。门禁实测：定向 5 文件 93/93、typecheck / check:arch / es5spread / frozen-values / framework:sync:check / check:links / check:tasks 全绿、`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。白名单（按本节约定核对）：12 文件零越界。已按 1154 先例落修复交接包 `production/specs/beads-flight-tray-layer-guard/{spec,tasks,checklist}.md`（Base Commit `4bcd99c7`，`T-Fix-01` 只补 flight-fx.test.ts 层序守卫 + M2 标题修正，⛔ 改业务代码）。并发脏文件（K-045）：`games/beads/package.json`（version 1.0.157→1.0.164）、`games/breakout/cocos/settings/v2/packages/information.json` 及未追踪目录——⛔ 混入提交。
+
+**返工与复审（2026-12-05）**：T-Fix-01 返工 `38265482`（flight-fx.test.ts 纯追加 M3 双臂层序守卫：矢量臂 `flightsTray` 容器起始 > `trayEnd` 且飞行圆在其子树内；tint 臂 `fx.flight===1` blit 落在 `flightsTray` 子树内且晚于 `trayEnd`；附 M2 标题「之后」→「之前」修正，既有断言逐字节未动）+ `4bec4160`（T5 勾选回填）。复审（Neon，range `c19b0658..4bec4160`）独立变异自证（隔离 worktree `temp/review-1169-r2`，非采信提交信息）：基线 22/22 绿；变异 B ⇒ M3 必红 1 例（`expected 236 to be greater than 335`）；变异 A ⇒ M2 必红 1 例、M3 保持绿；均还原。门禁：定向 5 文件 **94/94**、typecheck / check:links / check:tasks 全绿、`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。白名单 4 文件 100% 落 spec §4，业务代码与镜像零改动，并发脏件零混入。裁定 **PASS**，P1/P2 全清零。`kb:sync --task=WXG-T-1169` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（活跃 242，写入无）；沉淀候选 1 条：层序拆两路类改法两半句裁定须各配方向性层序断言，存在性 ≠ 层序（K-089/K-242 族延伸）。详见修复包 `checklist.md §6` 第 2 轮。
 
 ## WXG-T-1168
 

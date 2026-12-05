@@ -21,9 +21,9 @@
 - [x] `pnpm run verify` 26 PASS / 0 SKIP / 0 FAIL；`check:links` / `check:tasks`
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1169` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1169` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1169` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1169` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，活跃 242，写入无）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 6. 盲审记录
 
@@ -34,3 +34,11 @@
 - **白名单核验**：无 spec 三件套，按台账 §1169 改法/测试契约核对——12 文件（src×2 + 镜像×2 + tests×3 + 台账×2 + ctx 钩子产物×3）全部在契约描述范围内，零越界。镜像与源码 diff 仅 import `.js` 后缀（framework:sync 正常形态）。
 - **并发隔离警示（K-045）**：工作树存在并发脏文件 `games/beads/package.json`（version 1.0.157→1.0.164）、`games/breakout/cocos/settings/v2/packages/information.json` 及未追踪目录（`.trae/documents/`、`BACKUP_STUDIO_OLD_BASE/`、`extensions/`）——⛔ 混入本单提交。
 - **闭环**：T-Fix-01 已入 `tasks.md` Review Fix Queue；本包按 1154 先例创建（1169 无原始三件套）。
+
+### 第 2 轮（2026-12-05，Neon，复审 range `c19b0658..4bec4160`）
+- **结论**：**PASS** — 首轮 P1×1 / P2×1 全清零，无新增缺陷。
+- **返工提交**：`38265482`（M3 双臂层序守卫纯追加 + M2 仅标题「之后」→「之前」，既有断言逐字节未动）+ `4bec4160`（T5 勾选回填）。变更 4 文件（flight-fx.test.ts + 本包 tasks/checklist + ctx 钩子产物）100% 落 spec §4 白名单；业务代码与镜像零改动。
+- **门禁实测（主树 HEAD `4bec4160`）**：定向 5 文件 **94/94**（基线 93 + M3）；typecheck ✅；check:links OK（agents=7 skills=56）；check:tasks OK；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
+- **变异自证（复审独立重做，隔离 worktree `temp/review-1169-r2` @`4bec4160`，非采信提交信息）**：基线 flight-fx 22/22 绿；变异 B（toTray 挪到 drawTray 前）⇒ **M3 必红 1 例**（`expected 236 to be greater than 335`，与执行端记录独立吻合）；变异 A（toGrid 挪到 drawTray 后）⇒ **M2 必红 1 例、M3 保持绿**。两变异均 `git checkout` 还原，隔离树已删。
+- **并发隔离（K-045）**：工作树并发脏件（`games/beads/package.json`、breakout `information.json`、未追踪目录/`.meta`）零混入。
+- **收口**：台账两件回填 ✅ 完成；`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0（活跃 242）；沉淀候选 1 条（层序拆两路类改法，两半句裁定须各配方向性层序断言，存在性 ≠ 层序，K-089/K-242 族延伸）。
