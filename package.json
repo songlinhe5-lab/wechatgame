@@ -96,7 +96,9 @@
     "check:host-tests": "node tools/scripts/check-host-behavior-tests.mjs",
     "check:host-tests:selftest": "node tools/scripts/check-host-behavior-tests.mjs --selftest",
     "check:arch:selftest": "node tools/scripts/check-architecture.mjs --selftest",
-    "ui-golden:capture:selftest": "bash tools/scripts/ui-golden-capture-selftest.sh"
+    "ui-golden:capture:selftest": "bash tools/scripts/ui-golden-capture-selftest.sh",
+    "check:golden-reg": "node tools/scripts/check-golden-registration.mjs --staged",
+    "check:golden-reg:selftest": "node tools/scripts/check-golden-registration.mjs --selftest"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.2.2",

@@ -7,6 +7,7 @@
 |---|---|
 | `工具链` | `knowledge/lessons/toolchain.md` |
 | `工具链Git` | `knowledge/lessons/toolchain-git.md`（WXG-T-235 沉淀批新切：`工具链` 片越 B 门 8411 > 8000，按 `knowledge/INDEX.md` §4「该标签内部再切」把版本控制/钩子/提交信息类四条目 K-001/031/048/093 子切入新片；⛔ 未新增豁免） |
+| `工具链门禁` | `knowledge/lessons/toolchain-gate.md`（WXG-T-1145 收尾批再切：`工具链Git` 片 7730 tok、余量 270 撞不住一条 507 tok 的沉淀（实算顶到 8237 被 pre-commit B 门拦下）⇒ 把**本仓门禁装置 / 提交钩子 / 索引自指**类七条目 K-001/031/048/093/136/180/181 子切入新片，正文逐字节搬运、仅行内标签换名；⛔ 未新增豁免。父片留 **git 命令语义与仓库状态**类（K-159/168/178/179/182）） |
 | `工具链上下文` | `knowledge/lessons/toolchain-context.md`（WXG-T-382 沉淀批再切：`工具链` 片 7924 tok、余量 76 ⇒ 把上下文预算/索引产物/门禁装置类九条目 K-003/004/005/030/032/034/058/119/171 子切入新片；正文逐字节搬运、仅行内标签换名；⛔ 未新增豁免） |
 | `流程` | `knowledge/lessons/process.md` |
 | `流程台账` | `knowledge/lessons/process-ledger.md`（WXG-T-260 提交批新切：`流程` 片越 B 门 8752 > 8000，按 `knowledge/INDEX.md` §4「该标签内部再切」把台账/领号/并发写盘类三条目 K-045/046/050 子切入新片；⛔ 未新增豁免） |

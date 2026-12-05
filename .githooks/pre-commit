@@ -5,6 +5,9 @@
 #       ① pnpm run check:links（四 IDE 指针完整性）
 #       ①⁷⁄₈ 暂存区含 `packages/framework/src/**.ts` 时 → `sync-framework-to-cocos.mjs --check`
 #          （WXG-T-101：Cocos 镜像漂移守卫，**只拦不写**，无框架改动的提交零开销）
+#       ①⁸⁄₈ 暂存区含台账四件套时 → `check-tasks.mjs --staged`（索引里的台账自洽，只拦不修）
+#       ①⁹⁄₈ 暂存区含金样夹具时 → `check-golden-registration.mjs --staged`
+#          （WXG-T-1145 收尾批：「先登记后重抓」机械门，夹具帧 sha 变 ⇒ 同笔 §12 须有新增登记行）
 #       ② 暂存区含 .md 时 → **自动重建上下文索引并重新暂存**（WXG-T-032 ⑤，2026-09-13）：
 #          `ctx/index.json` 描述「已提交内容（HEAD）」，而任何「改被索引 .md 的提交」其暂存内容
 #          必然 ≠ HEAD 锚定的旧索引 → 旧的拦截式 `ctx:check --staged` **结构性不可通过**
@@ -118,6 +121,22 @@ if [ -n "$STAGED_TASKS" ]; then
     echo "❌ 提交被阻止：**索引里**的台账不自洽（列数 / 标题超长 / 主表行与详情节不成对 / 头注落后 / 署号未在册）。"
     echo "   多为并发会话把另一侧留在工作树未暂存（本笔只带上一侧）。修复：把缺的一侧一并 add，"
     echo "   或按 K-045 追记的「以 HEAD 为基底重放本单」精确入索引后重试（**勿用 --no-verify**）。"
+    exit 1
+  fi
+fi
+
+# ①⁹⁄₈ 金样「先登记后重抓」（索引权威，WXG-T-1145 回溯盲审 P2-4 收口）：只在暂存区含拼豆 UI 金样夹具时跑。
+#     背景：K-051 / K-053 要求视觉改动先在 `docs/architecture/ui-architecture-beads.md` §12 登记再重抓夹具，
+#     但此前只靠人工纪律 + 测试失败提示文案；1145 批实测出现「夹具先入库、追认后补」，且追认句把
+#     signin 的结构增减并进了「纯色值免另登」口径 ⇒ 本笔把它转为机械门：夹具任一帧 sha 变（含帧增删）
+#     ⇒ 同笔索引必须新增一条日期戳 §12 登记行。仅改 `capturedFrom` / `_readme` 等自述字段不算漂移（锚改指无需登记）。
+#     同样**只拦不修**（登记属 UX 裁定面）；挂在钩子而非 `verify`：判据是「同一次提交」的索引态，全量门里没有这个概念。
+STAGED_GOLDEN="$(git diff --cached --name-only | grep -F 'games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json' || true)"
+if [ -n "$STAGED_GOLDEN" ]; then
+  echo "[pre-commit] node tools/scripts/check-golden-registration.mjs --staged（暂存含金样夹具，核 §12 登记）"
+  if ! node tools/scripts/check-golden-registration.mjs --staged; then
+    echo ""
+    echo "❌ 提交被阻止：金样夹具改了帧基线而 §12 无新增登记行（处置见上方提示；**勿用 --no-verify**）。"
     exit 1
   fi
 fi

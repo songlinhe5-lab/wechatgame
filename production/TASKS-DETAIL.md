@@ -14406,8 +14406,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **10. 知识沉淀**（首次 `pnpm run kb:sync --task=WXG-T-1145` ⇒ **新增 3 / 修改 0 / 激活 0 / 归档 0**；因片容量调整 K-246 行内标签后二次 sync 记为「修改 1」；`kb:audit` 无相似命中、`kb:check` 十重绿）：
 ① **K-248**（流程对账）——回溯盲审金样重抓批的比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点自带 blob 当在册态（本例因此一度误拟开假 P1 返工单）；
-② **K-246**（流程对账）——隔离工作树里把主仓 `node_modules` 整目录软链进来，`@wxgame/framework` 会经链目标解析到主仓工作树代码 ⇒ 锚点复现失真且不报红（本例正解 = 树内真目录 + 相对软链指本树 `packages/framework`）；因 `knowledge/lessons/toolchain-git.md` 现值 7730/8000 无余量，本条改落 `流程对账` 片（主题同为「取证结论可以是假证」，同族 K-242/K-244）；`工具链Git` 片已满，后续新条目需按 INDEX §4 走 `knowledge:split` 再切（建议另开小单，⛔ 走豁免）。
+② **K-246**（流程对账）——隔离工作树里把主仓 `node_modules` 整目录软链进来，`@wxgame/framework` 会经链目标解析到主仓工作树代码 ⇒ 锚点复现失真且不报红（本例正解 = 树内真目录 + 相对软链指本树 `packages/framework`）；因 `knowledge/lessons/toolchain-git.md` 现值 7730/8000 无余量，本条改落 `流程对账` 片（主题同为「取证结论可以是假证」，同族 K-242/K-244）；`工具链Git` 片已满，后续新条目需按 INDEX §4 走 `knowledge:split` 再切（建议另开小单，⛔ 走豁免）——**已于本批 §11.2 再切收口**（实际走自带脚本，非 `knowledge:split`）。
 ③ **K-247**（工具链上下文）——知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变 `—`，而 `kb:check` / `ctx:check` / `verify` 全绿不报。同批存量留档：**K-244 / K-245 两行即属该格式失配**（WXG-T-1173 批），属条目正文以外的修正，待另开小单处理，本批不混改。
+
+**11. 收尾三单**（2026-12-05 用户令「全排」⇒ 上述 4 条提示级一次排掉 3 条，同一 Task 号内闭合）：
+
+1. **§12 口径校正 + 免另登加边界**（P2-2 / P2-3，`docs/architecture/ui-architecture-beads.md:468`）：纯 hex 重映射收敛为**菜单系四帧**（`main-menu` / `settings` 各 424 条、`level-select` / `-mid` 各 1496 条），`signin` 的 +5 rect / +3 text 明确划出口径（⛔ 不与四帧并计）；「此后关卡色批……无需逐批另登」限定为**仅当逐帧变化 100% 为色值替换、命令总数与各 kind 计数逐帧均不变**，一旦出现图元增减 / 文本改写 / 几何位移 ⇒ 属结构漂移，另登一条并走 UX 裁定。
+2. **知识库分片再切 + 标题格式修正**（P2-4 附带的存量欠账）：`工具链Git` 7730/8000（上一条 507 tok 沉淀实测顶到 8237 被 pre-commit B 门拦下）⇒ 按 INDEX §4 子切**本仓门禁装置 / 提交钩子 / 索引自指**类七条（K-001/031/048/093/136/180/181）为新标签 `工具链门禁`（新片 `toolchain-gate` 4378 tok，父片留 git 命令语义类 3635 tok）。⛔ 不走 `knowledge:split`（一次性迁移工具，收尾会把指针页写回 `--source` 路径、并压平人工片头注）⇒ 自带一次性脚本三重自证（块尾归一后可逆逐字节 / 块数 ≡ `parseKnowledgeFile` 条目数 / 写后行内标签 ≡ 片标签且 ID 升序），脚本落 gitignored `temp/` 跑完即删。同批把 **K-244 / K-245 两条标题移回粗体内**（活跃表标题列由 `—` 恢复）；`kb:sync --task=WXG-T-1145` 记「修改 9」（7 条换标签 + 2 条标题）；`kb:check` 十重绿；K-119 追加收尾批追记 a–d（含「『两处硬映射 / 无机械校验』已过期——WXG-T-384 起 `TAG_TO_SHARD` 单一正本 + `kb:check ⑨` 机械守」）。
+3. **「先登记后重抓」机械门**（P2-4）：新增 `tools/scripts/check-golden-registration.mjs --staged` ⇒ 本次暂存含 `wxg-t-298-ui-golden.json` 且任一帧 `sha` 变（含帧增删）⇒ 同一索引里 §12 必须新增一条日期戳登记行，否则拦提交；只改 `capturedFrom` / `_readme` 等自述字段不算漂移（锚改指无需登记）。挂 `.githooks/pre-commit` ①⁹⁄₈（索引权威 + 只拦不修，同 ①⁸⁄₈ 台账门取向；**不挂 `verify`**——全量门里没有「同一次提交」这个概念）。入口 `pnpm run check:golden-reg` / `:selftest`；自测 10 条合成腿已入 `selftest:fast`（装置自测 19 件全绿）。**三臂实测**（隔离 worktree，取证后已删）：扰动 `states[0].sha` ⇒ exit 1 并报 `[main-menu]`；同笔补一行 §12 登记 ⇒ exit 0；只改 `capturedFrom` + `_readme` ⇒ exit 0。
+
+**仍未排的一条**：P2-1（`tests/ui-golden-capture.ts` 夹具自述字段 `fixture.level` 未随 clear 钉关号 91 更新）——改它即再翻一次夹具字节、反而触发上述新门 ⇒ 留待下一次真重抓批顺带带上。
 
 
 ---

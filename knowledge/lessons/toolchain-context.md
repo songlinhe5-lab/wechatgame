@@ -58,6 +58,13 @@
   `knowledge:split` 是一次性迁移工具（片目录已存在即早退）**不能**拿来再切；新片须同步两处硬映射
   （`split-knowledge-lessons.mjs::TAG_TO_SHARD` + `lib/knowledge-ledger.mjs::LESSONS_SHARD_ORDER`，**无机械校验**，只改一侧即静默漂移）；
   ⑤ 换行内标签会改标题行 ⇒ `contentHash` 变 ⇒ `kb:sync` 报「修改 N / 新增 0」，这是预期副作用不是条目被改。
+  WXG-T-1145 收尾批追记（2026-12-05，实做 `工具链Git` 7730 → 再切为 3635 / `toolchain-gate` 4378）：
+  a. 上方 ④ 的「两处硬映射 / 无机械校验」已过期——WXG-T-384 起 `lib/knowledge-ledger.mjs::TAG_TO_SHARD` 为单一正本
+  （`LESSONS_SHARD_ORDER` 由其派生），`kb:check ⑨` 机械守「映射 ↔ 磁盘片 ↔ 行内标签」⇒ 只登记一处，漏登会红；
+  b. `knowledge:split` 不能用于再切，除「片目录已存在即早退」外还有两条硬伤：收尾会把**指针页文本写回 `--source`
+  路径**（指向片 = 直接毁片），且 `shardHeader()` 会把人工片头注（建片动因 / 再切史）压成通用模板；
+  c. 再切脚本的逐字节自证要先把块尾空行归一（`parseKnowledgeFile` 不保留块间空行），否则「非逐字节搬运」假红；
+  d. 片容量余量要按**下一条候选条目的实长**算而非看百分比：本例余 270，一条 507 tok 的沉淀即顶到 8237 被 pre-commit 拦下。
   判例引用：K-004（改 md 必重跑 ctx:build——治 C 门≠治 B 门）、K-025（豁免会静默吞掉不一致）、K-030/K-043（手工拼长文件与取证脚本口径）；
   代码锚：`tools/scripts/check-context-budget.mjs::checkFileMax`、`ctx/budget-exempt.json`。
 

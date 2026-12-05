@@ -47,7 +47,7 @@
 | 文件 | 内容 |
 |---|---|
 | `lessons.md` | **指针页（不再放条目正文）**：标签 → 分片文件表 + 引用口径 |
-| `lessons/` | 教训分片（WXG-T-111 按行内标签切）：`toolchain` / `process` / `criteria` / `criteria-render`（WXG-T-221 子切：判据片越 B 门，渲染/几何序类条目入新片）/ `testing` / `cross-ide` / `environment` / `onboarding`（WXG-T-208 新切）/ `engine-cocos`（WXG-T-169 新建，首个 `引擎Cocos` 条目入册）/ `process-ledger` / `testing-guard` / `engine-cocos-build`（WXG-T-260 提交批子切：三片同时越 B 门 ⇒ 各按子标签再切，条目正文逐字节搬运、仅行内标签换名） / `doc-reference`（WXG-T-343 新建，标签 `文档引用`） / `process-audit`（WXG-T-344 新建，标签 `流程对账`；⚠ 这两片建片时只建了文件、**漏登记下述两处硬映射**（`doc-reference` 自 WXG-T-343 起漏），WXG-T-344 已补齐） / `toolchain-context`（WXG-T-382 再切，标签 `工具链上下文`：上下文预算 / 索引产物 / 门禁装置类九条目 K-003/004/005/030/032/034/058/119/171） / `process-ledger-sync`（WXG-T-382 再切，标签 `流程台账协作`：跨会话并发写盘 / 落地与归属类三条目 K-045/137/158；父片留单会话写台账的格式与门禁）；⚠ 本清单为人工维护、曾漏 `art-derivation`（WXG-T-384 已补登进映射表），**现读全片以 `knowledge/lessons/` 目录为准**；片内条目**按 ID 升序**（`kb:check ⑩` 机械守：`kb:sync` 只在尾部追加、`kb:reactivate` 按 ID 插入），`## <标签>` 小标题保留（`kb:reactivate` 靠它定位）。⚠️ 新标签只需登记**一处**：`lib/knowledge-ledger.mjs::TAG_TO_SHARD`（WXG-T-384 起为单一正本，片序 `LESSONS_SHARD_ORDER` 由其派生；`kb:check ⑨` 机械校验「映射 ↔ 磁盘片 ↔ 条目行内标签」，未登记新片与落错片都会红；`knowledge:split --force` 仍对未知标签 fail loud） |
+| `lessons/` | 教训分片（WXG-T-111 按行内标签切）：`toolchain` / `process` / `criteria` / `criteria-render`（WXG-T-221 子切：判据片越 B 门，渲染/几何序类条目入新片）/ `testing` / `cross-ide` / `environment` / `onboarding`（WXG-T-208 新切）/ `engine-cocos`（WXG-T-169 新建，首个 `引擎Cocos` 条目入册）/ `process-ledger` / `testing-guard` / `engine-cocos-build`（WXG-T-260 提交批子切：三片同时越 B 门 ⇒ 各按子标签再切，条目正文逐字节搬运、仅行内标签换名） / `doc-reference`（WXG-T-343 新建，标签 `文档引用`） / `process-audit`（WXG-T-344 新建，标签 `流程对账`；⚠ 这两片建片时只建了文件、**漏登记下述两处硬映射**（`doc-reference` 自 WXG-T-343 起漏），WXG-T-344 已补齐） / `toolchain-context`（WXG-T-382 再切，标签 `工具链上下文`：上下文预算 / 索引产物 / 门禁装置类九条目 K-003/004/005/030/032/034/058/119/171） / `toolchain-gate`（WXG-T-1145 收尾批再切，标签 `工具链门禁`：本仓门禁装置 / 提交钩子 / 索引自指类七条目 K-001/031/048/093/136/180/181；父片 `toolchain-git` 留 git 命令语义类） / `process-ledger-sync`（WXG-T-382 再切，标签 `流程台账协作`：跨会话并发写盘 / 落地与归属类三条目 K-045/137/158；父片留单会话写台账的格式与门禁）；⚠ 本清单为人工维护、曾漏 `art-derivation`（WXG-T-384 已补登进映射表），**现读全片以 `knowledge/lessons/` 目录为准**；片内条目**按 ID 升序**（`kb:check ⑩` 机械守：`kb:sync` 只在尾部追加、`kb:reactivate` 按 ID 插入），`## <标签>` 小标题保留（`kb:reactivate` 靠它定位）。⚠️ 新标签只需登记**一处**：`lib/knowledge-ledger.mjs::TAG_TO_SHARD`（WXG-T-384 起为单一正本，片序 `LESSONS_SHARD_ORDER` 由其派生；`kb:check ⑨` 机械校验「映射 ↔ 磁盘片 ↔ 条目行内标签」，未登记新片与落错片都会红；`knowledge:split --force` 仍对未知标签 fail loud） |
 | `patterns.md` | 模式库：本仓已验证可复用的实现/流程模式（未分片，1.4k tok） |
 | `ledger.json` | **条目台账（产物，勿手改）**：ID / 状态 / 类别 / 来源 / `lastAccess` / `accessCount` / `seen` / 归档与激活留痕；由 `kb:*` 命令维护，键序固定 |
 | `archive/` | **归档区**：`lessons-archived.md` / `patterns-archived.md` / `INDEX.md`（归档清单）；**已被 ctx 索引排除**（`SKIP_DIRS` 含 `archive`），开工查询看不到。lessons 各分片**共用单份** `lessons-archived.md` |
@@ -110,7 +110,7 @@
 <!-- kb:active:start（由 pnpm run kb:sync 生成，勿手改）-->
 | ID | 类别 | 分片 | 标题 | 来源 | 最后访问 | 次数 | 状态 |
 |---|---|---|---|---|---|---|---|
-| K-001 | 工具链Git | toolchain-git | commitlint 自定义规则必须经 plugins 数组注册 | WXG-T-021 | 2026-09-12 | 0 | active |
+| K-001 | 工具链门禁 | toolchain-gate | commitlint 自定义规则必须经 plugins 数组注册 | WXG-T-021 | 2026-09-12 | 0 | active |
 | K-002 | 工具链 | toolchain | bash heredoc 定界符未加引号 + JSON 内写注释 = 双重坑 | WXG-T-021 | 2026-09-12 | 0 | active |
 | K-003 | 工具链上下文 | toolchain-context | 常驻上下文预算阈值必须与 token 估算公式同口径 | WXG-T-024 | 2026-09-12 | 0 | active |
 | K-004 | 工具链上下文 | toolchain-context | 改过被索引的 `.md` 后必须重跑 `ctx:build`，否则 C 门必红 | WXG-T-026 | 2026-09-12 | 0 | active |
@@ -140,7 +140,7 @@
 | K-028 | 流程 | patterns | 访问计数「自动 + 显式」双通道 | WXG-T-029 | — | 0 | active |
 | K-029 | 工具链 | toolchain | 自增 ID 的下界必须取自既有数据，不能只看计数器 | WXG-T-029 | 2026-09-12 | 0 | active |
 | K-030 | 工具链上下文 | toolchain-context | 产物进索引前先确认「新鲜度契约」——脚本自测会假绿 | WXG-T-029 | 2026-09-12 | 0 | active |
-| K-031 | 工具链Git | toolchain-git | 多产物生成器新增产物时，必须同任务登记 pre-commit 的 `git add` 清单 | WXG-T-036 | 2026-09-13 | 0 | active |
+| K-031 | 工具链门禁 | toolchain-gate | 多产物生成器新增产物时，必须同任务登记 pre-commit 的 `git add` 清单 | WXG-T-036 | 2026-09-13 | 0 | active |
 | K-032 | 工具链上下文 | toolchain-context | 「逃生阀」两侧都支持时，文档必须写成 | WXG-T-036 | 2026-09-13 | 0 | active |
 | K-033 | 工具链 | toolchain | 能否用符号链接做「一处正本」，判据是 | WXG-T-043 | 2026-09-13 | 0 | active |
 | K-034 | 工具链上下文 | toolchain-context | 协议第二跳的准入条件不能沿用「热度 + 体积」——引用面覆盖率必须独立成硬门（D2） | WXG-T-044 | 2026-09-13 | 0 | active |
@@ -157,7 +157,7 @@
 | K-045 | 流程台账协作 | process-ledger-sync | 同一台账文件被并发会话同时写时，`git add <整文件>` 会把别人的 WIP 捎进本单提交 | WXG-T-097 | 2026-09-15 | 0 | active |
 | K-046 | 流程台账 | process-ledger | 领号必须读「工作树全文」的全局最大号，只读已提交的头注必撞号 | WXG-T-106 | 2026-09-15 | 0 | active |
 | K-047 | 判据 | criteria | 幂等判据必锁「自己写出的产物字形」，写方与读方不同源时假绿与自毁同时存在 | WXG-T-106 | 2026-09-15 | 0 | active |
-| K-048 | 工具链Git | toolchain-git | 装置自指文件必须让索引取工作树字节，否则重建-add-校单遍不收敛 | WXG-T-112 | 2026-09-15 | 0 | active |
+| K-048 | 工具链门禁 | toolchain-gate | 装置自指文件必须让索引取工作树字节，否则重建-add-校单遍不收敛 | WXG-T-112 | 2026-09-15 | 0 | active |
 | K-049 | 工具链 | toolchain | 自测夹具必须由被测生成器播种、依赖按整目录拷贝，否则门禁一扩就整片假红 | WXG-T-121 | 2026-09-16 | 0 | active |
 | K-050 | 流程台账 | process-ledger | 缺陷号（`BD-NN`）与任务号同规：领号须读工作树全文，且「已登记 BD-xx」的声明必须回查台账是否真有正本行 | WXG-T-119 | 2026-09-16 | 0 | active |
 | K-051 | 判据 | criteria | 规格里的「图元/包体增量」数值是立项时点的推论，落码后必须差分复算、不得沿用 | WXG-T-150 | 2026-09-17 | 0 | active |
@@ -199,7 +199,7 @@
 | K-090 | 环境 | environment | 设备本地存储（`wx.USER_DATA_PATH` / IndexedDB）不是分发通道：开发机预热的缓存在玩家设备上恒为空 | WXG-T-219 | 2026-09-27 | 0 | active |
 | K-091 | 判据渲染 | criteria-render | 满铺底图的相邻 rect 会因 AA 边缘覆盖不足而漏出底层：外扩同色可根治，度量必须用「相对局部底色的亮度跳变」而不是纯白阈值 | WXG-T-235 | 2026-10-03 | 0 | active |
 | K-092 | 环境 | environment | 走预构建产物的 dev 工具：改源码不会自动生效，参数表现为「静默不生效」而不是报错 | WXG-T-235 | 2026-10-03 | 0 | active |
-| K-093 | 工具链Git | toolchain-git | 提交信息 body 里的 markdown 表格会被 commit-msg 钩子拦下，且报错文案指向的规则清单是误导 | WXG-T-235 | 2026-10-03 | 0 | active |
+| K-093 | 工具链门禁 | toolchain-gate | 提交信息 body 里的 markdown 表格会被 commit-msg 钩子拦下，且报错文案指向的规则清单是误导 | WXG-T-235 | 2026-10-03 | 0 | active |
 | K-094 | 测试 | testing | dev 调试注入不得绕过玩法命令层直写权威状态（守恒类玩法会被造成死盘） | WXG-T-244 | 2026-10-04 | 0 | active |
 | K-095 | 判据 | criteria | 「颜色画错了」类投诉先跑逐色计数守恒等式定性，再决定读渲染层还是数据层 | WXG-T-244 | 2026-10-04 | 0 | active |
 | K-096 | 环境 | environment | 环境事实表记的是「快照日」不是「现状」，下游当永久事实引用会造出根本不存在的结构性阻塞 | WXG-T-247 | 2026-10-05 | 0 | active |
@@ -242,7 +242,7 @@
 | K-133 | 美术派生 | art-derivation | 乘性编码资产的不变量必须写成断言；重采样的负瓣会把实体亮边甩进低 alpha 影区并被反除放大 | WXG-T-269 | 2026-10-14 | 0 | active |
 | K-134 | 美术派生 | art-derivation | 含「悬在实体外的影」的 9-slice 元素：切片线必须把悬影整块关进端帽，⛔ 整图横拉会把影按倍率摊平 | WXG-T-269 | 2026-10-14 | 0 | active |
 | K-135 | 美术派生 | art-derivation | 复用上一批的尺子：先对量纲，再把当初那份原始脚本重跑一遍取靶值 | WXG-T-269 | 2026-10-14 | 0 | active |
-| K-136 | 工具链Git | toolchain-git | 文档批「本地门全绿」可以是假绿：`ctx:check` 默认校验 HEAD，暂存态超限只有 pre-commit 看得到 | WXG-T-289 | 2026-10-17 | 0 | active |
+| K-136 | 工具链门禁 | toolchain-gate | 文档批「本地门全绿」可以是假绿：`ctx:check` 默认校验 HEAD，暂存态超限只有 pre-commit 看得到 | WXG-T-289 | 2026-10-17 | 0 | active |
 | K-137 | 流程台账协作 | process-ledger-sync | 拆分件写好的「待主理人批准后粘贴」不会自动落地：五批代码已入库，主表与 Epic 宿主表仍搜不到该号 | WXG-T-284 | 2026-10-17 | 0 | active |
 | K-138 | 工具链图像 | toolchain-image | i2i 的 denoise 是「风格 ↔ 结构」单调权衡，且不承载离散状态语义 ⇒ 状态位必须程序化重画 | — | 2026-10-18 | 0 | active |
 | K-139 | 环境 | environment | 交付格式的判据是「目标运行时能不能解码」，压缩率不构成选型依据；带「未验证前提」的格式裁定不得进产线口径 | — | 2026-10-18 | 0 | active |
@@ -286,8 +286,8 @@
 | K-177 | 工具链 | toolchain | 日期存在性判据不能只看 `Date.parse` 是否 NaN：日越位会静默滚到次日，必须按 UTC 解析后回比原串 | WXG-T-395 | 2026-10-25 | 0 | active |
 | K-178 | 工具链Git | toolchain-git | `.gitignore` 的目录型规则（带尾斜杠）不匹配同名软链 ⇒ 隔离工作树里软链的 `node_modules` 漏成未跟踪 | WXG-T-412 | 2026-10-26 | 0 | active |
 | K-179 | 工具链Git | toolchain-git | 解完 merge ≠ 解对：冲突标记能整块提交入库，本仓五道门无一拦 | WXG-T-412 | 2026-10-26 | 0 | active |
-| K-180 | 工具链Git | toolchain-git | `git rebase --continue` 不跑 pre-commit ⇒ 钩子里「自动重建并 re-add」的产物（ctx 三件 + `memory/INDEX.md`）不会进结果提交 | WXG-T-412 | 2026-10-26 | 0 | active |
-| K-181 | 工具链Git | toolchain-git | 裸 `--selftest` 模式没有 package.json 入口时，就落在自测完整性守卫的枚举面之外 ⇒ 装置自测可以长期零执行而无人知 | WXG-T-415 | 2026-10-26 | 0 | active |
+| K-180 | 工具链门禁 | toolchain-gate | `git rebase --continue` 不跑 pre-commit ⇒ 钩子里「自动重建并 re-add」的产物（ctx 三件 + `memory/INDEX.md`）不会进结果提交 | WXG-T-412 | 2026-10-26 | 0 | active |
+| K-181 | 工具链门禁 | toolchain-gate | 裸 `--selftest` 模式没有 package.json 入口时，就落在自测完整性守卫的枚举面之外 ⇒ 装置自测可以长期零执行而无人知 | WXG-T-415 | 2026-10-26 | 0 | active |
 | K-182 | 工具链Git | toolchain-git | 合并时按「保留一侧」整块解台账 ⇒ 已入库的主表行与详情节一起消失，头注却留着；门禁只在「提交窗口署号」事后报警 | WXG-T-416 | 2026-10-26 | 0 | active |
 | K-183 | 跨IDE | cross-ide | 抽取型重构 = 复制：并发批改到同一函数时先集成基线再按最新原件重抽，抽后 grep 指向被搬区域的静态守卫随迁 | WXG-T-420 | 2026-10-26 | 0 | active |
 | K-184 | 代码结构 | patterns | 宽扇入无状态协作从上帝类抽出的两型取向：无状态模块函数 vs「模块纯函数 + 构造期一次性 getter 宿主」 | WXG-T-420 | 2026-10-26 | 0 | active |
@@ -350,8 +350,8 @@
 | K-241 | 流程 | process | 规划极端边界测试场景前须先用闭式不等式验可达性，避免把数学不可达分支写进 spec | WXG-T-1159 | 2026-12-03 | 0 | active |
 | K-242 | 流程对账 | process-audit | 纯测试补强单遇「另开单修的已知 bug」：盲审须跑「未来修法变异」并核对前置断言字段值域 | WXG-T-1157 | 2026-12-03 | 0 | active |
 | K-243 | 跨IDE | cross-ide | 交接单须明示「存量/环境红只报不修」，防执行端越界改源码或删资产 | WXG-T-1157 | 2026-12-03 | 0 | active |
-| K-244 | 流程对账 | process-audit | — | WXG-T-1173 | 2026-12-05 | 0 | active |
-| K-245 | 测试 | testing | — | WXG-T-1173 | 2026-12-05 | 0 | active |
+| K-244 | 流程对账 | process-audit | 盲审合取门先推状态机互斥性：`A && B` 中两态若互斥（进入其一必清另一）则分支永不生效 = 死代码，且旧测试可能正靠它侥幸绿（假绿方向相反） | WXG-T-1173 | 2026-12-05 | 0 | active |
+| K-245 | 测试 | testing | 对复用快照对象做多帧对比，浅拷只隔离标量：投影原地复写的嵌套稳定缓冲（cells/slots 数组及其元素）仍别名到末态 ⇒ 中间帧失真可致假绿 | WXG-T-1173 | 2026-12-05 | 0 | active |
 | K-246 | 流程对账 | process-audit | 隔离工作树里把主仓 `node_modules` 整目录软链进来 ⇒ bare specifier（`@wxgame/framework`）经链目标解析到主仓工作树代码，锚点复现失真且不会报红 | WXG-T-1145 | 2026-12-05 | 0 | active |
 | K-247 | 工具链上下文 | toolchain-context | 知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变「—」，而 kb:check / ctx:check / verify 全绿不报 | WXG-T-1145 | 2026-12-05 | 0 | active |
 | K-248 | 流程对账 | process-audit | 回溯盲审「金样本重抓批」时，比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点 commit 自带 blob 当在册态 —— 否则把批前另一批的重抓读成本批的未登记漂移 | WXG-T-1145 | 2026-12-05 | 0 | active |
