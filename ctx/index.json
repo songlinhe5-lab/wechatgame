@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "6d08195548311a28089cc16b124e3256acf8001f88cc68c43c6936a68daa44f1",
+      "sha256": "003700a433c81e455782c8c457c332a60470a7dfb3ad2fa172717b1ec4237462",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 500101 15096 normal",
+          "summary": "1 production/TASKS-DETAIL.md 500265 15098 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "5188c9764f820148ccfdf56198a024184916503577aacb380d54624aa748d7ed",
+      "sha256": "461d1574c09a1b33a2ff4c5f48080da93655a17dd4ac8130ec7df9beed5a42cf",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 475 行 / 147099 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 475 行 / 147160 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15096 行 / 500101 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15098 行 / 500265 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15097 · §WXG-T-1164=14809+30 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15099 · §WXG-T-1164=14811+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81030,17 +81030,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 500101,
-      "lines": 15096,
-      "sha256": "cc63ca1bc2b52b3cb857edee51c39577d839264522ba02019b8b2acdd7470489",
+      "tokens": 500265,
+      "lines": 15098,
+      "sha256": "16f57251ebf101d11909662cf830469ce7bee13a8819f79c2eea04fa2aff7c97",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15097,
-          "tokens": 500084,
+          "endLine": 15099,
+          "tokens": 500248,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100211,8 +100211,8 @@
           "anchor": "§WXG-T-1145",
           "level": 2,
           "startLine": 14357,
-          "endLine": 14368,
-          "tokens": 378,
+          "endLine": 14370,
+          "tokens": 541,
           "summary": "承用户令：「开始金样本重抓批，先核对 7 帧漂移的 Figma 登记」（2026-12-01）。",
           "keywords": [
             "WXG",
@@ -100222,8 +100222,8 @@
         {
           "anchor": "§WXG-T-1146",
           "level": 2,
-          "startLine": 14369,
-          "endLine": 14382,
+          "startLine": 14371,
+          "endLine": 14384,
           "tokens": 667,
           "summary": "承用户令：「2026-12-01-beads-gameplay-research-and-optimization.md",
           "keywords": [
@@ -100238,8 +100238,8 @@
         {
           "anchor": "§WXG-T-1147",
           "level": 2,
-          "startLine": 14383,
-          "endLine": 14396,
+          "startLine": 14385,
+          "endLine": 14398,
           "tokens": 957,
           "summary": "承用户令：「2026-12-01-beads-gameplay-research-and-optimization.md",
           "keywords": [
@@ -100254,8 +100254,8 @@
         {
           "anchor": "§WXG-T-1148",
           "level": 2,
-          "startLine": 14397,
-          "endLine": 14423,
+          "startLine": 14399,
+          "endLine": 14425,
           "tokens": 2160,
           "summary": "承用户令：「FLOW-03」（Track A 第三单，计划 §3.1 单手大盘相机）+ AskUserQuestion ",
           "keywords": [
@@ -100269,8 +100269,8 @@
         {
           "anchor": "§WXG-T-1149",
           "level": 2,
-          "startLine": 14424,
-          "endLine": 14442,
+          "startLine": 14426,
+          "endLine": 14444,
           "tokens": 626,
           "summary": "TODO-FLOW-04 · 非阻塞分路径轻抛微弧飞入飞行池",
           "keywords": [
@@ -100282,8 +100282,8 @@
         {
           "anchor": "§WXG-T-1150",
           "level": 2,
-          "startLine": 14443,
-          "endLine": 14457,
+          "startLine": 14445,
+          "endLine": 14459,
           "tokens": 599,
           "summary": "承用户令：「规划类似 Orchestrator 能力（Neon 规划需求、拆任务落文档、别的 IDE 执行完回来让 Ne",
           "keywords": [
@@ -100296,8 +100296,8 @@
         {
           "anchor": "§WXG-T-1151",
           "level": 2,
-          "startLine": 14458,
-          "endLine": 14482,
+          "startLine": 14460,
+          "endLine": 14484,
           "tokens": 1380,
           "summary": "承用户令：以 production/plans/2026-12-01-beads-gameplay-research-a",
           "keywords": [
@@ -100312,8 +100312,8 @@
         {
           "anchor": "§WXG-T-1152",
           "level": 2,
-          "startLine": 14483,
-          "endLine": 14496,
+          "startLine": 14485,
+          "endLine": 14498,
           "tokens": 335,
           "summary": "基线修复 · 既有 18 项存量红清零（金样六帧追认）",
           "keywords": [
@@ -100323,8 +100323,8 @@
         {
           "anchor": "§WXG-T-1153",
           "level": 2,
-          "startLine": 14497,
-          "endLine": 14524,
+          "startLine": 14499,
+          "endLine": 14526,
           "tokens": 1520,
           "summary": "承用户令：「开 TODO-FLOW-06」，基于 production/plans/2026-12-01-beads-g",
           "keywords": [
@@ -100339,8 +100339,8 @@
         {
           "anchor": "§WXG-T-1154",
           "level": 2,
-          "startLine": 14525,
-          "endLine": 14553,
+          "startLine": 14527,
+          "endLine": 14555,
           "tokens": 2248,
           "summary": "承用户令：「补做 FLOW-01 ~ FLOW-04 独立回溯盲审（选 1 → 选 2 合并单个统一修复包）」，对 WX",
           "keywords": [
@@ -100351,8 +100351,8 @@
         {
           "anchor": "§WXG-T-1155",
           "level": 2,
-          "startLine": 14554,
-          "endLine": 14580,
+          "startLine": 14556,
+          "endLine": 14582,
           "tokens": 1277,
           "summary": "TODO-UX-01 · 相机焦点捏合与退单指单测交接包",
           "keywords": [
@@ -100363,8 +100363,8 @@
         {
           "anchor": "§WXG-T-1156",
           "level": 2,
-          "startLine": 14581,
-          "endLine": 14609,
+          "startLine": 14583,
+          "endLine": 14611,
           "tokens": 1169,
           "summary": "相机与盘面触摸跨相位门禁修复交接包（UX-01 Q2）",
           "keywords": [
@@ -100374,8 +100374,8 @@
         {
           "anchor": "§WXG-T-1157",
           "level": 2,
-          "startLine": 14610,
-          "endLine": 14640,
+          "startLine": 14612,
+          "endLine": 14642,
           "tokens": 1187,
           "summary": "TODO-UX-02 · 相机惯性/刹停/低倍放行/全景记忆单测交接包",
           "keywords": [
@@ -100386,8 +100386,8 @@
         {
           "anchor": "§WXG-T-1158",
           "level": 2,
-          "startLine": 14641,
-          "endLine": 14660,
+          "startLine": 14643,
+          "endLine": 14662,
           "tokens": 517,
           "summary": "追认 WXG-T-1157 执行端越界清理 55eaa070 ＋ 美术文档「现役」描述订正",
           "keywords": [
@@ -100398,8 +100398,8 @@
         {
           "anchor": "§WXG-T-1159",
           "level": 2,
-          "startLine": 14661,
-          "endLine": 14688,
+          "startLine": 14663,
+          "endLine": 14690,
           "tokens": 1077,
           "summary": "相机惯性贴边停滑与补间中途全景记忆修复（UX-02 Q1/Q2）",
           "keywords": [
@@ -100409,8 +100409,8 @@
         {
           "anchor": "§WXG-T-1160",
           "level": 2,
-          "startLine": 14689,
-          "endLine": 14718,
+          "startLine": 14691,
+          "endLine": 14720,
           "tokens": 1062,
           "summary": "ctx 索引器排除 .gitignore 目录修复（根治索引抖动）",
           "keywords": [
@@ -100422,8 +100422,8 @@
         {
           "anchor": "§WXG-T-1161",
           "level": 2,
-          "startLine": 14719,
-          "endLine": 14744,
+          "startLine": 14721,
+          "endLine": 14746,
           "tokens": 598,
           "summary": "本批教训候选入库 knowledge/（K-240~K-243） · 负责：主理人(Cursor)·治理轨 · 状态：✅",
           "keywords": [
@@ -100435,8 +100435,8 @@
         {
           "anchor": "§WXG-T-1162",
           "level": 2,
-          "startLine": 14745,
-          "endLine": 14775,
+          "startLine": 14747,
+          "endLine": 14777,
           "tokens": 1186,
           "summary": "TODO-UX-03 · 32×32~48×48 大盘渲染耗时基线、热路径零分配收口与金样零漂移交接包 · 负责：主理人",
           "keywords": [
@@ -100447,8 +100447,8 @@
         {
           "anchor": "§WXG-T-1163",
           "level": 2,
-          "startLine": 14776,
-          "endLine": 14808,
+          "startLine": 14778,
+          "endLine": 14810,
           "tokens": 1538,
           "summary": "TODO-UX-04 · 真机大倍率触控采样率与 ShellPerfProbe 惯性/飞行/短震叠加压测仪表与取证规程交",
           "keywords": [
@@ -100460,8 +100460,8 @@
         {
           "anchor": "§WXG-T-1164",
           "level": 2,
-          "startLine": 14809,
-          "endLine": 14838,
+          "startLine": 14811,
+          "endLine": 14840,
           "tokens": 1267,
           "summary": "TODO-AV-01 · 过关 3 段式 1400ms「烫熨融合成型」收尾演出交接包 · 负责：主理人(Neon)·规划",
           "keywords": [
@@ -100473,8 +100473,8 @@
         {
           "anchor": "§WXG-T-1165",
           "level": 2,
-          "startLine": 14839,
-          "endLine": 14869,
+          "startLine": 14841,
+          "endLine": 14871,
           "tokens": 1472,
           "summary": "TODO-AV-02 · ASMR 离线物理建模音频管线与双新 clip 交接包 · 负责：主理人(Neon)·规划/盲",
           "keywords": [
@@ -100488,8 +100488,8 @@
         {
           "anchor": "§WXG-T-1166",
           "level": 2,
-          "startLine": 14870,
-          "endLine": 14897,
+          "startLine": 14872,
+          "endLine": 14899,
           "tokens": 1331,
           "summary": "TODO-AV-03 · 普通关卡音频调参表与红线守卫交接包 · 负责：主理人(Neon)·规划/盲审轨 ＋ 执行端 ·",
           "keywords": [
@@ -100501,8 +100501,8 @@
         {
           "anchor": "§WXG-T-1167",
           "level": 2,
-          "startLine": 14898,
-          "endLine": 14925,
+          "startLine": 14900,
+          "endLine": 14927,
           "tokens": 1298,
           "summary": "TODO-AV-04 · 珠面材质差异化微振动与音色微调可扩展表交接包 · 负责：主理人(Neon)·规划/盲审轨 ＋ ",
           "keywords": [
@@ -100514,8 +100514,8 @@
         {
           "anchor": "§WXG-T-1170",
           "level": 2,
-          "startLine": 14926,
-          "endLine": 14949,
+          "startLine": 14928,
+          "endLine": 14951,
           "tokens": 826,
           "summary": "用户令 · 暂停对话框按 Figma 位图全还原 · 负责：执行端(Trae) · 状态：✅ 完成（2026-12-04",
           "keywords": [
@@ -100527,8 +100527,8 @@
         {
           "anchor": "§落码 (3)",
           "level": 3,
-          "startLine": 14932,
-          "endLine": 14941,
+          "startLine": 14934,
+          "endLine": 14943,
           "tokens": 529,
           "summary": "资产四件（REST img --scale 2 节点导出，effects 空 ⇒ 无裁切）：644:73 木板 581×",
           "keywords": [
@@ -100542,8 +100542,8 @@
         {
           "anchor": "§判据与验证",
           "level": 3,
-          "startLine": 14942,
-          "endLine": 14949,
+          "startLine": 14944,
+          "endLine": 14951,
           "tokens": 158,
           "summary": "适配：pause-settings §8-1（内联 scrim 负断言）/ §8-5（581×1044）、view-mo",
           "keywords": [
@@ -100558,8 +100558,8 @@
         {
           "anchor": "§WXG-T-1169",
           "level": 2,
-          "startLine": 14950,
-          "endLine": 14968,
+          "startLine": 14952,
+          "endLine": 14970,
           "tokens": 1488,
           "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：✅ 完成（2026-12-05，复",
           "keywords": [
@@ -100571,8 +100571,8 @@
         {
           "anchor": "§WXG-T-1168",
           "level": 2,
-          "startLine": 14969,
-          "endLine": 14996,
+          "startLine": 14971,
+          "endLine": 14998,
           "tokens": 1590,
           "summary": "TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包 · 负责：主理人(Neon)·规划/盲审轨 ",
           "keywords": [
@@ -100584,8 +100584,8 @@
         {
           "anchor": "§WXG-T-1171",
           "level": 2,
-          "startLine": 14997,
-          "endLine": 15027,
+          "startLine": 14999,
+          "endLine": 15029,
           "tokens": 944,
           "summary": "TODO-AV-05 · 普通关四类叠声退出播放 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完",
           "keywords": [
@@ -100597,8 +100597,8 @@
         {
           "anchor": "§WXG-T-1172",
           "level": 2,
-          "startLine": 15028,
-          "endLine": 15049,
+          "startLine": 15030,
+          "endLine": 15051,
           "tokens": 1028,
           "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完成（2",
           "keywords": [
@@ -100611,8 +100611,8 @@
         {
           "anchor": "§WXG-T-1173",
           "level": 2,
-          "startLine": 15050,
-          "endLine": 15069,
+          "startLine": 15052,
+          "endLine": 15071,
           "tokens": 916,
           "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
@@ -100623,8 +100623,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 2,
-          "startLine": 15070,
-          "endLine": 15085,
+          "startLine": 15072,
+          "endLine": 15087,
           "tokens": 582,
           "summary": "beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库） · 负责：盲审端(Qoder",
           "keywords": [
@@ -100638,8 +100638,8 @@
         {
           "anchor": "§WXG-T-1175",
           "level": 2,
-          "startLine": 15086,
-          "endLine": 15097,
+          "startLine": 15088,
+          "endLine": 15099,
           "tokens": 468,
           "summary": "beads-focus-dim-multiply 复审收尾批（3 P2 全收） · 负责：盲审端(Qoder) · 状态",
           "keywords": [
@@ -100655,9 +100655,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 147099,
+      "tokens": 147160,
       "lines": 475,
-      "sha256": "7b0c5095d8d294b44c7f39502ea221ada5ad0fee165a31b730eb9093c42ed226",
+      "sha256": "3c31a3f71675bfc6ef49e456f8ec0ca6bddadc2b891f6f1893d7ad59d03503b3",
       "tier": "hot",
       "sections": [
         {
@@ -100665,7 +100665,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 476,
-          "tokens": 147091,
+          "tokens": 147152,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

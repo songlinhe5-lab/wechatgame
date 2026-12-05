@@ -14364,6 +14364,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **产出**：§12 追认登记 3 条（按源批分条，用户拍板拆法）+ `ui-golden-scenes.ts` clear 钉号 + 六帧（main-menu / level-select / level-select-mid / settings / signin / fail）按 commit 锚官方复取器重抓。
 
+**状态**：✅ **完工（收口 2026-12-05，待回溯盲审）**：提交链 `c532a097`（登记+钉号）→ `15996bae`（六帧复取）→ `aa658f75`（capturedFrom 订正在册锚）→ `a3d81d27`（菜单系五帧按锚 `e292f1eb` 再复取）全入远端 develop。HEAD 复验：`ui-golden.test.ts` 13/13 绿、beads 全量 2260 passed / 0 红（原计划遗留 2 红已由 WXG-T-1152/1164 等后续批次消掉）、`check:links` 绿；取证 worktree `/tmp/wt-golden-base` 已清。盲审 range 建议 = `cbcdb5d9..a3d81d27` 中本批四提交。
+
 ---
 
 ## WXG-T-1146
