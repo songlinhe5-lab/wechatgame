@@ -23,7 +23,6 @@ import {
   FLIGHT_POOL_MAX,
   FLIGHT_TRAY_TO_BOARD_MS,
   FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
-  FOCUS_DIM_MIX,
   IDLE_HINT_DELAY_MS,
   gridLayoutFor,
   PANORAMA_RECT,
@@ -42,7 +41,7 @@ import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { createSnapshot } from '../src/game/state.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
-import { beadColorOf, DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, TRAY_DOT_INK, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, TRAY_DOT_INK, withAlpha } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 
@@ -127,10 +126,10 @@ function frameClock(h: Harness): {
   };
 }
 
-// ───────────────────────── Scenario 1 · Focus Dim 零图集扩张（P0-1 → WXG-T-1172）
+// ───────────────────────── Scenario 1 · Focus Dim 退役门（WXG-T-1176，取代 1172 乘暗判据）
 
-describe('S1 Focus Dim：fx.dim 乘暗（不透格底），⛔ 混色 hex 不再进 fx.base', () => {
-  it('dimMix>0 满档 ⇒ 非目标 blit 无 alpha 键、fx.dim/dimStop = FOCUS_DIM_MIX；目标色无 dim；base 恒为原始色板 hex 且跨斜坡帧不变', () => {
+describe('S1 Focus Dim 退役：选中/斜坡/reduceMotion 全帧零 dim、零图集扩张（WXG-T-1176）', () => {
+  it('选中满档 ⇒ 全部 blit 零 dim/dimStop/alpha；base 恒为原始色板 hex 且跨斜坡帧不变', () => {
     const h = harness('s1-dim', batchLevel());
     fillBoardExceptRow0Run(h);
     const slot = h.game.giveTrayBead(1);
@@ -159,40 +158,22 @@ describe('S1 Focus Dim：fx.dim 乘暗（不透格底），⛔ 混色 hex 不再
     }
     const keys = new Set(blits(model).map((c) => `${c.textureId}|${c.fx?.base ?? ''}`));
     expect(keys.size, '唯一键 ≤ 色数×2 + 槽底（⛔ 随 dim 增长）').toBeLessThanOrEqual(3 * 2 + 2);
-    // ③ 满档退让走 fx.dim：非目标 blit `dim = dimStop = FOCUS_DIM_MIX` 且**无 alpha 键**；
-    //    目标色 blit 无 dim、无 alpha。
-    const targetHex = beadColorOf(DEMO_BEAD_INKS, 1);
-    let dimmed = 0;
-    let targetFull = 0;
+    // ③ [WXG-T-1176] 退役门：满档帧**全部** blit 零 `dim`/`dimStop`/`alpha`
+    //    （旧乘暗实现每非目标格都带 dim ⇒ 本腿必红 = 变异自证）。
     for (const c of blits(model)) {
-      expect(c.alpha, '退让不再写 alpha（不透格底）').toBeUndefined();
-      if (c.fx?.base === targetHex) {
-        expect(c.fx.dim, '目标色不得乘暗').toBeUndefined();
-        expect(c.fx.dimStop).toBeUndefined();
-        targetFull++;
-      } else if (c.fx?.dim !== undefined) {
-        expect(c.fx.dim).toBeCloseTo(FOCUS_DIM_MIX, 9);
-        expect(c.fx.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
-        dimmed++;
-      }
+      expect(c.alpha, '退役后不得写 alpha').toBeUndefined();
+      expect(c.fx?.dim, 'Focus Dim 退役：满档帧不得带 dim').toBeUndefined();
+      expect(c.fx?.dimStop, 'Focus Dim 退役：满档帧不得带 dimStop').toBeUndefined();
     }
-    expect(dimmed, '非目标格必须走 fx.dim 乘暗').toBeGreaterThan(0);
-    expect(targetFull, '目标色在场且零乘暗').toBeGreaterThan(0);
-    // ④ 斜坡中段（≈60ms）：`0 < dim < FOCUS_DIM_MIX`，dimStop 恒满档。
-    let midDimmed = 0;
+    // ④ 斜坡中段（≈60ms）同样全帧零 dim（状态斜坡保留，仅消费断流）。
     for (const c of mid) {
-      expect(c.alpha).toBeUndefined();
-      if (c.fx?.dim !== undefined) {
-        expect(c.fx.dim as number).toBeGreaterThan(0);
-        expect(c.fx.dim as number).toBeLessThan(FOCUS_DIM_MIX);
-        expect(c.fx.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
-        midDimmed++;
-      }
+      expect(c.alpha, '退役后不得写 alpha').toBeUndefined();
+      expect(c.fx?.dim, 'Focus Dim 退役：斜坡中段不得带 dim').toBeUndefined();
+      expect(c.fx?.dimStop, 'Focus Dim 退役：斜坡中段不得带 dimStop').toBeUndefined();
     }
-    expect(midDimmed, '斜坡中段已在逐帧乘暗').toBeGreaterThan(0);
   });
 
-  it('reduceMotion ⇒ 首帧即满档 dim；无选中态 ⇒ 全帧无 dim 无 alpha（逐字节 = 旧默认帧）', () => {
+  it('reduceMotion ⇒ 首帧同样零 dim 零 alpha；无选中态 ⇒ 全帧无 dim 无 alpha（逐字节 = 旧默认帧）', () => {
     const h = harness('s1-reduce', batchLevel());
     fillBoardExceptRow0Run(h);
     (h.game as unknown as { _settings: { values: { reduceMotion: boolean } } })._settings.values.reduceMotion = true;
@@ -202,17 +183,12 @@ describe('S1 Focus Dim：fx.dim 乘暗（不透格底），⛔ 混色 hex 不再
       getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : kind === 'cell' ? 'tex:cell' : undefined),
       getTileMaskId: () => 'tex:tile',
     });
-    h.advance(FRAME); // 一帧即满档（⛔ 不吃 120ms 斜坡）
-    let dimmed = 0;
+    h.advance(FRAME); // 状态斜坡当帧满档保留（selection-anchor 恒绿），但视图零消费
     for (const c of blits(render(h.game.snapshot))) {
-      expect(c.alpha).toBeUndefined();
-      if (c.fx?.dim !== undefined) {
-        expect(c.fx.dim).toBeCloseTo(FOCUS_DIM_MIX, 9);
-        expect(c.fx.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
-        dimmed++;
-      }
+      expect(c.alpha, '退役后不得写 alpha').toBeUndefined();
+      expect(c.fx?.dim, 'Focus Dim 退役：reduceMotion 首帧不得带 dim').toBeUndefined();
+      expect(c.fx?.dimStop, 'Focus Dim 退役：reduceMotion 首帧不得带 dimStop').toBeUndefined();
     }
-    expect(dimmed, 'reduceMotion 首帧满档乘暗').toBeGreaterThan(0);
 
     // 无选中：全部 blit 既无 alpha 键也无 dim 键（金样默认帧口径）。
     const h2 = harness('s1-nodim', batchLevel());

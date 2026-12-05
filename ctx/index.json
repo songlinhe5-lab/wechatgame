@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "6b1a3dbaed73bf81bfcd9ba0cc931acb35d189a0a05c21972ef82d31fc8c98be",
+      "sha256": "ddda13e4ec11ae7efee5d8945406be5be72b9c32a068b882bb13b597e61cb077",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "549a93a75786e5df6dc2dd7c1bb29d36e9f8dbe7cc7ca11d08bc556893d0319e",
+      "sha256": "28435b9337dce76e7a382d2d321c4e140293e1c171a8bdd3107e893832fbce0b",
       "tier": "normal",
       "sections": [
         {
@@ -913,7 +913,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 41163 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 41319 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -1120,12 +1120,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 95 行 / 28210 tok",
+          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 97 行 / 28464 tok",
           "level": 2,
           "startLine": 116,
           "endLine": 119,
           "tokens": 47,
-          "summary": "§UX 规格变更记录与版本链（CHANG…=1+96 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外",
+          "summary": "§UX 规格变更记录与版本链（CHANG…=1+98 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外",
           "keywords": [
             "games",
             "beads",
@@ -43728,17 +43728,17 @@
     },
     {
       "path": "games/beads/design/ux/CHANGELOG-ux-spec.md",
-      "tokens": 28210,
-      "lines": 95,
-      "sha256": "9cd27a55d3a9a85c8d63662e548fb8ca8d1d43437010840ca8141bb8470c5eb8",
+      "tokens": 28464,
+      "lines": 97,
+      "sha256": "9fa1112c06068343a97cf93a4d963ce88e1978051ac84f0574b0f3c690763a50",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格变更记录与版本链（CHANGELOG · ux-spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 96,
-          "tokens": 28189,
+          "endLine": 98,
+          "tokens": 28443,
           "summary": "本件 = design/ux/ux-spec.md 的历史留档外移件（WXG-T-615 文档批 · 2026-11-1",
           "keywords": [
             "CHANGELOG",
@@ -43767,8 +43767,8 @@
           "anchor": "§变更记录（文末外移 · 逐字）",
           "level": 2,
           "startLine": 11,
-          "endLine": 96,
-          "tokens": 18758,
+          "endLine": 98,
+          "tokens": 19012,
           "summary": "变更记录 · v1.21（2026-10-07 · WXG-T-269-S6 · 子单 T-4）：§4 BOOT 两行回",
           "keywords": [
             "§4",
@@ -45328,9 +45328,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 41163,
+      "tokens": 41319,
       "lines": 528,
-      "sha256": "7505439d1fe0ffc6ce3736e1708cef33c125f30925e2949c27dbec35694f49b2",
+      "sha256": "e4b720ac04775f53cfb05b6875aac430522aad49fee71345d4ed6f9b858b15d2",
       "tier": "normal",
       "sections": [
         {
@@ -45338,8 +45338,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 529,
-          "tokens": 41154,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.59 · 任务号 WXG-T-1004（v1.59 = 失败",
+          "tokens": 41310,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.60 · 任务号 WXG-T-1176（v1.60 = Fo",
           "keywords": [
             "Spec",
             "beads",
@@ -45523,7 +45523,7 @@
           "level": 2,
           "startLine": 362,
           "endLine": 414,
-          "tokens": 8417,
+          "tokens": 8444,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",
@@ -126048,9 +126048,9 @@
     },
     {
       "path": "production/specs/beads-focus-dim-retire/checklist.md",
-      "tokens": 904,
+      "tokens": 1178,
       "lines": 42,
-      "sha256": "e249c8931d3b702f2718e85ed1b732581f57e8ac730a677e62690ef4aa865120",
+      "sha256": "03e241697f88fab99cebe6a4e00517b63ce919085dda9d47a06aa737f3d10af6",
       "tier": "normal",
       "sections": [
         {
@@ -126058,7 +126058,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 42,
-          "tokens": 886,
+          "tokens": 1160,
           "summary": "关联：production/specs/beads-focus-dim-retire/spec.md ｜ tasks.m",
           "keywords": [
             "Checklist",
@@ -126074,8 +126074,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 165,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "tokens": 211,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）——施工提交仅暂存",
           "keywords": [
             "§4",
             "spec",
@@ -126087,15 +126087,15 @@
           "level": 2,
           "startLine": 12,
           "endLine": 17,
-          "tokens": 119,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 136,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（sync 脚本永不触碰 .meta）",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "sync",
             "工程红线",
-            "与微信小游戏",
-            "性能"
+            "与微信小游戏"
           ]
         },
         {
@@ -126103,8 +126103,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 26,
-          "tokens": 186,
-          "summary": "[ ] 退役门覆盖 spec §6 全部场景：选中满档 / 斜坡中段 / reduceMotion / 默认帧 / 飞行",
+          "tokens": 227,
+          "summary": "[x] 退役门覆盖 spec §6 全部场景：选中满档 / 斜坡中段 / reduceMotion / 默认帧 / 飞行",
           "keywords": [
             "§6",
             "spec",
@@ -126118,8 +126118,8 @@
           "level": 2,
           "startLine": 27,
           "endLine": 31,
-          "tokens": 100,
-          "summary": "[ ] pnpm run framework:sync 已执行且 framework:sync:check 通过；重写面",
+          "tokens": 122,
+          "summary": "[x] pnpm run framework:sync 已执行且 framework:sync:check 通过；重写面",
           "keywords": [
             "pnpm",
             "run",
@@ -126150,7 +126150,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 42,
-          "tokens": 98,
+          "tokens": 247,
           "summary": "变异自证（T1 先红后绿，旧实现 = 变异体）：",
           "keywords": [
             "变异自证",
@@ -126400,7 +126400,7 @@
       "path": "production/specs/beads-focus-dim-retire/tasks.md",
       "tokens": 1906,
       "lines": 65,
-      "sha256": "1890652c9568407fd2a26fd7646ea663198e1f88e29ebdc60d505b5586535f52",
+      "sha256": "5a5c465d6e7c9b6527a76103f730a410d10c8d98574781473c2c59253c149c9c",
       "tier": "normal",
       "sections": [
         {
@@ -126441,7 +126441,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 1416,
-          "summary": "[ ] Task 1: 退役门先行（TDD 红证据 = 变异自证）",
+          "summary": "[x] Task 1: 退役门先行（TDD 红证据 = 变异自证）",
           "keywords": [
             "Tasks",
             "Task",

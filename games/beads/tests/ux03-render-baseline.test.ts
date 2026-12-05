@@ -23,7 +23,6 @@ import {
     FLIGHT_KIND_BOARD_TO_TRAY,
     FLIGHT_KIND_TRAY_TO_BOARD,
     FLIGHT_POOL_MAX,
-    FOCUS_DIM_MIX,
     TRAY_COLS,
     trayLayout,
 } from '../src/config/tuning.js';
@@ -231,8 +230,8 @@ function trayDotCount(cmds: readonly DrawCommand[]): number {
     }).length;
 }
 
-// ── S1 · Focus Dim Blit 调制零遮罩矩形膨胀（合成盘 + 真关）─────────────────
-describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + fx.dim 精确乘暗', () => {
+// ── S1 · Focus Dim 退役：零遮罩矩形 + 全帧零 dim（合成盘 + 真关，WXG-T-1176）──
+describe('UX03-S1 · 大盘 Focus Dim 退役：零遮罩矩形 + 选中帧全帧零 dim', () => {
     const cases = [
         { label: 'SYN-32x32', make: () => fullBoardHarness(32) },
         { label: 'SYN-48x48', make: () => fullBoardHarness(48) },
@@ -240,7 +239,7 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + fx.dim 精确乘暗', ()
         { label: 'L00029 真关', make: () => realHarness('L00029') },
     ];
     for (const spec of cases) {
-        it(`${spec.label}：C1 相对 C0 rect/blit 总数严格相等，非目标色 dim = FOCUS_DIM_MIX 且无 alpha，目标色未乘暗`, () => {
+        it(`${spec.label}：C1 相对 C0 rect/blit 总数严格相等，全部 blit 零 dim/dimStop/alpha`, () => {
             useTint();
             const h = spec.make();
             const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
@@ -251,16 +250,13 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + fx.dim 精确乘暗', ()
             // ① 零遮罩矩形膨胀、零 blit 总数漂移（Focus Dim 只走 fx.dim 乘暗，WXG-T-1172）。
             expect(countKind(c1, 'rect')).toBe(countKind(c0, 'rect'));
             expect(countKind(c1, 'blit')).toBe(countKind(c0, 'blit'));
-            // ② 乘暗条目存在且 `dim = dimStop = FOCUS_DIM_MIX`，⛔ 不再写 alpha。
-            const dimmed = blits(c1).filter((b) => b.fx?.dim !== undefined);
-            expect(dimmed.length).toBeGreaterThan(0);
-            for (const b of dimmed) {
-                expect(b.fx?.dim).toBeCloseTo(FOCUS_DIM_MIX, 9);
-                expect(b.fx?.dimStop).toBeCloseTo(FOCUS_DIM_MIX, 9);
-                expect('alpha' in b).toBe(false);
+            // ②③ [WXG-T-1176] 退役门：C1 **全部** blit 零 `dim`/`dimStop`/`alpha`
+            //    （旧乘暗实现每非目标格带 dim=0.26 ⇒ 本腿必红 = 变异自证）。
+            for (const b of blits(c1)) {
+                expect(b.fx?.dim, 'Focus Dim 退役：C1 不得带 dim').toBeUndefined();
+                expect(b.fx?.dimStop, 'Focus Dim 退役：C1 不得带 dimStop').toBeUndefined();
+                expect('alpha' in b, '退役后不得写 alpha').toBe(false);
             }
-            // ③ `[T-Fix-04.1]` 目标色反证：乘暗条目数 **严格小于** blit 总数 ⇒ 目标色确有未乘暗条目。
-            expect(dimmed.length).toBeLessThan(blits(c1).length);
             // ④ Focus Dim ⛔ 不派生新 hex：C1 的 fx.base 色集 ⊆ C0 的色集。
             const b0 = baseSet(c0);
             for (const hex of baseSet(c1)) expect(b0.has(hex), `Focus Dim 派生新 hex: ${hex}`).toBe(true);
@@ -272,7 +268,7 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + fx.dim 精确乘暗', ()
         });
     }
 
-    it('[WXG-T-1172] C3 退让 + 飞行满池：飞行珠 blit 保留 `flight` 标记且从不带 dim/alpha', () => {
+    it('[WXG-T-1176] C3 飞行满池：飞行珠 blit 保留 `flight` 标记且全帧零 dim/alpha', () => {
         useTint();
         const h = realHarness('L00016');
         const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
@@ -284,8 +280,8 @@ describe('UX03-S1 · 大盘 Focus Dim 零遮罩矩形 + fx.dim 精确乘暗', ()
             expect(b.fx?.dim, '飞行珠 dimMix 恒 0 ⇒ 不得带 dim').toBeUndefined();
             expect('alpha' in b).toBe(false);
         }
-        // 同帧盘面非目标珠仍在乘暗（退让与飞行不互斥）。
-        expect(c3.some((b) => b.fx?.flight !== 1 && b.fx?.dim !== undefined)).toBe(true);
+        // [WXG-T-1176] 退役门：同帧**全部** blit（含非飞行珠）零 dim——旧实现非目标珠带 dim ⇒ 必红。
+        expect(c3.every((b) => b.fx?.dim === undefined), 'Focus Dim 退役：C3 全帧不得带 dim').toBe(true);
     });
 });
 

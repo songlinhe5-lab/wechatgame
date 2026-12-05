@@ -41,7 +41,6 @@ import {
     FOCUS_BLOCK_RING_ALPHA_MAX,
     FOCUS_BLOCK_RING_ALPHA_MIN,
     FOCUS_BLOCK_RING_ALPHA_STATIC,
-    FOCUS_DIM_MIX,
     FOCUS_RING_ALPHA_MAX,
     FOCUS_RING_ALPHA_MIN,
     FOCUS_RING_ALPHA_STATIC,
@@ -970,11 +969,15 @@ function drawGrid(
      * 无锚 ⇒ `activeColorIdx = -1` ⇒ `dimMix = 0` 且两个环门全关 ⇒ **静态默认帧零图元漂移**
      *（封箱红线）。退让只走 tint `fx.dim` 乘暗（`WXG-T-1172`，合成结果 ×(1−dim)、形状 alpha 不动），
      *  ⛔ 不叠 `Graphics` 遮罩矩形（48×48 大盘 ~2000/帧）、⛔ 不混色进 `fx.base`（图集键数）。
+     * [WXG-T-1176] **Focus Dim 已退役**（用户裁定 A）：`dimMix` 源头恒 0，乘暗腿休眠；`dimOn`/`focusInk`
+     *  仍作呼吸环/挡路环门，选中强调交给环 + 抬起阴影，不再大面积明暗往返。
      */
     const activeColor = snap.activeColorIdx;
     const dimOn = activeColor > 0;
-    // D1（`reduceMotion`）⇒ 跳斜坡直接满档（与 lift 的 view 侧施法同口径）；否则吃 120ms 进格量。
-    const dimMix = dimOn ? FOCUS_DIM_MIX * (snap.reduceMotion ? 1 : snap.focusDimProgress) : 0;
+    // [WXG-T-1176] Focus Dim 退役（用户裁定 A）：抬起不再压暗邻珠，防大面积明暗闪烁；
+    // dim 基建休眠保留，恢复 = 还原本行旧表达式
+    // `dimOn ? FOCUS_DIM_MIX * (snap.reduceMotion ? 1 : snap.focusDimProgress) : 0`。
+    const dimMix = 0;
     // 同色呼吸环 / 挡路豆轻提示的墨与 α（主角色 `lit` 端点，循环外一次派生）。
     const focusInk = dimOn ? endpointOf(inks, activeColor).lit : '';
     const focusRingA = dimOn ? focusRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;

@@ -14,38 +14,38 @@
 
 ## Tasks
 
-- [ ] Task 1: 退役门先行（TDD 红证据 = 变异自证）
-  - [ ] SubTask 1.1: flow-audit S1 两例改判「全帧零 dim」
+- [x] Task 1: 退役门先行（TDD 红证据 = 变异自证）
+  - [x] SubTask 1.1: flow-audit S1 两例改判「全帧零 dim」
     - **目标文件**：`games/beads/tests/flow-audit-regressions.test.ts`
     - **具体改法**：S1 describe 标题改「Focus Dim 退役：选中/斜坡/reduceMotion 全帧零 dim、零图集扩张（WXG-T-1176）」。例 1：满档帧断言反转为**所有** blit `fx.dim`/`fx.dimStop`/`alpha` 均 `undefined`（删 `dimmed > 0` 与中段 `0 < dim < MIX` 腿，中段帧改断言同样零 dim）；保留 base 色集不随斜坡变化、唯一键 ≤ 3×2+2 两条。例 2：reduceMotion 首帧改断言零 dim（删 `dimmed > 0`）；「无选中 ⇒ 全帧无 dim 无 alpha」腿逐字保留。`FOCUS_DIM_MIX` import 若不再消费则移除。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-audit-regressions.test.ts` ⇒ **S1 必红**（旧实现仍在乘暗），红输出记入 checklist §6 作变异自证；其余场景须绿。
-  - [ ] SubTask 1.2: ux03 S1 断言反转
+  - [x] SubTask 1.2: ux03 S1 断言反转
     - **目标文件**：`games/beads/tests/ux03-render-baseline.test.ts`
     - **具体改法**：仅 S1 describe（≈L234–289）：②③ 改「C1 全部 blit 零 `dim`/`dimStop`/`alpha`」（删 `dimmed.length > 0` 与 `dimmed < 全部` 腿）；① rect/blit 总数零漂移、④ base 色集 ⊆ C0、⑤ C0 零 alpha/dim 三条保留。C3 飞行例：`flight` 标记断言保留，末腿 `c3.some(非飞行且带 dim)` 反转为 `c3.every(b => b.fx?.dim === undefined)`。标题同步改判。⛔ S4/S5/S6 逐字不动。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ux03-render-baseline.test.ts` ⇒ **S1 必红**、S4/S5/S6 须绿，红输出记入 checklist。
 
-- [ ] Task 2: 源头断流（转绿）
-  - [ ] SubTask 2.1: play-page dimMix 恒 0
+- [x] Task 2: 源头断流（转绿）
+  - [x] SubTask 2.1: play-page dimMix 恒 0
     - **目标文件**：`games/beads/src/view/play-page.ts`
     - **具体改法**：现 L977 `const dimMix = dimOn ? FOCUS_DIM_MIX * (snap.reduceMotion ? 1 : snap.focusDimProgress) : 0;` ⇒ `const dimMix = 0;`，注释「[WXG-T-1176] Focus Dim 退役（用户裁定 A）：抬起不再压暗邻珠，防大面积明暗闪烁；dim 基建休眠保留，恢复 = 还原本行旧表达式」。import 列表删 `FOCUS_DIM_MIX`（先 grep 确认本文件无其他消费点）。L967–972 桥注释补一句退役注记；`dimOn`/`focusInk`/三处 `dimMix` 赋值表达式/飞行 `dimMix = 0` 逐字不动。
     - **验证命令**：`pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/flow-audit-regressions.test.ts tests/ux03-render-baseline.test.ts tests/selection-anchor.test.ts tests/idle-hint.test.ts` ⇒ 全绿（selection-anchor/idle-hint 零改动恒绿 = 状态斜坡与环门未伤）。
-  - [ ] SubTask 2.2: motion.ts 退役注记
+  - [x] SubTask 2.2: motion.ts 退役注记
     - **目标文件**：`games/beads/src/config/tuning/motion.ts`
     - **具体改法**：仅 `FOCUS_DIM_MIX`（L605）上方注释追加「WXG-T-1176 起消费退役（play-page 恒 0），值保留作休眠基建真源」；`FOCUS_DIM_MS` 注释与两个值⛔不动。
     - **验证命令**：`pnpm run check:frozen-values && pnpm run typecheck`
 
-- [ ] Task 3: 文档对齐（先改文档口径，代码已在 Task 2 落地，此处为划线留痕）
-  - [ ] SubTask 3.1: ux-spec 措辞划线 + CHANGELOG 追加
+- [x] Task 3: 文档对齐（先改文档口径，代码已在 Task 2 落地，此处为划线留痕）
+  - [x] SubTask 3.1: ux-spec 措辞划线 + CHANGELOG 追加
     - **目标文件**：`games/beads/design/ux/ux-spec.md`、`games/beads/design/ux/CHANGELOG-ux-spec.md`
     - **具体改法**：ux-spec 过关演出条目（≈L398）「选区 / 状态环 / Focus Dim 于进相当帧清零」中 `Focus Dim` 按仓内惯例划线并注「[WXG-T-1176 退役：选中不再压暗，清零对象仅剩选区/状态环]」；头注版本号按现行惯例递增。CHANGELOG-ux-spec.md 按既有条目格式追加一条：用户裁定 A 原文、退役范围（仅消费断流，基建休眠）、Base Commit。⛔ 不改其他条目。
     - **验证命令**：`pnpm run check:links && pnpm run ctx:check`
 
-- [ ] Task 4: 镜像同步与全量自验
-  - [ ] SubTask 4.1: framework:sync 重写镜像
+- [x] Task 4: 镜像同步与全量自验
+  - [x] SubTask 4.1: framework:sync 重写镜像
     - **目标文件**：`games/beads/cocos/assets/scripts/game/view/play-page.ts`、`games/beads/cocos/assets/scripts/game/config/tuning/motion.ts`（仅 sync 产物）
     - **具体改法**：`pnpm run framework:sync`（⛔ 手改镜像）；确认重写面仅上述两件（breakout 侧应零变）。
     - **验证命令**：`pnpm run framework:sync:check`
-  - [ ] SubTask 4.2: 休眠基建恒绿 + 全量门禁
+  - [x] SubTask 4.2: 休眠基建恒绿 + 全量门禁
     - **目标文件**：无（只跑验证）
     - **具体改法**：确认 `blit-carrier-reuse.test.ts`、`canvas2d-renderer-tint.test.ts` 零改动恒绿；默认帧金样/封箱零漂移（若红 ⇒ 停下回报，⛔ 重抓）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/blit-carrier-reuse.test.ts && pnpm --filter @wxgame/framework exec vitest run tests/adapters/canvas2d-renderer-tint.test.ts && pnpm run verify`
