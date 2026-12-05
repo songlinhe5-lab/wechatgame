@@ -125153,17 +125153,17 @@
     },
     {
       "path": "production/specs/beads-focus-dim-multiply/checklist.md",
-      "tokens": 701,
-      "lines": 37,
-      "sha256": "b59515e1e2f28c9d41a0572337c8dc957b45a6b0cdd62d077561a8462cca3613",
+      "tokens": 1182,
+      "lines": 47,
+      "sha256": "3c6ad03fcdd587b95749f4c8b4dc46863eae6463629ec107bef2b78d71d3be32",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Focus Dim 改乘暗、不透格底",
           "level": 1,
           "startLine": 1,
-          "endLine": 38,
-          "tokens": 687,
+          "endLine": 48,
+          "tokens": 1168,
           "summary": "关联：production/specs/beads-focus-dim-multiply/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -125254,14 +125254,29 @@
           "anchor": "§6 盲审记录",
           "level": 2,
           "startLine": 35,
-          "endLine": 38,
-          "tokens": 19,
+          "endLine": 48,
+          "tokens": 500,
           "summary": "由 wxgame-handoff-review 填写。规划阶段留空。",
           "keywords": [
             "wxgame",
             "handoff",
             "review",
             "盲审记录"
+          ]
+        },
+        {
+          "anchor": "§第 1 轮（2026-12-05，Qoder，零信任独立盲审）",
+          "level": 3,
+          "startLine": 39,
+          "endLine": 48,
+          "tokens": 463,
+          "summary": "范围：b6fffd3c..b499ca51（规划 64b9d700 + 执行 b499ca51，24 文件）；门禁在 H",
+          "keywords": [
+            "Qoder",
+            "b6fffd3c",
+            "b499ca51",
+            "b9d700",
+            "零信任独立盲"
           ]
         }
       ]
@@ -125496,17 +125511,17 @@
     },
     {
       "path": "production/specs/beads-focus-dim-multiply/tasks.md",
-      "tokens": 1505,
-      "lines": 65,
-      "sha256": "d327f7d9b81f1f109d59e1d9f367bda9b50923b40da7e78e7d1b20bf4f4cca45",
+      "tokens": 2142,
+      "lines": 70,
+      "sha256": "eafcc06d4316961e8f1436dfbf6d25677e7121daff9b8961d0305f0f30a0a661",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: Focus Dim 改乘暗、不透格底",
           "level": 1,
           "startLine": 1,
-          "endLine": 66,
-          "tokens": 1492,
+          "endLine": 71,
+          "tokens": 2129,
           "summary": "关联 Spec：production/specs/beads-focus-dim-multiply/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -125562,8 +125577,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 58,
-          "endLine": 66,
-          "tokens": 95,
+          "endLine": 71,
+          "tokens": 731,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

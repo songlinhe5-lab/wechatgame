@@ -63,3 +63,8 @@
 >   - **目标文件**：`<file>`
 >   - **修改要求**：<具体修复要求>
 >   - **验证命令**：`<command>`
+
+- [ ] `T-Fix-01` **[P1]** `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts:705-724` — spec §6 场景 4「真机池位不串味」零机械覆盖：载体 dim 腿（白回位 / 等值短路 / UIOpacity 钉 255）既无行为测试也无静态门；本仓对该 host 文件的既定守卫手段是 `blit-carrier-reuse.test.ts` 静态门（WXG-T-1112/1122 先例），但该文件未列入 spec §4 白名单 ⇒ 规划端缺口（同 K-242 / 白名单断言波及面教训族）。逻辑本身逐行核验正确，本单只补守卫，不改业务代码。
+  - **目标文件**：`games/beads/tests/blit-carrier-reuse.test.ts`（仅追加静态门 describe，⛔ 改既有断言）；`production/specs/beads-focus-dim-multiply/spec.md`（§4 补列一行：`games/beads/tests/blit-carrier-reuse.test.ts`（T-Fix-01 授权，仅追加 WXG-T-1172 静态门），仿「执行期补列」先例注明日期与授权来源）
+  - **修改要求**：追加 `describe('WXG-T-1172 Focus Dim 乘暗腿（静态门）')`，按既有 readFileSync 风格钉死：① 池位档案 `_poolColor: Color[]` / `_poolTint: number[]` 存在，且 `new Color(255, 255, 255, 255)` 只出现在池位创建段（push 处），`accept` 段内 ⛔ `new Color(`；② `const dim = tintFxDimRead(cmd.fx);` 与等值短路 `if (this._poolTint[slot] !== want)`，变更分支内 `col.set(want, want, want, 255)` + `sp.color = col`；③ 无 dim ⇒ `want` 回 255（白回位，跨帧不串味）；④ opacity 三元 `dim !== undefined ? 255 : …cmd.alpha…`（⛔ dim 系数写入 UIOpacity）。断言须对「未来修法变异」必红：临时删白回位或把 dim 写进 opacity 分支，静态门至少 1 例红（变异自证后还原，⛔ 变异入提交）。⛔ 触碰工作树中 WXG-T-1174 并发脏文件（`games/beads/package.json`、`tests/{idle-hint,onboarding,flow-audit-regressions}.test.ts`、`production/specs/beads-idle-hint/spec.md` 等），不暂存、不回滚、不混入提交。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/blit-carrier-reuse.test.ts tests/flow-audit-regressions.test.ts tests/ux03-render-baseline.test.ts && pnpm run typecheck && pnpm run verify`

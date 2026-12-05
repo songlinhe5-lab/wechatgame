@@ -35,3 +35,13 @@
 ## 6. 盲审记录
 
 > 由 `wxgame-handoff-review` 填写。规划阶段留空。
+
+### 第 1 轮（2026-12-05，Qoder，零信任独立盲审）
+
+- **范围**：`b6fffd3c..b499ca51`（规划 `64b9d700` + 执行 `b499ca51`，24 文件）；门禁在 HEAD `54cb52fa` + 工作树实测（含 WXG-T-1174 并发脏文件，已单列隔离警示）。
+- **结论**：**FAIL（需返工）** —— P0×0 / P1×1 / P2×3。
+- **门禁**：定向 framework tint 14/14、beads flow-audit+ux03 49/49、ui-golden+bead-style-seal 25/25；`typecheck`/`check:arch`/`check:es5spread`/`check:frozen-values`/`framework:sync:check`/`check:links`/`check:tasks` 全绿；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
+- **P1-1**：spec §6 场景 4「真机池位不串味」零机械覆盖（载体 dim 腿无静态门，`blit-carrier-reuse.test.ts` 未入白名单）⇒ 已追加 `tasks.md` Review Fix Queue `T-Fix-01`。
+- **P2**：① spec.md 执行期自补白名单（镜像 motion.ts，已披露，待用户裁定追认）；② resolver dim 键模板串每 blit 构造两次（既有惯用法为 `const key` 一次）；③ `scaleStraightRgb` 对 NaN k 未显式钳位（生产路径经 dimStop 校验保证有限，防御性缺口）。均不阻断。
+- **白名单**：执行提交 20 文件，除 spec.md 自补列（P2-①）外 100% 落 §4；`.meta`/`.scene`/`package.json`/金样夹具零触碰；镜像经 `framework:sync:check` 实证非手改。
+- **并发隔离警示（K-045）**：工作树存在 WXG-T-1174 未提交批（`games/beads/package.json`、`tests/{idle-hint,onboarding,flow-audit-regressions}.test.ts`、`production/specs/beads-idle-hint/spec.md`、breakout `information.json` 及多件未跟踪 `.meta`），T-Fix 提交不得混入。
