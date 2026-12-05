@@ -27,7 +27,9 @@ import {
     trayLayout,
 } from '../src/config/tuning.js';
 import { hitExpandButton, hitGear, hitPowerupCard, hitTraySlot } from '../src/game/beads-game/hit-test.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, withAlpha } from '../src/view/palette.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
+import { TIMER_CALM_FRAC } from '../src/config/tuning.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -321,5 +323,44 @@ describe('UI-41 · PlayPage', () => {
         expect(rings(alert)[0]!.stroke).toBe(`${DOT_INK}1)`);
         // [WXG-T-1173]  calm 无点 ⇒ 强化腿 = 微光点 + 外环 + 面板告警描边恰三枚
         expect(alert.commands.length - calm.commands.length, '告警腿 = 点 + 外环 + 面板告警描边恰三枚').toBe(3);
+    });
+});
+
+/**
+ * `[WXG-T-1179]` 倒计时前半哑色（spec §6.3/6.4）：数字腿 = `UI_FONT.timer` 文字；
+ * 前半 `textDim` / 后半 `text` / 告急 `danger` 三档 + `timeTotal=0` 不 NaN；图标腿不动。
+ */
+describe('WXG-T-1179 · 倒计时前半哑色', () => {
+    type TextCmd = { kind: 'text'; text: string; font?: string; fill?: string; x: number; y: number };
+    const timerOf = (over: { remaining: number; timeTotal: number; urgent: boolean }): {
+        timer: TextCmd; blits: readonly unknown[]; cmds: readonly TextCmd[];
+    } => {
+        const h = harness();
+        const m = modelOf((b) => drawPlayPage(
+            b, { ...h.game.snapshot, ...over }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true,
+        ));
+        const cmds = m.commands as unknown as TextCmd[];
+        const timer = cmds.find((c) => c.kind === 'text' && c.font === UI_FONT.timer)!;
+        return { timer, blits: [], cmds };
+    };
+    it('开局 remaining=timeTotal ⇒ 数字 textDim；40% ⇒ text；≤10s 告急 ⇒ danger', () => {
+        expect(timerOf({ remaining: 120, timeTotal: 120, urgent: false }).timer.fill, '前半哑色').toBe(DEFAULT_PALETTE.textDim);
+        expect(timerOf({ remaining: 120 * TIMER_CALM_FRAC * 0.8, timeTotal: 120, urgent: false }).timer.fill, '后半恢复').toBe(DEFAULT_PALETTE.text);
+        expect(timerOf({ remaining: 8, timeTotal: 120, urgent: true }).timer.fill, '告急优先').toBe(DEFAULT_PALETTE.danger);
+    });
+    it('timeTotal=0 ⇒ 不 NaN、fill=text（calm guard 短路）', () => {
+        const t = timerOf({ remaining: 0, timeTotal: 0, urgent: false }).timer;
+        expect(t.fill).toBe(DEFAULT_PALETTE.text);
+        expect(Number.isFinite(t.x) && Number.isFinite(t.y), '坐标有限').toBe(true);
+    });
+    it('哑色只动数字：图标环仍 hintBlue（告急档 danger 不变）', () => {
+        const h = harness();
+        const m = modelOf((b) => drawPlayPage(
+            b, { ...h.game.snapshot, remaining: 120, timeTotal: 120, urgent: false }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true,
+        ));
+        const circles = m.commands.filter(
+            (c) => c.kind === 'circle' && (c as { stroke?: string }).stroke === withAlpha(DEFAULT_PALETTE.hintBlue, 1),
+        );
+        expect(circles.length, '时钟图标环在场且色不动').toBeGreaterThan(0);
     });
 });

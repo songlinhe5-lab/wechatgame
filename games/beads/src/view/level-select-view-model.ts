@@ -24,6 +24,8 @@ export interface LevelSelectCellViewModel {
     readonly levelIdx: number | undefined;
     readonly level: BeadsLevelRaw | undefined;
     readonly locked: boolean;
+    /** `[WXG-T-1179]` 难/超难角标文案（`MetaViewData.wallTierBadges` 逐槽投影）；其余档/缺省 = undefined。 */
+    readonly tierBadge: string | undefined;
     readonly stars: number;
     readonly current: boolean;
     readonly pressed: boolean;
@@ -64,7 +66,7 @@ export function createLevelSelectViewModel(): Mutable<LevelSelectViewModel> {
     for (let i = 0; i < 9; i += 1) {
         cells.push({
             slot: i, box: { x: 0, y: 0, w: 0, h: 0 }, levelIdx: undefined,
-            level: undefined, locked: true, stars: 0, current: false, pressed: false, pressDy: 0,
+            level: undefined, locked: true, tierBadge: undefined, stars: 0, current: false, pressed: false, pressDy: 0,
         });
     }
     return {
@@ -114,6 +116,8 @@ export function updateLevelSelectViewModel(
         c.level = levelIdx === undefined ? undefined : data.wallLevels[slot];
         // `[WXG-T-921]` 单一锁判据（门票腿已并入 shell 的 `_unlockedFrontier` ⇒ 无章首豁免）。
         c.locked = levelIdx === undefined || levelIdx + 1 > data.maxUnlockedLevel;
+        // `[WXG-T-1179]` 角标只读投影（optional 字段 ⇒ 旧字面量缺省 undefined，零 throw）。
+        c.tierBadge = data.wallTierBadges?.[slot];
         c.stars = levelIdx === undefined ? 0 : (data.starsByLevel[levelIdx] ?? 0);
         c.current = levelIdx !== undefined && levelIdx === data.currentLevelIndex;
         c.pressed = data.pressed === b;

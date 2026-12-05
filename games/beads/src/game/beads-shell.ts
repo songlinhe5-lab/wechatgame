@@ -40,6 +40,7 @@ import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES } from '@wxgame/framework
 import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index.js';
 import { ShellPerfProbe, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe.js';
 import {
+    DIFFICULTY_TIERS,
     FACET4_STYLE_ID,
     BEAD_SIZE_DEFAULT,
     STAR_MAX,
@@ -257,6 +258,11 @@ export class BeadsShell implements Game {
      * 视图侧⛔ 不得直读全局 `LEVELS`（宿主可下传自定义关表 ⇒ 陈列序对、画错图）。
      */
     private _wallLevels: readonly (BeadsLevelRaw | undefined)[] = [];
+    /**
+     * `[WXG-T-1179]` `slot → 难/超难角标文案` 缓存（与 {@link _wallSlots} 同批重建，⛔ 每帧
+     * `difficultyOf`）；tier≥2 ⇒ `DIFFICULTY_TIERS.LABELS[tier]`，否则 `undefined`（spec §3.1）。
+     */
+    private _wallTierBadges: readonly (string | undefined)[] = [];
     /** 缓存失效键：关表长度（`importLevel` 追加 ⇒ 计数变 ⇒ 重建）。 */
     private _wallSlotsForCount = -1;
     /** 同上，缓存失效键之二 = 当前大关页（切大关 ⇔ 换清单）。 */
@@ -327,6 +333,8 @@ export class BeadsShell implements Game {
         wallSlots: [] as readonly number[],
         // 槽位 → 关卡引用（T-2B 缩略聚合的 pattern 入口；与 wallSlots 同批缓存，每帧只读）。
         wallLevels: [] as readonly (BeadsLevelRaw | undefined)[],
+        // `[WXG-T-1179]` 槽位 → 难/超难角标（与 wallSlots 同批缓存，每帧只读）。
+        wallTierBadges: [] as readonly (string | undefined)[],
         // `[WXG-T-345]` S-4 只读告知件（由 `_refreshArcGate` 在非帧事件里写；⛔ 每帧算）。
         // 默认 = 首章口径（无阻断 ⇒ 章开、不建进度件）；⛔ 造 `0/0`。
         arcTicketOpen: true,
@@ -376,6 +384,9 @@ export class BeadsShell implements Game {
         detailChapterTitle: undefined as string | undefined,
         /** `[WXG-T-1135]` 详情双标签的难度文案（`difficultyOf().label`，色数口径）。 */
         detailTierLabel: undefined as string | undefined,
+        /** `[WXG-T-1179]` 详情橱窗说明行的精确色数/总豆数（`difficultyOf().c/.n`，同批投影）。 */
+        detailColorCount: undefined as number | undefined,
+        detailBeadCount: undefined as number | undefined,
         /** 三道具可用数（熨/筛/扫；shell 从免费额度三布尔派生，预分配 8 档常量表）。 */
         powerupStocks: POWERUP_STOCKS_TABLES[0] as readonly number[],
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
@@ -1168,9 +1179,11 @@ export class BeadsShell implements Game {
                 // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
                 this._viewData.detailChapterTitle = ARCS[this._phase.levelsArc]?.title;
                 // `[WXG-T-1135]` 双标签：难度只取 `difficultyOf().label`（色数口径），视图不自查关表。
-                this._viewData.detailTierLabel = this._viewData.detailLevel
-                    ? difficultyOf(this._viewData.detailLevel).label
-                    : undefined;
+                // `[WXG-T-1179]` 同一次 `difficultyOf` 结果顺带投影 `.c/.n` 给橱窗说明行（零重复计算）。
+                const diff = this._viewData.detailLevel ? difficultyOf(this._viewData.detailLevel) : undefined;
+                this._viewData.detailTierLabel = diff?.label;
+                this._viewData.detailColorCount = diff?.c;
+                this._viewData.detailBeadCount = diff?.n;
                 this._phase.openModal('level-detail');
                 this._emitOverlay(true);
                 return true;
@@ -1318,6 +1331,8 @@ export class BeadsShell implements Game {
         this._viewData.detailLevel = undefined;
         this._viewData.detailChapterTitle = undefined;
         this._viewData.detailTierLabel = undefined;
+        this._viewData.detailColorCount = undefined;
+        this._viewData.detailBeadCount = undefined;
     }
 
     /** `[ux v1.57]` 清装扮馆二次确认态。 */
@@ -1589,6 +1604,12 @@ export class BeadsShell implements Game {
         if (n !== this._wallSlotsForCount || arc !== this._wallSlotsForArc) {
             this._wallSlots = rebuildWallSlots(arc, n);
             this._wallLevels = rebuildWallLevels(this._wallBaseLevels, this._wallSlots);
+            // `[WXG-T-1179]` 角标表随墙序同批重建（仅本分支，⛔ 每帧）；tier≥2 才挂档名。
+            this._wallTierBadges = this._wallLevels.map(lv => {
+                if (!lv) return undefined;
+                const t = difficultyOf(lv).tier;
+                return t >= 2 ? DIFFICULTY_TIERS.LABELS[t] : undefined;
+            });
             this._wallSlotsForCount = n;
             this._wallSlotsForArc = arc;
             // S-4：换页 / 关表变长 ⇒ 门票与 n/N 同批重算（非每帧：只在重建分支）。
@@ -1930,6 +1951,8 @@ export class BeadsShell implements Game {
         v.wallSlots = this._wallSlotsFor();
         // 槽位 → 关卡引用（同一缓存批，T-2B 缩略聚合的只读入口）。
         v.wallLevels = this._wallLevelsFor();
+        // `[WXG-T-1179]` 槽位 → 难/超难角标（同一缓存批，按引用投影）。
+        v.wallTierBadges = this._wallTierBadges;
         // 走马灯 = **大关页**（EP13-S4，C-2 ③⑤；Q16 = 甲）：展品 = 该大关收尾关（boss）的
         // **珠面缩略**（`_arcBossLevel`，2026-11-20 用户令取消 boss 纹理展示），
         // 三态 = `ARCS[页].levelRefs` 归约（判据见 {@link _arcState}）。

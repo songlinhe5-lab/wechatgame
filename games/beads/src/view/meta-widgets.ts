@@ -162,6 +162,8 @@ function drawCellStars(
  */
 const LEVEL_BRAND_FX = nineSliceFx(14, 10);
 const LEVEL_CELL_FONT_SIZE = 24;
+/** `[WXG-T-1179]` 角标字号 = `UI_FONT.badge`（14px）的宽度换算读数（同 LEVEL_CELL_FONT_SIZE 判例，⛔ 视图裸数字另源）。 */
+const BADGE_FONT_SIZE = 14;
 
 export function drawLevelSelectCell(
     builder: RenderModelBuilder,
@@ -191,6 +193,20 @@ export function drawLevelSelectCell(
 
     if (!cell.locked && cell.levelIdx !== undefined && cell.level !== undefined) {
         drawCellStars(builder, cell, palette);
+    }
+    // `[WXG-T-1179]` 难/超难角标：图案槽**右上角**内挂（顶缘=槽顶，⛔ 不压编号牌顶带），
+    // 锁格 / 简单 / 中等 / 缺投影 ⇒ 零命令（spec §3.1/§6.2）。
+    if (!cell.locked && cell.tierBadge) {
+        const tb = a.tierBadge;
+        const ix = x + a.imageLeft;
+        const iy = y + (h - a.imageTopDown - a.imageH);
+        const bw = Array.from(cell.tierBadge).length * BADGE_FONT_SIZE + tb.padX * 2;
+        const bx = ix + a.imageW - bw;
+        const by = iy + a.imageH - tb.h;
+        builder.rect(bx, by, bw, tb.h, { fill: palette.text, radius: tb.r });
+        builder.text(bx + bw / 2, by + tb.h / 2, cell.tierBadge, {
+            fill: palette.woodText, font: UI_FONT.badge, align: 'center', baseline: 'middle',
+        });
     }
     if (debugGuides) {
         const a = LEVEL_SELECT_GEO.cellArt;

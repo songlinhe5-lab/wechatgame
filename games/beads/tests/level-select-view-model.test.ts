@@ -270,6 +270,71 @@ describe('选关页大背景位图层序', () => {
     });
 });
 
+/**
+ * `[WXG-T-1179]` 选关难/超难角标（spec §6.1/6.2）：仅 tier≥2 且解锁格恰一枚（rect+text）；
+ * 简单/中等、锁格、缺投影 ⇒ 零命令零 throw；几何 = 图案槽右上角（⛔ 不压编号牌顶带）。
+ */
+describe('WXG-T-1179 选关难/超难角标', () => {
+    const a = LEVEL_SELECT_GEO.cellArt;
+    const tb = a.tierBadge;
+    const badgePx = Number(UI_FONT.badge.match(/\d+/)![0]); // 字号真源 = UI_FONT.badge
+    const badgeTexts = (cmds: readonly DrawCommand[]) => cmds.filter(
+        (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.badge,
+    ) as readonly { kind: 'text'; x: number; y: number; text: string }[];
+    const pickBoxes = () => buttons.filter((b) => b.id === 'pick-level').map((b) => b.box);
+
+    it('难/超难格各恰 rect+text 一枚，几何 = 图案槽右上角；简单/中等零命令', () => {
+        const cmds = frame(() => true, {
+            wallTierBadges: ['难', undefined, '超难', undefined, undefined, undefined, undefined, undefined, '难'],
+        });
+        const texts = badgeTexts(cmds);
+        expect(texts.map((t) => t.text)).toEqual(['难', '超难', '难']);
+        const boxes = pickBoxes();
+        for (const [i, label] of [[0, '难'], [2, '超难'], [8, '难']] as [number, string][]) {
+            const box = boxes[i]!;
+            const bw = Array.from(label).length * badgePx + tb.padX * 2;
+            const bx = box.x + a.imageLeft + a.imageW - bw;
+            const by = box.y + (box.h - a.imageTopDown - a.imageH) + a.imageH - tb.h;
+            const rect = cmds.find(
+                (c) => c.kind === 'rect' && c.x === bx && c.y === by && c.w === bw && c.h === tb.h,
+            ) as { fill: string; radius?: number } | undefined;
+            expect(rect, `cell[${i}] 角标底 rect 恰一枚`).toBeTruthy();
+            expect(rect!.fill, '角标底 = palette.text').toBe(DEFAULT_PALETTE.text);
+            expect(rect!.radius, '圆角读 tierBadge.r').toBe(tb.r);
+            const txt = texts.find((t) => t.text === label && t.x === bx + bw / 2);
+            expect(txt, `cell[${i}] 角标文字居中于底`).toBeTruthy();
+            expect(txt!.y).toBe(by + tb.h / 2);
+        }
+        // 饰层段内（恒在珠面 Graphics 之上，T-1030 层序）
+        const segAt = cmds.findIndex((c) => c.kind === 'segment');
+        for (const t of texts) {
+            expect(cmds.indexOf(t), '角标在饰层段内').toBeGreaterThan(segAt);
+        }
+    });
+
+    it('锁格零角标（未解锁不剧透难度）', () => {
+        const allHard = Array.from({ length: 9 }, () => '难');
+        const cmds = frame(() => true, { wallTierBadges: allHard, maxUnlockedLevel: 1 });
+        expect(badgeTexts(cmds), '只剩当前格一枚').toHaveLength(1);
+    });
+
+    it('缺投影（旧测试字面量）⇒ 零角标命令、零 throw；VM 逐帧复用同批九格对象', () => {
+        expect(badgeTexts(frame(() => true)), 'wallTierBadges 缺省 ⇒ 零命令').toHaveLength(0);
+        const vm = createLevelSelectViewModel();
+        const cell0 = vm.cells[0];
+        updateLevelSelectViewModel(vm, { ...data(), wallTierBadges: ['难'] } as MetaViewData, buttons, DESIGN_H, 5);
+        expect(vm.cells[0]!.tierBadge).toBe('难');
+        updateLevelSelectViewModel(vm, data(), buttons, DESIGN_H, 5);
+        expect(vm.cells[0]).toBe(cell0);
+        expect(vm.cells[0]!.tierBadge, '缺投影回落 undefined').toBeUndefined();
+    });
+
+    it('几何预算：bh ≤ imageH、超难 bw ≤ imageW（⛔ 溢出图案槽）', () => {
+        expect(tb.h).toBeLessThanOrEqual(a.imageH);
+        expect(3 * badgePx + tb.padX * 2).toBeLessThanOrEqual(a.imageW);
+    });
+});
+
 describe('[2026-11-20 / T-1037] 选关格图案槽：横向居中、上下不压牌/星', () => {
     const a = LEVEL_SELECT_GEO.cellArt;
     const grid = LEVEL_SELECT_GEO.grid;

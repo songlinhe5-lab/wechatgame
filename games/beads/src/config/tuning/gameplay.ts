@@ -175,6 +175,11 @@ export function levelTimeFor(pairs: number): number {
 }
 /** Urgent threshold (s): timer switches to danger presentation. */
 export const TIMER_URGENT_T = 10;
+/**
+ * `[WXG-T-1179]` 倒计时前半哑色分界（表现层）：剩余 > total×本值 ⇒ 数字 `textDim`，
+ * 之后恢复 `text`；≤`TIMER_URGENT_T` 告急三通道不变。⛔ 不进 systems-index §3（同 DI 系数判例）。
+ */
+export const TIMER_CALM_FRAC = 0.5;
 /** Display refresh granularity (s); internal accumulation is per-dt. */
 export const TIMER_TICK = 1.0;
 /** Failure condition is *only* the countdown reaching zero (tray full never fails). */

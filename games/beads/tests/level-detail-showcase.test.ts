@@ -36,6 +36,16 @@ const panels = (cmds: readonly DrawCommand[]) => cmds.filter(
 
 afterEach(() => setMenuBitmapResolver(undefined));
 
+describe('[WXG-T-1179] 橱窗说明行缺省', () => {
+    it('detailColorCount / detailBeadCount 缺省 ⇒ 零说明行命令（旧字面量仍编译）', () => {
+        const cmds = frame(() => false);
+        expect(
+            cmds.filter((c) => c.kind === 'text' && /^\d+ 色 · \d+ 豆$/.test((c as { text?: string }).text ?? '')),
+            '任一字段缺省 ⇒ 不画',
+        ).toHaveLength(0);
+    });
+});
+
 describe('WXG-T-609 关卡详情橱窗面板', () => {
     it('位图就绪：恰一条 blit，几何 = Figma 192:42（469×638，帧内 @143,376）', () => {
         const blits = panels(frame((id) => id === LEVEL_DETAIL_TEXTURES.showcase || id === LEVEL_DETAIL_TEXTURES.plaque));

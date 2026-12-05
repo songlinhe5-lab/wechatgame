@@ -296,6 +296,24 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         ).toBe(false);
     });
 
+    it('`[WXG-T-1179]` 橱窗说明行「N 色 · M 豆」：恰一条于橱窗轴 / caption.yDown，净空 ≥15', () => {
+        const r = rig();
+        openLevels(r.shell);
+        openDetail(r.shell, 8);
+        for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
+
+        const cmds = frame(r.shell);
+        const caps = cmds.filter((c) => c.kind === 'text' && /^\d+ 色 · \d+ 豆$/.test(c.text ?? ''));
+        expect(caps, '说明行恰一条（shell 投影 c/n 齐）').toHaveLength(1);
+        const plate = levelDetailPlate();
+        const g = LEVEL_DETAIL_GEO;
+        expect(caps[0]!.x, '中心 = 橱窗轴').toBe(plate.x + (g.showcase.x + g.showcase.w / 2 - g.plate.x));
+        expect(caps[0]!.y, '中线 = caption.yDown 换算（同双标签口径）').toBe(plate.y + (g.plate.yDown + g.plate.h - g.caption.yDown));
+        // 几何净空（22px 字面半高 11）：距珠面底缘 805、星行顶 858 各 ≥15。
+        expect(g.caption.yDown - 11 - (g.thumb.yDown + g.thumb.h), '距图案底缘净空').toBeGreaterThanOrEqual(15);
+        expect(g.stars.yDown - (g.caption.yDown + 11), '距星行顶净空').toBeGreaterThanOrEqual(15);
+    });
+
     it('[WXG-T-1049] 道具件内缩到背景框米底区内 ⇒ 木框露出（⛔ 与背景件同尺寸被实底完全盖住）', () => {
         // 用户报「关卡详情的道具图标缺少背景框」：背景件 336²（木框内沿 60/336、米底 217/336=0.646）
         // 与道具件 160²（自带宽米色实底、不透明范围 0..152 ≈ 铺满）此前**同尺寸同位**绘制 ⇒

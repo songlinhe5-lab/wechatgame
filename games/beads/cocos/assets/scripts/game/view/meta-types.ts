@@ -112,6 +112,13 @@ export interface MetaViewData {
      */
     readonly wallLevels: readonly (BeadsLevelRaw | undefined)[];
     /**
+     * `[WXG-T-1179]` **槽位 → 难/超难角标文案**（与 {@link wallSlots} 同序同长）：
+     * tier≥2 ⇒ `DIFFICULTY_TIERS.LABELS[tier]`，否则 `undefined`。shell 随墙序**一次性缓存**重建
+     * （`beads-shell.ts::_wallSlotsFor`），每帧只读引用，⛔ 每帧 `difficultyOf`、⛔ 视图自查关表（L5）。
+     * optional ⇒ 旧测试字面量免补；缺省 ⇒ 零角标命令。
+     */
+    readonly wallTierBadges?: readonly (string | undefined)[];
+    /**
      * `[WXG-T-345]` **章入口闸门**只读布尔（S-4；`ux v1.10 §4.1（3-补）` 的「章锁态」）。
      * = 该章页门票成立 ∨ 既有推进位已越过章首（棘轮 I7）；首章无前置 ⇒ `true`。
      *
@@ -261,6 +268,12 @@ export interface MetaViewData {
      * shell 打开详情时投影，视图 ⛔ 自查关表（L5）。缺省 ⇒ 不画难度标签。
      */
     readonly detailTierLabel?: string;
+    /**
+     * `[WXG-T-1179]` 详情橱窗说明行「N 色 · M 豆」的精确色数/总豆数（`difficultyOf(level).c/.n`），
+     * shell 开详情时与 {@link detailTierLabel} 同批投影，视图 ⛔ 自查关表（L5）。任一缺省 ⇒ 不画说明行。
+     */
+    readonly detailColorCount?: number;
+    readonly detailBeadCount?: number;
     readonly detailLevelIndex?: number;
     readonly detailLevel?: BeadsLevelRaw;
     readonly powerupStocks?: readonly number[];

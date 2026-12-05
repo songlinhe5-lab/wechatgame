@@ -18,6 +18,7 @@ import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import { buildMetaModal, metaLayout, setMenuBitmapResolver, type MetaButton, type MetaViewData } from '../src/view/meta-view.js';
 import { LEVELS } from '../src/config/levels.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
 import {
     DESIGN_H, DESIGN_W, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES, WALL_COLS, WALL_CAPACITY, WALL_ROWS,
 } from '../src/config/tuning.js';
@@ -202,6 +203,22 @@ describe('EP13-FU-1 锁格合形（A2 / §7 锁形通道；`[WXG-T-611]` 图案�
         const blocks = cmds.filter((c) => inThumbRect(c, thumbBox(open)));
         expect(blocks.length).toBeGreaterThan(0);
         expect(blocks.some((c) => !isGrayHex('fill' in c ? c.fill : undefined))).toBe(true);
+    });
+
+    it('`[WXG-T-1179]` 锁格零角标（未解锁不剧透难度），解锁格仍挂', () => {
+        setMenuBitmapResolver(() => false);
+        const cs = cells();
+        const locked = cs[4]!;
+        const open = cs[0]!;
+        const cmds = frame(dataFor({
+            maxUnlockedLevel: 1,
+            wallTierBadges: Array.from({ length: WALL_CAPACITY }, () => '难'),
+        }));
+        const badgeIn = (b: MetaButton): boolean => cmds.some(
+            (c) => c.kind === 'text' && inCell(c, b) && (c as { font?: string }).font === UI_FONT.badge,
+        );
+        expect(badgeIn(locked), '锁格即使有投影也零角标命令').toBe(false);
+        expect(badgeIn(open), '解锁格角标照常').toBe(true);
     });
 
     it('锁格零事件：热区仍在（`pick-level` 槽位不变），闸门由 shell 承担（A4 前置）', () => {

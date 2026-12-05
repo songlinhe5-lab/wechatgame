@@ -286,6 +286,21 @@ describe('WXG-T-605 · 格内与转场', () => {
         expect(starAt, '星带文字在 hud 段内').toBeGreaterThan(hudAt);
     });
 
+    it('`[WXG-T-1179]` 难/超难角标在 \'hud\' 段内（恒在珠面 Graphics 之上）', () => {
+        const cmds = modalFrame(dataFor({ wallTierBadges: ['难', undefined, '超难'] }));
+        const hudAt = cmds.findIndex(
+            (c) => c.kind === 'segment' && (c as unknown as { segment?: string }).segment === 'hud',
+        );
+        const badges = cmds.filter(
+            (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.badge
+                && ((c as { text?: string }).text === '难' || (c as { text?: string }).text === '超难'),
+        );
+        expect(badges).toHaveLength(2);
+        for (const b of badges) {
+            expect(cmds.indexOf(b), '角标文字在 hud 段内（T-1030 层序）').toBeGreaterThan(hudAt);
+        }
+    });
+
     it('`[WXG-T-1037]` Debug 开 ⇒ 每格画珠面**绘制区域**框（同源同几何），关 ⇒ 一帧零框', () => {
         const on = modalFrame(dataFor({ debugGuides: true }));
         const off = modalFrame(dataFor());

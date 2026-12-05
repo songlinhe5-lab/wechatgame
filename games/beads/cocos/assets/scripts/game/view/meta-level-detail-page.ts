@@ -38,6 +38,8 @@ const STARS_DY = dyBottom(GEO.stars.yDown, GEO.stars.h); // 292
 const TIME_DY = dyCenter(GEO.time.cyDown); // 300
 /** `[WXG-T-1135]` 难度标签与时限同一行（GEO.difficulty.cyDown = 889 ⇒ 同为 300）。 */
 const DIFF_DY = dyCenter(GEO.difficulty.cyDown);
+/** `[WXG-T-1179]` 橱窗说明行中线（GEO.caption.yDown = 831，珠面底缘 805 与星行顶 858 之间）。 */
+const CAPTION_DY = dyCenter(GEO.caption.yDown);
 const ITEMS_DY = dyBottom(GEO.items.yDown, GEO.items.size); // 214
 const START_DY = dyBottom(GEO.start.yDown, GEO.start.h); // 29
 const CLOSE_DY = dyCenter(GEO.close.cyDown); // 1006（y_up 中心 1130）
@@ -181,6 +183,17 @@ export function drawLevelDetailPage(
         align: 'left',
         baseline: 'middle',
     });
+
+    // `[WXG-T-1179]` 橱窗说明行「N 色 · M 豆」：两字段齐才画（shell 投影，⛔ 视图自查关表）；
+    // 中心 = 橱窗轴（377.5），⛔ 不读 largeText（同 §13 双标签判例）。
+    if (data.detailColorCount !== undefined && data.detailBeadCount !== undefined) {
+        builder.text(
+            plate.x + (GEO.showcase.x + GEO.showcase.w / 2 - GEO.plate.x),
+            plate.y + CAPTION_DY,
+            `${data.detailColorCount} 色 · ${data.detailBeadCount} 豆`,
+            { fill: palette.plateTitleInk, font: UI_FONT.cell, align: 'center', baseline: 'middle' },
+        );
+    }
 
     // 道具行：三枚 84×84（框图含木框 + 米底 + 本体）；可用数角标贴右上角、24×24 r8。
     const stocks = data.powerupStocks ?? POWERUP_STOCKS_DEFAULT;

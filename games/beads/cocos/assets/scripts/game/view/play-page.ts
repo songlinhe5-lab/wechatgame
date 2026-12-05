@@ -102,6 +102,7 @@ import {
     IRON_STEAM_RISE_PX,
     IRON_STEAM_R_PX,
     SWEEP_WIDTHS,
+    TIMER_CALM_FRAC,
     TILE_BLEED,
     WRONG_FADE_IN_MS,
     WRONG_FADE_OUT_MS,
@@ -543,7 +544,10 @@ function drawHud(
     // GAP-10 倒计时告急三通道（§3.8「图标+颜色+脉冲」）：色由 accent_blue→danger，
     // 补 α 脉冲；F7① 后时钟图标住胶囊内（环/针 accent_blue 3px，Ø36）。
     const a = snap.urgent ? dangerAlpha(snap.pulseClock, snap.reduceMotion) : 1;
-    const timerColor = snap.urgent ? palette.danger : palette.text;
+    // `[WXG-T-1179]` 前半哑色：剩余 > total×TIMER_CALM_FRAC ⇒ 数字 `textDim`，后半恢复 `text`；
+    // timeTotal=0 guard 短路（⛔ NaN 比较）；告急档优先级不变，图标/脉冲/几何逐字不动。
+    const calm = snap.timeTotal > 0 && snap.remaining > snap.timeTotal * TIMER_CALM_FRAC;
+    const timerColor = snap.urgent ? palette.danger : (calm ? palette.textDim : palette.text);
     const iconColor = snap.urgent ? palette.danger : palette.hintBlue;
     const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 48;
     const iconStroke = withAlpha(iconColor, a);
