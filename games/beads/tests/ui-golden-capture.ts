@@ -24,6 +24,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
     UI_GOLDEN_CLOCK,
+    UI_GOLDEN_LEVEL_DESC,
     UI_GOLDEN_PIXEL_RATIO,
     UI_GOLDEN_SEED,
     UI_GOLDEN_STEP,
@@ -85,7 +86,7 @@ const fixture = {
         seed: UI_GOLDEN_SEED,
         clock: UI_GOLDEN_CLOCK,
         step: UI_GOLDEN_STEP,
-        level: 'simpleTestLevel() 6×5（fail 场景 time=30，冲刺场景 sprintTime=90）',
+        level: UI_GOLDEN_LEVEL_DESC,
         menuSeed: { staminaCur: 8, maxUnlockedLevel: 9 },
         stepPolicy: 'shell.update(1/60) 固定步长；菜单态不推进对局',
     },

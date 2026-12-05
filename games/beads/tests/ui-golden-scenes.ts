@@ -44,6 +44,15 @@ export const UI_GOLDEN_CLOCK = 1_700_000_000_000;
 export const UI_GOLDEN_SEED = 'beads-ui-golden';
 export const UI_GOLDEN_PIXEL_RATIO = 2;
 
+/**
+ * 夹具自述字段（写进 `fixture.level`）：逐 rig 的实际关卡入参。
+ * ⚠ 改任一 rig 的 `simpleTestLevel(...)` / `sprintTime` 入参须同批改这里——
+ * 本串不进 sha，漂移不会被对拍咬红，只会在追溯时骗人（WXG-T-1145 P2-1：
+ * clear 已钉 91 而此串仍写默认关号，陈旧了一整批）。
+ */
+export const UI_GOLDEN_LEVEL_DESC =
+    'simpleTestLevel() 6×5（默认 id=90 / time=300；clear 钉 id=91 ⇒ 永不为章末 Boss 档；fail 场景 time=30，冲刺场景 sprintTime=90）';
+
 const META_KEY = 'wxgame.beads.ui-golden.meta';
 const SAVE_KEY = 'wxgame.beads.ui-golden.save';
 
