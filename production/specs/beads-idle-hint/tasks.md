@@ -78,11 +78,14 @@
 >   - **修改要求**：<具体修复要求>
 >   - **验证命令**：`<command>`
 
-- [ ] `T-Fix-01` **[P1]** `games/beads/src/view/play-page.ts:1140` — 蓝环让位条件是死代码：spec §3.5 要求「空格若会画同色呼吸环（已选中且 `cell.colorIdx === activeColor`）⇒ 跳过 hint 蓝环」，实现却写成 `!(idleLatched && dimOn && cell.colorIdx === activeColor)`。选中必清闲置锁存（`_stepIdleHint` / `_settleIdleTap`）⇒ `idleLatched && dimOn` 永不同真 ⇒ 跳过分支永不生效。盲审取证（临时 vitest，已删）：选中色 2 锚 + 2C 直填闪烁帧，色 2 呼吸空格上实测仍叠 1 枚 `hintBlue` 环（spec §6 场景 7 要求 0）。
+- [x] `T-Fix-01` **[P1]** `games/beads/src/view/play-page.ts:1140` — 蓝环让位条件是死代码：spec §3.5 要求「空格若会画同色呼吸环（已选中且 `cell.colorIdx === activeColor`）⇒ 跳过 hint 蓝环」，实现却写成 `!(idleLatched && dimOn && cell.colorIdx === activeColor)`。选中必清闲置锁存（`_stepIdleHint` / `_settleIdleTap`）⇒ `idleLatched && dimOn` 永不同真 ⇒ 跳过分支永不生效。盲审取证（临时 vitest，已删）：选中色 2 锚 + 2C 直填闪烁帧，色 2 呼吸空格上实测仍叠 1 枚 `hintBlue` 环（spec §6 场景 7 要求 0）。
   - **目标文件**：`games/beads/src/view/play-page.ts`
   - **修改要求**：把该条件中的 `idleLatched &&` 删掉，改为 `!(dimOn && cell.colorIdx === activeColor)`（同步改注释）。⛔ 不得动有珠格引导环、满槽色拒蓝环与 `idleBoard` 静止环腿。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts tests/play-page.test.ts tests/feedback-vfx.test.ts tests/onboarding.test.ts tests/ux03-render-baseline.test.ts tests/flow-audit-regressions.test.ts tests/ui-golden.test.ts`
-- [ ] `T-Fix-02` **[P1]** `games/beads/tests/idle-hint.test.ts` — spec §6 场景「旧提示收掉，直填行为还在」的 THEN「同色呼吸环在的空格上不再叠蓝环」无任何测试断言（T-Fix-01 漏网的直接原因）。
+  - **执行结果（2026-12-05 施工端）**：条件已改为 `!(dimOn && cell.colorIdx === activeColor)`，注释同步写明「门只取呼吸环成立条件，叠 `idleLatched` 即死代码」。有珠格引导环（`play-page.ts` 约 1441 行）、满槽色拒蓝环、`idleBoard` 静止环腿均零改动。验证命令 7 文件 146 例全绿；beads 全量 suite 161 文件 2253 例全绿（零回归）。
+  - **连带修（白名单内 `tests/onboarding.test.ts`，需盲审确认）**：本修复暴露该文件 §6-7 夹具的两个既存缺陷——① `f0/f1/f2a/f2b` 都取自 `h.game.snapshot`（同一复用对象），四「步」渲染实为末态，故「step0 呼吸环 +1」一直靠死代码侥幸通过 ⇒ 已改为逐步浅拷 `{ ...snapshot }`；② 修好后 step2b（引导目标 = 已选中锚同色的空格）按 §3.5 必须让位 ⇒ 净增 0。步间期望已写成 `HINT_RING_DELTA = {step0:1, step1:1, step2a:1, step2b:0}` 常量表（有牙：多画/少画都会红）。**提请规划端注意 §3.5 第 3 条「首关三步仍可画原来的呼吸蓝环」与第 4 条「同色呼吸格跳过蓝环」在 Step 2b 相交**，本次按第 4 条（更具体、且 §3.5 第 5 条 directFill let 证）定性为让位。
+- [x] `T-Fix-02` **[P1]** `games/beads/tests/idle-hint.test.ts` — spec §6 场景「旧提示收掉，直填行为还在」的 THEN「同色呼吸环在的空格上不再叠蓝环」无任何测试断言（T-Fix-01 漏网的直接原因）。
   - **目标文件**：`games/beads/tests/idle-hint.test.ts`
   - **修改要求**：新增用例：造错位锚（色 c）+ 同色空洞，`selectBoardBead` 后 2C 同锚再点触发直填闪烁（`hintRow/hintCol` 指向该空洞、`activeColorIdx = c`、`idleHintCount = 0`）；断言渲染帧中 `stroke === palette.hintBlue` 的 rect 环数为 0，且该格同色呼吸环（`endpointOf(inks, c).lit`）仍在。先跑红（证 T-Fix-01 病灶）再随 T-Fix-01 转绿；⛔ 禁止删例充绿。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts && pnpm run verify`
+  - **执行结果（2026-12-05 施工端）**：新增例「T-Fix-02 直填闪烁帧：同色呼吸空格上不再叠引导蓝环」——用 `tapDesign` 同格两下（走真实 5a→2C 路由，不用低层 `selectBoardBead` ⇒ 能同时验证 `_settleIdleTap` 副作用）；前置钉住 `boardSelected=(0,0)`、`activeColorIdx=2`、`hintRow/Col=(0,1)`、`idleHintCount=0`；断言按**格心**定位（不只按 stroke 全帧计数，免得别处蓝环掩盖本处病灶）：该格 `hintBlue` rect = 0、`endpointOf(inks,2).lit` 呼吸环 = 1。**先跑红已取证**：修复前该格实测 1 枚蓝环（`expected 1 to be 0`），与盲审结论一致；修复后转绿。未删任何既有例（文件 23 例 → 24 例）。

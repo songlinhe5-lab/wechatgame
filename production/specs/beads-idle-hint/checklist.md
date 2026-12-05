@@ -24,6 +24,13 @@
 - [x] 定向 vitest 全绿（10 文件 236 例）
 - [x] `pnpm run verify` 通过（25/26；唯一 FAIL = `selftest:fast` 内的 `ctx:check` C 项 `memory/INDEX.md` 与 `ctx/index.json` 不同源，自 HEAD 规划提交 `9b0ce7ec` 即存在，非本单引入；`framework:sync:check` 首跑红、复跑与单跑均绿）
 
+## 3b. 盲审返工（T-Fix-01 / T-Fix-02，2026-12-05）
+- [x] T-Fix-02 先跑红取证：新增例在修复前实测「该格 `hintBlue` rect = 1」（`expected 1 to be 0`），未删例充绿
+- [x] T-Fix-01 让位条件去死代码（`idleLatched &&` 已删），有珠格引导环 / 满槽色拒蓝环 / `idleBoard` 静止环腿零改动
+- [x] 连带修 `tests/onboarding.test.ts`（白名单内）：快照浅拷修 aliasing；步间期望写成 `HINT_RING_DELTA` 常量表
+- [x] 定向 7 文件 146 例全绿；beads 全量 suite 161 文件 2253 例全绿（零回归）；`ui-golden.test.ts` 13 例仍未重抓即绿
+- [x] `pnpm run verify` = 25/26：本轮 `selftest:fast`（含 `ctx:check`）已绿，唯一 FAIL = `framework:sync:check`（`play-page.ts` 镜像未同步），跑 `framework:sync` 后单跑 OK，镜件随 `chore(beads)` 入库
+
 ## 4. 视觉 / 金样本 / 框架镜像（如涉及）
 - [x] 未改 framework（本单零 `packages/framework/**` 改动）；镜像同步属白名单缺口，已回报并由用户裁定补 `chore(beads)` 提交 `df0fc62b`（`framework:sync` 在 verify 的 harness 步骤里自动跑过）
 - [x] 时钟为 0 的未选中默认帧没有闲置环

@@ -125578,17 +125578,17 @@
     },
     {
       "path": "production/specs/beads-idle-hint/checklist.md",
-      "tokens": 804,
-      "lines": 35,
-      "sha256": "cb14540e9a28b7313ed956c3fb5e2d58751c7f35e4239a926b39953d891007e3",
+      "tokens": 1054,
+      "lines": 42,
+      "sha256": "8ad5c2ad15da89b06d658394012566ebb29ec10cbb6e6a171f82969a8f113688",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 闲置选珠提示",
           "level": 1,
           "startLine": 1,
-          "endLine": 36,
-          "tokens": 794,
+          "endLine": 43,
+          "tokens": 1045,
           "summary": "关联：production/specs/beads-idle-hint/spec.md ｜ tasks.md ｜ Tas",
           "keywords": [
             "Checklist",
@@ -125645,10 +125645,25 @@
           ]
         },
         {
-          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "anchor": "§3b. 盲审返工（T-Fix-01 / T-Fix-02，2026-12-05）",
           "level": 2,
           "startLine": 27,
-          "endLine": 31,
+          "endLine": 33,
+          "tokens": 234,
+          "summary": "[x] T-Fix-02 先跑红取证：新增例在修复前实测「该格 hintBlue rect = 1」（expected ",
+          "keywords": [
+            "Fix",
+            "hintBlue",
+            "rect",
+            "expected",
+            "盲审返工"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 38,
           "tokens": 139,
           "summary": "[x] 未改 framework（本单零 packages/framework/ 改动）；镜像同步属白名单缺口，已回报并",
           "keywords": [
@@ -125663,8 +125678,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 32,
-          "endLine": 36,
+          "startLine": 39,
+          "endLine": 43,
           "tokens": 77,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -126021,17 +126036,17 @@
     },
     {
       "path": "production/specs/beads-idle-hint/tasks.md",
-      "tokens": 3204,
-      "lines": 88,
-      "sha256": "bff5394ed745b414611eafaa6090d1fdd1900197d5ebfc563304750be2db231e",
+      "tokens": 3809,
+      "lines": 91,
+      "sha256": "f79e74051caf7488b6082d8620258bf3125e6e09ec6cd2e883d89ea6e995861b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 闲置选珠提示",
           "level": 1,
           "startLine": 1,
-          "endLine": 89,
-          "tokens": 3196,
+          "endLine": 92,
+          "tokens": 3801,
           "summary": "关联 Spec：production/specs/beads-idle-hint/spec.md ｜ Task ID：W",
           "keywords": [
             "Tasks",
@@ -126087,8 +126102,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 72,
-          "endLine": 89,
-          "tokens": 677,
+          "endLine": 92,
+          "tokens": 1282,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

@@ -461,29 +461,39 @@ describe('WXG-T-1153 §6-7：0 文字气泡 + 三步挂点增量 [WXG-T-1173] �
   function stepFrames() {
     const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1153-s7' });
     h.advance(1 / 60);
-    const f0 = h.game.snapshot;
+    // ⚠ 快照是复用对象（`get snapshot()` 恒返回同一实例）⇒ 每步浅拷一份标量，
+    // 否则四个「步」渲染的都是末态（T-Fix-01 暴露的本夹具缺陷）。
+    const f0 = { ...h.game.snapshot };
     expect(f0.onboardingStep).toBe(0);
     expect(h.game.selectBoardBead(f0.hintRow, f0.hintCol)).toBe(true);
-    const f1 = h.game.snapshot;
+    const f1 = { ...h.game.snapshot };
     expect(f1.onboardingStep).toBe(1);
     const gp = traySlotPoint(h.game, f1.guideSlot);
     h.game.tapDesign(gp.x, gp.y); // 取回走 4b（tapDesign 返回值仅「相位/消费」语义 ⇒ 断言看状态）
-    const f2a = h.game.snapshot;
+    const f2a = { ...h.game.snapshot };
     expect(f2a.onboardingStep).toBe(2);
     expect(cellAt(f2a, f2a.hintRow, f2a.hintCol).state).toBe('filled');
     expect(h.game.selectBoardBead(f2a.hintRow, f2a.hintCol)).toBe(true);
-    const f2b = h.game.snapshot;
+    const f2b = { ...h.game.snapshot };
     expect(cellAt(f2b, f2b.hintRow, f2b.hintCol).state).toBe('empty');
     return { f0, f1, f2a, f2b };
   }
 
-  it('Step 0/1/2a/2b：text 命令数严格相等；呼吸蓝环 +1、[WXG-T-1173] 示意环恒 +0', () => {
+  /**
+   * `[WXG-T-1173 · spec §3.5]` 各步期望的 `hint` 蓝环净增：目标格为**已选中锚同色的空格**
+   * （会画呼吸环）⇒ 让位不叠第二层（0）；其余（含**有珠格**上的引导环）照旧 +1。
+   */
+  const HINT_RING_DELTA: Record<'step0' | 'step1' | 'step2a' | 'step2b', number> = {
+    step0: 1, step1: 1, step2a: 1, step2b: 0,
+  };
+
+  it('Step 0/1/2a/2b：text 命令数严格相等；呼吸蓝环按 §3.5 让位、[WXG-T-1173] 示意环恒 +0', () => {
     const { f0, f1, f2a, f2b } = stepFrames();
     for (const [name, frame] of [['step0', f0], ['step1', f1], ['step2a', f2a], ['step2b', f2b]] as const) {
       const on = renderSnap(frame);
       const off = renderSnap(offFrame(frame));
       expect(textCmds(on).length, `${name} 零新增文字`).toBe(textCmds(off).length);
-      expect(ringRects(on).length - ringRects(off).length, `${name} 呼吸环 +1`).toBe(1);
+      expect(ringRects(on).length - ringRects(off).length, `${name} 呼吸蓝环净增`).toBe(HINT_RING_DELTA[name]);
       // [WXG-T-1173 · spec §3.5] 外扩脉冲示意环已删：引导帧相对关闭帧**零新增圆**
       //（基线里另有 HUD 时钟图标圆两帧共用 ⇒ 用差值而非绝对值）。
       expect(rippleCircles(on).length, `${name} ⛔ 不再有外扩示意环（净增 0）`).toBe(rippleCircles(off).length);
@@ -502,11 +512,11 @@ describe('WXG-T-1153 §6-7：0 文字气泡 + 三步挂点增量 [WXG-T-1173] �
           `引导帧零外扩圆净增（reduce=${reduce}）`).toBe(baselineAt(clock, reduce));
       }
     }
-    // 首关蓝环仍在（step 0 目标 = 盘面错位珠，呼吸 `rect` 环 +1）。
+    // 首关蓝环仍在（step 0 目标 = 盘面错位珠，无选中 ⇒ 呼吸 `rect` 环 +1）。
     expect(
       ringRects(renderSnap(f0)).length - ringRects(renderSnap(offFrame(f0))).length,
       '呼吸蓝环仍在（+1）',
-    ).toBe(1);
+    ).toBe(HINT_RING_DELTA.step0);
   });
 
   it('非引导帧零新增图元：退场帧与关闭引导同构帧逐字节一致', () => {

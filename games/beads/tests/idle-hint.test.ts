@@ -26,7 +26,7 @@ import {
   type BoardCamera,
   type GridLayout,
 } from '../src/config/tuning.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
@@ -450,6 +450,36 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     g._onboardDone = true;
     h.advance(0.5);
     expect(h.game.snapshot.idleHintCount).toBeGreaterThan(0);
+  });
+
+  it('T-Fix-02 直填闪烁帧：同色呼吸空格上不再叠引导蓝环（spec §6 场景 7）', () => {
+    const h = gameHarness('idle-direct-fill');
+    h.game.grid.fill(0, 0, 2); // 错位锚（色 2）；(0,1) 底色 2 ⇒ 最近同色空格
+    const p = boardPoint(h.game.snapshot, 0, 0);
+    h.game.tapDesign(p.x, p.y); // 5a 抬起锚
+    h.advance(1 / 60);
+    h.game.tapDesign(p.x, p.y); // 2C 同锚再点 ⇒ 直填闪烁（900ms）
+    h.advance(1 / 60);
+    const snap = h.game.snapshot;
+    // 前置现场：锚存活、闪烁指到同色空格、闲置锁存已被选中清掉。
+    expect([snap.boardSelectedRow, snap.boardSelectedCol]).toEqual([0, 0]);
+    expect(snap.activeColorIdx).toBe(2);
+    expect([snap.hintRow, snap.hintCol]).toEqual([0, 1]);
+    expect(snap.idleHintCount).toBe(0);
+
+    const model = render(h);
+    const target = boardPoint(snap, 0, 1);
+    const ringsAt = (stroke: string): number =>
+      model.commands.filter(
+        (c) => c.kind === 'rect'
+          && c.stroke === stroke
+          && Math.abs(c.x + c.w / 2 - target.x) < 0.5
+          && Math.abs(c.y + c.h / 2 - target.y) < 0.5,
+      ).length;
+    // ⛔ 呼吸环已在的空格不得再叠第二层 `hint` 蓝环（病灶：让位条件错门 `idleLatched`）。
+    expect(ringsAt(DEFAULT_PALETTE.hintBlue), '同色呼吸格上的引导蓝环应为 0').toBe(0);
+    // 同色呼吸环仍在（只是不叠加）。
+    expect(ringsAt(endpointOf(DEMO_BEAD_INKS, 2).lit), '该格同色呼吸环必须还在').toBe(1);
   });
 
   it('S7 未选中且时钟为 0 的默认帧：三字段全 -1、零静止环', () => {
