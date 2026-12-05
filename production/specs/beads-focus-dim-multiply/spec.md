@@ -84,6 +84,7 @@ alpha    = shape
 - `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`
 - `games/beads/tests/flow-audit-regressions.test.ts`（只改 S1 Focus Dim 的断言与标题）
 - `games/beads/tests/ux03-render-baseline.test.ts`（只改 S1 的 alpha 断言与标题；S5「默认帧无 alpha」保留并加上无 `dim`）
+- `games/beads/tests/blit-carrier-reuse.test.ts`（T-Fix-01 授权，仅追加 WXG-T-1172 静态门 describe，⛔ 改既有断言；盲审 2026-12-05 补列）
 - `games/beads/cocos/assets/scripts/framework/**` 与 `games/breakout/cocos/assets/scripts/framework/**` 中由 `pnpm run framework:sync` 重写的镜像（禁止手改）
 - `games/beads/cocos/assets/scripts/game/view/bead-render.ts` 与 `play-page.ts`（仅 `framework:sync` 产物）
 - `games/beads/cocos/assets/scripts/game/config/tuning/motion.ts`（仅 `framework:sync` 产物，执行期补列 2026-12-05：本单改了 `FOCUS_DIM_MIX` 注释，sync 必然重写该镜像）

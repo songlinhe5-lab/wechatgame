@@ -80,3 +80,51 @@ describe('WXG-T-1112 载体差分复用（静态门）', () => {
         expect(src).toContain('cache.get(maskId, base)');
     });
 });
+
+/**
+ * WXG-T-1172 · Focus Dim 真机腿（`Sprite.color` 乘暗）的**静态判据**（T-Fix-01）。
+ *
+ * spec §6 场景 4「真机池位不串味」：带 `dim` ⇒ RGB 同字节乘 `(1−dim)`、A=255、
+ * `UIOpacity` 钉 255；读不到 `dim` ⇒ 颜色回白（跨帧复用不串味）。host 文件顶层
+ * `import 'cc'` Node 下不可导入 ⇒ 沿用本文件既有源码门口径（WXG-T-1112/1122 先例）。
+ */
+describe('WXG-T-1172 Focus Dim 乘暗腿（静态门）', () => {
+    const src = readFileSync(HOST, 'utf8');
+    // accept 段边界：方法起点到下一个成员 `registerDynamicTexture`。
+    const accept = src.slice(
+        src.indexOf('accept(cmd: BlitCommand, x: number, y: number, blitParent?: unknown): void'),
+        src.indexOf('registerDynamicTexture(textureId: string'),
+    );
+
+    it('池位 Color 终身复用：`new Color(255,255,255,255)` 只在创建段 push，accept 段 ⛔ new Color', () => {
+        expect(src).toContain('private readonly _poolColor: Color[] = [];');
+        expect(src).toContain('private readonly _poolTint: number[] = [];');
+        expect(src).toContain('this._poolColor.push(new Color(255, 255, 255, 255));');
+        expect(src).toContain('this._poolTint.push(255);');
+        // 白值 Color 全文件仅此一处（创建段）；⛔ 每条 blit 上再构造。
+        expect(src.match(/new Color\(255, 255, 255, 255\)/g)).toHaveLength(1);
+        expect(accept).not.toContain('new Color(');
+    });
+
+    it('dim 读 + 等值短路：变更分支内 col.set(want,want,want,255) + sp.color = col', () => {
+        expect(accept).toContain('const dim = tintFxDimRead(cmd.fx);');
+        expect(accept).toContain('if (this._poolTint[slot] !== want) {');
+        expect(accept).toMatch(
+            /if \(this\._poolTint\[slot\] !== want\) \{[\s\S]{0,200}?col\.set\(want, want, want, 255\);[\s\S]{0,40}?sp\.color = col;/,
+        );
+    });
+
+    it('无 dim ⇒ 白回位 255（跨帧复用不串味，spec §6 场景 4）', () => {
+        expect(accept).toContain(
+            'const want = dim !== undefined ? Math.max(0, Math.round((1 - dim) * 255)) : 255;',
+        );
+    });
+
+    it('opacity 三元 dim ⇒ 255：⛔ dim 系数写入 UIOpacity（不透格底）', () => {
+        expect(accept).toMatch(
+            /const wantO = dim !== undefined\s*\?\s*255\s*:\s*cmd\.alpha === undefined \|\| cmd\.alpha === 1 \? 255 : Math\.round\(cmd\.alpha \* 255\);/,
+        );
+        // dim 腿的 UIOpacity 只允许钉死 255，⛔ 出现 (1 - dim) 系数。
+        expect(accept).not.toMatch(/wantO[\s\S]{0,80}\(1 - dim\)/);
+    });
+});
