@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 249,
+  "nextId": 250,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4175,6 +4175,23 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-249",
+      "state": "active",
+      "file": "knowledge/lessons/motion-runtime.md",
+      "category": "动效运行时",
+      "title": "固定槽位动效池的「完成后的装饰性占用段」会把占用窗撑到远大于可视窗；池满兜底必须优先回收已触底槽，⛔ 不得一律「立即落位/跳过动画」",
+      "contentHash": "e6bfdcc42b9b83562818297da30ec3795607c67fb269023e31d05dfafe0dad91",
+      "sourceTask": "WXG-T-1149",
+      "addedDate": "2026-12-05",
+      "lastAccess": "2026-12-05",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6662,6 +6679,24 @@
       "kind": "updated",
       "ids": [
         "K-119"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-05",
+      "taskId": "WXG-T-1149",
+      "kind": "added",
+      "ids": [
+        "K-249"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-05",
+      "taskId": "WXG-T-1149",
+      "kind": "updated",
+      "ids": [
+        "K-249"
       ],
       "note": null
     }

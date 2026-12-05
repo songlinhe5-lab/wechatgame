@@ -355,4 +355,5 @@
 | K-246 | 流程对账 | process-audit | 隔离工作树里把主仓 `node_modules` 整目录软链进来 ⇒ bare specifier（`@wxgame/framework`）经链目标解析到主仓工作树代码，锚点复现失真且不会报红 | WXG-T-1145 | 2026-12-05 | 0 | active |
 | K-247 | 工具链上下文 | toolchain-context | 知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变「—」，而 kb:check / ctx:check / verify 全绿不报 | WXG-T-1145 | 2026-12-05 | 0 | active |
 | K-248 | 流程对账 | process-audit | 回溯盲审「金样本重抓批」时，比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点 commit 自带 blob 当在册态 —— 否则把批前另一批的重抓读成本批的未登记漂移 | WXG-T-1145 | 2026-12-05 | 0 | active |
+| K-249 | 动效运行时 | motion-runtime | 固定槽位动效池的「完成后的装饰性占用段」会把占用窗撑到远大于可视窗；池满兜底必须优先回收已触底槽，⛔ 不得一律「立即落位/跳过动画」 | WXG-T-1149 | 2026-12-05 | 0 | active |
 <!-- kb:active:end -->
