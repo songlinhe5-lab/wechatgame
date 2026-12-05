@@ -1133,11 +1133,13 @@ function drawGrid(
                 // 载体④（ux-spec v1.30）同一通道：满槽色拒时投影把 hint 指回可直填格，
                 // 故⛔ 不门 `snap.onboarding`（无提示时 `hintRow = -1`，坐标从不为负 ⇒ 天然不命中）。
                 // [WXG-T-1173 · spec §3.5] 该格若会画同色呼吸环（已选中且目标色 = 主角色）⇒ 跳过蓝环；
-                // 闲置静止环改由 `idleHint*` 通道画（见下方 `idleBoard`）。
+                // 门只取 `dimOn && cell.colorIdx === activeColor`（= 下方呼吸环的成立条件）：
+                // 闲置锁存与选中互斥（选中即清锁存），叠上 `idleLatched` 会成死代码（T-Fix-01）。
+                // 闲置静止环另走 `idleHint*` 通道（见下方 `idleBoard`）。
                 // [WXG-T-1153 划线] 旧 Step 2 外扩脉冲示意环 `drawOnboardingTapRipple` 已删，呼吸蓝环保留。
                 if (
                     i === snap.hintRow && j === snap.hintCol &&
-                    !(idleLatched && dimOn && cell.colorIdx === activeColor)
+                    !(dimOn && cell.colorIdx === activeColor)
                 ) {
                     drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
                 }
