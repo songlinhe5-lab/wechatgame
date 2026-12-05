@@ -123828,17 +123828,17 @@
     },
     {
       "path": "production/specs/beads-flight-tray-layer-guard/tasks.md",
-      "tokens": 1113,
-      "lines": 31,
-      "sha256": "16c4966b9c91398731fc0c6d8f83140ba869b8731e9a550e8b2cb503c664e43a",
+      "tokens": 1234,
+      "lines": 32,
+      "sha256": "d41c7ce07eea2d465e0460bc3fb101f27290c16bb261a088b0937de94d5721bf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: beads-flight-tray-layer-guard",
           "level": 1,
           "startLine": 1,
-          "endLine": 31,
-          "tokens": 1103,
+          "endLine": 32,
+          "tokens": 1225,
           "summary": "执行端按 wxgame-handoff-exec SOP 承接。Base Commit 4bcd99c768fd13a4",
           "keywords": [
             "Tasks",
@@ -123853,8 +123853,8 @@
           "anchor": "§Task 列表",
           "level": 2,
           "startLine": 5,
-          "endLine": 12,
-          "tokens": 249,
+          "endLine": 13,
+          "tokens": 371,
           "summary": "[x] T1 读 spec.md 全文 + production/TASKS-DETAIL.md §WXG-T-1169",
           "keywords": [
             "Task",
@@ -123868,8 +123868,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 13,
-          "endLine": 22,
+          "startLine": 14,
+          "endLine": 23,
           "tokens": 645,
           "summary": "[x] T-Fix-01 [P1] games/beads/tests/flight-fx.test.ts — 用户裁定",
           "keywords": [
@@ -123884,8 +123884,8 @@
         {
           "anchor": "§执行端启动指令（可复制）",
           "level": 2,
-          "startLine": 23,
-          "endLine": 31,
+          "startLine": 24,
+          "endLine": 32,
           "tokens": 146,
           "summary": "",
           "keywords": [

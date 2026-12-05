@@ -8,7 +8,8 @@
 - [x] `T2` 按 spec §3 追加 M3 层序守卫（矢量臂 + tint 臂）+ M2 标题「之后」→「之前」。
 - [x] `T3` 变异自证（K-089，隔离 worktree，⛔ 主树改源码）：变异 B 必红 ≥1 例、变异 A 仍必红；还原后全绿；记录红例数。
 - [x] `T4` 定向 5 文件 + 聚合门禁全绿；`git diff --name-only` 100% 落 spec §4 白名单；⛔ `git add -A`（并发脏文件 K-045：`games/beads/package.json`、`games/breakout/cocos/settings/v2/packages/information.json` 等）。
-- [ ] `T5` commit + push + `git ls-remote` / `git reflog show origin/develop` 取证；回填本文件与 checklist；通知盲审端复审。
+- [x] `T5` commit + push + `git ls-remote` / `git reflog show origin/develop` 取证；回填本文件与 checklist；通知盲审端复审。
+  - **取证（2026-12-05 · Trae）**：施工提交 `38265482`（4 文件 = 守卫测试 + tasks + checklist + pre-commit 重建 ctx 产物）；`git ls-remote origin develop` = `38265482` ✅；`reflog show origin/develop@{0}: update by push` ✅。⛔ 未 `git add -A`，并发脏文件（`games/beads/package.json`、`games/breakout/.../information.json`、未追踪 `.meta` 群）零混入。§5 收尾闭环留盲审 PASS 后。
 
 ## Review Fix Queue
 
