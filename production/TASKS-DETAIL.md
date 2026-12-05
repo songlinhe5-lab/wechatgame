@@ -15052,3 +15052,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **暂不施工。** 执行端按 `tasks.md` 文首指令开工。Focus Dim（WXG-T-1172）已在 `b499ca51` 落地，本单叠在其上改 `play-page.ts` 与 `motion.ts`，不要回滚乘暗。
 
 **完成（2026-12-05）**：实现 `be13a25a` + 镜像 `df0fc62b` + 回填 `6101785e`；首轮盲审 **FAIL**（P1×2：`play-page.ts:1140` 让位条件误门 `idleLatched` 成死代码；§6 场景 7「不叠蓝环」无断言）→ 返工 `3f9a02ac`（T-Fix-01 删死条件 + T-Fix-02 格心回归例 + 连带修 onboarding §6-7 快照别名）+ 镜像 `559e7dd8` → 复审 **PASS**（定向 8 文件 160 例全绿、`verify` 26/26 PASS、`framework:sync:check` 绿）。§3.5 第 3/4 条相交采第 4 条（同色呼吸格让位），待规划端 spec 划线对齐。遗留 4 P2 不阻断（cells 浅拷别名、S2 零枚断言、`IdleHintPick` readonly 措辞、扫光/烫熨冻结无测试）。`kb:sync` 沉淀统计：新增 0 / 修改 0 / 激活 0 / 归档 0（2 条沉淀候选已回传审查报告，正式入库待治理单）。
+
+---
+
+## WXG-T-1174
+
+**beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库）** · 负责：盲审端(Qoder) · 状态：✅ **完成（2026-12-05）**
+
+承 WXG-T-1173 复审 PASS 报告用户拍板「1/2/3」：收尽遗留 P2、规划端对齐、脏文件取证。
+
+**四项 P2 收口**：① `tests/onboarding.test.ts` 新增 `frameCopy()` 逐元素深拷 `cells`/`traySlots` 稳定缓冲（浅拷只隔离标量，投影原地复写 ⇒ 中间步帧仍末态）；真实步帧下 `HINT_RING_DELTA` 表仍全绿 ⇒ 原期望巧合成立、非改判掩盖。② `flow-audit-regressions.test.ts` S2 补「未告警帧零枚微光点」断言（spec §4 点名欠账），过滤前缀改由 `TRAY_DOT_INK` 令牌 `withAlpha` 派生（⛔ 硬编码 rgba）。③ `idle-hint.test.ts` 新增 S5d 扫光 / S5e 烫熨冻结源专测（直写 `_fx` 计时器，同 S5c `_onboardDone` 先例，不扩公开 API），24→26 例。④ `spec.md` §3.1 `IdleHintPick` 去 `readonly`（与定长 out 槽复用实现对齐）；§3.5 第 3/4 条相交在原文划线裁定采第 4 条（K-053）。
+
+**知识入库**：K-244（`process-audit`：盲审合取门先推状态机互斥性 + 取证脚本⛔与 verify 并发）与 K-245（`testing`：复用快照多帧对比浅拷仍别名嵌套缓冲），`kb:sync` 新增 2 / 修改 0 / 激活 0 / 归档 0，`kb:audit` 无相似命中，`ctx:build` 已刷。
+
+**脏文件取证（只披露不代处置，K-045）**：`games/beads/package.json` version 1.0.157→1.0.164（并发会话构建打号在途）；`games/breakout/cocos/settings/v2/packages/information.json` Cocos 编辑器自写 splash 表单态；未跟踪：`.trae/documents/`、`BACKUP_STUDIO_OLD_BASE/`、`extensions/`、若干框架镜像 `.ts.meta`（编辑器签发候投）。本批均未夹带。
+
+**门禁**：定向 8 文件 162 例全绿；`pnpm run verify` 26 PASS / 0 SKIP / 0 FAIL；无运行时源码改动 ⇒ 镜像零变、金样零重抓。

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 244,
+  "nextId": 246,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4090,6 +4090,40 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-244",
+      "state": "active",
+      "file": "knowledge/lessons/process-audit.md",
+      "category": "流程对账",
+      "title": "",
+      "contentHash": "c7c2224f2f30ea1f4e45eaa45a11bc13d5327859bfe1bc0cbb65540262151619",
+      "sourceTask": "WXG-T-1173",
+      "addedDate": "2026-12-05",
+      "lastAccess": "2026-12-05",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-245",
+      "state": "active",
+      "file": "knowledge/lessons/testing.md",
+      "category": "测试",
+      "title": "",
+      "contentHash": "9be23b90aaaee3a30a070fa098cedc810c01d9d961e2b81e423b6122e9138b1a",
+      "sourceTask": "WXG-T-1173",
+      "addedDate": "2026-12-05",
+      "lastAccess": "2026-12-05",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6521,6 +6555,16 @@
         "K-241",
         "K-242",
         "K-243"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-05",
+      "taskId": "WXG-T-1174",
+      "kind": "added",
+      "ids": [
+        "K-244",
+        "K-245"
       ],
       "note": null
     }

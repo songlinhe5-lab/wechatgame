@@ -53,11 +53,13 @@
 ### 3.1 挑选（只在越过阈值的那一帧调用一次）
 
 ```ts
+// [WXG-T-1174 · 复审 P2-d] 去 `readonly`：`pickIdleHints` 复用定长 out 槽原地复写（热路径零分配），
+// 原文误标只读 ⇒ 与实现矛盾；以本写法为准。
 export interface IdleHintPick {
-  readonly row: number;
-  readonly col: number;
-  readonly slot: number; // 托盘槽下标；盘面珠为 -1
-  readonly colorIdx: number;
+  row: number;
+  col: number;
+  slot: number; // 托盘槽下标；盘面珠为 -1
+  colorIdx: number;
 }
 
 export function pickIdleHints(
@@ -115,7 +117,7 @@ export function pickIdleHints(
 
 - 带内的盘面珠或托盘珠：`drawStateRing(..., palette.hintBlue, IDLE_HINT_ALPHA)`。不调用 `hintAlpha`，不调用已删除的波纹。
 - 不改 `dimMix`，不改 `lift`。
-- 删除 `drawOnboardingTapRipple` 及其三处调用。首关三步仍可画原来的呼吸蓝环（`hintAlpha`），只是不再加外扩圆。
+- 删除 `drawOnboardingTapRipple` 及其三处调用。首关三步仍可画原来的呼吸蓝环（`hintAlpha`），只是不再加外扩圆。~~无条件~~ [WXG-T-1174 · 复审裁定] 本条与下条在引导 Step 2b（目标 = 已选中锚同色的空格）相交：采第 4 条让位（更具体，与 §6 场景 7 同源），该步蓝环净增 0（`onboarding.test.ts` §6-7 `HINT_RING_DELTA` 钉死）。
 - 空格上的蓝色 `hint` 环：若该格会画同色呼吸环（已选中且 `cell.colorIdx === activeColor`），跳过蓝环。有珠格上的引导环、满槽被拒时指到另一颗珠的蓝环，保留。
 - `directFill` 的坐标和「有洞不收纳」不变，只是空格上不再为它另画一层蓝环。
 - 托盘组首小亮点：`trayActionableMask !== 0` **并且** `trayFullAlertProgress > 0` 才画。同一槽已有闲置蓝环时不画点。现有三处测试把「掩码非 0」当成「必有点」（`play-page.test.ts` 满槽告警例、`ux03-render-baseline.test.ts` S3、`flow-audit-regressions.test.ts` S2），按本条改断言，禁止把点画回去迁就旧例。`play-page.ts` 约 1696 行的注释写「无选中才关」，与代码不符，改成「只在满槽告警进度大于 0 时画」。

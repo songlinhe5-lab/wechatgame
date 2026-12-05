@@ -65,6 +65,19 @@ function offFrame(s: BeadsSnapshot): BeadsSnapshot {
   return { ...s, onboarding: false, onboardingStep: -1, hintRow: -1, hintCol: -1, guideSlot: -1 };
 }
 
+/**
+ * [WXG-T-1174 · 复审 P2-a] 步帧隔离：浅拷只隔离标量；投影对 `cells` / `traySlots`
+ * 是**原地复写同一批对象**（snapshot-projection 稳定缓冲），不深拷这两层则
+ * 中间步帧仍渲染末态网格/托盘。测试专用，⛔ 不进运行时热路径。
+ */
+function frameCopy(s: BeadsSnapshot): BeadsSnapshot {
+  return {
+    ...s,
+    cells: s.cells.map((c) => ({ ...c })),
+    traySlots: s.traySlots.map((t) => ({ ...t })),
+  };
+}
+
 const ringRects = (cmds: readonly DrawCommand[]): DrawCommand[] =>
   cmds.filter((c) => c.kind === 'rect' && c.stroke === DEFAULT_PALETTE.hintBlue);
 /** [WXG-T-1173 划线] 原 `drawOnboardingTapRipple` 产物探测：外扩圆已删 ⇒ 本过滤恒空，留作反证锚点。 */
@@ -461,20 +474,20 @@ describe('WXG-T-1153 §6-7：0 文字气泡 + 三步挂点增量 [WXG-T-1173] �
   function stepFrames() {
     const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1153-s7' });
     h.advance(1 / 60);
-    // ⚠ 快照是复用对象（`get snapshot()` 恒返回同一实例）⇒ 每步浅拷一份标量，
-    // 否则四个「步」渲染的都是末态（T-Fix-01 暴露的本夹具缺陷）。
-    const f0 = { ...h.game.snapshot };
+    // ⚠ 快照是复用对象（`get snapshot()` 恒返回同一实例）⇒ 每步标量 + 嵌套稳定缓冲
+    // 都隔离一份，否则四个「步」渲染的都是末态（T-Fix-01 暴露、P2-a 补深拷）。
+    const f0 = frameCopy(h.game.snapshot);
     expect(f0.onboardingStep).toBe(0);
     expect(h.game.selectBoardBead(f0.hintRow, f0.hintCol)).toBe(true);
-    const f1 = { ...h.game.snapshot };
+    const f1 = frameCopy(h.game.snapshot);
     expect(f1.onboardingStep).toBe(1);
     const gp = traySlotPoint(h.game, f1.guideSlot);
     h.game.tapDesign(gp.x, gp.y); // 取回走 4b（tapDesign 返回值仅「相位/消费」语义 ⇒ 断言看状态）
-    const f2a = { ...h.game.snapshot };
+    const f2a = frameCopy(h.game.snapshot);
     expect(f2a.onboardingStep).toBe(2);
     expect(cellAt(f2a, f2a.hintRow, f2a.hintCol).state).toBe('filled');
     expect(h.game.selectBoardBead(f2a.hintRow, f2a.hintCol)).toBe(true);
-    const f2b = { ...h.game.snapshot };
+    const f2b = frameCopy(h.game.snapshot);
     expect(cellAt(f2b, f2b.hintRow, f2b.hintCol).state).toBe('empty');
     return { f0, f1, f2a, f2b };
   }

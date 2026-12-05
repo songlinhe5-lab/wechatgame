@@ -219,6 +219,8 @@ interface IdleInternals {
   _idleHintCount: number;
   _idlePicks: IdleHintPick[];
   _onboardDone: boolean;
+  // [WXG-T-1174 · P2-c] 冻结源现场（同 `_onboardDone` 直写先例）：扫光/烫熨各自计时器。
+  _fx: { _colorWaveElapsedMs: number; _waveElapsedMs: number };
   _board: { camera: BoardCamera };
   _recomputeLayout(): void;
   _trayDrawRows(): number;
@@ -448,6 +450,40 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(h.game.snapshot.idleHintCount).toBe(0);
 
     g._onboardDone = true;
+    h.advance(0.5);
+    expect(h.game.snapshot.idleHintCount).toBeGreaterThan(0);
+  });
+
+  it('S5d 单色扫光在播：累加器停住不归零，扫光退场后出环（spec §3.2 冻结源②）', () => {
+    const h = gameHarness('idle-s5d');
+    const g = idleOf(h);
+    h.game.grid.fill(0, 0, 2);
+    h.game.grid.fill(0, 1, 1);
+    g._fx._colorWaveElapsedMs = 0; // 扫光起播（isColorWaveActive：elapsed ≥ 0 即在臂）
+    g._idleMs = IDLE_HINT_DELAY_MS - 200;
+
+    h.advance(0.5); // 0.5s > 200ms，但扫光占画面
+    expect(g._idleMs).toBe(IDLE_HINT_DELAY_MS - 200); // 冻结不归零
+    expect(h.game.snapshot.idleHintCount).toBe(0);
+
+    g._fx._colorWaveElapsedMs = -1; // 扫光退场
+    h.advance(0.5);
+    expect(h.game.snapshot.idleHintCount).toBeGreaterThan(0); // 补上那 200ms ⇒ 出环
+  });
+
+  it('S5e 过关烫熨演出在播：累加器停住不归零，演出退场后出环（spec §3.2 冻结源③）', () => {
+    const h = gameHarness('idle-s5e');
+    const g = idleOf(h);
+    h.game.grid.fill(0, 0, 2);
+    h.game.grid.fill(0, 1, 1);
+    g._fx._waveElapsedMs = 0; // 庆祝波浪起播（waveActive：elapsed ≥ 0 即在播）
+    g._idleMs = IDLE_HINT_DELAY_MS - 200;
+
+    h.advance(0.5);
+    expect(g._idleMs).toBe(IDLE_HINT_DELAY_MS - 200);
+    expect(h.game.snapshot.idleHintCount).toBe(0);
+
+    g._fx._waveElapsedMs = -1; // 演出退场
     h.advance(0.5);
     expect(h.game.snapshot.idleHintCount).toBeGreaterThan(0);
   });

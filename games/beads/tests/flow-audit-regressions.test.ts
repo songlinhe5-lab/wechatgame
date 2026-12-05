@@ -42,7 +42,7 @@ import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { createSnapshot } from '../src/game/state.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
-import { beadColorOf, DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
+import { beadColorOf, DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, TRAY_DOT_INK, withAlpha } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 
@@ -239,11 +239,16 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
     // [WXG-T-1173 · spec §3.5] 微光点收紧为仅满槽告警期（`trayFullAlertProgress > 0`）才画
     // ⇒ 本例传带告警进度的快照副本；告警期 `boost = sin(0.5π) = 1` ⇒ 半径 = 基准 + 2
     //（本例只验身份与右上角几何 ⇒ 按微光点墨色过滤，不钉死半径）。
-    const dots = render({ ...snap, trayFullAlertProgress: 0.5 }).commands.filter(
-      (c): c is Extract<DrawCommand, { kind: 'circle' }> =>
-        c.kind === 'circle' && typeof c.fill === 'string' && c.fill.startsWith('rgba(255,246,232'),
-    );
+    // [WXG-T-1174 · P2-b] 过滤前缀改由 `TRAY_DOT_INK` 令牌派生（⛔ 硬编码 rgba）；补非告警帧零枚断言（spec §4）。
+    const dotPrefix = withAlpha(TRAY_DOT_INK, 0).slice(0, -2);
+    const dotsIn = (progress: number): Extract<DrawCommand, { kind: 'circle' }>[] =>
+      render({ ...snap, trayFullAlertProgress: progress }).commands.filter(
+        (c): c is Extract<DrawCommand, { kind: 'circle' }> =>
+          c.kind === 'circle' && typeof c.fill === 'string' && c.fill.startsWith(dotPrefix),
+      );
+    const dots = dotsIn(0.5);
     expect(dots.length, '仅组首槽一枚微光点').toBe(1);
+    expect(dotsIn(0).length, '未告警帧零枚微光点').toBe(0);
     // 与 `drawTray` 同源：绘制行数 = 已解锁行 + 可选预览行。
     const unlocked = Math.ceil(snap.traySlots.length / TRAY_COLS);
     const lay = trayLayout(unlocked + (snap.trayCanExpand && trayPreviewFits(unlocked) ? 1 : 0));
