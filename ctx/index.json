@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "7a4724d9ab44ee2d2aad1897210388907d47f9f28aa4bf70ae42dba2784dc839",
+      "sha256": "55a6edb6c099093e67ab770adb54494928a559f1ad0791d5b239599f1730fb32",
       "tier": "normal",
       "sections": [
         {
@@ -126021,17 +126021,17 @@
     },
     {
       "path": "production/specs/beads-idle-hint/tasks.md",
-      "tokens": 2622,
-      "lines": 79,
-      "sha256": "df8c79357ff2f4ce865fe3892e8faa21139e174767261babf4209173de538665",
+      "tokens": 3204,
+      "lines": 88,
+      "sha256": "bff5394ed745b414611eafaa6090d1fdd1900197d5ebfc563304750be2db231e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 闲置选珠提示",
           "level": 1,
           "startLine": 1,
-          "endLine": 80,
-          "tokens": 2613,
+          "endLine": 89,
+          "tokens": 3196,
           "summary": "关联 Spec：production/specs/beads-idle-hint/spec.md ｜ Task ID：W",
           "keywords": [
             "Tasks",
@@ -126087,8 +126087,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 72,
-          "endLine": 80,
-          "tokens": 95,
+          "endLine": 89,
+          "tokens": 677,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
