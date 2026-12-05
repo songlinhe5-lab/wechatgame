@@ -14364,7 +14364,51 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **产出**：§12 追认登记 3 条（按源批分条，用户拍板拆法）+ `ui-golden-scenes.ts` clear 钉号 + 六帧（main-menu / level-select / level-select-mid / settings / signin / fail）按 commit 锚官方复取器重抓。
 
-**状态**：✅ **完工（收口 2026-12-05，待回溯盲审）**：提交链 `c532a097`（登记+钉号）→ `15996bae`（六帧复取）→ `aa658f75`（capturedFrom 订正在册锚）→ `a3d81d27`（菜单系五帧按锚 `e292f1eb` 再复取）全入远端 develop。HEAD 复验：`ui-golden.test.ts` 13/13 绿、beads 全量 2260 passed / 0 红（原计划遗留 2 红已由 WXG-T-1152/1164 等后续批次消掉）、`check:links` 绿；取证 worktree `/tmp/wt-golden-base` 已清。盲审 range 建议 = `cbcdb5d9..a3d81d27` 中本批四提交。
+**状态**：✅ **完成（2026-12-05，回溯盲审 PASS）**：提交链 `c532a097`（登记+钉号）→ `15996bae`（六帧复取）→ `aa658f75`（capturedFrom 订正在册锚）→ `a3d81d27`（菜单系五帧按锚 `e292f1eb` 再复取）全入远端 develop。HEAD 复验：`ui-golden.test.ts` 13/13 绿、beads 全量 2260 passed / 0 红（原计划遗留 2 红已由 WXG-T-1152/1164 等后续批次消掉）、`check:links` 绿；取证 worktree `/tmp/wt-golden-base` 已清。盲审 range 建议 = `cbcdb5d9..a3d81d27` 中本批四提交。
+
+### 回溯盲审记录（2026-12-05 · 盲审轨（Qoder）· 零信任独立复现）
+
+**审阅范围**：本批四提交 `c532a097` / `15996bae` / `aa658f75` / `a3d81d27`（无交接三件套，白名单从本节产出项反推）。门禁运行基线 = `684390a2`（审阅期间 HEAD 前移至 `8a8b311b`（WXG-T-1176 规划包），本报告只钉四提交区间）。
+
+**1. 白名单与红线**：四提交只触 `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/ui-golden-scenes.ts`、`docs/architecture/ui-architecture-beads.md` §12、`production/TASKS{,-DETAIL}.md` + 钩子自动收录的 `ctx/` 三件 ⇒ 无业务 `src/` 改动、无 `.scene/.prefab/.meta`（L1）、无 `cc`/DOM/`wx` 混入（L2/L3）、无 `Math.random()`（L4）⇒ **无越界修改**。
+
+**2. 独立复现取证（K-167 / WXG-T-375 口径）**：在 `.worktrees/` 建四个干净 detached 工作树（`node_modules/@wxgame/framework` 软链到各树内 `packages/framework`，防止读主仓代码），逐锚跑官方复取器 `ui-golden-capture.ts`：
+
+| 锚点 | 对标的在册夹具 | 结果 |
+|---|---|---|
+| `cbcdb5d9` | @`c532a097`（批前态，capturedFrom `cbcdb5d9`） | 十一帧记录逐字全等（仅 `capturedFrom` 变）⇒ 执行端「基线流 ≡ 夹具」声称坐实 |
+| `1d78f85d`（rebase 前原锚，悬空但仍可达本地） | @`15996bae` | 逐字全等 ⇒ 六帧复取非手改 |
+| `15996bae`（rebase 后在册锚） | @`aa658f75` | 逐字全等 ⇒ 「跨锚确定性再证」属实 |
+| `a3d81d27`（代码 ≡ 锚 `e292f1eb`） | @`a3d81d27` | 逐字全等；另跑结构/容器两腿（十单元唯一 + 十一帧容器数 ≡ @该提交的 `CONTAINER_EXPECT`，pause=2）全绿 |
+
+**3. 命令流逐条归类（验 §12 追认口径）**：拿两腿 dump 的 `.jsonl` 全量流做 positional diff，按「仅 hex 变 / 非 hex 变 / 混合」三分类：
+
+- 第一腿（`cbcdb5d9` → `1d78f85d`）：main-menu **424** / settings **424** / level-select **1496** / level-select-mid **1496** 条变更 **100% hex-only**（§12 示例对 `#6d618a→#6c5b78` 实测各 80 处）；signin 流长 1596→1604（+5 rect/+3 text）；fail 同长 622，**5 条 text** `180秒→60秒`；play/pause/clear/sprint-settle/finish 逐字节不变。
+- 第二腿（`1d78f85d` → `a3d81d27`，含 `2acdde4a` 近色分离）：五帧各 **72**（main-menu/settings/signin）/ **622**（选关两态）条变更 **100% hex-only**（示例对 `#ab895c→#8f574f`），另六帧零变更。
+⇒ 三条 §12 追认与实差**逐字对应**，无未登记结构漂移被顺带刷入夹具。
+
+**4. clear 钉号 91 的合法性与牙口**：`BOSS_LEVEL_IDS` 由 `ARCS[].levelRefs` 末关派生（`tuning/menu.ts:950`）；@`a3d81d27` 与 HEAD 实测均 = 23 项全为 9 的倍数（`isBossLevelId(90)=true` / `(91)=false`）⇒ 钉号可持久。变异自证（隔离树内暂撤钉→默认 `id: 90`）：clear 帧 text 第 646 行 `+180 豆` ↔ `+90 豆`、sha `4650458e97`→`5fc61fe318`，total/kinds 不变 ⇒ 钉号是 load-bearing 修复而非装饰，且金样本身即该钉号的回归门。
+
+**5. 数值真源回查**：fail 文案背后的 `reviveBonusFor = clamp(round(T₁×0.35), 60, 300)` 已在 `systems-index.md §3`（v2.08，行 232/234）冻结，与 `tuning/gameplay.ts:486-500`（`REVIVE_BONUS_SEC=180` 仅作无时长兜底 / `RATIO=0.35` / `MIN=60` / `MAX=300`）一致；T₁=30 ⇒ 60s ⇒ 夹具新值有真源。
+
+**6. 自动化门禁（HEAD = `684390a2`）**：定向 `vitest run tests/ui-golden.test.ts` **13/13**；`pnpm run verify` **26 PASS / 0 SKIP / 0 FAIL**（含 typecheck / check:arch / check:es5spread / check:frozen-values / check:links / check:tasks / framework:sync:check / selftest:fast）；beads 全量 `vitest run` **161 文件 2260 passed / 0 failed / 7 skipped**（与台账声称一致）。
+
+**7. 遗留 P2（非阻断，建议后续收尾批一并收）**：
+
+- [P2] `games/beads/tests/ui-golden-capture.ts:88` — 夹具自述 `fixture.level` 仍写 `simpleTestLevel() 6×5`，未随本批 clear 场景钉号 91 更新 ⇒ 复现者仅读元数据看不到钉号事实（建议补「clear 场景钉 id=91」）。
+- [P2] `docs/architecture/ui-architecture-beads.md:468` — 首条把 `signin` 列入「菜单系五帧……命令数与逐 kind 计数逐帧不变」，而同批 signin 的 total/kinds 实变（+5 rect/+3 text，已由第二条登记）⇒ 两条例文重叠处口径不严（建议首条五帧列改为四态，signin 与「另叠重排」全归第二条）。
+- [P2] `docs/architecture/ui-architecture-beads.md:468`（`a3d81d27` 追加句）— 「此后关卡色批入库同模式……无需逐批另登」是一条**免登记豁免**，未给边界 ⇒ 日后非纯 hex（含结构/计数变）的关卡批可援此免登。建议限定为「仅当逐帧 total/kinds 不变且流差分逐条归类为 hex-only 时可合登、否则仍须逐批登记」。
+- [P2·存量、非本批引入] 「先 UX 裁定与 §12 登记、后重抓夹具」目前只靠人工纪律 + 失败提示文案（`ui-golden.test.ts:114-121`）；现有机械门只守 `capturedFrom == HEAD`（`ui-golden-capture-selftest.sh`）⇒ 可考虑另开单：夹具 diff 非空 ⇒ 要求同批 `§12` 有新增行。
+
+**8. 并发工作树警示**：审阅期间主工作树曾短暂出现并发会话产物（`M production/TASKS.md` + 未跟踪 `production/specs/beads-focus-dim-retire/`，即 WXG-T-1176）⇒ 本盲审全程在 `.worktrees/` 隔离取证，未触碰其内容；本次台账回填只暂存 `production/TASKS{,-DETAIL}.md`（+ 钩子 `ctx/`）。
+
+**9. 口径澄清（给后续审阅者）**：「@`cbcdb5d9` 复现基线流 ≡ 在册夹具」中的“在册”指**批前态**（@`c532a097` 的夹具，由 `f705b0ca` 一分钟后重抓）；若直接拿 commit `cbcdb5d9` 自带的夹具 blob（capturedFrom `5385a83a`）去对标，会得到五帧 sha 不等——那不等属 `f705b0ca` 之前的正常未重抓窗口，不记在 1145 头上。
+
+**10. 知识沉淀**（首次 `pnpm run kb:sync --task=WXG-T-1145` ⇒ **新增 3 / 修改 0 / 激活 0 / 归档 0**；因片容量调整 K-246 行内标签后二次 sync 记为「修改 1」；`kb:audit` 无相似命中、`kb:check` 十重绿）：
+① **K-248**（流程对账）——回溯盲审金样重抓批的比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点自带 blob 当在册态（本例因此一度误拟开假 P1 返工单）；
+② **K-246**（流程对账）——隔离工作树里把主仓 `node_modules` 整目录软链进来，`@wxgame/framework` 会经链目标解析到主仓工作树代码 ⇒ 锚点复现失真且不报红（本例正解 = 树内真目录 + 相对软链指本树 `packages/framework`）；因 `knowledge/lessons/toolchain-git.md` 现值 7730/8000 无余量，本条改落 `流程对账` 片（主题同为「取证结论可以是假证」，同族 K-242/K-244）；`工具链Git` 片已满，后续新条目需按 INDEX §4 走 `knowledge:split` 再切（建议另开小单，⛔ 走豁免）。
+③ **K-247**（工具链上下文）——知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变 `—`，而 `kb:check` / `ctx:check` / `verify` 全绿不报。同批存量留档：**K-244 / K-245 两行即属该格式失配**（WXG-T-1173 批），属条目正文以外的修正，待另开小单处理，本批不混改。
+
 
 ---
 

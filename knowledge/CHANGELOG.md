@@ -8,6 +8,11 @@
 
 ## 2026-12-05
 
+### WXG-T-1145
+
+- **新增**（added）：K-246「隔离工作树里把主仓 `node_modules` 整目录软链进来 ⇒ bare specifier（`@wxgame/framework`）经链目标解析到主仓工作树代码，锚点复现失真且不会报红」、K-247「知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变「—」，而 kb:check / ctx:check / verify 全绿不报」、K-248「回溯盲审「金样本重抓批」时，比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点 commit 自带 blob 当在册态 —— 否则把批前另一批的重抓读成本批的未登记漂移」
+- **修改**（updated）：K-246「隔离工作树里把主仓 `node_modules` 整目录软链进来 ⇒ bare specifier（`@wxgame/framework`）经链目标解析到主仓工作树代码，锚点复现失真且不会报红」
+
 ### WXG-T-1174
 
 - **新增**（added）：K-244「」、K-245「」

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 246,
+  "nextId": 249,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4124,6 +4124,57 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-246",
+      "state": "active",
+      "file": "knowledge/lessons/process-audit.md",
+      "category": "流程对账",
+      "title": "隔离工作树里把主仓 `node_modules` 整目录软链进来 ⇒ bare specifier（`@wxgame/framework`）经链目标解析到主仓工作树代码，锚点复现失真且不会报红",
+      "contentHash": "4ea83357ebcffff08fc86d7be449fc30addc9dd8fd39425d16fafbf3dd2340f2",
+      "sourceTask": "WXG-T-1145",
+      "addedDate": "2026-12-05",
+      "lastAccess": "2026-12-05",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-247",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-context.md",
+      "category": "工具链上下文",
+      "title": "知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变「—」，而 kb:check / ctx:check / verify 全绿不报",
+      "contentHash": "2a96fe71023ecf89c055c19c5d38716386790ae3c23fc52c1528d63a80f04a4f",
+      "sourceTask": "WXG-T-1145",
+      "addedDate": "2026-12-05",
+      "lastAccess": "2026-12-05",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-248",
+      "state": "active",
+      "file": "knowledge/lessons/process-audit.md",
+      "category": "流程对账",
+      "title": "回溯盲审「金样本重抓批」时，比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点 commit 自带 blob 当在册态 —— 否则把批前另一批的重抓读成本批的未登记漂移",
+      "contentHash": "76f635d3d04a19e724510c092ba4784112ac1a5e8a2271338654a0e774a7b600",
+      "sourceTask": "WXG-T-1145",
+      "addedDate": "2026-12-05",
+      "lastAccess": "2026-12-05",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6565,6 +6616,26 @@
       "ids": [
         "K-244",
         "K-245"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-05",
+      "taskId": "WXG-T-1145",
+      "kind": "added",
+      "ids": [
+        "K-246",
+        "K-247",
+        "K-248"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-05",
+      "taskId": "WXG-T-1145",
+      "kind": "updated",
+      "ids": [
+        "K-246"
       ],
       "note": null
     }
