@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "a8d05a0f8d76df94c98d3502d4f22e74174fea5a50f6aa0da449e4f74221c6ce",
+      "sha256": "dc906d29333afb0ae150bc47c2ff41bf9cf07482e86cf34344f91957cf587bcf",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 504209 15168 normal",
+          "summary": "1 production/TASKS-DETAIL.md 505066 15184 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "94b1997231d0b68293d3d270a516f7181205d014aeb8a644598e7791e57cb25a",
+      "sha256": "11076f185f3f92de2c8961285fae4d36292157f00ec8a7a1ec5a819c061e1639",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 476 行 / 147792 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 477 行 / 148030 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+477 · §待排（backlog，无号，立项时领取…=447+31",
+          "summary": "§WXG 任务台账（SSOT）=1+478 · §待排（backlog，无号，立项时领取…=448+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15168 行 / 504209 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15184 行 / 505066 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15169 · §WXG-T-1165=14893+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15185 · §WXG-T-1166=14924+28 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81085,17 +81085,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 504209,
-      "lines": 15168,
-      "sha256": "87f06c81b643efe760be8cc33ca402cda60944ed058d7219aff0cdcd2678869a",
+      "tokens": 505066,
+      "lines": 15184,
+      "sha256": "4ff8f904fcc883a0f9919a9dd548f01748f6f2cdf866a5a5a685d1cb21a84446",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15169,
-          "tokens": 504192,
+          "endLine": 15185,
+          "tokens": 505049,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100726,8 +100726,8 @@
           "anchor": "§WXG-T-1176",
           "level": 2,
           "startLine": 15154,
-          "endLine": 15169,
-          "tokens": 817,
+          "endLine": 15171,
+          "tokens": 818,
           "summary": "Focus Dim 退役：抬起不再压暗邻珠（交接包） · 负责：主理人(Qoder)·规划轨 · 状态：✅ 完成（202",
           "keywords": [
             "WXG",
@@ -100735,22 +100735,34 @@
             "Dim",
             "Qoder"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1177",
+          "level": 2,
+          "startLine": 15172,
+          "endLine": 15185,
+          "tokens": 852,
+          "summary": "烫豆演出熔融感知升级：孔渐缩/鼓胀/光泽/蒸汽/揭纸（交接包） · 负责：主理人(Qoder)·规划轨 · 状态：🔄 ",
+          "keywords": [
+            "WXG",
+            "Qoder"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 147792,
-      "lines": 476,
-      "sha256": "d87cf1c06f16f002ff89d1db8d3b48949c7d2154e79f8406612123125660e3bb",
+      "tokens": 148030,
+      "lines": 477,
+      "sha256": "75bee2c1d60d566519e90462eb392127e1237c3fd9194728e258d492790452fd",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 477,
-          "tokens": 147784,
+          "endLine": 478,
+          "tokens": 148021,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100763,8 +100775,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 447,
-          "endLine": 477,
+          "startLine": 448,
+          "endLine": 478,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -127063,6 +127075,495 @@
           "startLine": 72,
           "endLine": 94,
           "tokens": 1388,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-iron-melt-upgrade/checklist.md",
+      "tokens": 855,
+      "lines": 35,
+      "sha256": "3137049dbef0f4b4d3fe239f078ae5d7bcdc1bd866690bd7dc892b83cb829e87",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads 烫豆演出「熔融感知」升级（方案 A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 833,
+          "summary": "关联：production/specs/beads-iron-melt-upgrade/spec.md ｜ tasks.",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "production",
+            "specs",
+            "beads",
+            "iron"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 170,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 141,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 180,
+          "summary": "[ ] 先红后绿：Task 1 新断言对旧实现红（记录红输出），实现后转绿；既有断言零削弱",
+          "keywords": [
+            "Task",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 28,
+          "tokens": 119,
+          "summary": "[ ] 零漂移硬不变式：ui-golden.json 11 帧零重抓零漂移（git diff 为空）；wxg-t-211",
+          "keywords": [
+            "golden",
+            "json",
+            "git",
+            "diff",
+            "wxg",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行端 / 盲审证据记录（回填区）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 35,
+          "tokens": 28,
+          "summary": "（待回填：红绿证据、门禁实测数字、变异自证、kb:sync 统计）",
+          "keywords": [
+            "sync",
+            "执行端",
+            "盲审证据记录",
+            "回填区"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-iron-melt-upgrade/spec.md",
+      "tokens": 4084,
+      "lines": 151,
+      "sha256": "2cf4010cb646895923a4943b6fa851b6381a32561a3640736d95eebcf8fafef5",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads 烫豆演出「熔融感知」升级（方案 A）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 151,
+          "tokens": 4064,
+          "summary": "Feature: beads-iron-melt-upgrade",
+          "keywords": [
+            "Beads",
+            "Spec",
+            "Feature",
+            "beads",
+            "iron",
+            "melt"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 313,
+          "summary": "用户反馈（2026-12-05）：「烫豆动画看起来就是空心珠子变成实心珠子，整体效果感觉不强」。确诊三根因：",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 33,
+          "tokens": 238,
+          "summary": "games/beads/src/config/tuning/motion.ts：新增 7 个 IRON_* 表现层常量（",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 81,
+          "tokens": 1518,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增常量（`config/tuning/motion.ts`，表现层，⛔ 不进 §3）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 49,
+          "tokens": 293,
+          "summary": "",
+          "keywords": [
+            "config/tuning/motion.ts",
+            "§3",
+            "config",
+            "tuning",
+            "motion",
+            "新增常量"
+          ]
+        },
+        {
+          "anchor": "§3.2 `bead-render.ts`：`melt` 连续熔度通道",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 59,
+          "tokens": 355,
+          "summary": "FilledBeadOptions 新增 readonly melt?: number，语义钉死：",
+          "keywords": [
+            "bead-render.ts",
+            "melt",
+            "bead",
+            "render",
+            "FilledBeadOptions",
+            "readonly"
+          ]
+        },
+        {
+          "anchor": "§3.3 `play-page.ts` 接线（双端一致，热路径零分配）",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 74,
+          "tokens": 607,
+          "summary": "draft 复位：常驻复位段（draft.lift = undefined 同族）加 draft.melt = unde",
+          "keywords": [
+            "play-page.ts",
+            "play",
+            "page",
+            "draft",
+            "lift",
+            "undefined"
+          ]
+        },
+        {
+          "anchor": "§3.4 硬不变式（零漂移守卫）",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 81,
+          "tokens": 191,
+          "summary": "1. 静态 playing 帧（waveProgress === 0 && !ironFused）：命令流逐字节 = 今",
+          "keywords": [
+            "playing",
+            "waveProgress",
+            "ironFused",
+            "硬不变式",
+            "零漂移守卫"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 82,
+          "endLine": 110,
+          "tokens": 479,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 86,
+          "tokens": 4,
+          "summary": "（无）",
+          "keywords": [
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 98,
+          "tokens": 149,
+          "summary": "games/beads/src/config/tuning/motion.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 110,
+          "tokens": 308,
+          "summary": "⛔ 任何 .scene / .prefab / .meta（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 111,
+          "endLine": 118,
+          "tokens": 135,
+          "summary": "❌ 方案 C 烫制档位系统（轻烫/标准/深烫 + 工艺变体）——远期预留见 §7，本单不领号不施工",
+          "keywords": [
+            "§7",
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 146,
+          "tokens": 658,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§S1 正常主路径（熔融五要素）",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 130,
+          "tokens": 270,
+          "summary": "WHEN 通关进入 3 段式演出，取段2 中段帧（t=700ms，存在 0<fuseP<1 的格）与段3 中点帧（p3=",
+          "keywords": [
+            "WHEN",
+            "fuseP",
+            "正常主路径",
+            "熔融五要素"
+          ]
+        },
+        {
+          "anchor": "§S2 快进与防穿透（回归）",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 134,
+          "tokens": 61,
+          "summary": "WHEN 300ms 后任意点击快进",
+          "keywords": [
+            "WHEN",
+            "快进与防穿透",
+            "回归"
+          ]
+        },
+        {
+          "anchor": "§S3 D1 退化",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 138,
+          "tokens": 69,
+          "summary": "WHEN reduceMotion 通关",
+          "keywords": [
+            "WHEN",
+            "reduceMotion",
+            "退化"
+          ]
+        },
+        {
+          "anchor": "§S4 边界 / 零漂移 / 判别力自证",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 142,
+          "tokens": 125,
+          "summary": "WHEN ① 1×1 与 48×48 盘跑全曲线；② 静态 playing 帧与定型帧渲染；③ drawFilledBe",
+          "keywords": [
+            "WHEN",
+            "playing",
+            "drawFilledBe",
+            "边界",
+            "零漂移",
+            "判别力自证"
+          ]
+        },
+        {
+          "anchor": "§S5 守卫波及面（零改动全绿）",
+          "level": 3,
+          "startLine": 143,
+          "endLine": 146,
+          "tokens": 75,
+          "summary": "WHEN 跑 bead-size-tier / bead-tint-arm / bead-style-settings ",
+          "keywords": [
+            "WHEN",
+            "bead",
+            "size",
+            "tier",
+            "tint",
+            "arm"
+          ]
+        },
+        {
+          "anchor": "§7 远期预留（方案 C · 烫制档位系统，本单不施工）",
+          "level": 2,
+          "startLine": 147,
+          "endLine": 151,
+          "tokens": 213,
+          "summary": "形态：轻烫 / 标准 / 深烫三档（对齐小猫拼豆「烫豆实验室」），孔残留半径、光泽强度、鼓胀幅度随档变化；远期可扩工艺变",
+          "keywords": [
+            "远期预留",
+            "方案",
+            "烫制档位系统",
+            "本单不施工"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-iron-melt-upgrade/tasks.md",
+      "tokens": 1928,
+      "lines": 67,
+      "sha256": "8801e240e7d01957d5976fdedafe15d7f73780bbd8591196dd5fbb332be20139",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads 烫豆演出「熔融感知」升级（方案 A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 67,
+          "tokens": 1908,
+          "summary": "关联 Spec：production/specs/beads-iron-melt-upgrade/spec.md ｜ T",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 370,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 55,
+          "tokens": 1342,
+          "summary": "[ ] Task 1: 先红——扩展退役门式断言（⛔ 不削弱既有断言）",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 59,
+          "tokens": 43,
+          "summary": "Task 1 先行（先红后绿）；Task 2 depends on Task 1；Task 3 depends on T",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 67,
+          "tokens": 94,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

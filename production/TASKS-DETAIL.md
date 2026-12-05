@@ -15166,3 +15166,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **产出**：`production/specs/beads-focus-dim-retire/{spec,tasks,checklist}.md`；执行端启动指令在 tasks.md 文首。
 
 **施工与盲审收口（2026-12-05）**：执行端提交 `a9f8f80c`（13 件全在 spec §4 白名单：play-page `dimMix` 恒 0 + 删 `FOCUS_DIM_MIX` import、motion 退役注记、flow-audit S1×2 + ux03 S1×5 改判零 dim、ux-spec v1.60 划线 + CHANGELOG 追加、镜像两件 sync 产物、ctx 钩子三件）。盲审（Qoder，range `8a8b311b..a9f8f80c`）**第 1 轮 PASS · 零缺陷**：逐行 diff 与 spec §3 逐字吻合（`dimOn`/`focusInk`/三处赋值/飞行腿逐字未动，S4/S5/S6 零改动）；定向 5 文件 114/114 + canvas2d-tint 14/14 绿；`verify` **26 PASS / 0 SKIP / 0 FAIL**；`framework:sync:check` 绿；金样零重抓。**盲审端独立变异自证**：临时还原旧乘暗表达式 ⇒ 恰好 7 红（S1 全部退役门，含 C3 飞行例）余 42 绿，验毕还原 ⇒ 新断言有牙非凑绿。区间内 `28361a27` 归属并发 WXG-T-1145 收口（knowledge/* + 台账），非本单夹带（K-045 隔离核验）。`kb:sync` 沉淀统计见 checklist §6。
+
+---
+
+## WXG-T-1177
+
+**烫豆演出熔融感知升级：孔渐缩/鼓胀/光泽/蒸汽/揭纸（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：🔄 **规划就绪（2026-12-05）**
+
+用户直报「烫豆动画看起来就是空心珠子变成实心珠子，整体效果感觉不强，请再根据行业案例做需求规划」⇒ 两轮行业调研（电子拼豆 TapTap 1053908「圆孔一点点收小…逐格插值熔化…冒蒸汽」、小猫拼豆 TapTap 1011761「受热鼓胀…豆孔随熔度缩小」+ 轻烫/标准/深烫档位、Let's Bead! 融化融合 ASMR、真实熨烫教程孔渐缩/揭纸要慢/熔后光泽）+ 源码侦察确诊三根因：① `fuseP>0` 当帧即 `maskGauge='holeless'+hideHole=true`（孔二值瞬切，主感知=空心→实心）；② 唯一连续量仅边长 30→33px；③ 助烫纸 1050ms 瞬消、无蒸汽无光泽。
+
+**用户拍板（2026-12-05）**：「wxgame-handoff-plan规划方案A，并预留方案C的远期规划」——方案 A 五要素全补齐（孔渐缩/鼓胀过冲/熔后光泽/蒸汽粒子/揭纸滑出）；方案 C 烫制档位系统只锁 hooks 不施工（spec §7 远期预留）。
+
+**契约要点**：`FilledBeadOptions.melt?: number` 连续熔度通道（undefined/≤0/≥1 输出逐字节=今日；矢量臂 hole-role circle `r×(1−melt)`、tint 臂 holed/holeless 双 blit α 交叉淡变和=1，`tintBlitOpts.alpha` 用毕复位）+ 7 个 `IRON_*` 表现层新常量（motion.ts，经 tuning.ts 既有 `export *`，⛔ 不进 systems-index §3）；play-page 五要素接线全确定性（蒸汽黄金角相位、⛔ Math.random）、热路径纯标量零分配。**硬不变式**：静态 playing 帧与定型帧命令流逐字节=改前 ⇒ ui-golden 11 帧零重抓零漂移、seal 零改动（实测漂移即停，K-167）；零新快照字段、零新贴图/Shader/音频、时序/音震/快进/相机/面板零改动；守卫波及面（bead-size-tier/bead-tint-arm/bead-style-settings/bead-style-seal/ux03/flow-audit/scene-vfx/confetti/snapshot-shards）零改动全绿。方案 C 钩子 = melt 锁定连续 0..1 ⛔ 回退二值，未来档位把 melt 终值映射 <1 + `IRON_BULGE_PX`/`IRON_SHEEN_ALPHA` 档位化，届时跨域独立 Epic 领号。
+
+**产出**：`production/specs/beads-iron-melt-upgrade/{spec,tasks,checklist}.md`；Base Commit `6f137905`（origin/develop 锚；规划期间并发 WXG-T-1145 推进 HEAD 至 `a058f677`，不触本单白名单文件，盲审 range 以 spec Base 为准）。执行端启动指令在 tasks.md 文首；Task 1–5 先红后绿，Review Fix Queue 占位就绪。
+
+**并发隔离（K-045）**：规划收口时工作树存在并发 1145 P2-1 在途件（暂存 `wxg-t-298-ui-golden.json` 自述字段 2 行 + TASKS-DETAIL 1145 段追记），本批提交以 pathspec 隔离，零夹带。
