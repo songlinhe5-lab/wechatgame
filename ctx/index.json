@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "3b18fd89cd506adc71de9a10e22782972bca7036aa78b99aea2484102d15ecb3",
+      "sha256": "9f2a00ccedbfd529dd884cbdddeef6963374e3298e101f54577fcfde2fd2dd7d",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 508372 15220 normal",
+          "summary": "1 production/TASKS-DETAIL.md 508464 15220 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "1b3233ff48724678254433ac62343a4e3977712b47be40a8ff9f63b1d84e8ada",
+      "sha256": "7b6cc8fc20520a282f889ae1844ee2379abe67c6e5a69e416034f157370f9960",
       "tier": "normal",
       "sections": [
         {
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15220 行 / 508372 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15220 行 / 508464 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81164,9 +81164,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 508372,
+      "tokens": 508464,
       "lines": 15220,
-      "sha256": "250d82da9356484ec3247b9851640474d019f5d60fd2d2eb3c5c16f7d5eac1a8",
+      "sha256": "1c9f7d0fecdf86429e997a1762e99990e3a3a9f2c4e37252fad80c911277b77a",
       "tier": "normal",
       "sections": [
         {
@@ -81174,7 +81174,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15221,
-          "tokens": 508355,
+          "tokens": 508447,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100845,7 +100845,7 @@
           "level": 2,
           "startLine": 15204,
           "endLine": 15221,
-          "tokens": 1760,
+          "tokens": 1851,
           "summary": "TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包） · 负责：主理人(Qoder)·规",
           "keywords": [
             "WXG",
@@ -128170,9 +128170,9 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 2477,
+      "tokens": 2569,
       "lines": 56,
-      "sha256": "c81af2a3267aa50834403ff5b5c1f9ed25951b4af3e73bbbdd1a11ab42d1398a",
+      "sha256": "1b4ca143a0c2fe50770471287bbe620927ac9e94d8ef108733389ddb61822be3",
       "tier": "normal",
       "sections": [
         {
@@ -128180,7 +128180,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 2460,
+          "tokens": 2552,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128196,7 +128196,7 @@
           "level": 2,
           "startLine": 6,
           "endLine": 14,
-          "tokens": 500,
+          "tokens": 535,
           "summary": "[x] 变更文件全集 ⊆ spec §4 白名单 —— T1–T5 提交 15 文件逐一比对全在列；两处白名单外改动均经",
           "keywords": [
             "§4",
@@ -128253,7 +128253,7 @@
           "level": 2,
           "startLine": 42,
           "endLine": 50,
-          "tokens": 546,
+          "tokens": 603,
           "summary": "结论：PASS（4 条 P2 非阻断登记）。门禁实测：定向 11 文件 148/148；typecheck/arch/e",
           "keywords": [
             "0c874256..44c79386",

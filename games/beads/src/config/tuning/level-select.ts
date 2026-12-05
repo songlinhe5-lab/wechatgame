@@ -99,8 +99,9 @@ export const LEVEL_SELECT_GEO = {
          */
         imageW: 142, imageH: 99, imageLeft: 8, imageTopDown: 37,
         /**
-         * `[WXG-T-1179]` 难/超难角标（spec §3.1）：图案槽**右上角**内挂，底缘 = 槽底
-         * （`iy + imageH`，⛔ 不压编号牌 146..181 顶带）、右缘 = 槽右。bh 24 ≤ imageH 99。
+         * `[WXG-T-1179]` 难/超难角标（spec §3.1）：图案槽**右上角**内挂，顶缘 = 槽顶
+         * （y-up 系 `iy + imageH` 即槽顶，`by = iy + imageH − h`；⛔ 不压编号牌 146..181
+         * 顶带）、右缘 = 槽右。bh 24 ≤ imageH 99。（盲审 P2-1 订正：原「底缘=槽底」措辞有误）
          */
         tierBadge: { h: 24, r: 8, padX: 6 },
         /** `[WXG-T-616]` 锁定图原生尺寸（稿 `176:21`，69×76）——只用于等比换算，⛔ 不直接铺槽。 */

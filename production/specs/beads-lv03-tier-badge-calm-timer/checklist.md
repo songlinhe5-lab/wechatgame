@@ -10,7 +10,7 @@
 - [x] 档名只读 `DIFFICULTY_TIERS.LABELS`（shell import 自 config/tuning 桶）；视图零 import `difficultyOf` / 零自查关表（L5，check:arch 绿）
 - [x] 几何全读 tuning 真源（`cellArt.tierBadge {h:24,r:8,padX:6}` / `GEO.caption {yDown:831}` / 字号读 `UI_FONT.badge`）；测试断言亦从真源取数（badgePx 解析自 UI_FONT.badge）
 - [x] `TIMER_CALM_FRAC` 注释标明「表现层 ⛔ 不进 systems-index §3」；`systems-index.md` 零 diff（check:frozen-values 绿）
-- [x] **契约裁定留档**：spec §3.1 字面「badge 底缘 = iy+imageH」会把角标顶到编号牌带（146..181），与 §6.6「角标不压名牌」矛盾 ⇒ 采**图案槽右上角**解读（顶缘 = 槽顶、底缘 = 槽顶 − tb.h），tuning 注释 + 本条同口径，请盲审确认该裁定。**盲审确认（2026-12-05）**：y-up 系下 `iy+imageH` = 槽顶，实现 `by = iy+imageH−tb.h` 与用户拍板「图案槽右上角内挂」意图一致，裁定成立；但 tuning `level-select.ts` 注释「底缘 = 槽底（iy+imageH）」措辞与代码/裁定不符 ⇒ P2-1 登记待修
+- [x] **契约裁定留档**：spec §3.1 字面「badge 底缘 = iy+imageH」会把角标顶到编号牌带（146..181），与 §6.6「角标不压名牌」矛盾 ⇒ 采**图案槽右上角**解读（顶缘 = 槽顶、底缘 = 槽顶 − tb.h），tuning 注释 + 本条同口径，请盲审确认该裁定。**盲审确认（2026-12-05）**：y-up 系下 `iy+imageH` = 槽顶，实现 `by = iy+imageH−tb.h` 与用户拍板「图案槽右上角内挂」意图一致，裁定成立；但 tuning `level-select.ts` 注释「底缘 = 槽底（iy+imageH）」措辞与代码/裁定不符 ⇒ P2-1 登记待修（**已订正 2026-12-05**：tuning 注释改「顶缘=槽顶」+ 镜像经 framework:sync 同步，sync:check 绿）
 
 ## L1–L5 红线
 
@@ -43,8 +43,8 @@
 
 **结论：PASS（4 条 P2 非阻断登记）**。门禁实测：定向 11 文件 148/148；typecheck/arch/es5spread/frozen-values/golden-reg/framework:sync:check/links/tasks 退出码全 0；`verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。**独立变异自证**：断哑色腿（timerColor 还原旧三元）⇒ 恰 7 红（play-page 三档断言 1 + 封箱腿 4a/4b 2 + 金样 play/pause/clear/finish 4），漂移态集合与 §12 登记完全一致；还原后 38/38 复绿、工作树干净 ⇒ 断言有牙、归因闭合。白名单 39 件逐一比对：36 件在列 + ctx×3 钩子自动件；镜像×9 经 `framework:sync:check` 绿机械证实与源码一致；封箱扩单件零断言改动（仅注释 + provenance + 2 sha）。金样夹具仅 6 态 sha + level-select×2 total 4869→4873（+2 rect/+2 text），fail 逐字未变；§12 登记行合 `check:golden-reg` 正则。L1–L5 零违规；systems-index/copy-tokens/音频链/金样三件 TS 零 diff。
 
-- **P2-1**：`config/tuning/level-select.ts` tierBadge 注释「底缘 = 槽底（iy+imageH）」与代码（顶缘=槽顶）不符 ⇒ 后续批订正一行（含镜像）。
-- **P2-2**：白名单扩单（镜像×9 + 封箱 2 件 + spec §4 自补行）执行端自述用户 AskUserQuestion 批准，盲审端无法复核会话记录 ⇒ **请用户追认**（仿 WXG-T-1175 ① 判例）；机械核验已过（镜像一致性 + 零断言改动）。
+- **P2-1**：`config/tuning/level-select.ts` tierBadge 注释「底缘 = 槽底（iy+imageH）」与代码（顶缘=槽顶）不符 ⇒ ✅ **已关闭（2026-12-05 盲审端小批）**：注释订正为「顶缘=槽顶（y-up 系 iy+imageH 即槽顶，by=iy+imageH−h）」，镜像经 `framework:sync` 同步、`sync:check` 绿。
+- **P2-2**：白名单扩单（镜像×9 + 封箱 2 件 + spec §4 自补行）执行端自述用户 AskUserQuestion 批准，盲审端无法复核会话记录 ⇒ ✅ **已关闭（用户 2026-12-05 盲审收口时追认，仿 WXG-T-1175 ① 判例）**；机械核验已过（镜像一致性 + 零断言改动）。
 - **P2-3**：官方复取器 `bead-style-seal-recapture.ts` frame78 读数 1838（container 2/2）≠ 测试路径 1836 = 本批前既有不同步，已登记 provenance `s3_frame_recheck_t1179` ⇒ 规划端另批处置（K-243 只报不修，本批处置正确）。
 - **P2-4**：harness/真机视觉目检未做（对比度 4.63:1 已补测达标、几何断言代证）⇒ 留真机批。
 
