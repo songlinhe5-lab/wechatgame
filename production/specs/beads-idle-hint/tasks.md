@@ -59,6 +59,9 @@
     - **具体改法**：跑下面的门禁。金样若仅因删除波纹变红，只用官方捕获脚本重抓那一帧，禁止手改。闲置提示不得成为重抓理由（时钟 0 的默认帧不能有环）。不跑 `framework:sync`（本单不改 framework）。勾选 `checklist.md`。
     - **验证命令**：`pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run check:frozen-values && pnpm run check:tasks && pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts && pnpm run verify`
     - **执行结果（WXG-T-1173 施工端）**：逐条命令均转绿；金样**未重抓**即 13/13 通过（⇒ 删波纹 + 新增静止环未改既有帧命令面）。`pnpm run verify` = 25/26，唯一 FAIL 为 `selftest:fast` 内的 `ctx:check` C 项（`memory/INDEX.md` 与 `ctx/index.json` 不同源，自规划提交 `9b0ce7ec` 起既存——该提交动了 `ctx/index.json` 而未动 `memory/INDEX.md`）；修复需跑 `pnpm run ctx:build` 并改 `ctx/`、`memory/` 两件，均在 §4 白名单外 ⇒ 未自行处理，已停下回报。
+    - **两项白名单缺口（已回报、用户 2026-12-05 裁定）**：
+      1. `ctx:check` C 项——未单独处理：本笔提交的 pre-commit 钩子步骤 ② 本就自动重建并重新暂存 `ctx/index.json` / `ctx/BUDGET.md` / `ctx/hot-files.md` / `memory/INDEX.md`（钩子设计行为），不同源已随钩子自愈。
+      2. **Cocos 镜像不在 §4 白名单**：`pnpm run verify` 的 harness 步骤会跑 `sync-framework-to-cocos.mjs`，把 `games/beads/cocos/assets/scripts/game/**` 同步为新源码副本（不入库 ⇒ 干净检出 `framework:sync:check` 必红）。用户裁定：补一笔 `chore(beads)` 镜像提交（先例 = `b499ca51`）⇒ `df0fc62b`，9 件均为脚本生成、零手改，`.meta` 仍由编辑器生成。**建议规划端后续把镜像路径写进 §4「允许修改（仅限同步脚本）」。**
 
 ## Task Dependencies
 

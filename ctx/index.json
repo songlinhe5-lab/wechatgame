@@ -125578,9 +125578,9 @@
     },
     {
       "path": "production/specs/beads-idle-hint/checklist.md",
-      "tokens": 752,
+      "tokens": 804,
       "lines": 35,
-      "sha256": "cf6e64c4d5e987dfcdacd0f241b9dea9804334e61ab89467d983e4830b78a268",
+      "sha256": "cb14540e9a28b7313ed956c3fb5e2d58751c7f35e4239a926b39953d891007e3",
       "tier": "normal",
       "sections": [
         {
@@ -125588,7 +125588,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 36,
-          "tokens": 742,
+          "tokens": 794,
           "summary": "关联：production/specs/beads-idle-hint/spec.md ｜ tasks.md ｜ Tas",
           "keywords": [
             "Checklist",
@@ -125649,11 +125649,11 @@
           "level": 2,
           "startLine": 27,
           "endLine": 31,
-          "tokens": 87,
-          "summary": "[x] 未改 framework，未跑也未要求 framework:sync",
+          "tokens": 139,
+          "summary": "[x] 未改 framework（本单零 packages/framework/ 改动）；镜像同步属白名单缺口，已回报并",
           "keywords": [
             "framework",
-            "sync",
+            "packages",
             "视觉",
             "金样本",
             "框架镜像",
@@ -126021,17 +126021,17 @@
     },
     {
       "path": "production/specs/beads-idle-hint/tasks.md",
-      "tokens": 2368,
-      "lines": 76,
-      "sha256": "cc5821d4063c56b7a15a6f24faae44f380f8898df007ac37f9558927216edd88",
+      "tokens": 2622,
+      "lines": 79,
+      "sha256": "df8c79357ff2f4ce865fe3892e8faa21139e174767261babf4209173de538665",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 闲置选珠提示",
           "level": 1,
           "startLine": 1,
-          "endLine": 77,
-          "tokens": 2359,
+          "endLine": 80,
+          "tokens": 2613,
           "summary": "关联 Spec：production/specs/beads-idle-hint/spec.md ｜ Task ID：W",
           "keywords": [
             "Tasks",
@@ -126062,8 +126062,8 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 16,
-          "endLine": 62,
-          "tokens": 1873,
+          "endLine": 65,
+          "tokens": 2127,
           "summary": "[x] Task 1: 挑选函数与时长常量",
           "keywords": [
             "Tasks",
@@ -126073,8 +126073,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 63,
-          "endLine": 68,
+          "startLine": 66,
+          "endLine": 71,
           "tokens": 25,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -126086,8 +126086,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 69,
-          "endLine": 77,
+          "startLine": 72,
+          "endLine": 80,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

@@ -25,7 +25,7 @@
 - [x] `pnpm run verify` 通过（25/26；唯一 FAIL = `selftest:fast` 内的 `ctx:check` C 项 `memory/INDEX.md` 与 `ctx/index.json` 不同源，自 HEAD 规划提交 `9b0ce7ec` 即存在，非本单引入；`framework:sync:check` 首跑红、复跑与单跑均绿）
 
 ## 4. 视觉 / 金样本 / 框架镜像（如涉及）
-- [x] 未改 framework，未跑也未要求 `framework:sync`
+- [x] 未改 framework（本单零 `packages/framework/**` 改动）；镜像同步属白名单缺口，已回报并由用户裁定补 `chore(beads)` 提交 `df0fc62b`（`framework:sync` 在 verify 的 harness 步骤里自动跑过）
 - [x] 时钟为 0 的未选中默认帧没有闲置环
 - [x] 金样仅在删除波纹导致命令变化时，用官方脚本重抓；没有手改夹具（`ui-golden.test.ts` 13 例未重抓即绿 ⇒ 命令面未变）
 
