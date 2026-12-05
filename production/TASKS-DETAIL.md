@@ -15198,3 +15198,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **用户拍板（2026-12-05）**：「我觉得这个功能没多大用，还影响整个版面的显示，请帮我分析下如果按照最佳实践，这种提示可能的方案是什么，可以留作备选」⇒ **不采纳**自动浅显示／对局快捷钮，维持设置手动开关现状；计划 Track D TODO-LV-02 条改 ✅ 并留档备选四案：A 按需放大镜提示（零常驻噪声、成本小）／B 色觉辅助调色板（复用换肤管线）／C 双侧符号模式（opt-in 真双编码、成本最高）／D 门禁⑪提档 ΔE<28（对 CVD 无效）；未来若立项推荐 A+B，C 留作完整无障碍里程碑。
 
 **产出与验证**：计划文档 Track D 两行（裁定 + 备选留档）+ 台账三处（领号注/主表/本节）；`check:links` 绿；零 src/测试/冻结常量改动 ⇒ 无需跑 verify（纯文档单）。预览产物留 `temp/lv02-preview/`（gitignore，8 帧全图 + 8 crop + 灰度三帧）。
+
+---
+
+## WXG-T-1179
+
+**TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：🔄 **规划就绪（2026-12-05）**
+
+用户令「规划TODO-LV-03任务」（2026-12-01 玩法优化计划 Track D）⇒ wxgame-handoff-plan 轻量单域：只规划锁契约，零业务代码改动。
+
+**侦察要点**：① 详情双标签已落地（WXG-T-1135，`meta-level-detail-page.ts` 难度左段+约X分钟右段），缺精确色数/豆数；TODO 旧词汇「简单/标准/挑战/BOSS」订正为现役 `DIFFICULTY_TIERS.LABELS = ['简单','中等','难','超难']`（色数口径 T-1136）。② 选关格顶带被关名名牌动态宽占满（`meta-widgets.ts drawLevelSelectCell`）⇒ 角标落**图案槽右上角**（`imageW:142/imageH:99` 与 Art 腿同式），level-detail-spec §13.5「选关格不加第二维…另批再议」裁定由本单解除范围。③ 倒计时仅末 `TIMER_URGENT_T=10s` 告急三通道，前半程高亮数字致焦虑 ⇒ 前半哑色最小改（icon/脉冲/音频不动）。④ 金样本机制为 TS 三件（`ui-golden-{scenes,capture,test}.ts`，11 态）+ 单 json 夹具，本单三处视觉变化须同批干净 worktree 重抓 + §12 登记（K-167/K-248）。⑤ 约 15 处测试字面量构造 MetaViewData ⇒ 三新投影字段必须 **optional** 防批量假红。
+
+**用户拍板（2026-12-05，三问均选推荐）**：① 选关角标 = 仅难/超难两档挂文字角标（tier≥2）；② 倒计时 = 前半哑色（剩余 > `TIMER_CALM_FRAC=0.5`×总时 ⇒ 数字 `palette.textDim`）；③ 详情期望 = 橱窗说明行「N 色 · M 豆」（`caption.yDown=831`，双标签下净空 15/16）。
+
+**契约要点**：`MetaViewData` 三 optional 字段（`wallTierBadges?: readonly (string|undefined)[]` 9 槽平行 wallSlots、`detailColorCount?`/`detailBeadCount?`）；shell 墙序缓存重建腿（:1590-1591）算档名、投影段（:1930-1932）按引用赋值，⛔ 每帧 `difficultyOf`；VM 九格预分配逐帧覆写 `tierBadge`；几何进 tuning 真源（`cellArt.tierBadge {h:24,r:8,padX:6}`、`GEO.caption`），`TIMER_CALM_FRAC` 表现层判例 ⛔ 不进 systems-index §3；视图零 import `difficultyOf`（L5）。白名单：9 src + 8 测试守卫 + 金样夹具 + ui-architecture-beads §12 + 3 ux 设计文档 + 台账/knowledge；禁触 framework/`.scene/.prefab/.meta`/§3/音频链/金样三件 TS。Out of Scope：简单/中等角标、编号牌染色、进度条胶囊、CVD/ghostSymbol 复活（1178 已裁定不采纳）、TIMER_URGENT_T/星级改动。
+
+**产出**：`production/specs/beads-lv03-tier-badge-calm-timer/{spec,tasks,checklist}.md`；Base Commit `0c874256`（origin/develop 锚）。执行端启动指令在 tasks.md 文首；T1–T8 拓扑（tuning→shell 投影→VM/角标→说明行→哑色→金样重抓批→设计文档→收尾），Review Fix Queue 占位就绪。教训引用：K-085（几何真源）/K-167（漂移单变量归因）/K-248（重抓批首父提交锚）/K-245（快照别名假绿）/K-080（kb:sync 归因）/K-142（推送双取证）。

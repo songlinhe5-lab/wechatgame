@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "e3640f97b8affb608f9e09fc0df6b92afd25f0861b7abeaa165d5075a46f50e0",
+      "sha256": "5b22ee996e11905e1470fb1b69ba23e626c5531660cbfaf51cdaa82eee52cd70",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 506608 15200 normal",
+          "summary": "1 production/TASKS-DETAIL.md 507542 15216 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "664fb87d887cac0274a6f547b6cfa37f187a78bfeb7f90b203ed0633ab41cf13",
+      "sha256": "975c067838214419287d945b64443fdb49020bf7722b0b07b0f1f1801d93d901",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 478 行 / 148454 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 479 行 / 148674 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+479 · §待排（backlog，无号，立项时领取…=449+31",
+          "summary": "§WXG 任务台账（SSOT）=1+480 · §待排（backlog，无号，立项时领取…=450+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15200 行 / 506608 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15216 行 / 507542 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15201 · §WXG-T-1167=14952+28 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15217 · §WXG-T-1170=14980+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81133,17 +81133,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 506608,
-      "lines": 15200,
-      "sha256": "454fbbb41de55ac4899e4344497282d05f2726b09a524880a43505884183b88e",
+      "tokens": 507542,
+      "lines": 15216,
+      "sha256": "b8d8c948b3ad945b67dacc8fd0a206faaa040dc6669e5651f38781361d8ba479",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15201,
-          "tokens": 506591,
+          "endLine": 15217,
+          "tokens": 507525,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100800,9 +100800,22 @@
           "anchor": "§WXG-T-1178",
           "level": 2,
           "startLine": 15190,
-          "endLine": 15201,
-          "tokens": 720,
+          "endLine": 15203,
+          "tokens": 721,
           "summary": "TODO-LV-02 评估收口：近色符号不采纳自动开 + 备选提示方案留档 · 负责：主理人(Qoder)·评估轨 · ",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "Qoder"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1179",
+          "level": 2,
+          "startLine": 15204,
+          "endLine": 15217,
+          "tokens": 930,
+          "summary": "TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包） · 负责：主理人(Qoder)·规",
           "keywords": [
             "WXG",
             "TODO",
@@ -100813,17 +100826,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 148454,
-      "lines": 478,
-      "sha256": "cc9704aa09f93018c6c82d3133c45e6aea270d24c89b1e9aaf710730c71400d2",
+      "tokens": 148674,
+      "lines": 479,
+      "sha256": "9d76860aa438dae35ae4b7171ad7966dd8b7f5fc64627d7244887d141cbeab42",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 479,
-          "tokens": 148446,
+          "endLine": 480,
+          "tokens": 148665,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100836,8 +100849,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 449,
-          "endLine": 479,
+          "startLine": 450,
+          "endLine": 480,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -128120,6 +128133,452 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
+      "tokens": 644,
+      "lines": 42,
+      "sha256": "f322e5a6b81ee3b066efffebb2d59fdd13b2b0bca20c0e6271be96231a6d1e5a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist · beads-lv03-tier-badge-calm-timer（WXG-T-1179）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 42,
+          "tokens": 627,
+          "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
+          "keywords": [
+            "Checklist",
+            "beads",
+            "lv03",
+            "tier",
+            "badge",
+            "calm"
+          ]
+        },
+        {
+          "anchor": "§契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 141,
+          "summary": "[ ] 变更文件全集 ⊆ spec §4 白名单（git diff --name-only 0c874256..HEAD",
+          "keywords": [
+            "§4",
+            "spec",
+            "git",
+            "diff",
+            "name",
+            "only"
+          ]
+        },
+        {
+          "anchor": "§L1–L5 红线",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 20,
+          "tokens": 98,
+          "summary": "[ ] L1：零 .scene/.prefab/.meta 改动",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "红线"
+          ]
+        },
+        {
+          "anchor": "§自动化门禁（退出码全 0，⛔ SKIP 当 PASS）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 29,
+          "tokens": 94,
+          "summary": "[ ] 定向：T2–T5 各 vitest 命令（tasks.md 逐条）全绿",
+          "keywords": [
+            "SKIP",
+            "PASS",
+            "vitest",
+            "tasks",
+            "自动化门禁",
+            "退出码全"
+          ]
+        },
+        {
+          "anchor": "§金样本与视觉",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 125,
+          "summary": "[ ] 重抓在干净 worktree 锚点（K-167/K-248）；连跑两遍 sha 一致",
+          "keywords": [
+            "worktree",
+            "sha",
+            "金样本与视觉"
+          ]
+        },
+        {
+          "anchor": "§收尾闭环",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 42,
+          "tokens": 88,
+          "summary": "[ ] production/TASKS.md / TASKS-DETAIL.md 回填完成 + 验证读数",
+          "keywords": [
+            "production",
+            "TASKS",
+            "DETAIL",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv03-tier-badge-calm-timer/spec.md",
+      "tokens": 2934,
+      "lines": 114,
+      "sha256": "36e4c0426d4e0eaae76d058a8e5a08bc8acd6d0bd895c08b130fac898c279ce9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec · beads LV-03：选关难/超难角标 + 详情橱窗期望行 + 倒计时前半哑色",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 114,
+          "tokens": 2905,
+          "summary": "Feature：beads-lv03-tier-badge-calm-timer",
+          "keywords": [
+            "Spec",
+            "beads",
+            "Feature",
+            "lv03",
+            "tier",
+            "badge"
+          ]
+        },
+        {
+          "anchor": "§1 背景与现状",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 201,
+          "summary": "详情双标签已落地（meta-level-detail-page.ts:166-183：难度左段 + 约 X 分钟右段）；",
+          "keywords": [
+            "meta",
+            "level",
+            "detail",
+            "page",
+            "背景与现状"
+          ]
+        },
+        {
+          "anchor": "§2 设计决策（已拍板，不再议）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 141,
+          "summary": "角标只挂 tier≥2（难/超难）；锁格不挂（未解锁不剧透难度）。",
+          "keywords": [
+            "tier",
+            "设计决策",
+            "已拍板",
+            "不再议"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 69,
+          "tokens": 896,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 选关角标",
+          "level": 3,
+          "startLine": 39,
+          "endLine": 47,
+          "tokens": 316,
+          "summary": "MetaViewData.wallTierBadges?: readonly (string \\ undefined)[",
+          "keywords": [
+            "MetaViewData",
+            "wallTierBadges",
+            "readonly",
+            "string",
+            "undefined",
+            "选关角标"
+          ]
+        },
+        {
+          "anchor": "§3.2 倒计时前半哑色",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 54,
+          "tokens": 119,
+          "summary": "TIMER_CALM_FRAC = 0.5 config/tuning/gameplay.ts 新增；注释标明「表现层常",
+          "keywords": [
+            "TIMER_CALM_FRAC",
+            "config",
+            "tuning",
+            "gameplay",
+            "倒计时前半哑"
+          ]
+        },
+        {
+          "anchor": "§3.3 详情橱窗说明行",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 62,
+          "tokens": 224,
+          "summary": "MetaViewData.detailColorCount?: number / detailBeadCount?: n",
+          "keywords": [
+            "MetaViewData",
+            "detailColorCount",
+            "number",
+            "detailBeadCount",
+            "详情橱窗说明"
+          ]
+        },
+        {
+          "anchor": "§3.4 金样本重抓批",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 69,
+          "tokens": 204,
+          "summary": "复取器：games/beads/tests/ui-golden-capture.ts（跑法见其头注：WXG298_SOU",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "golden",
+            "capture",
+            "WXG298_SOU"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 95,
+          "tokens": 549,
+          "summary": "允许新增：",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 104,
+          "tokens": 134,
+          "summary": "简单/中等档角标、编号牌染色、选关格第二维文字（T-1135 裁定维持）。",
+          "keywords": [
+            "Out",
+            "Scope"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 105,
+          "endLine": 114,
+          "tokens": 414,
+          "summary": "1. 主路径·角标：WHEN A06 墙序 P6（难）/P9（超难）已解锁 THEN 对应格图案槽右上角恰一枚角标（re",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "A06",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv03-tier-badge-calm-timer/tasks.md",
+      "tokens": 1680,
+      "lines": 80,
+      "sha256": "aec6935fbf00b5fd67ef06f32b2a00163bcb6b7b1527fba0879f2170c15e9bfa",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks · beads-lv03-tier-badge-calm-timer（WXG-T-1179）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 80,
+          "tokens": 1664,
+          "summary": "",
+          "keywords": [
+            "Tasks",
+            "beads",
+            "lv03",
+            "tier",
+            "badge",
+            "calm"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（一键复制给 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 14,
+          "tokens": 199,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "一键复制给"
+          ]
+        },
+        {
+          "anchor": "§T1 · tuning 三常量（几何/表现真源先行）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 23,
+          "tokens": 151,
+          "summary": "目标文件：games/beads/src/config/tuning/gameplay.ts、level-select.",
+          "keywords": [
+            "tuning",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "gameplay"
+          ]
+        },
+        {
+          "anchor": "§T2 · shell 投影 + MetaViewData 三 optional 字段",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 32,
+          "tokens": 205,
+          "summary": "目标文件：games/beads/src/view/meta-types.ts、games/beads/src/game",
+          "keywords": [
+            "shell",
+            "MetaViewData",
+            "optional",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§T3 · 选关 VM + 角标绘制腿",
+          "level": 2,
+          "startLine": 33,
+          "endLine": 39,
+          "tokens": 195,
+          "summary": "目标文件：games/beads/src/view/level-select-view-model.ts、games/b",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "level",
+            "select"
+          ]
+        },
+        {
+          "anchor": "§T4 · 详情橱窗说明行腿",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 46,
+          "tokens": 211,
+          "summary": "目标文件：games/beads/src/view/meta-level-detail-page.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "level"
+          ]
+        },
+        {
+          "anchor": "§T5 · 倒计时前半哑色",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 53,
+          "tokens": 108,
+          "summary": "目标文件：games/beads/src/view/play-page.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§T6 · 金样本重抓批 + §12 登记（T1–T5 提交后）",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 63,
+          "tokens": 181,
+          "summary": "目标文件：games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json",
+          "keywords": [
+            "§12",
+            "games",
+            "beads",
+            "tests",
+            "fixtures__",
+            "wxg"
+          ]
+        },
+        {
+          "anchor": "§T7 · 设计文档三件注记",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 69,
+          "tokens": 134,
+          "summary": "目标文件：games/beads/design/ux/ux-spec.md、level-detail-spec.md、a",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "spec",
+            "level",
+            "detail"
+          ]
+        },
+        {
+          "anchor": "§T8 · 收尾闭环",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 77,
+          "tokens": 131,
+          "summary": "目标文件：production/TASKS.md、production/TASKS-DETAIL.md、producti",
+          "keywords": [
+            "production",
+            "TASKS",
+            "DETAIL",
+            "producti",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 80,
+          "tokens": 22,
+          "summary": "（盲审端追加 T-Fix-01..N 占位；执行端 ⛔ 自填自勾）",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]
