@@ -30,13 +30,13 @@
 - [x] ux-spec 划线注记 + CHANGELOG 追加一条完成；QA 历史基线报告未改写
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1176` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1176` 已执行并记录沉淀统计（新增/修改/激活/归档）
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1176` 完成状态与实测摘要（盲审收口批，Qoder）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1176` 已执行并记录沉淀统计（新增/修改/激活/归档，见 §6）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证（收口提交哈希见台账）
 
 ## 6. 变异自证 / 盲审记录（执行端与盲审端填写）
 
 - 变异自证（T1 先红后绿，旧实现 = 变异体）：
   - 红证据（Task 1，改判后未断流）：flow-audit S1 **2/2 红**（`fx.dim` 收到 `0.26` ≠ undefined，满档/中段/reduceMotion 三帧全中；余 25 例绿）；ux03 S1 **5/5 红**（C1×4 盘 + C3 飞行例，同因 dim=0.26 在场；S2–S6 共 17 例绿）。红 ⇒ 退役门有牙，坐实旧乘暗实现必被拦。
   - 绿证据（Task 2 断流后）：`flow-audit + ux03 + selection-anchor + idle-hint` 定向 **4 文件 104/104 绿**；`typecheck` Done；`check:frozen-values` OK；`framework:sync:check` 绿；`blit-carrier-reuse` 10/10、`canvas2d-renderer-tint` 14/14 零改动恒绿；`verify` **26/26 PASS**（金样/封箱含在 `test` 项，零重抓）。
-- 盲审记录：`<待填：轮次 / 结论 PASS·CONCERNS·FAIL / P0–P2 清单 / commit range>`
+- 盲审记录：**第 1 轮 · PASS**（Qoder，2026-12-05）｜range `8a8b311b..a9f8f80c`（本单提交 `a9f8f80c` 13 件全在白名单；区间内 `28361a27` 归属并发 WXG-T-1145 收口，非本单夹带）。零信任复核实测：定向 5 文件 **114/114** + canvas2d-tint **14/14** 绿；`typecheck`/`check:arch`/`check:es5spread`/`check:frozen-values`/`check:links`/`check:tasks` 全绿；`framework:sync:check` 绿（beads 128+160 / breakout 128+16 一致）；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。**盲审端独立变异自证**：临时还原旧乘暗表达式（0.26 字面量等价变异）⇒ 恰好 **7 红**（flow-audit S1×2 + ux03 S1×5，含 C3 飞行例），余 42 绿，验毕 `git checkout` 还原、工作树全清 ⇒ 退役门有牙、非凑绿。P0/P1/P2：**零缺陷**。`kb:sync --task=WXG-T-1176`：新增 0 / 修改 0 / 激活 0 / 归档 0（零写入，无新沉淀候选；最小断流退役模式已有 K-110/K-117 覆盖）。

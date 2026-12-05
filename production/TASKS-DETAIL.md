@@ -15145,7 +15145,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1176
 
-**Focus Dim 退役：抬起不再压暗邻珠（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：🔄 **规划就绪（2026-12-05）**
+**Focus Dim 退役：抬起不再压暗邻珠（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：✅ **完成（2026-12-05，施工 + 盲审 PASS 收口）**
 
 用户直报「珠面抬起时候，附近珠子不要变暗，大面积的变暗变亮会感觉整体在闪烁，盘面不稳定」⇒ 按 `wxgame-handoff-plan` SOP 落盘 `production/specs/beads-focus-dim-retire/` 三件套。Base Commit `684390a2638dcee9fe1b91948a71d024bcf34cff`（工作树干净）。
 
@@ -15155,4 +15155,6 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **契约要点**：仅 `play-page.ts` 源头 `dimMix` 恒 0 + 删 `FOCUS_DIM_MIX` import；`FOCUS_DIM_MIX=0.26` / `FOCUS_DIM_MS=120` 值不动；框架 dim 基建、carrier dim 腿、`focusDimProgress` 状态斜坡**休眠保留**（selection-anchor / idle-hint / blit-carrier-reuse / canvas2d-renderer-tint 四守卫零改动恒绿）。退役门 = flow-audit S1 + ux03 S1 改判「任意帧全 blit 零 dim/dimStop/alpha」，先红后绿 = 变异自证。默认帧金样零漂移⛔重抓。文档对齐：ux-spec 过关演出条 Focus Dim 措辞划线 + CHANGELOG 追加一条。镜像仅 beads 侧 play-page / motion 两件（framework:sync 产物）。
 
-**产出**：`production/specs/beads-focus-dim-retire/{spec,tasks,checklist}.md`；执行端启动指令在 tasks.md 文首。待执行端施工 → `wxgame-handoff-review` 盲审收口。
+**产出**：`production/specs/beads-focus-dim-retire/{spec,tasks,checklist}.md`；执行端启动指令在 tasks.md 文首。
+
+**施工与盲审收口（2026-12-05）**：执行端提交 `a9f8f80c`（13 件全在 spec §4 白名单：play-page `dimMix` 恒 0 + 删 `FOCUS_DIM_MIX` import、motion 退役注记、flow-audit S1×2 + ux03 S1×5 改判零 dim、ux-spec v1.60 划线 + CHANGELOG 追加、镜像两件 sync 产物、ctx 钩子三件）。盲审（Qoder，range `8a8b311b..a9f8f80c`）**第 1 轮 PASS · 零缺陷**：逐行 diff 与 spec §3 逐字吻合（`dimOn`/`focusInk`/三处赋值/飞行腿逐字未动，S4/S5/S6 零改动）；定向 5 文件 114/114 + canvas2d-tint 14/14 绿；`verify` **26 PASS / 0 SKIP / 0 FAIL**；`framework:sync:check` 绿；金样零重抓。**盲审端独立变异自证**：临时还原旧乘暗表达式 ⇒ 恰好 7 红（S1 全部退役门，含 C3 飞行例）余 42 绿，验毕还原 ⇒ 新断言有牙非凑绿。区间内 `28361a27` 归属并发 WXG-T-1145 收口（knowledge/* + 台账），非本单夹带（K-045 隔离核验）。`kb:sync` 沉淀统计见 checklist §6。

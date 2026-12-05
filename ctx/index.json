@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "ddda13e4ec11ae7efee5d8945406be5be72b9c32a068b882bb13b597e61cb077",
+      "sha256": "1e63ecbc00c04d167cb0d886ae42d50c7b004f2fffa0ed1f20386c4f5f2aee29",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 502997 15158 normal",
+          "summary": "1 production/TASKS-DETAIL.md 503285 15160 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "28435b9337dce76e7a382d2d321c4e140293e1c171a8bdd3107e893832fbce0b",
+      "sha256": "64216b5f1e023e0ec629d165ae395fd9b14a9da9d1fb566ba6c94eddeb38a3e4",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 476 行 / 147690 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 476 行 / 147702 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15158 行 / 502997 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15160 行 / 503285 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15159 · §WXG-T-1165=14885+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15161 · §WXG-T-1165=14885+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81045,17 +81045,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 502997,
-      "lines": 15158,
-      "sha256": "1277dbea7af13a140366ecf9ea25f9152a4a9dbbbdd20dfd264e0e036dccc7fb",
+      "tokens": 503285,
+      "lines": 15160,
+      "sha256": "8609ef0da39ccb0c55c032d204b411631103f62de00a51e6b67ee6d647d8bc93",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15159,
-          "tokens": 502980,
+          "endLine": 15161,
+          "tokens": 503268,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100686,9 +100686,9 @@
           "anchor": "§WXG-T-1176",
           "level": 2,
           "startLine": 15146,
-          "endLine": 15159,
-          "tokens": 529,
-          "summary": "Focus Dim 退役：抬起不再压暗邻珠（交接包） · 负责：主理人(Qoder)·规划轨 · 状态：🔄 规划就绪（",
+          "endLine": 15161,
+          "tokens": 817,
+          "summary": "Focus Dim 退役：抬起不再压暗邻珠（交接包） · 负责：主理人(Qoder)·规划轨 · 状态：✅ 完成（202",
           "keywords": [
             "WXG",
             "Focus",
@@ -100700,9 +100700,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 147690,
+      "tokens": 147702,
       "lines": 476,
-      "sha256": "6899d71da3afd812a05e534e790ecde17a3b81e3e0604aa588d5651797b384c0",
+      "sha256": "dfe956c63838b1bca12f5a5a6ea6db74da1671d0850c65f2aa0968616d175569",
       "tier": "hot",
       "sections": [
         {
@@ -100710,7 +100710,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 477,
-          "tokens": 147681,
+          "tokens": 147694,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126048,9 +126048,9 @@
     },
     {
       "path": "production/specs/beads-focus-dim-retire/checklist.md",
-      "tokens": 1178,
+      "tokens": 1461,
       "lines": 42,
-      "sha256": "03e241697f88fab99cebe6a4e00517b63ce919085dda9d47a06aa737f3d10af6",
+      "sha256": "c8664da50f60f03a0162299bcbde6d42cdc33dbecf43969011eff2e146418766",
       "tier": "normal",
       "sections": [
         {
@@ -126058,7 +126058,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 42,
-          "tokens": 1160,
+          "tokens": 1443,
           "summary": "关联：production/specs/beads-focus-dim-retire/spec.md ｜ tasks.m",
           "keywords": [
             "Checklist",
@@ -126134,8 +126134,8 @@
           "level": 2,
           "startLine": 32,
           "endLine": 36,
-          "tokens": 100,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 123,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -126150,7 +126150,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 42,
-          "tokens": 247,
+          "tokens": 506,
           "summary": "变异自证（T1 先红后绿，旧实现 = 变异体）：",
           "keywords": [
             "变异自证",
