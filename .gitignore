@@ -10,6 +10,8 @@ build/
 dist/
 out/
 *.tsbuildinfo
+# Cocos 扩展插件的 webpack 分发产物（~90MB，用户 2026-12-05 裁定不入 git 历史）
+webpack-dist/
 
 # 浏览器验证器的临时副本
 dev/harness/.smoke/
