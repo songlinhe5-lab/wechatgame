@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "ecfecf87 · 工作树（WXG-T-298）",
+  "capturedFrom": "a058f677 · 工作树（WXG-T-1145 P2-1 自述字段收口）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -14,7 +14,7 @@
     "seed": "beads-ui-golden",
     "clock": 1700000000000,
     "step": 0.016666666666666666,
-    "level": "simpleTestLevel() 6×5（fail 场景 time=30，冲刺场景 sprintTime=90）",
+    "level": "simpleTestLevel() 6×5（默认 id=90 / time=300；clear 钉 id=91 ⇒ 永不为章末 Boss 档；fail 场景 time=30，冲刺场景 sprintTime=90）",
     "menuSeed": {
       "staminaCur": 8,
       "maxUnlockedLevel": 9

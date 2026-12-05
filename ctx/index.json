@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "dc906d29333afb0ae150bc47c2ff41bf9cf07482e86cf34344f91957cf587bcf",
+      "sha256": "c49787d462ed2294dfda122a05fdfb1896e0211fbfbe9f3f95a9401863db1785",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 505066 15184 normal",
+          "summary": "1 production/TASKS-DETAIL.md 505316 15184 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "11076f185f3f92de2c8961285fae4d36292157f00ec8a7a1ec5a819c061e1639",
+      "sha256": "a59d06b20b066680e03f87c4039be71850cb23802891225cd5f36eea6b3426e0",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 477 行 / 148030 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 477 行 / 148110 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15184 行 / 505066 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15184 行 / 505316 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81085,9 +81085,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 505066,
+      "tokens": 505316,
       "lines": 15184,
-      "sha256": "4ff8f904fcc883a0f9919a9dd548f01748f6f2cdf866a5a5a685d1cb21a84446",
+      "sha256": "44b4cb814eabed37b44c127844e4d5a8c9cf22efde0c176b5a4cab978e5c60f7",
       "tier": "normal",
       "sections": [
         {
@@ -81095,7 +81095,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15185,
-          "tokens": 505049,
+          "tokens": 505299,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100267,7 +100267,7 @@
           "level": 2,
           "startLine": 14357,
           "endLine": 14422,
-          "tokens": 3664,
+          "tokens": 3914,
           "summary": "承用户令：「开始金样本重抓批，先核对 7 帧漂移的 Figma 登记」（2026-12-01）。",
           "keywords": [
             "WXG",
@@ -100279,7 +100279,7 @@
           "level": 3,
           "startLine": 14369,
           "endLine": 14422,
-          "tokens": 3099,
+          "tokens": 3349,
           "summary": "审阅范围：本批四提交 c532a097 / 15996bae / aa658f75 / a3d81d27（无交接三件套，",
           "keywords": [
             "Qoder",
@@ -100752,9 +100752,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 148030,
+      "tokens": 148110,
       "lines": 477,
-      "sha256": "75bee2c1d60d566519e90462eb392127e1237c3fd9194728e258d492790452fd",
+      "sha256": "75e17d0117f36ba966dc1774f33354cc901e890612428eb42faafde1a3c5b8e3",
       "tier": "hot",
       "sections": [
         {
@@ -100762,7 +100762,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 478,
-          "tokens": 148021,
+          "tokens": 148101,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
