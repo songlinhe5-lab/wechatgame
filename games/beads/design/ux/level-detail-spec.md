@@ -222,3 +222,11 @@
 
 - 详情页不再显示精确 `时限：mm:ss`，改 `约 X 分钟`；精确值仍在 `level.time` 与开局档位。若 3★ 规划需要精确秒，回退为 `时限：mm:ss`（一行改）。
 - 选关格不加第二维：编号牌 65×35 + 星带 + 珠面槽 142×99 已占满，另批再议。
+
+## 14. 橱窗说明行「N 色 · M 豆」（WXG-T-1179 · 2026-12-05 用户拍板）
+
+- **动机**：§13 双标签只给档名与约时长，缺**精确期望**（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加案已被否，落位 = **橱窗说明行**（图案底缘 805 与星行顶 858 之间净空带）。
+- **几何**：`LEVEL_DETAIL_GEO.caption.yDown = 831`（中线）；22px 字面 820..842，两侧净空 15 / 16（≥15 验收线）；中心 x = 橱窗轴 377.5（`showcase.x + w/2`，偏移口径同 §12）。
+- **数据**：shell 开详情时投影 `detailColorCount` / `detailBeadCount`（= 同一次 `difficultyOf(level)` 的 `.c` / `.n`，与 `detailTierLabel` 同批，⛔ 二次计算）；视图 ⛔ 自查关表（L5）。任一缺省 ⇒ 零说明行命令。
+- **文案**：`` `${c} 色 · ${n} 豆` ``（内联模板判例同「约 X 分钟」）；`UI_FONT.cell` / `palette.plateTitleInk` / center/middle；⛔ 不读 `largeText`（同 §13 双标签）。
+- **验收**：见交接包 `production/specs/beads-lv03-tier-badge-calm-timer/spec.md` §6.5/6.6（`meta-level-detail.test.ts` 真壳腿钉恰一条 + 净空；`level-detail-showcase.test.ts` 钉缺省零命令）。

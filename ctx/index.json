@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "b415fcdb98cfccf15a15196d1c6d38c1465670d2de6aa45725fc01a12bea1473",
+      "sha256": "05a49a0915eeb050d5b227d520bcb44b5e69beab20c3ab2e9d9e47b9b7018696",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "975c067838214419287d945b64443fdb49020bf7722b0b07b0f1f1801d93d901",
+      "sha256": "d31a64d1f3f2e067bfe66de67e895edd25fb5e6be2fcf1ee9bbf6eb673e6e40b",
       "tier": "normal",
       "sections": [
         {
@@ -913,7 +913,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 41772 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 42084 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -43783,17 +43783,17 @@
     },
     {
       "path": "games/beads/design/ux/arc-level-select-spec.md",
-      "tokens": 24624,
-      "lines": 377,
-      "sha256": "cf3d47e4cf0e9ca68d83364f0157cb3d975d04831aa28372b1673493fadaee3e",
+      "tokens": 24935,
+      "lines": 384,
+      "sha256": "f7af58b0db2da818a8cc27ca8ed7230c59c1a1d482a667aa71ab756442881335",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 大关选关页（Level Select by Arc · 曾用名「主题选关页」，原文件名 `theme-level-select-spec.md`）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 378,
-          "tokens": 24582,
+          "endLine": 385,
+          "tokens": 24893,
           "summary": "项目：games/beads · 版本 v1.13（2026-10-22 · WXG-T-346 art 批）：§8.2",
           "keywords": [
             "theme-level-select-spec.md",
@@ -43997,6 +43997,22 @@
             "sel",
             "落码改动面登",
             "已外移分片"
+          ]
+        },
+        {
+          "anchor": "§10 选关格「难/超难」角标（WXG-T-1179 · 2026-12-05 用户拍板）",
+          "level": 2,
+          "startLine": 379,
+          "endLine": 385,
+          "tokens": 287,
+          "summary": "裁定：仅 DIFFICULTY_TIERS tier≥2（难/超难）两档挂文字角标；简单/中等零噪声不挂（三案之一，用户",
+          "keywords": [
+            "WXG",
+            "DIFFICULTY_TIERS",
+            "tier",
+            "选关格",
+            "超难",
+            "角标"
           ]
         }
       ]
@@ -44517,17 +44533,17 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 6193,
-      "lines": 224,
-      "sha256": "8b32f694acff75ea1bc68a20b1e9ed1bda683fe2f6a6c21d48ef7c757c679e75",
+      "tokens": 6558,
+      "lines": 232,
+      "sha256": "b2740979ceb09b10f06386afeec3b8fc6917aa667b1853074842e4847ab7d76f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 225,
-          "tokens": 6174,
+          "endLine": 233,
+          "tokens": 6539,
           "summary": "项目：games/beads · 版本 v1.1（2026-11-29 · WXG-T-1135）：补 §13 双标签（",
           "keywords": [
             "§13",
@@ -44819,6 +44835,21 @@
             "level",
             "time",
             "偏差与不在射"
+          ]
+        },
+        {
+          "anchor": "§14 橱窗说明行「N 色 · M 豆」（WXG-T-1179 · 2026-12-05 用户拍板）",
+          "level": 2,
+          "startLine": 226,
+          "endLine": 233,
+          "tokens": 340,
+          "summary": "动机：§13 双标签只给档名与约时长，缺精确期望（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加",
+          "keywords": [
+            "§13",
+            "WXG",
+            "TODO",
+            "橱窗说明行",
+            "用户拍板"
           ]
         }
       ]
@@ -45328,9 +45359,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 41772,
+      "tokens": 42084,
       "lines": 528,
-      "sha256": "d3da164f15448db7665f1c46048d3c823b1697b545572db4339b14be52303818",
+      "sha256": "beceea666a3f1ca30886cf34a3a1567fae63cdc2dd42e4a17fb5805eb3eef378",
       "tier": "normal",
       "sections": [
         {
@@ -45338,8 +45369,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 529,
-          "tokens": 41763,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.61 · 任务号 WXG-T-1177（v1.61 = 烫豆",
+          "tokens": 42075,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.62 · 任务号 WXG-T-1179（v1.62 = 选难",
           "keywords": [
             "Spec",
             "beads",
@@ -45381,7 +45412,7 @@
           "level": 2,
           "startLine": 64,
           "endLine": 284,
-          "tokens": 8722,
+          "tokens": 8807,
           "summary": "",
           "keywords": [
             "§3.1",
@@ -45397,7 +45428,7 @@
           "level": 3,
           "startLine": 66,
           "endLine": 92,
-          "tokens": 756,
+          "tokens": 841,
           "summary": "",
           "keywords": [
             "玩法",

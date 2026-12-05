@@ -375,3 +375,10 @@
 ## 9. ⚠ 落码改动面登记（**已外移分片**）
 
 > C-1…C-8 整表（§9）、各批改动叙事与 **v1.3（3×3 改版）落码面**逐字外移至同目录 **`arc-level-select-spec.s9-history.md` §11**（动机 = 本文实测越 8000 B 门 ⇒ 分片而非申请豁免）。**C-1…C-5 已落码**（分片 §9 状态行）；v1.3 3×3 与 Q15 合形 **已落码（EP13-FU-1 / WXG-T-290）**，图元重采 = `risks.md §4b`。
+
+## 10. 选关格「难/超难」角标（WXG-T-1179 · 2026-12-05 用户拍板）
+
+- **裁定**：仅 `DIFFICULTY_TIERS` tier≥2（难/超难）两档挂文字角标；简单/中等零噪声不挂（三案之一，用户选推荐）。**§13.5「选关格不加第二维」的空间裁定在本档解除**：角标不占顶带，落**图案槽右上角**。
+- **几何**：`LEVEL_SELECT_GEO.cellArt.tierBadge = { h: 24, r: 8, padX: 6 }`；底缘 = 槽底（`iy + imageH`，⛔ 不压编号牌 146..181 顶带）、右缘贴槽右；`bw = 字数 × UI_FONT.badge(14) + 12`（超难 40 ≤ imageW 142）。饰层 'hud' 段内、星带之后（T-1030 层序 ⇒ 恒在珠面之上）。
+- **数据**：shell 随墙序缓存重建 `wallTierBadges`（⛔ 每帧 `difficultyOf`），档名只读 `DIFFICULTY_TIERS.LABELS`；**锁格不挂**（未解锁不剧透难度）。
+- **验收**：`production/specs/beads-lv03-tier-badge-calm-timer/spec.md` §6.1/6.2；测试 = `level-select-view-model.test.ts` / `arc-level-select-page.test.ts` / `arc-wall-locked.test.ts`。
