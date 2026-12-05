@@ -443,7 +443,7 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
     expect(beadBlits(render(snap))).toHaveLength(1);
   });
 
-  it('M2：无 tint 时活跃飞行走矢量圆，且命令位于托盘之后', () => {
+  it('M2：无 tint 时活跃飞行走矢量圆，且命令位于托盘之前', () => {
     const h = emptyHarness('wxgame.beads.test.flow04-m2-vector');
     const base = h.game.snapshot;
     const snap = {
@@ -474,6 +474,68 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
       ),
       '飞行珠的矢量圆必须出现在托盘容器之前（托盘面板遮住越区段）',
     ).toBe(true);
+  });
+
+  // [WXG-T-1169 · T-Fix-01] 用户裁定后半句「珠子飞进托盘的槽，需要在托盘上面」的层序守卫：
+  // 盲审变异 B（toTray 路 `drawFlights(..., true)` 挪到 `drawTray` 前）曾在全量门禁下零红
+  // （S7/ux03 只断言 `flightsTray` 容器**存在性**，存在性 ≠ 层序）。本守卫双臂钉死：
+  // 矢量臂 = `flightsTray` 容器起始索引 > `trayEnd` 且飞行圆在其子树内；
+  // tint 臂 = 在途珠 blit（`fx.flight === 1`）落在 `flightsTray` 子树内（容器子树整体在
+  // 托盘之后 ⇒ 真机 BlitLayerUI 压过面板，P0-6 语义）。
+  it('M3：board→tray 飞行珠的 flightsTray 容器必须位于托盘容器之后（矢量臂 + tint 臂）', () => {
+    const h = emptyHarness('wxgame.beads.test.flow04-m3-tray-above');
+    const base = h.game.snapshot;
+    const snap = {
+      ...base,
+      flightCount: 1,
+      flightKinds: [FLIGHT_KIND_BOARD_TO_TRAY, ...base.flightKinds.slice(1)],
+      flightFromRows: [1, ...base.flightFromRows.slice(1)],
+      flightFromCols: [1, ...base.flightFromCols.slice(1)],
+      flightToRows: [0, ...base.flightToRows.slice(1)],
+      flightToCols: [0, ...base.flightToCols.slice(1)],
+      flightSlots: [0, ...base.flightSlots.slice(1)],
+      flightColors: [1, ...base.flightColors.slice(1)],
+      flightProgress: [0, ...base.flightProgress.slice(1)],
+      flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
+    };
+    // 容器界口径同 M2（trayEnd = tray 起始后的首个 containerEnd）。
+    const bounds = (m: RenderModel) => {
+      const trayStart = m.commands.findIndex((c) => c.kind === 'container' && c.id === 'tray');
+      expect(trayStart).toBeGreaterThanOrEqual(0);
+      const trayEnd = m.commands.findIndex((c, i) => i > trayStart && c.kind === 'containerEnd');
+      expect(trayEnd).toBeGreaterThan(trayStart);
+      const flightsStart = m.commands.findIndex((c) => c.kind === 'container' && c.id === 'flightsTray');
+      expect(flightsStart, 'toTray 路必须开 flightsTray 容器').toBeGreaterThanOrEqual(0);
+      const flightsEnd = m.commands.findIndex((c, i) => i > flightsStart && c.kind === 'containerEnd');
+      expect(flightsEnd).toBeGreaterThan(flightsStart);
+      return { trayEnd, flightsStart, flightsEnd };
+    };
+
+    // ── 矢量臂（无 tint）──
+    const model = render(snap);
+    const b = bounds(model);
+    expect(b.flightsStart, 'flightsTray 容器必须整体开在托盘容器结束之后（飞进托盘的槽在托盘上面）')
+      .toBeGreaterThan(b.trayEnd);
+    const from = boardPoint(snap, 1, 1); // progress=0 ⇒ eased=0、sin(0)=0 ⇒ 珠心 = 起点盘格心
+    expect(
+      model.commands.slice(b.flightsStart + 1, b.flightsEnd).some(
+        (c) => c.kind === 'circle' && Math.abs(c.x - from.x) < 1e-6 && Math.abs(c.y - from.y) < 1e-6,
+      ),
+      'board→tray 飞行珠的矢量圆必须落在 flightsTray 子树内',
+    ).toBe(true);
+
+    // ── tint 臂 ──
+    setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    const modelT = render(snap);
+    const bt = bounds(modelT);
+    const flightBlit = modelT.commands.findIndex(
+      (c) => c.kind === 'blit' && c.fx?.flight === 1,
+    );
+    expect(flightBlit, 'tint 臂在途珠必须打 fx.flight 标记').toBeGreaterThanOrEqual(0);
+    expect(flightBlit, '在途珠 blit 必须落在 flightsTray 子树内（真机压过托盘面板）')
+      .toBeGreaterThan(bt.flightsStart);
+    expect(flightBlit).toBeLessThan(bt.flightsEnd);
+    expect(flightBlit, '在途珠 blit 索引必须晚于托盘容器结束').toBeGreaterThan(bt.trayEnd);
   });
 
   it('空池 + fitZoom + 未选中默认帧零新增珠图元', () => {

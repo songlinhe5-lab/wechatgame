@@ -1,24 +1,24 @@
 # Checklist: beads-flight-tray-layer-guard
 
 ## 1. 契约一致性
-- [ ] M3 守卫断言与 spec §3 逐条一致（矢量臂 + tint 臂层序）
-- [ ] M2 仅标题修正，断言逐字节未动
-- [ ] 业务代码（`src/view/**` / cocos 镜像）零改动
+- [x] M3 守卫断言与 spec §3 逐条一致（矢量臂 + tint 臂层序）
+- [x] M2 仅标题修正，断言逐字节未动（diff 仅 `it(...)` 标题行「之后」→「之前」）
+- [x] 业务代码（`src/view/**` / cocos 镜像）零改动（`framework:sync:check` ✅ 佐证）
 
 ## 2. 工程红线 L1–L5
-- [ ] 无 `.scene` / `.prefab` / `.meta` 触碰
-- [ ] 测试文件无 `import 'cc'`、无 `Math.random()`
-- [ ] 白名单核验：`git diff --name-only` 100% 落 spec §4
+- [x] 无 `.scene` / `.prefab` / `.meta` 触碰
+- [x] 测试文件无 `import 'cc'`、无 `Math.random()`
+- [x] 白名单核验：`git diff --name-only` 100% 落 spec §4（仅 `flight-fx.test.ts` + 本包 tasks/checklist；并发脏文件 `games/beads/package.json`、`games/breakout/.../information.json` 未入暂存，K-045）
 
 ## 3. 测试真实性
-- [ ] 变异 B（toTray 挪到 drawTray 前）必红 ≥1 例，记录红例数与还原取证
-- [ ] 变异 A（toGrid 挪到 drawTray 后）M2 仍必红
-- [ ] 既有断言零删除 / 零放宽；金样夹具零改动
+- [x] 变异 B（toTray 挪到 drawTray 前）必红 ≥1 例，记录红例数与还原取证（M3 红 1 例：`expected 236 to be greater than 335`；`git checkout` 还原，worktree 已删）
+- [x] 变异 A（toGrid 挪到 drawTray 后）M2 仍必红（红 1 例，M3 保持绿）
+- [x] 既有断言零删除 / 零放宽；金样夹具零改动（ui-golden 13 态零漂移）
 
 ## 4. 门禁
-- [ ] 定向 5 文件 vitest 全绿
-- [ ] `pnpm run typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `framework:sync:check`
-- [ ] `pnpm run verify` 26 PASS / 0 SKIP / 0 FAIL；`check:links` / `check:tasks`
+- [x] 定向 5 文件 vitest 全绿（**94/94** = 基线 93 + M3）
+- [x] `pnpm run typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `framework:sync:check`（arch 1 既有 warning，与盲审基线一致）
+- [x] `pnpm run verify` 26 PASS / 0 SKIP / 0 FAIL；`check:links` / `check:tasks`
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 - [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1169` 完成状态与实测摘要

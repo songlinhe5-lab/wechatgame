@@ -123587,9 +123587,9 @@
     },
     {
       "path": "production/specs/beads-flight-tray-layer-guard/checklist.md",
-      "tokens": 846,
+      "tokens": 991,
       "lines": 36,
-      "sha256": "8f8b5f9b53911e93b4660d3574d246654b7f7e6e3078750e12efaf99b285cfb1",
+      "sha256": "625b3d9f3ba4c1ff0a9c96185a012c38dc8f20c32ec158fd76866618fcf6381e",
       "tier": "normal",
       "sections": [
         {
@@ -123597,7 +123597,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 36,
-          "tokens": 835,
+          "tokens": 980,
           "summary": "",
           "keywords": [
             "Checklist",
@@ -123613,8 +123613,8 @@
           "level": 2,
           "startLine": 3,
           "endLine": 7,
-          "tokens": 58,
-          "summary": "[ ] M3 守卫断言与 spec §3 逐条一致（矢量臂 + tint 臂层序）",
+          "tokens": 87,
+          "summary": "[x] M3 守卫断言与 spec §3 逐条一致（矢量臂 + tint 臂层序）",
           "keywords": [
             "§3",
             "spec",
@@ -123627,8 +123627,8 @@
           "level": 2,
           "startLine": 8,
           "endLine": 12,
-          "tokens": 47,
-          "summary": "[ ] 无 .scene / .prefab / .meta 触碰",
+          "tokens": 92,
+          "summary": "[x] 无 .scene / .prefab / .meta 触碰",
           "keywords": [
             "scene",
             "prefab",
@@ -123641,8 +123641,8 @@
           "level": 2,
           "startLine": 13,
           "endLine": 17,
-          "tokens": 67,
-          "summary": "[ ] 变异 B（toTray 挪到 drawTray 前）必红 ≥1 例，记录红例数与还原取证",
+          "tokens": 113,
+          "summary": "[x] 变异 B（toTray 挪到 drawTray 前）必红 ≥1 例，记录红例数与还原取证（M3 红 1 例：ex",
           "keywords": [
             "toTray",
             "drawTray",
@@ -123654,8 +123654,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 22,
-          "tokens": 59,
-          "summary": "[ ] 定向 5 文件 vitest 全绿",
+          "tokens": 84,
+          "summary": "[x] 定向 5 文件 vitest 全绿（94/94 = 基线 93 + M3）",
           "keywords": [
             "vitest",
             "门禁"
@@ -123828,17 +123828,17 @@
     },
     {
       "path": "production/specs/beads-flight-tray-layer-guard/tasks.md",
-      "tokens": 813,
-      "lines": 28,
-      "sha256": "1115a93fc872182a616158480c1f9d9a7205d43da178840830ac4e97df3247eb",
+      "tokens": 1113,
+      "lines": 31,
+      "sha256": "16c4966b9c91398731fc0c6d8f83140ba869b8731e9a550e8b2cb503c664e43a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: beads-flight-tray-layer-guard",
           "level": 1,
           "startLine": 1,
-          "endLine": 28,
-          "tokens": 803,
+          "endLine": 31,
+          "tokens": 1103,
           "summary": "执行端按 wxgame-handoff-exec SOP 承接。Base Commit 4bcd99c768fd13a4",
           "keywords": [
             "Tasks",
@@ -123855,7 +123855,7 @@
           "startLine": 5,
           "endLine": 12,
           "tokens": 249,
-          "summary": "[ ] T1 读 spec.md 全文 + production/TASKS-DETAIL.md §WXG-T-1169",
+          "summary": "[x] T1 读 spec.md 全文 + production/TASKS-DETAIL.md §WXG-T-1169",
           "keywords": [
             "Task",
             "spec",
@@ -123869,9 +123869,9 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 13,
-          "endLine": 19,
-          "tokens": 344,
-          "summary": "[ ] T-Fix-01 [P1] games/beads/tests/flight-fx.test.ts — 用户裁定",
+          "endLine": 22,
+          "tokens": 645,
+          "summary": "[x] T-Fix-01 [P1] games/beads/tests/flight-fx.test.ts — 用户裁定",
           "keywords": [
             "Review",
             "Fix",
@@ -123884,8 +123884,8 @@
         {
           "anchor": "§执行端启动指令（可复制）",
           "level": 2,
-          "startLine": 20,
-          "endLine": 28,
+          "startLine": 23,
+          "endLine": 31,
           "tokens": 146,
           "summary": "",
           "keywords": [
