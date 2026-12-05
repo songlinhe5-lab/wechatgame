@@ -6,6 +6,7 @@ import {
   FLIGHT_BOARD_TO_TRAY_MS,
   FLIGHT_KIND_BOARD_TO_BOARD,
   FLIGHT_KIND_BOARD_TO_TRAY,
+  FLIGHT_KIND_TRAY_TO_BOARD,
   FLIGHT_POOL_MAX,
   FLIGHT_TRAY_TO_BOARD_MS,
   FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
@@ -95,9 +96,8 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     expect(snap.flightColors[FLIGHT_POOL_MAX - 1]).toBe(1);
   });
 
-  it('I1：池满 + order>0 时旧队列项作废，目标当帧立即可见', () => {
+  it('I1：池满优先回收已触底回弹槽 ⇒ 新珠入池飞行（⛔ 不再原地落座，2026-12-05 用户报「豆子直接出现在空槽」）', () => {
     const h = emptyHarness('wxgame.beads.test.flow04-i1-pool-full');
-    expect(h.game.grid.fill(1, 1, 2)).toBe(true);
     const base = h.game.snapshot;
     const fx = new FeedbackFx({ playing: true });
     for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
@@ -109,16 +109,38 @@ describe('TODO-FLOW-04 · 定长飞行池', () => {
     expect(snapOf(fx).flightCount).toBe(FLIGHT_POOL_MAX);
 
     fx.pushGroupLand(1, 1, 1);
-    expect(fx.pushTrayToBoard(0, 1, 1, 2, 1, 2)).toBe(false);
-    fx.writeSnapshot(base);
-    expect(base.groupLandRows[0], '旧动画不得继续遮住已到达目标').toBe(-1);
+    // 32 槽全部已触底走 fillPop（回弹期不画飞行珠）⇒ 第 33 颗应回收一格照常飞行。
+    expect(fx.pushTrayToBoard(0, 1, 1, 2, 1, 2)).toBe(true);
+    const snap = snapOf(fx);
+    expect(snap.flightCount).toBe(FLIGHT_POOL_MAX); // 回收一格即刻被新飞行补满
+    let flying = false;
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+      if (
+        snap.flightKinds[i] === FLIGHT_KIND_TRAY_TO_BOARD &&
+        snap.flightToRows[i] === 1 &&
+        snap.flightToCols[i] === 1 &&
+        snap.flightProgress[i]! < 1
+      ) flying = true;
+    }
+    expect(flying, '新珠必须处于在途飞行（⛔ 直接出现在目标槽）').toBe(true);
 
     setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
+    fx.writeSnapshot(base);
     const blits = beadBlits(render(base));
     expect(blits).toHaveLength(1);
-    const to = boardPoint(base, 1, 1);
-    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(to.x, 6);
-    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(to.y, 6);
+    const from = trayPoint(0);
+    expect(blits[0]!.x + blits[0]!.w / 2).toBeCloseTo(from.x, 6);
+    expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(from.y, 6);
+  });
+
+  it('I1b：池满且全部在途（单帧 >32 极端并发）⇒ 仍原地落座并作废旧队列项', () => {
+    const fx = new FeedbackFx({ playing: true });
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+      expect(fx.pushBoardToBoard(0, i, 4, i, 1, i, FLIGHT_POOL_MAX)).toBe(true);
+    }
+    fx.pushGroupLand(1, 1, 1);
+    expect(fx.pushTrayToBoard(0, 1, 1, 2, 1, 2)).toBe(false);
+    expect(snapOf(fx).groupLandRows[0], '旧动画不得继续遮住已到达目标').toBe(-1);
   });
 
   it('C1：槽 0 先回收后，物理槽 1 的活跃飞行仍必须可见', () => {
@@ -295,7 +317,7 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
     expect(blits[0]!.y + blits[0]!.h / 2).toBeCloseTo(to.y, 6);
   });
 
-  it('屏外退化：盘→托直接落槽；盘→盘竖直下落；托→盘屏外目标直接落座', () => {
+  it('屏外退化：盘→托 / 盘→盘屏外起点钳到屏幕边缘飞入；托→盘屏外目标直接落座', () => {
     const h = emptyHarness('wxgame.beads.test.flow04-offscreen');
     const base = h.game.snapshot;
     setBeadTintRuntime({ getMaskId: (kind) => (kind === 'bead' ? 'tex:bead' : undefined) });
@@ -314,9 +336,19 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
       flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
     };
     const tray = trayPoint(0);
+    // `[BUGFIX 2026-12-05]` 屏外起点 ⇒ 钳到屏幕边缘飞入（⛔ 不再静止画在目标槽）。
+    const half = base.gridCell / 2;
+    const rawFrom = boardPoint(toTray, 999, 999);
+    const clampedX = Math.min(Math.max(rawFrom.x, half), 750 - half);
+    const clampedY = Math.min(Math.max(rawFrom.y, half), 1334 - half);
+    const eased = 1 - (1 - 0.5) * (1 - 0.5);
+    const arcTray = Math.max(18, Math.min(64, Math.hypot(tray.x - clampedX, tray.y - clampedY) * 0.18));
     const toTrayBlit = beadBlits(render(toTray))[0]!;
-    expect(toTrayBlit.x + toTrayBlit.w / 2).toBeCloseTo(tray.x, 6);
-    expect(toTrayBlit.y + toTrayBlit.h / 2).toBeCloseTo(tray.y, 6);
+    expect(toTrayBlit.x + toTrayBlit.w / 2).toBeCloseTo(clampedX + (tray.x - clampedX) * eased, 6);
+    expect(toTrayBlit.y + toTrayBlit.h / 2).toBeCloseTo(
+      clampedY + (tray.y - clampedY) * eased + Math.sin(Math.PI * 0.5) * arcTray,
+      6,
+    );
 
     const toBoard = {
       ...base,
@@ -331,10 +363,13 @@ describe('TODO-FLOW-04 · 首帧隐藏、落座与屏外退化', () => {
       flightProgress: [0, ...base.flightProgress.slice(1)],
       flightPopProgress: [0, ...base.flightPopProgress.slice(1)],
     };
-    const target = boardPoint(toBoard, 1, 1);
+    // 盘→盘屏外起点（progress=0）⇒ 钳位后的屏幕边缘起点（旧 22px 头顶瞬现下落作废）。
+    const rawB = boardPoint(toBoard, 999, 999);
+    const bX = Math.min(Math.max(rawB.x, half), 750 - half);
+    const bY = Math.min(Math.max(rawB.y, half), 1334 - half);
     const toBoardBlit = beadBlits(render(toBoard))[0]!;
-    expect(toBoardBlit.x + toBoardBlit.w / 2).toBeCloseTo(target.x, 6);
-    expect(toBoardBlit.y + toBoardBlit.h / 2).toBeCloseTo(target.y + 22, 6);
+    expect(toBoardBlit.x + toBoardBlit.w / 2).toBeCloseTo(bX, 6);
+    expect(toBoardBlit.y + toBoardBlit.h / 2).toBeCloseTo(bY, 6);
 
     const offTarget = {
       ...base,

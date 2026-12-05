@@ -673,7 +673,21 @@ export class FeedbackFx {
     }
     const n = Math.max(1, count);
     if (!target) {
-      // 池满 ⇒ 原地落座即真实触底帧；同时作废调用方先登记的旧动画项，避免目标继续被遮。
+      // `[BUGFIX 2026-12-05 · 用户报「移动豆子超过20颗时部分豆子直接出现在空槽」]`
+      // 池满先回收**已触底走 fillPop 回弹**的槽（取回弹最久者 = 剩余最少）：该珠已画在
+      // 目标位、触底拍已奏 ⇒ 回收只截断回弹尾巴，⛔ 无视觉瞬移 ⇒ 新珠照常入池飞行。
+      let bestPopMs = -1;
+      for (let i = 0; i < this._flights.length; i++) {
+        const candidate = this._flights[i]!;
+        if (candidate.active && candidate.popMs > bestPopMs) {
+          bestPopMs = candidate.popMs;
+          target = candidate;
+        }
+      }
+    }
+    if (!target) {
+      // 池满且全部在途（单帧 >32 颗极端并发）⇒ 旧口径：原地落座即真实触底帧；
+      // 同时作废调用方先登记的旧动画项，避免目标继续被遮。
       this._cancelLegacyForImmediateLanding(kind, toRow, toCol, slot);
       // `[WXG-T-1154 · P0-3]` 取回（`BOARD_TO_TRAY`）⛔ 不落子音/音阶游标。
       if (kind !== FLIGHT_KIND_BOARD_TO_TRAY) {

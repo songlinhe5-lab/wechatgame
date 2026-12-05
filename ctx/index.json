@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "5b6dbfcb37df4a65fe0c0fc5d4f7350291b579614384920f35389761006a4b1b",
+      "sha256": "72b1e8642caaa7544b24b8d7bb50d81dbc888e3029af6a7fdba49e4d5fe28d9e",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "be30240d1a97755087b15a0e3fc060ce4e715610958d0a9fa525a10aff3fea99",
+      "sha256": "779612a9f8a386f31a77ec15eb11e4e233b597542721ec022152b40ac3100fff",
       "tier": "normal",
       "sections": [
         {
@@ -785,7 +785,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 379 行 / 48962 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 379 行 / 49289 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -33034,17 +33034,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 57940,
-      "lines": 120,
-      "sha256": "5ec8bfa1d2ed637ce411bbc267e2b661333b3aa5df6e8dbce37d782bd5c88023",
+      "tokens": 58509,
+      "lines": 121,
+      "sha256": "c3946e0bfeb55502f4f2676faedcd4707ec383da526879b4fceda987dfc2b93c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 121,
-          "tokens": 57922,
+          "endLine": 122,
+          "tokens": 58491,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33059,8 +33059,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 121,
-          "tokens": 57764,
+          "endLine": 122,
+          "tokens": 58333,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33072,9 +33072,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 48962,
+      "tokens": 49289,
       "lines": 379,
-      "sha256": "cee36cdddd5a96dd83d4dfbc6ef66fa4351ce8c48c3f2c0e7302ce750d56c124",
+      "sha256": "e496d996afdf01a07d96bde7c6978911613c297deb3e6f615a2d960cd4576b7b",
       "tier": "hot",
       "sections": [
         {
@@ -33082,15 +33082,15 @@
           "level": 1,
           "startLine": 1,
           "endLine": 380,
-          "tokens": 48945,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.11 · 任务号 WXG-T-1165（v2.11 = §3",
+          "tokens": 49272,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.12 · 任务号 [BUGFIX 2026-12-05]（v",
           "keywords": [
-            "§3",
             "Systems",
             "Index",
             "beads",
             "games",
-            "WXG"
+            "BUGFIX",
+            "系统清单与依"
           ]
         },
         {
@@ -33125,7 +33125,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 332,
-          "tokens": 33462,
+          "tokens": 33538,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33366,7 +33366,7 @@
           "level": 3,
           "startLine": 315,
           "endLine": 332,
-          "tokens": 597,
+          "tokens": 673,
           "summary": "规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。这些时长决定",
           "keywords": [
             "§3.7",
