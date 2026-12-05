@@ -385,6 +385,18 @@ export interface FilledBeadOptions {
    *   不新算几何；档位几何仍由 `drawInset` 通道承担。
    */
   readonly maskGauge?: BeadMaskGauge;
+  /**
+   * `[WXG-T-1177]` **连续熔度**（0..1）：烫豆熔融演出的孔渐缩通道，
+   * **仅在 `hideHole === true` 上下文生效**：
+   * - `undefined` / `≤0` / `≥1` ⇒ 输出与不传本参**逐字节相同**（≥1 = 二值孔隐旧口径）；
+   * - `0 < melt < 1` = 孔渐缩窗：
+   *   - 矢量臂：hole-role circle 半径 `layer.r × (1 − melt)`（局部计算，⛔ 不原地写
+   *     layer——模块级复用，K-042 几何真源仍在风格层集；`r < 0.5` 跳过 = 亚像素防御）；
+   *   - tint 臂：`maskGauge === 'holeless'` 时另取 holed mask ⇒ **双 blit α 交叉淡变**
+   *     （holed 先 `α=1−melt`、holeless 后 `α=melt`；holed mask 缺失 ⇒ 降级单 blit）。
+   * ⛔ 不得回退为二值——方案 C 烫制档位（spec §7）将把 melt 终值映射为 <1（孔残留）。
+   */
+  readonly melt?: number;
 }
 
 /** 段内插值。**模块级函数而非局部闭包** = 逐帧调用零分配（热路径铁律）。 */
@@ -921,6 +933,23 @@ export function drawFilledBead(
       // `[WXG-T-1122]` 抬起放大补回位图臂：mask 有透明留白，整帧放 4% 才等于珠面放 4%。
       // ⛔ 只吃 `liftT` 通道；`options.scale`（pop/wave/denied）仍不入 blit（旧口径不变）。
       const tintOuter = outer * (1 + BEAD_CARD.liftScaleGain * liftT);
+      // [WXG-T-1177] 孔渐缩双 blit α 交叉淡变：仅 hideHole + holeless + 0<melt<1 窗内；
+      // 窗外出数与今日逐字节相同（图集键零新增，holed/holeless 均既有定稿 mask）。
+      const meltT = options.melt ?? 0;
+      if (options.maskGauge === 'holeless' && options.hideHole === true
+        && meltT > 0 && meltT < 1) {
+        const holedId = _tintRuntime.getMaskId('bead', 'holed', tintStyleId);
+        if (holedId !== undefined) {
+          // fx 同值（演出期 dimMix=0）；holed 先垫底、holeless 后覆盖，α 和恒 1。
+          tintBlitOpts.alpha = 1 - meltT;
+          builder.blit(holedId, x - tintOuter / 2, y - tintOuter / 2, tintOuter, tintOuter, tintBlitOpts);
+          tintBlitOpts.alpha = meltT;
+          builder.blit(maskId, x - tintOuter / 2, y - tintOuter / 2, tintOuter, tintOuter, tintBlitOpts);
+          tintBlitOpts.alpha = undefined; // 复用槽严格复位，⛔ 跨格泄漏
+          return;
+        }
+        // holed mask 缺失 ⇒ 优雅降级今日单 holeless blit（继续走下方原路径）。
+      }
       builder.blit(maskId, x - tintOuter / 2, y - tintOuter / 2, tintOuter, tintOuter, tintBlitOpts);
       tintBlitOpts.alpha = undefined; // 复用槽严格复位，⛔ 跨格泄漏
       /**
@@ -978,11 +1007,14 @@ export function drawFilledBead(
       : styleById(options.styleId) ?? DEFAULT_BEAD_STYLE;
   const layers = style.beadLayers(styleInput);
   const hideHole = options.hideHole === true;
+  // [WXG-T-1177] 孔渐缩窗：0<melt<1 时 hole 层不整颗跳过而是连续缩径；窗外 = 今日二值孔隐。
+  const meltV = options.melt ?? 0;
+  const meltIn = hideHole && meltV > 0 && meltV < 1;
 
   for (let i = 0; i < layers.length; i++) {
     const layer = layers[i];
     // 小豆档无孔（`assets-spec §7.11`）：按 role 跳过 ⇒ 满豆档（不传本参）命令流逐字节不变。
-    if (hideHole && layer.role === 'hole') continue;
+    if (hideHole && layer.role === 'hole' && !meltIn) continue;
     const alpha = layer.alpha;
     if (layer.kind === 'rect') {
       const radius = layer.radius ?? 0;
@@ -997,10 +1029,16 @@ export function drawFilledBead(
         builder.rect(x + layer.x, y + layer.y, layer.w, layer.h, { fill: layer.fill, radius, alpha, stroke: layer.stroke, lineWidth: layer.lineWidth });
       }
     } else if (layer.kind === 'circle') {
+      // [WXG-T-1177] hole 层缩径在回放层局部算 r（⛔ 不原地写 layer，K-042）；r<0.5 亚像素跳过。
+      let r = layer.r;
+      if (meltIn && layer.role === 'hole') {
+        r = layer.r * (1 - meltV);
+        if (r < 0.5) continue;
+      }
       if (alpha === undefined) {
-        builder.circle(x + layer.cx, y + layer.cy, layer.r, { fill: layer.fill, stroke: layer.stroke, lineWidth: layer.lineWidth });
+        builder.circle(x + layer.cx, y + layer.cy, r, { fill: layer.fill, stroke: layer.stroke, lineWidth: layer.lineWidth });
       } else {
-        builder.circle(x + layer.cx, y + layer.cy, layer.r, { fill: layer.fill, alpha, stroke: layer.stroke, lineWidth: layer.lineWidth });
+        builder.circle(x + layer.cx, y + layer.cy, r, { fill: layer.fill, alpha, stroke: layer.stroke, lineWidth: layer.lineWidth });
       }
     } else {
       const p = layer.points;

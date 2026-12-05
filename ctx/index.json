@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "c49787d462ed2294dfda122a05fdfb1896e0211fbfbe9f3f95a9401863db1785",
+      "sha256": "5b6dbfcb37df4a65fe0c0fc5d4f7350291b579614384920f35389761006a4b1b",
       "tier": "normal",
       "sections": [
         {
@@ -731,9 +731,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5222,
+      "tokens": 5223,
       "lines": 159,
-      "sha256": "a59d06b20b066680e03f87c4039be71850cb23802891225cd5f36eea6b3426e0",
+      "sha256": "be30240d1a97755087b15a0e3fc060ce4e715610958d0a9fa525a10aff3fea99",
       "tier": "normal",
       "sections": [
         {
@@ -741,7 +741,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5194,
+          "tokens": 5195,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -913,7 +913,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 41319 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 528 行 / 41772 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -1120,12 +1120,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 97 行 / 28464 tok",
+          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 99 行 / 29088 tok",
           "level": 2,
           "startLine": 116,
           "endLine": 119,
           "tokens": 47,
-          "summary": "§UX 规格变更记录与版本链（CHANG…=1+98 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外",
+          "summary": "§UX 规格变更记录与版本链（CHANG…=1+100 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末",
           "keywords": [
             "games",
             "beads",
@@ -43728,17 +43728,17 @@
     },
     {
       "path": "games/beads/design/ux/CHANGELOG-ux-spec.md",
-      "tokens": 28464,
-      "lines": 97,
-      "sha256": "9fa1112c06068343a97cf93a4d963ce88e1978051ac84f0574b0f3c690763a50",
+      "tokens": 29088,
+      "lines": 99,
+      "sha256": "8c6f4d7ce07621138bc8da73a506094f47b813a9404b141cb60ad450b8a09960",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格变更记录与版本链（CHANGELOG · ux-spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 98,
-          "tokens": 28443,
+          "endLine": 100,
+          "tokens": 29068,
           "summary": "本件 = design/ux/ux-spec.md 的历史留档外移件（WXG-T-615 文档批 · 2026-11-1",
           "keywords": [
             "CHANGELOG",
@@ -43767,8 +43767,8 @@
           "anchor": "§变更记录（文末外移 · 逐字）",
           "level": 2,
           "startLine": 11,
-          "endLine": 98,
-          "tokens": 19012,
+          "endLine": 100,
+          "tokens": 19636,
           "summary": "变更记录 · v1.21（2026-10-07 · WXG-T-269-S6 · 子单 T-4）：§4 BOOT 两行回",
           "keywords": [
             "§4",
@@ -45328,9 +45328,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 41319,
+      "tokens": 41772,
       "lines": 528,
-      "sha256": "e4b720ac04775f53cfb05b6875aac430522aad49fee71345d4ed6f9b858b15d2",
+      "sha256": "d3da164f15448db7665f1c46048d3c823b1697b545572db4339b14be52303818",
       "tier": "normal",
       "sections": [
         {
@@ -45338,8 +45338,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 529,
-          "tokens": 41310,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.60 · 任务号 WXG-T-1176（v1.60 = Fo",
+          "tokens": 41763,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.61 · 任务号 WXG-T-1177（v1.61 = 烫豆",
           "keywords": [
             "Spec",
             "beads",
@@ -45523,7 +45523,7 @@
           "level": 2,
           "startLine": 362,
           "endLine": 414,
-          "tokens": 8444,
+          "tokens": 8716,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",
@@ -127089,17 +127089,17 @@
     },
     {
       "path": "production/specs/beads-iron-melt-upgrade/checklist.md",
-      "tokens": 855,
-      "lines": 35,
-      "sha256": "3137049dbef0f4b4d3fe239f078ae5d7bcdc1bd866690bd7dc892b83cb829e87",
+      "tokens": 1466,
+      "lines": 41,
+      "sha256": "d19c6a24ece35964a7a6007d4730eedc727bbb3edf2d98bbff6764047512a550",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads 烫豆演出「熔融感知」升级（方案 A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 833,
+          "endLine": 41,
+          "tokens": 1445,
           "summary": "关联：production/specs/beads-iron-melt-upgrade/spec.md ｜ tasks.",
           "keywords": [
             "Checklist",
@@ -127116,7 +127116,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 170,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
           "keywords": [
             "§4",
             "spec",
@@ -127129,7 +127129,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 141,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -127145,7 +127145,7 @@
           "startLine": 17,
           "endLine": 23,
           "tokens": 180,
-          "summary": "[ ] 先红后绿：Task 1 新断言对旧实现红（记录红输出），实现后转绿；既有断言零削弱",
+          "summary": "[x] 先红后绿：Task 1 新断言对旧实现红（记录红输出），实现后转绿；既有断言零削弱",
           "keywords": [
             "Task",
             "测试覆盖与自",
@@ -127158,7 +127158,7 @@
           "startLine": 24,
           "endLine": 28,
           "tokens": 119,
-          "summary": "[ ] 零漂移硬不变式：ui-golden.json 11 帧零重抓零漂移（git diff 为空）；wxg-t-211",
+          "summary": "[x] 零漂移硬不变式：ui-golden.json 11 帧零重抓零漂移（git diff 为空）；wxg-t-211",
           "keywords": [
             "golden",
             "json",
@@ -127188,14 +127188,16 @@
           "anchor": "§6 执行端 / 盲审证据记录（回填区）",
           "level": 2,
           "startLine": 34,
-          "endLine": 35,
-          "tokens": 28,
-          "summary": "（待回填：红绿证据、门禁实测数字、变异自证、kb:sync 统计）",
+          "endLine": 41,
+          "tokens": 639,
+          "summary": "Task 1 先红证据（2026-12-05，Trae 执行端）：vitest run tests/iron-final",
           "keywords": [
-            "sync",
-            "执行端",
-            "盲审证据记录",
-            "回填区"
+            "Task",
+            "Trae",
+            "vitest",
+            "run",
+            "tests",
+            "iron"
           ]
         }
       ]
@@ -127498,7 +127500,7 @@
       "path": "production/specs/beads-iron-melt-upgrade/tasks.md",
       "tokens": 1928,
       "lines": 67,
-      "sha256": "8801e240e7d01957d5976fdedafe15d7f73780bbd8591196dd5fbb332be20139",
+      "sha256": "71066bd4a09c3f579dfdd5943b390a789a0b3c0aefd654bc958a79a626ba5925",
       "tier": "normal",
       "sections": [
         {
@@ -127539,7 +127541,7 @@
           "startLine": 16,
           "endLine": 55,
           "tokens": 1342,
-          "summary": "[ ] Task 1: 先红——扩展退役门式断言（⛔ 不削弱既有断言）",
+          "summary": "[x] Task 1: 先红——扩展退役门式断言（⛔ 不削弱既有断言）",
           "keywords": [
             "Tasks",
             "Task"

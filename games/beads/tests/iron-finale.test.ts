@@ -23,6 +23,8 @@ import {
     Viewport,
     createRng,
     polygonVertices,
+    type BlitCommand,
+    type CircleCommand,
     type DrawCommand,
     type EventMap,
     type GameServices,
@@ -63,7 +65,7 @@ import {
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
-import { setBeadTintRuntime } from '../src/view/bead-render.js';
+import { drawFilledBead, setBeadTintRuntime } from '../src/view/bead-render.js';
 import { computeFitZoom } from '../src/systems/board-camera.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { PhaseRouteBinder } from '../src/ui/phase-route-binder.js';
@@ -247,11 +249,18 @@ describe('G8 烫熨融合成型 · game 真链（点火门 / 定型位 / 快进�
 
 describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定型闭缝）', () => {
   /** 演出期快照：真实 clear 链派生（面板已开 ⇒ 基线静帧），只覆写演出通道标量（L5 只读）。 */
-  function ironSnap(saveKey: string): { snap: BeadsSnapshot; unfused: BeadsSnapshot } {
+  function ironSnap(saveKey: string, zoomOne = false): { snap: BeadsSnapshot; unfused: BeadsSnapshot } {
     const h = mkClear(saveKey);
     h.advance((CLEAR_PANEL_DELAY_MS + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.1);
     expect(h.game.clearPanel.visible).toBe(true);
     expect(h.game.snapshot.ironFused).toBe(true); // 到点后定型位保持（S1-5）
+    if (zoomOne) {
+      // [WXG-T-1177] 熔融断言按 spec §3 绝对 px（30→33 / 过冲 1.6）⇒ 钉 zoom=1
+      //（默认相机 fit=2 会把 gridCell/gridPitch 烘焙成 60/64，绝对值口径失真）。
+      h.game.setZoomForDebug(1);
+      h.advance(0.1);
+      expect(h.game.snapshot.gridCell).toBe(30);
+    }
     return { snap: h.game.snapshot, unfused: { ...h.game.snapshot, ironFused: false } };
   }
 
@@ -338,6 +347,261 @@ describe('G8 烫熨融合成型 · play-page 命令层（S1 扫光 / S3 D1 / 定
     expect(
       cmdsF.filter((c) => c.kind === 'rect' && Math.abs((c as RectCommand).w - bw) < 0.01).length,
     ).toBe(0); // 无底罩
+  });
+
+  // ───────── [WXG-T-1177] 熔融感知五要素（spec §6 S1/S3/S4；先红后绿）─────────
+  // 数值字面量 = spec §3.1 七常量（Task 2.1 落码后回切常量导入）。
+  afterEach(() => setBeadTintRuntime(undefined));
+  // simpleTestLevel 6×5 ⇒ 对角归一分母 = rows+cols−2 = 9；`row+col === 5` 反对角线
+  // tArrive = 300 + 630×5/9 = 650 ⇒ t=700ms fuseP = 50/120 ≈ 0.4167 ∈ (0,1)。
+  const MELT_ROW = 2;
+  const MELT_COL = 3;
+  const FUSE_T700 = (700 - 650) / 120; // 0.41666…
+  const PANEL_RGB = 'rgba(255,252,246,'; // withAlpha(palette.panel #FFFCF6)
+  const SHEEN_035 = withAlpha(DEFAULT_PALETTE.woodSheen, 0.35); // IRON_SHEEN_ALPHA 峰值
+  const PEEL_011 = withAlpha(DEFAULT_PALETTE.panel, 0.22 * 0.5); // IRON_PAPER_BASE_ALPHA×(1−p3)
+
+  /** 演出期格心（段2 `liftScale ≡ 1` ⇒ 与静息格心同式，无 boardScale 修正）。 */
+  const meltCenter = (snap: BeadsSnapshot): { sx: number; sy: number } => ({
+    sx: snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * MELT_COL,
+    sy: snap.gridTop - snap.gridCell / 2 - snap.gridPitch * MELT_ROW,
+  });
+
+  /** 格心处孔层 circle 半径集（排除蒸汽暖白，按升序）。 */
+  const holeRadiiAt = (cmds: readonly DrawCommand[], sx: number, sy: number): number[] => {
+    const rs: number[] = [];
+    for (const c of cmds) {
+      if (c.kind !== 'circle') continue;
+      const cc = c as CircleCommand;
+      if (Math.abs(cc.x - sx) > 0.01 || Math.abs(cc.y - sy) > 0.01) continue;
+      if (typeof cc.fill === 'string' && cc.fill.startsWith(PANEL_RGB)) continue; // 蒸汽
+      rs.push(cc.r);
+    }
+    return rs.sort((a, b) => a - b);
+  };
+
+  const panelCircleCount = (cmds: readonly DrawCommand[]): number =>
+    cmds.filter(
+      (c) =>
+        c.kind === 'circle' &&
+        typeof (c as CircleCommand).fill === 'string' &&
+        (c as CircleCommand).fill!.startsWith(PANEL_RGB),
+    ).length;
+
+  it('S1-① 矢量臂孔渐缩：t=700ms 融合格 hole circle 半径 ∈(0, 基线) 且两帧单调递减；fuseP=1 格无孔、fuseP=0 格半径=基线（逐格复位）', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-vector', true);
+    const { sx, sy } = meltCenter(snap);
+    const base = holeRadiiAt(renderSnap(unfused), sx, sy); // 静息：hideHole=false ⇒ 孔全量
+    expect(base.length).toBeGreaterThanOrEqual(2); // HOLE + HOLE_RING
+    // 段2 在途帧 = `ironFused:false + waveProgress`（真链同口径；定型位会把 fuseP 短路成 1）。
+    const mid1 = holeRadiiAt(renderSnap({ ...unfused, waveProgress: 700 / IRON_FINALE_MS }), sx, sy);
+    const mid2 = holeRadiiAt(renderSnap({ ...unfused, waveProgress: 710 / IRON_FINALE_MS }), sx, sy);
+    expect(mid1.length).toBe(base.length);
+    for (let k = 0; k < base.length; k++) {
+      expect(mid1[k]!).toBeLessThan(base[k]!); // 渐缩（非瞬切）
+      expect(mid1[k]!).toBeGreaterThan(0);
+      expect(mid2[k]!).toBeLessThan(mid1[k]! - 1e-9); // 时间单调
+    }
+    // 同帧 fuseP=1 格（(0,0) tArrive=300 ⇒ 已闭缝）⇒ 孔整颗消失（今日二值口径保持）
+    const c00 = { x: snap.gridLeft + snap.gridCell / 2, y: snap.gridTop - snap.gridCell / 2 };
+    const cmds700 = renderSnap({ ...unfused, waveProgress: 700 / IRON_FINALE_MS });
+    expect(holeRadiiAt(cmds700, c00.x, c00.y).length).toBe(0);
+    // 同帧 fuseP=0 格（(0,5) tArrive=650+? d=5/9… 取 (0,4) d=4/9 ⇒ tArrive=580 ⇒ fuseP=1；
+    // (4,4) d=8/9 ⇒ tArrive=860 > 700 ⇒ fuseP=0）⇒ 半径 = 基线（`draft.melt` 逐格复位无串漏）
+    const c44 = {
+      x: snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * 4,
+      y: snap.gridTop - snap.gridCell / 2 - snap.gridPitch * 4,
+    };
+    const base44 = holeRadiiAt(renderSnap(unfused), c44.x, c44.y);
+    expect(holeRadiiAt(cmds700, c44.x, c44.y)).toEqual(base44);
+  });
+
+  it('S1-② tint 臂双 blit α 交叉淡变：融合格恰 2 条（holed 先 + holeless 后）、α∈(0,1) 和=1；fuseP=1 单 blit 无 α；holed mask 缺失 ⇒ 降级单 blit', () => {
+    const calls: Array<{ kind: string; gauge: string }> = [];
+    setBeadTintRuntime({
+      getMaskId(kind, gauge) {
+        calls.push({ kind, gauge });
+        return `tex:${kind}:${gauge}`;
+      },
+    });
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-blit', true);
+    const { sx, sy } = meltCenter(snap);
+    const blitsAt = (cmds: readonly DrawCommand[]): BlitCommand[] =>
+      cmds.filter(
+        (c) =>
+          c.kind === 'blit' &&
+          (c as BlitCommand).textureId.startsWith('tex:bead:') &&
+          Math.abs((c as BlitCommand).x + (c as BlitCommand).w / 2 - sx) < 0.01 &&
+          Math.abs((c as BlitCommand).y + (c as BlitCommand).h / 2 - sy) < 0.01,
+      ) as BlitCommand[];
+    const mid = blitsAt(renderSnap({ ...unfused, waveProgress: 700 / IRON_FINALE_MS }));
+    expect(mid.length).toBe(2);
+    expect(mid[0]!.textureId).toBe('tex:bead:holed');
+    expect(mid[1]!.textureId).toBe('tex:bead:holeless');
+    expect(mid[0]!.alpha!).toBeGreaterThan(0);
+    expect(mid[0]!.alpha!).toBeLessThan(1);
+    expect(mid[0]!.alpha! + mid[1]!.alpha!).toBeCloseTo(1, 9);
+    expect(mid[0]!.alpha).toBeCloseTo(1 - FUSE_T700, 9);
+    expect(mid[1]!.alpha).toBeCloseTo(FUSE_T700, 9);
+    // fuseP=1 格（(0,0)）⇒ 恰 1 条 holeless、无 α 字段（逐字节 = 今日）
+    const c00x = snap.gridLeft + snap.gridCell / 2;
+    const c00y = snap.gridTop - snap.gridCell / 2;
+    const doneBlits = (renderSnap({ ...unfused, waveProgress: 700 / IRON_FINALE_MS }) as readonly DrawCommand[])
+      .filter(
+        (c) =>
+          c.kind === 'blit' &&
+          (c as BlitCommand).textureId === 'tex:bead:holeless' &&
+          Math.abs((c as BlitCommand).x + (c as BlitCommand).w / 2 - c00x) < 0.01 &&
+          Math.abs((c as BlitCommand).y + (c as BlitCommand).h / 2 - c00y) < 0.01,
+      ) as BlitCommand[];
+    expect(doneBlits.length).toBe(1);
+    expect(doneBlits[0]!.alpha).toBeUndefined();
+    // 定型帧（ironFused, waveProgress=0）⇒ 全盘无带 α 的 bead blit（α 复位不跨帧泄漏）
+    const fusedBlits = renderSnap(snap).filter(
+      (c) => c.kind === 'blit' && (c as BlitCommand).textureId.startsWith('tex:bead:') && (c as BlitCommand).alpha !== undefined,
+    );
+    expect(fusedBlits.length).toBe(0);
+    // holed mask 缺失（白名单只给 holeless）⇒ 优雅降级：融合格仍单 holeless blit、零 α
+    setBeadTintRuntime({
+      getMaskId(kind, gauge) {
+        return gauge === 'holeless' ? `tex:${kind}:holeless` : undefined;
+      },
+    });
+    const degraded = blitsAt(renderSnap({ ...unfused, waveProgress: 700 / IRON_FINALE_MS }));
+    expect(degraded.length).toBe(1);
+    expect(degraded[0]!.textureId).toBe('tex:bead:holeless');
+    expect(degraded[0]!.alpha).toBeUndefined();
+  });
+
+  it('S1-③ 鼓胀过冲：fuseP=0.5 格边长 > 定型 33px；D1 同 fuseP 边长 = 线性 31.5（无过冲）', () => {
+    const calls: string[] = [];
+    setBeadTintRuntime({
+      getMaskId(kind, gauge) {
+        calls.push(kind);
+        return `tex:${kind}:${gauge}`;
+      },
+    });
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-bulge', true);
+    const { sx, sy } = meltCenter(snap);
+    const sizeAt = (sn: BeadsSnapshot): number => {
+      const b = renderSnap(sn).filter(
+        (c) =>
+          c.kind === 'blit' &&
+          (c as BlitCommand).textureId.startsWith('tex:bead:') &&
+          Math.abs((c as BlitCommand).x + (c as BlitCommand).w / 2 - sx) < 0.01 &&
+          Math.abs((c as BlitCommand).y + (c as BlitCommand).h / 2 - sy) < 0.01,
+      ) as BlitCommand[];
+      return b.length > 0 ? b[0]!.w : 0;
+    };
+    // t=710ms ⇒ fuseP=0.5：线性 31.5 + 过冲 1.6×sin(π/2)=1.6 ⇒ 33.1 > 定型 33（在途帧 = unfused）
+    expect(sizeAt({ ...unfused, waveProgress: 710 / IRON_FINALE_MS })).toBeCloseTo(33.1, 6);
+    // 定型 = 恰 33（过冲归零，既有闭缝断言的数值强化腿）
+    expect(sizeAt({ ...snap, waveProgress: 0 })).toBeCloseTo(33, 6);
+    // D1 p=0.5 ⇒ elapsed 200ms ⇒ 全盘 fuseP=0.5 且 reduceMotion 门 ⇒ 恒 31.5 线性
+    expect(sizeAt({ ...unfused, waveProgress: 0.5, reduceMotion: true })).toBeCloseTo(31.5, 6);
+  });
+
+  it('S1-④ 段2 蒸汽：t=700ms 暖白 circle 增量 ∈(0, 10]、α∈(0, 0.22]；同快照两次 build 逐字节相同；D1 零增量', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-steam');
+    const cmds0 = renderSnap(unfused);
+    const snap2 = { ...snap, waveProgress: 700 / IRON_FINALE_MS };
+    const cmds2 = renderSnap(snap2);
+    const steam = cmds2.filter(
+      (c) =>
+        c.kind === 'circle' &&
+        typeof (c as CircleCommand).fill === 'string' &&
+        (c as CircleCommand).fill!.startsWith(PANEL_RGB),
+    ) as CircleCommand[];
+    const base = panelCircleCount(cmds0);
+    expect(steam.length - base).toBeGreaterThan(0);
+    expect(steam.length - base).toBeLessThanOrEqual(10); // IRON_STEAM_COUNT
+    for (const c of steam) {
+      const a = Number(/,([0-9.]+)\)$/.exec(c.fill!)![1]!);
+      expect(a).toBeGreaterThan(0);
+      expect(a).toBeLessThanOrEqual(0.22); // IRON_PAPER_BASE_ALPHA 上限
+    }
+    // 确定性（L4）：同快照两次 build 命令流逐字节相同
+    expect(JSON.stringify(renderSnap(snap2))).toBe(JSON.stringify(renderSnap(snap2)));
+    // D1 ⇒ 无蒸汽
+    const d1 = renderSnap({ ...snap2, reduceMotion: true });
+    expect(panelCircleCount(d1)).toBe(base);
+  });
+
+  it('S1-⑤ 段3 光泽扫带 + 揭纸滑出：p3=0.5 ⇒ woodSheen α=0.35 polygon +1、揭纸 rect 位移 12px α=0.11；D1 无', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-sheen');
+    const cmds0 = renderSnap(unfused);
+    const snap3 = { ...snap, waveProgress: (IRON_STAGE2_END_MS + 175) / IRON_FINALE_MS };
+    const cmds3 = renderSnap(snap3);
+    const sheen = (cs: readonly DrawCommand[]): number =>
+      cs.filter((c) => c.kind === 'polygon' && (c as { fill?: string }).fill === SHEEN_035).length;
+    expect(sheen(cmds3) - sheen(cmds0)).toBe(1);
+    const bw = snap3.gridPitch * (snap3.gridCols - 1) + snap3.gridCell;
+    const bh = snap3.gridPitch * (snap3.gridRows - 1) + snap3.gridCell;
+    const peels = (cmds3 as readonly DrawCommand[]).filter(
+      (c) => c.kind === 'rect' && (c as RectCommand).fill === PEEL_011,
+    ) as RectCommand[];
+    expect(peels.length).toBe(1);
+    expect(Math.abs((peels[0] as RectCommand).w - bw)).toBeLessThan(0.01);
+    expect((peels[0] as RectCommand).x).toBeCloseTo(snap3.gridLeft + 12, 6); // IRON_PEEL_DRIFT_PX×0.5
+    expect((peels[0] as RectCommand).y).toBeCloseTo(snap3.gridTop - bh + 12, 6); // Y-up 右上
+    const d1 = renderSnap({ ...snap3, reduceMotion: true });
+    expect(sheen(d1) - sheen(cmds0)).toBe(0);
+    expect((d1 as readonly DrawCommand[]).filter((c) => c.kind === 'rect' && (c as RectCommand).fill === PEEL_011).length).toBe(0);
+  });
+
+  it('S1-⑥ 定型帧负断言：无双 blit α / 无蒸汽 / 无光泽 / 无揭纸（命令流零瞬态残留）', () => {
+    const calls: string[] = [];
+    setBeadTintRuntime({
+      getMaskId(kind, gauge) {
+        calls.push(`${kind}:${gauge}`);
+        return `tex:${kind}:${gauge}`;
+      },
+    });
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-final');
+    const cmds0 = renderSnap(unfused);
+    const cmdsF = renderSnap(snap); // ironFused=true, waveProgress=0
+    expect(
+      cmdsF.filter((c) => c.kind === 'blit' && (c as BlitCommand).alpha !== undefined).length,
+    ).toBe(0);
+    expect(panelCircleCount(cmdsF)).toBe(panelCircleCount(cmds0));
+    expect(
+      cmdsF.filter((c) => c.kind === 'polygon' && (c as { fill?: string }).fill === SHEEN_035).length,
+    ).toBe(
+      cmds0.filter((c) => c.kind === 'polygon' && (c as { fill?: string }).fill === SHEEN_035).length,
+    );
+    expect(
+      cmdsF.filter((c) => c.kind === 'rect' && (c as RectCommand).fill === PEEL_011).length,
+    ).toBe(0);
+  });
+
+  it('S3 D1 孔渐缩保留（连续量）：p=0.5 全盘 fuseP=0.5 ⇒ 格心孔半径 = 基线×0.5', () => {
+    const { snap, unfused } = ironSnap('wxgame.beads.test.g8-melt-d1', true);
+    const { sx, sy } = meltCenter(snap);
+    const base = holeRadiiAt(renderSnap(unfused), sx, sy);
+    const d1 = holeRadiiAt(renderSnap({ ...unfused, waveProgress: 0.5, reduceMotion: true }), sx, sy);
+    expect(d1.length).toBe(base.length);
+    for (let k = 0; k < base.length; k++) {
+      expect(d1[k]!).toBeCloseTo(base[k]! * (1 - 0.5), 6); // melt=0.5 ⇒ r×(1−melt)
+    }
+  });
+
+  it('S4-③ melt 判别力自证：undefined/0/1 与不传逐字节相同；0<melt<1 才改输出；非 hideHole 上下文零生效', () => {
+    const ser = (opts: Parameters<typeof drawFilledBead>[4]): string => {
+      const b = new RenderModelBuilder(750, 1334);
+      b.begin();
+      drawFilledBead(b, 100, 100, 0, opts);
+      return JSON.stringify(b.end().commands);
+    };
+    const plain = ser({ forceVector: true, hideHole: true, targetColorIdx: 0 });
+    expect(ser({ forceVector: true, hideHole: true, targetColorIdx: 0, melt: undefined })).toBe(plain);
+    expect(ser({ forceVector: true, hideHole: true, targetColorIdx: 0, melt: 0 })).toBe(plain);
+    expect(ser({ forceVector: true, hideHole: true, targetColorIdx: 0, melt: 1 })).toBe(plain);
+    expect(ser({ forceVector: true, hideHole: true, targetColorIdx: 0, melt: -0.3 })).toBe(plain);
+    expect(ser({ forceVector: true, hideHole: true, targetColorIdx: 0, melt: 1.4 })).toBe(plain);
+    expect(ser({ forceVector: true, hideHole: true, targetColorIdx: 0, melt: 0.5 })).not.toBe(plain);
+    // 非 hideHole 上下文 ⇒ melt 一律零生效（语义钉死）
+    const holed = ser({ forceVector: true, targetColorIdx: 0 });
+    expect(ser({ forceVector: true, targetColorIdx: 0, melt: 0.5 })).toBe(holed);
   });
 });
 

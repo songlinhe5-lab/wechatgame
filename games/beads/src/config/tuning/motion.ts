@@ -502,6 +502,23 @@ export const IRON_SPARKLE_COUNT = 8;
  *（原速独占），本值零消费保留导出仅作 AV-01 回滚锚（回滚 = 恢复 `sfx_dissolve@0.65` 借道）。 */
 export const IRON_STEAM_AUDIO_RATE = 0.65;
 
+/* [WXG-T-1177] 烫豆「熔融感知」升级（方案 A）——表现层常量，⛔ 非 systems-index §3
+   冻结常量；既有 IRON_* 逐字不动（spec §3.1）。 */
+/** 鼓胀过冲峰值 px（单峰 sin(π·fuseP)，仅 0<fuseP<1 且非 D1）。 */
+export const IRON_BULGE_PX = 1.6;
+/** 段3 光泽扫带峰值 α（复用 palette.woodSheen）。 */
+export const IRON_SHEEN_ALPHA = 0.35;
+/** 段2 蒸汽粒子枚数（确定性布点，⛔ Math.random，L4）。 */
+export const IRON_STEAM_COUNT = 10;
+/** 扫光窗内蒸汽生命周期数。 */
+export const IRON_STEAM_CYCLES = 3;
+/** 蒸汽上升距离 px（Y-up 为正）。 */
+export const IRON_STEAM_RISE_PX = 18;
+/** 蒸汽基础半径 px（r = 基值 × (0.5 + 0.5×life)）。 */
+export const IRON_STEAM_R_PX = 3;
+/** 段3 揭纸右上斜向滑出位移 px。 */
+export const IRON_PEEL_DRIFT_PX = 24;
+
 /**
  * 裁定 1（用户 2026-09-16）：结算面板**延迟开**——庆祝先行放完再落遮罩。
  * [WXG-T-1164] 窗长由 `WAVE_MS` 改挂 `IRON_FINALE_MS`（3 段式演出放完才开木牌；

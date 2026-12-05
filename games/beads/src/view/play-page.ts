@@ -91,8 +91,16 @@ import {
     WAVE_BEAD_LOD_LAYERS,
     CONFETTI_GOLDEN_ANGLE,
     CONFETTI_W,
+    IRON_BULGE_PX,
+    IRON_PAPER_BASE_ALPHA,
     IRON_PAPER_EDGE_ALPHA,
+    IRON_PEEL_DRIFT_PX,
+    IRON_SHEEN_ALPHA,
     IRON_SPARKLE_COUNT,
+    IRON_STEAM_COUNT,
+    IRON_STEAM_CYCLES,
+    IRON_STEAM_RISE_PX,
+    IRON_STEAM_R_PX,
     SWEEP_WIDTHS,
     TILE_BLEED,
     WRONG_FADE_IN_MS,
@@ -765,7 +773,6 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     let toY: number;
     let fromSize: number;
     let toSize: number;
-    let directToTarget = false;
     // 弧线凸向（+1 = 下凸）：盘→盘两格都在珠面，下凸会把珠子压进底槽面板上方
     //（[WXG-T-1169] 后 toGrid 路虽已走面板之下通道，下凸弧仍会穿珠面自身 ⇒ 保持上凸抛物线）。
     let arcSign = 1;
@@ -779,10 +786,12 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
       fromSize = snap.gridCell;
       toSize = TRAY_SLOT;
       if (!onScreen(fromX, fromY, fromSize, builder.height)) {
-        // 屏外起点 ⇒ 直接落槽（不画一条从不可见处窜入的长轨迹）。
-        fromX = toX;
-        fromY = toY;
-        directToTarget = true;
+        // `[BUGFIX 2026-12-05 · 用户报「移动豆子超过20颗时部分豆子直接出现在空槽」]`
+        // 屏外起点 ⇒ **钳到屏幕边缘后照常飞入**（旧口径把起点钉死在目标槽 ⇒ 整段
+        // 飞行期静止画在槽上，读作「没飞直接变过去」；钳边后轨迹起点可见、无窜入感）。
+        const half = fromSize / 2;
+        fromX = Math.min(Math.max(fromX, half), DESIGN_W - half);
+        fromY = Math.min(Math.max(fromY, half), builder.height - half);
       }
     } else if (kind === FLIGHT_KIND_TRAY_TO_BOARD) {
       const slot = snap.flightSlots[i]!;
@@ -817,21 +826,11 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
       toSize = snap.gridCell;
       arcSign = -1; // [BUGFIX] 盘→盘弧线向上凸（⛔ 下凸穿越底槽区域）
       if (!onScreen(fromX, fromY, fromSize, builder.height)) {
-        // 屏外起点 ⇒ 复用既有 22px 竖直下落，不画跨屏弧线。
-        const drop = (1 - progress) * (1 - progress) * GROUP_LAND_DROP_PX;
-        flightDraft.targetColorIdx = colorIdx;
-        flightDraft.size = toSize;
-        flightDraft.inks = inks;
-        flightDraft.styleId = snap.beadStyle;
-        flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
-        flightDraft.hideHole = sizeSmall;
-        flightDraft.maskGauge = sizeSmall ? 'holeless' : 'holed';
-        flightDraft.dimMix = 0;
-        flightDraft.lift = 0;
-        flightDraft.liftX = 0;
-        flightDraft.scale = 1;
-        drawFilledBead(builder, toX, toY + drop, colorIdx, flightDraft);
-        continue;
+        // `[BUGFIX 2026-12-05]` 屏外起点同盘→托口径：钳到屏幕边缘飞入（旧 22px 头顶
+        // 瞬现下落读作「直接出现在空槽」）。
+        const half = fromSize / 2;
+        fromX = Math.min(Math.max(fromX, half), DESIGN_W - half);
+        fromY = Math.min(Math.max(fromY, half), builder.height - half);
       }
     } else {
       continue;
@@ -842,9 +841,7 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     const y = fromY + (toY - fromY) * eased;
     const dx = toX - fromX;
     const dy = toY - fromY;
-    const arc = directToTarget
-      ? 0
-      : Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
+    const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
     const size = fromSize + (toSize - fromSize) * eased;
     flightDraft.targetColorIdx = colorIdx;
     flightDraft.size = size;
@@ -1265,6 +1262,8 @@ function drawGrid(
             draft.lift = undefined;
             draft.liftX = undefined;
             draft.scale = undefined;
+            // [WXG-T-1177] 熔度通道逐格复位（⛔ 跨格/跨关串漏，S4-④）。
+            draft.melt = undefined;
             draft.contactAlpha = undefined;
             draft.contactWidth = undefined;
             draft.shadowAlpha = undefined;
@@ -1342,9 +1341,13 @@ function drawGrid(
                 // `BEAD_CELL → BEAD_PITCH + TILE_BLEED×2`（33px 闭合 2px 缝，零新贴图双端同式）。
                 draft.maskGauge = 'holeless';
                 draft.hideHole = true;
+                // [WXG-T-1177] 连续熔度：孔渐缩走 melt 通道（fuseP=1 ⇒ ≥1 口径 = 二值孔隐，定型帧零漂移）。
+                draft.melt = fuseP;
                 draft.drawInset = beadDrawInset * (1 - fuseP);
+                // [WXG-T-1177] 鼓胀过冲：单峰 sin(π·fuseP) 仅 0<fuseP<1 且非 D1；fuseP=1 恒 0 ⇒ 定型恰 33px。
                 draft.size =
-                    (snap.gridCell + (snap.gridPitch + TILE_BLEED * 2 - snap.gridCell) * fuseP) * boardScale;
+                    (snap.gridCell + (snap.gridPitch + TILE_BLEED * 2 - snap.gridCell) * fuseP +
+                        (fuseP < 1 && !snap.reduceMotion ? IRON_BULGE_PX * Math.sin(Math.PI * fuseP) : 0)) * boardScale;
             }
             const opts: FilledBeadOptions = draft;
             // B0 连续目标色底图：与 empty 分支同图元同色档 ⇒ 整片谜面一张图（v1.5-r8）。
@@ -1467,6 +1470,48 @@ function drawGrid(
             const n = ironBandQuad(boardX0, boardY0, boardW, boardH, uc, bandW);
             if (n > 2) {
                 builder.polygon(ironBandOut, { fill: withAlpha(palette.panel, IRON_PAPER_EDGE_ALPHA) }, n * 2);
+            }
+            // [WXG-T-1177] 蒸汽粒子：黄金角相位确定性布点（L4 ⛔ Math.random），纯标量循环零堆分配。
+            // 锚点 = 盘面中心在锋线 `x − y = uc` 上的投影，沿锋向 (1,1)/√2 铺开近似弦长。
+            const steamOff = (uc - (boardCx - boardCy)) / 2;
+            const steamPx = boardCx + steamOff;
+            const steamPy = boardCy - steamOff;
+            const steamL = Math.min(boardW, boardH) * 1.2;
+            for (let k = 0; k < IRON_STEAM_COUNT; k++) {
+                const phase = (k * CONFETTI_GOLDEN_ANGLE / 360) % 1;
+                const life = (ironState.sweepProgress * IRON_STEAM_CYCLES + phase) % 1;
+                const t = ((k + 0.5) / IRON_STEAM_COUNT - 0.5) * steamL;
+                const sxp = steamPx + t / Math.SQRT2;
+                const syp = steamPy + t / Math.SQRT2 + life * IRON_STEAM_RISE_PX;
+                const sr = IRON_STEAM_R_PX * (0.5 + 0.5 * life);
+                const sa = IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * life);
+                if (sa <= 0.005) continue;
+                builder.circle(sxp, syp, sr, { fill: withAlpha(palette.panel, sa) });
+            }
+        }
+    }
+    // `[WXG-T-1177]` **段3 揭纸滑出 + 光泽扫带**（非 D1；绘制序 珠体→揭纸→光泽→星屑）。
+    // 揭纸 = 段2 暖白底罩的延续叙事：α `(1−p3)` 衰减 + 右上斜向滑出（⛔ 瞬切）；
+    // 光泽 = 与段2 锋线同式独立再扫一遍（`ironBandQuad` 复用，woodSheen 既有色档）。
+    if (ironState.active && ironState.stage === 3 && !snap.reduceMotion && ironState.sparkleProgress > 0) {
+        const p3 = ironState.sparkleProgress;
+        const peelA = IRON_PAPER_BASE_ALPHA * (1 - p3);
+        if (peelA > 0.005) {
+            const drift = IRON_PEEL_DRIFT_PX * p3;
+            builder.rect(boardX0 + drift, boardY0 + drift, boardW, boardH, {
+                fill: withAlpha(palette.panel, peelA),
+                radius: 0,
+            });
+        }
+        const sheenA = IRON_SHEEN_ALPHA * Math.sin(Math.PI * p3);
+        if (sheenA > 0.005) {
+            const bandW3 = SWEEP_WIDTHS[0];
+            const uMin3 = boardX0 - (boardY0 + boardH);
+            const uMax3 = boardX0 + boardW - boardY0;
+            const uc3 = uMin3 - bandW3 / 2 + p3 * (uMax3 - uMin3 + bandW3);
+            const n3 = ironBandQuad(boardX0, boardY0, boardW, boardH, uc3, bandW3);
+            if (n3 > 2) {
+                builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, sheenA) }, n3 * 2);
             }
         }
     }
