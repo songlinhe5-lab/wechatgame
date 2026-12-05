@@ -308,9 +308,9 @@ describe('UI-41 · PlayPage', () => {
             );
         const calm = draw(0);
         const alert = draw(0.5); // boost = sin(0.5π) = 1（非 reduceMotion 档）
-        // progress = 0 ⇒ 微光点仅原尺寸单枚，⛔ 无放大、无外环（零新增图元 ⇒ 金样默认帧零漂移）
-        expect(dots(calm), '常态恰一枚微光点').toHaveLength(1);
-        expect(dots(calm)[0]!.r).toBe(TRAY_DOT_RADIUS_PX);
+        // [WXG-T-1173 · spec §3.5] 微光点收紧为**仅满槽告警期**才画 ⇒ progress=0 零微光点
+        //（旧断言「常态恰一枚」作废，⛔ 不得把点画回去迁就旧例）。
+        expect(dots(calm), 'progress=0 ⇒ 不再画常态微光点').toHaveLength(0);
         expect(rings(calm), '⛔ progress=0 不得出现强化外环').toHaveLength(0);
         // progress > 0 ⇒ 半径放大 + α 拉满（TRAY_DOT_ALPHA_MAX=0.95）+ 叠绘同源细外环
         expect(dots(alert)).toHaveLength(1);
@@ -319,6 +319,7 @@ describe('UI-41 · PlayPage', () => {
         expect(rings(alert), '告警期恰一枚细外环').toHaveLength(1);
         expect(rings(alert)[0]!.r).toBe(TRAY_DOT_RADIUS_PX + 6);
         expect(rings(alert)[0]!.stroke).toBe(`${DOT_INK}1)`);
-        expect(alert.commands.length - calm.commands.length, '强化腿 = 外环 + 面板告警描边恰两枚').toBe(2);
+        // [WXG-T-1173]  calm 无点 ⇒ 强化腿 = 微光点 + 外环 + 面板告警描边恰三枚
+        expect(alert.commands.length - calm.commands.length, '告警腿 = 点 + 外环 + 面板告警描边恰三枚').toBe(3);
     });
 });

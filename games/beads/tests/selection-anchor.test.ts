@@ -13,7 +13,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { BEAD_CELL, FOCUS_DIM_MS, TRAY_BASE_SLOTS, UI_CONTAINER } from '../src/config/tuning.js';
 import {
-  TAP_HINT_NO_SELECTION_TEXT,
   gridLayoutFor,
   powerupCardRects,
   trayLayout,
@@ -369,9 +368,10 @@ describe('E2 · 路由 5 网格带分支（input-control §2.1 5a/5b/5c）', () 
     const pg = gridPoint(game, 2, 2);
     game.tapDesign(pg.x, pg.y);
     expect(h.emitted.length).toBe(before); // S3 请求计数 = 0
-    expect(game.snapshot.tapHintText).toBe(TAP_HINT_NO_SELECTION_TEXT);
-    expect(game.snapshot.tapHintRow).toBe(2);
-    expect(game.snapshot.tapHintCol).toBe(2);
+    // [WXG-T-1173 · K-053 划线] BD-16 文案腿已删 ⇒ 无锚点空格静默（闲置蓝环接手指路）
+    expect(game.snapshot.tapHintText).toBe('');
+    expect(game.snapshot.tapHintRow).toBe(-1);
+    expect(game.snapshot.tapHintCol).toBe(-1);
     expect(game.selection).toBe('none');
   });
 
@@ -430,14 +430,15 @@ describe('E2 · 路由 5 网格带分支（input-control §2.1 5a/5b/5c）', () 
 describe('E2 · 轻提示迁移与锚生命周期', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('旁路 tapGridCell（无选中）保留 BD-16 轻提示语义：fillable 才提示、返回 false', () => {
+  it('旁路 tapGridCell（无选中）[WXG-T-1173] 文案腿已删：fillable 才到达、静默、返回 false', () => {
     const h = mkHarness('wxgame.beads.test.e2-hint-bypass');
     const game = h.game;
     const before = h.emitted.length;
     expect(game.tapGridCell(2, 2)).toBe(false);
     expect(h.emitted.length).toBe(before);
-    expect(game.snapshot.tapHintText).toBe(TAP_HINT_NO_SELECTION_TEXT);
-    expect(game.snapshot.tapHintRow).toBe(2);
+    // [WXG-T-1173 · K-053 划线] 旧「先选一颗珠子」断言反转为静默
+    expect(game.snapshot.tapHintText).toBe('');
+    expect(game.snapshot.tapHintRow).toBe(-1);
     // 仅 fillable 格提示（旧判据保持）：locked 格点击后 hint 锚不迁移。
     expect(game.grid.cell(0, 0)!.state).toBe('empty'); // (0,0) 本案是可填格，另造锁定格
     const locked = createBeadsHarness({

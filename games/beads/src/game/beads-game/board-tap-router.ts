@@ -10,7 +10,6 @@
  * ⚠ 分支次序与拆分前逐字一致（托盘带 4a/4b；网格 5a/5b/5c；5b 内先托盘锚归位、再盘内直填、再轻提示）。
  */
 import { planGroupFill } from '../../systems/placement.js';
-import { TAP_HINT_NO_SELECTION_TEXT } from '../../config/tuning.js';
 import type { BeadGrid } from '../../entities/grid.js';
 import type { Tray } from '../../entities/tray.js';
 import type { BeadsEvents } from '../beads-game-types.js';
@@ -145,8 +144,9 @@ export class BoardTapRouter {
 
   /**
    * 5b 空格分支体，真链（`_routeGridCell`）与旁路（`tapGridCell`）共用：
-   * 锚 = tray → 归位请求；否则归位前置缺口轻提示（BD-16，`TAP_HINT_NO_SELECTION_TEXT`，
-   * 仅 fillable 格给——锁定/就位格走 5c 的零事件口径，两判据交界 = §8-7；真链 5b
+   * 锚 = tray → 归位请求；否则静默（[WXG-T-1173 · K-053 划线] 旧 BD-16 文案『先选一颗珠子』
+   * 腿已删，无选中改由闲置静止蓝环指路，见 `systems/idle-hint.ts`；
+   * 仅 fillable 格到达——锁定/就位格走 5c 的零事件口径，两判据交界 = §8-7；真链 5b
    * 只在 empty 格到达本方法，fillable 复核是给旁路保住旧判据）。
    * 自 `_placeSelected` 的 `slot<0` 分支**迁来**（v2.0：「无选中」语义由锚表达，
    * S3 收到的归位请求必带 tray 锚；此处是迁移落点而非新增行为）。
@@ -171,21 +171,11 @@ export class BoardTapRouter {
     }
     if (this._host.grid.isFillable(row, col)) {
       // [WXG-T-241 · 2026-10-04 用户报「提示先选一颗，但盘面上已经有选中的珠子了」]
-      //
-      // 病灶：本分支的 `TAP_HINT_NO_SELECTION_TEXT`（先选一颗珠子）只在**真的没选中**时成立。
-      // 而 `_tryDirectFillFromBoard` 在「**board 锚存活** + 点的是**错色空格**」时**也返回
-      // `null`**（第 2342 行 `target.colorIdx !== anchor.color` ⇒ 不消费）⇒ 玩家**明明已选中**
-      // 却被告知「先选一颗」⇒ **提示与画面直接矛盾**。
-      //
-      // 修法：按「调用返回后 `_boardSelected` 是否**仍存活**」分流 ——
-      //  · 存活 ⇒ 玩家已选中，点的是**错色格** ⇒ 播**错珠动画**（GAP-04 `wrong` 态，与
-      //    `_placeSelected` 的 `mismatch` 分支**同一通道** `FeedbackFx.armWrong`），⛔ 不给文案。
-      //  · 已清（组员全死 ⇒ `_tryDirectFillFromBoard` 内 2337-2340 自行清锚）或从无
-      //    ⇒ 「先选一颗珠子」成立，文案保留。
-      // ⚠ 判据用**调用后**的锚状态而非「进来前」：组员全死那条路径会清锚 ⇒ 必须落到文案侧，
-      //   否则会对一个已不存在的选中态播错珠动画。
+      // 按「调用返回后 `_boardSelected` 是否**仍存活**」分流：存活 ⇒ 已选中点错色格 ⇒
+      // 播错珠动画（GAP-04 `wrong` 态，与 `_placeSelected` 的 `mismatch` 同一通道）。
+      // [WXG-T-1173 · spec §2/§3.3] 旧「无选中 ⇒ 文案『先选一颗珠子』」腿已删（K-053 划线）：
+      // 闲置改由静止蓝环指路，无锚/锚死时静默，⛔ 不再占 `hint` 通道。
       if (this._host.boardSelected) this._host.fx.armWrong(row, col);
-      else this._host.fx.showTapHint(TAP_HINT_NO_SELECTION_TEXT, row, col);
     }
     return false;
   }

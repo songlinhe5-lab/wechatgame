@@ -155,6 +155,15 @@ export interface BeadsSnapshot {
   boardGroupRows: number[];
   boardGroupCols: number[];
   boardGroupCount: number;
+  /**
+   * `[WXG-T-1173]` 闲置选珠提示（静止蓝环）：锁存组逐帧按当前镜头判「在带」后
+   * 抄进本片（预分配长度 3，逐帧只写值）。`slot ≥ 0` = 托盘代表槽（row/col = -1），
+   * `slot = -1` = 盘面代表珠格。无提示 ⇒ `idleHintCount = 0`（静态默认帧零图元）。
+   */
+  idleHintCount: number;
+  idleHintRows: number[];
+  idleHintCols: number[];
+  idleHintSlots: number[];
 
   /** S9 pause panel: visible = anything drawn (incl. the exit fade). */
   panelVisible: boolean;
@@ -618,6 +627,11 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     boardGroupRows: new Array<number>(64).fill(-1),
     boardGroupCols: new Array<number>(64).fill(-1),
     boardGroupCount: 0,
+    // [WXG-T-1173] 闲置提示：无环初值（静态默认帧零图元，封箱红线）。
+    idleHintCount: 0,
+    idleHintRows: [-1, -1, -1],
+    idleHintCols: [-1, -1, -1],
+    idleHintSlots: [-1, -1, -1],
     powerupFreeUses: {
       windowRestore: POWERUP_FREE_USES,
       randomRestore: POWERUP_FREE_USES,

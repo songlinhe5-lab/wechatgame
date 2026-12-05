@@ -63,6 +63,7 @@ import {
     GROUP_LAND_DROP_PX,
     HINT_PULSE_MS,
     HUD_BAND,
+    IDLE_HINT_ALPHA,
     PANORAMA_RECT,
     POWERUP_BADGE_GLYPH_EDGE,
     POWERUP_BADGE_INSET,
@@ -430,29 +431,21 @@ function hintAlpha(clock: number, reduce: boolean): number {
 }
 
 /**
- * `[WXG-T-1153 · TODO-FLOW-06]` 软引导脉冲示意环（零文字、零堆分配、纯感官）：
- * 按 `HINT_PULSE_MS` 归一相位 `p = ((clock % period) + period) % period / period`，
- * 半径从 `0.42 * size` 扩至 `0.68 * size`、α 从 `0.85` 衰减至 `0`（描边圆 2dp）。
- * `reduceMotion` 退化为静态外圈 `r = 0.52 * size`、α 恒 `0.85`（无往复、不依赖时钟）。
- * ⛔ 严禁 `builder.text(...)`（spec §6 Scenario 7 零文字气泡）。
+ * [WXG-T-1173 · spec §3.5] 闲置静止环命中判定（快照 `idleHint*` 已由投影只写**在带** pick，
+ * view 无脑画环；托盘 pick 恒 `row/col = -1`、只认 `slot`）。定长 ≤ 3 线性扫，零分配。
  */
-function drawOnboardingTapRipple(
-    builder: RenderModelBuilder,
-    cx: number,
-    cy: number,
-    size: number,
-    color: string,
-    pulseClock: number,
-    reduceMotion: boolean,
-): void {
-    if (reduceMotion) {
-        builder.circle(cx, cy, 0.52 * size, { stroke: withAlpha(color, 0.85), lineWidth: 2 });
-        return;
+function idleRingForBoard(snap: BeadsSnapshot, row: number, col: number): boolean {
+    for (let i = 0; i < snap.idleHintCount; i++) {
+        if (snap.idleHintRows[i] === row && snap.idleHintCols[i] === col) return true;
     }
-    const p = (((pulseClock % HINT_PULSE_MS) + HINT_PULSE_MS) % HINT_PULSE_MS) / HINT_PULSE_MS;
-    const r = (0.42 + (0.68 - 0.42) * p) * size;
-    const a = 0.85 * (1 - p);
-    builder.circle(cx, cy, r, { stroke: withAlpha(color, a), lineWidth: 2 });
+    return false;
+}
+
+function idleRingForTray(snap: BeadsSnapshot, slot: number): boolean {
+    for (let i = 0; i < snap.idleHintCount; i++) {
+        if (snap.idleHintSlots[i] === slot) return true;
+    }
+    return false;
 }
 
 /** GAP-10 告急 α 脉冲：0.6↔1.0 @1000ms；D1 减弱动效 → 静态红字（α=1）。 */
@@ -989,6 +982,8 @@ function drawGrid(
         // `[WXG-T-1154 · P1-1]` `activeColor <= 30`：越界色号 `1 << n` 回绕 ⇒ 误开挡路提示
         dimOn && activeColor <= 30 && snap.traySelected >= 0 && (snap.emptyColorMask & (1 << activeColor)) === 0;
     const blockRingA = blockCueOn ? focusBlockRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
+    // [WXG-T-1173 · spec §3.5] 闲置锁存帧：蓝环与同色呼吸环不同时给（呼吸环优先）。
+    const idleLatched = snap.idleHintCount > 0;
     /**
      * 抬起量的等比因子（**盘面与托盘同一式**，T-244 十三批④）⇒ 理据与负面后果见
      * `selectLiftScale` 函数注（本行不再重列，⛔ 两处各写一遍就是本批要收掉的东西）。
@@ -1067,6 +1062,8 @@ function drawGrid(
                     ? WRONG_SHAKE_PX * Math.sin(snap.wrongProgress * Math.PI * 4)
                     : 0;
             const bx = cx + dx;
+            // [WXG-T-1173 · spec §3.5] 本格是否为已锁存闲置组代表珠（投影只写在带 pick）。
+            const idleBoard = idleLatched && idleRingForBoard(snap, i, j);
 
             if (cell.state === 'locked') {
                 // Locked bead: flat locked fill + 45° hatch (§1.2) — no highlight, no symbol.
@@ -1135,18 +1132,23 @@ function drawGrid(
                 // GAP-03/04 引导：单一目标格 `hint` 蓝描边呼吸（叠加优先级：外描边 > E2 > E1）。
                 // 载体④（ux-spec v1.30）同一通道：满槽色拒时投影把 hint 指回可直填格，
                 // 故⛔ 不门 `snap.onboarding`（无提示时 `hintRow = -1`，坐标从不为负 ⇒ 天然不命中）。
-                if (i === snap.hintRow && j === snap.hintCol) {
+                // [WXG-T-1173 · spec §3.5] 该格若会画同色呼吸环（已选中且目标色 = 主角色）⇒ 跳过蓝环；
+                // 闲置静止环改由 `idleHint*` 通道画（见下方 `idleBoard`）。
+                // [WXG-T-1153 划线] 旧 Step 2 外扩脉冲示意环 `drawOnboardingTapRipple` 已删，呼吸蓝环保留。
+                if (
+                    i === snap.hintRow && j === snap.hintCol &&
+                    !(idleLatched && dimOn && cell.colorIdx === activeColor)
+                ) {
                     drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
-                    // [WXG-T-1153 · TODO-FLOW-06] Step 2（直填落点 = 空格）再叠脉冲点击示意环；
-                    // ⛔ 门 `snap.onboarding` ⇒ 非引导帧零新增图元（载体④ / 2C 闪烁帧不受影响）。
-                    if (snap.onboarding && snap.onboardingStep === 2) {
-                        drawOnboardingTapRipple(builder, bx, cy, snap.gridCell, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
-                    }
                 }
                 // [WXG-T-1146 §3.3] 选中锚同色的可填空格呼吸环（主角色 `lit`，线宽 2dp）；
                 // 与 `hint` 蓝环**并行不互掉**（前者说「能落」，后者说「先落这」）；无选中不画。
                 if (dimOn && cell.colorIdx === activeColor) {
                     drawStateRing(builder, bx, cy, snap.gridCell, focusInk, focusRingA, FOCUS_RING_LINEWIDTH);
+                }
+                // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画静止蓝环。
+                if (idleBoard) {
+                    drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, IDLE_HINT_ALPHA);
                 }
                 // GAP-04 `wrong`：danger 描边**单次脉冲**（与抖动同格同帧，WXG-T-102/BD-29）。
                 if (isWrong) {
@@ -1429,11 +1431,15 @@ function drawGrid(
                 drawStateRing(builder, bx, cy, snap.gridCell, palette.slotBorder, 1, DENIED_RING_LINEWIDTH);
             }
             // [WXG-T-1153 · TODO-FLOW-06] Step 0 / Step 2a 目标 = **盘面错位珠**（有珠格）：
-            // 同一套 `hint` 蓝环 + 脉冲示意环（有珠格分支原无 hint 挂点，本批新增）。
+            // `hint` 蓝环（[WXG-T-1173 划线] 外扩脉冲示意环已删，呼吸蓝环保留）。
             // ⛔ 门 `snap.onboarding` ⇒ 非引导帧零新增图元（金样默认帧逐字节不变）。
             if (snap.onboarding && i === snap.hintRow && j === snap.hintCol) {
                 drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
-                drawOnboardingTapRipple(builder, bx, cy, snap.gridCell, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
+            }
+            // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：静止蓝环（α 恒 `IDLE_HINT_ALPHA`，
+            // 不呼吸）叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
+            if (idleBoard) {
+                drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, IDLE_HINT_ALPHA);
             }
         }
     }
@@ -1693,7 +1699,7 @@ function drawTray(
         }
     }
     // [WXG-T-1146 TODO-FLOW-01 · §3.3] 可直清徽标：每色**组首槽**位跟踪（整型位轮询，零分配）；
-    // `trayActionableMask = 0`（无选中/无可落色）⇒ 门全关 ⇒ 静态默认帧零图元。
+    // [WXG-T-1173 · spec §3.5] 改写：只在**满槽告警进度 > 0** 时画（旧注释「门全关」与代码不符）。
     let traySeenMask = 0;
     const dotOn = snap.trayActionableMask !== 0;
     const dotA = dotOn ? trayDotAlpha(snap.pulseClock, snap.reduceMotion) : 0;
@@ -1737,6 +1743,8 @@ function drawTray(
         const flightIdx = flightIndexForTray(snap, idx);
         const flightOwnsTarget = flightIdx >= 0;
         const flightHidden = flightOwnsTarget && snap.flightProgress[flightIdx]! < 1 && !snap.reduceMotion;
+        // [WXG-T-1173 · spec §3.5] 本槽已有闲置蓝环 ⇒ 组首微光点让位（同槽不叠两种蓝）。
+        const idleTray = snap.idleHintCount > 0 && idleRingForTray(snap, idx);
         // WXG-T-168：旧式 `row > 0` 把**已开放的第 2 行**也画成虚线 ⇒ 玩家把已开放
         // 的行误读成「未解锁/虚位」。判据 = 是否超出**已解锁行数**（三档制同源）。
         const dashed = row >= unlockedRows;
@@ -1761,11 +1769,11 @@ function drawTray(
                     trayEmptySocketOpts,
                 );
             }
-            // [WXG-T-1153 · TODO-FLOW-06] Step 1 取回落点 = 最前**空槽**：呼吸环 + 脉冲示意环。
+            // [WXG-T-1153 · TODO-FLOW-06] Step 1 取回落点 = 最前**空槽**：呼吸蓝环
+            //（[WXG-T-1173 划线] 外扩脉冲示意环已删）。
             // ⛔ 虚线预览行（未解锁几何）不画；`snap.onboarding` 关 ⇒ 非引导帧零新增图元。
             if (!dashed && snap.onboarding && idx === snap.guideSlot) {
                 drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
-                drawOnboardingTapRipple(builder, cx, cy, TRAY_SLOT, palette.hintBlue, snap.pulseClock, snap.reduceMotion);
             }
             continue;
         }
@@ -1952,9 +1960,15 @@ function drawTray(
         if (snap.onboarding && idx === snap.guideSlot) {
             drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
         }
+        // [WXG-T-1173 · spec §3.5] 档① 代表 = 该色**组首槽**（有珠槽）⇒ 闲置静止蓝环，
+        // 层序与引导环同位（珠与坑沿之上）。空槽分支不画：pick 只会指向持有珠的槽。
+        if (idleTray) {
+            drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, IDLE_HINT_ALPHA);
+        }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
-        if (dotOn && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
+        // [WXG-T-1173 · spec §3.5] 收紧为**仅满槽告警期**（`alert > 0`）才画；该槽已有闲置蓝环时不画。
+        if (dotOn && alert > 0 && !idleTray && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
             const dotX = cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
             // `[WXG-T-1154 · P1-2]` 设计坐标系 **Y 轴向上** ⇒ 右上角 = `cy + 半槽 − 半径 − 2`
             //（旧式 `cy − 半槽 + …` 落在右下角，与计划 §3.3-2「右上角」相反）。

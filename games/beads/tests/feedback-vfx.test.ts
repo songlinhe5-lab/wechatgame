@@ -30,7 +30,6 @@ import {
     POWERUP_BAND,
     POWERUP_BADGE_SIZE,
     TAP_HINT_MS,
-    TAP_HINT_NO_SELECTION_TEXT,
     TRAY_BAND,
     TRAY_BASE_SLOTS,
     TRAY_COLS,
@@ -466,14 +465,14 @@ describe('WXG-T-088 D1/E2 可访问性开关消费', () => {
     });
 });
 
-describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7）', () => {
+describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7）[WXG-T-1173 文案腿已删]', () => {
     /** 复刻 view-model 的格心公式（§3.3 冻结常量），不引内部布局对象。 */
     const cellCenter = (snap: BeadsSnapshot, row: number, col: number) => ({
         x: snap.gridLeft + BEAD_CELL / 2 + BEAD_PITCH * col,
         y: snap.gridTop - BEAD_CELL / 2 - BEAD_PITCH * row,
     });
 
-    it('无选中珠点可落空格 → 一次性轻提示；零请求、零事件、静默', () => {
+    it('无选中珠点可落空格 → 静默（[WXG-T-1173] BD-16 文案腿已删）；零请求、零事件', () => {
         const h = createBeadsHarness({
       noAssemble: true,
             levels: [simpleTestLevel()],
@@ -490,24 +489,21 @@ describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7�
         tapInFrame(h, p.x, p.y);
 
         const s = h.game.snapshot;
-        expect(s.tapHintText).toBe(TAP_HINT_NO_SELECTION_TEXT);
-        expect(s.tapHintRow).toBe(2);
-        expect(s.tapHintCol).toBe(1);
+        // [WXG-T-1173 · K-053 划线] 旧「先选一颗珠子」文案腿已删 ⇒ 无选中点空格静默，
+        // 指路改由闲置静止蓝环接手（`systems/idle-hint.ts`）；用例保留，断言反转。
+        expect(s.tapHintText).toBe('');
+        expect(s.tapHintRow).toBe(-1);
+        expect(s.tapHintCol).toBe(-1);
         // §8-7 判据：S3 计数 0 —— 前置缺口不产生任何请求；通道**静默**
         // （`audio-events §1` 无对应 clip，不得新造）。
         expect(h.count('bead:placed')).toBe(0);
         expect(h.count('bead:rejected')).toBe(0);
         expect(h.audio.played).toHaveLength(plays);
 
-        // 视图层：文本落在被点那一格的格心（align/baseline 居中）。
-        const cmd = textCmd(renderSnap(s), TAP_HINT_NO_SELECTION_TEXT);
-        expect(cmd).toBeDefined();
-        expect(cmd!.x).toBeCloseTo(p.x, 3);
-        expect(cmd!.y).toBeCloseTo(p.y, 3);
+        // 视图层：⛔ 不得再出现该文案的文本命令（旧断言：格心居中文本）。
+        expect(textCmd(renderSnap(s), '先选一颗珠子')).toBeUndefined();
 
-        // 窗口内恒亮、过窗即清（一次性，不需要玩家二次输入来清除）。
-        h.advance(0.2);
-        expect(h.game.snapshot.tapHintText).toBe(TAP_HINT_NO_SELECTION_TEXT);
+        // 通道全程静默（旧「窗口内恒亮、过窗即清」语义随文案腿一并删除）。
         h.advance(0.2);
         expect(h.game.snapshot.tapHintText).toBe('');
         expect(h.game.snapshot.tapHintRow).toBe(-1);
@@ -539,7 +535,7 @@ describe('T-097 BD-16 无效落点轻提示（ux-spec §5 / input-control §8-7�
         expect(h.count('bead:placed')).toBe(1); // 只有此前那一次合法落子
         expect(h.count('bead:rejected')).toBe(0);
         expect(h.audio.played).toHaveLength(plays);
-        expect(textCmd(renderSnap(after), TAP_HINT_NO_SELECTION_TEXT)).toBeUndefined();
+        expect(textCmd(renderSnap(after), '先选一颗珠子')).toBeUndefined();
     });
 });
 

@@ -15,49 +15,50 @@
 
 ## Tasks
 
-- [ ] Task 1: 挑选函数与时长常量
-  - [ ] SubTask 1.1: 落下四个常量
+- [x] Task 1: 挑选函数与时长常量
+  - [x] SubTask 1.1: 落下四个常量
     - **目标文件**：`games/beads/src/config/tuning/motion.ts`
     - **具体改法**：按 spec §3 表新增 `IDLE_HINT_DELAY_MS = 10000`、`IDLE_HINT_REPEAT_MS = 20000`、`IDLE_HINT_MAX_COLORS = 3`、`IDLE_HINT_ALPHA = 0.85`。头注写明只决定环何时出现，不决定落子帧，不进 `systems-index` §3。删除不再被引用的 `TAP_HINT_NO_SELECTION_TEXT`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/tuning.test.ts`
-  - [ ] SubTask 1.2: 纯函数选定 1–3 组
+  - [x] SubTask 1.2: 纯函数选定 1–3 组
     - **目标文件**：`games/beads/src/systems/idle-hint.ts`
     - **具体改法**：实现 spec §3.1 的 `pickIdleHints`。复用槽写入，模块级 `Int16Array(32)` 统计，禁止在调用里分配集合。第 2、3 档的代表珠按到带中心的距离平方挑选，禁止把 `collectMisplacedGroup` 的第 0 颗当成最近。托盘无空位时跳过第 2 档。色号大于 30 忽略。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts`
 
-- [ ] Task 2: 时钟、快照与点击分档
-  - [ ] SubTask 2.1: 快照三字段
+- [x] Task 2: 时钟、快照与点击分档
+  - [x] SubTask 2.1: 快照三字段
     - **目标文件**：`games/beads/src/game/state.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/snapshot-projection.ts`
     - **具体改法**：`createPlayShard` 预分配三个长度 3 的数组和 `idleHintCount = 0`。`PLAY_SHARD_FIELDS` 登记这三个名字。`projectPlayShard` 保持单行签名，在函数体内写下 `idleHintCount`、`idleHintRows`、`idleHintCols`、`idleHintSlots`。无提示时 count 为 0。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/in-level-snapshot.test.ts`
-  - [ ] SubTask 2.2: 累加、锁存、点击后的 10 秒 / 20 秒
+  - [x] SubTask 2.2: 累加、锁存、点击后的 10 秒 / 20 秒
     - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/src/game/beads-game/board-tap-router.ts`
     - **具体改法**：时钟按 spec §3.2。只在盘面格与托盘点击结束时按 spec §3.3 分档。选中任一珠回到 10 秒并清空避开位图；没选中则 20 秒并记下本轮颜色。离开 `playing` 全部清掉。飞行、扫光、烫熨、首关引导只冻结累加器。自动续选造成的抬起按「已有选中」处理。删掉无选中点空格时的 `showTapHint(TAP_HINT_NO_SELECTION_TEXT)`。`tryDirectFill` 的有洞不收纳保持原样。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts tests/board-wrong-fx.test.ts tests/selection-anchor.test.ts tests/feedback-vfx.test.ts`
 
-- [ ] Task 3: 绘制、箭头与旧提示
-  - [ ] SubTask 3.1: 静止环，并收掉波纹、叠环、常亮点
+- [x] Task 3: 绘制、箭头与旧提示
+  - [x] SubTask 3.1: 静止环，并收掉波纹、叠环、常亮点
     - **目标文件**：`games/beads/src/view/play-page.ts`
     - **具体改法**：按 `idleHintCount` 给带内珠或托盘槽画 `drawStateRing`，透明度用 `IDLE_HINT_ALPHA`，颜色 `palette.hintBlue`。不改 `dimMix` 和 `lift`。删除 `drawOnboardingTapRipple` 及三处调用。空格若已画同色呼吸环，不再画 hint 蓝环；有珠格上的蓝环保留。托盘小亮点增加 `trayFullAlertProgress > 0`，且该槽已有闲置环时不画点。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts tests/onboarding.test.ts tests/play-page.test.ts tests/ux03-render-baseline.test.ts tests/flow-audit-regressions.test.ts`
-  - [ ] SubTask 3.2: 闲置组全在带外时补箭头
+  - [x] SubTask 3.2: 闲置组全在带外时补箭头
     - **目标文件**：`games/beads/src/game/beads-game/board-camera-controller.ts`
     - **具体改法**：按 spec §3.6。没有选中且不是终局少量错位珠时，仅当闲置组已锁存、代表珠全部不在 `PUZZLE_BAND`、且倍率高于适配加 `PANORAMA_SHOW_DELTA`，才沿用现有插边指向最近一颗。不要把在带判定改成整屏。点箭头的函数不清理闲置锁存。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts tests/board-camera.test.ts`
-  - [ ] SubTask 3.3: 文档划线
+  - [x] SubTask 3.3: 文档划线
     - **目标文件**：`games/beads/design/ux/ux-spec.md`、`games/beads/design/gdd/input-control.md`
     - **具体改法**：§6.1 表格里「示意环」划线留档，三步蓝环的句子保留，不改任何标题。2C「闪烁引导直填」加注：空槽同色呼吸已在时不再另画蓝环，零事件与不收纳不变。不改 `systems-index`。
     - **验证命令**：`pnpm run check:links`
 
-- [ ] Task 4: 门禁
-  - [ ] SubTask 4.1: 定向测试与类型
+- [x] Task 4: 门禁
+  - [x] SubTask 4.1: 定向测试与类型
     - **目标文件**：`games/beads/tests/idle-hint.test.ts` 及 Task 2、Task 3 点名的既有测试
     - **具体改法**：覆盖 spec §6 每一条。旧文案例改成断言 `tapHintText` 为空，不要删掉用例。波纹例改为断言不再有外扩圆，首关蓝环仍在。默认未选中帧的命令数不得因本单增加。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts tests/onboarding.test.ts tests/feedback-vfx.test.ts tests/selection-anchor.test.ts tests/board-wrong-fx.test.ts tests/board-camera.test.ts tests/snapshot-shards.test.ts tests/play-page.test.ts tests/ux03-render-baseline.test.ts tests/flow-audit-regressions.test.ts`
-  - [ ] SubTask 4.2: 全量门与金样
+  - [x] SubTask 4.2: 全量门与金样
     - **目标文件**：`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（仅官方脚本需要时）
     - **具体改法**：跑下面的门禁。金样若仅因删除波纹变红，只用官方捕获脚本重抓那一帧，禁止手改。闲置提示不得成为重抓理由（时钟 0 的默认帧不能有环）。不跑 `framework:sync`（本单不改 framework）。勾选 `checklist.md`。
     - **验证命令**：`pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run check:frozen-values && pnpm run check:tasks && pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts && pnpm run verify`
+    - **执行结果（WXG-T-1173 施工端）**：逐条命令均转绿；金样**未重抓**即 13/13 通过（⇒ 删波纹 + 新增静止环未改既有帧命令面）。`pnpm run verify` = 25/26，唯一 FAIL 为 `selftest:fast` 内的 `ctx:check` C 项（`memory/INDEX.md` 与 `ctx/index.json` 不同源，自规划提交 `9b0ce7ec` 起既存——该提交动了 `ctx/index.json` 而未动 `memory/INDEX.md`）；修复需跑 `pnpm run ctx:build` 并改 `ctx/`、`memory/` 两件，均在 §4 白名单外 ⇒ 未自行处理，已停下回报。
 
 ## Task Dependencies
 

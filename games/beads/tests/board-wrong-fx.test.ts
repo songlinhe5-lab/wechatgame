@@ -8,7 +8,11 @@
  *
  * 修法：按「调用返回后 `_boardSelected` 是否**仍存活**」分流 ——
  *   存活 ⇒ 播错珠动画（GAP-04 `wrong` 态，同 `_placeSelected` 的 `mismatch` 通道）；
- *   已清（组员全死 ⇒ 该函数自行清锚）或从无 ⇒ 文案成立。
+ *   已清（组员全死 ⇒ 该函数自行清锚）或从无 ⇒ ~~文案成立~~。
+ *
+ * **[WXG-T-1173 · K-053 划线]** 「从无/锚死 ⇒ 文案『先选一颗珠子』」腿已删：无选中改由
+ *   闲置静止蓝环指路（`systems/idle-hint.ts`），这两路现应**静默**（`tapHintText` 恒空）；
+ *   用例保留不删，断言反转为「不再出文案」。
  *
  * 判据口径：事件用 snapshot 的 `wrongRow/wrongCol/wrongProgress`（表现层）+ `tapHintText`
  * （⛔ 文案必须为空）双断言 —— 「动画起了」与「文案没起」缺一即违「不给矛盾提示」。
@@ -19,7 +23,6 @@
 
 import { describe, expect, it } from 'vitest';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
-import { TAP_HINT_NO_SELECTION_TEXT } from '../src/config/tuning.js';
 
 const FRAME = 1 / 60;
 
@@ -69,17 +72,17 @@ describe('盘面已选中时点错色空格 ⇒ 错珠动画（WXG-T-241）', ()
         expect(s.tapHintText, '⛔ 不得给矛盾文案').toBe('');
     });
 
-    it('② 从无选中 + fillable 空格 ⇒ 文案「先选一颗珠子」**保留**（旧行为不回归）', () => {
+    it('② 从无选中 + fillable 空格 ⇒ 静默（[WXG-T-1173] 旧文案腿已删，⛔ 不再出「先选一颗」）', () => {
         const h = mk('wxgame.beads.test.t241-nohint-regress');
         makeWrongColorEmpty(h, 0, 3, 2); // 空格 target=1；⛔ 不建任何锚
         h.game.tapGridCell(0, 3);
 
         const s = h.game.snapshot;
-        expect(s.tapHintText, '② 无选中 ⇒ 文案成立').toBe(TAP_HINT_NO_SELECTION_TEXT);
+        expect(s.tapHintText, '② 无选中 ⇒ 静默（文案腿删）').toBe('');
         expect(s.wrongRow, '② 无选中时不得播错珠动画').toBe(-1);
     });
 
-    it('③ ⛔ 锚组员全死（取回锚珠）+ 点空格 ⇒ 回落**文案**而非错珠动画', () => {
+    it('③ ⛔ 锚组员全死（取回锚珠）+ 点空格 ⇒ 静默（[WXG-T-1173] 回落文案腿已删）而非错珠动画', () => {
         const h = mk('wxgame.beads.test.t241-anchor-dead');
         expect(h.game.selectBoardBead(0, 1)).toBe(true);
         h.game.grid.retrieve(0, 1); // 取回**锚珠本身**（错位珠 ⇒ 允许）⇒ 组员全死 ⇒ 锚被清
@@ -90,9 +93,9 @@ describe('盘面已选中时点错色空格 ⇒ 错珠动画（WXG-T-241）', ()
 
         const s = h.game.snapshot;
         // ⚠ 判据必须用「调用 `_tryDirectFillFromBoard` **之后**」的锚状态：
-        //   锚已死 ⇒ 玩家实际处于「无选中」⇒ 文案才是对的。
+        //   锚已死 ⇒ 不播错珠动画；[WXG-T-1173] 后也不再回落文案（闲置环接手）。
         //   ⛔ 若用「进来前」的锚 ⇒ 会对不存在的选中态播错珠动画。
-        expect(s.tapHintText, '③ 锚已死 ⇒ 回落文案').toBe(TAP_HINT_NO_SELECTION_TEXT);
+        expect(s.tapHintText, '③ 锚已死 ⇒ 静默（文案腿删）').toBe('');
         expect(s.wrongRow, '⛔ 锚已死不得播错珠动画').toBe(-1);
     });
 });

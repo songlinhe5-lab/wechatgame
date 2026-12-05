@@ -24,6 +24,7 @@ import {
   FLIGHT_TRAY_TO_BOARD_MS,
   FLIGHT_TRAY_TO_BOARD_SPREAD_MS,
   FOCUS_DIM_MIX,
+  IDLE_HINT_DELAY_MS,
   gridLayoutFor,
   PANORAMA_RECT,
   PANORAMA_SHOW_DELTA,
@@ -235,9 +236,12 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
     h.game.selectTraySlot(a);
     const snap = h.game.snapshot;
     expect(snap.trayActionableMask & (1 << 1)).not.toBe(0);
-    const dots = render(snap).commands.filter(
+    // [WXG-T-1173 · spec §3.5] 微光点收紧为仅满槽告警期（`trayFullAlertProgress > 0`）才画
+    // ⇒ 本例传带告警进度的快照副本；告警期 `boost = sin(0.5π) = 1` ⇒ 半径 = 基准 + 2
+    //（本例只验身份与右上角几何 ⇒ 按微光点墨色过滤，不钉死半径）。
+    const dots = render({ ...snap, trayFullAlertProgress: 0.5 }).commands.filter(
       (c): c is Extract<DrawCommand, { kind: 'circle' }> =>
-        c.kind === 'circle' && (c as { r?: number }).r === TRAY_DOT_RADIUS_PX,
+        c.kind === 'circle' && typeof c.fill === 'string' && c.fill.startsWith('rgba(255,246,232'),
     );
     expect(dots.length, '仅组首槽一枚微光点').toBe(1);
     // 与 `drawTray` 同源：绘制行数 = 已解锁行 + 可选预览行。
@@ -750,5 +754,90 @@ describe('S4/5 交叉：取回飞行不误阻塞单色引爆、不误吞落子�
     expect(beats, '落子触底拍不被取回吞掉').toHaveLength(1);
     fx.stepPresentation(FRAME, false);
     expect(climax, '引爆门不被取回飞行误阻塞').toBe(1);
+  });
+});
+
+// ───────────────────────── [WXG-T-1173 · spec §3.6] 闲置箭头腿
+
+describe('[WXG-T-1173] 锁存组全在带外 ⇒ 箭头指最近一颗（不画环）', () => {
+  const BIG = 20;
+  interface IdleCam {
+    _idleHintCount: number;
+    _idleAvoidMask: number;
+    _idleNeedMs: number;
+    _idlePicks: { row: number; col: number; slot: number; colorIdx: number }[];
+    _board: { camera: { zoom: number; offsetX: number; offsetY: number }; setZoom(z: number): void };
+  }
+
+  /** 20×20 空盘 + 两颗对角错位珠 ⇒ 锁存 2 条盘面 pick（档③）。 */
+  function idleBoard(key: string, zoomDelta: number): Harness {
+    const pattern = Array.from({ length: BIG }, (_, r) =>
+      Array.from({ length: BIG }, (_, c) => String(((r + c) % 4) + 1)).join(''),
+    );
+    const h = harness(key, simpleTestLevel({ cols: BIG, rows: BIG, pattern }));
+    const g = h.game as unknown as IdleCam;
+    h.game.grid.fill(0, 0, 2);
+    h.game.grid.fill(BIG - 1, BIG - 1, 1);
+    h.advance(10.1);
+    expect(g._idleHintCount).toBe(2);
+    const cam = g._board.camera;
+    cam.zoom = computeFitZoom(BIG, BIG, h.game.grid.contentColSpan()) + zoomDelta;
+    cam.offsetY = -600; // 整盘推出 PUZZLE_BAND
+    g._board.setZoom(cam.zoom);
+    h.advance(1 / 60);
+    return h;
+  }
+
+  it('带外不画环；箭头色 = 离带中心最近那颗的 colorIdx，且贴在带边', () => {
+    const h = idleBoard('idle-arrow', PANORAMA_SHOW_DELTA + 0.5);
+    const g = h.game as unknown as IdleCam;
+    const snap = h.game.snapshot;
+    expect(snap.idleHintCount, '全部代表珠出带 ⇒ 不画环').toBe(0);
+    expect(snap.offscreenArrowVisible, '闲置锁存组出带 ⇒ 箭头亮（旧逻辑此处早退）').toBe(true);
+
+    const layout = gridLayoutFor(BIG, BIG, g._board.camera);
+    const cy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+    let nearest = g._idlePicks[0]!;
+    let best = Infinity;
+    for (let i = 0; i < g._idleHintCount; i++) {
+      const p = g._idlePicks[i]!;
+      const dx = layout.colCenterX(p.col) - DESIGN_W / 2;
+      const dy = layout.rowCenterY(p.row) - cy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < best) {
+        best = d2;
+        nearest = p;
+      }
+    }
+    expect(snap.offscreenArrowColorIdx).toBe(nearest.colorIdx);
+    expect(Math.min(
+      Math.abs(snap.offscreenArrowX - 28),
+      Math.abs(snap.offscreenArrowX - (DESIGN_W - 28)),
+      Math.abs(snap.offscreenArrowY - (PUZZLE_BAND.yMin + 28)),
+      Math.abs(snap.offscreenArrowY - (PUZZLE_BAND.yMax - 28)),
+    ), '箭头沿用插边公式').toBeLessThan(1e-6);
+  });
+
+  it('倍率未过阈 ⇒ 箭头不出现', () => {
+    const h = idleBoard('idle-arrow-gate', PANORAMA_SHOW_DELTA * 0.5);
+    expect(h.game.snapshot.offscreenArrowVisible).toBe(false);
+  });
+
+  it('点箭头只平移居中：锁存保留，珠进带后改画环、箭头灭', () => {
+    const h = idleBoard('idle-arrow-tap', PANORAMA_SHOW_DELTA + 0.5);
+    const g = h.game as unknown as IdleCam;
+    const snap = h.game.snapshot;
+    const locked = g._idleHintCount;
+    const colors = g._idlePicks.slice(0, locked).map((p) => p.colorIdx).join(',');
+    h.game.tapDesign(snap.offscreenArrowX, snap.offscreenArrowY);
+    h.advance(1 / 60);
+    expect(g._idleHintCount, '点箭头不结束本轮（spec §3.3）').toBe(locked);
+    expect(g._idleAvoidMask).toBe(0);
+    expect(g._idleNeedMs, '不结算 ⇒ 间隔仍停在 10 秒档').toBe(IDLE_HINT_DELAY_MS);
+
+    h.advance(0.6); // 240ms 平移收尾
+    expect(h.game.snapshot.idleHintCount, '珠带进带内 ⇒ 改画环').toBeGreaterThan(0);
+    expect(h.game.snapshot.offscreenArrowVisible, '带内已有目标 ⇒ 箭头灭').toBe(false);
+    expect(g._idlePicks.slice(0, g._idleHintCount).map((p) => p.colorIdx).join(',')).toBe(colors);
   });
 });

@@ -47,6 +47,8 @@ import {
 } from '../../config/tuning.js';
 import type { BeadGrid } from '../../entities/grid.js';
 import { countEmptyColorRun } from '../../systems/placement.js';
+// [WXG-T-1173 · spec §3.6] 箭头腿与投影共用同一在带判据（⛔ 不得改成整屏高）。
+import { isPickInBand, type IdleHintPick } from '../../systems/idle-hint.js';
 import {
   applyPan,
   applyPinch,
@@ -75,6 +77,13 @@ export interface BoardCameraHost {
    * 无选中 ⇒ −1（智能放行仅在有选中色时生效）。
    */
   selectedColor(): number;
+  /**
+   * [WXG-T-1173 · spec §3.6] 已锁存的闲置提示组数（0 = 无）。箭头腿需原始 picks：
+   * 快照只写**在带** pick，带外那几颗只能从 `BeadsGame` 直接读。
+   */
+  idleHintCount(): number;
+  /** 第 `i` 条闲置 pick（复用槽的引用，⛔ 不得持有 / 改写）；`slot >= 0` ⇒ 托盘组。 */
+  idleHintPick(i: number): IdleHintPick;
   /** 棋盘 tap 的玩法入口（BeadsGame 的 `_handleTap`：计量 + 路由）。 */
   handleTap(x: number, y: number): void;
   /** 相机变化后：BeadsGame 重算 `_layout` 与 `_beadLod`。 */
@@ -923,15 +932,25 @@ export class BoardCameraController {
     this._changed();
   }
 
-  /** `[WXG-T-1148 S3]` 扫描箭头目标：有选中色找同色空格，否则仅终局少量错位珠。 */
+  /** `[WXG-T-1148 S3]` 扫描箭头目标：有选中色找同色空格；无选中时先看闲置锁存组（§3.6），否则仅终局少量错位珠。 */
   private _refreshOffscreenArrow(fit: number): void {
     this._hideOffscreenArrow();
     if (this._cam.zoom <= fit + PANORAMA_SHOW_DELTA) return;
     const grid = this._host.grid;
     const selected = this._host.selectedColor();
+    const layout = this._host.layout;
+    // [WXG-T-1173 · spec §3.6] 无选中新增一腿：闲置组已锁存且**每一组代表珠都不在带**
+    // ⇒ 沿用插边公式指向离带中心最近的那一颗（旧逻辑此时直接早退）。
+    if (selected < 0) {
+      const idle = this._idleArrowPick(layout);
+      if (idle >= 0) {
+        const p = this._host.idleHintPick(idle);
+        this._armArrowAt(layout, p.row, p.col, p.colorIdx);
+        return;
+      }
+    }
     const endgame = selected < 0 && grid.misplacedCount <= OFFSCREEN_ENDGAME_MAX_MISPLACED;
     if (selected < 0 && !endgame) return;
-    const layout = this._host.layout;
     // `[WXG-T-1154 · P1-8]` 可见性与锚框一律按**可视盘面带** `PUZZLE_BAND`（旧版用整屏高
     // `liveDesignHeight()` ⇒ 落在 HUD / 托盘带的格被误判「在屏」，箭头该亮不亮）。
     const bandYMin = PUZZLE_BAND.yMin;
@@ -969,8 +988,47 @@ export class BoardCameraController {
       }
     }
     if (nearestRow < 0) return;
-    const tx = layout.colCenterX(nearestCol);
-    const ty = layout.rowCenterY(nearestRow);
+    this._armArrowAt(layout, nearestRow, nearestCol, nearestColor);
+  }
+
+  /**
+   * [WXG-T-1173 · spec §3.6] 闲置箭头候选：返回**离带中心最近**的代表珠下标，无则 −1。
+   * 门槛是「全部组都在带外」：任一组代表珠在带（或托盘组在屏）⇒ 本腿不亮（静环已指路）。
+   */
+  private _idleArrowPick(layout: ReturnType<typeof gridLayoutFor>): number {
+    const n = this._host.idleHintCount();
+    if (n === 0) return -1;
+    const cx = DESIGN_W / 2;
+    const cy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+    let best = -1;
+    let bestD2 = Infinity;
+    for (let i = 0; i < n; i++) {
+      const p = this._host.idleHintPick(i);
+      if (p.slot >= 0 || isPickInBand(layout, p.row, p.col)) return -1;
+      const dx = layout.colCenterX(p.col) - cx;
+      const dy = layout.rowCenterY(p.row) - cy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 < bestD2) {
+        bestD2 = d2;
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  /** 箭头落位：格心 → 带内缩边界的插边点（与全景胶囊重叠则上移避让）。 */
+  private _armArrowAt(
+    layout: ReturnType<typeof gridLayoutFor>,
+    row: number,
+    col: number,
+    colorIdx: number,
+  ): void {
+    const bandYMin = PUZZLE_BAND.yMin;
+    const bandYMax = PUZZLE_BAND.yMax;
+    const cx = DESIGN_W / 2;
+    const cy = (bandYMin + bandYMax) / 2;
+    const tx = layout.colCenterX(col);
+    const ty = layout.rowCenterY(row);
     const dx = tx - cx;
     const dy = ty - cy;
     const sx =
@@ -992,9 +1050,9 @@ export class BoardCameraController {
       this._offscreenArrowY += pr.h + 12;
     }
     this._offscreenArrowAngle = Math.atan2(dy, dx);
-    this._offscreenArrowColorIdx = nearestColor;
-    this._targetRow = nearestRow;
-    this._targetCol = nearestCol;
+    this._offscreenArrowColorIdx = colorIdx;
+    this._targetRow = row;
+    this._targetCol = col;
   }
 
   private _hideOffscreenArrow(): void {

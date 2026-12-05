@@ -67,7 +67,7 @@ function offFrame(s: BeadsSnapshot): BeadsSnapshot {
 
 const ringRects = (cmds: readonly DrawCommand[]): DrawCommand[] =>
   cmds.filter((c) => c.kind === 'rect' && c.stroke === DEFAULT_PALETTE.hintBlue);
-/** `drawOnboardingTapRipple` 产物：`withAlpha(hintBlue, a)` 圆描边（`rgba(61,123,245,α)`）。 */
+/** [WXG-T-1173 划线] 原 `drawOnboardingTapRipple` 产物探测：外扩圆已删 ⇒ 本过滤恒空，留作反证锚点。 */
 const rippleCircles = (cmds: readonly DrawCommand[]): CircleCommand[] =>
   cmds.filter(
     (c): c is CircleCommand => c.kind === 'circle'
@@ -456,7 +456,7 @@ describe('WXG-T-1153 §6-6：resetOnboarding() 引擎 API', () => {
 
 // ────────────────────────────────────────────────────── 场景 7（渲染断言）──
 
-describe('WXG-T-1153 §6-7：0 文字气泡 + 三步挂点增量 + reduceMotion 静态退化', () => {
+describe('WXG-T-1153 §6-7：0 文字气泡 + 三步挂点增量 [WXG-T-1173] 示意环已删⇒断言反转为零外扩圆', () => {
   /** 真实首关夹具：逐步推进并返回各步快照。 */
   function stepFrames() {
     const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1153-s7' });
@@ -477,38 +477,36 @@ describe('WXG-T-1153 §6-7：0 文字气泡 + 三步挂点增量 + reduceMotion 
     return { f0, f1, f2a, f2b };
   }
 
-  it('Step 0/1/2a/2b：text 命令数严格相等；hintBlue 环 + 示意环各 +1', () => {
+  it('Step 0/1/2a/2b：text 命令数严格相等；呼吸蓝环 +1、[WXG-T-1173] 示意环恒 +0', () => {
     const { f0, f1, f2a, f2b } = stepFrames();
     for (const [name, frame] of [['step0', f0], ['step1', f1], ['step2a', f2a], ['step2b', f2b]] as const) {
       const on = renderSnap(frame);
       const off = renderSnap(offFrame(frame));
       expect(textCmds(on).length, `${name} 零新增文字`).toBe(textCmds(off).length);
       expect(ringRects(on).length - ringRects(off).length, `${name} 呼吸环 +1`).toBe(1);
-      expect(rippleCircles(on).length - rippleCircles(off).length, `${name} 示意环 +1`).toBe(1);
+      // [WXG-T-1173 · spec §3.5] 外扩脉冲示意环已删：引导帧相对关闭帧**零新增圆**
+      //（基线里另有 HUD 时钟图标圆两帧共用 ⇒ 用差值而非绝对值）。
+      expect(rippleCircles(on).length, `${name} ⛔ 不再有外扩示意环（净增 0）`).toBe(rippleCircles(off).length);
     }
   });
 
-  it('reduceMotion=true：示意环半径/α 与 pulseClock 无关（静态退化）；false 时随时钟变化', () => {
+  it('[WXG-T-1173 改写] 引导帧不再有外扩示意环（任意 pulseClock/reduceMotion）；呼吸蓝环仍在', () => {
     const { f0 } = stepFrames();
-    const ripplesAt = (clock: number, reduce: boolean): CircleCommand[] =>
-      rippleCircles(renderSnap({ ...f0, reduceMotion: reduce, pulseClock: clock }));
-    const offAt = (clock: number, reduce: boolean): number =>
+    // 旧例证「静态退化（α/r 与 pulseClock 无关）」随示意环一并删除；
+    // 新判据：任意相位、任意 reduceMotion 档 ⇒ 引导帧相对关闭帧净增 0 个外扩圆。
+    const baselineAt = (clock: number, reduce: boolean): number =>
       rippleCircles(renderSnap({ ...offFrame(f0), reduceMotion: reduce, pulseClock: clock })).length;
-    // 静态退化：三个相位的**全量**示意环列表逐字段一致（含非引导基线环）。
-    const s0 = ripplesAt(0, true);
-    const s1 = ripplesAt(HINT_PULSE_MS * 0.25, true);
-    const s2 = ripplesAt(HINT_PULSE_MS * 0.45, true);
-    expect(s0.length - offAt(0, true), '引导净增 1 个示意环').toBe(1);
-    expect(s1.map((c) => `${c.r}|${c.stroke}`)).toEqual(s0.map((c) => `${c.r}|${c.stroke}`));
-    expect(s2.map((c) => `${c.r}|${c.stroke}`)).toEqual(s0.map((c) => `${c.r}|${c.stroke}`));
-    // 呼吸态：相位不同 ⇒ 半径/α 变化（对照守卫，⛔ 静态化误伤正常帧）。
-    const l0 = ripplesAt(0, false);
-    const l1 = ripplesAt(HINT_PULSE_MS * 0.25, false);
-    expect(l0.map((c) => `${c.r}|${c.stroke}`)).not.toEqual(l1.map((c) => `${c.r}|${c.stroke}`));
-    // 静态半径 = 0.52 × gridCell、α 恒 0.85（spec §3 逐字锁定）：恰一个这样的图元。
-    const guide = s0.filter((c) =>
-      Math.abs(c.r - 0.52 * f0.gridCell) < 1e-6 && c.stroke === withAlpha(DEFAULT_PALETTE.hintBlue, 0.85));
-    expect(guide.length, '静态示意环恰 1 个（r=0.52·size, α=0.85）').toBe(1);
+    for (const reduce of [true, false]) {
+      for (const clock of [0, HINT_PULSE_MS * 0.25, HINT_PULSE_MS * 0.45]) {
+        expect(rippleCircles(renderSnap({ ...f0, reduceMotion: reduce, pulseClock: clock })).length,
+          `引导帧零外扩圆净增（reduce=${reduce}）`).toBe(baselineAt(clock, reduce));
+      }
+    }
+    // 首关蓝环仍在（step 0 目标 = 盘面错位珠，呼吸 `rect` 环 +1）。
+    expect(
+      ringRects(renderSnap(f0)).length - ringRects(renderSnap(offFrame(f0))).length,
+      '呼吸蓝环仍在（+1）',
+    ).toBe(1);
   });
 
   it('非引导帧零新增图元：退场帧与关闭引导同构帧逐字节一致', () => {

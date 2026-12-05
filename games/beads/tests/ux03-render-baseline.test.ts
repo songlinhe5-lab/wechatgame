@@ -370,6 +370,9 @@ describe('UX03-S3 · trayActionableMask 渲染通道', () => {
         injectChannel(snap, 'C0');
         snap.trayActionableMask = 0;
         expect(trayDotCount(render(snap).commands)).toBe(0);
+        // [WXG-T-1173 · spec §3.5] 微光点收紧为仅满槽告警期才画（旧「掩码非 0 即有点」判据作废）：
+        // 本例全程带 `trayFullAlertProgress = 0.5`；mask=0 腿仍须为 0（两门独立）。
+        snap.trayFullAlertProgress = 0.5;
         snap.trayActionableMask = 0b111110; // 色 1..5 可直清
         expect(trayDotCount(render(snap).commands)).toBe(5);
         // `[T-Fix-04.2]` 在途隐藏槽抑制：组首槽 0（色 1）挂 BOARD_TO_TRAY 在途飞行。
