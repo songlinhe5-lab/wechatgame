@@ -128170,9 +128170,9 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 1760,
+      "tokens": 1753,
       "lines": 47,
-      "sha256": "640200e8ca50d1c4ab0d58ffccbebc25642fc920e23182d763aa88f293a27f87",
+      "sha256": "640474859517c4c53fd71b7acb66f2e0708a3c27ce4bdf9822aba6a641bfb302",
       "tier": "normal",
       "sections": [
         {
@@ -128180,7 +128180,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 48,
-          "tokens": 1743,
+          "tokens": 1736,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128253,7 +128253,7 @@
           "level": 2,
           "startLine": 42,
           "endLine": 48,
-          "tokens": 225,
+          "tokens": 218,
           "summary": "[x] production/TASKS.md（领号头注 + 状态行）/ TASKS-DETAIL.md（§WXG-T-",
           "keywords": [
             "production",

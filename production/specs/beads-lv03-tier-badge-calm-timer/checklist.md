@@ -43,5 +43,5 @@
 
 - [x] `production/TASKS.md`（领号头注 + 状态行）/ `TASKS-DETAIL.md`（§WXG-T-1179 状态改 ✅ + 施工记录段含各门读数）回填
 - [x] `pnpm run kb:sync -- --task=WXG-T-1179`：**沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0**（「写入：无（工作树与产物一致）」）；本批走既有通道（复评/重抓/台账均有判例），无新教训候选 0–3 条中的必要项；K-246 软链口径与 t1106c 复评先例为本批实际依赖，均已在册
-- [ ] commit + push；`git ls-remote` + `git reflog show origin/develop` 双取证（K-142）—— **push 待用户确认**（本轮收尾批提交后即推，取证读数见会话回传）
+- [x] commit + push；`git ls-remote origin develop` = `02ce8f5d`（= 本地 HEAD）+ `git reflog show origin/develop` 顶条「02ce8f5d update by push」（K-142 双取证过）
 - [x] 回传工具调用清单（见会话结论）
