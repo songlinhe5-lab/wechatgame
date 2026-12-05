@@ -31,12 +31,19 @@
 - [x] 定向 7 文件 146 例全绿；beads 全量 suite 161 文件 2253 例全绿（零回归）；`ui-golden.test.ts` 13 例仍未重抓即绿
 - [x] `pnpm run verify` = 25/26：本轮 `selftest:fast`（含 `ctx:check`）已绿，唯一 FAIL = `framework:sync:check`（`play-page.ts` 镜像未同步），跑 `framework:sync` 后单跑 OK，镜件随 `chore(beads)` 入库
 
+## 3c. 盲审复审（2026-12-05，审查端独立核验）
+- [x] T-Fix-01 核验：`play-page.ts:1140` 门已为 `!(dimOn && cell.colorIdx === activeColor)`，有珠格引导环 / 满槽色拒蓝环 / `idleBoard` 静止环腿零改动；镜像 `559e7dd8` 与源码逐行一致（`framework:sync:check` 绿：beads game 160 件）
+- [x] T-Fix-02 核验：新增例按格心（±0.5px）定位、前置钉住四字段、断言 `hintBlue` = 0 且呼吸环 = 1；未删例（23 → 24）；先跑红读数与首审取证一致
+- [x] 连带修确认：onboarding §6-7 `HINT_RING_DELTA` 常量表有牙（回滚 T-Fix-01 则 step2b 红）；§3.5 第 3/4 条相交裁定采第 4 条（更具体，与 §6 场景 7 同源），待规划端在 spec 划线对齐
+- [x] 复审门禁：定向 8 文件 160 例全绿；`pnpm run verify` = 26 PASS / 0 WARN / 0 SKIP / 0 FAIL
+- 遗留 P2（不阻断，详见复审报告）：① 浅拷未隔离 `cells` 稳定缓冲 ⇒ 中间步帧仍渲染末态网格（step2b 为末帧不受影响）；② 首审三条 P2 未收（S2 零枚断言、`IdleHintPick` readonly 措辞、扫光/烫熨冻结无测试）
+
 ## 4. 视觉 / 金样本 / 框架镜像（如涉及）
 - [x] 未改 framework（本单零 `packages/framework/**` 改动）；镜像同步属白名单缺口，已回报并由用户裁定补 `chore(beads)` 提交 `df0fc62b`（`framework:sync` 在 verify 的 harness 步骤里自动跑过）
 - [x] 时钟为 0 的未选中默认帧没有闲置环
 - [x] 金样仅在删除波纹导致命令变化时，用官方脚本重抓；没有手改夹具（`ui-golden.test.ts` 13 例未重抓即绿 ⇒ 命令面未变）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1173`
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1173` 已记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并以 `git ls-remote` 与 `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1173`（✅ 完成 2026-12-05，复审 PASS）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1173` 已记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，写入无）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并以 `git ls-remote` 与 `git reflog show origin/<branch>` 取证

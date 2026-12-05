@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4438,
       "lines": 145,
-      "sha256": "93e176bcb0e05b0acfc4a38d6ac233612e84b40e53e1d9b994f325e1857ed34d",
+      "sha256": "1785b539711113fb41bc8e2e7567c1d11ccb56ffb0bfc712ed423f1337292db4",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 497175 15052 normal",
+          "summary": "1 production/TASKS-DETAIL.md 497431 15054 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "55a6edb6c099093e67ab770adb54494928a559f1ad0791d5b239599f1730fb32",
+      "sha256": "a1a5a1b3f9da353efd29b4244e8c949909a0cdb9a5be5095f6fb67b02b7ebb83",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 473 行 / 146217 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 473 行 / 146230 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15052 行 / 497175 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15054 行 / 497431 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15053 · §WXG-T-1162=14745+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15055 · §WXG-T-1162=14745+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81009,17 +81009,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 497175,
-      "lines": 15052,
-      "sha256": "8f8290682d6e331ab8b26a7c2f827024721dee01519a565a373994e7dc219877",
+      "tokens": 497431,
+      "lines": 15054,
+      "sha256": "95644b4dfd509c7fa100c88cf014d4809a57e680374cc28ae5e9f1f7e496240c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15053,
-          "tokens": 497158,
+          "endLine": 15055,
+          "tokens": 497414,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100591,9 +100591,9 @@
           "anchor": "§WXG-T-1173",
           "level": 2,
           "startLine": 15038,
-          "endLine": 15053,
-          "tokens": 659,
-          "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：🔄 规划就绪",
+          "endLine": 15055,
+          "tokens": 915,
+          "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
             "WXG",
             "Cursor"
@@ -100603,9 +100603,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 146217,
+      "tokens": 146230,
       "lines": 473,
-      "sha256": "64359d6182fdd878d120a72ab44226f0cd842cdc49e54a14a569c4a948856634",
+      "sha256": "734c29ac56d58c5ad93cc3f5fc3ed2de6abe71395c6fcde341585fd9b250e057",
       "tier": "hot",
       "sections": [
         {
@@ -100613,7 +100613,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 474,
-          "tokens": 146208,
+          "tokens": 146221,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -125578,17 +125578,17 @@
     },
     {
       "path": "production/specs/beads-idle-hint/checklist.md",
-      "tokens": 1054,
-      "lines": 42,
-      "sha256": "8ad5c2ad15da89b06d658394012566ebb29ec10cbb6e6a171f82969a8f113688",
+      "tokens": 1427,
+      "lines": 49,
+      "sha256": "4813cac76faae33b388b5efe64fabb298448991fd4b36647e1cfd0c2f8c0be25",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 闲置选珠提示",
           "level": 1,
           "startLine": 1,
-          "endLine": 43,
-          "tokens": 1045,
+          "endLine": 50,
+          "tokens": 1418,
           "summary": "关联：production/specs/beads-idle-hint/spec.md ｜ tasks.md ｜ Tas",
           "keywords": [
             "Checklist",
@@ -125660,10 +125660,26 @@
           ]
         },
         {
-          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "anchor": "§3c. 盲审复审（2026-12-05，审查端独立核验）",
           "level": 2,
           "startLine": 34,
-          "endLine": 38,
+          "endLine": 40,
+          "tokens": 324,
+          "summary": "[x] T-Fix-01 核验：play-page.ts:1140 门已为 !(dimOn && cell.colorI",
+          "keywords": [
+            "Fix",
+            "play",
+            "page",
+            "dimOn",
+            "cell",
+            "colorI"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 45,
           "tokens": 139,
           "summary": "[x] 未改 framework（本单零 packages/framework/ 改动）；镜像同步属白名单缺口，已回报并",
           "keywords": [
@@ -125678,10 +125694,10 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 39,
-          "endLine": 43,
-          "tokens": 77,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "startLine": 46,
+          "endLine": 50,
+          "tokens": 107,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -126036,17 +126052,17 @@
     },
     {
       "path": "production/specs/beads-idle-hint/tasks.md",
-      "tokens": 3809,
-      "lines": 91,
-      "sha256": "f79e74051caf7488b6082d8620258bf3125e6e09ec6cd2e883d89ea6e995861b",
+      "tokens": 3915,
+      "lines": 93,
+      "sha256": "3c65b658abcf7bafbfc43de03b50dc1afd82b0600d63cf0bbedc13d80ec8b52f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 闲置选珠提示",
           "level": 1,
           "startLine": 1,
-          "endLine": 92,
-          "tokens": 3801,
+          "endLine": 94,
+          "tokens": 3907,
           "summary": "关联 Spec：production/specs/beads-idle-hint/spec.md ｜ Task ID：W",
           "keywords": [
             "Tasks",
@@ -126102,8 +126118,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 72,
-          "endLine": 92,
-          "tokens": 1282,
+          "endLine": 94,
+          "tokens": 1388,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

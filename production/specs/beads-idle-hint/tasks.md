@@ -89,3 +89,5 @@
   - **修改要求**：新增用例：造错位锚（色 c）+ 同色空洞，`selectBoardBead` 后 2C 同锚再点触发直填闪烁（`hintRow/hintCol` 指向该空洞、`activeColorIdx = c`、`idleHintCount = 0`）；断言渲染帧中 `stroke === palette.hintBlue` 的 rect 环数为 0，且该格同色呼吸环（`endpointOf(inks, c).lit`）仍在。先跑红（证 T-Fix-01 病灶）再随 T-Fix-01 转绿；⛔ 禁止删例充绿。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/idle-hint.test.ts && pnpm run verify`
   - **执行结果（2026-12-05 施工端）**：新增例「T-Fix-02 直填闪烁帧：同色呼吸空格上不再叠引导蓝环」——用 `tapDesign` 同格两下（走真实 5a→2C 路由，不用低层 `selectBoardBead` ⇒ 能同时验证 `_settleIdleTap` 副作用）；前置钉住 `boardSelected=(0,0)`、`activeColorIdx=2`、`hintRow/Col=(0,1)`、`idleHintCount=0`；断言按**格心**定位（不只按 stroke 全帧计数，免得别处蓝环掩盖本处病灶）：该格 `hintBlue` rect = 0、`endpointOf(inks,2).lit` 呼吸环 = 1。**先跑红已取证**：修复前该格实测 1 枚蓝环（`expected 1 to be 0`），与盲审结论一致；修复后转绿。未删任何既有例（文件 23 例 → 24 例）。
+
+> **复审裁定（2026-12-05 盲审端）**：T-Fix-01 / T-Fix-02 核验通过，连带修接受；复审门禁定向 8 文件 160 例全绿、`pnpm run verify` 26/26 PASS ⇒ **PASS 收口**。§3.5 第 3/4 条相交采第 4 条（同色呼吸格让位），提请规划端在 spec 划线对齐。遗留 P2 见 `checklist.md` §3c（不阻断）。
