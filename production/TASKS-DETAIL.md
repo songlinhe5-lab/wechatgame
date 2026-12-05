@@ -15096,3 +15096,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **验证**：变异自证——守卫回退旧式 ⇒ NaN 例必红（1 failed / 13 passed），还原后 14/14；`framework:sync` 重写 2×2 镜像件，`framework:sync:check` 绿；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**（HEAD `aed96b18` + 工作树）。脏文件（`games/beads/package.json`、breakout `information.json`、未跟踪 `.meta`）零夹带。
 
 **沉淀统计**：`kb:sync --task=WXG-T-1175` 新增 0 / 修改 0 / 激活 0 / 归档 0（钳位三元 NaN 穿透属通用编程常识不入库；静态门随单教训已作 1172 复审沉淀候选登记）。
+
+---
+
+## WXG-T-1176
+
+**Focus Dim 退役：抬起不再压暗邻珠（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：🔄 **规划就绪（2026-12-05）**
+
+用户直报「珠面抬起时候，附近珠子不要变暗，大面积的变暗变亮会感觉整体在闪烁，盘面不稳定」⇒ 按 `wxgame-handoff-plan` SOP 落盘 `production/specs/beads-focus-dim-retire/` 三件套。Base Commit `684390a2638dcee9fe1b91948a71d024bcf34cff`（工作树干净）。
+
+**确诊**：Focus Dim（WXG-T-1146 引入、WXG-T-1172 改乘暗）与抬起同触发点（`resetLift`），每次选中/换色/取消全盘非目标珠 + 底图 120ms 乘暗 26% 再回亮 ⇒ 大面积明暗往返即闪烁源。
+
+**用户拍板（AskUserQuestion，2026-12-05）**：方案 A · 彻底停用变暗（推荐项）；B 只保底图变暗 / C 减弱放缓不采。选中组强调交给既有同色呼吸环、挡路环、抬起阴影（零改动）。
+
+**契约要点**：仅 `play-page.ts` 源头 `dimMix` 恒 0 + 删 `FOCUS_DIM_MIX` import；`FOCUS_DIM_MIX=0.26` / `FOCUS_DIM_MS=120` 值不动；框架 dim 基建、carrier dim 腿、`focusDimProgress` 状态斜坡**休眠保留**（selection-anchor / idle-hint / blit-carrier-reuse / canvas2d-renderer-tint 四守卫零改动恒绿）。退役门 = flow-audit S1 + ux03 S1 改判「任意帧全 blit 零 dim/dimStop/alpha」，先红后绿 = 变异自证。默认帧金样零漂移⛔重抓。文档对齐：ux-spec 过关演出条 Focus Dim 措辞划线 + CHANGELOG 追加一条。镜像仅 beads 侧 play-page / motion 两件（framework:sync 产物）。
+
+**产出**：`production/specs/beads-focus-dim-retire/{spec,tasks,checklist}.md`；执行端启动指令在 tasks.md 文首。待执行端施工 → `wxgame-handoff-review` 盲审收口。
