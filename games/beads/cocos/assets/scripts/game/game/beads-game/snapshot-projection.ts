@@ -31,6 +31,7 @@ import type {
 import { bannerFor } from '../state';
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import {
+    IDLE_HINT_MAX_COLORS,
     powerupBuyPrice,
     REVIVE_MAX_PER_LEVEL,
     TIMER_URGENT_T,
@@ -40,6 +41,7 @@ import {
 } from '../../config/tuning';
 import { sliderTFromZoom } from '../../systems/board-camera';
 import { resolveOnboardingGuide, type OnboardingGuideResult } from '../../systems/onboarding';
+import { isPickInBand, type IdleHintPick } from '../../systems/idle-hint';
 import type { BeadGrid } from '../../entities/grid';
 import type { Tray } from '../../entities/tray';
 import type { PowerupSystem } from '../../systems/powerups';
@@ -109,6 +111,10 @@ export interface SnapshotSource {
     readonly boardSelected: BoardAnchor | null;
     /** 载体④（ux-spec v1.30）：满槽 + 选中态色拒的闩锁，见 `BeadsGame._trayFullRejected`。 */
     readonly trayFullRejected: boolean;
+    /** `[WXG-T-1173]` 闲置提示锁存面（累加器 / 锁存组持有在 `BeadsGame`，见其 `_idle*` 字段）；
+     *  投影只逐帧抄「在带」结果，⛔ 不重跑 `pickIdleHints`。 */
+    readonly idleHintCount: number;
+    readonly idleHintPicks: readonly IdleHintPick[];
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
@@ -376,6 +382,19 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         s.hintRow = dfRow;
         s.hintCol = src.fx.directFillHintCol;
     }
+    // [WXG-T-1173] 闲置蓝环：锁存组逐帧按**当前镜头**重算「在带」后抄写（spec §3.1/§3.4，
+    // 平移只改谁在带，⛔ 不重新挑颜色）；托盘代表（slot ≥ 0）恒画。四字段在本函数体内
+    // 直写（`snapshot-shards.test.ts` 扫函数体），预分配长度 3 逐帧只写值。
+    let idleCount = 0;
+    for (let i = 0, nIdle = src.idleHintCount; i < nIdle && idleCount < IDLE_HINT_MAX_COLORS; i++) {
+        const p = src.idleHintPicks[i]!;
+        if (p.slot < 0 && !isPickInBand(src.layout, p.row, p.col)) continue;
+        s.idleHintRows[idleCount] = p.row;
+        s.idleHintCols[idleCount] = p.col;
+        s.idleHintSlots[idleCount] = p.slot;
+        idleCount++;
+    }
+    s.idleHintCount = idleCount;
 }
 
 /** 片二 · 面板族：购买确认 / 结算 / 通关 / 冲刺结算 / 暂停 / 失败横幅。 */

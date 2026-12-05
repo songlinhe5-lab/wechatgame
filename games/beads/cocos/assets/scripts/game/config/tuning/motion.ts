@@ -581,8 +581,8 @@ export const HINT_PULSE_MS = 600;
  * **不是新数值**：取 §5 表头统一红线「反馈 ≤400 ms」的上界（BD-15 扩展位占位共用同一窗口）。
  */
 export const TAP_HINT_MS = 400;
-/** 无选中珠点可落空格时的占位文案（`input-control §2.3` 落子前置；文案不属 §3 数值真源）。 */
-export const TAP_HINT_NO_SELECTION_TEXT = '先选一颗珠子';
+// [WXG-T-1173 · spec §2] `TAP_HINT_NO_SELECTION_TEXT`（「先选一颗珠子」）已删：无选中点
+// 可填空格改由闲置静止蓝环指路（K-053 旧文案划线），`board-tap-router` 消费面同批清理。
 /** 倒计时告急 α 脉冲周期（1→0.6→1，ux-spec §5 / art §7「1000/循环」）。 */
 export const DANGER_PULSE_MS = 1000;
 /**
@@ -622,6 +622,22 @@ export const TRAY_DOT_ALPHA_MIN = 0.55;
 export const TRAY_DOT_ALPHA_MAX = 0.95;
 export const TRAY_DOT_ALPHA_STATIC = 0.85;
 export const TRAY_DOT_RADIUS_PX = 4;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1173 · beads-idle-hint] **闲置选珠提示**（静止蓝环）。
+ * 规格正本 = `production/specs/beads-idle-hint/spec.md §3`。
+ * 这几个毫秒只决定**环何时出现**，不决定 `bead:placed` 在哪一帧（K-052）⇒
+ * 属表现层动效参数，落 `tuning`，⛔ 不进 `systems-index §3`（K-012）。
+ */
+
+/** 无任何抬起的珠累计多久后出现提示（ms）。 */
+export const IDLE_HINT_DELAY_MS = 10000;
+/** 点了盘面/托盘却没选中任何珠 ⇒ 下一轮要等的间隔（ms）。 */
+export const IDLE_HINT_REPEAT_MS = 20000;
+/** 一轮最多提示几种颜色（每种一颗）。 */
+export const IDLE_HINT_MAX_COLORS = 3;
+/** 静止蓝环透明度（`reduceMotion` 用同一值，不另做呼吸）。 */
+export const IDLE_HINT_ALPHA = 0.85;
 
 /* ─────────────────────────────────────────────────────────────────────
  * [WXG-T-1149 · TODO-FLOW-04] 非阻塞分路径轻抛微弧飞入。

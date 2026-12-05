@@ -43,6 +43,8 @@ export const PLAY_SHARD_FIELDS = [
     'boardSelectedRow', 'boardSelectedCol', 'boardGroupRows', 'boardGroupCols', 'boardGroupCount',
     // `[WXG-T-1146]` TODO-FLOW-01 双向视觉桥：选中主角色 + 可落/可直清颜色位图（选锚区同源 ⇒ play 片）。
     'activeColorIdx', 'emptyColorMask', 'trayActionableMask',
+    // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
+    'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
     'onboarding', 'onboardingStep', 'hintRow', 'hintCol', 'guideSlot',
