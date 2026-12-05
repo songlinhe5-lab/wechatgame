@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "b5de49595e8e15b8433cab681f431d4e7078718fcc9a1b4ebcff218c3a61ec63",
+      "sha256": "6e2c4c2fb1395e93eb0125dc3e8aed2c19ba736f14ecaedf2593b36d41d7fe83",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 499328 15092 normal",
+          "summary": "1 production/TASKS-DETAIL.md 499730 15094 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "7fe0351370f2c237479449e865b37d9f5519e9fc12a2e8805cdb19a5cfd11672",
+      "sha256": "b8193467c2cdc92f36632158e145ca6057ff3c7fdda83d1d73e8df2bdf132bea",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 475 行 / 146987 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 475 行 / 147058 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15092 行 / 499328 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15094 行 / 499730 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15093 · §WXG-T-1164=14809+30 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15095 · §WXG-T-1164=14809+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81030,17 +81030,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 499328,
-      "lines": 15092,
-      "sha256": "16e065356cc047bcfab2ecf96351d256a5496eb2192536a4a50e5992778f4746",
+      "tokens": 499730,
+      "lines": 15094,
+      "sha256": "a92586da2cb6d9244b525e957900d115f31279dc0b997c05638c71c11ccaeea0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15093,
-          "tokens": 499311,
+          "endLine": 15095,
+          "tokens": 499714,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100559,20 +100559,21 @@
           "anchor": "§WXG-T-1169",
           "level": 2,
           "startLine": 14950,
-          "endLine": 14964,
-          "tokens": 715,
-          "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：🔧 代码完成（2026-12-0",
+          "endLine": 14966,
+          "tokens": 1117,
+          "summary": "用户直报 bug · 飞行珠层序按目的地分流 · 负责：执行端(Trae) · 状态：🔧 回溯盲审 FAIL 待返工（",
           "keywords": [
             "WXG",
             "bug",
-            "Trae"
+            "Trae",
+            "FAIL"
           ]
         },
         {
           "anchor": "§WXG-T-1168",
           "level": 2,
-          "startLine": 14965,
-          "endLine": 14992,
+          "startLine": 14967,
+          "endLine": 14994,
           "tokens": 1590,
           "summary": "TODO-LV-01 · 全库近色/碎点/章内跃迁收敛与门禁⑪⑫硬闸交接包 · 负责：主理人(Neon)·规划/盲审轨 ",
           "keywords": [
@@ -100584,8 +100585,8 @@
         {
           "anchor": "§WXG-T-1171",
           "level": 2,
-          "startLine": 14993,
-          "endLine": 15023,
+          "startLine": 14995,
+          "endLine": 15025,
           "tokens": 944,
           "summary": "TODO-AV-05 · 普通关四类叠声退出播放 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完",
           "keywords": [
@@ -100597,8 +100598,8 @@
         {
           "anchor": "§WXG-T-1172",
           "level": 2,
-          "startLine": 15024,
-          "endLine": 15045,
+          "startLine": 15026,
+          "endLine": 15047,
           "tokens": 1028,
           "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完成（2",
           "keywords": [
@@ -100611,8 +100612,8 @@
         {
           "anchor": "§WXG-T-1173",
           "level": 2,
-          "startLine": 15046,
-          "endLine": 15065,
+          "startLine": 15048,
+          "endLine": 15067,
           "tokens": 916,
           "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
@@ -100623,8 +100624,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 2,
-          "startLine": 15066,
-          "endLine": 15081,
+          "startLine": 15068,
+          "endLine": 15083,
           "tokens": 582,
           "summary": "beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库） · 负责：盲审端(Qoder",
           "keywords": [
@@ -100638,8 +100639,8 @@
         {
           "anchor": "§WXG-T-1175",
           "level": 2,
-          "startLine": 15082,
-          "endLine": 15093,
+          "startLine": 15084,
+          "endLine": 15095,
           "tokens": 468,
           "summary": "beads-focus-dim-multiply 复审收尾批（3 P2 全收） · 负责：盲审端(Qoder) · 状态",
           "keywords": [
@@ -100655,9 +100656,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 146987,
+      "tokens": 147058,
       "lines": 475,
-      "sha256": "e55f9d132bbcab95bb342c0e6b4e7548805b43d0fe5174d583a26c0f42a3f36a",
+      "sha256": "c3f382f65628a632d6da1e3fe6eb64a4b033a67b774a104b0fc8947291850e66",
       "tier": "hot",
       "sections": [
         {
@@ -100665,7 +100666,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 476,
-          "tokens": 146978,
+          "tokens": 147050,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -123580,6 +123581,316 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flight-tray-layer-guard/checklist.md",
+      "tokens": 846,
+      "lines": 36,
+      "sha256": "8f8b5f9b53911e93b4660d3574d246654b7f7e6e3078750e12efaf99b285cfb1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: beads-flight-tray-layer-guard",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 36,
+          "tokens": 835,
+          "summary": "",
+          "keywords": [
+            "Checklist",
+            "beads",
+            "flight",
+            "tray",
+            "layer",
+            "guard"
+          ]
+        },
+        {
+          "anchor": "§1 契约一致性",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 7,
+          "tokens": 58,
+          "summary": "[ ] M3 守卫断言与 spec §3 逐条一致（矢量臂 + tint 臂层序）",
+          "keywords": [
+            "§3",
+            "spec",
+            "tint",
+            "契约一致性"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线 L1–L5",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 12,
+          "tokens": 47,
+          "summary": "[ ] 无 .scene / .prefab / .meta 触碰",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试真实性",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 17,
+          "tokens": 67,
+          "summary": "[ ] 变异 B（toTray 挪到 drawTray 前）必红 ≥1 例，记录红例数与还原取证",
+          "keywords": [
+            "toTray",
+            "drawTray",
+            "测试真实性"
+          ]
+        },
+        {
+          "anchor": "§4 门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 22,
+          "tokens": 59,
+          "summary": "[ ] 定向 5 文件 vitest 全绿",
+          "keywords": [
+            "vitest",
+            "门禁"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 27,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 盲审记录",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 36,
+          "tokens": 470,
+          "summary": "",
+          "keywords": [
+            "盲审记录"
+          ]
+        },
+        {
+          "anchor": "§第 1 轮（2026-12-05，Neon，回溯盲审 range `06ece900..449d0089`）",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 36,
+          "tokens": 448,
+          "summary": "结论：FAIL（需返工） — P0×0 / P1×1（T-Fix-01）/ P2×1（M2 标题陈旧，随单修）",
+          "keywords": [
+            "06ece900..449d0089",
+            "Neon",
+            "range",
+            "ece900",
+            "d0089",
+            "FAIL"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flight-tray-layer-guard/spec.md",
+      "tokens": 1268,
+      "lines": 50,
+      "sha256": "1838ce56d5755bff37e90e5b5df29b709c62033af5d17bf35289b17b5f6d1db9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: beads-flight-tray-layer-guard（WXG-T-1169 回溯盲审 T-Fix 修复包）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 50,
+          "tokens": 1245,
+          "summary": "Task ID: WXG-T-1169（用户直报 bug 单，无原始三件套；本包按 WXG-T-1154 回溯盲审 FA",
+          "keywords": [
+            "Spec",
+            "beads",
+            "flight",
+            "tray",
+            "layer",
+            "guard"
+          ]
+        },
+        {
+          "anchor": "§1 背景与盲审结论",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 13,
+          "tokens": 119,
+          "summary": "1169 施工把 drawFlights 按目的地拆两路：toTray=false（tray→board / board",
+          "keywords": [
+            "drawFlights",
+            "toTray",
+            "false",
+            "tray",
+            "board",
+            "背景与盲审结"
+          ]
+        },
+        {
+          "anchor": "§2 缺陷清单（变异实证，隔离 worktree @Base Commit）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 18,
+          "tokens": 210,
+          "summary": "[P1-1] toTray 半句裁定零机械覆盖：把 drawFlights(builder, snap, inks, t",
+          "keywords": [
+            "worktree",
+            "Base",
+            "Commit",
+            "toTray",
+            "drawFlights",
+            "builder"
+          ]
+        },
+        {
+          "anchor": "§3 修复契约（只补守卫，⛔ 改业务代码）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 27,
+          "tokens": 290,
+          "summary": "在 games/beads/tests/flight-fx.test.ts 追加 [WXG-T-1169 · T-Fix",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "flight",
+            "test",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（硬）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 37,
+          "tokens": 172,
+          "summary": "games/beads/tests/flight-fx.test.ts 只追加 T-Fix-01 守卫 + M2 标题修",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "flight",
+            "test",
+            "Fix"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 43,
+          "tokens": 64,
+          "summary": "play-page.ts / bead-render.ts 业务逻辑（盲审逐行核验正确，变异 A 证明 toGrid 半",
+          "keywords": [
+            "Out",
+            "Scope",
+            "play",
+            "page",
+            "bead",
+            "render"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN/THEN）",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 50,
+          "tokens": 149,
+          "summary": "1. WHEN Base Commit 原样 THEN 新守卫全绿（正例）。",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "Base",
+            "Commit",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flight-tray-layer-guard/tasks.md",
+      "tokens": 813,
+      "lines": 28,
+      "sha256": "1115a93fc872182a616158480c1f9d9a7205d43da178840830ac4e97df3247eb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: beads-flight-tray-layer-guard",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 803,
+          "summary": "执行端按 wxgame-handoff-exec SOP 承接。Base Commit 4bcd99c768fd13a4",
+          "keywords": [
+            "Tasks",
+            "beads",
+            "flight",
+            "tray",
+            "layer",
+            "guard"
+          ]
+        },
+        {
+          "anchor": "§Task 列表",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 249,
+          "summary": "[ ] T1 读 spec.md 全文 + production/TASKS-DETAIL.md §WXG-T-1169",
+          "keywords": [
+            "Task",
+            "spec",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 19,
+          "tokens": 344,
+          "summary": "[ ] T-Fix-01 [P1] games/beads/tests/flight-fx.test.ts — 用户裁定",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "games",
+            "beads",
+            "tests"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（可复制）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 28,
+          "tokens": 146,
+          "summary": "",
+          "keywords": [
+            "执行端启动指",
+            "可复制"
           ]
         }
       ]

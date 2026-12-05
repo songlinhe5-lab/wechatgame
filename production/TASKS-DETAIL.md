@@ -14949,7 +14949,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1169
 
-**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **代码完成（2026-12-04 施工），待回溯盲审（2026-12-05 回填）**
+**用户直报 bug · 飞行珠层序按目的地分流** · 负责：执行端(Trae) · 状态：🔧 **回溯盲审 FAIL 待返工（2026-12-05）**
 
 用户 2026-12-04 裁定：「珠子飞进珠面的槽，需要在托盘下面；珠子飞进托盘的槽，需要在托盘上面」。旧实现全部三路径飞行珠共用 `flights` 容器（`drawTray` 之后、`BlitLayerUI` 顶层）⇒ tray→board / board→board 的越区飞行段骑在底槽面板上。
 
@@ -14961,6 +14961,8 @@ tick 18.1  引 3.5  空 16.4 ms
 **验证**：定向 5 文件 `vitest` 118/118 PASS；`framework:sync` 写入镜像 2 件 + `framework:sync:check` ✅；`pnpm run verify` **26/26 PASS**（WARN 0 | SKIP 0 | FAIL 0）。
 
 **回溯盲审 commit range（用户 2026-12-05 令，按 `WXG-T-1154` 回溯盲审口径钉死）**：本单为用户直报 bug 单、无 spec 三件套交接包；施工批次为单提交 —— **Base Commit = `06ece900`（449d0089 之父，WXG-T-1168 一轮盲审 PASS 收尾）→ 目标提交 = `449d0089`**（已在 `origin/develop`）。盲审端（Neon）复审范围即 `06ece900..449d0089` 全量 diff + 当前 HEAD 回归确认（2026-12-05 复跑定向 3 文件 `flight-fx / flow-audit-regressions / ux03-render-baseline` **70/70 PASS**，1172/1173 后续改动无回退）。
+
+**首轮回溯盲审（2026-12-05，Neon，主树 HEAD `4bcd99c7`）**：裁定 **FAIL（需返工）** — P0×0 / **P1×1** / P2×1。业务实现逐行核验正确（含镜像一致、`fx.flight` 零泄漏），但用户裁定后半句「飞进托盘的槽在托盘上面」**零机械覆盖**：隔离 worktree 变异 B（`drawFlights(..., true)` 挪到 `drawTray` 前）下 beads **全量 161 文件 2259 passed / 0 failed / 7 skipped 仍全绿**；变异 A（toGrid 挪到托盘后）M2 必红 1 例（toGrid 半侧有牙）。既有 S7/ux03 只断言 `flightsTray` 容器存在性，存在性 ≠ 层序（同 K-242 / 1172 T-Fix-01 教训族）。P2：M2 标题仍写「命令位于托盘之后」与反转后断言矛盾。门禁实测：定向 5 文件 93/93、typecheck / check:arch / es5spread / frozen-values / framework:sync:check / check:links / check:tasks 全绿、`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。白名单（按本节约定核对）：12 文件零越界。已按 1154 先例落修复交接包 `production/specs/beads-flight-tray-layer-guard/{spec,tasks,checklist}.md`（Base Commit `4bcd99c7`，`T-Fix-01` 只补 flight-fx.test.ts 层序守卫 + M2 标题修正，⛔ 改业务代码）。并发脏文件（K-045）：`games/beads/package.json`（version 1.0.157→1.0.164）、`games/breakout/cocos/settings/v2/packages/information.json` 及未追踪目录——⛔ 混入提交。
 
 ## WXG-T-1168
 
