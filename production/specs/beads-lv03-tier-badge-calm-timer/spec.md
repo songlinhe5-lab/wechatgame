@@ -90,6 +90,7 @@
 - `games/beads/design/ux/arc-level-select-spec.md`（新增角标节）
 - `production/TASKS.md`、`production/TASKS-DETAIL.md`（收尾回填）
 - `knowledge/**`（仅经 `kb:sync` 收尾）
+- **[执行期自补 · 用户 2026-12-05 批准扩单]** `games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json` + `games/beads/tests/bead-style-seal.test.ts`（仅复评登记注释，⛔ 零断言改动）：T5 哑色为纯 fill 改写 ⇒ 封箱两帧 total/kinds 零变仅 sha 动（同 `s3_frame_recheck_t1106c` 先例），须走 §K.5.1 复评通道重封 s3 基线（仿 WXG-T-1172 ① 镜像白名单追认判例）
 
 **禁止触碰**：`.scene`/`.prefab`/`.meta`；`packages/framework/**`；`games/breakout/**`、`apps/beads-studio/**`；`systems-index.md` §3；`config/copy-tokens.ts`（档名走 LABELS 投影，⛔ 新文案令牌）；音频链（`audio-voices.ts`/`effects-dispatch.ts`）；`adapters/cocos/bindings.ts`；`ui-golden-scenes.ts` / `ui-golden.test.ts` / `ui-golden-capture.ts`（覆盖集与复取器零改）。
 

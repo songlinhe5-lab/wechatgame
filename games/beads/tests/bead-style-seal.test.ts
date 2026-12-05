@@ -241,6 +241,14 @@ const T929_BAND_SHAPE = 8;
  * 归因正本 = provenance `s3_frame_recheck_t1096`（K.5.1-补17）。⛔ 与其他段独立登记。
  */
 const T1096_TRAY_CONTAINER = 2;
+/**
+ * **[WXG-T-1179 · 第二十八次复评]** 倒计时数字**前半哑色**（`play-page.ts` fill 由 `text` 改
+ * `textDim`，`TIMER_CALM_FRAC=0.5` 表现层常量，用户 2026-12-05 拍板）= **纯墨改写**：
+ * 两帧 total / 逐 kind 计数零变（frame0 1290 / frame78 1836），仅 sha 变 ⇒ 台账无新入账项
+ * （口径同 `s3_frame_recheck_t1106c` 先例）。归因正本 = provenance `s3_frame_recheck_t1179`
+ * （复取锚 `d83ff307` 干净 worktree · 两遍确定性自证 PASS · 单变量回退确诊）。
+ * 选关角标 / 详情说明行两腿不在封箱两帧（菜单/详情页），零扰动。
+ */
 /** 历史档案常量：HEAD 盘带中心 = (480+1120)/2，只作 Δ 基准，非现值。 */
 const HEAD_PUZZLE_BAND_MID_Y = 800;
 /** 盘带族平移矢量：由**现役** `PUZZLE_BAND` 派生（⛔ 非手填）⇒ 同时校带尺与渲染跟随。 */

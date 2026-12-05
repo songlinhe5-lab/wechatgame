@@ -1442,7 +1442,8 @@
     "s3_frame_recheck_t1106": "2026-11-27 · WXG-T-1106 第二十八次复评（盘面外描边整带外置批 · 复取锚 = 提交 80ff52f3f7fa36cbf5e2998e275dc4db0b6ce0d9 干净工作树 · 官方复取器重抓 ⇒ 可再生）：变更源 = 用户令「珠面的外描边，还是压在珠面上绘制」⇒ 对局盘面剪影带由骑线改整带外置（内缘 = 剪影面缘、外缘 = 面缘 + W），缩略/详情仍骑线。帧内**指令数与逐 kind 计数逐字不变**（rect 936 / line 353 / polygon 376 / circle 159 / text 10 / container 1 / containerEnd 1，total 1836；空盘帧 total 1290），仅 polygon 顶点坐标位移 ⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项。",
     "s3_frame_recheck_t1106b": "2026-11-27 · WXG-T-1106 补（层序批 · 复取锚 = 提交 cc84e480e1bc485b94745582c2ce557283ff4572 干净工作树）：用户再令「描边压应该与珠子底图整体绘制，再绘制珠槽和珠面」⇒ 盘面描边调用点上移到格循环**之前**（与底图同层、槽/珠面之下）。**命令集合与逐 kind 计数逐字不变**（total 1836 / frame0 1290，polygon 376 等），只有**命令顺序**（描边段前置）⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项。",
     "s3_mask_asset_recolor_v70": "2026-10-04 **WXG-T-237 v7.0 资产变更归因**（用户裁定「格底的 base 图，槽外面部分的格面要做成透明；绘制格面时先画一层 −0.30 底色，再画格面的 base 与 mask 混合纹理；托盘用的 mask 格面颜色可透明」）。**变更对象 = tint mask 资产**（`tools/mask-preview/cocos-assets/grid-{,holeless-}tint-128-mask.png` 的 **B(shape) 通道**），由定稿 py（`export-cocos-textures*.py`）重导出 + TS 场计算（`packages/framework/src/core/bake/mask-field.ts::computeCellPlanes` 的 b 平面）同步，**两者经 `mask-diff.test.ts` 对拍门禁逐字节一致（0 差异）**。**为何封箱零追改**：封箱比较的是**命令流**（`frame78`/`frame0` 的 kinds/total/sha），而 mask 像素是**资产内容**、不进命令流（blit 命令只带 `fx.base` = 着色基色，未变）⇒ 复评结果 = `frame78`/`frame0` 的 total/kinds/sha **全部不变**，`legacyFlow`/`facet*`/`fixture.*` 全等，**零追改**（本键为「资产变更但命令流不变」的登记，非复评）。**视觉影响面（实测）**：① **盘面逐像素零变化** —— 原 mask 格外 = `base·0.70`，而底色层 `drawTargetTile` 的 `edge = mix(base,−0.30) = round(base×0.7)`，两者同值（±1/255）⇒ 改透明后露出的底色与原合成值一致；② **仅托盘变**（16680px）：格外由 `palette.slot×0.70`(#ADACB0) 变面板白(#FFFFFF)，槽的凹陷感由保留下来的 3dp 斜面 + 槽底承担。**⛔ 一处必守约束（已登记为不变式）**：**槽底不得透明** —— 无孔档槽底是 `0.32` 深坑，透明化会抹平判据 I-5 钉的「有孔 0.70 / 无孔 0.32」分叉 ⇒ shape 仅在**格外**置 0。**一处实现坑（已治根）**：v7.0 的 0↔255 硬台阶长达一整圈，**PIL 的 LANCZOS 与 TS 自实现 LANCZOS 振铃幅度不同**（实测残留 1–9/255）⇒ 单靠 `SHAPE_RINGING_FLOOR` 地板清不掉对方残留 ⇒ 对拍门禁红。治根 = **shape 在 128 空间直接判定、不经缩放**（形状本就是二值语义，边缘 AA 由 R/G 斜面光照承担），py 与 TS 同用 128 空间同一公式 ⇒ 逐字节一致、无需容差。⚠ 另一处实现坑：holeless 档槽口是 **22dp/角 7dp**（⛔ 不可硬编码有孔档的 12/8）⇒ py 侧 128 判定必须用**本档自身**的 `SLOT_HALF_DP`/`SLOT_CORNER_DP`，否则 shape 比槽口大 1dp ⇒ 门禁红。**测试口径变更** = `mask-field.test.ts` 的 I-4「格面 B 满幅实底（零 AA 带）」**前提被推翻** ⇒ 改写为「槽口内 255 / 格外 0 / **纯二值零振铃**」三条（新口径的反向守卫）。",
-    "s3_frame_recheck_t1106c": "2026-11-27 · WXG-T-1106 再补（底图通道批 · 复取锚 = 提交 3812739b3d4d637b9c272188712c06c67b7e3905 干净工作树 · 官方复取器重抓 ⇒ 可再生）：真机复验结论 = Cocos 端 graphics 恒在 blit 之上（珠/底 tile 是 tint blit）⇒ 上一批「把描边调用上移到格循环之前」在真机上零观感变化。本批 = 盘面描边多边形逐条打 back:true（framework PolygonCommand 新增 back，adapter 投宿主 backGraphics = Background 节点，节点序最底）⇒ 描边恒在珠面/底 tile 之下，带的内侧被底图盖住。**命令集合与逐 kind 计数逐字不变**（frame78 total 1836：polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1；frame0 total 1290），仅 polygon 命令多出 back 字段 ⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项。腿 1 legacyFlow 96 例逐字节未漂；腿 2/3 facet 层 sha 值多重集全等（键名形态差异为工具输出固有，非漂移）。复取两遍确定性自证 PASS。前态 = 61d09259/c019ba1f。"
+    "s3_frame_recheck_t1106c": "2026-11-27 · WXG-T-1106 再补（底图通道批 · 复取锚 = 提交 3812739b3d4d637b9c272188712c06c67b7e3905 干净工作树 · 官方复取器重抓 ⇒ 可再生）：真机复验结论 = Cocos 端 graphics 恒在 blit 之上（珠/底 tile 是 tint blit）⇒ 上一批「把描边调用上移到格循环之前」在真机上零观感变化。本批 = 盘面描边多边形逐条打 back:true（framework PolygonCommand 新增 back，adapter 投宿主 backGraphics = Background 节点，节点序最底）⇒ 描边恒在珠面/底 tile 之下，带的内侧被底图盖住。**命令集合与逐 kind 计数逐字不变**（frame78 total 1836：polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1；frame0 total 1290），仅 polygon 命令多出 back 字段 ⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项。腿 1 legacyFlow 96 例逐字节未漂；腿 2/3 facet 层 sha 值多重集全等（键名形态差异为工具输出固有，非漂移）。复取两遍确定性自证 PASS。前态 = 61d09259/c019ba1f。",
+    "s3_frame_recheck_t1179": "2026-12-05 · WXG-T-1179 第二十八次复评（选关角标 + 详情说明行 + 倒计时前半哑色批 · 复取锚 = 提交 d83ff307 干净 detached worktree · 官方复取器 + 测试路径实测双证 ⇒ 可再生）：变更源 = `play-page.ts` 倒计时数字 fill 两行（前半 `palette.textDim` / 后半 `palette.text`，`TIMER_CALM_FRAC=0.5` 表现层常量；封箱夹具 remaining=timeTotal 处前半档 ⇒ 数字 text 命令 fill 由 text 改 textDim）。**命令集合与逐 kind 计数逐字不变**（frame0 total 1290；frame78 total 1836：polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1），仅该条 text 的 fill 字段改写 ⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项（口径同 `s3_frame_recheck_t1106c` 纯改写先例）。选关角标腿与详情说明行腿不在封箱两帧（菜单/详情页），零扰动。最强反证 = 珠体族 legacyFlow 96/96 与 facet 45+45 逐字节全等 + 单变量回退（仅还原 play-page.ts ⇒ 12 腿全绿）。复取两遍确定性自证 PASS（腿 4a/4b 两次实测 sha 逐字相同）。前态 = 99c32173/1fe79b3c（T-1106c 态）。⚠ 官方复取器 frame78 读数 = 1838（container 2/2）与测试路径（buildBeadsFrame）1836 差一对容器 = **工具与测试既有不同步**（本批前已存在，非本批引入，已回报规划端另批处置）；本键入账取测试自身代码路径实测值。"
   },
   "recheckLedger": {
     "_readme": "[WXG-T-230-B · 机器可读复评台账] 整帧基线漂移的**唯一合法入账口**：每项 = 一次已走 §K.5.1 复评通道的帧级 total 差登记。机械防伪三锁（判据 = tests/bead-style-seal.test.ts「复评台账」两腿）：① 逐帧 Σ 必 ≡ 现役基准对 HEAD 的 total 差（未入账漂移无容身之所）；② witness 必须逐字在本件 provenance[key] 文本内；③ 声明 qaAnchor 的必须在 production/qa/beads/test-cases.md 在案。⛔ 手改基准不入账 = 未走复评通道 ⇒ 报警 FAIL（K-051/K-053）；台账只与复评同步增改，⛔ 不作放行依据（整帧字节锁腿 4a 全效力）。",
@@ -1670,7 +1671,7 @@
     },
     "frame0": {
       "total": 1290,
-      "sha": "99c32173a141451731eaf8c1ece6c59423de578895ed701e1186cb9f10deeeae"
+      "sha": "e05c834242fbbf704c8ef8116a63013b35f1335e83bf7ef89c1a6c765df2b676"
     },
     "frame78": {
       "total": 1836,
@@ -1683,7 +1684,7 @@
         "containerEnd": 1,
         "text": 10
       },
-      "sha": "1fe79b3cd1ef60823b4acb6d654459ac805f9420053c08c87512e20595cd5a5b",
+      "sha": "febe50e7d48f0a9510559d5f247c4f9a8339900086f864d16eda4880293b5bd2",
       "filled": 78,
       "fillableTotal": 156,
       "flow": [

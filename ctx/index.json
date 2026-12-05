@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "05a49a0915eeb050d5b227d520bcb44b5e69beab20c3ab2e9d9e47b9b7018696",
+      "sha256": "e4212ca194c762b0c1004156a8c468fd0e8f48fa863d5958e5b5adcb4e8d8942",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 507542 15216 normal",
+          "summary": "1 production/TASKS-DETAIL.md 507869 15218 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "d31a64d1f3f2e067bfe66de67e895edd25fb5e6be2fcf1ee9bbf6eb673e6e40b",
+      "sha256": "f7123ccbc529236f269a63b4c07b331c846793b7fa72b6156ae16af8dc285794",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 479 行 / 148674 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 479 行 / 148777 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15216 行 / 507542 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15218 行 / 507869 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15217 · §WXG-T-1170=14980+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15219 · §WXG-T-1170=14980+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81164,17 +81164,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 507542,
-      "lines": 15216,
-      "sha256": "b8d8c948b3ad945b67dacc8fd0a206faaa040dc6669e5651f38781361d8ba479",
+      "tokens": 507869,
+      "lines": 15218,
+      "sha256": "60f5c2b7c77d5476f0f3ef6063050232fda239269234fa67516db0b672659d55",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15217,
-          "tokens": 507525,
+          "endLine": 15219,
+          "tokens": 507852,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100844,8 +100844,8 @@
           "anchor": "§WXG-T-1179",
           "level": 2,
           "startLine": 15204,
-          "endLine": 15217,
-          "tokens": 930,
+          "endLine": 15219,
+          "tokens": 1257,
           "summary": "TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包） · 负责：主理人(Qoder)·规",
           "keywords": [
             "WXG",
@@ -100857,9 +100857,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 148674,
+      "tokens": 148777,
       "lines": 479,
-      "sha256": "9d76860aa438dae35ae4b7171ad7966dd8b7f5fc64627d7244887d141cbeab42",
+      "sha256": "ca8c7a5c099aa5ba00b9e56b94cdce3e241d6efd44cd524ca5cf4a02c8d54548",
       "tier": "hot",
       "sections": [
         {
@@ -100867,7 +100867,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 480,
-          "tokens": 148665,
+          "tokens": 148769,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -128170,17 +128170,17 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 644,
-      "lines": 42,
-      "sha256": "f322e5a6b81ee3b066efffebb2d59fdd13b2b0bca20c0e6271be96231a6d1e5a",
+      "tokens": 1760,
+      "lines": 47,
+      "sha256": "640200e8ca50d1c4ab0d58ffccbebc25642fc920e23182d763aa88f293a27f87",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist · beads-lv03-tier-badge-calm-timer（WXG-T-1179）",
           "level": 1,
           "startLine": 1,
-          "endLine": 42,
-          "tokens": 627,
+          "endLine": 48,
+          "tokens": 1743,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128194,73 +128194,72 @@
         {
           "anchor": "§契约与白名单",
           "level": 2,
-          "startLine": 5,
-          "endLine": 12,
-          "tokens": 141,
-          "summary": "[ ] 变更文件全集 ⊆ spec §4 白名单（git diff --name-only 0c874256..HEAD",
+          "startLine": 6,
+          "endLine": 14,
+          "tokens": 409,
+          "summary": "[x] 变更文件全集 ⊆ spec §4 白名单 —— T1–T5 提交 15 文件逐一比对全在列；两处白名单外改动均经",
           "keywords": [
             "§4",
             "spec",
-            "git",
-            "diff",
-            "name",
-            "only"
+            "契约与白名单"
           ]
         },
         {
           "anchor": "§L1–L5 红线",
           "level": 2,
-          "startLine": 13,
-          "endLine": 20,
-          "tokens": 98,
-          "summary": "[ ] L1：零 .scene/.prefab/.meta 改动",
+          "startLine": 15,
+          "endLine": 22,
+          "tokens": 201,
+          "summary": "[x] L1：零 .scene/.prefab/.meta 改动（diff 文件集内无此类路径；镜像件均 .ts）",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "diff",
             "红线"
           ]
         },
         {
           "anchor": "§自动化门禁（退出码全 0，⛔ SKIP 当 PASS）",
           "level": 2,
-          "startLine": 21,
-          "endLine": 29,
-          "tokens": 94,
-          "summary": "[ ] 定向：T2–T5 各 vitest 命令（tasks.md 逐条）全绿",
+          "startLine": 23,
+          "endLine": 33,
+          "tokens": 319,
+          "summary": "[x] 定向：T2 meta-menu-wall+meta-level-detail = 40 passed；T3 三件",
           "keywords": [
             "SKIP",
             "PASS",
-            "vitest",
-            "tasks",
-            "自动化门禁",
-            "退出码全"
+            "meta",
+            "menu",
+            "wall",
+            "level"
           ]
         },
         {
           "anchor": "§金样本与视觉",
           "level": 2,
-          "startLine": 30,
-          "endLine": 36,
-          "tokens": 125,
-          "summary": "[ ] 重抓在干净 worktree 锚点（K-167/K-248）；连跑两遍 sha 一致",
+          "startLine": 34,
+          "endLine": 41,
+          "tokens": 453,
+          "summary": "[x] 重抓在干净 worktree 锚（K-167/K-248/K-246 口径：.worktrees/wt-1179",
           "keywords": [
             "worktree",
-            "sha",
+            "worktrees",
             "金样本与视觉"
           ]
         },
         {
           "anchor": "§收尾闭环",
           "level": 2,
-          "startLine": 37,
-          "endLine": 42,
-          "tokens": 88,
-          "summary": "[ ] production/TASKS.md / TASKS-DETAIL.md 回填完成 + 验证读数",
+          "startLine": 42,
+          "endLine": 48,
+          "tokens": 225,
+          "summary": "[x] production/TASKS.md（领号头注 + 状态行）/ TASKS-DETAIL.md（§WXG-T-",
           "keywords": [
             "production",
             "TASKS",
             "DETAIL",
+            "WXG",
             "收尾闭环"
           ]
         }
@@ -128268,17 +128267,17 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/spec.md",
-      "tokens": 2934,
-      "lines": 114,
-      "sha256": "36e4c0426d4e0eaae76d058a8e5a08bc8acd6d0bd895c08b130fac898c279ce9",
+      "tokens": 3057,
+      "lines": 115,
+      "sha256": "7a1f2c225c5f6dfcd3edac13d06ab85e3273e888366ef70c822a213631acf47c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Spec · beads LV-03：选关难/超难角标 + 详情橱窗期望行 + 倒计时前半哑色",
           "level": 1,
           "startLine": 1,
-          "endLine": 114,
-          "tokens": 2905,
+          "endLine": 115,
+          "tokens": 3028,
           "summary": "Feature：beads-lv03-tier-badge-calm-timer",
           "keywords": [
             "Spec",
@@ -128396,8 +128395,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 70,
-          "endLine": 95,
-          "tokens": 549,
+          "endLine": 96,
+          "tokens": 672,
           "summary": "允许新增：",
           "keywords": [
             "Hard",
@@ -128408,8 +128407,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 96,
-          "endLine": 104,
+          "startLine": 97,
+          "endLine": 105,
           "tokens": 134,
           "summary": "简单/中等档角标、编号牌染色、选关格第二维文字（T-1135 裁定维持）。",
           "keywords": [
@@ -128420,8 +128419,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 105,
-          "endLine": 114,
+          "startLine": 106,
+          "endLine": 115,
           "tokens": 414,
           "summary": "1. 主路径·角标：WHEN A06 墙序 P6（难）/P9（超难）已解锁 THEN 对应格图案槽右上角恰一枚角标（re",
           "keywords": [

@@ -15203,7 +15203,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1179
 
-**TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包）** · 负责：主理人(Qoder)·规划轨 · 状态：🔄 **规划就绪（2026-12-05）**
+**TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包）** · 负责：主理人(Qoder)·规划轨 ⇒ Trae·执行轨 · 状态：✅ **施工完成（2026-12-05，待盲审）**
 
 用户令「规划TODO-LV-03任务」（2026-12-01 玩法优化计划 Track D）⇒ wxgame-handoff-plan 轻量单域：只规划锁契约，零业务代码改动。
 
@@ -15214,3 +15214,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **契约要点**：`MetaViewData` 三 optional 字段（`wallTierBadges?: readonly (string|undefined)[]` 9 槽平行 wallSlots、`detailColorCount?`/`detailBeadCount?`）；shell 墙序缓存重建腿（:1590-1591）算档名、投影段（:1930-1932）按引用赋值，⛔ 每帧 `difficultyOf`；VM 九格预分配逐帧覆写 `tierBadge`；几何进 tuning 真源（`cellArt.tierBadge {h:24,r:8,padX:6}`、`GEO.caption`），`TIMER_CALM_FRAC` 表现层判例 ⛔ 不进 systems-index §3；视图零 import `difficultyOf`（L5）。白名单：9 src + 8 测试守卫 + 金样夹具 + ui-architecture-beads §12 + 3 ux 设计文档 + 台账/knowledge；禁触 framework/`.scene/.prefab/.meta`/§3/音频链/金样三件 TS。Out of Scope：简单/中等角标、编号牌染色、进度条胶囊、CVD/ghostSymbol 复活（1178 已裁定不采纳）、TIMER_URGENT_T/星级改动。
 
 **产出**：`production/specs/beads-lv03-tier-badge-calm-timer/{spec,tasks,checklist}.md`；Base Commit `0c874256`（origin/develop 锚）。执行端启动指令在 tasks.md 文首；T1–T8 拓扑（tuning→shell 投影→VM/角标→说明行→哑色→金样重抓批→设计文档→收尾），Review Fix Queue 占位就绪。教训引用：K-085（几何真源）/K-167（漂移单变量归因）/K-248（重抓批首父提交锚）/K-245（快照别名假绿）/K-080（kb:sync 归因）/K-142（推送双取证）。
+
+**施工记录（2026-12-05 · Trae 执行轨 wxgame-handoff-exec）**：T1–T5 落码提交 `de1ce7b3`（9 src + 6 测试 + 9 Cocos 镜像件随 framework:sync 同批；typecheck / check:arch / check:es5spread / check:frozen-values 全绿；定向 vitest：T2 40、T3 44、T4 29、T5 18 全过）。T6 金样重抓 `40d2842c`：干净 worktree 锚 `de1ce7b3`（K-246 口径：真目录 + 相对软链 `node_modules/@wxgame/framework`，解析路径落树内验证），复取器两遍确定性自证 PASS；漂移 6 态 = `level-select`/`level-select-mid`（+2 rect/+2 text，角标腿）+ `play`/`pause`/`clear`/`finish`（纯 fill 哑色，计数不变），`fail` 为告急态逐字未变；§12 登记行在，`ui-golden.test.ts` 13 绿、`check:golden-reg` 绿。T7 UX 三册 `d83ff307`（ux-spec v1.62 + level-detail-spec §14 + arc-level-select-spec §10，check:links 绿）。契约裁定留档：spec §3.1 字面「底缘=iy+imageH」与「不压编号牌」矛盾 ⇒ 按**图案槽右上角**解读（顶缘=槽顶、底缘=槽顶−24），tuning 注释与本记录同口径。
