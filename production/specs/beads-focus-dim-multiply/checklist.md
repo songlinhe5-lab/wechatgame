@@ -28,9 +28,9 @@
 - [x] `ui-golden` 与 `bead-style-seal` 夹具零修改。未选中态若变红，已停下回报而不是重抓
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1172` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1172` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1172` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1172` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，写入无）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
 
 ## 6. 盲审记录
 
@@ -45,3 +45,11 @@
 - **P2**：① spec.md 执行期自补白名单（镜像 motion.ts，已披露，待用户裁定追认）；② resolver dim 键模板串每 blit 构造两次（既有惯用法为 `const key` 一次）；③ `scaleStraightRgb` 对 NaN k 未显式钳位（生产路径经 dimStop 校验保证有限，防御性缺口）。均不阻断。
 - **白名单**：执行提交 20 文件，除 spec.md 自补列（P2-①）外 100% 落 §4；`.meta`/`.scene`/`package.json`/金样夹具零触碰；镜像经 `framework:sync:check` 实证非手改。
 - **并发隔离警示（K-045）**：工作树存在 WXG-T-1174 未提交批（`games/beads/package.json`、`tests/{idle-hint,onboarding,flow-audit-regressions}.test.ts`、`production/specs/beads-idle-hint/spec.md`、breakout `information.json` 及多件未跟踪 `.meta`），T-Fix 提交不得混入。
+
+### 第 2 轮复审（2026-12-05，Qoder，零信任）
+
+- **范围**：`ce04cb12..1c11ad0b`（T-Fix-01 返工，4 文件：静态门 +48 行纯追加 / spec §4 补列 1 行（T-Fix-01 授权）/ tasks 勾选 / ctx 钩子产物）；零业务代码改动，既有断言零修改，1174 脏文件零混入。
+- **结论**：**PASS** —— P1×1 已清零；遗留 P2×3 不阻断（① spec 执行期自补镜像 motion.ts 白名单待用户追认；② resolver dim 键双构造；③ scaleStraightRgb NaN 防御缺口）。
+- **门禁（主树 HEAD `1c11ad0b`）**：定向 3 文件 **59/59**（blit-carrier-reuse 10 + flow-audit 27 + ux03 22）；`typecheck`/`check:links`/`check:tasks` 绿；`verify` **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**。
+- **变异自证（复审独立重做，隔离 worktree `temp/review-1172` @`1c11ad0b`，非采信提交信息）**：基线 10/10 绿；变异① 白回位 255→128 ⇒ 「无 dim 白回位」例必红（1 failed/9 passed）；变异② UIOpacity 钉 255→(1−dim)·255 ⇒ 「opacity 三元」例必红（1 failed/9 passed）；均还原，隔离树已删。accept 段两锚点（L575/L751）实存，切片边界有效。
+- **收尾**：`kb:sync --task=WXG-T-1172` 新增 0/修改 0/激活 0/归档 0；台账回填；沉淀候选 1 条（host/carrier 热路径新增行为腿必须随单配静态门，规划白名单须含守卫测试文件；K-110/K-242 族延伸，待治理批正式入库）。

@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "16f5d6cb280c2524fb1e938012a18dadd67132cdb5aeec2e1e95204825764bf2",
+      "sha256": "c30d83052a41a10609aa2217bebbc6e6628bbf7b2cb9452171a970f5d4da66ae",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 498017 15070 normal",
+          "summary": "1 production/TASKS-DETAIL.md 498562 15074 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "5029823833166b48e52fec420da9a4e013811b2605216e4c7663ecb9efcabf05",
+      "sha256": "6596e3828316d5383e8020e7d2787a51f367c0b880ade82d599473517b5262f3",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 474 行 / 146573 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 474 行 / 146631 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15070 行 / 498017 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15074 行 / 498562 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15071 · §WXG-T-1163=14776+33 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15075 · §WXG-T-1163=14776+33 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81030,17 +81030,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 498017,
-      "lines": 15070,
-      "sha256": "9ee0a97567feb8459dd8d7884e7a641dac2bf790106c8bed6e1750cb85440a71",
+      "tokens": 498562,
+      "lines": 15074,
+      "sha256": "2aa460eade2287b5e1fd297c1885b9e4abb6101d344efccd1eeb2ec9b4925a09",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15071,
-          "tokens": 498000,
+          "endLine": 15075,
+          "tokens": 498546,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100598,9 +100598,9 @@
           "anchor": "§WXG-T-1172",
           "level": 2,
           "startLine": 15022,
-          "endLine": 15037,
-          "tokens": 378,
-          "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 · 状态：🔄 规划就绪",
+          "endLine": 15041,
+          "tokens": 923,
+          "summary": "Focus Dim 非目标改乘暗、不透格底 · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ 完成（2",
           "keywords": [
             "WXG",
             "Focus",
@@ -100611,8 +100611,8 @@
         {
           "anchor": "§WXG-T-1173",
           "level": 2,
-          "startLine": 15038,
-          "endLine": 15057,
+          "startLine": 15042,
+          "endLine": 15061,
           "tokens": 916,
           "summary": "长时间不选中才点出至多三色静止蓝环 · 负责：主理人(Cursor)·规划轨 · 状态：✅ 完成（2026-12-05）",
           "keywords": [
@@ -100623,8 +100623,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 2,
-          "startLine": 15058,
-          "endLine": 15071,
+          "startLine": 15062,
+          "endLine": 15075,
           "tokens": 581,
           "summary": "beads-idle-hint 复审收尾批（4 P2 全收 + K-244/245 入库） · 负责：盲审端(Qoder",
           "keywords": [
@@ -100639,9 +100639,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 146573,
+      "tokens": 146631,
       "lines": 474,
-      "sha256": "29497aeef32737ee6cf16bcf221db667091edbf741b0aa2b4a1a34ed50df7381",
+      "sha256": "1e4e50a3181e321423a3c1be151f49e74664a3b6aa688c998aeedb7f905d9716",
       "tier": "hot",
       "sections": [
         {
@@ -100649,7 +100649,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 475,
-          "tokens": 146565,
+          "tokens": 146622,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -125189,17 +125189,17 @@
     },
     {
       "path": "production/specs/beads-focus-dim-multiply/checklist.md",
-      "tokens": 1182,
-      "lines": 47,
-      "sha256": "3c6ad03fcdd587b95749f4c8b4dc46863eae6463629ec107bef2b78d71d3be32",
+      "tokens": 1630,
+      "lines": 55,
+      "sha256": "307abf6518e663519075237d8180633e5d341b11e76d39ba0c2f9bbd756fbdd6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Focus Dim 改乘暗、不透格底",
           "level": 1,
           "startLine": 1,
-          "endLine": 48,
-          "tokens": 1168,
+          "endLine": 56,
+          "tokens": 1616,
           "summary": "关联：production/specs/beads-focus-dim-multiply/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -125275,8 +125275,8 @@
           "level": 2,
           "startLine": 30,
           "endLine": 34,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 107,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -125290,8 +125290,8 @@
           "anchor": "§6 盲审记录",
           "level": 2,
           "startLine": 35,
-          "endLine": 48,
-          "tokens": 500,
+          "endLine": 56,
+          "tokens": 929,
           "summary": "由 wxgame-handoff-review 填写。规划阶段留空。",
           "keywords": [
             "wxgame",
@@ -125313,6 +125313,22 @@
             "b499ca51",
             "b9d700",
             "零信任独立盲"
+          ]
+        },
+        {
+          "anchor": "§第 2 轮复审（2026-12-05，Qoder，零信任）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 56,
+          "tokens": 413,
+          "summary": "范围：ce04cb12..1c11ad0b（T-Fix-01 返工，4 文件：静态门 +48 行纯追加 / spec §",
+          "keywords": [
+            "Qoder",
+            "ce04cb12",
+            "c11ad0b",
+            "Fix",
+            "spec",
+            "轮复审"
           ]
         }
       ]

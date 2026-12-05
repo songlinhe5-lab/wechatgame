@@ -15021,7 +15021,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1172
 
-**Focus Dim 非目标改乘暗、不透格底** · 负责：主理人(Cursor)·规划轨 · 状态：🔄 **规划就绪**
+**Focus Dim 非目标改乘暗、不透格底** · 负责：主理人(Cursor)·规划轨 ＋ 执行端 · 状态：✅ **完成（2026-12-05，复审 PASS）**
 
 选中后非目标珠和底图用透明度退让，格底色从珠面透出，炭黑会被看成中灰。本单改为合成之后乘暗，形状透明度不动。
 
@@ -15033,7 +15033,11 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **教训命中**：K-110、K-117。
 
-**暂不施工。** 执行端按 `tasks.md` 文首指令开工。
+**暂不施工。** ~~执行端按 `tasks.md` 文首指令开工。~~（规划期指令，已被下方执行/盲审记录取代）
+
+**执行与首轮盲审（2026-12-05，Qoder 零信任独立盲审）**：执行提交 `b499ca51`（20 文件，除 spec.md 执行期自补镜像 motion.ts 白名单一行外 100% 落 §4，已披露待裁定）。门禁：定向 framework tint 14/14、beads flow-audit+ux03 49/49、ui-golden+bead-style-seal 25/25；`verify` **26 PASS / 0 SKIP / 0 FAIL**（HEAD `54cb52fa` + 工作树，含 WXG-T-1174 并发脏文件已隔离披露）。结论 **FAIL**：P0×0 / **P1×1**（spec §6 场景 4「真机池位不串味」零机械覆盖，载体 dim 腿无静态门且 `blit-carrier-reuse.test.ts` 未入白名单 ⇒ 规划端缺口）/ P2×3（spec 自补列待裁、resolver dim 键模板串双构造、scaleStraightRgb NaN 防御缺口）。已追加 `T-Fix-01`（只补静态门，不改业务代码）；盲审记录提交 `ce04cb12`。详见 `checklist.md §6`。
+
+**返工与复审（2026-12-05）**：T-Fix-01 返工 `1c11ad0b`（blit-carrier-reuse.test.ts 追加 WXG-T-1172 静态门 4 例：池位 Color 终身复用 / dim 读+等值短路 / 无 dim 白回位 255 / UIOpacity 钉 255；spec §4 补列该测试文件，T-Fix-01 授权）。复审独立变异自证（隔离 worktree，非采信提交信息）：白回位 255→128、UIOpacity 钉 255→(1−dim)·255 两变异各致 1 例必红，均还原。定向 3 文件 59/59、`verify` 26 PASS / 0 SKIP / 0 FAIL ⇒ **复审 PASS**，P1 清零；遗留 3 P2 不阻断（spec 执行期自补镜像 motion.ts 白名单待用户追认、resolver dim 键双构造、scaleStraightRgb NaN 防御缺口）。`kb:sync` 新增 0/修改 0/激活 0/归档 0；沉淀候选：host/carrier 热路径新增行为腿必须随单配静态门（K-110/K-242 族延伸）。
 
 ## WXG-T-1173
 
