@@ -75,3 +75,15 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] T-Fix-01（P1）展厅页缺章内收藏比渲染：
+  - **级别**：P1（违背 `spec.md §6` Scenario 1「当前大关名及章内收藏比」；`galleryArcCleared` / `galleryArcTotal` 已在 `beads-shell.ts:1483-1484` 投影，但 `view/gallery-view.ts:70-72` 只画 `galleryArcTitle`，用户可见信息缺失；`tests/gallery.test.ts:89-94` 未断言该比值）。
+  - **目标文件**：`games/beads/src/view/gallery-view.ts`、`games/beads/tests/gallery.test.ts`、对应 Cocos 镜像（仅由 `pnpm run framework:sync` 生成）。
+  - **具体修改要求**：在 `drawGalleryPage()` 当前大关标题行同时渲染 `data.galleryArcCleared ?? 0` / `data.galleryArcTotal ?? 0`（与全库进度同风格、零新增裸 hex/rgba、零导航判断、热路径零额外数组/对象分配）；在 `Scenario 1` 断言渲染文本包含该章已通关数与总数，并保持既有 `meta:overlay` / 零玩法事件断言不削弱。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/gallery.test.ts tests/ui-golden.test.ts && pnpm run typecheck && pnpm run check:arch && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`。
+
+- [ ] T-Fix-02（P1）交接启动指令残留旧金样本口径：
+  - **级别**：P1（`production/specs/beads-mt-01-gallery/tasks.md:12` 仍写「确认仅 `main-menu` 1 态变化」，与 `spec.md §4/§6`、SubTask 4.2、`checklist.md §4` 的 2026-12-06 用户裁定「5 态」冲突；后续执行端按此指令会误判已官采金样本并试图回退）。
+  - **目标文件**：`production/specs/beads-mt-01-gallery/tasks.md`。
+  - **具体修改要求**：将第 12 行改为「按 2026-12-06 用户裁定确认 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）官采漂移，其余 6 态 sha 逐字节不变」，不得改回 1 态口径。
+  - **验证命令**：`pnpm run check:tasks && pnpm run check:links`。
