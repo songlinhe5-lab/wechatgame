@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "10a53824de15e4f838d5b0bce02e21406489dab1b7539318aaad9c0c3d127d91",
+      "sha256": "04c5b6015ff6eb360840a9e5cb638395edcd2287aba089316e016bb0fce79474",
       "tier": "normal",
       "sections": [
         {
@@ -130700,17 +130700,17 @@
     },
     {
       "path": "production/specs/beads-mt-02-poster-share/checklist.md",
-      "tokens": 2055,
-      "lines": 72,
-      "sha256": "ceaa0d6f23fc575dc09e0c842bb7712451c2bec53184710c230e486aa9589c97",
+      "tokens": 2588,
+      "lines": 79,
+      "sha256": "1e26603d38b59a3cfb52b1952845fef16a6871166f0f2293869a1fa8580935ff",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§验收与盲审自查清单：TODO-MT-02 成品海报一键生成与微信分享",
           "level": 1,
           "startLine": 1,
-          "endLine": 73,
-          "tokens": 2028,
+          "endLine": 80,
+          "tokens": 2562,
           "summary": "任务号：WXG-T-1187",
           "keywords": [
             "TODO",
@@ -130803,14 +130803,29 @@
           "anchor": "§6 独立盲审记录（规划 / 盲审端填写）",
           "level": 2,
           "startLine": 70,
-          "endLine": 73,
-          "tokens": 12,
-          "summary": "(执行端请勿填写本节。)*",
+          "endLine": 80,
+          "tokens": 546,
+          "summary": "",
           "keywords": [
             "§6",
             "独立盲审记录",
             "规划",
             "盲审端填写"
+          ]
+        },
+        {
+          "anchor": "§第 1 轮独立盲审（Neon · 2026-12-06）",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 80,
+          "tokens": 531,
+          "summary": "审阅范围：0ecf1d54..e4653c34（施工提交 94ec3ea4 + 回填 e4653c34）+ 工作树（并发",
+          "keywords": [
+            "Neon",
+            "ecf1d54",
+            "e4653c34",
+            "ec3ea4",
+            "轮独立盲审"
           ]
         }
       ]
@@ -131036,17 +131051,17 @@
     },
     {
       "path": "production/specs/beads-mt-02-poster-share/tasks.md",
-      "tokens": 1610,
-      "lines": 58,
-      "sha256": "8c7f0af99a12b9a7733db1c348c2e87db50ebfcf12084965156cd312c228d8cd",
+      "tokens": 3107,
+      "lines": 90,
+      "sha256": "5a64dc7f1fe889f00d596ec95dd7edaead3cafd596c27565d9d82e73b74a6b2d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§执行任务拆解：TODO-MT-02 成品海报一键生成与微信分享",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 1586,
+          "endLine": 91,
+          "tokens": 3084,
           "summary": "任务号：WXG-T-1187",
           "keywords": [
             "TODO",
@@ -131140,12 +131155,63 @@
           "anchor": "§返工队列（T-Fix-*）",
           "level": 2,
           "startLine": 56,
-          "endLine": 59,
-          "tokens": 32,
-          "summary": "(盲审未触发前为空；盲审若发现阻塞缺陷将在此追加 T-Fix-01 等条目。)*",
+          "endLine": 91,
+          "tokens": 1530,
+          "summary": "以下条目由一轮独立盲审（Neon，2026-12-06，审阅 0ecf1d54..e4653c34）追加；全部修复并同步",
           "keywords": [
             "Fix",
+            "Neon",
+            "ecf1d54",
+            "e4653c34",
             "返工队列"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-01 [P1] · 修复海报深棕木底上的深色字对比度失效（1.51:1 / 1.84:1）",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 68,
+          "tokens": 256,
+          "summary": "目标文件：games/beads/src/view/poster-view.ts（同步镜像 games/beads/co",
+          "keywords": [
+            "Fix",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "poster"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-02 [P1] · 修复海报底部标语穿框压画与右侧信息列 / 统计框文字溢出",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 79,
+          "tokens": 624,
+          "summary": "目标文件：games/beads/src/view/poster-view.ts、games/beads/src/con",
+          "keywords": [
+            "Fix",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "poster"
+          ]
+        },
+        {
+          "anchor": "§T-Fix-03 [P1] · 修复纪念卡 `galleryShareHint` 在纸白回退底上不可见（1.06:1）及边界防御（含 P2 顺手收口）",
+          "level": 3,
+          "startLine": 80,
+          "endLine": 91,
+          "tokens": 490,
+          "summary": "目标文件：games/beads/src/view/gallery-view.ts、games/beads/src/ui",
+          "keywords": [
+            "galleryShareHint",
+            "Fix",
+            "games",
+            "beads",
+            "src",
+            "view"
           ]
         }
       ]

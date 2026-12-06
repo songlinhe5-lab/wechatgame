@@ -55,4 +55,36 @@
 
 ## 返工队列（T-Fix-*）
 
-> *(盲审未触发前为空；盲审若发现阻塞缺陷将在此追加 `T-Fix-01` 等条目。)*
+> 以下条目由一轮独立盲审（Neon，2026-12-06，审阅 `0ecf1d54..e4653c34`）追加；全部修复并同步 Cocos 镜像、补齐断言后回报提交哈希供复审。
+
+### T-Fix-01 [P1] · 修复海报深棕木底上的深色字对比度失效（1.51:1 / 1.84:1）
+- **目标文件**：`games/beads/src/view/poster-view.ts`（同步镜像 `games/beads/cocos/assets/scripts/game/view/poster-view.ts`）
+- **问题定位**：`poster-view.ts:64` 用 `drawWoodContentFrame` 将整张海报铺成深核桃木棕 `WOOD_CONTENT_BG`（`#6B3D1B`），但第 79 行作品名使用深藏青 `palette.text`（`#2A2E43`，对比度 1.51:1）、第 101 行底部标语使用中灰 `palette.textDim`（`#6E7288`，对比度 1.84:1），实帧几乎不可读。
+- **修改要求**：
+  1. 作品名（第 79 行）改为 `fill: WOOD_CONTENT_TEXT`（`#FDF6E2`，对比度 8.3:1）并附 `shadow`；
+  2. 底部标语（第 101 行）改为 `fill: palette.plateSubInk`（`#E8D098`，对比度 6.0:1）；
+  3. 仍严禁引入任何硬编码 `#rrggbb` / `rgba()`。
+- **验证命令**：`pnpm exec vitest run games/beads/tests/poster-share.test.ts` + `pnpm run check:arch`。
+
+### T-Fix-02 [P1] · 修复海报底部标语穿框压画与右侧信息列 / 统计框文字溢出
+- **目标文件**：`games/beads/src/view/poster-view.ts`、`games/beads/src/config/tuning/poster.ts`、`games/beads/tests/poster-share.test.ts`（同步 Cocos 镜像）
+- **问题定位**：
+  1. `poster-view.ts:101` 将 9 字标语「一组组拼回完整画作」以 `UI_FONT.label`（28px，宽 ≈ 252px）居中绘于 `(POSTER_W / 2 = 320, y = 78)`，水平占据 `x ∈ [194, 446]`、纵向 `y ∈ [64, 92]`，直接横穿 `artFrame` 右边框（`x = 356, y ∈ [56, 456]`）并擦压 `artFace` 底缘（`y = 88`）。
+  2. 右侧信息列 `infoW = 228`、`statsBox` 内净宽仅 `196px`，而第 79 行作品名用 `UI_FONT.panelTitle`（bold 40px，6 字 ≈ 240px > 228px）、第 98 行 `${colorCount}色 · ${beadCount}豆 · ${tierLabel}` 用 `UI_FONT.label`（28px，如 `12色 · 280豆 · 超难` ≈ 264px > 196px，甚至冲出画布右缘 `640`）。
+- **修改要求**：
+  1. 底部标语移至右侧信息列 `statsBox` 正下方居中：`x = g.infoX + g.infoW / 2`（`490`），`y = g.taglineY`（`78`），`align: 'center'`，字号改为 `UI_FONT.cell`（22px，9 字 ≈ 198px ≤ `infoW = 228`），完全落于右列下方净空（`x ∈ [376, 604], y ∈ [16, 126]`），与 `artFrame` 零交集；
+  2. 右侧信息列字号收敛：`brand` 改用 `UI_FONT.plateTitle`（bold 34px）或 `UI_FONT.panelButton`（bold 30px）；作品名改用 `UI_FONT.panelButton`（bold 30px，超 7 字截断留 `…` 保 ≤ 228px）；章节行与星级改用 `UI_FONT.levelCellName`（bold 24px）或 `UI_FONT.plateSub`（bold 22px）；`statsBox` 内三行统一改用 `UI_FONT.cell`（22px）并调整左内距至 `g.statsBox.x + 12`（净宽 204px，可完整容纳 2 位数色数 + 3 位数豆数 + 2 字档位）；
+  3. 在 `poster-share.test.ts` 新增断言：① 标语 `x` 坐标严格位于右列（`>= POSTER_GEO.artFrame.x + POSTER_GEO.artFrame.w`）且字号为 22px；② 深棕底 `buildPosterRenderModel` 所有文本命令不使用低对比度暗色 `palette.text` / `palette.textDim`；③ 长作品名与 `12色 · 280豆 · 超难` 统计行字号 ≤ 30px / 22px。
+- **验证命令**：`pnpm exec vitest run games/beads/tests/poster-share.test.ts`。
+
+### T-Fix-03 [P1] · 修复纪念卡 `galleryShareHint` 在纸白回退底上不可见（1.06:1）及边界防御（含 P2 顺手收口）
+- **目标文件**：`games/beads/src/view/gallery-view.ts`、`games/beads/src/ui/poster-export.ts`、`games/beads/src/view/poster-view.ts`、`games/beads/tests/poster-share.test.ts`（同步 Cocos 镜像）
+- **问题定位**：
+  1. `gallery-view.ts:178` 将 `galleryShareHint` 以无阴影 `WOOD_CONTENT_TEXT`（`#FDF6E2` 奶油白）绘在 `yDown = 720` 的木牌裸底上；在矢量回退态（`palette.panel = '#FFFCF6'` 暖纸白）对比度仅 **1.06:1**，几乎看不见（同页第 128 行副标题使用 `palette.text`）。
+  2. （P2 顺手收口）`poster-export.ts:61` 与 `poster-view.ts:82` 的 `stars` 钳位未取整（非整数如 `2.5` 会导致 `STAR_LABELS[2.5]` 落空为 0 星）；`first.elapsedMs > 0` 未校验 `Number.isFinite(first.elapsedMs)`（`Infinity` 会拼出 `00:00`）。
+- **修改要求**：
+  1. `gallery-view.ts:178` 改为 `fill: palette.text`（与第 128 行 `subtitle` 同口径，木牌与纸白回退态均高对比可读）；
+  2. `poster-export.ts` 与 `poster-view.ts` 统一 `const stars = Number.isFinite(model.stars) ? Math.max(0, Math.min(3, Math.floor(model.stars))) : 0;` 且耗时判断改为 `first !== undefined && Number.isFinite(first.elapsedMs) && first.elapsedMs > 0`；
+  3. `poster-share.test.ts` 补一条边界断言（`stars: 2.5`、`elapsedMs: Infinity`、`galleryShareHint` 使用 `palette.text`）；
+  4. 跑 `pnpm run framework:sync`、定向五文件 vitest 与 `pnpm run verify` 全绿并回填 `checklist.md`。
+- **验证命令**：`pnpm run framework:sync && pnpm exec vitest run games/beads/tests/poster-share.test.ts games/beads/tests/gallery.test.ts games/beads/tests/effects-dispatch.test.ts games/beads/tests/ui-golden.test.ts games/beads/tests/beads-shell.test.ts && pnpm run verify`。

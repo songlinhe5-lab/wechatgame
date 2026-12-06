@@ -69,4 +69,11 @@
 
 ## §6 独立盲审记录（规划 / 盲审端填写）
 
-> *(执行端请勿填写本节。)*
+### 第 1 轮独立盲审（Neon · 2026-12-06）
+- **审阅范围**：`0ecf1d54..e4653c34`（施工提交 `94ec3ea4` + 回填 `e4653c34`）+ 工作树（并发提交 `d1bbc6f9..01bc2815` 属 WXG-T-1185 已隔离；工作树脏件 `M games/beads/package.json` 未触碰）。
+- **白名单与自动化门禁**：30 / 30 精确命中硬白名单（含 13 份 Cocos 镜像；`ctx/index.json` 为 pre-commit 自动产物），零改动 `packages/framework/**`、`.scene/.prefab/.meta` 与金样；盲审端独立跑通定向 vitest（含工作树共 29 文件 603 passed；主仓目标 5 文件 96/96 全绿）、`check:arch` / `check:tasks` / `check:links` 全绿、`verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。
+- **契约微偏追认**：执行端披露的三处微偏（`viewport.resize(POSTER_W, POSTER_H)` / `palette.background` / `play.levelIndex`）均属规划稿笔误，实码正确，**追认保留**。
+- **总体裁定**：**FAIL（需返工）** — 检出 3 项 P1 实帧可读性/版式缺陷（+ 1 项 P2 顺手收口），已追加 `T-Fix-01` ~ `T-Fix-03` 至 `tasks.md`：
+  1. `T-Fix-01 [P1]` `poster-view.ts:79,101` — 深棕木底 `WOOD_CONTENT_BG`（`#6B3D1B`）上用深藏青 `palette.text`（1.51:1）与灰紫 `palette.textDim`（1.84:1），几乎不可读。
+  2. `T-Fix-02 [P1]` `poster-view.ts:70-103` — 标语 `28px` 居中于 `x=320, y=78`（`x∈[194,446]`）斜穿 `artFrame` 右框（`x=356`）并压 `artFace` 底缘（`y=88`）；右侧列作品名 `40px` 与统计行 `28px`（≈264px）严重溢出 `196px` 统计框乃至 `640px` 画布。
+  3. `T-Fix-03 [P1]` `gallery-view.ts:178` — `galleryShareHint` 以无阴影奶油白 `WOOD_CONTENT_TEXT`（`#FDF6E2`）绘在纸白回退底 `palette.panel`（`#FFFCF6`）上，对比度仅 1.06:1；顺手收口 `stars` 非整数取整与 `elapsedMs` 非有限数守卫（P2）。
