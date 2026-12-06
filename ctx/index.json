@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "70ad821522eb6225a94387d1bdf3d04fcb951994358ede932847cae538c904ea",
+      "sha256": "4219b96b3bcd6be461a7840c311cd615b87ee62fcc50d75cb7c44ca8c48786f3",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 514456 15324 normal",
+          "summary": "1 production/TASKS-DETAIL.md 514914 15331 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "6a0b6fef0f0f36ea591500ce43e05c0b8531ea2592bf87cfb2c66074dea2fd3d",
+      "sha256": "e78867d4ef41bb3c990b72a8e7a3400bd522e9f50a5b2dcdd3bbe287951e32d6",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 483 行 / 150024 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 483 行 / 150020 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15324 行 / 514456 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15331 行 / 514914 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15325 · §WXG-T-1172=15082+22 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15332 · §WXG-T-1172=15082+22 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -28306,9 +28306,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-events.md",
-      "tokens": 11804,
+      "tokens": 11917,
       "lines": 218,
-      "sha256": "7328bfc61ddd44354fbf7067742ca07e93be18cce37ffab25fe6e54e7d52ab8f",
+      "sha256": "f28836e9596c394f5d213843934c0546eaf057c70bc84f0147e3122d8c1081d4",
       "tier": "normal",
       "sections": [
         {
@@ -28316,7 +28316,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 219,
-          "tokens": 11790,
+          "tokens": 11903,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判",
           "keywords": [
             "§4",
@@ -28348,7 +28348,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 78,
-          "tokens": 3048,
+          "tokens": 3161,
           "summary": "✅ §5 行数变更（WXG-T-128，2026-09-16 裁定；2026-09-17 WXG-T-152 已原子落码",
           "keywords": [
             "§5",
@@ -28364,7 +28364,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 78,
-          "tokens": 997,
+          "tokens": 1084,
           "summary": "分流规则：甲 = 可凭既有真源定值，真源只认三处（systems-index §3.12 的 AUDIO_*、ux-sp",
           "keywords": [
             "§3.12",
@@ -28501,9 +28501,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-spec.md",
-      "tokens": 15411,
+      "tokens": 15581,
       "lines": 394,
-      "sha256": "6165328d415085be3b1e05ce4da7986f3dcf08a1ad5a36c9f6528ffc5bd7f4d8",
+      "sha256": "666a5c5275922181b40826ba54381ab763f4872ca00bd90c3e98823abd20b065",
       "tier": "normal",
       "sections": [
         {
@@ -28511,7 +28511,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 395,
-          "tokens": 15400,
+          "tokens": 15570,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05：音频实质为",
           "keywords": [
             "Audio",
@@ -28527,7 +28527,7 @@
           "level": 2,
           "startLine": 11,
           "endLine": 26,
-          "tokens": 820,
+          "tokens": 852,
           "summary": "一句话气质：*手作拼豆的治愈声场*——软质、短促、低攻击（soft attack）、木/陶/糖果质感的「嗒·啵·叮」，垫",
           "keywords": [
             "Music",
@@ -28542,7 +28542,7 @@
           "level": 2,
           "startLine": 27,
           "endLine": 74,
-          "tokens": 1760,
+          "tokens": 1814,
           "summary": "",
           "keywords": [
             "Mix",
@@ -28602,7 +28602,7 @@
           "level": 3,
           "startLine": 56,
           "endLine": 66,
-          "tokens": 468,
+          "tokens": 522,
           "summary": "四重限流，MVP 无需框架改动（按生效顺序）：",
           "keywords": [
             "voice",
@@ -28707,7 +28707,7 @@
           "level": 2,
           "startLine": 128,
           "endLine": 268,
-          "tokens": 5919,
+          "tokens": 6002,
           "summary": "",
           "keywords": [
             "Implementation",
@@ -28751,7 +28751,7 @@
           "level": 3,
           "startLine": 213,
           "endLine": 241,
-          "tokens": 1464,
+          "tokens": 1547,
           "summary": "纪律：下表结构（波形候选/包络段/滤波类型）为规格裁决；所有数值（基频 Hz、attack/decay ms、增益、截止",
           "keywords": [
             "[TODO]",
@@ -29023,9 +29023,9 @@
     },
     {
       "path": "games/beads/design/audio/bgm-main-composition.md",
-      "tokens": 8539,
+      "tokens": 8728,
       "lines": 406,
-      "sha256": "69a0de2197f7d0b33239e5287678dd18ad17799421402aae503bcc68293ff104",
+      "sha256": "8216e6df6532c25d0c52cd6c36b5b4a77ff4a3a86af530c20fa99625088e29f0",
       "tier": "normal",
       "sections": [
         {
@@ -29033,7 +29033,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 407,
-          "tokens": 8509,
+          "tokens": 8698,
           "summary": "作者：阮和鸣（audio-director）· 日期：2026-09-23 · 状态：已按用户裁定扩为三首随机 · 待后",
           "keywords": [
             "bgm_main",
@@ -29106,7 +29106,7 @@
           "level": 2,
           "startLine": 62,
           "endLine": 91,
-          "tokens": 674,
+          "tokens": 826,
           "summary": "一句话：午后窗台上的拼豆盒 —— 木琴与音乐盒在软垫上和声上零散落点，永远不在前景。",
           "keywords": [
             "音乐方向",
@@ -29118,7 +29118,7 @@
           "level": 3,
           "startLine": 66,
           "endLine": 77,
-          "tokens": 352,
+          "tokens": 505,
           "summary": "§1 绝不街机爆裂 无鼓组驱动、无 4-on-the-floor、无压缩泵、无强拍重音",
           "keywords": [
             "§1",
@@ -29380,7 +29380,7 @@
           "level": 2,
           "startLine": 270,
           "endLine": 314,
-          "tokens": 892,
+          "tokens": 929,
           "summary": "",
           "keywords": [
             "三首共同规则",
@@ -29433,7 +29433,7 @@
           "level": 3,
           "startLine": 304,
           "endLine": 314,
-          "tokens": 249,
+          "tokens": 285,
           "summary": "听觉闪烁 ≤3 Hz 旋律音值下限：T1/T2 = 8 分（2.4 / 1.8 每秒）、T3 = 四分（1.8 每秒）；",
           "keywords": [
             "三首共同遵守",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 514456,
-      "lines": 15324,
-      "sha256": "158d303829e2e1a53459f7d7d6e6bfd614b81b3dd079315b1a4ddaeaa28bb312",
+      "tokens": 514914,
+      "lines": 15331,
+      "sha256": "e873cbfe3041b7f5a8d3b35dce3163217ccc3184abfa115418ed5d889bef23f9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15325,
-          "tokens": 514439,
+          "endLine": 15332,
+          "tokens": 514897,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101069,8 +101069,8 @@
           "anchor": "§WXG-T-1183",
           "level": 2,
           "startLine": 15273,
-          "endLine": 15286,
-          "tokens": 532,
+          "endLine": 15293,
+          "tokens": 990,
           "summary": "名称：告急通道混音修复批（心跳真机可感知 + 让位线设备轴重定）",
           "keywords": [
             "WXG"
@@ -101079,8 +101079,8 @@
         {
           "anchor": "§WXG-T-1182",
           "level": 2,
-          "startLine": 15287,
-          "endLine": 15325,
+          "startLine": 15294,
+          "endLine": 15332,
           "tokens": 2502,
           "summary": "名称：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
           "keywords": [
@@ -101094,9 +101094,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150024,
+      "tokens": 150020,
       "lines": 483,
-      "sha256": "ac62b0b0cdfe79c26072b1c9c5df0b1a9ca893be038b5e9b760962696a9f5804",
+      "sha256": "2e553c932325bc3530d1a4605277b71c4d8a241413cd28edbadafa93a76fa2f5",
       "tier": "hot",
       "sections": [
         {
@@ -101104,7 +101104,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 484,
-          "tokens": 150016,
+          "tokens": 150012,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -130593,17 +130593,17 @@
     },
     {
       "path": "production/specs/beads-urgent-channel-mix/checklist.md",
-      "tokens": 662,
-      "lines": 39,
-      "sha256": "00a9d29033bbe79543af7bdf63d8c795845787e27d3bda1f607c1f25a7c7aa50",
+      "tokens": 1021,
+      "lines": 40,
+      "sha256": "5de28ce5f65b4e159bba0a386f76ed92140fe47dd249af97d638b8d147b6a70a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1183 · checklist — 告急通道混音修复批",
           "level": 1,
           "startLine": 1,
-          "endLine": 40,
-          "tokens": 646,
+          "endLine": 41,
+          "tokens": 1005,
           "summary": "",
           "keywords": [
             "WXG",
@@ -130617,8 +130617,8 @@
           "level": 2,
           "startLine": 3,
           "endLine": 10,
-          "tokens": 160,
-          "summary": "[ ] 未触 .scene/.prefab/.meta；未改 palette.ts / SAVE_VERSION。",
+          "tokens": 194,
+          "summary": "[x] 未触 .scene/.prefab/.meta；未改 palette.ts / SAVE_VERSION。",
           "keywords": [
             "§1",
             "scene",
@@ -130633,7 +130633,7 @@
           "level": 2,
           "startLine": 11,
           "endLine": 20,
-          "tokens": 130,
+          "tokens": 170,
           "summary": "vitest run tests/audio-asmr-assets.test.ts tests/audio-caden",
           "keywords": [
             "§2",
@@ -130649,8 +130649,8 @@
           "level": 2,
           "startLine": 21,
           "endLine": 27,
-          "tokens": 116,
-          "summary": "M1 新 base64 塞回旧 clip（其余表项不动） audio-asmr-assets 或时长/尺寸守卫红 （施工",
+          "tokens": 296,
+          "summary": "M1 新 base64 塞回旧 clip（其余表项不动） audio-asmr-assets 或时长/尺寸守卫红 实测绿",
           "keywords": [
             "§3",
             "base64",
@@ -130664,21 +130664,22 @@
           "anchor": "§4 边界与并发",
           "level": 2,
           "startLine": 28,
-          "endLine": 32,
-          "tokens": 96,
-          "summary": "[ ] PAUSED 零拍、解除告急停拍（A05-12）：本批未触 ⇒ 抽查一例绿即可。",
+          "endLine": 33,
+          "tokens": 202,
+          "summary": "[x] PAUSED 零拍、解除告急停拍（A05-12）：本批未触 ⇒ beads 全量原例绿即抽查通过。",
           "keywords": [
             "§4",
             "PAUSED",
             "A05",
+            "beads",
             "边界与并发"
           ]
         },
         {
           "anchor": "§5 收口",
           "level": 2,
-          "startLine": 33,
-          "endLine": 37,
+          "startLine": 34,
+          "endLine": 38,
           "tokens": 57,
           "summary": "[ ] 台账三处回填（头注 1184 / 主表行 / DETAIL 施工记录）。",
           "keywords": [
@@ -130690,8 +130691,8 @@
         {
           "anchor": "§6 盲审节（盲审端回填）",
           "level": 2,
-          "startLine": 38,
-          "endLine": 40,
+          "startLine": 39,
+          "endLine": 41,
           "tokens": 20,
           "summary": "（待 wxgame-handoff-review：range = 752c6bfb.. 施工提交）",
           "keywords": [
@@ -130872,9 +130873,9 @@
     },
     {
       "path": "production/specs/beads-urgent-channel-mix/tasks.md",
-      "tokens": 740,
+      "tokens": 986,
       "lines": 34,
-      "sha256": "4f99c93c49789d8641e1451e53198f4e68d11a74b6d571facce8372275a74b81",
+      "sha256": "bc74ee089ac22bf2be9496718cc2b7372230841b1bd90e97672ec44efb8c3744",
       "tier": "normal",
       "sections": [
         {
@@ -130882,7 +130883,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 725,
+          "tokens": 970,
           "summary": "依赖序 T1→T2→T3→T4→T5；每项跑通验证命令再勾选。Base 752c6bfb；Q1/Q2 未拍板前 ⛔ 动工",
           "keywords": [
             "WXG",
@@ -130913,8 +130914,8 @@
           "level": 2,
           "startLine": 8,
           "endLine": 11,
-          "tokens": 89,
-          "summary": "[ ] 1.1 按 Q1 拍板结果改 sfx_urgent_beat 函数体 + 行注（[WXG-T-1183] 标记，",
+          "tokens": 128,
+          "summary": "[x] 1.1 按 Q1 拍板结果改 sfx_urgent_beat 函数体 + 行注（[WXG-T-1183] 标记，",
           "keywords": [
             "Task",
             "gen",
@@ -130929,8 +130930,8 @@
           "level": 2,
           "startLine": 12,
           "endLine": 15,
-          "tokens": 113,
-          "summary": "[ ] 2.1 走 wxgame-audio-gen 管线再生成 sfx_urgent_beat（lame/ffmpeg",
+          "tokens": 157,
+          "summary": "[x] 2.1 走 wxgame-audio-gen 管线再生成 sfx_urgent_beat（lame/ffmpeg",
           "keywords": [
             "Task",
             "wxgame",
@@ -130945,8 +130946,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 21,
-          "tokens": 128,
-          "summary": "[ ] 3.1 audio-events.md §1/§2 心跳行：包络注（新层频点/增益，替换 [TODO] 或加实测",
+          "tokens": 172,
+          "summary": "[x] 3.1 audio-events.md §1/§2 心跳行：包络注（新层频点/增益，替换 [TODO] 或加实测",
           "keywords": [
             "§1",
             "§2",
@@ -130961,8 +130962,8 @@
           "level": 2,
           "startLine": 22,
           "endLine": 27,
-          "tokens": 159,
-          "summary": "[ ] 4.1 定向：vitest run tests/audio-asmr-assets.test.ts tests/",
+          "tokens": 276,
+          "summary": "[x] 4.1 定向：vitest run tests/audio-asmr-assets.test.ts tests/",
           "keywords": [
             "Task",
             "vitest",

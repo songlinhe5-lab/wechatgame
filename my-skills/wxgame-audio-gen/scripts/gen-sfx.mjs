@@ -309,9 +309,15 @@ const RECIPES = {
         runBiquad(buf, 'lowpass', 2400, null, 0.7, sr);
     },
     sfx_urgent_beat(buf, rng, sr) {
-        strike(buf, sr, 0, 98, 62, 0.55, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
-        strike(buf, sr, 140, 82, 80, 0.42, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
-        runBiquad(buf, 'lowpass', 380, null, 0.7, sr);
+        // [WXG-T-1183] Q1=A 双层心跳：真机小喇叭辐射下限 ~180–250Hz（K-250），原低频层
+        // 在小喇叭上不可闻 ⇒ lub-dub 保留但降增益（好设备加成）；新增高频敲击层
+        // 330/300Hz + partial 2（660/600Hz ≥250Hz，A2 判据）保证小喇叭可闻；
+        // lowpass 380→1200 放行敲击层。敲击增益 0.2 起步（spec §8 掩蔽风险预案）。
+        strike(buf, sr, 0, 98, 62, 0.35, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
+        strike(buf, sr, 140, 82, 80, 0.28, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
+        strike(buf, sr, 0, 330, 38, 0.22, { partials: [1, 2], pGains: [1, 0.4], pTau: [1, 0.5] });
+        strike(buf, sr, 140, 300, 38, 0.18, { partials: [1, 2], pGains: [1, 0.4], pTau: [1, 0.5] });
+        runBiquad(buf, 'lowpass', 1200, null, 0.7, sr);
     },
     sfx_tray_full(buf, rng, sr) {
         strike(buf, sr, 0, 659.25, 200, 0.30, MARIMBA);

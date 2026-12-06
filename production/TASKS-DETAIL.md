@@ -15274,7 +15274,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：告急通道混音修复批（心跳真机可感知 + 让位线设备轴重定）
 
-**状态**：🔄 规划就绪（2026-12-06，Trae·规划轨）；**Q1=A 双层心跳 / Q2=A 维持 170Hz+设备轴注 已拍板（2026-12-06 用户）**，T0 门开，待执行端按 tasks.md 施工。
+**状态**：🔄 施工完成待 A4 真机听检（2026-12-06，Trae·规划+执行轨）；机械门全绿（verify 26/0/0/0），余人工门一项。
 
 **背景与取证（规划端现读）**：
 - WXG-T-1179 真机扫码复验发现「告急段 1Hz 心跳在手机上听不见」；harness/单测全绿零报警（A05 判据无频谱/辐射维度）⇒ 教训入账 **K-250**（小喇叭辐射下限 ~180–250Hz，「BGM 禁用 <170Hz 让位给心跳」让了空位）/ **K-251**（harness 绿 ≠ 真机可感知，感知关键音频验收必含真机听检人工门）/ **K-252**（npx 半截安装面修完须重启常驻进程，`_pathCache` 负解析缓存），`kb:sync --task=WXG-T-1179` 新增 3 / 修改 0 / 激活 0 / 归档 0，`kb:audit` 无相似命中。
@@ -15283,6 +15283,13 @@ tick 18.1  引 3.5  空 16.4 ms
 **设计点（已拍板 2026-12-06 用户）**：Q1 = **A 双层心跳**（低频 lub-dub 保留降增益 + 新增 ≥250Hz 敲击层）；Q2 = **A 维持 170Hz + 设备轴注**。
 
 **产出**：`production/specs/beads-urgent-channel-mix/{spec,tasks,checklist}.md`（Base `752c6bfb`；白名单 = 配方 + audioAssets（含镜像）+ 音频文档三件 + 台账；派发链与 §3.12 冻结常量 ⛔ 触；A4 真机听检 = 人工门）。
+
+**施工记录（执行端 Trae，2026-12-06）**：
+- **T1 配方**：`gen-sfx.mjs::sfx_urgent_beat` 改双层（低频 lub-dub 98/82Hz 增益 0.55/0.42→0.35/0.28 + 高频敲击层 330/300Hz partials [1,2] 增益 0.22/0.18 decay 38ms；lowpass 380→1200），`[WXG-T-1183]` 注 + K-250 依据。自检 Goertzel 逐 bin：330=0.185/660=0.072/300=0.063/600=0.025，≥250Hz 合计 0.344，235ms ✓（A2/A1）。
+- **T2 资产**：lame-cli 96kbps 全表再生成；diff 仅 2 行（时间戳 + urgent base64），其余 21 条字节零变化；SIZES/DURATIONS 恰等不变（4.5KB/235ms）；总量 112.7KB < 120KB 预算。`framework:sync:check` 一致；`audio-asmr-assets` 15 绿。
+- **T3 文档三注**：audio-events §1/§2（双层包络实测注）；bgm-main-composition §2.1+§4 汇总（设备轴注，引 r12 先例）；audio-spec §1 曲线/§3 防糊/§4.3 配方行（A4 结论留 `[TODO·A4听检]`）。`check:links` 绿。
+- **T4 验证**：cadence 15 绿；beads 全量 2291 绿（7 skip 存量）；`verify` PASS 26/FAIL 0/SKIP 0（ui-golden 零漂移 = 不触渲染自证）。G3 顺检：`sfx_reject` 基频 150Hz 低于辐射下限但分音 360/735Hz+296Hz 在上方 ⇒ 可闻偏薄，只登记不改。**变异自证**：M1 塞旧 base64 → **绿**（守卫无内容交叉核验 = 缺口登记）；M2 基频 180 → 逐 bin 红（总量阈值漏检 ⇒ A2 须逐 bin）；M3 动 `AUDIO_URGENT_BEAT_PERIOD` → audio-dispatch 2 例红 ✓，跑完全还原。
+- **余**：A4 真机扫码听检（人工门 K-251）⇒ 结论回写 spec §6-A4 + `production/qa/beads/` + audio-spec `[TODO·A4听检]` 替换。
 
 ## WXG-T-1182
 
