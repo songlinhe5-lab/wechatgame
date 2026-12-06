@@ -78,3 +78,16 @@ Qoder 官方文档（docs.qoder.com/cli/mcp-reference）明确项目级支持读
 - **PATH 说明**：`command: "headroom"` 与 `npx` 同走 PATH。GUI 启动的 IDE 若不继承 shell PATH、spawn 报「找不到 headroom」，把正本此处 `command` 改为绝对路径（`uv tool` 默认落 `~/.local/bin/headroom`）再 `pnpm run mcp:build`。
 - **缺件即连接失败属预期**（同 §7-4 的 cocos）：未装 headroom 前该 server 启动失败不影响其余两个，装上即恢复。
 - **字面「减少输出」在本仓不可用（proxy / wrap 两条都要改宿主模型 base URL）**：`HEADROOM_OUTPUT_SHAPER=1` 的 verbosity/effort 削减要把 Agent 出网指向 `headroom proxy` 才生效（Harness 级），而 **Qoder 一类闭源 GUI IDE 不开放模型端点 ⇒ 改不了道**（用户 2026-10-21 指出；CLI 宿主如 Claude Code / Codex 才能走 proxy）。MCP 模式只做「显式压缩大块输入」——**Agent 主动调才压，默认行为不变、不自动拦 stdout**。默认遥测可用 `HEADROOM_BEACON=off` 关。
+
+## 9. 环境变量注入：`weixin-minigame-helper` 经包装器读 `.env.local`（2026-12-06）
+
+**症状**：`.env.local` 里 `WECHAT_APPID` / `WECHAT_PRIVATE_KEY_PATH` 早已填好，但 `real_device_preview` / `publish` 仍报 `configMissing`。
+
+**根因**：MCP 进程由 IDE 直接 spawn，只继承 IDE 自己的环境，**不会读仓库根 `.env.local`**；包（0.1.13）只认两条腿 —— 进程环境变量，或浏览器预览页 ⚙️ 写进 `~/.weixin-minigame-helper/` 的配置（本机该目录只长出 `userIdentity`，即从未配过）。实证：`ps eww -p <mcp pid>` 里无任何 `WECHAT_*`。
+
+**现方案**：正本把该 server 的 `command` 改为 `/bin/bash`，`args` 首位插 [`tools/scripts/mcp-with-env.sh`](../tools/scripts/mcp-with-env.sh)（`set -a` 源 `.env.local` 后 `exec` 真命令）。两点约束：
+
+1. **包 spec 必须仍单独成项**（`args` 末位 `@weadmin/...@0.1.13`）——`check:plugins` 的 `extractSpec` 只认「以 `@` 开头且含 `/`」的那个 arg，把它塞进 `-c` 字符串里即 FAIL。
+2. **依赖 cwd = 仓库根**（本机实证 `lsof -a -p <pid> -d cwd` = 仓库根）；脚本内部另按自身位置回推仓库根，故 `.env.local` 的查找不靠 cwd。cwd 若变，bash 报 127 该 server 起不来 ⇒ 改回直连 `npx` 即可。
+
+**改完必须重启 MCP**（IDE 的 MCP 面板 reload 或重开 IDE）才生效。密钥内容始终只在 `$HOME` 下的文件里，⛔ 不入仓、不入配置、不进对话（`check:secrets` 守）。
