@@ -16,9 +16,11 @@ import {
     CAP_BOSS_S,
     aggregateSamples,
     capFeasibility,
+    deriveProposedTimes,
     medianOf,
     mergeTAct,
     parseActiveSlopes,
+    parseLevelTimeMax,
     thresholdVerdict,
     tierRateProposal,
 } from './calibrate-level-timing.mjs';
@@ -175,6 +177,24 @@ test('parseActiveSlopes：fixture 形态 + tuning 真源可解', () => {
     assert.ok(real, 'tuning/gameplay.ts 现役斜率解析失败 ⇒ 修 parseActiveSlopes');
     assert.equal(real.slopes.length, 4);
     assert.ok(real.k1 > 0 && real.k1 < 1);
+});
+
+// ── 结构硬顶同源（WXG-T-1184）───────────────────────────────────────────────
+
+test('parseLevelTimeMax：tuning 真源解到 1200；解不到回落 1200（⛔ 不再硬编码 2500）', () => {
+    const real = parseLevelTimeMax(readFileSync(join(HERE, '../../games/beads/src/config/tuning/gameplay.ts'), 'utf8'));
+    assert.equal(real, 1200);
+    assert.equal(parseLevelTimeMax('nothing here'), 1200);
+});
+
+test('deriveProposedTimes：高 t2 场景 t1 精准上钳至 cap=1200，不再越过旧硬编码 2500', () => {
+    const m = { tier: 3, taps: 2000, steps12: 400, steps24: 400 };
+    // t2=1100 ⇒ round(1100×1.18)=1298 → 钳 1200（t2+4=1104 < 1200 不反抬）
+    const p = deriveProposedTimes(m, {}, 1100, 1200);
+    assert.equal(p.t1, 1200);
+    assert.ok(p.t1 <= 1200, 't1 不得越过结构硬顶');
+    // 未触顶场景不受钳：t2=500 ⇒ 590
+    assert.equal(deriveProposedTimes(m, {}, 500, 1200).t1, 590);
 });
 
 // ── --apply 机械闸 ──────────────────────────────────────────────────────────

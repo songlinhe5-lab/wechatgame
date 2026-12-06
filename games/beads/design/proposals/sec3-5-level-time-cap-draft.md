@@ -7,6 +7,7 @@
 | 日期 | 2026-12-06 |
 | 任务号 | **WXG-T-1180**（TODO-LV-04 开闸批；定案批另领号消费本单） |
 | 状态 | **草案 · 待真机样本定案**（样本通道见 `production/qa/beads/lv04-timing-sample-protocol.md`，当前 BLOCKED） |
+| 先行收敛注记（WXG-T-1184，2026-12-06） | 结构硬顶 `LEVEL_TIME_MAX=1200` 与派生 `REPLAY_SEEK_MAX_MS=1200000` **已先行落地**（§3.5/§3.15 v2.13 + `tuning` 落码 + 镜像同步）；本草案仅余 **普通关 600s 分档顶** 与 **207 关真机样本重标定** 待定案批收口（§3 门槛） |
 | 上游 | `production/specs/beads-lv04-timing-recalib-gate/spec.md` §3.5；用户 2026-12-05 拍板「两阶段·先开闸不定案」+「分档候选顶 600/1200」 |
 | 证据真源 | `production/qa/beads/level-timing-recalib-baseline-20261206.md`（T3 基线报告，分析器 = `tools/scripts/calibrate-level-timing.mjs`） |
 | 权威来源 | §3 数值唯一真源 = `design/gdd/systems-index.md` §3（本单定案后才落表）；现役值 `tuning/gameplay.ts:39`（`LEVEL_TIME_MAX = 2500`） |
@@ -17,7 +18,7 @@
 |---|---|---|---|
 | `LEVEL_TIME_MAX_NORMAL` | —（无此常量，单值 2500 通吃） | **600 s** | 普通关（非章末位）1★ 时钟上限 |
 | `LEVEL_TIME_MAX_BOSS` | — | **1200 s** | BOSS 关 1★ 时钟上限；BOSS 判定复用现成谓词 `isBossLevelId`（`config/tuning/menu.ts:965`，源 `ARCS.levelRefs`；离线侧 = 章 JSON levels 末位） |
-| `LEVEL_TIME_MAX` | 2500（开发期验证档） | **保留，角色改「结构硬顶 = 两档候选顶最大值」**（= 1200） | clamp / 关表校验 / bot 规模闸先过结构硬顶，再按 tier/BOSS 过分档顶；「结构硬顶 > 分档顶」留导入迁移缓冲带（旧 2500 顶格盘可临时容纳） |
+| `LEVEL_TIME_MAX` | 2500（开发期验证档） | **保留，角色改「结构硬顶 = 两档候选顶最大值」**（= 1200）**【已由 WXG-T-1184 先行落地：现值即 1200】** | clamp / 关表校验 / bot 规模闸先过结构硬顶，再按 tier/BOSS 过分档顶（分档腿仍待定案批，本批只有单值硬顶）；「结构硬顶 > 分档顶」留导入迁移缓冲带（旧 2500 顶格盘可临时容纳，现库读数 0 关需要） |
 | 语义不变项 | `time` = 1★ 时钟（v1.50 ③）；`T₁ = clamp(ceil(need ÷ STAR_TIER_K[1]), LEVEL_TIME_MIN, 顶值)` | 同左 | 本单只动**顶值**，不动定价公式与星级系数 |
 
 ## §2 候选值推导（可重算）
@@ -46,7 +47,7 @@
 | `level-import.ts` clamp ×2 | 需 tier/BOSS 感知入参；`measuredLevelTime` 现签名无 tier ⇒ **接口变更点** |
 | `beads-bot.ts` 规模闸 | `taps × SEC_PER_TAP ≤ LEVEL_TIME_MAX` 改分档顶；`simpleTestLevel` 顶格用途（2500 夹具）同步改钉 |
 | `apps/beads-studio/server.mjs:720/1586` | 入关闸 422 判据改分档 |
-| `REPLAY_SEEK_MAX_MS`（§3.15 = 2,500,000） | 派生值随结构硬顶改 ⇒ **1,200,000** |
+| `REPLAY_SEEK_MAX_MS`（§3.15） | 派生值随结构硬顶改 ⇒ **1,200,000【已由 WXG-T-1184 先行落地】** |
 | 难度分 `D = 100 × T / LEVEL_TIME_MAX` | 分母第三次漂移（420→2500→1200），历史 D 仍不可跨档比较（§6 v1.47 登记延续） |
 | `systems-index.md` §3.5 / §3.13 / §3.15 表行 + changelog 新行 | 落值 + 旧句按 K-053 划线留档 |
 | `levels-spec.md` §5.0 版本表 | 公式 v1.1 → v1.2 行 |

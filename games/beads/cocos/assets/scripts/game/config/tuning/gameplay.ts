@@ -20,23 +20,29 @@ export const LEVEL_TIME_DEFAULT = 300;
  */
 export const LEVEL_TIME_MIN = 30;
 /**
- * Level time legal maximum (s) —— **§3.5 v1.47 开发期临时放宽 420 → 2500**（用户 2026-09-22 拍板
- * 「改成 2500，我先验证玩法，时间上线需要再调整」）。
+ * Level time legal maximum (s) —— **§3.5 v2.13 结构硬顶收敛 2500 → 1200**（WXG-T-1184，用户
+ * 2026-12-06 拍板「先行收敛批」；TODO-LV-04 定案批仍待真机样本，见
+ * `design/proposals/sec3-5-level-time-cap-draft.md`）。现库 207 关最大 `time` 864s ⇒ 1200 留
+ * **+39%** 余量、零越界；规模闸收至 `1200 ÷ 3.0 = 400` 批量动作；派生 `REPLAY_SEEK_MAX_MS`
+ * 同批 2500000 → 1200000（`tuning/replay.ts`）。
+ *
+ * 历史（v1.47 开发期放宽注留档）：**§3.5 v1.47 开发期临时放宽 420 → 2500**（用户 2026-09-22
+ * 拍板「改成 2500，我先验证玩法，时间上线需要再调整」）。
  *
  * **为何改**：规模闸 `taps × SEC_PER_TAP ≤ LEVEL_TIME_MAX` 等价于「点击数硬顶 = 本值 ÷ 3.6」；
  * 420 ⇒ 116 击，而全错位盘实测 `taps ≈ 0.65 × 错位珠数`（初始零洞 ⇒ 每颗都要挖+填两遍），
  * ⇒ 全错位盘只能做到 ~178 颗珠。一张 31×31 大色块图（M=828、同色相邻率 0.843）实测 540 击
  * = 1944s 被拒 —— **闸在系统性误杀「大色块 + 全错位」这类真正成片的盘**。
  *
- * **本值的性质 = 开发期验证档，不是产品值**。上线前必须按 playtest 回调（取证与回调协议
- * `levels-spec §5.0.1`）。ponytail: 未做分档预算（小盘 420 / 大盘放宽）——那需先定
- * 「大盘 3★ 与失败页激励位怎么算」，属玩法裁定，不在此拍。
+ * 旧 2500 的性质 = 开发期验证档，不是产品值；**v2.13 已按协议回调至 1200**（取证与回调协议
+ * `levels-spec §5.0.1`）。ponytail: 未做分档预算（普通 600 / BOSS 1200）——分档顶需先定
+ * 「大盘 3★ 与失败页激励位怎么算」，属玩法裁定，留真机样本定案批（草案 §3 门槛）。
  *
  * **连带漂移（已登记 §6 v1.47）**：难度分 `D = round(100 × T / LEVEL_TIME_MAX)` 的分母是本值，
  * 改档后一切 D 读数缩水 ≈6×（旧 420s 顶格盘 D100 → D17）⇒ **D 不可跨档比较**，
  * 历史报告里的 D 值仅作当时档位记录。
  */
-export const LEVEL_TIME_MAX = 2500;
+export const LEVEL_TIME_MAX = 1200;
 /**
  * 单位错位对的定价（s/对）——`LEVEL_TIME_OVERRIDE` 公式的系数（§3.5 v1.23 冻结）。
  * 8 关 k 曲线 [1,2,2,3,4,5,6,8] ⇒ 120/120/120/135/180/225/270/360 s。
@@ -121,13 +127,15 @@ export const SEC_PER_STEP = 3.0;
  * 四档 2★ 秒/点击（2026-12-02 第一稿，基于 T0–T3 全四档 12/24/48 槽真人实测定稿）：
  * 配合 `MIN_SEC_PER_BEAD_BY_TIER`（按豆数保底），保证 1★ 留 +25%~30% 容错。
  */
-export const SEC_PER_TAP_BY_TIER = Object.freeze([0.95, 1.00, 1.18, 1.23] as const);
+// 形态注（WXG-T-1184）：`Object.freeze([...]) + : readonly number[]`（沿 `TRAY_TIER_SLOTS` 先例），
+// 使 `check:frozen-values` A 面可解本行进机械守（`Object.freeze([…] as const)` 形态解析不出）。
+export const SEC_PER_TAP_BY_TIER: readonly number[] = Object.freeze([0.95, 1.00, 1.18, 1.23]);
 
 /**
  * 四档 1★ 按豆数保底单价（秒/颗，2026-12-02 第一稿）：
  * 防止 T0 等少色大色块关卡因 bot taps 偏低而低估人类认图与点选下限。
  */
-export const MIN_SEC_PER_BEAD_BY_TIER = Object.freeze([0.62, 0.67, 0.74, 1.02] as const);
+export const MIN_SEC_PER_BEAD_BY_TIER: readonly number[] = Object.freeze([0.62, 0.67, 0.74, 1.02]);
 
 /**
  * 生成期「工作量」难度门禁（**门禁⑦**，2026-10-10 用户裁定：普通关落区间 / boss 高于阈值）。

@@ -280,7 +280,7 @@ interface ReplayRecording {
    后续读者若按 `BeadsPhase` 找会落空，必须靠 `control-manifest §21` 与 Epic 注记兜住。这是为避开
    `level-clear` 二次结算而**刻意**付的成本（§3 DEC-4）。
 2. **v1 seek 是从头重演，长局 seek 是 O(n)**：`REPLAY_MAX_EVENTS=8192` 时一次拖动松手可能造成明显停顿；
-   `REPLAY_SEEK_MAX_MS=2500000` 只是钳制上界，不是性能保证。关键帧 `[TODO]`，须真机实测后决定。
+   `REPLAY_SEEK_MAX_MS=1200000`（v2.13 随 `LEVEL_TIME_MAX` 1200s 结构硬顶派生收敛，原 2500000 为 2500s 开发档史证）只是钳制上界，不是性能保证。关键帧 `[TODO]`，须真机实测后决定。
 3. **录像仅内存、进程即丢**：小游戏被杀/切后台过久全部丢失（用户裁定）；无法跨设备复盘、无法客服取证。
 4. **随机可重演依赖新增框架入口**：`createRngFromState` 是为一局录像而加的通用能力；若未来有其他 RNG 消费点
    未入录，回放会静默分叉，且 Node 测试可能只覆盖「不用道具」的路径 ⇒ 需 §8-3 终局校验与审查兜底。

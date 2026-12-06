@@ -313,10 +313,18 @@ function fitCalibrationWeights(levels, tActByUid = A01_PLAYTEST_TACT) {
     };
 }
 
-function deriveProposedTimes(m, w, t2Override = null) {
+/**
+ * `[WXG-T-1184]` 结构硬顶从 tuning 真源动态解（⛔ 不硬抄 2500/1200 第二真源）；解不到回落 1200。
+ */
+export function parseLevelTimeMax(src) {
+    const m = src.match(/export const LEVEL_TIME_MAX\s*=\s*(\d+)/);
+    return m && Number.isFinite(Number(m[1])) ? Number(m[1]) : 1200;
+}
+
+export function deriveProposedTimes(m, w, t2Override = null, cap = 1200) {
     const t2 = Math.max(26, t2Override ?? predictT2(m, w));
     const a1 = m.tier <= 1 ? 1.25 : 1.18;
-    const t1 = Math.max(t2 + 4, Math.min(2500, Math.max(30, Math.round(t2 * a1))));
+    const t1 = Math.max(t2 + 4, Math.min(cap, Math.max(30, Math.round(t2 * a1))));
     const a3 = t2 < 90 ? 0.82 : t2 < 240 ? 0.78 : 0.75;
     const stepsOpt = Math.min(m.steps12, m.steps24 || m.steps12);
     const tHumanMin = 4 + 0.38 * Math.max(0, m.taps - stepsOpt) + 0.75 * stepsOpt;
@@ -527,7 +535,10 @@ function main() {
     const fit = fitCalibrationWeights(levels, tActByUid);
     const verdict = thresholdVerdict(tActByUid, levels);
     const proposal = tierRateProposal(tActByUid, levels, sampleAgg, bossSet);
-    const active = parseActiveSlopes(readFileSync(join(ROOT, 'games/beads/src/config/tuning/gameplay.ts'), 'utf8'));
+    const gameplaySrc = readFileSync(join(ROOT, 'games/beads/src/config/tuning/gameplay.ts'), 'utf8');
+    const active = parseActiveSlopes(gameplaySrc);
+    // `[WXG-T-1184]` 建议 t1 上钳与 §3.5 结构硬顶同源（现 1200，⛔ 旧硬编码 2500）。
+    const levelTimeMax = parseLevelTimeMax(gameplaySrc);
     // 越界计数所用斜率：仅 `direct-tier-mean` 档吃提案单价，其余回退现役斜率。
     const ratesForCaps = {};
     for (let i = 0; i < 4; i++) {
@@ -540,7 +551,7 @@ function main() {
     const confirmed = Object.values(proposal.byTier).some((x) => x.action === 'direct-tier-mean');
     const enriched = levels.map((m) => ({
         ...m,
-        prop: deriveProposedTimes(m, fit.bestW),
+        prop: deriveProposedTimes(m, fit.bestW, null, levelTimeMax),
         flags: collectGateFlags(m),
     }));
 

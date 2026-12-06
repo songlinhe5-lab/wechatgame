@@ -17,8 +17,8 @@ export const REPLAY_SPEEDS: readonly number[] = [1, 2, 4];
 /** §3.15 · 固定步长（派生自框架 `GameLoop.fixedDt`）；`atMs` 量化到本步长。 */
 export const REPLAY_FIXED_DT_MS = 1000 / 60;
 
-/** §3.15 · seek 目标上钳 = `LEVEL_TIME_MAX(2500s) × 1000`。 */
-export const REPLAY_SEEK_MAX_MS = 2500000;
+/** §3.15 · seek 目标上钳 = `LEVEL_TIME_MAX(1200s) × 1000`（v2.13 随结构硬顶收敛，原 2500000 为 2500s 开发档派生）。 */
+export const REPLAY_SEEK_MAX_MS = 1200000;
 
 /**
  * 字节口径的**逐事件确定性估算**（ADR-0038 DEC-3 授权实现常量随 S3 落码）：

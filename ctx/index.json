@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "ddc6f61a53b378c0d768802513df20df49ea0b53f85f396eebfce8bdb370f097",
+      "sha256": "b7890175721c6d2acb8d974463348259c6f87f689f20f69c1a1c3ce9dc11d8fb",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "7c545497d9b1cf578192c504dcaca3d1fb20df89249159bce23f5140c386144e",
+      "sha256": "c0a2b304cae7d9cfb86dbf95fb715a5d443698adcf88058bf46b3f7b0e5c35c7",
       "tier": "normal",
       "sections": [
         {
@@ -785,12 +785,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 379 行 / 49289 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 382 行 / 50217 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
           "tokens": 287,
-          "summary": "§系统清单与依赖索引（Systems I…=1+380 · §1 系统清单=9+17 · §2 依赖排序（Depende",
+          "summary": "§系统清单与依赖索引（Systems I…=1+383 · §1 系统清单=9+17 · §2 依赖排序（Depende",
           "keywords": [
             "§1",
             "§2",
@@ -12733,9 +12733,9 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0038-beads-bot-replay.md",
-      "tokens": 8457,
+      "tokens": 8487,
       "lines": 327,
-      "sha256": "bbccda867a0e333f3d40af93161d25b52366d461e24732406a7834a5b2d700fe",
+      "sha256": "068f908e0db43c5f7b6d0a94bf38e3dc0bba14abebf840acdd06236cf3eb84e1",
       "tier": "normal",
       "sections": [
         {
@@ -12743,7 +12743,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 328,
-          "tokens": 8424,
+          "tokens": 8454,
           "summary": "状态：Accepted（用户 2026-11-19 拍板：演示 + 托管都要；策略独立纯逻辑、可无头独立运行；首版贪心；",
           "keywords": [
             "ADR",
@@ -13018,7 +13018,7 @@
           "level": 2,
           "startLine": 267,
           "endLine": 314,
-          "tokens": 1323,
+          "tokens": 1354,
           "summary": "",
           "keywords": [
             "后果"
@@ -13040,7 +13040,7 @@
           "level": 3,
           "startLine": 277,
           "endLine": 300,
-          "tokens": 808,
+          "tokens": 838,
           "summary": "1. 文档命名与代码承载点存在一层差：GDD §2.1 写「新增 REPLAY 状态」，代码里它是 ShellScree",
           "keywords": [
             "§2.1",
@@ -29534,9 +29534,9 @@
     },
     {
       "path": "games/beads/design/concept.md",
-      "tokens": 4790,
+      "tokens": 4810,
       "lines": 105,
-      "sha256": "89115560adf3b5ca9f8cd1368612a5121627b1f0d1ba51faa414ec561f37abd3",
+      "sha256": "271a60066b2b1ebabf4593a66e7f8b2cd3b74939c2e20968dff5a8845b77f3ad",
       "tier": "normal",
       "sections": [
         {
@@ -29544,7 +29544,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 106,
-          "tokens": 4777,
+          "tokens": 4797,
           "summary": "项目：games/beads · 任务号 WXG-T-434（MVP 验收线核账与缺口落码批；文件主体号仍 WXG-T-",
           "keywords": [
             "games",
@@ -29624,7 +29624,7 @@
           "level": 2,
           "startLine": 40,
           "endLine": 46,
-          "tokens": 387,
+          "tokens": 407,
           "summary": "张力双源：时间（§3.5 v1.85 现行定价：need = ceil(steps × SEC_PER_STEP)・T₁",
           "keywords": [
             "§3.5",
@@ -33034,17 +33034,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 58509,
-      "lines": 121,
-      "sha256": "c3946e0bfeb55502f4f2676faedcd4707ec383da526879b4fceda987dfc2b93c",
+      "tokens": 58929,
+      "lines": 122,
+      "sha256": "4d1c1d246f6b7cebbcf12efcb75ae8f4c3596548e6912fde8e6a1b191cbf4c40",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 122,
-          "tokens": 58491,
+          "endLine": 123,
+          "tokens": 58911,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33059,8 +33059,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 122,
-          "tokens": 58333,
+          "endLine": 123,
+          "tokens": 58753,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33072,25 +33072,25 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 49289,
-      "lines": 379,
-      "sha256": "e496d996afdf01a07d96bde7c6978911613c297deb3e6f615a2d960cd4576b7b",
+      "tokens": 50217,
+      "lines": 382,
+      "sha256": "4cb07f682737e6195a4bf6a2a39c3f2bb8f5ab9f75b006e920024b2cb38b21ac",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§系统清单与依赖索引（Systems Index）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 380,
-          "tokens": 49272,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.12 · 任务号 [BUGFIX 2026-12-05]（v",
+          "endLine": 383,
+          "tokens": 50200,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.13 · 任务号 WXG-T-1184（v2.13 = §3",
           "keywords": [
+            "§3",
             "Systems",
             "Index",
             "beads",
             "games",
-            "BUGFIX",
-            "系统清单与依"
+            "WXG"
           ]
         },
         {
@@ -33124,8 +33124,8 @@
           "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
           "level": 2,
           "startLine": 56,
-          "endLine": 332,
-          "tokens": 33538,
+          "endLine": 335,
+          "tokens": 34204,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33199,8 +33199,8 @@
           "anchor": "§3.5 倒计时与失败",
           "level": 3,
           "startLine": 134,
-          "endLine": 144,
-          "tokens": 2572,
+          "endLine": 147,
+          "tokens": 3055,
           "summary": "v1.86 现行定价（本表头牌） need = ceil(taps × SEC_PER_TAP_BY_TIER[tier",
           "keywords": [
             "need",
@@ -33214,8 +33214,8 @@
         {
           "anchor": "§3.6 道具（Powerups）· v1.95 换版（三件新道具）",
           "level": 3,
-          "startLine": 145,
-          "endLine": 174,
+          "startLine": 148,
+          "endLine": 177,
           "tokens": 3624,
           "summary": "标题历史（K-053 划线留档）：~~v1.22 反转为解环器~~ ⇒ v1.95 换版。变更内容：三件新道具（熨贴片 ",
           "keywords": [
@@ -33229,12 +33229,11 @@
         {
           "anchor": "§3.7 星级与结算",
           "level": 3,
-          "startLine": 175,
-          "endLine": 187,
-          "tokens": 3589,
-          "summary": "STAR_TIER_K [1.00, 0.85, 0.70]（全局默认；单关可覆盖，见下） §3.7 v1.86 追加：",
+          "startLine": 178,
+          "endLine": 190,
+          "tokens": 3662,
+          "summary": "STAR_TIER_K [1.00, 0.80, 0.60] 全局默认（单关可覆盖，见下）。v2.13 追平落码值（K-",
           "keywords": [
-            "§3.7",
             "STAR_TIER_K",
             "星级与结算"
           ]
@@ -33242,8 +33241,8 @@
         {
           "anchor": "§3.8 可访问性（对齐 art-bible §3.3 与工作室 Standard 级）",
           "level": 3,
-          "startLine": 188,
-          "endLine": 203,
+          "startLine": 191,
+          "endLine": 206,
           "tokens": 1655,
           "summary": "色觉区分（原「三重编码」） 二重：色相 + 明度 + 连续目标色底图 ⚠ v1.57 口径订正（既存漂移随本单核销，非本",
           "keywords": [
@@ -33258,8 +33257,8 @@
         {
           "anchor": "§3.9 包体预算",
           "level": 3,
-          "startLine": 204,
-          "endLine": 211,
+          "startLine": 207,
+          "endLine": 214,
           "tokens": 994,
           "summary": "主包红线 4096 KB 微信主包平台红线，不可逾越",
           "keywords": [
@@ -33269,8 +33268,8 @@
         {
           "anchor": "§3.10 冲刺模式（Sprint）· 2026-09-12 用户拍板冻结（WXG-T-020）",
           "level": 3,
-          "startLine": 212,
-          "endLine": 228,
+          "startLine": 215,
+          "endLine": 231,
           "tokens": 908,
           "summary": "SPRINT_TIME_DEFAULT 120 s 冲刺单局时长；合法区间 [90, 120]，越界回退默认（C1）",
           "keywords": [
@@ -33284,8 +33283,8 @@
         {
           "anchor": "§3.11 失败续时（Revive）· 2026-09-14 用户拍板冻结（WXG-T-057 / T-B）；v1.25 量级变更 60→180（WXG-T-149，用户 2026-09-17 拍板，对齐参考视频 ref-video §10.5 实测 +180s）",
           "level": 3,
-          "startLine": 229,
-          "endLine": 242,
+          "startLine": 232,
+          "endLine": 245,
           "tokens": 654,
           "summary": "REVIVE_BONUS_SEC 180 s（无时长兜底；实算走缩放 clamp(round(T₁×0.35), 60,",
           "keywords": [
@@ -33300,8 +33299,8 @@
         {
           "anchor": "§3.14 体力与钱包（Stamina & Wallet）· v1.28 新增冻结（WXG-T-164，用户 2026-09-18 八项拍板；反转 meta-framework M5 与「三货币不做」禁令）",
           "level": 3,
-          "startLine": 243,
-          "endLine": 254,
+          "startLine": 246,
+          "endLine": 257,
           "tokens": 1689,
           "summary": "STAMINA_MAX 8 体力（心）上限（宽容包 B，用户拍板）",
           "keywords": [
@@ -33316,8 +33315,8 @@
         {
           "anchor": "§3.12 音频（Audio）· 2026-09-14 波次1建档（WXG-T-083 / 阮和鸣）",
           "level": 3,
-          "startLine": 255,
-          "endLine": 270,
+          "startLine": 258,
+          "endLine": 273,
           "tokens": 1420,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
@@ -33332,9 +33331,9 @@
         {
           "anchor": "§3.13 错位参数（Misplaced）· v1.22 新增冻结（WXG-T-130，用户 2026-09-16 裁定案 A）",
           "level": 3,
-          "startLine": 271,
-          "endLine": 284,
-          "tokens": 1955,
+          "startLine": 274,
+          "endLine": 287,
+          "tokens": 2039,
           "summary": "MISPLACED_PAIRS_MIN 1 单关错位交换对数下限；0 = 无错位 = 无玩法 ⇒ 非法，BOOT 拒收",
           "keywords": [
             "Misplaced",
@@ -33348,9 +33347,9 @@
         {
           "anchor": "§3.15 机器人玩家与过程回放（Bot & Replay）· v2.01 新增（WXG-T-983）",
           "level": 3,
-          "startLine": 285,
-          "endLine": 314,
-          "tokens": 1106,
+          "startLine": 288,
+          "endLine": 317,
+          "tokens": 1132,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
             "Bot",
@@ -33364,8 +33363,8 @@
         {
           "anchor": "§3.16 落子飞行反馈（Bead Flight Feedback）· v2.09 新增（WXG-T-1149 · TODO-FLOW-04）",
           "level": 3,
-          "startLine": 315,
-          "endLine": 332,
+          "startLine": 318,
+          "endLine": 335,
           "tokens": 673,
           "summary": "规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。这些时长决定",
           "keywords": [
@@ -33380,8 +33379,8 @@
         {
           "anchor": "§4 事件总线约定（供程序落码参考）",
           "level": 2,
-          "startLine": 333,
-          "endLine": 365,
+          "startLine": 336,
+          "endLine": 368,
           "tokens": 1497,
           "summary": "沿用 breakout 的事件命名风格 <域>:<事件>，payload 一律带 levelId（v1.28 补注：局内",
           "keywords": [
@@ -33395,8 +33394,8 @@
         {
           "anchor": "§5 与框架层的接口假设",
           "level": 2,
-          "startLine": 366,
-          "endLine": 374,
+          "startLine": 369,
+          "endLine": 377,
           "tokens": 325,
           "summary": "引擎/平台：Cocos Creator 3.8 LTS + 微信小游戏（adapters/cocos + platfor",
           "keywords": [
@@ -33411,8 +33410,8 @@
         {
           "anchor": "§6 变更记录",
           "level": 2,
-          "startLine": 375,
-          "endLine": 380,
+          "startLine": 378,
+          "endLine": 383,
           "tokens": 200,
           "summary": "本节的全部内容已拆分为 systems-index-changelog.md（WXG-T-062，因本文累积超过 ctx",
           "keywords": [
@@ -33850,17 +33849,17 @@
     },
     {
       "path": "games/beads/design/levels/levels-spec.md",
-      "tokens": 45856,
-      "lines": 1008,
-      "sha256": "59f8b3fabeaf080c5f695b761fe53d8e09a3c74e81ea1968b33c730ba1738a23",
+      "tokens": 46028,
+      "lines": 1010,
+      "sha256": "5997a1adf5fcb63b4fd8cab355daf3c91cdec8323f13ad53b896180f7ffedaec",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§关卡数据规范（Levels Spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 1009,
-          "tokens": 45842,
+          "endLine": 1011,
+          "tokens": 46014,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.24 · 任务号 WXG-T-975（v1.24 = B 全",
           "keywords": [
             "Levels",
@@ -33876,7 +33875,7 @@
           "level": 2,
           "startLine": 13,
           "endLine": 38,
-          "tokens": 1323,
+          "tokens": 1340,
           "summary": "",
           "keywords": [
             "文件结构总览"
@@ -33887,7 +33886,7 @@
           "level": 2,
           "startLine": 39,
           "endLine": 87,
-          "tokens": 3830,
+          "tokens": 3842,
           "summary": "尺寸 GRID_MIN_COLS(6) ≤ cols ≤ GRID_MAX_COLS(64)；GRID_MIN_ROWS",
           "keywords": [
             "§6",
@@ -33950,7 +33949,7 @@
           "level": 2,
           "startLine": 88,
           "endLine": 275,
-          "tokens": 6791,
+          "tokens": 6805,
           "summary": "⚠ 当前现池 = teaching-set 9 关（2026-10-10 换盘，pre-release 一次性重置）：现",
           "keywords": [
             "teaching",
@@ -33966,7 +33965,7 @@
           "level": 3,
           "startLine": 127,
           "endLine": 275,
-          "tokens": 5333,
+          "tokens": 5347,
           "summary": "四步流程，逐关可复现：",
           "keywords": [
             "素材制作规范",
@@ -33995,8 +33994,8 @@
           "anchor": "§5 难度与时长预估（**v1.4 实测口径**，2026-09-21；公式 v0.2 = 真引擎实测点击数 × `SEC_PER_TAP`；**v0.3 起 `time` 正源 = 逐关人工实测 `t_act`；v0.4 起自变量 = BAC 批量动作数 × `SEC_PER_STEP`；v0.5 起定价基准档 = 2★；v0.6 起步数量纲换代（`ACB` 序，单价 4.14）；v0.8 单价 3.0；v0.9 起定价步数取 24 槽（§3.5 v2.03）；**v1.0 起自变量 = 实测点击数 × 按四档难度的秒/点击**；**v1.1 起四档斜率按 A01 九关实测整体回调**，本公式仅作新关先验**，见 §5.0 版本表）",
           "level": 2,
           "startLine": 294,
-          "endLine": 669,
-          "tokens": 14028,
+          "endLine": 671,
+          "tokens": 14156,
           "summary": "重推前提（WXG-T-130 案 A）：核心循环 = 「错位归位」，玩家只处理错位珠；定时供料不存在。",
           "keywords": [
             "SEC_PER_TAP",
@@ -34011,8 +34010,8 @@
           "anchor": "§5.0 难度估算公式（正本；实现 = `level-import.ts measuredLevelTimeByTaps`（v1.0；旧 `measuredLevelTime` 仅供静态兜底），**全仓唯一**）",
           "level": 3,
           "startLine": 298,
-          "endLine": 403,
-          "tokens": 2713,
+          "endLine": 405,
+          "tokens": 2805,
           "summary": "",
           "keywords": [
             "measuredLevelTime",
@@ -34026,9 +34025,9 @@
         {
           "anchor": "§5.0.1 校准协议（「不断优化」的机制）",
           "level": 3,
-          "startLine": 404,
-          "endLine": 495,
-          "tokens": 6081,
+          "startLine": 406,
+          "endLine": 497,
+          "tokens": 6117,
           "summary": "公式版本化演进，不静默改数：",
           "keywords": [
             "校准协议",
@@ -34039,8 +34038,8 @@
         {
           "anchor": "§5.0.1b 样本通道与门槛（WXG-T-1180 开闸批，2026-12-06）",
           "level": 3,
-          "startLine": 496,
-          "endLine": 513,
+          "startLine": 498,
+          "endLine": 515,
           "tokens": 492,
           "summary": "通道：level:cleared payload 增 elapsedMs / taps / actions / time",
           "keywords": [
@@ -34055,8 +34054,8 @@
         {
           "anchor": "§5.0.2 动作数区间与定价溯源（**dev-only**，WXG-T-203 续作 2026-09-23）",
           "level": 3,
-          "startLine": 514,
-          "endLine": 554,
+          "startLine": 516,
+          "endLine": 556,
           "tokens": 839,
           "summary": "为何要落盘：v0.2 把 time = taps × SEC_PER_TAP 算完就扔 taps，导致 time 成为孤",
           "keywords": [
@@ -34071,8 +34070,8 @@
         {
           "anchor": "§5.0.3 关卡数据不做客户端加密（威胁模型登记，WXG-T-203 续作）",
           "level": 3,
-          "startLine": 555,
-          "endLine": 566,
+          "startLine": 557,
+          "endLine": 568,
           "tokens": 331,
           "summary": "结论：客户端加解密不实现，已评估并否推。理由：密钥必须在包内（否则运行期解不开）⇒ unzip 搜密钥",
           "keywords": [
@@ -34087,8 +34086,8 @@
         {
           "anchor": "§5.0.4 星级时间规划表（现池基线 · 体验后迭代）",
           "level": 3,
-          "startLine": 567,
-          "endLine": 643,
+          "startLine": 569,
+          "endLine": 645,
           "tokens": 1932,
           "summary": "定性：本表 = 2026-11-22 24 槽重定价基线（SEC_PER_STEP=3.0 / ACB 序 / 定价档 ",
           "keywords": [
@@ -34102,8 +34101,8 @@
         {
           "anchor": "§5.1 尾盘满槽（GAP-06）交叉校验 —— ⛔ v1.2 整体作废（WXG-T-130 案 A）",
           "level": 3,
-          "startLine": 644,
-          "endLine": 669,
+          "startLine": 646,
+          "endLine": 671,
           "tokens": 1409,
           "summary": "⛔ 作废声明：本节全部前提（定时供料、供料冗余、满槽跳供、死珠棘轮）随供料关停消失——托盘珠唯一来源是玩家取回、必有可周",
           "keywords": [
@@ -34117,8 +34116,8 @@
         {
           "anchor": "§6 布局可视化（图例：`·`=空位　`▓`=锁定 x　`1`–`8`=色板索引对应色；〔**§3.2 v1.55 生效**：图例可扩展到 **`1`–`9`、`A`–`Z` = 索引 1–35**，但 ① 索引 >10 无 demo 色、必须携品牌引用（§1 色板对照注）② **本文历史图例仍只到 8 色，不因本变更追溯重写**〕）",
           "level": 2,
-          "startLine": 670,
-          "endLine": 759,
+          "startLine": 672,
+          "endLine": 761,
           "tokens": 640,
           "summary": "",
           "keywords": [
@@ -34133,8 +34132,8 @@
         {
           "anchor": "§L1 暖心（6×5）",
           "level": 3,
-          "startLine": 672,
-          "endLine": 679,
+          "startLine": 674,
+          "endLine": 681,
           "tokens": 27,
           "summary": "",
           "keywords": [
@@ -34144,8 +34143,8 @@
         {
           "anchor": "§L2 小屋（8×6）",
           "level": 3,
-          "startLine": 680,
-          "endLine": 688,
+          "startLine": 682,
+          "endLine": 690,
           "tokens": 43,
           "summary": "",
           "keywords": [
@@ -34155,8 +34154,8 @@
         {
           "anchor": "§L3 摆尾小鱼（9×6）",
           "level": 3,
-          "startLine": 689,
-          "endLine": 697,
+          "startLine": 691,
+          "endLine": 699,
           "tokens": 41,
           "summary": "",
           "keywords": [
@@ -34166,8 +34165,8 @@
         {
           "anchor": "§L4 结果的树（10×7）",
           "level": 3,
-          "startLine": 698,
-          "endLine": 707,
+          "startLine": 700,
+          "endLine": 709,
           "tokens": 56,
           "summary": "",
           "keywords": [
@@ -34177,8 +34176,8 @@
         {
           "anchor": "§L5 猫脸（11×8）",
           "level": 3,
-          "startLine": 708,
-          "endLine": 718,
+          "startLine": 710,
+          "endLine": 720,
           "tokens": 81,
           "summary": "",
           "keywords": [
@@ -34188,8 +34187,8 @@
         {
           "anchor": "§L6 顺风帆船（12×9）",
           "level": 3,
-          "startLine": 719,
-          "endLine": 730,
+          "startLine": 721,
+          "endLine": 732,
           "tokens": 101,
           "summary": "",
           "keywords": [
@@ -34199,8 +34198,8 @@
         {
           "anchor": "§L7 升空热气球（13×10）",
           "level": 3,
-          "startLine": 731,
-          "endLine": 743,
+          "startLine": 733,
+          "endLine": 745,
           "tokens": 99,
           "summary": "",
           "keywords": [
@@ -34210,8 +34209,8 @@
         {
           "anchor": "§L8 星际火箭（13×12）",
           "level": 3,
-          "startLine": 744,
-          "endLine": 759,
+          "startLine": 746,
+          "endLine": 761,
           "tokens": 124,
           "summary": "",
           "keywords": [
@@ -34221,8 +34220,8 @@
         {
           "anchor": "§7 关卡设计约束（新增关卡必须遵守）",
           "level": 2,
-          "startLine": 760,
-          "endLine": 793,
+          "startLine": 762,
+          "endLine": 795,
           "tokens": 1284,
           "summary": "1. 字符集限定 BEAD_CHARSET=\".x1-9A-Z\"（§3.2 v1.55 生效，旧值 .x1-9A），其余",
           "keywords": [
@@ -34236,8 +34235,8 @@
         {
           "anchor": "§7.1 画布基数（base）与色数定档解耦后的确定规则（WXG-T-1136）",
           "level": 3,
-          "startLine": 771,
-          "endLine": 793,
+          "startLine": 773,
+          "endLine": 795,
           "tokens": 727,
           "summary": "背景：WXG-T-1136 起档位只由色数 C 决定（game/difficulty.ts），旧「按总珠数 N 反选基数",
           "keywords": [
@@ -34252,8 +34251,8 @@
         {
           "anchor": "§8 校验分工",
           "level": 2,
-          "startLine": 794,
-          "endLine": 797,
+          "startLine": 796,
+          "endLine": 799,
           "tokens": 128,
           "summary": "与 breakout 判例一致（breakout levels-spec.md §5.1）：结构校验（字符集/行宽/行数",
           "keywords": [
@@ -34267,8 +34266,8 @@
         {
           "anchor": "§9 冲刺模式（sprint）图案来源",
           "level": 2,
-          "startLine": 798,
-          "endLine": 801,
+          "startLine": 800,
+          "endLine": 803,
           "tokens": 137,
           "summary": "sprint 梯级图案从本文件 8 关图案池循环取用（gdd/score-combo.md §2.3），不另建图案库；梯",
           "keywords": [
@@ -34283,8 +34282,8 @@
         {
           "anchor": "§10 变更记录",
           "level": 2,
-          "startLine": 802,
-          "endLine": 832,
+          "startLine": 804,
+          "endLine": 834,
           "tokens": 9288,
           "summary": "导航注：v1.15 新增的 §11「大关（chapter）配置口径」位于本变更表之后（节号顺接、既有节号不重排）。",
           "keywords": [
@@ -34296,8 +34295,8 @@
         {
           "anchor": "§11 大关（chapter）配置口径（**v1.15 新增** · 任务号 **WXG-T-335-D**）",
           "level": 2,
-          "startLine": 833,
-          "endLine": 1009,
+          "startLine": 835,
+          "endLine": 1011,
           "tokens": 7034,
           "summary": "裁定记录（2026-10-21，WXG-T-336 落码批）：本节未决 ①②③ 按子单推荐全采纳——① 页头章名落顶部空",
           "keywords": [
@@ -34312,8 +34311,8 @@
         {
           "anchor": "§11.1 玩家可见名的显示矩阵",
           "level": 3,
-          "startLine": 843,
-          "endLine": 862,
+          "startLine": 845,
+          "endLine": 864,
           "tokens": 1055,
           "summary": "名实核对（K-046）：全仓「木牌」只有一处 = 主菜单走马灯橱窗内的名称牌（ui_showcase_plate，绘制 ",
           "keywords": [
@@ -34325,8 +34324,8 @@
         {
           "anchor": "§11.2 chapter 文件里「该进 / 不该进」的策划字段",
           "level": 3,
-          "startLine": 863,
-          "endLine": 905,
+          "startLine": 865,
+          "endLine": 907,
           "tokens": 1741,
           "summary": "唯一判据：一个字段该进 chapter，当且仅当它描述「这组关作为一个内容单位」的语义，且换投放批次 / 换 pack ",
           "keywords": [
@@ -34341,8 +34340,8 @@
         {
           "anchor": "§11.3 空大关「敬请期待」页的语义边界",
           "level": 3,
-          "startLine": 906,
-          "endLine": 930,
+          "startLine": 908,
+          "endLine": 932,
           "tokens": 653,
           "summary": "它是什么：走马灯最后一页，表达「还有大关没投放」。页数恒 = ARC_OPEN_MAX + 1（ui/main-menu",
           "keywords": [
@@ -34357,8 +34356,8 @@
         {
           "anchor": "§11.4 TODO-1 解口径（选关页页头大关名）",
           "level": 3,
-          "startLine": 931,
-          "endLine": 953,
+          "startLine": 933,
+          "endLine": 955,
           "tokens": 941,
           "summary": "结论：显示。数据源 = 当前页大关的 chapter.title（与橱窗木牌同一份内容），由 shell 塞进 View",
           "keywords": [
@@ -34373,8 +34372,8 @@
         {
           "anchor": "§11.5 向后兼容：单关还允许自带展示名吗？",
           "level": 3,
-          "startLine": 954,
-          "endLine": 977,
+          "startLine": 956,
+          "endLine": 979,
           "tokens": 699,
           "summary": "结论：不允许。 玩家可见名的唯一来源 = 所属 chapter 的 title；单关 JSON ⛔ 再写 title（生",
           "keywords": [
@@ -34389,8 +34388,8 @@
         {
           "anchor": "§11.6 验收口径（QA 用 · 6 条，每条可直转用例）",
           "level": 3,
-          "startLine": 978,
-          "endLine": 990,
+          "startLine": 980,
+          "endLine": 992,
           "tokens": 470,
           "summary": "A1 全量扫关卡真源 design/levels/singles/ 与 plates/ 的 \"title\" 0 命中（章",
           "keywords": [
@@ -34405,8 +34404,8 @@
         {
           "anchor": "§11.7 扩池的存档代价：关表变长 = 老档星级全清（v1.21 实测，非推论；**v1.22 起改为前缀搬运，见本节末**）",
           "level": 3,
-          "startLine": 991,
-          "endLine": 1009,
+          "startLine": 993,
+          "endLine": 1011,
           "tokens": 761,
           "summary": "事实链（本批由单测 R4/R5 意外抓出，非设计意图）：manifest.entries 9 → 10 ⇒ DEMO_L",
           "keywords": [
@@ -39398,17 +39397,17 @@
     },
     {
       "path": "games/beads/design/proposals/sec3-5-level-time-cap-draft.md",
-      "tokens": 1980,
-      "lines": 67,
-      "sha256": "dae5dec740bab15b3b52f4ff42542548153a1ed1cb1b5bbdac13e826691e5884",
+      "tokens": 2129,
+      "lines": 68,
+      "sha256": "5832c44e3febd2440cd118dc8d0da2c7e6dfe2ef0034c99156b7f40494837e8d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§3 变更单（草案）：`LEVEL_TIME_MAX` 分档候选顶 —— 普通 600s / BOSS 1200s",
           "level": 1,
           "startLine": 1,
-          "endLine": 68,
-          "tokens": 1953,
+          "endLine": 69,
+          "tokens": 2102,
           "summary": "文档性质 §3 变更单草案（设计轨，只提案不落值）。本批（WXG-T-1180 开闸批）⛔ 不改 systems-ind",
           "keywords": [
             "LEVEL_TIME_MAX",
@@ -39422,9 +39421,9 @@
         {
           "anchor": "§1 变更内容（定案批执行，本批零改动）",
           "level": 2,
-          "startLine": 14,
-          "endLine": 22,
-          "tokens": 279,
+          "startLine": 15,
+          "endLine": 23,
+          "tokens": 324,
           "summary": "LEVEL_TIME_MAX_NORMAL —（无此常量，单值 2500 通吃） 600 s 普通关（非章末位）1★ 时",
           "keywords": [
             "§1",
@@ -39437,8 +39436,8 @@
         {
           "anchor": "§2 候选值推导（可重算）",
           "level": 2,
-          "startLine": 23,
-          "endLine": 30,
+          "startLine": 24,
+          "endLine": 31,
           "tokens": 363,
           "summary": "1. 现库分布（规划期扫描 207 关，spec §1）：普通 184 关 max 569s（p95 415）；BOSS",
           "keywords": [
@@ -39453,8 +39452,8 @@
         {
           "anchor": "§3 定案条件（样本门槛，缺一不得落值）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 41,
+          "startLine": 32,
+          "endLine": 42,
           "tokens": 350,
           "summary": "真机外部首通样本 每难度档有效首通 n ≥ 8 且跨 ≥3 名玩家 ⇒ 直取分档 t_act ÷ pricing.tap",
           "keywords": [
@@ -39469,9 +39468,9 @@
         {
           "anchor": "§4 下游影响清单（定案批施工面，本批零改动）",
           "level": 2,
-          "startLine": 42,
-          "endLine": 56,
-          "tokens": 293,
+          "startLine": 43,
+          "endLine": 57,
+          "tokens": 301,
           "summary": "level-import.ts clamp ×2 需 tier/BOSS 感知入参；measuredLevelTime ",
           "keywords": [
             "§4",
@@ -39485,8 +39484,8 @@
         {
           "anchor": "§5 存档兼容登记",
           "level": 2,
-          "startLine": 57,
-          "endLine": 61,
+          "startLine": 58,
+          "endLine": 62,
           "tokens": 132,
           "summary": "time 变更不影响 v5 存档 starsByUid（判例 K-151）：星级在通关时已固化入档，历史成绩不回溯重算；",
           "keywords": [
@@ -39499,8 +39498,8 @@
         {
           "anchor": "§6 定案后动作序（供定案批照抄）",
           "level": 2,
-          "startLine": 62,
-          "endLine": 68,
+          "startLine": 63,
+          "endLine": 69,
           "tokens": 146,
           "summary": "1. 真机样本回填 timing-samples.jsonl → 重跑分析器出新基线报告（§3 门槛全过才继续）；",
           "keywords": [
@@ -129231,17 +129230,17 @@
     },
     {
       "path": "production/specs/beads-lv04-cap-and-sec3-align/checklist.md",
-      "tokens": 876,
-      "lines": 34,
-      "sha256": "9b5e2950d5521bbdd4d13c2ede7d424f12dbda68d6881f4d482854cd82470e94",
+      "tokens": 1661,
+      "lines": 44,
+      "sha256": "e67e54870fe3d589114308fbc00539869f120ecf87e6a6b62de70078fe97d4cf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 846,
+          "endLine": 45,
+          "tokens": 1630,
           "summary": "关联：production/specs/beads-lv04-cap-and-sec3-align/spec.md ｜ ",
           "keywords": [
             "LEVEL_TIME_MAX",
@@ -129257,8 +129256,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 196,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 WXG-T-1180 采集链路与",
+          "tokens": 260,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 WXG-T-1180 采集链路与",
           "keywords": [
             "§4",
             "spec",
@@ -129271,8 +129270,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 16,
-          "tokens": 113,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，且未在 games/beads/src/ 新",
+          "tokens": 154,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，且未在 games/beads/src/ 新",
           "keywords": [
             "scene",
             "prefab",
@@ -129287,8 +129286,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 222,
-          "summary": "[ ] games/beads/tests/lv04-cap-and-frozen-align.test.ts 与 to",
+          "tokens": 357,
+          "summary": "[x] games/beads/tests/lv04-cap-and-frozen-align.test.ts（11 例",
           "keywords": [
             "games",
             "beads",
@@ -129303,31 +129302,47 @@
           "level": 2,
           "startLine": 26,
           "endLine": 29,
-          "tokens": 77,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "tokens": 101,
+          "summary": "[x] 已执行 pnpm run framework:sync（写入 2 = gameplay.ts/replay.ts",
           "keywords": [
             "pnpm",
             "run",
             "framework",
             "sync",
-            "视觉",
-            "金样本"
+            "gameplay",
+            "replay"
           ]
         },
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 30,
-          "endLine": 35,
-          "tokens": 145,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "endLine": 37,
+          "tokens": 174,
+          "summary": "<!-- 执行端注（2026-12-06）：本节按 SOP Step 4.3 留待盲审通过后回填。 -->",
           "keywords": [
             "PASS",
-            "production",
-            "TASKS",
-            "DETAIL",
-            "WXG",
-            "收尾闭环"
+            "SOP",
+            "Step",
+            "收尾闭环",
+            "盲审",
+            "后执行"
+          ]
+        },
+        {
+          "anchor": "§6 执行端读数（2026-12-06，施工会话 = Trae）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 45,
+          "tokens": 474,
+          "summary": "Base Commit：96462bdc（spec 头部）⇒ 施工面 = Base..HEAD + 本批工作树。",
+          "keywords": [
+            "Trae",
+            "Base",
+            "Commit",
+            "bdc",
+            "spec",
+            "HEAD"
           ]
         }
       ]
@@ -129552,16 +129567,16 @@
     },
     {
       "path": "production/specs/beads-lv04-cap-and-sec3-align/tasks.md",
-      "tokens": 2156,
-      "lines": 76,
-      "sha256": "17ba09cc19f5f438a294131f6cad44f192755d6568d8100623542e8b5ad51713",
+      "tokens": 2157,
+      "lines": 77,
+      "sha256": "4a8df3a73fd831272e3411ee231a4ea90c9145b96cb800b70d39e8149d8c8281",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
           "level": 1,
           "startLine": 1,
-          "endLine": 77,
+          "endLine": 78,
           "tokens": 2127,
           "summary": "关联 Spec：production/specs/beads-lv04-cap-and-sec3-align/spec.",
           "keywords": [
@@ -129593,9 +129608,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 63,
+          "endLine": 64,
           "tokens": 1589,
-          "summary": "[ ] Task 1: §3 冻结常量变更单与下游文档三方对齐（K-190）",
+          "summary": "[x] Task 1: §3 冻结常量变更单与下游文档三方对齐（K-190）",
           "keywords": [
             "§3",
             "Tasks",
@@ -129605,8 +129620,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 64,
-          "endLine": 68,
+          "startLine": 65,
+          "endLine": 69,
           "tokens": 16,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -129618,8 +129633,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 69,
-          "endLine": 77,
+          "startLine": 70,
+          "endLine": 78,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

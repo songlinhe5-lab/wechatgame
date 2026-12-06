@@ -376,6 +376,7 @@ describe('E5 · 时间按 k 定价（levelTimeFor 函数，§3.5 v1.23 clamp(k �
     expect(levelTimeFor(8)).toBe(360);
     expect(levelTimeFor(9)).toBe(405);
     // **v1.47**：顶值 420 → 2500 ⇒ k=10（450s）不再触顶；封顶改由 k=60（2700s）验。
+    // **v2.13**（WXG-T-1184）：顶值收敛 1200 ⇒ k=60/k=999 仍钳顶（断言引 `LEVEL_TIME_MAX` 符号自动跟随）。
     expect(levelTimeFor(10)).toBe(450);
     expect(levelTimeFor(60)).toBe(LEVEL_TIME_MAX); // 2700 → 钳到上限
     expect(levelTimeFor(999)).toBe(LEVEL_TIME_MAX);
@@ -386,7 +387,7 @@ describe('E5 · 时间按 k 定价（levelTimeFor 函数，§3.5 v1.23 clamp(k �
     expect(levelTimeFor(0)).toBeGreaterThan(0);
   });
 
-  it('出货关 time 均落在合法区间 [120,420]', () => {
+  it('出货关 time 均落在合法区间 [LEVEL_TIME_MIN, LEVEL_TIME_MAX]（现 [30, 1200]，§3.5 v2.13）', () => {
     for (const level of LEVELS) {
       expect(level.time, `L${level.id} time`).toBeGreaterThanOrEqual(LEVEL_TIME_MIN);
       expect(level.time, `L${level.id} time`).toBeLessThanOrEqual(LEVEL_TIME_MAX);
