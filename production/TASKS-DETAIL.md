@@ -15290,7 +15290,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **T3 文档三注**：audio-events §1/§2（双层包络实测注）；bgm-main-composition §2.1+§4 汇总（设备轴注，引 r12 先例）；audio-spec §1 曲线/§3 防糊/§4.3 配方行（A4 结论留 `[TODO·A4听检]`）。`check:links` 绿。
 - **T4 验证**：cadence 15 绿；beads 全量 2291 绿（7 skip 存量）；`verify` PASS 26/FAIL 0/SKIP 0（ui-golden 零漂移 = 不触渲染自证）。G3 顺检：`sfx_reject` 基频 150Hz 低于辐射下限但分音 360/735Hz+296Hz 在上方 ⇒ 可闻偏薄，只登记不改。**变异自证**：M1 塞旧 base64 → **绿**（守卫无内容交叉核验 = 缺口登记）；M2 基频 180 → 逐 bin 红（总量阈值漏检 ⇒ A2 须逐 bin）；M3 动 `AUDIO_URGENT_BEAT_PERIOD` → audio-dispatch 2 例红 ✓，跑完全还原。
 - **A4 真机听检（2026-12-06 用户扫码）**：**PASS**——「心跳可感知」「与落座音可区分」；已回写 spec §6-A4 / audio-spec 两注 / §G.7 记录。
-- **用户追记（完工后新话题）**：提出「倒计时结束瞬间可否加提示音与心跳区分」⇒ 现状 = audio-events §5 曾否决「失败悲情音」（支柱 1 + D7 无惩罚），但「中性边界音」≠ 悲情音，属新设计候选。**已拍板（2026-12-06 用户，AskUserQuestion）= 新 clip `sfx_timeup`**（中性「时间到」双音，主能量 ≥250Hz 保小喇叭可闻；事件表 +1 行 + 配方 + 预算 ~+2–3KB）⇒ 另单执行（领号 WXG-T-1184 起）。
+- **用户追记（完工后新话题）**：提出「倒计时结束瞬间可否加提示音与心跳区分」⇒ 现状 = audio-events §5 曾否决「失败悲情音」（支柱 1 + D7 无惩罚），但「中性边界音」≠ 悲情音，属新设计候选。**已拍板（2026-12-06 用户，AskUserQuestion）= 新 clip `sfx_timeup`**（中性「时间到」双音，主能量 ≥250Hz 保小喇叭可闻；事件表 +1 行 + 配方 + 预算 ~+2–3KB）⇒ 另单执行（原预留领号 WXG-T-1184，开工扫号时已被 Neon 并发会话先行领走（LV-04 硬顶批），K-046 撞号改领 **WXG-T-1185**）。
 
 ## WXG-T-1182
 
@@ -15344,3 +15344,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **Out of Scope**：普通关 `600s` 分档顶接口改造、207 关 JSON 批量重标定（均留真机样本达 `sec3-5-level-time-cap-draft.md §3` 门槛后的定案批）、`WXG-T-1180` 已落地采集链路、金样重抓。
 
 **产出**：`production/specs/beads-lv04-cap-and-sec3-align/{spec,tasks,checklist}.md`；Base Commit `96462bdc`（`origin/develop` 锚）。教训引用：K-161 / K-165 / K-188 / K-190 / K-192 / K-223。
+
+---
+
+## WXG-T-1185
+
+**名称**：结束边界音新 clip `sfx_timeup`（中性「时间到」·主能量 ≥250Hz）
+
+**状态**：🔄 规划中（2026-12-06，Trae·规划+执行轨）
+
+**立项缘由（用户 2026-12-06 拍板，见 WXG-T-1183 追记）**：倒计时归零瞬间只有心跳延续、无独立结束信号 ⇒ 新增中性「时间到」双音 clip `sfx_timeup`：主能量 ≥250Hz（K-250 小喇叭辐射下限 ~180–250Hz）、与心跳/落座/拒绝语义可区分；**中性边界音**而非否定音（audio-events §5 否决的是「失败悲情音」= 支柱 1「反馈即时但不激烈」+ D7 无惩罚，本单须在与该行对账时写明语义分界，K-059 甲乙丙带锚）。
+
+**撞号披露（K-046）**：1183 追记原预留 1184，开工全仓扫号时 1184 已被 Neon 会话领走（`beads-lv04-cap-and-sec3-align`，`7d3cf6dc`/`810e724c`/`222e65b9`）⇒ 改领 1185，1183 追记文字已同步订正。
+
+**预算与管线**：现 SFX 总量 112.7/120KB，新 clip 预算 ~+2–3KB；生成走 `gen-sfx.mjs`（SFX_TABLE+RECIPES 加行，lame 96kbps，确定性 FNV-1a+Mulberry32，L4）；资产表整表再生成（其余 21 条字节零变化自证）+ `framework:sync`；派发链 `effects-dispatch.ts` 新边沿（timer 归零 → 失败面板时序现读）；判据 = Goertzel 逐 bin（1183 M2 教训）+ 真机扫码听检人工门（K-251）。
+
+**产出**：`production/specs/beads-timeup-sfx/{spec,tasks,checklist}.md`（编制中）；Base Commit `222e65b9`。

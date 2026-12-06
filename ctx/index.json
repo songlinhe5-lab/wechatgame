@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "a0c374e5ffeb775b9c3b971634bfbe16825305b601ed4f351b5dfc5375bf667b",
+      "sha256": "4462b3c4b09b8b4f1156a8c0813f6274cea70f07c7dcfc1ab8d8cefbd5acd9ed",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 515704 15346 normal",
+          "summary": "1 production/TASKS-DETAIL.md 516195 15362 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "786e2e3604320bfaa3141cf9d7574d680d6789aee6e189ce64e9d716043004e8",
+      "sha256": "da87399c5f1d39bbde323aeef667e83234c429a28d57b330c5108e238d0430c3",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 484 行 / 150285 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 485 行 / 150509 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+485 · §待排（backlog，无号，立项时领取…=455+31",
+          "summary": "§WXG 任务台账（SSOT）=1+486 · §待排（backlog，无号，立项时领取…=456+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15346 行 / 515704 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15362 行 / 516195 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15347 · §WXG-T-1173=15104+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15363 · §WXG-T-1174=15124+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81349,17 +81349,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 515704,
-      "lines": 15346,
-      "sha256": "8902abb0393aa35565f2c9ceb00f2f8b31a06160744cf36fe3ed32403d582956",
+      "tokens": 516195,
+      "lines": 15362,
+      "sha256": "709112ceb5634ade8b7fc4b99a457cb0e66b7be7d8c1280196c874e885554063",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15347,
-          "tokens": 515687,
+          "endLine": 15363,
+          "tokens": 516178,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101069,7 +101069,7 @@
           "level": 2,
           "startLine": 15273,
           "endLine": 15294,
-          "tokens": 1179,
+          "tokens": 1215,
           "summary": "名称：告急通道混音修复批（心跳真机可感知 + 让位线设备轴重定）",
           "keywords": [
             "WXG"
@@ -101093,8 +101093,8 @@
           "anchor": "§WXG-T-1184",
           "level": 2,
           "startLine": 15336,
-          "endLine": 15347,
-          "tokens": 596,
+          "endLine": 15349,
+          "tokens": 598,
           "summary": "TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包） · 负责：主理人(Neon)·规划轨 ",
           "keywords": [
             "§3",
@@ -101102,22 +101102,35 @@
             "TODO",
             "Neon"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1185",
+          "level": 2,
+          "startLine": 15350,
+          "endLine": 15363,
+          "tokens": 451,
+          "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
+          "keywords": [
+            "WXG",
+            "clip",
+            "sfx_timeup"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150285,
-      "lines": 484,
-      "sha256": "c6a2f3556035c1869301880549b6337f2485d70d457f4b067f7f46b8d8f4f3e9",
+      "tokens": 150509,
+      "lines": 485,
+      "sha256": "47d60cb996edda72d64b8f4feb26eee253054d10a40f3c3905b2fe41732048e2",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 485,
-          "tokens": 150276,
+          "endLine": 486,
+          "tokens": 150500,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101130,8 +101143,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 455,
-          "endLine": 485,
+          "startLine": 456,
+          "endLine": 486,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
