@@ -34,11 +34,11 @@ function closeButton(builder: RenderModelBuilder, data: MetaViewData, palette: B
     isPressed(data, card ? 'close-gallery-card' : 'close-gallery'));
 }
 
-function backButton(builder: RenderModelBuilder, data: MetaViewData, shift: number, card: boolean): void {
+/** 总览页单钮「返回」（[WXG-T-1187] 纪念卡改双钮后不再复用本函数）。 */
+function backButton(builder: RenderModelBuilder, data: MetaViewData, shift: number): void {
   const b = GALLERY_GEO.back;
-  const pressed = isPressed(data, card ? 'close-gallery-card' : 'close-gallery');
   drawWoodActionButton(builder, b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h,
-    '返回', UI_FONT.panelButton, 'cancel', false, pressed, data.reduceMotion);
+    '返回', UI_FONT.panelButton, 'cancel', false, isPressed(data, 'close-gallery'), data.reduceMotion);
 }
 
 function title(builder: RenderModelBuilder, palette: BeadsPalette, plateY: number, text: string): void {
@@ -103,7 +103,7 @@ export function drawGalleryPage(
       });
     }
   }
-  backButton(builder, data, shift, false);
+  backButton(builder, data, shift);
   closeButton(builder, data, palette, shift, false);
 }
 
@@ -172,7 +172,18 @@ export function drawGalleryCardPage(
     builder.text(380, DESIGN_H - 720 + shift, data.galleryLockedHint, {
       fill: palette.danger, font: UI_FONT.cell, align: 'center', baseline: 'middle',
     });
+  } else if (data.galleryShareHint) {
+    // [WXG-T-1187] 分享海报状态提示：同 yDown 720 槽位（与锁提示互斥），木色正文非红。
+    builder.text(380, DESIGN_H - 720 + shift, data.galleryShareHint, {
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.cell, align: 'center', baseline: 'middle',
+    });
   }
-  backButton(builder, data, shift, true);
+  // [WXG-T-1187] 纪念卡底部对称双钮（几何同源 GALLERY_GEO.cardBack / cardShare）。
+  const back = GALLERY_GEO.cardBack;
+  drawWoodActionButton(builder, back.x, DESIGN_H - back.yDown - back.h + shift, back.w, back.h,
+    '返回', UI_FONT.panelButton, 'cancel', false, isPressed(data, 'close-gallery-card'), data.reduceMotion);
+  const share = GALLERY_GEO.cardShare;
+  drawWoodActionButton(builder, share.x, DESIGN_H - share.yDown - share.h + shift, share.w, share.h,
+    '分享海报', UI_FONT.panelButton, 'confirm', false, isPressed(data, 'gallery-share-poster'), data.reduceMotion);
   closeButton(builder, data, palette, shift, true);
 }

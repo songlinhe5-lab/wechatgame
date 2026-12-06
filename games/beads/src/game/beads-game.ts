@@ -564,6 +564,8 @@ export class BeadsGame {
   private _uiTick = 0;
   /** 暂停面板「回主菜单」回调（options.onMenuRequest；无 shell 时 undefined）。 */
   private readonly _onMenuRequest?: () => void;
+  /** [WXG-T-1187] 通关页「炫耀」回调（options.onShareRequest；无 shell 时 undefined ⇒ 走 fireShare）。 */
+  private readonly _onShareRequest?: () => void;
   /** 新局开局体力闸门（options.canStartRun；无 shell 时 undefined ⇒ 不设门）。 */
   private readonly _canStartRun?: () => boolean;
   /** 广告加心发奖回调（options.onStaminaRefill；无 shell 时 undefined）。 */
@@ -672,6 +674,7 @@ export class BeadsGame {
     this._levels = options.levels ?? LEVELS;
     this._noBootAssembly = options.noBootAssembly ?? false;
     this._onMenuRequest = options.onMenuRequest;
+    this._onShareRequest = options.onShareRequest;
     this._canStartRun = options.canStartRun;
     this._onStaminaRefill = options.onStaminaRefill;
     this._canWatchStaminaAd = options.canWatchStaminaAd;
@@ -2506,6 +2509,11 @@ export class BeadsGame {
    * 宿主无分享能力（Node/harness）静默 noop、分享抛错吞掉、卡片内容注释均随迁移住该模块。
    */
   private _share(): void {
+    // [WXG-T-1187] 壳层注入 ⇒ 动态海报管线；缺省仍走静态 `fireShare`（独立单测 100% 兼容）。
+    if (this._onShareRequest) {
+      this._onShareRequest();
+      return;
+    }
     if (!this._services) return;
     fireShare(this._services);
   }

@@ -397,8 +397,11 @@ function galleryCardLayout(): MetaLayout {
                 DESIGN_H - g.cardStyles.yDown - g.cardStyles.h + shift,
                 g.cardStyles.w, g.cardStyles.h) });
     }
-    buttons.push({ id: 'close-gallery-card', box: box(g.back.x,
-        DESIGN_H - g.back.yDown - g.back.h + shift, g.back.w, g.back.h) });
+    // [WXG-T-1187] 底部对称双钮：左「返回」右「分享海报」（几何单源 GALLERY_GEO，热区与绘制同源）。
+    buttons.push({ id: 'close-gallery-card', box: box(g.cardBack.x,
+        DESIGN_H - g.cardBack.yDown - g.cardBack.h + shift, g.cardBack.w, g.cardBack.h) });
+    buttons.push({ id: 'gallery-share-poster', box: box(g.cardShare.x,
+        DESIGN_H - g.cardShare.yDown - g.cardShare.h + shift, g.cardShare.w, g.cardShare.h) });
     const close = g.close;
     buttons.push({ id: 'close-gallery-card', box: box(close.cx - TOUCH_MIN / 2,
         DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });

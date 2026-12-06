@@ -63,7 +63,7 @@ import {
 import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs.js';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
-import { requestRewardedAd } from './beads-game/effects-dispatch.js';
+import { requestRewardedAd, fireShare } from './beads-game/effects-dispatch.js';
 import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../systems/arc-ticket.js';
 import {
     arcBossLevel,
@@ -115,6 +115,14 @@ import {
     shrinkBeadBakeCache,
 } from '../ui/meta-binding.js';
 import { ReplayRecorder } from '../replay/recorder.js';
+// [WXG-T-1187] 海报导出管线（L6：`game/ → ui/ → view/` 单向；view 只取类型）。
+import {
+    exportPosterImage,
+    sharePoster,
+    type OffscreenCanvasFactory,
+    type PosterExportResult,
+} from '../ui/poster-export.js';
+import type { PosterCardModel } from '../view/poster-view.js';
 import type { ReplayRecording } from '../replay/recorder.js';
 import { precomputeBotDemo } from '../replay/demo.js';
 import { BotDriver } from '../bot/driver.js';
@@ -200,6 +208,10 @@ export interface BeadsShellOptions {
     readonly initialScreen?: ShellScreen;
     /** 在线导入（beads-studio）；仅调试 / 开发期传。 */
     readonly studio?: StudioImportOptions;
+    /** [WXG-T-1187] 离屏画布工厂（宿主注入；缺省 ⇒ 海报导出恒走静态兜底轨）。 */
+    readonly createOffscreenCanvas?: OffscreenCanvasFactory;
+    /** [WXG-T-1187] 海报导出结果回调（harness 下载 / 日志；壳层不解释载荷）。 */
+    readonly onPosterExported?: (result: PosterExportResult) => void;
 }
 
 export class BeadsShell implements Game {
@@ -248,6 +260,9 @@ export class BeadsShell implements Game {
     private _pageFxDir: -1 | 0 | 1 = 0;
     private _pageFxT = 0;
     private readonly _studio?: StudioImportOptions;
+    /** [WXG-T-1187] 海报离屏画布工厂与导出回调（宿主注入；缺省 = 兜底轨 / 无回调）。 */
+    private readonly _createOffscreenCanvas?: OffscreenCanvasFactory;
+    private readonly _onPosterExported?: (result: PosterExportResult) => void;
     /** 拉取在途门标（防连点重复导入）。 */
     private _studioBusy = false;
     /** `[WXG-T-1129 / E4]` 惰性性能与拖动卡顿探针（仅 `debugInfo` 开启时实例化，release 零开销）。 */
@@ -429,6 +444,7 @@ export class BeadsShell implements Game {
         galleryPreviewStyle: FACET4_STYLE_ID,
         galleryOwnedStyles: [] as readonly boolean[],
         galleryLockedHint: '',
+        galleryShareHint: '',
     };
     /** [WXG-T-1186] 展厅本地展示态与预分配缓冲（绝不写回游戏设置）。 */
     private _galleryArc = 0;
@@ -481,6 +497,8 @@ export class BeadsShell implements Game {
         this._saveKey = options.play?.saveKey;
         this._metaKey = options.metaKey;
         this._studio = options.studio;
+        this._createOffscreenCanvas = options.createOffscreenCanvas;
+        this._onPosterExported = options.onPosterExported;
         this._wallBaseLevels = options.play?.levels ?? LEVELS;
         // `[WXG-T-363]` 拥有态单源（惰性读 `this.meta`，`init()` 前 / 无 meta 的宿主 ⇒ 不设门）：
         // 卡面标签与穿/循两道门读**同一条腿** ⇒ ⛔ 出现「显示解锁价、点击却白穿」的不一致。
@@ -503,6 +521,8 @@ export class BeadsShell implements Game {
             onReplayRequest: () => this._enterReplay('own-last'),
             // 暂停面板「回主菜单」次钮 → 切到菜单（真机反馈裁定：弃本局棋盘——下次「开始游戏」= 全新开当前关）。
             onMenuRequest: () => this.showMenu(),
+            // [WXG-T-1187] 通关页「炫耀」→ 动态海报导出管线（越界回退 fireShare 在壳内裁决）。
+            onShareRequest: () => this._shareFinishPoster(),
             // 新局开局体力闸门（§3.14）：retry/restart 前扣 1 心；0 心返回 false（play 转广告加心位）。
             canStartRun: () =>
                 this._debugInfiniteStamina
@@ -1248,6 +1268,9 @@ export class BeadsShell implements Game {
             case 'gallery-select-style':
                 this._selectGalleryStyle(btn.slot ?? -1);
                 return true;
+            // [WXG-T-1187] 纪念卡「分享海报」：动态海报导出 + 分享派发（零玩法副作用）。
+            case 'gallery-share-poster':
+                return this._shareGalleryPoster();
             case 'close-gallery-card':
             case 'dismiss-gallery-card':
                 this._closeGalleryCard();
@@ -1434,6 +1457,7 @@ export class BeadsShell implements Game {
         this._galleryPreviewStyle = this.play.beadStyle;
         this._syncGalleryOwnership();
         this._viewData.galleryLockedHint = '';
+        this._viewData.galleryShareHint = '';
         this._refreshGallery();
         this._phase.openModal('gallery');
         this._emitOverlay(true);
@@ -1529,6 +1553,7 @@ export class BeadsShell implements Game {
         v.galleryCardFirstClear = this.play.firstClearForLevel(index);
         v.galleryPreviewStyle = this._galleryPreviewStyle;
         v.galleryLockedHint = '';
+        v.galleryShareHint = '';
         this._phase.openModal('gallery-card');
         this._emitOverlay(true);
         return true;
@@ -1541,11 +1566,13 @@ export class BeadsShell implements Game {
         const has = v.galleryOwnedStyles[slot] === true;
         if (!has) {
             v.galleryLockedHint = `「${beadStyleLabel(styleId)}」需在装扮馆解锁`;
+            v.galleryShareHint = '';
             return;
         }
         this._galleryPreviewStyle = styleId;
         v.galleryPreviewStyle = styleId;
         v.galleryLockedHint = '';
+        v.galleryShareHint = '';
     }
 
     private _closeGalleryCard(): void {
@@ -1553,6 +1580,7 @@ export class BeadsShell implements Game {
         this._viewData.galleryCardLevel = undefined;
         this._viewData.galleryCardFirstClear = undefined;
         this._viewData.galleryLockedHint = '';
+        this._viewData.galleryShareHint = '';
         this._phase.close();
         this._emitOverlay(false);
     }
@@ -1560,6 +1588,62 @@ export class BeadsShell implements Game {
     private _closeGallery(): void {
         this._phase.close();
         this._emitOverlay(false);
+    }
+
+    /**
+     * [WXG-T-1187] 海报数据切片（纪念卡 / 通关页共用）：星账 / 品质 / 首通读 `play` 同一腿，
+     * 难度三读数走 `difficultyOf`（与纪念卡打开时同源）；材质由调用侧传入（所见即所得）。
+     */
+    private _posterModel(level: BeadsLevelRaw, index: number, chapterTitle: string, beadStyle: string): PosterCardModel {
+        const diff = difficultyOf(level);
+        return {
+            level,
+            levelSeq: index + 1,
+            chapterTitle,
+            beadStyle,
+            beadSize: this.play.beadSize,
+            stars: this.play.starsByLevelRaw[index] ?? 0,
+            bestSettle: this.play.settleBestForLevel(index),
+            firstClear: this.play.firstClearForLevel(index),
+            colorCount: diff.c,
+            beadCount: diff.n,
+            tierLabel: diff.label,
+        };
+    }
+
+    /** 纪念卡「分享海报」：当前局部预览材质 → 导出 → 派发 → 非侵入提示（零玩法副作用）。 */
+    private _shareGalleryPoster(): boolean {
+        const v = this._viewData;
+        const level = v.galleryCardLevel;
+        const index = v.galleryCardLevelIndex;
+        if (level === undefined || index < 0) return false;
+        const model = this._posterModel(level, index, v.galleryCardChapterTitle ?? '', this._galleryPreviewStyle);
+        const result = exportPosterImage(model, this.palette, this._createOffscreenCanvas);
+        sharePoster(this._services, result);
+        this._onPosterExported?.(result);
+        v.galleryLockedHint = '';
+        v.galleryShareHint = result.kind === 'wx-temp'
+            ? '海报已生成，正在分享'
+            : result.kind === 'data-url'
+              ? '已导出海报 PNG'
+              : '已发起分享';
+        return true;
+    }
+
+    /** 通关页「炫耀」：正式穿戴材质走同一海报管线；越界 / 无服务回退静态 `fireShare`。 */
+    private _shareFinishPoster(): void {
+        const index = this.play.levelIndex;
+        const level = this._wallBaseLevels[index];
+        if (level === undefined || this._services === undefined) {
+            if (this._services) fireShare(this._services);
+            return;
+        }
+        const arc = arcIndexOfLevel(index);
+        const chapterTitle = arc >= 0 ? ARCS[arc]?.title ?? '' : '';
+        const model = this._posterModel(level, index, chapterTitle, this.play.beadStyle);
+        const result = exportPosterImage(model, this.palette, this._createOffscreenCanvas);
+        sharePoster(this._services, result);
+        this._onPosterExported?.(result);
     }
 
     /** `[WXG-T-601]` 清关卡详情态（back / start-detail 后调用；`-1` = 未开）。 */

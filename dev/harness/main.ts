@@ -103,6 +103,20 @@ const game = isBeads
     initialScreen: harnessParams.get('meta') === 'menu' ? 'menu' : 'play',
     // ?studio=http://localhost:8787 ⇒ 主菜单设置页出「导入」钮（WXG-T-179 beads-studio 在线导入）。
     ...(harnessParams.get('studio') ? { studio: { baseUrl: harnessParams.get('studio')! } } : {}),
+    // [WXG-T-1187] 海报离屏导出：浏览器画布工厂（smoke DOM stub 无 createElement ⇒ null 走兜底轨）。
+    createOffscreenCanvas: (_w, _h) => (typeof document?.createElement === 'function' ? document.createElement('canvas') : null),
+    onPosterExported: (result) => {
+      try {
+        if (result.kind !== 'data-url' || typeof document?.createElement !== 'function') return;
+        const a = document.createElement('a');
+        a.href = result.imageUrl;
+        a.download = 'beads-poster.png';
+        a.click();
+        console.log('[beads] poster exported:', result.title);
+      } catch {
+        /* smoke stub / 下载失败静默 */
+      }
+    },
   })
   : createBreakoutGame();
 /** Narrowed aliases — every use site is guarded by `isBeads`. */

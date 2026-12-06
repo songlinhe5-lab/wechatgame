@@ -307,6 +307,8 @@ export interface MetaViewData {
     readonly galleryPreviewStyle?: string;
     readonly galleryOwnedStyles?: readonly boolean[];
     readonly galleryLockedHint?: string;
+    /** [WXG-T-1187] 分享海报后的非侵入状态提示（与 `galleryLockedHint` 互斥渲染）。 */
+    readonly galleryShareHint?: string;
 }
 
 /**
@@ -342,6 +344,8 @@ export type MetaAction =
     | 'close-gallery'
     | 'dismiss-gallery'
     | 'gallery-select-style'
+    // [WXG-T-1187] 纪念卡「分享海报」确认钮（动态海报导出 + 微信分享，壳层消费）。
+    | 'gallery-share-poster'
     | 'close-gallery-card'
     | 'dismiss-gallery-card'
     | 'open-signin'

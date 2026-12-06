@@ -41,6 +41,7 @@ import {
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_URGENT_BEAT,
   TIMER_URGENT_T,
+  SHARE_IMAGE_REL,
 } from '../../config/tuning.js';
 import { COPY_TOKENS } from '../../config/copy-tokens.js';
 import {
@@ -269,8 +270,9 @@ export function requestRewardedAd(
  * 构建期由 `tools/scripts/build-cocos.mjs::stageShareAssets` 拷到产物**根目录同名文件**
  * （Cocos 依赖分析不认运行期字符串路径 ⇒ 图放 `assets/` 会被剔除或落进 uuid 分桶）。
  * 微信 `shareAppMessage.imageUrl` 接受**代码包内相对路径** ⇒ 此处只写文件名。
+ * `[WXG-T-1187]` 常量单源已上移 `config/tuning/poster.ts::SHARE_IMAGE_REL`（海报导出
+ * 兜底轨与本静态轨共用），此处只余注释锚。
  */
-const SHARE_IMAGE_REL = 'share-card.jpg';
 
 /**
  * 分享透传（WXG-T-405）：直接交给平台层 `services.share?.()`，宿主无分享能力（Node/harness）

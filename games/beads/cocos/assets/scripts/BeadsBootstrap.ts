@@ -73,16 +73,19 @@ export class BeadsBootstrap extends Bootstrap {
         ? (globalThis as { location?: { search?: string } }).location!.search!
         : '';
     const studioBase = launchQuery.studio ?? search.match(/studio=([^&]+)/)?.[1];
-    const shell = createBeadsShell(
-      studioBase
+    const shell = createBeadsShell({
+      // [WXG-T-1187] 海报离屏画布：宿主 `createOffscreenCanvas` 直通（微信侧宽高补丁在 `ui/poster-export.ts`）。
+      createOffscreenCanvas: (w: number, h: number) => hostEnv.createOffscreenCanvas(w, h),
+      // 在线导入（WXG-T-179）：不传 studioBase ⇒ 零入口（release 路径不受影响）。
+      ...(studioBase
         ? {
           studio: {
             baseUrl: decodeURIComponent(studioBase),
             get: (url: string): Promise<unknown> => hostEnv.httpGet(url),
           },
         }
-        : {},
-    );
+        : {}),
+    });
     if (hostEnv.debugAllowed) {
       // ADR-0022 Spike（D4/D5/D7）：仅 `?spike=1` 且允许调试时生效，release 零挂载。
       installBeadFieldSpike();

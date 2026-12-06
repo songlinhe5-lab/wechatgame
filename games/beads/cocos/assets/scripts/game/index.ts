@@ -36,4 +36,7 @@ export * from './game/beads-shell';
 export * from './view/palette';
 export * from './view/view-model';
 export * from './view/meta-view';
+// [WXG-T-1187] 海报视图与离屏导出（宿主 / 测试经 barrel 取公共契约）。
+export * from './view/poster-view';
+export * from './ui/poster-export';
 export * from './diagnostics/beads-plugins';
