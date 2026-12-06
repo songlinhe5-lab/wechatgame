@@ -15479,3 +15479,20 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Q4 = A（联通 `ADR-0035` 开放数据域好友榜）**：扩展 `RankBoard` / `RANK_BOARDS` 新增 `'daily'`（`check-core-contracts.mjs --freeze --approve-rfc=ADR-0035` + `pnpm run opendata:protocol`）；微信驱动 `submitRankScore('daily', dateKey, score)` 写单键 `beads_daily_score = "<dateKey>:<score>"`；子域 `opendata/` 按当日 `dateKey` 过滤排序天然跨天清零；`RankPanel` 支持「总榜 / 今日挑战」双 Tab 切换；真机项按 `ADR-0035 §5.3` 标待真机复验。
 
 **产出**：`production/specs/beads-mt-04-daily-challenge/{spec,tasks,checklist}.md`；Base Commit `6180e3dd`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-177 / K-191 / K-243 / K-245。
+
+---
+
+## WXG-T-1191
+
+**名称**：TODO-MT-05 正向 IAA 闭环补强与漏斗埋点（交接包）
+
+**状态**：🔄 规划就绪/待执行端施工（2026-12-06，Neon·规划轨）
+
+**目标与范围（用户 2026-12-06 四问拍板 Q1–Q4=A）**：
+- **Q1 = A（过关结算 2× 领豆 + 重抓 `clear` 金样）**：普通关非封顶结算（`mode === 'normal' && clearCoins > 0 && !clearCoinsCapped`）在 `+N 豆` 同行右侧提供 `230×88`（`≥ TOUCH_MIN`）激励钮「▶ 2× 领豆」，每局至多翻倍 1 次、日限 `CLEAR_DOUBLE_AD_DAILY_LIMIT = 5`（独立于复刷日上限 `CLEAR_COIN_REPLAY_DAILY_CAP = 45`）；先在 `docs/architecture/ui-architecture-beads.md §12` 登记再在干净锚官采重抓 `clear` 态 1 帧金样（其余 10 帧零漂移）。
+- **Q2 = A（高阶材质单局免费试用）**：在装扮馆未解锁材质的 `skin-confirm`（`buy` 态）弹窗单入口扩展三钮（`146×88` × 3，零穿框），提供「试用1局」激励钮（日限 `MATERIAL_TRIAL_AD_DAILY_LIMIT = 3`）；看完激励授予纯内存体验态 `trialBeadStyle`（绝不写 `ownedBeadStyleIds`/`settings.beadStyle` 存档），下局普通关生效（盘面 + ASMR 音效/触觉全联动），离局自动回退永久穿戴；禅意不消耗不激活。
+- **Q3 = A（自然断点插屏频控 + 修订 `systems-index.md §3.11`）**：修订 `§3.11` 禁局中强弹/无频控插屏，放行温和频控自然断点插屏并冻结 `INTERSTITIAL_MIN_CLEARS = 3`、`INTERSTITIAL_LEVEL_INTERVAL = 2`、`INTERSTITIAL_COOLDOWN_SEC = 180`（看完任意激励视频重置冷却）；仅普通关过关点「下一关/回主界面」静默非阻塞尝试，禅意/新手/失败/暂停零插屏。
+- **Q4 = A（Meta 扁平日计数 + 全点位 `AnalyticsPort` 转化漏斗）**：在 `BeadsMeta` 扁平追加 `doubleCoinAdToday/Date`、`materialTrialAdToday/Date` 并接入 `cloud-sync.ts::mergeBeadsMeta`（不升 `META_SAVE_VERSION`，与并发单 `WXG-T-1190` 零冲突）；新增 `iaa:offer/click/rewarded/dismissed/error/interstitial` 6 条事件覆盖全部 6 个活跃广告位，经 `AnalyticsFeature` 透传至 `AnalyticsPort`；零改动 `packages/framework/**`、零新增 `src/` 文件（零新增 `.ts.meta`）。
+
+**产出**：`production/specs/beads-mt-05-positive-iaa/{spec,tasks,checklist}.md`；Base Commit `05345a3f`。教训引用：K-045 / K-046 / K-051 / K-053 / K-089 / K-167 / K-174 / K-175 / K-243 / K-245。
+
