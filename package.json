@@ -110,5 +110,9 @@
   },
   "dependencies": {
     "sharp": "^0.35.5"
-  }
+  },
+  "creator": {
+    "version": "3.8.8"
+  },
+  "uuid": "059a1f13-c88e-40fe-8e1a-02dd9a8ba0cd"
 }
