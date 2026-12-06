@@ -526,6 +526,18 @@ export const REVIVE_MAX_PER_LEVEL = 1;
  */
 export const STAMINA_REFILL_PLACEMENT = 'stamina-refill';
 
+// ─────────────────── §3.11 v2.16 正向 IAA 闭环（WXG-T-1191 / TODO-MT-05，用户 2026-12-06 拍板 Q1–Q4=A）
+/** 过关结算 2× 领豆激励视频每日上限（本地 `YYYY-M-D` 跨日归零；独立于复刷日上限 45；仅普通关非封顶开放）。 */
+export const CLEAR_DOUBLE_AD_DAILY_LIMIT = 5;
+/** 高阶珠面材质单局免费试用激励视频每日上限（本地 `YYYY-M-D` 跨日归零）。 */
+export const MATERIAL_TRIAL_AD_DAILY_LIMIT = 3;
+/** 自然断点插屏新手保护门槛：累计过关 < 3 零插屏。 */
+export const INTERSTITIAL_MIN_CLEARS = 3;
+/** 自然断点插屏最小过关间隔：每满 2 局普通结算后最多尝试 1 次。 */
+export const INTERSTITIAL_LEVEL_INTERVAL = 2;
+/** 自然断点插屏最小冷却秒数；任意激励视频看完发奖后同步重置此冷却计时。 */
+export const INTERSTITIAL_COOLDOWN_SEC = 180;
+
 // ──────────────────────────────────────────────────────── §3.7 stars & settle
 /**
  * **三档时钟系数（§3.7 v1.50 冻结）**——星级 = 本局所选档位，**不再看剩余时间占比**。

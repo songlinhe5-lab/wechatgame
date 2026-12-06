@@ -175,7 +175,8 @@ export type BeadsInterstitialPlacement =
 - `games/beads/design/gdd/systems-index-changelog.md`（追加 v2.16 变更行）
 - `docs/architecture/ui-architecture-beads.md`（§12 新增日期戳视觉变更登记行，与 `clear` 金样同提交）
 
-### 4.2 业务源码（20 份现有 `games/beads/src/**`，零新增 `src/` 文件）
+### 4.2 业务源码（21 份现有 `games/beads/src/**`，零新增 `src/` 文件）
+- `games/beads/src/game/beads-game-types.ts`（**执行端补登**，用户 2026-12-06 裁定：Task 3.2 要求 `BeadsGameOptions` 新增四可选字段，该接口正本在此文件，规划时遗漏）
 - `games/beads/src/config/ad-placements.ts`
 - `games/beads/src/config/tuning/gameplay.ts`
 - `games/beads/src/game/meta-save-schema.ts`
@@ -197,8 +198,8 @@ export type BeadsInterstitialPlacement =
 - `games/beads/src/view/skins-content.ts`
 - `games/beads/src/game/beads-shell.ts`
 
-### 4.3 自动镜像（20 份，由 `pnpm run framework:sync` 自动写入）
-- 对应上述 20 份 `games/beads/src/**` 在 `games/beads/cocos/assets/scripts/game/**` 下的同路径镜像文件（零新增 `.ts` ⇒ 零新增 `.ts.meta`）。
+### 4.3 自动镜像（21 份，由 `pnpm run framework:sync` 自动写入）
+- 对应上述 21 份 `games/beads/src/**` 在 `games/beads/cocos/assets/scripts/game/**` 下的同路径镜像文件（零新增 `.ts` ⇒ 零新增 `.ts.meta`）。
 
 ### 4.4 测试与官采金样夹具
 - `games/beads/tests/positive-iaa.test.ts`（**新增**）

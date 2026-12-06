@@ -190,6 +190,19 @@ export function mergeBeadsMeta(
     remote.replayCoinsToday,
     remote.replayCoinsDate,
   );
+  // `[WXG-T-1191]` 两组 IAA 日计数：取较新日期，同日取大（防双端各自扣次绕过日上限）。
+  const doubleCoinAd = mergeDailyCounter(
+    local.doubleCoinAdToday,
+    local.doubleCoinAdDate,
+    remote.doubleCoinAdToday,
+    remote.doubleCoinAdDate,
+  );
+  const materialTrialAd = mergeDailyCounter(
+    local.materialTrialAdToday,
+    local.materialTrialAdDate,
+    remote.materialTrialAdToday,
+    remote.materialTrialAdDate,
+  );
 
   // `[WXG-T-1190]` 每日三字段 CRDT：按日期键取新侧；同日 streak/bestScore 取 max，
   // 跨日采新日期侧值（旧日期数据不混入新日）。
@@ -229,6 +242,10 @@ export function mergeBeadsMeta(
     dailyClearedDate: dailyDate,
     dailyStreak,
     dailyBestScore,
+    doubleCoinAdToday: doubleCoinAd.count,
+    doubleCoinAdDate: doubleCoinAd.date,
+    materialTrialAdToday: materialTrialAd.count,
+    materialTrialAdDate: materialTrialAd.date,
   };
 
   return normalizeBeadsMeta(candidate).meta;

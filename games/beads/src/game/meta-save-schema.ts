@@ -14,7 +14,14 @@
  */
 
 import type { SaveDocument } from '@wxgame/framework';
-import { STAMINA_MAX, HEART_AD_GAIN, HEART_AD_DAILY_LIMIT, SETTLE_SCORE_MAX } from '../config/tuning.js';
+import {
+    STAMINA_MAX,
+    HEART_AD_GAIN,
+    HEART_AD_DAILY_LIMIT,
+    SETTLE_SCORE_MAX,
+    CLEAR_DOUBLE_AD_DAILY_LIMIT,
+    MATERIAL_TRIAL_AD_DAILY_LIMIT,
+} from '../config/tuning.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
 
@@ -100,6 +107,18 @@ export interface BeadsMeta extends SaveDocument {
     dailyStreak: number;
     /** 当日最高品质分（钳 `[0, SETTLE_SCORE_MAX]`；跨日由首通重置）。 */
     dailyBestScore: number;
+    /**
+     * `[WXG-T-1191]` 当日已看「过关 2× 领豆」激励视频次数（§3.11 v2.16 日限
+     * `CLEAR_DOUBLE_AD_DAILY_LIMIT`；跨日由 `doubleCoinAdDate` 归零）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `0`。
+     */
+    doubleCoinAdToday: number;
+    /** `doubleCoinAdToday` 所属日期键（`YYYY-M-D` 本地）；`''` = 从未参与。 */
+    doubleCoinAdDate: string;
+    /** `[WXG-T-1191]` 当日已看「高阶材质单局试用」激励视频次数（日限 `MATERIAL_TRIAL_AD_DAILY_LIMIT`）。 */
+    materialTrialAdToday: number;
+    /** `materialTrialAdToday` 所属日期键。 */
+    materialTrialAdDate: string;
 }
 
 /** Meta sidecar storage key（与 run 存档分键）。 */
@@ -156,6 +175,10 @@ export function defaultBeadsMeta(): BeadsMeta {
         dailyClearedDate: '',
         dailyStreak: 0,
         dailyBestScore: 0,
+        doubleCoinAdToday: 0,
+        doubleCoinAdDate: '',
+        materialTrialAdToday: 0,
+        materialTrialAdDate: '',
     };
 }
 
@@ -227,6 +250,12 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     const dailyBestScore =
         dailyClearedDate === '' ? 0 : Math.min(SETTLE_SCORE_MAX, int(raw['dailyBestScore'], 0));
 
+    // `[WXG-T-1191]` 两组 IAA 日计数：钳 [0, 对应日限]（跨日归零由 MetaState 读取侧处理）。
+    const doubleCoinAdToday = Math.min(CLEAR_DOUBLE_AD_DAILY_LIMIT, int(raw['doubleCoinAdToday'], 0));
+    const doubleCoinAdDate = str(raw['doubleCoinAdDate'], '');
+    const materialTrialAdToday = Math.min(MATERIAL_TRIAL_AD_DAILY_LIMIT, int(raw['materialTrialAdToday'], 0));
+    const materialTrialAdDate = str(raw['materialTrialAdDate'], '');
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -250,6 +279,10 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         dailyClearedDate,
         dailyStreak,
         dailyBestScore,
+        doubleCoinAdToday,
+        doubleCoinAdDate,
+        materialTrialAdToday,
+        materialTrialAdDate,
     };
 
     const changed =
@@ -271,7 +304,11 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['powerupFreeUsedTray'] !== meta.powerupFreeUsedTray ||
         raw['dailyClearedDate'] !== meta.dailyClearedDate ||
         raw['dailyStreak'] !== meta.dailyStreak ||
-        raw['dailyBestScore'] !== meta.dailyBestScore;
+        raw['dailyBestScore'] !== meta.dailyBestScore ||
+        raw['doubleCoinAdToday'] !== meta.doubleCoinAdToday ||
+        raw['doubleCoinAdDate'] !== meta.doubleCoinAdDate ||
+        raw['materialTrialAdToday'] !== meta.materialTrialAdToday ||
+        raw['materialTrialAdDate'] !== meta.materialTrialAdDate;
 
     return { meta, changed };
 }

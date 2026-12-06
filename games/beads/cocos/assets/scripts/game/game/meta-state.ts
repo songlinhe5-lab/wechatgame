@@ -31,6 +31,8 @@ import {
     CLEAR_COIN_REPLAY_CAPPED_NORMAL,
     CLEAR_COIN_REPLAY_DAILY_CAP,
     CLEAR_COIN_REPLAY_NORMAL,
+    CLEAR_DOUBLE_AD_DAILY_LIMIT,
+    MATERIAL_TRIAL_AD_DAILY_LIMIT,
     DAILY_STREAK_CYCLE_DAYS,
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
@@ -120,6 +122,11 @@ export class MetaState {
     private _dailyDate: string;
     private _dailyStreak: number;
     private _dailyBest: number;
+    /** `[WXG-T-1191]` 两组 IAA 日计数镜像（真源 = `BeadsMeta.doubleCoinAd*` / `materialTrialAd*`）。 */
+    private _doubleCoinAds: number;
+    private _doubleCoinDate: string;
+    private _trialAds: number;
+    private _trialDate: string;
     /** 已买断/初始拥有的皮肤（落档集合，§3.7 v1.83；真源 = `BeadsMeta.ownedSkinIds`）。 */
     private _ownedSkins: Set<string>;
     /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
@@ -157,6 +164,10 @@ export class MetaState {
         this._dailyDate = d.dailyClearedDate;
         this._dailyStreak = d.dailyStreak;
         this._dailyBest = d.dailyBestScore;
+        this._doubleCoinAds = d.doubleCoinAdToday;
+        this._doubleCoinDate = d.doubleCoinAdDate;
+        this._trialAds = d.materialTrialAdToday;
+        this._trialDate = d.materialTrialAdDate;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
@@ -187,6 +198,10 @@ export class MetaState {
         this._dailyDate = d.dailyClearedDate;
         this._dailyStreak = d.dailyStreak;
         this._dailyBest = d.dailyBestScore;
+        this._doubleCoinAds = d.doubleCoinAdToday;
+        this._doubleCoinDate = d.doubleCoinAdDate;
+        this._trialAds = d.materialTrialAdToday;
+        this._trialDate = d.materialTrialAdDate;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         this._emit('wallet:changed', { coins: this._coins });
@@ -358,6 +373,77 @@ export class MetaState {
         this._saveAndNotify();
         if (outcome.totalCoins > 0) this._emit('wallet:changed', { coins: this._coins });
         return outcome;
+    }
+
+    // ───────────────────────────── positive IAA daily counters (WXG-T-1191)
+
+    /** 今日还剩几次「过关 2× 领豆」激励视频（§3.11 v2.16 日限；只读，供 UI 置灰）。 */
+    get doubleCoinAdsLeft(): number {
+        const used = this._doubleCoinDate === dateKey(this._clock()) ? this._doubleCoinAds : 0;
+        return Math.max(0, CLEAR_DOUBLE_AD_DAILY_LIMIT - used);
+    }
+
+    /** 今日 2× 领豆激励是否还可看（只看日限；广告能力/面板态由调用方侧判定）。 */
+    get canWatchDoubleCoinAd(): boolean {
+        return this.doubleCoinAdsLeft > 0;
+    }
+
+    /**
+     * 2× 领豆发奖腿（§3.11 v2.16 Q1=A）：跨日归零 + 日限 + `extraCoins > 0` 三重校验，
+     * 通过则**扣次与加豆同一次 patch 原子写入** + `wallet:changed`。
+     *
+     * ⛔ **严禁触碰 `_replayCoins`**（§3.14 协同注：2× 额外豆不计复刷日上限）。
+     * 任一校验失败 ⇒ 零副作用返回 false。
+     */
+    grantDoubleClearCoins(extraCoins: number): boolean {
+        if (!Number.isFinite(extraCoins) || extraCoins <= 0) return false;
+        const today = dateKey(this._clock());
+        if (this._doubleCoinDate !== today) {
+            this._doubleCoinAds = 0;
+            this._doubleCoinDate = today;
+        }
+        if (this._doubleCoinAds >= CLEAR_DOUBLE_AD_DAILY_LIMIT) return false;
+        this._doubleCoinAds += 1;
+        this._coins += extraCoins;
+        this._save.patch({
+            coins: this._coins,
+            doubleCoinAdToday: this._doubleCoinAds,
+            doubleCoinAdDate: this._doubleCoinDate,
+        });
+        this._saveAndNotify();
+        this._emit('wallet:changed', { coins: this._coins });
+        return true;
+    }
+
+    /** 今日还剩几次「高阶材质单局试用」激励视频（§3.11 v2.16 日限；只读）。 */
+    get materialTrialAdsLeft(): number {
+        const used = this._trialDate === dateKey(this._clock()) ? this._trialAds : 0;
+        return Math.max(0, MATERIAL_TRIAL_AD_DAILY_LIMIT - used);
+    }
+
+    /** 今日材质试用激励是否还可看（只看日限）。 */
+    get canWatchMaterialTrialAd(): boolean {
+        return this.materialTrialAdsLeft > 0;
+    }
+
+    /**
+     * 试用发奖腿（§3.11 v2.16 Q2=A）：跨日归零 + 日限校验，通过则扣次写盘。
+     * **只扣计数**——授予的是玩法侧纯内存体验态，⛔ 不落任何存档字段。
+     */
+    consumeMaterialTrialAd(): boolean {
+        const today = dateKey(this._clock());
+        if (this._trialDate !== today) {
+            this._trialAds = 0;
+            this._trialDate = today;
+        }
+        if (this._trialAds >= MATERIAL_TRIAL_AD_DAILY_LIMIT) return false;
+        this._trialAds += 1;
+        this._save.patch({
+            materialTrialAdToday: this._trialAds,
+            materialTrialAdDate: this._trialDate,
+        });
+        this._saveAndNotify();
+        return true;
     }
 
     // ───────────────────────────────────────────────────────────── mutation
