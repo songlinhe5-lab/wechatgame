@@ -195,6 +195,58 @@ describe('games/beads Cloud Sync & Gateway Integration', () => {
     expect(merged.powerupFreeUsedTray).toBe(true);
   });
 
+  it('mergeBeadsMeta merges daily fields: same-day max, cross-day latest date wins', () => {
+    // 同日双端：streak / bestScore 取 max，日期不变。
+    const sameDay = mergeBeadsMeta(
+      {
+        ...defaultBeadsMeta(),
+        dailyClearedDate: '2026-12-6',
+        dailyStreak: 3,
+        dailyBestScore: 1200,
+      },
+      {
+        ...defaultBeadsMeta(),
+        dailyClearedDate: '2026-12-6',
+        dailyStreak: 4,
+        dailyBestScore: 900,
+      },
+      { localUpdatedAt: 1000, remoteUpdatedAt: 3000 },
+    );
+    expect(sameDay.dailyClearedDate).toBe('2026-12-6');
+    expect(sameDay.dailyStreak).toBe(4);
+    expect(sameDay.dailyBestScore).toBe(1200);
+
+    // 跨日：新日期侧整组胜出（旧日期值不混入）。
+    const crossDay = mergeBeadsMeta(
+      {
+        ...defaultBeadsMeta(),
+        dailyClearedDate: '2026-12-6',
+        dailyStreak: 7,
+        dailyBestScore: 4200,
+      },
+      {
+        ...defaultBeadsMeta(),
+        dailyClearedDate: '2026-12-7',
+        dailyStreak: 1,
+        dailyBestScore: 300,
+      },
+      { localUpdatedAt: 5000, remoteUpdatedAt: 1000 },
+    );
+    expect(crossDay.dailyClearedDate).toBe('2026-12-7');
+    expect(crossDay.dailyStreak).toBe(1);
+    expect(crossDay.dailyBestScore).toBe(300);
+
+    // 一侧从未参与（''）：非空日期侧胜出，空侧不清零新数据。
+    const oneSided = mergeBeadsMeta(
+      { ...defaultBeadsMeta(), dailyClearedDate: '2026-12-7', dailyStreak: 2, dailyBestScore: 500 },
+      defaultBeadsMeta(),
+      { localUpdatedAt: 0, remoteUpdatedAt: 0 },
+    );
+    expect(oneSided.dailyClearedDate).toBe('2026-12-7');
+    expect(oneSided.dailyStreak).toBe(2);
+    expect(oneSided.dailyBestScore).toBe(500);
+  });
+
   it('BeadsShell pulls remote save/meta on boot, calibrates server clock, and flushes local writes to gateway', async () => {
     const store = new MemoryGatewayStore();
     const keys = levelIdentityKeys(LEVELS);

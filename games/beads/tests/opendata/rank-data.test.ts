@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  DAILY_KV_KEY,
   markSelf,
+  parseDailyFriendRows,
   parseFriendRows,
   sortRows,
   topRows,
@@ -51,6 +53,54 @@ describe('rank-data · parseFriendRows', () => {
     expect(parseFriendRows(null)).toEqual([]);
     expect(parseFriendRows({})).toEqual([]);
     expect(parseFriendRows({ data: null as never })).toEqual([]);
+  });
+});
+
+describe('rank-data · parseDailyFriendRows', () => {
+  const daily = (id: string, value: string) => ({
+    openid: id,
+    KVDataList: [{ key: DAILY_KV_KEY, value }],
+  });
+
+  it('pins the daily KV key name', () => {
+    expect(DAILY_KV_KEY).toBe('beads_daily_score');
+  });
+
+  it('keeps only same-day legal `<date>:<nonNegInt>` rows', () => {
+    const rows = parseDailyFriendRows(
+      { data: [daily('a', '2026-12-6:120'), daily('b', '2026-12-6:0')] },
+      '2026-12-6',
+    );
+    expect(rows.map((r) => [r.id, r.score])).toEqual([
+      ['a', 120],
+      ['b', 0],
+    ]);
+  });
+
+  it('drops cross-day, malformed and wrong-key entries', () => {
+    const rows = parseDailyFriendRows(
+      {
+        data: [
+          daily('a', '2026-12-5:99'), // yesterday
+          daily('b', '2026-12-6x:10'), // date mismatch
+          daily('c', '2026-12-6:10:20'), // two colons
+          daily('d', '2026-12-6:-1'), // negative
+          daily('e', '2026-12-6:1.5'), // non-integer
+          daily('f', '2026-12-6:abc'), // non-numeric
+          daily('g', ':5'), // empty date
+          daily('h', '2026-12-6:'), // empty score
+          { openid: 'i', KVDataList: [{ key: 'beads_settle_total', value: '50' }] }, // wrong key
+        ],
+      },
+      '2026-12-6',
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it('returns nothing for an empty dateKey or malformed result', () => {
+    expect(parseDailyFriendRows({ data: [daily('a', '2026-12-6:120')] }, '')).toEqual([]);
+    expect(parseDailyFriendRows(null, '2026-12-6')).toEqual([]);
+    expect(parseDailyFriendRows({}, '2026-12-6')).toEqual([]);
   });
 });
 

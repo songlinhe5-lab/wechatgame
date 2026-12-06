@@ -615,21 +615,35 @@ export class WechatMiniGameDriver implements MiniGameDriver {
   }
 
   /**
-   * Total-score upload (ADR-0035 §5.2, 2026-12-01 收口 = 一期只上总榜).
-   * One KV keeps us far below WeChat's 128-key / 1KB limits; per-level KVs are
-   * deferred until the per-level board entry returns.
+   * Score upload (ADR-0035 §5.2): `settle-total` keeps one total KV; `daily`
+   * (WXG-T-1190) writes a single dated KV `beads_daily_score = "<dateKey>:<score>"`
+   * so the subdomain can filter by day (natural cross-day reset). One KV each
+   * keeps us far below WeChat's 128-key / 1KB limits.
    */
   submitRankScore(board: string, key: string, score: number): Promise<boolean> {
-    void key;
     const set = this._wx?.setUserCloudStorage;
-    if (typeof set !== 'function' || board !== 'settle-total') {
-      return Promise.resolve(false);
+    if (typeof set !== 'function') return Promise.resolve(false);
+    let item: { key: string; value: string } | null = null;
+    if (board === 'settle-total') {
+      const total = Number.isFinite(score) && score > 0 ? Math.round(score) : 0;
+      item = { key: 'beads_settle_total', value: String(total) };
+    } else if (board === 'daily') {
+      if (
+        typeof key !== 'string' ||
+        key === '' ||
+        key.indexOf(':') >= 0 ||
+        !Number.isFinite(score) ||
+        score < 0
+      ) {
+        return Promise.resolve(false);
+      }
+      item = { key: 'beads_daily_score', value: `${key}:${Math.round(score)}` };
     }
-    const total = Number.isFinite(score) && score > 0 ? Math.round(score) : 0;
+    if (item === null) return Promise.resolve(false);
     return new Promise<boolean>((resolve) => {
       try {
         set.call(this._wx, {
-          KVDataList: [{ key: 'beads_settle_total', value: String(total) }],
+          KVDataList: [item],
           success: () => resolve(true),
           fail: () => resolve(false),
         });

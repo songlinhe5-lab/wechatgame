@@ -9,7 +9,9 @@
 
 import { isHostToOpenData, OPEN_DATA_VERSION, type OpenDataTheme } from './protocol.generated.js';
 import {
+  DAILY_KV_KEY,
   markSelf,
+  parseDailyFriendRows,
   parseFriendRows,
   sortRows,
   topRows,
@@ -63,6 +65,8 @@ let visible = false;
 let loading = false;
 let incompatible = false;
 let limit = 10;
+let currentBoard = 'settle-total';
+let currentKey = '';
 let requestSeq = 0;
 let rows: FriendRow[] = [];
 let self: SelfInfo | null = null;
@@ -155,14 +159,16 @@ function fetchRows(): void {
     return;
   }
   const seq = (requestSeq += 1);
+  const daily = currentBoard === 'daily';
   loading = true;
   render();
   try {
     api.call(wx, {
-      keyList: [TOTAL_KV_KEY],
+      keyList: [daily ? DAILY_KV_KEY : TOTAL_KV_KEY],
       success: (res) => {
         if (seq !== requestSeq) return;
-        rows = topRows(sortRows(markSelf(parseFriendRows(res), self)), limit);
+        const parsed = daily ? parseDailyFriendRows(res, currentKey) : parseFriendRows(res);
+        rows = topRows(sortRows(markSelf(parsed, self)), limit);
         loading = false;
         preloadAvatars();
         render();
@@ -188,12 +194,15 @@ wx.onMessage((raw: unknown) => {
   switch (raw.type) {
     case 'init':
       theme = raw.theme;
+      currentBoard = raw.board;
       incompatible = raw.version !== OPEN_DATA_VERSION;
       loading = !incompatible;
       render();
       break;
     case 'rank:query':
       limit = raw.limit;
+      currentBoard = raw.board;
+      currentKey = raw.key;
       if (!self) readSelf();
       fetchRows();
       break;

@@ -58,7 +58,7 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -503,6 +503,14 @@ export class BeadsGame {
    */
   private _zenSavedLevelIndex: number | null = null;
   /**
+   * `[WXG-T-1190 · TODO-MT-04]` 每日挑战：主线游标缓存（同禅意判例）与**开局日期快照**
+   * （跨午夜仍按开局键入账，spec §6 Scenario 5）。`exitToMenu()` 还原并清空。
+   */
+  private _dailySavedLevelIndex: number | null = null;
+  private _dailyDateKey = '';
+  /** `[WXG-T-1190]` 壳层同步的当日键（非每日局内切 `daily` Tab 的查询 key）。 */
+  private _menuDailyDateKey: string | null = null;
+  /**
    * **[WXG-T-434] 归位连击（普通模式 · 纯感官）** — MVP 验收线项，`concept §7` /
    * changelog v1.23「MVP 追加归位连击（纯感官 streak，零 HUD 数字）」。
    *
@@ -583,6 +591,8 @@ export class BeadsGame {
   private readonly _onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
   /** 结算发豆（options.onClearCoins；无 shell 时 undefined ⇒ 面板不显示该行）。 */
   private readonly _onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
+  /** `[WXG-T-1190]` 每日首通/复刷回调（shell 落账 + 高分上报；返回奖励行供面板显示）。 */
+  private readonly _onDailyClear?: (dateKey: string, settleScore: number, stars: number) => ClearCoinGrant | null | undefined;
   /**
    * 跨章推进闸门（options.canAdvanceAcrossArc；无 shell 时 undefined ⇒ 不设门、行为逐字不变）。
    * S-4：只在**章界那一刻**参与解锁位推进（I7 棘轮），⛔ 参与门票归约本体。
@@ -674,6 +684,8 @@ export class BeadsGame {
       openSettings: () => {
         void this._openRankSettings();
       },
+      // `[WXG-T-1190]` 注入每日能力 ⇒ 总榜/今日挑战双 Tab（key = 当日键，弹窗/结算共用）。
+      dailyDateKey: () => this._menuDailyDateKey ?? this._dailyDateKey,
     });
     this._saveKey = options.saveKey ?? SAVE_KEY;
     this._levels = options.levels ?? LEVELS;
@@ -686,6 +698,7 @@ export class BeadsGame {
     this._onPowerupPurchase = options.onPowerupPurchase;
     this._onPowerupFreeSpent = options.onPowerupFreeSpent;
     this._onClearCoins = options.onClearCoins;
+    this._onDailyClear = options.onDailyClear;
     this._canAdvanceAcrossArc = options.canAdvanceAcrossArc;
     this._ownsSkin = options.ownsSkin;
     this._onSaveWritten = options.onSaveWritten;
@@ -715,6 +728,7 @@ export class BeadsGame {
       get mode() { return self._mode; },
       get assist() { return self._assist; },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
+      get lastSettleScore() { return self._lastSettleScore; }, // [WXG-T-1190] daily 品质分投影源
       get reviveAdUsable() { return self._reviveAdUsable(); },
       get levelIndex() { return self._levelIndex; },
       get levels() { return self._levels; },
@@ -928,6 +942,7 @@ export class BeadsGame {
       applyPanelAction(action: PausePanelAction) { self._applyPanelAction(action); },
       share() { self._share(); },
       openLevelRank() { self.openLevelRank(); },
+      openDailyRank() { self.openDailyRank(); },
       setFailConfirming(yes: boolean) { self._failConfirming = yes; },
     });
     this._input = new InputRouter({
@@ -2386,7 +2401,7 @@ export class BeadsGame {
     this._watchingAd = false;
     this._failHint = '';
     this._sprintSettle.close(); // 冲刺结算淡出由 `update()` 跑完（与其余面板同判例）
-    if (this._mode !== 'zen') this._crashIO.clear(); // D-03：重开本局 ⇒ 旧快照失效；[WXG-T-1189] 禅意不清普通关残局
+    if (this._mode !== 'zen' && this._mode !== 'daily') this._crashIO.clear(); // D-03：重开本局 ⇒ 旧快照失效；[WXG-T-1189/1190] 禅意/每日不清普通关残局
     if (this._mode === 'sprint') {
       this._setupSprintRun();
     } else {
@@ -2421,6 +2436,13 @@ export class BeadsGame {
       this._mode = 'normal';
       if (this._zenSavedLevelIndex !== null) this._levelIndex = this._zenSavedLevelIndex;
       this._zenSavedLevelIndex = null;
+    }
+    // `[WXG-T-1190]` 每日退出 ⇒ 还原主线游标与模式，清开局日期快照。
+    if (this._mode === 'daily') {
+      this._mode = 'normal';
+      if (this._dailySavedLevelIndex !== null) this._levelIndex = this._dailySavedLevelIndex;
+      this._dailySavedLevelIndex = null;
+      this._dailyDateKey = '';
     }
     this._machine.reset('playing');
     this._abandoned = true;
@@ -2517,6 +2539,8 @@ export class BeadsGame {
     if (!this._gateRunStart(() => this.restartRun())) return false;
     this._mode = 'normal';
     this._zenSavedLevelIndex = null; // [WXG-T-1189] 整轮重玩 ⇒ 禅意游标缓存作废
+    this._dailySavedLevelIndex = null; // [WXG-T-1190] 整轮重玩 ⇒ 每日游标缓存作废
+    this._dailyDateKey = '';
     this._crashIO.clear(); // D-03：整轮重玩 ⇒ 旧快照失效
     this._finishPanel.close(); // 淡出由 `update()` 跑完（与结算面板同判例）
     this._levelIndex = 0; // P0-1：重玩本章 ⇒ 回第 1 关（`_setupLevel` 不移动游标）
@@ -2543,6 +2567,8 @@ export class BeadsGame {
   goToLevel(index: number): void {
     this._mode = 'normal';
     this._zenSavedLevelIndex = null; // [WXG-T-1189] 主线装配 ⇒ 禅意游标缓存作废
+    this._dailySavedLevelIndex = null; // [WXG-T-1190] 主线装配 ⇒ 每日游标缓存作废
+    this._dailyDateKey = '';
     const clamped = Math.max(0, Math.min(index, this._levels.length - 1));
     this._levelIndex = clamped;
     this._crashIO.clear(); // D-03：跳关 ⇒ 旧快照失效
@@ -2560,6 +2586,33 @@ export class BeadsGame {
     const clamped = Math.max(0, Math.min(idx, this._levels.length - 1));
     if (this._mode !== 'zen') this._zenSavedLevelIndex = this._levelIndex;
     this._mode = 'zen';
+    this._levelIndex = clamped;
+    this._setupLevel(clamped);
+    this._machine.reset('playing');
+  }
+
+  /** 开局日期快照（跨午夜通关仍按开局键入账，spec §6 Scenario 5）；非每日局 ⇒ `''`。 */
+  get dailyDateKey(): string {
+    return this._dailyDateKey;
+  }
+
+  /** `[WXG-T-1190]` 壳层菜单投影同步当日键（热路径零分配 ⇒ 只在菜单开/跨日时调用）。 */
+  syncDailyDateKey(key: string): void {
+    this._menuDailyDateKey = key;
+  }
+
+  /**
+   * `[WXG-T-1190 · TODO-MT-04]` 以「每日同图挑战」模式装配指定关（免体力、
+   * 公平 1★ 标准时钟、零主线星/首通/品质分/解锁/存档/崩溃快照/回放/LV-04 污染）。
+   * 进每日前缓存主线游标，`exitToMenu()` 还原；`dateKeyStr` = 壳层当日键（开局冻结）。
+   * ⛔ 不清 `_crashIO`（普通关残局归普通关）。
+   */
+  startDailyLevel(index: number, dateKeyStr: string): void {
+    const idx = Number.isFinite(index) ? Math.floor(index) : 0;
+    const clamped = Math.max(0, Math.min(idx, this._levels.length - 1));
+    if (this._mode !== 'daily') this._dailySavedLevelIndex = this._levelIndex;
+    this._mode = 'daily';
+    this._dailyDateKey = dateKeyStr;
     this._levelIndex = clamped;
     this._setupLevel(clamped);
     this._machine.reset('playing');
@@ -2762,6 +2815,37 @@ export class BeadsGame {
             game._clearPanelPending = true;
             return;
           }
+          // `[WXG-T-1190 · TODO-MT-04]` 每日通关独占分支（spec §3.4 Q1=A）：tier=1 公平
+          // 时钟算星与品质分 ⇒ `onDailyClear` 落账（壳层内当日新高才单键上报好友榜）；
+          // 走 1400ms 烫熨 + 「每日通关」三钮面板。⛔ 主线星/首通/品质分/解锁/写档、
+          // ⛔ `level:cleared`（LV-04/analytics 零污染）、不清崩溃快照。
+          if (game._mode === 'daily') {
+            const dLevel = game._levels[game._levelIndex]!;
+            const dRemaining = game._timer.remaining;
+            game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec - dRemaining);
+            const dClear = computeClearStars(
+              dRemaining,
+              game._timer.total,
+              dLevel.time,
+              1,
+              game.revived,
+              dLevel.starTierK,
+            );
+            game._lastStars = dClear.stars;
+            game._lastSettleScore = normalSettleScore(
+              dClear.stars,
+              dClear.ratio,
+              game._powerups.usedCount,
+              game._tray.expanded,
+            );
+            game._clearCoins = game._onDailyClear?.(game._dailyDateKey, game._lastSettleScore, dClear.stars) ?? null;
+            game._tray.deselectAll();
+            game._boardSelected = null;
+            game._clearStarsAnnounced = 0;
+            game._fx.startWave();
+            game._clearPanelPending = true;
+            return;
+          }
           const level = game._levels[game._levelIndex]!;
           const levelId = levelIdOf(level);
           const remaining = game._timer.remaining;
@@ -2855,6 +2939,13 @@ export class BeadsGame {
       })
       .addState('game-over', {
         onEnter: (game) => {
+          // `[WXG-T-1190]` 每日超时独占分支（spec §3.4）：只播 `sfx_timeup` + warning 触觉，
+          // ⛔ `level:failed`（LV-04 截尾样本零污染）、不清崩溃快照（普通关残局归普通关）。
+          if (game._mode === 'daily') {
+            game._sfx(AUDIO_CLIP_TIMEUP);
+            game._emit('haptic:trigger', { kind: 'warning' });
+            return;
+          }
           const levelId = game._mode === 'sprint' ? 'sprint' : levelIdOf(game._levels[game._levelIndex]!);
           // `[WXG-T-1180]` 失败 = 截尾样本（校准要用）；sprint 无常规关表 ⇒ timeTotal 回 0。
           game._emit('level:failed', {
@@ -3030,7 +3121,8 @@ export class BeadsGame {
     this._spawner.setDecoys(decoyColorIndices(level));
     // §3.7 v1.78 三档时钟：关卡 `time` = **1★ 档时钟**；本局档 = 本关历史最高 +1（封顶 3★，
     // 单条件闸门 R5），时钟按档缩放。**必须在写 `_starsByLevel` 之前算**（否则刚通的星会当场推高本局档）。
-    this._tierThisLevel = nextTierFor(this._starsByLevel[index] ?? 0);
+    // `[WXG-T-1190]` 每日局公平时钟：全员恒 1★ 档（`1.00× level.time`），⛔ 不吃主线星级。
+    this._tierThisLevel = this._mode === 'daily' ? 1 : nextTierFor(this._starsByLevel[index] ?? 0);
     const baseSec = tierSecondsFor(level.time, this._tierThisLevel, level.starTierK);
     const debugAllowed = this._services?.env?.debugAllowed ?? true;
     const clockSec = debugAllowed && this._debugPlaytest ? Math.max(300, baseSec * 5) : baseSec;
@@ -3451,12 +3543,18 @@ export class BeadsGame {
     } catch {
       granted = false;
     }
-    if (granted) this._rankPanel.open(this._rankPanel.board, '');
+    // `[WXG-T-1190]` 重开保留当前榜 key（`daily` 榜 = 当日日期键，⛔ 丢 key 变空过滤）。
+    if (granted) this._rankPanel.open(this._rankPanel.board, this._rankPanel.key);
   }
 
   /** 结算面板「好友这关榜」：当前关的稳定身份 token 作 key。 */
   openLevelRank(): void {
     this._rankPanel.open('settle', this._levelKeys[this._levelIndex] ?? '');
+  }
+
+  /** `[WXG-T-1190]` 每日结算「好友榜」：`daily` 榜 + 开局日期快照作 key。 */
+  openDailyRank(): void {
+    this._rankPanel.open('daily', this._dailyDateKey);
   }
 
   closeRank(): void {
@@ -3655,6 +3753,8 @@ export class BeadsGame {
   private _startSprintRun(): void {
     this._mode = 'sprint';
     this._zenSavedLevelIndex = null; // [WXG-T-1189] 开冲刺 ⇒ 禅意游标缓存作废
+    this._dailySavedLevelIndex = null; // [WXG-T-1190] 开冲刺 ⇒ 每日游标缓存作废
+    this._dailyDateKey = '';
     this._clearPanel.close();
     this._finishPanel.close(); // 两个面板都可能发起冲刺（结算页 / 通关画面，U1 三处之其二）
     this._crashIO.clear();
@@ -3668,7 +3768,7 @@ export class BeadsGame {
    * Sprint also drops the combo state (P1 frozen 2026-09-12).
    */
   private _resetLevelForArtifact(): void {
-    if (this._mode !== 'zen') this._crashIO.clear(); // D-03：重玩本关 ⇒ 旧快照失效；[WXG-T-1189] 禅意不清普通关残局
+    if (this._mode !== 'zen' && this._mode !== 'daily') this._crashIO.clear(); // D-03：重玩本关 ⇒ 旧快照失效；[WXG-T-1189/1190] 禅意/每日不清普通关残局
     if (this._mode === 'sprint') {
       this._setupSprintRun();
     } else {

@@ -40,7 +40,7 @@ import type {
 } from './snapshot-shards.js';
 
 export type BeadsPhase = 'boot' | 'playing' | 'paused' | 'level-clear' | 'game-over' | 'finish';
-export type GameMode = 'normal' | 'sprint' | 'zen';
+export type GameMode = 'normal' | 'sprint' | 'zen' | 'daily';
 
 /**
  * [T-244 十八批 · 用户裁「几种方案都实现出来对比」] **单色齐备提示**的三种候选表达（同一时机、

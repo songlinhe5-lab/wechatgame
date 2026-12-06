@@ -191,8 +191,25 @@ export function mergeBeadsMeta(
     remote.replayCoinsDate,
   );
 
+  // `[WXG-T-1190]` 每日三字段 CRDT：按日期键取新侧；同日 streak/bestScore 取 max，
+  // 跨日采新日期侧值（旧日期数据不混入新日）。
+  const dailyDate = pickLatestDateKey(local.dailyClearedDate, remote.dailyClearedDate);
+  const dailySameDay =
+    local.dailyClearedDate !== '' && local.dailyClearedDate === remote.dailyClearedDate;
+  const dailyFromLocal = dailyDate === local.dailyClearedDate;
+  const dailyStreak = dailySameDay
+    ? Math.max(local.dailyStreak, remote.dailyStreak)
+    : dailyFromLocal
+      ? local.dailyStreak
+      : remote.dailyStreak;
+  const dailyBestScore = dailySameDay
+    ? Math.max(local.dailyBestScore, remote.dailyBestScore)
+    : dailyFromLocal
+      ? local.dailyBestScore
+      : remote.dailyBestScore;
+
   const candidate: BeadsMeta = {
-    version: 2,
+    version: 3,
     staminaCur: remoteFresher ? remote.staminaCur : local.staminaCur,
     staminaAnchorMs: remoteFresher ? remote.staminaAnchorMs : local.staminaAnchorMs,
     coins: remoteFresher ? remote.coins : local.coins,
@@ -209,6 +226,9 @@ export function mergeBeadsMeta(
     powerupFreeUsedWindow: local.powerupFreeUsedWindow || remote.powerupFreeUsedWindow,
     powerupFreeUsedRandom: local.powerupFreeUsedRandom || remote.powerupFreeUsedRandom,
     powerupFreeUsedTray: local.powerupFreeUsedTray || remote.powerupFreeUsedTray,
+    dailyClearedDate: dailyDate,
+    dailyStreak,
+    dailyBestScore,
   };
 
   return normalizeBeadsMeta(candidate).meta;

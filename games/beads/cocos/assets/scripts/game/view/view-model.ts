@@ -30,6 +30,8 @@ import {
   CONFETTI_COUNT,
   CONFETTI_NOFLY_YMIN,
   CONFETTI_NOFLY_YMAX,
+  DAILY_CHALLENGE_BASE_COINS,
+  DAILY_STREAK_MILESTONES,
   dialogShiftY,
 } from '../config/tuning';
 import type { BeadsSnapshot } from '../game/state';
@@ -39,6 +41,7 @@ import { COPY_TOKENS } from '../config/copy-tokens';
 import { CONFETTI_COLORS, STAR_GOLD, withAlpha, type BeadInks, type BeadsPalette } from './palette';
 import {
   CLEAR_PANEL_TITLE,
+  DAILY_CLEAR_PANEL_TITLE,
   ZEN_CLEAR_PANEL_TITLE,
   clearPanelLabel,
   clearPanelLayout,
@@ -86,7 +89,14 @@ function panelLabel(button: PanelButton, snap: BeadsSnapshot): string {
       return '继续';
     case 'restart':
       // [WXG-T-1189] 禅意暂停面板文案适配（Q3=A）。
-      return snap.mode === 'zen' ? '重新开始' : snap.mode === 'sprint' ? '重新冲刺' : '重玩本关';
+      // [WXG-T-1190] 每日暂停面板 ⇒「重玩今日」（免体力 retry 同关）。
+      return snap.mode === 'zen'
+        ? '重新开始'
+        : snap.mode === 'sprint'
+          ? '重新冲刺'
+          : snap.mode === 'daily'
+            ? '重玩今日'
+            : '重玩本关';
     case 'go-menu':
       return snap.mode === 'zen' ? '回展厅' : '回主菜单';
     case 'toggle-assist':
@@ -527,6 +537,20 @@ const CLEAR_OPTS_LAST = { lastLevel: true } as const;
  * 星级节奏来自快照（`clearStarsShown` / `clearStarPopScale`）——面板逻辑按
  * ux-spec §5「逐颗 150ms」推进，视图**不自持计时**。
  */
+/**
+ * `[WXG-T-1190]` 每日首通奖励原因行（`clearCoins.reason` 派生）：按发豆额反推
+ * 里程碑（`coins − base = bonus` ⇒ 命中 `DAILY_STREAK_MILESTONES` ⇒ 「第N日加赠」）。
+ * 非里程碑额 ⇒ 只报「每日首通」。
+ */
+function dailyClearReasonText(coins: number): string {
+  const bonus = coins - DAILY_CHALLENGE_BASE_COINS;
+  if (bonus <= 0) return '每日首通';
+  for (const ms of DAILY_STREAK_MILESTONES) {
+    if (ms.bonusCoins === bonus) return `每日首通 · 第${ms.day}日加赠`;
+  }
+  return '每日首通';
+}
+
 function drawClearPanel(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
@@ -546,7 +570,8 @@ function drawClearPanel(
 
   // 标题：新版木牌已带凹槽；64 粗体 + 深棕投影（Figma drop 9/7 blur 3；内阴影不另绘）。
   // [WXG-T-1189] 禅意完工态标题（Q3=A）；普通/冲刺逐字不变。
-  builder.text(DESIGN_W / 2, layout.titleY, snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE, {
+  // [WXG-T-1190] 每日通关态标题「每日通关」；普通/冲刺逐字不变。
+  builder.text(DESIGN_W / 2, layout.titleY, snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE, {
     fill: palette.clearTitleInk,
     font: UI_FONT.detailTitle,
     align: 'center',
@@ -610,6 +635,25 @@ function drawClearPanel(
       baseline: 'middle',
       shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: 1, offsetY: -2, blur: 1 },
     });
+  } else if (snap.mode === 'daily' && critLevel) {
+    // `[WXG-T-1190 · TODO-MT-04]` 每日结算（Q1=A）：用时 + 品质分（`score` 槽复用投影，
+    // 用户 2026-12-06 裁定零新增快照字段）；⛔ 「再快N秒」差距提示（非主线评价）。
+    const elapsedRaw = Math.max(0, snap.clearElapsed);
+    builder.text(DESIGN_W / 2, layout.timeY, `用时${formatDurationCn(Math.floor(elapsedRaw))}`, {
+      fill: palette.clearTextInk,
+      font: UI_FONT.clearTime,
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: 2, offsetY: -3, blur: 2 },
+    });
+    builder.text(DESIGN_W / 2, layout.hintY, `品质分 ${snap.score}`, {
+      fill: palette.clearTextInk,
+      alpha: 0.9,
+      font: bodyFont(snap.largeText, 'sub'),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: 1, offsetY: -2, blur: 1 },
+    });
   } else if (critLevel) {
     // `[WXG-T-945]` 用时只读 `clearElapsed`（本局时钟 + 续时加时 − 剩余）；⛔ 不用 1★ 时钟减剩余。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
@@ -641,8 +685,11 @@ function drawClearPanel(
   }
 
   // 发豆（原因句不再占版面；封顶时降到用时同色，仍可读）。
+  // `[WXG-T-1190]` 每日首通行按发豆额反推里程碑原因（`clearCoins.reason` 派生，零快照字段）。
+  const dailyReason =
+    snap.mode === 'daily' && snap.clearCoins > 0 ? dailyClearReasonText(snap.clearCoins) : '';
   if (snap.clearCoins > 0) {
-    builder.text(DESIGN_W / 2, layout.rewardY, `+${snap.clearCoins} 豆`, {
+    builder.text(DESIGN_W / 2, layout.rewardY, dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`, {
       fill: snap.clearCoinsCapped ? palette.clearTextInk : palette.clearRewardInk,
       font: UI_FONT.clearReward,
       align: 'center',

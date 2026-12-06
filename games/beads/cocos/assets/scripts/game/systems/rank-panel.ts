@@ -43,8 +43,11 @@ export type RankPanelState =
   | 'fail'
   | 'incompatible';
 
-/** 面板按钮动作（`back` 常驻；`settings` 仅宿主提供钩子时出现；`close` = 右上 ✕，同 `back`）。 */
-export type RankPanelAction = 'back' | 'settings' | 'close';
+/**
+ * 面板按钮动作（`back` 常驻；`settings` 仅宿主提供钩子时出现；`close` = 右上 ✕，同 `back`）。
+ * `[WXG-T-1190]` `tab-total` / `tab-daily` = 「总榜 / 今日挑战」双 Tab（仅每日能力宿主出现）。
+ */
+export type RankPanelAction = 'back' | 'settings' | 'close' | 'tab-total' | 'tab-daily';
 
 export interface RankButton {
   readonly id: RankPanelAction;
@@ -57,6 +60,8 @@ export interface RankPanelLayout {
   readonly buttons: readonly RankButton[];
   readonly titleY: number;
   readonly subtitleY: number;
+  /** 双 Tab 行中线 y（y 向上；`[WXG-T-1190]` 热区 88、视觉 56 居中于此）。 */
+  readonly tabsY: number;
   /** 规则说明三行的中线 y（顺序 = `RANK_RULE_LINES`）。 */
   readonly rulesY: readonly number[];
   /** 好友列表容器（子域画布区；ready 时由子域填充）。 */
@@ -76,6 +81,8 @@ export interface RankPanelView {
   readonly board: RankBoard;
   readonly settings: boolean;
   readonly canvas: boolean;
+  /** `[WXG-T-1190]` 双 Tab 是否激活（每日能力宿主 ∧ board ∈ {settle-total, daily}）。 */
+  readonly tabs: boolean;
 }
 
 export interface RankPanelOptions {
@@ -83,12 +90,22 @@ export interface RankPanelOptions {
   readonly theme: OpenDataTheme;
   /** 「去设置开启」钩子；未提供 ⇒ 不渲染该钮（避免死按钮，S-5 再接）。 */
   readonly openSettings?: () => void;
+  /** `[WXG-T-1190]` 当日日期键注入（`daily` Tab 的查询 key）；未提供 ⇒ 无双 Tab。 */
+  readonly dailyDateKey?: () => string;
 }
 
 /** 榜页标题（ADR-0035 §3.4）。 */
 export const RANK_PANEL_TITLE = '好友榜';
 export const RANK_PANEL_SUBTITLE_TOTAL = '总榜';
 export const RANK_PANEL_SUBTITLE_LEVEL = '本关';
+/** `[WXG-T-1190]` 今日挑战榜副标 / Tab 文案（Q4=A）。 */
+export const RANK_PANEL_SUBTITLE_DAILY = '今日挑战';
+/** `[WXG-T-1190]` 今日挑战榜规则三行（与 `RANK_RULE_LINES` 同槽位，行数一致 ⇒ 几何零漂）。 */
+export const RANK_DAILY_RULE_LINES: readonly string[] = [
+  '每日挑战 = 全员同图 · 零门槛 · 当日首通领豆',
+  '品质分 = 星级×1000 + 剩余时间×1000',
+  '今日榜 = 当日最佳分 · 每日 0 点清零',
+];
 export const RANK_BUTTON_BACK = '返回';
 export const RANK_BUTTON_SETTINGS = '去设置开启';
 /** 副标题 `总榜 · 共 N 位好友上榜` 的分隔符（ready 态拼接）。 */
@@ -148,20 +165,18 @@ function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
-let _plain: RankPanelLayout | null = null;
-let _withSettings: RankPanelLayout | null = null;
+const _layoutCache: (RankPanelLayout | null)[] = [null, null, null, null];
 
-/** 静态几何，按 `hasSettings` 缓存两份（运行时不变 ⇒ 不逐帧分配）。 */
-export function rankPanelLayout(hasSettings: boolean): RankPanelLayout {
-  if (hasSettings) {
-    _withSettings ??= build(true);
-    return _withSettings;
-  }
-  _plain ??= build(false);
-  return _plain;
+/**
+ * 静态几何，按 `hasSettings × hasTabs` 缓存四份（运行时不变 ⇒ 不逐帧分配）。
+ * `[WXG-T-1190]` `hasTabs` = 双 Tab 态；缺省 false ⇒ 既有单榜调用逐字节零漂移。
+ */
+export function rankPanelLayout(hasSettings: boolean, hasTabs = false): RankPanelLayout {
+  const slot = (hasSettings ? 2 : 0) + (hasTabs ? 1 : 0);
+  return (_layoutCache[slot] ??= build(hasSettings, hasTabs));
 }
 
-function build(hasSettings: boolean): RankPanelLayout {
+function build(hasSettings: boolean, hasTabs: boolean): RankPanelLayout {
   // 木牌 = 关卡详情同款（`LEVEL_DETAIL_GEO.plate`，yDown 166 ⇒ 底缘距屏底 124）；几何单源 `RANK_PANEL_GEO`。
   const p = LEVEL_DETAIL_GEO.plate;
   const panel = rect(p.x, DESIGN_H - p.yDown - p.h + dialogShiftY(), p.w, p.h);
@@ -185,6 +200,17 @@ function build(hasSettings: boolean): RankPanelLayout {
   const closeX = panel.xMin + g.close.cx;
   const closeY = up(g.close.cyDown);
   buttons.push({ id: 'close', rect: rect(closeX - TOUCH_MIN / 2, closeY - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+  // `[WXG-T-1190]` 双 Tab：`close` 之后追加（`buttons[0]='back'`、`buttons[1]='settings'` 不动）；
+  // 视觉 h=56、热区 h=88 居中 `cyDown=192`，两钮 w=240、gap=29 ⇒ 整行 509 与空态卡同宽居中。
+  const tabsY = up(g.tab.cyDown);
+  if (hasTabs) {
+    const tabTotal = g.tab.w * 2 + g.tab.gap;
+    const tabLeft = panel.xMin + (p.w - tabTotal) / 2;
+    const tabHit = rect(tabLeft, tabsY - g.tab.hitH / 2, g.tab.w, g.tab.hitH);
+    const tabDaily = rect(tabLeft + g.tab.w + g.tab.gap, tabsY - g.tab.hitH / 2, g.tab.w, g.tab.hitH);
+    buttons.push({ id: 'tab-total', rect: tabHit });
+    buttons.push({ id: 'tab-daily', rect: tabDaily });
+  }
 
   const rulesY: number[] = [];
   for (let i = 0; i < RANK_RULE_LINES.length; i += 1) {
@@ -195,6 +221,7 @@ function build(hasSettings: boolean): RankPanelLayout {
     buttons,
     titleY: up(g.title.cyDown),
     subtitleY: up(g.subtitle.cyDown),
+    tabsY,
     rulesY,
     list: rect(panel.xMin + (p.w - g.card.w) / 2, up(g.list.top) - g.list.h, g.card.w, g.list.h),
     card: rect(panel.xMin + (p.w - g.card.w) / 2, up(g.card.top) - g.card.h, g.card.w, g.card.h),
@@ -207,8 +234,8 @@ function build(hasSettings: boolean): RankPanelLayout {
  * 退场期（`visible` 仍 true、`interactive` 已 false）落在板上的点击仍算面板的，
  * ⛔ 不放给底页 —— 否则「返回」位置连点会穿到下方橱窗（= 误进选关页）。
  */
-export function rankPanelContains(x: number, y: number, hasSettings: boolean): boolean {
-  return rectContains(rankPanelLayout(hasSettings).panel, x, y);
+export function rankPanelContains(x: number, y: number, hasSettings: boolean, hasTabs = false): boolean {
+  return rectContains(rankPanelLayout(hasSettings, hasTabs).panel, x, y);
 }
 
 /** 命中测试（退场期 / 未显示 ⇒ null）。 */
@@ -216,8 +243,9 @@ export function hitRankPanel(
   x: number,
   y: number,
   hasSettings: boolean,
+  hasTabs = false,
 ): RankPanelAction | null {
-  for (const button of rankPanelLayout(hasSettings).buttons) {
+  for (const button of rankPanelLayout(hasSettings, hasTabs).buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }
   return null;
@@ -232,6 +260,7 @@ interface MutableRankPanelView {
   board: RankBoard;
   settings: boolean;
   canvas: boolean;
+  tabs: boolean;
 }
 
 /** 关档默认视图（快照缺省 / 金样本字面量用；冻结共享实例）。 */
@@ -244,6 +273,7 @@ export const CLOSED_RANK_VIEW: RankPanelView = Object.freeze({
   board: 'settle-total',
   settings: false,
   canvas: false,
+  tabs: false,
 });
 
 export class RankPanel {
@@ -259,6 +289,7 @@ export class RankPanel {
   private _state: RankPanelState = 'unsupported';
   private _count = 0;
   private _queried = false;
+  private readonly _dailyDateKey: (() => string) | undefined;
   private readonly _view: MutableRankPanelView = {
     visible: false,
     progress: 0,
@@ -268,11 +299,13 @@ export class RankPanel {
     board: 'settle-total',
     settings: false,
     canvas: false,
+    tabs: false,
   };
 
   constructor(options: RankPanelOptions) {
     this._theme = options.theme;
     this._openSettings = options.openSettings;
+    this._dailyDateKey = options.dailyDateKey;
   }
 
   /** 订阅宿主 Provider；`null` = 宿主无该能力（打开时落 `unsupported`）。幂等。 */
@@ -356,19 +389,52 @@ export class RankPanel {
 
   hitTest(x: number, y: number): RankPanelAction | null {
     if (!this.interactive) return null;
-    return hitRankPanel(x, y, this._settingsVisible);
+    return hitRankPanel(x, y, this._settingsVisible, this._tabsVisible);
   }
 
   /** 静态边界命中（相位无关；退场期余震判定见 {@link rankPanelContains}）。 */
   contains(x: number, y: number): boolean {
-    return rankPanelContains(x, y, this._settingsVisible);
+    return rankPanelContains(x, y, this._settingsVisible, this._tabsVisible);
   }
 
   tap(action: RankPanelAction): void {
     if (action === 'settings') {
       this._openSettings?.();
-    } else {
-      this.close();
+      return;
+    }
+    // `[WXG-T-1190]` Tab 切换 = 就地重发 `init` + `rank:query`（不重播开合动画）。
+    if (action === 'tab-total') {
+      this.switchBoard('settle-total', '');
+      return;
+    }
+    if (action === 'tab-daily') {
+      this.switchBoard('daily', this._dailyDateKey ? this._dailyDateKey() : this._key);
+      return;
+    }
+    this.close();
+  }
+
+  /**
+   * `[WXG-T-1190]` 双 Tab 就地切榜：换 board/key 后重发 `init`（画布宿主再补 `rank:query`，
+   * 非画布宿主等子域 `ready` 回执再 query，与 {@link open} 同闸门）。⛔ 重开合动画。
+   */
+  switchBoard(board: RankBoard, key: string): void {
+    if (board === this._board && key === this._key) return;
+    this._board = board;
+    this._key = key;
+    this._count = 0;
+    this._queried = false;
+    const provider = this._provider;
+    if (!provider) {
+      this._state = 'unsupported';
+      return;
+    }
+    this._state = 'loading';
+    provider.send({ type: 'init', version: OPEN_DATA_VERSION, theme: this._theme, board });
+    if (this._canvasBacked) {
+      this._state = 'ready';
+      this._queried = true;
+      provider.send({ type: 'rank:query', board, key, order: 'desc', limit: RANK_QUERY_LIMIT });
     }
   }
 
@@ -383,11 +449,25 @@ export class RankPanel {
     v.board = this._board;
     v.settings = this._settingsVisible;
     v.canvas = this._canvasBacked;
+    v.tabs = this._tabsVisible;
     return v;
   }
 
   private get _settingsVisible(): boolean {
     return this._openSettings !== undefined && this._canAuth;
+  }
+
+  /** `[WXG-T-1190]` 双 Tab 激活 = 宿主注入每日能力 ∧ 当前榜 ∈ {总榜, 今日挑战}。 */
+  private get _tabsVisible(): boolean {
+    return (
+      this._dailyDateKey !== undefined &&
+      (this._board === 'settle-total' || this._board === 'daily')
+    );
+  }
+
+  /** 当前榜查询 key（`daily` = 当日日期键；`settle` = 关卡身份）。 */
+  get key(): string {
+    return this._key;
   }
 
   get visible(): boolean {

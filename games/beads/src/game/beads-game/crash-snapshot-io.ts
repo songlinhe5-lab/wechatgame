@@ -75,7 +75,8 @@ export class CrashSnapshotIO {
    */
   write(): void {
     // [WXG-T-1189] 禅意局零读写：不覆盖、不删除普通关残局（spec §3.1）。
-    if (this._host.mode === 'zen') return;
+    // [WXG-T-1190] 每日局同判例（spec §3.4）。
+    if (this._host.mode === 'zen' || this._host.mode === 'daily') return;
     const store = this._store;
     if (!store) return;
     const phase = this._host.phase;

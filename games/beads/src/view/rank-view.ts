@@ -21,7 +21,9 @@ import type { RankPanelView } from '../systems/rank-panel.js';
 import {
     RANK_BUTTON_BACK,
     RANK_BUTTON_SETTINGS,
+    RANK_DAILY_RULE_LINES,
     RANK_OPEN_DATA_TEXTURE,
+    RANK_PANEL_SUBTITLE_DAILY,
     RANK_PANEL_SUBTITLE_LEVEL,
     RANK_PANEL_SUBTITLE_TOTAL,
     RANK_PANEL_TITLE,
@@ -44,7 +46,7 @@ export function drawRankPanel(
     view: RankPanelView,
 ): void {
     if (!view.visible) return;
-    const layout = rankPanelLayout(view.settings);
+    const layout = rankPanelLayout(view.settings, view.tabs);
     const t = Math.max(0, Math.min(1, view.progress));
     const geo = modalFrameLayout(layout.panel, t);
     drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha * t);
@@ -66,20 +68,30 @@ export function drawRankPanel(
     });
 
     // 副标题：ready 态合并计数（`总榜 · 共 N 位好友上榜`）；画布宿主拿不到计数，只露榜名。
-    const boardLabel = view.board === 'settle-total' ? RANK_PANEL_SUBTITLE_TOTAL : RANK_PANEL_SUBTITLE_LEVEL;
-    const subText = view.state === 'ready' && !view.canvas
-        ? `${boardLabel}${RANK_SUBTITLE_SEP}${rankStatusText(view.state, view.count)}`
-        : boardLabel;
-    builder.text(geo.cx, frameY(geo, layout.subtitleY), subText, {
-        fill: palette.woodText,
-        font: frameFont(geo, UI_FONT.plateSub),
-        align: 'center',
-        baseline: 'middle',
-        shadow: BODY_SHADOW,
-    });
+    // `[WXG-T-1190]` 双 Tab 态副标行让位给 Tab 行（`cyDown 192` 同带 ⇒ ⛔ 叠字）。
+    if (!view.tabs) {
+        const boardLabel =
+            view.board === 'settle-total'
+                ? RANK_PANEL_SUBTITLE_TOTAL
+                : view.board === 'daily'
+                    ? RANK_PANEL_SUBTITLE_DAILY
+                    : RANK_PANEL_SUBTITLE_LEVEL;
+        const subText = view.state === 'ready' && !view.canvas
+            ? `${boardLabel}${RANK_SUBTITLE_SEP}${rankStatusText(view.state, view.count)}`
+            : boardLabel;
+        builder.text(geo.cx, frameY(geo, layout.subtitleY), subText, {
+            fill: palette.woodText,
+            font: frameFont(geo, UI_FONT.plateSub),
+            align: 'center',
+            baseline: 'middle',
+            shadow: BODY_SHADOW,
+        });
+    }
 
+    // 规则三行：`daily` 走今日挑战文案（行数一致 ⇒ `rulesY` 几何零漂）。
+    const ruleLines = view.board === 'daily' ? RANK_DAILY_RULE_LINES : RANK_RULE_LINES;
     for (let i = 0; i < layout.rulesY.length; i += 1) {
-        builder.text(geo.cx, frameY(geo, layout.rulesY[i]!), RANK_RULE_LINES[i]!, {
+        builder.text(geo.cx, frameY(geo, layout.rulesY[i]!), ruleLines[i]!, {
             fill: palette.woodText,
             font: frameFont(geo, UI_FONT.cell),
             align: 'center',
@@ -133,8 +145,28 @@ export function drawRankPanel(
         // 装扮馆通用按钮：返回 = 暖米浅木（cancel）；去设置开启 = 焦糖橡木（confirm）。
         if (button.id === 'back') {
             drawWoodActionButton(builder, bx, by, bw, bh, RANK_BUTTON_BACK, font, 'cancel', false, false, false);
-        } else {
+        } else if (button.id === 'settings') {
             drawWoodActionButton(builder, bx, by, bw, bh, RANK_BUTTON_SETTINGS, font, 'confirm', false, false, false);
+        } else if (button.id === 'tab-total' || button.id === 'tab-daily') {
+            // `[WXG-T-1190]` 双 Tab：热区 88 内居中绘视觉 56；当前榜 = confirm 高亮，另一 Tab = cancel。
+            const vh = frameLen(geo, RANK_PANEL_GEO.tab.visualH);
+            const vy = frameY(geo, (r.yMin + r.yMax) / 2) - vh / 2;
+            const active =
+                (button.id === 'tab-total' && view.board === 'settle-total') ||
+                (button.id === 'tab-daily' && view.board === 'daily');
+            drawWoodActionButton(
+                builder,
+                bx,
+                vy,
+                bw,
+                vh,
+                button.id === 'tab-total' ? RANK_PANEL_SUBTITLE_TOTAL : RANK_PANEL_SUBTITLE_DAILY,
+                font,
+                active ? 'confirm' : 'cancel',
+                false,
+                false,
+                false,
+            );
         }
     }
 }

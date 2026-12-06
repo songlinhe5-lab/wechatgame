@@ -14,7 +14,7 @@
  */
 
 import type { SaveDocument } from '@wxgame/framework';
-import { STAMINA_MAX, HEART_AD_GAIN, HEART_AD_DAILY_LIMIT } from '../config/tuning.js';
+import { STAMINA_MAX, HEART_AD_GAIN, HEART_AD_DAILY_LIMIT, SETTLE_SCORE_MAX } from '../config/tuning.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
 
@@ -26,7 +26,7 @@ import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
 const STAMINA_CUR_CEIL = STAMINA_MAX + HEART_AD_DAILY_LIMIT * HEART_AD_GAIN;
 
 export interface BeadsMeta extends SaveDocument {
-    version: 2;
+    version: 3;
     /**
      * 当前体力（心），钳 `[0, STAMINA_MAX + HEART_AD_DAILY_LIMIT × HEART_AD_GAIN]`。
      * §3.14 **v1.99**：广告加心可**突破** `STAMINA_MAX`（上限只限自然恢复）⇒ 上界不再
@@ -91,11 +91,20 @@ export interface BeadsMeta extends SaveDocument {
     powerupFreeUsedWindow: boolean;
     powerupFreeUsedRandom: boolean;
     powerupFreeUsedTray: boolean;
+    /**
+     * `[WXG-T-1190]` 最近一次每日挑战首通的本地日期键（`YYYY-M-D`）；`''` = 从未参与。
+     * 同日复刷不重发豆、不重记账（§3.2 发豆规则）。
+     */
+    dailyClearedDate: string;
+    /** 当前 7 日连胜天数（断签清零；`dailyClearedDate === ''` 时恒 0）。 */
+    dailyStreak: number;
+    /** 当日最高品质分（钳 `[0, SETTLE_SCORE_MAX]`；跨日由首通重置）。 */
+    dailyBestScore: number;
 }
 
 /** Meta sidecar storage key（与 run 存档分键）。 */
 export const META_SAVE_KEY = 'wxgame.beads.meta.v1';
-export const META_SAVE_VERSION = 2;
+export const META_SAVE_VERSION = 3;
 
 /**
  * Meta 档迁移链（§3.6 v1.95 冻结：**漏注册 = 整档回落**，最高危）。
@@ -110,6 +119,17 @@ export const META_MIGRATIONS: Readonly<Record<number, (old: Record<string, unkno
         powerupFreeUsedRandom: false,
         powerupFreeUsedTray: false,
         version: 2,
+    }),
+    /**
+     * v2→v3（`[WXG-T-1190]` 每日挑战）：新增三每日字段（缺省 `'' / 0 / 0` =
+     * 从未参与，偏向玩家零污染）。`META_MIGRATIONS[1]` 仍返 `version: 2`（链式逐级）。
+     */
+    2: (old) => ({
+        ...old,
+        dailyClearedDate: '',
+        dailyStreak: 0,
+        dailyBestScore: 0,
+        version: 3,
     }),
 };
 
@@ -133,6 +153,9 @@ export function defaultBeadsMeta(): BeadsMeta {
         powerupFreeUsedWindow: false,
         powerupFreeUsedRandom: false,
         powerupFreeUsedTray: false,
+        dailyClearedDate: '',
+        dailyStreak: 0,
+        dailyBestScore: 0,
     };
 }
 
@@ -197,6 +220,13 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
             ? (raw['staminaAnchorMs'] as number)
             : 0;
 
+    // `[WXG-T-1190]` 每日三字段：空日期强制清零 streak/bestScore（脏档不自洽降级），
+    // 品质分钳 [0, SETTLE_SCORE_MAX]。
+    const dailyClearedDate = str(raw['dailyClearedDate'], '');
+    const dailyStreak = dailyClearedDate === '' ? 0 : int(raw['dailyStreak'], 0);
+    const dailyBestScore =
+        dailyClearedDate === '' ? 0 : Math.min(SETTLE_SCORE_MAX, int(raw['dailyBestScore'], 0));
+
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
         // §3.14 v1.99：广告加心可突破上限 ⇒ 装载上界 = 上限 + 单日理论最大加心量
@@ -217,6 +247,9 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         powerupFreeUsedWindow: flag(raw['powerupFreeUsedWindow']),
         powerupFreeUsedRandom: flag(raw['powerupFreeUsedRandom']),
         powerupFreeUsedTray: flag(raw['powerupFreeUsedTray']),
+        dailyClearedDate,
+        dailyStreak,
+        dailyBestScore,
     };
 
     const changed =
@@ -235,7 +268,10 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         !sameIds(raw['ownedBeadStyleIds'], meta.ownedBeadStyleIds) ||
         raw['powerupFreeUsedWindow'] !== meta.powerupFreeUsedWindow ||
         raw['powerupFreeUsedRandom'] !== meta.powerupFreeUsedRandom ||
-        raw['powerupFreeUsedTray'] !== meta.powerupFreeUsedTray;
+        raw['powerupFreeUsedTray'] !== meta.powerupFreeUsedTray ||
+        raw['dailyClearedDate'] !== meta.dailyClearedDate ||
+        raw['dailyStreak'] !== meta.dailyStreak ||
+        raw['dailyBestScore'] !== meta.dailyBestScore;
 
     return { meta, changed };
 }

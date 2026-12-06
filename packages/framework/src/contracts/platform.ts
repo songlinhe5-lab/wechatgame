@@ -86,7 +86,7 @@ export interface PlatformInfo {
   readonly rewardedAdConfigured?: boolean;
 }
 
-export type RankBoard = 'settle' | 'settle-total' | 'sprint';
+export type RankBoard = 'settle' | 'settle-total' | 'sprint' | 'daily';
 
 export interface OpenDataTheme {
   readonly bg: string;

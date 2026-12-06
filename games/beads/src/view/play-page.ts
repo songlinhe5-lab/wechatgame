@@ -112,6 +112,7 @@ import {
     colorWaveColDelayMs,
     expandButtonLayout,
     powerupCardRects,
+    DAILY_HUD_CHIP_W,
     powerupLabelY,
     solverSequenceMs,
     trayLayout,
@@ -584,7 +585,8 @@ function drawHud(
     // 视图 ⛔ 不自算；零热区（只读显示位）。落位 = 顶栏左半（齿轮 88² 热区之右、计时胶囊之左）；
     // 分母形态（`★n/27` 类）归 `[待 UX 批]` = EP14-S4 / §6-T1，本批按 Story 口径只上最小臂。
     // [WXG-T-1189] 禅意局隐藏主线总星（Q3=A：零评价压力）。
-    if (snap.mode !== 'zen') {
+    // [WXG-T-1190] 每日局同隐藏（Q1=A：与主线星级严格隔离，chip 位改显「每日挑战」）。
+    if (snap.mode !== 'zen' && snap.mode !== 'daily') {
         builder.text(120, midY, `★${snap.starsTotal}`, {
             fill: palette.text,
             font: bodyFont(snap.largeText, 'hudSmall'),
@@ -598,7 +600,11 @@ function drawHud(
     // sprint「STAGE n」维持右对齐锚 DESIGN_W−30（BD-46 净空判据不变：chip 左缘距胶囊
     // 右缘 ≈147px > 原 89px 门槛，仍无压字风险；STAGE 10 ≈146px 不入 chip）。
     const label =
-        snap.mode === 'sprint' ? `STAGE ${snap.stageIndex + 1}` : `LV ${snap.levelIndex + 1}/${snap.levelCount}`;
+        snap.mode === 'sprint'
+            ? `STAGE ${snap.stageIndex + 1}`
+            : snap.mode === 'daily'
+                ? '每日挑战'
+                : `LV ${snap.levelIndex + 1}/${snap.levelCount}`;
     if (snap.mode === 'sprint') {
         builder.text(DESIGN_W - 30, midY, label, {
             fill: palette.text,
@@ -607,14 +613,16 @@ function drawHud(
             baseline: 'middle',
         });
     } else {
-        builder.rect(DESIGN_W - UI_CONTAINER.lvChipRightInset - UI_CONTAINER.lvChipW, midY - UI_CONTAINER.lvChipH / 2,
-            UI_CONTAINER.lvChipW, UI_CONTAINER.lvChipH, {
+        // `[WXG-T-1190]` 每日 chip 加宽一档显「每日挑战」（`DAILY_HUD_CHIP_W`），几何其余不动。
+        const chipW = snap.mode === 'daily' ? DAILY_HUD_CHIP_W : UI_CONTAINER.lvChipW;
+        builder.rect(DESIGN_W - UI_CONTAINER.lvChipRightInset - chipW, midY - UI_CONTAINER.lvChipH / 2,
+            chipW, UI_CONTAINER.lvChipH, {
             fill: palette.panel,
             stroke: palette.panelBorder,
             lineWidth: UI_CONTAINER.strokePanel,
             radius: UI_CONTAINER.radiusChip,
         });
-        builder.text(DESIGN_W - UI_CONTAINER.lvChipRightInset - UI_CONTAINER.lvChipW / 2, midY, label, {
+        builder.text(DESIGN_W - UI_CONTAINER.lvChipRightInset - chipW / 2, midY, label, {
             fill: palette.text,
             font: bodyFont(snap.largeText, 'hudSmall'),
             align: 'center',

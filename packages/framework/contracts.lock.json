@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "frozenByRfc": "ADR-0042",
+  "frozenByRfc": "ADR-0035",
   "contracts": {
     "audio.ts": {
       "sha256": "ad1e8aa2ae8ed844f168a3bad960b50d77044d557f7bcf440717e92b2493248f",
@@ -36,7 +36,7 @@
       ]
     },
     "platform.ts": {
-      "sha256": "5c65a3ebe0863d301b8585c62ec7b715403bf32af5d8a1de4bd91649fa27c76c",
+      "sha256": "61b0f55a4ac4ded9d8143651a57976577d919c26eae3cf136cc285179463c750",
       "symbols": [
         "AdOutcome",
         "AdService",

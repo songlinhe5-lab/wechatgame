@@ -1,0 +1,175 @@
+/**
+ * `[WXG-T-1190]` 每日同图挑战纯内核（TODO-MT-04 · Q1/Q3=A）。
+ *
+ * 全员同日严格同图、相邻两日绝不重复：本地日期键 `YYYY-M-D` 经 FNV-1a 32 位
+ * 确定性哈希从 `tier ≤ DAILY_POOL_MAX_TIER` 池选图。零 `Math.random`（L4）、
+ * 零存档依赖——纯函数，Meta 记账在 `meta-state.ts`。
+ *
+ * 日期口径（K-177）：判合法性必须按 UTC 解析后**回比原字段**，
+ * `Date.parse` 对日/月越位会静默滚到邻日，单看 NaN 不可区分。
+ */
+
+import {
+  DAILY_CHALLENGE_BASE_COINS,
+  DAILY_STREAK_CYCLE_DAYS,
+  DAILY_STREAK_MILESTONES,
+  DAILY_POOL_MAX_TIER,
+} from '../config/tuning/daily-challenge.js';
+import { difficultyOf, type DifficultyLevel } from '../game/difficulty.js';
+
+/** FNV-1a 32 位（offset basis 2166136261 / prime 16777619），无符号输出。 */
+export function fnv1a32(input: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619) >>> 0;
+  }
+  return hash >>> 0;
+}
+
+export interface DateYmd {
+  readonly year: number;
+  readonly month: number;
+  readonly day: number;
+}
+
+/** `YYYY-M-D`（月/日可不补零）严格解析 + UTC 回比（K-177），非法返回 `null`。 */
+export function parseDateKeyYmd(key: string): DateYmd | null {
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(key);
+  if (!m) return null;
+  const year = Number(m[1]);
+  const month = Number(m[2]);
+  const day = Number(m[3]);
+  if (month < 1 || month > 12 || day < 1) return null;
+  const t = Date.UTC(year, month - 1, day);
+  const back = new Date(t);
+  if (
+    back.getUTCFullYear() !== year ||
+    back.getUTCMonth() !== month - 1 ||
+    back.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return { year, month, day };
+}
+
+/** UTC 日减 1（零 DST 漂移）；非法输入返回 `null`。 */
+export function prevDateKey(key: string): string | null {
+  const ymd = parseDateKeyYmd(key);
+  if (!ymd) return null;
+  const back = new Date(Date.UTC(ymd.year, ymd.month - 1, ymd.day - 1));
+  return `${back.getUTCFullYear()}-${back.getUTCMonth() + 1}-${back.getUTCDate()}`;
+}
+
+/** `prev` 恰为 `next` 的前一日（两侧都先归一化，补零差异不影响判定）。 */
+export function isConsecutiveDateKey(prev: string, next: string): boolean {
+  return prev !== '' && prevDateKey(next) === normalizeDateKey(prev);
+}
+
+function normalizeDateKey(key: string): string | null {
+  const ymd = parseDateKeyYmd(key);
+  return ymd ? `${ymd.year}-${ymd.month}-${ymd.day}` : null;
+}
+
+const DAILY_HASH_PREFIX = 'beads-daily-v1:';
+
+/**
+ * 当日选图（返回 `levels` 原数组下标）：`tier ≤ DAILY_POOL_MAX_TIER` 池内哈希取模；
+ * 池空回落全表。`pool.length > 1` 时若与昨日同槽 ⇒ 后移一位 ⇒ 相邻两日零重复。
+ */
+export function pickDailyLevelIndex(dateKey: string, levels: readonly DifficultyLevel[]): number {
+  if (levels.length === 0) return 0;
+  const pool: number[] = [];
+  for (let i = 0; i < levels.length; i += 1) {
+    if (difficultyOf(levels[i]).tier <= DAILY_POOL_MAX_TIER) pool.push(i);
+  }
+  const candidates: readonly number[] = pool.length > 0 ? pool : levels.map((_lv, i) => i);
+  const rawIdx = (key: string): number => fnv1a32(DAILY_HASH_PREFIX + key) % candidates.length;
+  let pick = rawIdx(dateKey);
+  if (candidates.length > 1) {
+    const prev = prevDateKey(dateKey);
+    if (prev !== null && rawIdx(prev) === pick) pick = (pick + 1) % candidates.length;
+  }
+  return candidates[pick];
+}
+
+/** 截至 `todayKey` 仍有效的连胜天数：今日已通/昨日连续 ⇒ 原值，断签 ⇒ 0。 */
+export function effectiveDailyStreak(clearedDate: string, streak: number, todayKey: string): number {
+  if (streak <= 0 || clearedDate === '') return 0;
+  if (clearedDate === todayKey || isConsecutiveDateKey(clearedDate, todayKey)) return streak;
+  return 0;
+}
+
+/** 周期日 `cycleDay ∈ [1,7]` 的加赠豆数（非里程碑 ⇒ 0）。 */
+export function dailyMilestoneBonus(cycleDay: number): number {
+  let bonus = 0;
+  for (let i = 0; i < DAILY_STREAK_MILESTONES.length; i += 1) {
+    const ms = DAILY_STREAK_MILESTONES[i];
+    if (ms.day === cycleDay) bonus += ms.bonusCoins;
+  }
+  return bonus;
+}
+
+/** 存档里的每日三字段投影（`BeadsMeta` 的每日子集）。 */
+export interface DailyProgressInput {
+  readonly clearedDate: string;
+  readonly streak: number;
+  readonly bestScore: number;
+}
+
+/** 一次通关后的记账结果（meta-state 落盘 + 发豆 + 榜单上报判据）。 */
+export interface DailyClearOutcome extends DailyProgressInput {
+  readonly firstClearToday: boolean;
+  readonly cycleDay: number;
+  readonly totalCoins: number;
+  readonly isNewBest: boolean;
+}
+
+/**
+ * 连胜/发豆核心（spec §3.2）：同日复刷 `totalCoins=0`、`streak` 不变、`bestScore=max`；
+ * 当日首通连续则 `streak+1` 否则 `1`，`cycleDay = ((streak−1) % 7) + 1`，
+ * `totalCoins = 30 + dailyMilestoneBonus(cycleDay)`（第 3 天 60、第 7 天 110、第 8 天回滚 30）。
+ */
+export function computeDailyClearProgress(
+  prev: DailyProgressInput,
+  dateKey: string,
+  score: number,
+): DailyClearOutcome {
+  if (parseDateKeyYmd(dateKey) === null) {
+    return {
+      clearedDate: prev.clearedDate,
+      streak: prev.streak,
+      bestScore: prev.bestScore,
+      firstClearToday: false,
+      cycleDay: 0,
+      totalCoins: 0,
+      isNewBest: false,
+    };
+  }
+  const safeScore = score > 0 ? Math.round(score) : 0;
+  const sameDay = prev.clearedDate === dateKey;
+  if (sameDay) {
+    const streak = prev.streak > 0 ? prev.streak : 1;
+    return {
+      clearedDate: dateKey,
+      streak,
+      bestScore: Math.max(prev.bestScore, safeScore),
+      firstClearToday: false,
+      cycleDay: ((streak - 1) % DAILY_STREAK_CYCLE_DAYS) + 1,
+      totalCoins: 0,
+      isNewBest: safeScore > prev.bestScore,
+    };
+  }
+  const consecutive = isConsecutiveDateKey(prev.clearedDate, dateKey);
+  const streak = consecutive ? prev.streak + 1 : 1;
+  const cycleDay = ((streak - 1) % DAILY_STREAK_CYCLE_DAYS) + 1;
+  return {
+    clearedDate: dateKey,
+    streak,
+    bestScore: safeScore,
+    firstClearToday: true,
+    cycleDay,
+    totalCoins: DAILY_CHALLENGE_BASE_COINS + dailyMilestoneBonus(cycleDay),
+    isNewBest: safeScore > 0,
+  };
+}

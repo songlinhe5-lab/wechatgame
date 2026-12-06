@@ -87,6 +87,8 @@ export interface SnapshotSource {
     readonly assist: 'off' | 'bot';
     /** EP15-S4：结算面板回放钮显隐（壳层判定，只读）。 */
     readonly replayAvailable: boolean;
+    /** `[WXG-T-1190]` 本次通关品质分（`daily` 结算经 `score` 槽投影，⛔ 新增快照字段）。 */
+    readonly lastSettleScore: number;
     readonly levelIndex: number;
     readonly levels: readonly BeadsLevelRaw[];
     readonly stageIndex: number;
@@ -215,7 +217,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.mode = src.mode;
     s.assist = src.assist;
     // [WXG-T-1189] 禅意局零回放入口（不覆盖普通关 lastRecording 的展示位）。
-    s.clearReplayAvailable = src.mode === 'zen' ? false : src.replayAvailable;
+    // [WXG-T-1190] 每日局同判例：零回放入口。
+    s.clearReplayAvailable = src.mode === 'zen' || src.mode === 'daily' ? false : src.replayAvailable;
     s.levelIndex = src.levelIndex;
     const currentLevel = src.levels[src.levelIndex];
     s.levelId = src.mode === 'sprint' ? 'sprint' : currentLevel ? levelIdOf(currentLevel) : '';
@@ -334,7 +337,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         s.traySelected >= 0 ? src.tray.selectedColor : (src.boardSelected ? src.boardSelected.color : -1);
 
     // Sprint HUD (normal mode keeps zeros — the view hides the block).
-    s.score = src.mode === 'sprint' ? src.sprint.score : 0;
+    // [WXG-T-1190] `daily` 复用本槽投影**品质分**（零新增快照字段，用户 2026-12-06 裁定；
+    // 视图只在每日结算面板消费，⛔ 与冲刺 SCORE HUD 同屏互斥）。
+    s.score =
+      src.mode === 'sprint' ? src.sprint.score : src.mode === 'daily' ? src.lastSettleScore : 0;
     s.multiplier = src.mode === 'sprint' ? src.sprint.multiplier : 1;
     s.streak = src.mode === 'sprint' ? src.sprint.streak : 0;
     s.stageIndex = src.stageIndex;

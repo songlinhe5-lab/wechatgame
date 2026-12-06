@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   OPEN_DATA_VERSION,
+  RANK_BOARDS,
   RANK_ERROR_CODES,
   isCompatibleOpenDataVersion,
   isOpenDataToHost,
@@ -39,7 +40,7 @@ const CHILD_MESSAGES: readonly OpenDataToHost[] = [
   { type: 'rank:error', board: 'settle', code: 'no-auth' },
 ];
 
-const RANK_BOARDS: readonly RankBoard[] = ['settle', 'settle-total', 'sprint'];
+const BOARDS_SENTINEL: readonly RankBoard[] = ['settle', 'settle-total', 'sprint', 'daily'];
 
 describe('opendata protocol shape', () => {
   it('declares all host→subdomain and subdomain→host message kinds', () => {
@@ -55,7 +56,8 @@ describe('opendata protocol shape', () => {
       'rank:ready',
       'rank:error',
     ]);
-    expect(RANK_BOARDS).toEqual(['settle', 'settle-total', 'sprint']);
+    expect(BOARDS_SENTINEL).toEqual(['settle', 'settle-total', 'sprint', 'daily']);
+    expect([...RANK_BOARDS]).toEqual(['settle', 'settle-total', 'sprint', 'daily']);
     expect([...RANK_ERROR_CODES]).toEqual(['no-auth', 'empty', 'api-missing', 'fail']);
   });
 

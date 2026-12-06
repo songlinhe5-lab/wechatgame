@@ -5,6 +5,7 @@
  */
 
 export const TOTAL_KV_KEY = 'beads_settle_total';
+export const DAILY_KV_KEY = 'beads_daily_score';
 
 export interface FriendRow {
   readonly id: string;
@@ -55,6 +56,39 @@ export function parseFriendRows(
     if (raw === null) continue;
     const score = Number(raw);
     if (!Number.isFinite(score) || score < 0 || Math.floor(score) !== score) continue;
+    rows.push({
+      id: typeof item.openid === 'string' && item.openid.length > 0 ? item.openid : `idx-${i}`,
+      nickname: typeof item.nickname === 'string' ? item.nickname : '',
+      avatarUrl: typeof item.avatarUrl === 'string' ? item.avatarUrl : '',
+      score,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Parse daily KV entries `<date>:<nonNegInt>` (WXG-T-1190). Strict: exactly one
+ * `:`, date must equal `dateKey` (non-empty), score a non-negative integer.
+ * Cross-day / malformed entries are silently skipped ⇒ natural per-day reset.
+ */
+export function parseDailyFriendRows(
+  result: FriendCloudStorageResult | null | undefined,
+  dateKey: string,
+): FriendRow[] {
+  const rows: FriendRow[] = [];
+  const items = result?.data;
+  if (!Array.isArray(items) || dateKey === '') return rows;
+  for (let i = 0; i < items.length; i += 1) {
+    const item = items[i];
+    const raw = findKv(item, DAILY_KV_KEY);
+    if (raw === null) continue;
+    const sep = raw.indexOf(':');
+    if (sep <= 0 || raw.indexOf(':', sep + 1) !== -1) continue;
+    if (raw.slice(0, sep) !== dateKey) continue;
+    const scoreStr = raw.slice(sep + 1);
+    if (!/^\d+$/.test(scoreStr)) continue;
+    const score = Number(scoreStr);
+    if (!Number.isFinite(score)) continue;
     rows.push({
       id: typeof item.openid === 'string' && item.openid.length > 0 ? item.openid : `idx-${i}`,
       nickname: typeof item.nickname === 'string' ? item.nickname : '',

@@ -22,6 +22,7 @@ describe('generated protocol', () => {
   it('mirrors the frozen version and enums', () => {
     expect(OPEN_DATA_VERSION).toBe(1);
     expect(RANK_BOARDS).toContain('settle-total');
+    expect(RANK_BOARDS).toContain('daily');
     expect(RANK_ERROR_CODES).toContain('no-auth');
   });
 

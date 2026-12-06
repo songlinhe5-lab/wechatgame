@@ -201,7 +201,7 @@ export function buildMetaView(
         // 所以进出场缩到 0.9 时框会比可见面板大一圈 —— 这正是要看见的事实，不做 `frame*` 换算。
         const rank = data.rank;
         if (rank !== undefined && rank.visible) {
-            for (const button of rankPanelLayout(rank.settings).buttons) {
+            for (const button of rankPanelLayout(rank.settings, rank.tabs).buttons) {
                 drawHitBox(
                     builder,
                     button.rect.xMin,

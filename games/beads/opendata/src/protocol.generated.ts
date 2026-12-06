@@ -6,7 +6,7 @@
 
 export const OPEN_DATA_VERSION = 1;
 
-export const RANK_BOARDS = ['settle', 'settle-total', 'sprint'] as const;
+export const RANK_BOARDS = ['settle', 'settle-total', 'sprint', 'daily'] as const;
 export type RankBoard = (typeof RANK_BOARDS)[number];
 
 export const RANK_ERROR_CODES = ['no-auth', 'empty', 'api-missing', 'fail'] as const;

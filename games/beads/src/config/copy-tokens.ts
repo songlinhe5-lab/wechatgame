@@ -52,6 +52,8 @@ export const COPY_TOKENS = Object.freeze({
      */
     btn_bot_demo_label: '看演示',
     btn_gallery_label: '展厅',
+    /** `[WXG-T-1190]` 主菜单「每日」纸钮文案（每日同图挑战入口，叠于展厅正上方）。 */
+    btn_daily_label: '每日',
     /**
      * `tokens.md §7` **新增·[待 art 确认]**（2026-10-22 · WXG-T-351 落码批草案）：
      * 道具购买确认弹窗标题。`{n}` = 单价（`POWERUP_BUY_PRICE_*`），**渲染期替换**，余字不改。

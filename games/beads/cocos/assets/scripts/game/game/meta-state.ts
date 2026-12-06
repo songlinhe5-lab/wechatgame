@@ -31,6 +31,7 @@ import {
     CLEAR_COIN_REPLAY_CAPPED_NORMAL,
     CLEAR_COIN_REPLAY_DAILY_CAP,
     CLEAR_COIN_REPLAY_NORMAL,
+    DAILY_STREAK_CYCLE_DAYS,
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
     HEART_PRICE_LADDER,
@@ -40,6 +41,11 @@ import {
     STAMINA_REGEN_MIN_MS,
     STAR_MAX,
 } from '../config/tuning';
+import {
+    computeDailyClearProgress,
+    effectiveDailyStreak,
+    type DailyClearOutcome,
+} from '../systems/daily-challenge';
 import {
     META_MIGRATIONS,
     META_SAVE_KEY,
@@ -110,6 +116,10 @@ export class MetaState {
     /** 当日复刷已发豆（§3.14 v1.81 日上限；跨 `_replayDate` 归零）。 */
     private _replayCoins: number;
     private _replayDate: string;
+    /** `[WXG-T-1190]` 每日挑战三字段镜像（真源 = `BeadsMeta.daily*`）。 */
+    private _dailyDate: string;
+    private _dailyStreak: number;
+    private _dailyBest: number;
     /** 已买断/初始拥有的皮肤（落档集合，§3.7 v1.83；真源 = `BeadsMeta.ownedSkinIds`）。 */
     private _ownedSkins: Set<string>;
     /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
@@ -144,6 +154,9 @@ export class MetaState {
         this._heartAdDate = d.heartAdDate;
         this._replayCoins = d.replayCoinsToday;
         this._replayDate = d.replayCoinsDate;
+        this._dailyDate = d.dailyClearedDate;
+        this._dailyStreak = d.dailyStreak;
+        this._dailyBest = d.dailyBestScore;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
@@ -171,6 +184,9 @@ export class MetaState {
         this._heartAdDate = d.heartAdDate;
         this._replayCoins = d.replayCoinsToday;
         this._replayDate = d.replayCoinsDate;
+        this._dailyDate = d.dailyClearedDate;
+        this._dailyStreak = d.dailyStreak;
+        this._dailyBest = d.dailyBestScore;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         this._emit('wallet:changed', { coins: this._coins });
@@ -283,6 +299,65 @@ export class MetaState {
     beadStylePrice(id: string): number | null {
         const price = BEAD_STYLE_PRICES_COINS[id];
         return price === undefined ? null : price;
+    }
+
+    // ────────────────────────────────────────── daily challenge read-only (WXG-T-1190)
+
+    /** 本地日历日键（与签到同口径 `YYYY-M-D`）。 */
+    get todayDateKey(): string {
+        return dateKey(this._clock());
+    }
+
+    /** 最近一次每日首通的日期键；`''` = 从未参与。 */
+    get dailyClearedDate(): string {
+        return this._dailyDate;
+    }
+
+    /** 今日是否已完成每日首通（主菜单红点判据取反）。 */
+    get dailyClearedToday(): boolean {
+        return this._dailyDate !== '' && this._dailyDate === this.todayDateKey;
+    }
+
+    /** 截至今日仍有效的连胜天数（断签 ⇒ 0，`effectiveDailyStreak` 投影）。 */
+    get dailyStreak(): number {
+        return effectiveDailyStreak(this._dailyDate, this._dailyStreak, this.todayDateKey);
+    }
+
+    /** 当前有效连胜在 7 日周期中的日序（无有效连胜 ⇒ 0）。 */
+    get dailyCycleDay(): number {
+        const s = this.dailyStreak;
+        return s > 0 ? ((s - 1) % DAILY_STREAK_CYCLE_DAYS) + 1 : 0;
+    }
+
+    /** 当日最高品质分（非当日 ⇒ 0）。 */
+    get dailyBestScoreToday(): number {
+        return this._dailyDate === this.todayDateKey ? this._dailyBest : 0;
+    }
+
+    /**
+     * 每日首通/复刷记账（spec §3.3）：`computeDailyClearProgress` 定连胜与发豆，
+     * 落盘三字段 + 加豆 + `wallet:changed` + 云脏标（`onSaveWritten`）。
+     * 同日复刷 ⇒ `totalCoins = 0`、仅可能刷新 `bestScore`。
+     */
+    recordDailyClear(dayKey: string, score: number): DailyClearOutcome {
+        const outcome = computeDailyClearProgress(
+            { clearedDate: this._dailyDate, streak: this._dailyStreak, bestScore: this._dailyBest },
+            dayKey,
+            score,
+        );
+        this._dailyDate = outcome.clearedDate;
+        this._dailyStreak = outcome.streak;
+        this._dailyBest = outcome.bestScore;
+        if (outcome.totalCoins > 0) this._coins += outcome.totalCoins;
+        this._save.patch({
+            dailyClearedDate: this._dailyDate,
+            dailyStreak: this._dailyStreak,
+            dailyBestScore: this._dailyBest,
+            coins: this._coins,
+        });
+        this._saveAndNotify();
+        if (outcome.totalCoins > 0) this._emit('wallet:changed', { coins: this._coins });
+        return outcome;
     }
 
     // ───────────────────────────────────────────────────────────── mutation

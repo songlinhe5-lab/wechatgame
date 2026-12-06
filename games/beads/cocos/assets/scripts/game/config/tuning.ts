@@ -28,5 +28,6 @@ export * from './tuning/poster';
 export * from './tuning/timeout-panel';
 export * from './tuning/signin-panel';
 export * from './tuning/rank-panel';
+export * from './tuning/daily-challenge';
 export * from './tuning/replay';
 export * from './tuning/replay-ui';

@@ -101,6 +101,9 @@ export const CLEAR_PANEL_TITLE = '过关';
 /** `[WXG-T-1189 · TODO-MT-03]` 禅意完工面板标题（Q3=A：无星、无豆、无差距提示）。 */
 export const ZEN_CLEAR_PANEL_TITLE = '禅意完工';
 
+/** `[WXG-T-1190 · TODO-MT-04]` 每日通关面板标题（Q1=A：星 + 品质分 + 奖励行 + 三钮）。 */
+export const DAILY_CLEAR_PANEL_TITLE = '每日通关';
+
 /**
  * 回放入口小钮（**临时功能触发入口**，一期测试用）：独立 160×96，绝对坐标。
  * 对齐 Figma `过关结算 269:44` 的 `312:38`（x=463，牌坐标 top=385 ⇒ y-up 底 = 1334−385−96 = 853）。
@@ -183,6 +186,12 @@ export function clearPanelLabel(id: ClearPanelAction, lastLevel: boolean, mode: 
     if (id === 'retry') return '分享';
     if (id === 'menu') return '回展厅';
     return '回放';
+  }
+  // `[WXG-T-1190]` 每日三钮（Q1=A）：好友榜 / 冲高分（免体力 retry）/ 回主界面。
+  if (mode === 'daily') {
+    if (id === 'next') return '好友榜';
+    if (id === 'retry') return '冲高分';
+    return '回主界面';
   }
   if (id === 'menu') return '回主界面';
   if (id === 'retry') return '重玩';

@@ -178,6 +178,13 @@ export interface BeadsGameOptions {
      */
     readonly onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
     /**
+     * `[WXG-T-1190 · TODO-MT-04]` 每日挑战通关回调（spec §3.4）：`level-clear` 的
+     * `daily` 独占分支调用。`dateKey` = 开局日期快照；shell 侧走
+     * `MetaState.recordDailyClear` 落账 + 当日新高时 `submitRankScore('daily', ...)`。
+     * 缺省（无 shell）⇒ 不发豆、面板不显示奖励行（后向兼容）。
+     */
+    readonly onDailyClear?: (dateKey: string, settleScore: number, stars: number) => ClearCoinGrant | null | undefined;
+    /**
      * 广告加心是否还可用（§3.14 **v1.99** 闸门 = **只剩日限**；旧「满心闸门」已废 —— 加心可突破
      * 上限）：`false` ⇒ 不拉起 `stamina-refill` 位（避免「看完广告什么都没加」）。
      * 缺省 = 不设门（后向兼容）。

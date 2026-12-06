@@ -165,8 +165,9 @@ describe('S6 §3.6 常量镜像（v1.95）', () => {
     expect(POWERUP_FREE_USES).toBe(1); // 值未动；语义 = 账号级永久每型 1 次（另有用例锁）
     expect(AD_PLACEMENTS).toBe(4); // 3 道具 + 扩展（布局 A）
     // §8-23 守卫：升版必须带迁移（漏注册 = 整档回落老玩家经济，§3.6 v1.95 最高危）。
-    expect(META_SAVE_VERSION).toBe(2);
+    expect(META_SAVE_VERSION).toBe(3);
     expect(META_MIGRATIONS[1], 'v1→v2 迁移必须同批注册').toBeTypeOf('function');
+    expect(META_MIGRATIONS[2], 'v2→v3 迁移必须同批注册（WXG-T-1190）').toBeTypeOf('function');
   });
 });
 

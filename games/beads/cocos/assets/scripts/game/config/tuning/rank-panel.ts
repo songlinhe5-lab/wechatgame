@@ -20,6 +20,11 @@ export const RANK_PANEL_GEO = {
     /** ✕ 中心（相对木牌左上角）；热区仍走 `TOUCH_MIN` 方钮。 */
     close: { cx: 533, cyDown: 47, visual: 38, arm: 8 },
     btn: { w: 240, h: 88, gap: 29, yDown: 915 },
+    /**
+     * `[WXG-T-1190]` 「总榜 / 今日挑战」双 Tab（Q4=A）：两钮 w=240、gap=29 ⇒ 整行 509
+     * 与空态卡同宽居中；视觉 h=56、热区 h=88（≥ `TOUCH_MIN`）居中 `cyDown=192`。
+     */
+    tab: { w: 240, gap: 29, visualH: 56, hitH: 88, cyDown: 192 },
 } as const;
 
 /** 规则说明三行（稿面 `502:36`，产品文案 ⇒ 单源于此，⛔ 视图不另写字面）。 */

@@ -44,6 +44,8 @@ export interface PanelRouterHost {
   share(): void;
   /** 结算面板「好友这关榜」上下文入口（`[WXG-T-432]`；ADR-0035 §5.2 S-3）。 */
   openLevelRank(): void;
+  /** `[WXG-T-1190]` 每日结算「好友榜」：开今日挑战榜（`daily` + 开局日期键）。 */
+  openDailyRank(): void;
   /** Fail 弹窗 dismiss ✕：进入放弃确认态（叠 confirm dialog）。 */
   setFailConfirming(yes: boolean): void;
 }
@@ -112,6 +114,13 @@ export class PanelRouter {
         if (h.mode === 'zen') {
           if (action === 'next') h.retryLevel();
           else if (action === 'retry') h.share();
+          else if (action === 'menu') h.openMenu();
+          return true;
+        }
+        // `[WXG-T-1190 · TODO-MT-04]` 每日三钮（Q1=A）：好友榜 / 冲高分（免体力 retry）/ 回主界面。
+        if (h.mode === 'daily') {
+          if (action === 'next') h.openDailyRank();
+          else if (action === 'retry') h.retryLevel();
           else if (action === 'menu') h.openMenu();
           return true;
         }
