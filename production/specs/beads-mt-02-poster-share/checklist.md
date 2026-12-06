@@ -101,3 +101,13 @@
   1. `T-Fix-01 [P1]` `poster-view.ts:79,101` — 深棕木底 `WOOD_CONTENT_BG`（`#6B3D1B`）上用深藏青 `palette.text`（1.51:1）与灰紫 `palette.textDim`（1.84:1），几乎不可读。
   2. `T-Fix-02 [P1]` `poster-view.ts:70-103` — 标语 `28px` 居中于 `x=320, y=78`（`x∈[194,446]`）斜穿 `artFrame` 右框（`x=356`）并压 `artFace` 底缘（`y=88`）；右侧列作品名 `40px` 与统计行 `28px`（≈264px）严重溢出 `196px` 统计框乃至 `640px` 画布。
   3. `T-Fix-03 [P1]` `gallery-view.ts:178` — `galleryShareHint` 以无阴影奶油白 `WOOD_CONTENT_TEXT`（`#FDF6E2`）绘在纸白回退底 `palette.panel`（`#FFFCF6`）上，对比度仅 1.06:1；顺手收口 `stars` 非整数取整与 `elapsedMs` 非有限数守卫（P2）。
+
+### 第 2 轮独立盲审（Neon · 2026-12-06）
+- **审阅范围**：`63341b97..9548e82e`（返工提交 `d8a2471e` + 回填 `9548e82e`；累计施工 `94ec3ea4` + `d8a2471e`；并发提交 `cd1f931c..18e9dd5b` 属 WXG-T-1185/1188/编辑器 `.meta` 已隔离）。
+- **白名单复核**：返工轮仅触及 8 件（3 源码 + 3 镜像 + `poster-share.test.ts` + `checklist.md`；`ctx/` 为 pre-commit 自动产物），100% 落位 `spec.md §4` 硬白名单；零改动 `packages/framework/**` 与 UI 金样。
+- **返工项逐条核验**：
+  - `T-Fix-01` ✅：`poster-view.ts:69-114` 深棕木底全文本已清零 `palette.text`/`palette.textDim`，作品名 `WOOD_CONTENT_TEXT` + 阴影（8.3:1），标语 `palette.plateSubInk`（6.0:1），单测逐命令锁死。
+  - `T-Fix-02` ✅：标语移入右列 `x = infoX + infoW / 2 = 490 ≥ 356`、`UI_FONT.cell` 22px 零穿框；右列字号收敛（`brand→plateTitle`、作品名 `panelButton` 30px + 超 7 字截断为 6 字+`…`、章节/星 `levelCellName` 24px、统计三行 `cell` 22px + 左距 `x+12`），单测钉死。
+  - `T-Fix-03` ✅：`gallery-view.ts:178` `galleryShareHint` 改用 `palette.text`（纸白与木牌双态高对比）；`poster-export.ts:62,66` 与 `poster-view.ts:90,98` 均已补齐 `Number.isFinite` + `Math.floor` 钳位与有限耗时守卫，单测覆盖 `stars: 2.5` 与 `elapsedMs: Infinity`。
+- **独立门禁复跑**：定向 5 文件 vitest **5 passed / 101 passed（0 failed）**；`verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`check:tasks` / `check:links` 全绿；`kb:sync -- --task=WXG-T-1187` 活跃 249 / 归档 0（**新增 0 / 修改 0 / 激活 0 / 归档 0**）。
+- **总体裁定**：**PASS（零缺陷）** — 准予收口。

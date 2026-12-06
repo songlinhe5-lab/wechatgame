@@ -15407,7 +15407,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：TODO-MT-02 成品海报一键生成与微信分享（交接包）
 
-**状态**：📋 规划毕待执行端开工（2026-12-06，Neon·规划轨；用户拍板 Q1–Q4=A）
+**状态**：✅ 完成（2026-12-06，Neon·规划/二轮盲审 PASS 零缺陷；用户拍板 Q1–Q4=A）
 
 **目标与范围（用户 2026-12-06 四问拍板）**：
 - **Q1 = A**：在展厅纪念卡（`gallery-card`）底部落盘对称双钮「返回 + 分享海报」（`cardBack`/`cardShare` 各 `232×88`，齐边 `cardInfo`、总览页保持单钮 `back`），并同步升级通关页（`FinishPanel`）现有「炫耀」钮经 `BeadsGameOptions.onShareRequest` 走动态海报导出；不动 `ClearPanel`/`FinishPanel` 版面 ⇒ 零 UI 金样本漂移。
@@ -15415,9 +15415,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Q3 = A**：新增 `ui/poster-export.ts`（严守 L6 依赖方向 `game/ → ui/ → view/`），确定性动态炫耀文案 `buildPosterShareTitle`（恒 ≤ 30 字，严守 `copy-tokens.ts` 红线，首通耗时/老档分流、超长作品名安全截断）；离屏导出显式设置 `canvas.width/height`（修补 `wx.createCanvas()` 忽略宽高参数），按 `toTempFilePathSync`（`wx-temp`）→ `toDataURL`（`data-url`）→ `fallback`（`share-card.jpg`）优雅降级；派发时同步刷新 `SocialPort.setPassiveShare`，主动分享按 `!(social instanceof NullSocialPort)` 去重（兼容旧 `services.share` 单测），全程吞错零副作用。
 - **Q4 = A**：零改动 `packages/framework/**`（含 ADR-0040/0042 契约锁 `contracts/**`）；经 `BeadsShellOptions.createOffscreenCanvas` / `onPosterExported` 注入离屏能力（`BeadsBootstrap.ts` 接 `hostEnv.createOffscreenCanvas`，`dev/harness/main.ts` 接浏览器 `<canvas>` 与 PNG 下载/日志回调）。
 
-**边界与披露**：硬白名单共 30 件（含 13 份 `framework:sync` Cocos 镜像与 `tests/poster-share.test.ts`）；严禁修改 `packages/framework/**`、`.scene/.prefab/.meta`、`systems-index.md §3`、`palette.ts`/`wood-palette.ts`、`SAVE_VERSION` 与 UI 金样；并发工作树现存未提交 `M games/beads/package.json`（K-045）严禁触碰或夹带。
+**边界与披露**：硬白名单共 30 件（含 13 份 `framework:sync` Cocos 镜像与 `tests/poster-share.test.ts`）；严禁修改 `packages/framework/**`、`.scene/.prefab/.meta`、`systems-index.md §3`、`palette.ts`/`wood-palette.ts`、`SAVE_VERSION` 与 UI 金样；并发工作树与并发提交（WXG-T-1185/1188/编辑器 `.meta`）均已隔离。
 
-**产出**：`production/specs/beads-mt-02-poster-share/{spec,tasks,checklist}.md`；Base Commit `8ece7e06`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。
+**施工与二轮盲审收口（2026-12-06）**：
+- 规划交接包落盘 `0ecf1d54`；执行端落码 `94ec3ea4`（30/30 全落白名单，含 13 份 Cocos 镜像与新增 `games/beads/tests/poster-share.test.ts`）+ 回填 `e4653c34`（披露三处规划稿契约微偏：`viewport.resize(POSTER_W, POSTER_H)` / `palette.background` / `play.levelIndex`，经盲审核实均为实码正确并追认保留）。
+- 一轮独立盲审（Neon，`0ecf1d54..e4653c34`）虽自动化门禁 26/26 全绿，但逐行色度与几何复算检出 3 项 P1 实帧可读性/版式缺陷并挂接 `63341b97`：`T-Fix-01 [P1]`（深棕木底 `#6B3D1B` 上作品名用 `palette.text` 1.51:1、标语用 `palette.textDim` 1.84:1）、`T-Fix-02 [P1]`（标语 `28px` 居中于 `x=320` 横穿 `artFrame` 右框 `x=356` 并压 `artFace` 底缘；右列作品名 `40px` 与统计行 `28px` 溢出 `196px` 统计框及 `640px` 画布）、`T-Fix-03 [P1]`（纪念卡 `galleryShareHint` 奶油白绘在纸白回退底对比度仅 1.06:1 + 顺手收口 `stars` 非整数取整与 `elapsedMs` 非有限数守卫）。
+- 执行端返工 `d8a2471e`（8 件全落白名单）+ 回填 `9548e82e` 一次性清零 `T-Fix-01..03` 并补齐 5 条硬断言；二轮独立盲审（Neon，`63341b97..9548e82e`）逐行复核并独立跑通定向 5 文件 vitest **101/101 passed**、`verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0** ⇒ 裁定 **PASS（零缺陷）**。
+- `kb:sync -- --task=WXG-T-1187`：活跃 249 / 归档 0（**新增 0 / 修改 0 / 激活 0 / 归档 0**）。
+
+**产出**：`production/specs/beads-mt-02-poster-share/{spec,tasks,checklist}.md`；施工 `94ec3ea4` + 返工 `d8a2471e`；Base Commit `8ece7e06`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。
 
 ---
 

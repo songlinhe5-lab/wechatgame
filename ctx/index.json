@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "34ddf8d0988826feee619cc8ab55c4c753cec413a11fa12e80af195acb36962c",
+      "sha256": "0e36852a1b4ac700ac0651fffb84adf658402da674152bb5782569ecdd6329dc",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 520277 15436 normal",
+          "summary": "1 production/TASKS-DETAIL.md 520747 15442 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "6acd9cee58e7a96e5bccc78d76ca57c2fb19cc4b81689374b372e9e0249e9194",
+      "sha256": "de12fbdad4a1729f4aad97a270f4c0bbd04b996665a82e3da92bc1ef4c496e1f",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 488 行 / 151793 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 488 行 / 151915 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15436 行 / 520277 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15442 行 / 520747 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15437 · §WXG-T-1177=15172+18 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15443 · §WXG-T-1177=15172+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 520277,
-      "lines": 15436,
-      "sha256": "60d7248d13efb014d20ad570a65543d40ec9d47ca704ba7fede0fbee0b56302a",
+      "tokens": 520747,
+      "lines": 15442,
+      "sha256": "5f9b709df64b88299542a5fd6de361d2c1b90f43ecb9b8dab564df39e292a215",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15437,
-          "tokens": 520260,
+          "endLine": 15443,
+          "tokens": 520730,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101133,8 +101133,8 @@
           "anchor": "§WXG-T-1187",
           "level": 2,
           "startLine": 15406,
-          "endLine": 15423,
-          "tokens": 799,
+          "endLine": 15429,
+          "tokens": 1269,
           "summary": "名称：TODO-MT-02 成品海报一键生成与微信分享（交接包）",
           "keywords": [
             "WXG",
@@ -101144,8 +101144,8 @@
         {
           "anchor": "§WXG-T-1188",
           "level": 2,
-          "startLine": 15424,
-          "endLine": 15437,
+          "startLine": 15430,
+          "endLine": 15443,
           "tokens": 496,
           "summary": "名称：组内换锚选音不重播（board:selected.reanchor，整组只发一次）",
           "keywords": [
@@ -101159,9 +101159,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 151793,
+      "tokens": 151915,
       "lines": 488,
-      "sha256": "f98cac5642d541f7cfe97db5b6f4e5541ef45164d66a85d9be73ade223ca1399",
+      "sha256": "0f15777afc7fe1fe1dd0cfd8ec56d7d3d5811d17c754e8c9d877ef5214de8efd",
       "tier": "hot",
       "sections": [
         {
@@ -101169,7 +101169,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 489,
-          "tokens": 151784,
+          "tokens": 151906,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103664,17 +103664,17 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 15922,
-      "lines": 299,
-      "sha256": "6f6271bcaf1f2907f10d94b3e874107cd5d3b4252254db8981e102249c170c75",
+      "tokens": 16000,
+      "lines": 300,
+      "sha256": "dec4361f8c30fc56ed2f1b9ff8b81369cd693b7ad471ce3954bbdb220d6a5e39",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（v3 实施蓝图终稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 300,
-          "tokens": 15891,
+          "endLine": 301,
+          "tokens": 15968,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -103987,8 +103987,8 @@
           "anchor": "§五、可执行 TODO List（v3 实施蓝图 Track 分组跟进）",
           "level": 2,
           "startLine": 225,
-          "endLine": 279,
-          "tokens": 4910,
+          "endLine": 280,
+          "tokens": 4987,
           "summary": "",
           "keywords": [
             "TODO",
@@ -104067,8 +104067,8 @@
           "anchor": "§Track E · 长线留存、展厅与商业化放大（P2）",
           "level": 3,
           "startLine": 269,
-          "endLine": 279,
-          "tokens": 506,
+          "endLine": 280,
+          "tokens": 583,
           "summary": "[x] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
             "Track",
@@ -104082,8 +104082,8 @@
         {
           "anchor": "§六、核心验证指标（Playtest / 上线阶段对齐）",
           "level": 2,
-          "startLine": 280,
-          "endLine": 291,
+          "startLine": 281,
+          "endLine": 292,
           "tokens": 259,
           "summary": "首关完成率 未开启引导 [待真机] 上线 TODO-FLOW-01 + FLOW-06 后 ≥ 92%",
           "keywords": [
@@ -104097,8 +104097,8 @@
         {
           "anchor": "§七、变更与跟进记录",
           "level": 2,
-          "startLine": 292,
-          "endLine": 300,
+          "startLine": 293,
+          "endLine": 301,
           "tokens": 850,
           "summary": "2026-12-01（v1） 初版建档：完成拼豆/排序消除品类行业对标、诊断「千面拼豆」现状 10 项体验与机制问题，输",
           "keywords": [
@@ -130714,17 +130714,17 @@
     },
     {
       "path": "production/specs/beads-mt-02-poster-share/checklist.md",
-      "tokens": 3858,
-      "lines": 103,
-      "sha256": "a3fdc437413732a3b2fe6e06913b8e0ebc7d2b3a4ddc686f9b0f0d390791f9e4",
+      "tokens": 4361,
+      "lines": 113,
+      "sha256": "4484f24706127e8b5fe671b4c7290b9e458b0e3377110de74d6a0b2ae283ed14",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§验收与盲审自查清单：TODO-MT-02 成品海报一键生成与微信分享",
           "level": 1,
           "startLine": 1,
-          "endLine": 104,
-          "tokens": 3831,
+          "endLine": 114,
+          "tokens": 4334,
           "summary": "任务号：WXG-T-1187",
           "keywords": [
             "TODO",
@@ -130817,8 +130817,8 @@
           "anchor": "§6 独立盲审记录（规划 / 盲审端填写）",
           "level": 2,
           "startLine": 94,
-          "endLine": 104,
-          "tokens": 546,
+          "endLine": 114,
+          "tokens": 1049,
           "summary": "",
           "keywords": [
             "§6",
@@ -130839,6 +130839,21 @@
             "ecf1d54",
             "e4653c34",
             "ec3ea4",
+            "轮独立盲审"
+          ]
+        },
+        {
+          "anchor": "§第 2 轮独立盲审（Neon · 2026-12-06）",
+          "level": 3,
+          "startLine": 105,
+          "endLine": 114,
+          "tokens": 489,
+          "summary": "审阅范围：63341b97..9548e82e（返工提交 d8a2471e + 回填 9548e82e；累计施工 94e",
+          "keywords": [
+            "Neon",
+            "b97",
+            "e82e",
+            "d8a2471e",
             "轮独立盲审"
           ]
         }
@@ -131065,9 +131080,9 @@
     },
     {
       "path": "production/specs/beads-mt-02-poster-share/tasks.md",
-      "tokens": 3107,
+      "tokens": 3099,
       "lines": 90,
-      "sha256": "5a64dc7f1fe889f00d596ec95dd7edaead3cafd596c27565d9d82e73b74a6b2d",
+      "sha256": "a56d87c59e37c6b18f5cce1b38cc07a37e9fc82fa7cc9b5ab67db7ca647d16bc",
       "tier": "normal",
       "sections": [
         {
@@ -131075,7 +131090,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 91,
-          "tokens": 3084,
+          "tokens": 3076,
           "summary": "任务号：WXG-T-1187",
           "keywords": [
             "TODO",
@@ -131091,7 +131106,7 @@
           "startLine": 9,
           "endLine": 15,
           "tokens": 196,
-          "summary": "[ ] 新增 games/beads/src/config/tuning/poster.ts：定义 POSTER_W =",
+          "summary": "[x] 新增 games/beads/src/config/tuning/poster.ts：定义 POSTER_W =",
           "keywords": [
             "games",
             "beads",
@@ -131106,8 +131121,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 27,
-          "tokens": 385,
-          "summary": "[ ] 新增 games/beads/src/view/poster-view.ts：",
+          "tokens": 384,
+          "summary": "[x] 新增 games/beads/src/view/poster-view.ts：",
           "keywords": [
             "games",
             "beads",
@@ -131123,7 +131138,7 @@
           "startLine": 28,
           "endLine": 38,
           "tokens": 355,
-          "summary": "[ ] 更新 games/beads/src/view/meta-types.ts：MetaAction 新增 'gal",
+          "summary": "[x] 更新 games/beads/src/view/meta-types.ts：MetaAction 新增 'gal",
           "keywords": [
             "FinishPanel",
             "BeadsShell",
@@ -131139,7 +131154,7 @@
           "startLine": 39,
           "endLine": 44,
           "tokens": 144,
-          "summary": "[ ] 更新 games/beads/cocos/assets/scripts/BeadsBootstrap.ts：在 ",
+          "summary": "[x] 更新 games/beads/cocos/assets/scripts/BeadsBootstrap.ts：在 ",
           "keywords": [
             "Cocos",
             "games",
@@ -131155,7 +131170,7 @@
           "startLine": 45,
           "endLine": 55,
           "tokens": 287,
-          "summary": "[ ] 新增 games/beads/tests/poster-share.test.ts，完整覆盖 spec.md §",
+          "summary": "[x] 新增 games/beads/tests/poster-share.test.ts，完整覆盖 spec.md §",
           "keywords": [
             "games",
             "beads",
@@ -131170,13 +131185,14 @@
           "level": 2,
           "startLine": 56,
           "endLine": 91,
-          "tokens": 1530,
-          "summary": "以下条目由一轮独立盲审（Neon，2026-12-06，审阅 0ecf1d54..e4653c34）追加；全部修复并同步",
+          "tokens": 1522,
+          "summary": "以下条目由一轮独立盲审（Neon，2026-12-06，审阅 0ecf1d54..e4653c34）追加；已由 d8a2",
           "keywords": [
             "Fix",
             "Neon",
             "ecf1d54",
             "e4653c34",
+            "d8a2",
             "返工队列"
           ]
         },
