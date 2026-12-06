@@ -19,7 +19,7 @@
  *            ⇒ `drawFilledBead(styleId)`；
  *   单珠腿 = 直接 `drawFilledBead(..., { styleId })`（同一入参通道）。
  * 生效自证因此从「函数引用读回」升为**断言 `game.beadStyle === 目标档`**（读的是 game 态，
- * 而非被打补丁的对象），并保留「臂间 total 必不同」的假阴护栏。
+ * 而非被打补丁的对象）。`[WXG-T-1182]` 池收敛后护栏翻转为「同构臂 total/sha 必全等」（见 ARMS 注）。
  *
  * 抓什么：
  *  1. `perBead[kind]`   —— 单珠命令流的逐 kind 计数（把层集**实测**映射到 builder 出口，
@@ -53,14 +53,16 @@ import { renderSealFlow, sealEmptyHarness, sealHalfBoardHarness, serializeFlow }
 
 const OUT_DIR = new URL('../../../temp/wxg-t-211-s5/', import.meta.url);
 /**
- * ⚠ **存量失效（WXG-T-1181 同源改构时实测到，本单不修）**：`ARMS` 写的是 S5 当时的三档，
- * 而 2026-11-29 风格池收敛后 `lineart-18` / `dual-tone-13` 已**退出可选池**（仍有绘制器，但
- * `registeredStyleIds()` 不含 ⇒ `driveStyleTo` 红基线先报）。现池 = facet-4 + matte/jelly/pearl
- * 三个同构 clone ⇒ 整帧 total 全等 ⇒ 「臂间必互异」护栏也会红。需规划端重定差分对象（另单）。
+ * `[WXG-T-1182 · P2-B]` 池收敛（2026-11-29 用户令）后 ARMS 改从 `registeredStyleIds()` 真源派生
+ * （现值 = facet-4 + matte/jelly/pearl 三个 facet-4 同构 clone，id 真源
+ * `src/config/tuning/bead-style.ts`）。差分语义 = **同构全等**：四臂 frame78 total/sha 必全等
+ * （Δ=0 是期望）。⚠ 未来池内出现异构风格 ⇒ 全等护栏红 = **强制重评差分义务**（§12.2 C7），
+ * 这是门，不是缺陷。出池风格（lineart-18 / dual-tone-13 / handdrawn / diagonal-facet）不再进
+ * ARMS；其绘制器由历史契约测试覆盖，本工具不管。换肤失灵仍由 `driveStyleTo` 逐臂断言定向守卫（K-042）。
  */
-/** 池序 = `registry.ts` 注册序（§12.6 正本行序）；`facet-4` = 现默认档 ⇒ 基准臂。 */
-const ARMS = ['facet-4', 'lineart-18', 'dual-tone-13'] as const;
-const BASELINE = 'facet-4';
+/** 臂序 = `registry.ts` 注册序（§12.6 正本行序）；`facet-4` 居首 = 现默认档 ⇒ 基准臂（registry 结构性约束钉住）。 */
+const ARMS = registeredStyleIds();
+const BASELINE = ARMS[0];
 /** 夹具与判据 / 复取器同源 = `seal-fixture.ts`（[WXG-T-1181] ⛔ 不在本文件重写，⛔ 不再手补排空）。 */
 const FILLED_EXPECT = 78;
 
@@ -145,10 +147,12 @@ function perBeadSmall(id: string): { total: number; kinds: Record<string, number
 const results: Record<string, { frame78: ReturnType<typeof frame78>; frame0: ReturnType<typeof frame0>; perBead: ReturnType<typeof perBead>; perBeadSmall: ReturnType<typeof perBeadSmall> }> = {};
 for (const id of ARMS) results[id] = { frame78: frame78(id), frame0: frame0(id), perBead: perBead(id), perBeadSmall: perBeadSmall(id) };
 
-// ── 测量有效性护栏（⛔ 补丁失灵 / frame0 含珠体，两者都会把差分洗成 0）──
+// ── 测量有效性护栏（[WXG-T-1182] 同构口径：⛔ frame0 含珠体会把差分洗成 0）──
 for (const id of ARMS) assert.ok(results[id].frame78.total > 0, `${id} 整帧为空`);
-const totals = ARMS.map((id) => results[id].frame78.total);
-assert.ok(new Set(totals).size === ARMS.length, `臂间整帧 total 出现相等（${totals.join('/')}）⇒ 检查换肤是否生效`);
+// 现池四臂皆 facet-4 同构 clone ⇒ 整帧 total / sha **必全等**（Δ=0 是期望）；异构入池 ⇒ 本护栏红
+// = 强制重评 §12.2 C7 差分义务（门，非缺陷）。换肤失灵的定向守卫 = driveStyleTo 逐臂断言（K-042）。
+assert.ok(new Set(ARMS.map((id) => results[id].frame78.total)).size === 1, '臂间整帧 total 不全等 ⇒ 池内出现异构风格 ⇒ 强制重评 §12.2 C7 差分义务');
+assert.ok(new Set(ARMS.map((id) => results[id].frame78.sha)).size === 1, '臂间整帧 sha 不全等 ⇒ 池内出现异构风格 ⇒ 强制重评 §12.2 C7 差分义务');
 const frame0Shas = new Set(ARMS.map((id) => results[id].frame0.sha));
 const nonBeadFamilyClean = frame0Shas.size === 1;
 

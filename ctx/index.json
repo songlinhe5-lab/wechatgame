@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "a90149313ddce2cc28a14261999e790d02d5642d8734c279fda23c6164e43194",
+      "sha256": "b3fa08d42305aa2f570bbd9bbeca441313e6226dbca9bfc43e2f667f2659d585",
       "tier": "normal",
       "sections": [
         {
@@ -35592,17 +35592,17 @@
     },
     {
       "path": "games/beads/design/proposals/bead-visual-style-spec.md",
-      "tokens": 43689,
-      "lines": 1206,
-      "sha256": "9f590a15b90dfbe1c7617d72328cfac9b077e2aabdf7f0de9eef049cfea39380",
+      "tokens": 44266,
+      "lines": 1232,
+      "sha256": "56c03831aaf541edfa402c6e3cdcb9ec7553294ff5a0873d6fc5446c6166584e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§拼豆渲染视觉规格 · 提案 v0.1（决议 v0.2）",
           "level": 1,
           "startLine": 1,
-          "endLine": 1207,
-          "tokens": 43671,
+          "endLine": 1233,
+          "tokens": 44248,
           "summary": "状态 = 已确认・待落码（用户 2026-09-23：Q1–Q7 全按推荐、Q8 = (c)）。决议表见 §9，17 套",
           "keywords": [
             "§9",
@@ -35862,8 +35862,8 @@
           "anchor": "§11 实施记录（v0.3，2026-09-23）",
           "level": 2,
           "startLine": 268,
-          "endLine": 583,
-          "tokens": 8343,
+          "endLine": 609,
+          "tokens": 8901,
           "summary": "",
           "keywords": [
             "实施记录"
@@ -35888,8 +35888,8 @@
           "anchor": "§11.2 图元基线：差分复算结果（§10 第 2 步）",
           "level": 3,
           "startLine": 282,
-          "endLine": 429,
-          "tokens": 3405,
+          "endLine": 455,
+          "tokens": 3964,
           "summary": "同一夹具（13×12，78 填 / 78 空 / 156 可填），git stash 切回 HEAD 量旧值后对比：",
           "keywords": [
             "§10",
@@ -35903,8 +35903,8 @@
         {
           "anchor": "§11.3 判据改写（不为了变绿而改）",
           "level": 3,
-          "startLine": 430,
-          "endLine": 445,
+          "startLine": 456,
+          "endLine": 471,
           "tokens": 397,
           "summary": "原 13 条旧层模型判据已按新模型重写为同强度或更强，未简单删除：",
           "keywords": [
@@ -35915,8 +35915,8 @@
         {
           "anchor": "§11.4 仍未做（下次开口时先读这里）",
           "level": 3,
-          "startLine": 446,
-          "endLine": 454,
+          "startLine": 472,
+          "endLine": 480,
           "tokens": 223,
           "summary": "1. K7 微抖动未做 ⇒ 颗间完全规则（待真机定 amplitude）",
           "keywords": [
@@ -35929,8 +35929,8 @@
         {
           "anchor": "§11.5 §5 抬起三通道（v1.5-r9，2026-09-23）",
           "level": 3,
-          "startLine": 455,
-          "endLine": 479,
+          "startLine": 481,
+          "endLine": 505,
           "tokens": 748,
           "summary": "单一高度参量 liftT = clamp(lift) / liftRef（liftRef = 6 = 选中/锚组抬起量；",
           "keywords": [
@@ -35945,8 +35945,8 @@
         {
           "anchor": "§11.6 选中抬起的格级分离影（v1.5-r15，2026-09-26）",
           "level": 3,
-          "startLine": 480,
-          "endLine": 549,
+          "startLine": 506,
+          "endLine": 575,
           "tokens": 2252,
           "summary": "让号自查（承 assets-spec 头注 r14 判例：v1.5-rN = 全工作室共用批次号）：首稿误写 r11，",
           "keywords": [
@@ -35961,8 +35961,8 @@
         {
           "anchor": "§11.6-b 追记③：独立时长 + 一次回弹 + 组内错峰（v1.5-r16，2026-09-26）",
           "level": 3,
-          "startLine": 550,
-          "endLine": 583,
+          "startLine": 576,
+          "endLine": 609,
           "tokens": 849,
           "summary": "用户要求：「下一个做 ③，增加一个回弹的效果，ease in out」。",
           "keywords": [
@@ -35977,9 +35977,9 @@
         {
           "anchor": "§12 皮肤与珠径系统决议（v0.4，2026-09-25，WXG-T-210）",
           "level": 2,
-          "startLine": 584,
-          "endLine": 765,
-          "tokens": 10512,
+          "startLine": 610,
+          "endLine": 791,
+          "tokens": 10531,
           "summary": "状态 = 已确认・待落码。用户 2026-09-25 在三案（A 全程序化 / B 混合位图 / C 全位图）中拍板 A",
           "keywords": [
             "WXG",
@@ -35990,8 +35990,8 @@
         {
           "anchor": "§12.1 决议表（用户 2026-09-25 拍板）",
           "level": 3,
-          "startLine": 591,
-          "endLine": 605,
+          "startLine": 617,
+          "endLine": 631,
           "tokens": 1703,
           "summary": "S1 渲染路线 ✅ 方案 A 全程序化（矢量图元 rect+polygon+circle）。位图皮肤（B/C 案）整体否",
           "keywords": [
@@ -36006,9 +36006,9 @@
         {
           "anchor": "§12.2 实现约束（落码逐条可验收）",
           "level": 3,
-          "startLine": 606,
-          "endLine": 622,
-          "tokens": 2282,
+          "startLine": 632,
+          "endLine": 648,
+          "tokens": 2301,
           "summary": "C1 风格插件契约：view/bead-styles/ 下 contract.ts（BeadStyle 接口：drawF",
           "keywords": [
             "view",
@@ -36022,8 +36022,8 @@
         {
           "anchor": "§12.3 文档对齐动作序列（落码时同步执行）",
           "level": 3,
-          "startLine": 623,
-          "endLine": 631,
+          "startLine": 649,
+          "endLine": 657,
           "tokens": 433,
           "summary": "1. assets-spec §1.9.7 修订：「换肤只能是材质主题（光泽/倒角对比/rim 强度）」扩展为风格插件双",
           "keywords": [
@@ -36038,8 +36038,8 @@
         {
           "anchor": "§12.4 明确不做（本批边界）",
           "level": 3,
-          "startLine": 632,
-          "endLine": 638,
+          "startLine": 658,
+          "endLine": 664,
           "tokens": 193,
           "summary": "位图/纹理皮肤、AI 生图资产化（S1 否决，重提须 ADR；⚠ v0.5 §13 口径澄清：否决对象 = 纹理作设计源",
           "keywords": [
@@ -36052,8 +36052,8 @@
         {
           "anchor": "§12.5 修订记录（v0.4 二批，2026-09-25 同日，用户拍板）",
           "level": 3,
-          "startLine": 639,
-          "endLine": 647,
+          "startLine": 665,
+          "endLine": 673,
           "tokens": 524,
           "summary": "1. S8 新增：十层基准退役（非隐藏档），默认皮肤 = 复刻·四棱刻面+孔；全局层数上限 = 其最高需要层数。S3 池",
           "keywords": [
@@ -36066,8 +36066,8 @@
         {
           "anchor": "§12.6 风格池实测层数表（三批补录，2026-09-25）",
           "level": 3,
-          "startLine": 648,
-          "endLine": 678,
+          "startLine": 674,
+          "endLine": 704,
           "tokens": 734,
           "summary": "复跑口径：node temp/beads-facet/styles.mjs / lowcost.mjs（脚本内 prob",
           "keywords": [
@@ -36082,8 +36082,8 @@
         {
           "anchor": "§12.7 α 上限的证据边界与回改触发器（四批补录）",
           "level": 3,
-          "startLine": 679,
-          "endLine": 694,
+          "startLine": 705,
+          "endLine": 720,
           "tokens": 1012,
           "summary": "上限定为 α ≤ 2 的理由（不是“2 层便宜”）：",
           "keywords": [
@@ -36095,8 +36095,8 @@
         {
           "anchor": "§12.8 五批收口：三域回报的冲突处置表（2026-09-25）",
           "level": 3,
-          "startLine": 695,
-          "endLine": 715,
+          "startLine": 721,
+          "endLine": 741,
           "tokens": 1516,
           "summary": "来源：林绘澄（assets-spec v1.5-r15 / accessibility.md v1.5-r15）、文策渊",
           "keywords": [
@@ -36111,8 +36111,8 @@
         {
           "anchor": "§12.9 落码开工序（六批收定，供拆单）",
           "level": 3,
-          "startLine": 716,
-          "endLine": 765,
+          "startLine": 742,
+          "endLine": 791,
           "tokens": 1764,
           "summary": "硬约束：步 2 先于步 4（门禁与拦截即报未就位时，第二套风格进来就没人拦）；步 1 是一切的前置（C2/§12.8-①",
           "keywords": [
@@ -36125,8 +36125,8 @@
         {
           "anchor": "§13 运行时烘焙缓存管线（v0.7 决议，2026-09-27）",
           "level": 2,
-          "startLine": 766,
-          "endLine": 1207,
+          "startLine": 792,
+          "endLine": 1233,
           "tokens": 17287,
           "summary": "⛔ 本章路线状态（2026-09-28 八裁 · WXG-T-221 · 用户拍板 B 案）：运行时烘焙停止推进、转历史",
           "keywords": [
@@ -36139,8 +36139,8 @@
         {
           "anchor": "§13.1 决议表",
           "level": 3,
-          "startLine": 806,
-          "endLine": 826,
+          "startLine": 832,
+          "endLine": 852,
           "tokens": 2553,
           "summary": "B1 烘焙路线 ✅ A 运行时烘焙：层集 spec 是唯一真源（可审查、可门禁、C3 零新 hex 纪律照旧），纹理 =",
           "keywords": [
@@ -36152,8 +36152,8 @@
         {
           "anchor": "§13.2 管线拓扑（三层，纪律落位）",
           "level": 3,
-          "startLine": 827,
-          "endLine": 841,
+          "startLine": 853,
+          "endLine": 867,
           "tokens": 437,
           "summary": "核心逻辑 key 派生、LRU 记账、字节预算、hit/miss/evict 计数 packages/framework",
           "keywords": [
@@ -36168,8 +36168,8 @@
         {
           "anchor": "§13.3 缓存 key 与烘焙内容",
           "level": 3,
-          "startLine": 842,
-          "endLine": 902,
+          "startLine": 868,
+          "endLine": 928,
           "tokens": 2077,
           "summary": "key = styleId colorIdx bakeSchemaVersion（⚠ 单烘焙口径下 sizeTier 已",
           "keywords": [
@@ -36184,8 +36184,8 @@
         {
           "anchor": "§13.4 烘焙时机与回退（miss 永不阻塞）",
           "level": 3,
-          "startLine": 903,
-          "endLine": 911,
+          "startLine": 929,
+          "endLine": 937,
           "tokens": 215,
           "summary": "1. 关卡加载预热：关卡 JSON 色集已知 ⇒ 加载屏内同步烘齐本关色集（单口径无档位概念；",
           "keywords": [
@@ -36198,8 +36198,8 @@
         {
           "anchor": "§13.5 L1 / L2 两级缓存与 studio 预热",
           "level": 3,
-          "startLine": 912,
-          "endLine": 926,
+          "startLine": 938,
+          "endLine": 952,
           "tokens": 612,
           "summary": "L1 内存已解码表面（渲染句柄） LRU，字节预算 ~~B1 [暂定 2.5MB]~~ ⇒ v0.7 作废（B12：双张",
           "keywords": [
@@ -36213,8 +36213,8 @@
         {
           "anchor": "§13.6 不变式与门禁账（落码时逐条核销）",
           "level": 3,
-          "startLine": 927,
-          "endLine": 936,
+          "startLine": 953,
+          "endLine": 962,
           "tokens": 460,
           "summary": "C7 命令数 baked 珠 = blit 1 + 孔底 circle 1 = 2 ≤ 7 过门（v0.6：平面只剩单珠",
           "keywords": [
@@ -36228,8 +36228,8 @@
         {
           "anchor": "§13.7 度量与观测",
           "level": 3,
-          "startLine": 937,
-          "endLine": 943,
+          "startLine": 963,
+          "endLine": 969,
           "tokens": 115,
           "summary": "hit / miss / evict / L1 字节数四计数 → 挂既有 debug 覆层通道（设置「性能信息」行 /",
           "keywords": [
@@ -36243,8 +36243,8 @@
         {
           "anchor": "§13.8 明确不做",
           "level": 3,
-          "startLine": 944,
-          "endLine": 961,
+          "startLine": 970,
+          "endLine": 987,
           "tokens": 803,
           "summary": "shader tint / 灰度模板（C 案，B3）；设计期全量烘进包（B 案，B2）；",
           "keywords": [
@@ -36256,8 +36256,8 @@
         {
           "anchor": "§13.9 未闭合项（不得被当作已定）",
           "level": 3,
-          "startLine": 962,
-          "endLine": 987,
+          "startLine": 988,
+          "endLine": 1013,
           "tokens": 795,
           "summary": "0 号前置（v0.6 新增，排第一；v0.7.2 刷新轮次）：WXG-T-215 归位 —— 终态四轮改动（含第三轮去 ",
           "keywords": [
@@ -36269,8 +36269,8 @@
         {
           "anchor": "§13.10 烘焙收益判据·调研修正（用户 2026-09-27 令「先调研再裁定」）",
           "level": 3,
-          "startLine": 988,
-          "endLine": 1023,
+          "startLine": 1014,
+          "endLine": 1049,
           "tokens": 851,
           "summary": "流程检讨：本章初版「多命令 × 大面积 × 高频重放」三因子标准系先裁定后调研，本轮补调：",
           "keywords": [
@@ -36283,8 +36283,8 @@
         {
           "anchor": "§13.11 分层判定与逐项分配（v0.6 新增，单珠平面）",
           "level": 3,
-          "startLine": 1024,
-          "endLine": 1131,
+          "startLine": 1050,
+          "endLine": 1157,
           "tokens": 4461,
           "summary": "入纹理的四条硬判据（同时满足才准进；任一不满足 ⇒ 程序化）：",
           "keywords": [
@@ -36297,8 +36297,8 @@
         {
           "anchor": "§13.12 现役逐格清点与四帧账（v0.6 新增，全量对到代码）",
           "level": 3,
-          "startLine": 1132,
-          "endLine": 1170,
+          "startLine": 1158,
+          "endLine": 1196,
           "tokens": 1178,
           "summary": "清点口径 = RenderModel.commands 逐条；α = isRealAlphaLayer 两支式（§13.",
           "keywords": [
@@ -36313,8 +36313,8 @@
         {
           "anchor": "§13.13 验证义务（v0.6：12 项 → 6 项，载体归一份）",
           "level": 3,
-          "startLine": 1171,
-          "endLine": 1191,
+          "startLine": 1197,
+          "endLine": 1217,
           "tokens": 664,
           "summary": "载体 = games/beads/design/proposals/zoom-bake-mip-validation.m",
           "keywords": [
@@ -36329,8 +36329,8 @@
         {
           "anchor": "§13.14 预烘位图皮肤资产（v0.7 新增；正本指针）",
           "level": 3,
-          "startLine": 1192,
-          "endLine": 1207,
+          "startLine": 1218,
+          "endLine": 1233,
           "tokens": 423,
           "summary": "本节只存设计侧口径；工程规则（推翻清单 / 三层读序 / 生成工艺 / 分包落位 / 未钉量 / 负面后果）",
           "keywords": [

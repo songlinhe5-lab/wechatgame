@@ -307,7 +307,7 @@ describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 短路等价', () => {
         });
     }
 
-    it('等价性前哨：全部落盘槽 progress=1 ⇒ 盘面格恢复绘制且 flights 容器成对闭合', () => {
+    it('等价性前哨：全部落盘槽 progress=1 ⇒ 盘面格恢复绘制且本路零活跃 ⇒ 零容器对（WXG-T-1182）', () => {
         useTint();
         const h = fullBoardHarness(48);
         const snap = h.game.snapshot as ReturnType<typeof createSnapshot>;
@@ -318,8 +318,18 @@ describe('UX03-S2 · FLIGHT_POOL_MAX=32 满载与 H2 短路等价', () => {
         injectChannel(snap, 'C0');
         expect([...cells].sort()).toEqual([...beadCellSet(render(snap).commands, snap)].sort());
         expect(countKind(cmds, 'container')).toBe(countKind(cmds, 'containerEnd'));
-        // [WXG-T-1169] board→tray 路容器改名 'flightsTray'（珠全落座仍无条件成对开 ⇒ 本断言语义不变）。
-        expect(cmds.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray')).toBe(true);
+        // [WXG-T-1182 · P2-A] 珠全落座 ⇒ 本路零活跃 ⇒ 预扫短路，零 'flightsTray' 容器对
+        //（旧口径 [WXG-T-1169] 无条件成对开已废）。
+        expect(cmds.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray')).toBe(false);
+        // [WXG-T-1182 · P2-A] C2b 无 board→tray kind，补 spec §6「珠全落座」真身：C2a 满池
+        // board→tray 全置 progress=1 ⇒ 预扫判零活跃 ⇒ 零 flightsTray 容器对（`progress<1` 项的牙，K-060）。
+        injectChannel(snap, 'C2a');
+        for (let k = 0; k < FLIGHT_POOL_MAX; k++) if (snap.flightKinds[k] !== 0) snap.flightProgress[k] = 1;
+        expect(snap.flightCount).toBe(FLIGHT_POOL_MAX);
+        const cmds2 = render(snap).commands;
+        expect(cmds2.some((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray'),
+            'board→tray 全落座 ⇒ 本路零活跃 ⇒ 零容器对').toBe(false);
+        expect(countKind(cmds2, 'container')).toBe(countKind(cmds2, 'containerEnd'));
     });
 
     it('第 33 颗推入返回 false 且 snap.flightCount 恒 ≤ 32；120 帧后 9 条飞行数组引用不变', () => {

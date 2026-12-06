@@ -746,7 +746,8 @@ function onScreen(x: number, y: number, size: number, height: number): boolean {
  * - `toTray=false`（容器 `flights`，画在 `drawTray` **前**）：tray→board / board→board
  *   ⇒ 托盘面板（后画的 Graphics）恒遮住越区飞行段（真机 graphics > blit 通道序，T-1081 判例）；
  * - `toTray=true`（容器 `flightsTray`，画在 `drawTray` **后**）：board→tray ⇒ 骑在面板上落进坑。
- * 两侧 `flightCount > 0` 均**无条件成对**开容器 ⇒ `beadCellSet` 排除与 S7 计数断言不破坏；
+ * `[WXG-T-1182 · P2-A]` toTray 路改为**本路有活跃珠才成对**开容器（预扫见下）⇒ 纯 tray→board
+ * 帧省 2 条空容器命令；toGrid 路无容器不变。`beadCellSet` 排除与 S7 存在性断言不破坏；
  * 静态金样帧 `flightCount === 0` 早退 ⇒ `CONTAINER_EXPECT` 不变。
  */
 function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: BeadInks, toTray: boolean): void {
@@ -755,13 +756,22 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
   const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
   const lay = flightTrayLayoutFor(rows);
   const sizeSmall = snap.beadSize === BEAD_SIZE_SMALL;
-  // `[WXG-T-1154 · P0-6]` **无条件**成对容器（原 `socketTintArmActive()` 门使 `carrier=off`
+  // `[WXG-T-1154 · P0-6]` 容器门不得挂 `socketTintArmActive()`（原门使 `carrier=off`
   // 矢量臂飞行珠留在 `tray` 之下被托盘遮挡）；静态金样帧 `flightCount === 0` 在上方
   // 早退 ⇒ 不产生任何 container/containerEnd 命令，`CONTAINER_EXPECT` 不变。
   // `[WXG-T-1169]` 仅 toTray 路开容器（`flightsTray`，容器子树在默认通道之后 ⇒ 真机也压过
   // 托盘面板）；toGrid 路**不开容器** ⇒ 珠 blit 走默认通道，恒被托盘面板（Graphics）遮住
   //（矢量臂 = 命令序，tint 臂 = 通道序，双臂一致）。
-  if (toTray) builder.beginContainer('flightsTray');
+  // `[WXG-T-1182 · P2-A]` 开容器前预扫本路活跃珠（判定与下方循环体过滤 L770/L772 逐字
+  // 同口径；标量循环 + break，零分配）；零活跃 ⇒ 整路不发任何命令（含容器对）。
+  if (toTray) {
+    let active = false;
+    for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
+      if (snap.flightKinds[i] === FLIGHT_KIND_BOARD_TO_TRAY && snap.flightProgress[i]! < 1) { active = true; break; }
+    }
+    if (!active) return;
+    builder.beginContainer('flightsTray');
+  }
   flightDraft.flight = true; // 模块级共享槽，本函数唯一消费者 ⇒ 置一次即可
   for (let i = 0; i < FLIGHT_POOL_MAX; i++) {
     const kind = snap.flightKinds[i]!;

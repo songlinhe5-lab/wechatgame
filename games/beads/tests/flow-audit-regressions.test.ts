@@ -482,6 +482,25 @@ describe('S7 双臂容器层序', () => {
       '静态金样帧零 flights 容器命令（CONTAINER_EXPECT 不变）',
     ).toHaveLength(0);
   });
+
+  it('[WXG-T-1182 · P2-A] flightCount>0 但本路零活跃（纯 tray→board）⇒ 零 flightsTray 命令', () => {
+    setBeadTintRuntime(undefined); // 矢量臂，与上例同口径
+    const fx = new FeedbackFx({ playing: true });
+    fx.pushTrayToBoard(0, 0, 0, 1, 0, 1);
+    stepFx(fx, 0.05);
+    const h = harness('s7-trayonly');
+    const snap = h.game.snapshot;
+    fx.writeSnapshot(snap);
+    expect(snap.flightCount).toBe(1);
+    const cmds = render(snap).commands;
+    expect(
+      cmds.filter((c) => c.kind === 'container' && (c as { id?: string }).id === 'flightsTray'),
+      'toTray 路零活跃珠 ⇒ 预扫短路，不得开 flightsTray 容器',
+    ).toHaveLength(0);
+    const nCont = cmds.filter((c) => c.kind === 'container').length;
+    const nEnd = cmds.filter((c) => c.kind === 'containerEnd').length;
+    expect(nEnd, '容器成对性不破坏（无孤立 containerEnd）').toBe(nCont);
+  });
 });
 
 // ───────────────────────── Scenario 8 · 换关清理 + 精确触底 + reduceMotion + 过关让位（P0-4/P1-4/P1-5/P1-6）
