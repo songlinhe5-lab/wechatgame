@@ -63,6 +63,7 @@
 - `games/beads/src/systems/daily-challenge.ts`（零 `Math.random`）：
   - 导出：`fnv1a32(input)`、`parseDateKeyYmd(key)`（K-177 UTC 回比防越位）、`prevDateKey(key)`（UTC 日减 1 零 DST 漂移）、`isConsecutiveDateKey(prev, next)`、`pickDailyLevelIndex(dateKey, levels)`、`effectiveDailyStreak(clearedDate, streak, todayKey)`、`dailyMilestoneBonus(cycleDay)`、`computeDailyClearProgress(prev, dateKey, score): DailyClearOutcome`。
   - **选图规则**：筛 `difficultyOf(lv).tier <= DAILY_POOL_MAX_TIER`（空则回落全表）；`rawIdx(k) = fnv1a32('beads-daily-v1:' + k) % pool.length`；若 `pool.length > 1` 且 `prevDateKey(k)` 存在且 `rawIdx(k) === rawIdx(prevDateKey(k))` ⇒ `(rawIdx(k) + 1) % pool.length`。全员同日严格同图、相邻两日绝不重复。
+  - **执行期裁定（2026-12-06，用户批准）**：上式移位判据由「昨日 rawIdx」改为「昨日**最终**选图」（递归 `finalIdx`，深度 7 封顶）——原式在三日碰撞链（raw(d2)=raw(d1) 移位后与 raw(d3) 相撞）下违反「相邻两日绝不重复」承诺；修后严格成立。测试腿 `daily-challenge.test.ts` S1 反例已转绿。
   - **发豆与连胜**：同日复通 `totalCoins = 0`、`streak` 不变、`bestScore = max`；当日首通若连续则 `streak + 1` 否则 `1`，`cycleDay = ((streak - 1) % 7) + 1`，`totalCoins = 30 + dailyMilestoneBonus(cycleDay)`（第 3 天 `60`、第 7 天 `110`、第 8 天回滚 `cycleDay=1` 发 `30`）。
 
 ### 3.3 Meta 存档 v2→v3 与云同步（`Q3 = A`）
@@ -119,6 +120,10 @@
 - Beads UI：`games/beads/src/ui/phase-route-binder.ts`、`games/beads/src/view/{meta-types,meta-layout,meta-menu,meta-widgets,meta-view,rank-view,play-page,view-model}.ts`
 - Cocos 镜像：上述改动对应的 `games/beads/cocos/assets/scripts/{framework,game}/**`（仅 `framework:sync` 写入）
 - 既有锁单测与文档：`games/beads/tests/{powerups,meta-menu-wall,beads-shell,rank-panel,cloud-sync}.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`、`production/specs/beads-mt-04-daily-challenge/{tasks,checklist}.md`
+- **执行期用户授权追补（2026-12-06，三项均为本单改动的必然机械同步，⛔ 不削弱断言）**：
+  - `games/beads/tests/meta-state.test.ts`（§8-23 落盘 version 断言 `2→3`：v1→v2→v3 链式迁移后持久化恒为当前档）
+  - `games/beads/tests/bead-style-settings.test.ts`（`defaultAlphaPages` 穷尽集补 `'daily'` 弹窗路由）
+  - `games/breakout/cocos/assets/scripts/framework/**`（`framework:sync` 对平台合同改动的跨游戏镜像刷新，不入库则 `framework:sync:check` 必红）
 
 ### 明确禁止触碰
 - ⛔ 任何 `.scene` / `.prefab` / `.meta`（L1）；`systems-index.md`（§3）；`save-schema.ts`（`SAVE_VERSION=7`）；`palette.ts` / `wood-palette.ts`；`wxg-t-211-s3-seal.json`；`games/breakout/**` 及白名单外文件（K-243）。

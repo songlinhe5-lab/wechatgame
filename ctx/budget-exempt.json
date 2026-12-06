@@ -408,6 +408,12 @@
       "reason": "beads 玩法优化总路线图（Track A–E 多轨并列与 TODO 勾选状态同页互查）；WXG-T-1189 仅勾选 TODO-MT-03 并附单行完成标注即 16008 tok（超 ledger 16000 门仅 8 tok），读取走 ctx 章节锚点局部读、从不整读",
       "note": "撤销条件（⛔ 不得靠豁免放任无界膨胀）：下次再触本件且单次增幅 >500 tok，先将已收口 Track A–E 历史明细外移归档、正文只留索引与活跃 TODO，顶回 ≤16000 即撤销。登记人 = 主理人(Neon)",
       "taskId": "WXG-T-1189"
+    },
+    {
+      "path": "production/specs/beads-mt-05-positive-iaa/spec.md",
+      "reason": "TODO-MT-05 交接包 spec 正本（8401 tok，超 spec 8000 门 401 tok）：Q1–Q4 拍板与 §3 契约/§4 白名单/§6 场景同页互查，拆分即破坏执行端单文件读契约；该件由 WXG-T-1191 会话入 HEAD 时未过 B 门，现全局截断一切含 .md 的提交链（WXG-T-1190 收尾批实证）。读取走 ctx 章节锚点局部读、从不整读",
+      "note": "占位豁免（待 mt-05/规划端追认）：撤销条件 = 本件下次被本单以外触碰，或 Review Fix Queue 追加致 >9000 tok ⇒ 必须拆分（§3 契约外移 daily 同族分册）顶回 ≤8000 即撤销。登记人 = Trae(WXG-T-1190 执行端，用户 2026-12-06 令「执行收尾批提交」)",
+      "taskId": "WXG-T-1190"
     }
   ]
 }

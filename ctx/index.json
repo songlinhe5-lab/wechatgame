@@ -422,17 +422,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4520,
-      "lines": 147,
-      "sha256": "5653fd463f0a73595cae2839971ec8d9dc4c5241e625441ade0a56a6d3edaa38",
+      "tokens": 4561,
+      "lines": 148,
+      "sha256": "9e29112993af7a5000dca100d433115bd4daf60871a5f5b4929e28d127c16783",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 148,
-          "tokens": 4507,
+          "endLine": 149,
+          "tokens": 4548,
           "summary": "生成：2026-12-06 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 522367 15481 normal",
+          "summary": "1 production/TASKS-DETAIL.md 523089 15498 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -476,8 +476,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 122,
-          "tokens": 3015,
+          "endLine": 123,
+          "tokens": 3055,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -491,8 +491,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 123,
-          "endLine": 148,
+          "startLine": 124,
+          "endLine": 149,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "bd982f5c4b07ad4c8ab9cee54eefc5a015bf2bd5ecc0991300c31c29a6ba4045",
+      "sha256": "b2750594540cbd21a3f4c774655e24183ef3189a220224b339ef7180176bc100",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 490 行 / 152753 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 491 行 / 153195 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+491 · §待排（backlog，无号，立项时领取…=461+31",
+          "summary": "§WXG 任务台账（SSOT）=1+492 · §待排（backlog，无号，立项时领取…=462+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15481 行 / 522367 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15498 行 / 523089 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15482 · §WXG-T-1179=15204+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15499 · §WXG-T-1180=15224+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15242,17 +15242,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 70434,
-      "lines": 486,
-      "sha256": "7757ea2e41bebd7a1c08598d00dbc330175895c58aea569f0a8c7d3785592960",
+      "tokens": 70755,
+      "lines": 488,
+      "sha256": "e34bc21d73eb306e909e8188f28dcf072f55a2e1675d55375bc5cae5effbedde",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 487,
-          "tokens": 70415,
+          "endLine": 489,
+          "tokens": 70736,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15422,8 +15422,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 483,
-          "tokens": 65362,
+          "endLine": 485,
+          "tokens": 65683,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15434,8 +15434,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 484,
-          "endLine": 487,
+          "startLine": 486,
+          "endLine": 489,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 522367,
-      "lines": 15481,
-      "sha256": "cca2681f706e9af76b98efa3dc903aac894a6e30f7f4bd67e04793bc5fb93817",
+      "tokens": 523089,
+      "lines": 15498,
+      "sha256": "8a98b698c14814b79fde390d81a0bdf6bb6ca33de9d16a621366cb8260912fa1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15482,
-          "tokens": 522351,
+          "endLine": 15499,
+          "tokens": 523073,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101171,29 +101171,42 @@
           "anchor": "§WXG-T-1190",
           "level": 2,
           "startLine": 15469,
-          "endLine": 15482,
-          "tokens": 688,
+          "endLine": 15484,
+          "tokens": 689,
           "summary": "名称：TODO-MT-04 每日同图挑战 + 7日连胜与好友榜（交接包）",
           "keywords": [
             "WXG",
             "TODO"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1191",
+          "level": 2,
+          "startLine": 15485,
+          "endLine": 15499,
+          "tokens": 717,
+          "summary": "名称：TODO-MT-05 正向 IAA 闭环补强与漏斗埋点（交接包）",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "IAA"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 152753,
-      "lines": 490,
-      "sha256": "b9b445b37174967a74a3343a825416d0bdf5788816bd797d5679d5892f24f8d2",
+      "tokens": 153195,
+      "lines": 491,
+      "sha256": "8cae43405444a2ca1b892e5e507ce800bb5120cb4ea4d671c9914f7f1d4af36c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 491,
-          "tokens": 152745,
+          "endLine": 492,
+          "tokens": 153186,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101206,8 +101219,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 461,
-          "endLine": 491,
+          "startLine": 462,
+          "endLine": 492,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -131792,9 +131805,9 @@
     },
     {
       "path": "production/specs/beads-mt-04-daily-challenge/checklist.md",
-      "tokens": 1254,
+      "tokens": 1821,
       "lines": 37,
-      "sha256": "2a7fef67f85ab723932af673e628092d5d9485633fec962f9f456cd3b7e7f76a",
+      "sha256": "e2036acda4e894cf0e94163a6d0baadb6a8357e3c1be218c6cc0527a4d6f6772",
       "tier": "normal",
       "sections": [
         {
@@ -131802,7 +131815,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 38,
-          "tokens": 1227,
+          "tokens": 1793,
           "summary": "关联：production/specs/beads-mt-04-daily-challenge/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -131818,8 +131831,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 199,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带未授权改动）",
+          "tokens": 425,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带未授权改动）。执行期用户授权追补三",
           "keywords": [
             "§4",
             "spec",
@@ -131831,15 +131844,15 @@
           "level": 2,
           "startLine": 10,
           "endLine": 16,
-          "tokens": 286,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "tokens": 342,
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta（check:arch 的 616 ",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与微信小游戏",
-            "性能"
+            "check",
+            "arch",
+            "工程红线"
           ]
         },
         {
@@ -131847,8 +131860,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 26,
-          "tokens": 271,
-          "summary": "[ ] games/beads/tests/daily-challenge.test.ts 完整覆盖 spec.md §",
+          "tokens": 427,
+          "summary": "[x] games/beads/tests/daily-challenge.test.ts 完整覆盖 spec.md §",
           "keywords": [
             "games",
             "beads",
@@ -131863,8 +131876,8 @@
           "level": 2,
           "startLine": 27,
           "endLine": 32,
-          "tokens": 242,
-          "summary": "[ ] 已执行 pnpm run framework:sync 同步全部 framework 与 game Cocos ",
+          "tokens": 371,
+          "summary": "[x] 已执行 pnpm run framework:sync 同步全部 framework 与 game Cocos ",
           "keywords": [
             "pnpm",
             "run",
@@ -131894,17 +131907,17 @@
     },
     {
       "path": "production/specs/beads-mt-04-daily-challenge/spec.md",
-      "tokens": 5015,
-      "lines": 162,
-      "sha256": "f9e7231ee6ea3d4b8b91f7cec281afcb495ef39eab941b0ee534cd383405d8ff",
+      "tokens": 5289,
+      "lines": 167,
+      "sha256": "6ada6f97ad0e7ccdd4bf7296e9e65663bb017bf6b31e48afd6f047cf2233b440",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§TODO-MT-04：每日同图挑战 + 7 日连胜奖励 + 开放数据域好友榜 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 163,
-          "tokens": 4989,
+          "endLine": 168,
+          "tokens": 5263,
           "summary": "Feature: beads-mt-04-daily-challenge",
           "keywords": [
             "TODO",
@@ -131947,8 +131960,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 39,
-          "endLine": 104,
-          "tokens": 2320,
+          "endLine": 105,
+          "tokens": 2437,
           "summary": "严守零改动 systems-index.md §3、SAVE_VERSION(7) 与 palette.ts/wood-",
           "keywords": [
             "§3",
@@ -131979,8 +131992,8 @@
           "anchor": "§3.2 每日选图与 7 日连胜奖励（`Q1 = A`, `Q3 = A`）",
           "level": 3,
           "startLine": 56,
-          "endLine": 67,
-          "tokens": 515,
+          "endLine": 68,
+          "tokens": 632,
           "summary": "games/beads/src/config/tuning/daily-challenge.ts（非冻结调参位）：",
           "keywords": [
             "Q1 = A",
@@ -131994,8 +132007,8 @@
         {
           "anchor": "§3.3 Meta 存档 v2→v3 与云同步（`Q3 = A`）",
           "level": 3,
-          "startLine": 68,
-          "endLine": 73,
+          "startLine": 69,
+          "endLine": 74,
           "tokens": 218,
           "summary": "meta-save-schema.ts：META_SAVE_VERSION = 3，BeadsMeta 新增 daily",
           "keywords": [
@@ -132010,8 +132023,8 @@
         {
           "anchor": "§3.4 一等 `'daily'` 模式、结算与双 Tab 好友榜（`Q1 = A`, `Q4 = A`）",
           "level": 3,
-          "startLine": 74,
-          "endLine": 92,
+          "startLine": 75,
+          "endLine": 93,
           "tokens": 788,
           "summary": "state.ts：GameMode = 'normal' 'sprint' 'zen' 'daily'（零改动 Bead",
           "keywords": [
@@ -132026,8 +132039,8 @@
         {
           "anchor": "§3.5 主菜单入口、每日弹窗与壳层闭环（`Q2 = A`）",
           "level": 3,
-          "startLine": 93,
-          "endLine": 104,
+          "startLine": 94,
+          "endLine": 105,
           "tokens": 331,
           "summary": "copy-tokens.ts / meta-widgets.ts：新增 btn_daily_label: '每日' 接入",
           "keywords": [
@@ -132042,9 +132055,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 105,
-          "endLine": 127,
-          "tokens": 557,
+          "startLine": 106,
+          "endLine": 132,
+          "tokens": 714,
           "summary": "",
           "keywords": [
             "Hard",
@@ -132055,8 +132068,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 107,
-          "endLine": 113,
+          "startLine": 108,
+          "endLine": 114,
           "tokens": 83,
           "summary": "games/beads/src/config/tuning/daily-challenge.ts",
           "keywords": [
@@ -132071,9 +132084,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 114,
-          "endLine": 122,
-          "tokens": 388,
+          "startLine": 115,
+          "endLine": 127,
+          "tokens": 545,
           "summary": "Framework：packages/framework/src/contracts/platform.ts、packa",
           "keywords": [
             "Framework",
@@ -132087,8 +132100,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 123,
-          "endLine": 127,
+          "startLine": 128,
+          "endLine": 132,
           "tokens": 68,
           "summary": "⛔ 任何 .scene / .prefab / .meta（L1）；systems-index.md（§3）；save-",
           "keywords": [
@@ -132103,8 +132116,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 128,
-          "endLine": 133,
+          "startLine": 133,
+          "endLine": 138,
           "tokens": 76,
           "summary": "❌ 自建后端/全服榜/群榜/历史日榜；Boss 关 0.93× 紧时限/3 次机会；补签卡/镜像派生器；TODO-MT-",
           "keywords": [
@@ -132118,8 +132131,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 134,
-          "endLine": 163,
+          "startLine": 139,
+          "endLine": 168,
           "tokens": 824,
           "summary": "",
           "keywords": [
@@ -132131,8 +132144,8 @@
         {
           "anchor": "§Scenario 1: 确定性同图与防连日重复",
           "level": 3,
-          "startLine": 136,
-          "endLine": 139,
+          "startLine": 141,
+          "endLine": 144,
           "tokens": 84,
           "summary": "WHEN 同日多次调用与连续 30 日逐日调用 pickDailyLevelIndex（含跨月/闰年与非法日期 '202",
           "keywords": [
@@ -132146,8 +132159,8 @@
         {
           "anchor": "§Scenario 2: 7 日连胜周期、断签、同日复刷与 Meta v2→v3 / 云合并",
           "level": 3,
-          "startLine": 140,
-          "endLine": 143,
+          "startLine": 145,
+          "endLine": 148,
           "tokens": 128,
           "summary": "WHEN 连续 8 天首通、同日二次通关（更高/更低分）、断签 1 天后再通、载入 v1/v2 老档与脏字段、双端 me",
           "keywords": [
@@ -132162,8 +132175,8 @@
         {
           "anchor": "§Scenario 3: 主菜单「每日」纸钮、红点与 0 心进关",
           "level": 3,
-          "startLine": 144,
-          "endLine": 147,
+          "startLine": 149,
+          "endLine": 152,
           "tokens": 75,
           "summary": "WHEN 0 体力且未通今日，在主菜单点「每日」→ 点「开始挑战」",
           "keywords": [
@@ -132178,8 +132191,8 @@
         {
           "anchor": "§Scenario 4: 公平 1★ 时钟、1400ms 烫熨与零主线污染",
           "level": 3,
-          "startLine": 148,
-          "endLine": 151,
+          "startLine": 153,
+          "endLine": 156,
           "tokens": 135,
           "summary": "WHEN 主线游标在 L5 且今日关主线已有 3★、另有普通关录像与崩溃快照，完成每日通关或超时失败",
           "keywords": [
@@ -132194,8 +132207,8 @@
         {
           "anchor": "§Scenario 5: 跨午夜边界锁定",
           "level": 3,
-          "startLine": 152,
-          "endLine": 155,
+          "startLine": 157,
+          "endLine": 160,
           "tokens": 49,
           "summary": "WHEN 2026-12-6 23:58 开局、2026-12-7 00:02 通关",
           "keywords": [
@@ -132207,8 +132220,8 @@
         {
           "anchor": "§Scenario 6: `ADR-0035` 单键上报、子域按日过滤与双 Tab 好友榜",
           "level": 3,
-          "startLine": 156,
-          "endLine": 159,
+          "startLine": 161,
+          "endLine": 164,
           "tokens": 129,
           "summary": "WHEN 微信驱动上报合法/非法每日分、子域解析含今日/昨日/脏 KV 的好友列表、RankPanel 切 Tab 及从",
           "keywords": [
@@ -132223,8 +132236,8 @@
         {
           "anchor": "§Scenario 7: 全仓门禁、协议/合同锁与 5 态金样本自证",
           "level": 3,
-          "startLine": 160,
-          "endLine": 163,
+          "startLine": 165,
+          "endLine": 168,
           "tokens": 84,
           "summary": "WHEN 跑合同锁、协议门、同步门、类型/架构/es5spread/冻结值/台账/全量 verify 与金样本/封箱对拍",
           "keywords": [
@@ -132240,9 +132253,9 @@
     },
     {
       "path": "production/specs/beads-mt-04-daily-challenge/tasks.md",
-      "tokens": 3827,
+      "tokens": 3914,
       "lines": 110,
-      "sha256": "ad1d8c4d96e61b48cd7e0f4a317020fdc1bf187401ccc9c464509c2f767c8ef3",
+      "sha256": "76d25f597cd3242e548fdb031b53752123c126ce17de3a4f23aaecc07d31d53b",
       "tier": "normal",
       "sections": [
         {
@@ -132250,7 +132263,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 111,
-          "tokens": 3801,
+          "tokens": 3887,
           "summary": "关联 Spec：production/specs/beads-mt-04-daily-challenge/spec.md",
           "keywords": [
             "Tasks",
@@ -132282,8 +132295,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 100,
-          "tokens": 3197,
-          "summary": "[ ] Task 1: 开放数据域 'daily' 协议、微信单键上报与子域按日过滤（Q4=A）",
+          "tokens": 3283,
+          "summary": "[x] Task 1: 开放数据域 'daily' 协议、微信单键上报与子域按日过滤（Q4=A）",
           "keywords": [
             "Tasks",
             "Task",
@@ -132309,6 +132322,474 @@
           "level": 2,
           "startLine": 108,
           "endLine": 111,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-05-positive-iaa/checklist.md",
+      "tokens": 1100,
+      "lines": 40,
+      "sha256": "2140e98888393ff2106a2af56fc9dece8d3e788d757be67b55e26f6a04cce492",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-MT-05 正向 IAA 闭环补强",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 41,
+          "tokens": 1087,
+          "summary": "关联：production/specs/beads-mt-05-positive-iaa/spec.md ｜ tasks",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "IAA",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 210,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发脏树）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L6 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 230,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta（零新增 games/beads/s",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 208,
+          "summary": "[ ] games/beads/tests/positive-iaa.test.ts 完整覆盖 spec.md §6 S",
+          "keywords": [
+            "§6",
+            "games",
+            "beads",
+            "tests",
+            "positive",
+            "iaa"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 31,
+          "tokens": 188,
+          "summary": "[ ] 已先在 docs/architecture/ui-architecture-beads.md §12 新增日期戳",
+          "keywords": [
+            "§12",
+            "docs",
+            "architecture",
+            "beads",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 37,
+          "tokens": 120,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审记录（由 `wxgame-handoff-review` 填写）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 41,
+          "tokens": 20,
+          "summary": "待执行端完工并回报后由独立盲审端填写。",
+          "keywords": [
+            "wxgame-handoff-review",
+            "wxgame",
+            "handoff",
+            "review",
+            "独立盲审记录",
+            "填写"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-05-positive-iaa/spec.md",
+      "tokens": 8401,
+      "lines": 258,
+      "sha256": "0776481c7a17052ddf6ab590a48184a5eff7e4dc584b7941bd3a80d1267fb78d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-MT-05：正向 IAA 闭环补强（结算 2× 领豆 / 高阶材质单局试用 / 自然断点插屏频控 / AnalyticsPort 转化漏斗）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 259,
+          "tokens": 8356,
+          "summary": "Feature: beads-mt-05-positive-iaa",
+          "keywords": [
+            "TODO",
+            "IAA",
+            "AnalyticsPort",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 203,
+          "summary": "games/beads 现网仅接入失败续时（fail-continue）、托盘扩槽（tray-expand）与 0 心补",
+          "keywords": [
+            "games",
+            "beads",
+            "fail",
+            "continue",
+            "tray",
+            "expand"
+          ]
+        },
+        {
+          "anchor": "§2 权威来源清单（施工与盲审必读）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 33,
+          "tokens": 374,
+          "summary": "规划方案：production/plans/2026-12-01-beads-gameplay-research-and",
+          "keywords": [
+            "production",
+            "plans",
+            "beads",
+            "gameplay",
+            "research",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§3 核心契约与精确设计",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 168,
+          "tokens": 4494,
+          "summary": "",
+          "keywords": [
+            "核心契约与精",
+            "确设计"
+          ]
+        },
+        {
+          "anchor": "§3.1 GDD 真源与冻结常量（`systems-index.md` v2.15 → v2.16）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 55,
+          "tokens": 623,
+          "summary": "必须在代码前同步更新 games/beads/design/gdd/systems-index.md 与 systems",
+          "keywords": [
+            "systems-index.md",
+            "GDD",
+            "systems",
+            "index",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 广告位常量（`src/config/ad-placements.ts`）",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 77,
+          "tokens": 139,
+          "summary": "",
+          "keywords": [
+            "src/config/ad-placements.ts",
+            "src",
+            "config",
+            "placements",
+            "广告位常量"
+          ]
+        },
+        {
+          "anchor": "§3.3 过关结算 2× 领豆（Q1=A）",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 98,
+          "tokens": 1039,
+          "summary": "1. 展示与可点门禁（单源派生）：",
+          "keywords": [
+            "过关结算",
+            "领豆"
+          ]
+        },
+        {
+          "anchor": "§3.4 高阶材质单局免费试用（Q2=A）",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 120,
+          "tokens": 1223,
+          "summary": "1. 纯内存单局体验态（零存档污染铁律）：",
+          "keywords": [
+            "高阶材质单局",
+            "免费试用"
+          ]
+        },
+        {
+          "anchor": "§3.5 自然断点插屏频控与统一 `AnalyticsPort` 漏斗（Q3=A + Q4=A）",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 151,
+          "tokens": 1036,
+          "summary": "1. InterstitialPacer（位于 src/game/beads-game/effects-dispatch",
+          "keywords": [
+            "AnalyticsPort",
+            "InterstitialPacer",
+            "src",
+            "game",
+            "beads",
+            "effects"
+          ]
+        },
+        {
+          "anchor": "§3.6 Meta 持久化与云端合并（Q4=A）",
+          "level": 3,
+          "startLine": 152,
+          "endLine": 168,
+          "tokens": 330,
+          "summary": "meta-save-schema.ts：",
+          "keywords": [
+            "Meta",
+            "meta",
+            "save",
+            "schema",
+            "持久化与云端",
+            "合并"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（硬边界）",
+          "level": 2,
+          "startLine": 169,
+          "endLine": 217,
+          "tokens": 716,
+          "summary": "执行端严禁修改本清单之外的任何文件；若遇必须越界的情况，立即停下向用户/规划端回报。",
+          "keywords": [
+            "文件变更白名",
+            "硬边界"
+          ]
+        },
+        {
+          "anchor": "§4.1 文档与金样登记（3 份）",
+          "level": 3,
+          "startLine": 173,
+          "endLine": 177,
+          "tokens": 97,
+          "summary": "games/beads/design/gdd/systems-index.md（v2.15 → v2.16：§3.11 ",
+          "keywords": [
+            "§3.11",
+            "games",
+            "beads",
+            "design",
+            "gdd",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§4.2 业务源码（20 份现有 `games/beads/src/**`，零新增 `src/` 文件）",
+          "level": 3,
+          "startLine": 178,
+          "endLine": 199,
+          "tokens": 221,
+          "summary": "games/beads/src/config/ad-placements.ts",
+          "keywords": [
+            "games/beads/src/**",
+            "src/",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§4.3 自动镜像（20 份，由 `pnpm run framework:sync` 自动写入）",
+          "level": 3,
+          "startLine": 200,
+          "endLine": 202,
+          "tokens": 48,
+          "summary": "对应上述 20 份 games/beads/src/ 在 games/beads/cocos/assets/script",
+          "keywords": [
+            "pnpm run framework:sync",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "games"
+          ]
+        },
+        {
+          "anchor": "§4.4 测试与官采金样夹具",
+          "level": 3,
+          "startLine": 203,
+          "endLine": 217,
+          "tokens": 235,
+          "summary": "games/beads/tests/positive-iaa.test.ts（新增）",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "positive",
+            "iaa",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（严禁越界）",
+          "level": 2,
+          "startLine": 218,
+          "endLine": 229,
+          "tokens": 203,
+          "summary": "❌ 修改 packages/framework/（框架层 AdService / AnalyticsPort 已齐备，零",
+          "keywords": [
+            "Out",
+            "Scope",
+            "packages",
+            "framework",
+            "AdService",
+            "AnalyticsPort"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（Test Scenarios，必须全部在 `positive-iaa.test.ts` 落地）",
+          "level": 2,
+          "startLine": 230,
+          "endLine": 259,
+          "tokens": 1226,
+          "summary": "1. Scenario 1 — 过关结算 2× 领豆全链路与反作弊：",
+          "keywords": [
+            "positive-iaa.test.ts",
+            "Test",
+            "Scenarios",
+            "positive",
+            "iaa",
+            "test"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-05-positive-iaa/tasks.md",
+      "tokens": 3910,
+      "lines": 109,
+      "sha256": "e94d5d63b62622beb7e382d9d2cf8ec9d09805608547927bc636d18b690cd4c3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-MT-05 正向 IAA 闭环补强",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 110,
+          "tokens": 3897,
+          "summary": "关联 Spec：production/specs/beads-mt-05-positive-iaa/spec.md ｜ ",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "IAA",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 394,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 99,
+          "tokens": 3373,
+          "summary": "[ ] Task 1: 冻结真源（§3.11/§3.14/§4）、广告位常量与 Meta 持久化/云同步",
+          "keywords": [
+            "§3.11",
+            "§3.14",
+            "§4",
+            "Tasks",
+            "Task",
+            "Meta"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 100,
+          "endLine": 106,
+          "tokens": 34,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 110,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
