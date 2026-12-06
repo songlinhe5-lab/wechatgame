@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "d56bdb3752aa6ea7d3df7b5a4c92ed84f8dce9763da3a24e0c4c7592bfd8e589",
+      "sha256": "21fa3f7639c258e13e11564c45dafc6cb5bda2d0a932359329597f7d1a2a54d2",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 519257 15416 normal",
+          "summary": "1 production/TASKS-DETAIL.md 519538 15418 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "00d84b0a20df2b255e75406e172d37641ef785a28c2fec29361429c42a684a07",
+      "sha256": "10a53824de15e4f838d5b0bce02e21406489dab1b7539318aaad9c0c3d127d91",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 487 行 / 151410 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 487 行 / 151520 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15416 行 / 519257 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15418 行 / 519538 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15417 · §WXG-T-1176=15154+18 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15419 · §WXG-T-1176=15154+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 519257,
-      "lines": 15416,
-      "sha256": "213fc42696bb93a5b170f89eccd45f6649da9b82c2dc1e0284b8707611c7ad07",
+      "tokens": 519538,
+      "lines": 15418,
+      "sha256": "fc11559cf6a32fc6f661ba634c716f8014820bdf97486e960398bc36ac3485cd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15417,
-          "tokens": 519240,
+          "endLine": 15419,
+          "tokens": 519521,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101108,8 +101108,8 @@
           "anchor": "§WXG-T-1185",
           "level": 2,
           "startLine": 15357,
-          "endLine": 15376,
-          "tokens": 1071,
+          "endLine": 15378,
+          "tokens": 1352,
           "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
           "keywords": [
             "WXG",
@@ -101120,8 +101120,8 @@
         {
           "anchor": "§WXG-T-1186",
           "level": 2,
-          "startLine": 15377,
-          "endLine": 15401,
+          "startLine": 15379,
+          "endLine": 15403,
           "tokens": 1153,
           "summary": "名称：TODO-MT-01 我的拼豆展厅主菜单子页（交接包）",
           "keywords": [
@@ -101132,8 +101132,8 @@
         {
           "anchor": "§WXG-T-1187",
           "level": 2,
-          "startLine": 15402,
-          "endLine": 15417,
+          "startLine": 15404,
+          "endLine": 15419,
           "tokens": 798,
           "summary": "名称：TODO-MT-02 成品海报一键生成与微信分享（交接包）",
           "keywords": [
@@ -101145,9 +101145,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 151410,
+      "tokens": 151520,
       "lines": 487,
-      "sha256": "6ed425f731cca8681e2e06876daff9a8c2930d3f4952c2e4915852d04411cc32",
+      "sha256": "e4b6770c90d128d2485de91df072b04b32df0ef7fffacf6064ef41e5f6ac3ec5",
       "tier": "hot",
       "sections": [
         {
@@ -101155,7 +101155,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 488,
-          "tokens": 151401,
+          "tokens": 151511,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
