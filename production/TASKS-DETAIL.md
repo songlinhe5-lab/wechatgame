@@ -15440,3 +15440,21 @@ tick 18.1  引 3.5  空 16.4 ms
 **施工记录（2026-12-06，Trae·执行轨）**：`beads-game-types.ts` / `beads-game.ts` `_emit` / `effects-dispatch.ts` 订阅门 + 镜像 sync；测试 = `audio-dispatch.test.ts` 新例（B1 注入帧门）+ `selection-anchor.test.ts` 两处 toEqual 补字段 + 新例（B2 真链换锚，`h.advance(0.4)` 越过 `SELECT_LIFT_MS`）。**实测**：定向四件 4 files / 113 tests 全绿。Base `01bc2815`。
 
 **产出**：`production/specs/beads-reanchor-silence/{spec,tasks,checklist}.md`。教训引用：K-053 / K-089 / K-251。
+
+---
+
+## WXG-T-1189
+
+**名称**：TODO-MT-03 禅意无倒计时重拼模式（交接包）
+
+**状态**：🔄 规划就绪/待施工（2026-12-06，Neon·规划轨；用户拍板 Q1–Q4=A）
+
+**目标与范围（用户 2026-12-06 四问拍板）**：
+- **Q1 = A**：仅展厅纪念卡（`gallery-card`）单入口，支持已通关画作无压重拼；底部改为对称三钮「返回 / 禅意重拼 / 分享海报」（`cardBack`/`cardZen`/`cardShare` 各 `156×88`，间距 `14`，与 `cardInfo` 齐边）；不动 `level-detail` 既有 Figma `92:36` 稿面，零 UI 金样本漂移。
+- **Q2 = A**：免体力（0 心进入与重玩），隐藏并禁用道具栏（防误耗账号级永久免费额度/100 豆），托盘维持 12 槽且隐藏/禁用广告扩槽（零广告打断）；主线星级、豆子、解锁位、首通账、品质分、榜单、崩溃快照、回放录槽与 `TODO-LV-04` 校准样本（`level:cleared`）强制零写入。
+- **Q3 = A**：顶栏胶囊保持 `220×64` 原几何但去除时钟与数字，居中柔和显示「禅意模式」（零告急红与心跳音），左上隐藏总星；完整保留 1400ms 烫熨融合成型演出与 ASMR 音阶/材质反馈；结算木牌切「禅意完工」态（隐藏金星/`+N 豆`/星级差距），按钮为「再拼一次 / 分享 / 回展厅」，退出时无缝回到展厅原章节并还原主线游标。
+- **Q4 = A**：扩展一等模式 `GameMode = 'normal' | 'sprint' | 'zen'` + `BeadsGame.startZenLevel(index)` + `_zenSavedLevelIndex` 主线游标保护；零改动 `packages/framework/**`、`SAVE_VERSION(7)` 与 `systems-index.md §3` 冻结常量。
+
+**边界与白名单**：修改现有 `games/beads/src/**` 共 16 件 + 自动同步对应 16 份 Cocos 镜像（零新增 `src/` 文件 ⇒ 零新增 `.ts.meta`）+ 新增 `games/beads/tests/zen-mode.test.ts` + 同步更新 `games/beads/tests/poster-share.test.ts` Scenario 1 纪念卡底部三钮几何断言；严禁触碰 `.scene/.prefab/.meta`、`packages/framework/**`、`systems-index.md §3`、`save-schema.ts`、`palette.ts`/`wood-palette.ts`、`level-detail` 与 UI/S3 金样本夹具。
+
+**产出**：`production/specs/beads-mt-03-zen-mode/{spec,tasks,checklist}.md`；Base Commit `5252fb64`。教训引用：K-045 / K-046 / K-089 / K-175 / K-243 / K-245。

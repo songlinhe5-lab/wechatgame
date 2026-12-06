@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "0e36852a1b4ac700ac0651fffb84adf658402da674152bb5782569ecdd6329dc",
+      "sha256": "3e941a94e6174b75fb88661c3971cba339c2339fdd167f5d1d6bcb5e6fe9330a",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 520747 15442 normal",
+          "summary": "1 production/TASKS-DETAIL.md 521438 15460 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "de12fbdad4a1729f4aad97a270f4c0bbd04b996665a82e3da92bc1ef4c496e1f",
+      "sha256": "fac21a16338ca43dd91a798f51e59c06c983ce208cf0fb49518693b18a80a8c1",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 488 行 / 151915 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 489 行 / 152280 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+489 · §待排（backlog，无号，立项时领取…=459+31",
+          "summary": "§WXG 任务台账（SSOT）=1+490 · §待排（backlog，无号，立项时领取…=460+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15442 行 / 520747 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15460 行 / 521438 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15443 · §WXG-T-1177=15172+18 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15461 · §WXG-T-1178=15190+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 520747,
-      "lines": 15442,
-      "sha256": "5f9b709df64b88299542a5fd6de361d2c1b90f43ecb9b8dab564df39e292a215",
+      "tokens": 521438,
+      "lines": 15460,
+      "sha256": "3b0dd80a5b12426b28fa7a13a8ff2f875c536273083cbd30a7bd91e90e16817a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15443,
-          "tokens": 520730,
+          "endLine": 15461,
+          "tokens": 521421,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101145,8 +101145,8 @@
           "anchor": "§WXG-T-1188",
           "level": 2,
           "startLine": 15430,
-          "endLine": 15443,
-          "tokens": 496,
+          "endLine": 15445,
+          "tokens": 498,
           "summary": "名称：组内换锚选音不重播（board:selected.reanchor，整组只发一次）",
           "keywords": [
             "WXG",
@@ -101154,22 +101154,34 @@
             "selected",
             "reanchor"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1189",
+          "level": 2,
+          "startLine": 15446,
+          "endLine": 15461,
+          "tokens": 687,
+          "summary": "名称：TODO-MT-03 禅意无倒计时重拼模式（交接包）",
+          "keywords": [
+            "WXG",
+            "TODO"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 151915,
-      "lines": 488,
-      "sha256": "0f15777afc7fe1fe1dd0cfd8ec56d7d3d5811d17c754e8c9d877ef5214de8efd",
+      "tokens": 152280,
+      "lines": 489,
+      "sha256": "a095bb84afd12f2592a1ff7b1947ed139ca337b082a9a4a925be125c17024668",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 489,
-          "tokens": 151906,
+          "endLine": 490,
+          "tokens": 152271,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101182,8 +101194,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 459,
-          "endLine": 489,
+          "startLine": 460,
+          "endLine": 490,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -131242,6 +131254,510 @@
             "beads",
             "src",
             "view"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-03-zen-mode/checklist.md",
+      "tokens": 864,
+      "lines": 33,
+      "sha256": "79b6dc5aaa3bcc2f9bfc6555c9ad4db9a74494eccb4d274147c390ffc508725c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-MT-03 禅意无倒计时重拼模式（Zen Mode）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 844,
+          "summary": "关联：production/specs/beads-mt-03-zen-mode/spec.md ｜ tasks.md ",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "Zen",
+            "Mode",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 151,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带未授权改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L6 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 158,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 250,
+          "summary": "[ ] games/beads/tests/zen-mode.test.ts 覆盖 spec.md §6 Scenari",
+          "keywords": [
+            "§6",
+            "games",
+            "beads",
+            "tests",
+            "zen",
+            "mode"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 75,
+          "summary": "[ ] 已执行 pnpm run framework:sync 同步全部 16 份 games/beads/cocos/",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 34,
+          "tokens": 120,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-03-zen-mode/spec.md",
+      "tokens": 6565,
+      "lines": 211,
+      "sha256": "83ed245823b966b97cc7e25bd1861d051aaf90faf43476dbbb55a7bf8ee21290",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-MT-03：禅意无倒计时重拼模式（Zen Mode）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 212,
+          "tokens": 6546,
+          "summary": "Feature: beads-mt-03-zen-mode",
+          "keywords": [
+            "TODO",
+            "Zen",
+            "Mode",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 182,
+          "summary": "当前「千面拼豆」已完成展厅收藏（TODO-MT-01 / WXG-T-1186）与成品海报分享（TODO-MT-02 /",
+          "keywords": [
+            "Why",
+            "TODO",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 44,
+          "tokens": 785,
+          "summary": "games/beads/src/game/state.ts：GameMode 扩展为 'normal' 'sprint'",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 132,
+          "tokens": 2618,
+          "summary": "所有导出类型、函数签名、枚举与常量在此锁定；零改动 packages/framework/、systems-index.",
+          "keywords": [
+            "packages",
+            "framework",
+            "systems",
+            "index",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 一等模式与内核隔离契约（`Q4 = A`, `Q2 = A`）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 89,
+          "tokens": 1186,
+          "summary": "games/beads/src/game/state.ts:",
+          "keywords": [
+            "Q4 = A",
+            "Q2 = A",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3.2 展厅纪念卡三钮入口与壳层闭环契约（`Q1 = A`）",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 105,
+          "tokens": 633,
+          "summary": "games/beads/src/config/tuning/gallery.ts（GALLERY_GEO 扩展，总览页 ",
+          "keywords": [
+            "Q1 = A",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§3.3 对局 HUD、暂停与禅意完工面板契约（`Q3 = A`）",
+          "level": 3,
+          "startLine": 106,
+          "endLine": 132,
+          "tokens": 671,
+          "summary": "games/beads/src/view/play-page.ts：",
+          "keywords": [
+            "Q3 = A",
+            "HUD",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 133,
+          "endLine": 172,
+          "tokens": 579,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。零新增 src/ 文件 ⇒ 零新增 .ts.meta。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "src",
+            "meta",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 137,
+          "endLine": 139,
+          "tokens": 10,
+          "summary": "games/beads/tests/zen-mode.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "zen",
+            "mode",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 140,
+          "endLine": 161,
+          "tokens": 284,
+          "summary": "games/beads/src/config/tuning/gallery.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "gallery"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 172,
+          "tokens": 220,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 173,
+          "endLine": 182,
+          "tokens": 160,
+          "summary": "❌ 在 level-detail（关卡详情）或主菜单新增第二禅意入口，或允许未通关画作开启禅意模式",
+          "keywords": [
+            "Out",
+            "Scope",
+            "level",
+            "detail",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 183,
+          "endLine": 212,
+          "tokens": 1304,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 展厅纪念卡三钮几何同源与 0 心免体力进禅意",
+          "level": 3,
+          "startLine": 185,
+          "endLine": 188,
+          "tokens": 175,
+          "summary": "WHEN 玩家体力 stamina = 0、主线游标位于 L3（levelIndex = 2）、L1 已通关（stars",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "stamina",
+            "levelIndex",
+            "stars",
+            "展厅纪念卡三"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 无倒计时永不超时、无告急与 HUD 柔和呈现",
+          "level": 3,
+          "startLine": 189,
+          "endLine": 192,
+          "tokens": 156,
+          "summary": "WHEN 禅意局中完成首步有效操作（在普通关会启动倒计时）后持续推进仿真 2000s（远超 LEVEL_TIME_MAX",
+          "keywords": [
+            "Scenario",
+            "HUD",
+            "WHEN",
+            "LEVEL_TIME_MAX",
+            "无倒计时永不",
+            "超时"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 道具与广告扩槽双保险禁用（触摸 + API）",
+          "level": 3,
+          "startLine": 193,
+          "endLine": 196,
+          "tokens": 108,
+          "summary": "WHEN 禅意局中分别点击道具带热区、扩槽钮热区，以及直接调用 usePowerup('windowRestore') ",
+          "keywords": [
+            "Scenario",
+            "API",
+            "WHEN",
+            "usePowerup",
+            "windowRestore",
+            "道具与广告扩"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 完整烫熨演出与禅意过关零主线污染",
+          "level": 3,
+          "startLine": 197,
+          "endLine": 200,
+          "tokens": 245,
+          "summary": "WHEN 玩家在禅意局拼完 L1 最后一颗豆（主线 L1 原记录 stars = 2, firstClear = { e",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "stars",
+            "firstClear",
+            "完整烫熨演出",
+            "与禅意过关零"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 禅意完工三钮闭环（再拼一次 / 动态海报分享 / 回展厅并还原游标）",
+          "level": 3,
+          "startLine": 201,
+          "endLine": 204,
+          "tokens": 203,
+          "summary": "WHEN 在禅意完工面板依次验证：① 点「分享」（retry 槽）→ ② 点「再拼一次」（next 槽）→ ③ 暂停点「",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "retry",
+            "next",
+            "禅意完工三钮",
+            "闭环"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 边界与异常拦截（未通关关 / 越界下标 / 后台暂停）",
+          "level": 3,
+          "startLine": 205,
+          "endLine": 208,
+          "tokens": 145,
+          "summary": "WHEN ① 对未通关关强行触发 gallery-start-zen；② 调用 startZenLevel(-5) / ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "gallery",
+            "start",
+            "zen",
+            "startZenLevel"
+          ]
+        },
+        {
+          "anchor": "§Scenario 7: 全量金样、封箱基线与工程门禁零回归",
+          "level": 3,
+          "startLine": 209,
+          "endLine": 212,
+          "tokens": 104,
+          "summary": "WHEN 运行 ui-golden.test.ts、bead-style-seal.test.ts、snapshot-s",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "golden",
+            "test",
+            "bead",
+            "style"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-03-zen-mode/tasks.md",
+      "tokens": 2664,
+      "lines": 89,
+      "sha256": "054b4dbb7244bcc3cfe0452c36c26106deba23d58610cdfacdb08fe681d0eacd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-MT-03 禅意无倒计时重拼模式（Zen Mode）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 90,
+          "tokens": 2644,
+          "summary": "关联 Spec：production/specs/beads-mt-03-zen-mode/spec.md ｜ Task",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "Zen",
+            "Mode",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 304,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 80,
+          "tokens": 2221,
+          "summary": "[ ] Task 1: 内核一等 zen 模式与全链路隔离",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "zen"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 86,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 90,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
