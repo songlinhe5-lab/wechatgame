@@ -39,6 +39,7 @@ import {
   AUDIO_CLIP_SELECT,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_STAR,
+  AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_UI_TAP,
   AUDIO_CLIP_URGENT_BEAT,
@@ -404,6 +405,22 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 1567.98, startMs: 114, durMs: 220, gain: 0.8 },
     ],
   },
+  // §5「时间到边界」中性下行双音（WXG-T-1185 转正，Q1=A 马林巴 C6→G5 错峰 110ms；
+  // 现网 = DSP 素材轨，本条仅解码失败回退）：数值 = 工程占位（不回引规格），
+  // 唯一硬值 = 时长上限 400ms（ux-spec §5 红线，Q2=A）。
+  [AUDIO_CLIP_TIMEUP]: {
+    bus: 'sfx',
+    durationMs: 400,
+    wave: 'triangle',
+    gain: 0.36,
+    attackMs: 3,
+    filter: 'lowpass',
+    filterFreq: 4600,
+    notes: [
+      { freq: 1046.5, durMs: 150 },
+      { freq: 783.99, startMs: 110, durMs: 160 },
+    ],
+  },
   // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。
   [AUDIO_CLIP_UI_TAP]: {
     bus: 'ui',
@@ -451,8 +468,9 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 22 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
- * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165）。
+ * key 集 = `audio-events §1` 的 23 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165 ·
+ * v2.14 起 +`sfx_timeup`，WXG-T-1185）。
  */
 /**
  * v1.52 素材接线：把 `audioAssets.ts`（WXG-T-1165 起 = 确定性物理建模离线 DSP 生成、base64 mp3；

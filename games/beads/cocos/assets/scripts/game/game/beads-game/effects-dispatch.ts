@@ -37,6 +37,7 @@ import {
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_SELECT,
   AUDIO_CLIP_STAGE,
+  AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_URGENT_BEAT,
   TIMER_URGENT_T,
@@ -205,6 +206,10 @@ export function attachAudioCues(
     // 19-clip 闭合集内（audio-events §1 未删行，音频域文件本单禁改）。
     bus.on('tray:full', () => sfx(AUDIO_CLIP_TRAY_FULL)),
     bus.on('sprint:stage', () => sfx(AUDIO_CLIP_STAGE)),
+    // [WXG-T-1185 · Q3=A] 结束边界音：归零边沿（game-over onEnter）恰 1 次中性「时间到」
+    // 双音（普通关 + 冲刺终局同边沿，零分支；状态机天然单次 ⇒ 限流 0，判例 = iron_steam）。
+    // 触觉 `level:failed → warning`（L71 表）逐字不动；心跳停拍时序（A05-12）零改动。
+    bus.on('level:failed', () => sfx(AUDIO_CLIP_TIMEUP)),
     // [WXG-T-1165 · TODO-AV-02] `level:cleared → sfx_clear` 订阅已撤：过关"叮"由
     // `FeedbackFx.onIronDing`（烫熨段 2 终 1050ms / D1 400ms / 快进落点）独占，
     // 消除与 `level:cleared` 0ms 抢跑的同帧双响；事件广播与 payload 零改动。

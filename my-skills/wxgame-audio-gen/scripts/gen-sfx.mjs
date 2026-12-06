@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * gen-sfx.mjs — beads 21 条 SFX 的 **ASMR 物理建模离线 DSP 合成**（WXG-T-1165 · TODO-AV-02）。
+ * gen-sfx.mjs — beads 22 条 SFX 的 **ASMR 物理建模离线 DSP 合成**（WXG-T-1165 · TODO-AV-02）。
  *
  * 取代旧版 jsfxr 单振荡器路线（8-bit 电子感）：纯 Node 确定性浮点渲染
  * （Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 + 包络塑形），
@@ -54,7 +54,7 @@ const RAW_DIR = resolve(arg('--raw-dir', 'games/beads/audio/sfx-raw'));
 /** 预算守卫（与 `tuning/audio.ts` 的 `AUDIO_SFX_BASE64_BUDGET_KB` 同值；超预算自动降 64）。 */
 const B64_BUDGET_KB = 120;
 
-/* ───────────────────────── 21 条音效配方表 ─────────────────────────
+/* ───────────────────────── 22 条音效配方表 ─────────────────────────
  * `capMs` = ux-spec §5 硬上限（转录进 audio-dispatch DURATION_CAP_MS）；
  * `targetMs` = 设计时长（渲染长度，恒 ≤ capMs ⇒ 时长判据结构性成立）。
  */
@@ -80,6 +80,7 @@ export const SFX_TABLE = [
     { id: 'sfx_ui_tap', capMs: 40, targetMs: 36, desc: '极短点音' },
     { id: 'sfx_iron_steam', capMs: 750, targetMs: 745, desc: '助烫纸热烫「嘶——」（带通粉噪扫频）' },
     { id: 'sfx_color_complete', capMs: 400, targetMs: 395, desc: 'Fmaj9 温暖马林巴分解和弦' },
+    { id: 'sfx_timeup', capMs: 400, targetMs: 380, desc: '中性「时间到」下行双音（马林巴）' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */
@@ -239,7 +240,7 @@ function tailFade(buf, sr, ms = 12) {
     for (let i = 0; i < n; i++) buf[buf.length - 1 - i] *= i / n;
 }
 
-/* ───────────────────────── 21 条渲染器 ───────────────────────── */
+/* ───────────────────────── 22 条渲染器 ───────────────────────── */
 
 const MARIMBA = { partials: [1, 3.9, 9.2], pGains: [1, 0.28, 0.10], pTau: [1, 0.45, 0.25] };
 const GLOCK = { partials: [1, 3.0, 5.2], pGains: [1, 0.35, 0.16], pTau: [1, 0.55, 0.35] };
@@ -376,6 +377,15 @@ const RECIPES = {
         strike(buf, sr, 114, 1567.98, 220, 0.26, MARIMBA);
         runBiquad(buf, 'lowpass', 5600, null, 0.7, sr);
         earlyReflect(buf, sr, [[16, 0.05]]);
+    },
+    sfx_timeup(buf, rng, sr) {
+        // [WXG-T-1185] Q1=A 中性「时间到」下行双音（马林巴 C6 1046.5→G5 783.99，错峰 110ms）。
+        // K-250：基频 + MARIMBA 分音主能量全在 ≥250Hz 可闻带（小喇叭可闻）；下行轮廓与全部
+        // 上行「叮」（星/道具/续时）方向相反，与断连滑音（440→233 一滑）结构不同（两击 vs 一滑）；
+        // 短 decay 无悲情长尾，不违支柱 1 / D7（中性边界音 ≠ 悲情音，spec §1 语义分界）。
+        strike(buf, sr, 0, 1046.5, 150, 0.40, MARIMBA);
+        strike(buf, sr, 110, 783.99, 160, 0.38, MARIMBA);
+        runBiquad(buf, 'lowpass', 4600, null, 0.7, sr);
     },
 };
 

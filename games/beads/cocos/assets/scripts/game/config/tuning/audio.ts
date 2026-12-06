@@ -1,9 +1,10 @@
 import { TIMER_TICK } from './gameplay';
 
-// ───────────── 音频 clip id（真源：`design/audio/audio-events.md §1`，共 22 条）
+// ───────────── 音频 clip id（真源：`design/audio/audio-events.md §1`，共 23 条）
 // A05-24：本导出集 **≡ §1 表**（双向无孤儿）；新增音效必须先改 §1 再改这里。
 // v1.26（WXG-T-152）：+`sfx_denied`（WXG-T-128 裁定 3，G7 原子批）。
 // WXG-T-1165（TODO-AV-02）：+`sfx_iron_steam` +`sfx_color_complete`（21 sfx + 1 bgm = 22）。
+// WXG-T-1185：+`sfx_timeup`（22 sfx + 1 bgm = 23，v2.14）。
 /** BGM clip played with `loop: true` on the bgm channel (architecture §2). */
 export const AUDIO_CLIP_BGM = 'bgm_main';
 /** UI tap sfx — every panel button uses it（§5 无行 ⇒ 待 Q-A05-1 归位，见 §5 未纳入）。 */
@@ -34,6 +35,8 @@ export const AUDIO_CLIP_DENIED = 'sfx_denied';
 // `sfx_color_complete` = 单色齐备引爆帧 Fmaj9 和弦（替代 `sfx_combo_t3` 复用）。
 export const AUDIO_CLIP_IRON_STEAM = 'sfx_iron_steam';
 export const AUDIO_CLIP_COLOR_COMPLETE = 'sfx_color_complete';
+/** [WXG-T-1185] 结束边界音：倒计时归零帧中性「时间到」下行双音（ux-spec §5「时间到边界」行；K-250 小喇叭可闻）。 */
+export const AUDIO_CLIP_TIMEUP = 'sfx_timeup';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
@@ -89,10 +92,11 @@ export const AUDIO_TRAYFULL_MIN_INTERVAL = 1.0;
 export const AUDIO_MAX_PER_FRAME = 6;
 /** 本游 clip 总数（= §1 表行数；A05-24 闭合判据的账目）。
  *  v1.26：19→20（+`sfx_denied`，WXG-T-152）· v2.11：20→22（+`sfx_iron_steam` +`sfx_color_complete`，
- *  WXG-T-1165 原子批：与 §1 表行、id 常量、audio-voices、audioAssets、SPEC_CLIPS 同批，勿拆）。 */
-export const AUDIO_CLIP_TOTAL = 22;
+ *  WXG-T-1165 原子批：与 §1 表行、id 常量、audio-voices、audioAssets、SPEC_CLIPS 同批，勿拆）·
+ *  v2.14：22→23（+`sfx_timeup`，WXG-T-1185 同批五方，引 §3.12）。 */
+export const AUDIO_CLIP_TOTAL = 23;
 
-/** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 112.7 KB）。
+/** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 119.7 KB @ WXG-T-1185）。
  *  守卫 = `tests/audio-asmr-assets.test.ts`（Σ base64 长度 ≤ 本值）。 */
 export const AUDIO_SFX_BASE64_BUDGET_KB = 120;
 

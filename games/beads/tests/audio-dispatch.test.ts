@@ -37,6 +37,7 @@ import {
   AUDIO_CLIP_SELECT,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_STAR,
+  AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TOTAL,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_UI_TAP,
@@ -86,8 +87,8 @@ function tapClearButton(harness: Harness, id: ClearPanelAction): boolean {
   );
 }
 
-/** §1 权威清单（22 条；v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam`
- *  +`sfx_color_complete`，WXG-T-1165）——A05-24 的双向对账基准。 */
+/** §1 权威清单（23 条；v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam`
+ *  +`sfx_color_complete`，WXG-T-1165 · v2.14 起 +`sfx_timeup`，WXG-T-1185）——A05-24 的双向对账基准。 */
 const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_SELECT,
@@ -100,6 +101,7 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_COMBO_T3,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_URGENT_BEAT,
+  AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_CLEAR,
@@ -126,6 +128,7 @@ const DURATION_CAP_MS: Readonly<Record<string, number>> = {
   [AUDIO_CLIP_COMBO_T3]: 350,
   [AUDIO_CLIP_COMBO_BREAK]: 150,
   [AUDIO_CLIP_URGENT_BEAT]: 1000, // §5「1000/循环」的单拍上限
+  [AUDIO_CLIP_TIMEUP]: 400, // §5「时间到边界」行（Q2=A，§5 表头反馈红线现值复用，WXG-T-1185）
   [AUDIO_CLIP_TRAY_FULL]: 500,
   [AUDIO_CLIP_STAGE]: 500, // 250+250
   [AUDIO_CLIP_CLEAR]: 800,
@@ -715,6 +718,59 @@ describe('A05-19/20 · 续时两态', () => {
   });
 });
 
+describe('A05-28 · 结束边界音 sfx_timeup（WXG-T-1185，Q3=A 全覆盖）', () => {
+  const failedPayload = (levelId: string) => ({
+    levelId, elapsedMs: 60000, taps: 100, actions: 120, timeTotal: 60,
+  });
+
+  it('level:failed 注入帧 ⇒ 恰 1 次 sfx_timeup；level:cleared 帧零误发', () => {
+    const h = makeHarness();
+    clearPlayed(h);
+    h.events.emit('level:failed', failedPayload('L90'));
+    h.services.audio.flush(FRAME);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(1);
+    clearPlayed(h);
+    h.events.emit('level:cleared', { levelId: 'L91', remaining: 10, ratio: 1, stars: 3 });
+    h.services.audio.flush(FRAME);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(0);
+  });
+
+  it('冲刺终局同边沿（levelId=sprint）发声（Q3=A 一条订阅零分支）', () => {
+    const h = makeHarness();
+    clearPlayed(h);
+    h.events.emit('level:failed', failedPayload('sprint'));
+    h.services.audio.flush(FRAME);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(1);
+  });
+
+  it('真实归零边沿：playing → game-over 恰 1 次；续时后再归零 = 两局两发（限流 0，天然单次语义）', () => {
+    const h = makeHarness();
+    clearPlayed(h);
+    while (h.game.phase === 'playing') tick(h, 0.5);
+    expect(h.game.phase).toBe('game-over');
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(1);
+    // 看完激励回 playing 再归零 ⇒ 第二次 level:failed ⇒ 应再发一次
+    h.game.requestRevive();
+    (h.services.rewardedAd as MockRewardedAdProvider).settle('complete');
+    expect(h.game.phase).toBe('playing');
+    while (h.game.phase === 'playing') tick(h, 0.5);
+    expect(h.game.phase).toBe('game-over');
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(2);
+  });
+
+  it('sfxMuted=true ⇒ 归零注入帧零入队（A05-23 门控照常）', () => {
+    const h = makeHarness();
+    h.game.applySettingsAction('toggle-sfx');
+    expect(h.game.sfxMuted).toBe(true);
+    h.services.audio.flush(FRAME);
+    clearPlayed(h);
+    h.events.emit('level:failed', failedPayload('L90'));
+    expect(h.services.audio.pendingCount).toBe(0);
+    h.services.audio.flush(FRAME);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(0);
+  });
+});
+
 describe('A05-23 · 静音双通道', () => {
   it('sfxMuted=true ⇒ 任意玩法事件后 pendingCount 恒 0（门控在 `_sfx`）', () => {
     const h = makeHarness();
@@ -774,9 +830,9 @@ function fillBoard(harness: Harness): void {
 describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
-  it('21 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21）', () => {
+  it('22 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21 · v2.14 起 +`sfx_timeup` = 22，WXG-T-1185）', () => {
     const withAsset = ids.filter((id) => id !== AUDIO_CLIP_BGM);
-    expect(withAsset).toHaveLength(21);
+    expect(withAsset).toHaveLength(22);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
       expect(typeof v.asset, id).toBe('string');
@@ -799,7 +855,7 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
     const kb = statSync(join(ROOT, 'games/beads/audio/bgm_porch.mp3')).size / 1024;
     expect(kb).toBeLessThanOrEqual(1536);
   });
-  it('挂载不改变闭合集：voice 表仍是 22 个 id，notes 也未被抹掉', () => {
+  it('挂载不改变闭合集：voice 表仍是 23 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);
     for (const id of ids) expect(SPEC_CLIPS).toContain(id);
     // 「回退仍可用」= 合成参数（notes 或单音 freq）必须原样保留，不能因为挂上素材就被抹掉。
