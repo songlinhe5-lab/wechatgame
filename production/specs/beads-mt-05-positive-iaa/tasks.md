@@ -14,8 +14,8 @@
 
 ## Tasks
 
-- [ ] Task 1: 冻结真源（§3.11/§3.14/§4）、广告位常量与 Meta 持久化/云同步
-  - [ ] SubTask 1.1: 先更新 GDD 真源与代码常量镜像（确保三方对账 A 面先绿）
+- [x] Task 1: 冻结真源（§3.11/§3.14/§4）、广告位常量与 Meta 持久化/云同步
+  - [x] SubTask 1.1: 先更新 GDD 真源与代码常量镜像（确保三方对账 A 面先绿）
     - **目标文件**：`games/beads/design/gdd/systems-index.md`、`games/beads/design/gdd/systems-index-changelog.md`、`games/beads/src/config/ad-placements.ts`、`games/beads/src/config/tuning/gameplay.ts`
     - **具体改法**：
       - `systems-index.md` 升级 v2.15 → v2.16（`WXG-T-1191`）：§3.11 修订插屏 Won't 为“禁局中强弹/无频控插屏，放行受冻结频控的自然断点插屏”，新增 5 条冻结常量行 `CLEAR_DOUBLE_AD_DAILY_LIMIT = 5`、`MATERIAL_TRIAL_AD_DAILY_LIMIT = 3`、`INTERSTITIAL_MIN_CLEARS = 3`、`INTERSTITIAL_LEVEL_INTERVAL = 2`、`INTERSTITIAL_COOLDOWN_SEC = 180`，更新 Live 激励位表；§3.14 补 2× 领豆不计入复刷日上限且封顶态不开放注；§4 新增 `iaa:offer`/`iaa:click`/`iaa:rewarded`/`iaa:dismissed`/`iaa:error`/`iaa:interstitial` 6 行；
@@ -23,7 +23,7 @@
       - `ad-placements.ts` 扩展 `BEADS_AD_PLACEMENTS`（`clearDoubleCoins: 'clear-double-coins'`、`materialTrial: 'material-trial'`）并导出 `BEADS_INTERSTITIAL_PLACEMENTS = { naturalBreak: 'natural-break' } as const` 与 `BeadsInterstitialPlacement`；
       - `tuning/gameplay.ts` 导出上述 5 个冻结常量（逐字匹配 §3.11）。
     - **验证命令**：`pnpm run check:frozen-values && pnpm run typecheck`
-  - [ ] SubTask 1.2: 扩展 `BeadsMeta` 扁平日计数、`MetaState` 方法与云同步合并
+  - [x] SubTask 1.2: 扩展 `BeadsMeta` 扁平日计数、`MetaState` 方法与云同步合并
     - **目标文件**：`games/beads/src/game/meta-save-schema.ts`、`games/beads/src/game/meta-state.ts`、`games/beads/src/game/cloud-sync.ts`
     - **具体改法**：
       - `meta-save-schema.ts`：`BeadsMeta` 扁平追加 `doubleCoinAdToday`/`doubleCoinAdDate`/`materialTrialAdToday`/`materialTrialAdDate`（**不动 `META_SAVE_VERSION`**）；`defaultBeadsMeta` / `normalizeBeadsMeta` 分别按 `CLEAR_DOUBLE_AD_DAILY_LIMIT` 与 `MATERIAL_TRIAL_AD_DAILY_LIMIT` 钳制并兼容旧档；
@@ -31,22 +31,22 @@
       - `cloud-sync.ts`：`mergeBeadsMeta` 补充 `doubleCoinAd` 与 `materialTrialAd` 的 `mergeDailyCounter(...)` 合并。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-state.test.ts tests/cloud-sync.test.ts`
 
-- [ ] Task 2: 统一 IAA 漏斗、`InterstitialPacer` 与 `AnalyticsFeature` 透传
-  - [ ] SubTask 2.1: 落地漏斗助手、插屏调用与 `InterstitialPacer` 纯频控状态机
+- [x] Task 2: 统一 IAA 漏斗、`InterstitialPacer` 与 `AnalyticsFeature` 透传
+  - [x] SubTask 2.1: 落地漏斗助手、插屏调用与 `InterstitialPacer` 纯频控状态机
     - **目标文件**：`games/beads/src/game/beads-game/effects-dispatch.ts`
     - **具体改法**：
       - 导出 `IaaFunnelStage`、`IaaFunnelPayload`、`IaaInterstitialPayload` 与 `emitIaaFunnel(events, stage, payload)`、`emitIaaInterstitial(events, payload)`；
       - 导出 `requestInterstitialAd(services, placement, onDone)`（非阻塞、异常安全降级 `false`）；
       - 导出 `InterstitialPacer` 类（支持注入 `clock` 与初始 `totalClears`，实现 `recordNormalClear`、`recordRewardedAd`、`evaluate`、`markShown`，默认阈值直接读 §3.11 冻结常量）。
     - **验证命令**：`pnpm run typecheck`
-  - [ ] SubTask 2.2: `AnalyticsFeature` 订阅 6 条 `iaa:*` 漏斗事件并透传至 `AnalyticsPort`
+  - [x] SubTask 2.2: `AnalyticsFeature` 订阅 6 条 `iaa:*` 漏斗事件并透传至 `AnalyticsPort`
     - **目标文件**：`games/beads/src/features/analytics-feature.ts`
     - **具体改法**：
       - 在 `init` 中订阅 `iaa:offer`、`iaa:click`、`iaa:rewarded`、`iaa:dismissed`、`iaa:error`、`iaa:interstitial`，安全构建 `AnalyticsParams`（剔除 `undefined`）后调用 `analytics.track(eventName, params)`；保持既有 `level:cleared` / `level:failed` / `powerup:used` 逻辑零改动。
     - **验证命令**：`pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/effects-dispatch.test.ts`
 
-- [ ] Task 3: 过关结算 2× 领豆（Panel / 快照 / 路由 / 状态机 / 视图）
-  - [ ] SubTask 3.1: 扩展 `ClearPanel` 布局、快照分片与零分配控件映射/路由
+- [x] Task 3: 过关结算 2× 领豆（Panel / 快照 / 路由 / 状态机 / 视图）
+  - [x] SubTask 3.1: 扩展 `ClearPanel` 布局、快照分片与零分配控件映射/路由
     - **目标文件**：`games/beads/src/systems/clear-panel.ts`、`games/beads/src/game/state.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/snapshot-projection.ts`、`games/beads/src/game/beads-game/control-map.ts`、`games/beads/src/game/beads-game/panel-router.ts`
     - **具体改法**：
       - `clear-panel.ts`：`ClearPanelAction` 增 `'double-coins'`；`ClearPanelOptions` 增 `showDoubleCoins?: boolean`；`clearPanelLayout()` 新增 `double-coins` 槽 `rect(385, rewardY - 44, 230, 88)`；`hitClearPanel` 当 `!opts.showDoubleCoins` 时跳过；`clearPanelLabel` 返回 `'▶ 2× 领豆'`；
@@ -54,7 +54,7 @@
       - `control-map.ts`：`ControlMapHost` 增 `clearDoubleAvailable: boolean`，用模块级冻结表覆写 `clearPanelOptions()`（零分配）；
       - `panel-router.ts`：`PanelRouterHost` 增 `requestDoubleCoins()`，`level-clear` 分派 `action === 'double-coins'`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/clear-panel.test.ts`
-  - [ ] SubTask 3.2: 落地 `BeadsGame` 2× 领豆状态机、内存体验材质、既有激励漏斗与结算面板渲染
+  - [x] SubTask 3.2: 落地 `BeadsGame` 2× 领豆状态机、内存体验材质、既有激励漏斗与结算面板渲染
     - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/src/view/view-model.ts`
     - **具体改法**：
       - `beads-game.ts`：
@@ -66,8 +66,8 @@
       - `view-model.ts`：`drawClearPanel` 在 `snap.clearDoubleAvailable` 时将 `+N 豆` 左移至 `x = 262`，并在 `double-coins` 槽位垂直居中绘高 `64px` 按钮「▶ 2× 领豆」（复用 `MENU_TEXTURES.clearNextBtn` 9-slice / `palette` token，零裸 hex）；其余态按钮隐藏且 `+N 豆` 居中。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/clear-panel.test.ts tests/audio-cadence.test.ts tests/bead-material-feedback.test.ts`
 
-- [ ] Task 4: 装扮馆材质单局试用 UX 与壳层插屏频控闭环
-  - [ ] SubTask 4.1: 更新装扮馆二次确认弹窗三钮几何、布局与纯视图
+- [x] Task 4: 装扮馆材质单局试用 UX 与壳层插屏频控闭环
+  - [x] SubTask 4.1: 更新装扮馆二次确认弹窗三钮几何、布局与纯视图
     - **目标文件**：`games/beads/src/view/meta-types.ts`、`games/beads/src/view/skins-geometry.ts`、`games/beads/src/view/meta-layout.ts`、`games/beads/src/view/skins-content.ts`
     - **具体改法**：
       - `meta-types.ts`：`MetaAction` 增 `'skin-confirm-trial'`，`MetaViewData` 增 `materialTrialAdsLeft?: number`、`trialBeadStyle?: string | null`；
@@ -75,7 +75,7 @@
       - `meta-layout.ts`：`skin-confirm` 使用独立 `skinConfirmLayout()`，底部注册 `skin-confirm-cancel` / `skin-confirm-trial` / `skin-confirm-ok`（各 `146×88` 互不重叠；`stamina-empty` 保持 `twoButtonConfirmLayout()` 零改动）；
       - `skins-content.ts`：`drawSkinConfirmPage` 在 `isBuy` 态绘制三钮「取消 / 试用1局 / 确认购买」（`UI_FONT.label` 防穿框；次数耗尽显示禁用态「今日已试」，已选同款显示「已选试用」）与内容框底行剩余试用次数提示；`equip` 态跳过 `skin-confirm-trial`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts`
-  - [ ] SubTask 4.2: `BeadsShell` 接线 2× 领豆、材质试用激励、全激励漏斗与自然断点插屏频控
+  - [x] SubTask 4.2: `BeadsShell` 接线 2× 领豆、材质试用激励、全激励漏斗与自然断点插屏频控
     - **目标文件**：`games/beads/src/game/beads-shell.ts`
     - **具体改法**：
       - 构造 `BeadsGame` 时注入 `canWatchDoubleCoinAd`、`onDoubleClearCoins`、`onAdRewardedAny`、`onAfterClearAdvance`；

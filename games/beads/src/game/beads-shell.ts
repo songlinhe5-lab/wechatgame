@@ -61,9 +61,16 @@ import {
     type PowerupType,
 } from '../config/tuning.js';
 import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs.js';
-import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
+import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS } from '../config/ad-placements.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
-import { requestRewardedAd, fireShare } from './beads-game/effects-dispatch.js';
+import {
+  requestRewardedAd,
+  fireShare,
+  InterstitialPacer,
+  emitIaaFunnel,
+  emitIaaInterstitial,
+  requestInterstitialAd,
+} from './beads-game/effects-dispatch.js';
 import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../systems/arc-ticket.js';
 // `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
 import { parseDateKeyYmd, pickDailyLevelIndex } from '../systems/daily-challenge.js';
@@ -94,7 +101,7 @@ import type {
 } from '../view/meta-types.js';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
-import { skinHallStyleIds } from '../config/bead-styles/registry.js';
+import { isRegisteredStyleId, skinHallStyleIds } from '../config/bead-styles/registry.js';
 import { MainMenuPresenter } from '../ui/main-menu-presenter.js';
 import type { BeadsPalette } from '../view/palette.js';
 import type { PausePanelAction } from '../systems/pause-panel.js';
@@ -422,6 +429,9 @@ export class BeadsShell implements Game {
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
         skinConfirmIndex: -1,
         skinConfirmMode: undefined as 'buy' | 'equip' | undefined,
+        // `[WXG-T-1191]` 材质试用钮投影槽（`_metaViewData` 每帧就地覆写，零分配）。
+        materialTrialAdsLeft: 0,
+        trialBeadStyle: null as string | null,
         galleryArcIndex: 0,
         galleryArcCount: 0,
         galleryArcTitle: undefined as string | undefined,
@@ -498,6 +508,10 @@ export class BeadsShell implements Game {
     private _rankPress: RankPanelAction | null = null;
     /** 菜单侧广告加心位在途标（EP13-S3）：防连点重复 show；`onClose`/`onError` 清。 */
     private _refillPending = false;
+    /** `[WXG-T-1191]` 材质单局试用激励在途标（壳侧）：防连点；发奖/关闭/报错清（§3.4.2）。 */
+    private _materialTrialPending = false;
+    /** `[WXG-T-1191]` 自然断点插屏频控（懒建：`totalClears` 以账号星账初始化，见 {@link _pacer}）。 */
+    private _iaaPacer: InterstitialPacer | null = null;
     /** 广告订阅退订器（`init` 登记、`dispose` 释放）。 */
     private readonly _adOffs: Array<() => void> = [];
     /** 事件总线订阅退订器（WXG-T-403 haptic:trigger 等；`init` 登记、`dispose` 释放）。 */
@@ -562,6 +576,18 @@ export class BeadsShell implements Game {
             onStaminaRefill: () => this.meta?.grantAdHearts(),
             // §3.14 v1.99 闸门 = 仅日限（满心也可看）：不可加心时不拉广告。
             canWatchStaminaAd: () => this.meta?.canWatchHeartAd ?? false,
+            // `[WXG-T-1191 · TODO-MT-05]` 结算 2× 领豆（spec §3.3）：日限闸门 + 发豆腿（走
+            // `grantDoubleClearCoins`，⛔ 不计复刷日上限）。无 meta ⇒ 闸门关死（无假入口）。
+            canWatchDoubleCoinAd: () => this.meta?.canWatchDoubleCoinAd ?? false,
+            onDoubleClearCoins: (extra) => this.meta?.grantDoubleClearCoins(extra) ?? false,
+            // 任意激励看完发奖 ⇒ 重置插屏冷却（§3.11 v2.16 协同注；play 侧四腿统一回调）。
+            onAdRewardedAny: () => {
+                this._pacer.recordRewardedAd();
+            },
+            // 结算推进腿（下一关/通关）后的自然断点评估（非阻断，§3.5.3）。
+            onAfterClearAdvance: () => {
+                this._maybeTriggerNaturalBreakInterstitial('after-clear');
+            },
             // §3.6 v1.80 唯一豆子出口：道具超限购买的扣款腿（限额由 play 侧 PowerupSystem 判）。
             onPowerupPurchase: (type) => this._buyPowerup(type),
             // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标志）。
@@ -702,6 +728,7 @@ export class BeadsShell implements Game {
                 if (!this._refillPending) return;
                 this._refillPending = false;
                 this.meta?.grantAdHearts(); // §3.14 v1.99：固定 +HEART_AD_GAIN（可突破上限、满心也计次）
+                this._pacer.recordRewardedAd(); // [WXG-T-1191] 广播腿发奖同样重置插屏冷却
             }),
             ad.onClose(() => {
                 this._refillPending = false;
@@ -715,6 +742,11 @@ export class BeadsShell implements Game {
         const haptic = services.haptic;
         const events = services.events;
         this._eventOffs.push(
+            // `[WXG-T-1191]` 普通过关记账（插屏频控 `totalClears`/`clearsSinceLast`，§3.5.1）：
+            // zen/daily/sprint 不发 `level:cleared`（spec 独占腿），仍加 mode 门双保险。
+            events.on('level:cleared' as string, () => {
+                if (this.play.mode === 'normal') this._pacer.recordNormalClear();
+            }),
             events.on('haptic:trigger' as string, (payload: unknown) => {
                 const p = payload as { kind?: string };
                 if (!p?.kind || !this.play.vibrateOn) return;
@@ -1177,6 +1209,8 @@ export class BeadsShell implements Game {
     showMenu(): void {
         // `[WXG-T-1189]` 必须在 `exitToMenu()`（还原 mode/游标）**之前**读禅意回展厅标志。
         const returnToGallery = this._zenReturnToGallery && this.play.mode === 'zen';
+        // `[WXG-T-1191]` 结算页「回主界面」= 自然断点（spec §3.5.3）；同须先读相位再切态。
+        const breakFromClear = this.play.mode === 'normal' && this.play.phase === 'level-clear';
         this._zenReturnToGallery = false;
         this.play.exitToMenu();
         this._replay.discard(); // EP15-S3：弃局 ⇒ 在录录像作废（已完成的「上一局」保留）
@@ -1193,6 +1227,8 @@ export class BeadsShell implements Game {
             return;
         }
         this._emitOverlay(true);
+        // [WXG-T-1191] 先完成切态再静默评估插屏（非阻断，§3.5.3「先切换后展示」口径）。
+        if (breakFromClear) this._maybeTriggerNaturalBreakInterstitial('menu-from-clear');
     }
 
     /**
@@ -1228,25 +1264,70 @@ export class BeadsShell implements Game {
     }
 
     /**
+     * `[WXG-T-1191]` 懒建插屏频控器（spec §3.5.1）：`totalClears` 初始化 = 账号星账（≥1 星关数），
+     * 防新 session 重置新手保护；标量循环零分配，仅首用一次。
+     */
+    private get _pacer(): InterstitialPacer {
+        if (!this._iaaPacer) {
+            let cleared = 0;
+            for (const s of this.play.starsByLevelRaw) if (s > 0) cleared++;
+            this._iaaPacer = new InterstitialPacer({ clock: this._clock, totalClears: cleared });
+        }
+        return this._iaaPacer;
+    }
+
+    /**
+     * `[WXG-T-1191 · TODO-MT-05]` 自然断点插屏（spec §3.5.3）：三门频控评估后静默点火；
+     * 无论是否展示、成功失败 ⇒ ⛔ 永不阻断界面流转；每次评估恰发 1 条 `iaa:interstitial`。
+     */
+    private _maybeTriggerNaturalBreakInterstitial(trigger: string): void {
+        const services = this._services;
+        if (!services) return;
+        const placement = BEADS_INTERSTITIAL_PLACEMENTS.naturalBreak;
+        const verdict = this._pacer.evaluate();
+        if (!verdict.allowed) {
+            emitIaaInterstitial(services.events, { placement, trigger, shown: false, reason: verdict.reason });
+            return;
+        }
+        requestInterstitialAd(services, placement, (shown) => {
+            if (shown) this._pacer.markShown();
+            emitIaaInterstitial(services.events, {
+                placement,
+                trigger,
+                shown,
+                reason: shown ? 'shown' : 'unavailable',
+            });
+        });
+    }
+
+    /**
      * 菜单侧 0 心广告加心位（§3.11 第二 live 位；§3.14 v1.99 固定加心、可突破上限）。
      * 无广告服务/无 meta/已有在飞/日限用尽 ⇒ 零副作用（被拒即停在本页，可再点）。
+     * `[WXG-T-1191]` 补全 `iaa:*` 漏斗与冷却重置（发奖腿只认在途标，防广播腿双计）。
      */
     private _requestStaminaRefill(): void {
         const services = this._services;
         if (!services || !this.meta || this._refillPending) return;
         if (!this.meta.canWatchHeartAd) return; // 日限用尽 ⇒ 不拉广告（满心也可看，§3.14 v1.99）
         this._refillPending = true;
+        emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
         requestRewardedAd(services, BEADS_AD_PLACEMENTS.staminaRefill, {
             onRewarded: () => {
                 if (!this._refillPending) return;
                 this._refillPending = false;
                 this.meta?.grantAdHearts();
+                this._pacer.recordRewardedAd();
+                emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             },
             onDismissed: () => {
+                if (!this._refillPending) return;
                 this._refillPending = false;
+                emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             },
             onError: () => {
+                if (!this._refillPending) return;
                 this._refillPending = false;
+                emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             },
         });
     }
@@ -1451,6 +1532,10 @@ export class BeadsShell implements Game {
                 this._viewData.skinConfirmMode = owned ? 'equip' : 'buy';
                 this._phase.openModal('skin-confirm');
                 this._emitOverlay(true);
+                // `[WXG-T-1191]` buy 态且试用可用 ⇒ 发 1 次试用曝光（漏斗分母，spec §3.5.4）。
+                if (!owned && m && this._services && m.canWatchMaterialTrialAd && this.play.trialBeadStyle !== styleId) {
+                    emitIaaFunnel(this._services.events, 'offer', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+                }
                 return true;
             }
             case 'skin-confirm-ok': {
@@ -1470,6 +1555,53 @@ export class BeadsShell implements Game {
                 this._clearSkinConfirm();
                 this._phase.close();
                 this._emitOverlay(false);
+                return true;
+            }
+            // `[WXG-T-1191 · TODO-MT-05]` 装扮馆「试用1局」（spec §3.4.2 壳腿）：激励看完 →
+            // `consumeMaterialTrialAd` 扣日额 → `setTrialBeadStyle` 纯内存体验态 → 收弹窗。
+            // 门：buy 态 + 合法未拥有珠面 + 日限余量 + 非同款在试 + 非在飞 + 真广告位；
+            // 关闭/报错 ⇒ 零扣次、零设态、弹窗保留（可重试）。
+            case 'skin-confirm-trial': {
+                const services = this._services;
+                const m = this.meta;
+                const styleId = skinHallStyleIds()[this._viewData.skinConfirmIndex ?? -1];
+                if (!services || !m || !styleId || this._materialTrialPending) return false;
+                if (this._viewData.skinConfirmMode !== 'buy') return false;
+                if (!isRegisteredStyleId(styleId) || m.ownsBeadStyle(styleId)) return false;
+                if (!m.canWatchMaterialTrialAd || this.play.trialBeadStyle === styleId) return false;
+                if (
+                    services.platform.isMiniGame &&
+                    services.capabilities?.ads &&
+                    !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.materialTrial)
+                ) {
+                    return false;
+                }
+                this._materialTrialPending = true;
+                emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+                requestRewardedAd(services, BEADS_AD_PLACEMENTS.materialTrial, {
+                    onRewarded: () => {
+                        if (!this._materialTrialPending) return;
+                        this._materialTrialPending = false;
+                        if (m.consumeMaterialTrialAd()) {
+                            this.play.setTrialBeadStyle(styleId); // ⛔ 不写 settings/存档（§3.4.1 零污染）
+                            this._pacer.recordRewardedAd();
+                            emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+                        }
+                        this._clearSkinConfirm();
+                        this._phase.close();
+                        this._emitOverlay(false);
+                    },
+                    onDismissed: () => {
+                        if (!this._materialTrialPending) return;
+                        this._materialTrialPending = false;
+                        emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+                    },
+                    onError: () => {
+                        if (!this._materialTrialPending) return;
+                        this._materialTrialPending = false;
+                        emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+                    },
+                });
                 return true;
             }
             case 'stamina-refill-ok':
@@ -2363,6 +2495,9 @@ export class BeadsShell implements Game {
         v.staminaNextRegenSec = m ? Math.ceil(m.nextHeartMs / 1000) : 0;
         // §3.14 v1.99：心条只出 `cur/max`（旧「未满心时追 ▶N 日限尾段」已废）；本字段仅留作只读快照。
         v.heartAdsLeft = m ? m.heartAdsLeft : 0;
+        // `[WXG-T-1191]` 装扮馆试用钮投影（日限余量 + 现役试用珠面 ⇒ 禁用态判据，§3.4.2）。
+        v.materialTrialAdsLeft = m ? m.materialTrialAdsLeft : 0;
+        v.trialBeadStyle = this.play.trialBeadStyle;
         v.coins = m ? m.coins : 0;
         v.overlay = this._phase.overlay;
         // `[WXG-T-935]` 设置可视窗滚动量（绘制与命中同读本字段）。

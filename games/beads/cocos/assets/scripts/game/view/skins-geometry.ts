@@ -27,6 +27,9 @@ export const SKIN_CONFIRM_GEO = Object.freeze({
     btnW: 216,
     btnH: 76,
     btnGap: 24,
+    /** `[WXG-T-1191]` 三钮档（`skin-confirm` buy 态）：146×3 + 14×2 = 466 ≤ plate.w(549)，左右边距各 41.5。 */
+    triBtnW: 146,
+    triBtnGap: 14,
     btnBottom: 42,
     beadSize: 60,
     beadGap: 14,

@@ -302,10 +302,33 @@ function twoButtonConfirmLayout(
 }
 
 /**
- * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：取消 / 确认按钮 + 右上角 ✕ + 牌外四条贴边带关闭。
+ * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：右上角 ✕ + 牌外四条贴边带关闭。
+ * `[WXG-T-1191 · TODO-MT-05]` 底部改**三钮档**（spec §3.4.2）：取消 / 试用1局 / 确认，各
+ * `triBtnW(146) × max(btnH, TOUCH_MIN)(88)`，x = plate.x + 41.5 / 201.5 / 361.5（互不重叠、
+ * 左右对称边距 41.5）。`equip` 态试用钮由视图跳过绘制、壳层 `_applyMetaAction` 校验拒绝
+ * （同隐形钮判例）；`stamina-empty` 仍走 {@link twoButtonConfirmLayout} 零改动。
  */
 function skinConfirmLayout(): MetaLayout {
-    return twoButtonConfirmLayout('skin-confirm-cancel', 'skin-confirm-ok', 'close-skin-confirm', 'dismiss-skin-confirm');
+    const plate = skinConfirmPlate();
+    const g = SKIN_CONFIRM_GEO;
+    const btnY = plate.y + g.btnBottom;
+    const btnH = Math.max(g.btnH, TOUCH_MIN);
+    const closeCx = plate.x + plate.w - g.closeInsetX;
+    const closeCy = plate.y + plate.h - g.closeInsetY;
+    const closeHit = TOUCH_MIN;
+    return {
+        buttons: [
+            { id: 'skin-confirm-cancel', box: box(plate.x + 41.5, btnY, g.triBtnW, btnH) },
+            { id: 'skin-confirm-trial', box: box(plate.x + 201.5, btnY, g.triBtnW, btnH) },
+            { id: 'skin-confirm-ok', box: box(plate.x + 361.5, btnY, g.triBtnW, btnH) },
+            { id: 'close-skin-confirm', box: box(closeCx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit) },
+            { id: 'dismiss-skin-confirm', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+            { id: 'dismiss-skin-confirm', box: box(0, 0, DESIGN_W, plate.y) },
+            { id: 'dismiss-skin-confirm', box: box(0, plate.y, plate.x, plate.h) },
+            { id: 'dismiss-skin-confirm', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+        ],
+        signinCells: [],
+    };
 }
 
 /** 体力不足弹窗（`stamina-empty`）：复用同款居中木牌与双按钮布局。 */

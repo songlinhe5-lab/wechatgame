@@ -132736,7 +132736,7 @@
       "path": "production/specs/beads-mt-05-positive-iaa/tasks.md",
       "tokens": 3910,
       "lines": 109,
-      "sha256": "e94d5d63b62622beb7e382d9d2cf8ec9d09805608547927bc636d18b690cd4c3",
+      "sha256": "44d92bf7b18987d2b6dd7b7e5a396e6a4c77bb908b884f8e8ffe8ac2ebf99b3f",
       "tier": "normal",
       "sections": [
         {
@@ -132777,7 +132777,7 @@
           "startLine": 15,
           "endLine": 99,
           "tokens": 3373,
-          "summary": "[ ] Task 1: 冻结真源（§3.11/§3.14/§4）、广告位常量与 Meta 持久化/云同步",
+          "summary": "[x] Task 1: 冻结真源（§3.11/§3.14/§4）、广告位常量与 Meta 持久化/云同步",
           "keywords": [
             "§3.11",
             "§3.14",

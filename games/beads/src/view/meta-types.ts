@@ -284,6 +284,10 @@ export interface MetaViewData {
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
     readonly skinConfirmMode?: 'buy' | 'equip';
+    /** `[WXG-T-1191]` 材质单局试用今日余量（壳层投影 `MetaState.materialTrialAdsLeft`；缺省 ⇒ 视同 0 禁用）。 */
+    readonly materialTrialAdsLeft?: number;
+    /** `[WXG-T-1191]` 当前单局试用珠面 id（「已选试用」禁用态判据；null/缺省 = 无试用）。 */
+    readonly trialBeadStyle?: string | null;
     /** [WXG-T-1186] 展厅只读投影（壳层维护预分配缓冲，热路径零分配）。 */
     readonly galleryArcIndex?: number;
     readonly galleryArcCount?: number;
@@ -453,6 +457,8 @@ export type MetaAction =
     | 'dismiss-skins'
     | 'skin-confirm-ok'
     | 'skin-confirm-cancel'
+    /** `[WXG-T-1191 · TODO-MT-05]` 装扮馆确认弹窗「试用1局」中钮（仅 `buy` 态受理，见 shell）。 */
+    | 'skin-confirm-trial'
     | 'close-skin-confirm'
     | 'dismiss-skin-confirm'
     /** 体力不足二次确认弹窗动作（叠 level-detail 之上）。 */

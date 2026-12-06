@@ -17,6 +17,7 @@ import {
     HEART_AD_GAIN,
     LEVEL_DETAIL_GEO,
     LEVEL_DETAIL_TITLE_SHADOW,
+    MATERIAL_TRIAL_AD_DAILY_LIMIT,
     STAMINA_START_COST,
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
@@ -314,23 +315,44 @@ export function drawSkinConfirmPage(
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 
-    // 底部双按钮（下移至 btnBottom，复用共用按钮绘制 + 程序化黄色 Highlight）
+    // 底部按钮（下移至 btnBottom，复用共用按钮绘制 + 程序化黄色 Highlight）。
+    // `[WXG-T-1191 · TODO-MT-05]` buy 态三钮「取消 / 试用1局 / 确认购买」（spec §3.4.2）：
+    // 余量 0 ⇒ 禁用态文案「今日已试」；已选同款 ⇒ 「已选试用」；禁用走弱化 cancel 档（零新色）。
+    // equip 态跳过试用钮（布局热区由壳层 `_applyMetaAction` 的 mode 校验拒绝）。
+    const trialLeft = data.materialTrialAdsLeft ?? 0;
     for (const b of layout.buttons) {
-        if (b.id !== 'skin-confirm-cancel' && b.id !== 'skin-confirm-ok') continue;
+        if (b.id !== 'skin-confirm-cancel' && b.id !== 'skin-confirm-trial' && b.id !== 'skin-confirm-ok') continue;
         const isOk = b.id === 'skin-confirm-ok';
+        const isTrial = b.id === 'skin-confirm-trial';
+        if (isTrial && !isBuy) continue;
+        const trialDisabled = isTrial && (trialLeft <= 0 || data.trialBeadStyle === styleId);
+        const label = isOk
+            ? isBuy ? '确认购买' : '确认穿戴'
+            : isTrial
+              ? trialDisabled ? (trialLeft <= 0 ? '今日已试' : '已选试用') : '试用1局'
+              : '取消';
         drawSkinActionButton(
             builder,
             b.box.x,
             b.box.y,
             b.box.w,
             b.box.h,
-            isOk ? (isBuy ? '确认购买' : '确认穿戴') : '取消',
-            UI_FONT.button,
-            isOk ? 'confirm' : 'cancel',
+            label,
+            UI_FONT.label,
+            isOk || (isTrial && !trialDisabled) ? 'confirm' : 'cancel',
             false,
             data.pressed === b,
             data.reduceMotion,
         );
+    }
+    // 内容框底行轻字：试用余量提示（仅 buy 态；零裸 hex，复用 `WOOD_CONTENT_TEXT`）。
+    if (isBuy) {
+        builder.text(plate.x + plate.w / 2, innerY + 18, `看视频免费试用 1 局（今日余 ${trialLeft}/${MATERIAL_TRIAL_AD_DAILY_LIMIT}）`, {
+            fill: withAlpha(WOOD_CONTENT_TEXT, 0.85),
+            font: UI_FONT.label,
+            align: 'center',
+            baseline: 'middle',
+        });
     }
 }
 
