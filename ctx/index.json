@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "c3de2d9d50af0c8dbc403775402a9068e01cd59a6b00d5d8fcc763882f3a5878",
+      "sha256": "a90149313ddce2cc28a14261999e790d02d5642d8734c279fda23c6164e43194",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 511416 15272 normal",
+          "summary": "1 production/TASKS-DETAIL.md 512682 15295 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "5b6799eaed1302084716ee76a73449d9ba54f6e27f0bb3c548ef4355c5097c93",
+      "sha256": "50719ce3d7b13e9878e2c754e5693c6f70efed9f7ba52aaf70d8d7c2d5bec6cb",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 481 行 / 149418 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 482 行 / 149619 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+482 · §待排（backlog，无号，立项时领取…=452+31",
+          "summary": "§WXG 任务台账（SSOT）=1+483 · §待排（backlog，无号，立项时领取…=453+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15272 行 / 511416 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15295 行 / 512682 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15273 · §WXG-T-1170=14980+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15296 · §WXG-T-1171=15051+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81329,17 +81329,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 511416,
-      "lines": 15272,
-      "sha256": "755d41aa7b94e21c98792c62c6385fccde7d057bdfa837d1cc67b7c10999e410",
+      "tokens": 512682,
+      "lines": 15295,
+      "sha256": "94e190b16f5793519aaab34ed4fb8dcff09306f429174a89f798da339e9f29a4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15273,
-          "tokens": 511399,
+          "endLine": 15296,
+          "tokens": 512665,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101035,30 +101035,44 @@
           "anchor": "§WXG-T-1181",
           "level": 2,
           "startLine": 15245,
-          "endLine": 15273,
-          "tokens": 1386,
+          "endLine": 15272,
+          "tokens": 1385,
           "summary": "封箱复取器与判据夹具同源根治（frame78 1838 ≠ 1836） · 负责：主理人(Qoder)·规划+施工同会话",
           "keywords": [
             "WXG",
             "frame78",
             "Qoder"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1182",
+          "level": 2,
+          "startLine": 15273,
+          "endLine": 15296,
+          "tokens": 1263,
+          "summary": "名称：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
+          "keywords": [
+            "WXG",
+            "framediff",
+            "ARMS",
+            "flow"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 149418,
-      "lines": 481,
-      "sha256": "f8d48998a699419c60b04ecfbdfdf85617098a65d4605a52427a9f8ace83e319",
+      "tokens": 149619,
+      "lines": 482,
+      "sha256": "85369010ff3aeb34e8b1f04f300eaca3a4eab54c429bb8cdbad66a51e9b35a24",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 482,
-          "tokens": 149409,
+          "endLine": 483,
+          "tokens": 149610,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101071,8 +101085,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 452,
-          "endLine": 482,
+          "startLine": 453,
+          "endLine": 483,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -129587,6 +129601,468 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-seal-leftover-batch/checklist.md",
+      "tokens": 1145,
+      "lines": 45,
+      "sha256": "271684bc7e045f8465abf740137910274cd6e256610a137d5981f5446d3c1ea0",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: WXG-T-1181 遗留三条修复批（WXG-T-1182）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 45,
+          "tokens": 1128,
+          "summary": "关联：production/specs/beads-seal-leftover-batch/spec.md ｜ task",
+          "keywords": [
+            "Checklist",
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "seal"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 13,
+          "tokens": 248,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 19,
+          "tokens": 121,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（镜像 .ts 由 framework:syn",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "framework",
+            "syn",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 33,
+          "tokens": 337,
+          "summary": "[ ] 新回归例（纯 tray→board ⇒ 零容器）+ ux03 前哨翻转 + flow 自一致守卫均真实断言（未削",
+          "keywords": [
+            "tray",
+            "board",
+            "ux03",
+            "flow",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像 / 封箱复评",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 40,
+          "tokens": 170,
+          "summary": "[ ] pnpm run framework:sync 已跑且 framework:sync:check 通过（镜像仅 ",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 45,
+          "tokens": 142,
+          "summary": "[ ] production/TASKS.md 头注「已分配至 1182 / 下一可用 1183」+ 主表行实测摘要；T",
+          "keywords": [
+            "production",
+            "TASKS",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-seal-leftover-batch/spec.md",
+      "tokens": 3585,
+      "lines": 144,
+      "sha256": "1419d24f7ac95de2ffe7d2dcac824ff66a4c6ff7b56c4c3dda56dd63c69fe456",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 144,
+          "tokens": 3559,
+          "summary": "Feature: beads-seal-leftover-batch",
+          "keywords": [
+            "Spec",
+            "WXG",
+            "framediff",
+            "ARMS",
+            "flow",
+            "Feature"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 26,
+          "tokens": 283,
+          "summary": "WXG-T-1181 同源根治时登记三条只报不修（K-243），本单收口：",
+          "keywords": [
+            "Why",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 40,
+          "tokens": 522,
+          "summary": "games/beads/src/view/play-page.ts：drawFlights toTray 路容器改条件开",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 81,
+          "tokens": 1011,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 P2-A 容器开启条件（drawFlights）",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 60,
+          "tokens": 266,
+          "summary": "签名不变：function drawFlights(builder: RenderModelBuilder, snap:",
+          "keywords": [
+            "drawFlights",
+            "function",
+            "builder",
+            "RenderModelBuilder",
+            "snap",
+            "容器开启条件"
+          ]
+        },
+        {
+          "anchor": "§3.2 P2-B framediff 重定（用户拍板 A）",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 73,
+          "tokens": 366,
+          "summary": "const ARMS = registeredStyleIds();（真源派生，注册序；现值 = ['facet-4',",
+          "keywords": [
+            "framediff",
+            "const",
+            "ARMS",
+            "registeredStyleIds",
+            "facet",
+            "重定"
+          ]
+        },
+        {
+          "anchor": "§3.3 P3 夹具刷新 + 第二十九次复评（用户拍板 A）",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 81,
+          "tokens": 328,
+          "summary": "复评锚 = 含 T1–T3 的提交之干净 detached worktree（K-167 口径，⛔ 混合工作树）。",
+          "keywords": [
+            "detached",
+            "worktree",
+            "夹具刷新",
+            "第二十九次复",
+            "用户拍板"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 82,
+          "endLine": 108,
+          "tokens": 495,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 52,
+          "summary": "production/specs/beads-seal-leftover-batch/{spec,tasks,check",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "seal",
+            "leftover",
+            "batch"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 100,
+          "tokens": 230,
+          "summary": "games/beads/src/view/play-page.ts（仅 drawFlights 及其头注）",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 108,
+          "tokens": 195,
+          "summary": "⛔ 任何 .scene / .prefab / .meta（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 109,
+          "endLine": 117,
+          "tokens": 156,
+          "summary": "❌ toGrid 路容器化 / 容器体系（ADR-0033）任何改动；flights 旧 id 兼容腿不动。",
+          "keywords": [
+            "Out",
+            "Scope",
+            "toGrid",
+            "ADR",
+            "flights",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 118,
+          "endLine": 144,
+          "tokens": 611,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径 —— 空容器对消失、真飞行容器保留",
+          "level": 3,
+          "startLine": 120,
+          "endLine": 125,
+          "tokens": 113,
+          "summary": "WHEN 纯 tray→board 飞行帧（fx.pushTrayToBoard，flightCount>0、零 boa",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "tray",
+            "board",
+            "pushTrayToBoard",
+            "flightCount"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 131,
+          "tokens": 111,
+          "summary": "WHEN 珠全落座（board→tray 全 progress=1，flightCount>0）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "board",
+            "tray",
+            "progress",
+            "flightCount"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 变异自证（K-060，跑完还原）",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 137,
+          "tokens": 141,
+          "summary": "M1 还原无条件 beginContainer ⇒ 新回归例 + ux03 前哨必红（≥2 例）。",
+          "keywords": [
+            "Scenario",
+            "beginContainer",
+            "ux03",
+            "异常",
+            "变异自证",
+            "跑完还原"
+          ]
+        },
+        {
+          "anchor": "§Scenario: framediff 重定后正常跑",
+          "level": 3,
+          "startLine": 138,
+          "endLine": 141,
+          "tokens": 87,
+          "summary": "WHEN 仓根跑 node --experimental-transform-types --import=./tool",
+          "keywords": [
+            "Scenario",
+            "framediff",
+            "WHEN",
+            "node",
+            "experimental",
+            "transform"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 第二十九次复评 + flow 刷新",
+          "level": 3,
+          "startLine": 142,
+          "endLine": 144,
+          "tokens": 81,
+          "summary": "WHEN 干净锚 worktree 跑官方复取器两遍（WXG211_CAPTURE=s3 WXG211_DUMP_FLO",
+          "keywords": [
+            "Scenario",
+            "flow",
+            "WHEN",
+            "worktree",
+            "WXG211_CAPTURE",
+            "WXG211_DUMP_FLO"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-seal-leftover-batch/tasks.md",
+      "tokens": 3111,
+      "lines": 98,
+      "sha256": "c8b35f71c9d8b45a70dd9f88e8cac521087eeabdb3ec28535f814f0af261b04e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 98,
+          "tokens": 3084,
+          "summary": "关联 Spec：production/specs/beads-seal-leftover-batch/spec.md ｜",
+          "keywords": [
+            "Tasks",
+            "WXG",
+            "framediff",
+            "ARMS",
+            "flow",
+            "Spec"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 15,
+          "tokens": 383,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 83,
+          "tokens": 2472,
+          "summary": "[ ] Task 1: P2-A 空容器对修复（src + 镜像）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 84,
+          "endLine": 90,
+          "tokens": 70,
+          "summary": "Task 2 depends on Task 1（前哨翻转以预扫修复为前提）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 91,
+          "endLine": 98,
+          "tokens": 94,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

@@ -15270,3 +15270,26 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **盲审**：✅ **PASS（2026-12-06，Qoder，range `c48715f8..10dc491d`）**：定向 72/72（12+13+25+22）、verify 26 PASS / 0 SKIP / 0 FAIL、复取器 1836 与夹具 s3 节点盲审端独立规范化深比较全 SAME、变异自证亲跑 3 红 1 绿归因闭合；仅 P2-1（pool 用例数 34→22 纸面值）由盲审端小批订正，见交接包 checklist §8。
 
+## WXG-T-1182
+
+**名称**：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）
+
+**状态**：🔄 规划就绪（2026-12-06，Qoder·规划轨）；待执行端按 `production/specs/beads-seal-leftover-batch/` 施工。
+
+**来源**：WXG-T-1181 盲审收口登记的「只报不修」三条（交接包 §6），用户令「待规划端另单」⇒ 本单领号 **1182**（头注同步改「下一可用 1183」；领号时核对 TASKS-DETAIL 无 1182 占号、未追踪文件无占号，K-046）。
+
+**三条缺陷独立实证（规划端亲验，不信任 1181 登记）**：
+- **P2-A**：`games/beads/src/view/play-page.ts` `drawFlights` toTray 路 L764 无条件 `beginContainer('flightsTray')` 成对发射；纯 tray→board / 全落座（progress≥1）时产出空容器对。修法 = 预扫（`kind === FLIGHT_KIND_BOARD_TO_TRAY && progress < 1`，标量循环 + break 零分配），本路零活跃 ⇒ 整路 return。封箱两帧 flightCount=0 早退 ⇒ 期望零数值漂移（仍走第二十九次复评登记）。
+- **P2-B**：`games/beads/tests/bead-style-framediff.ts` L62 `ARMS = ['facet-4','lineart-18','dual-tone-13']` 自 2026-11-29 池收敛后失效：后两者出池（`registeredStyleIds()` = facet-4/matte/jelly/pearl，registry.ts 后三者为 `{...FACET4, id}` 同构 clone）⇒ 臂间必互异护栏必红。修法（用户拍板 Q1=A）= `ARMS = registeredStyleIds()`、`BASELINE = ARMS[0]`，护栏翻转为 frame78 total 全等 ∧ sha 全等（兼作未来异构入池强制重评门）。
+- **P3**：夹具 `wxg-t-211-s3-seal.json` `s3.frame78.flow`（1836 行，index 1822 计时器色旧值 `#2A2E43`，现码 `#6E7288`）与其 `sha`（febe50e7…）自不一致，node 亲算 flow sha=1fe79b3c… 实证。修法（用户拍板 Q2=A）= 搭第二十九次复评批：新增 `seal-fixture-consistency.test.ts` 守卫（红基线先行实证 P3，兼 M4 的牙）→ 干净锚官方复取器两遍自证（K-167）→ flow 整段替换（⛔ 手改单行 K-051/K-053）+ `provenance.s3_frame_recheck_t1182`；`recheckLedger.entries` 零新入账（t1179/t1106c 零漂移先例）。
+
+**用户拍板（2026-12-06，AskUserQuestion 两问）**：Q1=A 现池四臂＋同构护栏；Q2=A flow 搭复评批刷新。均取推荐项。
+
+**契约与白名单要点**：允许修改 = play-page.ts（src+镜像）/ ux03 前哨 L322 翻转 `.toBe(false)` / flow-audit S7 新增 1 例 / bead-style-framediff.ts / 夹具 JSON（仅 flow+provenance）/ bead-visual-style-spec.md §11.2-e+C7 指针 / test-cases-k-ledger-2.md 补20 / 1181 checklist §6 三行加 `→ WXG-T-1182` / 台账两件；允许新增 = 本包三件套 + seal-fixture-consistency.test.ts。禁触 = `.scene/.prefab/.meta`、framework、tuning/§3 冻结常量、ui-golden 夹具（零重抓预期）、1181 三件（seal-fixture.ts / bead-style-seal.test.ts / bead-style-seal-recapture.ts）、出池风格不回池、并发在途件。变异自证 M1–M4 须红且跑完还原（K-060）。
+
+**Base Commit**：`4346d2fd`（= origin/develop，已 fetch 确认同步）。**重锚披露（K-137）**：规划侦察期原锁 `5ec8430b`，收尾时并发会话已推进 4 提交（`139f1a64`/`2aabdc68`/`60955c57`/`4346d2fd`，LV-04 取证收口 + 真机预览文档批），逐提交核对：均不触本单代码/测试/夹具白名单件；台账两件的 LV-04 状态 hunk 已随其入库（共享工作树，当前未提交 diff 仅余本单改动）⇒ 提交前重锚至 `4346d2fd`，交接包三件套 + 主表行同步。
+
+**并发披露（K-045/K-137，提交前实测订正）**：规划侦察期曾按 1181 登记预设 LV-04 在途件含台账 hunk；提交前 `git diff` 逐文件实证：台账两件仅含本单改动（LV-04 件已随其批次入库），他方在途实为 ctx×3（已暂存）+ `my-skills/wxgame-minigame-bridge/SKILL.md` ⇒ 本单用 pathspec 提交只裹三件套 + 台账两件，⛔ 不碰他方件；交接包启动指令第 5 条 / T5.2 / checklist §1 已同步订正为「提交前重新核对归属，若混入他方 hunk 则用 HEAD+本单编辑构造暂存隔离」。
+
+**产出**：`production/specs/beads-seal-leftover-batch/{spec,tasks,checklist}.md`（规划端只落交接包，不写业务代码）。
+
