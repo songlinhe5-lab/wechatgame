@@ -18,7 +18,13 @@
 | `framework:sync` + `framework:sync:check` | 一致 | ✅（tasks 2.5 + verify 内 sync:check 绿） |
 | `pnpm run check:links` / `check:tasks` | 绿 | ✅（verify 内双绿；台账回填后复跑） |
 | `pnpm run verify` | 全绿 0 SKIP（ui-golden 零漂移 = 不触渲染自证） | ✅ **26/26 全绿 0 SKIP**（三轮：一轮 24/26 → typecheck 红修 `faf9f23f`；二轮 25/26 = ctx:check 对 HEAD 校验遇台账未提交；三轮收口提交 `6ed5828c` 后全绿） |
-| 真机扫码听检 | **A7 人工门**：可闻 / 可区分 / 中性，结论 + 设备回写 spec §6 | ⏳ 待用户扫码（tasks 5.1） |
+| 真机扫码听检 | **A7 人工门**：可闻 / 可区分 / 中性，结论 + 设备回写 spec §6 | 🔄 一轮听检 12-06：可闻 ✓、与心跳可区分 ✓、**「无可惜感」⇒ 配方返修**（下表）；待复听 |
+
+**听检返修复跑（2026-12-06，E♭5 叹息音型）**：
+- A2 逐 bin：6 bin（1046.5/622.25 + 3.9×/9.2×）全 PASS，180Hz 泄漏 0.09%，380ms ≤ 400ms（`/private/tmp/t1185-a2-check.mjs`，用后即删）。
+- 再生成 diff 自证：仅时间戳 + `sfx_timeup` 行，其余 21 条字节零变化；base64 总量 **119.7 KB** 不变（余量 0.3 KB）。
+- 定向三件 75 绿；beads 全量 **166 files / 2338 passed**（7 skipped，增量为 1186/1187 批测试）；`framework:sync:check` 一致；`check:links` 绿。
+- 变异 M1–M4 不复跑（派发链/账本/守卫面零改动，仅 DSP 数值参变）。
 
 ## §3 变异自证（跑完还原，报错原文登记）
 | 变异 | 期望 | 实测 |

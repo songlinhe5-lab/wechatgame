@@ -41,7 +41,7 @@
 | `sfx_combo_t3` | `combo:up`（`tier=3`，×5；**仅 sprint**，[WXG-T-1171] 同上） | 连击 ×5（Lv3） | 350 | 和弦爆发 | 边缘径向光 + 珠面波浪 | 待做 |
 | `sfx_combo_break` | `combo:break`（~~`reason` 两值同一音~~ [WXG-T-1171] **仅冲刺 `timeout`**；`wrong` 任意模式静默，普通关 `timeout` 静默维持 WXG-T-1166） | 连击断连 | 150 | 下行单音 | 倍率角标灰缩消失 | 待做 |
 | `sfx_urgent_beat` | `timer:urgent`（**首拍**）+ `timer:tick` 且 `remaining ≤ TIMER_URGENT_T`（**后续每拍**） | 倒计时告急 | ≤1000 | 心跳节拍（同周期）；[WXG-T-1183] 双层 = 低频 lub-dub + 高频敲击层（330/300Hz，小喇叭可闻） | danger 色 + 1000ms α 脉冲循环 | 待做 |
-| `sfx_timeup` | `level:failed`（game-over onEnter = `tick.expired` 归零边沿；冲刺终局同边沿 `levelId='sprint'`，**Q3=A 全覆盖零分支**，用户 2026-12-06 拍板） | 时间到边界（v1.63 新增） | 400 | 中性「时间到」下行双音（马林巴两击 C6 1046.5→G5 783.99 错峰 ~110ms；K-250 主能量 ≥250Hz 保小喇叭可闻；**中性边界音 ≠ 悲情音**，见 §5 划线注） | 失败面板入场既有态（`timeout-panel-spec.md`，不新造动效） | **已做**（WXG-T-1185） |
+| `sfx_timeup` | `level:failed`（game-over onEnter = `tick.expired` 归零边沿；冲刺终局同边沿 `levelId='sprint'`，**Q3=A 全覆盖零分支**，用户 2026-12-06 拍板） | 时间到边界（v1.63 新增） | 400 | 中性「时间到」下行双音（马林巴两击 C6 1046.5→E♭5 622.25 错峰 ~120ms，叹息音型带惋惜色彩 = 12-06 听检返修；K-250 主能量 ≥250Hz 保小喇叭可闻；**中性边界音 ≠ 悲情音**，见 §5 划线注） | 失败面板入场既有态（`timeout-panel-spec.md`，不新造动效） | **已做**（WXG-T-1185） |
 | `sfx_tray_full` | `tray:full` | 满槽告警 | ≤500 | 轻提示音 1 次 | 托盘描边呼吸 500ms 循环 | 待做 |
 | `sfx_stage` | `sprint:stage` | stage 切换（冲刺） | 500 | 换场"唰" | 旧图波浪淡出 → 新图波浪淡入 | 待做 |
 | `sfx_clear` | `FeedbackFx.onIronDing`（烫熨段 2 终 1050ms / D1 400ms / 快进落点**独占**；原 `level:cleared` 0ms 抢跑映射已随 WXG-T-1165 撤除，事件广播零改动） | 过关庆祝 | 800 | 胜利琶音（揭纸「叮！」泛音叠 + F 大调钟琴琶音） | 烫熨段 3 轻抬定型 + 星屑（`IRON_STAGE3_*`，WXG-T-1164 3 段式） | 待做 |

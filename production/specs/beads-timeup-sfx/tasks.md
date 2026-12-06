@@ -30,7 +30,7 @@
 - [x] 4.4 `pnpm run verify` 全绿 0 SKIP；ui-golden 零漂移自证不触渲染（A6）。**实测三轮**：一轮 24/26（typecheck 红 = A05-28 归零腿 TS2367 属性收窄，本批引入 → 返修 `faf9f23f`；selftest:fast 红 = 并发 merge 后 ctx 索引过期 → ctx:build 重建）；二轮 25/26（ctx:check 对 HEAD 校验遇台账三件未提交）；三轮收口提交后 **26/26 全绿 0 SKIP**。
 
 ## Task 5 · 真机听检（人工门 K-251）
-- [ ] 5.1 `pnpm run build:cocos`（判真 = `assets/main/index.js` mtime）→ 微信开发者工具 CLI preview 出码（绝对路径 `--qr-output`）→ 用户扫码：归零瞬间可闻 / 与心跳落座可区分 / 中性不阴郁（Q3=A 加验冲刺终局）。
+- [ ] 5.1 `pnpm run build:cocos`（判真 = `assets/main/index.js` mtime）→ 微信开发者工具 CLI preview 出码（绝对路径 `--qr-output`）→ 用户扫码：归零瞬间可闻 / 与心跳落座可区分 / 中性不阴郁（Q3=A 加验冲刺终局）。**一轮听检 12-06 反馈**：「无可惜感」⇒ 配方返修 E♭5 叹息音型（spec §3 注）+ 挂账候选两条（select 质感 / place 音量，见 DETAIL 1185 节）；**待复听**（判据：惋惜感到位 / 仍可闻 / 不阴郁）。
 - [ ] 5.2 结论回写 spec §6-A7 行 + `production/qa/beads/test-cases-g-perceptual.md` §G.8。
 
 ## Task 6 · 收口
