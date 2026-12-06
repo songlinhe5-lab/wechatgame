@@ -379,6 +379,7 @@
 ## 10. 选关格「难/超难」角标（WXG-T-1179 · 2026-12-05 用户拍板）
 
 - **裁定**：仅 `DIFFICULTY_TIERS` tier≥2（难/超难）两档挂文字角标；简单/中等零噪声不挂（三案之一，用户选推荐）。**§13.5「选关格不加第二维」的空间裁定在本档解除**：角标不占顶带，落**图案槽右上角**。
-- **几何**：`LEVEL_SELECT_GEO.cellArt.tierBadge = { h: 24, r: 8, padX: 6 }`；底缘 = 槽底（`iy + imageH`，⛔ 不压编号牌 146..181 顶带）、右缘贴槽右；`bw = 字数 × UI_FONT.badge(14) + 12`（超难 40 ≤ imageW 142）。饰层 'hud' 段内、星带之后（T-1030 层序 ⇒ 恒在珠面之上）。
+- **几何**：`LEVEL_SELECT_GEO.cellArt.tierBadge = { h: 24, r: 8, padX: 6 }`；**顶缘 = 槽顶**（y-up 系 `iy + imageH` 即槽顶，`by = iy + imageH − h`，角标自槽顶下垂 24 ⇒ 占 y∈[120,144]，⛔ 不压编号牌 146..181 顶带）、右缘贴槽右；`bw = 字数 × UI_FONT.badge(14) + 12`（难 26 / 超难 40 ≤ imageW 142）。饰层 'hud' 段内、星带之后（T-1030 层序 ⇒ 恒在珠面之上）。〔盲审 **P2-1** 订正：原措辞「底缘 = 槽底」与代码不符，正本对齐 `config/tuning/level-select.ts:102-104`〕
 - **数据**：shell 随墙序缓存重建 `wallTierBadges`（⛔ 每帧 `difficultyOf`），档名只读 `DIFFICULTY_TIERS.LABELS`；**锁格不挂**（未解锁不剧透难度）。
 - **验收**：`production/specs/beads-lv03-tier-badge-calm-timer/spec.md` §6.1/6.2；测试 = `level-select-view-model.test.ts` / `arc-level-select-page.test.ts` / `arc-wall-locked.test.ts`。
+- **出图净空规（真机批 2026-12-06 · 用户裁定「接受 + 立规」）**：角标钉在图案槽右上角 **40×24（超难）／26×24（难）** ⇒ 后续新 arc 的珠面母题**关键部位（翼 / 冠 / 尾羽 / 角）不得顶到图案槽右上角**，需在该角留净空（写进 asset spec 的约束行）。判例 = A04 P9 凤凰（`L00047`，tier 3）展翼被「超难」牌压住一角：属**信息层压装饰层**的既定层序代价，**非几何违规**（真机已验不压编号牌）⇒ ⛔ 不改几何、不动封箱基线、不做单关特例。

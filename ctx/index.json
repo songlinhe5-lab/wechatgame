@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "77895874e94086500b40d58560660b6d82d4ea66da53f16805e92f9671c6351c",
+      "sha256": "c50f179db016b3aa8ced8dc5cbab0019708330e264d0d2d9409156110799bab7",
       "tier": "normal",
       "sections": [
         {
@@ -43917,17 +43917,17 @@
     },
     {
       "path": "games/beads/design/ux/arc-level-select-spec.md",
-      "tokens": 24935,
-      "lines": 384,
-      "sha256": "f7af58b0db2da818a8cc27ca8ed7230c59c1a1d482a667aa71ab756442881335",
+      "tokens": 25189,
+      "lines": 385,
+      "sha256": "f7c54834ae875818a52648de9c2bb05e07b3df34679e3dee3b8cc0d1b364e2db",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 大关选关页（Level Select by Arc · 曾用名「主题选关页」，原文件名 `theme-level-select-spec.md`）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 385,
-          "tokens": 24893,
+          "endLine": 386,
+          "tokens": 25147,
           "summary": "项目：games/beads · 版本 v1.13（2026-10-22 · WXG-T-346 art 批）：§8.2",
           "keywords": [
             "theme-level-select-spec.md",
@@ -44137,8 +44137,8 @@
           "anchor": "§10 选关格「难/超难」角标（WXG-T-1179 · 2026-12-05 用户拍板）",
           "level": 2,
           "startLine": 379,
-          "endLine": 385,
-          "tokens": 287,
+          "endLine": 386,
+          "tokens": 541,
           "summary": "裁定：仅 DIFFICULTY_TIERS tier≥2（难/超难）两档挂文字角标；简单/中等零噪声不挂（三案之一，用户",
           "keywords": [
             "WXG",
@@ -128708,17 +128708,17 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 3312,
-      "lines": 58,
-      "sha256": "d291728e63382037f0af5d15af85543a6d4dcdaa76924ab3d6ce017febc7e0bc",
+      "tokens": 4399,
+      "lines": 68,
+      "sha256": "0ffdca7b799d55a75fd2bd446520b4512d5d36ee5da365139e3aa0fe1578acb8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist · beads-lv03-tier-badge-calm-timer（WXG-T-1179）",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 3296,
+          "endLine": 69,
+          "tokens": 4382,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128778,7 +128778,7 @@
           "level": 2,
           "startLine": 34,
           "endLine": 41,
-          "tokens": 516,
+          "tokens": 634,
           "summary": "[x] 重抓在干净 worktree 锚（K-167/K-248/K-246 口径：.worktrees/wt-1179",
           "keywords": [
             "worktree",
@@ -128790,8 +128790,8 @@
           "anchor": "§盲审记录（2026-12-05 · Qoder · wxgame-handoff-review · range `0c874256..44c79386`）",
           "level": 2,
           "startLine": 42,
-          "endLine": 52,
-          "tokens": 1346,
+          "endLine": 62,
+          "tokens": 2314,
           "summary": "结论：PASS（4 条 P2 非阻断登记）。门禁实测：定向 11 文件 148/148；typecheck/arch/e",
           "keywords": [
             "0c874256..44c79386",
@@ -128805,8 +128805,8 @@
         {
           "anchor": "§收尾闭环",
           "level": 2,
-          "startLine": 53,
-          "endLine": 59,
+          "startLine": 63,
+          "endLine": 69,
           "tokens": 218,
           "summary": "[x] production/TASKS.md（领号头注 + 状态行）/ TASKS-DETAIL.md（§WXG-T-",
           "keywords": [
