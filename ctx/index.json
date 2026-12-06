@@ -129567,17 +129567,17 @@
     },
     {
       "path": "production/specs/beads-lv04-cap-and-sec3-align/tasks.md",
-      "tokens": 2157,
-      "lines": 77,
-      "sha256": "4a8df3a73fd831272e3411ee231a4ea90c9145b96cb800b70d39e8149d8c8281",
+      "tokens": 2787,
+      "lines": 93,
+      "sha256": "300a6e9584a3d8885dde828d340056d023ee22ee83443a3648a4a14374505085",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
           "level": 1,
           "startLine": 1,
-          "endLine": 78,
-          "tokens": 2127,
+          "endLine": 94,
+          "tokens": 2758,
           "summary": "关联 Spec：production/specs/beads-lv04-cap-and-sec3-align/spec.",
           "keywords": [
             "LEVEL_TIME_MAX",
@@ -129634,8 +129634,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 70,
-          "endLine": 78,
-          "tokens": 95,
+          "endLine": 94,
+          "tokens": 725,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

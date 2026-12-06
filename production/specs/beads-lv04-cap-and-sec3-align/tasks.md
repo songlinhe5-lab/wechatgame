@@ -75,3 +75,19 @@
 >   - **目标文件**：`<file>`
 >   - **修改要求**：<具体修复要求>
 >   - **验证命令**：`<command>`
+
+- [ ] `T-Fix-01` **[P1]** `tools/scripts/calibrate-level-timing.mjs:324-327` & `tools/scripts/calibrate-level-timing.test.mjs:190-198` — `deriveProposedTimes` 外层 `Math.max(t2 + 4, Math.min(cap, ...))` 在 `t2 > cap - 4`（含 `spec.md §6 S4` 明文要求的 `t2 > 1200` 场景）击穿 `cap = 1200` 结构硬顶（实测 `t2=1198 → t1=1202`、`t2=1300 → t1=1304`、`t2=1500 → t1=1504`，违背 `LEVEL_TIME_MAX = 1200` 且 `--apply` 会产出被 BOOT 拒收的非法 `time`）；且现有单测改用 `t2=1100` 绕开了该边界。
+  - **目标文件**：`tools/scripts/calibrate-level-timing.mjs`、`tools/scripts/calibrate-level-timing.test.mjs`
+  - **修改要求**：
+    1. 对齐正本 `games/beads/src/game/level-import.ts:226-229` 先钳顶再压 `t2` 的顺序：
+       - `const t2Raw = Math.max(26, t2Override ?? predictT2(m, w));`
+       - `const t1 = Math.min(cap, Math.max(30, Math.round(t2Raw * a1)));`
+       - `const t2 = Math.max(26, Math.min(t1 - 4, t2Raw));`
+       保证任意高 `t2` 输入恒满足 `t1 <= cap`、`t1 - t2 >= 4`（当 `cap >= 30`）、且 `1 > k[1] > k[2] > 0`；
+    2. 在 `calibrate-level-timing.test.mjs` 保留既有 `t2=1100`/`t2=500` 用例，并新增 `t2 = 1198`（贴顶反抬边界）与 `t2 = 1500`（`spec.md §6 S4` 要求的 `t2 > 1200` 场景）两例，断言 `t1 === 1200`、`t2 <= 1196`、`k[0] === 1 && k[1] < 1 && k[2] < k[1] && k[2] > 0`。
+  - **验证命令**：`node --test tools/scripts/calibrate-level-timing.test.mjs && pnpm run verify`
+
+- [ ] `T-Fix-02` **[P2]** `games/beads/design/gdd/systems-index.md:137` — §3.5 头牌定价行值列仍残留旧字面上限 `T₁ = clamp(ceil(need ÷ STAR_TIER_K[1]), 30, 2500)`，与第 139 行 `LEVEL_TIME_MAX = 1200 s` 及第 141 行 `MIN_SEC_PER_BEAD_BY_TIER` 同表口径未对齐（建议随 `T-Fix-01` 顺手收口）。
+  - **目标文件**：`games/beads/design/gdd/systems-index.md`
+  - **修改要求**：将 §3.5 第 137 行值列 `clamp(..., 30, 2500)` 同步更新为 `clamp(..., LEVEL_TIME_MIN, LEVEL_TIME_MAX)`（或 `30, 1200`）并注明配合 `MIN_SEC_PER_BEAD_BY_TIER` 按豆数保底；同时核实 `pnpm run check:frozen-values` 保持 `STATUS: OK` 且 SKIP 计数零增长。
+  - **验证命令**：`pnpm run check:frozen-values && pnpm run check:links`
