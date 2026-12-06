@@ -26,8 +26,8 @@
 ## Task 4 · 测试与全量门禁
 - [x] 4.1 `audio-dispatch.test.ts`：SPEC_CLIPS +`AUDIO_CLIP_TIMEUP`；DURATION_CAP_MS +1；新例 `A05-28` describe（注入帧恰 1 次 / sprint 同边沿 / 真实归零两局两发 / 静音门控）；另同步口径 2 处（asset 挂载 21→22、闭合集 22→23）。
 - [x] 4.2 `audio-asmr-assets.test.ts`：口径同步（「21 条」→「22 条」×3、TOTAL 断言 22→23）跑绿。
-- [ ] 4.3 定向三件全绿后 beads 全量 vitest（A05 原例逐字绿 = 零回归）。**定向实测**：3 files / 75 tests 全绿。
-- [ ] 4.4 `pnpm run verify` 全绿 0 SKIP；ui-golden 零漂移自证不触渲染（A6）。
+- [x] 4.3 定向三件全绿后 beads 全量 vitest（A05 原例逐字绿 = 零回归）。**定向实测**：3 files / 75 tests 全绿；**全量实测 2026-12-06**：164 files / 2306 passed（7 skipped = 存量口径）。
+- [x] 4.4 `pnpm run verify` 全绿 0 SKIP；ui-golden 零漂移自证不触渲染（A6）。**实测三轮**：一轮 24/26（typecheck 红 = A05-28 归零腿 TS2367 属性收窄，本批引入 → 返修 `faf9f23f`；selftest:fast 红 = 并发 merge 后 ctx 索引过期 → ctx:build 重建）；二轮 25/26（ctx:check 对 HEAD 校验遇台账三件未提交）；三轮收口提交后 **26/26 全绿 0 SKIP**。
 
 ## Task 5 · 真机听检（人工门 K-251）
 - [ ] 5.1 `pnpm run build:cocos`（判真 = `assets/main/index.js` mtime）→ 微信开发者工具 CLI preview 出码（绝对路径 `--qr-output`）→ 用户扫码：归零瞬间可闻 / 与心跳落座可区分 / 中性不阴郁（Q3=A 加验冲刺终局）。

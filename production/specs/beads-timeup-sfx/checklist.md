@@ -17,7 +17,7 @@
 | beads 全量 vitest | 全绿，A05 派发例零改动原样过 | ✅ 164 files / 2306 passed（7 skipped = 存量口径） |
 | `framework:sync` + `framework:sync:check` | 一致 | ✅（tasks 2.5 + verify 内 sync:check 绿） |
 | `pnpm run check:links` / `check:tasks` | 绿 | ✅（verify 内双绿；台账回填后复跑） |
-| `pnpm run verify` | 全绿 0 SKIP（ui-golden 零漂移 = 不触渲染自证） | ✅ 26/26（一轮 24/26：typecheck 红已修 `faf9f23f`、selftest:fast 红 = ctx 索引过期已重建；二轮复跑回填） |
+| `pnpm run verify` | 全绿 0 SKIP（ui-golden 零漂移 = 不触渲染自证） | ✅ **26/26 全绿 0 SKIP**（三轮：一轮 24/26 → typecheck 红修 `faf9f23f`；二轮 25/26 = ctx:check 对 HEAD 校验遇台账未提交；三轮收口提交 `6ed5828c` 后全绿） |
 | 真机扫码听检 | **A7 人工门**：可闻 / 可区分 / 中性，结论 + 设备回写 spec §6 | ⏳ 待用户扫码（tasks 5.1） |
 
 ## §3 变异自证（跑完还原，报错原文登记）
@@ -37,7 +37,7 @@
 
 ## §5 收口
 - [x] 台账三处回填（头注 1186 / 主表行 / DETAIL 施工记录）+ `check:tasks` 绿。
-- [ ] 沉淀候选 0–3 条回传（三分片贴顶 ⇒ 只回传不入账，INDEX §4 再切批另单）；`kb:sync --task=WXG-T-1185` 统计摘入会话结论。
+- [x] 沉淀候选 0–3 条回传（三分片贴顶 ⇒ 只回传不入账，INDEX §4 再切批另单）；`kb:sync --task=WXG-T-1185` 统计 = **活跃 249 / 新增 0 / 修改 0 / 归档 0**（nextId 253）。
 - [ ] 提交链 + push + `git ls-remote origin develop` 取证（判例 K-142，⛔ 靠 `git status` 推定）。
 
 ## §6 盲审节（盲审端回填）
