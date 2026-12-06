@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "d850033140c4293475bfe732bbd10039a79a9e03e87b76efae843452d33c24e9",
+      "sha256": "603508a6dbee35cddce10058dcd947f678bff979452c6582b557dfd9606b4523",
       "tier": "normal",
       "sections": [
         {
@@ -110224,6 +110224,137 @@
             "check",
             "勘误",
             "当晚"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/qa/beads/level-timing-recalib-baseline-20261206.md",
+      "tokens": 8145,
+      "lines": 325,
+      "sha256": "ca551b660c9f6c93668c62febd0dffdfe544ab65779394f54636e92e22fb69c9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡心流难度与 1★/2★/3★ 倒计时校准报告（P0 只读体检）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 326,
+          "tokens": 8120,
+          "summary": "基于全库 207 关 与 A01 首通实测 t_act 拟合；只读分析，不修改现有关卡 JSON。",
+          "keywords": [
+            "A01",
+            "t_act",
+            "JSON",
+            "关卡心流难度",
+            "倒计时校准报",
+            "只读体检"
+          ]
+        },
+        {
+          "anchor": "§1 A01 实测拟合对比（拟合目标：`T2 ≈ t_act`）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 22,
+          "tokens": 226,
+          "summary": "拟合权重：dec0=0.85, dec1=0.18, exec=0.45, zoom=0.004",
+          "keywords": [
+            "T2 ≈ t_act",
+            "A01",
+            "t_act",
+            "dec0",
+            "dec1",
+            "exec"
+          ]
+        },
+        {
+          "anchor": "§2 全部新口径关（198 关）门禁体检命中统计",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 33,
+          "tokens": 171,
+          "summary": "珠数 N 越出建议区间（防倒挂）：0 / 198 关",
+          "keywords": [
+            "全部新口径关",
+            "门禁体检命中",
+            "统计"
+          ]
+        },
+        {
+          "anchor": "§2b. `TODO-LV-02` 近色触发集（T2/T3 且 `22 ≤ ΔE < 28`）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 87,
+          "tokens": 684,
+          "summary": "共 47 关（全库 ΔE < 22 已清零，本清单为「可辨识但偏近」灰区，供自动符号兜底精确触发；按 spec §2.3",
+          "keywords": [
+            "TODO-LV-02",
+            "22 ≤ ΔE < 28",
+            "§2.3",
+            "TODO",
+            "spec",
+            "近色触发集"
+          ]
+        },
+        {
+          "anchor": "§3 全库 207 关现行 vs 新建议倒计时对照",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 301,
+          "tokens": 6508,
+          "summary": "L00001 mandala 爱心 T0 13/102/0.60 3/2.7 48.1/0.0% 24/12 64/51",
+          "keywords": [
+            "L00001",
+            "mandala",
+            "全库",
+            "关现行",
+            "新建议倒计时",
+            "对照"
+          ]
+        },
+        {
+          "anchor": "§4 样本台账与阈值判定（§5.0.1-2 · WXG-T-1180）",
+          "level": 2,
+          "startLine": 302,
+          "endLine": 307,
+          "tokens": 111,
+          "summary": "样本源：production/qa/beads/timing-samples.jsonl，共 45 行；有效首通 uid",
+          "keywords": [
+            "§5.0.1",
+            "WXG",
+            "production",
+            "beads",
+            "timing",
+            "samples"
+          ]
+        },
+        {
+          "anchor": "§5 分档斜率提案（⛔ 只提案，定案批消费）",
+          "level": 2,
+          "startLine": 308,
+          "endLine": 321,
+          "tokens": 171,
+          "summary": "单调性：T0→T3 提案单价非单调 ⇒ 即便 n 达标也须回落统一缩放（v1.1 判例）",
+          "keywords": [
+            "分档斜率提案",
+            "只提案",
+            "定案批消费"
+          ]
+        },
+        {
+          "anchor": "§6 候选顶越界计数（普通 600s / BOSS 1200s，草案 §2）",
+          "level": 2,
+          "startLine": 322,
+          "endLine": 326,
+          "tokens": 82,
+          "summary": "所用斜率：T0=0.95 / T1=1 / T2=1.18 / T3=1.23（仅 direct 档吃提案，其余 = 现",
+          "keywords": [
+            "§2",
+            "BOSS",
+            "direct",
+            "候选顶越界计",
+            "普通",
+            "草案"
           ]
         }
       ]

@@ -12,6 +12,12 @@
  *
  * 用法：
  *   node tools/scripts/calibrate-level-timing.mjs [--write-report <path>] [--apply]
+ *     [--samples <path>] [--samples-confirmed]
+ *
+ * `[WXG-T-1180 / TODO-LV-04]` 新增：默认吃样本台账 `production/qa/beads/timing-samples.jsonl`
+ * （`--samples` 可覆写；缺失回落内嵌 A01 基线），外部样本按 uid 取**首通中位数**覆盖内嵌值；
+ * §4 阈值判定 / §5 分档斜率提案 / §6 候选顶越界计数（普通 600 / BOSS 1200，只提案不定案）；
+ * `--apply` 机械闸：无 `--samples-confirmed` 直接 exit 1（防误写全库）。
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -246,12 +252,12 @@ function predictT2(m, w) {
     return Math.round(tRaw * fatigueMul);
 }
 
-function fitCalibrationWeights(levels) {
-    const a01 = levels.filter((m) => A01_PLAYTEST_TACT[m.uid] !== undefined);
+function fitCalibrationWeights(levels, tActByUid = A01_PLAYTEST_TACT) {
+    const a01 = levels.filter((m) => tActByUid[m.uid] !== undefined);
     const evalMape = (w) => {
         let sumErr = 0;
         for (const m of a01) {
-            const actual = A01_PLAYTEST_TACT[m.uid];
+            const actual = tActByUid[m.uid];
             const pred = predictT2(m, w);
             sumErr += Math.abs(pred - actual) / actual;
         }
@@ -281,8 +287,8 @@ function fitCalibrationWeights(levels) {
         }
     }
 
-    const oldErrors = a01.map((m) => Math.abs(m.oldT2 - A01_PLAYTEST_TACT[m.uid]) / A01_PLAYTEST_TACT[m.uid]);
-    const newErrors = a01.map((m) => Math.abs(predictT2(m, bestW) - A01_PLAYTEST_TACT[m.uid]) / A01_PLAYTEST_TACT[m.uid]);
+    const oldErrors = a01.map((m) => Math.abs(m.oldT2 - tActByUid[m.uid]) / tActByUid[m.uid]);
+    const newErrors = a01.map((m) => Math.abs(predictT2(m, bestW) - tActByUid[m.uid]) / tActByUid[m.uid]);
     const mean = (arr) => arr.reduce((a, b) => a + b, 0) / arr.length;
     const median = (arr) => {
         const s = [...arr].sort((a, b) => a - b);
@@ -300,7 +306,7 @@ function fitCalibrationWeights(levels) {
         a01Rows: a01.map((m) => ({
             uid: m.uid,
             name: m.name,
-            actual: A01_PLAYTEST_TACT[m.uid],
+            actual: tActByUid[m.uid],
             oldT2: m.oldT2,
             newT2: predictT2(m, bestW),
         })),
@@ -338,6 +344,136 @@ function collectGateFlags(m) {
     return flags;
 }
 
+// ── [WXG-T-1180 / TODO-LV-04] 样本台账消费与定案门槛（可测纯函数，selftest = 同名 .test.mjs）──
+
+/** 候选顶（变更单草案值，真源 = proposals/sec3-5-level-time-cap-draft.md；非 §3 冻结值）。 */
+export const CAP_NORMAL_S = 600;
+export const CAP_BOSS_S = 1200;
+
+export function medianOf(nums) {
+    const s = [...nums].sort((a, b) => a - b);
+    if (!s.length) return null;
+    const mid = Math.floor(s.length / 2);
+    return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
+}
+
+/**
+ * jsonl 行 → 逐 uid 首通聚合（n / 玩家数 / 中位数）。
+ * 口径（规程 §2）：失败 = 截尾样本不计 n；`firstClear !== true`（复刷/未注记）不入；
+ * 非正/非有限 `tActS` 不入。
+ */
+export function aggregateSamples(rows) {
+    const acc = new Map();
+    for (const r of rows) {
+        if (!r || typeof r.uid !== 'string' || !r.uid) continue;
+        if (r.outcome === 'failed') continue;
+        if (r.firstClear !== true) continue;
+        if (typeof r.tActS !== 'number' || !Number.isFinite(r.tActS) || r.tActS <= 0) continue;
+        let g = acc.get(r.uid);
+        if (!g) { g = { vals: [], players: [] }; acc.set(r.uid, g); }
+        g.vals.push(r.tActS);
+        if (r.player && !g.players.includes(r.player)) g.players.push(r.player);
+    }
+    const out = {};
+    for (const [uid, g] of acc) out[uid] = { n: g.vals.length, players: g.players, median: medianOf(g.vals) };
+    return out;
+}
+
+/** 内嵌基线 ⊕ 台账首通中位数（后者逐 uid 覆盖）。 */
+export function mergeTAct(embedded, agg) {
+    const t = {};
+    for (const k of Object.keys(embedded)) t[k] = embedded[k];
+    for (const uid of Object.keys(agg)) if (agg[uid].median != null) t[uid] = agg[uid].median;
+    return t;
+}
+
+/** §5.0.1-2 触发判定：单关 |t_act−T2|/T2 > 25% 或全池均值偏差幅 > 15% ⇒ 校准触发。 */
+export function thresholdVerdict(tActByUid, levels) {
+    const rows = [];
+    for (const m of levels) {
+        const t = tActByUid[m.uid];
+        if (t == null || !m.oldT2) continue;
+        rows.push({ uid: m.uid, tAct: t, t2: m.oldT2, devPct: ((t - m.oldT2) / m.oldT2) * 100 });
+    }
+    const hits = rows.filter((r) => Math.abs(r.devPct) > 25);
+    const meanAbs = rows.length ? rows.reduce((s, r) => s + Math.abs(r.devPct), 0) / rows.length : 0;
+    const meanSigned = rows.length ? rows.reduce((s, r) => s + r.devPct, 0) / rows.length : 0;
+    return {
+        rows,
+        hits,
+        meanAbsPct: meanAbs,
+        meanSignedPct: meanSigned,
+        triggered: hits.length > 0 || Math.abs(meanSigned) > 15,
+        sampleLevels: rows.length,
+    };
+}
+
+/**
+ * 分档单价 `Σt_act ÷ Σpricing.taps` + n 规则（草案 §3 门槛，只提案）：
+ * n≥8 且跨 ≥3 玩家 ⇒ direct-tier-mean；n∈[3,8) ⇒ uniform-scale；n<3 ⇒ playtest-only。
+ * 无台账聚合的 uid 按内嵌基线计 n=1、玩家 = internal-baseline。
+ */
+export function tierRateProposal(tActByUid, levels, agg, bossSet) {
+    const groups = {};
+    for (const m of levels) {
+        const t = tActByUid[m.uid];
+        if (t == null || !m.taps) continue;
+        const key = bossSet.has(m.uid) ? 'BOSS' : `T${m.tier}`;
+        if (!groups[key]) groups[key] = { sumT: 0, sumTaps: 0, n: 0, players: [], levelsHit: 0 };
+        const g = groups[key];
+        g.sumT += t;
+        g.sumTaps += m.taps;
+        g.levelsHit += 1;
+        const a = agg && agg[m.uid];
+        if (a) {
+            g.n += a.n;
+            for (const p of a.players) if (!g.players.includes(p)) g.players.push(p);
+        } else {
+            g.n += 1;
+            if (!g.players.includes('internal-baseline')) g.players.push('internal-baseline');
+        }
+    }
+    const byTier = {};
+    for (const key of Object.keys(groups)) {
+        const g = groups[key];
+        byTier[key] = {
+            rate: Number((g.sumT / g.sumTaps).toFixed(4)),
+            n: g.n,
+            players: g.players.length,
+            levelsHit: g.levelsHit,
+            action: g.n >= 8 && g.players.length >= 3 ? 'direct-tier-mean' : g.n >= 3 ? 'uniform-scale' : 'playtest-only',
+        };
+    }
+    const ordered = ['T0', 'T1', 'T2', 'T3'].map((k) => byTier[k]).filter((x) => x);
+    let monotone = true;
+    for (let i = 1; i < ordered.length; i++) if (ordered[i].rate < ordered[i - 1].rate) monotone = false;
+    return { byTier, monotone };
+}
+
+/** 建议斜率重算 T1（`ceil(ceil(taps×rate) ÷ k1)`），按章末位 BOSS 判据计数越界。 */
+export function capFeasibility(levels, ratesByTier, k1, bossSet, caps = { normal: CAP_NORMAL_S, boss: CAP_BOSS_S }) {
+    const over = { normal: [], boss: [] };
+    for (const m of levels) {
+        const rate = ratesByTier[`T${m.tier}`];
+        if (!rate || !m.taps || !k1) continue;
+        const t1 = Math.ceil(Math.ceil(m.taps * rate) / k1);
+        if (bossSet.has(m.uid)) { if (t1 > caps.boss) over.boss.push({ uid: m.uid, t1 }); }
+        else if (t1 > caps.normal) over.normal.push({ uid: m.uid, t1 });
+    }
+    return { overNormal: over.normal.length, overBoss: over.boss.length, details: over };
+}
+
+/** 现役斜率/星级系数从 tuning 真源动态解（⛔ 不硬抄，防漂移）；解不到返 null。 */
+export function parseActiveSlopes(src) {
+    const s = src.match(/SEC_PER_TAP_BY_TIER[^=]*=\s*(?:Object\.freeze\()?\[([^\]]+)\]/);
+    const k = src.match(/STAR_TIER_K[^=]*=\s*\[([^\]]+)\]/);
+    if (!s || !k) return null;
+    const slopes = s[1].split(',').map((x) => Number(x.trim())).filter((x) => Number.isFinite(x));
+    const ks = k[1].split(',').map((x) => Number(x.trim())).filter((x) => Number.isFinite(x));
+    if (slopes.length !== 4 || ks.length < 2) return null;
+    return { slopes, k1: ks[1] };
+}
+
 function main() {
     const palette = JSON.parse(readFileSync(join(LEVELS_DIR, 'palette.json'), 'utf8')).palette;
     const chapterMap = new Map();
@@ -358,7 +494,50 @@ function main() {
         return computeLevelMetrics(uid, raw, palette, chapterMap);
     });
 
-    const fit = fitCalibrationWeights(levels);
+    // `[WXG-T-1180]` 章末位 = BOSS 判据（沿 `isBossLevelId` 源口径；⛔ 不看 tier）。
+    const bossSet = new Set();
+    if (existsSync(chapDir)) {
+        for (const f of readdirSync(chapDir).sort()) {
+            if (!f.endsWith('.json')) continue;
+            const ids = JSON.parse(readFileSync(join(chapDir, f), 'utf8')).levels ?? [];
+            if (ids.length) bossSet.add(ids[ids.length - 1]);
+        }
+    }
+
+    // `[WXG-T-1180]` 样本台账装载：默认吃 T2 jsonl，缺失回落内嵌 A01 基线（K-053 不删史）。
+    const samplesArgIdx = process.argv.indexOf('--samples');
+    const samplesRel = samplesArgIdx >= 0 ? process.argv[samplesArgIdx + 1] : 'production/qa/beads/timing-samples.jsonl';
+    const samplesPath = resolve(ROOT, samplesRel);
+    const samplesLoaded = existsSync(samplesPath);
+    const sampleRows = [];
+    if (samplesLoaded) {
+        for (const line of readFileSync(samplesPath, 'utf8').split('\n')) {
+            const t = line.trim();
+            if (!t) continue;
+            try {
+                sampleRows.push(JSON.parse(t));
+            } catch {
+                console.error(`样本行解析失败（跳过）：${t.slice(0, 60)}`);
+            }
+        }
+    }
+    const sampleAgg = aggregateSamples(sampleRows);
+    const tActByUid = mergeTAct(A01_PLAYTEST_TACT, sampleAgg);
+
+    const fit = fitCalibrationWeights(levels, tActByUid);
+    const verdict = thresholdVerdict(tActByUid, levels);
+    const proposal = tierRateProposal(tActByUid, levels, sampleAgg, bossSet);
+    const active = parseActiveSlopes(readFileSync(join(ROOT, 'games/beads/src/config/tuning/gameplay.ts'), 'utf8'));
+    // 越界计数所用斜率：仅 `direct-tier-mean` 档吃提案单价，其余回退现役斜率。
+    const ratesForCaps = {};
+    for (let i = 0; i < 4; i++) {
+        const key = `T${i}`;
+        const p = proposal.byTier[key];
+        const act = active ? active.slopes[i] : null;
+        ratesForCaps[key] = p && p.action === 'direct-tier-mean' ? p.rate : (act ?? (p ? p.rate : 0));
+    }
+    const caps = active ? capFeasibility(levels, ratesForCaps, active.k1, bossSet) : null;
+    const confirmed = Object.values(proposal.byTier).some((x) => x.action === 'direct-tier-mean');
     const enriched = levels.map((m) => ({
         ...m,
         prop: deriveProposedTimes(m, fit.bestW),
@@ -404,6 +583,11 @@ function main() {
     }
 
     const applyMode = process.argv.includes('--apply');
+    // `[WXG-T-1180]` 机械闸：无 `--samples-confirmed` 旗标 ⇒ `--apply` 直接拒执（防误写全库）。
+    if (applyMode && !process.argv.includes('--samples-confirmed')) {
+        console.error('[LV-04 机械闸] --apply 必须同时带 --samples-confirmed（样本门槛已过并已定案）；本批禁跑。');
+        process.exit(1);
+    }
     let appliedCount = 0;
     if (applyMode) {
         for (const m of enriched) {
@@ -490,6 +674,40 @@ function main() {
         );
     }
 
+    // `[WXG-T-1180]` §4–§6：样本台账消费面（开闸批首版 = 仅内部样本）。
+    lines.push('');
+    lines.push(`> ⛔ **不定案·样本不足**（${confirmed ? '已有分档达 direct 门槛' : '全部分档未过 direct 门槛，本表仅基线参考'}）：真机外部首通样本待 \`production/qa/beads/lv04-timing-sample-protocol.md\` 解除 BLOCKED 后回填。`);
+    lines.push('');
+    lines.push('## 4. 样本台账与阈值判定（§5.0.1-2 · WXG-T-1180）');
+    lines.push('');
+    lines.push(`- 样本源：\`${samplesLoaded ? samplesRel : `${samplesRel}（缺失 ⇒ 回落内嵌 A01 基线）`}\`，共 ${sampleRows.length} 行；有效首通 uid **${Object.keys(sampleAgg).length}** 个（失败截尾 / 复刷 / firstClear 未注记行不入）`);
+    const hitStr = verdict.hits.length ? verdict.hits.map((h) => `${h.uid} ${h.devPct >= 0 ? '+' : ''}${h.devPct.toFixed(1)}%`).join(' / ') : '无';
+    lines.push(`- 单关 |t_act−T2|/T2 > 25% 触发：**${verdict.hits.length} 关**（${hitStr}）`);
+    lines.push(`- 参与判定样本关 **${verdict.sampleLevels}**；均值偏差 **${verdict.meanSignedPct >= 0 ? '+' : ''}${verdict.meanSignedPct.toFixed(1)}%**（绝对幅 ${verdict.meanAbsPct.toFixed(1)}%）⇒ **${verdict.triggered ? '校准触发' : '未触发'}**`);
+    lines.push('');
+    lines.push('## 5. 分档斜率提案（⛔ 只提案，定案批消费）');
+    lines.push('');
+    lines.push(`- 单调性：T0→T3 提案单价${proposal.monotone ? '单调不减 ✓' : '**非单调** ⇒ 即便 n 达标也须回落统一缩放（v1.1 判例）'}`);
+    lines.push('');
+    lines.push('| 档 | 单价 t_act÷taps (s/击) | 有效首通 n | 玩家数 | 样本关数 | n 规则判定 |');
+    lines.push('|---|---:|---:|---:|---:|---|');
+    for (const key of ['T0', 'T1', 'T2', 'T3', 'BOSS']) {
+        const p = proposal.byTier[key];
+        if (!p) { lines.push(`| ${key} | — | 0 | 0 | 0 | playtest-only（无样本） |`); continue; }
+        lines.push(`| ${key} | ${p.rate} | ${p.n} | ${p.players} | ${p.levelsHit} | ${p.action} |`);
+    }
+    lines.push('');
+    lines.push('判定口径：n≥8 且跨 ≥3 玩家 ⇒ direct-tier-mean；n∈[3,8) ⇒ uniform-scale；n<3 ⇒ playtest-only（规程 §3 / 草案 §3）。');
+    lines.push('');
+    lines.push(`## 6. 候选顶越界计数（普通 ${CAP_NORMAL_S}s / BOSS ${CAP_BOSS_S}s，草案 §2）`);
+    lines.push('');
+    if (caps) {
+        lines.push(`- 所用斜率：${Object.entries(ratesForCaps).map(([k, v]) => `${k}=${v}`).join(' / ')}（仅 direct 档吃提案，其余 = 现役 tuning 真源）；STAR_TIER_K[1] = ${active.k1}`);
+        lines.push(`- 重算 T1 越界：普通 **${caps.overNormal}** 关 / BOSS **${caps.overBoss}** 关${caps.overNormal || caps.overBoss ? `（明细：${[...caps.details.normal, ...caps.details.boss].map((d) => `${d.uid}=${d.t1}s`).join(' / ')}）` : ''}；定案前提 = 越界必须为 0，否则先重算越界关或上调候选顶`);
+    } else {
+        lines.push('- ⚠ 现役斜率解析失败（tuning/gameplay.ts 格式变动）⇒ 本节计数不可用，先修 `parseActiveSlopes`');
+    }
+
     const report = lines.join('\n') + '\n';
     if (outPath) {
         const absOut = resolve(ROOT, outPath);
@@ -501,4 +719,5 @@ function main() {
     }
 }
 
-main();
+// ESM 入口守卫：被 selftest import 时不执行主流程。
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
