@@ -15470,15 +15470,19 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：TODO-MT-04 每日同图挑战 + 7日连胜与好友榜（交接包）
 
-**状态**：🔄 规划就绪/施工中（2026-12-06，Neon·规划轨）
+**状态**：✅ **完成（2026-12-06，二轮独立盲审 PASS 零缺陷）**
 
 **目标与范围（用户 2026-12-06 四问拍板 Q1–Q4=A）**：
-- **Q1 = A（全员每日同图挑战）**：零门槛 + 本地日期键 `YYYY-M-D` + FNV-1a 32 位哈希确定性从 `tier ≤ 2` 轻池每日选全员同一画作（防连日重复）；扩展一等模式 `GameMode = 'normal' | 'sprint' | 'zen' | 'daily'` + `startDailyLevel(index, dateKey)`，锁定公平 1★ 时钟（`1.00× level.time`）、免体力不限次挑战、开局日期快照（跨午夜防错账）、1400ms 烫熨演出；严格隔离主线星级/首通账/总榜/LV-04/崩溃快照/回放并还原主线游标。
-- **Q2 = A（主菜单独立入口）**：主菜单 CTA 右侧「展厅」正上方叠放对称纸钮「每日」（`x=586, y=ctaBox.y+96, 140×88`，间距 `8px`，零新切图、未完成带红点）+ `'daily'` 模态弹窗（作品预览、7 日连胜槽、今日好友榜/开始挑战双钮）；主菜单动作白名单 `10→11`，在干净锚官采 5 个菜单底页态金样本并登记 `docs/architecture/ui-architecture-beads.md §12`。
+- **Q1 = A（全员每日同图挑战）**：零门槛 + 本地日期键 `YYYY-M-D` + FNV-1a 32 位哈希确定性从 `tier ≤ 2` 轻池每日选全员同一画作（防连日重复，移位判据经用户裁定对齐昨日最终选图）；扩展一等模式 `GameMode = 'normal' | 'sprint' | 'zen' | 'daily'` + `startDailyLevel(index, dateKey)`，锁定公平 1★ 时钟（`1.00× level.time`）、免体力不限次挑战、开局日期快照（跨午夜防错账）、1400ms 烫熨演出；严格隔离主线星级/首通账/总榜/LV-04/崩溃快照/回放并还原主线游标。
+- **Q2 = A（主菜单独立入口）**：主菜单 CTA 右侧「展厅」正上方叠放对称纸钮「每日」（`x=586, y=ctaBox.y+96, 140×88`，间距 `8px`，零新切图、未完成带红点）+ `'daily'` 模态弹窗（作品预览、7 日连胜槽、今日好友榜/开始挑战双钮）；主菜单动作白名单 `10→11`，在干净锚 `1b47fdf0` 官采 5 个菜单底页态金样本并登记 `docs/architecture/ui-architecture-beads.md §12`。
 - **Q3 = A（7 日连胜奖励 + Meta v3）**：每日首通发 `30` 豆，7 日周期第 3 天额外 `+30` 豆、第 7 天额外 `+80` 豆（满 7 天自动回滚下一轮，断签归零，同日不重发）；落 `BeadsMeta`（`META_SAVE_VERSION` `2→3` + `META_MIGRATIONS[2]` + `cloud-sync.ts` CRDT 合并），奖励参数列为非冻结 playtest 调参位，零改动 `systems-index.md §3`。
 - **Q4 = A（联通 `ADR-0035` 开放数据域好友榜）**：扩展 `RankBoard` / `RANK_BOARDS` 新增 `'daily'`（`check-core-contracts.mjs --freeze --approve-rfc=ADR-0035` + `pnpm run opendata:protocol`）；微信驱动 `submitRankScore('daily', dateKey, score)` 写单键 `beads_daily_score = "<dateKey>:<score>"`；子域 `opendata/` 按当日 `dateKey` 过滤排序天然跨天清零；`RankPanel` 支持「总榜 / 今日挑战」双 Tab 切换；真机项按 `ADR-0035 §5.3` 标待真机复验。
 
-**产出**：`production/specs/beads-mt-04-daily-challenge/{spec,tasks,checklist}.md`；Base Commit `6180e3dd`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-177 / K-191 / K-243 / K-245。
+**盲审与验证（2026-12-06）**：
+- **施工与返工**：首轮施工 `c586dabd` / `fe79fc4f` / `1b47fdf0` / `76d2e6bd`；一轮盲审（`5db2e799`）检出 4 项 P1（`T-Fix-01` `openDailyRank` 绕过授权门、`T-Fix-02` `RankPanel.switchBoard` 覆盖 `no-auth`、`T-Fix-03` `open-rank` 未刷当日缓存及 `dailyDateKey` 优先序倒置、`T-Fix-04` `pickDailyLevelIndex` 未归一零补齐日期键与单测假绿）并追加 `Review Fix Queue`；返工 `4bb70d3c` 全清零并通过二轮独立盲审 **PASS 零缺陷**。
+- **门禁实测**：定向 `vitest` 5 文件 **105/105 PASS**（`daily-challenge.test.ts` 27 / `rank-panel.test.ts` 21 / `beads-shell.test.ts` 32 / `ui-golden.test.ts` 13 / `bead-style-seal.test.ts` 12）；全量 `pnpm run verify` **PASS 26 / WARN 0 / SKIP 0 / FAIL 0**（含 `check:contracts` 7 文件 / 116 符号 / `ADR-0035`、`opendata:protocol:check`、`framework:sync:check` 全绿）；`kb:sync --task=WXG-T-1190` 统计：新增 0 / 修改 0 / 激活 0 / 归档 0。
+
+**产出**：`production/specs/beads-mt-04-daily-challenge/{spec,tasks,checklist}.md`；Base Commit `6180e3dd`，施工 `c586dabd`..`76d2e6bd` + 返工 `4bb70d3c`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-177 / K-191 / K-243 / K-245。
 
 ---
 

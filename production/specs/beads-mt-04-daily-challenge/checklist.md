@@ -31,7 +31,16 @@
 - [x] 开放数据域真机项（微信 `setUserCloudStorage` 单键 `beads_daily_score` / `getFriendCloudStorage` 按日过滤 / `sharedCanvas` 定时重贴）按 `ADR-0035 §5.3` 如实标注：**代码与协议/Mock 单测就绪，真机待复验（缺 AppID/真机环境）**
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1190` 完成状态与实测摘要
-- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track E `TODO-MT-04` 已勾选回填
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1190` 已执行并记录沉淀统计（新增 / 修改 / 激活 / 归档）
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1190` 完成状态与实测摘要
+- [x] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track E `TODO-MT-04` 已勾选回填
+- [x] `pnpm run kb:sync -- --task=WXG-T-1190` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+## 6. 独立盲审记录
+- **一轮盲审（2026-12-06，`9dd9cfa0..76d2e6bd`，提交 `5db2e799`）**：**FAIL（需返工）**。主干架构、合同锁（`ADR-0035`）、开放数据域协议、5 态 UI 金样与 S3 封箱全绿，但检出 4 项 P1 缺陷并追加 `tasks.md ## Review Fix Queue`（`T-Fix-01`：`BeadsGame.openDailyRank()` 绕过微信隐私/社交授权门；`T-Fix-02`：`RankPanel.switchBoard()` 在 `no-auth` 态切 Tab 覆盖授权提示；`T-Fix-03`：`beads-shell.ts` `case 'open-rank'` 未刷新当日缓存且 `beads-game.ts` `dailyDateKey` 优先次序倒置；`T-Fix-04`：`pickDailyLevelIndex` 未归一零补齐日期键且测试存在 K-089 同义反复及过时 `25/26` 记录）。
+- **二轮复审（2026-12-06，`5db2e799..4bb70d3c`，全量 `9dd9cfa0..4bb70d3c`）**：**PASS（零缺陷）**。
+  - **白名单复核**：返工提交 `4bb70d3c` 改动 13 文件（4 业务源码 + 4 Cocos 游戏镜像 + 2 单测 + `checklist.md` + `tasks.md` + `ctx/index.json`），100% 落在 `spec.md §4` 白名单内；无越界修改、无夹带并发脏文件。
+  - **逐项复核**：`T-Fix-01..04` 全部实码清零，新增授权拒绝/通过、`authDenied` 切 Tab 锁态、首帧前直进排行榜切今日挑战、跨午夜快照优先级及真零补齐日期键回归用例，无 K-089 假绿。
+  - **自动化门禁实测**：定向 `vitest` **5 文件 105/105 PASS**（`daily-challenge.test.ts` 27、`rank-panel.test.ts` 21、`beads-shell.test.ts` 32、`ui-golden.test.ts` 13、`bead-style-seal.test.ts` 12）；全量 `pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（含 `check:contracts` 7 文件 / 116 符号 / `ADR-0035`、`opendata:protocol:check`、`framework:sync:check`、`check:arch`、`check:es5spread`、`check:frozen-values`、`check:tasks`、`harness:smoke` 等全绿）。
+  - **知识库同步**：`kb:sync --task=WXG-T-1190` 统计：活跃 249，**新增 0 / 修改 0 / 激活 0 / 归档 0**。
+  - **真机声明**：开放数据域微信 `setUserCloudStorage` / `getFriendCloudStorage` / `sharedCanvas` 渲染依 `ADR-0035 §5.3` 标「协议与 Mock 单测就绪，真机待复验（缺 AppID/真机）」。
