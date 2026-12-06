@@ -55,7 +55,7 @@ import { ResultPanelClock } from './result-panel.js';
  * 面板按钮能请求的四件事（动作由 `BeadsGame` 执行）。
  * ⚠️ `retry` = 重玩本关（走 `_gateRunStart`，再扣体力）；`replay` = 观战回放（ADR-0038），⛔ 勿混。
  */
-export type ClearPanelAction = 'next' | 'retry' | 'menu' | 'replay';
+export type ClearPanelAction = 'next' | 'retry' | 'menu' | 'replay' | 'double-coins';
 
 export interface ClearButton {
   readonly id: ClearPanelAction;
@@ -93,6 +93,8 @@ export interface ClearPanelOptions {
   readonly showReplay?: boolean;
   /** `[WXG-T-1189]` 禅意完工态（`'zen'` ⇒ 三钮文案切「再拼一次 / 分享 / 回展厅」）。 */
   readonly mode?: GameMode;
+  /** `[WXG-T-1191]` 过关 2× 领豆钮显隐（`false` ⇒ 不画、不可点，同 `showReplay` 判例）。 */
+  readonly showDoubleCoins?: boolean;
 }
 
 /** 标题（`[WXG-T-509]` 精简：去 emoji、去缎带）。 */
@@ -169,6 +171,9 @@ function build(): ClearPanelLayout {
   const titleY = panel.yMax - CLEAR_TITLE_DY;  const starsY = panel.yMax - CLEAR_STARS_DY;
   const timeY = panel.yMax - CLEAR_TIME_DY;
   const rewardY = panel.yMax - CLEAR_REWARD_DY;
+  // `[WXG-T-1191 · TODO-MT-05]` 2× 领豆钮（spec §3.3 冻结几何）：`rect(385, rewardY−44, 230, 88)`
+  // ⇒ y=589..677，下缘离三钮顶 6px、上缘离 timeY 底 3px，整盒落牌内；显隐由 opts 门控。
+  buttons.push({ id: 'double-coins', rect: rect(385, rewardY - 44, 230, 88) });
   // 差距提示是 Figma 未给的 <3★ 态：放双钮下方，⛔ 不改设计稿的三段节奏。
   const hintY = panel.yMin + CLEAR_HINT_UP;
   // 内容区 = 去掉标题凹槽（约 120）后的牌内区域（星 / 用时 / 豆 / 提示 / 双钮）。
@@ -193,6 +198,7 @@ export function clearPanelLabel(id: ClearPanelAction, lastLevel: boolean, mode: 
     if (id === 'retry') return '冲高分';
     return '回主界面';
   }
+  if (id === 'double-coins') return '▶ 2× 领豆';
   if (id === 'menu') return '回主界面';
   if (id === 'retry') return '重玩';
   if (id === 'replay') return '回放';
@@ -204,6 +210,7 @@ export function hitClearPanel(x: number, y: number, opts: ClearPanelOptions): Cl
   const layout = clearPanelLayout(opts);
   for (const button of layout.buttons) {
     if (button.id === 'replay' && !opts.showReplay) continue;
+    if (button.id === 'double-coins' && !opts.showDoubleCoins) continue;
     if (rectContains(button.rect, x, y)) return button.id;
   }
   return null;

@@ -329,6 +329,10 @@ export interface BeadsSnapshot {
   /** 结算发豆（§3.14 v1.81）：本次到手豆数 / 是否被日上限降档（原因句已随 T-509 精简退场）。 */
   clearCoins: number;
   clearCoinsCapped: boolean;
+  /** `[WXG-T-1191]` 结算 2× 领豆钮可点态（单源派生见 spec §3.3.1；false ⇒ 不画不可点）。 */
+  clearDoubleAvailable: boolean;
+  /** `[WXG-T-1191]` 本局结算是否已翻倍（翻倍后钮隐藏、`clearCoins` 已含额外腿）。 */
+  clearDoubled: boolean;
   /** 末关 ⇒ 主钮文案「查看结果」（点后进 FINISH）。 */
   clearLastLevel: boolean;
 
@@ -667,6 +671,8 @@ function createPanelShard(): SnapshotPanel {
     clearElapsed: 0,
     clearCoins: 0,
     clearCoinsCapped: false,
+    clearDoubleAvailable: false,
+    clearDoubled: false,
     clearLastLevel: false,
     finishPanelVisible: false,
     finishPanelProgress: 0,

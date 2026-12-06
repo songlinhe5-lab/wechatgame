@@ -136,6 +136,7 @@ import { PERF_UI_REFRESH_FRAMES } from '../config/perf-panel.js'; // `[WXG-T-112
 import { DBG_CAP_30, DBG_CHIP_BITS } from '../config/debug-flags.js'; // `[WXG-T-1119]` 归因位（视图只读同一张表）
 // **EP12-S8**：整套皮肤的注册真源（注册序即循环序；`DEFAULT_SKIN_ID` = 默认肤，⛔ 不另写字面量）。
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
+import { isRegisteredStyleId } from '../config/bead-styles/registry.js'; // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
 import type { UiDebugState } from '../ui/ui-host.js';
 import type { BeadsEvents, BeadsGameOptions, ReplayCommandArgs, ReplayCommandType } from './beads-game-types.js';
 import type { ClearCoinGrant } from './meta-state.js';
@@ -585,6 +586,14 @@ export class BeadsGame {
   private readonly _onStaminaRefill?: () => void;
   /** 广告加心是否还可用（options.canWatchStaminaAd；§3.14 v1.99 闸门 = 仅日限，无 shell 时 undefined ⇒ 不设门）。 */
   private readonly _canWatchStaminaAd?: () => boolean;
+  /** `[WXG-T-1191]` 结算 2× 领豆日限闸门（options.canWatchDoubleCoinAd；§3.11 v2.16，无 shell ⇒ 不设门）。 */
+  private readonly _canWatchDoubleCoinAd?: () => boolean;
+  /** `[WXG-T-1191]` 结算 2× 发豆回调（options.onDoubleClearCoins；shell → `MetaState.grantDoubleClearCoins`，返回是否受理）。 */
+  private readonly _onDoubleClearCoins?: (extraCoins: number) => boolean;
+  /** `[WXG-T-1191]` 任意激励看完发奖通知（options.onAdRewardedAny；shell → 插屏频控 `recordRewardedAd`，§3.11 v2.16 协同注）。 */
+  private readonly _onAdRewardedAny?: () => void;
+  /** `[WXG-T-1191]` 结算推进腿后的自然断点通知（options.onAfterClearAdvance；shell 侧插屏评估，非阻断）。 */
+  private readonly _onAfterClearAdvance?: () => void;
   /** 道具超限豆子购买闸门（options.onPowerupPurchase；无 shell 时 undefined ⇒ 占位提示）。 */
   private readonly _onPowerupPurchase?: (type: PowerupType) => boolean;
   /** 免费腿用掉即落档（options.onPowerupFreeSpent；无 shell 时 undefined ⇒ 不落档）。 */
@@ -617,8 +626,14 @@ export class BeadsGame {
   private _replayRevived = false;
   /** EP15-S2：托管标记（`PLAYING` 内；⛔ 不是状态机相位）。 */
   private _assist: 'off' | 'bot' = 'off';
-  /** 在飞广告种类：区分续时（revive）/ 广告加心（staminaRefill）/ 托盘扩容（trayExpand）的发奖路由。 */
-  private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | null = null;
+  /** 在飞广告种类：区分续时（revive）/ 广告加心（staminaRefill）/ 托盘扩容（trayExpand）/ 2× 领豆（double-coins）的发奖路由。 */
+  private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | null = null;
+  /** `[WXG-T-1191]` 本次结算是否已 2× 领豆（`level-clear` onEnter 复位；防同局二次翻倍，§3.3.3）。 */
+  private _clearDoubled = false;
+  /** `[WXG-T-1191]` 单局试用珠面 id（纯内存体验态，⛔ 写档 / ⛔ 写 settings，§3.4.1）。 */
+  private _trialBeadStyle: string | null = null;
+  /** `[WXG-T-1191]` 试用是否已随本局进入 `playing`（离局腿据此回退；菜单刚设未进局 ⇒ 不清，§3.4.1）。 */
+  private _trialArmedInRun = false;
   /**
    * 弃局标（EP13-S3）：`showMenu`（暂停次钮回主菜单）置真，新局装配（两装配入口共经
    * {@link _clearReviveBookkeeping}）清假。广告发奖是**广播**，续时腿只认机器状态；
@@ -697,6 +712,10 @@ export class BeadsGame {
     this._canStartRun = options.canStartRun;
     this._onStaminaRefill = options.onStaminaRefill;
     this._canWatchStaminaAd = options.canWatchStaminaAd;
+    this._canWatchDoubleCoinAd = options.canWatchDoubleCoinAd;
+    this._onDoubleClearCoins = options.onDoubleClearCoins;
+    this._onAdRewardedAny = options.onAdRewardedAny;
+    this._onAfterClearAdvance = options.onAfterClearAdvance;
     this._onPowerupPurchase = options.onPowerupPurchase;
     this._onPowerupFreeSpent = options.onPowerupFreeSpent;
     this._onClearCoins = options.onClearCoins;
@@ -755,6 +774,10 @@ export class BeadsGame {
       get solverFx() { return self._solverFx; },
       get boardSelected() { return self._boardSelected; },
       get clearCoins() { return self._clearCoins; },
+      // `[WXG-T-1191]` 2× 领豆钮与试用珠面投影源（真源 getter 回指本类，⛔ 第二份状态）。
+      get clearDoubleAvailable() { return self.clearDoubleAvailable; },
+      get clearDoubled() { return self._clearDoubled; },
+      get activeBeadStyle() { return self.activeBeadStyle; },
       get clearElapsed() { return self._clearElapsed; },
       get lastStars() { return self._lastStars; },
       get pressedButton() { return self._pressedButton; },
@@ -911,6 +934,9 @@ export class BeadsGame {
       // [WXG-T-1189] 同 HudRouter 口径：禅意下扩槽钮热区与显隐一并失效。
       get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand; },
       get reviveAvailable() { return self._reviveAvailable(); },
+      // `[WXG-T-1191]` 结算 2× 钮与回放钮的命中门（与视图 `clearReplayAvailable` 同口径，冻结表索引位）。
+      get clearDoubleAvailable() { return self.clearDoubleAvailable; },
+      get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
       get levelCount() { return self._levels.length; },
       get isLastLevel() { return self._levelIndex >= self._levels.length - 1; },
       get isArcFinalLevel() { return self._isArcFinalIndex(self._levelIndex); },
@@ -936,6 +962,7 @@ export class BeadsGame {
       startNormal() { self.startNormal(); },
       retryLevel() { self.retryLevel(); },
       requestRevive() { self.requestRevive(); },
+      requestDoubleCoins() { self.requestDoubleCoins(); }, // [WXG-T-1191] 结算「▶ 2× 领豆」：不关面板
       advanceAfterClear() { self._advanceAfterClear(); },
       startSprintRun() { self._startSprintRun(); },
       restartRun() { self.restartRun(); },
@@ -1218,6 +1245,39 @@ export class BeadsGame {
    */
   get beadStyle(): string {
     return this._settings.values.beadStyle;
+  }
+
+  /**
+   * `[WXG-T-1191 · TODO-MT-05]` 现役珠面（spec §3.4.1）：普通局存在单局试用 ⇒ 试用面，
+   * 否则设置值。盘面视觉 / ASMR 材质 / 快照 `beadStyle` 投影的**唯一读点**（L5：视图只读）。
+   */
+  get activeBeadStyle(): string {
+    return this._mode === 'normal' && this._trialBeadStyle !== null
+      ? this._trialBeadStyle
+      : this._settings.values.beadStyle;
+  }
+
+  /** `[WXG-T-1191]` 当前单局试用珠面 id（null = 无试用；纯内存，⛔ 写档）。 */
+  get trialBeadStyle(): string | null {
+    return this._trialBeadStyle;
+  }
+
+  /**
+   * `[WXG-T-1191]` 设置单局试用珠面（spec §3.4.1：非空时校验 `isRegisteredStyleId`，
+   * 非法忽略；`null` = 清空）。写入口仅 shell 的 material-trial 发奖腿。
+   */
+  setTrialBeadStyle(styleId: string | null): void {
+    if (styleId === null) {
+      this._trialBeadStyle = null;
+      return;
+    }
+    if (!isRegisteredStyleId(styleId)) return; // 非法 id ⇒ 忽略（同 normalizeSettings 降级门）
+    this._trialBeadStyle = styleId;
+  }
+
+  /** `[WXG-T-1191]` 清空单局试用珠面（本局结束/离局自动回退腿，§3.4.1）。 */
+  clearTrialBeadStyle(): void {
+    this._trialBeadStyle = null;
   }
 
   /** 当前豆径档（EP11-S5 / S9 §2.2 行4 右格；仅网格珠读，托盘珠恒满幅不读本值）。 */
@@ -2245,6 +2305,7 @@ export class BeadsGame {
     }
     this._adKind = 'trayExpand';
     this._watchingAd = true;
+    this._emit('iaa:click', { placement: BEADS_AD_PLACEMENTS.trayExpand }); // [WXG-T-1191] 漏斗
     requestRewardedAd(services, BEADS_AD_PLACEMENTS.trayExpand, {
       onRewarded: () => this._onAdRewarded(),
       onDismissed: () => this._onAdDismissed(),
@@ -2402,6 +2463,11 @@ export class BeadsGame {
     if (this._mode === 'normal' && !this._gateRunStart(() => this.retryLevel())) return false;
     this._watchingAd = false;
     this._failHint = '';
+    // [WXG-T-1191] 重玩本关 = 本局结束 ⇒ 单局试用回退（§3.4.1；⛔ 动 settings/存档）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     this._sprintSettle.close(); // 冲刺结算淡出由 `update()` 跑完（与其余面板同判例）
     if (this._mode !== 'zen' && this._mode !== 'daily') this._crashIO.clear(); // D-03：重开本局 ⇒ 旧快照失效；[WXG-T-1189/1190] 禅意/每日不清普通关残局
     if (this._mode === 'sprint') {
@@ -2433,6 +2499,11 @@ export class BeadsGame {
    * 回菜单后 `play.update` 不跑 ⇒ 玩法冻结；下次 `goToLevel` 照常 `reset('playing')` 装配新局。
    */
   exitToMenu(): void {
+    // [WXG-T-1191] 回主菜单 = 离局 ⇒ 单局试用回退（§3.4.1；仅已进过本局的试用受扰）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     // `[WXG-T-1189]` 禅意退出 ⇒ 先还原模式与主线游标（主菜单「开始游戏」/走马灯零漂移）。
     if (this._mode === 'zen') {
       this._mode = 'normal';
@@ -2482,6 +2553,10 @@ export class BeadsGame {
     this._failHint = '';
     this._adKind = 'revive';
     this._watchingAd = true;
+    this._emit('iaa:click', {
+      placement: BEADS_AD_PLACEMENTS.failContinue,
+      levelId: levelIdOf(this._levels[this._levelIndex]!),
+    }); // [WXG-T-1191] 漏斗
     requestRewardedAd(services, BEADS_AD_PLACEMENTS.failContinue, {
       onRewarded: () => this._onAdRewarded(),
       onDismissed: () => this._onAdDismissed(),
@@ -2491,6 +2566,57 @@ export class BeadsGame {
     if (this._machine.current !== 'game-over') return true;
     this._failHint = '即将开放';
     return false;
+  }
+
+  /**
+   * `[WXG-T-1191 · TODO-MT-05]` 结算「▶ 2× 领豆」钮显隐/可点**单源真值**（spec §3.3.1）：
+   * 普通局 + 结算相位 + 本次实发豆且未触复刷封顶 + 本局未翻倍 + 日限余量
+   * （`_canWatchDoubleCoinAd`，无 shell ⇒ 不设门）+ 宿主有真激励位（无位 ⇒ 不露假入口，
+   * 同 `fail-continue` / `tray-expand` 判例）。视图 / 命中 / 事件三门禁共用本 getter。
+   */
+  get clearDoubleAvailable(): boolean {
+    if (this._mode !== 'normal') return false;
+    if (this._machine.current !== 'level-clear') return false;
+    const grant = this._clearCoins;
+    if (!grant || grant.coins <= 0 || grant.capped) return false;
+    if (this._clearDoubled) return false;
+    if (this._canWatchDoubleCoinAd && !this._canWatchDoubleCoinAd()) return false;
+    if (!this._reviveAdUsable()) return false;
+    const services = this._services;
+    if (
+      services &&
+      services.platform.isMiniGame &&
+      services.capabilities?.ads &&
+      !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.clearDoubleCoins)
+    ) {
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * `[WXG-T-1191]` 结算「▶ 2× 领豆」：拉 `clear-double-coins` 激励视频（⛔ 不关结算面板）；
+   * 发奖路由见 {@link _onAdRewarded} 的 `double-coins` 腿。未受理 ⇒ false（钮此时应已不可见）。
+   */
+  requestDoubleCoins(): boolean {
+    if (!this.clearDoubleAvailable) return false;
+    if (this._watchingAd) return false;
+    const services = this._services;
+    if (!services || !this._onDoubleClearCoins) return false;
+    const grant = this._clearCoins!;
+    this._adKind = 'double-coins';
+    this._watchingAd = true;
+    this._emit('iaa:click', {
+      placement: BEADS_AD_PLACEMENTS.clearDoubleCoins,
+      levelId: levelIdOf(this._levels[this._levelIndex]!),
+      coins: grant.coins,
+    });
+    requestRewardedAd(services, BEADS_AD_PLACEMENTS.clearDoubleCoins, {
+      onRewarded: () => this._onAdRewarded(),
+      onDismissed: () => this._onAdDismissed(),
+      onError: () => this._onAdError(),
+    });
+    return true;
   }
 
   /**
@@ -2527,6 +2653,7 @@ export class BeadsGame {
     this._adKind = 'staminaRefill';
     this._pendingRunStart = proceed;
     this._watchingAd = true;
+    this._emit('iaa:click', { placement: BEADS_AD_PLACEMENTS.staminaRefill }); // [WXG-T-1191] 漏斗
     requestRewardedAd(services, BEADS_AD_PLACEMENTS.staminaRefill, {
       onRewarded: () => this._onAdRewarded(),
       onDismissed: () => this._onAdDismissed(),
@@ -2539,6 +2666,11 @@ export class BeadsGame {
     if (this._machine.current !== 'finish') return false;
     // §3.14：整轮重玩 = 新局开局，扣 1 心；0 心 → 看广告加心再重试。
     if (!this._gateRunStart(() => this.restartRun())) return false;
+    // [WXG-T-1191] 整轮重玩 = 离局 ⇒ 单局试用回退（§3.4.1）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     this._mode = 'normal';
     this._zenSavedLevelIndex = null; // [WXG-T-1189] 整轮重玩 ⇒ 禅意游标缓存作废
     this._dailySavedLevelIndex = null; // [WXG-T-1190] 整轮重玩 ⇒ 每日游标缓存作废
@@ -2803,6 +2935,7 @@ export class BeadsGame {
           // `[WXG-T-1154 · P1-6]` 末珠同帧齐色 ⇒ 作废单色让位门：`combo_t3` 和弦与
           // medium 触觉不得泄漏到通关面板期（引爆通道让位给 G4 过关波浪）。
           game._fx.clearColorWavePending();
+          game._clearDoubled = false; // [WXG-T-1191] 2× 领豆防重刷标志随每次结算复位（§3.3.3，含 zen/daily 腿）
           // `[WXG-T-1189 · TODO-MT-03]` 禅意过关独占分支（spec §3.1 Q2/Q3=A）：完整走
           // 1400ms 烫熨演出 + 面板，但⛔ 发豆 / 写星 / 首通 / 品质分 / 解锁 / 写档 /
           // 榜单 / 清崩溃快照 / `level:cleared`（LV-04 样本与 analytics 零污染）。
@@ -2869,6 +3002,14 @@ export class BeadsGame {
           game._lastStars = stars;
           // 结算发豆：首通/升星按档累进（每档各发一次）/ 复刷走日上限（经济全在 shell+meta，本类只透传）。
           game._clearCoins = game._onClearCoins?.(stars, isBossLevelId(level.id), prevStars) ?? null;
+          // `[WXG-T-1191 · TODO-MT-05]` 2× 领豆曝光：钮可见当刻发 1 次 offer（漏斗分母，§3.5）。
+          if (game.clearDoubleAvailable) {
+            game._emit('iaa:offer', {
+              placement: BEADS_AD_PLACEMENTS.clearDoubleCoins,
+              levelId,
+              coins: game._clearCoins?.coins ?? 0,
+            });
+          }
           // 通关画面总览：取**历史最好**（重玩不降级，与 `maxUnlockedLevel` 同语义）。
           game._starsByLevel[li] = Math.max(game._starsByLevel[li] ?? 0, stars);
           // C7 结算分（品质分；ADR-0035 Q1=B 品质分单榜）：四因子全在此刻可得。
@@ -3068,7 +3209,7 @@ export class BeadsGame {
         (clipId, opts) => this._sfx(clipId, opts),
         () => this._fx.groupLanding,
         () => this._mode !== 'sprint',
-        () => this._settings.values.beadStyle,
+        () => this.activeBeadStyle, // [WXG-T-1191] 试用面生效时 ASMR 材质随体验态（无试用 ⇒ 恒等旧值）
       ),
     );
   }
@@ -3138,6 +3279,9 @@ export class BeadsGame {
     this._onboardPlacedGroups = 0;
     this._onboardPlacedBeads = 0;
     this._clearReviveBookkeeping();
+    // `[WXG-T-1191]` 试用入局臂（spec §3.4.1）：进普通关且有试用面 ⇒ 标记「本局已进 playing」，
+    // 之后离局腿才据此回退（菜单看完试用尚未进局 ⇒ 不受离局误清）。zen/daily/sprint 不激活。
+    this._trialArmedInRun = this._mode === 'normal' && this._trialBeadStyle !== null;
     // EP15-S3 影子上下文（DEC-2-6）：仅内存镜像，⛔ 写档 / ⛔ 影响真实账号星账。
     if (this._replaySandbox && this._replayRevived) this._reviveCount = 1;
     // [T-244 二十二批] 装配即算守恒基准并体检一次（图案每色目标 vs 初盘每色实数）。
@@ -3734,6 +3878,11 @@ export class BeadsGame {
    */
   private _advanceAfterClear(): void {
     if (this._machine.current !== 'level-clear') return;
+    // [WXG-T-1191] 下一关/查看结果 = 本局结束 ⇒ 单局试用回退（§3.4.1，先清再装配防续臂）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     if (this._levelIndex >= this._levels.length - 1 || this._isArcFinalIndex(this._levelIndex)) {
       // `[WXG-T-923]` 通关画面**范围分档**（用户 2026-11-12 裁「按范围分档」）：
       // - 全部开放内容通关（= 关表末关）⇒ 标题「全部通关」，总览 = 全部关（首行 1）；
@@ -3748,15 +3897,22 @@ export class BeadsGame {
       // （两个面板都画全屏遮罩，叠着会看到两层）。
       this._clearPanel.close();
       this._machine.transition('finish');
+      this._onAfterClearAdvance?.(); // [WXG-T-1191] 通关腿自然断点（shell 评估，非阻断，§3.5.3）
       return;
     }
     this._levelIndex++;
     this._setupLevel(this._levelIndex);
     this._machine.transition('playing');
+    this._onAfterClearAdvance?.(); // [WXG-T-1191] 推进腿自然断点（先切态后评估，⛔ 阻断流转）
   }
 
   /** 结算面板「▶ 去冲刺」（U1 三处入口之第二处）：直接开一局新冲刺。 */
   private _startSprintRun(): void {
+    // [WXG-T-1191] 开冲刺 = 离普通局 ⇒ 单局试用回退（试用只活普通局，§3.4.1）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     this._mode = 'sprint';
     this._zenSavedLevelIndex = null; // [WXG-T-1189] 开冲刺 ⇒ 禅意游标缓存作废
     this._dailySavedLevelIndex = null; // [WXG-T-1190] 开冲刺 ⇒ 每日游标缓存作废
@@ -3793,41 +3949,96 @@ export class BeadsGame {
     this._abandoned = false; // 新局装配 = 重新入局（弃局标只活到下一次装配）
   }
 
+  /** `[WXG-T-1191]` 在飞广告种类 → 漏斗位点 id（`iaa:*` payload 的 placement 单一映射源）。 */
+  private _adPlacementFor(kind: NonNullable<BeadsGame['_adKind']>): string {
+    if (kind === 'revive') return BEADS_AD_PLACEMENTS.failContinue;
+    if (kind === 'staminaRefill') return BEADS_AD_PLACEMENTS.staminaRefill;
+    if (kind === 'trayExpand') return BEADS_AD_PLACEMENTS.trayExpand;
+    return BEADS_AD_PLACEMENTS.clearDoubleCoins;
+  }
+
   private _onAdDismissed(): void {
+    const kind = this._adKind;
     if (this._watchingAd) this._sfx(AUDIO_CLIP_REJECT);
     this._watchingAd = false;
     this._adKind = null;
     this._pendingRunStart = null;
+    // [WXG-T-1191] 未看完关闭：不发奖、不置翻倍、按钮保留可重试（§3.3.3）；漏斗记 dismissed。
+    if (kind !== null) this._emit('iaa:dismissed', { placement: this._adPlacementFor(kind) });
   }
 
   private _onAdError(): void {
-    const wasRevive = this._adKind === 'revive';
+    const kind = this._adKind;
+    const wasRevive = kind === 'revive';
     this._watchingAd = false;
     this._adKind = null;
     this._pendingRunStart = null;
     if (wasRevive && this._machine.current === 'game-over') {
       this._failHint = '即将开放';
     }
+    if (kind !== null) this._emit('iaa:error', { placement: this._adPlacementFor(kind) });
   }
 
-  /** 广告发奖分发：按在飞种类路由到托盘扩容 / 续时（revive）/ 广告加心（staminaRefill）。 */
+  /**
+   * 广告发奖分发：按在飞种类路由到托盘扩容 / 续时（revive）/ 广告加心（staminaRefill）/
+   * `[WXG-T-1191]` 结算 2× 领豆（double-coins）。四腿统一记 `iaa:rewarded` + 通知
+   * `onAdRewardedAny`（插屏冷却重置，§3.11 v2.16 协同注）。
+   */
   private _onAdRewarded(): void {
     this._watchingAd = false;
-    if (this._adKind === 'trayExpand') {
+    const kind = this._adKind;
+    if (kind === 'trayExpand') {
       this._adKind = null;
+      this._emit('iaa:rewarded', { placement: BEADS_AD_PLACEMENTS.trayExpand });
+      this._onAdRewardedAny?.();
       this.expandTray();
       return;
     }
-    if (this._adKind === 'staminaRefill') {
+    if (kind === 'staminaRefill') {
       this._adKind = null;
       const proceed = this._pendingRunStart;
       this._pendingRunStart = null;
+      this._emit('iaa:rewarded', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
+      this._onAdRewardedAny?.();
       this._onStaminaRefill?.(); // shell: meta.grantAdHearts() → +HEART_AD_GAIN（§3.14 v1.80）
       // 加心后重放被拒的 run-start：+3 ≥ START_COST(1) ⇒ 扣心必成功，不会再次被拒。
       proceed?.();
       return;
     }
+    if (kind === 'double-coins') {
+      this._adKind = null;
+      const grant = this._clearCoins;
+      // 发奖时仍须满足全部门禁（面板可能已被推进/复刷封顶态变化）；`grantDoubleClearCoins`
+      // 返回 false（日限竞态耗尽）⇒ 静默不发，按钮随 `clearDoubleAvailable` 退场（§3.3.3）。
+      if (
+        this._machine.current === 'level-clear' &&
+        !this._clearDoubled &&
+        grant &&
+        grant.coins > 0 &&
+        !grant.capped &&
+        this._onDoubleClearCoins?.(grant.coins)
+      ) {
+        const extra = grant.coins;
+        this._clearDoubled = true;
+        this._clearCoins = { ...grant, coins: grant.coins + extra }; // 面板显翻倍后总额（⛔ 动 _replayCoins）
+        this._sfx(AUDIO_CLIP_REVIVE_OK);
+        this._onAdRewardedAny?.();
+        this._emit('iaa:rewarded', {
+          placement: BEADS_AD_PLACEMENTS.clearDoubleCoins,
+          levelId: levelIdOf(this._levels[this._levelIndex]!),
+          coins: extra,
+        });
+      }
+      return;
+    }
     this._adKind = null;
+    if (kind === 'revive') {
+      this._emit('iaa:rewarded', {
+        placement: BEADS_AD_PLACEMENTS.failContinue,
+        levelId: levelIdOf(this._levels[this._levelIndex]!),
+      });
+      this._onAdRewardedAny?.();
+    }
     this._continueFromReward();
   }
 

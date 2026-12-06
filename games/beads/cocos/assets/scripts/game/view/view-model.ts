@@ -689,7 +689,9 @@ function drawClearPanel(
   const dailyReason =
     snap.mode === 'daily' && snap.clearCoins > 0 ? dailyClearReasonText(snap.clearCoins) : '';
   if (snap.clearCoins > 0) {
-    builder.text(DESIGN_W / 2, layout.rewardY, dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`, {
+    // `[WXG-T-1191]` 2× 钮可见时豆文本中心左移 x=262 避让右侧胶囊钮；不可见恒居中原位（§3.3.2）。
+    const rewardCx = snap.clearDoubleAvailable ? 262 : DESIGN_W / 2;
+    builder.text(rewardCx, layout.rewardY, dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`, {
       fill: snap.clearCoinsCapped ? palette.clearTextInk : palette.clearRewardInk,
       font: UI_FONT.clearReward,
       align: 'center',
@@ -707,6 +709,43 @@ function drawClearPanel(
     const label = clearPanelLabel(button.id, snap.clearLastLevel, snap.mode);
     const pressed = snap.pressedButton === button.id;
     const by = button.rect.yMin + pressDy(snap, button.id);
+    // `[WXG-T-1191 · TODO-MT-05]` 2× 领豆钮（spec §3.3.2）：不可见 ⇒ 不绘（命中侧同门零热区）；
+    // 可见 ⇒ 88 命中盒内垂直居中 64px 高胶囊（y=601..665），主腿复用 `clearNextBtn` 9-slice，
+    // 缺图退化既有木系 token（⛔ 裸 hex、⛔ 新增 palette 键）。
+    if (button.id === 'double-coins') {
+      if (!snap.clearDoubleAvailable) continue;
+      const dblH = 64;
+      const vy = by + (bh - dblH) / 2;
+      if (menuBitmapReady(MENU_TEXTURES.clearNextBtn)) {
+        builder.blit(MENU_TEXTURES.clearNextBtn, button.rect.xMin, vy, bw, dblH, {
+          fx: nineSliceFx(CLEAR_NEXT_SLICE.capX, CLEAR_NEXT_SLICE.capY),
+        });
+        if (pressed) {
+          builder.rect(button.rect.xMin, vy, bw, dblH, {
+            fill: withAlpha(palette.shadowInk, 0.12), radius: 24,
+          });
+        }
+      } else if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
+        builder.blit(MENU_TEXTURES.btnWood, button.rect.xMin, vy, bw, dblH, {
+          fx: nineSliceFx(CLEAR_BTN_SLICE.capX, CLEAR_BTN_SLICE.capY),
+        });
+      } else {
+        builder.rect(button.rect.xMin, vy, bw, dblH, {
+          fill: pressed ? palette.cardPressed : palette.panel,
+          stroke: palette.woodEdge,
+          lineWidth: 2,
+          radius: UI_CONTAINER.radiusCard,
+        });
+      }
+      builder.text(button.rect.xMin + bw / 2, vy + dblH / 2, label, {
+        fill: palette.clearTextInk,
+        font: UI_FONT.label,
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: 2, offsetY: -3, blur: 2 },
+      });
+      continue;
+    }
     if (button.id === 'next') {
       if (menuBitmapReady(MENU_TEXTURES.clearNextBtn)) {
         // 9-slice（`CLEAR_NEXT_SLICE`）：主钮与回放钮尺寸不同，端帽保圆角。

@@ -46,6 +46,8 @@ export interface PanelRouterHost {
   openLevelRank(): void;
   /** `[WXG-T-1190]` 每日结算「好友榜」：开今日挑战榜（`daily` + 开局日期键）。 */
   openDailyRank(): void;
+  /** `[WXG-T-1191]` 结算「▶ 2× 领豆」：拉激励视频，不关面板（见 `BeadsGame.requestDoubleCoins`）。 */
+  requestDoubleCoins(): void;
   /** Fail 弹窗 dismiss ✕：进入放弃确认态（叠 confirm dialog）。 */
   setFailConfirming(yes: boolean): void;
 }
@@ -127,6 +129,7 @@ export class PanelRouter {
         if (action === 'next') h.advanceAfterClear();
         else if (action === 'retry') h.retryLevel();
         else if (action === 'replay') h.openReplay();
+        else if (action === 'double-coins') h.requestDoubleCoins();
         else h.openMenu();
         return true;
       }

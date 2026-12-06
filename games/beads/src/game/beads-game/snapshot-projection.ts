@@ -120,6 +120,11 @@ export interface SnapshotSource {
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
+    /** `[WXG-T-1191]` 2× 领豆可点态 / 已翻倍态（真源 = `BeadsGame` 结算态，投影只抄）。 */
+    readonly clearDoubleAvailable: boolean;
+    readonly clearDoubled: boolean;
+    /** `[WXG-T-1191]` 现役珠面（含单局试用态，见 `BeadsGame.activeBeadStyle`；L5 只读投影）。 */
+    readonly activeBeadStyle: string;
     readonly lastStars: number;
     /** `[WXG-T-945]` 本局实际已用秒数（`level-clear` 当刻冻结；见 `BeadsGame._clearElapsed`）。 */
     readonly clearElapsed: number;
@@ -418,6 +423,9 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.clearStars = src.lastStars;
     s.clearCoins = src.clearCoins?.coins ?? 0;
     s.clearCoinsCapped = src.clearCoins?.capped ?? false;
+    // `[WXG-T-1191]` 2× 领豆：可点态与翻倍态直抄权威源（判据在 `BeadsGame`，⛔ 不在此重算）。
+    s.clearDoubleAvailable = src.clearDoubleAvailable;
+    s.clearDoubled = src.clearDoubled;
     const shown = src.clearPanel.starsShown(src.lastStars);
     s.clearStarsShown = shown;
     s.clearStarPopScale = shown > 0 ? src.clearPanel.starScale(shown - 1) : 1;
@@ -494,7 +502,8 @@ function projectMenuShard(s: SnapshotMenu, src: SnapshotSource): void {
     // `[WXG-T-434]` E4 幽灵符号开关（空槽渲染读它；真源 = 设置档）。
     s.ghostSymbol = src.settings.values.ghostSymbol;
     // EP11-S5 行4 两钮的档位回显 + view 换肤渲染的 styleId 入口（L5：view 只读、不判定）。
-    s.beadStyle = src.settings.values.beadStyle;
+    // `[WXG-T-1191]` 改读 `activeBeadStyle`：普通局试用态生效时盘面即体验材质（无试用 ⇒ 恒等旧值）。
+    s.beadStyle = src.activeBeadStyle;
     s.beadSize = src.settings.values.beadSize;
     // EP12-S8：皮肤 id 回显（钮文案单源 = `skin.label`；渲染走 palette 实例，不经本值查表）。
     s.skinId = src.settings.values.skinId;

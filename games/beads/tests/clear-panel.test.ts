@@ -108,7 +108,9 @@ describe('S7 结算面板 · 精简几何（ux-spec §3.4 v1.58）', () => {
     // `[2026-11-21]` v1 程序化标题牌（380×96）随旧背板清理退场 ⇒ 判据见下方 v2 背板 describe。
 
     // `[WXG-T-226]` 三钮一行（用户裁 A）+ 独立回放小钮（160×96，不动原行几何）。
-    const actionButtons = layout.buttons.filter((b) => b.id !== 'replay');
+    // `[WXG-T-1191]` `double-coins` 恒进布局表（显隐由 opts/snapshot 门控）⇒ 三钮断言排除之，
+    // 另按 spec §3.3.2 冻结几何单独断言。
+    const actionButtons = layout.buttons.filter((b) => b.id !== 'replay' && b.id !== 'double-coins');
     expect(actionButtons.map((b) => b.id)).toEqual(['next', 'retry', 'menu']);
     const next = layout.buttons.find((b) => b.id === 'next')!;
     const retry = layout.buttons.find((b) => b.id === 'retry')!;
@@ -117,6 +119,16 @@ describe('S7 结算面板 · 精简几何（ux-spec §3.4 v1.58）', () => {
     expect(next.rect.yMax - next.rect.yMin).toBe(CLEAR_ACTION_H);
     expect(retry.rect.xMax - retry.rect.xMin).toBe(CLEAR_RETRY_W);
     expect(menu.rect.xMax - menu.rect.xMin).toBe(CLEAR_SECONDARY_W);
+    // `[WXG-T-1191]` 2× 领豆钮冻结几何：rect(385, rewardY−44, 230, 88)，≥ TOUCH_MIN，
+    // 下缘离三钮顶 6px、整盒落牌内、与三钮/replay 零重叠（spec §3.3.2）。
+    const dbl = layout.buttons.find((b) => b.id === 'double-coins')!;
+    expect(dbl.rect.xMin).toBe(385);
+    expect(dbl.rect.xMax - dbl.rect.xMin).toBe(230);
+    expect(dbl.rect.yMax - dbl.rect.yMin).toBe(TOUCH_MIN);
+    expect(dbl.rect.yMin).toBe(layout.rewardY - 44);
+    expect(dbl.rect.yMin - next.rect.yMax).toBe(6);
+    expect(dbl.rect.xMax).toBeLessThan(plate.xMax);
+    expect(dbl.rect.yMin).toBeGreaterThan(menu.rect.yMax);
     for (const b of [retry, menu]) {
       expect(b.rect.yMax - b.rect.yMin).toBe(CLEAR_SECONDARY_H);
       expect(b.rect.xMax - b.rect.xMin).toBeGreaterThanOrEqual(TOUCH_MIN);

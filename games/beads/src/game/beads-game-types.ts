@@ -191,6 +191,27 @@ export interface BeadsGameOptions {
      */
     readonly canWatchStaminaAd?: () => boolean;
     /**
+     * `[WXG-T-1191 · TODO-MT-05]` 过关 2× 领豆日限门（§3.11 v2.16，真源 =
+     * `MetaState.canWatchDoubleCoinAd`）：`false` ⇒ 结算面板不露 2× 钮。缺省 = 不设门。
+     */
+    readonly canWatchDoubleCoinAd?: () => boolean;
+    /**
+     * `[WXG-T-1191]` 2× 领豆发奖腿：看完激励视频后由 shell 执行
+     * `MetaState.grantDoubleClearCoins(extra)`（扣次 + 加豆 + 落盘，⛔ 不计复刷账）。
+     * 返回 true = 已发豆；false = 日限竞态被拒 ⇒ 面板不置翻倍态。
+     */
+    readonly onDoubleClearCoins?: (extraCoins: number) => boolean;
+    /**
+     * `[WXG-T-1191]` 任意激励视频**看完发奖**通知（壳层据此重置插屏冷却
+     * `InterstitialPacer.recordRewardedAd`）。缺省 = 无壳（后向兼容）。
+     */
+    readonly onAdRewardedAny?: () => void;
+    /**
+     * `[WXG-T-1191]` 普通关结算「下一关 / 通关」推进完成后的自然断点钩子（壳层在此
+     * 非阻塞评估插屏，spec §3.5.3）。仅 `_advanceAfterClear` 推进腿触发。
+     */
+    readonly onAfterClearAdvance?: () => void;
+    /**
      * **跨章推进闸门**（WXG-T-345 · S-4；ADR-0034 §6 S-4 行 / M-15）。普通局过关推进解锁位时，
      * 若下一关与当前关**不在同一大关**，本回调决定解锁位能否越过章界：
      * `false` ⇒ 解锁位停在当前关（= 本章末关），星账照写（关卡已通是事实）。

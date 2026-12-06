@@ -25,9 +25,20 @@ import type { BeadsPhase, GameMode } from '../state';
 import type { BoardCameraController } from './board-camera-controller';
 import { hitExpandButton, hitGear, hitPowerupCard } from './hit-test';
 
-/** 结算面板选项：普通关 / 末关（末关主钮文案 = 「查看结果」）。 */
-const CLEAR_OPTS_NORMAL: ClearPanelOptions = Object.freeze({ lastLevel: false });
-const CLEAR_OPTS_LAST: ClearPanelOptions = Object.freeze({ lastLevel: true });
+/**
+ * `[WXG-T-1191]` 2× 领豆 + 回放显隐的模块级冻结查找表（spec §3.3.3：`lastLevel ×
+ * showReplay × showDoubleCoins` 8 组合，索引 = last<<2 | replay<<1 | double；
+ * 热路径零分配 ⇒ ⛔ 不得每帧 `new` 对象）。
+ */
+const CLEAR_OPTS_TABLE: readonly ClearPanelOptions[] = Object.freeze(
+  [0, 1, 2, 3, 4, 5, 6, 7].map((i) =>
+    Object.freeze({
+      lastLevel: (i & 4) !== 0,
+      showReplay: (i & 2) !== 0,
+      showDoubleCoins: (i & 1) !== 0,
+    }),
+  ),
+);
 /** `[WXG-T-1189]` 禅意完工态（热路径零分配 ⇒ 模块级冻结单例；回放钮随 showReplay 缺省隐藏）。 */
 const CLEAR_OPTS_ZEN: ClearPanelOptions = Object.freeze({ lastLevel: false, mode: 'zen' as const });
 /** `[WXG-T-1190]` 每日通关态（热路径零分配 ⇒ 模块级冻结单例）。 */
@@ -45,6 +56,10 @@ export interface ControlMapHost {
   readonly trayCanExpand: boolean;
   /** 失败面板是否还有复活次数。 */
   readonly reviveAvailable: boolean;
+  /** `[WXG-T-1191]` 结算 2× 领豆钮可点态（真源 = `BeadsGame.clearDoubleAvailable`）。 */
+  readonly clearDoubleAvailable: boolean;
+  /** `[WXG-T-1191]` 有可播上一局录像 ⇒ 回放钮进命中（与视图 `clearReplayAvailable` 同门）。 */
+  readonly replayAvailable: boolean;
   readonly levelCount: number;
   /** 当前是否为末关（结算面板主钮文案切换）。 */
   readonly isLastLevel: boolean;
@@ -104,11 +119,16 @@ export class ControlMap {
     return '';
   }
 
-  /** 面板几何/文案选项（末关把主钮文案切成「查看结果」）。 */
+  /** 面板几何/文案选项（末关切「查看结果」；`[WXG-T-1191]` 普通态走 8 组合冻结表）。 */
   clearPanelOptions(): ClearPanelOptions {
     if (this._host.mode === 'zen') return CLEAR_OPTS_ZEN; // [WXG-T-1189] 禅意完工态
     if (this._host.mode === 'daily') return CLEAR_OPTS_DAILY; // [WXG-T-1190] 每日通关态
-    return this._host.isArcFinalLevel || this._host.isLastLevel ? CLEAR_OPTS_LAST : CLEAR_OPTS_NORMAL;
+    const h = this._host;
+    const idx =
+      ((h.isArcFinalLevel || h.isLastLevel ? 1 : 0) << 2) |
+      ((h.replayAvailable ? 1 : 0) << 1) |
+      (h.clearDoubleAvailable ? 1 : 0);
+    return CLEAR_OPTS_TABLE[idx]!;
   }
 
   /**
