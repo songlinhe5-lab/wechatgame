@@ -88,6 +88,8 @@ MCP 能力链起点是构建产物，而构建链依赖 Cocos Creator 编辑器�
 ### 场景三：真机预览
 
 1. `real_device_preview`（workspacePath = 构建产物）
+   - 报 `Cannot find module 'glob'`（stack 落 `miniprogram-ci/.../filterdeps.js`）**不是凭证问题**，
+     是 npx 常驻装面半截安装；修法与「修完必须再 reload MCP」的理由见 `my-mcp/README.md` §10
 2. 返回 `configMissing` → 引导用户在预览页 ⚙️ 填 AppID + 上传密钥（或环境变量
    `WECHAT_APPID` / `WECHAT_PRIVATE_KEY_PATH`），**禁止跳过/测试账号/模拟数据**
    ——本仓库两变量已于 2026-12-06 经 `tools/scripts/mcp-with-env.sh` 从 `.env.local`

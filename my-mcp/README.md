@@ -91,3 +91,20 @@ Qoder 官方文档（docs.qoder.com/cli/mcp-reference）明确项目级支持读
 2. **依赖 cwd = 仓库根**（本机实证 `lsof -a -p <pid> -d cwd` = 仓库根）；脚本内部另按自身位置回推仓库根，故 `.env.local` 的查找不靠 cwd。cwd 若变，bash 报 127 该 server 起不来 ⇒ 改回直连 `npx` 即可。
 
 **改完必须重启 MCP**（IDE 的 MCP 面板 reload 或重开 IDE）才生效。密钥内容始终只在 `$HOME` 下的文件里，⛔ 不入仓、不入配置、不进对话（`check:secrets` 守）。
+
+---
+
+## 10. `real_device_preview` 报 `Cannot find module 'glob'`（2026-12-06，同 server）
+
+**症状**：凭证已注入生效（不再报 `configMissing`），但上传腿直接抛 `Cannot find module 'glob'`，require stack 落在 `~/.npm/_npx/<hash>/node_modules/miniprogram-ci/dist/modules/corecompiler/original/npm/filterdeps.js`。
+
+**根因**：该 server 靠 `npx` 常驻安装目录，12-04 的首次安装**被中断**——`node_modules` 下 72 个包目录是空壳（无 `package.json`），`package-lock.json` 也只剩半截（76 条 `packages` 无 `version`）。于是 `npm install` 修不动：arborist 在 `Node.canDedupe` 里拿空版本比 semver，抛 `TypeError: Invalid Version:`（debug log 指向的包是**受害者不是凶手**，别照着它去补单包）。
+
+**可复现的修法**（无需删任何东西，全程可回滚）：
+
+1. 递归把缺 `package.json` 的包目录**移出**到暂存处（⛔ 不是 `rm`，留回滚腿）；
+2. 把 `package-lock.json` 一并移开（半截锁 = 无效版本来源）；
+3. 在该目录 `npm install --no-audit --no-fund` ⇒ 本次 `added 163 / removed 29 / changed 7`，EXIT=0，`glob@7.2.3` 到位；
+4. 用 `node -e "require.resolve('glob',{paths:[...]})"` 与 `require('miniprogram-ci/.../filterdeps.js')` **另起进程**验一次（本次两条全绿），装面即确认修好；顺带核对 `@weadmin/weixin-minigame-helper-mcp` 仍是 `0.1.13`（运行锚，§9 约束 1）。
+
+**⚠ 但同一笔调用不会立刻好**：常驻 MCP 进程已把失败的解析结果缓进 Node 的 `_pathCache`，磁盘补完仍报同一个模块找不到 ⇒ **必须再 reload 一次 MCP**。判据「装面已修好」只认第 4 步的**新进程**读数，⛔ 认 MCP 工具的第二次报错。

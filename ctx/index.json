@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "2f3b860aab9d11af27c4abad3b505fb1c8ff950faa273b7e386ed427044974e6",
+      "sha256": "7909f9aab07a17b9d530615fe59a68e694b697223f86b6f982129bca4173b77d",
       "tier": "normal",
       "sections": [
         {
@@ -61183,17 +61183,17 @@
     },
     {
       "path": "my-mcp/README.md",
-      "tokens": 2800,
-      "lines": 93,
-      "sha256": "b3e98cee8553c6ca5b9ee883c7b4f871e97f88ae849eb0cfb644b869eca599c0",
+      "tokens": 3319,
+      "lines": 110,
+      "sha256": "42652f6d5183de1dabfa03d271f71c63c51045dc776d64c060a9af487333e51c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§my-mcp — MCP 服务器配置的单一正本（WXG-T-043）",
           "level": 1,
           "startLine": 1,
-          "endLine": 94,
-          "tokens": 2781,
+          "endLine": 111,
+          "tokens": 3300,
           "summary": "改 MCP 服务器，只改这里：my-mcp/servers.json → pnpm run mcp:build → 提交",
           "keywords": [
             "mcp",
@@ -61333,8 +61333,8 @@
           "anchor": "§9 环境变量注入：`weixin-minigame-helper` 经包装器读 `.env.local`（2026-12-06）",
           "level": 2,
           "startLine": 82,
-          "endLine": 94,
-          "tokens": 420,
+          "endLine": 96,
+          "tokens": 421,
           "summary": "症状：.env.local 里 WECHAT_APPID / WECHAT_PRIVATE_KEY_PATH 早已填好，",
           "keywords": [
             "weixin-minigame-helper",
@@ -61343,6 +61343,22 @@
             "minigame",
             "helper",
             "env"
+          ]
+        },
+        {
+          "anchor": "§10 `real_device_preview` 报 `Cannot find module 'glob'`（2026-12-06，同 server）",
+          "level": 2,
+          "startLine": 97,
+          "endLine": 111,
+          "tokens": 494,
+          "summary": "症状：凭证已注入生效（不再报 configMissing），但上传腿直接抛 Cannot find module 'gl",
+          "keywords": [
+            "real_device_preview",
+            "Cannot find module 'glob'",
+            "Cannot",
+            "find",
+            "module",
+            "glob"
           ]
         }
       ]
@@ -80068,17 +80084,17 @@
     },
     {
       "path": "my-skills/wxgame-minigame-bridge/SKILL.md",
-      "tokens": 2131,
-      "lines": 120,
-      "sha256": "73d4e6a0c99fd3674a39edb826c6dc99a4d86a1756cd9a072446f6eef3d2e239",
+      "tokens": 2197,
+      "lines": 122,
+      "sha256": "c3589ef12165c70fdd7be87c964e67f8761f663f0a753e32a394c2bed9f13dc6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame-minigame-bridge — 微信小游戏 MCP 仓库适配层",
           "level": 1,
           "startLine": 7,
-          "endLine": 121,
-          "tokens": 2029,
+          "endLine": 123,
+          "tokens": 2095,
           "summary": "定位：适配层，不是工具手册。工具能力全部来自 MCP server",
           "keywords": [
             "wxgame",
@@ -80171,8 +80187,8 @@
           "anchor": "§3 四场景工作流（沿用官方，路径已按①修正）",
           "level": 2,
           "startLine": 66,
-          "endLine": 107,
-          "tokens": 790,
+          "endLine": 109,
+          "tokens": 856,
           "summary": "",
           "keywords": [
             "四场景工作流",
@@ -80215,8 +80231,8 @@
           "anchor": "§场景三：真机预览",
           "level": 3,
           "startLine": 88,
-          "endLine": 99,
-          "tokens": 242,
+          "endLine": 101,
+          "tokens": 308,
           "summary": "1. real_device_preview（workspacePath = 构建产物）",
           "keywords": [
             "real_device_preview",
@@ -80228,8 +80244,8 @@
         {
           "anchor": "§场景四：上传开发版",
           "level": 3,
-          "startLine": 100,
-          "endLine": 107,
+          "startLine": 102,
+          "endLine": 109,
           "tokens": 130,
           "summary": "1. 高影响动作（control-manifest §15）：调 publish 前必须用户人工确认版本号与描述；",
           "keywords": [
@@ -80244,8 +80260,8 @@
         {
           "anchor": "§4 纪律速查（详见 control-manifest §15）",
           "level": 2,
-          "startLine": 108,
-          "endLine": 115,
+          "startLine": 110,
+          "endLine": 117,
           "tokens": 110,
           "summary": "MCP 配置中包版本锚定（当前 0.1.13），禁止 @latest；升级 = 改锚 +",
           "keywords": [
@@ -80260,8 +80276,8 @@
         {
           "anchor": "§5 跨域与升级",
           "level": 2,
-          "startLine": 116,
-          "endLine": 121,
+          "startLine": 118,
+          "endLine": 123,
           "tokens": 69,
           "summary": "跨域或全流程请求先交 wxgame-orchestration（本 skill 属域·平台执行层）",
           "keywords": [
@@ -128647,9 +128663,9 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 2942,
+      "tokens": 3100,
       "lines": 56,
-      "sha256": "1fe6726249e3801e85a0587071143879befde4b40faa9986ef0328957eba9ba2",
+      "sha256": "6c97d42d14ba01fb1e4949996bb6e10a4b00cba5db5ebfdf4a18fa9e1c2816d7",
       "tier": "normal",
       "sections": [
         {
@@ -128657,7 +128673,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 2926,
+          "tokens": 3084,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128730,7 +128746,7 @@
           "level": 2,
           "startLine": 42,
           "endLine": 50,
-          "tokens": 976,
+          "tokens": 1134,
           "summary": "结论：PASS（4 条 P2 非阻断登记）。门禁实测：定向 11 文件 148/148；typecheck/arch/e",
           "keywords": [
             "0c874256..44c79386",
