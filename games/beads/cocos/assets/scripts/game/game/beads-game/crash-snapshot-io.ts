@@ -74,6 +74,8 @@ export class CrashSnapshotIO {
    * **删除**既有快照（提案 §3 表）——否则过关前的残局会覆盖下次启动。
    */
   write(): void {
+    // [WXG-T-1189] 禅意局零读写：不覆盖、不删除普通关残局（spec §3.1）。
+    if (this._host.mode === 'zen') return;
     const store = this._store;
     if (!store) return;
     const phase = this._host.phase;
@@ -159,7 +161,8 @@ export class CrashSnapshotIO {
       version: 1,
       // 提案写 `platform.now()`；`GameServices` 未暴露时钟，且 TTL 未启用 ⇒ 用 Date.now()。
       writtenAtMs: Date.now(),
-      mode: h.mode,
+      // [WXG-T-1189] `GameMode` 已扩 `zen` ⇒ 显式收窄 `CrashMode`（本方法 zen 下不可达，防御收口）。
+      mode: h.mode === 'sprint' ? 'sprint' : 'normal',
       levelIndex: h.levelIndex,
       pauseIntent: h.pauseIntent ?? 'system',
       gridFilled: encodeFilledBits(filled),

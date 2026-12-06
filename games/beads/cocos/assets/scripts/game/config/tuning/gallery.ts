@@ -15,7 +15,10 @@ export const GALLERY_GEO = {
   cardStyles: { x: 132, yDown: 736, w: 115, h: 88, pitchX: 127, visualH: 56 },
   cardInfo: { x: 132, yDown: 834, w: 496, h: 176 },
   back: { x: 240, yDown: 1038, w: 280, h: 88 },
-  // [WXG-T-1187] 纪念卡底部对称双钮（与 cardInfo x∈[132,628] 齐边；`back` 保留给总览页）。
-  cardBack: { x: 132, yDown: 1038, w: 232, h: 88 },
-  cardShare: { x: 396, yDown: 1038, w: 232, h: 88 },
+  // [WXG-T-1187] 纪念卡底部钮组（与 cardInfo x∈[132,628] 齐边；`back` 保留给总览页）。
+  // [WXG-T-1189 · TODO-MT-03] 双钮扩为对称三钮：132+156+14=302、302+156+14=472、472+156=628，
+  // 间距 14、零重叠、各 156×88 ≥ TOUCH_MIN(88)；panelButton 30px 下 4 字宽 120 ≤ 156 零穿框。
+  cardBack: { x: 132, yDown: 1038, w: 156, h: 88 },
+  cardZen: { x: 302, yDown: 1038, w: 156, h: 88 },
+  cardShare: { x: 472, yDown: 1038, w: 156, h: 88 },
 } as const;

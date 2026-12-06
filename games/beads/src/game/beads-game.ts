@@ -498,6 +498,11 @@ export class BeadsGame {
 
   private _mode: GameMode = 'normal';
   /**
+   * `[WXG-T-1189 · TODO-MT-03]` 主线游标保护：进入禅意前缓存普通关 `levelIndex`，
+   * `exitToMenu()` 退出禅意时还原（`goToLevel` / `_startSprintRun` / `restartRun` 清空）。
+   */
+  private _zenSavedLevelIndex: number | null = null;
+  /**
    * **[WXG-T-434] 归位连击（普通模式 · 纯感官）** — MVP 验收线项，`concept §7` /
    * changelog v1.23「MVP 追加归位连击（纯感官 streak，零 HUD 数字）」。
    *
@@ -840,8 +845,10 @@ export class BeadsGame {
     this._hud = new HudRouter({
       get board() { return self._board; },
       get hudDy() { return self._hudDy(); },
+      get mode() { return self._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
       get trayExpanded() { return self._tray.expanded; },
-      get trayCanExpand() { return self._tray.canExpand; },
+      // [WXG-T-1189] 禅意锁 12 槽 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
+      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand; },
       sfx(clipId: string) { self._sfx(clipId); },
       pauseManual() { self._requestPause('manual'); },
       takeOverFromBot() { return self.takeOverFromBot(); },
@@ -885,7 +892,8 @@ export class BeadsGame {
       get board() { return self._board; },
       get hudDy() { return self._hudDy(); },
       get trayExpanded() { return self._tray.expanded; },
-      get trayCanExpand() { return self._tray.canExpand; },
+      // [WXG-T-1189] 同 HudRouter 口径：禅意下扩槽钮热区与显隐一并失效。
+      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand; },
       get reviveAvailable() { return self._reviveAvailable(); },
       get levelCount() { return self._levels.length; },
       get isLastLevel() { return self._levelIndex >= self._levels.length - 1; },
@@ -1447,7 +1455,7 @@ export class BeadsGame {
       b.vectorCalls = 0; b.blitCalls = 0; b.textCalls = 0;
     }
     out.phase = onMenu ? 'menu' : s.phase;
-    out.level = onMenu ? '' : s.mode === 'sprint' ? '冲刺' : `L${s.levelIndex + 1}`;
+    out.level = onMenu ? '' : s.mode === 'sprint' ? '冲刺' : s.mode === 'zen' ? `禅L${s.levelIndex + 1}` : `L${s.levelIndex + 1}`;
     // [WXG-T-1101] 权威盘面珠数：数变 ⇒ 查逻辑/守恒；数不变但视觉缺珠 ⇒ 查渲染/宿主载体（K-095/K-216）。
     out.detail = onMenu ? '' : `pitch ${s.gridPitch.toFixed(1)} · LOD ${s.beadLodLayers} · beads ${this._grid.filledCount}`;
     // `[WXG-T-1116]` 展开态随帧投影；tap 命中矩形要与绘制同行数 ⇒ 顺带记下行是否存在标记。
@@ -1894,6 +1902,7 @@ export class BeadsGame {
    *          `empty` / `invalid` 为零事件零扣次的静默出口。
    */
   usePowerup(type: PowerupType): boolean {
+    if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具（Q2=A 双保险 API 腿）
     if (this._machine.current !== 'playing') return false;
     this._cancelSmartSelect(); // [WXG-T-1151 · spec §3.4] 道具使用 ⇒ 立即清空挂起槽
     const pool = this._misplacedBeads();
@@ -1934,6 +1943,7 @@ export class BeadsGame {
    * 豆子不足 / 棋盘已无错位珠 ⇒ 关窗 + 轻提示，零扣款零事件（v1.95 删除「达上限」路径）。
    */
   confirmPowerupBuy(): boolean {
+    if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具购买（Q2=A）
     const type = this._pendingBuy;
     this._pendingBuy = null;
     if (!type || this._machine.current !== 'playing') return false;
@@ -2182,6 +2192,7 @@ export class BeadsGame {
    * 供广告发奖 / 崩溃恢复 / 测试直调。顶档后再调 ⇒ `false`。
    */
   expandTray(): boolean {
+    if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意锁 12 槽（Q2=A 双保险 API 腿）
     if (!this._tray.expand()) return false;
     this._emit('tray:expanded', {});
     this._reportCommand('expandTray', {});
@@ -2198,6 +2209,7 @@ export class BeadsGame {
    * @returns 是否受理（顶档 / 已在飞广告 / 非 playing ⇒ false，按钮侧应已不可见）。
    */
   requestTrayExpand(): boolean {
+    if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意零广告扩槽（Q2=A）
     if (!this._tray.canExpand) return false;
     if (this._watchingAd) return false;
     const services = this._services;
@@ -2374,7 +2386,7 @@ export class BeadsGame {
     this._watchingAd = false;
     this._failHint = '';
     this._sprintSettle.close(); // 冲刺结算淡出由 `update()` 跑完（与其余面板同判例）
-    this._crashIO.clear(); // D-03（提案 §3）：重开本局 ⇒ 旧快照失效
+    if (this._mode !== 'zen') this._crashIO.clear(); // D-03：重开本局 ⇒ 旧快照失效；[WXG-T-1189] 禅意不清普通关残局
     if (this._mode === 'sprint') {
       this._setupSprintRun();
     } else {
@@ -2404,6 +2416,12 @@ export class BeadsGame {
    * 回菜单后 `play.update` 不跑 ⇒ 玩法冻结；下次 `goToLevel` 照常 `reset('playing')` 装配新局。
    */
   exitToMenu(): void {
+    // `[WXG-T-1189]` 禅意退出 ⇒ 先还原模式与主线游标（主菜单「开始游戏」/走马灯零漂移）。
+    if (this._mode === 'zen') {
+      this._mode = 'normal';
+      if (this._zenSavedLevelIndex !== null) this._levelIndex = this._zenSavedLevelIndex;
+      this._zenSavedLevelIndex = null;
+    }
     this._machine.reset('playing');
     this._abandoned = true;
   }
@@ -2498,6 +2516,7 @@ export class BeadsGame {
     // §3.14：整轮重玩 = 新局开局，扣 1 心；0 心 → 看广告加心再重试。
     if (!this._gateRunStart(() => this.restartRun())) return false;
     this._mode = 'normal';
+    this._zenSavedLevelIndex = null; // [WXG-T-1189] 整轮重玩 ⇒ 禅意游标缓存作废
     this._crashIO.clear(); // D-03：整轮重玩 ⇒ 旧快照失效
     this._finishPanel.close(); // 淡出由 `update()` 跑完（与结算面板同判例）
     this._levelIndex = 0; // P0-1：重玩本章 ⇒ 回第 1 关（`_setupLevel` 不移动游标）
@@ -2523,9 +2542,25 @@ export class BeadsGame {
   /** Level jump for level-select UI / harness / tests (normal mode). */
   goToLevel(index: number): void {
     this._mode = 'normal';
+    this._zenSavedLevelIndex = null; // [WXG-T-1189] 主线装配 ⇒ 禅意游标缓存作废
     const clamped = Math.max(0, Math.min(index, this._levels.length - 1));
     this._levelIndex = clamped;
     this._crashIO.clear(); // D-03：跳关 ⇒ 旧快照失效
+    this._setupLevel(clamped);
+    this._machine.reset('playing');
+  }
+
+  /**
+   * `[WXG-T-1189 · TODO-MT-03]` 以「禅意无倒计时」模式装配指定关（免体力、
+   * 零存档/星/豆/榜单/崩溃快照/回放/LV-04 校准样本污染）。进禅意前缓存主线游标，
+   * `exitToMenu()` 还原（spec §3.1）。⛔ 不清 `_crashIO`（普通关残局归普通关）。
+   */
+  startZenLevel(index: number): void {
+    const idx = Number.isFinite(index) ? Math.floor(index) : 0;
+    const clamped = Math.max(0, Math.min(idx, this._levels.length - 1));
+    if (this._mode !== 'zen') this._zenSavedLevelIndex = this._levelIndex;
+    this._mode = 'zen';
+    this._levelIndex = clamped;
     this._setupLevel(clamped);
     this._machine.reset('playing');
   }
@@ -2713,6 +2748,20 @@ export class BeadsGame {
           // `[WXG-T-1154 · P1-6]` 末珠同帧齐色 ⇒ 作废单色让位门：`combo_t3` 和弦与
           // medium 触觉不得泄漏到通关面板期（引爆通道让位给 G4 过关波浪）。
           game._fx.clearColorWavePending();
+          // `[WXG-T-1189 · TODO-MT-03]` 禅意过关独占分支（spec §3.1 Q2/Q3=A）：完整走
+          // 1400ms 烫熨演出 + 面板，但⛔ 发豆 / 写星 / 首通 / 品质分 / 解锁 / 写档 /
+          // 榜单 / 清崩溃快照 / `level:cleared`（LV-04 样本与 analytics 零污染）。
+          if (game._mode === 'zen') {
+            game._clearElapsed = Math.max(0, game.elapsedPlayingMs / 1000);
+            game._lastStars = 0;
+            game._clearCoins = null;
+            game._tray.deselectAll();
+            game._boardSelected = null;
+            game._clearStarsAnnounced = 0;
+            game._fx.startWave();
+            game._clearPanelPending = true;
+            return;
+          }
           const level = game._levels[game._levelIndex]!;
           const levelId = levelIdOf(level);
           const remaining = game._timer.remaining;
@@ -2920,11 +2969,12 @@ export class BeadsGame {
     this._unsubs.push(
       // [WXG-T-1166 · TODO-AV-03] 第四参 = 普通模式门：`combo:break(timeout)` 音效静默。
       // [WXG-T-1167 · TODO-AV-04] 第五参 = 实时材质门：物理接触双音按 `beadStyle` 调制。
+      // [WXG-T-1189] 门口径改 `!== 'sprint'` ⇒ 禅意局保留普通关 ASMR 五声音阶与材质触觉。
       ...attachAudioCues(
         bus,
         (clipId, opts) => this._sfx(clipId, opts),
         () => this._fx.groupLanding,
-        () => this._mode === 'normal',
+        () => this._mode !== 'sprint',
         () => this._settings.values.beadStyle,
       ),
     );
@@ -3143,7 +3193,8 @@ export class BeadsGame {
 
     // `[WXG-T-1081]` 首次有效操作前**不推进时钟**（用户令）。未起跑时连 `timer:tick` 都不发，
     // 避免 HUD 出现「秒数在跳但没动棋子」的错觉。
-    if (this._clockArmed) {
+    // `[WXG-T-1189]` 禅意局永不推进倒计时（零 `timer:tick` / `timer:urgent` / 超时失败）。
+    if (this._mode !== 'zen' && this._clockArmed) {
       const tick = this._timer.tick(dt);
       if (tick.displayTick !== null) this._emit('timer:tick', { remaining: tick.displayTick });
       if (tick.urgent !== null) this._emit('timer:urgent', { remaining: tick.urgent });
@@ -3603,6 +3654,7 @@ export class BeadsGame {
   /** 结算面板「▶ 去冲刺」（U1 三处入口之第二处）：直接开一局新冲刺。 */
   private _startSprintRun(): void {
     this._mode = 'sprint';
+    this._zenSavedLevelIndex = null; // [WXG-T-1189] 开冲刺 ⇒ 禅意游标缓存作废
     this._clearPanel.close();
     this._finishPanel.close(); // 两个面板都可能发起冲刺（结算页 / 通关画面，U1 三处之其二）
     this._crashIO.clear();
@@ -3616,7 +3668,7 @@ export class BeadsGame {
    * Sprint also drops the combo state (P1 frozen 2026-09-12).
    */
   private _resetLevelForArtifact(): void {
-    this._crashIO.clear(); // D-03：重玩本关 / 重新冲刺 ⇒ 旧快照失效
+    if (this._mode !== 'zen') this._crashIO.clear(); // D-03：重玩本关 ⇒ 旧快照失效；[WXG-T-1189] 禅意不清普通关残局
     if (this._mode === 'sprint') {
       this._setupSprintRun();
     } else {
@@ -4422,7 +4474,7 @@ export class BeadsGame {
     //（总线 `combo:break` 事件已在上方照常 emit，`place-combo.test.ts` 契约零改动）。
     if (
       type === 'combo:break' &&
-      this._mode === 'normal' &&
+      this._mode !== 'sprint' && // [WXG-T-1189] 禅意同普通：停顿断连静默（去震门）
       (payload as { reason?: string }).reason === 'timeout'
     ) {
       return;

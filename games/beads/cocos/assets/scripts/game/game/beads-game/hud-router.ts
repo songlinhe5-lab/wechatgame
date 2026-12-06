@@ -12,7 +12,7 @@
  */
 import { AUDIO_CLIP_UI_TAP } from '../../config/tuning';
 import type { PowerupType } from '../../config/tuning';
-import type { BeadsPhase } from '../state';
+import type { BeadsPhase, GameMode } from '../state';
 import type { BoardCameraController } from './board-camera-controller';
 import { hitExpandButton, hitGear, hitPowerupCard } from './hit-test';
 
@@ -24,6 +24,8 @@ export interface HudRouterHost {
   readonly board: BoardCameraController;
   /** HUD 带上移量（热区与渲染同源，见 `BeadsGame._hudDy`）。 */
   readonly hudDy: number;
+  /** `[WXG-T-1189]` 禅意局跳过道具卡与扩槽钮命中（Q2=A 双保险触摸腿）。 */
+  readonly mode: GameMode;
   readonly trayExpanded: boolean;
   /** 还能再升一档（12→24→48，§3.4 v1.83）；顶档为假 ⇒ 按钮不可见/不可点。 */
   readonly trayCanExpand: boolean;
@@ -70,6 +72,9 @@ export class HudRouter {
     }
 
     if (!playing) return 'pass';
+
+    // `[WXG-T-1189]` 禅意：道具卡与扩槽钮整段让位（放行给托盘/棋盘路由）。
+    if (h.mode === 'zen') return 'pass';
 
     // 3. 道具卡。（托管中 ⇒ 玩家接管：吞点击、不触发道具，bot §8-10）
     const card = hitPowerupCard(x, y);

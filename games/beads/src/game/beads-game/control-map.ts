@@ -28,6 +28,8 @@ import { hitExpandButton, hitGear, hitPowerupCard } from './hit-test.js';
 /** 结算面板选项：普通关 / 末关（末关主钮文案 = 「查看结果」）。 */
 const CLEAR_OPTS_NORMAL: ClearPanelOptions = Object.freeze({ lastLevel: false });
 const CLEAR_OPTS_LAST: ClearPanelOptions = Object.freeze({ lastLevel: true });
+/** `[WXG-T-1189]` 禅意完工态（热路径零分配 ⇒ 模块级冻结单例；回放钮随 showReplay 缺省隐藏）。 */
+const CLEAR_OPTS_ZEN: ClearPanelOptions = Object.freeze({ lastLevel: false, mode: 'zen' as const });
 
 /** 宿主接口：控件映射只读的状态面（由 `BeadsGame` 以 getter 接线，热路径零分配）。 */
 export interface ControlMapHost {
@@ -82,9 +84,12 @@ export class ControlMap {
       if (zc === 'track') return ''; // 拖拽控件，按下腿已在本函数上方分流
       if (zc) return zc; // 'reset' | 'fit'
       if (hitGear(x, y, this._host.hudDy)) return 'gear';
-      const card = hitPowerupCard(x, y);
-      if (card) return card; // 'solver' | 'solverPlus' | 'solverRandom'
-      if (hitExpandButton(x, y, this._host.trayCanExpand)) return 'expand';
+      // `[WXG-T-1189]` 禅意：道具卡 / 扩槽钮按下腿整段让位（与 `HudRouter.route` 同序同门）。
+      if (this._host.mode !== 'zen') {
+        const card = hitPowerupCard(x, y);
+        if (card) return card; // 'solver' | 'solverPlus' | 'solverRandom'
+        if (hitExpandButton(x, y, this._host.trayCanExpand)) return 'expand';
+      }
       return ''; // 路由 4 托盘 / 5 网格 = 落子与取回目标，非按钮
     }
     if (phase === 'paused') return this._host.panel.hitTest(x, y, this._host.mode) ?? '';
@@ -99,6 +104,7 @@ export class ControlMap {
 
   /** 面板几何/文案选项（末关把主钮文案切成「查看结果」）。 */
   clearPanelOptions(): ClearPanelOptions {
+    if (this._host.mode === 'zen') return CLEAR_OPTS_ZEN; // [WXG-T-1189] 禅意完工态
     return this._host.isArcFinalLevel || this._host.isLastLevel ? CLEAR_OPTS_LAST : CLEAR_OPTS_NORMAL;
   }
 

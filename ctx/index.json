@@ -131260,17 +131260,17 @@
     },
     {
       "path": "production/specs/beads-mt-03-zen-mode/checklist.md",
-      "tokens": 864,
-      "lines": 33,
-      "sha256": "79b6dc5aaa3bcc2f9bfc6555c9ad4db9a74494eccb4d274147c390ffc508725c",
+      "tokens": 1080,
+      "lines": 35,
+      "sha256": "391b538ef1318c385b78a6b9622a55f800fbf809fb00653200cae47b8d1e106f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-MT-03 禅意无倒计时重拼模式（Zen Mode）",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 844,
+          "endLine": 36,
+          "tokens": 1060,
           "summary": "关联：production/specs/beads-mt-03-zen-mode/spec.md ｜ tasks.md ",
           "keywords": [
             "Checklist",
@@ -131284,10 +131284,10 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 5,
-          "endLine": 9,
-          "tokens": 151,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带未授权改动）",
+          "startLine": 6,
+          "endLine": 11,
+          "tokens": 242,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带未授权改动）",
           "keywords": [
             "§4",
             "spec",
@@ -131297,26 +131297,26 @@
         {
           "anchor": "§2 工程红线（L1–L6 与微信小游戏性能）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 15,
-          "tokens": 158,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 174,
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta（零新增 src/ 文件 ⇒ 零新增",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "src",
             "工程红线",
-            "与微信小游戏",
-            "性能"
+            "与微信小游戏"
           ]
         },
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 16,
-          "endLine": 24,
-          "tokens": 250,
-          "summary": "[ ] games/beads/tests/zen-mode.test.ts 覆盖 spec.md §6 Scenari",
+          "startLine": 18,
+          "endLine": 26,
+          "tokens": 302,
+          "summary": "[x] games/beads/tests/zen-mode.test.ts 覆盖 spec.md §6 Scenari",
           "keywords": [
             "§6",
             "games",
@@ -131329,10 +131329,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 25,
-          "endLine": 28,
-          "tokens": 75,
-          "summary": "[ ] 已执行 pnpm run framework:sync 同步全部 16 份 games/beads/cocos/",
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 95,
+          "summary": "[x] 已执行 pnpm run framework:sync 同步全部 16 份 games/beads/cocos/",
           "keywords": [
             "pnpm",
             "run",
@@ -131345,8 +131345,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 34,
+          "startLine": 31,
+          "endLine": 36,
           "tokens": 120,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -131683,7 +131683,7 @@
       "path": "production/specs/beads-mt-03-zen-mode/tasks.md",
       "tokens": 2664,
       "lines": 89,
-      "sha256": "054b4dbb7244bcc3cfe0452c36c26106deba23d58610cdfacdb08fe681d0eacd",
+      "sha256": "e23fb43af0bdac9cea222a0ddafe08137906cfa6171741ab6c926afd89b0180f",
       "tier": "normal",
       "sections": [
         {
@@ -131724,7 +131724,7 @@
           "startLine": 15,
           "endLine": 80,
           "tokens": 2221,
-          "summary": "[ ] Task 1: 内核一等 zen 模式与全链路隔离",
+          "summary": "[x] Task 1: 内核一等 zen 模式与全链路隔离",
           "keywords": [
             "Tasks",
             "Task",

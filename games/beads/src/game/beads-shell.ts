@@ -448,6 +448,8 @@ export class BeadsShell implements Game {
     };
     /** [WXG-T-1186] 展厅本地展示态与预分配缓冲（绝不写回游戏设置）。 */
     private _galleryArc = 0;
+    /** `[WXG-T-1189 · TODO-MT-03]` 由展厅纪念卡进入的禅意局 ⇒ 退出时无缝回展厅（保留章节下标）。 */
+    private _zenReturnToGallery = false;
     private _galleryPreviewStyle = FACET4_STYLE_ID;
     private readonly _gallerySlots = new Array<number>(9).fill(-1);
     private readonly _galleryLevels = new Array<BeadsLevelRaw | undefined>(9).fill(undefined);
@@ -512,7 +514,11 @@ export class BeadsShell implements Game {
             ...(options.play ?? {}),
             clock: this._clock,
             // EP15-S3：公开命令成功后入录（录制器自驱相位起止，见 `_replay.tick`）。
-            onCommandApplied: (type, args, elapsedMs) => this._replay.record(elapsedMs, type, args),
+            // [WXG-T-1189] 禅意局命令零入录（不覆盖普通关 lastRecording，spec §3.1）。
+            onCommandApplied: (type, args, elapsedMs) => {
+                if (this.play.mode === 'zen') return;
+                this._replay.record(elapsedMs, type, args);
+            },
             // EP15-S4：结算面板「回放」钮 —— 显隐与点击都归壳（游戏侧零录像真源）。
             isReplayAvailable: () => {
                 const rec = this._replay.lastRecording;
@@ -1134,6 +1140,9 @@ export class BeadsShell implements Game {
 
     /** 暂停次钮「回主菜单」：切菜单、清 overlay（本局弃置 + 收面板链——`play.exitToMenu()`，`[WXG-T-452]`）。 */
     showMenu(): void {
+        // `[WXG-T-1189]` 必须在 `exitToMenu()`（还原 mode/游标）**之前**读禅意回展厅标志。
+        const returnToGallery = this._zenReturnToGallery && this.play.mode === 'zen';
+        this._zenReturnToGallery = false;
         this.play.exitToMenu();
         this._replay.discard(); // EP15-S3：弃局 ⇒ 在录录像作废（已完成的「上一局」保留）
         this._phase.resetTo('menu');
@@ -1141,6 +1150,11 @@ export class BeadsShell implements Game {
         // `[WXG-T-1039 → T-1043 甲]` 回主菜单重走起点定位腿（与 init 同源）：
         // 门票未达 ⇒ 停上一章推关页看预告知；门票已达成 ⇒ 落下一章页；同页 seek = 无感。
         this._menu.seek(this._startArcPage());
+        // `[WXG-T-1189 · TODO-MT-03]` 展厅禅意局完工/暂停「回展厅」⇒ 无缝回展厅并保留章节下标。
+        if (returnToGallery) {
+            this._openGallery(true);
+            return;
+        }
         this._emitOverlay(true);
     }
 
@@ -1168,6 +1182,7 @@ export class BeadsShell implements Game {
             return false;
         }
         if (acrossArc) this.play.unlockAcrossArc(index);
+        this._zenReturnToGallery = false; // [WXG-T-1189] 普通进关 ⇒ 禅意回展厅标志复位
         this._phase.resetTo('play');
         this._cancelPageFx();
         this._emitOverlay(false);
@@ -1271,6 +1286,9 @@ export class BeadsShell implements Game {
             // [WXG-T-1187] 纪念卡「分享海报」：动态海报导出 + 分享派发（零玩法副作用）。
             case 'gallery-share-poster':
                 return this._shareGalleryPoster();
+            // [WXG-T-1189 · TODO-MT-03] 纪念卡「禅意重拼」：已通关画作免体力进 zen 模式（Q1/Q2=A）。
+            case 'gallery-start-zen':
+                return this._startGalleryZen();
             case 'close-gallery-card':
             case 'dismiss-gallery-card':
                 this._closeGalleryCard();
@@ -1449,11 +1467,14 @@ export class BeadsShell implements Game {
     }
 
     /** [WXG-T-1186] 打开展厅：落当前走马灯大关与当前全局材质（仅局部预览）。 */
-    private _openGallery(): void {
+    /** `[WXG-T-1189]` `preserveArc = true` = 禅意回展厅腿：保留当前 `_galleryArc`，不回落走马灯页位。 */
+    private _openGallery(preserveArc = false): void {
         // T-Fix-04 ③：与 open-signin / open-settings / open-skins 一致，先进清选关页淡出残余
         // `pageFade`（否则选关页淡出中途点展厅会泄漏转场态）。
         this._cancelPageFx();
-        this._galleryArc = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._menu.offset));
+        if (!preserveArc) {
+            this._galleryArc = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._menu.offset));
+        }
         this._galleryPreviewStyle = this.play.beadStyle;
         this._syncGalleryOwnership();
         this._viewData.galleryLockedHint = '';
@@ -1588,6 +1609,26 @@ export class BeadsShell implements Game {
     private _closeGallery(): void {
         this._phase.close();
         this._emitOverlay(false);
+    }
+
+    /**
+     * `[WXG-T-1189 · TODO-MT-03]` 纪念卡「禅意重拼」入口（Q1=A 单入口、Q2=A 免体力）：
+     * 只认**已通关**画作（`starsByLevelRaw > 0`），0 心亦放行（⛔ 不检查/不扣体力、不拉广告）；
+     * 置回展厅标志 → 切 `play` → `startZenLevel(index)`。校验不过 ⇒ `false` 零切屏。
+     */
+    private _startGalleryZen(): boolean {
+        const index = this._viewData.galleryCardLevelIndex;
+        const level = this._wallBaseLevels[index];
+        if (!level) return false;
+        if ((this.play.starsByLevelRaw[index] ?? 0) <= 0) return false;
+        this._zenReturnToGallery = true;
+        this._viewData.galleryLockedHint = '';
+        this._viewData.galleryShareHint = '';
+        this._cancelPageFx(); // 同 `_openGallery` T-Fix-04 ③ 口径：清转场残余 `pageFade`
+        this._phase.resetTo('play');
+        this._emitOverlay(false);
+        this.play.startZenLevel(index);
+        return true;
     }
 
     /**

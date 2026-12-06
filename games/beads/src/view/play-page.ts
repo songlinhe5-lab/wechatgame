@@ -247,7 +247,8 @@ export function drawPlayPage(
     // [WXG-T-1149] 飞入托盘槽：盘/托之上、HUD 之下；空池直接早退 ⇒ 静态封箱零增量。
     drawFlights(builder, snap, inks, true);
     if (!hudOff) {
-        if ((dbg & DBG_HIDE_CARDS) === 0) drawPowerupBand(builder, snap, palette);
+        // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
+        if ((dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
         drawComboVfx(builder, snap, palette);
         if ((dbg & DBG_HIDE_TOPBAR) === 0) {
@@ -541,28 +542,39 @@ function drawHud(
         radius: TIMER_CAPSULE.radius,
     });
 
-    // GAP-10 倒计时告急三通道（§3.8「图标+颜色+脉冲」）：色由 accent_blue→danger，
-    // 补 α 脉冲；F7① 后时钟图标住胶囊内（环/针 accent_blue 3px，Ø36）。
-    const a = snap.urgent ? dangerAlpha(snap.pulseClock, snap.reduceMotion) : 1;
-    // `[WXG-T-1179]` 前半哑色：剩余 > total×TIMER_CALM_FRAC ⇒ 数字 `textDim`，后半恢复 `text`；
-    // timeTotal=0 guard 短路（⛔ NaN 比较）；告急档优先级不变，图标/脉冲/几何逐字不动。
-    const calm = snap.timeTotal > 0 && snap.remaining > snap.timeTotal * TIMER_CALM_FRAC;
-    const timerColor = snap.urgent ? palette.danger : (calm ? palette.textDim : palette.text);
-    const iconColor = snap.urgent ? palette.danger : palette.hintBlue;
-    const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 48;
-    const iconStroke = withAlpha(iconColor, a);
-    const iconR = CLOCK_ICON_DIA / 2;
-    builder.circle(icx, midY, iconR, { stroke: iconStroke, lineWidth: 3 });
-    builder.line(icx, midY, icx, midY + iconR * 0.55, iconStroke, 3); // 分针
-    builder.line(icx, midY, icx + iconR * 0.45, midY, iconStroke, 3); // 时针
+    // `[WXG-T-1189 · TODO-MT-03]` 禅意顶栏（Q3=A）：纸胶囊几何与投影保留，去时钟图标、
+    // 去倒计时数字、零告急闪烁，居中柔和绘「禅意模式」；普通/冲刺命令流逐字节不变。
+    if (snap.mode === 'zen') {
+        builder.text(DESIGN_W / 2, midY, '禅意模式', {
+            fill: palette.textDim,
+            font: UI_FONT.hud,
+            align: 'center',
+            baseline: 'middle',
+        });
+    } else {
+        // GAP-10 倒计时告急三通道（§3.8「图标+颜色+脉冲」）：色由 accent_blue→danger，
+        // 补 α 脉冲；F7① 后时钟图标住胶囊内（环/针 accent_blue 3px，Ø36）。
+        const a = snap.urgent ? dangerAlpha(snap.pulseClock, snap.reduceMotion) : 1;
+        // `[WXG-T-1179]` 前半哑色：剩余 > total×TIMER_CALM_FRAC ⇒ 数字 `textDim`，后半恢复 `text`；
+        // timeTotal=0 guard 短路（⛔ NaN 比较）；告急档优先级不变，图标/脉冲/几何逐字不动。
+        const calm = snap.timeTotal > 0 && snap.remaining > snap.timeTotal * TIMER_CALM_FRAC;
+        const timerColor = snap.urgent ? palette.danger : (calm ? palette.textDim : palette.text);
+        const iconColor = snap.urgent ? palette.danger : palette.hintBlue;
+        const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 48;
+        const iconStroke = withAlpha(iconColor, a);
+        const iconR = CLOCK_ICON_DIA / 2;
+        builder.circle(icx, midY, iconR, { stroke: iconStroke, lineWidth: 3 });
+        builder.line(icx, midY, icx, midY + iconR * 0.55, iconStroke, 3); // 分针
+        builder.line(icx, midY, icx + iconR * 0.45, midY, iconStroke, 3); // 时针
 
-    builder.text(DESIGN_W / 2 + 14, midY, formatTime(snap.remaining), {
-        fill: timerColor,
-        font: UI_FONT.timer,
-        align: 'center',
-        baseline: 'middle',
-        alpha: a,
-    });
+        builder.text(DESIGN_W / 2 + 14, midY, formatTime(snap.remaining), {
+            fill: timerColor,
+            font: UI_FONT.timer,
+            align: 'center',
+            baseline: 'middle',
+            alpha: a,
+        });
+    }
 
     // F7② 设置齿轮（左）：accent_purple 8 齿 Ø48（hub r13 + 齿线 r13→r21 w6 +
     // 中心孔 r5 填 panel_surface）；v1.2「circle+中心点」作废。热区 88×88 归 game（S2）。
@@ -571,12 +583,15 @@ function drawHud(
     // EP14-S2 · R8 主界面总星数（`star-collect-rule.md` R6/R8）：数值由快照派生（Σ 历史最高），
     // 视图 ⛔ 不自算；零热区（只读显示位）。落位 = 顶栏左半（齿轮 88² 热区之右、计时胶囊之左）；
     // 分母形态（`★n/27` 类）归 `[待 UX 批]` = EP14-S4 / §6-T1，本批按 Story 口径只上最小臂。
-    builder.text(120, midY, `★${snap.starsTotal}`, {
-        fill: palette.text,
-        font: bodyFont(snap.largeText, 'hudSmall'),
-        align: 'left',
-        baseline: 'middle',
-    });
+    // [WXG-T-1189] 禅意局隐藏主线总星（Q3=A：零评价压力）。
+    if (snap.mode !== 'zen') {
+        builder.text(120, midY, `★${snap.starsTotal}`, {
+            fill: palette.text,
+            font: bodyFont(snap.largeText, 'hudSmall'),
+            align: 'left',
+            baseline: 'middle',
+        });
+    }
 
     // Mode / stage label（F7⑤：最小字号 28px）。[EP12-S3 · screens.md S1] normal 模式
     // 「LV n/N」上 **纸 chip 96×48**（radius_chip 12，panel + 1px panelBorder，无投影，字居中）；

@@ -47,6 +47,7 @@ import {
   DESIGN_W,
   dialogShiftY,
 } from '../config/tuning';
+import type { GameMode } from '../game/state';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
 
@@ -90,10 +91,15 @@ export interface ClearPanelOptions {
   readonly lastLevel: boolean;
   /** 有可播的「上一局」录像（`ux/bot-replay §3.1`）；false ⇒ 回放钮不画、不可点。 */
   readonly showReplay?: boolean;
+  /** `[WXG-T-1189]` 禅意完工态（`'zen'` ⇒ 三钮文案切「再拼一次 / 分享 / 回展厅」）。 */
+  readonly mode?: GameMode;
 }
 
 /** 标题（`[WXG-T-509]` 精简：去 emoji、去缎带）。 */
 export const CLEAR_PANEL_TITLE = '过关';
+
+/** `[WXG-T-1189 · TODO-MT-03]` 禅意完工面板标题（Q3=A：无星、无豆、无差距提示）。 */
+export const ZEN_CLEAR_PANEL_TITLE = '禅意完工';
 
 /**
  * 回放入口小钮（**临时功能触发入口**，一期测试用）：独立 160×96，绝对坐标。
@@ -170,8 +176,14 @@ function build(): ClearPanelLayout {
   return { panel, buttons, titleY, starsY, timeY, rewardY, hintY, content, starX };
 }
 
-/** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项）。 */
-export function clearPanelLabel(id: ClearPanelAction, lastLevel: boolean): string {
+/** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项；`[WXG-T-1189]` 禅意走完工三钮文案表）。 */
+export function clearPanelLabel(id: ClearPanelAction, lastLevel: boolean, mode: GameMode = 'normal'): string {
+  if (mode === 'zen') {
+    if (id === 'next') return '再拼一次';
+    if (id === 'retry') return '分享';
+    if (id === 'menu') return '回展厅';
+    return '回放';
+  }
   if (id === 'menu') return '回主界面';
   if (id === 'retry') return '重玩';
   if (id === 'replay') return '回放';

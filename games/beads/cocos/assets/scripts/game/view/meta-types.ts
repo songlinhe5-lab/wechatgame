@@ -346,6 +346,8 @@ export type MetaAction =
     | 'gallery-select-style'
     // [WXG-T-1187] 纪念卡「分享海报」确认钮（动态海报导出 + 微信分享，壳层消费）。
     | 'gallery-share-poster'
+    // [WXG-T-1189 · TODO-MT-03] 纪念卡「禅意重拼」钮（已通关画作免体力进 zen 模式，壳层消费）。
+    | 'gallery-start-zen'
     | 'close-gallery-card'
     | 'dismiss-gallery-card'
     | 'open-signin'

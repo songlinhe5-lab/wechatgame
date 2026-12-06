@@ -107,6 +107,14 @@ export class PanelRouter {
         const action: ClearPanelAction | null = h.clearPanel.hitTest(x, y, h.clearPanelOptions());
         if (!action) return false;
         h.sfx(AUDIO_CLIP_UI_TAP);
+        // `[WXG-T-1189 · TODO-MT-03]` 禅意完工三钮（Q3=A）：再拼一次 = 免体力 retryLevel、
+        // 分享 = 复走 MT-02 动态海报管线、回展厅 = openMenu（壳层无缝回展厅）；replay 不可达。
+        if (h.mode === 'zen') {
+          if (action === 'next') h.retryLevel();
+          else if (action === 'retry') h.share();
+          else if (action === 'menu') h.openMenu();
+          return true;
+        }
         if (action === 'next') h.advanceAfterClear();
         else if (action === 'retry') h.retryLevel();
         else if (action === 'replay') h.openReplay();

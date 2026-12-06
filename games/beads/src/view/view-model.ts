@@ -39,6 +39,7 @@ import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { CONFETTI_COLORS, STAR_GOLD, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import {
   CLEAR_PANEL_TITLE,
+  ZEN_CLEAR_PANEL_TITLE,
   clearPanelLabel,
   clearPanelLayout,
 } from '../systems/clear-panel.js';
@@ -84,9 +85,10 @@ function panelLabel(button: PanelButton, snap: BeadsSnapshot): string {
     case 'resume':
       return '继续';
     case 'restart':
-      return snap.mode === 'sprint' ? '重新冲刺' : '重玩本关';
+      // [WXG-T-1189] 禅意暂停面板文案适配（Q3=A）。
+      return snap.mode === 'zen' ? '重新开始' : snap.mode === 'sprint' ? '重新冲刺' : '重玩本关';
     case 'go-menu':
-      return '回主菜单';
+      return snap.mode === 'zen' ? '回展厅' : '回主菜单';
     case 'toggle-assist':
       // `[WXG-T-1170]` 用户裁定「照稿面文案，行为不动」：主行 = 稿「托管」，开/关读数退役
       //（副行「看广告启动 · 每日3次 · 保证1星」为静态稿文案；点击仍走 toggle-assist）。
@@ -543,7 +545,8 @@ function drawClearPanel(
   builder.blit(MENU_TEXTURES.clearPanelBoard, plate.xMin, plate.yMin, pw, ph);
 
   // 标题：新版木牌已带凹槽；64 粗体 + 深棕投影（Figma drop 9/7 blur 3；内阴影不另绘）。
-  builder.text(DESIGN_W / 2, layout.titleY, CLEAR_PANEL_TITLE, {
+  // [WXG-T-1189] 禅意完工态标题（Q3=A）；普通/冲刺逐字不变。
+  builder.text(DESIGN_W / 2, layout.titleY, snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE, {
     fill: palette.clearTitleInk,
     font: UI_FONT.detailTitle,
     align: 'center',
@@ -590,7 +593,24 @@ function drawClearPanel(
 
   // 用时 / 豆 / 差距提示（`[WXG-T-949]`：Figma 38 / 56 字号；提示放双钮下方）。
   const critLevel = snap.finishLevels[snap.levelIndex];
-  if (critLevel) {
+  // `[WXG-T-1189 · TODO-MT-03]` 禅意完工态（Q3=A）：星循环与 `+N 豆` 随 `clearStarsShown=0`、
+  // `clearCoins=0` 天然退场；此处只把「用时/差距提示」换成作品名 + 无压完工副文。
+  if (snap.mode === 'zen') {
+    builder.text(DESIGN_W / 2, layout.starsY, critLevel ? critLevel.name : snap.levelName, {
+      fill: palette.clearTextInk,
+      font: UI_FONT.clearTime,
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: 2, offsetY: -3, blur: 2 },
+    });
+    builder.text(DESIGN_W / 2, layout.timeY, '无压烫熨完工', {
+      fill: palette.clearTextInk,
+      font: bodyFont(snap.largeText, 'sub'),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: 1, offsetY: -2, blur: 1 },
+    });
+  } else if (critLevel) {
     // `[WXG-T-945]` 用时只读 `clearElapsed`（本局时钟 + 续时加时 − 剩余）；⛔ 不用 1★ 时钟减剩余。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
     const elapsed = Math.floor(elapsedRaw);
@@ -637,7 +657,7 @@ function drawClearPanel(
     if (button.id === 'replay' && !snap.clearReplayAvailable) continue;
     const bw = button.rect.xMax - button.rect.xMin;
     const bh = button.rect.yMax - button.rect.yMin;
-    const label = clearPanelLabel(button.id, snap.clearLastLevel);
+    const label = clearPanelLabel(button.id, snap.clearLastLevel, snap.mode);
     const pressed = snap.pressedButton === button.id;
     const by = button.rect.yMin + pressDy(snap, button.id);
     if (button.id === 'next') {

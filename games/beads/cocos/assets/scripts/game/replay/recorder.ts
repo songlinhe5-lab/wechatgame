@@ -147,6 +147,8 @@ export class ReplayRecorder {
 
   /** 相位巡检（由壳层每帧在 `play.update` 之后调用）。 */
   tick(game: BeadsGame): void {
+    // [WXG-T-1189] 禅意局不入录、不覆盖玩家上一局普通关 `lastRecording`。
+    if (game.mode === 'zen') return;
     const phase = game.phase;
     if (this._rec) {
       this._syncRevive(game);

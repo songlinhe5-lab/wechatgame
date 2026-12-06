@@ -146,20 +146,28 @@ function posterModel(over: Partial<PosterCardModel> = {}): PosterCardModel {
   };
 }
 
-describe('WXG-T-1187 Scenario 1 · 纪念卡双钮几何与命中同源', () => {
-  it('cardBack / cardShare 对称落位，总览页仍单钮', () => {
+describe('WXG-T-1187 Scenario 1 · 纪念卡钮组几何与命中同源', () => {
+  // [WXG-T-1189 · TODO-MT-03] 双钮扩为对称三钮（返回 / 禅意重拼 / 分享海报），几何断言同步。
+  it('cardBack / cardZen / cardShare 对称落位，总览页无禅意钮', () => {
     const card = metaLayout('gallery-card').buttons;
-    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 232)!;
+    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 156)!;
+    const zen = card.find((b) => b.id === 'gallery-start-zen')!;
     const share = card.find((b) => b.id === 'gallery-share-poster')!;
     expect(back.box.x).toBe(132);
     expect(back.box.h).toBe(88);
-    expect(share.box.x).toBe(396);
-    expect(share.box.w).toBe(232);
+    expect(zen.box.x).toBe(302);
+    expect(zen.box.w).toBe(156);
+    expect(zen.box.h).toBe(88);
+    expect(share.box.x).toBe(472);
+    expect(share.box.w).toBe(156);
     expect(share.box.h).toBe(88);
-    // 双钮间距 32、零重叠、均 ≥ TOUCH_MIN(88)。
-    expect(share.box.x - (back.box.x + back.box.w)).toBe(32);
+    // 三钮间距 14、零重叠、与 cardInfo x∈[132,628] 齐边、均 ≥ TOUCH_MIN(88)。
+    expect(zen.box.x - (back.box.x + back.box.w)).toBe(14);
+    expect(share.box.x - (zen.box.x + zen.box.w)).toBe(14);
+    expect(share.box.x + share.box.w).toBe(628);
     const gallery = metaLayout('gallery').buttons;
     expect(gallery.some((b) => b.id === 'gallery-share-poster')).toBe(false);
+    expect(gallery.some((b) => b.id === 'gallery-start-zen')).toBe(false);
     const overviewBack = gallery.find((b) => b.id === 'close-gallery' && b.box.w === 280)!;
     expect(overviewBack.box.x).toBe(240);
   });

@@ -179,10 +179,14 @@ export function drawGalleryCardPage(
       fill: palette.text, font: UI_FONT.cell, align: 'center', baseline: 'middle',
     });
   }
-  // [WXG-T-1187] 纪念卡底部对称双钮（几何同源 GALLERY_GEO.cardBack / cardShare）。
+  // [WXG-T-1187] 纪念卡底部对称钮组（几何同源 GALLERY_GEO）。
+  // [WXG-T-1189 · TODO-MT-03] 三钮：返回 / 禅意重拼 / 分享海报（Q1=A 单入口）。
   const back = GALLERY_GEO.cardBack;
   drawWoodActionButton(builder, back.x, DESIGN_H - back.yDown - back.h + shift, back.w, back.h,
     '返回', UI_FONT.panelButton, 'cancel', false, isPressed(data, 'close-gallery-card'), data.reduceMotion);
+  const zen = GALLERY_GEO.cardZen;
+  drawWoodActionButton(builder, zen.x, DESIGN_H - zen.yDown - zen.h + shift, zen.w, zen.h,
+    '禅意重拼', UI_FONT.panelButton, 'confirm', false, isPressed(data, 'gallery-start-zen'), data.reduceMotion);
   const share = GALLERY_GEO.cardShare;
   drawWoodActionButton(builder, share.x, DESIGN_H - share.yDown - share.h + shift, share.w, share.h,
     '分享海报', UI_FONT.panelButton, 'confirm', false, isPressed(data, 'gallery-share-poster'), data.reduceMotion);

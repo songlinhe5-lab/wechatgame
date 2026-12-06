@@ -214,7 +214,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.phaseElapsed = src.machine.elapsed;
     s.mode = src.mode;
     s.assist = src.assist;
-    s.clearReplayAvailable = src.replayAvailable;
+    // [WXG-T-1189] 禅意局零回放入口（不覆盖普通关 lastRecording 的展示位）。
+    s.clearReplayAvailable = src.mode === 'zen' ? false : src.replayAvailable;
     s.levelIndex = src.levelIndex;
     const currentLevel = src.levels[src.levelIndex];
     s.levelId = src.mode === 'sprint' ? 'sprint' : currentLevel ? levelIdOf(currentLevel) : '';
@@ -224,9 +225,10 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
             : (currentLevel?.name ?? '');
     s.levelCount = src.levels.length;
 
-    s.remaining = Math.max(0, Math.ceil(src.timer.remaining - 1e-9));
-    s.timeTotal = src.timer.total;
-    s.urgent = src.timer.remaining <= TIMER_URGENT_T && src.timer.remaining > 0;
+    // [WXG-T-1189] 禅意无倒计时：恒 0 / 不告急（HUD 胶囊只画「禅意模式」）。
+    s.remaining = src.mode === 'zen' ? 0 : Math.max(0, Math.ceil(src.timer.remaining - 1e-9));
+    s.timeTotal = src.mode === 'zen' ? 0 : src.timer.total;
+    s.urgent = src.mode === 'zen' ? false : (src.timer.remaining <= TIMER_URGENT_T && src.timer.remaining > 0);
 
     // Grid cells (rebuild the flat buffer only when dimensions change).
     const cellsNeeded = src.grid.rows * src.grid.cols;
@@ -308,7 +310,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         if (slot.state !== 'free' && slot.colorIdx > 0) trayColorMask |= 1 << slot.colorIdx;
     }
     s.trayExpanded = src.tray.expanded;
-    s.trayCanExpand = src.tray.canExpand;
+    // [WXG-T-1189] 禅意锁 12 槽 ⇒ 扩槽钮不画不可点。
+    s.trayCanExpand = src.mode === 'zen' ? false : src.tray.canExpand;
     s.traySelected = src.tray.selectedSlot;
     // v2.0 统一选择锚 · board 侧（E2）：E6 据此画错位珠高亮；-1 = 无。
     // 与 traySelected 三值互斥（input-control §2.1），至多一侧 ≥ 0。

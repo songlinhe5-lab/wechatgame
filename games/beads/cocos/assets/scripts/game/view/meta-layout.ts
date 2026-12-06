@@ -397,9 +397,12 @@ function galleryCardLayout(): MetaLayout {
                 DESIGN_H - g.cardStyles.yDown - g.cardStyles.h + shift,
                 g.cardStyles.w, g.cardStyles.h) });
     }
-    // [WXG-T-1187] 底部对称双钮：左「返回」右「分享海报」（几何单源 GALLERY_GEO，热区与绘制同源）。
+    // [WXG-T-1187] 底部对称钮组（几何单源 GALLERY_GEO，热区与绘制同源）。
+    // [WXG-T-1189 · TODO-MT-03] 双钮扩为三钮：返回 / 禅意重拼 / 分享海报。
     buttons.push({ id: 'close-gallery-card', box: box(g.cardBack.x,
         DESIGN_H - g.cardBack.yDown - g.cardBack.h + shift, g.cardBack.w, g.cardBack.h) });
+    buttons.push({ id: 'gallery-start-zen', box: box(g.cardZen.x,
+        DESIGN_H - g.cardZen.yDown - g.cardZen.h + shift, g.cardZen.w, g.cardZen.h) });
     buttons.push({ id: 'gallery-share-poster', box: box(g.cardShare.x,
         DESIGN_H - g.cardShare.yDown - g.cardShare.h + shift, g.cardShare.w, g.cardShare.h) });
     const close = g.close;
