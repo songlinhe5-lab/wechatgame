@@ -15270,6 +15270,20 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **盲审**：✅ **PASS（2026-12-06，Qoder，range `c48715f8..10dc491d`）**：定向 72/72（12+13+25+22）、verify 26 PASS / 0 SKIP / 0 FAIL、复取器 1836 与夹具 s3 节点盲审端独立规范化深比较全 SAME、变异自证亲跑 3 红 1 绿归因闭合；仅 P2-1（pool 用例数 34→22 纸面值）由盲审端小批订正，见交接包 checklist §8。
 
+## WXG-T-1183
+
+**名称**：告急通道混音修复批（心跳真机可感知 + 让位线设备轴重定）
+
+**状态**：🔄 规划就绪（2026-12-06，Trae·规划轨）；**Q1/Q2 待用户拍板**（spec §3），拍板前执行端 ⛔ 动工。
+
+**背景与取证（规划端现读）**：
+- WXG-T-1179 真机扫码复验发现「告急段 1Hz 心跳在手机上听不见」；harness/单测全绿零报警（A05 判据无频谱/辐射维度）⇒ 教训入账 **K-250**（小喇叭辐射下限 ~180–250Hz，「BGM 禁用 <170Hz 让位给心跳」让了空位）/ **K-251**（harness 绿 ≠ 真机可感知，感知关键音频验收必含真机听检人工门）/ **K-252**（npx 半截安装面修完须重启常驻进程，`_pathCache` 负解析缓存），`kb:sync --task=WXG-T-1179` 新增 3 / 修改 0 / 激活 0 / 归档 0，`kb:audit` 无相似命中。
+- 代码事实：心跳配方 `gen-sfx.mjs::sfx_urgent_beat` = lub 98→62Hz + dub 82→80Hz（partials [1,2.1]，二次分音 ≈172–206Hz）+ lowpass 380 ⇒ 主能量低于辐射下限；派发链 `effects-dispatch.ts` L196-200（`timer:urgent` 边沿 + `timer:tick` 每拍，周期 = `TIMER_TICK`，限流 0.9s）本批零改动；同根因先例 = `bgm-main-composition.md` r12 pad 八度上移（L330-351）。
+
+**设计点（待拍板）**：Q1 = A 双层心跳（低频 lub-dub 保留降增益 + 新增 ≥250Hz 敲击层，推荐）/ B 基频上移 / C 只文档+视觉；Q2 = A 维持 170Hz + 设备轴注（推荐）/ B 抬 250Hz。
+
+**产出**：`production/specs/beads-urgent-channel-mix/{spec,tasks,checklist}.md`（Base `752c6bfb`；白名单 = 配方 + audioAssets（含镜像）+ 音频文档三件 + 台账；派发链与 §3.12 冻结常量 ⛔ 触；A4 真机听检 = 人工门）。
+
 ## WXG-T-1182
 
 **名称**：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）

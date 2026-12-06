@@ -356,4 +356,7 @@
 | K-247 | 工具链上下文 | toolchain-context | 知识条目把标题写在粗体闭合之后 ⇒ INDEX 活跃表标题列静默变「—」，而 kb:check / ctx:check / verify 全绿不报 | WXG-T-1145 | 2026-12-05 | 0 | active |
 | K-248 | 流程对账 | process-audit | 回溯盲审「金样本重抓批」时，比较基线必须取「批首提交的父提交里那份夹具」，⛔ 拿锚点 commit 自带 blob 当在册态 —— 否则把批前另一批的重抓读成本批的未登记漂移 | WXG-T-1145 | 2026-12-05 | 0 | active |
 | K-249 | 动效运行时 | motion-runtime | 固定槽位动效池的「完成后的装饰性占用段」会把占用窗撑到远大于可视窗；池满兜底必须优先回收已触底槽，⛔ 不得一律「立即落位/跳过动画」 | WXG-T-1149 | 2026-12-05 | 0 | active |
+| K-250 | 判据实测取证 | criteria-measure-evidence | 真机小喇叭辐射下限 ~180–250Hz ⇒「音乐让位 ≥170Hz 给心跳」让了个空位 | WXG-T-1179 | 2026-12-06 | 0 | active |
+| K-251 | 判据实测取证 | criteria-measure-evidence | harness 绿灯 ≠ 真机可感知——本批唯一发现全靠扫码 | WXG-T-1179 | 2026-12-06 | 0 | active |
+| K-252 | 工具链 | toolchain | npx 半截安装面修完必须重启常驻进程——`_pathCache` 缓存负解析结果 | WXG-T-1179 | 2026-12-06 | 0 | active |
 <!-- kb:active:end -->
