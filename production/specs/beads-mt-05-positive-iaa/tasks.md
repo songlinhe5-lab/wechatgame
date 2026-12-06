@@ -84,8 +84,8 @@
       - 在 `onAfterClearAdvance` 与 `showMenu()`（仅离开前 `play.mode === 'normal' && play.phase === 'level-clear'`）调用非阻塞 `_maybeTriggerNaturalBreakInterstitial(trigger)`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/zen-mode.test.ts`
 
-- [ ] Task 5: 专项单测、§12 视觉登记 + 干净锚 `clear` 金样官采、镜像同步与全量门禁
-  - [ ] SubTask 5.1: 新增 `positive-iaa.test.ts` 覆盖 Spec §6 Scenarios 1–5 并按需同步存量测试
+- [x] Task 5: 专项单测、§12 视觉登记 + 干净锚 `clear` 金样官采、镜像同步与全量门禁
+  - [x] SubTask 5.1: 新增 `positive-iaa.test.ts` 覆盖 Spec §6 Scenarios 1–5 并按需同步存量测试
     - **目标文件**：`games/beads/tests/positive-iaa.test.ts`（新增），按需最小同步 `clear-panel.test.ts` / `meta-state.test.ts` / `cloud-sync.test.ts` / `snapshot-shards.test.ts`
     - **具体改法**：完整落地 Scenarios 1–5（遵循 K-089 反假绿 + K-245 每检查点独立取快照）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/positive-iaa.test.ts tests/clear-panel.test.ts tests/meta-state.test.ts tests/cloud-sync.test.ts tests/snapshot-shards.test.ts tests/beads-shell.test.ts tests/zen-mode.test.ts`

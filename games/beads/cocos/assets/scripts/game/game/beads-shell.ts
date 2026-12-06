@@ -717,6 +717,10 @@ export class BeadsShell implements Game {
             designHeight: services.viewport.designHeight,
         });
         this.play.init(services);
+        // `[WXG-T-1191]` 插屏频控器按 spec §3.5.1「实例化」口径启动预建：此刻星账已随
+        // `play.init` 载入且**不含本局** ⇒ ⛔ 留到首个 `level:cleared` 懒建（该刻本关星已先
+        // 写账 ⇒ 同一关双计，`INTERSTITIAL_MIN_CLEARS` 新手门槛少 1 关）。
+        void this._pacer;
         // `[WXG-T-490]` 橱窗启动定位（甲，`menu-architecture §5.4` 条 4）：载档后（`play.init` 内 `_boot`
         // 才解出续玩位）无动画落到起点页 ⇒ 开机「看到的」与「开始游戏要打的」同主题。
         // 旧行为 = 恒停第 1 页（T-334 真机报障「默认图」残留半边）。
@@ -1264,8 +1268,9 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * `[WXG-T-1191]` 懒建插屏频控器（spec §3.5.1）：`totalClears` 初始化 = 账号星账（≥1 星关数），
-     * 防新 session 重置新手保护；标量循环零分配，仅首用一次。
+     * `[WXG-T-1191]` 插屏频控器（spec §3.5.1）：`init` 启动预建（见 {@link init} 注释），本 getter
+     * 仅作无 `init` 直调兜底。`totalClears` 初始化 = 账号星账（≥1 星关数），防新 session 重置
+     * 新手保护；标量循环零分配，仅建一次。
      */
     private get _pacer(): InterstitialPacer {
         if (!this._iaaPacer) {
