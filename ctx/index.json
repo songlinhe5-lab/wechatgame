@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "d4eb7dc414de0cc77e712b2982b39c0b23efb91145e7f6c838fb4ad85bda45ac",
+      "sha256": "790bb2f1be6f0e3ec1e61e30f2263ad8a943513b631ae8f18db9345e961fa5cf",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 508686 15220 normal",
+          "summary": "1 production/TASKS-DETAIL.md 509344 15236 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "2339befd12ce487cd4403dd96bb6af906ffd8a8ad8ef11371956ce98b442d293",
+      "sha256": "8eb2aab46c8ec9922276aa2af9cc098e9b05b9b09950e0cef7d2a78c7d6e47b9",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 479 行 / 148864 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 480 行 / 149074 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+480 · §待排（backlog，无号，立项时领取…=450+31",
+          "summary": "§WXG 任务台账（SSOT）=1+481 · §待排（backlog，无号，立项时领取…=451+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15220 行 / 508686 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15236 行 / 509344 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15221 · §WXG-T-1170=14980+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15237 · §WXG-T-1170=14980+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81180,17 +81180,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 508686,
-      "lines": 15220,
-      "sha256": "c91bed48fc2344c481babb4e7cafad7559e215d8bfa96c8c866752e635ad7638",
+      "tokens": 509344,
+      "lines": 15236,
+      "sha256": "def89c3025fc8ac3ecadbca0a7320e9d786e2e6c403dbee53453334ccfd95e12",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15221,
-          "tokens": 508669,
+          "endLine": 15237,
+          "tokens": 509327,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100860,9 +100860,22 @@
           "anchor": "§WXG-T-1179",
           "level": 2,
           "startLine": 15204,
-          "endLine": 15221,
-          "tokens": 2073,
+          "endLine": 15223,
+          "tokens": 2075,
           "summary": "TODO-LV-03 选关难/超难角标 + 详情期望行 + 倒计时前半哑色（交接包） · 负责：主理人(Qoder)·规",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "Qoder"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1180",
+          "level": 2,
+          "startLine": 15224,
+          "endLine": 15237,
+          "tokens": 654,
+          "summary": "TODO-LV-04 全池倒计时二次校准「开闸批」（交接包） · 负责：主理人(Qoder)·规划+执行轨 · 状态：\ud83d",
           "keywords": [
             "WXG",
             "TODO",
@@ -100873,17 +100886,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 148864,
-      "lines": 479,
-      "sha256": "2e81ae6c729cc7946bdd09fd3d2ef1b0da759828103db61c974276d4d9d8961d",
+      "tokens": 149074,
+      "lines": 480,
+      "sha256": "a9aae1b4b1c984b226ee9cf09f9f8d311af063278f37089e874a1ea3e4b8cd5e",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 480,
-          "tokens": 148855,
+          "endLine": 481,
+          "tokens": 149065,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100896,8 +100909,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 450,
-          "endLine": 480,
+          "startLine": 451,
+          "endLine": 481,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -128635,6 +128648,458 @@
           "level": 2,
           "startLine": 78,
           "endLine": 80,
+          "tokens": 22,
+          "summary": "（盲审端追加 T-Fix-01..N 占位；执行端 ⛔ 自填自勾）",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv04-timing-recalib-gate/checklist.md",
+      "tokens": 1020,
+      "lines": 54,
+      "sha256": "aa184c9f293aa15e30947ba9ecb87d4c121d3cea98950f0108e507aeff3493ef",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist · beads-lv04-timing-recalib-gate（WXG-T-1180）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 54,
+          "tokens": 1004,
+          "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
+          "keywords": [
+            "Checklist",
+            "beads",
+            "lv04",
+            "timing",
+            "recalib",
+            "gate"
+          ]
+        },
+        {
+          "anchor": "§契约与白名单",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 14,
+          "tokens": 207,
+          "summary": "[ ] 变更文件全集 ⊆ spec §4 白名单（git diff --name-only 74e273fd..HEAD",
+          "keywords": [
+            "§4",
+            "spec",
+            "git",
+            "diff",
+            "name",
+            "only"
+          ]
+        },
+        {
+          "anchor": "§L1–L5 红线",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 22,
+          "tokens": 112,
+          "summary": "[ ] L1：零 .scene/.prefab/.meta 手工改动（diff 文件集核验）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "diff",
+            "红线"
+          ]
+        },
+        {
+          "anchor": "§采集通道（spec §6.1–6.3）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 28,
+          "tokens": 108,
+          "summary": "[ ] 过关/失败事件五字段（failed 四字段）与 getter 逐值一致；首通 true / 复刷 false —",
+          "keywords": [
+            "§6.1",
+            "spec",
+            "failed",
+            "getter",
+            "true",
+            "false"
+          ]
+        },
+        {
+          "anchor": "§台账 / 规程 / 分析器 / 草案（spec §6.4–6.5）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 37,
+          "tokens": 196,
+          "summary": "[ ] jsonl 逐行可解析、仅内部留档读数（A01 九关 + 四档 36 条）、零新造数据；git check-ig",
+          "keywords": [
+            "§6.4",
+            "spec",
+            "jsonl",
+            "A01",
+            "git",
+            "check"
+          ]
+        },
+        {
+          "anchor": "§自动化门禁（退出码全 0，⛔ SKIP 当 PASS）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 47,
+          "tokens": 100,
+          "summary": "[ ] pnpm run typecheck",
+          "keywords": [
+            "SKIP",
+            "PASS",
+            "pnpm",
+            "run",
+            "typecheck",
+            "自动化门禁"
+          ]
+        },
+        {
+          "anchor": "§收尾闭环",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 54,
+          "tokens": 151,
+          "summary": "[ ] levels-spec §5.0.1 新小节（历史读数表零改动）；计划文件 LV-04 行进度注（不勾框）",
+          "keywords": [
+            "§5.0.1",
+            "levels",
+            "spec",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv04-timing-recalib-gate/spec.md",
+      "tokens": 3929,
+      "lines": 133,
+      "sha256": "152acd87c7e1446e64cf9f3da86dd0ac7e764aade40db6a087a83f57e3d4e578",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec · beads LV-04：全池倒计时二次校准「开闸批」（采集通道 + 台账规程 + 分析器 + §3 变更单草案）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 133,
+          "tokens": 3887,
+          "summary": "Feature：beads-lv04-timing-recalib-gate",
+          "keywords": [
+            "§3",
+            "Spec",
+            "beads",
+            "Feature",
+            "lv04",
+            "timing"
+          ]
+        },
+        {
+          "anchor": "§1 背景与现状（已实测取证）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 35,
+          "tokens": 409,
+          "summary": "现库 207 关：普通 184 关 max 569s（p95 415）；BOSS 23 关 332–864s；无一关 ≥",
+          "keywords": [
+            "max",
+            "p95",
+            "BOSS",
+            "背景与现状",
+            "已实测取证"
+          ]
+        },
+        {
+          "anchor": "§2 设计决策（已拍板，不再议）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 46,
+          "tokens": 294,
+          "summary": "两阶段：本批只开闸（通道/台账/分析器/草案），定案批另开（消费草案 + 达标样本）。",
+          "keywords": [
+            "设计决策",
+            "已拍板",
+            "不再议"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 89,
+          "tokens": 1477,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 事件 payload 增字段（T1）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 57,
+          "tokens": 218,
+          "summary": "beads-game-types.ts 'level:cleared' 增 elapsedMs: number; tap",
+          "keywords": [
+            "payload",
+            "beads",
+            "game",
+            "types",
+            "level",
+            "cleared"
+          ]
+        },
+        {
+          "anchor": "§3.2 样本环 + 抄录柄（T1）",
+          "level": 3,
+          "startLine": 58,
+          "endLine": 64,
+          "tokens": 128,
+          "summary": "diagnostics/shell-perf-probe.ts 新增 TimingSampleRing：TIMING_S",
+          "keywords": [
+            "diagnostics",
+            "shell",
+            "perf",
+            "probe",
+            "TimingSampleRing",
+            "TIMING_S"
+          ]
+        },
+        {
+          "anchor": "§3.3 样本台账（T2）",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 243,
+          "summary": "production/qa/beads/timing-samples.jsonl（入库；已 git check-igno",
+          "keywords": [
+            "production",
+            "beads",
+            "timing",
+            "samples",
+            "jsonl",
+            "git"
+          ]
+        },
+        {
+          "anchor": "§3.4 分析器（T3，`tools/scripts/calibrate-level-timing.mjs`）",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 82,
+          "tokens": 401,
+          "summary": "样本装载：默认读 T2 jsonl（--samples <path> 可覆写）；文件缺失回落内嵌 A01_PLAYTES",
+          "keywords": [
+            "tools",
+            "scripts",
+            "calibrate",
+            "level",
+            "timing",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§3.5 变更单草案（T4，`games/beads/design/proposals/sec3-5-level-time-cap-draft.md`）",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 89,
+          "tokens": 409,
+          "summary": "候选值：LEVEL_TIME_MAX_NORMAL = 600 / LEVEL_TIME_MAX_BOSS = 1200",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "proposals",
+            "sec3",
+            "level"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 90,
+          "endLine": 117,
+          "tokens": 519,
+          "summary": "允许新增：",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 118,
+          "endLine": 125,
+          "tokens": 116,
+          "summary": "全池重算 / 定案 / --apply 写回（定案批，样本达标后另开）。",
+          "keywords": [
+            "Out",
+            "Scope",
+            "apply"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 126,
+          "endLine": 133,
+          "tokens": 363,
+          "summary": "1. 主路径·事件字段：WHEN 过关/失败 THEN 事件五字段（failed 四字段）齐且与 elapsedPlay",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "failed",
+            "elapsedPlay",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv04-timing-recalib-gate/tasks.md",
+      "tokens": 1989,
+      "lines": 68,
+      "sha256": "825435c2d268b1fc40addc7dccbdb2554bce6627a795a699c2683d2de7ab505b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks · beads-lv04-timing-recalib-gate（WXG-T-1180）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 68,
+          "tokens": 1974,
+          "summary": "",
+          "keywords": [
+            "Tasks",
+            "beads",
+            "lv04",
+            "timing",
+            "recalib",
+            "gate"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（一键复制给 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 15,
+          "tokens": 244,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "一键复制给"
+          ]
+        },
+        {
+          "anchor": "§T1 · t_act 样本采集通道（beads 侧，零框架改动）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 28,
+          "tokens": 466,
+          "summary": "目标文件：games/beads/src/game/beads-game-types.ts、beads-game.ts、",
+          "keywords": [
+            "t_act",
+            "beads",
+            "games",
+            "src",
+            "game",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§T2 · 样本台账 + 真机采集规程",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 36,
+          "tokens": 278,
+          "summary": "目标文件：production/qa/beads/timing-samples.jsonl（新增）、production",
+          "keywords": [
+            "production",
+            "beads",
+            "timing",
+            "samples",
+            "jsonl",
+            "样本台账"
+          ]
+        },
+        {
+          "anchor": "§T3 · 校准分析器升级（`tools/scripts/calibrate-level-timing.mjs`）",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 47,
+          "tokens": 386,
+          "summary": "目标文件：tools/scripts/calibrate-level-timing.mjs、tools/scripts/",
+          "keywords": [
+            "tools",
+            "scripts",
+            "calibrate",
+            "level",
+            "timing",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§T4 · §3 变更单草案（只提案，不落值）",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 53,
+          "tokens": 165,
+          "summary": "目标文件：games/beads/design/proposals/sec3-5-level-time-cap-draf",
+          "keywords": [
+            "§3",
+            "games",
+            "beads",
+            "design",
+            "proposals",
+            "sec3"
+          ]
+        },
+        {
+          "anchor": "§T5 · 文档同步、台账与收尾",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 61,
+          "tokens": 234,
+          "summary": "目标文件：games/beads/design/levels/levels-spec.md（§5.0.1 新小节）、pr",
+          "keywords": [
+            "§5.0.1",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§Dependencies",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 65,
+          "tokens": 62,
+          "summary": "T1 → T2（规程引用 __lv04 柄）→ T3（分析器吃 T2 jsonl）→ T4（草案引 T3 capFeas",
+          "keywords": [
+            "Dependencies",
+            "lv04",
+            "jsonl",
+            "capFeas"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 66,
+          "endLine": 68,
           "tokens": 22,
           "summary": "（盲审端追加 T-Fix-01..N 占位；执行端 ⛔ 自填自勾）",
           "keywords": [

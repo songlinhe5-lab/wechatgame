@@ -15218,3 +15218,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **施工记录（2026-12-05 · Trae 执行轨 wxgame-handoff-exec）**：T1–T5 落码提交 `de1ce7b3`（9 src + 6 测试 + 9 Cocos 镜像件随 framework:sync 同批；typecheck / check:arch / check:es5spread / check:frozen-values 全绿；定向 vitest：T2 40、T3 44、T4 29、T5 18 全过）。T6 金样重抓 `40d2842c`：干净 worktree 锚 `de1ce7b3`（K-246 口径：真目录 + 相对软链 `node_modules/@wxgame/framework`，解析路径落树内验证），复取器两遍确定性自证 PASS；漂移 6 态 = `level-select`/`level-select-mid`（+2 rect/+2 text，角标腿）+ `play`/`pause`/`clear`/`finish`（纯 fill 哑色，计数不变），`fail` 为告急态逐字未变；§12 登记行在，`ui-golden.test.ts` 13 绿、`check:golden-reg` 绿。T7 UX 三册 `d83ff307`（ux-spec v1.62 + level-detail-spec §14 + arc-level-select-spec §10，check:links 绿）。契约裁定留档：spec §3.1 字面「底缘=iy+imageH」与「不压编号牌」矛盾 ⇒ 按**图案槽右上角**解读（顶缘=槽顶、底缘=槽顶−24），tuning 注释与本记录同口径。
 
 **盲审收口（2026-12-05 · Qoder · wxgame-handoff-review · range `0c874256..44c79386`）**：**结论 PASS（4 条 P2 非阻断）**。门禁实测：定向 11 文件 148/148；typecheck/arch/es5spread/frozen-values/golden-reg/framework:sync:check/links/tasks 退出码全 0；`verify` PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0。**独立变异自证**：断哑色腿 ⇒ 恰 7 红（play-page 三档 1 + 封箱腿 4a/4b 2 + 金样 play/pause/clear/finish 4），漂移态集合与 §12 登记完全一致；还原后 38/38 复绿、工作树干净。白名单 39 件逐一比对：36 件在列 + ctx×3 钩子自动件；镜像×9 经 sync:check 绿机械证实；封箱扩单件零断言改动（仅注释 + provenance + 2 sha）；金样夹具仅 6 态 sha + level-select×2 total 4869→4873，fail 逐字未变；L1–L5 零违规；systems-index/copy-tokens/音频链/金样三件 TS 零 diff。角标几何裁定盲审确认成立（y-up 系 iy+imageH=槽顶，与用户拍板意图一致）。**对比度补测**：textDim #6E7288 vs 胶囊底 panel #FFFCF6 = **4.63:1**（WCAG AA ≥4.5 达标）。**4 条 P2**：① tuning level-select.ts tierBadge 注释「底缘=槽底」措辞与代码（顶缘=槽顶）不符待后续批订正；② 白名单扩单（镜像×9 + 封箱 2 件 + spec §4 自补行）执行端自述用户 AskUserQuestion 批准，盲审端无法复核会话记录 ⇒ 待用户追认（仿 1175 ① 判例）；③ 官方复取器 frame78 1838 ≠ 测试路径 1836 = 本批前既有不同步（已登记 provenance，K-243 只报不修处置正确）⇒ 规划端另批；④ harness/真机目检留真机批。详见 checklist 盲审记录节。**P2 处置（2026-12-05 收口后）**：① 已关闭（盲审端小批订正 tuning 注释「顶缘=槽顶」+ 镜像 framework:sync 同步，sync:check 绿）；② 已关闭（用户 2026-12-05 追认扩单）；③④ 保持开放（复取器不同步待另批 / 真机目检留真机批）。**P2-4 前置阻塞已解除（2026-12-06）**：微信 MCP 子进程不读仓库 `.env.local` ⇒ 早已填好的 `WECHAT_APPID` / `WECHAT_PRIVATE_KEY_PATH` 到不了 miniprogram-ci（`configMissing` 真因），现经 `tools/scripts/mcp-with-env.sh` 从正本 `my-mcp/servers.json` 注入（详 `my-mcp/README.md` §9）；同时查出在册产物是 12-02 旧包（beads 工程 `extensions/` 缺 `plugin-import-2x` / `localization-editor` 使 CLI 构建秒退，而 `build-cocos.mjs` 以「入口文件存在」判成功 ⇒ 假绿），已软链补回并重构建（新 bundle 含 `wallTierBadges` / `detailColorCount` / `tierBadge`，主包 3615.1 KB 达标，build 号 1.0.171）。目检本体仍开放：需 IDE 重启一次 MCP + 微信后台 IP 白名单。
+
+---
+
+## WXG-T-1180
+
+**TODO-LV-04 全池倒计时二次校准「开闸批」（交接包）** · 负责：主理人(Qoder)·规划+执行轨 · 状态：🚧 **施工中（2026-12-06）**
+
+用户令「规划TODO-LV-04任务」（2026-12-01 玩法优化计划 :265）⇒ 侦察确诊核心矛盾：前置「真机/外部玩家样本」今天不可得（无 AppID/上传，`telemetryEndpoint` 仅单测出现）；实测扫 207 关：普通 184 关 max 569s（p95 415）、BOSS 23 关 332–864s、无一关 ≥1000s ⇒ `LEVEL_TIME_MAX=2500` clamp 与规模闸空转（§3.5 v1.47 自认「上线前须重裁」）。
+
+**用户拍板（2026-12-06，AskUserQuestion 两问）**：① 两阶段·先开闸不定案（本批交付采集通道 + 台账/规程 + 分析器 + §3 变更单草案；⛔ 不改 §3/tuning 冻结值/207 关 time·starTierK·pricing）；② 分档候选顶普通 600s / BOSS 1200s（只进草案供定案批消费；现库零越界，600 与门禁⑦ 160×3.0=480s 秒量纲自洽）。
+
+**契约要点**：事件 payload 只增不改（cleared 增 elapsedMs/taps/actions/timeTotal/firstClear，failed 增前四）；样本环 `TimingSampleRing` 挂既有 `shell-perf-probe.ts`（64 槽预分配、事件驱动、零新增 src 文件 ⇒ 镜像零新 .meta，L1）；`__lv04` 抄录柄仿 `__ux04`（debugAllowed 挂载、dispose 对称删）；分析器导出四纯函数 + `--apply` 无 `--samples-confirmed` 机械闸 exit 1；样本门槛 n≥8 且跨≥3 玩家 ⇒ 直取分档均值 / n∈[3,8) ⇒ 统一缩放保形状（v1.1 判例）/ n<3 ⇒ 仅逐关 playtest 覆盖；定案时 capFeasibility 越界必须为 0。教训引用：K-036/K-051（禁预填）/K-053（不删史）/K-142（push 双取证）/K-151（uid 存档零损）。
+
+**产出**：`production/specs/beads-lv04-timing-recalib-gate/{spec,tasks,checklist}.md`；Base Commit `74e273fd`。T1→T5 拓扑（采集通道→台账/规程→分析器+selftest→变更单草案→文档/门禁/收尾）。工作树披露：基线含外部在途改动（bead-style 三测试 + seal-fixture.ts + staged 两件），⛔ 不触碰不提交，本批 commit 一律 `git commit -- <白名单路径>`。
+
+（施工记录待回填）
