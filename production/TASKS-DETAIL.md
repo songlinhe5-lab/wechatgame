@@ -15329,3 +15329,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **并发披露（K-045）**：盲审时 HEAD = `96530ed1`（并发会话 WXG-T-1179 P2-4 真机批收口，范围外、不触本单白名单件）；工作树干净无他方未提交件。盲审自建复取 worktree `.worktrees/rv-t1182` 用后已清理。
 - **收尾**：checklist 新增 §6 盲审节；主表行/头注改「✅ 完成（盲审 PASS 零缺陷）」；本节回填。kb:sync 沉淀统计见会话结论。
 
+
+---
+
+## WXG-T-1184
+
+**TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包）** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-06）**
+
+用户令「规划TODO-LV-04」（2026-12-01 玩法优化计划 Track D）⇒ 同步 `origin/develop`（`96462bdc`）核对并发进展（K-188 / K-046）：前序并发会话已交付 `WXG-T-1180`（`beads-lv04-timing-recalib-gate` 开闸批：采集通道/`TimingSampleRing`/`__lv04`/`timing-samples.jsonl`/升级校准脚本/普通 600s & BOSS 1200s 草案），故本单仅针对尚未落地的纯增量另领 `WXG-T-1184` 规划交接包，零重复造轮、零业务代码改动。
+
+**增量范围（用户 2026-12-06 拍板）**：① 收敛开发期暂放宽结构硬顶 `LEVEL_TIME_MAX` 2500→1200s（20 分钟，现库 207 关最大 864s 留 +39% 余量、规模闸 400 步 vs 现最大 239 步，与 `WXG-T-1180` 草案结构硬顶完全同向）与派生 `REPLAY_SEEK_MAX_MS` 2500000→1200000；② 同批追平 2026-12-02 `47e102eb` 已落码但未回写 `systems-index.md §3` 的三处现役定价参数（`STAR_TIER_K = [1.00, 0.80, 0.60]`、`SEC_PER_TAP_BY_TIER = [0.95, 1.00, 1.18, 1.23]`、`MIN_SEC_PER_BEAD_BY_TIER = [0.62, 0.67, 0.74, 1.02]`，全部规范为干净原子表行纳入 `check:frozen-values` A 面机械硬守，标 `[待外部样本二次校准]`，同步 `systems-index-changelog.md` v2.13 与下游文档）；③ 消除 `tools/scripts/calibrate-level-timing.mjs:319` 的 `Math.min(2500, ...)` 硬编码并补自测；④ 新增 `lv04-cap-and-frozen-align.test.ts` 守卫（覆盖 S1–S4）。
+
+**Out of Scope**：普通关 `600s` 分档顶接口改造、207 关 JSON 批量重标定（均留真机样本达 `sec3-5-level-time-cap-draft.md §3` 门槛后的定案批）、`WXG-T-1180` 已落地采集链路、金样重抓。
+
+**产出**：`production/specs/beads-lv04-cap-and-sec3-align/{spec,tasks,checklist}.md`；Base Commit `96462bdc`（`origin/develop` 锚）。教训引用：K-161 / K-165 / K-188 / K-190 / K-192 / K-223。

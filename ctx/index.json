@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "4219b96b3bcd6be461a7840c311cd615b87ee62fcc50d75cb7c44ca8c48786f3",
+      "sha256": "15ce76be8502f4ac74564a372dd2b55061949e39fe04c242a3abd994479f8a38",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 514914 15331 normal",
+          "summary": "1 production/TASKS-DETAIL.md 515515 15345 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "e78867d4ef41bb3c990b72a8e7a3400bd522e9f50a5b2dcdd3bbe287951e32d6",
+      "sha256": "d669dc1b7338857bbe093210c1901d996a9b41ac8a1f29c424fa897f41b5c9cc",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 483 行 / 150020 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 484 行 / 150296 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+484 · §待排（backlog，无号，立项时领取…=454+31",
+          "summary": "§WXG 任务台账（SSOT）=1+485 · §待排（backlog，无号，立项时领取…=455+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15331 行 / 514914 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15345 行 / 515515 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15332 · §WXG-T-1172=15082+22 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15346 · §WXG-T-1173=15104+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 514914,
-      "lines": 15331,
-      "sha256": "e873cbfe3041b7f5a8d3b35dce3163217ccc3184abfa115418ed5d889bef23f9",
+      "tokens": 515515,
+      "lines": 15345,
+      "sha256": "8828d90fd91ba1bde87c40f17500f921bcc852106d259b68935a39fdf6fa216f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15332,
-          "tokens": 514897,
+          "endLine": 15346,
+          "tokens": 515498,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101080,8 +101080,8 @@
           "anchor": "§WXG-T-1182",
           "level": 2,
           "startLine": 15294,
-          "endLine": 15332,
-          "tokens": 2502,
+          "endLine": 15334,
+          "tokens": 2503,
           "summary": "名称：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
           "keywords": [
             "WXG",
@@ -101089,22 +101089,36 @@
             "ARMS",
             "flow"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1184",
+          "level": 2,
+          "startLine": 15335,
+          "endLine": 15346,
+          "tokens": 596,
+          "summary": "TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包） · 负责：主理人(Neon)·规划轨 ",
+          "keywords": [
+            "§3",
+            "WXG",
+            "TODO",
+            "Neon"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150020,
-      "lines": 483,
-      "sha256": "2e553c932325bc3530d1a4605277b71c4d8a241413cd28edbadafa93a76fa2f5",
+      "tokens": 150296,
+      "lines": 484,
+      "sha256": "e9d5f412208d87bebff6c0d9ec7de53ef451ea33a39e9edc29928003531a3b22",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 484,
-          "tokens": 150012,
+          "endLine": 485,
+          "tokens": 150288,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101117,8 +101131,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 454,
-          "endLine": 484,
+          "startLine": 455,
+          "endLine": 485,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -129195,6 +129209,410 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv04-cap-and-sec3-align/checklist.md",
+      "tokens": 876,
+      "lines": 34,
+      "sha256": "9b5e2950d5521bbdd4d13c2ede7d424f12dbda68d6881f4d482854cd82470e94",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 846,
+          "summary": "关联：production/specs/beads-lv04-cap-and-sec3-align/spec.md ｜ ",
+          "keywords": [
+            "LEVEL_TIME_MAX",
+            "§3",
+            "Checklist",
+            "TODO",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 196,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 WXG-T-1180 采集链路与",
+          "keywords": [
+            "§4",
+            "spec",
+            "WXG",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 113,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，且未在 games/beads/src/ 新",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 222,
+          "summary": "[ ] games/beads/tests/lv04-cap-and-frozen-align.test.ts 与 to",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "lv04",
+            "cap",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 77,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 35,
+          "tokens": 145,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv04-cap-and-sec3-align/spec.md",
+      "tokens": 3911,
+      "lines": 145,
+      "sha256": "a323d72b9bc3cb57e5c7639fa9eca4b9a42d3a5d09ac1d0a873f889a7fe1b7da",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 146,
+          "tokens": 3882,
+          "summary": "Feature: beads-lv04-cap-and-sec3-align",
+          "keywords": [
+            "LEVEL_TIME_MAX",
+            "§3",
+            "TODO",
+            "Spec",
+            "Feature",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 34,
+          "tokens": 341,
+          "summary": "1. 开发期上限长期空转：现库 207 关最大 time 仅 864s（14.4 min，L00137 暴龙王），规模闸",
+          "keywords": [
+            "Why",
+            "time",
+            "min",
+            "L00137"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 59,
+          "tokens": 898,
+          "summary": "§3 冻结常量变更单与下游文档对齐（K-190 三件套）：",
+          "keywords": [
+            "§3",
+            "What",
+            "Changes"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 74,
+          "tokens": 333,
+          "summary": "LEVEL_TIME_MAX 1200（原 2500） games/beads/src/config/tuning/ga",
+          "keywords": [
+            "LEVEL_TIME_MAX",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 118,
+          "tokens": 652,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 81,
+          "tokens": 14,
+          "summary": "games/beads/tests/lv04-cap-and-frozen-align.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "lv04",
+            "cap",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 110,
+          "tokens": 423,
+          "summary": "权威文档与 §3 变更单：",
+          "keywords": [
+            "§3",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 111,
+          "endLine": 118,
+          "tokens": 164,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），以及禁止在 games/beads/src/ ",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 128,
+          "tokens": 166,
+          "summary": "❌ 普通关 LEVEL_TIME_MAX_NORMAL = 600 分档硬顶与 level-import.ts / be",
+          "keywords": [
+            "Out",
+            "Scope",
+            "LEVEL_TIME_MAX_NORMAL",
+            "level",
+            "import",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 129,
+          "endLine": 146,
+          "tokens": 545,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: §3 与代码及下游文档三方机械对账（K-190 / K-192）",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 134,
+          "tokens": 124,
+          "summary": "WHEN 运行 pnpm run check:frozen-values",
+          "keywords": [
+            "§3",
+            "Scenario",
+            "WHEN",
+            "pnpm",
+            "run",
+            "check"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: 全库 207 关在新结构硬顶下零越界 + 越界拒收",
+          "level": 3,
+          "startLine": 135,
+          "endLine": 138,
+          "tokens": 106,
+          "summary": "WHEN 扫描全库 207 关 LEVELS 并将 time = 1200 与 time = 1201 分别送入 val",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "LEVELS",
+            "time",
+            "val",
+            "全库"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: 定价与回放边界函数精准上钳（正常 + 边界 + 极端输入）",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 142,
+          "tokens": 108,
+          "summary": "WHEN 调用 measuredLevelTime(1000)、measuredLevelTimeByTaps(2000",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "measuredLevelTime",
+            "measuredLevelTimeByTaps",
+            "定价与回放边",
+            "界函数精准上"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: 校准分析器消除 2500 硬编码并与现役真源同源",
+          "level": 3,
+          "startLine": 143,
+          "endLine": 146,
+          "tokens": 105,
+          "summary": "WHEN 运行 node --test tools/scripts/calibrate-level-timing.tes",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "test",
+            "tools",
+            "scripts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-lv04-cap-and-sec3-align/tasks.md",
+      "tokens": 2156,
+      "lines": 76,
+      "sha256": "17ba09cc19f5f438a294131f6cad44f192755d6568d8100623542e8b5ad51713",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 77,
+          "tokens": 2127,
+          "summary": "关联 Spec：production/specs/beads-lv04-cap-and-sec3-align/spec.",
+          "keywords": [
+            "LEVEL_TIME_MAX",
+            "§3",
+            "Tasks",
+            "TODO",
+            "Spec",
+            "production"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 367,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 63,
+          "tokens": 1589,
+          "summary": "[ ] Task 1: §3 冻结常量变更单与下游文档三方对齐（K-190）",
+          "keywords": [
+            "§3",
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 68,
+          "tokens": 16,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 77,
+          "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
