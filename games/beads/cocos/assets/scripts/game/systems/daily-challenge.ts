@@ -73,9 +73,14 @@ function normalizeDateKey(key: string): string | null {
 
 const DAILY_HASH_PREFIX = 'beads-daily-v1:';
 
+/** 防连日重复回溯深度（用户 2026-12-06 裁定：比对**昨日最终选图**而非昨日 rawIdx；
+ *  连续碰撞链概率随深度指数衰减，7 层封顶防递归失控）。 */
+const DAILY_DEDUP_DEPTH = 7;
+
 /**
  * 当日选图（返回 `levels` 原数组下标）：`tier ≤ DAILY_POOL_MAX_TIER` 池内哈希取模；
- * 池空回落全表。`pool.length > 1` 时若与昨日同槽 ⇒ 后移一位 ⇒ 相邻两日零重复。
+ * 池空回落全表。`pool.length > 1` 时若与**昨日最终槽**相同 ⇒ 后移一位 ⇒ 相邻两日严格零重复
+ * （⛔ 只比 rawIdx：昨日可能已移位，raw 相等 ≠ 实际同图，raw 不等 ≠ 实际不同图）。
  */
 export function pickDailyLevelIndex(dateKey: string, levels: readonly DifficultyLevel[]): number {
   if (levels.length === 0) return 0;
@@ -84,13 +89,16 @@ export function pickDailyLevelIndex(dateKey: string, levels: readonly Difficulty
     if (difficultyOf(levels[i]).tier <= DAILY_POOL_MAX_TIER) pool.push(i);
   }
   const candidates: readonly number[] = pool.length > 0 ? pool : levels.map((_lv, i) => i);
-  const rawIdx = (key: string): number => fnv1a32(DAILY_HASH_PREFIX + key) % candidates.length;
-  let pick = rawIdx(dateKey);
-  if (candidates.length > 1) {
-    const prev = prevDateKey(dateKey);
-    if (prev !== null && rawIdx(prev) === pick) pick = (pick + 1) % candidates.length;
-  }
-  return candidates[pick];
+  const len = candidates.length;
+  const rawIdx = (key: string): number => fnv1a32(DAILY_HASH_PREFIX + key) % len;
+  const finalIdx = (key: string, depth: number): number => {
+    const raw = rawIdx(key);
+    if (len <= 1 || depth <= 0) return raw;
+    const prev = prevDateKey(key);
+    if (prev === null) return raw;
+    return raw === finalIdx(prev, depth - 1) ? (raw + 1) % len : raw;
+  };
+  return candidates[finalIdx(dateKey, DAILY_DEDUP_DEPTH)]!;
 }
 
 /** 截至 `todayKey` 仍有效的连胜天数：今日已通/昨日连续 ⇒ 原值，断签 ⇒ 0。 */
