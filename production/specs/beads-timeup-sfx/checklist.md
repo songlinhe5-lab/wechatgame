@@ -33,12 +33,12 @@
 - [x] 续时（`onRewarded`）后再归零 = 第二次 `level:failed` ⇒ 应再发一次（状态机天然单次触发语义）；测试覆盖两局两发（A05-28 第三例，`toHaveLength(2)`）。
 - [x] 施工前 `git status` 核对：systems-index 工作树干净（Neon 1184 返工 `8961cda2` 已入库，tasks 3.4）；本批提交 pathspec 逐件列名（`61e88225` / `faf9f23f`），⛔ `-A`。
 - [x] sprint 终局同边沿（Q3=A）：`levelId='sprint'` 帧发声含在 A3 新例（A05-28 第二例绿）。
-- [x] 并发披露（K-045）：区间内并发 merge `0c40e1a4`（Neon 1184 轨，合并 origin/develop 串流）改写了本批施工提交哈希（`a116b934`→`61e88225`，内容一致）；`faf9f23f`（typecheck 返修 + ctx 索引重建三件 `ctx/index.json`/`BUDGET.md`/`hot-files.md`）为 rebase 后索引过期的机械修复，ctx 三件不在 spec §4 白名单 = `ctx:check` C 项修复提示要求的标准动作，登记于此。
+- [x] 并发披露（K-045）：区间内并发 merge `0c40e1a4`（Neon 1184 轨，合并 origin/develop 串流）改写了本批施工提交哈希（`a116b934`→`61e88225`，内容一致）；`faf9f23f`（typecheck 返修 + ctx 索引重建三件 `ctx/index.json`/`BUDGET.md`/`hot-files.md`）为 rebase 后索引过期的机械修复，ctx 三件不在 spec §4 白名单 = `ctx:check` C 项修复提示要求的标准动作，登记于此。**收口期再并发**：Neon 领走 1186（`f70da933`，本批头注原预留 1187 未涉）⇒ 台账两处冲突手工合并（1186 行/节保留 + 1185 状态更新），ctx 三件 rebase 取任一侧后 `ctx:build` 统一重建（`b91a6aba`）。
 
 ## §5 收口
 - [x] 台账三处回填（头注 1186 / 主表行 / DETAIL 施工记录）+ `check:tasks` 绿。
 - [x] 沉淀候选 0–3 条回传（三分片贴顶 ⇒ 只回传不入账，INDEX §4 再切批另单）；`kb:sync --task=WXG-T-1185` 统计 = **活跃 249 / 新增 0 / 修改 0 / 归档 0**（nextId 253）。
-- [ ] 提交链 + push + `git ls-remote origin develop` 取证（判例 K-142，⛔ 靠 `git status` 推定）。
+- [x] 提交链 + push + `git ls-remote origin develop` 取证（判例 K-142，⛔ 靠 `git status` 推定）。**实测**：链 = `d4c09fef`（收口回填）→ `57b18bc6`（verify 终态）→ `b91a6aba`（rebase 后 ctx 重建），rebase 越过 Neon 并发 `f70da933`（1186 领号，K-046 撞号披露见 §4）；`git ls-remote origin develop` = `b91a6aba` ✓。
 
 ## §6 盲审节（盲审端回填）
 （待 `wxgame-handoff-review`：range = `b6f74f0e..` 施工提交，现 HEAD = 收口提交）

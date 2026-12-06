@@ -131610,9 +131610,9 @@
     },
     {
       "path": "production/specs/beads-timeup-sfx/checklist.md",
-      "tokens": 1629,
+      "tokens": 1778,
       "lines": 44,
-      "sha256": "28f894c7c813ef8f00b8c4a8325df2ef1f0de8041cd6e8875379442b4bb15a65",
+      "sha256": "fc741a5bb96277d940ff5f940a672c1907a68faee71c6dfa9dfd9acbbf0551bd",
       "tier": "normal",
       "sections": [
         {
@@ -131620,7 +131620,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 45,
-          "tokens": 1609,
+          "tokens": 1758,
           "summary": "",
           "keywords": [
             "WXG",
@@ -131684,7 +131684,7 @@
           "level": 2,
           "startLine": 31,
           "endLine": 37,
-          "tokens": 342,
+          "tokens": 419,
           "summary": "[x] 归零帧与心跳末拍同帧并发（2 声 ≤6）：audio-cadence 密度断言原样绿（75 tests 内）；听",
           "keywords": [
             "§4",
@@ -131699,7 +131699,7 @@
           "level": 2,
           "startLine": 38,
           "endLine": 42,
-          "tokens": 124,
+          "tokens": 197,
           "summary": "[x] 台账三处回填（头注 1186 / 主表行 / DETAIL 施工记录）+ check:tasks 绿。",
           "keywords": [
             "§5",
