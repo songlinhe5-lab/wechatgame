@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "04c5b6015ff6eb360840a9e5cb638395edcd2287aba089316e016bb0fce79474",
+      "sha256": "3df49f2c635375441fa3e4ac52ab1582f40488a9118ecd457e3953d0360c33e7",
       "tier": "normal",
       "sections": [
         {
@@ -130700,17 +130700,17 @@
     },
     {
       "path": "production/specs/beads-mt-02-poster-share/checklist.md",
-      "tokens": 2588,
-      "lines": 79,
-      "sha256": "1e26603d38b59a3cfb52b1952845fef16a6871166f0f2293869a1fa8580935ff",
+      "tokens": 3858,
+      "lines": 103,
+      "sha256": "a3fdc437413732a3b2fe6e06913b8e0ebc7d2b3a4ddc686f9b0f0d390791f9e4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§验收与盲审自查清单：TODO-MT-02 成品海报一键生成与微信分享",
           "level": 1,
           "startLine": 1,
-          "endLine": 80,
-          "tokens": 2562,
+          "endLine": 104,
+          "tokens": 3831,
           "summary": "任务号：WXG-T-1187",
           "keywords": [
             "TODO",
@@ -130725,8 +130725,8 @@
           "anchor": "§1 执行端改动文件与白名单核对",
           "level": 2,
           "startLine": 9,
-          "endLine": 21,
-          "tokens": 183,
+          "endLine": 26,
+          "tokens": 419,
           "summary": "[x] git diff --name-only 8ece7e06..HEAD（含未跟踪新增文件）全部落在 spec.m",
           "keywords": [
             "§1",
@@ -130740,9 +130740,9 @@
         {
           "anchor": "§2 门禁与单测运行证据（执行端实测摘要）",
           "level": 2,
-          "startLine": 22,
-          "endLine": 30,
-          "tokens": 267,
+          "startLine": 27,
+          "endLine": 40,
+          "tokens": 458,
           "summary": "[x] pnpm run framework:sync：✅ 同步完成：beads（framework 128 + gam",
           "keywords": [
             "§2",
@@ -130756,9 +130756,9 @@
         {
           "anchor": "§3 工程红线自查（L1–L6 / §3 / §20 / ES5）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 42,
-          "tokens": 342,
+          "startLine": 41,
+          "endLine": 57,
+          "tokens": 618,
           "summary": "[x] L1：零手工编辑 .scene / .prefab / .meta（镜像 .meta 两枚未跟踪脏件为并发遗留，",
           "keywords": [
             "§3",
@@ -130772,9 +130772,9 @@
         {
           "anchor": "§4 验收场景核对（Scenarios 1–7）",
           "level": 2,
-          "startLine": 43,
-          "endLine": 54,
-          "tokens": 510,
+          "startLine": 58,
+          "endLine": 70,
+          "tokens": 626,
           "summary": "[x] Scenario 1：metaLayout('gallery-card') 双钮 cardBack(132,23",
           "keywords": [
             "§4",
@@ -130788,9 +130788,9 @@
         {
           "anchor": "§5 执行端工具调用清单与偏差披露",
           "level": 2,
-          "startLine": 55,
-          "endLine": 69,
-          "tokens": 569,
+          "startLine": 71,
+          "endLine": 93,
+          "tokens": 1019,
           "summary": "工具调用摘要：",
           "keywords": [
             "§5",
@@ -130802,8 +130802,8 @@
         {
           "anchor": "§6 独立盲审记录（规划 / 盲审端填写）",
           "level": 2,
-          "startLine": 70,
-          "endLine": 80,
+          "startLine": 94,
+          "endLine": 104,
           "tokens": 546,
           "summary": "",
           "keywords": [
@@ -130816,8 +130816,8 @@
         {
           "anchor": "§第 1 轮独立盲审（Neon · 2026-12-06）",
           "level": 3,
-          "startLine": 72,
-          "endLine": 80,
+          "startLine": 96,
+          "endLine": 104,
           "tokens": 531,
           "summary": "审阅范围：0ecf1d54..e4653c34（施工提交 94ec3ea4 + 回填 e4653c34）+ 工作树（并发",
           "keywords": [

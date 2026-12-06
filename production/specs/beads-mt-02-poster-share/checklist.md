@@ -17,6 +17,11 @@
 - 施工提交：`94ec3ea4`（feat(beads): WXG-T-1187 成品海报一键生成与微信分享）
 - 改动文件数：`30 / 30`（src 13 + 宿主 2 + Cocos 镜像 13 + 测试 1 + 本 checklist 回填 1）
 
+**返工轮 1（T-Fix-01..03 · 一轮盲审 FAIL 清零）改动文件与提交**：
+- 返工提交：`d8a2471e`（fix(beads): WXG-T-1187 清零盲审返工队列 T-Fix-01..03）
+- 改动文件 8 件，全部在 `spec.md §4` 白名单内：src 3（`view/poster-view.ts`、`ui/poster-export.ts`、`view/gallery-view.ts`）+ `framework:sync` 生成镜像 3 + 测试 1（`tests/poster-share.test.ts` 新增 5 条 T-Fix 硬断言）+ 本 checklist 回填 1。
+- 白名单外零触碰复核：`packages/framework/**`、`.scene/.prefab/.meta`、`tests/fixtures/ui-golden*` 零改动；`games/beads/package.json`（K-045）及本轮工作区新出现的并发脏件（`beads-game.ts` / `beads-game-types.ts` / `effects-dispatch.ts`、audio 系列等，属并发 WXG-T-1185 工作流）零触碰、零暂存、零提交。
+
 ---
 
 ## §2 门禁与单测运行证据（执行端实测摘要）
@@ -25,6 +30,11 @@
 - [x] 定向 vitest（`poster-share` / `gallery` / `effects-dispatch` / `ui-golden` / `beads-shell`）：`5 files passed ｜ 96 tests passed（poster-share 17 · gallery 12 · effects-dispatch 22 · ui-golden 13 · beads-shell 32）｜ 0 failed`，ui-golden 11 态零修改零漂移。
 - [x] `pnpm run verify`：`PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0`（逐项执行未短路；`check:arch` / `check:es5spread` / `check:contracts` / `cocos:check` / `check:frozen-values` / `harness:build` / `harness:smoke` / `test` 全绿）。
   - 过程记录：首轮 verify `harness:build` FAIL（exit 2，`dev/harness/main.ts` 工厂参数 `w/h` 触发 harness tsconfig `noUnusedParameters`）⇒ 本单内改 `_w/_h` 后复跑全绿，非存量问题。
+
+**返工轮 1 门禁实测**：
+- [x] `pnpm run framework:sync`：`写入 6`（本单 3 镜像 + 并发工作流 src 的镜像传播 3，后者未暂存未提交）；`framework:sync:check` 绿（verify 内复核）。
+- [x] 定向五文件 vitest：`5 files passed ｜ 101 tests passed（poster-share 22 · gallery 12 · effects-dispatch 22 · ui-golden 13 · beads-shell 32）｜ 0 failed`（返工新增 5 条断言，96 → 101；ui-golden 13 例零修改零漂移）。
+- [x] `pnpm run verify`：`PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0`（typecheck / check:arch / check:es5spread / check:contracts / cocos:check / check:frozen-values / harness:build+smoke / test 全绿）。
 
 ---
 
@@ -38,6 +48,11 @@
 - [x] **§3 / §20**：新增源码零硬编码 `#rrggbb` / `rgba()`（grep 自查仅命中注释文本）；零 `overlay ===` / `phase ===` 视图判断；双钮热区与绘制同源 `GALLERY_GEO.cardBack / cardShare`。
 - [x] **文案红线**：`buildPosterShareTitle` 恒 ≤ 30 字（超长先截作品名留 `…` 再硬截断）；禁词 `拼豆小铺 / 免费 / 无限 / 一颗一颗` 有剔除腿 + 单测断言；空结果回退 `COPY_TOKENS.share_title`。
 
+**返工轮 1 红线自查（T-Fix-01..03）**：
+- [x] **T-Fix-01**：深棕底 `buildPosterRenderModel` 全部文本命令不再使用 `palette.text` / `palette.textDim`（单测逐命令断言）；作品名改 `WOOD_CONTENT_TEXT` + `TEXT_SHADOW_DARK` 阴影；标语改 `palette.plateSubInk`；零新增色值字面量（grep 自查仅命中注释）。
+- [x] **T-Fix-02**：标语移入右列 `x = infoX + infoW/2 = 490 ≥ artFrame 右缘 356`、`UI_FONT.cell` 22px（单测钉死）；右列字号收敛 `brand→plateTitle` / `作品名→panelButton + 超 7 字截断留 …` / `章节·星→levelCellName` / `统计行→cell + 左距 x+12`；标语与 `artFrame` 零交集。
+- [x] **T-Fix-03**：`galleryShareHint` 改 `palette.text`（帧命令 fill 单测断言）；`stars` 取整钳位（`Number.isFinite` + `Math.floor`，2.5 ⇒ ★★☆）；`elapsedMs` 有限正数守卫（`Infinity` 走老档腿，标题/统计行均不拼 `00:00`）。
+
 ---
 
 ## §4 验收场景核对（Scenarios 1–7）
@@ -49,6 +64,7 @@
 - [x] Scenario 5：非 Null `social.share` / `setPassiveShare` 各恰 1 次且载荷完整，`services.share` 零重复；`NullSocialPort` ⇒ 回落 `services.share` 恰 1 次；share 抛错不外抛。
 - [x] Scenario 6：无工厂 / 工厂返 null / 无 ctx / 工厂与 `toTempFilePathSync` 抛错 ⇒ 一律 `fallback` + `share-card.jpg`；纪念卡分享零玩法事件、体力不变、弹窗不关。
 - [x] Scenario 7：壳内通关页 `finish` 相位点「炫耀」⇒ `onShareRequest` → 动态海报（`data-url`）→ `services.share` 恰 1 次且标题含 `千面拼豆`；独立 `BeadsGame`（无壳）仍走 `fireShare` 静态卡（`{ title: COPY_TOKENS.share_title, imageUrl: 'share-card.jpg' }` 逐字钉死）；`ui-golden.test.ts` 13 例零修改通过。
+- [x] 返工轮 1（T-Fix-01..03 硬断言 ×5）：深棕底全文本禁暗墨 + 作品名亮墨带阴影 + 标语 `plateSubInk`；标语 x=490/22px/居中且 ≥ artFrame 右缘；长名 30px 截断 ≤7 字形 + 统计行 22px 左距 x+12；`stars: 2.5` 钳位 `★★☆`（文案恰两星）；`elapsedMs: Infinity` 走老档腿零 `00:00`/`NaN`；`galleryShareHint` 帧 fill = `palette.text`。
 
 ---
 
@@ -64,6 +80,14 @@
   4. `tasks.md` 复选框未勾（不在 §4 白名单内，留规划端收口时统一更新）；`gallery.test.ts` 零改动即全绿（预判兑现：其仅经 `pointFor` 取 `close-gallery-card` 首命中 = `cardBack`，不受双钮影响）。
   5. 测试运行期出现既有告警 `[beads] save pointer downgraded`（夹具存档指针口径，非本单引入，harness/单测既有行为）。
 - **施工提交**：`94ec3ea4`（本 checklist 回填随 docs 收口提交同批推送）。
+
+**返工轮 1 工具调用摘要与偏差披露**：
+- 命令：`git pull --ff-only origin develop`（`01bc2815..63341b97`，拉到盲审返工队列）→ `pnpm run typecheck`（首轮 2 FAIL：测试局部类型缺 `shadow`/`align` ⇒ 补齐后绿）→ `pnpm run framework:sync`（写入 6）→ `pnpm exec vitest run games/beads/tests/poster-share.test.ts`（1 FAIL：分享文案星级为 `'★'.repeat` 裸星非 `STAR_LABELS`，断言口径修正）→ 定向五文件 vitest（**101/101**）→ `pnpm run verify`（**26/26 全绿**，一次通过）→ 红线 grep 自查（命中仅注释）。
+- 偏差披露：
+  1. **施工裁量（T-Fix-02）**：作品名截断取「6 字 + 全角 `…`」（bold 30px 下 ≈210px ≤ infoW 228px）；若保留 7 字 + 全角省略号 ≈240px 反溢出，故按「超 7 字 ⇒ 截断且保 ≤228px」目标落码，单测钉 `[...text].length ≤ 7`。
+  2. **断言口径说明**：分享文案星级走 `'★'.repeat(stars)` 裸星（既有口径，非 `STAR_LABELS` 含 ☆ 底）⇒ 2.5 钳位断言钉「恰好两星」`「爱心」★★！`。
+  3. **并发环境披露**：本轮回填期间工作区出现并发脏件扩散（`beads-game.ts` / `beads-game-types.ts` / `effects-dispatch.ts`、audio 系列、`package.json`、`profiles/*` 等，属并发 WXG-T-1185 工作流）；`framework:sync` 将其 src 传播至镜像（写入 6 中的 3 份），执行端**零触碰、零暂存、零提交**，仅提交本单白名单 8 件。
+- **返工提交**：`d8a2471e`。
 
 ---
 
