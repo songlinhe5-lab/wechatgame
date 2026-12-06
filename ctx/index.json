@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "20cfecff8c539a78bb1a5b30734d2c3245f8e0b96427dcd3566b15c8fc3cc08b",
+      "sha256": "a0c374e5ffeb775b9c3b971634bfbe16825305b601ed4f351b5dfc5375bf667b",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "4a2dff705a01250200d7e3ab8bd240eb31fb114efe4f96c1672bdfecd4077ebd",
+      "sha256": "786e2e3604320bfaa3141cf9d7574d680d6789aee6e189ce64e9d716043004e8",
       "tier": "normal",
       "sections": [
         {
@@ -785,7 +785,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 382 行 / 50217 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 382 行 / 50285 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -33072,9 +33072,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 50217,
+      "tokens": 50285,
       "lines": 382,
-      "sha256": "4cb07f682737e6195a4bf6a2a39c3f2bb8f5ab9f75b006e920024b2cb38b21ac",
+      "sha256": "7e53d98067860bd9843a35afd5b1aeeee4fa8616511fd90a65cb858f8b612084",
       "tier": "hot",
       "sections": [
         {
@@ -33082,7 +33082,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 383,
-          "tokens": 50200,
+          "tokens": 50268,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.13 · 任务号 WXG-T-1184（v2.13 = §3",
           "keywords": [
             "§3",
@@ -33125,7 +33125,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 335,
-          "tokens": 34204,
+          "tokens": 34272,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33200,7 +33200,7 @@
           "level": 3,
           "startLine": 134,
           "endLine": 147,
-          "tokens": 3055,
+          "tokens": 3122,
           "summary": "v1.86 现行定价（本表头牌） need = ceil(taps × SEC_PER_TAP_BY_TIER[tier",
           "keywords": [
             "need",
@@ -129230,17 +129230,17 @@
     },
     {
       "path": "production/specs/beads-lv04-cap-and-sec3-align/checklist.md",
-      "tokens": 1661,
-      "lines": 44,
-      "sha256": "e67e54870fe3d589114308fbc00539869f120ecf87e6a6b62de70078fe97d4cf",
+      "tokens": 1932,
+      "lines": 50,
+      "sha256": "0d9652a6e8399a151e5bdf3f5147f306ae09a1a3db0be2d75d1591468b15c5e1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
           "level": 1,
           "startLine": 1,
-          "endLine": 45,
-          "tokens": 1630,
+          "endLine": 51,
+          "tokens": 1902,
           "summary": "关联：production/specs/beads-lv04-cap-and-sec3-align/spec.md ｜ ",
           "keywords": [
             "LEVEL_TIME_MAX",
@@ -129333,8 +129333,8 @@
           "anchor": "§6 执行端读数（2026-12-06，施工会话 = Trae）",
           "level": 2,
           "startLine": 38,
-          "endLine": 45,
-          "tokens": 474,
+          "endLine": 51,
+          "tokens": 745,
           "summary": "Base Commit：96462bdc（spec 头部）⇒ 施工面 = Base..HEAD + 本批工作树。",
           "keywords": [
             "Trae",
@@ -129343,6 +129343,22 @@
             "bdc",
             "spec",
             "HEAD"
+          ]
+        },
+        {
+          "anchor": "§6.1 一轮盲审返工（T-Fix 队列，2026-12-06）",
+          "level": 3,
+          "startLine": 46,
+          "endLine": 51,
+          "tokens": 254,
+          "summary": "T-Fix-01 [P1]：deriveProposedTimes 改为正本 level-import.ts:226-2",
+          "keywords": [
+            "§6.1",
+            "Fix",
+            "deriveProposedTimes",
+            "level",
+            "import",
+            "一轮盲审返工"
           ]
         }
       ]
@@ -129569,7 +129585,7 @@
       "path": "production/specs/beads-lv04-cap-and-sec3-align/tasks.md",
       "tokens": 2787,
       "lines": 93,
-      "sha256": "300a6e9584a3d8885dde828d340056d023ee22ee83443a3648a4a14374505085",
+      "sha256": "b97873df687acdb0ccefaa09db107d0667bfecd1562b48ec7ee0ed2f76a8303f",
       "tier": "normal",
       "sections": [
         {

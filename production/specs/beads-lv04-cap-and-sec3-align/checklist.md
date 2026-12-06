@@ -42,3 +42,9 @@
 - **形态注**：`SEC_PER_TAP_BY_TIER` / `MIN_SEC_PER_BEAD_BY_TIER` 由 `Object.freeze([…] as const)` 改为 `: readonly number[] = Object.freeze([…])`（`TRAY_TIER_SLOTS` 先例），原因 = 前者形态 `check-frozen-values.mjs` 代码侧解析不出、进不了 A 面（该脚本不在本批白名单，改代码形态适配门而非改门）；运行值与冻结性不变，typecheck 全绿。
 - **断言改档注**：`level-import.test.ts` 两处 `difficulty` 期望值（16→34、5→11）= D 分母 `LEVEL_TIME_MAX` 2500→1200 的派生换档（草案 §4 预告、spec §2 允许的最小对齐），⛔ 非削弱；其余既有断言零改动。
 - **遗留**：真机样本定案批（普通关 600s 分档顶 + 207 关重标定）仍 BLOCKED（规程 §0 解除条件未满足）；本批 §5 收尾项待 `wxgame-handoff-review` 盲审 PASS 后回填。
+
+### §6.1 一轮盲审返工（T-Fix 队列，2026-12-06）
+
+- **T-Fix-01 [P1]**：`deriveProposedTimes` 改为正本 `level-import.ts:226-229` 顺序——先 `t1 = min(cap, max(30, round(t2Raw×a1)))` 再 `t2 = max(26, min(t1−4, t2Raw))`，消除 `t2 > cap−4` 时外层 `Math.max(t2+4,…)` 反穿 1200（旧缺陷实测 t2=1198→1202、1500→1504）；selftest 保留 1100/500 用例，新增 `t2=1198` 与 `t2=1500` 两例断言 `t1===1200`、`t2≤1196`、`t1−t2≥4`、`1>k[1]>k[2]>0` ⇒ **15/15 绿**。
+- **T-Fix-02 [P2]**：§3.5 头牌行值列 `clamp(…, 30, 2500)` → `clamp(…, LEVEL_TIME_MIN, LEVEL_TIME_MAX)` + 豆数保底（`MIN_SEC_PER_BEAD_BY_TIER` 两式取大）说明；`check:frozen-values` 复跑 `STATUS: OK`，A 面 64、SKIP·§3 30、文档 SKIP 62 零增长 ✓。
+- **返工轮门禁**：`node --test calibrate-level-timing.test.mjs` **15/15** ｜ `check:links` OK ｜ `pnpm run verify` **PASS 26 / WARN 0 / SKIP 0 / FAIL 0**（2026-12-06 二轮实测）。

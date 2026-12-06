@@ -322,9 +322,12 @@ export function parseLevelTimeMax(src) {
 }
 
 export function deriveProposedTimes(m, w, t2Override = null, cap = 1200) {
-    const t2 = Math.max(26, t2Override ?? predictT2(m, w));
+    const t2Raw = Math.max(26, t2Override ?? predictT2(m, w));
     const a1 = m.tier <= 1 ? 1.25 : 1.18;
-    const t1 = Math.max(t2 + 4, Math.min(cap, Math.max(30, Math.round(t2 * a1))));
+    // `[T-Fix-01]` 对齐正本 `level-import.ts:226-229`：先钳 t1 至 [30, cap] 再压 t2 ≤ t1−4；
+    // 旧外层 Math.max(t2+4, …) 顺序在 t2 > cap−4 时反穿结构硬顶（盲审 P1 返工）。
+    const t1 = Math.min(cap, Math.max(30, Math.round(t2Raw * a1)));
+    const t2 = Math.max(26, Math.min(t1 - 4, t2Raw));
     const a3 = t2 < 90 ? 0.82 : t2 < 240 ? 0.78 : 0.75;
     const stepsOpt = Math.min(m.steps12, m.steps24 || m.steps12);
     const tHumanMin = 4 + 0.38 * Math.max(0, m.taps - stepsOpt) + 0.75 * stepsOpt;

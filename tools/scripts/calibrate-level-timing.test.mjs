@@ -197,6 +197,27 @@ test('deriveProposedTimes：高 t2 场景 t1 精准上钳至 cap=1200，不再�
     assert.equal(deriveProposedTimes(m, {}, 500, 1200).t1, 590);
 });
 
+// `[T-Fix-01]` 盲审 P1 返工：t2 > cap−4 时旧外层 Math.max(t2+4,…) 反穿 cap（如 t2=1198→1202）。
+test('deriveProposedTimes：贴顶反抬边界 t2=1198 恒满足 t1≤cap 且 t1−t2≥4（T-Fix-01）', () => {
+    const m = { tier: 3, taps: 2000, steps12: 400, steps24: 400 };
+    const p = deriveProposedTimes(m, {}, 1198, 1200);
+    assert.equal(p.t1, 1200);
+    assert.ok(p.t2 <= 1196, `t2 须压至 t1−4 以下，实得 ${p.t2}`);
+    assert.ok(p.t1 - p.t2 >= 4);
+    assert.equal(p.k[0], 1);
+    assert.ok(p.k[1] < 1 && p.k[2] < p.k[1] && p.k[2] > 0, `k 序须 1>k[1]>k[2]>0，实得 ${JSON.stringify(p.k)}`);
+});
+
+test('deriveProposedTimes：spec §6 S4 场景 t2=1500（t2 > 1200）不再击穿结构硬顶（T-Fix-01）', () => {
+    const m = { tier: 3, taps: 2000, steps12: 400, steps24: 400 };
+    const p = deriveProposedTimes(m, {}, 1500, 1200);
+    assert.equal(p.t1, 1200);
+    assert.ok(p.t2 <= 1196, `t2 须压至 t1−4 以下，实得 ${p.t2}`);
+    assert.ok(p.t1 - p.t2 >= 4);
+    assert.equal(p.k[0], 1);
+    assert.ok(p.k[1] < 1 && p.k[2] < p.k[1] && p.k[2] > 0, `k 序须 1>k[1]>k[2]>0，实得 ${JSON.stringify(p.k)}`);
+});
+
 // ── --apply 机械闸 ──────────────────────────────────────────────────────────
 
 test('--apply 无 --samples-confirmed ⇒ exit 1 且不写关表', () => {
