@@ -39381,6 +39381,124 @@
       ]
     },
     {
+      "path": "games/beads/design/proposals/sec3-5-level-time-cap-draft.md",
+      "tokens": 1980,
+      "lines": 67,
+      "sha256": "dae5dec740bab15b3b52f4ff42542548153a1ed1cb1b5bbdac13e826691e5884",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§3 变更单（草案）：`LEVEL_TIME_MAX` 分档候选顶 —— 普通 600s / BOSS 1200s",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 68,
+          "tokens": 1953,
+          "summary": "文档性质 §3 变更单草案（设计轨，只提案不落值）。本批（WXG-T-1180 开闸批）⛔ 不改 systems-ind",
+          "keywords": [
+            "LEVEL_TIME_MAX",
+            "§3",
+            "BOSS",
+            "WXG",
+            "systems",
+            "ind"
+          ]
+        },
+        {
+          "anchor": "§1 变更内容（定案批执行，本批零改动）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 22,
+          "tokens": 279,
+          "summary": "LEVEL_TIME_MAX_NORMAL —（无此常量，单值 2500 通吃） 600 s 普通关（非章末位）1★ 时",
+          "keywords": [
+            "§1",
+            "LEVEL_TIME_MAX_NORMAL",
+            "变更内容",
+            "定案批执行",
+            "本批零改动"
+          ]
+        },
+        {
+          "anchor": "§2 候选值推导（可重算）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 363,
+          "summary": "1. 现库分布（规划期扫描 207 关，spec §1）：普通 184 关 max 569s（p95 415）；BOSS",
+          "keywords": [
+            "§2",
+            "§1",
+            "spec",
+            "max",
+            "p95",
+            "BOSS"
+          ]
+        },
+        {
+          "anchor": "§3 定案条件（样本门槛，缺一不得落值）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 41,
+          "tokens": 350,
+          "summary": "真机外部首通样本 每难度档有效首通 n ≥ 8 且跨 ≥3 名玩家 ⇒ 直取分档 t_act ÷ pricing.tap",
+          "keywords": [
+            "§3",
+            "t_act",
+            "pricing",
+            "tap",
+            "定案条件",
+            "样本门槛"
+          ]
+        },
+        {
+          "anchor": "§4 下游影响清单（定案批施工面，本批零改动）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 56,
+          "tokens": 293,
+          "summary": "level-import.ts clamp ×2 需 tier/BOSS 感知入参；measuredLevelTime ",
+          "keywords": [
+            "§4",
+            "level",
+            "import",
+            "clamp",
+            "tier",
+            "BOSS"
+          ]
+        },
+        {
+          "anchor": "§5 存档兼容登记",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 132,
+          "summary": "time 变更不影响 v5 存档 starsByUid（判例 K-151）：星级在通关时已固化入档，历史成绩不回溯重算；",
+          "keywords": [
+            "§5",
+            "time",
+            "starsByUid",
+            "存档兼容登记"
+          ]
+        },
+        {
+          "anchor": "§6 定案后动作序（供定案批照抄）",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 68,
+          "tokens": 146,
+          "summary": "1. 真机样本回填 timing-samples.jsonl → 重跑分析器出新基线报告（§3 门槛全过才继续）；",
+          "keywords": [
+            "§6",
+            "§3",
+            "timing",
+            "samples",
+            "jsonl",
+            "定案后动作序"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/sec3-5mm32-render-base-change-final.md",
       "tokens": 13335,
       "lines": 281,
