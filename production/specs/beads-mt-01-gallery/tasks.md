@@ -14,56 +14,56 @@
 
 ## Tasks
 
-- [ ] Task 1: 存档 v6→v7 首通纪念账与云同步 CRDT 合并（`Q2 = A`）
-  - [ ] SubTask 1.1: `save-schema.ts` 新增 `FirstClearRecord`、`firstClearByUid`、`SAVE_VERSION = 7` 与 `migrateV6ToV7`
+- [x] Task 1: 存档 v6→v7 首通纪念账与云同步 CRDT 合并（`Q2 = A`）
+  - [x] SubTask 1.1: `save-schema.ts` 新增 `FirstClearRecord`、`firstClearByUid`、`SAVE_VERSION = 7` 与 `migrateV6ToV7`
     - **目标文件**：`games/beads/src/game/save-schema.ts`
     - **具体改法**：导出 `FirstClearRecord { elapsedMs, stars, clearedAtMs }`；`BeadsSave` 升 `version: 7` 并增 `firstClearByUid: Record<string, FirstClearRecord>`（`defaultBeadsSave()` 为 `{}`）；新增 `migrateV6ToV7` 并注册 `BEADS_MIGRATIONS[6]`；实现 `normalizeFirstClearLedger(raw, levelKeys)`（孤儿剔除、非对象/`stars < 1` 丢弃、`elapsedMs` 钳 `[0, LEVEL_TIME_MAX * 1000]`、`stars` 钳 `[1, STAR_MAX]`、`clearedAtMs` 非负取整），接入 `normalizeBeadsSave` 与 `changed` 判据。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/save-schema.test.ts`
-  - [ ] SubTask 1.2: `cloud-sync.ts` 支持 v7 与 `firstClearByUid` 确定性合并
+  - [x] SubTask 1.2: `cloud-sync.ts` 支持 v7 与 `firstClearByUid` 确定性合并
     - **目标文件**：`games/beads/src/game/cloud-sync.ts`
     - **具体改法**：`mergeBeadsSave` 输出 `version: 7` 并合并 `firstClearByUid`（单边保留；双边并存时：均 `clearedAtMs > 0` 取更小时间戳、仅一方 `> 0` 取该方、平票取更小 `elapsedMs`、再平票取更大 `stars`，确保可交换与幂等）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-sync.test.ts`
-  - [ ] SubTask 1.3: `BeadsGame` 接入墙钟注入、首通记录一次性写入与只读 getter
+  - [x] SubTask 1.3: `BeadsGame` 接入墙钟注入、首通记录一次性写入与只读 getter
     - **目标文件**：`games/beads/src/game/beads-game-types.ts`, `games/beads/src/game/beads-game.ts`
     - **具体改法**：`BeadsGameOptions` 新增 `readonly clock?: () => number`（默认 `() => Date.now()`）；`BeadsGame` 增 `_firstClearByUid` 镜像，在 BOOT / `applyMergedSave` 装载；在 `level-clear` `onEnter` 仅当 `prevStars === 0 && settleKey !== '' && _firstClearByUid[settleKey] === undefined && !_replaySandbox` 时记录 `{ elapsedMs: Math.max(0, Math.round(game.elapsedPlayingMs)), stars, clearedAtMs: Math.max(0, Math.floor(game._clock())) }`（复刷永不覆写）；并入 `_persistProgress` 单次 `save.patch`；导出只读 `firstClearByUid`、`firstClearForLevel(index)`、`settleBestForLevel(index)`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/save-schema.test.ts tests/save-pointer-identity.test.ts tests/save-identity-boot.test.ts`
-  - [ ] SubTask 1.4: 同步既有 `SAVE_VERSION` 钉值测试锁并补齐 v6→v7 与云合并用例
+  - [x] SubTask 1.4: 同步既有 `SAVE_VERSION` 钉值测试锁并补齐 v6→v7 与云合并用例
     - **目标文件**：`games/beads/tests/save-schema.test.ts`, `games/beads/tests/cloud-sync.test.ts`, `games/beads/tests/save-pointer-identity.test.ts`, `games/beads/tests/smart-cadence.test.ts`, `games/beads/tests/bead-style-settings.test.ts`, `games/beads/tests/skin-system.test.ts`
     - **具体改法**：更新 5 处 `SAVE_VERSION` 钉值至 `7` 并附 `WXG-T-1186` 差分注记（不削弱原语义）；在 `save-schema.test.ts` 补 v6→v7 迁移链 + 脏 `firstClearByUid` 降级例；在 `cloud-sync.test.ts` 补 `firstClearByUid` 可交换/幂等合并例。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/save-schema.test.ts tests/cloud-sync.test.ts tests/save-pointer-identity.test.ts tests/smart-cadence.test.ts tests/bead-style-settings.test.ts tests/skin-system.test.ts`
 
-- [ ] Task 2: 几何单源、文案令牌与 `drawBeadFace` 烫熨成品渲染扩展
-  - [ ] SubTask 2.1: 新建 `config/tuning/gallery.ts` 并从 `config/tuning.ts` 导出；补 `COPY_TOKENS.btn_gallery_label`
+- [x] Task 2: 几何单源、文案令牌与 `drawBeadFace` 烫熨成品渲染扩展
+  - [x] SubTask 2.1: 新建 `config/tuning/gallery.ts` 并从 `config/tuning.ts` 导出；补 `COPY_TOKENS.btn_gallery_label`
     - **目标文件**：`games/beads/src/config/tuning/gallery.ts`, `games/beads/src/config/tuning.ts`, `games/beads/src/config/copy-tokens.ts`, `games/beads/src/view/meta-widgets.ts`
     - **具体改法**：定义 `GALLERY_IRONED_EDGE_RATIO = 1.04`、`GALLERY_MENU_BTN = { x: 586, w: 140, h: 88 }` 与 `GALLERY_GEO`（零裸 hex；所有热区 ≥ `TOUCH_MIN=88` 且零重叠）；`copy-tokens.ts` 增 `btn_gallery_label: '展厅'`；`meta-widgets.ts::label` 补 `case 'open-gallery'`。
     - **验证命令**：`pnpm run typecheck && pnpm run check:arch`
-  - [ ] SubTask 2.2: `menu-signage.ts::drawBeadFace` 增加可选尾部参数 `ironed = false`
+  - [x] SubTask 2.2: `menu-signage.ts::drawBeadFace` 增加可选尾部参数 `ironed = false`
     - **目标文件**：`games/beads/src/view/menu-signage.ts`
     - **具体改法**：`ironed === false`（默认）保持原分支零变动；`ironed === true` 时强制 `faceOpts.hideHole = true`、使用 `beadEdge = pitch * GALLERY_IRONED_EDGE_RATIO`（回退方块档 `block = pitch` 零缝铺满），透传 `styleId ?? DEFAULT_BEAD_STYLE_ID`，末笔保持 `drawThumbOutline`。零额外热路径分配。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/thumb-outline.test.ts tests/arc-wall-locked.test.ts`
 
-- [ ] Task 3: 展厅双层弹窗视图、布局热区、路由与壳层接线（`Q1/Q3/Q4 = A`）
-  - [ ] SubTask 3.1: 扩展 `meta-types.ts`、`meta-layout.ts`、`meta-menu.ts` 主菜单右侧入口与双弹窗布局
+- [x] Task 3: 展厅双层弹窗视图、布局热区、路由与壳层接线（`Q1/Q3/Q4 = A`）
+  - [x] SubTask 3.1: 扩展 `meta-types.ts`、`meta-layout.ts`、`meta-menu.ts` 主菜单右侧入口与双弹窗布局
     - **目标文件**：`games/beads/src/view/meta-types.ts`, `games/beads/src/view/meta-layout.ts`, `games/beads/src/view/meta-menu.ts`
     - **具体改法**：扩展 `MetaOverlay`、9 个 `MetaAction` 与 `MetaViewData` 只读展厅字段；`AnchoredMenuGeo` 增 `galleryBox`/`galleryHit`（`GALLERY_MENU_BTN.x`, `ctaBox.y`, `140`, `88`，与 `demoBox` 对称）并在 `menuLayoutAnchored` 注册 `open-gallery`、`drawMenuAnchored` 绘制「展厅」纸钮；新增 `galleryLayout()`（章节 ◀/▶ + 3×3 `gallery-pick` + 底部/右上关闭 + 牌外 4 条 `dismiss-gallery`）与 `galleryCardLayout()`（4 枚 `gallery-select-style` + 底部/右上关闭 + 牌外 4 条 `dismiss-gallery-card`）并挂入 `LAYOUT_BUILDERS` 表。
     - **验证命令**：`pnpm run typecheck && pnpm run check:arch`
-  - [ ] SubTask 3.2: 新建纯视图模块 `view/gallery-view.ts` 并接入 `view/meta-view.ts` 表查
+  - [x] SubTask 3.2: 新建纯视图模块 `view/gallery-view.ts` 并接入 `view/meta-view.ts` 表查
     - **目标文件**：`games/beads/src/view/gallery-view.ts`, `games/beads/src/view/meta-view.ts`
     - **具体改法**：实现 `formatDurationMmSs`、`formatDateYmd`、`drawGalleryPage`（复用 `drawModalPlate` + 标题「拼豆展厅」+ 总收藏进度 + 章节翻页条 + 3×3 作品墙：已通画 `drawBeadFace(..., ironed=true)` + 星级，未通画暗影凹槽/未收集标 + 关闭钮与右上 ✕）与 `drawGalleryCardPage`（复用 `drawModalPlate` + 标题「完成纪念卡」+ 副标题/馆藏号 + 玻璃橱窗 `drawBeadFace(..., ironed=true, styleId=galleryPreviewStyle)` + 4 款材质预览切换条含已拥有/选中高亮/未拥有锁态 + 纪念卡信息区含首通用时/首通日期或「早期版本通关」降级文案、最高星、品质分、色数·豆数·难度 + 未拥有点击提示 + 底部「返回」钮与右上 ✕）。在 `meta-view.ts` 的 `META_PAGES` 与 `BASE_PAGE` 登记 `'gallery'` 与 `'gallery-card'`（零 `overlay ===` 串判、零裸 hex/rgba、仅 `import type` 依赖 `save-schema`）。
     - **验证命令**：`pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread`
-  - [ ] SubTask 3.3: `phase-route-binder.ts` 与 `beads-shell.ts` 完成路由注册与壳层投影/交互编排
+  - [x] SubTask 3.3: `phase-route-binder.ts` 与 `beads-shell.ts` 完成路由注册与壳层投影/交互编排
     - **目标文件**：`games/beads/src/ui/phase-route-binder.ts`, `games/beads/src/game/beads-shell.ts`
     - **具体改法**：`PhaseRouteBinder` 注册 `gallery` 与 `gallery-card` 模态路由（`scrimAlpha: UI_SCRIM.alpha`）；`BeadsShell` 构造 `BeadsGame` 时透传 `clock: this._clock`；预分配 `_gallerySlots` / `_galleryLevels` / `_galleryOwnedStyles` 缓冲；实现 `_openGallery` / `_stepGalleryArc` / `_openGalleryCard` / `_selectGalleryStyle` / `_closeGalleryCard` / `_closeGallery`：打开展厅默认落当前走马灯大关与当前 `play.beadStyle`，汇总全库 `totalCleared/totalLevels/totalStars/maxStars` 与章内进度；未通关格点击拦截；点已拥有材质仅改局部 `_galleryPreviewStyle`（**不动 `play.beadStyle`**），点未拥有材质写 `galleryLockedHint` 不报错；`close-gallery-card` / `dismiss-gallery-card` 仅弹出纪念卡回展厅并清瞬态；`close-gallery` / `dismiss-gallery` 回主菜单。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts tests/meta-menu-wall.test.ts`
 
-- [ ] Task 4: 全场景单测补齐、既有用例适配、Cocos 镜像与 `main-menu` 金样本重抓
-  - [ ] SubTask 4.1: 更新主菜单动作白名单测试断言（9→10，含 `open-gallery`）并新建 `tests/gallery.test.ts`
+- [x] Task 4: 全场景单测补齐、既有用例适配、Cocos 镜像与 `main-menu` 金样本重抓
+  - [x] SubTask 4.1: 更新主菜单动作白名单测试断言（9→10，含 `open-gallery`）并新建 `tests/gallery.test.ts`
     - **目标文件**：`games/beads/tests/meta-menu-wall.test.ts`, `games/beads/tests/beads-shell.test.ts`, `games/beads/tests/gallery.test.ts`
     - **具体改法**：`meta-menu-wall.test.ts` 与 `beads-shell.test.ts` 的主菜单动作白名单补入 `'open-gallery'`；新建 `gallery.test.ts` 完整覆盖 `spec.md §6` Scenario 1–6（主菜单入口打开/进度统计、章节切换与首尾越界钳制、未通关格点击零事件、首通记录不可变性与重玩不覆写、已拥有/未拥有材质局部预览不污染 `settings.beadStyle`、双层栈逐层关闭、v6→v7 升级与老档「早期版本通关」降级、`drawBeadFace` `ironed=true` 无孔闭缝对比、热区 ≥ 88 且两两零重叠、全链路零玩法事件与零扣心）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/gallery.test.ts tests/meta-menu-wall.test.ts tests/beads-shell.test.ts`
-  - [ ] SubTask 4.2: 同步 Cocos 镜像、按官采流程重抓 `main-menu` 金样本并登记 §12
+  - [x] SubTask 4.2: 同步 Cocos 镜像、按官采流程重抓金样本并登记 §12（2026-12-06 用户裁定改口径为 5 态）
     - **目标文件**：`games/beads/cocos/assets/scripts/game/**`, `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`, `docs/architecture/ui-architecture-beads.md`
-    - **具体改法**：先跑 `pnpm run framework:sync` 同步全部源码镜像；待功能代码提交成干净锚后，用官方 `ui-golden-capture.ts`（`WXG298_SOURCE_REV=$(git rev-parse --short HEAD) node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts`）重抓金样本，逐态核验**仅 `main-menu` 1 态变化、其余 10 态 sha 逐字节不变**，并在 `docs/architecture/ui-architecture-beads.md §12` 登记漂移归因；最后全量自验并勾完 `checklist.md`。
+    - **具体改法**：先跑 `pnpm run framework:sync` 同步全部源码镜像；待功能代码提交成干净锚 `58c14c05` 后，用官方 `ui-golden-capture.ts`（`WXG298_SOURCE_REV=$(git rev-parse --short HEAD) node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts`）重抓金样本。官采两遍自证 PASS；实测 5 态漂移（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`，各 +1 rect +1 text = 遮罩下底页新增「展厅」纸钮），其余 6 态 sha 逐字节不变。2026-12-06 用户裁定「改口径为 5 态」：破例外修订 `spec.md §4/§6`，并在 `docs/architecture/ui-architecture-beads.md §12` 登记 5 态归因；最后全量自验并勾完 `checklist.md`。
     - **验证命令**：`pnpm run framework:sync:check && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/gallery.test.ts && pnpm run verify`
 
 ## Task Dependencies

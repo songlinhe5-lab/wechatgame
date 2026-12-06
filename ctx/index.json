@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "bed8379599e39a637a86d55e50177d5b25ca2b3ce03e24ad9792eb943010a6f0",
+      "sha256": "0e064bbc76c149b548bac8f8a7f057f2b26d31158a933cda37a35d431eb29282",
       "tier": "normal",
       "sections": [
         {
@@ -15242,17 +15242,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 70157,
-      "lines": 484,
-      "sha256": "a9446486944c16b93c17f94cccc27673864ba14de0cd5fc38f5c1b98a3aebb52",
+      "tokens": 70434,
+      "lines": 486,
+      "sha256": "7757ea2e41bebd7a1c08598d00dbc330175895c58aea569f0a8c7d3785592960",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 485,
-          "tokens": 70138,
+          "endLine": 487,
+          "tokens": 70415,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15422,8 +15422,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 481,
-          "tokens": 65085,
+          "endLine": 483,
+          "tokens": 65362,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15434,8 +15434,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 482,
-          "endLine": 485,
+          "startLine": 484,
+          "endLine": 487,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -130162,9 +130162,9 @@
     },
     {
       "path": "production/specs/beads-mt-01-gallery/checklist.md",
-      "tokens": 1043,
+      "tokens": 1181,
       "lines": 34,
-      "sha256": "af4f3aa3854ddcadbf1c4b91058a1c17416643c989ce43a7fc9f156b9235dca9",
+      "sha256": "2025f47f4aa2fc886c80fba8300d69f2e20efc938e0256af111e6b06b05510db",
       "tier": "normal",
       "sections": [
         {
@@ -130172,7 +130172,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 1022,
+          "tokens": 1160,
           "summary": "关联：production/specs/beads-mt-01-gallery/spec.md ｜ tasks.md ｜",
           "keywords": [
             "Checklist",
@@ -130189,7 +130189,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 156,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带工作树并发脏文件 games/be",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带工作树并发脏文件 games/be",
           "keywords": [
             "§4",
             "spec",
@@ -130203,7 +130203,7 @@
           "startLine": 10,
           "endLine": 16,
           "tokens": 253,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "§20",
             "scene",
@@ -130218,8 +130218,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 25,
-          "tokens": 255,
-          "summary": "[ ] games/beads/tests/gallery.test.ts 真实断言了 spec.md §6 全部 6 ",
+          "tokens": 317,
+          "summary": "[x] games/beads/tests/gallery.test.ts 真实断言了 spec.md §6 全部 6 ",
           "keywords": [
             "§6",
             "games",
@@ -130234,8 +130234,8 @@
           "level": 2,
           "startLine": 26,
           "endLine": 30,
-          "tokens": 142,
-          "summary": "[ ] 已运行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "tokens": 217,
+          "summary": "[x] 已运行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "pnpm",
             "run",
@@ -130265,17 +130265,17 @@
     },
     {
       "path": "production/specs/beads-mt-01-gallery/spec.md",
-      "tokens": 5865,
-      "lines": 208,
-      "sha256": "dd111cb8c8d390bbbda2a363f210081af1c0fa53a82eb3cfc12f11aafb162c5f",
+      "tokens": 5972,
+      "lines": 209,
+      "sha256": "5551b51ace7f8220309c7795c67fd7a058789f9cd5b25d32f040ec66d6007d3e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§TODO-MT-01：我的拼豆展厅（Gallery）主菜单子页 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 209,
-          "tokens": 5845,
+          "endLine": 210,
+          "tokens": 5952,
           "summary": "Feature: beads-mt-01-gallery",
           "keywords": [
             "TODO",
@@ -130383,8 +130383,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 118,
-          "endLine": 168,
-          "tokens": 728,
+          "endLine": 169,
+          "tokens": 782,
           "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。工作树现存未提交改动 M games/beads/pack",
           "keywords": [
             "Hard",
@@ -130415,8 +130415,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 129,
-          "endLine": 157,
-          "tokens": 389,
+          "endLine": 158,
+          "tokens": 443,
           "summary": "games/beads/src/config/tuning.ts",
           "keywords": [
             "games",
@@ -130430,8 +130430,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 158,
-          "endLine": 168,
+          "startLine": 159,
+          "endLine": 169,
           "tokens": 148,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
@@ -130444,8 +130444,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 169,
-          "endLine": 179,
+          "startLine": 170,
+          "endLine": 180,
           "tokens": 168,
           "summary": "❌ TODO-MT-02：成品海报离屏渲染导出与 SocialPort.share 微信分享入口",
           "keywords": [
@@ -130460,9 +130460,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 180,
-          "endLine": 209,
-          "tokens": 1188,
+          "startLine": 181,
+          "endLine": 210,
+          "tokens": 1241,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -130473,8 +130473,8 @@
         {
           "anchor": "§Scenario 1: 主菜单入口打开展厅与收藏进度投影",
           "level": 3,
-          "startLine": 182,
-          "endLine": 185,
+          "startLine": 183,
+          "endLine": 186,
           "tokens": 156,
           "summary": "WHEN 玩家处于主菜单（screen === 'menu', overlay === 'none'），点击 CTA 右",
           "keywords": [
@@ -130489,8 +130489,8 @@
         {
           "anchor": "§Scenario 2: 章节切换与边界钳制",
           "level": 3,
-          "startLine": 186,
-          "endLine": 189,
+          "startLine": 187,
+          "endLine": 190,
           "tokens": 95,
           "summary": "WHEN 玩家在 gallery 弹窗点击 gallery-prev-arc / gallery-next-arc",
           "keywords": [
@@ -130505,8 +130505,8 @@
         {
           "anchor": "§Scenario 3: 已通关格渲染烫熨定型成品，未通关格点击拦截",
           "level": 3,
-          "startLine": 190,
-          "endLine": 193,
+          "startLine": 191,
+          "endLine": 194,
           "tokens": 110,
           "summary": "WHEN 某大关仅第 1、2 关已通关（stars > 0），第 3–9 关未通关（stars === 0）",
           "keywords": [
@@ -130521,8 +130521,8 @@
         {
           "anchor": "§Scenario 4: 首次完成纪念卡与首通记录不可变性（v6→v7）",
           "level": 3,
-          "startLine": 194,
-          "endLine": 197,
+          "startLine": 195,
+          "endLine": 198,
           "tokens": 162,
           "summary": "WHEN 玩家首次通关 L1（prevStars === 0，有效耗时 84320ms，获得 2★，墙钟 clock()",
           "keywords": [
@@ -130537,8 +130537,8 @@
         {
           "anchor": "§Scenario 5: 材质局部预览切换与未拥有拦截（`Q3 = A`）",
           "level": 3,
-          "startLine": 198,
-          "endLine": 201,
+          "startLine": 199,
+          "endLine": 202,
           "tokens": 208,
           "summary": "WHEN 玩家仅拥有 facet-4 与 matte（未拥有 jelly / pearl），当前全局 settings.",
           "keywords": [
@@ -130553,8 +130553,8 @@
         {
           "anchor": "§Scenario 6: 老档 v1–v6 升级、异常脏档降级与云同步合并",
           "level": 3,
-          "startLine": 202,
-          "endLine": 205,
+          "startLine": 203,
+          "endLine": 206,
           "tokens": 189,
           "summary": "WHEN 载入 v6 存档（无 firstClearByUid，但 L1 已有 starsByUid[L1] = 3），",
           "keywords": [
@@ -130569,9 +130569,9 @@
         {
           "anchor": "§Scenario 7: 金样本与封箱基线零意外漂移",
           "level": 3,
-          "startLine": 206,
-          "endLine": 209,
-          "tokens": 124,
+          "startLine": 207,
+          "endLine": 210,
+          "tokens": 177,
           "summary": "WHEN 运行 ui-golden.test.ts 与 bead-style-seal / drawBeadFace 回",
           "keywords": [
             "Scenario",
@@ -130586,9 +130586,9 @@
     },
     {
       "path": "production/specs/beads-mt-01-gallery/tasks.md",
-      "tokens": 3449,
+      "tokens": 3530,
       "lines": 77,
-      "sha256": "aba90b7253d736a1d03415128d92216947c5674dc1550626da5b53e01ea5f0f8",
+      "sha256": "68b2b978c2ba65a2e99ddc1d6af9a81f6fe4da130422b26bc9e34431e916998b",
       "tier": "normal",
       "sections": [
         {
@@ -130596,7 +130596,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 78,
-          "tokens": 3429,
+          "tokens": 3510,
           "summary": "关联 Spec：production/specs/beads-mt-01-gallery/spec.md ｜ Task ",
           "keywords": [
             "Tasks",
@@ -130628,8 +130628,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 68,
-          "tokens": 2920,
-          "summary": "[ ] Task 1: 存档 v6→v7 首通纪念账与云同步 CRDT 合并（Q2 = A）",
+          "tokens": 3001,
+          "summary": "[x] Task 1: 存档 v6→v7 首通纪念账与云同步 CRDT 合并（Q2 = A）",
           "keywords": [
             "Tasks",
             "Task",

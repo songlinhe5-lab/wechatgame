@@ -150,10 +150,11 @@
 - `games/beads/tests/skin-system.test.ts`
 - `games/beads/tests/meta-menu-wall.test.ts`
 - `games/beads/tests/beads-shell.test.ts`
-- `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（仅允许在干净提交锚由 `ui-golden-capture.ts` 官采更新，且仅 `main-menu` 1 态变化，其余 10 态 sha 逐字节不变）
-- `docs/architecture/ui-architecture-beads.md`（仅 §12 登记 `main-menu` 金样本漂移归因）
+- `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（仅允许在干净提交锚由 `ui-golden-capture.ts` 官采更新；2026-12-06 用户裁定口径：5 态漂移，其余 6 态 sha 逐字节不变）
+- `docs/architecture/ui-architecture-beads.md`（仅 §12 登记 5 态金样本漂移归因）
 - `production/specs/beads-mt-01-gallery/tasks.md`
 - `production/specs/beads-mt-01-gallery/checklist.md`
+- `production/specs/beads-mt-01-gallery/spec.md`（破例外：仅本单 §4 白名单注与 §6 Scenario 7 验收口径，2026-12-06 用户裁定「改口径为 5 态」）
 
 ### 明确禁止触碰
 - ⛔ 任何 `.scene` / `.prefab` / `.meta` 文件（L1）
@@ -205,4 +206,4 @@
 
 ### Scenario 7: 金样本与封箱基线零意外漂移
 - **WHEN** 运行 `ui-golden.test.ts` 与 `bead-style-seal` / `drawBeadFace` 回归测试
-- **THEN** 除 `main-menu` 1 态因新增右侧「展厅」纸钮按官采流程重抓并登记 `ui-architecture-beads.md §12` 外，其余 10 个 UI 金样态 sha 逐字节不变，`drawBeadFace(..., ironed=false)` 与盘面封箱 `wxg-t-211-s3-seal.json` 零漂移，`check:arch` / `check:es5spread` / `framework:sync:check` / `verify` 全绿。
+- **THEN** 2026-12-06 用户裁定改口径：新增右侧「展厅」纸钮使主菜单底页多 1 rect + 1 text，故 `main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` 共 5 态（后四态为主菜单底页在遮罩下的同一增量）按官采流程重抓并登记 `ui-architecture-beads.md §12`；其余 6 态 sha 逐字节不变，`drawBeadFace(..., ironed=false)` 与盘面封箱 `wxg-t-211-s3-seal.json` 零漂移，`check:arch` / `check:es5spread` / `framework:sync:check` / `verify` 全绿。
