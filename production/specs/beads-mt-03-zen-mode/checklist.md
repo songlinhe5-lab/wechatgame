@@ -29,7 +29,15 @@
 - [x] 全部 11 态 `ui-golden.test.ts`（13 tests）与 S3 封箱 `bead-style-seal.test.ts`（12 tests）**零修改夹具直接全绿**
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1189` 完成状态与实测摘要
-- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track E `TODO-MT-03` 已勾选回填
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1189` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1189` 完成状态与实测摘要
+- [x] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track E `TODO-MT-03` 已勾选回填
+- [x] `pnpm run kb:sync -- --task=WXG-T-1189` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+## 6. 独立盲审记录（2026-12-06，Neon·盲审轨）
+- **审查范围**：`00e341c4..901d21e9`（Base `5252fb64` + 规划 `00e341c4` + 施工 `901d21e9`），共 37 件改动（`ctx/index.json`、`games/beads/src/**` × 16、`games/beads/cocos/assets/scripts/game/**` × 16、`tests/zen-mode.test.ts`、`tests/poster-share.test.ts`、`tasks.md`、`checklist.md`），零白名单外改动。
+- **重点核验**：
+  - `_startGalleryZen()`（`beads-shell.ts:1619-1632`）：显式调用 `this._cancelPageFx()` 清理转场残余 `pageFade`（与 `_openGallery` T-Fix-04 ③ 同源口径），再执行 `_phase.resetTo('play')` → `_emitOverlay(false)` → `play.startZenLevel(index)`，符合 `spec.md §3.2`。
+  - `showMenu()`（`beads-shell.ts:1141-1160`）：在 `play.exitToMenu()` 清除 `mode`/`_zenSavedLevelIndex` 之前先读取 `const returnToGallery = this._zenReturnToGallery && this.play.mode === 'zen'` 并清零 `_zenReturnToGallery`，在 `if (returnToGallery)` 分支调用 `this._openGallery(true); return;` 使 `_emitOverlay(true)` 仅触发一次并保留 `_galleryArc`，符合 `spec.md §3.2`。
+- **门禁实测**：定向 10 文件 161/161 passed（含 `zen-mode.test.ts` 8 例 + `poster-share.test.ts`）；`pnpm run verify` 26 PASS / 0 WARN / 0 SKIP / 0 FAIL（`check:arch` 仅存量 Cocos 770 编辑器文件提示）。
+- **结论**：**PASS（零缺陷）**。

@@ -402,6 +402,12 @@
       "reason": "Token Plan 逐批用量台账正本（每批出图/修复的调用数、出图数、浪费数、留档张数与量化读数按时间序单段追加，一次一行不再合并），与 TASKS-DETAIL（WXG-T-566）/ g4-regression-report（WXG-T-084）同族：只追加历史、⛔ 不静默删（K-053），读侧只查最近批次、开发期从不整读；WXG-T-1057 追加 A03-P09 v5 行后 19050 tok 越 ledger 类 16000 上限",
       "note": "撤销条件（⛔ 不得靠豁免放任无界膨胀）：下次再触本件且单次增幅 >500 tok，先评估按大关（A01/A02/A03…）拆为 ledger-A0N.md 并把 series-spec / 批目录引用改指分册，顶回 ≤16000 即撤销；不得二次追加同类豁免。登记人 = 主理人(Trae CN)",
       "taskId": "WXG-T-1057"
+    },
+    {
+      "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
+      "reason": "beads 玩法优化总路线图（Track A–E 多轨并列与 TODO 勾选状态同页互查）；WXG-T-1189 仅勾选 TODO-MT-03 并附单行完成标注即 16008 tok（超 ledger 16000 门仅 8 tok），读取走 ctx 章节锚点局部读、从不整读",
+      "note": "撤销条件（⛔ 不得靠豁免放任无界膨胀）：下次再触本件且单次增幅 >500 tok，先将已收口 Track A–E 历史明细外移归档、正文只留索引与活跃 TODO，顶回 ≤16000 即撤销。登记人 = 主理人(Neon)",
+      "taskId": "WXG-T-1189"
     }
   ]
 }

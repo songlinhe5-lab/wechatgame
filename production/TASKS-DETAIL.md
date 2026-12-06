@@ -15447,7 +15447,12 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：TODO-MT-03 禅意无倒计时重拼模式（交接包）
 
-**状态**：🔄 规划就绪/待施工（2026-12-06，Neon·规划轨；用户拍板 Q1–Q4=A）
+**状态**：✅ 完成（2026-12-06，一轮盲审 PASS 零缺陷；Neon·规划/盲审轨 ／ 执行端 `901d21e9`）
+
+**施工与盲审实测（2026-12-06）**：
+- **落地 commit**：`901d21e9`（`00e341c4..901d21e9` 共 37 件改动，100% 落入白名单：16 件 `games/beads/src/**` + 16 件 Cocos 镜像 + `tests/zen-mode.test.ts` + `tests/poster-share.test.ts` + `ctx/index.json` + `tasks.md` / `checklist.md`）。
+- **重点核验**：`_startGalleryZen()` 调用 `_cancelPageFx()` 清理转场残余 `pageFade` 再切 `play`；`showMenu()` 在 `exitToMenu()` 前读取并清零 `_zenReturnToGallery`，经 `this._openGallery(true); return;` 单次 `_emitOverlay(true)` 返回展厅且保留 `_galleryArc`。
+- **实测门禁**：定向 10 文件 161/161 passed（含 `zen-mode.test.ts` 8 例）；`pnpm run verify` 26 PASS / 0 WARN / 0 SKIP / 0 FAIL；`pnpm run kb:sync -- --task=WXG-T-1189` 新增 0 / 修改 0 / 激活 0 / 归档 0。
 
 **目标与范围（用户 2026-12-06 四问拍板）**：
 - **Q1 = A**：仅展厅纪念卡（`gallery-card`）单入口，支持已通关画作无压重拼；底部改为对称三钮「返回 / 禅意重拼 / 分享海报」（`cardBack`/`cardZen`/`cardShare` 各 `156×88`，间距 `14`，与 `cardInfo` 齐边）；不动 `level-detail` 既有 Figma `92:36` 稿面，零 UI 金样本漂移。

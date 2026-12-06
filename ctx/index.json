@@ -422,17 +422,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4473,
-      "lines": 146,
-      "sha256": "3e941a94e6174b75fb88661c3971cba339c2339fdd167f5d1d6bcb5e6fe9330a",
+      "tokens": 4520,
+      "lines": 147,
+      "sha256": "7c712d6260c50aaec9f444bf0cf4c3b17facb32fad8f2cf7a46fd05b931e7663",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 147,
-          "tokens": 4460,
+          "endLine": 148,
+          "tokens": 4507,
           "summary": "生成：2026-12-06 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 521438 15460 normal",
+          "summary": "1 production/TASKS-DETAIL.md 521675 15465 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -476,8 +476,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 121,
-          "tokens": 2968,
+          "endLine": 122,
+          "tokens": 3015,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -491,8 +491,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 122,
-          "endLine": 147,
+          "startLine": 123,
+          "endLine": 148,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "fac21a16338ca43dd91a798f51e59c06c983ce208cf0fb49518693b18a80a8c1",
+      "sha256": "a49b80297f2da83db637f9b62a247c89becb1f3171fae642810209c9b7afdf75",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 489 行 / 152280 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 489 行 / 152359 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15460 行 / 521438 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15465 行 / 521675 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15461 · §WXG-T-1178=15190+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15466 · §WXG-T-1178=15190+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 521438,
-      "lines": 15460,
-      "sha256": "3b0dd80a5b12426b28fa7a13a8ff2f875c536273083cbd30a7bd91e90e16817a",
+      "tokens": 521675,
+      "lines": 15465,
+      "sha256": "c6018d6846d879debfe4557d1ebd1900eca01326fb136960c253928d260f12a5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15461,
-          "tokens": 521421,
+          "endLine": 15466,
+          "tokens": 521658,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101159,8 +101159,8 @@
           "anchor": "§WXG-T-1189",
           "level": 2,
           "startLine": 15446,
-          "endLine": 15461,
-          "tokens": 687,
+          "endLine": 15466,
+          "tokens": 923,
           "summary": "名称：TODO-MT-03 禅意无倒计时重拼模式（交接包）",
           "keywords": [
             "WXG",
@@ -101171,9 +101171,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 152280,
+      "tokens": 152359,
       "lines": 489,
-      "sha256": "a095bb84afd12f2592a1ff7b1947ed139ca337b082a9a4a925be125c17024668",
+      "sha256": "1ea41622288ecfe65bf9bdee97eb3030c4ee65f57f25bf27569ad7b45e9fd166",
       "tier": "hot",
       "sections": [
         {
@@ -101181,7 +101181,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 490,
-          "tokens": 152271,
+          "tokens": 152350,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103676,9 +103676,9 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 16000,
+      "tokens": 16008,
       "lines": 300,
-      "sha256": "dec4361f8c30fc56ed2f1b9ff8b81369cd693b7ad471ce3954bbdb220d6a5e39",
+      "sha256": "12ef41f8c6815c7ef3785c7fd76f571653e114c6a9a99999f247acbaf5c48685",
       "tier": "normal",
       "sections": [
         {
@@ -103686,7 +103686,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 301,
-          "tokens": 15968,
+          "tokens": 15977,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -104000,7 +104000,7 @@
           "level": 2,
           "startLine": 225,
           "endLine": 280,
-          "tokens": 4987,
+          "tokens": 4996,
           "summary": "",
           "keywords": [
             "TODO",
@@ -104080,7 +104080,7 @@
           "level": 3,
           "startLine": 269,
           "endLine": 280,
-          "tokens": 583,
+          "tokens": 592,
           "summary": "[x] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
             "Track",
@@ -131260,17 +131260,17 @@
     },
     {
       "path": "production/specs/beads-mt-03-zen-mode/checklist.md",
-      "tokens": 1080,
-      "lines": 35,
-      "sha256": "391b538ef1318c385b78a6b9622a55f800fbf809fb00653200cae47b8d1e106f",
+      "tokens": 1480,
+      "lines": 43,
+      "sha256": "e2aa8993d17df32b181af197326dcbd3b2f5b997f1c2b3b0bf4e1ea38e763996",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-MT-03 禅意无倒计时重拼模式（Zen Mode）",
           "level": 1,
           "startLine": 1,
-          "endLine": 36,
-          "tokens": 1060,
+          "endLine": 44,
+          "tokens": 1460,
           "summary": "关联：production/specs/beads-mt-03-zen-mode/spec.md ｜ tasks.md ",
           "keywords": [
             "Checklist",
@@ -131347,8 +131347,8 @@
           "level": 2,
           "startLine": 31,
           "endLine": 36,
-          "tokens": 120,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 134,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -131356,6 +131356,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审记录（2026-12-06，Neon·盲审轨）",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 44,
+          "tokens": 368,
+          "summary": "审查范围：00e341c4..901d21e9（Base 5252fb64 + 规划 00e341c4 + 施工 901",
+          "keywords": [
+            "Neon",
+            "e341c4",
+            "d21e9",
+            "Base",
+            "fb64",
+            "独立盲审记录"
           ]
         }
       ]
