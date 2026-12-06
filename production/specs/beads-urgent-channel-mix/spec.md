@@ -76,7 +76,7 @@
 | A1 | 新 clip 时长 ≤235ms（capMs 1000 内）、SIZES 表更新、`audio-asmr-assets` 预算守卫绿 | 机验 |
 | A2 | 高频层主能量 ≥250Hz（脚本内 FFT 或分音表核对：基频 330 + partial 2 ⇒ 660）| 机验（生成端） |
 | A3 | 1Hz 周期、0.9s 限流、`timer:urgent/tick` 派发断言逐字不动（`audio-cadence` / A05 相关例原样绿） | 机验 |
-| A4 | **真机扫码听检：告急段心跳可感知且不与 `sfx_place` 糊混** | **人工门（K-251）** |
+| A4 | **真机扫码听检：告急段心跳可感知且不与 `sfx_place` 糊混** | **人工门（K-251）** ✅ **PASS（2026-12-06 用户扫码）**：「心跳可感知」「与落座音可区分」；记录 `production/qa/beads/test-cases-g-perceptual.md` §G.7 |
 | A5 | 文档三处注落地、`check:links` 绿 | 机验 |
 | A6 | `framework:sync:check` 一致；`verify` 全绿 0 SKIP | 机验 |
 

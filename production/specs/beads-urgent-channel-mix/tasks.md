@@ -21,14 +21,14 @@
 
 ## Task 4 · 验证与真机听检
 - [x] 4.1 定向：`vitest run tests/audio-asmr-assets.test.ts tests/audio-cadence.test.ts` + beads 全量（A05/A3 派发例原样绿）。（cadence 15 绿；beads 全量 163 文件 2291 绿 7 skip = 存量环境性跳过，非本批引入）
-- [ ] 4.2 真机扫码听检（A4，人工门 K-251）：告急段心跳可感知、与落座音不糊混；结论回写 spec §6-A4 行 + `production/qa/beads/` 听检记录。
+- [x] 4.2 真机扫码听检（A4，人工门 K-251）：告急段心跳可感知、与落座音不糊混；结论回写 spec §6-A4 行 + `production/qa/beads/` 听检记录。（**PASS 2026-12-06**：「心跳可感知」「与落座音可区分」；§G.7 已记；用户另提「倒计时结束边界音」设计候选 → 另单）
 - [x] 4.3 G3 顺检：`sfx_reject` 主能量 vs 辐射下限对照，只登记不改（结论进 checklist）。（基频 150Hz **低于**辐射下限 180–250Hz，但 partial 2.4/4.9 = 360/735Hz + 第二 strike 296Hz 在地板上方 ⇒ 小喇叭可闻但低频质感薄；1179 扫码仅报心跳未报 reject 不可闻 = 旁证。不改，若听感需另单）
 - [x] 4.4 `pnpm run verify` 全绿 0 SKIP（含 ui-golden 零漂移自证「本批不触渲染」）。（PASS 26 / WARN 0 / SKIP 0 / FAIL 0）
 
 ## Task 5 · 收口
-- [ ] 5.1 台账回填（主表行 + DETAIL 施工记录）；`pnpm run check:tasks` 绿。
-- [ ] 5.2 沉淀候选回传（0–3 条）；`kb:sync` 统计摘入会话结论。
-- [ ] 5.3 提交 + push（pathspec 隔离，并发披露同 1182 口径）；`git ls-remote` 取证。
+- [x] 5.1 台账回填（主表行 + DETAIL 施工记录）；`pnpm run check:tasks` 绿。
+- [x] 5.2 沉淀候选回传（0–3 条）；`kb:sync` 统计摘入会话结论。（候选：①资产↔配方无内容交叉核验守卫（M1 绿实证）②频谱类判据须逐 bin 勿总量阈值（M2 实证）；三片全贴 8000 顶 ⇒ 入账走再切批另单，详见 checklist §5）
+- [x] 5.3 提交 + push（pathspec 隔离，并发披露同 1182 口径）；`git ls-remote` 取证。（机械批 `96462bdc` 已推；收口批本提交）
 
 ## Review Fix Queue
 （盲审端追加 `T-Fix-*`；当前空）
