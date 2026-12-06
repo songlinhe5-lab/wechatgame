@@ -15274,7 +15274,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）
 
-**状态**：✅ 施工完成待盲审（2026-12-06，Trae·执行端）；盲审范围 = `83805536..`（本单施工提交链，起点 = 规划提交）。
+**状态**：✅ 完成（2026-12-06，Trae·执行端施工 + Qoder·盲审 PASS 零缺陷）；盲审范围 = `83805536..4b5362f6`（2 提交：`b3d17685` 施工 + `4b5362f6` 收尾）。
 
 **来源**：WXG-T-1181 盲审收口登记的「只报不修」三条（交接包 §6），用户令「待规划端另单」⇒ 本单领号 **1182**（头注同步改「下一可用 1183」；领号时核对 TASKS-DETAIL 无 1182 占号、未追踪文件无占号，K-046）。
 
@@ -15299,4 +15299,12 @@ tick 18.1  引 3.5  空 16.4 ms
 - **T3 P2-B**：framediff `ARMS = registeredStyleIds()`、`BASELINE = ARMS[0]`、护栏翻转为 total/sha 全等（frame0 护栏保留）；实跑四臂 total=1836/sha 全等、闭合 holds、逐臂 beadStyle 断言过；§11.2-e 追加（取实跑读数）+ C7 指针行。M3 变异红（`MUT-M3 臂间必互异` AssertionError）还原复绿。
 - **T4**：守卫 `seal-fixture-consistency.test.ts` 红基线先行（`1fe79b3c ≠ febe50e7` 实证 P3）→ 干净锚 worktree `b3d17685` 复取两遍（frame78=1836/frame0=1290/cases=96/45 逐字不变、两遍产物 sha256 相同）→ flow 整段替换（diff 仅 1 行 `#2A2E43→#6E7288` + provenance + 补20 登记）→ 守卫转绿 + seal 12/12 + ui-golden 13/13 零重抓。M4 红（手改 L3514 ⇒ 守卫红）还原 `restored: identical`。锚 worktree 用后已清理。
 - **T5**：typecheck / check:arch / check:es5spread / check:frozen-values / 定向 vitest 146 例 / **verify 26 PASS 0 FAIL 0 SKIP** 全绿。pathspec 提交 `b3d17685`（T1–T3）+ 收尾提交（T4 夹具/文档 + T5 台账）；pre-commit 钩子机制性携带 ctx 生成件（hunks 逐块核对全部归因本单 spec.md 行数变化，口径同 1181 盲审 P2-5），他方在途件未裹挟。
+
+**盲审记录（Qoder，2026-12-06，wxgame-handoff-review，range `83805536..4b5362f6`）**：
+- **结论：PASS（零缺陷）**。17 件变更 = spec §4 白名单 + ctx×3 钩子自动件，无越界；L1–L5 零违例（预扫 = 标量循环 + break 零分配，镜像由 framework:sync 生成且 sync:check 绿）。
+- **门禁亲跑**：定向 vitest 8 文件 146/146 绿；typecheck / check:arch / check:es5spread / check:frozen-values / framework:sync:check 全绿；`verify` 26 PASS / 0 SKIP / 0 FAIL（exit=0）；`check:links` OK；`check:tasks` OK（430 行 / 457 节配对完整）。
+- **独立实证**：夹具 flow 重算 sha ≡ febe50e7…（1836 行、kinds 逐字符合 §3.3、frame0=1290）；recheckLedger 14→14 零新入账；provenance.s3_frame_recheck_t1182 在；framediff 亲跑四臂 total=1836/sha 全等 + frame0 全等 + 闭合 holds；干净 detached 锚 `b3d17685` worktree 官方复取器两遍产物 sha256 逐字相同（TWO-PASS IDENTICAL），复取 flow sha ≡ 夹具登记 sha。
+- **变异 M1–M4 盲审端亲跑全红**：M1（还原无条件开容器）2 红 = S7 新例 `expected … length of +0 but got 1` + ux03 前哨 `expected true to be false`；M2（预扫去 progress<1）1 红 = C2a 全落座段；M3（护栏改回必互异）红 = total 不全等断言；M4（夹具 flow 手改一位）红 = sha 漂移 `57e3a635… ≠ febe50e7…`；全部 `restored: identical` 复绿。M2 施工偏差（补 C2a 段）经变异证实有牙，非阻断。
+- **并发披露（K-045）**：盲审时 HEAD = `96530ed1`（并发会话 WXG-T-1179 P2-4 真机批收口，范围外、不触本单白名单件）；工作树干净无他方未提交件。盲审自建复取 worktree `.worktrees/rv-t1182` 用后已清理。
+- **收尾**：checklist 新增 §6 盲审节；主表行/头注改「✅ 完成（盲审 PASS 零缺陷）」；本节回填。kb:sync 沉淀统计见会话结论。
 

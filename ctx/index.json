@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "c50f179db016b3aa8ced8dc5cbab0019708330e264d0d2d9409156110799bab7",
+      "sha256": "e35cb50162d86aca22654edd607d04c482daf2b686d5b7b328c55296c66957d1",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 513348 15302 normal",
+          "summary": "1 production/TASKS-DETAIL.md 513920 15310 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "0bc355d67617aba7db2c2e002960b60d6f4e4eabe35421264f87ba928b4601b2",
+      "sha256": "649c69c50e718625174345100ad107d743dc28cfe9e589055800111a20af71f5",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 482 行 / 149749 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 482 行 / 149800 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15302 行 / 513348 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15310 行 / 513920 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15303 · §WXG-T-1171=15051+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15311 · §WXG-T-1171=15051+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81329,17 +81329,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 513348,
-      "lines": 15302,
-      "sha256": "a1c7839e31a2ef5bb86b106894bd92d0d154605ed989e82afe0b29b192191438",
+      "tokens": 513920,
+      "lines": 15310,
+      "sha256": "71e7f735f1c5456702bfc756cfe698e662a56fe471905bb382cfcf662dc81329",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15303,
-          "tokens": 513331,
+          "endLine": 15311,
+          "tokens": 513904,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101048,8 +101048,8 @@
           "anchor": "§WXG-T-1182",
           "level": 2,
           "startLine": 15273,
-          "endLine": 15303,
-          "tokens": 1929,
+          "endLine": 15311,
+          "tokens": 2502,
           "summary": "名称：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
           "keywords": [
             "WXG",
@@ -101062,9 +101062,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 149749,
+      "tokens": 149800,
       "lines": 482,
-      "sha256": "b974366abeb1ae90c1d1f3efe969d77cb24d37aaa9de59659f85e7b3e398c2f7",
+      "sha256": "4c8365953489124340b965b949651376da36b9f411c59d54c8ade41be1f710b1",
       "tier": "hot",
       "sections": [
         {
@@ -101072,7 +101072,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 483,
-          "tokens": 149740,
+          "tokens": 149792,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -129623,17 +129623,17 @@
     },
     {
       "path": "production/specs/beads-seal-leftover-batch/checklist.md",
-      "tokens": 1352,
-      "lines": 45,
-      "sha256": "e794012de9d27a9742e62f7cec007e8ab4c11f05b69919558735183068973a15",
+      "tokens": 1708,
+      "lines": 53,
+      "sha256": "799f6dbb6aa0160f309a318534edc74660ef30a7a82cc36cf27e14539115d4f8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: WXG-T-1181 遗留三条修复批（WXG-T-1182）",
           "level": 1,
           "startLine": 1,
-          "endLine": 45,
-          "tokens": 1334,
+          "endLine": 53,
+          "tokens": 1691,
           "summary": "关联：production/specs/beads-seal-leftover-batch/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -129709,13 +129709,29 @@
           "anchor": "§5 收尾闭环",
           "level": 2,
           "startLine": 41,
-          "endLine": 45,
+          "endLine": 46,
           "tokens": 142,
           "summary": "[x] production/TASKS.md 头注「已分配至 1182 / 下一可用 1183」+ 主表行实测摘要；T",
           "keywords": [
             "production",
             "TASKS",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审（wxgame-handoff-review，2026-12-06，Qoder）",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 53,
+          "tokens": 337,
+          "summary": "[x] 审阅范围 83805536..4b5362f6（2 提交：b3d17685 施工 + 4b5362f6 收尾）；",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "Qoder",
+            "b5362f6",
+            "b3d17685"
           ]
         }
       ]
