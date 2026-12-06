@@ -130586,17 +130586,17 @@
     },
     {
       "path": "production/specs/beads-mt-01-gallery/tasks.md",
-      "tokens": 4095,
-      "lines": 89,
-      "sha256": "bd26d73850826d916cad6d6c062e7ec5bb91b35e7741d33169592da535fde391",
+      "tokens": 5405,
+      "lines": 113,
+      "sha256": "c859776cdf25d0f624e50fb61a00a8d61e5f1ac2b51ffeab1c0a614a6491508b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: TODO-MT-01 我的拼豆展厅（Gallery）主菜单子页",
           "level": 1,
           "startLine": 1,
-          "endLine": 90,
-          "tokens": 4075,
+          "endLine": 114,
+          "tokens": 5385,
           "summary": "关联 Spec：production/specs/beads-mt-01-gallery/spec.md ｜ Task ",
           "keywords": [
             "Tasks",
@@ -130656,8 +130656,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 75,
-          "endLine": 90,
-          "tokens": 603,
+          "endLine": 114,
+          "tokens": 1913,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
