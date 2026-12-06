@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "e00cf433010606ea8b0063f95ddc64cc77426fbffb9949e5bcf4dcfc963c5716",
+      "sha256": "b5366886f84646e7fcddf8b47244093512cfc4d4ae3fa467710e977371d724bd",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 516678 15369 normal",
+          "summary": "1 production/TASKS-DETAIL.md 516911 15371 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "9012e8397045441210387e279933fa5117e312300ccfc61252a4ad225e4750e6",
+      "sha256": "ce362907f3a0e078443d8af07405228c3bafb0abafc22d14a0cf994c8f46ee0a",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 485 行 / 150641 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 485 行 / 150674 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15369 行 / 516678 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15371 行 / 516911 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15370 · §WXG-T-1174=15124+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15372 · §WXG-T-1174=15124+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81349,17 +81349,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 516678,
-      "lines": 15369,
-      "sha256": "f88ecf6ede8af3e2a63836d49a7e40dc423c0ec8ff0a66fe705078b356d3b300",
+      "tokens": 516911,
+      "lines": 15371,
+      "sha256": "f9fdf59716d8ad2df2a33d7c3e8488dd3614d94c4e04b5ec0f00f93ea0a96400",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15370,
-          "tokens": 516661,
+          "endLine": 15372,
+          "tokens": 516894,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101107,8 +101107,8 @@
           "anchor": "§WXG-T-1185",
           "level": 2,
           "startLine": 15357,
-          "endLine": 15370,
-          "tokens": 451,
+          "endLine": 15372,
+          "tokens": 684,
           "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
           "keywords": [
             "WXG",
@@ -101120,9 +101120,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150641,
+      "tokens": 150674,
       "lines": 485,
-      "sha256": "cf708a1a810c5f51be318d951bf49e093e0a51370cea1bd0fa82ce21cce22403",
+      "sha256": "0ec1d2f59756408c570a8bf78766527ec21d7f59300af69081a687f488771594",
       "tier": "hot",
       "sections": [
         {
@@ -101130,7 +101130,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 486,
-          "tokens": 150632,
+          "tokens": 150666,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -131081,6 +131081,457 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-timeup-sfx/checklist.md",
+      "tokens": 1004,
+      "lines": 43,
+      "sha256": "804284e985a5ef777beb177146f5f85b26b16d5b416beb3b84e053414101a1fe",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1185 · checklist — 结束边界音批（beads-timeup-sfx）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 44,
+          "tokens": 985,
+          "summary": "",
+          "keywords": [
+            "WXG",
+            "checklist",
+            "beads",
+            "timeup",
+            "sfx",
+            "结束边界音批"
+          ]
+        },
+        {
+          "anchor": "§1 红线自检（逐项核）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 11,
+          "tokens": 228,
+          "summary": "[ ] 未触 .scene/.prefab/.meta；未改 palette.ts / SAVE_VERSION。",
+          "keywords": [
+            "§1",
+            "scene",
+            "prefab",
+            "meta",
+            "palette",
+            "SAVE_VERSION"
+          ]
+        },
+        {
+          "anchor": "§2 门禁矩阵（全绿才收口）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 22,
+          "tokens": 214,
+          "summary": "gen-sfx.mjs 再生成 + 逐 bin 自检脚本 A2：基频+分音 ≥250Hz 逐 bin 有能量；≤capM",
+          "keywords": [
+            "§2",
+            "gen",
+            "sfx",
+            "mjs",
+            "bin",
+            "capM"
+          ]
+        },
+        {
+          "anchor": "§3 变异自证（跑完还原，报错原文登记）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 166,
+          "summary": "M1 配方基频改 <250Hz（如 180） A2 逐 bin 红（1183 M2 同谱） （回填）",
+          "keywords": [
+            "§3",
+            "bin",
+            "变异自证",
+            "跑完还原",
+            "报错原文登记"
+          ]
+        },
+        {
+          "anchor": "§4 边界与并发",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 36,
+          "tokens": 180,
+          "summary": "[ ] 归零帧与心跳末拍同帧并发（2 声 ≤6）：audio-cadence 密度断言原样绿；听检若判糊走 spec §",
+          "keywords": [
+            "§4",
+            "audio",
+            "cadence",
+            "spec",
+            "边界与并发"
+          ]
+        },
+        {
+          "anchor": "§5 收口",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 41,
+          "tokens": 111,
+          "summary": "[ ] 台账三处回填（头注 1186 / 主表行 / DETAIL 施工记录）+ check:tasks 绿。",
+          "keywords": [
+            "§5",
+            "DETAIL",
+            "check",
+            "tasks",
+            "收口"
+          ]
+        },
+        {
+          "anchor": "§6 盲审节（盲审端回填）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 44,
+          "tokens": 20,
+          "summary": "（待 wxgame-handoff-review：range = b6f74f0e.. 施工提交）",
+          "keywords": [
+            "§6",
+            "wxgame",
+            "handoff",
+            "review",
+            "range",
+            "b6f74f0e"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-timeup-sfx/spec.md",
+      "tokens": 3293,
+      "lines": 111,
+      "sha256": "19d1ae48cd3ebff473257f6657be423027c48baa0d683b95ed2993f0cf05a696",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1185 · 结束边界音批（beads-timeup-sfx）— spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 112,
+          "tokens": 3275,
+          "summary": "Base：b6f74f0e（develop，2026-12-06 领号批 HEAD）。领号：WXG-T-1185（下一可",
+          "keywords": [
+            "WXG",
+            "beads",
+            "timeup",
+            "sfx",
+            "spec",
+            "Base"
+          ]
+        },
+        {
+          "anchor": "§1 问题与目标",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 28,
+          "tokens": 614,
+          "summary": "现状（代码事实，本 spec 现读取证）：",
+          "keywords": [
+            "spec",
+            "问题与目标"
+          ]
+        },
+        {
+          "anchor": "§2 范围与红线",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 36,
+          "tokens": 269,
+          "summary": "数值真源 systems-index §3.12：本批唯一 §3 变更 = AUDIO_CLIP_TOTAL 22→23",
+          "keywords": [
+            "§3.12",
+            "§3",
+            "systems",
+            "index",
+            "AUDIO_CLIP_TOTAL",
+            "范围与红线"
+          ]
+        },
+        {
+          "anchor": "§3 设计点（已拍板 2026-12-06：Q1=A / Q2=A / Q3=A）",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 63,
+          "tokens": 676,
+          "summary": "",
+          "keywords": [
+            "设计点",
+            "已拍板"
+          ]
+        },
+        {
+          "anchor": "§3.1 Q1 音色形态（中性「时间到」双音）",
+          "level": 3,
+          "startLine": 39,
+          "endLine": 48,
+          "tokens": 325,
+          "summary": "区分矩阵（现网 clip，全部 ≥250Hz 可闻带）：心跳敲击层 330/300+660/600（1Hz 周期脉冲）｜",
+          "keywords": [
+            "clip",
+            "音色形态",
+            "中性",
+            "时间到",
+            "双音"
+          ]
+        },
+        {
+          "anchor": "§3.2 Q2 时长档（ux-spec §5 新行值 + capMs）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 56,
+          "tokens": 160,
+          "summary": "A 400 / ~380（推荐） §5 表头统一红线「反馈 ≤400ms」现值复用，不新造数（判例 = sfx_revi",
+          "keywords": [
+            "§5",
+            "spec",
+            "capMs",
+            "sfx_revi",
+            "时长档",
+            "新行值"
+          ]
+        },
+        {
+          "anchor": "§3.3 Q3 派发范围（`level:failed` 一事件两语义）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 63,
+          "tokens": 138,
+          "summary": "A 全覆盖（推荐） 订阅 level:failed 即发——普通关归零与冲刺终局同边沿同语义（「时间到」），一条订阅、零",
+          "keywords": [
+            "level:failed",
+            "level",
+            "failed",
+            "派发范围",
+            "一事件两语义"
+          ]
+        },
+        {
+          "anchor": "§4 文件白名单（越界即停回报）",
+          "level": 2,
+          "startLine": 64,
+          "endLine": 82,
+          "tokens": 495,
+          "summary": "1. my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs（SFX_TABLE ",
+          "keywords": [
+            "skills",
+            "wxgame",
+            "audio",
+            "gen",
+            "scripts",
+            "sfx"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 88,
+          "tokens": 117,
+          "summary": "心跳停拍时序（A05-12 原样）、timer:* 事件与 AUDIO_URGENT_* 冻结值、失败面板视觉/动效（t",
+          "keywords": [
+            "Out",
+            "Scope",
+            "A05",
+            "timer",
+            "AUDIO_URGENT_"
+          ]
+        },
+        {
+          "anchor": "§6 验收判据",
+          "level": 2,
+          "startLine": 89,
+          "endLine": 100,
+          "tokens": 351,
+          "summary": "A1 新 clip 生成入表：audioAssets.ts 22 键、SIZES/DURATIONS +1、base64",
+          "keywords": [
+            "clip",
+            "audioAssets",
+            "SIZES",
+            "DURATIONS",
+            "base64",
+            "验收判据"
+          ]
+        },
+        {
+          "anchor": "§7 验证命令",
+          "level": 2,
+          "startLine": 101,
+          "endLine": 104,
+          "tokens": 136,
+          "summary": "node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs（自检 A2 用 ",
+          "keywords": [
+            "node",
+            "skills",
+            "wxgame",
+            "audio",
+            "gen",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§8 风险与回滚",
+          "level": 2,
+          "startLine": 105,
+          "endLine": 112,
+          "tokens": 262,
+          "summary": "预算收窄：112.7 + ~4.6 ≈ 117.3KB（Q2=A 时）⇒ 守卫 AUDIO_SFX_BASE64_BUD",
+          "keywords": [
+            "AUDIO_SFX_BASE64_BUD",
+            "风险与回滚"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-timeup-sfx/tasks.md",
+      "tokens": 1409,
+      "lines": 42,
+      "sha256": "bf3b099f13d5d8e92bca3e7cc343cefd9bc002c069a293f95805f94be7a17e9b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§WXG-T-1185 · tasks — 结束边界音批（beads-timeup-sfx）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 43,
+          "tokens": 1391,
+          "summary": "依赖序 T0→T1→T2→T3→T4→T5→T6；每项跑通验证命令再勾选。Base b6f74f0e；拍板门已开（202",
+          "keywords": [
+            "WXG",
+            "tasks",
+            "beads",
+            "timeup",
+            "sfx",
+            "Base"
+          ]
+        },
+        {
+          "anchor": "§Task 0 · 拍板门（用户）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 7,
+          "tokens": 71,
+          "summary": "[x] 0.1 Q1 音色形态 / Q2 时长档 / Q3 派发范围已由用户拍板并回写 spec §3（2026-12-",
+          "keywords": [
+            "§3",
+            "Task",
+            "spec",
+            "拍板门",
+            "用户"
+          ]
+        },
+        {
+          "anchor": "§Task 1 · 配方（gen-sfx.mjs）",
+          "level": 2,
+          "startLine": 8,
+          "endLine": 11,
+          "tokens": 159,
+          "summary": "[ ] 1.1 SFX_TABLE +1 行 { id:'sfx_timeup', capMs:400, targetM",
+          "keywords": [
+            "Task",
+            "gen",
+            "sfx",
+            "mjs",
+            "SFX_TABLE",
+            "sfx_timeup"
+          ]
+        },
+        {
+          "anchor": "§Task 2 · 资产与接线",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 214,
+          "summary": "[ ] 2.1 node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs ",
+          "keywords": [
+            "Task",
+            "node",
+            "skills",
+            "wxgame",
+            "audio",
+            "gen"
+          ]
+        },
+        {
+          "anchor": "§Task 3 · 文档四件",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 25,
+          "tokens": 403,
+          "summary": "[ ] 3.1 ux-spec.md §5：「倒计时告急」行后新增「时间到边界」行（视觉列 = 失败面板入场既有态引用，",
+          "keywords": [
+            "§5",
+            "Task",
+            "spec",
+            "文档四件"
+          ]
+        },
+        {
+          "anchor": "§Task 4 · 测试与全量门禁",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 31,
+          "tokens": 172,
+          "summary": "[ ] 4.1 audio-dispatch.test.ts：SPEC_CLIPS +AUDIO_CLIP_TIMEUP",
+          "keywords": [
+            "Task",
+            "audio",
+            "dispatch",
+            "test",
+            "SPEC_CLIPS",
+            "AUDIO_CLIP_TIMEUP"
+          ]
+        },
+        {
+          "anchor": "§Task 5 · 真机听检（人工门 K-251）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 35,
+          "tokens": 106,
+          "summary": "[ ] 5.1 pnpm run build:cocos（判真 = assets/main/index.js mtime",
+          "keywords": [
+            "Task",
+            "pnpm",
+            "run",
+            "build",
+            "cocos",
+            "assets"
+          ]
+        },
+        {
+          "anchor": "§Task 6 · 收口",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 40,
+          "tokens": 136,
+          "summary": "[ ] 6.1 台账回填（头注 1186 / 主表行状态 / DETAIL 施工记录）；pnpm run check:t",
+          "keywords": [
+            "Task",
+            "DETAIL",
+            "pnpm",
+            "run",
+            "check",
+            "收口"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 43,
+          "tokens": 14,
+          "summary": "（盲审端追加 T-Fix-*；当前空）",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]

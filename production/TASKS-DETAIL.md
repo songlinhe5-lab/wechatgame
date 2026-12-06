@@ -15358,7 +15358,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：结束边界音新 clip `sfx_timeup`（中性「时间到」·主能量 ≥250Hz）
 
-**状态**：🔄 规划中（2026-12-06，Trae·规划+执行轨）
+**状态**：🔄 规划毕/待施工（2026-12-06，Trae·规划+执行轨；**拍板 Q1=A 下行温和双音 / Q2=A capMs 400 / Q3=A 全覆盖**，见 spec §3）
 
 **立项缘由（用户 2026-12-06 拍板，见 WXG-T-1183 追记）**：倒计时归零瞬间只有心跳延续、无独立结束信号 ⇒ 新增中性「时间到」双音 clip `sfx_timeup`：主能量 ≥250Hz（K-250 小喇叭辐射下限 ~180–250Hz）、与心跳/落座/拒绝语义可区分；**中性边界音**而非否定音（audio-events §5 否决的是「失败悲情音」= 支柱 1「反馈即时但不激烈」+ D7 无惩罚，本单须在与该行对账时写明语义分界，K-059 甲乙丙带锚）。
 
@@ -15366,4 +15366,6 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **预算与管线**：现 SFX 总量 112.7/120KB，新 clip 预算 ~+2–3KB；生成走 `gen-sfx.mjs`（SFX_TABLE+RECIPES 加行，lame 96kbps，确定性 FNV-1a+Mulberry32，L4）；资产表整表再生成（其余 21 条字节零变化自证）+ `framework:sync`；派发链 `effects-dispatch.ts` 新边沿（timer 归零 → 失败面板时序现读）；判据 = Goertzel 逐 bin（1183 M2 教训）+ 真机扫码听检人工门（K-251）。
 
-**产出**：`production/specs/beads-timeup-sfx/{spec,tasks,checklist}.md`（编制中）；Base Commit `222e65b9`。
+**规划取证（2026-12-06 现读）**：归零边沿 = `beads-game.ts` L3105 `tick.expired` → `game-over` onEnter `_emit('level:failed')`（sprint 同边沿 `levelId='sprint'`；触觉已映射 `warning`、音频侧 `attachAudioCues` 零订阅 = 本批落点）；ux-spec §5 无「时间到」行 ⇒ 须同批增行（判例 Q-A05-5 原子批禁拆）；账本五方 22→23（`tuning/audio.ts` L93 / `audio-voices.ts` / `audioAssets.ts` / SPEC_CLIPS / §3.12 v2.14）；预算 112.7+~4.6 ≈ 117.3 < 120KB（Q2=A 档）。⚠ 并发面：systems-index 工作树有 Neon 1184 盲审返工在途，施工端动工前必核该件入库。
+
+**产出**：`production/specs/beads-timeup-sfx/{spec,tasks,checklist}.md`；Base Commit `b6f74f0e`（领号批 HEAD）。教训引用：K-250 / K-251 / K-046 / K-053 / K-059 / K-045 / K-243。
