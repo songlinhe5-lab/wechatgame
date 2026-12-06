@@ -1,12 +1,12 @@
 # WXG-T-1185 · tasks — 结束边界音批（beads-timeup-sfx）
 
-> 依赖序 T0→T1→T2→T3→T4→T5→T6；每项跑通验证命令再勾选。Base `b6f74f0e`；**Q1/Q2/Q3 未拍板前 ⛔ 动工**（spec §3）。
+> 依赖序 T0→T1→T2→T3→T4→T5→T6；每项跑通验证命令再勾选。Base `b6f74f0e`；拍板门已开（2026-12-06：**Q1=A / Q2=A / Q3=A**）。
 
 ## Task 0 · 拍板门（用户）
-- [ ] 0.1 Q1 音色形态 / Q2 时长档 / Q3 派发范围已由用户拍板并回写 spec §3。
+- [x] 0.1 Q1 音色形态 / Q2 时长档 / Q3 派发范围已由用户拍板并回写 spec §3（2026-12-06：**Q1 = A 下行温和双音（C6→G5 马林巴两击）/ Q2 = A capMs 400 / targetMs 380 / Q3 = A `level:failed` 全覆盖**）。
 
 ## Task 1 · 配方（gen-sfx.mjs）
-- [ ] 1.1 `SFX_TABLE` +1 行 `{ id:'sfx_timeup', capMs:<Q2>, targetMs:<Q2·设计值>, desc:'中性「时间到」双音' }`；`RECIPES` +1 配方（按 Q1 拍板频点/错峰/decay，注 `[WXG-T-1185]` + K-250 依据）；头注计数「21 条」→「22 条」两处同步。
+- [ ] 1.1 `SFX_TABLE` +1 行 `{ id:'sfx_timeup', capMs:400, targetMs:380, desc:'中性「时间到」下行双音（马林巴）' }`；`RECIPES` +1 配方（Q1=A：strike t=0 1046.5 + t≈110ms 783.99，MARIMBA 模态，decay ~150/160ms，lowpass ~4600，注 `[WXG-T-1185]` + K-250 依据）；头注计数「21 条」→「22 条」两处同步。
 - [ ] 1.2 单条自检：Goertzel **逐 bin** 核基频+分音 ≥250Hz 主能量（A2，⛔ 总量阈值）；时长 ≤ capMs；`temp/` 试听产物用后即删（自检脚本放 `/private/tmp`）。
 
 ## Task 2 · 资产与接线

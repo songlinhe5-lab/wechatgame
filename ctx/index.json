@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "15ca71bde63dd5c0574110fc089eaddbc13fdf4c649054891e7330941e29e986",
+      "sha256": "a5ca89315b862d2262ed832541322bbb0280d92cd47ae4cc002d6965cd22bd4d",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 516411 15364 normal",
+          "summary": "1 production/TASKS-DETAIL.md 516428 15364 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "235ba7f65d086fea226a02434ce911640a32d9048a51be2d9d1e073827ccda68",
+      "sha256": "0d5e5c55fd3d25cd0b7a57da179907e182c489f8c7d8e79c51995dd3b4719a6a",
       "tier": "normal",
       "sections": [
         {
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15364 行 / 516411 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15364 行 / 516428 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81349,9 +81349,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 516411,
+      "tokens": 516428,
       "lines": 15364,
-      "sha256": "f269d2511b4f6813311bc9c4db1830d337d5ec4695d932afa91f8038081f4460",
+      "sha256": "cfef37338343063975bb64111295c0e8d92aa9f064f82afcc0d1a5158fb8e25c",
       "tier": "normal",
       "sections": [
         {
@@ -81359,7 +81359,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15365,
-          "tokens": 516394,
+          "tokens": 516412,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101108,7 +101108,7 @@
           "level": 2,
           "startLine": 15350,
           "endLine": 15365,
-          "tokens": 666,
+          "tokens": 684,
           "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
           "keywords": [
             "WXG",
@@ -101122,7 +101122,7 @@
       "path": "production/TASKS.md",
       "tokens": 150542,
       "lines": 485,
-      "sha256": "e9e9ead9aeb85bb66577b289811909ec732346aa754d302f7e885d403f3b25df",
+      "sha256": "5a9fe663cdc6806dcf5dfbd824c828f1bb8d4e4772d8fbc108e25122b32d8b00",
       "tier": "hot",
       "sections": [
         {
@@ -131189,9 +131189,9 @@
     },
     {
       "path": "production/specs/beads-timeup-sfx/spec.md",
-      "tokens": 3196,
+      "tokens": 3293,
       "lines": 111,
-      "sha256": "93ed634e9fe3eba4601553789a532f954611840f0e3d4ba84080e5be32d3cb9e",
+      "sha256": "19d1ae48cd3ebff473257f6657be423027c48baa0d683b95ed2993f0cf05a696",
       "tier": "normal",
       "sections": [
         {
@@ -131199,7 +131199,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 112,
-          "tokens": 3178,
+          "tokens": 3275,
           "summary": "Base：b6f74f0e（develop，2026-12-06 领号批 HEAD）。领号：WXG-T-1185（下一可",
           "keywords": [
             "WXG",
@@ -131239,7 +131239,7 @@
           ]
         },
         {
-          "anchor": "§3 设计点（待拍板）",
+          "anchor": "§3 设计点（已拍板 2026-12-06：Q1=A / Q2=A / Q3=A）",
           "level": 2,
           "startLine": 37,
           "endLine": 63,
@@ -131247,7 +131247,7 @@
           "summary": "",
           "keywords": [
             "设计点",
-            "待拍板"
+            "已拍板"
           ]
         },
         {
@@ -131375,9 +131375,9 @@
     },
     {
       "path": "production/specs/beads-timeup-sfx/tasks.md",
-      "tokens": 1349,
+      "tokens": 1409,
       "lines": 42,
-      "sha256": "d9555f8e45dd15f3520db3c734b035e16c7671a15f05a5b96a9038d69a65addc",
+      "sha256": "bf3b099f13d5d8e92bca3e7cc343cefd9bc002c069a293f95805f94be7a17e9b",
       "tier": "normal",
       "sections": [
         {
@@ -131385,8 +131385,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 43,
-          "tokens": 1330,
-          "summary": "依赖序 T0→T1→T2→T3→T4→T5→T6；每项跑通验证命令再勾选。Base b6f74f0e；Q1/Q2/Q3 ",
+          "tokens": 1391,
+          "summary": "依赖序 T0→T1→T2→T3→T4→T5→T6；每项跑通验证命令再勾选。Base b6f74f0e；拍板门已开（202",
           "keywords": [
             "WXG",
             "tasks",
@@ -131401,8 +131401,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 7,
-          "tokens": 30,
-          "summary": "[ ] 0.1 Q1 音色形态 / Q2 时长档 / Q3 派发范围已由用户拍板并回写 spec §3。",
+          "tokens": 71,
+          "summary": "[x] 0.1 Q1 音色形态 / Q2 时长档 / Q3 派发范围已由用户拍板并回写 spec §3（2026-12-",
           "keywords": [
             "§3",
             "Task",
@@ -131416,8 +131416,8 @@
           "level": 2,
           "startLine": 8,
           "endLine": 11,
-          "tokens": 141,
-          "summary": "[ ] 1.1 SFX_TABLE +1 行 { id:'sfx_timeup', capMs:<Q2>, target",
+          "tokens": 159,
+          "summary": "[ ] 1.1 SFX_TABLE +1 行 { id:'sfx_timeup', capMs:400, targetM",
           "keywords": [
             "Task",
             "gen",
