@@ -58,11 +58,12 @@ function stripBanned(text: string): string {
 
 /** 确定性动态炫耀文案（恒 ≤ `POSTER_SHARE_TITLE_MAX` 字，首通耗时/老档分流）。 */
 export function buildPosterShareTitle(model: PosterCardModel): string {
-  const stars = model.stars < 0 ? 0 : model.stars > 3 ? 3 : model.stars;
+  // T-Fix-03：非整数星级取整钳位（2.5 ⇒ 2）；耗时须有限正数（Infinity 不拼 `00:00`）。
+  const stars = Number.isFinite(model.stars) ? Math.max(0, Math.min(3, Math.floor(model.stars))) : 0;
   const starText = stars > 0 ? '★'.repeat(stars) : '';
   const assemble = (name: string): string => {
     const first = model.firstClear;
-    return first !== undefined && first.elapsedMs > 0
+    return first !== undefined && Number.isFinite(first.elapsedMs) && first.elapsedMs > 0
       ? `千面拼豆｜${name}${starText}，${formatDurationMmSs(first.elapsedMs)}烫熨完工！`
       : `千面拼豆｜我拼出了「${name}」${starText}！`;
   };

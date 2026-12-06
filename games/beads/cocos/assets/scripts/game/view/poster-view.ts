@@ -66,39 +66,50 @@ export function buildPosterRenderModel(
   drawBeadFace(builder, model.level, g.artFace.x, g.artFace.y, g.artFace.w, g.artFace.h, palette,
     undefined, model.beadStyle, model.beadSize as BeadSizeKind, 'center', false, undefined, true);
 
+  // T-Fix-01/02：深棕木底（WOOD_CONTENT_BG #6B3D1B）上禁用低对比暗墨
+  // （`palette.text` 1.51:1 / `palette.textDim` 1.84:1），全文本走亮墨令牌；
+  // 右列字号收敛保 ≤ infoW 228px 净宽。
   const shadow = { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 };
   builder.text(g.infoX, g.brandY, POSTER_BRAND_TITLE, {
-    fill: palette.plateSubInk, font: UI_FONT.panelTitle, align: 'left', baseline: 'middle',
+    fill: palette.plateSubInk, font: UI_FONT.plateTitle, align: 'left', baseline: 'middle',
     shadow,
   });
   const chapter = model.chapterTitle.trim();
   builder.text(g.infoX, g.chapterY,
     chapter !== '' ? `${chapter} #${model.levelSeq}` : `#${model.levelSeq}`, {
-      fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'left', baseline: 'middle',
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.levelCellName, align: 'left', baseline: 'middle',
     });
-  builder.text(g.infoX, g.nameY, posterArtName(model.level), {
-    fill: palette.text, font: UI_FONT.panelTitle, align: 'left', baseline: 'middle',
+  // 超 7 字截断留 `…`（6 字 + 全角省略号 ≈ 210px ≤ infoW 228px，panelButton bold 30px）。
+  const artName = posterArtName(model.level);
+  const shownName = artName.length > 7 ? `${artName.slice(0, 6)}…` : artName;
+  builder.text(g.infoX, g.nameY, shownName, {
+    fill: WOOD_CONTENT_TEXT, font: UI_FONT.panelButton, align: 'left', baseline: 'middle',
+    shadow,
   });
-  const stars = model.stars < 0 ? 0 : model.stars > 3 ? 3 : model.stars;
+  // T-Fix-03：非整数星级（如 2.5）取整钳位，防 `STAR_LABELS[2.5]` 落空。
+  const stars = Number.isFinite(model.stars) ? Math.max(0, Math.min(3, Math.floor(model.stars))) : 0;
   builder.text(g.infoX, g.starsY, STAR_LABELS[stars] ?? STAR_LABELS[0]!, {
-    fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'left', baseline: 'middle',
+    fill: WOOD_CONTENT_TEXT, font: UI_FONT.levelCellName, align: 'left', baseline: 'middle',
   });
   drawWoodContentFrame(builder, g.statsBox.x, g.statsBox.y, g.statsBox.w, g.statsBox.h, false);
   const first = model.firstClear;
   const rows = g.statsRowY;
-  builder.text(g.statsBox.x + 16, rows[0],
-    first !== undefined && first.elapsedMs > 0 ? `首通 ${formatDurationMmSs(first.elapsedMs)}` : POSTER_LEGACY_BADGE, {
-      fill: WOOD_CONTENT_TEXT, font: UI_FONT.label, align: 'left', baseline: 'middle',
+  // T-Fix-03：`elapsedMs` 须为有限正数（`Infinity` 会拼出 `00:00`），否则走老档徽章。
+  const hasValidFirst = first !== undefined && Number.isFinite(first.elapsedMs) && first.elapsedMs > 0;
+  builder.text(g.statsBox.x + 12, rows[0],
+    hasValidFirst ? `首通 ${formatDurationMmSs(first.elapsedMs)}` : POSTER_LEGACY_BADGE, {
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.cell, align: 'left', baseline: 'middle',
     });
-  builder.text(g.statsBox.x + 16, rows[1],
+  builder.text(g.statsBox.x + 12, rows[1],
     model.bestSettle > 0 ? `品质 ${model.bestSettle}` : `${beadStyleLabel(model.beadStyle)} · ${model.tierLabel}`, {
-      fill: WOOD_CONTENT_TEXT, font: UI_FONT.label, align: 'left', baseline: 'middle',
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.cell, align: 'left', baseline: 'middle',
     });
-  builder.text(g.statsBox.x + 16, rows[2],
+  builder.text(g.statsBox.x + 12, rows[2],
     `${model.colorCount}色 · ${model.beadCount}豆 · ${model.tierLabel}`, {
-      fill: WOOD_CONTENT_TEXT, font: UI_FONT.label, align: 'left', baseline: 'middle',
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.cell, align: 'left', baseline: 'middle',
     });
-  builder.text(POSTER_W / 2, g.taglineY, POSTER_TAGLINE, {
-    fill: palette.textDim, font: UI_FONT.label, align: 'center', baseline: 'middle',
+  // T-Fix-02：标语移入右列（`statsBox` 正下方净空 `x∈[376,604]`，与 `artFrame` 右框 x=356 零交集）。
+  builder.text(g.infoX + g.infoW / 2, g.taglineY, POSTER_TAGLINE, {
+    fill: palette.plateSubInk, font: UI_FONT.cell, align: 'center', baseline: 'middle',
   });
 }

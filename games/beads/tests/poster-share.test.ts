@@ -20,10 +20,14 @@ import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import {
   CLEAR_PANEL_DELAY_MS, DESIGN_H, DESIGN_W, FLIGHT_TRAY_TO_BOARD_MS,
-  POSTER_H, POSTER_W, SHARE_IMAGE_REL, WALL_ROWS,
+  POSTER_GEO, POSTER_H, POSTER_LEGACY_BADGE, POSTER_TAGLINE, POSTER_W,
+  SHARE_IMAGE_REL, WALL_ROWS,
 } from '../src/config/tuning.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { STAR_LABELS } from '../src/view/meta-widgets.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
+import { WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { buildPosterRenderModel, type PosterCardModel } from '../src/view/poster-view.js';
 import {
   buildPosterShareTitle,
@@ -409,6 +413,93 @@ describe('WXG-T-1187 Scenario 7 · FinishPanel 炫耀升级与独立 BeadsGame �
     expect(h.game.tapDesign((share.xMin + share.xMax) / 2, (share.yMin + share.yMax) / 2)).toBe(true);
     expect(h.shareCalls).toHaveLength(1);
     expect(h.shareCalls[0]).toEqual({ title: COPY_TOKENS.share_title, imageUrl: SHARE_IMAGE_REL });
+  });
+});
+
+describe('WXG-T-1187 T-Fix-01..03 · 一轮盲审返工硬断言', () => {
+  /** 海报离屏命令流中的全部 text 命令（含 x/y/fill/font/shadow/align，供版式与对比度断言）。 */
+  function posterTexts(model: PosterCardModel): Array<{
+    x: number; y: number; text: string; fill?: string; font?: string;
+    shadow?: unknown; align?: string;
+  }> {
+    const b = new RenderModelBuilder(POSTER_W, POSTER_H);
+    b.begin();
+    buildPosterRenderModel(b, model, DEFAULT_PALETTE);
+    return b.end().commands.filter((c) => c.kind === 'text') as Array<{
+      x: number; y: number; text: string; fill?: string; font?: string;
+      shadow?: unknown; align?: string;
+    }>;
+  }
+
+  it('T-Fix-01：深棕木底全部文本不用低对比暗墨 palette.text / palette.textDim', () => {
+    const texts = posterTexts(posterModel());
+    expect(texts.length).toBeGreaterThan(0);
+    for (const t of texts) {
+      expect(t.fill, `「${t.text}」fill`).not.toBe(DEFAULT_PALETTE.text);
+      expect(t.fill, `「${t.text}」fill`).not.toBe(DEFAULT_PALETTE.textDim);
+    }
+    const name = texts.find((t) => t.y === POSTER_GEO.nameY)!;
+    expect(name.fill).toBe(WOOD_CONTENT_TEXT); // 作品名亮墨 + 阴影（T-Fix-01 ①）
+    expect(name.shadow).toBeDefined();
+    const tagline = texts.find((t) => t.text === POSTER_TAGLINE)!;
+    expect(tagline.fill).toBe(DEFAULT_PALETTE.plateSubInk); // 标语 6.0:1（T-Fix-01 ②）
+  });
+
+  it('T-Fix-02：标语移入右列（x = infoX + infoW/2 ≥ artFrame 右缘、22px cell）', () => {
+    const tagline = posterTexts(posterModel()).find((t) => t.text === POSTER_TAGLINE)!;
+    expect(tagline).toBeDefined();
+    expect(tagline.x).toBe(POSTER_GEO.infoX + POSTER_GEO.infoW / 2);
+    expect(tagline.x).toBeGreaterThanOrEqual(POSTER_GEO.artFrame.x + POSTER_GEO.artFrame.w);
+    expect(tagline.y).toBe(POSTER_GEO.taglineY);
+    expect(tagline.font).toBe(UI_FONT.cell);
+    expect(tagline.align).toBe('center');
+  });
+
+  it('T-Fix-02：右列字号收敛——作品名 30px 且超 7 字截断留 …；统计行 22px 左距 x+12', () => {
+    const long = posterModel({ level: { ...LEVELS[0]!, name: '龙'.repeat(12) } });
+    const texts = posterTexts(long);
+    const name = texts.find((t) => t.y === POSTER_GEO.nameY)!;
+    expect(name.font).toBe(UI_FONT.panelButton); // bold 30px ≤ 30
+    expect(name.text.endsWith('…')).toBe(true);
+    expect([...name.text].length).toBeLessThanOrEqual(7); // 6 字 + … ≈ 210px ≤ infoW 228
+    const stats = posterTexts(posterModel({
+      colorCount: 12, beadCount: 280, tierLabel: '超难',
+    })).find((t) => t.text === '12色 · 280豆 · 超难')!;
+    expect(stats).toBeDefined();
+    expect(stats.font).toBe(UI_FONT.cell); // 22px ≤ 22
+    expect(stats.x).toBe(POSTER_GEO.statsBox.x + 12);
+  });
+
+  it('T-Fix-03：stars 2.5 取整钳位为 ★★☆；elapsedMs: Infinity 走老档腿不拼 00:00', () => {
+    const half = posterTexts(posterModel({ stars: 2.5 }));
+    expect(half.find((t) => t.y === POSTER_GEO.starsY)!.text).toBe(STAR_LABELS[2]);
+    const inf = { elapsedMs: Infinity, stars: 3, clearedAtMs: NOW };
+    const infTitle = buildPosterShareTitle(posterModel({ stars: 2.5, firstClear: inf }));
+    expect(infTitle).toContain('我拼出了');
+    expect(infTitle).toContain('「爱心」★★！'); // Math.floor(2.5)=2，恰好两星不升不落
+    expect(infTitle).not.toContain('00:00');
+    expect(infTitle).not.toContain('NaN');
+    const row1 = posterTexts(posterModel({ firstClear: inf }))
+      .find((t) => t.y === POSTER_GEO.statsRowY[0])!;
+    expect(row1.text).toBe(POSTER_LEGACY_BADGE);
+  });
+
+  it('T-Fix-03：galleryShareHint 用 palette.text（纸白回退底上高对比可见）', () => {
+    const r = rig({ starsByUid: { [KEYS[0]!]: 3 } }); // 无工厂 ⇒ fallback ⇒ 「已发起分享」
+    openFirstCard(r);
+    const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
+    expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
+    expect(view(r.shell).galleryShareHint).toBe('已发起分享');
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin();
+    r.shell.buildRenderModel(b);
+    const hint = b.end().commands
+      .filter((c) => c.kind === 'text')
+      .map((c) => c as { kind: string; text: string; fill?: string })
+      .find((c) => c.text === '已发起分享')!;
+    expect(hint).toBeDefined();
+    expect(hint.fill).toBe(DEFAULT_PALETTE.text);
+    r.shell.dispose();
   });
 });
 

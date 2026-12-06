@@ -173,9 +173,10 @@ export function drawGalleryCardPage(
       fill: palette.danger, font: UI_FONT.cell, align: 'center', baseline: 'middle',
     });
   } else if (data.galleryShareHint) {
-    // [WXG-T-1187] 分享海报状态提示：同 yDown 720 槽位（与锁提示互斥），木色正文非红。
+    // [WXG-T-1187][T-Fix-03] 分享海报状态提示：同 yDown 720 槽位（与锁提示互斥）。
+    // `palette.text`（非 `WOOD_CONTENT_TEXT`）：矢量回退态纸白底（palette.panel）上奶油白仅 1.06:1，暗墨高对比双态可读。
     builder.text(380, DESIGN_H - 720 + shift, data.galleryShareHint, {
-      fill: WOOD_CONTENT_TEXT, font: UI_FONT.cell, align: 'center', baseline: 'middle',
+      fill: palette.text, font: UI_FONT.cell, align: 'center', baseline: 'middle',
     });
   }
   // [WXG-T-1187] 纪念卡底部对称双钮（几何同源 GALLERY_GEO.cardBack / cardShare）。
