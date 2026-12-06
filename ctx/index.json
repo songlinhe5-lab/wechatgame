@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "f011e2687ad57f2455b8c24a5cf5d41f0e9106f881a89368f96ea4f8ac2586da",
+      "sha256": "a47ed87a5f83619434fdebe54e0baf78d3a375af8fea734354f1c61d106beffc",
       "tier": "normal",
       "sections": [
         {
@@ -15242,17 +15242,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 70755,
-      "lines": 488,
-      "sha256": "e34bc21d73eb306e909e8188f28dcf072f55a2e1675d55375bc5cae5effbedde",
+      "tokens": 71020,
+      "lines": 490,
+      "sha256": "5dc610d5e335403223d3b3d9f6cd35c7fe9daf5e2a017950c7328f606d7ba127",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 489,
-          "tokens": 70736,
+          "endLine": 491,
+          "tokens": 71002,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15422,8 +15422,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 485,
-          "tokens": 65683,
+          "endLine": 487,
+          "tokens": 65948,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15434,8 +15434,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 486,
-          "endLine": 489,
+          "startLine": 488,
+          "endLine": 491,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -132352,9 +132352,9 @@
     },
     {
       "path": "production/specs/beads-mt-05-positive-iaa/checklist.md",
-      "tokens": 1100,
+      "tokens": 1301,
       "lines": 40,
-      "sha256": "2140e98888393ff2106a2af56fc9dece8d3e788d757be67b55e26f6a04cce492",
+      "sha256": "7dd682d304176480d6b3c89e6ea5e447ec87c3b5c2a55df15b53863f9fdbbc74",
       "tier": "normal",
       "sections": [
         {
@@ -132362,7 +132362,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 41,
-          "tokens": 1087,
+          "tokens": 1288,
           "summary": "关联：production/specs/beads-mt-05-positive-iaa/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -132378,11 +132378,13 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 210,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发脏树）",
+          "tokens": 246,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发脏树；games/beads/",
           "keywords": [
             "§4",
             "spec",
+            "games",
+            "beads",
             "契约与白名单"
           ]
         },
@@ -132391,8 +132393,8 @@
           "level": 2,
           "startLine": 11,
           "endLine": 17,
-          "tokens": 230,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta（零新增 games/beads/s",
+          "tokens": 274,
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta（零新增 games/beads/s",
           "keywords": [
             "scene",
             "prefab",
@@ -132407,8 +132409,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 26,
-          "tokens": 208,
-          "summary": "[ ] games/beads/tests/positive-iaa.test.ts 完整覆盖 spec.md §6 S",
+          "tokens": 248,
+          "summary": "[x] games/beads/tests/positive-iaa.test.ts 完整覆盖 spec.md §6 S",
           "keywords": [
             "§6",
             "games",
@@ -132423,8 +132425,8 @@
           "level": 2,
           "startLine": 27,
           "endLine": 31,
-          "tokens": 188,
-          "summary": "[ ] 已先在 docs/architecture/ui-architecture-beads.md §12 新增日期戳",
+          "tokens": 270,
+          "summary": "[x] 已先在 docs/architecture/ui-architecture-beads.md §12 新增日期戳",
           "keywords": [
             "§12",
             "docs",
@@ -132736,7 +132738,7 @@
       "path": "production/specs/beads-mt-05-positive-iaa/tasks.md",
       "tokens": 3910,
       "lines": 109,
-      "sha256": "77f70e91df201d5e4aa61e40f87d8b3ab4afd9c0d09c7b97e6ed06ce638bb0f2",
+      "sha256": "a6c42e11cbd83d1dc85d838e5c1c23a413c76ceacf7d60c4e23af518b2326210",
       "tier": "normal",
       "sections": [
         {
