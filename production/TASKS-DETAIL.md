@@ -15257,3 +15257,5 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **产出**：`production/specs/beads-seal-recapture-drain/{spec,tasks,checklist}.md`；代码 = `games/beads/tests/{seal-fixture.ts(新),bead-style-seal.test.ts,bead-style-seal-recapture.ts,bead-style-framediff.ts}`；Base Commit `c600bf8c`。
 
+**入库**：`d1f77646`（父 `c48715f8`，已 push 至 origin/develop）。全量门禁 `pnpm run verify` = **PASS 26 ｜ FAIL 0**（首跑 `framework:sync:check` 一项红为并发会话写镜像的瞬态，单跑绿 + 重跑全绿）；`ctx:check` OK；`kb:sync --task=WXG-T-1181` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（本单不改 `knowledge/**`，三条候选已列交接包 checklist §7 待汇编）。提交面含 `ctx×3` 钩子自动件（同 WXG-T-1179 口径）；他方在途 `src/` ×5 + 镜像 ×5 + `architecture-features.test.ts` + `timing-sample-probe.test.ts` 均未被本单提交。
+

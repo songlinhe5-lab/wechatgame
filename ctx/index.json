@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "e675376719ff075f6bdceaa8e152cb6e86f88639a9e78059c1c59e5c61130e2b",
+      "sha256": "05af1cc3c8bb2d760b9e1580dca7e81145865757014c3584ec142df66e7aad86",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 510406 15259 normal",
+          "summary": "1 production/TASKS-DETAIL.md 510588 15261 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f126aee683e043b29e0818c278a370685abf4613fa95402b074ece6f4c14d843",
+      "sha256": "d850033140c4293475bfe732bbd10039a79a9e03e87b76efae843452d33c24e9",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 481 行 / 149337 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 481 行 / 149347 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15259 行 / 510406 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15261 行 / 510588 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15260 · §WXG-T-1170=14980+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15262 · §WXG-T-1170=14980+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81180,17 +81180,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 510406,
-      "lines": 15259,
-      "sha256": "fd7e38836d83315d4709d0f0134dd33ade97dba416e70d6dfe50ed10a9e89b73",
+      "tokens": 510588,
+      "lines": 15261,
+      "sha256": "1b81a2e1a3c69b815135728a9cceea1e0ae377e99a22627ace62bcade71b7c26",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15260,
-          "tokens": 510389,
+          "endLine": 15262,
+          "tokens": 510571,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100886,8 +100886,8 @@
           "anchor": "§WXG-T-1181",
           "level": 2,
           "startLine": 15236,
-          "endLine": 15260,
-          "tokens": 1068,
+          "endLine": 15262,
+          "tokens": 1250,
           "summary": "封箱复取器与判据夹具同源根治（frame78 1838 ≠ 1836） · 负责：主理人(Qoder)·规划+施工同会话",
           "keywords": [
             "WXG",
@@ -100899,9 +100899,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 149337,
+      "tokens": 149347,
       "lines": 481,
-      "sha256": "34b80dc983b503ed30b178e5ed22ff3691587bfe955e4a58deef93946dc0eb77",
+      "sha256": "d216d3e4304532fb5819845871a588007aad60ce2b262282e2e9fe63a2eea693",
       "tier": "hot",
       "sections": [
         {
@@ -100909,7 +100909,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 482,
-          "tokens": 149328,
+          "tokens": 149339,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -129311,17 +129311,17 @@
     },
     {
       "path": "production/specs/beads-seal-recapture-drain/checklist.md",
-      "tokens": 2163,
-      "lines": 58,
-      "sha256": "dc1574fcd78706daff016a3ff5a34a9b59d30e0196bd3bf347caddaea5053eb7",
+      "tokens": 2452,
+      "lines": 62,
+      "sha256": "842f49dbfd96fde6aaac4c9dd9005ec19261f0b39b0176da09014ffd64daacb1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 封箱复取器与判据夹具同源根治（WXG-T-1181）",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 2141,
+          "endLine": 63,
+          "tokens": 2430,
           "summary": "关联：production/specs/beads-seal-recapture-drain/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -129397,8 +129397,8 @@
           "anchor": "§5 收尾闭环",
           "level": 2,
           "startLine": 41,
-          "endLine": 48,
-          "tokens": 261,
+          "endLine": 52,
+          "tokens": 549,
           "summary": "[x] production/TASKS.md 头注改「已分配至 1181 / 下一可用 1182」+ 主表新增 WXG",
           "keywords": [
             "production",
@@ -129410,8 +129410,8 @@
         {
           "anchor": "§6 遗留给规划端的三条（本单只报不修）",
           "level": 2,
-          "startLine": 49,
-          "endLine": 53,
+          "startLine": 53,
+          "endLine": 57,
           "tokens": 191,
           "summary": "1. P2-A play-page.ts:764：flightCount > 0 时 toTray 路无条件成对发 fl",
           "keywords": [
@@ -129426,8 +129426,8 @@
         {
           "anchor": "§7 沉淀候选（本单未写 `knowledge/**`，待主理人汇编入账）",
           "level": 2,
-          "startLine": 54,
-          "endLine": 59,
+          "startLine": 58,
+          "endLine": 63,
           "tokens": 376,
           "summary": "1. 【测试/测试守卫】同一测试夹具在多份工装里各写一遍，是读数漂移的温床——正解不是「四处同步改」，而是抽唯一真源 +",
           "keywords": [

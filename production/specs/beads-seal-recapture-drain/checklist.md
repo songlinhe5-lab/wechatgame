@@ -44,7 +44,11 @@
 - [x] `production/qa/beads/test-cases-k-ledger-2.md` §K.5.1-补19 追加同源口径行（只追加，声明「非复评批 · 基线数值零改动」）
 - [x] `production/specs/beads-lv03-tier-badge-calm-timer/checklist.md` P2-3 行末加 `→ WXG-T-1181` 交叉引用（原判词逐字未改）
 - [x] `pnpm run kb:sync -- --task=WXG-T-1181` ⇒ **沉淀统计：新增 0 / 修改 0 / 激活 0 / 归档 0**（输出「写入：无，工作树与产物一致」；`nextId` = 250）——本单不改 `knowledge/**`（不在 §4 白名单），候选列于 §7 待汇编
-- [ ] `commit`（仅白名单路径）+ `push` + `git ls-remote` / `git reflog show origin/develop` 取证
+- [x] `commit`（仅白名单路径）+ `push` + `git ls-remote` / `git reflog show origin/develop` 取证
+  - **已交 `d1f77646`**（父 `c48715f8`，并发会话期间又推了 `b78f91a5` / `c48715f8` 两笔 WXG-T-1180 加线 ⇒ 干净 fast-forward，无冲突）
+  - 内容复核：`git show --stat` = 本单 5 件 tests + 3 件交接包 + 4 件台账/QA，**另含 `ctx/{BUDGET.md,hot-files.md,index.json}` 三件** = pre-commit 钩子自动刷新件（仿 WXG-T-1179 盲审口径「ctx×3 钩子自动件」）⇒ 其内容基于混合工作树生成（含他方在途 `src/`），无害且属生成物，他方提交会自行覆盖
+  - ⛔ 未裹挟他方实质件：`games/beads/src/**`（5 件）、Cocos 镜像（5 件）、`tests/architecture-features.test.ts`、`tests/timing-sample-probe.test.ts`、`tools/scripts/calibrate-level-timing.mjs` 均留在工作树
+  - 推送取证：`git push origin develop` ⇒ `c48715f8..d1f77646`；`git ls-remote origin develop` = `d1f7764693dbbb0e…`；`git reflog show origin/develop` @{0} = `d1f77646 … update by push`；`git rev-parse HEAD origin/develop` 两数相等
 
 ## 6. 遗留给规划端的三条（本单只报不修）
 1. **P2-A** `play-page.ts:764`：`flightCount > 0` 时 `toTray` 路无条件成对发 `flightsTray` 空容器 ⇒ 生产每帧多 2 条命令；修法需 `src/` 改动 + 封箱第二十九次复评。
