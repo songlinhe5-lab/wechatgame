@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "64f6f9ade250324db130132438cb792fc01cbf77e52a8fc50256c840c03a3f60",
+      "sha256": "70ad821522eb6225a94387d1bdf3d04fcb951994358ede932847cae538c904ea",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 514452 15324 normal",
+          "summary": "1 production/TASKS-DETAIL.md 514456 15324 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "7899690fd17392bddcbcdf851d33d9e4ddef911b02efa58932d081f2c3e22d72",
+      "sha256": "6a0b6fef0f0f36ea591500ce43e05c0b8531ea2592bf87cfb2c66074dea2fd3d",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 483 行 / 150042 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 483 行 / 150024 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15324 行 / 514452 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15324 行 / 514456 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81350,9 +81350,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 514452,
+      "tokens": 514456,
       "lines": 15324,
-      "sha256": "4aaacc44c567eec498d0b0f2d633d68768da46834349c1ba0b44e306354ef5c7",
+      "sha256": "158d303829e2e1a53459f7d7d6e6bfd614b81b3dd079315b1a4ddaeaa28bb312",
       "tier": "normal",
       "sections": [
         {
@@ -81360,7 +81360,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15325,
-          "tokens": 514435,
+          "tokens": 514439,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101070,7 +101070,7 @@
           "level": 2,
           "startLine": 15273,
           "endLine": 15286,
-          "tokens": 528,
+          "tokens": 532,
           "summary": "名称：告急通道混音修复批（心跳真机可感知 + 让位线设备轴重定）",
           "keywords": [
             "WXG"
@@ -101094,9 +101094,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150042,
+      "tokens": 150024,
       "lines": 483,
-      "sha256": "b8bf04b334ae43eb451f5305f9a00ee2c5afd733db4fc7d4b07f38fe163ae28f",
+      "sha256": "ac62b0b0cdfe79c26072b1c9c5df0b1a9ca893be038b5e9b760962696a9f5804",
       "tier": "hot",
       "sections": [
         {
@@ -101104,7 +101104,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 484,
-          "tokens": 150033,
+          "tokens": 150016,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -130707,9 +130707,9 @@
     },
     {
       "path": "production/specs/beads-urgent-channel-mix/spec.md",
-      "tokens": 2033,
+      "tokens": 2071,
       "lines": 91,
-      "sha256": "4d65277f1acc2b3ec2c73d240fc3f18122b2abb299448ffeaa856cadfaca5893",
+      "sha256": "6bdb08cb5897916fbe8051b1cdee577c6ea35f99b24661d7514cfef47810b4f0",
       "tier": "normal",
       "sections": [
         {
@@ -130717,7 +130717,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 92,
-          "tokens": 2010,
+          "tokens": 2048,
           "summary": "Base：752c6bfb（develop，2026-12-06）。领号：WXG-T-1183（下一可用 1184）。",
           "keywords": [
             "WXG",
@@ -130872,9 +130872,9 @@
     },
     {
       "path": "production/specs/beads-urgent-channel-mix/tasks.md",
-      "tokens": 748,
+      "tokens": 740,
       "lines": 34,
-      "sha256": "f8ab744caf4c4b1373dfafa1f8fb34f7e9419587147ad6b5331e2b32b7ae3e16",
+      "sha256": "4f99c93c49789d8641e1451e53198f4e68d11a74b6d571facce8372275a74b81",
       "tier": "normal",
       "sections": [
         {
@@ -130882,7 +130882,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 732,
+          "tokens": 725,
           "summary": "依赖序 T1→T2→T3→T4→T5；每项跑通验证命令再勾选。Base 752c6bfb；Q1/Q2 未拍板前 ⛔ 动工",
           "keywords": [
             "WXG",
@@ -130898,10 +130898,12 @@
           "level": 2,
           "startLine": 5,
           "endLine": 7,
-          "tokens": 47,
-          "summary": "[ ] Q1 心跳形态（A 双层 / B 基频上移 / C 只文档）与 Q2 让位线（A 维持+注 / B 抬 250）",
+          "tokens": 40,
+          "summary": "[x] 0.1 Q1/Q2 已由用户拍板并回写 spec §3（2026-12-06：Q1 = A 双层心跳 / Q2 ",
           "keywords": [
+            "§3",
             "Task",
+            "spec",
             "拍板门",
             "用户"
           ]
