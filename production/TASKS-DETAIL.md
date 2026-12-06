@@ -15369,3 +15369,21 @@ tick 18.1  引 3.5  空 16.4 ms
 **规划取证（2026-12-06 现读）**：归零边沿 = `beads-game.ts` L3105 `tick.expired` → `game-over` onEnter `_emit('level:failed')`（sprint 同边沿 `levelId='sprint'`；触觉已映射 `warning`、音频侧 `attachAudioCues` 零订阅 = 本批落点）；ux-spec §5 无「时间到」行 ⇒ 须同批增行（判例 Q-A05-5 原子批禁拆）；账本五方 22→23（`tuning/audio.ts` L93 / `audio-voices.ts` / `audioAssets.ts` / SPEC_CLIPS / §3.12 v2.14）；预算 112.7+~4.6 ≈ 117.3 < 120KB（Q2=A 档）。⚠ 并发面：systems-index 工作树有 Neon 1184 盲审返工在途，施工端动工前必核该件入库。
 
 **产出**：`production/specs/beads-timeup-sfx/{spec,tasks,checklist}.md`；Base Commit `b6f74f0e`（领号批 HEAD）。教训引用：K-250 / K-251 / K-046 / K-053 / K-059 / K-045 / K-243。
+
+---
+
+## WXG-T-1186
+
+**名称**：TODO-MT-01 我的拼豆展厅主菜单子页（交接包）
+
+**状态**：🔄 规划就绪/待施工（2026-12-06，Neon·规划轨；用户拍板 Q1–Q4=A）
+
+**目标与范围（用户 2026-12-06 四问拍板）**：
+- **Q1 = A**：主菜单 CTA 右侧对称纸钮「展厅」（`x=586..726`, `140×88`，与左侧 `bot-demo`「看演示」左右对称、零新切图无 L1 阻塞），更新动作白名单 9→10 并按官采锚重抓 `main-menu` 金样本（仅此 1 态变化，其余 10 态逐字节不变，同步登记 `ui-architecture-beads.md §12`）。
+- **Q2 = A**：`BeadsSave` 升级 `SAVE_VERSION` `6→7` + `migrateV6ToV7` + `cloud-sync.ts` CRDT 确定性合并，新增稀疏账 `firstClearByUid`（`elapsedMs`/`stars`/`clearedAtMs`，墙钟经 `BeadsGameOptions.clock` 注入、仅 `prevStars === 0 && !replaySandbox` 首通帧写入一次且复刷不覆写）；老档已通关卡优雅展示既有最高星/最佳品质分与「早期版本通关」降级文案。
+- **Q3 = A**：材质预览切换条覆盖 4 款正式珠面（`facet-4`/`matte`/`jelly`/`pearl`），仅允许切换**已拥有**材质做展厅局部预览（绝不改动全局 `settings.beadStyle`）；未拥有材质置灰锁态并提示「装扮馆解锁」。
+- **Q4 = A**：复用 581×1044 木牌与 `PhaseRouteBinder` 双层弹窗栈（`gallery` 3×3 章节图鉴 → `gallery-card` 首次完成纪念卡），扩展 `drawBeadFace(..., ironed=false)` 无孔闭缝烫熨态渲染；纪念卡纯观赏只读，底部仅「返回」，不造第二进关入口。
+
+**边界与披露**：零改 `systems-index.md §3` 冻结常量、零新增 `.png`/`.meta`、零新增色表键；Out of Scope = `TODO-MT-02`（海报分享）/`03`（禅意重拼）/`04`（每日挑战）/`05`（IAA）；并发工作树现存未提交 `M games/beads/package.json`（K-045）严禁触碰或夹带。
+
+**产出**：`production/specs/beads-mt-01-gallery/{spec,tasks,checklist}.md`；Base Commit `faf9f23f`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。

@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "efa31b136774be1f6e519c0c1883604fbae550c2bef97b5539195a3395bce143",
+      "sha256": "9ba2300d011f345e5587c373019bef1cacdeffe0c974dfc833b51d2a94916dae",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 516911 15371 normal",
+          "summary": "1 production/TASKS-DETAIL.md 517535 15389 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "edbaa011d8be92ada893fa34c87ad5b75b7964e9e5078aeec1e3fbc868e073ff",
+      "sha256": "353115cdceec13a82de47303bbac34e70da5878a99742386a4ba964b977b8f03",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 485 行 / 150674 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 486 行 / 150994 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+486 · §待排（backlog，无号，立项时领取…=456+31",
+          "summary": "§WXG 任务台账（SSOT）=1+487 · §待排（backlog，无号，立项时领取…=457+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15371 行 / 516911 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15389 行 / 517535 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15372 · §WXG-T-1174=15124+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15390 · §WXG-T-1175=15140+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 516911,
-      "lines": 15371,
-      "sha256": "f9fdf59716d8ad2df2a33d7c3e8488dd3614d94c4e04b5ec0f00f93ea0a96400",
+      "tokens": 517535,
+      "lines": 15389,
+      "sha256": "bdda028257f0d2b29430c882a82352bf4e681c71510a6ab53ab6eda26c10637d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15372,
-          "tokens": 516894,
+          "endLine": 15390,
+          "tokens": 517518,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101108,30 +101108,42 @@
           "anchor": "§WXG-T-1185",
           "level": 2,
           "startLine": 15357,
-          "endLine": 15372,
-          "tokens": 684,
+          "endLine": 15374,
+          "tokens": 685,
           "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
           "keywords": [
             "WXG",
             "clip",
             "sfx_timeup"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1186",
+          "level": 2,
+          "startLine": 15375,
+          "endLine": 15390,
+          "tokens": 620,
+          "summary": "名称：TODO-MT-01 我的拼豆展厅主菜单子页（交接包）",
+          "keywords": [
+            "WXG",
+            "TODO"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150674,
-      "lines": 485,
-      "sha256": "0ec1d2f59756408c570a8bf78766527ec21d7f59300af69081a687f488771594",
+      "tokens": 150994,
+      "lines": 486,
+      "sha256": "0fe33e3e707f36f38895fa80b30c7e87f29fea83dbe65d2cf27d245ef4d1d3dd",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 486,
-          "tokens": 150666,
+          "endLine": 487,
+          "tokens": 150985,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101144,8 +101156,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 456,
-          "endLine": 486,
+          "startLine": 457,
+          "endLine": 487,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -130144,6 +130156,516 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-01-gallery/checklist.md",
+      "tokens": 1043,
+      "lines": 34,
+      "sha256": "af4f3aa3854ddcadbf1c4b91058a1c17416643c989ce43a7fc9f156b9235dca9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: TODO-MT-01 我的拼豆展厅（Gallery）主菜单子页",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 1022,
+          "summary": "关联：production/specs/beads-mt-01-gallery/spec.md ｜ tasks.md ｜",
+          "keywords": [
+            "Checklist",
+            "TODO",
+            "Gallery",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 156,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带工作树并发脏文件 games/be",
+          "keywords": [
+            "§4",
+            "spec",
+            "games",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、§20 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 253,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "§20",
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 255,
+          "summary": "[ ] games/beads/tests/gallery.test.ts 真实断言了 spec.md §6 全部 6 ",
+          "keywords": [
+            "§6",
+            "games",
+            "beads",
+            "tests",
+            "gallery",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 142,
+          "summary": "[ ] 已运行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 124,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-01-gallery/spec.md",
+      "tokens": 5865,
+      "lines": 208,
+      "sha256": "dd111cb8c8d390bbbda2a363f210081af1c0fa53a82eb3cfc12f11aafb162c5f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-MT-01：我的拼豆展厅（Gallery）主菜单子页 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 209,
+          "tokens": 5845,
+          "summary": "Feature: beads-mt-01-gallery",
+          "keywords": [
+            "TODO",
+            "Gallery",
+            "Spec",
+            "Feature",
+            "beads",
+            "gallery"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 28,
+          "tokens": 200,
+          "summary": "当前「千面拼豆」玩家在过关完成 1400ms 烫熨融合成型演出（TODO-AV-01 / WXG-T-1164）后，缺乏",
+          "keywords": [
+            "Why",
+            "TODO",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 43,
+          "tokens": 789,
+          "summary": "games/beads/src/game/save-schema.ts: 新增 FirstClearRecord 与稀疏",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 117,
+          "tokens": 1995,
+          "summary": "所有导出类型、函数签名、枚举与常量在此锁定；零新增 systems-index.md §3 冻结常量，零新增裸 #rrg",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "rrg",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 存档与云同步契约（`Q2 = A`）",
+          "level": 3,
+          "startLine": 48,
+          "endLine": 81,
+          "tokens": 668,
+          "summary": "games/beads/src/game/save-schema.ts:",
+          "keywords": [
+            "Q2 = A",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "save"
+          ]
+        },
+        {
+          "anchor": "§3.2 烫熨成品渲染契约（`Q4 = A`）",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 88,
+          "tokens": 138,
+          "summary": "games/beads/src/view/menu-signage.ts:",
+          "keywords": [
+            "Q4 = A",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "menu"
+          ]
+        },
+        {
+          "anchor": "§3.3 导航、动作、几何与只读投影契约（`Q1 = A`, `Q3 = A`, `Q4 = A`）",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 117,
+          "tokens": 1086,
+          "summary": "games/beads/src/config/tuning/gallery.ts（并从 config/tuning.ts",
+          "keywords": [
+            "Q1 = A",
+            "Q3 = A",
+            "Q4 = A",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 118,
+          "endLine": 168,
+          "tokens": 728,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。工作树现存未提交改动 M games/beads/pack",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "games",
+            "beads",
+            "pack",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 128,
+          "tokens": 105,
+          "summary": "games/beads/src/config/tuning/gallery.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "gallery"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 129,
+          "endLine": 157,
+          "tokens": 389,
+          "summary": "games/beads/src/config/tuning.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 158,
+          "endLine": 168,
+          "tokens": 148,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 169,
+          "endLine": 179,
+          "tokens": 168,
+          "summary": "❌ TODO-MT-02：成品海报离屏渲染导出与 SocialPort.share 微信分享入口",
+          "keywords": [
+            "Out",
+            "Scope",
+            "TODO",
+            "SocialPort",
+            "share",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 180,
+          "endLine": 209,
+          "tokens": 1188,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 主菜单入口打开展厅与收藏进度投影",
+          "level": 3,
+          "startLine": 182,
+          "endLine": 185,
+          "tokens": 156,
+          "summary": "WHEN 玩家处于主菜单（screen === 'menu', overlay === 'none'），点击 CTA 右",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "screen",
+            "menu",
+            "overlay",
+            "none"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 章节切换与边界钳制",
+          "level": 3,
+          "startLine": 186,
+          "endLine": 189,
+          "tokens": 95,
+          "summary": "WHEN 玩家在 gallery 弹窗点击 gallery-prev-arc / gallery-next-arc",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "gallery",
+            "prev",
+            "arc",
+            "next"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 已通关格渲染烫熨定型成品，未通关格点击拦截",
+          "level": 3,
+          "startLine": 190,
+          "endLine": 193,
+          "tokens": 110,
+          "summary": "WHEN 某大关仅第 1、2 关已通关（stars > 0），第 3–9 关未通关（stars === 0）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "stars",
+            "已通关格渲染",
+            "烫熨定型成品",
+            "未通关格点击"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 首次完成纪念卡与首通记录不可变性（v6→v7）",
+          "level": 3,
+          "startLine": 194,
+          "endLine": 197,
+          "tokens": 162,
+          "summary": "WHEN 玩家首次通关 L1（prevStars === 0，有效耗时 84320ms，获得 2★，墙钟 clock()",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "prevStars",
+            "clock",
+            "首次完成纪念",
+            "卡与首通记录"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 材质局部预览切换与未拥有拦截（`Q3 = A`）",
+          "level": 3,
+          "startLine": 198,
+          "endLine": 201,
+          "tokens": 208,
+          "summary": "WHEN 玩家仅拥有 facet-4 与 matte（未拥有 jelly / pearl），当前全局 settings.",
+          "keywords": [
+            "Q3 = A",
+            "Scenario",
+            "WHEN",
+            "facet",
+            "matte",
+            "jelly"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 老档 v1–v6 升级、异常脏档降级与云同步合并",
+          "level": 3,
+          "startLine": 202,
+          "endLine": 205,
+          "tokens": 189,
+          "summary": "WHEN 载入 v6 存档（无 firstClearByUid，但 L1 已有 starsByUid[L1] = 3），",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "firstClearByUid",
+            "starsByUid",
+            "老档",
+            "升级"
+          ]
+        },
+        {
+          "anchor": "§Scenario 7: 金样本与封箱基线零意外漂移",
+          "level": 3,
+          "startLine": 206,
+          "endLine": 209,
+          "tokens": 124,
+          "summary": "WHEN 运行 ui-golden.test.ts 与 bead-style-seal / drawBeadFace 回",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "golden",
+            "test",
+            "bead",
+            "style"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-01-gallery/tasks.md",
+      "tokens": 3449,
+      "lines": 77,
+      "sha256": "aba90b7253d736a1d03415128d92216947c5674dc1550626da5b53e01ea5f0f8",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: TODO-MT-01 我的拼豆展厅（Gallery）主菜单子页",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 78,
+          "tokens": 3429,
+          "summary": "关联 Spec：production/specs/beads-mt-01-gallery/spec.md ｜ Task ",
+          "keywords": [
+            "Tasks",
+            "TODO",
+            "Gallery",
+            "Spec",
+            "production",
+            "specs"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 371,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 68,
+          "tokens": 2920,
+          "summary": "[ ] Task 1: 存档 v6→v7 首通纪念账与云同步 CRDT 合并（Q2 = A）",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "CRDT"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 69,
+          "endLine": 74,
+          "tokens": 43,
+          "summary": "Task 2 depends on Task 1（gallery-view.ts 仅 import type { Fir",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends",
+            "gallery",
+            "view",
+            "import"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 78,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
