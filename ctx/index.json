@@ -132253,17 +132253,17 @@
     },
     {
       "path": "production/specs/beads-mt-04-daily-challenge/tasks.md",
-      "tokens": 3914,
-      "lines": 110,
-      "sha256": "76d25f597cd3242e548fdb031b53752123c126ce17de3a4f23aaecc07d31d53b",
+      "tokens": 5599,
+      "lines": 146,
+      "sha256": "2d1bd5e0f4b80da86fcf14fc3e6e1f94cf78014906caf8e20da9410cfd4d82cb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: TODO-MT-04 每日同图挑战 + 7 日连胜奖励 + 开放数据域好友榜",
           "level": 1,
           "startLine": 1,
-          "endLine": 111,
-          "tokens": 3887,
+          "endLine": 147,
+          "tokens": 5573,
           "summary": "关联 Spec：production/specs/beads-mt-04-daily-challenge/spec.md",
           "keywords": [
             "Tasks",
@@ -132321,8 +132321,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 108,
-          "endLine": 111,
-          "tokens": 38,
+          "endLine": 147,
+          "tokens": 1723,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

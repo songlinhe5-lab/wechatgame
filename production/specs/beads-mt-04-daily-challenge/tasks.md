@@ -108,3 +108,39 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] T-Fix-01 **[P1]** `games/beads/src/game/beads-game.ts:3555-3557` — `openDailyRank()` 绕过 `openRank()` 授权闸门，微信结算点「好友榜」跳过 `scope.WxFriendInteraction` 授权：
+  - **级别**：P1（违背 `spec.md §3.4` 与 `ADR-0035 §3.4 Q2`；直调 `this._rankPanel.open('daily', this._dailyDateKey)` 跳过了 `_openRankWithAuth`，导致微信真机未授权玩家在每日结算页点「好友榜」无法弹授权且在画布宿主误落 `ready` 空画布）。
+  - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/tests/daily-challenge.test.ts`、对应 Cocos 镜像（仅 `pnpm run framework:sync` 自动写入）。
+  - **具体修改要求**：
+    1. 将 `BeadsGame.openDailyRank()` 改为 `this.openRank('daily', this._dailyDateKey);`；
+    2. 在 `daily-challenge.test.ts` Scenario 6 补带 `canAuthorizeOpenData`（`hasAuth` / `requestAuth`）宿主的每日结算点击 `'好友榜'` 断言：授权拒绝时 `rankPanel.state === 'no-auth'` 且零 `init`/`rank:query`，授权通过时正常打开 `'daily'` 榜。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/daily-challenge.test.ts tests/rank-panel.test.ts`
+
+- [ ] T-Fix-02 **[P1]** `games/beads/src/systems/rank-panel.ts:409-428` — `switchBoard()` 未保持 `authDenied` 状态，微信未授权态切 Tab 覆写 `no-auth` 并误发子域查询：
+  - **级别**：P1（`open(board, key, authDenied)` 置 `state = 'no-auth'` 但未记录 `_authDenied`；玩家在未授权态点「今日挑战 / 总榜」Tab 时，`switchBoard` 无条件改为 `'loading'` / `'ready'` 并发送 `init` + `rank:query`，抹除「未授权」降级态）。
+  - **目标文件**：`games/beads/src/systems/rank-panel.ts`、`games/beads/tests/rank-panel.test.ts`、对应 Cocos 镜像（仅 `pnpm run framework:sync` 自动写入）。
+  - **具体修改要求**：
+    1. 在 `RankPanel` 新增 `private _authDenied = false;`：`open(..., authDenied = false)` 同步写入 `this._authDenied = authDenied`，`detach()` 复位 `false`；
+    2. `switchBoard(board, key)` 在 `this._authDenied` 为真时，只更新 `this._board = board; this._key = key; this._count = 0; this._queried = false; this._state = 'no-auth'; return;`，绝不发送 `init` / `rank:query`；
+    3. 在 `rank-panel.test.ts` 补 `open('settle-total', '', true)`（含画布宿主 arm）后 `tap('tab-daily')` 仍保持 `state === 'no-auth'`、`board === 'daily'` 且未发送 `init` / `rank:query` 的断言。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/rank-panel.test.ts`
+
+- [ ] T-Fix-03 **[P1]** `games/beads/src/game/beads-shell.ts:1435-1437` & `games/beads/src/game/beads-game.ts:688` — 菜单直点「好友榜」未同步当日键，且每日局内切 Tab 键优先级倒置：
+  - **级别**：P1（首帧渲染前或跨午夜后直接点主菜单 `open-rank` 再切 `'今日挑战'` Tab，`_menuDailyDateKey` 为 `null` 或昨日旧键，发出空/错 `key` 致 `parseDailyFriendRows` 全空；且 `dailyDateKey` 回调在每日局内优先读 `_menuDailyDateKey` 而非开局快照 `_dailyDateKey`）。
+  - **目标文件**：`games/beads/src/game/beads-shell.ts`、`games/beads/src/game/beads-game.ts`、`games/beads/tests/daily-challenge.test.ts`、对应 Cocos 镜像（仅 `pnpm run framework:sync` 自动写入）。
+  - **具体修改要求**：
+    1. `beads-shell.ts` `case 'open-rank':` 在调用 `this.play.openRank('settle-total', '')` 前先执行 `this._refreshDaily(false);`；
+    2. `beads-game.ts:688` 将 `dailyDateKey` 回调改为 `() => (this._dailyDateKey !== '' ? this._dailyDateKey : (this._menuDailyDateKey ?? ''))`；
+    3. 在 `daily-challenge.test.ts` 补首帧前（未调用 `buildRenderModel`）直接点主菜单 `'open-rank'` 再切 `'tab-daily'`，断言 `rankPanel.key === KEY_1206` 且不为空串。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/daily-challenge.test.ts tests/beads-shell.test.ts`
+
+- [ ] T-Fix-04 **[P1]** `games/beads/src/systems/daily-challenge.ts:85-102` & `games/beads/tests/daily-challenge.test.ts:238` — `pickDailyLevelIndex` 未归一补零日期键 + 测试同串自比假绿（K-089），顺带刷新 `checklist.md:25` 与 `tasks.md:93` 的最新 `verify 26/26 PASS` 状态：
+  - **级别**：P1（`pickDailyLevelIndex('2026-12-06', LEVELS)` 与 `'2026-12-6'` 因未归一直接哈希产出不同关；且 `daily-challenge.test.ts:238` 将 `'2026-12-6'` 与同值 `KEY_1206` 比对并注释「补零变体归一」，属 K-089 同串自比假绿）。
+  - **目标文件**：`games/beads/src/systems/daily-challenge.ts`、`games/beads/tests/daily-challenge.test.ts`、`production/specs/beads-mt-04-daily-challenge/checklist.md`、`production/specs/beads-mt-04-daily-challenge/tasks.md`、对应 Cocos 镜像（仅 `pnpm run framework:sync` 自动写入）。
+  - **具体修改要求**：
+    1. `pickDailyLevelIndex` 入口先将入参归一：`const startKey = normalizeDateKey(dateKey) ?? dateKey;`，再调用 `finalIdx(startKey, DAILY_DEDUP_DEPTH)`；
+    2. 将 `daily-challenge.test.ts:238` 改为真补零对照 `expect(pickDailyLevelIndex('2026-12-06', D6)).toBe(pickDailyLevelIndex(KEY_1206, D6))` 并补 `expect(pickDailyLevelIndex('2026-02-05', LEVELS)).toBe(pickDailyLevelIndex('2026-2-5', LEVELS))`；
+    3. 同步更新 `checklist.md:25` / §4 与 `tasks.md:93` 为实测最新结果（`verify` 26/26 PASS、夹具与 §12 已入库），移除过时「待提交 / 25/26」滞后描述；
+    4. 跑完 `pnpm run framework:sync`、`pnpm run framework:sync:check`、`pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、定向 vitest 与 `pnpm run verify`。
+  - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm --filter @wxgame/beads exec vitest run tests/daily-challenge.test.ts tests/rank-panel.test.ts tests/beads-shell.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts && pnpm run verify`
