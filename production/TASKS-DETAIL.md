@@ -15374,6 +15374,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **听检返修（2026-12-06，A7 一轮反馈）**：用户真机听检判「时间到音没有可惜的效果」⇒ 本批内微调配方（Q1 方向不变）：第二音 G5 783.99 → **E♭5 622.25**（C 小调三级落点，下行大六度叹息音型）、错峰 110→120ms、叹息击 decay 160→220ms / amp 0.38→0.34、lowpass 4600→4300；capMs/targetMs 与 §5 否决线（无悲情长尾）不动。再生成后 diff 自证其余 21 条字节零变化、base64 总量 119.7KB 不变；A2 逐 bin 复测 PASS（6 bin 全过、180Hz 泄漏 0.09%、380ms）；定向 75 绿 + beads 全量 166 files/2338 绿（增量为 1186/1187 批测试）。文档同步三处（audio-spec §4.3 / audio-events §1 行 / ux-spec §5 行）+ spec §3 拍板注。**挂账新单候选（⛔ 本批不施工、不领号）**：① `sfx_select` 选子质感不好；② `sfx_place` 落子音量弱——均源自用户 12-06 同批听检反馈。
 
+**听检二轮返修（2026-12-06，用户复听判 E♭5 两击版「还是差」+ 四问拍板）**：Q4 = **三音下行 + 尾音下坠**——`sfx_timeup` 改 C6 1046.5(t0, τ100, 0.38)→E♭5 622.25(t95, τ110, 0.34)→C5 523.25(t190, τ170, 0.30) + 末音 `glide` 523.25→502.3（−4% 下坠弯，τ170, 0.22，与 strike 基频干涉 = 叹气感），LP4300 不变；capMs/targetMs/§5 否决线不动。A2 复跑 **9 bin 全 PASS**（三基频 + ×3.9/×9.2 分音，180Hz 泄漏 0.27%，380ms ≤ 400ms）；再生成 diff = 时间戳 + timeup 行，总量 119.7KB 不变。另两问 = **保留现状**（就位珠 `sfx_denied` 轻压、放错 `sfx_reject` 低咚）零改动；「整组只发一次」问 ⇒ 拆出 **WXG-T-1188**（组内换锚选音不重播，见该节）。定向四件 113 绿。
+
 ---
 
 ## WXG-T-1186
@@ -15416,3 +15418,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **边界与披露**：硬白名单共 30 件（含 13 份 `framework:sync` Cocos 镜像与 `tests/poster-share.test.ts`）；严禁修改 `packages/framework/**`、`.scene/.prefab/.meta`、`systems-index.md §3`、`palette.ts`/`wood-palette.ts`、`SAVE_VERSION` 与 UI 金样；并发工作树现存未提交 `M games/beads/package.json`（K-045）严禁触碰或夹带。
 
 **产出**：`production/specs/beads-mt-02-poster-share/{spec,tasks,checklist}.md`；Base Commit `8ece7e06`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。
+
+---
+
+## WXG-T-1188
+
+**名称**：组内换锚选音不重播（`board:selected.reanchor`，整组只发一次）
+
+**状态**：🔄 施工毕/待 verify+复听（2026-12-06，Trae·执行轨）
+
+**立项缘由（用户 12-06 听检四问拍板）**：「点到已经抬起的珠子是否还需要叮咚的声音？」⇒ 裁定整组只发一次。现读确诊：点已抬起组内另一颗珠 = `selectBoardBead` 换锚走 `stillRaised` 分支（视觉不重播斜坡，WXG-T-236），但 `board:selected` 事件照发 ⇒ 派发侧重播 1.12x 选音 = 用户所报「叮咚」。同批另三问：就位珠 `sfx_denied` **保留**、放错 `sfx_reject` **保留**、timeup 三轮方向 = 三音下行（归 1185 二轮返修）。
+
+**方案与红线**：payload 扩展 `reanchor?: boolean`（判据与 `stillRaised` 同源，⛔ 路由/派发层复制逻辑）+ `effects-dispatch` 订阅首行 reanchor 早退（事件照发，视觉/快照/回放契约不变）；⛔ 换锚不发事件案（§4 契约破坏）。systems-index §4 行归一登记 `count`（WXG-T-148 起实发漏记）+ `reanchor?` = v2.15；ux-spec v1.64；audio-events §1 行注。
+
+**施工记录（2026-12-06，Trae·执行轨）**：`beads-game-types.ts` / `beads-game.ts` `_emit` / `effects-dispatch.ts` 订阅门 + 镜像 sync；测试 = `audio-dispatch.test.ts` 新例（B1 注入帧门）+ `selection-anchor.test.ts` 两处 toEqual 补字段 + 新例（B2 真链换锚，`h.advance(0.4)` 越过 `SELECT_LIFT_MS`）。**实测**：定向四件 4 files / 113 tests 全绿。Base `01bc2815`。
+
+**产出**：`production/specs/beads-reanchor-silence/{spec,tasks,checklist}.md`。教训引用：K-053 / K-089 / K-251。

@@ -121,7 +121,7 @@ describe('E2 · 锚互斥与换选转移（input-control §2.1 / §8-12）', () 
     expect(game.tray.slot(0)!.state).toBe('holding');
     expect(h.count('tray:selected')).toBe(1); // 换选不重发托盘事件
     expect(h.count('board:selected')).toBe(1);
-    expect(h.last('board:selected')).toEqual({ row: 0, col: 0, colorIdx: 3, count: 2 });
+    expect(h.last('board:selected')).toEqual({ row: 0, col: 0, colorIdx: 3, count: 2, reanchor: false });
     // 快照通道（E6 画高亮）：tray 侧 -1、board 侧命中格。
     expect(game.snapshot.traySelected).toBe(-1);
     expect(game.snapshot.boardSelectedRow).toBe(0);
@@ -186,8 +186,25 @@ describe('E2 · 锚互斥与换选转移（input-control §2.1 / §8-12）', () 
 
     game.tapDesign(p11.x, p11.y); // 触摸换选另一颗（非锚 ⇒ 仍走 5a 转移）
     expect(h.count('board:selected')).toBe(1);
-    expect(h.last('board:selected')).toEqual({ row: 1, col: 1, colorIdx: 3, count: 2 });
+    expect(h.last('board:selected')).toEqual({ row: 1, col: 1, colorIdx: 3, count: 2, reanchor: false });
     expect(game.boardSelected).toEqual({ row: 1, col: 1 });
+  });
+
+  // [WXG-T-1188] 组已完全抬起后换锚 ⇒ payload `reanchor: true`（选音派发侧据此不重播，整组只发一次）。
+  it('selectBoardBead 抬起完成后组内换锚 ⇒ reanchor=true；未抬完换锚 ⇒ false', () => {
+    const h = mkHarness('wxgame.beads.test.e2-1188-reanchor');
+    const game = h.game;
+    fillBoardInPlace(game);
+    game.grid.setBead(0, 0, 3);
+    game.grid.setBead(1, 1, 3);
+    expect(game.selectBoardBead(0, 0)).toBe(true);
+    h.emitted.length = 0;
+    game.selectBoardBead(1, 1); // 未抬完（时钟 0）⇒ 斜坡重播，音照发
+    expect(h.last('board:selected')).toMatchObject({ reanchor: false });
+    h.emitted.length = 0;
+    h.advance(0.4); // 越过 SELECT_LIFT_MS = 200ms ⇒ 完全抬起
+    game.selectBoardBead(0, 0); // 组内换锚（旧锚 (1,1) ∈ cells）
+    expect(h.last('board:selected')).toMatchObject({ row: 0, col: 0, reanchor: true });
   });
 });
 

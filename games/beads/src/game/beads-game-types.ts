@@ -40,7 +40,9 @@ export interface BeadsEvents extends Record<string, unknown> {
      */
     'tray:selected': { slot: number; colorIdx: number; count: number };
     /** v1.22 新增：错位珠选中（选择锚置 `board`，与 `tray:selected` 互斥对称）。 */
-    'board:selected': { row: number; col: number; colorIdx: number; count: number };
+    'board:selected': { row: number; col: number; colorIdx: number; count: number;
+      /** [WXG-T-1188] 已抬起组内换锚（`stillRaised`）⇒ true，选音不重播（整组只发一次）。 */
+      reanchor?: boolean };
     /** v1.22 新增：取回入槽（S3/S4 同帧原子，不计分不断连）。 */
     'tray:stored': { slot: number; colorIdx: number; fromRow: number; fromCol: number };
     /** v1.22 payload 变更：`slot` 改可选（托盘路径必带；解环器路径不带，E4）。 */

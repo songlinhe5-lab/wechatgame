@@ -405,7 +405,7 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 1567.98, startMs: 114, durMs: 220, gain: 0.8 },
     ],
   },
-  // §5「时间到边界」中性下行双音（WXG-T-1185 转正，Q1=A 马林巴 C6→G5 错峰 110ms；
+  // §5「时间到边界」中性下行三音（WXG-T-1185 转正，12-06 二轮听检返修 = C6→E♭5→C5 + 末音下坠；
   // 现网 = DSP 素材轨，本条仅解码失败回退）：数值 = 工程占位（不回引规格），
   // 唯一硬值 = 时长上限 400ms（ux-spec §5 红线，Q2=A）。
   [AUDIO_CLIP_TIMEUP]: {

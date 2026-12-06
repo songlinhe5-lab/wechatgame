@@ -151,7 +151,10 @@ export function attachAudioCues(
         });
     }),
     // [WXG-T-1147 · 哑巴修复②] 盘面珠选原先全程无声：补接同 clip 的 1.12x 变体（计划 §3.4）。
-    bus.on('board:selected', () => {
+    // [WXG-T-1188] 已抬起组内换锚（`reanchor`）⇒ **零发声**（整组只发一次，用户 12-06 裁定；
+    // 事件本身照发，视觉锚转移不受影响）。
+    bus.on('board:selected', (payload) => {
+      if ((payload as { reanchor?: boolean }).reanchor) return;
       if (!getMaterialId) {
         sfx(AUDIO_CLIP_SELECT, { rate: AUDIO_BOARD_SELECT_RATE });
         return;

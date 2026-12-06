@@ -334,6 +334,18 @@ describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_SELECT)).toHaveLength(1);
     expect(opts[0]?.rate).toBe(AUDIO_BOARD_SELECT_RATE);
   });
+
+  // [WXG-T-1188] 已抬起组内换锚（reanchor=true）⇒ 选音不重播（整组只发一次，用户 12-06 裁定）。
+  it('board:selected reanchor=true ⇒ 零发声；reanchor=false 照发（1188）', () => {
+    const h = makeHarness();
+    clearPlayed(h);
+    h.events.emit('board:selected', { row: 0, col: 0, colorIdx: 1, count: 3, reanchor: true });
+    h.services.audio.flush(FRAME);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_SELECT)).toHaveLength(0);
+    h.events.emit('board:selected', { row: 2, col: 2, colorIdx: 1, count: 3, reanchor: false });
+    h.services.audio.flush(FRAME);
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_SELECT)).toHaveLength(1);
+  });
 });
 
 /**

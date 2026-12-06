@@ -1606,6 +1606,8 @@ export class BeadsGame {
       col,
       colorIdx: this._grid.cell(row, col)!.beadColorIdx,
       count: cells.length,
+      // [WXG-T-1188] 已抬起组内换锚 ⇒ 视觉不重播斜坡（WXG-T-236），选音同步不重播（用户 12-06 裁定）。
+      reanchor: stillRaised,
     });
     if (soft) return true; // [WXG-T-1151 DEC-2] 软预选腿：不计动作、不进录制
     this._reportCommand('selectBoardBead', { row, col });

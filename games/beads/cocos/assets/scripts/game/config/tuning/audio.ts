@@ -35,7 +35,7 @@ export const AUDIO_CLIP_DENIED = 'sfx_denied';
 // `sfx_color_complete` = 单色齐备引爆帧 Fmaj9 和弦（替代 `sfx_combo_t3` 复用）。
 export const AUDIO_CLIP_IRON_STEAM = 'sfx_iron_steam';
 export const AUDIO_CLIP_COLOR_COMPLETE = 'sfx_color_complete';
-/** [WXG-T-1185] 结束边界音：倒计时归零帧中性「时间到」下行双音（ux-spec §5「时间到边界」行；K-250 小喇叭可闻）。 */
+/** [WXG-T-1185] 结束边界音：倒计时归零帧中性「时间到」下行三音+尾音下坠（ux-spec §5「时间到边界」行；K-250 小喇叭可闻；12-06 听检二轮返修）。 */
 export const AUDIO_CLIP_TIMEUP = 'sfx_timeup';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
