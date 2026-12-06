@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "f6c6f2bae80896f0912d6ee12b5fadb47d85ae3f072e1b9e33ae5d5afd46e136",
+      "sha256": "c3de2d9d50af0c8dbc403775402a9068e01cd59a6b00d5d8fcc763882f3a5878",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 511372 15272 normal",
+          "summary": "1 production/TASKS-DETAIL.md 511416 15272 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "2cd4c28d361302fcd92e05a00e7ed877ced326dada41b318098c5fb5df7ede76",
+      "sha256": "5b6799eaed1302084716ee76a73449d9ba54f6e27f0bb3c548ef4355c5097c93",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 481 行 / 149408 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 481 行 / 149418 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15272 行 / 511372 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15272 行 / 511416 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81330,9 +81330,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 511372,
+      "tokens": 511416,
       "lines": 15272,
-      "sha256": "8e8a12facd5c17f3c79b99ffda5543fb229566a72b5f5478bb57b528dc62f968",
+      "sha256": "755d41aa7b94e21c98792c62c6385fccde7d057bdfa837d1cc67b7c10999e410",
       "tier": "normal",
       "sections": [
         {
@@ -81340,7 +81340,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15273,
-          "tokens": 511355,
+          "tokens": 511399,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101024,7 +101024,7 @@
           "level": 2,
           "startLine": 15224,
           "endLine": 15244,
-          "tokens": 1293,
+          "tokens": 1336,
           "summary": "TODO-LV-04 全池倒计时二次校准「开闸批」（交接包） · 负责：主理人(Qoder)·规划+执行轨 · 状态：\ud83d",
           "keywords": [
             "WXG",
@@ -101049,9 +101049,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 149408,
+      "tokens": 149418,
       "lines": 481,
-      "sha256": "9b2d72744d955d59d342668a80fae35ee6fa5118c00856f535a0f0b65aeb0916",
+      "sha256": "f8d48998a699419c60b04ecfbdfdf85617098a65d4605a52427a9f8ace83e319",
       "tier": "hot",
       "sections": [
         {
@@ -101059,7 +101059,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 482,
-          "tokens": 149400,
+          "tokens": 149409,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103554,9 +103554,9 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 15495,
+      "tokens": 15511,
       "lines": 297,
-      "sha256": "018d04adfa954df5554c226739c27db3a1297f6ee98541f82125207e3478b053",
+      "sha256": "29d5eafbd2376e8d6a917aa8ad66897c604a74c87575572b32ab1d90c22356a4",
       "tier": "normal",
       "sections": [
         {
@@ -103564,7 +103564,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 298,
-          "tokens": 15464,
+          "tokens": 15480,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -103878,7 +103878,7 @@
           "level": 2,
           "startLine": 225,
           "endLine": 277,
-          "tokens": 4483,
+          "tokens": 4499,
           "summary": "",
           "keywords": [
             "TODO",
@@ -103942,7 +103942,7 @@
           "level": 3,
           "startLine": 258,
           "endLine": 267,
-          "tokens": 1099,
+          "tokens": 1115,
           "summary": "[x] TODO-LV-01：清理 level-flow-calibration-report-20261130.md ",
           "keywords": [
             "Track",
@@ -129140,17 +129140,17 @@
     },
     {
       "path": "production/specs/beads-lv04-timing-recalib-gate/checklist.md",
-      "tokens": 1996,
-      "lines": 54,
-      "sha256": "aceb867d68a49b84ff7733222d487a59a3868d1d9d73f76763a2b2a450b34793",
+      "tokens": 2153,
+      "lines": 56,
+      "sha256": "2decde0dd5ec9c2032909484ae03a644613336830c5c35ecabf505dee61387fc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist · beads-lv04-timing-recalib-gate（WXG-T-1180）",
           "level": 1,
           "startLine": 1,
-          "endLine": 54,
-          "tokens": 1980,
+          "endLine": 56,
+          "tokens": 2137,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -129164,8 +129164,8 @@
         {
           "anchor": "§契约与白名单",
           "level": 2,
-          "startLine": 6,
-          "endLine": 14,
+          "startLine": 8,
+          "endLine": 16,
           "tokens": 490,
           "summary": "[x] 变更文件全集 ⊆ spec §4 白名单（逐笔 git show --name-only：c600bf8c 交接",
           "keywords": [
@@ -129180,8 +129180,8 @@
         {
           "anchor": "§L1–L5 红线",
           "level": 2,
-          "startLine": 15,
-          "endLine": 22,
+          "startLine": 17,
+          "endLine": 24,
           "tokens": 169,
           "summary": "[x] L1：零 .scene/.prefab/.meta 手工改动（diff 文件集核验：仅 framework:sy",
           "keywords": [
@@ -129196,8 +129196,8 @@
         {
           "anchor": "§采集通道（spec §6.1–6.3）",
           "level": 2,
-          "startLine": 23,
-          "endLine": 28,
+          "startLine": 25,
+          "endLine": 30,
           "tokens": 234,
           "summary": "[x] 过关/失败事件五字段（failed 四字段）与 getter 逐值一致；首通 true / 复刷 false —",
           "keywords": [
@@ -129212,8 +129212,8 @@
         {
           "anchor": "§台账 / 规程 / 分析器 / 草案（spec §6.4–6.5）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 37,
+          "startLine": 31,
+          "endLine": 39,
           "tokens": 336,
           "summary": "[x] jsonl 逐行可解析（node 逐行 JSON.parse 45/45）、仅内部留档读数（A01 九关 + 2",
           "keywords": [
@@ -129228,8 +129228,8 @@
         {
           "anchor": "§自动化门禁（退出码全 0，⛔ SKIP 当 PASS）",
           "level": 2,
-          "startLine": 38,
-          "endLine": 47,
+          "startLine": 40,
+          "endLine": 49,
           "tokens": 277,
           "summary": "[x] pnpm run typecheck —— beads + breakout 均 Done，exit 0",
           "keywords": [
@@ -129244,9 +129244,9 @@
         {
           "anchor": "§收尾闭环",
           "level": 2,
-          "startLine": 48,
-          "endLine": 54,
-          "tokens": 343,
+          "startLine": 50,
+          "endLine": 56,
+          "tokens": 422,
           "summary": "[x] levels-spec 新增 §5.0.1b「样本通道与门槛」（历史读数表零改动，只在 §5.0.2 前插新节）",
           "keywords": [
             "§5.0.1b",

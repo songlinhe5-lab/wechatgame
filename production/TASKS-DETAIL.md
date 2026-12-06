@@ -15239,7 +15239,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **T2 台账/规程** `c48715f8`：`timing-samples.jsonl` 45 行（A01 九关 + 2026-12-02 四档，全 `source:'internal'`，逐行 parse 验证）；`lv04-timing-sample-protocol.md`（BLOCKED 表 + `__lv04.rows()` 抄录法 + n 门槛 + 空白回填表零预填，K-036/K-051）。
 - **T3 分析器** `3c8be4fc`：默认吃台账；新增六导出纯函数（aggregate/merge/threshold/tierRate/capFeasibility/parseActiveSlopes，现役斜率从 tuning 真源动态解防漂移）；`--apply` 无 `--samples-confirmed` 机械闸 exit 1（写盘前拦截，手跑取证）；selftest 11/11 入根 `test` 脚本；首版基线报告：§1–§3 零回归、校准触发（均值 −19.2%）、全档 playtest/uniform、越界 0/0、显式「不定案·样本不足」。
 - **T4 变更单草案** `5b47042b`：`proposals/sec3-5-level-time-cap-draft.md`（候选顶普通 600 / BOSS 1200；`LEVEL_TIME_MAX` 角色改结构硬顶；推导/门槛/下游清单/K-151 存档兼容/定案动作序全登记；§3 与 tuning 零改动）。
-- **T5 收尾**：levels-spec 新增 §5.0.1b（历史读数表零改动）；计划 LV-04 行进度注（不勾框）；checklist 全项回填；`kb:sync --task=WXG-T-1180` 沉淀统计见会话结论；全门禁退出码（verify PASS 无 FAIL）见 checklist。
+- **T5 收尾** `2aabdc68`：levels-spec 新增 §5.0.1b（历史读数表零改动）；计划 LV-04 行进度注（不勾框）；checklist 全项回填；`kb:sync --task=WXG-T-1180` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（活跃 246、nextId 250，本批未改 `knowledge/**`，2 条候选列 checklist）；全门禁退出码 0，`pnpm run verify` = **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。
 - **遗留（定案批消费）**：真机样本 BLOCKED（AppID + 开发成员权限 + iOS/Android 各 ≥1 台）；`wx.reportEvent` 后台事件注册 = 上线被动通道登记项；过规程 §3 门槛后另领号进定案批（草案 §6 动作序）。
 
 ## WXG-T-1181

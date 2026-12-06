@@ -2,6 +2,8 @@
 
 > 执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。
 > 执行端 = Qoder（本会话规划+执行同轨），2026-12-06。Base Commit `74e273fd`。
+> **状态（2026-12-06）：开闸批 T1–T5 全部完成并逐项取证**（下述全部门禁退出码 0，`verify` PASS 26 / FAIL 0）；
+> 定案批不在本批范围，需真机样本过规程 §3 门槛后另领号（草案 §6 动作序）。
 
 ## 契约与白名单
 
@@ -50,5 +52,5 @@
 - [x] levels-spec 新增 **§5.0.1b「样本通道与门槛」**（历史读数表零改动，只在 §5.0.2 前插新节）；计划文件 LV-04 行进度注（不勾框，复选框仍 `[ ]`）
 - [x] `production/TASKS.md`（1180 行改 ✅ 开闸批完成 + 四笔 commit 号）/ `TASKS-DETAIL.md`（§WXG-T-1180 追加「开闸批完成 T1–T5 全落」六条 + 遗留登记）
 - [x] `pnpm run kb:sync -- --task=WXG-T-1180`：沉淀统计 = 新增 **0** / 修改 **0** / 激活 **0** / 归档 **0**（活跃 246、nextId 250，“写入：无”⇒ 本批未改 `knowledge/**`）；沉淀候选 2 条待汇编：① 工具 selftest 用 `git status --porcelain` 钉「零污染」时不能钉空，须跑前/跑后快照比对（同批合法文档改动会造假红）② 台账聚合函数输出形状（数组 vs 计数）需被 selftest 与消费方同时钉住（本批首跑即靠 selftest 抓住 `players is not iterable`）
-- [ ] commit + push；`git ls-remote origin develop` = 本地 HEAD + `git reflog show origin/develop` 顶条 update by push（K-142 双取证）—— 本笔执行后回填
-- [ ] 回传工具调用清单（见会话结论）
+- [x] commit + push：本批六笔 = `c600bf8c`（交接包）/ `b78f91a5`（T1）/ `c48715f8`（T2）/ `3c8be4fc`（T3）/ `5b47042b`（T4）/ `2aabdc68`（T5）；`git ls-remote origin develop` = `2aabdc68…` = 本地 HEAD，`git reflog show origin/develop` 顶条 `update by push`（K-142 双取证）；本批六笔均 pathspec 提交，与并发会话 1181 的 `d1f77646`/`10dc491d`/`5ec8430b`/`139f1a64` 交错共线（快进、无改写）
+- [x] 回传工具调用清单（见会话结论）
