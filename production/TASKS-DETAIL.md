@@ -15396,3 +15396,21 @@ tick 18.1  引 3.5  空 16.4 ms
 - `kb:sync -- --task=WXG-T-1186`：活跃 249 / 归档 0（**新增 0 / 修改 0 / 激活 0 / 归档 0**）。
 
 **产出**：`production/specs/beads-mt-01-gallery/{spec,tasks,checklist}.md`；施工 `58c14c05` + 金样 `e6bc3034` + 返工 `7b378792`；Base Commit `faf9f23f`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。
+
+---
+
+## WXG-T-1187
+
+**名称**：TODO-MT-02 成品海报一键生成与微信分享（交接包）
+
+**状态**：📋 规划毕待执行端开工（2026-12-06，Neon·规划轨；用户拍板 Q1–Q4=A）
+
+**目标与范围（用户 2026-12-06 四问拍板）**：
+- **Q1 = A**：在展厅纪念卡（`gallery-card`）底部落盘对称双钮「返回 + 分享海报」（`cardBack`/`cardShare` 各 `232×88`，齐边 `cardInfo`、总览页保持单钮 `back`），并同步升级通关页（`FinishPanel`）现有「炫耀」钮经 `BeadsGameOptions.onShareRequest` 走动态海报导出；不动 `ClearPanel`/`FinishPanel` 版面 ⇒ 零 UI 金样本漂移。
+- **Q2 = A**：5:4 微信分享卡原生画幅（`640×512`），新增纯只读 `view/poster-view.ts`（`buildPosterRenderModel`），复用 `drawWoodContentFrame`、`drawBeadFace(..., ironed=true)`、`STAR_LABELS` 与既有调色板/木纹控件令牌，绘制无孔闭缝熨烫成品（纪念卡透传局部 `galleryPreviewStyle`，通关页用穿戴 `play.beadStyle`）、品牌名、章节/`#seq`、作品名、星级、首通耗时或 `烫熨完工`、品质分/色豆难度与合规标语；零新图资源、零硬编码色值。
+- **Q3 = A**：新增 `ui/poster-export.ts`（严守 L6 依赖方向 `game/ → ui/ → view/`），确定性动态炫耀文案 `buildPosterShareTitle`（恒 ≤ 30 字，严守 `copy-tokens.ts` 红线，首通耗时/老档分流、超长作品名安全截断）；离屏导出显式设置 `canvas.width/height`（修补 `wx.createCanvas()` 忽略宽高参数），按 `toTempFilePathSync`（`wx-temp`）→ `toDataURL`（`data-url`）→ `fallback`（`share-card.jpg`）优雅降级；派发时同步刷新 `SocialPort.setPassiveShare`，主动分享按 `!(social instanceof NullSocialPort)` 去重（兼容旧 `services.share` 单测），全程吞错零副作用。
+- **Q4 = A**：零改动 `packages/framework/**`（含 ADR-0040/0042 契约锁 `contracts/**`）；经 `BeadsShellOptions.createOffscreenCanvas` / `onPosterExported` 注入离屏能力（`BeadsBootstrap.ts` 接 `hostEnv.createOffscreenCanvas`，`dev/harness/main.ts` 接浏览器 `<canvas>` 与 PNG 下载/日志回调）。
+
+**边界与披露**：硬白名单共 30 件（含 13 份 `framework:sync` Cocos 镜像与 `tests/poster-share.test.ts`）；严禁修改 `packages/framework/**`、`.scene/.prefab/.meta`、`systems-index.md §3`、`palette.ts`/`wood-palette.ts`、`SAVE_VERSION` 与 UI 金样；并发工作树现存未提交 `M games/beads/package.json`（K-045）严禁触碰或夹带。
+
+**产出**：`production/specs/beads-mt-02-poster-share/{spec,tasks,checklist}.md`；Base Commit `8ece7e06`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。

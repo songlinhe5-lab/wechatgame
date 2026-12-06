@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "772631da823894355e085e0eaf390366f200f6a4ca28b7e557007be7f9394f89",
+      "sha256": "b8e8e49feda0dbe28d2e244ddba00d43c592bf356350cd77f2ceddf752cf6b3f",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 518454 15398 normal",
+          "summary": "1 production/TASKS-DETAIL.md 519257 15416 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "eb573b8f3e5d14954d43c0eb12e9e4faf5caa000c7692029ec98dc3fe7a0ad35",
+      "sha256": "26c805a95c82882529d0a4cb6ea3c8d9393bcbadcb3f3aa3184d274947fb8f3a",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 486 行 / 151102 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 487 行 / 151410 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+487 · §待排（backlog，无号，立项时领取…=457+31",
+          "summary": "§WXG 任务台账（SSOT）=1+488 · §待排（backlog，无号，立项时领取…=458+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15398 行 / 518454 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15416 行 / 519257 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15399 · §WXG-T-1175=15140+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15417 · §WXG-T-1176=15154+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 518454,
-      "lines": 15398,
-      "sha256": "b7f63e47d85c1c89dcc28feea8cbf9d028a73d1548dd3e424de2eac6b5026168",
+      "tokens": 519257,
+      "lines": 15416,
+      "sha256": "213fc42696bb93a5b170f89eccd45f6649da9b82c2dc1e0284b8707611c7ad07",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15399,
-          "tokens": 518437,
+          "endLine": 15417,
+          "tokens": 519240,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101121,9 +101121,21 @@
           "anchor": "§WXG-T-1186",
           "level": 2,
           "startLine": 15377,
-          "endLine": 15399,
-          "tokens": 1152,
+          "endLine": 15401,
+          "tokens": 1153,
           "summary": "名称：TODO-MT-01 我的拼豆展厅主菜单子页（交接包）",
+          "keywords": [
+            "WXG",
+            "TODO"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1187",
+          "level": 2,
+          "startLine": 15402,
+          "endLine": 15417,
+          "tokens": 798,
+          "summary": "名称：TODO-MT-02 成品海报一键生成与微信分享（交接包）",
           "keywords": [
             "WXG",
             "TODO"
@@ -101133,17 +101145,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 151102,
-      "lines": 486,
-      "sha256": "bd1025838b2cdec557a1880e9734a6d72a4bf0e40aa1cfc416a7b3b9f4efdd02",
+      "tokens": 151410,
+      "lines": 487,
+      "sha256": "6ed425f731cca8681e2e06876daff9a8c2930d3f4952c2e4915852d04411cc32",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 487,
-          "tokens": 151093,
+          "endLine": 488,
+          "tokens": 151401,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101156,8 +101168,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 457,
-          "endLine": 487,
+          "startLine": 458,
+          "endLine": 488,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -130682,6 +130694,458 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-02-poster-share/checklist.md",
+      "tokens": 923,
+      "lines": 63,
+      "sha256": "3e760ebf0ab10deb4b849daa5de8251ef8fe6521a99e30d8ddaa3e6ece8f340f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§验收与盲审自查清单：TODO-MT-02 成品海报一键生成与微信分享",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 64,
+          "tokens": 896,
+          "summary": "任务号：WXG-T-1187",
+          "keywords": [
+            "TODO",
+            "WXG",
+            "验收与盲审自",
+            "查清单",
+            "成品海报一键",
+            "生成与微信分"
+          ]
+        },
+        {
+          "anchor": "§1 执行端改动文件与白名单核对",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 21,
+          "tokens": 142,
+          "summary": "[ ] git diff --name-only 8ece7e06..HEAD（含未跟踪新增文件）全部落在 spec.m",
+          "keywords": [
+            "§1",
+            "git",
+            "diff",
+            "name",
+            "only",
+            "ece7e06"
+          ]
+        },
+        {
+          "anchor": "§2 门禁与单测运行证据（执行端实测摘要）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 29,
+          "tokens": 61,
+          "summary": "[ ] pnpm run framework:sync：<待填>",
+          "keywords": [
+            "§2",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "门禁与单测运"
+          ]
+        },
+        {
+          "anchor": "§3 工程红线自查（L1–L6 / §3 / §20 / ES5）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 41,
+          "tokens": 219,
+          "summary": "[ ] L1：零手工编辑 .scene / .prefab / .meta。",
+          "keywords": [
+            "§3",
+            "§20",
+            "ES5",
+            "scene",
+            "prefab",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§4 验收场景核对（Scenarios 1–7）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 53,
+          "tokens": 284,
+          "summary": "[ ] Scenario 1：纪念卡双钮几何（cardBack + cardShare）与命中同源，总览页保持单钮 ba",
+          "keywords": [
+            "§4",
+            "Scenarios",
+            "Scenario",
+            "cardBack",
+            "cardShare",
+            "验收场景核对"
+          ]
+        },
+        {
+          "anchor": "§5 执行端工具调用清单与偏差披露",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 60,
+          "tokens": 33,
+          "summary": "工具调用摘要：<待填>",
+          "keywords": [
+            "§5",
+            "执行端工具调",
+            "用清单与偏差",
+            "披露"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审记录（规划 / 盲审端填写）",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 64,
+          "tokens": 12,
+          "summary": "(执行端请勿填写本节。)*",
+          "keywords": [
+            "§6",
+            "独立盲审记录",
+            "规划",
+            "盲审端填写"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-02-poster-share/spec.md",
+      "tokens": 6497,
+      "lines": 273,
+      "sha256": "86a5e20f9a49c7d4314b16569da382b4d11dd487450d463019443b500189f333",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§规格说明书：TODO-MT-02 成品海报一键生成与微信分享",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 274,
+          "tokens": 6475,
+          "summary": "任务号：WXG-T-1187（路线图来源：production/plans/2026-12-01-beads-gamep",
+          "keywords": [
+            "TODO",
+            "WXG",
+            "production",
+            "plans",
+            "beads",
+            "gamep"
+          ]
+        },
+        {
+          "anchor": "§1 背景与目标",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 21,
+          "tokens": 662,
+          "summary": "WXG-T-1186（TODO-MT-01）已落盘「我的拼豆展厅」与「完成纪念卡（gallery-card）」及首通纪念",
+          "keywords": [
+            "§1",
+            "WXG",
+            "TODO",
+            "gallery",
+            "card",
+            "背景与目标"
+          ]
+        },
+        {
+          "anchor": "§2 范围与非范围（In / Out of Scope）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 42,
+          "tokens": 629,
+          "summary": "In Scope：",
+          "keywords": [
+            "§2",
+            "Out",
+            "Scope",
+            "范围与非范围"
+          ]
+        },
+        {
+          "anchor": "§3 架构与核心契约锁定",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 177,
+          "tokens": 3069,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "架构与核心契",
+            "约锁定"
+          ]
+        },
+        {
+          "anchor": "§3.1 模块分层与 L6 依赖方向（强制）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 63,
+          "tokens": 371,
+          "summary": "",
+          "keywords": [
+            "§3.1",
+            "模块分层与",
+            "依赖方向",
+            "强制"
+          ]
+        },
+        {
+          "anchor": "§3.2 几何与配置单源（`config/tuning/poster.ts` & `config/tuning/gallery.ts`）",
+          "level": 3,
+          "startLine": 64,
+          "endLine": 82,
+          "tokens": 460,
+          "summary": "config/tuning/poster.ts（并从 config/tuning.ts 再导出）：",
+          "keywords": [
+            "config/tuning/poster.ts",
+            "config/tuning/gallery.ts",
+            "§3.2",
+            "config",
+            "tuning",
+            "poster"
+          ]
+        },
+        {
+          "anchor": "§3.3 视图契约（`view/poster-view.ts` & `view/gallery-view.ts`）",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 111,
+          "tokens": 467,
+          "summary": "",
+          "keywords": [
+            "view/poster-view.ts",
+            "view/gallery-view.ts",
+            "§3.3",
+            "view",
+            "poster",
+            "gallery"
+          ]
+        },
+        {
+          "anchor": "§3.4 离屏导出、炫耀文案与分享派发契约（`ui/poster-export.ts`）",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 161,
+          "tokens": 1089,
+          "summary": "",
+          "keywords": [
+            "ui/poster-export.ts",
+            "§3.4",
+            "poster",
+            "export",
+            "离屏导出",
+            "炫耀文案与分"
+          ]
+        },
+        {
+          "anchor": "§3.5 双入口与宿主接线契约",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 177,
+          "tokens": 581,
+          "summary": "BeadsGameOptions（beads-game-types.ts）：新增 readonly onShareReq",
+          "keywords": [
+            "§3.5",
+            "BeadsGameOptions",
+            "beads",
+            "game",
+            "types",
+            "readonly"
+          ]
+        },
+        {
+          "anchor": "§4 改动文件白名单（Hard Whitelist）与禁止清单",
+          "level": 2,
+          "startLine": 178,
+          "endLine": 233,
+          "tokens": 763,
+          "summary": "",
+          "keywords": [
+            "§4",
+            "Hard",
+            "Whitelist",
+            "改动文件白名",
+            "与禁止清单"
+          ]
+        },
+        {
+          "anchor": "§硬白名单（共 30 个文件；超出即视为越界）",
+          "level": 3,
+          "startLine": 180,
+          "endLine": 223,
+          "tokens": 552,
+          "summary": "新增源码（3 件）：",
+          "keywords": [
+            "硬白名单",
+            "个文件",
+            "超出即视为越"
+          ]
+        },
+        {
+          "anchor": "§严格禁止清单（Prohibitions）",
+          "level": 3,
+          "startLine": 224,
+          "endLine": 233,
+          "tokens": 178,
+          "summary": "⛔ 禁止修改 packages/framework/（含 contracts/、contracts.lock.json）",
+          "keywords": [
+            "Prohibitions",
+            "packages",
+            "framework",
+            "contracts",
+            "lock",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§5 验收标准（Given / When / Then）",
+          "level": 2,
+          "startLine": 234,
+          "endLine": 266,
+          "tokens": 955,
+          "summary": "Scenario 1（纪念卡双钮几何与命中同源）：",
+          "keywords": [
+            "§5",
+            "Given",
+            "When",
+            "Then",
+            "Scenario",
+            "验收标准"
+          ]
+        },
+        {
+          "anchor": "§6 门禁与交付要求",
+          "level": 2,
+          "startLine": 267,
+          "endLine": 274,
+          "tokens": 202,
+          "summary": "执行端收尾前必须独立跑通并把原始摘要写入 checklist.md：",
+          "keywords": [
+            "§6",
+            "checklist",
+            "门禁与交付要"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-mt-02-poster-share/tasks.md",
+      "tokens": 1610,
+      "lines": 58,
+      "sha256": "8c7f0af99a12b9a7733db1c348c2e87db50ebfcf12084965156cd312c228d8cd",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§执行任务拆解：TODO-MT-02 成品海报一键生成与微信分享",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 59,
+          "tokens": 1586,
+          "summary": "任务号：WXG-T-1187",
+          "keywords": [
+            "TODO",
+            "WXG",
+            "执行任务拆解",
+            "成品海报一键",
+            "生成与微信分"
+          ]
+        },
+        {
+          "anchor": "§T1 · 锁定海报与纪念卡双钮配置单源",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 15,
+          "tokens": 196,
+          "summary": "[ ] 新增 games/beads/src/config/tuning/poster.ts：定义 POSTER_W =",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "poster"
+          ]
+        },
+        {
+          "anchor": "§T2 · 实现纯矢量 5:4 海报视图与 UI 离屏导出/分享管线",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 27,
+          "tokens": 385,
+          "summary": "[ ] 新增 games/beads/src/view/poster-view.ts：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "poster",
+            "实现纯矢量"
+          ]
+        },
+        {
+          "anchor": "§T3 · 纪念卡双钮 UI、`FinishPanel` 钩子与 `BeadsShell` 双入口接线",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 38,
+          "tokens": 355,
+          "summary": "[ ] 更新 games/beads/src/view/meta-types.ts：MetaAction 新增 'gal",
+          "keywords": [
+            "FinishPanel",
+            "BeadsShell",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§T4 · 宿主接线与 Cocos 镜像同步",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 44,
+          "tokens": 144,
+          "summary": "[ ] 更新 games/beads/cocos/assets/scripts/BeadsBootstrap.ts：在 ",
+          "keywords": [
+            "Cocos",
+            "games",
+            "beads",
+            "cocos",
+            "assets",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§T5 · 自动化单测、全仓门禁与交接回填",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 55,
+          "tokens": 287,
+          "summary": "[ ] 新增 games/beads/tests/poster-share.test.ts，完整覆盖 spec.md §",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "poster",
+            "share",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§返工队列（T-Fix-*）",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 59,
+          "tokens": 32,
+          "summary": "(盲审未触发前为空；盲审若发现阻塞缺陷将在此追加 T-Fix-01 等条目。)*",
+          "keywords": [
+            "Fix",
+            "返工队列"
           ]
         }
       ]
