@@ -15463,3 +15463,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **边界与白名单**：修改现有 `games/beads/src/**` 共 16 件 + 自动同步对应 16 份 Cocos 镜像（零新增 `src/` 文件 ⇒ 零新增 `.ts.meta`）+ 新增 `games/beads/tests/zen-mode.test.ts` + 同步更新 `games/beads/tests/poster-share.test.ts` Scenario 1 纪念卡底部三钮几何断言；严禁触碰 `.scene/.prefab/.meta`、`packages/framework/**`、`systems-index.md §3`、`save-schema.ts`、`palette.ts`/`wood-palette.ts`、`level-detail` 与 UI/S3 金样本夹具。
 
 **产出**：`production/specs/beads-mt-03-zen-mode/{spec,tasks,checklist}.md`；Base Commit `5252fb64`。教训引用：K-045 / K-046 / K-089 / K-175 / K-243 / K-245。
+
+---
+
+## WXG-T-1190
+
+**名称**：TODO-MT-04 每日同图挑战 + 7日连胜与好友榜（交接包）
+
+**状态**：🔄 规划就绪/施工中（2026-12-06，Neon·规划轨）
+
+**目标与范围（用户 2026-12-06 四问拍板 Q1–Q4=A）**：
+- **Q1 = A（全员每日同图挑战）**：零门槛 + 本地日期键 `YYYY-M-D` + FNV-1a 32 位哈希确定性从 `tier ≤ 2` 轻池每日选全员同一画作（防连日重复）；扩展一等模式 `GameMode = 'normal' | 'sprint' | 'zen' | 'daily'` + `startDailyLevel(index, dateKey)`，锁定公平 1★ 时钟（`1.00× level.time`）、免体力不限次挑战、开局日期快照（跨午夜防错账）、1400ms 烫熨演出；严格隔离主线星级/首通账/总榜/LV-04/崩溃快照/回放并还原主线游标。
+- **Q2 = A（主菜单独立入口）**：主菜单 CTA 右侧「展厅」正上方叠放对称纸钮「每日」（`x=586, y=ctaBox.y+96, 140×88`，间距 `8px`，零新切图、未完成带红点）+ `'daily'` 模态弹窗（作品预览、7 日连胜槽、今日好友榜/开始挑战双钮）；主菜单动作白名单 `10→11`，在干净锚官采 5 个菜单底页态金样本并登记 `docs/architecture/ui-architecture-beads.md §12`。
+- **Q3 = A（7 日连胜奖励 + Meta v3）**：每日首通发 `30` 豆，7 日周期第 3 天额外 `+30` 豆、第 7 天额外 `+80` 豆（满 7 天自动回滚下一轮，断签归零，同日不重发）；落 `BeadsMeta`（`META_SAVE_VERSION` `2→3` + `META_MIGRATIONS[2]` + `cloud-sync.ts` CRDT 合并），奖励参数列为非冻结 playtest 调参位，零改动 `systems-index.md §3`。
+- **Q4 = A（联通 `ADR-0035` 开放数据域好友榜）**：扩展 `RankBoard` / `RANK_BOARDS` 新增 `'daily'`（`check-core-contracts.mjs --freeze --approve-rfc=ADR-0035` + `pnpm run opendata:protocol`）；微信驱动 `submitRankScore('daily', dateKey, score)` 写单键 `beads_daily_score = "<dateKey>:<score>"`；子域 `opendata/` 按当日 `dateKey` 过滤排序天然跨天清零；`RankPanel` 支持「总榜 / 今日挑战」双 Tab 切换；真机项按 `ADR-0035 §5.3` 标待真机复验。
+
+**产出**：`production/specs/beads-mt-04-daily-challenge/{spec,tasks,checklist}.md`；Base Commit `6180e3dd`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-177 / K-191 / K-243 / K-245。
