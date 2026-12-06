@@ -29,6 +29,10 @@
 - [x] 已在 `docs/architecture/ui-architecture-beads.md §12` 登记 5 态金样本漂移归因，并与夹具同笔提交；`spec.md §4/§6` 已按用户裁定破例外同步改口径
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1186` 完成状态与实测摘要；`production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已勾选 `TODO-MT-01`
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1186` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推，未夹带并发脏文件），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1186` 完成状态与实测摘要；`production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` 已勾选 `TODO-MT-01`
+- [x] `pnpm run kb:sync -- --task=WXG-T-1186` 已执行并记录沉淀统计（活跃 249 / 归档 0；新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推，未夹带并发脏文件 `games/beads/package.json`），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 独立盲审记录（Neon）
+- **一轮盲审（2026-12-06，range `a182113e..4def5d6d`）**：裁定 **FAIL**，挂接返工提交 `f86c6a94`（共 5 项：`T-Fix-01` 章内收藏比缺失、`T-Fix-02` tasks.md L12 残留 1 态口径、`T-Fix-03 [P0]` `_refreshGallery` 误按槽下标读区间数组 `arc.levelRefs` 致每章 8/9 关丢失、`T-Fix-04` `galleryCardSeq`/`OPEN_ARCS`/`_cancelPageFx` 三项契约偏离、`T-Fix-05` 红字压作品与 `clearedAtMs===0` 孤立分隔符 + 副标题作品名）。
+- **二轮盲审（2026-12-06，range `f86c6a94..7b378792`）**：裁定 **PASS（零缺陷）**——返工提交 `7b378792`（7 文件全落白名单，零触碰并发脏文件）完整清零 `T-Fix-01..05`；独立复跑定向 vitest 12 文件 **264 passed ｜ 1 skipped**（含 `gallery.test.ts` 12/12 与 `ui-golden.test.ts` 13/13）、`verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**、`kb:sync` 活跃 249（新增 0 / 修改 0 / 激活 0 / 归档 0）。

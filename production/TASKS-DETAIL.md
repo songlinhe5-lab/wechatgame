@@ -15378,7 +15378,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：TODO-MT-01 我的拼豆展厅主菜单子页（交接包）
 
-**状态**：🔄 规划就绪/待施工（2026-12-06，Neon·规划轨；用户拍板 Q1–Q4=A）
+**状态**：✅ 完成（2026-12-06，Neon·规划/二轮盲审 PASS 零缺陷；用户拍板 Q1–Q4=A）
 
 **目标与范围（用户 2026-12-06 四问拍板）**：
 - **Q1 = A**：主菜单 CTA 右侧对称纸钮「展厅」（`x=586..726`, `140×88`，与左侧 `bot-demo`「看演示」左右对称、零新切图无 L1 阻塞），更新动作白名单 9→10 并按官采锚重抓 `main-menu` 金样本（仅此 1 态变化，其余 10 态逐字节不变，同步登记 `ui-architecture-beads.md §12`）。
@@ -15388,4 +15388,11 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **边界与披露**：零改 `systems-index.md §3` 冻结常量、零新增 `.png`/`.meta`、零新增色表键；Out of Scope = `TODO-MT-02`（海报分享）/`03`（禅意重拼）/`04`（每日挑战）/`05`（IAA）；并发工作树现存未提交 `M games/beads/package.json`（K-045）严禁触碰或夹带。
 
-**产出**：`production/specs/beads-mt-01-gallery/{spec,tasks,checklist}.md`；Base Commit `faf9f23f`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。
+**施工与二轮盲审收口（2026-12-06）**：
+- 规划交接包落盘 `f70da933`；执行端落码 `58c14c05`（41 件全落白名单，含 16 份 Cocos 镜像与新增 `games/beads/tests/gallery.test.ts`）+ 官采金样重抓 `e6bc3034`（2026-12-06 用户裁定改口径为 5 态：`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` 各 +1 rect +1 text，其余 6 态逐字节不变，`ui-architecture-beads.md §12` 已登记）。
+- 一轮独立盲审（Neon，`a182113e..4def5d6d`）裁定 FAIL 并挂接 `f86c6a94` 补全 5 项返工：`T-Fix-01 [P1]`（展厅缺章内收藏比渲染）、`T-Fix-02 [P1]`（`tasks.md:12` 残留旧 1 态口径）、`T-Fix-03 [P0]`（`beads-shell.ts::_refreshGallery` 误把区间数组 `arc.levelRefs` 当单关按槽直取致每章槽 1–8 全空、184/207 关不可见）、`T-Fix-04 [P1]`（`galleryCardSeq` 错用槽号而非 `index+1`、`OPEN_ARCS`、漏调 `_cancelPageFx`）、`T-Fix-05 [P1]`（纪念卡红字提示压珠面底部 + `clearedAtMs===0` 孤立分隔符 + 副标题补作品名）。
+- 执行端返工 `7b378792`（7 文件全落白名单）一次性清零 `T-Fix-01..05`；二轮独立盲审（Neon，`f86c6a94..7b378792`）逐行复核并独立跑通定向 vitest 12 文件 **264 passed ｜ 1 skipped**（含 `gallery.test.ts` 12/12 与 `ui-golden.test.ts` 13/13）、`verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0** ⇒ 裁定 **PASS（零缺陷）**。
+- 并发隔离披露（K-045 / K-243）：同区间并发提交 `d4c09fef..a182113e`（`WXG-T-1185` 收口）与工作树并发未提交修改 `M games/beads/package.json` 均未触碰。
+- `kb:sync -- --task=WXG-T-1186`：活跃 249 / 归档 0（**新增 0 / 修改 0 / 激活 0 / 归档 0**）。
+
+**产出**：`production/specs/beads-mt-01-gallery/{spec,tasks,checklist}.md`；施工 `58c14c05` + 金样 `e6bc3034` + 返工 `7b378792`；Base Commit `faf9f23f`。教训引用：K-045 / K-046 / K-051 / K-089 / K-167 / K-175 / K-243 / K-245。
