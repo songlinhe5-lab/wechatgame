@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "9ba2300d011f345e5587c373019bef1cacdeffe0c974dfc833b51d2a94916dae",
+      "sha256": "bed8379599e39a637a86d55e50177d5b25ca2b3ce03e24ad9792eb943010a6f0",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 517535 15389 normal",
+          "summary": "1 production/TASKS-DETAIL.md 517921 15391 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "353115cdceec13a82de47303bbac34e70da5878a99742386a4ba964b977b8f03",
+      "sha256": "7da04872f1cba5d8cddfdcb9f4e36883c81c50acd4f4d9498a02b37935dee32c",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 486 行 / 150994 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 486 行 / 150958 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15389 行 / 517535 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15391 行 / 517921 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15390 · §WXG-T-1175=15140+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15392 · §WXG-T-1175=15140+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 517535,
-      "lines": 15389,
-      "sha256": "bdda028257f0d2b29430c882a82352bf4e681c71510a6ab53ab6eda26c10637d",
+      "tokens": 517921,
+      "lines": 15391,
+      "sha256": "9c7bd10cee27cf2901b90ece881efd458804c97ebc1be15a2a7199f4541c03e1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15390,
-          "tokens": 517518,
+          "endLine": 15392,
+          "tokens": 517905,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101108,8 +101108,8 @@
           "anchor": "§WXG-T-1185",
           "level": 2,
           "startLine": 15357,
-          "endLine": 15374,
-          "tokens": 685,
+          "endLine": 15376,
+          "tokens": 1071,
           "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
           "keywords": [
             "WXG",
@@ -101120,8 +101120,8 @@
         {
           "anchor": "§WXG-T-1186",
           "level": 2,
-          "startLine": 15375,
-          "endLine": 15390,
+          "startLine": 15377,
+          "endLine": 15392,
           "tokens": 620,
           "summary": "名称：TODO-MT-01 我的拼豆展厅主菜单子页（交接包）",
           "keywords": [
@@ -101133,9 +101133,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150994,
+      "tokens": 150958,
       "lines": 486,
-      "sha256": "0fe33e3e707f36f38895fa80b30c7e87f29fea83dbe65d2cf27d245ef4d1d3dd",
+      "sha256": "4cd278020da5a00d8ea324c3099dc144e9ed182f13ec9e73c4e0960388d8a88f",
       "tier": "hot",
       "sections": [
         {
@@ -101143,7 +101143,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 487,
-          "tokens": 150985,
+          "tokens": 150949,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -131610,17 +131610,17 @@
     },
     {
       "path": "production/specs/beads-timeup-sfx/checklist.md",
-      "tokens": 1004,
-      "lines": 43,
-      "sha256": "804284e985a5ef777beb177146f5f85b26b16d5b416beb3b84e053414101a1fe",
+      "tokens": 1629,
+      "lines": 44,
+      "sha256": "28f894c7c813ef8f00b8c4a8325df2ef1f0de8041cd6e8875379442b4bb15a65",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1185 · checklist — 结束边界音批（beads-timeup-sfx）",
           "level": 1,
           "startLine": 1,
-          "endLine": 44,
-          "tokens": 985,
+          "endLine": 45,
+          "tokens": 1609,
           "summary": "",
           "keywords": [
             "WXG",
@@ -131636,8 +131636,8 @@
           "level": 2,
           "startLine": 3,
           "endLine": 11,
-          "tokens": 228,
-          "summary": "[ ] 未触 .scene/.prefab/.meta；未改 palette.ts / SAVE_VERSION。",
+          "tokens": 369,
+          "summary": "[x] 未触 .scene/.prefab/.meta；未改 palette.ts / SAVE_VERSION。实测：",
           "keywords": [
             "§1",
             "scene",
@@ -131652,7 +131652,7 @@
           "level": 2,
           "startLine": 12,
           "endLine": 22,
-          "tokens": 214,
+          "tokens": 341,
           "summary": "gen-sfx.mjs 再生成 + 逐 bin 自检脚本 A2：基频+分音 ≥250Hz 逐 bin 有能量；≤capM",
           "keywords": [
             "§2",
@@ -131668,11 +131668,12 @@
           "level": 2,
           "startLine": 23,
           "endLine": 30,
-          "tokens": 166,
-          "summary": "M1 配方基频改 <250Hz（如 180） A2 逐 bin 红（1183 M2 同谱） （回填）",
+          "tokens": 339,
+          "summary": "M1 配方基频改 <250Hz（如 180） A2 逐 bin 红（1183 M2 同谱） ✅ 红：low 180Hz ",
           "keywords": [
             "§3",
             "bin",
+            "low",
             "变异自证",
             "跑完还原",
             "报错原文登记"
@@ -131682,24 +131683,24 @@
           "anchor": "§4 边界与并发",
           "level": 2,
           "startLine": 31,
-          "endLine": 36,
-          "tokens": 180,
-          "summary": "[ ] 归零帧与心跳末拍同帧并发（2 声 ≤6）：audio-cadence 密度断言原样绿；听检若判糊走 spec §",
+          "endLine": 37,
+          "tokens": 342,
+          "summary": "[x] 归零帧与心跳末拍同帧并发（2 声 ≤6）：audio-cadence 密度断言原样绿（75 tests 内）；听",
           "keywords": [
             "§4",
             "audio",
             "cadence",
-            "spec",
+            "tests",
             "边界与并发"
           ]
         },
         {
           "anchor": "§5 收口",
           "level": 2,
-          "startLine": 37,
-          "endLine": 41,
-          "tokens": 111,
-          "summary": "[ ] 台账三处回填（头注 1186 / 主表行 / DETAIL 施工记录）+ check:tasks 绿。",
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 124,
+          "summary": "[x] 台账三处回填（头注 1186 / 主表行 / DETAIL 施工记录）+ check:tasks 绿。",
           "keywords": [
             "§5",
             "DETAIL",
@@ -131711,10 +131712,10 @@
         {
           "anchor": "§6 盲审节（盲审端回填）",
           "level": 2,
-          "startLine": 42,
-          "endLine": 44,
-          "tokens": 20,
-          "summary": "（待 wxgame-handoff-review：range = b6f74f0e.. 施工提交）",
+          "startLine": 43,
+          "endLine": 45,
+          "tokens": 28,
+          "summary": "（待 wxgame-handoff-review：range = b6f74f0e.. 施工提交，现 HEAD = 收口",
           "keywords": [
             "§6",
             "wxgame",
@@ -131914,9 +131915,9 @@
     },
     {
       "path": "production/specs/beads-timeup-sfx/tasks.md",
-      "tokens": 1316,
+      "tokens": 1436,
       "lines": 42,
-      "sha256": "670d766cb503f73502939d5134296ce4ef928f9142c8ec025d21e79b1d79a0a1",
+      "sha256": "fe91c59aece1e364441c814d5c5cbde06dd7c81a56b956d4b127c13a53ec2343",
       "tier": "normal",
       "sections": [
         {
@@ -131924,7 +131925,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 43,
-          "tokens": 1297,
+          "tokens": 1418,
           "summary": "依赖序 T0→T1→T2→T3→T4→T5→T6；每项跑通验证命令再勾选。Base b6f74f0e；拍板门已开（202",
           "keywords": [
             "WXG",
@@ -132001,7 +132002,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 31,
-          "tokens": 183,
+          "tokens": 303,
           "summary": "[x] 4.1 audio-dispatch.test.ts：SPEC_CLIPS +AUDIO_CLIP_TIMEUP",
           "keywords": [
             "Task",
