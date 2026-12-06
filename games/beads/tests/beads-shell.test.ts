@@ -312,8 +312,9 @@ describe('BeadsShell — overlay stack + meta:overlay events', () => {
         const rankBtn = menuButtons.find((b) => b.id === 'open-rank')!;
         r.shell.tapMeta(rankBtn.box.x + rankBtn.box.w / 2, rankBtn.box.y + rankBtn.box.h / 2);
         expect(r.shell.play.rankOpen).toBe(true);
-        // 面板钮 = 返回 + ✕（`[WXG-T-432]` 木牌版 2026-11-30 起 ✕ 为独立热区）。
-        expect(hitBoxes(), '面板钮也入框').toHaveLength(menuButtons.length + rankPanelLayout(false).buttons.length);
+        // 面板钮 = 返回 + ✕（`[WXG-T-432]` 木牌版 2026-11-30 起 ✕ 为独立热区）；
+        // `[WXG-T-1190]` Task3 起主菜单榜（`settle-total`）激活双 Tab ⇒ 框数含 `tab-total`/`tab-daily`。
+        expect(hitBoxes(), '面板钮也入框').toHaveLength(menuButtons.length + rankPanelLayout(false, true).buttons.length);
     });
 
     it('设置 Debug 打开后，菜单与设置页都画出安全区标定线', () => {
@@ -379,8 +380,8 @@ describe('BeadsShell — 走马灯卡入口 + levels overlay 选关（menu-archi
         // 2026-10-22 用户裁：签到入口回归（信封实装）；**WXG-T-365：原公告预留位升格为装扮馆入口
         // `open-skins`（提案 P4-甲）**⇒ 顶栏三颗全部在册，集合七枚（WXG-T-432 好友榜进册后八枚）。
         // `[WXG-T-432]` 主菜单「好友榜」纸钮（`open-rank`）进册 ⇒ 集合八枚。
-        // `[WXG-T-993]` 演示入口进册 ⇒ 九枚；`[WXG-T-1186]` 展厅入口 ⇒ 十枚。
-        expect([...new Set(ids)].sort()).toEqual(['bot-demo', 'carousel-next', 'carousel-prev', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
+        // `[WXG-T-993]` 演示入口进册 ⇒ 九枚；`[WXG-T-1186]` 展厅入口 ⇒ 十枚；`[WXG-T-1190]` 每日入口 ⇒ 十一枚。
+        expect([...new Set(ids)].sort()).toEqual(['bot-demo', 'carousel-next', 'carousel-prev', 'open-daily', 'open-gallery', 'open-levels', 'open-rank', 'open-settings', 'open-signin', 'open-skins', 'start']);
         expect(ids, '装扮馆入口已上提顶栏中档').toContain('open-skins');
         expect(ids, '签到入口回归（信封实装；旧 Q5① 退役口径作废）').toContain('open-signin');
         const before = r.shell.meta!.stamina;

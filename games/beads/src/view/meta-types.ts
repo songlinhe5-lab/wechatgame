@@ -25,7 +25,9 @@ export type MetaOverlay =
     | 'level-detail'
     | 'stamina-empty'
     | 'gallery'
-    | 'gallery-card';
+    | 'gallery-card'
+    /** `[WXG-T-1190 · TODO-MT-04]` 每日挑战弹窗（Q2=A，叠主菜单，木牌 = 关卡详情同款）。 */
+    | 'daily';
 
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
@@ -309,6 +311,34 @@ export interface MetaViewData {
     readonly galleryLockedHint?: string;
     /** [WXG-T-1187] 分享海报后的非侵入状态提示（与 `galleryLockedHint` 互斥渲染）。 */
     readonly galleryShareHint?: string;
+    /**
+     * `[WXG-T-1190 · TODO-MT-04]` 每日挑战只读投影（spec §3.5）：壳层按日期键缓存**同一对象**
+     * （跨日 / 重开菜单才重算选图与难度，热路径零每帧 `pickDailyLevelIndex`）；
+     * `null` = 无 meta 宿主 ⇒ 弹窗只画木牌 / 标题 / ✕。视图 ⛔ 自查关表 / ⛔ 持状态（L5）。
+     */
+    readonly daily?: MetaDailyProjection | null;
+}
+
+/** {@link MetaViewData.daily} 投影形状（字段由壳层就地覆写，引用恒定 ⇒ 每帧零分配）。 */
+export interface MetaDailyProjection {
+    /** 当日键 `YYYY-M-D`（进关 / 开榜的入账键，与 `play.syncDailyDateKey` 同源）。 */
+    readonly dateKey: string;
+    /** 日期行文案 `YYYY年M月D日`（壳层跨日算一次，⛔ 视图现拆字符串）。 */
+    readonly dateLabel: string;
+    /** 当日选图（`pickDailyLevelIndex` 结果，关表 0-based 下标）。 */
+    readonly levelIndex: number;
+    /** 该关本体引用（作品预览；同 {@link wallLevels} 口径，视图 ⛔ 自查关表）。 */
+    readonly level: BeadsLevelRaw | undefined;
+    /** 难度行文案（`difficultyOf().label`，色数口径；同 {@link detailTierLabel} 判例）。 */
+    readonly difficultyLabel: string;
+    /** 今日是否已完成首通（红点 / 状态行 / 底右钮文案分岔判据）。 */
+    readonly clearedToday: boolean;
+    /** 截至今日有效连胜（断签 ⇒ 0）。 */
+    readonly streak: number;
+    /** 有效连胜的 7 日周期日序（`1..7`；无有效连胜 ⇒ 0）。 */
+    readonly cycleDay: number;
+    /** 当日最高品质分（非当日 ⇒ 0）。 */
+    readonly bestScore: number;
 }
 
 /**
@@ -350,6 +380,15 @@ export type MetaAction =
     | 'gallery-start-zen'
     | 'close-gallery-card'
     | 'dismiss-gallery-card'
+    /** `[WXG-T-1190 · TODO-MT-04]` 主菜单「每日」纸钮（展厅正上方，Q2=A）。 */
+    | 'open-daily'
+    /** 每日弹窗「开始挑战 / 再刷高分」⇒ 0 心免体力直进 `daily` 局（spec §3.5）。 */
+    | 'daily-start'
+    /** 每日弹窗「今日好友榜」⇒ 先关本弹窗再 `play.openRank('daily', dateKey)`（防遮挡）。 */
+    | 'daily-open-rank'
+    /** 每日弹窗关闭：右上 ✕ / 点木牌外空白。 */
+    | 'close-daily'
+    | 'dismiss-daily'
     | 'open-signin'
     | 'open-settings'
     | 'open-levels'

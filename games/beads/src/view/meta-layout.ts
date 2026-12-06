@@ -6,7 +6,7 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
+import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content.js';
 import { signinButtonBox, signinCellLayout } from './signin-content.js';
 import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry.js';
@@ -418,6 +418,32 @@ function galleryCardLayout(): MetaLayout {
 }
 
 /**
+ * `[WXG-T-1190]` 每日挑战弹窗：底双钮（今日好友榜 / 开始挑战）+ 右上 ✕ + 牌外关闭。
+ * 几何单源 {@link DAILY_GEO}（绘制与命中同表，§20-4）；钮 `236×88 ≥ TOUCH_MIN`。
+ */
+function dailyLayout(): MetaLayout {
+    const plate = levelDetailPlate();
+    const shift = dialogShiftY();
+    const g = DAILY_GEO;
+    const downBox = (b: { readonly x: number; readonly yDown: number; readonly w: number; readonly h: number }): Box =>
+        box(b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h);
+    const buttons: MetaButton[] = [
+        { id: 'daily-open-rank', box: downBox(g.btnRank) },
+        { id: 'daily-start', box: downBox(g.btnStart) },
+    ];
+    const close = g.close;
+    buttons.push({ id: 'close-daily', box: box(close.cx - TOUCH_MIN / 2,
+        DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+    buttons.push(
+        { id: 'dismiss-daily', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+        { id: 'dismiss-daily', box: box(0, 0, DESIGN_W, plate.y) },
+        { id: 'dismiss-daily', box: box(0, plate.y, plate.x, plate.h) },
+        { id: 'dismiss-daily', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+    );
+    return { buttons, signinCells: [] };
+}
+
+/**
  * overlay → 版面构造器（**表查**，⛔ 不串判导航态）。签名统一吃 `(rows, a)`：
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
  * （行为与表化前的 `buildLayout` 逐字一致）。
@@ -434,6 +460,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includ
     'stamina-empty': () => staminaEmptyLayout(),
     gallery: () => galleryLayout(),
     'gallery-card': () => galleryCardLayout(),
+    daily: () => dailyLayout(),
 };
 
 // ───────────────────────────────────────────────── [WXG-T-280] anchored menu
@@ -483,6 +510,13 @@ export interface AnchoredMenuGeo {
     /** [WXG-T-1186] CTA 右侧对称展厅纸钮。 */
     readonly galleryBox: Box;
     readonly galleryHit: Box;
+    /**
+     * `[WXG-T-1190 · TODO-MT-04]` 主菜单「每日」纸钮（Q2=A）：展厅正上方叠放，
+     * `y = ctaBox.y + 96`（= 展厅顶缘 + `DAILY_MENU_BTN.gapY` 8），`140×88 ≥ TOUCH_MIN`
+     * ⇒ 热区与视觉同对象（{@link dailyHit} 即本框）。
+     */
+    readonly dailyBox: Box;
+    readonly dailyHit: Box;
     /** `[WXG-T-432]` 主菜单「好友榜」纸钮（CTA 左侧；绘制/热区同对象）。 */
     readonly rankBox: Box;
     /** `[WXG-T-432]` 主菜单「好友榜」纸钮（CTA 左侧；绘制/热区同对象，`[WXG-T-453]` 收回 T-448 下探后恢复）。 */
@@ -563,6 +597,10 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     // `[WXG-T-993]` 演示入口：CTA 左侧同底纸钮（140×88 均 ≥ `TOUCH_MIN` ⇒ 热区 = 视觉同对象）。
     const demoBox = box(24, ctaBox.y, 140, 88);
     const galleryBox = box(GALLERY_MENU_BTN.x, ctaBox.y, GALLERY_MENU_BTN.w, GALLERY_MENU_BTN.h);
+    // `[WXG-T-1190]` 每日入口（Q2=A）：展厅正上方 `gapY 8` 叠放 ⇒ `y = ctaBox.y + 96`；
+    // 两钮同为 `140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象（与 galleryHit 同口径）。
+    const dailyBox = box(DAILY_MENU_BTN.x, ctaBox.y + GALLERY_MENU_BTN.h + DAILY_MENU_BTN.gapY,
+        DAILY_MENU_BTN.w, DAILY_MENU_BTN.h);
     const arrowLHit = hitAt(arrowL);
     const arrowRHit = hitAt(arrowR);
     const clipBox = box(V.clip.x, up(V.clip.y, V.clip.h), V.clip.w, V.clip.h);
@@ -605,6 +643,7 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
         signBox, ctaBox, ctaHit,
         demoBox, demoHit: demoBox,
         galleryBox, galleryHit: galleryBox,
+        dailyBox, dailyHit: dailyBox,
         rankBox, rankHit: rankBox,
         arrowL, arrowLHit, arrowR, arrowRHit,
         barBox: box(V.bar.x, up(V.bar.y, V.bar.h), V.bar.w, V.bar.h),
@@ -630,6 +669,8 @@ function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
             // `[WXG-T-993]` EP15 演示入口（CTA 左侧同底纸钮；无可用演示时点按零事件归 shell）。
             { id: 'bot-demo', box: g.demoHit },
             { id: 'open-gallery', box: g.galleryHit },
+            // `[WXG-T-1190]` 每日入口（展厅正上方叠放；点按归 shell 开 `daily` 弹窗）。
+            { id: 'open-daily', box: g.dailyHit },
             { id: 'open-settings', box: g.settingsHit },
             // `[WXG-T-365]` 装扮馆入口上提顶栏中档（提案 P4-甲）；设置弹窗行5 左格同时回到 `cycle-skin`。
             { id: 'open-skins', box: g.skinsHit },

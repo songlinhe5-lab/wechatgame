@@ -41,6 +41,9 @@ export function label(id: MetaAction, data: MetaViewData): string {
             return COPY_TOKENS.btn_bot_demo_label;
         case 'open-gallery':
             return COPY_TOKENS.btn_gallery_label;
+        // `[WXG-T-1190]` 主菜单「每日」纸钮（展厅正上方，Q2=A）。
+        case 'open-daily':
+            return COPY_TOKENS.btn_daily_label;
         case 'open-signin':
             return COPY_TOKENS.btn_signin_label;
         case 'open-settings':

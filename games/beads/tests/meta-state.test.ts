@@ -246,7 +246,8 @@ describe('MetaState — persistence', () => {
         // 读回验证 v2 档形状（MetaState 不暴露 version，从持久化档验）。
         r.meta.refillStamina(); // deprecated 但恰是无副作用的写档腿（patch + save）
         const persisted = JSON.parse(store.get('test.meta.migrate')!) as Record<string, unknown>;
-        expect(persisted['version']).toBe(2);
+        // `[WXG-T-1190]` v1 档经 1→2→3 链式迁移 ⇒ 落盘恒为当前档 3（三布尔断言保留 = v2 语义零回归）。
+        expect(persisted['version']).toBe(3);
         expect(persisted['coins']).toBe(777);
         expect(persisted['ownedSkinIds']).toEqual([DEFAULT_SKIN_ID, 'cool-violet']);
         // 三布尔补齐 = false（免费额度未用，偏向玩家）。

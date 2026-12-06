@@ -65,6 +65,8 @@ import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 import { COPY_TOKENS } from '../config/copy-tokens';
 import { requestRewardedAd, fireShare } from './beads-game/effects-dispatch';
 import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../systems/arc-ticket';
+// `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
+import { parseDateKeyYmd, pickDailyLevelIndex } from '../systems/daily-challenge';
 import {
     arcBossLevel,
     arcIndexOfLevel,
@@ -445,6 +447,25 @@ export class BeadsShell implements Game {
         galleryOwnedStyles: [] as readonly boolean[],
         galleryLockedHint: '',
         galleryShareHint: '',
+        // `[WXG-T-1190]` 每日投影（初值 `null` = 无 meta；`_refreshDaily` 就地覆写缓存对象引用）。
+        daily: null as MetaViewData['daily'],
+    };
+    /**
+     * `[WXG-T-1190 · TODO-MT-04]` 每日投影缓存（spec §3.5：壳层按日期键缓存，热路径零每帧
+     * `pickDailyLevelIndex` / `difficultyOf`）。只在**跨日 / 重开菜单 / 开弹窗**时重算，
+     * 平时每帧仅一次字符串比较；`_viewData.daily` 恒指本对象（就地覆写 ⇒ 零分配）。
+     */
+    private _dailyKey = '';
+    private readonly _dailyCache = {
+        dateKey: '',
+        dateLabel: '',
+        levelIndex: 0,
+        level: undefined as BeadsLevelRaw | undefined,
+        difficultyLabel: '',
+        clearedToday: false,
+        streak: 0,
+        cycleDay: 0,
+        bestScore: 0,
     };
     /** [WXG-T-1186] 展厅本地展示态与预分配缓冲（绝不写回游戏设置）。 */
     private _galleryArc = 0;
@@ -515,8 +536,9 @@ export class BeadsShell implements Game {
             clock: this._clock,
             // EP15-S3：公开命令成功后入录（录制器自驱相位起止，见 `_replay.tick`）。
             // [WXG-T-1189] 禅意局命令零入录（不覆盖普通关 lastRecording，spec §3.1）。
+            // [WXG-T-1190] 每日局同早退（spec §3.4：零回放污染，判例同 zen）。
             onCommandApplied: (type, args, elapsedMs) => {
-                if (this.play.mode === 'zen') return;
+                if (this.play.mode === 'zen' || this.play.mode === 'daily') return;
                 this._replay.record(elapsedMs, type, args);
             },
             // EP15-S4：结算面板「回放」钮 —— 显隐与点击都归壳（游戏侧零录像真源）。
@@ -558,6 +580,19 @@ export class BeadsShell implements Game {
             // 返回的原因整句直接上结算面板「星级下方一行」——⛔ 面板侧不另行拼文案。
             onClearCoins: (stars, isBoss, prevStars) =>
                 this.meta?.grantClearCoins(stars, isBoss, prevStars),
+            // `[WXG-T-1190 · TODO-MT-04]` 每日通关落账（spec §3.5）：`recordDailyClear` 写档 +
+            // 发豆；当日新高才单键上报 `daily` 好友榜（ADR-0035 Q4=A，取法同 play 侧
+            // `capabilities.social.submitRankScore` 调用点）；同日复刷 `0` 豆 ⇒ 返 `null` 不上奖励行。
+            onDailyClear: (dateKeyStr, score, _stars) => {
+                const outcome = this.meta?.recordDailyClear(dateKeyStr, score);
+                if (outcome === undefined) return null;
+                if (outcome.isNewBest) {
+                    void this._services?.capabilities?.social?.submitRankScore?.('daily', dateKeyStr, score);
+                }
+                return outcome.totalCoins > 0
+                    ? { coins: outcome.totalCoins, reason: '每日挑战奖励', capped: false }
+                    : null;
+            },
             onSaveWritten: () => this._cloudSync?.markProgressDirty(),
         });
         // §3.6 v1.95：meta 载档后把三布尔注入 PowerupSystem（账号级永久额度，启动一次）。
@@ -1147,6 +1182,8 @@ export class BeadsShell implements Game {
         this._replay.discard(); // EP15-S3：弃局 ⇒ 在录录像作废（已完成的「上一局」保留）
         this._phase.resetTo('menu');
         this._cancelPageFx();
+        // `[WXG-T-1190]` 回菜单强制刷一次每日投影（每日首通后红点 / 弹窗状态须即时消隐）。
+        this._refreshDaily(true);
         // `[WXG-T-1039 → T-1043 甲]` 回主菜单重走起点定位腿（与 init 同源）：
         // 门票未达 ⇒ 停上一章推关页看预告知；门票已达成 ⇒ 落下一章页；同页 seek = 无感。
         this._menu.seek(this._startArcPage());
@@ -1292,6 +1329,27 @@ export class BeadsShell implements Game {
             case 'close-gallery-card':
             case 'dismiss-gallery-card':
                 this._closeGalleryCard();
+                return true;
+            // `[WXG-T-1190 · TODO-MT-04]` 每日入口（Q2=A）：开弹窗前强制刷新一次投影
+            // （跨日 / 同日首通后重开都拿到最新态），并把当日键同步给 play（`daily` 榜查询 key）。
+            case 'open-daily':
+                this._cancelPageFx();
+                this._refreshDaily(true);
+                this._phase.openModal('daily');
+                this._emitOverlay(true);
+                return true;
+            case 'daily-start':
+                return this._startDaily();
+            // 先关每日弹窗再开今日好友榜（spec §6 Scenario 6：防遮挡；榜画在菜单底页容器）。
+            case 'daily-open-rank':
+                this._phase.close();
+                this._emitOverlay(false);
+                this.play.openRank('daily', this._dailyCache.dateKey);
+                return true;
+            case 'close-daily':
+            case 'dismiss-daily':
+                this._phase.close();
+                this._emitOverlay(false);
                 return true;
             case 'open-levels':
                 // menu-architecture §1.3 第五轮：主菜单走马灯卡 = 菜单唯一选关入口（点卡 → 开 `levels` overlay）。
@@ -1609,6 +1667,55 @@ export class BeadsShell implements Game {
     private _closeGallery(): void {
         this._phase.close();
         this._emitOverlay(false);
+    }
+
+    /**
+     * `[WXG-T-1190 · TODO-MT-04]` 每日投影重算（spec §3.5）：只在**跨日**（`force = false` 时
+     * 由每帧一次日期键比较触发）或**重开菜单 / 开弹窗**（`force = true`）时跑一次
+     * `pickDailyLevelIndex` + `difficultyOf`；同批把当日键同步给 play（`daily` 榜 / 结算入账）。
+     * 无 meta 宿主 ⇒ `daily = null`（弹窗只画木牌 / 标题 / ✕）。
+     */
+    private _refreshDaily(force: boolean): void {
+        const m = this.meta;
+        if (!m) {
+            this._viewData.daily = null;
+            return;
+        }
+        const today = m.todayDateKey;
+        if (!force && today === this._dailyKey) return;
+        this._dailyKey = today;
+        const index = pickDailyLevelIndex(today, this._wallBaseLevels);
+        const level = this._wallBaseLevels[index];
+        const diff = level === undefined ? undefined : difficultyOf(level);
+        const ymd = parseDateKeyYmd(today);
+        const p = this._dailyCache;
+        p.dateKey = today;
+        p.dateLabel = ymd === null ? today : `${ymd.year}年${ymd.month}月${ymd.day}日`;
+        p.levelIndex = index;
+        p.level = level;
+        p.difficultyLabel = diff?.label ?? '';
+        p.clearedToday = m.dailyClearedToday;
+        p.streak = m.dailyStreak;
+        p.cycleDay = m.dailyCycleDay;
+        p.bestScore = m.dailyBestScoreToday;
+        this._viewData.daily = p;
+        this.play.syncDailyDateKey(today);
+    }
+
+    /**
+     * `[WXG-T-1190 · TODO-MT-04]` 每日弹窗「开始挑战 / 再刷高分」（spec §6 Scenario 3）：
+     * **0 心免体力直进**（⛔ 不检查/不扣体力、不拉广告，判例同 `_startGalleryZen`），
+     * 关弹窗 → 切 `play` → `startDailyLevel(缓存关, 开局日期键)`。无投影 ⇒ `false` 零切屏。
+     */
+    private _startDaily(): boolean {
+        this._refreshDaily(false);
+        const p = this._dailyCache;
+        if (this._viewData.daily === null || p.level === undefined) return false;
+        this._cancelPageFx();
+        this._phase.resetTo('play');
+        this._emitOverlay(false);
+        this.play.startDailyLevel(p.levelIndex, p.dateKey);
+        return true;
     }
 
     /**
@@ -2246,6 +2353,8 @@ export class BeadsShell implements Game {
     private _metaViewData(): MetaViewData {
         const v = this._viewData;
         const m = this.meta;
+        // `[WXG-T-1190]` 每日投影：每帧只比一次日期键（跨日才重算选图/难度，热路径零重算）。
+        this._refreshDaily(false);
         v.stamina = m ? m.stamina : 0;
         v.staminaMax = m ? m.staminaMax : 0;
         v.heartAdsLeft = m ? m.heartAdsLeft : 0;

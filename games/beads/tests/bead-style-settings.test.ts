@@ -1236,7 +1236,8 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
             .map((site) => site.slice(0, site.indexOf(':')))
             .sort();
         // `[WXG-T-1186]` 展厅入口弹窗同样取默认 0.5 遮罩档 ⇒ 补入穷尽集（不含 settings 的 0.3 档）。
-        expect(defaultAlphaPages).toEqual(['gallery', 'levels', 'signin', 'skins']);
+        // `[WXG-T-1190]` 每日挑战弹窗同取默认 0.5 档 ⇒ 补入穷尽集。
+        expect(defaultAlphaPages).toEqual(['daily', 'gallery', 'levels', 'signin', 'skins']);
         // `[WXG-T-1170]` 暂停位图腿 ⇒ 面板 scrim α 判据在路由声明穷尽：`bitmapPhaseRoute`
         //（UI_SCRIM.alpha 常档）三面板 = pause / clear / fail。
         expect(binder).toContain("pause: bitmapPhaseRoute('pause')");

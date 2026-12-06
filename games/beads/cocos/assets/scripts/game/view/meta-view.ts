@@ -49,6 +49,8 @@ import {
 import { drawMenuAnchored, drawMenuBackdrop } from './meta-menu';
 import { drawLevelsPage } from './meta-levels-page';
 import { drawGalleryCardPage, drawGalleryPage } from './gallery-view';
+// `[WXG-T-1190]` 每日挑战弹窗（纯视图页；几何单源 `DAILY_GEO`）。
+import { drawDailyChallengePage } from './daily-challenge-view';
 // `[WXG-T-601]` 关卡详情弹窗内容带（Figma「关卡详情弹窗 v25b」程序化还原）。
 import { drawLevelDetailPage } from './meta-level-detail-page';
 // `[WXG-T-935]` 设置弹窗：复用关卡详情木牌 + 两列滚动列表。
@@ -118,6 +120,8 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     levels: LEVELS_PAGE,
     gallery: (builder, data, palette, layout) => drawGalleryPage(builder, data, palette, layout),
     'gallery-card': (builder, data, palette, layout) => drawGalleryCardPage(builder, data, palette, layout),
+    // `[WXG-T-1190]` 每日挑战弹窗（底双钮热区 = `dailyLayout` 同表）。
+    daily: (builder, data, palette, layout) => drawDailyChallengePage(builder, data, palette, layout),
     // 2026-11-30 Figma 定稿：签到 = 短背景框木牌（非纸面板 chrome）；标题 / 副标题 / 7 格 / 提示 / 领取｜返回 单源在 `signin-content.ts`。
     signin: (builder, data, palette, layout) => {
         drawSigninPage(builder, signinPlate(), layout.signinCells, layout.buttons, data, palette);
@@ -151,6 +155,7 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     levels: null,
     gallery: null,
     'gallery-card': null,
+    daily: null,
     signin: null,
     settings: null,
     skins: null,

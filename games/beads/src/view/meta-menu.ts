@@ -720,6 +720,21 @@ export function drawMenuAnchored(
     drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
         g.galleryBox.w, g.galleryBox.h, 'paper', UI_CONTAINER.radiusCard,
         label('open-gallery', data), UI_FONT.label, galleryPressed);
+    // `[WXG-T-1190 · TODO-MT-04]` 每日纸钮（Q2=A）：展厅正上方叠放，同构零新切图。
+    const dailyPressed = isPressed(data, 'open-daily');
+    drawButton(builder, palette, g.dailyBox.x, g.dailyBox.y + pressDy(data, dailyPressed),
+        g.dailyBox.w, g.dailyBox.h, 'paper', UI_CONTAINER.radiusCard,
+        label('open-daily', data), UI_FONT.label, dailyPressed);
+    // 未完成当日 ⇒ 右上小红点（画法对齐签到红点：`palette.danger` + `MENU_SIGNIN_DOT_R`，零新色）。
+    // `daily` 缺省（无 meta 宿主）⇒ 恒视为未完成（红点常驻，点击仍可由壳层放行弹窗）。
+    if (data.daily === undefined || data.daily === null || !data.daily.clearedToday) {
+        builder.circle(g.dailyBox.x + g.dailyBox.w - MENU_SIGNIN_DOT_R - 2,
+            g.dailyBox.y + g.dailyBox.h - MENU_SIGNIN_DOT_R - 2, MENU_SIGNIN_DOT_R, {
+                fill: palette.danger,
+                stroke: palette.panel,
+                lineWidth: 2,
+            });
+    }
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，
