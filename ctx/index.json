@@ -110216,6 +110216,176 @@
       ]
     },
     {
+      "path": "production/qa/beads/lv04-timing-sample-protocol.md",
+      "tokens": 1984,
+      "lines": 92,
+      "sha256": "91c4ffd91094b5f57efa073bc6d1b56d4da2af80f3dee81e7498e859696dec4a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§TODO-LV-04 · 全池倒计时二次校准真机样本采集规程（WXG-T-1180）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 93,
+          "tokens": 1959,
+          "summary": "状态：采集通道已落地（T1），真机实测 BLOCKED（见 §0）。本文件只落测法、样本门槛与空白回填表；",
+          "keywords": [
+            "§0",
+            "TODO",
+            "WXG",
+            "BLOCKED",
+            "全池倒计时二",
+            "次校准真机样"
+          ]
+        },
+        {
+          "anchor": "§0 当前状态与解除条件",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 18,
+          "tokens": 296,
+          "summary": "采集通道（level:cleared/failed 五字段 + TimingSampleRing + __lv04 抄录",
+          "keywords": [
+            "level",
+            "cleared",
+            "failed",
+            "TimingSampleRing",
+            "lv04",
+            "当前状态与解"
+          ]
+        },
+        {
+          "anchor": "§1 前置（每台设备各自走一遍）",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 38,
+          "tokens": 383,
+          "summary": "1. 构建：pnpm run build:cocos（release 基线档，判例 K-111；debugAllowed",
+          "keywords": [
+            "pnpm",
+            "run",
+            "build",
+            "cocos",
+            "release",
+            "debugAllowed"
+          ]
+        },
+        {
+          "anchor": "§1.1 抄录方法（无需日志通道）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 38,
+          "tokens": 148,
+          "summary": "每过一关（或失败一次），该样本已自动入环。一组关卡打完后，Console 执行：",
+          "keywords": [
+            "Console",
+            "抄录方法",
+            "无需日志通道"
+          ]
+        },
+        {
+          "anchor": "§2 采集脚本（每设备 × 每玩家）",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 50,
+          "tokens": 285,
+          "summary": "目标 = 给 §3 门槛凑有效首通样本：outcome:'cleared' 且 firstClear:true 的行才计",
+          "keywords": [
+            "§3",
+            "outcome",
+            "cleared",
+            "firstClear",
+            "true",
+            "采集脚本"
+          ]
+        },
+        {
+          "anchor": "§3 样本充分性判据（定案批消费，本批只采不算）",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 59,
+          "tokens": 196,
+          "summary": "每难度档有效首通 n ≥ 8 且跨 ≥3 名玩家 直取分档 t_act ÷ pricing.taps 均值改 SEC_P",
+          "keywords": [
+            "t_act",
+            "pricing",
+            "taps",
+            "SEC_P",
+            "样本充分性判",
+            "定案批消费"
+          ]
+        },
+        {
+          "anchor": "§4 实测回填表（⛔ 预填 = 结论作废；全部 [待真机回填]）",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 86,
+          "tokens": 347,
+          "summary": "",
+          "keywords": [
+            "实测回填表",
+            "预填",
+            "结论作废",
+            "全部",
+            "待真机回填"
+          ]
+        },
+        {
+          "anchor": "§4.1 设备与环境",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 70,
+          "tokens": 93,
+          "summary": "机型 / 系统版本 [待真机回填] [待真机回填]",
+          "keywords": [
+            "设备与环境"
+          ]
+        },
+        {
+          "anchor": "§4.2 档位样本计数（回填 = 从 `timing-samples.jsonl` 按 `source:'device'` 过滤统计）",
+          "level": 3,
+          "startLine": 71,
+          "endLine": 80,
+          "tokens": 148,
+          "summary": "T0 简单 [待真机回填] [待真机回填] [待真机回填]",
+          "keywords": [
+            "timing-samples.jsonl",
+            "source:'device'",
+            "timing",
+            "samples",
+            "jsonl",
+            "source"
+          ]
+        },
+        {
+          "anchor": "§4.3 抄录段索引",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 86,
+          "tokens": 62,
+          "summary": "1 [待真机回填] [待真机回填] [待真机回填] [待真机回填] [待真机回填]",
+          "keywords": [
+            "抄录段索引"
+          ]
+        },
+        {
+          "anchor": "§5 收尾纪律",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 93,
+          "tokens": 162,
+          "summary": "每批真机抄录当日回写 timing-samples.jsonl（追加行，⛔ 改史）+ §4 表；分析器重跑",
+          "keywords": [
+            "§4",
+            "timing",
+            "samples",
+            "jsonl",
+            "收尾纪律"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/qa/beads/playtest-plan.md",
       "tokens": 8100,
       "lines": 238,
