@@ -27,6 +27,9 @@ import type {
   RewardedAdProvider,
 } from '@wxgame/framework';
 import {
+  INTERSTITIAL_COOLDOWN_SEC,
+  INTERSTITIAL_LEVEL_INTERVAL,
+  INTERSTITIAL_MIN_CLEARS,
   AUDIO_BOARD_SELECT_RATE,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_COMBO_T1,
@@ -291,5 +294,127 @@ export function fireShare(services: GameServices): void {
     share({ title: COPY_TOKENS.share_title, imageUrl: SHARE_IMAGE_REL });
   } catch {
     /* ignore */
+  }
+}
+
+// ───────────────── [WXG-T-1191 · TODO-MT-05] 统一 IAA 漏斗 + 自然断点插屏频控
+
+/** IAA 激励漏斗阶段（§4 v2.16：`iaa:offer/click/rewarded/dismissed/error`）。 */
+export type IaaFunnelStage = 'offer' | 'click' | 'rewarded' | 'dismissed' | 'error';
+
+/** 激励漏斗 payload（`dismissed` / `error` 腿无 `coins`）。 */
+export interface IaaFunnelPayload {
+  readonly placement: string;
+  readonly levelId?: string;
+  readonly styleId?: string;
+  readonly coins?: number;
+}
+
+/** 插屏评估结果 payload（§4 v2.16 `iaa:interstitial`，每次评估/尝试恰 1 条）。 */
+export interface IaaInterstitialPayload {
+  readonly placement: string;
+  readonly trigger: string;
+  readonly shown: boolean;
+  readonly reason: string;
+}
+
+/** 漏斗点火单点：`iaa:<stage>` 广播（AnalyticsFeature 侧透传，本模块不查能力）。 */
+export function emitIaaFunnel(
+  events: EventBus<EventMap>,
+  stage: IaaFunnelStage,
+  payload: IaaFunnelPayload,
+): void {
+  events.emit(`iaa:${stage}`, payload);
+}
+
+export function emitIaaInterstitial(
+  events: EventBus<EventMap>,
+  payload: IaaInterstitialPayload,
+): void {
+  events.emit('iaa:interstitial', payload);
+}
+
+/**
+ * 插屏点火（与 {@link requestRewardedAd} 同族降级口径）：仅小游戏宿主且有
+ * `showInterstitial` 能力时点火；无能力 / 抛错 / reject 一律 `onDone(false)`，
+ * **永不阻断游戏流转**。回调在微任务或同步发生，调用方不得依赖其时序。
+ */
+export function requestInterstitialAd(
+  services: GameServices,
+  placement: string,
+  onDone: (shown: boolean) => void,
+): void {
+  const ads = services.platform.isMiniGame ? services.capabilities?.ads : undefined;
+  if (!ads?.showInterstitial) {
+    onDone(false);
+    return;
+  }
+  try {
+    void ads.showInterstitial(placement).then(
+      (shown) => onDone(Boolean(shown)),
+      () => onDone(false),
+    );
+  } catch {
+    onDone(false);
+  }
+}
+
+/**
+ * 自然断点插屏纯频控状态机（§3.11 v2.16 Q3=A 冻结三常量）。零引擎依赖、零 IO；
+ * 时钟注入（同 `MetaState` 判例）。评估与展示解耦：`evaluate` 只读，`markShown`
+ * 仅在插屏**真实展示成功**后调用。
+ */
+export class InterstitialPacer {
+  private readonly _clock: () => number;
+  private readonly _minClears: number;
+  private readonly _levelInterval: number;
+  private readonly _cooldownMs: number;
+  /** 账号累计普通过关数（构造可用已通关数初始化，防新 session 重置新手保护）。 */
+  private _totalClears: number;
+  private _clearsSinceLast: number;
+  /** 上次插屏/激励发奖时刻；`-Infinity` = 从未（首次评估天然过冷却门）。 */
+  private _lastAdMs: number;
+
+  constructor(options: {
+    readonly clock: () => number;
+    readonly minClears?: number;
+    readonly levelInterval?: number;
+    readonly cooldownSec?: number;
+    readonly totalClears?: number;
+  }) {
+    this._clock = options.clock;
+    this._minClears = options.minClears ?? INTERSTITIAL_MIN_CLEARS;
+    this._levelInterval = options.levelInterval ?? INTERSTITIAL_LEVEL_INTERVAL;
+    this._cooldownMs = (options.cooldownSec ?? INTERSTITIAL_COOLDOWN_SEC) * 1000;
+    this._totalClears = options.totalClears ?? 0;
+    this._clearsSinceLast = 0;
+    this._lastAdMs = -Infinity;
+  }
+
+  /** 普通关过关记账（`level:cleared` 且 `mode === 'normal'` 时由壳层调用）。 */
+  recordNormalClear(): void {
+    this._totalClears += 1;
+    this._clearsSinceLast += 1;
+  }
+
+  /** 任意激励视频看完发奖 ⇒ 重置冷却（§3.11 v2.16 协同注）。 */
+  recordRewardedAd(): void {
+    this._lastAdMs = this._clock();
+  }
+
+  /** 三门顺序裁决：新手保护 → 过关间隔 → 冷却（只读，零副作用）。 */
+  evaluate():
+    | { readonly allowed: true }
+    | { readonly allowed: false; readonly reason: 'newbie' | 'interval' | 'cooldown' } {
+    if (this._totalClears < this._minClears) return { allowed: false, reason: 'newbie' };
+    if (this._clearsSinceLast < this._levelInterval) return { allowed: false, reason: 'interval' };
+    if (this._clock() - this._lastAdMs < this._cooldownMs) return { allowed: false, reason: 'cooldown' };
+    return { allowed: true };
+  }
+
+  /** 插屏真实展示成功记账。 */
+  markShown(): void {
+    this._clearsSinceLast = 0;
+    this._lastAdMs = this._clock();
   }
 }

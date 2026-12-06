@@ -65,6 +65,26 @@ export class AnalyticsFeature implements GameFeature<BeadsFeatureContext> {
       const p = (payload ?? {}) as { open?: boolean; name?: string };
       return { open: !!p.open, name: p.name ?? 'none' };
     });
+
+    // `[WXG-T-1191]` IAA 转化漏斗透传（§4 v2.16 六条 `iaa:*`）：payload 已是扁平
+    // 基元字段，剔除 `undefined`（可选腿缺字段 ⇒ 不上报空值）后原样交给 AnalyticsPort。
+    const iaaParams = (payload: unknown): AnalyticsParams => {
+      const p = (payload ?? {}) as Record<string, unknown>;
+      const out: Record<string, string | number | boolean> = {};
+      const keys = Object.keys(p);
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i]!;
+        const v = p[k];
+        if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') out[k] = v;
+      }
+      return out;
+    };
+    sub('iaa:offer', iaaParams);
+    sub('iaa:click', iaaParams);
+    sub('iaa:rewarded', iaaParams);
+    sub('iaa:dismissed', iaaParams);
+    sub('iaa:error', iaaParams);
+    sub('iaa:interstitial', iaaParams);
   }
 
   dispose(): void {
