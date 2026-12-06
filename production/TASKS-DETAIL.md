@@ -15358,7 +15358,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：结束边界音新 clip `sfx_timeup`（中性「时间到」·主能量 ≥250Hz）
 
-**状态**：🔄 规划毕/待施工（2026-12-06，Trae·规划+执行轨；**拍板 Q1=A 下行温和双音 / Q2=A capMs 400 / Q3=A 全覆盖**，见 spec §3）
+**状态**：🔄 施工毕/待盲审+听检（2026-12-06，Trae·规划+执行轨；**拍板 Q1=A 下行温和双音 / Q2=A capMs 400 / Q3=A 全覆盖**，见 spec §3）
 
 **立项缘由（用户 2026-12-06 拍板，见 WXG-T-1183 追记）**：倒计时归零瞬间只有心跳延续、无独立结束信号 ⇒ 新增中性「时间到」双音 clip `sfx_timeup`：主能量 ≥250Hz（K-250 小喇叭辐射下限 ~180–250Hz）、与心跳/落座/拒绝语义可区分；**中性边界音**而非否定音（audio-events §5 否决的是「失败悲情音」= 支柱 1「反馈即时但不激烈」+ D7 无惩罚，本单须在与该行对账时写明语义分界，K-059 甲乙丙带锚）。
 
@@ -15369,6 +15369,8 @@ tick 18.1  引 3.5  空 16.4 ms
 **规划取证（2026-12-06 现读）**：归零边沿 = `beads-game.ts` L3105 `tick.expired` → `game-over` onEnter `_emit('level:failed')`（sprint 同边沿 `levelId='sprint'`；触觉已映射 `warning`、音频侧 `attachAudioCues` 零订阅 = 本批落点）；ux-spec §5 无「时间到」行 ⇒ 须同批增行（判例 Q-A05-5 原子批禁拆）；账本五方 22→23（`tuning/audio.ts` L93 / `audio-voices.ts` / `audioAssets.ts` / SPEC_CLIPS / §3.12 v2.14）；预算 112.7+~4.6 ≈ 117.3 < 120KB（Q2=A 档）。⚠ 并发面：systems-index 工作树有 Neon 1184 盲审返工在途，施工端动工前必核该件入库。
 
 **产出**：`production/specs/beads-timeup-sfx/{spec,tasks,checklist}.md`；Base Commit `b6f74f0e`（领号批 HEAD）。教训引用：K-250 / K-251 / K-046 / K-053 / K-059 / K-045 / K-243。
+
+**施工记录（2026-12-06，Trae·执行轨）**：施工 `61e88225`（20 件全落 spec §4 白名单）——gen-sfx 配方 +1（C6→G5 马林巴两击 110ms 错峰，LP4600）、资产整表再生成（其余 21 条字节零变化自证；base64 总量 **119.7KB**/120，timeup 实测 6.9KB > spec 估 4.6KB（估算按 mp3 字节、预算按 base64 计）⇒ 余量 0.3KB 已回写 §3.12）、tuning/voices/dispatch 接线、文档四件（ux-spec v1.63 / audio-events 五处 + A05-28 / audio-spec §4.3 / §3.12 v2.14）。返修 `faf9f23f`：A05-28 两局两发腿第二次 while 循环因 TS 属性收窄报 TS2367（typecheck 红，本批引入）⇒ 抽 `runToGameOver` 闭包重置收窄（判例 = A05-19）+ Neon merge `0c40e1a4` 后 ctx 索引过期三件重建。**门禁**：定向三件 75 绿、beads 全量 164 files/2306 绿、A2 逐 bin 自检 PASS（6 分音 bin + 180Hz 泄漏 0.07% + 380≤400ms）、M1–M4 变异全红有牙（M4 确认 1183 已知缺口 = 仅魔数级、无内容交叉核验）、verify 复跑回填见 checklist §2。**并发披露（K-045）**：本批区间内 Neon 1184 轨 merge `0c40e1a4` 改写施工提交哈希（`a116b934`→`61e88225`，内容一致）。**剩余**：A7 真机听检人工门（tasks 5.1/5.2）+ 盲审（checklist §6）。
 
 ---
 
