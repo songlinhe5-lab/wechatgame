@@ -1,0 +1,168 @@
+/** [WXG-T-1186] 展厅纯视图：只读 MetaViewData，零导航判断、零游戏状态。 */
+import type { RenderModelBuilder } from '../../framework/index';
+import { beadStyleLabel, DESIGN_H, GALLERY_GEO } from '../config/tuning';
+import { skinHallStyleIds as hallStyles } from '../config/bead-styles/registry';
+import type { FirstClearRecord } from '../game/save-schema';
+import type { BeadsPalette } from './palette';
+import type { MetaLayout, MetaViewData } from './meta-types';
+import { levelDetailPlate } from './meta-layout';
+import { drawBeadFace } from './menu-signage';
+import { STAR_LABELS, drawCloseInset, drawModalPlate, isPressed } from './meta-widgets';
+import { drawWoodActionButton, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
+import { UI_FONT } from './ui-theme';
+
+export const GALLERY_TITLE = '拼豆展厅';
+export const GALLERY_CARD_TITLE = '完成纪念卡';
+
+export function formatDurationMmSs(ms: number): string {
+  if (!Number.isFinite(ms) || ms < 0) return '00:00';
+  const total = Math.round(ms / 1000);
+  const mm = Math.floor(total / 60);
+  const ss = total % 60;
+  return `${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+}
+
+export function formatDateYmd(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) return '';
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function closeButton(builder: RenderModelBuilder, data: MetaViewData, palette: BeadsPalette, shift: number, card: boolean): void {
+  const c = GALLERY_GEO.close;
+  drawCloseInset(builder, palette, c.cx, DESIGN_H - c.cyDown + shift, c.w, c.h, c.arm,
+    isPressed(data, card ? 'close-gallery-card' : 'close-gallery'));
+}
+
+function backButton(builder: RenderModelBuilder, data: MetaViewData, shift: number, card: boolean): void {
+  const b = GALLERY_GEO.back;
+  const pressed = isPressed(data, card ? 'close-gallery-card' : 'close-gallery');
+  drawWoodActionButton(builder, b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h,
+    '返回', UI_FONT.panelButton, 'cancel', false, pressed, data.reduceMotion);
+}
+
+function title(builder: RenderModelBuilder, palette: BeadsPalette, plateY: number, text: string): void {
+  const t = GALLERY_GEO.title;
+  builder.text(t.cx, plateY + (DESIGN_H - t.cyDown - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h)), text, {
+    fill: palette.plateSubInk,
+    font: UI_FONT.detailTitle,
+    align: 'center',
+    baseline: 'middle',
+    shadow: { color: TEXT_SHADOW_DARK, offsetX: 2, offsetY: -2, blur: 2 },
+  });
+}
+
+export function drawGalleryPage(
+  builder: RenderModelBuilder,
+  data: MetaViewData,
+  palette: BeadsPalette,
+  layout: MetaLayout,
+): void {
+  const plate = levelDetailPlate();
+  const shift = plate.y - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h);
+  drawModalPlate(builder, palette, plate);
+  title(builder, palette, plate.y, GALLERY_TITLE);
+  builder.text(380, DESIGN_H - 331 + shift,
+    `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}  ★ ${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
+    });
+  builder.text(380, DESIGN_H - 382 + shift, data.galleryArcTitle ?? '', {
+    fill: palette.text, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
+  });
+  for (const button of layout.buttons) {
+    if (button.id === 'gallery-prev-arc' || button.id === 'gallery-next-arc') {
+      const prev = button.id === 'gallery-prev-arc';
+      const disabled = prev ? (data.galleryArcIndex ?? 0) <= 0 : (data.galleryArcIndex ?? 0) >= (data.galleryArcCount ?? 1) - 1;
+      drawWoodActionButton(builder, button.box.x, button.box.y, button.box.w, button.box.h,
+        prev ? '‹' : '›', UI_FONT.panelTitle, 'cancel', !disabled,
+        isPressed(data, button.id), data.reduceMotion);
+    }
+  }
+  const slots = data.gallerySlots;
+  const levels = data.galleryLevels;
+  for (const button of layout.buttons) {
+    if (button.id !== 'gallery-pick') continue;
+    const slot = button.slot ?? 0;
+    const levelIdx = slots?.[slot] ?? -1;
+    const level = levelIdx >= 0 ? levels?.[slot] : undefined;
+    const cleared = levelIdx >= 0 && (data.starsByLevel[levelIdx] ?? 0) > 0;
+    const b = button.box;
+    drawWoodContentFrame(builder, b.x, b.y, b.w, b.h, false);
+    if (level !== undefined && cleared) {
+      drawBeadFace(builder, level, b.x + 8, b.y + 45, b.w - 16, b.h - 82, palette,
+        undefined, data.beadStyle, data.beadSize, 'center', false, undefined, true);
+      builder.text(b.x + b.w / 2, b.y + 27, STAR_LABELS[data.starsByLevel[levelIdx] ?? 0] ?? STAR_LABELS[0]!, {
+        fill: palette.plateSubInk, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
+      });
+    } else {
+      builder.text(b.x + b.w / 2, b.y + b.h / 2, level === undefined ? '' : '未收藏', {
+        fill: palette.textDim, font: UI_FONT.label, align: 'center', baseline: 'middle',
+      });
+    }
+  }
+  backButton(builder, data, shift, false);
+  closeButton(builder, data, palette, shift, false);
+}
+
+export function drawGalleryCardPage(
+  builder: RenderModelBuilder,
+  data: MetaViewData,
+  palette: BeadsPalette,
+  layout: MetaLayout,
+): void {
+  const plate = levelDetailPlate();
+  const shift = plate.y - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h);
+  drawModalPlate(builder, palette, plate);
+  title(builder, palette, plate.y, GALLERY_CARD_TITLE);
+  const idx = data.galleryCardLevelIndex ?? -1;
+  builder.text(380, DESIGN_H - 350 + shift,
+    `${data.galleryCardChapterTitle ?? ''} · #${data.galleryCardSeq ?? idx + 1}`, {
+      fill: palette.text, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
+    });
+  const level = data.galleryCardLevel;
+  if (level !== undefined) {
+    drawBeadFace(builder, level, 240, DESIGN_H - 714 + shift, 270, 270, palette,
+      undefined, data.galleryPreviewStyle ?? data.beadStyle, data.beadSize, 'center', false, undefined, true);
+  }
+  const styles = hallStyles();
+  const owned = data.galleryOwnedStyles;
+  for (const button of layout.buttons) {
+    if (button.id !== 'gallery-select-style') continue;
+    const slot = button.slot ?? 0;
+    const styleId = styles[slot] ?? '';
+    const has = owned?.[slot] === true;
+    const selected = styleId === data.galleryPreviewStyle;
+    const b = button.box;
+    const visualY = b.y + (b.h - GALLERY_GEO.cardStyles.visualH) / 2;
+    drawWoodContentFrame(builder, b.x, visualY, b.w, GALLERY_GEO.cardStyles.visualH, selected);
+    builder.text(b.x + b.w / 2, visualY + GALLERY_GEO.cardStyles.visualH / 2,
+      `${beadStyleLabel(styleId)}${has ? '' : ' · 锁'}`, {
+        fill: has ? WOOD_CONTENT_TEXT : palette.textDim,
+        font: UI_FONT.cell, align: 'center', baseline: 'middle',
+      });
+  }
+  const info = GALLERY_GEO.cardInfo;
+  drawWoodContentFrame(builder, info.x, DESIGN_H - info.yDown - info.h + shift, info.w, info.h, false);
+  const first: FirstClearRecord | undefined = data.galleryCardFirstClear;
+  const iy = DESIGN_H - info.yDown - info.h + shift;
+  builder.text(info.x + 24, iy + info.h - 38,
+    first ? `首通 ${formatDurationMmSs(first.elapsedMs)} · ${formatDateYmd(first.clearedAtMs)}` : '早期版本通关', {
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'left', baseline: 'middle',
+    });
+  builder.text(info.x + 24, iy + info.h - 82,
+    `${STAR_LABELS[data.galleryCardBestStars ?? 0] ?? STAR_LABELS[0]!}  品质 ${data.galleryCardBestSettle ?? 0}`, {
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.label, align: 'left', baseline: 'middle',
+    });
+  builder.text(info.x + 24, iy + 34,
+    `${data.galleryCardColorCount ?? 0} 色 · ${data.galleryCardBeadCount ?? 0} 豆 · ${data.galleryCardTierLabel ?? ''}`, {
+      fill: WOOD_CONTENT_TEXT, font: UI_FONT.label, align: 'left', baseline: 'middle',
+    });
+  if (data.galleryLockedHint) {
+    builder.text(380, DESIGN_H - 704 + shift, data.galleryLockedHint, {
+      fill: palette.danger, font: UI_FONT.cell, align: 'center', baseline: 'middle',
+    });
+  }
+  backButton(builder, data, shift, true);
+  closeButton(builder, data, palette, shift, true);
+}

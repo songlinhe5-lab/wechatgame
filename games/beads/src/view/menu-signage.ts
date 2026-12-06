@@ -56,6 +56,7 @@ import {
     THUMB_MATRIX_N,
     THUMB_TOP_INSET,
     signFaceB,
+    GALLERY_IRONED_EDGE_RATIO,
     thumbPitchFor,
     type BeadSizeKind,
 } from '../config/tuning.js';
@@ -544,6 +545,7 @@ export function drawBeadFace(
     anchor: 'center' | 'bottom' = 'center',
     flat = false,
     beadGap?: number,
+    ironed = false,
 ): void {
     const cells = levelThumbFullCells(level);
     const locked = levelThumbLockedCells(level);
@@ -580,17 +582,19 @@ export function drawBeadFace(
     // 不写 `maskGauge` ⇒ `drawFilledBead` 的 tint 分支不命中，珠面/底块一律画矢量刻面，
     // 缩略尺寸下也能看清珠面图案。`hideHole` 仍随豆径档（小豆档无孔，与盘面同参，T-910）。
     const sizeSmall = beadSize === BEAD_SIZE_SMALL;
-    faceOpts.hideHole = sizeSmall;
+    faceOpts.hideHole = ironed || sizeSmall;
     faceTileOpts.styleId = styleId ?? DEFAULT_BEAD_STYLE_ID;
     const gap = pitch < BEAD_GAP * 2 ? pitch * 0.4 : BEAD_GAP;
-    const block = pitch - gap;
+    const block = ironed ? pitch : pitch - gap;
     // `[WXG-T-622]` 回退判据量**实际画出的珠体**（不是方块腿的 block）⇒ 选关格 / 详情橱窗
     // 共用同一条换算，缝占比高的小盘不再被误判成方块。
     // `[WXG-T-1038/1040]` 详情留缝档：珠面 = 格距 − 缝（盘面 B0 同口径），⛔ 仍零新尺子。
     // `[T-1040]` 描边改骑整体轮廓（隐含底块）而非珠面 ⇒ 缝宽固定，不再需要带宽下限。
-    const beadEdge = beadGap === undefined
-        ? pitch * THUMB_BEAD_SHAPE.diameterRatio
-        : Math.max(1, pitch - beadGap);
+    const beadEdge = ironed
+        ? pitch * GALLERY_IRONED_EDGE_RATIO
+        : beadGap === undefined
+          ? pitch * THUMB_BEAD_SHAPE.diameterRatio
+          : Math.max(1, pitch - beadGap);
     // `[WXG-T-952]` 纯色缩略腿（选关格）恒走回退方块：珠面 / tint 一律不画，图案才看得清。
     const shaped = !flat && beadEdge >= THUMB_BEAD_SHAPE.minBeadEdge;
     // `[WXG-T-926 / T-928]` 珠面描边：art 二裁暖可可黑、单层实线、随 pitch 等比；

@@ -51,6 +51,7 @@ export const COPY_TOKENS = Object.freeze({
      * ⛔ 不写「回放」（回放钮已归结算面板 / 回放页退出），此处语义 = **看机器人打一局**。
      */
     btn_bot_demo_label: '看演示',
+    btn_gallery_label: '展厅',
     /**
      * `tokens.md §7` **新增·[待 art 确认]**（2026-10-22 · WXG-T-351 落码批草案）：
      * 道具购买确认弹窗标题。`{n}` = 单价（`POWERUP_BUY_PRICE_*`），**渲染期替换**，余字不改。

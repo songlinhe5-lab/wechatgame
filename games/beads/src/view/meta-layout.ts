@@ -6,7 +6,7 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
+import { DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning.js';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content.js';
 import { signinButtonBox, signinCellLayout } from './signin-content.js';
 import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry.js';
@@ -350,6 +350,67 @@ function levelDetailLayout(): MetaLayout {
     };
 }
 
+/** [WXG-T-1186] 展厅：章节翻页 + 3×3 收藏墙 + 底部返回 / 右上 ✕ / 牌外关闭。 */
+function galleryLayout(): MetaLayout {
+    const plate = levelDetailPlate();
+    const shift = dialogShiftY();
+    const g = GALLERY_GEO;
+    const downBox = (b: { readonly x: number; readonly yDown: number; readonly w: number; readonly h: number }): Box =>
+        box(b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h);
+    const buttons: MetaButton[] = [
+        { id: 'gallery-prev-arc', box: downBox(g.arcPrev) },
+        { id: 'gallery-next-arc', box: downBox(g.arcNext) },
+        { id: 'close-gallery', box: downBox(g.back) },
+    ];
+    for (let slot = 0; slot < WALL_COLS * WALL_ROWS; slot += 1) {
+        const row = (slot / WALL_COLS) | 0;
+        const col = slot % WALL_COLS;
+        buttons.push({
+            id: 'gallery-pick',
+            slot,
+            box: box(g.grid.left + col * g.grid.pitchX,
+                g.grid.topUp - g.grid.cellH - row * g.grid.pitchY + shift,
+                g.grid.cellW, g.grid.cellH),
+        });
+    }
+    const close = g.close;
+    buttons.push({ id: 'close-gallery', box: box(close.cx - TOUCH_MIN / 2,
+        DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+    buttons.push(
+        { id: 'dismiss-gallery', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+        { id: 'dismiss-gallery', box: box(0, 0, DESIGN_W, plate.y) },
+        { id: 'dismiss-gallery', box: box(0, plate.y, plate.x, plate.h) },
+        { id: 'dismiss-gallery', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+    );
+    return { buttons, signinCells: [] };
+}
+
+/** [WXG-T-1186] 纪念卡：4 枚材质 pill + 返回 / 右上 ✕ / 牌外关闭（无进关入口）。 */
+function galleryCardLayout(): MetaLayout {
+    const plate = levelDetailPlate();
+    const shift = dialogShiftY();
+    const g = GALLERY_GEO;
+    const buttons: MetaButton[] = [];
+    for (let slot = 0; slot < 4; slot += 1) {
+        buttons.push({ id: 'gallery-select-style', slot,
+            box: box(g.cardStyles.x + slot * g.cardStyles.pitchX,
+                DESIGN_H - g.cardStyles.yDown - g.cardStyles.h + shift,
+                g.cardStyles.w, g.cardStyles.h) });
+    }
+    buttons.push({ id: 'close-gallery-card', box: box(g.back.x,
+        DESIGN_H - g.back.yDown - g.back.h + shift, g.back.w, g.back.h) });
+    const close = g.close;
+    buttons.push({ id: 'close-gallery-card', box: box(close.cx - TOUCH_MIN / 2,
+        DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+    buttons.push(
+        { id: 'dismiss-gallery-card', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+        { id: 'dismiss-gallery-card', box: box(0, 0, DESIGN_W, plate.y) },
+        { id: 'dismiss-gallery-card', box: box(0, plate.y, plate.x, plate.h) },
+        { id: 'dismiss-gallery-card', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+    );
+    return { buttons, signinCells: [] };
+}
+
 /**
  * overlay → 版面构造器（**表查**，⛔ 不串判导航态）。签名统一吃 `(rows, a)`：
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
@@ -365,6 +426,8 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includ
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
     'stamina-empty': () => staminaEmptyLayout(),
+    gallery: () => galleryLayout(),
+    'gallery-card': () => galleryCardLayout(),
 };
 
 // ───────────────────────────────────────────────── [WXG-T-280] anchored menu
@@ -411,6 +474,9 @@ export interface AnchoredMenuGeo {
      */
     readonly demoBox: Box;
     readonly demoHit: Box;
+    /** [WXG-T-1186] CTA 右侧对称展厅纸钮。 */
+    readonly galleryBox: Box;
+    readonly galleryHit: Box;
     /** `[WXG-T-432]` 主菜单「好友榜」纸钮（CTA 左侧；绘制/热区同对象）。 */
     readonly rankBox: Box;
     /** `[WXG-T-432]` 主菜单「好友榜」纸钮（CTA 左侧；绘制/热区同对象，`[WXG-T-453]` 收回 T-448 下探后恢复）。 */
@@ -490,6 +556,7 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     const ctaHit = hitAt(ctaBox);
     // `[WXG-T-993]` 演示入口：CTA 左侧同底纸钮（140×88 均 ≥ `TOUCH_MIN` ⇒ 热区 = 视觉同对象）。
     const demoBox = box(24, ctaBox.y, 140, 88);
+    const galleryBox = box(GALLERY_MENU_BTN.x, ctaBox.y, GALLERY_MENU_BTN.w, GALLERY_MENU_BTN.h);
     const arrowLHit = hitAt(arrowL);
     const arrowRHit = hitAt(arrowR);
     const clipBox = box(V.clip.x, up(V.clip.y, V.clip.h), V.clip.w, V.clip.h);
@@ -531,6 +598,7 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
         ),
         signBox, ctaBox, ctaHit,
         demoBox, demoHit: demoBox,
+        galleryBox, galleryHit: galleryBox,
         rankBox, rankHit: rankBox,
         arrowL, arrowLHit, arrowR, arrowRHit,
         barBox: box(V.bar.x, up(V.bar.y, V.bar.h), V.bar.w, V.bar.h),
@@ -555,6 +623,7 @@ function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
             { id: 'start', box: g.ctaHit },
             // `[WXG-T-993]` EP15 演示入口（CTA 左侧同底纸钮；无可用演示时点按零事件归 shell）。
             { id: 'bot-demo', box: g.demoHit },
+            { id: 'open-gallery', box: g.galleryHit },
             { id: 'open-settings', box: g.settingsHit },
             // `[WXG-T-365]` 装扮馆入口上提顶栏中档（提案 P4-甲）；设置弹窗行5 左格同时回到 `cycle-skin`。
             { id: 'open-skins', box: g.skinsHit },

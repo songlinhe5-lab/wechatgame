@@ -14,6 +14,7 @@ import {
   BEAD_SIZE_DEFAULT,
   BEAD_SIZE_ORDER,
   type BeadSizeKind,
+  LEVEL_TIME_MAX,
   SETTLE_SCORE_MAX,
   SMART_AUTO_SELECT_DEFAULT,
   STAR_MAX,
@@ -96,8 +97,15 @@ export interface BeadsSettings {
   readonly skinId: string;
 }
 
+/** [WXG-T-1186] 首次通关纪念（只写一次，复刷不覆写）。 */
+export interface FirstClearRecord {
+  readonly elapsedMs: number;
+  readonly stars: number;
+  readonly clearedAtMs: number;
+}
+
 export interface BeadsSave extends SaveDocument {
-  version: 6;
+  version: 7;
   /** Runs started — the "first launch" test is `runs === 0` (S1 §8-1). */
   runs: number;
   /**
@@ -141,6 +149,8 @@ export interface BeadsSave extends SaveDocument {
    * - v6 新增 ⇒ `SAVE_VERSION` 5→6 + `migrateV5ToV6`（只升版本、旧档透传）。
    */
   settleBestByUid: Record<string, number>;
+  /** [WXG-T-1186] 首通纪念稀疏账；老档已通关关无条目 ⇒ 展示降级文案。 */
+  firstClearByUid: Record<string, FirstClearRecord>;
   /** S9 audio toggles (save-progress §2.2; written on every switch). */
   settings: BeadsSettings;
 }
@@ -155,7 +165,7 @@ export const BACKUP_KEY = 'wxgame.beads.save.v1.bak';
  * `control-manifest §5`「schema 变更 ⇒ 升版本 + 写迁移」，⛔ 不 bump 会让「version 仍写 4、
  * 形态已是 5」的档在多包共存期无法判别。
  */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /**
  * v1 → v2（WXG-T-088）：新增可访问性开关 `reduceMotion`（D1）与 `largeText`
@@ -218,6 +228,11 @@ export function migrateV5ToV6(doc: Record<string, unknown>): Record<string, unkn
   return { ...doc, version: 6 };
 }
 
+/** [WXG-T-1186] v6 → v7：只升版本，首通账由 defaults / normalize 补齐（不伪造历史）。 */
+export function migrateV6ToV7(doc: Record<string, unknown>): Record<string, unknown> {
+  return { ...doc, version: 7 };
+}
+
 /**
  * 迁移链的**单一真源**（S-7）：`SaveManager` 与测试都从这里取，⛔ 两处各写一张 map
  * （否则「测试注册全链、生产漏一级」这类漂移在测试里看不见）。
@@ -229,6 +244,7 @@ export const BEADS_MIGRATIONS: Readonly<Record<number, Migration>> = {
   3: migrateV3ToV4,
   4: migrateV4ToV5,
   5: migrateV5ToV6,
+  6: migrateV6ToV7,
 };
 
 export function defaultBeadsSave(): BeadsSave {
@@ -245,6 +261,8 @@ export function defaultBeadsSave(): BeadsSave {
     starsByUid: {},
     // v6 品质分最佳账：出厂/未通关 = 空映射（稀疏账，⛔ 不稠密补 0）。
     settleBestByUid: {},
+    // v7：首通纪念账出厂为空（稀疏，⛔ 不稠密补 0 / 不伪造老档首通）。
+    firstClearByUid: {},
     settings: {
       bgmMuted: false,
       sfxMuted: false,
@@ -523,6 +541,55 @@ function normalizeSettleBestLedger(
   return { scores: out, changed };
 }
 
+/** [WXG-T-1186] 首通纪念账逐条归一；非法条目只丢弃自己，不弃整档。 */
+function normalizeFirstClearLedger(
+  raw: Record<string, unknown>,
+  levelKeys: readonly string[],
+): { readonly records: Record<string, FirstClearRecord>; readonly changed: boolean } {
+  const out: Record<string, FirstClearRecord> = {};
+  const doc = raw['firstClearByUid'];
+  if (!isRecord(doc)) return { records: out, changed: true };
+  const ids = new Set<string>();
+  for (let i = 0; i < levelKeys.length; i += 1) {
+    if (levelKeys[i] !== '') ids.add(levelKeys[i]);
+  }
+  let changed = false;
+  const keys = Object.keys(doc);
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    const value = doc[key];
+    if (!ids.has(key) || !isRecord(value)) {
+      changed = true;
+      continue;
+    }
+    const stars = value['stars'];
+    if (typeof stars !== 'number' || !Number.isFinite(stars) || stars < 1) {
+      changed = true;
+      continue;
+    }
+    const elapsedRaw = value['elapsedMs'];
+    const elapsedMs = typeof elapsedRaw === 'number' && Number.isFinite(elapsedRaw)
+      ? Math.max(0, Math.min(LEVEL_TIME_MAX * 1000, Math.floor(elapsedRaw)))
+      : 0;
+    const timeRaw = value['clearedAtMs'];
+    const clearedAtMs = typeof timeRaw === 'number' && Number.isFinite(timeRaw) && timeRaw >= 0
+      ? Math.floor(timeRaw)
+      : 0;
+    const record: FirstClearRecord = {
+      elapsedMs,
+      stars: Math.max(1, Math.min(STAR_MAX, Math.floor(stars))),
+      clearedAtMs,
+    };
+    out[key] = record;
+    if (
+      elapsedRaw !== record.elapsedMs ||
+      stars !== record.stars ||
+      timeRaw !== record.clearedAtMs
+    ) changed = true;
+  }
+  return { records: out, changed };
+}
+
 /** 逐字段比较（含 normalize 兜底的缺字段 / 类型错场景），⛔ 不对整个 settings 对象做序列化比较。 */
 function settingsEqual(a: BeadsSettings, b: BeadsSettings): boolean {
   return (
@@ -605,6 +672,7 @@ export function normalizeBeadsSave(
 
   const ledger = normalizeStarLedger(raw, levelKeys);
   const settleLedger = normalizeSettleBestLedger(raw, levelKeys);
+  const firstClearLedger = normalizeFirstClearLedger(raw, levelKeys);
   // 旧位置型数组与**旧数值指针**都必须在写回时物理消失（DEC-1「⛔ 双轨」/ M-19）。
   const staleKeys: string[] = [];
   if (raw[STALE_STARS_KEY] !== undefined) staleKeys.push(STALE_STARS_KEY);
@@ -640,6 +708,7 @@ export function normalizeBeadsSave(
     sprintBestStage: num(raw['sprintBestStage'], 0),
     starsByUid: ledger.stars,
     settleBestByUid: settleLedger.scores,
+    firstClearByUid: firstClearLedger.records,
     settings: normalizeSettings(rawSettings),
   };
 
@@ -655,6 +724,7 @@ export function normalizeBeadsSave(
     ledger.changed ||
     // 品质分账（v6）：同族口径 —— 孤儿 / 钳正 / 非记录形态任一即需写回一次。
     settleLedger.changed ||
+    firstClearLedger.changed ||
     staleKeys.length > 0 ||
     rawSettings === undefined ||
     !isRecord(rawSettings) ||

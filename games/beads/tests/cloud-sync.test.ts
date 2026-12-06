@@ -123,6 +123,36 @@ describe('games/beads Cloud Sync & Gateway Integration', () => {
     expect(merged.settings.bgmMuted).toBe(true);
   });
 
+  it('WXG-T-1186 merges first-clear records deterministically and idempotently', () => {
+    const keys = levelIdentityKeys(LEVELS);
+    const base = defaultBeadsSave();
+    const local = {
+      ...base,
+      firstClearByUid: {
+        [keys[0]!]: { elapsedMs: 84320, stars: 2, clearedAtMs: 200 },
+        [keys[1]!]: { elapsedMs: 50000, stars: 3, clearedAtMs: 0 },
+        [keys[2]!]: { elapsedMs: 50000, stars: 2, clearedAtMs: 300 },
+      },
+    };
+    const remote = {
+      ...base,
+      firstClearByUid: {
+        [keys[0]!]: { elapsedMs: 45000, stars: 3, clearedAtMs: 100 },
+        [keys[1]!]: { elapsedMs: 60000, stars: 1, clearedAtMs: 400 },
+        [keys[2]!]: { elapsedMs: 50000, stars: 3, clearedAtMs: 300 },
+        [keys[3]!]: { elapsedMs: 70000, stars: 1, clearedAtMs: 500 },
+      },
+    };
+    const ab = mergeBeadsSave(local, remote, keys);
+    const ba = mergeBeadsSave(remote, local, keys);
+    expect(ab.firstClearByUid).toEqual(ba.firstClearByUid);
+    expect(ab.firstClearByUid[keys[0]!]).toEqual(remote.firstClearByUid[keys[0]!]);
+    expect(ab.firstClearByUid[keys[1]!]).toEqual(remote.firstClearByUid[keys[1]!]);
+    expect(ab.firstClearByUid[keys[2]!]).toEqual(remote.firstClearByUid[keys[2]!]);
+    expect(ab.firstClearByUid[keys[3]!]).toEqual(remote.firstClearByUid[keys[3]!]);
+    expect(mergeBeadsSave(ab, remote, keys).firstClearByUid).toEqual(ab.firstClearByUid);
+  });
+
   it('mergeBeadsMeta unions skins/styles, ORs free powerups, and takes max on same-day counters', () => {
     const local = {
       ...defaultBeadsMeta(),

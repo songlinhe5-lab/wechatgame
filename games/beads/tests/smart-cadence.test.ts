@@ -490,8 +490,8 @@ describe('WXG-T-1151 · spec §6-8：静态默认帧零漂移 + 旧档回落', (
     expect(game.snapshot.hintCol).toBe(-1);
   });
 
-  it('旧档缺 smartAutoSelect 字段 ⇒ 回落 true；SAVE_VERSION 恒 6', () => {
-    expect(SAVE_VERSION).toBe(6);
+  it('旧档缺 smartAutoSelect 字段 ⇒ 回落 true；SAVE_VERSION 恒 7', () => {
+    expect(SAVE_VERSION, 'WXG-T-1186 首通纪念账 bump').toBe(7);
     const legacy = {
       version: SAVE_VERSION,
       starsByLevel: {},

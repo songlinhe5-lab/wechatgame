@@ -85,6 +85,8 @@ export interface BeadsEvents extends Record<string, unknown> {
 }
 
 export interface BeadsGameOptions {
+    /** [WXG-T-1186] 可注入墙钟（首通纪念时间戳）；缺省 Date.now。 */
+    readonly clock?: () => number;
     /**
      * **回放影子沙箱**（EP15-S3 / ADR-0038 DEC-2，缺省 false）：开启后
      * 存档 / 钱包 / 体力 / 发豆 / 崩溃快照不产生外部副作用，道具走「已授权」通道

@@ -39,6 +39,8 @@ export function label(id: MetaAction, data: MetaViewData): string {
         // `[WXG-T-993]` EP15 机器人演示入口（主菜单 CTA 左侧纸钮）。
         case 'bot-demo':
             return COPY_TOKENS.btn_bot_demo_label;
+        case 'open-gallery':
+            return COPY_TOKENS.btn_gallery_label;
         case 'open-signin':
             return COPY_TOKENS.btn_signin_label;
         case 'open-settings':

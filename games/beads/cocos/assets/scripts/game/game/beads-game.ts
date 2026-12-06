@@ -128,6 +128,7 @@ import {
   preserveCorruptBackup,
   toBeadsSavePatch,
   type BeadsSave,
+  type FirstClearRecord,
 } from './save-schema';
 import type { BeadsPalette } from '../view/palette'; // WXG-T-420 T9：只取类型作字段面，渲染绑定已上移
 import { dbgChipAt, perfPanelHit } from '../config/perf-panel'; // `[WXG-T-1116/1119]` 面板与 chip 命中（与绘制同源；T9 门 ⇒ 不经 view）
@@ -321,6 +322,10 @@ export class BeadsGame {
    * 键 = 关卡稳定身份 token（同一根 `_levelKeys` 轴）；稀疏 ⇒ 无条目 = 未通关。
    */
   private _settleBestByUid: Record<string, number> = {};
+  /** [WXG-T-1186] 首通纪念账镜像；仅首通写一次，BOOT / 云合并时整体装载。 */
+  private _firstClearByUid: Record<string, FirstClearRecord> = {};
+  /** [WXG-T-1186] 墙钟注入；默认 Date.now。 */
+  private readonly _clock: () => number;
   /**
    * 关表的**稳定身份轴**只读镜像（ADR-0034 **DEC-3**）：第 i 项 = 第 i 关的存档记账 token，
    * 与 `_levels` 同生命周期。星账的 uid↔index 换算只发生在**既有两个边界点**
@@ -653,6 +658,7 @@ export class BeadsGame {
   private readonly _smartBounds = { minRow: 0, maxRow: 0, minCol: 0, maxCol: 0 };
 
   constructor(options: BeadsGameOptions = {}) {
+    this._clock = options.clock ?? (() => Date.now());
     this.tuning = options.tuning ?? DEFAULT_TUNING;
     // EP12-S8：默认肤 tokens 直引 DEFAULT_PALETTE ⇒ 不传 options.palette 时渲染逐字节不变。
     this.palette = options.palette ?? DEFAULT_SKIN.tokens;
@@ -1020,6 +1026,21 @@ export class BeadsGame {
     return this._starsByLevel;
   }
 
+  /** [WXG-T-1186] 首通纪念账只读引用（零分配）。 */
+  get firstClearByUid(): Readonly<Record<string, FirstClearRecord>> {
+    return this._firstClearByUid;
+  }
+
+  firstClearForLevel(index: number): FirstClearRecord | undefined {
+    const key = this._levelKeys[index];
+    return key === undefined || key === '' ? undefined : this._firstClearByUid[key];
+  }
+
+  settleBestForLevel(index: number): number {
+    const key = this._levelKeys[index];
+    return key === undefined || key === '' ? 0 : this._settleBestByUid[key] ?? 0;
+  }
+
   get stageIndex(): number {
     return this._stageIndex;
   }
@@ -1085,6 +1106,7 @@ export class BeadsGame {
     this._sprintBestStage = normalized.save.sprintBestStage;
     this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
     this._settleBestByUid = normalized.save.settleBestByUid;
+    this._firstClearByUid = normalized.save.firstClearByUid;
     this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
     this._maxUnlockedIndex = normalized.maxUnlockedIndex;
     this._lastPlayedIndex = normalized.lastPlayedIndex;
@@ -1278,6 +1300,7 @@ export class BeadsGame {
     this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
     // v6 品质分最佳账：归一产物本身就是新对象（稀疏），直接作内存镜像（同星账边界）。
     this._settleBestByUid = normalized.save.settleBestByUid;
+    this._firstClearByUid = normalized.save.firstClearByUid;
     this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
     // 两根进度指针的身份 → 下标镜像（S-2b：这是**唯一**换算处，DEC-3）。
     this._maxUnlockedIndex = normalized.maxUnlockedIndex;
@@ -2713,6 +2736,18 @@ export class BeadsGame {
           // 每关历史最佳（max 在过关记分处取，⛔ 在存档层；同星账 §8-2 判例）。
           // 无身份槽（`''` = dev 导入草案）不入账，⛔ 不发明 token。
           const settleKey = game._levelKeys[li] ?? '';
+          if (
+            settleKey !== '' &&
+            prevStars === 0 &&
+            !game._replaySandbox &&
+            game._firstClearByUid[settleKey] === undefined
+          ) {
+            game._firstClearByUid[settleKey] = {
+              elapsedMs: Math.max(0, Math.round(game.elapsedPlayingMs)),
+              stars,
+              clearedAtMs: Math.max(0, Math.floor(game._clock())),
+            };
+          }
           if (settleKey !== '') {
             const prevBest = game._settleBestByUid[settleKey] ?? 0;
             if (game._lastSettleScore > prevBest) {
@@ -3899,6 +3934,8 @@ export class BeadsGame {
       starsByUid: collapseStars(this._starsByLevel, this._levelKeys),
       // v6 品质分最佳账：稀疏镜像的浅拷贝（⛔ 直接把可变态交给存档层 ⇒ 避免别名）。
       settleBestByUid: { ...this._settleBestByUid },
+      // v7 首通账同次 patch / save 落盘（复刷不覆写；⛔ 不增加写盘次数）。
+      firstClearByUid: { ...this._firstClearByUid },
       ...(completeOnboarding ? { onboarded: true } : {}),
     });
     if (completeOnboarding) this._onboardDone = true;

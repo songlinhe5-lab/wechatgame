@@ -29,11 +29,11 @@ import type { UiRoute } from './ui-root';
 export type ShellScreen = 'play' | 'menu' | 'replay';
 
 /** 菜单侧覆盖层（与 `MetaOverlay` 的呈现侧取值一一对应）。 */
-export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty';
+export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty' | 'gallery' | 'gallery-card';
 
 /** `[WXG-T-470/471/472]` 批 1：菜单侧覆盖层合法路由名（含 levels 页 + 弹窗；`[WXG-T-501]` 图鉴 / 本地榜下线）。 */
 const MENU_OVERLAY_NAMES: ReadonlySet<MetaOverlay> = new Set<MetaOverlay>([
-    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty',
+    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty', 'gallery', 'gallery-card',
 ]);
 
 /**
@@ -119,6 +119,8 @@ export class PhaseRouteBinder {
         this._modals = {
             // `[WXG-T-503]` 选关 = 弹窗（格 120；底页菜单照常画 ⇒ 遮罩可透）。
             levels: { name: 'levels', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'levels') },
+            gallery: { name: 'gallery', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'gallery') },
+            'gallery-card': { name: 'gallery-card', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'gallery-card') },
             signin: { name: 'signin', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'signin') },
             // `[WXG-T-935]` 设置页沿用自家 0.3 遮罩档（只换底板，不换遮罩档）。
             settings: { name: 'settings', kind: 'modal', scrimAlpha: UI_SCRIM.settingsAlpha, draw: (b) => drawers.modal(b, 'settings') },

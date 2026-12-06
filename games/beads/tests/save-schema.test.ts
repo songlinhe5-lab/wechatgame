@@ -34,6 +34,7 @@ import {
   flattenStars,
   migrateV4ToV5,
   migrateV5ToV6,
+  migrateV6ToV7,
   normalizeBeadsSave,
   normalizeSettings,
   preserveCorruptBackup,
@@ -86,6 +87,7 @@ const validSave = () => ({
   starsByUid: starsLedger(STAR_HEAD),
   // v6：品质分最佳账（稀疏）——前两关有记录，其余无条目。
   settleBestByUid: { [KEYS[0]]: 3120, [KEYS[1]]: 2400 },
+  firstClearByUid: { [KEYS[0]]: { elapsedMs: 84320, stars: 2, clearedAtMs: 1796524800000 } },
   settings: { bgmMuted: true, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true, debugInfo: false, debugGuides: false, ghostSymbol: false, smartAutoSelect: true, beadStyle: 'facet-4', beadSize: 'full', skinId: 'warm-paper' },
 });
 
@@ -120,6 +122,7 @@ describe('beads save schema', () => {
       starsByUid: {},
       // v6：品质分最佳账出厂为空（稀疏，⛔ 稠密补 0）。
       settleBestByUid: {},
+      firstClearByUid: {},
       settings: { bgmMuted: false, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true, debugInfo: false, ...SETTINGS_DEFAULTS },
     });
   });
@@ -313,7 +316,7 @@ describe('beads save schema', () => {
   // **S-7 改严**（ADR-0034 §6 S-7）：每级迁移各返回 `n+1` ⇒ v1 档必须逐级走完
   // 1→2→3→4→5→6。`migrationsApplied` 只记**落点**（框架 `SaveManager.load` 的既有语义，
   // ⛔ 本批不改 core）⇒ 恰为 `[2,3,4,5,6]`：5 次跃迁、6 个版本台阶（含起点 1）。
-  it('migrates a v1 document through the full 1→2→3→4→5→6 chain', () => {
+  it('migrates a v1 document through the full 1→2→3→4→5→6→7 chain', () => {
     const store = storage();
     const v1 = {
       version: 1,
@@ -337,7 +340,7 @@ describe('beads save schema', () => {
     });
     const loaded = manager.load();
     expect(loaded.wasReset).toBe(false);
-    expect(loaded.migrationsApplied, '逐级落点必须一个不缺').toEqual([2, 3, 4, 5, 6]);
+    expect(loaded.migrationsApplied, '逐级落点必须一个不缺').toEqual([2, 3, 4, 5, 6, 7]);
 
     const normalized = norm(loaded.data);
     // 进度、原开关一字未动；新开关逐字段降级 false。
@@ -579,6 +582,40 @@ describe('v6 品质分最佳账 settleBestByUid', () => {
   });
 });
 
+describe('WXG-T-1186 v7 首通纪念账', () => {
+  it('v6 → v7 只升版本、零数据丢失，老档不伪造首通', () => {
+    const v6 = jsonRoundTrip({ ...validSave(), version: 6, firstClearByUid: undefined });
+    const migrated = migrateV6ToV7(v6);
+    expect(migrated['version']).toBe(7);
+    expect(migrated['starsByUid']).toEqual(validSave().starsByUid);
+    expect(migrated['settleBestByUid']).toEqual(validSave().settleBestByUid);
+    expect(migrated['firstClearByUid']).toBeUndefined();
+    const normalized = norm(migrated);
+    expect(normalized.save.firstClearByUid).toEqual({});
+    expect(normalized.save.starsByUid).toEqual(validSave().starsByUid);
+    expect(normalized.changed).toBe(true);
+  });
+
+  it('孤儿、坏星级、非对象逐条降级；其余记录与整档无损且幂等', () => {
+    const result = norm({
+      ...validSave(),
+      firstClearByUid: {
+        [KEYS[0]]: { elapsedMs: -5, stars: 9.8, clearedAtMs: 10.9 },
+        [KEYS[1]]: { elapsedMs: Number.NaN, stars: 0, clearedAtMs: -1 },
+        [KEYS[2]]: null,
+        L00777: { elapsedMs: 1, stars: 2, clearedAtMs: 3 },
+      },
+    });
+    expect(result.save.firstClearByUid).toEqual({
+      [KEYS[0]]: { elapsedMs: 0, stars: 3, clearedAtMs: 10 },
+    });
+    expect(result.save.runs).toBe(3);
+    expect(result.save.starsByUid).toEqual(validSave().starsByUid);
+    expect(result.changed).toBe(true);
+    expect(norm(result.save).changed).toBe(false);
+  });
+});
+
 /**
  * §8-18 章维变更（v1.3-R 整条改写）：星账按**关身份**扁平记账 ⇒ 章归属每次构建由章清单重生，
  * 故「改章名 / 删一章 / 拆章重分」三臂只改**章表**、不动存档，关级记录连一次作废都不许发生。
@@ -759,14 +796,14 @@ describe('TC-SAVE-13 · §8-13 「无换肤迁移代码」静态哨 (a)(b)(c) + 
       'migrateV3ToV4',
       'migrateV4ToV5',
       'migrateV5ToV6',
+      'migrateV6ToV7',
     ]);
     const srcFiles = tsFiles(resolve(REPO, 'games/beads/src'));
     expect(srcFiles.length).toBeGreaterThan(20);
     const hits = srcFiles.flatMap((f) => scanSkinMigration(readFileSync(f, 'utf8'), f.replace(`${REPO}/`, '')));
     expect(hits).toEqual([]);
-    // (b) 的钉值形式：SAVE_VERSION = 6（ADR-0035 §3.2.1 ① 品质分账 bump；
-    // ADR-0034 DEC-4 的 4→5 是上一次换制。任何再 bump 都须先过本钉值差分）。
-    expect(SAVE_VERSION).toBe(6);
+    // (b) 的钉值形式：WXG-T-1186 首通纪念账 6→7；任何再 bump 都须先过本钉值差分。
+    expect(SAVE_VERSION).toBe(7);
   });
 
   it('K-060 阳性对照：注入假想换肤迁移分支 ⇒ 三条规则均能命中（⛔ 不得永真绿）', () => {

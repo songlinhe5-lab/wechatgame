@@ -24,6 +24,7 @@ import {
   SAVE_KEY,
   normalizeBeadsSave,
   type BeadsSave,
+  type FirstClearRecord,
 } from './save-schema';
 
 function parseDateKeyMs(key: string): number {
@@ -69,6 +70,21 @@ function unionStringLists(a: readonly string[], b: readonly string[]): string[] 
   return Array.from(set);
 }
 
+/** [WXG-T-1186] 首通账确定性择优：早时间戳 → 短耗时 → 高星；单边记录直接保留。 */
+function earlierFirstClear(
+  a: FirstClearRecord | undefined,
+  b: FirstClearRecord | undefined,
+): FirstClearRecord | undefined {
+  if (!a) return b;
+  if (!b) return a;
+  if (a.clearedAtMs > 0 && b.clearedAtMs > 0 && a.clearedAtMs !== b.clearedAtMs) {
+    return a.clearedAtMs < b.clearedAtMs ? a : b;
+  }
+  if ((a.clearedAtMs > 0) !== (b.clearedAtMs > 0)) return a.clearedAtMs > 0 ? a : b;
+  if (a.elapsedMs !== b.elapsedMs) return a.elapsedMs < b.elapsedMs ? a : b;
+  return a.stars >= b.stars ? a : b;
+}
+
 /**
  * Deterministic CRDT-style merge for {@link BeadsSave}.
  * Progression fields (`runs`, `starsByUid`, `settleBestByUid`, `sprintBest*`,
@@ -103,6 +119,17 @@ export function mergeBeadsSave(
     if (best > 0) settleBestByUid[uid] = best;
   }
 
+  const firstClearKeys = unionStringLists(
+    Object.keys(local.firstClearByUid),
+    Object.keys(remote.firstClearByUid),
+  );
+  const firstClearByUid: Record<string, FirstClearRecord> = {};
+  for (let i = 0; i < firstClearKeys.length; i += 1) {
+    const uid = firstClearKeys[i]!;
+    const record = earlierFirstClear(local.firstClearByUid[uid], remote.firstClearByUid[uid]);
+    if (record) firstClearByUid[uid] = record;
+  }
+
   const localMaxIdx = local.maxUnlockedKey ? levelKeys.indexOf(local.maxUnlockedKey) : -1;
   const remoteMaxIdx = remote.maxUnlockedKey ? levelKeys.indexOf(remote.maxUnlockedKey) : -1;
   const maxUnlockedKey =
@@ -117,7 +144,7 @@ export function mergeBeadsSave(
     : local.lastPlayedKey || remote.lastPlayedKey;
 
   const candidate: BeadsSave = {
-    version: 6,
+    version: 7,
     runs: Math.max(local.runs, remote.runs),
     onboarded: local.onboarded || remote.onboarded,
     maxUnlockedKey,
@@ -126,6 +153,7 @@ export function mergeBeadsSave(
     sprintBestStage: Math.max(local.sprintBestStage, remote.sprintBestStage),
     starsByUid,
     settleBestByUid,
+    firstClearByUid,
     settings: remoteFresher ? { ...remote.settings } : { ...local.settings },
   };
 

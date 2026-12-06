@@ -48,6 +48,7 @@ import {
 } from './meta-layout.js';
 import { drawMenuAnchored, drawMenuBackdrop } from './meta-menu.js';
 import { drawLevelsPage } from './meta-levels-page.js';
+import { drawGalleryCardPage, drawGalleryPage } from './gallery-view.js';
 // `[WXG-T-601]` 关卡详情弹窗内容带（Figma「关卡详情弹窗 v25b」程序化还原）。
 import { drawLevelDetailPage } from './meta-level-detail-page.js';
 // `[WXG-T-935]` 设置弹窗：复用关卡详情木牌 + 两列滚动列表。
@@ -115,6 +116,8 @@ const SETTINGS_PAGE: PageDraw = (builder, data, palette, layout) => {
 const META_PAGES: Record<MetaOverlay, PageDraw> = {
     none: MENU_PAGE,
     levels: LEVELS_PAGE,
+    gallery: (builder, data, palette, layout) => drawGalleryPage(builder, data, palette, layout),
+    'gallery-card': (builder, data, palette, layout) => drawGalleryCardPage(builder, data, palette, layout),
     // 2026-11-30 Figma 定稿：签到 = 短背景框木牌（非纸面板 chrome）；标题 / 副标题 / 7 格 / 提示 / 领取｜返回 单源在 `signin-content.ts`。
     signin: (builder, data, palette, layout) => {
         drawSigninPage(builder, signinPlate(), layout.signinCells, layout.buttons, data, palette);
@@ -146,6 +149,8 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     none: 'none',
     // `[WXG-T-503]` 选关改回**弹窗**（叠主菜单）⇒ 底页 = `none`。
     levels: null,
+    gallery: null,
+    'gallery-card': null,
     signin: null,
     settings: null,
     skins: null,

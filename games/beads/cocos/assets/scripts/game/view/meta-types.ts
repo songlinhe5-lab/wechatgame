@@ -23,7 +23,9 @@ export type MetaOverlay =
     | 'skins'
     | 'skin-confirm'
     | 'level-detail'
-    | 'stamina-empty';
+    | 'stamina-empty'
+    | 'gallery'
+    | 'gallery-card';
 
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
@@ -280,6 +282,31 @@ export interface MetaViewData {
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
     readonly skinConfirmMode?: 'buy' | 'equip';
+    /** [WXG-T-1186] 展厅只读投影（壳层维护预分配缓冲，热路径零分配）。 */
+    readonly galleryArcIndex?: number;
+    readonly galleryArcCount?: number;
+    readonly galleryArcTitle?: string;
+    readonly galleryArcCleared?: number;
+    readonly galleryArcTotal?: number;
+    readonly galleryTotalCleared?: number;
+    readonly galleryTotalLevels?: number;
+    readonly galleryTotalStars?: number;
+    readonly galleryMaxStars?: number;
+    readonly gallerySlots?: readonly number[];
+    readonly galleryLevels?: readonly (BeadsLevelRaw | undefined)[];
+    readonly galleryCardLevelIndex?: number;
+    readonly galleryCardLevel?: BeadsLevelRaw;
+    readonly galleryCardChapterTitle?: string;
+    readonly galleryCardSeq?: number;
+    readonly galleryCardTierLabel?: string;
+    readonly galleryCardColorCount?: number;
+    readonly galleryCardBeadCount?: number;
+    readonly galleryCardBestStars?: number;
+    readonly galleryCardBestSettle?: number;
+    readonly galleryCardFirstClear?: import('../game/save-schema').FirstClearRecord;
+    readonly galleryPreviewStyle?: string;
+    readonly galleryOwnedStyles?: readonly boolean[];
+    readonly galleryLockedHint?: string;
 }
 
 /**
@@ -308,6 +335,15 @@ export type MetaAction =
      * `enterReplay('bot-demo')` 进回放页；无可用演示（`buildBotDemo()` 返 null）⇒ 零事件。
      */
     | 'bot-demo'
+    | 'open-gallery'
+    | 'gallery-prev-arc'
+    | 'gallery-next-arc'
+    | 'gallery-pick'
+    | 'close-gallery'
+    | 'dismiss-gallery'
+    | 'gallery-select-style'
+    | 'close-gallery-card'
+    | 'dismiss-gallery-card'
     | 'open-signin'
     | 'open-settings'
     | 'open-levels'

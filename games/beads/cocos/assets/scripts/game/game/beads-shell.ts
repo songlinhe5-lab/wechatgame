@@ -53,6 +53,7 @@ import {
     REPLAY_SEEK_HINT_MS,
     REPLAY_FX_SHIFT,
     BEAD_STYLE_PRICES_COINS,
+    beadStyleLabel,
     menuAnchors,
     powerupBuyPrice,
     setLiveDesignHeight,
@@ -404,7 +405,37 @@ export class BeadsShell implements Game {
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
         skinConfirmIndex: -1,
         skinConfirmMode: undefined as 'buy' | 'equip' | undefined,
+        galleryArcIndex: 0,
+        galleryArcCount: 0,
+        galleryArcTitle: undefined as string | undefined,
+        galleryArcCleared: 0,
+        galleryArcTotal: 0,
+        galleryTotalCleared: 0,
+        galleryTotalLevels: 0,
+        galleryTotalStars: 0,
+        galleryMaxStars: 0,
+        gallerySlots: [] as readonly number[],
+        galleryLevels: [] as readonly (BeadsLevelRaw | undefined)[],
+        galleryCardLevelIndex: -1,
+        galleryCardLevel: undefined as BeadsLevelRaw | undefined,
+        galleryCardChapterTitle: undefined as string | undefined,
+        galleryCardSeq: 0,
+        galleryCardTierLabel: undefined as string | undefined,
+        galleryCardColorCount: 0,
+        galleryCardBeadCount: 0,
+        galleryCardBestStars: 0,
+        galleryCardBestSettle: 0,
+        galleryCardFirstClear: undefined as MetaViewData['galleryCardFirstClear'],
+        galleryPreviewStyle: FACET4_STYLE_ID,
+        galleryOwnedStyles: [] as readonly boolean[],
+        galleryLockedHint: '',
     };
+    /** [WXG-T-1186] 展厅本地展示态与预分配缓冲（绝不写回游戏设置）。 */
+    private _galleryArc = 0;
+    private _galleryPreviewStyle = FACET4_STYLE_ID;
+    private readonly _gallerySlots = new Array<number>(9).fill(-1);
+    private readonly _galleryLevels = new Array<BeadsLevelRaw | undefined>(9).fill(undefined);
+    private readonly _galleryOwnedStyles = new Array<boolean>(4).fill(false);
     /** UI-40：走马灯页位 / 位移 / 吸附 / 玻璃手势全在 Presenter（本壳零走马灯字段）。 */
     private readonly _menu = new MainMenuPresenter();
     /** 进度件当前口径所属大关页（`-1` = 尚未算过）；只在页位变号时重算（WXG-T-346）。 */
@@ -461,6 +492,7 @@ export class BeadsShell implements Game {
             // 与 play 各持一份；收编单源后默认肤 tokens = DEFAULT_PALETTE，缺省行为不变）。
             ...(options.palette !== undefined ? { palette: options.palette } : {}),
             ...(options.play ?? {}),
+            clock: this._clock,
             // EP15-S3：公开命令成功后入录（录制器自驱相位起止，见 `_replay.tick`）。
             onCommandApplied: (type, args, elapsedMs) => this._replay.record(elapsedMs, type, args),
             // EP15-S4：结算面板「回放」钮 —— 显隐与点击都归壳（游戏侧零录像真源）。
@@ -1200,6 +1232,26 @@ export class BeadsShell implements Game {
             // 无可用演示 / 非法录像 ⇒ `_enterReplay` 返 false ⇒ **零事件**（留菜单、不发 `meta:*`）。
             case 'bot-demo':
                 return this._enterReplay('bot-demo');
+            case 'open-gallery':
+                this._openGallery();
+                return true;
+            case 'gallery-prev-arc':
+            case 'gallery-next-arc':
+                this._stepGalleryArc(action === 'gallery-prev-arc' ? -1 : 1);
+                return true;
+            case 'gallery-pick':
+                return this._openGalleryCard(btn.slot ?? -1);
+            case 'close-gallery':
+            case 'dismiss-gallery':
+                this._closeGallery();
+                return true;
+            case 'gallery-select-style':
+                this._selectGalleryStyle(btn.slot ?? -1);
+                return true;
+            case 'close-gallery-card':
+            case 'dismiss-gallery-card':
+                this._closeGalleryCard();
+                return true;
             case 'open-levels':
                 // menu-architecture §1.3 第五轮：主菜单走马灯卡 = 菜单唯一选关入口（点卡 → 开 `levels` overlay）。
                 // EP13-S4 · R13：末页空橱窗无大关实体 ⇒ 零事件；`[WXG-T-919]` 锁态章 ⇒ 零事件（见 `_openLevelsFromMenu`）。
@@ -1371,6 +1423,124 @@ export class BeadsShell implements Game {
                 this.play.applySettingsAction(action as PausePanelAction);
                 return true;
         }
+    }
+
+    /** [WXG-T-1186] 打开展厅：落当前走马灯大关与当前全局材质（仅局部预览）。 */
+    private _openGallery(): void {
+        this._galleryArc = Math.max(0, Math.min(ARCS.length - 1, this._menu.offset));
+        this._galleryPreviewStyle = this.play.beadStyle;
+        this._syncGalleryOwnership();
+        this._viewData.galleryLockedHint = '';
+        this._refreshGallery();
+        this._phase.openModal('gallery');
+        this._emitOverlay(true);
+    }
+
+    private _syncGalleryOwnership(): void {
+        const ids = skinHallStyleIds();
+        for (let i = 0; i < this._galleryOwnedStyles.length; i += 1) {
+            const id = ids[i];
+            this._galleryOwnedStyles[i] = id !== undefined && (!this.meta || this.meta.ownsBeadStyle(id));
+        }
+        this._viewData.galleryOwnedStyles = this._galleryOwnedStyles;
+        this._viewData.galleryPreviewStyle = this._galleryPreviewStyle;
+    }
+
+    private _stepGalleryArc(delta: number): void {
+        const next = Math.max(0, Math.min(ARCS.length - 1, this._galleryArc + delta));
+        if (next === this._galleryArc) return;
+        this._galleryArc = next;
+        this._refreshGallery();
+    }
+
+    /** 只在打开 / 翻章时重建预分配槽位；普通绘制帧零分配。 */
+    private _refreshGallery(): void {
+        const arc = ARCS[this._galleryArc];
+        const stars = this.play.starsByLevelRaw;
+        let cleared = 0;
+        let total = 0;
+        let totalCleared = 0;
+        let totalStars = 0;
+        for (let i = 0; i < stars.length; i += 1) {
+            const s = stars[i] ?? 0;
+            totalCleared += s > 0 ? 1 : 0;
+            totalStars += s;
+        }
+        for (let slot = 0; slot < this._gallerySlots.length; slot += 1) {
+            const ref = arc?.levelRefs[slot];
+            const index = ref ? ref[0] - 1 : -1;
+            this._gallerySlots[slot] = index;
+            this._galleryLevels[slot] = index >= 0 ? this._wallBaseLevels[index] : undefined;
+            if (ref) {
+                total += 1;
+                if ((stars[index] ?? 0) > 0) cleared += 1;
+            }
+        }
+        const v = this._viewData;
+        v.galleryArcIndex = this._galleryArc;
+        v.galleryArcCount = ARCS.length;
+        v.galleryArcTitle = arc?.title;
+        v.galleryArcCleared = cleared;
+        v.galleryArcTotal = total;
+        v.galleryTotalCleared = totalCleared;
+        v.galleryTotalLevels = stars.length;
+        v.galleryTotalStars = totalStars;
+        v.galleryMaxStars = stars.length * STAR_MAX;
+        v.gallerySlots = this._gallerySlots;
+        v.galleryLevels = this._galleryLevels;
+    }
+
+    private _openGalleryCard(slot: number): boolean {
+        const index = this._gallerySlots[slot];
+        if (index === undefined || index < 0 || (this.play.starsByLevelRaw[index] ?? 0) <= 0) return false;
+        const level = this._wallBaseLevels[index];
+        if (!level) return false;
+        const diff = difficultyOf(level);
+        const arc = ARCS[this._galleryArc];
+        const v = this._viewData;
+        v.galleryCardLevelIndex = index;
+        v.galleryCardLevel = level;
+        v.galleryCardChapterTitle = arc?.title;
+        v.galleryCardSeq = slot + 1;
+        v.galleryCardTierLabel = diff.label;
+        v.galleryCardColorCount = diff.c;
+        v.galleryCardBeadCount = diff.n;
+        v.galleryCardBestStars = this.play.starsByLevelRaw[index] ?? 0;
+        v.galleryCardBestSettle = this.play.settleBestForLevel(index);
+        v.galleryCardFirstClear = this.play.firstClearForLevel(index);
+        v.galleryPreviewStyle = this._galleryPreviewStyle;
+        v.galleryLockedHint = '';
+        this._phase.openModal('gallery-card');
+        this._emitOverlay(true);
+        return true;
+    }
+
+    private _selectGalleryStyle(slot: number): void {
+        const styleId = skinHallStyleIds()[slot];
+        if (!styleId) return;
+        const v = this._viewData;
+        const has = v.galleryOwnedStyles[slot] === true;
+        if (!has) {
+            v.galleryLockedHint = `「${beadStyleLabel(styleId)}」需在装扮馆解锁`;
+            return;
+        }
+        this._galleryPreviewStyle = styleId;
+        v.galleryPreviewStyle = styleId;
+        v.galleryLockedHint = '';
+    }
+
+    private _closeGalleryCard(): void {
+        this._viewData.galleryCardLevelIndex = -1;
+        this._viewData.galleryCardLevel = undefined;
+        this._viewData.galleryCardFirstClear = undefined;
+        this._viewData.galleryLockedHint = '';
+        this._phase.close();
+        this._emitOverlay(false);
+    }
+
+    private _closeGallery(): void {
+        this._phase.close();
+        this._emitOverlay(false);
     }
 
     /** `[WXG-T-601]` 清关卡详情态（back / start-detail 后调用；`-1` = 未开）。 */

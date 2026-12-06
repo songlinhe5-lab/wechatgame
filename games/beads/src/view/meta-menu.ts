@@ -715,6 +715,11 @@ export function drawMenuAnchored(
     drawButton(builder, palette, g.demoBox.x, g.demoBox.y + pressDy(data, demoPressed),
         g.demoBox.w, g.demoBox.h, 'paper', UI_CONTAINER.radiusCard,
         label('bot-demo', data), UI_FONT.label, demoPressed);
+    // `[WXG-T-1186]` 展厅纸钮与左侧「看演示」镜像，零新切图。
+    const galleryPressed = isPressed(data, 'open-gallery');
+    drawButton(builder, palette, g.galleryBox.x, g.galleryBox.y + pressDy(data, galleryPressed),
+        g.galleryBox.w, g.galleryBox.h, 'paper', UI_CONTAINER.radiusCard,
+        label('open-gallery', data), UI_FONT.label, galleryPressed);
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，

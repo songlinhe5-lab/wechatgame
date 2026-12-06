@@ -699,7 +699,7 @@ describe('TC-SAVE-11 · S8 §8-11：两字段入档 · 即写 · 只存末值 ·
         expect(tuning).toContain(`export const SAVE_VERSION = ${SAVE_VERSION};`);
         // WXG-T-344：本钉值**不因换肤而变**，其 4→5 是 ADR-0034 DEC-4（星账换制）的差分，
         // 与 §8-12「version 无需为新增可选字段 bump」口径不矛盾（本例验的是后者）。
-        expect(SAVE_VERSION).toBe(6);
+        expect(SAVE_VERSION, 'WXG-T-1186 首通纪念账 bump').toBe(7);
     });
 });
 
@@ -1235,7 +1235,8 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         const defaultAlphaPages = (binder.match(/(\w+): \{ name: '[\w-]+', kind: 'modal', scrimAlpha: UI_SCRIM\.alpha/g) ?? [])
             .map((site) => site.slice(0, site.indexOf(':')))
             .sort();
-        expect(defaultAlphaPages).toEqual(['levels', 'signin', 'skins']);
+        // `[WXG-T-1186]` 展厅入口弹窗同样取默认 0.5 遮罩档 ⇒ 补入穷尽集（不含 settings 的 0.3 档）。
+        expect(defaultAlphaPages).toEqual(['gallery', 'levels', 'signin', 'skins']);
         // `[WXG-T-1170]` 暂停位图腿 ⇒ 面板 scrim α 判据在路由声明穷尽：`bitmapPhaseRoute`
         //（UI_SCRIM.alpha 常档）三面板 = pause / clear / fail。
         expect(binder).toContain("pause: bitmapPhaseRoute('pause')");

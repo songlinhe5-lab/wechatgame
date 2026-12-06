@@ -174,7 +174,7 @@ describe('Q8 丙档（§2.6.4.1 v1.3-R4）· 失配 ⇒ 另一根指针；⛔ �
     expect(first.maxUnlockedIndex).toBe(0);
     expect(first.lastPlayedIndex).toBe(0);
     expect(first.save.version).toBe(SAVE_VERSION);
-    expect(SAVE_VERSION, 'ADR-0035 §3.2.1 ①：品质分账 v6').toBe(6);
+    expect(SAVE_VERSION, 'WXG-T-1186：首通纪念账 v7').toBe(7);
 
     const stored = writeBack(first);
     expect(stored['version']).toBe(SAVE_VERSION);
