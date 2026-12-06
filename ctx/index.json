@@ -128708,17 +128708,17 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 4399,
-      "lines": 68,
-      "sha256": "0ffdca7b799d55a75fd2bd446520b4512d5d36ee5da365139e3aa0fe1578acb8",
+      "tokens": 4622,
+      "lines": 70,
+      "sha256": "09da857a5d3b0816bd9096399e5b48c007dcd3390222700845ddd84672184ce7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist · beads-lv03-tier-badge-calm-timer（WXG-T-1179）",
           "level": 1,
           "startLine": 1,
-          "endLine": 69,
-          "tokens": 4382,
+          "endLine": 71,
+          "tokens": 4606,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128778,7 +128778,7 @@
           "level": 2,
           "startLine": 34,
           "endLine": 41,
-          "tokens": 634,
+          "tokens": 686,
           "summary": "[x] 重抓在干净 worktree 锚（K-167/K-248/K-246 口径：.worktrees/wt-1179",
           "keywords": [
             "worktree",
@@ -128790,8 +128790,8 @@
           "anchor": "§盲审记录（2026-12-05 · Qoder · wxgame-handoff-review · range `0c874256..44c79386`）",
           "level": 2,
           "startLine": 42,
-          "endLine": 62,
-          "tokens": 2314,
+          "endLine": 64,
+          "tokens": 2486,
           "summary": "结论：PASS（4 条 P2 非阻断登记）。门禁实测：定向 11 文件 148/148；typecheck/arch/e",
           "keywords": [
             "0c874256..44c79386",
@@ -128805,8 +128805,8 @@
         {
           "anchor": "§收尾闭环",
           "level": 2,
-          "startLine": 63,
-          "endLine": 69,
+          "startLine": 65,
+          "endLine": 71,
           "tokens": 218,
           "summary": "[x] production/TASKS.md（领号头注 + 状态行）/ TASKS-DETAIL.md（§WXG-T-",
           "keywords": [
