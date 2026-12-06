@@ -1290,7 +1290,9 @@ export class BeadsShell implements Game {
         if (!services) return;
         const placement = BEADS_INTERSTITIAL_PLACEMENTS.naturalBreak;
         const verdict = this._pacer.evaluate();
-        if (!verdict.allowed) {
+        // `=== false` 而非 `!`：Cocos 镜像 tsc 跑 `strict:false`（strictNullChecks 关），
+        // 布尔判别式在 `!x.allowed` 形态下不收窄 ⇒ `verdict.reason` 报 TS2339。
+        if (verdict.allowed === false) {
             emitIaaInterstitial(services.events, { placement, trigger, shown: false, reason: verdict.reason });
             return;
         }
