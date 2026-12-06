@@ -24,17 +24,34 @@ export class AnalyticsFeature implements GameFeature<BeadsFeatureContext> {
     };
 
     sub('level:cleared', (payload) => {
-      const p = (payload ?? {}) as { levelId?: string; stars?: number; remaining?: number };
+      const p = (payload ?? {}) as {
+        levelId?: string; stars?: number; remaining?: number;
+        elapsedMs?: number; taps?: number; actions?: number; timeTotal?: number; firstClear?: boolean;
+      };
       return {
         levelId: p.levelId ?? '',
         stars: p.stars ?? 0,
         remaining: p.remaining ?? 0,
+        // `[WXG-T-1180]` LV-04 校准样本字段透传（旧形状 payload 兜底 0/false）。
+        elapsedMs: p.elapsedMs ?? 0,
+        taps: p.taps ?? 0,
+        actions: p.actions ?? 0,
+        timeTotal: p.timeTotal ?? 0,
+        firstClear: p.firstClear ?? false,
       };
     });
 
     sub('level:failed', (payload) => {
-      const p = (payload ?? {}) as { levelId?: string };
-      return { levelId: p.levelId ?? '' };
+      const p = (payload ?? {}) as {
+        levelId?: string; elapsedMs?: number; taps?: number; actions?: number; timeTotal?: number;
+      };
+      return {
+        levelId: p.levelId ?? '',
+        elapsedMs: p.elapsedMs ?? 0,
+        taps: p.taps ?? 0,
+        actions: p.actions ?? 0,
+        timeTotal: p.timeTotal ?? 0,
+      };
     });
 
     sub('powerup:used', (payload) => {

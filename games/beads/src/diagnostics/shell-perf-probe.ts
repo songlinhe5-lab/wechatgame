@@ -418,3 +418,72 @@ export class ShellPerfProbe {
     b.textCalls = Math.round(a.textCalls / n);
   }
 }
+
+// ── [WXG-T-1180 / TODO-LV-04] t_act 样本环（`__lv04` 抄录柄宿主；仅过关/失败事件驱动，非热路径）──
+
+/** 样本环容量（诊断层常量，⛔ 不进 systems-index §3，同 `TIMER_CALM_FRAC` 判例）。 */
+export const TIMING_SAMPLE_RING_MAX = 64;
+
+/** 一条过关/失败样本（字段与 `level:cleared/failed` payload 新增键同源）。 */
+export interface TimingSampleInput {
+  readonly uid: string;
+  readonly outcome: 'cleared' | 'failed';
+  readonly elapsedMs: number;
+  readonly taps: number;
+  readonly actions: number;
+  readonly timeTotal: number;
+  readonly firstClear: boolean;
+  readonly ts: number;
+}
+
+type TimingSlot = { -readonly [K in keyof TimingSampleInput]: TimingSampleInput[K] };
+
+/**
+ * 定长 64 槽预分配样本环：满则覆盖最旧；`rows()` 按旧→新输出 JSONL
+ *（真机无日志通道时经 `__lv04.rows()` 单行抄录回 `production/qa/beads/timing-samples.jsonl`）。
+ * 分配只在 push（事件驱动）与 rows（按需抄录），帧路径零触碰。
+ */
+export class TimingSampleRing {
+  private readonly _slots: TimingSlot[] = [];
+  private _w = 0;
+  private _n = 0;
+
+  constructor() {
+    for (let i = 0; i < TIMING_SAMPLE_RING_MAX; i += 1) {
+      this._slots.push({ uid: '', outcome: 'cleared', elapsedMs: 0, taps: 0, actions: 0, timeTotal: 0, firstClear: false, ts: 0 });
+    }
+  }
+
+  push(s: TimingSampleInput): void {
+    const slot = this._slots[this._w]!;
+    slot.uid = s.uid;
+    slot.outcome = s.outcome;
+    slot.elapsedMs = s.elapsedMs;
+    slot.taps = s.taps;
+    slot.actions = s.actions;
+    slot.timeTotal = s.timeTotal;
+    slot.firstClear = s.firstClear;
+    slot.ts = s.ts;
+    this._w = (this._w + 1) % TIMING_SAMPLE_RING_MAX;
+    if (this._n < TIMING_SAMPLE_RING_MAX) this._n += 1;
+  }
+
+  count(): number {
+    return this._n;
+  }
+
+  clear(): void {
+    this._w = 0;
+    this._n = 0;
+  }
+
+  /** 旧→新 JSONL（空环 ⇒ ''）；每行可独立 `JSON.parse`。 */
+  rows(): string {
+    const start = this._n < TIMING_SAMPLE_RING_MAX ? 0 : this._w;
+    const lines: string[] = [];
+    for (let i = 0; i < this._n; i += 1) {
+      lines.push(JSON.stringify(this._slots[(start + i) % TIMING_SAMPLE_RING_MAX]!));
+    }
+    return lines.join('\n');
+  }
+}

@@ -58,8 +58,16 @@ export interface BeadsEvents extends Record<string, unknown> {
     'timer:urgent': { remaining: number };
     /** Boss 关单色全部归位奖励加时（P2 · T8）。 */
     'timer:bonus': { seconds: number; reason: 'color-clear'; colorIdx: number; remaining: number };
-    'level:cleared': { levelId: string; remaining: number; ratio: number; stars: number };
-    'level:failed': { levelId: string };
+    /**
+     * `[WXG-T-1180 / TODO-LV-04]` 只增不改既有键：后五字段 = t_act 校准样本通道
+     *（`elapsedMs` = 有效对局毫秒不含暂停/后台；`firstClear` = 写星前 `prevStars === 0`）。
+     */
+    'level:cleared': {
+        levelId: string; remaining: number; ratio: number; stars: number;
+        elapsedMs: number; taps: number; actions: number; timeTotal: number; firstClear: boolean;
+    };
+    /** `[WXG-T-1180]` 失败 = 截尾样本（无 firstClear），四字段同 cleared 口径。 */
+    'level:failed': { levelId: string; elapsedMs: number; taps: number; actions: number; timeTotal: number };
     'game:paused': Record<string, never>;
     'game:resumed': Record<string, never>;
     'combo:up': { streak: number; multiplier: number; tier: number };

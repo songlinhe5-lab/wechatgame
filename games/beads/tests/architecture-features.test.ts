@@ -132,8 +132,12 @@ describe('Phase 1 architecture & features', () => {
     for (const f of createBeadsFeatures()) registry.register(f);
     registry.initAll({ services, shrinkBakeCache });
 
+    // `[WXG-T-1180]` emit 侧保留旧形状 ⇒ 验 LV-04 新字段兜底（0/false）。
     services.events.emit('level:cleared', { levelId: '1', stars: 3, remaining: 40 });
-    expect(track).toHaveBeenCalledWith('level:cleared', { levelId: '1', stars: 3, remaining: 40 });
+    expect(track).toHaveBeenCalledWith('level:cleared', {
+      levelId: '1', stars: 3, remaining: 40,
+      elapsedMs: 0, taps: 0, actions: 0, timeTotal: 0, firstClear: false,
+    });
 
     callbacks.update?.();
     expect(onUpdateReadyEvt).toHaveBeenCalledWith(null);

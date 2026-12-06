@@ -38,7 +38,7 @@
 import type { Game, GameServices, RenderModelBuilder } from '../../framework/index';
 import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES } from '../../framework/index';
 import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index';
-import { ShellPerfProbe, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe';
+import { ShellPerfProbe, TimingSampleRing, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe';
 import {
     DIFFICULTY_TIERS,
     FACET4_STYLE_ID,
@@ -158,6 +158,16 @@ export interface Ux04Handle {
 }
 
 /**
+ * `[WXG-T-1180]` LV-04 倒计时校准样本抄录柄（`globalThis.__lv04`，仅 `debugAllowed` 挂载）：
+ * `rows()` 输出 JSONL 供真机采集规程逐行回填 `production/qa/beads/timing-samples.jsonl`。
+ */
+export interface Lv04Handle {
+    rows(): string;
+    count(): number;
+    clear(): void;
+}
+
+/**
  * `[WXG-T-601]` 关卡详情道具行角标的 8 档预分配常量表（索引 = 已用位图
  * `window*4 + random*2 + tray`，0 = 三枚全可用 1）。角标档位 = 0/1 两态 ⇒
  * 表覆盖全域、帧内零分配（L5：UI 不逐帧建集合）。
@@ -243,6 +253,8 @@ export class BeadsShell implements Game {
     private _perfProbe: ShellPerfProbe | null = null;
     /** `[WXG-T-1163]` 压测抄录控制柄（仅 `debugAllowed` 挂载；`dispose` 时若仍指向本实例则清除）。 */
     private _ux04: Ux04Handle | null = null;
+    /** `[WXG-T-1180]` LV-04 样本抄录柄（同 `__ux04` 判例：仅调试许可挂载，dispose 对称清除）。 */
+    private _lv04: Lv04Handle | null = null;
     private readonly _features = new FeatureRegistry<BeadsFeatureContext>();
     /**
      * 陈列序基准表引用：与 {@link BeadsGame} 构造式 `options.levels ?? LEVELS` **逐字同表达式**
@@ -704,6 +716,36 @@ export class BeadsShell implements Game {
             };
             this._ux04 = handle;
             (globalThis as Record<string, unknown>).__ux04 = handle;
+            // `[WXG-T-1180]` LV-04 样本环 + 抄录柄：ring 住此闭包（release 零创建零订阅）；
+            // push 仅过关/失败事件驱动，非热路径。旧形状 payload（无新字段）经兜底不崩。
+            const ring = new TimingSampleRing();
+            const pushSample = (outcome: 'cleared' | 'failed') => (payload: unknown): void => {
+                const p = (payload ?? {}) as {
+                    levelId?: string; elapsedMs?: number; taps?: number;
+                    actions?: number; timeTotal?: number; firstClear?: boolean;
+                };
+                ring.push({
+                    uid: p.levelId ?? '',
+                    outcome,
+                    elapsedMs: p.elapsedMs ?? 0,
+                    taps: p.taps ?? 0,
+                    actions: p.actions ?? 0,
+                    timeTotal: p.timeTotal ?? 0,
+                    firstClear: p.firstClear ?? false,
+                    ts: this._clock(),
+                });
+            };
+            this._eventOffs.push(
+                events.on('level:cleared', pushSample('cleared')),
+                events.on('level:failed', pushSample('failed')),
+            );
+            const lv04: Lv04Handle = {
+                rows: (): string => ring.rows(),
+                count: (): number => ring.count(),
+                clear: (): void => ring.clear(),
+            };
+            this._lv04 = lv04;
+            (globalThis as Record<string, unknown>).__lv04 = lv04;
         }
     }
 
@@ -820,6 +862,12 @@ export class BeadsShell implements Game {
             const g = globalThis as Record<string, unknown>;
             if (g.__ux04 === this._ux04) delete g.__ux04;
             this._ux04 = null;
+        }
+        // `[WXG-T-1180]` LV-04 样本柄清理（同 __ux04：仅当全局柄仍指向本实例才删）。
+        if (this._lv04) {
+            const g = globalThis as Record<string, unknown>;
+            if (g.__lv04 === this._lv04) delete g.__lv04;
+            this._lv04 = null;
         }
         for (const off of this._adOffs) off();
         for (const off of this._eventOffs) off();

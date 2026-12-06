@@ -2729,7 +2729,19 @@ export class BeadsGame {
               }
             }
           }
-          game._emit('level:cleared', { levelId, remaining, ratio, stars });
+          // `[WXG-T-1180]` t_act 样本通道：只增不改既有键；`elapsedPlayingMs` 比 `T−remaining`
+          // 更权威（不含暂停/后台）；`firstClear` 用写星前的 `prevStars`（§3.14 同口径）。
+          game._emit('level:cleared', {
+            levelId,
+            remaining,
+            ratio,
+            stars,
+            elapsedMs: game.elapsedPlayingMs,
+            taps: game.tapsThisLevel,
+            actions: game.actionsThisLevel,
+            timeTotal: level.time,
+            firstClear: prevStars === 0,
+          });
           game._persistProgress();
           game._crashIO.clear(); // D-03（提案 §3）：过关即删，避免残局覆盖下次启动
           // 结算面板开：`ux-spec §4` 要求 LEVEL_CLEAR **等按钮**（下一关 / 去冲刺）。
@@ -2750,7 +2762,14 @@ export class BeadsGame {
       .addState('game-over', {
         onEnter: (game) => {
           const levelId = game._mode === 'sprint' ? 'sprint' : levelIdOf(game._levels[game._levelIndex]!);
-          game._emit('level:failed', { levelId });
+          // `[WXG-T-1180]` 失败 = 截尾样本（校准要用）；sprint 无常规关表 ⇒ timeTotal 回 0。
+          game._emit('level:failed', {
+            levelId,
+            elapsedMs: game.elapsedPlayingMs,
+            taps: game.tapsThisLevel,
+            actions: game.actionsThisLevel,
+            timeTotal: game._levels[game._levelIndex]?.time ?? 0,
+          });
           if (game._mode === 'sprint') {
             game._recordSprintEnd(); // 先结算（NEW BEST 与写盘），再开面板（§8-11 的显示依据）
             game._sprintSettle.open();
