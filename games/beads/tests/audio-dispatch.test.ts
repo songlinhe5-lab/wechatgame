@@ -744,17 +744,19 @@ describe('A05-28 · 结束边界音 sfx_timeup（WXG-T-1185，Q3=A 全覆盖）'
   });
 
   it('真实归零边沿：playing → game-over 恰 1 次；续时后再归零 = 两局两发（限流 0，天然单次语义）', () => {
+    // 归零推进抽函数（函数边界重置 phase 收窄，判例 = A05-19 toGameOver）
+    const runToGameOver = (g: Harness) => {
+      while (g.game.phase === 'playing') tick(g, 0.5);
+      expect(g.game.phase).toBe('game-over');
+    };
     const h = makeHarness();
     clearPlayed(h);
-    while (h.game.phase === 'playing') tick(h, 0.5);
-    expect(h.game.phase).toBe('game-over');
+    runToGameOver(h);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(1);
     // 看完激励回 playing 再归零 ⇒ 第二次 level:failed ⇒ 应再发一次
     h.game.requestRevive();
     (h.services.rewardedAd as MockRewardedAdProvider).settle('complete');
-    expect(h.game.phase).toBe('playing');
-    while (h.game.phase === 'playing') tick(h, 0.5);
-    expect(h.game.phase).toBe('game-over');
+    runToGameOver(h);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_TIMEUP)).toHaveLength(2);
   });
 
