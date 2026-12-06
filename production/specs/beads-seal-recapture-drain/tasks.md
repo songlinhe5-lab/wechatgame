@@ -40,7 +40,7 @@
 
 - [x] Task 3: 双证与反证
   - [x] SubTask 3.1: 定向单测全绿（未跳过、未削弱）
-    - **验证命令**：`npx vitest run tests/bead-style-seal.test.ts tests/ui-golden.test.ts tests/bead-size-tier.test.ts tests/bead-style-pool.test.ts` ⇒ 12 + 13 + 25 + 34 全绿
+    - **验证命令**：`npx vitest run tests/bead-style-seal.test.ts tests/ui-golden.test.ts tests/bead-size-tier.test.ts tests/bead-style-pool.test.ts` ⇒ 12 + 13 + 25 + 22 全绿（盲审订正：原写 34 为纸面值，pool 实为 22 例，见 checklist §8 P2-1）
   - [x] SubTask 3.2: 复取器可再生自证
     - **命令**：`WXG211_CAPTURE=s3 WXG211_SOURCE_REV=$(git rev-parse HEAD) WXG211_SOURCE_DESC='T-1181 同源工作树' node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/bead-style-seal-recapture.ts`
     - **实测**：`frame78 total=1836 kinds={"polygon":376,"rect":936,"line":353,"circle":159,"container":1,"containerEnd":1,"text":10} frame0=1290 cases=96/45`；与 `s3` 节点规范化深比较 = `frame0` / `legacyFlow` / `facetNonHoleLayers` / `facetHoleLayer` / `frame78`(excl flow) / `fixture` **全 SAME**；`sha256(flow) === s3.frame78.sha`；脚本内置两遍 `assert.deepEqual` 通过 ⇒ 确定性
@@ -62,4 +62,4 @@
 
 ## Review Fix Queue
 
-> 仅由 `wxgame-handoff-review` 追加。当前：**空**（本包施工后尚未经独立盲审）。
+> 仅由 `wxgame-handoff-review` 追加。当前：**空**（首轮盲审 2026-12-06 CONCERNS ⇒ 收口 PASS：仅 P2-1 文档数值虚报已由盲审端小批订正，无返工项；见 checklist §8）。

@@ -17,7 +17,7 @@
 - [x] 热路径/数据驱动：夹具参数沿用既有冻结值（13×12 / 78 / `advance(0.3)`），⛔ 无新增魔法数字、无裸 hex；调试用 `console.log` 仅保留复取器原有的单行结果播报
 
 ## 3. 测试覆盖与自动化门禁
-- [x] 定向单测全绿（无跳过 / 无削弱）：`bead-style-seal` **12/12** · `ui-golden` **13/13** · `bead-size-tier` **25/25** · `bead-style-pool` **34/34**
+- [x] 定向单测全绿（无跳过 / 无削弱）：`bead-style-seal` **12/12** · `ui-golden` **13/13** · `bead-size-tier` **25/25** · `bead-style-pool` **22/22**（盲审订正：原登记 34/34 为纸面值，见 §8 P2-1）
 - [x] 复取器可再生自证：`frame78 total=1836`（container 1/1）· `frame0=1290` · `cases=96/45`
   - 与 `__fixtures__` 的 `s3` 节点**规范化（键序无关）深比较全等**：`frame0` / `legacyFlow` / `facetNonHoleLayers` / `facetHoleLayer` / `frame78`(excl `flow`) / `fixture` = SAME
   - `sha256(s3.frame78.flow.join('\n')) === s3.frame78.sha` ✓ · 工具内置两遍 `assert.deepEqual` ✓ ⇒ 确定性
@@ -60,3 +60,17 @@
 1. 【测试/测试守卫】**同一测试夹具在多份工装里各写一遍，是读数漂移的温床**——正解不是「四处同步改」，而是抽唯一真源 + 入口统一；本例一次排空策略变更（WXG-T-1149）只改了判据腿，复取器 / 差分器两处漏改 ⇒ 基准不可再生。适用边界：任何「工具与判据共用夹具」的场景（封箱 / 金样 / 快照）。
 2. 【测试守卫】**前置条件用静态门守，不用期望值守**——夹具排空后 `if (flightCount !== 0) throw`：丢了前置当场红，而非静默多 2 条命令再去查「1838 ≠ 1836」。反证（K-060）必备：去掉前置必须看到红例数与报错原文（M1 ⇒ 2 红）。
 3. 【流程台账】**并发会话共用一个工作树时，领号与提交都要重读台账**——规划期读到的「下一可用号」在施工期可能已被占（本例 1180 被占 ⇒ 整体改号 1181）；领号动作应在施工起点而非规划终点；提交一律 `git commit -- <白名单路径>`（--only 语义）以免裹挟他方 staged 内容；全量门禁瞬态红（如 `framework:sync:check`）先用 `mtime` + 单跑复核归属再定性。
+
+## 8. 盲审记录（2026-12-06 · Qoder · wxgame-handoff-review）
+
+- **范围**：`c48715f8..10dc491d`（`d1f77646` 施工 + `10dc491d` 取证回填）；Review Fix Queue 空 ⇒ 首轮盲审。
+- **结论**：**CONCERNS ⇒ 收口 PASS**（仅 P2-1 文档数值虚报，盲审端小批订正，仿 T-1179 P2-1 判例；代码与门禁零缺陷）。
+- **独立复核实测**（不信任执行端勾选，全部亲跑）：
+  - 定向 vitest = **72 passed**（12+13+25+22），0 skip；`typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` 全 OK；`pnpm run verify` = **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（含 check:links / check:tasks）。
+  - 复取器重跑 = `frame78 total=1836`（container 1/1）/ `frame0=1290` / `cases=96/45`；盲审端自写规范化深比较脚本：`frame0` / `legacyFlow`96 / `facetNonHoleLayers`45 / `facetHoleLayer`45 / `frame78`(excl flow) / `fixture` 全 SAME，`sha256(flow) === s3.frame78.sha`（febe50e7…）。
+  - 变异自证亲跑 `bash temp/t1181-mutate.sh`：M1 **2 红** / M2 **3 红** / M3 **2 红** / M4 绿，`restored: identical`；M1 另单独补验抛错原文「封箱夹具未回收飞行池（flightCount=32）…」✓。
+  - 白名单：范围内 15 件全在 §4；`ctx×3` = pre-commit 钩子强制暂存生成物（`.githooks/pre-commit` L15–16 实证）；夹具 JSON / `src/` / framework diff = 0 行；无断言削弱（`assert.equal(filled, FILLED_EXPECT)` 仅搬入 `frame78()`）、无 `it/test` 删除、无 `Math.random` / 裸 hex / 新增 console。
+  - `kb:sync --task=WXG-T-1181` 复核 = 写入：无（新增 0 / 修改 0 / 激活 0 / 归档 0）。
+- **P2-1（已订正）**：本件 §3、`tasks.md` SubTask 3.1、`TASKS-DETAIL.md` 原登记 `bead-style-pool` **34/34** 为纸面值——实测 **22/22**（该文件自 `cbcdb5d9` 起即 22 例，无动态生成 / 无 skip；疑误抄 `bead-render` 34/34）。三处已改 22 并留订正注。
+- **并发隔离（K-045）**：审阅期间 T-1180 又推 `3c8be4fc` / `5b47042b`；复核范围内 4 件 tests 在 `10dc491d` 后零改动，结论不受污染。盲审收尾提交只带白名单路径。
+- **推送取证**：`git reflog show origin/develop` @{2} = `10dc491d update by push`；`git ls-remote` 现值包含审阅范围。

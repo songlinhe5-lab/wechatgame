@@ -15249,7 +15249,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **契约要点**：夹具唯一真源 = `games/beads/tests/seal-fixture.ts`（`sealHalfBoardHarness` 内含 `advance(0.3)` + `flightCount !== 0` 即 `throw` 的静态门 / `sealEmptyHarness` / `serializeFlow` / `renderSealFlow` 统一 `buildBeadsFrame`）；96/45 参数矩阵仍留复取器私有（K-051）；⛔ 不改 `src/`、⛔ 不改封箱夹具 JSON（基准 1836 本就正确，本次只让工具追上它）。
 
-**实测摘要**：`bead-style-seal` 12/12 · `ui-golden` 13/13 · `bead-size-tier` 25/25 · `bead-style-pool` 34/34 · `npx tsc --noEmit` exit 0；复取器重跑 `frame78 total=1836`（container 1/1）`frame0=1290`，与夹具 `s3` 节点**规范化深比较全等**（`frame78{total,kinds,sha,filled,fillableTotal}` / `frame0` / `legacyFlow` 96 / `facetNonHoleLayers` 45 / `facetHoleLayer` 45 / `fixture`），`sha256(flow) === s3.frame78.sha`，两遍确定性自证通过；变异自证 3 红 1 绿（M1 去排空→抛静态门 2 红 / M2 rows 12→11→3 红 / M3 摘 polygonVertices 解引用→2 红 / M4 入口退回 buildBeadsView→绿，如实登记为「判据不守入口，靠同源单入口消除」）。
+**实测摘要**：`bead-style-seal` 12/12 · `ui-golden` 13/13 · `bead-size-tier` 25/25 · `bead-style-pool` 22/22（盲审订正：原写 34/34 为纸面值，见交接包 checklist §8 P2-1）· `npx tsc --noEmit` exit 0；复取器重跑 `frame78 total=1836`（container 1/1）`frame0=1290`，与夹具 `s3` 节点**规范化深比较全等**（`frame78{total,kinds,sha,filled,fillableTotal}` / `frame0` / `legacyFlow` 96 / `facetNonHoleLayers` 45 / `facetHoleLayer` 45 / `fixture`），`sha256(flow) === s3.frame78.sha`，两遍确定性自证通过；变异自证 3 红 1 绿（M1 去排空→抛静态门 2 红 / M2 rows 12→11→3 红 / M3 摘 polygonVertices 解引用→2 红 / M4 入口退回 buildBeadsView→绿，如实登记为「判据不守入口，靠同源单入口消除」）。
 
 **只报不修（三条，见交接包 §5 / checklist §6）**：P2-A `play-page.ts:764` 生产空容器对浪费（需 `src/` + 第二十九次复评）；P2-B `bead-style-framediff.ts::ARMS` 自 2026-11-29 风格池收敛后失效（`lineart-18`/`dual-tone-13` 不在 `registeredStyleIds()`，现池 matte/jelly/pearl 与 facet-4 同构 ⇒ 臂间必互异护栏亦红）；P3 夹具 `s3.frame78.flow` 与其 `sha` 自不一致（仅 1 行计时器色值 `#2A2E43`→现码 `#6E7288`，无判据引用）。
 
@@ -15258,4 +15258,6 @@ tick 18.1  引 3.5  空 16.4 ms
 **产出**：`production/specs/beads-seal-recapture-drain/{spec,tasks,checklist}.md`；代码 = `games/beads/tests/{seal-fixture.ts(新),bead-style-seal.test.ts,bead-style-seal-recapture.ts,bead-style-framediff.ts}`；Base Commit `c600bf8c`。
 
 **入库**：`d1f77646`（父 `c48715f8`，已 push 至 origin/develop）。全量门禁 `pnpm run verify` = **PASS 26 ｜ FAIL 0**（首跑 `framework:sync:check` 一项红为并发会话写镜像的瞬态，单跑绿 + 重跑全绿）；`ctx:check` OK；`kb:sync --task=WXG-T-1181` 沉淀统计 = 新增 0 / 修改 0 / 激活 0 / 归档 0（本单不改 `knowledge/**`，三条候选已列交接包 checklist §7 待汇编）。提交面含 `ctx×3` 钩子自动件（同 WXG-T-1179 口径）；他方在途 `src/` ×5 + 镜像 ×5 + `architecture-features.test.ts` + `timing-sample-probe.test.ts` 均未被本单提交。
+
+**盲审**：✅ **PASS（2026-12-06，Qoder，range `c48715f8..10dc491d`）**：定向 72/72（12+13+25+22）、verify 26 PASS / 0 SKIP / 0 FAIL、复取器 1836 与夹具 s3 节点盲审端独立规范化深比较全 SAME、变异自证亲跑 3 红 1 绿归因闭合；仅 P2-1（pool 用例数 34→22 纸面值）由盲审端小批订正，见交接包 checklist §8。
 
