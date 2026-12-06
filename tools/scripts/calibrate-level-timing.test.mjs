@@ -182,12 +182,13 @@ test('parseActiveSlopes：fixture 形态 + tuning 真源可解', () => {
 test('--apply 无 --samples-confirmed ⇒ exit 1 且不写关表', () => {
     const script = join(HERE, 'calibrate-level-timing.mjs');
     const repoRoot = resolve(HERE, '../..');
+    const porcelain = () => spawnSync('git', ['status', '--porcelain', '--', 'games/beads/design/levels'], { cwd: repoRoot, encoding: 'utf8' }).stdout;
+    const before = porcelain(); // 快照而非钉空：允许存在本批其他任务的合法文档改动
     const r = spawnSync(process.execPath, [script, '--apply'], { cwd: repoRoot, encoding: 'utf8', timeout: 120_000 });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /机械闸/);
-    // 关表零污染：闸在写盘分支之前 ⇒ levels 目录无未跟踪/改动文件
-    const g = spawnSync('git', ['status', '--porcelain', '--', 'games/beads/design/levels'], { cwd: repoRoot, encoding: 'utf8' });
-    assert.equal(g.stdout.trim(), '');
+    // 闸在写盘分支之前 ⇒ 跑前跑后关表面零变化
+    assert.equal(porcelain(), before);
 });
 
 test('默认只读跑通（吃真实样本台账）⇒ exit 0', () => {

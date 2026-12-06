@@ -493,6 +493,24 @@ tierStepBudget(T₁, tier) = floor( tierSecondsFor(T₁, tier) ÷ SEC_PER_STEP )
   实测 332 taps ⇒ 1195s，而 time 竟是 120s）已**从关卡表移除**；原 L10 `studio-5-8b07` 顺位为 L9，
   time 由触顶 420s 回写实测 392s。
 
+### 5.0.1b 样本通道与门槛（WXG-T-1180 开闸批，2026-12-06）
+
+- **通道**：`level:cleared` payload 增 `elapsedMs / taps / actions / timeTotal / firstClear`，
+  `level:failed` 增前四项；只增不改既有键，消费侧旧形状走 `??` 兜底（analytics 透传同源）。
+  壳层 `debugAllowed` 档挂 `__lv04` 抄录柄（`TimingSampleRing` 64 槽，预分配、事件驱动；
+  诊断层常量 ⛔ 不进 §3）。⚠️ **actions 滞后语义**：`_countAction` 在 `placeSelected`（内含
+  `level:cleared` 发射）返回后才计数 ⇒ 过关 payload 的 `actions` = 发射瞬时值 = 终局 getter − 1
+  （`timing-sample-probe.test.ts` 断言钉死；真链同源，非产线缺陷）。
+- **台账与规程**：样本真源 = `production/qa/beads/timing-samples.jsonl`（追加式，⛔ 改史）；
+  测法 / BLOCKED 解除条件 / 回填表 = `production/qa/beads/lv04-timing-sample-protocol.md`。
+- **分析器**：`tools/scripts/calibrate-level-timing.mjs` 默认吃该台账（`--samples` 可覆写），
+  聚合与门槛判定全在脚本内可测纯函数（selftest = `tools/scripts/calibrate-level-timing.test.mjs`，
+  已入根 `test` 脚本）；`--apply` 须显式 `--samples-confirmed`（机械闸）。定案批只消费报告，⛔ 手算。
+- **门槛**（本批只开闸不定案）：每档有效首通 n≥8 且跨 ≥3 玩家 ⇒ 直取分档均值；n∈[3,8) ⇒ 统一缩放
+  保形状（v1.1 判例）；n<3 ⇒ 仅逐关 `pricing.source='playtest'` 覆盖。候选顶普通 600s / BOSS 1200s
+  与定案前置 = `design/proposals/sec3-5-level-time-cap-draft.md`（首版基线读数 =
+  `production/qa/beads/level-timing-recalib-baseline-20261206.md`：校准触发、越界 0/0、全档不定案）。
+
 ### 5.0.2 动作数区间与定价溯源（**dev-only**，WXG-T-203 续作 2026-09-23）
 
 **为何要落盘**：v0.2 把 `time = taps × SEC_PER_TAP` 算完就扔 `taps`，导致 `time` 成为**孤儿数字**
