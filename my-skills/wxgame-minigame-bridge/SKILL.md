@@ -87,7 +87,20 @@ MCP 能力链起点是构建产物，而构建链依赖 Cocos Creator 编辑器�
 
 ### 场景三：真机预览
 
-1. `real_device_preview`（workspacePath = 构建产物）
+0. **两条通道，先走已证实的那条**：仓内真机预览码一直是由**微信开发者工具 CLI** 出的（10-19 与本批 12-06 均实测 `✔ preview`），
+   它走编辑器登录态，**不需上传密钥、不需 IP 白名单**：
+
+   ```bash
+   /Applications/wechatwebdevtools.app/Contents/MacOS/cli preview \
+     --project "$PWD/games/beads/cocos/build/wechatgame" \
+     --qr-format image --qr-output "$PWD/temp/<单号>-preview-qr.png" \
+     --info-output "$PWD/temp/<单号>-preview-info.json"
+   ```
+
+   `--qr-output` **必须给绝对路径**（相对路径报 code 17）；产物 `project.config.json` 的 `appid` **必须是真 AppID**
+   ——Cocos 构建 profile 未填时该字段会是模板默认 `wx6ac3f5090a6b99c5`，CLI 会报无权限、MCP 会报 41001。
+1. `real_device_preview`（workspacePath = 构建产物）——CI 腿，需 `.env.local` 两变量（见步骤 2 的注入说明）；
+   本仓实测卡在 `app.json: app.json is not found…`（CI 的 coreCompiler 把该产物当小程序编），未跑通 ⇒ 先用步骤 0
    - 报 `Cannot find module 'glob'`（stack 落 `miniprogram-ci/.../filterdeps.js`）**不是凭证问题**，
      是 npx 常驻装面半截安装；修法与「修完必须再 reload MCP」的理由见 `my-mcp/README.md` §10
 2. 返回 `configMissing` → 引导用户在预览页 ⚙️ 填 AppID + 上传密钥（或环境变量
