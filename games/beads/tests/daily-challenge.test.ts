@@ -13,7 +13,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  AudioScheduler, EventBus, InputManager, NullAssetProvider, NullAudioBackend,
+  AudioScheduler, EventBus, InputManager, MockOpenDataProvider, NullAssetProvider, NullAudioBackend,
   RenderModelBuilder, Viewport, createRng,
   type EventMap, type GameServices, type RewardedAdProvider,
 } from '@wxgame/framework';
@@ -86,6 +86,8 @@ interface DailyRigOpts {
   metaOverrides?: Record<string, unknown>;
   /** 可变壁钟（S5 跨午夜注入）；缺省恒 `DAY_NOON`。 */
   now?: { value: number };
+  /** [T-Fix-01] 开放数据域宿主注入（含 hasAuth/requestAuth 授权面）；缺省无榜宿主。 */
+  openData?: GameServices['openData'];
 }
 
 /** 壳层 rig（同构 `zen-mode.test.ts::zenRig`）+ social spy + 崩溃快照写计数。 */
@@ -125,6 +127,8 @@ function dailyRig(saveOverrides: Record<string, unknown> = {}, opts: DailyRigOpt
         },
       },
     } as unknown as GameServices['capabilities'],
+    // [T-Fix-01] 授权闸门腿注入（缺省 undefined ⇒ 无 provider，直开路径回归不变）。
+    openData: opts.openData,
   };
   storage.set(SAVE, JSON.stringify({
     ...defaultBeadsSave(), runs: 4, onboarded: true,
@@ -235,7 +239,9 @@ describe('WXG-T-1190 Scenario 1 · 确定性同图与防连日重复', () => {
   it('同日两次调用恒等（真表 LEVELS 与定制表各测），跨日可不同', () => {
     expect(pickDailyLevelIndex(KEY_1206, LEVELS)).toBe(pickDailyLevelIndex(KEY_1206, LEVELS));
     expect(pickDailyLevelIndex(KEY_1206, D6)).toBe(pickDailyLevelIndex(KEY_1206, D6));
-    expect(pickDailyLevelIndex('2026-12-6', D6)).toBe(pickDailyLevelIndex(KEY_1206, D6)); // 补零变体归一
+    // [T-Fix-04] 真补零对照（⛔ 同串自比假绿，K-089）：归一化后 `YYYY-MM-DD` ≡ `YYYY-M-D`。
+    expect(pickDailyLevelIndex('2026-12-06', D6)).toBe(pickDailyLevelIndex(KEY_1206, D6));
+    expect(pickDailyLevelIndex('2026-02-05', LEVELS)).toBe(pickDailyLevelIndex('2026-2-5', LEVELS));
     expect(difficultyOf(LEVELS[pickDailyLevelIndex(KEY_1206, LEVELS)]!).tier).toBeLessThanOrEqual(DAILY_POOL_MAX_TIER);
   });
 
@@ -840,6 +846,77 @@ describe('WXG-T-1190 Scenario 6 · 单键上报协议与每日弹窗跳榜链路
     expect(shell.tapMeta(x.x, x.y)).toBe(true);
     expect(shell.overlay).toBe('none');
     expect(game.rankOpen).toBe(false);
+    shell.dispose();
+  });
+
+  // [T-Fix-01] 每日结算「好友榜」必须走 openRank 完整授权闸门（ADR-0035 §3.4 Q2）。
+  it('结算「好友榜」授权闸门：拒绝 ⇒ no-auth 零 init/query；通过 ⇒ 正常开 daily 榜', async () => {
+    const flush = () => new Promise<void>((res) => setTimeout(res, 0));
+    const authRig = (granted: boolean) => {
+      const mock = new MockOpenDataProvider({ rows: 3 });
+      const calls = { has: 0, request: 0 };
+      const provider = {
+        send: (m: Parameters<typeof mock.send>[0]) => mock.send(m),
+        onMessage: (cb: Parameters<typeof mock.onMessage>[0]) => mock.onMessage(cb),
+        destroy: () => mock.destroy(),
+        hasAuth: async () => { calls.has += 1; return false; }, // 未授权 ⇒ 触发 requestAuth
+        requestAuth: async () => { calls.request += 1; return granted; },
+      };
+      const r = dailyRig({}, { openData: provider });
+      enterDaily(r);
+      fillBoard(r.shell.play);
+      advanceFrames(r.shell, (CLEAR_PANEL_DELAY_MS + FLIGHT_TRAY_TO_BOARD_MS) / 1000 + 0.7);
+      expect(r.shell.play.snapshot.clearPanelVisible).toBe(true);
+      return { r, mock, calls };
+    };
+    // 拒绝腿：no-auth、零 init/rank:query（真机误落空画布的回归位）。
+    const deny = authRig(false);
+    const nb = clearPanelCenter('daily', 'next');
+    expect(deny.r.shell.play.tapDesign(nb.x, nb.y)).toBe(true);
+    await flush();
+    await flush();
+    const rp = (deny.r.shell.play as unknown as { _rankPanel: { state: string; board: string } })._rankPanel;
+    expect(rp.state).toBe('no-auth');
+    expect(deny.calls.request).toBe(1);
+    expect(deny.mock.sent.filter((m) => m.type === 'init' || m.type === 'rank:query')).toHaveLength(0);
+    deny.r.shell.dispose();
+    // 通过腿：正常开 daily 榜（init.board='daily' + query.key=开局键）。
+    const pass = authRig(true);
+    const nb2 = clearPanelCenter('daily', 'next');
+    expect(pass.r.shell.play.tapDesign(nb2.x, nb2.y)).toBe(true);
+    await flush();
+    await flush();
+    const rp2 = (pass.r.shell.play as unknown as { _rankPanel: { state: string; board: string; key: string } })._rankPanel;
+    expect(rp2.board).toBe('daily');
+    expect(rp2.key).toBe(KEY_1206);
+    const inits = pass.mock.sent.filter((m) => m.type === 'init') as Array<{ board: string }>;
+    expect(inits[inits.length - 1]!.board).toBe('daily');
+    expect(pass.mock.sent.some((m) => m.type === 'rank:query')).toBe(true);
+    pass.r.shell.dispose();
+  });
+
+  // [T-Fix-03] 首帧前直点主菜单「好友榜」⇒ open-rank 已同步当日键；局内键优先级：开局快照 > 壳层键。
+  it('首帧前 open-rank 切 tab-daily ⇒ key=当日键非空串；每日局内回落开局快照', () => {
+    const r = dailyRig();
+    const shell = r.shell;
+    const game = shell.play;
+    // ⛔ 不调 buildRenderModel / advanceFrames —— 首帧前现场。
+    const p = pointFor(shell, 'none', 'open-rank');
+    expect(shell.tapMeta(p.x, p.y)).toBe(true);
+    expect(game.rankOpen).toBe(true);
+    const rp = (game as unknown as { _rankPanel: { board: string; key: string; tap(a: string): void; state: string } })._rankPanel;
+    rp.tap('tab-daily');
+    expect(rp.board).toBe('daily');
+    expect(rp.key).toBe(KEY_1206); // 修复前 = ''（_menuDailyDateKey 未同步）
+    game.closeRank();
+    // 局内优先级腿：每日局已开（开局快照=KEY_1206）、壳层键为陈旧次日 ⇒ Tab 键取快照非壳层键。
+    enterDaily(r);
+    (game as unknown as { _menuDailyDateKey: string | null })._menuDailyDateKey = '2026-12-8';
+    game.openRank('settle-total', '');
+    const rp2 = (game as unknown as { _rankPanel: { board: string; key: string; tap(a: string): void } })._rankPanel;
+    rp2.tap('tab-daily');
+    expect(rp2.key).toBe(KEY_1206); // 开局快照优先（spec §6 S5 同口径；修复前取陈旧壳层键）
+    game.closeRank();
     shell.dispose();
   });
 });

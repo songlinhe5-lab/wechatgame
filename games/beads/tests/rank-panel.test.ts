@@ -191,6 +191,43 @@ describe('WXG-T-432 S-3 · RankPanel 状态机与 Provider 收发', () => {
       expect(panel.key).toBe('');
     });
 
+    // [T-Fix-02] 未授权态切 Tab ⇒ 保持 no-auth、只换 board/key，⛔ 重发 init/rank:query。
+    it('authDenied 切 Tab：no-auth 保持、board/key 更新、零 init/rank:query（Mock 宿主）', () => {
+      const { panel, mock } = dailyPanel();
+      panel.open('settle-total', '', true);
+      expect(panel.state).toBe('no-auth');
+      const before = mock.sent.length;
+      panel.tap('tab-daily');
+      expect(panel.state).toBe('no-auth');
+      expect(panel.view().board).toBe('daily');
+      expect(panel.key).toBe('2026-12-6');
+      expect(mock.sent.slice(before).map((m) => m.type)).toEqual([]);
+    });
+
+    it('authDenied 切 Tab：画布宿主同样零发（⛔ 误落 ready 空画布）', () => {
+      const sent: HostToOpenData[] = [];
+      const canvasProvider = {
+        sharedCanvas: { width: 10, height: 10 },
+        send(message: HostToOpenData) {
+          sent.push(message);
+        },
+        onMessage: () => () => {},
+        destroy: () => {},
+      };
+      const panel = new RankPanel({
+        theme: THEME,
+        dailyDateKey: () => '2026-12-6',
+      });
+      panel.attach(canvasProvider);
+      panel.open('settle-total', '', true);
+      expect(panel.state).toBe('no-auth');
+      const before = sent.length;
+      panel.tap('tab-daily');
+      expect(panel.state).toBe('no-auth');
+      expect(panel.view().board).toBe('daily');
+      expect(sent.slice(before)).toEqual([]);
+    });
+
     it('daily 态 ✕/back 仍走 close（buttons 序不变 ⇒ 既有热区零漂移）', () => {
       const { panel, mock } = dailyPanel();
       panel.open('daily', '2026-12-6');

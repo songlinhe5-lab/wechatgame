@@ -289,6 +289,8 @@ export class RankPanel {
   private _state: RankPanelState = 'unsupported';
   private _count = 0;
   private _queried = false;
+  /** `[T-Fix-02]` 持久授权拒绝态：`open(..., authDenied)` 写入，切 Tab 时保持 `no-auth` 零发。 */
+  private _authDenied = false;
   private readonly _dailyDateKey: (() => string) | undefined;
   private readonly _view: MutableRankPanelView = {
     visible: false,
@@ -326,6 +328,7 @@ export class RankPanel {
     this._provider = null;
     this._canvasBacked = false;
     this._canAuth = false;
+    this._authDenied = false; // [T-Fix-02] 退订复位，防跨宿主残留
   }
 
   /**
@@ -338,6 +341,7 @@ export class RankPanel {
   open(board: RankBoard, key: string, authDenied = false): void {
     this._board = board;
     this._key = key;
+    this._authDenied = authDenied;
     this._count = 0;
     this._queried = false;
     this._clock.open();
@@ -424,6 +428,11 @@ export class RankPanel {
     this._key = key;
     this._count = 0;
     this._queried = false;
+    // `[T-Fix-02]` 未授权态切 Tab ⇒ 只换 board/key，保持 `no-auth`，⛔ 发 `init`/`rank:query`。
+    if (this._authDenied) {
+      this._state = 'no-auth';
+      return;
+    }
     const provider = this._provider;
     if (!provider) {
       this._state = 'unsupported';

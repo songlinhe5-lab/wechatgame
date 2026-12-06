@@ -685,7 +685,9 @@ export class BeadsGame {
         void this._openRankSettings();
       },
       // `[WXG-T-1190]` 注入每日能力 ⇒ 总榜/今日挑战双 Tab（key = 当日键，弹窗/结算共用）。
-      dailyDateKey: () => this._menuDailyDateKey ?? this._dailyDateKey,
+      // `[T-Fix-03]` 每日局内优先开局快照 `_dailyDateKey`（跨午夜不变），局外回落壳层同步键。
+      dailyDateKey: () =>
+        this._dailyDateKey !== '' ? this._dailyDateKey : (this._menuDailyDateKey ?? ''),
     });
     this._saveKey = options.saveKey ?? SAVE_KEY;
     this._levels = options.levels ?? LEVELS;
@@ -3552,9 +3554,13 @@ export class BeadsGame {
     this._rankPanel.open('settle', this._levelKeys[this._levelIndex] ?? '');
   }
 
-  /** `[WXG-T-1190]` 每日结算「好友榜」：`daily` 榜 + 开局日期快照作 key。 */
+  /**
+   * `[WXG-T-1190]` 每日结算「好友榜」：`daily` 榜 + 开局日期快照作 key。
+   * `[T-Fix-01]` 盲审返工：必须走 {@link openRank} 完整授权闸门
+   * （⛔ 直调 `_rankPanel.open` 跳 `scope.WxFriendInteraction` 弹授权、画布宿主误落空画布）。
+   */
   openDailyRank(): void {
-    this._rankPanel.open('daily', this._dailyDateKey);
+    this.openRank('daily', this._dailyDateKey);
   }
 
   closeRank(): void {

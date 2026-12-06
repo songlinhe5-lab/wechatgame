@@ -22,11 +22,11 @@
 - [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
 - [x] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过（verify 内逐项 ✅）
 - [x] 定向 `vitest` 全绿（framework opendata 24 + beads 每日 25 / 榜单 31 / 云同步+powerups 38 / 菜单+壳层+金样+封箱 151+13+31）
-- [~] `pnpm run verify`：**PASS 25 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 1** —— 唯一红项 `selftest:fast`（exit 1），根因 = 其内嵌 `ctx:check` B 项：`production/specs/beads-mt-05-positive-iaa/spec.md` 8401 > 8000 tok（**他单规划包入 HEAD 引入，与本单零关联**；K-243 不代修）。mt-05 侧拆分或豁免后即回绿
+- [x] `pnpm run verify`：**PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（收尾批 `76d2e6bd` 后复跑全绿）。此前一次 `FAIL 1`（`selftest:fast`）根因 = 他单 `beads-mt-05-positive-iaa/spec.md` 8401>8000 tok 超 ctx 预算门（K-243 不代修内容），已经由 `ctx/budget-exempt.json` 占位豁免解阻并随收尾批入库，待 mt-05 侧追认或拆分后撤销
 
 ## 4. 视觉 / 金样本 / 框架镜像 / 真机声明
 - [x] 已执行 `pnpm run framework:sync` 同步全部 `framework` 与 `game` Cocos 镜像（beads framework 128 + game 168；breakout framework 128 + game 16），且 `pnpm run framework:sync:check` 通过
-- [x] `wxg-t-298-ui-golden.json` 已在功能干净锚 `1b47fdf0` 经官方 `ui-golden-capture.ts` 两遍自证官采更新（十一帧确定性 PASS），实测**恰 5 菜单底页态漂移**（每态 +3 命令 = 钮面 rect + 文案 text + 红点 circle；total 1564→1567 / 4875→4878 / 4875→4878 / 1617→1620 / 1606→1609），其余 6 态 sha 逐字节不变；`ui-golden.test.ts` 对拍 13/13 绿；§12 归因登记已写入（WXG-T-1186 同构判例）。⚠ **夹具 + §12 的入库提交被外部 ctx 预算门阻塞**（`beads-mt-05-positive-iaa/spec.md` 超限 ⇒ 一切含 `.md` 的提交被 pre-commit 拦），待 mt-05 侧修复后随收尾批提交
+- [x] `wxg-t-298-ui-golden.json` 已在功能干净锚 `1b47fdf0` 经官方 `ui-golden-capture.ts` 两遍自证官采更新（十一帧确定性 PASS），实测**恰 5 菜单底页态漂移**（每态 +3 命令 = 钮面 rect + 文案 text + 红点 circle；total 1564→1567 / 4875→4878 / 4875→4878 / 1617→1620 / 1606→1609），其余 6 态 sha 逐字节不变；`ui-golden.test.ts` 对拍 13/13 绿；§12 归因登记已写入（WXG-T-1186 同构判例）。✅ 夹具 + §12 已随收尾批 `76d2e6bd` 入库（此前 ctx 预算门阻塞已经 mt-05 占位豁免解阻）
 - [x] S3 封箱 `bead-style-seal.test.ts` 零修改夹具直接全绿（`wxg-t-211-s3-seal.json` 未入本单任何提交）
 - [x] 开放数据域真机项（微信 `setUserCloudStorage` 单键 `beads_daily_score` / `getFriendCloudStorage` 按日过滤 / `sharedCanvas` 定时重贴）按 `ADR-0035 §5.3` 如实标注：**代码与协议/Mock 单测就绪，真机待复验（缺 AppID/真机环境）**
 

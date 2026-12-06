@@ -91,6 +91,8 @@ export function pickDailyLevelIndex(dateKey: string, levels: readonly Difficulty
   const candidates: readonly number[] = pool.length > 0 ? pool : levels.map((_lv, i) => i);
   const len = candidates.length;
   const rawIdx = (key: string): number => fnv1a32(DAILY_HASH_PREFIX + key) % len;
+  // [T-Fix-04] 入参先归一（`2026-12-06` ≡ `2026-12-6`）：⛔ 补零变体哈希出不同图。
+  const startKey = normalizeDateKey(dateKey) ?? dateKey;
   const finalIdx = (key: string, depth: number): number => {
     const raw = rawIdx(key);
     if (len <= 1 || depth <= 0) return raw;
@@ -98,7 +100,7 @@ export function pickDailyLevelIndex(dateKey: string, levels: readonly Difficulty
     if (prev === null) return raw;
     return raw === finalIdx(prev, depth - 1) ? (raw + 1) % len : raw;
   };
-  return candidates[finalIdx(dateKey, DAILY_DEDUP_DEPTH)]!;
+  return candidates[finalIdx(startKey, DAILY_DEDUP_DEPTH)]!;
 }
 
 /** 截至 `todayKey` 仍有效的连胜天数：今日已通/昨日连续 ⇒ 原值，断签 ⇒ 0。 */

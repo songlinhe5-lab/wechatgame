@@ -131805,9 +131805,9 @@
     },
     {
       "path": "production/specs/beads-mt-04-daily-challenge/checklist.md",
-      "tokens": 1821,
+      "tokens": 1809,
       "lines": 37,
-      "sha256": "e2036acda4e894cf0e94163a6d0baadb6a8357e3c1be218c6cc0527a4d6f6772",
+      "sha256": "bd3570d0775937000f7b3470e003693199acf8e97b06efe64227e6a557afc261",
       "tier": "normal",
       "sections": [
         {
@@ -131815,7 +131815,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 38,
-          "tokens": 1793,
+          "tokens": 1781,
           "summary": "关联：production/specs/beads-mt-04-daily-challenge/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -131860,7 +131860,7 @@
           "level": 2,
           "startLine": 17,
           "endLine": 26,
-          "tokens": 427,
+          "tokens": 440,
           "summary": "[x] games/beads/tests/daily-challenge.test.ts 完整覆盖 spec.md §",
           "keywords": [
             "games",
@@ -131876,7 +131876,7 @@
           "level": 2,
           "startLine": 27,
           "endLine": 32,
-          "tokens": 371,
+          "tokens": 346,
           "summary": "[x] 已执行 pnpm run framework:sync 同步全部 framework 与 game Cocos ",
           "keywords": [
             "pnpm",
@@ -132253,9 +132253,9 @@
     },
     {
       "path": "production/specs/beads-mt-04-daily-challenge/tasks.md",
-      "tokens": 5599,
+      "tokens": 5576,
       "lines": 146,
-      "sha256": "2d1bd5e0f4b80da86fcf14fc3e6e1f94cf78014906caf8e20da9410cfd4d82cb",
+      "sha256": "df0cea2e108920470360bed76a7b948e8939b435b169e6d40e2cb5fdd70fa923",
       "tier": "normal",
       "sections": [
         {
@@ -132263,7 +132263,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 147,
-          "tokens": 5573,
+          "tokens": 5550,
           "summary": "关联 Spec：production/specs/beads-mt-04-daily-challenge/spec.md",
           "keywords": [
             "Tasks",
@@ -132295,7 +132295,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 100,
-          "tokens": 3283,
+          "tokens": 3261,
           "summary": "[x] Task 1: 开放数据域 'daily' 协议、微信单键上报与子域按日过滤（Q4=A）",
           "keywords": [
             "Tasks",

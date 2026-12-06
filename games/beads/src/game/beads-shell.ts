@@ -1433,6 +1433,8 @@ export class BeadsShell implements Game {
                 return true;
             // `[WXG-T-432]` 主菜单好友榜：榜页唯一总榜 `settle-total`（ADR-0035 §3.2 Q1=B）。
             case 'open-rank':
+                // [T-Fix-03] 先同步当日键（首帧前/跨午夜直点榜再切 `tab-daily` ⇒ ⛔ 空或旧 key）。
+                this._refreshDaily(false);
                 this.play.openRank('settle-total', '');
                 return true;
             // `[WXG-T-363 · ux v1.59]` 装扮馆点卡（珠面风格）：已穿戴 = 恒等零操作；
