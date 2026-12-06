@@ -29,11 +29,10 @@
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 
-<!-- 执行端注（2026-12-06）：本节按 SOP Step 4.3 留待盲审通过后回填。 -->
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1184` 完成状态与实测摘要
-- [ ] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track D `TODO-LV-04` 已同步标注 `WXG-T-1184` 结构硬顶与 §3 追平状态（真机样本定案批仍挂起）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1184` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1184` 完成状态与实测摘要（2026-12-06，二轮盲审 PASS）
+- [x] `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md` Track D `TODO-LV-04` 已同步标注 `WXG-T-1184` 结构硬顶与 §3 追平状态（真机样本定案批仍挂起，主项保持 `- [ ]`）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1184` 已执行并记录沉淀统计（活跃 249 / 归档 0；新增 0 / 修改 0 / 激活 0 / 归档 0，无写入）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 双证据核验
 
 ## 6. 执行端读数（2026-12-06，施工会话 = Trae）
 
@@ -48,3 +47,13 @@
 - **T-Fix-01 [P1]**：`deriveProposedTimes` 改为正本 `level-import.ts:226-229` 顺序——先 `t1 = min(cap, max(30, round(t2Raw×a1)))` 再 `t2 = max(26, min(t1−4, t2Raw))`，消除 `t2 > cap−4` 时外层 `Math.max(t2+4,…)` 反穿 1200（旧缺陷实测 t2=1198→1202、1500→1504）；selftest 保留 1100/500 用例，新增 `t2=1198` 与 `t2=1500` 两例断言 `t1===1200`、`t2≤1196`、`t1−t2≥4`、`1>k[1]>k[2]>0` ⇒ **15/15 绿**。
 - **T-Fix-02 [P2]**：§3.5 头牌行值列 `clamp(…, 30, 2500)` → `clamp(…, LEVEL_TIME_MIN, LEVEL_TIME_MAX)` + 豆数保底（`MIN_SEC_PER_BEAD_BY_TIER` 两式取大）说明；`check:frozen-values` 复跑 `STATUS: OK`，A 面 64、SKIP·§3 30、文档 SKIP 62 零增长 ✓。
 - **返工轮门禁**：`node --test calibrate-level-timing.test.mjs` **15/15** ｜ `check:links` OK ｜ `pnpm run verify` **PASS 26 / WARN 0 / SKIP 0 / FAIL 0**（2026-12-06 二轮实测）。
+
+## 7. 盲审记录（Neon · wxgame-handoff-review · 2026-12-06）
+
+- **一轮盲审（`96462bdc..810e724c`）**：裁定 **`FAIL（需返工）`** —— 发现 `T-Fix-01 [P1]`（`deriveProposedTimes` 在 `t2 > cap - 4` 时反穿 1200 硬顶：实测 `t2=1198→1202`、`1500→1504`，违背 `spec.md §6 S4`）与 `T-Fix-02 [P2]`（`systems-index.md:137` 头牌行遗留字面 `30, 2500`）；返工单落盘 `222e65b9`。
+- **二轮盲审（`96462bdc..8961cda2`）**：裁定 **`PASS（零缺陷）`**（0 P0 / 0 P1 / 0 P2）。
+  - **范围与白名单**：本批提交 `7d3cf6dc`（规划）、`810e724c`（施工 20 件）、`222e65b9`（一轮返工单）、`8961cda2`（返工 8 件）全部落在 `spec.md §4` 硬白名单内；同区间并发提交 `a6537240` / `4f058b35`（`WXG-T-1183`）与区间外 `b6f74f0e`（`WXG-T-1185`）以及本地并发脏文件 `M games/beads/package.json`（`1.0.171→1.0.172`）均已按 K-045/K-243 隔离未触碰。
+  - **返工核验**：独立执行 `deriveProposedTimes` 8 点边界探针（`t2 = 26, 500, 1100, 1198, 1200, 1300, 1500, 99999`）全数满足 `t1 <= 1200`、`t1 - t2 >= 4`、`1 > k[1] > k[2] > 0`（`t2 >= 1196` 统一安全钳位 `{ t1: 1200, t2: 1196, t3: 985, k: [1, 0.9967, 0.8208] }`），前轮缺陷复现已先证两例新增断言有牙（K-089）；`systems-index.md:137` 已改为符号边界并补豆数保底说明。
+  - **独立重跑门禁**：`node --test tools/scripts/calibrate-level-timing.test.mjs` **15/15** ｜ 定向 `vitest` 6 文件 **130 passed / 4 skipped** ｜ `check:frozen-values` **STATUS: OK**（beads A 面 **64**、SKIP·§3 **30**、文档 SKIP **62**）｜ `check:arch` OK（0 违规，1 既有 L1 提示）｜ `check:es5spread` OK（303 件）｜ `framework:sync:check` OK（128+160 一致）｜ `check:cocos-scripts` OK（2/2）｜ `check:links` / `check:tasks` OK ｜ `verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。
+  - **L1–L5 & 零越界**：未触碰 `.scene`/`.prefab`/`.meta`、未碰 `packages/framework/src/core/**`、零 `import 'cc'`、零 `Math.random()`、零 UI/快照/金样/207 关 JSON 改动。
+  - **知识库收口**：`kb:sync -- --task=WXG-T-1184` ⇒ 活跃 249 / 归档 0（新增 0 / 修改 0 / 激活 0 / 归档 0）。

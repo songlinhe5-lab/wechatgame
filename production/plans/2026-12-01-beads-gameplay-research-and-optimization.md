@@ -264,6 +264,7 @@ Idle ──(down on board)──▶ PendingTap ──(move ≥ 8px)──▶ Pan
 - [ ] **TODO-LV-03**：在选关九宫格与关卡详情木牌暴露**难度角标**（简单/标准/挑战/BOSS）与颜色数/总珠数预期，并降低普通关前半程倒计时视觉焦虑 `[需确认 level-detail-spec]`。
 - [ ] **TODO-LV-04**：基于真机/外部玩家首通 `t_act` 样本完成全池倒计时二次校准（重点排查 `LEVEL_TIME_MAX` 2500s 开发暂放宽值收敛为上线产品阈值）`[需先开 §3 变更单 / 用户拍板]`。
   - 进度（2026-12-06，WXG-T-1180）：**开闸批已落、定案待样本**——采集通道（事件五字段 + `TimingSampleRing` + `__lv04` 抄录柄 + analytics 透传，`b78f91a5`）、样本台账与真机规程（`timing-samples.jsonl` 45 条内部读数迁入 + BLOCKED 回填表，`c48715f8`）、分析器升级（阈值/斜率提案/越界计数 + `--apply` 机械闸 + selftest 11 例，首版基线报告，`3c8be4fc`）、§3 变更单草案（候选顶普通 600s / BOSS 1200s，`5b47042b`）均入库（收尾取证 `2aabdc68`，`verify` 26 PASS / 0 FAIL）；真机样本解除条件 = AppID + 开发成员权限 + iOS/Android 各 ≥1 台（规程 §0），过 §3 门槛后才进定案批（另领号）。
+  - 进度（2026-12-06，WXG-T-1184）：**先行收敛批已 PASS 收口（`810e724c` + `8961cda2`，二轮独立盲审零缺陷）**——结构硬顶 `LEVEL_TIME_MAX` 由 2500→1200s、派生 `REPLAY_SEEK_MAX_MS` 由 2500000→1200000 收敛，追平 2026-12-02 既有 §3.5/§3.7 三处现役定价参数进 `check:frozen-values` A 面硬守（A 面 64 项全绿），并消除 `calibrate-level-timing.mjs` 2500 硬编码与边界钳位缺陷（selftest 15/15、定向 vitest 130 passed、`verify` 26/26 PASS）；普通关 600s 分档顶与 207 关重标定定案批仍待真机样本解锁。
 
 ### Track E · 长线留存、展厅与商业化放大（P2）
 

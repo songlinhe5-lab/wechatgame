@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "4462b3c4b09b8b4f1156a8c0813f6274cea70f07c7dcfc1ab8d8cefbd5acd9ed",
+      "sha256": "e00cf433010606ea8b0063f95ddc64cc77426fbffb9949e5bcf4dcfc963c5716",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 516195 15362 normal",
+          "summary": "1 production/TASKS-DETAIL.md 516678 15369 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "da87399c5f1d39bbde323aeef667e83234c429a28d57b330c5108e238d0430c3",
+      "sha256": "9012e8397045441210387e279933fa5117e312300ccfc61252a4ad225e4750e6",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 485 行 / 150509 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 485 行 / 150641 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15362 行 / 516195 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15369 行 / 516678 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15363 · §WXG-T-1174=15124+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15370 · §WXG-T-1174=15124+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81349,17 +81349,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 516195,
-      "lines": 15362,
-      "sha256": "709112ceb5634ade8b7fc4b99a457cb0e66b7be7d8c1280196c874e885554063",
+      "tokens": 516678,
+      "lines": 15369,
+      "sha256": "f88ecf6ede8af3e2a63836d49a7e40dc423c0ec8ff0a66fe705078b356d3b300",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15363,
-          "tokens": 516178,
+          "endLine": 15370,
+          "tokens": 516661,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101093,9 +101093,9 @@
           "anchor": "§WXG-T-1184",
           "level": 2,
           "startLine": 15336,
-          "endLine": 15349,
-          "tokens": 598,
-          "summary": "TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包） · 负责：主理人(Neon)·规划轨 ",
+          "endLine": 15356,
+          "tokens": 1080,
+          "summary": "TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包） · 负责：主理人(Neon)·规划/盲",
           "keywords": [
             "§3",
             "WXG",
@@ -101106,8 +101106,8 @@
         {
           "anchor": "§WXG-T-1185",
           "level": 2,
-          "startLine": 15350,
-          "endLine": 15363,
+          "startLine": 15357,
+          "endLine": 15370,
           "tokens": 451,
           "summary": "名称：结束边界音新 clip sfx_timeup（中性「时间到」·主能量 ≥250Hz）",
           "keywords": [
@@ -101120,9 +101120,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 150509,
+      "tokens": 150641,
       "lines": 485,
-      "sha256": "47d60cb996edda72d64b8f4feb26eee253054d10a40f3c3905b2fe41732048e2",
+      "sha256": "cf708a1a810c5f51be318d951bf49e093e0a51370cea1bd0fa82ce21cce22403",
       "tier": "hot",
       "sections": [
         {
@@ -101130,7 +101130,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 486,
-          "tokens": 150500,
+          "tokens": 150632,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103625,17 +103625,17 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 15511,
-      "lines": 297,
-      "sha256": "29d5eafbd2376e8d6a917aa8ad66897c604a74c87575572b32ab1d90c22356a4",
+      "tokens": 15687,
+      "lines": 298,
+      "sha256": "f9f6956d1bc91608a43ce7f69c6eb18955a4c9a92afcc61b856b43ddfc9f0500",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（v3 实施蓝图终稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 298,
-          "tokens": 15480,
+          "endLine": 299,
+          "tokens": 15655,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -103948,8 +103948,8 @@
           "anchor": "§五、可执行 TODO List（v3 实施蓝图 Track 分组跟进）",
           "level": 2,
           "startLine": 225,
-          "endLine": 277,
-          "tokens": 4499,
+          "endLine": 278,
+          "tokens": 4674,
           "summary": "",
           "keywords": [
             "TODO",
@@ -104012,8 +104012,8 @@
           "anchor": "§Track D · 关卡心流与近色质量收敛（P1）",
           "level": 3,
           "startLine": 258,
-          "endLine": 267,
-          "tokens": 1115,
+          "endLine": 268,
+          "tokens": 1291,
           "summary": "[x] TODO-LV-01：清理 level-flow-calibration-report-20261130.md ",
           "keywords": [
             "Track",
@@ -104027,8 +104027,8 @@
         {
           "anchor": "§Track E · 长线留存、展厅与商业化放大（P2）",
           "level": 3,
-          "startLine": 268,
-          "endLine": 277,
+          "startLine": 269,
+          "endLine": 278,
           "tokens": 270,
           "summary": "[ ] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
@@ -104043,8 +104043,8 @@
         {
           "anchor": "§六、核心验证指标（Playtest / 上线阶段对齐）",
           "level": 2,
-          "startLine": 278,
-          "endLine": 289,
+          "startLine": 279,
+          "endLine": 290,
           "tokens": 259,
           "summary": "首关完成率 未开启引导 [待真机] 上线 TODO-FLOW-01 + FLOW-06 后 ≥ 92%",
           "keywords": [
@@ -104058,8 +104058,8 @@
         {
           "anchor": "§七、变更与跟进记录",
           "level": 2,
-          "startLine": 290,
-          "endLine": 298,
+          "startLine": 291,
+          "endLine": 299,
           "tokens": 850,
           "summary": "2026-12-01（v1） 初版建档：完成拼豆/排序消除品类行业对标、诊断「千面拼豆」现状 10 项体验与机制问题，输",
           "keywords": [
@@ -129243,17 +129243,17 @@
     },
     {
       "path": "production/specs/beads-lv04-cap-and-sec3-align/checklist.md",
-      "tokens": 1932,
-      "lines": 50,
-      "sha256": "0d9652a6e8399a151e5bdf3f5147f306ae09a1a3db0be2d75d1591468b15c5e1",
+      "tokens": 2594,
+      "lines": 59,
+      "sha256": "5cdf107cc12ff328be8894bd6cbf05f205633a1adedb79b1ffed80add23cb5f1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-LV-04 先行收敛批 · `LEVEL_TIME_MAX` 1200s 结构硬顶与 §3 定价漂移追平",
           "level": 1,
           "startLine": 1,
-          "endLine": 51,
-          "tokens": 1902,
+          "endLine": 60,
+          "tokens": 2563,
           "summary": "关联：production/specs/beads-lv04-cap-and-sec3-align/spec.md ｜ ",
           "keywords": [
             "LEVEL_TIME_MAX",
@@ -129330,23 +129330,23 @@
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 30,
-          "endLine": 37,
-          "tokens": 174,
-          "summary": "<!-- 执行端注（2026-12-06）：本节按 SOP Step 4.3 留待盲审通过后回填。 -->",
+          "endLine": 36,
+          "tokens": 192,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
-            "SOP",
-            "Step",
-            "收尾闭环",
-            "盲审",
-            "后执行"
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
           ]
         },
         {
           "anchor": "§6 执行端读数（2026-12-06，施工会话 = Trae）",
           "level": 2,
-          "startLine": 38,
-          "endLine": 51,
+          "startLine": 37,
+          "endLine": 50,
           "tokens": 745,
           "summary": "Base Commit：96462bdc（spec 头部）⇒ 施工面 = Base..HEAD + 本批工作树。",
           "keywords": [
@@ -129361,8 +129361,8 @@
         {
           "anchor": "§6.1 一轮盲审返工（T-Fix 队列，2026-12-06）",
           "level": 3,
-          "startLine": 46,
-          "endLine": 51,
+          "startLine": 45,
+          "endLine": 50,
           "tokens": 254,
           "summary": "T-Fix-01 [P1]：deriveProposedTimes 改为正本 level-import.ts:226-2",
           "keywords": [
@@ -129372,6 +129372,22 @@
             "level",
             "import",
             "一轮盲审返工"
+          ]
+        },
+        {
+          "anchor": "§7 盲审记录（Neon · wxgame-handoff-review · 2026-12-06）",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 60,
+          "tokens": 626,
+          "summary": "一轮盲审（96462bdc..810e724c）：裁定 FAIL（需返工） —— 发现 T-Fix-01 [P1]（de",
+          "keywords": [
+            "Neon",
+            "wxgame",
+            "handoff",
+            "review",
+            "bdc",
+            "e724c"
           ]
         }
       ]

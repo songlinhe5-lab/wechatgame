@@ -15335,7 +15335,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1184
 
-**TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包）** · 负责：主理人(Neon)·规划轨 · 状态：🔄 **规划就绪/待施工（2026-12-06）**
+**TODO-LV-04 结构硬顶 1200s 收敛与 §3 定价漂移追平（交接包）** · 负责：主理人(Neon)·规划/盲审 ／ Trae·执行端 · 状态：✅ **完成（2026-12-06，二轮盲审 PASS 零缺陷）**
 
 用户令「规划TODO-LV-04」（2026-12-01 玩法优化计划 Track D）⇒ 同步 `origin/develop`（`96462bdc`）核对并发进展（K-188 / K-046）：前序并发会话已交付 `WXG-T-1180`（`beads-lv04-timing-recalib-gate` 开闸批：采集通道/`TimingSampleRing`/`__lv04`/`timing-samples.jsonl`/升级校准脚本/普通 600s & BOSS 1200s 草案），故本单仅针对尚未落地的纯增量另领 `WXG-T-1184` 规划交接包，零重复造轮、零业务代码改动。
 
@@ -15343,7 +15343,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **Out of Scope**：普通关 `600s` 分档顶接口改造、207 关 JSON 批量重标定（均留真机样本达 `sec3-5-level-time-cap-draft.md §3` 门槛后的定案批）、`WXG-T-1180` 已落地采集链路、金样重抓。
 
-**产出**：`production/specs/beads-lv04-cap-and-sec3-align/{spec,tasks,checklist}.md`；Base Commit `96462bdc`（`origin/develop` 锚）。教训引用：K-161 / K-165 / K-188 / K-190 / K-192 / K-223。
+**施工与二轮盲审收口（2026-12-06）**：
+- 规划交接包落盘 `7d3cf6dc`；执行端（Trae）落码 `810e724c`（20 件全在白名单，含 `framework:sync` 镜像 2 件与新增 `games/beads/tests/lv04-cap-and-frozen-align.test.ts` 11 例）。
+- 一轮独立盲审（Neon，`96462bdc..810e724c`）裁定 FAIL 并挂返工队列 `222e65b9`：`T-Fix-01 [P1]`（`deriveProposedTimes` 在 `t2 > cap - 4` 时反穿 1200 硬顶，实测 `1198→1202` / `1500→1504`）与 `T-Fix-02 [P2]`（`systems-index.md:137` 头牌行遗留字面 `30, 2500`）。
+- 执行端返工 `8961cda2`（8 件全在白名单）修复两项；二轮独立盲审（Neon，`96462bdc..8961cda2`）独立跑通 `deriveProposedTimes` 8 点边界探针（`t2 >= 1196` 统一钳位 `{ t1: 1200, t2: 1196, t3: 985 }`）、`node --test tools/scripts/calibrate-level-timing.test.mjs` **15/15**、定向 `vitest` 6 文件 **130 passed / 4 skipped**、`check:frozen-values` **STATUS: OK**（beads A 面 **64**、SKIP·§3 **30**、文档 SKIP **62** 零增长）、`check:arch` / `check:es5spread` / `framework:sync:check` / `check:cocos-scripts` / `check:links` / `check:tasks` 全绿、`verify-all.mjs` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0** ⇒ 裁定 **PASS（零缺陷）**。
+- 并发隔离披露（K-045 / K-243）：同区间并发提交 `a6537240` / `4f058b35`（`WXG-T-1183`）与后续 `b6f74f0e`（`WXG-T-1185`）以及工作树并发未提交修改 `M games/beads/package.json` 均未触碰。
+- `kb:sync -- --task=WXG-T-1184`：活跃 249 / 归档 0（**新增 0 / 修改 0 / 激活 0 / 归档 0**）。
+
+**产出**：`production/specs/beads-lv04-cap-and-sec3-align/{spec,tasks,checklist}.md`；施工 `810e724c` + 返工 `8961cda2`；Base Commit `96462bdc`（`origin/develop` 锚）。教训引用：K-045 / K-089 / K-161 / K-165 / K-188 / K-190 / K-192 / K-223 / K-243。
 
 ---
 
