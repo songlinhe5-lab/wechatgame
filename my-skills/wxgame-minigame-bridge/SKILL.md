@@ -68,6 +68,9 @@ MCP 能力链起点是构建产物，而构建链依赖 Cocos Creator 编辑器�
 ### 场景一：构建产物更新后预览 + 日志循环（最常用）
 
 1. 确认 `games/<game>/build/wechatgame/` 存在（不存在 → 走 ADR-0009 构建链，停下）
+   ——实际路径为 `games/<game>/cocos/build/wechatgame/`；且「存在」≠「新鲜」：
+   `build:cocos` 会因工程扩展缺件秒回假绿，判真看 `assets/main/index.js` mtime
+   （详 `docs/agent/cocos-setup.md` §11）
 2. 未启动 → `run_game`（workspacePath = 构建产物绝对路径）；已启动 → `reload_game`
 3. 打开返回的预览 URL；等约 2 秒 → `get_logs`（filter 如 `"error|warn|Uncaught"`）
 4. 有错 → 修源码 → **重新构建**（MCP 只服务产物，源码改动不自动进产物！）→ `reload_game`
@@ -87,6 +90,9 @@ MCP 能力链起点是构建产物，而构建链依赖 Cocos Creator 编辑器�
 1. `real_device_preview`（workspacePath = 构建产物）
 2. 返回 `configMissing` → 引导用户在预览页 ⚙️ 填 AppID + 上传密钥（或环境变量
    `WECHAT_APPID` / `WECHAT_PRIVATE_KEY_PATH`），**禁止跳过/测试账号/模拟数据**
+   ——本仓库两变量已于 2026-12-06 经 `tools/scripts/mcp-with-env.sh` 从 `.env.local`
+   注入 MCP 子进程（正本 `my-mcp/servers.json`，详 `my-mcp/README.md` §9）；仍报
+   `configMissing` 先查 IDE 的 MCP 是否重启过，而不是去填值
 3. 返回 `ipWhitelistError`（-10008）→ 引导用户在微信公众平台 → 开发设置 → 小程序代码
    上传 → IP 白名单添加预览页右上角显示的本机公网 IP，然后重试
 4. 成功弹出二维码 → **禁止刷新网页/再调 run_game**（二维码会消失）

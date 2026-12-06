@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "7b6cc8fc20520a282f889ae1844ee2379abe67c6e5a69e416034f157370f9960",
+      "sha256": "958d09f95696a0715c874e73df96080555c87fe6232d43f34c8a1b0a2069f3db",
       "tier": "normal",
       "sections": [
         {
@@ -1024,12 +1024,12 @@
           ]
         },
         {
-          "anchor": "§`docs/agent/cocos-setup.md` — 372 行 / 7520 tok",
+          "anchor": "§`docs/agent/cocos-setup.md` — 373 行 / 7739 tok",
           "level": 2,
           "startLine": 86,
           "endLine": 90,
           "tokens": 205,
-          "summary": "§Cocos Creator + MCP…=1+373 · §1 前置事实与红线=10+20 · §2 七步总览（速查）",
+          "summary": "§Cocos Creator + MCP…=1+374 · §1 前置事实与红线=10+20 · §2 七步总览（速查）",
           "keywords": [
             "docs/agent/cocos-setup.md",
             "§1",
@@ -1569,17 +1569,17 @@
     },
     {
       "path": "docs/agent/cocos-setup.md",
-      "tokens": 7520,
-      "lines": 372,
-      "sha256": "f791ab306da446adbc54b1816c083ffeeb35f689f76f110e53fcebefdb38a0db",
+      "tokens": 7739,
+      "lines": 373,
+      "sha256": "5d5191b62018753fdefea7eda759f593083d8c330cd24414f4425b36f137be05",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Cocos Creator + MCP 安装引导（docs/agent/cocos-setup.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 373,
-          "tokens": 7502,
+          "endLine": 374,
+          "tokens": 7721,
           "summary": "来源：ADR-0009 §3.4「四 IDE 接入方式」的可执行展开 · 2026-09-13 · Task ID WX",
           "keywords": [
             "§3.4",
@@ -1792,8 +1792,8 @@
           "anchor": "§11 排错",
           "level": 2,
           "startLine": 220,
-          "endLine": 231,
-          "tokens": 183,
+          "endLine": 232,
+          "tokens": 403,
           "summary": "扩展管理器里看不到插件 目录放错（应在 extensions/<插件名>/ 下，且该目录内含 package.json）",
           "keywords": [
             "extensions",
@@ -1805,8 +1805,8 @@
         {
           "anchor": "§12 本次已知未完成项（诚实记录）",
           "level": 2,
-          "startLine": 232,
-          "endLine": 247,
+          "startLine": 233,
+          "endLine": 248,
           "tokens": 932,
           "summary": "1. Qoder 已实证收口（WXG-T-046）：官方文档确认项目级读根 /.mcp.json，字段与 explici",
           "keywords": [
@@ -1821,8 +1821,8 @@
         {
           "anchor": "§13 beads 工程落地清单（WXG-T-053）",
           "level": 2,
-          "startLine": 248,
-          "endLine": 373,
+          "startLine": 249,
+          "endLine": 374,
           "tokens": 2682,
           "summary": "背景：games/breakout/cocos/ 已存在并跑通预览/构建；beads 的 Cocos 工程尚未创建。",
           "keywords": [
@@ -1837,8 +1837,8 @@
         {
           "anchor": "§13.1 顺序约定（**先读这条，否则会撞目录**）",
           "level": 3,
-          "startLine": 253,
-          "endLine": 264,
+          "startLine": 254,
+          "endLine": 265,
           "tokens": 173,
           "summary": "仓库侧不预建 games/beads/cocos/。 原因：编辑器「新建工程」会在目标路径下创建工程目录，",
           "keywords": [
@@ -1853,8 +1853,8 @@
         {
           "anchor": "§13.2 步骤 A — 编辑器 GUI（唯一必须人工的一步，约 5 分钟）",
           "level": 3,
-          "startLine": 265,
-          "endLine": 290,
+          "startLine": 266,
+          "endLine": 291,
           "tokens": 854,
           "summary": "A1 Cocos Dashboard → 新建 → Empty（2D）模板 工程落点 games/beads/cocos",
           "keywords": [
@@ -1869,8 +1869,8 @@
         {
           "anchor": "§13.3 步骤 B — 仓库侧补齐（工程建好后**一次做完**）",
           "level": 3,
-          "startLine": 291,
-          "endLine": 324,
+          "startLine": 292,
+          "endLine": 325,
           "tokens": 384,
           "summary": "B1 · games/beads/cocos/assets/scripts/BeadsBootstrap.ts（照 br",
           "keywords": [
@@ -1885,8 +1885,8 @@
         {
           "anchor": "§13.4 步骤 C — 同步、检查、构建（命令）",
           "level": 3,
-          "startLine": 325,
-          "endLine": 345,
+          "startLine": 326,
+          "endLine": 346,
           "tokens": 282,
           "summary": "",
           "keywords": [
@@ -1900,8 +1900,8 @@
         {
           "anchor": "§13.5 beads 的预期与特有风险",
           "level": 3,
-          "startLine": 346,
-          "endLine": 355,
+          "startLine": 347,
+          "endLine": 356,
           "tokens": 533,
           "summary": "主包体积 与 breakout 同量级（≈1815 KB 的引擎 + 更小的业务代码） 引擎模块集相同 ⇒ cocos-",
           "keywords": [
@@ -1915,8 +1915,8 @@
         {
           "anchor": "§13.6 检查表",
           "level": 3,
-          "startLine": 356,
-          "endLine": 373,
+          "startLine": 357,
+          "endLine": 374,
           "tokens": 278,
           "summary": "",
           "keywords": [
@@ -79950,17 +79950,17 @@
     },
     {
       "path": "my-skills/wxgame-minigame-bridge/SKILL.md",
-      "tokens": 1986,
-      "lines": 114,
-      "sha256": "15d0876605e9c5a89146820ff0d46a87b353245912b5b3d947f07e7e4ada8f17",
+      "tokens": 2131,
+      "lines": 120,
+      "sha256": "73d4e6a0c99fd3674a39edb826c6dc99a4d86a1756cd9a072446f6eef3d2e239",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame-minigame-bridge — 微信小游戏 MCP 仓库适配层",
           "level": 1,
           "startLine": 7,
-          "endLine": 115,
-          "tokens": 1884,
+          "endLine": 121,
+          "tokens": 2029,
           "summary": "定位：适配层，不是工具手册。工具能力全部来自 MCP server",
           "keywords": [
             "wxgame",
@@ -80053,8 +80053,8 @@
           "anchor": "§3 四场景工作流（沿用官方，路径已按①修正）",
           "level": 2,
           "startLine": 66,
-          "endLine": 101,
-          "tokens": 645,
+          "endLine": 107,
+          "tokens": 790,
           "summary": "",
           "keywords": [
             "四场景工作流",
@@ -80067,8 +80067,8 @@
           "anchor": "§场景一：构建产物更新后预览 + 日志循环（最常用）",
           "level": 3,
           "startLine": 68,
-          "endLine": 80,
-          "tokens": 260,
+          "endLine": 83,
+          "tokens": 328,
           "summary": "1. 确认 games/<game>/build/wechatgame/ 存在（不存在 → 走 ADR-0009 构建链",
           "keywords": [
             "games",
@@ -80082,8 +80082,8 @@
         {
           "anchor": "§场景二：看日志调试",
           "level": 3,
-          "startLine": 81,
-          "endLine": 84,
+          "startLine": 84,
+          "endLine": 87,
           "tokens": 36,
           "summary": "get_logs + filter 正则；日志格式 [时间戳] [级别] 消息。配合截图类工具可取证画面。",
           "keywords": [
@@ -80096,9 +80096,9 @@
         {
           "anchor": "§场景三：真机预览",
           "level": 3,
-          "startLine": 85,
-          "endLine": 93,
-          "tokens": 166,
+          "startLine": 88,
+          "endLine": 99,
+          "tokens": 242,
           "summary": "1. real_device_preview（workspacePath = 构建产物）",
           "keywords": [
             "real_device_preview",
@@ -80110,8 +80110,8 @@
         {
           "anchor": "§场景四：上传开发版",
           "level": 3,
-          "startLine": 94,
-          "endLine": 101,
+          "startLine": 100,
+          "endLine": 107,
           "tokens": 130,
           "summary": "1. 高影响动作（control-manifest §15）：调 publish 前必须用户人工确认版本号与描述；",
           "keywords": [
@@ -80126,8 +80126,8 @@
         {
           "anchor": "§4 纪律速查（详见 control-manifest §15）",
           "level": 2,
-          "startLine": 102,
-          "endLine": 109,
+          "startLine": 108,
+          "endLine": 115,
           "tokens": 110,
           "summary": "MCP 配置中包版本锚定（当前 0.1.13），禁止 @latest；升级 = 改锚 +",
           "keywords": [
@@ -80142,8 +80142,8 @@
         {
           "anchor": "§5 跨域与升级",
           "level": 2,
-          "startLine": 110,
-          "endLine": 115,
+          "startLine": 116,
+          "endLine": 121,
           "tokens": 69,
           "summary": "跨域或全流程请求先交 wxgame-orchestration（本 skill 属域·平台执行层）",
           "keywords": [

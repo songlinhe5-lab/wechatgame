@@ -226,6 +226,7 @@ ADR-0009 §3.4 的「一份配置，四处生效」指 **URL 统一**；实际�
 | `npm run build` 报错 | 插件要求 Node 版本与系统 ESLint 栈；先 `node -v` 对齐 README 要求 |
 | 工具列表里没有 `scene_*` | **正常**，是你按 §8 禁用的结果 |
 | 改了场景但评审打回 | 预期行为——`.scene` 不许经 MCP 改，见 §1 红线 1 |
+| **`build:cocos` 秒回「✅ 构建完成」但产物没变** | 先看产物 `assets/main/index.js` 的 mtime 与新增字段（旧包常因 `games/<game>/cocos/package.json` 声明的 `dependencies`（beads = `plugin-import-2x` / `localization-editor`）在该工程 `extensions/` 里缺失而在 `startup...` 即退（2026-12-06 实测：beads 0.5–2.2s 假绿，breakout 无依赖声明则正常 30s+）。修法：把仓根 `extensions/` 同名件软链进 `games/<game>/cocos/extensions/`（该目录已 gitignore，零入库改动）。**⚠ 陷阱**：`build-cocos.mjs:257` 的判据是「入口文件存在」，旧产物同样满足 ⇒ 报成功并**白烧一个 build 号**（版本腿照递增）；判真须比对 bundle mtime。 |
 
 ---
 
