@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "b7890175721c6d2acb8d974463348259c6f87f689f20f69c1a1c3ce9dc11d8fb",
+      "sha256": "20cfecff8c539a78bb1a5b30734d2c3245f8e0b96427dcd3566b15c8fc3cc08b",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 515660 15346 normal",
+          "summary": "1 production/TASKS-DETAIL.md 515704 15346 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "c0a2b304cae7d9cfb86dbf95fb715a5d443698adcf88058bf46b3f7b0e5c35c7",
+      "sha256": "4a2dff705a01250200d7e3ab8bd240eb31fb114efe4f96c1672bdfecd4077ebd",
       "tier": "normal",
       "sections": [
         {
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15346 行 / 515660 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15346 行 / 515704 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81349,9 +81349,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 515660,
+      "tokens": 515704,
       "lines": 15346,
-      "sha256": "2deb4ce0e5db2e96381396cfcf1f4d1456028c50bb27c3c4f5674d450de93fa7",
+      "sha256": "8902abb0393aa35565f2c9ceb00f2f8b31a06160744cf36fe3ed32403d582956",
       "tier": "normal",
       "sections": [
         {
@@ -81359,7 +81359,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15347,
-          "tokens": 515643,
+          "tokens": 515687,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101069,7 +101069,7 @@
           "level": 2,
           "startLine": 15273,
           "endLine": 15294,
-          "tokens": 1135,
+          "tokens": 1179,
           "summary": "名称：告急通道混音修复批（心跳真机可感知 + 让位线设备轴重定）",
           "keywords": [
             "WXG"
