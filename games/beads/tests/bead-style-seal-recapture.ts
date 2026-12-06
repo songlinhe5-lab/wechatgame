@@ -33,19 +33,24 @@
  *   property（⇒ ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX）。（工具链约束，非本单改动。）
  * ✅ 自检（2026-09-26）：重跑产出的 `s3-seal.json` 与已核对基准**深比较仅 1 处差异 =
  *   `capturedFrom` 溯源标签**⇒ 基准可再生（证据 `temp/wxg-t-211-s3/12-…selfcheck.txt`）。
+ *
+ * [WXG-T-1181] 整帧夹具不再在本文件重写：`halfBoardHarness` / `renderModel` / `serialize`
+ *   一律 import `tests/seal-fixture.ts`。此前本件缺 `advance(0.3)` ⇒ 飞行池未回收，
+ *   frame78 读数 1838 ≠ 判据 1836（WXG-T-1179 盲审 P2-3）。同源后复取器与判据同夹具、
+ *   同入口（`buildBeadsFrame`），读数漂移在结构上不可能再现。⛔ 96/45 矩阵仍留本文件私有
+ *   （K-051：参数只能来自登记，不外溢给夹具）。
  */
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import { RenderModelBuilder, polygonVertices, type DrawCommand, type RenderModel } from '@wxgame/framework';
+import { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, BEAD_CELL, TRAY_BEAD_SIZE, SELECT_LIFT_PX } from '../src/config/tuning.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
-import { buildBeadsView } from '../src/view/view-model.js';
+import { DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { type FilledBeadOptions } from '../src/view/bead-render.js';
 import { drawLegacyTenBead } from '../src/view/bead-styles/legacy-ten.js';
 import { styleById } from '../src/view/bead-styles/registry.js';
 import type { BeadStyleInput, BeadStyleLayer } from '../src/view/bead-styles/contract.js';
-import { createBeadsHarness, placeColor, simpleTestLevel, type Harness } from './helpers.js';
+import { renderSealFlow, sealEmptyHarness, sealHalfBoardHarness, serializeFlow } from './seal-fixture.js';
 
 /** `WXG211_CAPTURE=head|s3`；未设 ⇒ 直接退出（防误覆盖基准，本单踩过一次，K-035 同族自伤）。 */
 const TAG = process.env.WXG211_CAPTURE ?? '';
@@ -62,45 +67,6 @@ function sha(value: string): string {
 function dump(name: string, value: unknown): void {
     if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
     writeFileSync(new URL(name, OUT_DIR), JSON.stringify(value, null, 2));
-}
-
-function renderModel(harness: Harness): RenderModel {
-    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
-    builder.begin();
-    buildBeadsView(builder, harness.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-    return builder.end();
-}
-
-/** 命令 → 稳定文本（polygon 顶点经 `polygonVertices` 解引用 = ADR-0024 值语义的读法）。 */
-function serialize(model: RenderModel): string[] {
-    return model.commands.map((c: DrawCommand) =>
-        c.kind === 'polygon'
-            ? JSON.stringify({ ...c, points: Array.from(polygonVertices(model, c)) })
-            : JSON.stringify(c),
-    );
-}
-
-/** §11.2 同构夹具：13×12，前 6 行填满 = 78 填 / 78 空 / 156 可填。 */
-function halfBoardHarness(saveKey: string): { harness: Harness; filled: number } {
-    const harness = createBeadsHarness({
-        noAssemble: true,
-        levels: [
-            simpleTestLevel({
-                cols: 13,
-                rows: 12,
-                pattern: Array.from({ length: 12 }, () => '1231231231231'),
-            }),
-        ],
-        saveKey,
-    });
-    const { game } = harness;
-    let filled = 0;
-    for (let row = 0; row < 6; row++) {
-        for (let col = 0; col < 13; col++) {
-            if (placeColor(game, game.grid.requiredColor(row, col), row, col)) filled++;
-        }
-    }
-    return { harness, filled };
 }
 
 /** 96 例单珠矩阵（3 色 × 有无目标色 × lift × scale × lod × 基尺）。 */
@@ -142,7 +108,7 @@ function legacyFlowSeal(): Record<string, string> {
         const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         builder.begin();
         drawLegacyTenBead(builder, 100, 200, fx.colorIdx, fx.opts);
-        out[fx.label] = sha(serialize(builder.end()).join('\n'));
+        out[fx.label] = sha(serializeFlow(builder.end()).join('\n'));
     }
     return out;
 }
@@ -164,9 +130,9 @@ function layerSeal(): { nonHole: Record<string, string>; hole: Record<string, st
 function frameSeal(): {
     total: number; kinds: Record<string, number>; sha: string; filled: number; fillableTotal: number; flow: string[];
 } {
-    const { harness, filled } = halfBoardHarness('wxgame.beads.test.s211-seal-frame');
+    const { harness, filled } = sealHalfBoardHarness('wxgame.beads.test.s211-seal-frame');
     assert.equal(filled, 78);
-    const flow = serialize(renderModel(harness));
+    const flow = renderSealFlow(harness);
     const kinds: Record<string, number> = {};
     for (const line of flow) {
         const kind = (JSON.parse(line) as { kind: string }).kind;
@@ -179,12 +145,8 @@ const a = { legacy: legacyFlowSeal(), layers: layerSeal(), frame: frameSeal() };
 const b = { legacy: legacyFlowSeal(), layers: layerSeal(), frame: frameSeal() };
 assert.deepEqual(b, a); // 两遍等值 ⇒ 无隐藏状态 / 无随机（L4）
 
-const empty = createBeadsHarness({
-    noAssemble: true,
-    levels: [simpleTestLevel({ cols: 13, rows: 12, pattern: Array.from({ length: 12 }, () => '1231231231231') })],
-    saveKey: 'wxgame.beads.test.s211-seal-empty',
-});
-const emptyFlow = serialize(renderModel(empty));
+const empty = sealEmptyHarness('wxgame.beads.test.s211-seal-empty');
+const emptyFlow = renderSealFlow(empty);
 const snap = empty.game.snapshot;
 
 // [WXG-T-261] 复评流级差分取证用（env 门控，⛔ 默认不产、不进基准）：dump 两帧流原文，

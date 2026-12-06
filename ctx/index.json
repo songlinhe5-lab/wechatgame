@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "790bb2f1be6f0e3ec1e61e30f2263ad8a943513b631ae8f18db9345e961fa5cf",
+      "sha256": "e675376719ff075f6bdceaa8e152cb6e86f88639a9e78059c1c59e5c61130e2b",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 405,
-          "summary": "1 production/TASKS-DETAIL.md 509344 15236 normal",
+          "summary": "1 production/TASKS-DETAIL.md 510406 15259 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "8eb2aab46c8ec9922276aa2af9cc098e9b05b9b09950e0cef7d2a78c7d6e47b9",
+      "sha256": "f126aee683e043b29e0818c278a370685abf4613fa95402b074ece6f4c14d843",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 480 行 / 149074 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 481 行 / 149337 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+481 · §待排（backlog，无号，立项时领取…=451+31",
+          "summary": "§WXG 任务台账（SSOT）=1+482 · §待排（backlog，无号，立项时领取…=452+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15236 行 / 509344 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15259 行 / 510406 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15237 · §WXG-T-1170=14980+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15260 · §WXG-T-1170=14980+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81180,17 +81180,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 509344,
-      "lines": 15236,
-      "sha256": "def89c3025fc8ac3ecadbca0a7320e9d786e2e6c403dbee53453334ccfd95e12",
+      "tokens": 510406,
+      "lines": 15259,
+      "sha256": "fd7e38836d83315d4709d0f0134dd33ade97dba416e70d6dfe50ed10a9e89b73",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15237,
-          "tokens": 509327,
+          "endLine": 15260,
+          "tokens": 510389,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100873,12 +100873,25 @@
           "anchor": "§WXG-T-1180",
           "level": 2,
           "startLine": 15224,
-          "endLine": 15237,
-          "tokens": 654,
+          "endLine": 15235,
+          "tokens": 644,
           "summary": "TODO-LV-04 全池倒计时二次校准「开闸批」（交接包） · 负责：主理人(Qoder)·规划+执行轨 · 状态：\ud83d",
           "keywords": [
             "WXG",
             "TODO",
+            "Qoder"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1181",
+          "level": 2,
+          "startLine": 15236,
+          "endLine": 15260,
+          "tokens": 1068,
+          "summary": "封箱复取器与判据夹具同源根治（frame78 1838 ≠ 1836） · 负责：主理人(Qoder)·规划+施工同会话",
+          "keywords": [
+            "WXG",
+            "frame78",
             "Qoder"
           ]
         }
@@ -100886,17 +100899,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 149074,
-      "lines": 480,
-      "sha256": "a9aae1b4b1c984b226ee9cf09f9f8d311af063278f37089e874a1ea3e4b8cd5e",
+      "tokens": 149337,
+      "lines": 481,
+      "sha256": "34b80dc983b503ed30b178e5ed22ff3691587bfe955e4a58deef93946dc0eb77",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 481,
-          "tokens": 149065,
+          "endLine": 482,
+          "tokens": 149328,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100909,8 +100922,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 451,
-          "endLine": 481,
+          "startLine": 452,
+          "endLine": 482,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -112617,9 +112630,9 @@
     },
     {
       "path": "production/qa/beads/test-cases-k-ledger-2.md",
-      "tokens": 17317,
-      "lines": 205,
-      "sha256": "e93f1d43ea6577c1b4f5b4b65a5650c2b92b5be5818d9c4f7e524c52054a8f74",
+      "tokens": 18061,
+      "lines": 214,
+      "sha256": "20f6a9aae033f2d31c47460ffdd7d6fb8114c12f1ce110827e4bdfac8b6e9984",
       "tier": "normal",
       "sections": [
         {
@@ -112879,10 +112892,26 @@
           ]
         },
         {
-          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "anchor": "§K.5.1-补19 封箱夹具同源口径（2026-12-06 · WXG-T-1181 · **非复评批：基线数值零改动**）",
           "level": 3,
           "startLine": 193,
           "endLine": 201,
+          "tokens": 710,
+          "summary": "通道声明：本段不是第二十九次复评，不产生新锚。夹具 wxg-t-211-s3-seal.json（含 provenanc",
+          "keywords": [
+            "WXG",
+            "wxg",
+            "seal",
+            "json",
+            "provenanc",
+            "封箱夹具同源"
+          ]
+        },
+        {
+          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "level": 3,
+          "startLine": 202,
+          "endLine": 210,
           "tokens": 357,
           "summary": "引用项 内容 出处 QA 处置",
           "keywords": [
@@ -112896,8 +112925,8 @@
         {
           "anchor": "§K.7 本节残留与回改触发器（诚实登记，不得被\"已建例\"掩盖）",
           "level": 3,
-          "startLine": 202,
-          "endLine": 206,
+          "startLine": 211,
+          "endLine": 215,
           "tokens": 288,
           "summary": "① assets-spec 7.13 判据 ③ 的「C12 强读法」引用行需 art 订正（K.6）；② C12 弱读的",
           "keywords": [
@@ -128369,9 +128398,9 @@
     },
     {
       "path": "production/specs/beads-lv03-tier-badge-calm-timer/checklist.md",
-      "tokens": 2848,
+      "tokens": 2942,
       "lines": 56,
-      "sha256": "9c9e958c4105b7bdb04b8cba2224b6356c74f10e0915fec21b4a5060e2b00837",
+      "sha256": "1fe6726249e3801e85a0587071143879befde4b40faa9986ef0328957eba9ba2",
       "tier": "normal",
       "sections": [
         {
@@ -128379,7 +128408,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 2831,
+          "tokens": 2926,
           "summary": "执行端逐项勾选须附实测读数；盲审端零信任复核（⛔ 勾了不算，diff/门禁/断言才算）。",
           "keywords": [
             "Checklist",
@@ -128452,7 +128481,7 @@
           "level": 2,
           "startLine": 42,
           "endLine": 50,
-          "tokens": 882,
+          "tokens": 976,
           "summary": "结论：PASS（4 条 P2 非阻断登记）。门禁实测：定向 11 文件 148/148；typecheck/arch/e",
           "keywords": [
             "0c874256..44c79386",
@@ -129276,6 +129305,450 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-seal-recapture-drain/checklist.md",
+      "tokens": 2163,
+      "lines": 58,
+      "sha256": "dc1574fcd78706daff016a3ff5a34a9b59d30e0196bd3bf347caddaea5053eb7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 封箱复取器与判据夹具同源根治（WXG-T-1181）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 59,
+          "tokens": 2141,
+          "summary": "关联：production/specs/beads-seal-recapture-drain/spec.md ｜ tas",
+          "keywords": [
+            "Checklist",
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "seal"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 12,
+          "tokens": 296,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 164,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（工作树里那个 idle-hint.ts.me",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "idle",
+            "hint",
+            "工程红线"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 36,
+          "tokens": 630,
+          "summary": "[x] 定向单测全绿（无跳过 / 无削弱）：bead-style-seal 12/12 · ui-golden 13/1",
+          "keywords": [
+            "bead",
+            "style",
+            "seal",
+            "golden",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 40,
+          "tokens": 81,
+          "summary": "[x] 不适用：未改 packages/framework/src/（免 framework:sync）；未改 UI 几",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "sync",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 48,
+          "tokens": 261,
+          "summary": "[x] production/TASKS.md 头注改「已分配至 1181 / 下一可用 1182」+ 主表新增 WXG",
+          "keywords": [
+            "production",
+            "TASKS",
+            "WXG",
+            "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 遗留给规划端的三条（本单只报不修）",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 53,
+          "tokens": 191,
+          "summary": "1. P2-A play-page.ts:764：flightCount > 0 时 toTray 路无条件成对发 fl",
+          "keywords": [
+            "play",
+            "page",
+            "flightCount",
+            "toTray",
+            "遗留给规划端",
+            "的三条"
+          ]
+        },
+        {
+          "anchor": "§7 沉淀候选（本单未写 `knowledge/**`，待主理人汇编入账）",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 59,
+          "tokens": 376,
+          "summary": "1. 【测试/测试守卫】同一测试夹具在多份工装里各写一遍，是读数漂移的温床——正解不是「四处同步改」，而是抽唯一真源 +",
+          "keywords": [
+            "knowledge/**",
+            "knowledge",
+            "沉淀候选",
+            "本单未写",
+            "待主理人汇编",
+            "入账"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-seal-recapture-drain/spec.md",
+      "tokens": 2498,
+      "lines": 99,
+      "sha256": "b3e666c475fd2708f37395381484cd2725fd9e5088b10f11285c46c5220faea7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: 封箱复取器与判据夹具同源根治（frame78 1838 ≠ 1836）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 100,
+          "tokens": 2474,
+          "summary": "Feature: beads-seal-recapture-drain",
+          "keywords": [
+            "Spec",
+            "frame78",
+            "Feature",
+            "beads",
+            "seal",
+            "recapture"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 30,
+          "tokens": 312,
+          "summary": "WXG-T-1179 盲审登记 P2-3：官方复取器 bead-style-seal-recapture.ts 跑出的 ",
+          "keywords": [
+            "Why",
+            "WXG",
+            "bead",
+            "style",
+            "seal",
+            "recapture"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 41,
+          "tokens": 316,
+          "summary": "games/beads/tests/seal-fixture.ts（新增，唯一真源）：sealLevel / sealH",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "tests",
+            "seal"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 54,
+          "tokens": 334,
+          "summary": "导出符号与签名（games/beads/tests/seal-fixture.ts）：",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "seal",
+            "fixture",
+            "接口"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 55,
+          "endLine": 75,
+          "tokens": 302,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 60,
+          "tokens": 28,
+          "summary": "games/beads/tests/seal-fixture.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "seal",
+            "fixture",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 61,
+          "endLine": 68,
+          "tokens": 122,
+          "summary": "games/beads/tests/bead-style-seal.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "bead",
+            "style",
+            "seal"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 75,
+          "tokens": 134,
+          "summary": "⛔ 任何 .scene / .prefab / .meta（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 76,
+          "endLine": 82,
+          "tokens": 333,
+          "summary": "❌ 生产运行期空容器对：flightCount > 0 但本路零珠时 drawFlights 仍发 flightsTra",
+          "keywords": [
+            "Out",
+            "Scope",
+            "flightCount",
+            "drawFlights",
+            "flightsTra",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 83,
+          "endLine": 100,
+          "tokens": 482,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径 —— 复取器追上判据",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 88,
+          "tokens": 169,
+          "summary": "WHEN 干净工作树跑 WXG211_CAPTURE=s3 … node --experimental-transfor",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "WXG211_CAPTURE",
+            "node",
+            "experimental",
+            "transfor"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态",
+          "level": 3,
+          "startLine": 89,
+          "endLine": 92,
+          "tokens": 68,
+          "summary": "WHEN sealEmptyHarness 出 frame0",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "sealEmptyHarness",
+            "frame0",
+            "边界",
+            "空状态"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 丢排空（静态门）",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 96,
+          "tokens": 75,
+          "summary": "WHEN 删去夹具内 harness.advance(0.3)（变异 M1）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "harness",
+            "advance",
+            "异常",
+            "丢排空"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 夹具参数漂移",
+          "level": 3,
+          "startLine": 97,
+          "endLine": 100,
+          "tokens": 117,
+          "summary": "WHEN rows: 12 改 11（M2）⇒ 3 例红；polygonVertices 解引用摘掉（M3）⇒ 2 例红",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "rows",
+            "polygonVertices",
+            "异常",
+            "夹具参数漂移"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-seal-recapture-drain/tasks.md",
+      "tokens": 1683,
+      "lines": 65,
+      "sha256": "fe8d66739b566a01d5c04cda22f365365904054f48adc503eeeaee4000f25387",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 封箱复取器与判据夹具同源根治（WXG-T-1181）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 66,
+          "tokens": 1662,
+          "summary": "关联 Spec：production/specs/beads-seal-recapture-drain/spec.md ",
+          "keywords": [
+            "Tasks",
+            "WXG",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 17,
+          "tokens": 280,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 56,
+          "tokens": 1205,
+          "summary": "[x] Task 1: 新建同源夹具唯一真源 games/beads/tests/seal-fixture.ts",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "games",
+            "beads",
+            "tests",
+            "seal"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 46,
+          "summary": "Task 2 depends on Task 1（同源件先存在，消费方才可 import）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends",
+            "import"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 63,
+          "endLine": 66,
+          "tokens": 33,
+          "summary": "仅由 wxgame-handoff-review 追加。当前：空（本包施工后尚未经独立盲审）。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

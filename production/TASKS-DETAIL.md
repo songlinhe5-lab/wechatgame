@@ -15233,4 +15233,27 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **产出**：`production/specs/beads-lv04-timing-recalib-gate/{spec,tasks,checklist}.md`；Base Commit `74e273fd`。T1→T5 拓扑（采集通道→台账/规程→分析器+selftest→变更单草案→文档/门禁/收尾）。工作树披露：基线含外部在途改动（bead-style 三测试 + seal-fixture.ts + staged 两件），⛔ 不触碰不提交，本批 commit 一律 `git commit -- <白名单路径>`。
 
-（施工记录待回填）
+## WXG-T-1181
+
+**封箱复取器与判据夹具同源根治（frame78 1838 ≠ 1836）** · 负责：主理人(Qoder)·规划+施工同会话 · 状态：✅ **施工完成（2026-12-06）**，待盲审
+
+用户令「规划frame78 1838≠1836 既有缺陷任务」⇒ 溯源 WXG-T-1179 盲审 P2-3 登记（`production/specs/beads-lv03-tier-badge-calm-timer/checklist.md`）：官方复取器 frame78 读数 1838（container 2/2）≠ 判据 1836（container 1/1）⇒「基准不可再生」。规划期用仓外探针（`/tmp/probe-seal.mjs`）实跑钉死根因链，**三条腿**：
+
+| 层 | 取证 |
+|---|---|
+| 直接因 | 复取器 `halfBoardHarness()` 缺 `harness.advance(0.3)`（WXG-T-1149 `66b0a714` 只加进测试侧那份）⇒ `flightCount = 32` 未回收 |
+| 放大因 | `play-page.ts:764 if (toTray) builder.beginContainer('flightsTray')` 只要 `flightCount > 0` 就**无条件成对开容器**（T-1154/T-1169），本路零珠 ⇒ 白 +2 条命令；容器 id 实测 `[tray, flightsTray]` |
+| 结构因 | 同一封箱夹具被写 **4 份**：`bead-style-seal.test.ts` / `-recapture.ts` / `-framediff.ts` / `ui-warm-paper-tokens.test.ts::sealStyleHarness`（末者无填格循环，用途不同，本单不动）；且出帧入口分裂（测试 `buildBeadsFrame` vs 工具 `buildBeadsView`） |
+
+**用户拍板（2026-12-06，AskUserQuestion 两问）**：① 修法口径 = **B 同源根治 + 静态门**（否 A 一行补 advance / C 视图侧条件开容器 / D 只登记不修）；② 交付形态 = **交接三件套 + 领新号**（否本会话直接施工）。
+
+**契约要点**：夹具唯一真源 = `games/beads/tests/seal-fixture.ts`（`sealHalfBoardHarness` 内含 `advance(0.3)` + `flightCount !== 0` 即 `throw` 的静态门 / `sealEmptyHarness` / `serializeFlow` / `renderSealFlow` 统一 `buildBeadsFrame`）；96/45 参数矩阵仍留复取器私有（K-051）；⛔ 不改 `src/`、⛔ 不改封箱夹具 JSON（基准 1836 本就正确，本次只让工具追上它）。
+
+**实测摘要**：`bead-style-seal` 12/12 · `ui-golden` 13/13 · `bead-size-tier` 25/25 · `bead-style-pool` 34/34 · `npx tsc --noEmit` exit 0；复取器重跑 `frame78 total=1836`（container 1/1）`frame0=1290`，与夹具 `s3` 节点**规范化深比较全等**（`frame78{total,kinds,sha,filled,fillableTotal}` / `frame0` / `legacyFlow` 96 / `facetNonHoleLayers` 45 / `facetHoleLayer` 45 / `fixture`），`sha256(flow) === s3.frame78.sha`，两遍确定性自证通过；变异自证 3 红 1 绿（M1 去排空→抛静态门 2 红 / M2 rows 12→11→3 红 / M3 摘 polygonVertices 解引用→2 红 / M4 入口退回 buildBeadsView→绿，如实登记为「判据不守入口，靠同源单入口消除」）。
+
+**只报不修（三条，见交接包 §5 / checklist §6）**：P2-A `play-page.ts:764` 生产空容器对浪费（需 `src/` + 第二十九次复评）；P2-B `bead-style-framediff.ts::ARMS` 自 2026-11-29 风格池收敛后失效（`lineart-18`/`dual-tone-13` 不在 `registeredStyleIds()`，现池 matte/jelly/pearl 与 facet-4 同构 ⇒ 臂间必互异护栏亦红）；P3 夹具 `s3.frame78.flow` 与其 `sha` 自不一致（仅 1 行计时器色值 `#2A2E43`→现码 `#6E7288`，无判据引用）。
+
+**领号撞号披露（K-137）**：规划时台账头注为「下一可用 1180」，施工期间并发会话（LV-04 开闸批 `c600bf8c`）已占 1180 ⇒ 本单改领 **1181**（头注相应改「下一可用 1182」）。
+
+**产出**：`production/specs/beads-seal-recapture-drain/{spec,tasks,checklist}.md`；代码 = `games/beads/tests/{seal-fixture.ts(新),bead-style-seal.test.ts,bead-style-seal-recapture.ts,bead-style-framediff.ts}`；Base Commit `c600bf8c`。
+

@@ -190,6 +190,15 @@
 > - **流级差分（未解释 0 条）**：唯一插入段 = `beginContainer('tray')`/`endContainer` 一对（S3 矢量臂同样容器化，容器命令进流）；空槽 mask 回 cell 与有珠槽 `tintSocketSize` 均为 tint 臂行为，封箱（矢量臂）零扰动；最强反证 = 珠体族 `legacyFlow` 96/96、facet 45/45 逐字节全等。
 > - **判据同步**：新增常数 `T1096_TRAY_CONTAINER = 2` + 键 26 断言 + 台账 `recheck-26-tray-container`（2/2）+ 两式与 `delta.container/containerEnd`、`totalDelta`、`s3.frame78.total` 1836 入账。
 
+### K.5.1-补19 封箱夹具同源口径（2026-12-06 · WXG-T-1181 · **非复评批：基线数值零改动**）
+
+> - **通道声明**：本段**不是**第二十九次复评，不产生新锚。夹具 `wxg-t-211-s3-seal.json`（含 `provenance` / `recheckLedger`）**逐字节未动**，现锚仍 = `a6c1d8ea`（frame0 `1290` / frame78 `1836`）。
+> - **闭合的登记项**：`K.5.1-补18` 之后遗留的「官方复取器 `bead-style-seal-recapture.ts` frame78 读数 1838（container 2/2）≠ 判据 1836」（WXG-T-1179 盲审 P2-3，provenance `s3_frame_recheck_t1179`）⇒ **已闭合**：根因 = 复取器私有夹具缺 `harness.advance(0.3)` 排空（WXG-T-1149 `66b0a714` 只加进测试侧），飞行池未回收（`flightCount = 32`）⇒ `play-page.ts:764` 的 `toTray` 路无条件成对开 `flightsTray` 容器 ⇒ 白 +2 条命令。**基准 1836 本就正确，本次是让工具追上它。**
+> - **同源口径（此后 QA 复核一律按此）**：封箱夹具唯一真源 = `games/beads/tests/seal-fixture.ts` 的 `sealHalfBoardHarness` / `sealEmptyHarness` / `serializeFlow` / `renderSealFlow`；判据腿（`bead-style-seal.test.ts`）、复取器（`bead-style-seal-recapture.ts`）、差分器（`bead-style-framediff.ts`）**三方 import 同一件**，⛔ 任何一方再写私有副本即视为漂移源。夹具参数冻结：`13×12` / `pattern '1231231231231'×12` / `noAssemble` / 前 6 行填满 = `78`/`156` / `advance(0.3)`；出帧入口统一 `buildBeadsFrame`；polygon 经 `polygonVertices` 解引用为值语义。
+> - **静态门**：夹具排空后 `snapshot.flightCount !== 0` 当场 `throw` ⇒ 丢排空不可能静默改读数。反证实测（变异 M1）：删 `advance(0.3)` → 封箱 **2 例红**（非静默 +2）。
+> - **复现命令**：`WXG211_CAPTURE=s3 WXG211_SOURCE_REV=$(git rev-parse HEAD) node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/bead-style-seal-recapture.ts` ⇒ `frame78 total=1836 kinds={"polygon":376,"rect":936,"line":353,"circle":159,"container":1,"containerEnd":1,"text":10} frame0=1290 cases=96/45`；与入库 `s3` 节点规范化（键序无关）深比较全等，`sha256(flow) === s3.frame78.sha`。
+> - **本单不修（另批）**：① `play-page.ts:764` 零珠路的空容器对（生产每帧多 2 条命令，需 `src/` 改动 + 真复评）；② `bead-style-framediff.ts::ARMS` 存量失效（`lineart-18` / `dual-tone-13` 已出池）；③ 夹具 `s3.frame78.flow` 字段与其 `sha` 自不一致（历史取证副本，无判据引用）。
+
 ### K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）
 >
 > | 引用项 | 内容 | 出处 | QA 处置 |

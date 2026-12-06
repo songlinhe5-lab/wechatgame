@@ -15,7 +15,8 @@
  *   > —— 当时**无生产入口可走**（步 5 不越界造），失真的唯一风险 = 补丁未生效。
  * 现两条测量腿都走**玩家真实路径**：
  *   整帧腿 = `game.applySettingsAction('cycle-bead-style')` 循环到目标档 ⇒ snapshot ⇒
- *            `buildBeadsView` ⇒ `drawFilledBead(styleId)`；
+ *            封箱夹具 `renderSealFlow`（[WXG-T-1181] 同源件，内部走 `buildBeadsFrame`）
+ *            ⇒ `drawFilledBead(styleId)`；
  *   单珠腿 = 直接 `drawFilledBead(..., { styleId })`（同一入参通道）。
  * 生效自证因此从「函数引用读回」升为**断言 `game.beadStyle === 目标档`**（读的是 game 态，
  * 而非被打补丁的对象），并保留「臂间 total 必不同」的假阴护栏。
@@ -42,24 +43,25 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
-import {
-    RenderModelBuilder,
-    polygonVertices,
-    type DrawCommand,
-    type RenderModel,
-} from '@wxgame/framework';
+import { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, BEAD_CELL, BEAD_DRAW_INSET_SMALL, BEAD_SIZE_SMALL } from '../src/config/tuning.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
-import { buildBeadsView } from '../src/view/view-model.js';
+import { DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { drawFilledBead } from '../src/view/bead-render.js';
 import { registeredStyleIds } from '../src/view/bead-styles/registry.js';
-import { createBeadsHarness, placeColor, simpleTestLevel, type Harness } from './helpers.js';
+import type { Harness } from './helpers.js';
+import { renderSealFlow, sealEmptyHarness, sealHalfBoardHarness, serializeFlow } from './seal-fixture.js';
 
 const OUT_DIR = new URL('../../../temp/wxg-t-211-s5/', import.meta.url);
+/**
+ * ⚠ **存量失效（WXG-T-1181 同源改构时实测到，本单不修）**：`ARMS` 写的是 S5 当时的三档，
+ * 而 2026-11-29 风格池收敛后 `lineart-18` / `dual-tone-13` 已**退出可选池**（仍有绘制器，但
+ * `registeredStyleIds()` 不含 ⇒ `driveStyleTo` 红基线先报）。现池 = facet-4 + matte/jelly/pearl
+ * 三个同构 clone ⇒ 整帧 total 全等 ⇒ 「臂间必互异」护栏也会红。需规划端重定差分对象（另单）。
+ */
 /** 池序 = `registry.ts` 注册序（§12.6 正本行序）；`facet-4` = 现默认档 ⇒ 基准臂。 */
 const ARMS = ['facet-4', 'lineart-18', 'dual-tone-13'] as const;
 const BASELINE = 'facet-4';
-/** 夹具参数与 `bead-style-seal-recapture.ts::halfBoardHarness` 逐字同构（⛔ 另造夹具）。 */
+/** 夹具与判据 / 复取器同源 = `seal-fixture.ts`（[WXG-T-1181] ⛔ 不在本文件重写，⛔ 不再手补排空）。 */
 const FILLED_EXPECT = 78;
 
 function sha(value: string): string {
@@ -69,14 +71,6 @@ function sha(value: string): string {
 function dump(name: string, value: unknown): void {
     if (!existsSync(OUT_DIR)) mkdirSync(OUT_DIR, { recursive: true });
     writeFileSync(new URL(name, OUT_DIR), JSON.stringify(value, null, 2));
-}
-
-function serialize(model: RenderModel): string[] {
-    return model.commands.map((c: DrawCommand) =>
-        c.kind === 'polygon'
-            ? JSON.stringify({ ...c, points: Array.from(polygonVertices(model, c)) })
-            : JSON.stringify(c),
-    );
 }
 
 function kindCount(flow: readonly string[]): Record<string, number> {
@@ -103,53 +97,20 @@ function driveStyleTo(game: Harness['game'], id: string): void {
     assert.equal(game.beadStyle, id, `真实换肤入口未生效（实际 ${game.beadStyle}）⇒ 臂间将全等、Δ 恒 0（假阴）`);
 }
 
-function halfBoardHarness(): { harness: Harness; filled: number } {
-    const harness = createBeadsHarness({
-        noAssemble: true,
-        levels: [
-            simpleTestLevel({
-                cols: 13,
-                rows: 12,
-                pattern: Array.from({ length: 12 }, () => '1231231231231'),
-            }),
-        ],
-        saveKey: 'wxgame.beads.test.s211-s4-framediff',
-    });
-    const { game } = harness;
-    let filled = 0;
-    for (let row = 0; row < 6; row++) {
-        for (let col = 0; col < 13; col++) {
-            if (placeColor(game, game.grid.requiredColor(row, col), row, col)) filled++;
-        }
-    }
-    assert.equal(filled, FILLED_EXPECT);
-    return { harness, filled };
-}
-
-function frameFlow(harness: Harness): string[] {
-    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
-    builder.begin();
-    buildBeadsView(builder, harness.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-    return serialize(builder.end());
-}
-
 /** 整帧（半盘）：先把 harness 换肤到目标档，再出帧。 */
 function frame78(id: string): { total: number; kinds: Record<string, number>; sha: string } {
-    const { harness } = halfBoardHarness();
+    const { harness, filled } = sealHalfBoardHarness('wxgame.beads.test.s211-s4-framediff');
+    assert.equal(filled, FILLED_EXPECT);
     driveStyleTo(harness.game, id);
-    const flow = frameFlow(harness);
+    const flow = renderSealFlow(harness);
     return { total: flow.length, kinds: kindCount(flow), sha: sha(flow.join('\n')) };
 }
 
 /** 空盘整帧（非珠体族自证）。 */
 function frame0(id: string): { total: number; sha: string } {
-    const harness = createBeadsHarness({
-        noAssemble: true,
-        levels: [simpleTestLevel({ cols: 13, rows: 12, pattern: Array.from({ length: 12 }, () => '1231231231231') })],
-        saveKey: 'wxgame.beads.test.s211-s4-framediff-empty',
-    });
+    const harness = sealEmptyHarness('wxgame.beads.test.s211-s4-framediff-empty');
     driveStyleTo(harness.game, id);
-    const flow = frameFlow(harness);
+    const flow = renderSealFlow(harness);
     return { total: flow.length, sha: sha(flow.join('\n')) };
 }
 
@@ -158,7 +119,7 @@ function perBead(id: string): { total: number; kinds: Record<string, number> } {
     const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     builder.begin();
     drawFilledBead(builder, 100, 100, 1, { size: BEAD_CELL, inks: DEMO_BEAD_INKS, targetColorIdx: 2, styleId: id });
-    const flow = serialize(builder.end());
+    const flow = serializeFlow(builder.end());
     return { total: flow.length, kinds: kindCount(flow) };
 }
 
@@ -177,7 +138,7 @@ function perBeadSmall(id: string): { total: number; kinds: Record<string, number
         drawInset: BEAD_DRAW_INSET_SMALL,
         hideHole: true,
     });
-    const flow = serialize(builder.end());
+    const flow = serializeFlow(builder.end());
     return { total: flow.length, kinds: kindCount(flow) };
 }
 

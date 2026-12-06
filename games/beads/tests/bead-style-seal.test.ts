@@ -12,6 +12,8 @@
  *  - `fixture.*` = **夹具参数连参数一起登记**（breakout `--frames 180` 判例：不登记参数的基准不可复现）。
  *
  * 本文件**只读不算基准**（⛔ 不写文件、⛔ 不需 env 开关）⇒ 可以进全量 `vitest run`。
+ * ⚠ 整帧夹具（`halfBoardHarness` / `renderModel` / `serialize`）自 **WXG-T-1181** 起不在本文件
+ *   重写，一律 import `tests/seal-fixture.ts`（判据 / 官方复取器 / 差分工具同源，杜绝读数漂移）。
  * 四条腿（口径随复评更替，正本链 = `provenance.s3_frame_recheck{,_2,_3,_4,_5}`）：
  *  1. **什么都没变**：`drawLegacyTenBead` 的 96 例命令流 sha ≡ `head.legacyFlow`；
  *  2. **非孔零变更**：`facet-4` 层集 #1–#5 的 45 例 sha ≡ `s3.facetNonHoleLayers`
@@ -33,15 +35,14 @@ import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RenderModelBuilder, polygonVertices, type DrawCommand, type RenderModel } from '@wxgame/framework';
+import { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, HUD_BAND, PUZZLE_BAND, ZOOM_CTRL_HOT, zoomControlLayout } from '../src/config/tuning.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
-import { buildBeadsFrame } from '../src/view/view-model.js';
+import { DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { type FilledBeadOptions } from '../src/view/bead-render.js';
 import { drawLegacyTenBead } from '../src/view/bead-styles/legacy-ten.js';
 import { styleById } from '../src/view/bead-styles/registry.js';
 import type { BeadStyleInput, BeadStyleLayer } from '../src/view/bead-styles/contract.js';
-import { createBeadsHarness, placeColor, simpleTestLevel, type Harness } from './helpers.js';
+import { renderSealFlow, sealEmptyHarness, sealHalfBoardHarness, serializeFlow } from './seal-fixture.js';
 
 const SEAL = JSON.parse(
     readFileSync(new URL('__fixtures__/wxg-t-211-s3-seal.json', import.meta.url), 'utf8'),
@@ -285,14 +286,9 @@ function shiftY(c: Cmd, dy: number): void {
     if (Array.isArray(pts)) for (let i = 1; i < pts.length; i += 2) pts[i] = (pts[i] as number) - dy;
 }
 
-/** 现役空盘整帧流（0 填格）。 */
+/** 现役空盘整帧流（0 填格）；夹具与出帧同源 = `seal-fixture.ts`（WXG-T-1181）。 */
 function emptyBoardFlow(): string[] {
-    const empty = createBeadsHarness({
-        noAssemble: true,
-        levels: [simpleTestLevel({ cols: 13, rows: 12, pattern: Array.from({ length: 12 }, () => '1231231231231') })],
-        saveKey: 'wxgame.beads.test.s211-seal-empty-check',
-    });
-    return serialize(renderModel(empty));
+    return renderSealFlow(sealEmptyHarness('wxgame.beads.test.s211-seal-empty-check'));
 }
 
 /** 反演：drop 控件段 + 盘带族回移 dy ⇒ 应逐字节 ≡ HEAD 空盘锁；逐段计数供登记核对。 */
@@ -317,15 +313,6 @@ function reconcileToHead(flow: string[], dy: number) {
         kept.push(JSON.stringify(c));
     }
     return { flow: kept, dropped, droppedKinds, shifted, shiftedKinds };
-}
-
-/** 与抓取侧**同式**的序列化（polygon 顶点经 `polygonVertices` 解引用 = ADR-0024 值语义读法）。 */
-function serialize(model: RenderModel): string[] {
-    return model.commands.map((c: DrawCommand) =>
-        c.kind === 'polygon'
-            ? JSON.stringify({ ...c, points: Array.from(polygonVertices(model, c)) })
-            : JSON.stringify(c),
-    );
 }
 
 /* ───────────────────── 腿 1：96 例单珠矩阵（⛔ 参数只能来自夹具登记） ───────────────────── */
@@ -361,7 +348,7 @@ function legacyFlowSeal(draw: (b: RenderModelBuilder, opts: FilledBeadOptions, c
         const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         builder.begin();
         draw(builder, fx.opts, fx.colorIdx);
-        out[fx.label] = sha(serialize(builder.end()).join('\n'));
+        out[fx.label] = sha(serializeFlow(builder.end()).join('\n'));
     }
     return out;
 }
@@ -396,44 +383,12 @@ function layerSeal(): { nonHole: Record<string, string>; hole: Record<string, st
 
 /* ───────────────────── 腿 4：§11.2 同构夹具整帧 ───────────────────── */
 
-/** §11.2 原夹具的**同构**重立：13×12、前 6 行填满 = 78 填 / 78 空 / 156 可填。 */
-function halfBoardHarness(saveKey: string): { harness: Harness; filled: number } {
-    const harness = createBeadsHarness({
-        noAssemble: true,
-        levels: [
-            simpleTestLevel({
-                cols: 13,
-                rows: 12,
-                pattern: Array.from({ length: 12 }, () => '1231231231231'),
-            }),
-        ],
-        saveKey,
-    });
-    const { game } = harness;
-    let filled = 0;
-    for (let row = 0; row < 6; row++) {
-        for (let col = 0; col < 13; col++) {
-            if (placeColor(game, game.grid.requiredColor(row, col), row, col)) filled++;
-        }
-    }
-    // [WXG-T-1149] 封箱对象 = 静态空池帧。Task 4 飞行 155ms + fillPop 120ms ⇒ 推进 300ms 后回收，
-    // 再与既有金样对拍；⛔ 不重抓、不改任何期望 sha/kind/total。
-    harness.advance(0.3);
-    return { harness, filled };
-}
-
-function renderModel(harness: Harness): RenderModel {
-    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
-    builder.begin();
-    buildBeadsFrame(builder, harness.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-    return builder.end();
-}
-
-/** §11.2 同构夹具（13×12 / 78 填）整帧命令流；与 `frameSeal()` 同源，腿 4a 的闭合自证也读它。 */
+/** §11.2 同构夹具（13×12 / 78 填）整帧命令流；与 `frameSeal()` 同源，腿 4a 的闭合自证也读它。
+ *  夹具构造 / 排空飞行池 / 出帧均 = `seal-fixture.ts`（WXG-T-1181 同源根治）。 */
 function frameFixture(): { flow: string[]; fillableTotal: number } {
-    const { harness, filled } = halfBoardHarness('wxgame.beads.test.s211-seal-frame-check');
+    const { harness, filled } = sealHalfBoardHarness('wxgame.beads.test.s211-seal-frame-check');
     if (filled !== 78) throw new Error(`夹具同构自证失败：填格 ${filled} ≠ 78`);
-    return { flow: serialize(renderModel(harness)), fillableTotal: harness.game.grid.fillableTotal };
+    return { flow: renderSealFlow(harness), fillableTotal: harness.game.grid.fillableTotal };
 }
 
 function frameSeal(): SealSide['frame78'] & { fillableTotal: number } {

@@ -45,7 +45,7 @@
 
 - **P2-1**：`config/tuning/level-select.ts` tierBadge 注释「底缘 = 槽底（iy+imageH）」与代码（顶缘=槽顶）不符 ⇒ ✅ **已关闭（2026-12-05 盲审端小批）**：注释订正为「顶缘=槽顶（y-up 系 iy+imageH 即槽顶，by=iy+imageH−h）」，镜像经 `framework:sync` 同步、`sync:check` 绿。
 - **P2-2**：白名单扩单（镜像×9 + 封箱 2 件 + spec §4 自补行）执行端自述用户 AskUserQuestion 批准，盲审端无法复核会话记录 ⇒ ✅ **已关闭（用户 2026-12-05 盲审收口时追认，仿 WXG-T-1175 ① 判例）**；机械核验已过（镜像一致性 + 零断言改动）。
-- **P2-3**：官方复取器 `bead-style-seal-recapture.ts` frame78 读数 1838（container 2/2）≠ 测试路径 1836 = 本批前既有不同步，已登记 provenance `s3_frame_recheck_t1179` ⇒ 规划端另批处置（K-243 只报不修，本批处置正确）。
+- **P2-3**：官方复取器 `bead-style-seal-recapture.ts` frame78 读数 1838（container 2/2）≠ 测试路径 1836 = 本批前既有不同步，已登记 provenance `s3_frame_recheck_t1179` ⇒ 规划端另批处置（K-243 只报不修，本批处置正确）。**→ 另批已立并收口：WXG-T-1181（2026-12-06，`production/specs/beads-seal-recapture-drain/`）**：夹具同源根治 + 空池静态门 ⇒ 复取器现读 1836 与入库基准逐字段全等（基线数值零改动，非第二十九次复评）；QA 口径行 = `test-cases-k-ledger-2.md` §K.5.1-补19。
 - **P2-4**：harness/真机视觉目检未做（对比度 4.63:1 已补测达标、几何断言代证）⇒ 留真机批。**前置阻塞已解除（2026-12-06）**：① 凭证断链修好——`.env.local` 两变量早在 2026-10 就填了，但 MCP 子进程只继承 IDE 环境、不读该文件 ⇒ `real_device_preview` 恒报 `configMissing`；现经 `tools/scripts/mcp-with-env.sh` 注入（正本 `my-mcp/servers.json`，详 `my-mcp/README.md` §9）。② 旧包坑修好——原产物是 12-02 的（不含本批三处视觉变更），因 `games/beads/cocos/package.json` 声明的两个扩展在该工程 `extensions/` 里缺失，CLI 构建 `startup...` 即退却报「构建完成」（判据仅「入口文件存在」）⇒ 已软链补扩展并重构建，新 bundle `assets/main/index.js` 实测含 `wallTierBadges`×2 / `detailColorCount`×2 / `tierBadge`×3，主包 3615.1 KB（210 文件）达标。**仍开放**：真机扫码目检本体（需 IDE 的 MCP 重启一次让 env 生效 + 微信公众平台 IP 白名单加本机公网 IP）。
 
 ## 收尾闭环
