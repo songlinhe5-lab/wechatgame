@@ -130586,9 +130586,9 @@
     },
     {
       "path": "production/specs/beads-mt-01-gallery/tasks.md",
-      "tokens": 5405,
+      "tokens": 5442,
       "lines": 113,
-      "sha256": "c859776cdf25d0f624e50fb61a00a8d61e5f1ac2b51ffeab1c0a614a6491508b",
+      "sha256": "3e603beb205c4cee52d73cd305dc0569ce857bfd95c81f0c1dfa1d598e14fcc4",
       "tier": "normal",
       "sections": [
         {
@@ -130596,7 +130596,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 114,
-          "tokens": 5385,
+          "tokens": 5422,
           "summary": "关联 Spec：production/specs/beads-mt-01-gallery/spec.md ｜ Task ",
           "keywords": [
             "Tasks",
@@ -130612,7 +130612,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 14,
-          "tokens": 371,
+          "tokens": 408,
           "summary": "",
           "keywords": [
             "Trae",

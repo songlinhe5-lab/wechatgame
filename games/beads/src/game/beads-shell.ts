@@ -60,7 +60,7 @@ import {
     type MenuAnchors,
     type PowerupType,
 } from '../config/tuning.js';
-import { ARC_OPEN_MAX, ARCS } from '../config/arcs.js';
+import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs.js';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { requestRewardedAd } from './beads-game/effects-dispatch.js';
@@ -1427,7 +1427,10 @@ export class BeadsShell implements Game {
 
     /** [WXG-T-1186] 打开展厅：落当前走马灯大关与当前全局材质（仅局部预览）。 */
     private _openGallery(): void {
-        this._galleryArc = Math.max(0, Math.min(ARCS.length - 1, this._menu.offset));
+        // T-Fix-04 ③：与 open-signin / open-settings / open-skins 一致，先进清选关页淡出残余
+        // `pageFade`（否则选关页淡出中途点展厅会泄漏转场态）。
+        this._cancelPageFx();
+        this._galleryArc = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._menu.offset));
         this._galleryPreviewStyle = this.play.beadStyle;
         this._syncGalleryOwnership();
         this._viewData.galleryLockedHint = '';
@@ -1447,7 +1450,7 @@ export class BeadsShell implements Game {
     }
 
     private _stepGalleryArc(delta: number): void {
-        const next = Math.max(0, Math.min(ARCS.length - 1, this._galleryArc + delta));
+        const next = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._galleryArc + delta));
         if (next === this._galleryArc) return;
         this._galleryArc = next;
         this._refreshGallery();
@@ -1455,10 +1458,9 @@ export class BeadsShell implements Game {
 
     /** 只在打开 / 翻章时重建预分配槽位；普通绘制帧零分配。 */
     private _refreshGallery(): void {
-        const arc = ARCS[this._galleryArc];
+        // T-Fix-04 ②：展厅章节真源 = `OPEN_ARCS`（开放章），与走马灯装载同源。
+        const arc = OPEN_ARCS[this._galleryArc];
         const stars = this.play.starsByLevelRaw;
-        let cleared = 0;
-        let total = 0;
         let totalCleared = 0;
         let totalStars = 0;
         for (let i = 0; i < stars.length; i += 1) {
@@ -1466,19 +1468,35 @@ export class BeadsShell implements Game {
             totalCleared += s > 0 ? 1 : 0;
             totalStars += s;
         }
-        for (let slot = 0; slot < this._gallerySlots.length; slot += 1) {
-            const ref = arc?.levelRefs[slot];
-            const index = ref ? ref[0] - 1 : -1;
-            this._gallerySlots[slot] = index;
-            this._galleryLevels[slot] = index >= 0 ? this._wallBaseLevels[index] : undefined;
-            if (ref) {
-                total += 1;
-                if ((stars[index] ?? 0) > 0) cleared += 1;
+        // T-Fix-03：`arc.levelRefs` 是 1-based 闭区间数组（非单关），必须双层展开逐关填槽
+        // （口径同 `_prepareArcPrev`）；先清缓冲再填，热路径零分配。
+        const slots = this._gallerySlots;
+        const levels = this._galleryLevels;
+        for (let i = 0; i < slots.length; i += 1) {
+            slots[i] = -1;
+            levels[i] = undefined;
+        }
+        let cleared = 0;
+        let total = 0;
+        let slot = 0;
+        const refs = arc?.levelRefs;
+        if (refs) {
+            for (let r = 0; r < refs.length && slot < slots.length; r += 1) {
+                const range = refs[r]!;
+                for (let lv = range[0]; lv <= range[1] && slot < slots.length; lv += 1) {
+                    const index = lv - 1;
+                    if (index < 0 || index >= this._wallBaseLevels.length) break;
+                    slots[slot] = index;
+                    levels[slot] = this._wallBaseLevels[index];
+                    total += 1;
+                    if ((stars[index] ?? 0) > 0) cleared += 1;
+                    slot += 1;
+                }
             }
         }
         const v = this._viewData;
         v.galleryArcIndex = this._galleryArc;
-        v.galleryArcCount = ARCS.length;
+        v.galleryArcCount = OPEN_ARCS.length;
         v.galleryArcTitle = arc?.title;
         v.galleryArcCleared = cleared;
         v.galleryArcTotal = total;
@@ -1496,12 +1514,13 @@ export class BeadsShell implements Game {
         const level = this._wallBaseLevels[index];
         if (!level) return false;
         const diff = difficultyOf(level);
-        const arc = ARCS[this._galleryArc];
+        const arc = OPEN_ARCS[this._galleryArc];
         const v = this._viewData;
         v.galleryCardLevelIndex = index;
         v.galleryCardLevel = level;
         v.galleryCardChapterTitle = arc?.title;
-        v.galleryCardSeq = slot + 1;
+        // T-Fix-04 ①：馆藏号 = 1-based **全局**关号（`index + 1`），非章内槽号（§3.3 / §6 Scenario 4）。
+        v.galleryCardSeq = index + 1;
         v.galleryCardTierLabel = diff.label;
         v.galleryCardColorCount = diff.c;
         v.galleryCardBeadCount = diff.n;

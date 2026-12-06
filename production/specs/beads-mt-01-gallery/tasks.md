@@ -9,7 +9,7 @@
 1. 完整阅读 `production/specs/beads-mt-01-gallery/spec.md`、`tasks.md`、`checklist.md` 及 Spec 中列出的权威来源与 `K-045/K-046/K-051/K-089/K-167/K-175/K-243/K-245` 教训。
 2. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
 3. 严守 `spec.md §4` 文件变更白名单与 `AGENTS.md §3`（L1–L5、热路径零分配、零裸 hex/rgba、禁止 Math.random()、view 零 `overlay ===` 分支）；不得触碰 `§5 Out of Scope` 与工作树并发未提交文件 `games/beads/package.json`；若必须改动白名单外文件，立即停下回报。
-4. 按依赖顺序逐项完成 `## Tasks`，每项跑通对应验证命令后再勾选 `[x]`；收尾运行 `pnpm run framework:sync`、`pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run framework:sync:check`、定向 vitest 与 `pnpm run verify`，在干净提交锚用 `ui-golden-capture.ts` 重抓金样本（确认仅 `main-menu` 1 态变化）并登记 `docs/architecture/ui-architecture-beads.md §12`，更新 `checklist.md` 并输出工具调用清单。
+4. 按依赖顺序逐项完成 `## Tasks`，每项跑通对应验证命令后再勾选 `[x]`；收尾运行 `pnpm run framework:sync`、`pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run framework:sync:check`、定向 vitest 与 `pnpm run verify`，在干净提交锚用 `ui-golden-capture.ts` 重抓金样本（按 2026-12-06 用户裁定确认 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）官采漂移，其余 6 态 sha 逐字节不变）并登记 `docs/architecture/ui-architecture-beads.md §12`，更新 `checklist.md` 并输出工具调用清单。
 ```
 
 ## Tasks
@@ -76,26 +76,26 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] T-Fix-01（P1）展厅页缺章内收藏比渲染：
+- [x] T-Fix-01（P1）展厅页缺章内收藏比渲染：
   - **级别**：P1（违背 `spec.md §6` Scenario 1「当前大关名及章内收藏比」；`galleryArcCleared` / `galleryArcTotal` 已在 `beads-shell.ts:1483-1484` 投影，但 `view/gallery-view.ts:70-72` 只画 `galleryArcTitle`，用户可见信息缺失；`tests/gallery.test.ts:89-94` 未断言该比值）。
   - **目标文件**：`games/beads/src/view/gallery-view.ts`、`games/beads/tests/gallery.test.ts`、对应 Cocos 镜像（仅由 `pnpm run framework:sync` 生成）。
   - **具体修改要求**：在 `drawGalleryPage()` 当前大关标题行同时渲染 `data.galleryArcCleared ?? 0` / `data.galleryArcTotal ?? 0`（与全库进度同风格、零新增裸 hex/rgba、零导航判断、热路径零额外数组/对象分配）；在 `Scenario 1` 断言渲染文本包含该章已通关数与总数，并保持既有 `meta:overlay` / 零玩法事件断言不削弱。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/gallery.test.ts tests/ui-golden.test.ts && pnpm run typecheck && pnpm run check:arch && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`。
 
-- [ ] T-Fix-02（P1）交接启动指令残留旧金样本口径：
+- [x] T-Fix-02（P1）交接启动指令残留旧金样本口径：
   - **级别**：P1（`production/specs/beads-mt-01-gallery/tasks.md:12` 仍写「确认仅 `main-menu` 1 态变化」，与 `spec.md §4/§6`、SubTask 4.2、`checklist.md §4` 的 2026-12-06 用户裁定「5 态」冲突；后续执行端按此指令会误判已官采金样本并试图回退）。
   - **目标文件**：`production/specs/beads-mt-01-gallery/tasks.md`。
   - **具体修改要求**：将第 12 行改为「按 2026-12-06 用户裁定确认 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）官采漂移，其余 6 态 sha 逐字节不变」，不得改回 1 态口径。
   - **验证命令**：`pnpm run check:tasks && pnpm run check:links`。
 
-- [ ] T-Fix-03 **[P0]** `games/beads/src/game/beads-shell.ts:1469-1478` — `_refreshGallery()` 误把区间数组 `arc.levelRefs` 当单关数组按 `slot` 下标直取，导致全库 23 章每章仅槽 0（第 1 关）有数据、槽 1–8 全空（184/207 关在展厅永远消失且无法打开，`galleryArcTotal` 恒为 1 而非 9）
+- [x] T-Fix-03 **[P0]** `games/beads/src/game/beads-shell.ts:1469-1478` — `_refreshGallery()` 误把区间数组 `arc.levelRefs` 当单关数组按 `slot` 下标直取，导致全库 23 章每章仅槽 0（第 1 关）有数据、槽 1–8 全空（184/207 关在展厅永远消失且无法打开，`galleryArcTotal` 恒为 1 而非 9）
   - **目标文件**：`games/beads/src/game/beads-shell.ts`、`games/beads/tests/gallery.test.ts`、对应 Cocos 镜像（仅由 `pnpm run framework:sync` 生成）。
   - **修改要求**：
     1. 参照同文件 `_arcState`（L1880-1881）与 `_prepareArcPrev`（L2065-2068）的区间展开口径，先将预分配缓冲 `_gallerySlots` 置 `-1`、`_galleryLevels` 置 `undefined`，再双层遍历 `arc.levelRefs` 的每个 `[start, end]` 区间（1-based 闭区间），逐关展开填入槽位 `0..8`（守 `index < this._wallBaseLevels.length` 与 `slot < this._gallerySlots.length`），并按全部展开关卡累计 `total` 与 `cleared`（热路径零分配）。
     2. 同步补强 `tests/gallery.test.ts`：Scenario 1 必须断言 `galleryArcCleared === 3`、`galleryArcTotal === 9`、`gallerySlots` 全 9 槽等于 `[0, 1, 2, 3, 4, 5, 6, 7, 8]`；Scenario 2 翻到第 2 章（`A01`）须断言 `gallerySlots` 等于 `[9..17]`、`galleryArcTotal === 9`；Scenario 3 必须点击第 2 格（`slot = 1`，已通关）成功打开纪念卡并验证 `galleryCardLevelIndex === 1`，且点击第 3 格（`slot = 2`，有效关但未通关，非 `-1`）返回 `false`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/gallery.test.ts tests/beads-shell.test.ts && pnpm run framework:sync && pnpm run framework:sync:check`。
 
-- [ ] T-Fix-04 **[P1]** `games/beads/src/game/beads-shell.ts:1429-1505` — 展厅壳层三处契约与交互偏离：① `_openGalleryCard` L1504 `galleryCardSeq = slot + 1` 错用章内槽号而非 1-based 全局馆藏号 `index + 1`（违背 `spec.md §3.3` & `§6 Scenario 4`）；② `_openGallery`/`_stepGalleryArc`/`_refreshGallery` 读 `ARCS` 而非 `OPEN_ARCS`（违背 `spec.md §3.3` / `§6 Scenario 2` 与 `arcs.ts` 开放章约束）；③ `_openGallery` 漏调 `this._cancelPageFx()`（与 `open-signin`/`open-settings`/`open-skins` 不一致，选关页淡出中途点展厅会泄漏 `pageFade`）。
+- [x] T-Fix-04 **[P1]** `games/beads/src/game/beads-shell.ts:1429-1505` — 展厅壳层三处契约与交互偏离：① `_openGalleryCard` L1504 `galleryCardSeq = slot + 1` 错用章内槽号而非 1-based 全局馆藏号 `index + 1`（违背 `spec.md §3.3` & `§6 Scenario 4`）；② `_openGallery`/`_stepGalleryArc`/`_refreshGallery` 读 `ARCS` 而非 `OPEN_ARCS`（违背 `spec.md §3.3` / `§6 Scenario 2` 与 `arcs.ts` 开放章约束）；③ `_openGallery` 漏调 `this._cancelPageFx()`（与 `open-signin`/`open-settings`/`open-skins` 不一致，选关页淡出中途点展厅会泄漏 `pageFade`）。
   - **目标文件**：`games/beads/src/game/beads-shell.ts`、`games/beads/tests/gallery.test.ts`、对应 Cocos 镜像（仅由 `pnpm run framework:sync` 生成）。
   - **修改要求**：
     1. `_openGalleryCard` 改为 `v.galleryCardSeq = index + 1`；
@@ -104,7 +104,7 @@
     4. 在 `tests/gallery.test.ts` 补充第 2 章（`A01`）首关纪念卡 `galleryCardSeq === 10` 断言，确保不再回归为章内槽号 `1`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/gallery.test.ts tests/beads-shell.test.ts && pnpm run framework:sync && pnpm run framework:sync:check`。
 
-- [ ] T-Fix-05 **[P1]** `games/beads/src/view/gallery-view.ts:125,150,162` — 纪念卡视效重叠与无时间戳孤立分隔符：① L125 珠面底缘在 `yDown = 714`（`[444, 714]`）而 L162 未拥有材质红字提示 `galleryLockedHint` 画在 `yDown = 704`，直接压在作品底部像素上；② L150 当 `first.clearedAtMs === 0`（`formatDateYmd(0) === ''`）时渲染出末尾孤立分隔符 `首通 01:24 · `。
+- [x] T-Fix-05 **[P1]** `games/beads/src/view/gallery-view.ts:125,150,162` — 纪念卡视效重叠与无时间戳孤立分隔符：① L125 珠面底缘在 `yDown = 714`（`[444, 714]`）而 L162 未拥有材质红字提示 `galleryLockedHint` 画在 `yDown = 704`，直接压在作品底部像素上；② L150 当 `first.clearedAtMs === 0`（`formatDateYmd(0) === ''`）时渲染出末尾孤立分隔符 `首通 01:24 · `。
   - **目标文件**：`games/beads/src/view/gallery-view.ts`、`games/beads/tests/gallery.test.ts`、对应 Cocos 镜像（仅由 `pnpm run framework:sync` 生成）。
   - **修改要求**：
     1. 将 `drawGalleryCardPage` 中 `drawBeadFace` 的 yBottom 上移至 `DESIGN_H - 690 + shift`（作品落 `yDown ∈ [420, 690]`），并将 `galleryLockedHint` 下移至 `DESIGN_H - 720 + shift`（居中于作品底 690 与材质条视觉顶 752 之间，零重叠）；

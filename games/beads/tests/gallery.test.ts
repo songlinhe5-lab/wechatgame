@@ -92,8 +92,13 @@ describe('WXG-T-1186 Gallery', () => {
     expect(v.galleryTotalStars).toBe(6);
     expect(v.galleryMaxStars).toBe(LEVELS.length * STAR_MAX);
     expect(v.galleryArcTitle).toBe(ARCS[0]!.title);
+    expect(v.galleryArcCleared).toBe(3);
+    expect(v.galleryArcTotal).toBe(9);
+    expect(v.gallerySlots).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect((v.galleryLevels as unknown[] | undefined)?.every((l) => l !== undefined)).toBe(true);
     expect(r.shell.meta!.stamina).toBe(stamina);
     expect(frame(r.shell).some((c) => c.kind === 'text' && (c as { text: string }).text === '拼豆展厅')).toBe(true);
+    expect(frame(r.shell).some((c) => c.kind === 'text' && (c as { text: string }).text.includes('3/9'))).toBe(true);
     for (const type of ['board:selected', 'tray:stored', 'bead:placed', 'bead:rejected', 'powerup:used']) {
       expect(r.counts[type], type).toBe(0);
     }
@@ -106,9 +111,14 @@ describe('WXG-T-1186 Gallery', () => {
     const slots = view(r.shell).gallerySlots;
     expect(r.shell.tapMeta(pointFor(r.shell, 'gallery', 'gallery-prev-arc').x, pointFor(r.shell, 'gallery', 'gallery-prev-arc').y)).toBe(true);
     expect(view(r.shell).galleryArcIndex).toBe(0);
+    const next = pointFor(r.shell, 'gallery', 'gallery-next-arc');
+    r.shell.tapMeta(next.x, next.y);
+    expect(view(r.shell).galleryArcIndex).toBe(1);
+    expect(view(r.shell).galleryArcTitle).toBe(ARCS[1]!.title);
+    expect(view(r.shell).galleryArcTotal).toBe(9);
+    expect(view(r.shell).gallerySlots).toEqual([9, 10, 11, 12, 13, 14, 15, 16, 17]);
     for (let i = 0; i < ARCS.length + 2; i += 1) {
-      const p = pointFor(r.shell, 'gallery', 'gallery-next-arc');
-      r.shell.tapMeta(p.x, p.y);
+      r.shell.tapMeta(next.x, next.y);
     }
     expect(view(r.shell).galleryArcIndex).toBe(ARCS.length - 1);
     expect(view(r.shell).gallerySlots).toBe(slots);
@@ -123,15 +133,20 @@ describe('WXG-T-1186 Gallery', () => {
     const p = pointFor(r.shell, 'none', 'open-gallery');
     r.shell.tapMeta(p.x, p.y);
     const before = r.counts['meta:overlay'];
-    const empty = pointFor(r.shell, 'gallery', 'gallery-pick', 2);
-    expect(r.shell.tapMeta(empty.x, empty.y)).toBe(false);
+    const uncleared = pointFor(r.shell, 'gallery', 'gallery-pick', 2);
+    expect((view(r.shell).gallerySlots as unknown[])[2]).toBe(2);
+    expect(r.shell.tapMeta(uncleared.x, uncleared.y)).toBe(false);
     expect(r.shell.overlay).toBe('gallery');
     expect(r.counts['meta:overlay']).toBe(before);
     expect(hitTestMeta('gallery', -20, -20)).toBeNull();
-    const first = pointFor(r.shell, 'gallery', 'gallery-pick', 0);
-    expect(r.shell.tapMeta(first.x, first.y)).toBe(true);
+    const second = pointFor(r.shell, 'gallery', 'gallery-pick', 1);
+    expect(r.shell.tapMeta(second.x, second.y)).toBe(true);
     expect(r.shell.overlay).toBe('gallery-card');
-    expect(frame(r.shell).some((c) => c.kind === 'text' && (c as { text: string }).text === '完成纪念卡')).toBe(true);
+    expect(view(r.shell).galleryCardLevelIndex).toBe(1);
+    expect(view(r.shell).galleryCardSeq).toBe(2);
+    const texts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => (c as { text: string }).text);
+    expect(texts).toContain(`曼陀罗 · ${LEVELS[1]!.name} #2`);
+    expect(texts).toContain('完成纪念卡');
     r.shell.dispose();
   });
 
@@ -194,6 +209,58 @@ describe('WXG-T-1186 Gallery', () => {
     const texts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => (c as { text: string }).text);
     expect(texts).toContain('早期版本通关');
     expect(texts).not.toContain('首通 00:00 · ');
+    r.shell.dispose();
+  });
+
+  it('T-Fix-04: catalogue number is the global 1-based level index (A01 first level = #10)', () => {
+    const stars = new Array(LEVELS.length).fill(0);
+    stars[9] = 3;
+    const r = rig({ starsByUid: Object.fromEntries(KEYS.map((k, i) => [k, stars[i]])) });
+    const p = pointFor(r.shell, 'none', 'open-gallery');
+    r.shell.tapMeta(p.x, p.y);
+    const next = pointFor(r.shell, 'gallery', 'gallery-next-arc');
+    r.shell.tapMeta(next.x, next.y);
+    expect(view(r.shell).galleryArcTitle).toBe(ARCS[1]!.title);
+    const first = pointFor(r.shell, 'gallery', 'gallery-pick', 0);
+    expect(r.shell.tapMeta(first.x, first.y)).toBe(true);
+    expect(view(r.shell).galleryCardLevelIndex).toBe(9);
+    expect(view(r.shell).galleryCardSeq).toBe(10);
+    r.shell.dispose();
+  });
+
+  it('T-Fix-05: zero-timestamp first clear renders no dangling separator', () => {
+    const r = rig({
+      starsByUid: { [KEYS[0]!]: 3 },
+      firstClearByUid: { [KEYS[0]!]: { elapsedMs: 84320, stars: 2, clearedAtMs: 0 } },
+    });
+    const p = pointFor(r.shell, 'none', 'open-gallery');
+    r.shell.tapMeta(p.x, p.y);
+    const pick = pointFor(r.shell, 'gallery', 'gallery-pick', 0);
+    r.shell.tapMeta(pick.x, pick.y);
+    const texts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => (c as { text: string }).text);
+    expect(texts).toContain('首通 01:24');
+    expect(texts.some((t) => t.endsWith(' · '))).toBe(false);
+    r.shell.dispose();
+  });
+
+  it('T-Fix-05: locked-style hint sits between artwork bottom and style bar (no overlap)', () => {
+    const r = rig({ starsByUid: { [KEYS[0]!]: 3 } });
+    const p = pointFor(r.shell, 'none', 'open-gallery');
+    r.shell.tapMeta(p.x, p.y);
+    const pick = pointFor(r.shell, 'gallery', 'gallery-pick', 0);
+    r.shell.tapMeta(pick.x, pick.y);
+    const jelly = pointFor(r.shell, 'gallery-card', 'gallery-select-style', 2);
+    r.shell.tapMeta(jelly.x, jelly.y);
+    expect(view(r.shell).galleryLockedHint).toContain('装扮馆解锁');
+    const hint = frame(r.shell).find((c) => c.kind === 'text' && (c as { text: string }).text.includes('装扮馆解锁')) as
+      | { y: number; fill?: string }
+      | undefined;
+    expect(hint).toBeDefined();
+    expect(hint!.fill).toBe(DEFAULT_PALETTE.danger);
+    // 作品底缘 yDown 690 ⇔ yUp `DESIGN_H - 690`；材质条视觉顶 yDown 752 ⇔ yUp `DESIGN_H - 752`。
+    // 提示中线须落在开区间 (DESIGN_H - 752, DESIGN_H - 690) 内 ⇒ 与作品框零重叠。
+    expect(hint!.y).toBeGreaterThan(DESIGN_H - 752);
+    expect(hint!.y).toBeLessThan(DESIGN_H - 690);
     r.shell.dispose();
   });
 

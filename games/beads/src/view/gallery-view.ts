@@ -67,9 +67,11 @@ export function drawGalleryPage(
       fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 1, offsetY: -1, blur: 2 },
     });
-  builder.text(380, DESIGN_H - 382 + shift, data.galleryArcTitle ?? '', {
-    fill: palette.text, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
-  });
+  // T-Fix-01：当前大关标题行同时渲染章内收藏比（格式与全库进度 `x/y` 同风格，零新色）。
+  builder.text(380, DESIGN_H - 382 + shift,
+    `${data.galleryArcTitle ?? ''} ${data.galleryArcCleared ?? 0}/${data.galleryArcTotal ?? 0}`, {
+      fill: palette.text, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
+    });
   for (const button of layout.buttons) {
     if (button.id === 'gallery-prev-arc' || button.id === 'gallery-next-arc') {
       const prev = button.id === 'gallery-prev-arc';
@@ -116,13 +118,18 @@ export function drawGalleryCardPage(
   drawModalPlate(builder, palette, plate);
   title(builder, palette, plate.y, GALLERY_CARD_TITLE);
   const idx = data.galleryCardLevelIndex ?? -1;
-  builder.text(380, DESIGN_H - 350 + shift,
-    `${data.galleryCardChapterTitle ?? ''} · #${data.galleryCardSeq ?? idx + 1}`, {
+  const seq = data.galleryCardSeq ?? idx + 1;
+  const level = data.galleryCardLevel;
+  // T-Fix-05 ③：副标题含作品名（`level.name` 存在时）。
+  const subtitle = level?.name !== undefined
+    ? `${data.galleryCardChapterTitle ?? ''} · ${level.name} #${seq}`
+    : `${data.galleryCardChapterTitle ?? ''} · #${seq}`;
+  builder.text(380, DESIGN_H - 350 + shift, subtitle, {
       fill: palette.text, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
     });
-  const level = data.galleryCardLevel;
   if (level !== undefined) {
-    drawBeadFace(builder, level, 240, DESIGN_H - 714 + shift, 270, 270, palette,
+    // T-Fix-05 ①：作品底缘上移至 yDown 690（原 714），给下方红字提示让出净空。
+    drawBeadFace(builder, level, 240, DESIGN_H - 690 + shift, 270, 270, palette,
       undefined, data.galleryPreviewStyle ?? data.beadStyle, data.beadSize, 'center', false, undefined, true);
   }
   const styles = hallStyles();
@@ -146,8 +153,10 @@ export function drawGalleryCardPage(
   drawWoodContentFrame(builder, info.x, DESIGN_H - info.yDown - info.h + shift, info.w, info.h, false);
   const first: FirstClearRecord | undefined = data.galleryCardFirstClear;
   const iy = DESIGN_H - info.yDown - info.h + shift;
+  // T-Fix-05 ②：`clearedAtMs === 0` ⇒ `formatDateYmd` 为空串，不拼末尾孤立分隔符。
+  const firstDate = first ? formatDateYmd(first.clearedAtMs) : '';
   builder.text(info.x + 24, iy + info.h - 38,
-    first ? `首通 ${formatDurationMmSs(first.elapsedMs)} · ${formatDateYmd(first.clearedAtMs)}` : '早期版本通关', {
+    first ? `首通 ${formatDurationMmSs(first.elapsedMs)}${firstDate !== '' ? ` · ${firstDate}` : ''}` : '早期版本通关', {
       fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'left', baseline: 'middle',
     });
   builder.text(info.x + 24, iy + info.h - 82,
@@ -159,7 +168,8 @@ export function drawGalleryCardPage(
       fill: WOOD_CONTENT_TEXT, font: UI_FONT.label, align: 'left', baseline: 'middle',
     });
   if (data.galleryLockedHint) {
-    builder.text(380, DESIGN_H - 704 + shift, data.galleryLockedHint, {
+    // T-Fix-05 ①：红字提示下移至 yDown 720，居中于作品底 690 与材质条视觉顶 752 之间（零重叠）。
+    builder.text(380, DESIGN_H - 720 + shift, data.galleryLockedHint, {
       fill: palette.danger, font: UI_FONT.cell, align: 'center', baseline: 'middle',
     });
   }
