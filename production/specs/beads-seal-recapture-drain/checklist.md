@@ -51,9 +51,9 @@
   - 推送取证：`git push origin develop` ⇒ `c48715f8..d1f77646`；`git ls-remote origin develop` = `d1f7764693dbbb0e…`；`git reflog show origin/develop` @{0} = `d1f77646 … update by push`；`git rev-parse HEAD origin/develop` 两数相等
 
 ## 6. 遗留给规划端的三条（本单只报不修）
-1. **P2-A** `play-page.ts:764`：`flightCount > 0` 时 `toTray` 路无条件成对发 `flightsTray` 空容器 ⇒ 生产每帧多 2 条命令；修法需 `src/` 改动 + 封箱第二十九次复评。
-2. **P2-B** `bead-style-framediff.ts::ARMS` 陈旧：池收敛后 `lineart-18` / `dual-tone-13` 不在 `registeredStyleIds()`，现池 matte/jelly/pearl 与 facet-4 同构 ⇒ 脚本既红在「未注册」又红在「臂间必互异」⇒ 差分对象需重定。
-3. **P3** 夹具 `s3.frame78.flow` 与其 `sha` 自不一致（仅 1 行计时器色值旧）⇒ 该字段无判据引用；若要刷新须走「重抓 + 登记」，⛔ 手改。
+1. **P2-A** `play-page.ts:764`：`flightCount > 0` 时 `toTray` 路无条件成对发 `flightsTray` 空容器 ⇒ 生产每帧多 2 条命令；修法需 `src/` 改动 + 封箱第二十九次复评。 → WXG-T-1182
+2. **P2-B** `bead-style-framediff.ts::ARMS` 陈旧：池收敛后 `lineart-18` / `dual-tone-13` 不在 `registeredStyleIds()`，现池 matte/jelly/pearl 与 facet-4 同构 ⇒ 脚本既红在「未注册」又红在「臂间必互异」⇒ 差分对象需重定。 → WXG-T-1182
+3. **P3** 夹具 `s3.frame78.flow` 与其 `sha` 自不一致（仅 1 行计时器色值旧）⇒ 该字段无判据引用；若要刷新须走「重抓 + 登记」，⛔ 手改。 → WXG-T-1182
 
 ## 7. 沉淀候选（本单未写 `knowledge/**`，待主理人汇编入账）
 

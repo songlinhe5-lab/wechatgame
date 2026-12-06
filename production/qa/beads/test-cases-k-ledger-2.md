@@ -199,6 +199,14 @@
 > - **复现命令**：`WXG211_CAPTURE=s3 WXG211_SOURCE_REV=$(git rev-parse HEAD) node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/bead-style-seal-recapture.ts` ⇒ `frame78 total=1836 kinds={"polygon":376,"rect":936,"line":353,"circle":159,"container":1,"containerEnd":1,"text":10} frame0=1290 cases=96/45`；与入库 `s3` 节点规范化（键序无关）深比较全等，`sha256(flow) === s3.frame78.sha`。
 > - **本单不修（另批）**：① `play-page.ts:764` 零珠路的空容器对（生产每帧多 2 条命令，需 `src/` 改动 + 真复评）；② `bead-style-framediff.ts::ARMS` 存量失效（`lineart-18` / `dual-tone-13` 已出池）；③ 夹具 `s3.frame78.flow` 字段与其 `sha` 自不一致（历史取证副本，无判据引用）。
 
+### K.5.1-补20 第二十九次复评 + flow 字段刷新（2026-12-06 · WXG-T-1182 · **基线数值零改动**）
+>
+> - **复评锚** = 提交 `b3d17685`（含 P2-A/P2-B 施工件）干净 detached worktree；官方复取器两遍（`WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1`）产物 sha256 逐字相同（确定性自证 PASS）。
+> - **变更源**：① `play-page.ts::drawFlights` toTray 路改「本路有活跃珠才成对开 `flightsTray`」（1181 遗留 P2-A 收口）——封箱两帧 `flightCount=0` 走早退 ⇒ **两帧零扰动**：`frame78 total=1836 kinds={"polygon":376,"rect":936,"line":353,"circle":159,"container":1,"containerEnd":1,"text":10}`、`frame0=1290`、`cases=96/45` 与两帧 sha **逐字不变**；② 夹具 `s3.frame78.flow` **整段刷新**（1181 遗留 P3 收口）：旧 flow 计时器 text 行 `fill:#2A2E43` 为 T-1179 换色前旧值 ⇒ `sha256(flow)=1fe79b3c…` ≠ 登记 `febe50e7…`；复取器重出后仅该 1 行差异（`#2A2E43` → `#6E7288`），替换后 `sha256(flow.join('\n')) === s3.frame78.sha` 成立。⛔ 手改单行（K-053），搬运 = 脚本产物。
+> - **入账口径**：total 差 = 0 且两帧 sha 不变 ⇒ `recheckLedger` **无新入账项**（同 `s3_frame_recheck_t1106c` / `t1179` 纯改写先例）；provenance 新增 `s3_frame_recheck_t1182`。
+> - **后续复评批义务（本段起生效）**：凡 render 变更致 `frame78.sha` 变，`flow` 须**同批**经 `WXG211_DUMP_FLOW=1` 刷新；机械守卫 = `games/beads/tests/seal-fixture-consistency.test.ts`（`sha256(flow) ≡ sha ∧ flow.length ≡ total`，M4 变异实证：手改一行 ⇒ 当场红）。
+> - **同批收口的 P2-B**：`bead-style-framediff.ts::ARMS` 改从 `registeredStyleIds()` 真源派生（现池四臂 facet-4 同构），护栏翻转为「同构必全等」（用户 2026-12-06 拍板 Q1=A）；差分记录形态见 `bead-visual-style-spec §11.2-e`。
+
 ### K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）
 >
 > | 引用项 | 内容 | 出处 | QA 处置 |

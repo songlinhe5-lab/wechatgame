@@ -15274,7 +15274,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）
 
-**状态**：🔄 规划就绪（2026-12-06，Qoder·规划轨）；待执行端按 `production/specs/beads-seal-leftover-batch/` 施工。
+**状态**：✅ 施工完成待盲审（2026-12-06，Trae·执行端）；盲审范围 = `83805536..`（本单施工提交链，起点 = 规划提交）。
 
 **来源**：WXG-T-1181 盲审收口登记的「只报不修」三条（交接包 §6），用户令「待规划端另单」⇒ 本单领号 **1182**（头注同步改「下一可用 1183」；领号时核对 TASKS-DETAIL 无 1182 占号、未追踪文件无占号，K-046）。
 
@@ -15292,4 +15292,11 @@ tick 18.1  引 3.5  空 16.4 ms
 **并发披露（K-045/K-137，提交前实测订正）**：规划侦察期曾按 1181 登记预设 LV-04 在途件含台账 hunk；提交前 `git diff` 逐文件实证：台账两件仅含本单改动（LV-04 件已随其批次入库），他方在途实为 ctx×3（已暂存）+ `my-skills/wxgame-minigame-bridge/SKILL.md` ⇒ 本单用 pathspec 提交只裹三件套 + 台账两件，⛔ 不碰他方件；交接包启动指令第 5 条 / T5.2 / checklist §1 已同步订正为「提交前重新核对归属，若混入他方 hunk 则用 HEAD+本单编辑构造暂存隔离」。
 
 **产出**：`production/specs/beads-seal-leftover-batch/{spec,tasks,checklist}.md`（规划端只落交接包，不写业务代码）。
+
+**施工记录（执行端 Trae，2026-12-06）**：
+- **T1 P2-A**：`play-page.ts::drawFlights` toTray 路加预扫（`kind===BOARD_TO_TRAY ∧ progress<1`，标量循环 + break 零分配），零活跃 ⇒ 整路 return；头注订正保留 T-1149/1154/1169 归属注。镜像 `framework:sync` 生成（写入 1 件、`framework:sync:check` 绿）。flight-fx 23 + flow-audit 27 绿。
+- **T2**：ux03 前哨 L322 翻转 `.toBe(false)` + S7 新增回归例「纯 tray→board ⇒ 零 flightsTray」。**施工偏差披露（已按 K-060 补牙）**：spec 原设想 M2（预扫去 `progress<1`）由 ux03 前哨接红，实测**不红**——前哨夹具 C2b 通道只含 tray→board/board→board kind、无 board→tray ⇒ 同 spec §6「珠全落座（board→tray 全 progress=1）」场景在既有例集中无载体；已在白名单件 `ux03-render-baseline.test.ts` 前哨例内补 C2a 满池 board→tray 全落座断言段（1836 全 kind + progress=1 ⇒ 零容器对），M2 复跑转红（报错原文见 checklist §3）。
+- **T3 P2-B**：framediff `ARMS = registeredStyleIds()`、`BASELINE = ARMS[0]`、护栏翻转为 total/sha 全等（frame0 护栏保留）；实跑四臂 total=1836/sha 全等、闭合 holds、逐臂 beadStyle 断言过；§11.2-e 追加（取实跑读数）+ C7 指针行。M3 变异红（`MUT-M3 臂间必互异` AssertionError）还原复绿。
+- **T4**：守卫 `seal-fixture-consistency.test.ts` 红基线先行（`1fe79b3c ≠ febe50e7` 实证 P3）→ 干净锚 worktree `b3d17685` 复取两遍（frame78=1836/frame0=1290/cases=96/45 逐字不变、两遍产物 sha256 相同）→ flow 整段替换（diff 仅 1 行 `#2A2E43→#6E7288` + provenance + 补20 登记）→ 守卫转绿 + seal 12/12 + ui-golden 13/13 零重抓。M4 红（手改 L3514 ⇒ 守卫红）还原 `restored: identical`。锚 worktree 用后已清理。
+- **T5**：typecheck / check:arch / check:es5spread / check:frozen-values / 定向 vitest 146 例 / **verify 26 PASS 0 FAIL 0 SKIP** 全绿。pathspec 提交 `b3d17685`（T1–T3）+ 收尾提交（T4 夹具/文档 + T5 台账）；pre-commit 钩子机制性携带 ctx 生成件（hunks 逐块核对全部归因本单 spec.md 行数变化，口径同 1181 盲审 P2-5），他方在途件未裹挟。
 

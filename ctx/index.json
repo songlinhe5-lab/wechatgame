@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4473,
       "lines": 146,
-      "sha256": "b3fa08d42305aa2f570bbd9bbeca441313e6226dbca9bfc43e2f667f2659d585",
+      "sha256": "77895874e94086500b40d58560660b6d82d4ea66da53f16805e92f9671c6351c",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 512682 15295 normal",
+          "summary": "1 production/TASKS-DETAIL.md 513348 15302 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "50719ce3d7b13e9878e2c754e5693c6f70efed9f7ba52aaf70d8d7c2d5bec6cb",
+      "sha256": "0bc355d67617aba7db2c2e002960b60d6f4e4eabe35421264f87ba928b4601b2",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 482 行 / 149619 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 482 行 / 149749 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15295 行 / 512682 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15302 行 / 513348 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15296 · §WXG-T-1171=15051+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15303 · §WXG-T-1171=15051+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81329,17 +81329,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 512682,
-      "lines": 15295,
-      "sha256": "94e190b16f5793519aaab34ed4fb8dcff09306f429174a89f798da339e9f29a4",
+      "tokens": 513348,
+      "lines": 15302,
+      "sha256": "a1c7839e31a2ef5bb86b106894bd92d0d154605ed989e82afe0b29b192191438",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15296,
-          "tokens": 512665,
+          "endLine": 15303,
+          "tokens": 513331,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101048,8 +101048,8 @@
           "anchor": "§WXG-T-1182",
           "level": 2,
           "startLine": 15273,
-          "endLine": 15296,
-          "tokens": 1263,
+          "endLine": 15303,
+          "tokens": 1929,
           "summary": "名称：WXG-T-1181 遗留三条修复批（空容器对 / framediff ARMS / 夹具 flow）",
           "keywords": [
             "WXG",
@@ -101062,9 +101062,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 149619,
+      "tokens": 149749,
       "lines": 482,
-      "sha256": "85369010ff3aeb34e8b1f04f300eaca3a4eab54c429bb8cdbad66a51e9b35a24",
+      "sha256": "b974366abeb1ae90c1d1f3efe969d77cb24d37aaa9de59659f85e7b3e398c2f7",
       "tier": "hot",
       "sections": [
         {
@@ -101072,7 +101072,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 483,
-          "tokens": 149610,
+          "tokens": 149740,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -112924,9 +112924,9 @@
     },
     {
       "path": "production/qa/beads/test-cases-k-ledger-2.md",
-      "tokens": 18061,
-      "lines": 214,
-      "sha256": "20f6a9aae033f2d31c47460ffdd7d6fb8114c12f1ce110827e4bdfac8b6e9984",
+      "tokens": 18611,
+      "lines": 222,
+      "sha256": "11d19bbd0c501d60d23d63aa00bdf200fe47517e0027be9ccb021c9487b9354c",
       "tier": "normal",
       "sections": [
         {
@@ -113202,10 +113202,26 @@
           ]
         },
         {
-          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "anchor": "§K.5.1-补20 第二十九次复评 + flow 字段刷新（2026-12-06 · WXG-T-1182 · **基线数值零改动**）",
           "level": 3,
           "startLine": 202,
-          "endLine": 210,
+          "endLine": 209,
+          "tokens": 515,
+          "summary": "复评锚 = 提交 b3d17685（含 P2-A/P2-B 施工件）干净 detached worktree；官方复取器",
+          "keywords": [
+            "flow",
+            "WXG",
+            "b3d17685",
+            "detached",
+            "worktree",
+            "第二十九次复"
+          ]
+        },
+        {
+          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "level": 3,
+          "startLine": 210,
+          "endLine": 218,
           "tokens": 357,
           "summary": "引用项 内容 出处 QA 处置",
           "keywords": [
@@ -113219,8 +113235,8 @@
         {
           "anchor": "§K.7 本节残留与回改触发器（诚实登记，不得被\"已建例\"掩盖）",
           "level": 3,
-          "startLine": 211,
-          "endLine": 215,
+          "startLine": 219,
+          "endLine": 223,
           "tokens": 288,
           "summary": "① assets-spec 7.13 判据 ③ 的「C12 强读法」引用行需 art 订正（K.6）；② C12 弱读的",
           "keywords": [
@@ -129607,9 +129623,9 @@
     },
     {
       "path": "production/specs/beads-seal-leftover-batch/checklist.md",
-      "tokens": 1145,
+      "tokens": 1352,
       "lines": 45,
-      "sha256": "271684bc7e045f8465abf740137910274cd6e256610a137d5981f5446d3c1ea0",
+      "sha256": "e794012de9d27a9742e62f7cec007e8ab4c11f05b69919558735183068973a15",
       "tier": "normal",
       "sections": [
         {
@@ -129617,7 +129633,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 45,
-          "tokens": 1128,
+          "tokens": 1334,
           "summary": "关联：production/specs/beads-seal-leftover-batch/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -129634,7 +129650,7 @@
           "startLine": 6,
           "endLine": 13,
           "tokens": 248,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）",
           "keywords": [
             "§4",
             "spec",
@@ -129647,7 +129663,7 @@
           "startLine": 14,
           "endLine": 19,
           "tokens": 121,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta（镜像 .ts 由 framework:syn",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（镜像 .ts 由 framework:syn",
           "keywords": [
             "scene",
             "prefab",
@@ -129662,8 +129678,8 @@
           "level": 2,
           "startLine": 20,
           "endLine": 33,
-          "tokens": 337,
-          "summary": "[ ] 新回归例（纯 tray→board ⇒ 零容器）+ ux03 前哨翻转 + flow 自一致守卫均真实断言（未削",
+          "tokens": 543,
+          "summary": "[x] 新回归例（纯 tray→board ⇒ 零容器）+ ux03 前哨翻转 + flow 自一致守卫均真实断言（未削",
           "keywords": [
             "tray",
             "board",
@@ -129679,7 +129695,7 @@
           "startLine": 34,
           "endLine": 40,
           "tokens": 170,
-          "summary": "[ ] pnpm run framework:sync 已跑且 framework:sync:check 通过（镜像仅 ",
+          "summary": "[x] pnpm run framework:sync 已跑且 framework:sync:check 通过（镜像仅 ",
           "keywords": [
             "pnpm",
             "run",
@@ -129695,7 +129711,7 @@
           "startLine": 41,
           "endLine": 45,
           "tokens": 142,
-          "summary": "[ ] production/TASKS.md 头注「已分配至 1182 / 下一可用 1183」+ 主表行实测摘要；T",
+          "summary": "[x] production/TASKS.md 头注「已分配至 1182 / 下一可用 1183」+ 主表行实测摘要；T",
           "keywords": [
             "production",
             "TASKS",
@@ -129988,7 +130004,7 @@
       "path": "production/specs/beads-seal-leftover-batch/tasks.md",
       "tokens": 3111,
       "lines": 98,
-      "sha256": "c8b35f71c9d8b45a70dd9f88e8cac521087eeabdb3ec28535f814f0af261b04e",
+      "sha256": "f219d77f10074cf3edc7784646216bd89aec423779bb18d454f73057741c2836",
       "tier": "normal",
       "sections": [
         {
@@ -130029,7 +130045,7 @@
           "startLine": 16,
           "endLine": 83,
           "tokens": 2472,
-          "summary": "[ ] Task 1: P2-A 空容器对修复（src + 镜像）",
+          "summary": "[x] Task 1: P2-A 空容器对修复（src + 镜像）",
           "keywords": [
             "Tasks",
             "Task",
@@ -130069,9 +130085,9 @@
     },
     {
       "path": "production/specs/beads-seal-recapture-drain/checklist.md",
-      "tokens": 3128,
+      "tokens": 3138,
       "lines": 76,
-      "sha256": "e2017e91d4a9763a112756a4eadb18d9301f92cb639fd1cf3173deb446cb0592",
+      "sha256": "0e6180fa03e80c65b4a7077278c8638c43c12d0acf1fc5cad058bebfaefbad68",
       "tier": "normal",
       "sections": [
         {
@@ -130079,7 +130095,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 77,
-          "tokens": 3106,
+          "tokens": 3116,
           "summary": "关联：production/specs/beads-seal-recapture-drain/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -130170,7 +130186,7 @@
           "level": 2,
           "startLine": 53,
           "endLine": 57,
-          "tokens": 191,
+          "tokens": 202,
           "summary": "1. P2-A play-page.ts:764：flightCount > 0 时 toTray 路无条件成对发 fl",
           "keywords": [
             "play",
