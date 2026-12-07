@@ -1,60 +1,56 @@
-# beads BGM 重制规划（两版起）· spec v0.1
+# beads BGM 重制规划（三首全做）· spec v0.2
 
-- 项目：`games/beads` · 任务号 WXG-T-1199（规划批）· 2026-12-07
-- 触发：用户令「重新制作 BGM，至少做两个版本」（现役 `bgm_porch.mp3` = 外部曲 Patterns_on_the_Porch 裁 60s，非为本游戏定制）
-- 上位文档：`audio-spec.md §1`（基调）/ `§3`（结构：三首随机同长设计未兑现）/ `§4.2`（BGM ≤1536 KB）/ `§3.2`（循环点落乐句边界 = 硬要求，判据 A05-21/22）
+- 项目：`games/beads` · 任务号 WXG-T-1199（规划批）· 2026-12-07 · v0.2 = 按用户拍板（三首全做 / ElevenLabs 单路线 / 场景分配与循环长度按最佳实践调研定）重写
+- 触发：用户令「重新制作 BGM，至少做两个版本」→ 拍板三首全做
+- 上位文档：`audio-spec.md §1`（基调）/ `§3`（结构）/ `§4.2`（BGM ≤1536 KB）/ `§3.2`（循环点落乐句边界 = 硬要求，判据 A05-21/22）
 
-## 1. 现状与机会
+## 1. 最佳实践调研结论（2026-12-07，来源见 §7）
 
-| 项 | 现状 | 机会 |
-|---|---|---|
-| 现役 | `bgm_porch.mp3` 60.03s / 64kbps mono / 469.2KB，外部曲裁剪，接缝实测 0.3×（软） | 非定制：风格与「手作拼豆治愈声场」贴合度靠运气；版权/溯源依赖外部曲 |
-| 场景 | 单曲通吃（§3.1 的三首随机、PAUSED 停曲语义已落调度，但文件路线只有一首） | 第二首起可兑现 §3.1b 随机换曲（rng 排除上一首） |
-| 生成链 | `gen-music.mjs` 就绪：ElevenLabs Music（music_v2_5，3–600s，force_instrumental）+ Stable Audio 2.5（1–190s，seed 可复现）；ElevenLabs key 已配 | SFX E1 同款「提示词单源 + 可复现再生」模式可直接复制 |
-| 音色协调 | SFX 现役 = 马林巴/celesta/木陶，G 大调（对齐实测 porch） | 新 BGM 主奏**避开马林巴**（与 combo/color_complete 打架），调性锁 G 大调 |
+1. **分场景按「状态」不分「界面」**：最小可用集 = 菜单主题曲（可记忆 hook，建立 sonic brand）+ 对局轻 loop（少 hook、垫底、可接受更短循环）；结算用 stinger 不做循环（本项目已有 `sfx_clear`/`sfx_star`，无需加）。
+2. **时长**：对局 loop 60–120s（休闲最实用 60–90s）；判定标准 = **一次典型会话内不明显重复 >1–2 次**，不是绝对秒数。beads 单局 2–5min ⇒ 60s 低-hook loop 每局重复 2–5 次，可接受（Candy Crush 对局曲 14.7–21.3s 循环是业界验证过的极简解）。
+3. **疲劳解法性价比序**：轮播多首同调短曲 > 加长单曲；循环间留白（文件尾内嵌静音段，码率成本极低）；分层（本批不做，§3.3 已裁）。
+4. **BPM**：消除类 80–110、活泼不密集（Toon Blast 菜单 120；Candy Crush 对局多为 3/4 华尔兹或 2/4 半速）；菜单可放可记忆旋律、对局「给大脑留空间」。
+5. **循环格式**：业界默认 OGG Vorbis（无编码器填充间隙）——**微信双平台完全支持的只有 mp3/aac/wav（官方文档）** ⇒ 如实登记平台差异：沿用 porch 已验证的 mp3 接缝构造（首尾 12ms 淡化 + 循环点跳变比量化，porch 实测 0.3×）。
+6. **包体**：首包敏感（Google 口径 APK +6MB ≈ 安装率 −1%）⇒ 首包只带必需音频、其余按需/分包（Candy Crush 季节主题 = 槽位替换不常驻）。
 
-## 2. 硬约束（不可违反）
+## 2. 三首场景分配（拍板：三首全做）
 
-1. 循环点落乐句边界 + 循环点必听检（A05-21/22）＋波形跳变比量化 ≤1.0×（先例：porch 64k 0.3×）；
-2. 两首**时长逐字相等**（随机换曲不破缝的前提，§3.2）——按 BPM 换算整数小节：60.000s @♩=72 = 18 小节 4/4；
-3. 负面清单（§1）：无鼓组驱动、无史诗管弦、无人声、无 >3Hz 听觉脉冲；BGM 低位垫底，SFX ≥ Music（现差 ≈7dB）；
-4. 调性 G 大调（与 SFX/E1 家族一致）；小喇叭友好：主能量 250–2000Hz（K-250 同源）；
-5. 体积：每首 64kbps mono ≈470KB。**两首 ≈940KB 主包可容**（现 2719KB → ≈3.66MB，红线 4MB 内但余量收紧）；**三首 ≈1.41MB 会破红线** ⇒ 三首须走分包（`loadSubpackage` 方案已就位、默认不启用）或 48kbps 换档——故本批**最多两首进主包**。
-
-## 3. 版本设计（三个方向，至少做两个、由用户点选）
-
-| 版本 | 定位 | 编制 / 形态 | BPM / 调 / 循环 | 情绪 |
+| 曲 | 场景角色 | 方向 | BPM / 调 / 时长 | 形态要点 |
 |---|---|---|---|---|
-| **A 手作工坊** | 对局主 BGM（porch 的定制升级替身） | 音乐盒 + 软钢片琴点缀 + 柔木吉他指弹垫底；主奏**非马林巴** | ♩=72 / G / 60.000s（18 小节） | 治愈、手作感、温和行进 |
-| **B 纸艺晨光** | 第二首（换曲池/菜单备选） | 竖琴琶音 + 柔钢琴单音 + 空气 pad；**无打击**，留白多 | ♩=64 / G / 60.000s（16 小节） | 解压、更空更软 |
-| **C 糖果节拍**（可选第三） | 冲刺/活动档备选 | 拨弦 pizzicato + soft shaker/brush 弱律动（**非鼓组**，贴负面清单边缘须试听裁决） | ♩=88 / G / 60.000s（22 小节） | 轻快、微推进 |
+| **1 菜单主题曲** | 主菜单/关卡地图（EP12-S8 起有菜单页；audio-spec §3.1「无主菜单不需标题曲」前提已过时，本轮改判） | **C 糖果节拍**（改造：轻快欢迎感） | ♩=96 / G / **60.000s**（24 小节） | 可记忆 hook、轻盈弹跳；pizzicato + soft shaker 弱律动（菜单停留短，弱律动可接受度高于对局） |
+| **2 对局主 loop** | PLAYING 普通关（主力，停留最长） | **A 手作工坊** | ♩=84 / G / **60.000s**（21 小节） | 音乐盒 + 钢片琴点缀 + 柔木吉他；**少 hook** 垫底；主奏避开马林巴 |
+| **3 对局轮播** | PLAYING 轮播第二首（§3.1 rng 换曲池兑现：排除上一首均匀取一） | **B 纸艺晨光** | ♩=76 / G / **60.000s**（19 小节 4/4 = 76 拍） | 竖琴琶音 + 稀疏钢琴 + 空气 pad，无打击、留白多；与曲 2 同长同调族 ⇒ 边界轮换零接缝风险 |
 
-⚠ B 与 C 的「两首都留 vs 盲听选一」是拍板项（§6）。
+三首**同长 60.000s**（§3.2 时长恒等式）：菜单曲虽不进换曲池，同长可简化装配/审计并保留互换弹性。原方案 A ♩=72 / B ♩=64 上调至 84/76（消除类 80–110 区间）；C 由 88 上调 96。
 
-## 4. 生成与循环技术方案
+## 3. 生成与循环技术方案
 
-1. **提示词草案**（正文入 `gen-music.mjs` PROMPTS 单源，同 SFX E1 模式）：
-   - A：`Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 72 BPM, mellow, low-key background, no drums, no vocals, seamless loop, steady tempo`
-   - B：`Calm morning paper-craft room, harp arpeggios and sparse soft piano notes with airy pad, G major, 64 BPM, spacious, relaxing, no percussion, no vocals, seamless loop, steady tempo`
-   - C：`Light playful candy-shop pizzicato strings with soft brush shaker groove, G major, 88 BPM, gentle bounce, no drum kit, no vocals, seamless loop, steady tempo`
-2. **路线**：主 = ElevenLabs Music（key 就绪）；对照 = Stable Audio 2.5（`STABILITY_API_KEY` 待 `--check` 确认；有 seed 可复现优势）。每版两路线各生成一次，共 4–6 条候选。
-3. **循环定裁**：生成 62–65s → 乐句边界检测（能量/自相关周期，audio-spec 有先例）→ 裁整数小节到 **60.000s 整** → 首尾 12ms 淡化 → 循环点跳变比量化报告（目标 ≤1.0×，对照 porch 0.3×）。
-4. **转码**：44.1kHz mono 64kbps（先例档），`gen-music.mjs --kbps 64`。
+1. **路线（拍板）**：ElevenLabs Music 单路线（key 就绪，`music_v2_5`，`force_instrumental`，`music_length_ms`）；Stable Audio 备用（seed 可复现，本批不用）。
+2. **提示词草案**（正文入 `gen-music.mjs` PROMPTS 单源，同 SFX E1 固化模式）：
+   - 曲 1：`Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo`
+   - 曲 2：`Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo`
+   - 曲 3：`Calm morning paper-craft room, harp arpeggios and sparse soft piano notes with airy pad, G major, 76 BPM, spacious relaxing, no percussion, no vocals, seamless loop, steady tempo`
+3. **循环定裁**：生成 62–65s → 乐句边界检测（能量/自相关周期，porch 先例）→ 整小节裁 **60.000s 整** → 首尾 12ms 淡化 → 循环点跳变比量化（目标 ≤1.0×，对照 porch 0.3×）。
+4. **转码**：44.1kHz mono 64kbps（porch 先例档），`gen-music.mjs --kbps 64`。
+
+## 4. 包体方案（三首全做的前提）
+
+| 方案 | 体积 | 风险 |
+|---|---|---|
+| **分包（推荐）** | 三首 64kbps ≈**1.41MB 全进 `subpackages/audio`**（微信单分包 ≤2MB ✓）；主包 **−469KB**（现役 porch 移入分包或退役）⇒ 主包 2719 → ≈2250KB | `loadSubpackage` 行为 `[R]` 真机未验（audio-voices.ts 在案）⇒ T-1201 接入批**必须带真机验证**；失败回退链 = 分包加载失败 → 主包保留一首兜底 → 合成（最后手段） |
+| 主包 48kbps（备选） | 三首 ≈960KB ⇒ 主包 ≈3.68MB | 逼红线 4MB 且牺牲听感；不推荐 |
 
 ## 5. 试听与验收
 
-- 试听页 `audio-audition.html` BGM 区加**版本切换**（A/B/C × 路线），与现役 porch 同页对比；循环点各听 ≥2 圈（换曲接缝 = 接缝处连听）。
-- 机验新增（生成批内）：BGM 文件时长恒等（两首差 = 0.000s）、循环点跳变比阈值、码率/体积门（≤1536KB/首）、mono/44.1k 口径。
-- 客观对比表（同 lab spec §3.2 模式）：响度 RMS / 质心 / 循环接缝比 / 体积。
+- 试听页 BGM 区加**三首版本切换**（+ 现役 porch 对照），每首连听 ≥2 圈验循环点；
+- 机验新增：三首时长差 = 0.000s、跳变比阈值、码率/体积门（≤1536KB/首 §4.2）、mono/44.1k 口径；
+- 客观对比表：响度 RMS / 质心 / 跳变比 / 体积（同 lab spec §3.2 模式）。
 
-## 6. 待用户拍板（本批只规划不生成）
+## 6. 任务拆分
 
-1. **两版定位**：① 盲听选一（单 BGM 保持）；② **两首都留进随机换曲池**（§3.1 三首设计部分兑现，调度小改）；③ 菜单曲 + 对局曲分工（需新事件映射）。
-2. **方向组合**：A+B（推荐：对局 + 换曲互补）/ A+C（律动差分）/ B+C / 三首全做（须先裁分包或 48kbps，见 §2.5）。
-3. **循环长度**：60s（推荐，两首主包可容）/ 40s（§3.2 原设计值，更省 ~150KB/首，但需真机内存取证口径复核）。
-4. **路线**：ElevenLabs 单路线（key 就绪、最快）/ 双路线对照（多花 credits 换多样性）。
+- **T-1200 生成批**：PROMPTS 单源落 `gen-music.mjs` + 三首生成 + 循环定裁工具 + 试听页版本切换 + 客观对比表 → 用户听检拍板（每首可单条重生成迭代）。
+- **T-1201 接入批（拍板后）**：`audio-events §1` 表行 +2（`AUDIO_CLIP_TOTAL` 23→25，六方原子批 A05-24）+ `tuning/audio.ts` + `audio-voices.ts`（assetFile 分包路径）+ `build-cocos.mjs` 分包装配 + rng 换曲调度（§3.1b）+ audio-spec §3.1「无主菜单」前提改判回写 + 机验 + **真机分包验证**。
 
-## 7. 任务拆分（拍板后领号）
+## 7. 调研来源（2026-12-07）
 
-- **T-1200 生成批**：PROMPTS 单源落 `gen-music.mjs` + 生成候选 + 循环定裁工具（乐句边界检测 + 60.000s 整裁 + 跳变比量化）+ 试听页版本切换 + 客观对比表 → 用户听检拍板。
-- **T-1201 接入批**：`audio-events §1` 表行 + `AUDIO_CLIP_TOTAL` 23→24/25 + `tuning/audio.ts` + `audio-voices.ts` assetFile + （若换曲池）rng 选曲调度（§3.1b 规则）+ 机验 + 文档原子批（A05-24 六方同批，勿拆）。
+Candy Crush Saga 音乐结构（fandom：19 段、对局曲 14.7/20/21.3s 循环）；Toon Blast 菜单 loop 案例（Nicola Campo）；Juice Jam 多 loop 轮播（同上）；Monument Valley 每章一区（艺术型解，不适合高频消除）；Cotorano Audio 循环长度表（菜单 30s–2min / 普通战斗 1–2min / 解谜 2–4min）；King GDC 2024（休闲 ~50% 静音）与 Azur Games（音频专业度 LTV +10%）；Unity OGG 分层压缩实战（-71%）；微信官方音频文档（双平台完全支持 mp3/aac/wav）。
