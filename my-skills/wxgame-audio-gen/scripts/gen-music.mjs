@@ -66,19 +66,19 @@ export const BGM_PRESETS = {
   menu: {
     name: 'bgm_menu',
     label: '曲1 菜单主题曲（C 糖果节拍）',
-    prompt: 'Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo',
+    prompt: 'Cheerful cozy welcome theme for a casual bead-craft puzzle game menu. Memorable playful melody led by glockenspiel, pizzicato strings bouncing underneath, soft brushed shaker keeping a light steady groove, gentle plucked bass. G major, 96 BPM, 4/4. Bright, bouncy and inviting like a candy shop doorbell, consistent energy from start to end, loop-ready ending that matches the opening. No drum kit, no vocals, no solo break, no fade out.',
     seconds: 60,
   },
   easy: {
     name: 'bgm_easy',
     label: '曲2 简单/中等关（A 手作工坊）',
-    prompt: 'Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo',
+    prompt: 'Soft unhurried background music for easy levels of a relaxing bead-craft puzzle game, stays gently behind the gameplay so the player can focus. Sparse delicate notes from a music box and celesta floating over warm fingerpicked acoustic guitar and a light string pad. G major, 84 BPM, 3/4 gentle waltz feel. Narrow dynamics, minimal melody, calm consistent energy, loop-ready ending that matches the opening. No drum kit, no vocals, no sudden changes, no fade out.',
     seconds: 60,
   },
   hard: {
     name: 'bgm_hard',
     label: '曲3 难/超难关（凝神推进）',
-    prompt: 'Focused puzzle tension, warm harp and soft piano over a gentle low pizzicato ostinato, subtle minor-color accents, G major, 84 BPM, steady creeping momentum, low-key background, no drums, no drum kit, no vocals, seamless loop, steady tempo',
+    prompt: 'Quietly-driving background music for difficult puzzle levels of a bead-craft game, focused calm concentration under pressure. Warm harp arpeggios and soft piano chords flowing over a gentle repeating low pizzicato bass ostinato, subtle chromatic chord colors adding quiet tension, steady creeping forward momentum. G major with occasional borrowed minor colors, 84 BPM, 4/4. Narrow dynamics, stays softly in the background, no dramatic build-ups, loop-ready ending that matches the opening. No drum kit, no vocals, no fade out.',
     seconds: 60,
   },
 };

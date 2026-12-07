@@ -1,6 +1,6 @@
-# beads BGM 重制规划（三首全做）· spec v0.2
+# beads BGM 重制规划（三首全做）· spec v0.3
 
-- 项目：`games/beads` · 任务号 WXG-T-1199（规划批）· 2026-12-07 · **v0.3 = 对局两首改为按关卡难度映射**（用户 2026-12-07：简单/中等关一首、难/超难关一首——替代 rng 随机轮播，Candy Crush「按关卡类型分曲」先例）；v0.2 = 三首全做 / ElevenLabs 单路线 / 分配与时长按调研定
+- 项目：`games/beads` · 任务号 WXG-T-1199（规划批）· 2026-12-07 · **v0.3 = 对局两首改为按关卡难度映射**（用户 2026-12-07：简单/中等关一首、难/超难关一首——替代 rng 随机轮播，Candy Crush「按关卡类型分曲」先例）；v0.3.1 = 提示词结构化优化（六段式：用途/配器分层/调速拍/动态/循环友好/否定项）；v0.2 = 三首全做 / ElevenLabs 单路线 / 分配与时长按调研定
 - 触发：用户令「重新制作 BGM，至少做两个版本」→ 拍板三首全做
 - 上位文档：`audio-spec.md §1`（基调）/ `§3`（结构）/ `§4.2`（BGM ≤1536 KB）/ `§3.2`（循环点落乐句边界 = 硬要求，判据 A05-21/22）
 
@@ -26,11 +26,11 @@
 ## 3. 生成与循环技术方案
 
 1. **路线（拍板）**：ElevenLabs Music 单路线（key 就绪，`music_v2_5`，`force_instrumental`，`music_length_ms`）；Stable Audio 备用（seed 可复现，本批不用）。
-   ⚠ **阻塞（2026-12-07 实测）**：ElevenLabs Music API 返回 **HTTP 402 `paid_plan_required`**——Music API 付费档专属（免费档仅 SFX `sound_generation` 可用，与 T-1197 的 SFX 生成不冲突）。解除条件三选一：① ElevenLabs 升级付费档；② 用户提供 `STABILITY_API_KEY`（`.env.local` 追加后 `--all-bgms --provider stableaudio`，Stable Audio 2.5 计 8 credits/次）；③ **网页版手动生成**（elevenlabs.io/app/music，若免费额度可用）——提示词正本 = `gen-music.mjs BGM_PRESETS`，时长 60s，产物放 `temp/bgm-remake/bgm_{menu,game,rotate}.mp3`。任一路拿到文件后链路全就绪：`audit-bgm-loop.mjs` 量化 + 试听页三首切换即用。
-2. **提示词草案**（正文入 `gen-music.mjs` PROMPTS 单源，同 SFX E1 固化模式）：
-   - 曲 1：`Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo`
-   - 曲 2：`Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo`
-   - 曲 3：`Focused puzzle tension, warm harp and soft piano over a gentle low pizzicato ostinato, subtle minor-color accents, G major, 84 BPM, steady creeping momentum, low-key background, no drums, no drum kit, no vocals, seamless loop, steady tempo`
+   ⚠ **阻塞（2026-12-07 实测）**：ElevenLabs Music API 返回 **HTTP 402 `paid_plan_required`**——Music API 付费档专属（免费档仅 SFX `sound_generation` 可用，与 T-1197 的 SFX 生成不冲突）。解除条件三选一：① ElevenLabs 升级付费档；② 用户提供 `STABILITY_API_KEY`（`.env.local` 追加后 `--all-bgms --provider stableaudio`，Stable Audio 2.5 计 8 credits/次）；③ **网页版手动生成**（elevenlabs.io/app/music，若免费额度可用）——提示词正本 = `gen-music.mjs BGM_PRESETS`，时长 60s，产物放 `temp/bgm-remake/bgm_{menu,easy,hard}.mp3`（清单 = `temp/bgm-remake/MANUAL-GEN.md`）。任一路拿到文件后链路全就绪：`audit-bgm-loop.mjs` 量化 + 试听页三首切换即用。
+2. **提示词草案**（正文入 `gen-music.mjs` BGM_PRESETS 单源，同 SFX E1 固化模式；**v0.3.1 结构化优化**——每条按「用途场景 → 配器分层 → 调/速/拍 → 动态与循环约束 → 否定项」六段式，要点：① 首句点名用途（menu theme / background music for gameplay）让模型按功能配曲；② 配器写**分层**（主旋律 + 和声 + 律动）而非堆砌乐器名；③ 曲 2 落 **3/4 华尔兹**（Candy Crush 对局 3/4 先例）；④ 动态约束显式写 narrow dynamics / consistent energy / no build-ups（循环音乐大忌 = 强起强收）；⑤ 加 `loop-ready ending that matches the opening`（降低裁缝循环接缝风险）与 `no fade out`（网页版生成常自动淡出破循环）；⑥ 否定项保留无鼓组/无人声，补 no solo break：
+   - 曲 1：`Cheerful cozy welcome theme for a casual bead-craft puzzle game menu. Memorable playful melody led by glockenspiel, pizzicato strings bouncing underneath, soft brushed shaker keeping a light steady groove, gentle plucked bass. G major, 96 BPM, 4/4. Bright, bouncy and inviting like a candy shop doorbell, consistent energy from start to end, loop-ready ending that matches the opening. No drum kit, no vocals, no solo break, no fade out.`
+   - 曲 2：`Soft unhurried background music for easy levels of a relaxing bead-craft puzzle game, stays gently behind the gameplay so the player can focus. Sparse delicate notes from a music box and celesta floating over warm fingerpicked acoustic guitar and a light string pad. G major, 84 BPM, 3/4 gentle waltz feel. Narrow dynamics, minimal melody, calm consistent energy, loop-ready ending that matches the opening. No drum kit, no vocals, no sudden changes, no fade out.`
+   - 曲 3：`Quietly-driving background music for difficult puzzle levels of a bead-craft game, focused calm concentration under pressure. Warm harp arpeggios and soft piano chords flowing over a gentle repeating low pizzicato bass ostinato, subtle chromatic chord colors adding quiet tension, steady creeping forward momentum. G major with occasional borrowed minor colors, 84 BPM, 4/4. Narrow dynamics, stays softly in the background, no dramatic build-ups, loop-ready ending that matches the opening. No drum kit, no vocals, no fade out.`
 3. **循环定裁**：生成 62–65s → 乐句边界检测（能量/自相关周期，porch 先例）→ 整小节裁 **60.000s 整** → 首尾 12ms 淡化 → 循环点跳变比量化（目标 ≤1.0×，对照 porch 0.3×）。
 4. **转码**：44.1kHz mono 64kbps（porch 先例档），`gen-music.mjs --kbps 64`。
 
