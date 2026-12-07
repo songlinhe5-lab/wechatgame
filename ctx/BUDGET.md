@@ -41,7 +41,7 @@
 | 17 | `production/qa/token-plan-usage-ledger.md` | 33767 | 300 | normal |
 | 18 | `games/beads/design/ux/CHANGELOG-ux-spec.md` | 29088 | 99 | normal |
 | 19 | `memory/2026-10-04.md` | 28255 | 930 | normal |
-| 20 | `games/beads/design/gdd/save-progress.md` | 26135 | 305 | normal |
+| 20 | `games/beads/design/gdd/input-control.md` | 26335 | 219 | normal |
 
 ## 3. 超限清单（超过所属类别上限）
 
@@ -68,8 +68,8 @@
 | `production/qa/token-plan-usage-ledger.md` | 33767 | ledger · 16000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/ux/CHANGELOG-ux-spec.md` | 29088 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `memory/2026-10-04.md` | 28255 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `games/beads/design/gdd/input-control.md` | 26335 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/save-progress.md` | 26135 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `games/beads/design/gdd/input-control.md` | 25990 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/ux/arc-level-select-spec.md` | 25189 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/art/proposals/ui-style-redesign/level-difficulty.md` | 22283 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/proposals/star-economy-and-retention.md` | 22195 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |

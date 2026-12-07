@@ -711,3 +711,21 @@ export const DIRECT_FILL_FLASH_MS = 900;
 
 /** `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选默认开关（计划 §3.1；默认开 = 新玩家即得）。 */
 export const SMART_AUTO_SELECT_DEFAULT = true;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1205 · beads-flow-hint-core] 心流提示核心（spec §3.1）。
+ * 同 `IDLE_HINT_*` / `SMART_AUTO_SELECT_DELAY_MS` 判例（K-052）：这组毫秒只决定
+ * **提示/脉冲何时出现**，不决定 `bead:placed` 在哪一帧 ⇒ 属表现层动效参数，
+ * 落 `tuning`，⛔ 不进 `systems-index §3`（§3 只承载玩法数值）。
+ */
+
+/** 托盘剩余空槽 ≤ 本值时，多色续选优先「可腾空槽数」最多者（濒满槽腾位择优）。 */
+export const SMART_URGENT_FREE_SLOTS = 2;
+/** 已选中珠连续无有效落子/取回达本时长 ⇒ 单次定位脉冲（防卡壳兜底，非罚时）。 */
+export const IDLE_HINT_SELECTED_DELAY_MS = 4500;
+/** 残局加速判据：全盘错位珠 `1..6` 颗时无选中首轮等待加速（不动 §3 `OFFSCREEN_ENDGAME_MAX_MISPLACED = 5`）。 */
+export const IDLE_HINT_ENDGAME_MAX_MISPLACED = 6;
+/** 残局无选中首轮闲置等待时长（替代 10000ms；点空罚时仍走 `IDLE_HINT_REPEAT_MS`）。 */
+export const IDLE_HINT_ENDGAME_DELAY_MS = 3500;
+/** 定位收拢脉冲单次时长（0→1 到点归零，非持续往复）。 */
+export const LOCATE_PULSE_MS = 700;

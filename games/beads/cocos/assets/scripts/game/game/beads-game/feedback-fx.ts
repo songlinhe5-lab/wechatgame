@@ -59,6 +59,7 @@ import {
   IRON_SKIP_UNLOCK_MS,
   IRON_STAGE2_END_MS,
   IRON_STAGE2_START_MS,
+  LOCATE_PULSE_MS,
   TAP_HINT_MS,
   TRAY_FULL_ALERT_MS,
   WRONG_FX_MS,
@@ -295,6 +296,15 @@ export class FeedbackFx {
   private _directFillElapsedMs = -1;
   private _directFillRow = -1;
   private _directFillCol = -1;
+  /**
+   * `[WXG-T-1205 · beads-flow-hint-core]` 单次定位收拢脉冲（spec §3.7）：`-1` = 非激活期。
+   * 非激活期快照恒写 `-1 / -1 / 0 / 0`（静态默认帧零漂移）；`LOCATE_PULSE_MS` 到点自清；
+   * 换关 / 重置 / 离开 playing 一并清空。
+   */
+  private _locatePulseElapsedMs = -1;
+  private _locatePulseRow = -1;
+  private _locatePulseCol = -1;
+  private _locatePulseColorIdx = 0;
 
   constructor(private readonly _host: FeedbackFxHost) {}
 
@@ -380,6 +390,25 @@ export class FeedbackFx {
   /** 直填引导目标格列（非提示期 `-1`）。 */
   get directFillHintCol(): number {
     return this._directFillElapsedMs < 0 ? -1 : this._directFillCol;
+  }
+
+  /**
+   * `[WXG-T-1205 · spec §3.7]` 定位脉冲起播（`LOCATE_PULSE_MS` 单次 0→1 到点归零，
+   * 非持续往复）。重复起播 = 从头重放（同 `startSweep` 判例，无重启门）。
+   */
+  armLocatePulse(row: number, col: number, colorIdx: number): void {
+    this._locatePulseElapsedMs = 0;
+    this._locatePulseRow = row;
+    this._locatePulseCol = col;
+    this._locatePulseColorIdx = colorIdx;
+  }
+
+  /** `[WXG-T-1205 · spec §3.7]` 清空定位脉冲（切关 / 重置 / 离开 playing 调用）。 */
+  clearLocatePulse(): void {
+    this._locatePulseElapsedMs = -1;
+    this._locatePulseRow = -1;
+    this._locatePulseCol = -1;
+    this._locatePulseColorIdx = 0;
   }
 
   /**
@@ -866,6 +895,8 @@ export class FeedbackFx {
     this._directFillElapsedMs = -1;
     this._directFillRow = -1;
     this._directFillCol = -1;
+    // [WXG-T-1205] 换关 / 重试 ⇒ 定位脉冲同判例清空（旧格坐标失效）。
+    this.clearLocatePulse();
   }
 
   /**
@@ -964,6 +995,13 @@ export class FeedbackFx {
         this._directFillRow = -1;
         this._directFillCol = -1;
       }
+    }
+    // [WXG-T-1205] 定位脉冲：离开 playing 即清空；playing 内 `LOCATE_PULSE_MS` 到点自清。
+    if (!this._host.playing) {
+      if (this._locatePulseElapsedMs >= 0) this.clearLocatePulse();
+    } else if (this._locatePulseElapsedMs >= 0) {
+      this._locatePulseElapsedMs += Math.max(0, dt) * 1000;
+      if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS) this.clearLocatePulse();
     }
   }
 
@@ -1065,6 +1103,12 @@ export class FeedbackFx {
     s.tapHintAnchor = th ? th.anchor : 'cell';
     // [WXG-T-1151 · TODO-FLOW-05 DEC-1] 满槽呼吸告警进度（非告警期恒 0 ⇒ 静态默认帧零图元）。
     s.trayFullAlertProgress = this.trayFullAlertProgress;
+    // [WXG-T-1205] 定位脉冲（非激活期恒 -1/-1/0/0 ⇒ 静态默认帧零漂移）。
+    const lpActive = this._locatePulseElapsedMs >= 0;
+    s.locatePulseRow = lpActive ? this._locatePulseRow : -1;
+    s.locatePulseCol = lpActive ? this._locatePulseCol : -1;
+    s.locatePulseColorIdx = lpActive ? this._locatePulseColorIdx : 0;
+    s.locatePulseProgress = lpActive ? Math.min(1, this._locatePulseElapsedMs / LOCATE_PULSE_MS) : 0;
   }
 
   // ─────────────────────────────────────────────── 推进（私有）

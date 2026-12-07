@@ -214,3 +214,206 @@ function writeBoardPick(
   pick.slot = -1;
   pick.colorIdx = colorIdx;
 }
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1205 · beads-flow-hint-core] 定位目标挑选纯函数（spec §3.3）。
+ * 两个函数体 ⛔ 不 new 数组 / Set / Map（热路径零分配）；结果写调用方复用的 `out` 槽；
+ * 色号只接受 `1..30`（与位图口径一致，`1 << n` 不得回绕）；越界一律写无效值返 false。
+ */
+
+/** 定位目标类别：同色空格 / 挡路豆 / 盘面错位珠 / 托盘槽。 */
+export type LocateTargetKind = 'empty' | 'blocking' | 'board' | 'tray';
+
+/** 一条定位目标（调用方预分配复用槽；写入前无效态 = `-1/-1/-1/0`）。 */
+export interface LocateTarget {
+  kind: LocateTargetKind;
+  row: number;
+  col: number;
+  /** 盘面目标为 -1；托盘槽目标带槽下标。 */
+  slot: number;
+  colorIdx: number;
+}
+
+/** 写无效值（`-1/-1/-1/0`）并返 false。 */
+function writeInvalidTarget(out: LocateTarget): false {
+  out.kind = 'empty';
+  out.row = -1;
+  out.col = -1;
+  out.slot = -1;
+  out.colorIdx = 0;
+  return false;
+}
+
+/**
+ * 选中态定位目标（spec §3.3）：`activeColorIdx` 同色
+ *  ① 优先「带内」空格（`isPickInBand`）中距 `(bandCx, bandCy)` 平方距离最近者；
+ *     全部带外 ⇒ 全体匹配空格中取平方距离最近（严格 `<` ⇒ 并列行主序，K-055 同源纪律）；
+ *  ② 0 空格 ⇒ 同度量取最近「挡路豆」（该色珠占据他色格）；
+ *  ③ 均无 ⇒ false。
+ */
+export function pickActiveLocateTarget(
+  grid: BeadGrid,
+  _tray: Tray,
+  activeColorIdx: number,
+  bandCx: number,
+  bandCy: number,
+  layout: GridLayout,
+  out: LocateTarget,
+): boolean {
+  if (activeColorIdx < 1 || activeColorIdx > 30) return writeInvalidTarget(out);
+  const blocking = writeNearestOfKind(grid, layout, bandCx, bandCy, activeColorIdx, 'empty', out);
+  if (blocking !== null) return blocking;
+  const hit = writeNearestOfKind(grid, layout, bandCx, bandCy, activeColorIdx, 'blocking', out);
+  return hit !== null ? hit : writeInvalidTarget(out);
+}
+
+/**
+ * 单趟扫描（零分配）：按 `kind` 匹配格，带内命中优先、档内取距带中心平方距离最近
+ * （严格 `<` ⇒ 并列行主序）。命中 ⇒ 写 `out` 返 true；档内无候选 ⇒ 返 null（写面不动）。
+ */
+function writeNearestOfKind(
+  grid: BeadGrid,
+  layout: GridLayout,
+  bandCx: number,
+  bandCy: number,
+  activeColorIdx: number,
+  kind: 'empty' | 'blocking',
+  out: LocateTarget,
+): boolean | null {
+  let inRow = -1;
+  let inCol = -1;
+  let inD2 = Infinity;
+  let outRow = -1;
+  let outCol = -1;
+  let outD2 = Infinity;
+  for (let row = 0; row < grid.rows; row++) {
+    for (let col = 0; col < grid.cols; col++) {
+      const cell = grid.cell(row, col);
+      if (!cell || cell.void) continue;
+      if (kind === 'empty') {
+        if (cell.state !== 'empty' || cell.colorIdx !== activeColorIdx) continue;
+      } else if (
+        cell.state !== 'filled' ||
+        cell.colorIdx !== activeColorIdx ||
+        cell.beadColorIdx === activeColorIdx
+      ) {
+        continue;
+      }
+      const dx = layout.colCenterX(col) - bandCx;
+      const dy = layout.rowCenterY(row) - bandCy;
+      const d2 = dx * dx + dy * dy;
+      if (isPickInBand(layout, row, col)) {
+        if (d2 < inD2) {
+          inD2 = d2;
+          inRow = row;
+          inCol = col;
+        }
+      } else if (d2 < outD2) {
+        outD2 = d2;
+        outRow = row;
+        outCol = col;
+      }
+    }
+  }
+  const row = inRow >= 0 ? inRow : outRow;
+  const col = inRow >= 0 ? inCol : outCol;
+  if (row < 0) return null;
+  out.kind = kind;
+  out.row = row;
+  out.col = col;
+  out.slot = -1;
+  out.colorIdx = activeColorIdx;
+  return true;
+}
+
+/**
+ * 全局最优下一步推荐（spec §3.3，供包 2「寻珠指路」钮复用；WXG-T-1205 明确优先级）：
+ *  ① 托盘可放（托盘持有且盘面有同色洞；代表 = 该色组首槽，`row/col = -1`）；
+ *  ② 盘面已有同色洞可直接填（错位珠珠色 ∈ 洞色位图；行主序首颗，确定性守 L4）；
+ *  ③ 拿开能露闭环洞（**仅 `freeCount > 0`**；错位珠底色也被别的错位珠持有，
+ *     与 `onboarding.ts` Step 0 同判据；行主序首颗）。
+ * `avoidColorMask` 里的颜色能跳则跳；跳后无解才允许复用（与 `pickIdleHints` 同源口径）。
+ */
+export function pickBestNextHint(
+  grid: BeadGrid,
+  tray: Tray,
+  avoidColorMask: number,
+  out: LocateTarget,
+): boolean {
+  const hit = pickBestNextPass(grid, tray, avoidColorMask, out, true);
+  if (hit) return true;
+  return pickBestNextPass(grid, tray, avoidColorMask, out, false);
+}
+
+function pickBestNextPass(
+  grid: BeadGrid,
+  tray: Tray,
+  avoidColorMask: number,
+  out: LocateTarget,
+  strictAvoid: boolean,
+): boolean {
+  const usable = (c: number): boolean =>
+    c >= 1 && c <= 30 && !(strictAvoid && (avoidColorMask & (1 << c)) !== 0);
+
+  // 预扫（行主序、零分配）：洞色位图 + 错位珠色位图。
+  let emptyMask = 0;
+  let misplacedBeadMask = 0;
+  for (let row = 0; row < grid.rows; row++) {
+    for (let col = 0; col < grid.cols; col++) {
+      const cell = grid.cell(row, col);
+      if (!cell || cell.void) continue;
+      if (cell.state === 'empty' && cell.colorIdx > 0 && cell.colorIdx <= 30) {
+        emptyMask |= 1 << cell.colorIdx;
+      }
+      if (cell.state === 'filled' && cell.beadColorIdx !== cell.colorIdx) {
+        const bead = cell.beadColorIdx;
+        if (bead >= 1 && bead <= 30) misplacedBeadMask |= 1 << bead;
+      }
+    }
+  }
+
+  // ① 托盘可放：代表 = 该色组首槽。
+  for (let i = 0; i < tray.capacity; i++) {
+    const slot = tray.slot(i);
+    if (!slot || slot.state === 'free') continue;
+    const c = slot.colorIdx;
+    if (!usable(c) || (emptyMask & (1 << c)) === 0) continue;
+    out.kind = 'tray';
+    out.row = -1;
+    out.col = -1;
+    out.slot = i;
+    out.colorIdx = c;
+    return true;
+  }
+
+  // ②③ 盘面错位珠：行主序首颗候选（确定性；不做「最近」声明 ⇒ 不涉 K-055 重排）。
+  const freeCount = tray.freeCount;
+  for (let row = 0; row < grid.rows; row++) {
+    for (let col = 0; col < grid.cols; col++) {
+      const cell = grid.cell(row, col);
+      if (!cell || cell.void || cell.state !== 'filled') continue;
+      const bead = cell.beadColorIdx;
+      if (bead === cell.colorIdx || !usable(bead)) continue;
+      if (cell.colorIdx < 1 || cell.colorIdx > 30) continue;
+      // ② 盘面已有同色洞可直接填。
+      if ((emptyMask & (1 << bead)) !== 0) {
+        out.kind = 'board';
+        out.row = row;
+        out.col = col;
+        out.slot = -1;
+        out.colorIdx = bead;
+        return true;
+      }
+      // ③ 拿开能露闭环洞（仅托盘有空槽可接）。
+      if (freeCount > 0 && (misplacedBeadMask & (1 << cell.colorIdx)) !== 0) {
+        out.kind = 'board';
+        out.row = row;
+        out.col = col;
+        out.slot = -1;
+        out.colorIdx = bead;
+        return true;
+      }
+    }
+  }
+  return false;
+}

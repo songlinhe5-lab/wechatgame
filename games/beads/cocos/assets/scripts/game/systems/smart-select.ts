@@ -10,6 +10,7 @@
  */
 import { collectMisplacedGroup, type BeadGrid } from '../entities/grid';
 import type { Tray } from '../entities/tray';
+import { SMART_URGENT_FREE_SLOTS } from '../config/tuning';
 
 /** 软预选提案：托盘槽 / 盘面组头珠 / 无下家（null = 树④保持 none）。 */
 export type SmartSelectProposal =
@@ -47,12 +48,45 @@ function lowestColorBit(bits: number): number {
   return idx;
 }
 
+/* [WXG-T-1205] 档① 逐色统计缓存（模块级复写，热路径零堆分配；色号 1..30）。 */
+const TRAY_COUNT = new Int16Array(32);
+const EMPTY_COUNT = new Int16Array(32);
+/** 距 `(lastRow, lastCol)` 切比雪夫距（`0x7FFF` = 该色暂无空格哨兵）。 */
+const MIN_DIST = new Int16Array(32);
+/** `visibleBounds` 内是否出现过该色空格（未传界 ⇒ 恒 1）。 */
+const HAS_VISIBLE = new Uint8Array(32);
+/** 该色行主序首个空格的全局命中序（平局裁决：首次命中更早者胜）。 */
+const FIRST_SEEN = new Int16Array(32);
+const NO_DIST = 0x7fff;
+
 /**
- * Path A · 落子 / 直填清空锚后的 4 级决策树（spec §3.2）：
- *  ① 托盘持有色 ∩ 盘面同色 `empty` 空格 **恰 1 色** ⇒ 该色托盘首槽；
- *  ② **多色** ⇒ 距 `(lastRow, lastCol)` 最近 `empty` 空格（切比雪夫，并列行主序）所属色首槽；
- *  ③ 托盘全空且全盘错位珠**只剩 1 个同色连通组**（`collectMisplacedGroup` 覆盖全部
- *     `misplacedCount`），且组内至少 1 颗落在 `visibleBounds`（若传入）内 ⇒ 组头珠 board 提案；
+ * 档① 多色交集择优（spec §3.2 优先级序）：> 0 = `c` 胜，< 0 = `best` 胜，0 = 理论不可达
+ * （`FIRST_SEEN` 逐色唯一，兜底低位色胜守 L4 确定性）。
+ */
+function compareTier1(c: number, best: number, urgent: boolean): number {
+  const visDelta = HAS_VISIBLE[c]! - HAS_VISIBLE[best]!;
+  if (visDelta !== 0) return visDelta;
+  const clearC = EMPTY_COUNT[c]! >= TRAY_COUNT[c]! ? 1 : 0;
+  const clearBest = EMPTY_COUNT[best]! >= TRAY_COUNT[best]! ? 1 : 0;
+  if (clearC !== clearBest) return clearC - clearBest;
+  if (urgent) {
+    const freedC = Math.min(EMPTY_COUNT[c]!, TRAY_COUNT[c]!);
+    const freedBest = Math.min(EMPTY_COUNT[best]!, TRAY_COUNT[best]!);
+    if (freedC !== freedBest) return freedC - freedBest;
+  }
+  if (MIN_DIST[c]! !== MIN_DIST[best]!) return MIN_DIST[best]! - MIN_DIST[c]!;
+  if (FIRST_SEEN[c]! !== FIRST_SEEN[best]!) return FIRST_SEEN[best]! - FIRST_SEEN[c]!;
+  return best - c;
+}
+
+/**
+ * Path A · 落子 / 直填清空锚后的 4 级决策树（spec §3.2，WXG-T-1205 升级）：
+ *  ① **托盘可落位优先**：托盘持有色 ∩ 盘面同色 `empty` 空格；恰 1 色 ⇒ 该色首槽；
+ *     多色 ⇒ 综合择优（视口内 → 可清空整组 → 濒满腾槽数 → 最近切比雪夫 → 行主序首现）；
+ *  ② **盘内瀑布直填连招**：托盘无色可落位且盘面仍有空洞 ⇒ 视口内距 `(lastRow, lastCol)`
+ *     最近的错位珠（其珠色恰有同色空洞可直填），board 提案（零托盘写入）；
+ *  ③ **末组收尾**：托盘全空且全盘错位珠只剩 1 个同色连通组，且组内至少 1 颗落在
+ *     `visibleBounds`（若传入）内 ⇒ 组头珠 board 提案；
  *  ④ 其余 ⇒ `null`（保持 none，⛔ 不抢锚）。
  */
 export function decideSmartAutoSelectAfterPlace(
@@ -62,32 +96,86 @@ export function decideSmartAutoSelectAfterPlace(
   lastCol: number,
   visibleBounds?: { minRow: number; maxRow: number; minCol: number; maxCol: number },
 ): SmartSelectProposal {
-  const trayBits = trayColorBits(tray);
-  if (trayBits !== 0) {
-    // ①② 单遍扫格：交集色位图 + 距参照点最近交集空格（严格 `<` ⇒ 并列天然行主序）。
-    let hitBits = 0;
-    let bestColor = -1;
+  const b = visibleBounds;
+  // 单遍扫格：逐色统计（空格数 / 最近切比雪夫 / 视口内旗 / 行主序首现序）+ 洞色位图。
+  TRAY_COUNT.fill(0);
+  EMPTY_COUNT.fill(0);
+  MIN_DIST.fill(NO_DIST);
+  HAS_VISIBLE.fill(0);
+  FIRST_SEEN.fill(-1);
+  for (let i = 0; i < tray.capacity; i++) {
+    const s = tray.slot(i);
+    if (s && s.state !== 'free' && s.colorIdx >= 1 && s.colorIdx <= 30) TRAY_COUNT[s.colorIdx]! += 1;
+  }
+  let emptyColorMask = 0;
+  let seen = 0;
+  for (let row = 0; row < grid.rows; row++) {
+    for (let col = 0; col < grid.cols; col++) {
+      const cell = grid.cell(row, col);
+      if (!cell || cell.void || cell.state !== 'empty') continue;
+      const c = cell.colorIdx;
+      if (c < 1 || c > 30) continue;
+      emptyColorMask |= 1 << c;
+      EMPTY_COUNT[c]! += 1;
+      const d = Math.max(Math.abs(row - lastRow), Math.abs(col - lastCol));
+      if (d < MIN_DIST[c]!) MIN_DIST[c] = d;
+      if (
+        b === undefined ||
+        (row >= b.minRow && row <= b.maxRow && col >= b.minCol && col <= b.maxCol)
+      ) {
+        HAS_VISIBLE[c] = 1;
+      }
+      if (FIRST_SEEN[c]! < 0) FIRST_SEEN[c] = seen;
+      seen++;
+    }
+  }
+  // ① 交集色择优（恰 1 色与多色同一比较器；唯一色天然胜出）。
+  const urgent = tray.freeCount <= SMART_URGENT_FREE_SLOTS;
+  let best = -1;
+  for (let c = 1; c <= 30; c++) {
+    if (TRAY_COUNT[c] === 0 || EMPTY_COUNT[c] === 0) continue;
+    if (best < 0 || compareTier1(c, best, urgent) > 0) best = c;
+  }
+  if (best > 0) {
+    const slot = firstTraySlotOfColor(tray, best);
+    if (slot >= 0) return { kind: 'tray', slot, colorIdx: best };
+  }
+  // ② 托盘无色可落位 + 盘面仍有空洞 ⇒ 盘内直填连招：视口内距参照点最近的
+  //    错位珠（珠色 ∈ 洞色位图）。严格 `<` ⇒ 并列天然行主序；色号守 1..30（K-055 同源纪律）。
+  if (emptyColorMask !== 0) {
+    let bestRow = -1;
+    let bestCol = -1;
+    let bestBead = 0;
     let bestDist = Infinity;
     for (let row = 0; row < grid.rows; row++) {
       for (let col = 0; col < grid.cols; col++) {
         const cell = grid.cell(row, col);
-        if (!cell || cell.state !== 'empty' || cell.void || cell.colorIdx <= 0) continue;
-        const bit = 1 << cell.colorIdx;
-        if ((trayBits & bit) === 0) continue;
-        hitBits |= bit;
+        if (!cell || cell.void || cell.state !== 'filled') continue;
+        const bead = cell.beadColorIdx;
+        if (
+          bead === cell.colorIdx ||
+          bead < 1 ||
+          bead > 30 ||
+          (emptyColorMask & (1 << bead)) === 0
+        ) {
+          continue;
+        }
+        if (
+          b !== undefined &&
+          !(row >= b.minRow && row <= b.maxRow && col >= b.minCol && col <= b.maxCol)
+        ) {
+          continue;
+        }
         const d = Math.max(Math.abs(row - lastRow), Math.abs(col - lastCol));
         if (d < bestDist) {
           bestDist = d;
-          bestColor = cell.colorIdx;
+          bestRow = row;
+          bestCol = col;
+          bestBead = bead;
         }
       }
     }
-    if (hitBits !== 0) {
-      // 恰 1 色 ⇒ 该色；多色 ⇒ 最近空格所属色（②）。
-      const color = (hitBits & (hitBits - 1)) === 0 ? lowestColorBit(hitBits) : bestColor;
-      const slot = firstTraySlotOfColor(tray, color);
-      if (slot >= 0) return { kind: 'tray', slot, colorIdx: color };
-    }
+    if (bestRow >= 0) return { kind: 'board', row: bestRow, col: bestCol, colorIdx: bestBead };
   }
   // ③ 托盘全空 + 全盘仅剩 1 组同色错位 ⇒ 组头珠（可见域门：组内至少 1 颗在界内）。
   if (tray.holdingCount === 0 && grid.misplacedCount > 0) {

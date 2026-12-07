@@ -282,6 +282,15 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     const g = idleOf(h);
     h.game.grid.fill(0, 0, 2); // 底色 1 压珠色 2 ⇒ 档③ 色 2
     h.game.grid.fill(0, 1, 1); // 底色 2 压珠色 1 ⇒ 档③ 色 1
+    // [WXG-T-1205 必要兼容 · spec §3.6] 残局加速（错位珠 ≤6 颗 ⇒ 首轮 3.5s）会吃掉本例
+    // 的 10s 首轮判据 ⇒ 垫 5 颗对挑选零影响的「隐形」错位珠（珠色 5..9 无同色洞 ⇒ 档③
+    // 不可见；所在格底色 3/4 不在错位珠色位图 ⇒ 档②不可见），盘面推回「> 6 颗 = 非残局」
+    // 档，10s/20s 断言原样保留（⛔ 不削弱）。注意 6×5 四色循环盘上底色 3/4 的格位固定。
+    h.game.grid.fill(2, 0, 5);
+    h.game.grid.fill(2, 1, 6);
+    h.game.grid.fill(2, 4, 7);
+    h.game.grid.fill(2, 5, 8);
+    h.game.grid.fill(3, 0, 9);
     h.advance(9.9);
     expect(h.game.snapshot.idleHintCount).toBe(0);
     expect(idleRings(render(h))).toHaveLength(0);

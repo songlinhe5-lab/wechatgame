@@ -47,6 +47,11 @@ export interface BoardTapRouterHost {
   selectTraySlot(slot: number): boolean;
   selectBoardBead(row: number, col: number): boolean;
   retrieveSelectedGroup(): boolean;
+  /**
+   * `[WXG-T-1205 · spec §3.5]` 已选中托盘槽再次轻点 ⇒ 雷达定位（触摸路由手势腿）。
+   * 零玩法写入、不增 `tapsPlaying`、不上报录制命令；低层 `selectTraySlot` 幂等不变。
+   */
+  locateSelectedTrayTarget(): void;
   /** 本次点击已被消费（直填路径）。 */
   markConsumed(): void;
   armDenied(row: number, col: number): void;
@@ -80,6 +85,13 @@ export class BoardTapRouter {
    */
   routeTraySlot(slot: number): void {
     const traySlot = this._host.tray.slot(slot)!;
+    // 4a′（WXG-T-1205 · spec §3.5）：**已选中槽**再次轻点 ⇒ 雷达定位手势（提前返回）。
+    // ⛔ 不重复调 `selectTraySlot`：零玩法写入、不增 `tapsPlaying`、不上报录制命令
+    // （⚠ 与 `routeGridCell` 的 2C 同构：低层命令保持幂等，bot/replay 不受本路由影响）。
+    if (traySlot.state === 'selected') {
+      this._host.locateSelectedTrayTarget();
+      return;
+    }
     if (traySlot.state !== 'free') {
       // 4a holding —— 换选即转移（§8-12），**满槽不例外**（WXG-T-187：旧 §8-11
       // 「满槽 + 锚 = board 吞任意槽」门已删。它把禁「取回」扩成禁「换选」，而

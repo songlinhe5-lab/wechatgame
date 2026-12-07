@@ -556,6 +556,15 @@ export interface BeadsSnapshot {
    * 面板告警描边包络（`0` 时零新增图元 ⇒ 静态默认帧零漂移）。
    */
   trayFullAlertProgress: number;
+  /**
+   * `[WXG-T-1205 · beads-flow-hint-core]` 单次定位收拢脉冲（spec §3.7，真源 = `FeedbackFx`
+   * 计时 ⇒ FX 分片）。非激活期 `row/col = -1`、`progress = 0`（静态默认帧零图元零漂移）；
+   * `0 < progress ≤ 1` = `elapsedMs / LOCATE_PULSE_MS`，到点自动归位。
+   */
+  locatePulseRow: number;
+  locatePulseCol: number;
+  locatePulseColorIdx: number;
+  locatePulseProgress: number;
 
   /**
    * 好友榜面板只读视图（ADR-0035 §5.2 S-3）。**可选** ⇒ 既有测试字面量零改动；
@@ -804,6 +813,11 @@ function createFxShard(): SnapshotFx {
     tapHintAnchor: 'cell',
     // [WXG-T-1151 · TODO-FLOW-05 DEC-1] 满槽告警初值 0（非告警期 ⇒ 默认帧零图元）。
     trayFullAlertProgress: 0,
+    // [WXG-T-1205] 定位脉冲初值（非激活期 ⇒ 默认帧零图元零漂移，spec §3.7）。
+    locatePulseRow: -1,
+    locatePulseCol: -1,
+    locatePulseColorIdx: 0,
+    locatePulseProgress: 0,
   };
 }
 

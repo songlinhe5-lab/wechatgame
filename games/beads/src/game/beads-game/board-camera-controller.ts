@@ -380,14 +380,25 @@ export class BoardCameraController {
     if (this._focusActive && this._tweenKind === 'finale') this._snapFocus();
   }
 
-  /** `[WXG-T-1148 S3]` 点击屏外箭头：平移使最近目标居中。 */
+  /** `[WXG-T-1148 S3]` 点击屏外箭头：平移使最近目标居中（复用 {@link focusCell}）。 */
   centerOffscreenTarget(): boolean {
     if (!this._host.playing || !this._offscreenArrowVisible || this._targetRow < 0 || this._targetCol < 0) {
       return false;
     }
+    return this.focusCell(this._targetRow, this._targetCol);
+  }
+
+  /**
+   * `[WXG-T-1205 · spec §3.4]` 通用平滑聚焦原语：把 `(row, col)` 格心居中到可视盘面带中心。
+   * 复用既有预夹取 `_focusFrom / _focusTo` scratch 补间（`clampCamera` 夹取 +
+   * `_startTween('target', …)`；`reduceMotion` 时 `_startTween` 内部直接 `_snapFocus()`）。
+   * 仅写相机、零玩法指令；越界 / 非 PLAYING ⇒ false。
+   */
+  focusCell(row: number, col: number): boolean {
+    if (!this._host.playing) return false;
+    const grid = this._host.grid;
+    if (row < 0 || row >= grid.rows || col < 0 || col >= grid.cols) return false;
     const layout = this._host.layout;
-    const cols = this._host.grid.cols;
-    const rows = this._host.grid.rows;
     // `[WXG-T-1159 · Q2]` 目标位预夹取（与 `_startFocus` 同构、借 `_focusFrom` scratch
     // 暂存当前相机，零分配）：先在 `_cam` 上算居中目标并 `clampCamera`，抄入 `_focusTo`
     // 后还原 ⇒ 补间中途点「全景」记忆到的始终是合法目标视角。
@@ -396,10 +407,10 @@ export class BoardCameraController {
     from.ox = this._cam.offsetX;
     from.oy = this._cam.offsetY;
     const cam = this._cam;
-    cam.offsetX = cam.offsetX + (DESIGN_W / 2 - layout.colCenterX(this._targetCol));
+    cam.offsetX = cam.offsetX + (DESIGN_W / 2 - layout.colCenterX(col));
     // `[WXG-T-1154 · P1-8]` 居中基准 = 可视盘面带中心（⛔ 整屏高会把目标推到 HUD/托盘带）。
-    cam.offsetY = cam.offsetY + ((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - layout.rowCenterY(this._targetRow));
-    clampCamera(cam, cols, rows);
+    cam.offsetY = cam.offsetY + ((PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2 - layout.rowCenterY(row));
+    clampCamera(cam, grid.cols, grid.rows);
     const to = this._focusTo;
     to.zoom = cam.zoom;
     to.ox = cam.offsetX;
@@ -961,6 +972,7 @@ export class BoardCameraController {
     let nearestRow = -1;
     let nearestCol = -1;
     let nearestColor = -1;
+    let foundEmpty = false;
     for (let row = 0; row < grid.rows; row++) {
       for (let col = 0; col < grid.cols; col++) {
         const cell = grid.cell(row, col);
@@ -969,6 +981,7 @@ export class BoardCameraController {
         if (selected >= 0) {
           if (cell.state !== 'empty' || cell.colorIdx !== selected) continue;
           color = selected;
+          foundEmpty = true;
         } else {
           if (cell.state !== 'filled' || cell.beadColorIdx === cell.colorIdx) continue;
           color = cell.beadColorIdx;
@@ -984,6 +997,29 @@ export class BoardCameraController {
           nearestRow = row;
           nearestCol = col;
           nearestColor = color;
+        }
+      }
+    }
+    // `[WXG-T-1205 · spec §3.4]` 选中色盘面 **0 空格** ⇒ 改扫挡路豆：任一在带内即早退
+    // 不亮箭头；全在带外 ⇒ 指向最近挡路豆（颜色用 `selected`）。
+    if (selected >= 0 && !foundEmpty && nearestRow < 0) {
+      for (let row = 0; row < grid.rows; row++) {
+        for (let col = 0; col < grid.cols; col++) {
+          const cell = grid.cell(row, col);
+          if (!cell || cell.void || cell.state !== 'filled') continue;
+          if (cell.colorIdx !== selected || cell.beadColorIdx === selected) continue;
+          const x = layout.colCenterX(col);
+          const y = layout.rowCenterY(row);
+          if (x >= 0 && x <= DESIGN_W && y >= bandYMin && y <= bandYMax) return; // 带内挡路豆 ⇒ 不亮箭头
+          const dx = x - cx;
+          const dy = y - cy;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < nearest) {
+            nearest = d2;
+            nearestRow = row;
+            nearestCol = col;
+            nearestColor = selected;
+          }
         }
       }
     }

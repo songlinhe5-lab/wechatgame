@@ -113,6 +113,8 @@ export const FX_SHARD_FIELDS = [
     'tapHintText', 'tapHintRow', 'tapHintCol', 'tapHintAnchor',
     // `[WXG-T-1151 · TODO-FLOW-05 DEC-1]` 满槽呼吸告警进度（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'trayFullAlertProgress',
+    // `[WXG-T-1205 · beads-flow-hint-core]` 单次定位收拢脉冲（`FeedbackFx` 计时写出 ⇒ 特效片）。
+    'locatePulseRow', 'locatePulseCol', 'locatePulseColorIdx', 'locatePulseProgress',
 ] as const;
 
 /** 五片清单登记处（覆盖体检与投影拆分的唯一索引）。 */
