@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "a47ed87a5f83619434fdebe54e0baf78d3a375af8fea734354f1c61d106beffc",
+      "sha256": "553bb0db6202100f5bc09913c8ecda3ff565d0827192bf59ee5ca318585c4bb5",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 523412 15502 normal",
+          "summary": "1 production/TASKS-DETAIL.md 523867 15507 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "0b9e061b30be0e2dce373790ee1758a0d0528e83af63d5b3083d109ffe3cdf6d",
+      "sha256": "dbd1ce642318bbbf4088d7c04f3135c7fc9cbf3f713566d3bf3b0099783990fc",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 491 行 / 153354 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 491 行 / 153420 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15502 行 / 523412 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15507 行 / 523867 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15503 · §WXG-T-1180=15224+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15508 · §WXG-T-1180=15224+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81350,17 +81350,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 523412,
-      "lines": 15502,
-      "sha256": "fc1047f840e76b354f801d920b58927b39c7c22c091a3bd59d40149623e2cf6b",
+      "tokens": 523867,
+      "lines": 15507,
+      "sha256": "c8f71147510525310ed61255e8e63d6882571db58de885567146edecdcf8a0ed",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15503,
-          "tokens": 523395,
+          "endLine": 15508,
+          "tokens": 523850,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101183,8 +101183,8 @@
           "anchor": "§WXG-T-1191",
           "level": 2,
           "startLine": 15489,
-          "endLine": 15503,
-          "tokens": 717,
+          "endLine": 15508,
+          "tokens": 1172,
           "summary": "名称：TODO-MT-05 正向 IAA 闭环补强与漏斗埋点（交接包）",
           "keywords": [
             "WXG",
@@ -101196,9 +101196,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 153354,
+      "tokens": 153420,
       "lines": 491,
-      "sha256": "3060fa5bd166263426b57c2788b853a6c55c11e897cd1e19bf5a87e2697d82d1",
+      "sha256": "ab5abcce716643fde14d610eb1f06cf08fb104a419ab9ad0f7aecaf8b610e9c4",
       "tier": "hot",
       "sections": [
         {
@@ -101206,7 +101206,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 492,
-          "tokens": 153346,
+          "tokens": 153411,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103701,9 +103701,9 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 16023,
+      "tokens": 16038,
       "lines": 300,
-      "sha256": "0f88e3fba62870c0ffda50471fec210b102d6816aeeb60ffbd7eb43bf71cc751",
+      "sha256": "adfe771c3f4ae1fa2b51d24ae632116f1af8a665ec4c44e3bc6a88ee32340fad",
       "tier": "normal",
       "sections": [
         {
@@ -103711,7 +103711,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 301,
-          "tokens": 15992,
+          "tokens": 16007,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -104025,7 +104025,7 @@
           "level": 2,
           "startLine": 225,
           "endLine": 280,
-          "tokens": 5011,
+          "tokens": 5026,
           "summary": "",
           "keywords": [
             "TODO",
@@ -104105,7 +104105,7 @@
           "level": 3,
           "startLine": 269,
           "endLine": 280,
-          "tokens": 607,
+          "tokens": 622,
           "summary": "[x] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
             "Track",
@@ -132352,17 +132352,17 @@
     },
     {
       "path": "production/specs/beads-mt-05-positive-iaa/checklist.md",
-      "tokens": 1301,
-      "lines": 40,
-      "sha256": "7dd682d304176480d6b3c89e6ea5e447ec87c3b5c2a55df15b53863f9fdbbc74",
+      "tokens": 2301,
+      "lines": 54,
+      "sha256": "a395b7c8f04e777ff1d3889baed952cd5ff2e495aa6c5588c9e99efc8352c7d4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: TODO-MT-05 正向 IAA 闭环补强",
           "level": 1,
           "startLine": 1,
-          "endLine": 41,
-          "tokens": 1288,
+          "endLine": 55,
+          "tokens": 2287,
           "summary": "关联：production/specs/beads-mt-05-positive-iaa/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -132441,8 +132441,8 @@
           "level": 2,
           "startLine": 32,
           "endLine": 37,
-          "tokens": 120,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 138,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -132456,16 +132456,16 @@
           "anchor": "§6 独立盲审记录（由 `wxgame-handoff-review` 填写）",
           "level": 2,
           "startLine": 38,
-          "endLine": 41,
-          "tokens": 20,
-          "summary": "待执行端完工并回报后由独立盲审端填写。",
+          "endLine": 55,
+          "tokens": 1001,
+          "summary": "一轮盲审（2026-12-07，05345a3f..7607157f，提交 b41f8a54）：FAIL（需返工）。主干",
           "keywords": [
             "wxgame-handoff-review",
             "wxgame",
             "handoff",
             "review",
-            "独立盲审记录",
-            "填写"
+            "a3f",
+            "b41f8a54"
           ]
         }
       ]

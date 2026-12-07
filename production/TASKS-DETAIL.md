@@ -15490,13 +15490,18 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：TODO-MT-05 正向 IAA 闭环补强与漏斗埋点（交接包）
 
-**状态**：🔄 规划就绪/待执行端施工（2026-12-06，Neon·规划轨）
+**状态**：✅ **完成（2026-12-07，二轮独立盲审 PASS 零缺陷）**
 
 **目标与范围（用户 2026-12-06 四问拍板 Q1–Q4=A）**：
 - **Q1 = A（过关结算 2× 领豆 + 重抓 `clear` 金样）**：普通关非封顶结算（`mode === 'normal' && clearCoins > 0 && !clearCoinsCapped`）在 `+N 豆` 同行右侧提供 `230×88`（`≥ TOUCH_MIN`）激励钮「▶ 2× 领豆」，每局至多翻倍 1 次、日限 `CLEAR_DOUBLE_AD_DAILY_LIMIT = 5`（独立于复刷日上限 `CLEAR_COIN_REPLAY_DAILY_CAP = 45`）；先在 `docs/architecture/ui-architecture-beads.md §12` 登记再在干净锚官采重抓 `clear` 态 1 帧金样（其余 10 帧零漂移）。
-- **Q2 = A（高阶材质单局免费试用）**：在装扮馆未解锁材质的 `skin-confirm`（`buy` 态）弹窗单入口扩展三钮（`146×88` × 3，零穿框），提供「试用1局」激励钮（日限 `MATERIAL_TRIAL_AD_DAILY_LIMIT = 3`）；看完激励授予纯内存体验态 `trialBeadStyle`（绝不写 `ownedBeadStyleIds`/`settings.beadStyle` 存档），下局普通关生效（盘面 + ASMR 音效/触觉全联动），离局自动回退永久穿戴；禅意不消耗不激活。
+- **Q2 = A（高阶材质单局免费试用）**：在装扮馆未解锁材质的 `skin-confirm`（`buy` 态）弹窗单入口扩展三钮（`146×88` × 3，零穿框），提供「试用1局」激励钮（日限 `MATERIAL_TRIAL_AD_DAILY_LIMIT = 3`）；看完激励授予纯内存体验态 `trialBeadStyle`（绝不写 `ownedBeadStyleIds`/`settings.beadStyle` 存档），下局普通关生效（盘面 + ASMR 音效/触觉全联动），离局（含下一关/重玩/失败重试/暂停重开/局内直跳/回菜单）自动回退永久穿戴；禅意不消耗不激活。
 - **Q3 = A（自然断点插屏频控 + 修订 `systems-index.md §3.11`）**：修订 `§3.11` 禁局中强弹/无频控插屏，放行温和频控自然断点插屏并冻结 `INTERSTITIAL_MIN_CLEARS = 3`、`INTERSTITIAL_LEVEL_INTERVAL = 2`、`INTERSTITIAL_COOLDOWN_SEC = 180`（看完任意激励视频重置冷却）；仅普通关过关点「下一关/回主界面」静默非阻塞尝试，禅意/新手/失败/暂停零插屏。
 - **Q4 = A（Meta 扁平日计数 + 全点位 `AnalyticsPort` 转化漏斗）**：在 `BeadsMeta` 扁平追加 `doubleCoinAdToday/Date`、`materialTrialAdToday/Date` 并接入 `cloud-sync.ts::mergeBeadsMeta`（不升 `META_SAVE_VERSION`，与并发单 `WXG-T-1190` 零冲突）；新增 `iaa:offer/click/rewarded/dismissed/error/interstitial` 6 条事件覆盖全部 6 个活跃广告位，经 `AnalyticsFeature` 透传至 `AnalyticsPort`；零改动 `packages/framework/**`、零新增 `src/` 文件（零新增 `.ts.meta`）。
 
-**产出**：`production/specs/beads-mt-05-positive-iaa/{spec,tasks,checklist}.md`；Base Commit `05345a3f`。教训引用：K-045 / K-046 / K-051 / K-053 / K-089 / K-167 / K-174 / K-175 / K-243 / K-245。
+**盲审与验证（2026-12-07）**：
+- **施工与返工**：首轮施工 `91ad70bc` / `f70a0b63` / `b1525cf7` / `86778e64` / `5f86fe26` / `f14983cc` / `7607157f`；一轮盲审（`b41f8a54`）检出 3 项 P1 + 1 项 P2（`T-Fix-01` 暂停重开与直跳关漏清 `_trialBeadStyle`、`T-Fix-02` 非小游戏宿主广播腿断链及 `stamina-refill` 广播腿漏守卫与漏斗、`T-Fix-03` `skin-confirm` buy 态试用提示纵向叠字 10.16px 与水平穿框、`T-Fix-04` 抽 `_materialTrialAdUsable` 统一曝光/点击守卫）并追加 `Review Fix Queue`；返工 `3a579ba7` 全清零并通过二轮独立盲审 **PASS 零 P0/P1 缺陷**。
+- **门禁实测**：定向 `vitest` 12 文件 **197/197 PASS**（含 `positive-iaa.test.ts` 23 / `ui-golden.test.ts` 13 / `bead-style-seal.test.ts` 12 / `beads-shell.test.ts` 32）；全量 `pnpm run verify` **PASS 26 / WARN 0 / SKIP 0 / FAIL 0**（含 `check:frozen-values` A 面 69 项全绿、`framework:sync:check` 128+168、`cocos:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:links`、`check:tasks`、`harness:smoke` 等全绿）；`ctx:check` **OK**；`kb:sync --task=WXG-T-1191` 活跃 249，**新增 0 / 修改 0 / 激活 0 / 归档 0**。
+- **真机声明**：微信真小游戏宿主广告位（`clear-double-coins` / `material-trial` / `natural-break`）实机拉起与回调待真机 + AppID/广告位配置复验；代码、频控、防重刷与 Mock 全链单测已闭环。
+
+**产出**：`production/specs/beads-mt-05-positive-iaa/{spec,tasks,checklist}.md`；Base Commit `05345a3f`，施工 `91ad70bc`..`7607157f` + 返工 `3a579ba7`。教训引用：K-045 / K-046 / K-051 / K-053 / K-089 / K-167 / K-174 / K-175 / K-243 / K-245。
 
