@@ -28,6 +28,7 @@ import {
 import {
   AUDIO_SFX_BASE64_BUDGET_KB,
   AUDIO_SFX_PCM_BUDGET_BYTES,
+  AUDIO_SFX_ASSET_SR,
   AUDIO_CLIP_TOTAL,
   AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_COMBO_T3,
@@ -78,9 +79,9 @@ describe('S3 预算守卫（主包口径）', () => {
     expect(totalB64 / 1024).toBeLessThanOrEqual(AUDIO_SFX_BASE64_BUDGET_KB);
   });
 
-  it('估算解码 PCM ≤ AUDIO_SFX_PCM_BUDGET_BYTES（1.2 MB）', () => {
+  it('估算解码 PCM ≤ AUDIO_SFX_PCM_BUDGET_BYTES（1.2 MB）——口径 = 素材轨真实值 mono16bit @AUDIO_SFX_ASSET_SR（WXG-T-1198 方案 A）', () => {
     const totalPcm = Object.values(AUDIO_ASSET_DURATIONS_MS).reduce(
-      (a, ms) => a + Math.ceil((ms / 1000) * SR) * 4,
+      (a, ms) => a + Math.ceil((ms / 1000) * AUDIO_SFX_ASSET_SR) * 2,
       0,
     );
     expect(totalPcm).toBeLessThanOrEqual(AUDIO_SFX_PCM_BUDGET_BYTES);
@@ -283,6 +284,56 @@ describe('S8 声学硬门槛（[WXG-T-1194] spec §3.4 · K-250 小喇叭可闻�
         r.mid,
         `${spec.id} 250–2000Hz 占比 ${(r.mid * 100).toFixed(1)}% 须 ≥65%`,
       ).toBeGreaterThanOrEqual(0.65);
+    }
+  });
+});
+
+// ═══════════════ S9 素材截伤门（[WXG-T-1198] 方案 A：防「烧入近静音/被 capMs 截短」再漏检）═══════════════
+// 数据源 = gen-sfx.mjs 烧入时落盘的 asset-audit.json（srcMs = 钳位前、outMs = 烧入后、peak/rms dBFS）。
+// 背景：WXG-T-1197 曾把 1–2s 云端素材硬截到 ux-spec §5 capMs（120ms 级），sfx_dissolve 烧入后
+// rms −35.6dB ≈ 无声，机验全绿（S8 只测 DSP 配方轨）——用户实测「音效消失」后拍板方案 A。
+
+interface AssetAudit {
+  generatedAt: string;
+  assetSr: number;
+  kbps: number;
+  clips: Record<string, { srcMs: number; outMs: number; peak: number; rms: number; sr: number }>;
+}
+
+describe('S9 素材截伤门（[WXG-T-1198] 方案 A · asset-audit.json）', () => {
+  const auditPath = fileURLToPath(
+    new URL('../audio/sfx-raw/asset-audit.json', import.meta.url),
+  );
+  let audit: AssetAudit;
+  try {
+    audit = JSON.parse(readFileSync(auditPath, 'utf8')) as AssetAudit;
+  } catch {
+    audit = null as unknown as AssetAudit;
+  }
+
+  it('audit sidecar 存在且键集 ≡ AUDIO_ASSETS（烧入必须随行落 audit）', () => {
+    expect(audit, `缺 ${auditPath} —— 请重跑 gen-sfx.mjs`).not.toBeNull();
+    expect(Object.keys(audit.clips).sort()).toEqual(Object.keys(AUDIO_ASSETS).sort());
+  });
+
+  it('每条素材全长保留：outMs ≥ 0.9 × srcMs（截短即红——方案 A 核心判据）', () => {
+    for (const [id, c] of Object.entries(audit.clips)) {
+      expect(c.outMs, `${id} 被截短：${c.outMs}ms / 源 ${c.srcMs}ms`).toBeGreaterThanOrEqual(c.srcMs * 0.9);
+    }
+  });
+
+  it('每条素材非近静音：peak ≥ −20dBFS 且 rms ≥ −34dBFS（WXG-T-1197 截短 dissolve −35.6dB 教训；正常素材全体 ≥ −32.9，嘶声类大 crest 属物理性质）', () => {
+    for (const [id, c] of Object.entries(audit.clips)) {
+      const peakDb = 20 * Math.log10(Math.max(c.peak, 1e-9));
+      const rmsDb = 20 * Math.log10(Math.max(c.rms, 1e-9));
+      expect(peakDb, `${id} peak ${peakDb.toFixed(1)}dBFS 过低`).toBeGreaterThanOrEqual(-20);
+      expect(rmsDb, `${id} rms ${rmsDb.toFixed(1)}dBFS 近静音`).toBeGreaterThanOrEqual(-34);
+    }
+  });
+
+  it('素材轨采样率 = AUDIO_SFX_ASSET_SR（22.05kHz 全长口径；DSP 回退轨不受此约束）', () => {
+    for (const [id, c] of Object.entries(audit.clips)) {
+      expect(c.sr, `${id} 采样率漂移`).toBe(AUDIO_SFX_ASSET_SR);
     }
   });
 });

@@ -121,8 +121,14 @@ export const AUDIO_CLIP_TOTAL = 23;
  *  守卫 = `tests/audio-asmr-assets.test.ts`（Σ base64 长度 ≤ 本值）。 */
 export const AUDIO_SFX_BASE64_BUDGET_KB = 120;
 
-/** SFX 解码后 PCM 估算预算（字节 = 1.2 MB；实测估算 990.2 KB）。
- *  口径 = Σ ceil(durMs/1000 × 44100 × 4)，时长真源 = `audioAssets.ts::AUDIO_ASSET_DURATIONS_MS`。 */
+/** SFX 素材轨烧入采样率（Hz；WXG-T-1198 方案 A 拍板：素材**保留全长** + 22.05kHz 降采样守 PCM 预算——
+ *  22 条全长 ≈21s @44.1kHz = 1879KB 超门，@22.05kHz ≈940KB 门内。>11kHz 切除对已过 3800Hz
+ *  低通的高频类无损，旋律类泛音 ≤10kHz 仍在奈奎斯特内）。DSP 合成回退轨仍 44100Hz。 */
+export const AUDIO_SFX_ASSET_SR = 22050;
+
+/** SFX 解码后 PCM 估算预算（字节 = 1.2 MB；WXG-T-1198 实测估算 ≈940 KB @22.05kHz 全长）。
+ *  口径（v1.52 素材轨改真实值）= Σ ceil(durMs/1000 × AUDIO_SFX_ASSET_SR × 2)（mono 16bit），
+ *  时长真源 = `audioAssets.ts::AUDIO_ASSET_DURATIONS_MS`。 */
 export const AUDIO_SFX_PCM_BUDGET_BYTES = 1_258_291;
 
 // ─────────── [WXG-T-1166 · TODO-AV-03] 普通关卡音频调参表（spec §3.1）

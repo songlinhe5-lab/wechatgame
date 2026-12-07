@@ -42,7 +42,8 @@
   <button data-scheme="u2a">U2-a 微扰</button>
   <button data-scheme="u3">U3 强减法</button>
   <button data-scheme="e1">E1 云端生成</button>
-  <span class="hint">V0/DSP+/U1 = 音色档互斥单选；U2-a/U3 = 行为档模拟（连点 place/select 听轮转变化；游戏侧接入待拍板）；E1 = ElevenLabs Sound Effects 生成对照（缺产物时该档加载报错）</span>
+  <button data-scheme="e1final">E1 入库烧入版</button>
+  <span class="hint">V0/DSP+/U1 = 音色档互斥单选；U2-a/U3 = 行为档模拟（连点 place/select 听轮转变化；游戏侧接入待拍板）；E1 = ElevenLabs Sound Effects 生成对照（缺产物时该档加载报错）；E1 入库烧入版 = audioAssets.ts 内实际数据（截短至 capMs，与 E1 完整源对比可听出截伤）</span>
 </div>
 
 <h2>BGM 与三总线</h2>
@@ -100,6 +101,7 @@ const SCHEMES = {
   u2a: { label: 'U2-a 微扰', dir: 'sfx-clips', overlay: 'u2a' },
   u3: { label: 'U3 强减法', dir: 'sfx-clips', overlay: 'u3' },
   e1: { label: 'E1 云端生成', dir: 'sfx-clips-eleven' },
+  e1final: { label: 'E1 入库烧入版', dir: 'sfx-clips-final' },
 };
 let scheme = 'v0';
 // U2-a 确定性轮转表（正本 spec.md §4；⛔ Math.random，按连播计数取模）

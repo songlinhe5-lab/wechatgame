@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "c42520c86949dc6ee28e3f54dcd1a8e3f478eed27874ccee90ac859d11df55d5",
+      "sha256": "221c111b06bd319e31c028e069368822cb2c008179b7eef6fd641e2d7a909e9c",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 527171 15591 normal",
+          "summary": "1 production/TASKS-DETAIL.md 528054 15611 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "52c34b6092ac3085151df15f3fda0f380dc9fe8273ec26bc1a02c303f4d39123",
+      "sha256": "c17eb60a4860b8de9514812d5ca1f85560735321b46cb53ec34ae05a9a0ad826",
       "tier": "normal",
       "sections": [
         {
@@ -785,7 +785,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 394 行 / 53194 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 394 行 / 53799 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 497 行 / 154864 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 498 行 / 155194 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+498 · §待排（backlog，无号，立项时领取…=468+31",
+          "summary": "§WXG 任务台账（SSOT）=1+499 · §待排（backlog，无号，立项时领取…=469+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15591 行 / 527171 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15611 行 / 528054 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15592 · §WXG-T-1186=15381+25 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15612 · §WXG-T-1187=15406+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -28501,9 +28501,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-spec.md",
-      "tokens": 17025,
+      "tokens": 17457,
       "lines": 408,
-      "sha256": "2c452e86e6046e54ccf6fb11a8f97ebce34f21947229a1bb4929c2ca13c55cb3",
+      "sha256": "d580eaa4adcf39ae389366481e9a33154a9de97ab7d22a7c0f9d822b7164b5a8",
       "tier": "normal",
       "sections": [
         {
@@ -28511,8 +28511,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 409,
-          "tokens": 17014,
-          "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.2 · 任务号 WXG-T-1194（v1.2 = 2026",
+          "tokens": 17446,
+          "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.4 · 任务号 WXG-T-1198（v1.4 = 2026",
           "keywords": [
             "Audio",
             "Spec",
@@ -28706,7 +28706,7 @@
           "level": 2,
           "startLine": 136,
           "endLine": 282,
-          "tokens": 6808,
+          "tokens": 7188,
           "summary": "",
           "keywords": [
             "Implementation",
@@ -28718,7 +28718,7 @@
           "level": 3,
           "startLine": 138,
           "endLine": 203,
-          "tokens": 3230,
+          "tokens": 3610,
           "summary": "沿革：本节原裁决「采 A 程序化合成（0 KB 主包），采样为回退」，并写死回退触发条件",
           "keywords": [
             "SFX",
@@ -33033,17 +33033,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 61176,
-      "lines": 127,
-      "sha256": "8f768b8a7706db48df056b58d96ffb77f67fab035772244a95ec87fc70795f0f",
+      "tokens": 61658,
+      "lines": 128,
+      "sha256": "189532760748f0cce952976db292f8acaac1a0098206834646c1447aff3e4f2c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 128,
-          "tokens": 61158,
+          "endLine": 129,
+          "tokens": 61640,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33058,8 +33058,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 128,
-          "tokens": 61000,
+          "endLine": 129,
+          "tokens": 61481,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33071,9 +33071,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 53194,
+      "tokens": 53799,
       "lines": 394,
-      "sha256": "109aea872dc1425299f3039af0fd60c06303bafdc8d552ae7742fa1c6a4e93aa",
+      "sha256": "baa8535172878b23b2a3f18019cce04881969dfaa950f92fc98ba08ceebea85d",
       "tier": "hot",
       "sections": [
         {
@@ -33081,8 +33081,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 395,
-          "tokens": 53177,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.18 · 任务号 WXG-T-1197（v2.18 = §3",
+          "tokens": 53782,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.19 · 任务号 WXG-T-1198（v2.19 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -33124,7 +33124,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 341,
-          "tokens": 35729,
+          "tokens": 36050,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33316,7 +33316,7 @@
           "level": 3,
           "startLine": 263,
           "endLine": 279,
-          "tokens": 2239,
+          "tokens": 2560,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
             "Audio",
@@ -81368,17 +81368,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 527171,
-      "lines": 15591,
-      "sha256": "11696ee737896dffe835714aa78f6b7c799cea956be8f5efdf454bd852e34b7c",
+      "tokens": 528054,
+      "lines": 15611,
+      "sha256": "c3e195e82dd4291e6d5d0a13c992c4e1509362a05af41258fc7d9949153df22b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15592,
-          "tokens": 527154,
+          "endLine": 15612,
+          "tokens": 528037,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101267,10 +101267,22 @@
           ]
         },
         {
-          "anchor": "§WXG-T-1197",
+          "anchor": "§WXG-T-1198",
           "level": 2,
           "startLine": 15561,
-          "endLine": 15579,
+          "endLine": 15580,
+          "tokens": 879,
+          "summary": "名称：E1 素材截伤修复——素材全长 + 22.05kHz 降采样（方案 A）",
+          "keywords": [
+            "WXG",
+            "kHz"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1197",
+          "level": 2,
+          "startLine": 15581,
+          "endLine": 15599,
           "tokens": 542,
           "summary": "名称：SFX 音源切换 ElevenLabs 云端真采样（升级实验室拍板 E1 执行批）",
           "keywords": [
@@ -101282,8 +101294,8 @@
         {
           "anchor": "§WXG-T-1196",
           "level": 2,
-          "startLine": 15580,
-          "endLine": 15592,
+          "startLine": 15600,
+          "endLine": 15612,
           "tokens": 596,
           "summary": "名称：音频生成链路切 ElevenLabs + Stable Audio（BGM / SFX）",
           "keywords": [
@@ -101299,17 +101311,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 154864,
-      "lines": 497,
-      "sha256": "d61499b55ca410666614d3205266cf6072406eae4b060b878c19ece0ccb07911",
+      "tokens": 155194,
+      "lines": 498,
+      "sha256": "844d14be49dea4e265988213d2578e5ede23a3e377a6297ca3c2740bf74e998c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 498,
-          "tokens": 154855,
+          "endLine": 499,
+          "tokens": 155185,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101322,8 +101334,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 468,
-          "endLine": 498,
+          "startLine": 469,
+          "endLine": 499,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -121465,17 +121477,17 @@
     },
     {
       "path": "production/specs/beads-audio-upgrade-lab/checklist.md",
-      "tokens": 915,
-      "lines": 25,
-      "sha256": "5cb6f5dca54ad4a054281ec0a23e36a458524c55dc1f97e770f64194585bd346",
+      "tokens": 985,
+      "lines": 26,
+      "sha256": "ea492715c00706a70e35c6d2d0b23c20479ff6524c2feb3d1ed8875428a36190",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: beads-audio-upgrade-lab（WXG-T-1195）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 902,
+          "endLine": 27,
+          "tokens": 971,
           "summary": "",
           "keywords": [
             "Checklist",
@@ -121520,8 +121532,8 @@
           "anchor": "§3 待用户",
           "level": 2,
           "startLine": 23,
-          "endLine": 26,
-          "tokens": 54,
+          "endLine": 27,
+          "tokens": 124,
           "summary": "[x] 试听页听检拍板：用户 2026-12-07 拍板 E1 云端生成（接入批 WXG-T-1197 当日落地）",
           "keywords": [
             "WXG",
@@ -121532,17 +121544,17 @@
     },
     {
       "path": "production/specs/beads-audio-upgrade-lab/spec.md",
-      "tokens": 4161,
-      "lines": 132,
-      "sha256": "6e0b7a823473e460eb48322dd98f04c15b8f21f81dc91cd586515c85fdcb4dbf",
+      "tokens": 4406,
+      "lines": 134,
+      "sha256": "42ce55467909a15fa507b4537d7805e737aa5d1ac0c34ebf3824e5e972e19da6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads 音频升级实验室：5 方案可切换对比（WXG-T-1195）",
           "level": 1,
           "startLine": 1,
-          "endLine": 133,
-          "tokens": 4139,
+          "endLine": 135,
+          "tokens": 4384,
           "summary": "Feature: beads-audio-upgrade-lab",
           "keywords": [
             "Beads",
@@ -121688,8 +121700,8 @@
           "anchor": "§8 拍板后接入路径（另立执行批）",
           "level": 2,
           "startLine": 128,
-          "endLine": 133,
-          "tokens": 209,
+          "endLine": 135,
+          "tokens": 454,
           "summary": "拍板记录（2026-12-07）：用户试听 6 档（V0/DSP+/U1/U2-a/U3/E1 云端生成）后拍板 E1 ",
           "keywords": [
             "DSP",

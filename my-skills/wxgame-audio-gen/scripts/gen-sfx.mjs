@@ -48,6 +48,15 @@ const arg = (f, d) => {
 
 const SR = parseInt(arg('--sr', '44100'), 10);
 let KBPS = parseInt(arg('--kbps', '96'), 10);
+/**
+ * [WXG-T-1198 · 方案 A] 素材轨烧入采样率（Hz）——云端/实录真素材**保留全长**，靠 22.05kHz
+ * 降采样守解码 PCM 预算（22 条全长 ≈21s：44.1kHz→1879KB 超门，22.05kHz→≈940KB 门内）。
+ * PCM 大小 = 采样率 × 时长 × 2B，与 MP3 码率无关；>11kHz 内容切除对已过 3800Hz 低通的
+ * 高频类无损、旋律类泛音（≤10kHz）仍在奈奎斯特内。DSP 配方轨（试听档）仍走 SR=44100。
+ */
+const ASSET_SR = parseInt(arg('--asset-sr', '22050'), 10);
+/** 素材轨烧入钳位（ms）——防异常超长源的兜底钳，非听感截断点（最长源 sfx_clear ≈2.04s）。 */
+const ASSET_CAP_MS = parseInt(arg('--asset-cap-ms', '3000'), 10);
 const OUT_JS = resolve(arg('--out', 'games/beads/src/config/audioAssets.ts'));
 const AUDITION_DIR = resolve(arg('--clips-dir', 'temp/sfx-clips'));
 const RAW_DIR = resolve(arg('--raw-dir', 'games/beads/audio/sfx-raw'));
@@ -775,9 +784,14 @@ export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir
         mono = readWavMono(src, sr);
     }
     const proc = isOgg || !ffmpegPath ? jsRawProcess(mono, capMs, sr) : (() => {
-        // ffmpeg 已做 loudnorm：仅补 capMs 硬钳位 + 12ms 淡出。
+        // [WXG-T-1198] 尾部 −45dB 静音裁剪（保留尾 50ms 再 12ms 淡出）：压 base64 预算，
+        // 不算截伤（可闻内容零损失）。srcMs 口径 = 裁尾+钳位**之后**，S9 门只防真截短。
+        let last = mono.length - 1;
+        const TRIM_TH = 0.0056; // ≈ −45dBFS
+        while (last > 0 && Math.abs(mono[last]) < TRIM_TH) last--;
+        const kept = Math.min(mono.length, last + 1 + Math.round(0.05 * sr));
         const capN = Math.round((capMs / 1000) * sr);
-        const x = mono.length > capN ? mono.subarray(0, capN) : Float64Array.from(mono);
+        const x = kept > capN ? mono.subarray(0, capN) : Float64Array.from(mono.subarray(0, kept));
         const fade = Math.min(x.length, Math.round(0.012 * sr));
         for (let i = 0; i < fade; i++) x[x.length - 1 - i] *= i / fade;
         return x;
@@ -785,7 +799,9 @@ export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir
     if (lowpass) runBiquad(proc, 'lowpass', 3800, null, 0.7, sr);
     const samples = new Int16Array(proc.length);
     for (let i = 0; i < proc.length; i++) samples[i] = Math.max(-32768, Math.min(32767, Math.round(proc[i] * 32767)));
-    return { samples, ms: +((samples.length / sr) * 1000).toFixed(1) };
+    // [WXG-T-1198] srcMs = 静音裁尾+钳位**之后**的时长（截伤 audit 用）：outMs < srcMs 即发生截断。
+    const srcMs = +((proc.length / sr) * 1000).toFixed(1);
+    return { samples, ms: +((samples.length / sr) * 1000).toFixed(1), srcMs };
 }
 
 /* ───────────────────────── MP3 编码（lame CLI 优先，lamejs 兜底） ───────────────────────── */
@@ -827,7 +843,7 @@ function findCli(name, versionArgs = ['--version']) {
 /** 导出供 `audio-asmr-assets.test.ts` 机验 MP3 帧魔数。 */
 export { encodeMp3 };
 
-async function encodeMp3(samples, kbps, wavPath, mp3Path) {
+async function encodeMp3(samples, kbps, wavPath, mp3Path, sr = SR) {
     const lamePath = findCli('lame');
     if (lamePath) {
         const cli = spawnSync(lamePath, ['-m', 'm', '-b', String(kbps), '-q', '2', wavPath, mp3Path], { encoding: 'utf8' });
@@ -835,7 +851,7 @@ async function encodeMp3(samples, kbps, wavPath, mp3Path) {
     }
     const L = await loadLamejs();
     if (!L) throw new Error('lame CLI 与 lamejs 均不可用 ⇒ 无法编码 MP3（brew install lame 或 npm i lamejs 到 temp/tools-lamejs）');
-    const enc = new L.Mp3Encoder(1, SR, kbps);
+    const enc = new L.Mp3Encoder(1, sr, kbps);
     const chunks = [];
     const BLOCK = 1152;
     for (let i = 0; i < samples.length; i += BLOCK) {
@@ -858,6 +874,7 @@ async function runOnce(kbps) {
     const assets = {};
     const durations = {};
     const sizes = {};
+    const audit = {};
     // [WXG-T-1195] dspplus 方案预载拟音纹理样本（rawTrackToPcm 同管线：静音裁剪+归一+capMs 钳位）。
     const foleyTex = {};
     let foleyLoaded = 0;
@@ -877,7 +894,9 @@ async function runOnce(kbps) {
     let instClips = 0;
     const instNotes = Object.fromEntries(Object.entries(instSamples).map(([k, v]) => [k, v.length]));
     for (const c of SFX_TABLE) {
-        const raw = await rawTrackToPcm(c.id, c.capMs, RAW_DIR, SR, AUDITION_DIR, RAW_LOWPASS);
+        // [WXG-T-1198 · 方案 A] 素材轨（云端/实录真采样）：**保留全长**（钳位 ASSET_CAP_MS 仅兜底），
+        // 采样率降 22.05kHz 守 PCM 预算；DSP 配方轨（试听/回落）仍 SR=44100 + ux-spec §5 capMs。
+        const raw = await rawTrackToPcm(c.id, ASSET_CAP_MS, RAW_DIR, ASSET_SR, AUDITION_DIR, RAW_LOWPASS);
         const foleyLayer = !raw && FOLEY_LAYERS[c.id] && foleyTex[FOLEY_LAYERS[c.id].tex]
             ? { tex: foleyTex[FOLEY_LAYERS[c.id].tex], onsets: FOLEY_LAYERS[c.id].onsets, gain: FOLEY_LAYERS[c.id].gain }
             : null;
@@ -892,26 +911,44 @@ async function runOnce(kbps) {
             // [WXG-T-1195] dspplus 方案位：仅 base DSP 轨追加后处理（实录 raw 轨保持原样——实录不改良）。
             if (!raw && SCHEME === 'dspplus') samples = applyDspPlus(samples, SR);
         }
-        const over = ms > c.capMs;
+        const cap = raw ? ASSET_CAP_MS : c.capMs;
+        const over = ms > cap;
         const wavPath = join(AUDITION_DIR, c.id + '.wav');
         const mp3Path = join(AUDITION_DIR, c.id + '.mp3');
-        writeFileSync(wavPath, wavOf(samples));
-        const { enc } = await encodeMp3(samples, kbps, wavPath, mp3Path);
+        writeFileSync(wavPath, wavOf(samples, raw ? ASSET_SR : SR));
+        const { enc } = await encodeMp3(samples, kbps, wavPath, mp3Path, raw ? ASSET_SR : SR);
         const base64 = readFileSync(mp3Path).toString('base64');
         const bytes = statSync(mp3Path).size;
         assets[c.id] = `data:audio/mpeg;base64,${base64}`;
         durations[c.id] = ms;
         sizes[c.id] = kb(base64.length);
-        rows.push({ id: c.id, desc: c.desc, ms, 上限ms: c.capMs, mp3KB: kb(bytes), b64KB: kb(base64.length), pcmKB: kb(Math.ceil((ms / 1000) * SR) * 4), 轨: raw ? 'raw' : instLayer ? 'inst' : 'dsp', 编码器: enc, 状态: over ? '⚠ 超上限' : 'ok' });
+        // [WXG-T-1198] 截伤 audit：peak/rms 供机验 S9 门（防「烧入近静音/被截短」再漏检）。
+        let peak = 0;
+        let sumSq = 0;
+        for (let i = 0; i < samples.length; i++) {
+            const v = samples[i] / 32768;
+            const a = v < 0 ? -v : v;
+            if (a > peak) peak = a;
+            sumSq += v * v;
+        }
+        audit[c.id] = {
+            srcMs: raw ? raw.srcMs : ms,
+            outMs: ms,
+            peak: +peak.toFixed(4),
+            rms: +Math.sqrt(sumSq / samples.length).toFixed(4),
+            sr: raw ? ASSET_SR : SR,
+            kbps,
+        };
+        rows.push({ id: c.id, desc: c.desc, ms, 上限ms: cap, mp3KB: kb(bytes), b64KB: kb(base64.length), pcmKB: kb(Math.ceil((ms / 1000) * (raw ? ASSET_SR : SR)) * 2), 轨: raw ? 'raw' : instLayer ? 'inst' : 'dsp', 编码器: enc, 状态: over ? '⚠ 超上限' : 'ok' });
         rmSync(wavPath, { force: true });
     }
-    return { rows, assets, durations, sizes, foleyLoaded, foleyTotal, instClips, instNotes };
+    return { rows, assets, durations, sizes, audit, foleyLoaded, foleyTotal, instClips, instNotes };
 }
 
 // 仅 CLI 直跑时执行主流程（`audio-asmr-assets.test.ts` import 本文件取纯函数，⛔ 不触发副作用）。
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-const { rows, assets, durations, sizes, foleyLoaded, foleyTotal, instClips, instNotes } = await runOnce(KBPS);
+const { rows, assets, durations, sizes, audit, foleyLoaded, foleyTotal, instClips, instNotes } = await runOnce(KBPS);
 console.table(rows);
 
 const totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0));
@@ -922,15 +959,25 @@ if (SCHEME === 'dspplus') {
     const notes = Object.entries(instNotes).map(([k, v]) => `${k} ${v} 音`).join(' / ') || '无';
     console.log(`采样乐器 = ${instClips}/${Object.keys(INST_LAYERS).length} 条旋律类 clip（样本：${notes}）${instClips === 0 ? ' ｜ ⚠ sfx-raw/inst/ 无样本 ⇒ 仍走 DSP+ 拟音层叠' : ''}`);
 }
-const totalPcm = Object.values(durations).reduce((a, ms) => a + Math.ceil((ms / 1000) * SR) * 4, 0);
+// [WXG-T-1198 · 方案 A] PCM 口径改真实值：素材轨 mono 16bit @ AUDIO_SFX_ASSET_SR = 2B/样本。
+const totalPcm = Object.entries(durations).reduce((a, [id, ms]) => {
+    const sr = audit[id]?.sr ?? SR;
+    return a + Math.ceil((ms / 1000) * sr) * 2;
+}, 0);
 console.log(`base64 总量（进 JS 源码，主包按此计）= ${totalB64} KB ｜ 预算 ${B64_BUDGET_KB} KB ｜ 估算解码 PCM = ${kb(totalPcm)} KB ｜ 预算 ${kb(1_258_291)} KB`);
-if (totalB64 > B64_BUDGET_KB && KBPS !== 64) {
-    console.log(`⚠ 超预算 ⇒ 自动降 96→64 kbps 重编`);
-    const retry = await runOnce(64);
+// [WXG-T-1198] 降级链 96→64→48→32（22.05kHz 全长素材 ≈21s 需 32kbps 才进 120KB base64 门）。
+for (const next of [64, 48, 32]) {
+    if (totalB64 <= B64_BUDGET_KB) break;
+    if (KBPS <= next) break;
+    console.log(`⚠ base64 超预算 ⇒ 自动降 ${KBPS}→${next} kbps 重编`);
+    const retry = await runOnce(next);
     Object.assign(assets, retry.assets);
     Object.assign(durations, retry.durations);
     Object.assign(sizes, retry.sizes);
-    KBPS = 64;
+    Object.assign(audit, retry.audit);
+    rows.length = 0;
+    rows.push(...retry.rows);
+    KBPS = next;
     console.table(retry.rows);
 }
 
@@ -942,8 +989,8 @@ if (!flag('--dry') && !flag('--no-assets')) {
         ' *',
         ' * ⚠ 为什么是 .ts 而不是 .js：本仓 harness 的 tsconfig 只收 TS 源文件，framework:sync 也只镜像',
         ' * .ts 进 Cocos 产物 —— 放 assets/ 下的 .js 永远不会被编译，等于「有文件但放不出」。',
-        ` * 生成时间：${stamp} UTC ｜ 工具：物理建模离线 DSP（Modal+Biquad+早反射，确定性 PRNG）+ lame ${KBPS}kbps mono @${SR}Hz`,
-        ' * 语义依据：games/beads/design/audio/audio-spec.md §4.3 配方表 + ux-spec.md §5 时长上限（WXG-T-1165 TODO-AV-02 重制）',
+        ` * 生成时间：${stamp} UTC ｜ 工具：ElevenLabs 云端素材（全长，截伤门见 asset-audit.json）+ lame ${KBPS}kbps mono @${ASSET_SR}Hz（[WXG-T-1198] 方案 A：素材全长 + 22.05kHz 降采样守 PCM 预算；DSP 回退配方仍 44100Hz）`,
+        ' * 语义依据：games/beads/design/audio/audio-spec.md §4.3 配方表 + §4.1 素材轨烧入口径（ux-spec §5 capMs 只约束合成回退轨，不钳素材全长）',
         ' * 消费者：audio-voices.ts 的 withAssets() 把本表按 clip id 挂到 AudioVoice.asset，',
         ' *   后端（SynthAudioBackend）在 unlock 时解码一次；命中即优先于 notes 合成，',
         ' *   解码失败或 runtime 无 decodeAudioData ⇒ 自动回退合成（不静音）。weapp 侧解码能力属 `[R]` 真机待验。',
@@ -961,5 +1008,9 @@ if (!flag('--dry') && !flag('--no-assets')) {
         '',
     ].join('\n'));
     console.log(`已写入 ${OUT_JS}（${kb(statSync(OUT_JS).size)} KB）`);
+    // [WXG-T-1198] 截伤 audit sidecar（机验 S9 门数据源；不入包，仅测试读）。
+    const auditPath = join(RAW_DIR, 'asset-audit.json');
+    writeFileSync(auditPath, JSON.stringify({ generatedAt: stamp, assetSr: ASSET_SR, kbps: KBPS, clips: audit }, null, 2) + '\n');
+    console.log(`已写入 ${auditPath}（截伤机验数据源）`);
 }
 }

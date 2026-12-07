@@ -1,0 +1,183 @@
+{
+  "generatedAt": "2026-12-07 11:31:41",
+  "assetSr": 22050,
+  "kbps": 32,
+  "clips": {
+    "sfx_place": {
+      "srcMs": 575.7,
+      "outMs": 575.7,
+      "peak": 0.6223,
+      "rms": 0.0498,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_select": {
+      "srcMs": 480,
+      "outMs": 480,
+      "peak": 0.566,
+      "rms": 0.1103,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_reject": {
+      "srcMs": 512.1,
+      "outMs": 512.1,
+      "peak": 0.6075,
+      "rms": 0.0663,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_denied": {
+      "srcMs": 555.4,
+      "outMs": 555.4,
+      "peak": 0.8199,
+      "rms": 0.1132,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_dissolve": {
+      "srcMs": 622.3,
+      "outMs": 622.3,
+      "peak": 0.291,
+      "rms": 0.041,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_powerup": {
+      "srcMs": 1000,
+      "outMs": 1000,
+      "peak": 0.5663,
+      "rms": 0.089,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_combo_t1": {
+      "srcMs": 701.7,
+      "outMs": 701.7,
+      "peak": 0.4306,
+      "rms": 0.1046,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_combo_t2": {
+      "srcMs": 532.3,
+      "outMs": 532.3,
+      "peak": 0.6649,
+      "rms": 0.134,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_combo_t3": {
+      "srcMs": 1000,
+      "outMs": 1000,
+      "peak": 0.5411,
+      "rms": 0.1034,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_combo_break": {
+      "srcMs": 528.8,
+      "outMs": 528.8,
+      "peak": 0.7046,
+      "rms": 0.092,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_urgent_beat": {
+      "srcMs": 600,
+      "outMs": 600,
+      "peak": 0.8365,
+      "rms": 0.1062,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_tray_full": {
+      "srcMs": 680.4,
+      "outMs": 680.4,
+      "peak": 0.5442,
+      "rms": 0.0745,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_stage": {
+      "srcMs": 1258.9,
+      "outMs": 1258.9,
+      "peak": 0.8267,
+      "rms": 0.1774,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_star": {
+      "srcMs": 1000,
+      "outMs": 1000,
+      "peak": 0.2785,
+      "rms": 0.0339,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_panel_in": {
+      "srcMs": 792.1,
+      "outMs": 792.1,
+      "peak": 0.7314,
+      "rms": 0.1433,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_panel_out": {
+      "srcMs": 591,
+      "outMs": 591,
+      "peak": 0.4283,
+      "rms": 0.1037,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_revive_ok": {
+      "srcMs": 1031.8,
+      "outMs": 1031.8,
+      "peak": 0.3691,
+      "rms": 0.0788,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_clear": {
+      "srcMs": 2000,
+      "outMs": 2000,
+      "peak": 0.7349,
+      "rms": 0.1062,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_ui_tap": {
+      "srcMs": 204.6,
+      "outMs": 204.6,
+      "peak": 0.8201,
+      "rms": 0.0924,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_iron_steam": {
+      "srcMs": 1480,
+      "outMs": 1480,
+      "peak": 0.202,
+      "rms": 0.0226,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_color_complete": {
+      "srcMs": 789.8,
+      "outMs": 789.8,
+      "peak": 0.5496,
+      "rms": 0.0972,
+      "sr": 22050,
+      "kbps": 32
+    },
+    "sfx_timeup": {
+      "srcMs": 601,
+      "outMs": 601,
+      "peak": 0.7216,
+      "rms": 0.1269,
+      "sr": 22050,
+      "kbps": 32
+    }
+  }
+}

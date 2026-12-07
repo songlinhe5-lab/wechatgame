@@ -15558,6 +15558,26 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1198
+
+**名称**：E1 素材截伤修复——素材全长 + 22.05kHz 降采样（方案 A）
+
+**状态**：✅ 完成（2026-12-07，CodeBuddy 施工会话）
+
+**背景**：WXG-T-1197 落地后用户实测「体验起来有些音效消失了」。排查三步实锤：① 解码 `audioAssets.ts` 烧入 base64 实测，22 条时长全部 = voice 表 `durationMs`（place 0.12s / ui_tap 0.04s），而源 mp3 0.5–2s；② `gen-sfx.mjs::rawTrackToPcm` 对素材轨执行 `subarray(0, capN)`——按 §5 capMs 硬截（capMs 是给 DSP 合成配方设计的，对 1–2s 云端真素材 = 砍掉主体）；③ 截伤重灾区 `sfx_dissolve` rms −35.6dB ≈ 无声、`sfx_iron_steam` −30.0dB、place/star/combo_t1/panel_in −20~−22dB 只剩起音。机验未拦原因：S8 声学门只测 DSP 配方轨 `renderClip(spec)`，烧入素材零响度/时长覆盖；试听页 E1 档用的是未截断完整源 ⇒「试听好听、入游戏消失」落差。用户在 A（全长+22.05kHz 降采样，≈940KB）/ B（保 44.1kHz 只放宽 7 条，≈1091KB）/ C（预算放宽 2MB 全保真）中拍板 **A**。
+
+**落地**：
+1. `gen-sfx.mjs`：新常量 `ASSET_SR=22050`（`--asset-sr`）+ `ASSET_CAP_MS=3000`（兜底钳，非听感截断）；`runOnce` 素材轨全长烧入 + `encodeMp3` per-轨采样率（DSP 回退/试听轨仍 44100/96k）；码率降级链 96→64→48→32 kbps；raw 轨**尾部 −45dB 静音裁剪**（保留尾 50ms + 12ms 淡出，零可闻损失、不算截伤）；`rawTrackToPcm` 返回加 `srcMs`（裁尾+钳位后），烧入时落 **`sfx-raw/asset-audit.json`** sidecar（srcMs/outMs/peak/rms/sr/kbps）。
+2. `tuning/audio.ts`：新冻 `AUDIO_SFX_ASSET_SR = 22050`；`AUDIO_SFX_PCM_BUDGET_BYTES` 1.2MB 字节零改动、估算口径改真实值 `mono16bit @22.05kHz ×2B`（原 ×4 系 stereo 保守估算）。
+3. `audio-asmr-assets.test.ts`：S3 PCM 口径随上；新增 **S9 素材截伤门** 4 用例（audit 键集 ≡ AUDIO_ASSETS；outMs ≥ 0.9×srcMs；peak ≥ −20dBFS 且 rms ≥ −34dBFS——正常素材全体 ≥ −32.9、截短事故 −35.6，门值取两区分界；sr = 22050）。实测 **21/21 绿**。
+4. 重烧实测：22/22 全长、base64 ≈85 KB ≤ 120 KB、解码 PCM ≈755 KB ≤ 1.2 MB。
+5. 试听页 `audio-audition.html` 新增「**E1 入库烧入版**」档（`temp/sfx-clips-final/`，从 audioAssets.ts base64 提取 = 运行时真实播放形态），与「E1 云端生成」完整源同键对比。
+6. 文档：audio-spec **v1.4**（§4.1 `[v1.4 · WXG-T-1198]` 截伤修复段 + 版本头）+ systems-index **v2.19**（版本头 + §3.12「音频选型」/`AUDIO_CLIP_TOTAL` 行）+ changelog v2.19 行 + 本表/详情 + 领号锚（当前 1198/下一 1199）。
+
+**边界**：`AUDIO_CLIP_TOTAL`=23 / `audio-events §1` 表 / `contracts/audio.ts` L0 / §5 capMs 数值族 / 合成回退配方 / `--scheme=dspplus` 对照档全族零改动；BGM 文件路线不动。遗留 = E1 现役音效**真机听检**（K-251 人工门）仍待。
+
+---
+
 ## WXG-T-1197
 
 **名称**：SFX 音源切换 ElevenLabs 云端真采样（升级实验室拍板 E1 执行批）
