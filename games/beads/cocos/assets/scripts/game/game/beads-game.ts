@@ -2699,6 +2699,11 @@ export class BeadsGame {
 
   /** Level jump for level-select UI / harness / tests (normal mode). */
   goToLevel(index: number): void {
+    // [WXG-T-1191 · T-Fix-01] 局内直跳 = 离本局 ⇒ 单局试用回退（spec Q2=A，防无限白嫖）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     this._mode = 'normal';
     this._zenSavedLevelIndex = null; // [WXG-T-1189] 主线装配 ⇒ 禅意游标缓存作废
     this._dailySavedLevelIndex = null; // [WXG-T-1190] 主线装配 ⇒ 每日游标缓存作废
@@ -3930,6 +3935,11 @@ export class BeadsGame {
    * Sprint also drops the combo state (P1 frozen 2026-09-12).
    */
   private _resetLevelForArtifact(): void {
+    // [WXG-T-1191 · T-Fix-01] 暂停重开/重玩本关 = 新开一局 ⇒ 单局试用回退（spec Q2=A，须在装配前清，防 _setupLevel 重新置臂）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
     if (this._mode !== 'zen' && this._mode !== 'daily') this._crashIO.clear(); // D-03：重玩本关 ⇒ 旧快照失效；[WXG-T-1189/1190] 禅意/每日不清普通关残局
     if (this._mode === 'sprint') {
       this._setupSprintRun();

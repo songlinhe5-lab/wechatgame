@@ -510,6 +510,12 @@ export class BeadsShell implements Game {
     private _refillPending = false;
     /** `[WXG-T-1191]` 材质单局试用激励在途标（壳侧）：防连点；发奖/关闭/报错清（§3.4.2）。 */
     private _materialTrialPending = false;
+    /**
+     * `[WXG-T-1191 · T-Fix-02]` 在飞试用的珠面 id（单飞收口用）：`!isMiniGame` 宿主下
+     * `requestRewardedAd` 只发 `services.rewardedAd` 广播、handlers 被丢 ⇒ 广播腿须能自行
+     * 还原「扣次 + 设体验态 + 漏斗」，styleId 不能只活在闭包里。
+     */
+    private _materialTrialStyleId: string | null = null;
     /** `[WXG-T-1191]` 自然断点插屏频控（懒建：`totalClears` 以账号星账初始化，见 {@link _pacer}）。 */
     private _iaaPacer: InterstitialPacer | null = null;
     /** 广告订阅退订器（`init` 登记、`dispose` 释放）。 */
@@ -728,17 +734,37 @@ export class BeadsShell implements Game {
         // 菜单侧广告加心发奖（EP13-S3）：**广播**订阅，只认自己的在途标 ⇒ 不误接续时/加心腿。
         const ad = services.rewardedAd;
         this._adOffs.push(
+            // `[WXG-T-1191 · T-Fix-02]` 广播腿 = `!isMiniGame` 宿主（Web harness / Node）唯一收口：
+            // 先认材质试用腿（与 handlers 腿共用 `_finishMaterialTrial*` 单飞），再认加心腿；
+            // 加心三腿补在途守卫（防材质试用广播误续加心）与 `iaa:*` 漏斗（小游戏腿走 handlers，互不双计）。
             ad.onRewarded(() => {
+                if (this._materialTrialPending) {
+                    this._finishMaterialTrialRewarded();
+                    return;
+                }
                 if (!this._refillPending) return;
                 this._refillPending = false;
                 this.meta?.grantAdHearts(); // §3.14 v1.99：固定 +HEART_AD_GAIN（可突破上限、满心也计次）
                 this._pacer.recordRewardedAd(); // [WXG-T-1191] 广播腿发奖同样重置插屏冷却
+                emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             }),
             ad.onClose(() => {
+                if (this._materialTrialPending) {
+                    this._finishMaterialTrialDismissed();
+                    return;
+                }
+                if (!this._refillPending) return;
                 this._refillPending = false;
+                emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             }),
             ad.onError(() => {
+                if (this._materialTrialPending) {
+                    this._finishMaterialTrialError();
+                    return;
+                }
+                if (!this._refillPending) return;
                 this._refillPending = false;
+                emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
             }),
         );
         // WXG-T-403 触觉反馈：订阅 game 衍生的 haptic:trigger 意图，gated by vibrateOn setting。
@@ -1339,6 +1365,69 @@ export class BeadsShell implements Game {
         });
     }
 
+    /**
+     * `[WXG-T-1191 · T-Fix-04]` 材质试用广告位能力守卫（与 `BeadsGame._reviveAdUsable` /
+     * `clearDoubleAvailable` 同口径）：未声明广告能力的宿主（web/node/harness）`?? true` 保演示语义；
+     * 小游戏宿主且 `capabilities.ads` 显式关闭该位 ⇒ 不可用。`skin-tap` 曝光（`iaa:offer`）与
+     * `skin-confirm-trial` 点击门两处共用 ⇒ 无广告位不出假入口、不发假曝光。
+     */
+    private _materialTrialAdUsable(services: GameServices): boolean {
+        if (services.rewardedAdAvailable === false) return false;
+        return !(
+            services.platform.isMiniGame &&
+            services.capabilities?.ads &&
+            !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.materialTrial)
+        );
+    }
+
+    /**
+     * `[WXG-T-1191 · T-Fix-02]` 材质试用发奖收口（handlers 腿与 init 广播腿共用，单飞守卫）。
+     * 扣次成功才设体验态 + 记漏斗；⛔ 不写 settings/存档（§3.4.1 零污染）。
+     * 收弹窗前守卫 `overlay === 'skin-confirm'`：广告在飞期间用户已关确认页 ⇒ 不误关底层 skins。
+     */
+    private _finishMaterialTrialRewarded(): void {
+        if (!this._materialTrialPending) return;
+        this._materialTrialPending = false;
+        const services = this._services;
+        const styleId = this._materialTrialStyleId;
+        this._materialTrialStyleId = null;
+        if (!services || styleId === null) return;
+        if (this.meta?.consumeMaterialTrialAd()) {
+            this.play.setTrialBeadStyle(styleId);
+            this._pacer.recordRewardedAd();
+            emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+        }
+        if (this._phase.overlay === 'skin-confirm') {
+            this._clearSkinConfirm();
+            this._phase.close();
+            this._emitOverlay(false);
+        }
+    }
+
+    /** 未看完关闭 ⇒ 零扣次零设态、弹窗保留可重试（§3.4.2），只清在途标 + 记漏斗。 */
+    private _finishMaterialTrialDismissed(): void {
+        if (!this._materialTrialPending) return;
+        this._materialTrialPending = false;
+        const services = this._services;
+        const styleId = this._materialTrialStyleId;
+        this._materialTrialStyleId = null;
+        if (services && styleId !== null) {
+            emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+        }
+    }
+
+    /** 广告报错 ⇒ 同关闭腿（零扣次、可重试），漏斗记 error。 */
+    private _finishMaterialTrialError(): void {
+        if (!this._materialTrialPending) return;
+        this._materialTrialPending = false;
+        const services = this._services;
+        const styleId = this._materialTrialStyleId;
+        this._materialTrialStyleId = null;
+        if (services && styleId !== null) {
+            emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
+        }
+    }
+
     /** 道具超限购买扣款（§3.6 v1.80）：豆子够则扣并放行，否则 false（play 侧只落轻提示）。 */
     private _buyPowerup(type: PowerupType): boolean {
         const meta = this.meta;
@@ -1540,7 +1629,12 @@ export class BeadsShell implements Game {
                 this._phase.openModal('skin-confirm');
                 this._emitOverlay(true);
                 // `[WXG-T-1191]` buy 态且试用可用 ⇒ 发 1 次试用曝光（漏斗分母，spec §3.5.4）。
-                if (!owned && m && this._services && m.canWatchMaterialTrialAd && this.play.trialBeadStyle !== styleId) {
+                // `[WXG-T-1191 · T-Fix-04]` 补广告位能力守卫（与点击门同口径 ⇒ 无位不发假曝光）。
+                if (
+                    !owned && m && this._services && m.canWatchMaterialTrialAd
+                    && this.play.trialBeadStyle !== styleId
+                    && this._materialTrialAdUsable(this._services)
+                ) {
                     emitIaaFunnel(this._services.events, 'offer', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
                 }
                 return true;
@@ -1576,38 +1670,15 @@ export class BeadsShell implements Game {
                 if (this._viewData.skinConfirmMode !== 'buy') return false;
                 if (!isRegisteredStyleId(styleId) || m.ownsBeadStyle(styleId)) return false;
                 if (!m.canWatchMaterialTrialAd || this.play.trialBeadStyle === styleId) return false;
-                if (
-                    services.platform.isMiniGame &&
-                    services.capabilities?.ads &&
-                    !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.materialTrial)
-                ) {
-                    return false;
-                }
+                // [WXG-T-1191 · T-Fix-04] 能力守卫收拢 `_materialTrialAdUsable`（与 skin-tap 曝光同口径）。
+                if (!this._materialTrialAdUsable(services)) return false;
                 this._materialTrialPending = true;
+                this._materialTrialStyleId = styleId; // [WXG-T-1191 · T-Fix-02] 广播腿共用收口 ⇒ id 落字段不只活闭包
                 emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
                 requestRewardedAd(services, BEADS_AD_PLACEMENTS.materialTrial, {
-                    onRewarded: () => {
-                        if (!this._materialTrialPending) return;
-                        this._materialTrialPending = false;
-                        if (m.consumeMaterialTrialAd()) {
-                            this.play.setTrialBeadStyle(styleId); // ⛔ 不写 settings/存档（§3.4.1 零污染）
-                            this._pacer.recordRewardedAd();
-                            emitIaaFunnel(services.events, 'rewarded', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-                        }
-                        this._clearSkinConfirm();
-                        this._phase.close();
-                        this._emitOverlay(false);
-                    },
-                    onDismissed: () => {
-                        if (!this._materialTrialPending) return;
-                        this._materialTrialPending = false;
-                        emitIaaFunnel(services.events, 'dismissed', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-                    },
-                    onError: () => {
-                        if (!this._materialTrialPending) return;
-                        this._materialTrialPending = false;
-                        emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
-                    },
+                    onRewarded: () => this._finishMaterialTrialRewarded(),
+                    onDismissed: () => this._finishMaterialTrialDismissed(),
+                    onError: () => this._finishMaterialTrialError(),
                 });
                 return true;
             }

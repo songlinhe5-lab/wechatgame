@@ -36,6 +36,7 @@ import { mergeBeadsMeta } from '../src/game/cloud-sync.js';
 import { InterstitialPacer } from '../src/game/beads-game/effects-dispatch.js';
 import { AnalyticsFeature } from '../src/features/analytics-feature.js';
 import { clearPanelLayout, hitClearPanel, type ClearPanelAction } from '../src/systems/clear-panel.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { metaLayout } from '../src/view/meta-view.js';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS } from '../src/config/ad-placements.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../src/config/bead-styles/registry.js';
@@ -416,6 +417,8 @@ function fakeAds(): FakeAds {
 interface ShellRig {
   readonly shell: BeadsShell;
   readonly ads: FakeAds;
+  /** 广播腿替身（`!isMiniGame` 宿主唯一收口通道；小游戏 rig 也在册但不走它）。 */
+  readonly mockAd: MockRewardedAdProvider;
   readonly iaa: IaaEvent[];
   readonly tracks: { event: string; params?: Readonly<Record<string, unknown>> }[];
   readonly storage: ReturnType<NodePlatform['createStorage']>;
@@ -435,6 +438,8 @@ function shellRig(
     seedMeta?: Partial<BeadsMeta>;
     seedStars?: number[];
     initialScreen?: 'play' | 'menu';
+    /** false = 非小游戏宿主（Web harness / Node）⇒ 激励走 `services.rewardedAd` 广播腿（T-Fix-02）。 */
+    miniGame?: boolean;
   } = {},
 ): ShellRig {
   const levels: BeadsLevelRaw[] = [];
@@ -457,15 +462,29 @@ function shellRig(
   const services = {
     ...baseServices(platform, events),
     storage,
-    platform: { ...platform.info, isMiniGame: true },
-    rewardedAdAvailable: true,
-    capabilities: {
-      ads: ads.ads,
-      analytics: {
-        track: (event: string, params?: Readonly<Record<string, unknown>>) => tracks.push({ event, params }),
-        reportError: () => {},
-      },
-    },
+    ...(o.miniGame === false
+      ? {
+          // 非小游戏宿主：platform.info 原值（isMiniGame=false）+ 无 capabilities.ads ⇒ handlers 被丢，
+          // 收口只剩 init 的 `services.rewardedAd` 广播订阅（T-Fix-02 被测面）。
+          rewardedAdAvailable: true,
+          capabilities: {
+            analytics: {
+              track: (event: string, params?: Readonly<Record<string, unknown>>) => tracks.push({ event, params }),
+              reportError: () => {},
+            },
+          },
+        }
+      : {
+          platform: { ...platform.info, isMiniGame: true },
+          rewardedAdAvailable: true,
+          capabilities: {
+            ads: ads.ads,
+            analytics: {
+              track: (event: string, params?: Readonly<Record<string, unknown>>) => tracks.push({ event, params }),
+              reportError: () => {},
+            },
+          },
+        }),
   } as unknown as GameServices;
   const iaa: IaaEvent[] = [];
   trackIaa(events, iaa);
@@ -480,6 +499,7 @@ function shellRig(
   const rig: ShellRig = {
     shell,
     ads,
+    mockAd: services.rewardedAd as MockRewardedAdProvider,
     iaa,
     tracks,
     storage,
@@ -666,6 +686,54 @@ describe('Scenario 2 · 高阶材质单局免费试用与零存档污染（spec 
     expect(r.ads.rewardedCalls).toHaveLength(MATERIAL_TRIAL_AD_DAILY_LIMIT);
   });
 
+  it('暂停重开 / 失败重试 / 局内直跳 三条回退腿即时清体验态（T-Fix-01，spec Q2=A）', async () => {
+    const r = shellRig({ levelCount: 3, initialScreen: 'menu', seedMeta: { coins: 0 } });
+    const grantTrial = async (): Promise<void> => {
+      r.shell.showMenu();
+      tapMetaCenter(r.shell, 'none', 'open-skins');
+      tapMetaCenter(r.shell, 'skins', 'skin-tap', 1);
+      tapMetaCenter(r.shell, 'skin-confirm', 'skin-confirm-trial');
+      r.ads.settleRewarded({ status: 'rewarded' });
+      await flush();
+    };
+
+    // 腿 D：暂停重开（paused → restart 钮）
+    await grantTrial();
+    expect(r.shell.startGame()).toBe(true);
+    expect(r.shell.play.snapshot.beadStyle, '重开前盘面 = 体验面').toBe(SECOND_STYLE);
+    (r.shell.play as unknown as { _requestPause(intent: 'manual'): void })._requestPause('manual');
+    expect(r.shell.play.phase).toBe('paused');
+    const rp = pausePanelLayout('normal').buttons.find((b) => b.id === 'restart')!;
+    expect(
+      r.shell.play.tapDesign((rp.rect.xMin + rp.rect.xMax) / 2, (rp.rect.yMin + rp.rect.yMax) / 2),
+      '暂停面板 restart 命中',
+    ).toBe(true);
+    expect(r.shell.play.phase).toBe('playing');
+    const snapD = r.shell.play.snapshot; // K-245 检查点重取
+    expect(r.shell.play.trialBeadStyle, '暂停重开 ⇒ 回退（⛔ 不可无限白嫖）').toBeNull();
+    expect(snapD.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
+
+    // 腿 E：失败重试（game-over → retryLevel）
+    await grantTrial();
+    expect(r.shell.startGame()).toBe(true);
+    expect(r.shell.play.trialBeadStyle).toBe(SECOND_STYLE);
+    r.advance(301); // simpleTestLevel time=300 ⇒ 超时进失败相位
+    expect(r.shell.play.phase).toBe('game-over');
+    expect(r.shell.play.retryLevel()).toBe(true);
+    const snapE = r.shell.play.snapshot; // K-245 重取
+    expect(r.shell.play.trialBeadStyle, '失败重试 ⇒ 回退').toBeNull();
+    expect(snapE.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
+
+    // 腿 F：局内直跳（goToLevel）
+    await grantTrial();
+    expect(r.shell.startGame()).toBe(true);
+    expect(r.shell.play.trialBeadStyle).toBe(SECOND_STYLE);
+    r.shell.play.goToLevel(1);
+    const snapF = r.shell.play.snapshot; // K-245 重取
+    expect(r.shell.play.trialBeadStyle, '局内直跳 ⇒ 即时回退').toBeNull();
+    expect(snapF.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
+  });
+
   it('关闭(skip)/报错(error) ⇒ 零扣次零设态、弹窗保留可重试', async () => {
     const r = shellRig({ initialScreen: 'menu', seedMeta: { coins: 0 } });
     tapMetaCenter(r.shell, 'none', 'open-skins');
@@ -686,6 +754,54 @@ describe('Scenario 2 · 高阶材质单局免费试用与零存档污染（spec 
     expect(r.shell.meta!.materialTrialAdsLeft).toBe(MATERIAL_TRIAL_AD_DAILY_LIMIT);
     expect(r.shell.play.trialBeadStyle).toBeNull();
     expect(r.iaa.some((e) => e.type === 'iaa:error' && e.payload.placement === 'material-trial')).toBe(true);
+  });
+
+  it('非小游戏宿主广播腿 ⇒ skin-confirm-trial（skip/error/complete）与 stamina-refill 全收口（T-Fix-02）', async () => {
+    const r = shellRig({ initialScreen: 'menu', seedMeta: { coins: 0, staminaCur: 0 }, miniGame: false });
+    const mockAd = r.mockAd;
+    expect(r.shell.meta!.stamina, '0 心种子（加心腿前置）').toBe(0);
+
+    // skip 腿：广播 onClose 收口 ⇒ 零扣次零设态、弹窗保留、pending 已解锁可重试
+    expect(tapMetaCenter(r.shell, 'none', 'open-skins')).toBe(true);
+    expect(tapMetaCenter(r.shell, 'skins', 'skin-tap', 1)).toBe(true);
+    expect(tapMetaCenter(r.shell, 'skin-confirm', 'skin-confirm-trial')).toBe(true);
+    expect(mockAd.showing, '非小游戏宿主 ⇒ 广播腿真实拉起').toBe(true);
+    expect(mockAd.placement).toBe(BEADS_AD_PLACEMENTS.materialTrial);
+    mockAd.settle('skip');
+    await flush();
+    expect(r.shell.meta!.materialTrialAdsLeft, '未看完 ⇒ 零扣次').toBe(MATERIAL_TRIAL_AD_DAILY_LIMIT);
+    expect(r.shell.play.trialBeadStyle).toBeNull();
+    expect(r.shell.overlay, '弹窗保留可重试').toBe('skin-confirm');
+    expect(r.iaa.some((e) => e.type === 'iaa:dismissed' && e.payload.placement === 'material-trial')).toBe(true);
+
+    // error 腿：pending 已解锁 ⇒ 可再点；报错零扣次
+    expect(tapMetaCenter(r.shell, 'skin-confirm', 'skin-confirm-trial'), 'skip 后 pending 已清 ⇒ 可重试').toBe(true);
+    mockAd.settle('error');
+    await flush();
+    expect(r.shell.meta!.materialTrialAdsLeft).toBe(MATERIAL_TRIAL_AD_DAILY_LIMIT);
+    expect(r.iaa.some((e) => e.type === 'iaa:error' && e.payload.placement === 'material-trial')).toBe(true);
+
+    // complete 腿：广播 onRewarded 收口 ⇒ 扣次 + 设体验态 + 收窗回馆（⛔ 修复前此处永久锁死）
+    expect(tapMetaCenter(r.shell, 'skin-confirm', 'skin-confirm-trial')).toBe(true);
+    mockAd.settle('complete');
+    await flush();
+    expect(r.shell.meta!.materialTrialAdsLeft, '广播腿扣次 3→2').toBe(MATERIAL_TRIAL_AD_DAILY_LIMIT - 1);
+    expect(r.shell.play.trialBeadStyle).toBe(SECOND_STYLE);
+    expect(r.shell.overlay, '发奖收窗回装扮馆').toBe('skins');
+    expect(r.iaa.some((e) => e.type === 'iaa:rewarded' && e.payload.placement === 'material-trial')).toBe(true);
+    // complete 同步补发的 onClose 不得二次消费（单飞守卫）⇒ 计数不再变
+    expect(r.shell.meta!.materialTrialAdsLeft).toBe(MATERIAL_TRIAL_AD_DAILY_LIMIT - 1);
+
+    // 菜单 stamina-refill 广播腿：0 心 startGame → 拉加心位 → complete 发心 + 漏斗
+    r.shell.showMenu();
+    expect(r.shell.startGame()).toBe(false);
+    expect(mockAd.placement).toBe(BEADS_AD_PLACEMENTS.staminaRefill);
+    expect(r.iaa.some((e) => e.type === 'iaa:click' && e.payload.placement === 'stamina-refill')).toBe(true);
+    mockAd.settle('complete');
+    await flush();
+    expect(r.shell.meta!.stamina, '广播腿发奖加心').toBeGreaterThan(0);
+    expect(r.iaa.some((e) => e.type === 'iaa:rewarded' && e.payload.placement === 'stamina-refill')).toBe(true);
+    expect(r.shell.startGame(), '加心后入局成功 ⇒ refill pending 已解锁').toBe(true);
   });
 });
 

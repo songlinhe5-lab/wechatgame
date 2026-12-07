@@ -289,25 +289,32 @@ export function drawSkinConfirmPage(
 
     const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, title, 'close-skin-confirm');
 
+    // `[WXG-T-1191 · T-Fix-03]` buy 态底部多一行试用余量提示 ⇒ 三件内容锚位整体上移避让
+    // （equip 态保持原坐标，⛔ 不动金样帧）。试用提示改用 `UI_FONT.cell` 小字档（22px，
+    // 宽 ~380 < contentW 456 不穿框；底缘与 prompt 顶缘保持 ~20px 净空，消除 10.16px 纵向叠字）。
+    const beadsY = innerY + SKIN_CONFIRM_GEO.contentH * (isBuy ? 0.72 : 0.64);
+    const nameY = innerY + SKIN_CONFIRM_GEO.contentH * (isBuy ? 0.43 : 0.30);
+    const promptY = innerY + SKIN_CONFIRM_GEO.contentH * (isBuy ? 0.27 : 0.14);
+
     // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
     drawFourPreviewBeads(
         builder,
         plate.x + plate.w / 2,
-        innerY + SKIN_CONFIRM_GEO.contentH * 0.64,
+        beadsY,
         SKIN_CONFIRM_GEO.beadSize,
         SKIN_CONFIRM_GEO.beadGap,
         styleId,
     );
 
     // 豆面名称 + 确认提示文案
-    builder.text(plate.x + plate.w / 2, innerY + SKIN_CONFIRM_GEO.contentH * 0.30, beadStyleLabel(styleId), {
+    builder.text(plate.x + plate.w / 2, nameY, beadStyleLabel(styleId), {
         fill: WOOD_CONTENT_TEXT,
         font: UI_FONT.body,
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
-    builder.text(plate.x + plate.w / 2, innerY + SKIN_CONFIRM_GEO.contentH * 0.14, prompt, {
+    builder.text(plate.x + plate.w / 2, promptY, prompt, {
         fill: WOOD_CONTENT_TEXT,
         font: UI_FONT.label,
         align: 'center',
@@ -346,10 +353,12 @@ export function drawSkinConfirmPage(
         );
     }
     // 内容框底行轻字：试用余量提示（仅 buy 态；零裸 hex，复用 `WOOD_CONTENT_TEXT`）。
+    // `[WXG-T-1191 · T-Fix-03]` 改 `UI_FONT.cell`（22px，宽 ~380 < 456 不穿框）置 `innerY + 24`
+    // （占 13..35，与 buy 态 prompt 底缘 ≈55 保持 ~20px 净空）。
     if (isBuy) {
-        builder.text(plate.x + plate.w / 2, innerY + 18, `看视频免费试用 1 局（今日余 ${trialLeft}/${MATERIAL_TRIAL_AD_DAILY_LIMIT}）`, {
+        builder.text(plate.x + plate.w / 2, innerY + 24, `看视频免费试用 1 局（今日余 ${trialLeft}/${MATERIAL_TRIAL_AD_DAILY_LIMIT}）`, {
             fill: withAlpha(WOOD_CONTENT_TEXT, 0.85),
-            font: UI_FONT.label,
+            font: UI_FONT.cell,
             align: 'center',
             baseline: 'middle',
         });

@@ -108,7 +108,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` [P1] 暂停重开与直跳关漏清 `_trialBeadStyle`，违反 spec Q2=A「暂停重开自动失效回退」
+- [x] `T-Fix-01` [P1] 暂停重开与直跳关漏清 `_trialBeadStyle`，违反 spec Q2=A「暂停重开自动失效回退」
   - **目标文件**：`games/beads/src/game/beads-game.ts`（+ `framework:sync` 镜像）、`games/beads/tests/positive-iaa.test.ts`
   - **具体修改要求**：
     1. 在 `BeadsGame._resetLevelForArtifact()`（暂停菜单 `case 'restart'` 入口，line 3932）装配关卡前补齐：
@@ -117,7 +117,7 @@
     3. 在 `positive-iaa.test.ts` Scenario 2 补齐「暂停重开（`paused` → `restart`）」与「失败重试（`game-over` → `retryLevel`）」两条离局腿实测断言（遵循 K-089 / K-245，断言 `trialBeadStyle === null` 且 `snapshot.beadStyle === DEFAULT_BEAD_STYLE_ID`）。
   - **验证命令**：`pnpm run framework:sync && pnpm --filter @wxgame/beads exec vitest run tests/positive-iaa.test.ts`
 
-- [ ] `T-Fix-02` [P1] 非小游戏宿主（浏览器 harness / Node）下 `skin-confirm-trial` 激励广告断链并永久锁死；菜单 `stamina-refill` 广播腿漏发 `iaa:*` 漏斗
+- [x] `T-Fix-02` [P1] 非小游戏宿主（浏览器 harness / Node）下 `skin-confirm-trial` 激励广告断链并永久锁死；菜单 `stamina-refill` 广播腿漏发 `iaa:*` 漏斗
   - **目标文件**：`games/beads/src/game/beads-shell.ts`（+ `framework:sync` 镜像）、`games/beads/tests/positive-iaa.test.ts`
   - **具体修改要求**：
     1. 在 `BeadsShell` 增加 `_materialTrialStyleId: string | null = null` 与统一收口私有方法（如 `_finishMaterialTrialRewarded()` / `_finishMaterialTrialDismissed()` / `_finishMaterialTrialError()`），让 `skin-confirm-trial` 传给 `requestRewardedAd` 的 `handlers` 与 `init()` 中 `services.rewardedAd.onRewarded/onClose/onError` 广播订阅共用同一收口逻辑（用 `_materialTrialPending` 单飞守卫防双触发）；确保在 `!isMiniGame`（Web harness / Node）下看完/关闭/报错均可正确扣次、设体验态、清 pending、发 `iaa:rewarded/dismissed/error` 并安全收窗；
@@ -126,7 +126,7 @@
     4. 在 `positive-iaa.test.ts` 补一条 **非小游戏宿主（`isMiniGame: false` + `MockRewardedAdProvider.settle`）** 壳层单测，覆盖 `skin-confirm-trial`（complete / skip / error）与菜单 `stamina-refill` 的发奖、解锁 pending 与 `iaa:*` 漏斗上报。
   - **验证命令**：`pnpm run framework:sync && pnpm --filter @wxgame/beads exec vitest run tests/positive-iaa.test.ts tests/beads-shell.test.ts`
 
-- [ ] `T-Fix-03` [P1] 装扮馆 `skin-confirm`（`buy` 态）试用余量提示与确认文案纵向重叠 10.2px 且水平穿出 456px 内容框
+- [x] `T-Fix-03` [P1] 装扮馆 `skin-confirm`（`buy` 态）试用余量提示与确认文案纵向重叠 10.2px 且水平穿出 456px 内容框
   - **目标文件**：`games/beads/src/view/skins-content.ts`（+ `framework:sync` 镜像）
   - **具体修改要求**：
     1. 现实现中 `prompt`（`innerY + contentH * 0.14 = innerY + 35.84`，`UI_FONT.label` 28px ⇒ 占 `21.84..49.84`）与新增试用提示（`innerY + 18`，`UI_FONT.label` 28px ⇒ 占 `4..32`）纵向直接重叠 `10.16px`，且 28px 宽约 `482px > contentW(456)` 穿框；
@@ -134,7 +134,7 @@
     3. 核验 `ui-golden.test.ts` 13/13 保持零漂移（`skin-confirm` 不在金样 11 帧内，⛔ 不得改动金样夹具）。
   - **验证命令**：`pnpm run framework:sync && pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/beads-shell.test.ts`
 
-- [ ] `T-Fix-04` [P2] 对齐 `material-trial` 曝光/点击广告位能力守卫并同步全量门禁归绿
+- [x] `T-Fix-04` [P2] 对齐 `material-trial` 曝光/点击广告位能力守卫并同步全量门禁归绿
   - **目标文件**：`games/beads/src/game/beads-shell.ts`（+ `framework:sync` 镜像）、`games/beads/tests/positive-iaa.test.ts`
   - **具体修改要求**：
     1. 在 `BeadsShell` 抽单一 helper `_materialTrialAdUsable(services)`：同时校验 `services.rewardedAdAvailable ?? true` 与 `!(services.platform.isMiniGame && services.capabilities?.ads && !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.materialTrial))`（与 `BeadsGame.clearDoubleAvailable` 同口径），在 `skin-tap` 发 `iaa:offer` 与 `skin-confirm-trial` 点击门两处共用；
