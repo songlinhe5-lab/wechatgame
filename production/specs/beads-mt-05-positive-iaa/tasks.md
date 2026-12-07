@@ -107,3 +107,36 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` [P1] 暂停重开与直跳关漏清 `_trialBeadStyle`，违反 spec Q2=A「暂停重开自动失效回退」
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（+ `framework:sync` 镜像）、`games/beads/tests/positive-iaa.test.ts`
+  - **具体修改要求**：
+    1. 在 `BeadsGame._resetLevelForArtifact()`（暂停菜单 `case 'restart'` 入口，line 3932）装配关卡前补齐：
+       `if (this._trialArmedInRun) { this.clearTrialBeadStyle(); this._trialArmedInRun = false; }`，杜绝暂停重开无限白嫖单局体验材质；
+    2. 在 `BeadsGame.goToLevel()`（line 2701）同法补齐 `if (this._trialArmedInRun)` 清理（菜单领卡未进关时 `_trialArmedInRun === false`，不受影响；局内直跳则即时回退）；
+    3. 在 `positive-iaa.test.ts` Scenario 2 补齐「暂停重开（`paused` → `restart`）」与「失败重试（`game-over` → `retryLevel`）」两条离局腿实测断言（遵循 K-089 / K-245，断言 `trialBeadStyle === null` 且 `snapshot.beadStyle === DEFAULT_BEAD_STYLE_ID`）。
+  - **验证命令**：`pnpm run framework:sync && pnpm --filter @wxgame/beads exec vitest run tests/positive-iaa.test.ts`
+
+- [ ] `T-Fix-02` [P1] 非小游戏宿主（浏览器 harness / Node）下 `skin-confirm-trial` 激励广告断链并永久锁死；菜单 `stamina-refill` 广播腿漏发 `iaa:*` 漏斗
+  - **目标文件**：`games/beads/src/game/beads-shell.ts`（+ `framework:sync` 镜像）、`games/beads/tests/positive-iaa.test.ts`
+  - **具体修改要求**：
+    1. 在 `BeadsShell` 增加 `_materialTrialStyleId: string | null = null` 与统一收口私有方法（如 `_finishMaterialTrialRewarded()` / `_finishMaterialTrialDismissed()` / `_finishMaterialTrialError()`），让 `skin-confirm-trial` 传给 `requestRewardedAd` 的 `handlers` 与 `init()` 中 `services.rewardedAd.onRewarded/onClose/onError` 广播订阅共用同一收口逻辑（用 `_materialTrialPending` 单飞守卫防双触发）；确保在 `!isMiniGame`（Web harness / Node）下看完/关闭/报错均可正确扣次、设体验态、清 pending、发 `iaa:rewarded/dismissed/error` 并安全收窗；
+    2. `onRewarded` 关闭确认弹窗前守卫 `if (this._phase.overlay === 'skin-confirm')`，避免极端情况下广告在飞期间已关闭确认页时误关底层 `skins` 页；
+    3. 同步收口 `BeadsShell.init` 中 `_refillPending` 的 `onRewarded/onClose/onError` 广播腿：三腿均以 `if (!this._refillPending) return;` 守卫，并补齐 `emitIaaFunnel(services.events, 'rewarded' | 'dismissed' | 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill })`；
+    4. 在 `positive-iaa.test.ts` 补一条 **非小游戏宿主（`isMiniGame: false` + `MockRewardedAdProvider.settle`）** 壳层单测，覆盖 `skin-confirm-trial`（complete / skip / error）与菜单 `stamina-refill` 的发奖、解锁 pending 与 `iaa:*` 漏斗上报。
+  - **验证命令**：`pnpm run framework:sync && pnpm --filter @wxgame/beads exec vitest run tests/positive-iaa.test.ts tests/beads-shell.test.ts`
+
+- [ ] `T-Fix-03` [P1] 装扮馆 `skin-confirm`（`buy` 态）试用余量提示与确认文案纵向重叠 10.2px 且水平穿出 456px 内容框
+  - **目标文件**：`games/beads/src/view/skins-content.ts`（+ `framework:sync` 镜像）
+  - **具体修改要求**：
+    1. 现实现中 `prompt`（`innerY + contentH * 0.14 = innerY + 35.84`，`UI_FONT.label` 28px ⇒ 占 `21.84..49.84`）与新增试用提示（`innerY + 18`，`UI_FONT.label` 28px ⇒ 占 `4..32`）纵向直接重叠 `10.16px`，且 28px 宽约 `482px > contentW(456)` 穿框；
+    2. 保留 `equip` 态原坐标不动；仅在 `isBuy === true` 时适度上移珠子预览 / 名称 / 确认提示纵向位置（建议：`beads = innerY + contentH * 0.72`、`name = innerY + contentH * 0.43`、`prompt = innerY + contentH * 0.27`），并将试用余量提示改用既有小字档 `UI_FONT.cell`（22px，宽 `~380px < 456px`）置于 `innerY + 24`（占 `13..35`，与 `prompt` 底缘 `55` 保持 `20px` 清晰净空），色值继续复用 `withAlpha(WOOD_CONTENT_TEXT, 0.85)` 零裸 hex；
+    3. 核验 `ui-golden.test.ts` 13/13 保持零漂移（`skin-confirm` 不在金样 11 帧内，⛔ 不得改动金样夹具）。
+  - **验证命令**：`pnpm run framework:sync && pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/beads-shell.test.ts`
+
+- [ ] `T-Fix-04` [P2] 对齐 `material-trial` 曝光/点击广告位能力守卫并同步全量门禁归绿
+  - **目标文件**：`games/beads/src/game/beads-shell.ts`（+ `framework:sync` 镜像）、`games/beads/tests/positive-iaa.test.ts`
+  - **具体修改要求**：
+    1. 在 `BeadsShell` 抽单一 helper `_materialTrialAdUsable(services)`：同时校验 `services.rewardedAdAvailable ?? true` 与 `!(services.platform.isMiniGame && services.capabilities?.ads && !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.materialTrial))`（与 `BeadsGame.clearDoubleAvailable` 同口径），在 `skin-tap` 发 `iaa:offer` 与 `skin-confirm-trial` 点击门两处共用；
+    2. 完成 `T-Fix-01..04` 后执行 `pnpm run framework:sync && pnpm run framework:sync:check && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run check:frozen-values && pnpm run verify`，确认全部 26 项 PASS（含 `ctx:check`；若跨日致 `memory/INDEX.md` 过期天数变动，提交前按提示跑 `pnpm run ctx:build` 同步）并回报二轮盲审。
+  - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
