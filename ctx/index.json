@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f1ec3c3b53bdf4e147b2bfa8cf2c2bb419ebfb66c041f98f7a40b61cc5f7cb64",
+      "sha256": "9fbf5f4b393bcb01a4f6a9a7a4c71e9e96a6fe197940fdf2d393aef65a533b66",
       "tier": "normal",
       "sections": [
         {
@@ -138087,17 +138087,17 @@
     },
     {
       "path": "production/specs/beads-wechat-platform-capabilities/tasks.md",
-      "tokens": 2799,
-      "lines": 86,
-      "sha256": "12348ca792dd1fde0c889a90b36574ba7651b827537afab8f0565e50459df4d2",
+      "tokens": 3487,
+      "lines": 96,
+      "sha256": "462f71156f9f027a3b9db3f68ffa84ecf3018206237aced6d445763c72f45c22",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 微信小游戏平台能力总收口（云网关生产包 + 宿主配置注入 + 广告护栏补强）",
           "level": 1,
           "startLine": 1,
-          "endLine": 87,
-          "tokens": 2763,
+          "endLine": 97,
+          "tokens": 3451,
           "summary": "关联 Spec：production/specs/beads-wechat-platform-capabilities/",
           "keywords": [
             "Tasks",
@@ -138156,8 +138156,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 84,
-          "endLine": 87,
-          "tokens": 38,
+          "endLine": 97,
+          "tokens": 726,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

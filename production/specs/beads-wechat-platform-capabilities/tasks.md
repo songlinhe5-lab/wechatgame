@@ -84,3 +84,13 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] **T-Fix-01 [P0]**：修复 `WechatCloudDbStore` 与真实 `wx-server-sdk` 协议不兼容（`set({ data })` 缺外壳 + `doc().get()` 返回单对象且缺文档抛错）并纠偏单测假件
+  - **级别**：`P0`（阻断；真云开发部署必崩/丢失 `revision` 与 `updatedAt`）
+  - **目标文件**：`cloud/gateway/src/stores/wechat-clouddb-store.ts`、`packages/framework/tests/core/cloud-gateway-wechat.test.ts`（可选顺手清 2 条 P2：`games/beads/src/game/cloud-sync.ts` 补 `!Array.isArray(cfg)` 并 `framework:sync`、`tools/scripts/build-cocos.mjs` 仅微信平台注入 `stagePlatformConfig`）
+  - **具体修改要求**：
+    1. 对齐真实 `wx-server-sdk` 结构接口：`WechatCloudDocHandleLike.set(options: { readonly data: Record<string, unknown> })`、`update(options: { readonly data: Record<string, unknown> })`、`get(): Promise<{ readonly data?: Record<string, unknown> }>`；`WechatCloudQueryHandleLike.add(options: { readonly data: Record<string, unknown> })`。
+    2. 单文档写入全部包裹 `{ data: ... }`：`saveDoc` 改为 `ref.set({ data: stored as unknown as Record<string, unknown> })`；`commitLedger` 的 `balRef.set({ data: { ... } })` 与 `idemRef.set({ data: { ... } })` 同样包 `{ data }` 外壳。
+    3. 单文档查询（`loadDoc` / `saveDoc` / `getConfig` / `commitLedger`）统一改走 `collection.where({ _id: docId }).get()`（在真实 `wx-server-sdk` 中走 `_id` 主键索引、缺文档返回 `{ data: [] }` 零抛错、命中返回 `{ data: [row] }`）；读取 `StoredDoc<T>` 时规范提取 `{ data: row['data'] as T, updatedAt: asNumber(row['updatedAt'], 0), revision: asString(row['revision']) }`，不泄漏云库 `_id`/`_openid`。
+    4. 重写 `packages/framework/tests/core/cloud-gateway-wechat.test.ts` 中 `FakeCollection` 严格模拟真 `wx-server-sdk` 语义：`doc(id).set(opts)` 校验必含 `opts.data` 对象（缺失即抛 `INVALID_PARAM`）并存 `{ _id: id, ...opts.data }`、`doc(id).get()` 返回单对象并在文档不存在时 reject `document.get:fail document with _id ... does not exist`、`where(cond).get()` 按 `_id`/字段匹配返回 `{ data: [...] }`；新增断言验证 `saves` 物理文档同时含 `data`/`updatedAt`/`revision`、`ledger` 余额与幂等文档字段完整。
+  - **验证命令**：`node tools/scripts/build-cloud-gateway.mjs --check && pnpm --filter @wxgame/framework exec vitest run tests/core/cloud-gateway-wechat.test.ts && pnpm run typecheck && pnpm run verify`
