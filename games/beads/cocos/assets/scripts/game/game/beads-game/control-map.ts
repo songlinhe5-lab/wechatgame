@@ -23,7 +23,7 @@ import { pausePanelLayout, rectContains, type PausePanel } from '../../systems/p
 import { hitBuyConfirm } from '../../systems/buy-confirm-panel';
 import type { BeadsPhase, GameMode } from '../state';
 import type { BoardCameraController } from './board-camera-controller';
-import { hitExpandButton, hitGear, hitPowerupCard } from './hit-test';
+import { hitExpandButton, hitGear, hitLocateHintButton, hitPowerupCard } from './hit-test';
 
 /**
  * `[WXG-T-1191]` 2× 领豆 + 回放显隐的模块级冻结查找表（spec §3.3.3：`lastLevel ×
@@ -100,6 +100,9 @@ export class ControlMap {
       const zc = this._host.board.zoomHit(x, y);
       if (zc === 'track') return ''; // 拖拽控件，按下腿已在本函数上方分流
       if (zc) return zc; // 'reset' | 'fit'
+      // `[WXG-T-1206]` 免费「寻珠指路」钮：与 `HudRouter.route` 逐条同序（navigationHit 之后、
+      // hitGear 之前）；全模式可用（含禅意），⛔ 不进下方禅意让位段。
+      if (hitLocateHintButton(x, y)) return 'locateHint';
       if (hitGear(x, y, this._host.hudDy)) return 'gear';
       // `[WXG-T-1189]` 禅意：道具卡 / 扩槽钮按下腿整段让位（与 `HudRouter.route` 同序同门）。
       if (this._host.mode !== 'zen') {

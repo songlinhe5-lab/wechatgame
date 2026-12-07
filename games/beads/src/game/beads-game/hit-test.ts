@@ -11,6 +11,7 @@
 import {
   GEAR_HIT_SIZE,
   HUD_BAND,
+  LOCATE_HINT_HIT_RECT,
   POWERUP_TYPES,
   TRAY_COLS,
   expandButtonLayout,
@@ -25,6 +26,16 @@ import {
  */
 export function hitGear(x: number, y: number, hudDy: number): boolean {
   return x >= 0 && x <= GEAR_HIT_SIZE && y >= HUD_BAND.yMin + hudDy && y <= HUD_BAND.yMax + hudDy;
+}
+
+/**
+ * `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 免费「寻珠指路」胶囊热区 = `LOCATE_HINT_HIT_RECT`
+ * （TOUCH_MIN = 88 合规热区，视觉胶囊同心内缩其中）。与 `drawLocateHintButton` 同读同一常量
+ * （单一真源，⛔ 第二套坐标）；全模式可用（含禅意），路由层不做模式门。
+ */
+export function hitLocateHintButton(x: number, y: number): boolean {
+  const r = LOCATE_HINT_HIT_RECT;
+  return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
 }
 
 /**

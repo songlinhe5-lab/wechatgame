@@ -29,6 +29,7 @@ import {
   PANORAMA_SHOW_DELTA,
   PUZZLE_BAND,
   TRAY_COLS,
+  TRAY_DOT_ALPHA_STATIC,
   TRAY_DOT_RADIUS_PX,
   TRAY_SLOT,
   trayLayout,
@@ -224,7 +225,12 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
       );
     const dots = dotsIn(0.5);
     expect(dots.length, '仅组首槽一枚微光点').toBe(1);
-    expect(dotsIn(0).length, '未告警帧零枚微光点').toBe(0);
+    // [WXG-T-1206 · beads-flow-hint-ui §3.4-2] 常态静态微标恢复（[WXG-T-1173]「未告警零枚」
+    // 反转，K-053 划线）：未告警帧恰一枚**静态**微光点（半径基准、α = `TRAY_DOT_ALPHA_STATIC`）。
+    const calmDots = dotsIn(0);
+    expect(calmDots.length, '未告警帧恰一枚常态静态微光点').toBe(1);
+    expect(calmDots[0]!.r, '常态半径 = 基准（零放大）').toBe(TRAY_DOT_RADIUS_PX);
+    expect(calmDots[0]!.fill).toBe(withAlpha(TRAY_DOT_INK, TRAY_DOT_ALPHA_STATIC));
     // 与 `drawTray` 同源：绘制行数 = 已解锁行 + 可选预览行。
     const unlocked = Math.ceil(snap.traySlots.length / TRAY_COLS);
     const lay = trayLayout(unlocked + (snap.trayCanExpand && trayPreviewFits(unlocked) ? 1 : 0));

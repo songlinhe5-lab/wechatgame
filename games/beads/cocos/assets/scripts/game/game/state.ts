@@ -565,6 +565,18 @@ export interface BeadsSnapshot {
   locatePulseCol: number;
   locatePulseColorIdx: number;
   locatePulseProgress: number;
+  /**
+   * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
+   * 真源 = `BeadsGame._locateCooldownMs` / `LOCATE_HINT_COOLDOWN_MS` ⇒ play 片）。
+   * 非 playing 恒 0；视图只读（L5）。
+   */
+  locateHintCooldown: number;
+
+  /**
+   * `[WXG-T-1206]` 寻珠钮可见门（投影布尔：仅 playing）——相位判断收在投影层，
+   * 视图不比较 phase（守则 §20-3，口径同 `showZoomControl`）。视图只读（L5）。
+   */
+  showLocateHint: boolean;
 
   /**
    * 好友榜面板只读视图（ADR-0035 §5.2 S-3）。**可选** ⇒ 既有测试字面量零改动；
@@ -637,6 +649,9 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     activeColorIdx: -1,
     emptyColorMask: 0,
     trayActionableMask: 0,
+    // [WXG-T-1206] 寻珠钮冷却进度初值（非冷却期 ⇒ 0）；可见门初值 false（静态默认帧零图元）。
+    locateHintCooldown: 0,
+    showLocateHint: false,
     boardGroupRows: new Array<number>(64).fill(-1),
     boardGroupCols: new Array<number>(64).fill(-1),
     boardGroupCount: 0,

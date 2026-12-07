@@ -58,7 +58,7 @@ import {
 } from '../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -97,7 +97,7 @@ import {
 import { judgeRetrieve } from '../systems/retrieve';
 import { judgePlacement, planGroupFill } from '../systems/placement';
 import { isAutonomousOnboardingComplete } from '../systems/onboarding';
-import { isPickInBand, pickActiveLocateTarget, pickIdleHints, type IdleHintPick, type LocateTarget } from '../systems/idle-hint';
+import { isPickInBand, pickActiveLocateTarget, pickBestNextHint, pickIdleHints, type IdleHintPick, type LocateTarget } from '../systems/idle-hint';
 import { planConsumeOrder } from '../systems/consume-order';
 import { Spawner } from '../systems/spawner';
 import { computeFitZoom } from '../systems/board-camera';
@@ -452,6 +452,8 @@ export class BeadsGame {
   private _lastSelectedKey = 0;
   /** `[WXG-T-1205]` 定位目标复用槽（`pickActiveLocateTarget` 写入面；零堆分配）。 */
   private readonly _locateScratch: LocateTarget = { kind: 'empty', row: -1, col: -1, slot: -1, colorIdx: 0 };
+  /** `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 寻珠钮冷却剩余 ms（0 = 可点；离开 playing / 换关 / 重试归零）。 */
+  private _locateCooldownMs = 0;
   /**
    * Why we entered PAUSED (WXG-T-055 D-04). `null` outside PAUSED.
    * Gear → `'manual'`; WeChat `onHide` → `'system'`. Both stay on the
@@ -758,6 +760,8 @@ export class BeadsGame {
     // `hudDy` / `onboardingEnabled` 分别桥接方法 `self._hudDy()` 与静态 `BeadsGame.ONBOARDING_ENABLED`。
     this._snapshotSource = {
       get machine() { return self._machine; },
+      // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（投影归一 0..1）。
+      get locateHintCooldownMs() { return self._locateCooldownMs; },
       get mode() { return self._mode; },
       get assist() { return self._assist; },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
@@ -908,6 +912,8 @@ export class BeadsGame {
       takeOverFromBot() { return self.takeOverFromBot(); },
       usePowerup(type: PowerupType) { self.usePowerup(type); },
       requestExpand() { self.requestTrayExpand(); },
+      // `[WXG-T-1206]` 免费「寻珠指路」：托管接管已在 route 内先行判定。
+      triggerLocateHint() { return self.triggerLocateHint(); },
     });
     this._boardTaps = new BoardTapRouter({
       get grid() { return self._grid; },
@@ -1479,6 +1485,8 @@ export class BeadsGame {
       if (this._lastSelectedKey !== 0 || this._selectedIdleFired || this._selectedIdleMs > 0) {
         this._resetSelectedIdle(true); // [T-Fix-02] 连键一并清（下局新锚重新计时）
       }
+      // [WXG-T-1206 · beads-flow-hint-ui §3.2] 离开 playing ⇒ 寻珠冷却归零。
+      this._locateCooldownMs = 0;
     }
   }
 
@@ -1685,6 +1693,73 @@ export class BeadsGame {
     // 玩家已主动定位 ⇒ 选中停顿重新计时（含触发旗复位，4.5s 后可再次兜底）。
     this._selectedIdleMs = 0;
     this._selectedIdleFired = false;
+  }
+
+  /**
+   * `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 免费「寻珠指路」钮（4s 短冷却，纯定位/软选，
+   * **绝不代落珠**）：零网格/托盘写入、不消耗道具/豆子、不上报录制指令（软选腿同
+   * `selectTraySlot` / `selectBoardBead` 既有判例，bot/replay 不受影响）。
+   * 执行门：非 playing / `grid.isComplete()` / 冷却期 / 烫熨演出期 ⇒ `false`（零副作用）。
+   * 优先级（复用包 1 决策器）：
+   *  ① 已有选中（托盘锚色 / 盘面锚珠色）⇒ `pickActiveLocateTarget`（空格或挡路豆）；
+   *  ② 无选中（或 ① 未命中）⇒ `pickBestNextHint`：`tray` 提案 = 软选组首槽后指向该色
+   *     空格；`board` 提案 = 软选该错位珠。
+   * 成功 ⇒ 进入冷却 + UI tap 音 + 选中停顿重计；无解 ⇒ `false`（不进冷却）。
+   */
+  triggerLocateHint(): boolean {
+    if (this._machine.current !== 'playing' || this._grid.isComplete()) return false;
+    if (this._locateCooldownMs > 0 || this._fx.waveActive) return false;
+    const bandCx = DESIGN_W / 2;
+    const bandCy = (PUZZLE_BAND.yMin + PUZZLE_BAND.yMax) / 2;
+    const activeColor =
+      this._tray.selectedSlot >= 0
+        ? this._tray.selectedColor
+        : this._boardSelected
+          ? this._boardSelected.color
+          : 0;
+    let done = false;
+    if (activeColor > 0 && pickActiveLocateTarget(this._grid, this._tray, activeColor, bandCx, bandCy, this._layout, this._locateScratch)) {
+      const t = this._locateScratch;
+      this._fx.armLocatePulse(t.row, t.col, activeColor);
+      this._focusLocateCellIfZoomedOut(t.row, t.col);
+      done = true;
+    } else if (pickBestNextHint(this._grid, this._tray, 0, this._locateScratch)) {
+      const t = this._locateScratch;
+      if (t.kind === 'tray') {
+        this.selectTraySlot(t.slot, true); // 软选：不计动作、不进录像
+        // 组首槽已指向「托盘 → 盘面该色空格」这一步：命中空格才挂脉冲（挡路豆不代指）。
+        if (
+          pickActiveLocateTarget(this._grid, this._tray, t.colorIdx, bandCx, bandCy, this._layout, this._locateScratch)
+          && this._locateScratch.kind === 'empty'
+        ) {
+          this._fx.armLocatePulse(this._locateScratch.row, this._locateScratch.col, t.colorIdx);
+          this._focusLocateCellIfZoomedOut(this._locateScratch.row, this._locateScratch.col);
+        }
+      } else {
+        this.selectBoardBead(t.row, t.col, true); // 软选：不计动作、不进录像
+        this._fx.armLocatePulse(t.row, t.col, t.colorIdx);
+        this._focusLocateCellIfZoomedOut(t.row, t.col);
+      }
+      done = true;
+    }
+    if (!done) return false; // 无解：不进冷却（零副作用）
+    this._locateCooldownMs = LOCATE_HINT_COOLDOWN_MS;
+    this._sfx(AUDIO_CLIP_UI_TAP);
+    this._selectedIdleMs = 0;
+    this._selectedIdleFired = false;
+    return true;
+  }
+
+  /**
+   * `[WXG-T-1206]` 定位目标的相机聚焦门（与 `locateSelectedTrayTarget` 同口径）：
+   * 放大态（> fit + `PANORAMA_SHOW_DELTA`）且目标带外 ⇒ `focusCell` 平滑居中；
+   * fit 档 / 目标在带内不推镜头（防视角抢动）。
+   */
+  private _focusLocateCellIfZoomedOut(row: number, col: number): void {
+    const fit = computeFitZoom(this._grid.cols, this._grid.rows, this._grid.contentColSpan());
+    if (this._board.camera.zoom > fit + PANORAMA_SHOW_DELTA && !isPickInBand(this._layout, row, col)) {
+      this._board.focusCell(row, col);
+    }
   }
 
   /**
@@ -3321,6 +3396,7 @@ export class BeadsGame {
     this._resetPlaceCombo(); // [WXG-T-434] 换关/重试/新局 ⇒ 归位连击清零（不跨局携带）
     this._resetIdleHint(); // [WXG-T-1173] 换关/重试/新局 ⇒ 闲置提示全清（复位点同上）
     this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
+    this._locateCooldownMs = 0; // [WXG-T-1206] 换关/重试 ⇒ 寻珠冷却归零
     this._actionsPlaying = 0;
     this._playingMs = 0; // EP15-S3：录像时间轴随新局归零
     this._assist = 'off'; // EP15-S2：托管不跨局（通关 / 失败 / 重试都归位）
@@ -3510,6 +3586,11 @@ export class BeadsGame {
 
     // `[WXG-T-1173]` 闲置选珠提示时钟（spec §3.2）：只在无选中且无冻结源时累加。
     this._stepIdleHint(dt);
+
+    // `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 寻珠钮冷却步进（仅 playing 递减；ms 标量零分配）。
+    if (this._locateCooldownMs > 0) {
+      this._locateCooldownMs = Math.max(0, this._locateCooldownMs - Math.max(0, dt) * 1000);
+    }
 
     // ⛔ 供料段（v2.0 定时供料关停，WXG-T-136 / 用户 2026-09-16 裁定案 A）：
     // 错位珠是珠子唯一供给，托盘为纯解谜缓冲（tray-spawner v2.0 §2.2 全节作废、

@@ -63,6 +63,7 @@ import {
     HINT_PULSE_MS,
     HUD_BAND,
     IDLE_HINT_ALPHA,
+    LOCATE_HINT_RECT,
     PANORAMA_RECT,
     POWERUP_BADGE_GLYPH_EDGE,
     POWERUP_BADGE_INSET,
@@ -71,6 +72,7 @@ import {
     POWERUP_CARD_RADIUS,
     POWERUP_TYPES,
     powerupBuyPrice,
+    PUZZLE_BAND,
     SAFE_EDGE_MARGIN,
     SELECT_LIFT_ANGLE,
     SELECT_LIFT_PX,
@@ -80,9 +82,7 @@ import {
     TIMER_CAPSULE_SHADOW_DY,
     TRAY_COLS,
     TRAY_DOT_ALPHA_MAX,
-    TRAY_DOT_ALPHA_MIN,
     TRAY_DOT_ALPHA_STATIC,
-    TRAY_DOT_PERIOD_MS,
     TRAY_DOT_RADIUS_PX,
     TRAY_FULL_PULSE_MS,
     TRAY_PLATE,
@@ -256,6 +256,7 @@ export function drawPlayPage(
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
         drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
+        drawLocateHintButton(builder, snap, palette); // [WXG-T-1206] 免费「寻珠指路」左胶囊（同层最上，0 文字）
     }
 }
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────
@@ -353,6 +354,42 @@ function drawCameraNavigation(
     pts[4] = snap.offscreenArrowX - back * cos + half * sin;
     pts[5] = snap.offscreenArrowY - back * sin - half * cos;
     builder.polygon(pts, { fill: endpointOf(inks, snap.offscreenArrowColorIdx).lit }, 6);
+}
+
+/**
+ * `[WXG-T-1206 · beads-flow-hint-ui §3.4-1]` 免费「寻珠指路」左胶囊：纸质底 + 纯矢量
+ * 准星（1 圆 + 4 短刻度线，`palette.hintBlue`，**0 文字**）。冷却期（`locateHintCooldown > 0`）
+ * 图元 α 降至 0.4 并在胶囊底部绘 3px 进度条（宽 = `w × (1 − cd)`，`withAlpha(hintBlue, 0.7)`）；
+ * `reduceMotion` 同口径（本图元零自主动画 ⇒ D1 与常态一致）。几何与命中同源
+ * `LOCATE_HINT_RECT`（⛔ 第二套坐标）。可见门 = 投影布尔 `showLocateHint`（仅 playing；相位
+ * 判断收在投影层，守则 §20-3 口径同 `showZoomControl`），另避烫熨演出期（面板期 scrim
+ * 口径同既有控件；非 playing 零图元 ⇒ 金样默认帧零漂移）。
+ */
+function drawLocateHintButton(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    palette: BeadsPalette,
+): void {
+    if (!snap.showLocateHint) return;
+    if (snap.waveProgress > 0 || snap.ironFused) return; // 烫熨演出期让位（同 drawGrid `ironOn` 门）
+    const r = LOCATE_HINT_RECT;
+    drawButton(builder, palette, r.x, r.y, r.w, r.h, 'paper', 16, '', UI_FONT.hudSmall);
+    const cd = Math.max(0, Math.min(1, snap.locateHintCooldown));
+    const a = cd > 0 ? 0.4 : 1;
+    const cx = r.x + r.w / 2;
+    const cy = r.y + r.h / 2;
+    const rad = 10;
+    const g0 = rad + 3; // 刻度线内端（距圆心）
+    const tick = 5; // 刻度线长
+    builder.circle(cx, cy, rad, { stroke: withAlpha(palette.hintBlue, a), lineWidth: 2 });
+    // 4 短刻度线（上下左右；Y 向上 ⇒ 上刻度在 +y）。细 rect 即细线，零分配。
+    builder.rect(cx - 1.5, cy + g0, 3, tick, { fill: withAlpha(palette.hintBlue, a) });
+    builder.rect(cx - 1.5, cy - g0 - tick, 3, tick, { fill: withAlpha(palette.hintBlue, a) });
+    builder.rect(cx - g0 - tick, cy - 1.5, tick, 3, { fill: withAlpha(palette.hintBlue, a) });
+    builder.rect(cx + g0, cy - 1.5, tick, 3, { fill: withAlpha(palette.hintBlue, a) });
+    if (cd > 0) {
+        builder.rect(r.x, r.y, r.w * (1 - cd), 3, { fill: withAlpha(palette.hintBlue, 0.7) });
+    }
 }
 
 // ───────────── 棋盘缩放控件（盘面下方净空带 · `zoomControlLayout` 与命中同源）
@@ -476,10 +513,8 @@ function focusBlockRingAlpha(clock: number, reduce: boolean): number {
     return reduce ? FOCUS_BLOCK_RING_ALPHA_STATIC : breathe(clock, FOCUS_RING_PERIOD_MS, FOCUS_BLOCK_RING_ALPHA_MIN, FOCUS_BLOCK_RING_ALPHA_MAX);
 }
 
-/** [WXG-T-1146] 托盘「可直清」组首槽微光点 α：0.55↔0.95 @1200ms；D1 → 静态 0.85。 */
-function trayDotAlpha(clock: number, reduce: boolean): number {
-    return reduce ? TRAY_DOT_ALPHA_STATIC : breathe(clock, TRAY_DOT_PERIOD_MS, TRAY_DOT_ALPHA_MIN, TRAY_DOT_ALPHA_MAX);
-}
+// [WXG-T-1206] 旧 `trayDotAlpha`（0.55↔0.95 @1200ms 呼吸）已删：托盘微光点反转回**常态静态**
+// （`TRAY_DOT_ALPHA_STATIC` 固定档，零闪烁；告警期强化另走 `trayFullAlertProgress` 包络）。
 
 /**
  * `wrong` danger 描边**单次脉冲** α 包络（ux-spec §5:180，WXG-T-102/BD-29）：
@@ -1016,8 +1051,10 @@ function drawGrid(
     const focusInk = dimOn ? endpointOf(inks, activeColor).lit : '';
     const focusRingA = dimOn ? focusRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     const blockCueOn =
-        // `[WXG-T-1154 · P1-1]` `activeColor <= 30`：越界色号 `1 << n` 回绕 ⇒ 误开挡路提示
-        dimOn && activeColor <= 30 && snap.traySelected >= 0 && (snap.emptyColorMask & (1 << activeColor)) === 0;
+        // `[WXG-T-1154 · P1-1]` `activeColor <= 30`：越界色号 `1 << n` 回绕 ⇒ 误开挡路提示。
+        // [WXG-T-1206 · spec §3.4-3] ~~`snap.traySelected >= 0 &&`~~ **单侧门已撤**（K-053 划线留档）：
+        // 托盘选中与盘面选中两种形态下，0 空格时均透视占据目标格的「挡路豆」。
+        dimOn && activeColor <= 30 && (snap.emptyColorMask & (1 << activeColor)) === 0;
     const blockRingA = blockCueOn ? focusBlockRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     // [WXG-T-1173 · spec §3.5] 闲置锁存帧：蓝环与同色呼吸环不同时给（呼吸环优先）。
     const idleLatched = snap.idleHintCount > 0;
@@ -1488,6 +1525,21 @@ function drawGrid(
             }
         }
     }
+    // [WXG-T-1206 · spec §3.4-4] 单次收拢定位脉冲：包 1 `locatePulse*` 的盘面落点
+    //（格循环**外**一次性 O(1) 绘制，珠体与状态环之上）。带外目标交给屏外箭头
+    //（仅 `PUZZLE_BAND` 内才画）；常态 `progress = 0` ⇒ 零新增图元（金样默认帧零漂移）。
+    if (snap.locatePulseProgress > 0 && snap.locatePulseRow >= 0 && snap.locatePulseCol >= 0) {
+        const lx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * snap.locatePulseCol;
+        const ly = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * snap.locatePulseRow;
+        if (lx >= 0 && lx <= DESIGN_W && ly >= PUZZLE_BAND.yMin && ly <= PUZZLE_BAND.yMax) {
+            const p = snap.locatePulseProgress;
+            const pr = snap.reduceMotion
+                ? snap.gridCell * 0.58
+                : snap.gridCell * (1.15 - 0.59 * (1 - (1 - p) * (1 - p))); // ease-out 收拢（1.15 → 0.56 格）
+            const pa = snap.reduceMotion ? 0.9 : 0.9 * Math.sin(p * Math.PI); // 单峰非往复
+            builder.circle(lx, ly, pr, { stroke: withAlpha(palette.hintBlue, pa), lineWidth: 2.5 });
+        }
+    }
     // `[WXG-T-1164]` **段2 助烫纸**：全盘暖白底罩（`palette.panel` 既有色，⛔ 不动 DEFAULT_PALETTE）
     // + 45° 斜穿盘面的暖白扫光锋线（D1 = 只留静态光晕、无移动带）。画在珠体之后 ⇒
     // 真机上 `graphics` 恒在 blit 之上 = 「隔着磨砂纸看珠」的物理语义。
@@ -1786,10 +1838,12 @@ function drawTray(
         }
     }
     // [WXG-T-1146 TODO-FLOW-01 · §3.3] 可直清徽标：每色**组首槽**位跟踪（整型位轮询，零分配）；
-    // [WXG-T-1173 · spec §3.5] 改写：只在**满槽告警进度 > 0** 时画（旧注释「门全关」与代码不符）。
+    // [WXG-T-1173 · spec §3.5] ~~改写：只在**满槽告警进度 > 0** 时画~~ ——
+    // [WXG-T-1206 · spec §3.4-2] **反转回常态静态常显**（K-053 划线留档）：可直清色组首槽
+    // **恒**画暖白点（`alert === 0` ⇒ 固定 `TRAY_DOT_ALPHA_STATIC` / `TRAY_DOT_RADIUS_PX`，
+    // 不调 `breathe`、零闪烁）；满槽告警期（`alert > 0`）保留放大 + 外环强化（T-Fix-02 口径不变）。
     let traySeenMask = 0;
     const dotOn = snap.trayActionableMask !== 0;
-    const dotA = dotOn ? trayDotAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     // [WXG-T-1151 · T-Fix-02] 告警进度上提：微光点强化与面板描边共用同一包络量。
     const alert = snap.trayFullAlertProgress;
     /**
@@ -2054,21 +2108,26 @@ function drawTray(
         }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
-        // [WXG-T-1173 · spec §3.5] 收紧为**仅满槽告警期**（`alert > 0`）才画；该槽已有闲置蓝环时不画。
-        if (dotOn && alert > 0 && !idleTray && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
+        // [WXG-T-1206 · spec §3.4-2] 常态静态微标：`alert === 0` ⇒ 固定半径/静态 α（零呼吸）；
+        // `alert > 0` ⇒ 0→1→0 包络放大半径 / 拉满 α / 叠绘同源 `TRAY_DOT_INK` 细外环
+        //（⛔ 不新增裸 hex）。本槽已有闲置蓝环时不画（同槽不叠两种蓝，WXG-T-1173 口径）。
+        if (dotOn && !idleTray && isGroupHead && !tlHidden && !flightHidden && (snap.trayActionableMask & colorBit) !== 0) {
             const dotX = cx + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
             // `[WXG-T-1154 · P1-2]` 设计坐标系 **Y 轴向上** ⇒ 右上角 = `cy + 半槽 − 半径 − 2`
             //（旧式 `cy − 半槽 + …` 落在右下角，与计划 §3.3-2「右上角」相反）。
             const dotY = cy + TRAY_SLOT / 2 - TRAY_DOT_RADIUS_PX - 2;
-            // [WXG-T-1151 · T-Fix-02] 满槽告警强化：`alert > 0` 期按 0→1→0 包络放大半径 /
-            // 拉满 α / 叠绘同源 `TRAY_DOT_INK` 细外环（⛔ 不新增裸 hex）；`alert === 0` ⇒
-            // `boost = 0`，本块图元序列与旧版逐字节一致（金样默认帧零漂移）。
+            // [WXG-T-1151 · T-Fix-02] 满槽告警强化包络（`alert === 0` ⇒ `boost = 0` 静态档）。
             const boost = alert > 0 ? (snap.reduceMotion ? 1 : Math.sin(alert * Math.PI)) : 0;
             builder.circle(
                 dotX,
                 dotY,
                 TRAY_DOT_RADIUS_PX + 2 * boost,
-                { fill: withAlpha(TRAY_DOT_INK, boost > 0 ? TRAY_DOT_ALPHA_MAX : dotA) }, // [WXG-T-1146] 固定暖白，⛔ 不读随肤 token
+                {
+                    fill: withAlpha(
+                        TRAY_DOT_INK,
+                        boost > 0 ? TRAY_DOT_ALPHA_MAX : TRAY_DOT_ALPHA_STATIC, // [WXG-T-1206] 常态静态档，⛔ 不调 breathe
+                    ),
+                }, // [WXG-T-1146] 固定暖白，⛔ 不读随肤 token
             );
             if (boost > 0) {
                 builder.circle(dotX, dotY, TRAY_DOT_RADIUS_PX + 4 + 2 * boost, {

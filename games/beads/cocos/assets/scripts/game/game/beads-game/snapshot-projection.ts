@@ -32,6 +32,7 @@ import { bannerFor } from '../state';
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels';
 import {
     IDLE_HINT_MAX_COLORS,
+    LOCATE_HINT_COOLDOWN_MS,
     powerupBuyPrice,
     REVIVE_MAX_PER_LEVEL,
     TIMER_URGENT_T,
@@ -117,6 +118,8 @@ export interface SnapshotSource {
      *  投影只逐帧抄「在带」结果，⛔ 不重跑 `pickIdleHints`。 */
     readonly idleHintCount: number;
     readonly idleHintPicks: readonly IdleHintPick[];
+    /** `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（真源 = `BeadsGame._locateCooldownMs`；投影归一 0..1）。 */
+    readonly locateHintCooldownMs: number;
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
     readonly reviveAdUsable: boolean;
     readonly clearCoins: ClearCoinGrant | null;
@@ -353,6 +356,13 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.isNewBest = src.isNewBest;
     s.hudDy = src.hudDy; // 动态高 + 胶囊避让：HUD 带与齿轮热区同读（`hitGear`）
     s.showZoomControl = src.machine.current === 'playing';
+    // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却进度归一（0..1；非 playing 恒 0）。
+    s.locateHintCooldown =
+        src.machine.current === 'playing'
+            ? Math.min(1, Math.max(0, src.locateHintCooldownMs) / LOCATE_HINT_COOLDOWN_MS)
+            : 0;
+    // `[WXG-T-1206]` 寻珠钮可见门：相位判断收在投影（守则 §20-3，口径同 `showZoomControl`）。
+    s.showLocateHint = src.machine.current === 'playing';
 
     // GAP-03 首屏引导（[WXG-T-1153 · TODO-FLOW-06] 重做）：仅**首关**（`onboardingLevelEligible`
     // = levelIndex 0 且 id 1）、普通模式 PLAYING、未退场时激活；测试关（id 90/91）零受扰。

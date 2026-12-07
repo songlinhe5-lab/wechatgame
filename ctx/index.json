@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "b3cad8c38eab955683cc076f10fb233077f31821a47442a6a7457f293cdd6224",
+      "sha256": "6c730ab81f02cc2f38ced98c6ad6ba403ceb2a41ac539002e434b54fae7697eb",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "5c884350516eee8d03b14df21b0090e9f157c099d5a80705007234409eff77e8",
+      "sha256": "b56ef4f5e7dad63492e9999bae8c74084c1a26bc29683b877f8cc4b7a4946853",
       "tier": "normal",
       "sections": [
         {
@@ -929,12 +929,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 529 行 / 42542 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 538 行 / 43809 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
           "tokens": 280,
-          "summary": "§UX 规格（UX Spec）· bea…=1+530 · §1 设计原则（沿用 skill 四条）=10+11 · §",
+          "summary": "§UX 规格（UX Spec）· bea…=1+539 · §1 设计原则（沿用 skill 四条）=10+11 · §",
           "keywords": [
             "games/beads/design/ux/ux-spec.md",
             "§1",
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 71020,
-      "lines": 490,
-      "sha256": "5dc610d5e335403223d3b3d9f6cd35c7fe9daf5e2a017950c7328f606d7ba127",
+      "tokens": 71350,
+      "lines": 492,
+      "sha256": "e3c69af7a1d194d47ce1f1f3d6d0e6bf010a3bdd39856812403cd84236e4c49b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 491,
-          "tokens": 71002,
+          "endLine": 493,
+          "tokens": 71331,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 487,
-          "tokens": 65948,
+          "endLine": 489,
+          "tokens": 66278,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 488,
-          "endLine": 491,
+          "startLine": 490,
+          "endLine": 493,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -45505,17 +45505,17 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 42542,
-      "lines": 529,
-      "sha256": "cc5907308397dc22143ad5f95ee6a1f00b29e0471b7370c4c94878de8a7725f7",
+      "tokens": 43809,
+      "lines": 538,
+      "sha256": "0ac52ff39dbac6c5bec7aad15163b35c20f0ec9522cf2f863c00453ed13491f1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格（UX Spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 530,
-          "tokens": 42532,
+          "endLine": 539,
+          "tokens": 43799,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.64 · 任务号 WXG-T-1188（v1.64 = §5",
           "keywords": [
             "§5",
@@ -45558,8 +45558,8 @@
           "anchor": "§3 关键界面线框（750×1334，坐标 y 向上，来源 §3.1 布局带）",
           "level": 2,
           "startLine": 64,
-          "endLine": 284,
-          "tokens": 8807,
+          "endLine": 288,
+          "tokens": 9288,
           "summary": "",
           "keywords": [
             "§3.1",
@@ -45574,8 +45574,8 @@
           "anchor": "§3.1 玩法·普通模式",
           "level": 3,
           "startLine": 66,
-          "endLine": 92,
-          "tokens": 841,
+          "endLine": 96,
+          "tokens": 1321,
           "summary": "",
           "keywords": [
             "玩法",
@@ -45585,8 +45585,8 @@
         {
           "anchor": "§3.2 玩法·冲刺模式（HUD 差异，提案）",
           "level": 3,
-          "startLine": 93,
-          "endLine": 102,
+          "startLine": 97,
+          "endLine": 106,
           "tokens": 154,
           "summary": "",
           "keywords": [
@@ -45600,8 +45600,8 @@
         {
           "anchor": "§3.3 暂停面板（S9）",
           "level": 3,
-          "startLine": 103,
-          "endLine": 123,
+          "startLine": 107,
+          "endLine": 127,
           "tokens": 1502,
           "summary": "v1.46 重排（WXG-T-934，用户 2026-11-13 令「游戏中的暂停页面不需要这么多按钮功能，请减轻到最小",
           "keywords": [
@@ -45612,8 +45612,8 @@
         {
           "anchor": "§3.4 结算·过关（普通）",
           "level": 3,
-          "startLine": 124,
-          "endLine": 202,
+          "startLine": 128,
+          "endLine": 206,
           "tokens": 2264,
           "summary": "v1.58 现役（WXG-T-949 · Figma 过关结算 269:44 整张木牌）：木牌 545×585",
           "keywords": [
@@ -45627,8 +45627,8 @@
         {
           "anchor": "§3.5 结算·冲刺与失败",
           "level": 3,
-          "startLine": 203,
-          "endLine": 227,
+          "startLine": 207,
+          "endLine": 231,
           "tokens": 1210,
           "summary": "",
           "keywords": [
@@ -45639,8 +45639,8 @@
         {
           "anchor": "§3.6 通关画面（FINISH，章末 / 全部通关）",
           "level": 3,
-          "startLine": 228,
-          "endLine": 237,
+          "startLine": 232,
+          "endLine": 241,
           "tokens": 311,
           "summary": "全屏庆祝 + 星级总览（8 关星数和）+「重玩第 1 关」+「回主菜单」副钮（v1.18，go-menu 同语义；~~「",
           "keywords": [
@@ -45654,8 +45654,8 @@
         {
           "anchor": "§3.7 道具购买确认（豆子出口，§3.6 v1.80 / WXG-T-351）",
           "level": 3,
-          "startLine": 238,
-          "endLine": 252,
+          "startLine": 242,
+          "endLine": 256,
           "tokens": 368,
           "summary": "关内某型道具免费次数用尽后再点该卡（POWERUP_FREE_USES=1）⇒ 弹确认，属模态。",
           "keywords": [
@@ -45669,8 +45669,8 @@
         {
           "anchor": "§3.8 装扮馆弹窗（`skins`，modal · WXG-T-363）",
           "level": 3,
-          "startLine": 253,
-          "endLine": 284,
+          "startLine": 257,
+          "endLine": 288,
           "tokens": 2049,
           "summary": "用户 2026-10-24 令「接入口 丙」= 独立皮肤页；四案对比与路线论证只在提案正本",
           "keywords": [
@@ -45683,9 +45683,9 @@
         {
           "anchor": "§4 状态流转 × 输入响应矩阵（QA 直接转用例；与 input-control §2.3 门禁互为镜像）",
           "level": 2,
-          "startLine": 285,
-          "endLine": 361,
-          "tokens": 6282,
+          "startLine": 289,
+          "endLine": 366,
+          "tokens": 6486,
           "summary": "提交时基分区（v1.9 新增；镜像 gdd/input-control.md v2.5 §2.1「提交时基表」，上位 A",
           "keywords": [
             "§2.3",
@@ -45699,9 +45699,9 @@
         {
           "anchor": "§5 交互反馈与动效时长表（权威毫秒值，回写 art-bible §7 占位）",
           "level": 2,
-          "startLine": 362,
-          "endLine": 415,
-          "tokens": 8971,
+          "startLine": 367,
+          "endLine": 424,
+          "tokens": 9554,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",
@@ -45715,8 +45715,8 @@
         {
           "anchor": "§6 首屏留存策略（微信前 10 秒）· WXG-T-081 可执行化重写",
           "level": 2,
-          "startLine": 416,
-          "endLine": 465,
+          "startLine": 425,
+          "endLine": 474,
           "tokens": 3264,
           "summary": "",
           "keywords": [
@@ -45729,8 +45729,8 @@
         {
           "anchor": "§6.1 首 10 秒时间轴（v1.4 随「错位归位」重写；0 文字；引导均为动效，毫秒值见 §5）",
           "level": 3,
-          "startLine": 418,
-          "endLine": 435,
+          "startLine": 427,
+          "endLine": 444,
           "tokens": 1079,
           "summary": "玩法前提（v1.4）：L1 开局 = 棋盘全满 + 1 对错位珠（k=1，§3.13 建议值）+ 空托盘（供料关停）。引",
           "keywords": [
@@ -45745,8 +45745,8 @@
         {
           "anchor": "§6.2 首供语义裁定（GAP-02，不可两读）",
           "level": 3,
-          "startLine": 436,
-          "endLine": 449,
+          "startLine": 445,
+          "endLine": 458,
           "tokens": 988,
           "summary": "裁定：采「spawner.reset() 后置 _acc = interval」，不采「_setupLevel 内同步 ",
           "keywords": [
@@ -45761,8 +45761,8 @@
         {
           "anchor": "§6.3 启动路径表（skill §6 要求项，本次补齐）",
           "level": 3,
-          "startLine": 450,
-          "endLine": 465,
+          "startLine": 459,
+          "endLine": 474,
           "tokens": 1124,
           "summary": "首次（runs==0） 主菜单（含选关列表）（#1 · v1.14 反转，原「BOOT 直进玩法」作废） 进关后走 §6",
           "keywords": [
@@ -45777,8 +45777,8 @@
         {
           "anchor": "§7 可访问性（对齐 `art/accessibility.md` 与 §3.8）",
           "level": 2,
-          "startLine": 466,
-          "endLine": 479,
+          "startLine": 475,
+          "endLine": 488,
           "tokens": 1123,
           "summary": "触控 UI 控件 ≥88px（TOUCH_MIN）；棋盘/托盘珠命中区=名义外扩 8px、重叠按格心最近（§3.8 v1",
           "keywords": [
@@ -45793,8 +45793,8 @@
         {
           "anchor": "§8 决策记录与裁决项",
           "level": 2,
-          "startLine": 480,
-          "endLine": 530,
+          "startLine": 489,
+          "endLine": 539,
           "tokens": 6280,
           "summary": "已裁定（沿袭）：~~无主菜单两路径（core-loop 判例）~~ v1.7 反转：主菜单恢复（WXG-T-164），启",
           "keywords": [
@@ -127946,9 +127946,9 @@
     },
     {
       "path": "production/specs/beads-flow-hint-ui/checklist.md",
-      "tokens": 684,
+      "tokens": 706,
       "lines": 33,
-      "sha256": "bde03b11bd0caf33835fd7597ac2cafe9a8afdca52c3dfd75185768ef0f4a62c",
+      "sha256": "663cca319db5cf0e01675869604760108e05594dff04deb39cbbf14341ca9263",
       "tier": "normal",
       "sections": [
         {
@@ -127956,7 +127956,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 34,
-          "tokens": 662,
+          "tokens": 684,
           "summary": "关联：production/specs/beads-flow-hint-ui/spec.md ｜ tasks.md ｜ ",
           "keywords": [
             "Checklist",

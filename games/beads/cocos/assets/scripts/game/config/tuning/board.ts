@@ -505,6 +505,30 @@ export const PANORAMA_RECT = {
   h: PANORAMA_H,
 } as const;
 
+// ───────────── 免费「寻珠指路」左胶囊（WXG-T-1206 · beads-flow-hint-ui §3.1）─────────────
+// 表现层布局常量（K-052 判例）：不入 systems-index §3。
+/**
+ * 免费「寻珠指路」胶囊视觉矩形（**与右侧 `PANORAMA_RECT` 严格左右对称**：
+ * 左缘 = `PANORAMA_RIGHT` 20、右缘 = 92；y/h 同全景）。
+ */
+export const LOCATE_HINT_RECT = {
+  x: PANORAMA_RIGHT, // 20
+  y: TRAY_BAND.yMax + PANORAMA_TRAY_GAP, // 466
+  w: PANORAMA_W, // 72
+  h: PANORAMA_H, // 48
+} as const;
+
+/**
+ * 寻珠指路合规热区（`TOUCH_MIN = 88`；底缘贴 `TRAY_BAND.yMax` = 450 不抢托盘，
+ * 顶缘 538 < `PUZZLE_BAND.yMin` = 560）。视觉胶囊 72×48 在热区内同心居中。
+ */
+export const LOCATE_HINT_HIT_RECT = {
+  x: Math.max(0, LOCATE_HINT_RECT.x - (TOUCH_MIN - LOCATE_HINT_RECT.w) / 2), // 12
+  y: TRAY_BAND.yMax, // 450
+  w: TOUCH_MIN, // 88
+  h: TOUCH_MIN, // 88
+} as const;
+
 // ───────────── 棋盘缩放控件（盘面下方净空带 · 与上方相机组同口径）─────────────
 // ⚠ `ZOOM_CTRL_HOT` 等几何为工程参；净空公式随 §3.3 v1.59 换源（旧 × SPAN）。
 /**

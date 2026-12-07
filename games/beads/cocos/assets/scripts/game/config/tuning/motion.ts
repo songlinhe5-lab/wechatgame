@@ -630,10 +630,15 @@ export const FOCUS_RING_ALPHA_MAX = 0.9;
 export const FOCUS_RING_ALPHA_STATIC = 0.75;
 /** 呼吸环线宽（设计 px）。 */
 export const FOCUS_RING_LINEWIDTH = 2;
-/** 0 空格「挡路豆」外沿轻提示：复用呼吸通道，α 更轻（数值 `[待playtest]`，计划只定「极轻」）。 */
-export const FOCUS_BLOCK_RING_ALPHA_MIN = 0.18;
-export const FOCUS_BLOCK_RING_ALPHA_MAX = 0.42;
-export const FOCUS_BLOCK_RING_ALPHA_STATIC = 0.3;
+/**
+ * 0 空格「挡路豆」外沿轻提示：复用呼吸通道。
+ * **[WXG-T-1206 · beads-flow-hint-ui §3.1] 抬升识别度**：0.18/0.42/0.30 → **0.32/0.68/0.55**
+ * （旧值整段「严格低于空槽呼吸环 0.45..0.90」的前提随抬升不再全段成立；保留的视觉主次 =
+ * 挡路环峰值 0.68 **仍低于**空槽环峰值 0.90，K-053 划线留档）。表现层动效参数，⛔ 不进 §3。
+ */
+export const FOCUS_BLOCK_RING_ALPHA_MIN = 0.32;
+export const FOCUS_BLOCK_RING_ALPHA_MAX = 0.68;
+export const FOCUS_BLOCK_RING_ALPHA_STATIC = 0.55;
 /** 托盘「可直清」组首槽微光点：脉冲周期（≈0.83Hz）、α 波段、D1 静态档、半径（px，计划「4px」）。 */
 export const TRAY_DOT_PERIOD_MS = 1200;
 export const TRAY_DOT_ALPHA_MIN = 0.55;
@@ -729,3 +734,6 @@ export const IDLE_HINT_ENDGAME_MAX_MISPLACED = 6;
 export const IDLE_HINT_ENDGAME_DELAY_MS = 3500;
 /** 定位收拢脉冲单次时长（0→1 到点归零，非持续往复）。 */
 export const LOCATE_PULSE_MS = 700;
+
+/** 免费「寻珠指路」钮冷却时长（[WXG-T-1206 · beads-flow-hint-ui §3.1]；只决定钮何时恢复可点，非玩法提交时序 ⇒ 不进 §3）。 */
+export const LOCATE_HINT_COOLDOWN_MS = 4000;

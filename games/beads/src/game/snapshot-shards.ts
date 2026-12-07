@@ -43,6 +43,10 @@ export const PLAY_SHARD_FIELDS = [
     'boardSelectedRow', 'boardSelectedCol', 'boardGroupRows', 'boardGroupCols', 'boardGroupCount',
     // `[WXG-T-1146]` TODO-FLOW-01 双向视觉桥：选中主角色 + 可落/可直清颜色位图（选锚区同源 ⇒ play 片）。
     'activeColorIdx', 'emptyColorMask', 'trayActionableMask',
+    // `[WXG-T-1206 · beads-flow-hint-ui]` 免费「寻珠指路」冷却进度（真源 = `BeadsGame._locateCooldownMs` ⇒ play 片）。
+    'locateHintCooldown',
+    // `[WXG-T-1206]` 寻珠钮可见门（投影布尔：仅 playing；守则 §20-3 相位判断收在投影 ⇒ play 片）。
+    'showLocateHint',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupHint',

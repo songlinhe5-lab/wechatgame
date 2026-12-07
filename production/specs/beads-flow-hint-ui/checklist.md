@@ -1,7 +1,7 @@
 # Checklist: 拼豆心流视觉微态与免费寻珠钮（WXG-T-1206）
 
 > 关联：`production/specs/beads-flow-hint-ui/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1206`
-> 执行端开工基线 Commit（合入 WXG-T-1205 后实填）：`[待填写]`
+> 执行端开工基线 Commit（合入 WXG-T-1205 后实填）：`de07a9477fba4c9eefe22977c735437056d10e65`（`develop`，2026-12-08 实测 `git rev-parse HEAD`）
 
 ## 1. 契约与白名单
 - [ ] 已确认前置依赖 `WXG-T-1205` 已合入当前分支

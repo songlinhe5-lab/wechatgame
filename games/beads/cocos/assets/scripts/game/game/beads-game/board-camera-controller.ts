@@ -26,6 +26,7 @@ import {
   CAMERA_GLIDE_V_STOP,
   DESIGN_W,
   IDENTITY_CAMERA,
+  LOCATE_HINT_RECT,
   OFFSCREEN_ARROW_INSET,
   OFFSCREEN_ENDGAME_MAX_MISPLACED,
   OFFSCREEN_TARGET_MS,
@@ -1084,6 +1085,16 @@ export class BoardCameraController {
       this._offscreenArrowY <= pr.y + pr.h
     ) {
       this._offscreenArrowY += pr.h + 12;
+    }
+    // `[WXG-T-1206 · beads-flow-hint-ui §3.2]` 落点与左侧「寻珠指路」胶囊重叠 ⇒ 同口径上移避让。
+    const lr = LOCATE_HINT_RECT;
+    if (
+      this._offscreenArrowX >= lr.x &&
+      this._offscreenArrowX <= lr.x + lr.w &&
+      this._offscreenArrowY >= lr.y &&
+      this._offscreenArrowY <= lr.y + lr.h
+    ) {
+      this._offscreenArrowY += lr.h + 12;
     }
     this._offscreenArrowAngle = Math.atan2(dy, dx);
     this._offscreenArrowColorIdx = colorIdx;

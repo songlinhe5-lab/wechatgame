@@ -310,9 +310,12 @@ describe('UI-41 · PlayPage', () => {
             );
         const calm = draw(0);
         const alert = draw(0.5); // boost = sin(0.5π) = 1（非 reduceMotion 档）
-        // [WXG-T-1173 · spec §3.5] 微光点收紧为**仅满槽告警期**才画 ⇒ progress=0 零微光点
-        //（旧断言「常态恰一枚」作废，⛔ 不得把点画回去迁就旧例）。
-        expect(dots(calm), 'progress=0 ⇒ 不再画常态微光点').toHaveLength(0);
+        // [WXG-T-1206 · beads-flow-hint-ui §3.4-2] 常态静态微标恢复（[WXG-T-1173 · spec §3.5]
+        // 「仅告警期才画」反转，K-053 划线）：progress=0 恰一枚**静态**微光点
+        //（半径 = 基准、α = `TRAY_DOT_ALPHA_STATIC`，零呼吸零外环）。
+        expect(dots(calm), 'progress=0 ⇒ 恰一枚常态静态微光点').toHaveLength(1);
+        expect(dots(calm)[0]!.r, '常态微光点半径 = 基准（零放大）').toBe(TRAY_DOT_RADIUS_PX);
+        expect(dots(calm)[0]!.fill, '常态静态档 α = TRAY_DOT_ALPHA_STATIC（不调 breathe）').toBe(`${DOT_INK}0.85)`);
         expect(rings(calm), '⛔ progress=0 不得出现强化外环').toHaveLength(0);
         // progress > 0 ⇒ 半径放大 + α 拉满（TRAY_DOT_ALPHA_MAX=0.95）+ 叠绘同源细外环
         expect(dots(alert)).toHaveLength(1);
@@ -321,8 +324,8 @@ describe('UI-41 · PlayPage', () => {
         expect(rings(alert), '告警期恰一枚细外环').toHaveLength(1);
         expect(rings(alert)[0]!.r).toBe(TRAY_DOT_RADIUS_PX + 6);
         expect(rings(alert)[0]!.stroke).toBe(`${DOT_INK}1)`);
-        // [WXG-T-1173]  calm 无点 ⇒ 强化腿 = 微光点 + 外环 + 面板告警描边恰三枚
-        expect(alert.commands.length - calm.commands.length, '告警腿 = 点 + 外环 + 面板告警描边恰三枚').toBe(3);
+        // [WXG-T-1206] calm 已有点 ⇒ 强化腿增量 = 外环 + 面板告警描边恰两枚
+        expect(alert.commands.length - calm.commands.length, '告警腿增量 = 外环 + 面板告警描边恰两枚').toBe(2);
     });
 });
 

@@ -116,6 +116,11 @@ function injectChannel(snap: ReturnType<typeof createSnapshot>, ch: string): voi
     snap.reduceMotion = false;
     const trayN = snap.traySlots.length;
     if (ch === 'C1' || ch === 'C3') { snap.activeColorIdx = 1; snap.focusDimProgress = 1; }
+    // [WXG-T-1206 · beads-flow-hint-ui §3.4-3] 挡路豆**双向透视**后，选中帧会为挡路豆补画
+    // 状态环（rect）⇒ 本 S1 的「C1 ≡ C0 rect 总数」不变量显式置位 `emptyColorMask` 关掉
+    // 挡路环门，把判据保留为「零 dim 遮罩膨胀」原义（挡路环自身由 `flow-hint-ui.test.ts`
+    // Scenario 4 专测覆盖，⛔ 不是削弱：rect 等值腿从不承拦挡路环语义）。
+    if (ch === 'C1' || ch === 'C3') snap.emptyColorMask |= 1 << snap.activeColorIdx;
     if (ch === 'C2a' || ch === 'C3') {
         const n = ch === 'C3' ? 16 : FLIGHT_POOL_MAX;
         for (let i = 0; i < n; i++) {
