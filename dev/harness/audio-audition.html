@@ -75,8 +75,30 @@ const VOICES = [
   ['sfx_ui_tap', 'ui', 'L1', 0.202, 40], ['sfx_iron_steam', 'sfx', 'L4', 0.302, 750],
   ['sfx_color_complete', 'sfx', 'L4', 0.420, 400], ['sfx_timeup', 'sfx', 'L3', 0.399, 400],
 ];
-const CLIP_DIR = '../temp/sfx-clips/';
-const BGM_URL = '../games/beads/audio/bgm_porch.mp3';
+// 多候选路径：兼容三种静态服根 —— ① 仓库根（page 在 /dev/harness/ 下）② dev/harness（page 在根）
+// ③ 站点根绝对路径。逐个探测首个可命中的基路径（fetch 404 不算错，全落空才报错）。
+const CLIP_BASES = ['../temp/sfx-clips/', 'temp/sfx-clips/', '/temp/sfx-clips/'];
+const BGM_BASES = ['../games/beads/audio/', 'games/beads/audio/', '/games/beads/audio/'];
+let clipBase = null;
+let bgmBase = null;
+async function resolveBase(bases, probeFile) {
+  for (const base of bases) {
+    try {
+      const res = await fetch(base + probeFile, { method: 'HEAD' });
+      if (res.ok) return base;
+    } catch (_) { /* 下一候选 */ }
+  }
+  return null;
+}
+async function ensureBases() {
+  if (clipBase && bgmBase) return;
+  clipBase = await resolveBase(CLIP_BASES, 'sfx_place.mp3');
+  bgmBase = await resolveBase(BGM_BASES, 'bgm_porch.mp3');
+  if (!clipBase) {
+    throw new Error('找不到 temp/sfx-clips/*.mp3 —— 请以仓库根为静态服根打开（npx serve . → /dev/harness/audio-audition.html），或先跑 gen-sfx.mjs 生成试听产物');
+  }
+  log(`[${now()}] 📁 资源基路径：clips=${clipBase} bgm=${bgmBase ?? '未找到（BGM 不可用）'}`);
+}
 
 const logEl = document.getElementById('log');
 function log(msg) {
@@ -118,8 +140,9 @@ for (const id of ['g-music', 'g-sfx', 'g-ui']) {
 const clipBuffers = new Map();
 async function loadClip(id) {
   if (clipBuffers.has(id)) return clipBuffers.get(id);
-  const res = await fetch(CLIP_DIR + id + '.mp3');
-  if (!res.ok) throw new Error('加载失败 ' + id + '.mp3（先跑 gen-sfx.mjs 生成 temp/sfx-clips）');
+  await ensureBases();
+  const res = await fetch(clipBase + id + '.mp3');
+  if (!res.ok) throw new Error('加载失败 ' + clipBase + id + '.mp3');
   const buf = await ctx.decodeAudioData(await res.arrayBuffer());
   clipBuffers.set(id, buf);
   return buf;
@@ -178,8 +201,10 @@ document.getElementById('bgm').addEventListener('click', async (e) => {
     return;
   }
   if (!bgmBuffer) {
-    const res = await fetch(BGM_URL);
-    if (!res.ok) throw new Error('BGM 加载失败（../games/beads/audio/bgm_porch.mp3）');
+    await ensureBases();
+    if (!bgmBase) throw new Error('BGM 加载失败 —— 找不到 games/beads/audio/bgm_porch.mp3（请以仓库根为静态服根打开）');
+    const res = await fetch(bgmBase + 'bgm_porch.mp3');
+    if (!res.ok) throw new Error('BGM 加载失败（' + bgmBase + 'bgm_porch.mp3 → ' + res.status + '）');
     bgmBuffer = await ctx.decodeAudioData(await res.arrayBuffer());
   }
   bgmSource = ctx.createBufferSource();
