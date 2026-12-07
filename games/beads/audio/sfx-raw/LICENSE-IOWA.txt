@@ -1,0 +1,11 @@
+采样来源：University of Iowa Musical Instrument Samples (MIS)
+作者：Lawrence Fritts（University of Iowa Electronic Music Studios）
+主页：https://theremin.music.uiowa.edu/MIS.html
+
+原文授权（2026-12-07 抓取）：
+  "Since 1997, these recordings have been freely available on this website and may be
+   downloaded and used for any projects, without restrictions."
+
+本目录内容：由上述色阶录音（marimba yarn mf C4–B5 / vibraphone sustain mf C4–B5）
+用 `my-skills/wxgame-audio-gen/scripts/slice-inst.mjs` 切出的单音样本，
+文件名 = 音名（如 B4.wav），供 beads 音效「采样乐器管线」使用（WXG-T-1195b）。

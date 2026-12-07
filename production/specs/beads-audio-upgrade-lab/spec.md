@@ -57,11 +57,21 @@
 | 文件名 | 必须含音名子串：`B4.ogg`、`marimba_D5.wav`、`F#5.mp3` 均可（正则 `[A-G]#?\d`） |
 | 覆盖音符 | marimba：G4/B4/D5/G5/E5/A5；celesta：G4/B4/D5/G5/D6/B5。**不必每个都有**——缺的音自动用最近样本移位（建议跨度 ≤5 半音，超了音色损失明显） |
 | 样本要求 | 干声、无混响、200–800ms、单音清晰、峰值不削波；手机近场录或 CC0 采样皆可 |
-| 推荐来源 | freesound.org 搜 `kalimba single note` / `marimba note` / `celesta`，筛 **CC0**；Sonniss GDC 免费包；⚠ Kenney Impact Sounds **无音高乐器**（仅打击/脚步，已用于实录轨与拟音层） |
+| 推荐来源 | **University of Iowa MIS**（`theremin.music.uiowa.edu/MIS.html`，作者 Lawrence Fritts，原文授权「may be downloaded and used for any projects, without restrictions」）——逐音色阶录音，用 `slice-inst.mjs` 切片即可；freesound.org 搜 `kalimba single note` / `marimba note` 筛 CC0；⚠ Kenney Impact Sounds **无音高乐器**（仅打击/脚步，已用于实录轨与拟音层） |
 | 许可 | CC0 可直接入库；其他许可须在 `sfx-raw/` 留许可文件并确认可嵌入包体 |
 | 验证 | 重跑后看统计行「采样乐器 = 10/10」，试听页 DSP+ 档 A/B |
 
-> 生成路径实测：百炼 fun-music 用现有 key 请求返回 **HTTP 403 AccessDenied**（该 key 无音频生成服务权限）⇒ 自动生成单音不可用，素材走上述两条人工路径。
+> 生成路径实测：百炼 fun-music 用现有 key 请求返回 **HTTP 403 AccessDenied**（文本模型同 key 200 ⇒ key 有效、该账号/空间无 fun-music 授权；且控制台模型广场已无此模型，属下线）⇒ 自动生成单音不可用，素材走上述两条人工路径。
+
+**色阶包切片（自动化，零手工）**：
+```bash
+# ① 下载色阶包（例：Iowa 马林巴 mf C4–B4，AIFF）→ afconvert 转 mono WAV
+# ② 切单音（只留目标音，音名由自相关基频判定，偏差 >60 音分直接丢弃）
+node my-skills/wxgame-audio-gen/scripts/slice-inst.mjs \
+  --in temp/iowa/marimba_C4B4.wav --inst marimba --notes G4,B4,D5,E5,G5,A5
+# ③ 重跑 gen-sfx --scheme=dspplus，统计行应显示「采样乐器 = x/10」
+```
+切片输出 22050 Hz mono WAV（`<音名>.wav`），`gen-sfx` 加载时自动重采样到 44100。
 
 ## 4. U2-a 确定性微扰表（游戏侧接入正本）
 
