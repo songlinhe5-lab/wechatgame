@@ -1,0 +1,87 @@
+# Beads 音频升级实验室：5 方案可切换对比（WXG-T-1195）
+
+- **Feature**: `beads-audio-upgrade-lab`
+- **Task ID**: `WXG-T-1195`（前置单 `WXG-T-1194`，`production/specs/beads-audio-calm-balance/`）
+- **触发**: 用户真机听检反馈（2026-12-07）——「音效不是那么好听，很多像 midi 时代的产物」= `upgrade-options.md` 记分卡 **D1 材质真实感 ≤3 分**命中，按其路由打开二期对比。
+- **用户拍板**: 2026-12-07「升级方案的 4 种选择都制作出来给我挑选，后期可以在这 5 种方案中切换，并且要落档具体方案文档」⇒ 本单 = 4 条升级路线**全部落地为可切换对比档** + 现版基线，合计 **5 种方案**。
+- **范围纪律**: ⛔ 本单**零 `games/beads/src/` 改动、零镜像同步、零 L0 契约改动**——只落「实验室层」（生成器方案位 + 试听页切换器 + 方案文档）；游戏侧接入待用户听完拍板后**另立执行批**（防冻结常量/事件判据被实验性改动污染）。
+
+---
+
+## 1. 根因诊断（为什么像 midi）
+
+现役 22 条 SFX = `gen-sfx.mjs` 的**纯加法合成**：`strike()` 正弦分音叠 + 线性/指数衰减包络 + Biquad 滤波。这正是 MIDI 时代音源的范式——**没有任何真实材质的非周期成分**：
+
+1. **缺瞬态噪声**：真实木珠落盘的「嗒」前 3ms 是宽频摩擦/碰撞噪声，正弦分音永远合成不出；
+2. **缺共振腔纹理**：真实物体有密集且不规则的模式簇（modal cluster），合成式只有 3–5 个规整分音；
+3. **缺微随机性**：真实演奏每次力度/音高/时长都不同，固定配方 = 「机关枪」重复感（同 D2 根因）；
+4. **削波归一化**：全员硬归一至同一峰值 −1.1dBFS，响度一致反而突出「机器味」。
+
+**结论**：DSP 参数精修（1194 已做）只能改善「克制/和谐」维度；「真实感」必须走 **U1 实录**或在其之前用 **DSP+**（饱和/厚度/材质噪声）逼近上限。
+
+---
+
+## 2. 五方案定义（切换矩阵）
+
+| # | 方案 | 实现层 | 试听页切换 | 游戏侧接入成本 | 包体影响 | 状态 |
+|---|---|---|---|---|---|---|
+| **V0** | 现版基线（1194 产物） | `audioAssets.ts`（base 配方） | `temp/sfx-clips/` | 已上线 | 119.7 KB | ✅ 现役 |
+| **DSP+** | 合成管线改良：软饱和 `tanh(1.8x)` + 0.7ms 假双轨厚度 + 包络跟随材质噪声纹理 | `gen-sfx.mjs --scheme=dspplus`（不覆写资产） | `temp/sfx-clips-dspplus/` | 重跑一次 `gen-sfx.mjs --scheme=dspplus` 即换装，零代码 | 同预算（同时长 96kbps） | ✅ 本单产出可对比 |
+| **U1** | Foley 实录覆写轨（5 条高频 clip 原位替换，质感天花板） | `games/beads/audio/sfx-raw/<id>.wav`（机制已就绪，存在即优先） | `temp/sfx-clips-u1/`（缺素材置灰） | 录入 WAV 后重跑 `gen-sfx.mjs`，零代码 | ≈0（同时长原位替换） | ⏳ 机制就绪、素材待录入 |
+| **U2-a** | 确定性微扰轮转（防机关枪重复感） | 运行时（`placeBeat`/`_sfx` 处叠确定性表） | 试听页行为模拟（表见 §4） | ~20 行 + 机验，零新资产 | 0 | ✅ 页面可模拟；接入待拍板 |
+| **U3** | 强减法沉静档 | 调参（`BATCH_MAX_BEATS 3→1`、告急前段 −4dB、取消 `board:selected` 选音） | 试听页行为模拟 | 参数批 + `audio-events` 判据修订（A05-04/11） | 0 | ✅ 页面可模拟；接入待拍板 |
+
+> **叠加规则**：U2-a / U3 是**行为层**，可与任一**音色层**（V0 / DSP+ / U1）正交叠加（试听页当前单选互斥切换，组合对比在拍板批内做）。U4（三档音量 + 分包 BGM）与「音色 midi 味」无关，仍留档 `upgrade-options.md` 不在本实验室。
+
+---
+
+## 3. DSP+ 改良配方（`--scheme=dspplus`，确定性零随机）
+
+在 base 配方渲染完成后追加三段后处理（`applyDspPlus`，mulberry32 种子 PRNG，L4 合规）：
+
+1. **软饱和**：`y = tanh(1.8·x)/tanh(1.8)`——引入偶次谐波暖感，削掉加法合成的「玻璃感」硬边；
+2. **假双轨厚度**：混入 0.7ms 延迟 × 0.10 电平的同信号——模拟双话筒拾音的空间厚度；
+3. **材质噪声纹理**：包络跟随（4ms 平滑）× 低电平带噪（−26dB 级）——补真实表面的摩擦底噪，是「去 midi 味」的关键一段。
+
+产物：`node gen-sfx.mjs --scheme=dspplus --clips-dir=temp/sfx-clips-dspplus --no-assets`（⛔ `--no-assets` 不覆写现役 `audioAssets.ts`；时长与预算与 base 完全同构）。
+
+## 4. U2-a 确定性微扰表（游戏侧接入正本）
+
+```text
+rate 轮转表   [0.97, 1.0, 1.03, 0.985, 1.015]   // 按落子/选珠计数取模（⛔ Math.random）
+volume 轮转表 [0.96, 1.0, 1.04, 0.98, 1.02]     // ±4% ≈ ±0.35 dB
+作用面        单发 sfx_place / sfx_select（批量触底拍不加——音阶爬升已是变化量）
+```
+
+## 5. U3 强减法参数清单（试听页模拟口径）
+
+1. 批量落子：`AUDIO_PLACE_BATCH_MAX_BEATS` 3 → **1**（只保留末珠触底一记）；
+2. 告急心跳：前 5 拍 −4dB（×0.63），末段恢复标准档；
+3. `board:selected` 盘面选珠：静默（取消选音，落座音承担反馈）。
+
+## 6. U1 素材录入规格（用户可执行）
+
+| 文件（放 `games/beads/audio/sfx-raw/`） | 内容 | 目标时长 | 要点 |
+|---|---|---|---|
+| `sfx_place.wav` | 真木珠/亚克力珠轻落木盘或厚纸垫 | 80–110ms | 手机 10cm 距离录 5 次取最自然 1 次 |
+| `sfx_select.wav` | 指尖轻拨木珠 / 轻按硅胶膜 | 60–90ms | 忌指甲声，要「肉垫感」 |
+| `sfx_reject.wav` | 手指轻敲实木盒闷声双敲 | 160–185ms | 300–800Hz 清晰（K-250） |
+| `sfx_ui_tap.wav` | 轻翻厚卡纸 / 木扣轻触 | 30–36ms | 极短极轻 |
+| `sfx_iron_steam.wav` | 真熨斗/布料蒸汽嘶声 | ≤750ms | 柔包络，忌喷气爆点 |
+
+管线自动处理：−45dB 去前导静音 → loudnorm −16 LUFS → `capMs` 硬钳 → 12ms 淡出 → 编码入库。也可用 CC0 采样库（Kenney Impact Sounds / Sonniss GDC 包，注意许可文件随档录入 `sfx-raw/LICENSE.md`）。录入后跑：
+`node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --clips-dir=temp/sfx-clips-u1 --no-assets` → 试听页 U1 档自动点亮。
+
+---
+
+## 7. 验收（WHEN / THEN）
+
+- **WHEN** 试听页打开并切换 5 档方案 **THEN** 每档可独立播放 22 条单点 + 6 组情景连播，切换即时生效，U1 缺素材时置灰并提示录入路径；
+- **WHEN** `gen-sfx.mjs --scheme=dspplus --no-assets` **THEN** 产 `temp/sfx-clips-dspplus/` 22 条 MP3，时长与 base 逐条一致，`audioAssets.ts` 不被触碰；
+- **WHEN** 同一 `sfx_place` 在 U2-a 档连播 5 次 **THEN** rate/volume 按轮转表确定性变化、第 6 次回到首档；
+- **WHEN** U3 档播「8 珠批落」 **THEN** 仅末珠 1 记发声（V0 档为 2 记）；
+- **WHEN** 重跑 `pnpm run verify` **THEN** 26/26 PASS（base 配方与现役资产零漂移）。
+
+## 8. 拍板后接入路径（另立执行批）
+
+用户听完在 5 方案中拍板（可组合：音色档 × U2-a/U3）→ 领新执行批：改 `audioAssets.ts` 生成档（音色层）+ `beads-game.ts` 微扰表（U2-a）+ `tuning/audio.ts`/`audio-events.md` 判据（U3）+ `systems-index §3.12` 冻结登记 + `audio-asmr` 机验扩展。

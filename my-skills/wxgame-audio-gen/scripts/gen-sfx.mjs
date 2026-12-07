@@ -51,6 +51,9 @@ let KBPS = parseInt(arg('--kbps', '96'), 10);
 const OUT_JS = resolve(arg('--out', 'games/beads/src/config/audioAssets.ts'));
 const AUDITION_DIR = resolve(arg('--clips-dir', 'temp/sfx-clips'));
 const RAW_DIR = resolve(arg('--raw-dir', 'games/beads/audio/sfx-raw'));
+/** [WXG-T-1195] 方案位：`--scheme=base`（默认，现役 1194 配方）| `--scheme=dspplus`（升级实验室改良后处理）。
+ *  dspplus 不改任何配方本体，只在渲染输出后追加 `applyDspPlus` 后处理；配 `--no-assets` 只产试听 MP3。 */
+const SCHEME = arg('--scheme', 'base');
 
 /** 预算守卫（与 `tuning/audio.ts` 的 `AUDIO_SFX_BASE64_BUDGET_KB` 同值；超预算自动降 64）。 */
 const B64_BUDGET_KB = 120;
@@ -429,6 +432,51 @@ export function renderClip(spec, sr = SR) {
     return { samples, ms: +((samples.length / sr) * 1000).toFixed(1) };
 }
 
+/* ───────────────── [WXG-T-1195] DSP+ 改良后处理（`--scheme=dspplus`） ───────────────── */
+
+/**
+ * 升级实验室 DSP+ 方案：在 base 配方渲染输出上追加三段确定性后处理（mulberry32，L4 合规）——
+ * ① 软饱和 `tanh(1.8x)`（偶次谐波暖感，削加法合成的玻璃感硬边）；
+ * ② 0.7ms 延迟 ×0.10 假双轨（双话筒空间厚度）；
+ * ③ 包络跟随（4ms 平滑）× 低电平材质噪声（真实表面摩擦底，去 midi 味的关键段）。
+ * 输入/输出均为 Int16 PCM，峰值重归一至与 base 相同的 29000。
+ */
+export function applyDspPlus(samples, sr = SR) {
+    const n = samples.length;
+    const x = new Float64Array(n);
+    for (let i = 0; i < n; i++) x[i] = samples[i] / 32768;
+    const DRIVE = 1.8;
+    const norm = Math.tanh(DRIVE);
+    const lag = Math.max(1, Math.round(sr * 0.0007));
+    const sat = new Float64Array(n);
+    for (let i = 0; i < n; i++) sat[i] = Math.tanh(DRIVE * x[i]) / norm;
+    // 确定性噪声源（同配方判例：mulberry32，种子 = clip 无关常量 + 长度；只作纹理不参与音高）
+    let s = (0x9e3779b9 ^ n) >>> 0;
+    const rnd = () => {
+        s = (s + 0x6d2b79f5) >>> 0;
+        let t = s;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const out = new Float64Array(n);
+    let env = 0;
+    const g = Math.exp(-1 / (sr * 0.004)); // 4ms 包络平滑
+    for (let i = 0; i < n; i++) {
+        const a = Math.abs(x[i]);
+        env = a > env ? a : env * g;
+        const doub = i >= lag ? sat[i - lag] : 0;
+        const hiss = (rnd() * 2 - 1) * env * 0.05; // ≈ −26 dB 材质底噪
+        out[i] = sat[i] + 0.10 * doub + hiss;
+    }
+    let peak = 0;
+    for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]));
+    const scale = peak > 0 ? 29000 / peak : 0;
+    const res = new Int16Array(n);
+    for (let i = 0; i < n; i++) res[i] = Math.max(-32768, Math.min(32767, Math.round(out[i] * scale)));
+    return res;
+}
+
 export function wavOf(samples, sr = SR) {
     const n = samples.length;
     const header = Buffer.alloc(44);
@@ -625,7 +673,9 @@ async function runOnce(kbps) {
     const sizes = {};
     for (const c of SFX_TABLE) {
         const raw = rawTrackToPcm(c.id, c.capMs);
-        const { samples, ms } = raw ?? renderClip(c);
+        let { samples, ms } = raw ?? renderClip(c);
+        // [WXG-T-1195] dspplus 方案位：仅 base DSP 轨追加后处理（实录 raw 轨保持原样——实录不改良）。
+        if (!raw && SCHEME === 'dspplus') samples = applyDspPlus(samples, SR);
         const over = ms > c.capMs;
         const wavPath = join(AUDITION_DIR, c.id + '.wav');
         const mp3Path = join(AUDITION_DIR, c.id + '.mp3');
@@ -661,7 +711,7 @@ if (totalB64 > B64_BUDGET_KB && KBPS !== 64) {
     console.table(retry.rows);
 }
 
-if (!flag('--dry')) {
+if (!flag('--dry') && !flag('--no-assets')) {
     mkdirSync(dirname(OUT_JS), { recursive: true });
     const stamp = new Date().toISOString().slice(0, 19).replace('T', ' ');
     writeFileSync(OUT_JS, [

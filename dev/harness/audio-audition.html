@@ -32,7 +32,17 @@
 </style>
 </head>
 <body>
-<h1>beads 音频对比试听 <span class="hint">WXG-T-1194 · 沉静克制（三总线 0.30/0.42/0.28 · 70ms 地板 + 3 拍上限 · BD-51 Ducking）</span></h1>
+<h1>beads 音频对比试听 <span class="hint">WXG-T-1194 沉静克制 + WXG-T-1195 升级实验室（三总线 0.30/0.42/0.28 · 70ms 地板 + 3 拍上限 · BD-51 Ducking）</span></h1>
+
+<h2>方案切换（WXG-T-1195 · 5 档，正本 production/specs/beads-audio-upgrade-lab/spec.md）</h2>
+<div class="row" id="schemes">
+  <button data-scheme="v0" class="on">V0 现版基线</button>
+  <button data-scheme="dsp">DSP+ 改良</button>
+  <button data-scheme="u1">U1 实录</button>
+  <button data-scheme="u2a">U2-a 微扰</button>
+  <button data-scheme="u3">U3 强减法</button>
+  <span class="hint">V0/DSP+/U1 = 音色档互斥单选；U2-a/U3 = 行为档模拟（连点 place/select 听轮转变化；游戏侧接入待拍板）</span>
+</div>
 
 <h2>BGM 与三总线</h2>
 <div class="row">
@@ -76,13 +86,26 @@ const VOICES = [
   ['sfx_color_complete', 'sfx', 'L4', 0.420, 400], ['sfx_timeup', 'sfx', 'L3', 0.399, 400],
 ];
 // 多候选路径：兼容三种静态服根 —— ① 仓库根（page 在 /dev/harness/ 下）② dev/harness（page 在根）
-// ③ 站点根绝对路径。逐个探测首个可命中的基路径（fetch 404 不算错，全落空才报错）。
-const CLIP_BASES = ['../temp/sfx-clips/', 'temp/sfx-clips/', '/temp/sfx-clips/'];
-const BGM_BASES = ['../games/beads/audio/', 'games/beads/audio/', '/games/beads/audio/'];
-let clipBase = null;
+// ③ 站点根绝对路径。先探测仓库资源根前缀，再按方案拼目录（fetch 404 不算错，全落空才报错）。
+const ROOTS = ['../', '', '/'];
+const BGM_BASES = ROOTS.map((r) => r + 'games/beads/audio/');
+let rootPrefix = null;
 let bgmBase = null;
-async function resolveBase(bases, probeFile) {
-  for (const base of bases) {
+// [WXG-T-1195] 5 方案：dir = 试听产物目录（temp/ 下）；overlay = 行为档模拟。
+const SCHEMES = {
+  v0: { label: 'V0 现版基线', dir: 'sfx-clips' },
+  dsp: { label: 'DSP+ 改良', dir: 'sfx-clips-dspplus' },
+  u1: { label: 'U1 实录', dir: 'sfx-clips-u1' },
+  u2a: { label: 'U2-a 微扰', dir: 'sfx-clips', overlay: 'u2a' },
+  u3: { label: 'U3 强减法', dir: 'sfx-clips', overlay: 'u3' },
+};
+let scheme = 'v0';
+// U2-a 确定性轮转表（正本 spec.md §4；⛔ Math.random，按连播计数取模）
+const U2A_RATE = [0.97, 1.0, 1.03, 0.985, 1.015];
+const U2A_VOL = [0.96, 1.0, 1.04, 0.98, 1.02];
+const pertIdx = new Map();
+async function resolveBase(candidates, probeFile) {
+  for (const base of candidates) {
     try {
       const res = await fetch(base + probeFile, { method: 'HEAD' });
       if (res.ok) return base;
@@ -90,14 +113,18 @@ async function resolveBase(bases, probeFile) {
   }
   return null;
 }
-async function ensureBases() {
-  if (clipBase && bgmBase) return;
-  clipBase = await resolveBase(CLIP_BASES, 'sfx_place.mp3');
-  bgmBase = await resolveBase(BGM_BASES, 'bgm_porch.mp3');
+async function ensureRoot() {
+  if (rootPrefix) return;
+  const clipBase = await resolveBase(ROOTS.map((r) => r + 'temp/sfx-clips/'), 'sfx_place.mp3');
   if (!clipBase) {
     throw new Error('找不到 temp/sfx-clips/*.mp3 —— 请以仓库根为静态服根打开（npx serve . → /dev/harness/audio-audition.html），或先跑 gen-sfx.mjs 生成试听产物');
   }
-  log(`[${now()}] 📁 资源基路径：clips=${clipBase} bgm=${bgmBase ?? '未找到（BGM 不可用）'}`);
+  rootPrefix = clipBase.slice(0, clipBase.indexOf('temp/sfx-clips/') + 1); // 含尾 '/'
+  bgmBase = await resolveBase(BGM_BASES, 'bgm_porch.mp3');
+  log(`[${now()}] 📁 资源根=${rootPrefix || '(站点根)'} bgm=${bgmBase ?? '未找到（BGM 不可用）'}`);
+}
+function schemeBase(s) {
+  return rootPrefix + 'temp/' + (SCHEMES[s || scheme] || SCHEMES.v0).dir + '/';
 }
 
 const logEl = document.getElementById('log');
@@ -139,13 +166,33 @@ for (const id of ['g-music', 'g-sfx', 'g-ui']) {
 
 const clipBuffers = new Map();
 async function loadClip(id) {
-  if (clipBuffers.has(id)) return clipBuffers.get(id);
-  await ensureBases();
-  const res = await fetch(clipBase + id + '.mp3');
-  if (!res.ok) throw new Error('加载失败 ' + clipBase + id + '.mp3');
+  await ensureRoot();
+  const key = scheme + ':' + id;
+  if (clipBuffers.has(key)) return clipBuffers.get(key);
+  const base = schemeBase();
+  const res = await fetch(base + id + '.mp3');
+  if (!res.ok) {
+    throw new Error(
+      '加载失败 ' + base + id + '.mp3（方案产物缺失：DSP+ 档跑 gen-sfx.mjs --scheme dspplus --clips-dir temp/sfx-clips-dspplus --no-assets）',
+    );
+  }
   const buf = await ctx.decodeAudioData(await res.arrayBuffer());
-  clipBuffers.set(id, buf);
+  clipBuffers.set(key, buf);
   return buf;
+}
+
+// [WXG-T-1195] 行为档叠加：U2-a 微扰（单发 place/select，无显式 rate 时按连播计数取模）。
+function applyOverlay(id, o) {
+  const ov = SCHEMES[scheme].overlay;
+  if (ov !== 'u2a') return o;
+  if ((id === 'sfx_place' || id === 'sfx_select') && o.rate === undefined) {
+    const i = pertIdx.get(id) || 0;
+    pertIdx.set(id, (i + 1) % U2A_RATE.length);
+    o.rate = U2A_RATE[i];
+    o.volume = (o.volume !== undefined ? o.volume : 1) * U2A_VOL[i];
+    o.pert = 'U2a#' + i;
+  }
+  return o;
 }
 
 // BD-51：非 music 且 durationMs≥300 且 BGM 播放中 ⇒ 压 0.70×，hold ≤600ms，4 步恢复。
@@ -169,7 +216,7 @@ function duck(durationMs, clipId) {
 }
 
 async function playClip(id, opts) {
-  const o = opts || {};
+  const o = applyOverlay(id, opts ? Object.assign({}, opts) : {});
   ensureCtx();
   const v = VOICES.find((x) => x[0] === id);
   if (!v) throw new Error('未知 clip ' + id);
@@ -182,7 +229,7 @@ async function playClip(id, opts) {
   src.connect(g);
   g.connect(busGain[v[1] === 'music' ? 'music' : v[1]]);
   src.start();
-  log(`[${now()}] 🔊 ${id}（${v[2]} · gain ${v[3]}）${o.rate ? 'rate ' + o.rate : ''}${o.volume !== undefined ? ' vol ' + o.volume.toFixed(3) : ''}`);
+  log(`[${now()}] 🔊 ${id}（${v[2]} · gain ${v[3]}）${o.rate ? 'rate ' + o.rate : ''}${o.volume !== undefined ? ' vol ' + o.volume.toFixed(3) : ''}${o.pert ? ' ' + o.pert : ''}`);
   duck(v[4], id);
 }
 
@@ -201,7 +248,7 @@ document.getElementById('bgm').addEventListener('click', async (e) => {
     return;
   }
   if (!bgmBuffer) {
-    await ensureBases();
+    await ensureRoot();
     if (!bgmBase) throw new Error('BGM 加载失败 —— 找不到 games/beads/audio/bgm_porch.mp3（请以仓库根为静态服根打开）');
     const res = await fetch(bgmBase + 'bgm_porch.mp3');
     if (!res.ok) throw new Error('BGM 加载失败（' + bgmBase + 'bgm_porch.mp3 → ' + res.status + '）');
@@ -228,15 +275,21 @@ for (const [id, bus, tier, gain] of VOICES) {
   clipsEl.appendChild(b);
 }
 
-// ── 6 组场景 ──
+// ── 6 组场景（U3 档行为差异：批落 1 记 / 取消盘面选音 / 告急前段 −4dB） ──
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const SCENES = {
   async place1() { // 单珠选放：select → 400ms → place（首拍 rate 1.0）
-    await playClip('sfx_select');
+    if (scheme === 'u3') log(`[${now()}] 🔇 U3：盘面选音取消（落座音承担反馈）`);
+    else await playClip('sfx_select');
     await wait(400);
     await playClip('sfx_place', { rate: 1.0 });
   },
-  async batch8() { // 8 珠批落 = 首/末 2 记（[WXG-T-1194] 70ms 地板 + 3 拍上限抽稀结果）
+  async batch8() { // 8 珠批落：V0 = 首/末 2 记（[WXG-T-1194] 抽稀结果）；U3 = 仅末珠 1 记
+    if (scheme === 'u3') {
+      await playClip('sfx_place', { rate: 1.059, volume: 0.979 });
+      log(`[${now()}] ℹ️ U3：BATCH_MAX_BEATS 3→1 ⇒ 批落仅末珠 1 记`);
+      return;
+    }
     await playClip('sfx_place', { rate: 1.0, volume: 1.0 });
     await wait(80);
     await playClip('sfx_place', { rate: 1.059, volume: 0.979 }); // placeVolumeForRate(1.059)
@@ -247,9 +300,11 @@ const SCENES = {
     await wait(120);
     await playClip('sfx_reject');
   },
-  async urgent() { // 告急 5 秒：心跳 1Hz ×5 + 告急期落座
+  async urgent() { // 告急 5 秒：心跳 1Hz ×5 + 告急期落座；U3 = 前 4 拍 −4dB
     for (let i = 0; i < 5; i++) {
-      await playClip('sfx_urgent_beat');
+      const soft = scheme === 'u3' && i < 4;
+      await playClip('sfx_urgent_beat', soft ? { volume: 0.63 } : undefined);
+      if (soft) log(`[${now()}] 🔉 U3：告急前段 −4dB（第 ${i + 1} 拍）`);
       await wait(500);
       if (i < 4) await playClip('sfx_place', { rate: 1.0 });
       await wait(500);
@@ -278,7 +333,31 @@ for (const b of document.querySelectorAll('[data-sc]')) {
   });
 }
 
-log(`[${now()}] 就绪 —— 先点「▶ BGM」再试场景；声学体检：node tools/scripts/audio-audition-report.mjs`);
+// ── [WXG-T-1195] 5 方案切换器 ──
+for (const b of document.querySelectorAll('[data-scheme]')) {
+  b.addEventListener('click', async () => {
+    const s = b.dataset.scheme;
+    if (s === scheme) return;
+    if (s === 'u1') {
+      try {
+        await ensureRoot();
+      } catch (err) {
+        log('⛔ ' + err.message);
+        return;
+      }
+      const probe = await resolveBase([schemeBase('u1')], 'sfx_place.mp3');
+      if (!probe) {
+        log(`[${now()}] ⛔ U1 素材未录入：按 spec §6 录 5 条 WAV 入 games/beads/audio/sfx-raw/，再跑 gen-sfx.mjs --clips-dir temp/sfx-clips-u1 --no-assets 生成后本档自动点亮`);
+        return;
+      }
+    }
+    scheme = s;
+    for (const x of document.querySelectorAll('[data-scheme]')) x.classList.toggle('on', x === b);
+    log(`[${now()}] 🎛 方案切换 → ${SCHEMES[scheme].label}`);
+  });
+}
+
+log(`[${now()}] 就绪 —— 先切方案（V0/DSP+/U2-a 可立即对比）再点「▶ BGM」；声学体检：node tools/scripts/audio-audition-report.mjs`);
 </script>
 </body>
 </html>

@@ -15541,3 +15541,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Q4 = A（试听工具 + 真机人工门 + 备选升级留档）**：新增 `tools/scripts/audio-audition-report.mjs` 声学体检脚本与 `dev/harness/audio-audition.html` 离线情景对比试听页；`checklist.md` 单列真机扫码小喇叭听检人工门（`K-251`）；留档 `upgrade-options.md`（U1 Foley 实录覆写轨 / U2 多变体微扰轮播 / U3 极致减法档 / U4 三档音量与禅意分包 BGM）供真机体验后二次对比决策，本期禁止施工。
 
 **产出**：`production/specs/beads-audio-calm-balance/{spec,tasks,checklist,upgrade-options}.md`；Base Commit `6c16a1b0c438876dd31a832836852fb1428ad356`。教训引用：K-046 / K-169 / K-172 / K-174 / K-190 / K-241 / K-243 / K-250 / K-251。
+
+---
+
+## WXG-T-1195
+
+**名称**：beads 音频升级实验室——5 方案可切换对比（WXG-T-1194 真机听检 D1 触发二期路由）
+
+**状态**：✅ 完成（2026-12-07，实验室层；游戏侧接入待用户听后拍板另立执行批）
+
+**做法**：用户真机听检反馈「仍像 midi 合成味」（= `upgrade-options.md` 记分卡 D1 ≤3）并拍板「4 种升级方案全部制作、后期在 5 种方案中切换、落档方案文档」。落地：① `gen-sfx.mjs` 新增 `--scheme=dspplus`（base 配方渲染后追加三段确定性后处理：软饱和 `tanh(1.8x)` + 0.7ms 假双轨 ×0.10 厚度 + 包络跟随材质噪声纹理 ≈−26dB，mulberry32 种子 PRNG 守 L4）与 `--no-assets`（只产试听 MP3 不覆写现役 `audioAssets.ts`）；② 试听页 `audio-audition.html` 新增 5 档方案切换器——V0 现版基线 / DSP+ 改良（`temp/sfx-clips-dspplus/`）/ U1 实录（探测 `temp/sfx-clips-u1/`，缺素材置灰并提示 `sfx-raw/` 录入路径与规格）/ U2-a 确定性微扰（单发 place/select 音高 ±3%、音量 ±4% 五档轮转表取模）/ U3 强减法（批落仅末珠 1 记、盘面选音静默、告急前 4 拍 −4dB）；③ 方案正本落档 `production/specs/beads-audio-upgrade-lab/spec.md`（5 方案切换矩阵、根因诊断、U1 录制规格清单、拍板后接入路径）+ checklist.md；④ `production/TASKS.md` 头注领号同步（当前 1195 / 下一 1196）。
+
+**验证**：dspplus 与 base 产物逐条 DIFFERENT（mean |Δ|≈3178/32768，变换确生效）、时长逐条一致、`audioAssets.ts` 零触碰；试听页内联脚本语法检查过；`audio-asmr-assets.test.ts` 17/17 绿（base 配方与现役资产零漂移）；`check:tasks` 登记 face 过。**⛔ 零 `games/beads/src/` 改动、零镜像同步、零 L0 契约改动**（纯实验室层，防冻结常量被实验性改动污染）。
+
+**产出**：`production/specs/beads-audio-upgrade-lab/{spec,checklist}.md`；`my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`（scheme/no-assets 位）；`dev/harness/audio-audition.html`（5 档切换器）。
