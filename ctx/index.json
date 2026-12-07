@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "0aa071a869c38aa2e97149c247440c5be26dc3d910adb97b0fdea22b44ae9f2e",
+      "sha256": "4e3420e5a25837055be40c26714357ed626f2f60644c630343db080be6b42a08",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 530971 15676 normal",
+          "summary": "1 production/TASKS-DETAIL.md 531721 15695 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "00611ff42306e77a61e6f14371a52d2c6c590ea5fa10173de103fe06e4ee607d",
+      "sha256": "072e196f0da012cc11e30230bd534966eea4bc6a54420078ed484687aa3f3873",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 501 行 / 156460 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 502 行 / 156885 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+502 · §待排（backlog，无号，立项时领取…=472+31",
+          "summary": "§WXG 任务台账（SSOT）=1+503 · §待排（backlog，无号，立项时领取…=473+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15676 行 / 530971 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15695 行 / 531721 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15677 · §WXG-T-1190=15469+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15696 · §WXG-T-1191=15489+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81381,17 +81381,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 530971,
-      "lines": 15676,
-      "sha256": "8ef1a44a551ced06f0868ecd174d121a46683f83259db67b8a45df76fb1b8489",
+      "tokens": 531721,
+      "lines": 15695,
+      "sha256": "061b15bfb24f19de72babe402d693615da68f3cf33195b038e7a49d739acc977",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15677,
-          "tokens": 530954,
+          "endLine": 15696,
+          "tokens": 531704,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101344,8 +101344,8 @@
           "anchor": "§WXG-T-1196",
           "level": 2,
           "startLine": 15665,
-          "endLine": 15677,
-          "tokens": 596,
+          "endLine": 15679,
+          "tokens": 597,
           "summary": "名称：音频生成链路切 ElevenLabs + Stable Audio（BGM / SFX）",
           "keywords": [
             "WXG",
@@ -101355,22 +101355,33 @@
             "BGM",
             "SFX"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1202",
+          "level": 2,
+          "startLine": 15680,
+          "endLine": 15696,
+          "tokens": 745,
+          "summary": "标题：微信小游戏平台能力总收口（云网关+配置注入+广告护栏）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 156460,
-      "lines": 501,
-      "sha256": "4989756bc91fb030b89b25483088e90edeb110fe64345d0a39d0bddb668784d4",
+      "tokens": 156885,
+      "lines": 502,
+      "sha256": "e1094aa9820e0f3a78d7b60eae81bd741e0ec0e9042ba1e5530541c4d21b1b25",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 502,
-          "tokens": 156452,
+          "endLine": 503,
+          "tokens": 156876,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101383,8 +101394,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 472,
-          "endLine": 502,
+          "startLine": 473,
+          "endLine": 503,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -137625,6 +137636,499 @@
           "startLine": 77,
           "endLine": 81,
           "tokens": 47,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-wechat-platform-capabilities/checklist.md",
+      "tokens": 862,
+      "lines": 33,
+      "sha256": "c26f69e5bce7baf6feddbcbd3a00d0bf5252ba4b5736e817f638fca7598afba0",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 微信小游戏平台能力总收口（云网关 + 宿主配置 + 广告护栏）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 832,
+          "summary": "关联：production/specs/beads-wechat-platform-capabilities/spec.",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "wechat",
+            "platform"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 160,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带工作树无关改动如 themes.m",
+          "keywords": [
+            "§4",
+            "spec",
+            "themes",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与安全）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 141,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与安全"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 222,
+          "summary": "[ ] node tools/scripts/build-cloud-gateway.mjs --check 通过（确认",
+          "keywords": [
+            "node",
+            "tools",
+            "scripts",
+            "build",
+            "cloud",
+            "gateway"
+          ]
+        },
+        {
+          "anchor": "§4 计划文档同步与真机诚实声明",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 129,
+          "summary": "[ ] production/plans/2026-12-01-minigame-platform-capabiliti",
+          "keywords": [
+            "production",
+            "plans",
+            "minigame",
+            "platform",
+            "capabiliti",
+            "计划文档同步"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-wechat-platform-capabilities/spec.md",
+      "tokens": 5332,
+      "lines": 195,
+      "sha256": "de2f9b1ccd6b6824d7b88255b4601ca71c185539c0f0ed3a2febdb808c3f7260",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§微信小游戏平台能力总收口 Spec（云网关生产包 + 宿主配置注入 + 广告护栏补强）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 196,
+          "tokens": 5297,
+          "summary": "Feature: beads-wechat-platform-capabilities",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "wechat",
+            "platform",
+            "capabilities"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 30,
+          "tokens": 453,
+          "summary": "对 2026-12-01-minigame-platform-capabilities-plan.md 做源码级 Rev",
+          "keywords": [
+            "Why",
+            "minigame",
+            "platform",
+            "capabilities",
+            "plan",
+            "Rev"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 50,
+          "tokens": 631,
+          "summary": "cloud/gateway/ + tools/scripts/build-cloud-gateway.mjs：",
+          "keywords": [
+            "What",
+            "Changes",
+            "cloud",
+            "gateway",
+            "tools",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 119,
+          "tokens": 2068,
+          "summary": "⛔ L0 契约零改动：packages/framework/src/contracts/ 与 packages/fram",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "fram",
+            "接口"
+          ]
+        },
+        {
+          "anchor": "§3.1 `cloud/gateway` 微信云数据库适配器与入口",
+          "level": 3,
+          "startLine": 55,
+          "endLine": 69,
+          "tokens": 651,
+          "summary": "cloud/gateway/src/stores/wechat-clouddb-store.ts：",
+          "keywords": [
+            "cloud/gateway",
+            "cloud",
+            "gateway",
+            "src",
+            "stores",
+            "wechat"
+          ]
+        },
+        {
+          "anchor": "§3.2 宿主生产配置解析与构建期注入（`TODO-CLD-03` + `TODO-AD-04`）",
+          "level": 3,
+          "startLine": 70,
+          "endLine": 95,
+          "tokens": 557,
+          "summary": "games/beads/src/config/ad-placements.ts（复用既有文件，零新 .ts.meta）：",
+          "keywords": [
+            "TODO-CLD-03",
+            "TODO-AD-04",
+            "TODO",
+            "CLD",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.3 客户端远端公告与远端开关消费口（`TODO-CLD-04/05`）",
+          "level": 3,
+          "startLine": 96,
+          "endLine": 105,
+          "tokens": 345,
+          "summary": "games/beads/src/game/cloud-sync.ts（复用既有文件）：",
+          "keywords": [
+            "TODO-CLD-04/05",
+            "TODO",
+            "CLD",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3.4 `DefaultAdService` 补强与友好提示（`TODO-AD-01`）",
+          "level": 3,
+          "startLine": 106,
+          "endLine": 119,
+          "tokens": 362,
+          "summary": "packages/framework/src/core/ads/ad-service.ts：",
+          "keywords": [
+            "DefaultAdService",
+            "TODO-AD-01",
+            "TODO",
+            "packages",
+            "framework",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 120,
+          "endLine": 163,
+          "tokens": 664,
+          "summary": "⛔ 执行端仅允许新增或修改以下列明路径；禁止在 games/beads/src/ 或 packages/framewor",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "games",
+            "beads",
+            "src",
+            "packages"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 130,
+          "tokens": 62,
+          "summary": "cloud/gateway/src/stores/wechat-clouddb-store.ts",
+          "keywords": [
+            "cloud",
+            "gateway",
+            "src",
+            "stores",
+            "wechat",
+            "clouddb"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 154,
+          "tokens": 398,
+          "summary": "cloud/gateway/README.md",
+          "keywords": [
+            "cloud",
+            "gateway",
+            "README",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 155,
+          "endLine": 163,
+          "tokens": 138,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 164,
+          "endLine": 174,
+          "tokens": 234,
+          "summary": "❌ Banner / 原生模板广告（TODO-AD-03：wx.createCustomAd / wx.createBa",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Banner",
+            "TODO",
+            "createCustomAd",
+            "createBa"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 175,
+          "endLine": 196,
+          "tokens": 840,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario S1: `WechatCloudDbStore` + `wechat-entry` 全动作闭环与打包自检",
+          "level": 3,
+          "startLine": 177,
+          "endLine": 180,
+          "tokens": 193,
+          "summary": "WHEN 经 createWechatMain 注入假 WechatCloudDatabaseLike 依次调用 tim",
+          "keywords": [
+            "WechatCloudDbStore",
+            "wechat-entry",
+            "Scenario",
+            "wechat",
+            "entry",
+            "WHEN"
+          ]
+        },
+        {
+          "anchor": "§Scenario S2: 宿主生产配置注入解析（正常 + 脏输入 + 空配置降级）",
+          "level": 3,
+          "startLine": 181,
+          "endLine": 184,
+          "tokens": 113,
+          "summary": "WHEN resolveBeadsPlatformConfig 收到完整合法配置、部分空串、未知 placement 键",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "resolveBeadsPlatformConfig",
+            "placement",
+            "宿主生产配置",
+            "注入解析"
+          ]
+        },
+        {
+          "anchor": "§Scenario S3: 客户端远端公告/远端开关拉取与断网回退",
+          "level": 3,
+          "startLine": 185,
+          "endLine": 188,
+          "tokens": 124,
+          "summary": "WHEN BeadsCloudSyncController.syncOnBoot() 在远端返回有效公告与远端配置、返回",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "BeadsCloudSyncController",
+            "syncOnBoot",
+            "客户端远端公",
+            "远端开关拉取"
+          ]
+        },
+        {
+          "anchor": "§Scenario S4: `DefaultAdService` 重试、插屏音频互斥与局内失败轻提示",
+          "level": 3,
+          "startLine": 189,
+          "endLine": 192,
+          "tokens": 190,
+          "summary": "WHEN 激励视频首次 show() reject 后二次 load() + show() 成功或再次失败；以及 sho",
+          "keywords": [
+            "DefaultAdService",
+            "Scenario",
+            "WHEN",
+            "show",
+            "reject",
+            "load"
+          ]
+        },
+        {
+          "anchor": "§Scenario S5: 计划文档状态对账同步",
+          "level": 3,
+          "startLine": 193,
+          "endLine": 196,
+          "tokens": 105,
+          "summary": "WHEN 本单代码与单测全绿后审查 production/plans/2026-12-01-minigame-platf",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "production",
+            "plans",
+            "minigame",
+            "platf"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-wechat-platform-capabilities/tasks.md",
+      "tokens": 2799,
+      "lines": 86,
+      "sha256": "d36ec9d3109c2291d2a293a13aa6dfb039afd8644c2682505091c560c2d4c92a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 微信小游戏平台能力总收口（云网关生产包 + 宿主配置注入 + 广告护栏补强）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 87,
+          "tokens": 2763,
+          "summary": "关联 Spec：production/specs/beads-wechat-platform-capabilities/",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "wechat"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 16,
+          "tokens": 355,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 75,
+          "tokens": 2277,
+          "summary": "[ ] Task 1: cloud/gateway 微信云函数生产包与集合规则模板（TODO-CLD-01 + CLD-",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "cloud",
+            "gateway",
+            "TODO",
+            "CLD"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 76,
+          "endLine": 83,
+          "tokens": 32,
+          "summary": "Task 1、Task 2 可并行推进；",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 84,
+          "endLine": 87,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

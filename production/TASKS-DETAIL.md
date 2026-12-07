@@ -15674,3 +15674,22 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **产出**：`my-skills/wxgame-audio-gen/SKILL.md`；`my-skills/wxgame-audio-gen/scripts/{gen-music.mjs,gen-sfx-cloud.mjs}`；`my-skills/INDEX.md` 条目同步。
 
+
+---
+
+## WXG-T-1202
+
+**标题**：微信小游戏平台能力总收口（云网关+配置注入+广告护栏）
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-07）**
+
+**目标与范围（Review `2026-12-01-minigame-platform-capabilities-plan.md` 后用户拍板 Q1–Q4=A）**：
+- **Q1 = A（Track 1 + Track 3 零账号阻塞工程缺口总收口）**：
+  1. `cloud/gateway` 微信云函数生产包（`TODO-CLD-01` + `CLD-02` 模板）：新增 `WechatCloudDbStore`（可注入 `WechatCloudDatabaseLike`、`saves`/`meta`/`config`/`announcements`/`ledger` 五集合、CAS 乐观锁与幂等账本）、`wechat-entry.ts`（`createWechatMain` + `exports.main`）、`collections-schema.json` 权限模板、`tools/scripts/build-cloud-gateway.mjs`（esbuild 打包 CJS + `--check`）及完整 Node 单测 `cloud-gateway-wechat.test.ts`；
+  2. 客户端远端公告/远端开关消费口（`TODO-CLD-04/05` 前置）：`cloud-sync.ts` 与 `beads-shell.ts` 在 `syncOnBoot()` 安全拉取 `fetchAnnouncements()`（远端优先、失败回退 `ANNOUNCEMENTS`）与 `fetchRemoteConfig()`，不阻断存档同步；
+  3. `DefaultAdService` 补强与友好提示（`TODO-AD-01`）：`showInterstitial()` 补齐 `_busy` 互斥锁与 `onBeforeShow`/`onAfterShow` 音频钩子（兼容有无 `onClose` 两种假件），`preload()` 补 `ad_preload` 埋点，`ad-service.test.ts` 补齐激励首次 `show()` reject → `load()` → 重试与 `onError` 分支；`tuning/gameplay.ts` 新增 `AD_UNAVAILABLE_HINT`，局内激励 `onError` 弹统一轻提示（`skipped` 不弹错误）。
+- **Q2 = A**：`TODO-AD-03`（Banner / 原生模板广告）移入二期，零改动 L0 冻结契约 `packages/framework/src/contracts/**`。
+- **Q3 = A（`TODO-CLD-03` + `TODO-AD-04` 零敏感明文配置注入）**：在既有 `ad-placements.ts` 导出纯函数 `resolveBeadsPlatformConfig`（零新增 `games/beads/src/*.ts` 避 `.ts.meta` 风险），`BeadsBootstrap.ts` 读取 `globalThis.__WXGAME_PLATFORM_CONFIG__`，`build-cocos.mjs` 支持构建期从 `.env.local`/环境变量可选注入产物 `platform-config.js`（仓内零敏感明文，守 `check:secrets`）。
+- **Q4 = A**：执行端收尾同步刷新 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 全表状态与纠偏（含 Track 2 `WXG-T-1143/1144/1190` 与 Track 3 `WXG-T-1191` 已落地项，真机项显式标「未真机验证」）。
+
+**产出**：`production/specs/beads-wechat-platform-capabilities/{spec,tasks,checklist}.md`；Base Commit `8b98636f360d7ef2486e3295961100545af878c2`。教训引用：K-045 / K-046 / K-169 / K-172 / K-243。
