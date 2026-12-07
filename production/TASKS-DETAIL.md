@@ -15859,3 +15859,31 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **沉淀候选（本轮 3 条，⛔ 未入账，待后续批次 `kb:sync`）**：① `[工具链拼豆]` `tools/scripts/palette-quantize.mjs` 是照片→拼豆选色管线，**不产出量化 PNG** ⇒ 仓内无现成位图量化脚本，投放件由美术轨与正本一并交付；包体口径只算 `cocos/assets/{textures,themes}/**`；② `[流程对账]` 交接包 spec 的变异自证清单，落盘前必须 grep 确认所引守卫在仓内真实存在且被消费（本轮 `NO_TRIM_TEXTURE_IDS` 仅 carrier 自身命中、零测试消费 ⇒ 该臂结构性假绿）；③ `[引擎Cocos]` 文字锚点 = advance-width 中点 + em-box 中线，⛔ 不是墨迹包围盒中心（跨字体族不可能逐像素等价 ⇒ 登记残余风险 + `[R]`）。
 **受阻原因（登记为独立批次欠账）**：`knowledge/CHANGELOG.md` 由 append-only `ledger.json` 渲染且 `renderChangelog` **无时间窗**，HEAD 版实测 23824 tok / 门 24000 ⇒ **结构性余量仅约 82 tok**，任何 `kb:sync` 事件都会顶破 `ctx:check` B 门而被 pre-commit 拦下；`context-index.mjs:542` 明令 generated 类「须装生成器时间窗，**非登记豁免**」⇒ 正解是给 `renderChangelog` 装时间窗（生成器改造 + 自测），属独立批次，⛔ 不夹带在本规划提交里做门限裁定。
+
+---
+
+## WXG-T-1211
+
+**标题**：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）
+
+**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘 `production/specs/beads-color-cue-shine/`；Base `06c776f6`；⛔ 尚未施工）
+
+**背景**：用户令「珠面某个颜色都填满了，会有光影效果，但是光影效果不明显而且过快，参考最佳实践调整下」。目标 = 默认 `pulse` 档的**单色齐备提示**（`COLOR_WAVE_*` 常量族，正本 `ux-spec.md §5` 该行）。三问三答拍板：交付 = 交接包、方案 = D 全做、**通道总长保持 800ms**。
+
+**三条可算根因**：R1 对比——罩层墨 = `endpoints.lit = mix(base,#FFF,0.38)` 且峰值 α 仅 0.14 ⇒ 实际提亮 ≈ `0.14×0.38 ≈ 5%` 向白；R2 浅色珠是常态而非边界——品牌色板去重 **1710 枚 hex 中 77 枚 L ≥ 0.80**（`#FFFFFF`/`#FDFFF2`/`#FEFEEE` …）⇒ 纯白墨方案不成立；R3 过快——闪窗 200ms 且包络为对称 `sin(πp)` ⇒ 高于半峰仅 ≈100ms，600ms 横穿进一步摊薄。
+
+**契约四件（数值真源 = `motion.ts` 既有派生链，零新造时长）**：① 时序重分配 `COLOR_WAVE_TRAVEL_MS` `×3/4`→`×1/2`（600→400）、`COLOR_WAVE_FLASH_MS` 派生式不改（→400）、`colorWaveColDelayMs(6)` 120→80；**硬不变式** `TRAVEL + FLASH === SWEEP === 800`。② 包络换形：新增纯函数 `scene-vfx::colorWavePulse(p) = sin(π√p)`（峰在 p=0.25、端点 0、窗口内极值点恰 1 ⇒ 满足 ≤3Hz 与「α 极值点 ≤1 不往复」判例；高于半峰 100ms→≈200ms）；⛔ `waveEnvelope` 本体逐字不变（G4 / `jump` 共用）。③ 宣告墨分流：`BeadInks` 增 `cueInks`，`relativeLuminance(hex) >= 0.45 ? endpoints.shadeMid : TRAY_DOT_INK`（阈值 `CUE_INK_LIGHT_THRESHOLD = 0.45`）⇒ **零新 hex、零新色相**；四处构造点（`beadInksFor`/`beadGrayInksFor`/`beadFadedInksFor`/`DEMO_BEAD_INKS`）同批烘焙，WeakMap 缓存 ⇒ 热路径零分配。④ 绘制接线：`pulse` 档 `cwFlash` 改 `tau` 直算（**不再借 `waveEnvelope` 写帧内粘槽** ⇒ 结构性消除原注「实测白跳 +3dp」那类串色缺口），罩层 α 0.14→**0.42**，环线宽 2→**3**（新常量 `COLOR_WAVE_RING_LINEWIDTH`），罩层/环/`lock` 常驻环三处墨改 `cueInkOf`；`COLOR_WAVE_RING_ALPHA` 0.9 / `COLOR_WAVE_LOCK_RING_ALPHA` 0.5 / `COLOR_WAVE_MS` 400 / `WAVE_MS` 800 **全不动**。
+
+**零波及论证**：通道 800 不变 ⇒ 光带期禁软预选窗零变（`smart-cadence.test.ts` 不改即绿）、`iron-finale.test.ts` 的 800/400 常量守卫不破（只**追加** `TRAVEL=400`/`FLASH=400` 两腿，⛔ 不得放宽）、`sfx_color_complete` 与 `COLOR_WAVE_MS` 400ms 同窗口径不破；`FeedbackFx._colorWaveTotalMs()` 与 `src/game/**` **零改动**。
+
+**文件白名单**：src 4 件（`motion.ts`/`palette.ts`/`scene-vfx.ts`/`play-page.ts`）+ 同批 Cocos 镜像 4 件（唯一差异 = import 去 `.js`，判例 K-110）+ `ux-spec.md §5` 该行与 `CHANGELOG-ux-spec.md` 一条（旧口径 `~~划线~~` 留档，K-053）+ 测试 3 件改 + 1 件新增 `color-cue-perceptibility.test.ts` + 台账两件 + 三件套自身。⛔ 禁碰 `src/game/**`、`design/audio/**`、`tests/__fixtures__/**`、`systems-index.md §3`、framework / breakout / beads-studio / dev-harness、`.scene/.prefab/.meta`，以及工作树既有的 ` M games/beads/package.json`（K-243 只报不碰）。
+
+**验收与门禁**：默认帧（`colorWaveProgress === 0`）金样 `wxg-t-298-ui-golden.json` 与封箱 `wxg-t-211-s3-seal.json` **零漂移**（两夹具 `grep -c colorWave` = 0）；参与格仍恰 1 rect + 1 ring（条数零变、数值参数变 ⇒ 按 K-051 差分复算）；异常帧走红 = 封箱**复评归因**（K-082 / K-114，⛔ 自更新基准）；全色板逐色 `ΔL* ≥ 12` + 环墨 3:1（K-083）；同帧邻色格 `ringAlphaAt` 恒 0（零串色）；`gridCols=1` 除零腿、`colorIdx` 越界腿、`reduceMotion` 不关停腿。
+
+**回退档（已预设，⛔ 执行端不得自造第三枚色）**：仍太快 → `SWEEP` 800→1200（属玩法时序变更，另单 + 守卫同改）；罩层糊 → 只降 `GLAZE_ALPHA` 0.42→0.32；浅珠「影」读作变暗 → 浅珠档退 `edge` + α 上限 0.30（与已退役 Focus Dim 无关：本腿只作用参与格、只在窗口内；用户 2026-12 方案 A 裁定针对抬起聚焦压暗）。
+
+**领号披露（K-046）**：本会话首轮 `git log` 得 HEAD `ad9ca6e4`，落盘过程中并发会话连续入库 `8189d909`（1206 盲审收口）与 `06c776f6`（1207–1210 对话框四包）⇒ 基线两次重锁，最终 Base = `06c776f6`（该笔只动 `ctx/*` + `production/*`，`games/beads/src/**` 零改动 ⇒ 本单行号锚点无漂移）。起初误判 1207 可用（`grep | head -5` 被台账超长头注行吞掉结果），改用 `grep -rl` 全目录扫描方核得 1207–1210 已占用 ⇒ 领 **1211**。
+
+**产出**：`production/specs/beads-color-cue-shine/{spec,tasks,checklist}.md`（spec 232 行 / tasks 117 行 / checklist 52 行）。教训引用：K-046 / K-051 / K-052 / K-053 / K-082 / K-083 / K-110 / K-114 / K-142 / K-144 / K-243。
+
+**沉淀候选（本轮 2 条，⛔ 未入账，待执行批 `kb:sync`）**：① `[流程对账]` 交接包落盘期间并发会话会连续推进 HEAD，基线必须在**写盘动作前最后一刻**重取 `git rev-parse HEAD`，⛔ 复用侦察阶段的首读值（本轮两次漂移）；② `[工具链台账]` `production/TASKS.md` 头注行极长，`grep -n | head` 会只回显该行而吞掉后续命中 ⇒ 领号核号须用 `grep -rl` 或 `cut -c1-140` 限宽，否则误判号空闲。

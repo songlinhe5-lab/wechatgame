@@ -1,0 +1,52 @@
+# Checklist: 拼豆单色齐备光带可感知性升级
+
+> 关联：`production/specs/beads-color-cue-shine/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1211`
+
+## 1. 契约与白名单
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（8 改 + 1 新增测试 + 文档 2 + 台账 2 + 三件套自身）；⛔ 未夹带工作树既有的 ` M games/beads/package.json`（K-243 只报不碰）
+- [ ] `games/beads/src/game/**` **零改动**：`feedback-fx.ts` / `state.ts` / `snapshot-shards.ts` 未被触碰，快照字段与 `_colorWaveTotalMs()` 乘数对原样
+- [ ] 导出与常量签名与 `spec.md §3` 逐项一致：`COLOR_WAVE_TRAVEL_MS = SWEEP/2`、`COLOR_WAVE_FLASH_MS` **仍为 `SWEEP − TRAVEL` 派生式**、`COLOR_WAVE_RING_LINEWIDTH = 3`、`CUE_INK_LIGHT_THRESHOLD = 0.45`、`FALLBACK_CUE_INK = TRAY_DOT_INK`、`BeadInks.cueInks`、`cueInkOf()`、`colorWavePulse()`
+- [ ] **硬不变式实测成立**：`COLOR_WAVE_SWEEP_MS === 800` 且 `TRAVEL + FLASH === SWEEP`（无截尾、无空转）
+- [ ] 未新增任何裸 hex / 新色相：宣告墨只取既有两枚 token（`TRAY_DOT_INK` 与 `endpoints.shadeMid`）
+- [ ] `spec.md §5` Out of Scope 零越界：`jump`/`off` 档数值、`lock` 档 α 与线宽、音频件、`systems-index.md §3`、Focus Dim、`IRON_*` / `SWEEP_*` / G4 波浪本体均未改
+- [ ] 旧口径按 K-053 以 `~~划线~~` 留档于 `ux-spec.md §5` 该行与 `CHANGELOG-ux-spec.md`，⛔ 未删除、未改任何 `##` / `###` 标题行
+
+## 2. 工程红线（L1–L5 与微信小游戏性能）
+- [ ] L1：未手工编辑 / 新建 `.scene` / `.prefab` / `.meta`（本单不新增需编辑器签发产物）
+- [ ] L2/L3：`packages/framework/src/core/**` 零改动；`games/beads/src` 无新增 `import 'cc'`
+- [ ] L4：无 `Math.random()`（`colorWavePulse` 为纯数学、无随机）
+- [ ] L5：游戏状态零进视图层——`cwFlash` 由快照 `colorWaveProgress` × `COLOR_WAVE_SWEEP_MS` **直算**，`buildRenderModel()` 保持只读，`pulse` 档不再写 `wave` 帧内粘槽
+- [ ] 热路径零分配：`cueInks` 在烘焙期经 WeakMap 派生，逐帧只按下标查表；`update` / `step` / 绘制循环内无 `new` / `map` / `filter` 新增集合
+- [ ] 数据驱动：时序与 α/线宽全部落 `config/tuning/motion.ts`，色值全部落 `view/palette.ts`；`play-page.ts` 内无魔法数字
+
+## 3. 测试覆盖与自动化门禁
+- [ ] `tests/color-cue-perceptibility.test.ts` 六组用例齐全且真实断言（不 `expect(true)`）：
+  - [ ] ① 时序不变式（`SWEEP=800` / `TRAVEL+FLASH=SWEEP`）
+  - [ ] ② `colorWaveColDelayMs` 在 `cols = 1 / 2 / 6 / 14 / 31` 的派生值（含 `cols<2 ⇒ 0` 除零腿）
+  - [ ] ③ `colorWavePulse` 端点 0 + `p=0.25` 取峰 + `(0,1)` 内**极值点恰 1** + 高于 0.5 时长占比 ≥ 0.45
+  - [ ] ④ **全色板感知门（K-083）**：去重全 hex 逐色 `ΔL* ≥ 12` 且环墨对珠色对比度 ≥ 3:1；最亮 `#FFFFFF` 与最暗色各自命中正确墨档
+  - [ ] ⑤ 四条构造点腿各配一例 + 越界落 `FALLBACK_CUE_INK`（K-144 两条独立机制各配一例）
+  - [ ] ⑥ 渲染腿：峰值帧 α/线宽读数、**同帧邻色格零亮**（零串色）、`colorWaveProgress` 归零后零 cw 图元
+- [ ] 既有断言**零削弱**：`iron-finale.test.ts` 的 `WAVE_MS=800` / `COLOR_WAVE_MS=400` / `COLOR_WAVE_SWEEP_MS=800` 三腿原样保留，只**追加** `TRAVEL=400` / `FLASH=400`；`scene-vfx.test.ts` 的 `firstLit3 > firstLit0`、`lastLit×20 > COLOR_WAVE_MS`、`sawWash`、`ringAlphaAt` 归零与 lock `== COLOR_WAVE_LOCK_RING_ALPHA` 全部仍绿
+- [ ] `pnpm --filter @wxgame/beads run typecheck` 通过（`BeadInks` 增字段后四处构造点若漏一处必报错，不得用 `as any` / 可选字段绕过）
+- [ ] 定向 vitest 全绿：`color-cue-perceptibility` / `iron-finale` / `scene-vfx` / `ui-render-model` / `play-page` / `smart-cadence` / `idle-hint` / `audio-dispatch` / `flow-audit-regressions` / `flight-fx`
+- [ ] `pnpm run check:frozen-values` 通过（本单数值不在 GDD §3，须确认未被误登记）
+- [ ] `pnpm run check:arch`、`check:es5spread`、`check:links`、`check:tasks`、`ctx:check` 通过
+- [ ] `pnpm run cocos:check` 通过（镜像腿语法与 import 形态）
+- [ ] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因并写明，不当作 `PASS`）
+
+## 4. 视觉 / 金样本 / 框架镜像
+- [ ] **src ↔ mirror 逐字一致（K-110）**：`{motion,palette,scene-vfx,play-page}.ts` 四件双端 diff 唯一差异 = `import` 路径无 `.js` 后缀；逐件贴 diff 结论
+- [ ] `wxg-t-298-ui-golden.json` 与 `wxg-t-211-s3-seal.json` **默认帧零漂移**（两夹具 `grep -c colorWave` = 0 ⇒ `cwFlash > 0` 门保证常态零图元）
+- [ ] ⛔ 未手改 `games/beads/tests/__fixtures__/**`：若任一基线红 ⇒ 先判定是否默认帧多画图元（实现越界，回 Task 5 修）；确属合法视觉变更则停下走封箱**复评归因**（K-082），需重抓须先在同笔登记 `docs/architecture/ui-architecture-beads.md §12` 再用官方脚本（K-114 / `check:golden-reg`），⛔ 不得自更新基准
+- [ ] 图元条数复核：参与格仍恰 **1 rect + 1 ring**（与旧口径逐格同条数）；命令预算零变，但数值参数已变 ⇒ 按 K-051 差分复算并回报每格命令数变化
+- [ ] harness 目检留证：`?cue=pulse`（默认）与 `?cue=jump` / `?cue=lock` / `?cue=off` 四档各自截图或文字结论；浅珠盘（L ≥ 0.80 色）与深珠盘各一次
+- [ ] `packages/framework/src/**` 零改动 ⇒ 无需 `framework:sync`
+
+## 5. 收尾闭环（盲审 PASS 后执行）
+- [ ] `production/TASKS.md` 主表 `WXG-T-1211` 行 + `production/TASKS-DETAIL.md` 同名裸标题小节 已回填实际进度与实测摘要（定向用例数、`verify` 项数、金样/封箱结论）
+- [ ] 头注「下一可用号」已随领号推进（1211 用后 → 1212），且 `check:tasks` F 项绿
+- [ ] `pnpm run kb:sync -- --task=WXG-T-1211` 已执行，**沉淀统计（新增/修改/激活/归档）已摘入会话结论与台账**
+- [ ] 每改完即 `commit` + `push` + 回传提交总结；禁 `--no-verify` / 强推
+- [ ] 推送取证以 `git ls-remote origin develop` + `git reflog show origin/develop` 为准（⛔ 靠 `git status` 推定，判例 K-142）
+- [ ] 真机/扫码复验如需，另批挂 `[R]` 登记，⛔ 不夹带在本单
