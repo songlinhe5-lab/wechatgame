@@ -73,6 +73,17 @@ node my-skills/wxgame-audio-gen/scripts/slice-inst.mjs \
 ```
 切片输出 22050 Hz mono WAV（`<音名>.wav`），`gen-sfx` 加载时自动重采样到 44100。
 
+### 3.2 E1 云端对照（ElevenLabs MCP，2026-12-07 实测）
+
+- **生成**：`mcp elevenlabs text_to_sound_effects`（`mp3_44100_128`，0.5–2s/条）×22，提示词正本 = `gen-sfx-cloud.mjs PROMPTS`；免费档（4013/10000 字符，SFX 不占该计数）。首条 `denied` 生成近静音（peak 0.0003）⇒ 换提示词重生成后 peak 0.09。
+- **打包**：`node gen-sfx.mjs --raw-dir temp/sfx-cloud --clips-dir temp/sfx-clips-eleven --no-assets`（22/22 走 raw 轨；试听页 E1 档）。
+- **客观对比**（`compare-schemes.mjs`，Goertzel 100–8000Hz）：
+  - 旋律类（clear/color_complete/combo_*/timeup/tray_full）：E1 质心 588–1010Hz、>4k 0.9–4.2% —— 与 DSP+（质心 596–642Hz、>4k 0.3–0.4%）同量级，听感待 A/B；
+  - **超刺耳门**：star（>4k 61%、质心 4326Hz）、iron_steam（66%/4844Hz）、dissolve（49%/4162Hz）、revive_ok（29%）、panel_out（36%）、place（20%）——**raw 轨不过 3800Hz 柔低通**（实录不改良原则），若采用 E1 需给 raw 轨加可选低通开关；
+  - denied：E1 质心 1241Hz vs DSP+ 182Hz（极轻空气感），语义差异大；
+  - urgent_beat：E1 全长 1000ms（cap 上限）vs DSP+ 248ms，250–2kHz 仅 6%（低频心跳）。
+- **结论候选**：旋律类 E1 有竞争力（真采样质感 + 音高由提示词约束，G 大调符合度待听检）；高频扫频/叮类（star/steam/dissolve/panel）E1 明显超门，不建议直接采用。
+
 ## 4. U2-a 确定性微扰表（游戏侧接入正本）
 
 ```text

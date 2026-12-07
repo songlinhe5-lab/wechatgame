@@ -17,8 +17,9 @@
 - [x] [WXG-T-1195b] 采样素材入库：University of Iowa MIS 马林巴（G4/B4/D5/E5/G5/A5/B5）→ `inst/marimba/`，`inst/celesta/` 复用同批（钟琴录音电平过低 0.008 RMS 且分音不谐和，已弃用）；D6 由 B5 移位
 - [x] [WXG-T-1195b] `slice-inst.mjs` 色阶包切片工具：新颖度起音检测 + Goertzel 判音（conf ≥1.4），自相关被次谐波带偏的问题已修（G4→G4/6、E5→B5）
 - [x] [WXG-T-1195b] 采样乐器实装验证：10/10 条旋律类走 inst 轨；>4kHz ≤1.0%、250–2kHz ≥91.5%、峰值 0.84 无削波；`audio-asmr-assets.test.ts` 17/17 绿
+- [x] [WXG-T-1195c] E1 云端对照：ElevenLabs MCP 生成 22/22 条音效（免费额度；denied 首次近静音已换提示词重生成），打包 `temp/sfx-clips-eleven`，试听页 E1 档点亮；客观对比结论入 spec §3.2（旋律类与 DSP+ 同量级；star/steam/dissolve/panel 超 >4kHz 刺耳门）
 - [x] base 配方与现役资产零漂移：`audio-asmr-assets.test.ts` 17/17 绿（含 S8 声学门槛）
 
 ## 3. 待用户
-- [ ] 试听页 DSP+ 档听检（旋律类已换 Iowa 马林巴真采样；不合适可换样本或调 `INST_LAYERS` 包络）
+- [ ] 试听页听检拍板：V0 / DSP+（Iowa 马林巴真采样） / U1 实录 / E1 云端生成 四档 A/B（E1 旋律类有竞争力，高频类超门）
 - [ ] 拍板后另立执行批接入游戏侧（spec §8）
