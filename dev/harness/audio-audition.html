@@ -34,14 +34,15 @@
 <body>
 <h1>beads 音频对比试听 <span class="hint">WXG-T-1194 沉静克制 + WXG-T-1195 升级实验室（三总线 0.30/0.42/0.28 · 70ms 地板 + 3 拍上限 · BD-51 Ducking）</span></h1>
 
-<h2>方案切换（WXG-T-1195 · 5 档，正本 production/specs/beads-audio-upgrade-lab/spec.md）</h2>
+<h2>方案切换（WXG-T-1195 · 5 档 + E1 云端对照，正本 production/specs/beads-audio-upgrade-lab/spec.md）</h2>
 <div class="row" id="schemes">
   <button data-scheme="v0" class="on">V0 现版基线</button>
   <button data-scheme="dsp">DSP+ 改良</button>
   <button data-scheme="u1">U1 实录</button>
   <button data-scheme="u2a">U2-a 微扰</button>
   <button data-scheme="u3">U3 强减法</button>
-  <span class="hint">V0/DSP+/U1 = 音色档互斥单选；U2-a/U3 = 行为档模拟（连点 place/select 听轮转变化；游戏侧接入待拍板）</span>
+  <button data-scheme="e1">E1 云端生成</button>
+  <span class="hint">V0/DSP+/U1 = 音色档互斥单选；U2-a/U3 = 行为档模拟（连点 place/select 听轮转变化；游戏侧接入待拍板）；E1 = ElevenLabs Sound Effects 生成对照（缺产物时该档加载报错）</span>
 </div>
 
 <h2>BGM 与三总线</h2>
@@ -91,13 +92,14 @@ const ROOTS = ['../', '', '/'];
 const BGM_BASES = ROOTS.map((r) => r + 'games/beads/audio/');
 let rootPrefix = null;
 let bgmBase = null;
-// [WXG-T-1195] 5 方案：dir = 试听产物目录（temp/ 下）；overlay = 行为档模拟。
+// [WXG-T-1195] 5 方案 + E1 云端对照：dir = 试听产物目录（temp/ 下）；overlay = 行为档模拟。
 const SCHEMES = {
   v0: { label: 'V0 现版基线', dir: 'sfx-clips' },
   dsp: { label: 'DSP+ 改良', dir: 'sfx-clips-dspplus' },
   u1: { label: 'U1 实录', dir: 'sfx-clips-u1' },
   u2a: { label: 'U2-a 微扰', dir: 'sfx-clips', overlay: 'u2a' },
   u3: { label: 'U3 强减法', dir: 'sfx-clips', overlay: 'u3' },
+  e1: { label: 'E1 云端生成', dir: 'sfx-clips-eleven' },
 };
 let scheme = 'v0';
 // U2-a 确定性轮转表（正本 spec.md §4；⛔ Math.random，按连播计数取模）

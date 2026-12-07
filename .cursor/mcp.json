@@ -20,6 +20,15 @@
         "mcp",
         "serve"
       ]
+    },
+    "elevenlabs": {
+      "type": "stdio",
+      "command": "/bin/bash",
+      "args": [
+        "tools/scripts/mcp-with-env.sh",
+        "/Users/stephenhe/.local/bin/uvx",
+        "elevenlabs-mcp"
+      ]
     }
   }
 }
