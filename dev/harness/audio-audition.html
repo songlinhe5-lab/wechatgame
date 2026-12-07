@@ -50,8 +50,8 @@
 <div class="row">
   <button class="bgm-btn" data-track="porch">▶ porch 现役</button>
   <button class="bgm-btn" data-track="menu">▶ 曲1 菜单主题曲</button>
-  <button class="bgm-btn" data-track="game">▶ 曲2 对局主 loop</button>
-  <button class="bgm-btn" data-track="rotate">▶ 曲3 对局轮播</button>
+  <button class="bgm-btn" data-track="easy">▶ 曲2 简单/中等关</button>
+  <button class="bgm-btn" data-track="hard">▶ 曲3 难/超难关</button>
   <label>Music <input id="g-music" type="range" min="0" max="1" step="0.01" value="0.30"></label>
   <label>SFX <input id="g-sfx" type="range" min="0" max="1" step="0.01" value="0.42"></label>
   <label>UI <input id="g-ui" type="range" min="0" max="1" step="0.01" value="0.28"></label>
@@ -258,40 +258,42 @@ function stopBgm() {
 }
 
 for (const btn of document.querySelectorAll('.bgm-btn')) {
-  btn.addEventListener('click', async (e) => {
-    ensureCtx();
+  btn.addEventListener('click', (e) => {
     const key = e.target.dataset.track;
-    if (bgmTrack === key) { // 再点同键 = 停止
+    Promise.resolve(ensureCtx()).then(async () => { // 包 catch：加载/解码失败要写进日志区，不静默吞
+      const t = BGM_TRACKS[key];
+      if (!t) throw new Error(`BGM 轨道 key 不存在：${key}（可选 ${Object.keys(BGM_TRACKS).join(' / ')}）`);
+      if (bgmTrack === key) { // 再点同键 = 停止
+        stopBgm();
+        e.target.textContent = '▶ ' + t.label;
+        e.target.classList.remove('on');
+        bgmTrack = null;
+        log(`[${now()}] ⏹ BGM 停止（Ducking 复位 1.0×）`);
+        return;
+      }
+      // 切轨：停旧
       stopBgm();
-      e.target.textContent = '▶ ' + BGM_TRACKS[key].label;
-      e.target.classList.remove('on');
-      bgmTrack = null;
-      log(`[${now()}] ⏹ BGM 停止（Ducking 复位 1.0×）`);
-      return;
-    }
-    // 切轨：停旧
-    stopBgm();
-    for (const b of document.querySelectorAll('.bgm-btn')) {
-      b.textContent = '▶ ' + BGM_TRACKS[b.dataset.track].label;
-      b.classList.remove('on');
-    }
-    const t = BGM_TRACKS[key];
-    if (!bgmBuffers.has(key)) {
-      const base = await resolveBase(ROOTS.map((r) => r + t.base), t.file);
-      if (!base) throw new Error(`BGM 加载失败 —— 找不到 ${t.base}${t.file}（以仓库根为静态服根打开；候选须先跑 gen-music.mjs --all-bgms）`);
-      const res = await fetch(base + t.file);
-      if (!res.ok) throw new Error(`BGM 加载失败（${base}${t.file} → ${res.status}）`);
-      bgmBuffers.set(key, await ctx.decodeAudioData(await res.arrayBuffer()));
-    }
-    bgmSource = ctx.createBufferSource();
-    bgmSource.buffer = bgmBuffers.get(key);
-    bgmSource.loop = true;
-    bgmSource.connect(busGain.music);
-    bgmSource.start();
-    bgmTrack = key;
-    e.target.textContent = '⏹ 停止（' + t.label + '）';
-    e.target.classList.add('on');
-    log(`[${now()}] 🎵 BGM 循环播放：${t.label}（每首连听 ≥2 圈验循环点，audio-spec §3.2）`);
+      for (const b of document.querySelectorAll('.bgm-btn')) {
+        b.textContent = '▶ ' + BGM_TRACKS[b.dataset.track].label;
+        b.classList.remove('on');
+      }
+      if (!bgmBuffers.has(key)) {
+        const base = await resolveBase(ROOTS.map((r) => r + t.base), t.file);
+        if (!base) throw new Error(`BGM 加载失败 —— 找不到 ${t.base}${t.file}（以仓库根为静态服根打开；候选须先跑 gen-music.mjs --all-bgms）`);
+        const res = await fetch(base + t.file);
+        if (!res.ok) throw new Error(`BGM 加载失败（${base}${t.file} → ${res.status}）`);
+        bgmBuffers.set(key, await ctx.decodeAudioData(await res.arrayBuffer()));
+      }
+      bgmSource = ctx.createBufferSource();
+      bgmSource.buffer = bgmBuffers.get(key);
+      bgmSource.loop = true;
+      bgmSource.connect(busGain.music);
+      bgmSource.start();
+      bgmTrack = key;
+      e.target.textContent = '⏹ 停止（' + t.label + '）';
+      e.target.classList.add('on');
+      log(`[${now()}] 🎵 BGM 循环播放：${t.label}（每首连听 ≥2 圈验循环点，audio-spec §3.2）`);
+    }).catch((err) => log(`[${now()}] ⛔ ${err.message}`));
   });
 }
 
