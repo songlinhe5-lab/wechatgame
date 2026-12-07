@@ -119,12 +119,12 @@ async function ensureRoot() {
   if (!clipBase) {
     throw new Error('找不到 temp/sfx-clips/*.mp3 —— 请以仓库根为静态服根打开（npx serve . → /dev/harness/audio-audition.html），或先跑 gen-sfx.mjs 生成试听产物');
   }
-  rootPrefix = clipBase.slice(0, clipBase.indexOf('temp/sfx-clips/') + 1); // 含尾 '/'
+  rootPrefix = clipBase.slice(0, clipBase.indexOf('temp/') + 'temp/'.length); // 截到 'temp/' 含尾斜杠（'/temp/'、'../temp/'、'temp/'）
   bgmBase = await resolveBase(BGM_BASES, 'bgm_porch.mp3');
   log(`[${now()}] 📁 资源根=${rootPrefix || '(站点根)'} bgm=${bgmBase ?? '未找到（BGM 不可用）'}`);
 }
 function schemeBase(s) {
-  return rootPrefix + 'temp/' + (SCHEMES[s || scheme] || SCHEMES.v0).dir + '/';
+  return rootPrefix + (SCHEMES[s || scheme] || SCHEMES.v0).dir + '/';
 }
 
 const logEl = document.getElementById('log');
