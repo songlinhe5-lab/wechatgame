@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "320ba90db6bf322178c59d803a3d0788dacf9c0317f99d15ca0d9ebf18d7281c",
+      "sha256": "5c06358d83e10ad5a266b7d48d6cda6bab9a3cd5af704d765223f4e8023b5b19",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`memory/MEMORY.md` — 85 行 / 5505 tok / 实测读 16 次",
+          "anchor": "§`memory/MEMORY.md` — 85 行 / 5845 tok / 实测读 16 次",
           "level": 2,
           "startLine": 24,
           "endLine": 27,
@@ -57679,9 +57679,9 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "tokens": 5505,
+      "tokens": 5845,
       "lines": 85,
-      "sha256": "fb674584985b66c2a6b7af3d24ec83a366f28fd38a4a5f231a1174d728b2c9cd",
+      "sha256": "84ef72ca86a491f0d3e566d575f23e2fe0d2cc15d757e17624d7505936fc5129",
       "tier": "hot",
       "sections": [
         {
@@ -57689,7 +57689,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 86,
-          "tokens": 5495,
+          "tokens": 5835,
           "summary": "正本路径：仓库根 memory/MEMORY.md。",
           "keywords": [
             "wechatgame",
@@ -57809,7 +57809,7 @@
           "level": 2,
           "startLine": 71,
           "endLine": 86,
-          "tokens": 1711,
+          "tokens": 2051,
           "summary": "需要安装 @resvg/resvg-js 到 WorkBuddy 托管 Node workspace：cd ~/.wor",
           "keywords": [
             "resvg",
@@ -103355,9 +103355,9 @@
     },
     {
       "path": "production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md",
-      "tokens": 5729,
+      "tokens": 5967,
       "lines": 185,
-      "sha256": "379cb7f5566804a6f11050081742679d65071dc2909786d1bde8139b8ae1cc7c",
+      "sha256": "60511d8e7f8455e6bb8ad13e1608698d9023761635bd4ea486c97daf05412bdc",
       "tier": "normal",
       "sections": [
         {
@@ -103365,7 +103365,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 186,
-          "tokens": 5704,
+          "tokens": 5943,
           "summary": "日期：2026-10-26",
           "keywords": [
             "TODO",

@@ -16,14 +16,14 @@
 | TODO-5 内存告警 | ✅ 已落地 | WXG-T-409 `fd7f9ec6`；`onMemoryWarning` → LRU 收缩 |
 | TODO-6 HTTP | ✅ 已落地 | WXG-T-411 `d3520761`；`wx.request` |
 | TODO-7 帧率档 | ✅ 已落地 | WXG-T-414 `3bae99b1`；`setPreferredFramesPerSecond` + `getPerformance` |
-| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4 ✅ / S-5a ✅ / S-5b ✅ 代码（2026-12-01：`e3a80dcf`/`59c81513`） | ADR-0035；余 = 真机纹理/授权联调（EP-10）；一期只上总榜 |
+| TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4 ✅ / S-5a ✅ / S-5b ✅ 代码（2026-12-01：`e3a80dcf`/`59c81513`） | ADR-0035；余 = 真机纹理/授权联调（EP-10）；一期只上总榜。**2026-12-07 阻塞诊断**：环境腿已通（CLI preview 不需密钥、产物含 `opendata/` + `openDataContext`、真 AppID `wxc4fad445b6d9c916`）；剩 = ① 后台核实该号已加「Cocos 引擎」插件 + 开通好友互动数据（测试号无关系链，MEMORY §已知限制）② 待并发批 WXG-T-1194 入库后取干净基线出二维码执行 R1–R4（清单 `production/qa/beads/evidence/wxg-t-1143-opendata-s5.md`） |
 | TODO-9 `beads-game.ts` 瘦身 | ✅ 已判定收尾 | T-1142 快照投影下沉 `snapshot-projection.ts`；判定不再续拆（现 3783 行） |
 | TODO-10 `tuning.ts` 拆分 | ✅ 已完成 | `config/tuning/` 分域文件 + `tuning.ts` 仅 30 行 barrel |
 | TODO-11 菜单投影下沉 | ✅ 已完成 | 2026-12-07 WXG-T-1193：`MenuProjection` 三组缓存（墙表/门票/走马灯）+ 归约全下沉，shell 2731→2444 行，行为零变化（verify 26/26） |
 | TODO-12 `spawner.ts` 清理 | 🟡 仅摘 barrel | ✅ D3 已拍板（2026-12-07）= **维持仅摘 barrel**，整删等 E5 批次统一清关卡 JSON；类 `systems/spawner.ts` + `tests/tray-spawner.test.ts` 保留 |
 | TODO-13 事件总线类型扩展 | ✅ 已完成 | `beads-shell.ts` 两处 `as unknown as { emit }` 强转已移除 |
 | TODO-14 视图大文件拆分 | ✅ meta-view 已拆 | 1604→278 行（拆出 `meta-menu/meta-levels-page/meta-settings-page/meta-level-detail-page/signin-content`）；`play-page.ts`(1639)/`bead-render.ts`(1376) 可续拆，非阻塞 |
-| TODO-15 真机帧率 | ⬜ 未做 | 待真机（EP-10） |
+| TODO-15 真机帧率 | 🔄 待执行环 | 2026-12-07 阻塞诊断：测量单 v1.2 / 在手低端机 ≥2 / CLI 预览腿（不需密钥）均就位，1124 已有静置覆层读数先例；卡 = 干净基线（沙箱 EACCES 构建坑已订正入 MEMORY，待 WXG-T-1194 入库后非沙箱重建 release 档）+ 后台核实 AppID 插件资格 ⇒ 出码扫码按 D1/D2/D7 规程填数（含 TODO-16 复评） |
 | TODO-16 菜单静止帧短路 | ⏸️ 量化后挂起 | 2026-12-07 WXG-T-1192：菜单静止 sig 变化 0/900、build+hash ≈1.0ms/帧，不值立项；随 TODO-15 真机复评 |
 
 ---
