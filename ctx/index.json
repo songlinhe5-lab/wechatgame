@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "d5696d633e4cedffbfdcd2089a2b4dfc7f41d384d4f7f948e6054242a36407f5",
+      "sha256": "35a2e9255c3a4285347283c9f86468363ac0603eee54e14d8132bf0e447f8119",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 532884 15718 normal",
+          "summary": "1 production/TASKS-DETAIL.md 534132 15750 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "9fbf5f4b393bcb01a4f6a9a7a4c71e9e96a6fe197940fdf2d393aef65a533b66",
+      "sha256": "eb91a69bec90224dfe00be4e2d7940ac1dd8e42dc31510fb7176d9c264b0b6ec",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 503 行 / 157310 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 505 行 / 157997 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+504 · §待排（backlog，无号，立项时领取…=474+31",
+          "summary": "§WXG 任务台账（SSOT）=1+506 · §待排（backlog，无号，立项时领取…=476+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15718 行 / 532884 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15750 行 / 534132 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15719 · §WXG-T-1192=15509+10 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15751 · §WXG-T-1194=15531+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 532884,
-      "lines": 15718,
-      "sha256": "59708e55ba0d8c7e3d5640af994a00a9c2e2fd4dfaa64a3d3899dae97ce965d7",
+      "tokens": 534132,
+      "lines": 15750,
+      "sha256": "d2ac259bfdb8e170ffd9b97c8d8922b8d30985b999c7d12f98d6b48d37f74c38",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15719,
-          "tokens": 532867,
+          "endLine": 15751,
+          "tokens": 534116,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101393,22 +101393,44 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1205",
+          "level": 2,
+          "startLine": 15720,
+          "endLine": 15736,
+          "tokens": 679,
+          "summary": "标题：拼豆心流提示核心（续选连招 + 停顿/残局兜底 + 托盘再点定位）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1206",
+          "level": 2,
+          "startLine": 15737,
+          "endLine": 15751,
+          "tokens": 562,
+          "summary": "标题：拼豆心流视觉微态与免费寻珠钮（托盘微标 + 挡路透视 + 收拢脉冲 + 寻珠钮）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 157310,
-      "lines": 503,
-      "sha256": "5761f33e2995ac98c58811cf5b725ebd4cdbf5136dc82179de0eebae06f35b83",
+      "tokens": 157997,
+      "lines": 505,
+      "sha256": "5be45159e90ee41df60775247b5b9af85ced6e27fbb8aa6294aebcb46f067d4d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 504,
-          "tokens": 157302,
+          "endLine": 506,
+          "tokens": 157988,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101421,8 +101443,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 474,
-          "endLine": 504,
+          "startLine": 476,
+          "endLine": 506,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -127351,6 +127373,1065 @@
           "level": 2,
           "startLine": 83,
           "endLine": 86,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-hint-core/checklist.md",
+      "tokens": 668,
+      "lines": 31,
+      "sha256": "8926733cac423f9283aadb9ab69176d2ba67236f16d8ecf007d242086cbda981",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 拼豆心流提示核心（WXG-T-1205）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 652,
+          "summary": "关联：production/specs/beads-flow-hint-core/spec.md ｜ tasks.md ",
+          "keywords": [
+            "Checklist",
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 143,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰工作树存量 themes.meta",
+          "keywords": [
+            "§4",
+            "spec",
+            "themes",
+            "meta",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 132,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 148,
+          "summary": "[ ] flow-hint-core.test.ts 覆盖 spec.md §6 Scenario 1–7（含边界/空盘",
+          "keywords": [
+            "§6",
+            "flow",
+            "hint",
+            "core",
+            "test",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 49,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-hint-core/spec.md",
+      "tokens": 5836,
+      "lines": 239,
+      "sha256": "96179c9aecd263b0f63b728a6695a2c59fb8732d9ad60adc6d527ff26471015e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§拼豆心流提示核心（智能续选连招 + 停顿/残局兜底 + 托盘再点定位）Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 240,
+          "tokens": 5805,
+          "summary": "Feature: beads-flow-hint-core",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "flow",
+            "hint",
+            "core"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 24,
+          "tokens": 355,
+          "summary": "现阶段玩家在局内主要仅感知到「选中后同色空槽画环」与「清锚后自动选底槽」两种基础逻辑，存在三处高频心流断层：",
+          "keywords": [
+            "Why"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 39,
+          "tokens": 562,
+          "summary": "games/beads/src/config/tuning/motion.ts：新增 5 个表现层提示/决策常量（不入 ",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 172,
+          "tokens": 2803,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 新增常量（`games/beads/src/config/tuning/motion.ts`，⛔ 不入 `systems-index.md §3`）",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 51,
+          "tokens": 216,
+          "summary": "SMART_URGENT_FREE_SLOTS 2 托盘剩余空槽 ≤ 本值时，多色续选优先可腾空槽数最多者",
+          "keywords": [
+            "systems-index.md §3",
+            "§3",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/src/systems/smart-select.ts`",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 71,
+          "tokens": 533,
+          "summary": "保持既有导出签名不变：decideSmartAutoSelectAfterPlace(grid, tray, lastR",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "smart",
+            "select"
+          ]
+        },
+        {
+          "anchor": "§3.3 `games/beads/src/systems/idle-hint.ts`",
+          "level": 3,
+          "startLine": 72,
+          "endLine": 113,
+          "tokens": 600,
+          "summary": "新增导出类型与两个零分配纯函数（色号只接受 1..30，禁止在函数体 new 数组/Set/Map）：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "idle",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§3.4 相机聚焦与屏外挡路箭头（`board-camera-controller.ts`）",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 123,
+          "tokens": 299,
+          "summary": "新增公开方法：focusCell(row: number, col: number): boolean",
+          "keywords": [
+            "board-camera-controller.ts",
+            "board",
+            "camera",
+            "controller",
+            "focusCell",
+            "row"
+          ]
+        },
+        {
+          "anchor": "§3.5 托盘再点定位路由（`board-tap-router.ts` & `beads-game.ts`）",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 139,
+          "tokens": 304,
+          "summary": "BoardTapRouterHost 新增：locateSelectedTrayTarget(): void;",
+          "keywords": [
+            "board-tap-router.ts",
+            "beads-game.ts",
+            "board",
+            "tap",
+            "router",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.6 选中态防卡壳 & 残局加速时钟（`beads-game.ts`）",
+          "level": 3,
+          "startLine": 140,
+          "endLine": 160,
+          "tokens": 538,
+          "summary": "在 BeadsGame 新增零分配标量字段：",
+          "keywords": [
+            "beads-game.ts",
+            "beads",
+            "game",
+            "BeadsGame",
+            "选中态防卡壳",
+            "残局加速时钟"
+          ]
+        },
+        {
+          "anchor": "§3.7 `FeedbackFx` 与快照 FX 分片（`feedback-fx.ts`、`state.ts`、`snapshot-shards.ts`）",
+          "level": 3,
+          "startLine": 161,
+          "endLine": 172,
+          "tokens": 170,
+          "summary": "BeadsSnapshot 与 FX_SHARD_FIELDS 新增 4 字段（初值 -1 / -1 / 0 / 0）：",
+          "keywords": [
+            "FeedbackFx",
+            "feedback-fx.ts",
+            "state.ts",
+            "snapshot-shards.ts",
+            "feedback",
+            "state"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 173,
+          "endLine": 202,
+          "tokens": 493,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 175,
+          "endLine": 177,
+          "tokens": 12,
+          "summary": "games/beads/tests/flow-hint-core.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "flow",
+            "hint",
+            "core"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 178,
+          "endLine": 194,
+          "tokens": 271,
+          "summary": "games/beads/src/config/tuning/motion.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "motion"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 195,
+          "endLine": 202,
+          "tokens": 193,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1，含工作树存量 D games/beads/coc",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "coc"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 203,
+          "endLine": 210,
+          "tokens": 133,
+          "summary": "❌ 在 play-page.ts 绘制定位收拢脉冲、托盘常态微标、盘面挡路豆环与左侧「寻珠指路」按钮（全部属包 2 WX",
+          "keywords": [
+            "Out",
+            "Scope",
+            "play",
+            "page",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 211,
+          "endLine": 240,
+          "tokens": 973,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 智能续选优先腾槽与盘内瀑布直填连招",
+          "level": 3,
+          "startLine": 213,
+          "endLine": 216,
+          "tokens": 162,
+          "summary": "WHEN ① 托盘含 A（3 颗，盘面 1 空洞）与 B（2 颗，盘面 2 空洞，均可清空整组）；② 托盘为空或托盘所有",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "智能续选优先",
+            "腾槽与盘内瀑",
+            "布直填连招"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 濒满槽腾位择优",
+          "level": 3,
+          "startLine": 217,
+          "endLine": 220,
+          "tokens": 74,
+          "summary": "WHEN 托盘剩余空槽 ≤ 2（SMART_URGENT_FREE_SLOTS），存在 D（1 颗，1 洞）与 E（4 ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "SMART_URGENT_FREE_SLOTS",
+            "濒满槽腾位择"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 托盘已选中槽二次点击雷达定位（低层命令保持幂等）",
+          "level": 3,
+          "startLine": 221,
+          "endLine": 224,
+          "tokens": 165,
+          "summary": "WHEN 玩家经触摸路由再次点击已选中的托盘槽（分别测「盘面有同色空格」与「盘面 0 空格有挡路豆」两种状态，且包含放大",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "托盘已选中槽",
+            "二次点击雷达",
+            "定位",
+            "低层命令保持"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 选中态 4.5s 防卡壳兜底（不反复骚扰）",
+          "level": 3,
+          "startLine": 225,
+          "endLine": 228,
+          "tokens": 116,
+          "summary": "WHEN 玩家（或智能续选）持有任意托盘/盘面选中色，连续 4500ms 未落子/取回（无飞行/光带/首关引导）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "选中态",
+            "防卡壳兜底",
+            "不反复骚扰"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 残局 ≤ 6 颗错位珠加速（非罚时档）",
+          "level": 3,
+          "startLine": 229,
+          "endLine": 232,
+          "tokens": 101,
+          "summary": "WHEN 全盘无选中且剩余 ≤ 6 颗错位珠，经过 3500ms（远小于 10000ms）；对照点空后进入罚时档",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "残局",
+            "颗错位珠加速",
+            "非罚时档"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 放大态选中色 0 空格时屏外箭头指向挡路豆",
+          "level": 3,
+          "startLine": 233,
+          "endLine": 236,
+          "tokens": 95,
+          "summary": "WHEN 放大态（zoom > fitZoom + PANORAMA_SHOW_DELTA）下选中某色，该色在盘面 0 ",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "zoom",
+            "fitZoom",
+            "PANORAMA_SHOW_DELTA",
+            "放大态选中色"
+          ]
+        },
+        {
+          "anchor": "§Scenario 7: 边界 / 空状态 / 越界色号与快照分片守卫",
+          "level": 3,
+          "startLine": 237,
+          "endLine": 240,
+          "tokens": 113,
+          "summary": "WHEN 传入 0×0 空盘、全满无错位、色号 0 / 31 / -1、focusCell(-1, 99)、离开 pla",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "focusCell",
+            "pla",
+            "边界",
+            "空状态"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-hint-core/tasks.md",
+      "tokens": 2119,
+      "lines": 73,
+      "sha256": "a1b5901926bc6b5743249385d32631b6633fd0dca905f5c59fba7625a23551ad",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 拼豆心流提示核心（智能续选连招 + 停顿/残局兜底 + 托盘再点定位）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 74,
+          "tokens": 2087,
+          "summary": "关联 Spec：production/specs/beads-flow-hint-core/spec.md ｜ Task",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 315,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 64,
+          "tokens": 1653,
+          "summary": "[ ] Task 1: 表现层提示常量与纯函数决策器升级",
+          "keywords": [
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 23,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 74,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-hint-ui/checklist.md",
+      "tokens": 684,
+      "lines": 33,
+      "sha256": "bde03b11bd0caf33835fd7597ac2cafe9a8afdca52c3dfd75185768ef0f4a62c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 拼豆心流视觉微态与免费寻珠钮（WXG-T-1206）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 662,
+          "summary": "关联：production/specs/beads-flow-hint-ui/spec.md ｜ tasks.md ｜ ",
+          "keywords": [
+            "Checklist",
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 11,
+          "tokens": 127,
+          "summary": "[ ] 已确认前置依赖 WXG-T-1205 已合入当前分支",
+          "keywords": [
+            "WXG",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 115,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 136,
+          "summary": "[ ] flow-hint-ui.test.ts 覆盖 spec.md §6 Scenario 1–6（含禅意可用、冷却",
+          "keywords": [
+            "§6",
+            "flow",
+            "hint",
+            "test",
+            "spec",
+            "Scenario"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 82,
+          "summary": "[ ] 已使用官方脚本 ui-golden-capture.ts 重抓 wxg-t-298-ui-golden.json",
+          "keywords": [
+            "golden",
+            "capture",
+            "wxg",
+            "json",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-hint-ui/spec.md",
+      "tokens": 4735,
+      "lines": 182,
+      "sha256": "90e45828a346c838a26383a0687586ad4eae27c05d7101ff77796e13c58c30bf",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§拼豆心流视觉微态与免费寻珠钮 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 183,
+          "tokens": 4719,
+          "summary": "Feature: beads-flow-hint-ui",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "flow",
+            "hint",
+            "拼豆心流视觉"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 339,
+          "summary": "在包 1（WXG-T-1205）补齐智能续选连招、选中态防卡壳、残局加速与托盘二次点击聚焦后，玩家仍缺少低噪且立即可读的",
+          "keywords": [
+            "Why",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 37,
+          "tokens": 596,
+          "summary": "games/beads/src/config/tuning/board.ts：新增 LOCATE_HINT_RECT（与",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 110,
+          "tokens": 1774,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 布局与动效常量（不入 `systems-index.md §3`）",
+          "level": 3,
+          "startLine": 40,
+          "endLine": 66,
+          "tokens": 293,
+          "summary": "games/beads/src/config/tuning/board.ts：",
+          "keywords": [
+            "systems-index.md §3",
+            "§3",
+            "systems",
+            "index",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 命中、路由与 `BeadsGame.triggerLocateHint()`",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 85,
+          "tokens": 618,
+          "summary": "hit-test.ts 导出：export function hitLocateHintButton(x: number",
+          "keywords": [
+            "BeadsGame.triggerLocateHint()",
+            "BeadsGame",
+            "triggerLocateHint",
+            "hit",
+            "test",
+            "export"
+          ]
+        },
+        {
+          "anchor": "§3.3 快照分片扩展（`state.ts`、`snapshot-shards.ts`、`snapshot-projection.ts`）",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 90,
+          "tokens": 85,
+          "summary": "BeadsSnapshot 与 PLAY_SHARD_FIELDS 新增：locateHintCooldown: num",
+          "keywords": [
+            "state.ts",
+            "snapshot-shards.ts",
+            "snapshot-projection.ts",
+            "state",
+            "snapshot",
+            "shards"
+          ]
+        },
+        {
+          "anchor": "§3.4 视图渲染契约（`games/beads/src/view/play-page.ts`，遵守 L5 只读与热路径零分配）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 110,
+          "tokens": 685,
+          "summary": "1. 免费「寻珠指路」左胶囊钮：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 111,
+          "endLine": 143,
+          "tokens": 495,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 115,
+          "tokens": 11,
+          "summary": "games/beads/tests/flow-hint-ui.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "flow",
+            "hint",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 116,
+          "endLine": 136,
+          "tokens": 355,
+          "summary": "games/beads/src/config/tuning/board.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "board"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 137,
+          "endLine": 143,
+          "tokens": 112,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1，含存量 themes.meta）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "themes",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 144,
+          "endLine": 151,
+          "tokens": 134,
+          "summary": "❌ 重开 Focus Dim 全盘压暗（dimMix 维持恒 0，尊重 WXG-T-1176）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "Focus",
+            "Dim",
+            "dimMix",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 152,
+          "endLine": 183,
+          "tokens": 862,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 左侧「寻珠指路」免费按钮全链路（含冷却与禅意可用）",
+          "level": 3,
+          "startLine": 154,
+          "endLine": 163,
+          "tokens": 209,
+          "summary": "WHEN playing 相位（分别测 normal 与 zen）点击 LOCATE_HINT_HIT_RECT 中心：",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "playing",
+            "normal",
+            "zen",
+            "LOCATE_HINT_HIT_RECT"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 寻珠钮热区几何零重叠与屏外箭头避让",
+          "level": 3,
+          "startLine": 164,
+          "endLine": 167,
+          "tokens": 105,
+          "summary": "WHEN 校验 LOCATE_HINT_HIT_RECT 与 TRAY_BAND / PUZZLE_BAND / PAN",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "LOCATE_HINT_HIT_RECT",
+            "TRAY_BAND",
+            "PUZZLE_BAND",
+            "PAN"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 托盘可落位静态微标（常态静态、告警强化、空盘零图元）",
+          "level": 3,
+          "startLine": 168,
+          "endLine": 171,
+          "tokens": 111,
+          "summary": "WHEN ① 托盘含可落位色组且 trayFullAlertProgress === 0（不同 pulseClock 两",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "trayFullAlertProgress",
+            "pulseClock",
+            "托盘可落位静",
+            "态微标"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 挡路豆双向透视（盘面选中 + 托盘选中）",
+          "level": 3,
+          "startLine": 172,
+          "endLine": 175,
+          "tokens": 99,
+          "summary": "WHEN 分别通过托盘选中与盘面选中选定 A 色，且盘面 A 色 0 空洞、存在占据 A 目标格的 B 色错位豆",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "挡路豆双向透",
+            "盘面选中",
+            "托盘选中"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 目标瞬时收拢定位脉冲（正常态 + `reduceMotion` + 离带裁剪）",
+          "level": 3,
+          "startLine": 176,
+          "endLine": 179,
+          "tokens": 103,
+          "summary": "WHEN locatePulseProgress = 0.25 与 0.75（对比正常态与 reduceMotion =",
+          "keywords": [
+            "reduceMotion",
+            "Scenario",
+            "WHEN",
+            "locatePulseProgress",
+            "目标瞬时收拢",
+            "定位脉冲"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 官方重抓金样本与双端同步门禁",
+          "level": 3,
+          "startLine": 180,
+          "endLine": 183,
+          "tokens": 86,
+          "summary": "WHEN 使用官方脚本重抓 wxg-t-298-ui-golden.json 并执行 pnpm run framewor",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "wxg",
+            "golden",
+            "json",
+            "pnpm"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-flow-hint-ui/tasks.md",
+      "tokens": 1773,
+      "lines": 60,
+      "sha256": "2178ede378ce4f03eb85b67cc046083b86df1f62b631c734d6667bcd50e6646b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 拼豆心流视觉微态与免费寻珠钮",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 61,
+          "tokens": 1757,
+          "summary": "关联 Spec：production/specs/beads-flow-hint-ui/spec.md ｜ Task I",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "flow"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 15,
+          "tokens": 326,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 51,
+          "tokens": 1260,
+          "summary": "[ ] Task 1: 寻珠钮几何常量、路由命中与 BeadsGame.triggerLocateHint",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "BeadsGame",
+            "triggerLocateHint"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 52,
+          "endLine": 57,
+          "tokens": 36,
+          "summary": "本单依赖 WXG-T-1205（beads-flow-hint-core）先行合入",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "WXG",
+            "beads",
+            "flow",
+            "hint"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 58,
+          "endLine": 61,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

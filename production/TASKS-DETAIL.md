@@ -15716,3 +15716,35 @@ tick 18.1  引 3.5  空 16.4 ms
 **[R] 待验**：真机复验两条——① 连续游玩 + 换珠面/豆径后不再缺豆（若 console 出现「图集溢出自愈」warn = 防线②在工作，非缺陷）；② 真机调试断线重连后恢复局中进度（盘面中局态 + 托盘珠都在）。
 
 **产出**：`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`；`games/beads/src/entities/grid.ts`；`games/beads/src/game/beads-game/crash-snapshot-io.ts`；`games/beads/tests/in-level-snapshot.test.ts`（+ cocos 同步拷贝 2）。教训引用：K-103（截图差分先控照对照）/ K-061（noAssemble 夹具误判面）/ K-054（纸面缺账 ≠ 已证伪）。
+
+## WXG-T-1205
+
+**标题**：拼豆心流提示核心（续选连招 + 停顿/残局兜底 + 托盘再点定位）
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-07）**
+
+**背景与拍板（用户 2026-12-07 调研与 Q1–Q4 全选推荐项，包 1/2）**：
+- 现状盘点：游戏虽已有 5 条引导/辅助线，但因 `idle-hint` 在选中态直接早退（等待 10s/20s）、`smart-select` 在托盘无可落色时对盘面可直填组直接 `return null`、且托盘已选中槽再点无定位聚焦，日常体感仅剩「选中画空槽环 + 无选中选底槽」。
+- **本包核心范围（零视图变更、金样 13/13 零漂移、不动 §3 冻结常量）**：
+  1. `smart-select.ts`：升级 `decideSmartAutoSelectAfterPlace`（零分配 `Int16Array(32)` 统计）——托盘多色综合择优（视口内 → 清空整组 → 濒满 `≤2` 腾槽优先 → 最近距）+ 托盘无可放时新增「盘内视口可直填错位组」软续选连招；
+  2. `idle-hint.ts`：新增零分配纯函数 `pickActiveLocateTarget`（带内优先最近空格 → 否则最近挡路豆）与 `pickBestNextHint`（全局 1 步最优推荐：托盘可放 → 盘面直填 → 闭环挖洞，供包 2 寻珠钮共用）；
+  3. `board-tap-router.ts` & `beads-game.ts`：触摸层新增「再点已选中托盘槽 ⇒ 雷达聚焦定位（`armLocatePulse` + 放大带外 `focusCell` + `AUDIO_CLIP_UI_TAP`，保留低层 `selectTraySlot` 幂等）」；`_stepIdleHint` 补齐选中态 `4500ms` 防卡壳单次脉冲与残局 `≤6` 颗错位珠首轮 `3500ms` 加速；智能续选切色顺手挂 `locatePulse` 防失焦；
+  4. `board-camera-controller.ts`：抽出 `focusCell(row, col)`（`centerOffscreenTarget` 委托），扩展屏外箭头支持「选中色 0 空格时指向屏外最近挡路豆」；
+  5. `feedback-fx.ts` / `state.ts` / `snapshot-shards.ts`：新增 `locatePulseRow / Col / ColorIdx / Progress`（归 `FX_SHARD_FIELDS`，`LOCATE_PULSE_MS = 700` 到点自清）；同步 `input-control.md` §2.1 路由 4a 与新增 `flow-hint-core.test.ts`。
+
+**产出**：`production/specs/beads-flow-hint-core/{spec,tasks,checklist}.md`；Base Commit `3ad0a0955765c0aafe96dba8c45d8551bbba763d`。教训引用：K-045 / K-046 / K-052 / K-053 / K-055 / K-243 / K-244 / K-245。
+
+## WXG-T-1206
+
+**标题**：拼豆心流视觉微态与免费寻珠钮（托盘微标 + 挡路透视 + 收拢脉冲 + 寻珠钮）
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-07，强前置依赖 WXG-T-1205 合入）**
+
+**目标与范围（包 2/2，承接 WXG-T-1205 视觉表现与 HUD 寻珠入口）**：
+1. **左侧免费「寻珠指路」纯矢量图标钮**：在 `TRAY_BAND.yMax + 16` 左侧落位 `LOCATE_HINT_RECT`（与右侧 `PANORAMA_RECT` 对称，`LOCATE_HINT_HIT_RECT` 满足 `TOUCH_MIN = 88` 零重叠，屏外箭头同步避让）；全模式含禅意可用、`LOCATE_HINT_COOLDOWN_MS = 4000` 免费短冷却，复用包 1 决策器只定位/软选不代打、不扣豆不进录像；新增 `locateHintCooldown` 归 `PLAY_SHARD_FIELDS`。
+2. **托盘可落位常态静态微标**：恢复 `trayActionableMask` 在 `alert === 0` 时于组首槽右上角绘制静态暖白微光点（固定 `TRAY_DOT_ALPHA_STATIC`，绝不闪烁；满槽告警期保留放大强化）。
+3. **挡路豆双向透视**：`blockCueOn` 去掉 `snap.traySelected >= 0` 单侧门，托盘选与盘面选在 0 空格时均高亮占据目标格的挡路豆，并适度抬升 `FOCUS_BLOCK_RING_ALPHA_*` 至 `0.32/0.68/0.55`（`dimMix` 恒 0 不重开 Focus Dim）。
+4. **目标单次收拢定位脉冲**：消费包 1 `locatePulse*` 在盘带内绘制 700ms 单次收拢环（`reduceMotion` 退化为静态环，常态 0 零图元）。
+5. **验收与同步**：新增 `flow-hint-ui.test.ts`，同步既有托盘微标渲染断言与 `ux-spec.md`（K-053），通过官方脚本重抓 `wxg-t-298-ui-golden.json`（菜单等非对局帧零漂移）并跑通 `framework:sync` 与全量 `verify`。
+
+**产出**：`production/specs/beads-flow-hint-ui/{spec,tasks,checklist}.md`；前置依赖 `WXG-T-1205`。教训引用：K-052 / K-053 / K-082 / K-110 / K-114 / K-144 / K-243。
