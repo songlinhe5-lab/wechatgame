@@ -1,5 +1,7 @@
 # WXG-T-1143 · S-5 施工单：weapp 开放数据域真实现（通道 / 总榜上报 / 纹理 / 授权）
 
+> **已归档（2026-12-07）**：DoD 1–4 全达成（[N] 代码 + 单测全绿、证据 `production/qa/beads/evidence/wxg-t-1143-opendata-s5.md`；[B] 构建产物级达成 = v1.0.152 实包含 `opendata/index.js` + `game.json.openDataContext`；ADR-0035 / 台账已回填；真机 R1–R4 已逐条列清单并标「未验」）。真机验收属 **EP-10**，不在本单范围（D5 拍板）。卷移入 `production/archive/`。
+
 - **上位**：`docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` §3.1 协议 / §3.4 授权 / §5.2 **S-5**；架构升级后以 ADR-0039/0040/0041 的 driver 分层与 L0 冻结契约为准
 - **状态**：🔄 **S-5a `363d3486` / S-5b `e3a80dcf`+`59c81513` 代码已落（2026-12-01），真机未验**；范围已按用户同日拍板收口：**一期只上总榜**（分关榜入口已被 WXG-T-509 删除）、**好友行定时重贴 5 次**
 - **前序**：S-1 `43b9a85c`（core 协议 + Noop/Mock）、S-2 `ce5363ad`（`Platform.createOpenDataProvider?()` + `GameServices.openData?`）、S-3 `f3726ef2`（榜单面板七态）
@@ -172,13 +174,13 @@ export class WeappOpenDataProviderImpl implements WeappOpenDataProvider { /* pos
 
 ## 7. 红线自证（交付时逐条打勾）
 
-- [ ] L0：未改 `contracts/**` / `contracts.lock.json`（`check:contracts` 绿）
-- [ ] L1：未手编 `.scene/.prefab/.meta`
-- [ ] L2：`core/opendata` 仍零 `wx`/DOM；wx 只在 `platform/**`
-- [ ] L3：`games/beads/src` 无裸 `wx.`（`check:arch` 绿）
-- [ ] L4：零 `Math.random()`
-- [ ] 未把 `OpenDataToHost` 伪造成真机回执
-- [ ] 未宣称「榜单可用」；真机项标「未真机验证」
+- [x] L0：未改 `contracts/**` / `contracts.lock.json`（`check:contracts` 绿）
+- [x] L1：未手编 `.scene/.prefab/.meta`
+- [x] L2：`core/opendata` 仍零 `wx`/DOM；wx 只在 `platform/**`
+- [x] L3：`games/beads/src` 无裸 `wx.`（`check:arch` 绿）
+- [x] L4：零 `Math.random()`
+- [x] 未把 `OpenDataToHost` 伪造成真机回执
+- [x] 未宣称「榜单可用」；真机项标「未真机验证」
 
 ## 8. DoD
 

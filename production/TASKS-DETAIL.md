@@ -14334,7 +14334,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **S-5 weapp 开放数据域真实现（施工单已出，待开工）**
 
-**范围**：driver 层补 `createOpenDataProvider?` + weapp `postMessage` 通道与 `sharedCanvas` 暴露；结算帧上报总榜；授权降级；纹理定时重贴；esbuild 打包 + 产物 `game.json.openDataContext` patch。施工单 = `production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md`。
+**范围**：driver 层补 `createOpenDataProvider?` + weapp `postMessage` 通道与 `sharedCanvas` 暴露；结算帧上报总榜；授权降级；纹理定时重贴；esbuild 打包 + 产物 `game.json.openDataContext` patch。施工单 = `production/archive/2026-12-01-wxg-t-1143-s5-weapp-opendata.md`。
 
 **关键修正（2026-12-01 官方文档实测）**：① 开放数据域通信单向，主域收不到子域消息 ⇒ `OpenDataToHost` 仅 Mock/harness；② 每人最多 128 个 KV、单项 key+value ≤1KB ⇒ 一期只存单键 `beads_settle_total`，逐关 KV 暂缓；③ 纹理触发改「面板可见期定时重贴 5 次」（0/300/800/1500/2500ms），关闭即停。
 

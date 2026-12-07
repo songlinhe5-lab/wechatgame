@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "553bb0db6202100f5bc09913c8ecda3ff565d0827192bf59ee5ca318585c4bb5",
+      "sha256": "e3012c4c42222ebe1ead4e504786525dc2aa90f6572590bc93a41f3257e8e0e1",
       "tier": "normal",
       "sections": [
         {
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "dbd1ce642318bbbf4088d7c04f3135c7fc9cbf3f713566d3bf3b0099783990fc",
+      "sha256": "54889e943e242378bfd44c18656e05e3eedfae717532f106b2ac25b180a9b977",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 491 行 / 153420 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 491 行 / 153433 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -12116,9 +12116,9 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md",
-      "tokens": 8685,
+      "tokens": 8702,
       "lines": 269,
-      "sha256": "99e94fa037b2fb786cc1b2cb91f80de283f394cb2e5f2ba2e2dfaa0a16b66f43",
+      "sha256": "f7aebc016ec734f9ca9cacf1c348ea0d9a2ab185ce3ab924a4f6191417bf2412",
       "tier": "normal",
       "sections": [
         {
@@ -12126,7 +12126,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 270,
-          "tokens": 8651,
+          "tokens": 8668,
           "summary": "状态：Proposed（Q1 指标 = B 品质分榜（榜页唯一总榜 + 分关榜下放结算面板，用户 2026-10-26 ",
           "keywords": [
             "ADR",
@@ -12413,7 +12413,7 @@
           "level": 2,
           "startLine": 215,
           "endLine": 241,
-          "tokens": 1049,
+          "tokens": 1067,
           "summary": "",
           "keywords": [
             "ADR",
@@ -12441,7 +12441,7 @@
           "level": 3,
           "startLine": 223,
           "endLine": 236,
-          "tokens": 889,
+          "tokens": 907,
           "summary": "S-1 core/opendata/：协议判别联合 + NoopOpenDataProvider + MockOpenD",
           "keywords": [
             "core",
@@ -81352,7 +81352,7 @@
       "path": "production/TASKS-DETAIL.md",
       "tokens": 523867,
       "lines": 15507,
-      "sha256": "c8f71147510525310ed61255e8e63d6882571db58de885567146edecdcf8a0ed",
+      "sha256": "36650c6bb608ec5ae4eba9acfd5e68c300fce90f12ac446ebf037bb828e4f990",
       "tier": "normal",
       "sections": [
         {
@@ -100509,7 +100509,7 @@
           "level": 2,
           "startLine": 14333,
           "endLine": 14344,
-          "tokens": 426,
+          "tokens": 427,
           "summary": "S-5 weapp 开放数据域真实现（施工单已出，待开工）",
           "keywords": [
             "WXG",
@@ -101196,9 +101196,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 153420,
+      "tokens": 153433,
       "lines": 491,
-      "sha256": "ab5abcce716643fde14d610eb1f06cf08fb104a419ab9ad0f7aecaf8b610e9c4",
+      "sha256": "6125104950e2b0d7940aaa35ec3983784fb8fd6ec461a8e1c6464d2827d9598e",
       "tier": "hot",
       "sections": [
         {
@@ -101206,7 +101206,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 492,
-          "tokens": 153411,
+          "tokens": 153424,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -104342,246 +104342,6 @@
           "summary": "2026-12-01 初版建档：汇总微信/抖音/支付宝/快手云服务调研与官方入口，盘点仓内云服务、开放数据域、广告底座现",
           "keywords": [
             "变更与跟进记"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "production/plans/2026-12-01-wxg-t-1143-s5-weapp-opendata.md",
-      "tokens": 4486,
-      "lines": 200,
-      "sha256": "b8554bc0d893e2b59484442e68b9e708440b17797f5f9c6cf75d38a74bcae5cc",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§WXG-T-1143 · S-5 施工单：weapp 开放数据域真实现（通道 / 总榜上报 / 纹理 / 授权）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 201,
-          "tokens": 4453,
-          "summary": "上位：docs/architecture/adr/ADR-0035-minigame-open-data-domain-",
-          "keywords": [
-            "WXG",
-            "weapp",
-            "docs",
-            "architecture",
-            "adr",
-            "ADR"
-          ]
-        },
-        {
-          "anchor": "§0 开工前状态与已核实事实",
-          "level": 2,
-          "startLine": 11,
-          "endLine": 22,
-          "tokens": 464,
-          "summary": "基线：develop HEAD 6f62da61，工作区仅两个未跟踪目录（.trae/documents/、BACKUP",
-          "keywords": [
-            "develop",
-            "HEAD",
-            "f62da61",
-            "trae",
-            "documents",
-            "BACKUP"
-          ]
-        },
-        {
-          "anchor": "§1 范围（In / Out 一刀切）",
-          "level": 2,
-          "startLine": 23,
-          "endLine": 50,
-          "tokens": 534,
-          "summary": "In",
-          "keywords": [
-            "Out",
-            "范围",
-            "一刀切"
-          ]
-        },
-        {
-          "anchor": "§2 关键设计",
-          "level": 2,
-          "startLine": 51,
-          "endLine": 116,
-          "tokens": 1126,
-          "summary": "",
-          "keywords": [
-            "关键设计"
-          ]
-        },
-        {
-          "anchor": "§2.1 通道（S-5a）",
-          "level": 3,
-          "startLine": 53,
-          "endLine": 73,
-          "tokens": 219,
-          "summary": "",
-          "keywords": [
-            "通道"
-          ]
-        },
-        {
-          "anchor": "§2.2 面板在真机的降级（S-5b，改 beads 侧）",
-          "level": 3,
-          "startLine": 74,
-          "endLine": 91,
-          "tokens": 304,
-          "summary": "新增结构判据（core/opendata/provider.ts 导出，非契约）：",
-          "keywords": [
-            "beads",
-            "core",
-            "opendata",
-            "provider",
-            "面板在真机的",
-            "降级"
-          ]
-        },
-        {
-          "anchor": "§2.3 总榜上报（S-5b）",
-          "level": 3,
-          "startLine": 92,
-          "endLine": 99,
-          "tokens": 189,
-          "summary": "数据源：sum(settleBestByUid 各值)，在通关帧 _settleBestByUid 更新后计算。",
-          "keywords": [
-            "sum",
-            "settleBestByUid",
-            "总榜上报"
-          ]
-        },
-        {
-          "anchor": "§2.4 纹理（S-5b，定时重贴）",
-          "level": 3,
-          "startLine": 100,
-          "endLine": 107,
-          "tokens": 187,
-          "summary": "rank-view 在 view.canvas && visible 时按 layout.list 发一次 builde",
-          "keywords": [
-            "rank",
-            "view",
-            "canvas",
-            "visible",
-            "layout",
-            "list"
-          ]
-        },
-        {
-          "anchor": "§2.5 构建（S-5b）",
-          "level": 3,
-          "startLine": 108,
-          "endLine": 116,
-          "tokens": 173,
-          "summary": "新增根 devDependency esbuild（pnpm add -D -w esbuild，锁文件一并提交）。",
-          "keywords": [
-            "devDependency",
-            "esbuild",
-            "pnpm",
-            "add",
-            "构建"
-          ]
-        },
-        {
-          "anchor": "§3 修改点（逐文件）",
-          "level": 2,
-          "startLine": 117,
-          "endLine": 136,
-          "tokens": 497,
-          "summary": "packages/framework/src/platform/minigame/driver.ts 加 createO",
-          "keywords": [
-            "packages",
-            "framework",
-            "src",
-            "platform",
-            "minigame",
-            "driver"
-          ]
-        },
-        {
-          "anchor": "§4 测试与验证矩阵",
-          "level": 2,
-          "startLine": 137,
-          "endLine": 152,
-          "tokens": 260,
-          "summary": "S-5a provider / caps / override framework vitest（假 wx） [N]",
-          "keywords": [
-            "provider",
-            "caps",
-            "override",
-            "framework",
-            "vitest",
-            "测试与验证矩"
-          ]
-        },
-        {
-          "anchor": "§5 提交与回填",
-          "level": 2,
-          "startLine": 153,
-          "endLine": 160,
-          "tokens": 137,
-          "summary": "1. 代码按片提交：feat(framework): S-5a 开放数据域 driver 通道与总榜上报（WXG-T-1",
-          "keywords": [
-            "feat",
-            "framework",
-            "driver",
-            "WXG",
-            "提交与回填"
-          ]
-        },
-        {
-          "anchor": "§6 已拍板与仍待确认",
-          "level": 2,
-          "startLine": 161,
-          "endLine": 172,
-          "tokens": 181,
-          "summary": "D1 一期榜范围 ✅ 只上总榜（2026-12-01 用户拍板；分关榜入口已删，暂不做）",
-          "keywords": [
-            "已拍板与仍待",
-            "确认"
-          ]
-        },
-        {
-          "anchor": "§7 红线自证（交付时逐条打勾）",
-          "level": 2,
-          "startLine": 173,
-          "endLine": 182,
-          "tokens": 118,
-          "summary": "[ ] L0：未改 contracts/ / contracts.lock.json（check:contracts 绿",
-          "keywords": [
-            "contracts",
-            "lock",
-            "json",
-            "check",
-            "红线自证",
-            "交付时逐条打"
-          ]
-        },
-        {
-          "anchor": "§8 DoD",
-          "level": 2,
-          "startLine": 183,
-          "endLine": 189,
-          "tokens": 98,
-          "summary": "1. S-5a / S-5b 代码与单测全绿；[N] 证据入 production/qa/beads/evidence/",
-          "keywords": [
-            "DoD",
-            "production",
-            "beads",
-            "evidence"
-          ]
-        },
-        {
-          "anchor": "§9 落地记录（2026-12-01）",
-          "level": 2,
-          "startLine": 190,
-          "endLine": 201,
-          "tokens": 653,
-          "summary": "S-5a 已落 363d3486：driver.createOpenDataProvider?、WeappOpenDat",
-          "keywords": [
-            "d3486",
-            "driver",
-            "createOpenDataProvider",
-            "WeappOpenDat",
-            "落地记录"
           ]
         }
       ]
