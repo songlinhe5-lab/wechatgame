@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "095bb06a96ac86eac60afe3cd6a2d2c2c030f450ae57f6f9b169d7c69f9d992c",
+      "sha256": "d406f0a48d0cf4d5e540265140700555cfa08aa39cfd97b68b4ed9da3b77dc89",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 528324 15613 normal",
+          "summary": "1 production/TASKS-DETAIL.md 528866 15633 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "5cf693e1125f47d6dd5de739595d79441ecc8653d55e8952482356d1ba84b276",
+      "sha256": "c0b974fb511356dca34d18d30e9c108178ee99d28c62708250ebda86cc0e2606",
       "tier": "normal",
       "sections": [
         {
@@ -817,12 +817,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 498 行 / 155268 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 499 行 / 155604 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+499 · §待排（backlog，无号，立项时领取…=469+31",
+          "summary": "§WXG 任务台账（SSOT）=1+500 · §待排（backlog，无号，立项时领取…=470+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15613 行 / 528324 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15633 行 / 528866 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15614 · §WXG-T-1187=15406+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15634 · §WXG-T-1188=15430+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81383,17 +81383,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 528324,
-      "lines": 15613,
-      "sha256": "909bf90406cfdaff939aa2b6334b7656a0c98d4b59572d68c545e7ea2a5b2d4b",
+      "tokens": 528866,
+      "lines": 15633,
+      "sha256": "696568712f075236c0e969aee17c3db6940588b4b6c984371973e7893d86dfde",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15614,
-          "tokens": 528307,
+          "endLine": 15634,
+          "tokens": 528849,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101282,10 +101282,22 @@
           ]
         },
         {
-          "anchor": "§WXG-T-1198",
+          "anchor": "§WXG-T-1199",
           "level": 2,
           "startLine": 15561,
-          "endLine": 15582,
+          "endLine": 15580,
+          "tokens": 539,
+          "summary": "名称：BGM 重制规划——两版起三方向（规划批）",
+          "keywords": [
+            "WXG",
+            "BGM"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1198",
+          "level": 2,
+          "startLine": 15581,
+          "endLine": 15602,
           "tokens": 1149,
           "summary": "名称：E1 素材截伤修复——素材全长 + 22.05kHz 降采样（方案 A）",
           "keywords": [
@@ -101296,8 +101308,8 @@
         {
           "anchor": "§WXG-T-1197",
           "level": 2,
-          "startLine": 15583,
-          "endLine": 15601,
+          "startLine": 15603,
+          "endLine": 15621,
           "tokens": 542,
           "summary": "名称：SFX 音源切换 ElevenLabs 云端真采样（升级实验室拍板 E1 执行批）",
           "keywords": [
@@ -101309,8 +101321,8 @@
         {
           "anchor": "§WXG-T-1196",
           "level": 2,
-          "startLine": 15602,
-          "endLine": 15614,
+          "startLine": 15622,
+          "endLine": 15634,
           "tokens": 596,
           "summary": "名称：音频生成链路切 ElevenLabs + Stable Audio（BGM / SFX）",
           "keywords": [
@@ -101326,17 +101338,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 155268,
-      "lines": 498,
-      "sha256": "f345d69cf76109ceb54d02eac5b090a99209f8b752e054af208bf832d62488ea",
+      "tokens": 155604,
+      "lines": 499,
+      "sha256": "6e3e9cef1205fffdef5be907ef97ab3c18faa9b5528b2fe8e2bc976f1a55088c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 499,
-          "tokens": 155260,
+          "endLine": 500,
+          "tokens": 155596,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101349,8 +101361,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 469,
-          "endLine": 499,
+          "startLine": 470,
+          "endLine": 500,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -124202,6 +124214,139 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-bgm-remake/spec.md",
+      "tokens": 1823,
+      "lines": 60,
+      "sha256": "efc932e6fe44333d9eda4143d2742f44e85f3e161b536b7855429dac509e4273",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§beads BGM 重制规划（两版起）· spec v0.1",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 61,
+          "tokens": 1808,
+          "summary": "项目：games/beads · 任务号 WXG-T-1199（规划批）· 2026-12-07",
+          "keywords": [
+            "beads",
+            "BGM",
+            "spec",
+            "games",
+            "WXG",
+            "重制规划"
+          ]
+        },
+        {
+          "anchor": "§1 现状与机会",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 15,
+          "tokens": 265,
+          "summary": "现役 bgm_porch.mp3 60.03s / 64kbps mono / 469.2KB，外部曲裁剪，接缝实测 0",
+          "keywords": [
+            "bgm_porch",
+            "mp3",
+            "kbps",
+            "mono",
+            "现状与机会"
+          ]
+        },
+        {
+          "anchor": "§2 硬约束（不可违反）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 258,
+          "summary": "1. 循环点落乐句边界 + 循环点必听检（A05-21/22）＋波形跳变比量化 ≤1.0×（先例：porch 64k 0",
+          "keywords": [
+            "A05",
+            "porch",
+            "硬约束",
+            "不可违反"
+          ]
+        },
+        {
+          "anchor": "§3 版本设计（三个方向，至少做两个、由用户点选）",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 33,
+          "tokens": 252,
+          "summary": "A 手作工坊 对局主 BGM（porch 的定制升级替身） 音乐盒 + 软钢片琴点缀 + 柔木吉他指弹垫底；主奏非马林巴",
+          "keywords": [
+            "BGM",
+            "porch",
+            "版本设计",
+            "三个方向",
+            "至少做两个",
+            "由用户点选"
+          ]
+        },
+        {
+          "anchor": "§4 生成与循环技术方案",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 43,
+          "tokens": 335,
+          "summary": "1. 提示词草案（正文入 gen-music.mjs PROMPTS 单源，同 SFX E1 模式）：",
+          "keywords": [
+            "gen",
+            "music",
+            "mjs",
+            "PROMPTS",
+            "SFX",
+            "生成与循环技"
+          ]
+        },
+        {
+          "anchor": "§5 试听与验收",
+          "level": 2,
+          "startLine": 44,
+          "endLine": 49,
+          "tokens": 139,
+          "summary": "试听页 audio-audition.html BGM 区加版本切换（A/B/C × 路线），与现役 porch 同页对",
+          "keywords": [
+            "audio",
+            "audition",
+            "html",
+            "BGM",
+            "porch",
+            "试听与验收"
+          ]
+        },
+        {
+          "anchor": "§6 待用户拍板（本批只规划不生成）",
+          "level": 2,
+          "startLine": 50,
+          "endLine": 56,
+          "tokens": 197,
+          "summary": "1. 两版定位：① 盲听选一（单 BGM 保持）；② 两首都留进随机换曲池（§3.1 三首设计部分兑现，调度小改）；③ ",
+          "keywords": [
+            "§3.1",
+            "BGM",
+            "待用户拍板",
+            "本批只规划不",
+            "生成"
+          ]
+        },
+        {
+          "anchor": "§7 任务拆分（拍板后领号）",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 61,
+          "tokens": 140,
+          "summary": "T-1200 生成批：PROMPTS 单源落 gen-music.mjs + 生成候选 + 循环定裁工具（乐句边界检测 ",
+          "keywords": [
+            "PROMPTS",
+            "gen",
+            "music",
+            "mjs",
+            "任务拆分",
+            "拍板后领号"
           ]
         }
       ]
