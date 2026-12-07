@@ -434,6 +434,15 @@ function declareSubpackages(productDir, stagedRels) {
   const list = Array.isArray(cfg.subpackages) ? cfg.subpackages : [];
   for (const [root, name] of roots) {
     if (!list.some((s) => s?.root === root)) list.push({ name, root });
+    // [WXG-T-1201] 微信平台规则：小游戏**每个分包 root 下必须有 game.js 入口文件**，缺它
+    // 开发者工具直接报「could not find "/<root>/game.js"」（2026-12-07 真机调试实测）。
+    // 资产型分包（纯 mp3）没有代码 ⇒ 写一个占位入口（内容不会被 require 执行，仅满足
+    // 加载器校验；loadSubpackage 预载失败的运行时回退链不变）。
+    const entryPath = join(productDir, root, 'game.js');
+    if (!existsSync(entryPath)) {
+      writeFileSync(entryPath, '// [WXG-T-1201] 资产型分包占位入口：微信要求分包 root 含 game.js；本分包仅音频，无代码可执行。\n');
+      console.log(`  📦 分包入口占位：${root}/game.js（平台校验要求）`);
+    }
   }
   cfg.subpackages = list;
   writeFileSync(cfgPath, JSON.stringify(cfg, null, 4));
