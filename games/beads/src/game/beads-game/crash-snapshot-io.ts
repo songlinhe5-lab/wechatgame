@@ -228,6 +228,10 @@ export class CrashSnapshotIO {
     if (delta > 0) h.timer.tick(delta);
 
     // 位图按图案 zip 盖回（只盖可填格）。
+    // `[WXG-T-1204]` 旧码只补填 `'1'` 不清 `'0'`：生产装配（`noAssemble=false`）初盘是
+    // **满盘**错位局面 ⇒ `'1'` 格的 `fill` 全被拒（已 filled）、`'0'` 格留在满盘 ⇒ 恢复
+    // 盘恒回初盘（中局进度重置；夹具因 `noAssemble` 空盘装配而从未暴露）。现补清腿：
+    // `'0'` 走 `clearCell`（恢复专用无条件出边，初盘就位珠也合法清）⇒ 位图忠实盖回。
     const grid = h.grid;
     let k = 0;
     for (let r = 0; r < grid.rows; r++) {
@@ -235,6 +239,7 @@ export class CrashSnapshotIO {
         const cell = grid.cell(r, c);
         if (!cell || cell.void || cell.state === 'locked') continue;
         if (bits[k]) grid.fill(r, c);
+        else grid.clearCell(r, c);
         k += 1;
       }
     }
@@ -243,10 +248,21 @@ export class CrashSnapshotIO {
     // needed[] **重算**（提案 §2：绝不从快照恢复，防双真源）。
     h.tray.initNeeded(grid.neededColorCounts());
 
-    // 托盘：先逐档扩容到快照容量（§3.4 v1.83 三档 12/24/48），再逐槽还原（`colorIdx = 0` 即 free）。
+    // 托盘：先逐档扩容到快照容量（§3.4 v1.83 三档 12/24/48），再**逐槽还原**。
+    // `[WXG-T-1204]` 旧码只有扩容循环、漏了逐槽还原（注释声称有但代码不存在）⇒ 恢复后
+    // 托盘恒空、中局取回的珠全丢。解析层只保 `colorIdx`（capture 写入的 `state` 被
+    // `parseCrashSnapshot` 裁掉）⇒ `colorIdx > 0` = holding、`0` = free；选中态不还原
+    // （快照无该信息，恢复后锚 = none，与恢复后锚口径一致）。紧凑性由 capture 侧
+    // 归类不变式保证（insertGrouped/takeBead 恒紧凑）。
     while (h.tray.capacity < snapshot.traySlots.length && h.tray.expand()) { /* 升一档 */ }
-    // v1.22（WXG-T-137）：S6 已无托盘镜像（道具目标 = 棋盘错位珠）⇒ 这里不再
-    // 逐槽喂镜像，只恢复三计数（`restoreUses`）。托盘槽由上面的逐槽还原独立恢复。
+    for (let i = 0; i < snapshot.traySlots.length; i++) {
+      const s = snapshot.traySlots[i]!;
+      const slot = h.tray.slot(i);
+      if (!slot) break;
+      slot.state = s.colorIdx > 0 ? 'holding' : 'free';
+      slot.colorIdx = s.colorIdx;
+    }
+    // v1.22（WXG-T-137）：S6 已无托盘镜像（道具目标 = 棋盘错位珠）⇒ 只恢复三计数。
     h.powerups.restoreUses(snapshot.powerupUses);
 
     // 供料：**先 interval 再 acc**（`interval` setter 会把累加器清零）。

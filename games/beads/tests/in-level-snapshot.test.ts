@@ -388,6 +388,75 @@ describe('S8 §8-11 崩溃档：onHide 写入与 S8 隔离', () => {
     expect(restored.remaining, 'remaining 应与崩前一致').toBeCloseTo(before.remaining, 6);
   });
 
+  // **[WXG-T-1204]** 生产装配（`noAssemble=false`）恢复保真：初盘满盘错位局面下，
+  // 位图 `'0'` 格必须真清（旧码只补不清 ⇒ 恢复盘恒回初盘）、托盘珠必须逐槽还原
+  // （旧码漏还原循环 ⇒ 恢复后托盘恒空）。既有 round-trip 用例全走 `noAssemble`
+  // 夹具（空盘 ⇒ 补填可行）⇒ 生产路径从未被覆盖，本例补上。
+  it('WXG-T-1204 restores faithfully from an assembled (production) board, tray included', () => {
+    const inner = newStorage();
+    const h = createBeadsHarness({
+      seed: 'crash-assembled',
+      levels: [simpleTestLevel()],
+      saveKey: SAVE_KEY,
+      storage: inner,
+    }); // ⚠️ 不传 noAssemble ⇒ 生产语义：初盘满盘错位
+    const game = h.game;
+    expect(game.grid.misplacedCount).toBeGreaterThanOrEqual(2); // defaultSwaps 一对 ⇒ 初盘有错位珠
+    expect(game.grid.filledCount).toBe(game.grid.fillableTotal); // 初盘满盘
+
+    // 取回一颗错位珠（board→tray），制造「盘不满 + 托盘有珠」的中局态。
+    let target: { row: number; col: number } | null = null;
+    for (let r = 0; r < game.grid.rows && !target; r++) {
+      for (let c = 0; c < game.grid.cols && !target; c++) {
+        if (game.grid.isMisplaced(r, c)) target = { row: r, col: c };
+      }
+    }
+    expect(target).not.toBeNull();
+    expect(game.retrieveBead(target!.row, target!.col)).toBe(true);
+
+    const cellsOf = (g: typeof game): string[] => {
+      const out: string[] = [];
+      for (let r = 0; r < g.grid.rows; r++) {
+        for (let c = 0; c < g.grid.cols; c++) out.push(g.grid.cell(r, c)?.state ?? '-');
+      }
+      return out;
+    };
+    const trayOf = (g: typeof game): number[] => {
+      const out: number[] = [];
+      for (let i = 0; i < g.tray.capacity; i++) {
+        const s = g.tray.slot(i)!;
+        out.push(s.state === 'free' ? 0 : s.colorIdx);
+      }
+      return out;
+    };
+    const before = {
+      filled: game.grid.filledCount,
+      misplaced: game.grid.misplacedCount,
+      cells: cellsOf(game),
+      tray: trayOf(game),
+    };
+    expect(before.tray.some((v) => v > 0)).toBe(true); // 托盘确有珠
+
+    game.onPause();
+    expect(crashRaw(inner)).not.toBeNull();
+
+    // 杀进程 → 新 harness 同 storage BOOT（同样生产装配语义）。
+    const relaunch = createBeadsHarness({
+      seed: 'crash-assembled-2',
+      levels: [simpleTestLevel()],
+      saveKey: SAVE_KEY,
+      storage: inner,
+    });
+    const restored = relaunch.game;
+    expect(restored.phase).toBe('paused');
+    expect(restored.grid.filledCount, 'filled 忠实').toBe(before.filled);
+    expect(restored.grid.misplacedCount, 'misplaced 忠实').toBe(before.misplaced);
+    expect(cellsOf(restored), '逐格状态忠实').toEqual(before.cells);
+    expect(trayOf(restored), '托盘逐槽忠实').toEqual(before.tray);
+    expect(restored.grid.filledCount + restored.tray.holdingCount).toBe(restored.grid.fillableTotal);
+    expect(restored.checkBeadConservation('恢复后体检')).toBe(true);
+  });
+
   // §8-16 道具次数：缺省字段不导致丢快照；越界按字段钳制而不丢整份。
   // WXG-T-060（S6 落码）起上限也可钳：`POWERUP_FREE_USES` 常量已可用 ⇒ 钳到 [0, 1]。
   it('§8-16 treats powerupUses as an optional, field-clamped document', () => {

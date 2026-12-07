@@ -174,6 +174,23 @@ export class BeadGrid {
     return true;
   }
 
+  /**
+   * `[WXG-T-1204]` D-03 崩溃恢复原语：`filled → empty` **无条件**清格。
+   * `retrieve` 只放行错位珠 ⇒ 清不掉初盘装配的就位珠；恢复腿要把快照位图 `'0'`
+   * 忠实盖回（旧码只补不清 ⇒ 恢复盘恒回初盘满盘，进度重置），必须有无条件出边。
+   * 合法性窗口与 `applyMisplacedToGrid` 同源（bead-grid §2.1：玩法状态机接管前的
+   * BOOT/恢复段）；locked/void/empty 拒绝。@returns 是否真的清了格。
+   */
+  clearCell(row: number, col: number): boolean {
+    const cell = this.cell(row, col);
+    if (!cell || cell.void || cell.state !== 'filled') return false;
+    if (cell.beadColorIdx !== cell.colorIdx) this._misplacedCount--;
+    cell.state = 'empty';
+    cell.beadColorIdx = 0;
+    this._filledCount--;
+    return true;
+  }
+
   get fillableTotal(): number {
     return this._fillableTotal;
   }

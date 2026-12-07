@@ -15693,3 +15693,26 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Q4 = A**：执行端收尾同步刷新 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 全表状态与纠偏（含 Track 2 `WXG-T-1143/1144/1190` 与 Track 3 `WXG-T-1191` 已落地项，真机项显式标「未真机验证」）。
 
 **产出**：`production/specs/beads-wechat-platform-capabilities/{spec,tasks,checklist}.md`；Base Commit `8b98636f360d7ef2486e3295961100545af878c2`。教训引用：K-045 / K-046 / K-169 / K-172 / K-243。
+
+## WXG-T-1204
+
+**标题**：缺豆渲染丢珠（图集 96 格 + 帧首自愈）+ 崩溃恢复托盘逐槽还原
+
+**状态**：✅ **完成（2026-12-07，真机复验 [R] 待验）**
+
+**背景（用户报「连续玩几关以后出现缺豆子」+ 截图 LV17）**：
+- 排查轮：玩法账目层穷举五条珠子写路径（judgeRetrieve / _placeSelected / 盘内直填 / _solveMisplaced / _execTrayPlan）全部有先验防御 + T-244 守恒哨兵；真关卡表 + bot 托管复现 soak（连打 20 关 + 三道具轮用 + 扩托盘腿）逐帧断言 `filled + tray ≡ fillableTotal` 全绿 ⇒ 局内账目丢不出珠。
+- **根因①（渲染层，主嫌疑）**：`host/beads-blit-carrier.ts` 图集 8×8=64 格，键 = `maskId(bead/grid/cell × holed/holeless × 珠面样式) × 配色 hex`，`_cells` 只增不减无淘汰；格满后 `_cell()` 返 undefined → `accept()` `_bail` 丢弃（warn 一次）⇒ 该 (mask, 配色) 组合的珠**永久静默不画**而底 tile 照画 ⇒ 观感缺豆。四珠面样式（默认/matte/jelly/pearl）×跨关/换豆径累计把头注预记的 4 格余量吃光，「连续玩几关」正是键数累积过程；截图「连色区域成片空 + 托盘看着空」与按色键失败形态吻合。文件头注 ponytail 行原案「余量被吃掉再抬 12 或清 `_cells`」触发。
+- **根因②（恢复层，连带实证）**：`crash-snapshot-io.ts::apply()` 位图盖回只补 `'1'` 不清 `'0'`（生产装配初盘满盘 ⇒ fill 全被拒、恢复盘恒回初盘）+ 托盘「逐槽还原」注释在而代码不存在 ⇒ 恢复后托盘恒空、中局进度重置。既有 round-trip 测试全走 `noAssemble` 夹具（空盘 ⇒ 补填可行）掩盖了生产路径。触发场景 = 「连接断开 → 重载 → BOOT 恢复」（截图左上角横幅即此场景）。
+
+**改动（用户拍板「方案 1+2 组合 + 一并修崩溃恢复托盘还原」）**：
+1. `beads-blit-carrier.ts`：`ATLAS_ROWS` 8→**12**（96 格，+2 MiB 显存）+ 帧首溢出自愈——`_cell()` 溢出置 `_overflowPending`（warn 改「下帧清空重烘」），下一帧 `beginFrame()` 清 `_cells`/`_cellCount` 重烘；单帧工作集 ≤ ~31 键 < 96 ⇒ 自愈收敛，代价 = 溢出后首帧一次重烘 + 当帧该 blit 丢一帧。
+2. `entities/grid.ts`：新增 `clearCell(row, col)` 恢复原语（无条件 `filled→empty`、计数自洽；合法性窗口同 `applyMisplacedToGrid`，bead-grid §2.1）——`retrieve` 只放行错位珠，清不掉初盘就位珠，恢复腿必须有无条件出边。
+3. `crash-snapshot-io.ts::apply()`：位图 zip 改 `'1'` fill / `'0'` clearCell（忠实盖回）+ 托盘逐槽还原循环补上（`colorIdx > 0` = holding / `0` = free；选中态快照无信息不还原，恢复后锚 = none 口径不变）。
+4. `tests/in-level-snapshot.test.ts`：新增生产装配语义 round-trip（取回 1 颗错位珠 → onPause → 重载 → filled/misplaced/逐格状态/托盘逐槽全等 + `checkBeadConservation` 绿）；既有 11 例不动全绿。
+
+**验证**：`in-level-snapshot` 12/12；sync-framework 写入 2（cocos 拷贝同批）；`pnpm run verify` 全绿（结果见提交）；`build:cocos` release 基线过。
+
+**[R] 待验**：真机复验两条——① 连续游玩 + 换珠面/豆径后不再缺豆（若 console 出现「图集溢出自愈」warn = 防线②在工作，非缺陷）；② 真机调试断线重连后恢复局中进度（盘面中局态 + 托盘珠都在）。
+
+**产出**：`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`；`games/beads/src/entities/grid.ts`；`games/beads/src/game/beads-game/crash-snapshot-io.ts`；`games/beads/tests/in-level-snapshot.test.ts`（+ cocos 同步拷贝 2）。教训引用：K-103（截图差分先控照对照）/ K-061（noAssemble 夹具误判面）/ K-054（纸面缺账 ≠ 已证伪）。

@@ -73,18 +73,22 @@ _dbgHost.__BLITDBG = (on?: boolean): boolean => {
 };
 
 /**
- * 图集网格：8×8 格 × 128 px = 1024²（一格 = 一个 `maskId|base` 组合）。
+ * 图集网格：8×12 格 × 128 px（一格 = 一个 `maskId|base` 组合）。
  *
- * `[WXG-T-254]` **底 tile 带来的键数增量（记账，⛔ 本批不扩图集）**：热路径 `maskId` 从
- * 4 个变 6 个（bead / grid tile / grid 原图 × 两档）。`maskGauge` 由 `snap.beadSize` 全局定档
- * ⇒ **单关只用一档** ⇒ 常规工作集 `3 面 × BEAD_COLOR_MAX 10 = 30 格`；两档交汇的瞬时最坏
- * `60 格 ≤ 64`——仍装得下，但只剩 4 格余量。
- * 越界的后果不是崩而是 `_cell()` 打一条 warn 后不落新配色 ⇒ 观感缺一块。
- * ponytail: 余量真被吃掉时再抬 `ATLAS_ROWS` 到 12（+2 MiB）或按关切换色集清空 `_cells`，
- * 二者均需真机读数拍板。⛔ 不要为此把 grid 原图从图集里剔掉 —— 它是 wrong 抖动格的回退路径。
+ * `[WXG-T-254]` **底 tile 带来的键数增量**：热路径 `maskId` 6 个（bead / grid tile /
+ * grid 原图 × 两档）。`maskGauge` 由 `snap.beadSize` 全局定档 ⇒ **单关只用一档** ⇒
+ * 常规工作集 `3 面 × BEAD_COLOR_MAX 10 = 30 格`。
+ * `[WXG-T-1204]`（用户拍板「方案 1+2 组合」）两级防线：
+ * ① **图集 8×8 → 8×12（96 格，+2 MiB）**——四珠面样式（默认/matte/jelly/pearl）跨关
+ *    累计键数会吃掉旧 64 格的全部余量（`_cells` 只增不减），实测形态 = 「连续玩几关
+ *    后某几色的珠整片静默不画（底 tile 照画 ⇒ 观感缺豆）」；
+ * ② **帧首溢出自愈**——仍溢出时（最坏 4 样式 × 两档交汇 ≈ 122 键）`_cell()` 置
+ *    `_overflowPending`，下一帧 `beginFrame()` 清空 `_cells` 重烘：单帧工作集
+ *    ≤ ~31 键恒 < 96 ⇒ 自愈收敛；代价 = 溢出后首帧一次重烘 + 当帧该 blit 丢一帧。
+ * ⛔ 不要为此把 grid 原图从图集里剔掉 —— 它是 wrong 抖动格的回退路径。
  */
 const ATLAS_COLS = 8;
-const ATLAS_ROWS = 8;
+const ATLAS_ROWS = 12;
 
 /**
  * `[WXG-T-254 / S5′-2]` **L0 底 tile** 画布里格面内容占的像素（128 × 30/33 ≈ 116）。
@@ -397,6 +401,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     /** [WXG-T-1005] Bootstrap launch 拿它 await 再 start loop，避免菜单第一帧闪 v1 矢量腿。 */
     public warmupPromise: Promise<number> | null = null;
     private _overflowWarned = false;
+    /** `[WXG-T-1204]` 溢出自愈旗标：`_cell()` 溢出置位，下一帧 `beginFrame()` 清空重烘后复位。 */
+    private _overflowPending = false;
 
     private _atlasCanvas: TintCanvasLike | null = null;
     private _atlasCtx: TintContext2DLike | null = null;
@@ -540,6 +546,16 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     }
 
     beginFrame(): void {
+        // `[WXG-T-1204]` 溢出自愈：上一帧有键烘不进 ⇒ 清空图集账目从 0 重烘。每帧全部
+        // 可见 blit 都会重走 `accept()`（L2 整层重放）⇒ 被清键当帧原位重烘，无残缺帧。
+        // 稳态单帧工作集 ≤ ~31 键 < 96 ⇒ 清空后立即收敛，不会逐帧循环重烘。
+        if (this._overflowPending) {
+            this._overflowPending = false;
+            this._overflowWarned = false;
+            this._cells.clear();
+            this._cellCount = 0;
+            console.warn('[BeadsBlitCarrier] 图集溢出自愈：清空键账目，本帧重烘');
+        }
         if (_blitDbg) this._dbgDump();
         // `[WXG-T-1112]` 差分复用：旧写法在这里把 `[0, _used)` 全部 `active=false`、`_borrow`
         // 再逐个 `active=true` ⇒ 每个渲染帧每颗珠吃 **2 次完整 onEnable/onDisable 周期**
@@ -792,9 +808,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         if (hit) return hit;
         if (this._cellCount >= ATLAS_COLS * ATLAS_ROWS) {
             if (!this._overflowWarned) {
-                console.warn(`[BeadsBlitCarrier] 图集 ${ATLAS_COLS * ATLAS_ROWS} 格用尽 ⇒ 新配色不落珠面`);
+                console.warn(`[BeadsBlitCarrier] 图集 ${ATLAS_COLS * ATLAS_ROWS} 格用尽 ⇒ 下帧起清空重烘（自愈）`);
                 this._overflowWarned = true;
             }
+            // `[WXG-T-1204]` 自愈旗标：不再永久拒绝新键，改由下一帧 `beginFrame()` 清空
+            // `_cells` 从头重烘（当帧本 blit 仍丢一帧，之后恢复）。
+            this._overflowPending = true;
             return undefined;
         }
         const cache = this._tintCache;
