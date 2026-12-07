@@ -121417,17 +121417,17 @@
     },
     {
       "path": "production/specs/beads-audio-upgrade-lab/checklist.md",
-      "tokens": 369,
-      "lines": 17,
-      "sha256": "3352a885d6b2fcaaa8ca5dbabf3a18ccd06fdd504f4d8f3ca3846a9f284a11ca",
+      "tokens": 450,
+      "lines": 18,
+      "sha256": "b0c99457a506e8aacb71a64942f63cfa4cbbbb7eac990baeaec4c2fc799904dc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: beads-audio-upgrade-lab（WXG-T-1195）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 355,
+          "endLine": 19,
+          "tokens": 437,
           "summary": "",
           "keywords": [
             "Checklist",
@@ -121456,23 +121456,23 @@
           "anchor": "§2 交付与验证",
           "level": 2,
           "startLine": 7,
-          "endLine": 13,
-          "tokens": 180,
-          "summary": "[x] gen-sfx.mjs --scheme=dspplus：软饱和 + 0.7ms 假双轨 + 包络跟随材质噪声（",
+          "endLine": 14,
+          "tokens": 261,
+          "summary": "[x] gen-sfx.mjs --scheme=dspplus：软饱和 + 1.0ms 假双轨 + 暖噪纹理（mulb",
           "keywords": [
             "gen",
             "sfx",
             "mjs",
             "scheme",
             "dspplus",
-            "交付与验证"
+            "mulb"
           ]
         },
         {
           "anchor": "§3 待用户",
           "level": 2,
-          "startLine": 14,
-          "endLine": 18,
+          "startLine": 15,
+          "endLine": 19,
           "tokens": 82,
           "summary": "[ ] 试听页 5 方案 A/B 对比后拍板（可组合：音色档 V0/DSP+/U1 × 行为档 U2-a/U3）",
           "keywords": [
@@ -121484,17 +121484,17 @@
     },
     {
       "path": "production/specs/beads-audio-upgrade-lab/spec.md",
-      "tokens": 2473,
-      "lines": 91,
-      "sha256": "621de08fac944248a4b4b5ed1bdc758a766ed7eb21eca6cf3d1e9002ac36a88d",
+      "tokens": 2781,
+      "lines": 93,
+      "sha256": "0ec8295395223c58ede586750d150f889c171892cfdf65ed0ebd04a786d077e3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads 音频升级实验室：5 方案可切换对比（WXG-T-1195）",
           "level": 1,
           "startLine": 1,
-          "endLine": 92,
-          "tokens": 2451,
+          "endLine": 94,
+          "tokens": 2759,
           "summary": "Feature: beads-audio-upgrade-lab",
           "keywords": [
             "Beads",
@@ -121526,7 +121526,7 @@
           "level": 2,
           "startLine": 24,
           "endLine": 37,
-          "tokens": 512,
+          "tokens": 531,
           "summary": "V0 现版基线（1194 产物） audioAssets.ts（base 配方） temp/sfx-clips/ 已上线",
           "keywords": [
             "audioAssets",
@@ -121541,8 +121541,8 @@
           "anchor": "§3 DSP+ 改良配方（`--scheme=dspplus`，确定性零随机）",
           "level": 2,
           "startLine": 38,
-          "endLine": 47,
-          "tokens": 215,
+          "endLine": 49,
+          "tokens": 504,
           "summary": "在 base 配方渲染完成后追加三段后处理（applyDspPlus，mulberry32 种子 PRNG，L4 合规）",
           "keywords": [
             "--scheme=dspplus",
@@ -121556,8 +121556,8 @@
         {
           "anchor": "§4 U2-a 确定性微扰表（游戏侧接入正本）",
           "level": 2,
-          "startLine": 48,
-          "endLine": 55,
+          "startLine": 50,
+          "endLine": 57,
           "tokens": 84,
           "summary": "",
           "keywords": [
@@ -121568,8 +121568,8 @@
         {
           "anchor": "§5 U3 强减法参数清单（试听页模拟口径）",
           "level": 2,
-          "startLine": 56,
-          "endLine": 61,
+          "startLine": 58,
+          "endLine": 63,
           "tokens": 79,
           "summary": "1. 批量落子：AUDIO_PLACE_BATCH_MAX_BEATS 3 → 1（只保留末珠触底一记）；",
           "keywords": [
@@ -121581,8 +121581,8 @@
         {
           "anchor": "§6 U1 素材录入规格（用户可执行）",
           "level": 2,
-          "startLine": 62,
-          "endLine": 80,
+          "startLine": 64,
+          "endLine": 82,
           "tokens": 556,
           "summary": "⛔ 用户无真拼豆道具 ⇒ 用家用替代品拟音（行业惯例：要材质手感不要语义还原）或直接走 CC0 采样库：",
           "keywords": [
@@ -121594,8 +121594,8 @@
         {
           "anchor": "§7 验收（WHEN / THEN）",
           "level": 2,
-          "startLine": 81,
-          "endLine": 88,
+          "startLine": 83,
+          "endLine": 90,
           "tokens": 200,
           "summary": "WHEN 试听页打开并切换 5 档方案 THEN 每档可独立播放 22 条单点 + 6 组情景连播，切换即时生效，U1 ",
           "keywords": [
@@ -121607,8 +121607,8 @@
         {
           "anchor": "§8 拍板后接入路径（另立执行批）",
           "level": 2,
-          "startLine": 89,
-          "endLine": 92,
+          "startLine": 91,
+          "endLine": 94,
           "tokens": 87,
           "summary": "用户听完在 5 方案中拍板（可组合：音色档 × U2-a/U3）→ 领新执行批：改 audioAssets.ts 生成档",
           "keywords": [

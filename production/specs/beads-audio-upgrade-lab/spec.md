@@ -26,7 +26,7 @@
 | # | 方案 | 实现层 | 试听页切换 | 游戏侧接入成本 | 包体影响 | 状态 |
 |---|---|---|---|---|---|---|
 | **V0** | 现版基线（1194 产物） | `audioAssets.ts`（base 配方） | `temp/sfx-clips/` | 已上线 | 119.7 KB | ✅ 现役 |
-| **DSP+** | 合成管线改良：软饱和 `tanh(1.8x)` + 0.7ms 假双轨厚度 + 包络跟随材质噪声纹理 | `gen-sfx.mjs --scheme=dspplus`（不覆写资产） | `temp/sfx-clips-dspplus/` | 重跑一次 `gen-sfx.mjs --scheme=dspplus` 即换装，零代码 | 同预算（同时长 96kbps） | ✅ 本单产出可对比 |
+| **DSP+** | 合成管线改良：软饱和 `tanh(2.6x)` + 1.0ms 假双轨厚度 + 暖噪纹理 + **拟音层叠**（11 条旋律类 clip 混入 Kenney 真采样起音瞬态） | `gen-sfx.mjs --scheme=dspplus`（不覆写资产） | `temp/sfx-clips-dspplus/` | 重跑一次 `gen-sfx.mjs --scheme=dspplus` 即换装，零代码 | 同预算（同时长 96kbps） | ✅ 本单产出可对比 |
 | **U1** | Foley 实录覆写轨（5 条高频 clip 原位替换，质感天花板） | `games/beads/audio/sfx-raw/<id>.wav`（机制已就绪，存在即优先） | `temp/sfx-clips-u1/`（缺素材置灰） | 录入 WAV 后重跑 `gen-sfx.mjs`，零代码 | ≈0（同时长原位替换） | ⏳ 机制就绪、素材待录入 |
 | **U2-a** | 确定性微扰轮转（防机关枪重复感） | 运行时（`placeBeat`/`_sfx` 处叠确定性表） | 试听页行为模拟（表见 §4） | ~20 行 + 机验，零新资产 | 0 | ✅ 页面可模拟；接入待拍板 |
 | **U3** | 强减法沉静档 | 调参（`BATCH_MAX_BEATS 3→1`、告急前段 −4dB、取消 `board:selected` 选音） | 试听页行为模拟 | 参数批 + `audio-events` 判据修订（A05-04/11） | 0 | ✅ 页面可模拟；接入待拍板 |
@@ -39,9 +39,11 @@
 
 在 base 配方渲染完成后追加三段后处理（`applyDspPlus`，mulberry32 种子 PRNG，L4 合规）：
 
-1. **软饱和**：`y = tanh(1.8·x)/tanh(1.8)`——引入偶次谐波暖感，削掉加法合成的「玻璃感」硬边；
-2. **假双轨厚度**：混入 0.7ms 延迟 × 0.10 电平的同信号——模拟双话筒拾音的空间厚度；
-3. **材质噪声纹理**：包络跟随（4ms 平滑）× 低电平带噪（−26dB 级）——补真实表面的摩擦底噪，是「去 midi 味」的关键一段。
+1. **软饱和**：`y = tanh(2.6·x)/tanh(2.6)`——引入偶次谐波暖感，削掉加法合成的「玻璃感」硬边（用户反馈「五档听起来一样」后 DRIVE 1.8→2.6 拉开可闻差距）；
+2. **假双轨厚度**：混入 1.0ms 延迟 × 0.18 电平的同信号——模拟双话筒拾音的空间厚度；
+3. **材质噪声纹理**：包络跟随（4ms 平滑）× 低电平暖噪（一阶低通 0.6ms，−18dB 级）——补真实表面的摩擦底噪，是「去 midi 味」的关键一段。
+
+**[WXG-T-1195 追加] ④ 拟音层叠（旋律类 clip）**：9 条旋律类（combo_t1/t2/t3、color_complete、timeup、clear、powerup、star、revive_ok、combo_break）+ tray_full 无法纯替换（须守 G 大调音高结构）⇒ 在 RECIPES 之后、全局 3800Hz 软低通之前，混入真采样打击瞬态（Kenney CC0：`tex_wood_light.ogg`←impactWood_light_000 作马林巴类起音、`tex_glass_light.ogg`←impactGlass_light_000 作钢片琴类起音，均已入库 `games/beads/audio/sfx-raw/`），层增益按 buf 峰值比例缩放（0.18–0.30，表正本 = `gen-sfx.mjs` `FOLEY_LAYERS`，onset 对齐各配方 strike 时刻）。S8 反刺耳门仍覆盖层样本（混入点在低通前）。`--scheme=dspplus` 启用；测试直调 `renderClip` 不传层 ⇒ base 零漂移；运行统计行「拟音层叠 = x/2 纹理」防缺料再犯。
 
 产物：`node gen-sfx.mjs --scheme=dspplus --clips-dir=temp/sfx-clips-dspplus --no-assets`（⛔ `--no-assets` 不覆写现役 `audioAssets.ts`；时长与预算与 base 完全同构）。
 

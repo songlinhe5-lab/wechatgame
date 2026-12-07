@@ -413,14 +413,53 @@ const RECIPES = {
     },
 };
 
+/* ───────────────── [WXG-T-1195] 拟音层叠（melody 类 clip 的真采样起音瞬态） ───────────────── */
+
+/**
+ * 旋律类 clip 无法纯替换（须守 G 大调音高结构）⇒ 行业做法是层叠：真采样打击瞬态
+ * （Kenney impact-* CC0，已入库 `games/beads/audio/sfx-raw/tex_*.ogg`）作每颗音符的
+ * 起音「实体感」，DSP 音高尾巴保留旋律。增益按 buf 当前峰值比例缩放，混入点在
+ * RECIPES 之后、全局 3800Hz 软低通之前 ⇒ S8 反刺耳门仍然覆盖层样本。
+ * 仅 `--scheme=dspplus` 启用；测试直调 renderClip 不传 foley ⇒ base 行为零漂移。
+ */
+const FOLEY_LAYERS = {
+    sfx_combo_t1: { tex: 'tex_wood_light', onsets: [0, 95], gain: 0.30 },
+    sfx_combo_t2: { tex: 'tex_wood_light', onsets: [0, 45, 90], gain: 0.28 },
+    sfx_combo_t3: { tex: 'tex_wood_light', onsets: [0, 30], gain: 0.26 },
+    sfx_color_complete: { tex: 'tex_wood_light', onsets: [0, 38, 76, 114], gain: 0.26 },
+    sfx_timeup: { tex: 'tex_wood_light', onsets: [0, 95, 190], gain: 0.26 },
+    sfx_clear: { tex: 'tex_glass_light', onsets: [0, 130, 260, 390], gain: 0.24 },
+    sfx_powerup: { tex: 'tex_glass_light', onsets: [0, 60, 120], gain: 0.22 },
+    sfx_star: { tex: 'tex_glass_light', onsets: [0], gain: 0.24 },
+    sfx_revive_ok: { tex: 'tex_glass_light', onsets: [120], gain: 0.20 },
+    sfx_combo_break: { tex: 'tex_wood_light', onsets: [0], gain: 0.18 },
+    sfx_tray_full: { tex: 'tex_wood_light', onsets: [0, 220], gain: 0.24 },
+};
+
 /* ───────────────────────── 渲染 → PCM ───────────────────────── */
 
 /** 渲染单条 DSP 轨（导出供 `audio-asmr-assets.test.ts` 做确定性/上限机验）。 */
-export function renderClip(spec, sr = SR) {
+export function renderClip(spec, sr = SR, foley = null) {
     const n = Math.round((spec.targetMs / 1000) * sr);
     const buf = new Float64Array(n);
     const rng = mulberry32(fnv1a(`wxg-asmr:${spec.id}`));
     RECIPES[spec.id](buf, rng, sr);
+    // [WXG-T-1195] 拟音层叠：真采样瞬态按 buf 峰值比例缩放后叠加（须在低通前，见 FOLEY_LAYERS 注）。
+    if (foley && foley.tex && foley.tex.length > 0) {
+        let bufPeak = 0;
+        let texPeak = 0;
+        for (let i = 0; i < buf.length; i++) bufPeak = Math.max(bufPeak, Math.abs(buf[i]));
+        for (let i = 0; i < foley.tex.length; i++) texPeak = Math.max(texPeak, Math.abs(foley.tex[i]));
+        const ls = bufPeak > 0 && texPeak > 0 ? (foley.gain * bufPeak) / texPeak : 0;
+        for (const t0 of foley.onsets) {
+            const off = Math.round((t0 / 1000) * sr);
+            for (let i = 0; i < foley.tex.length; i++) {
+                const idx = off + i;
+                if (idx >= n) break;
+                buf[idx] += foley.tex[i] * ls;
+            }
+        }
+    }
     // [WXG-T-1194] 全员柔低通兜底 ≤3800Hz（spec §3.4 反刺耳硬门槛的第一道结构性防线）。
     runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     tailFade(buf, sr, 12);
@@ -728,9 +767,26 @@ async function runOnce(kbps) {
     const assets = {};
     const durations = {};
     const sizes = {};
+    // [WXG-T-1195] dspplus 方案预载拟音纹理样本（rawTrackToPcm 同管线：静音裁剪+归一+capMs 钳位）。
+    const foleyTex = {};
+    let foleyLoaded = 0;
+    if (SCHEME === 'dspplus') {
+        const texIds = [...new Set(Object.values(FOLEY_LAYERS).map((l) => l.tex))];
+        for (const texId of texIds) {
+            const pcm = await rawTrackToPcm(texId, 1500);
+            if (pcm) {
+                foleyTex[texId] = Float64Array.from(pcm.samples, (v) => v / 32768);
+                foleyLoaded++;
+            }
+        }
+    }
+    const foleyTotal = new Set(Object.values(FOLEY_LAYERS).map((l) => l.tex)).size;
     for (const c of SFX_TABLE) {
         const raw = await rawTrackToPcm(c.id, c.capMs);
-        let { samples, ms } = raw ?? renderClip(c);
+        const layer = !raw && FOLEY_LAYERS[c.id] && foleyTex[FOLEY_LAYERS[c.id].tex]
+            ? { tex: foleyTex[FOLEY_LAYERS[c.id].tex], onsets: FOLEY_LAYERS[c.id].onsets, gain: FOLEY_LAYERS[c.id].gain }
+            : null;
+        let { samples, ms } = raw ?? renderClip(c, SR, layer);
         // [WXG-T-1195] dspplus 方案位：仅 base DSP 轨追加后处理（实录 raw 轨保持原样——实录不改良）。
         if (!raw && SCHEME === 'dspplus') samples = applyDspPlus(samples, SR);
         const over = ms > c.capMs;
@@ -746,18 +802,19 @@ async function runOnce(kbps) {
         rows.push({ id: c.id, desc: c.desc, ms, 上限ms: c.capMs, mp3KB: kb(bytes), b64KB: kb(base64.length), pcmKB: kb(Math.ceil((ms / 1000) * SR) * 4), 轨: raw ? 'raw' : 'dsp', 编码器: enc, 状态: over ? '⚠ 超上限' : 'ok' });
         rmSync(wavPath, { force: true });
     }
-    return { rows, assets, durations, sizes };
+    return { rows, assets, durations, sizes, foleyLoaded, foleyTotal };
 }
 
 // 仅 CLI 直跑时执行主流程（`audio-asmr-assets.test.ts` import 本文件取纯函数，⛔ 不触发副作用）。
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-const { rows, assets, durations, sizes } = await runOnce(KBPS);
+const { rows, assets, durations, sizes, foleyLoaded, foleyTotal } = await runOnce(KBPS);
 console.table(rows);
 
 const totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0));
 const rawCount = rows.filter((r) => r.轨 === 'raw').length;
 console.log(`实录轨使用 = ${rawCount}/22 条（其余回落 base DSP）${rawCount === 0 ? ' ｜ ⚠ sfx-raw/ 无素材 ⇒ 本产物与 base 完全相同（U1 档将「点亮但听感不变」）' : ''}`);
+if (SCHEME === 'dspplus') console.log(`拟音层叠 = ${foleyLoaded}/${foleyTotal} 纹理样本已载入（覆盖 ${Object.keys(FOLEY_LAYERS).length} 条旋律类 clip）${foleyLoaded < foleyTotal ? ' ｜ ⚠ 缺料 clip 回落纯 DSP' : ''}`);
 const totalPcm = Object.values(durations).reduce((a, ms) => a + Math.ceil((ms / 1000) * SR) * 4, 0);
 console.log(`base64 总量（进 JS 源码，主包按此计）= ${totalB64} KB ｜ 预算 ${B64_BUDGET_KB} KB ｜ 估算解码 PCM = ${kb(totalPcm)} KB ｜ 预算 ${kb(1_258_291)} KB`);
 if (totalB64 > B64_BUDGET_KB && KBPS !== 64) {
