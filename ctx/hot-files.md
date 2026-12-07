@@ -25,15 +25,15 @@
 
 §wechatgame 项目长期笔记=1+86 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+24 · §常用脚本=37+11 · §SubAgent=48+4 · §Rules=52+4 · §Hooks=56+7 · §Headless / CI=63+8 · §已知限制=71+16
 
-## `production/TASKS.md` — 495 行 / 154467 tok / 实测读 4 次
+## `production/TASKS.md` — 496 行 / 154641 tok / 实测读 4 次
 
-§WXG 任务台账（SSOT）=1+496 · §待排（backlog，无号，立项时领取…=466+31
+§WXG 任务台账（SSOT）=1+497 · §待排（backlog，无号，立项时领取…=467+31
 
 ## `production/qa/beads/test-cases.md` — 67 行 / 4029 tok / 实测读 15 次
 
 §《拼豆填色消除》(beads) 测试用…=1+68 · §分片索引（WXG-T-225 · 13…=19+25 · §锚点迁移表（旧锚点 → 新文件；只到 …=44+18 · §引用与追加规则=62+7
 
-## `my-skills/INDEX.md` — 167 行 / 5481 tok / 实测读 61 次
+## `my-skills/INDEX.md` — 167 行 / 5518 tok / 实测读 61 次
 
 §wxgame skill 家族 IND…=1+168 · §1 清单（现役 56 个挂五 IDE …=6+40 · §1b. 外来通用·AI 编程工作流（2…=46+69 · §2 默认管线顺序与何时不走全 SOP=115+8 · §3 Skill 优先级（冲突时高者胜）=123+19 · §4 路径约定=142+15 · §5 冲突裁决链=157+7 · §6 Provenance 说明=164+5
 > 本表只列 8 / 10 节：其余 2 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
@@ -117,10 +117,10 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+100 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+90
 
-## `production/TASKS-DETAIL.md` — 15557 行 / 526025 tok
+## `production/TASKS-DETAIL.md` — 15572 行 / 526626 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+15558 · §WXG-T-1184=15336+21 · §WXG-T-1185=15357+24 · §WXG-T-1186=15381+25 · §WXG-T-1187=15406+24 · §WXG-T-1188=15430+16 · §WXG-T-1189=15446+23 · §WXG-T-1190=15469+20 · §WXG-T-1191=15489+20 · §WXG-T-1192=15509+10 · §WXG-T-1193=15519+12 · §WXG-T-1194=15531+16 · §WXG-T-1195=15547+12
-> 本表只列 13 / 1440 节：其余 1427 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
+§WXG 任务台账 · 详情（标题制正文…=1+15573 · §WXG-T-1185=15357+24 · §WXG-T-1186=15381+25 · §WXG-T-1187=15406+24 · §WXG-T-1188=15430+16 · §WXG-T-1189=15446+23 · §WXG-T-1190=15469+20 · §WXG-T-1191=15489+20 · §WXG-T-1192=15509+10 · §WXG-T-1193=15519+12 · §WXG-T-1194=15531+16 · §WXG-T-1195=15547+14 · §WXG-T-1196=15561+13
+> 本表只列 13 / 1441 节：其余 1428 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次
 

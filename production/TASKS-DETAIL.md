@@ -15555,3 +15555,18 @@ tick 18.1  引 3.5  空 16.4 ms
 **验证**：dspplus 与 base 产物逐条 DIFFERENT（mean |Δ|≈3178/32768，变换确生效）、时长逐条一致、`audioAssets.ts` 零触碰；试听页内联脚本语法检查过；`audio-asmr-assets.test.ts` 17/17 绿（base 配方与现役资产零漂移）；`check:tasks` 登记 face 过。**⛔ 零 `games/beads/src/` 改动、零镜像同步、零 L0 契约改动**（纯实验室层，防冻结常量被实验性改动污染）。
 
 **产出**：`production/specs/beads-audio-upgrade-lab/{spec,checklist}.md`；`my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`（scheme/no-assets 位）；`dev/harness/audio-audition.html`（5 档切换器）。
+
+---
+
+## WXG-T-1196
+
+**名称**：音频生成链路切 ElevenLabs + Stable Audio（BGM / SFX）
+
+**状态**：✅ 完成（2026-12-07，代码与文档层；真实调用待用户 key）
+
+**做法**：用户给出两平台（`elevenlabs.io` / `stableaudio.com`）为 music 与音效的生成来源，要求 skill 改走其 MCP 或 API、失败回退提示词并跑通链路。落地：① `gen-music.mjs` 移除百炼 fun-music，改 **Stable Audio 2.5**（`POST api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio`，multipart，1–190 s，8 credits）为默认、**ElevenLabs Music**（`POST api.elevenlabs.io/v1/music`，`music_length_ms` 3–600 s）为 `--provider eleven`；同步取字节，ffmpeg 首尾 12 ms 淡化 + 64 kbps 转码守 §4.2 预算。② 新增 `gen-sfx-cloud.mjs`：**ElevenLabs Sound Effects**（`/v1/sound-generation`，0.5–30 s）默认、Stable Audio 备选；22 条英文 prompt 与 `SFX_TABLE` id 单源，产物落 `games/beads/audio/sfx-raw/<id>.mp3` 后复用 `gen-sfx.mjs` 的裁剪/归一/base64 打包；`--check/--dry/--print-prompts` 零计费。③ `SKILL.md` §1.1/§1.2 换平台，新增 §1.4「接口失败 → 提示词 + 落盘目录 + 格式」回退表；凭证名 `STABILITY_API_KEY` / `ELEVENLABS_API_KEY`（`.env.local`）。④ 本仓未装两平台 MCP（`my-mcp/servers.json` 仅微信/Cocos/headroom）⇒ 走 HTTP API。
+
+**验证**：端点实测 `api.elevenlabs.io` 回 422（鉴权前参数校验）、`api.stability.ai` 回 401 ⇒ URL 形状可达；两脚本 `--check` 在无 key 时正确报「未读到」并 exit 2；假 key 调用均输出「prompt + 落盘路径 + 格式 + 网页入口」回退 JSON；`gen-sfx.mjs --dry` 本地 DSP 兜底 118.9 KB ≤120 KB 预算；`node --check` 通过；`check:links` / `ctx:check` / `ctx:build` 绿。**⛔ 未做真实生成**（`.env.local` 无两平台 key），故「无缝循环」「真机可闻」仍不得写。
+
+**产出**：`my-skills/wxgame-audio-gen/SKILL.md`；`my-skills/wxgame-audio-gen/scripts/{gen-music.mjs,gen-sfx-cloud.mjs}`；`my-skills/INDEX.md` 条目同步。
+

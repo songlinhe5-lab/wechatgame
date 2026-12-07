@@ -31,7 +31,7 @@
 | 域·AI | `game-ai-design` | NPC AI 三层解耦（decide/steer/path）、行为树、寻路；当前无 NPC 玩法，备用 |
 | 执行 | `indie-game-ost-pack` | 生成 8–15 首原创配乐（audio-spec 的执行层） |
 | 执行 | `game-ui-voice-pack` | 生成 UI 口播语音文件（audio-spec 的执行层）；需 Beatra 授权。**本仓已开 Token Plan ⇒ 口播默认先走 `wxgame-audio-gen §1.3`**（见该件运行纪律④） |
-| 执行 | `wxgame-audio-gen` | **生成音频资产并接工程**（三条产出路）：BGM 走阿里云百炼 `fun-music`（同步返回音频 url，需 key+业务空间 ID，计费）；音效走本地 `jsfxr`（零网络、零付费、确定性）；**UI 口播走 §1.3 云端 TTS（`gen-tts.py`，Token Plan，零 Beatra 依赖）**。⇒ 不装外部 pack 也能交付全套音频。**接线现状：产物可用，运行时消费者未接 ⇒ 只生成文件不会响** |
+| 执行 | `wxgame-audio-gen` | **生成音频资产并接工程**（三条产出路）：BGM 走 **Stable Audio 2.5 / ElevenLabs Music**（HTTP API，需 `STABILITY_API_KEY` / `ELEVENLABS_API_KEY`，计费）；音效走 **ElevenLabs Sound Effects**（可切 Stable Audio），落 `sfx-raw/` 后由 `gen-sfx.mjs` 裁剪打包；API 失败回退「提示词 + 落盘路径 + 格式」，本地 DSP 兜底。**UI 口播走 §1.3 云端 TTS（`gen-tts.py`，Token Plan，零 Beatra 依赖）**。⇒ 不装外部 pack 也能交付全套音频。**接线现状：产物可用，运行时消费者已接（`assetFile` / base64）** |
 | 执行 | `wxgame-image-gen` | **生成/修改图像资产**：四能力（原型・固定风格二级页・单元素切图・定稿局部微调）各配 top2 模型与可复制命令；**两条云后端 `--profile maas｜token-plan`**（后者多一条**图像编辑**腿，但无 2.1 系、无非 pro 3.0）；**抠图默认本地 PIL 洪水填充，默认不上大模型**。选型裁定正本仍是 `games/beads/design/ai-workflows/model-matrix.md`（端点参数实测值→同目录 `backend-token-plan.md`）⇒ 冲突以矩阵为准 |
 | 执行 | `wxgame-bead-surface` | **珠面持续设计双轨工作流**（`games/beads/design/ai-workflows/bead-surface-gen.py`）：Studio 参数化光照生成 + AI 生图通道提取，统一产出 128×128 RGBA `holed/holeless` tint 掩码与四色着色预览图，并附装扮馆与 `bead-tint-mask.ts` 接线清单 |
 | 执行 | `wxgame-bead-level-gen` | **拼豆关卡双管线制作工作流（Token Plan & Figma）**：从主题选材、小关梯度分配、防碎点提示词编写，到走 Token Plan（`qwen-image-3.0-pro`）或 Figma（`generate_vector_illustration` + `figma-to-bead.py` + 画布精修）出豆与量化验收的完整闭环 |

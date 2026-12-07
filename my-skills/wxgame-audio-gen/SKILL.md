@@ -1,9 +1,9 @@
 ---
 name: wxgame-audio-gen
-description: 生成可入库的 BGM（百炼 fun-music）或音效（本地 jsfxr）并接进工程时使用。触发：生成 BGM、做音效、audioAssets。规格走 wxgame-audio-spec，口播走 game-ui-voice-pack。
+description: 生成可入库的 BGM / 音效并接进工程时使用（ElevenLabs Sound Effects + Stable Audio 2.5 API，失败回退提示词+本地 DSP）。触发：生成 BGM、做音效、audioAssets。规格走 wxgame-audio-spec，口播走 game-ui-voice-pack。
 ---
 
-# wxgame 音频资产生成（BGM 云端 + 音效本地）
+# wxgame 音频资产生成（BGM / SFX 云端 API + 本地兜底）
 
 本 skill 属 wxgame 家族（管线顺序与冲突裁决见 `my-skills/INDEX.md`）。
 **它是执行层**：先有 `wxgame-audio-spec` 的事件表与时长上限，本 skill 才照语义产资产。
@@ -16,54 +16,67 @@ description: 生成可入库的 BGM（百炼 fun-music）或音效（本地 jsfx
 | 要一把生成整套 SFX 并出 base64 资产表 | 要 UI 口播语音 → §1.3 云端口播（零外部 pack）；或 `game-ui-voice-pack`（需 Beatra 授权） |
 | 要把资产算进包体预算并出实测表 | 要改玩法/时序数值 → 那是 `systems-index §3` 变更单 |
 
-## 1. 三条产出路径
+## 1. 三条产出路径 + 回退口径
 
-### 1.1 音效 —— 本地确定性物理建模 DSP（WXG-T-1165 换代，替代旧 jsfxr）
+### 1.1 音效 —— 云端生成（默认）+ 本地 DSP 兜底
 
 ```bash
-node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs            # 写 audioAssets.ts + 打印 21 条实测表
-node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --dry --sr 22050 --kbps 64
-node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --raw-dir games/beads/audio/sfx-raw   # 实录覆写轨
+# 零计费先看：凭证 / 计划 / 全部提示词
+node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --check
+node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --print-prompts
+node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --dry --all
+
+# 生成（默认 ElevenLabs Sound Effects；计费，先报明再跑）
+node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --all
+node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --id sfx_place,sfx_star
+
+# 收尾：裁剪 / 归一 / 编码进 base64 资产表（raw 存在即优先）
+node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs
 ```
 
-- **双轨**：① `sfx-raw/<id>.wav` 存在 ⇒ 覆写轨优先（ffmpeg `silenceremove=-45dB + loudnorm=-16:tp=-1.5`
-  裁剪归一，无 ffmpeg 时纯 JS 同语义回退；截断 ≤ `capMs` + 末 12ms 淡出）；② 缺省 = 脚本内
-  `RECIPES` 物理建模 DSP 轨（Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 +
-  包络塑形），目标质感 = ABS 塑料珠 1.8–3.8 kHz 硬瞬态 + 260 Hz 木托盘共振。
-- **确定性**：⛔ `Math.random()`；噪声源 = FNV-1a(`wxg-asmr:${id}`) + Mulberry32。同机两遍产物
-  除头注时间戳外逐字节一致（S1-① 判据）。
-- **编码器**：优先 `lame -m m -b <KBPS> -q 2`；本机无 lame 时自动回退 **lamejs**（LAME 3.98 JS 移植，
-  装载自 `$LAMEJS_DIR/node_modules/lamejs` 或仓根 `temp/tools-lamejs/`，⛔ 不入仓）。
-- 配方表 `SFX_TABLE` 21 条（beads 闭合集），每条 `capMs`（= `ux-spec §5` 硬上限，转录进
-  `audio-dispatch DURATION_CAP_MS`）+ `targetMs`（设计时长 ≤ 上限）；**id 必须与 `tuning.ts` 的
-  `AUDIO_CLIP_*` 一致**；产物三导出 = `AUDIO_ASSETS` / `AUDIO_ASSET_SIZES` / `AUDIO_ASSET_DURATIONS_MS`。
+- **链路**：云端只产素材 → `games/<game>/audio/sfx-raw/<id>.mp3` → `gen-sfx.mjs` 按 `capMs` 裁剪
+  （-45dB 静音裁剪 + RMS≈−16 dBFS + 峰值 −1.5 dBTP + 末 12 ms 淡出）+ `lame` 96 kbps mono
+  → `games/<game>/src/config/audioAssets.ts`（三导出，进主包 JS）。
+- **默认 ElevenLabs** `POST /v1/sound-generation`（`xi-api-key`，`model_id=eleven_text_to_sound_v2`，
+  `duration_seconds` 允许 0.5–30 s，短句按 `capMs+0.2 s` 申请、随后裁到上限）。
+  备选 `--provider stableaudio`：`POST v2beta/audio/stable-audio-2/text-to-audio`，`duration` 1–190 s，8 credits/次。
+- **提示词是资产**：22 条英文 prompt 在 `scripts/gen-sfx-cloud.mjs` 的 `PROMPTS`（与 `SFX_TABLE` id 一一对应）。
+  接口失败时脚本**逐条打印 prompt + 目标路径 + 格式**，可直接贴网页版。
+- **本地兜底（API 全挂时）**：`gen-sfx.mjs` 无 raw 素材即走 `SFX_TABLE` 的物理建模 DSP 轨
+  （Modal Synthesis + RBJ Biquad，确定性 PRNG，⛔ `Math.random()`），产物与云端链路同一编码/预算口径。
 - 预算：全套 base64 ≤ `AUDIO_SFX_BASE64_BUDGET_KB`（120 KB，超则自动降 96→64 kbps 重编）；
   估算解码 PCM ≤ `AUDIO_SFX_PCM_BUDGET_BYTES`（1.2 MB）。实测值必须贴进会话结论与 QA 台账。
-- ⚠ 旧 jsfxr 路线（8-bit 电子感）已退役；`audio-spec §1` 负面清单①「不做 8-bit 方波爆裂音」
-  由 DSP 轨结构性满足（无方波振荡器，全 modal/噪声 + 低通）。
+- 配方表 `SFX_TABLE` 22 条（beads 闭合集），`capMs` = `ux-spec §5` 硬上限；**id 必须与 `tuning.ts` 的
+  `AUDIO_CLIP_*` 一致**；旧 jsfxr 路线（8-bit 电子感）已退役。
 
-### 1.2 背景音乐 —— 阿里云百炼 fun-music
+### 1.2 背景音乐 —— Stable Audio 2.5（默认）/ ElevenLabs Music
 
 ```bash
-export DASHSCOPE_API_KEY="sk-xxx"        # 脚本不落盘、不打印 key
+# Stable Audio（默认）
 node my-skills/wxgame-audio-gen/scripts/gen-music.mjs \
-  --prompt "手作拼豆治愈系，音乐盒与软电钢，舒缓、不抢注意力、无鼓，游戏背景音乐" \
-  --instrumental --out games/beads/assets/audio/bgm_main.mp3 --loop 40
+  --prompt "Gentle handmade bead-craft game background music, music box and soft electric piano, warm, calm, no drums, no vocals, seamless loop" \
+  --duration 60 --kbps 64 --out games/beads/audio/bgm_porch.mp3
+
+# ElevenLabs Music（备选）
+node my-skills/wxgame-audio-gen/scripts/gen-music.mjs --provider eleven \
+  --prompt "..." --duration 60 --kbps 64 --out games/beads/audio/bgm_porch.mp3
+
+node my-skills/wxgame-audio-gen/scripts/gen-music.mjs --check      # 零计费验证凭证
 ```
 
-- 端点与语义（官方文档 2026-09-23 抓取）：`POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/music/generation`，
-  `Authorization: Bearer $DASHSCOPE_API_KEY`，body `{model, input:{prompt|lyrics, is_instrumental, gender}}`，
-  **同步**返回 `output.audio.url`（要再 GET 一次下载）；`format` = `mp3|wav`；
-  `v1` 支持纯音乐 `is_instrumental`（此时 `lyrics`/`gender` 被忽略）与 `gender`（仅 v1）。
-- 需要 **业务空间 ID**（`--workspace`，或环境变量 / 仓库根 `.env.local` 里的 `DASHSCOPE_WORKSPACE_ID`）。
-- **计费**：属云端付费服务 ⇒ 首次调用前必须向用户报明并得到同意；一次一首，别默认批量。
-- 已探路部分（2026-09-23 用假 key）：**端点可达、请求确实发出、失败体为平铺
-  `{request_id, code, message}`**（网关回 401 `InvalidApiKey`）⇒ URL 形状与网络已验。
-- ⚠ **成功路径仍未实测**（需真 key）：`output.audio.url` 的确切层级、`format` 挂在
-  `parameters` 还是 `input`、url 有效期。脚本在取不到 url 时会**打印真实响应结构**要求改，
-  而不是猜；首次真实调用请保留输出以便校准。
-- ⚠ 该模型**不承诺无缝循环**：`--loop N` 只是裁到 N 秒并淡出；接缝质量必须真听复验，
-  规格里（`audio-spec §3.2`）在验过之前不得写"无缝"。
+- **Stable Audio**：`POST https://api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio`
+  （`authorization: Bearer $STABILITY_API_KEY`，`accept: audio/*`，multipart：`prompt` / `duration` 1–190 / `model=stable-audio-2.5` / `output_format=mp3|wav`），
+  同步返回音频字节，响应头带 `seed` / `finish-reason`。**8 credits/次**。
+- **ElevenLabs Music**：`POST https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128`
+  （`xi-api-key: $ELEVENLABS_API_KEY`，JSON：`prompt` / `music_length_ms` 3000–600000 / `model_id=music_v2_5` / `force_instrumental`），
+  同步返回音频字节，响应头带 `song-id`。
+- **凭证**：仓库根 `.env.local`（已 gitignore）或环境变量 —— `STABILITY_API_KEY` / `ELEVENLABS_API_KEY`。
+  脚本不打印 key；`--check` 只报「读到/未读到」。
+- **落盘与口径**：`games/<game>/audio/<name>.mp3`（⛔ 不放 `cocos/assets/`），运行时用
+  `AudioVoice.assetFile: 'audio/<name>.mp3'`；`--kbps 64` 由 ffmpeg 转码并加首尾 12 ms 淡化，
+  守 `audio-spec §4.2` BGM ≤1536 KB。
+- **计费**：云端付费 ⇒ 首次真实调用前报明并得到同意；一次一首，不默认批量。
+- ⚠ 两个模型都**不承诺无缝循环**：接缝必须真听复验，验过前规格里（`audio-spec §3.2`）不得写"无缝"。
 
 ### 1.3 UI 口播 —— 云端口播 TTS（零 Beatra 依赖，需 Token Plan key）
 
@@ -86,6 +99,20 @@ python3 my-skills/wxgame-audio-gen/scripts/gen-tts.py --list lines.tsv --out gam
 - 本脚本**不截断、不改 id、不发明规格**：时长上限与是否进 `AUDIO_CLIP_*` 闭合集，仍看
   `wxgame-audio-spec`；接进 `audio-voices.ts` 时按 §2 末两行判「走 `asset` 还是 `assetFile`」。
 
+### 1.4 两条 API 都失败时（回退口径，直接照此交付）
+
+| 产出 | 提示词 | 落盘路径 | 格式 |
+|---|---|---|---|
+| BGM | `Gentle handmade bead-craft game background music, music box and soft electric piano, warm, calm, no drums, no vocals, seamless loop` | `games/<game>/audio/bgm_porch.mp3` | mp3 · 44.1 kHz · 60 s · 64 kbps · 首尾 12 ms 淡化 · ≤1536 KB |
+| SFX ×22 | 跑 `gen-sfx-cloud.mjs --print-prompts` 导出（脚本也在每条失败时把 prompt 打在错误里） | `games/<game>/audio/sfx-raw/<id>.mp3` | mp3 · 44.1 kHz · mono · 生成 0.5–2 s，由 `gen-sfx.mjs` 裁到 `capMs` |
+| SFX 成品 | — | `games/<game>/src/config/audioAssets.ts` | base64 mp3 · 96 kbps mono · 合计 ≤120 KB |
+| 口播 | 见 §1.3 | `games/<game>/audio/voice/<id>.mp3` | mp3 · 44.1 kHz |
+
+- 网页版入口：Stable Audio `https://stableaudio.com/workspace-next/apps/generate?mode=music`；
+  ElevenLabs `https://elevenlabs.io/app/music`（Music）/ `https://elevenlabs.io/app/sound-effects`（SFX）。
+- 下载后**文件名与上表路径必须一致**，再跑 `gen-sfx.mjs`；⛔ 不要把文件放 `cocos/assets/`（Cocos 不打包字符串引用的文件）。
+- 本仓未安装两平台的 MCP（`my-mcp/servers.json` 只有微信/Cocos/headroom）⇒ 走 HTTP API，不额外装 MCP。
+
 ## 2. 接线状态（诚实清单，别把"有文件"当"有声音"）
 
 | 环节 | 状态 |
@@ -99,7 +126,7 @@ PCM/MP3/base64 产出 | ✅ 可用（SFX 侧已实测：21 条、base64 合计 *
 weapp 真机 | ⚠ `[R]` **未取证**：`wx.createWebAudioContext` 是否提供 `decodeAudioData` 未验 ⇒ 最坏是仍播合成音（不是静音）。真机过一遍前不得宣布"素材已可闻" |
 包体口径 | ✅ 进**主包 JS** 112.7 KB（`§3.9` 内部目标已抬至 4096 KB）；数字取 `AUDIO_ASSET_SIZES` 实测，不预估 |
 **长音频分流** | ✅ **BGM 走 `AudioVoice.assetFile` + 平台原生播放器**（weapp `InnerAudioContext` / web `Audio`）：40 s 走 `decodeAudioData` 会让 **≈7 MB PCM 常驻 JS 堆**；`assetFile` 优先于 `asset`，原生不可用 ⇒ 回退合成。⚠ 短音效**不要**用这条（并发多条撞原生实例池，且 45 KB 不值得起文件） |
-| BGM 启用状态 | ✅ **已启用**（beads）：`games/beads/audio/bgm_porch.mp3` 703.8 KB / 60.03 s，voice 表 `assetFile: 'audio/bgm_porch.mp3'` |
+| BGM 启用状态 | ✅ **已启用**（beads）：`games/beads/audio/bgm_porch.mp3` 469.2 KB / 60.03 s，voice 表 `assetFile: 'audio/bgm_porch.mp3'` |
 | **⚠ Cocos 不打包"字符串引用的文件"** | 真机确诊的坑：文件放 `cocos/assets/<任意目录>/` ⇒ 构建产物里 **0 个 mp3**、真机整首没声。Cocos 只打包被场景/预制静态引用的资源与 `resources/`／bundle 目录；运行时用路径字符串交给原生播放器的文件**不在依赖图里**。解法：真源放工程外（`games/<game>/audio/`），由 `build-cocos.mjs::stageExtraAssets()` 在构建后拷进 `build/<platform>/audio/`，运行时相对串 `audio/xxx.mp3` 三端一致 |
 | 播放失败可见性 | ✅ `SynthInnerAudio.onError` 必备：把 `errCode`/原因打进 `[audio]` 日志并永久回退合成。交付时若日志出现该行 ⇒ 是路径/格式问题，别当成"素材音色不好" |
 
@@ -117,6 +144,6 @@ weapp 真机 | ⚠ `[R]` **未取证**：`wx.createWebAudioContext` 是否提供
 
 - `wxgame-audio-spec` = 规格（要什么音、多长、多响、什么红线）；**本 skill 不发明规格**，只照它产资产。
 - `indie-game-ost-pack` / `game-ui-voice-pack` = 依赖 Beatra 授权与 credits 的外部 pack；本 skill **不依赖它们**，
-  目的是在"无服务器、未开云账号"时也能交付音频资产（音效全本地；音乐可选百炼，需 key）。
+  目的是不装外部 pack 也能交付音频资产（BGM 走 Stable Audio / ElevenLabs API；音效同；API 全挂时回退本地 DSP）。
   ⚠ 口播已有第二条零 Beatra 的路（§1.3 云端 TTS），**开了 Token Plan 就优先走它**，不必装外部 pack。
 - 与玩法数值无关：不改 `§3` 时长/时序冻结值；`AUDIO_CLIP_TOTAL` 之类是**闭合集**，加/减 clip 必须走变更单并六方原子批。

@@ -1,38 +1,32 @@
 #!/usr/bin/env node
 /**
- * gen-music.mjs — 调阿里云百炼 **fun-music-v1** 生成 BGM，下载到工程并（可选）转码/裁剪。
+ * gen-music.mjs — 调 **Stable Audio 2.5**（默认）或 **ElevenLabs Music** 生成 BGM，落盘并按包体口径转码。
  *
- * API 事实取自官方文档（2026-09-23 抓取，`help.aliyun.com/zh/model-studio/fun-music`）：
- *   POST https://{WorkspaceId}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/music/generation
- *   Header: Authorization: Bearer $DASHSCOPE_API_KEY ，Content-Type: application/json
- *   Body  : { model: "fun-music-v1", input: { prompt | lyrics, is_instrumental, gender }, ... }
- *   返回  : **同步** —— output.audio.url（一个下载链接，需再 GET 一次）
- *   v1 支持 is_instrumental（纯音乐，此时 lyrics/gender 被忽略）与 gender（仅 v1）
- *   输出格式 format：mp3 | wav
+ * 端点（官方文档 + 2026-12-07 实测）：
+ *   Stable Audio: POST https://api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio
+ *     Header: authorization: Bearer $STABILITY_API_KEY ，accept: audio/*
+ *     Body  : multipart/form-data —— prompt / duration(1–190 s) / model(stable-audio-2.5|stable-audio-2) / output_format(mp3|wav)
+ *     返回  : 音频字节；响应头带 seed / finish-reason。8 credits/次（2.5）
+ *   ElevenLabs:  POST https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128
+ *     Header: xi-api-key: $ELEVENLABS_API_KEY
+ *     Body  : { prompt, music_length_ms(3000–600000), model_id(music_v2_5|music_v2|music_v1), force_instrumental }
+ *     返回  : 音频字节；响应头带 song-id
  *
- * 实测进度（2026-09-23 用假 key 探路）：**端点可达、请求确实发出、鉴权失败体是平铺的**
- *   `{request_id, code, message}`（网关对任意子域名都回 401 InvalidApiKey）⇒ 网络与 URL 形状已验。
- * ⚠ 仍未实测（必须等真 key 的**成功**响应才能确认，别当已验证事实）：
- *   ① 成功体里音频 url 的确切路径（本脚本按 `output.audio.url` 取，取不到时会打印真实结构）；
- *   ② `format` 的挂载位置（现按 `parameters.format` 发；若报未知字段改 `input.format`）；
- *   ③ 该 url 的有效期与是否需要同区域凭证。
- *
- * 凭证来源（**不要贴进对话**；两条都支持）：
- *   ① 环境变量：export DASHSCOPE_API_KEY=… / DASHSCOPE_WORKSPACE_ID=…
- *   ② 仓库根 `.env.local`（已在 .gitignore 第 60–61 行内，不会被提交）：
- *        DASHSCOPE_API_KEY=sk-xxx
- *        DASHSCOPE_WORKSPACE_ID=llt-xxxx
- *   本脚本不落盘、不打印 key；缺失时只报错退出。
+ * 凭证（⛔ 不打印、不落盘）：环境变量或仓库根 `.env.local`（已 gitignore）
+ *   STABILITY_API_KEY=sk-xxx        # platform.stability.ai → API Keys
+ *   ELEVENLABS_API_KEY=sk_xxx       # elevenlabs.io → Profile → API Keys
  *
  * USAGE
+ *   node my-skills/wxgame-audio-gen/scripts/gen-music.mjs --check
  *   node my-skills/wxgame-audio-gen/scripts/gen-music.mjs \
- *     --prompt "手作拼豆治愈系，音乐盒与软电钢，舒缓不抢注意力，无鼓，游戏背景音乐" \
- *     --instrumental --out games/beads/assets/audio/bgm_main.mp3
- *   追加 --loop 40 可用 ffmpeg 裁成 40 s 整数倍并做首尾淡化（无缝循环要真听复验）
+ *     --prompt "Gentle handmade bead-craft game background music, music box and soft electric piano, warm, no drums, no vocals, seamless loop" \
+ *     --duration 60 --out games/beads/audio/bgm_porch.mp3
+ *   --provider eleven 改用 ElevenLabs Music；--kbps 64 走 ffmpeg 转码（守 audio-spec §4.2 BGM ≤1536 KB）
  */
 
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { resolve, dirname } from 'node:path';
 
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
@@ -41,7 +35,7 @@ const arg = (f, d) => {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : d;
 };
 
-// 轻量读 .env.local（不给脚本引入 dotenv 依赖；只取需要的两个键，不打印值）
+// 轻量读 .env.local（不引 dotenv；不打印值）
 function dotenv(p) {
   try {
     const out = {};
@@ -55,100 +49,134 @@ function dotenv(p) {
   }
 }
 const env = dotenv(resolve(process.cwd(), '.env.local'));
-const KEY = process.env.DASHSCOPE_API_KEY ?? env.DASHSCOPE_API_KEY ?? '';
-// 空串也算没填（`.env.local` 里 `KEY=` 留空是最常见的误填法，不能让坏 URL 溜过去）
-const WS = [arg('--workspace', ''), process.env.DASHSCOPE_WORKSPACE_ID, env.DASHSCOPE_WORKSPACE_ID]
-  .map((v) => (v ?? '').trim())
-  .find((v) => v) ?? '{WorkspaceId}';
-const MODEL = arg('--model', 'fun-music-v1');
-const FORMAT = arg('--format', 'mp3');
-const OUT = arg('--out', 'temp/bgm_generated.mp3');
-const PROMPT = arg('--prompt', '');
-const LYRICS = arg('--lyrics', '');
-const SEC = Number(arg('--loop', '0'));
 
-// 零计费自检：只验凭证是否被正确读到，**不发任何请求**（填完 key 先用它确认，别烧一次生成）
+const PROVIDER = arg('--provider', 'stableaudio'); // stableaudio | eleven
+const MODEL = arg('--model', PROVIDER === 'eleven' ? 'music_v2_5' : 'stable-audio-2.5');
+const PROMPT = arg('--prompt', '');
+const DUR = Number(arg('--duration', '60'));
+const FORMAT = arg('--format', 'mp3'); // mp3 | wav
+const KBPS = parseInt(arg('--kbps', '64'), 10);
+const FADE = Number(arg('--fade', '0.012'));
+const OUT = resolve(arg('--out', 'temp/bgm_generated.mp3'));
+const SEED = arg('--seed', '');
+
+const KEY = PROVIDER === 'eleven'
+  ? (process.env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_API_KEY ?? '').trim()
+  : (process.env.STABILITY_API_KEY ?? env.STABILITY_API_KEY ?? '').trim();
+
+const LIMITS = PROVIDER === 'eleven' ? { min: 3, max: 600 } : { min: 1, max: 190 };
+const keyName = PROVIDER === 'eleven' ? 'ELEVENLABS_API_KEY' : 'STABILITY_API_KEY';
+
+function fallback(msg) {
+  console.error(JSON.stringify({
+    error: msg,
+    provider: PROVIDER,
+    model: MODEL,
+    prompt: PROMPT,
+    out: OUT,
+    format: FORMAT,
+    place: {
+      bgm: 'games/<game>/audio/<name>.mp3（运行时 audio-voices.ts 的 assetFile: "audio/<name>.mp3"；构建由 build-cocos.mjs::stageExtraAssets() 拷入包）',
+      spec: 'mp3 · 44.1 kHz · 60 s · 64 kbps · 首尾 12 ms 淡化 · ≤1536 KB（audio-spec §4.2）',
+    },
+    manual: [
+      'Stable Audio: https://stableaudio.com/workspace-next/apps/generate?mode=music',
+      'ElevenLabs: https://elevenlabs.io/app/music',
+      `然后把音频放进上面 out 的路径；若走页面导出，文件名与路径必须一致`,
+    ],
+  }, null, 2));
+  process.exit(1);
+}
+
+// 零计费自检：只验凭证是否被读到，不发请求
 if (flag('--check')) {
-  const shape = KEY ? `${KEY.slice(0, 3)}…${KEY.length} 位` : '（空）';
   console.log(JSON.stringify({
-    envLocalFound: !!env.DASHSCOPE_API_KEY,
-    apiKey: KEY ? `已读到：${shape}` : '未读到 ⇒ 检查 .env.local 键名与等号后空格',
-    workspaceId: WS.includes('{WorkspaceId}') ? '未读到 ⇒ 填 DASHSCOPE_WORKSPACE_ID' : `已读到：${WS}`,
-    endpoint: `https://${WS}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/music/generation`,
+    provider: PROVIDER,
+    model: MODEL,
+    key: KEY ? `已读到：${KEY.slice(0, 3)}…${KEY.length} 位` : `未读到 ⇒ 在仓库根 .env.local 写 ${keyName}=…`,
+    duration: `${DUR}s（允许 ${LIMITS.min}–${LIMITS.max}s）`,
+    out: OUT,
     billable: false,
   }, null, 2));
-  process.exit(KEY && !WS.includes('{WorkspaceId}') ? 0 : 2);
+  process.exit(KEY ? 0 : 2);
 }
 
-if (!KEY) {
-  console.error('缺 DASHSCOPE_API_KEY：写进仓库根 .env.local（已 gitignore）或 export 后再跑。本脚本不会替你写 key 到任何文件。');
-  process.exit(2);
-}
-if (WS.includes('{WorkspaceId}')) {
-  console.error('缺业务空间 ID：--workspace <id>、或 .env.local 里 DASHSCOPE_WORKSPACE_ID=…');
-  process.exit(2);
-}
-if (!PROMPT && !LYRICS) {
-  console.error('prompt 与 lyrics 至少给一个（v1 规则：同时给则只有 lyrics 生效）。');
-  process.exit(2);
-}
-
-const input = {};
-if (LYRICS) input.lyrics = LYRICS;
-if (PROMPT) input.prompt = PROMPT;
-if (flag('--instrumental')) input.is_instrumental = true;
-if (arg('--gender', '')) input.gender = arg('--gender', '');
-
-const body = { model: MODEL, input, parameters: { format: FORMAT } };
-const url = `https://${WS}.cn-beijing.maas.aliyuncs.com/api/v1/services/audio/music/generation`;
+if (!KEY) fallback(`缺 ${keyName}`);
+if (!PROMPT) fallback('缺 --prompt（接口失败时本提示词可直接贴进网页版）');
+if (!(DUR >= LIMITS.min && DUR <= LIMITS.max)) fallback(`时长超范围：${DUR}s（${PROVIDER} 允许 ${LIMITS.min}–${LIMITS.max}s）`);
+if (!['mp3', 'wav'].includes(FORMAT)) fallback('--format 只支持 mp3 | wav');
+if (PROVIDER === 'eleven' && FORMAT !== 'mp3') fallback('ElevenLabs Music 只输出 mp3 ⇒ --format mp3');
 
 const t0 = Date.now();
-const res = await fetch(url, {
-  method: 'POST',
-  headers: { Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
-});
-const text = await res.text();
-if (!res.ok) {
-  console.error(`HTTP ${res.status} · ${((Date.now() - t0) / 1000).toFixed(1)}s`);
-  console.error(text.slice(0, 800));
-  process.exit(1);
-}
-let json;
-try {
-  json = JSON.parse(text);
-} catch {
-  console.error('响应不是 JSON：' + text.slice(0, 400));
-  process.exit(1);
-}
-const audioUrl = json?.output?.audio?.url ?? json?.output?.audio_url ?? json?.output?.url;
-if (!audioUrl) {
-  console.error('没在 output 里找到音频 url，实际结构如下（据此修正本脚本取值路径）：');
-  console.error(JSON.stringify(json?.output ?? json, null, 2).slice(0, 900));
-  process.exit(1);
-}
-const audio = await fetch(audioUrl);
-if (!audio.ok) {
-  console.error(`音频下载失败 HTTP ${audio.status}`);
-  process.exit(1);
-}
-const buf = Buffer.from(await audio.arrayBuffer());
-const { writeFileSync, mkdirSync } = await import('node:fs');
-const { dirname } = await import('node:path');
-mkdirSync(dirname(resolve(OUT)), { recursive: true });
-writeFileSync(resolve(OUT), buf);
-const kb = (buf.length / 1024).toFixed(0);
-console.log(JSON.stringify({
-  out: resolve(OUT), bytes: buf.length, KB: +kb, secs_wall: +((Date.now() - t0) / 1000).toFixed(1),
-  model: MODEL, instrumental: !!input.is_instrumental, format: FORMAT,
-  request_id: json?.request_id ?? null,
-  next: '用 ffprobe 验时长；要无缝循环请 --loop 或手工折叠尾（并真听复验）',
-}, null, 2));
+let res;
+let requestId = null;
+let seed = SEED || null;
 
-if (SEC > 0) {
-  const { spawnSync } = await import('node:child_process');
-  const faded = resolve(OUT).replace(/(\.\w+)$/, '_loop$1');
-  const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-stream_loop', '-1', '-i', resolve(OUT),
-    '-t', String(SEC), '-af', `afade=t=out:st=${(SEC - 0.08).toFixed(2)}:d=0.08`, resolve(faded)], { encoding: 'utf8' });
-  console.log(r.status === 0 ? `已裁成 ${SEC}s 循环版：${faded}` : `裁剪失败：${(r.stderr || '').slice(0, 200)}`);
+if (PROVIDER === 'eleven') {
+  const url = 'https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128';
+  res = await fetch(url, {
+    method: 'POST',
+    headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      prompt: PROMPT,
+      music_length_ms: Math.round(DUR * 1000),
+      model_id: MODEL,
+      force_instrumental: true,
+    }),
+  });
+  requestId = res.headers.get('song-id');
+} else {
+  const form = new FormData();
+  form.set('prompt', PROMPT);
+  form.set('duration', String(DUR));
+  form.set('model', MODEL);
+  form.set('output_format', FORMAT);
+  if (SEED) form.set('seed', SEED);
+  res = await fetch('https://api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${KEY}`, accept: 'audio/*' },
+    body: form,
+  });
+  seed = res.headers.get('seed') ?? seed;
 }
+
+if (!res.ok) {
+  const body = await res.text().catch(() => '');
+  fallback(`HTTP ${res.status} · ${((Date.now() - t0) / 1000).toFixed(1)}s · ${body.slice(0, 400)}`);
+}
+
+const buf = Buffer.from(await res.arrayBuffer());
+mkdirSync(dirname(OUT), { recursive: true });
+const tmp = OUT.replace(/(\.[^.]+)$/, '.dl$1');
+writeFileSync(tmp, buf);
+
+// 首尾淡化 + 降码率（缺 ffmpeg 时保留原字节并告警，不静默丢处理）
+let post = { applied: false };
+const ff = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
+if (ff.status === 0 && (FORMAT === 'mp3' || FADE > 0)) {
+  const filters = [];
+  if (FADE > 0) filters.push(`afade=t=in:st=0:d=${FADE}`, `afade=t=out:st=${Math.max(0, DUR - FADE).toFixed(3)}:d=${FADE}`);
+  const codec = FORMAT === 'wav' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'libmp3lame', '-b:a', `${KBPS}k`];
+  const args = ['-y', '-loglevel', 'error', '-i', tmp];
+  if (filters.length) args.push('-af', filters.join(','));
+  args.push(...codec, OUT);
+  const r = spawnSync('ffmpeg', args, { encoding: 'utf8' });
+  if (r.status === 0) {
+    rmSync(tmp, { force: true });
+    post = { applied: true, fade: FADE || null, kbps: FORMAT === 'wav' ? null : KBPS };
+  } else {
+    renameSync(tmp, OUT);
+    post = { applied: false, reason: (r.stderr || '').slice(0, 200) };
+  }
+} else {
+  renameSync(tmp, OUT);
+  if (ff.status !== 0) post = { applied: false, reason: 'ffmpeg 缺失 ⇒ 未淡化/未转码' };
+}
+
+const size = readFileSync(OUT).length;
+console.log(JSON.stringify({
+  out: OUT, bytes: size, KB: +(size / 1024).toFixed(1),
+  provider: PROVIDER, model: MODEL, duration: DUR, format: FORMAT,
+  seed, request_id: requestId, post,
+  next: '用 ffprobe 验时长；循环接缝必须真听复验后才可写"无缝"（audio-spec §3.2）',
+}, null, 2));
