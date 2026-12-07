@@ -1,13 +1,13 @@
 {
-  "generatedAt": "2026-12-07 11:31:41",
+  "generatedAt": "2026-12-07 14:16:17",
   "assetSr": 22050,
   "kbps": 32,
   "clips": {
     "sfx_place": {
       "srcMs": 575.7,
       "outMs": 575.7,
-      "peak": 0.6223,
-      "rms": 0.0498,
+      "peak": 0.4356,
+      "rms": 0.0349,
       "sr": 22050,
       "kbps": 32
     },

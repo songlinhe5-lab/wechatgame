@@ -173,7 +173,9 @@ weapp 真机 | ⚠ `[R]` **未取证**：`wx.createWebAudioContext` 是否提供
 3. **逐条听检**（网页版重生成的新随机性与 API 不同，凡听感不佳的条目改该条 `PROMPTS` 措辞后单条
    重跑；禁纯 quiet 描述）；
 4. `node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --raw-lowpass` —— 重烧 `audioAssets.ts`
-   （素材全长 + 22.05kHz + 32kbps 降级链 + S9 audit sidecar 全自动；base64/PCM 预算越门会自动降级）；
+   （素材全长 + 22.05kHz + 32kbps 降级链 + S9 audit sidecar 全自动；base64/PCM 预算越门会自动降级）。
+   可选 `--raw-trim "sfx_place=0.7"`（逗号分隔多条）＝ 归一后按 clip 追加增益（≈−3.1dB）——
+   单条听感偏强时只削该条，档位表/机验/材质 profile 全不动（[WXG-T-1201] 落珠音 −3.1dB 即此法）。
 5. 验收门：`games/beads/tests/audio-asmr-assets.test.ts`（21 用例含 S9 截伤门）+ `pnpm run verify`
    （26 项）+ 试听页「E1 入库烧入版」档（`http://127.0.0.1:3210/dev/harness/audio-audition.html`，
    `node tools/scripts/serve-harness.mjs --port 3210`）人耳过一遍 22 条；

@@ -78594,17 +78594,17 @@
     },
     {
       "path": "my-skills/wxgame-audio-gen/SKILL.md",
-      "tokens": 4475,
-      "lines": 182,
-      "sha256": "090ced6b51821e9a47e39f5d2bddc30a3e44fe68e5a351918b5454b68948c085",
+      "tokens": 4550,
+      "lines": 184,
+      "sha256": "d6808a91b5aa87e174671f06f22569a18f865a0f17d99c0a281a4b0cd32f2424",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame 音频资产生成（BGM / SFX 云端 API + 本地兜底）",
           "level": 1,
           "startLine": 6,
-          "endLine": 183,
-          "tokens": 4367,
+          "endLine": 185,
+          "tokens": 4442,
           "summary": "本 skill 属 wxgame 家族（管线顺序与冲突裁决见 my-skills/INDEX.md）。",
           "keywords": [
             "wxgame",
@@ -78757,8 +78757,8 @@
           "anchor": "§5 上线前全量再生 Runbook（WXG-T-1198 固化，2026-12-07）",
           "level": 2,
           "startLine": 151,
-          "endLine": 183,
-          "tokens": 776,
+          "endLine": 185,
+          "tokens": 850,
           "summary": "用户要求：正式上线前用同一规格完整重新生成一次 SFX。生成规格已固化为单源",
           "keywords": [
             "Runbook",

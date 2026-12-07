@@ -67,6 +67,18 @@ const SCHEME = arg('--scheme', 'base');
 /** [WXG-T-1197] raw 轨柔低通开关：E1 云端素材高频类 >4kHz 超刺耳门（spec §3.2），接入现役时开启（≤3800Hz，与 finalizeBuf 同 Q）。 */
 const RAW_LOWPASS = flag('--raw-lowpass');
 
+/** [WXG-T-1201] raw 轨逐条响度微调（归一**之后**追加，不破坏 −16dBFS 归一口径）：
+ *  `--raw-trim "sfx_place=0.7"`（逗号分隔多条）＝ 该 clip ×0.7（≈−3.1dB）。用途 = 单条音效
+ *  用户听感偏强（落珠音 2026-12-07 反馈）时只削这一条，档位表/机验/材质 profile 全不动。
+ *  S9 门按 trim 后实测写 sidecar（peak ≥ −20dBFS 须仍满足，trim ≥ 0.5 一般安全）。 */
+const RAW_TRIMS = new Map(
+  arg('--raw-trim', '')
+    .split(',')
+    .map((kv) => kv.split('='))
+    .filter((kv) => kv.length === 2 && kv[0].trim() && Number.isFinite(Number(kv[1])))
+    .map((kv) => [kv[0].trim(), Number(kv[1])]),
+);
+
 /** 预算守卫（与 `tuning/audio.ts` 的 `AUDIO_SFX_BASE64_BUDGET_KB` 同值；超预算自动降 64）。 */
 const B64_BUDGET_KB = 120;
 
@@ -797,6 +809,12 @@ export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir
         return x;
     })();
     if (lowpass) runBiquad(proc, 'lowpass', 3800, null, 0.7, sr);
+    // [WXG-T-1201] 逐条响度微调：归一（loudnorm/jsRawProcess）之后追加，ffmpe 与 js 两路同覆盖。
+    const trim = RAW_TRIMS.get(id);
+    if (trim !== undefined && trim !== 1) {
+        for (let i = 0; i < proc.length; i++) proc[i] *= trim;
+        console.log(`  🔉 raw trim：${id} ×${trim}（≈${(20 * Math.log10(trim)).toFixed(1)} dB）`);
+    }
     const samples = new Int16Array(proc.length);
     for (let i = 0; i < proc.length; i++) samples[i] = Math.max(-32768, Math.min(32767, Math.round(proc[i] * 32767)));
     // [WXG-T-1198] srcMs = 静音裁尾+钳位**之后**的时长（截伤 audit 用）：outMs < srcMs 即发生截断。
