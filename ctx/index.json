@@ -138087,9 +138087,9 @@
     },
     {
       "path": "production/specs/beads-wechat-platform-capabilities/tasks.md",
-      "tokens": 3487,
+      "tokens": 3515,
       "lines": 96,
-      "sha256": "462f71156f9f027a3b9db3f68ffa84ecf3018206237aced6d445763c72f45c22",
+      "sha256": "9439ae111df67d8ce91f92e567ce51d066bc44858bedb7e04ea3eccc8f3a0f0e",
       "tier": "normal",
       "sections": [
         {
@@ -138097,7 +138097,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 97,
-          "tokens": 3451,
+          "tokens": 3479,
           "summary": "关联 Spec：production/specs/beads-wechat-platform-capabilities/",
           "keywords": [
             "Tasks",
@@ -138157,7 +138157,7 @@
           "level": 2,
           "startLine": 84,
           "endLine": 97,
-          "tokens": 726,
+          "tokens": 754,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
