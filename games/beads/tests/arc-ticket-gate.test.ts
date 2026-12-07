@@ -337,14 +337,16 @@ describe('两层不混用：显示层三态 ≠ 推进层门票', () => {
 
 describe('M-16 静态臂：门票归约输入里没有章 id', () => {
     it('归约调用点 = (展平星账, 上一章槽位) 两参；闸门函数体无章 id / 字面章节名', () => {
-        const src = readFileSync(resolve(REPO, 'games/beads/src/game/beads-shell.ts'), 'utf8');
-        // 截「闸门三函数」本体：_refreshArcGate / _arcTicketSatisfied / _canAdvanceAcrossArc。
-        const start = src.indexOf('private _refreshArcGate(');
+        // `[WXG-T-1193]` 闸门三函数已随 TODO-11 下沉 `menu-projection.ts::MenuProjection`，
+        // 静态臂锚点同步改指新落位（判据一字不变）。
+        const src = readFileSync(resolve(REPO, 'games/beads/src/game/beads-game/menu-projection.ts'), 'utf8');
+        // 截「闸门三函数」本体：refreshArcGate / _arcTicketSatisfied / canAdvanceAcrossArc。
+        const start = src.indexOf('refreshArcGate(arc: number): void {');
         expect(start, 'S-4 闸门函数已落地').toBeGreaterThan(0);
-        const end = src.indexOf('private _metaViewData(', start);
+        const end = src.indexOf('arcSeqLabel(arcIdx', start);
         expect(end).toBeGreaterThan(start);
         const body = src.slice(start, end);
-        expect(body).toContain('arcEntryTicket(this.play.starsByLevelRaw');
+        expect(body).toContain('arcEntryTicket(this._play.starsByLevelRaw');
         // 章 id（`ArcEntry.id` / `arcId` / 字面 id）⛔ 进归约；章节清单只经 levelRefs 展开。
         expect(/arcId|chapterId|\barc\.id\b|\.id\s*===|mandala|photo32/.test(body), '⛔ 章 id 进门票').toBe(false);
     });
@@ -361,8 +363,9 @@ describe('M-16 静态臂：门票归约输入里没有章 id', () => {
         const originalId = entry.id;
         try {
             entry.id = 'renamed-by-m16';
-            const gate = r.shell as unknown as { _refreshArcGate(arc: number): void };
-            gate._refreshArcGate(1);
+            // `[WXG-T-1193]` 闸门腿已下沉投影服务对象，经 `_proj` 调用。
+            const gate = (r.shell as unknown as { _proj: { refreshArcGate(arc: number): void } })._proj;
+            gate.refreshArcGate(1);
             const after = viewData(r.shell);
             expect(
                 [after.arcTicketOpen, after.arcStarGot, after.arcStarNeed],

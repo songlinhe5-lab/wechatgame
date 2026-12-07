@@ -15520,6 +15520,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：TODO-11 菜单投影从 shell 下沉 MenuProjection（arch-review P2）
 
-**状态**：🔄 **进行中（2026-12-07）**
+**状态**：✅ **完成（2026-12-07）**
 
-**范围**：`games/beads/src/game/beads-shell.ts` 菜单腿残留的 `_metaViewData`（每帧覆写 50+ 字段）、墙表缓存（`_wallSlotsFor`）、门票闸门（`_refreshArcGate`）与走马灯投影下沉 `game/beads-game/menu-projection.ts` 的 `MenuProjection` 服务对象；shell 只留路由与扣心闸门。行为零变化（`meta-menu-wall` / `arc-*` / `beads-shell` / `ui-golden` 测试护体，L5 只读 + 热路径零分配）。
+**做法**：`games/beads/src/game/beads-game/menu-projection.ts` 新增 `MenuProjection` 服务对象——墙表三缓存（`_wallSlots/_wallLevels/_wallTierBadges` + 失效键）、门票闸门缓存（`_arcTicket/_arcPrevSlots/_gateArc` + `refreshArcGate/unlockedFrontier/startArcPage/canAdvanceAcrossArc`）、走马灯双槽字符串缓存（`_arcSeqSlots` + `arcSeqLabel/arcShowcaseLevel/arcState/arcProgress/arcBossLevel`）自 shell **逐行搬移，仅换 `this.play→this._play` 等引用，不重排不改算式**；`view` = shell `_viewData` 的门票三 primitive（结构接口 `ArcGateView`，写入时序不变）；play 依赖走结构接口（⛔ 引 `BeadsGame` 类型防循环）。shell 侧：三组字段删除、`_wallSlotsFor/_wallLevelsFor` 变薄委托、`_metaViewData` 消费投影；**shell 2731 → 2444 行（−287）**。
+
+**验证**：M-16 静态臂锚点随迁 `menu-projection.ts`（`arc-ticket-gate.test.ts`）；定向 `meta-menu-wall`(32)/`arc-ticket`(22)/`beads-shell`(32)/`ui-golden`(13) + `arc-*`/`menu-*`/`positive-iaa` 共 15 文件 **207 用例全绿**；`framework:sync`+`sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:frozen-values`、`cocos:check`、`verify` **PASS 26 / FAIL 0**。行为零变化（L5 只读投影、热路径零分配纪律随迁保持）。

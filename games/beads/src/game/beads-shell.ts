@@ -40,7 +40,6 @@ import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES } from '@wxgame/framework
 import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index.js';
 import { ShellPerfProbe, TimingSampleRing, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe.js';
 import {
-    DIFFICULTY_TIERS,
     FACET4_STYLE_ID,
     BEAD_SIZE_DEFAULT,
     STAR_MAX,
@@ -62,7 +61,6 @@ import {
 } from '../config/tuning.js';
 import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs.js';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS } from '../config/ad-placements.js';
-import { COPY_TOKENS } from '../config/copy-tokens.js';
 import {
   requestRewardedAd,
   fireShare,
@@ -71,18 +69,11 @@ import {
   emitIaaInterstitial,
   requestInterstitialAd,
 } from './beads-game/effects-dispatch.js';
-import { arcEntryTicket, emptyArcTicketResult, type ArcTicketResult } from '../systems/arc-ticket.js';
 // `[WXG-T-1190 · TODO-MT-04]` 每日选图纯内核（壳层按日期键缓存投影，热路径零每帧重算）。
 import { parseDateKeyYmd, pickDailyLevelIndex } from '../systems/daily-challenge.js';
 import {
-    arcBossLevel,
     arcIndexOfLevel,
-    arcProgress,
-    arcShowcaseLevel,
-    arcState,
-    canAdvanceAcrossArc,
-    rebuildWallLevels,
-    rebuildWallSlots,
+    MenuProjection,
 } from './beads-game/menu-projection.js';
 import { BeadsGame, type BeadsGameOptions } from './beads-game.js';
 import { LEVELS } from '../config/levels.js';
@@ -287,35 +278,12 @@ export class BeadsShell implements Game {
      * ⛔ 不向 play 要关表（`_levels` 是 play 私有面，本批不扩其契约）。
      */
     private readonly _wallBaseLevels: readonly BeadsLevelRaw[];
-    /** `slot → levelIndex` 缓存（一次性构建，⛔ 不在每帧路径 sort/map/filter）。 */
-    private _wallSlots: readonly number[] = [];
     /**
-     * `slot → 关卡本体` 缓存（与 {@link _wallSlots} **同批同序同长**重建）。
-     * EP12-S6 · T-2B：作品格珠拼缩略需要 `pattern` 才能聚合（`menu-wall-signage-spec §3.1`）；
-     * 视图侧⛔ 不得直读全局 `LEVELS`（宿主可下传自定义关表 ⇒ 陈列序对、画错图）。
+     * `[WXG-T-1193 · TODO-11]` 菜单投影服务对象（墙表/门票/走马灯三组缓存与归约下沉
+     * `beads-game/menu-projection.ts::MenuProjection`）；构造期接 `play`/`_viewData`，
+     * 壳内只留路由与扣心闸门消费其返回值。
      */
-    private _wallLevels: readonly (BeadsLevelRaw | undefined)[] = [];
-    /**
-     * `[WXG-T-1179]` `slot → 难/超难角标文案` 缓存（与 {@link _wallSlots} 同批重建，⛔ 每帧
-     * `difficultyOf`）；tier≥2 ⇒ `DIFFICULTY_TIERS.LABELS[tier]`，否则 `undefined`（spec §3.1）。
-     */
-    private _wallTierBadges: readonly (string | undefined)[] = [];
-    /** 缓存失效键：关表长度（`importLevel` 追加 ⇒ 计数变 ⇒ 重建）。 */
-    private _wallSlotsForCount = -1;
-    /** 同上，缓存失效键之二 = 当前大关页（切大关 ⇔ 换清单）。 */
-    private _wallSlotsForArc = -1;
-    /**
-     * `[WXG-T-345]` S-4 门票闸门的复用出参 + 「上一章清单」缓存（0-based 关下标）。
-     * 计算点：墙表重建 / 开选关页 / 章首格点击 / 过关时的跨章回调；
-     * `[WXG-T-920]` 另加**解锁前沿**消费（`_unlockedFrontier`：门票成立 ⇒ 章首必已解锁，单一判据），
-     * 该腿只在「章首 > 推进位」时触发（已开章零开销），故主菜单每帧至多两页 × O(上一章槽数)。
-     */
-    private readonly _arcTicket: ArcTicketResult = emptyArcTicketResult();
-    private readonly _arcPrevSlots: number[] = [];
-    private _arcPrevArc = -1;
-    private _arcPrevCount = -1;
-    /** 「该章存在上一章」（首章 ⇒ false ⇒ 门票恒开、进度件不创建）。 */
-    private _arcPrevPresent = false;
+    private readonly _proj: MenuProjection;
     /** Scratch pointer for screen→design (never retained), same as BeadsGame. */
     private readonly _pointer = { x: 0, y: 0 };
     /** `[WXG-T-445]` Debug 触点探针：最近一次**按下帧**的判定点与命中的钮 id（仅 Debug 开时外发）。 */
@@ -487,8 +455,6 @@ export class BeadsShell implements Game {
     private readonly _galleryOwnedStyles = new Array<boolean>(4).fill(false);
     /** UI-40：走马灯页位 / 位移 / 吸附 / 玻璃手势全在 Presenter（本壳零走马灯字段）。 */
     private readonly _menu = new MainMenuPresenter();
-    /** 进度件当前口径所属大关页（`-1` = 尚未算过）；只在页位变号时重算（WXG-T-346）。 */
-    private _gateArc = -1;
     /**
      * **抬起提交门**（WXG-T-295 · `input-control §2.1` v2.13）：菜单 / overlay 上的按钮按下**只登记**
      * 命中的缓存钮（`metaLayout` 产出的同一对象引用），抬起帧重测热区、**id + slot 同者**才派发
@@ -604,7 +570,7 @@ export class BeadsShell implements Game {
                     tray: depleted.trayRestore,
                 }),
             // `[WXG-T-345]` S-4：跨章推进闸门（门票只在章界那一刻参与解锁位推进；I7 棘轮）。
-            canAdvanceAcrossArc: (fromIndex, toIndex) => this._canAdvanceAcrossArc(fromIndex, toIndex),
+            canAdvanceAcrossArc: (fromIndex, toIndex) => this._proj.canAdvanceAcrossArc(fromIndex, toIndex),
             // `[WXG-T-363]` 买断门：暂停面板换肤循环与装扮馆 `wearSkin` 共用此腿（§3.7 v1.83）。
             ownsSkin,
             // §3.14 v1.81 结算按星发豆（用户 2026-10-26 拍板）：首通按星级一次性（普通 20/30/40、
@@ -626,6 +592,14 @@ export class BeadsShell implements Game {
                     : null;
             },
             onSaveWritten: () => this._cloudSync?.markProgressDirty(),
+        });
+        // `[WXG-T-1193]` 菜单投影服务对象（墙表/门票/走马灯三组缓存下沉；`view` = `_viewData`
+        // 的门票三 primitive，写入时序与旧壳内私有方法一致）。
+        this._proj = new MenuProjection({
+            baseLevels: this._wallBaseLevels,
+            play: this.play,
+            view: this._viewData,
+            isDebugUnlockAll: () => this._debugUnlockAll,
         });
         // §3.6 v1.95：meta 载档后把三布尔注入 PowerupSystem（账号级永久额度，启动一次）。
         // 无 meta 的宿主（部分测试 harness）⇒ 缺省全 false = 额度未用，行为不变。
@@ -730,7 +704,7 @@ export class BeadsShell implements Game {
         // `[WXG-T-490]` 橱窗启动定位（甲，`menu-architecture §5.4` 条 4）：载档后（`play.init` 内 `_boot`
         // 才解出续玩位）无动画落到起点页 ⇒ 开机「看到的」与「开始游戏要打的」同主题。
         // 旧行为 = 恒停第 1 页（T-334 真机报障「默认图」残留半边）。
-        this._menu.seek(this._startArcPage());
+        this._menu.seek(this._proj.startArcPage());
         // 菜单侧广告加心发奖（EP13-S3）：**广播**订阅，只认自己的在途标 ⇒ 不误接续时/加心腿。
         const ad = services.rewardedAd;
         this._adOffs.push(
@@ -946,7 +920,7 @@ export class BeadsShell implements Game {
         this._stepPageFx(dt);
         this._readMenuInput();
         this._menu.step(this._clock());
-        this._refreshArcGateOnMenuPage();
+        this._proj.refreshArcGateOnMenuPage(this._menu.offset, this._phase.overlay === 'none');
     }
 
     buildRenderModel(builder: RenderModelBuilder): void {
@@ -1250,7 +1224,7 @@ export class BeadsShell implements Game {
         this._refreshDaily(true);
         // `[WXG-T-1039 → T-1043 甲]` 回主菜单重走起点定位腿（与 init 同源）：
         // 门票未达 ⇒ 停上一章推关页看预告知；门票已达成 ⇒ 落下一章页；同页 seek = 无感。
-        this._menu.seek(this._startArcPage());
+        this._menu.seek(this._proj.startArcPage());
         // `[WXG-T-1189 · TODO-MT-03]` 展厅禅意局完工/暂停「回展厅」⇒ 无缝回展厅并保留章节下标。
         if (returnToGallery) {
             this._openGallery(true);
@@ -1549,7 +1523,7 @@ export class BeadsShell implements Game {
                 // `level-detail` 弹窗」；真正进关挪到详情的 `start-detail`（取消/返回零副作用）。
                 // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（**唯一判据**）：门票成立 ⇒ 章首关必已解锁，
                 // 旧「线性 + slot===0 门票」两腿合并到本函数；章首之外仍越不过。
-                if (levelIdx + 1 > this._unlockedFrontier(this._phase.levelsArc)) return false;
+                if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
                 this._viewData.detailLevelIndex = levelIdx;
                 this._viewData.detailLevel = this._wallBaseLevels[levelIdx];
                 // `[WXG-T-602]` 副标题「大关名·第 N 关」：页内大关固定 ⇒ 直接投影 `ARCS[levelsArc].title`。
@@ -1571,7 +1545,7 @@ export class BeadsShell implements Game {
             case 'start-detail': {
                 const levelIdx = this._viewData.detailLevelIndex;
                 if (levelIdx < 0) return false;
-                if (levelIdx + 1 > this._unlockedFrontier(this._phase.levelsArc)) return false;
+                if (levelIdx + 1 > this._proj.unlockedFrontier(this._phase.levelsArc)) return false;
                 if (!this._debugInfiniteStamina && this.meta && this.meta.stamina < STAMINA_START_COST) {
                     this._phase.openModal('stamina-empty');
                     this._emitOverlay(true);
@@ -2266,7 +2240,7 @@ export class BeadsShell implements Game {
         // EP13-S4 · R13：末页空橱窗无大关实体 ⇒ 零事件。
         if (this._menu.offset >= ARC_OPEN_MAX) return false;
         // S-4：入口闸门 = 门票成立 ∨ 推进位已越过章首（首章恒真）；⛔ 每帧算，只在此刻算。
-        this._refreshArcGate(this._menu.offset);
+        this._proj.refreshArcGate(this._menu.offset);
         if (!this._viewData.arcTicketOpen) return false;
         this._phase.openLevels(this._menu.offset);
         this._emitOverlay(true);
@@ -2275,164 +2249,23 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * 作品墙陈列序（EP12-S6 Deliverable 2/6）：返回**缓存引用**，命中缓存时零分配、零排序。
-     * 失效键 = `play.levelCount` ∪ **当前大关页**（EP13-S2：关表变长、或 `levels` 页切大关 ⇒ 清单变）。
-     * ⚠ 同批产出 `slot → 关卡引用`（`_wallLevels`）⇒ 两表永远同步，不存在第二份失效键。
+     * 作品墙陈列序（`[WXG-T-1193]` 缓存与重建已下沉 {@link MenuProjection.wallSlotsFor}）：
+     * 本壳只算门票重算口径页（菜单态 = 橱窗当前页，选关态 = `levelsArc`，WXG-T-490 裁定）。
      */
     private _wallSlotsFor(): readonly number[] {
-        const n = this.play.levelCount;
-        const arc = this._phase.levelsArc;
-        if (n !== this._wallSlotsForCount || arc !== this._wallSlotsForArc) {
-            this._wallSlots = rebuildWallSlots(arc, n);
-            this._wallLevels = rebuildWallLevels(this._wallBaseLevels, this._wallSlots);
-            // `[WXG-T-1179]` 角标表随墙序同批重建（仅本分支，⛔ 每帧）；tier≥2 才挂档名。
-            this._wallTierBadges = this._wallLevels.map(lv => {
-                if (!lv) return undefined;
-                const t = difficultyOf(lv).tier;
-                return t >= 2 ? DIFFICULTY_TIERS.LABELS[t] : undefined;
-            });
-            this._wallSlotsForCount = n;
-            this._wallSlotsForArc = arc;
-            // S-4：换页 / 关表变长 ⇒ 门票与 n/N 同批重算（非每帧：只在重建分支）。
-            // `[WXG-T-490]` 菜单态（overlay `none`）取**橱窗当前页**而非 `levelsArc`（后者在菜单下 =
-            // 上次开选关的页/默认 0）⇒ 与 {@link _refreshArcGateOnMenuPage}（WXG-T-346 裁定）同口径。
-            // 旧行为：开机落在章 2 页 ⇒ 首帧绘制走本重建腿拿 `levelsArc` 把木牌 n/N 擦成
-            // `undefined`（下一帧才自纠 ⇒ 实际为一帧错值，测试可捕）。
-            this._refreshArcGate(this._phase.overlay === 'none' ? this._menu.offset : this._phase.levelsArc);
-        }
-        return this._wallSlots;
+        return this._proj.wallSlotsFor(this._phase.levelsArc,
+            this._phase.overlay === 'none' ? this._menu.offset : this._phase.levelsArc);
     }
 
     /** `slot → 关卡引用`（先走 {@link _wallSlotsFor} 的同批重建，再取缓存引用 ⇒ 每帧零分配）。 */
     private _wallLevelsFor(): readonly (BeadsLevelRaw | undefined)[] {
-        this._wallSlotsFor();
-        return this._wallLevels;
-    }
-
-    /** 大关收尾关（`levelRefs` 末区间 `to`，1-based）→ 关卡本体；越界/空表 ⇒ `undefined`。 */
-    private _arcBossLevel(arcIdx: number): BeadsLevelRaw | undefined {
-        return arcBossLevel(arcIdx, this._wallBaseLevels);
+        return this._proj.wallLevelsFor(this._phase.levelsArc,
+            this._phase.overlay === 'none' ? this._menu.offset : this._phase.levelsArc);
     }
 
     /**
-     * `[WXG-T-914 → T-1044 → T-1047 → T-1054]` 木牌第二行按状态优先：
-     * 整章未解锁 ⇒ `未开启`；有在推小关 ⇒ `第 N 关`（**大关内小关序号**，用户 2026-11-24 令
-     * 「花间集当前开启的是第 1 关，关数是大关内小关序号」）；本章全通 ∧ 下一大关未开 ⇒ `下关差 X★`；
-     * 其余已开态 ⇒ `差 X★满星`，全满 ⇒ `全满星`。⛔ 不改门槛 / 存档 / 判据；⛔ 视图层自读星账。
-     * 双槽按数值签名复用字符串 ⇒ 热路径零分配。
-     */
-    private readonly _arcSeqSlots = [
-        { idx: -1, got: -1, total: -1, cleared: -1, gate: -1, open: false, unlocked: false, pushing: false, seq: -1, text: undefined as string | undefined },
-        { idx: -1, got: -1, total: -1, cleared: -1, gate: -1, open: false, unlocked: false, pushing: false, seq: -1, text: undefined as string | undefined },
-    ];
-    private _arcSeqLabel(arcIdx: number, slot: 0 | 1): string | undefined {
-        const cache = this._arcSeqSlots[slot]!;
-        const arc = ARCS[arcIdx];
-        let got = 0;
-        let total = 0;
-        let cleared = 0;
-        // `[WXG-T-1048 → T-1054]` 解锁范围内仍有 0★ 关 = 正在推的小关 ⇒ 木牌第二行「第 N 关」，
-        // N = 该关在**大关内**的序号（⛔ 全局关号）。口径同 `_arcShowcaseLevel`（第一个已解锁 0★ 关）；
-        // ⛔ 不能用 showcase !== boss 判：章末关恰是首个 0★ 关时两者相同，仍是在推态。
-        let pushing = false;
-        let pushSeq = -1;
-        let anyUnlocked = false;
-        if (arc !== undefined) {
-            const maxUnlocked = this._unlockedFrontier(arcIdx);
-            const levelCount = this.play.levelCount;
-            for (const [start, end] of arc.levelRefs) {
-                for (let n = start; n <= end; n += 1) {
-                    total += 1;
-                    if (n <= levelCount && n <= maxUnlocked) anyUnlocked = true;
-                    const raw = this.play.starsByLevelRaw[n - 1] ?? 0;
-                    if (raw > 0) cleared += 1;
-                    else if (n <= levelCount && n <= maxUnlocked && !pushing) { pushing = true; pushSeq = total; }
-                    got += raw > STAR_MAX ? STAR_MAX : raw < 0 ? 0 : raw;
-                }
-            }
-        }
-        if (total === 0) return undefined; // 空 / 敬请期待页 ⇒ 视图照旧回落关序。
-        const next = arcIdx + 1;
-        const hasNext = next < ARC_OPEN_MAX && ARCS[next] !== undefined;
-        const ticket = hasNext ? this._arcTicketSatisfied(next) : undefined;
-        const gate = ticket === undefined ? 0 : ticket.gate;
-        const open = ticket === undefined ? true : this._arcGateOpen(next, ticket);
-        if (cache.idx === arcIdx && cache.got === got && cache.total === total
-            && cache.cleared === cleared && cache.gate === gate && cache.open === open
-            && cache.unlocked === anyUnlocked && cache.pushing === pushing && cache.seq === pushSeq) return cache.text;
-        let text: string | undefined;
-        if (!anyUnlocked) {
-            text = COPY_TOKENS.plate_arc_locked_label;
-        } else if (pushing) {
-            text = `第 ${pushSeq} 关`; // 大关内序号（T-1054；⛔ 全局 id，那会让花间集首关显「第 10 关」）。
-        } else if (hasNext && !open && cleared === total) {
-            text = `下关差 ${Math.max(0, gate - got)}★`;
-        } else {
-            const remain = Math.max(0, total * STAR_MAX - got);
-            text = remain === 0 ? '全满星' : `差 ${remain}★满星`;
-        }
-        cache.idx = arcIdx;
-        cache.got = got;
-        cache.total = total;
-        cache.cleared = cleared;
-        cache.gate = gate;
-        cache.open = open;
-        cache.unlocked = anyUnlocked;
-        cache.pushing = pushing;
-        cache.seq = pushSeq;
-        cache.text = text;
-        return text;
-    }
-
-    /**
-     * `[WXG-T-913]` 走马灯陈列关 = **该大关解锁范围内第一个 0 星关**（与选关高亮 T-912 同口径：
-     * 推到哪一关就展示哪一关，用户 2026-11-12 令「主界面展示的应该是曼陀罗第三关」）。
-     * 本大关全通 / 尚未解锁 ⇒ 回落大关收尾关（boss，保底展示该章作品）。
-     * 只读星账原始引用 + 解锁位，单趟整数、零分配（每帧两页 × ≤9 关）。
-     */
-    private _arcShowcaseLevel(arcIdx: number): BeadsLevelRaw | undefined {
-        // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（门票成立 ⇒ 章首必已解锁）。
-        return arcShowcaseLevel(
-            arcIdx,
-            this.play.starsByLevelRaw,
-            this.play.levelCount,
-            this._unlockedFrontier(arcIdx),
-            this._wallBaseLevels,
-        );
-    }
-
-    /**
-     * 大关状态归约（`tls §8.2 TODO-6` 已裁 = 甲，只换数据源）：
-     * 任一关可进未通 ⇒ `pushing`；全通关 ⇒ `cleared`；全满星 ⇒ `fullstar`（`[WXG-T-579]`）；
-     * 一关未开 ⇒ `locked`；空清单 ⇒ `undefined`（R12）。
-     * 单趟整数循环、零分配（本池 9 关 ⇒ 每帧至多两页 × 9）。
-     */
-    private _arcState(arcIdx: number): MetaBossState | undefined {
-        // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（门票成立 ⇒ 章首必已解锁，单一判据）。
-        return arcState(
-            arcIdx,
-            this.play.starsByLevelRaw,
-            this.play.levelCount,
-            this._unlockedFrontier(arcIdx),
-        );
-    }
-
-    /**
-     * `[2026-11-20 · WXG-T-1006]` 大关完成进度（0..1）= **已通关小关 / 总小关**（星账 > 0 即算通关，
-     * 用户令「图案按照进度等比例上下设置灰色」）。视图据此自下而上给橱窗展品上色。
-     * 单趟整数、零分配；空表 ⇒ 0。
-     */
-    private _arcProgress(arcIdx: number): number {
-        return arcProgress(arcIdx, this.play.starsByLevelRaw, this.play.levelCount);
-    }
-
-    /**
-     * `[WXG-T-920]` **有效解锁前沿 = 「解锁」的唯一判据**（用户 2026-11-12 令：
-     * 「门票成立 ⇒ 章首关解锁一定成立」）。判据收拢在此一处，⛔ 各消费腿不再各写一套：
-     * - 入口闸 / 三态 / 陈列扫描 / 高亮 / 选关格闸门全部读本函数；
-     * - `max = maxUnlockedLevel` 为存档推进位；门票成立且章首未推进 ⇒ 视同解锁到章首关；
-     * - ⛔ 不回写存档 / `play.maxUnlockedLevel`；真进关时的 `unlockAcrossArc` 棘轮语义不变。
-     * 未跨章界 ⇒ 零额外开销（不调门票归约）；跨章界 ⇒ 复用缓存出参（O(上一章槽数)、零分配）。
+     * `[WXG-T-920]` **有效解锁前沿 = 「解锁」的唯一判据**已下沉
+     * {@link MenuProjection.unlockedFrontier}（入口闸 / 三态 / 陈列 / 高亮 / 选关格全读那一处）。
      */
     private get _debugUnlockAll(): boolean {
         return this._debugAllowed && this.play.debugPlaytest;
@@ -2440,126 +2273,6 @@ export class BeadsShell implements Game {
 
     private get _debugInfiniteStamina(): boolean {
         return this._debugAllowed && this.play.debugPlaytest;
-    }
-
-    private _unlockedFrontier(arc: number): number {
-        if (this._debugUnlockAll) return this.play.levelCount;
-        const max = this.play.maxUnlockedLevel;
-        const first = ARCS[arc]?.levelRefs[0]?.[0];
-        if (first === undefined || first <= max) return max;
-        return this._arcTicketSatisfied(arc).satisfied ? Math.min(first, this.play.levelCount) : max;
-    }
-
-    /**
-     * `[WXG-T-345]` S-4 **章门票闸门 + 只读告知件的唯一计算点**（ADR-0034 §6 S-4 行；
-     * `meta-ui §2.7` 两层分家；`ux v1.10 §4.1（3-补）`）。
-     *
-     * 调用点 = 墙表重建 / 开选关页（两入口）/ 走马灯页位落定（{@link _refreshArcGateOnMenuPage}，
-     * 只在 `_menu.step` 推完吸附后比较一次）—— **⛔ 每帧重算**。
-     * 结果写进 `_viewData` 的三个 primitive（视图只渲染、⛔ 二次推导，L5）。
-     *
-     * 口径（主理人 C/D 拍定）：
-     * - `arcTicketOpen` = **入口闸门** = 门票成立 ∨ 既有推进位已越过章首（I7 棘轮；首章无前置⇒恒真）。
-     *   ⛔ 复用橱窗三态 `MetaBossState`（那是显示层按 ≥1★ 算的，两层不混判）。
-     * - `n/N` 取**阻断该页入口的上一章**（⛔ 被锁页自身：它恒 n=0）；N=0 / 门票已达成 /
-     *   入口已得 ⇒ `undefined`（**不创建**进度件，⛔ `0/0`）。
-     * - 进度件数值 = **累计星 / 门槛**（`starSum` / `gate`，R7 v0.5），⛔ 满星关数。
-     */
-    private _refreshArcGate(arc: number): void {
-        const ticket = this._arcTicketSatisfied(arc);
-        // 入口开 = **章首关已解锁**（`_unlockedFrontier` 同一判据的展开式：门票成立 ⇒ 章首必已解锁；
-        // 棘轮：推进位已越过章首 ⇒ 入口已得、内容再变也不回收，I7 / §8-20）。
-        // 空橱窗页（无 ARCS 行）⇒ `?? 1` ⇒ 不锁（该页无实体，R13 零事件）。
-        const open = this._arcGateOpen(arc, ticket);
-        const show = !open && ticket.total > 0;
-        this._viewData.arcTicketOpen = open;
-        this._viewData.arcStarGot = show ? ticket.starSum : undefined;
-        this._viewData.arcStarNeed = show ? ticket.gate : undefined;
-        // `[WXG-T-1043 → T-1054]` 下一章差星预告知退场（用户 2026-11-24 令「去掉」）：
-        // 缺口信息保留在木牌第二行 `下关差 X★`（`_arcSeqLabel`），⛔ 另立胶囊条。
-        this._gateArc = arc;
-    }
-
-    /**
-     * `[WXG-T-1043]` 章入口是否开 = 门票成立 ∨ 棘轮已越过章首。
-     * 与 `_refreshArcGate` / `_startArcPage` **同一判据**（落点甲靠它判「门票未达」），
-     * ⛔ 两处各写一份 —— 那份漂移会让「落在 T 页却显示已开」或反之。
-     */
-    private _arcGateOpen(arc: number, ticket?: ArcTicketResult): boolean {
-        if (this._debugUnlockAll) return true;
-        const t = ticket ?? this._arcTicketSatisfied(arc);
-        const firstLevel = ARCS[arc]?.levelRefs[0]?.[0] ?? 1;
-        return t.satisfied || this.play.maxUnlockedLevel >= firstLevel;
-    }
-
-    /**
-     * `[WXG-T-346 取证补漏]` 走马灯页位落定 ⇒ 进度件跟着**当前页**走。
-     * 没有这一腿，翻页只动 `_menu.offset`（`levelsArc` 只在开选关页时才变）⇒ 木牌第二行
-     * 要么不出现、要么残留上一页的数字。比较只读一个 int（零分配），归约仍只在变号时发生。
-     */
-    private _refreshArcGateOnMenuPage(): void {
-        if (this._phase.overlay !== 'none') return;
-        if (this._menu.offset === this._gateArc) return;
-        this._refreshArcGate(this._menu.offset);
-    }
-
-    /**
-     * 归约「第 `arc` 章的门票」= **上一章清单** × 展平星账（首章 ⇒ 无前置 ⇒ 放行），
-     * 委托纯函数 {@link arcEntryTicket}（DEC-8 判据源隔离）；结果写进复用出参，零分配。
-     */
-    private _arcTicketSatisfied(arc: number): ArcTicketResult {
-        const hasPrev = this._prepareArcPrev(arc);
-        return arcEntryTicket(this.play.starsByLevelRaw, hasPrev ? this._arcPrevSlots : undefined, this._arcTicket);
-    }
-
-    /**
-     * 确保 {@link _arcPrevSlots} = 第 `arc` 章的**上一章**清单（0-based，`levelRefs` 展开）；
-     * 返回「存在上一章」。缓存键 = (arc, 关表长)（导入追加关 ⇒ 重建；非热路径）。
-     * ⚠ 只看区间（章清单的**位置事实**），不读章 id（M-16）。
-     */
-    private _prepareArcPrev(arc: number): boolean {
-        const levelCount = this.play.levelCount;
-        if (arc === this._arcPrevArc && levelCount === this._arcPrevCount) return this._arcPrevPresent;
-        this._arcPrevArc = arc;
-        this._arcPrevCount = levelCount;
-        this._arcPrevSlots.length = 0;
-        const refs = arc > 0 ? ARCS[arc - 1]?.levelRefs : undefined;
-        if (refs) {
-            for (let r = 0; r < refs.length; r += 1) {
-                const range = refs[r]!;
-                for (let lv = range[0]; lv <= range[1] && lv <= levelCount; lv += 1) this._arcPrevSlots.push(lv - 1);
-            }
-        }
-        this._arcPrevPresent = refs !== undefined;
-        return this._arcPrevPresent;
-    }
-
-    /**
-     * `[WXG-T-490]` 起点页 = 续玩关（`play.levelIndex`，即主钮真实目标）所属大关页；
-     * 无归属（dev 导入关 = `-1`）⇒ 首页兜底（⛔ 猜页）。与 `arcIndexOfLevel` 同一条腿 ⇒
-     * 启动定位与每帧「在不在起点页」比较恒同源。
-     * `[WXG-T-1039 → T-1043 甲]` 续玩位 = **章末关**且有下一章：
-     * 门票**已达成** ⇒ 仍落下一章页（T-1039 原动机不变）；门票**未达** ⇒ **停在上一章 T 页**，
-     * 使门槛预告知条首屏可见（用户 2026-11-24 裁「提示放在上一章正在推关、第一时间看到」）。
-     */
-    private _startArcPage(): number {
-        const arc = arcIndexOfLevel(this.play.levelIndex);
-        if (arc < 0) return 0;
-        const refs = ARCS[arc]?.levelRefs;
-        const next = arc + 1;
-        if (next < ARCS.length && refs !== undefined && refs[refs.length - 1]![1] === this.play.levelIndex + 1) {
-            return this._arcGateOpen(next) ? next : arc;
-        }
-        return arc;
-    }
-
-    /**
-     * 跨章推进闸门（传给 `BeadsGame.canAdvanceAcrossArc`）：门票**只在章界那一刻**参与解锁位推进。
-     * - 同章 / 无归属（dev 导入关）/ 非相邻跨章 ⇒ 放行（闸门只守相邻章界，⛔ 兜数据异常）；
-     * - 相邻跨章（`to` = 下一章首关）⇒ 目标章门票（= 上一章全通关且累计星达标）。
-     */
-    private _canAdvanceAcrossArc(fromIndex: number, toIndex: number): boolean {
-        return canAdvanceAcrossArc(fromIndex, toIndex, (arc) => this._arcTicketSatisfied(arc).satisfied);
     }
 
     private _metaViewData(): MetaViewData {
@@ -2596,7 +2309,7 @@ export class BeadsShell implements Game {
         v.largeText = this.play.largeText;
         v.vibrate = this.play.vibrateOn;
         if (v.debugPlaytest !== this.play.debugPlaytest) {
-            this._refreshArcGate(this._menu.offset);
+            this._proj.refreshArcGate(this._menu.offset);
         }
         v.debugInfo = this.play.debugInfo;
         v.debugGuides = this.play.debugGuides;
@@ -2622,7 +2335,7 @@ export class BeadsShell implements Game {
         // 只读星账原始引用 + 解锁位，≤关卡数整数比较、零分配（热路径）。
         const stars = this.play.starsByLevelRaw;
         // `[WXG-T-920]` 解锁 = `_unlockedFrontier`（门票成立 ⇒ 章首必已解锁）：高亮/墙格同源。
-        const unlocked = Math.max(0, Math.min(this._unlockedFrontier(this._phase.levelsArc), this.play.levelCount));
+        const unlocked = Math.max(0, Math.min(this._proj.unlockedFrontier(this._phase.levelsArc), this.play.levelCount));
         let current = unlocked > 0 ? unlocked - 1 : 0;
         for (let i = 0; i < unlocked; i += 1) {
             if ((stars[i] ?? 0) === 0) {
@@ -2631,14 +2344,14 @@ export class BeadsShell implements Game {
             }
         }
         v.currentLevelIndex = current;
-        v.maxUnlockedLevel = this._unlockedFrontier(this._phase.levelsArc);
+        v.maxUnlockedLevel = this._proj.unlockedFrontier(this._phase.levelsArc);
         v.starsByLevel = stars;
         // 陈列序映射：只读引用缓存表（每帧零分配）。
         v.wallSlots = this._wallSlotsFor();
         // 槽位 → 关卡引用（同一缓存批，T-2B 缩略聚合的只读入口）。
         v.wallLevels = this._wallLevelsFor();
         // `[WXG-T-1179]` 槽位 → 难/超难角标（同一缓存批，按引用投影）。
-        v.wallTierBadges = this._wallTierBadges;
+        v.wallTierBadges = this._proj.wallTierBadges;
         // 走马灯 = **大关页**（EP13-S4，C-2 ③⑤；Q16 = 甲）：展品 = 该大关收尾关（boss）的
         // **珠面缩略**（`_arcBossLevel`，2026-11-20 用户令取消 boss 纹理展示），
         // 三态 = `ARCS[页].levelRefs` 归约（判据见 {@link _arcState}）。
@@ -2652,21 +2365,21 @@ export class BeadsShell implements Game {
         v.carouselLast = off >= this._menu.pages - 1;
         // `[WXG-T-490]` 起点页投影（条 4）：离开起点页 ⇒ 主钮文案走浏览态、艺术字切图让位文字腿。
         // 每次两 int 比较（零分配）；关号直读 `currentLevel.id`（装配下标 + 1，与关序显示同轴）。
-        v.carouselOnStartPage = off === this._startArcPage();
+        v.carouselOnStartPage = off === this._proj.startArcPage();
         v.startLevelSeq = this.play.currentLevel.id;
         // `[WXG-T-913]` 陈列关 = 本大关解锁内第一个 0 星关（推关态展示「正在推的那一关」）；
         // 大关全通 / 未解锁 ⇒ 回落 boss。橱窗展品 = 本大关 boss 关珠面缩略（`[2026-11-20]`
         // 用户令：取消 boss 纹理展示），与木牌陈列关解耦；陈列 boss 时木牌回落 `lv.title`。
-        const showcase = soon ? undefined : this._arcShowcaseLevel(off);
+        const showcase = soon ? undefined : this._proj.arcShowcaseLevel(off);
         v.carouselLevel = showcase;
-        v.carouselTitle = showcase !== undefined && showcase !== this._arcBossLevel(off)
+        v.carouselTitle = showcase !== undefined && showcase !== this._proj.arcBossLevel(off)
             ? ARCS[off]?.title
             : undefined;
         // `[WXG-T-914]` 没有在推的关（陈列回落 boss）⇒ 第二行改状态词（已通关 / 未开启）。
-        v.carouselSeqLabel = soon ? undefined : this._arcSeqLabel(off, 0);
-        v.carouselState = soon ? undefined : this._arcState(off);
-        v.carouselArtLevel = soon ? undefined : this._arcBossLevel(off);
-        v.carouselProgress = soon ? 0 : this._arcProgress(off);
+        v.carouselSeqLabel = soon ? undefined : this._proj.arcSeqLabel(off, 0);
+        v.carouselState = soon ? undefined : this._proj.arcState(off);
+        v.carouselArtLevel = soon ? undefined : this._proj.arcBossLevel(off);
+        v.carouselProgress = soon ? 0 : this._proj.arcProgress(off);
         v.carouselDx = this._menu.dx;
         v.carouselT = this._menu.t;
         const sign = this._menu.peerSign();
@@ -2683,15 +2396,15 @@ export class BeadsShell implements Game {
             v.carouselPeerArtLevel = undefined;
             v.carouselPeerProgress = 0;
         } else {
-            const peerShowcase = this._arcShowcaseLevel(peerPage);
+            const peerShowcase = this._proj.arcShowcaseLevel(peerPage);
             v.carouselPeer = peerShowcase;
-            v.carouselPeerTitle = peerShowcase !== undefined && peerShowcase !== this._arcBossLevel(peerPage)
+            v.carouselPeerTitle = peerShowcase !== undefined && peerShowcase !== this._proj.arcBossLevel(peerPage)
                 ? ARCS[peerPage]?.title
                 : undefined;
-            v.carouselPeerSeqLabel = this._arcSeqLabel(peerPage, 1);
-            v.carouselPeerState = this._arcState(peerPage);
-            v.carouselPeerArtLevel = this._arcBossLevel(peerPage);
-            v.carouselPeerProgress = this._arcProgress(peerPage);
+            v.carouselPeerSeqLabel = this._proj.arcSeqLabel(peerPage, 1);
+            v.carouselPeerState = this._proj.arcState(peerPage);
+            v.carouselPeerArtLevel = this._proj.arcBossLevel(peerPage);
+            v.carouselPeerProgress = this._proj.arcProgress(peerPage);
         }
         v.studioEnabled = this._studio !== undefined;
         // `[WXG-T-432]` 好友榜面板（复用视图对象，零分配）。

@@ -19,12 +19,12 @@
 | TODO-8 开放数据域 | 🔄 S-1~S-3 ✅ / S-4 ✅ / S-5a ✅ / S-5b ✅ 代码（2026-12-01：`e3a80dcf`/`59c81513`） | ADR-0035；余 = 真机纹理/授权联调（EP-10）；一期只上总榜 |
 | TODO-9 `beads-game.ts` 瘦身 | ✅ 已判定收尾 | T-1142 快照投影下沉 `snapshot-projection.ts`；判定不再续拆（现 3783 行） |
 | TODO-10 `tuning.ts` 拆分 | ✅ 已完成 | `config/tuning/` 分域文件 + `tuning.ts` 仅 30 行 barrel |
-| TODO-11 菜单投影下沉 | 🟡 部分完成 | T-1142 arc/wall 归约下沉 `menu-projection.ts`；`_metaViewData` / 门票缓存 / `_refreshArcGate` view 写入仍留壳 |
-| TODO-12 `spawner.ts` 清理 | 🟡 仅摘 barrel | `index.ts` 已不导出；类 `systems/spawner.ts` + `tests/tray-spawner.test.ts` 仍在，整删待 D3 |
+| TODO-11 菜单投影下沉 | ✅ 已完成 | 2026-12-07 WXG-T-1193：`MenuProjection` 三组缓存（墙表/门票/走马灯）+ 归约全下沉，shell 2731→2444 行，行为零变化（verify 26/26） |
+| TODO-12 `spawner.ts` 清理 | 🟡 仅摘 barrel | ✅ D3 已拍板（2026-12-07）= **维持仅摘 barrel**，整删等 E5 批次统一清关卡 JSON；类 `systems/spawner.ts` + `tests/tray-spawner.test.ts` 保留 |
 | TODO-13 事件总线类型扩展 | ✅ 已完成 | `beads-shell.ts` 两处 `as unknown as { emit }` 强转已移除 |
 | TODO-14 视图大文件拆分 | ✅ meta-view 已拆 | 1604→278 行（拆出 `meta-menu/meta-levels-page/meta-settings-page/meta-level-detail-page/signin-content`）；`play-page.ts`(1639)/`bead-render.ts`(1376) 可续拆，非阻塞 |
 | TODO-15 真机帧率 | ⬜ 未做 | 待真机（EP-10） |
-| TODO-16 菜单静止帧短路 | ⬜ 未做 | 先量化再决定 |
+| TODO-16 菜单静止帧短路 | ⏸️ 量化后挂起 | 2026-12-07 WXG-T-1192：菜单静止 sig 变化 0/900、build+hash ≈1.0ms/帧，不值立项；随 TODO-15 真机复评 |
 
 ---
 
@@ -115,6 +115,7 @@
 
 ### TODO-11 菜单投影从 shell 下沉（现 987 行）
 - **进展（2026-12-01 · WXG-T-1142）**：arc/wall 归约（墙表、三态、进度、陈列关、跨章闸门）已下沉 `game/beads-game/menu-projection.ts`；`_metaViewData`、门票缓存与 `_refreshArcGate` 的 view 写入仍留壳。
+- **进展（2026-12-07 · WXG-T-1193）**：✅ **完成**。`MenuProjection` 服务对象落地（墙表三缓存 / 门票闸门缓存 / 走马灯双槽字符串缓存 + `refreshArcGate`/`unlockedFrontier`/`startArcPage`/`canAdvanceAcrossArc`/`arcSeqLabel` 等归约逐行下沉，仅换引用不改算式）；shell 只留路由与扣心闸门（`_wallSlotsFor`/`_wallLevelsFor` 变薄委托，`_metaViewData` 消费投影）。**shell 2731 → 2444 行（−287）**；`_viewData` 门票三 primitive 由投影直写（写入时序不变）。行为零变化：定向 `meta-menu-wall`/`arc-*`/`menu-*`/`beads-shell`/`ui-golden`/`positive-iaa` 全绿 + `verify` 26/26；M-16 静态臂锚点随迁 `menu-projection.ts`。
 - **证据**：[beads-shell.ts:899-971](file:///Users/stephenhe/Development/workspace/wechatgame/games/beads/src/game/beads-shell.ts#L899-L971) `_metaViewData` 每帧覆写 50+ 字段；墙表缓存（`_wallSlotsFor`）、门票闸门（`_refreshArcGate`）、走马灯投影全混在路由壳里。
 - **方案**：提取 `MenuProjection` 服务对象（墙表/门票/走马灯三组缓存与投影），shell 只留路由与扣心闸门。行为零变化（`meta-menu-wall` / `arc-*` 测试护体）。
 - **规模**：M。
@@ -161,7 +162,7 @@
 |---|---|---|---|
 | D1 | 激励视频（TODO-1） | ① 本版实现 weapp wrapper ② MVP 继续占位 | ✅ **① 实现**（游戏闭环已在等它） |
 | D2 | 振动（TODO-2） | ① 接通平台 haptics ② 移除设置项 | ✅ **① 接通** |
-| D3 | spawner 死代码（TODO-12） | ① 整删（类+测试+快照字段） ② 仅摘 barrel export | 📋 **待用户再确认**（解释：整删 = M 级，跨崩溃快照协议/事件类型/tray 死路径；建议先仅摘 barrel，等 E5 批次统一清关卡 JSON） |
+| D3 | spawner 死代码（TODO-12） | ① 整删（类+测试+快照字段） ② 仅摘 barrel export | ✅ **② 仅摘 barrel（2026-12-07 再确认）**：整删属 M 级（跨崩溃快照协议/事件类型/tray 死路径），等 E5 批次统一清关卡 JSON 时一并处置 |
 | D4 | 开放数据域（TODO-8） | ① backlog 挂起 ② 本里程碑立项 | ✅ **① backlog** |
 
 ## 建议执行顺序（拍板后）

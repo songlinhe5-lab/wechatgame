@@ -9,7 +9,7 @@
 
 | Task ID | 名称 | 负责 | 状态 | 产出 |
 |---|---|---|---|---|
-| WXG-T-1193 | TODO-11 菜单投影从 shell 下沉 MenuProjection | 主理人(Trae) | 🔄 进行中 | `games/beads/src/game/beads-game/menu-projection.ts` 扩展 + shell 菜单缓存收口 |
+| WXG-T-1193 | TODO-11 菜单投影从 shell 下沉 MenuProjection | 主理人(Trae) | ✅ 完成（2026-12-07） | 墙表/门票/走马灯三组缓存与归约下沉 `menu-projection.ts::MenuProjection`；shell 2731→2444 行；行为零变化，定向 207 用例 + `verify` 26/26 全绿 |
 | WXG-T-1192 | TODO-16 菜单静止帧 build+hash 量化 | 主理人(Trae) | ✅ 完成（2026-12-07，裁定挂起） | `tools/scripts/beads-idle-frame-bench.mjs`；量化：菜单静止 sig 变化 0/900，build+hash ≈1.0ms/帧，不值 `wantsFrame()` 立项，随 TODO-15 真机复评 |
 | WXG-T-1191 | TODO-MT-05 正向 IAA 闭环补强与漏斗埋点（交接包） | 主理人(Neon)·规划/盲审 ／ 执行端 | ✅ **完成（2026-12-07，二轮独立盲审 PASS 零 P0/P1 缺陷）**：过关非封顶 2× 领豆（日限 5 独立于复刷上限 45 + `clear` 金样登记官采）+ 装扮馆确认弹窗三钮高阶材质单局免费试用（日限 3、纯内存零存档污染、全离局自动回退）+ 修订 §3.11 自然断点插屏频控（3 关/隔 2 局/180s 且激励重置冷却）+ BeadsMeta 扁平日计数云合并 + 6 条 `iaa:*` 漏斗透传 `AnalyticsPort`；施工 `91ad70bc`..`7607157f` + 返工 `3a579ba7`，定向 12 文件 197/197，`verify` 26/26，`kb:sync` 0/0/0/0 | `production/specs/beads-mt-05-positive-iaa/{spec,tasks,checklist}.md`；Base `05345a3f`；见详情 |
 | WXG-T-1190 | TODO-MT-04 每日同图挑战 + 7日连胜与好友榜（交接包） | 主理人(Neon)·规划/盲审 ／ 执行端 | ✅ **完成（2026-12-06，二轮盲审 PASS 零缺陷）**：全员同日确定性 `tier ≤ 2` 同图挑战 + 一等 `daily` 模式公平 1★ 时钟免体力零主线/LV-04/崩溃/回放污染 + 主菜单「展厅」正上方「每日」纸钮与红点（5 态金样官采并登 §12）+ 每日首通 30 豆与 3/7 天连胜加赠 30/80 豆落 `BeadsMeta` v3 与云同步 + 扩展 `RankBoard` `'daily'`（`ADR-0035` 合同锁 + `opendata:protocol`）单键 `beads_daily_score` 与双 Tab 好友榜；一轮盲审 4 项 P1（`T-Fix-01..04`）经 `4bb70d3c` 全清零；定向 5 文件 105/105；`verify` 26 PASS / 0 WARN / 0 SKIP / 0 FAIL；`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0；真机开放数据域项待真机复验 | `production/specs/beads-mt-04-daily-challenge/{spec,tasks,checklist}.md`；`c586dabd`..`76d2e6bd` + `4bb70d3c`；二轮盲审 PASS（见 checklist §6）；见详情 |
