@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "35a2e9255c3a4285347283c9f86468363ac0603eee54e14d8132bf0e447f8119",
+      "sha256": "c3ba3c9ee5b4c6f81313ec91010788775d480c94f31c3f12e7d7f92b338ceaaf",
       "tier": "normal",
       "sections": [
         {
@@ -449,7 +449,7 @@
           "startLine": 1,
           "endLine": 149,
           "tokens": 4548,
-          "summary": "生成：2026-12-07 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-08 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -81399,7 +81399,7 @@
       "path": "production/TASKS-DETAIL.md",
       "tokens": 534132,
       "lines": 15750,
-      "sha256": "d2ac259bfdb8e170ffd9b97c8d8922b8d30985b999c7d12f98d6b48d37f74c38",
+      "sha256": "7e36e9859b7d3256880daabcfd2a3027f87bf6875f412bbded74079a6b3d14a6",
       "tier": "normal",
       "sections": [
         {
@@ -101422,7 +101422,7 @@
       "path": "production/TASKS.md",
       "tokens": 157997,
       "lines": 505,
-      "sha256": "5be45159e90ee41df60775247b5b9af85ced6e27fbb8aa6294aebcb46f067d4d",
+      "sha256": "2086aa2f5f4006c09f0af3a543de0ad7545f502478e04eaec00435838360d57b",
       "tier": "hot",
       "sections": [
         {
@@ -127494,7 +127494,7 @@
       "path": "production/specs/beads-flow-hint-core/spec.md",
       "tokens": 5836,
       "lines": 239,
-      "sha256": "96179c9aecd263b0f63b728a6695a2c59fb8732d9ad60adc6d527ff26471015e",
+      "sha256": "7b84f56acb5ad85d8794ab4a96d53d9fea66c00cca692ef2ece0b718978614b9",
       "tier": "normal",
       "sections": [
         {
@@ -128049,7 +128049,7 @@
       "path": "production/specs/beads-flow-hint-ui/spec.md",
       "tokens": 4735,
       "lines": 182,
-      "sha256": "90e45828a346c838a26383a0687586ad4eae27c05d7101ff77796e13c58c30bf",
+      "sha256": "50143481d4cd33c0e31cd9272edd4dfa21e2c71d243d5a6a125c399504cfa76b",
       "tier": "normal",
       "sections": [
         {
@@ -139168,9 +139168,9 @@
     },
     {
       "path": "production/specs/beads-wechat-platform-capabilities/tasks.md",
-      "tokens": 3487,
+      "tokens": 3515,
       "lines": 96,
-      "sha256": "462f71156f9f027a3b9db3f68ffa84ecf3018206237aced6d445763c72f45c22",
+      "sha256": "9439ae111df67d8ce91f92e567ce51d066bc44858bedb7e04ea3eccc8f3a0f0e",
       "tier": "normal",
       "sections": [
         {
@@ -139178,7 +139178,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 97,
-          "tokens": 3451,
+          "tokens": 3479,
           "summary": "关联 Spec：production/specs/beads-wechat-platform-capabilities/",
           "keywords": [
             "Tasks",
@@ -139238,7 +139238,7 @@
           "level": 2,
           "startLine": 84,
           "endLine": 97,
-          "tokens": 726,
+          "tokens": 754,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

@@ -13,22 +13,39 @@ import {
 import { createWechatMain } from '../../../../cloud/gateway/src/wechat-entry.js';
 import type { GatewayResponse } from '../../../../cloud/gateway/src/types.js';
 
+/**
+ * 严格模拟真实 `wx-server-sdk`（T-Fix-01）：
+ * - `doc(id).set({ data })`：入参缺 `data` 外壳 ⇒ 抛错；物理文档 = `{ _id, ...data }`；
+ * - `doc(id).get()`：存在 ⇒ `{ data: 单对象 }`，缺文档 ⇒ reject（本 store 因此不走此腿）；
+ * - `where(cond).get()`：恒返回 `{ data: 数组 }`，缺匹配 ⇒ `[]` 零抛错。
+ */
 class FakeCollection implements WechatCloudCollectionLike {
   constructor(private readonly _rows: Map<string, Record<string, unknown>>) {}
 
   doc(id: string) {
     const rows = this._rows;
     return {
-      get: async (): Promise<WechatCloudGetResult> => {
+      get: async (): Promise<{ data?: Record<string, unknown> }> => {
         const row = rows.get(id);
-        return { data: row ? [row] : [] };
+        if (!row) {
+          return Promise.reject(
+            new Error(`document.get:fail document with _id ${id} does not exist`),
+          );
+        }
+        return { data: { ...row } };
       },
-      set: async (data: Record<string, unknown>): Promise<unknown> => {
-        rows.set(id, { ...data });
+      set: async (options: { data: Record<string, unknown> }): Promise<unknown> => {
+        if (!options || typeof options !== 'object' || typeof options.data !== 'object' || options.data === null) {
+          throw new TypeError('doc.set:fail `data` field is required');
+        }
+        rows.set(id, { ...options.data, _id: id });
         return { stats: { writes: 1 } };
       },
-      update: async (data: Record<string, unknown>): Promise<unknown> => {
-        rows.set(id, { ...rows.get(id), ...data });
+      update: async (options: { data: Record<string, unknown> }): Promise<unknown> => {
+        if (!options || typeof options !== 'object' || typeof options.data !== 'object' || options.data === null) {
+          throw new TypeError('doc.update:fail `data` field is required');
+        }
+        rows.set(id, { ...rows.get(id), ...options.data, _id: id });
         return { stats: { writes: 1 } };
       },
     };
@@ -38,16 +55,22 @@ class FakeCollection implements WechatCloudCollectionLike {
     const rows = this._rows;
     return {
       get: async (): Promise<WechatCloudGetResult> => {
-        const all = Array.from(rows.values());
         const keys = Object.keys(cond);
-        const matched = keys.length === 0 ? all : all.filter((row) =>
-          keys.every((k) => row[k] === cond[k]),
-        );
-        return { data: matched.map((r) => ({ ...r })) };
+        const matched = keys.length === 0
+          ? Array.from(rows.values())
+          : Array.from(rows.entries()).flatMap(([id, row]) =>
+              keys.every((k) => (k === '_id' ? id === cond[k] : row[k] === cond[k]))
+                ? [{ ...row }]
+                : [],
+            );
+        return { data: matched };
       },
-      add: async (data: Record<string, unknown>): Promise<unknown> => {
+      add: async (options: { data: Record<string, unknown> }): Promise<unknown> => {
+        if (!options || typeof options.data !== 'object' || options.data === null) {
+          throw new TypeError('collection.add:fail `data` field is required');
+        }
         const id = `auto-${rows.size + 1}`;
-        rows.set(id, { ...data });
+        rows.set(id, { ...options.data, _id: id });
         return { _id: id };
       },
     };
@@ -121,8 +144,14 @@ describe('WechatCloudDbStore + createWechatMain (spec §6 S1)', () => {
     });
     expect(first.ok).toBe(true);
     expect(first.revision).toBe('1');
-    // 物理集合 = saves（player_progress 映射），文档键 = `${uid}::${key}`
-    expect(table('saves').get('wx:o-1::beads_save')).toMatchObject({ revision: '1' });
+    // 物理集合 = saves（player_progress 映射）；文档键 = `${uid}::${key}`；
+    // 物理文档字段完整：_id / data / updatedAt / revision 齐全（T-Fix-01 断言）
+    expect(table('saves').get('wx:o-1::beads_save')).toEqual({
+      _id: 'wx:o-1::beads_save',
+      data: { runs: 3 },
+      updatedAt: 5_000,
+      revision: '1',
+    });
 
     const conflict = await main({
       action: 'doc.save',
@@ -132,6 +161,8 @@ describe('WechatCloudDbStore + createWechatMain (spec §6 S1)', () => {
     expect(conflict.code).toBe('CONFLICT');
     expect(conflict.conflict).toBe(true);
     expect(conflict.serverDoc?.data).toEqual({ runs: 3 });
+    // StoredDoc 规范化：⛔ 不泄漏 _id/_openid 物理字段
+    expect(Object.keys(conflict.serverDoc ?? {}).sort()).toEqual(['data', 'revision', 'updatedAt']);
 
     const blind = await main({
       action: 'doc.save',
@@ -169,8 +200,8 @@ describe('WechatCloudDbStore + createWechatMain (spec §6 S1)', () => {
     const store = new WechatCloudDbStore(db);
     await store.saveDoc('wx:a', 'player_meta', 'beads_meta', { coins: 1 }, undefined, 10);
     await store.saveDoc('wx:b', 'player_meta', 'beads_meta', { coins: 2 }, undefined, 20);
-    expect(table('meta').get('wx:a::beads_meta')?.data).toEqual({ coins: 1 });
-    expect(table('meta').get('wx:b::beads_meta')?.data).toEqual({ coins: 2 });
+    expect(table('meta').get('wx:a::beads_meta')?.['data']).toEqual({ coins: 1 });
+    expect(table('meta').get('wx:b::beads_meta')?.['data']).toEqual({ coins: 2 });
   });
 
   it('config.get and announcements.list read mapped collections', async () => {
@@ -208,6 +239,20 @@ describe('WechatCloudDbStore + createWechatMain (spec §6 S1)', () => {
     expect(first.data?.coins).toBe(20);
     expect(first.data?.duplicate).toBeUndefined();
     expect(table('ledger').has('wx:o-9::clear-L1')).toBe(true);
+    // 幂等记录物理文档字段完整（T-Fix-01 断言）
+    expect(table('ledger').get('wx:o-9::clear-L1')).toEqual({
+      _id: 'wx:o-9::clear-L1',
+      coins: 20,
+      stamina: 8,
+      reason: '',
+      committedAt: 5_000,
+    });
+    expect(table('ledger').get('wx:o-9::__balance')).toMatchObject({
+      _id: 'wx:o-9::__balance',
+      coins: 20,
+      stamina: 8,
+      updatedAt: 5_000,
+    });
 
     const replay = (await main({
       action: 'ledger.commit',
@@ -247,5 +292,16 @@ describe('WechatCloudDbStore + createWechatMain (spec §6 S1)', () => {
     const res: GatewayResponse = await main({ action: 'nope' });
     expect(res.ok).toBe(false);
     expect(res.code).toBe('UNKNOWN_ACTION');
+  });
+
+  it('假件保真自检：doc().get() 缺文档 reject、set 缺 data 外壳抛错、where({_id}) 缺匹配返回 []', async () => {
+    const { db } = makeFakeDb();
+    const col = db.collection('saves');
+    await expect(col.doc('missing').get()).rejects.toThrow(/does not exist/);
+    await expect(
+      col.doc('x').set({} as { data: Record<string, unknown> }),
+    ).rejects.toThrow(/data/);
+    const empty = await col.where({ _id: 'missing' }).get();
+    expect(empty.data).toEqual([]);
   });
 });

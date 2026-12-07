@@ -85,7 +85,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] **T-Fix-01 [P0]**：修复 `WechatCloudDbStore` 与真实 `wx-server-sdk` 协议不兼容（`set({ data })` 缺外壳 + `doc().get()` 返回单对象且缺文档抛错）并纠偏单测假件
+- [x] **T-Fix-01 [P0]**：修复 `WechatCloudDbStore` 与真实 `wx-server-sdk` 协议不兼容（`set({ data })` 缺外壳 + `doc().get()` 返回单对象且缺文档抛错）并纠偏单测假件。**〔回改 commit `7bd18eb9`，要求 1–4 全落实，verify 26/26 全绿，2026-12-07〕**
   - **级别**：`P0`（阻断；真云开发部署必崩/丢失 `revision` 与 `updatedAt`）
   - **目标文件**：`cloud/gateway/src/stores/wechat-clouddb-store.ts`、`packages/framework/tests/core/cloud-gateway-wechat.test.ts`（可选顺手清 2 条 P2：`games/beads/src/game/cloud-sync.ts` 补 `!Array.isArray(cfg)` 并 `framework:sync`、`tools/scripts/build-cocos.mjs` 仅微信平台注入 `stagePlatformConfig`）
   - **具体修改要求**：

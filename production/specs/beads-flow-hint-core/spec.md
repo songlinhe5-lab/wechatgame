@@ -4,7 +4,7 @@
 - **Task ID**: `WXG-T-1205`
 - **Target**: `beads`
 - **Orchestration Mode**: `跨域编排子包（包 1/2：决策、时钟、触摸路由与相机聚焦核心；后续包 2 = WXG-T-1206 beads-flow-hint-ui）`
-- **Base Commit**: `3ad0a0955765c0aafe96dba8c45d8551bbba763d`
+- **Base Commit**: `b6fd05f5267dbe06946c0793d255fcf0316714fe`
 - **Authoritative Sources**:
   - 用户 2026-12-07 拍板（Q1–Q4 全选推荐项）：零摩擦双通道定位 + 连招增强软续选 + 选中态防卡壳/残局加速 + 双包拆分交付
   - `games/beads/design/gdd/systems-index.md §3`（本单**不修改**任何 §3 冻结常量：`SMART_AUTO_SELECT_DELAY_MS = 180`、`SMART_AUTO_SELECT_DEFAULT = true`、`OFFSCREEN_ENDGAME_MAX_MISPLACED = 5` 等均原值保留）

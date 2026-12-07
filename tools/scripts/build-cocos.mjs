@@ -272,7 +272,10 @@ bumpAndStampVersion({ game, gameDir, productDir, platform });
 stageExtraAssets({ gameDir, productDir });
 stageShareAssets({ gameDir, productDir });
 // [WXG-T-1202] TODO-CLD-03/AD-04：可选构建期宿主生产配置注入（仓内零敏感值，全空 ⇒ 零产物变化）。
-stagePlatformConfig({ productDir, env: process.env });
+// T-Fix-02：仅微信小游戏平台注入（web 预览不消费 globalThis 配置）。
+if (platform === 'wechatgame' || platform === 'wechat-mini-game') {
+  stagePlatformConfig({ productDir, env: process.env });
+}
 // ADR-0035 §5.2 S-5b：有 opendata 子域的游戏，打包单文件并声明 openDataContext。
 if (await bundleOpenData({ gameDir, productDir })) {
   patchOpenDataContext(productDir);

@@ -15732,7 +15732,7 @@ tick 18.1  引 3.5  空 16.4 ms
   4. `board-camera-controller.ts`：抽出 `focusCell(row, col)`（`centerOffscreenTarget` 委托），扩展屏外箭头支持「选中色 0 空格时指向屏外最近挡路豆」；
   5. `feedback-fx.ts` / `state.ts` / `snapshot-shards.ts`：新增 `locatePulseRow / Col / ColorIdx / Progress`（归 `FX_SHARD_FIELDS`，`LOCATE_PULSE_MS = 700` 到点自清）；同步 `input-control.md` §2.1 路由 4a 与新增 `flow-hint-core.test.ts`。
 
-**产出**：`production/specs/beads-flow-hint-core/{spec,tasks,checklist}.md`；Base Commit `3ad0a0955765c0aafe96dba8c45d8551bbba763d`。教训引用：K-045 / K-046 / K-052 / K-053 / K-055 / K-243 / K-244 / K-245。
+**产出**：`production/specs/beads-flow-hint-core/{spec,tasks,checklist}.md`；Base Commit `b6fd05f5267dbe06946c0793d255fcf0316714fe`。教训引用：K-045 / K-046 / K-052 / K-053 / K-055 / K-243 / K-244 / K-245。
 
 ## WXG-T-1206
 
