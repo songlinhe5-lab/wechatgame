@@ -142,12 +142,34 @@ export interface SynthInnerAudio {
 /** 引擎向宿主回报异常的出口（平台侧接到 `platform.log`，测试侧接收集器）。 */
 export interface SynthHost {
   warn?(message: string): void;
+  /** 可选单调时钟（ms，默认 Date.now），供并发密度衰减单测注入。 */
+  nowMs?(): number;
+  /** 可选定时器注入（默认 globalThis.setTimeout/clearTimeout），供 Ducking 确定性单测。 */
+  setTimer?(fn: () => void, ms: number): unknown;
+  clearTimer?(handle: unknown): void;
 }
 
 /** 一次性源的跟踪环容量：`maxPerFrame`(6) 下发面，留足余量且**只分配一次**。 */
 const ACTIVE_RING = 48;
 /** 电平地板（0 会让依赖对数的实现出问题，也听不出差别）。 */
 const EPS = 0.0001;
+
+// ── [WXG-T-1194] 并发密度衰减（180ms 窗连发自动微降增益防削波）与 BD-51 安全轻量
+// BGM Ducking 的常量面。全部为引擎内部实现参数（非玩法调参，不进 §3）。
+/** 密度统计窗（ms）：近 180ms 内已起播的非 music 一次性音计入并发数。 */
+const DENSITY_WINDOW_MS = 180;
+/** 密度时间戳环容量（零分配 4 槽，只统计最近 4 次起播）。 */
+const DENSITY_RING = 4;
+/** Ducking 触发的 SFX 最短时长（ms）：短瞬态不压 BGM（听感无收益、定时器净开销）。 */
+const DUCK_MIN_DURATION_MS = 300;
+/** Ducking 压低倍率（≈ -3.1 dB）：静态写 `.value` / `inner.volume`，零 AudioParam 自动化。 */
+const DUCK_FACTOR = 0.7;
+/** Ducking 保持期上限（ms）= `Math.min(voice.durationMs, 600)` 的钳顶。 */
+const DUCK_HOLD_MAX_MS = 600;
+/** 恢复步长（ms）：hold 结束后分 4 步 × 100ms 线性恢复（总 400ms）。 */
+const DUCK_RECOVER_STEP_MS = 100;
+/** 4 步恢复目标电平（0.70 → 1.0 线性等分）。 */
+const DUCK_RECOVER_STEPS: readonly number[] = [0.775, 0.85, 0.925, 1.0];
 
 interface ActiveShot {
   readonly node: SynthBufferSource;
@@ -224,6 +246,15 @@ export class SynthAudioBackend implements AudioBackend {
   private readonly _fileFailed = new Set<string>();
   private readonly _warned = new Set<string>();
   private readonly _clipVolume = new Map<string, number>();
+  /** [WXG-T-1194] BGM Ducking 当前倍率（1.0 = 无 ducking；静态值，绝不进时间轴自动化）。 */
+  private _musicDuck = 1;
+  /** Ducking 保持期定时器（`_triggerDuck` 登记，`_resetDuck`/重触发清理）。 */
+  private _duckHoldTimer: unknown = null;
+  /** Ducking 恢复步定时器（链式 4 步，重触发即取消 ⛔ 绝不提前抬升）。 */
+  private _duckStepTimer: unknown = null;
+  /** [WXG-T-1194] 并发密度时间戳环（零分配 4 槽，只记非 music 一次性音起播时刻）。 */
+  private readonly _densityTimes = new Float64Array(DENSITY_RING);
+  private _densitySlot = 0;
 
   constructor(
     private readonly _openContext: () => SynthContext | null,
@@ -335,6 +366,8 @@ export class SynthAudioBackend implements AudioBackend {
       this.stop(clipId, { keepWanted: true }); // 平台无 pause ⇒ 退回旧行为
     }
     for (const clipId of Array.from(this._loops.keys())) this.stop(clipId, { keepWanted: true });
+    // [WXG-T-1194] 退后台 ⇒ Ducking 恢复定时器已无意义：清空并复位（回前台不提前抬升残留）。
+    this._resetDuck();
   }
 
   private _startWantedLoops(): void {
@@ -372,13 +405,8 @@ export class SynthAudioBackend implements AudioBackend {
   setVolume(clipId: string, volume: number): void {
     const v = volume < 0 ? 0 : volume > 1 ? 1 : volume;
     this._clipVolume.set(clipId, v);
-    const active = this._loops.get(clipId);
-    if (active) active.env.gain.value = Math.max(EPS, active.base * v * (active.voice.gain ?? 1));
-    const inner = this._inner.get(clipId);
-    if (inner) {
-      const voice = this._voices[clipId];
-      inner.volume = Math.max(0, (this._wantedLoops.get(clipId) ?? 1) * v * (voice?.gain ?? 1));
-    }
+    // [WXG-T-1194] 统一经 `_applyMusicVolumes` 刷新（含 Ducking 倍率，口径单一 K-174）。
+    this._applyMusicVolumes();
   }
 
   play(clipId: string, opts: { volume: number; loop: boolean; rate?: number }): void {
@@ -441,6 +469,8 @@ export class SynthAudioBackend implements AudioBackend {
         /* 同上 */
       }
     }
+    // [WXG-T-1194] 停 music clip（bgm）⇒ Ducking 随之终结：清定时器 + 复位 1.0。
+    if ((this._voices[clipId]?.bus ?? 'sfx') === 'music') this._resetDuck();
   }
 
   stopAll(): void {
@@ -456,6 +486,7 @@ export class SynthAudioBackend implements AudioBackend {
         /* 同上 */
       }
     }
+    this._resetDuck(); // [WXG-T-1194] 全停 ⇒ Ducking 定时器清空、倍率复位 1.0
   }
 
   /** 供平台侧做产物/运行时自检（零文件承诺的机读面）。 */
@@ -528,6 +559,9 @@ export class SynthAudioBackend implements AudioBackend {
     ctx: SynthContext,
     rate = 1,
   ): void {
+    // [WXG-T-1194] 素材/合成分流判定必须在 `_shotBuffer` 之前：合成回退会把渲染结果
+    // 写进 `_shotBuffers`，之后 `has()` 就不再能区分两条轨。
+    const fromAsset = this._assetBuffers.has(clipId);
     const buffer = this._shotBuffer(clipId, voice, ctx);
     if (!buffer) return;
     const src = ctx.createBufferSource?.();
@@ -546,13 +580,111 @@ export class SynthAudioBackend implements AudioBackend {
         // 特定小游戏运行时 `playbackRate` 只读抛错 ⇒ 原速降级，零抛错（ADR-0042）。
       }
     }
+    // [WXG-T-1194] 并发密度衰减：近 180ms 已起播的非 music 一次性音数 → 1.0/0.88/0.78/0.70。
+    // 时间戳环在 start() 前登记（music 一次性音不占密度槽），衰减因子按**不含当前声**的历史计算。
+    const density = this._densityFactor((voice.bus ?? 'sfx') === 'music');
     const env = ctx.createGain();
-    env.gain.value = Math.max(EPS, volume); // 包络已烘进 buffer，这里只乘电平
+    // 素材轨补乘 `voice.gain`（v1.52 起被丢弃的二级响度轴）并**直连 bus** 绕过旧合成轨
+    // `voice.filter`（MP3 素材已离线滤波，二次误滤波 = Web/弱 Biquad 真机听感分裂）。
+    // 合成回退轨：`voice.gain` 已烘进 `_shotBuffer`（不双乘），滤波链保持原状。
+    env.gain.value = fromAsset
+      ? Math.max(EPS, volume * (voice.gain ?? 1) * density)
+      : Math.max(EPS, volume * density);
     src.connect(env);
-    env.connect(this._outputFor(voice, ctx));
+    env.connect(fromAsset ? this._busNode(voice.bus ?? 'sfx', ctx) : this._outputFor(voice, ctx));
     src.start();
     // 变调后实际时长 = 样本时长 / rate（自清环登记跟着物理终点走）。
     this._track(src, clipId, ctx.currentTime + buffer.length / (buffer.sampleRate * effRate));
+    // [WXG-T-1194] BD-51 安全轻量 BGM Ducking：长 SFX 让 BGM 静态压低 0.70×，
+    // hold `min(durationMs, 600)` 后 4 步 × 100ms 恢复。⛔ 零 AudioParam 自动化。
+    // 仅在有活跃 music 循环（文件 `_inner` / 合成 `_loops`）时触发，无 BGM 不白挂定时器。
+    if (
+      (voice.bus ?? 'sfx') !== 'music' &&
+      voice.durationMs >= DUCK_MIN_DURATION_MS &&
+      (this._inner.size > 0 || this._loops.size > 0)
+    ) {
+      this._triggerDuck(voice.durationMs);
+    }
+  }
+
+  /** [WXG-T-1194] 密度因子：4 槽时间戳环统计近 180ms 非 music 起播数（不含当前声）。 */
+  private _densityFactor(isMusic: boolean): number {
+    const nowMs = this._host.nowMs ? this._host.nowMs() : Date.now();
+    let recent = 0;
+    for (let i = 0; i < DENSITY_RING; i++) {
+      const t = this._densityTimes[i]!;
+      if (t > 0 && nowMs - t < DENSITY_WINDOW_MS) recent++;
+    }
+    if (!isMusic) {
+      this._densityTimes[this._densitySlot] = nowMs;
+      this._densitySlot = (this._densitySlot + 1) % DENSITY_RING;
+    }
+    return recent >= 3 ? 0.7 : recent === 2 ? 0.78 : recent === 1 ? 0.88 : 1;
+  }
+
+  /** [WXG-T-1194] 依 `_musicDuck` 刷新全部活跃 music 静态电平（文件路线 `_inner` + 合成 `_loops`）。 */
+  private _applyMusicVolumes(): void {
+    const duck = this._musicDuck;
+    this._inner.forEach((inner, clipId) => {
+      const voice = this._voices[clipId];
+      inner.volume = Math.max(0, (this._wantedLoops.get(clipId) ?? 1) * (this._clipVolume.get(clipId) ?? 1) * (voice?.gain ?? 1) * duck);
+    });
+    this._loops.forEach((loop, clipId) => {
+      loop.env.gain.value = Math.max(EPS, loop.base * (this._clipVolume.get(clipId) ?? 1) * (loop.voice.gain ?? 1) * duck);
+    });
+  }
+
+  private _timerSet(): (fn: () => void, ms: number) => unknown {
+    return this._host.setTimer ?? ((fn, ms) => globalThis.setTimeout(fn, ms));
+  }
+
+  private _timerClear(): (handle: unknown) => void {
+    return this._host.clearTimer ?? ((handle) => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>));
+  }
+
+  private _cancelDuckTimers(): void {
+    const clear = this._timerClear();
+    if (this._duckHoldTimer !== null) {
+      clear(this._duckHoldTimer);
+      this._duckHoldTimer = null;
+    }
+    if (this._duckStepTimer !== null) {
+      clear(this._duckStepTimer);
+      this._duckStepTimer = null;
+    }
+  }
+
+  /** [WXG-T-1194] Ducking 触发：压至 0.70 并刷新全部 music 静态电平；重触发重置 holdMs（绝不提前抬升）。 */
+  private _triggerDuck(durationMs: number): void {
+    this._cancelDuckTimers();
+    this._musicDuck = DUCK_FACTOR;
+    this._applyMusicVolumes();
+    const setTimer = this._timerSet();
+    const holdMs = Math.min(durationMs, DUCK_HOLD_MAX_MS);
+    this._duckHoldTimer = setTimer(() => {
+      this._duckHoldTimer = null;
+      this._scheduleDuckStep(0);
+    }, holdMs);
+  }
+
+  /** hold 结束后的 4 步线性恢复链（每步 100ms；链上任一环被重触发/停止打断即作废）。 */
+  private _scheduleDuckStep(step: number): void {
+    const setTimer = this._timerSet();
+    this._duckStepTimer = setTimer(() => {
+      this._duckStepTimer = null;
+      this._musicDuck = DUCK_RECOVER_STEPS[step] ?? 1;
+      this._applyMusicVolumes();
+      if (step + 1 < DUCK_RECOVER_STEPS.length) this._scheduleDuckStep(step + 1);
+    }, DUCK_RECOVER_STEP_MS);
+  }
+
+  /** stop(bgm) / stopAll() / suspend() 共用：清全部定时器并复位 `_musicDuck = 1.0`。 */
+  private _resetDuck(): void {
+    this._cancelDuckTimers();
+    if (this._musicDuck !== 1) {
+      this._musicDuck = 1;
+      this._applyMusicVolumes();
+    }
   }
 
   /** clipId → 一次性渲染缓存：同 clip 只 CPU 算一次（复用面，⑥）。 */
@@ -621,7 +753,8 @@ export class SynthAudioBackend implements AudioBackend {
     src.buffer = buffer;
     src.loop = true;
     const env = ctx.createGain();
-    env.gain.value = Math.max(EPS, base * (this._clipVolume.get(clipId) ?? 1) * (voice.gain ?? 1));
+    // [WXG-T-1194] Ducking 期新起 loop 也按当前倍率落位（刷新口径统一 `_applyMusicVolumes`）。
+    env.gain.value = Math.max(EPS, base * (this._clipVolume.get(clipId) ?? 1) * (voice.gain ?? 1) * this._musicDuck);
     src.connect(env);
     env.connect(this._outputFor(voice, ctx));
     src.start();
@@ -648,7 +781,8 @@ export class SynthAudioBackend implements AudioBackend {
     if (!inner) return false;
     inner.src = src;
     inner.loop = true;
-    inner.volume = Math.max(0, base * (this._clipVolume.get(clipId) ?? 1) * (voice.gain ?? 1));
+    // [WXG-T-1194] Ducking 期新起文件循环同样按当前倍率落位。
+    inner.volume = Math.max(0, base * (this._clipVolume.get(clipId) ?? 1) * (voice.gain ?? 1) * this._musicDuck);
     try {
       inner.play();
     } catch {

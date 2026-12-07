@@ -739,3 +739,267 @@ describe('SynthAudioBackend · rate 变调与非法值降级（ADR-0042）', () 
     expect(rec.sources.filter((s) => !s.loop)).toHaveLength(1);
   });
 });
+
+// ───────────────────────── [WXG-T-1194] 素材轨增益纠偏 / 去二次滤波、并发密度衰减与
+// BD-51 安全轻量 BGM Ducking（spec §6 S1 / S2）。判据边界同本文件头注：只证结构与契约。
+
+const CALM_VOICES: AudioVoices = {
+  // 素材轨（带 voice.gain 与 filter）：应**乘** gain 且**绕过** filter（spec S1）。
+  sfx_asset_g: {
+    durationMs: 400,
+    freq: 200,
+    bus: 'sfx',
+    gain: 0.25,
+    filter: 'lowpass',
+    filterFreq: 900,
+    asset: `data:audio/mpeg;base64,${HELLO_B64}`,
+  },
+  // 合成回退轨（带 voice.gain 与 filter）：**不双乘**（gain 已烘进 buffer）且保留 filter。
+  sfx_synth_g: { durationMs: 400, freq: 200, bus: 'sfx', gain: 0.5, filter: 'lowpass', filterFreq: 900 },
+  // 短音：低于 Ducking 门（300ms）。
+  sfx_short: { durationMs: 120, freq: 200, bus: 'sfx' },
+  // 长音：触发 Ducking。
+  sfx_long: { durationMs: 400, freq: 200, bus: 'sfx' },
+  bgm_loop: { durationMs: 4000, loopMs: 4000, bus: 'music', gain: 0.3, notes: [{ freq: 220, durMs: 1000 }] },
+};
+
+/** 手动定时器队列（Ducking 确定性单测注入面；Ducking 任一时刻至多 1 个挂起定时器）。 */
+function fakeTimers(): {
+  host: { setTimer(fn: () => void, ms: number): unknown; clearTimer(handle: unknown): void };
+  seenMs: number[];
+  /** 运行当前唯一挂起定时器（无挂起则抛错，防测试静默空转）。 */
+  runOne(): void;
+  run(id: number): void;
+  size(): number;
+} {
+  const pending = new Map<number, { fn: () => void; ms: number }>();
+  const seenMs: number[] = [];
+  let nextId = 1;
+  return {
+    host: {
+      setTimer(fn, ms) {
+        const id = nextId++;
+        seenMs.push(ms);
+        pending.set(id, { fn, ms });
+        return id;
+      },
+      clearTimer(handle) {
+        pending.delete(handle as number);
+      },
+    },
+    seenMs,
+    runOne() {
+      const first = pending.keys().next();
+      if (first.done) throw new Error('fakeTimers: 没有挂起定时器（测试序与实现序不符）');
+      this.run(first.value);
+    },
+    run(id: number) {
+      const t = pending.get(id);
+      pending.delete(id);
+      t?.fn();
+    },
+    size: () => pending.size,
+  };
+}
+
+/** 最近一条循环源的包络 gain（stop/重启后旧 gain 失效，必须按最新源取）。 */
+function lastLoopEnv(rec: Recorder): FakeGain {
+  const loops = rec.sources.filter((s) => s.loop);
+  return loops[loops.length - 1]!.connected[0] as FakeGain;
+}
+
+describe('[WXG-T-1194] 素材轨纠偏：乘 voice.gain + 绕过二次滤波（spec S1）', () => {
+  it('素材轨 env.gain = volume × voice.gain，且直连 bus（不进 voice.filter）', () => {
+    const { ctx, rec, decoded } = fakeDecodeCtx('callback');
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES);
+    b.unlock();
+    b.play('sfx_asset_g', { volume: 1, loop: false });
+    const src = rec.sources.find((s) => !s.loop)!;
+    expect(src.buffer).toBe(decoded);
+    const env = src.connected[0] as FakeGain;
+    expect(env.gain.value).toBeCloseTo(0.25, 6); // 1 × 0.25 × 密度因子 1.0
+    // env 直连的是 bus gain（bus gain 直连 destination），⛔ 不是 lowpass filter。
+    const out = env.connected[0] as FakeGain;
+    expect(rec.filters).toHaveLength(0);
+    expect(out.connected).toContain(ctx.destination as never);
+  });
+
+  it('素材轨乘调用方 volume：volume 0.5 ⇒ env = 0.5 × 0.25', () => {
+    const { ctx, rec } = fakeDecodeCtx('callback');
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES);
+    b.unlock();
+    b.play('sfx_asset_g', { volume: 0.5, loop: false });
+    const env = (rec.sources.find((s) => !s.loop)!.connected[0]) as FakeGain;
+    expect(env.gain.value).toBeCloseTo(0.125, 6);
+  });
+
+  it('合成回退轨不双乘 voice.gain，且仍走 voice.filter（逐字旧路径）', () => {
+    const { ctx, rec } = fakeAudio();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES);
+    b.unlock();
+    b.play('sfx_synth_g', { volume: 1, loop: false });
+    const src = rec.sources.find((s) => !s.loop)!;
+    expect(rec.buffers).toHaveLength(1); // 走了合成渲染
+    const env = src.connected[0] as FakeGain;
+    expect(env.gain.value).toBeCloseTo(1, 6); // 只乘 volume；gain 0.5 已烘进 buffer
+    expect(env.connected[0]).toBe(rec.filters[0]); // 进 lowpass
+  });
+});
+
+describe('[WXG-T-1194] 并发密度衰减（180ms 窗 4 槽环，spec S1）', () => {
+  it('4 连发增益因子依次 1.0 → 0.88 → 0.78 → 0.70；越过 180ms 静默窗恢复 1.0', () => {
+    const { ctx, rec } = fakeAudio();
+    let now = 1000;
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, { nowMs: () => now });
+    b.unlock();
+    for (const gap of [0, 10, 20, 30]) {
+      now = 1000 + gap;
+      b.play('sfx_short', { volume: 1, loop: false });
+    }
+    const shots = rec.sources.filter((s) => !s.loop);
+    expect(shots).toHaveLength(4);
+    const gains = shots.map((s) => (s.connected[0] as FakeGain).gain.value);
+    expect(gains[0]).toBeCloseTo(1, 6);
+    expect(gains[1]).toBeCloseTo(0.88, 6);
+    expect(gains[2]).toBeCloseTo(0.78, 6);
+    expect(gains[3]).toBeCloseTo(0.7, 6);
+    now = 1300; // 距上一次起播 270ms > 180ms 窗
+    b.play('sfx_short', { volume: 1, loop: false });
+    const fifth = rec.sources.filter((s) => !s.loop)[4]!;
+    expect((fifth.connected[0] as FakeGain).gain.value).toBeCloseTo(1, 6);
+  });
+
+  it('music 一次性音不计入并发环（只有非 music 起播推进密度）', () => {
+    const { ctx, rec } = fakeAudio();
+    let now = 1000;
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, { nowMs: () => now });
+    b.unlock();
+    b.play('sfx_short', { volume: 1, loop: false }); // 非 music #1（登记）
+    now = 1010;
+    b.play('bgm_loop', { volume: 1, loop: false }); // music 一次性音（不登记）
+    now = 1020;
+    b.play('sfx_short', { volume: 1, loop: false }); // 若 music 占槽 ⇒ recent=2 ⇒ 0.78
+    const shots = rec.sources.filter((s) => !s.loop);
+    expect(shots).toHaveLength(3);
+    const gains = shots.map((s) => (s.connected[0] as FakeGain).gain.value);
+    expect(gains[0]).toBeCloseTo(1, 6);
+    expect(gains[1]).toBeCloseTo(0.88, 6); // music 自身也按非 music 历史取因子
+    expect(gains[2]).toBeCloseTo(0.88, 6); // 判别点：music 未占槽 ⇒ recent 仍 = 1
+  });
+});
+
+describe('[WXG-T-1194] BD-51 安全轻量 BGM Ducking（spec S1/S2）', () => {
+  it('短音（durationMs < 300）不触发 Ducking；长音压 BGM 0.70× 且不重启播放位置', () => {
+    const { ctx, rec } = fakeAudio();
+    const timers = fakeTimers();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, timers.host);
+    b.unlock();
+    b.play('bgm_loop', { volume: 1, loop: true });
+    const env = lastLoopEnv(rec);
+    expect(env.gain.value).toBeCloseTo(0.3, 6);
+    b.play('sfx_short', { volume: 1, loop: false });
+    expect(timers.size()).toBe(0);
+    expect(env.gain.value).toBeCloseTo(0.3, 6);
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.7, 6); // 静态压低至 0.70×
+    expect(timers.size()).toBe(1); // 仅 hold 定时器
+    const loops = rec.sources.filter((s) => s.loop);
+    expect(loops).toHaveLength(1);
+    expect(loops[0]!.starts).toHaveLength(1); // ⛔ 不重启播放位置
+  });
+
+  it('hold = min(durationMs, 600)：400ms 长音 hold 400ms', () => {
+    const { ctx } = fakeAudio();
+    const timers = fakeTimers();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, timers.host);
+    b.unlock();
+    b.play('bgm_loop', { volume: 1, loop: true });
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(timers.seenMs).toEqual([400]);
+  });
+
+  it('hold 结束后 4 步 × 100ms 线性恢复 0.775 → 0.85 → 0.925 → 1.0', () => {
+    const { ctx, rec } = fakeAudio();
+    const timers = fakeTimers();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, timers.host);
+    b.unlock();
+    b.play('bgm_loop', { volume: 1, loop: true });
+    const env = lastLoopEnv(rec);
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.7, 6);
+    timers.runOne(); // hold 到期（本身不改电平）⇒ 恢复链第 1 步挂起
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.7, 6);
+    timers.runOne(); // 第 1 步 @+100ms
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.775, 6);
+    timers.runOne();
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.85, 6);
+    timers.runOne();
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.925, 6);
+    timers.runOne();
+    expect(env.gain.value).toBeCloseTo(0.3, 6); // 第 4 步 ⇒ 1.0×
+    expect(timers.size()).toBe(0); // 链自然耗尽，无悬空回调
+    expect(timers.seenMs).toEqual([400, 100, 100, 100, 100]);
+  });
+
+  it('恢复期连续重触发：取消旧恢复链并重置 holdMs，绝不提前抬升', () => {
+    const { ctx, rec } = fakeAudio();
+    const timers = fakeTimers();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, timers.host);
+    b.unlock();
+    b.play('bgm_loop', { volume: 1, loop: true });
+    const env = lastLoopEnv(rec);
+    b.play('sfx_long', { volume: 1, loop: false });
+    timers.runOne(); // hold 到期 ⇒ 恢复链挂起
+    timers.runOne(); // 第 1 步 ⇒ 0.775
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.775, 6);
+    b.play('sfx_long', { volume: 1, loop: false }); // 重触发：取消恢复链 + 重置 holdMs
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.7, 6); // 立即压回 0.70（不提前抬升）
+    expect(timers.seenMs[timers.seenMs.length - 1]).toBe(400); // 新 hold 重置
+    timers.runOne(); // 新 hold 到期
+    for (let i = 0; i < 4; i++) timers.runOne(); // 4 步走完
+    expect(env.gain.value).toBeCloseTo(0.3, 6);
+    expect(timers.size()).toBe(0);
+  });
+
+  it('Ducking 期间 stop(bgm) / suspend() / stopAll() 清空定时器并复位 1.0（零悬空回调、零抛错）', () => {
+    const { ctx, rec } = fakeAudio();
+    const timers = fakeTimers();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, timers.host);
+    b.unlock();
+    b.play('bgm_loop', { volume: 1, loop: true });
+    let env = lastLoopEnv(rec);
+
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(env.gain.value).toBeCloseTo(0.3 * 0.7, 6);
+    expect(() => b.stop('bgm_loop')).not.toThrow();
+    expect(timers.size()).toBe(0);
+    b.play('bgm_loop', { volume: 1, loop: true }); // 重起 BGM 验证复位
+    env = lastLoopEnv(rec);
+    expect(env.gain.value).toBeCloseTo(0.3, 6); // 复位 1.0
+
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(() => b.suspend()).not.toThrow();
+    expect(timers.size()).toBe(0);
+    b.resume();
+    b.play('bgm_loop', { volume: 1, loop: true });
+    env = lastLoopEnv(rec);
+    expect(env.gain.value).toBeCloseTo(0.3, 6);
+
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(() => b.stopAll()).not.toThrow();
+    expect(timers.size()).toBe(0);
+    b.play('bgm_loop', { volume: 1, loop: true });
+    env = lastLoopEnv(rec);
+    expect(env.gain.value).toBeCloseTo(0.3, 6);
+  });
+
+  it('Ducking 只认活跃 music 循环：无 BGM 时长音照常发声、不挂定时器', () => {
+    const { ctx, rec } = fakeAudio();
+    const timers = fakeTimers();
+    const b = new SynthAudioBackend(() => ctx, CALM_VOICES, timers.host);
+    b.unlock();
+    b.play('sfx_long', { volume: 1, loop: false });
+    expect(timers.size()).toBe(0);
+    expect(rec.sources.filter((s) => !s.loop)).toHaveLength(1);
+  });
+});

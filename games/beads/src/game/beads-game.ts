@@ -58,7 +58,7 @@ import {
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import {
   LEVELS,
@@ -835,10 +835,13 @@ export class BeadsGame {
       // （`facet-4` 恒等 ⇒ 逐字等价旧 `vibrate` 节拍，S4①）。⛔ 禁对象 spread 构造 opts（check:es5spread）。
       placeBeat(rate, _vibrate, lastInBatch, order) {
         const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
+        // [WXG-T-1194 · v2.17] 高音等响度微减益：随 rate 升高 volume 单调不增
+        // （`placeVolumeForRate(finalRate)`），材质音量乘子叠乘后经 `applyMaterialVolume` 钳位。
+        const finalRate = applyMaterialAudioRate(rate, profile.place.rateMul);
         self._sfx(AUDIO_CLIP_PLACE, {
-          rate: applyMaterialAudioRate(rate, profile.place.rateMul),
+          rate: finalRate,
           minInterval: lastInBatch ? 0 : AUDIO_PLACE_BEAT_MIN_INTERVAL,
-          volume: applyMaterialVolume(profile.place.volumeMul),
+          volume: applyMaterialVolume(profile.place.volumeMul * placeVolumeForRate(finalRate)),
         });
         const kind = shouldVibrateOnPlaceBeat(order ?? 0, lastInBatch === true, profile);
         if (kind !== null) self._emit('haptic:trigger', { kind });

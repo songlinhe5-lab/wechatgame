@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>beads 音频对比试听（WXG-T-1194 · Q4-A）</title>
+<!--
+  离线对比试听页（零外部依赖、零构建）：本地静态服打开，如
+    cd <repo-root> && npx serve .     →  http://localhost:3000/dev/harness/audio-audition.html
+  数据源（相对本页 = dev/harness/）：
+    · SFX mp3 = ../temp/sfx-clips/<id>.mp3（gen-sfx.mjs 试听产物）
+    · BGM     = ../games/beads/audio/bgm_porch.mp3
+  增益正本 = games/beads/src/config/audio-voices.ts（三总线 0.30/0.42/0.28 派生，K-174）；
+  下表为该文件 2026-12-07 快照，漂移时以 audio-voices.ts 为准（体检脚本 tools/scripts/audio-audition-report.mjs 可机验）。
+  Ducking 模拟 = BD-51 口径：bus≠music 且 durationMs≥300 且 BGM 播放中 ⇒ music 压 0.70×、
+  hold ≤600ms、4 步 ×100ms 恢复（0.775→0.85→0.925→1.0），纯静态增益赋值（无 AudioParam 自动化）。
+-->
+<style>
+  :root { color-scheme: dark; }
+  body { font-family: -apple-system, "PingFang SC", sans-serif; background: #14161a; color: #d8dce2; margin: 0; padding: 20px; max-width: 1100px; }
+  h1 { font-size: 20px; } h2 { font-size: 15px; color: #9fb3c8; margin: 24px 0 8px; }
+  button { background: #2a313c; color: #d8dce2; border: 1px solid #3d4754; border-radius: 6px; padding: 6px 10px; cursor: pointer; margin: 3px; font-size: 13px; }
+  button:hover { background: #37424f; }
+  button.on { background: #3c5a78; border-color: #5a7ea3; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .clip { font-size: 12px; padding: 4px 8px; }
+  .l1 { border-color: #4a5568; } .l2 { border-color: #6b8e4e; } .l3 { border-color: #a38a3d; } .l4 { border-color: #8a5a3d; }
+  label { font-size: 13px; margin-right: 4px; }
+  input[type=range] { width: 130px; vertical-align: middle; }
+  #log { background: #0e1013; border: 1px solid #2a313c; border-radius: 6px; padding: 10px; font: 12px/1.6 ui-monospace, monospace; height: 130px; overflow-y: auto; white-space: pre-wrap; }
+  .hint { color: #7c8590; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>beads 音频对比试听 <span class="hint">WXG-T-1194 · 沉静克制（三总线 0.30/0.42/0.28 · 70ms 地板 + 3 拍上限 · BD-51 Ducking）</span></h1>
+
+<h2>BGM 与三总线</h2>
+<div class="row">
+  <button id="bgm">▶ BGM bgm_porch（G 大调）</button>
+  <label>Music <input id="g-music" type="range" min="0" max="1" step="0.01" value="0.30"></label>
+  <label>SFX <input id="g-sfx" type="range" min="0" max="1" step="0.01" value="0.42"></label>
+  <label>UI <input id="g-ui" type="range" min="0" max="1" step="0.01" value="0.28"></label>
+  <span class="hint">Ducking 时 Music 压 0.70×（≈ −3.1 dB）</span>
+</div>
+
+<h2>22 条 SFX 单点试听（标签 = 四阶响度档 ｜ 括号 = 有效增益）</h2>
+<div id="clips" class="row"></div>
+
+<h2>6 组真实对局连播模拟</h2>
+<div class="row">
+  <button data-sc="place1">① 单珠选放</button>
+  <button data-sc="batch8">② 8 珠批落（首/末 2 记，70ms 抽稀）</button>
+  <button data-sc="reject">③ 放错拒绝</button>
+  <button data-sc="urgent">④ 告急 5 秒叠播</button>
+  <button data-sc="complete">⑤ 单色齐备 + Ducking</button>
+  <button data-sc="clearIron">⑥ 过关烫熨三段</button>
+</div>
+<p class="hint">场景按新契约编排：批落只发首（rate 1.0）/末（rate 1.059）两拍；时长 ≥300ms 的提醒/仪式音在 BGM 播放中触发 Ducking。</p>
+
+<div id="log"></div>
+
+<script>
+'use strict';
+// ── voice 表快照（正本 audio-voices.ts；[id, bus, tier, gain, durationMs]） ──
+const VOICES = [
+  ['sfx_place', 'sfx', 'L2', 0.336, 120], ['sfx_select', 'sfx', 'L1', 0.260, 100],
+  ['sfx_reject', 'sfx', 'L3', 0.386, 200], ['sfx_denied', 'sfx', 'L1', 0.202, 120],
+  ['sfx_dissolve', 'sfx', 'L4', 0.336, 200], ['sfx_powerup', 'sfx', 'L4', 0.420, 400],
+  ['sfx_combo_t1', 'sfx', 'L4', 0.336, 200], ['sfx_combo_t2', 'sfx', 'L4', 0.336, 150],
+  ['sfx_combo_t3', 'sfx', 'L4', 0.336, 350], ['sfx_combo_break', 'sfx', 'L3', 0.328, 150],
+  ['sfx_urgent_beat', 'sfx', 'L3', 0.361, 1000], ['sfx_tray_full', 'sfx', 'L3', 0.328, 500],
+  ['sfx_stage', 'sfx', 'L4', 0.336, 500], ['sfx_star', 'ui', 'L4', 0.280, 150],
+  ['sfx_panel_in', 'ui', 'L1', 0.182, 200], ['sfx_panel_out', 'ui', 'L1', 0.182, 150],
+  ['sfx_revive_ok', 'sfx', 'L4', 0.420, 400], ['sfx_clear', 'sfx', 'L4', 0.420, 800],
+  ['sfx_ui_tap', 'ui', 'L1', 0.202, 40], ['sfx_iron_steam', 'sfx', 'L4', 0.302, 750],
+  ['sfx_color_complete', 'sfx', 'L4', 0.420, 400], ['sfx_timeup', 'sfx', 'L3', 0.399, 400],
+];
+const CLIP_DIR = '../temp/sfx-clips/';
+const BGM_URL = '../games/beads/audio/bgm_porch.mp3';
+
+const logEl = document.getElementById('log');
+function log(msg) {
+  logEl.textContent += msg + '\n';
+  logEl.scrollTop = logEl.scrollHeight;
+}
+function now() { return new Date().toTimeString().slice(0, 8); }
+
+let ctx = null;
+let busGain = { music: null, sfx: null, ui: null };
+let bgmBuffer = null;
+let bgmSource = null;
+let musicDuck = 1; // BD-51 静态压低系数
+const musicBase = () => parseFloat(document.getElementById('g-music').value);
+const duckTimers = [];
+
+function ensureCtx() {
+  if (!ctx) {
+    ctx = new AudioContext();
+    for (const b of ['music', 'sfx', 'ui']) {
+      busGain[b] = ctx.createGain();
+      busGain[b].connect(ctx.destination);
+    }
+    syncGains();
+  }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function syncGains() {
+  if (!ctx) return;
+  busGain.music.gain.value = musicBase() * musicDuck;
+  busGain.sfx.gain.value = parseFloat(document.getElementById('g-sfx').value);
+  busGain.ui.gain.value = parseFloat(document.getElementById('g-ui').value);
+}
+for (const id of ['g-music', 'g-sfx', 'g-ui']) {
+  document.getElementById(id).addEventListener('input', syncGains);
+}
+
+const clipBuffers = new Map();
+async function loadClip(id) {
+  if (clipBuffers.has(id)) return clipBuffers.get(id);
+  const res = await fetch(CLIP_DIR + id + '.mp3');
+  if (!res.ok) throw new Error('加载失败 ' + id + '.mp3（先跑 gen-sfx.mjs 生成 temp/sfx-clips）');
+  const buf = await ctx.decodeAudioData(await res.arrayBuffer());
+  clipBuffers.set(id, buf);
+  return buf;
+}
+
+// BD-51：非 music 且 durationMs≥300 且 BGM 播放中 ⇒ 压 0.70×，hold ≤600ms，4 步恢复。
+function duck(durationMs, clipId) {
+  if (!bgmSource || durationMs < 300) return false;
+  for (const t of duckTimers) clearTimeout(t);
+  duckTimers.length = 0;
+  musicDuck = 0.70;
+  syncGains();
+  log(`[${now()}] 🦆 Ducking ${clipId}（${durationMs}ms）→ music 0.70×，hold ${Math.min(durationMs, 600)}ms`);
+  const hold = Math.min(durationMs, 600);
+  const steps = [0.775, 0.85, 0.925, 1.0];
+  steps.forEach((v, i) => {
+    duckTimers.push(setTimeout(() => {
+      musicDuck = v;
+      syncGains();
+      if (v === 1.0) log(`[${now()}] 🦆 恢复完成 → music 1.0×`);
+    }, hold + (i + 1) * 100));
+  });
+  return true;
+}
+
+async function playClip(id, opts) {
+  const o = opts || {};
+  ensureCtx();
+  const v = VOICES.find((x) => x[0] === id);
+  if (!v) throw new Error('未知 clip ' + id);
+  const buf = await loadClip(id);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  if (o.rate) src.playbackRate.value = o.rate;
+  const g = ctx.createGain();
+  g.gain.value = o.volume !== undefined ? o.volume : 1; // voice.gain 已烘入 mp3 渲染峰，bus 承担响度
+  src.connect(g);
+  g.connect(busGain[v[1] === 'music' ? 'music' : v[1]]);
+  src.start();
+  log(`[${now()}] 🔊 ${id}（${v[2]} · gain ${v[3]}）${o.rate ? 'rate ' + o.rate : ''}${o.volume !== undefined ? ' vol ' + o.volume.toFixed(3) : ''}`);
+  duck(v[4], id);
+}
+
+document.getElementById('bgm').addEventListener('click', async (e) => {
+  ensureCtx();
+  if (bgmSource) {
+    try { bgmSource.stop(); } catch (_) { /* 已停止 */ }
+    bgmSource = null;
+    for (const t of duckTimers) clearTimeout(t);
+    duckTimers.length = 0;
+    musicDuck = 1;
+    syncGains();
+    e.target.textContent = '▶ BGM bgm_porch（G 大调）';
+    e.target.classList.remove('on');
+    log(`[${now()}] ⏹ BGM 停止（Ducking 复位 1.0×）`);
+    return;
+  }
+  if (!bgmBuffer) {
+    const res = await fetch(BGM_URL);
+    if (!res.ok) throw new Error('BGM 加载失败（../games/beads/audio/bgm_porch.mp3）');
+    bgmBuffer = await ctx.decodeAudioData(await res.arrayBuffer());
+  }
+  bgmSource = ctx.createBufferSource();
+  bgmSource.buffer = bgmBuffer;
+  bgmSource.loop = true;
+  bgmSource.connect(busGain.music);
+  bgmSource.start();
+  e.target.textContent = '⏹ BGM 停止';
+  e.target.classList.add('on');
+  log(`[${now()}] 🎵 BGM 循环播放（幂等：重复 play 不跳针由后端契约守）`);
+});
+
+// ── 22 条单点按钮 ──
+const clipsEl = document.getElementById('clips');
+for (const [id, bus, tier, gain] of VOICES) {
+  const b = document.createElement('button');
+  b.className = 'clip ' + tier.toLowerCase();
+  b.textContent = `${id} ${tier}(${gain})`;
+  b.title = `bus=${bus}`;
+  b.addEventListener('click', () => playClip(id).catch((err) => log('⛔ ' + err.message)));
+  clipsEl.appendChild(b);
+}
+
+// ── 6 组场景 ──
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const SCENES = {
+  async place1() { // 单珠选放：select → 400ms → place（首拍 rate 1.0）
+    await playClip('sfx_select');
+    await wait(400);
+    await playClip('sfx_place', { rate: 1.0 });
+  },
+  async batch8() { // 8 珠批落 = 首/末 2 记（[WXG-T-1194] 70ms 地板 + 3 拍上限抽稀结果）
+    await playClip('sfx_place', { rate: 1.0, volume: 1.0 });
+    await wait(80);
+    await playClip('sfx_place', { rate: 1.059, volume: 0.979 }); // placeVolumeForRate(1.059)
+    log(`[${now()}] ℹ️ 中段 6 拍被抽稀（70ms 地板 ∨ 已发 ≥2），末拍强制放行`);
+  },
+  async reject() { // 放错拒绝：denied（L1 轻压）+ reject（L3 低咚，0.5s 限流）
+    await playClip('sfx_denied');
+    await wait(120);
+    await playClip('sfx_reject');
+  },
+  async urgent() { // 告急 5 秒：心跳 1Hz ×5 + 告急期落座
+    for (let i = 0; i < 5; i++) {
+      await playClip('sfx_urgent_beat');
+      await wait(500);
+      if (i < 4) await playClip('sfx_place', { rate: 1.0 });
+      await wait(500);
+    }
+  },
+  async complete() { // 单色齐备（400ms 仪式音 ⇒ Ducking）+ 和弦
+    await playClip('sfx_color_complete', { rate: 1.0 });
+    await wait(450);
+    await playClip('sfx_combo_t3');
+  },
+  async clearIron() { // 过关烫熨三段：stage → iron_steam（750ms ⇒ Ducking）→ clear + star×3
+    await playClip('sfx_stage');
+    await wait(550);
+    await playClip('sfx_iron_steam');
+    await wait(800);
+    await playClip('sfx_clear');
+    for (let i = 0; i < 3; i++) {
+      await wait(160);
+      await playClip('sfx_star', { rate: 1 + i * 0.12 });
+    }
+  },
+};
+for (const b of document.querySelectorAll('[data-sc]')) {
+  b.addEventListener('click', () => {
+    SCENES[b.dataset.sc]().catch((err) => log('⛔ ' + err.message));
+  });
+}
+
+log(`[${now()}] 就绪 —— 先点「▶ BGM」再试场景；声学体检：node tools/scripts/audio-audition-report.mjs`);
+</script>
+</body>
+</html>

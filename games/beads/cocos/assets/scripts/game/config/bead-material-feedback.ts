@@ -21,8 +21,8 @@ import type { AudioPlaceModulation, AudioPlaceModulator } from './tuning/audio';
 /** WeChat `vibrateShort` 安全子集（`light`/`medium` 之外的 kind 会退化 `vibrateLong`）。 */
 export type MaterialShortHapticKind = Extract<HapticKind, 'light' | 'medium'>;
 
-/** 材质叠乘后的倍频硬上限（`jelly` 最高档 2.245 × 1.06 = 2.3797 ≤ 2.40）。 */
-export const MATERIAL_PLACE_RATE_MAX = 2.4;
+/** 材质叠乘后的倍频硬上限（[WXG-T-1194] `jelly` 顶档 1.498 × 1.06 = 1.5879 ≤ 1.75，K-241 闭式验算）。 */
+export const MATERIAL_PLACE_RATE_MAX = 1.75;
 /** 倍频硬下限（防异常表项把音高压成哑声）。 */
 export const MATERIAL_RATE_MIN = 0.75;
 /** 音量钳位下界。 */

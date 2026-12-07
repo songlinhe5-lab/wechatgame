@@ -5,7 +5,7 @@
  *  · 每条断言对应 spec §6 的一处 WHEN/THEN（S1–S4）；
  *  · 端到端腿走真实 `BeadsGame` + `AudioScheduler`（装配手法同 `audio-cadence.test.ts`）；
  *  · ⛔ 零 `Math.random()`（L4）；确定性步进时序（K-052）；
- *  · 边界可达性先经闭式不等式验算再落断言（K-241）：`jelly` 顶档 `2.245×1.06=2.3797 ≤ 2.40`。
+ *  · 边界可达性先经闭式不等式验算再落断言（K-241）：`jelly` 顶档 `1.498×1.06=1.58788 ≤ 1.75`。
  */
 import { describe, expect, it } from 'vitest';
 import {
@@ -28,7 +28,9 @@ import {
   JELLY_STYLE_ID,
   MATTE_STYLE_ID,
   PEARL_STYLE_ID,
+  placeVolumeForRate,
 } from '../src/config/tuning.js';
+import { applyMaterialVolume as clampVolume } from '../src/config/bead-material-feedback.js';
 import { registeredStyleIds } from '../src/config/bead-styles/registry.js';
 import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 
@@ -141,7 +143,7 @@ describe('S1 材质表完整性、深冻结、安全防线与纯数据可扩展�
     expect(DEFAULT_BEAD_MATERIAL_FEEDBACK).toBe(facet4);
   });
 
-  it('③ 全表 `place.rateMul × max(AUDIO_PLACE_PENTATONIC_RATES) ∈ [0.75, 2.40]`、`volumeMul ∈ [0.5, 1.0]`、WeChat 安全触觉', () => {
+  it('③ 全表 `place.rateMul × max(AUDIO_PLACE_PENTATONIC_RATES) ∈ [0.75, 1.75]`、`volumeMul ∈ [0.5, 1.0]`、WeChat 安全触觉', () => {
     const maxRate = AUDIO_PLACE_PENTATONIC_RATES[AUDIO_PLACE_PENTATONIC_RATES.length - 1]!;
     for (const id of [FACET4_STYLE_ID, MATTE_STYLE_ID, JELLY_STYLE_ID, PEARL_STYLE_ID]) {
       const p = BEAD_MATERIAL_FEEDBACK_TABLE[id]!;
@@ -158,9 +160,10 @@ describe('S1 材质表完整性、深冻结、安全防线与纯数据可扩展�
       expect(Number.isInteger(p.hapticBeatStride), `${id} 步幅整数`).toBe(true);
       expect(p.hapticBeatStride, `${id} 步幅 ≥1`).toBeGreaterThanOrEqual(1);
     }
-    // jelly 顶档闭式验算（K-241）：2.245 × 1.06 = 2.3797 ≤ 2.40。
+    expect(MATERIAL_PLACE_RATE_MAX).toBe(1.75);
+    // jelly 顶档闭式验算（K-241）：1.498 × 1.06 = 1.58788 ≤ 1.75。
     const jellyPeak = BEAD_MATERIAL_FEEDBACK_TABLE[JELLY_STYLE_ID]!.place.rateMul * maxRate;
-    expect(jellyPeak).toBeCloseTo(2.3797, 4);
+    expect(jellyPeak).toBeCloseTo(1.58788, 4);
   });
 
   it('④ 未知 id / 空串 / 池外旧 id / 原型链键全回落 `DEFAULT_BEAD_MATERIAL_FEEDBACK`', () => {
@@ -203,7 +206,7 @@ describe('S1 材质表完整性、深冻结、安全防线与纯数据可扩展�
     expect(applyMaterialAudioRate(1.5, 0)).toBe(1.5);
     expect(applyMaterialAudioRate(1.5, -1)).toBe(1.5);
     // 正常路径：钳位生效。
-    expect(applyMaterialAudioRate(1, 2.5)).toBe(2.4); // 超上限钳 2.40
+    expect(applyMaterialAudioRate(1, 2.5)).toBe(1.75); // 超上限钳 1.75（[WXG-T-1194]）
     expect(applyMaterialAudioRate(1, 0.5)).toBe(0.75); // 低下限钳 0.75
     expect(applyMaterialAudioRate(1, 1.5)).toBeCloseTo(1.5, 10);
     // applyMaterialVolume：异常输入回恒等 1。
@@ -314,17 +317,25 @@ describe('S3 端到端真实 BeadsGame 运行时切换材质即时生效', () =>
       [JELLY_STYLE_ID, jelly],
       [PEARL_STYLE_ID, pearl],
     ] as const) {
-      expect(r.beats.length, `${id} 触底拍 ≥3（35ms 地板抽稀后）`).toBeGreaterThanOrEqual(3);
+      expect(r.beats.length, `${id} 触底拍 = 2（70ms 地板 + 3 拍上限抽稀后）`).toBe(2);
       expect(r.places.length, `${id} 每拍恰一次 sfx_place`).toBe(r.beats.length);
       expect(r.beats[r.beats.length - 1]!.lastInBatch, `${id} 末拍旗`).toBe(true);
       // 首拍 = 首批 base 0 ⇒ rate = 1.0 × place.rateMul（钳位内）。
       expect(r.beats[0]!.order, `${id} 首拍 order 0`).toBe(0);
     }
-    // volume 实传（S3②）：四款各自的钳后音量恒传抵 scheduler opts。
-    expect(matte.places.every((p) => p.volume === 0.92)).toBe(true);
-    expect(jelly.places.every((p) => p.volume === 0.96)).toBe(true);
-    expect(pearl.places.every((p) => p.volume === 0.98)).toBe(true);
-    expect(facet.places.every((p) => p.volume === 1)).toBe(true);
+    // volume 实传（S3②）：volume = applyMaterialVolume(volumeMul × placeVolumeForRate(rate))，
+    // 逐拍按记录 rate 用同一对生产纯函数复算（非复制真源）。
+    for (const [id, r] of [
+      [FACET4_STYLE_ID, facet],
+      [MATTE_STYLE_ID, matte],
+      [JELLY_STYLE_ID, jelly],
+      [PEARL_STYLE_ID, pearl],
+    ] as const) {
+      const volMul = BEAD_MATERIAL_FEEDBACK_TABLE[id]!.place.volumeMul;
+      for (const p of r.places) {
+        expect(p.volume, `${id} volume@rate=${p.rate}`).toBe(clampVolume(volMul * placeVolumeForRate(p.rate!)));
+      }
+    }
     // 首拍倍频严格序（base 同为 0 ⇒ 材质倍率直接可比）。
     expect(matte.places[0]!.rate!).toBeCloseTo(0.94, 6);
     expect(facet.places[0]!.rate!).toBeCloseTo(1.0, 6);
@@ -367,7 +378,7 @@ describe('S3 端到端真实 BeadsGame 运行时切换材质即时生效', () =>
         if (color > 0) grid.fill(r, c, color);
       }
     }
-    const places: Array<{ volume?: number }> = [];
+    const places: Array<{ rate?: number; volume?: number }> = [];
     const sched = h.services.audio as unknown as { play: (id: string, o?: { volume?: number }) => void };
     const orig = sched.play.bind(h.services.audio);
     let rec = false;
@@ -384,7 +395,7 @@ describe('S3 端到端真实 BeadsGame 运行时切换材质即时生效', () =>
       h.services.audio.flush(FRAME);
     }
     expect(places.length).toBeGreaterThanOrEqual(1);
-    expect(places.every((p) => p.volume === 1)).toBe(true); // facet-4 恒等
+    expect(places.every((p) => p.volume === clampVolume(placeVolumeForRate(p.rate!)))).toBe(true); // facet-4 volumeMul=1
     places.length = 0;
     // 同局切到 jelly（注册序第 3 档 ⇒ 两次循环）。
     game.applySettingsAction('cycle-bead-style');
@@ -398,7 +409,11 @@ describe('S3 端到端真实 BeadsGame 运行时切换材质即时生效', () =>
       h.services.audio.flush(FRAME);
     }
     expect(places.length, '第二批仍发声').toBeGreaterThanOrEqual(1);
-    expect(places.every((p) => p.volume === 0.96), '下一拍即 jelly 音量').toBe(true);
+    const jellyVolMul = BEAD_MATERIAL_FEEDBACK_TABLE[JELLY_STYLE_ID]!.place.volumeMul;
+    expect(
+      places.every((p) => p.volume === clampVolume(jellyVolMul * placeVolumeForRate(p.rate!))),
+      '下一拍即 jelly 音量',
+    ).toBe(true);
   });
 
   it('⑤ `sfxMuted = true` 零声；材质触觉意图恒在 WeChat 安全子集（`vibrateOn=false` 零震闸门在 shell 层，由 `ux04-stress-probe.test.ts` 既有腿守）', () => {
@@ -448,7 +463,7 @@ describe('S4 默认档零回归（facet-4 恒等 ⇒ 逐字等价现网节拍）
         expect(shouldVibrateOnPlaceBeat(order, last, p) !== null, `order=${order} last=${last}`).toBe(legacyVibrate);
       }
     }
-    expect(applyMaterialAudioRate(2.245, p.place.rateMul)).toBe(2.245);
+    expect(applyMaterialAudioRate(2.245, p.place.rateMul)).toBe(MATERIAL_PLACE_RATE_MAX); // 超上限钳 1.75（[WXG-T-1194]）
     expect(applyMaterialVolume(p.place.volumeMul)).toBe(1);
   });
   // S4 其余腿（既有 9 个测试文件零改夹具全绿 + 静态门禁 + 镜像）由 SubTask 3.2/4.1 验证命令守。

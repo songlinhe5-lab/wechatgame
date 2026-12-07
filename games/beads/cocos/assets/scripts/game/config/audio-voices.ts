@@ -20,6 +20,9 @@ import type { AudioVoice, AudioVoices } from '../../framework/index';
 import { AUDIO_ASSETS } from './audioAssets';
 
 import {
+  AUDIO_BUS_GAIN_BGM,
+  AUDIO_BUS_GAIN_SFX,
+  AUDIO_BUS_GAIN_UI,
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COLOR_COMPLETE,
@@ -130,76 +133,81 @@ function bgmPhrase(): AudioVoice['notes'] {
   return notes;
 }
 
-/** §4.3 结构列 → 本表逐条落点；时长列 = `ux-spec §5` 硬上限。 */
+/** §4.3 结构列 → 本表逐条落点；时长列 = `ux-spec §5` 硬上限。
+ *  [WXG-T-1194 · v2.17] 四阶响度：全 23 条 gain **派生自 `AUDIO_BUS_GAIN_BGM/SFX/UI`**（零魔法数，K-174）——
+ *  BGM = BGM；L1 耳语微反馈（ui_tap/denied/select/panel）= 总线 × 0.48–0.72；L2 温润核心手感（place）= SFX × 0.80；
+ *  L3 清晰温和提醒（reject/urgent/timeup/tray_full/combo_break）= SFX × 0.78–0.95；
+ *  L4 仪式感释放（color_complete/powerup/clear/revive_ok = SFX × 1.00，iron_steam × 0.72，star = UI × 1.00，combo/stage/dissolve = SFX × 0.80）。
+ *  层级不变式 L1 < L2 < L3 ≤ L4 由 `audio-dispatch.test.ts` 机验。 */
 const VOICE_TABLE: Record<string, AudioVoice> = {
-  // §5「珠子落座 120ms｜软『嗒』」：膜质 = 低频正弦下滑 + 极低通。
+  // §5「珠子落座 120ms｜软『嗒』」：膜质 = 低频正弦下滑 + 极低通。L2 = SFX × 0.80。
   [AUDIO_CLIP_PLACE]: {
     bus: 'sfx',
     durationMs: 120,
     wave: 'sine',
     freq: 190,
     glideTo: 118,
-    gain: 0.55,
+    gain: AUDIO_BUS_GAIN_SFX * 0.8,
     attackMs: 4,
     filter: 'lowpass',
     filterFreq: 900,
   },
-  // §5「托盘选中 100ms｜轻『啵』」：正弦轻微上滑。
+  // §5「托盘选中 100ms｜轻『啵』」：正弦轻微上滑。L1 = SFX × 0.62。
   [AUDIO_CLIP_SELECT]: {
     bus: 'sfx',
     durationMs: 100,
     wave: 'sine',
     freq: 520,
     glideTo: 640,
-    gain: 0.4,
+    gain: AUDIO_BUS_GAIN_SFX * 0.62,
     attackMs: 3,
     filter: 'lowpass',
     filterFreq: 2600,
   },
-  // §5「放错拒绝 200ms｜低『咚』（≤2 次/秒）」：低频钝击，**不加失真**。
+  // §5「放错拒绝 200ms｜低『咚』（≤2 次/秒）」：低频钝击，**不加失真**。L3 = SFX × 0.92。
   [AUDIO_CLIP_REJECT]: {
     bus: 'sfx',
     durationMs: 200,
     wave: 'sine',
     freq: 138,
     glideTo: 92,
-    gain: 0.6,
+    gain: AUDIO_BUS_GAIN_SFX * 0.92,
     attackMs: 8,
     filter: 'lowpass',
     filterFreq: 520,
   },
   // §5「不可填格轻压 120ms｜极轻闷『哒』」（WXG-T-128 裁定 3 / WXG-T-152）：
-  // 非惩罚语义 = 更低增益 + 更短时长 + 更低频（对照 reject 的 0.6/200ms）。
+  // 非惩罚语义 = 更低增益 + 更短时长 + 更低频（对照 reject 的 L3 档）。
   // ⚠️ Hz/增益 = 工程占位（§4.3 只冻结结构：正弦 + 下滑 + 极低通）；唯一硬值 =
-  // 时长上限 120ms（引 `ux-spec §5`「不可填格轻压」行，与视觉同窗）。
+  // 时长上限 120ms（引 `ux-spec §5`「不可填格轻压」行，与视觉同窗）。L1 = SFX × 0.48。
   [AUDIO_CLIP_DENIED]: {
     bus: 'sfx',
     durationMs: 120,
     wave: 'sine',
     freq: 120,
     glideTo: 88,
-    gain: 0.25,
+    gain: AUDIO_BUS_GAIN_SFX * 0.48,
     attackMs: 6,
     filter: 'lowpass',
     filterFreq: 420,
   },
-  // §5「消除（道具）200ms｜溶解『沙』」：噪声 + 带通。
+  // §5「消除（道具）200ms｜溶解『沙』」：噪声 + 带通。L4 = SFX × 0.80。
   [AUDIO_CLIP_DISSOLVE]: {
     bus: 'sfx',
     durationMs: 200,
     noise: true,
-    gain: 0.34,
+    gain: AUDIO_BUS_GAIN_SFX * 0.8,
     attackMs: 12,
     releaseMs: 60,
     filter: 'bandpass',
     filterFreq: 1800,
   },
-  // §5「道具生效 400ms｜魔法『叮』」：基音 + 泛音同起（钟琴叠音），高通去浊。
+  // §5「道具生效 400ms｜魔法『叮』」：基音 + 泛音同起（钟琴叠音），高通去浊。L4 = SFX × 1.00。
   [AUDIO_CLIP_POWERUP]: {
     bus: 'sfx',
     durationMs: 400,
     wave: 'sine',
-    gain: 0.4,
+    gain: AUDIO_BUS_GAIN_SFX,
     attackMs: 3,
     filter: 'highpass',
     filterFreq: 700,
@@ -209,12 +217,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 1979.0, startMs: 0, durMs: 120, gain: 0.18 },
     ],
   },
-  // §5「连击 ×2（Lv1）200ms｜上行双音」。
+  // §5「连击 ×2（Lv1）200ms｜上行双音」。L4 = SFX × 0.80。
   [AUDIO_CLIP_COMBO_T1]: {
     bus: 'sfx',
     durationMs: 200,
     wave: 'triangle',
-    gain: 0.36,
+    gain: AUDIO_BUS_GAIN_SFX * 0.8,
     attackMs: 3,
     filter: 'lowpass',
     filterFreq: 3200,
@@ -225,11 +233,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
   },
   // §5「连击 ×3（Lv2）150ms｜三连上行音」。**伪震屏（scale 1.015）与本 clip 同帧**（A05-09）
   // ——梯级归属经 WXG-T-103 / 冲突 C1 追正：旧注误把伪震屏记在 T3（`combo-vfx.ts` tier=2→pseudoShake、tier=3→burst）。
+  // L4 = SFX × 0.80。
   [AUDIO_CLIP_COMBO_T2]: {
     bus: 'sfx',
     durationMs: 150,
     wave: 'triangle',
-    gain: 0.36,
+    gain: AUDIO_BUS_GAIN_SFX * 0.8,
     attackMs: 3,
     filter: 'lowpass',
     filterFreq: 3600,
@@ -240,11 +249,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
     ],
   },
   // §5「连击 ×5（Lv3）350ms｜和弦爆发」（与 `comboVfxKind === 'burst'` 同帧，A05-09b；伪震屏属 Lv2，见 T2 注——WXG-T-103 追正）。
+  // L4 = SFX × 0.80。
   [AUDIO_CLIP_COMBO_T3]: {
     bus: 'sfx',
     durationMs: 350,
     wave: 'triangle',
-    gain: 0.34,
+    gain: AUDIO_BUS_GAIN_SFX * 0.8,
     attackMs: 4,
     filter: 'lowpass',
     filterFreq: 4200,
@@ -255,38 +265,39 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 1046.5, startMs: 0, durMs: 300, gain: 0.45 },
     ],
   },
-  // §5「连击断连 150ms｜下行单音」（两 `reason` 同音，A05-10）。
+  // §5「连击断连 150ms｜下行单音」（两 `reason` 同音，A05-10）。L3 = SFX × 0.78。
   [AUDIO_CLIP_COMBO_BREAK]: {
     bus: 'sfx',
     durationMs: 150,
     wave: 'sine',
     freq: 440,
     glideTo: 233,
-    gain: 0.3,
+    gain: AUDIO_BUS_GAIN_SFX * 0.78,
     attackMs: 5,
     filter: 'lowpass',
     filterFreq: 2200,
   },
   // §5「倒计时告急 1000ms/循环｜心跳节拍」：lub-dub 双击，周期由 §3.12 限流保证。
+  // L3 = SFX × 0.86；`filterFreq` 1100（[WXG-T-1194] 与 gen-sfx 配方同步：放行 ≥250Hz 敲击层，K-250）。
   [AUDIO_CLIP_URGENT_BEAT]: {
     bus: 'sfx',
     durationMs: 240,
     wave: 'sine',
-    gain: 0.5,
+    gain: AUDIO_BUS_GAIN_SFX * 0.86,
     attackMs: 4,
     filter: 'lowpass',
-    filterFreq: 360,
+    filterFreq: 1100,
     notes: [
       { freq: 98, durMs: 70, gain: 1 },
       { freq: 82, startMs: 140, durMs: 90, gain: 0.8 },
     ],
   },
-  // §5「满槽告警 500ms（音只 1 次）｜轻提示音」：中性上行双音，**不带威胁感**。
+  // §5「满槽告警 500ms（音只 1 次）｜轻提示音」：中性上行双音，**不带威胁感**。L3 = SFX × 0.78。
   [AUDIO_CLIP_TRAY_FULL]: {
     bus: 'sfx',
     durationMs: 500,
     wave: 'triangle',
-    gain: 0.32,
+    gain: AUDIO_BUS_GAIN_SFX * 0.78,
     attackMs: 6,
     filter: 'lowpass',
     filterFreq: 3000,
@@ -295,12 +306,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 880, startMs: 220, durMs: 280 },
     ],
   },
-  // §5「stage 切换 250+250｜换场『唰』」：噪声双段镜像（出段 + 入段，A05-15）。
+  // §5「stage 切换 250+250｜换场『唰』」：噪声双段镜像（出段 + 入段，A05-15）。L4 = SFX × 0.80。
   [AUDIO_CLIP_STAGE]: {
     bus: 'sfx',
     durationMs: 500,
     noise: true,
-    gain: 0.3,
+    gain: AUDIO_BUS_GAIN_SFX * 0.8,
     attackMs: 20,
     filter: 'bandpass',
     filterFreq: 1400,
@@ -309,12 +320,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 0, startMs: 250, durMs: 250, gain: 1 },
     ],
   },
-  // §5「过关庆祝 800ms｜胜利琶音」（单条，不逐列分层——§5 未纳入清单）。
+  // §5「过关庆祝 800ms｜胜利琶音」（单条，不逐列分层——§5 未纳入清单）。L4 = SFX × 1.00。
   [AUDIO_CLIP_CLEAR]: {
     bus: 'sfx',
     durationMs: 800,
     wave: 'triangle',
-    gain: 0.36,
+    gain: AUDIO_BUS_GAIN_SFX,
     attackMs: 3,
     filter: 'highpass',
     filterFreq: 500,
@@ -326,12 +337,12 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 1318.5, startMs: 560, durMs: 240, gain: 0.7 },
     ],
   },
-  // §5「结算星入场 150ms×3｜每星『叮』上行」（音高递增表 = §4.3 `[TODO]`）。
+  // §5「结算星入场 150ms×3｜每星『叮』上行」（音高递增表 = §4.3 `[TODO]`）。L4 = UI × 1.00。
   [AUDIO_CLIP_STAR]: {
     bus: 'ui',
     durationMs: 150,
     wave: 'sine',
-    gain: 0.36,
+    gain: AUDIO_BUS_GAIN_UI,
     attackMs: 3,
     filter: 'highpass',
     filterFreq: 700,
@@ -340,22 +351,22 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 1568, startMs: 0, durMs: 90, gain: 0.35 },
     ],
   },
-  // §5「面板入 200ms｜抽屉音」：短噪 + 低通（入/出镜像）。
+  // §5「面板入 200ms｜抽屉音」：短噪 + 低通（入/出镜像）。L1 = UI × 0.65。
   [AUDIO_CLIP_PANEL_IN]: {
     bus: 'ui',
     durationMs: 200,
     noise: true,
-    gain: 0.22,
+    gain: AUDIO_BUS_GAIN_UI * 0.65,
     attackMs: 18,
     filter: 'lowpass',
     filterFreq: 1200,
   },
-  // §5「面板出 150ms｜抽屉音」。
+  // §5「面板出 150ms｜抽屉音」。L1 = UI × 0.65。
   [AUDIO_CLIP_PANEL_OUT]: {
     bus: 'ui',
     durationMs: 150,
     noise: true,
-    gain: 0.18,
+    gain: AUDIO_BUS_GAIN_UI * 0.65,
     attackMs: 14,
     filter: 'lowpass',
     filterFreq: 900,
@@ -364,13 +375,14 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
   // bus 由 `audio-events §0` 的**前缀派生规则**给出（`sfx_revive_ok` 不属 `sfx_ui_*` /
   // `sfx_panel_*` / `sfx_star` 三个 UI 例外）⇒ sfx，与 `audio-spec §2.1` 的通道归属一致；
   // 它同样走 `_sfx()` 门控（`settings.sfxMuted`），归 ui 会让总线增益与静音开关错位。
+  // L4 = SFX × 1.00。
   [AUDIO_CLIP_REVIVE_OK]: {
     bus: 'sfx',
     durationMs: 250,
     wave: 'sine',
     freq: 523.25,
     glideTo: 1046.5,
-    gain: 0.4,
+    gain: AUDIO_BUS_GAIN_SFX,
     attackMs: 3,
     filter: 'highpass',
     filterFreq: 600,
@@ -378,62 +390,63 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
   // §5「过关庆祝（段 2）」热烫「嘶——」（WXG-T-1165 转正，原速独占，⛔ 不再借
   // `sfx_dissolve@0.65`）：噪声 + 带通；Hz/ms = 合成回退工程占位（现网 = DSP 素材轨），
   // 唯一硬值 = 时长上限 750ms（= `IRON_STAGE2_END_MS − IRON_STAGE2_START_MS`，引 §5 行）。
+  // L4 = SFX × 0.72。
   [AUDIO_CLIP_IRON_STEAM]: {
     bus: 'sfx',
     durationMs: 750,
     noise: true,
-    gain: 0.3,
+    gain: AUDIO_BUS_GAIN_SFX * 0.72,
     attackMs: 45,
     releaseMs: 120,
     filter: 'bandpass',
     filterFreq: 1600,
   },
-  // §5「单色齐备提示」Fmaj9 马林巴分解和弦（WXG-T-1165 转正，⛔ 不再复用 `sfx_combo_t3`）：
-  // F5/A5/C6/G6 错峰 ~38ms；唯一硬值 = 时长上限 400ms（= `COLOR_WAVE_MS` 同窗）。
+  // §5「单色齐备提示」Gmaj9 马林巴分解和弦（[WXG-T-1194] Fmaj9 → Gmaj9 对齐 BGM 主调；
+  // 唯一硬值 = 时长上限 400ms（= `COLOR_WAVE_MS` 同窗）。L4 = SFX × 1.00。
   [AUDIO_CLIP_COLOR_COMPLETE]: {
     bus: 'sfx',
     durationMs: 400,
     wave: 'triangle',
-    gain: 0.34,
+    gain: AUDIO_BUS_GAIN_SFX,
     attackMs: 3,
     filter: 'lowpass',
     filterFreq: 5600,
     notes: [
-      { freq: 698.46, durMs: 260 },
-      { freq: 880, startMs: 38, durMs: 250 },
-      { freq: 1046.5, startMs: 76, durMs: 240 },
-      { freq: 1567.98, startMs: 114, durMs: 220, gain: 0.8 },
+      { freq: 392, durMs: 260 },
+      { freq: 493.88, startMs: 38, durMs: 250 },
+      { freq: 587.33, startMs: 76, durMs: 240 },
+      { freq: 880, startMs: 114, durMs: 220, gain: 0.8 },
     ],
   },
-  // §5「时间到边界」中性下行三音（WXG-T-1185 转正，12-06 二轮听检返修 = C6→E♭5→C5 + 末音下坠；
+  // §5「时间到边界」中性下行三音（[WXG-T-1194] G 大调 D5→B4→G4 + 末音轻坠；
   // 现网 = DSP 素材轨，本条仅解码失败回退）：数值 = 工程占位（不回引规格），
-  // 唯一硬值 = 时长上限 400ms（ux-spec §5 红线，Q2=A）。
+  // 唯一硬值 = 时长上限 400ms（ux-spec §5 红线）。L3 = SFX × 0.95。
   [AUDIO_CLIP_TIMEUP]: {
     bus: 'sfx',
     durationMs: 400,
     wave: 'triangle',
-    gain: 0.36,
+    gain: AUDIO_BUS_GAIN_SFX * 0.95,
     attackMs: 3,
     filter: 'lowpass',
     filterFreq: 4600,
     notes: [
-      { freq: 1046.5, durMs: 150 },
-      { freq: 783.99, startMs: 110, durMs: 160 },
+      { freq: 587.33, durMs: 150 },
+      { freq: 493.88, startMs: 110, durMs: 160 },
     ],
   },
-  // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。
+  // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。L1 = UI × 0.72。
   [AUDIO_CLIP_UI_TAP]: {
     bus: 'ui',
     durationMs: 40,
     wave: 'triangle',
     freq: 880,
-    gain: 0.22,
+    gain: AUDIO_BUS_GAIN_UI * 0.72,
     attackMs: 2,
     filter: 'lowpass',
     filterFreq: 4000,
   },
   // BGM：`bgm_main` = Track 1（F 大调 ♩=72，6 小节无缝循环，A05-21/22）。
-  // 曲谱正本 = design/audio/bgm-main-composition.md §3；总 gain 沿用占位表旧值 0.28（**未提高响度**）。
+  // 曲谱正本 = design/audio/bgm-main-composition.md §3；总 gain = `AUDIO_BUS_GAIN_BGM`（[WXG-T-1194] 0.28 → 0.30 定档）。
   [AUDIO_CLIP_BGM]: {
     bus: 'music',
     /**
@@ -457,7 +470,7 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
     durationMs: BGM_LOOP_MS,
     loopMs: BGM_LOOP_MS,
     wave: 'triangle',
-    gain: 0.28,
+    gain: AUDIO_BUS_GAIN_BGM,
     attackMs: 4,
     releaseMs: 120,
     filter: 'lowpass',

@@ -195,6 +195,98 @@ describe('S6 MP3 编码（lame CLI 优先，lamejs 兜底）', () => {
   });
 });
 
+// ═══════════════ S8 声学硬门槛（[WXG-T-1194] spec §3.4 · 与 tools/scripts/audio-audition-report.mjs 同口径）═══════════════
+
+/** radix-2 FFT（迭代式，零依赖；确定性）。 */
+function fft(re: Float64Array, im: Float64Array): void {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let bit = n >> 1;
+    for (; j & bit; bit >>= 1) j ^= bit;
+    j ^= bit;
+    if (i < j) {
+      [re[i], re[j]] = [re[j], re[i]];
+      [im[i], im[j]] = [im[j], im[i]];
+    }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = (-2 * Math.PI) / len;
+    for (let i = 0; i < n; i += len) {
+      for (let k = 0; k < len / 2; k++) {
+        const wr = Math.cos(ang * k);
+        const wi = Math.sin(ang * k);
+        const ur = re[i + k]!;
+        const ui = im[i + k]!;
+        const vr = re[i + k + len / 2]! * wr - im[i + k + len / 2]! * wi;
+        const vi = re[i + k + len / 2]! * wi + im[i + k + len / 2]! * wr;
+        re[i + k] = ur + vr;
+        im[i + k] = ui + vi;
+        re[i + k + len / 2] = ur - vr;
+        im[i + k + len / 2] = ui - vi;
+      }
+    }
+  }
+}
+
+/** Hann 窗 4096 点分窗（末窗零填充）频带能量占比：250–2000 / >2500 / >4000 Hz。 */
+function bandRatios(samples: Int16Array): { mid: number; hi25: number; hi4: number } {
+  const N = 4096;
+  let eTotal = 0;
+  let eMid = 0;
+  let eHi25 = 0;
+  let eHi4 = 0;
+  for (let off = 0; off < samples.length; off += N) {
+    const re = new Float64Array(N);
+    const im = new Float64Array(N);
+    const n = Math.min(N, samples.length - off);
+    for (let i = 0; i < n; i++) {
+      re[i] = (samples[off + i]! / 32768) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (N - 1)));
+    }
+    fft(re, im);
+    for (let k = 1; k < N / 2; k++) {
+      const f = (k * SR) / N;
+      const e = re[k]! * re[k]! + im[k]! * im[k]!;
+      eTotal += e;
+      if (f >= 250 && f <= 2000) eMid += e;
+      if (f > 2500) eHi25 += e;
+      if (f > 4000) eHi4 += e;
+    }
+  }
+  return { mid: eMid / eTotal, hi25: eHi25 / eTotal, hi4: eHi4 / eTotal };
+}
+
+const CORE_RITUAL = new Set(['sfx_place', 'sfx_select', 'sfx_ui_tap', 'sfx_powerup', 'sfx_star', 'sfx_clear', 'sfx_color_complete', 'sfx_timeup']);
+const REMINDER = new Set(['sfx_reject', 'sfx_urgent_beat', 'sfx_timeup']);
+
+describe('S8 声学硬门槛（[WXG-T-1194] spec §3.4 · K-250 小喇叭可闻）', () => {
+  it('全 22 条 >4kHz 能量占比 ≤8%（核心/仪式音严格 ≤5%；核心 >2.5kHz ≤18%）——反刺耳结构性红线', () => {
+    for (const spec of SPECS) {
+      const { samples } = renderClip(spec);
+      const r = bandRatios(samples);
+      const core = CORE_RITUAL.has(spec.id);
+      expect(
+        r.hi4,
+        `${spec.id} >4kHz 占比 ${(r.hi4 * 100).toFixed(1)}% 须 ≤${core ? 5 : 8}%`,
+      ).toBeLessThanOrEqual(core ? 0.05 : 0.08);
+      if (core) {
+        expect(r.hi25, `${spec.id}（核心）>2.5kHz 占比 ${(r.hi25 * 100).toFixed(1)}% 须 ≤18%`).toBeLessThanOrEqual(0.18);
+      }
+    }
+  });
+
+  it('提醒音 sfx_reject / sfx_urgent_beat / sfx_timeup 的 250–2000Hz 能量占比 ≥65%（K-250）', () => {
+    for (const spec of SPECS) {
+      if (!REMINDER.has(spec.id)) continue;
+      const { samples } = renderClip(spec);
+      const r = bandRatios(samples);
+      expect(
+        r.mid,
+        `${spec.id} 250–2000Hz 占比 ${(r.mid * 100).toFixed(1)}% 须 ≥65%`,
+      ).toBeGreaterThanOrEqual(0.65);
+    }
+  });
+});
+
 describe('S7 脚本红线与真链接线', () => {
   it('④ gen-sfx.mjs 源码零 `Math.random()`（L4 同律：噪声源 = 种子 PRNG）', () => {
     const src = readFileSync(

@@ -17,6 +17,7 @@ import {
   AUDIO_CLIP_REJECT,
   AUDIO_HEARABLE_FLASH_HZ,
   AUDIO_MAX_PER_FRAME,
+  AUDIO_PLACE_BATCH_MAX_BEATS,
   AUDIO_PLACE_BEAT_MIN_INTERVAL,
   AUDIO_PLACE_PENTATONIC_RATES,
   AUDIO_PLACE_SCALE_BASE_MAX,
@@ -29,6 +30,7 @@ import {
   AUDIO_URGENT_MIN_INTERVAL,
   COMBO_WINDOW_S,
   NORMAL_AUDIO_CADENCE,
+  placeVolumeForRate,
   samplePentatonicRate,
 } from '../src/config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../src/config/audio-voices.js';
@@ -67,41 +69,60 @@ describe('S1 NORMAL_AUDIO_CADENCE 结构、8 档音域与 AV-04 调制纯函数'
     expect(NORMAL_AUDIO_CADENCE.scaleFallbackStep).toBe(AUDIO_PLACE_SCALE_FALLBACK_STEP);
     expect(AUDIO_PLACE_SCALE_FALLBACK_STEP).toBe(1);
     expect(NORMAL_AUDIO_CADENCE.beatMinIntervalSec).toBe(AUDIO_PLACE_BEAT_MIN_INTERVAL);
+    expect(NORMAL_AUDIO_CADENCE.batchMaxBeats).toBe(AUDIO_PLACE_BATCH_MAX_BEATS);
+    expect(AUDIO_PLACE_BATCH_MAX_BEATS).toBe(3);
+    expect(AUDIO_PLACE_BEAT_MIN_INTERVAL).toBe(0.070); // [WXG-T-1194 · v2.17] 70ms 地板
     expect(NORMAL_AUDIO_CADENCE.hearableFlashMaxHz).toBe(AUDIO_HEARABLE_FLASH_HZ);
     expect(NORMAL_AUDIO_CADENCE.silentTimeoutBreak).toBe(true);
   });
 
-  it('倍频表 8 档：冻结、首项 1.0、严格单调、尾 ≤ 2.245、前 6 档逐字兼容、顶部留 3 档爬升', () => {
+  it('倍频表 8 档（[WXG-T-1194] 温和音域）：冻结、首项 1.0、严格单调、纯五度封顶 ≤1.498、顶部留 3 档爬升', () => {
     expect(Object.isFrozen(AUDIO_PLACE_PENTATONIC_RATES)).toBe(true);
     expect(AUDIO_PLACE_PENTATONIC_RATES).toHaveLength(8);
     expect(AUDIO_PLACE_PENTATONIC_RATES[0]).toBe(1.0);
     for (let i = 1; i < AUDIO_PLACE_PENTATONIC_RATES.length; i++) {
       expect(AUDIO_PLACE_PENTATONIC_RATES[i]!, `第 ${i} 档`).toBeGreaterThan(AUDIO_PLACE_PENTATONIC_RATES[i - 1]!);
     }
-    expect(AUDIO_PLACE_PENTATONIC_RATES[7]).toBeLessThanOrEqual(2.245);
-    expect([...AUDIO_PLACE_PENTATONIC_RATES.slice(0, 6)]).toEqual([1.0, 1.122, 1.26, 1.498, 1.682, 2.0]);
+    expect(AUDIO_PLACE_PENTATONIC_RATES[7]).toBeLessThanOrEqual(1.498);
+    expect([...AUDIO_PLACE_PENTATONIC_RATES]).toEqual([1.0, 1.059, 1.122, 1.189, 1.26, 1.335, 1.414, 1.498]);
     expect(AUDIO_PLACE_SCALE_BASE_MAX).toBe(4);
     expect(AUDIO_PLACE_PENTATONIC_RATES.length - 1 - AUDIO_PLACE_SCALE_BASE_MAX).toBe(3); // 顶部 3 档给批内爬升
   });
 
-  it('samplePentatonicRate：越界钳位 / NaN 视作 0 / 空表兜底 / 半档插值', () => {
+  it('samplePentatonicRate：越界钳位 / NaN 视作 0 / 空表兜底 / 半档插值（新表口径）', () => {
     expect(samplePentatonicRate(-3)).toBe(1.0);
-    expect(samplePentatonicRate(99)).toBe(2.245);
+    expect(samplePentatonicRate(99)).toBe(1.498);
     expect(samplePentatonicRate(Number.NaN)).toBe(1.0);
     expect(samplePentatonicRate(0, [])).toBe(1);
-    expect(samplePentatonicRate(0.5)).toBeCloseTo((1.0 + 1.122) / 2, 10);
-    expect(samplePentatonicRate(4)).toBe(1.682);
-    expect(samplePentatonicRate(7)).toBe(2.245);
+    expect(samplePentatonicRate(0.5)).toBeCloseTo((1.0 + 1.059) / 2, 10);
+    expect(samplePentatonicRate(4)).toBe(1.26);
+    expect(samplePentatonicRate(7)).toBe(1.498);
   });
 
   it('samplePentatonicRate：AV-04 rateMul 透传与非法值安全防御（恒等回退）', () => {
-    expect(samplePentatonicRate(1, undefined, { rateMul: 2 })).toBeCloseTo(2.244, 10);
-    expect(samplePentatonicRate(1, undefined, { rateMul: 0 })).toBe(1.122);
-    expect(samplePentatonicRate(1, undefined, { rateMul: -1 })).toBe(1.122);
-    expect(samplePentatonicRate(1, undefined, { rateMul: Number.NaN })).toBe(1.122);
-    expect(samplePentatonicRate(1, undefined, { rateMul: Number.POSITIVE_INFINITY })).toBe(1.122);
-    expect(samplePentatonicRate(1, undefined, {})).toBe(1.122);
-    expect(samplePentatonicRate(1)).toBe(1.122);
+    expect(samplePentatonicRate(1, undefined, { rateMul: 2 })).toBeCloseTo(2.118, 10);
+    expect(samplePentatonicRate(1, undefined, { rateMul: 0 })).toBe(1.059);
+    expect(samplePentatonicRate(1, undefined, { rateMul: -1 })).toBe(1.059);
+    expect(samplePentatonicRate(1, undefined, { rateMul: Number.NaN })).toBe(1.059);
+    expect(samplePentatonicRate(1, undefined, { rateMul: Number.POSITIVE_INFINITY })).toBe(1.059);
+    expect(samplePentatonicRate(1, undefined, {})).toBe(1.059);
+    expect(samplePentatonicRate(1)).toBe(1.059);
+  });
+
+  it('placeVolumeForRate：正常衰减 / 越界与 NaN 确定性回退 / 1.5 钳位（零分配纯函数）', () => {
+    expect(placeVolumeForRate(Number.NaN)).toBe(1.0);
+    expect(placeVolumeForRate(-1)).toBe(1.0);
+    expect(placeVolumeForRate(0)).toBe(1.0);
+    expect(placeVolumeForRate(1)).toBe(1.0);
+    expect(placeVolumeForRate(1.059)).toBeCloseTo(1 - 0.18 * (0.059 / 0.5), 10);
+    expect(placeVolumeForRate(1.25)).toBeCloseTo(1 - 0.18 * 0.5, 10);
+    expect(placeVolumeForRate(1.498)).toBeCloseTo(1 - 0.18 * (0.498 / 0.5), 10); // 线性段（未到钳位）
+    expect(placeVolumeForRate(1.5)).toBeCloseTo(0.82, 10); // 精确边界 = 钳位
+    expect(placeVolumeForRate(99)).toBe(0.82); // 钳位
+    // 等响度减益单调不增（S3 判据）。
+    for (let r = 1.0; r <= 1.6; r += 0.01) {
+      expect(placeVolumeForRate(r + 0.01)).toBeLessThanOrEqual(placeVolumeForRate(r));
+    }
   });
 
   it('advancePlaceScaleBase：首批/异常归 0、窗内 +半档封顶 4、精确 2500ms 算窗内、超窗阶梯回落', () => {
@@ -121,46 +142,44 @@ describe('S1 NORMAL_AUDIO_CADENCE 结构、8 档音域与 AV-04 调制纯函数'
 // ═════════════════════════ Scenario S2 · 批状态机（封顶 / 并发 / 阶梯 / 清零）
 
 describe('S2 独立批次音阶状态机：封顶爬升、<200ms 并发双槽、阶梯静默回落、拒绝不误推', () => {
-  it('连续 10 批窗内推进：基准封顶 4（1.682），批内 4 颗仍严格爬升到 2.245（不贴顶变平）', () => {
+  it('连续 10 批窗内推进：基准封顶 4（1.26），批内 4 颗飞行批发声恰 2 记（首 1.26 / 末 1.335，3 拍上限 + 70ms 地板）', () => {
     const beats: number[] = [];
     const fx = new FeedbackFx({ playing: true, placeBeat: (rate) => beats.push(rate) });
     for (let i = 0; i < 10; i++) {
       expect(fx.beginPlaceBatch(), `第 ${i + 1} 批`).toBeLessThanOrEqual(AUDIO_PLACE_SCALE_BASE_MAX);
     }
     expect(fxInternals(fx)._placeScaleBase).toBe(4);
-    // 第 11 批（同帧仍窗内）⇒ 基准恒 4；逐颗 +1 爬升 4→5→6→7（错时推送避开 35ms 地板）。
+    // 第 11 批（同帧仍窗内）⇒ 基准恒 4；4 颗托→盘飞行批（总跨度 80ms）按 spec §3.3
+    // 帧量化（16.67ms）口径 ⇒ 恰 2 记（首拍必响 + 末拍强制放行），音阶严格递增（spec §6 S3）。
     fx.beginPlaceBatch();
-    for (let i = 0; i < 4; i++) {
-      fx.pushTrayToBoard(0, 0, i, 1, i, 4);
-      stepFx(fx, 0.06); // 60ms > 35ms 地板 + 错峰偏移 ⇒ 每颗独立触底
-    }
-    for (let f = 0; f < 6; f++) stepFx(fx, 0.06); // 细步推进 ⇒ 四记触底各落不同帧（⛔ 同帧并拍被地板抽稀）
-    expect(beats, '4 颗全部发声（错时触底不被抽稀）').toHaveLength(4);
-    for (let i = 1; i < beats.length; i++) expect(beats[i]!).toBeGreaterThan(beats[i - 1]!);
-    expect(beats[0]).toBeCloseTo(1.682, 6);
-    expect(beats[3]).toBeCloseTo(2.245, 6);
+    for (let i = 0; i < 4; i++) fx.pushTrayToBoard(0, 0, i, 1, i, 4);
+    for (let f = 0; f < 20; f++) stepFx(fx, FRAME); // 帧步进推过末珠触底帧（333ms > 235ms）
+    expect(beats, '4 颗飞行批 = 首 + 末 恰 2 记').toHaveLength(2);
+    expect(beats[0]).toBeCloseTo(1.26, 6); // interp(4) = 首拍
+    expect(beats[1]).toBeCloseTo(1.335, 6); // interp(5) = 末拍（被抽稀拍不推进游标）
   });
 
-  it('<200ms 并发两批：Batch 2 正确顺延 +0.5 并续窗，双槽游标互不污染', () => {
+  it('<200ms 并发两批：Batch 2 正确顺延 +0.5 并续窗，双槽游标互不污染（错时起批避开 70ms 地板）', () => {
     const fired: number[] = [];
     const fx = new FeedbackFx({ playing: true, placeBeat: (rate) => fired.push(rate) });
     // Batch 1（t=0）：首批断窗 ⇒ base=0。
     expect(fx.beginPlaceBatch()).toBe(0);
     fx.pushTrayToBoard(0, 0, 0, 1, 0, 2);
     fx.pushTrayToBoard(0, 0, 1, 1, 1, 2);
-    stepFx(fx, 0.08); // t=80ms < 200ms ⇒ 旧 _groupLandFx 生命周期仍存活（旧代码在此漏计顺延）
-    // Batch 2（t=80ms）：窗内 ⇒ 0 + 0.5 = 0.5，并续期 2.5s 窗。
+    stepFx(fx, 0.08); // t=80ms < 200ms ⇒ 旧 _groupLandFx 生命周期仍存活
+    stepFx(fx, 0.05); // t=130ms（<200ms 仍窗内；且 B2 首拍与 B1 末拍隔 >70ms，不被地板抽稀）
+    // Batch 2（t=130ms）：窗内 ⇒ 0 + 0.5 = 0.5，并续期 2.5s 窗。
     expect(fx.beginPlaceBatch()).toBeCloseTo(0.5, 6);
-    expect(fxInternals(fx)._placeBatchAtMs).toBeCloseTo(80, 6);
+    expect(fxInternals(fx)._placeBatchAtMs).toBeCloseTo(130, 6);
     fx.pushTrayToBoard(0, 1, 0, 1, 0, 2);
     fx.pushTrayToBoard(0, 1, 1, 1, 1, 2);
-    for (let f = 0; f < 20; f++) stepFx(fx, 0.02); // 20ms 步进 ⇒ 四记触底各隔 ≥35ms 全放行
+    for (let f = 0; f < 20; f++) stepFx(fx, 0.02);
     // 单游标旧病灶：Batch 2 首拍会继承 Batch 1 已推进的游标（1.26）；双槽隔离后从各自 base 起步。
     expect(fired, '两批各 2 记触底拍').toHaveLength(4);
     expect(fired[0]).toBeCloseTo(1.0, 6); // B1 首 = interp(0)
-    expect(fired[1]).toBeCloseTo(1.122, 6); // B1 末 = interp(1)
-    expect(fired[2]).toBeCloseTo((1.0 + 1.122) / 2, 6); // B2 首 = interp(0.5)（⛔ 1.26 = 串游标）
-    expect(fired[3]).toBeCloseTo((1.122 + 1.26) / 2, 6); // B2 末 = interp(1.5)
+    expect(fired[1]).toBeCloseTo(1.059, 6); // B1 末 = interp(1)
+    expect(fired[2]).toBeCloseTo((1.0 + 1.059) / 2, 6); // B2 首 = interp(0.5)（⛔ 1.122 = 串游标）
+    expect(fired[3]).toBeCloseTo((1.059 + 1.122) / 2, 6); // B2 末 = interp(1.5)
   });
 
   it('断窗阶梯：精确 2500ms 仍算窗内（2.5→3.0）；2501ms 降 1 档（2.5→1.5）；再 5100ms 归零', () => {
@@ -320,7 +339,7 @@ describe('S3 普通模式 combo:break(timeout) 零声零震；错色与冲刺模
 
 // ═════════════════════════ Scenario S4 · 听觉闪烁红线全周期机验
 
-describe('S4 AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz 全周期红线、35ms 抽稀与 maxPerFrame', () => {
+describe('S4 AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz 全周期红线、70ms 抽稀与 maxPerFrame', () => {
   it('红线常量镜像 §3.12；四大周期源换算密度均 ≤ 3 Hz', () => {
     expect(AUDIO_HEARABLE_FLASH_HZ).toBe(3);
     // 告急心跳：周期 = TIMER_TICK 1.0s ⇒ 1 Hz；限流地板 0.9s ⇒ ≤ 1.12 Hz。
@@ -348,7 +367,7 @@ describe('S4 AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz 全周期红线、35ms 抽稀与 m
     }
   });
 
-  it('真实 BeadsGame 8 颗批量落子：35ms 抽稀、总拍数 [3,6]、窗长 ≤250ms、单帧发声 ≤6', () => {
+  it('真实 BeadsGame 8 颗批量落子：70ms 抽稀 + 3 拍上限 ⇒ 总拍数 ∈ [2,3]、窗长 ≤250ms、单帧发声 ≤6', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [
@@ -385,12 +404,13 @@ describe('S4 AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz 全周期红线、35ms 抽稀与 m
       frame += 1;
     }
     const place = calls.filter((c) => c.id === AUDIO_CLIP_PLACE);
-    // ① 总拍数落 [3, 6]（8 颗在 ~235ms 窗内被 35ms 地板抽稀）。
-    expect(place.length, '抽稀后总拍数 ∈ [3,6]').toBeGreaterThanOrEqual(3);
-    expect(place.length, '抽稀后总拍数 ∈ [3,6]').toBeLessThanOrEqual(6);
-    // ② 相邻非末拍间隔 ≥ 33ms（2 帧量化；末拍强制放行不受地板约束）。
-    for (let i = 1; i < place.length - 1; i++) {
-      expect(place[i]!.frame - place[i - 1]!.frame, `第 ${i} 拍帧距 ≥2 帧`).toBeGreaterThanOrEqual(2);
+    // ① 总拍数恒 ∈ [2, 3]（spec §3.3 关键不变量：8 颗飞行批 = 首 + 末 2 记；
+    //    大批至多首 + 中 + 末 3 记，末拍槽永留给 lastInBatch）。
+    expect(place.length, '抽稀后总拍数 ∈ [2,3]').toBeGreaterThanOrEqual(2);
+    expect(place.length, '抽稀后总拍数 ∈ [2,3]').toBeLessThanOrEqual(AUDIO_PLACE_BATCH_MAX_BEATS);
+    // ② 相邻发声拍间隔 ≥ 70ms 地板的帧量化（4 帧 = 66.8ms）。
+    for (let i = 1; i < place.length; i++) {
+      expect(place[i]!.frame - place[i - 1]!.frame, `第 ${i} 拍帧距 ≥4 帧`).toBeGreaterThanOrEqual(4);
     }
     // ③ 批窗长 ≤ 250ms。
     expect((place[place.length - 1]!.frame - place[0]!.frame) * FRAME_MS, '触底拍窗长 ≤250ms').toBeLessThanOrEqual(250);

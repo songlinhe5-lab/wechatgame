@@ -3,8 +3,9 @@
  * gen-sfx.mjs — beads 22 条 SFX 的 **ASMR 物理建模离线 DSP 合成**（WXG-T-1165 · TODO-AV-02）。
  *
  * 取代旧版 jsfxr 单振荡器路线（8-bit 电子感）：纯 Node 确定性浮点渲染
- * （Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 + 包络塑形），
- * 目标质感 = 拼豆 ABS 塑料珠（1.8–3.8 kHz 硬瞬态 + 260 Hz 木托盘温润共振）。
+ * （Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 + 包络塑形）。
+ * [WXG-T-1194] 沉静克制改版：目标质感 = 温润木陶/柔和马林巴/柔和钢片琴（起音 ≥2.5ms、
+ * 全员柔低通 ≤3800、有调性音色 G 大调对齐、提醒音 250–2000Hz 可闻带，K-250）。
  *
  * **确定性（L4 同律 + S1-① 判据）**：⛔ 零 `Math.random()`；每条 clip 的噪声源 =
  * FNV-1a(`wxg-asmr:${id}`) 播种的 Mulberry32。同机连续两遍（除头注时间戳）逐字节一致。
@@ -59,12 +60,12 @@ const B64_BUDGET_KB = 120;
  * `targetMs` = 设计时长（渲染长度，恒 ≤ capMs ⇒ 时长判据结构性成立）。
  */
 export const SFX_TABLE = [
-    { id: 'sfx_place', capMs: 120, targetMs: 110, desc: 'ABS 珠「咔-嗒」双瞬态落座' },
-    { id: 'sfx_select', capMs: 100, targetMs: 92, desc: '轻拨塑料珠「啵」+短上滑' },
-    { id: 'sfx_reject', capMs: 200, targetMs: 185, desc: '柔和低木闷「咚」' },
+    { id: 'sfx_place', capMs: 120, targetMs: 110, desc: '温润木陶「嗒-落」双瞬态落座' },
+    { id: 'sfx_select', capMs: 100, targetMs: 92, desc: '轻拨温润木「啵」+短上滑' },
+    { id: 'sfx_reject', capMs: 200, targetMs: 185, desc: '280–450Hz 木质提醒「咚」（K-250）' },
     { id: 'sfx_denied', capMs: 120, targetMs: 105, desc: '极轻空气感「哒」' },
     { id: 'sfx_dissolve', capMs: 200, targetMs: 190, desc: '「沙」噪声扫频（道具溶解）' },
-    { id: 'sfx_powerup', capMs: 400, targetMs: 380, desc: '钟琴「叮」长尾' },
+    { id: 'sfx_powerup', capMs: 400, targetMs: 380, desc: 'G 大调柔和钢片琴「叮」长尾（B4/D5/G5）' },
     { id: 'sfx_combo_t1', capMs: 200, targetMs: 190, desc: '上行双音（马林巴）' },
     { id: 'sfx_combo_t2', capMs: 150, targetMs: 140, desc: '三连上行（马林巴）' },
     { id: 'sfx_combo_t3', capMs: 350, targetMs: 340, desc: '和弦铺满（马林巴）' },
@@ -72,15 +73,15 @@ export const SFX_TABLE = [
     { id: 'sfx_urgent_beat', capMs: 1000, targetMs: 235, desc: '心跳 lub-dub（1Hz 周期）' },
     { id: 'sfx_tray_full', capMs: 500, targetMs: 480, desc: '轻提示（中性不威胁）' },
     { id: 'sfx_stage', capMs: 500, targetMs: 490, desc: '「唰」两段镜像' },
-    { id: 'sfx_star', capMs: 150, targetMs: 145, desc: '逐星「叮」上行' },
+    { id: 'sfx_star', capMs: 150, targetMs: 145, desc: '逐星「叮」G5/D6 柔和' },
     { id: 'sfx_panel_in', capMs: 200, targetMs: 190, desc: '抽屉「唰」入' },
     { id: 'sfx_panel_out', capMs: 150, targetMs: 140, desc: '抽屉「唰」出' },
-    { id: 'sfx_revive_ok', capMs: 400, targetMs: 240, desc: '明亮上滑「叮」' },
-    { id: 'sfx_clear', capMs: 800, targetMs: 780, desc: '揭纸「叮！」+ F 大调钟琴琶音' },
-    { id: 'sfx_ui_tap', capMs: 40, targetMs: 36, desc: '极短点音' },
-    { id: 'sfx_iron_steam', capMs: 750, targetMs: 745, desc: '助烫纸热烫「嘶——」（带通粉噪扫频）' },
-    { id: 'sfx_color_complete', capMs: 400, targetMs: 395, desc: 'Fmaj9 温暖马林巴分解和弦' },
-    { id: 'sfx_timeup', capMs: 400, targetMs: 380, desc: '中性「时间到」三音下行+尾音下坠（马林巴）' },
+    { id: 'sfx_revive_ok', capMs: 400, targetMs: 240, desc: 'G 大调上滑「叮」D5→G5' },
+    { id: 'sfx_clear', capMs: 800, targetMs: 780, desc: 'G 大调柔和钢片琴琶音 G4/B4/D5/G5' },
+    { id: 'sfx_ui_tap', capMs: 40, targetMs: 36, desc: '极短温润木陶点音' },
+    { id: 'sfx_iron_steam', capMs: 750, targetMs: 745, desc: '助烫纸热烫「嘶——」（600→1500→850 低扫频）' },
+    { id: 'sfx_color_complete', capMs: 400, targetMs: 395, desc: 'Gmaj9 温暖马林巴分解和弦' },
+    { id: 'sfx_timeup', capMs: 400, targetMs: 380, desc: 'G 大调三音下行 D5→B4→G4+末音轻坠（马林巴）' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */
@@ -161,22 +162,23 @@ function runBiquad(buf, type, f0, f1, q, sr, fromMs = 0, toMs = null) {
 /* ───────────────────────── 源生成器 ───────────────────────── */
 
 /**
- * Modal strike：非谐波分音 + 指数衰减（ABS 塑料 / 木琴 / 钟琴靠 `partials` 区分）。
- * 默认分音 = 细棒弯曲模态 [1, 2.76, 5.40]（塑料珠硬瞬态）；马林巴 [1, 3.9, 9.2]；
- * 钟琴类 [1, 3.0, 5.2]。半毫秒起音斜坡防 click。
+ * Modal strike：非谐波分音 + 指数衰减（木陶 / 马林巴 / 钢片琴靠 `partials` 区分）。
+ * [WXG-T-1194] 沉静克制改版：默认起音斜坡 **≥ 2.5ms**（旧 0.5ms 硬 click 是刺耳根因之一），
+ * 可经 `mode.attackMs` 覆盖；高频分音增益压低，配合全员柔低通去刮耳区。
  */
 function strike(buf, sr, t0Ms, f, tauMs, amp, mode, pGainsArg, pTauArg) {
-    // 第 7 参双形态：`{ partials, pGains, pTau }` 配方对象（MARIMBA/GLOCK/ABS）或
-    // 旧式数组 `partials`（第 8/9 参给 pGains/pTau）。缺省 = 细棒弯曲模态。
-    const DEF_P = [1, 2.76, 5.40];
-    const DEF_G = [1, 0.30, 0.12];
-    const DEF_T = [1, 0.55, 0.30];
+    // 第 7 参双形态：`{ partials, pGains, pTau, attackMs }` 配方对象或旧式数组 `partials`
+    //（第 8/9 参给 pGains/pTau）。缺省 = 温润木陶模态。
+    const DEF_P = [1, 2.4, 4.9];
+    const DEF_G = [1, 0.22, 0.07];
+    const DEF_T = [1, 0.5, 0.3];
     const partials = Array.isArray(mode) ? mode : mode?.partials ?? DEF_P;
     const pGains = Array.isArray(mode) ? pGainsArg ?? DEF_G : mode?.pGains ?? DEF_G;
     const pTau = Array.isArray(mode) ? pTauArg ?? DEF_T : mode?.pTau ?? DEF_T;
+    const atkMs = Array.isArray(mode) ? 2.5 : mode?.attackMs ?? 2.5;
     if (!Array.isArray(partials) || partials.length === 0) return; // 防御：⛔ 静默吞掉配方
     const t0 = Math.round((t0Ms / 1000) * sr);
-    const atk = Math.max(1, Math.round((0.5 / 1000) * sr));
+    const atk = Math.max(1, Math.round((atkMs / 1000) * sr));
     for (let p = 0; p < partials.length; p++) {
         const fp = f * partials[p];
         if (fp >= sr / 2) continue;
@@ -191,11 +193,11 @@ function strike(buf, sr, t0Ms, f, tauMs, amp, mode, pGainsArg, pTauArg) {
     }
 }
 
-/** 正弦滑音（f0→f1 线性），指数衰减。 */
-function glide(buf, sr, t0Ms, f0, f1, tauMs, amp) {
+/** 正弦滑音（f0→f1 线性），指数衰减；起音斜坡 ≥ 2.5ms（[WXG-T-1194]，可配）。 */
+function glide(buf, sr, t0Ms, f0, f1, tauMs, amp, attackMs = 2.5) {
     const t0 = Math.round((t0Ms / 1000) * sr);
     const tp = (tauMs / 1000) * sr;
-    const atk = Math.max(1, Math.round((0.4 / 1000) * sr));
+    const atk = Math.max(1, Math.round((attackMs / 1000) * sr));
     const end = Math.min(buf.length, t0 + Math.ceil(tp * 9));
     let ph = 0;
     for (let i = t0; i < end; i++) {
@@ -240,99 +242,117 @@ function tailFade(buf, sr, ms = 12) {
     for (let i = 0; i < n; i++) buf[buf.length - 1 - i] *= i / n;
 }
 
-/* ───────────────────────── 22 条渲染器 ───────────────────────── */
-
-const MARIMBA = { partials: [1, 3.9, 9.2], pGains: [1, 0.28, 0.10], pTau: [1, 0.45, 0.25] };
-const GLOCK = { partials: [1, 3.0, 5.2], pGains: [1, 0.35, 0.16], pTau: [1, 0.55, 0.35] };
-const ABS = { partials: [1, 2.76, 5.4], pGains: [1, 0.34, 0.16], pTau: [1, 0.5, 0.3] };
+/* ───────────────────────── 22 条渲染器 ─────────────────────────
+ * [WXG-T-1194] 沉静克制改版（audio-spec §2/§4 · spec §3.4 硬门槛）：
+ *  · 柔和模态三件套 WARM_WOOD / SOFT_MARIMBA / SOFT_CELESTA（高频分音大幅压低）；
+ *  · 起音斜坡 ≥ 2.5ms（strike/glide 默认，去 click）；
+ *  · 核心互动音柔低通 ≤ 3200Hz、仪式音 ≤ 3800Hz；`renderClip` 再叠一道全员 ≤3800 兜底；
+ *  · 有调性音色统一对齐 BGM 现役主调 **G 大调**（bgm_porch.mp3 实测），消除小二度打架；
+ *  · 提醒音（reject/urgent_beat/timeup）主能量锚定 250–2000 Hz（K-250 小喇叭辐射下限）。
+ */
+const WARM_WOOD = { partials: [1, 2.4, 4.9], pGains: [1, 0.22, 0.07], pTau: [1, 0.5, 0.3] };
+const SOFT_MARIMBA = { partials: [1, 3.9, 9.2], pGains: [1, 0.18, 0.05], pTau: [1, 0.45, 0.2] };
+const SOFT_CELESTA = { partials: [1, 3.0, 5.2], pGains: [1, 0.25, 0.08], pTau: [1, 0.55, 0.3] };
+/** G 大调音高位（spec §3.4）：G4/A4/B4/D5/E5/G5/A5/B5/D6。 */
+const G4 = 392, A4 = 440, B4 = 493.88, D5 = 587.33, E5 = 659.25, G5 = 783.99, A5 = 880, B5 = 987.77, D6 = 1174.66;
 
 const RECIPES = {
     sfx_place(buf, rng, sr) {
-        // 「咔-嗒」：t=0 硬瞬态（1.8–3.8k 模态）+ t≈38ms 落座「嗒」+ 260Hz 木托盘微振。
-        noiseBurst(buf, sr, rng, 0, 6, 0.30, { filter: { type: 'bandpass', f0: 3200, q: 1.1 }, attackMs: 0.3, releaseMs: 4 });
-        strike(buf, sr, 0, 2100, 14, 0.34, ABS);
-        strike(buf, sr, 0, 3400, 9, 0.20, ABS);
-        noiseBurst(buf, sr, rng, 38, 8, 0.26, { filter: { type: 'bandpass', f0: 2400, q: 1.0 }, attackMs: 0.4, releaseMs: 6 });
-        strike(buf, sr, 38, 1800, 18, 0.30, ABS);
-        strike(buf, sr, 38, 260, 46, 0.22, { partials: [1, 2.4, 4.9], pGains: [1, 0.25, 0.08], pTau: [1, 0.5, 0.3] });
-        runBiquad(buf, 'lowpass', 6800, null, 0.7, sr);
-        earlyReflect(buf, sr, [[11, 0.07], [23, 0.035]]);
+        // 温润木陶「嗒-落」：t=0 软木瞬态（~1.1k 模态）+ 260Hz 木托盘微振 + t≈38ms 落座「嗒」。
+        // [WXG-T-1194] 去除 2.8–3.4kHz 白噪爆破与 2.1/3.4k ABS 硬模态（刮耳根因）。
+        noiseBurst(buf, sr, rng, 0, 6, 0.10, { filter: { type: 'lowpass', f0: 1400, q: 0.7 }, attackMs: 1.5, releaseMs: 4 });
+        strike(buf, sr, 0, 1050, 18, 0.30, WARM_WOOD);
+        strike(buf, sr, 0, 260, 46, 0.24, WARM_WOOD);
+        strike(buf, sr, 38, 900, 20, 0.26, WARM_WOOD);
+        strike(buf, sr, 38, 230, 52, 0.20, WARM_WOOD);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
+        earlyReflect(buf, sr, [[11, 0.06], [23, 0.03]]);
     },
     sfx_select(buf, rng, sr) {
-        noiseBurst(buf, sr, rng, 0, 5, 0.20, { filter: { type: 'bandpass', f0: 3100, q: 1.2 }, attackMs: 0.3, releaseMs: 4 });
-        strike(buf, sr, 0, 1900, 13, 0.30, ABS);
-        glide(buf, sr, 2, 480, 640, 34, 0.34);
-        runBiquad(buf, 'lowpass', 5200, null, 0.7, sr);
+        // 轻拨温润木「啵」+ 短上滑（去 3.1kHz 白噪爆破）。
+        strike(buf, sr, 0, 850, 16, 0.26, WARM_WOOD);
+        glide(buf, sr, 2, 480, 640, 34, 0.30);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
     },
     sfx_reject(buf, rng, sr) {
-        noiseBurst(buf, sr, rng, 0, 8, 0.14, { filter: { type: 'lowpass', f0: 700, q: 0.7 }, attackMs: 1, releaseMs: 6 });
-        strike(buf, sr, 0, 150, 92, 0.52, { partials: [1, 2.4, 4.9], pGains: [1, 0.30, 0.12], pTau: [1, 0.55, 0.32] });
-        strike(buf, sr, 0, 296, 52, 0.20, { partials: [1, 2.7], pGains: [1, 0.2], pTau: [1, 0.5] });
-        runBiquad(buf, 'lowpass', 950, null, 0.7, sr);
+        // [WXG-T-1194] K-250：150Hz 主音低于小喇叭辐射下限 ⇒ 主共鸣上移至 280–450Hz 木质带。
+        noiseBurst(buf, sr, rng, 0, 8, 0.08, { filter: { type: 'lowpass', f0: 600, q: 0.7 }, attackMs: 1.5, releaseMs: 6 });
+        strike(buf, sr, 0, 300, 90, 0.48, WARM_WOOD);
+        strike(buf, sr, 0, 420, 60, 0.24, WARM_WOOD);
+        strike(buf, sr, 0, 590, 46, 0.14, WARM_WOOD);
+        runBiquad(buf, 'lowpass', 2400, null, 0.7, sr);
     },
     sfx_denied(buf, rng, sr) {
-        noiseBurst(buf, sr, rng, 0, 6, 0.16, { filter: { type: 'bandpass', f0: 1400, f1: 900, q: 1.4 }, attackMs: 0.4, releaseMs: 5 });
-        strike(buf, sr, 0, 330, 24, 0.16, { partials: [1, 2.6], pGains: [1, 0.18], pTau: [1, 0.5] });
+        noiseBurst(buf, sr, rng, 0, 6, 0.14, { filter: { type: 'bandpass', f0: 1400, f1: 900, q: 1.4 }, attackMs: 1.2, releaseMs: 5 });
+        strike(buf, sr, 0, 330, 24, 0.16, WARM_WOOD);
         runBiquad(buf, 'lowpass', 2600, null, 0.7, sr);
     },
     sfx_dissolve(buf, rng, sr) {
         noiseBurst(buf, sr, rng, 0, 190, 0.34, { filter: { type: 'bandpass', f0: 2600, f1: 900, q: 0.8 }, attackMs: 8, releaseMs: 70 });
         runBiquad(buf, 'highpass', 500, null, 0.6, sr);
+        // [WXG-T-1194] 带通宽 Q 残留 >4kHz 泄漏恰压 8% 线 ⇒ 加一道 3000Hz 低通收边（spec §3.4 全员 ≤8% 机验门）。
+        runBiquad(buf, 'lowpass', 3000, null, 0.7, sr);
     },
     sfx_powerup(buf, rng, sr) {
-        strike(buf, sr, 0, 1318.5, 300, 0.42, GLOCK);
-        strike(buf, sr, 0, 2637, 150, 0.16, GLOCK);
-        strike(buf, sr, 60, 1975.5, 120, 0.10, GLOCK);
-        runBiquad(buf, 'highpass', 520, null, 0.6, sr);
+        // [WXG-T-1194] G 大调对齐 B4/D5/G5 柔和钢片琴（旧 1318/2637/1975Hz 高倍分音刺耳）。
+        strike(buf, sr, 0, B4, 300, 0.40, SOFT_CELESTA);
+        strike(buf, sr, 60, D5, 260, 0.34, SOFT_CELESTA);
+        strike(buf, sr, 120, G5, 220, 0.30, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
         earlyReflect(buf, sr, [[14, 0.05]]);
     },
     sfx_combo_t1(buf, rng, sr) {
-        strike(buf, sr, 0, 523.25, 95, 0.40, MARIMBA);
-        strike(buf, sr, 95, 659.25, 95, 0.40, MARIMBA);
-        runBiquad(buf, 'lowpass', 4200, null, 0.7, sr);
+        // G 大调上行双音 B4→D5（旧 C5→E5 含表外音）。
+        strike(buf, sr, 0, B4, 95, 0.40, SOFT_MARIMBA);
+        strike(buf, sr, 95, D5, 95, 0.40, SOFT_MARIMBA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     },
     sfx_combo_t2(buf, rng, sr) {
-        strike(buf, sr, 0, 523.25, 70, 0.38, MARIMBA);
-        strike(buf, sr, 45, 659.25, 70, 0.38, MARIMBA);
-        strike(buf, sr, 90, 783.99, 70, 0.38, MARIMBA);
-        runBiquad(buf, 'lowpass', 4600, null, 0.7, sr);
+        // G 大调三连上行 G4→B4→D5。
+        strike(buf, sr, 0, G4, 70, 0.38, SOFT_MARIMBA);
+        strike(buf, sr, 45, B4, 70, 0.38, SOFT_MARIMBA);
+        strike(buf, sr, 90, D5, 70, 0.38, SOFT_MARIMBA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     },
     sfx_combo_t3(buf, rng, sr) {
-        strike(buf, sr, 0, 523.25, 250, 0.34, MARIMBA);
-        strike(buf, sr, 0, 659.25, 220, 0.28, MARIMBA);
-        strike(buf, sr, 0, 783.99, 190, 0.24, MARIMBA);
-        strike(buf, sr, 30, 1046.5, 160, 0.18, MARIMBA);
-        runBiquad(buf, 'lowpass', 5200, null, 0.7, sr);
+        // G 大调和弦铺满 G4/B4/D5/G5。
+        strike(buf, sr, 0, G4, 250, 0.34, SOFT_MARIMBA);
+        strike(buf, sr, 0, B4, 220, 0.28, SOFT_MARIMBA);
+        strike(buf, sr, 0, D5, 190, 0.24, SOFT_MARIMBA);
+        strike(buf, sr, 30, G5, 160, 0.18, SOFT_MARIMBA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     },
     sfx_combo_break(buf, rng, sr) {
-        glide(buf, sr, 0, 440, 233, 95, 0.40);
-        noiseBurst(buf, sr, rng, 0, 10, 0.08, { filter: { type: 'lowpass', f0: 1200, q: 0.7 }, attackMs: 1, releaseMs: 8 });
+        // G 大调下行 A4→D4（旧 440→233 的 233 = B♭3 表外音）。
+        glide(buf, sr, 0, A4, 293.66, 95, 0.40);
+        noiseBurst(buf, sr, rng, 0, 10, 0.08, { filter: { type: 'lowpass', f0: 1200, q: 0.7 }, attackMs: 1.5, releaseMs: 8 });
         runBiquad(buf, 'lowpass', 2400, null, 0.7, sr);
     },
     sfx_urgent_beat(buf, rng, sr) {
-        // [WXG-T-1183] Q1=A 双层心跳：真机小喇叭辐射下限 ~180–250Hz（K-250），原低频层
-        // 在小喇叭上不可闻 ⇒ lub-dub 保留但降增益（好设备加成）；新增高频敲击层
-        // 330/300Hz + partial 2（660/600Hz ≥250Hz，A2 判据）保证小喇叭可闻；
-        // lowpass 380→1200 放行敲击层。敲击增益 0.2 起步（spec §8 掩蔽风险预案）。
-        strike(buf, sr, 0, 98, 62, 0.35, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
-        strike(buf, sr, 140, 82, 80, 0.28, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
-        strike(buf, sr, 0, 330, 38, 0.22, { partials: [1, 2], pGains: [1, 0.4], pTau: [1, 0.5] });
-        strike(buf, sr, 140, 300, 38, 0.18, { partials: [1, 2], pGains: [1, 0.4], pTau: [1, 0.5] });
-        runBiquad(buf, 'lowpass', 1200, null, 0.7, sr);
+        // [WXG-T-1194] 保持双层结构（低频 lub-dub 作好设备加成 + ≥250Hz 敲击层主能量）
+        // 并按 250–2000Hz ≥65% 门槛重配增益：低频层 0.35/0.28 → 0.16/0.13，
+        // 敲击层 0.22/0.18 → 0.34/0.30；起音走 strike 默认 2.5ms 软斜坡；lowpass 1200→1100。
+        strike(buf, sr, 0, 98, 62, 0.16, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
+        strike(buf, sr, 140, 82, 80, 0.13, { partials: [1, 2.1], pGains: [1, 0.2], pTau: [1, 0.5] });
+        strike(buf, sr, 0, 330, 38, 0.34, { partials: [1, 2], pGains: [1, 0.4], pTau: [1, 0.5] });
+        strike(buf, sr, 140, 300, 38, 0.30, { partials: [1, 2], pGains: [1, 0.4], pTau: [1, 0.5] });
+        runBiquad(buf, 'lowpass', 1100, null, 0.7, sr);
     },
     sfx_tray_full(buf, rng, sr) {
-        strike(buf, sr, 0, 659.25, 200, 0.30, MARIMBA);
-        strike(buf, sr, 220, 880, 240, 0.30, MARIMBA);
-        runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
+        // E5→A5 均在 G 大调集合内；换 SOFT_MARIMBA 并压低通。
+        strike(buf, sr, 0, E5, 200, 0.30, SOFT_MARIMBA);
+        strike(buf, sr, 220, A5, 240, 0.30, SOFT_MARIMBA);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
     },
     sfx_stage(buf, rng, sr) {
         noiseBurst(buf, sr, rng, 0, 250, 0.26, { filter: { type: 'bandpass', f0: 800, f1: 2200, q: 0.7 }, attackMs: 60, releaseMs: 40 });
         noiseBurst(buf, sr, rng, 250, 240, 0.26, { filter: { type: 'bandpass', f0: 2200, f1: 800, q: 0.7 }, attackMs: 40, releaseMs: 60 });
     },
     sfx_star(buf, rng, sr) {
-        strike(buf, sr, 0, 1046.5, 115, 0.36, GLOCK);
-        strike(buf, sr, 0, 1568, 70, 0.14, GLOCK);
-        runBiquad(buf, 'highpass', 620, null, 0.6, sr);
+        // [WXG-T-1194] G5/D6 柔和钢片琴（旧 1046.5/1568 + highpass 620 刺耳组合拆除）。
+        strike(buf, sr, 0, G5, 115, 0.34, SOFT_CELESTA);
+        strike(buf, sr, 0, D6, 70, 0.12, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     },
     sfx_panel_in(buf, rng, sr) {
         noiseBurst(buf, sr, rng, 0, 190, 0.20, { filter: { type: 'lowpass', f0: 600, f1: 1500, q: 0.7 }, attackMs: 25, releaseMs: 45 });
@@ -341,55 +361,52 @@ const RECIPES = {
         noiseBurst(buf, sr, rng, 0, 140, 0.17, { filter: { type: 'lowpass', f0: 1500, f1: 600, q: 0.7 }, attackMs: 18, releaseMs: 55 });
     },
     sfx_revive_ok(buf, rng, sr) {
-        glide(buf, sr, 0, 523.25, 1046.5, 170, 0.38);
-        strike(buf, sr, 120, 1568, 90, 0.14, GLOCK);
-        runBiquad(buf, 'highpass', 420, null, 0.6, sr);
+        // [WXG-T-1194] G 大调 D5→G5 上滑 + B5 轻叮（旧 C5→C6 高通组合）。
+        glide(buf, sr, 0, D5, G5, 170, 0.36);
+        strike(buf, sr, 120, B5, 90, 0.12, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     },
     sfx_clear(buf, rng, sr) {
-        // 揭纸「叮！」泛音叠 + F 大调胜利钟琴琶音（523/659/784/1046 错峰 130ms）。
-        strike(buf, sr, 0, 1568, 380, 0.34, GLOCK);
-        strike(buf, sr, 0, 2093, 240, 0.16, GLOCK);
-        strike(buf, sr, 0, 3136, 140, 0.08, GLOCK);
-        // F 大调胜利琶音（F5/A5/C6/F6），与 sfx_color_complete（Fmaj9）调性一致（T-Fix-05②）。
-        strike(buf, sr, 60, 698.46, 300, 0.30, GLOCK);
-        strike(buf, sr, 190, 880, 300, 0.30, GLOCK);
-        strike(buf, sr, 320, 1046.5, 300, 0.30, GLOCK);
-        strike(buf, sr, 450, 1396.91, 320, 0.30, GLOCK);
-        runBiquad(buf, 'lowpass', 7200, null, 0.7, sr);
+        // [WXG-T-1194] G 大调柔和钢片琴琶音 G4/B4/D5/G5（旧揭纸 1568/2093/3136 泛音叠
+        // 把 GLOCK 分音推上 8–16kHz，与 F 大调琶音共同构成刺耳 + 调性打架双根因）。
+        strike(buf, sr, 0, G4, 300, 0.30, SOFT_CELESTA);
+        strike(buf, sr, 130, B4, 300, 0.30, SOFT_CELESTA);
+        strike(buf, sr, 260, D5, 300, 0.30, SOFT_CELESTA);
+        strike(buf, sr, 390, G5, 340, 0.30, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
         earlyReflect(buf, sr, [[12, 0.06], [26, 0.03]]);
     },
     sfx_ui_tap(buf, rng, sr) {
-        noiseBurst(buf, sr, rng, 0, 4, 0.14, { filter: { type: 'bandpass', f0: 2800, q: 1.2 }, attackMs: 0.3, releaseMs: 3 });
-        strike(buf, sr, 0, 880, 16, 0.26, { partials: [1, 2.7], pGains: [1, 0.2], pTau: [1, 0.4] });
-        runBiquad(buf, 'lowpass', 5000, null, 0.7, sr);
+        // 温润木陶极短点音（去 2.8kHz 白噪爆破；880Hz 单振荡改木质双模态）。
+        strike(buf, sr, 0, 660, 14, 0.24, WARM_WOOD);
+        strike(buf, sr, 0, 240, 22, 0.12, WARM_WOOD);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
     },
     sfx_iron_steam(buf, rng, sr) {
-        // 45ms 软起音 + 带通粉噪 900→2600→1400 缓慢扫频 + 120ms 丝绒淡出。
-        noiseBurst(buf, sr, rng, 0, 470, 0.30, { pink: true, filter: { type: 'bandpass', f0: 900, f1: 2600, q: 0.9 }, attackMs: 45, releaseMs: 30 });
-        noiseBurst(buf, sr, rng, 470, 275, 0.26, { pink: true, filter: { type: 'bandpass', f0: 2600, f1: 1400, q: 0.9 }, attackMs: 20, releaseMs: 120 });
-        runBiquad(buf, 'lowpass', 4800, null, 0.6, sr);
+        // [WXG-T-1194] 扫频压低 900→2600→1400 ⇒ 600→1500→850 + lowpass 2600（热烫「嘶」不再嘶尖）。
+        noiseBurst(buf, sr, rng, 0, 470, 0.30, { pink: true, filter: { type: 'bandpass', f0: 600, f1: 1500, q: 0.9 }, attackMs: 45, releaseMs: 30 });
+        noiseBurst(buf, sr, rng, 470, 275, 0.26, { pink: true, filter: { type: 'bandpass', f0: 1500, f1: 850, q: 0.9 }, attackMs: 20, releaseMs: 120 });
+        runBiquad(buf, 'lowpass', 2600, null, 0.6, sr);
     },
     sfx_color_complete(buf, rng, sr) {
-        // Fmaj9 = F5 698.46 / A5 880 / C6 1046.5 / G6 1567.98，马林巴分解 ~38ms 错峰。
-        strike(buf, sr, 0, 698.46, 260, 0.34, MARIMBA);
-        strike(buf, sr, 38, 880, 250, 0.32, MARIMBA);
-        strike(buf, sr, 76, 1046.5, 240, 0.30, MARIMBA);
-        strike(buf, sr, 114, 1567.98, 220, 0.26, MARIMBA);
-        runBiquad(buf, 'lowpass', 5600, null, 0.7, sr);
+        // [WXG-T-1194] Fmaj9 → **Gmaj9**（G4/B4/D5/A5，对齐 bgm_porch 实测主调 G 大调），
+        // SOFT_MARIMBA 分解 ~38ms 错峰。
+        strike(buf, sr, 0, G4, 260, 0.34, SOFT_MARIMBA);
+        strike(buf, sr, 38, B4, 250, 0.32, SOFT_MARIMBA);
+        strike(buf, sr, 76, D5, 240, 0.30, SOFT_MARIMBA);
+        strike(buf, sr, 114, A5, 220, 0.26, SOFT_MARIMBA);
+        runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
         earlyReflect(buf, sr, [[16, 0.05]]);
     },
     sfx_timeup(buf, rng, sr) {
-        // [WXG-T-1185] Q1=A 中性「时间到」下行音；听检返修两轮（用户 12-06）：
-        // ①「没有可惜的效果」⇒ 双音 C6→E♭5 叹息音型；②「还是差」⇒ **三音下行 C6→E♭5→C5**
-        // （三阶下行 = 收尾感）+ 末音叠 glide 下坠 −4%（523.25→502.3 = 「唉」的叹气尾）。
-        // K-250：三基频 + MARIMBA 分音主能量全在 ≥250Hz 可闻带（C5=523Hz ✓ 小喇叭可闻）；
-        // 下行轮廓与全部上行「叮」方向相反，与断连滑音（440→233 一滑）结构不同（三连击 vs 一滑）；
-        // §5 否决线不动：末音 decay 170ms 仍无悲情长尾，不违支柱 1 / D7（中性边界音 ≠ 悲情音，spec §1）。
-        strike(buf, sr, 0, 1046.5, 100, 0.38, MARIMBA);
-        strike(buf, sr, 95, 622.25, 110, 0.34, MARIMBA);
-        strike(buf, sr, 190, 523.25, 170, 0.30, MARIMBA);
-        glide(buf, sr, 190, 523.25, 502.3, 170, 0.22); // 末音下坠弯（与 strike 基频干涉 = 叹气感）
-        runBiquad(buf, 'lowpass', 4300, null, 0.7, sr);
+        // [WXG-T-1194] 三音下行改 G 大调 **D5→B4→G4** + 末音轻坠 −3.5%（392→378.3）：
+        // 移除与 BGM F#/D/E 碰撞的 E♭（622.25）；三基频 + 分音主能量全部落在
+        // 250–2000 Hz（K-250 小喇叭可闻带）。
+        strike(buf, sr, 0, D5, 100, 0.38, SOFT_MARIMBA);
+        strike(buf, sr, 95, B4, 110, 0.34, SOFT_MARIMBA);
+        strike(buf, sr, 190, G4, 170, 0.30, SOFT_MARIMBA);
+        glide(buf, sr, 190, G4, 378.28, 170, 0.22); // 末音轻坠弯（−3.5%，与 strike 基频干涉 = 叹气感）
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
     },
 };
 
@@ -401,6 +418,8 @@ export function renderClip(spec, sr = SR) {
     const buf = new Float64Array(n);
     const rng = mulberry32(fnv1a(`wxg-asmr:${spec.id}`));
     RECIPES[spec.id](buf, rng, sr);
+    // [WXG-T-1194] 全员柔低通兜底 ≤3800Hz（spec §3.4 反刺耳硬门槛的第一道结构性防线）。
+    runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     tailFade(buf, sr, 12);
     let peak = 0;
     for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i]));

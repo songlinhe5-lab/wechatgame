@@ -1,6 +1,6 @@
 # 音频规格（Audio Spec）· beads
 
-- 项目：`games/beads`（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05：音频实质为零）；与 `audio-events.md §1.1` 时长列三形式同口径（冲突 C3）/ 判据计数因 A05-09 拆 09+09b 而变（冲突 C1）：WXG-T-103（2026-09-15）
+- 项目：`games/beads`（拼豆填色消除）· 版本 v1.2 · 任务号 WXG-T-1194（**v1.2 = 2026-12-07 三总线定档 + BD-51 Ducking 落地 + G 大调/去刺耳配方换代**，见 §2.1/§2.2/§2.5/§3.2/§4.3 的 `[v1.2 · WXG-T-1194]` 注；v1.1 = WXG-T-083 GAP-05：音频实质为零）；与 `audio-events.md §1.1` 时长列三形式同口径（冲突 C3）/ 判据计数因 A05-09 拆 09+09b 而变（冲突 C1）：WXG-T-103（2026-09-15）
 - 方法论：`my-skills/wxgame-audio-spec/SKILL.md`（五件套**框架版**）
 - 配套：`audio-events.md`（事件表 + 逐事件验收判据 + 覆盖对账）——本篇不重复事件行
 - 数值纪律：**冻结常量只引用 `gdd/systems-index.md` §3**；动效/音效时长只引用 `ux/ux-spec.md` §5；包体只引用 §3.9 + `art/assets-spec.md` §5。**框架版未定值一律 `[TODO]`，本篇不产任何伪 dB / 伪码率 / 伪 Hz**（§8 汇总全部未定项）。
@@ -34,14 +34,21 @@
 
 | Bus | 成员（id 前缀/清单） | 静音开关映射（S9） | 音量档 |
 |---|---|---|---|
-| **Music** | `bgm_main`、`bgm_quiet`、`bgm_drift`（**三首同长 40.000 s**，用户 2026-09-23 裁定） | `settings.bgmMuted` → `stop(当前 bgm)` / 重新 `play(loop:true)` | `AUDIO_BUS_GAIN_BGM` = `[TODO]` |
-| **SFX**（玩法） | `sfx_place`、`sfx_select`、`sfx_reject`、`sfx_dissolve`、`sfx_powerup`、`sfx_combo_t1/t2/t3`、`sfx_combo_break`、`sfx_urgent_beat`、`sfx_tray_full`、`sfx_stage`、`sfx_clear`、`sfx_revive_ok` | `settings.sfxMuted` → `_sfx()` 门控（零入队） | `AUDIO_BUS_GAIN_SFX` = `[TODO]` |
-| **UI**（界面） | `sfx_star`、`sfx_panel_in`、`sfx_panel_out`、`sfx_ui_tap` | 同 `settings.sfxMuted`（**S9 只有两个开关**，UI bus 无独立开关 ⇒ 跟随 SFX；如实记录，非遗漏） | `AUDIO_BUS_GAIN_UI` = `[TODO]` |
+| **Music** | `bgm_main`、`bgm_quiet`、`bgm_drift`（**三首同长 40.000 s**，用户 2026-09-23 裁定） | `settings.bgmMuted` → `stop(当前 bgm)` / 重新 `play(loop:true)` | `AUDIO_BUS_GAIN_BGM` = **0.30**（`[v1.2 · WXG-T-1194]` 定档，实测 RMS ≈ −22.3 dBFS） |
+| **SFX**（玩法） | `sfx_place`、`sfx_select`、`sfx_reject`、`sfx_dissolve`、`sfx_powerup`、`sfx_combo_t1/t2/t3`、`sfx_combo_break`、`sfx_urgent_beat`、`sfx_tray_full`、`sfx_stage`、`sfx_clear`、`sfx_revive_ok` | `settings.sfxMuted` → `_sfx()` 门控（零入队） | `AUDIO_BUS_GAIN_SFX` = **0.42**（`[v1.2 · WXG-T-1194]`） |
+| **UI**（界面） | `sfx_star`、`sfx_panel_in`、`sfx_panel_out`、`sfx_ui_tap` | 同 `settings.sfxMuted`（**S9 只有两个开关**，UI bus 无独立开关 ⇒ 跟随 SFX；如实记录，非遗漏） | `AUDIO_BUS_GAIN_UI` = **0.28**（`[v1.2 · WXG-T-1194]`） |
 
-### 2.2 相对响度基准（结构定，数值 `[TODO]`）
+### 2.2 相对响度基准（`[v1.2 · WXG-T-1194]` 定档：四阶响度）
 
 - 基准关系（**定性、可执行**）：`SFX ≥ UI > Music`——玩法 SFX 永远在 BGM 之上可辨；UI 音略低于玩法 SFX（不与落座音争前景）；BGM 为垫底。
-- 具体 dB / 线性增益值：**`[TODO]`**（SKILL §4 明列「具体 dB `[TODO]`」；须待 Web Audio 后端可听 + 真机响度校准后定档，届时回写 SKILL 的 `[TODO]` 位）。
+- **线性增益定档（2026-12-07，用户拍板 Q1-A；冻结正本 = `systems-index §3.12`）**：`AUDIO_BUS_GAIN_BGM = 0.30`（实测 RMS ≈ **−22.3 dBFS**）、`AUDIO_BUS_GAIN_SFX = 0.42`、`AUDIO_BUS_GAIN_UI = 0.28`。全部 23 clip `voice.gain` 由三总线**派生**（K-174 零魔法数，正本 `src/config/audio-voices.ts`）。
+- **四阶响度分层**（有效增益 = 总线 × voice 系数）：
+  1. **BGM**：`bgm_main = 0.30`；
+  2. **L1 耳语微反馈**：`sfx_ui_tap` = UI×0.72（0.202）、`sfx_denied` = SFX×0.48（0.202）、`sfx_select` = SFX×0.62（0.260）、`sfx_panel_in/out` = UI×0.65（0.182）；
+  3. **L2 温润核心手感**：`sfx_place` = SFX×0.80（0.336，高于 BGM 约 +3 dB，且随高音再微降 `placeVolumeForRate`）；
+  4. **L3 清晰温和提醒**：`sfx_reject` = SFX×0.92（0.386）、`sfx_urgent_beat` = SFX×0.86（0.361）、`sfx_timeup` = SFX×0.95（0.399）、`sfx_tray_full`/`sfx_combo_break` = SFX×0.78（0.328）；
+  5. **L4 仪式感释放**：`sfx_color_complete`/`sfx_powerup`/`sfx_clear`/`sfx_revive_ok` = SFX×1.00（0.420）、`sfx_iron_steam` = SFX×0.72（0.302）、`sfx_star` = UI×1.00（0.280）、`sfx_combo_t1/t2/t3`/`sfx_stage`/`sfx_dissolve` = SFX×0.80（0.336）。
+  不变式 `L1 < L2 < L3 ≤ L4` 由 `audio-dispatch.test.ts` 机验。
 - **MVP 无玩家音量滑杆**：S9 §2.3 只有 `bgmMuted`/`sfxMuted` 两个布尔 ⇒ 相对响度是**设计常量**而非用户设置；若未来加滑杆须新增 S8 存档字段并进版本矩阵（`[TODO]`，本轮不做）。
 
 ### 2.3 同时发声上限
@@ -66,7 +73,7 @@
 
 ### 2.5 Ducking 与红线
 
-- **Ducking（SKILL §4 要求）**：MVP **不做**。理由（诚实取舍）：① `AudioScheduler` 只有全局 `masterVolume`，压它会同时压 SFX；② `AudioPlayOptions.volume` 只在 `play()` 时刻生效，**已发声的 `bgm_main` 无法事后改音量** ⇒ 需后端补 `setVolume(clipId,v)` 或 bus gain（需求单第 4 项，P2）；③ 本作 UI 音与 BGM 均低密度，实测核算无掩蔽冲突。**若后端补齐能力，duck 目标 = 结算/续时面板入时 BGM 压 `[TODO]` dB、`[TODO]` ms 恢复**。
+- **Ducking（SKILL §4 要求）**：**`[v1.2 · WXG-T-1194]` 已落地（BD-51 安全轻量版）**——`SynthAudioBackend` 内：`bus !== 'music'` 且 `voice.durationMs ≥ 300ms` 且存在活跃 music 循环时，静态压低 music 至 **0.70×**（≈ −3.1 dB，不重启播放位置），hold ≤600ms 后 4 步 × 100ms 线性恢复（0.775→0.85→0.925→1.0）；连续触发刷新保持期、`stop(bgm)`/`stopAll()`/`suspend()` 即复位 1.0；**零 AudioParam 自动化**（纯静态 `value` 赋值）。历史口径保留：MVP 原判「不做」的三条理由（无 bus / 无事后音量 / 低密度）中 ①③ 仍成立，② 已由后端 `setVolume` + `_applyMusicVolumes` 补齐 ⇒ 解除。duck 目标 = 所有 `durationMs ≥ 300ms` 的提醒/仪式音（reject/urgent_beat/timeup/clear 等），非仅面板。
 - **静音可玩（红线，与 UX 双通道红线互为因果）**：`sfxMuted`+`bgmMuted` 全关时，8 关普通 + 冲刺 + 失败续时全流程必须可通关、**零信息损失**——依据是 §5 每一行都有独立视觉通道（`audio-events.md` §1「对齐的视觉通道」列）。**任何信息不得只由音频承载**（逐条核过：告急 = 图标+颜色+脉冲+心跳；连击档 = 数字「×2/×3/×5」+音；满槽 = 描边呼吸+音）。判据 A05-23。
 - **听觉闪烁红线 ≤3Hz**（本规格新增的音频侧可访问性纪律，与 §3.8 视觉闪烁红线同源同界）：唯一周期性音 = 告急心跳 **1Hz**（`TIMER_TICK`），满槽音非循环 ⇒ 全表合规。判据 A05-13。
 
@@ -116,6 +123,7 @@
 - 循环点/拍号/调性/BPM：**`[TODO]`**（不定伪值；程序化合成路线下由 §4.3 的音符序列表定，采样路线下由 `indie-game-ost-pack` 交付时附循环点说明——SKILL §6 交付物要求）。
   → **已定档（设计值层面）**：`bgm-main-composition.md` §3 —— ♩=72 / 4/4 / F 大调 / 12 小节 /
   **40.000 s** 整、循环点落在乐句边界。包络 ms、增益、响度 dB **仍 `[TODO]`**（需 `[B]` 后端可听后定）。
+  **`[v1.2 · WXG-T-1194]` 调性实测与对齐**：频谱实测现役 `bgm_porch.mp3` 主调为 **G 大调**（G/C/D/B/A/E/F#），与曲谱档「F 大调」存在漂移（登记在案、曲谱档不静默改）；**有调性 SFX 一律按实测文件（G 大调）对齐**（G4 392 / A4 440 / B4 493.88 / D5 587.33 / E5 659.25 / G5 783.99 / A5 880 / B5 987.77 / D6 1174.66），消除原 F 大调 SFX（含 E♭）与 BGM 的 F#/D/E 小二度碰撞。
 
 ### 3.3 情绪分层（stem）策略：**不做，写明取舍**
 
@@ -215,6 +223,8 @@ mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps 
 **纪律**：下表**结构**（波形候选/包络段/滤波类型）为规格裁决；**所有数值**（基频 Hz、attack/decay ms、增益、截止频率、采样率）一律 `[TODO]`——待 `[B]` 后端可听后定档并回写 SKILL §4 的 `[TODO]` 位。唯一硬数值 = **总时长上限**，引自 ux-spec §5（不属发明）。
 
 > **WXG-T-103（冲突 C3）口径同步**：时长列采用与 `audio-events.md` §1 一致的**三形式**——`N` = 期望值（`[B]` 等值比对含容差）、`≤N` = 上限/窗口（只断言 ≤）、`[TODO]` = 规格未定（记 ⛔ 不判 FAIL），逐条分流见该篇 §1.1。**本纪律不因分流松动**：被写的只是 §5 已有的时长/窗口/红线值，配方数值（Hz/包络/增益/滤波/采样率）仍全量 `[TODO]`；`src/config/audio-voices.ts` 的 `durationMs` 是**工程占位**，**不得回引为规格**，规格也不得据它「转正」——**两者不得互引**。
+>
+> **`[v1.2 · WXG-T-1194]` 配方换代定档**：22 条 SFX 已由离线确定性 DSP（`my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`）整体换代并重生成 `audioAssets.ts`——**软起音 ≥ 2.5ms**、**全员柔低通 ≤ 3800 Hz**（核心 ≤3200）、去除 GLOCK 高次金属分音与 0.3ms 硬瞬态、有调性音统一 **G 大调**（见 §3.2 v1.2 注）、提醒音主能量锚定 **250–2000 Hz**（K-250）。声学硬门槛（核心/仪式音 >4kHz ≤5%、>2.5kHz ≤18%；提醒音 250–2000Hz ≥65%）由 `audio-asmr-assets.test.ts` 机验 + `tools/scripts/audio-audition-report.mjs` 体检。DSP 配方**数值正本 = `gen-sfx.mjs`**（工程实现面），本表保留结构骨架与历史 `[TODO]` 纪律判例不变；增益面（voice.gain）正本 = `audio-voices.ts`（派生自 §2.2 三总线）。
 
 | clip | 波形候选 | 包络结构 | 滤波 | 时长上限（§5） | 数值 |
 |---|---|---|---|---|---|

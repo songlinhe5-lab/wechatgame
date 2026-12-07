@@ -42,19 +42,23 @@ export const AUDIO_CLIP_TIMEUP = 'sfx_timeup';
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
 export const AUDIO_SFX_MIN_INTERVAL = 0.05;
 /**
- * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」抽稀地板（§3.12 冻结镜像）：
- * 一批珠在 150–220ms 窗内逐颗触底发声而不糊成机关枪（帧量化 16.7ms ⇒
- * 实际间隔 ~33–50ms，奏出 4–6 记，计划 §3.4）。
+ * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」抽稀地板（§3.12 冻结镜像，**v2.17 收紧**）：
+ * 0.035 → **0.070 s**（用户拍板 Q2-A，WXG-T-1194）：0.2s 连轰 4–6 拍 = 机关枪感，
+ * 70ms 地板抽稀 + `AUDIO_PLACE_BATCH_MAX_BEATS = 3` 单批 3 拍上限（首 + 中 + 末，末拍保底）。
  */
-export const AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.035;
+export const AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.070;
 /**
- * [WXG-T-1147] 五声音阶倍频表（计划 §3.4）：第 i 档 = 基准音 × 表值，零新增
- * 音频资源。逐颗音阶基为**浮点**（批起始可占半档），相邻两档线性插值。
- * `[WXG-T-1166 · TODO-AV-03]` 扩至 8 档（前 6 档逐字保留兼容既有单测）；尾值硬上限
- * `≤ 2.245`（ABS 塑料采样高频发尖，计划 §3.4 Q1-A）。
+ * [WXG-T-1194 · v2.17] 单批触底拍上限：3（首拍 + 中段拍 + 末拍）。超出 3 拍的非末拍
+ * 全部抑制，且**末拍槽永留给 `lastInBatch`**（§3.12 冻结镜像；落地面 = `feedback-fx.ts`）。
+ */
+export const AUDIO_PLACE_BATCH_MAX_BEATS = 3;
+/**
+ * [WXG-T-1194 · v2.17] 五声音阶倍频表收窄（温和音域，纯五度封顶 ≤ 1.498）：
+ * 旧 8 档飙至 2.245×（果冻 2.38×）把塑料瞬态推上 4.7–8.1kHz 刮耳区。
+ * 8 档等分表 `[1.0 … 1.498]`；`AUDIO_PLACE_SCALE_BASE_MAX = 4` 不变（顶部仍留 3 档爬升）。
  */
 export const AUDIO_PLACE_PENTATONIC_RATES: readonly number[] = Object.freeze([
-  1.0, 1.122, 1.26, 1.498, 1.682, 2.0, 2.119, 2.245,
+  1.0, 1.059, 1.122, 1.189, 1.26, 1.335, 1.414, 1.498,
 ]);
 /** [WXG-T-1147] 音阶顺延连续窗（ms）：断窗 >2.5s ⇒ **静默**回落基准（不播 combo_break）。 */
 export const AUDIO_PLACE_SCALE_WINDOW_MS = 2500;
@@ -73,8 +77,25 @@ export const AUDIO_PLACE_SCALE_FALLBACK_STEP = 1;
  * （此前 review-2026-10-27 L70/L113 登记「未机验」，本单补守卫）。
  */
 export const AUDIO_HEARABLE_FLASH_HZ = 3;
-/** [WXG-T-1147] 盘面珠选（`board:selected`）变调 = `sfx_select` 的 1.12x 变体（哑巴修复②）。 */
-export const AUDIO_BOARD_SELECT_RATE = 1.12;
+/** [WXG-T-1194 · v2.17] 盘面珠选（`board:selected`）变调 = `sfx_select` 的 1.05x 温和变体（旧 1.12 刺耳）。 */
+export const AUDIO_BOARD_SELECT_RATE = 1.05;
+/**
+ * [WXG-T-1194 · v2.17] `sfx_ui_tap` 限流（§3.12 冻结镜像）：旧无限流（0）⇒ 连点每帧响；
+ * 0.08s 窗内去重只发 1 声（落地面 = `game-settings.ts::SFX_MIN_INTERVAL`）。
+ */
+export const AUDIO_UI_TAP_MIN_INTERVAL = 0.08;
+/**
+ * [WXG-T-1194 · v2.17] `sfx_select` 限流（§3.12 冻结镜像）：共用 0.05 → 独立 0.08。
+ * `AUDIO_SFX_MIN_INTERVAL = 0.05` 冻结值保留给单发 `sfx_place` 不动。
+ */
+export const AUDIO_SELECT_MIN_INTERVAL = 0.08;
+/**
+ * [WXG-T-1194 · v2.17] 三总线基准增益（§3.12 `[TODO]` 定档，audio-spec §2.1）：
+ * BGM 0.30（实测 RMS ≈ -22.3 dBFS）/ SFX 0.42 / UI 0.28。四阶响度全部派生自这三档（K-174）。
+ */
+export const AUDIO_BUS_GAIN_BGM = 0.3;
+export const AUDIO_BUS_GAIN_SFX = 0.42;
+export const AUDIO_BUS_GAIN_UI = 0.28;
 /** `sfx_reject` 限流 = §3.8「错误反馈 ≤2 次/秒」的音频侧换算。 */
 export const AUDIO_REJECT_MIN_INTERVAL = 0.5;
 /** 告急心跳周期：**不新造数值** = `TIMER_TICK`（与 §5 视觉 1000ms 脉冲同周期）。 */
@@ -114,6 +135,8 @@ export interface NormalAudioCadenceTuning {
   readonly scaleBaseMax: number;
   readonly scaleFallbackStep: number;
   readonly beatMinIntervalSec: number;
+  /** [WXG-T-1194 · v2.17] 单批触底拍上限（`AUDIO_PLACE_BATCH_MAX_BEATS` 派生）。 */
+  readonly batchMaxBeats: number;
   readonly hearableFlashMaxHz: number;
   readonly silentTimeoutBreak: boolean;
 }
@@ -126,6 +149,7 @@ export const NORMAL_AUDIO_CADENCE: NormalAudioCadenceTuning = Object.freeze({
   scaleBaseMax: AUDIO_PLACE_SCALE_BASE_MAX,
   scaleFallbackStep: AUDIO_PLACE_SCALE_FALLBACK_STEP,
   beatMinIntervalSec: AUDIO_PLACE_BEAT_MIN_INTERVAL,
+  batchMaxBeats: AUDIO_PLACE_BATCH_MAX_BEATS,
   hearableFlashMaxHz: AUDIO_HEARABLE_FLASH_HZ,
   silentTimeoutBreak: true,
 });
@@ -177,4 +201,18 @@ export function samplePentatonicRate(
   const baseRate = rates[lo]! + (rates[hi]! - rates[lo]!) * (idx - lo);
   const mul = mod?.rateMul;
   return mul !== undefined && Number.isFinite(mul) && mul > 0 ? baseRate * mul : baseRate;
+}
+
+/**
+ * [WXG-T-1194 · v2.17] 高音等响度微减益（零分配纯函数，`beads-game.ts` placeBeat 共调）：
+ * ① 非有限或 `rate ≤ 1` ⇒ 1.0（低音不减、异常确定性回退）；
+ * ② `rate ∈ (1, 1.5]` 线性衰减至 0.82（`1 - 0.18 × min(1, (rate-1)/0.5)`）；
+ * ③ `rate > 1.5` 钳位 0.82。
+ * 接入：`placeBeat` 将 `profile.place.volumeMul × placeVolumeForRate(finalRate)`
+ * 经 `applyMaterialVolume` 透传 `_sfx(AUDIO_CLIP_PLACE, ...)`（随 rate 升高 volume 单调不增）。
+ */
+export function placeVolumeForRate(rate: number): number {
+  if (!Number.isFinite(rate) || rate <= 1) return 1;
+  if (rate <= 1.5) return 1 - 0.18 * Math.min(1, (rate - 1) / 0.5);
+  return 0.82;
 }

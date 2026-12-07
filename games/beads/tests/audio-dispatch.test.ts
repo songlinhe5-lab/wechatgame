@@ -53,6 +53,7 @@ import {
   TIMER_URGENT_T,
 } from '../src/config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../src/config/audio-voices.js';
+import { AUDIO_BUS_GAIN_BGM, AUDIO_BUS_GAIN_SFX } from '../src/config/tuning.js';
 import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { clearPanelLayout, type ClearPanelAction } from '../src/systems/clear-panel.js';
 import { pausePanelLayout, type PausePanelAction } from '../src/systems/pause-panel.js';
@@ -271,12 +272,13 @@ describe('bgm_main 曲谱不变式（Track 1 · F 大调 ♩=72 · 6 小节）',
     }
   });
 
-  it('电平关系：旋律有效峰 0.196 比 `sfx_place`(0.55) 低约 7 dB；总线 gain 0.28 未改', () => {
+  it('电平关系：旋律有效峰低于 `sfx_place`（SFX 总线 0.42 × voice 0.80 = 0.336）；总线 gain 0.30 未改', () => {
     const SFX_PLACE_PEAK = (BEADS_AUDIO_VOICES[AUDIO_CLIP_PLACE]!.gain ?? 0) * 1; // note gain 1
     const bgmPeak = Math.max(...notes.map((n) => n.gain ?? 0)) * (bgm.gain ?? 0);
     expect(bgmPeak).toBeLessThan(SFX_PLACE_PEAK); // SFX ≥ Music
     expect(bgmPeak).toBeGreaterThan(0.15); // 不再“听不见”（上一有峰仅 0.039）
-    expect(bgm.gain).toBe(0.28); // 与占位表逐字相同（**总线电平未抬**）
+    expect(bgm.gain).toBe(AUDIO_BUS_GAIN_BGM); // [WXG-T-1194] music 总线 0.28 → 0.30
+    expect(BEADS_AUDIO_VOICES[AUDIO_CLIP_PLACE]!.gain).toBeCloseTo(AUDIO_BUS_GAIN_SFX * 0.8, 10); // 0.336
     expect(bgm.wave).toBe('triangle'); // 拨弦需要泛音，纯 sine 在小喇叭上只剩“嘟”
     expect(bgm.bus).toBe('music');
   });
@@ -354,7 +356,7 @@ describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
  * 框架 `audio.test.ts`（rate 通道）与本文件 A05-01 真链道。
  */
 describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => {
-  it('批量 4 颗：逐颗跨触底时刻发声，音阶逐级上行，节拍震动 = 首/每 2/末', () => {
+  it('批量 4 颗：70ms 地板 + 3 拍上限抽稀 ⇒ 首/末 2 记，末拍强制放行', () => {
     const beats: Array<{ rate: number; vibrate: boolean }> = [];
     const fx = new FeedbackFx({
       playing: true,
@@ -365,11 +367,11 @@ describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => 
     fx.stepLandings(0.05); // 50ms：未及第一颗
     expect(beats).toHaveLength(0);
     for (let f = 0; f < 10; f++) fx.stepLandings(FRAME); // 累计 ≈217ms
-    expect(beats).toHaveLength(4);
-    // 首批（断窗 ⇒ 基 0）：rate = 五声表前四档
-    expect(beats.map((b) => b.rate)).toEqual([1.0, 1.122, 1.26, 1.498]);
-    // 首拍(0)/每 2 颗(2)/末拍(3) light，第 2 颗不震
-    expect(beats.map((b) => b.vibrate)).toEqual([true, false, true, true]);
+    // [WXG-T-1194] 抽稀：i=1 撞 70ms 地板（单测道 `_pulseClock` 冻结 ⇒ 首拍后地板恒假）、
+    // i=2 撞 3 拍上限；均不发声。末拍强制放行 ⇒ 恰首/末 2 记（rate 按落位序 i 取音阶表）。
+    expect(beats).toHaveLength(2);
+    expect(beats.map((b) => b.rate)).toEqual([1.0, 1.189]);
+    expect(beats.map((b) => b.vibrate)).toEqual([true, true]);
   });
 
   it('2.5s 连续窗内第二批顺延半档（相邻倍频插值）；断窗静默归零', () => {
@@ -378,10 +380,10 @@ describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => 
     fx.pushGroupLand(0, 0, 0);
     fx.stepLandings(0.25); // 单颗 200ms 触底
     expect(fired[0]).toBeCloseTo(1.0, 6);
-    // 同帧连续窗内再批 ⇒ 基 = 0.5 档 ⇒ rate = (1.0+1.122)/2
+    // 同帧连续窗内再批 ⇒ 基 = 0.5 档 ⇒ rate = (1.0+1.059)/2
     fx.pushGroupLand(0, 1, 0);
     fx.stepLandings(0.25);
-    expect(fired[1]).toBeCloseTo((1.0 + 1.122) / 2, 6);
+    expect(fired[1]).toBeCloseTo((1.0 + 1.059) / 2, 6);
     // 断窗 >2.5s（`stepPresentation` 推 `_pulseClock`）⇒ 静默回落基准（不播 combo_break）
     fx.stepPresentation(3, false);
     fx.pushGroupLand(0, 2, 0);

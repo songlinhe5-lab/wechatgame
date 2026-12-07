@@ -22,6 +22,7 @@ import type { SnapshotFx } from '../snapshot-shards.js';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx.js';
 import {
   advancePlaceScaleBase,
+  AUDIO_PLACE_BATCH_MAX_BEATS,
   AUDIO_PLACE_BEAT_MIN_INTERVAL,
   AUDIO_PLACE_PENTATONIC_RATES,
   NORMAL_AUDIO_CADENCE,
@@ -257,6 +258,13 @@ export class FeedbackFx {
   private _beatCursorOrd0 = 0;
   private _beatCursorId1 = -1;
   private _beatCursorOrd1 = 0;
+  /**
+   * [WXG-T-1194 · v2.17] 双槽**已发拍计数**（与游标同槽零分配标量）：
+   * 非末拍在 70ms 地板**或** `firedCount >= AUDIO_PLACE_BATCH_MAX_BEATS - 1` 时抽稀跳过
+   * ⇒ 整批总拍数恒 ≤ 3 且末拍槽永留给 `lastInBatch`（§3.3 关键不变量）。
+   */
+  private _beatCount0 = 0;
+  private _beatCount1 = 0;
   /** 35ms 抽稀地板基准 = 上一记**实际发声**时刻（全局一地板，与批无关，同 scheduler 口径）。 */
   private _flightBeatAtMs = Number.NEGATIVE_INFINITY;
   /** 当前落子批号（`_advancePlaceBatchScale` 递增）；`0` = 无批。 */
@@ -849,6 +857,8 @@ export class FeedbackFx {
     this._beatCursorOrd0 = 0;
     this._beatCursorId1 = -1;
     this._beatCursorOrd1 = 0;
+    this._beatCount0 = 0;
+    this._beatCount1 = 0;
     this._curFlightBatchId = -1;
     this._curFlightBatchBase = 0;
     // [WXG-T-1151 · TODO-FLOW-05] 换关 / 重试 ⇒ 满槽告警与直填引导不复存于新盘（旧格坐标失效）。
@@ -878,12 +888,24 @@ export class FeedbackFx {
       } else {
         glfx.elapsedMs += Math.max(0, dt) * 1000;
         // [WXG-T-1147 · TODO-FLOW-02] 触底拍：跨过每颗真实触底时刻那一帧回调发声。
-        // 抽稀不在本层做（交给 scheduler 的 `AUDIO_PLACE_BEAT_MIN_INTERVAL` 地板）。
+        // [WXG-T-1194 · v2.17] 非末拍抽稀（与 flight 路径同口径）：70ms 地板 ∨
+        // 本批已发拍数 ≥ `AUDIO_PLACE_BATCH_MAX_BEATS - 1` ⇒ 跳过（末拍强制放行）；
+        // 实际发声时刻写 `_flightBeatAtMs`（全局一地板，与 scheduler 限流双保险）。
         const maxOrder = glfx.count - 1;
         while (glfx.beats < glfx.count && glfx.elapsedMs >= this._groupLandBeatMs(glfx.beats, maxOrder)) {
           const i = glfx.beats++;
           // [WXG-T-1149] 只抑制**该目标**已由飞行池接管的旧拍；并发飞行不得吞掉其他旧队列目标。
-          if (!glfx.flightOwned[i]) this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder, i === maxOrder, i);
+          if (!glfx.flightOwned[i]) {
+            const last = i === maxOrder;
+            if (
+              last ||
+              (this._pulseClock - this._flightBeatAtMs >= AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000 &&
+                i < AUDIO_PLACE_BATCH_MAX_BEATS - 1)
+            ) {
+              this._flightBeatAtMs = this._pulseClock;
+              this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder, last, i);
+            }
+          }
         }
         if (glfx.elapsedMs >= glfx.totalMs) {
           this._groupLandFx = null;
@@ -1119,31 +1141,52 @@ export class FeedbackFx {
    *    封顶 `AUDIO_PLACE_SCALE_BASE_MAX`、超窗阶梯静默回落，`[WXG-T-1166]` 单一真源
    *    `advancePlaceScaleBase`）；
    *  · `[WXG-T-1166]` 游标按批隔离（双槽）：并发 `< 200ms` 两批触底**互不串游标**；
-   *  · 非末珠按 `AUDIO_PLACE_BEAT_MIN_INTERVAL × 1000`（35ms）地板抽稀——被抽稀的拍
-   *    **不推进音阶游标、不发 `placeBeat`**（地板基准 = 上一记**实际发声**，全局一地板）；
-   *  · `lastInBatch === true` 末珠拍**强制放行**（整批 ≥3 记且末音钉在末珠触底帧）。
+   *  · [WXG-T-1194 · v2.17] 非末珠按 `AUDIO_PLACE_BEAT_MIN_INTERVAL × 1000`（70ms）地板
+   *    **或** 本批已发拍数 `>= AUDIO_PLACE_BATCH_MAX_BEATS - 1`（=2）抽稀跳过——被抽稀的拍
+   *    不推进音阶游标、不发 `placeBeat`（地板基准 = 上一记**实际发声**，全局一地板）；
+   *  · `lastInBatch === true` 末珠拍**强制放行**（整批 ≤3 记且末音钉在末珠触底帧）。
    */
   private _fireFlightBeatAt(batchId: number, batchBase: number, order: number, lastInBatch: boolean): void {
     const now = this._pulseClock;
     // 双槽游标定位：命中 ⇒ 沿槽步进；未命中 ⇒ 以本批 base 起步并覆盖较旧槽（id 小者）。
     let ord: number;
-    if (batchId === this._beatCursorId0) ord = this._beatCursorOrd0;
-    else if (batchId === this._beatCursorId1) ord = this._beatCursorOrd1;
-    else {
+    let fired: number;
+    if (batchId === this._beatCursorId0) {
+      ord = this._beatCursorOrd0;
+      fired = this._beatCount0;
+    } else if (batchId === this._beatCursorId1) {
+      ord = this._beatCursorOrd1;
+      fired = this._beatCount1;
+    } else {
       ord = batchBase;
+      fired = 0; // 新批领用 ⇒ 已发拍计数清零（⛔ 上一批计数渗入）
       if (this._beatCursorId0 < this._beatCursorId1) {
         this._beatCursorId0 = batchId;
         this._beatCursorOrd0 = ord;
+        this._beatCount0 = fired;
       } else {
         this._beatCursorId1 = batchId;
         this._beatCursorOrd1 = ord;
+        this._beatCount1 = fired;
       }
     }
-    if (!lastInBatch && now - this._flightBeatAtMs < AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000) return;
+    // [WXG-T-1194] 抽稀门：70ms 地板 ∨ 本批已发 2 拍 ⇒ 非末拍跳过（留末拍槽给 lastInBatch）。
+    if (
+      !lastInBatch &&
+      (now - this._flightBeatAtMs < AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000 ||
+        fired >= AUDIO_PLACE_BATCH_MAX_BEATS - 1)
+    ) {
+      return;
+    }
     const rate = samplePentatonicRate(ord);
     const nextOrd = Math.min(ord + 1, AUDIO_PLACE_PENTATONIC_RATES.length - 1);
-    if (batchId === this._beatCursorId0) this._beatCursorOrd0 = nextOrd;
-    else this._beatCursorOrd1 = nextOrd;
+    if (batchId === this._beatCursorId0) {
+      this._beatCursorOrd0 = nextOrd;
+      this._beatCount0 = fired + 1;
+    } else {
+      this._beatCursorOrd1 = nextOrd;
+      this._beatCount1 = fired + 1;
+    }
     this._flightBeatAtMs = now;
     this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch, order);
   }
