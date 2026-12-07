@@ -45,7 +45,23 @@
 
 **[WXG-T-1195 追加] ④ 拟音层叠（旋律类 clip）**：9 条旋律类（combo_t1/t2/t3、color_complete、timeup、clear、powerup、star、revive_ok、combo_break）+ tray_full 无法纯替换（须守 G 大调音高结构）⇒ 在 RECIPES 之后、全局 3800Hz 软低通之前，混入真采样打击瞬态（Kenney CC0：`tex_wood_light.ogg`←impactWood_light_000 作马林巴类起音、`tex_glass_light.ogg`←impactGlass_light_000 作钢片琴类起音，均已入库 `games/beads/audio/sfx-raw/`），层增益按 buf 峰值比例缩放（0.18–0.30，表正本 = `gen-sfx.mjs` `FOLEY_LAYERS`，onset 对齐各配方 strike 时刻）。S8 反刺耳门仍覆盖层样本（混入点在低通前）。`--scheme=dspplus` 启用；测试直调 `renderClip` 不传层 ⇒ base 零漂移；运行统计行「拟音层叠 = x/2 纹理」防缺料再犯。
 
+**[WXG-T-1195b] ⑤ 采样乐器（真采样单音 → 音高移位，取代旋律类加法合成）**：加法合成已到上限（用户听检「实录之外都不行」）⇒ 10 条旋律类 clip 改走真采样乐器：`games/beads/audio/sfx-raw/inst/<inst>/<音符>.<ogg|wav|mp3|m4a>`（如 `inst/marimba/B4.ogg`），渲染时对最近音高样本做变速移位（`step = f_target / f_sample`）+ 指数衰减包络，**旋律结构/onset/增益与配方表一一对应**（正本 = `gen-sfx.mjs` `INST_LAYERS`）。样本缺失 ⇒ 静默回落 DSP+ 拟音层叠（管线零副作用），运行统计行「采样乐器 = x/10」防误判。
+
 产物：`node gen-sfx.mjs --scheme=dspplus --clips-dir=temp/sfx-clips-dspplus --no-assets`（⛔ `--no-assets` 不覆写现役 `audioAssets.ts`；时长与预算与 base 完全同构）。
+
+### 3.1 采样乐器接入规格（用户可执行，零代码）
+
+| 项 | 规格 |
+|---|---|
+| 目录 | `games/beads/audio/sfx-raw/inst/marimba/`（马林巴/木琴类）与 `inst/celesta/`（钢片琴/铃类） |
+| 文件名 | 必须含音名子串：`B4.ogg`、`marimba_D5.wav`、`F#5.mp3` 均可（正则 `[A-G]#?\d`） |
+| 覆盖音符 | marimba：G4/B4/D5/G5/E5/A5；celesta：G4/B4/D5/G5/D6/B5。**不必每个都有**——缺的音自动用最近样本移位（建议跨度 ≤5 半音，超了音色损失明显） |
+| 样本要求 | 干声、无混响、200–800ms、单音清晰、峰值不削波；手机近场录或 CC0 采样皆可 |
+| 推荐来源 | freesound.org 搜 `kalimba single note` / `marimba note` / `celesta`，筛 **CC0**；Sonniss GDC 免费包；⚠ Kenney Impact Sounds **无音高乐器**（仅打击/脚步，已用于实录轨与拟音层） |
+| 许可 | CC0 可直接入库；其他许可须在 `sfx-raw/` 留许可文件并确认可嵌入包体 |
+| 验证 | 重跑后看统计行「采样乐器 = 10/10」，试听页 DSP+ 档 A/B |
+
+> 生成路径实测：百炼 fun-music 用现有 key 请求返回 **HTTP 403 AccessDenied**（该 key 无音频生成服务权限）⇒ 自动生成单音不可用，素材走上述两条人工路径。
 
 ## 4. U2-a 确定性微扰表（游戏侧接入正本）
 

@@ -32,7 +32,7 @@
  * （`durMs` = 硬上限，不得凭手感放宽；`targetMs` = 设计时长 ≤ 上限）。
  */
 
-import { writeFileSync, readFileSync, mkdirSync, statSync, rmSync, existsSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdirSync, statSync, rmSync, existsSync, readdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, resolve, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -436,6 +436,88 @@ const FOLEY_LAYERS = {
     sfx_tray_full: { tex: 'tex_wood_light', onsets: [0, 220], gain: 0.24 },
 };
 
+/* ───────────────── [WXG-T-1195b] 采样乐器（真采样单音 → 音高移位渲染旋律类 clip） ───────────────── */
+
+/**
+ * 用户听检：4+4 条实录过关、其余（尤其旋律类）仍像 midi。加法合成已到上限 ⇒ 旋律类改走
+ * **真采样乐器**：`games/beads/audio/sfx-raw/inst/<inst>/<音符>.ogg|wav|mp3|m4a`（如 `marimba/B4.ogg`），
+ * 渲染时按目标音高对最近样本做变速移位（step = f_target / f_sample）+ 指数衰减包络。
+ * 样本缺失 ⇒ 静默回落 DSP+ 拟音层叠（本管线零副作用）。
+ * 覆盖组合与各配方 strike 时刻/增益一一对应（`INST_LAYERS`）。
+ */
+const INST_LAYERS = {
+    sfx_combo_t1: { inst: 'marimba', decayMs: 170, notes: [[0, 'B4', 0.40], [95, 'D5', 0.40]] },
+    sfx_combo_t2: { inst: 'marimba', decayMs: 130, notes: [[0, 'G4', 0.38], [45, 'B4', 0.38], [90, 'D5', 0.38]] },
+    sfx_combo_t3: { inst: 'marimba', decayMs: 320, notes: [[0, 'G4', 0.34], [0, 'B4', 0.28], [0, 'D5', 0.24], [30, 'G5', 0.18]] },
+    sfx_color_complete: { inst: 'marimba', decayMs: 330, notes: [[0, 'G4', 0.34], [38, 'B4', 0.32], [76, 'D5', 0.30], [114, 'A5', 0.26]] },
+    sfx_timeup: { inst: 'marimba', decayMs: 240, notes: [[0, 'D5', 0.38], [95, 'B4', 0.34], [190, 'G4', 0.30]] },
+    sfx_tray_full: { inst: 'marimba', decayMs: 300, notes: [[0, 'E5', 0.30], [220, 'A5', 0.30]] },
+    sfx_powerup: { inst: 'celesta', decayMs: 380, notes: [[0, 'B4', 0.40], [60, 'D5', 0.34], [120, 'G5', 0.30]] },
+    sfx_star: { inst: 'celesta', decayMs: 170, notes: [[0, 'G5', 0.34], [0, 'D6', 0.12]] },
+    sfx_clear: { inst: 'celesta', decayMs: 420, notes: [[0, 'G4', 0.30], [130, 'B4', 0.30], [260, 'D5', 0.30], [390, 'G5', 0.30]] },
+    sfx_revive_ok: { inst: 'celesta', decayMs: 260, notes: [[0, 'D5', 0.30], [120, 'B5', 0.12]] },
+};
+
+const NOTE_SEMITONE = { C: 0, 'C#': 1, D: 2, 'D#': 3, E: 4, F: 5, 'F#': 6, G: 7, 'G#': 8, A: 9, 'A#': 10, B: 11 };
+
+/** 音名（如 `B4` / `F#5`）→ Hz（12 平均律，A4=440）。 */
+function noteHz(name) {
+    const m = /^([A-G]#?)(\d)$/.exec(name);
+    if (!m) throw new Error(`非法音名：${name}`);
+    return 440 * 2 ** (((Number(m[2]) + 1) * 12 + NOTE_SEMITONE[m[1]] - 69) / 12);
+}
+
+/** 扫描 `inst/<inst>/` 下的单音样本（文件名含音名即可，如 `marimba_B4.wav`）。 */
+async function loadInstSamples() {
+    const out = {};
+    for (const inst of new Set(Object.values(INST_LAYERS).map((l) => l.inst))) {
+        const dir = join(RAW_DIR, 'inst', inst);
+        if (!existsSync(dir)) continue;
+        const list = [];
+        for (const f of readdirSync(dir)) {
+            const m = /([A-G]#?\d)/.exec(f);
+            if (!m) continue;
+            const id = f.replace(/\.[^.]+$/, '');
+            const pcm = await rawTrackToPcm(id, 3000, dir);
+            if (pcm) list.push({ hz: noteHz(m[1]), pcm: Float64Array.from(pcm.samples, (v) => v / 32768) });
+        }
+        if (list.length) out[inst] = list;
+    }
+    return out;
+}
+
+/** 采样乐器渲染：每个音符取最近音高样本变速移位 + 指数衰减包络。导出供自检。 */
+export function renderInstClip(spec, instSamples, layer, sr = SR) {
+    const n = Math.round((spec.targetMs / 1000) * sr);
+    const buf = new Float64Array(n);
+    for (const [t0, note, gain] of layer.notes) {
+        const hz = noteHz(note);
+        let src = null;
+        let best = Infinity;
+        for (const s of instSamples) {
+            const d = Math.abs(Math.log2(hz / s.hz));
+            if (d < best) {
+                best = d;
+                src = s;
+            }
+        }
+        if (!src) continue;
+        const step = hz / src.hz;
+        const off = Math.round((t0 / 1000) * sr);
+        const tau = layer.decayMs / 1000;
+        const len = Math.min(n - off, Math.ceil(src.pcm.length / step));
+        for (let i = 0; i < len; i++) {
+            const pos = i * step;
+            const i0 = Math.floor(pos);
+            const fr = pos - i0;
+            const v = (src.pcm[i0] ?? 0) * (1 - fr) + (src.pcm[i0 + 1] ?? 0) * fr;
+            const t = i / sr;
+            buf[off + i] += v * gain * Math.min(1, t / 0.002) * Math.exp(-t / tau);
+        }
+    }
+    return finalizeBuf(buf, sr);
+}
+
 /* ───────────────────────── 渲染 → PCM ───────────────────────── */
 
 /** 渲染单条 DSP 轨（导出供 `audio-asmr-assets.test.ts` 做确定性/上限机验）。 */
@@ -461,6 +543,11 @@ export function renderClip(spec, sr = SR, foley = null) {
         }
     }
     // [WXG-T-1194] 全员柔低通兜底 ≤3800Hz（spec §3.4 反刺耳硬门槛的第一道结构性防线）。
+    return finalizeBuf(buf, sr);
+}
+
+/** 全局收尾：3800Hz 柔低通 + 尾部淡出 + 峰值归一 29000（renderClip / renderInstClip 共用）。 */
+function finalizeBuf(buf, sr) {
     runBiquad(buf, 'lowpass', 3800, null, 0.7, sr);
     tailFade(buf, sr, 12);
     let peak = 0;
@@ -781,14 +868,26 @@ async function runOnce(kbps) {
         }
     }
     const foleyTotal = new Set(Object.values(FOLEY_LAYERS).map((l) => l.tex)).size;
+    // [WXG-T-1195b] 采样乐器预载：`inst/<inst>/` 有单音样本 ⇒ 对应旋律类 clip 走真采样渲染。
+    const instSamples = SCHEME === 'dspplus' ? await loadInstSamples() : {};
+    let instClips = 0;
+    const instNotes = Object.fromEntries(Object.entries(instSamples).map(([k, v]) => [k, v.length]));
     for (const c of SFX_TABLE) {
         const raw = await rawTrackToPcm(c.id, c.capMs);
-        const layer = !raw && FOLEY_LAYERS[c.id] && foleyTex[FOLEY_LAYERS[c.id].tex]
+        const foleyLayer = !raw && FOLEY_LAYERS[c.id] && foleyTex[FOLEY_LAYERS[c.id].tex]
             ? { tex: foleyTex[FOLEY_LAYERS[c.id].tex], onsets: FOLEY_LAYERS[c.id].onsets, gain: FOLEY_LAYERS[c.id].gain }
             : null;
-        let { samples, ms } = raw ?? renderClip(c, SR, layer);
-        // [WXG-T-1195] dspplus 方案位：仅 base DSP 轨追加后处理（实录 raw 轨保持原样——实录不改良）。
-        if (!raw && SCHEME === 'dspplus') samples = applyDspPlus(samples, SR);
+        const instLayer = !raw && INST_LAYERS[c.id] && instSamples[INST_LAYERS[c.id].inst] ? INST_LAYERS[c.id] : null;
+        let samples;
+        let ms;
+        if (instLayer) {
+            ({ samples, ms } = renderInstClip(c, instSamples[instLayer.inst], instLayer));
+            instClips++;
+        } else {
+            ({ samples, ms } = raw ?? renderClip(c, SR, foleyLayer));
+            // [WXG-T-1195] dspplus 方案位：仅 base DSP 轨追加后处理（实录 raw 轨保持原样——实录不改良）。
+            if (!raw && SCHEME === 'dspplus') samples = applyDspPlus(samples, SR);
+        }
         const over = ms > c.capMs;
         const wavPath = join(AUDITION_DIR, c.id + '.wav');
         const mp3Path = join(AUDITION_DIR, c.id + '.mp3');
@@ -799,22 +898,26 @@ async function runOnce(kbps) {
         assets[c.id] = `data:audio/mpeg;base64,${base64}`;
         durations[c.id] = ms;
         sizes[c.id] = kb(base64.length);
-        rows.push({ id: c.id, desc: c.desc, ms, 上限ms: c.capMs, mp3KB: kb(bytes), b64KB: kb(base64.length), pcmKB: kb(Math.ceil((ms / 1000) * SR) * 4), 轨: raw ? 'raw' : 'dsp', 编码器: enc, 状态: over ? '⚠ 超上限' : 'ok' });
+        rows.push({ id: c.id, desc: c.desc, ms, 上限ms: c.capMs, mp3KB: kb(bytes), b64KB: kb(base64.length), pcmKB: kb(Math.ceil((ms / 1000) * SR) * 4), 轨: raw ? 'raw' : instLayer ? 'inst' : 'dsp', 编码器: enc, 状态: over ? '⚠ 超上限' : 'ok' });
         rmSync(wavPath, { force: true });
     }
-    return { rows, assets, durations, sizes, foleyLoaded, foleyTotal };
+    return { rows, assets, durations, sizes, foleyLoaded, foleyTotal, instClips, instNotes };
 }
 
 // 仅 CLI 直跑时执行主流程（`audio-asmr-assets.test.ts` import 本文件取纯函数，⛔ 不触发副作用）。
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
-const { rows, assets, durations, sizes, foleyLoaded, foleyTotal } = await runOnce(KBPS);
+const { rows, assets, durations, sizes, foleyLoaded, foleyTotal, instClips, instNotes } = await runOnce(KBPS);
 console.table(rows);
 
 const totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0));
 const rawCount = rows.filter((r) => r.轨 === 'raw').length;
 console.log(`实录轨使用 = ${rawCount}/22 条（其余回落 base DSP）${rawCount === 0 ? ' ｜ ⚠ sfx-raw/ 无素材 ⇒ 本产物与 base 完全相同（U1 档将「点亮但听感不变」）' : ''}`);
 if (SCHEME === 'dspplus') console.log(`拟音层叠 = ${foleyLoaded}/${foleyTotal} 纹理样本已载入（覆盖 ${Object.keys(FOLEY_LAYERS).length} 条旋律类 clip）${foleyLoaded < foleyTotal ? ' ｜ ⚠ 缺料 clip 回落纯 DSP' : ''}`);
+if (SCHEME === 'dspplus') {
+    const notes = Object.entries(instNotes).map(([k, v]) => `${k} ${v} 音`).join(' / ') || '无';
+    console.log(`采样乐器 = ${instClips}/${Object.keys(INST_LAYERS).length} 条旋律类 clip（样本：${notes}）${instClips === 0 ? ' ｜ ⚠ sfx-raw/inst/ 无样本 ⇒ 仍走 DSP+ 拟音层叠' : ''}`);
+}
 const totalPcm = Object.values(durations).reduce((a, ms) => a + Math.ceil((ms / 1000) * SR) * 4, 0);
 console.log(`base64 总量（进 JS 源码，主包按此计）= ${totalB64} KB ｜ 预算 ${B64_BUDGET_KB} KB ｜ 估算解码 PCM = ${kb(totalPcm)} KB ｜ 预算 ${kb(1_258_291)} KB`);
 if (totalB64 > B64_BUDGET_KB && KBPS !== 64) {
