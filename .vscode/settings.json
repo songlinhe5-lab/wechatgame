@@ -7,5 +7,6 @@
   "search.exclude": {
     "**/cocos/assets/scripts/framework/**": true,
     "**/cocos/assets/scripts/game/**": true
-  }
+  },
+  "genie.editCode.defaultDiffViewMode": "inline-review"
 }
