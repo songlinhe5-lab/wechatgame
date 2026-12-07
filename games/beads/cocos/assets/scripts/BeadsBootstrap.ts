@@ -22,6 +22,10 @@ import type { Game } from './framework/core/game/game';
 import type { OpenDataProvider } from './framework/core/opendata/provider';
 import type { PlatformConfig } from './framework/core/ports/index';
 import { COPY_TOKENS } from './game/config/copy-tokens';
+import {
+  resolveBeadsPlatformConfig,
+  type RawPlatformRuntimeConfig,
+} from './game/config/ad-placements';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
@@ -32,14 +36,18 @@ const { ccclass } = _decorator;
 
 @ccclass('BeadsBootstrap')
 export class BeadsBootstrap extends Bootstrap {
-  /** 平台配置注入：默认被动/主动分享文案与封面。 */
+  /**
+   * 平台配置注入（`[WXG-T-1202]`）：读构建期 `platform-config.js` 挂在 globalThis 的
+   * 零敏感原始配置（`.env.local` / 环境变量注入，仓内留空占位），白名单解析出
+   * `backend`（envId）+ 8 激励 + 1 插屏 `adUnitIds`；无配置 ⇒ 仅默认分享（离线降级）。
+   */
   protected createPlatformConfig(): PlatformConfig {
-    return {
-      defaultShare: {
-        title: COPY_TOKENS.share_title,
-        imageUrl: 'share-card.jpg',
-      },
-    };
+    const raw = (globalThis as { __WXGAME_PLATFORM_CONFIG__?: RawPlatformRuntimeConfig })
+      .__WXGAME_PLATFORM_CONFIG__;
+    return resolveBeadsPlatformConfig(raw, {
+      title: COPY_TOKENS.share_title,
+      imageUrl: 'share-card.jpg',
+    });
   }
 
   /** beads 版式已按动态设计高适配（菜单锚点链 + 对局 HUD `hudDy`）。 */

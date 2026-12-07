@@ -19,7 +19,14 @@ import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
 import { DEFAULT_SKIN_ID } from '../src/config/skins/registry.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../src/config/bead-styles/registry.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
-import { mergeBeadsMeta, mergeBeadsSave } from '../src/game/cloud-sync.js';
+import {
+  mergeBeadsMeta,
+  mergeBeadsSave,
+  normalizeRemoteAnnouncements,
+  resolveEffectiveAnnouncements,
+} from '../src/game/cloud-sync.js';
+import { resolveBeadsPlatformConfig } from '../src/config/ad-placements.js';
+import { ANNOUNCEMENTS } from '../src/config/announcements.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { MemoryGatewayStore } from '../../../cloud/gateway/src/memory-store.js';
@@ -438,5 +445,233 @@ describe('games/beads Cloud Sync & Gateway Integration', () => {
     releaseBoot();
     await new Promise((r) => setTimeout(r, 10));
     expect(shell.serverClockOffsetMs).toBe(0);
+  });
+});
+
+// ══════════════ [WXG-T-1202] 宿主配置解析（S2）+ 远端公告/开关消费口（S3）
+
+describe('resolveBeadsPlatformConfig (spec §6 S2)', () => {
+  const share = { title: '分享标题', imageUrl: 'share-card.jpg' };
+
+  it('maps full valid config: backend trim + 8 rewarded + 1 interstitial whitelist', () => {
+    const rewarded: Record<string, string> = {};
+    for (const p of Object.values({
+      failContinue: 'fail-continue',
+      trayExpand: 'tray-expand',
+      staminaRefill: 'stamina-refill',
+      powerupWindow: 'powerup-window',
+      powerupRandom: 'powerup-random',
+      powerupTray: 'powerup-tray',
+      clearDoubleCoins: 'clear-double-coins',
+      materialTrial: 'material-trial',
+    })) {
+      rewarded[p] = `adunit-${p}`;
+    }
+    const cfg = resolveBeadsPlatformConfig(
+      {
+        cloudEnvId: '  env-prod  ',
+        cloudGatewayFunction: '   ',
+        adUnitIds: rewarded,
+        interstitialAdUnitIds: { 'natural-break': ' adunit-i ' },
+      },
+      share,
+    );
+    expect(cfg.backend).toEqual({ mode: 'wechat-cloud', envId: 'env-prod', gatewayFunction: 'game-gateway' });
+    expect(Object.keys(cfg.adUnitIds ?? {})).toHaveLength(8);
+    expect(cfg.adUnitIds?.['tray-expand']).toBe('adunit-tray-expand');
+    expect(cfg.interstitialAdUnitIds).toEqual({ 'natural-break': 'adunit-i' });
+    expect(cfg.defaultShare).toEqual(share);
+  });
+
+  it('explicit gatewayFunction kept; unknown placement keys / empty values / prototype-chain keys ignored', () => {
+    const dirty = JSON.parse(
+      '{"__proto__":{"polluted":1},"constructor":"c","fail-continue":"adunit-ok","bogus":"adunit-x","tray-expand":"   "}',
+    );
+    const cfg = resolveBeadsPlatformConfig({
+      cloudEnvId: 'e',
+      cloudGatewayFunction: 'gw-custom',
+      adUnitIds: dirty,
+      interstitialAdUnitIds: { 'natural-break': '' },
+    });
+    expect(cfg.backend?.gatewayFunction).toBe('gw-custom');
+    expect(cfg.adUnitIds).toEqual({ 'fail-continue': 'adunit-ok' });
+    expect(cfg.interstitialAdUnitIds).toBeUndefined();
+    expect(({} as Record<string, unknown>)['polluted']).toBeUndefined();
+  });
+
+  it('empty / dirty / missing input degrades to defaultShare-only, zero throw', () => {
+    expect(resolveBeadsPlatformConfig(undefined, share)).toEqual({ defaultShare: share });
+    expect(resolveBeadsPlatformConfig(null)).toEqual({});
+    expect(resolveBeadsPlatformConfig('garbage' as never, share)).toEqual({ defaultShare: share });
+    expect(resolveBeadsPlatformConfig({ cloudEnvId: '  ', adUnitIds: { 'fail-continue': '' } })).toEqual({});
+    expect(resolveBeadsPlatformConfig({ adUnitIds: ['not-a-map'] as never })).toEqual({});
+  });
+});
+
+describe('remote announcements / remote config consumption (spec §6 S3)', () => {
+  it('normalizeRemoteAnnouncements filters dirty entries, keeps order', () => {
+    const raw = [
+      { id: 'a', date: '2026-12-01', title: 'A', body: 'ok' },
+      { id: '', date: '2026-12-02', title: 'B', body: 'no id' },
+      { id: 'c', date: '2026-12-02', title: 'C' },
+      { id: 'd', date: '2026-12-03', title: 'D', body: 42 },
+      null,
+      'string',
+      { id: 'e', date: '2026-12-04', title: 'E', body: 'kept' },
+    ];
+    expect(normalizeRemoteAnnouncements(raw)).toEqual([
+      { id: 'a', date: '2026-12-01', title: 'A', body: 'ok' },
+      { id: 'e', date: '2026-12-04', title: 'E', body: 'kept' },
+    ]);
+    expect(normalizeRemoteAnnouncements(undefined)).toEqual([]);
+    expect(normalizeRemoteAnnouncements({})).toEqual([]);
+    // 保序不排序（远端乱序 ⇒ 原序保留）
+    const unordered = normalizeRemoteAnnouncements([
+      { id: 'new', date: '2026-12-07', title: 'N', body: 'b' },
+      { id: 'old', date: '2026-12-01', title: 'O', body: 'b' },
+    ]);
+    expect(unordered.map((x) => x.id)).toEqual(['new', 'old']);
+  });
+
+  it('resolveEffectiveAnnouncements: remote non-empty wins, empty falls back to local', () => {
+    const remote = [{ id: 'r', date: '2026-12-05', title: 'R', body: 'b' }];
+    expect(resolveEffectiveAnnouncements(remote)).toBe(remote);
+    expect(resolveEffectiveAnnouncements([])).toBe(ANNOUNCEMENTS);
+    const local = [{ id: 'l', date: '2026-12-01', title: 'L', body: 'b' }];
+    expect(resolveEffectiveAnnouncements([], local)).toBe(local);
+  });
+
+  it('shell boot: remote announcements/config override local; fetch failure never blocks save sync', async () => {
+    const store = new MemoryGatewayStore();
+    store.setAnnouncements([
+      { id: 'v2', date: '2026-12-05', title: '远端公告', body: '远端正文' },
+      { id: 'bad', date: '', title: '脏', body: '应被过滤' },
+    ]);
+    store.setConfig({ hintEnabled: true });
+    const serverClockMs = 1_060_000;
+    const cloud = makeGatewayCloud(store, () => serverClockMs);
+    const storage = makeStorage();
+    const events = new EventBus<EventMap>();
+    const services: GameServices = {
+      events,
+      input: new InputManager(),
+      audio: new AudioScheduler(new NullAudioBackend()),
+      storage,
+      rng: createRng(7),
+      viewport: new Viewport(750, 1334),
+      assets: new NullAssetProvider(),
+      platform: {
+        name: 'node',
+        isMiniGame: false,
+        channel: 'node',
+        safeAreaTop: 0,
+        safeAreaBottom: 0,
+        capsuleBottomDp: null,
+        capsuleRectDp: null,
+      },
+      env: resolveBuildEnv({ mode: 'dev' }),
+      capabilities: {
+        ads: new ProviderBackedAdService(new NoopRewardedAdProvider(), false),
+        analytics: { track: () => {}, reportError: () => {} },
+        cloud,
+        social: { share: () => {}, setPassiveShare: () => {} },
+        lifecycle: {
+          onUpdateReady: () => () => {},
+          applyUpdate: () => {},
+          onMemoryWarning: () => () => {},
+          setPreferredFps: () => {},
+          getLaunchQuery: () => ({}),
+          onError: () => () => {},
+        },
+      },
+      rewardedAd: new NoopRewardedAdProvider(),
+    };
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init(services);
+
+    await vi.waitFor(() => {
+      expect(shell.announcements).toEqual([
+        { id: 'v2', date: '2026-12-05', title: '远端公告', body: '远端正文' },
+      ]);
+      expect(shell.remoteConfig).toEqual({ hintEnabled: true });
+    });
+    // 数据消费口已通、UI 不渲染（Out of Scope）⇒ 本地空表被远端覆盖即可
+    expect(shell.cloudSync?.remoteAnnouncements).toHaveLength(1);
+    shell.dispose();
+  });
+
+  it('fetchAnnouncements/fetchRemoteConfig throwing ⇒ silent fallback, save pull + clock offset intact', async () => {
+    const store = new MemoryGatewayStore();
+    const keys = levelIdentityKeys(LEVELS);
+    await store.saveDoc(
+      'u-beads-1',
+      'player_progress',
+      'beads_save',
+      { ...defaultBeadsSave(), runs: 5, maxUnlockedKey: keys[1]!, starsByUid: { [keys[0]!]: 3 } },
+      undefined,
+      10_000,
+    );
+    const inner = makeGatewayCloud(store, () => 1_060_000);
+    const brokenCloud = {
+      ...inner,
+      isAvailable: () => true,
+      ensureSession: inner.ensureSession?.bind(inner),
+      getServerTime: inner.getServerTime?.bind(inner),
+      loadDoc: inner.loadDoc.bind(inner),
+      saveDoc: inner.saveDoc.bind(inner),
+      saveDocWithResult: inner.saveDocWithResult?.bind(inner),
+      invoke: inner.invoke?.bind(inner),
+      fetchAnnouncements: async () => {
+        throw new Error('offline');
+      },
+      fetchRemoteConfig: async () => {
+        throw new Error('offline');
+      },
+    } as unknown as typeof inner;
+
+    const shell = new BeadsShell({ clock: () => 1_000_000, initialScreen: 'menu' });
+    shell.init({
+      events: new EventBus<EventMap>(),
+      input: new InputManager(),
+      audio: new AudioScheduler(new NullAudioBackend()),
+      storage: makeStorage(),
+      rng: createRng(8),
+      viewport: new Viewport(750, 1334),
+      assets: new NullAssetProvider(),
+      platform: {
+        name: 'node',
+        isMiniGame: false,
+        channel: 'node',
+        safeAreaTop: 0,
+        safeAreaBottom: 0,
+        capsuleBottomDp: null,
+        capsuleRectDp: null,
+      },
+      env: resolveBuildEnv({ mode: 'dev' }),
+      capabilities: {
+        ads: new ProviderBackedAdService(new NoopRewardedAdProvider(), false),
+        analytics: { track: () => {}, reportError: () => {} },
+        cloud: brokenCloud,
+        social: { share: () => {}, setPassiveShare: () => {} },
+        lifecycle: {
+          onUpdateReady: () => () => {},
+          applyUpdate: () => {},
+          onMemoryWarning: () => () => {},
+          setPreferredFps: () => {},
+          getLaunchQuery: () => ({}),
+          onError: () => () => {},
+        },
+      },
+      rewardedAd: new NoopRewardedAdProvider(),
+    });
+
+    await vi.waitFor(() => {
+      // 存档腿与钟差校准零阻断
+      expect(shell.serverClockOffsetMs).toBe(60_000);
+      expect(shell.play.starsByLevelRaw[0]).toBe(3);
+    });
+    expect(shell.announcements).toEqual(ANNOUNCEMENTS); // 静默回退本地表
+    expect(shell.remoteConfig).toEqual({});
+    shell.dispose();
   });
 });

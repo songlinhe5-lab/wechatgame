@@ -779,3 +779,9 @@ export function validatedSprintTime(value: number | undefined): number {
   }
   return value;
 }
+
+// ───────────────────────────────── [WXG-T-1202 · TODO-AD-01] 局内激励失败轻提示
+/** 激励广告错误/不可用统一友好提示（`skipped` 用户主动关闭不弹）。 */
+export const AD_UNAVAILABLE_HINT = '广告暂不可用，请稍后再试';
+/** 轻提示可见时长（ms），与 `_showHint` ttl 通道同口径。 */
+export const AD_UNAVAILABLE_HINT_MS = 2200;

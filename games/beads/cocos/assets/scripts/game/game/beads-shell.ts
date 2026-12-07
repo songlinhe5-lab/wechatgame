@@ -83,7 +83,8 @@ import type { BeadsLevelRaw } from '../config/levels-data';
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
 import { difficultyOf } from './difficulty';
 import { MetaState } from './meta-state';
-import { BeadsCloudSyncController } from './cloud-sync';
+import { BeadsCloudSyncController, resolveEffectiveAnnouncements } from './cloud-sync';
+import type { AnnouncementEntry } from '../config/announcements';
 import type {
     MetaAction,
     MetaBossState,
@@ -252,6 +253,9 @@ export class BeadsShell implements Game {
     private readonly _metaKey?: string;
     private _serverClockOffsetMs = 0;
     private _cloudSync: BeadsCloudSyncController | null = null;
+    /** `[WXG-T-1202]` 远端公告/开关快照（`onAnnouncementsUpdated`/`onRemoteConfigUpdated` 写入）。 */
+    private _remoteAnnouncements: readonly AnnouncementEntry[] = [];
+    private _remoteConfig: Readonly<Record<string, unknown>> = {};
     private _disposed = false;
     /**
      * `[WXG-T-314]` 选关页转场（ADR-0032 D5 / arc-level-select-spec §5 的 200 / 150）：
@@ -680,6 +684,19 @@ export class BeadsShell implements Game {
         return this._cloudSync;
     }
 
+    /**
+     * `[WXG-T-1202]` 生效公告（TODO-CLD-04）：远端非空优先，否则回退本地随包 `ANNOUNCEMENTS`。
+     * 只读数据消费口，⛔ 面板渲染归独立批（`announcements.ts` 头注裁定）。
+     */
+    get announcements(): readonly AnnouncementEntry[] {
+        return resolveEffectiveAnnouncements(this._remoteAnnouncements);
+    }
+
+    /** `[WXG-T-1202]` 最近一次拉取的远端开关/配置（未拉到 = `{}`）。 */
+    get remoteConfig(): Readonly<Record<string, unknown>> {
+        return this._remoteConfig;
+    }
+
     // ───────────────────────────────────────────────────────────── Game contract
 
     init(services: GameServices): void {
@@ -814,6 +831,15 @@ export class BeadsShell implements Game {
                             trayRestore: updatedFree.tray,
                         });
                     }
+                },
+                // [WXG-T-1202] 远端公告/开关消费口（TODO-CLD-04/05）：dispose 后到达的回调丢弃。
+                onAnnouncementsUpdated: (list) => {
+                    if (this._disposed) return;
+                    this._remoteAnnouncements = list;
+                },
+                onRemoteConfigUpdated: (cfg) => {
+                    if (this._disposed) return;
+                    this._remoteConfig = cfg;
                 },
             });
             void this._cloudSync.syncOnBoot().then(() => {

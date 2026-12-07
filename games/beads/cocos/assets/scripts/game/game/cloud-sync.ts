@@ -26,6 +26,36 @@ import {
   type BeadsSave,
   type FirstClearRecord,
 } from './save-schema';
+import { ANNOUNCEMENTS, type AnnouncementEntry } from '../config/announcements';
+
+/**
+ * 远端公告脏数据过滤（`[WXG-T-1202]` TODO-CLD-04）：仅收 `id/date/title/body`
+ * 四字段均为非空字符串的条目；保序不排序（顺序 = 展示顺序，同 `announcements.ts` 纪律）。
+ */
+export function normalizeRemoteAnnouncements(raw: unknown): readonly AnnouncementEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: AnnouncementEntry[] = [];
+  for (let i = 0; i < raw.length; i += 1) {
+    const item = raw[i];
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const rec = item as Record<string, unknown>;
+    const id = typeof rec['id'] === 'string' ? rec['id'] : '';
+    const date = typeof rec['date'] === 'string' ? rec['date'] : '';
+    const title = typeof rec['title'] === 'string' ? rec['title'] : '';
+    const body = typeof rec['body'] === 'string' ? rec['body'] : '';
+    if (!id || !date || !title || !body) continue;
+    out.push({ id, date, title, body });
+  }
+  return out;
+}
+
+/** 生效公告：远端非空优先，否则回退本地随包表（`local` 缺省 = `ANNOUNCEMENTS`）。 */
+export function resolveEffectiveAnnouncements(
+  remote: readonly AnnouncementEntry[],
+  local: readonly AnnouncementEntry[] = ANNOUNCEMENTS,
+): readonly AnnouncementEntry[] {
+  return remote.length > 0 ? remote : local;
+}
 
 function parseDateKeyMs(key: string): number {
   if (!key) return -1;
@@ -265,14 +295,23 @@ export interface BeadsCloudSyncOptions {
   readonly onSyncError?: (error: string) => void;
   readonly debounceMs?: number;
   readonly minSyncIntervalMs?: number;
+  /** `[WXG-T-1202]` 远端公告/远端开关拉取回调（失败零阻断，见 `syncOnBoot`）。 */
+  readonly onAnnouncementsUpdated?: (list: readonly AnnouncementEntry[]) => void;
+  readonly onRemoteConfigUpdated?: (cfg: Readonly<Record<string, unknown>>) => void;
 }
 
 export class BeadsCloudSyncController {
   readonly sessions: SessionService;
   readonly progressStore: SyncedSaveStore<BeadsSave>;
   readonly metaStore: SyncedSaveStore<BeadsMeta>;
+  private readonly _cloud: CloudPort;
+  private readonly _opts: BeadsCloudSyncOptions;
+  private _remoteAnnouncements: readonly AnnouncementEntry[] = [];
+  private _remoteConfig: Readonly<Record<string, unknown>> = {};
 
   constructor(options: BeadsCloudSyncOptions) {
+    this._cloud = options.cloud;
+    this._opts = options;
     this.sessions = new SessionService({
       cloud: options.cloud,
       clock: options.clock,
@@ -321,13 +360,50 @@ export class BeadsCloudSyncController {
     return this.sessions.session;
   }
 
+  /** 最近一次成功拉取并过滤后的远端公告（未拉到 = 空表，UI 侧走 `resolveEffectiveAnnouncements` 回退）。 */
+  get remoteAnnouncements(): readonly AnnouncementEntry[] {
+    return this._remoteAnnouncements;
+  }
+
+  /** 最近一次成功拉取的远端开关/配置（未拉到 = `{}`）。 */
+  get remoteConfig(): Readonly<Record<string, unknown>> {
+    return this._remoteConfig;
+  }
+
   /** Ensure session/clock calibration and pull+merge both saves cleanly. */
   async syncOnBoot(): Promise<void> {
     await this.sessions.ensureSession();
     await Promise.all([
       this.progressStore.pullAndMerge(),
       this.metaStore.pullAndMerge(),
+      this._fetchAnnouncementsSafe(),
+      this._fetchRemoteConfigSafe(),
     ]);
+  }
+
+  /** 公告腿独立 try/catch：脏数据过滤、拉取失败静默，⛔ 绝不阻断存档同步（TODO-CLD-04）。 */
+  private async _fetchAnnouncementsSafe(): Promise<void> {
+    try {
+      const raw = await this._cloud.fetchAnnouncements?.();
+      if (!raw) return;
+      const list = normalizeRemoteAnnouncements(raw);
+      this._remoteAnnouncements = list;
+      this._opts.onAnnouncementsUpdated?.(list);
+    } catch {
+      /* 断网 / 云函数未部署 ⇒ 静默回退本地表 */
+    }
+  }
+
+  /** 远端开关腿同口径（TODO-CLD-05）。 */
+  private async _fetchRemoteConfigSafe(): Promise<void> {
+    try {
+      const cfg = await this._cloud.fetchRemoteConfig?.();
+      if (!cfg || typeof cfg !== 'object') return;
+      this._remoteConfig = cfg;
+      this._opts.onRemoteConfigUpdated?.(cfg);
+    } catch {
+      /* 静默回退空配置 */
+    }
   }
 
   markProgressDirty(): void {

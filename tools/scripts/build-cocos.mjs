@@ -271,6 +271,8 @@ if (SEPARATE_ENGINE) assertSeparateEngineProduct(productDir);
 bumpAndStampVersion({ game, gameDir, productDir, platform });
 stageExtraAssets({ gameDir, productDir });
 stageShareAssets({ gameDir, productDir });
+// [WXG-T-1202] TODO-CLD-03/AD-04：可选构建期宿主生产配置注入（仓内零敏感值，全空 ⇒ 零产物变化）。
+stagePlatformConfig({ productDir, env: process.env });
 // ADR-0035 §5.2 S-5b：有 opendata 子域的游戏，打包单文件并声明 openDataContext。
 if (await bundleOpenData({ gameDir, productDir })) {
   patchOpenDataContext(productDir);
@@ -409,6 +411,82 @@ function stageShareAssets({ gameDir, productDir }) {
     console.log(`  🖼️ 分享件装配：${staged.length} 个文件 ≈ ${kb.toFixed(1)} KB → ${staged.join('、')}`);
   }
   return staged;
+}
+
+/**
+ * 构建期宿主生产配置注入（WXG-T-1202 / TODO-CLD-03 + TODO-AD-04）。
+ *
+ * 真值（云 `envId`、流量主 `adUnitId`）**只住本机** `.env.local`（不入仓）或 CI 环境变量；
+ * 有任一有效值时：
+ *   1. 产物根写 `platform-config.js`（`globalThis.__WXGAME_PLATFORM_CONFIG__ = {...}`）；
+ *   2. 产物 `game.js` 首部幂等插 `require('./platform-config.js');`。
+ * 全空 ⇒ 完全跳过（既有构建产物零变化）。`BeadsBootstrap.createPlatformConfig()` 读该
+ * 全局并走 `resolveBeadsPlatformConfig` 白名单解析（脏键/空串安全忽略）。
+ */
+function stagePlatformConfig({ productDir, env }) {
+  const merged = { ...readEnvLocal(ROOT), ...env };
+  const envId = (merged.WECHAT_CLOUD_ENV_ID ?? '').trim();
+  const gatewayFn = (merged.WECHAT_CLOUD_GATEWAY_FN ?? '').trim();
+  const adUnitIds = parseJsonMap(merged.WECHAT_AD_UNIT_IDS_JSON);
+  const interstitialAdUnitIds = parseJsonMap(merged.WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON);
+  if (!envId && !gatewayFn && Object.keys(adUnitIds).length === 0 && Object.keys(interstitialAdUnitIds).length === 0) {
+    return; // 全空 ⇒ 零产物变化
+  }
+  const raw = {
+    ...(envId ? { cloudEnvId: envId } : {}),
+    ...(gatewayFn ? { cloudGatewayFunction: gatewayFn } : {}),
+    ...(Object.keys(adUnitIds).length > 0 ? { adUnitIds } : {}),
+    ...(Object.keys(interstitialAdUnitIds).length > 0 ? { interstitialAdUnitIds } : {}),
+  };
+  const cfgPath = join(productDir, 'platform-config.js');
+  writeFileSync(cfgPath, `// [WXG-T-1202] 构建期注入（源 = .env.local/CI env，⛔ 不入仓）。生成物，勿手改。\nglobalThis.__WXGAME_PLATFORM_CONFIG__ = ${JSON.stringify(raw)};\n`, 'utf8');
+  const gameJs = join(productDir, 'game.js');
+  if (existsSync(gameJs)) {
+    const head = "// [WXG-T-1202] 宿主生产配置（构建期注入）\nrequire('./platform-config.js');\n";
+    const text = readFileSync(gameJs, 'utf8');
+    if (!text.includes("require('./platform-config.js')")) {
+      writeFileSync(gameJs, head + text, 'utf8');
+    }
+  }
+  console.log(`  🔑 平台配置注入：platform-config.js（envId=${envId ? '有' : '无'}、激励位 ${Object.keys(adUnitIds).length} 个、插屏位 ${Object.keys(interstitialAdUnitIds).length} 个）`);
+}
+
+/** 极简 `.env.local` 读取（KEY=VALUE 行；# 注释与空行跳过；不存在 ⇒ {}）。 */
+function readEnvLocal(root) {
+  const file = join(root, '.env.local');
+  if (!existsSync(file)) return {};
+  const out = {};
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) continue;
+    const eq = t.indexOf('=');
+    if (eq <= 0) continue;
+    const key = t.slice(0, eq).trim();
+    let value = t.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    out[key] = value;
+  }
+  return out;
+}
+
+/** JSON 字符串 → 字符串映射对象；解析失败/非对象 ⇒ {}（构建期宽容，运行期由 resolver 再守）。 */
+function parseJsonMap(text) {
+  if (typeof text !== 'string' || text.trim() === '') return {};
+  try {
+    const v = JSON.parse(text);
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      const out = {};
+      for (const k of Object.keys(v)) {
+        if (typeof v[k] === 'string') out[k] = v[k];
+      }
+      return out;
+    }
+  } catch {
+    console.log('  ⚠️ 平台配置注入：JSON 位表解析失败 ⇒ 按空处理');
+  }
+  return {};
 }
 
 /**

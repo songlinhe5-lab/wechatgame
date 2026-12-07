@@ -1,0 +1,35 @@
+{
+  "$comment": "微信云开发集合建表与权限规则模板（WXG-T-1202 / TODO-CLD-02）。云函数以管理端身份读写，不受本规则约束；本规则只约束客户端直连。文档键约定 _id = `${uid}::${key}`（天然满足创建者隔离）。⛔ 本文件零真实 envId。",
+  "collections": {
+    "saves": {
+      "$comment": "业务集合 player_progress 落位；文档 = { data, updatedAt, revision }",
+      "primaryKey": "_id",
+      "indexes": [{ "name": "idx_updatedAt", "keys": ["updatedAt"], "unique": false }],
+      "permissionRules": { "read": false, "write": false }
+    },
+    "meta": {
+      "$comment": "业务集合 player_meta 落位；文档 = { data, updatedAt, revision }",
+      "primaryKey": "_id",
+      "indexes": [{ "name": "idx_updatedAt", "keys": ["updatedAt"], "unique": false }],
+      "permissionRules": { "read": false, "write": false }
+    },
+    "config": {
+      "$comment": "远端开关/配置；单文档 _id = 'global'，客户端只读",
+      "primaryKey": "_id",
+      "indexes": [],
+      "permissionRules": { "read": "auth != null", "write": false }
+    },
+    "announcements": {
+      "$comment": "公告列表；文档 = { id, date, title, body }，客户端只读",
+      "primaryKey": "_id",
+      "indexes": [{ "name": "idx_date", "keys": ["date"], "unique": false }],
+      "permissionRules": { "read": "auth != null", "write": false }
+    },
+    "ledger": {
+      "$comment": "幂等账本 + 服务端余额；_id = `${uid}::${idempotencyKey}` 与 `${uid}::__balance`",
+      "primaryKey": "_id",
+      "indexes": [{ "name": "idx_committedAt", "keys": ["committedAt"], "unique": false }],
+      "permissionRules": { "read": false, "write": false }
+    }
+  }
+}

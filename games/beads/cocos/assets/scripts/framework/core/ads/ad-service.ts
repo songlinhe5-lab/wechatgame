@@ -64,6 +64,8 @@ export class DefaultAdService implements AdService {
   private readonly _interstitialPool = new Map<string, RawInterstitialAdInstance>();
   private _busy = false;
   private _destroyed = false;
+  /** `[WXG-T-1202]` 插屏在飞清理钩：`onClose`/`onError`/`destroy()` 任一先到者消费一次。 */
+  private _interstitialFinish: (() => void) | null = null;
 
   constructor(private readonly _opts: DefaultAdServiceOptions) {}
 
@@ -77,6 +79,7 @@ export class DefaultAdService implements AdService {
     if (this._destroyed) return;
     const entry = this._ensureEntry(placement);
     if (!entry || entry.ready || entry.loading) return;
+    this._opts.analytics?.track('ad_preload', { placement, adUnitId: entry.adUnitId });
     void this._loadEntry(entry).catch(() => {
       /* background preload failures stay silent until user requests show */
     });
@@ -152,19 +155,46 @@ export class DefaultAdService implements AdService {
       if (!created) return false;
       ad = created;
       this._interstitialPool.set(adUnitId, ad);
+      // `[WXG-T-1202]` 建池时一次性绑定：close/error ⇒ 释放当次在飞互斥（无在飞时 no-op）。
+      ad.onClose?.(() => this._releaseInterstitial());
+      ad.onError?.(() => this._releaseInterstitial());
     }
+
+    this._busy = true;
+    this._opts.onBeforeShow?.();
+    let finished = false;
+    const finish = (): void => {
+      if (finished) return;
+      finished = true;
+      this._interstitialFinish = null;
+      this._busy = false;
+      this._opts.onAfterShow?.();
+    };
+    const hasClose = typeof ad.onClose === 'function';
+    if (hasClose) this._interstitialFinish = finish;
+
     try {
       await ad.load?.();
       await ad.show();
       this._opts.analytics?.track('interstitial_show', { placement, adUnitId });
+      if (!hasClose) finish(); // 无 onClose 事件源 ⇒ show 结束即恢复（兼容既有假件）
       return true;
     } catch {
+      finish();
       return false;
     }
   }
 
+  private _releaseInterstitial(): void {
+    const finish = this._interstitialFinish;
+    this._interstitialFinish = null;
+    finish?.();
+  }
+
   destroy(): void {
     this._destroyed = true;
+    // 在飞插屏兜底释放：destroy 也计「先到者」，`onAfterShow` 幂等恰 1 次。
+    this._releaseInterstitial();
     this._busy = false;
     for (const entry of Array.from(this._rewardedPool.values())) {
       if (entry.pending) {

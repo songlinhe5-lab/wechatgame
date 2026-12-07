@@ -41,6 +41,7 @@ import { metaLayout } from '../src/view/meta-view.js';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS } from '../src/config/ad-placements.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../src/config/bead-styles/registry.js';
 import {
+  AD_UNAVAILABLE_HINT,
   CLEAR_DOUBLE_AD_DAILY_LIMIT,
   CLEAR_PANEL_DELAY_MS,
   FLIGHT_TRAY_TO_BOARD_MS,
@@ -1117,5 +1118,69 @@ describe('Scenario 5 · Meta 存档降级与云端合并（spec §6-5）', () =>
       { ...base, doubleCoinAdToday: 5, doubleCoinAdDate: '2026-12-4' },
     );
     expect(staleRemote.doubleCoinAdToday, '远端旧日期不得覆盖本地新计数').toBe(2);
+  });
+});
+
+// ══════════════════════════ [WXG-T-1202 · TODO-AD-01] 局内激励失败友好轻提示（spec §6 S4）
+
+describe('激励广告失败轻提示（AD_UNAVAILABLE_HINT）', () => {
+  function hintRig() {
+    const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
+    const events = new EventBus<EventMap>();
+    const ads = fakeAds();
+    const services = {
+      ...baseServices(platform, events),
+      platform: { ...platform.info, isMiniGame: true },
+      capabilities: { ads: ads.ads },
+    } as unknown as GameServices;
+    const game = new BeadsGame({
+      saveKey: 'test.positive-iaa.hint',
+      levels: [simpleTestLevel()],
+      noBootAssembly: true,
+      armClockOnStart: true,
+      onClearCoins: () => ({ coins: 20, reason: '首通奖励', capped: false }),
+      canWatchDoubleCoinAd: () => true,
+      onDoubleClearCoins: () => true,
+    });
+    game.init(services);
+    return { game, ads, advance: stepper(game, services.input) };
+  }
+
+  it('tray-expand onError ⇒ 弹 AD_UNAVAILABLE_HINT；skipped ⇒ 静默不弹', async () => {
+    const { game, ads } = hintRig();
+    expect(game.requestTrayExpand()).toBe(true);
+    ads.settleRewarded({ status: 'error', message: 'mock' });
+    await flush();
+    expect(game.powerupHint).toBe(AD_UNAVAILABLE_HINT);
+
+    (game as unknown as { _clearHint(): void })._clearHint();
+    expect(game.powerupHint).toBe('');
+    expect(game.requestTrayExpand()).toBe(true);
+    ads.settleRewarded({ status: 'skipped' });
+    await flush();
+    expect(game.powerupHint, '用户主动关闭不弹错误提示').toBe('');
+  });
+
+  it('fail-continue（revive）onError ⇒ 弹提示且保留重试；clearDoubleCoins onError ⇒ 弹提示', async () => {
+    const { game, ads, advance } = hintRig();
+    advance(301); // simpleTestLevel time=300 ⇒ 超时落败
+    expect(game.phase).toBe('game-over');
+    expect(game.requestRevive()).toBe(true);
+    ads.settleRewarded({ status: 'error', message: 'mock' });
+    await flush();
+    expect(game.powerupHint).toBe(AD_UNAVAILABLE_HINT);
+    expect(game.phase, '失败不发奖不续时，可重试').toBe('game-over');
+
+    (game as unknown as { _clearHint(): void })._clearHint();
+    // 结算 2× 腿：重开一局填满棋盘进 level-clear 后触发
+    expect(game.requestRevive()).toBe(true);
+    ads.settleRewarded({ status: 'rewarded' });
+    await flush();
+    fillBoard(game);
+    advance(WAVE_SEC);
+    expect(game.requestDoubleCoins()).toBe(true);
+    ads.settleRewarded({ status: 'error', message: 'mock' });
+    await flush();
+    expect(game.powerupHint).toBe(AD_UNAVAILABLE_HINT);
   });
 });

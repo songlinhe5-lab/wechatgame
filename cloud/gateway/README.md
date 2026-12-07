@@ -1,7 +1,7 @@
 # Unified Cloud Gateway Template (`cloud/gateway`)
 
 Pure TypeScript single-gateway backend sharing one RPC router (`src/router.ts`) across:
-- **WeChat CloudBase** (`src/adapters/wechat-cloudfunction.ts`) — deploy as a single Cloud Function named `game-gateway` (saves cold starts & 200k/month quota)
+- **WeChat CloudBase** (`src/wechat-entry.ts` + `src/stores/wechat-clouddb-store.ts`) — deploy as a single Cloud Function named `game-gateway` (saves cold starts & 200k/month quota)
 - **Douyin CloudRun** (`src/adapters/douyin-container.ts`) — expose `/rpc/:action` inside a managed Douyin container reading `X-TT-OPENID`
 - **Private Node HTTP** (`src/adapters/node-http.ts`) — self-hosted server issuing Bearer/JWT tokens via `/rpc/session`
 
@@ -26,3 +26,17 @@ detectPlatform({ backend: { mode: 'douyin-cloud', envId: 'env-xxx', serviceId: '
 // 3. Private Node HTTP + JWT (works on WeChat / Douyin / Web / Node)
 detectPlatform({ backend: { mode: 'http', endpoint: 'https://api.example.com' } });
 ```
+
+## WeChat Cloud Function packaging (`WXG-T-1202`)
+
+```bash
+# 打 CJS 单文件 → dist/cloud-gateway/game-gateway/{index.js,package.json}（dist/ 不入仓）
+node tools/scripts/build-cloud-gateway.mjs
+# 自检（构建成功 + 产物非空 + 导出 main）
+node tools/scripts/build-cloud-gateway.mjs --check
+```
+
+部署（待正式云环境 `envId`，⛔ 真机/云端验证前不得宣称已上线）：
+1. 按 `wechat/collections-schema.json` 在云开发控制台建 5 个集合（`saves`/`meta`/`config`/`announcements`/`ledger`）并套用权限规则模板；
+2. 上传 `dist/cloud-gateway/game-gateway/` 为云函数 `game-gateway`（运行时 Node 16，`wx-server-sdk` 由云端安装）；
+3. 客户端 `backend.envId` 经构建期注入（`tools/scripts/build-cocos.mjs` 读 `.env.local`，⛔ 仓内零真实值）。

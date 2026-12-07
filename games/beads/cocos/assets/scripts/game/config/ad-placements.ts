@@ -2,6 +2,8 @@
  * `beads` 游戏专属广告位逻辑名（与 `@wxgame/framework` 解耦）。
  * 宿主（微信/抖音等）通过 `PlatformConfig.adUnitIds` 把这些逻辑名映射为真实 adUnitId。
  */
+
+import type { PlatformConfig } from '../../framework/index';
 export const BEADS_AD_PLACEMENTS = {
   failContinue: 'fail-continue',
   trayExpand: 'tray-expand',
@@ -24,3 +26,68 @@ export const BEADS_INTERSTITIAL_PLACEMENTS = {
 
 export type BeadsInterstitialPlacement =
   (typeof BEADS_INTERSTITIAL_PLACEMENTS)[keyof typeof BEADS_INTERSTITIAL_PLACEMENTS];
+
+/** 构建期注入的宿主原始配置（`globalThis.__WXGAME_PLATFORM_CONFIG__`，零敏感值入仓）。 */
+export interface RawPlatformRuntimeConfig {
+  readonly cloudEnvId?: string;
+  readonly cloudGatewayFunction?: string;
+  readonly adUnitIds?: Readonly<Record<string, string>>;
+  readonly interstitialAdUnitIds?: Readonly<Record<string, string>>;
+}
+
+/** 白名单过滤：只收 `allowed` 内且值 trim 非空的字符串项；脏类型/原型链键安全忽略。 */
+function filterPlacementIds(
+  raw: Readonly<Record<string, string>> | undefined,
+  allowed: readonly string[],
+): Record<string, string> | undefined {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, string> = {};
+  let count = 0;
+  const keys = Object.keys(raw); // 仅自有可枚举键 ⇒ `__proto__`/`constructor` 注入不生效
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i]!;
+    if (allowed.indexOf(key) < 0) continue;
+    const value = (raw as Record<string, unknown>)[key];
+    if (typeof value === 'string' && value.trim() !== '') {
+      out[key] = value.trim();
+      count += 1;
+    }
+  }
+  return count > 0 ? out : undefined;
+}
+
+/**
+ * 纯函数：把构建期原始宿主配置解析为 `PlatformConfig`（`[WXG-T-1202]` TODO-CLD-03/AD-04）。
+ * - `cloudEnvId` trim 非空才产出 `backend`（空 ⇒ 离线/本地降级，零报错）；
+ * - 广告位仅收 8 激励 + 1 插屏白名单键，无有效项 ⇒ 省略对应表；
+ * - 全空输入 = 仅透传 `defaultShare`，零抛错。
+ */
+export function resolveBeadsPlatformConfig(
+  raw?: RawPlatformRuntimeConfig | null,
+  defaultShare?: { readonly title: string; readonly imageUrl: string },
+): PlatformConfig {
+  const config: {
+    defaultShare?: { readonly title: string; readonly imageUrl: string };
+    backend?: PlatformConfig['backend'];
+    adUnitIds?: Record<string, string>;
+    interstitialAdUnitIds?: Record<string, string>;
+  } = {};
+  if (defaultShare) {
+    config.defaultShare = { title: defaultShare.title, imageUrl: defaultShare.imageUrl };
+  }
+  if (raw && typeof raw === 'object') {
+    const envId = typeof raw.cloudEnvId === 'string' ? raw.cloudEnvId.trim() : '';
+    if (envId) {
+      const fn = typeof raw.cloudGatewayFunction === 'string' ? raw.cloudGatewayFunction.trim() : '';
+      config.backend = { mode: 'wechat-cloud', envId, gatewayFunction: fn || 'game-gateway' };
+    }
+    const rewarded = filterPlacementIds(raw.adUnitIds, Object.values(BEADS_AD_PLACEMENTS));
+    if (rewarded) config.adUnitIds = rewarded;
+    const interstitial = filterPlacementIds(
+      raw.interstitialAdUnitIds,
+      Object.values(BEADS_INTERSTITIAL_PLACEMENTS),
+    );
+    if (interstitial) config.interstitialAdUnitIds = interstitial;
+  }
+  return config;
+}
