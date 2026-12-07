@@ -15770,3 +15770,92 @@ tick 18.1  引 3.5  空 16.4 ms
 5. **验收与同步**：新增 `flow-hint-ui.test.ts`，同步既有托盘微标渲染断言与 `ux-spec.md`（K-053），通过官方脚本重抓 `wxg-t-298-ui-golden.json`（菜单等非对局帧零漂移）并跑通 `framework:sync` 与全量 `verify`。
 
 **产出**：`production/specs/beads-flow-hint-ui/{spec,tasks,checklist}.md`；`games/beads/src/{config/tuning/{board,motion},game/{state,snapshot-shards,snapshot-projection,beads-game},game/beads-game/{hit-test,control-map,hud-router,board-camera-controller},view/play-page}.ts`（+ `framework:sync` 镜像）；`games/beads/design/ux/ux-spec.md`、`docs/architecture/ui-architecture-beads.md`；`games/beads/tests/{flow-hint-ui,play-page,ux03-render-baseline,flow-audit-regressions,bead-style-settings,bead-style-seal}.test.ts`、`games/beads/tests/__fixtures__/{wxg-t-298-ui-golden,wxg-t-211-s3-seal}.json`、`production/qa/beads/test-cases-k-ledger-2.md`；Base `de07a947` → 施工 `f577430f` + S3 复评 `ad9ca6e4`。教训引用：K-045 / K-052 / K-053 / K-082 / K-110 / K-114 / K-144 / K-243。
+
+## WXG-T-1207
+
+**标题**：对话框外壳统一 · 包 A：DialogShell 契约与唯一入口（零视觉漂移）
+
+**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base `8189d909` = `WXG-T-1206` 盲审 PASS 收口合入锚点，落盘时 `HEAD = origin/develop`）
+
+**背景与拍板（用户 2026-12-08 Q1–Q4 全选推荐项）**：17 个弹窗的外壳五件套（底板+阴影 / 关闭叉 / 确认取消按钮 / 标题 / 进出场）当前有 **5 套并存画法**（`drawModalFrame` / `drawModalPlate`+`drawCloseInset` / `TIMEOUT_TEXTURES.plaque` 九宫格 / `MENU_TEXTURES.{pauseBoard,clearPanelBoard}` 位图 / 各页自绘），`control-manifest §20-1「弹窗必经 ModalFrame」`在菜单侧是**已知偏离**；标题侧同样分裂（字体 2 档 + `label` 28px 误当标题、投影 3 形态含硬编码 `9,−7,blur3` 与完全无投影、填充色 5 族）。用户拍板：① 尺寸保留长/中/短三档、只统一外壳语言，内容区各自编排；② 标题纹理字体先出资产、代码接入另批（归包 D）；③ 统一范围 = 全部 17 弹窗；④ 关闭叉与确认/取消双钮「只统一已有的、不强加」。
+
+**契约要点（本包只立契约与唯一入口，⛔ 不改任何弹窗的绘制调用）**：
+1. 新增 `games/beads/src/config/tuning/dialog.ts`：`DIALOG_CLOSE`（判例 = 倒计时 `WXG-T-1097`：视觉 `44²` / 热区下限 `hitMin 56` / 臂 `11`）、`DialogTitleKey` **22 键**（菜单侧 11 弹窗 → 12 键〔装扮确认按 `isBuy` 拆 `skinConfirmBuy` / `skinConfirmEquip`〕+ 对局侧 6 弹窗与放弃确认子框 → 10 键〔过关拆 `clear` / `clearZen` / `clearDaily`、全通关拆 `finishAll` / `finishChapter`〕）、`DIALOG_TITLE_TEXTURES`（22 键**本批全空串** ⇒ 纹理腿不可达）、`DIALOG_TITLE_BOX`（**per-key** 全 `{w:0,h:0}`；⛔ 不得共用单一框，否则短标题被拉伸 / 留大片透明边）。
+2. 新增 `games/beads/src/view/dialog-shell.ts`：唯一入口 `drawDialogPlate`（数参几何 ⇒ 热路径零分配；位图腿保留烘焙阴影 **⛔ 不叠第二层投影**，缺图腿统一 `drawPaperPanel` + `UI_CONTAINER.radiusPanel 24` / `shadowAlphaPanel 0.1`）/ `drawDialogClose`（转发 `drawCloseInset`，零行为差）/ `drawDialogActionButton`（转发木面族 `drawWoodActionButton`，零行为差；`ui-widgets.ts::drawButton` 四 tone **保留给内容区自定义钮，⛔ 不删不改**）/ `drawDialogTitle`（纹理腿 per-key 查表 + 发 blit 后立即 return；缺图腿统一 `UI_FONT.detailTitle` + `LEVEL_DETAIL_TITLE_SHADOW (dx 9 / dyDown 7 / blur 3 / α 0.8)` + `palette.plateTitleInk`；`fill` 由调用方原值透传，⛔ 不新造 palette 键），并 re-export `modalFrameLayout` / `frameX` / `frameY` / `frameLen` / `frameFont`（K-186 `scale === 1` 返原引用）。
+3. 现有 `view/{modal-frame,ui-theme,ui-widgets,meta-widgets,wood-controls}.ts` **只加导出、不改函数体**；新增 `games/beads/tests/dialog-shell.test.ts`（五件各自位图腿 / 缺图腿 / `scale === 1` 恒等 / 零分配 / 变异自证 M1–M4）。
+4. **核心验收 = 全量金样本 11 态 sha 零漂移**（`tests/ui-golden.test.ts`）⇒ ⛔ 不得重抓 / 手改 `__fixtures__/wxg-t-298-ui-golden.json`、⛔ 不得改 `tests/ui-golden*.ts`、⛔ 本包无视觉变更故**无 `§12` 登记义务**（不得预登记）。
+5. ⛔ 不进 `systems-index.md §3`（表现层几何，K-052）；⛔ 零新增裸 hex；⛔ 不改任何 `§3` 冻结常量；⛔ 不提前建 `src/ui/kit/` 半迁移目录（`ui-architecture-beads.md §4/§7`）；⛔ 不给无叉 / 无双钮弹窗加叉加钮、⛔ 不给静态卡加动效。
+
+**白名单**：新增 `src/config/tuning/dialog.ts` / `src/view/dialog-shell.ts` / `tests/dialog-shell.test.ts`；修改仅限 `view/{modal-frame,ui-theme,ui-widgets,meta-widgets,wood-controls}.ts`（**仅补 `export`**）与守卫测试 `tests/{modal-frame,ui-theme,ui-widgets,dialog-center,modal-scrim-layer,ui-warm-paper-tokens}.test.ts`（⛔ 不削弱既有断言）+ `cocos/assets/scripts/**`（仅 `framework:sync` 镜像）；⛔ 禁触任何 `.scene`/`.prefab`/`.meta`（L1）、`games/beads/package.json`（存量 dirty 只报不碰，K-243）、`view/palette.ts`、17 个弹窗的绘制调用点（归包 B / C）、`systems-index.md`。
+
+**产出**：`production/specs/beads-dialog-shell-kit/{spec,tasks,checklist}.md`；Base `8189d909`。教训引用：K-046 / K-052 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243。
+
+## WXG-T-1208
+
+**标题**：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移
+
+**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base = 包 A `WXG-T-1207` 合入锚点；⛔ 包 A 未合入时不得开工——入口不存在必然越界自建）
+
+**目标与范围（承接 WXG-T-1207 的唯一入口）**：把菜单侧 11 个弹窗（关卡详情 / 选关 / 设置 / 装扮馆 / 装扮确认 / 体力不足 / 签到 / 展厅 / 纪念卡 / 每日挑战 / 好友榜）的**底板 / 关闭叉 / 标题 / 确认取消按钮**四件切到包 A 入口；几何仍由 `view/meta-layout.ts` / `view/skins-geometry.ts` / `systems/rank-panel.ts` 单源提供，**⛔ 不改任何 layout / `hit*` / 热区数值**（`§20-4` 绘制与命中同源）。
+- **底板**：**9 处** `drawModalPlate` 调用点（覆盖 10 个弹窗；长板 581×1044 位图，缺图腿 = 纯色圆角 rect、**无投影无描边**）→ `drawDialogPlate`（几何展平为数参，⛔ 不得为凑 `Box` 构造临时对象）；**签到（`signin-content.ts:101-105`）与装扮确认 / 体力不足（`skins-content.ts:234`）的九宫格位图腿不迁**（`builder.blit(…, { fx: PLAQUE_FX / TIMEOUT_PLAQUE_FX })` 与整图 blit 非同一渲染路径；签到缺图腿**已用** `drawPaperPanel`，仅圆角 `SIGNIN_GEO.plate.radius 28` ≠ `radiusPanel 24` ⇒ 迁移只产生参数漂移而无统一收益）。
+- **关闭叉**：**8 处** `drawCloseInset` 调用点（覆盖 10 个弹窗；签到**无叉** ⇒ ⛔ 不加）→ `drawDialogClose`；`(w, h, arm)` 由各页自定义值统一为 `44 / 44 / 11`（**⛔ 不得为「保持原视觉」传自定义尺寸**——统一叉样式正是本包目标）。
+- **标题**：**7 处零漂移**（`meta-level-detail-page.ts:91` / `meta-settings-page.ts:50` / `level-select-view.ts:61` / `skins-content.ts:186` / `skins-content.ts:241` 共用壳 / `signin-content.ts:108` / `rank-view.ts:57` 传 `geo`）→ `drawDialogTitle`（`fill` 原值透传，字体与投影由外壳统一）；菜单侧**无** `panelTitle` 当标题（`panelTitle` 只出现在内容区：签到已领取勾号 `'✓'`、展厅翻页钮 `'‹'/'›'`）。
+- **按钮**：弹窗级确认/取消对 → `drawDialogActionButton`（同参同序，零行为差）；⛔ 内容区钮（展厅翻页 `'‹'/'›'`、装扮馆卡片操作钮、`settings-content.ts::drawSettingsWoodButton` 另一函数族）**不迁**。
+- **共用函数需加 `titleKey` 形参（模块内私有，允许改签名）**：`skins-content.ts::drawWoodConfirmShell`（装扮确认按 `isBuy` 传 `'skinConfirmBuy'` / `'skinConfirmEquip'`，体力不足传 `'staminaEmpty'`）、`gallery-view.ts::title`（展厅 `'gallery'` / 纪念卡 `'memorialCard'`）；⛔ 不得改任何 **exported** 函数签名。
+
+**预期视觉漂移 D1–D4（⛔ 必须逐条登记进 `ui-architecture-beads.md §12`，不允许无登记差异）**：D1 展厅 + 纪念卡标题投影 `TEXT_SHADOW_DARK (2,−2,blur2)` ⇒ `plateTitleInk α0.8 (9,−7,blur3)`；D2 每日挑战标题同 D1；D3 8 处叉 `(w,h,arm)` ⇒ `44/44/11`；D4 9 处缺图腿由「纯色圆角 rect」⇒「纸面板（柔投影 + 1px 描边）」（仅位图未注册宿主出现，真机项记 `[R]`）。
+
+**登记不改项（K-243）**：① 菜单侧**进出场统一本批不做**（`pageFade` 仅不透明度 ⇒ `modalFrameLayout` + `ModalLifecycle` 需改 `META_PAGES` 全部 11 个页面函数签名 + `phase-route-binder.ts` / `meta-view.ts` / `ui-root.ts` 接线 + 命中时序判据 `ui-input-timing`，属架构级；且 `ui-architecture-beads.md §9` 明令「有意视觉统一不夹带另开 UX 裁定」；菜单侧 `pageFade` 100/200ms 与对局侧 `PANEL_IN_MS 200` / `PANEL_OUT_MS 150` 不同源需拍板）⇒ **另开单**；② 好友榜「有位图腿却内联 `drawModalScrim`」的 T-1029 / T-1097 判例偏离（根因 = 好友榜不是独立 modal 路由，`phase-route-binder._modals` 无 `rank`，是底页叠层）⇒ **只登记不改**（⛔ 不得删其蒙版）。
+
+**门禁**：金样本 `main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` **5 态官采重抓**（干净锚 + 官方 `tests/ui-golden-capture.ts`，⛔ 禁手改夹具），其余 6 态 sha 逐字节未漂移；11 态与 `TEN_UNITS` 数量不变；与包 C **必须串行**（同一夹具，⛔ 不得并发重抓）；⛔ 不改任何 `##` / `###` 标题行。
+
+**产出**：`production/specs/beads-dialog-menu-migrate/{spec,tasks,checklist}.md`；Base = 包 A 合入锚点。教训引用：K-046 / K-052 / K-053 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243。
+
+## WXG-T-1209
+
+**标题**：对话框外壳统一 · 包 C：对局侧 6 弹窗迁移（含放弃确认子框）
+
+**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base = 包 A `WXG-T-1207` 合入锚点；与包 B **无文件重叠**可并行，⚠ 金样本重抓须**串行**）
+
+**目标与范围（承接 WXG-T-1207 的唯一入口）**：对局侧 6 弹窗（暂停 / 失败·倒计时 / 放弃确认子框 / 过关 / 全通关 / 冲刺结算 / 购买确认）当前是 **4 套画法**；本包把**底板 / 关闭叉 / 标题 / 确认取消按钮**切到包 A 入口，**进出场保持现状**（对局侧已有 `modalFrameLayout` + `ModalLifecycle`；静态卡例外显式登记）。几何继续由 `systems/{pause,fail,clear,finish,sprint-settle,buy-confirm}-panel.ts` 单源提供，⛔ 不改任何 layout / `hit*` / 热区数值 / 进出场时长（`PANEL_IN_MS` / `PANEL_OUT_MS` / `PANEL_SCALE_FROM`）。
+- **预期零漂移点（执行端须自证命令流逐字节相同）**：暂停底板两腿 + 位图就绪时的暂停标题；倒计时九宫格底板（不换）+ 倒计时标题（E8，已核 `fill` / `font` / `shadow` / `offsetY` 与外壳缺图腿**逐字一致**）+ 倒计时叉（E9，`vm.dismissRect` = 视觉框 `visualR 22` ⇒ 44² / 臂 11 / 热区 `dismissHitRect` 56² 不动）；过关底板（不迁）+ 过关标题几何；全部位图按钮（暂停三钮 / 过关双钮）。
+- **不迁 / 保留项**：① **过关底板不迁**（`drawClearPanel` 现状是**恒 `builder.blit`**、⛔ 无 `menuBitmapReady` 判断，缺图由宿主 `_bail` 嚷，K-108 ⇒ 外壳位图腿会改缺图宿主行为，由「宿主报错」变「静默纸面板」）；② 全通关**无面板底板**（仅遮罩 + 顶部三条色带 + 内容区陈列条 `drawPaperPanel`，陈列条属内容区，⛔ 不迁）；③ 倒计时 / 失败弹窗九宫格底板（`PLAQUE_FX`）不换（属底板材质统一，归包 D）；④ 暂停三钮 / 倒计时 `drawTimeoutButton` / 过关位图双钮**非确认取消对 ⇒ 不动**；⑤ **静态卡例外**（过关 / 购买确认 `progress: 1` 恒定）保留并在 E10 显式登记（⛔ 不静默保留、不强行加动效）。
+- **多档文案必须 `titleKey` 与文案同源取自同一条件式**：过关取 `snap.mode` 三元（`clear` / `clearZen` / `clearDaily`）、全通关取 `snap.finishAllClear` 二元（`finishAll` / `finishChapter`）—— ⛔ 不得为图省事写死单一 key（否则纹理腿会发错图）。
+- ⚠ **`drawWoodActionButton` 内部自带按下位移（`pressOffset`）** ⇒ 现状在外层加 `pressDy(snap, button.id)` 的冲刺结算 / 全通关**必须删掉外层 `pressDy`**（⛔ 不得双重叠加）；放弃确认双钮现状**无按下态**且函数签名拿不到 `snap` ⇒ 白名单内允许 `view/timeout-view-model.ts` **仅限**新增「按下态」与 `reduceMotion` 字段并在 `updateTimeoutViewModel` 内赋值（若 `snap` 无对应按下信息 ⇒ **立即停下回报**）。
+
+**预期视觉漂移 E1–E14（⛔ 必须逐条登记进 `ui-architecture-beads.md §12`）**：E1 过关标题投影色 `withAlpha(shadowInk, 0.75)` ⇒ `withAlpha(plateTitleInk, 0.8)`（几何 `9 / −7 / blur 3` 不变）；**E2 / E3 冲刺结算与全通关标题 `UI_FONT.panelTitle` 40px ⇒ `detailTitle` 64px + 新增投影（须 harness `?hud=off` 对拍版式是否压内容，两档文案都要对拍）**；**E4 购买确认标题 `UI_FONT.label` 28px ⇒ 64px + 新增投影 —— 版式级风险闸（面板仅 560×300）⇒ 压住正文 / 按钮 / 溢出面板即立即停下回报，⛔ 不得静默缩字号、不得改面板尺寸、不得改 `§3` 常量**；E5 购买确认双钮 `drawButton` wood/paper ⇒ 木面族；E6 冲刺结算手绘 rect（`palette.panel` + `slotBorder` 1px 描边、无投影）⇒ 纸面板（既有注释「无投影/无描边」与代码不符，**以代码为准**）；E7 放弃确认标题新增投影；E8 / E9 预期零漂移（执行端仍须实测自证，有差异则补登记行）；E10 静态卡例外登记；E11 放弃确认底板 `drawPaperPanel(…, GEO.radius.plate, UI_CONTAINER.shadowAlphaPanel)` ⇒ 外壳缺图腿（若 `GEO.radius.plate ≠ 24` ⇒ 圆角漂移须登记）；E12 / E13 放弃确认与冲刺结算·全通关自绘双钮 ⇒ 木面族（**色族 / 圆角 / 按下态均变**）；E14 暂停标题仅缺图腿新增投影（现状按 `board` 条件分支，位图未就绪时无投影；位图就绪时零漂移，真机项记 `[R]`）。
+
+**登记不改项（K-243）**：购买确认「内联蒙版」判例偏离（`drawBuyConfirm` 不是路由 modal，由 `_pendingBuy` 状态驱动而非 Navigator 路由 ⇒ 无法由路由声明 `scrimAlpha` / `scrimRgb`，违反 T-1029 / T-1097）⇒ **只登记不改**；迁移后**保留** `drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha)` 以维持视觉（⛔ 不得删，删了会失去蒙版）。
+
+**门禁**：金样本 `play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` **6 态官采重抓**（干净锚 + 官方复取器 `WXG298_SOURCE_REV=<锚短号> node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts --dump`；比较基线取**批首提交的父提交**里的夹具态，⛔ 不拿锚点自带 blob 当在册态，K-246 / K-248）；菜单侧 5 态 sha 逐字节未漂移（若包 B 已先行重抓则以包 B 合入后的夹具为基线）；**购买确认不在金样本覆盖内** ⇒ 靠 `powerup-buy-confirm.test.ts` 定向守；11 态与 `TEN_UNITS` 数量不变。
+
+**产出**：`production/specs/beads-dialog-play-migrate/{spec,tasks,checklist}.md`；Base = 包 A 合入锚点。教训引用：K-046 / K-052 / K-053 / K-082 / K-108 / K-110 / K-144 / K-167 / K-186 / K-243 / K-246 / K-248。
+
+## WXG-T-1210
+
+**标题**：对话框外壳统一 · 包 D：标题纹理字体资产与接线（两阶段，依赖美术轨）
+
+**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base = 包 C `WXG-T-1209` 合入锚点；**两阶段**，阶段 2 有硬入口门）
+
+**阶段划分与硬入口门**：
+- **阶段 1（可独立完成，完成后停下回报）**：22 键 ↔ 21 图 ↔ 文案三方核对（只读，⛔ 不改任何契约）、锚点语义预检（**⛔ 必须在出图前完成**）、`spec §7` **八条待拍板项**逐条回报。
+- **阶段 2（入口门）**：`§7` 八条**已获用户逐条拍板** **且** 美术轨已交付 **21 张正本 + 21 张量化投放件**；⛔ 未满足时只做阶段 1 后停下回报。⛔ **不得自造资产**（不用系统字截图 / 程序化出图 / 文字渲染冒充纹理字体；⛔ 不自行用 sharp 量化生成投放件；⛔ 不为「先跑通」而填假 textureId 或假 `DIALOG_TITLE_BOX` 宽高）。
+
+**资产契约（21 张，`buyConfirm` 不出图）**：正本 `games/beads/design/art/final/assets/detail/dialog-title/ui_title_<key_snake>@2x.png`、投放件 `games/beads/cocos/assets/textures/detail/ui_title_<key_snake>.png`（**去 `@2x` 后缀**，扁平一层）；一律 **PNG**（⛔ 无 WebP，K-139）；像素 = `DIALOG_TITLE_BOX[key]`（**1x 设计尺度**，非像素）× 2 且**正本与投放件像素完全相同**（实测先例 `ui_dialog_bg_tall` 同为 1162×2088）；**投影已烘进 PNG**（`dx 9 / dyDown 7 / blur 3 / α 0.8`）⇒ 出图后改色 = 21 张全部重出；画布四周对称留白 ≥ `15` 设计 px（= `dx + 2×blur`）；投放件须为 **pal-256 调色板量化 PNG**（实测锚点：正本 825.0 KB ⇒ 投放件 122.6 KB，0.050–0.058 B/px，约为正本 1/6.7–1/11.8）⇒ **21 张合计 ≈ 90–160 KB**（上探 200 KB；beads 主包 **4096 KB 红线、无 WARN 缓冲**，K-051 须投放前后差分复算，⛔ 不得把 `STATUS: SKIP` 当 PASS）。
+
+**锚点语义（读码已核，⛔ 不是墨迹包围盒中心）**：缺图腿 `align:'center' + baseline:'middle'` 在两 renderer 的锚点 = **advance-width 中点 + em-box 中线**（`packages/framework/src/adapters/canvas2d/canvas2d-renderer.ts:256-285` 的 `ctx.textAlign` / `ctx.textBaseline`；`packages/framework/src/adapters/cocos/cocos-renderer.ts:799-817::_anchorForText` 的 `align==='center' ⇒ x += 0` / `baseline==='middle' ⇒ y 不偏移`）⇒ CJK 字形二者常差 **2–6 设计 px**；跨字体族（运行时系统字 vs 设计稿字体）存在**固有残余偏移**，不可能逐像素等价。⇒ 跳过预检 ⇒ 21 张可能出图后全部重出；执行端逐 key 实测 `(Δx, Δy)` 登记并报 `§7-⑧` 裁定阈值，⛔ 不得假定为 0 / 不得假定 ≤ 1px、⛔ 不得静默调整画布偏心蒙混；**标题压住正文 / 按钮 / 溢出面板无阈值豁免**（与包 C 的 E2 / E3 / E4 同口径，压住即停下回报）。
+
+**五处接线（逐条机械可验）**：① `src/config/tuning/dialog.ts` 填 21 条 textureId（形如 `'bitmap__dialog_title_<key_snake>'`，⛔ **不存资产路径**）+ 21 条实测 `DIALOG_TITLE_BOX` 宽高（1x），`buyConfirm` 恒 `''` + 恒 `{w:0,h:0}`；② 视图**零改动**（`git diff --stat games/beads/src/view/` 为空；发现契约缺口 ⇒ 停下回报，⛔ 不自行改 `dialog-shell.ts`）；③ `dev/harness/main.ts::MENU_FILE`（:218）追加 21 条带子目录与 `@2x` 后缀（已核 `tools/scripts/serve-harness.mjs:166-182::resolveTarget` 目录守卫**允许子目录**；`final/assets/{menu,powerup,beads}` 已有子目录先例）；④ `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts::BITMAP_ASSETS`（:165）追加 21 条**字面**条（⛔ 不得用 `Object.fromEntries` 计算展开 ⇒ `check-assets.mjs` 的 `refs` 取自 `path:` 字面、孤儿判据 `have` = `textures/` 下相对路径去扩展名，否则判**孤儿**）；⑤ **新增第 5 处** `beads-blit-carrier.ts::NO_TRIM_TEXTURE_IDS`（:160）追加 21 条（漏登记 ⇒ `Sprite.trim = true`（:692 `const trim = !NO_TRIM_TEXTURE_IDS.has(cmd.textureId)`）用 trimmed rect 铺满 contentSize ⇒ 真机标题被拉伸变形）。`buyConfirm` **五处零登记**（动态 `{n}` 文案 `COPY_TOKENS.powerup_buy_confirm_title = '用 {n} 豆子再用一次？'`，`§7-③`）。
+
+**⚠ 变异 M2 假绿陷阱（本轮自检发现）**：仓内**现无任何** `NO_TRIM_TEXTURE_IDS` 守卫测试（2026-12-08 grep 仅命中 carrier 自身 :160 / :692 与本包 spec）⇒ **必须新增 `games/beads/tests/dialog-title-texture.test.ts`**（22 键一致 / 21 条非空 / `buyConfirm` 五处零登记 / `MENU_FILE`·`BITMAP_ASSETS`·`NO_TRIM` 各 21 条齐全 / 21 张投放件存在；断言须读**真实源文件 / carrier 文本**，⛔ 无自证式硬编码断言），否则「M2 删 `NO_TRIM` 登记 ⇒ 判据转红」形同虚设；⛔ 不得以「M2 无用例可红」为由跳过、⛔ 不得改用人工目视代替机械断言（K-144）。
+
+**其余契约缺口（本轮自检修正）**：① `.meta` trim 判据须遍历 `subMetas` 取**含 `rawWidth`** 的那一枚（实测 `ui_dialog_bg_tall.png.meta` 的 `subMetas.f9941` 为 sprite-frame 子资源，含 `width 1160 / rawWidth 1162 / trimType 'auto'`；另一枚 texture 子资源 `6c48a` **无尺寸字段** ⇒ ⛔ 不得取错）；若某件**无透明边**（`width/height` 与 `rawWidth/rawHeight` 全等）⇒ **停下回报**（与「四周对称留白」对齐契约矛盾，⛔ 不得改 spec 迁就资产）；② 量化交付归属：仓内 `tools/scripts/palette-quantize.mjs` 是**拼豆选色**管线（照片 → Median Cut → 品牌色板 ΔE76 → 门 B/C，**不产出量化 PNG**）⇒ **仓内无现成位图量化脚本**，投放件**由美术轨与正本一并交付**；只交付正本 ⇒ 停下回报（⛔ 执行端不得自行量化）。
+
+**`§7` 八条待拍板项（阻断阶段 2，⛔ 执行端不得代裁定、不得「先按默认做、事后补拍板」）**：① 标题填充色统一（现状 6 族）；② `finishAll` / `finishChapter` 的 emoji 🎊；③ `buyConfirm` 动态 `{n}` 文案（是否改静态，改则可补第 22 张图）；④ 包体降级选项；⑤ 是否合并「纸面板换木牌底板」同批；⑥ 九宫格 / 恒 blit 底板材质统一；⑦ 包 C 版式风险联动（E2 / E3 / E4）；⑧ **锚点偏移可接受阈值**。
+
+**门禁**：新增守卫用例全绿 + 变异自证 **M1–M4 各自至少 1 条判据转红**（M1 删 `BITMAP_ASSETS` ⇒ `check:assets` 报孤儿；M2 删 `NO_TRIM` ⇒ 守卫用例转红；M3 宽高写反 ⇒ 金样本 / 定向用例转红；M4 `buyConfirm` 填非空串 ⇒ 定向用例转红），还原后全绿；`check:assets` 三硬判据全绿（零孤儿 / 零断链 / 零死登记；报告项须逐条看过并记录，透明边**不判 FAIL**，K-118）；`cocos:import-metas:check`（21 件 `.meta` 全部由编辑器签发，⛔ L1 不手写 / 不猜 uuid）；`check:size` 差分（K-051）；**金样本 11 态全量官采重抓**（与包 B / C 的部分态不同——标题由文字变位图 = 全量漂移，但**每态差异须已在 §12 登记**；与包 B / C 串行）；`framework:sync` 后复核 `host/beads-blit-carrier.ts` 的 21 + 21 条未被覆盖（该件是宿主手写件，不受镜像约束）；真机 `[R]`：① `NO_TRIM` 生效 ② 真机系统字环境下的锚点偏移（harness 测的是 Chrome canvas2d，真机走 Cocos `_anchorForText`）③ 投放件量化后的色带 / 投影渐变观感。
+
+**产出**：`production/specs/beads-dialog-title-texture/{spec,tasks,checklist}.md`；Base = 包 C 合入锚点。教训引用：K-046 / K-051 / K-108 / K-118 / K-139 / K-144 / K-156 / K-243 / K-246 / K-248。
+
+**沉淀候选（本轮 3 条，⛔ 未入账，待后续批次 `kb:sync`）**：① `[工具链拼豆]` `tools/scripts/palette-quantize.mjs` 是照片→拼豆选色管线，**不产出量化 PNG** ⇒ 仓内无现成位图量化脚本，投放件由美术轨与正本一并交付；包体口径只算 `cocos/assets/{textures,themes}/**`；② `[流程对账]` 交接包 spec 的变异自证清单，落盘前必须 grep 确认所引守卫在仓内真实存在且被消费（本轮 `NO_TRIM_TEXTURE_IDS` 仅 carrier 自身命中、零测试消费 ⇒ 该臂结构性假绿）；③ `[引擎Cocos]` 文字锚点 = advance-width 中点 + em-box 中线，⛔ 不是墨迹包围盒中心（跨字体族不可能逐像素等价 ⇒ 登记残余风险 + `[R]`）。
+**受阻原因（登记为独立批次欠账）**：`knowledge/CHANGELOG.md` 由 append-only `ledger.json` 渲染且 `renderChangelog` **无时间窗**，HEAD 版实测 23824 tok / 门 24000 ⇒ **结构性余量仅约 82 tok**，任何 `kb:sync` 事件都会顶破 `ctx:check` B 门而被 pre-commit 拦下；`context-index.mjs:542` 明令 generated 类「须装生成器时间窗，**非登记豁免**」⇒ 正解是给 `renderChangelog` 装时间窗（生成器改造 + 自测），属独立批次，⛔ 不夹带在本规划提交里做门限裁定。
