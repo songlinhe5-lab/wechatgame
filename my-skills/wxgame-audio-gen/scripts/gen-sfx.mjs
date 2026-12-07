@@ -55,6 +55,9 @@ const RAW_DIR = resolve(arg('--raw-dir', 'games/beads/audio/sfx-raw'));
  *  dspplus 不改任何配方本体，只在渲染输出后追加 `applyDspPlus` 后处理；配 `--no-assets` 只产试听 MP3。 */
 const SCHEME = arg('--scheme', 'base');
 
+/** [WXG-T-1197] raw 轨柔低通开关：E1 云端素材高频类 >4kHz 超刺耳门（spec §3.2），接入现役时开启（≤3800Hz，与 finalizeBuf 同 Q）。 */
+const RAW_LOWPASS = flag('--raw-lowpass');
+
 /** 预算守卫（与 `tuning/audio.ts` 的 `AUDIO_SFX_BASE64_BUDGET_KB` 同值；超预算自动降 64）。 */
 const B64_BUDGET_KB = 120;
 
@@ -728,7 +731,7 @@ async function decodeOggMono(src, sr) {
 }
 
 /** 实录覆写轨（导出供测试注入 rawDir/tmpDir）。ogg 路径为 async（wasm 解码），wav 路径同步兼容。 */
-export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUDITION_DIR) {
+export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUDITION_DIR, lowpass = false) {
     const ffmpegPath = findCli('ffmpeg', ['-version']);
     // [WXG-T-1195] 实录素材格式宽容：`<id>.wav` 优先；缺则按序探 m4a/mp3/aac/ogg——ffmpeg 在位时
     // 任意格式直读（ogg 仅 ffmpeg 能解，Kenney CC0 包即 ogg）；ffmpeg 缺位时 m4a/mp3/aac 经
@@ -779,6 +782,7 @@ export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir
         for (let i = 0; i < fade; i++) x[x.length - 1 - i] *= i / fade;
         return x;
     })();
+    if (lowpass) runBiquad(proc, 'lowpass', 3800, null, 0.7, sr);
     const samples = new Int16Array(proc.length);
     for (let i = 0; i < proc.length; i++) samples[i] = Math.max(-32768, Math.min(32767, Math.round(proc[i] * 32767)));
     return { samples, ms: +((samples.length / sr) * 1000).toFixed(1) };
@@ -873,7 +877,7 @@ async function runOnce(kbps) {
     let instClips = 0;
     const instNotes = Object.fromEntries(Object.entries(instSamples).map(([k, v]) => [k, v.length]));
     for (const c of SFX_TABLE) {
-        const raw = await rawTrackToPcm(c.id, c.capMs);
+        const raw = await rawTrackToPcm(c.id, c.capMs, RAW_DIR, SR, AUDITION_DIR, RAW_LOWPASS);
         const foleyLayer = !raw && FOLEY_LAYERS[c.id] && foleyTex[FOLEY_LAYERS[c.id].tex]
             ? { tex: foleyTex[FOLEY_LAYERS[c.id].tex], onsets: FOLEY_LAYERS[c.id].onsets, gain: FOLEY_LAYERS[c.id].gain }
             : null;

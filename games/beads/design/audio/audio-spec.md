@@ -149,6 +149,7 @@
 （三轮真机反馈「太小 → 难听 → midi 味」的根因；谱面迭代 r11→r13 已证明无效，见 `bgm-main-composition.md §12`）。
 
 **（v1.52 已再次改判）** 原写「SFX 明确保留合成、本改判范围 = 仅 BGM」—— 用户 2026-09-23 确认推翻：**SFX 亦改为素材文件**，由本地 `jsfxr` 按 §4.3 的语义（嗒/啵/咚/沙/叮/唰）与 `ux-spec §5` 时长上限生成，导出 base64 资产表 `games/beads/assets/audio/audioAssets.js`（实测 19 条 = **60.5 KB**，进主包 JS；历史旧值，jsfxr 旧管线）。保留的取舍：clip 数不变（仍 20；历史旧值，现已于 systems-index v2.11 升至 22）⇒ 不触发六方原子批。<br>**（WXG-T-1165 三代管线）** jsfxr 8-bit 感被用户否决 ⇒ `gen-sfx.mjs` 换代为**确定性物理建模离线 DSP**（Modal Synthesis 非谐波分音 + RBJ 二阶 Biquad LP/BP/HP + 微早反射 + 包络塑形；FNV-1a+Mulberry32 种子 PRNG，⛔ `Math.random()`），并开**实录 WAV 覆写槽** `games/beads/audio/sfx-raw/<id>.wav`（存在即优先：ffmpeg `silenceremove=-45dB + loudnorm=-16:tp=-1.5` 裁剪归一、无 ffmpeg 时纯 JS 同语义回退，截断 ≤ 上限 + 末 12ms 淡出）；编码 `lame -m m -q 2` 96 kbps mono 44.1 kHz（缺 lame 自动回退 lamejs）。**实测 21 条 = base64 112.7 KB ≤ 120 KB 预算、估算解码 PCM 990.2 KB ≤ 1.2 MB、逐条 ≤ §5 上限**；clip 闭合集 20→22（+`sfx_iron_steam` 750ms +`sfx_color_complete` 400ms，六方原子批同批落）。资产路径 `src/config/audioAssets.ts` 三导出（`AUDIO_ASSETS`/`AUDIO_ASSET_SIZES`/`AUDIO_ASSET_DURATIONS_MS`）。<br>**接线已落地（方案 A）**：`AudioVoice.asset` + `SynthAudioBackend._decodeAssets()` 在 unlock 期解码，素材命中即优先于合成、**解码失败或 runtime 无 `decodeAudioData` 自动回退 notes（不静音）**；资产路径 `src/config/audioAssets.ts`（`.js` 不被 tsconfig/镜像收，故必须 .ts）。web/harness 侧路径可用；**weapp 真机解码能力仍是 `[R]` 待验**。
+<br>**（[WXG-T-1197] 四代管线 · v1.3）** 用户 2026-12-07 试听升级实验室 6 档后拍板 **E1 云端生成** ⇒ 22 条 SFX 资产来源换为 **ElevenLabs Sound Effects 云端生成**（MCP `text_to_sound_effects`，mp3 44.1kHz/128k，免费额度；提示词正本 = `gen-sfx-cloud.mjs PROMPTS`，音效语义/时长与 §4.3 表对齐）。素材入库 `games/beads/audio/sfx-raw/*.mp3`（raw 覆写槽「存在即优先」机制原样复用），`gen-sfx.mjs` 新增 `--raw-lowpass`（raw 轨 ≤3800Hz 柔低通——云端高频类 >4kHz 曾 20–66% 超刺耳门的接入前提）。重烧实测 base64 **89.5 KB ≤ 120 KB**、解码 PCM ≤ 1.2 MB、机验 17/17 绿。DSP 配方与 Iowa 马林巴采样乐器保留为 `--scheme=dspplus` 对照档（客观数据 `production/specs/beads-audio-upgrade-lab/spec.md` §3.2）。`denied` 首次云端生成近静音（peak 0.0003）⇒ 提示词换「clearly audible」口径重生成——**生成提示词禁纯 quiet 描述**。
 
 **BGM 现状（2026-09-23 夜，两笔实测后补记）**：用户提供 `Patterns_on_the_Porch.mp3`
 = **4226.75 KB / 180.09 s / stereo 192 kbps**（单文件即超主包 4096 KB 红线；160–180 s 是自然尾奏
@@ -225,6 +226,8 @@ mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps 
 > **WXG-T-103（冲突 C3）口径同步**：时长列采用与 `audio-events.md` §1 一致的**三形式**——`N` = 期望值（`[B]` 等值比对含容差）、`≤N` = 上限/窗口（只断言 ≤）、`[TODO]` = 规格未定（记 ⛔ 不判 FAIL），逐条分流见该篇 §1.1。**本纪律不因分流松动**：被写的只是 §5 已有的时长/窗口/红线值，配方数值（Hz/包络/增益/滤波/采样率）仍全量 `[TODO]`；`src/config/audio-voices.ts` 的 `durationMs` 是**工程占位**，**不得回引为规格**，规格也不得据它「转正」——**两者不得互引**。
 >
 > **`[v1.2 · WXG-T-1194]` 配方换代定档**：22 条 SFX 已由离线确定性 DSP（`my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`）整体换代并重生成 `audioAssets.ts`——**软起音 ≥ 2.5ms**、**全员柔低通 ≤ 3800 Hz**（核心 ≤3200）、去除 GLOCK 高次金属分音与 0.3ms 硬瞬态、有调性音统一 **G 大调**（见 §3.2 v1.2 注）、提醒音主能量锚定 **250–2000 Hz**（K-250）。声学硬门槛（核心/仪式音 >4kHz ≤5%、>2.5kHz ≤18%；提醒音 250–2000Hz ≥65%）由 `audio-asmr-assets.test.ts` 机验 + `tools/scripts/audio-audition-report.mjs` 体检。DSP 配方**数值正本 = `gen-sfx.mjs`**（工程实现面），本表保留结构骨架与历史 `[TODO]` 纪律判例不变；增益面（voice.gain）正本 = `audio-voices.ts`（派生自 §2.2 三总线）。
+>
+> **`[v1.3 · WXG-T-1197]` 音源换代**：现役资产 = ElevenLabs 云端真采样（语义仍按本表骨架：嗒/啵/咚/沙/叮/唰 + §5 时长上限）；DSP 配方数值正本转**对照档**（`--scheme=dspplus`），本表结构骨架不变。
 
 | clip | 波形候选 | 包络结构 | 滤波 | 时长上限（§5） | 数值 |
 |---|---|---|---|---|---|

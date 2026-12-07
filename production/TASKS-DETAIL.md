@@ -15558,6 +15558,25 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1197
+
+**名称**：SFX 音源切换 ElevenLabs 云端真采样（升级实验室拍板 E1 执行批）
+
+**状态**：✅ 完成（2026-12-07，CodeBuddy 施工会话）
+
+**背景**：WXG-T-1195 升级实验室（6 档试听：V0/DSP+/U1/U2-a/U3/E1）用户拍板 **E1 云端生成体验最佳** ⇒ 按 lab spec §8 领本执行批接入游戏侧。
+
+**落地**：
+1. `gen-sfx.mjs` 新增 `--raw-lowpass`：raw 轨（实录/云端素材）过 ≤3800Hz 柔低通（与 `finalizeBuf` 同 Q）——E1 高频类（star/iron_steam/dissolve/panel_out/place/revive_ok）>4kHz 曾 20–66%，超 S8 刺耳门（≤8%）的接入前提；
+2. ElevenLabs MCP `text_to_sound_effects` 生成 22/22 条（mp3 44.1kHz/128k，免费额度；提示词正本 = `gen-sfx-cloud.mjs PROMPTS`）；`denied` 首次生成近静音（peak 0.0003）⇒ 换「clearly audible」口径重生成；
+3. 素材入库 `games/beads/audio/sfx-raw/*.mp3`（22 条，替代 Kenney 8 条 ogg；`tex_*` 拟音纹理与 LICENSE 保留）；
+4. `audioAssets.ts` 重烧（不带 `--no-assets`）：**89.5 KB ≤ 120 KB**、PCM ≤ 1.2 MB（`urgent_beat` 云端 2s 版曾超预算 2% ⇒ 改 0.6s 重生成收敛）、`audio-asmr-assets.test.ts` **17/17 绿**；
+5. 文档：systems-index v2.18（§3.12「音频选型」+`AUDIO_CLIP_TOTAL` 行）+ changelog v2.18 + audio-spec v1.3（§4.1 四代管线 / §4.3 音源换代注）+ lab spec/checklist 拍板落档。
+
+**零改动**：`contracts/audio.ts` L0、`AUDIO_CLIP_TOTAL`（23）、`audio-events.md §1` 表、capMs 全族、`beads-game.ts`（U2-a/U3 未选用）。DSP 配方与 Iowa 马林巴采样乐器保留为 `--scheme=dspplus` 对照档（`temp/sfx-clips-dspplus/`，试听页可切）。
+
+**验证**：`audio-asmr-assets.test.ts` 17/17；`check:links` OK；`compare-schemes.mjs` 客观数据（lab spec §3.2）。真机听检人工门留 checklist（K-251）。
+
 ## WXG-T-1196
 
 **名称**：音频生成链路切 ElevenLabs + Stable Audio（BGM / SFX）

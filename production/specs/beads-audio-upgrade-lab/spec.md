@@ -127,4 +127,6 @@ volume 轮转表 [0.96, 1.0, 1.04, 0.98, 1.02]     // ±4% ≈ ±0.35 dB
 
 ## 8. 拍板后接入路径（另立执行批）
 
+> **拍板记录（2026-12-07）**：用户试听 6 档（V0/DSP+/U1/U2-a/U3/**E1 云端生成**）后拍板 **E1 云端生成**为体验最佳 ⇒ 接入执行批 **WXG-T-1197** 当日落地：22 条云端素材入库 + `gen-sfx.mjs --raw-lowpass` + `audioAssets.ts` 烧入 89.5 KB（机验 17/17）+ systems-index v2.18 冻结登记。U2-a/U3 行为档未选用；DSP+/Iowa 采样乐器保留为对照档。
+
 用户听完在 5 方案中拍板（可组合：音色档 × U2-a/U3）→ 领新执行批：改 `audioAssets.ts` 生成档（音色层）+ `beads-game.ts` 微扰表（U2-a）+ `tuning/audio.ts`/`audio-events.md` 判据（U3）+ `systems-index §3.12` 冻结登记 + `audio-asmr` 机验扩展。
