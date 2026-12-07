@@ -121484,17 +121484,17 @@
     },
     {
       "path": "production/specs/beads-audio-upgrade-lab/spec.md",
-      "tokens": 2282,
-      "lines": 87,
-      "sha256": "15944627121084a6d6324133cbdfe1db3e06835ea582368d14e057a1af7e7ade",
+      "tokens": 2473,
+      "lines": 91,
+      "sha256": "621de08fac944248a4b4b5ed1bdc758a766ed7eb21eca6cf3d1e9002ac36a88d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Beads 音频升级实验室：5 方案可切换对比（WXG-T-1195）",
           "level": 1,
           "startLine": 1,
-          "endLine": 88,
-          "tokens": 2260,
+          "endLine": 92,
+          "tokens": 2451,
           "summary": "Feature: beads-audio-upgrade-lab",
           "keywords": [
             "Beads",
@@ -121582,12 +121582,11 @@
           "anchor": "§6 U1 素材录入规格（用户可执行）",
           "level": 2,
           "startLine": 62,
-          "endLine": 76,
-          "tokens": 365,
-          "summary": "sfx_place.wav 真木珠/亚克力珠轻落木盘或厚纸垫 80–110ms 手机 10cm 距离录 5 次取最自然 ",
+          "endLine": 80,
+          "tokens": 556,
+          "summary": "⛔ 用户无真拼豆道具 ⇒ 用家用替代品拟音（行业惯例：要材质手感不要语义还原）或直接走 CC0 采样库：",
           "keywords": [
-            "sfx_place",
-            "wav",
+            "CC0",
             "素材录入规格",
             "用户可执行"
           ]
@@ -121595,8 +121594,8 @@
         {
           "anchor": "§7 验收（WHEN / THEN）",
           "level": 2,
-          "startLine": 77,
-          "endLine": 84,
+          "startLine": 81,
+          "endLine": 88,
           "tokens": 200,
           "summary": "WHEN 试听页打开并切换 5 档方案 THEN 每档可独立播放 22 条单点 + 6 组情景连播，切换即时生效，U1 ",
           "keywords": [
@@ -121608,8 +121607,8 @@
         {
           "anchor": "§8 拍板后接入路径（另立执行批）",
           "level": 2,
-          "startLine": 85,
-          "endLine": 88,
+          "startLine": 89,
+          "endLine": 92,
           "tokens": 87,
           "summary": "用户听完在 5 方案中拍板（可组合：音色档 × U2-a/U3）→ 领新执行批：改 audioAssets.ts 生成档",
           "keywords": [

@@ -61,13 +61,17 @@ volume 轮转表 [0.96, 1.0, 1.04, 0.98, 1.02]     // ±4% ≈ ±0.35 dB
 
 ## 6. U1 素材录入规格（用户可执行）
 
-| 文件（放 `games/beads/audio/sfx-raw/`） | 内容 | 目标时长 | 要点 |
+**⛔ 用户无真拼豆道具 ⇒ 用家用替代品拟音（行业惯例：要材质手感不要语义还原）或直接走 CC0 采样库**：
+
+| 文件（放 `games/beads/audio/sfx-raw/`） | 家用替代方案（无道具时） | 目标时长 | 要点 |
 |---|---|---|---|
-| `sfx_place.wav` | 真木珠/亚克力珠轻落木盘或厚纸垫 | 80–110ms | 手机 10cm 距离录 5 次取最自然 1 次 |
-| `sfx_select.wav` | 指尖轻拨木珠 / 轻按硅胶膜 | 60–90ms | 忌指甲声，要「肉垫感」 |
-| `sfx_reject.wav` | 手指轻敲实木盒闷声双敲 | 160–185ms | 300–800Hz 清晰（K-250） |
-| `sfx_ui_tap.wav` | 轻翻厚卡纸 / 木扣轻触 | 30–36ms | 极短极轻 |
-| `sfx_iron_steam.wav` | 真熨斗/布料蒸汽嘶声 | ≤750ms | 柔包络，忌喷气爆点 |
+| `sfx_place`（.wav/.m4a/.mp3 均可） | 象棋子/骰子/麻将牌 轻放**木桌面或木碗** | 80–110ms | 5cm 高轻放，要「嗒 + 木腔余响」 |
+| `sfx_select` | 指腹轻点陶瓷杯沿 / 轻拨梳子齿 | 60–90ms | 忌指甲声，要「肉垫感」 |
+| `sfx_reject` | 指关节敲**实木门/厚木桌**两次（隔 60ms） | 160–185ms | 闷而清晰，300–800Hz（K-250） |
+| `sfx_ui_tap` | 笔帽轻按桌面 / 薄卡纸一角轻翻 | 30–36ms | 极短极轻 |
+| `sfx_iron_steam` | 烧水壶蒸汽远距收 / 打气筒气孔 / 喷雾瓶远喷 | ≤750ms | 柔包络，忌喷气爆点 |
+
+**CC0 采样库替代（不录也行）**：Kenney「Impact Sounds」（kenney.nl/assets/impact-sounds，CC0 零署名）选 woodHit/drop 类；freesound.org 搜 "wood bead drop" 筛 CC0；Sonniss GDC 包（sonniss.com/gameaudiogdc）。许可文件随档录入 `sfx-raw/LICENSE.md`。录制：安静房间、手机离声源 10–15cm、每条 5 次取 1。
 
 管线自动处理：−45dB 去前导静音 → loudnorm −16 LUFS → `capMs` 硬钳 → 12ms 淡出 → 编码入库。**格式宽容（WXG-T-1195）**：`<id>.wav` 优先，缺则自动探 `<id>.m4a` / `<id>.mp3` / `<id>.aac` 并经 macOS 自带 `afconvert` 转 WAV mono@44.1kHz——手机语音备忘录直接导出 m4a 拖入即可，无需额外安装工具。也可用 CC0 采样库（Kenney Impact Sounds / Sonniss GDC 包，注意许可文件随档录入 `sfx-raw/LICENSE.md`）。录入后跑：
 `node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --clips-dir temp/sfx-clips-u1 --no-assets` → 试听页 U1 档自动点亮。
