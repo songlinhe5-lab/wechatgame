@@ -148,6 +148,10 @@
 - **证据**：[app.ts:299-314](file:///Users/stephenhe/Development/workspace/wechatgame/packages/framework/src/compose/app.ts#L299-L314) dirtyGate 只省 **draw 重放**；`buildRenderModel` + hash 每帧仍全量跑（菜单静止时 ≈146/150 帧是全构建+跳绘）。
 - **方案**：`Game` 增可选 `wantsFrame()` 门（菜单无动画/无输入/无计时变化时跳过整帧构建）。**先在 harness 量化 idle 帧的 build+hash 成本**，值回票再动工；否则挂起。
 - **规模**：M，收益不确定。
+- **量化结论（2026-12-07 · WXG-T-1192）**：⏸️ **挂起（不值立项）**。工具 = `tools/scripts/beads-idle-frame-bench.mjs`（Node + hrtime，菜单态 BeadsShell 真实时钟推进，warmup 60 / 900 帧）：
+  - 菜单模型 1567 命令；`buildRenderModel` mean **0.667ms**（p50 0.49 / p95 0.69）、`signature` mean **0.328ms**（p50 0.31）；update 腿 ≈0（0.005ms）。
+  - **signature 变化 0/900**——菜单静止时脏帧门已 100% 跳绘（比原估 146/150 更好）；`wantsFrame()` 可省的仅是 build+hash ≈ **1.0ms/帧**（≈6% 帧预算，桌面 Node 口径）。
+  - 裁定依据：收益只在菜单静止态兑现（对局态 sig 每帧变化，门无效），且菜单已无绘制成本；M 级改动换 ~1ms 省电收益不值。随 **TODO-15 真机帧率实测**复评（真机 JS 慢 2–4×，若菜单掉帧再启用本方案）。
 
 ---
 

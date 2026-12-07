@@ -15505,3 +15505,21 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **产出**：`production/specs/beads-mt-05-positive-iaa/{spec,tasks,checklist}.md`；Base Commit `05345a3f`，施工 `91ad70bc`..`7607157f` + 返工 `3a579ba7`。教训引用：K-045 / K-046 / K-051 / K-053 / K-089 / K-167 / K-174 / K-175 / K-243 / K-245。
 
+
+## WXG-T-1192
+
+**名称**：TODO-16 菜单静止帧 build+hash 量化（arch-review P3）
+
+**状态**：✅ **完成（2026-12-07，裁定：挂起不立项）**
+
+**做法**：新增 `tools/scripts/beads-idle-frame-bench.mjs`（沿 `beads-ux03-bench.mjs` 先例：Node + `--experimental-transform-types` + ts-js-resolve；夹具 = 菜单态 `BeadsShell` gallery 同款 rig，时钟 = `platform.now()` 真实推进；hrtime 分段采样 `update` / `buildRenderModel` / `signature`，warmup 60 + 900 帧）。
+
+**结论**：菜单模型 1567 命令；build mean 0.667ms（p50 0.49）、hash mean 0.328ms、update ≈0；**signature 变化 0/900**——菜单静止时脏帧门已 100% 跳绘，`wantsFrame()` 仅再省 build+hash ≈1.0ms/帧（≈6% 帧预算，桌面口径）。收益只在菜单静止态兑现且对局态无效，M 级改动不值票 → **挂起**，随 TODO-15 真机帧率实测复评。回填 `production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md` §TODO-16。
+
+## WXG-T-1193
+
+**名称**：TODO-11 菜单投影从 shell 下沉 MenuProjection（arch-review P2）
+
+**状态**：🔄 **进行中（2026-12-07）**
+
+**范围**：`games/beads/src/game/beads-shell.ts` 菜单腿残留的 `_metaViewData`（每帧覆写 50+ 字段）、墙表缓存（`_wallSlotsFor`）、门票闸门（`_refreshArcGate`）与走马灯投影下沉 `game/beads-game/menu-projection.ts` 的 `MenuProjection` 服务对象；shell 只留路由与扣心闸门。行为零变化（`meta-menu-wall` / `arc-*` / `beads-shell` / `ui-golden` 测试护体，L5 只读 + 热路径零分配）。
