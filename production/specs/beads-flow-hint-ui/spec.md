@@ -4,7 +4,7 @@
 - **Task ID**: `WXG-T-1206`
 - **Target**: `beads`
 - **Orchestration Mode**: `跨域编排子包（包 2/2：托盘微标 + 挡路豆双向透视 + 目标收拢脉冲 + 免费寻珠钮；强前置依赖包 1 WXG-T-1205 合入）`
-- **Base Commit**: `待 WXG-T-1205 盲审 PASS 合入后由执行端锁定最新 HEAD（规划基线锚点 b6fd05f5267dbe06946c0793d255fcf0316714fe）`
+- **Base Commit**: `4789963f`（`WXG-T-1205` 二轮盲审 PASS 合入锚点；执行端开工可同步拉取收口提交后开工）
 - **Authoritative Sources**:
   - 用户 2026-12-07 拍板（Q1–Q4 全选推荐项）：免费短冷却「寻珠指路」图标钮 + 托盘可落位静态微标 + 挡路豆双向透视 + 目标瞬时收拢脉冲（禁 Focus Dim、禁文字气泡、禁代打）
   - 前序依赖包：`production/specs/beads-flow-hint-core/spec.md`（`WXG-T-1205` 提供 `pickActiveLocateTarget`、`pickBestNextHint`、`focusCell`、`locatePulse*`）

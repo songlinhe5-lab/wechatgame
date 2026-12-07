@@ -15733,7 +15733,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：拼豆心流提示核心（续选连招 + 停顿/残局兜底 + 托盘再点定位）
 
-**状态**：🔄 **规划就绪/待执行端施工（2026-12-07）**
+**状态**：✅ **完成（2026-12-08，二轮独立盲审 PASS 零缺陷）**
 
 **背景与拍板（用户 2026-12-07 调研与 Q1–Q4 全选推荐项，包 1/2）**：
 - 现状盘点：游戏虽已有 5 条引导/辅助线，但因 `idle-hint` 在选中态直接早退（等待 10s/20s）、`smart-select` 在托盘无可落色时对盘面可直填组直接 `return null`、且托盘已选中槽再点无定位聚焦，日常体感仅剩「选中画空槽环 + 无选中选底槽」。
@@ -15744,7 +15744,11 @@ tick 18.1  引 3.5  空 16.4 ms
   4. `board-camera-controller.ts`：抽出 `focusCell(row, col)`（`centerOffscreenTarget` 委托），扩展屏外箭头支持「选中色 0 空格时指向屏外最近挡路豆」；
   5. `feedback-fx.ts` / `state.ts` / `snapshot-shards.ts`：新增 `locatePulseRow / Col / ColorIdx / Progress`（归 `FX_SHARD_FIELDS`，`LOCATE_PULSE_MS = 700` 到点自清）；同步 `input-control.md` §2.1 路由 4a 与新增 `flow-hint-core.test.ts`。
 
-**产出**：`production/specs/beads-flow-hint-core/{spec,tasks,checklist}.md`；Base Commit `b6fd05f5267dbe06946c0793d255fcf0316714fe`。教训引用：K-045 / K-046 / K-052 / K-053 / K-055 / K-243 / K-244 / K-245。
+**执行与盲审实测**：
+- 施工提交 `7c146083`，一轮盲审检出 2 条 P1（`T-Fix-01` `pickBestNextPass` 档②/档③单循环优先级倒挂与无解未清 `out`；`T-Fix-02` 部分落子/取回同色残余锚未复位 `_selectedIdleMs/_selectedIdleFired` 及 `_setupLevel` 漏清）与 1 条 P2（挡路豆注释/文案写反）；
+- 返工提交 `4789963f` 逐条修复并补齐 2 条回归用例，二轮独立盲审零缺陷 **PASS**：定向 8 文件 **150/150**（`flow-hint-core` 17/17、`smart-cadence` 25/25、`idle-hint` 26/26、`snapshot-shards` 9/9、`selection-anchor` 30/30、`camera-feel` 22/22、`camera-glide-panorama-fixes` 8/8、`ui-golden` 13/13 零漂移）、`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`kb:sync --task=WXG-T-1205` 新增 0 / 修改 0 / 激活 0 / 归档 0。
+
+**产出**：`production/specs/beads-flow-hint-core/{spec,tasks,checklist}.md`；`games/beads/src/{config/tuning/motion,systems/{smart-select,idle-hint},game/{state,snapshot-shards,beads-game},game/beads-game/{feedback-fx,board-camera-controller,board-tap-router}}.ts`（+ 9 份 `framework:sync` 镜像）；`games/beads/design/gdd/input-control.md`；`games/beads/tests/{flow-hint-core,idle-hint}.test.ts`；Base `b6fd05f5` → 施工 `7c146083` + 返工 `4789963f`。教训引用：K-045 / K-046 / K-052 / K-053 / K-055 / K-243 / K-244 / K-245。
 
 ## WXG-T-1206
 
