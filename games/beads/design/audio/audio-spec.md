@@ -1,6 +1,6 @@
 # 音频规格（Audio Spec）· beads
 
-- 项目：`games/beads`（拼豆填色消除）· 版本 v1.4 · 任务号 WXG-T-1198（**v1.4 = 2026-12-07 素材截伤修复：E1 全长 + 22.05kHz 降采样 + S9 截伤门（方案 A）**，见 §4.1 `[v1.4 · WXG-T-1198]` 注；v1.3 = WXG-T-1197 E1 云端音源换代；v1.2 = 2026-12-07 三总线定档 + BD-51 Ducking 落地 + G 大调/去刺耳配方换代，见 §2.1/§2.2/§2.5/§3.2/§4.3 的 `[v1.2 · WXG-T-1194]` 注；v1.1 = WXG-T-083 GAP-05：音频实质为零）；与 `audio-events.md §1.1` 时长列三形式同口径（冲突 C3）/ 判据计数因 A05-09 拆 09+09b 而变（冲突 C1）：WXG-T-103（2026-09-15）
+- 项目：`games/beads`（拼豆填色消除）· 版本 v1.5 · 任务号 WXG-T-1201（**v1.5 = 2026-12-07 BGM 三首难度映射接入：§2.1 Music 成员换代 + §3.1/§3.1b「三首随机 40s rng 轮播」改判「难度映射 60s」（K-053 划线保留）+ §4.3 现役换代注**，见各节 `[v1.5 · WXG-T-1201]` 注；v1.4 = WXG-T-1198 素材截伤修复（v1.4 = 2026-12-07 素材截伤修复：E1 全长 + 22.05kHz 降采样 + S9 截伤门（方案 A）），见 §4.1 `[v1.4 · WXG-T-1198]` 注；v1.3 = WXG-T-**v1.4 = 2026-12-07 素材截伤修复：E1 全长 + 22.05kHz 降采样 + S9 截伤门（方案 A）**，见 §4.1 `[v1.4 · WXG-T-1198]` 注；v1.3 = WXG-T-1197 E1 云端音源换代；v1.2 = 2026-12-07 三总线定档 + BD-51 Ducking 落地 + G 大调/去刺耳配方换代，见 §2.1/§2.2/§2.5/§3.2/§4.3 的 `[v1.2 · WXG-T-1194]` 注；v1.1 = WXG-T-083 GAP-05：音频实质为零）；与 `audio-events.md §1.1` 时长列三形式同口径（冲突 C3）/ 判据计数因 A05-09 拆 09+09b 而变（冲突 C1）：WXG-T-103（2026-09-15）
 - 方法论：`my-skills/wxgame-audio-spec/SKILL.md`（五件套**框架版**）
 - 配套：`audio-events.md`（事件表 + 逐事件验收判据 + 覆盖对账）——本篇不重复事件行
 - 数值纪律：**冻结常量只引用 `gdd/systems-index.md` §3**；动效/音效时长只引用 `ux/ux-spec.md` §5；包体只引用 §3.9 + `art/assets-spec.md` §5。**框架版未定值一律 `[TODO]`，本篇不产任何伪 dB / 伪码率 / 伪 Hz**（§8 汇总全部未定项）。
@@ -34,7 +34,7 @@
 
 | Bus | 成员（id 前缀/清单） | 静音开关映射（S9） | 音量档 |
 |---|---|---|---|
-| **Music** | `bgm_main`、`bgm_quiet`、`bgm_drift`（**三首同长 40.000 s**，用户 2026-09-23 裁定） | `settings.bgmMuted` → `stop(当前 bgm)` / 重新 `play(loop:true)` | `AUDIO_BUS_GAIN_BGM` = **0.30**（`[v1.2 · WXG-T-1194]` 定档，实测 RMS ≈ −22.3 dBFS） |
+| **Music** | ~~`bgm_main`、`bgm_quiet`、`bgm_drift`（三首同长 40.000 s，用户 2026-09-23 裁定）~~ → **[v1.5 · WXG-T-1201]** `bgm_main`（曲1 菜单主题曲·文件 bgm_menu.mp3）、`bgm_easy`（曲2 tier 0–1）、`bgm_hard`（曲3 tier 2–3+boss；**三首同长 60.000 s**， beads-bgm-remake spec §2 v0.3 拍板） | `settings.bgmMuted` → `stop(当前 bgm)` / 重新 `play(loop:true)` | `AUDIO_BUS_GAIN_BGM` = **0.30**（`[v1.2 · WXG-T-1194]` 定档，实测 RMS ≈ −22.3 dBFS） |
 | **SFX**（玩法） | `sfx_place`、`sfx_select`、`sfx_reject`、`sfx_dissolve`、`sfx_powerup`、`sfx_combo_t1/t2/t3`、`sfx_combo_break`、`sfx_urgent_beat`、`sfx_tray_full`、`sfx_stage`、`sfx_clear`、`sfx_revive_ok` | `settings.sfxMuted` → `_sfx()` 门控（零入队） | `AUDIO_BUS_GAIN_SFX` = **0.42**（`[v1.2 · WXG-T-1194]`） |
 | **UI**（界面） | `sfx_star`、`sfx_panel_in`、`sfx_panel_out`、`sfx_ui_tap` | 同 `settings.sfxMuted`（**S9 只有两个开关**，UI bus 无独立开关 ⇒ 跟随 SFX；如实记录，非遗漏） | `AUDIO_BUS_GAIN_UI` = **0.28**（`[v1.2 · WXG-T-1194]`） |
 
@@ -81,33 +81,41 @@
 
 ## 3. BGM 结构
 
-### 3.1 场景-曲目映射（**三首随机**，用户 2026-09-23 裁定）
+### 3.1 场景-曲目映射（**[v1.5 · WXG-T-1201] 三首难度映射**，用户 2026-12-07 拍板「游戏中的曲子一首给简单，中等关，一首给难和超难关？」）
 
-> **本轮改写对象** = 原「demo = 单曲全程」裁决（及其两条推论：不需标题曲、不换曲 = 破预算）。
-> 三首均为**程序化合成** ⇒ **仍不破包体**（无文件进产物），原 §4.1 选型裁决不变。
+> **改判要点**：BGM 重制批（正本 `production/specs/beads-bgm-remake/spec.md` §2 v0.3）落三首实曲（60.000 s / 64 kbps mono / `subpackages/audio/` 分包）后——① 换曲时机从「循环边界 rng 随机」改为「**关卡装配帧（`_setupLevel`）按结构难度选曲**」（关卡切换天然有过渡窗，接缝零风险）；② EP12-S8 主菜单已落地 ⇒ 「无主菜单 ⇒ 不需标题曲」前提过时；③ 三首同长从「rng 换曲前提」降级为「整小节口径的巧合满足」。旧 v1.1 裁定原文见 §3.1b 划线（K-053 不删）。
 
 | 状态（S1 六态） | 曲目 | 行为 | 依据 |
 |---|---|---|---|
-| BOOT | 三首之一（首曲由 `services.rng` 取） | 装配完成即 `play(loop:true)` 恰 1 次 | 无主菜单 ⇒ 仍不需标题曲 |
-| PLAYING（普通/冲刺） | 当前曲 | 循环到边界时换曲（不中途换、不变速）；**现状 = 单曲不换**（T1 已落 20 s；T2/T3 待 §3.12 冻结批） | 接缝只能在乐句边界（§3.2） |
-| PAUSED | — | **`stop(当前 bgm)` 即停**（用户裁定，覆盖原 D5「暂停继续播」取舍） | 改动点 = 挂 `game:paused` |
-| LEVEL_CLEAR / FINISH | 当前曲（不切） + `sfx_clear`/`sfx_star` | BGM 不停，庆祝音叠加 | ux-spec §5 只给庆祝音效行 |
-| GAME_OVER | 当前曲 | **不停、不切悲情曲** | D7 无惩罚 + timer-gameover「温和提示」 |
+| BOOT | **曲2 `bgm_easy`**（温和垫底）；shell 首屏落主菜单即切曲1 | 装配完成即 `play(loop:true)` 恰 1 次 | beads-bgm-remake spec §2 v0.3 ④ |
+| MENU / 关卡地图 | **曲1 `bgm_main`**（菜单主题曲 ♩=96） | `game-settings.switchBgm` 停旧放新（幂等 A05-22） | Candy Crush「菜单主题曲建 sonic brand」先例 |
+| PLAYING（普通/每日） | **tier 0–1 → 曲2 `bgm_easy`；tier 2–3 → 曲3 `bgm_hard`**（boss 关强制曲3） | `_setupLevel` 装配帧 `bgmClipForTier` | 用户拍板；Candy Crush「按关卡类型分曲」先例 |
+| PLAYING（冲刺） | **曲3 `bgm_hard`**（凝神推进） | `_setupSprintRun` 装配帧 | 张力靠密度与色彩，非鼓点非音量 |
+| PLAYING（禅意） | 曲2 `bgm_easy` | `_setupLevel` zen 分支 | 温和垫底 |
+| PAUSED | — | **`stop(当前 bgm)` 即停**（用户裁定，覆盖原 D5「暂停继续播」取舍） | 改动点 = 挂 `game:paused`（不变） |
+| LEVEL_CLEAR / FINISH | 当前曲（不切） + `sfx_clear`/`sfx_star` | BGM 不停，庆祝音叠加（不变） | ux-spec §5 只给庆祝音效行 |
+| GAME_OVER | 当前曲 | **不停、不切悲情曲**（不变） | D7 无惩罚 + timer-gameover「温和提示」 |
+| 回主菜单 | 曲1 `bgm_main` | `showMenu` / 0 心落菜单 / init 落菜单 三切点 | — |
 
-**曲目数 = 3**，且三首**时长必须逐字相等 = 40.000 s** —— 这是「随机换曲不破缝」的前提（§3.2）。
+**曲目数 = 3**（`bgm_main` id 沿用免改名破坏、文件 = `bgm_menu.mp3`；`bgm_easy`/`bgm_hard` 新增）——§3.12 `AUDIO_CLIP_TOTAL` 23→**25**（v2.20 六方原子批）。**切曲幂等**：同 clip 零作用；重复 `play` 不重启位置（A05-22 沿用）。
 
-**恢复（PAUSED → PLAYING）语义**：重播**同一首**、不重随机（避免“每按一次暂停就换歌”），
-代价 = 当前曲从头循环（现后端无恢复位置能力）。
+### 3.1b 选曲确定性规则（**L4 铁律，不得自由发挥**；**[v1.5] rng 轮播改判难度映射**）
 
-### 3.1b 随机选曲的确定性规则（**L4 铁律，不得自由发挥**）
+~~- ⛔ 禁用 `Math.random()` ⇒ 一律走 `services.rng`（`createRng(seed)`），同 seed 必得同序列（可 Node 断言）。~~
+~~- 取样规则：从三首中**排除上一首**后均匀取一（= 2 选 1）⇒ 消除“连续两首同曲”这类被玩家读成“没换”的伪故障。首曲 = 3 选 1。~~
+~~- 选曲时机 = **上一首自然播完的循环点**，不引入定时器参与玩法（表现层调度）。~~
+~~- 三首 id 与取表入口归 `tuning.ts`（现有 `AUDIO_CLIP_BGM` 位），禁在 `beads-game.ts` 散落字面量。~~
 
-- ⛔ **禁用 `Math.random()`** ⇒ 一律走 `services.rng`（`createRng(seed)`），同 seed 必得同序列（可 Node 断言）。
-- **取样规则**：从三首中**排除上一首**后均匀取一（= 2 选 1）⇒ 消除“连续两首同曲”这类
-  被玩家读成“没换”的伪故障。首曲 = 3 选 1。
-- 选曲时机 = **上一首自然播完的循环点**，不引入定时器参与玩法（表现层调度）。
-- 三首 id 与取表入口归 `tuning.ts`（现有 `AUDIO_CLIP_BGM` 位），禁在 `beads-game.ts` 散落字面量。
+**[v1.5 · WXG-T-1201] 新规则（难度映射）**：
+
+- 选曲 = **纯函数 `bgmClipForTier(tier)`**（`tuning/audio.ts` 冻结，`games/beads/src/config/tuning/audio.ts`；`tier ∈ {0,1}` → `bgm_easy`、`tier ≥ 2` → `bgm_hard`、NaN/负值确定性回退 `bgm_easy`）——**零 rng**（比 rng 更强：同关必同曲，Node 可断言，`tests/audio-dispatch.test.ts` 机验）。
+- boss 关 `isBossLevelId` 强制曲3（与 tier 无关）；冲刺走 `_setupSprintRun` 独立切曲3。
+- 三首 id 与映射入口归 `tuning/audio.ts`，禁在 `beads-game.ts` 散落字面量（旧条目沿用，落点 `tuning.ts` → `tuning/audio.ts` 分件后口径）。
+- 旧「三首时长逐字相等 = 40.000 s 是随机换曲前提」随 rng 轮播退役；三首实取 **60.000 s** 整（整小节口径：曲1 24 小节 ♩=96 4/4 / 曲2 28 小节 ♩=84 3/4 / 曲3 21 小节 ♩=84 4/4），见 §3.2。
 
 ### 3.2 循环设计
+
+**[v1.5 · WXG-T-1201] 循环时长定档**：三首各 **60.000 s 整**（整小节口径：曲1 ♩=96 4/4 = 24 小节 / 曲2 ♩=84 3/4 = 28 小节 / 曲3 ♩=84 4/4 = 21 小节），首尾 12 ms 淡化 + 循环点跳变比实测 **0.01×/0.03×/0×**（porch 基线 0.06× 量级，`audit-bgm-loop.mjs` 2026-12-07）——A05-21/22 判据与「循环点落乐句边界」「进后端前必须试听循环点」硬要求不变。下方旧 40.000 s 目标与 20 s 现状段为 v1.1 口径历史，`bgm-main-composition.md` 曲谱档属 porch 时代史证（porch 已退役）。
 
 - 无缝 loop（`loop: true` 由框架/backend 承载）。**循环时长**：目标 = 三首同长 **40.000 s**；
   **现状 = T1 `bgm_main` 已落 6 小节 / 20.000 s**（≈ 3.5 MB 常驻缓冲）—— 40 s ⇒ ≈ 7.0 MB，
@@ -154,7 +162,8 @@
 **BGM 现状（2026-09-23 夜，两笔实测后补记）**：用户提供 `Patterns_on_the_Porch.mp3`
 = **4226.75 KB / 180.09 s / stereo 192 kbps**（单文件即超主包 4096 KB 红线；160–180 s 是自然尾奏
 mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps stereo 44.1 kHz、头尾各 12 ms 淡化
-= **`games/beads/audio/bgm_porch.mp3` 469.2 KB / 60.03 s**（守 §4.2 BGM ≤1536 KB）。
+= ~~**`games/beads/audio/bgm_porch.mp3` 469.2 KB / 60.03 s**~~（porch 已 [v1.5] 退役，git 历史留档）。
+  **[v1.5 · WXG-T-1201] 现役换代**：`subpackages/audio/bgm_{menu,easy,hard}.mp3` 三首（60.000 s / mono / 64 kbps / 各 469.2 KB ≤ §4.2 门；仓内正本 `games/beads/audio/`，128kbps 生成原件归档 `games/beads/audio/bgm-raw/` + `MANIFEST.json`）——三首全进分包（单分包 ≤2 MB ✓），`loadSubpackage` 真机 [R] 待验，失败逐 clip 回退合成不静音。
 
 > **2026-10-18 降码率换档（用户裁：三档听感接近、**首尾衔接为硬要求**）**：原件 96 kbps → **64 kbps**，
 > 时长与帧数不动（60.029 s / 2,646,000 样本），主包占用 **703.8 → 469.2 KB（省 234.6 KB）**。

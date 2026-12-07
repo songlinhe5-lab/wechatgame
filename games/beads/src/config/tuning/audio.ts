@@ -5,8 +5,14 @@ import { TIMER_TICK } from './gameplay.js';
 // v1.26（WXG-T-152）：+`sfx_denied`（WXG-T-128 裁定 3，G7 原子批）。
 // WXG-T-1165（TODO-AV-02）：+`sfx_iron_steam` +`sfx_color_complete`（21 sfx + 1 bgm = 22）。
 // WXG-T-1185：+`sfx_timeup`（22 sfx + 1 bgm = 23，v2.14）。
-/** BGM clip played with `loop: true` on the bgm channel (architecture §2). */
+/** BGM clip played with `loop: true` on the bgm channel (architecture §2).
+ *  [WXG-T-1201 · v2.20] `bgm_main` = **曲1 菜单主题曲**（BOOT/主菜单/关卡地图垫底；
+ *  文件路线 = `audio-voices.ts` assetFile → `subpackages/audio/bgm_menu.mp3`，porch 退役）。 */
 export const AUDIO_CLIP_BGM = 'bgm_main';
+/** [WXG-T-1201 · v2.20] 曲2 简单/中等关（PLAYING tier 0–1 / BOOT 垫底 / 禅意）。 */
+export const AUDIO_CLIP_BGM_EASY = 'bgm_easy';
+/** [WXG-T-1201 · v2.20] 曲3 难/超难关（PLAYING tier 2–3 / boss / 冲刺）。 */
+export const AUDIO_CLIP_BGM_HARD = 'bgm_hard';
 /** UI tap sfx — every panel button uses it（§5 无行 ⇒ 待 Q-A05-1 归位，见 §5 未纳入）。 */
 export const AUDIO_CLIP_UI_TAP = 'sfx_ui_tap';
 /** 结算星入场音效（ux-spec §5「每星"叮"上行」，逐颗 150ms）。 */
@@ -114,8 +120,18 @@ export const AUDIO_MAX_PER_FRAME = 6;
 /** 本游 clip 总数（= §1 表行数；A05-24 闭合判据的账目）。
  *  v1.26：19→20（+`sfx_denied`，WXG-T-152）· v2.11：20→22（+`sfx_iron_steam` +`sfx_color_complete`，
  *  WXG-T-1165 原子批：与 §1 表行、id 常量、audio-voices、audioAssets、SPEC_CLIPS 同批，勿拆）·
- *  v2.14：22→23（+`sfx_timeup`，WXG-T-1185 同批五方，引 §3.12）。 */
-export const AUDIO_CLIP_TOTAL = 23;
+ *  v2.14：22→23（+`sfx_timeup`，WXG-T-1185 同批五方，引 §3.12）·
+ *  v2.20：23→25（+`bgm_easy` +`bgm_hard`，WXG-T-1201 同批六方：§1 表行、id 常量、audio-voices、
+ *  SPEC_CLIPS、systems-index §3.12、audio-spec §3.1 同批——BGM 由 1 首 → 3 首难度映射，porch 退役）。 */
+export const AUDIO_CLIP_TOTAL = 25;
+
+/** [WXG-T-1201 · v2.20] tier→BGM clip 冻结映射（正本 = `production/specs/beads-bgm-remake/spec.md` §2
+ *  v0.3；用户拍板「简单/中等关一首、难/超难关一首」，替代 audio-spec §3.1b rng 轮播）。
+ *  L4 纯函数零 rng；`tier ∈ {0,1}` → 曲2，`tier ≥ 2`（含 boss）→ 曲3；异常/未知 tier 确定性回退曲2。
+ *  机验 = `tests/audio-dispatch.test.ts`（映射表 + 边界）。 */
+export function bgmClipForTier(tier: number): string {
+  return Number.isFinite(tier) && tier >= 2 ? AUDIO_CLIP_BGM_HARD : AUDIO_CLIP_BGM_EASY;
+}
 
 /** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 119.7 KB @ WXG-T-1185）。
  *  守卫 = `tests/audio-asmr-assets.test.ts`（Σ base64 长度 ≤ 本值）。 */

@@ -24,6 +24,8 @@ import {
   AUDIO_BUS_GAIN_SFX,
   AUDIO_BUS_GAIN_UI,
   AUDIO_CLIP_BGM,
+  AUDIO_CLIP_BGM_EASY,
+  AUDIO_CLIP_BGM_HARD,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_COMBO_BREAK,
@@ -445,28 +447,55 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
     filter: 'lowpass',
     filterFreq: 4000,
   },
-  // BGM：`bgm_main` = Track 1（F 大调 ♩=72，6 小节无缝循环，A05-21/22）。
-  // 曲谱正本 = design/audio/bgm-main-composition.md §3；总 gain = `AUDIO_BUS_GAIN_BGM`（[WXG-T-1194] 0.28 → 0.30 定档）。
+  // BGM 三首（[WXG-T-1201 · v2.20] 难度映射，正本 = production/specs/beads-bgm-remake/spec.md §2 v0.3）：
+  // 曲1 `bgm_main` = 菜单主题曲（C 糖果节拍 ♩=96）｜曲2 `bgm_easy` = 简单/中等关（A 手作工坊 ♩=84 3/4）｜
+  // 曲3 `bgm_hard` = 难/超难关（凝神推进 ♩=84）。tier→曲真源 = `tuning/audio.ts::bgmClipForTier`。
+  // 三首同长 60.000 s（§3.2 整小节口径）、44.1kHz mono 64kbps（各 469KB ≤ §4.2 1536KB）、
+  // 首尾 12ms 淡化 + 跳变比 0.01×/0.03×/0×（porch 基线 0.06× 量级，audit-bgm-loop 实测 2026-12-07）。
+  // 原件归档 = games/beads/audio/bgm-raw/（128kbps + MANIFEST.json）。
+  // 总 gain = `AUDIO_BUS_GAIN_BGM`（[WXG-T-1194] 0.30 定档）。
   [AUDIO_CLIP_BGM]: {
     bus: 'music',
     /**
      * 文件路线（v1.52 分流）：BGM 走平台原生播放器 ⇒ JS 堆不驻 60 s × 44.1 kHz × 4 B ≈ 10 MB PCM。
-     * 同一相对串三端通吃：harness 解析为站点根 `/audio/…`（`dev/harness/audio` 是指向
-     * `games/beads/audio/` 的符号链接）；weapp 解析为包内相对路径，文件由 `build-cocos.mjs`
-     * 的 `stageExtraAssets()` 在**构建后**拷进产物 —— ⚠ 不能指望 Cocos 自己打这个包：
-     * 只被运行时字符串引用的资源不在静态依赖图里，实测放 `assets/audio/` 构建后产物 0 个 mp3
-     * （真机因此完全没 BGM，2026-09-23）。
-     * ⚠ **本串 = 包体落位的唯一真源**：改成 `subpackages/audio/bgm_porch.mp3` 即把 BGM 挑进微信分包——
-     *   `build-cocos.mjs` 会据此装配并自动写 `game.json` 的 `subpackages[]`，框架 `platform/weapp.ts`
-     *   则在建后端时 `wx.loadSubpackage('audio')` 预载（2026-10-18 已就位，**默认不启用**）。
-     *   分包档本机实测（2026-10-18，BGM 已降为 64 kbps / 469.2 KB）：主包 3188.2 → **2719.0 KB**、分包单列 469.2 KB；
-     *   但 `loadSubpackage` 行为
-     *   只能真机/开发者工具验（A05-27 `[R]` 同批）⇒ 未验前 ⛔ 不切；预载失败时由 `_startFileLoop`
-     *   回退合成路线（不静音）。
-     * ⚠ `loopMs` 在文件路线下只当「是否走 loop 分支」的门用，**实际循环长度 = 文件自身 60.03 s**；
-     *   它同时仍是下方 notes 合成回退的渲染周期（20 s 乐句），两个用途同源但值不同，改值前先看判据。
+     * 同一相对串三端通吃：weapp 解析为包内相对路径，文件由 `build-cocos.mjs`
+     * 的 `stageExtraAssets()` 在**构建后**拷进产物（从仓内正本 `games/beads/audio/<文件名>` 按文件名解析）；
+     * harness 无原生播放器 ⇒ 自动走下方 notes 合成回退（不静音）。
+     * ⚠ **本串 = 包体落位的唯一真源**：`subpackages/audio/` 前缀 = 分包声明、`wx.loadSubpackage('audio')`
+     *   预载、`check:size` 分包识别全部自动跟上（2026-10-18 装配链就位；真机行为 `[R]` 由 T-1201 真机验证）。
+     *   加载/播放失败时 `_startFileLoop` 逐 clip 回退合成路线（不静音）。
+     * ⚠ `loopMs` 在文件路线下只当「是否走 loop 分支」的门用，**实际循环长度 = 文件自身 60.000 s**；
+     *   它同时仍是下方 notes 合成回退的渲染周期，两个用途同源但值不同，改值前先看判据。
      */
-    assetFile: 'audio/bgm_porch.mp3',
+    assetFile: 'subpackages/audio/bgm_menu.mp3',
+    durationMs: BGM_LOOP_MS,
+    loopMs: BGM_LOOP_MS,
+    wave: 'triangle',
+    gain: AUDIO_BUS_GAIN_BGM,
+    attackMs: 4,
+    releaseMs: 120,
+    filter: 'lowpass',
+    filterFreq: 2000,
+    notes: bgmPhrase(),
+  },
+  // 曲2/曲3 同管线（文件 + 合成回退）：回退谱复用 `bgmPhrase()`——回退只在文件缺失/播放失败时
+  // 兜底不静音（ponytail：不为回退配独立谱面；主听感由 mp3 文件承载）。
+  [AUDIO_CLIP_BGM_EASY]: {
+    bus: 'music',
+    assetFile: 'subpackages/audio/bgm_easy.mp3',
+    durationMs: BGM_LOOP_MS,
+    loopMs: BGM_LOOP_MS,
+    wave: 'triangle',
+    gain: AUDIO_BUS_GAIN_BGM,
+    attackMs: 4,
+    releaseMs: 120,
+    filter: 'lowpass',
+    filterFreq: 2000,
+    notes: bgmPhrase(),
+  },
+  [AUDIO_CLIP_BGM_HARD]: {
+    bus: 'music',
+    assetFile: 'subpackages/audio/bgm_hard.mp3',
     durationMs: BGM_LOOP_MS,
     loopMs: BGM_LOOP_MS,
     wave: 'triangle',
@@ -481,16 +510,18 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 23 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * key 集 = `audio-events §1` 的 25 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
  * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165 ·
- * v2.14 起 +`sfx_timeup`，WXG-T-1185）。
+ * v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.20 起 +`bgm_easy` +`bgm_hard`（BGM 三首难度映射，
+ * WXG-T-1201 六方同批））。
  */
 /**
  * v1.52 素材接线：把 `audioAssets.ts`（WXG-T-1165 起 = 确定性物理建模离线 DSP 生成、base64 mp3；
  * 历史 jsfxr 管线已退役）按 clip id 挂到 voice 上。
  * 后端在 unlock 时解码，命中即**优先于 notes 合成**；解码失败/无 `decodeAudioData`
  * ⇒ 自动回退下面的 notes（**不会静音**，weapp 侧能力属 `[R]` 真机待验）。
- * BGM 素材尚未生成（需百炼 key）⇒ 只有 `bgm_main` 目前无 asset，继续走合成。
+ * BGM（`bgm_main`/`bgm_easy`/`bgm_hard`）走 **assetFile 文件路线**（平台原生播放器，
+ * [WXG-T-1201] 三首 60.000s mp3，不入 base64 `AUDIO_ASSETS`）⇒ harness 无原生播放器自动走合成回退。
  */
 function withAssets(table: AudioVoices): AudioVoices {
   const out: Record<string, AudioVoice> = {};

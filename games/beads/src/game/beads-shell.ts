@@ -56,6 +56,7 @@ import {
     menuAnchors,
     powerupBuyPrice,
     setLiveDesignHeight,
+    AUDIO_CLIP_BGM,
     type MenuAnchors,
     type PowerupType,
 } from '../config/tuning.js';
@@ -640,6 +641,8 @@ export class BeadsShell implements Game {
             panel: (b, name) => renderPlayPanel(this.play, b, name),
             panelTap: (name, x, y) => this.play.routePanelTap(PANEL_PHASE[name], x, y),
         }, options.initialScreen ?? 'menu');
+        // [WXG-T-1201 · v2.20] 首屏落主菜单 ⇒ 切曲1 菜单主题曲（BOOT 默认曲2 垫底仍适用 'play' 直进档）。
+        if (this._phase.screen === 'menu') this.play.switchBgmClip(AUDIO_CLIP_BGM);
         // `[WXG-T-440]` 命中链改走路由栈：先对账（相位已稳定）再问栈顶 presenter。
         // ⛔ 不注入则 `BeadsGame` 自有 `PanelRouter` 兜底 ⇒ Node 侧直调用例零改动。
         this.play.setPanelPresenter((phase, x, y) => {
@@ -823,6 +826,7 @@ export class BeadsShell implements Game {
         if (this._phase.screen === 'play' && !this._debugInfiniteStamina) {
             if (this.meta.stamina < STAMINA_START_COST) {
                 this._phase.resetTo('menu');
+                this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 落菜单 ⇒ 曲1
             } else {
                 this.meta.spendStamina(STAMINA_START_COST); // 首局开局扣心（§3.14）
             }
@@ -1219,6 +1223,7 @@ export class BeadsShell implements Game {
         this.play.exitToMenu();
         this._replay.discard(); // EP15-S3：弃局 ⇒ 在录录像作废（已完成的「上一局」保留）
         this._phase.resetTo('menu');
+        this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 回主菜单 ⇒ 曲1 菜单主题曲
         this._cancelPageFx();
         // `[WXG-T-1190]` 回菜单强制刷一次每日投影（每日首通后红点 / 弹窗状态须即时消隐）。
         this._refreshDaily(true);

@@ -192,7 +192,7 @@ for (const r of rows) {
   );
 }
 console.log('─'.repeat(148));
-console.log(`合计 ${rows.length} 条 SFX（AUDIO_CLIP_TOTAL = 23 = 22 SFX + bgm_main，clip 计数机验归 audio-asmr-assets.test.ts）。`);
+console.log(`合计 ${rows.length} 条 SFX（AUDIO_CLIP_TOTAL = 25 = 22 SFX + 3 BGM [WXG-T-1201]，clip 计数机验归 audio-asmr-assets.test.ts）。`);
 console.log('预算守卫：base64 ≤120KB / PCM ≤1.2MB 由 `gen-sfx.mjs --dry` 与 audio-asmr-assets.test.ts 机验，本脚本不复测。');
 if (violations.length) {
   for (const v of violations) fail(v);

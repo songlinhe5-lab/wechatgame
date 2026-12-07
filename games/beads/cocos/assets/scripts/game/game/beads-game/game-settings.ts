@@ -7,7 +7,7 @@
  */
 import type { GameServices, SaveManager } from '../../../framework/index';
 import {
-  AUDIO_CLIP_BGM,
+  AUDIO_CLIP_BGM_EASY,
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_REJECT,
@@ -249,13 +249,40 @@ export class GameSettings {
    *   - **sfx** = a request gate; a muted sfx channel never queues anything.
    * Both behaviours are observable independently, which is what §8-4 asserts.
    */
+  /**
+   * [WXG-T-1201 · v2.20] 当前 BGM clip（场景调度写入口，正本 = `bgm-remake spec §2` v0.3）：
+   * 初值 = 曲2 `bgm_easy`（BOOT 首屏温和垫底）；主菜单/关卡地图 = 曲1 `bgm_main`；
+   * PLAYING 按 `bgmClipForTier(tier)` 切曲（beads-game `_setupLevel` / `_setupSprintRun` 调度）。
+   * 切曲 = 停旧 + 放新（音频后端 play 同 clip 幂等不跳针，A05-22）。
+   */
+  private _bgmClip: string = AUDIO_CLIP_BGM_EASY;
+
+  /** [WXG-T-1201 · v2.20] 当前在播/将播 BGM clip id（幂等读，暂停/静音共用）。 */
+  get bgmClip(): string {
+    return this._bgmClip;
+  }
+
+  /**
+   * [WXG-T-1201 · v2.20] 场景切曲（唯一写入口）：同 clip 零作用（幂等，防重复起播）；
+   * 换 clip = 先停旧再按静音态放新。**切曲不切相位不动棋局**（音频域，L5 无关）。
+   */
+  switchBgm(clipId: string): void {
+    if (clipId === this._bgmClip) return;
+    const services = this._host.services;
+    const old = this._bgmClip;
+    this._bgmClip = clipId;
+    if (!services) return;
+    services.audio.stop(old);
+    if (!this._v.bgmMuted) services.audio.play(clipId, { loop: true });
+  }
+
   applyAudioChannels(): void {
     const services = this._host.services;
     if (!services) return;
     if (this._v.bgmMuted) {
-      services.audio.stop(AUDIO_CLIP_BGM);
+      services.audio.stop(this._bgmClip);
     } else {
-      services.audio.play(AUDIO_CLIP_BGM, { loop: true });
+      services.audio.play(this._bgmClip, { loop: true });
     }
   }
 

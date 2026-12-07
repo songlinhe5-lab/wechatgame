@@ -42,12 +42,15 @@ import {
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_UI_TAP,
   AUDIO_CLIP_URGENT_BEAT,
+  AUDIO_CLIP_BGM_EASY,
+  AUDIO_CLIP_BGM_HARD,
   AUDIO_MAX_PER_FRAME,
   AUDIO_REJECT_MIN_INTERVAL,
   AUDIO_SFX_MIN_INTERVAL,
   AUDIO_TRAYFULL_MIN_INTERVAL,
   AUDIO_URGENT_BEAT_PERIOD,
   AUDIO_URGENT_MIN_INTERVAL,
+  bgmClipForTier,
   CLEAR_PANEL_DELAY_MS,
   FLIGHT_TRAY_TO_BOARD_MS,
   TIMER_URGENT_T,
@@ -114,6 +117,8 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_REVIVE_OK,
   AUDIO_CLIP_UI_TAP,
   AUDIO_CLIP_BGM,
+  AUDIO_CLIP_BGM_EASY,
+  AUDIO_CLIP_BGM_HARD,
 ];
 
 /** 时长上限：**引自 ux-spec §5**（经 `audio-events §1` 转录），不是发明值。 */
@@ -203,6 +208,15 @@ describe('A05-24 · 清单闭合（tuning clip 集 ≡ §1 表 ≡ voice 表）'
     expect(voiceIds).toEqual([...SPEC_CLIPS].sort());
   });
 
+  it('[WXG-T-1201 · v2.20] tier→BGM 冻结映射：0/1→曲2、2/3→曲3、boss/异常确定性回退（bgm-remake spec §2 v0.3）', () => {
+    expect(bgmClipForTier(0)).toBe(AUDIO_CLIP_BGM_EASY);
+    expect(bgmClipForTier(1)).toBe(AUDIO_CLIP_BGM_EASY);
+    expect(bgmClipForTier(2)).toBe(AUDIO_CLIP_BGM_HARD);
+    expect(bgmClipForTier(3)).toBe(AUDIO_CLIP_BGM_HARD);
+    expect(bgmClipForTier(NaN)).toBe(AUDIO_CLIP_BGM_EASY); // 异常 tier 确定性回退曲2（L4 零 rng）
+    expect(bgmClipForTier(-1)).toBe(AUDIO_CLIP_BGM_EASY);
+  });
+
   it('每条配方都有 durationMs > 0，且不超过 ux-spec §5 的时长上限', () => {
     for (const id of SPEC_CLIPS) {
       const voice = BEADS_AUDIO_VOICES[id];
@@ -219,10 +233,12 @@ describe('A05-24 · 清单闭合（tuning clip 集 ≡ §1 表 ≡ voice 表）'
     }
   });
 
-  it('bgm_main 带 loopMs（无缝循环依赖它），其余 clip 不带（不循环，A05-14/21）', () => {
-    expect(BEADS_AUDIO_VOICES[AUDIO_CLIP_BGM]!.loopMs).toBeGreaterThan(0);
+  it('bgm 三首带 loopMs（无缝循环依赖它，[WXG-T-1201]），其余 clip 不带（不循环，A05-14/21）', () => {
     for (const id of SPEC_CLIPS) {
-      if (id === AUDIO_CLIP_BGM) continue;
+      if (id.startsWith('bgm_')) {
+        expect(BEADS_AUDIO_VOICES[id]!.loopMs, id).toBeGreaterThan(0);
+        continue;
+      }
       expect(BEADS_AUDIO_VOICES[id]!.loopMs, id).toBeUndefined();
     }
   });
@@ -847,7 +863,7 @@ describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
   it('22 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21 · v2.14 起 +`sfx_timeup` = 22，WXG-T-1185）', () => {
-    const withAsset = ids.filter((id) => id !== AUDIO_CLIP_BGM);
+    const withAsset = ids.filter((id) => !id.startsWith('bgm_')); // [WXG-T-1201] BGM 三首走 assetFile 文件路线
     expect(withAsset).toHaveLength(22);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
@@ -855,21 +871,35 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
       expect((v.asset ?? '').startsWith('data:audio/mpeg;base64,'), id).toBe(true);
     }
   });
-  it('bgm_main 走 **assetFile 文件路线**（不是 base64）⇒ JS 侧不驻 PCM；notes 仍留作回退', () => {
-    const bgm = BEADS_AUDIO_VOICES[AUDIO_CLIP_BGM]!;
-    expect(bgm.asset, 'BGM 不得走 base64（60 s 解码后 ≈10 MB 常驻 JS 堆）').toBeUndefined();
-    expect(bgm.assetFile).toBe('audio/bgm_porch.mp3');
-    expect((bgm.notes ?? []).length).toBeGreaterThan(0); // 原生播放器不可用时仍要能回退合成
+  it('bgm 三首走 **assetFile 文件路线**（不是 base64）⇒ JS 侧不驻 PCM；notes 仍留作回退（[WXG-T-1201 · v2.20]）', () => {
+    // [WXG-T-1201] 曲1 id 沿用 `bgm_main`（免改名破坏既有引用），文件 = bgm_menu.mp3（曲1 菜单主题曲）。
+    const FILE_OF: Readonly<Record<string, string>> = {
+      [AUDIO_CLIP_BGM]: 'bgm_menu.mp3',
+      [AUDIO_CLIP_BGM_EASY]: 'bgm_easy.mp3',
+      [AUDIO_CLIP_BGM_HARD]: 'bgm_hard.mp3',
+    };
+    for (const id of [AUDIO_CLIP_BGM, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD]) {
+      const v = BEADS_AUDIO_VOICES[id]!;
+      expect(v.asset, `${id} 不得走 base64（60 s 解码后 ≈10 MB 常驻 JS 堆）`).toBeUndefined();
+      expect(v.assetFile, id).toBe(`subpackages/audio/${FILE_OF[id]}`);
+      expect((v.notes ?? []).length, id).toBeGreaterThan(0); // 原生播放器不可用时仍要能回退合成
+    }
   });
   it('assetFile 指向的真实文件在两条可见路径上都存在（防"改了路径没跟文件"的静默失效）', () => {
-    const src = 'games/beads/audio/bgm_porch.mp3'; // 真源在 cocos 工程之外：构建时由 build-cocos 装配进产物
-    const harness = 'dev/harness/audio/bgm_porch.mp3'; // 符号链接，harness 静态服务只认 dev/harness 之下
-    expect(existsSync(join(ROOT, src)), src).toBe(true);
-    expect(existsSync(join(ROOT, harness)), harness).toBe(true);
+    // [WXG-T-1201] 仓内正本按**文件名**解析（stageExtraAssets 约定：正本恒在 games/beads/audio/，
+    // assetFile 前缀只决定产物落位 `subpackages/audio/`）；harness 经符号链接只认 dev/harness 之下。
+    for (const name of ['bgm_menu.mp3', 'bgm_easy.mp3', 'bgm_hard.mp3']) {
+      const src = `games/beads/audio/${name}`;
+      const harness = `dev/harness/audio/${name}`;
+      expect(existsSync(join(ROOT, src)), src).toBe(true);
+      expect(existsSync(join(ROOT, harness)), harness).toBe(true);
+    }
   });
-  it('BGM 体积守 §4.2 预算（≤1536 KB）——超预算属冻结常量越界，必须红', () => {
-    const kb = statSync(join(ROOT, 'games/beads/audio/bgm_porch.mp3')).size / 1024;
-    expect(kb).toBeLessThanOrEqual(1536);
+  it('BGM 三首各守 §4.2 预算（≤1536 KB/首）且逐字节同长口径（60.000s 定裁）——超预算属冻结常量越界，必须红', () => {
+    for (const name of ['bgm_menu.mp3', 'bgm_easy.mp3', 'bgm_hard.mp3']) {
+      const kb = statSync(join(ROOT, `games/beads/audio/${name}`)).size / 1024;
+      expect(kb, name).toBeLessThanOrEqual(1536);
+    }
   });
   it('挂载不改变闭合集：voice 表仍是 23 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);

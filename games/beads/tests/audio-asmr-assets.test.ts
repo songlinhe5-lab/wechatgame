@@ -102,8 +102,8 @@ describe('S4 audioAssets.ts 三导出闭合', () => {
     expect(Object.keys(AUDIO_ASSET_DURATIONS_MS).sort()).toEqual(assetIds.sort());
   });
 
-  it('AUDIO_CLIP_TOTAL = 23（A05-24 账本：22 SFX + 1 BGM，v2.14 起 +`sfx_timeup`，WXG-T-1185）', () => {
-    expect(AUDIO_CLIP_TOTAL).toBe(23);
+  it('AUDIO_CLIP_TOTAL = 25（A05-24 账本：22 SFX + 3 BGM，v2.20 起 +`bgm_easy` +`bgm_hard` 三首难度映射，WXG-T-1201）', () => {
+    expect(AUDIO_CLIP_TOTAL).toBe(25);
   });
 });
 

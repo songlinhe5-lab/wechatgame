@@ -58,8 +58,9 @@ import {
 } from '../../framework/index';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 
-import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
+import { difficultyOf } from './difficulty';
 import {
   LEVELS,
   buildStagePattern,
@@ -1198,6 +1199,12 @@ export class BeadsGame {
 
   get bgmMuted(): boolean {
     return this._settings.values.bgmMuted;
+  }
+
+  /** [WXG-T-1201 · v2.20] 壳层场景切曲入口（主菜单 = 曲1；BOOT 默认曲2 已在 settings 初值）。
+   *  转发 `game-settings.switchBgm`（幂等：同 clip 零作用）。 */
+  switchBgmClip(clipId: string): void {
+    this._settings.switchBgm(clipId);
   }
 
   get sfxMuted(): boolean {
@@ -3236,6 +3243,16 @@ export class BeadsGame {
   private _setupLevel(index: number): void {
     const level = this._levels[index];
     if (!level) throw new Error(`Beads: no level at index ${index}`);
+    // [WXG-T-1201 · v2.20] 场景 BGM 调度（bgm-remake spec §2 v0.3，`bgmClipForTier` 冻结映射）：
+    // 普通关 = 按结构难度 tier 切曲（boss 关强制曲3）；禅意 = 曲2 温和垫底；每日 = 同 tier 口径。
+    // 同 clip 零作用（幂等不跳针 A05-22）；无 services（Node 单测/harness 合成档）只记不播。
+    this._settings.switchBgm(
+      this._mode === 'zen'
+        ? AUDIO_CLIP_BGM_EASY
+        : isBossLevelId(this._levelIndex + 1)
+          ? AUDIO_CLIP_BGM_HARD
+          : bgmClipForTier(difficultyOf(level).tier),
+    );
     this._finishEndIndex = -1; // 装配新关 ⇒ 总览口径退回全表，直到下次章末结算
     this._input.resetTapCount(); // 换关/重试/新局共用复位点（同 F3 甲裁「装配即复位」）
     this._resetPlaceCombo(); // [WXG-T-434] 换关/重试/新局 ⇒ 归位连击清零（不跨局携带）
@@ -3300,6 +3317,7 @@ export class BeadsGame {
   /** Fresh sprint run: stage 0 + full countdown. */
   private _setupSprintRun(): void {
     this._sprint.reset();
+    this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._sprintCap = this.tuning.sprintTime;
     this._colorBonusMask = 0;
     this._isNewBest = false;

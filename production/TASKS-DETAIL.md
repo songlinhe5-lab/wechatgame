@@ -15558,11 +15558,32 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1201
+
+**名称**：BGM 三首接入批——难度映射调度 + 分包 + 定裁转码
+
+**状态**：✅ 完成（2026-12-07，CodeBuddy 施工会话；⚠ 真机 `loadSubpackage` 行为 [R] 待验——预载失败时 `_startFileLoop` 逐 clip 回退合成，不静音）
+
+**背景**：T-1200 三首候选用户试听全过拍板（2026-12-07），随即按 spec §6 拆分开工接入批。v0.3 难度映射改判（用户原话「游戏中的曲子一首给简单，中等关，一首给难和超难关？」）替代 audio-spec §3.1b rng 轮播（2026-09-23 裁定）——**同批回写登记改判，K-053 划线保留不静默删**。
+
+**落地**：
+1. **六方原子批** `AUDIO_CLIP_TOTAL` **23→25**（v2.20）：audio-events §1 表行（`bgm_main` 行改场景触发源 + `bgm_easy`/`bgm_hard` 两行 + 计数行）/ `tuning/audio.ts`（新 id 常量 + `bgmClipForTier`）/ `audio-voices.ts`（三首 voice，曲2/曲3 回退谱复用 `bgmPhrase()`）/ `SPEC_CLIPS` + `audio-asmr-assets.test.ts` / systems-index §3.12 + changelog v2.20 / audio-spec v1.5（§2.1 Music 行、§3.1 映射表、§3.1b 改判、§3.2 定档注、§4.3 换代注）。
+2. **定裁转码**：API 件 60.029s → 裁 **60.000s** 整 + 首尾 12ms 淡化 + mono 44.1kHz 64kbps = 各 **469.2KB** 入 `games/beads/audio/bgm_{menu,easy,hard}.mp3`（本机 ffmpeg 无 mp3 muxer/afade ⇒ 管线 = ffmpeg 解码裁剪 → Node wav 精确裁剪淡化 → lame 编码；128kbps 原件归档 `bgm-raw/`）；重跑审计跳变比 **0.01×/0.03×/0×**（porch 基线 0.06× 量级）四门全绿。
+3. **场景切曲调度**：`game-settings.switchBgm` = 唯一写入口（同 clip 幂等零作用 = A05-22 不跳针；换 clip 停旧放新）；`beads-game._setupLevel` 装配帧 `bgmClipForTier(difficultyOf(level).tier)`（zen→曲2、boss `isBossLevelId` 强制曲3）+ `_setupSprintRun`→曲3；shell 三切点（init 落菜单 / `showMenu` / 0 心落菜单）→曲1；BOOT 默认 = 曲2 `bgm_easy`（spec v0.3 ④ 垫底，'play' 直进档可见）。
+4. **分包**：`assetFile` 三首全改 `subpackages/audio/bgm_{menu,easy,hard}.mp3`——`build-cocos.mjs::stageExtraAssets` 自动装配 + `game.json` subpackages[] 声明 + `check:size` 分包识别全跟链；主包 porch（−469KB）退役（git 历史留档）；微信单分包 ≤2MB ✓（三首 ≈1.41MB）。
+5. **试听页**：porch 对照轨改「曲1 现役（bgm_menu 64k）」+ 候选 128k 原件轨；机验脚本 AUDIO_CLIP_TOTAL 文案 25。
+
+**机验**：`pnpm run verify` **26/26 全绿**（含 typecheck/framework:sync/cocos 镜像同步 1 件、check:frozen-values、vitest 99 音频侧全绿 + 新增 tier 映射边界用例）；`check:tasks`/`check:links` 绿。真机分包验证 + 真机听检（K-251 口径）待用户。
+
+**边界**：`contracts/audio.ts` L0 / capMs 全族 / `AUDIO_SFX_*` 预算镜像 / 合成回退配方族零改动；`bgm_quiet`/`bgm_drift`（v1.1 设计稿位）从未落地，随 §3.1 改判一并划线。
+
+---
+
 ## WXG-T-1200
 
 **名称**：BGM 生成批——三首候选 + 量化审计 + 试听切换
 
-**状态**：🔄 已生成待试听拍板（2026-12-07，CodeBuddy 施工会话）
+**状态**：✅ 完成（2026-12-07，CodeBuddy 施工会话；用户试听三首全过拍板 → 接入批 WXG-T-1201）
 
 **背景**：T-1199 规划拍板后开工；**v0.3 难度映射改判**（用户 2026-12-07 原话「游戏中的曲子一首给简单，中等关，一首给难和超难关？」）替代 audio-spec §3.1b rng 随机轮播。三首候选（menu/easy/hard）按 spec §3 提示词、ElevenLabs Music 单路线、60s 整。**生成阻塞已解除**：用户购入 ElevenLabs 付费档，`--all-bgms` 3/3 成功。
 

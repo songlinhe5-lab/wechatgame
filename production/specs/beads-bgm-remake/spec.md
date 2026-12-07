@@ -50,7 +50,7 @@
 ## 6. 任务拆分
 
 - **T-1200 生成批**：PROMPTS 单源落 `gen-music.mjs` + 三首生成 + 循环定裁工具 + 试听页版本切换 + 客观对比表 → 用户听检拍板（每首可单条重生成迭代）。
-- **T-1201 接入批（拍板后）**：`audio-events §1` 表行 +2（`AUDIO_CLIP_TOTAL` 23→25，六方原子批 A05-24）+ `tuning/audio.ts` + `audio-voices.ts`（assetFile 分包路径）+ `build-cocos.mjs` 分包装配 + rng 换曲调度（§3.1b）+ audio-spec §3.1「无主菜单」前提改判回写 + 机验 + **真机分包验证**。
+- **T-1201 接入批（✅ 2026-12-07 已完成，真机分包验证 [R] 待验）**：`audio-events §1` 表行 +2（`AUDIO_CLIP_TOTAL` 23→25，六方原子批 A05-24）+ `tuning/audio.ts` + `audio-voices.ts`（assetFile 分包路径）+ `build-cocos.mjs` 分包装配 + rng 换曲调度（§3.1b）+ audio-spec §3.1「无主菜单」前提改判回写 + 机验 + **真机分包验证**。
 
 ## 7. 调研来源（2026-12-07）
 

@@ -25,7 +25,7 @@ import {
   type PausePanelAction,
 } from '../src/systems/pause-panel.js';
 import {
-  AUDIO_CLIP_BGM,
+  AUDIO_CLIP_BGM_EASY,
   CAPSULE_AVOID,
   GEAR_HIT_SIZE,
   HUD_BAND,
@@ -303,7 +303,7 @@ describe('S9 pause & settings', () => {
     expect(game.bgmMuted).toBe(false);
     expect(game.sfxMuted).toBe(false);
     harness.services.audio.flush(STEP);
-    expect(harness.audio.played).toContain(AUDIO_CLIP_BGM);
+    expect(harness.audio.played).toContain(AUDIO_CLIP_BGM_EASY); // [WXG-T-1201] BOOT 垫底曲 = settings 初值 bgm_easy
 
     const readSettings = (): { bgmMuted: boolean; sfxMuted: boolean } => {
       const raw = harness.storage.get(saveKey);
@@ -320,7 +320,7 @@ describe('S9 pause & settings', () => {
     game.applySettingsAction('toggle-bgm');
     expect(game.bgmMuted).toBe(true);
     expect(readSettings().bgmMuted).toBe(true);
-    expect(stopSpy).toHaveBeenCalledWith(AUDIO_CLIP_BGM);
+    expect(stopSpy).toHaveBeenCalledWith(AUDIO_CLIP_BGM_EASY);
 
     // Second toggle → music back ON.
     game.applySettingsAction('toggle-bgm');

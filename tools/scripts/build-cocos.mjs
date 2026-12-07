@@ -340,7 +340,7 @@ function bumpAndStampVersion({ game, gameDir, productDir, platform }) {
  * 或位于 `resources/`／声明为 bundle 的目录里的资源；BGM 这类「运行时用相对路径字符串
  * 交给平台原生播放器」的文件不在依赖图里 ⇒ 实测放 `assets/audio/` 构建后产物里 **0 个 mp3**
  * （真机因此完全没背景音乐）。
- * 约定：运行时相对串的唯一真源 = 游戏侧 voice 表的 `assetFile`（现值 `audio/bgm_porch.mp3`，
+ * 约定：运行时相对串的唯一真源 = 游戏侧 voice 表的 `assetFile`（现值 = 三首 `subpackages/audio/bgm_{menu,easy,hard}.mp3` [WXG-T-1201]，
  * 见 `games/beads/src/config/audio-voices.ts`）⇒ 本函数从它派生要拷哪些文件、拷到哪：
  *   `games/<game>/audio/x.mp3` ⇒ `build/<platform>/<assetFile 相对串>`，三端一致
  *   （harness 经 `dev/harness/audio` 符号链接读同一份真源，不复制第二份）。

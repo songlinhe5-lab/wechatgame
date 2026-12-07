@@ -9,7 +9,7 @@
     cd <repo-root> && npx serve .     →  http://localhost:3000/dev/harness/audio-audition.html
   数据源（相对本页 = dev/harness/）：
     · SFX mp3 = ../temp/sfx-clips/<id>.mp3（gen-sfx.mjs 试听产物）
-    · BGM     = ../games/beads/audio/bgm_porch.mp3
+    · BGM     = ../games/beads/audio/bgm_menu|easy|hard.mp3（[WXG-T-1201] 三首现役 + temp/ 128k 原件对照）
   增益正本 = games/beads/src/config/audio-voices.ts（三总线 0.30/0.42/0.28 派生，K-174）；
   下表为该文件 2026-12-07 快照，漂移时以 audio-voices.ts 为准（体检脚本 tools/scripts/audio-audition-report.mjs 可机验）。
   Ducking 模拟 = BD-51 口径：bus≠music 且 durationMs≥300 且 BGM 播放中 ⇒ music 压 0.70×、
@@ -48,7 +48,7 @@
 
 <h2>BGM 与三总线</h2>
 <div class="row">
-  <button class="bgm-btn" data-track="porch">▶ porch 现役</button>
+  <button class="bgm-btn" data-track="porch">▶ 曲1 现役（bgm_menu 64k）</button>
   <button class="bgm-btn" data-track="menu">▶ 曲1 菜单主题曲</button>
   <button class="bgm-btn" data-track="easy">▶ 曲2 简单/中等关</button>
   <button class="bgm-btn" data-track="hard">▶ 曲3 难/超难关</button>
@@ -238,8 +238,8 @@ async function playClip(id, opts) {
 
 // [WXG-T-1200] BGM 轨道表：现役 porch + 三首重制候选（temp/bgm-remake/，未拍板不入库）。
 const BGM_TRACKS = {
-  porch: { label: 'porch 现役', base: 'games/beads/audio/', file: 'bgm_porch.mp3' },
-  menu: { label: '曲1 菜单主题曲', base: 'temp/bgm-remake/', file: 'bgm_menu.mp3' },
+  porch: { label: '曲1 菜单主题曲（现役）', base: 'games/beads/audio/', file: 'bgm_menu.mp3' },
+  menu: { label: '曲1 候选（128k 原件）', base: 'temp/bgm-remake/', file: 'bgm_menu.mp3' },
   easy: { label: '曲2 简单/中等关', base: 'temp/bgm-remake/', file: 'bgm_easy.mp3' },
   hard: { label: '曲3 难/超难关', base: 'temp/bgm-remake/', file: 'bgm_hard.mp3' },
 };
