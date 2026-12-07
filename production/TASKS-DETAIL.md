@@ -15525,3 +15525,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **做法**：`games/beads/src/game/beads-game/menu-projection.ts` 新增 `MenuProjection` 服务对象——墙表三缓存（`_wallSlots/_wallLevels/_wallTierBadges` + 失效键）、门票闸门缓存（`_arcTicket/_arcPrevSlots/_gateArc` + `refreshArcGate/unlockedFrontier/startArcPage/canAdvanceAcrossArc`）、走马灯双槽字符串缓存（`_arcSeqSlots` + `arcSeqLabel/arcShowcaseLevel/arcState/arcProgress/arcBossLevel`）自 shell **逐行搬移，仅换 `this.play→this._play` 等引用，不重排不改算式**；`view` = shell `_viewData` 的门票三 primitive（结构接口 `ArcGateView`，写入时序不变）；play 依赖走结构接口（⛔ 引 `BeadsGame` 类型防循环）。shell 侧：三组字段删除、`_wallSlotsFor/_wallLevelsFor` 变薄委托、`_metaViewData` 消费投影；**shell 2731 → 2444 行（−287）**。
 
 **验证**：M-16 静态臂锚点随迁 `menu-projection.ts`（`arc-ticket-gate.test.ts`）；定向 `meta-menu-wall`(32)/`arc-ticket`(22)/`beads-shell`(32)/`ui-golden`(13) + `arc-*`/`menu-*`/`positive-iaa` 共 15 文件 **207 用例全绿**；`framework:sync`+`sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:frozen-values`、`cocos:check`、`verify` **PASS 26 / FAIL 0**。行为零变化（L5 只读投影、热路径零分配纪律随迁保持）。
+
+---
+
+## WXG-T-1194
+
+**标题**：beads 音频协调、音量平衡与沉静克制优化（交接包）
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-07）**
+
+**目标与范围（用户 2026-12-07 四问拍板 Q1–Q4=A + 备选升级留档）**：
+- **Q1 = A（方案 1：沉静融乐 + 总线纠偏 + 温和节制）**：修复 `packages/framework/src/platform/audio-synth.ts` `_startOneShot` 素材轨漏乘 `voice.gain` 与二次套用旧合成轨 `voice.filter` 的结构性缺陷，补零分配 180ms 并发密度衰减（防多珠连落破 0 dBFS 削波）；22 条 DSP 配方（`gen-sfx.mjs`）全面去刺耳（软起音 ≥2.5ms、全员柔低通 ≤3800Hz、去高频爆噪与刺耳 GLOCK 高次分音）并统一转调对齐现役 `bgm_porch.mp3` 的 **G 大调**，提醒音（`sfx_reject` / `sfx_urgent_beat` / `sfx_timeup`）主能量锚定 250–2000Hz 满足 `K-250` 小喇叭可闻；定档三总线基准 `AUDIO_BUS_GAIN_BGM=0.30 / SFX=0.42 / UI=0.28` 与 L1–L4 四阶响度，严守 `AUDIO_CLIP_TOTAL=23` 与 `base64 ≤ 120 KB`。零改动 L0 冻结契约 `contracts/audio.ts`，零新增 `src/` `.ts` 文件（零 `.ts.meta`）。
+- **Q2 = A（频率与音域克制）**：`systems-index.md §3.12` v2.17 同批三件套（`K-190`）更新 `AUDIO_PLACE_BEAT_MIN_INTERVAL` `0.035 → 0.070 s`，新增单批封顶 `AUDIO_PLACE_BATCH_MAX_BEATS = 3`（K-241 闭式可达：80ms 飞行批 2 拍、130ms+ 批至多 3 拍、末拍强制落触底帧）；`AUDIO_PLACE_PENTATONIC_RATES` 收窄为 8 档温和音域 `[1.0 … 1.498]`（`MATERIAL_PLACE_RATE_MAX` 2.4→1.75）并配零分配高音等响度微减益 `placeVolumeForRate`；补齐 `sfx_ui_tap` / `sfx_select` 0.08s 限流与 `AUDIO_BOARD_SELECT_RATE = 1.05`。
+- **Q3 = A（`BD-51` 安全轻量 BGM Ducking）**：`SynthAudioBackend` 内置纯声学时长触发（`bus !== 'music' && durationMs >= 300`，守 ADR-0013 零玩法 id）静态压低 music 循环至 `0.70×`（-3.1 dB），经 `holdMs` + 4 步 × 100ms 平滑恢复 `1.0×`，零 `AudioParam` 时间轴自动化，微信 iOS `currentTime === 0` 全免疫。
+- **Q4 = A（试听工具 + 真机人工门 + 备选升级留档）**：新增 `tools/scripts/audio-audition-report.mjs` 声学体检脚本与 `dev/harness/audio-audition.html` 离线情景对比试听页；`checklist.md` 单列真机扫码小喇叭听检人工门（`K-251`）；留档 `upgrade-options.md`（U1 Foley 实录覆写轨 / U2 多变体微扰轮播 / U3 极致减法档 / U4 三档音量与禅意分包 BGM）供真机体验后二次对比决策，本期禁止施工。
+
+**产出**：`production/specs/beads-audio-calm-balance/{spec,tasks,checklist,upgrade-options}.md`；Base Commit `6c16a1b0c438876dd31a832836852fb1428ad356`。教训引用：K-046 / K-169 / K-172 / K-174 / K-190 / K-241 / K-243 / K-250 / K-251。
