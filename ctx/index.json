@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "c655cf62019e6ece874514fe811b33c95919f8f67968723d936b8f150d954f5e",
+      "sha256": "fcd79d75815092bd41ce8c8b706f3e37626fe4c86217aecff19a9b0dde557bf2",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 529777 15655 normal",
+          "summary": "1 production/TASKS-DETAIL.md 529910 15655 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "97d1dee1d3e737011d255caaf1e2010be5bcf50b6e603590c1c907796720d88c",
+      "sha256": "ce2cee15f4a5d31deaa49eb7a15b27ec3cc8bd37ffe584b55c2d0d4145616ea7",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 500 行 / 155982 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 500 行 / 156038 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15655 行 / 529777 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15655 行 / 529910 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81383,9 +81383,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 529777,
+      "tokens": 529910,
       "lines": 15655,
-      "sha256": "9d7ef095ff8eb9924f20c437d6e54190556ea2e6083198cda913ad59e52abd0c",
+      "sha256": "11149ae73822957608887372775dc16f0b6a5459d78f61c4b14634c054ec268c",
       "tier": "normal",
       "sections": [
         {
@@ -81393,7 +81393,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15656,
-          "tokens": 529761,
+          "tokens": 529893,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101286,7 +101286,7 @@
           "level": 2,
           "startLine": 15561,
           "endLine": 15579,
-          "tokens": 498,
+          "tokens": 557,
           "summary": "名称：BGM 生成批——三首候选 + 量化审计 + 试听切换",
           "keywords": [
             "WXG",
@@ -101298,7 +101298,7 @@
           "level": 2,
           "startLine": 15580,
           "endLine": 15602,
-          "tokens": 949,
+          "tokens": 1023,
           "summary": "名称：BGM 重制规划——两版起三方向（规划批）",
           "keywords": [
             "WXG",
@@ -101350,9 +101350,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 155982,
+      "tokens": 156038,
       "lines": 500,
-      "sha256": "79fac491c6d4a489c3ad5d5d766032b49a3007723b987bc154388a3b7d564ae4",
+      "sha256": "f957e008a2ea9e5fcebe15d17bbc2526c77d9f80a90e38253cc11adf80180bde",
       "tier": "hot",
       "sections": [
         {
@@ -101360,7 +101360,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 501,
-          "tokens": 155973,
+          "tokens": 156030,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -124232,9 +124232,9 @@
     },
     {
       "path": "production/specs/beads-bgm-remake/spec.md",
-      "tokens": 2219,
+      "tokens": 2414,
       "lines": 57,
-      "sha256": "2f93b5667b9b5a6d03e1dd6c7ca4f29cdf208d879736518323e73b70622d8aa0",
+      "sha256": "a2d8e6fb1b6be84e674ea20de18cf4e5fe5987e74b221824052c254d2dc467c5",
       "tier": "normal",
       "sections": [
         {
@@ -124242,8 +124242,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 58,
-          "tokens": 2203,
-          "summary": "项目：games/beads · 任务号 WXG-T-1199（规划批）· 2026-12-07 · v0.2 = 按用",
+          "tokens": 2398,
+          "summary": "项目：games/beads · 任务号 WXG-T-1199（规划批）· 2026-12-07 · v0.3 = 对局",
           "keywords": [
             "beads",
             "BGM",
@@ -124274,7 +124274,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 25,
-          "tokens": 380,
+          "tokens": 514,
           "summary": "1 菜单主题曲 主菜单/关卡地图（EP12-S8 起有菜单页；audio-spec §3.1「无主菜单不需标题曲」前提已",
           "keywords": [
             "§3.1",
@@ -124290,7 +124290,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 36,
-          "tokens": 548,
+          "tokens": 564,
           "summary": "1. 路线（拍板）：ElevenLabs Music 单路线（key 就绪，music_v2_5，force_instr",
           "keywords": [
             "ElevenLabs",

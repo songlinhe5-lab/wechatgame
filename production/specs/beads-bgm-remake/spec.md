@@ -1,6 +1,6 @@
 # beads BGM 重制规划（三首全做）· spec v0.2
 
-- 项目：`games/beads` · 任务号 WXG-T-1199（规划批）· 2026-12-07 · v0.2 = 按用户拍板（三首全做 / ElevenLabs 单路线 / 场景分配与循环长度按最佳实践调研定）重写
+- 项目：`games/beads` · 任务号 WXG-T-1199（规划批）· 2026-12-07 · **v0.3 = 对局两首改为按关卡难度映射**（用户 2026-12-07：简单/中等关一首、难/超难关一首——替代 rng 随机轮播，Candy Crush「按关卡类型分曲」先例）；v0.2 = 三首全做 / ElevenLabs 单路线 / 分配与时长按调研定
 - 触发：用户令「重新制作 BGM，至少做两个版本」→ 拍板三首全做
 - 上位文档：`audio-spec.md §1`（基调）/ `§3`（结构）/ `§4.2`（BGM ≤1536 KB）/ `§3.2`（循环点落乐句边界 = 硬要求，判据 A05-21/22）
 
@@ -15,13 +15,13 @@
 
 ## 2. 三首场景分配（拍板：三首全做）
 
-| 曲 | 场景角色 | 方向 | BPM / 调 / 时长 | 形态要点 |
+| 曲 | 场景角色（**v0.3 = 按关卡难度映射**，替代 §3.1b rng 轮播） | 方向 | BPM / 调 / 时长 | 形态要点 |
 |---|---|---|---|---|
-| **1 菜单主题曲** | 主菜单/关卡地图（EP12-S8 起有菜单页；audio-spec §3.1「无主菜单不需标题曲」前提已过时，本轮改判） | **C 糖果节拍**（改造：轻快欢迎感） | ♩=96 / G / **60.000s**（24 小节） | 可记忆 hook、轻盈弹跳；pizzicato + soft shaker 弱律动（菜单停留短，弱律动可接受度高于对局） |
-| **2 对局主 loop** | PLAYING 普通关（主力，停留最长） | **A 手作工坊** | ♩=84 / G / **60.000s**（21 小节） | 音乐盒 + 钢片琴点缀 + 柔木吉他；**少 hook** 垫底；主奏避开马林巴 |
-| **3 对局轮播** | PLAYING 轮播第二首（§3.1 rng 换曲池兑现：排除上一首均匀取一） | **B 纸艺晨光** | ♩=76 / G / **60.000s**（19 小节 4/4 = 76 拍） | 竖琴琶音 + 稀疏钢琴 + 空气 pad，无打击、留白多；与曲 2 同长同调族 ⇒ 边界轮换零接缝风险 |
+| **1 菜单主题曲** | 主菜单/关卡地图（EP12-S8 起有菜单页；audio-spec §3.1「无主菜单不需标题曲」前提已过时，本轮改判） | **C 糖果节拍**（改造：轻快欢迎感） | ♩=96 / G / **60.000s**（24 小节） | 可记忆 hook、轻盈弹跳；pizzicato + soft shaker 弱律动 |
+| **2 简单/中等关** | PLAYING tier 0–1（关卡难度四档的轻两档） | **A 手作工坊** | ♩=84 / G / **60.000s**（21 小节） | 音乐盒 + 钢片琴点缀 + 柔木吉他；**少 hook** 垫底；主奏避开马林巴 |
+| **3 难/超难关** | PLAYING tier 2–3 + boss 关 | **凝神推进**（原 B 纸艺晨光改判） | ♩=84 / G / **60.000s**（21 小节） | 竖琴/钢琴底子 + **低音拨弦 ostinato** 推进感 + 半音色彩点缀张力——守「无鼓组驱动」负面清单（张力靠密度与色彩，非鼓点非音量） |
 
-三首**同长 60.000s**（§3.2 时长恒等式）：菜单曲虽不进换曲池，同长可简化装配/审计并保留互换弹性。原方案 A ♩=72 / B ♩=64 上调至 84/76（消除类 80–110 区间）；C 由 88 上调 96。
+**v0.3 改判要点**：① 对局换曲时机 = **关卡开始（`level:start`）按难度选曲**，非循环边界随机换——关卡切换天然有过渡窗，接缝零风险；② 对局两首**不再要求同长**（同长是 rng 换曲的前提，难度映射下消失；60s 维持 = 整小节口径 + 素材量支撑旋律发展，用户 2026-12-07 裁「30s 显得太短，60s 可接受」）；③ audio-spec §3.1b rng 规则（2026-09-23 裁定）随之改判，T-1201 接入批回写；④ tier→曲 映射表 = tuning 冻结常量（T-1201 落），BOOT 首屏暂用曲 2（温和垫底），菜单进游戏按场景切曲 1。
 
 ## 3. 生成与循环技术方案
 
@@ -30,7 +30,7 @@
 2. **提示词草案**（正文入 `gen-music.mjs` PROMPTS 单源，同 SFX E1 固化模式）：
    - 曲 1：`Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo`
    - 曲 2：`Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo`
-   - 曲 3：`Calm morning paper-craft room, harp arpeggios and sparse soft piano notes with airy pad, G major, 76 BPM, spacious relaxing, no percussion, no vocals, seamless loop, steady tempo`
+   - 曲 3：`Focused puzzle tension, warm harp and soft piano over a gentle low pizzicato ostinato, subtle minor-color accents, G major, 84 BPM, steady creeping momentum, low-key background, no drums, no drum kit, no vocals, seamless loop, steady tempo`
 3. **循环定裁**：生成 62–65s → 乐句边界检测（能量/自相关周期，porch 先例）→ 整小节裁 **60.000s 整** → 首尾 12ms 淡化 → 循环点跳变比量化（目标 ≤1.0×，对照 porch 0.3×）。
 4. **转码**：44.1kHz mono 64kbps（porch 先例档），`gen-music.mjs --kbps 64`。
 

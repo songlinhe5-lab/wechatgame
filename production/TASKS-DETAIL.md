@@ -15564,10 +15564,10 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **状态**：🔄 进行中/阻塞待文件（2026-12-07，CodeBuddy 施工会话）
 
-**背景**：T-1199 v0.2 规划拍板后开工。三首候选（menu/game/rotate）按 spec §3 提示词、ElevenLabs Music 单路线、60s 整。
+**背景**：T-1199 规划拍板后开工；**v0.3 难度映射改判**（用户 2026-12-07 原话「游戏中的曲子一首给简单，中等关，一首给难和超难关？」）替代 audio-spec §3.1b rng 随机轮播。三首候选（menu/easy/hard）按 spec §3 提示词、ElevenLabs Music 单路线、60s 整。
 
 **落地**：
-1. `gen-music.mjs`：`BGM_PRESETS` 三首提示词/时长单源（正本引 spec §2/§3）+ `--all-bgms` 批量 + `--preset menu|game|rotate` 单首再生 + 主流程重构 `genOne()`（单条校验移至分支后）；产物 = `temp/bgm-remake/bgm_{menu,game,rotate}.mp3`（候选未拍板不入库，SFX E1 同惯例）。
+1. `gen-music.mjs`：`BGM_PRESETS` 三首提示词/时长单源（正本引 spec §2/§3，v0.3 命名）+ `--all-bgms` 批量 + `--preset menu|easy|hard` 单首再生 + 主流程重构 `genOne()`（单条校验移至分支后）；产物 = `temp/bgm-remake/bgm_{menu,easy,hard}.mp3`（候选未拍板不入库，SFX E1 同惯例）。
 2. `audit-bgm-loop.mjs`（新）：循环接缝量化审计——实际时长/跳变比（porch 同口径，基线实测 0.06×）/首尾 12ms 淡化/RMS/峰/谱质心；porch 基线全绿验证。
 3. 试听页 `audio-audition.html`：BGM 单按钮改四轨切换（porch 现役 + 三首候选，temp/bgm-remake/），切轨互斥、每轨缓存 decode；清 bgmBase/bgmBuffer 残留。
 
@@ -15581,7 +15581,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：BGM 重制规划——两版起三方向（规划批）
 
-**状态**：✅ 规划完成（2026-12-07，CodeBuddy 规划会话；v0.2 按用户拍板重写）
+**状态**：✅ 规划完成（2026-12-07，CodeBuddy 规划会话；v0.2 按用户拍板重写；**v0.3 难度映射改判**：曲2→简单/中等关 tier 0–1、曲3→难/超难关 tier 2–3+boss（B 纸艺晨光换「凝神推进」），替代 audio-spec §3.1b rng 轮播——接入批 T-1201 须回写登记改判，不静默删除）
 
 **背景**：用户令「重新制作 BGM，至少做两个版本」。现役 `bgm_porch.mp3` = 外部曲（Patterns_on_the_Porch）裁 60.03s / 64kbps mono / 469.2KB，非为本游戏定制；audio-spec §3.1 的「三首随机同长 40.000s」设计从未在文件路线兑现。
 

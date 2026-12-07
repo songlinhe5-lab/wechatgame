@@ -240,8 +240,8 @@ async function playClip(id, opts) {
 const BGM_TRACKS = {
   porch: { label: 'porch 现役', base: 'games/beads/audio/', file: 'bgm_porch.mp3' },
   menu: { label: '曲1 菜单主题曲', base: 'temp/bgm-remake/', file: 'bgm_menu.mp3' },
-  game: { label: '曲2 对局主 loop', base: 'temp/bgm-remake/', file: 'bgm_game.mp3' },
-  rotate: { label: '曲3 对局轮播', base: 'temp/bgm-remake/', file: 'bgm_rotate.mp3' },
+  easy: { label: '曲2 简单/中等关', base: 'temp/bgm-remake/', file: 'bgm_easy.mp3' },
+  hard: { label: '曲3 难/超难关', base: 'temp/bgm-remake/', file: 'bgm_hard.mp3' },
 };
 let bgmTrack = null;
 const bgmBuffers = new Map();

@@ -54,9 +54,12 @@ const PROVIDER = arg('--provider', 'stableaudio'); // stableaudio | eleven
 const MODEL = arg('--model', PROVIDER === 'eleven' ? 'music_v2_5' : 'stable-audio-2.5');
 
 /**
- * [WXG-T-1200] BGM 重制三首 preset（正本 = production/specs/beads-bgm-remake/spec.md §2/§3，v0.2）：
- * 曲 1 菜单主题曲 / 曲 2 对局主 loop / 曲 3 对局轮播——全部 G 大调、60.000s 整（§3.2 恒等式）、
- * 少 hook 垫底、主奏避开马林巴（防与 SFX combo/color_complete 打架）、BPM 落消除类 80–110 区间。
+ * [WXG-T-1200] BGM 重制三首 preset（正本 = production/specs/beads-bgm-remake/spec.md v0.3）：
+ * 曲 1 菜单主题曲 / 曲 2 简单+中等关 / 曲 3 难+超难关（用户 2026-12-07 改判：**按关卡难度映射**，
+ * 替代 audio-spec §3.1b 的 rng 随机轮播—— Candy Crush「按关卡类型分曲」先例；接入批 T-1201
+ * 回写 §3.1b）。全部 G 大调、60s 整、少 hook 垫底、主奏避开马林巴（防与 SFX combo/color_complete
+ * 打架）、BPM 落消除类 80–110 区间、守「无鼓组驱动」负面清单（曲 3 张力 = 低音拨弦 ostinato +
+ * 半音色彩，非鼓点非音量）。
  * 再生：`node gen-music.mjs --all-bgms`（ElevenLabs Music 单路线，计费）；单首 `--preset menu --force`。
  */
 export const BGM_PRESETS = {
@@ -66,16 +69,16 @@ export const BGM_PRESETS = {
     prompt: 'Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo',
     seconds: 60,
   },
-  game: {
-    name: 'bgm_game',
-    label: '曲2 对局主 loop（A 手作工坊）',
+  easy: {
+    name: 'bgm_easy',
+    label: '曲2 简单/中等关（A 手作工坊）',
     prompt: 'Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo',
     seconds: 60,
   },
-  rotate: {
-    name: 'bgm_rotate',
-    label: '曲3 对局轮播（B 纸艺晨光）',
-    prompt: 'Calm morning paper-craft room, harp arpeggios and sparse soft piano notes with airy pad, G major, 76 BPM, spacious relaxing, no percussion, no vocals, seamless loop, steady tempo',
+  hard: {
+    name: 'bgm_hard',
+    label: '曲3 难/超难关（凝神推进）',
+    prompt: 'Focused puzzle tension, warm harp and soft piano over a gentle low pizzicato ostinato, subtle minor-color accents, G major, 84 BPM, steady creeping momentum, low-key background, no drums, no drum kit, no vocals, seamless loop, steady tempo',
     seconds: 60,
   },
 };
@@ -231,7 +234,7 @@ if (flag('--all-bgms')) {
   process.exit(0);
 }
 
-// 单 preset 再生（--preset menu|game|rotate，配 --force 覆盖）。
+// 单 preset 再生（--preset menu|easy|hard，配 --force 覆盖）。
 const PRESET = arg('--preset', '');
 if (PRESET) {
   const p = BGM_PRESETS[PRESET];
@@ -243,7 +246,7 @@ if (PRESET) {
 }
 
 if (!KEY) fallback(`缺 ${keyName}`);
-if (!PROMPT) fallback('缺 --prompt（或用 --preset menu|game|rotate / --all-bgms；接口失败时本提示词可直接贴进网页版）');
+if (!PROMPT) fallback('缺 --prompt（或用 --preset menu|easy|hard / --all-bgms；接口失败时本提示词可直接贴进网页版）');
 if (!(DUR >= LIMITS.min && DUR <= LIMITS.max)) fallback(`时长超范围：${DUR}s（${PROVIDER} 允许 ${LIMITS.min}–${LIMITS.max}s）`);
 if (!['mp3', 'wav'].includes(FORMAT)) fallback('--format 只支持 mp3 | wav');
 if (PROVIDER === 'eleven' && FORMAT !== 'mp3') fallback('ElevenLabs Music 只输出 mp3 ⇒ --format mp3');
