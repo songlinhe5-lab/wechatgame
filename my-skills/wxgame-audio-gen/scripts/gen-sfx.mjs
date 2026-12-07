@@ -717,6 +717,8 @@ const { rows, assets, durations, sizes } = await runOnce(KBPS);
 console.table(rows);
 
 const totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0));
+const rawCount = rows.filter((r) => r.轨 === 'raw').length;
+console.log(`实录轨使用 = ${rawCount}/22 条（其余回落 base DSP）${rawCount === 0 ? ' ｜ ⚠ sfx-raw/ 无素材 ⇒ 本产物与 base 完全相同（U1 档将「点亮但听感不变」）' : ''}`);
 const totalPcm = Object.values(durations).reduce((a, ms) => a + Math.ceil((ms / 1000) * SR) * 4, 0);
 console.log(`base64 总量（进 JS 源码，主包按此计）= ${totalB64} KB ｜ 预算 ${B64_BUDGET_KB} KB ｜ 估算解码 PCM = ${kb(totalPcm)} KB ｜ 预算 ${kb(1_258_291)} KB`);
 if (totalB64 > B64_BUDGET_KB && KBPS !== 64) {
