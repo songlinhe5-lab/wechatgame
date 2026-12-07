@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "6c730ab81f02cc2f38ced98c6ad6ba403ceb2a41ac539002e434b54fae7697eb",
+      "sha256": "34abf7bfa0a404df776258d9df9eeab8559ff6bbc2795233017b3cb6c12488bc",
       "tier": "normal",
       "sections": [
         {
@@ -113060,9 +113060,9 @@
     },
     {
       "path": "production/qa/beads/test-cases-k-ledger-2.md",
-      "tokens": 18611,
-      "lines": 222,
-      "sha256": "11d19bbd0c501d60d23d63aa00bdf200fe47517e0027be9ccb021c9487b9354c",
+      "tokens": 19221,
+      "lines": 230,
+      "sha256": "7051c1c44a4896b18b8e40e7308cf5a6f21121f9001926309ca75b82af7bd315",
       "tier": "normal",
       "sections": [
         {
@@ -113354,10 +113354,26 @@
           ]
         },
         {
-          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "anchor": "§K.5.1-补21 整帧基线第三十次复评修订（2026-12-08 · WXG-T-1206 免费寻珠钮 · 正本 = provenance `s3_frame_recheck_t1206`）",
           "level": 3,
           "startLine": 210,
-          "endLine": 218,
+          "endLine": 217,
+          "tokens": 568,
+          "summary": "通道声明：属插入型改动（承交接单 production/specs/beads-flow-hint-ui 授权，UX 口",
+          "keywords": [
+            "s3_frame_recheck_t1206",
+            "WXG",
+            "provenance",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "level": 3,
+          "startLine": 218,
+          "endLine": 226,
           "tokens": 357,
           "summary": "引用项 内容 出处 QA 处置",
           "keywords": [
@@ -113371,8 +113387,8 @@
         {
           "anchor": "§K.7 本节残留与回改触发器（诚实登记，不得被\"已建例\"掩盖）",
           "level": 3,
-          "startLine": 219,
-          "endLine": 223,
+          "startLine": 227,
+          "endLine": 231,
           "tokens": 288,
           "summary": "① assets-spec 7.13 判据 ③ 的「C12 强读法」引用行需 art 订正（K.6）；② C12 弱读的",
           "keywords": [
@@ -127946,17 +127962,17 @@
     },
     {
       "path": "production/specs/beads-flow-hint-ui/checklist.md",
-      "tokens": 706,
-      "lines": 33,
-      "sha256": "663cca319db5cf0e01675869604760108e05594dff04deb39cbbf14341ca9263",
+      "tokens": 1574,
+      "lines": 41,
+      "sha256": "2be11d2d66552b6b0c183b009fd6a79dba2c2d31e866657c7f9d0c1fd6e069af",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 拼豆心流视觉微态与免费寻珠钮（WXG-T-1206）",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 684,
+          "endLine": 42,
+          "tokens": 1552,
           "summary": "关联：production/specs/beads-flow-hint-ui/spec.md ｜ tasks.md ｜ ",
           "keywords": [
             "Checklist",
@@ -127970,10 +127986,10 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 6,
-          "endLine": 11,
-          "tokens": 127,
-          "summary": "[ ] 已确认前置依赖 WXG-T-1205 已合入当前分支",
+          "startLine": 7,
+          "endLine": 12,
+          "tokens": 220,
+          "summary": "[x] 已确认前置依赖 WXG-T-1205 已合入当前分支",
           "keywords": [
             "WXG",
             "契约与白名单"
@@ -127982,10 +127998,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 12,
-          "endLine": 17,
+          "startLine": 13,
+          "endLine": 18,
           "tokens": 115,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -127998,10 +128014,10 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 18,
-          "endLine": 25,
-          "tokens": 136,
-          "summary": "[ ] flow-hint-ui.test.ts 覆盖 spec.md §6 Scenario 1–6（含禅意可用、冷却",
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 190,
+          "summary": "[x] flow-hint-ui.test.ts 覆盖 spec.md §6 Scenario 1–6（含禅意可用、冷却",
           "keywords": [
             "§6",
             "flow",
@@ -128014,10 +128030,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 26,
-          "endLine": 29,
-          "tokens": 82,
-          "summary": "[ ] 已使用官方脚本 ui-golden-capture.ts 重抓 wxg-t-298-ui-golden.json",
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 130,
+          "summary": "[x] 已使用官方脚本 ui-golden-capture.ts 重抓 wxg-t-298-ui-golden.json",
           "keywords": [
             "golden",
             "capture",
@@ -128030,8 +128046,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 30,
-          "endLine": 34,
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -128041,6 +128057,22 @@
             "DETAIL",
             "WXG",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 执行漂移登记（诚实记录，移交盲审核对）",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 42,
+          "tokens": 617,
+          "summary": "1. 相位门收投影（§20-3 铁律 > spec §3.4-1 字面）：spec 第 94 行字面要求视图内 snap",
+          "keywords": [
+            "§20",
+            "§3.4",
+            "spec",
+            "snap",
+            "执行漂移登记",
+            "诚实记录"
           ]
         }
       ]

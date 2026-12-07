@@ -1444,7 +1444,8 @@
     "s3_mask_asset_recolor_v70": "2026-10-04 **WXG-T-237 v7.0 资产变更归因**（用户裁定「格底的 base 图，槽外面部分的格面要做成透明；绘制格面时先画一层 −0.30 底色，再画格面的 base 与 mask 混合纹理；托盘用的 mask 格面颜色可透明」）。**变更对象 = tint mask 资产**（`tools/mask-preview/cocos-assets/grid-{,holeless-}tint-128-mask.png` 的 **B(shape) 通道**），由定稿 py（`export-cocos-textures*.py`）重导出 + TS 场计算（`packages/framework/src/core/bake/mask-field.ts::computeCellPlanes` 的 b 平面）同步，**两者经 `mask-diff.test.ts` 对拍门禁逐字节一致（0 差异）**。**为何封箱零追改**：封箱比较的是**命令流**（`frame78`/`frame0` 的 kinds/total/sha），而 mask 像素是**资产内容**、不进命令流（blit 命令只带 `fx.base` = 着色基色，未变）⇒ 复评结果 = `frame78`/`frame0` 的 total/kinds/sha **全部不变**，`legacyFlow`/`facet*`/`fixture.*` 全等，**零追改**（本键为「资产变更但命令流不变」的登记，非复评）。**视觉影响面（实测）**：① **盘面逐像素零变化** —— 原 mask 格外 = `base·0.70`，而底色层 `drawTargetTile` 的 `edge = mix(base,−0.30) = round(base×0.7)`，两者同值（±1/255）⇒ 改透明后露出的底色与原合成值一致；② **仅托盘变**（16680px）：格外由 `palette.slot×0.70`(#ADACB0) 变面板白(#FFFFFF)，槽的凹陷感由保留下来的 3dp 斜面 + 槽底承担。**⛔ 一处必守约束（已登记为不变式）**：**槽底不得透明** —— 无孔档槽底是 `0.32` 深坑，透明化会抹平判据 I-5 钉的「有孔 0.70 / 无孔 0.32」分叉 ⇒ shape 仅在**格外**置 0。**一处实现坑（已治根）**：v7.0 的 0↔255 硬台阶长达一整圈，**PIL 的 LANCZOS 与 TS 自实现 LANCZOS 振铃幅度不同**（实测残留 1–9/255）⇒ 单靠 `SHAPE_RINGING_FLOOR` 地板清不掉对方残留 ⇒ 对拍门禁红。治根 = **shape 在 128 空间直接判定、不经缩放**（形状本就是二值语义，边缘 AA 由 R/G 斜面光照承担），py 与 TS 同用 128 空间同一公式 ⇒ 逐字节一致、无需容差。⚠ 另一处实现坑：holeless 档槽口是 **22dp/角 7dp**（⛔ 不可硬编码有孔档的 12/8）⇒ py 侧 128 判定必须用**本档自身**的 `SLOT_HALF_DP`/`SLOT_CORNER_DP`，否则 shape 比槽口大 1dp ⇒ 门禁红。**测试口径变更** = `mask-field.test.ts` 的 I-4「格面 B 满幅实底（零 AA 带）」**前提被推翻** ⇒ 改写为「槽口内 255 / 格外 0 / **纯二值零振铃**」三条（新口径的反向守卫）。",
     "s3_frame_recheck_t1106c": "2026-11-27 · WXG-T-1106 再补（底图通道批 · 复取锚 = 提交 3812739b3d4d637b9c272188712c06c67b7e3905 干净工作树 · 官方复取器重抓 ⇒ 可再生）：真机复验结论 = Cocos 端 graphics 恒在 blit 之上（珠/底 tile 是 tint blit）⇒ 上一批「把描边调用上移到格循环之前」在真机上零观感变化。本批 = 盘面描边多边形逐条打 back:true（framework PolygonCommand 新增 back，adapter 投宿主 backGraphics = Background 节点，节点序最底）⇒ 描边恒在珠面/底 tile 之下，带的内侧被底图盖住。**命令集合与逐 kind 计数逐字不变**（frame78 total 1836：polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1；frame0 total 1290），仅 polygon 命令多出 back 字段 ⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项。腿 1 legacyFlow 96 例逐字节未漂；腿 2/3 facet 层 sha 值多重集全等（键名形态差异为工具输出固有，非漂移）。复取两遍确定性自证 PASS。前态 = 61d09259/c019ba1f。",
     "s3_frame_recheck_t1179": "2026-12-05 · WXG-T-1179 第二十八次复评（选关角标 + 详情说明行 + 倒计时前半哑色批 · 复取锚 = 提交 d83ff307 干净 detached worktree · 官方复取器 + 测试路径实测双证 ⇒ 可再生）：变更源 = `play-page.ts` 倒计时数字 fill 两行（前半 `palette.textDim` / 后半 `palette.text`，`TIMER_CALM_FRAC=0.5` 表现层常量；封箱夹具 remaining=timeTotal 处前半档 ⇒ 数字 text 命令 fill 由 text 改 textDim）。**命令集合与逐 kind 计数逐字不变**（frame0 total 1290；frame78 total 1836：polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1），仅该条 text 的 fill 字段改写 ⇒ 两帧 sha 变、total 差 = 0 ⇒ recheckLedger 无新入账项（口径同 `s3_frame_recheck_t1106c` 纯改写先例）。选关角标腿与详情说明行腿不在封箱两帧（菜单/详情页），零扰动。最强反证 = 珠体族 legacyFlow 96/96 与 facet 45+45 逐字节全等 + 单变量回退（仅还原 play-page.ts ⇒ 12 腿全绿）。复取两遍确定性自证 PASS（腿 4a/4b 两次实测 sha 逐字相同）。前态 = 99c32173/1fe79b3c（T-1106c 态）。⚠ 官方复取器 frame78 读数 = 1838（container 2/2）与测试路径（buildBeadsFrame）1836 差一对容器 = **工具与测试既有不同步**（本批前已存在，非本批引入，已回报规划端另批处置）；本键入账取测试自身代码路径实测值。",
-    "s3_frame_recheck_t1182": "2026-12-06 · WXG-T-1182 第二十九次复评（drawFlights 条件容器 + flow 字段刷新批 · 复取锚 = 提交 b3d17685 干净 detached worktree · 官方复取器 WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1 两遍确定性自证 PASS：两次产物 sha256 逐字相同）：变更源 = `play-page.ts::drawFlights` toTray 路改为「本路有活跃珠才成对开 flightsTray 容器」（预扫 kind===BOARD_TO_TRAY ∧ progress<1，零分配）；封箱两帧 flightCount=0 在早退口 ⇒ **两帧零扰动**——命令集合、逐 kind 计数、frame0=1290 / frame78=1836（polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1）、cases=96/45 与两帧 sha 全部逐字不变。本批唯一夹具改动 = `s3.frame78.flow` 整段刷新（旧 flow 计时器 text 行 fill=#2A2E43 为 T-1179 换色前旧值 ⇒ sha256(flow)=1fe79b3c ≠ 登记 sha；官方复取器重出后仅该 1 行差异：fill #2A2E43 → #6E7288，替换后 sha256(flow.join) === s3.frame78.sha = febe50e7… 成立）。⛔ 手改单行（K-053），整段 = 脚本产物搬运。total 差 = 0 且 sha 不变 ⇒ recheckLedger 无新入账项（口径同 `s3_frame_recheck_t1106c`/`s3_frame_recheck_t1179` 纯改写先例）。后续复评批义务（K.5.1-补20）：凡 render 变更致 frame78.sha 变，flow 须同批经 WXG211_DUMP_FLOW 刷新，守卫 = tests/seal-fixture-consistency.test.ts。"
+    "s3_frame_recheck_t1182": "2026-12-06 · WXG-T-1182 第二十九次复评（drawFlights 条件容器 + flow 字段刷新批 · 复取锚 = 提交 b3d17685 干净 detached worktree · 官方复取器 WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1 两遍确定性自证 PASS：两次产物 sha256 逐字相同）：变更源 = `play-page.ts::drawFlights` toTray 路改为「本路有活跃珠才成对开 flightsTray 容器」（预扫 kind===BOARD_TO_TRAY ∧ progress<1，零分配）；封箱两帧 flightCount=0 在早退口 ⇒ **两帧零扰动**——命令集合、逐 kind 计数、frame0=1290 / frame78=1836（polygon 376 / rect 936 / line 353 / circle 159 / text 10 / container 1 / containerEnd 1）、cases=96/45 与两帧 sha 全部逐字不变。本批唯一夹具改动 = `s3.frame78.flow` 整段刷新（旧 flow 计时器 text 行 fill=#2A2E43 为 T-1179 换色前旧值 ⇒ sha256(flow)=1fe79b3c ≠ 登记 sha；官方复取器重出后仅该 1 行差异：fill #2A2E43 → #6E7288，替换后 sha256(flow.join) === s3.frame78.sha = febe50e7… 成立）。⛔ 手改单行（K-053），整段 = 脚本产物搬运。total 差 = 0 且 sha 不变 ⇒ recheckLedger 无新入账项（口径同 `s3_frame_recheck_t1106c`/`s3_frame_recheck_t1179` 纯改写先例）。后续复评批义务（K.5.1-补21）：凡 render 变更致 frame78.sha 变，flow 须同批经 WXG211_DUMP_FLOW 刷新，守卫 = tests/seal-fixture-consistency.test.ts。",
+    "s3_frame_recheck_t1206": "2026-12-08 · WXG-T-1206 第三十次复评（免费寻珠钮批 · 复取锚 = 提交 f577430f60577bbe67da59efb9570ed085e2c29b 干净工作树 · 官方复取器 WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1 两遍确定性自证 PASS）：变更源 = 承交接单 production/specs/beads-flow-hint-ui 授权（UX 口径已登记 ui-architecture-beads.md §12 / ux-spec.md §3.1/§4/§5），对局 playing 相位新增 0 文字「寻珠指路」胶囊（LOCATE_HINT_RECT，纸底 rect + 准星 1 circle + 4 刻度细 rect，palette.hintBlue；冷却进度条仅冷却期绘制、封箱帧 cd=0 不出；可见门 = 投影布尔 showLocateHint 仅 playing）。流级差分（WXG211_DUMP_FLOW 逐行核对）：唯一插入段 = 帧尾 6 条（rect 20,466,72,48 radius16 纸底 / circle 56,490 r10 准星 / 4 枚 3×5 刻度 rect），两帧各 +6（rect +5 / circle +1，唯一 Δtotal 源）；其余逐字节零差，未解释 0 条。最强反证 = 珠体族 legacyFlow 96/96、facet 层集 45+45 逐字节全等（复取 legacy/facet 与夹具多重集全等）。判据同步 = 常数 T1206_LOCATE_HINT_BUTTON / T1206_LOCATE_HINT_RECTS / T1206_LOCATE_HINT_CIRCLES + 键 30 断言 + 台账 recheck-27-locate-hint（6/6）+ QA 文号 K.5.1-补21。前态 = 第二十九次复评（T-1182 批，键 s3_frame_recheck_t1182）产物 frame0 1290 / frame78 1836。"
   },
   "recheckLedger": {
     "_readme": "[WXG-T-230-B · 机器可读复评台账] 整帧基线漂移的**唯一合法入账口**：每项 = 一次已走 §K.5.1 复评通道的帧级 total 差登记。机械防伪三锁（判据 = tests/bead-style-seal.test.ts「复评台账」两腿）：① 逐帧 Σ 必 ≡ 现役基准对 HEAD 的 total 差（未入账漂移无容身之所）；② witness 必须逐字在本件 provenance[key] 文本内；③ 声明 qaAnchor 的必须在 production/qa/beads/test-cases.md 在案。⛔ 手改基准不入账 = 未走复评通道 ⇒ 报警 FAIL（K-051/K-053）；台账只与复评同步增改，⛔ 不作放行依据（整帧字节锁腿 4a 全效力）。",
@@ -1571,11 +1572,20 @@
         "note": "托盘空槽 mask blit 容器化（用户裁定「槽底走 tint、面板保持压盘面珠」破层序互斥）：帧内 beginContainer(tray)/endContainer 一对，两帧各 +2（T-1096 第二十七次复评）",
         "qaAnchor": "K.5.1-补18",
         "witness": "托盘容器化"
+      },
+      {
+        "id": "recheck-27-locate-hint",
+        "key": "s3_frame_recheck_t1206",
+        "witness": "寻珠钮",
+        "qaAnchor": "K.5.1-补21",
+        "frame0": 6,
+        "frame78": 6,
+        "note": "免费寻珠钮（WXG-T-1206 第三十次复评）：对局 playing 相位帧尾插入 0 文字胶囊（纸底 rect + 准星 circle + 4 刻度 rect），两帧各 +6（rect +5 / circle +1）"
       }
     ]
   },
   "s3": {
-    "capturedFrom": "3812739b3d4d637b9c272188712c06c67b7e3905 · T-1106 底图通道批（盘面描边 back=true）",
+    "capturedFrom": "f577430f60577bbe67da59efb9570ed085e2c29b · WXG-T-1206 寻珠钮批（f577430f 干净工作树）",
     "facetHoleLayer": {
       "ci1-t1-s22": "8ffb8658650290bff31632aea88bbfc0b2fad04a2fce3969f75befacd075f972",
       "ci1-t1-s30": "fdb920c1926658eb2fbfd60c89f74566d1e8b6836ed512f3fb338bd17562d3bd",
@@ -1671,21 +1681,21 @@
       "ci5-tnone-s44": "115c8a6dc80641ed9871d511364cf3e4df4d314c586c49fdc376ce5ed53268b3"
     },
     "frame0": {
-      "total": 1290,
-      "sha": "e05c834242fbbf704c8ef8116a63013b35f1335e83bf7ef89c1a6c765df2b676"
+      "total": 1296,
+      "sha": "3ea7d475c8131d9bbeeb8ec9588420ac6df115b92c0b16059eba7d87f130e876"
     },
     "frame78": {
-      "total": 1836,
+      "total": 1842,
       "kinds": {
         "polygon": 376,
-        "rect": 936,
+        "rect": 941,
         "line": 353,
-        "circle": 159,
+        "circle": 160,
         "container": 1,
         "containerEnd": 1,
         "text": 10
       },
-      "sha": "febe50e7d48f0a9510559d5f247c4f9a8339900086f864d16eda4880293b5bd2",
+      "sha": "662a28cdd9f94e858e2f16357acc1d4988e430ce6ae0af20990ece28341fefe0",
       "filled": 78,
       "fillableTotal": 156,
       "flow": [
@@ -3524,7 +3534,13 @@
         "{\"kind\":\"circle\",\"x\":60,\"y\":1274,\"r\":5,\"fill\":\"#FFFCF6\"}",
         "{\"kind\":\"text\",\"x\":120,\"y\":1274,\"text\":\"★0\",\"fill\":\"#2A2E43\",\"font\":\"28px sans-serif\",\"align\":\"left\",\"baseline\":\"middle\"}",
         "{\"kind\":\"rect\",\"x\":632,\"y\":1250,\"w\":96,\"h\":48,\"fill\":\"#FFFCF6\",\"stroke\":\"#E6DAC3\",\"lineWidth\":1,\"radius\":12}",
-        "{\"kind\":\"text\",\"x\":680,\"y\":1274,\"text\":\"LV 1/1\",\"fill\":\"#2A2E43\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}"
+        "{\"kind\":\"text\",\"x\":680,\"y\":1274,\"text\":\"LV 1/1\",\"fill\":\"#2A2E43\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"rect\",\"x\":20,\"y\":466,\"w\":72,\"h\":48,\"fill\":\"#FFFCF6\",\"stroke\":\"#E6DAC3\",\"lineWidth\":1,\"radius\":16}",
+        "{\"kind\":\"circle\",\"x\":56,\"y\":490,\"r\":10,\"stroke\":\"rgba(61,123,245,1)\",\"lineWidth\":2}",
+        "{\"kind\":\"rect\",\"x\":54.5,\"y\":503,\"w\":3,\"h\":5,\"fill\":\"rgba(61,123,245,1)\"}",
+        "{\"kind\":\"rect\",\"x\":54.5,\"y\":472,\"w\":3,\"h\":5,\"fill\":\"rgba(61,123,245,1)\"}",
+        "{\"kind\":\"rect\",\"x\":38,\"y\":488.5,\"w\":5,\"h\":3,\"fill\":\"rgba(61,123,245,1)\"}",
+        "{\"kind\":\"rect\",\"x\":69,\"y\":488.5,\"w\":5,\"h\":3,\"fill\":\"rgba(61,123,245,1)\"}"
       ]
     },
     "legacyFlow": {

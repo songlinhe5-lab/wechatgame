@@ -207,6 +207,14 @@
 > - **后续复评批义务（本段起生效）**：凡 render 变更致 `frame78.sha` 变，`flow` 须**同批**经 `WXG211_DUMP_FLOW=1` 刷新；机械守卫 = `games/beads/tests/seal-fixture-consistency.test.ts`（`sha256(flow) ≡ sha ∧ flow.length ≡ total`，M4 变异实证：手改一行 ⇒ 当场红）。
 > - **同批收口的 P2-B**：`bead-style-framediff.ts::ARMS` 改从 `registeredStyleIds()` 真源派生（现池四臂 facet-4 同构），护栏翻转为「同构必全等」（用户 2026-12-06 拍板 Q1=A）；差分记录形态见 `bead-visual-style-spec §11.2-e`。
 
+### K.5.1-补21 整帧基线第三十次复评修订（2026-12-08 · WXG-T-1206 免费寻珠钮 · 正本 = provenance `s3_frame_recheck_t1206`）
+
+> - **通道声明**：属**插入型**改动（承交接单 `production/specs/beads-flow-hint-ui` 授权，UX 口径已登记 `ui-architecture-beads.md §12` / `ux-spec.md §3.1/§4/§5`：对局 playing 相位新增 0 文字「寻珠指路」胶囊，`LOCATE_HINT_RECT` 纸底 rect + 准星 1 circle + 4 刻度细 rect，`palette.hintBlue`；冷却进度条仅冷却期绘制、封箱帧 cd=0 不出；可见门 = 投影布尔 `showLocateHint` 仅 playing）；重抓由工程侧跑官方复取器，本文给文号与索引。
+> - **复评锚** = 提交 `f577430f60577bbe67da59efb9570ed085e2c29b`（WXG-T-1206 施工批）干净工作树；官方复取器两遍（`WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1`）产物逐字相同（确定性自证 PASS）。
+> - **编号口径**：本段 ↔ **键 30**；两帧各 **+6**（rect +5 / circle +1，唯一 Δtotal 源）；前态 = 第二十九次复评（T-1182 批，键 `s3_frame_recheck_t1182`）产物 frame0 `1290` / frame78 `1836`，现锚 = `f577430f`（frame0 `1296` / frame78 `1842`，kinds `{"polygon":376,"rect":941,"line":353,"circle":160,"container":1,"containerEnd":1,"text":10}`）。
+> - **流级差分（未解释 0 条）**：`WXG211_DUMP_FLOW` 逐行核对——唯一插入段 = **帧尾 6 条寻珠钮命令**（frame0 行 1290–1295 / frame78 行 1836–1841：纸底 `rect(20,466,72,48,r16)` + 准星 `circle(56,490,r10,hintBlue)` + 4 枚 3×5 刻度 rect），其余逐字节零差；最强反证 = 珠体族 `legacyFlow` 96/96、facet 层集 45+45 与夹具全等。
+> - **判据同步**：新增常数 `T1206_LOCATE_HINT_BUTTON = 6` / `T1206_LOCATE_HINT_RECTS = 5` / `T1206_LOCATE_HINT_CIRCLES = 1` + 键 30 断言 + 台账 `recheck-27-locate-hint`（6/6）+ 腿 4a 两式、前态锁六式、`delta.rect/circle`、`totalDelta`、`s3.frame78.total` 1842 / `kinds.circle` 160 入账；`s3.frame78.flow` 同批经 `WXG211_DUMP_FLOW=1` 刷新（补20 义务，`seal-fixture-consistency.test.ts` 机械守）。
+
 ### K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）
 >
 > | 引用项 | 内容 | 出处 | QA 处置 |
