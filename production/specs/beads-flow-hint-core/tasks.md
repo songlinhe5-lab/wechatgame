@@ -71,3 +71,20 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P1]** `games/beads/src/systems/idle-hint.ts:710-739` — `pickBestNextPass` 将档②（盘面已有同色洞可直填）与档③（拿开露闭环洞）写在同一个行主序循环里并立即 `return true`，导致当档③格行主序靠前（如 `(0,0)`）而档②格靠后（如 `(1,0)`）时优先级倒挂、错误返回档③（违背 `spec.md §3.3`「①托盘可放 → ②盘面直填 → ③闭环挖洞」）；此外 `pickBestNextHint` 两趟均无解返回 `false` 时未调 `writeInvalidTarget(out)` 清空复用槽残留；顺手订正 `idle-hint.ts:572` 与 `input-control.md:30` 注释/文案中「该色珠占据他色格」为「他色珠占据该色格」（P2 口径对齐）。
+  - **目标文件**：`games/beads/src/systems/idle-hint.ts`、`games/beads/design/gdd/input-control.md`、`games/beads/tests/flow-hint-core.test.ts`（同步 `pnpm run framework:sync` 镜像）
+  - **修改要求**：
+    1. `pickBestNextPass` 扫描盘面时，命中档②立即写入 `out` 并 `return true`；命中首个档③仅记录标量 `(t3Row, t3Col, t3Color)` 不早退，全盘无档②时再写入档③并 `return true`（零堆分配）；
+    2. `pickBestNextHint` 两趟均未命中时调用 `return writeInvalidTarget(out);`；
+    3. 订正 `idle-hint.ts:572` 与 `input-control.md:30` 的挡路豆描述为「他色珠占据该色格」；
+    4. 在 `flow-hint-core.test.ts` 新增回归用例：同盘 `(0,0)` 为档③闭环错位珠、`(1,0)` 为档②可直填错位珠且 `freeCount > 0`，断言 `pickBestNextHint` 必选 `(1,0)`（档②）；并断言无解时 `out` 被重置为 `-1/-1/-1/0`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-hint-core.test.ts tests/idle-hint.test.ts`
+
+- [ ] `T-Fix-02` **[P1]** `games/beads/src/game/beads-game.ts:3540-3585` — 部分落子或部分取回导致同色残余锚继续保持（如托盘 4 颗色 2 落掉 1 颗后仍选中色 2，`key === _lastSelectedKey`）时，`_selectedIdleMs` 与 `_selectedIdleFired` 未清零（违背 `spec.md §3.6`「成功落子/取回 ⇒ 归零 `_selectedIdleMs = 0; _selectedIdleFired = false;`」），造成刚落子后 0.3s 误弹脉冲或此前已触发过一次后该组残余永久失去 4.5s 防卡壳兜底；同时 `_setupLevel` 换关/重试复位点漏清 `_lastSelectedKey / _selectedIdleMs / _selectedIdleFired`。
+  - **目标文件**：`games/beads/src/game/beads-game.ts`、`games/beads/tests/flow-hint-core.test.ts`（同步 `pnpm run framework:sync` 镜像）
+  - **修改要求**：
+    1. 在 `BeadsGame` 新增私有方法 `_resetSelectedIdle(resetKey = false): void`（清 `_selectedIdleMs = 0; _selectedIdleFired = false;`，`resetKey` 为真时同步清 `_lastSelectedKey = 0`）；
+    2. 在 `_placeSelected` 成功落子分支（`case 'placed'`）、`retrieveSelectedGroup` 成功取回 ≥1 颗时、`_onOnboardingDirectFill` / 直填落盘后调用 `_resetSelectedIdle()`；在 `_setupLevel`（紧邻 `_resetIdleHint()`）与离开 `playing` 门调用 `_resetSelectedIdle(true)`；
+    3. 在 `flow-hint-core.test.ts` 新增回归用例：托盘持有 3 颗同色珠并选中，先等满 4.5s 触发脉冲（`_selectedIdleFired = true`）并等脉冲自清，再落 1 颗进 1 格空洞（同色残余 2 颗仍选中），推进 4.4s 不应提前触发，越过 4.5s 后再次触发新定位脉冲。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/flow-hint-core.test.ts tests/smart-cadence.test.ts tests/idle-hint.test.ts && pnpm run framework:sync:check && pnpm run verify`
