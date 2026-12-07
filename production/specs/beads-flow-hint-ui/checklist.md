@@ -2,7 +2,7 @@
 
 > 关联：`production/specs/beads-flow-hint-ui/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1206`
 > 执行端开工基线 Commit（合入 WXG-T-1205 后实填）：`de07a9477fba4c9eefe22977c735437056d10e65`（`develop`，2026-12-08 实测 `git rev-parse HEAD`）
-> 施工批提交：`f577430f`（2026-12-08；金样 §12 同笔登记）｜S3 复评批：见 §6 漂移登记
+> 施工批提交：`f577430f`（2026-12-08；金样 §12 同笔登记）｜S3 复评批：`ad9ca6e4`（2026-12-08；见 §6 漂移登记）
 
 ## 1. 契约与白名单
 - [x] 已确认前置依赖 `WXG-T-1205` 已合入当前分支
@@ -29,9 +29,9 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过（K-110 Canvas2D 与 Cocos 双端齐步）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1206` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1206` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1206` 完成状态与实测摘要（一轮盲审 PASS，零 P0/P1，§6 四项偏移均已核验追认）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1206` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0；活跃 249，nextId 253）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
 
 ## 6. 执行漂移登记（诚实记录，移交盲审核对）
 

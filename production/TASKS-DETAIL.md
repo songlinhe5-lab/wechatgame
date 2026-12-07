@@ -15754,7 +15754,13 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：拼豆心流视觉微态与免费寻珠钮（托盘微标 + 挡路透视 + 收拢脉冲 + 寻珠钮）
 
-**状态**：🔄 **规划就绪/待执行端施工（2026-12-07，强前置依赖 WXG-T-1205 合入）**
+**状态**：✅ **完成（2026-12-08）** — 施工提交 `f577430f` + S3 封箱第三十次复评 `ad9ca6e4`（Base `de07a947`）；独立盲审一轮 **PASS**（零 P0/P1 缺陷；§6 四项执行漂移——`showLocateHint` 投影布尔以守 `check:arch §20-3`、`ui-architecture-beads.md §12` 视觉变更登记、用户 2026-12-08 授权的 S3 封箱复评 3 件与 `bead-style-settings.test.ts` 脉冲排空 300ms→900ms——均已逐行核验并追认）。
+
+**盲审实测摘要**：
+- 定向 Vitest 10 文件 **193/193** 全绿（`flow-hint-ui` 17、`flow-hint-core` 17、`play-page` 13、`ux03-render-baseline` 22、`flow-audit-regressions` 28、`snapshot-shards` 9、`camera-feel` 22、`bead-style-settings` 40、`bead-style-seal` 12、`ui-golden` 13）；
+- UI 金样本 `wxg-t-298-ui-golden.json` 仅 `play` 帧变更（590→596：rect +5 / circle +1 / text +0，恰为 0 文字寻珠钮），其余 12 帧 SHA 逐字节未漂移；S3 封箱第三十次复评（`K.5.1-补21`）珠体族 96/96 全等、未解释 0 条；
+- `pnpm run verify` 全量门禁 **PASS 26 / WARN 0 / SKIP 0 / FAIL 0**（含 `typecheck`、`check:arch`、`check:es5spread`、`framework:sync:check`、`check:frozen-values`、`check:contracts`、`test` 全量）；
+- `kb:sync -- --task=WXG-T-1206`：新增 0 / 修改 0 / 激活 0 / 归档 0（活跃 249，nextId 253）。
 
 **目标与范围（包 2/2，承接 WXG-T-1205 视觉表现与 HUD 寻珠入口）**：
 1. **左侧免费「寻珠指路」纯矢量图标钮**：在 `TRAY_BAND.yMax + 16` 左侧落位 `LOCATE_HINT_RECT`（与右侧 `PANORAMA_RECT` 对称，`LOCATE_HINT_HIT_RECT` 满足 `TOUCH_MIN = 88` 零重叠，屏外箭头同步避让）；全模式含禅意可用、`LOCATE_HINT_COOLDOWN_MS = 4000` 免费短冷却，复用包 1 决策器只定位/软选不代打、不扣豆不进录像；新增 `locateHintCooldown` 归 `PLAY_SHARD_FIELDS`。
@@ -15763,4 +15769,4 @@ tick 18.1  引 3.5  空 16.4 ms
 4. **目标单次收拢定位脉冲**：消费包 1 `locatePulse*` 在盘带内绘制 700ms 单次收拢环（`reduceMotion` 退化为静态环，常态 0 零图元）。
 5. **验收与同步**：新增 `flow-hint-ui.test.ts`，同步既有托盘微标渲染断言与 `ux-spec.md`（K-053），通过官方脚本重抓 `wxg-t-298-ui-golden.json`（菜单等非对局帧零漂移）并跑通 `framework:sync` 与全量 `verify`。
 
-**产出**：`production/specs/beads-flow-hint-ui/{spec,tasks,checklist}.md`；前置依赖 `WXG-T-1205`。教训引用：K-052 / K-053 / K-082 / K-110 / K-114 / K-144 / K-243。
+**产出**：`production/specs/beads-flow-hint-ui/{spec,tasks,checklist}.md`；`games/beads/src/{config/tuning/{board,motion},game/{state,snapshot-shards,snapshot-projection,beads-game},game/beads-game/{hit-test,control-map,hud-router,board-camera-controller},view/play-page}.ts`（+ `framework:sync` 镜像）；`games/beads/design/ux/ux-spec.md`、`docs/architecture/ui-architecture-beads.md`；`games/beads/tests/{flow-hint-ui,play-page,ux03-render-baseline,flow-audit-regressions,bead-style-settings,bead-style-seal}.test.ts`、`games/beads/tests/__fixtures__/{wxg-t-298-ui-golden,wxg-t-211-s3-seal}.json`、`production/qa/beads/test-cases-k-ledger-2.md`；Base `de07a947` → 施工 `f577430f` + S3 复评 `ad9ca6e4`。教训引用：K-045 / K-052 / K-053 / K-082 / K-110 / K-114 / K-144 / K-243。
