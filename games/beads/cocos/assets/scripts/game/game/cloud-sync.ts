@@ -398,7 +398,7 @@ export class BeadsCloudSyncController {
   private async _fetchRemoteConfigSafe(): Promise<void> {
     try {
       const cfg = await this._cloud.fetchRemoteConfig?.();
-      if (!cfg || typeof cfg !== 'object') return;
+      if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) return;
       this._remoteConfig = cfg;
       this._opts.onRemoteConfigUpdated?.(cfg);
     } catch {

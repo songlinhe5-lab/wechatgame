@@ -10,20 +10,23 @@ import type {
 /**
  * 最小结构抽象：只描述本 store 真正用到的 `wx-server-sdk` database 表面，
  * 单测注入假件即可，⛔ 不要求安装 `wx-server-sdk`（纯 Node 可测）。
+ * 协议口径对齐真实 SDK（`T-Fix-01`）：`doc().set/update` 入参必为 `{ data }` 外壳；
+ * `doc().get()` 缺文档 reject ⇒ 本 store 单文档读取一律走 `where({ _id })`（主键索引、
+ * 缺文档返回 `{ data: [] }` 零抛错）。
  */
 export interface WechatCloudGetResult {
   readonly data: readonly Record<string, unknown>[];
 }
 
 export interface WechatCloudDocHandleLike {
-  get(): Promise<WechatCloudGetResult>;
-  set(data: Record<string, unknown>): Promise<unknown>;
-  update(data: Record<string, unknown>): Promise<unknown>;
+  get(): Promise<{ readonly data?: Record<string, unknown> }>;
+  set(options: { readonly data: Record<string, unknown> }): Promise<unknown>;
+  update(options: { readonly data: Record<string, unknown> }): Promise<unknown>;
 }
 
 export interface WechatCloudQueryHandleLike {
   get(): Promise<WechatCloudGetResult>;
-  add(data: Record<string, unknown>): Promise<unknown>;
+  add(options: { readonly data: Record<string, unknown> }): Promise<unknown>;
 }
 
 export interface WechatCloudCollectionLike {
@@ -113,10 +116,28 @@ export class WechatCloudDbStore implements GatewayStore {
     return this._db.collection(physical);
   }
 
+  /** 单文档读取统一走 `where({ _id })`：真 SDK `doc().get()` 缺文档 reject，此处零抛错。 */
+  private async _row(
+    col: WechatCloudCollectionLike,
+    docId: string,
+  ): Promise<Record<string, unknown> | null> {
+    const res = await col.where({ _id: docId }).get();
+    const rows = res?.data ?? [];
+    return rows.length > 0 ? rows[0]! : null;
+  }
+
+  /** 物理文档 → `StoredDoc`：只取 `data/updatedAt/revision`，⛔ 不泄漏 `_id`/`_openid`。 */
+  private static _toStoredDoc<T>(row: Record<string, unknown>): StoredDoc<T> {
+    return {
+      data: row['data'] as T,
+      updatedAt: asNumber(row['updatedAt'], 0),
+      revision: asString(row['revision']),
+    };
+  }
+
   async loadDoc<T>(uid: string, collection: string, key: string): Promise<StoredDoc<T> | null> {
-    const res = await this._collection(collection).doc(`${uid}::${key}`).get();
-    const row = res?.data?.[0];
-    return row ? (row as unknown as StoredDoc<T>) : null;
+    const row = await this._row(this._collection(collection), `${uid}::${key}`);
+    return row ? WechatCloudDbStore._toStoredDoc<T>(row) : null;
   }
 
   async saveDoc<T>(
@@ -127,9 +148,10 @@ export class WechatCloudDbStore implements GatewayStore {
     expectedRevision: string | undefined,
     nowMs: number,
   ): Promise<SaveDocResultEnvelope<T>> {
-    const ref = this._collection(collection).doc(`${uid}::${key}`);
-    const res = await ref.get();
-    const existing = res?.data?.[0] as unknown as StoredDoc<T> | undefined;
+    const col = this._collection(collection);
+    const docId = `${uid}::${key}`;
+    const row = await this._row(col, docId);
+    const existing = row ? WechatCloudDbStore._toStoredDoc<T>(row) : null;
     if (existing) {
       if (expectedRevision === undefined || existing.revision !== expectedRevision) {
         return {
@@ -150,13 +172,12 @@ export class WechatCloudDbStore implements GatewayStore {
 
     const revision = nextRevision(existing?.revision);
     const stored: StoredDoc<T> = { data, updatedAt: nowMs, revision };
-    await ref.set(stored as unknown as Record<string, unknown>);
+    await col.doc(docId).set({ data: stored as unknown as Record<string, unknown> });
     return { ok: true, revision };
   }
 
   async getConfig(): Promise<Readonly<Record<string, unknown>>> {
-    const res = await this._db.collection(this._cols.config).doc('global').get();
-    const row = res?.data?.[0];
+    const row = await this._row(this._db.collection(this._cols.config), 'global');
     const data = row?.['data'];
     if (data && typeof data === 'object' && !Array.isArray(data)) {
       return data as Readonly<Record<string, unknown>>;
@@ -182,8 +203,7 @@ export class WechatCloudDbStore implements GatewayStore {
 
   async commitLedger(uid: string, entry: LedgerEntry, nowMs: number): Promise<LedgerResult> {
     const ledger = this._db.collection(this._cols.ledger);
-    const idemRef = ledger.doc(`${uid}::${entry.idempotencyKey}`);
-    const prior = (await idemRef.get())?.data?.[0];
+    const prior = await this._row(ledger, `${uid}::${entry.idempotencyKey}`);
     if (prior) {
       return {
         ok: true,
@@ -193,8 +213,8 @@ export class WechatCloudDbStore implements GatewayStore {
       };
     }
 
-    const balRef = ledger.doc(`${uid}::__balance`);
-    const bal = (await balRef.get())?.data?.[0];
+    const balDocId = `${uid}::__balance`;
+    const bal = await this._row(ledger, balDocId);
     const coins = asNumber(bal?.['coins'], 0);
     const stamina = asNumber(bal?.['stamina'], DEFAULT_STAMINA);
     const nextCoins = coins + (entry.deltaCoins ?? 0);
@@ -206,21 +226,25 @@ export class WechatCloudDbStore implements GatewayStore {
       return { ok: false, coins, stamina, error: 'insufficient stamina' };
     }
 
-    await balRef.set({
-      coins: nextCoins,
-      stamina: nextStamina,
-      unlockedSkinIds: mergeUnlockList(bal?.['unlockedSkinIds'], entry.unlockSkinId),
-      unlockedBeadStyleIds: mergeUnlockList(
-        bal?.['unlockedBeadStyleIds'],
-        entry.unlockBeadStyleId,
-      ),
-      updatedAt: nowMs,
+    await ledger.doc(balDocId).set({
+      data: {
+        coins: nextCoins,
+        stamina: nextStamina,
+        unlockedSkinIds: mergeUnlockList(bal?.['unlockedSkinIds'], entry.unlockSkinId),
+        unlockedBeadStyleIds: mergeUnlockList(
+          bal?.['unlockedBeadStyleIds'],
+          entry.unlockBeadStyleId,
+        ),
+        updatedAt: nowMs,
+      },
     });
-    await idemRef.set({
-      coins: nextCoins,
-      stamina: nextStamina,
-      reason: entry.reason ?? '',
-      committedAt: nowMs,
+    await ledger.doc(`${uid}::${entry.idempotencyKey}`).set({
+      data: {
+        coins: nextCoins,
+        stamina: nextStamina,
+        reason: entry.reason ?? '',
+        committedAt: nowMs,
+      },
     });
     return { ok: true, coins: nextCoins, stamina: nextStamina };
   }
