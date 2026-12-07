@@ -147,3 +147,36 @@ weapp 真机 | ⚠ `[R]` **未取证**：`wx.createWebAudioContext` 是否提供
   目的是不装外部 pack 也能交付音频资产（BGM 走 Stable Audio / ElevenLabs API；音效同；API 全挂时回退本地 DSP）。
   ⚠ 口播已有第二条零 Beatra 的路（§1.3 云端 TTS），**开了 Token Plan 就优先走它**，不必装外部 pack。
 - 与玩法数值无关：不改 `§3` 时长/时序冻结值；`AUDIO_CLIP_TOTAL` 之类是**闭合集**，加/减 clip 必须走变更单并六方原子批。
+
+## 5. 上线前全量再生 Runbook（WXG-T-1198 固化，2026-12-07）
+
+> 用户要求：正式上线前用**同一规格完整重新生成一次** SFX。生成规格已固化为单源
+> `scripts/gen-sfx-cloud.mjs` 的 `PROMPTS`（22 条实际生成用的提示词 + `duration_seconds`）与
+> `GEN_PARAMS`（`eleven_text_to_sound_v2` / `prompt_influence=0.3` / `mp3_44100_128`）。
+
+**历史生成过程留痕（当时 = 2026-12-07 ElevenLabs MCP `text_to_sound_effects` 免费额度）**：
+- 分两批生成（第一批 8 条 place/combo_t1/clear/star/powerup/denied/dissolve/iron_steam @1–2s；
+  第二批 14 条 select/reject/combo_t2/t3/break/urgent_beat/tray_full/stage/panel_in/out/revive_ok/
+  color_complete/timeup/ui_tap @0.5–1.5s）；**当时为把返回文件按名映射回 clip id 而将部分提示词
+  首词错开**——该批措辞已原样固化进 `PROMPTS`（⛔ 不要「规范化」改写：已验收音色与措辞绑定）。
+- 两次重生成：`sfx_denied` 首版「very light airy tap, soft and quiet」生成近静音（peak 0.0003）
+  ⇒ 现行版 `a single soft airy fabric tap, gentle quiet puff sound, clearly audible, dry close
+  recording, no music` @0.8s（**教训：提示词禁纯 quiet 描述**）；`sfx_urgent_beat` 首版 2s 太长
+  ⇒ 现行 0.6s。
+- 源 mp3 留档：`temp/sfx-cloud/sfx_<id>.mp3`（未入库）；入库素材 = `games/beads/audio/sfx-raw/*.mp3`。
+
+**再生步骤（计费操作，逐条可单跑）**：
+1. `node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --check` —— 确认 key/额度（零计费）；
+2. `node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --all --force` —— 22 条全量重生成，
+   直接覆盖 `games/beads/audio/sfx-raw/sfx_<id>.mp3`（失败条目打印 manual 网页版操作指引，逐条补跑
+   用 `--id sfx_xxx --force`）；
+3. **逐条听检**（网页版重生成的新随机性与 API 不同，凡听感不佳的条目改该条 `PROMPTS` 措辞后单条
+   重跑；禁纯 quiet 描述）；
+4. `node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --raw-lowpass` —— 重烧 `audioAssets.ts`
+   （素材全长 + 22.05kHz + 32kbps 降级链 + S9 audit sidecar 全自动；base64/PCM 预算越门会自动降级）；
+5. 验收门：`games/beads/tests/audio-asmr-assets.test.ts`（21 用例含 S9 截伤门）+ `pnpm run verify`
+   （26 项）+ 试听页「E1 入库烧入版」档（`http://127.0.0.1:3210/dev/harness/audio-audition.html`，
+   `node tools/scripts/serve-harness.mjs --port 3210`）人耳过一遍 22 条；
+6. 提交 + `systems-index` 版本行 / changelog 登记实测数字（base64/PCM KB）。
+
+⚠ 再生后 `sfx-raw/asset-audit.json` 会随烧入刷新——它是 S9 门的真源，**必须随素材同批提交**。

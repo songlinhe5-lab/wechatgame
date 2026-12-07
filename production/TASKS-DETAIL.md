@@ -15576,6 +15576,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **边界**：`AUDIO_CLIP_TOTAL`=23 / `audio-events §1` 表 / `contracts/audio.ts` L0 / §5 capMs 数值族 / 合成回退配方 / `--scheme=dspplus` 对照档全族零改动；BGM 文件路线不动。遗留 = E1 现役音效**真机听检**（K-251 人工门）仍待。
 
+**追加（同日，用户令「保留所有音效生成过程，尤其是提示词，正式上线前完整重新生成一次」）**：`gen-sfx-cloud.mjs` 的 `PROMPTS` 升级为 **22 条实际生成规格固化表**（prompt = 当时 MCP 实际调用措辞——与最早单源稿有 9 条首词错开差异，已原样固化 ⛔ 不得规范化改写；`seconds` = 当时请求时长锚=入库素材实测）+ `GEN_PARAMS`（eleven_text_to_sound_v2 / prompt_influence 0.3 / mp3_44100_128）；`secondsFor()`（按 capMs 推导）弃用；denied 现行词 = 重生成版（clearly audible 口径）。完整再生 Runbook 落 `my-skills/wxgame-audio-gen/SKILL.md §5`（两批生成 + 两次重生成的过程留痕、6 步再生流程、S9 audit 随素材同批提交纪律）。`--check/--print-prompts/--dry --all` 零计费自检通过，`check:links` OK，音频机验 21/21 回归绿。
+
 ---
 
 ## WXG-T-1197

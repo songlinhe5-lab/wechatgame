@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "221c111b06bd319e31c028e069368822cb2c008179b7eef6fd641e2d7a909e9c",
+      "sha256": "095bb06a96ac86eac60afe3cd6a2d2c2c030f450ae57f6f9b169d7c69f9d992c",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 528054 15611 normal",
+          "summary": "1 production/TASKS-DETAIL.md 528324 15613 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "c17eb60a4860b8de9514812d5ca1f85560735321b46cb53ec34ae05a9a0ad826",
+      "sha256": "5cf693e1125f47d6dd5de739595d79441ecc8653d55e8952482356d1ba84b276",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 498 行 / 155194 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 498 行 / 155268 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,12 +1136,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15611 行 / 528054 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15613 行 / 528324 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15612 · §WXG-T-1187=15406+24 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15614 · §WXG-T-1187=15406+24 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -78596,17 +78596,17 @@
     },
     {
       "path": "my-skills/wxgame-audio-gen/SKILL.md",
-      "tokens": 3679,
-      "lines": 149,
-      "sha256": "cd0a43ff13ed12843a75ffa5498dbc7dcdd9eb2d2cf373075e74baf957a08e81",
+      "tokens": 4475,
+      "lines": 182,
+      "sha256": "090ced6b51821e9a47e39f5d2bddc30a3e44fe68e5a351918b5454b68948c085",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame 音频资产生成（BGM / SFX 云端 API + 本地兜底）",
           "level": 1,
           "startLine": 6,
-          "endLine": 150,
-          "tokens": 3571,
+          "endLine": 183,
+          "tokens": 4367,
           "summary": "本 skill 属 wxgame 家族（管线顺序与冲突裁决见 my-skills/INDEX.md）。",
           "keywords": [
             "wxgame",
@@ -78753,6 +78753,21 @@
             "skill",
             "与其他音频件",
             "的关系"
+          ]
+        },
+        {
+          "anchor": "§5 上线前全量再生 Runbook（WXG-T-1198 固化，2026-12-07）",
+          "level": 2,
+          "startLine": 151,
+          "endLine": 183,
+          "tokens": 776,
+          "summary": "用户要求：正式上线前用同一规格完整重新生成一次 SFX。生成规格已固化为单源",
+          "keywords": [
+            "Runbook",
+            "WXG",
+            "SFX",
+            "上线前全量再",
+            "固化"
           ]
         }
       ]
@@ -81368,17 +81383,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 528054,
-      "lines": 15611,
-      "sha256": "c3e195e82dd4291e6d5d0a13c992c4e1509362a05af41258fc7d9949153df22b",
+      "tokens": 528324,
+      "lines": 15613,
+      "sha256": "909bf90406cfdaff939aa2b6334b7656a0c98d4b59572d68c545e7ea2a5b2d4b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15612,
-          "tokens": 528037,
+          "endLine": 15614,
+          "tokens": 528307,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101270,8 +101285,8 @@
           "anchor": "§WXG-T-1198",
           "level": 2,
           "startLine": 15561,
-          "endLine": 15580,
-          "tokens": 879,
+          "endLine": 15582,
+          "tokens": 1149,
           "summary": "名称：E1 素材截伤修复——素材全长 + 22.05kHz 降采样（方案 A）",
           "keywords": [
             "WXG",
@@ -101281,8 +101296,8 @@
         {
           "anchor": "§WXG-T-1197",
           "level": 2,
-          "startLine": 15581,
-          "endLine": 15599,
+          "startLine": 15583,
+          "endLine": 15601,
           "tokens": 542,
           "summary": "名称：SFX 音源切换 ElevenLabs 云端真采样（升级实验室拍板 E1 执行批）",
           "keywords": [
@@ -101294,8 +101309,8 @@
         {
           "anchor": "§WXG-T-1196",
           "level": 2,
-          "startLine": 15600,
-          "endLine": 15612,
+          "startLine": 15602,
+          "endLine": 15614,
           "tokens": 596,
           "summary": "名称：音频生成链路切 ElevenLabs + Stable Audio（BGM / SFX）",
           "keywords": [
@@ -101311,9 +101326,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 155194,
+      "tokens": 155268,
       "lines": 498,
-      "sha256": "844d14be49dea4e265988213d2578e5ede23a3e377a6297ca3c2740bf74e998c",
+      "sha256": "f345d69cf76109ceb54d02eac5b090a99209f8b752e054af208bf832d62488ea",
       "tier": "hot",
       "sections": [
         {
@@ -101321,7 +101336,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 499,
-          "tokens": 155185,
+          "tokens": 155260,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

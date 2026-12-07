@@ -52,7 +52,13 @@ function dotenv(p) {
 const env = dotenv(resolve(process.cwd(), '.env.local'));
 
 const PROVIDER = arg('--provider', 'eleven');
-const MODEL = arg('--model', PROVIDER === 'eleven' ? 'eleven_text_to_sound_v2' : 'stable-audio-2.5');
+/** 生成常量（当时 MCP 调用口径，WXG-T-1198 固化）：模型 / prompt_influence / 输出格式。 */
+const GEN_PARAMS = {
+  model: 'eleven_text_to_sound_v2',
+  promptInfluence: 0.3,
+  outputFormat: 'mp3_44100_128',
+};
+const MODEL = arg('--model', PROVIDER === 'eleven' ? GEN_PARAMS.model : 'stable-audio-2.5');
 const OUT_DIR = resolve(arg('--out-dir', 'games/beads/audio/sfx-raw'));
 const FORMAT = arg('--format', 'mp3');
 const FORCE = flag('--force');
@@ -61,50 +67,58 @@ const KEY = (PROVIDER === 'eleven'
   : (process.env.STABILITY_API_KEY ?? env.STABILITY_API_KEY ?? '')).trim();
 const keyName = PROVIDER === 'eleven' ? 'ELEVENLABS_API_KEY' : 'STABILITY_API_KEY';
 
-/** 每条 clip 的英文提示词（网页版可直接贴；与 SFX_TABLE 的 id 一一对应）。 */
+/**
+ * 每条 clip 的**实际生成规格**（WXG-T-1198 固化）：prompt = 当时 ElevenLabs MCP `text_to_sound_effects`
+ * 实际调用用的提示词（⚠ 与最早单源稿有 9 条措辞差——当时为把返回文件按名映射回 clip id 而错开首词，
+ * 已验收音色与这批措辞绑定，⛔ 不要「规范化」改写回旧稿）；seconds = 当时请求的 duration_seconds
+ * （锚 = 入库素材实测时长）。两条教训已吸收：
+ *   ① `sfx_denied` 首版「very light airy tap, soft and quiet」生成近静音（peak 0.0003）⇒ 现行版为
+ *      重生成口径（clearly audible）——**提示词禁纯 quiet 描述**；
+ *   ② `sfx_urgent_beat` 首版 2s 太长（解码 PCM 超预算）⇒ 现行 0.6s。
+ * 重新生成：`node my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs --all --force`（逐条调 API，
+ * 直接落 `sfx-raw/<id>.mp3`，不再依赖首词错开映射）。
+ */
 export const PROMPTS = {
-  sfx_place: 'soft warm wooden bead dropping onto a wooden tray, single short click, mellow, no music',
-  sfx_select: 'light wooden tap with a tiny upward pitch blip, soft, single hit, no music',
-  sfx_reject: 'gentle low wooden knock, dull and non-threatening, single hit, no music',
-  sfx_denied: 'very light airy tap, soft and quiet, single hit, no music',
-  sfx_dissolve: 'soft sandy noise sweep, short gentle whoosh, no music',
-  sfx_powerup: 'soft celesta chime in G major, warm long tail, single note, no music',
-  sfx_combo_t1: 'two ascending marimba notes, soft, short, no music',
-  sfx_combo_t2: 'three quick ascending marimba notes, soft, short, no music',
-  sfx_combo_t3: 'warm marimba chord, soft, short, no music',
-  sfx_combo_break: 'single descending marimba note, soft, short, no music',
-  sfx_urgent_beat: 'soft low heartbeat lub-dub, gentle, non-threatening, no music',
-  sfx_tray_full: 'neutral soft wooden notification tap, two tiny notes, no music',
-  sfx_stage: 'soft cloth swish sweep, short and gentle, no music',
-  sfx_star: 'single bright soft chime, bell-like, short, no music',
-  sfx_panel_in: 'soft drawer sliding open, cloth swish, short, no music',
-  sfx_panel_out: 'soft drawer sliding closed, cloth swish, short, no music',
-  sfx_revive_ok: 'warm glissando chime rising D5 to G5, soft, short, no music',
-  sfx_clear: 'soft celesta arpeggio in G major, warm, short, no music',
-  sfx_ui_tap: 'very short soft wooden tap, tiny, no music',
-  sfx_iron_steam: 'gentle steam hiss from an iron, soft, short, no music',
-  sfx_color_complete: 'warm marimba arpeggio in G major 9, soft, short, no music',
-  sfx_timeup: 'three descending marimba notes D5 B4 G4, soft, short, no music',
+  sfx_place: { prompt: 'soft warm wooden bead dropping onto a wooden tray, single short click, mellow, no music, dry close recording', seconds: 1 },
+  sfx_select: { prompt: 'light wooden tap with a tiny upward pitch blip, soft, single hit, no music', seconds: 0.5 },
+  sfx_reject: { prompt: 'gentle low wooden knock, dull and non-threatening, single hit, no music', seconds: 0.7 },
+  sfx_denied: { prompt: 'a single soft airy fabric tap, gentle quiet puff sound, clearly audible, dry close recording, no music', seconds: 0.8 },
+  sfx_dissolve: { prompt: 'soft sandy noise sweep, short gentle whoosh, no music', seconds: 1 },
+  sfx_powerup: { prompt: 'soft celesta chime in G major, warm long tail, single note, no music', seconds: 1 },
+  sfx_combo_t1: { prompt: 'two ascending marimba notes, soft, short, no music', seconds: 1 },
+  sfx_combo_t2: { prompt: 'quick ascending marimba notes, three, soft, short, no music', seconds: 0.8 },
+  sfx_combo_t3: { prompt: 'marimba chord, warm, soft, short, no music', seconds: 1 },
+  sfx_combo_break: { prompt: 'descending marimba note, single, soft, short, no music', seconds: 0.8 },
+  sfx_urgent_beat: { prompt: 'heartbeat lub-dub, soft low double thump, gentle, non-threatening, no music', seconds: 0.6 },
+  sfx_tray_full: { prompt: 'neutral soft wooden notification tap, two tiny notes, no music', seconds: 1.2 },
+  sfx_stage: { prompt: 'cloth swish sweep, short and gentle, no music', seconds: 1.5 },
+  sfx_star: { prompt: 'single bright soft chime, bell-like, short, no music', seconds: 1 },
+  sfx_panel_in: { prompt: 'drawer sliding open, soft cloth swish, short, no music', seconds: 0.8 },
+  sfx_panel_out: { prompt: 'sliding closed, soft cloth swish, short, no music', seconds: 0.6 },
+  sfx_revive_ok: { prompt: 'glissando chime rising D5 to G5, warm, soft, short, no music', seconds: 1.2 },
+  sfx_clear: { prompt: 'soft celesta arpeggio in G major, warm, short, no music', seconds: 2 },
+  sfx_ui_tap: { prompt: 'very short soft wooden tap, tiny, no music', seconds: 0.5 },
+  sfx_iron_steam: { prompt: 'gentle steam hiss from an iron, soft, short, no music', seconds: 1.5 },
+  sfx_color_complete: { prompt: 'arpeggio in G major 9, warm marimba, soft, short, no music', seconds: 1.5 },
+  sfx_timeup: { prompt: 'three descending marimba notes D5 B4 G4, soft, short, no music', seconds: 1.2 },
 };
 
 const ids = flag('--all')
   ? SFX_TABLE.map((c) => c.id)
   : arg('--id', '').split(',').map((s) => s.trim()).filter(Boolean);
 
-function secondsFor(capMs) {
-  // ElevenLabs 最短 0.5 s；Stable Audio 最短 1 s。多给 0.2 s 余量，交给 gen-sfx.mjs 按 capMs 裁。
-  return PROVIDER === 'eleven'
-    ? Math.min(2, Math.max(0.5, +(capMs / 1000 + 0.2).toFixed(2)))
-    : Math.max(1, Math.ceil(capMs / 1000));
-}
-
 function plan(id) {
   const c = SFX_TABLE.find((x) => x.id === id);
   if (!c) throw new Error(`未知 id：${id}（可选：${SFX_TABLE.map((x) => x.id).join(', ')}）`);
+  const spec = PROMPTS[id];
+  if (!spec) throw new Error(`id 无提示词：${id}`);
+  // [WXG-T-1198] seconds = 表内固化值（= 当时已验收素材的请求时长），不再由 capMs 推导——
+  // 素材轨已全长保留（capMs 只约束合成回退轨），且云端时长语义 = 素材自然长度。
+  // Stable Audio 最短 1s：短条目向上钳（ElevenLabs 不钳，表值即请求值）。
   return {
     id,
-    prompt: PROMPTS[id],
-    seconds: secondsFor(c.capMs),
+    prompt: spec.prompt,
+    seconds: PROVIDER === 'eleven' ? spec.seconds : Math.max(1, spec.seconds),
     capMs: c.capMs,
     out: resolve(OUT_DIR, `${id}.${FORMAT}`),
   };
@@ -113,13 +127,13 @@ function plan(id) {
 async function generate(p) {
   if (!PROMPTS[p.id]) throw new Error(`id 无提示词：${p.id}`);
   if (PROVIDER === 'eleven') {
-    const res = await fetch('https://api.elevenlabs.io/v1/sound-generation?output_format=mp3_44100_128', {
+    const res = await fetch(`https://api.elevenlabs.io/v1/sound-generation?output_format=${GEN_PARAMS.outputFormat}`, {
       method: 'POST',
       headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         text: p.prompt,
         duration_seconds: p.seconds,
-        prompt_influence: 0.3,
+        prompt_influence: GEN_PARAMS.promptInfluence,
         model_id: MODEL,
       }),
     });
@@ -153,7 +167,7 @@ function manual(p, err) {
 
 if (flag('--print-prompts')) {
   console.log(SFX_TABLE.map((c) => JSON.stringify({
-    id: c.id, capMs: c.capMs, out: resolve(OUT_DIR, `${c.id}.${FORMAT}`), prompt: PROMPTS[c.id],
+    id: c.id, capMs: c.capMs, seconds: PROMPTS[c.id]?.seconds, out: resolve(OUT_DIR, `${c.id}.${FORMAT}`), prompt: PROMPTS[c.id]?.prompt,
   })).join('\n'));
   process.exit(0);
 }
