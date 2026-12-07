@@ -121484,9 +121484,9 @@
     },
     {
       "path": "production/specs/beads-audio-upgrade-lab/spec.md",
-      "tokens": 2210,
+      "tokens": 2282,
       "lines": 87,
-      "sha256": "bd75e5d86a428fb05c0578ac3beec730f308bbf0a24f844b21075c1a3c5c6ca0",
+      "sha256": "15944627121084a6d6324133cbdfe1db3e06835ea582368d14e057a1af7e7ade",
       "tier": "normal",
       "sections": [
         {
@@ -121494,7 +121494,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 88,
-          "tokens": 2187,
+          "tokens": 2260,
           "summary": "Feature: beads-audio-upgrade-lab",
           "keywords": [
             "Beads",
@@ -121583,7 +121583,7 @@
           "level": 2,
           "startLine": 62,
           "endLine": 76,
-          "tokens": 293,
+          "tokens": 365,
           "summary": "sfx_place.wav 真木珠/亚克力珠轻落木盘或厚纸垫 80–110ms 手机 10cm 距离录 5 次取最自然 ",
           "keywords": [
             "sfx_place",

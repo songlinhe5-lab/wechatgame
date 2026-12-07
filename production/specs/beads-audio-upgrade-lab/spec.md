@@ -69,8 +69,8 @@ volume 轮转表 [0.96, 1.0, 1.04, 0.98, 1.02]     // ±4% ≈ ±0.35 dB
 | `sfx_ui_tap.wav` | 轻翻厚卡纸 / 木扣轻触 | 30–36ms | 极短极轻 |
 | `sfx_iron_steam.wav` | 真熨斗/布料蒸汽嘶声 | ≤750ms | 柔包络，忌喷气爆点 |
 
-管线自动处理：−45dB 去前导静音 → loudnorm −16 LUFS → `capMs` 硬钳 → 12ms 淡出 → 编码入库。也可用 CC0 采样库（Kenney Impact Sounds / Sonniss GDC 包，注意许可文件随档录入 `sfx-raw/LICENSE.md`）。录入后跑：
-`node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --clips-dir=temp/sfx-clips-u1 --no-assets` → 试听页 U1 档自动点亮。
+管线自动处理：−45dB 去前导静音 → loudnorm −16 LUFS → `capMs` 硬钳 → 12ms 淡出 → 编码入库。**格式宽容（WXG-T-1195）**：`<id>.wav` 优先，缺则自动探 `<id>.m4a` / `<id>.mp3` / `<id>.aac` 并经 macOS 自带 `afconvert` 转 WAV mono@44.1kHz——手机语音备忘录直接导出 m4a 拖入即可，无需额外安装工具。也可用 CC0 采样库（Kenney Impact Sounds / Sonniss GDC 包，注意许可文件随档录入 `sfx-raw/LICENSE.md`）。录入后跑：
+`node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --clips-dir temp/sfx-clips-u1 --no-assets` → 试听页 U1 档自动点亮。
 
 ---
 

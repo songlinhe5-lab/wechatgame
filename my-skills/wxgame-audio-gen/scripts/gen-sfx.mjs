@@ -574,7 +574,23 @@ export function jsRawProcess(mono, capMs, sr = SR) {
 
 /** 实录覆写轨（导出供测试注入 rawDir/tmpDir）。 */
 export function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUDITION_DIR) {
-    const src = join(rawDir, `${id}.wav`);
+    // [WXG-T-1195] 实录素材格式宽容：`<id>.wav` 优先；缺则探 `<id>.m4a` / `<id>.mp3`（手机录音
+    // 常见格式），经 macOS 自带 `afconvert` 转 LEI16 WAV mono@sr 再走原管线（无 afconvert 则跳过该格式）。
+    let src = join(rawDir, `${id}.wav`);
+    if (!existsSync(src)) {
+        // [WXG-T-1195] 实录素材格式宽容：缺 `<id>.wav` 时探手机录音常见格式（m4a/mp3/aac），经 macOS
+        // 自带 `afconvert` 转 LEI16 WAV mono@sr。二进制缺失 ⇒ spawnSync status=null，循环自然全落空回落。
+        for (const alt of ['m4a', 'mp3', 'aac']) {
+            const candidate = join(rawDir, `${id}.${alt}`);
+            if (!existsSync(candidate)) continue;
+            const tmp = join(tmpDir, `${id}.afconvert.wav`);
+            const r = spawnSync('afconvert', ['-f', 'WAVE', '-d', `LEI16@${sr}`, '-c', '1', candidate, tmp], { encoding: 'utf8' });
+            if (r.status === 0 && existsSync(tmp)) {
+                src = tmp;
+                break;
+            }
+        }
+    }
     if (!existsSync(src)) return null;
     const ffmpegPath = findCli('ffmpeg', ['-version']);
     let mono;
