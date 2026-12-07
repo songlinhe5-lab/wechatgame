@@ -1,0 +1,38 @@
+{
+  "batch": "WXG-T-1200 BGM 重制三首生成批",
+  "date": "2026-12-07",
+  "provider": "ElevenLabs Music API",
+  "model": "music_v2_5",
+  "output_format": "mp3_44100_128",
+  "prompt_version": "spec v0.3.1 结构化六段式（正本 = my-skills/wxgame-audio-gen/scripts/gen-music.mjs BGM_PRESETS）",
+  "archive_note": "网页/API 下载原件归档（128kbps 立体声原样保留）；入库版本须经 T-1201 转码 44.1kHz mono 64kbps + 12ms 淡化。注：曲1 request_id 因生成输出截断未记录（2026-12-07），文件指纹以 bytes+dur 为准",
+  "tracks": [
+    {
+      "file": "bgm_menu.mp3",
+      "name": "bgm_menu",
+      "role": "曲1 菜单主题曲（C 糖果节拍 ♩=96 4/4）",
+      "request_id": null,
+      "bytes": 960514,
+      "audit": { "dur": 60.029, "jump": "0.04x", "tailDb": -24.9, "peakDbfs": -2.4, "rmsDbfs": -19.2, "centroidHz": 11221 }
+    },
+    {
+      "file": "bgm_easy.mp3",
+      "name": "bgm_easy",
+      "role": "曲2 简单/中等关（A 手作工坊 ♩=84 3/4 华尔兹）",
+      "request_id": "KgerNAvCFZy4QoJXlsdk",
+      "bytes": 960514,
+      "audit": { "dur": 60.029, "jump": "0.13x", "tailDb": -21.9, "peakDbfs": -3.3, "rmsDbfs": -17.7, "centroidHz": 11280 }
+    },
+    {
+      "file": "bgm_hard.mp3",
+      "name": "bgm_hard",
+      "role": "曲3 难/超难关（凝神推进 ♩=84 4/4）",
+      "request_id": "465FapncZTlvHyOAvhAs",
+      "bytes": 960514,
+      "audit": { "dur": 60.029, "jump": "0.43x", "tailDb": -20.4, "peakDbfs": -6.0, "rmsDbfs": -22.3, "centroidHz": 12494 }
+    }
+  ],
+  "baseline_porch": { "dur": 60.0, "jump": "0.06x", "tailDb": -21.2, "peakDbfs": -0.5, "rmsDbfs": -14.5, "centroidHz": 12366 },
+  "audit_cmd": "node my-skills/wxgame-audio-gen/scripts/audit-bgm-loop.mjs temp/bgm-remake/*.mp3 games/beads/audio/bgm_porch.mp3",
+  "next": "用户试听页四轨连听 ≥2 圈拍板 → T-1201 接入批（tier→曲映射 + 分包 + 转码 64kbps mono + 12ms 淡化）"
+}

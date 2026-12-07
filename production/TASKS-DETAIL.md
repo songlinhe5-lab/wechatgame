@@ -15562,16 +15562,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **名称**：BGM 生成批——三首候选 + 量化审计 + 试听切换
 
-**状态**：🔄 进行中/阻塞待文件（2026-12-07，CodeBuddy 施工会话）
+**状态**：🔄 已生成待试听拍板（2026-12-07，CodeBuddy 施工会话）
 
-**背景**：T-1199 规划拍板后开工；**v0.3 难度映射改判**（用户 2026-12-07 原话「游戏中的曲子一首给简单，中等关，一首给难和超难关？」）替代 audio-spec §3.1b rng 随机轮播。三首候选（menu/easy/hard）按 spec §3 提示词、ElevenLabs Music 单路线、60s 整。
+**背景**：T-1199 规划拍板后开工；**v0.3 难度映射改判**（用户 2026-12-07 原话「游戏中的曲子一首给简单，中等关，一首给难和超难关？」）替代 audio-spec §3.1b rng 随机轮播。三首候选（menu/easy/hard）按 spec §3 提示词、ElevenLabs Music 单路线、60s 整。**生成阻塞已解除**：用户购入 ElevenLabs 付费档，`--all-bgms` 3/3 成功。
 
 **落地**：
 1. `gen-music.mjs`：`BGM_PRESETS` 三首提示词/时长单源（正本引 spec §2/§3，v0.3 命名；**提示词 v0.3.1 结构化优化** = 六段式「用途场景→配器分层→调速拍→动态约束→循环友好（loop-ready ending + no fade out）→否定项」，曲 2 落 3/4 华尔兹）+ `--all-bgms` 批量 + `--preset menu|easy|hard` 单首再生 + 主流程重构 `genOne()`（单条校验移至分支后）；产物 = `temp/bgm-remake/bgm_{menu,easy,hard}.mp3`（候选未拍板不入库，SFX E1 同惯例）。
 2. `audit-bgm-loop.mjs`（新）：循环接缝量化审计——实际时长/跳变比（porch 同口径，基线实测 0.06×）/首尾 12ms 淡化/RMS/峰/谱质心；porch 基线全绿验证。
 3. 试听页 `audio-audition.html`：BGM 单按钮改四轨切换（porch 现役 + 三首候选，temp/bgm-remake/），切轨互斥、每轨缓存 decode；清 bgmBase/bgmBuffer 残留。
 
-**阻塞（诚实登记）**：ElevenLabs Music API = **HTTP 402 `paid_plan_required`**（免费档不含 Music 端点；T-1197 的 SFX 走 sound_generation 不受影响）。解除三路：① ElevenLabs 付费升级 ② 用户提供 `STABILITY_API_KEY`（`.env.local`，`--all-bgms --provider stableaudio` 即跑）③ 网页版 elevenlabs.io/app/music 手动生成（提示词 = `gen-music.mjs BGM_PRESETS`，时长 60s，产物落 `temp/bgm-remake/`）。文件就位后：`audit-bgm-loop.mjs temp/bgm-remake/*.mp3` 量化 → 试听页三首连听 ≥2 圈 → 拍板进 T-1201 接入批。
+**阻塞（已解除 ✅）**：~~ElevenLabs Music API HTTP 402~~（免费档不含 Music 端点）⇒ 用户购入付费档后 `--all-bgms` **3/3 成功**（2026-12-07 晚，music_v2_5 / mp3_44100_128，每首 960514B）。生成原件归档 `games/beads/audio/bgm-raw/`（+`MANIFEST.json`：request_id easy=KgerNAvCFZy4QoJXlsdk / hard=465FapncZTlvHyOAvhAs / menu 未记录留档）。**量化审计四门全绿**：dur 60.029s ≈60s ✓；跳变比 menu 0.04× / easy 0.13× / hard 0.43×（目标 ≤1.0×，porch 基线 0.06× 同量级）✓；末 12ms 淡出 ✓；RMS 垫底（−17.7~−22.3dBFS，低于 SFX 峰值口径）✓。试听工作副本 = `temp/bgm-remake/`。**下一步**：用户试听页四轨连听 ≥2 圈（http://127.0.0.1:3210/dev/harness/audio-audition.html）→ 拍板进 T-1201 接入批；不满意可单首 `--preset <name> --force` 重生成（付费档已通）。
 
 **边界**：零 src 改动；audio-voices/编排零动。
 

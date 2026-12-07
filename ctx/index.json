@@ -424,7 +424,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "61332b1de21cc2279d9eaf457f252460def7bd3f63bce0a8e2558a96578a88ac",
+      "sha256": "e931b75d0bc9e3cd3fc65d8b0dd11f1724926333c54fc9ce7aca6de9ebf26204",
       "tier": "normal",
       "sections": [
         {
@@ -462,7 +462,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 529970 15655 normal",
+          "summary": "1 production/TASKS-DETAIL.md 530085 15655 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -733,7 +733,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "db125fb79c2c1145d217492eb600bb91ce8ad25150418f0815edee3073ff112b",
+      "sha256": "ac6bead44620a2a31a57e8bd7b6ccf66ba95bf7546955715a9674781234a0112",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 500 行 / 156088 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 500 行 / 155986 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15655 行 / 529970 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15655 行 / 530085 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81383,9 +81383,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 529970,
+      "tokens": 530085,
       "lines": 15655,
-      "sha256": "39bb383a385f00b36fa65557e2650d522d8edc51d6f1f840c1eb6917b456cdc9",
+      "sha256": "4242155c5263244ca7c21712e16c903501c683b675d3d7abae2c713b7d01afba",
       "tier": "normal",
       "sections": [
         {
@@ -81393,7 +81393,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15656,
-          "tokens": 529953,
+          "tokens": 530068,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101286,7 +101286,7 @@
           "level": 2,
           "startLine": 15561,
           "endLine": 15579,
-          "tokens": 617,
+          "tokens": 732,
           "summary": "名称：BGM 生成批——三首候选 + 量化审计 + 试听切换",
           "keywords": [
             "WXG",
@@ -101350,9 +101350,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 156088,
+      "tokens": 155986,
       "lines": 500,
-      "sha256": "81cf4109c8aabf29768a10e5008df80552c38ecd037c089451eb50e4840502d5",
+      "sha256": "bbc36382e8cc0453b4cbc92b1570e15951232aae32ce0c3059c5571cdb70f2aa",
       "tier": "hot",
       "sections": [
         {
@@ -101360,7 +101360,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 501,
-          "tokens": 156079,
+          "tokens": 155978,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -124232,9 +124232,9 @@
     },
     {
       "path": "production/specs/beads-bgm-remake/spec.md",
-      "tokens": 2874,
+      "tokens": 2810,
       "lines": 57,
-      "sha256": "c00a4f3dec867c12c950f1bc6cd1967e801e5b533a08e8f2091ea7d69c529027",
+      "sha256": "bdb0b1ce307c992315f798a006ff3d2719988792a71d41ad7ce62c79c9bc2394",
       "tier": "normal",
       "sections": [
         {
@@ -124242,7 +124242,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 58,
-          "tokens": 2858,
+          "tokens": 2794,
           "summary": "项目：games/beads · 任务号 WXG-T-1199（规划批）· 2026-12-07 · v0.3 = 对局",
           "keywords": [
             "beads",
@@ -124290,7 +124290,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 36,
-          "tokens": 988,
+          "tokens": 923,
           "summary": "1. 路线（拍板）：ElevenLabs Music 单路线（key 就绪，music_v2_5，force_instr",
           "keywords": [
             "ElevenLabs",
