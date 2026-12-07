@@ -130,14 +130,14 @@ describe('S5 实录覆写轨（WAV 解析 + 纯 JS 处理）', () => {
     expect(Math.abs(proc[proc.length - 1])).toBeLessThan(0.01);
   });
 
-  it('rawTrackToPcm 实录覆写轨：300ms 超长 WAV ⇒ capMs=120 硬钳位截断', () => {
+  it('rawTrackToPcm 实录覆写轨：300ms 超长 WAV ⇒ capMs=120 硬钳位截断；ogg 路径 async 兼容', async () => {
     const dir = mkTmp();
     try {
       const rawPath = join(dir, 'sfx_place.wav');
       const samples = new Int16Array(Math.round(0.3 * SR)); // 300ms > capMs 120ms
       for (let i = 0; i < samples.length; i++) samples[i] = Math.round(Math.sin((i / 20) * Math.PI) * 20000);
       writeFileSync(rawPath, wavOf(samples, SR));
-      const result = rawTrackToPcm('sfx_place', 120, dir, SR, dir);
+      const result = await rawTrackToPcm('sfx_place', 120, dir, SR, dir);
       expect(result).not.toBeNull();
       expect(result!.ms).toBeLessThanOrEqual(120);
       expect(result!.samples.length, 'capMs 截断必须真实发生').toBeLessThanOrEqual(Math.round(0.12 * SR));

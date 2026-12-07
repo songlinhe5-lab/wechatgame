@@ -575,28 +575,67 @@ export function jsRawProcess(mono, capMs, sr = SR) {
 }
 
 /** 实录覆写轨（导出供测试注入 rawDir/tmpDir）。 */
-export function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUDITION_DIR) {
-    // [WXG-T-1195] 实录素材格式宽容：`<id>.wav` 优先；缺则探 `<id>.m4a` / `<id>.mp3`（手机录音
-    // 常见格式），经 macOS 自带 `afconvert` 转 LEI16 WAV mono@sr 再走原管线（无 afconvert 则跳过该格式）。
+async function decodeOggMono(src, sr) {
+    // [WXG-T-1195] Ogg Vorbis 解码：@wasm-audio-decoders/ogg-vorbis（纯 wasm 零系统依赖——
+    // 本机 ffmpeg 为精简构建无 vorbis 解码器）。注意该 API 全量样本在 flush() 交付。
+    const { OggVorbisDecoder } = await import('@wasm-audio-decoders/ogg-vorbis');
+    const dec = new OggVorbisDecoder();
+    await dec.ready;
+    await dec.decode(new Uint8Array(readFileSync(src)));
+    const out = await dec.flush();
+    const chans = out.channelData;
+    const rate = out.sampleRate;
+    const n = chans[0].length;
+    const monoLen = Math.max(1, Math.round((n / rate) * sr));
+    const mono = new Float64Array(monoLen);
+    for (let i = 0; i < monoLen; i++) {
+        const t = (i * rate) / sr;
+        const i0 = Math.min(n - 1, Math.floor(t));
+        const fr = t - i0;
+        let v = 0;
+        for (let c = 0; c < chans.length; c++) {
+            v += chans[c][i0] * (1 - fr) + (chans[c][i0 + 1] ?? chans[c][i0]) * fr;
+        }
+        mono[i] = v / chans.length;
+    }
+    return mono;
+}
+
+/** 实录覆写轨（导出供测试注入 rawDir/tmpDir）。ogg 路径为 async（wasm 解码），wav 路径同步兼容。 */
+export async function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUDITION_DIR) {
+    const ffmpegPath = findCli('ffmpeg', ['-version']);
+    // [WXG-T-1195] 实录素材格式宽容：`<id>.wav` 优先；缺则按序探 m4a/mp3/aac/ogg——ffmpeg 在位时
+    // 任意格式直读（ogg 仅 ffmpeg 能解，Kenney CC0 包即 ogg）；ffmpeg 缺位时 m4a/mp3/aac 经
+    // macOS 自带 `afconvert` 转 LEI16 WAV mono@sr（二进制缺失 ⇒ spawnSync status=null 自然回落）。
     let src = join(rawDir, `${id}.wav`);
     if (!existsSync(src)) {
-        // [WXG-T-1195] 实录素材格式宽容：缺 `<id>.wav` 时探手机录音常见格式（m4a/mp3/aac），经 macOS
-        // 自带 `afconvert` 转 LEI16 WAV mono@sr。二进制缺失 ⇒ spawnSync status=null，循环自然全落空回落。
-        for (const alt of ['m4a', 'mp3', 'aac']) {
+        const alts = ffmpegPath ? ['m4a', 'mp3', 'aac', 'ogg'] : ['m4a', 'mp3', 'aac'];
+        for (const alt of alts) {
             const candidate = join(rawDir, `${id}.${alt}`);
-            if (!existsSync(candidate)) continue;
-            const tmp = join(tmpDir, `${id}.afconvert.wav`);
-            const r = spawnSync('afconvert', ['-f', 'WAVE', '-d', `LEI16@${sr}`, '-c', '1', candidate, tmp], { encoding: 'utf8' });
-            if (r.status === 0 && existsSync(tmp)) {
-                src = tmp;
+            if (existsSync(candidate)) {
+                src = candidate;
                 break;
+            }
+        }
+        if (!existsSync(src) && !ffmpegPath) {
+            for (const alt of ['m4a', 'mp3', 'aac']) {
+                const candidate = join(rawDir, `${id}.${alt}`);
+                if (!existsSync(candidate)) continue;
+                const tmp = join(tmpDir, `${id}.afconvert.wav`);
+                const r = spawnSync('afconvert', ['-f', 'WAVE', '-d', `LEI16@${sr}`, '-c', '1', candidate, tmp], { encoding: 'utf8' });
+                if (r.status === 0 && existsSync(tmp)) {
+                    src = tmp;
+                    break;
+                }
             }
         }
     }
     if (!existsSync(src)) return null;
-    const ffmpegPath = findCli('ffmpeg', ['-version']);
+    const isOgg = src.endsWith('.ogg');
     let mono;
-    if (ffmpegPath) {
+    if (isOgg) {
+        mono = await decodeOggMono(src, sr);
+    } else if (ffmpegPath) {
         const tmp = join(tmpDir, `${id}.raw.wav`);
         const r = spawnSync(ffmpegPath, ['-y', '-i', src, '-ac', '1', '-ar', String(sr),
             '-af', 'silenceremove=start_periods=1:start_threshold=-45dB,loudnorm=-16:tp=-1.5', tmp], { encoding: 'utf8' });
@@ -606,14 +645,14 @@ export function rawTrackToPcm(id, capMs, rawDir = RAW_DIR, sr = SR, tmpDir = AUD
     } else {
         mono = readWavMono(src, sr);
     }
-    const proc = ffmpegPath ? (() => {
+    const proc = isOgg || !ffmpegPath ? jsRawProcess(mono, capMs, sr) : (() => {
         // ffmpeg 已做 loudnorm：仅补 capMs 硬钳位 + 12ms 淡出。
         const capN = Math.round((capMs / 1000) * sr);
         const x = mono.length > capN ? mono.subarray(0, capN) : Float64Array.from(mono);
         const fade = Math.min(x.length, Math.round(0.012 * sr));
         for (let i = 0; i < fade; i++) x[x.length - 1 - i] *= i / fade;
         return x;
-    })() : jsRawProcess(mono, capMs, sr);
+    })();
     const samples = new Int16Array(proc.length);
     for (let i = 0; i < proc.length; i++) samples[i] = Math.max(-32768, Math.min(32767, Math.round(proc[i] * 32767)));
     return { samples, ms: +((samples.length / sr) * 1000).toFixed(1) };
@@ -690,7 +729,7 @@ async function runOnce(kbps) {
     const durations = {};
     const sizes = {};
     for (const c of SFX_TABLE) {
-        const raw = rawTrackToPcm(c.id, c.capMs);
+        const raw = await rawTrackToPcm(c.id, c.capMs);
         let { samples, ms } = raw ?? renderClip(c);
         // [WXG-T-1195] dspplus 方案位：仅 base DSP 轨追加后处理（实录 raw 轨保持原样——实录不改良）。
         if (!raw && SCHEME === 'dspplus') samples = applyDspPlus(samples, SR);
