@@ -48,11 +48,14 @@
 
 <h2>BGM 与三总线</h2>
 <div class="row">
-  <button id="bgm">▶ BGM bgm_porch（G 大调）</button>
+  <button class="bgm-btn" data-track="porch">▶ porch 现役</button>
+  <button class="bgm-btn" data-track="menu">▶ 曲1 菜单主题曲</button>
+  <button class="bgm-btn" data-track="game">▶ 曲2 对局主 loop</button>
+  <button class="bgm-btn" data-track="rotate">▶ 曲3 对局轮播</button>
   <label>Music <input id="g-music" type="range" min="0" max="1" step="0.01" value="0.30"></label>
   <label>SFX <input id="g-sfx" type="range" min="0" max="1" step="0.01" value="0.42"></label>
   <label>UI <input id="g-ui" type="range" min="0" max="1" step="0.01" value="0.28"></label>
-  <span class="hint">Ducking 时 Music 压 0.70×（≈ −3.1 dB）</span>
+  <span class="hint">Ducking 时 Music 压 0.70×（≈ −3.1 dB）；候选三首 = temp/bgm-remake/（WXG-T-1200，每首连听 ≥2 圈验循环点）</span>
 </div>
 
 <h2>22 条 SFX 单点试听（标签 = 四阶响度档 ｜ 括号 = 有效增益）</h2>
@@ -90,9 +93,7 @@ const VOICES = [
 // 多候选路径：兼容三种静态服根 —— ① 仓库根（page 在 /dev/harness/ 下）② dev/harness（page 在根）
 // ③ 站点根绝对路径。先探测仓库资源根前缀，再按方案拼目录（fetch 404 不算错，全落空才报错）。
 const ROOTS = ['../', '', '/'];
-const BGM_BASES = ROOTS.map((r) => r + 'games/beads/audio/');
 let rootPrefix = null;
-let bgmBase = null;
 // [WXG-T-1195] 5 方案 + E1 云端对照：dir = 试听产物目录（temp/ 下）；overlay = 行为档模拟。
 const SCHEMES = {
   v0: { label: 'V0 现版基线', dir: 'sfx-clips' },
@@ -124,8 +125,7 @@ async function ensureRoot() {
     throw new Error('找不到 temp/sfx-clips/*.mp3 —— 请以仓库根为静态服根打开（npx serve . → /dev/harness/audio-audition.html），或先跑 gen-sfx.mjs 生成试听产物');
   }
   rootPrefix = clipBase.slice(0, clipBase.indexOf('temp/') + 'temp/'.length); // 截到 'temp/' 含尾斜杠（'/temp/'、'../temp/'、'temp/'）
-  bgmBase = await resolveBase(BGM_BASES, 'bgm_porch.mp3');
-  log(`[${now()}] 📁 资源根=${rootPrefix || '(站点根)'} bgm=${bgmBase ?? '未找到（BGM 不可用）'}`);
+  log(`[${now()}] 📁 资源根=${rootPrefix || '(站点根)'}`);
 }
 function schemeBase(s) {
   return rootPrefix + (SCHEMES[s || scheme] || SCHEMES.v0).dir + '/';
@@ -140,7 +140,6 @@ function now() { return new Date().toTimeString().slice(0, 8); }
 
 let ctx = null;
 let busGain = { music: null, sfx: null, ui: null };
-let bgmBuffer = null;
 let bgmSource = null;
 let musicDuck = 1; // BD-51 静态压低系数
 const musicBase = () => parseFloat(document.getElementById('g-music').value);
@@ -237,36 +236,64 @@ async function playClip(id, opts) {
   duck(v[4], id);
 }
 
-document.getElementById('bgm').addEventListener('click', async (e) => {
-  ensureCtx();
+// [WXG-T-1200] BGM 轨道表：现役 porch + 三首重制候选（temp/bgm-remake/，未拍板不入库）。
+const BGM_TRACKS = {
+  porch: { label: 'porch 现役', base: 'games/beads/audio/', file: 'bgm_porch.mp3' },
+  menu: { label: '曲1 菜单主题曲', base: 'temp/bgm-remake/', file: 'bgm_menu.mp3' },
+  game: { label: '曲2 对局主 loop', base: 'temp/bgm-remake/', file: 'bgm_game.mp3' },
+  rotate: { label: '曲3 对局轮播', base: 'temp/bgm-remake/', file: 'bgm_rotate.mp3' },
+};
+let bgmTrack = null;
+const bgmBuffers = new Map();
+
+function stopBgm() {
   if (bgmSource) {
     try { bgmSource.stop(); } catch (_) { /* 已停止 */ }
     bgmSource = null;
-    for (const t of duckTimers) clearTimeout(t);
-    duckTimers.length = 0;
-    musicDuck = 1;
-    syncGains();
-    e.target.textContent = '▶ BGM bgm_porch（G 大调）';
-    e.target.classList.remove('on');
-    log(`[${now()}] ⏹ BGM 停止（Ducking 复位 1.0×）`);
-    return;
   }
-  if (!bgmBuffer) {
-    await ensureRoot();
-    if (!bgmBase) throw new Error('BGM 加载失败 —— 找不到 games/beads/audio/bgm_porch.mp3（请以仓库根为静态服根打开）');
-    const res = await fetch(bgmBase + 'bgm_porch.mp3');
-    if (!res.ok) throw new Error('BGM 加载失败（' + bgmBase + 'bgm_porch.mp3 → ' + res.status + '）');
-    bgmBuffer = await ctx.decodeAudioData(await res.arrayBuffer());
-  }
-  bgmSource = ctx.createBufferSource();
-  bgmSource.buffer = bgmBuffer;
-  bgmSource.loop = true;
-  bgmSource.connect(busGain.music);
-  bgmSource.start();
-  e.target.textContent = '⏹ BGM 停止';
-  e.target.classList.add('on');
-  log(`[${now()}] 🎵 BGM 循环播放（幂等：重复 play 不跳针由后端契约守）`);
-});
+  for (const t of duckTimers) clearTimeout(t);
+  duckTimers.length = 0;
+  musicDuck = 1;
+  syncGains();
+}
+
+for (const btn of document.querySelectorAll('.bgm-btn')) {
+  btn.addEventListener('click', async (e) => {
+    ensureCtx();
+    const key = e.target.dataset.track;
+    if (bgmTrack === key) { // 再点同键 = 停止
+      stopBgm();
+      e.target.textContent = '▶ ' + BGM_TRACKS[key].label;
+      e.target.classList.remove('on');
+      bgmTrack = null;
+      log(`[${now()}] ⏹ BGM 停止（Ducking 复位 1.0×）`);
+      return;
+    }
+    // 切轨：停旧
+    stopBgm();
+    for (const b of document.querySelectorAll('.bgm-btn')) {
+      b.textContent = '▶ ' + BGM_TRACKS[b.dataset.track].label;
+      b.classList.remove('on');
+    }
+    const t = BGM_TRACKS[key];
+    if (!bgmBuffers.has(key)) {
+      const base = await resolveBase(ROOTS.map((r) => r + t.base), t.file);
+      if (!base) throw new Error(`BGM 加载失败 —— 找不到 ${t.base}${t.file}（以仓库根为静态服根打开；候选须先跑 gen-music.mjs --all-bgms）`);
+      const res = await fetch(base + t.file);
+      if (!res.ok) throw new Error(`BGM 加载失败（${base}${t.file} → ${res.status}）`);
+      bgmBuffers.set(key, await ctx.decodeAudioData(await res.arrayBuffer()));
+    }
+    bgmSource = ctx.createBufferSource();
+    bgmSource.buffer = bgmBuffers.get(key);
+    bgmSource.loop = true;
+    bgmSource.connect(busGain.music);
+    bgmSource.start();
+    bgmTrack = key;
+    e.target.textContent = '⏹ 停止（' + t.label + '）';
+    e.target.classList.add('on');
+    log(`[${now()}] 🎵 BGM 循环播放：${t.label}（每首连听 ≥2 圈验循环点，audio-spec §3.2）`);
+  });
+}
 
 // ── 22 条单点按钮 ──
 const clipsEl = document.getElementById('clips');

@@ -15558,6 +15558,25 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1200
+
+**名称**：BGM 生成批——三首候选 + 量化审计 + 试听切换
+
+**状态**：🔄 进行中/阻塞待文件（2026-12-07，CodeBuddy 施工会话）
+
+**背景**：T-1199 v0.2 规划拍板后开工。三首候选（menu/game/rotate）按 spec §3 提示词、ElevenLabs Music 单路线、60s 整。
+
+**落地**：
+1. `gen-music.mjs`：`BGM_PRESETS` 三首提示词/时长单源（正本引 spec §2/§3）+ `--all-bgms` 批量 + `--preset menu|game|rotate` 单首再生 + 主流程重构 `genOne()`（单条校验移至分支后）；产物 = `temp/bgm-remake/bgm_{menu,game,rotate}.mp3`（候选未拍板不入库，SFX E1 同惯例）。
+2. `audit-bgm-loop.mjs`（新）：循环接缝量化审计——实际时长/跳变比（porch 同口径，基线实测 0.06×）/首尾 12ms 淡化/RMS/峰/谱质心；porch 基线全绿验证。
+3. 试听页 `audio-audition.html`：BGM 单按钮改四轨切换（porch 现役 + 三首候选，temp/bgm-remake/），切轨互斥、每轨缓存 decode；清 bgmBase/bgmBuffer 残留。
+
+**阻塞（诚实登记）**：ElevenLabs Music API = **HTTP 402 `paid_plan_required`**（免费档不含 Music 端点；T-1197 的 SFX 走 sound_generation 不受影响）。解除三路：① ElevenLabs 付费升级 ② 用户提供 `STABILITY_API_KEY`（`.env.local`，`--all-bgms --provider stableaudio` 即跑）③ 网页版 elevenlabs.io/app/music 手动生成（提示词 = `gen-music.mjs BGM_PRESETS`，时长 60s，产物落 `temp/bgm-remake/`）。文件就位后：`audit-bgm-loop.mjs temp/bgm-remake/*.mp3` 量化 → 试听页三首连听 ≥2 圈 → 拍板进 T-1201 接入批。
+
+**边界**：零 src 改动；audio-voices/编排零动。
+
+---
+
 ## WXG-T-1199
 
 **名称**：BGM 重制规划——两版起三方向（规划批）

@@ -24,9 +24,9 @@
  *   --provider eleven 改用 ElevenLabs Music；--kbps 64 走 ffmpeg 转码（守 audio-spec §4.2 BGM ≤1536 KB）
  */
 
-import { readFileSync, writeFileSync, mkdirSync, renameSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, join } from 'node:path';
 
 const argv = process.argv.slice(2);
 const flag = (f) => argv.includes(f);
@@ -52,6 +52,36 @@ const env = dotenv(resolve(process.cwd(), '.env.local'));
 
 const PROVIDER = arg('--provider', 'stableaudio'); // stableaudio | eleven
 const MODEL = arg('--model', PROVIDER === 'eleven' ? 'music_v2_5' : 'stable-audio-2.5');
+
+/**
+ * [WXG-T-1200] BGM 重制三首 preset（正本 = production/specs/beads-bgm-remake/spec.md §2/§3，v0.2）：
+ * 曲 1 菜单主题曲 / 曲 2 对局主 loop / 曲 3 对局轮播——全部 G 大调、60.000s 整（§3.2 恒等式）、
+ * 少 hook 垫底、主奏避开马林巴（防与 SFX combo/color_complete 打架）、BPM 落消除类 80–110 区间。
+ * 再生：`node gen-music.mjs --all-bgms`（ElevenLabs Music 单路线，计费）；单首 `--preset menu --force`。
+ */
+export const BGM_PRESETS = {
+  menu: {
+    name: 'bgm_menu',
+    label: '曲1 菜单主题曲（C 糖果节拍）',
+    prompt: 'Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo',
+    seconds: 60,
+  },
+  game: {
+    name: 'bgm_game',
+    label: '曲2 对局主 loop（A 手作工坊）',
+    prompt: 'Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo',
+    seconds: 60,
+  },
+  rotate: {
+    name: 'bgm_rotate',
+    label: '曲3 对局轮播（B 纸艺晨光）',
+    prompt: 'Calm morning paper-craft room, harp arpeggios and sparse soft piano notes with airy pad, G major, 76 BPM, spacious relaxing, no percussion, no vocals, seamless loop, steady tempo',
+    seconds: 60,
+  },
+};
+
+const BGMS_OUT_DIR = 'temp/bgm-remake'; // 候选未拍板不入库（SFX E1 同惯例：拍板后才落 audio/）
+
 const PROMPT = arg('--prompt', '');
 const DUR = Number(arg('--duration', '60'));
 const FORMAT = arg('--format', 'mp3'); // mp3 | wav
@@ -59,6 +89,7 @@ const KBPS = parseInt(arg('--kbps', '64'), 10);
 const FADE = Number(arg('--fade', '0.012'));
 const OUT = resolve(arg('--out', 'temp/bgm_generated.mp3'));
 const SEED = arg('--seed', '');
+const FORCE = flag('--force');
 
 const KEY = PROVIDER === 'eleven'
   ? (process.env.ELEVENLABS_API_KEY ?? env.ELEVENLABS_API_KEY ?? '').trim()
@@ -101,82 +132,118 @@ if (flag('--check')) {
   process.exit(KEY ? 0 : 2);
 }
 
+// [WXG-T-1200] 单条路径的参数校验移到批量/preset 分支之后（--all-bgms 不带 --prompt，勿在此拦）。
+
+/** 生成一首：fetch + 首尾 12ms 淡化 + 64kbps 转码（[WXG-T-1200] 从顶层线性流程抽出，供批量复用）。 */
+async function genOne({ prompt, seconds, out }) {
+  const t0 = Date.now();
+  let res;
+  let requestId = null;
+  let seed = SEED || null;
+
+  if (PROVIDER === 'eleven') {
+    const url = 'https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128';
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        prompt,
+        music_length_ms: Math.round(seconds * 1000),
+        model_id: MODEL,
+        force_instrumental: true,
+      }),
+    });
+    requestId = res.headers.get('song-id');
+  } else {
+    const form = new FormData();
+    form.set('prompt', prompt);
+    form.set('duration', String(seconds));
+    form.set('model', MODEL);
+    form.set('output_format', FORMAT);
+    if (SEED) form.set('seed', SEED);
+    res = await fetch('https://api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${KEY}`, accept: 'audio/*' },
+      body: form,
+    });
+    seed = res.headers.get('seed') ?? seed;
+  }
+
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    fallback(`HTTP ${res.status} · ${((Date.now() - t0) / 1000).toFixed(1)}s · ${body.slice(0, 400)}`);
+  }
+
+  const buf = Buffer.from(await res.arrayBuffer());
+  mkdirSync(dirname(out), { recursive: true });
+  const tmp = out.replace(/(\.[^.]+)$/, '.dl$1');
+  writeFileSync(tmp, buf);
+
+  // 首尾淡化 + 降码率（缺 ffmpeg 时保留原字节并告警，不静默丢处理）
+  let post = { applied: false };
+  const ff = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
+  if (ff.status === 0) {
+    const filters = [];
+    if (FADE > 0) filters.push(`afade=t=in:st=0:d=${FADE}`, `afade=t=out:st=${Math.max(0, seconds - FADE).toFixed(3)}:d=${FADE}`);
+    const codec = FORMAT === 'wav' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'libmp3lame', '-b:a', `${KBPS}k`];
+    const args = ['-y', '-loglevel', 'error', '-i', tmp];
+    if (filters.length) args.push('-af', filters.join(','));
+    args.push(...codec, out);
+    const r = spawnSync('ffmpeg', args, { encoding: 'utf8' });
+    if (r.status === 0) {
+      rmSync(tmp, { force: true });
+      post = { applied: true, fade: FADE || null, kbps: FORMAT === 'wav' ? null : KBPS };
+    } else {
+      renameSync(tmp, out);
+      post = { applied: false, reason: (r.stderr || '').slice(0, 200) };
+    }
+  } else {
+    renameSync(tmp, out);
+    if (ff.status !== 0) post = { applied: false, reason: 'ffmpeg 缺失 ⇒ 未淡化/未转码' };
+  }
+
+  const size = readFileSync(out).length;
+  const info = {
+    out, bytes: size, KB: +(size / 1024).toFixed(1),
+    provider: PROVIDER, model: MODEL, duration: seconds, format: FORMAT,
+    seed, request_id: requestId, post,
+    next: '用 audit-bgm-loop.mjs 量化循环接缝；循环点必须真听复验后才可写"无缝"（audio-spec §3.2）',
+  };
+  console.log(JSON.stringify(info, null, 2));
+  return info;
+}
+
+// [WXG-T-1200] 批量：三首 BGM 候选一次生成（计费；--force 覆盖已存在）。
+if (flag('--all-bgms')) {
+  if (!KEY) fallback(`缺 ${keyName}`);
+  mkdirSync(BGMS_OUT_DIR, { recursive: true });
+  const results = [];
+  for (const p of Object.values(BGM_PRESETS)) {
+    const out = join(BGMS_OUT_DIR, `${p.name}.mp3`);
+    if (existsSync(out) && !FORCE) {
+      console.log(`⏭ 已存在（--force 覆盖）：${out}`);
+      continue;
+    }
+    console.log(`🎵 ${p.label} → ${out}`);
+    results.push({ label: p.label, ...(await genOne({ prompt: p.prompt, seconds: p.seconds, out })) });
+  }
+  console.log(`\n完成 ${results.length}/${Object.keys(BGM_PRESETS).length} · 量化审计：node my-skills/wxgame-audio-gen/scripts/audit-bgm-loop.mjs`);
+  process.exit(0);
+}
+
+// 单 preset 再生（--preset menu|game|rotate，配 --force 覆盖）。
+const PRESET = arg('--preset', '');
+if (PRESET) {
+  const p = BGM_PRESETS[PRESET];
+  if (!p) fallback(`未知 preset：${PRESET}（可选 ${Object.keys(BGM_PRESETS).join(' / ')}）`);
+  if (!KEY) fallback(`缺 ${keyName}`);
+  const out = resolve(arg('--out', join(BGMS_OUT_DIR, `${p.name}.mp3`)));
+  await genOne({ prompt: p.prompt, seconds: p.seconds, out });
+  process.exit(0);
+}
+
 if (!KEY) fallback(`缺 ${keyName}`);
-if (!PROMPT) fallback('缺 --prompt（接口失败时本提示词可直接贴进网页版）');
+if (!PROMPT) fallback('缺 --prompt（或用 --preset menu|game|rotate / --all-bgms；接口失败时本提示词可直接贴进网页版）');
 if (!(DUR >= LIMITS.min && DUR <= LIMITS.max)) fallback(`时长超范围：${DUR}s（${PROVIDER} 允许 ${LIMITS.min}–${LIMITS.max}s）`);
 if (!['mp3', 'wav'].includes(FORMAT)) fallback('--format 只支持 mp3 | wav');
 if (PROVIDER === 'eleven' && FORMAT !== 'mp3') fallback('ElevenLabs Music 只输出 mp3 ⇒ --format mp3');
-
-const t0 = Date.now();
-let res;
-let requestId = null;
-let seed = SEED || null;
-
-if (PROVIDER === 'eleven') {
-  const url = 'https://api.elevenlabs.io/v1/music?output_format=mp3_44100_128';
-  res = await fetch(url, {
-    method: 'POST',
-    headers: { 'xi-api-key': KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      prompt: PROMPT,
-      music_length_ms: Math.round(DUR * 1000),
-      model_id: MODEL,
-      force_instrumental: true,
-    }),
-  });
-  requestId = res.headers.get('song-id');
-} else {
-  const form = new FormData();
-  form.set('prompt', PROMPT);
-  form.set('duration', String(DUR));
-  form.set('model', MODEL);
-  form.set('output_format', FORMAT);
-  if (SEED) form.set('seed', SEED);
-  res = await fetch('https://api.stability.ai/v2beta/audio/stable-audio-2/text-to-audio', {
-    method: 'POST',
-    headers: { authorization: `Bearer ${KEY}`, accept: 'audio/*' },
-    body: form,
-  });
-  seed = res.headers.get('seed') ?? seed;
-}
-
-if (!res.ok) {
-  const body = await res.text().catch(() => '');
-  fallback(`HTTP ${res.status} · ${((Date.now() - t0) / 1000).toFixed(1)}s · ${body.slice(0, 400)}`);
-}
-
-const buf = Buffer.from(await res.arrayBuffer());
-mkdirSync(dirname(OUT), { recursive: true });
-const tmp = OUT.replace(/(\.[^.]+)$/, '.dl$1');
-writeFileSync(tmp, buf);
-
-// 首尾淡化 + 降码率（缺 ffmpeg 时保留原字节并告警，不静默丢处理）
-let post = { applied: false };
-const ff = spawnSync('ffmpeg', ['-version'], { encoding: 'utf8' });
-if (ff.status === 0 && (FORMAT === 'mp3' || FADE > 0)) {
-  const filters = [];
-  if (FADE > 0) filters.push(`afade=t=in:st=0:d=${FADE}`, `afade=t=out:st=${Math.max(0, DUR - FADE).toFixed(3)}:d=${FADE}`);
-  const codec = FORMAT === 'wav' ? ['-c:a', 'pcm_s16le'] : ['-c:a', 'libmp3lame', '-b:a', `${KBPS}k`];
-  const args = ['-y', '-loglevel', 'error', '-i', tmp];
-  if (filters.length) args.push('-af', filters.join(','));
-  args.push(...codec, OUT);
-  const r = spawnSync('ffmpeg', args, { encoding: 'utf8' });
-  if (r.status === 0) {
-    rmSync(tmp, { force: true });
-    post = { applied: true, fade: FADE || null, kbps: FORMAT === 'wav' ? null : KBPS };
-  } else {
-    renameSync(tmp, OUT);
-    post = { applied: false, reason: (r.stderr || '').slice(0, 200) };
-  }
-} else {
-  renameSync(tmp, OUT);
-  if (ff.status !== 0) post = { applied: false, reason: 'ffmpeg 缺失 ⇒ 未淡化/未转码' };
-}
-
-const size = readFileSync(OUT).length;
-console.log(JSON.stringify({
-  out: OUT, bytes: size, KB: +(size / 1024).toFixed(1),
-  provider: PROVIDER, model: MODEL, duration: DUR, format: FORMAT,
-  seed, request_id: requestId, post,
-  next: '用 ffprobe 验时长；循环接缝必须真听复验后才可写"无缝"（audio-spec §3.2）',
-}, null, 2));

@@ -26,6 +26,7 @@
 ## 3. 生成与循环技术方案
 
 1. **路线（拍板）**：ElevenLabs Music 单路线（key 就绪，`music_v2_5`，`force_instrumental`，`music_length_ms`）；Stable Audio 备用（seed 可复现，本批不用）。
+   ⚠ **阻塞（2026-12-07 实测）**：ElevenLabs Music API 返回 **HTTP 402 `paid_plan_required`**——Music API 付费档专属（免费档仅 SFX `sound_generation` 可用，与 T-1197 的 SFX 生成不冲突）。解除条件三选一：① ElevenLabs 升级付费档；② 用户提供 `STABILITY_API_KEY`（`.env.local` 追加后 `--all-bgms --provider stableaudio`，Stable Audio 2.5 计 8 credits/次）；③ **网页版手动生成**（elevenlabs.io/app/music，若免费额度可用）——提示词正本 = `gen-music.mjs BGM_PRESETS`，时长 60s，产物放 `temp/bgm-remake/bgm_{menu,game,rotate}.mp3`。任一路拿到文件后链路全就绪：`audit-bgm-loop.mjs` 量化 + 试听页三首切换即用。
 2. **提示词草案**（正文入 `gen-music.mjs` PROMPTS 单源，同 SFX E1 固化模式）：
    - 曲 1：`Light playful candy-shop welcome theme, pizzicato strings and soft brush shaker with glockenspiel accents, G major, 96 BPM, bouncy and inviting, no drum kit, no vocals, seamless loop, steady tempo`
    - 曲 2：`Gentle handmade bead-craft workshop ambience, music box and soft celesta over warm fingerpicked acoustic guitar, G major, 84 BPM, mellow low-key background, few hooks, no drums, no vocals, seamless loop, steady tempo`
