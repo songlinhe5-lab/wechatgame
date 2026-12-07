@@ -445,9 +445,9 @@ export function applyDspPlus(samples, sr = SR) {
     const n = samples.length;
     const x = new Float64Array(n);
     for (let i = 0; i < n; i++) x[i] = samples[i] / 32768;
-    const DRIVE = 1.8;
+    const DRIVE = 2.6; // [WXG-T-1195 用户反馈「五档听起来一样」] 1.8 → 2.6：饱和暖感拉开可闻差距
     const norm = Math.tanh(DRIVE);
-    const lag = Math.max(1, Math.round(sr * 0.0007));
+    const lag = Math.max(1, Math.round(sr * 0.001)); // 0.7ms → 1.0ms：假双轨更厚
     const sat = new Float64Array(n);
     for (let i = 0; i < n; i++) sat[i] = Math.tanh(DRIVE * x[i]) / norm;
     // 确定性噪声源（同配方判例：mulberry32，种子 = clip 无关常量 + 长度；只作纹理不参与音高）
@@ -461,13 +461,15 @@ export function applyDspPlus(samples, sr = SR) {
     };
     const out = new Float64Array(n);
     let env = 0;
+    let hissLp = 0;
     const g = Math.exp(-1 / (sr * 0.004)); // 4ms 包络平滑
+    const hg = Math.exp(-1 / (sr * 0.0006)); // 0.6ms 一阶低通 ⇒ 白噪变暖噪（磁带/胶片质感，非沙沙白噪）
     for (let i = 0; i < n; i++) {
         const a = Math.abs(x[i]);
         env = a > env ? a : env * g;
         const doub = i >= lag ? sat[i - lag] : 0;
-        const hiss = (rnd() * 2 - 1) * env * 0.05; // ≈ −26 dB 材质底噪
-        out[i] = sat[i] + 0.10 * doub + hiss;
+        hissLp = hissLp + hg * ((rnd() * 2 - 1) * 0.12 * env - hissLp); // ≈ −18 dB 暖噪纹理
+        out[i] = sat[i] + 0.18 * doub + hissLp;
     }
     let peak = 0;
     for (let i = 0; i < n; i++) peak = Math.max(peak, Math.abs(out[i]));
