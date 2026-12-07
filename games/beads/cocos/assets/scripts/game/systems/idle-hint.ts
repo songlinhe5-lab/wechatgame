@@ -248,7 +248,7 @@ function writeInvalidTarget(out: LocateTarget): false {
  * 选中态定位目标（spec §3.3）：`activeColorIdx` 同色
  *  ① 优先「带内」空格（`isPickInBand`）中距 `(bandCx, bandCy)` 平方距离最近者；
  *     全部带外 ⇒ 全体匹配空格中取平方距离最近（严格 `<` ⇒ 并列行主序，K-055 同源纪律）；
- *  ② 0 空格 ⇒ 同度量取最近「挡路豆」（该色珠占据他色格）；
+ *  ② 0 空格 ⇒ 同度量取最近「挡路豆」（他色珠占据该色格）；
  *  ③ 均无 ⇒ false。
  */
 export function pickActiveLocateTarget(
@@ -342,7 +342,9 @@ export function pickBestNextHint(
 ): boolean {
   const hit = pickBestNextPass(grid, tray, avoidColorMask, out, true);
   if (hit) return true;
-  return pickBestNextPass(grid, tray, avoidColorMask, out, false);
+  if (pickBestNextPass(grid, tray, avoidColorMask, out, false)) return true;
+  // [T-Fix-01] 两趟均无解 ⇒ 清空复用槽残留（kind 'empty' + -1/-1/-1/0），防调用方读到旧值。
+  return writeInvalidTarget(out);
 }
 
 function pickBestNextPass(
@@ -387,7 +389,12 @@ function pickBestNextPass(
   }
 
   // ②③ 盘面错位珠：行主序首颗候选（确定性；不做「最近」声明 ⇒ 不涉 K-055 重排）。
+  // [T-Fix-01] 档② 优先级高于档③：命中档②立即写入 `out` 返回；档③命中**只记标量不早退**
+  //（同循环早退会因行主序把靠前的档③误排到档②之前 ⇒ 优先级倒挂），全盘无档②再返回档③。
   const freeCount = tray.freeCount;
+  let t3Row = -1;
+  let t3Col = -1;
+  let t3Color = 0;
   for (let row = 0; row < grid.rows; row++) {
     for (let col = 0; col < grid.cols; col++) {
       const cell = grid.cell(row, col);
@@ -395,7 +402,7 @@ function pickBestNextPass(
       const bead = cell.beadColorIdx;
       if (bead === cell.colorIdx || !usable(bead)) continue;
       if (cell.colorIdx < 1 || cell.colorIdx > 30) continue;
-      // ② 盘面已有同色洞可直接填。
+      // ② 盘面已有同色洞可直接填 ⇒ 立即胜出。
       if ((emptyMask & (1 << bead)) !== 0) {
         out.kind = 'board';
         out.row = row;
@@ -404,16 +411,21 @@ function pickBestNextPass(
         out.colorIdx = bead;
         return true;
       }
-      // ③ 拿开能露闭环洞（仅托盘有空槽可接）。
-      if (freeCount > 0 && (misplacedBeadMask & (1 << cell.colorIdx)) !== 0) {
-        out.kind = 'board';
-        out.row = row;
-        out.col = col;
-        out.slot = -1;
-        out.colorIdx = bead;
-        return true;
+      // ③ 拿开能露闭环洞（仅托盘有空槽可接）：只记行主序首个，不让位档②。
+      if (freeCount > 0 && t3Row < 0 && (misplacedBeadMask & (1 << cell.colorIdx)) !== 0) {
+        t3Row = row;
+        t3Col = col;
+        t3Color = bead;
       }
     }
+  }
+  if (t3Row >= 0) {
+    out.kind = 'board';
+    out.row = t3Row;
+    out.col = t3Col;
+    out.slot = -1;
+    out.colorIdx = t3Color;
+    return true;
   }
   return false;
 }

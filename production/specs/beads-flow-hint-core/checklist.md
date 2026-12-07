@@ -14,7 +14,7 @@
 - [x] 热路径零分配：`decideSmartAutoSelectAfterPlace`、`pickActiveLocateTarget`、`pickBestNextHint`、`_stepIdleHint`、`FeedbackFx.writeSnapshot` 无逐帧堆分配，无遗留 `console.log`，无裸魔法数字
 
 ## 3. 测试覆盖与自动化门禁
-- [x] `flow-hint-core.test.ts` 覆盖 `spec.md §6` Scenario 1–7（含边界/空盘/越界色号与异常态，未削弱既有断言；15/15 全绿）
+- [x] `flow-hint-core.test.ts` 覆盖 `spec.md §6` Scenario 1–7（含边界/空盘/越界色号与异常态，未削弱既有断言；17/17 全绿，含 T-Fix-01/02 回归用例）
 - [x] `tests/snapshot-shards.test.ts` 与 `tests/ui-golden.test.ts`（13/13 逐字节零漂移）通过
 - [x] `pnpm run typecheck` 通过
 - [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过

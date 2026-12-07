@@ -1477,9 +1477,7 @@ export class BeadsGame {
       // [WXG-T-1205 · spec §3.6] 离开 playing ⇒ 选中停顿态一并归零（定位脉冲由
       // `FeedbackFx.stepPresentation` 的 `!playing` 腿自清）。
       if (this._lastSelectedKey !== 0 || this._selectedIdleFired || this._selectedIdleMs > 0) {
-        this._lastSelectedKey = 0;
-        this._selectedIdleMs = 0;
-        this._selectedIdleFired = false;
+        this._resetSelectedIdle(true); // [T-Fix-02] 连键一并清（下局新锚重新计时）
       }
     }
   }
@@ -1861,6 +1859,9 @@ export class BeadsGame {
       const c = ordered[i]!;
       if (!this.retrieveBead(c.row, c.col, i, count)) break; // 保守中断（理论不可达：freeCount 已足）
     }
+    // [T-Fix-02 · spec §3.6] 成功取回（≥1 颗入槽）⇒ 选中停顿态复位（整组清锚 /
+    // 部分收纳改指余首两条腿都算新操作；resetKey = false，锚键变化腿自会重计时）。
+    this._resetSelectedIdle();
     if (count >= ordered.length) {
       this._boardSelected = null; // 整组离格 ⇒ 锚失效
       // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 B] 黄金连招挂起（spec §3.4）：本次取回
@@ -3319,6 +3320,7 @@ export class BeadsGame {
     this._input.resetTapCount(); // 换关/重试/新局共用复位点（同 F3 甲裁「装配即复位」）
     this._resetPlaceCombo(); // [WXG-T-434] 换关/重试/新局 ⇒ 归位连击清零（不跨局携带）
     this._resetIdleHint(); // [WXG-T-1173] 换关/重试/新局 ⇒ 闲置提示全清（复位点同上）
+    this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
     this._actionsPlaying = 0;
     this._playingMs = 0; // EP15-S3：录像时间轴随新局归零
     this._assist = 'off'; // EP15-S2：托管不跨局（通关 / 失败 / 重试都归位）
@@ -3578,9 +3580,7 @@ export class BeadsGame {
     }
     // [WXG-T-1205 · spec §3.6] 选中态离场（成功落子/取回锚清空的第一帧）⇒ 归零。
     if (this._lastSelectedKey !== 0 || this._selectedIdleFired || this._selectedIdleMs > 0) {
-      this._lastSelectedKey = 0;
-      this._selectedIdleMs = 0;
-      this._selectedIdleFired = false;
+      this._resetSelectedIdle(true); // [T-Fix-02] 锚已不在 ⇒ 连键一并清
     }
     if (
       this._fx.hasActiveFlights
@@ -3612,6 +3612,18 @@ export class BeadsGame {
     this._idleMs = 0;
     this._idleNeedMs = IDLE_HINT_DELAY_MS;
     this._idleAvoidMask = 0;
+  }
+
+  /**
+   * `[WXG-T-1205 · T-Fix-02 · spec §3.6]` 选中停顿态复位：成功落子 / 取回 / 直填 ⇒
+   * 计时与单次旗归零——同色残余锚保留（键不变）时也**重新计时**，防「刚落子 0.3s
+   * 误弹脉冲」与「已触发过一次 ⇒ 残余组永久失去 4.5s 兜底」。
+   * `resetKey` = 换关 / 离开 playing ⇒ 连选中键一并清（下个新锚必走「新操作」腿）。
+   */
+  private _resetSelectedIdle(resetKey = false): void {
+    this._selectedIdleMs = 0;
+    this._selectedIdleFired = false;
+    if (resetKey) this._lastSelectedKey = 0;
   }
 
   /**
@@ -4322,6 +4334,9 @@ export class BeadsGame {
         }
         // 载体④：落子成功 ⇒ 逃生路已走通，闩锁复位。
         this._trayFullRejected = false;
+        // [T-Fix-02 · spec §3.6] 成功落子 ⇒ 选中停顿态复位（同色残余锚键不变、
+        // 重新计时 4.5s；已触发过的旗复位 ⇒ 残余组不丢兜底）。
+        this._resetSelectedIdle();
         // [WXG-T-1151 · TODO-FLOW-05 DEC-2 路径 A] 本批清空托盘组锚（无同色残余）⇒
         // 挂起软预选（决策树②③④，参照点 = 本批末颗落子格）。组未清 ⇒ 树①「同色残余
         // 保持」天然成立（锚还在，`_runSmartSelect` 首行即弃）。
@@ -4481,6 +4496,9 @@ export class BeadsGame {
    * 接线）：首次盘内直填落地（`placedCount > 0`）即完成引导 —— 三步闭环的「体验直填」达成。
    */
   private _onOnboardingDirectFill(placedCount: number): void {
+    // [T-Fix-02 · spec §3.6] 直填落盘（BoardTapRouterHost.onDirectFillCompleted 回调）
+    // = 一次成功玩家操作 ⇒ 选中停顿态复位（与落子/取回同判例）。
+    if (placedCount > 0) this._resetSelectedIdle();
     if (placedCount > 0 && !this._onboardDone && this._mode === 'normal') this._completeOnboarding();
   }
 

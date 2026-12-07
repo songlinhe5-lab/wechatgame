@@ -30755,7 +30755,7 @@
       "path": "games/beads/design/gdd/input-control.md",
       "tokens": 26335,
       "lines": 219,
-      "sha256": "6f5012124d79fa65f69ecea3aedcb46b7f1c5cbab2461feec0ad28d0ef5f8332",
+      "sha256": "5833a447db4a91d033c3a2bb4123f417efb1c38141220e32b26d667a3e1401da",
       "tier": "normal",
       "sections": [
         {
@@ -127388,9 +127388,9 @@
     },
     {
       "path": "production/specs/beads-flow-hint-core/checklist.md",
-      "tokens": 693,
+      "tokens": 703,
       "lines": 31,
-      "sha256": "7dd9b2394e48b6e124d0586bab80fec32e6f82f901e03cfa85f6e1df362f47dc",
+      "sha256": "472a526430c1e50f53f015f5f2ca139b7ee4f4fa491fb3965363c4e39b374a51",
       "tier": "normal",
       "sections": [
         {
@@ -127398,7 +127398,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 32,
-          "tokens": 677,
+          "tokens": 687,
           "summary": "关联：production/specs/beads-flow-hint-core/spec.md ｜ tasks.md ",
           "keywords": [
             "Checklist",
@@ -127445,7 +127445,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 23,
-          "tokens": 157,
+          "tokens": 166,
           "summary": "[x] flow-hint-core.test.ts 覆盖 spec.md §6 Scenario 1–7（含边界/空盘",
           "keywords": [
             "§6",
@@ -127866,7 +127866,7 @@
       "path": "production/specs/beads-flow-hint-core/tasks.md",
       "tokens": 3154,
       "lines": 90,
-      "sha256": "ef0641c2a5afc75ff52d00ed2cebb146470374d389f8831dca85e52275aba562",
+      "sha256": "940b25fcea14f689532a36bd5c61594d5c9b9d4d363ec33d9c30f12198e6daa3",
       "tier": "normal",
       "sections": [
         {

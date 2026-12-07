@@ -361,6 +361,50 @@ describe('WXG-T-1205 · spec §6-4：选中态 4.5s 单次定位脉冲', () => {
     expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([0, 0]);
     expect(game.snapshot.locatePulseColorIdx).toBe(1);
   });
+
+  it('[T-Fix-02] 同色部分落子（残余锚保持）⇒ 选中停顿重新计时 4.5s 且能再次触发脉冲', () => {
+    const h = mkHarness('wxgame.beads.test.fh-sc4-fix02');
+    const game = h.game;
+    fillBoardInPlace(game);
+    // base1 洞 ×2（相邻 ⇒ 批落 BFS 可达，落 2 颗、托盘余 1 颗 = 部分落子）+
+    // base1 挡路豆 ×1（既防色 1 齐备起光带，又作第二次脉冲的命中目标）。
+    game.grid.setBead(0, 0, 5);
+    expect(game.retrieveBead(0, 0)).toBe(true); // 洞 (0,0) base1
+    game.grid.setBead(1, 0, 6);
+    expect(game.retrieveBead(1, 0)).toBe(true); // 洞 (1,0) base1
+    game.grid.setBead(0, 3, 7); // bead7 压 base1（col3）：挡路豆，不被取回
+    game.giveTrayBead(1);
+    game.giveTrayBead(1);
+    game.giveTrayBead(1);
+    expect(game.selectTraySlot(firstTraySlotOfColor(game, 1))).toBe(true);
+
+    // 第一轮：静止 4.5s ⇒ 脉冲指向 (1,0)（两个 base1 洞中距带中心最近者：
+    // 行 0 位于带顶、行 1 更靠带中心；取回飞行冻结 ~0.2s ⇒ 墙钟多给 0.4s）。
+    h.advance(IDLE_HINT_SELECTED_DELAY_MS / 1000 + 0.4);
+    expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([1, 0]);
+    h.advance(0.8); // LOCATE_PULSE_MS = 700 到点自清
+    expect(game.snapshot.locatePulseRow).toBe(-1);
+    expect(game.snapshot.locatePulseProgress).toBe(0);
+
+    // 部分落子：批填 2 颗（(0,0) + BFS 最近 (3,0)），托盘余 1 颗色 1 ⇒ 锚与键保持。
+    expect(game.tapGridCell(0, 0)).toBe(true);
+    expect(game.tray.selectedSlot).toBe(firstTraySlotOfColor(game, 1)); // 残余锚仍在
+    expect(game.grid.misplacedCount).toBe(1); // 只剩挡路豆 bead7（base1 未齐备 ⇒ 无光带）
+
+    // [T-Fix-02] 落子复位计时 ⇒ 推进 4.4s 不提前触发；越过 4.5s 后再次触发新脉冲。
+    h.advance(4.4);
+    expect(game.snapshot.locatePulseRow).toBe(-1); // 未提前（旧实现此处已被 fired 旗永久压制）
+    // 越过 4.5s（批落 2 颗飞行冻结 ~0.3s ⇒ 轮询窗口给足余量）；脉冲 700ms 自清
+    // ⇒ 逐帧捕获触发窗口，不能用一次大步进后断言（会错过自清后的静默帧）。
+    let refired = false;
+    for (let i = 0; i < 240 && !refired; i++) {
+      h.advance(1 / 60);
+      refired = game.snapshot.locatePulseRow >= 0;
+    }
+    expect(refired).toBe(true);
+    expect([game.snapshot.locatePulseRow, game.snapshot.locatePulseCol]).toEqual([0, 3]);
+    expect(game.snapshot.locatePulseColorIdx).toBe(1); // 0 空格 ⇒ 指向挡路豆 bead7
+  });
 });
 
 // ────────────────────────────── Scenario 5: 残局 ≤ 6 颗错位珠加速（非罚时档）
@@ -507,6 +551,26 @@ describe('WXG-T-1205 · spec §6-7：边界 / 空状态 / 越界与守卫', () =
     const out4 = newOut();
     expect(pickBestNextHint(g3, new Tray(6), 0, out4)).toBe(true);
     expect(out4.row).toBe(0); // out 复用：原地覆写
+  });
+
+  it('[T-Fix-01] 档② 优先于档③：(0,0) 档③闭环珠不得压过 (1,0) 档②直填珠；无解 ⇒ out 重置', () => {
+    // 同盘：行主序靠前的 (0,0) 是档③闭环候选，靠后的 (1,0) 是档②可直填候选
+    //（空格 (1,1) base2）⇒ 必选 (1,0)。旧实现档②③同循环早退 ⇒ 倒挂返回 (0,0)。
+    const g = new BeadGrid(['12', '12']);
+    g.fill(0, 0, 5); // bead5 压 base1：档③候选（底色 1 被错位珠色 1 持有）
+    g.fill(0, 1, 1); // bead1 压 base2：错位珠色 1 见证（无空 base1 ⇒ 自身不成档②）
+    g.fill(1, 0, 2); // bead2 压 base1：档②候选
+    const out = newOut();
+    expect(pickBestNextHint(g, new Tray(6), 0, out)).toBe(true); // freeCount 6 > 0
+    expect(out).toEqual({ kind: 'board', row: 1, col: 0, slot: -1, colorIdx: 2 });
+
+    // 无解（全盘在位、托盘空）⇒ 返 false 且复用槽被重置 -1/-1/-1/0（旧实现残留旧值）。
+    const g2 = new BeadGrid(['12']);
+    g2.fill(0, 0);
+    g2.fill(0, 1);
+    const outDirty: LocateTarget = { kind: 'board', row: 7, col: 8, slot: 3, colorIdx: 9 };
+    expect(pickBestNextHint(g2, new Tray(6), 0, outDirty)).toBe(false);
+    expect(outDirty).toEqual({ kind: 'empty', row: -1, col: -1, slot: -1, colorIdx: 0 });
   });
 
   it('focusCell：越界 / 非 PLAYING ⇒ false（零副作用）', () => {
