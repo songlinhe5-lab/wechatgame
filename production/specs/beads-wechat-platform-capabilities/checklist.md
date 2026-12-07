@@ -17,17 +17,17 @@
 
 ## 3. 测试覆盖与自动化门禁
 - [x] `node tools/scripts/build-cloud-gateway.mjs --check` 通过（确认生成 `index.js` 导出 `main` + `package.json`，且 `dist/` 未入仓）
-- [x] 定向 `vitest` 全绿：`cloud-gateway-wechat.test.ts`（8/8）、`ad-service.test.ts`（11/11）、`cloud-sync.test.ts` + `positive-iaa.test.ts`（38/38）（含正常/边界/异常路径，未削弱既有断言）
+- [x] 定向 `vitest` 全绿：`cloud-gateway-wechat.test.ts`（9/9）、`ad-service.test.ts`（11/11）、`cloud-sync.test.ts` + `positive-iaa.test.ts`（38/38）（含正常/边界/异常路径与真 `wx-server-sdk` 协议假件保真自检，未削弱既有断言）
 - [x] `pnpm run framework:sync` 已执行且 `pnpm run framework:sync:check` 通过（`beads` + `breakout` 镜像同步一致）
 - [x] `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:contracts` 通过
 - [x] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks`、`pnpm run check:secrets` 通过
-- [x] `pnpm run verify` 全量门禁 **25/26 PASS**；唯一 FAIL = `selftest:fast → ctx:check` C 项（本单已改计划 .md 未提交致 HEAD 索引过期，属门禁既定程序；`ctx:build -- --working-tree && ctx:check -- --working-tree` 成对已绿，提交后重跑 `pnpm run ctx:build` 即复位）。零 SKIP。
+- [x] `pnpm run verify` 全量门禁 **26/26 PASS**（0 WARN / 0 SKIP / 0 FAIL，二次盲审实测全绿）
 
 ## 4. 计划文档同步与真机诚实声明
 - [x] `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 已按源码实证全量对账刷新（Track 1/2/3 状态、纠偏、`TODO-AD-03` 二期化与 §4 变更行）
 - [x] `[R]` 真机门显式标注「**未真机验证**（待正式 AppID / 云环境 `envId` / 流量主 `adUnitId` 就绪后在真机验收：`TODO-CLD-02/05`、`TODO-SOC-06` R1–R4、`TODO-AD-06`）」，绝不以 Node 单测绿冒充真机通过
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1202` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1202` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1202` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1202` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

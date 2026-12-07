@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "f0458d93a653cd726ac5916991731374053d5f508587127b53d2956c44bbcb1a",
+      "sha256": "7dc35924a08f2d60e36aabc7e82bdb90320879cd83763a71ca6bc1bcf1c02551",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 534132 15750 normal",
+          "summary": "1 production/TASKS-DETAIL.md 534735 15762 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "eb91a69bec90224dfe00be4e2d7940ac1dd8e42dc31510fb7176d9c264b0b6ec",
+      "sha256": "bcbf57bd9e60fbc765001b4ea5b8eb2514bdafab3b5c717f6e5b990d0cd3b8cc",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 505 行 / 157997 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 505 行 / 158050 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15750 行 / 534132 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15762 行 / 534735 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15751 · §WXG-T-1194=15531+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15763 · §WXG-T-1194=15531+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 534132,
-      "lines": 15750,
-      "sha256": "7e36e9859b7d3256880daabcfd2a3027f87bf6875f412bbded74079a6b3d14a6",
+      "tokens": 534735,
+      "lines": 15762,
+      "sha256": "7d2c8823342e35b5a344cb91aff2dcc9441b01d0c0c6f6c6f1c3bbd07d7acd54",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15751,
-          "tokens": 534116,
+          "endLine": 15763,
+          "tokens": 534718,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101376,8 +101376,8 @@
           "anchor": "§WXG-T-1202",
           "level": 2,
           "startLine": 15680,
-          "endLine": 15696,
-          "tokens": 745,
+          "endLine": 15708,
+          "tokens": 1348,
           "summary": "标题：微信小游戏平台能力总收口（云网关+配置注入+广告护栏）",
           "keywords": [
             "WXG"
@@ -101386,8 +101386,8 @@
         {
           "anchor": "§WXG-T-1204",
           "level": 2,
-          "startLine": 15697,
-          "endLine": 15719,
+          "startLine": 15709,
+          "endLine": 15731,
           "tokens": 1160,
           "summary": "标题：缺豆渲染丢珠（图集 96 格 + 帧首自愈）+ 崩溃恢复托盘逐槽还原",
           "keywords": [
@@ -101397,8 +101397,8 @@
         {
           "anchor": "§WXG-T-1205",
           "level": 2,
-          "startLine": 15720,
-          "endLine": 15736,
+          "startLine": 15732,
+          "endLine": 15748,
           "tokens": 679,
           "summary": "标题：拼豆心流提示核心（续选连招 + 停顿/残局兜底 + 托盘再点定位）",
           "keywords": [
@@ -101408,8 +101408,8 @@
         {
           "anchor": "§WXG-T-1206",
           "level": 2,
-          "startLine": 15737,
-          "endLine": 15751,
+          "startLine": 15749,
+          "endLine": 15763,
           "tokens": 562,
           "summary": "标题：拼豆心流视觉微态与免费寻珠钮（托盘微标 + 挡路透视 + 收拢脉冲 + 寻珠钮）",
           "keywords": [
@@ -101420,9 +101420,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 157997,
+      "tokens": 158050,
       "lines": 505,
-      "sha256": "2086aa2f5f4006c09f0af3a543de0ad7545f502478e04eaec00435838360d57b",
+      "sha256": "31594c361ae229f7006f70130ad92bfc5ad5830d11ec849cf43a7f79aac92b69",
       "tier": "hot",
       "sections": [
         {
@@ -101430,7 +101430,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 506,
-          "tokens": 157988,
+          "tokens": 158041,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -138760,9 +138760,9 @@
     },
     {
       "path": "production/specs/beads-wechat-platform-capabilities/checklist.md",
-      "tokens": 936,
+      "tokens": 902,
       "lines": 33,
-      "sha256": "c516bc09162b4fd071281f375f197cbd35074b92b46430cf23e9db84d5aa8973",
+      "sha256": "4dc5a54d25dc6aaff497ef6b955aa4d7715f0cb5a002e56f0d7f88e4ea24c8b9",
       "tier": "normal",
       "sections": [
         {
@@ -138770,7 +138770,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 34,
-          "tokens": 906,
+          "tokens": 872,
           "summary": "关联：production/specs/beads-wechat-platform-capabilities/spec.",
           "keywords": [
             "Checklist",
@@ -138815,7 +138815,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 25,
-          "tokens": 296,
+          "tokens": 248,
           "summary": "[x] node tools/scripts/build-cloud-gateway.mjs --check 通过（确认",
           "keywords": [
             "node",
@@ -138847,8 +138847,8 @@
           "level": 2,
           "startLine": 30,
           "endLine": 34,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 103,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",

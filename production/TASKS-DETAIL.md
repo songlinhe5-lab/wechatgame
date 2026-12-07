@@ -15681,7 +15681,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：微信小游戏平台能力总收口（云网关+配置注入+广告护栏）
 
-**状态**：🔄 **规划就绪/待执行端施工（2026-12-07）**
+**状态**：✅ **完成（2026-12-08，二次盲审 PASS 零缺陷；真机复验 `[R]` 待正式账号）**
 
 **目标与范围（Review `2026-12-01-minigame-platform-capabilities-plan.md` 后用户拍板 Q1–Q4=A）**：
 - **Q1 = A（Track 1 + Track 3 零账号阻塞工程缺口总收口）**：
@@ -15692,7 +15692,19 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Q3 = A（`TODO-CLD-03` + `TODO-AD-04` 零敏感明文配置注入）**：在既有 `ad-placements.ts` 导出纯函数 `resolveBeadsPlatformConfig`（零新增 `games/beads/src/*.ts` 避 `.ts.meta` 风险），`BeadsBootstrap.ts` 读取 `globalThis.__WXGAME_PLATFORM_CONFIG__`，`build-cocos.mjs` 支持构建期从 `.env.local`/环境变量可选注入产物 `platform-config.js`（仓内零敏感明文，守 `check:secrets`）。
 - **Q4 = A**：执行端收尾同步刷新 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 全表状态与纠偏（含 Track 2 `WXG-T-1143/1144/1190` 与 Track 3 `WXG-T-1191` 已落地项，真机项显式标「未真机验证」）。
 
-**产出**：`production/specs/beads-wechat-platform-capabilities/{spec,tasks,checklist}.md`；Base Commit `8b98636f360d7ef2486e3295961100545af878c2`。教训引用：K-045 / K-046 / K-169 / K-172 / K-243。
+**盲审与返工实录**：
+- **一轮施工**：`a9e3af55`（白名单 5 新增 + 22 修改零越界，L0 契约与 `.meta` 零改动）。
+- **一轮盲审（`fdf01227`）**：拦截 1 项阻断 `P0`（`T-Fix-01`：`WechatCloudDbStore` 写盘缺少 `wx-server-sdk` 的 `{ data }` 外壳且 `doc().get()` 缺文档 reject / 返回单对象非数组，测试假件同步失真）+ 2 项 `P2`（`cloud-sync.ts` 缺 `!Array.isArray(cfg)`、`build-cocos.mjs` 未限定微信平台）。
+- **返工与二次盲审 PASS**：`7bd18eb9` + `b6fd05f5` 完整落地 `T-Fix-01`（单文档读取改 `where({ _id }).get()` + 规范解构 `StoredDoc<T>` 不泄漏 `_id`/`_openid`、单文档写入全改 `doc().set({ data })`、单测假件按真 SDK 保真重写并补物理字段与保真自检断言）且顺手清零 2 项 `P2`。二次盲审零缺陷 PASS。
+
+**实测验证与沉淀**：
+- `node tools/scripts/build-cloud-gateway.mjs --check`：PASS（11.7 KB，`exports.main` 就位）
+- 定向 vitest：framework 20/20（`ad-service.test.ts` 11 + `cloud-gateway-wechat.test.ts` 9）；beads 38/38（`cloud-sync.test.ts` 13 + `positive-iaa.test.ts` 25）
+- `pnpm run verify`：**26/26 PASS**（0 WARN / 0 SKIP / 0 FAIL）
+- `kb:sync --task=WXG-T-1202`：新增 0 / 修改 0 / 激活 0 / 归档 0（本批 `wx-server-sdk` 假件保真缺陷复用既定判例 `K-157`）
+- **`[R]` 真机诚实声明**：`TODO-CLD-02/05`、`TODO-SOC-06`（R1–R4）、`TODO-AD-06` 均**未真机验证**（阻塞 = 待正式 AppID / 云环境 `envId` / 流量主 `adUnitId`）。
+
+**产出**：`production/specs/beads-wechat-platform-capabilities/{spec,tasks,checklist}.md`、`cloud/gateway/src/{stores/wechat-clouddb-store,wechat-entry}.ts`、`cloud/gateway/wechat/collections-schema.json`、`tools/scripts/{build-cloud-gateway,build-cocos}.mjs`、`packages/framework/src/core/ads/ad-service.ts`、`games/beads/src/{config/ad-placements,config/tuning/gameplay,game/cloud-sync,game/beads-shell,game/beads-game}.ts`、`games/beads/cocos/assets/scripts/BeadsBootstrap.ts`（+ `framework:sync` 双端镜像）、`production/plans/2026-12-01-minigame-platform-capabilities-plan.md`。Base Commit `0c184828`；施工 `a9e3af55` + 返工 `7bd18eb9`/`b6fd05f5`。教训引用：K-045 / K-046 / K-142 / K-157 / K-169 / K-172 / K-243。
 
 ## WXG-T-1204
 
