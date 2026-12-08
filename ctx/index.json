@@ -438,17 +438,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4561,
-      "lines": 148,
-      "sha256": "a3cc758a1a8adac7ceee012d6ad5c875277e7659700e894e01799b53abf00642",
+      "tokens": 4602,
+      "lines": 149,
+      "sha256": "936e59244a3407de02f9431f360bdc85342542ab87da61f6d566cc1541cfb2a2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 149,
-          "tokens": 4548,
+          "endLine": 150,
+          "tokens": 4589,
           "summary": "生成：2026-12-08 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -492,8 +492,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 123,
-          "tokens": 3055,
+          "endLine": 124,
+          "tokens": 3096,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -507,8 +507,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 124,
-          "endLine": 149,
+          "startLine": 125,
+          "endLine": 150,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -127615,9 +127615,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/checklist.md",
-      "tokens": 4119,
+      "tokens": 4190,
       "lines": 98,
-      "sha256": "0b21cb50e58fd2dd27c9a074dbd8319c9079b9a66260c03b274f62b191b5f8fd",
+      "sha256": "c57da7d29b464f67a9e4a05e3e72c1915854928b367dbab6e9121f043522e0a9",
       "tier": "normal",
       "sections": [
         {
@@ -127625,7 +127625,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 4093,
+          "tokens": 4164,
           "summary": "关联：production/specs/beads-dialog-title-texture/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127657,7 +127657,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 27,
-          "tokens": 568,
+          "tokens": 540,
           "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）—— 阶段 1 实改 = t",
           "keywords": [
             "§4",
@@ -127670,8 +127670,8 @@
           "level": 2,
           "startLine": 28,
           "endLine": 36,
-          "tokens": 362,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta —— 21 件 .meta 全部由 pnpm",
+          "tokens": 330,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta —— 22 件 .meta 由 pnpm r",
           "keywords": [
             "scene",
             "prefab",
@@ -127686,8 +127686,8 @@
           "level": 2,
           "startLine": 37,
           "endLine": 50,
-          "tokens": 627,
-          "summary": "[ ] 新增守卫用例 tests/dialog-title-texture.test.ts 已落盘且全绿（22 键一致 ",
+          "tokens": 679,
+          "summary": "[x] 新增守卫用例 tests/dialog-title-texture.test.ts 7 例全绿（口径随拍板③：2",
           "keywords": [
             "tests",
             "dialog",
@@ -127702,8 +127702,8 @@
           "level": 2,
           "startLine": 51,
           "endLine": 92,
-          "tokens": 1447,
-          "summary": "[ ] 21 条视觉变更已在 docs/architecture/ui-architecture-beads.md §1",
+          "tokens": 1525,
+          "summary": "[x] 22 条视觉变更已在 docs/architecture/ui-architecture-beads.md §1",
           "keywords": [
             "§1",
             "docs",
@@ -128153,17 +128153,17 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/tasks.md",
-      "tokens": 7988,
-      "lines": 178,
-      "sha256": "65f8aac3bfedf858bc6f60d7dfebd2892a4e05ad6b62d629318f326d75d88417",
+      "tokens": 8978,
+      "lines": 189,
+      "sha256": "3203340e3637564e8c9341b90fdc25c7c37a411caa7e8e18ddbbf833d245b714",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框外壳统一 · 包 D（标题纹理字体资产与接线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 179,
-          "tokens": 7963,
+          "endLine": 190,
+          "tokens": 8953,
           "summary": "关联 Spec：production/specs/beads-dialog-title-texture/spec.md ",
           "keywords": [
             "Tasks",
@@ -128195,7 +128195,7 @@
           "level": 2,
           "startLine": 22,
           "endLine": 137,
-          "tokens": 5696,
+          "tokens": 5799,
           "summary": "",
           "keywords": [
             "Tasks"
@@ -128222,8 +128222,8 @@
           "level": 3,
           "startLine": 47,
           "endLine": 137,
-          "tokens": 4400,
-          "summary": "[ ] Task 2: 交付物清点与规格逐条校验 + 包体基线",
+          "tokens": 4504,
+          "summary": "[x] Task 2: 交付物清点与规格逐条校验 + 包体基线（口径随拍板③ = 22 张）",
           "keywords": [
             "§7",
             "Task",
@@ -128322,10 +128322,26 @@
           ]
         },
         {
-          "anchor": "§Review Fix Queue",
+          "anchor": "§阶段 2 回报（执行端 Trae 2026-12-08，锚 `0a2e99e8` → 施工提交 `28f47a5e` / `b8d6c44a`）",
           "level": 2,
           "startLine": 171,
-          "endLine": 179,
+          "endLine": 181,
+          "tokens": 857,
+          "summary": "口径总注：§7-②③ 拍板 ⇒ 全链 22 键 / 22 图 / 22 登记（spec/tasks/checklist ",
+          "keywords": [
+            "0a2e99e8",
+            "28f47a5e",
+            "b8d6c44a",
+            "§7",
+            "Trae",
+            "a2e99e8"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 182,
+          "endLine": 190,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

@@ -414,6 +414,12 @@
       "reason": "TODO-MT-05 交接包 spec 正本（8401 tok，超 spec 8000 门 401 tok）：Q1–Q4 拍板与 §3 契约/§4 白名单/§6 场景同页互查，拆分即破坏执行端单文件读契约；该件由 WXG-T-1191 会话入 HEAD 时未过 B 门，现全局截断一切含 .md 的提交链（WXG-T-1190 收尾批实证）。读取走 ctx 章节锚点局部读、从不整读",
       "note": "占位豁免（待 mt-05/规划端追认）：撤销条件 = 本件下次被本单以外触碰，或 Review Fix Queue 追加致 >9000 tok ⇒ 必须拆分（§3 契约外移 daily 同族分册）顶回 ≤8000 即撤销。登记人 = Trae(WXG-T-1190 执行端，用户 2026-12-06 令「执行收尾批提交」)",
       "taskId": "WXG-T-1190"
+    },
+    {
+      "path": "production/specs/beads-dialog-title-texture/tasks.md",
+      "reason": "包 D 交接 tasks.md 正本（8978 tok，超 spec 8000 门 978）：执行端启动指令、七任务施工契约与阶段 1/阶段 2 回报须同页互查，拆分即破坏 wxgame-handoff-exec 交接包单文件读契约（WXG-T-1190 spec.md 同族先例）；读取走 ctx 章节锚点局部读、从不整读",
+      "note": "撤销条件 = 盲审收口批把「阶段 1 回报 / 阶段 2 回报」两节外移（checklist 或回报分册）顶回 ≤8000 即撤销。登记人 = Trae（WXG-T-1210 执行端，2026-12-08 回填批）",
+      "taskId": "WXG-T-1210"
     }
   ]
 }

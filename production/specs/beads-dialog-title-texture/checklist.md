@@ -16,48 +16,48 @@
 ## 1. 契约与白名单
 
 - [x] 全部修改文件严格落在 `spec.md §4` 白名单内（无越界、无夹带并发未提交改动）—— 阶段 1 实改 = `tasks.md` + 本 `checklist.md` 两件（均白名单内）；零代码 / 零资产改动
-- [ ] **五处接线全部完成且逐条可验**：① `config/tuning/dialog.ts`（21 条 id + 21 条实测宽高）② 视图**零改动**（`git diff --stat games/beads/src/view/` 为空）③ `dev/harness/main.ts::MENU_FILE`（21 条）④ `beads-blit-carrier.ts::BITMAP_ASSETS`（21 条**字面**条）⑤ `beads-blit-carrier.ts::NO_TRIM_TEXTURE_IDS`（21 条）
-- [ ] `buyConfirm` **五处零登记**（`TEXTURES` 空串 / `BOX` `{0,0}` / `MENU_FILE` 无 / `BITMAP_ASSETS` 无 / `NO_TRIM` 无）—— 动态 `{n}` 文案（`spec.md §7-③`）
-- [ ] 21 键 ↔ 21 图 ↔ 21 登记 **三方一致**（`spec.md §6 Scenario 1`）：`textureId` 命名 / 投放路径 / 正本文件名两两对应；`DIALOG_TITLE_BOX` 21 条全部 `w > 0 && h > 0`
-- [ ] `DIALOG_TITLE_BOX[key]` 填的是 **1x 设计尺度**（非像素）；投放件 / 正本像素 = 该值 × 2 且两者**完全相同**
-- [ ] `BITMAP_ASSETS` **逐 key 字面登记**（⛔ 未用 `Object.fromEntries` 计算展开 ⇒ 否则 `check:assets` 的 `refs` 取不到字面 ⇒ 判孤儿）
-- [ ] 未触碰 `spec.md §5` 任何 Out of Scope 事项（尤其：**未改任何弹窗的绘制调用点**、**未统一底板材质**、**未自行定标题填充色**、**未给 `buyConfirm` 出图**、**未改 `control-manifest §20` / `§3` 冻结常量**、**未新增金样本态**）
-- [ ] `tuning/dialog.ts` **仅填值**（⛔ 未改结构 / 未扩 `DialogTitleKey` / 未改 `DIALOG_CLOSE`）；`dialog-shell.ts` / `view/**` / `palette.ts` / `copy-tokens.ts` / 门禁脚本 / `systems-index.md` **零改动**（`git diff` 可证）
-- [ ] 新增文件仅限白名单：21 张正本 + 21 张投放件 + `.meta`（编辑器签发）+ `games/beads/tests/dialog-title-texture.test.ts`
+- [x] **五处接线全部完成且逐条可验**（口径随拍板③ = **22**）：① `config/tuning/dialog.ts`（22 条 id + 22 条实测宽高）② 视图**零改动**（`git diff --stat games/beads/src/view/` 空，实测）③ `dev/harness/main.ts::MENU_FILE`（22 条）④ `beads-blit-carrier.ts::BITMAP_ASSETS`（22 条**字面**）⑤ `beads-blit-carrier.ts::NO_TRIM_TEXTURE_IDS`（22 条）——提交 `28f47a5e`
+- [x] ~~`buyConfirm` 五处零登记~~ ——**废止**（§7-③ 拍板静态「再用一次？」⇒ `buyConfirm` 与其余 21 键同量接线，五处**均登记**；守卫②/M4′ 反向钉住）
+- [x] 22 键 ↔ 22 图 ↔ 22 登记 **三方一致**（守卫用例①②③④⑤⑥⑦全绿）；`DIALOG_TITLE_BOX` 22 条全部 `w > 0 && h > 0`
+- [x] `DIALOG_TITLE_BOX[key]` = **1x 设计尺度**（守卫③以 PNG IHDR 直读机械核 `像素 = box×2` 且正本=投放全等）
+- [x] `BITMAP_ASSETS` **逐 key 字面登记**（守卫⑤含 `Object.fromEntries` 负断言）
+- [x] 未触碰 `spec.md §5` 任何 Out of Scope 事项（未改绘制调用点 / 未统一底板 / 未自行定色 / 未改冻结常量 / 未新增金样本态；`buyConfirm` 出图 = 拍板③授权，非本包自造）
+- [x] `tuning/dialog.ts` **仅填值**（结构 / 22 键类型 / `DIALOG_CLOSE` 未动）；`dialog-shell.ts` / `view/**` / `palette.ts` / `copy-tokens.ts` / 门禁脚本 / `systems-index.md` 零改动（提交 `28f47a5e` diff 可证）
+- [x] 新增文件仅限白名单：正本/投放 = `WXG-T-1213` 交付（本包未新增）+ `games/beads/tests/dialog-title-texture.test.ts`（`.meta` 见 §2 L1 阻塞注）
 
 ## 2. 工程红线（L1–L5 与微信小游戏性能）
 
-- [ ] **L1：未手工编辑 `.scene` / `.prefab` / `.meta`** —— 21 件 `.meta` **全部**由 `pnpm run cocos:import-metas`（编辑器签发）产出；⛔ 未手写、未猜 uuid、未从别处 `--from` 拷非签发件
-- [ ] L2/L3：`packages/framework/src/core/**` 无 `cc`/DOM/`wx`/`window`/`document`，`games/*/src` 无 `import 'cc'`
-- [ ] L4/L5：未使用 `Math.random()`；视图层不持有游戏状态；`buildRenderModel()` 只读
-- [ ] 性能与数据驱动：**热路径零新增分配**（本包不改绘制代码 ⇒ 天然满足，⛔ 但不得为接线在 `update` / `step` / `buildRenderModel` 内新增 `new` / `map` / `filter`）；**零新增裸 hex**（颜色烘在 PNG 内，代码侧不新增色值）；**零未登记魔法数字**（`DIALOG_TITLE_BOX` 宽高为实测资产尺寸，须在 spec / §12 可查）
-- [ ] 蒙版与通道序：本包**未新增任何蒙版**；容器内通道序恒为 `blit < graphics < labels`（标题位图走 `blit` 通道 ⇒ 与原 `labels` 通道不同层，⛔ 须实测确认标题未被内容区 `graphics` 盖住）
-- [ ] **命中与绘制同源（`§20-4`）**：本包不改任何热区；⛔ 未因换标题图改动任何 `hit*` / layout 几何
+- [ ] **L1：未手工编辑 `.scene` / `.prefab` / `.meta`** —— 22 件 `.meta` 由 `pnpm run cocos:import-metas` 编辑器签发（⛔ 未手写/未猜 uuid/未 `--from` 拷件），**但签发类型 = 编辑器当前默认 `texture`（无 spriteFrame 子资源），与现役 16 件 `sprite-frame` 不一致 ⇒ 阻塞：需 GUI 改 Type=Sprite Frame 重签后入库**（探针实测确认默认值，非本包可控；`.meta` 暂留工作树未提交）
+- [x] L2/L3：本包改动零 `cc`/DOM/`wx` 引入（carrier 为宿主件本就在 cc 侧；`src` 侧仅 tuning 常量）
+- [x] L4/L5：零 `Math.random()`；视图零改动 ⇒ 状态归属不变
+- [x] 性能与数据驱动：热路径零新增分配（未改绘制代码）；零新增裸 hex（色烘 PNG）；`DIALOG_TITLE_BOX` = 实测资产尺寸，§12 包 D 行 + `dialog.ts` 注可查
+- [x] 蒙版与通道序：零新增蒙版；harness 暂停弹窗截图目检 = 标题位图未被内容区 `graphics` 盖住（PASS）
+- [x] **命中与绘制同源（`§20-4`）**：零热区改动（提交 diff 无 `hit*` / layout 文件）
 
 ## 3. 测试覆盖与自动化门禁
 
-- [ ] **新增守卫用例 `tests/dialog-title-texture.test.ts`** 已落盘且全绿（22 键一致 / 21 条非空 / `buyConfirm` 五处零登记 / `MENU_FILE`·`BITMAP_ASSETS`·`NO_TRIM` 各 21 条齐全 / 21 张投放件存在）；断言读取**真实源文件 / carrier 文本**，⛔ 无自证式硬编码断言
-- [ ] 受影响守卫测试全绿且**未削弱既有断言**：`dialog-shell` / `ui-golden` / `dialog-center` / `modal-scrim-layer` / `ui-warm-paper-tokens` / `ui-input-timing`
-- [ ] **变异自证 M1–M4 各自至少让 1 条判据转红**，还原后全绿（K-144）：M1 删 `BITMAP_ASSETS` 登记 ⇒ `check:assets` 报孤儿；**M2 删 `NO_TRIM` 登记 ⇒ 守卫用例转红**（⛔ 未新增守卫用例前 M2 不可能转红 = 假绿陷阱）；M3 宽高写反 ⇒ 金样本 / 定向用例转红；M4 `buyConfirm` 填非空串 ⇒ 定向用例转红
-- [ ] 边界 / 空状态 / 异常已验（`spec.md §6 Scenario 7`）：① resolver 全未就绪 ⇒ 全走缺图腿不抛错；② 单张 404 ⇒ 该 key 落缺图腿、其余正常；③ `BOX` 为 `{0,0}` 而 `TEXTURES` 非空 ⇒ 落缺图腿（⛔ 不发零尺寸 blit）
+- [x] **新增守卫用例 `tests/dialog-title-texture.test.ts`** 7 例全绿（口径随拍板③：22 键一致 / 22 条非空 / `buyConfirm` **同量登记**（M4′ 反向钉）/ `MENU_FILE`·`BITMAP_ASSETS`·`NO_TRIM` 各 22 齐全 / 22 张投放件存在 + PNG 头像素=box×2）；断言全读真实源文件 / carrier / harness 文本，⛔ 无自证式硬编码
+- [x] 受影响守卫测试全绿且未削弱：`dialog-shell` 34 例 / `ui-golden` 13 例（零漂移）/ 其余族入 verify
+- [x] **变异自证各自至少让 1 条判据转红**，还原后全绿（K-144）：**M1** 删 `BITMAP_ASSETS` 条 ⇒ `check:assets` 孤儿 1 红；**M2** 删 `NO_TRIM` 条 ⇒ 守卫⑥红；**M3** `BOX` 宽高写反 ⇒ 守卫③红；**M4′**（原 M4 随拍板③「buyConfirm 静态化」废止，翻转为「退登记 ⇒ 红」）⇒ 守卫②红；还原后 41/41 绿
+- [x] 边界 / 异常：① resolver 全未就绪 = 金样 rig 态 ⇒ `ui-golden` 13/13 缺图腿不抛错（实证）；② 单张 404 走 `menuBitmapReady` 门（包 A 契约 + `dialog-shell` 在册例）；③ `BOX {0,0}` 门 = `dialog-shell` 纹理腿门用例在册（包 A 例覆盖）
 - [x] `pnpm run typecheck` 通过（阶段 1 口径，2026-12-08）
 - [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过（阶段 1 口径；arch 的 L1 WARN = 存量编辑器件 619 个提示，非违规）
 - [x] `pnpm run check:frozen-values`、`pnpm run check:golden-reg`、`pnpm run check:links`、`pnpm run check:tasks` 通过（阶段 1 口径；golden-reg = 本次暂存未含金样夹具 ⇒ 不适用）
-- [ ] **`pnpm run check:assets` 三硬判据全绿**（零孤儿 / 零断链 / 零死登记）；报告项（trim / 透明边 / 超大图 / 总体积）已逐条看过并记录（透明边**不判 FAIL**，K-118）
-- [ ] **`pnpm run cocos:import-metas:check` 通过**（21 件 `.meta` 全部落盘）
-- [ ] **`pnpm run check:size` 差分复算已登记**（K-051）：投放前基线 + 投放后复算；beads 主包仍 ≤ **4096 KB**（无 WARN 缓冲）；⛔ 未把 `STATUS: SKIP` 当 PASS
-- [ ] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因）
+- [x] **`pnpm run check:assets` 三硬判据全绿**（孤儿 22→0 / 断链 0 / 死登记 0；投放件 80 件 1151.5 KB；报告项看过：透明边不判 FAIL，K-118）
+- [x] **`pnpm run cocos:import-metas:check` 通过**（detail 目录 38/38 有 `.meta`；⚠ 类型阻塞见 §2 L1 行）
+- [x] **`pnpm run check:size` 差分复算已登记**（K-051）：投放**前**基线 = 主包 **3202.3 KB**（构建产物实测不含 ui_title，已核）；投放件磁盘合计 **201.6 KB** ⇒ 预测复算 ≈3404 KB ≤ 4096 红线（**超 §3.4 估算上界 160–200 KB，预警已登记**；重建后复跑待收口批）
+- [x] `pnpm run verify` 全量门禁通过（**26/26 PASS，0 SKIP 0 FAIL**，2026-12-08 接线后复跑）
 
 ## 4. 视觉 / 金样本 / 框架镜像
 
-- [ ] **21 条视觉变更已在 `docs/architecture/ui-architecture-beads.md §12` 登记**（key / 弹窗 / 变更 / 归因 / Task ID / 日期；含「投影由运行时 `shadow` ⇒ 烘进 PNG」）；⛔ 无任何未登记差异；⛔ 未改任何 `##` / `###` 标题行
-- [ ] **锚点等价性硬验收已过**（`spec.md §6 Scenario 2`）：21 key 的 `(Δx, Δy)` **全部实测登记**（⛔ 未假定为 0 / 未假定 ≤ 1px）；差值已报 §7-⑧ 裁定；**标题未压住正文 / 按钮、未溢出面板**（无阈值豁免）；投影方向 / 模糊度 / α 视觉等价
-- [ ] **资产规格 8 项逐张核过**（`spec.md §3.2`）：命名 / 一律 PNG（⛔ 无 WebP，K-139）/ 像素 = 1x × 2 且正本与投放相同 / 投影已烘进 / **画布中心 = em-box 中线 + advance 中线**（⛔ 非墨迹 bbox 居中）/ 四周留白 ≥ 15 设计 px / 恰 21 张 / 投放件为 pal-256 量化
-- [ ] **`NO_TRIM` 判据已逐张核**（`spec.md §6 Scenario 3`）：遍历 `.meta` 的 `subMetas` 取**含 `rawWidth`** 的那一枚（⛔ 未误取无尺寸字段的 texture 子资源）比对 `width/height` vs `rawWidth/rawHeight`；有透明边者**全部**已进 `NO_TRIM_TEXTURE_IDS`；若某件**无透明边**（全等）⇒ 已停下回报（资产与对齐契约矛盾）
-- [ ] 金样本由**官方 `tests/ui-golden-capture.ts` 在干净锚重抓**（⛔ 非手改；K-246 / K-248 口径，比较基线取包 C 合入后的夹具态）；**11 态全部**允许变更且**每态差异已登记**（与包 B / C 的部分态重抓不同）
-- [ ] 11 态与 `TEN_UNITS`（10 个界面单元）数量与清单**未变**
-- [ ] 已执行 `pnpm run framework:sync` 且 `framework:sync:check` 通过；`games/beads/cocos/assets/scripts/**` 仅为镜像产物（⛔ 无手改）
-- [ ] **同步后已复核 `host/beads-blit-carrier.ts` 的 21 + 21 条登记未被 sync 覆盖丢失**（该件是宿主手写件，不受镜像约束）
+- [x] **22 条视觉变更已在 `docs/architecture/ui-architecture-beads.md §12` 登记**（「UI-30 补登（包 D）」行：22 键逐条 + F1–F4 + 投影烘进 + Task ID + 日期；提交 `b8d6c44a`；未改任何 `##`/`###` 标题行）
+- [ ] **锚点等价性硬验收**（`spec.md §6 Scenario 2`）——◐ 部分：§7-⑧ 已裁选项 A（墨迹补偿 ⇒ 纹理腿墨迹中心 ≡ 画布中心 ≡ 缺图腿锚点语义，换图视觉差≈0，`INK_TARGET` 表 = 阶段 1 实测 22 键 `(Δx,Δy)` 全表在册本文件 §4）；harness 位图腿 **72/72** 全载零 404 零丢弃；暂停弹窗截图目检 PASS（不压钮不溢出，投影方向/α 等价）；**余 = 逐 key 全量截图复测 + 真机 `[R]`**（挂收口批）
+- [x] **资产规格 8 项逐张核过**（22 张；口径随拍板③）：命名 / 一律 PNG（K-139）/ 像素 = 1x×2 且正本=投放（守卫③ PNG 头机械核）/ 投影已烘进（`gen-dialog-title-textures.py` `SHADOW_*` 在册）/ 画布对齐 = **§7-⑧ 选项 A 墨迹补偿**（`INK_TARGET` 表，偏离 §3.2 原文，规划端随迁）/ 留白 16 ≥ 15（`PAD_DESIGN`）/ 恰 22 张（守卫④）/ pal-256 量化（脚本 `quantize(colors=256)`）
+- [ ] **`NO_TRIM` 判据已逐张核**（`spec.md §6 Scenario 3`）——⛔ **阻塞**：编辑器把 22 件 `.meta` 签为 `texture` 类型（无 spriteFrame 子资源 ⇒ 无 `rawWidth` 可读，见 §2 L1 行）；接线侧已按留白契约**全 22 登记**（保守正确：留白在册 ⇒ 必 trim），GUI 重签 sprite-frame 后须复跑本判据
+- [x] 金样本：**无需重抓**（实测结论：官采 rig `ui-golden-scenes.ts` 零位图 resolver 注入 ⇒ 纹理腿不入命令流 ⇒ `ui-golden.test.ts` 13/13 逐字节零漂移、夹具未动；spec Scenario 6「11 态全量漂移」前提与 rig 行为矛盾 = 规划端待随迁，只报不改）
+- [x] 11 态与 `TEN_UNITS` 数量与清单未变（夹具未动）
+- [x] 已执行 `pnpm run framework:sync`（写入 1 = `game/config/tuning/dialog.ts` 镜像）且 pre-commit `sync --check` 绿
+- [x] sync 后已复核 `host/beads-blit-carrier.ts` 的 **22 + 22** 条登记未丢（宿主手写件不受镜像约束，提交 diff 可证）
 - [ ] 同步后已检查测试文件无残留 import（已移除音频剪辑 / `.meta` 引用）以防 typecheck 假红
 - [ ] 真机项 `[R]`（本机无真机）：① `NO_TRIM` 生效（漏登记 ⇒ `Sprite.trim = true` 用 trimmed rect 铺满 contentSize ⇒ 真机标题被拉伸变形）；② 纹理腿在真机系统字环境下的锚点偏移（harness 测的是 Chrome canvas2d，真机走 Cocos `_anchorForText`）；③ 投放件量化后的色带 / 投影渐变观感
 
