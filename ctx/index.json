@@ -125515,9 +125515,9 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/checklist.md",
-      "tokens": 2496,
+      "tokens": 2513,
       "lines": 57,
-      "sha256": "437c30f09d081fd3d0667960a8d761338de59598f7a735796134e2ca420d3b6e",
+      "sha256": "995cffe9cef1f0cf6358324fadda5721b39541b0b65ab64301d7a5474c552a45",
       "tier": "normal",
       "sections": [
         {
@@ -125525,7 +125525,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 58,
-          "tokens": 2478,
+          "tokens": 2495,
           "summary": "关联：production/specs/beads-color-cue-shine/spec.md ｜ tasks.md",
           "keywords": [
             "Checklist",
@@ -125602,7 +125602,7 @@
           "level": 2,
           "startLine": 51,
           "endLine": 58,
-          "tokens": 321,
+          "tokens": 337,
           "summary": "[x] production/TASKS.md 主表 WXG-T-1211 行 + production/TASKS-D",
           "keywords": [
             "PASS",

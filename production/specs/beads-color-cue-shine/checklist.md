@@ -53,5 +53,5 @@
 - [x] 头注「下一可用号」已随领号推进（1211 用后 → 1212），且 `check:tasks` F 项绿（规划端 `a03a51c9` 已推进，本轮复跑 OK）
 - [x] `pnpm run kb:sync -- --task=WXG-T-1211` 已执行：**新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 249、nextId 253；执行端 2 条候选已登记 DETAIL，⛔ 未自行入账）
 - [x] 每改完即 `commit` + `push` + 回传提交总结；禁 `--no-verify` / 强推（`1f205209`/`420ceae0`/`ba9c9ebf`/`85e6649d`/`c6a519a7` + 收尾批）
-- [ ] 推送取证以 `git ls-remote origin develop` + `git reflog show origin/develop` 为准（⛔ 靠 `git status` 推定，判例 K-142）——收尾提交后执行
+- [x] 推送取证以 `git ls-remote origin develop` + `git reflog show origin/develop` 为准（⛔ 靠 `git status` 推定，判例 K-142）：`ls-remote` = `fe62bc82`，reflog 链 `fe62bc82←c6a519a7←85e6649d` 三笔推送齐证
 - [x] 真机/扫码复验：本单无真机依赖项（harness 目检以文字结论代，见 §4）；如后续真机判「中调珠像变暗」⇒ 走 spec §7 回退档另批 `[R]`
