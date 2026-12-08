@@ -4,7 +4,7 @@
 
 ## 0. 开工前置（⛔ 未满足不得开工）
 
-- [ ] `git log --grep="WXG-T-1207" --oneline -3` 可见 `WXG-T-1207`（包 A）施工 `ee3a9107` / 盲审收口 `7d95bdbc` 提交（当前刷新基线 `Base Commit = b67fa727`）
+- [ ] `git log --grep="WXG-T-1207" --oneline -3` 可见 `WXG-T-1207`（包 A）施工 `ee3a9107` / 盲审收口 `7d95bdbc` 提交（当前刷新基线 `Base Commit = 02d49895`，包 B `WXG-T-1208` 已一轮盲审 PASS）
 - [ ] `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在，导出与包 A `spec.md §3.2` 一致（`drawDialogPlate` 为**数参几何** `(builder, palette, x, y, w, h, textureId?)`）
 - [ ] 工作树除 `games/beads/package.json` 及存量 `.meta` 脏项（`D games/beads/cocos/assets/themes.meta`、`?? games/beads/cocos/assets/scripts/game/{config/tuning/dialog,view/dialog-shell}.ts.meta`，⛔ 均只报不碰，K-243 + L1）外干净；建议在隔离工作树执行以保金样本重抓干净锚
 - [ ] 已确认与包 B（`WXG-T-1208`）的施工顺序：**金样本重抓必须串行**（两边写同一夹具，⛔ 不得并发）

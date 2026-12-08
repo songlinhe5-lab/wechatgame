@@ -4,7 +4,7 @@
 - **Task ID**: `WXG-T-1209`
 - **Target**: `beads`
 - **Orchestration Mode**: `跨域编排子包（包 3/4：对局侧迁移；**强前置依赖包 1 `WXG-T-1207` 合入**；与包 2 `WXG-T-1208` 菜单侧**无文件重叠**可并行；包 4 = `WXG-T-1210` 标题纹理字体资产）`
-- **Base Commit**: `b67fa727`（2026-12-08 刷新至最新 `origin/develop`，替代已落后 `WXG-T-1211/1212` 的原锚 `ee3a9107`；包 A `WXG-T-1207` 已一轮盲审 PASS 合入 `7d95bdbc`，复核与本包零文件冲突；**建议待包 B `WXG-T-1208` 合入后再施工**，若并行施工则**金样本重抓必须串行**——两边都会写同一夹具 ⇒ ⛔ 不得并发重抓）
+- **Base Commit**: `02d49895`（包 B `WXG-T-1208` 金样本干净锚官采重抓提交，已一轮盲审 PASS；本包正式承接菜单侧迁移后的金样本基线，执行端拉取本收口提交后的最新 `develop` 即可直接施工）
 - **Authoritative Sources**:
   - 用户 2026-12-08 拍板（Q1–Q4 全选推荐项）：尺寸保留三档只统一外壳语言 / 标题纹理字体另批 / 统一范围 = 全部 17 弹窗 / 叉与双钮「只统一已有的、不强加」
   - 前置依赖包：`production/specs/beads-dialog-shell-kit/spec.md`（`WXG-T-1207` 提供 `drawDialogPlate` / `drawDialogClose` / `drawDialogActionButton` / `drawDialogTitle` 与 `DIALOG_CLOSE` / `DialogTitleKey`）

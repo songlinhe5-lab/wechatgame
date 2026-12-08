@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "c9cd1cef6795666e102dcf732acdaaccb909eeb57a4984cef4dcbc34ad7d0555",
+      "sha256": "58c8e509e54a05eb2210f55e4a2da6c7ad416021820ce1c33bc045f8c7603528",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 548271 15948 normal",
+          "summary": "1 production/TASKS-DETAIL.md 548387 15948 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "ecffd064172c3dab6133a8a727b9b2f733203ecd13477369156cd964ff36cc57",
+      "sha256": "39a33630106cab218ac74958a1712fcf0ed86192f90c7643c330c4f1a850a268",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 511 行 / 159829 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 511 行 / 159922 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548271 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548387 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81397,9 +81397,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 548271,
+      "tokens": 548387,
       "lines": 15948,
-      "sha256": "cc346194d5049e292b311b9573a9e7d44d061f7c9b1a07bbc693905cf8b790ff",
+      "sha256": "123c43cafd9fad8dc9a9bbf9c62bc8a42216c93ee6ce84386016c46015a4c1ab",
       "tier": "normal",
       "sections": [
         {
@@ -81407,7 +81407,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15949,
-          "tokens": 548255,
+          "tokens": 548370,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101433,7 +101433,7 @@
           "level": 2,
           "startLine": 15804,
           "endLine": 15824,
-          "tokens": 1563,
+          "tokens": 1679,
           "summary": "标题：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移",
           "keywords": [
             "WXG"
@@ -101488,9 +101488,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159829,
+      "tokens": 159922,
       "lines": 511,
-      "sha256": "222e930a3de82ded7097c8136c3ce561c2a53917ff690befa82e9cf6e6d8c444",
+      "sha256": "6a4d1062b2ebaae3f2cb4de571aab40f7728c5c7add70600ad7d0c79c43a1f0a",
       "tier": "hot",
       "sections": [
         {
@@ -101498,7 +101498,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 512,
-          "tokens": 159821,
+          "tokens": 159913,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126035,17 +126035,17 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/checklist.md",
-      "tokens": 1906,
-      "lines": 56,
-      "sha256": "f3778784a6f4f958a9512cbccdfba8214181da84a22e8037f32d74d2e3b29a4f",
+      "tokens": 2158,
+      "lines": 58,
+      "sha256": "6ab729c1bf3ab6ae006a3f8b5f05f7fba8dc2404c4e05f728179ac964be37fa7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框外壳统一 · 包 B（菜单侧 11 弹窗迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 57,
-          "tokens": 1883,
+          "endLine": 59,
+          "tokens": 2135,
           "summary": "关联：production/specs/beads-dialog-menu-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126122,7 +126122,7 @@
           "level": 2,
           "startLine": 40,
           "endLine": 49,
-          "tokens": 365,
+          "tokens": 397,
           "summary": "[x] D1–D4 全部已在 docs/architecture/ui-architecture-beads.md §1",
           "keywords": [
             "§1",
@@ -126137,16 +126137,16 @@
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 50,
-          "endLine": 57,
-          "tokens": 253,
-          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "endLine": 59,
+          "tokens": 474,
+          "summary": "2026-12-08 wxgame-handoff-review（Neon）已对 be8cdb20（施工）+ 02d49",
           "keywords": [
             "PASS",
-            "production",
-            "TASKS",
-            "DETAIL",
-            "WXG",
-            "收尾闭环"
+            "wxgame",
+            "handoff",
+            "review",
+            "Neon",
+            "be8cdb20"
           ]
         }
       ]
@@ -126573,9 +126573,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/checklist.md",
-      "tokens": 2365,
+      "tokens": 2378,
       "lines": 62,
-      "sha256": "fbb2d4bb8e1a80e6a9a565de049279bc334d3c809fc21733761d494e27bf853f",
+      "sha256": "82d3b7036aad75596f0e7c6f84e19d2b1907809215ad74746d6115d2355a97a2",
       "tier": "normal",
       "sections": [
         {
@@ -126583,7 +126583,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 63,
-          "tokens": 2343,
+          "tokens": 2355,
           "summary": "关联：production/specs/beads-dialog-play-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126599,7 +126599,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 245,
+          "tokens": 258,
           "summary": "[ ] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
           "keywords": [
             "git",
@@ -126691,9 +126691,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/spec.md",
-      "tokens": 7572,
+      "tokens": 7532,
       "lines": 188,
-      "sha256": "bff684df3debd1a1b30e57e2428d3936bde2a3cb3a959c58f798db92540d0072",
+      "sha256": "b66f08de0b71aad4c2c071d4efe717d9a74adfa881f069c0b64208f4c0377994",
       "tier": "normal",
       "sections": [
         {
@@ -126701,7 +126701,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 189,
-          "tokens": 7552,
+          "tokens": 7512,
           "summary": "Feature: beads-dialog-play-migrate",
           "keywords": [
             "Spec",
@@ -127011,9 +127011,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/tasks.md",
-      "tokens": 5496,
+      "tokens": 5505,
       "lines": 96,
-      "sha256": "63b5ba1e1d49984fb6c136af2eb26438851b09701ed54cc34a3dfb6e71c24745",
+      "sha256": "47e8284d35a5238da5671370080a9283fcf71bc5db96b944c0ef3da6803075cd",
       "tier": "normal",
       "sections": [
         {
@@ -127021,7 +127021,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 97,
-          "tokens": 5474,
+          "tokens": 5483,
           "summary": "关联 Spec：production/specs/beads-dialog-play-migrate/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127037,7 +127037,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 18,
-          "tokens": 848,
+          "tokens": 857,
           "summary": "",
           "keywords": [
             "Trae",

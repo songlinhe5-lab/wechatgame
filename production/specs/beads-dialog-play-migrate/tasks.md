@@ -6,7 +6,7 @@
 
 ```text
 请先读取 `my-skills/wxgame-handoff-exec/SKILL.md` 并严格按其 SOP 执行任务 `production/specs/beads-dialog-play-migrate/`：
-1. ⚠ 开工前置：先同步最新 `develop`（本单刷新基线 `Base Commit = b67fa727`，**建议待包 B `WXG-T-1208` 合入后再以最新 `HEAD` 开工**）；`git log --grep="WXG-T-1207" --oneline -3` 必须能看到包 A 施工 `ee3a9107` / 盲审收口 `7d95bdbc`，且 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在、导出与包 A `spec.md §3.2` 一致。⛔ 包 A 未合入时立即停下回报，不得自行创建入口。
+1. ⚠ 开工前置：先同步最新 `develop`（包 B `WXG-T-1208` 已一轮盲审 PASS 并完成金样本官采 `02d49895`，本单 `Base Commit = 02d49895`，可直接以最新 `HEAD` 开工）；`git log --grep="WXG-T-1207" --oneline -3` 必须能看到包 A 施工 `ee3a9107` / 盲审收口 `7d95bdbc`，且 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在、导出与包 A `spec.md §3.2` 一致。⛔ 包 A 未合入时立即停下回报，不得自行创建入口。
 2. 完整阅读 `production/specs/beads-dialog-play-migrate/spec.md`、`tasks.md`、`checklist.md` 与包 A 的 `production/specs/beads-dialog-shell-kit/spec.md`，及 Spec 列出的权威来源与 `K-0NN` 教训（K-046 / K-052 / K-053 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243 / K-246 / K-248）。
 3. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
 4. 严守 `spec.md §4` 白名单与 `AGENTS.md §3`（L1–L5、热路径零分配、色值进 palette、禁止 Math.random()）；不得触碰 `§5 Out of Scope`；若必须改动白名单外文件，立即停下回报。

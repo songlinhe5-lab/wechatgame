@@ -40,7 +40,7 @@
 ## 4. 视觉 / 金样本 / 框架镜像
 
 - [x] **D1–D4 全部已在 `docs/architecture/ui-architecture-beads.md §12` 登记**（位置 / 变更 / 归因 / Task ID / 日期；D1 须注明覆盖**展厅 + 纪念卡**两个弹窗；D4 标 `[R]`）；⛔ 无任何未登记差异；⛔ 未改任何 `##` / `###` 标题行
-^- [x] 金样本由**官方 `tests/ui-golden-capture.ts` 在干净锚重抓**（⛔ 非手改）；菜单侧 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）差异逐条已登记
+- [x] 金样本由**官方 `tests/ui-golden-capture.ts` 在干净锚重抓**（⛔ 非手改）；菜单侧 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）差异逐条已登记（实测仅 `level-select` / `level-select-mid` / `settings` 三态 `total +1`，`main-menu` / `signin` 零漂移）
 - [x] 对局侧 6 态（`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish`）**sha 逐字节未漂移**（若漂移 ⇒ 说明误触对局侧，须停下回报）
 - [x] 11 态与 `TEN_UNITS`（10 个界面单元）数量与清单**未变**
 - [x] 已执行 `pnpm run framework:sync` 且 `framework:sync:check` 通过；`games/beads/cocos/assets/scripts/**` 仅为镜像产物（⛔ 无手改）
@@ -49,8 +49,10 @@
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 
-- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1208` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1208` 已执行并记录沉淀统计（新增 / 修改 / 激活 / 归档）
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
-- [ ] 已向包 C（`WXG-T-1209`）交付：菜单侧迁移后的金样本基线锚点 + 「好友榜蒙版判例偏离」与「菜单侧进出场未统一」两条待拍板/另开单登记
-- [ ] 已向包 D（`WXG-T-1210`）交付：① 菜单侧 12 个 `titleKey` 与各弹窗标题文案 / 实测宽高需求；② 签到 + 装扮确认 / 体力不足的**九宫格短板底板**材质统一待裁定项；③ 标题填充色 2 族（`plateSubInk` / `woodText`）统一待裁定项
+> 2026-12-08 `wxgame-handoff-review`（Neon）已对 `be8cdb20`（施工）+ `02d49895`（干净锚官采重抓）完成一轮独立零信任盲审，结论 **PASS（零 P0/P1，3 条非阻断 P2 记注，已随本笔修正 checklist:43 误敲 `^` 并对齐台账）**，正式转正并解锁包 C 串行重抓。
+
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1208` 完成状态与实测摘要（✅ 完成：盲审复测定向 18 文件 293/293 + 1 存量 skip、`verify` 26/26 PASS 零 SKIP、金样本仅 3 态 `total +1` 其余 8 态 sha 逐字节零漂移、L1–L5 与白名单全绿）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1208` 已执行并记录沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 249，nextId = K-253，未改写文件）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推）：施工 `be8cdb20`、官采重抓 `02d49895`、盲审转正随本笔；取证 `git ls-remote` + `git reflog show origin/develop`
+- [x] 已向包 C（`WXG-T-1209`）交付：菜单侧迁移后的金样本基线锚点（已刷新 `beads-dialog-play-migrate/spec.md` `Base Commit = 02d49895`）+ 「好友榜蒙版判例偏离」与「菜单侧进出场未统一」两条待拍板/另开单登记（见 `spec.md §5` 与 `TASKS-DETAIL.md §WXG-T-1208`）
+- [x] 已向包 D（`WXG-T-1210`）交付：① 菜单侧 12 个 `titleKey` 已全部接入 `drawDialogTitle`；② 签到 + 装扮确认 / 体力不足的**九宫格短板底板**材质统一待裁定项；③ 标题填充色 2 族（`plateSubInk` / `woodText`）统一待裁定项

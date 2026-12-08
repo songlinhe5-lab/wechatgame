@@ -15805,7 +15805,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移
 
-**状态**：🔨 **施工完成·待盲审**（2026-12-08，执行端 Trae；八文件四件全切 `DialogShell` 入口，零热区改动；D1–D4 已登记 `ui-architecture-beads.md §12`「UI-30 补登（包 B）」行；零漂移面命令流前后逐字节自证（7 标题 + 全部弹窗级按钮 + 2 处未迁九宫格腿）；变异自证 M1–M4 全咬红（含新增 `menu-plate-title.test.ts` 零残留静态门 4 例）；金样实测仅 `level-select`/`level-select-mid`/`settings` 三态 total +1（D4 投影腿）sha 变，`main-menu`/`signin` 与对局六态逐字节未漂移（优于五态预估）；守卫同步 2 处（`meta-level-detail` ✕ 38²→44²、`dialog-center` 谓词加 `stroke`）；typecheck/arch/es5spread/frozen-values/golden-reg/links/tasks/ctx:check 全 PASS，beads 2513 passed，`verify` 26/26；⛔ 包 A 契约文件与红线文件 `git diff` 全空）
+**状态**：✅ **完成**（2026-12-08，执行端 Trae 施工 `be8cdb20` + 干净锚官采重抓 `02d49895`；Neon 一轮独立零信任盲审 **PASS 零 P0/P1，3 条非阻断 P2**：① 修正 `checklist.md:43` 误敲 `^`；② `rank-view.ts:126` 进出场缩放期 ✕ 遵循包 A 契约不随 `geo` 缩、静止态零差；③ 对齐 `TASKS.md` 主表行状态）。 blind-review 独立复测：定向 18 文件 **293 passed | 1 存量 skip**（`skin-system.test.ts:567`）、`verify` **26/26 PASS（0 WARN / 0 SKIP / 0 FAIL）**、`framework:sync:check` / `check:arch` / `check:es5spread` / `check:frozen-values` / `check:links` / `check:tasks` / `ctx:check` 全绿；金样实测仅 `level-select` / `level-select-mid` / `settings` 三态 `total +1`（rect +1 = D4 投影腿）sha 变，`main-menu` / `signin` 与对局六态逐字节未漂移；`kb:sync -- --task=WXG-T-1208` 统计 **新增 0 / 修改 0 / 激活 0 / 归档 0**；正式交付金样本基线锚点 `02d49895` 解锁包 C（`WXG-T-1209`）。
 
 **目标与范围（承接 WXG-T-1207 的唯一入口）**：把菜单侧 11 个弹窗（关卡详情 / 选关 / 设置 / 装扮馆 / 装扮确认 / 体力不足 / 签到 / 展厅 / 纪念卡 / 每日挑战 / 好友榜）的**底板 / 关闭叉 / 标题 / 确认取消按钮**四件切到包 A 入口；几何仍由 `view/meta-layout.ts` / `view/skins-geometry.ts` / `systems/rank-panel.ts` 单源提供，**⛔ 不改任何 layout / `hit*` / 热区数值**（`§20-4` 绘制与命中同源）。
 - **底板**：**9 处** `drawModalPlate` 调用点（覆盖 10 个弹窗；长板 581×1044 位图，缺图腿 = 纯色圆角 rect、**无投影无描边**）→ `drawDialogPlate`（几何展平为数参，⛔ 不得为凑 `Box` 构造临时对象）；**签到（`signin-content.ts:101-105`）与装扮确认 / 体力不足（`skins-content.ts:234`）的九宫格位图腿不迁**（`builder.blit(…, { fx: PLAQUE_FX / TIMEOUT_PLAQUE_FX })` 与整图 blit 非同一渲染路径；签到缺图腿**已用** `drawPaperPanel`，仅圆角 `SIGNIN_GEO.plate.radius 28` ≠ `radiusPanel 24` ⇒ 迁移只产生参数漂移而无统一收益）。
@@ -15820,7 +15820,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **门禁**：金样本 `main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` **5 态官采重抓**（干净锚 + 官方 `tests/ui-golden-capture.ts`，⛔ 禁手改夹具），其余 6 态 sha 逐字节未漂移；11 态与 `TEN_UNITS` 数量不变；与包 C **必须串行**（同一夹具，⛔ 不得并发重抓）；⛔ 不改任何 `##` / `###` 标题行。
 
-**产出**：`production/specs/beads-dialog-menu-migrate/{spec,tasks,checklist}.md`；Base = 包 A 合入锚点。教训引用：K-046 / K-052 / K-053 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243。
+**产出**：`production/specs/beads-dialog-menu-migrate/{spec,tasks,checklist}.md`；8 个菜单视图文件（+ 8 份 `framework:sync` 镜像）；3 份守卫测试（`dialog-center` / `menu-plate-title` / `meta-level-detail`）；`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（干净锚 `be8cdb20` 官采）；`docs/architecture/ui-architecture-beads.md §12`；Base `53f2b11d` → 施工 `be8cdb20` → 官采 `02d49895`。教训引用：K-046 / K-052 / K-053 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243。
 
 ## WXG-T-1209
 
