@@ -6,11 +6,11 @@
 
 ```text
 请先读取 `my-skills/wxgame-handoff-exec/SKILL.md` 并严格按其 SOP 执行任务 `production/specs/beads-dialog-menu-migrate/`：
-1. ⚠ 开工前置：`git log --oneline -5` 必须能看到 `WXG-T-1207`（包 A）合入提交，且 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在。⛔ 包 A 未合入时立即停下回报，不得自行创建入口。
+1. ⚠ 开工前置：先同步最新 `develop`（本单刷新基线 `Base Commit = b67fa727`，开工请确认 `HEAD` 已含本规划刷新提交）；`git log --grep="WXG-T-1207" --oneline -3` 必须能看到包 A 施工 `ee3a9107` / 盲审收口 `7d95bdbc`，且 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在。⛔ 包 A 未合入时立即停下回报，不得自行创建入口。
 2. 完整阅读 `production/specs/beads-dialog-menu-migrate/spec.md`、`tasks.md`、`checklist.md` 与包 A 的 `production/specs/beads-dialog-shell-kit/spec.md`，及 Spec 列出的权威来源与 `K-0NN` 教训（K-046 / K-052 / K-053 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243）。
 3. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
 4. 严守 `spec.md §4` 白名单与 `AGENTS.md §3`（L1–L5、热路径零分配、色值进 palette、禁止 Math.random()）；不得触碰 `§5 Out of Scope`；若必须改动白名单外文件，立即停下回报。
-5. ⛔ 三条硬红线：① **不改任何 `hit*` 函数与 layout 几何 / 热区数值**（`§20-4`）；② **不改** `dialog-shell.ts` / `tuning/dialog.ts`（只消费，发现契约缺口停下回报）；③ **不改** `games/beads/package.json`（工作树存量 dirty，只报不碰，K-243）。金样本**只能**由官方 `tests/ui-golden-capture.ts` 在干净锚重抓，⛔ 禁手改夹具。
+5. ⛔ 三条硬红线：① **不改任何 `hit*` 函数与 layout 几何 / 热区数值**（`§20-4`）；② **不改** `dialog-shell.ts` / `tuning/dialog.ts`（只消费，发现契约缺口停下回报）；③ **不改** `games/beads/package.json` 及工作树存量 `.meta` 脏项（`themes.meta`、`dialog.ts.meta`、`dialog-shell.ts.meta`，只报不碰，K-243 + L1；建议用隔离工作树施工以保金样本重抓干净锚）。金样本**只能**由官方 `tests/ui-golden-capture.ts` 在干净锚重抓，⛔ 禁手改夹具。
 6. 每一处视觉差异都必须在 `docs/architecture/ui-architecture-beads.md §12` 找到登记行（⛔ 不允许无登记差异）；⛔ 不得改任何 `##` / `###` 标题行。
 7. 按依赖顺序逐项完成 `## Tasks`，每项跑通验证命令后再勾选 `[x]`；收尾运行 `pnpm run typecheck`、`check:arch`、`check:es5spread`、`check:frozen-values`、`check:golden-reg`、`check:links`、`check:tasks`、`framework:sync:check`、定向 vitest 与 `pnpm run verify`，更新 `checklist.md` 并输出工具调用清单。
 ```
@@ -78,7 +78,7 @@
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-center.test.ts tests/modal-scrim-layer.test.ts tests/ui-warm-paper-tokens.test.ts`
   - [ ] SubTask 6.2: 金样本 5 态官采重抓
     - **目标文件**：`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（**仅限**官方脚本产物）
-    - **具体改法**：先 `git status` 确认**干净锚**（无未提交改动），再执行官方 `tests/ui-golden-capture.ts` 重抓；逐态比对：`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` 五态允许变更且**每条差异已登记**；`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` 六态 **sha 逐字节未漂移**（若漂移 ⇒ 立即停下回报，说明误触对局侧）。⛔ 11 态与 `TEN_UNITS` 数量不变；⛔ 禁手改夹具。
+    - **具体改法**：先 `git status` 确认**干净锚**（本包代码已提交且无本包未提交改动；若主仓仍有存量 `package.json`/`.meta` 脏项，优先在隔离工作树执行并按 K-246 配好软链），再执行官方 `tests/ui-golden-capture.ts` 重抓；逐态比对：`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` 五态允许变更且**每条差异已登记**；`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` 六态 **sha 逐字节未漂移**（若漂移 ⇒ 立即停下回报，说明误触对局侧）。⛔ 11 态与 `TEN_UNITS` 数量不变；⛔ 禁手改夹具。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts && git status --short games/beads/tests/`
   - [ ] SubTask 6.3: 镜像同步与全量门禁
     - **目标文件**：`games/beads/cocos/assets/scripts/**`（**仅限**镜像产物）

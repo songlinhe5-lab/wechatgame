@@ -6,11 +6,11 @@
 
 ```text
 请先读取 `my-skills/wxgame-handoff-exec/SKILL.md` 并严格按其 SOP 执行任务 `production/specs/beads-dialog-play-migrate/`：
-1. ⚠ 开工前置：`git log --oneline -5` 必须能看到 `WXG-T-1207`（包 A）合入提交，且 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在、导出与包 A `spec.md §3.2` 一致。⛔ 包 A 未合入时立即停下回报，不得自行创建入口。
+1. ⚠ 开工前置：先同步最新 `develop`（本单刷新基线 `Base Commit = b67fa727`，**建议待包 B `WXG-T-1208` 合入后再以最新 `HEAD` 开工**）；`git log --grep="WXG-T-1207" --oneline -3` 必须能看到包 A 施工 `ee3a9107` / 盲审收口 `7d95bdbc`，且 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在、导出与包 A `spec.md §3.2` 一致。⛔ 包 A 未合入时立即停下回报，不得自行创建入口。
 2. 完整阅读 `production/specs/beads-dialog-play-migrate/spec.md`、`tasks.md`、`checklist.md` 与包 A 的 `production/specs/beads-dialog-shell-kit/spec.md`，及 Spec 列出的权威来源与 `K-0NN` 教训（K-046 / K-052 / K-053 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243 / K-246 / K-248）。
 3. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
 4. 严守 `spec.md §4` 白名单与 `AGENTS.md §3`（L1–L5、热路径零分配、色值进 palette、禁止 Math.random()）；不得触碰 `§5 Out of Scope`；若必须改动白名单外文件，立即停下回报。
-5. ⛔ 四条硬红线：① **不改任何 `hit*` 函数与 layout 几何 / 热区数值**（`§20-4`）；② **不改** `dialog-shell.ts` / `tuning/dialog.ts`（只消费，发现契约缺口停下回报）；③ **不改** `games/beads/package.json`（工作树存量 dirty，只报不碰，K-243）；④ **过关底板不迁**（保留恒 `builder.blit`，理由见 `spec.md §5`）、**全通关无面板底板可迁**、**倒计时九宫格底板不换**。金样本**只能**由官方 `tests/ui-golden-capture.ts` 在干净锚重抓，⛔ 禁手改夹具。
+5. ⛔ 四条硬红线：① **不改任何 `hit*` 函数与 layout 几何 / 热区数值**（`§20-4`）；② **不改** `dialog-shell.ts` / `tuning/dialog.ts`（只消费，发现契约缺口停下回报）；③ **不改** `games/beads/package.json` 及工作树存量 `.meta` 脏项（`themes.meta`、`dialog.ts.meta`、`dialog-shell.ts.meta`，只报不碰，K-243 + L1；建议用隔离工作树施工以保金样本重抓干净锚）；④ **过关底板不迁**（保留恒 `builder.blit`，理由见 `spec.md §5`）、**全通关无面板底板可迁**、**倒计时九宫格底板不换**。金样本**只能**由官方 `tests/ui-golden-capture.ts` 在干净锚重抓，⛔ 禁手改夹具。
 6. ⚠ 版式风险闸：**E4**（购买确认标题 28px ⇒ 64px，面板仅 560×300）与 **E2 / E3**（冲刺结算 / 全通关 40px ⇒ 64px）**必须先做 harness 截图对拍**（`?hud=off`）；**若标题压住正文 / 按钮 / 溢出面板 ⇒ 立即停下回报**，⛔ 不得静默缩字号、⛔ 不得改面板尺寸、⛔ 不得改 `§3` 常量。
 7. 每一处视觉差异都必须在 `docs/architecture/ui-architecture-beads.md §12` 找到登记行（⛔ 不允许无登记差异）；⛔ 不得改任何 `##` / `###` 标题行。
 8. 按依赖顺序逐项完成 `## Tasks`，每项跑通验证命令后再勾选 `[x]`；收尾运行 `pnpm run typecheck`、`check:arch`、`check:es5spread`、`check:frozen-values`、`check:golden-reg`、`check:links`、`check:tasks`、`framework:sync:check`、定向 vitest 与 `pnpm run verify`，更新 `checklist.md` 并输出工具调用清单。
@@ -71,7 +71,7 @@
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-buy-confirm.test.ts tests/fail-confirm.test.ts tests/sprint-settle.test.ts tests/timeout-view.test.ts`（逐条变异后跑、还原后再跑）
   - [ ] SubTask 6.3: 金样本 6 态官采重抓（K-246 / K-248）
     - **目标文件**：`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（**仅限**官方脚本产物）
-    - **具体改法**：先 `git status` 确认**干净锚**（无未提交改动；**若与包 B 并行施工 ⇒ 必须串行**，两边都写同一夹具 ⛔ 不得并发重抓），再执行官方复取器 `WXG298_SOURCE_REV=<锚短号> node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts --dump`；**比较基线取批首提交的父提交里的夹具态**（⛔ 不拿锚点自带 blob 当在册态）。逐态比对：`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` 六态允许变更且**每条差异已登记**；菜单侧 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）**sha 逐字节未漂移**（若包 B 已先行重抓，则以包 B 合入后的夹具为基线）。⛔ 11 态与 `TEN_UNITS` 数量不变；⛔ 禁手改夹具。
+    - **具体改法**：先 `git status` 确认**干净锚**（本包代码已提交且无本包未提交改动；若主仓仍有存量 `package.json`/`.meta` 脏项，优先在隔离工作树执行并按 K-246 配好软链；**若与包 B 并行施工 ⇒ 必须串行**，两边都写同一夹具 ⛔ 不得并发重抓），再执行官方复取器 `WXG298_SOURCE_REV=<锚短号> node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts --dump`；**比较基线取批首提交的父提交里的夹具态**（⛔ 不拿锚点自带 blob 当在册态）。逐态比对：`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` 六态允许变更且**每条差异已登记**；菜单侧 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）**sha 逐字节未漂移**（若包 B 已先行重抓，则以包 B 合入后的夹具为基线）。⛔ 11 态与 `TEN_UNITS` 数量不变；⛔ 禁手改夹具。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts && git status --short games/beads/tests/`
   - [ ] SubTask 6.4: 镜像同步与全量门禁
     - **目标文件**：`games/beads/cocos/assets/scripts/**`（**仅限**镜像产物）

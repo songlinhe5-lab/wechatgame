@@ -4,7 +4,7 @@
 - **Task ID**: `WXG-T-1208`
 - **Target**: `beads`
 - **Orchestration Mode**: `跨域编排子包（包 2/4：菜单侧迁移；**强前置依赖包 1 `WXG-T-1207` 合入**；包 3 = `WXG-T-1209` 对局侧、包 4 = `WXG-T-1210` 标题纹理字体资产）`
-- **Base Commit**: `ee3a9107`（包 A `WXG-T-1207` 施工提交，已一轮盲审 PASS；执行端开工可同步拉取本收口提交后的最新 `develop`）
+- **Base Commit**: `b67fa727`（2026-12-08 刷新至最新 `origin/develop`，替代已落后 `WXG-T-1211/1212` 的原锚 `ee3a9107`；包 A `WXG-T-1207` 已一轮盲审 PASS 合入 `7d95bdbc`，复核与本包零文件冲突）
 - **Authoritative Sources**:
   - 用户 2026-12-08 拍板（Q1–Q4 全选推荐项）：尺寸保留三档只统一外壳语言 / 标题纹理字体另批 / 统一范围 = 全部 17 弹窗 / 叉与双钮「只统一已有的、不强加」
   - 前置依赖包：`production/specs/beads-dialog-shell-kit/spec.md`（`WXG-T-1207` 提供 `drawDialogPlate` / `drawDialogClose` / `drawDialogActionButton` / `drawDialogTitle` 与 `DIALOG_CLOSE` / `DialogTitleKey`）
@@ -139,7 +139,7 @@
 ### 明确禁止触碰
 
 - ⛔ 任何 `.scene` / `.prefab` / `.meta` 文件（L1）
-- ⛔ `games/beads/package.json`（**工作树存量 dirty 改动只报不碰**，K-243）
+- ⛔ `games/beads/package.json` 及工作树存量 `.meta` 脏项（`D games/beads/cocos/assets/themes.meta`、`?? games/beads/cocos/assets/scripts/game/{config/tuning/dialog,view/dialog-shell}.ts.meta`——**均属存量只报不碰**，K-243 + L1）
 - ⛔ `games/beads/src/config/tuning/dialog.ts` 与 `games/beads/src/view/dialog-shell.ts`（包 A 产物；本包**只消费**，发现契约缺口 ⇒ 停下回报，⛔ 不自行修改）
 - ⛔ `games/beads/src/view/{modal-frame,ui-theme,ui-widgets,meta-widgets,wood-controls,palette}.ts`（⛔ 零新增裸 hex；⛔ 不改既有外壳实现）
 - ⛔ `games/beads/src/view/meta-layout.ts` / `skins-geometry.ts` / `systems/rank-panel.ts` 与**任何 `hit*` 函数**（⛔ 不改几何、不改热区）

@@ -126035,9 +126035,9 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/checklist.md",
-      "tokens": 1812,
+      "tokens": 1905,
       "lines": 56,
-      "sha256": "290cc1ff59406c08959f37c533cd8858b681b31338ac470e1779148cad9492bf",
+      "sha256": "8983f6d53259b947790be1861a77a3e58f31682e2f6a71bdb5b55efde0a5262b",
       "tier": "normal",
       "sections": [
         {
@@ -126045,7 +126045,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 1789,
+          "tokens": 1882,
           "summary": "关联：production/specs/beads-dialog-menu-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126061,15 +126061,15 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 85,
-          "summary": "[ ] git log --oneline -5 可见 WXG-T-1207（包 A）合入提交",
+          "tokens": 178,
+          "summary": "[ ] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
           "keywords": [
             "git",
             "log",
-            "oneline",
+            "grep",
             "WXG",
-            "开工前置",
-            "未满足不得开"
+            "oneline",
+            "开工前置"
           ]
         },
         {
@@ -126153,9 +126153,9 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/spec.md",
-      "tokens": 7224,
+      "tokens": 7284,
       "lines": 200,
-      "sha256": "d5404bb2bc6ee8100e77d077ecdc668b9f6c153e94fe225031512458ffd184fa",
+      "sha256": "13b9486eb4104ae284e64bb94eaa0d1aeb5d1511451cc9bb609b879b11ccbbda",
       "tier": "normal",
       "sections": [
         {
@@ -126163,7 +126163,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 201,
-          "tokens": 7204,
+          "tokens": 7264,
           "summary": "Feature: beads-dialog-menu-migrate",
           "keywords": [
             "Spec",
@@ -126283,7 +126283,7 @@
           "level": 2,
           "startLine": 99,
           "endLine": 150,
-          "tokens": 818,
+          "tokens": 859,
           "summary": "",
           "keywords": [
             "Hard",
@@ -126323,7 +126323,7 @@
           "level": 3,
           "startLine": 139,
           "endLine": 150,
-          "tokens": 279,
+          "tokens": 321,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
             "scene",
@@ -126475,9 +126475,9 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/tasks.md",
-      "tokens": 4252,
+      "tokens": 4386,
       "lines": 101,
-      "sha256": "c77c1d38a90f760dbb132f7ade9cab1c8ac21fd2ca7041d6c581e727a4055311",
+      "sha256": "e889f0d1fae3b79808a299230ee79c8451d1515d15373bc4357974035c8793e4",
       "tier": "normal",
       "sections": [
         {
@@ -126485,7 +126485,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 102,
-          "tokens": 4230,
+          "tokens": 4364,
           "summary": "关联 Spec：production/specs/beads-dialog-menu-migrate/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -126501,7 +126501,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 17,
-          "tokens": 580,
+          "tokens": 669,
           "summary": "",
           "keywords": [
             "Trae",
@@ -126517,7 +126517,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 87,
-          "tokens": 3418,
+          "tokens": 3463,
           "summary": "[ ] Task 1: 迁移「关卡详情 / 设置 / 选关」三弹窗（零漂移面）",
           "keywords": [
             "Tasks",
@@ -126557,9 +126557,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/checklist.md",
-      "tokens": 2272,
+      "tokens": 2365,
       "lines": 62,
-      "sha256": "2fa5b08d51e405b3615c0fde99046042d4b9edcf8a3e97a65b960f025cae9314",
+      "sha256": "fbb2d4bb8e1a80e6a9a565de049279bc334d3c809fc21733761d494e27bf853f",
       "tier": "normal",
       "sections": [
         {
@@ -126567,7 +126567,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 63,
-          "tokens": 2250,
+          "tokens": 2343,
           "summary": "关联：production/specs/beads-dialog-play-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126583,15 +126583,15 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 152,
-          "summary": "[ ] git log --oneline -5 可见 WXG-T-1207（包 A）合入提交",
+          "tokens": 245,
+          "summary": "[ ] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
           "keywords": [
             "git",
             "log",
-            "oneline",
+            "grep",
             "WXG",
-            "开工前置",
-            "未满足不得开"
+            "oneline",
+            "开工前置"
           ]
         },
         {
@@ -126675,9 +126675,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/spec.md",
-      "tokens": 7498,
+      "tokens": 7572,
       "lines": 188,
-      "sha256": "c7531ec3db55939dee061cf6cb7ba5d489b924a5e2b5add39a5a8f791bc342b2",
+      "sha256": "bff684df3debd1a1b30e57e2428d3936bde2a3cb3a959c58f798db92540d0072",
       "tier": "normal",
       "sections": [
         {
@@ -126685,7 +126685,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 189,
-          "tokens": 7478,
+          "tokens": 7552,
           "summary": "Feature: beads-dialog-play-migrate",
           "keywords": [
             "Spec",
@@ -126804,7 +126804,7 @@
           "level": 2,
           "startLine": 99,
           "endLine": 146,
-          "tokens": 861,
+          "tokens": 903,
           "summary": "",
           "keywords": [
             "Hard",
@@ -126844,7 +126844,7 @@
           "level": 3,
           "startLine": 135,
           "endLine": 146,
-          "tokens": 275,
+          "tokens": 317,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
             "scene",
@@ -126995,9 +126995,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/tasks.md",
-      "tokens": 5358,
+      "tokens": 5496,
       "lines": 96,
-      "sha256": "2ee1c9de46a49608cf006d8b9395ce27382d403d1e1973089e1d4c8fbcc9bd1d",
+      "sha256": "63b5ba1e1d49984fb6c136af2eb26438851b09701ed54cc34a3dfb6e71c24745",
       "tier": "normal",
       "sections": [
         {
@@ -127005,7 +127005,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 97,
-          "tokens": 5336,
+          "tokens": 5474,
           "summary": "关联 Spec：production/specs/beads-dialog-play-migrate/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127021,7 +127021,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 18,
-          "tokens": 755,
+          "tokens": 848,
           "summary": "",
           "keywords": [
             "Trae",
@@ -127037,7 +127037,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 80,
-          "tokens": 4259,
+          "tokens": 4304,
           "summary": "[ ] Task 1: 迁移「暂停 / 过关」（位图腿面；暂停零漂移，过关底板不迁）",
           "keywords": [
             "Tasks",
