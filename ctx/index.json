@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "5cb50f47df4806413b96ea7627c95a9aa914098b7ed57c3471e37ce7b2cef140",
+      "sha256": "f5875387df1a56efa3c371ef389533ea2c8a6cd63fff3b563a48b0ea9295d952",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 550028 15982 normal",
+          "summary": "1 production/TASKS-DETAIL.md 550212 15982 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3d66270e94404318b8aee7a8e73afcaa87d25bc8ad88d57b54451d33ef1bc4c8",
+      "sha256": "6b0f28eb77073c54c365121918e51cd70ac27c540d5e837f6354d84b412181cc",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 513 行 / 161144 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 513 行 / 161196 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15982 行 / 550028 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15982 行 / 550212 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -15258,9 +15258,9 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 74044,
+      "tokens": 74142,
       "lines": 500,
-      "sha256": "0f1f362fe690d8c74501533775c29290e752afb1ccee28a266fa404391060e7f",
+      "sha256": "171b79b35763bb7a2e033d6f054a9ea79191ffda7271955115b7acce84626217",
       "tier": "normal",
       "sections": [
         {
@@ -15268,7 +15268,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 501,
-          "tokens": 74026,
+          "tokens": 74124,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15439,7 +15439,7 @@
           "level": 2,
           "startLine": 138,
           "endLine": 497,
-          "tokens": 68972,
+          "tokens": 69070,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -81397,9 +81397,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 550028,
+      "tokens": 550212,
       "lines": 15982,
-      "sha256": "3597bf68e96e042c09f8d234da7e13c5ec0360c007c2430e5d31eb470a313a56",
+      "sha256": "9f5d31684a700f966522eab282c4707290006753a0a0b5d832fac188317bfa8b",
       "tier": "normal",
       "sections": [
         {
@@ -81407,7 +81407,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15983,
-          "tokens": 550012,
+          "tokens": 550195,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101500,7 +101500,7 @@
           "level": 2,
           "startLine": 15970,
           "endLine": 15983,
-          "tokens": 642,
+          "tokens": 826,
           "summary": "标题：对话框标题文案静态化修订（包 D §7-②③ 拍板连带）",
           "keywords": [
             "§7",
@@ -101511,9 +101511,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 161144,
+      "tokens": 161196,
       "lines": 513,
-      "sha256": "4d4d38e84007e660b016e10aa728e08b7ed22bd38ce09475cfa0125819c2433c",
+      "sha256": "3f529bfa7305876518acf8f4aacf60db1a389e7d8b286e1975b742487db931bf",
       "tier": "hot",
       "sections": [
         {
@@ -101521,7 +101521,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 514,
-          "tokens": 161135,
+          "tokens": 161187,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127615,9 +127615,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/checklist.md",
-      "tokens": 4057,
+      "tokens": 4119,
       "lines": 98,
-      "sha256": "35d76493b0d22e34b1202a62374a39629a82f75523637bfb72aa7367a1333268",
+      "sha256": "0b21cb50e58fd2dd27c9a074dbd8319c9079b9a66260c03b274f62b191b5f8fd",
       "tier": "normal",
       "sections": [
         {
@@ -127625,7 +127625,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 4031,
+          "tokens": 4093,
           "summary": "关联：production/specs/beads-dialog-title-texture/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127641,7 +127641,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 722,
+          "tokens": 783,
           "summary": "阶段 1 已完成（2026-12-08，执行端 Trae）：Task 1 三个 SubTask 全绿并回填 tasks.",
           "keywords": [
             "Trae",
