@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "51bd58d8caeb8d011aa12294634cd8f4b2a93697d856568d050c08978a0430ad",
+      "sha256": "5d8e25a539e0bbb8901dbe413919b850781077da9098b6fb5fe4d6250c948e38",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "eaf1e4e6ea2205f435bd78bacd0f6f136d9c7c2ad1ea16fe09874edca0f51f39",
+      "sha256": "f7f068593a3a66515b3fc823ba7afed471cb95e950cecbcbef52ce9dd7f5bdcd",
       "tier": "normal",
       "sections": [
         {
@@ -929,7 +929,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 538 行 / 44371 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 538 行 / 44412 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
@@ -1136,7 +1136,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 101 行 / 29712 tok",
+          "anchor": "§`games/beads/design/ux/CHANGELOG-ux-spec.md` — 101 行 / 29775 tok",
           "level": 2,
           "startLine": 116,
           "endLine": 119,
@@ -43874,9 +43874,9 @@
     },
     {
       "path": "games/beads/design/ux/CHANGELOG-ux-spec.md",
-      "tokens": 29712,
+      "tokens": 29775,
       "lines": 101,
-      "sha256": "9f409ef440db7b0c11a5ef800a09a5a0b8221b5b40adff12d74339d45202cdec",
+      "sha256": "165c14dc355636a00a804308fff6fe5af5434bc991b9c05d17d6a63bb76f6abc",
       "tier": "normal",
       "sections": [
         {
@@ -43884,7 +43884,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 102,
-          "tokens": 29692,
+          "tokens": 29755,
           "summary": "本件 = design/ux/ux-spec.md 的历史留档外移件（WXG-T-615 文档批 · 2026-11-1",
           "keywords": [
             "CHANGELOG",
@@ -43914,7 +43914,7 @@
           "level": 2,
           "startLine": 11,
           "endLine": 102,
-          "tokens": 20260,
+          "tokens": 20323,
           "summary": "变更记录 · v1.21（2026-10-07 · WXG-T-269-S6 · 子单 T-4）：§4 BOOT 两行回",
           "keywords": [
             "§4",
@@ -45505,9 +45505,9 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 44371,
+      "tokens": 44412,
       "lines": 538,
-      "sha256": "c0ebf97b8ee2491627cce8470a6e27ecea6db8d5fbb6056e3e799f23ff4b2b80",
+      "sha256": "61f23b6600be336d0cfb820555ca0f3318dc204acedf3bd7aff88e1099c3f972",
       "tier": "normal",
       "sections": [
         {
@@ -45515,7 +45515,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 539,
-          "tokens": 44361,
+          "tokens": 44403,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.65 · 任务号 WXG-T-1211（v1.65 = §5",
           "keywords": [
             "§5",
@@ -45701,7 +45701,7 @@
           "level": 2,
           "startLine": 367,
           "endLine": 424,
-          "tokens": 9932,
+          "tokens": 9974,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
             "§7",

@@ -91,20 +91,13 @@ export interface BeadInks {
 }
 
 /**
- * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 托盘「可直清组」首槽暖白微光点的固定墨。
- * ⛔ **不随肤变**（同 `POWERUP_BADGE_GLYPH` 判例：资产参数而非主题 token）——
- * 曾误读 `palette.woodText`（肤 B = 纯白）⇒ 托盘带珠体族命令随肤漂移，破 EP12-S8 铁律。
- * ⚠ WXG-T-1211 起声明位上移（`bakeCueInks` 于 `DEMO_BEAD_INKS` IIFE 即引用，值与语义逐字不变）。
+ * [WXG-T-1211 二十一批 · 治 R1/R2「浅珠 lit≈base 零对比」] 浅/中色珠判定阈值（WCAG 相对亮度）：
+ * ≥ 此值 ⇒ 宣告墨走既有暗墨 {@link BeadEndpoints.shadeMid}；否则走既有暖白 {@link TRAY_DOT_INK}（声明位见文末）。
+ * [2026-12-08 中断点裁决 ① 重锁：~~0.45~~ → **0.27**] `TRAY_DOT_INK`（Y≈0.930）对珠色 3:1 的
+ * 解析上界为 Y ≤ 0.2767，取 0.27 留安全余量 ⇒ 品牌色板去重 1,710 枚全过 Cr≥3:1（最差 3.06）
+ * 且 ΔL*≥12（最差 12.04），0 失败（0.45 档实测 381 色破对比门、159 色破 ΔL* 门）。⛔ 零新色相。
  */
-export const TRAY_DOT_INK = '#FFF6E8';
-/**
- * [WXG-T-1211 二十一批 · 治 R1/R2「浅珠 lit≈base 零对比」] 浅色珠判定阈值（WCAG 相对亮度）：
- * ≥ 此值 ⇒ 亮色宣告无效，宣告墨走既有暗墨 {@link BeadEndpoints.shadeMid}；否则走 {@link TRAY_DOT_INK} 暖白。
- * 品牌色板去重 1710 枚中 77 枚 L ≥ 0.80 ⇒ 浅色是常态，分流不是边界补丁。⛔ 零新色相。
- */
-export const CUE_INK_LIGHT_THRESHOLD = 0.45;
-/** 越界色号兜底宣告墨（与 `BEAD_FALLBACK_HEX` 炭黑同族 ⇒ 暖白）。 */
-export const FALLBACK_CUE_INK = TRAY_DOT_INK;
+export const CUE_INK_LIGHT_THRESHOLD = 0.27;
 
 /**
  * 逐色烘焙「齐备宣告墨」（构造期调用，与 {@link bakeEndpoints} 同批；热路径只查表零分配）。
@@ -685,13 +678,6 @@ export const BEAD_HOLE_STROKE_MIX = 0.58;
 export const SOCKET_SHADE_OUTER_MIX = 0.8;
 export const SOCKET_SHADE_MID_MIX = 0.68;
 
-/** demo 默认墨水组（顶层 `LEVELS_DATA.palette` 十色；预烘焙一次，模块级复用零分配）。 */
-export const DEMO_BEAD_INKS: BeadInks = (() => {
-  const hexes = LEVELS_DATA.palette ?? BEAD_FALLBACK_LIST;
-  const endpoints = bakeEndpoints(hexes);
-  return { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
-})();
-
 /**
  * 十色端点查找表（预烘焙，§1.9.5）：索引 0..9 ↔ 珠色 1..10。
  * 每项 `{ base, edge, pit, lit, hole, shadeOuter, shadeMid }` —— `buildRenderModel` 热路径只查表不 mix。
@@ -761,8 +747,25 @@ export const EXPAND_BTN_INK = '#8A5B34';
 /** `btn_expand` 的 ▶ 与「扩展」字（[EP12-S3] 白 → `wood_text #FFF6E8`，改读 `palette.woodText`）。 */
 export const EXPAND_BTN_TEXT = '#FFF6E8';
 
-// `TRAY_DOT_INK` 已上移至「齐备宣告墨」小节（WXG-T-1211：`bakeCueInks` 在
-// `DEMO_BEAD_INKS` 模块初始化期即引用它，声明必须先于该 IIFE，否则 TDZ）。
+/**
+ * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 托盘「可直清组」首槽暖白微光点的固定墨。
+ * ⛔ **不随肤变**（同 `POWERUP_BADGE_GLYPH` 判例：资产参数而非主题 token）——
+ * 曾误读 `palette.woodText`（肤 B = 纯白）⇒ 托盘带珠体族命令随肤漂移，破 EP12-S8 铁律。
+ * ⚠ 声明位 = 色表锁锚（`bead-render.test.ts` ④：59 枚 hex 顺序 sha1 `3ced7c3efd04`）⇒ ⛔ 勿移动；
+ * [WXG-T-1211] 兼作齐备宣告墨的暗/中珠档（`bakeCueInks` 查此值，见文件上方阈值注记）。
+ */
+export const TRAY_DOT_INK = '#FFF6E8';
+/** 越界色号兜底宣告墨（与 `BEAD_FALLBACK_HEX` 炭黑同族 ⇒ 暖白；⛔ 无 hex 字面量，守色表锁）。 */
+export const FALLBACK_CUE_INK = TRAY_DOT_INK;
+
+/** demo 默认墨水组（顶层 `LEVELS_DATA.palette` 十色；预烘焙一次，模块级复用零分配。
+ *  [WXG-T-1211] 声明位下移至此：IIFE 于模块初始化期即调 `bakeCueInks` → 需 `TRAY_DOT_INK` 先声明避 TDZ；
+ *  本块零 hex 字面量 ⇒ 色表锁顺序不变。 */
+export const DEMO_BEAD_INKS: BeadInks = (() => {
+  const hexes = LEVELS_DATA.palette ?? BEAD_FALLBACK_LIST;
+  const endpoints = bakeEndpoints(hexes);
+  return { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
+})();
 
 function parseHex(hex: string): { r: number; g: number; b: number } {
   let h = hex.replace('#', '');
