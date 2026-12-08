@@ -2,14 +2,15 @@
 
 > 关联：`production/specs/beads-color-cue-shine/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1211`
 
-> **执行端回填（2026-12-08）**：施工在 Task 7 前因 **§3.3 阈值 0.45 × §6 全色板双门数学不相容** 中断
-> （实测表见 `tasks.md` 文首中断点注，用户裁「停下回报规划端」）。以下勾选项 = 已完成且有实测证据；
-> 未勾 = 待规划端重锁契约后续做。
+> **规划端重锁（2026-12-08 · 用户裁决方案 ①）**：§3.3 `CUE_INK_LIGHT_THRESHOLD` 已由 `~~0.45~~` 重锁为 **`0.27`**
+> （全色板 1,710 枚双门 0 失败）；同时登记 `420ceae0` 上移 `TRAY_DOT_INK` 致 `bead-render.test.ts` 色表锁 sha1 变更问题。
+> 执行端续做顺序：**`SubTask 7.0`（4 处阈值回填 + 还原 `TRAY_DOT_INK` 声明位保色表锁绿）→ `SubTask 7.1–7.3` → Task 8 → Task 9**。
+> 以下已勾项 = Task 1–6 已证项；受重锁影响的 §1 常量项已重置为未勾，待 `SubTask 7.0` 落地复验后复勾。
 
 ## 1. 契约与白名单
 - [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（8 改 + 1 新增测试 + 文档 2 + 台账 2 + 三件套自身）；⛔ 未夹带工作树既有的 ` M games/beads/package.json`（K-243 只报不碰；并发 dialog* 暂存已隔离还原）
 - [x] `games/beads/src/game/**` **零改动**：`feedback-fx.ts` / `state.ts` / `snapshot-shards.ts` 未被触碰，快照字段与 `_colorWaveTotalMs()` 乘数对原样（`git diff 1f205209..420ceae0 -- src/game design/gdd tuning/audio.ts` 空）
-- [x] 导出与常量签名与 `spec.md §3` 逐项一致：`COLOR_WAVE_TRAVEL_MS = SWEEP/2`、`COLOR_WAVE_FLASH_MS` **仍为 `SWEEP − TRAVEL` 派生式**、`COLOR_WAVE_RING_LINEWIDTH = 3`、`CUE_INK_LIGHT_THRESHOLD = 0.45`（**待重锁，见 tasks.md**）、`FALLBACK_CUE_INK = TRAY_DOT_INK`、`BeadInks.cueInks`、`cueInkOf()`、`colorWavePulse()`
+- [ ] 导出与常量签名与 `spec.md §3` 逐项一致：`COLOR_WAVE_TRAVEL_MS = SWEEP/2`、`COLOR_WAVE_FLASH_MS` **仍为 `SWEEP − TRAVEL` 派生式**、`COLOR_WAVE_RING_LINEWIDTH = 3`、`CUE_INK_LIGHT_THRESHOLD = 0.27`（2026-12-08 裁决 ① 重锁，待 `SubTask 7.0` 同步 4 处值并还原 `TRAY_DOT_INK` 原声明位后复勾）、`FALLBACK_CUE_INK = TRAY_DOT_INK`、`BeadInks.cueInks`、`cueInkOf()`、`colorWavePulse()`
 - [x] **硬不变式实测成立**：`COLOR_WAVE_SWEEP_MS === 800` 且 `TRAVEL + FLASH === SWEEP`（无截尾、无空转；iron-finale 常量腿 + 源码正则探针双证）
 - [x] 未新增任何裸 hex / 新色相：宣告墨只取既有两枚 token（`TRAY_DOT_INK` 与 `endpoints.shadeMid`）
 - [x] `spec.md §5` Out of Scope 零越界：`jump`/`off` 档数值、`lock` 档 α 与线宽、音频件、`systems-index.md §3`、Focus Dim、`IRON_*` / `SWEEP_*` / G4 波浪本体均未改
@@ -28,12 +29,12 @@
   - [ ] ① 时序不变式（`SWEEP=800` / `TRAVEL+FLASH=SWEEP`）
   - [ ] ② `colorWaveColDelayMs` 在 `cols = 1 / 2 / 6 / 14 / 31` 的派生值（含 `cols<2 ⇒ 0` 除零腿）
   - [ ] ③ `colorWavePulse` 端点 0 + `p=0.25` 取峰 + `(0,1)` 内**极值点恰 1** + 高于 0.5 时长占比 ≥ 0.45
-  - [ ] ④ **全色板感知门（K-083）**：去重全 hex 逐色 `ΔL* ≥ 12` 且环墨对珠色对比度 ≥ 3:1；最亮 `#FFFFFF` 与最暗色各自命中正确墨档
-  - [ ] ⑤ 四条构造点腿各配一例 + 越界落 `FALLBACK_CUE_INK`（K-144 两条独立机制各配一例）
-  - [ ] ⑥ 渲染腿：峰值帧 α/线宽读数、**同帧邻色格零亮**（零串色）、`colorWaveProgress` 归零后零 cw 图元
-- [ ] 既有断言**零削弱**：`iron-finale.test.ts` 的 `WAVE_MS=800` / `COLOR_WAVE_MS=400` / `COLOR_WAVE_SWEEP_MS=800` 三腿原样保留，只**追加** `TRAVEL=400` / `FLASH=400`；`scene-vfx.test.ts` 的 `firstLit3 > firstLit0`、`lastLit×20 > COLOR_WAVE_MS`、`sawWash`、`ringAlphaAt` 归零与 lock `== COLOR_WAVE_LOCK_RING_ALPHA` 全部仍绿
-- [x] `pnpm --filter @wxgame/beads run typecheck` 通过（`BeadInks` 增字段后构造点若漏一处必报错，不得用 `as any` / 可选字段绕过；实测**五处**含 `beadDimInksFor`，见 tasks.md 勘误②）
-- [ ] 定向 vitest 全绿：`color-cue-perceptibility` / `iron-finale` / `scene-vfx` / `ui-render-model` / `play-page` / `smart-cadence` / `idle-hint` / `audio-dispatch` / `flow-audit-regressions` / `flight-fx`
+  - [ ] ④ **全色板感知门（K-083）**：去重全 1,710 枚 hex 在 `CUE_INK_LIGHT_THRESHOLD = 0.27` 下逐色 `ΔL* ≥ 12` 且环墨对珠色对比度 `≥ 3:1`（0 失败）；最亮 `#FFFFFF` 与 Demo 中调色 `#F59B23`/`#3FBF6B` 命中 `shadeMid`，最暗色命中 `TRAY_DOT_INK`
+  - [ ] ⑤ **五条构造点腿**（`beadInksFor`/`beadGrayInksFor`/`beadFadedInksFor`/`beadDimInksFor`/`DEMO_BEAD_INKS`）各配一例 + 越界落 `FALLBACK_CUE_INK`（K-144 两条独立机制各配一例）
+  - [ ] ⑥ 渲染腿：峰值帧 α/线宽读数、**同帧邻色格零亮**（零串色，吸收原 `ui-render-model` 腿）、`colorWaveProgress` 归零后零 cw 图元
+- [ ] 既有断言**零削弱**：`iron-finale.test.ts` 的 `WAVE_MS=800` / `COLOR_WAVE_MS=400` / `COLOR_WAVE_SWEEP_MS=800` 三腿原样保留，只**追加** `TRAVEL=400` / `FLASH=400`；`scene-vfx.test.ts` 的 `firstLit3 > firstLit0`、`lastLit×20 > COLOR_WAVE_MS`、`sawWash`、`ringAlphaAt` 归零与 lock `== COLOR_WAVE_LOCK_RING_ALPHA` 全部仍绿；**`bead-render.test.ts:1165` 色表锁 59 条 / sha1 `3ced7c3efd04` 恢复绿灯**
+- [x] `pnpm --filter @wxgame/beads run typecheck` 通过（`BeadInks` 增字段后构造点若漏一处必报错，不得用 `as any` / 可选字段绕过；实测**五处**含 `beadDimInksFor`，见 tasks.md）
+- [ ] 定向 vitest 全绿：`color-cue-perceptibility` / `bead-render` / `iron-finale` / `scene-vfx` / `play-page` / `smart-cadence` / `idle-hint` / `audio-dispatch` / `flow-audit-regressions` / `flight-fx`
 - [ ] `pnpm run check:frozen-values` 通过（本单数值不在 GDD §3，须确认未被误登记）
 - [ ] `pnpm run check:arch`、`check:es5spread`、`check:links`、`check:tasks`、`ctx:check` 通过（arch/es5spread/links/ctx 已绿；`check:tasks` 留待 Task 9 台账回填批）
 - [x] `pnpm run cocos:check` 通过（镜像腿语法与 import 形态）+ `framework:sync:check` 绿

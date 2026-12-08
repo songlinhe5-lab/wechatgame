@@ -34,7 +34,7 @@
 - `games/beads/src/view/play-page.ts`：`pulse` 档 `cwFlash` 改走 `colorWavePulse` 直算（不再借用 `waveEnvelope` 的帧内粘槽），罩层/环/`lock` 常驻环三处墨改 `cueInks`，环线宽走新常量。
 - `games/beads/cocos/assets/scripts/game/**`：**同批镜像**（与 `src` 唯一差异 = `import` 去 `.js` 后缀；判例 K-110 / WXG-T-1206 同批双端）。
 - `games/beads/design/ux/ux-spec.md` §5「单色齐备提示」行 + `games/beads/design/ux/CHANGELOG-ux-spec.md` 变更记录一条（K-053：旧「横穿 600 + 闪 200」「⛔ 不新建曲线」「与 `jump` 逐字同源」三处口径须划线留档，⛔ 不改 `##`/`###` 标题行）。
-- `games/beads/tests/`：新增 `color-cue-perceptibility.test.ts`（全色板逐色感知门 + 时序派生 + 墨表 + 包络形状）；`iron-finale.test.ts` 常量守卫补 T2/F2 腿；`scene-vfx.test.ts` 既有 `pulse` 断言复核并加扫色守卫；`ui-render-model.test.ts` 加「同色非主角色零增量」腿。
+- `games/beads/tests/`：新增 `color-cue-perceptibility.test.ts`（全色板逐色感知门 + 时序派生 + 墨表五构造点 + 包络形状 + 渲染零串色腿）；`iron-finale.test.ts` 常量守卫补 T2/F2 腿；`scene-vfx.test.ts` 既有 `pulse` 断言复核并加扫色守卫。（勘误 2026-12-08：原计划所列 `ui-render-model.test.ts` 仓内不存在，对应「同色非主角色零增量」断言并入 `color-cue-perceptibility.test.ts` ⑥ 渲染腿。）
 - `production/TASKS.md` / `production/TASKS-DETAIL.md`：主表行 + 详情节配对（守 `check:tasks`）。
 
 ## 3. 接口、数据与数值契约
@@ -80,23 +80,28 @@ export function colorWavePulse(p: number): number {
 `games/beads/src/view/palette.ts`：
 
 ```ts
-/** 浅色珠判定阈值（相对亮度）：≥ 此值 ⇒ 亮色无效，宣告墨走既有暗墨 `shadeMid`。 */
-export const CUE_INK_LIGHT_THRESHOLD = 0.45;
-/** 越界色号兜底（与 `BEAD_FALLBACK_HEX` 炭黑同族 ⇒ 暖白）。 */
+/**
+ * 浅/中色珠判定阈值（WCAG 相对亮度）：≥ 此值 ⇒ 亮色宣告对比不足 3:1，宣告墨走既有暗墨 `shadeMid`。
+ * [2026-12-08 中断点裁决 ① 重锁：~~0.45~~ → 0.27] `TRAY_DOT_INK`（Y≈0.930）对珠色 3:1 的解析上界为 Y ≤ 0.2767；
+ * 取 0.27 留安全余量 ⇒ 品牌色板 1,710 枚全过 Cr≥3:1（最差 3.06）且 ΔL*≥12（最差 12.04），0 失败。
+ */
+export const CUE_INK_LIGHT_THRESHOLD = 0.27;
+/** 越界色号兜底宣告墨（与 `BEAD_FALLBACK_HEX` 炭黑同族 ⇒ 暖白；须声明于 `TRAY_DOT_INK` 之后以守色表锁）。 */
 export const FALLBACK_CUE_INK = TRAY_DOT_INK;
 
 export interface BeadInks {
   readonly hexes: readonly string[];
   readonly endpoints: readonly BeadEndpoints[];
-  /** 逐色「齐备宣告墨」：`relativeLuminance(hex) >= 0.45 ? endpoints[i].shadeMid : TRAY_DOT_INK`。 */
+  /** 逐色「齐备宣告墨」：`relativeLuminance(hex) >= CUE_INK_LIGHT_THRESHOLD ? endpoints[i].shadeMid : TRAY_DOT_INK`。 */
   readonly cueInks: readonly string[];
 }
 function bakeCueInks(hexes: readonly string[], endpoints: readonly BeadEndpoints[]): readonly string[];
 ```
 
-- `bakeCueInks` 在 `beadInksFor` / `beadGrayInksFor` / `beadFadedInksFor` / `DEMO_BEAD_INKS` **四处构造点**与 `bakeEndpoints` 同批调用（WeakMap 缓存 ⇒ 烘焙一次，逐帧只按下标查表 ⇒ 热路径零分配）。
-- 两枚墨都已在 palette 内：`TRAY_DOT_INK = '#FFF6E8'`（暖白，WXG-T-1146 托盘微光点既有语义）、`endpoints.shadeMid = mix(base,#000,0.68)`（受光族的暗端，端点表内既有档）⇒ ⛔ 新增裸 hex、⛔ 新增色相。
-- ⚠ 浅珠档刻意选 `shadeMid` 而**非** `edge`/`pit`，且**只在参与格自身**、**只在窗口内**生效 ⇒ 与已退役的 Focus Dim（对附近珠子大面积 `multiply` 压暗）语义无关；用户「不要变暗」裁定（2026-12 方案 A）针对的是抬起聚焦压暗，不适用于本一次性宣告腿。若真机目检仍判「像变暗」→ 按 §7 回退档处置，⛔ 不得自行改成第三枚色。
+- `bakeCueInks` 在 `beadInksFor` / `beadGrayInksFor` / `beadFadedInksFor` / `beadDimInksFor` / `DEMO_BEAD_INKS` **五处构造点**（勘误 2026-12-08：原写四处，实测 `beadDimInksFor` 亦产 `BeadInks`）与 `bakeEndpoints` 同批调用（WeakMap 缓存 ⇒ 烘焙一次，逐帧只按下标查表 ⇒ 热路径零分配）。
+- **色表锁硬守卫（`bead-render.test.ts:1165`）**：`palette.ts` 代码内 59 枚 `#RRGGBB` 字面量的**出现顺序与数量**受 sha1 指纹 `3ced7c3efd04` 锁定 ⇒ ⛔ **不得移动 `TRAY_DOT_INK`（`#FFF6E8`）的声明位置**；为避 `DEMO_BEAD_INKS` IIFE TDZ，应把不含 hex 字面量的 `FALLBACK_CUE_INK` 与 `DEMO_BEAD_INKS` 置于 `TRAY_DOT_INK` 原位之后。
+- 两枚墨都已在 palette 内：`TRAY_DOT_INK = '#FFF6E8'`（暖白，WXG-T-1146 托盘微光点既有语义，覆盖 Y < 0.27 共 793/1710 枚暗珠）、`endpoints.shadeMid = mix(base,#000,0.68)`（受光族暗端，覆盖 Y ≥ 0.27 共 917/1710 枚浅/中调珠，含 Demo 活力橙 `#F59B23` / 翠绿 `#3FBF6B`）⇒ ⛔ 新增裸 hex、⛔ 新增色相。
+- ⚠ 浅/中珠档刻意选 `shadeMid` 而**非** `edge`/`pit`，且**只在参与格自身**、**只在窗口内**生效 ⇒ 与已退役的 Focus Dim（对附近珠子大面积 `multiply` 压暗）语义无关；用户「不要变暗」裁定（2026-12 方案 A）针对的是抬起聚焦压暗，不适用于本一次性宣告腿。若真机目检仍判中调/浅珠「像变暗」→ 按 §7 回退档处置，⛔ 不得自行改成第三枚色。
 
 ### 3.4 绘制（零图元条数增量）
 
@@ -143,6 +148,7 @@ function bakeCueInks(hexes: readonly string[], endpoints: readonly BeadEndpoints
 | 单珠包络 | `sin(πp)` | **`sin(π√p)`** | 快起慢落 |
 | `COLOR_WAVE_GLAZE_ALPHA` | 0.14 | **0.42** | |
 | 罩层/环墨 | `endpoints.lit` | **`cueInks[i]`** | 亮度分流 |
+| `CUE_INK_LIGHT_THRESHOLD` | — | **`0.27`** | 2026-12-08 裁决 ①（~~0.45~~ 破 3:1 解析界 0.2767） |
 | `COLOR_WAVE_RING_ALPHA` | 0.9 | **0.9** | ⛔ 不改 |
 | 环线宽 | 2（默认） | **3** | 新常量 |
 | `COLOR_WAVE_LOCK_RING_ALPHA` | 0.5 | **0.5** | ⛔ 不改 |
@@ -163,7 +169,6 @@ function bakeCueInks(hexes: readonly string[], endpoints: readonly BeadEndpoints
 - `games/beads/design/ux/CHANGELOG-ux-spec.md`（追加一条变更记录）
 - `games/beads/tests/iron-finale.test.ts`（**常量守卫补腿**，⛔ 不得放宽既有 800/400 断言）
 - `games/beads/tests/scene-vfx.test.ts`
-- `games/beads/tests/ui-render-model.test.ts`
 - `docs/architecture/ui-architecture-beads.md` §12（**仅当**金样官方脚本重抓落地才登记）
 - `production/specs/beads-color-cue-shine/{spec,tasks,checklist}.md`
 - `production/TASKS.md` / `production/TASKS-DETAIL.md`（回填本单状态）
@@ -196,8 +201,8 @@ function bakeCueInks(hexes: readonly string[], endpoints: readonly BeadEndpoints
 ### Scenario: 主路径·可感知（治「不明显」）
 - **WHEN** 某色最后一颗归位、让位门释放，逐帧采集参与格绘制命令
 - **THEN** 每格仍恰 1 rect + 1 ring（条数 == 旧口径）；峰值帧罩层 α == `COLOR_WAVE_GLAZE_ALPHA`（0.42）±1e-6、环 α == 0.9、环 `lineWidth` == 3
-- **AND** 对 `design/art/specs/*.json` 去重全色板（1710 枚）逐色计算：`|L*(峰值混合色) − L*(静息珠色)| ≥ 12` 且环墨对珠色对比度 ≥ 3:1
-- **AND** 最亮色 `#FFFFFF`（L=1.00）与最暗色各自命中的 `cueInk` ∈ {`TRAY_DOT_INK`, `shadeMid`}，永不出现 `lit`
+- **AND** 对 `design/art/specs/*.json` 去重全色板（1,710 枚）按 `palette.ts` 同源口径（WCAG `relativeLuminance` / `contrastRatio` + `mixWith(base, ink, COLOR_WAVE_GLAZE_ALPHA)` sRGB 混合 + CIE `L*`）逐色计算：`|L*(峰值混合色) − L*(静息珠色)| ≥ 12` 且环墨对珠色对比度 `≥ 3:1`（`CUE_INK_LIGHT_THRESHOLD = 0.27` 下 **0 失败**，实测最差 `Cr = 3.06` / `ΔL* = 12.04`）
+- **AND** 最亮色 `#FFFFFF`（L=1.00）、Demo 中调色（`#F59B23` / `#3FBF6B`）命中 `shadeMid`，暗色命中 `TRAY_DOT_INK`，全表永不出现 `lit`
 
 ### Scenario: 主路径·时序（治「过快」）
 - **WHEN** 快照 `colorWaveProgress` 由 0 推到 1
@@ -228,5 +233,5 @@ function bakeCueInks(hexes: readonly string[], endpoints: readonly BeadEndpoints
 |---|---|---|
 | 仍嫌太快 | `COLOR_WAVE_SWEEP_MS` 800→1200（须同批改 `iron-finale.test.ts` 守卫 + 禁软选窗登记，属玩法时序变更，另单） | 比例与包络不动 |
 | 嫌罩层糊 | `COLOR_WAVE_GLAZE_ALPHA` 0.42→0.32（仅这一项） | 墨分流不动 |
-| 浅珠「影」读作变暗 | 浅珠档墨由 `shadeMid` 退为 `edge`，并把浅珠 α 上限降至 0.30 | ⛔ 不引入新色相 |
+| 浅/中珠「影」读作变暗 | 浅/中珠档墨由 `shadeMid` 退为 `edge`，并把浅/中珠 α 上限降至 0.30 | ⛔ 不引入新色相 |
 | 光带与落位动画打架 | 已结构性正交（`pulse` 不占 lift/scale），若复现 ⇒ 记 `T-Fix-*` 而非改时序 | — |

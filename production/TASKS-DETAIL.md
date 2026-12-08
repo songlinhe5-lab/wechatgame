@@ -15877,13 +15877,13 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）
 
-**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘 `production/specs/beads-color-cue-shine/`；Base `06c776f6`；⛔ 尚未施工）
+**状态**：🔄 **施工中·中断点已重锁**（2026-12-08：Task 1–6 入库 `1f205209`/`420ceae0`；中断点裁决 ① 将阈值 `0.45→0.27` 并增 `SubTask 7.0` 回填 4 处值 + 还原 `TRAY_DOT_INK` 声明位守色表锁，待执行端从 `7.0`/Task 7 续做；Base `06c776f6`）
 
 **背景**：用户令「珠面某个颜色都填满了，会有光影效果，但是光影效果不明显而且过快，参考最佳实践调整下」。目标 = 默认 `pulse` 档的**单色齐备提示**（`COLOR_WAVE_*` 常量族，正本 `ux-spec.md §5` 该行）。三问三答拍板：交付 = 交接包、方案 = D 全做、**通道总长保持 800ms**。
 
 **三条可算根因**：R1 对比——罩层墨 = `endpoints.lit = mix(base,#FFF,0.38)` 且峰值 α 仅 0.14 ⇒ 实际提亮 ≈ `0.14×0.38 ≈ 5%` 向白；R2 浅色珠是常态而非边界——品牌色板去重 **1710 枚 hex 中 77 枚 L ≥ 0.80**（`#FFFFFF`/`#FDFFF2`/`#FEFEEE` …）⇒ 纯白墨方案不成立；R3 过快——闪窗 200ms 且包络为对称 `sin(πp)` ⇒ 高于半峰仅 ≈100ms，600ms 横穿进一步摊薄。
 
-**契约四件（数值真源 = `motion.ts` 既有派生链，零新造时长）**：① 时序重分配 `COLOR_WAVE_TRAVEL_MS` `×3/4`→`×1/2`（600→400）、`COLOR_WAVE_FLASH_MS` 派生式不改（→400）、`colorWaveColDelayMs(6)` 120→80；**硬不变式** `TRAVEL + FLASH === SWEEP === 800`。② 包络换形：新增纯函数 `scene-vfx::colorWavePulse(p) = sin(π√p)`（峰在 p=0.25、端点 0、窗口内极值点恰 1 ⇒ 满足 ≤3Hz 与「α 极值点 ≤1 不往复」判例；高于半峰 100ms→≈200ms）；⛔ `waveEnvelope` 本体逐字不变（G4 / `jump` 共用）。③ 宣告墨分流：`BeadInks` 增 `cueInks`，`relativeLuminance(hex) >= 0.45 ? endpoints.shadeMid : TRAY_DOT_INK`（阈值 `CUE_INK_LIGHT_THRESHOLD = 0.45`）⇒ **零新 hex、零新色相**；四处构造点（`beadInksFor`/`beadGrayInksFor`/`beadFadedInksFor`/`DEMO_BEAD_INKS`）同批烘焙，WeakMap 缓存 ⇒ 热路径零分配。④ 绘制接线：`pulse` 档 `cwFlash` 改 `tau` 直算（**不再借 `waveEnvelope` 写帧内粘槽** ⇒ 结构性消除原注「实测白跳 +3dp」那类串色缺口），罩层 α 0.14→**0.42**，环线宽 2→**3**（新常量 `COLOR_WAVE_RING_LINEWIDTH`），罩层/环/`lock` 常驻环三处墨改 `cueInkOf`；`COLOR_WAVE_RING_ALPHA` 0.9 / `COLOR_WAVE_LOCK_RING_ALPHA` 0.5 / `COLOR_WAVE_MS` 400 / `WAVE_MS` 800 **全不动**。
+**契约四件（数值真源 = `motion.ts` 既有派生链，零新造时长）**：① 时序重分配 `COLOR_WAVE_TRAVEL_MS` `×3/4`→`×1/2`（600→400）、`COLOR_WAVE_FLASH_MS` 派生式不改（→400）、`colorWaveColDelayMs(6)` 120→80；**硬不变式** `TRAVEL + FLASH === SWEEP === 800`。② 包络换形：新增纯函数 `scene-vfx::colorWavePulse(p) = sin(π√p)`（峰在 p=0.25、端点 0、窗口内极值点恰 1 ⇒ 满足 ≤3Hz 与「α 极值点 ≤1 不往复」判例；高于半峰 100ms→≈200ms）；⛔ `waveEnvelope` 本体逐字不变（G4 / `jump` 共用）。③ 宣告墨分流：`BeadInks` 增 `cueInks`，`relativeLuminance(hex) >= 0.27 ? endpoints.shadeMid : TRAY_DOT_INK`（阈值 `CUE_INK_LIGHT_THRESHOLD = 0.27`，2026-12-08 裁决 ① 由 `~~0.45~~` 重锁以过 `TRAY_DOT_INK` 3:1 解析界 0.2767，1710 色 0 失败）⇒ **零新 hex、零新色相**；五处构造点（`beadInksFor`/`beadGrayInksFor`/`beadFadedInksFor`/`beadDimInksFor`/`DEMO_BEAD_INKS`）同批烘焙，WeakMap 缓存 ⇒ 热路径零分配；⛔ 不得移动 `TRAY_DOT_INK` 声明位（守 `bead-render.test.ts` 色表锁 `3ced7c3efd04`）。④ 绘制接线：`pulse` 档 `cwFlash` 改 `tau` 直算（**不再借 `waveEnvelope` 写帧内粘槽** ⇒ 结构性消除原注「实测白跳 +3dp」那类串色缺口），罩层 α 0.14→**0.42**，环线宽 2→**3**（新常量 `COLOR_WAVE_RING_LINEWIDTH`），罩层/环/`lock` 常驻环三处墨改 `cueInkOf`；`COLOR_WAVE_RING_ALPHA` 0.9 / `COLOR_WAVE_LOCK_RING_ALPHA` 0.5 / `COLOR_WAVE_MS` 400 / `WAVE_MS` 800 **全不动**。
 
 **零波及论证**：通道 800 不变 ⇒ 光带期禁软预选窗零变（`smart-cadence.test.ts` 不改即绿）、`iron-finale.test.ts` 的 800/400 常量守卫不破（只**追加** `TRAVEL=400`/`FLASH=400` 两腿，⛔ 不得放宽）、`sfx_color_complete` 与 `COLOR_WAVE_MS` 400ms 同窗口径不破；`FeedbackFx._colorWaveTotalMs()` 与 `src/game/**` **零改动**。
 

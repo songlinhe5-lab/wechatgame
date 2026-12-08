@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "fc1473a6cba09ac5a7d4f62a194e588c36907b60a040bf6bc730f1f07535a585",
+      "sha256": "51bd58d8caeb8d011aa12294634cd8f4b2a93697d856568d050c08978a0430ad",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 545438 15900 normal",
+          "summary": "1 production/TASKS-DETAIL.md 545540 15900 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "39d2299ded575db884feea52a57160d98e422b89986fcc6a3f5a67fb2d69845a",
+      "sha256": "eaf1e4e6ea2205f435bd78bacd0f6f136d9c7c2ad1ea16fe09874edca0f51f39",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 510 行 / 159370 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 510 行 / 159361 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15900 行 / 545438 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15900 行 / 545540 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81397,9 +81397,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 545438,
+      "tokens": 545540,
       "lines": 15900,
-      "sha256": "e2926efe4de6e272b2202826cc12f103670e55d921fe08b1d111e083579a3d89",
+      "sha256": "09b1161d83ccf6640b26332c54d05e84a537f06a38f821e1982df32a70bc2467",
       "tier": "normal",
       "sections": [
         {
@@ -81407,7 +81407,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15901,
-          "tokens": 545421,
+          "tokens": 545523,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101466,7 +101466,7 @@
           "level": 2,
           "startLine": 15876,
           "endLine": 15901,
-          "tokens": 1673,
+          "tokens": 1775,
           "summary": "标题：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）",
           "keywords": [
             "WXG"
@@ -101476,9 +101476,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159370,
+      "tokens": 159361,
       "lines": 510,
-      "sha256": "330e3d4cfb9ac1010aaa61826f404349555d8dc7c582683915f3c0f95e01f3e5",
+      "sha256": "5decaa6c29d5383882eb9bba948c93b4ed0ae34b4b69b1490d256b48854cda83",
       "tier": "hot",
       "sections": [
         {
@@ -101486,7 +101486,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 511,
-          "tokens": 159362,
+          "tokens": 159353,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -125515,17 +125515,17 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/checklist.md",
-      "tokens": 2122,
-      "lines": 56,
-      "sha256": "8442e6498a1308685f81a7cf421aa44bb902a96df5bb923cc37965b54fe48177",
+      "tokens": 2302,
+      "lines": 57,
+      "sha256": "ebefbe0c017f81aaa191ac4e74921f2bb0aa3a8633d1fe5e8b6c2778d128df6e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 拼豆单色齐备光带可感知性升级",
           "level": 1,
           "startLine": 1,
-          "endLine": 57,
-          "tokens": 2104,
+          "endLine": 58,
+          "tokens": 2284,
           "summary": "关联：production/specs/beads-color-cue-shine/spec.md ｜ tasks.md",
           "keywords": [
             "Checklist",
@@ -125539,9 +125539,9 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 9,
-          "endLine": 17,
-          "tokens": 433,
+          "startLine": 10,
+          "endLine": 18,
+          "tokens": 457,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（8 改 + 1 新增测试 + 文档 2 + 台账 2",
           "keywords": [
             "§4",
@@ -125552,8 +125552,8 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 18,
-          "endLine": 25,
+          "startLine": 19,
+          "endLine": 26,
           "tokens": 256,
           "summary": "[x] L1：未手工编辑 / 新建 .scene / .prefab / .meta（本单不新增需编辑器签发产物）",
           "keywords": [
@@ -125568,9 +125568,9 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 26,
-          "endLine": 41,
-          "tokens": 600,
+          "startLine": 27,
+          "endLine": 42,
+          "tokens": 685,
           "summary": "[ ] tests/color-cue-perceptibility.test.ts 六组用例齐全且真实断言（不 exp",
           "keywords": [
             "tests",
@@ -125584,8 +125584,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 42,
-          "endLine": 49,
+          "startLine": 43,
+          "endLine": 50,
           "tokens": 399,
           "summary": "[x] src ↔ mirror 逐字一致（K-110）：{motion,palette,scene-vfx,play-",
           "keywords": [
@@ -125600,8 +125600,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 50,
-          "endLine": 57,
+          "startLine": 51,
+          "endLine": 58,
           "tokens": 225,
           "summary": "[ ] production/TASKS.md 主表 WXG-T-1211 行 + production/TASKS-D",
           "keywords": [
@@ -125617,17 +125617,17 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/spec.md",
-      "tokens": 5058,
-      "lines": 232,
-      "sha256": "fceb3c4fb6d38f2dc02824a1e917b1f62b21984b8d24e45c6c5c3d95664ef018",
+      "tokens": 5490,
+      "lines": 237,
+      "sha256": "df2cae1495f0d59c0f737a674d1f027231b903200f3f11b99371b8030a4ab5f1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§拼豆单色齐备光带可感知性升级 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 233,
-          "tokens": 5042,
+          "endLine": 238,
+          "tokens": 5474,
           "summary": "Feature: beads-color-cue-shine",
           "keywords": [
             "Spec",
@@ -125656,7 +125656,7 @@
           "level": 2,
           "startLine": 29,
           "endLine": 39,
-          "tokens": 522,
+          "tokens": 568,
           "summary": "games/beads/src/config/tuning/motion.ts：COLOR_WAVE_TRAVEL_MS",
           "keywords": [
             "What",
@@ -125671,8 +125671,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 40,
-          "endLine": 150,
-          "tokens": 1929,
+          "endLine": 156,
+          "tokens": 2246,
           "summary": "数值真源 = motion.ts 既有派生链，本单只改比例与 α，零新造时长（800 / 400 都已是既有值）。",
           "keywords": [
             "motion",
@@ -125716,8 +125716,8 @@
           "anchor": "§3.3 宣告墨分流（治 R1 / R2，零新色相）",
           "level": 3,
           "startLine": 78,
-          "endLine": 100,
-          "tokens": 470,
+          "endLine": 105,
+          "tokens": 758,
           "summary": "games/beads/src/view/palette.ts：",
           "keywords": [
             "games",
@@ -125731,8 +125731,8 @@
         {
           "anchor": "§3.4 绘制（零图元条数增量）",
           "level": 3,
-          "startLine": 101,
-          "endLine": 134,
+          "startLine": 106,
+          "endLine": 139,
           "tokens": 537,
           "summary": "games/beads/src/view/play-page.ts：",
           "keywords": [
@@ -125747,9 +125747,9 @@
         {
           "anchor": "§3.5 数值一览（旧 → 新）",
           "level": 3,
-          "startLine": 135,
-          "endLine": 150,
-          "tokens": 205,
+          "startLine": 140,
+          "endLine": 156,
+          "tokens": 235,
           "summary": "COLOR_WAVE_SWEEP_MS 800 800 ⛔ 不改（= 通道 = 禁软选窗）",
           "keywords": [
             "COLOR_WAVE_SWEEP_MS",
@@ -125759,9 +125759,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 151,
-          "endLine": 182,
-          "tokens": 514,
+          "startLine": 157,
+          "endLine": 187,
+          "tokens": 502,
           "summary": "",
           "keywords": [
             "Hard",
@@ -125772,9 +125772,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 153,
-          "endLine": 170,
-          "tokens": 273,
+          "startLine": 159,
+          "endLine": 175,
+          "tokens": 262,
           "summary": "games/beads/src/config/tuning/motion.ts",
           "keywords": [
             "games",
@@ -125788,8 +125788,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 171,
-          "endLine": 173,
+          "startLine": 176,
+          "endLine": 178,
           "tokens": 14,
           "summary": "games/beads/tests/color-cue-perceptibility.test.ts",
           "keywords": [
@@ -125804,8 +125804,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 174,
-          "endLine": 182,
+          "startLine": 179,
+          "endLine": 187,
           "tokens": 208,
           "summary": "⛔ 任何 .scene / .prefab / .meta（L1）；本单不新增任何需编辑器签发产物",
           "keywords": [
@@ -125818,8 +125818,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 183,
-          "endLine": 193,
+          "startLine": 188,
+          "endLine": 198,
           "tokens": 200,
           "summary": "❌ 通道总长与禁软选窗（保持 800ms；禁软预选窗同步不变）",
           "keywords": [
@@ -125830,9 +125830,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 194,
-          "endLine": 224,
-          "tokens": 706,
+          "startLine": 199,
+          "endLine": 229,
+          "tokens": 782,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -125843,9 +125843,9 @@
         {
           "anchor": "§Scenario: 主路径·可感知（治「不明显」）",
           "level": 3,
-          "startLine": 196,
-          "endLine": 201,
-          "tokens": 165,
+          "startLine": 201,
+          "endLine": 206,
+          "tokens": 241,
           "summary": "WHEN 某色最后一颗归位、让位门释放，逐帧采集参与格绘制命令",
           "keywords": [
             "Scenario",
@@ -125858,8 +125858,8 @@
         {
           "anchor": "§Scenario: 主路径·时序（治「过快」）",
           "level": 3,
-          "startLine": 202,
-          "endLine": 207,
+          "startLine": 207,
+          "endLine": 212,
           "tokens": 131,
           "summary": "WHEN 快照 colorWaveProgress 由 0 推到 1",
           "keywords": [
@@ -125874,8 +125874,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界",
           "level": 3,
-          "startLine": 208,
-          "endLine": 215,
+          "startLine": 213,
+          "endLine": 220,
           "tokens": 138,
           "summary": "WHEN gridCols = 1（colorWaveColDelayMs 除零门）",
           "keywords": [
@@ -125890,8 +125890,8 @@
         {
           "anchor": "§Scenario: 异常 / 不兼容 / 连带回归",
           "level": 3,
-          "startLine": 216,
-          "endLine": 224,
+          "startLine": 221,
+          "endLine": 229,
           "tokens": 211,
           "summary": "WHEN 默认帧（colorWaveProgress === 0）跑 ui-golden 与 S3 封箱对照",
           "keywords": [
@@ -125906,9 +125906,9 @@
         {
           "anchor": "§7 回退档（真机/听检若判不满意时的预设路径）",
           "level": 2,
-          "startLine": 225,
-          "endLine": 233,
-          "tokens": 178,
+          "startLine": 230,
+          "endLine": 238,
+          "tokens": 181,
           "summary": "仍嫌太快 COLOR_WAVE_SWEEP_MS 800→1200（须同批改 iron-finale.test.ts 守",
           "keywords": [
             "COLOR_WAVE_SWEEP_MS",
@@ -125923,17 +125923,17 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/tasks.md",
-      "tokens": 4297,
-      "lines": 134,
-      "sha256": "0b77f659e4cc8bc3b974ae32f93079855e55aaa1da9320875be3d4e665492978",
+      "tokens": 4806,
+      "lines": 129,
+      "sha256": "c02f93db88ceb9d551d7c5bb6a0de6b054bcfdeec2a3d8c19e0f26e24ec97ce1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 拼豆单色齐备光带可感知性升级",
           "level": 1,
           "startLine": 1,
-          "endLine": 135,
-          "tokens": 4281,
+          "endLine": 130,
+          "tokens": 4789,
           "summary": "关联 Spec：production/specs/beads-color-cue-shine/spec.md ｜ Tas",
           "keywords": [
             "Tasks",
@@ -125945,11 +125945,11 @@
           ]
         },
         {
-          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy · 续做入口）",
           "level": 2,
-          "startLine": 22,
-          "endLine": 32,
-          "tokens": 380,
+          "startLine": 10,
+          "endLine": 20,
+          "tokens": 419,
           "summary": "",
           "keywords": [
             "Trae",
@@ -125963,9 +125963,9 @@
         {
           "anchor": "§Tasks",
           "level": 2,
-          "startLine": 33,
-          "endLine": 115,
-          "tokens": 3174,
+          "startLine": 21,
+          "endLine": 110,
+          "tokens": 3756,
           "summary": "[x] Task 1: 规格回写（先文档后代码，K-053）｜1f205209 check:links + ctx:ch",
           "keywords": [
             "Tasks",
@@ -125979,8 +125979,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 116,
-          "endLine": 126,
+          "startLine": 111,
+          "endLine": 121,
           "tokens": 79,
           "summary": "Task 2 → Task 1（文档先行）",
           "keywords": [
@@ -125991,8 +125991,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 127,
-          "endLine": 135,
+          "startLine": 122,
+          "endLine": 130,
           "tokens": 101,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
