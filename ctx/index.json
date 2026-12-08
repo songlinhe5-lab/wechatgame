@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "94bac84597a8f08dbba34f27be411d435fda9620597083c695b52f73e6fe41f7",
+      "sha256": "1ab66cbb462f500795e8b0943f4c93dc6aec32298499c238b1951b3c3ee556b4",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 544397 15889 normal",
+          "summary": "1 production/TASKS-DETAIL.md 545003 15895 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "fa9a2b171b73fc00ba02194289e1d97ed1ac0edafc4ca9ad8e09dffa01d1d79d",
+      "sha256": "979ed79ca59e0af4627b0192b320562844b40cbb1ee07d7164e2e433fe172158",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 510 行 / 159244 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 510 行 / 159314 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15889 行 / 544397 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15895 行 / 545003 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15890 · §WXG-T-1201=15561+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15896 · §WXG-T-1201=15561+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 544397,
-      "lines": 15889,
-      "sha256": "5ea87b54263d9185cd4432c4c46fb0561b1fb7773910c88626699a46bdc21180",
+      "tokens": 545003,
+      "lines": 15895,
+      "sha256": "67b4be5111f52e1bab2e312dd730dbb5ca057c4ed014477af816a42ac03d8cb0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15890,
-          "tokens": 544380,
+          "endLine": 15896,
+          "tokens": 544987,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101420,8 +101420,8 @@
           "anchor": "§WXG-T-1207",
           "level": 2,
           "startLine": 15774,
-          "endLine": 15792,
-          "tokens": 1309,
+          "endLine": 15798,
+          "tokens": 1915,
           "summary": "标题：对话框外壳统一 · 包 A：DialogShell 契约与唯一入口（零视觉漂移）",
           "keywords": [
             "WXG",
@@ -101431,8 +101431,8 @@
         {
           "anchor": "§WXG-T-1208",
           "level": 2,
-          "startLine": 15793,
-          "endLine": 15813,
+          "startLine": 15799,
+          "endLine": 15819,
           "tokens": 1361,
           "summary": "标题：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移",
           "keywords": [
@@ -101442,8 +101442,8 @@
         {
           "anchor": "§WXG-T-1209",
           "level": 2,
-          "startLine": 15814,
-          "endLine": 15833,
+          "startLine": 15820,
+          "endLine": 15839,
           "tokens": 1756,
           "summary": "标题：对话框外壳统一 · 包 C：对局侧 6 弹窗迁移（含放弃确认子框）",
           "keywords": [
@@ -101453,8 +101453,8 @@
         {
           "anchor": "§WXG-T-1210",
           "level": 2,
-          "startLine": 15834,
-          "endLine": 15864,
+          "startLine": 15840,
+          "endLine": 15870,
           "tokens": 2705,
           "summary": "标题：对话框外壳统一 · 包 D：标题纹理字体资产与接线（两阶段，依赖美术轨）",
           "keywords": [
@@ -101464,8 +101464,8 @@
         {
           "anchor": "§WXG-T-1211",
           "level": 2,
-          "startLine": 15865,
-          "endLine": 15890,
+          "startLine": 15871,
+          "endLine": 15896,
           "tokens": 1673,
           "summary": "标题：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）",
           "keywords": [
@@ -101476,9 +101476,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159244,
+      "tokens": 159314,
       "lines": 510,
-      "sha256": "e85d9653a0627295b6edaab21eae261aa4ca68a7cb048e67e3bdefc092638880",
+      "sha256": "3e659069aba456e250da7d08e0c3e4d3bc5c109b7dbcf66323864c3f35f6abd3",
       "tier": "hot",
       "sections": [
         {
@@ -101486,7 +101486,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 511,
-          "tokens": 159236,
+          "tokens": 159305,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127047,17 +127047,17 @@
     },
     {
       "path": "production/specs/beads-dialog-shell-kit/checklist.md",
-      "tokens": 1844,
-      "lines": 51,
-      "sha256": "8c55a0dca9621d58ab07ed8a956aed815b2eddfc9ea297128d55ee90b3e79d70",
+      "tokens": 2012,
+      "lines": 53,
+      "sha256": "86554c68f22b10babdceea475c65b17602869db296ea652a51b654a20cc01d9a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框外壳统一 · 包 A（DialogShell 契约与唯一入口）",
           "level": 1,
           "startLine": 1,
-          "endLine": 52,
-          "tokens": 1819,
+          "endLine": 54,
+          "tokens": 1987,
           "summary": "关联：production/specs/beads-dialog-shell-kit/spec.md ｜ tasks.m",
           "keywords": [
             "Checklist",
@@ -127120,7 +127120,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 45,
-          "tokens": 292,
+          "tokens": 313,
           "summary": "[x] 金样本 11 态 sha 零漂移（ui-golden.test.ts 13 例全绿，sha/total/kind",
           "keywords": [
             "sha",
@@ -127135,15 +127135,15 @@
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 46,
-          "endLine": 52,
-          "tokens": 160,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "endLine": 54,
+          "tokens": 307,
+          "summary": "用户 2026-12-08 令提前执行收尾（盲审仍待 wxgame-handoff-review 对 ee3a9107+",
           "keywords": [
             "PASS",
-            "production",
-            "TASKS",
-            "DETAIL",
-            "WXG",
+            "wxgame",
+            "handoff",
+            "review",
+            "ee3a9107",
             "收尾闭环"
           ]
         }

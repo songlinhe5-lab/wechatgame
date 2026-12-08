@@ -15775,7 +15775,13 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框外壳统一 · 包 A：DialogShell 契约与唯一入口（零视觉漂移）
 
-**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base `8189d909` = `WXG-T-1206` 盲审 PASS 收口合入锚点，落盘时 `HEAD = origin/develop`）
+**状态**：🔄 **施工毕/待盲审**（2026-12-08，Trae 执行轨；施工 `ee3a9107` + checklist 键数勘正 `3cfd9d6b` 均已推送 `origin/develop`；Base `8189d909`）
+
+**施工记录与实测摘要（2026-12-08 Trae）**：
+1. **落码**：新增 `config/tuning/dialog.ts`（`DIALOG_CLOSE 44/56/11` / `DialogTitleKey` **22 键** / 纹理 id 表全空串 / per-key `DIALOG_TITLE_BOX {0,0}`）+ `view/dialog-shell.ts`（四入口 + 五换算器 re-export；标题腿 resolver 抛错被吞落缺图腿）+ `tests/dialog-shell.test.ts` **34 例**；Task 3 **不适用**（编译零「未导出」报错，五个外壳文件连 `export` 都未补，`git diff` 为空）。
+2. **验收**：`dialog-shell` 34/34；变异自证 M1→2 例红 / M2→2 例红（pressed 两态各一例，K-144）/ M3→1 例红 / M4→1 例红，还原全绿；金样 `ui-golden` 13/13 **11 态 sha 零漂移**（夹具 `git diff` 为空，未重抓）；回归六件 43/43；`framework:sync` 写镜像 2 文件 + `sync:check` 过；`verify` **26/26 PASS**（typecheck/arch/es5spread/frozen-values/golden-reg 不适用/links/tasks 全绿）。
+3. **勘正与只报项**：checklist §1「18 键」系规划笔误（spec §3.1/§3.3 均 22），已勘正入库；单跑 `ctx:check` C 项 FAIL = 并发会话脏 `memory/INDEX.md` 所致环境红（K-243 只报不修，不在 verify 清单）；`package.json` 存量 dirty 未触碰。
+4. **交付包 B（`WXG-T-1208`）/ 包 C（`WXG-T-1209`）**：入口清单 = `view/dialog-shell.ts` 的 `drawDialogPlate`（数参几何，传**最终绘制框**，入口内不做 `frame*` 换算）/ `drawDialogClose` / `drawDialogActionButton` / `drawDialogTitle`（`fill` 由调用方传既有 palette 键）+ re-export `modalFrameLayout` / `frameX` / `frameY` / `frameLen` / `frameFont`；**已知差异两条**：① 底板缺图腿 = 纸面板（柔投影+描边），与 `drawModalPlate` 纯色圆角 rect 不同（仅位图未注册宿主可见，真机记 `[R]`）；② 标题投影色/α 统一为 `plateTitleInk` + `LEVEL_DETAIL_TITLE_SHADOW.alpha 0.8` 后，**clear 态迁移时预期金样漂移**（须串行重抓，⛔ 与包 B 并发）；`buyConfirm` 纹理腿恒不可达（文案含动态 `{n}`，改静态属包 D 裁定）。
 
 **背景与拍板（用户 2026-12-08 Q1–Q4 全选推荐项）**：17 个弹窗的外壳五件套（底板+阴影 / 关闭叉 / 确认取消按钮 / 标题 / 进出场）当前有 **5 套并存画法**（`drawModalFrame` / `drawModalPlate`+`drawCloseInset` / `TIMEOUT_TEXTURES.plaque` 九宫格 / `MENU_TEXTURES.{pauseBoard,clearPanelBoard}` 位图 / 各页自绘），`control-manifest §20-1「弹窗必经 ModalFrame」`在菜单侧是**已知偏离**；标题侧同样分裂（字体 2 档 + `label` 28px 误当标题、投影 3 形态含硬编码 `9,−7,blur3` 与完全无投影、填充色 5 族）。用户拍板：① 尺寸保留长/中/短三档、只统一外壳语言，内容区各自编排；② 标题纹理字体先出资产、代码接入另批（归包 D）；③ 统一范围 = 全部 17 弹窗；④ 关闭叉与确认/取消双钮「只统一已有的、不强加」。
 

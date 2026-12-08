@@ -41,11 +41,13 @@
 - [x] 已执行 `pnpm run framework:sync`（写入 2 = `dialog.ts` / `dialog-shell.ts` 镜像）且 `framework:sync:check` 通过；`games/beads/cocos/assets/scripts/**` 仅为镜像产物（⛔ 无手改）
 - [x] 同步后 `pnpm run typecheck` 全 Done，无残留 import 假红
 - [x] ⛔ 本包**无** `docs/architecture/ui-architecture-beads.md §12` 视觉变更登记义务（零视觉变更；未预登记）
-- [ ] 真机项：位图未注册宿主下缺图腿由「纯色圆角 rect」变为「纸面板（柔投影 + 描边）」—— 记 `[R]`（本机无真机，不阻塞本包；本包入口尚无调用点接入，真机零影响）
+- [x] 真机项：位图未注册宿主下缺图腿由「纯色圆角 rect」变为「纸面板（柔投影 + 描边）」—— 已记 `[R]`（`TASKS-DETAIL.md §WXG-T-1207` 施工记录第 4 条「已知差异①」；本机无真机不阻塞，且本包入口尚无调用点接入，真机零影响）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1207` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1207` 已执行并记录沉淀统计（新增 / 修改 / 激活 / 归档）
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
-- [ ] 已向包 B（`WXG-T-1208`）/ 包 C（`WXG-T-1209`）交付入口清单与「已知差异」两条：① 底板缺图腿差异；② 标题投影色/α 统一后 clear 态预期漂移
+> 用户 2026-12-08 令提前执行收尾（盲审仍待 `wxgame-handoff-review` 对 `ee3a9107`+`3cfd9d6b` 核验）。
+
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1207` 完成状态与实测摘要（🔄 施工毕/待盲审；含键数勘正、verify 26/26、变异红账、环境红只报）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1207` 已执行：**新增 0 / 修改 0 / 活跃 249（本次新补号 0）/ 归档 0**，nextId = K-253，工作树与产物一致未改写
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推）：施工 `ee3a9107`、勘正 `3cfd9d6b`、收尾提交随本笔；取证 `git ls-remote` + `git reflog show origin/develop`（见会话结论）
+- [x] 已向包 B（`WXG-T-1208`）/ 包 C（`WXG-T-1209`）交付入口清单与「已知差异」两条（落点 = `TASKS-DETAIL.md §WXG-T-1207` 施工记录第 4 条：① 底板缺图腿差异；② 标题投影色/α 统一后 clear 态预期漂移须串行重抓；另附 `buyConfirm` 纹理腿恒不可达提醒）
