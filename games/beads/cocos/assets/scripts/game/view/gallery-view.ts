@@ -1,13 +1,16 @@
 /** [WXG-T-1186] 展厅纯视图：只读 MetaViewData，零导航判断、零游戏状态。 */
 import type { RenderModelBuilder } from '../../framework/index';
-import { beadStyleLabel, DESIGN_H, GALLERY_GEO } from '../config/tuning';
+import { beadStyleLabel, DESIGN_H, GALLERY_GEO, LEVEL_DETAIL_TEXTURES } from '../config/tuning';
+import type { DialogTitleKey } from '../config/tuning/dialog';
 import { skinHallStyleIds as hallStyles } from '../config/bead-styles/registry';
 import type { FirstClearRecord } from '../game/save-schema';
 import type { BeadsPalette } from './palette';
 import type { MetaLayout, MetaViewData } from './meta-types';
 import { levelDetailPlate } from './meta-layout';
 import { drawBeadFace } from './menu-signage';
-import { STAR_LABELS, drawCloseInset, drawModalPlate, isPressed } from './meta-widgets';
+import { STAR_LABELS, isPressed } from './meta-widgets';
+// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉 / 返回·纪念卡钮切 `DialogShell` 唯一入口（翻页钮属内容区不迁）。
+import { drawDialogActionButton, drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell';
 import { drawWoodActionButton, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 
@@ -30,26 +33,21 @@ export function formatDateYmd(ms: number): string {
 
 function closeButton(builder: RenderModelBuilder, data: MetaViewData, palette: BeadsPalette, shift: number, card: boolean): void {
   const c = GALLERY_GEO.close;
-  drawCloseInset(builder, palette, c.cx, DESIGN_H - c.cyDown + shift, c.w, c.h, c.arm,
+  drawDialogClose(builder, palette, c.cx, DESIGN_H - c.cyDown + shift,
     isPressed(data, card ? 'close-gallery-card' : 'close-gallery'));
 }
 
 /** 总览页单钮「返回」（[WXG-T-1187] 纪念卡改双钮后不再复用本函数）。 */
 function backButton(builder: RenderModelBuilder, data: MetaViewData, shift: number): void {
   const b = GALLERY_GEO.back;
-  drawWoodActionButton(builder, b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h,
+  drawDialogActionButton(builder, b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h,
     '返回', UI_FONT.panelButton, 'cancel', false, isPressed(data, 'close-gallery'), data.reduceMotion);
 }
 
-function title(builder: RenderModelBuilder, palette: BeadsPalette, plateY: number, text: string): void {
+function title(builder: RenderModelBuilder, palette: BeadsPalette, plateY: number, titleKey: DialogTitleKey, text: string): void {
   const t = GALLERY_GEO.title;
-  builder.text(t.cx, plateY + (DESIGN_H - t.cyDown - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h)), text, {
-    fill: palette.plateSubInk,
-    font: UI_FONT.detailTitle,
-    align: 'center',
-    baseline: 'middle',
-    shadow: { color: TEXT_SHADOW_DARK, offsetX: 2, offsetY: -2, blur: 2 },
-  });
+  // `[WXG-T-1208 · D1]` 投影由 `TEXT_SHADOW_DARK (2,−2,blur2)` 改外壳统一投影（已登记）。
+  drawDialogTitle(builder, palette, t.cx, plateY + (DESIGN_H - t.cyDown - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h)), titleKey, text, palette.plateSubInk);
 }
 
 export function drawGalleryPage(
@@ -60,8 +58,8 @@ export function drawGalleryPage(
 ): void {
   const plate = levelDetailPlate();
   const shift = plate.y - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h);
-  drawModalPlate(builder, palette, plate);
-  title(builder, palette, plate.y, GALLERY_TITLE);
+  drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
+  title(builder, palette, plate.y, 'gallery', GALLERY_TITLE);
   builder.text(380, DESIGN_H - 331 + shift,
     `收藏 ${data.galleryTotalCleared ?? 0}/${data.galleryTotalLevels ?? 0}  ★ ${data.galleryTotalStars ?? 0}/${data.galleryMaxStars ?? 0}`, {
       fill: WOOD_CONTENT_TEXT, font: UI_FONT.labelBold, align: 'center', baseline: 'middle',
@@ -115,8 +113,8 @@ export function drawGalleryCardPage(
 ): void {
   const plate = levelDetailPlate();
   const shift = plate.y - (DESIGN_H - GALLERY_GEO.plate.yDown - GALLERY_GEO.plate.h);
-  drawModalPlate(builder, palette, plate);
-  title(builder, palette, plate.y, GALLERY_CARD_TITLE);
+  drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
+  title(builder, palette, plate.y, 'memorialCard', GALLERY_CARD_TITLE);
   const idx = data.galleryCardLevelIndex ?? -1;
   const seq = data.galleryCardSeq ?? idx + 1;
   const level = data.galleryCardLevel;
@@ -182,13 +180,13 @@ export function drawGalleryCardPage(
   // [WXG-T-1187] 纪念卡底部对称钮组（几何同源 GALLERY_GEO）。
   // [WXG-T-1189 · TODO-MT-03] 三钮：返回 / 禅意重拼 / 分享海报（Q1=A 单入口）。
   const back = GALLERY_GEO.cardBack;
-  drawWoodActionButton(builder, back.x, DESIGN_H - back.yDown - back.h + shift, back.w, back.h,
+  drawDialogActionButton(builder, back.x, DESIGN_H - back.yDown - back.h + shift, back.w, back.h,
     '返回', UI_FONT.panelButton, 'cancel', false, isPressed(data, 'close-gallery-card'), data.reduceMotion);
   const zen = GALLERY_GEO.cardZen;
-  drawWoodActionButton(builder, zen.x, DESIGN_H - zen.yDown - zen.h + shift, zen.w, zen.h,
+  drawDialogActionButton(builder, zen.x, DESIGN_H - zen.yDown - zen.h + shift, zen.w, zen.h,
     '禅意重拼', UI_FONT.panelButton, 'confirm', false, isPressed(data, 'gallery-start-zen'), data.reduceMotion);
   const share = GALLERY_GEO.cardShare;
-  drawWoodActionButton(builder, share.x, DESIGN_H - share.yDown - share.h + shift, share.w, share.h,
+  drawDialogActionButton(builder, share.x, DESIGN_H - share.yDown - share.h + shift, share.w, share.h,
     '分享海报', UI_FONT.panelButton, 'confirm', false, isPressed(data, 'gallery-share-poster'), data.reduceMotion);
   closeButton(builder, data, palette, shift, true);
 }

@@ -6,17 +6,19 @@
  *
  * 几何单源 = `view/settings-content.ts`（`SETTINGS_GRID` / `settingsContentViewport`）；
  * 底板 = `meta-layout::levelDetailPlate`（581×1044，底缘距屏底 124，逐机只叠 `dialogShiftY`）；
- * 遮罩 / 木牌位图 = `meta-widgets::drawModalPlate`（与详情 / 选关同一绘制腿）。
+ * 遮罩 / 木牌位图 = `view/dialog-shell.ts::drawDialogPlate`（`[WXG-T-1208]` 包 B；与详情 / 选关同一绘制腿）。
  *
  * `[ADR-0037]` 滚动列表用 `builder.clip` 逐容器裁切（容器内的裁切子树 + 后置层）：
  * 拖动时半行 cell 照样画、只按窗矩形裁像素 ⇒ 不再需要「整行完整才画」。
  * ⛔ 容器外仍禁止 `builder.clip`（全局 clipHost 会把位图挂到容器外，ADR-0033）。
  */
-import { DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TITLE_SHADOW } from '../config/tuning';
+import { DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../config/tuning';
 import { type RenderModelBuilder } from '../../framework/index';
-import { withAlpha, type BeadsPalette } from './palette';
+import { type BeadsPalette } from './palette';
 import { UI_FONT, pressOffset } from './ui-theme';
-import { drawCloseInset, drawModalPlate, label } from './meta-widgets';
+import { label } from './meta-widgets';
+// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉切 `DialogShell` 唯一入口（几何仍由 `GEO` 单源，⛔ 不改热区）。
+import { drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell';
 import { levelDetailPlate, settingsViewport } from './meta-layout';
 import {
     drawSettingsAbout,
@@ -44,21 +46,18 @@ export function drawSettingsPage(
     const plate = levelDetailPlate();
 
     // 遮罩 + 木牌容器：设置沿用自家 0.3 遮罩（`[WXG-T-935]` 只换底板，不换遮罩档）。
-    drawModalPlate(builder, palette, plate);
+    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
 
-    // 板标题「设置」：与详情 / 选关同槽同投影（暖金 + 深棕 DROP_SHADOW）。
-    builder.text(plate.x + (GEO.title.cx - GEO.plate.x), plate.y + TITLE_DY, COPY_TOKENS.btn_settings_label, {
-        fill: palette.plateSubInk,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    // 板标题「设置」：与详情 / 选关同槽同投影（暖金 + 深棕 DROP_SHADOW，投影由外壳单源）。
+    drawDialogTitle(
+        builder,
+        palette,
+        plate.x + (GEO.title.cx - GEO.plate.x),
+        plate.y + TITLE_DY,
+        'settings',
+        COPY_TOKENS.btn_settings_label,
+        palette.plateSubInk,
+    );
 
     // 中间可视窗：内容块（滚动 + 逐容器裁切）；右侧滚动条已按用户 2026-11-17 指令删除。
     const scroll = data.settingsScroll ?? 0;
@@ -88,16 +87,13 @@ export function drawSettingsPage(
         );
     }
 
-    // `[WXG-T-936]` 右上 ✕：与关卡详情 / 选关共用 `drawCloseInset` 画法与槽位。
+    // `[WXG-T-936]` 右上 ✕：`[WXG-T-1208 · D3]` 起走 `drawDialogClose` 统一档（槽位与详情 / 选关共用）。
     const cl = GEO.close;
-    drawCloseInset(
+    drawDialogClose(
         builder,
         palette,
         plate.x + (cl.cx - GEO.plate.x),
         plate.y + CLOSE_DY,
-        cl.w,
-        cl.h,
-        cl.arm,
         data.pressed?.id === 'close-settings',
     );
 

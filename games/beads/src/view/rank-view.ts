@@ -1,7 +1,7 @@
 /**
  * RankView — 好友榜面板**视图**（ADR-0035 §5.2 S-3；2026-11-30 Figma `501:40` 定稿重绘）。
  *
- * 画：遮罩 → 关卡详情同款木牌（{@link drawModalPlate}，缺图回退纸面板）→ 标题 / 副标题 / 规则三行
+ * 画：遮罩 → 关卡详情同款木牌（`[WXG-T-1208]` 起走 {@link drawDialogPlate}，缺图回退纸面板）→ 标题 / 副标题 / 规则三行
  * → 空态卡（非 ready）→ ✕ → 返回 / 去设置开启（装扮馆通用按钮）。好友行由子域画布渲染（ADR-0035 §3.1
  * 最小隐私面：主域拿不到明细），主域只留出列表区 `layout.list`。
  *
@@ -12,7 +12,6 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import {
     LEVEL_DETAIL_TEXTURES,
-    LEVEL_DETAIL_TITLE_SHADOW,
     RANK_PANEL_GEO,
     RANK_RULE_LINES,
     UI_CONTAINER,
@@ -32,10 +31,11 @@ import {
     rankStatusText,
 } from '../systems/rank-panel.js';
 import { drawModalScrim, frameFont, frameLen, frameX, frameY, modalFrameLayout } from './modal-frame.js';
-import { drawCloseInset, drawModalPlate } from './meta-widgets.js';
-import { withAlpha, type BeadsPalette } from './palette.js';
+// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉 / 按钮切 `DialogShell` 唯一入口（内联蒙版保留，见 spec §5）。
+import { drawDialogActionButton, drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell.js';
+import { type BeadsPalette } from './palette.js';
 import { UI_FONT, UI_SCRIM, bodyFont } from './ui-theme.js';
-import { TEXT_SHADOW_DARK, drawWoodActionButton } from './wood-controls.js';
+import { TEXT_SHADOW_DARK } from './wood-controls.js';
 
 const BODY_SHADOW = { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 } as const;
 
@@ -50,22 +50,11 @@ export function drawRankPanel(
     const t = Math.max(0, Math.min(1, view.progress));
     const geo = modalFrameLayout(layout.panel, t);
     drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha * t);
-    drawModalPlate(builder, palette, geo, LEVEL_DETAIL_TEXTURES.plaque);
+    drawDialogPlate(builder, palette, geo.x, geo.y, geo.w, geo.h, LEVEL_DETAIL_TEXTURES.plaque);
 
-    // 板标题：与关卡详情 / 时间到同一木牌标题参数（ExtraBold 64 + 投影）。
-    // `[WXG-T-443]` 内容与面板同比伸缩：位置/字号一律过 `frame*`（`scale === 1` 时逐字不变）。
-    builder.text(geo.cx, frameY(geo, layout.titleY), RANK_PANEL_TITLE, {
-        fill: palette.woodText,
-        font: frameFont(geo, UI_FONT.detailTitle),
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    // 板标题：与关卡详情 / 时间到同一木牌标题参数（ExtraBold 64 + 投影，由外壳单源）。
+    // `[WXG-T-443]` 内容与面板同比伸缩：位置/字号一律过 `frame*`（`scale === 1` 时逐字不变，K-186）。
+    drawDialogTitle(builder, palette, geo.cx, frameY(geo, layout.titleY), 'rank', RANK_PANEL_TITLE, palette.woodText, geo);
 
     // 副标题：ready 态合并计数（`总榜 · 共 N 位好友上榜`）；画布宿主拿不到计数，只露榜名。
     // `[WXG-T-1190]` 双 Tab 态副标行让位给 Tab 行（`cyDown 192` 同带 ⇒ ⛔ 叠字）。
@@ -130,11 +119,11 @@ export function drawRankPanel(
     for (const button of layout.buttons) {
         const r = button.rect;
         if (button.id === 'close') {
-            // ✕：视觉 38² 居中于热区中心（热区 `TOUCH_MIN` 不缩）。
+            // ✕ `[WXG-T-1208 · D3]`：改 `DIALOG_CLOSE` 统一档 44² / 臂 11（原视觉 38² 随 `frameLen` 缩），
+            // 槽心仍居中于热区（热区 `TOUCH_MIN` 不缩、命中静态不变）。
             const cx = frameX(geo, (r.xMin + r.xMax) / 2);
             const cy = frameY(geo, (r.yMin + r.yMax) / 2);
-            const v = frameLen(geo, RANK_PANEL_GEO.close.visual);
-            drawCloseInset(builder, palette, cx, cy, v, v, frameLen(geo, RANK_PANEL_GEO.close.arm), false);
+            drawDialogClose(builder, palette, cx, cy, false);
             continue;
         }
         const bx = frameX(geo, r.xMin);
@@ -144,9 +133,9 @@ export function drawRankPanel(
         const font = frameFont(geo, UI_FONT.button);
         // 装扮馆通用按钮：返回 = 暖米浅木（cancel）；去设置开启 = 焦糖橡木（confirm）。
         if (button.id === 'back') {
-            drawWoodActionButton(builder, bx, by, bw, bh, RANK_BUTTON_BACK, font, 'cancel', false, false, false);
+            drawDialogActionButton(builder, bx, by, bw, bh, RANK_BUTTON_BACK, font, 'cancel', false, false, false);
         } else if (button.id === 'settings') {
-            drawWoodActionButton(builder, bx, by, bw, bh, RANK_BUTTON_SETTINGS, font, 'confirm', false, false, false);
+            drawDialogActionButton(builder, bx, by, bw, bh, RANK_BUTTON_SETTINGS, font, 'confirm', false, false, false);
         } else if (button.id === 'tab-total' || button.id === 'tab-daily') {
             // `[WXG-T-1190]` 双 Tab：热区 88 内居中绘视觉 56；当前榜 = confirm 高亮，另一 Tab = cancel。
             const vh = frameLen(geo, RANK_PANEL_GEO.tab.visualH);
@@ -154,7 +143,7 @@ export function drawRankPanel(
             const active =
                 (button.id === 'tab-total' && view.board === 'settle-total') ||
                 (button.id === 'tab-daily' && view.board === 'daily');
-            drawWoodActionButton(
+            drawDialogActionButton(
                 builder,
                 bx,
                 vy,

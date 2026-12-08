@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "bbaa854066173684a80543695d1b74d84337069cad94e6af928017bc4433079e",
+      "sha256": "00e10756faf09624c434f1f793fb0ff2fd5fa7f404c82d8b7ade16cd0ae7a58f",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 548069 15948 normal",
+          "summary": "1 production/TASKS-DETAIL.md 548271 15948 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "37390904548622ab2d669bc4bbfe118b299be066dfe33a05ba683e944c51ab55",
+      "sha256": "ecffd064172c3dab6133a8a727b9b2f733203ecd13477369156cd964ff36cc57",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 511 行 / 159762 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 511 行 / 159829 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548069 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548271 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 71350,
-      "lines": 492,
-      "sha256": "e3c69af7a1d194d47ce1f1f3d6d0e6bf010a3bdd39856812403cd84236e4c49b",
+      "tokens": 72045,
+      "lines": 493,
+      "sha256": "d78edea9cc79386b94f0a1cf7c90b014d9c3e363418768e425bb5ca6968f6db3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 493,
-          "tokens": 71331,
+          "endLine": 494,
+          "tokens": 72026,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 489,
-          "tokens": 66278,
+          "endLine": 490,
+          "tokens": 66973,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 490,
-          "endLine": 493,
+          "startLine": 491,
+          "endLine": 494,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -81397,9 +81397,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 548069,
+      "tokens": 548271,
       "lines": 15948,
-      "sha256": "0af7fe4b53b69997546d49b8b6acad347a046e14eaeee0df7c94c149c8d3c75a",
+      "sha256": "cc346194d5049e292b311b9573a9e7d44d061f7c9b1a07bbc693905cf8b790ff",
       "tier": "normal",
       "sections": [
         {
@@ -81407,7 +81407,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15949,
-          "tokens": 548052,
+          "tokens": 548255,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101433,7 +101433,7 @@
           "level": 2,
           "startLine": 15804,
           "endLine": 15824,
-          "tokens": 1361,
+          "tokens": 1563,
           "summary": "标题：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移",
           "keywords": [
             "WXG"
@@ -101488,9 +101488,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159762,
+      "tokens": 159829,
       "lines": 511,
-      "sha256": "2ef326273d3652206a44b85f34009f04bdf5bd9b069364746afd4f5f4fe49195",
+      "sha256": "222e930a3de82ded7097c8136c3ce561c2a53917ff690befa82e9cf6e6d8c444",
       "tier": "hot",
       "sections": [
         {
@@ -101498,7 +101498,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 512,
-          "tokens": 159754,
+          "tokens": 159821,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126037,7 +126037,7 @@
       "path": "production/specs/beads-dialog-menu-migrate/checklist.md",
       "tokens": 1905,
       "lines": 56,
-      "sha256": "8983f6d53259b947790be1861a77a3e58f31682e2f6a71bdb5b55efde0a5262b",
+      "sha256": "453e509aaba4da45041a9da86db9316c5574bb4cafe7d1b3ad3906d29c75c0ac",
       "tier": "normal",
       "sections": [
         {
@@ -126062,7 +126062,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 178,
-          "summary": "[ ] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
+          "summary": "[x] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
           "keywords": [
             "git",
             "log",
@@ -126078,7 +126078,7 @@
           "startLine": 11,
           "endLine": 19,
           "tokens": 392,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）",
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）",
           "keywords": [
             "§4",
             "spec",
@@ -126091,7 +126091,7 @@
           "startLine": 20,
           "endLine": 29,
           "tokens": 322,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -126107,7 +126107,7 @@
           "startLine": 30,
           "endLine": 39,
           "tokens": 266,
-          "summary": "[ ] 受影响守卫测试全绿且未削弱既有断言：meta-level-detail / level-detail-showc",
+          "summary": "[x] 受影响守卫测试全绿且未削弱既有断言：meta-level-detail / level-detail-showc",
           "keywords": [
             "meta",
             "level",
@@ -126123,7 +126123,7 @@
           "startLine": 40,
           "endLine": 49,
           "tokens": 365,
-          "summary": "[ ] D1–D4 全部已在 docs/architecture/ui-architecture-beads.md §1",
+          "summary": "[x] D1–D4 全部已在 docs/architecture/ui-architecture-beads.md §1",
           "keywords": [
             "§1",
             "docs",
@@ -126139,7 +126139,7 @@
           "startLine": 50,
           "endLine": 57,
           "tokens": 253,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -126475,17 +126475,17 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/tasks.md",
-      "tokens": 4386,
-      "lines": 101,
-      "sha256": "e889f0d1fae3b79808a299230ee79c8451d1515d15373bc4357974035c8793e4",
+      "tokens": 4961,
+      "lines": 113,
+      "sha256": "c96f741f7880d954b915c2a27fb8558e472f1a33105748d4ff74f512c529f447",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框外壳统一 · 包 B（菜单侧 11 弹窗迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 102,
-          "tokens": 4364,
+          "endLine": 114,
+          "tokens": 4939,
           "summary": "关联 Spec：production/specs/beads-dialog-menu-migrate/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -126518,7 +126518,7 @@
           "startLine": 18,
           "endLine": 87,
           "tokens": 3463,
-          "summary": "[ ] Task 1: 迁移「关卡详情 / 设置 / 选关」三弹窗（零漂移面）",
+          "summary": "[x] Task 1: 迁移「关卡详情 / 设置 / 选关」三弹窗（零漂移面）",
           "keywords": [
             "Tasks",
             "Task"
@@ -126541,8 +126541,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 94,
-          "endLine": 102,
-          "tokens": 95,
+          "endLine": 104,
+          "tokens": 96,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
@@ -126551,6 +126551,22 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        },
+        {
+          "anchor": "§施工记录（执行端 Trae，2026-12-08）",
+          "level": 2,
+          "startLine": 105,
+          "endLine": 114,
+          "tokens": 559,
+          "summary": "Task 1–4：八文件外壳四件全切 DialogShell 入口；drawWoodConfirmShell 加 tit",
+          "keywords": [
+            "Trae",
+            "Task",
+            "DialogShell",
+            "drawWoodConfirmShell",
+            "tit",
+            "施工记录"
           ]
         }
       ]

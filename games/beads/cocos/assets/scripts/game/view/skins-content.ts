@@ -2,7 +2,7 @@
  * SkinsContent — 装扮馆弹窗与二次确认弹窗（**WXG-T-363** · 正本 = `design/ux/ux-spec.md` v1.58 §3.8）。
  *
  * 对齐 Figma `PBIK3RbfGlfzFsAnd97ZsP` 页 `429:36`「装扮馆」定稿：
- * - 装扮馆主弹窗底板与标题复用关卡详情木牌（`levelDetailPlate` 581×1044 + `drawModalPlate`）；
+ * - 装扮馆主弹窗底板与标题复用关卡详情木牌（`levelDetailPlate` 581×1044 + `drawDialogPlate`，`[WXG-T-1208]` 包 B）；
  * - 二次确认弹窗底板与标题样式复用倒计时结束弹窗木牌（`TIMEOUT_TEXTURES.plate` 549×586 + `TIMEOUT_GEO.title`）；
  * - 装扮馆卡片背景与确认弹窗内容框共用 {@link drawSkinContentFrame}（选关暖木凹槽风 + 四周统一黄边）；
  * - 所有操作按钮共用 {@link drawSkinActionButton}（焦糖橡木 / 暖米浅木立体胶囊 + 程序化黄色 Highlight 态）。
@@ -16,18 +16,21 @@ import {
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
     LEVEL_DETAIL_GEO,
-    LEVEL_DETAIL_TITLE_SHADOW,
+    LEVEL_DETAIL_TEXTURES,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
     STAMINA_START_COST,
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
     beadStyleLabel,
 } from '../config/tuning';
+import type { DialogTitleKey } from '../config/tuning/dialog';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry';
 import { drawFilledBead } from './bead-render';
 import { levelDetailPlate } from './meta-layout';
 import type { MetaLayout, MetaViewData } from './meta-types';
-import { drawCloseInset, drawModalPlate, menuBitmapReady } from './meta-widgets';
+import { menuBitmapReady } from './meta-widgets';
+// `[WXG-T-1208]` 包 B：底板缺图腿 / 标题 / 叉 / 确认取消钮切 `DialogShell` 唯一入口（⛔ 不改热区）。
+import { drawDialogActionButton, drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell';
 import { type BeadsPalette, withAlpha } from './palette';
 import type { SettingsBox } from './settings-content';
 import {
@@ -181,20 +184,9 @@ export function drawSkinsPage(
     layout: MetaLayout,
 ): void {
     const plate = levelDetailPlate();
-    drawModalPlate(builder, palette, plate);
+    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
 
-    builder.text(plate.x + (GEO.title.cx - GEO.plate.x), plate.y + TITLE_DY, SKINS_TITLE, {
-        fill: palette.plateSubInk,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    drawDialogTitle(builder, palette, plate.x + (GEO.title.cx - GEO.plate.x), plate.y + TITLE_DY, 'skins', SKINS_TITLE, palette.plateSubInk);
 
     const currentStyleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
     for (const b of layout.buttons) {
@@ -210,14 +202,11 @@ export function drawSkinsPage(
     }
 
     const cl = GEO.close;
-    drawCloseInset(
+    drawDialogClose(
         builder,
         palette,
         plate.x + (cl.cx - GEO.plate.x),
         plate.y + CLOSE_DY,
-        cl.w,
-        cl.h,
-        cl.arm,
         data.pressed?.id === 'close-skins',
     );
 }
@@ -226,39 +215,36 @@ function drawWoodConfirmShell(
     builder: RenderModelBuilder,
     data: MetaViewData,
     palette: BeadsPalette,
+    titleKey: DialogTitleKey,
     title: string,
     closeId: MetaViewData['pressed'] extends infer P ? (P extends { id: infer I } ? I : never) : never,
 ): { plate: ReturnType<typeof skinConfirmPlate>; innerX: number; innerY: number } {
     const plate = skinConfirmPlate();
     if (menuBitmapReady(TIMEOUT_TEXTURES.plaque)) {
+        // 九宫格位图腿保留原样（`spec.md §5`：`drawDialogPlate` 位图腿不带 `fx` ⇒ 本腿不迁）。
         builder.blit(TIMEOUT_TEXTURES.plaque, plate.x, plate.y, plate.w, plate.h, {
             fx: TIMEOUT_PLAQUE_FX,
         });
     } else {
-        drawModalPlate(builder, palette, plate);
+        // `[WXG-T-1208 · D4]` 缺图腿 ⇒ 纸面板（柔投影 + 1px 描边，`[R]` 仅位图未注册宿主出现）。
+        drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h);
     }
 
-    builder.text(plate.x + plate.w / 2, plate.y + plate.h - TIMEOUT_GEO.title.cyDown, title, {
-        fill: palette.plateSubInk,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    drawDialogTitle(
+        builder,
+        palette,
+        plate.x + plate.w / 2,
+        plate.y + plate.h - TIMEOUT_GEO.title.cyDown,
+        titleKey,
+        title,
+        palette.plateSubInk,
+    );
 
-    drawCloseInset(
+    drawDialogClose(
         builder,
         palette,
         plate.x + plate.w - SKIN_CONFIRM_GEO.closeInsetX,
         plate.y + plate.h - SKIN_CONFIRM_GEO.closeInsetY,
-        SKIN_CONFIRM_GEO.closeSize,
-        SKIN_CONFIRM_GEO.closeSize,
-        SKIN_CONFIRM_GEO.closeArm,
         data.pressed?.id === closeId,
     );
 
@@ -287,7 +273,8 @@ export function drawSkinConfirmPage(
         ? `确定消耗 ${price} 豆子解锁该豆面吗？`
         : '确定切换穿戴该豆面吗？';
 
-    const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, title, 'close-skin-confirm');
+    const { plate, innerY } = drawWoodConfirmShell(
+        builder, data, palette, isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip', title, 'close-skin-confirm');
 
     // `[WXG-T-1191 · T-Fix-03]` buy 态底部多一行试用余量提示 ⇒ 三件内容锚位整体上移避让
     // （equip 态保持原坐标，⛔ 不动金样帧）。试用提示改用 `UI_FONT.cell` 小字档（22px，
@@ -338,7 +325,7 @@ export function drawSkinConfirmPage(
             : isTrial
               ? trialDisabled ? (trialLeft <= 0 ? '今日已试' : '已选试用') : '试用1局'
               : '取消';
-        drawSkinActionButton(
+        drawDialogActionButton(
             builder,
             b.box.x,
             b.box.y,
@@ -374,7 +361,7 @@ export function drawStaminaEmptyPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, '体力不足', 'close-stamina-empty');
+    const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, 'staminaEmpty', '体力不足', 'close-stamina-empty');
     const cx = plate.x + plate.w / 2;
     const h = SKIN_CONFIRM_GEO.contentH;
 
@@ -422,7 +409,7 @@ export function drawStaminaEmptyPage(
         if (b.id !== 'stamina-refill-cancel' && b.id !== 'stamina-refill-ok') continue;
         const isOk = b.id === 'stamina-refill-ok';
         const disabled = isOk && adsLeft <= 0;
-        drawSkinActionButton(
+        drawDialogActionButton(
             builder,
             b.box.x,
             b.box.y,

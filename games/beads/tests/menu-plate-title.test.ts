@@ -2,6 +2,9 @@
  * 主菜单 v3.7（用户 2026-10-16）：木牌关卡标题 + 未开启态淡灰墨。
  */
 import { afterEach, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { RenderModelBuilder } from '@wxgame/framework';
 import { LEVELS } from '../src/config/levels.js';
 import { DESIGN_H, DESIGN_W } from '../src/config/tuning.js';
@@ -144,5 +147,54 @@ describe('未开启态淡灰墨', () => {
         const faded = beadFadedInksFor(lv).hexes;
         expect(faded.length).toBe(gray.length);
         faded.forEach((h, i) => expect(lum(h)).toBeGreaterThan(lum(gray[i]!)));
+    });
+});
+
+// `[WXG-T-1208]` 包 B 零残留静态门（spec §6 Scenario 1/7）：8 个迁移文件的外壳四件必须
+// **只剩 `DialogShell` 入口**；内容区残留（翻页钮 / 装扮馆卡片钮别名 / 体力读数）按在册白名单放行。
+describe('[WXG-T-1208] 菜单侧外壳入口零残留（静态源扫）', () => {
+    const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+    const SRC = (p: string): string => readFileSync(resolve(REPO, 'games/beads/src/view', p), 'utf8');
+    const MIGRATED = [
+        'meta-level-detail-page.ts', 'meta-settings-page.ts', 'level-select-view.ts', 'skins-content.ts',
+        'signin-content.ts', 'gallery-view.ts', 'daily-challenge-view.ts', 'rank-view.ts',
+    ] as const;
+
+    it('八文件内 drawCloseInset( / drawModalPlate( 调用零残留', () => {
+        for (const f of MIGRATED) {
+            const src = SRC(f);
+            expect(src.includes('drawCloseInset('), `${f} 仍直调 drawCloseInset`).toBe(false);
+            expect(src.includes('drawModalPlate('), `${f} 仍直调 drawModalPlate`).toBe(false);
+        }
+    });
+
+    it('弹窗标题只剩 drawDialogTitle：detailTitle 直绘仅存内容区体力读数一处（skins-content）', () => {
+        let hits = 0;
+        for (const f of MIGRATED) {
+            const n = SRC(f).split('UI_FONT.detailTitle').length - 1;
+            if (n > 0) expect(f, `${f} 弹窗标题不得绕过 drawDialogTitle`).toBe('skins-content.ts');
+            hits += n;
+        }
+        expect(hits, 'detailTitle 残留计数（1 = 体力读数 ♥ x/y 内容区在册例外）').toBe(1);
+    });
+
+    it('菜单侧 12 个 titleKey 全部经 drawDialogTitle 路由（含 skinConfirm 按档拆键）', () => {
+        const all = MIGRATED.map(SRC).join('\n');
+        for (const key of [
+            'levelDetail', 'levelSelect', 'settings', 'skins', 'skinConfirmBuy', 'skinConfirmEquip',
+            'staminaEmpty', 'signin', 'gallery', 'memorialCard', 'dailyChallenge', 'rank',
+        ]) {
+            expect(all.includes(`'${key}'`), `titleKey '${key}' 未接 drawDialogTitle`).toBe(true);
+        }
+    });
+
+    it('弹窗级按钮零残留：drawWoodActionButton( 直调只剩展厅翻页钮一处（内容区在册）', () => {
+        let hits = 0;
+        for (const f of MIGRATED) {
+            const n = SRC(f).split('drawWoodActionButton(').length - 1;
+            if (n > 0) expect(f, `${f} 弹窗级钮必须走 drawDialogActionButton`).toBe('gallery-view.ts');
+            hits += n;
+        }
+        expect(hits, '翻页钮 = 唯一在册内容区直调').toBe(1);
     });
 });

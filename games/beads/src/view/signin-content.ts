@@ -9,7 +9,6 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import {
-    LEVEL_DETAIL_TITLE_SHADOW,
     SIGNIN_GEO,
     SIGNIN_REWARDS,
     SIGNIN_TEXTURES,
@@ -18,7 +17,9 @@ import {
 import { menuBitmapReady } from './bitmap-ready.js';
 import type { MetaButton, MetaViewData } from './meta-types.js';
 import { label } from './meta-widgets.js';
-import { withAlpha, type BeadsPalette } from './palette.js';
+// `[WXG-T-1208]` 包 B：标题 / 领取·返回钮切 `DialogShell` 唯一入口（底板九宫格腿不迁，见 spec §5）。
+import { drawDialogActionButton, drawDialogTitle } from './dialog-shell.js';
+import { type BeadsPalette } from './palette.js';
 import { UI_FONT, drawPaperPanel } from './ui-theme.js';
 import {
     BTN_YELLOW_HIGHLIGHT_FILL,
@@ -26,7 +27,6 @@ import {
     TEXT_SHADOW_DARK,
     WOOD_CLAIMED_SHADE,
     WOOD_CONTENT_TEXT,
-    drawWoodActionButton,
     drawWoodContentFrame,
 } from './wood-controls.js';
 
@@ -104,19 +104,8 @@ export function drawSigninPage(
         drawPaperPanel(builder, plate.x, plate.y, plate.w, plate.h, palette, SIGNIN_GEO.plate.radius, UI_CONTAINER.shadowAlphaPanel);
     }
 
-    // 标题：与时间到 / 关卡详情同一木牌标题参数（ExtraBold 64 + 投影）。
-    builder.text(cx, plate.y + plate.h - SIGNIN_GEO.title.cyDown, SIGNIN_TITLE, {
-        fill: palette.woodText,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    // 标题：与时间到 / 关卡详情同一木牌标题参数（ExtraBold 64 + 投影，由外壳单源）。
+    drawDialogTitle(builder, palette, cx, plate.y + plate.h - SIGNIN_GEO.title.cyDown, 'signin', SIGNIN_TITLE, palette.woodText);
     builder.text(cx, plate.y + plate.h - SIGNIN_GEO.subtitle.cyDown, signinSubtitle(data.signinDay, data.canClaim), {
         fill: WOOD_CONTENT_TEXT,
         font: UI_FONT.plateSub,
@@ -139,7 +128,7 @@ export function drawSigninPage(
         // 视觉钮取 {@link signinButtonBox}（60 高）；`b.box` 是 TOUCH_MIN 热区，只管命中。
         const pressed = data.pressed?.id === b.id;
         const v = signinButtonBox(plate, b.id === 'claim' ? 0 : 1);
-        drawWoodActionButton(
+        drawDialogActionButton(
             builder,
             v.x,
             v.y,

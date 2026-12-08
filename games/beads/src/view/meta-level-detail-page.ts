@@ -10,14 +10,16 @@
  * 绘制时加 `plate.y` ⇒ 逐机位移（`dialogShiftY`）不会撕裂内容带。
  */
 
-import { BEAD_GAP, DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
+import { BEAD_GAP, DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { POWERUP_LABELS } from '../systems/powerups.js';
-import { type BeadsPalette, withAlpha } from './palette.js';
+import { type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 import { drawBeadFace } from './menu-signage.js';
-import { STAR_LABELS, drawCloseInset, drawModalPlate, isPressed, label, menuBitmapReady } from './meta-widgets.js';
+import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets.js';
 import { drawButton } from './ui-widgets.js';
+// `[WXG-T-1208]` 包 B：外壳四件切 `DialogShell` 唯一入口（几何仍由 `GEO` 单源，⛔ 不改热区）。
+import { drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell.js';
 import { levelDetailPlate } from './meta-layout.js';
 import type { MetaViewData } from './meta-types.js';
 
@@ -43,9 +45,6 @@ const CAPTION_DY = dyCenter(GEO.caption.yDown);
 const ITEMS_DY = dyBottom(GEO.items.yDown, GEO.items.size); // 214
 const START_DY = dyBottom(GEO.start.yDown, GEO.start.h); // 29
 const CLOSE_DY = dyCenter(GEO.close.cyDown); // 1006（y_up 中心 1130）
-/** 标题投影偏移（稿面 y 向下 ⇒ 视图 y 向上取负）；blur 不落（文字管线单色填充，硬边近似）。 */
-const TITLE_SHADOW_DX = LEVEL_DETAIL_TITLE_SHADOW.dx;
-const TITLE_SHADOW_DY = -LEVEL_DETAIL_TITLE_SHADOW.dyDown;
 /** 星级行合宽（3 枚 + 两缝）与中轴；文字回退档据此居中。 */
 const STARS_W = GEO.stars.count * GEO.stars.size + (GEO.stars.count - 1) * GEO.stars.gap;
 /** 道具行合宽。 */
@@ -70,8 +69,8 @@ export function drawLevelDetailPage(
     const plate = levelDetailPlate();
 
     // 遮罩 + 容器（新版木牌烘图：纯木纹 + 标题槽 + 铆钉，⛔ 旧版牌内烘入的空橱窗已拆出）：
-    // 与选关页共用 `drawModalPlate`（`[WXG-T-612]` 用户令「背景框绘制共用逻辑」）。
-    drawModalPlate(builder, palette, plate);
+    // `[WXG-T-1208]` 起走 `drawDialogPlate` 唯一入口（与选关页同腿，`[WXG-T-612]` 用户令「背景框绘制共用逻辑」）。
+    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
 
     // `[WXG-T-609]` 橱窗面板（Figma 192:42）：稿层序在木牌之后、缩略 / 星级 / 道具之前。
     // 缺图 ⇒ 不画（纯木纹牌仍可读，⛔ 不叠程序化第二套玻璃框）。
@@ -88,18 +87,7 @@ export function drawLevelDetailPage(
     // 两枚 INNER_SHADOW 仍不实现（文字命令只有单色填充，规格 §4.1 / §9-6）。
     const titleX = plate.x + (GEO.title.cx - GEO.plate.x);
     const titleY = plate.y + TITLE_DY;
-    builder.text(titleX, titleY, '关卡详情', {
-        fill: palette.plateSubInk,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: TITLE_SHADOW_DX,
-            offsetY: TITLE_SHADOW_DY,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    drawDialogTitle(builder, palette, titleX, titleY, 'levelDetail', '关卡详情', palette.plateSubInk);
 
     // 副标题：大关名·小关名（无名字时回退关序）。
     const chapter = data.detailChapterTitle;
@@ -251,16 +239,13 @@ export function drawLevelDetailPage(
         drawButton(builder, palette, startX, startY, st.w, st.h, 'accent', 14, label('start-detail', data), UI_FONT.button, startPressed, false);
     }
 
-    // 「关闭」：木牌右上框带内嵌 38² 凹槽（与选关页共用 `drawCloseInset`）。
+    // 「关闭」：木牌右上框带内嵌凹槽 ✕（`[WXG-T-1208 · D3]` 改 `drawDialogClose` 统一 44² / 臂 11）。
     const cl = GEO.close;
-    drawCloseInset(
+    drawDialogClose(
         builder,
         palette,
         plate.x + (cl.cx - GEO.plate.x),
         plate.y + CLOSE_DY,
-        cl.w,
-        cl.h,
-        cl.arm,
         isPressed(data, 'close-detail'),
     );
 }

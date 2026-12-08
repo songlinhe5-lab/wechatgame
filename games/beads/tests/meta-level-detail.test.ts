@@ -233,12 +233,13 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
             (c) => c.kind === 'circle' && c.r === badgeR && c.y !== undefined && c.y > plate.y && c.y < plate.y + plate.h,
         );
         expect(badges.length, '三枚道具徽章（内缩到背景中央道具区）').toBe(3);
-        // 关闭件：右上框带内嵌 38² 凹槽（框 + 底 + 米白 ✕ 嵌线），不是凸起底板。
-        const inset = cmds.find((c) => c.kind === 'rect' && c.x === 603 && c.y === 1102 && c.w === 38 && c.h === 38);
-        expect(inset, '38² 凹槽外框').toBeDefined();
-        const inlay = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 3 && c.x1 === 614 && c.x2 === 630);
+        // 关闭件 `[WXG-T-1208 · D3]`：右上框带内嵌凹槽改 `DIALOG_CLOSE` 统一档 44² / 臂 11
+        // （槽心 cx=622 / cy=1121 不变；框 + 底 + 米白 ✕ 嵌线），不是凸起底板。
+        const inset = cmds.find((c) => c.kind === 'rect' && c.x === 600 && c.y === 1099 && c.w === 44 && c.h === 44);
+        expect(inset, '44² 凹槽外框（DIALOG_CLOSE 统一档）').toBeDefined();
+        const inlay = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 3 && c.x1 === 611 && c.x2 === 633);
         expect(inlay.length, '米白 ✕ 两笔').toBe(2);
-        const under = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 5 && c.x1 === 614 && c.x2 === 630);
+        const under = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 5 && c.x1 === 611 && c.x2 === 633);
         expect(under.length, '✕ 深色垫底两笔').toBe(2);
         expect(texts.includes('✕'), '✕ 走嵌线，不再是文字').toBe(false);
         expect(cmds.some((c) => c.kind === 'blit' && c.textureId === LEVEL_DETAIL_TEXTURES.plaque), '无位图 ⇒ 木牌不 blit').toBe(false);

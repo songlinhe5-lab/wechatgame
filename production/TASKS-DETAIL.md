@@ -15805,7 +15805,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移
 
-**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base = 包 A `WXG-T-1207` 合入锚点；⛔ 包 A 未合入时不得开工——入口不存在必然越界自建）
+**状态**：🔨 **施工完成·待盲审**（2026-12-08，执行端 Trae；八文件四件全切 `DialogShell` 入口，零热区改动；D1–D4 已登记 `ui-architecture-beads.md §12`「UI-30 补登（包 B）」行；零漂移面命令流前后逐字节自证（7 标题 + 全部弹窗级按钮 + 2 处未迁九宫格腿）；变异自证 M1–M4 全咬红（含新增 `menu-plate-title.test.ts` 零残留静态门 4 例）；金样实测仅 `level-select`/`level-select-mid`/`settings` 三态 total +1（D4 投影腿）sha 变，`main-menu`/`signin` 与对局六态逐字节未漂移（优于五态预估）；守卫同步 2 处（`meta-level-detail` ✕ 38²→44²、`dialog-center` 谓词加 `stroke`）；typecheck/arch/es5spread/frozen-values/golden-reg/links/tasks/ctx:check 全 PASS，beads 2513 passed，`verify` 26/26；⛔ 包 A 契约文件与红线文件 `git diff` 全空）
 
 **目标与范围（承接 WXG-T-1207 的唯一入口）**：把菜单侧 11 个弹窗（关卡详情 / 选关 / 设置 / 装扮馆 / 装扮确认 / 体力不足 / 签到 / 展厅 / 纪念卡 / 每日挑战 / 好友榜）的**底板 / 关闭叉 / 标题 / 确认取消按钮**四件切到包 A 入口；几何仍由 `view/meta-layout.ts` / `view/skins-geometry.ts` / `systems/rank-panel.ts` 单源提供，**⛔ 不改任何 layout / `hit*` / 热区数值**（`§20-4` 绘制与命中同源）。
 - **底板**：**9 处** `drawModalPlate` 调用点（覆盖 10 个弹窗；长板 581×1044 位图，缺图腿 = 纯色圆角 rect、**无投影无描边**）→ `drawDialogPlate`（几何展平为数参，⛔ 不得为凑 `Box` 构造临时对象）；**签到（`signin-content.ts:101-105`）与装扮确认 / 体力不足（`skins-content.ts:234`）的九宫格位图腿不迁**（`builder.blit(…, { fx: PLAQUE_FX / TIMEOUT_PLAQUE_FX })` 与整图 blit 非同一渲染路径；签到缺图腿**已用** `drawPaperPanel`，仅圆角 `SIGNIN_GEO.plate.radius 28` ≠ `radiusPanel 24` ⇒ 迁移只产生参数漂移而无统一收益）。

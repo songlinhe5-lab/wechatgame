@@ -9,11 +9,13 @@
  * 稿层序（`159:5 抠图层`）：对话框背景 → 九宫格背板 → 九格 → 关闭按钮 → 文字。
  * 位图未注册 ⇒ 逐元素同几何程序化回退（⛔ 不做第二套版式）。
  */
-import { DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning.js';
+import { DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
-import { type BeadsPalette, withAlpha } from './palette.js';
+import { type BeadsPalette } from './palette.js';
 import { UI_FONT, bodyFont } from './ui-theme.js';
-import { drawCloseInset, drawLevelSelectCell, drawLevelSelectCellArt, drawModalPlate, menuBitmapReady } from './meta-widgets.js';
+import { drawLevelSelectCell, drawLevelSelectCellArt, menuBitmapReady } from './meta-widgets.js';
+// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉切 `DialogShell` 唯一入口（几何仍由 `GEO` 单源，⛔ 不改热区）。
+import { drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell.js';
 import type { LevelSelectViewModel } from './level-select-view-model.js';
 
 const GEO = LEVEL_DETAIL_GEO;
@@ -31,11 +33,11 @@ export function drawLevelsView(
 ): void {
     const plate = vm.plate;
 
-    // 遮罩 + 容器：与详情页共用 `drawModalPlate`（`[WXG-T-612]` 用户令「背景框绘制共用逻辑」）。
+    // 遮罩 + 容器：`[WXG-T-1208]` 起走 `drawDialogPlate`（与详情页同腿，`[WXG-T-612]` 用户令「背景框绘制共用逻辑」）。
     // `[WXG-T-1026/1027]` 容器 = 通用对话框长背景（木牌图 `ui_dialog_bg_tall`），几何 / 版式零改动。
     // 键 = `dialogBg`（不在 `BELOW_GRAPHICS` 白名单 ⇒ 走容器 `BlitLayerUI`，真机可见）；本函数
     // 最先发 ⇒ 在 tray / 九格之下。⛔ 不复用 `plaque`（白名单那层被底页整屏背景盖住）。
-    drawModalPlate(builder, palette, plate, LEVEL_DETAIL_TEXTURES.dialogBg);
+    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.dialogBg);
 
     // `[WXG-T-610]` 九宫格背板（稿 `164:63`，506×597）：在九格之前叠，缺图不画。
     const tr = LEVEL_SELECT_GEO.tray;
@@ -58,18 +60,7 @@ export function drawLevelsView(
 
     // 板标题「选关」：同槽同投影（暖金 + 深棕 DROP_SHADOW）。
     const t = LEVEL_SELECT_GEO.title;
-    builder.text(plate.x + (t.cx - GEO.plate.x), plate.y + dyCenter(t.cyDown), vm.title, {
-        fill: palette.plateSubInk,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    drawDialogTitle(builder, palette, plate.x + (t.cx - GEO.plate.x), plate.y + dyCenter(t.cyDown), 'levelSelect', vm.title, palette.plateSubInk);
 
     // `[WXG-T-610]` 关卡名字控件（稿 `159:10`，34 高、深蓝 SOLID）。
     // `[WXG-T-611]` 用户令「居中显示」⇒ 木牌中轴（title.cx=380，同标题）；稿面 84 宽槽
@@ -117,16 +108,13 @@ export function drawLevelsView(
     }
 
     // `[WXG-T-612]` 右上 ✕（用户令「叉按钮需要加上」）：与详情页共用 `LEVEL_DETAIL_GEO.close`
-    // 槽位与 `drawCloseInset` 画法（「右上角叉按钮绘制共用逻辑」）；底部木质关闭钮保留（稿 160:48）。
+    // 槽位与 `[WXG-T-1208 · D3]` 统一档 ✕（`drawDialogClose`，「右上角叉按钮绘制共用逻辑」）；底部木质关闭钮保留（稿 160:48）。
     const cl = LEVEL_DETAIL_GEO.close;
-    drawCloseInset(
+    drawDialogClose(
         builder,
         palette,
         plate.x + (cl.cx - GEO.plate.x),
         plate.y + dyCenter(cl.cyDown),
-        cl.w,
-        cl.h,
-        cl.arm,
         vm.closePressed,
     );
 }

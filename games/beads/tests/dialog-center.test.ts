@@ -153,10 +153,11 @@ describe('WXG-T-323 — 对话框中心对齐手机中心（逐机实际设计�
     it('菜单设置弹窗底板 = 关卡详情木牌（WXG-T-935 共用底板）', () => {
         const shell = rig();
         openSettings(shell);
-        // 缺位图时 `drawModalPlate` 落同几何纸面板；设置已复用木牌 581×1044（底缘距屏底 124 + 逐机位移）。
+        // `[WXG-T-1208 · D4]` 缺图腿改 `drawDialogPlate` ⇒ 纸面板（柔投影 rect + 描边面板 rect 同 radius）。
+        // 谓词加 `stroke` 只认**面板本体**（投影腿无描边），钉设置弹窗底板 = 木牌 581×1044（底缘距屏底 124 + 逐机位移）。
         const plate = frameOf(shell).find(
             (cmd: DrawCommand): cmd is RectCommand =>
-                cmd.kind === 'rect' && cmd.radius === UI_CONTAINER.radiusPanel,
+                cmd.kind === 'rect' && cmd.radius === UI_CONTAINER.radiusPanel && cmd.stroke !== undefined,
         );
         expect(plate, '未找到设置弹窗底板 rect').toBeDefined();
         expect(plate!.x).toBe(levelDetailPlate().x);

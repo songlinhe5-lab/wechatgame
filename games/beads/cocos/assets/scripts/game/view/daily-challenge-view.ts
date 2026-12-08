@@ -5,13 +5,15 @@
  * （口径同 `gallery-view.ts` 先例）。
  */
 import type { RenderModelBuilder } from '../../framework/index';
-import { DAILY_GEO, DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_MILESTONES, DESIGN_H } from '../config/tuning';
+import { DAILY_GEO, DAILY_STREAK_CYCLE_DAYS, DAILY_STREAK_MILESTONES, DESIGN_H, LEVEL_DETAIL_TEXTURES } from '../config/tuning';
 import type { BeadsPalette } from './palette';
 import type { MetaLayout, MetaViewData } from './meta-types';
 import { levelDetailPlate } from './meta-layout';
 import { drawBeadFace } from './menu-signage';
-import { drawCloseInset, drawModalPlate, isPressed } from './meta-widgets';
-import { drawWoodActionButton, drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
+import { isPressed } from './meta-widgets';
+// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉 / 底双钮切 `DialogShell` 唯一入口（内容区行不迁）。
+import { drawDialogActionButton, drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell';
+import { drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 import { UI_FONT } from './ui-theme';
 
 /** 弹窗标题（静态文案落位对齐 `GALLERY_TITLE` 先例：视图侧字面量）。 */
@@ -30,20 +32,15 @@ export function drawDailyChallengePage(
 ): void {
     const plate = levelDetailPlate();
     const shift = plate.y - (DESIGN_H - DAILY_GEO.plate.yDown - DAILY_GEO.plate.h);
-    drawModalPlate(builder, palette, plate);
-    // 标题（`title` 同关卡详情木牌槽；墨与阴影对齐 gallery `title()` 画法）。
+    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
+    // 标题（`title` 同关卡详情木牌槽；`[WXG-T-1208 · D2]` 投影由 `TEXT_SHADOW_DARK (2,−2,blur2)`
+    // 改外壳统一投影，已登记）。
     const t = DAILY_GEO.title;
-    builder.text(t.cx, plate.y + (DESIGN_H - t.cyDown - (DESIGN_H - DAILY_GEO.plate.yDown - DAILY_GEO.plate.h)),
-      DAILY_PAGE_TITLE, {
-        fill: palette.plateSubInk,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 2, offsetY: -2, blur: 2 },
-      });
+    drawDialogTitle(builder, palette, t.cx, plate.y + (DESIGN_H - t.cyDown - (DESIGN_H - DAILY_GEO.plate.yDown - DAILY_GEO.plate.h)),
+      'dailyChallenge', DAILY_PAGE_TITLE, palette.plateSubInk);
     // ✕ 角钮恒画（`daily` 缺省 = 无 meta 宿主时也要能关弹窗）。
     const c = DAILY_GEO.close;
-    drawCloseInset(builder, palette, c.cx, DESIGN_H - c.cyDown + shift, c.w, c.h, c.arm,
+    drawDialogClose(builder, palette, c.cx, DESIGN_H - c.cyDown + shift,
         isPressed(data, 'close-daily'));
     const daily = data.daily;
     if (daily === undefined || daily === null) return;
@@ -109,10 +106,10 @@ export function drawDailyChallengePage(
     // 底双钮（热区与绘制同读 `dailyLayout` 缓存表 ⇒ §20-4 同源）。
     for (const button of layout.buttons) {
         if (button.id === 'daily-open-rank') {
-            drawWoodActionButton(builder, button.box.x, button.box.y, button.box.w, button.box.h,
+            drawDialogActionButton(builder, button.box.x, button.box.y, button.box.w, button.box.h,
                 '今日好友榜', UI_FONT.panelButton, 'cancel', false, isPressed(data, 'daily-open-rank'), data.reduceMotion);
         } else if (button.id === 'daily-start') {
-            drawWoodActionButton(builder, button.box.x, button.box.y, button.box.w, button.box.h,
+            drawDialogActionButton(builder, button.box.x, button.box.y, button.box.w, button.box.h,
                 dailyStartLabel(daily.clearedToday), UI_FONT.panelButton, 'confirm', false, isPressed(data, 'daily-start'), data.reduceMotion);
         }
     }
