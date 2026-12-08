@@ -15938,3 +15938,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **候选落位**：`temp/bgm-forest-remake/`（gitignore，拍板后才入库——SFX E1 / T-1200 同惯例）。
 
 **拍板后入库清单（T-1212 收尾批）**：① 选定轨拷入 `games/beads/audio/bgm_easy.mp3` + 原件归档 `bgm-raw/`（MANIFEST 追加条目含 request_id/审计数）；② `subpackages/audio/` 构建产物随 `build-cocos.mjs` 自动装配；③ `audio-spec.md` §3.1/§3.2 曲风注回写（曲2 由「手作工坊 3/4」改「森林小餐馆 6/8」，K-053 划线留档）；④ `pnpm run check:size` 主包/分包复核；⑤ 真机循环点 `[R]` 仍挂起（旧账不新账）。v2a 若被选中须先乐句边界定裁重过接缝门。
+
+**收尾批执行记录（2026-12-08，用户拍板「② 选 v2a（先重裁接缝）+ 两首都存档」）**：
+- **重裁法（v2a 1.06× → 0.17×）**：双接滑窗搜索**不可行**（60.03s 源取 60.000s 窗必内含原缝，只是搬移 glitch）⇒ 改走 porch「空白兜缝」先例微缩 = **12ms 淡入 + 150ms 淡出 + 60ms 数字静默尾**（循环点落静默段），定长恰 60.000s；工具 `temp/bgm-forest-remake/retrim-seam.mjs`（确定性 DSP，⛔ 无随机）。
+- **入库审计**：`bgm_easy.mp3` dur=60.000s / 跳变 **0.17×** / tail −180dB / peak −2.2dBFS / RMS −18.5dBFS / 质心 8385Hz，四门全绿；44.1kHz mono 64kbps 480443B ≤1536KB 门；双路径同批（`games/beads/audio/` + `dev/harness/audio/`，后者为实体拷贝非符号链接）。
+- **双档（用户令）**：`bgm-raw/bgm_easy_v2a.mp3` + `bgm_easy_v2b.mp3`（各 960514B 128k 原件）+ `MANIFEST.json` 增 `batch_v2`（request_id / 裸档与入库审计数 / 拍板记注）。
+- **规格回写**：`audio-spec.md` v1.5→**v1.6**（版本链 + §3.2 `[v1.6 · WXG-T-1212]` 曲2 换代注：6/8 ♩108 36 小节恒等式、新接缝构造、C 大调与 G 大调 SFX 族兼容性论证、⛔ 非复刻声明；旧口径 `~~划线~~` 留档 K-053）。
+- **门禁**：定向 `audio-dispatch.test.ts` 全绿（assetFile 双路径存在 + ≤1536KB 预算腿）；`check:links` / `ctx:check` 随 pre-commit 过。
+- **遗留**：① 真机循环点 `[R]` 试听仍挂起（v1.5 旧账延续，静默尾构造须真听）；② `cocos/build/wechatgame/subpackages/audio/` 为旧产物，下次 `build:cocos` 自动装配新轨；③ 每循环 ≈210ms 收音带若真听判碍耳，回退档 = 换 v2b（裸 12ms 构造已全绿）。

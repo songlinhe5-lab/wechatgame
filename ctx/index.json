@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "b7df1003071fc4598325e9c2e22a939acd56098815dc5a9b9e812bc031200ae4",
+      "sha256": "bbaa854066173684a80543695d1b74d84337069cad94e6af928017bc4433079e",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 547555 15940 normal",
+          "summary": "1 production/TASKS-DETAIL.md 548069 15948 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "965d61d44b0c68485d8b22aa33ffde1586c8f193c1eb86f7009b7957984a2ca4",
+      "sha256": "37390904548622ab2d669bc4bbfe118b299be066dfe33a05ba683e944c51ab55",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 511 行 / 159733 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 511 行 / 159762 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15940 行 / 547555 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548069 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15941 · §WXG-T-1201=15561+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15949 · §WXG-T-1201=15561+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -28517,18 +28517,18 @@
     },
     {
       "path": "games/beads/design/audio/audio-spec.md",
-      "tokens": 18493,
-      "lines": 417,
-      "sha256": "d4b5ed8e2931a4d4dbd066856c833a093241dbb0d8689010f53ba922ebbb5cf9",
+      "tokens": 19011,
+      "lines": 419,
+      "sha256": "8ca6171e5a931defa25099e1a3daf77409d47fe178317cb1e1077d18557ff463",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§音频规格（Audio Spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 418,
-          "tokens": 18481,
-          "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.5 · 任务号 WXG-T-1201（v1.5 = 2026",
+          "endLine": 420,
+          "tokens": 18999,
+          "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.6 · 任务号 WXG-T-1212（v1.6 = 2026",
           "keywords": [
             "Audio",
             "Spec",
@@ -28648,8 +28648,8 @@
           "anchor": "§3 BGM 结构",
           "level": 2,
           "startLine": 82,
-          "endLine": 143,
-          "tokens": 2254,
+          "endLine": 145,
+          "tokens": 2566,
           "summary": "",
           "keywords": [
             "BGM",
@@ -28692,8 +28692,8 @@
           "anchor": "§3.2 循环设计",
           "level": 3,
           "startLine": 116,
-          "endLine": 135,
-          "tokens": 836,
+          "endLine": 137,
+          "tokens": 1147,
           "summary": "[v1.5 · WXG-T-1201] 循环时长定档：三首各 60.000 s 整（整小节口径：曲1 ♩=96 4/4 ",
           "keywords": [
             "WXG",
@@ -28703,8 +28703,8 @@
         {
           "anchor": "§3.3 情绪分层（stem）策略：**不做，写明取舍**",
           "level": 3,
-          "startLine": 136,
-          "endLine": 143,
+          "startLine": 138,
+          "endLine": 145,
           "tokens": 193,
           "summary": "裁决：告急段不切层、不叠紧张 stem。",
           "keywords": [
@@ -28718,8 +28718,8 @@
         {
           "anchor": "§4 实现策略（Implementation）",
           "level": 2,
-          "startLine": 144,
-          "endLine": 291,
+          "startLine": 146,
+          "endLine": 293,
           "tokens": 7306,
           "summary": "",
           "keywords": [
@@ -28730,8 +28730,8 @@
         {
           "anchor": "§4.1 选型裁决：**v1.51 改判为混合路线** —— SFX 运行时合成 + **BGM 采样文件进主包**",
           "level": 3,
-          "startLine": 146,
-          "endLine": 212,
+          "startLine": 148,
+          "endLine": 214,
           "tokens": 3728,
           "summary": "沿革：本节原裁决「采 A 程序化合成（0 KB 主包），采样为回退」，并写死回退触发条件",
           "keywords": [
@@ -28746,8 +28746,8 @@
         {
           "anchor": "§4.2 包体预算（数字 + 依据）",
           "level": 3,
-          "startLine": 213,
-          "endLine": 230,
+          "startLine": 215,
+          "endLine": 232,
           "tokens": 791,
           "summary": "平台红线（主包） ≤ 4096 KB systems-index §3.9（不可逾越）",
           "keywords": [
@@ -28762,8 +28762,8 @@
         {
           "anchor": "§4.3 资源清单与合成配方（骨架定，数值 `[TODO]`）",
           "level": 3,
-          "startLine": 231,
-          "endLine": 264,
+          "startLine": 233,
+          "endLine": 266,
           "tokens": 2062,
           "summary": "纪律：下表结构（波形候选/包络段/滤波类型）为规格裁决；所有数值（基频 Hz、attack/decay ms、增益、截止",
           "keywords": [
@@ -28778,8 +28778,8 @@
         {
           "anchor": "§4.4 加载时机与首屏影响",
           "level": 3,
-          "startLine": 265,
-          "endLine": 274,
+          "startLine": 267,
+          "endLine": 276,
           "tokens": 359,
           "summary": "资产加载 无（合成路线零文件）⇒ 对 ux-spec §6「≤1.5s BOOT，程序化绘制零加载资产」零影响",
           "keywords": [
@@ -28793,8 +28793,8 @@
         {
           "anchor": "§4.5 存档联动（S8）",
           "level": 3,
-          "startLine": 275,
-          "endLine": 279,
+          "startLine": 277,
+          "endLine": 281,
           "tokens": 76,
           "summary": "无新增字段：settings.bgmMuted / settings.sfxMuted 已存在（save-schema，",
           "keywords": [
@@ -28809,8 +28809,8 @@
         {
           "anchor": "§4.6 可访问性",
           "level": 3,
-          "startLine": 280,
-          "endLine": 291,
+          "startLine": 282,
+          "endLine": 293,
           "tokens": 197,
           "summary": "静音可玩 红线，见 §2.5（判据 A05-23）",
           "keywords": [
@@ -28822,8 +28822,8 @@
         {
           "anchor": "§5 验证手段矩阵",
           "level": 2,
-          "startLine": 292,
-          "endLine": 308,
+          "startLine": 294,
+          "endLine": 310,
           "tokens": 752,
           "summary": "[N] Node vitest（NullAudioBackend.played + helpers.advance(1/",
           "keywords": [
@@ -28838,8 +28838,8 @@
         {
           "anchor": "§5.1 对阶段 6 的结论（必须写进 Playtest 计划）",
           "level": 3,
-          "startLine": 302,
-          "endLine": 308,
+          "startLine": 304,
+          "endLine": 310,
           "tokens": 205,
           "summary": "在 [B] 道次解除前，阶段 6 无法评估「解压」支柱——因为 harness 恒静音，双通道只剩视觉单通道。",
           "keywords": [
@@ -28854,8 +28854,8 @@
         {
           "anchor": "§6 实现前置条件与移交",
           "level": 2,
-          "startLine": 309,
-          "endLine": 337,
+          "startLine": 311,
+          "endLine": 339,
           "tokens": 1140,
           "summary": "",
           "keywords": [
@@ -28866,8 +28866,8 @@
         {
           "anchor": "§6.1 前置条件（三条，缺一不可）",
           "level": 3,
-          "startLine": 311,
-          "endLine": 316,
+          "startLine": 313,
+          "endLine": 318,
           "tokens": 177,
           "summary": "1. Web Audio 后端（platform/web.ts）：createAudioBackend() 从 Null",
           "keywords": [
@@ -28882,8 +28882,8 @@
         {
           "anchor": "§6.2 Web Audio 后端落地需求单 → 程基岩（波次 4）",
           "level": 3,
-          "startLine": 317,
-          "endLine": 320,
+          "startLine": 319,
+          "endLine": 322,
           "tokens": 182,
           "summary": "完整正文见 WXG-T-083 回传第 ③ 节（本文件只留指针，避免两处漂移）。七项摘要：① WebAudioBacke",
           "keywords": [
@@ -28898,8 +28898,8 @@
         {
           "anchor": "§6.3 执行层 pack 触发条件（本单**不触发**）",
           "level": 3,
-          "startLine": 321,
-          "endLine": 327,
+          "startLine": 323,
+          "endLine": 329,
           "tokens": 150,
           "summary": "indie-game-ost-pack（BGM 文件） 本轮不需要 仅当 §4.1 回退条件命中（真机否决合成路线）⇒ ",
           "keywords": [
@@ -28914,8 +28914,8 @@
         {
           "anchor": "§6.4 移交林绘澄（WXG-T-080，**我不改 art/**）",
           "level": 3,
-          "startLine": 328,
-          "endLine": 337,
+          "startLine": 330,
+          "endLine": 339,
           "tokens": 560,
           "summary": "音频需要视觉侧同步的三处，请主理人转交：",
           "keywords": [
@@ -28928,8 +28928,8 @@
         {
           "anchor": "§7 决策记录、拟增常量与冲突登记",
           "level": 2,
-          "startLine": 338,
-          "endLine": 395,
+          "startLine": 340,
+          "endLine": 397,
           "tokens": 2235,
           "summary": "",
           "keywords": [
@@ -28941,8 +28941,8 @@
         {
           "anchor": "§7.1 决策（A05-D*）",
           "level": 3,
-          "startLine": 340,
-          "endLine": 352,
+          "startLine": 342,
+          "endLine": 354,
           "tokens": 430,
           "summary": "A05-D1 实现路线 = 程序化合成，主包音频占用 0 KB；采样为回退且回退须先解除内部目标冲突 §4.1/§4.2",
           "keywords": [
@@ -28955,8 +28955,8 @@
         {
           "anchor": "§7.2 拟增 `systems-index.md` 常量（**回传，不落盘**；由主对话串行写入 §3 并登记 §6）",
           "level": 3,
-          "startLine": 353,
-          "endLine": 367,
+          "startLine": 355,
+          "endLine": 369,
           "tokens": 555,
           "summary": "§3.9 包体预算（新增行） 音频主包占用 0 KB（程序化合成，产物内零音频文件） 本篇 §4.1/§4.2；实测余量",
           "keywords": [
@@ -28971,8 +28971,8 @@
         {
           "anchor": "§7.2b 本轮拟增（用户 2026-09-23「三首随机」裁定）—— **回传主理人，我不落盘**",
           "level": 3,
-          "startLine": 368,
-          "endLine": 383,
+          "startLine": 370,
+          "endLine": 385,
           "tokens": 377,
           "summary": "⚠ 性质：这属 §3.12 冻结常量变更，按仓内纪律需「变更单 + 主理人确认」，且按",
           "keywords": [
@@ -28987,8 +28987,8 @@
         {
           "anchor": "§7.3 冲突与漂移登记（不改他域文档，报主理人裁）",
           "level": 3,
-          "startLine": 384,
-          "endLine": 395,
+          "startLine": 386,
+          "endLine": 397,
           "tokens": 775,
           "summary": "C-A05-1 art/assets-spec.md §5 预算表内部矛盾：分项 1800+400+0+400 = 26",
           "keywords": [
@@ -29003,8 +29003,8 @@
         {
           "anchor": "§8 `[TODO]` 汇总（诚实清单：**本篇未定的全部数值**）",
           "level": 2,
-          "startLine": 396,
-          "endLine": 412,
+          "startLine": 398,
+          "endLine": 414,
           "tokens": 586,
           "summary": "T1 三条 bus 的相对增益 / dB 基准（AUDIO_BUS_GAIN_BGM/SFX/UI） [B] 后端可听后",
           "keywords": [
@@ -29019,8 +29019,8 @@
         {
           "anchor": "§9 交付与验收（SKILL §6 对齐）",
           "level": 2,
-          "startLine": 413,
-          "endLine": 418,
+          "startLine": 415,
+          "endLine": 420,
           "tokens": 381,
           "summary": "每条音效/曲目交付物 = clip id + 事件映射（audio-events.md §1）+ 合成配方或文件（含 B",
           "keywords": [
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 547555,
-      "lines": 15940,
-      "sha256": "085aa30cec85bb83a3a7992e773d319409edac2f683cd3f547bbc11430e591f0",
+      "tokens": 548069,
+      "lines": 15948,
+      "sha256": "0af7fe4b53b69997546d49b8b6acad347a046e14eaeee0df7c94c149c8d3c75a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15941,
-          "tokens": 547539,
+          "endLine": 15949,
+          "tokens": 548052,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101476,8 +101476,8 @@
           "anchor": "§WXG-T-1212",
           "level": 2,
           "startLine": 15918,
-          "endLine": 15941,
-          "tokens": 997,
+          "endLine": 15949,
+          "tokens": 1510,
           "summary": "标题：拼豆普通关 BGM 重制（参考《森林里的小餐馆》伴奏曲风 · 候选批）",
           "keywords": [
             "WXG",
@@ -101488,9 +101488,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159733,
+      "tokens": 159762,
       "lines": 511,
-      "sha256": "503c44ec4dabb4a3f108bde64f4d8e19c6f253879b265524ac97790c60d24831",
+      "sha256": "2ef326273d3652206a44b85f34009f04bdf5bd9b069364746afd4f5f4fe49195",
       "tier": "hot",
       "sections": [
         {
@@ -101498,7 +101498,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 512,
-          "tokens": 159725,
+          "tokens": 159754,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",

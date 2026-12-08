@@ -32,6 +32,31 @@
       "audit": { "dur": 60.029, "jump": "0.43x", "tailDb": -20.4, "peakDbfs": -6.0, "rmsDbfs": -22.3, "centroidHz": 12494 }
     }
   ],
+  "batch_v2": {
+    "batch": "WXG-T-1212 普通关 BGM 森林小餐馆风候选批",
+    "date": "2026-12-08",
+    "style_ref": "手嶌葵《森の小さなレストラン》伴奏曲风（6/8 摇曳 ♩≈108 C 大调，⛔ 只借曲风/配器/拍感，不复刻旋律）",
+    "tracks": [
+      {
+        "file": "bgm_easy_v2a.mp3",
+        "name": "bgm_easy_v2a",
+        "role": "曲2v2 候选A（用户拍板选入 → 重裁后 = 现役 bgm_easy）",
+        "request_id": "nH2U6ROF86FOfQhEFDfD",
+        "bytes": 960514,
+        "audit_raw": { "dur": 60.029, "jump": "1.06x", "note": "裸 12ms 淡化超门" },
+        "installed": "重裁构造 = 12ms 淡入 + 150ms 淡出 + 60ms 静默尾（porch 空白兜缝先例微缩）→ games/beads/audio/bgm_easy.mp3，入库审计 dur=60.000s jump=0.17x tail=-180dB peak=-2.2dBFS rms=-18.5dBFS centroid=8385Hz 四门全绿"
+      },
+      {
+        "file": "bgm_easy_v2b.mp3",
+        "name": "bgm_easy_v2b",
+        "role": "曲2v2 候选B（同 prompt 另一抽，未选；四门全绿留档备胎）",
+        "request_id": "s3JkNfpmCaVlJxiLL3vB",
+        "bytes": 960514,
+        "audit": { "dur": 60.017, "jump": "0.42x", "tailDb": -24.7, "peakDbfs": -4.5, "rmsDbfs": -18.1, "centroidHz": 11182 }
+      }
+    ],
+    "note": "退役对照 = batch_v1 bgm_easy.mp3（手作工坊 3/4 华尔兹，本批仅换曲2，曲1/曲3 不动）"
+  },
   "baseline_porch": { "dur": 60.0, "jump": "0.06x", "tailDb": -21.2, "peakDbfs": -0.5, "rmsDbfs": -14.5, "centroidHz": 12366 },
   "audit_cmd": "node my-skills/wxgame-audio-gen/scripts/audit-bgm-loop.mjs temp/bgm-remake/*.mp3 games/beads/audio/bgm_porch.mp3",
   "next": "用户试听页四轨连听 ≥2 圈拍板 → T-1201 接入批（tier→曲映射 + 分包 + 转码 64kbps mono + 12ms 淡化）"
