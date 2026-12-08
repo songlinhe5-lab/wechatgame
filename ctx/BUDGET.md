@@ -23,11 +23,11 @@
 | # | 文件 | tokens | 行数 | tier |
 |---:|---|---:|---:|:--:|
 | 1 | `production/TASKS-DETAIL.md` | 550212 | 15982 | normal |
-| 2 | `production/TASKS.md` | 161196 | 513 | hot |
+| 2 | `production/TASKS.md` | 161402 | 513 | hot |
 | 3 | `games/beads/design/gdd/powerups-v2.md` | 154875 | 2359 | normal |
 | 4 | `games/beads/design/art/specs/assets-spec.md` | 123010 | 2131 | normal |
 | 5 | `production/qa/beads/g4-regression-report.md` | 86807 | 2201 | normal |
-| 6 | `docs/architecture/ui-architecture-beads.md` | 75126 | 501 | normal |
+| 6 | `docs/architecture/ui-architecture-beads.md` | 75246 | 501 | normal |
 | 7 | `games/beads/design/gdd/systems-index-changelog.md` | 62001 | 129 | normal |
 | 8 | `games/beads/design/gdd/systems-index.md` | 54243 | 394 | hot |
 | 9 | `games/beads/design/levels/levels-spec.md` | 46028 | 1010 | normal |
@@ -50,11 +50,11 @@
 | 文件 | tokens | 类别 · 上限 | 处置 |
 |---|---:|---:|:--:|
 | `production/TASKS-DETAIL.md` | 550212 | tasksDetail · 205000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `production/TASKS.md` | 161196 | tasksIndex · 80000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `production/TASKS.md` | 161402 | tasksIndex · 80000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/powerups-v2.md` | 154875 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/art/specs/assets-spec.md` | 123010 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `production/qa/beads/g4-regression-report.md` | 86807 | ledger · 16000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `docs/architecture/ui-architecture-beads.md` | 75126 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `docs/architecture/ui-architecture-beads.md` | 75246 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/systems-index-changelog.md` | 62001 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/systems-index.md` | 54243 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/levels/levels-spec.md` | 46028 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
@@ -109,7 +109,7 @@
 | `games/beads/design/gdd/score-combo.md` | 9285 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/tray-spawner.md` | 9267 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/adr/ADR-0018-beads-board-size-playability.md` | 9191 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `production/specs/beads-dialog-title-texture/tasks.md` | 8978 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `production/specs/beads-dialog-title-texture/tasks.md` | 9154 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/audio/bgm-main-composition.md` | 8812 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md` | 8702 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/ux/timeout-panel-spec.md` | 8538 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |

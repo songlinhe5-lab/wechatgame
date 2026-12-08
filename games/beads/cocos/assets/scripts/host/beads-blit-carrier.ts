@@ -35,7 +35,6 @@ import {
 import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
 import { BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
-import { DIALOG_TITLE_TEXTURES } from '../game/config/tuning/dialog';
 import { OPEN_ARCS } from '../game/config/arcs';
 import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
@@ -161,30 +160,6 @@ const ARC_TEXTURE_IDS: ReadonlySet<string> = new Set(
 const NO_TRIM_TEXTURE_IDS: ReadonlySet<string> = new Set<string>([
     ...ARC_TEXTURE_IDS,
     MENU_TEXTURES.signboard,
-    // `[WXG-T-1210]` 包 D 标题纹理 22 件：四周对称留白 16 设计 px（spec §3.2 对齐契约）⇒
-    // trim 会丢留白并拉伸；判据 = `.meta` 的 `width/height ≠ rawWidth/rawHeight`（Task 3.2 逐张核）。
-    DIALOG_TITLE_TEXTURES.levelDetail,
-    DIALOG_TITLE_TEXTURES.levelSelect,
-    DIALOG_TITLE_TEXTURES.settings,
-    DIALOG_TITLE_TEXTURES.skins,
-    DIALOG_TITLE_TEXTURES.skinConfirmBuy,
-    DIALOG_TITLE_TEXTURES.skinConfirmEquip,
-    DIALOG_TITLE_TEXTURES.staminaEmpty,
-    DIALOG_TITLE_TEXTURES.signin,
-    DIALOG_TITLE_TEXTURES.gallery,
-    DIALOG_TITLE_TEXTURES.memorialCard,
-    DIALOG_TITLE_TEXTURES.dailyChallenge,
-    DIALOG_TITLE_TEXTURES.rank,
-    DIALOG_TITLE_TEXTURES.pause,
-    DIALOG_TITLE_TEXTURES.failTimeout,
-    DIALOG_TITLE_TEXTURES.giveUpConfirm,
-    DIALOG_TITLE_TEXTURES.clear,
-    DIALOG_TITLE_TEXTURES.clearZen,
-    DIALOG_TITLE_TEXTURES.clearDaily,
-    DIALOG_TITLE_TEXTURES.finishAll,
-    DIALOG_TITLE_TEXTURES.finishChapter,
-    DIALOG_TITLE_TEXTURES.sprintSettle,
-    DIALOG_TITLE_TEXTURES.buyConfirm,
 ]);
 
 const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>> = {
@@ -296,33 +271,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.settingsIconVibrate]: { path: 'ui_icon_vibrate' },
     [MENU_TEXTURES.settingsToggleOn]: { path: 'ui_toggle_on' },
     [MENU_TEXTURES.settingsToggleOff]: { path: 'ui_toggle_off' },
-
-    // `[WXG-T-1210]` 包 D 弹窗标题纹理 22 件（正本 = `design/art/final/assets/detail/dialog-title/`，
-    // 投放 = `textures/detail/ui_title_*` pal-256，扁平一层；美术轨 `WXG-T-1213` 交付）。
-    // ⚠ 逐 key **字面**登记（⛔ 不得 `Object.fromEntries` 展开 ⇒ `check-assets` refs 取不到字面判孤儿）。
-    // `.meta` 待编辑器签发（L1）；未签发 ⇒ 不登记 ⇒ `drawDialogTitle` 走缺图腿，零版式回归。
-    [DIALOG_TITLE_TEXTURES.levelDetail]: { path: 'detail/ui_title_level_detail' },
-    [DIALOG_TITLE_TEXTURES.levelSelect]: { path: 'detail/ui_title_level_select' },
-    [DIALOG_TITLE_TEXTURES.settings]: { path: 'detail/ui_title_settings' },
-    [DIALOG_TITLE_TEXTURES.skins]: { path: 'detail/ui_title_skins' },
-    [DIALOG_TITLE_TEXTURES.skinConfirmBuy]: { path: 'detail/ui_title_skin_confirm_buy' },
-    [DIALOG_TITLE_TEXTURES.skinConfirmEquip]: { path: 'detail/ui_title_skin_confirm_equip' },
-    [DIALOG_TITLE_TEXTURES.staminaEmpty]: { path: 'detail/ui_title_stamina_empty' },
-    [DIALOG_TITLE_TEXTURES.signin]: { path: 'detail/ui_title_signin' },
-    [DIALOG_TITLE_TEXTURES.gallery]: { path: 'detail/ui_title_gallery' },
-    [DIALOG_TITLE_TEXTURES.memorialCard]: { path: 'detail/ui_title_memorial_card' },
-    [DIALOG_TITLE_TEXTURES.dailyChallenge]: { path: 'detail/ui_title_daily_challenge' },
-    [DIALOG_TITLE_TEXTURES.rank]: { path: 'detail/ui_title_rank' },
-    [DIALOG_TITLE_TEXTURES.pause]: { path: 'detail/ui_title_pause' },
-    [DIALOG_TITLE_TEXTURES.failTimeout]: { path: 'detail/ui_title_fail_timeout' },
-    [DIALOG_TITLE_TEXTURES.giveUpConfirm]: { path: 'detail/ui_title_give_up_confirm' },
-    [DIALOG_TITLE_TEXTURES.clear]: { path: 'detail/ui_title_clear' },
-    [DIALOG_TITLE_TEXTURES.clearZen]: { path: 'detail/ui_title_clear_zen' },
-    [DIALOG_TITLE_TEXTURES.clearDaily]: { path: 'detail/ui_title_clear_daily' },
-    [DIALOG_TITLE_TEXTURES.finishAll]: { path: 'detail/ui_title_finish_all' },
-    [DIALOG_TITLE_TEXTURES.finishChapter]: { path: 'detail/ui_title_finish_chapter' },
-    [DIALOG_TITLE_TEXTURES.sprintSettle]: { path: 'detail/ui_title_sprint_settle' },
-    [DIALOG_TITLE_TEXTURES.buyConfirm]: { path: 'detail/ui_title_buy_confirm' },
 };
 
 /**

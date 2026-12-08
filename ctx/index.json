@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "936e59244a3407de02f9431f360bdc85342542ab87da61f6d566cc1541cfb2a2",
+      "sha256": "148c57e37e67fee913b0854bbd903a728031c9e490cdadcdbe5c4347ad9befa0",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "6b0f28eb77073c54c365121918e51cd70ac27c540d5e837f6354d84b412181cc",
+      "sha256": "7e43e4494e352f5ab43ed771c0cc35e4d7f1a6ff02b58a16b01fc0fef7d22c32",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 513 行 / 161196 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 513 行 / 161402 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -15258,9 +15258,9 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 75126,
+      "tokens": 75246,
       "lines": 501,
-      "sha256": "9d15a38dc3b11eb72db0c7589e5c9e5bcee7609be80497d7e3af97873f41d7f9",
+      "sha256": "5d432a60c58c00688e95315dee46ba1fd4b0d596fe04675418990054e5ca17bb",
       "tier": "normal",
       "sections": [
         {
@@ -15268,7 +15268,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 502,
-          "tokens": 75107,
+          "tokens": 75227,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15439,7 +15439,7 @@
           "level": 2,
           "startLine": 138,
           "endLine": 498,
-          "tokens": 70054,
+          "tokens": 70174,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -101511,9 +101511,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 161196,
+      "tokens": 161402,
       "lines": 513,
-      "sha256": "3f529bfa7305876518acf8f4aacf60db1a389e7d8b286e1975b742487db931bf",
+      "sha256": "3ed4c0781e6515cac118e322972f873f71ec4a701a0e9441355aae310650fd95",
       "tier": "hot",
       "sections": [
         {
@@ -101521,7 +101521,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 514,
-          "tokens": 161187,
+          "tokens": 161393,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127615,17 +127615,17 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/checklist.md",
-      "tokens": 4190,
-      "lines": 98,
-      "sha256": "c57da7d29b464f67a9e4a05e3e72c1915854928b367dbab6e9121f043522e0a9",
+      "tokens": 4318,
+      "lines": 100,
+      "sha256": "27536100b285cc53e4a7db41bb1657db5533152e45c4b28d326e37b11cfc7d3d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框外壳统一 · 包 D（标题纹理字体资产与接线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 99,
-          "tokens": 4164,
+          "endLine": 101,
+          "tokens": 4292,
           "summary": "关联：production/specs/beads-dialog-title-texture/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127639,8 +127639,8 @@
         {
           "anchor": "§0 开工前置（⛔ 未满足不得开工）",
           "level": 2,
-          "startLine": 5,
-          "endLine": 15,
+          "startLine": 7,
+          "endLine": 17,
           "tokens": 783,
           "summary": "阶段 1 已完成（2026-12-08，执行端 Trae）：Task 1 三个 SubTask 全绿并回填 tasks.",
           "keywords": [
@@ -127655,8 +127655,8 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 16,
-          "endLine": 27,
+          "startLine": 18,
+          "endLine": 29,
           "tokens": 540,
           "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）—— 阶段 1 实改 = t",
           "keywords": [
@@ -127668,8 +127668,8 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 36,
+          "startLine": 30,
+          "endLine": 38,
           "tokens": 330,
           "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta —— 22 件 .meta 由 pnpm r",
           "keywords": [
@@ -127684,8 +127684,8 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 37,
-          "endLine": 50,
+          "startLine": 39,
+          "endLine": 52,
           "tokens": 679,
           "summary": "[x] 新增守卫用例 tests/dialog-title-texture.test.ts 7 例全绿（口径随拍板③：2",
           "keywords": [
@@ -127700,8 +127700,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 51,
-          "endLine": 92,
+          "startLine": 53,
+          "endLine": 94,
           "tokens": 1525,
           "summary": "[x] 22 条视觉变更已在 docs/architecture/ui-architecture-beads.md §1",
           "keywords": [
@@ -127716,8 +127716,8 @@
         {
           "anchor": "§阶段 1 锚点实测登记（SubTask 1.2，2026-12-08，供 §7-⑧ 裁定）",
           "level": 3,
-          "startLine": 64,
-          "endLine": 81,
+          "startLine": 66,
+          "endLine": 83,
           "tokens": 269,
           "summary": "测法：探针页 temp/title-anchor-probe.html（Chrome bold 64px sans-se",
           "keywords": [
@@ -127732,8 +127732,8 @@
         {
           "anchor": "§阶段 1 回报明细（SubTask 1.3，§7 八条逐条待用户拍板，执行端不代裁）",
           "level": 3,
-          "startLine": 82,
-          "endLine": 92,
+          "startLine": 84,
+          "endLine": 94,
           "tokens": 398,
           "summary": "1. 填充色统一（现状 6 族）：建议按底板分族 —— 木牌 16 件暖奶油 / 纸面板 3 件深墨 / 无底板 2 件",
           "keywords": [
@@ -127748,8 +127748,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 93,
-          "endLine": 99,
+          "startLine": 95,
+          "endLine": 101,
           "tokens": 199,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -128153,17 +128153,17 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/tasks.md",
-      "tokens": 8978,
-      "lines": 189,
-      "sha256": "3203340e3637564e8c9341b90fdc25c7c37a411caa7e8e18ddbbf833d245b714",
+      "tokens": 9154,
+      "lines": 191,
+      "sha256": "8165156c39c86ab9519721d07762e62e304e73063dc073211439c92ec79af9c3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框外壳统一 · 包 D（标题纹理字体资产与接线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 190,
-          "tokens": 8953,
+          "endLine": 192,
+          "tokens": 9129,
           "summary": "关联 Spec：production/specs/beads-dialog-title-texture/spec.md ",
           "keywords": [
             "Tasks",
@@ -128325,23 +128325,23 @@
           "anchor": "§阶段 2 回报（执行端 Trae 2026-12-08，锚 `0a2e99e8` → 施工提交 `28f47a5e` / `b8d6c44a`）",
           "level": 2,
           "startLine": 171,
-          "endLine": 181,
-          "tokens": 857,
-          "summary": "口径总注：§7-②③ 拍板 ⇒ 全链 22 键 / 22 图 / 22 登记（spec/tasks/checklist ",
+          "endLine": 183,
+          "tokens": 1032,
+          "summary": "⛔ 终局裁定（用户 2026-12-08，本回报之后）：调研「字形图集 / 子集字体 / 系统字体」三路线后，用户裁定不",
           "keywords": [
             "0a2e99e8",
             "28f47a5e",
             "b8d6c44a",
-            "§7",
             "Trae",
-            "a2e99e8"
+            "a2e99e8",
+            "f47a5e"
           ]
         },
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 182,
-          "endLine": 190,
+          "startLine": 184,
+          "endLine": 192,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

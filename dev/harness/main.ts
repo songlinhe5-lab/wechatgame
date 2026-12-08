@@ -33,7 +33,6 @@ import {
 } from '@wxgame/framework';
 import { BEAD_PITCH, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../../games/beads/src/config/tuning.js';
 import { setDevSafeInsets, setShowSafeGuides } from '../../games/beads/src/config/tuning/layout.js';
-import { DIALOG_TITLE_TEXTURES } from '../../games/beads/src/config/tuning/dialog.js';
 import { OPEN_ARCS } from '../../games/beads/src/config/arcs.js';
 import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
 import { extraStyleTintMaskIds, requiredTintMaskIds } from '../../games/beads/src/view/bead-tint-mask.js';
@@ -301,30 +300,6 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [TIMEOUT_TEXTURES.plaque]: '/detail-assets/ui_dialog_bg_short@2x.png',
   [TIMEOUT_TEXTURES.continueBtn]: '/detail-assets/ui_timeout_continue@2x.png',
   [TIMEOUT_TEXTURES.retryBtn]: '/detail-assets/ui_timeout_retry@2x.png',
-  // `[WXG-T-1210]` 包 D 弹窗标题纹理 22 件（正本 `final/assets/detail/dialog-title/`，均 @2x；
-  // 美术轨 `WXG-T-1213` 交付）。缺任一件 ⇒ 该 key 走缺图腿（系统字），不抛错。
-  [DIALOG_TITLE_TEXTURES.levelDetail]: '/detail-assets/dialog-title/ui_title_level_detail@2x.png',
-  [DIALOG_TITLE_TEXTURES.levelSelect]: '/detail-assets/dialog-title/ui_title_level_select@2x.png',
-  [DIALOG_TITLE_TEXTURES.settings]: '/detail-assets/dialog-title/ui_title_settings@2x.png',
-  [DIALOG_TITLE_TEXTURES.skins]: '/detail-assets/dialog-title/ui_title_skins@2x.png',
-  [DIALOG_TITLE_TEXTURES.skinConfirmBuy]: '/detail-assets/dialog-title/ui_title_skin_confirm_buy@2x.png',
-  [DIALOG_TITLE_TEXTURES.skinConfirmEquip]: '/detail-assets/dialog-title/ui_title_skin_confirm_equip@2x.png',
-  [DIALOG_TITLE_TEXTURES.staminaEmpty]: '/detail-assets/dialog-title/ui_title_stamina_empty@2x.png',
-  [DIALOG_TITLE_TEXTURES.signin]: '/detail-assets/dialog-title/ui_title_signin@2x.png',
-  [DIALOG_TITLE_TEXTURES.gallery]: '/detail-assets/dialog-title/ui_title_gallery@2x.png',
-  [DIALOG_TITLE_TEXTURES.memorialCard]: '/detail-assets/dialog-title/ui_title_memorial_card@2x.png',
-  [DIALOG_TITLE_TEXTURES.dailyChallenge]: '/detail-assets/dialog-title/ui_title_daily_challenge@2x.png',
-  [DIALOG_TITLE_TEXTURES.rank]: '/detail-assets/dialog-title/ui_title_rank@2x.png',
-  [DIALOG_TITLE_TEXTURES.pause]: '/detail-assets/dialog-title/ui_title_pause@2x.png',
-  [DIALOG_TITLE_TEXTURES.failTimeout]: '/detail-assets/dialog-title/ui_title_fail_timeout@2x.png',
-  [DIALOG_TITLE_TEXTURES.giveUpConfirm]: '/detail-assets/dialog-title/ui_title_give_up_confirm@2x.png',
-  [DIALOG_TITLE_TEXTURES.clear]: '/detail-assets/dialog-title/ui_title_clear@2x.png',
-  [DIALOG_TITLE_TEXTURES.clearZen]: '/detail-assets/dialog-title/ui_title_clear_zen@2x.png',
-  [DIALOG_TITLE_TEXTURES.clearDaily]: '/detail-assets/dialog-title/ui_title_clear_daily@2x.png',
-  [DIALOG_TITLE_TEXTURES.finishAll]: '/detail-assets/dialog-title/ui_title_finish_all@2x.png',
-  [DIALOG_TITLE_TEXTURES.finishChapter]: '/detail-assets/dialog-title/ui_title_finish_chapter@2x.png',
-  [DIALOG_TITLE_TEXTURES.sprintSettle]: '/detail-assets/dialog-title/ui_title_sprint_settle@2x.png',
-  [DIALOG_TITLE_TEXTURES.buyConfirm]: '/detail-assets/dialog-title/ui_title_buy_confirm@2x.png',
 };
 const tintCache = new TintSpriteCache(
   // 离屏 canvas 工厂（结构化注入 ⇒ framework/core 层 ⛔ 不碰 DOM，L2 合规）
