@@ -23,21 +23,21 @@
 
 ### 阶段 1 · 本包可独立完成（**完成后停下回报，⛔ 不得进入阶段 2**）
 
-- [ ] Task 1: 规格锁定 + 三方核对 + 锚点预检 + §7 八条待拍板项回报
-  - [ ] SubTask 1.1: 22 键 ↔ 21 图 ↔ 文案 三方核对（**只读，⛔ 不改任何契约**）
+- [x] Task 1: 规格锁定 + 三方核对 + 锚点预检 + §7 八条待拍板项回报
+  - [x] SubTask 1.1: 22 键 ↔ 21 图 ↔ 文案 三方核对（**只读，⛔ 不改任何契约**）
     - **目标文件**：无（只读核对；发现问题 ⇒ 停下回报）
     - **具体改法**：① `grep` 核 `games/beads/src/config/tuning/dialog.ts` 的 `DialogTitleKey` **22 键**与 `spec.md §3.1` 的 22 行逐条一致、`DIALOG_TITLE_TEXTURES` 22 键**全为空串**、`DIALOG_TITLE_BOX` 22 键**全为 `{w:0,h:0}`**；② 逐条 `grep` 核 §3.1 的「文案真源」与现役代码一致：`COPY_TOKENS.btn_levels_label` / `COPY_TOKENS.btn_settings_label` / `skins-content.ts::SKINS_TITLE` / `skins-content.ts:284`（`isBuy` 两档）/ `skins-content.ts:377`（`'体力不足'` 字面量）/ `signin-content.ts::SIGNIN_TITLE` / `gallery-view.ts::GALLERY_TITLE` / `gallery-view.ts::GALLERY_CARD_TITLE` / `daily-challenge-view.ts::DAILY_PAGE_TITLE` / `systems/rank-panel.ts::RANK_PANEL_TITLE` / `view-model.ts:265` / `systems/fail-panel.ts::{FAIL_PANEL_TITLE,FAIL_CONFIRM_TITLE}` / `systems/clear-panel.ts::CLEAR_PANEL_TITLE` / `ZEN_CLEAR_PANEL_TITLE` / `DAILY_CLEAR_PANEL_TITLE` / `systems/finish-panel.ts::{FINISH_PANEL_TITLE,FINISH_PANEL_TITLE_CHAPTER}` / `systems/sprint-settle.ts::SPRINT_SETTLE_TITLE` / `COPY_TOKENS.powerup_buy_confirm_title`（含动态 `{n}`）。
     - ⛔ 任一文案 / 真源 / 行号与 §3.1 表不符 ⇒ **停下回报**（⛔ 不得凭记忆改 spec、⛔ 不得改 `copy-tokens.ts` 或任何文案真源、⛔ 不得改 `tuning/dialog.ts` 结构或扩键）。
     - **验证命令**：`git status --short`（应无任何改动）+ `pnpm run typecheck`
 
-  - [ ] SubTask 1.2: 锚点语义预检（**⛔ 必须在出图前完成；无需任何资产**）
+  - [x] SubTask 1.2: 锚点语义预检（**⛔ 必须在出图前完成；无需任何资产**）
     - **目标文件**：无（只读读码 + harness 截图测量）
     - **具体改法**：① 复核两处 renderer 的锚点语义（`spec.md §3.2` 已核：`packages/framework/src/adapters/canvas2d/canvas2d-renderer.ts:256-285` 的 `ctx.textAlign` / `ctx.textBaseline`；`packages/framework/src/adapters/cocos/cocos-renderer.ts:799-817::_anchorForText` 的 `align==='center' ⇒ x += 0` / `baseline==='middle' ⇒ y 不偏移`）⇒ 缺图腿锚点 = **advance-width 中点 + em-box 中线**；② 在 harness（`?hud=off`）逐弹窗截图（此时纹理腿全空 ⇒ **全部走缺图腿**，正是要测的基线），**逐 key 测量**标题**墨迹包围盒中心**相对调用方 `(cx, cy)` 的偏移量 `(Δx, Δy)`（系统字 `bold 64px` 的 em-box 中线 vs CJK 墨迹中心，预期 2–6 设计 px）；③ 把 22 个 key 的实测 `(Δx, Δy)` 列表写入回报（供 §7-⑧ 裁定）。
     - ⚠ 跳过本预检 ⇒ 美术按错误对齐口径出图 ⇒ 21 张可能全部重出。
     - ⛔ 不得据此改 `drawDialogTitle` / `builder.text` / `UI_FONT.detailTitle` / 任何 `layout`（均属包 A 契约）；⛔ 不得改 spec 迁就实测值（偏移阈值属 §7-⑧ 用户裁定）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts`（确认金样本未被改动）+ harness 截图
 
-  - [ ] SubTask 1.3: §7 八条待拍板项逐条回报（**完成后停下**）
+  - [x] SubTask 1.3: §7 八条待拍板项逐条回报（**完成后停下**）
     - **目标文件**：`production/specs/beads-dialog-title-texture/tasks.md`（回填回报摘要）
     - **具体改法**：把 `spec.md §7` 的 **8 条**逐条列出（含建议选项 + 影响面 + 阻断后果），并附 SubTask 1.2 的实测 `(Δx, Δy)` 数据与 SubTask 1.1 的核对结论。8 条为：① 标题填充色统一（现状 6 族）；② `finishAll` / `finishChapter` 的 emoji 🎊；③ `buyConfirm` 动态 `{n}` 文案；④ 包体降级选项；⑤ 是否合并「纸面板换木牌底板」同批；⑥ 九宫格 / 恒 blit 底板材质统一；⑦ 包 C 版式风险联动（E2 / E3 / E4）；⑧ 锚点偏移可接受阈值。
     - ⛔ **不得代用户裁定任何一条**（尤其填充色 / emoji / `buyConfirm` 文案 / 包体降级 / 锚点阈值）；⛔ 不得「先按默认做、事后补拍板」。
@@ -145,6 +145,28 @@
 - Task 6 depends on Task 2, Task 3, Task 4（登记须基于实测差异与实测 `(Δx, Δy)`）
 - Task 7 depends on Task 2, Task 3, Task 4, Task 5, Task 6
 - ⚠ 与包 A / B / C **无文件重叠**，但 **金样本重抓必须与包 B / C 串行**（同一夹具）
+
+## 阶段 1 回报（执行端 Trae 2026-12-08，Base `2aa1adcf`）
+
+### 1.1 三方核对 —— **PASS（4 处行号锚点漂移，只报不改）**
+
+- 22 键 / `TEXTURES` 全空串 / `BOX` 全 `{0,0}` 与包 A 一致 ✓；§3.1 表 22 条文案与真源全部一致 ✓（含 `powerup_buy_confirm_title='花 {n} 豆再用？'` 包 C E4 改短态、`'暂停'` 双 fill `board?clearTitleInk:text`）。
+- ⚠ 行号漂移（请规划端随迁）：`meta-level-detail-page.ts:91→:90`；`skins-content.ts:284→:270`、`:377→:364`；`view-model.ts:265→:258`。
+
+### 1.2 锚点预检 —— 实测数据与结论
+
+- 两 renderer 复核一致：缺图腿锚点 = **advance 中点 + em-box 中线**（`canvas2d-renderer.ts:252-286` / `cocos-renderer.ts:799-817`），⛔ 非墨迹 bbox 中心。
+- 测法：偏移仅取决于（文案, 字体）⇒ 探针页 `temp/title-anchor-probe.html`（Chrome `bold 64px sans-serif`，像素扫墨迹 bbox 中心 − 锚点，设计 px）。harness 基线截图 PASS；金样 13/13 零漂移。
+- **22 键 (Δx, Δy) 全表见 `checklist.md` §4 末「阶段 1 锚点实测登记」**（供 §7-⑧ 裁定）。
+- **关键发现**：纯 CJK Δx∈[−1.5,0]、Δy∈[+3,+5]；**全角 `？` 收尾 Δx≈−16**（`giveUpConfirm` −16.5 / `buyConfirm@n=20` −15.5）；🎊 两键 Δy=+5 ⇒ 该两键画布内墨迹必然偏心，⛔ 美术不得按墨迹 bbox 居中出图。
+
+### 1.3 §7 八条回报
+
+逐条回报正文与实测数据附表见 `checklist.md` §4 末「阶段 1 回报明细」——① 填充色分族定版（改色 = 21 张重出）② 🎊 三选项 ③ `buyConfirm` 静态化与否 ④ 包体降级待命 ⑤ 底板换材质另开单 ⑥ 与 ① 同场裁定 ⑦ 版式风险已解除 ⑧ 锚点阈值裁定（建议 Δ≤4 且不压内容）。**执行端不代裁。**
+
+### 停止声明
+
+阶段 1 完成并验证（改动仅本件与 `checklist.md`，零代码 / 零资产 / 零门禁脚本）；⛔ Task 2–7 未开工（§7 未拍板 + 美术轨未交付，双硬门未开）。
 
 ## Review Fix Queue
 
