@@ -741,7 +741,20 @@ export class SynthAudioBackend implements AudioBackend {
 
   /** 无缝循环：把 `loopMs` 乐句**离线渲染成一块 buffer**，用 `source.loop` 循环。 */
   private _startLoop(clipId: string, voice: AudioVoice, base: number, ctx: SynthContext): void {
-    // 长音频分流：有 assetFile 且原生播放器可用 ⇒ JS 侧不驻 PCM（见 AudioVoice.assetFile）
+    // [BGM 互斥] 新 loop 起播 ⇒ 清场：停掉其它在播 loop 并清其期望态，恒只保本 clip。
+    // 动机（首次进游戏双 BGM）：切曲序「stop(旧) + play(新)」里 stop 两层都可能失效——
+    // ① `AudioScheduler` 的 play 帧末才 flush、stop 即时直达 ⇒ 同帧两次切曲时旧请求仍在
+    //    队列里，flush 双双起播（开机装配帧 + 落菜单切曲正是同帧）；② weapp
+    //    InnerAudioContext 尚在缓冲时 stop() 拦不住随后的起播（首次手势解锁当帧切曲踩中）。
+    // 在所有 loop 起播的唯一收口处互斥 ⇒ 任意调用序（play / 解锁补起 / 解码补起 / 回前台 /
+    // 报错回退合成）都收敛单曲；旧曲期望态一并清掉 ⇒ 之后不会从 `_wantedLoops` 复活。
+    // ponytail: 单 BGM 假设——将来若要分层音乐（多 loop 叠加），需给 play 加显式同组参数再放开。
+    for (const id of Array.from(this._inner.keys())) {
+      if (id !== clipId) this.stop(id);
+    }
+    for (const id of Array.from(this._loops.keys())) {
+      if (id !== clipId) this.stop(id);
+    }
     if (voice.assetFile && !this._fileFailed.has(clipId) && this._startFileLoop(clipId, voice, base)) return;
     if (this._loops.has(clipId)) return; // ② 幂等：不重启位置
     const src = ctx.createBufferSource?.();

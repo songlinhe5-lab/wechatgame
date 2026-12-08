@@ -531,6 +531,46 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     expect(inner.plays).toBe(1);
   });
 
+  // [BGM 互斥] 首次进游戏双 BGM 修复判据：切曲序「stop(旧)+play(新)」的 stop 两层都可能
+  // 失效——① AudioScheduler 的 play 帧末才 flush，stop 却即时直达 ⇒ 同帧两次切曲时旧请求
+  // 仍在队列里，flush 双双起播；② weapp InnerAudioContext 还在缓冲时 stop() 拦不住随后的
+  // 起播（首次手势解锁当帧切曲正好踩中）。收口：**新 loop 起播 = 唯一在播 loop**。
+  it('loop 互斥：新 loop 起播 ⇒ 旧 loop（文件路线）必停，恒只有一首 BGM', () => {
+    const { ctx } = fakeAudio();
+    const inners = new Map<string, FakeInner>();
+    const voices: AudioVoices = {
+      bgm_a: { ...FILE_VOICES.bgm_file!, assetFile: 'audio/bgm_a.mp3' },
+      bgm_b: { ...FILE_VOICES.bgm_file!, assetFile: 'audio/bgm_b.mp3' },
+    };
+    const b = new SynthAudioBackend(() => ctx, voices, {}, (src) => {
+      const f = new FakeInner();
+      inners.set(src, f);
+      return f;
+    });
+    b.unlock();
+    b.play('bgm_a', { volume: 1, loop: true });
+    // 模拟 stop 失效（weapp 缓冲期 stop 不拦起播）：旧曲不显式停，直接 play 新曲
+    b.play('bgm_b', { volume: 1, loop: true });
+    expect(b.activeLoops()).toEqual(['bgm_b']);
+    expect(inners.get('audio/bgm_a.mp3')!.stops).toBeGreaterThan(0);
+    expect(inners.get('audio/bgm_b.mp3')!.plays).toBe(1);
+  });
+
+  it('loop 互斥：合成路线同样只保最后一首（期望态不残留旧曲 ⇒ 解码/回前台不复活）', () => {
+    const { ctx } = fakeAudio();
+    const voices: AudioVoices = {
+      bgm_c: { durationMs: 40_000, loopMs: 40_000, bus: 'music', gain: 0.3, notes: [{ freq: 220, durMs: 1000 }] },
+      bgm_d: { durationMs: 40_000, loopMs: 40_000, bus: 'music', gain: 0.3, notes: [{ freq: 262, durMs: 1000 }] },
+    };
+    const b = new SynthAudioBackend(() => ctx, voices); // 无工厂 ⇒ 全走合成
+    b.unlock();
+    b.play('bgm_c', { volume: 1, loop: true });
+    b.play('bgm_d', { volume: 1, loop: true }); // 竞态形状：旧曲未经 stop 直接换新
+    expect(b.activeLoops()).toEqual(['bgm_d']);
+    b.resume(); // 回前台补起：期望态里不得复活旧曲
+    expect(b.activeLoops()).toEqual(['bgm_d']);
+  });
+
   it('无原生工厂 ⇒ 回退合成 loop（缓冲照旧渲染，BGM 仍响）', () => {
     const { ctx, rec } = fakeAudio();
     const b = new SynthAudioBackend(() => ctx, FILE_VOICES);
