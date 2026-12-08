@@ -8,7 +8,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
-import { DESIGN_H, DESIGN_W, TIMEOUT_GEO } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW, TIMEOUT_GEO } from '../src/config/tuning.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
 import {
     FAIL_CONFIRM_MSG,
     FAIL_CONFIRM_NO,
@@ -21,7 +22,8 @@ import {
     hitFailConfirm,
     hitFailPanel,
 } from '../src/systems/fail-panel.js';
-import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
 import { drawTimeoutView } from '../src/view/timeout-view.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
@@ -148,6 +150,32 @@ describe('[WXG-T-1051] 放弃确认层可读性与排布（用户 2026-11-24 实
         expect(cl.msgY - 28 / 2, '说明字底须高于按钮上沿').toBeGreaterThan(btnTop);
         // 大字号档说明 35px、标题 64px：两者之间不得叠字。
         expect(cl.titleY - 64 / 2, '标题字底须高于说明字顶').toBeGreaterThan(cl.msgY + 35 / 2);
+    });
+});
+
+describe('[WXG-T-1209] 包 C · 放弃确认子框走 DialogShell 入口（E7 投影 / E12 木面族）', () => {
+    it('标题 = 外壳缺图腿：detailTitle + 投影（plateTitleInk α0.8 · 9/−7/blur3）——E7 新增投影静态门', () => {
+        const harness = failHarness();
+        const ts = texts(frame({ ...harness.game.snapshot, failConfirming: true }));
+        const title = ts.find((t) => t.text === FAIL_CONFIRM_TITLE)!;
+        expect(title.font, '标题字号须统一 detailTitle（64px）').toBe(UI_FONT.detailTitle);
+        expect(title.shadow, 'E7：外壳恒发投影，删 shadow 直绘即红').toBeDefined();
+        expect(title.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
+        expect(title.shadow!.offsetX).toBe(LEVEL_DETAIL_TITLE_SHADOW.dx);
+        expect(title.shadow!.offsetY).toBe(-LEVEL_DETAIL_TITLE_SHADOW.dyDown);
+        expect(title.shadow!.blur).toBe(LEVEL_DETAIL_TITLE_SHADOW.blur);
+    });
+
+    it('双钮 = 木面族（confirm/cancel 面单源色），⛔ 旧 success/hintBlue 自绘 rect 退场——E12', () => {
+        const harness = failHarness();
+        const cmds = frame({ ...harness.game.snapshot, failConfirming: true });
+        const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
+        const cl = failConfirmLayout();
+        const yes = cl.buttons.find((b) => b.id === 'confirm-yes')!;
+        const no = cl.buttons.find((b) => b.id === 'confirm-no')!;
+        expect(rects.some((r) => r.x === yes.rect.xMin && r.fill === WOOD_CONTROL_INK.confirmBg), '确定钮 = 木面 confirm 族').toBe(true);
+        expect(rects.some((r) => r.x === no.rect.xMin && r.fill === WOOD_CONTROL_INK.cancelBg), '取消钮 = 木面 cancel 族').toBe(true);
+        expect(rects.some((r) => r.fill === DEFAULT_PALETTE.success || r.fill === DEFAULT_PALETTE.hintBlue), 'E12：旧绿/蓝自绘面不得残留').toBe(false);
     });
 });
 

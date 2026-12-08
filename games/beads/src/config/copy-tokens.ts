@@ -58,8 +58,11 @@ export const COPY_TOKENS = Object.freeze({
      * `tokens.md §7` **新增·[待 art 确认]**（2026-10-22 · WXG-T-351 落码批草案）：
      * 道具购买确认弹窗标题。`{n}` = 单价（`POWERUP_BUY_PRICE_*`），**渲染期替换**，余字不改。
      * 措辞依据：货币对外名 =「豆子」（用户 2026-10-22 拍板）⇒ 不写「金币 / 币」。
+     * `[WXG-T-1209]` 包 C 版式风险闸（E4）：标题切 `detailTitle` 64px 后原文案 ≈585–660px 溢出
+     * 560 面板（harness 截图实证）⇒ 用户 2026-12-08 拍板改短为「花 {n} 豆再用？」（worst case
+     * 3 位价 ≈457px < 560，留 ~100px 余量；「豆」单字为拍板件原文）。
      */
-    powerup_buy_confirm_title: '用 {n} 豆子再用一次？',
+    powerup_buy_confirm_title: '花 {n} 豆再用？',
     /** `tokens.md §7` **新增·[待 art 确认]**（同上）：确认类弹窗主钮。 */
     btn_confirm_label: '确定',
     /** `tokens.md §7` **新增·[待 art 确认]**（同上）：确认类弹窗次钮（点板外同义）。 */

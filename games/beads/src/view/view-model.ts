@@ -22,7 +22,6 @@ import {
   FINISH_STAR_SIZE,
   MENU_TEXTURES,
   PAUSE_BTN,
-  LEVEL_DETAIL_TITLE_SHADOW,
   tierSecondsFor,
   THUMB_MATRIX_N,
   THUMB_TOP_INSET,
@@ -67,7 +66,9 @@ import {
   confettiQuad,
 } from './scene-vfx.js';
 import type { ConfettiBeadState } from './scene-vfx.js';
-import { drawModalFrame, drawModalScrim, frameFont, frameLen, frameX, frameY, modalFrameLayout } from './modal-frame.js';
+import { drawModalScrim, frameFont, frameLen, frameX, frameY, modalFrameLayout } from './modal-frame.js';
+// `[WXG-T-1209]` 包 C：弹窗外壳四件唯一入口（WXG-T-1207 契约，⛔ 不得绕过直绘）。
+import { drawDialogPlate, drawDialogTitle, drawDialogActionButton } from './dialog-shell.js';
 import { drawButton, drawDashedRect } from './ui-widgets.js';
 import { menuBitmapReady } from './meta-widgets.js';
 import { UI_FONT, UI_SCRIM, bodyFont, drawPaperPanel, formatDurationCn, pressOffset } from './ui-theme.js';
@@ -245,39 +246,16 @@ function drawPausePanel(
   const t = Math.max(0, Math.min(1, snap.panelProgress));
   const layout = pausePanelLayout(snap.mode);
   const geo = modalFrameLayout(layout.panel, t);
-  const plate = layout.panel;
 
+  // `[WXG-T-1209]` 包 C：底板切 `drawDialogPlate`（零漂移：`modalFrameLayout` 恒满足
+  // `geo.x/y/w/h ≡ frameX/frameY/frameLen(plate…)`，位图腿同参 blit、缺图腿同参纸面板）。
   const board = menuBitmapReady(MENU_TEXTURES.pauseBoard);
-  if (board) {
-    builder.blit(
-      MENU_TEXTURES.pauseBoard,
-      frameX(geo, plate.xMin),
-      frameY(geo, plate.yMin),
-      frameLen(geo, plate.xMax - plate.xMin),
-      frameLen(geo, plate.yMax - plate.yMin),
-    );
-  } else {
-    drawPaperPanel(builder, geo.x, geo.y, geo.w, geo.h, palette, UI_CONTAINER.radiusPanel, UI_CONTAINER.shadowAlphaPanel);
-  }
+  drawDialogPlate(builder, palette, geo.x, geo.y, geo.w, geo.h, MENU_TEXTURES.pauseBoard);
 
   // 标题「暂停」：稿 64 ExtraBold #F9D8A7 + DROP_SHADOW(9,7 blur3 α0.8)（内阴影两枚
-  // 不实现，判例同 timeout 板标题 §4.1 缺口）。纸面板回退 ⇒ 换深墨、去影。
-  builder.text(geo.cx, frameY(geo, layout.titleY), '暂停', {
-    fill: board ? palette.clearTitleInk : palette.text,
-    font: frameFont(geo, UI_FONT.detailTitle),
-    align: 'center',
-    baseline: 'middle',
-    ...(board
-      ? {
-          shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-          },
-        }
-      : {}),
-  });
+  // 不实现，判例同 timeout 板标题 §4.1 缺口）。⚠ E14：外壳缺图腿恒发投影 ⇒ 位图未注册
+  // 宿主下新增投影（位图就绪时零漂移，真机项记 [R]）；`fill` 保留 `board` 分支原值。
+  drawDialogTitle(builder, palette, geo.cx, frameY(geo, layout.titleY), 'pause', '暂停', board ? palette.clearTitleInk : palette.text, geo);
 
   for (const button of layout.buttons) {
     const bw = frameLen(geo, button.rect.xMax - button.rect.xMin);
@@ -350,41 +328,34 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
   const price = snap.buyConfirmPrice;
   if (price <= 0) return;
   const layout = buyConfirmLayout();
-  const geo = drawModalFrame(builder, {
-    panel: layout.panel,
-    progress: 1,
-    scrimRgb: UI_SCRIM.canvas,
-    scrimAlpha: UI_SCRIM.alpha,
-    palette,
-    radius: UI_CONTAINER.radiusPanel,
-    shadowAlpha: UI_CONTAINER.shadowAlphaPanel,
-  });
+  // `[WXG-T-1209]` 包 C：`drawModalFrame` 拆为显式两腿——蒙版**保留**（购买确认非路由 modal，
+  // 内联蒙版判例偏离只登记不改，spec §5）+ 底板切 `drawDialogPlate` 纸面板腿（同参零漂移）。
+  drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha);
+  drawDialogPlate(builder, palette, layout.panel.xMin, layout.panel.yMin, layout.panel.xMax - layout.panel.xMin, layout.panel.yMax - layout.panel.yMin);
+  // 静态卡（progress: 1）⇒ `modalFrameLayout` 恒 `scale === 1`，geo 仅供标题 `frame*` 恒等换算。
+  const geo = modalFrameLayout(layout.panel, 1);
 
-  builder.text(geo.cx, layout.titleY, COPY_TOKENS.powerup_buy_confirm_title.replace('{n}', `${price}`), {
-    fill: palette.text,
-    font: UI_FONT.label,
-    align: 'center',
-    baseline: 'middle',
-  });
+  // ⚠ E4：字体 `label`(28px) ⇒ `detailTitle`(64px) + 新增投影（版式风险闸须 harness 对拍）。
+  drawDialogTitle(builder, palette, geo.cx, layout.titleY, 'buyConfirm', COPY_TOKENS.powerup_buy_confirm_title.replace('{n}', `${price}`), palette.text, geo);
 
+  // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E5：wood/paper ⇒
+  // 木面族；`drawButton` 原无按下位移 ⇒ 木面族内部 `pressOffset` 为新增按下态，一并登记）。
   for (const button of layout.buttons) {
     const bw = button.rect.xMax - button.rect.xMin;
     const bh = button.rect.yMax - button.rect.yMin;
-    const bx = button.rect.xMin;
-    const by = button.rect.yMin;
     const primary = button.id === 'buy-confirm';
-    drawButton(
+    drawDialogActionButton(
       builder,
-      palette,
-      bx,
-      by,
+      button.rect.xMin,
+      button.rect.yMin,
       bw,
       bh,
-      primary ? 'wood' : 'paper',
-      primary ? UI_CONTAINER.radiusWood : UI_CONTAINER.radiusCard,
       primary ? COPY_TOKENS.btn_confirm_label : COPY_TOKENS.btn_cancel_label,
       UI_FONT.panelButton,
+      primary ? 'confirm' : 'cancel',
+      false,
       snap.pressedButton === button.id,
+      snap.reduceMotion,
     );
   }
 }
@@ -412,21 +383,14 @@ function drawSprintSettle(
   const layout = sprintSettleLayout();
   const plate = layout.panel;
 
-  // UI-22：遮罩收口（冲刺结算底板是手绘单层，无投影/无描边，按登记不并入纸面板）。
+  // UI-22：遮罩收口。`[WXG-T-1209]` 包 C：底板切 `drawDialogPlate` 纸面板腿（⚠ E6：
+  // 手绘 rect（panel + slotBorder 1px、无投影）⇒ 纸面板（panelBorder 描边 + 柔投影）；
+  // 既有注释「无投影/无描边」与代码不符，以代码为准，已登记 §12）。
   drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha);
-  builder.rect(plate.xMin, plate.yMin, plate.xMax - plate.xMin, plate.yMax - plate.yMin, {
-    fill: palette.panel,
-    stroke: palette.slotBorder,
-    lineWidth: 1,
-    radius: 24,
-  });
+  drawDialogPlate(builder, palette, plate.xMin, plate.yMin, plate.xMax - plate.xMin, plate.yMax - plate.yMin);
 
-  builder.text(DESIGN_W / 2, layout.titleY, SPRINT_SETTLE_TITLE, {
-    fill: palette.text,
-    font: UI_FONT.panelTitle,
-    align: 'center',
-    baseline: 'middle',
-  });
+  // `[WXG-T-1209]` 包 C：标题切 `drawDialogTitle`（静态无 geo）。⚠ E2：40px ⇒ 64px + 新增投影。
+  drawDialogTitle(builder, palette, DESIGN_W / 2, layout.titleY, 'sprintSettle', SPRINT_SETTLE_TITLE, palette.text);
   if (snap.isNewBest) {
     const badge = layout.badge;
     builder.rect(badge.xMin, badge.yMin, badge.xMax - badge.xMin, badge.yMax - badge.yMin, {
@@ -467,30 +431,24 @@ function drawSprintSettle(
     });
   }
 
+  // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E13：色族/圆角/
+  // 按下态均变）。外层 `pressDy` 删除——`drawWoodActionButton` 内部自带 `pressOffset`，⛔ 双重叠加。
   for (const button of layout.buttons) {
     const bw = button.rect.xMax - button.rect.xMin;
     const bh = button.rect.yMax - button.rect.yMin;
     const primary = button.id === 'again';
-    const pressed = snap.pressedButton === button.id;
-    const by = button.rect.yMin + pressDy(snap, button.id);
-    builder.rect(button.rect.xMin, by, bw, bh, {
-      fill: primary
-        ? (pressed ? palette.woodFacePressed : palette.accentPrimary) // F6：主钮 → accent_primary（≡ woodFace）。
-        : pressed ? palette.cardPressed : palette.panel,
-      stroke: primary ? palette.accentPrimary : palette.slotBorder,
-      lineWidth: 1,
-      radius: 20,
-    });
-    builder.text(
-      button.rect.xMin + bw / 2,
-      by + bh / 2,
+    drawDialogActionButton(
+      builder,
+      button.rect.xMin,
+      button.rect.yMin,
+      bw,
+      bh,
       sprintSettleLabel(button.id),
-      {
-        fill: primary ? palette.panel : palette.textDim, // F6：主钮白字（深藏青底）。
-        font: UI_FONT.panelButton,
-        align: 'center',
-        baseline: 'middle',
-      },
+      UI_FONT.panelButton,
+      primary ? 'confirm' : 'cancel',
+      false,
+      snap.pressedButton === button.id,
+      snap.reduceMotion,
     );
   }
 }
@@ -571,18 +529,9 @@ function drawClearPanel(
   // 标题：新版木牌已带凹槽；64 粗体 + 深棕投影（Figma drop 9/7 blur 3；内阴影不另绘）。
   // [WXG-T-1189] 禅意完工态标题（Q3=A）；普通/冲刺逐字不变。
   // [WXG-T-1190] 每日通关态标题「每日通关」；普通/冲刺逐字不变。
-  builder.text(DESIGN_W / 2, layout.titleY, snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE, {
-    fill: palette.clearTitleInk,
-    font: UI_FONT.detailTitle,
-    align: 'center',
-    baseline: 'middle',
-    shadow: {
-      color: withAlpha(palette.shadowInk, 0.75),
-      offsetX: 9,
-      offsetY: -7,
-      blur: 3,
-    },
-  });
+  // `[WXG-T-1209]` 包 C：标题切 `drawDialogTitle`（静态卡无 geo；`titleKey` 与文案同源三元式）。
+  // ⚠ E1：投影色 `shadowInk` α0.75 ⇒ `plateTitleInk` α0.8（几何 9/−7/blur3 不变，已登记 §12）。
+  drawDialogTitle(builder, palette, DESIGN_W / 2, layout.titleY, snap.mode === 'zen' ? 'clearZen' : snap.mode === 'daily' ? 'clearDaily' : 'clear', snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE, palette.clearTitleInk);
 
   // 星级：新版金星位图 96×99（逐颗入场 + 弹跳缩放）；缺图 ⇒ 程序化五角星（旧腿）。
   const hasStar = menuBitmapReady(MENU_TEXTURES.clearStar);
@@ -907,12 +856,9 @@ function drawFinishPanel(
   }
 
   // 标题按范围分档（`[WXG-T-923]`）：全部开放内容通关 =「全部通关」；其余章末 =「本章通关」。
-  builder.text(DESIGN_W / 2, layout.titleY, snap.finishAllClear ? FINISH_PANEL_TITLE : FINISH_PANEL_TITLE_CHAPTER, {
-    fill: palette.text,
-    font: UI_FONT.panelTitle,
-    align: 'center',
-    baseline: 'middle',
-  });
+  // `[WXG-T-1209]` 包 C：切 `drawDialogTitle`（静态无 geo；`titleKey` 与文案同源二元式）。
+  // ⚠ E3：40px ⇒ 64px + 新增投影（两档文案均须对拍）。
+  drawDialogTitle(builder, palette, DESIGN_W / 2, layout.titleY, snap.finishAllClear ? 'finishAll' : 'finishChapter', snap.finishAllClear ? FINISH_PANEL_TITLE : FINISH_PANEL_TITLE_CHAPTER, palette.text);
   const total = snap.finishStars.reduce((a, b) => a + b, 0);
   builder.text(
     DESIGN_W / 2,
@@ -970,30 +916,24 @@ function drawFinishPanel(
 
   // 主 / 副双钮：主钮 = 「重玩第 1 关」（`core-loop §4` 本状态的推进出口），
   // 副钮 = 「回主菜单」（go-menu 同语义，core-loop v2.3；U1 去冲刺仍隐藏）。
+  // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E13：色族/圆角/
+  // 按下态均变）。外层 `pressDy` 删除——`drawWoodActionButton` 内部自带 `pressOffset`，⛔ 双重叠加。
   for (const button of layout.buttons) {
     const bw = button.rect.xMax - button.rect.xMin;
     const bh = button.rect.yMax - button.rect.yMin;
     const primary = button.id === 'replay';
-    const pressed = snap.pressedButton === button.id;
-    const by = button.rect.yMin + pressDy(snap, button.id);
-    builder.rect(button.rect.xMin, by, bw, bh, {
-      fill: primary
-        ? (pressed ? palette.woodFacePressed : palette.accentPrimary) // F6：主钮 → accent_primary（≡ woodFace）。
-        : pressed ? palette.cardPressed : palette.panel,
-      stroke: primary ? palette.accentPrimary : palette.slotBorder,
-      lineWidth: 1,
-      radius: 20,
-    });
-    builder.text(
-      button.rect.xMin + bw / 2,
-      by + bh / 2,
+    drawDialogActionButton(
+      builder,
+      button.rect.xMin,
+      button.rect.yMin,
+      bw,
+      bh,
       finishPanelLabel(button.id),
-      {
-        fill: primary ? palette.panel : palette.textDim, // F6：主钮白字（深藏青底）。
-        font: UI_FONT.panelButton,
-        align: 'center',
-        baseline: 'middle',
-      },
+      UI_FONT.panelButton,
+      primary ? 'confirm' : 'cancel',
+      false,
+      snap.pressedButton === button.id,
+      snap.reduceMotion,
     );
   }
 }

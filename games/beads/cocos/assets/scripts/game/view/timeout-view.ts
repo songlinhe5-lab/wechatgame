@@ -14,14 +14,15 @@
  */
 import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import {
-    LEVEL_DETAIL_TITLE_SHADOW,
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
     UI_CONTAINER,
 } from '../config/tuning';
 import { STAR_GOLD, withAlpha, type BeadsPalette } from './palette';
 import { UI_FONT, bodyFont, drawPaperPanel } from './ui-theme';
-import { drawCloseInset, menuBitmapReady } from './meta-widgets';
+import { menuBitmapReady } from './meta-widgets';
+// `[WXG-T-1209]` 包 C：弹窗外壳入口唯一门面（WXG-T-1207 契约，⛔ 不得绕过直绘）。
+import { drawDialogPlate, drawDialogClose, drawDialogTitle, drawDialogActionButton } from './dialog-shell';
 import type { TimeoutButtonViewModel, TimeoutViewModel } from './timeout-view-model';
 
 const GEO = TIMEOUT_GEO;
@@ -144,35 +145,36 @@ function drawConfirmDialog(
     const cw = cp.xMax - cp.xMin;
     const ch = cp.yMax - cp.yMin;
     const ccx = cp.xMin + cw / 2;
-    drawPaperPanel(builder, cp.xMin, cp.yMin, cw, ch, palette, GEO.radius.plate, UI_CONTAINER.shadowAlphaPanel);
-    builder.text(ccx, vm.confirmTitleY, vm.confirmTitle, {
-        fill: palette.plateTitleInk,
-        font: UI_FONT.detailTitle,
-        align: 'center', baseline: 'middle',
-    });
+    // `[WXG-T-1209]` 包 C：底板切 `drawDialogPlate` 纸面板腿（⚠ E11：圆角 `GEO.radius.plate 28`
+    // ⇒ `UI_CONTAINER.radiusPanel 24`，已登记 §12）；标题切 `drawDialogTitle`（⚠ E7：新增投影）。
+    drawDialogPlate(builder, palette, cp.xMin, cp.yMin, cw, ch);
+    drawDialogTitle(builder, palette, ccx, vm.confirmTitleY, 'giveUpConfirm', vm.confirmTitle, palette.plateTitleInk);
     builder.text(ccx, vm.confirmMsgY, vm.confirmMsg, {
         fill: palette.textDim,
         font: bodyFont(vm.largeText, 'sub'),
         align: 'center', baseline: 'middle',
     });
+    // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E12：原 success /
+    // hintBlue 色族 + `GEO.radius.button 24` 圆角随自绘 rect 退役；按下态由 VM 新增 `pressed` 供给）。
     for (let i = 0; i < vm.confirmButtons.length; i += 1) {
         const cb = vm.confirmButtons[i]!;
         const r = cb.rect;
-        const bx = r.xMin;
-        const by = r.yMin;
         const bw = r.xMax - r.xMin;
         const bh = r.yMax - r.yMin;
-        // 取消 = hintBlue（与 retry 同色系）；确定 = success（与 revive 同色系）。
         const primary = cb.id === 'confirm-yes';
-        builder.rect(bx, by, bw, bh, {
-            fill: primary ? palette.success : palette.hintBlue,
-            radius: GEO.radius.button,
-        });
-        builder.text(bx + bw / 2, by + bh / 2, cb.label, {
-            fill: palette.woodText,
-            font: UI_FONT.timeoutAction,
-            align: 'center', baseline: 'middle',
-        });
+        drawDialogActionButton(
+            builder,
+            r.xMin,
+            r.yMin,
+            bw,
+            bh,
+            cb.label,
+            UI_FONT.timeoutAction,
+            primary ? 'confirm' : 'cancel',
+            false,
+            cb.pressed,
+            vm.reduceMotion,
+        );
     }
 }
 
@@ -210,18 +212,9 @@ export function drawTimeoutView(
     // 板标题「时间到」：稿 64 ExtraBold 暖奶油 + DROP_SHADOW(+9,+7 blur3 α0.8)（与详情页同参 ⇒ 复用常量）。
     // 墨取 `woodText`：字形矩形实测 min 3.78:1 ✓（`plateSubInk` 同区 min 2.68 ✗，故⛔ 不沿用兄弟页墨）。
     // 两枚 INNER_SHADOW 仍不实现（文字命令只有单色填充，同详情页规格 §4.1 缺口）。
-    builder.text(cx, y + h - GEO.title.cyDown, vm.title, {
-        fill: palette.woodText,
-        font: UI_FONT.detailTitle,
-        align: 'center',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(palette.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha),
-            offsetX: LEVEL_DETAIL_TITLE_SHADOW.dx,
-            offsetY: -LEVEL_DETAIL_TITLE_SHADOW.dyDown,
-            blur: LEVEL_DETAIL_TITLE_SHADOW.blur,
-        },
-    });
+    // `[WXG-T-1209]` 包 C：标题切 `drawDialogTitle`（静态无 geo）。**E8 预期零漂移**：现状与
+    // 外壳缺图腿逐字一致（`detailTitle` / `plateTitleInk` α0.8 / 9·−7·blur3），已实测自证。
+    drawDialogTitle(builder, palette, cx, y + h - GEO.title.cyDown, 'failTimeout', vm.title, palette.woodText);
 
     // 说明行「本关已续时」（仅重试档，产品补文案）：亮木面上单墨够不到 3:1（`woodText` 实测 min 2.73）
     // ⇒ 与钮内字同术式描边垫底。字号随 `largeText`（属说明类，非按钮族）。
@@ -240,13 +233,13 @@ export function drawTimeoutView(
     // dismiss ✕（右上角；`[WXG-T-1097]` 用户令「叉按钮太大」⇒ 视觉缩 56²→44²（r 28→22），
     // 热区仍 56²（`dismissBtn.r` 不动，≥ 旧统一规格）；叉臂 14→11 随盒缩放。
     // 与选关 / 详情 / 设置页共用 `drawCloseInset` 画法。
+    // `[WXG-T-1209]` 包 C：叉切 `drawDialogClose`（`DIALOG_CLOSE` 单源）。**E9 预期零漂移**：
+    // `dismissRect` = 视觉框 44²（`visualR 22`）/ 臂 11 ≡ 入口参数；热区 `dismissHitRect` 56² 不动。
     const dr = vm.dismissRect;
-    drawCloseInset(
+    drawDialogClose(
         builder, palette,
         dr.xMin + (dr.xMax - dr.xMin) / 2,
         dr.yMin + (dr.yMax - dr.yMin) / 2,
-        dr.xMax - dr.xMin, dr.yMax - dr.yMin,
-        11, // ✕ 叉臂
         vm.dismissPressed,
     );
 

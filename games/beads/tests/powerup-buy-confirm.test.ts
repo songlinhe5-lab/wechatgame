@@ -19,6 +19,14 @@ import {
 } from '../src/config/tuning.js';
 import { MetaState } from '../src/game/meta-state.js';
 import { buyConfirmLayout } from '../src/systems/buy-confirm-panel.js';
+// `[WXG-T-1209]` 包 C：E4/E5 外壳入口断言通道（变异自证载体）。
+import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW } from '../src/config/tuning.js';
+import { COPY_TOKENS } from '../src/config/copy-tokens.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { buildBeadsFrame } from '../src/view/view-model.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
 
 interface Rig {
   readonly harness: Harness;
@@ -117,6 +125,35 @@ function centerOf(id: 'buy-confirm' | 'buy-cancel'): { x: number; y: number } {
   const b = buyConfirmLayout().buttons.find((x) => x.id === id)!;
   return { x: (b.rect.xMin + b.rect.xMax) / 2, y: (b.rect.yMin + b.rect.yMax) / 2 };
 }
+
+describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 / E5 双钮）', () => {
+  it('标题 = 外壳 detailTitle + 投影（改短文案在 560 板内）；双钮 = 木面族，⛔ 旧 drawButton 木面不残留', () => {
+    const r = rig('test.buy.shell');
+    r.game.usePowerup('windowRestore');
+    r.harness.advance(0.5);
+    r.game.usePowerup('windowRestore'); // 免费额度已尽 ⇒ 弹购买确认
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin();
+    buildBeadsFrame(b, r.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+    const cmds = b.end().commands;
+    const title = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+        c.kind === 'text' && c.text === COPY_TOKENS.powerup_buy_confirm_title.replace('{n}', String(powerupBuyPrice('windowRestore'))),
+    );
+    expect(title, 'E4 定稿文案「花 {n} 豆再用？」须入流').toBeDefined();
+    expect(title!.font, '标题字号统一 detailTitle（64px）').toBe(UI_FONT.detailTitle);
+    expect(title!.shadow, 'E4：外壳恒发投影，改回 label 直绘即红').toBeDefined();
+    expect(title!.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
+    const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
+    const lay = buyConfirmLayout();
+    const cb = lay.buttons.find((x) => x.id === 'buy-confirm')!;
+    const cn = lay.buttons.find((x) => x.id === 'buy-cancel')!;
+    expect(rects.some((rc) => rc.x === cb.rect.xMin && rc.fill === WOOD_CONTROL_INK.confirmBg), 'E5：确定 = 木面 confirm 族').toBe(true);
+    expect(rects.some((rc) => rc.x === cn.rect.xMin && rc.fill === WOOD_CONTROL_INK.cancelBg), 'E5：取消 = 木面 cancel 族').toBe(true);
+    // 旧 `drawButton('wood')` 面 = `palette.woodFace`（⛔ 限定钮位，整帧 HUD 另有同色）。
+    expect(rects.some((rc) => (rc.x === cb.rect.xMin || rc.x === cn.rect.xMin) && rc.fill === DEFAULT_PALETTE.woodFace), 'E5：旧 drawButton wood 面不得残留').toBe(false);
+  });
+});
 
 describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
   it('免费次数内不弹窗、零扣豆', () => {

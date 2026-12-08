@@ -68,8 +68,10 @@ export interface TimeoutViewModel {
     readonly confirmMsgY: number;
     readonly confirmYesLabel: string;
     readonly confirmNoLabel: string;
-    /** confirm 两按钮：左取消 / 右确定。 */
-    readonly confirmButtons: readonly { id: FailConfirmAction; rect: PanelRect; label: string; }[];
+    /** `[WXG-T-1209]` 减弱动效（木面族按下位移用；投影自快照，View 不读全局设置）。 */
+    readonly reduceMotion: boolean;
+    /** confirm 两按钮：左取消 / 右确定。`pressed` = `[WXG-T-1209]` 双钮按下态（同 `dismissPressed` 族）。 */
+    readonly confirmButtons: readonly { id: FailConfirmAction; rect: PanelRect; label: string; pressed: boolean; }[];
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -96,9 +98,10 @@ export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
         confirmMsgY: 0,
         confirmYesLabel: FAIL_CONFIRM_YES,
         confirmNoLabel: FAIL_CONFIRM_NO,
+        reduceMotion: false,
         confirmButtons: [
-            { id: 'confirm-no', rect: EMPTY_RECT, label: FAIL_CONFIRM_NO },
-            { id: 'confirm-yes', rect: EMPTY_RECT, label: FAIL_CONFIRM_YES },
+            { id: 'confirm-no', rect: EMPTY_RECT, label: FAIL_CONFIRM_NO, pressed: false },
+            { id: 'confirm-yes', rect: EMPTY_RECT, label: FAIL_CONFIRM_YES, pressed: false },
         ],
     };
 }
@@ -129,6 +132,7 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
     }
     // confirm 状态（从快照读 failConfirming）。
     vm.confirming = snap.failConfirming === true;
+    vm.reduceMotion = snap.reduceMotion;
     if (vm.confirming) {
         const cl = failConfirmLayout();
         vm.confirmPlate = cl.plate;
@@ -138,5 +142,8 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
         vm.confirmMsgY = cl.msgY;
         vm.confirmButtons[0]!.rect = cl.buttons[0]!.rect;
         vm.confirmButtons[1]!.rect = cl.buttons[1]!.rect;
+        // `[WXG-T-1209]` 双钮按下态（绘制与命中同源 `pressedButton`，同 `dismissPressed` 族）。
+        vm.confirmButtons[0]!.pressed = snap.pressedButton === 'confirm-no';
+        vm.confirmButtons[1]!.pressed = snap.pressedButton === 'confirm-yes';
     }
 }

@@ -16,7 +16,10 @@
 
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
-import { DESIGN_H, DESIGN_W, PANEL_BUTTON_H, PANEL_PADDING, TOUCH_MIN } from '../src/config/tuning.js';
+// `[WXG-T-1209]` 包 C：E2/E6/E13 外壳入口断言通道（变异自证载体）加 UI_CONTAINER / LEVEL_DETAIL_TITLE_SHADOW。
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW, PANEL_BUTTON_H, PANEL_PADDING, TOUCH_MIN, UI_CONTAINER } from '../src/config/tuning.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
 import {
   SPRINT_SETTLE_NEW_BEST,
   SPRINT_SETTLE_TITLE,
@@ -27,7 +30,7 @@ import {
   sprintSettleLayout,
   sprintSettleRows,
 } from '../src/systems/sprint-settle.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, type Harness } from './helpers.js';
 
@@ -290,5 +293,31 @@ describe('S7 冲刺结算面板（ux-spec §3.5 左列 / score-combo §8-11）',
     expect(tapSettle(back, 'back')).toBe(true);
     expect(back.game.phase).toBe('playing');
     expect(back.game.mode).toBe('normal'); // 「返回关卡」⇒ 回普通战役
+  });
+});
+
+describe('[WXG-T-1209] 包 C · 冲刺结算走 DialogShell 入口（E2 标题 / E6 底板 / E13 双钮）', () => {
+  it('底板 = 纸面板腿（柔投影 + panelBorder 描边，⛔ 旧手绘 rect 不残留）；标题 = detailTitle + 投影；双钮 = 木面族', () => {
+    const h = createBeadsHarness({ sprintTime: SPRINT_TIME, saveKey: 'wxgame.beads.test.ss-shell' });
+    h.game.startSprint();
+    endSprint(h);
+    const cmds = render(h);
+    const plate = sprintSettleLayout().panel;
+    const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
+    // E6：纸面板面（fill=panel + panelBorder 描边，同板几何）。
+    expect(rects.some((r) => r.x === plate.xMin && r.h === plate.yMax - plate.yMin && r.fill === DEFAULT_PALETTE.panel && r.stroke === DEFAULT_PALETTE.panelBorder), 'E6：纸面板面缺 panelBorder 描边即回退手绘 rect').toBe(true);
+    // E6：柔投影腿（shadowInk α 同 UI_CONTAINER，y 下移 shadowDy）。
+    expect(rects.some((r) => r.x === plate.xMin && r.y === plate.yMin - UI_CONTAINER.shadowDy && r.h === plate.yMax - plate.yMin && r.fill === withAlpha(DEFAULT_PALETTE.shadowInk, UI_CONTAINER.shadowAlphaPanel)), 'E6：纸面板柔投影缺失').toBe(true);
+    // ⛔ 旧手绘 rect（slotBorder 1px 描边、无投影）不得残留。
+    expect(rects.some((r) => r.fill === DEFAULT_PALETTE.panel && r.stroke === DEFAULT_PALETTE.slotBorder && r.lineWidth === 1 && r.y === plate.yMin), 'E6：旧手绘 rect 须退场').toBe(false);
+    // E2：标题切 detailTitle + 投影（40px 直绘即红）。
+    const title = cmds.find((c) => c.kind === 'text' && c.text === SPRINT_SETTLE_TITLE) as Extract<DrawCommand, { kind: 'text' }>;
+    expect(title, '冲刺结算标题须入流').toBeDefined();
+    expect(title.font).toBe(UI_FONT.detailTitle);
+    expect(title.shadow, 'E2：外壳恒发投影').toBeDefined();
+    expect(title.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
+    // E13：主钮 = 木面族 confirm 面（外层 pressDy 已删，按下位移由外壳内部供给）。
+    const again = sprintSettleLayout().buttons.find((b) => b.id === 'again')!;
+    expect(rects.some((r) => r.x === again.rect.xMin && r.y === again.rect.yMin && r.fill === WOOD_CONTROL_INK.confirmBg), 'E13：再来一次 = 木面 confirm 族').toBe(true);
   });
 });
