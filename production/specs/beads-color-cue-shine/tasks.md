@@ -2,6 +2,23 @@
 
 > 关联 Spec：`production/specs/beads-color-cue-shine/spec.md` ｜ Task ID：`WXG-T-1211` ｜ Base：`06c776f6`
 
+> **⛔ 施工中断点（执行端 2026-12-08 · 用户裁「停下回报规划端」）**：Task 1–6 已完成并推送
+> （`1f205209` 文档批 + `420ceae0` src+cocos 同批镜像）；Task 7 起停。**阻塞 = spec 内部数学不相容**：
+> §3.3 `CUE_INK_LIGHT_THRESHOLD = 0.45` 与 §6「全色板逐色 对比 ≥3:1 且 ΔL* ≥12」双门冲突——
+> `TRAY_DOT_INK`（Y≈0.93）对珠色 3:1 的解析界是 **Y ≤ 0.2767**，0.45 档使 Y∈(0.28, 0.45) 中调珠破门。
+> 实测（`design/art/specs/*.json` 去重 1710 枚，K-083 口径）：
+> | 阈值 | 对比 <3 失败 | ΔL* <12 失败 | 最差读数 |
+> |---|---:|---:|---|
+> | 0.45（现 spec） | **381** | **159** | Cr=2.04 `#C4AE64` / ΔL*=11.3 |
+> | 0.27 | 0 | 0 | Cr=3.06 / ΔL*=12.04 |
+> | 0.2767（解析界） | 0 | 0 | Cr=3.002（贴线）/ ΔL*=12.04 |
+> 请规划端三选一重锁：① 阈值改 0.27（1710 全过，中调珠并入暗墨档）；② 保 0.45 收窄 §6 门为分带判据；
+> ③ 引入第三枚宣告墨（现 §3.3 ⛔ 禁）。重锁后执行端从 Task 7 续做（Task 1–6 零返工，墨分流构造与阈值解耦）。
+> **另登规划单勘误（K-243 只报不碰）**：① Task 5 验证命令与 §4 白名单所列 `games/beads/tests/ui-render-model.test.ts`
+> **仓内不存在**（tests 目录实测零命中）⇒ 该「同色非主角色零增量」腿已并入本单新增
+> `color-cue-perceptibility.test.ts` ⑥ 渲染腿（Task 7 待做）；② §4 构造点清单写「四处」，实测
+> `beadDimInksFor` 亦产 `BeadInks` ⇒ 已按 typecheck 硬约束补为**五处**（同文件内，未越白名单）。
+
 ## 执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）
 
 ```text
@@ -15,37 +32,37 @@
 
 ## Tasks
 
-- [ ] Task 1: 规格回写（先文档后代码，K-053）
-  - [ ] SubTask 1.1: 改写 `ux-spec.md §5`「单色齐备提示」行的 `pulse` 段
+- [x] Task 1: 规格回写（先文档后代码，K-053）｜`1f205209` check:links + ctx:check 绿
+  - [x] SubTask 1.1: 改写 `ux-spec.md §5`「单色齐备提示」行的 `pulse` 段
     - **目标文件**：`games/beads/design/ux/ux-spec.md`（§5 表内该行）
     - **具体改法**：把「横穿 600ms（`COLOR_WAVE_TRAVEL_MS`）+ 单珠闪 200ms（`COLOR_WAVE_FLASH_MS`）」改为「**横穿 400ms + 单珠闪 400ms（通道仍 800 = `WAVE_MS`）**」；把「墨 = 本格目标色 `endpoints.lit`、罩层 α≤0.14、环 α≤0.9（线宽 2）」改为「**宣告墨 `cueInks`（浅珠 `endpoints.shadeMid` / 中暗珠 `TRAY_DOT_INK`，阈值 L=0.45）、罩层 α≤0.42、环 α≤0.9（线宽 3）**」；把「⛔ 不新建曲线：三档共用 `waveEnvelope` 同一条单峰」改注为「`pulse` 档另走 `scene-vfx::colorWavePulse` 快起慢落单峰（`jump`/G4 仍共用 `waveEnvelope` 本体不变）」；末列时长改「**400ms 横穿 + 400ms 单珠闪**」。**旧口径按 K-053 用 `~~划线~~` 留档，⛔ 删除**；⛔ 不改任何 `##` / `###` 标题行；头注版本号 +1
     - **验证命令**：`pnpm run check:links && pnpm run ctx:check`
-  - [ ] SubTask 1.2: `CHANGELOG-ux-spec.md` 追加一条变更记录
+  - [x] SubTask 1.2: `CHANGELOG-ux-spec.md` 追加一条变更记录
     - **目标文件**：`games/beads/design/ux/CHANGELOG-ux-spec.md`
     - **具体改法**：在变更记录正文按既有条目格式追加一条（新版本号 + 日期 2026-12-08 + `WXG-T-1211` + 一句话改判理由「用户令：单色齐备光影不明显且过快 ⇒ 通道内重分配时序、包络换快起慢落、墨按亮度分流」）；⛔ 不动「版本链」节的既有行
     - **验证命令**：`pnpm run ctx:check`
 
-- [ ] Task 2: 时序与亮度常量（`pulse` 腿）
-  - [ ] SubTask 2.1: 重分配 TRAVEL / FLASH 并抬升罩层 α、新增环线宽常量
+- [x] Task 2: 时序与亮度常量（`pulse` 腿）｜`420ceae0` iron-finale+scene-vfx 56 例绿
+  - [x] SubTask 2.1: 重分配 TRAVEL / FLASH 并抬升罩层 α、新增环线宽常量
     - **目标文件**：`games/beads/src/config/tuning/motion.ts`（L398–416 一带）
     - **具体改法**：`COLOR_WAVE_TRAVEL_MS = COLOR_WAVE_SWEEP_MS / 2`（600→400）；`COLOR_WAVE_FLASH_MS` 保持 `SWEEP − TRAVEL` 派生式（→400）；`colorWaveColDelayMs` 式不改；新增 `export const COLOR_WAVE_RING_LINEWIDTH = 3;`；`COLOR_WAVE_GLAZE_ALPHA` 0.14→**0.42**；`COLOR_WAVE_SWEEP_MS`(800) / `COLOR_WAVE_RING_ALPHA`(0.9) / `COLOR_WAVE_LOCK_RING_ALPHA`(0.5) / `COLOR_WAVE_MS` / `_COL_DELAY_MS` / `_LIFT_PX` **逐字不动**。头注按代码风格改写：注明「二十一批·用户裁『光影不明显且过快』：800ms 通道内把时序从横穿挪给单珠（600/200→400/400）+ 快起慢落 + 按亮度分流墨；⛔ 通道总长不动 ⇒ 禁软预选窗零变（K-052）」，并把旧「两者之比 3:1」「⛔ 不新建曲线」两句改判说明留档
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts tests/scene-vfx.test.ts`
 
-- [ ] Task 3: 宣告墨表（`palette.ts`，热路径零分配）
-  - [ ] SubTask 3.1: `BeadInks` 增 `cueInks` 并四处构造点同批烘焙
+- [x] Task 3: 宣告墨表（`palette.ts`，热路径零分配）｜`420ceae0` beads typecheck 绿（五构造点全产 cueInks）
+  - [x] SubTask 3.1: `BeadInks` 增 `cueInks` 并四处构造点同批烘焙
     - **目标文件**：`games/beads/src/view/palette.ts`
     - **具体改法**：新增 `CUE_INK_LIGHT_THRESHOLD = 0.45`、`FALLBACK_CUE_INK = TRAY_DOT_INK`、`function bakeCueInks(hexes, endpoints)`（逐色 `relativeLuminance(hexes[i]) >= 0.45 ? endpoints[i].shadeMid : TRAY_DOT_INK`，`Object.freeze` 返回）；`BeadInks` 接口增 `readonly cueInks: readonly string[]`；在 `beadInksFor` / `beadGrayInksFor` / `beadFadedInksFor` / `DEMO_BEAD_INKS` 四处构造点补齐；新增导出 `cueInkOf(inks, colorIdx)`（越界 → `FALLBACK_CUE_INK` 并复用既有 `warnIndexOutOfRange` 门）。⛔ 不新增任何裸 hex、不新增色相、不改 `mix`/`relativeLuminance` 本体
     - **具体改法（构造点清单）**：`beadInksFor` L115–122、`beadGrayInksFor` L131–138、`beadFadedInksFor` L146–、`DEMO_BEAD_INKS` L644–647 —— 四处全部产 `cueInks`，漏一处即类型不过（`tsc` 报错，不是静默）
     - **验证命令**：`pnpm --filter @wxgame/beads run typecheck`
 
-- [ ] Task 4: 包络纯函数
-  - [ ] SubTask 4.1: 新增 `colorWavePulse`
+- [x] Task 4: 包络纯函数｜`420ceae0` scene-vfx 26 例绿
+  - [x] SubTask 4.1: 新增 `colorWavePulse`
     - **目标文件**：`games/beads/src/view/scene-vfx.ts`（紧邻 `waveEnvelope` 之后，G4 段内另起小节注释）
     - **具体改法**：`export function colorWavePulse(p: number): number { return p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * Math.sqrt(p)); }`；注释写明「峰在 p=0.25、端点 0、窗口内极值点 = 1（零往复，§3.8 ≤3Hz 与『α 极值点 ≤1』判例）；⛔ 不改 `waveEnvelope` 本体（G4 / `jump` 共用）」
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/scene-vfx.test.ts`
 
-- [ ] Task 5: 绘制接线（`src` 腿）
-  - [ ] SubTask 5.1: `pulse` 档改直算 α + 三处墨换 `cueInks`
+- [x] Task 5: 绘制接线（`src` 腿）｜`420ceae0` scene-vfx+play-page 69 例绿（含 pulse/lock 墨换源）
+  - [x] SubTask 5.1: `pulse` 档改直算 α + 三处墨换 `cueInks`
     - **目标文件**：`games/beads/src/view/play-page.ts`
     - **具体改法**：
       1. import 增 `COLOR_WAVE_RING_LINEWIDTH`、`colorWavePulse`、`cueInkOf`；
@@ -55,8 +72,8 @@
       5. `cwHere` 参与集、`cwTotalMs` 三目、`cwWindow`、`reduceMotion` 门**逐字不动**。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/scene-vfx.test.ts tests/ui-render-model.test.ts tests/play-page.test.ts`
 
-- [ ] Task 6: Cocos 镜像同批（判例 K-110）
-  - [ ] SubTask 6.1: 四件镜像逐字节同步
+- [x] Task 6: Cocos 镜像同批（判例 K-110）｜`420ceae0` framework:sync:check + cocos:check + es5spread 绿
+  - [x] SubTask 6.1: 四件镜像逐字节同步
     - **目标文件**：`games/beads/cocos/assets/scripts/game/{config/tuning/motion.ts,view/palette.ts,view/scene-vfx.ts,view/play-page.ts}`
     - **具体改法**：与 `src` 对应文件逐字一致，**唯一差异 = `import` 路径不带 `.js` 后缀**（用 `diff <(sed 's/\.js'"'"'/'"'"'/g' src 文件) 镜像文件` 之类方式自查）；⛔ 不新建文件 ⇒ 无 `.meta` 需求（L1）
     - **验证命令**：`pnpm run cocos:check && pnpm run check:es5spread`

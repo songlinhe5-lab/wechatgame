@@ -125515,17 +125515,17 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/checklist.md",
-      "tokens": 1846,
-      "lines": 52,
-      "sha256": "b52d93e8e64b8fd55924ff33dbece8b6d2dbfe8fa642f5ead47cdc7f88785547",
+      "tokens": 2122,
+      "lines": 56,
+      "sha256": "8442e6498a1308685f81a7cf421aa44bb902a96df5bb923cc37965b54fe48177",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 拼豆单色齐备光带可感知性升级",
           "level": 1,
           "startLine": 1,
-          "endLine": 53,
-          "tokens": 1828,
+          "endLine": 57,
+          "tokens": 2104,
           "summary": "关联：production/specs/beads-color-cue-shine/spec.md ｜ tasks.md",
           "keywords": [
             "Checklist",
@@ -125539,10 +125539,10 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 5,
-          "endLine": 13,
-          "tokens": 374,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（8 改 + 1 新增测试 + 文档 2 + 台账 2",
+          "startLine": 9,
+          "endLine": 17,
+          "tokens": 433,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（8 改 + 1 新增测试 + 文档 2 + 台账 2",
           "keywords": [
             "§4",
             "spec",
@@ -125552,10 +125552,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 14,
-          "endLine": 21,
-          "tokens": 236,
-          "summary": "[ ] L1：未手工编辑 / 新建 .scene / .prefab / .meta（本单不新增需编辑器签发产物）",
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 256,
+          "summary": "[x] L1：未手工编辑 / 新建 .scene / .prefab / .meta（本单不新增需编辑器签发产物）",
           "keywords": [
             "scene",
             "prefab",
@@ -125568,9 +125568,9 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 22,
-          "endLine": 37,
-          "tokens": 553,
+          "startLine": 26,
+          "endLine": 41,
+          "tokens": 600,
           "summary": "[ ] tests/color-cue-perceptibility.test.ts 六组用例齐全且真实断言（不 exp",
           "keywords": [
             "tests",
@@ -125584,10 +125584,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 38,
-          "endLine": 45,
-          "tokens": 350,
-          "summary": "[ ] src ↔ mirror 逐字一致（K-110）：{motion,palette,scene-vfx,play-",
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 399,
+          "summary": "[x] src ↔ mirror 逐字一致（K-110）：{motion,palette,scene-vfx,play-",
           "keywords": [
             "src",
             "mirror",
@@ -125600,8 +125600,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 46,
-          "endLine": 53,
+          "startLine": 50,
+          "endLine": 57,
           "tokens": 225,
           "summary": "[ ] production/TASKS.md 主表 WXG-T-1211 行 + production/TASKS-D",
           "keywords": [
@@ -125923,17 +125923,17 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/tasks.md",
-      "tokens": 3727,
-      "lines": 117,
-      "sha256": "9382c6adf68f5fff5006b58bba79426a7a9db23d5e4440ff63550d4d49f6b407",
+      "tokens": 4297,
+      "lines": 134,
+      "sha256": "0b77f659e4cc8bc3b974ae32f93079855e55aaa1da9320875be3d4e665492978",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 拼豆单色齐备光带可感知性升级",
           "level": 1,
           "startLine": 1,
-          "endLine": 118,
-          "tokens": 3710,
+          "endLine": 135,
+          "tokens": 4281,
           "summary": "关联 Spec：production/specs/beads-color-cue-shine/spec.md ｜ Tas",
           "keywords": [
             "Tasks",
@@ -125947,8 +125947,8 @@
         {
           "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
           "level": 2,
-          "startLine": 5,
-          "endLine": 15,
+          "startLine": 22,
+          "endLine": 32,
           "tokens": 380,
           "summary": "",
           "keywords": [
@@ -125963,20 +125963,24 @@
         {
           "anchor": "§Tasks",
           "level": 2,
-          "startLine": 16,
-          "endLine": 98,
-          "tokens": 3086,
-          "summary": "[ ] Task 1: 规格回写（先文档后代码，K-053）",
+          "startLine": 33,
+          "endLine": 115,
+          "tokens": 3174,
+          "summary": "[x] Task 1: 规格回写（先文档后代码，K-053）｜1f205209 check:links + ctx:ch",
           "keywords": [
             "Tasks",
-            "Task"
+            "Task",
+            "f205209",
+            "check",
+            "links",
+            "ctx"
           ]
         },
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 99,
-          "endLine": 109,
+          "startLine": 116,
+          "endLine": 126,
           "tokens": 79,
           "summary": "Task 2 → Task 1（文档先行）",
           "keywords": [
@@ -125987,8 +125991,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 110,
-          "endLine": 118,
+          "startLine": 127,
+          "endLine": 135,
           "tokens": 101,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
