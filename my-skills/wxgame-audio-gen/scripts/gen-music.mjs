@@ -75,6 +75,16 @@ export const BGM_PRESETS = {
     prompt: 'Soft unhurried background music for easy levels of a relaxing bead-craft puzzle game, stays gently behind the gameplay so the player can focus. Sparse delicate notes from a music box and celesta floating over warm fingerpicked acoustic guitar and a light string pad. G major, 84 BPM, 3/4 gentle waltz feel. Narrow dynamics, minimal melody, calm consistent energy, loop-ready ending that matches the opening. No drum kit, no vocals, no sudden changes, no fade out.',
     seconds: 60,
   },
+  // [WXG-T-1212] 普通关 BGM 换代候选（用户 2026-12-08 令：参考手嶌葵《森林里的小餐馆》
+  // （森の小さなレストラン，森山直太朗曲/兼松衆编）伴奏曲风——**只借曲风/拍感/配器气质，
+  // ⛔ 不复刻原曲旋律**（版权红线）。调研锚点：6/8 摇曳拍、♩≈112.5、C 大调（Am 侧色彩）、
+  // 童话治愈 + 微奇趣。规格门不变：60s / 44.1kHz / mono / 64kbps / 首尾 12ms 淡化 / 循环点量化。
+  easy2: {
+    name: 'bgm_easy_v2',
+    label: '曲2v2 普通关（森林小餐馆·童话摇曳 6/8）',
+    prompt: 'Dreamy storybook background music for easy levels of a cozy bead-craft puzzle game, gently swaying like a Japanese fairy-tale song about a tiny restaurant deep in the forest, stays softly behind the gameplay so the player can focus. Layered arrangement: a simple singable music box and celesta melody with lots of space and long notes, warm fingerpicked acoustic guitar and soft piano chords underneath, gentle pizzicato strings and a light upright bass pulse, occasional airy flute color and subtle glockenspiel sparkle. C major with wistful minor-side shading, 6/8 lilting sway, 108 BPM quarter notes (36 bars). Whimsical, tender and slightly quirky like a storybook illustration, narrow dynamics, consistent energy from start to end, loop-ready ending that matches the opening. No drum kit, no vocals, no solo break, no sudden changes, no fade out.',
+    seconds: 60,
+  },
   hard: {
     name: 'bgm_hard',
     label: '曲3 难/超难关（凝神推进）',
@@ -246,7 +256,7 @@ if (PRESET) {
 }
 
 if (!KEY) fallback(`缺 ${keyName}`);
-if (!PROMPT) fallback('缺 --prompt（或用 --preset menu|easy|hard / --all-bgms；接口失败时本提示词可直接贴进网页版）');
+if (!PROMPT) fallback('缺 --prompt（或用 --preset menu|easy|easy2|hard / --all-bgms；接口失败时本提示词可直接贴进网页版）');
 if (!(DUR >= LIMITS.min && DUR <= LIMITS.max)) fallback(`时长超范围：${DUR}s（${PROVIDER} 允许 ${LIMITS.min}–${LIMITS.max}s）`);
 if (!['mp3', 'wav'].includes(FORMAT)) fallback('--format 只支持 mp3 | wav');
 if (PROVIDER === 'eleven' && FORMAT !== 'mp3') fallback('ElevenLabs Music 只输出 mp3 ⇒ --format mp3');

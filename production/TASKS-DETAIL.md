@@ -15912,3 +15912,29 @@ tick 18.1  引 3.5  空 16.4 ms
 - **结论**：**PASS**（零 P0 / 零 P1，3 条非阻断 P2 记注）；白名单严格命中（并发 `WXG-T-1207` 四笔已剥离，工作树既有 `D games/beads/cocos/assets/themes.meta` 与 `M games/beads/package.json` 零触碰）。
 - **独立复验**：定向 vitest 12 文件 **298/298** PASS（`color-cue-perceptibility` 6/6、`bead-render` 39/39 色表锁 `3ced7c3efd04`、`ui-golden` 13/13、`ux03` 22/22）；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`src` ↔ `cocos` 四件逐字节镜像对齐（`motion`/`palette`/`scene-vfx` 0 差、`play-page` 仅框架 import 路径 1 处）；`kb:sync --task=WXG-T-1211` **新增 0 / 修改 0 / 激活 0 / 归档 0**。
 - **非阻断 P2 记注（3 条）**：① `palette.ts:304` `warnIndexOutOfRange` 复用致 `cueInkOf` 越界 stderr 文案仍写「炭黑 `#33333D`」（实际返回暖白 `FALLBACK_CUE_INK`）；② `color-cue-perceptibility.test.ts` 未单配 `reduceMotion === true` 静态亮断言（代码 `play-page.ts:1272` 已逐行核对正确）；③ 执行端提前勾选 `checklist.md §5`（台账标「待盲审」未越权）。
+
+---
+
+## WXG-T-1212
+
+**标题**：拼豆普通关 BGM 重制（参考《森林里的小餐馆》伴奏曲风 · 候选批）
+
+**状态**：🔄 **进行中**（2026-12-08）：preset 单源 + 两候选已生成转码 + 量化审计完成；**待用户试听拍板**后入库替换 `bgm_easy` 并回写 `MANIFEST.json` / `audio-spec §3.1` 注。
+
+**背景**：用户令「参考《森林里的小餐馆》伴奏曲做普通关的 BGM，规格按照要求来，主要曲风和曲调要调整」。普通关 = tier 0–1 → 现役曲2 `bgm_easy`（audio-spec v1.5 难度映射）。原曲考据（2026-12-08 检索）：手嶌葵《森の小さなレストラン》（NHK みんなのうた 2023，森山直太朗曲 / 御徒町凧词 / 兼松衆编），**6/8（一说三拍子）摇曳拍、原曲 ♩≈112.5、C 大调（Am 侧色彩）、童话治愈 + 可爱带微暗奇趣**。⛔ 版权红线：**只借曲风/拍感/配器气质，不复刻或近似复刻原曲旋律**（提示词以「like a Japanese fairy-tale song about a tiny restaurant in the forest」描述气质而非曲名）。
+
+**规格门（沿用 T-1200/T-1201 口径，不变）**：60.000s 整（♩=108 × 36 小节 6/8 = 60s 恒等式）· 44.1kHz · **mono** · 64kbps · ≤469.2KB · 首尾 12ms 淡化 · 循环点跳变比 ≤1.0×（porch 基线 0.06× 量级）· 负面清单（无鼓组/无人声/无 solo break/无突变/无 fade out/少 hook 垫底/主奏避马林巴）· 与有调性 SFX（G 大调族）兼容（C 大调含全部 SFX 音级）。
+
+**执行记录**：
+- **preset 单源**：`gen-music.mjs BGM_PRESETS.easy2`（六段式：用途→配器分层→调/速/拍→动态循环→否定项），`--preset easy2` 可再生。
+- **生成**：ElevenLabs Music `music_v2_5` `force_instrumental`，两候选 request_id `nH2U6ROF86FOfQhEFDfD` / `s3JkNfpmCaVlJxiLL3vB`，原件 128kbps 留档 `temp/bgm-forest-remake/bgm_easy_v2{a,b}_raw128.mp3`。
+- **工具链实况（新踩坑）**：本机 ffmpeg 6.1.2 为裁剪版——**无 mp3 muxer、无 libmp3lame、无 afade 滤镜** ⇒ `gen-music.mjs` 内建转码 `post.applied=false`；回退管线 = `lame --decode` → Node 纯 JS 下混 mono + 12ms 线性淡化（`temp/bgm-forest-remake/fade-mono.mjs`，一次性工具不入库）→ `lame -m m -b 64 -q 2`。
+- **量化审计（`audit-bgm-loop.mjs`）**：
+  | 轨 | dur | 跳变 | tail | peak | RMS | 质心 | 四门 |
+  |---|---|---|---|---|---|---|---|
+  | v2a | 60.017s | **1.06× ⚠** | −26.8dB | −2.2dBFS | −18.5dBFS | 8421Hz | 接缝超门 |
+  | v2b | 60.017s | **0.42× ✅** | −24.7dB | −4.5dBFS | −18.1dBFS | 11182Hz | 全绿 |
+  | 现役 bgm_easy（对照） | 60.029s | 0.13× | −21.9dB | −3.3dBFS | −17.7dBFS | 11280Hz | 全绿 |
+- **候选落位**：`temp/bgm-forest-remake/`（gitignore，拍板后才入库——SFX E1 / T-1200 同惯例）。
+
+**拍板后入库清单（T-1212 收尾批）**：① 选定轨拷入 `games/beads/audio/bgm_easy.mp3` + 原件归档 `bgm-raw/`（MANIFEST 追加条目含 request_id/审计数）；② `subpackages/audio/` 构建产物随 `build-cocos.mjs` 自动装配；③ `audio-spec.md` §3.1/§3.2 曲风注回写（曲2 由「手作工坊 3/4」改「森林小餐馆 6/8」，K-053 划线留档）；④ `pnpm run check:size` 主包/分包复核；⑤ 真机循环点 `[R]` 仍挂起（旧账不新账）。v2a 若被选中须先乐句边界定裁重过接缝门。
