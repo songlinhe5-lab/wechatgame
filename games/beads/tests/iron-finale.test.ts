@@ -43,6 +43,8 @@ import {
     CLEAR_PANEL_DELAY_MS,
     COLOR_WAVE_MS,
     COLOR_WAVE_SWEEP_MS,
+    COLOR_WAVE_TRAVEL_MS,
+    COLOR_WAVE_FLASH_MS,
     DESIGN_H,
     DESIGN_W,
     FLIGHT_TRAY_TO_BOARD_MS,
@@ -850,10 +852,13 @@ describe('S4 边界与清理', () => {
     expect(h2.game.snapshot.waveProgress).toBe(0);
   });
 
-  it('常量零变更：WAVE_MS=800 保留派生 / COLOR_WAVE_MS=400 / COLOR_WAVE_SWEEP_MS=800 / 面板延迟挂 IRON_FINALE_MS / 融合边长 = BEAD_PITCH + TILE_BLEED×2', () => {
+  it('常量零变更：WAVE_MS=800 保留派生 / COLOR_WAVE_MS=400 / COLOR_WAVE_SWEEP_MS=800 / TRAVEL=FLASH=400（WXG-T-1211 重分配腿）/ 面板延迟挂 IRON_FINALE_MS / 融合边长 = BEAD_PITCH + TILE_BLEED×2', () => {
     expect(WAVE_MS).toBe(800);
     expect(COLOR_WAVE_MS).toBe(400);
     expect(COLOR_WAVE_SWEEP_MS).toBe(800);
+    // [WXG-T-1211] 通道总长不动（上面 800 腿原样），800 内部 600/200 → 400/400 重分配。
+    expect(COLOR_WAVE_TRAVEL_MS).toBe(400);
+    expect(COLOR_WAVE_FLASH_MS).toBe(400);
     expect(CLEAR_PANEL_DELAY_MS).toBe(IRON_FINALE_MS);
     expect(BEAD_PITCH + TILE_BLEED * 2).toBe(33);
     expect(BEAD_CELL).toBe(30);
