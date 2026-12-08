@@ -63,8 +63,9 @@ TITLES = [
     ('finishChapter',    'finish_chapter',    '本章通关',      'none'),
 ]
 
-# §7 拍板 ① 分族（token 映射待用户确认；⛔ 只读 palette.ts，不新增裸 hex）
-FAM_FILL = {'wood': 'plateSubInk', 'paper': 'plateTitleInk', 'none': 'woodText'}
+# §7 拍板 ① 分族 + 2026-12-08 token 映射定版（选项 A 主流票）：
+#   木牌16→plateSubInk 暖奶油 / 纸面板3→text 深墨 / 无底板2→woodText 奶油白；⛔ 只读 palette.ts，不新增裸 hex
+FAM_FILL = {'wood': 'plateSubInk', 'paper': 'text', 'none': 'woodText'}
 SHADOW_TOKEN = 'plateTitleInk'   # spec §3.4 投影色真源
 
 
