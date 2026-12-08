@@ -1,0 +1,628 @@
+{
+ "font": "/Users/stephenhe/Development/wechatgame/games/beads/design/fonts/ChironGoRoundTC-800EB.otf",
+ "fontMetrics": {
+  "ascent": 149,
+  "descent": 37
+ },
+ "sizeDesign": 64,
+ "scale": 2,
+ "padDesign": 16,
+ "items": [
+  {
+   "key": "levelDetail",
+   "text": "关卡详情",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_level_detail@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_level_detail@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_level_detail.png",
+   "shipBytes": 9711
+  },
+  {
+   "key": "levelSelect",
+   "text": "选关",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    320,
+    250
+   ],
+   "box1x": [
+    160.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_level_select@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_level_select@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_level_select.png",
+   "shipBytes": 6501
+  },
+  {
+   "key": "settings",
+   "text": "设置",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    320,
+    250
+   ],
+   "box1x": [
+    160.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.75,
+    3.25
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    3
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_settings@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_settings@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_settings.png",
+   "shipBytes": 5668
+  },
+  {
+   "key": "skins",
+   "text": "装扮馆",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    448,
+    250
+   ],
+   "box1x": [
+    224.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.5,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -1.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_skins@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_skins@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_skins.png",
+   "shipBytes": 9390
+  },
+  {
+   "key": "skinConfirmBuy",
+   "text": "确认解锁",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_skin_confirm_buy@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_skin_confirm_buy@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_skin_confirm_buy.png",
+   "shipBytes": 11599
+  },
+  {
+   "key": "skinConfirmEquip",
+   "text": "确认穿戴",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.75,
+    4.0
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_skin_confirm_equip@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_skin_confirm_equip@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_skin_confirm_equip.png",
+   "shipBytes": 11131
+  },
+  {
+   "key": "staminaEmpty",
+   "text": "体力不足",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.0,
+    3.75
+   ],
+   "inkTargetDesignPx": [
+    -1,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_stamina_empty@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_stamina_empty@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_stamina_empty.png",
+   "shipBytes": 9873
+  },
+  {
+   "key": "signin",
+   "text": "七日签到",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.75,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -1.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_signin@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_signin@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_signin.png",
+   "shipBytes": 9183
+  },
+  {
+   "key": "gallery",
+   "text": "拼豆展厅",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.75,
+    3.75
+   ],
+   "inkTargetDesignPx": [
+    -1.5,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_gallery@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_gallery@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_gallery.png",
+   "shipBytes": 9567
+  },
+  {
+   "key": "memorialCard",
+   "text": "完成纪念卡",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    704,
+    250
+   ],
+   "box1x": [
+    352.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.25,
+    3.5
+   ],
+   "inkTargetDesignPx": [
+    -1,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_memorial_card@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_memorial_card@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_memorial_card.png",
+   "shipBytes": 12998
+  },
+  {
+   "key": "dailyChallenge",
+   "text": "每日挑战",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_daily_challenge@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_daily_challenge@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_daily_challenge.png",
+   "shipBytes": 10358
+  },
+  {
+   "key": "rank",
+   "text": "好友榜",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    448,
+    250
+   ],
+   "box1x": [
+    224.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_rank@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_rank@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_rank.png",
+   "shipBytes": 9143
+  },
+  {
+   "key": "pause",
+   "text": "暂停",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    320,
+    250
+   ],
+   "box1x": [
+    160.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.75,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_pause@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_pause@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_pause.png",
+   "shipBytes": 5919
+  },
+  {
+   "key": "failTimeout",
+   "text": "时间到",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    448,
+    250
+   ],
+   "box1x": [
+    224.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_fail_timeout@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_fail_timeout@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_fail_timeout.png",
+   "shipBytes": 7549
+  },
+  {
+   "key": "clear",
+   "text": "过关",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    320,
+    250
+   ],
+   "box1x": [
+    160.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.5,
+    3.75
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_clear@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_clear@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_clear.png",
+   "shipBytes": 6298
+  },
+  {
+   "key": "clearZen",
+   "text": "禅意完工",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.25,
+    3.5
+   ],
+   "inkTargetDesignPx": [
+    -1,
+    3.5
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_clear_zen@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_clear_zen@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_clear_zen.png",
+   "shipBytes": 9460
+  },
+  {
+   "key": "clearDaily",
+   "text": "每日通关",
+   "family": "wood",
+   "fillToken": "plateSubInk",
+   "fillHex": "E8D098",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -0.75,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -0.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_clear_daily@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_clear_daily@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_clear_daily.png",
+   "shipBytes": 9296
+  },
+  {
+   "key": "giveUpConfirm",
+   "text": "确定放弃本关？",
+   "family": "paper",
+   "fillToken": "text",
+   "fillHex": "2A2E43",
+   "shadowHex": "563113",
+   "pixels": [
+    960,
+    250
+   ],
+   "box1x": [
+    480.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -16.5,
+    4.0
+   ],
+   "inkTargetDesignPx": [
+    -16.5,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_give_up_confirm@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_give_up_confirm@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_give_up_confirm.png",
+   "shipBytes": 14485
+  },
+  {
+   "key": "sprintSettle",
+   "text": "冲刺结束",
+   "family": "paper",
+   "fillToken": "text",
+   "fillHex": "2A2E43",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    0.0,
+    4.0
+   ],
+   "inkTargetDesignPx": [
+    0,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_sprint_settle@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_sprint_settle@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_sprint_settle.png",
+   "shipBytes": 9491
+  },
+  {
+   "key": "buyConfirm",
+   "text": "再用一次？",
+   "family": "paper",
+   "fillToken": "text",
+   "fillHex": "2A2E43",
+   "shadowHex": "563113",
+   "pixels": [
+    704,
+    250
+   ],
+   "box1x": [
+    352.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -15.75,
+    4.25
+   ],
+   "inkTargetDesignPx": [
+    -16,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_buy_confirm@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_buy_confirm@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_buy_confirm.png",
+   "shipBytes": 8440
+  },
+  {
+   "key": "finishAll",
+   "text": "全部通关",
+   "family": "none",
+   "fillToken": "woodText",
+   "fillHex": "FFF6E8",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.0,
+    3.75
+   ],
+   "inkTargetDesignPx": [
+    -1,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_finish_all@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_finish_all@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_finish_all.png",
+   "shipBytes": 10482
+  },
+  {
+   "key": "finishChapter",
+   "text": "本章通关",
+   "family": "none",
+   "fillToken": "woodText",
+   "fillHex": "FFF6E8",
+   "shadowHex": "563113",
+   "pixels": [
+    576,
+    250
+   ],
+   "box1x": [
+    288.0,
+    125.0
+   ],
+   "inkOffsetDesignPx": [
+    -1.25,
+    4.0
+   ],
+   "inkTargetDesignPx": [
+    -1,
+    4
+   ],
+   "proposal": "games/beads/design/art/proposals/dialog-title-texture-20261208/ui_title_finish_chapter@2x.png",
+   "final": "games/beads/design/art/final/assets/detail/dialog-title/ui_title_finish_chapter@2x.png",
+   "ship": "games/beads/cocos/assets/textures/detail/ui_title_finish_chapter.png",
+   "shipBytes": 9930
+  }
+ ]
+}

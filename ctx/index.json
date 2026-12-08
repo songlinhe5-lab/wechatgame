@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "1aca3920f463e65300f66fff9e99c2b2ef58313e55d5aadc26b5d1de4fcd2ca0",
+      "sha256": "f5edbb7dcf76904faa9c77f4e22b870dcbe053532f7a6e599c4d4dac22929ec9",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "01709865fc7ce833254c30804fbe69d01ead4b9932b7f7b25192f42dc25d7626",
+      "sha256": "a1571540ba968518731c280d80b77071e0b1bd088ed9854bacdc9188498be6e0",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 513 行 / 161014 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 513 行 / 161124 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -101511,9 +101511,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 161014,
+      "tokens": 161124,
       "lines": 513,
-      "sha256": "651157cc589f28347b40328e8fdf45908bc55b4dbc17a443b35ff309d7cba64d",
+      "sha256": "d6d0ebe0f81e2015c6c3e763026202d669a702f45a8d96e34f5221ec2bc30cb2",
       "tier": "hot",
       "sections": [
         {
@@ -101521,7 +101521,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 514,
-          "tokens": 161006,
+          "tokens": 161115,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127615,9 +127615,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/checklist.md",
-      "tokens": 4066,
+      "tokens": 4057,
       "lines": 98,
-      "sha256": "e9efd03f9cffcb4b1eb6724bb42b1d5bc6f80b10ea6d958f08a512fa30e28045",
+      "sha256": "35d76493b0d22e34b1202a62374a39629a82f75523637bfb72aa7367a1333268",
       "tier": "normal",
       "sections": [
         {
@@ -127625,7 +127625,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 4040,
+          "tokens": 4031,
           "summary": "关联：production/specs/beads-dialog-title-texture/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127641,7 +127641,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 731,
+          "tokens": 722,
           "summary": "阶段 1 已完成（2026-12-08，执行端 Trae）：Task 1 三个 SubTask 全绿并回填 tasks.",
           "keywords": [
             "Trae",

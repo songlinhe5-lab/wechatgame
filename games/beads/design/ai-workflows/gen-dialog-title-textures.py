@@ -28,7 +28,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parents[4]
 PALETTE_TS = ROOT / 'games/beads/src/view/palette.ts'
-FONT_DEFAULT = ROOT / 'games/beads/design/fonts/ChironGoRoundTC-ExtraBold.otf'
+FONT_DEFAULT = ROOT / 'games/beads/design/fonts/ChironGoRoundTC-800EB.otf'
 PROPOSAL_DIR = ROOT / 'games/beads/design/art/proposals/dialog-title-texture-20261208'
 FINAL_DIR = ROOT / 'games/beads/design/art/final/assets/detail/dialog-title'
 SHIP_DIR = ROOT / 'games/beads/cocos/assets/textures/detail'
@@ -68,6 +68,23 @@ TITLES = [
 FAM_FILL = {'wood': 'plateSubInk', 'paper': 'text', 'none': 'woodText'}
 SHADOW_TOKEN = 'plateTitleInk'   # spec §3.4 投影色真源
 
+# §7-⑧ 超阈处置选项 A（用户 2026-12-08 拍板）：资产侧墨迹补偿——
+# 每键在画布内平移字形，使纹理填充墨迹中心 = 缺图腿（Chrome bold 64px sans-serif）实测墨迹中心，
+# 换图视觉跳变归零。⚠ 偏离 spec §3.2「画布中心 = em-box 中线」硬契约，口径由规划端随包 D 同步。
+# 目标值 = 包 D checklist §4 实测表；finishAll/finishChapter（去🎊）与 buyConfirm（静态新文案）
+# 为 2026-12-08 同法复测（探针页 temp/title-anchor-probe.html，19 未变键复测值与原表逐条一致）。
+# 单位 = 设计 px，x 右正 / y 上正。
+INK_TARGET = {
+    'levelDetail': (-0.5, 4), 'levelSelect': (-0.5, 4), 'settings': (-0.5, 3),
+    'skins': (-1.5, 4), 'skinConfirmBuy': (-0.5, 3.5), 'skinConfirmEquip': (-0.5, 4),
+    'staminaEmpty': (-1, 3.5), 'signin': (-1.5, 4), 'gallery': (-1.5, 3.5),
+    'memorialCard': (-1, 3.5), 'dailyChallenge': (-0.5, 3.5), 'rank': (-0.5, 3.5),
+    'pause': (-0.5, 4), 'failTimeout': (-0.5, 4), 'giveUpConfirm': (-16.5, 4),
+    'clear': (-0.5, 3.5), 'clearZen': (-1, 3.5), 'clearDaily': (-0.5, 4),
+    'finishAll': (-1, 4), 'finishChapter': (-1, 4), 'sprintSettle': (0, 4),
+    'buyConfirm': (-16, 4),
+}
+
 
 def load_palette_hexes() -> dict:
     src = PALETTE_TS.read_text(encoding='utf-8')
@@ -81,7 +98,7 @@ def load_palette_hexes() -> dict:
     return out
 
 
-def render(font: ImageFont.FreeTypeFont, text: str, fill_hex: str, shadow_hex: str):
+def render(font: ImageFont.FreeTypeFont, text: str, fill_hex: str, shadow_hex: str, target):
     asc, desc = font.getmetrics()          # @ 字号像素（此处字号 = 64×SCALE）
     adv = font.getlength(text)             # advance 宽（含末字全角标点）
     pad = PAD_DESIGN * SCALE
@@ -91,16 +108,25 @@ def render(font: ImageFont.FreeTypeFont, text: str, fill_hex: str, shadow_hex: s
     h += h % 2                            # 偶数边，中心即整数像素
     canvas = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     cx, cy = w / 2, h / 2
-    # ① 投影层：同字偏 (dx, +dyDown)，高斯模糊 blur，α 0.8
+    # ① 墨迹补偿（选项 A）：先按 mm 落笔测填充墨心，再平移字形使墨心 = 缺图腿实测值
+    probe = Image.new('L', (w, h), 0)
+    ImageDraw.Draw(probe).text((cx, cy), text, font=font, anchor='mm', fill=255)
+    pb = probe.getbbox()
+    if pb is None:
+        raise SystemExit(f'空字形：{text!r}')
+    ox = cx + target[0] * SCALE - (pb[0] + pb[2]) / 2   # 画布坐标平移量
+    oy = cy - target[1] * SCALE - (pb[1] + pb[3]) / 2
+    tx, ty = cx + ox, cy + oy
+    # ② 投影层：同字偏 (dx, +dyDown)，高斯模糊 blur，α 0.8
     sh = Image.new('RGBA', (w, h), (0, 0, 0, 0))
     ImageDraw.Draw(sh).text(
-        (cx + SHADOW_DX * SCALE, cy + SHADOW_DY * SCALE), text, font=font, anchor='mm',
+        (tx + SHADOW_DX * SCALE, ty + SHADOW_DY * SCALE), text, font=font, anchor='mm',
         fill=(*tuple(int(shadow_hex[i:i+2], 16) for i in (0, 2, 4)), int(255 * SHADOW_ALPHA)))
     sh = sh.filter(ImageFilter.GaussianBlur(SHADOW_BLUR * SCALE))
     canvas.alpha_composite(sh)
-    # ② 填充层（anchor='mm' = 画布正中 = 契约锚点）
+    # ③ 填充层
     ImageDraw.Draw(canvas).text(
-        (cx, cy), text, font=font, anchor='mm',
+        (tx, ty), text, font=font, anchor='mm',
         fill=(*tuple(int(fill_hex[i:i+2], 16) for i in (0, 2, 4)), 255))
     return canvas
 
@@ -140,13 +166,18 @@ def main():
                 'sizeDesign': 64, 'scale': SCALE, 'padDesign': PAD_DESIGN, 'items': []}
 
     for key, snake, text, fam in TITLES:
-        img = render(font, text, hexes[FAM_FILL[fam]], hexes[SHADOW_TOKEN])
+        img = render(font, text, hexes[FAM_FILL[fam]], hexes[SHADOW_TOKEN], INK_TARGET[key])
+        ink = ink_offset(img)
+        # 补偿自检：实测墨心须收敛到目标 ±0.5 设计 px（1x），否则说明平移模型失真
+        assert abs(ink[0] - INK_TARGET[key][0]) <= 0.5 and abs(ink[1] - INK_TARGET[key][1]) <= 0.5, \
+            f'{key}: inkΔ={ink} 偏离目标 {INK_TARGET[key]} 超 0.5'
         p = outdir / f'ui_title_{snake}@2x.png'
         img.save(p)
         item = {'key': key, 'text': text, 'family': fam, 'fillToken': FAM_FILL[fam],
                 'fillHex': hexes[FAM_FILL[fam]], 'shadowHex': hexes[SHADOW_TOKEN],
                 'pixels': [img.width, img.height], 'box1x': [img.width / SCALE, img.height / SCALE],
-                'inkOffsetDesignPx': ink_offset(img), 'proposal': str(p.relative_to(ROOT))}
+                'inkOffsetDesignPx': ink, 'inkTargetDesignPx': list(INK_TARGET[key]),
+                'proposal': str(p.relative_to(ROOT))}
         if args.ship:
             FINAL_DIR.mkdir(parents=True, exist_ok=True)
             SHIP_DIR.mkdir(parents=True, exist_ok=True)

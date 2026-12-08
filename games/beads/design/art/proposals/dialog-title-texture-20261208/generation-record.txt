@@ -1,0 +1,24 @@
+# WXG-T-1213 弹窗标题纹理字体 · 生成史（provenance，口径 = production/qa/asset-provenance.md）
+
+基准图 → 无（纯文本渲染，非 AI 通道；零模型）
+字体 = Chiron GoRound TC ExtraBold（OFL 1.1）
+  正本文件 games/beads/design/fonts/ChironGoRoundTC-800EB.otf
+  size 20,996,988 B；git blob sha aa97ddd6dd36d95131cbd2bf1eecf03f3d57e33e
+  来源 https://github.com/chiron-fonts/chiron-go-round-tc (release 分支 STATIC_OTF)
+  覆盖核验：22 文案 60 去重字符零 tofu 零空白（PIL getmask vs .notdef 比对，2026-12-08）
+
+逐步参数：
+  字号 64 设计 px × @2x = 128px；画布 = advance + 2×16 设计 px 留白 × (asc+desc) + 2×16
+  锚点 = PIL anchor='mm' 落笔 + §7-⑧ 选项 A 资产侧墨迹补偿（每键平移字形使填充墨心 =
+        缺图腿系统字实测值，目标表 = 包 D checklist §4 + 2026-12-08 三键复测
+        finishAll/finishChapter(−1,+4) buyConfirm(−16,+4)，探针法 = temp/title-anchor-probe.html
+        headless Chrome 重跑，19 未变键与原表逐条一致）
+  投影烘图 dx9/dyDown7/blur3/α0.8（LEVEL_DETAIL_TITLE_SHADOW 同值）
+  分族填充（拍板①+选项A映射）：木牌16 plateSubInk #E8D098 / 纸面板3 text #2A2E43 / 无底板2 woodText #FFF6E8；投影色 plateTitleInk #563113
+  文案 = 包 D spec §3.1 + 拍板②③ 定版（去🎊；buyConfirm 静态「再用一次？」）
+
+产出脚本 = games/beads/design/ai-workflows/gen-dialog-title-textures.py（复现 = 仓根直跑，默认字体即上行）
+产出：
+  正本 22 张 = 本目录 ui_title_*.png（@2x RGBA，= games/beads/design/art/final/assets/detail/dialog-title/ 同名件）
+  投放件 22 张 = games/beads/cocos/assets/textures/detail/ui_title_*.png（P 模式 pal-256 mediancut 无抖动，像素与正本相同，合计 201.6 KB ⚠ 超 §3.4 估算上界 ⇒ 包 D Task 2 差分复算预警）
+  manifest.json = 逐键 pixels/box1x/inkΔ/色值/路径
