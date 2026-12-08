@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "de07a947 · 工作树（WXG-T-298）",
+  "capturedFrom": "be8cdb20 · WXG-T-1208 包 B 施工提交（干净锚官采）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,9 +54,9 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 4878,
+      "total": 4879,
       "kinds": {
-        "rect": 3151,
+        "rect": 3152,
         "line": 14,
         "circle": 289,
         "text": 32,
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "64d1cdc9810e33667ff77c52c44e165b8d62ff31692286198b85fff95445b22b",
+      "sha": "5f610f3efd9aed2970022fa7ab5f071e1c93c2491c7f69337105c5b923052da3",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,9 +81,9 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 4878,
+      "total": 4879,
       "kinds": {
-        "rect": 3151,
+        "rect": 3152,
         "line": 14,
         "circle": 289,
         "text": 32,
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "806a0ce105081a26d224870c7ffb629b9da07baf0cc52c33ba387e1f39710454",
+      "sha": "f37a39227334918b17870ce227290d10dfb091b552bf6ce46714e6f93e9cec66",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -108,9 +108,9 @@
         "overlay": "settings",
         "phase": "playing"
       },
-      "total": 1620,
+      "total": 1621,
       "kinds": {
-        "rect": 601,
+        "rect": 602,
         "line": 24,
         "circle": 294,
         "text": 21,
@@ -120,7 +120,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "4c0f9ceb10006ebc5ff547f3ea4a54e47efe45ada842a24887a5fe0ac07399c0",
+      "sha": "f05b334be47a8b7e63e7fdf074f82f5b9dd8536d016fcbf03cea735027271699",
       "background": "#F1E8D8",
       "transform": null
     },

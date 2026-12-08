@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "00e10756faf09624c434f1f793fb0ff2fd5fa7f404c82d8b7ade16cd0ae7a58f",
+      "sha256": "c9cd1cef6795666e102dcf732acdaaccb909eeb57a4984cef4dcbc34ad7d0555",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 72045,
-      "lines": 493,
-      "sha256": "d78edea9cc79386b94f0a1cf7c90b014d9c3e363418768e425bb5ca6968f6db3",
+      "tokens": 72183,
+      "lines": 495,
+      "sha256": "b780e5ca975a976ec9df7b830beabdd06d2ff81d8a0882eeeb9c36ce92555513",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 494,
-          "tokens": 72026,
+          "endLine": 496,
+          "tokens": 72164,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 490,
-          "tokens": 66973,
+          "endLine": 492,
+          "tokens": 67111,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 491,
-          "endLine": 494,
+          "startLine": 493,
+          "endLine": 496,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -126035,9 +126035,9 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/checklist.md",
-      "tokens": 1905,
+      "tokens": 1906,
       "lines": 56,
-      "sha256": "453e509aaba4da45041a9da86db9316c5574bb4cafe7d1b3ad3906d29c75c0ac",
+      "sha256": "f3778784a6f4f958a9512cbccdfba8214181da84a22e8037f32d74d2e3b29a4f",
       "tier": "normal",
       "sections": [
         {
@@ -126045,7 +126045,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 57,
-          "tokens": 1882,
+          "tokens": 1883,
           "summary": "关联：production/specs/beads-dialog-menu-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126477,7 +126477,7 @@
       "path": "production/specs/beads-dialog-menu-migrate/tasks.md",
       "tokens": 4961,
       "lines": 113,
-      "sha256": "c96f741f7880d954b915c2a27fb8558e472f1a33105748d4ff74f512c529f447",
+      "sha256": "a543d73a7d67c39371b2b8745f1188a1bd3f2590167a2512209dd153a0a364dc",
       "tier": "normal",
       "sections": [
         {

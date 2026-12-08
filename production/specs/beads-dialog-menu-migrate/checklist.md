@@ -40,7 +40,7 @@
 ## 4. 视觉 / 金样本 / 框架镜像
 
 - [x] **D1–D4 全部已在 `docs/architecture/ui-architecture-beads.md §12` 登记**（位置 / 变更 / 归因 / Task ID / 日期；D1 须注明覆盖**展厅 + 纪念卡**两个弹窗；D4 标 `[R]`）；⛔ 无任何未登记差异；⛔ 未改任何 `##` / `###` 标题行
-- [ ] 金样本由**官方 `tests/ui-golden-capture.ts` 在干净锚重抓**（⛔ 非手改）；菜单侧 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）差异逐条已登记
+^- [x] 金样本由**官方 `tests/ui-golden-capture.ts` 在干净锚重抓**（⛔ 非手改）；菜单侧 5 态（`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin`）差异逐条已登记
 - [x] 对局侧 6 态（`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish`）**sha 逐字节未漂移**（若漂移 ⇒ 说明误触对局侧，须停下回报）
 - [x] 11 态与 `TEN_UNITS`（10 个界面单元）数量与清单**未变**
 - [x] 已执行 `pnpm run framework:sync` 且 `framework:sync:check` 通过；`games/beads/cocos/assets/scripts/**` 仅为镜像产物（⛔ 无手改）

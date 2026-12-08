@@ -71,12 +71,12 @@
     - **具体改法**：在 `## 12. TODO 拆分` 表格内**追加一行**（格式参照既有 `UI-02 补登` / `UI-30` 视觉变更登记行），逐条写明 D1（展厅 + 纪念卡共用 `title()` 投影）/ D2（每日挑战投影）/ D3（8 处叉统一 `44/44/11`）/ D4（9 处 `drawModalPlate` 缺图腿 ⇒ 纸面板，`[R]`）的位置 / 变更 / 归因 + 本包 Task ID `WXG-T-1208` + 日期。⛔ **不得改任何 `##` / `###` 标题行**；⛔ 不得改其他行内容。
     - **验证命令**：`pnpm run check:links && pnpm run ctx:check`
 
-- [ ] Task 6: 零残留静态门 + 金样本官采重抓 + 全量门禁
+- [x] Task 6: 零残留静态门 + 金样本官采重抓 + 全量门禁
   - [x] SubTask 6.1: 零残留与零改动自证
     - **目标文件**：`games/beads/tests/`（守卫测试，**仅当**断言需同步）
     - **具体改法**：确认 8 个迁移文件内 `drawCloseInset` / `drawModalPlate` / **弹窗级** `drawWoodActionButton` 与**弹窗标题** `builder.text(... UI_FONT.detailTitle ...)` **零残留**（`grep` 可证；**内容区** `builder.text` 与内容区按钮（翻页钮 / 装扮馆卡片钮 / `drawSettingsWoodButton`）**不算残留**）；`git diff` 证明 `meta-layout.ts` / `skins-geometry.ts` / `systems/rank-panel.ts` / 任何 `hit*` / `phase-route-binder.ts` / `meta-view.ts` / `dialog-shell.ts` / `tuning/dialog.ts` **零改动**。若某守卫测试断言需同步，**只允许扩展**（⛔ 不得削弱既有断言）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-center.test.ts tests/modal-scrim-layer.test.ts tests/ui-warm-paper-tokens.test.ts`
-  - [ ] SubTask 6.2: 金样本 5 态官采重抓
+  - [x] SubTask 6.2: 金样本 5 态官采重抓
     - **目标文件**：`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（**仅限**官方脚本产物）
     - **具体改法**：先 `git status` 确认**干净锚**（本包代码已提交且无本包未提交改动；若主仓仍有存量 `package.json`/`.meta` 脏项，优先在隔离工作树执行并按 K-246 配好软链），再执行官方 `tests/ui-golden-capture.ts` 重抓；逐态比对：`main-menu` / `level-select` / `level-select-mid` / `settings` / `signin` 五态允许变更且**每条差异已登记**；`play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` 六态 **sha 逐字节未漂移**（若漂移 ⇒ 立即停下回报，说明误触对局侧）。⛔ 11 态与 `TEN_UNITS` 数量不变；⛔ 禁手改夹具。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts && git status --short games/beads/tests/`
