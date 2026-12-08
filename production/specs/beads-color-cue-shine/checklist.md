@@ -55,3 +55,9 @@
 - [x] 每改完即 `commit` + `push` + 回传提交总结；禁 `--no-verify` / 强推（`1f205209`/`420ceae0`/`ba9c9ebf`/`85e6649d`/`c6a519a7` + 收尾批）
 - [x] 推送取证以 `git ls-remote origin develop` + `git reflog show origin/develop` 为准（⛔ 靠 `git status` 推定，判例 K-142）：`ls-remote` = `fe62bc82`，reflog 链 `fe62bc82←c6a519a7←85e6649d` 三笔推送齐证
 - [x] 真机/扫码复验：本单无真机依赖项（harness 目检以文字结论代，见 §4）；如后续真机判「中调珠像变暗」⇒ 走 spec §7 回退档另批 `[R]`
+
+## 6. 独立盲审收口（Neon · 2026-12-08）
+- **裁决**：`PASS`（一轮盲审通过，**0 P0 / 0 P1**，3 条非阻断 P2 记注；审阅范围 `06c776f6..2a88d86d`，并发 `WXG-T-1207` 四笔已隔离剔除）
+- **实测门禁**：定向 vitest 12 文件 **298/298** PASS（含 `color-cue-perceptibility` 6/6、`bead-render` 39/39 色表锁 `3ced7c3efd04`、`ui-golden` 13/13、`ux03` 22/22）；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`src` ↔ `cocos` 四件逐字节镜像核验通过；`kb:sync --task=WXG-T-1211` **新增 0 / 修改 0 / 激活 0 / 归档 0**
+- **非阻断 P2 记注**：① `palette.ts:304` `warnIndexOutOfRange` 复用致 `cueInkOf` 越界告警文案仍印「炭黑 `#33333D`」（实际返回暖白 `FALLBACK_CUE_INK`）；② `color-cue-perceptibility.test.ts` 未为 `reduceMotion === true` 静态亮分支单配用例（源码 `play-page.ts:1272` 已逐行核验正确）；③ 执行端于盲审前提前勾选 §5（台账诚实标「待盲审」未越权）
+- **并发工作树隔离警示（K-045/K-243）**：`D games/beads/cocos/assets/themes.meta`、`M games/beads/package.json` 属非本单脏文件，本单全提交均未触碰/混入

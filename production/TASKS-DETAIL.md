@@ -15877,7 +15877,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）
 
-**状态**：✅ **施工完成·待盲审**（2026-12-08：Task 1–6 入库 `1f205209`/`420ceae0`；中断点裁决 ① 阈值 `0.45→0.27` 重锁后续做，`SubTask 7.0` `ba9c9ebf`、`7.1/7.2` `85e6649d`、渲染腿 typecheck 修正 `c6a519a7`；定向 `color-cue-perceptibility` **6/6**、守卫六件 **158/158**、`bead-render` **39/39**（色表锁 `3ced7c3efd04` 复原绿）、`ui-golden`+`ux03` **35/35 零漂移**（夹具 `grep -c colorWave` = 0 双证）；`verify` **26/26**（PASS 26/WARN 0/SKIP 0/FAIL 0）；`kb:sync` 沉淀 0/0/0/0；Base `06c776f6` → 终点 `c6a519a7`）
+**状态**：✅ **完成**（2026-12-08，一轮独立盲审 **PASS** 收口，零 P0/P1，3 条非阻断 P2 记注：Task 1–6 `1f205209`/`420ceae0` + 裁决 ① 重锁 0.27 `a03a51c9` + 续做 `ba9c9ebf`/`85e6649d`/`c6a519a7` + 台账/取证 `fe62bc82`/`2a88d86d`；盲审独立复验定向 12 文件 **298/298**、色表锁 `3ced7c3efd04` 复原绿、`ui-golden`+`ux03` **35/35 零漂移**、`verify` **26/26**（PASS 26/WARN 0/SKIP 0/FAIL 0）、`kb:sync` 0/0/0/0；Base `06c776f6` → `2a88d86d`）
 
 **背景**：用户令「珠面某个颜色都填满了，会有光影效果，但是光影效果不明显而且过快，参考最佳实践调整下」。目标 = 默认 `pulse` 档的**单色齐备提示**（`COLOR_WAVE_*` 常量族，正本 `ux-spec.md §5` 该行）。三问三答拍板：交付 = 交接包、方案 = D 全做、**通道总长保持 800ms**。
 
@@ -15907,3 +15907,8 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Task 9**：台账两件回填；`kb:sync --task=WXG-T-1211` 新增 0 / 修改 0 / 激活 0 / 归档 0（执行端 2 条候选见下）。
 - **harness 目检（文字结论代截图，spec 允许）**：`pulse` 峰值 α/线宽/墨由 ⑥ 命令级钉死；`jump`/`off` 数值零变更（守卫绿）；`lock` 墨换源由 `scene-vfx` lock 用例钉死；浅/深珠两档由 ④⑤ 阈值分流腿各覆盖。
 - **执行端沉淀候选（2 条，⛔ 未入账）**：① `[流程对账]` 交接包数值契约须与验收门**联立可解性实证**后再锁（本轮 0.45 × 3:1 全色板门数学不相容 ⇒ 381 色破门，中断一轮施工）；② `[工具链门禁]` `framework:sync` 会把工作树未跟踪 src 新文件一并暂存到镜像目录 ⇒ 并发施工期 sync 后必须 `git status` 核暂存集再提交（本轮已隔离还原 5 件他单文件）。
+
+**独立盲审收口（Neon，2026-12-08，`06c776f6..2a88d86d`）**：
+- **结论**：**PASS**（零 P0 / 零 P1，3 条非阻断 P2 记注）；白名单严格命中（并发 `WXG-T-1207` 四笔已剥离，工作树既有 `D games/beads/cocos/assets/themes.meta` 与 `M games/beads/package.json` 零触碰）。
+- **独立复验**：定向 vitest 12 文件 **298/298** PASS（`color-cue-perceptibility` 6/6、`bead-render` 39/39 色表锁 `3ced7c3efd04`、`ui-golden` 13/13、`ux03` 22/22）；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`src` ↔ `cocos` 四件逐字节镜像对齐（`motion`/`palette`/`scene-vfx` 0 差、`play-page` 仅框架 import 路径 1 处）；`kb:sync --task=WXG-T-1211` **新增 0 / 修改 0 / 激活 0 / 归档 0**。
+- **非阻断 P2 记注（3 条）**：① `palette.ts:304` `warnIndexOutOfRange` 复用致 `cueInkOf` 越界 stderr 文案仍写「炭黑 `#33333D`」（实际返回暖白 `FALLBACK_CUE_INK`）；② `color-cue-perceptibility.test.ts` 未单配 `reduceMotion === true` 静态亮断言（代码 `play-page.ts:1272` 已逐行核对正确）；③ 执行端提前勾选 `checklist.md §5`（台账标「待盲审」未越权）。
