@@ -15945,4 +15945,38 @@ tick 18.1  引 3.5  空 16.4 ms
 - **双档（用户令）**：`bgm-raw/bgm_easy_v2a.mp3` + `bgm_easy_v2b.mp3`（各 960514B 128k 原件）+ `MANIFEST.json` 增 `batch_v2`（request_id / 裸档与入库审计数 / 拍板记注）。
 - **规格回写**：`audio-spec.md` v1.5→**v1.6**（版本链 + §3.2 `[v1.6 · WXG-T-1212]` 曲2 换代注：6/8 ♩108 36 小节恒等式、新接缝构造、C 大调与 G 大调 SFX 族兼容性论证、⛔ 非复刻声明；旧口径 `~~划线~~` 留档 K-053）。
 - **门禁**：定向 `audio-dispatch.test.ts` 全绿（assetFile 双路径存在 + ≤1536KB 预算腿）；`check:links` / `ctx:check` 随 pre-commit 过。
-- **遗留**：① 真机循环点 `[R]` 试听仍挂起（v1.5 旧账延续，静默尾构造须真听）；② `cocos/build/wechatgame/subpackages/audio/` 为旧产物，下次 `build:cocos` 自动装配新轨；③ 每循环 ≈210ms 收音带若真听判碍耳，回退档 = 换 v2b（裸 12ms 构造已全绿）。
+- **遗留**：① 真机循环点 `[R]` 试听仍挂起（v1.5 旧账延续，静默尾构造须真听）；② `cocos/build/wechatgame/subpackages/audio/` 为旧产物，下次 `build:cocos` 自动装
+
+## WXG-T-1213
+
+**标题**：弹窗标题纹理字体美术轨出图（22 张正本 + 22 张量化投放件）
+
+**状态**：📋 **立项（2026-12-08，用户拍板包 D §7 八条后开启美术轨）**。
+
+**背景**：包 D `WXG-T-1210` 阶段 2 硬门之二 = 美术轨交付资产（执行端红线 ⛔ 不得自造/自量化 ⇒ 独立工单）。§7-③ 拍板「`buyConfirm` 改静态『再用一次？』」⇒ 出图数由 spec 原口径 **21 张增至 22 张**；§7-② 拍板「去 emoji」⇒ `finishAll`/`finishChapter` 按纯文字「全部通关」「本章通关」出图。
+
+**规格（定版，= 包 D spec §3.2 + 拍板结果）**：
+- 文案：包 D `checklist.md` §4 22 键表 + `buyConfirm='再用一次？'`（`finish*` 无 🎊）。
+- 画布：64px 设计字号 @2x；**画布中心 = em-box 中线 + advance 中点**（⛔ 非墨迹 bbox 居中）；四周对称留白 ≥15 设计 px。
+- 投影烘进 PNG：dx 9 / dyDown 7 / blur 3 / α 0.8；投影色随定版填充色族。
+- 色族（拍板 ①）：木牌族 16 件暖奶油 / 纸面板族 3 件深墨（`giveUpConfirm`/`sprintSettle`/`buyConfirm`）/ 无底板 2 件奶油白（`finishAll`/`finishChapter`）。
+- 格式：一律 PNG（K-139）；投放件 pal-256 量化、去 `@2x` 后缀、扁平一层落 `cocos/assets/textures/detail/`。
+- 锚点实测表（系统字缺图腿基线）：包 D `checklist.md` §4 末（全角 `？` 收尾 Δx≈−16 ⇒ `giveUpConfirm`/`buyConfirm` 画布内墨迹必然偏心，出图按 em-box 不按墨迹）。
+
+**交付与验收**：22 正本 + 22 投放件落位后，包 D 执行端按 Task 2 逐张 8 项校验（命名/PNG/像素=1x×2/投影/锚点/留白/张数/量化）；包体差分 K-051（估 90–160 KB → 22 张上探 ≈210 KB，红线 4096 KB 无缓冲）。
+
+**依赖**：⛔ 须与 `WXG-T-1214`（文案静态化）合入态一致后再进包 D 阶段 2 接线；出图本身可先行（文案已拍板锁定）。
+
+## WXG-T-1214
+
+**标题**：对话框标题文案静态化修订（包 D §7-②③ 拍板连带）
+
+**状态**：📋 **立项（2026-12-08 用户拍板）**，待施工。
+
+**范围**（越包 D 白名单 ⇒ 独立单）：
+1. `systems/finish-panel.ts`：`FINISH_PANEL_TITLE '🎊 全部通关'→'全部通关'`、`FINISH_PANEL_TITLE_CHAPTER '🎊 本章通关'→'本章通关'`。
+2. `config/copy-tokens.ts`：`powerup_buy_confirm_title '花 {n} 豆再用？'` 改静态 `'再用一次？'`；**价格读数另起一行**（buyConfirm 调用点排版改造，⚠ 版式须过包 C E4 同口径风险闸：不压钮、不溢出）。
+3. 随迁：`tuning/dialog.ts` 的 `buyConfirm` 注释（恒空串口径废止，待包 D 填值）、相关守卫测试断言、金样 `finish`/对局态重抓（官采干净锚）、`ui-architecture-beads.md §12` 登记、Cocos 镜像 `framework:sync`。
+4. 包 D 侧联动：`spec.md §3.1` #19/#20/#22 行与 `§5`「buyConfirm 不出图」口径由规划端按拍板更新（执行端 ⛔ 不改 spec.md）。
+
+**验收**：文案真源 grep 零 🎊 / 零 `{n}`；定向守卫 + `verify` 全量；金样重抓与包 D 阶段 2 **串行**（同一夹具）。配新轨；③ 每循环 ≈210ms 收音带若真听判碍耳，回退档 = 换 v2b（裸 12ms 构造已全绿）。

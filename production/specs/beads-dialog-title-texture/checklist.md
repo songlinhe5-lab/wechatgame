@@ -10,7 +10,7 @@
 - [x] `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在，导出与包 A `spec.md §3.2` 一致（`DialogTitleKey` **22 键** / `DIALOG_TITLE_TEXTURES` **22 键全空串** / `DIALOG_TITLE_BOX` per-key **全 `{w:0,h:0}`**）
 - [x] 工作树除 `games/beads/package.json` 及存量 `.meta` 脏项（`D games/beads/cocos/assets/themes.meta`、`?? games/beads/cocos/assets/scripts/game/{config/tuning/dialog,view/dialog-shell}.ts.meta`，⛔ 均只报不碰，K-243 + L1）外干净 —— 实测本工作树仅 `M games/beads/package.json` 一项，checklist 所列 `.meta` 脏项**不存在**（只报）
 - [x] 已确认与包 B / C 的施工顺序：**金样本重抓必须串行**（同一夹具，⛔ 不得并发）—— 包 B/C 均已合入，本包阶段 1 未触夹具（`ui-golden.test.ts` 13/13 零漂移）
-- [ ] **阶段 2 入口门（硬阻断）**：`spec.md §7` **八条待拍板项**已获用户逐条拍板，**且**美术轨已交付 21 张正本 + 21 张量化投放件 —— ⛔ 未满足时**只做阶段 1（Task 1）后停下回报**（当前：八条已回报待裁，美术轨未交付 ⇒ 门未开）
+- [ ] **阶段 2 入口门（硬阻断）**：`spec.md §7` **八条待拍板项**已获用户逐条拍板，**且**美术轨已交付 21 张正本 + 21 张量化投放件 —— ⛔ 未满足时**只做阶段 1（Task 1）后停下回报**（**2026-12-08 拍板半门已开**：八条逐条裁定 = ①分族 ②去emoji ③静态化⇒**22 张** ④待命 ⑤⑥另开单 ⑦解除 ⑧Δ≤4；**交付半门未开**：美术轨 `WXG-T-1213` 出图中 + 文案修订 `WXG-T-1214` 待合入 ⇒ 门整体仍未开）
 - [x] 已确认**本包不得自造资产**：⛔ 不用系统字截图 / 程序化出图冒充纹理字体；⛔ 不自行用 sharp 量化生成投放件；⛔ 不填假 textureId 或假 `DIALOG_TITLE_BOX` 宽高 —— 阶段 1 探针页（`temp/title-anchor-probe.html`）仅测系统字锚点偏移、非资产冒充，零资产落库
 
 ## 1. 契约与白名单

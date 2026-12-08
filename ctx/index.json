@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "4a2cfc0eba89f774e52628eec0bc06df24565e757b3d8733924bcca4e4844787",
+      "sha256": "cd751f0c02d976a17f49baa039e2b5470e7b46f306b922d7d5c2db270a8e746b",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 548828 15948 normal",
+          "summary": "1 production/TASKS-DETAIL.md 549777 15982 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "8a505c5cd1744387e3f930e94cdbba8fec752951b0d75ccb9ae86dbd498cfb62",
+      "sha256": "8deffabe2b0ce095f519aff806278e43127133f3bd4307058fad9e47f8d497a4",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 511 行 / 160104 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 513 行 / 160706 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+512 · §待排（backlog，无号，立项时领取…=482+31",
+          "summary": "§WXG 任务台账（SSOT）=1+514 · §待排（backlog，无号，立项时领取…=484+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548828 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15982 行 / 549777 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15949 · §WXG-T-1201=15561+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15983 · §WXG-T-1202=15680+29 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 548828,
-      "lines": 15948,
-      "sha256": "86b925d54aa48db6b14b1f0131905e2bd17577b4e5252060df0c92ee2b0ffe34",
+      "tokens": 549777,
+      "lines": 15982,
+      "sha256": "b1815fb3ee43c8803a4ef18fb91c0cd6d09145c8e373cd17299051bccd62654c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15949,
-          "tokens": 548811,
+          "endLine": 15983,
+          "tokens": 549760,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101477,28 +101477,51 @@
           "level": 2,
           "startLine": 15918,
           "endLine": 15949,
-          "tokens": 1510,
+          "tokens": 1474,
           "summary": "标题：拼豆普通关 BGM 重制（参考《森林里的小餐馆》伴奏曲风 · 候选批）",
           "keywords": [
             "WXG",
             "BGM"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1213",
+          "level": 2,
+          "startLine": 15950,
+          "endLine": 15969,
+          "tokens": 588,
+          "summary": "标题：弹窗标题纹理字体美术轨出图（22 张正本 + 22 张量化投放件）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1214",
+          "level": 2,
+          "startLine": 15970,
+          "endLine": 15983,
+          "tokens": 390,
+          "summary": "标题：对话框标题文案静态化修订（包 D §7-②③ 拍板连带）",
+          "keywords": [
+            "§7",
+            "WXG"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 160104,
-      "lines": 511,
-      "sha256": "6900164532ee687614146a89e9e6ffbdf8550c4f805107073d18c757f6f2e6bc",
+      "tokens": 160706,
+      "lines": 513,
+      "sha256": "20d88c912115753473adc506f012be4f3941da159357d41100aa31a6bb6364d1",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 512,
-          "tokens": 160095,
+          "endLine": 514,
+          "tokens": 160697,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101511,8 +101534,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 482,
-          "endLine": 512,
+          "startLine": 484,
+          "endLine": 514,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -127592,9 +127615,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/checklist.md",
-      "tokens": 3940,
+      "tokens": 3997,
       "lines": 98,
-      "sha256": "b8675479ef727c65e5bde5980bc91a048e7e23f416b0e27601b5c77c81f572c7",
+      "sha256": "dfa50a9f9dfd08372ce5615689a7d2c67e563c68b7c2f21b056b70eab7341cdf",
       "tier": "normal",
       "sections": [
         {
@@ -127602,7 +127625,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 3914,
+          "tokens": 3971,
           "summary": "关联：production/specs/beads-dialog-title-texture/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127618,7 +127641,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 605,
+          "tokens": 662,
           "summary": "阶段 1 已完成（2026-12-08，执行端 Trae）：Task 1 三个 SubTask 全绿并回填 tasks.",
           "keywords": [
             "Trae",
@@ -128130,9 +128153,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/tasks.md",
-      "tokens": 7960,
+      "tokens": 7988,
       "lines": 178,
-      "sha256": "d7966e1c3bd01f0cfba07d66c4bf4ce8197a29270ac0cd7c7e29c46546f55baf",
+      "sha256": "65f8aac3bfedf858bc6f60d7dfebd2892a4e05ad6b62d629318f326d75d88417",
       "tier": "normal",
       "sections": [
         {
@@ -128140,7 +128163,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 179,
-          "tokens": 7935,
+          "tokens": 7963,
           "summary": "关联 Spec：production/specs/beads-dialog-title-texture/spec.md ",
           "keywords": [
             "Tasks",
@@ -128227,7 +128250,7 @@
           "level": 2,
           "startLine": 149,
           "endLine": 170,
-          "tokens": 578,
+          "tokens": 606,
           "summary": "",
           "keywords": [
             "2aa1adcf",
@@ -128275,8 +128298,8 @@
           "level": 3,
           "startLine": 163,
           "endLine": 166,
-          "tokens": 118,
-          "summary": "逐条回报正文与实测数据附表见 checklist.md §4 末「阶段 1 回报明细」——① 填充色分族定版（改色 = ",
+          "tokens": 39,
+          "summary": "逐条回报正文与实测数据附表见 checklist.md §4 末「阶段 1 回报明细」。执行端不代裁。",
           "keywords": [
             "§7",
             "§4",
@@ -128285,16 +128308,17 @@
           ]
         },
         {
-          "anchor": "§停止声明",
+          "anchor": "§停止声明与拍板记录",
           "level": 3,
           "startLine": 167,
           "endLine": 170,
-          "tokens": 61,
-          "summary": "阶段 1 完成并验证（改动仅本件与 checklist.md，零代码 / 零资产 / 零门禁脚本）；⛔ Task 2–7",
+          "tokens": 164,
+          "summary": "阶段 1 完成并验证（改动仅本件与 checklist.md，零代码/资产/门禁脚本）；⛔ Task 2–7 未开工。2",
           "keywords": [
             "checklist",
             "Task",
-            "停止声明"
+            "停止声明与拍",
+            "板记录"
           ]
         },
         {
