@@ -126573,9 +126573,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/checklist.md",
-      "tokens": 2378,
+      "tokens": 2471,
       "lines": 62,
-      "sha256": "82d3b7036aad75596f0e7c6f84e19d2b1907809215ad74746d6115d2355a97a2",
+      "sha256": "63d38b8bf85eb2d8fddff9d54828b0c6c340f4c0d5dbb2ae9950c3bdf1166003",
       "tier": "normal",
       "sections": [
         {
@@ -126583,7 +126583,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 63,
-          "tokens": 2355,
+          "tokens": 2449,
           "summary": "关联：production/specs/beads-dialog-play-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126600,7 +126600,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 258,
-          "summary": "[ ] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
+          "summary": "[x] git log --grep=\"WXG-T-1207\" --oneline -3 可见 WXG-T-1207（包",
           "keywords": [
             "git",
             "log",
@@ -126615,8 +126615,8 @@
           "level": 2,
           "startLine": 12,
           "endLine": 22,
-          "tokens": 488,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）",
+          "tokens": 535,
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（无越界、无夹带并发未提交改动）※ 两处扩单经用户 2026",
           "keywords": [
             "§4",
             "spec",
@@ -126629,7 +126629,7 @@
           "startLine": 23,
           "endLine": 33,
           "tokens": 437,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -126645,7 +126645,7 @@
           "startLine": 34,
           "endLine": 44,
           "tokens": 316,
-          "summary": "[ ] 受影响守卫测试全绿且未削弱既有断言：pause-modal / pause-settings / clear-p",
+          "summary": "[x] 受影响守卫测试全绿且未削弱既有断言：pause-modal / pause-settings / clear-p",
           "keywords": [
             "pause",
             "modal",
@@ -126660,8 +126660,8 @@
           "level": 2,
           "startLine": 45,
           "endLine": 56,
-          "tokens": 541,
-          "summary": "[ ] E1–E14 全部已在 docs/architecture/ui-architecture-beads.md §",
+          "tokens": 587,
+          "summary": "[x] E1–E14 全部已在 docs/architecture/ui-architecture-beads.md §",
           "keywords": [
             "E14",
             "docs",
@@ -126691,17 +126691,17 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/spec.md",
-      "tokens": 7532,
-      "lines": 188,
-      "sha256": "b66f08de0b71aad4c2c071d4efe717d9a74adfa881f069c0b64208f4c0377994",
+      "tokens": 7678,
+      "lines": 190,
+      "sha256": "04cce3dadc63f5d4259d75a8b117ad7cc04def9834065f11da5a3808048e4cf8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框外壳统一 · 包 C：对局侧 6 弹窗迁移 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 189,
-          "tokens": 7512,
+          "endLine": 191,
+          "tokens": 7658,
           "summary": "Feature: beads-dialog-play-migrate",
           "keywords": [
             "Spec",
@@ -126819,8 +126819,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 99,
-          "endLine": 146,
-          "tokens": 903,
+          "endLine": 148,
+          "tokens": 1049,
           "summary": "",
           "keywords": [
             "Hard",
@@ -126843,8 +126843,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 105,
-          "endLine": 134,
-          "tokens": 538,
+          "endLine": 136,
+          "tokens": 684,
           "summary": "games/beads/src/view/view-model.ts",
           "keywords": [
             "games",
@@ -126858,8 +126858,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 135,
-          "endLine": 146,
+          "startLine": 137,
+          "endLine": 148,
           "tokens": 317,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
@@ -126872,8 +126872,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 147,
-          "endLine": 159,
+          "startLine": 149,
+          "endLine": 161,
           "tokens": 659,
           "summary": "❌ 给静态卡加进出场（过关 / 购买确认）—— 用户口径「只统一已有的」；本包保留现状并在 §3.3 E10 显式登记（",
           "keywords": [
@@ -126887,8 +126887,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 160,
-          "endLine": 189,
+          "startLine": 162,
+          "endLine": 191,
           "tokens": 1217,
           "summary": "",
           "keywords": [
@@ -126900,8 +126900,8 @@
         {
           "anchor": "§Scenario 1: 四件入口全量切换（正常主路径）",
           "level": 3,
-          "startLine": 162,
-          "endLine": 165,
+          "startLine": 164,
+          "endLine": 167,
           "tokens": 210,
           "summary": "WHEN 逐一触发对局侧 6 个弹窗（暂停 / 失败·倒计时 / 放弃确认 / 过关 / 全通关 / 冲刺结算 / 购买",
           "keywords": [
@@ -126915,8 +126915,8 @@
         {
           "anchor": "§Scenario 2: 零漂移点逐字节自证",
           "level": 3,
-          "startLine": 166,
-          "endLine": 169,
+          "startLine": 168,
+          "endLine": 171,
           "tokens": 93,
           "summary": "WHEN 对 §3.3 列出的预期零漂移点（暂停底板 + 标题、过关底板、倒计时底板、全部位图按钮、E9 关闭叉）比对迁",
           "keywords": [
@@ -126930,8 +126930,8 @@
         {
           "anchor": "§Scenario 3: 预期漂移逐条登记 + 版式风险闸（⛔ 不允许无登记差异）",
           "level": 3,
-          "startLine": 170,
-          "endLine": 173,
+          "startLine": 172,
+          "endLine": 175,
           "tokens": 160,
           "summary": "WHEN 对 E1–E14 逐条比对；特别地对 E4（购买确认 28px ⇒ 64px）、E2 / E3（40px ⇒ ",
           "keywords": [
@@ -126946,8 +126946,8 @@
         {
           "anchor": "§Scenario 4: 金样本 6 态官采重抓（K-246 / K-248 口径）",
           "level": 3,
-          "startLine": 174,
-          "endLine": 177,
+          "startLine": 176,
+          "endLine": 179,
           "tokens": 216,
           "summary": "WHEN 在干净锚（git status 无未提交改动；若与包 B 并行则串行）执行官方复取器：WXG298_SOURC",
           "keywords": [
@@ -126962,8 +126962,8 @@
         {
           "anchor": "§Scenario 5: 命中与热区零改动（`§20-4`）",
           "level": 3,
-          "startLine": 178,
-          "endLine": 181,
+          "startLine": 180,
+          "endLine": 183,
           "tokens": 96,
           "summary": "WHEN 比对迁移前后 pausePanelLayout / failPanelLayout / clearPanelL",
           "keywords": [
@@ -126978,8 +126978,8 @@
         {
           "anchor": "§Scenario 6: 边界 / 空状态 / 越界",
           "level": 3,
-          "startLine": 182,
-          "endLine": 185,
+          "startLine": 184,
+          "endLine": 187,
           "tokens": 165,
           "summary": "WHEN ① snap.buyConfirmPrice <= 0；② sprintSettleVisible === f",
           "keywords": [
@@ -126994,8 +126994,8 @@
         {
           "anchor": "§Scenario 7: 异常 / 不兼容 + 变异自证（K-144）",
           "level": 3,
-          "startLine": 186,
-          "endLine": 189,
+          "startLine": 188,
+          "endLine": 191,
           "tokens": 148,
           "summary": "WHEN ① drawDialogTitle 收到联合类型外的 titleKey；② 依次施加变异 M1（把购买确认标题",
           "keywords": [
@@ -127013,7 +127013,7 @@
       "path": "production/specs/beads-dialog-play-migrate/tasks.md",
       "tokens": 5505,
       "lines": 96,
-      "sha256": "47e8284d35a5238da5671370080a9283fcf71bc5db96b944c0ef3da6803075cd",
+      "sha256": "c203d42262caec1ad5287fcbf9ce970eeaff1c422dc6b1b1175a348967aa2156",
       "tier": "normal",
       "sections": [
         {
@@ -127054,7 +127054,7 @@
           "startLine": 19,
           "endLine": 80,
           "tokens": 4304,
-          "summary": "[ ] Task 1: 迁移「暂停 / 过关」（位图腿面；暂停零漂移，过关底板不迁）",
+          "summary": "[x] Task 1: 迁移「暂停 / 过关」（位图腿面；暂停零漂移，过关底板不迁）",
           "keywords": [
             "Tasks",
             "Task"

@@ -129,6 +129,8 @@
   - `games/beads/tests/modal-scrim-layer.test.ts`
   - `games/beads/tests/ui-warm-paper-tokens.test.ts`
   - `games/beads/tests/ui-golden.test.ts` / `ui-golden-scenes.ts`（**仅当**场景参数需同步；⛔ 不得改 11 态清单与 `TEN_UNITS`）
+  - `games/beads/tests/bead-style-settings.test.ts`（**扩单 · 用户 2026-12-08 拍板**：scrim 消费点静态台账门随购买确认拆腿同步 `drawModalFrame` 1→0 / 纯遮罩 2→3 / frame 常 α 1→0，**消费点总数不变穷尽性保持**；⛔ 不得削弱其余断言）
+  - `games/beads/src/config/copy-tokens.ts`（**扩单 · 用户 2026-12-08 拍板**：E4 版式风险闸实证原文案 64px 溢出 560 面板 ⇒ 定稿改短「花 {n} 豆再用？」；⛔ 仅该 token）
 - `production/specs/beads-dialog-play-migrate/tasks.md`
 - `production/specs/beads-dialog-play-migrate/checklist.md`
 

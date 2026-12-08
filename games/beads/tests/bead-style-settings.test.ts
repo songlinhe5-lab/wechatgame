@@ -1196,15 +1196,17 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(to).not.toMatch(/rgba\(/);
 
         // `[WXG-T-1170]` 暂停改木板位图腿 ⇒ `drawModalFrame` 消费点 2→1（仅剩购买确认）；
-        // 暂停的遮罩+面板由路由注入 + 视图 blit/缺图腿 `drawPaperPanel` 承担。
-        expect(frameSites.length).toBe(1);
-        // 冲刺结算 / 全通关 = 纯遮罩；底板构成不同，不并入纸面板
+        // `[WXG-T-1209]` 包 C 购买确认拆腿（`drawModalFrame` ⇒ `drawModalScrim` + `drawDialogPlate`，
+        // 同参零漂移，蒙版语义保留 spec §5）⇒ 消费点 1→0；遮罩穷尽总数不变（3 = 3，台账随迁形态）。
+        expect(frameSites.length).toBe(0);
+        // 冲刺结算 / 全通关 / 购买确认（包 C 拆腿后显式直调）= 纯遮罩；底板构成不同，不并入纸面板
         // `[WXG-T-1097]` clear 木牌位图腿 ⇒ 内联蒙版上楼路由（`{clear}:scrim` 前置容器）；fail 同批撤净
-        // ⇒ 纯遮罩消费点 3→2（sprint-settle / finish，全矢量面板）、timeout 1→0。
-        expect(scrimSites.length).toBe(2);
+        // ⇒ 纯遮罩消费点 3→2（sprint-settle / finish，全矢量面板）、timeout 1→0；
+        // `[WXG-T-1209]` 包 C ⇒ 2→3（+ buyConfirm）。
+        expect(scrimSites.length).toBe(3);
         expect(timeoutScrimSites.length).toBe(0); // 蒙版由路由 scrimAlpha 注入（位图腿不得被容器 Graphics 蒙版罩暗）
         expect(settingsSites.length).toBe(0); // v1.8 起对局面板零设置态；唯一设置态消费点 = 菜单 meta-view
-        expect(panelAlphaSites.length).toBe(1); // 购买确认（静态常 α）；暂停已上收路由、过关 v1 缺图腿已清理
+        expect(panelAlphaSites.length).toBe(0); // `[WXG-T-1209]` 包 C：购买确认拆腿后 frame 常 α 参数退场（暂停已上收路由、过关 v1 缺图腿已清理）
         expect(debugOverlay.length).toBe(1); // DEBUG 覆层已搬入 debug-layer（UI-24）
         // 穷尽：view-model 内不得再有裸 `scrimFill`（全部走 ModalFrame；覆层已上楼）。
         const allScrimFill = vm.match(/scrimFill\(UI_SCRIM\.canvas/g) ?? [];
