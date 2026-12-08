@@ -270,3 +270,60 @@ describe('UI-60 P0 — Cocos 作用域映射', () => {
     expect(solo.lastScopeCount).toBe(1);
   });
 });
+
+describe('弹窗关闭残字 —— 被弃用层的标签必须帧尾收口', () => {
+  /** 可见性可追踪的假标签 + 真池（宿主 create 出厂即隐藏，与 bindings 同口径）。 */
+  function visiblePool() {
+    const labels: Array<{ visible: boolean }> = [];
+    const pool = new PooledLabelSource({
+      initial: 0,
+      create: () => {
+        const rec = {
+          visible: false,
+          setText: (): void => {}, setPosition: (): void => {}, setFontSize: (): void => {},
+          setColor: (): void => {}, setAlign: (): void => {}, setSiblingIndex: (): void => {},
+          setVisible: (v: boolean): void => { rec.visible = v; },
+        };
+        labels.push(rec);
+        return rec as never;
+      },
+    });
+    return { pool, labels };
+  }
+
+  it('容器帧 N 有文字、帧 N+1 关闭 ⇒ 帧 N+1 末该层标签全隐藏（否则脏帧门停画 = 永久残留）', () => {
+    const dlg = visiblePool();
+    const def = visiblePool();
+    const dlgScope: CocosUiScopeLike = { graphics: fakeGraphics('d').g, labels: dlg.pool };
+    const defScope: CocosUiScopeLike = { graphics: fakeGraphics('f').g, labels: def.pool };
+    let inDlg = false;
+    const host: CocosUiScopeHostLike = {
+      beginFrame(): void { inDlg = false; dlg.pool.releaseAll(); def.pool.releaseAll(); },
+      enterContainer(): void { inDlg = true; },
+      enterSegment(): void {},
+      exitSegment(): void {},
+      exitContainer(): void { inDlg = false; },
+      get current(): CocosUiScopeLike { return inDlg ? dlgScope : defScope; },
+    };
+    const renderer = new CocosRenderModelRenderer(
+      fakeGraphics('x').g, def.pool, colors, viewport(), { scopeHost: host },
+    );
+
+    // 帧 1：弹窗开（两条标题文字）
+    const b1 = new RenderModelBuilder(200, 400);
+    b1.begin();
+    b1.beginContainer('dlg');
+    b1.text(10, 10, 'T1');
+    b1.text(20, 20, 'T2');
+    b1.endContainer();
+    renderer.draw(b1.end());
+    expect(dlg.labels.filter((l) => l.visible)).toHaveLength(2);
+
+    // 帧 2：弹窗关（只剩底页一条文字）⇒ 本帧末 dlg 层必须收口
+    const b2 = new RenderModelBuilder(200, 400);
+    b2.begin();
+    b2.text(0, 0, 'BG');
+    renderer.draw(b2.end());
+    expect(dlg.labels.every((l) => !l.visible)).toBe(true);
+  });
+});

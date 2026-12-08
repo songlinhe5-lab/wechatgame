@@ -392,6 +392,8 @@ export class CocosRenderModelRenderer implements Renderer {
   // `[UI-60 P0]` 作用域计数与 DEC-5 标签计数（均为复用数组/标量，⛔ 逐帧新建）。
   private readonly _scopeHost: CocosUiScopeHostLike | undefined;
   private readonly _seenScopes: CocosUiScopeLike[] = [];
+  /** 残字修复：上一帧落过笔的作用域快照（稳定数组复用，热路径零分配）。 */
+  private readonly _prevScopes: CocosUiScopeLike[] = [];
   private _lastPaintedScope: CocosUiScopeLike | null = null;
   private _labelSeq = 0;
   /** `[WXG-T-1111]` 宿主注入的墙钟；未注入 ⇒ 分段计时整段短路。 */
@@ -745,6 +747,19 @@ export class CocosRenderModelRenderer implements Renderer {
     // 未实现 `endFrame` 的标签源（旧宿主 / 测试假件）零调用，行为不变。
     const seen = this._seenScopes;
     for (let i = 0; i < seen.length; i += 1) seen[i]!.labels.endFrame?.();
+    // **残字修复（WXG-T-1210 善后）**：上帧落过笔、本帧被弃用的作用域（= 弹窗关闭的容器层）
+    // 不在 `seen` 里 ⇒ 帧首 `releaseAll` 被 `_closed` 门放行不隐藏、帧尾 seen 循环又不覆盖它；
+    // 若脏帧门随后停画（底页静止）⇒ `beginFrame` 永不再执行 ⇒ 该层标签永久 `active` = 残字。
+    // 收口 = 对这些层调 `endFrame`（本帧没借出 ⇒ `_used=0` ⇒ `trim(0)` 全隐藏），同帧清账。
+    const prev = this._prevScopes;
+    for (let i = 0; i < prev.length; i += 1) {
+      const stale = prev[i]!;
+      let kept = false;
+      for (let j = 0; j < seen.length; j += 1) if (seen[j] === stale) { kept = true; break; }
+      if (!kept) stale.labels.endFrame?.();
+    }
+    prev.length = 0;
+    for (let i = 0; i < seen.length; i += 1) prev.push(seen[i]!);
     if (this._labels.endFrame) this._labels.endFrame();
     // `[WXG-T-1125]` 帧尾（载体池位回收 + 标签尾段）也算这次 draw 的成本，归「余」段：
     // 否则 `绘 − (矢+位+文+余)` 会留下一条无主的尾巴，被误读成「漏计了一块」

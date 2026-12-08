@@ -15980,3 +15980,9 @@ tick 18.1  引 3.5  空 16.4 ms
 4. 包 D 侧联动：`spec.md §3.1` #19/#20/#22 行与 `§5`「buyConfirm 不出图」口径由规划端按拍板更新（执行端 ⛔ 不改 spec.md）。
 
 **验收**：文案真源 grep 零 🎊 / 零 `{n}`；定向守卫 + `verify` 全量；金样重抓与包 D 阶段 2 **串行**（同一夹具）。配新轨；③ 每循环 ≈210ms 收音带若真听判碍耳，回退档 = 换 v2b（裸 12ms 构造已全绿）。
+
+## WXG-T-1216
+
+**标题**：弹窗关闭残字修复（Cocos 容器层 × 脏帧门）
+
+**状态**：✅ **完成（2026-12-09，执行端 Trae）**：用户报「对话框关闭时候，文字都还残留在页面上」。**根因链**（Node 复现用例先红证实）：① `CocosRenderModelRenderer` 帧尾只对**本帧** `_seenScopes` 收 `labels.endFrame()`；② 弹窗关闭帧该容器层不在 seen ⇒ 帧首 `releaseAll` 又因 T-1125 `_closed` 门（上帧已收口 ⇒ 只复位不隐藏，保复用位免翻转）**放行不隐藏**；③ 底页静止 ⇒ `app.ts::_render` 脏帧门 `sig === _lastSig` 直接 return ⇒ `beginFrame` 永不执行 ⇒ 该层 Labels 恒 `node.active=true` = **永久残字**。harness canvas2d 即时模式结构性不可见（金样/盲审覆盖不到的 Cocos 端盲区）。**修复**：`_prevScopes` 上帧作用域快照（稳定数组，热路径零分配）+ 帧尾对「上帧落过笔、本帧弃用」层补 `endFrame`（该层本帧 `_used=0` ⇒ `trim(0)` 全隐藏，同帧清账无鬼影帧）；复用层行为逐字不变（免翻转优化保留）。**验证**：复现用例（`cocos-ui-scope.test.ts` 新增 describe，修前红→修后绿）7/7；framework 全量 **736/736**；`framework:sync` 镜像 beads/breakout 两件；`pnpm run verify` **26/26**。**遗留 [R]**：真机复验关闭弹窗后残字消失（AppID + 密钥解除后补）。
