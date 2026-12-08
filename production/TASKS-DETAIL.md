@@ -15775,7 +15775,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框外壳统一 · 包 A：DialogShell 契约与唯一入口（零视觉漂移）
 
-**状态**：🔄 **施工毕/待盲审**（2026-12-08，Trae 执行轨；施工 `ee3a9107` + checklist 键数勘正 `3cfd9d6b` 均已推送 `origin/develop`；Base `8189d909`）
+**状态**：✅ **完成（2026-12-08，一轮独立盲审 PASS 零 P0/P1；施工 `ee3a9107` + 勘正 `3cfd9d6b` + 执行收尾 `a25df9c6`，解锁包 B `WXG-T-1208` / 包 C `WXG-T-1209`）**
 
 **施工记录与实测摘要（2026-12-08 Trae）**：
 1. **落码**：新增 `config/tuning/dialog.ts`（`DIALOG_CLOSE 44/56/11` / `DialogTitleKey` **22 键** / 纹理 id 表全空串 / per-key `DIALOG_TITLE_BOX {0,0}`）+ `view/dialog-shell.ts`（四入口 + 五换算器 re-export；标题腿 resolver 抛错被吞落缺图腿）+ `tests/dialog-shell.test.ts` **34 例**；Task 3 **不适用**（编译零「未导出」报错，五个外壳文件连 `export` 都未补，`git diff` 为空）。
@@ -15794,7 +15794,12 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **白名单**：新增 `src/config/tuning/dialog.ts` / `src/view/dialog-shell.ts` / `tests/dialog-shell.test.ts`；修改仅限 `view/{modal-frame,ui-theme,ui-widgets,meta-widgets,wood-controls}.ts`（**仅补 `export`**）与守卫测试 `tests/{modal-frame,ui-theme,ui-widgets,dialog-center,modal-scrim-layer,ui-warm-paper-tokens}.test.ts`（⛔ 不削弱既有断言）+ `cocos/assets/scripts/**`（仅 `framework:sync` 镜像）；⛔ 禁触任何 `.scene`/`.prefab`/`.meta`（L1）、`games/beads/package.json`（存量 dirty 只报不碰，K-243）、`view/palette.ts`、17 个弹窗的绘制调用点（归包 B / C）、`systems-index.md`。
 
-**产出**：`production/specs/beads-dialog-shell-kit/{spec,tasks,checklist}.md`；Base `8189d909`。教训引用：K-046 / K-052 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243。
+**独立盲审复测（2026-12-08 Neon，`wxgame-handoff-review`）**：
+- 白名单与红线：`1f205209..ee3a9107` 仅新增 `config/tuning/dialog.ts`、`view/dialog-shell.ts`、`tests/dialog-shell.test.ts`、2 份 Cocos 镜像并回填 `tasks.md`/`checklist.md`（+ pre-commit 自动更新 `ctx/index.json` 中该两文索引块），零越界、L1–L5 全守、17 弹窗调用点与 5 份既有外壳文件零改动；
+- 门禁与单测：定向 8 文件 **90/90**（`dialog-shell` 34/34 + 回归六件 43/43 + `ui-golden` 13/13 零漂移）；`typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `framework:sync:check` / `check:links` / `check:tasks` 全绿；`kb:sync --task=WXG-T-1207` 新增 0 / 修改 0 / 激活 0 / 归档 0；
+- 并发隔离归因（K-076/K-243）：在合并并发提交 `420ceae0`（`WXG-T-1211`）后的树上跑 `verify` 为 24/26（2 FAIL：`tests/bead-render.test.ts:1165` 色表锁 sha1 变更系 `420ceae0` 调整 `palette.ts` 声明顺序；`ctx:check` 索引过期系 `420ceae0` 误将 `ctx/index.json` 中 `beads-dialog-shell-kit/{checklist,tasks}.md` 回退到旧 sha256），均与 `ee3a9107` 无关；2 条非阻断 P2 记注（`drawDialogPlate` 可对称复用 `safeBitmapReady` + 非空守卫；`checklist §3` 误注 `ctx:check` 不在 verify 内，实为 `selftest:fast` 子项）。
+
+**产出**：`production/specs/beads-dialog-shell-kit/{spec,tasks,checklist}.md`；`games/beads/src/{config/tuning/dialog,view/dialog-shell}.ts`（+ 2 份 `framework:sync` 镜像）；`games/beads/tests/dialog-shell.test.ts`；Base `8189d909` → 施工 `ee3a9107`。教训引用：K-046 / K-052 / K-076 / K-082 / K-110 / K-144 / K-167 / K-186 / K-243。
 
 ## WXG-T-1208
 

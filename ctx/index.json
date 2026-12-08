@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "1ab66cbb462f500795e8b0943f4c93dc6aec32298499c238b1951b3c3ee556b4",
+      "sha256": "fc1473a6cba09ac5a7d4f62a194e588c36907b60a040bf6bc730f1f07535a585",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 545003 15895 normal",
+          "summary": "1 production/TASKS-DETAIL.md 545438 15900 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "979ed79ca59e0af4627b0192b320562844b40cbb1ee07d7164e2e433fe172158",
+      "sha256": "39d2299ded575db884feea52a57160d98e422b89986fcc6a3f5a67fb2d69845a",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 510 行 / 159314 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 510 行 / 159370 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15895 行 / 545003 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15900 行 / 545438 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15896 · §WXG-T-1201=15561+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15901 · §WXG-T-1201=15561+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 545003,
-      "lines": 15895,
-      "sha256": "67b4be5111f52e1bab2e312dd730dbb5ca057c4ed014477af816a42ac03d8cb0",
+      "tokens": 545438,
+      "lines": 15900,
+      "sha256": "e2926efe4de6e272b2202826cc12f103670e55d921fe08b1d111e083579a3d89",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15896,
-          "tokens": 544987,
+          "endLine": 15901,
+          "tokens": 545421,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101420,8 +101420,8 @@
           "anchor": "§WXG-T-1207",
           "level": 2,
           "startLine": 15774,
-          "endLine": 15798,
-          "tokens": 1915,
+          "endLine": 15803,
+          "tokens": 2350,
           "summary": "标题：对话框外壳统一 · 包 A：DialogShell 契约与唯一入口（零视觉漂移）",
           "keywords": [
             "WXG",
@@ -101431,8 +101431,8 @@
         {
           "anchor": "§WXG-T-1208",
           "level": 2,
-          "startLine": 15799,
-          "endLine": 15819,
+          "startLine": 15804,
+          "endLine": 15824,
           "tokens": 1361,
           "summary": "标题：对话框外壳统一 · 包 B：菜单侧 11 弹窗迁移",
           "keywords": [
@@ -101442,8 +101442,8 @@
         {
           "anchor": "§WXG-T-1209",
           "level": 2,
-          "startLine": 15820,
-          "endLine": 15839,
+          "startLine": 15825,
+          "endLine": 15844,
           "tokens": 1756,
           "summary": "标题：对话框外壳统一 · 包 C：对局侧 6 弹窗迁移（含放弃确认子框）",
           "keywords": [
@@ -101453,8 +101453,8 @@
         {
           "anchor": "§WXG-T-1210",
           "level": 2,
-          "startLine": 15840,
-          "endLine": 15870,
+          "startLine": 15845,
+          "endLine": 15875,
           "tokens": 2705,
           "summary": "标题：对话框外壳统一 · 包 D：标题纹理字体资产与接线（两阶段，依赖美术轨）",
           "keywords": [
@@ -101464,8 +101464,8 @@
         {
           "anchor": "§WXG-T-1211",
           "level": 2,
-          "startLine": 15871,
-          "endLine": 15896,
+          "startLine": 15876,
+          "endLine": 15901,
           "tokens": 1673,
           "summary": "标题：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）",
           "keywords": [
@@ -101476,9 +101476,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159314,
+      "tokens": 159370,
       "lines": 510,
-      "sha256": "3e659069aba456e250da7d08e0c3e4d3bc5c109b7dbcf66323864c3f35f6abd3",
+      "sha256": "330e3d4cfb9ac1010aaa61826f404349555d8dc7c582683915f3c0f95e01f3e5",
       "tier": "hot",
       "sections": [
         {
@@ -101486,7 +101486,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 511,
-          "tokens": 159305,
+          "tokens": 159362,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126126,9 +126126,9 @@
     },
     {
       "path": "production/specs/beads-dialog-menu-migrate/spec.md",
-      "tokens": 7257,
+      "tokens": 7224,
       "lines": 200,
-      "sha256": "fed76f51799e5fb749629ee7ad8d0256a6a00300c59f3b8602b68fbf8793e9d0",
+      "sha256": "d5404bb2bc6ee8100e77d077ecdc668b9f6c153e94fe225031512458ffd184fa",
       "tier": "normal",
       "sections": [
         {
@@ -126136,7 +126136,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 201,
-          "tokens": 7237,
+          "tokens": 7204,
           "summary": "Feature: beads-dialog-menu-migrate",
           "keywords": [
             "Spec",
@@ -126648,9 +126648,9 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/spec.md",
-      "tokens": 7504,
+      "tokens": 7498,
       "lines": 188,
-      "sha256": "bf8f38489a89e0bbaa83a4454211fcacccdd185e56decfd19c6e9fd53318a4fc",
+      "sha256": "c7531ec3db55939dee061cf6cb7ba5d489b924a5e2b5add39a5a8f791bc342b2",
       "tier": "normal",
       "sections": [
         {
@@ -126658,7 +126658,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 189,
-          "tokens": 7483,
+          "tokens": 7478,
           "summary": "Feature: beads-dialog-play-migrate",
           "keywords": [
             "Spec",
@@ -127051,9 +127051,9 @@
     },
     {
       "path": "production/specs/beads-dialog-shell-kit/checklist.md",
-      "tokens": 2012,
+      "tokens": 2058,
       "lines": 53,
-      "sha256": "86554c68f22b10babdceea475c65b17602869db296ea652a51b654a20cc01d9a",
+      "sha256": "2946267294c9ca6e18a101bf4c34b5ead0be607195647bd87490bb0f66131321",
       "tier": "normal",
       "sections": [
         {
@@ -127061,7 +127061,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 54,
-          "tokens": 1987,
+          "tokens": 2033,
           "summary": "关联：production/specs/beads-dialog-shell-kit/spec.md ｜ tasks.m",
           "keywords": [
             "Checklist",
@@ -127140,15 +127140,15 @@
           "level": 2,
           "startLine": 46,
           "endLine": 54,
-          "tokens": 307,
-          "summary": "用户 2026-12-08 令提前执行收尾（盲审仍待 wxgame-handoff-review 对 ee3a9107+",
+          "tokens": 353,
+          "summary": "2026-12-08 wxgame-handoff-review（Neon）已对 ee3a9107（+ 勘正 3cfd9",
           "keywords": [
             "PASS",
             "wxgame",
             "handoff",
             "review",
-            "ee3a9107",
-            "收尾闭环"
+            "Neon",
+            "ee3a9107"
           ]
         }
       ]

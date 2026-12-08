@@ -45,9 +45,9 @@
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 
-> 用户 2026-12-08 令提前执行收尾（盲审仍待 `wxgame-handoff-review` 对 `ee3a9107`+`3cfd9d6b` 核验）。
+> 2026-12-08 `wxgame-handoff-review`（Neon）已对 `ee3a9107`（+ 勘正 `3cfd9d6b`）完成一轮独立零信任盲审，结论 **PASS（零 P0/P1，2 条非阻断 P2 记注）**，正式转正并解锁包 B/C。
 
-- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1207` 完成状态与实测摘要（🔄 施工毕/待盲审；含键数勘正、verify 26/26、变异红账、环境红只报）
-- [x] `pnpm run kb:sync -- --task=WXG-T-1207` 已执行：**新增 0 / 修改 0 / 活跃 249（本次新补号 0）/ 归档 0**，nextId = K-253，工作树与产物一致未改写
-- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推）：施工 `ee3a9107`、勘正 `3cfd9d6b`、收尾提交随本笔；取证 `git ls-remote` + `git reflog show origin/develop`（见会话结论）
-- [x] 已向包 B（`WXG-T-1208`）/ 包 C（`WXG-T-1209`）交付入口清单与「已知差异」两条（落点 = `TASKS-DETAIL.md §WXG-T-1207` 施工记录第 4 条：① 底板缺图腿差异；② 标题投影色/α 统一后 clear 态预期漂移须串行重抓；另附 `buyConfirm` 纹理腿恒不可达提醒）
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1207` 完成状态与实测摘要（✅ 完成：盲审复测定向 8 文件 90/90、金样本 13/13 零漂移、L1–L5/白名单全绿）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1207` 已执行：**新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 249，nextId = K-253，工作树与产物一致未改写）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推）：施工 `ee3a9107`、勘正 `3cfd9d6b`、执行收尾 `a25df9c6`、盲审转正随本笔；取证 `git ls-remote` + `git reflog show origin/develop`
+- [x] 已向包 B（`WXG-T-1208`）/ 包 C（`WXG-T-1209`）交付入口清单（两包 `spec.md` Base Commit 已锁定 `ee3a9107`）与「已知差异」两条（落点 = `TASKS-DETAIL.md §WXG-T-1207` 施工记录第 4 条：① 底板缺图腿差异；② 标题投影色/α 统一后 clear 态预期漂移须串行重抓；另附 `buyConfirm` 纹理腿恒不可达提醒）
