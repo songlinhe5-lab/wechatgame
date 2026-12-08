@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "5d8e25a539e0bbb8901dbe413919b850781077da9098b6fb5fe4d6250c948e38",
+      "sha256": "db9e4881c1ae67e28ad77573ae0b6c48eef2287d28c80327d482f4b425c6b7be",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 545540 15900 normal",
+          "summary": "1 production/TASKS-DETAIL.md 546235 15909 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f7f068593a3a66515b3fc823ba7afed471cb95e950cecbcbef52ce9dd7f5bdcd",
+      "sha256": "42fc28997553f5a72d1fb112a8c99c2b38ffd53699654fa23c1f1a1a8657ec71",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 510 行 / 159361 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 510 行 / 159373 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15900 行 / 545540 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15909 行 / 546235 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15901 · §WXG-T-1201=15561+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+15910 · §WXG-T-1201=15561+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81397,17 +81397,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 545540,
-      "lines": 15900,
-      "sha256": "09b1161d83ccf6640b26332c54d05e84a537f06a38f821e1982df32a70bc2467",
+      "tokens": 546235,
+      "lines": 15909,
+      "sha256": "0d6ced98df5370dbe73016e0ef66961e084e5f3933218cb0b3d6d7c63f4a0a5e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 15901,
-          "tokens": 545523,
+          "endLine": 15910,
+          "tokens": 546218,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101465,8 +101465,8 @@
           "anchor": "§WXG-T-1211",
           "level": 2,
           "startLine": 15876,
-          "endLine": 15901,
-          "tokens": 1775,
+          "endLine": 15910,
+          "tokens": 2470,
           "summary": "标题：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）",
           "keywords": [
             "WXG"
@@ -101476,9 +101476,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159361,
+      "tokens": 159373,
       "lines": 510,
-      "sha256": "5decaa6c29d5383882eb9bba948c93b4ed0ae34b4b69b1490d256b48854cda83",
+      "sha256": "7db1ff2e277cc18b91d18c0667f658bc333c5909ce9bdc67f7257b68db41e019",
       "tier": "hot",
       "sections": [
         {
@@ -101486,7 +101486,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 511,
-          "tokens": 159353,
+          "tokens": 159364,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -125515,9 +125515,9 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/checklist.md",
-      "tokens": 2302,
+      "tokens": 2496,
       "lines": 57,
-      "sha256": "ebefbe0c017f81aaa191ac4e74921f2bb0aa3a8633d1fe5e8b6c2778d128df6e",
+      "sha256": "437c30f09d081fd3d0667960a8d761338de59598f7a735796134e2ca420d3b6e",
       "tier": "normal",
       "sections": [
         {
@@ -125525,7 +125525,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 58,
-          "tokens": 2284,
+          "tokens": 2478,
           "summary": "关联：production/specs/beads-color-cue-shine/spec.md ｜ tasks.md",
           "keywords": [
             "Checklist",
@@ -125541,7 +125541,7 @@
           "level": 2,
           "startLine": 10,
           "endLine": 18,
-          "tokens": 457,
+          "tokens": 449,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（8 改 + 1 新增测试 + 文档 2 + 台账 2",
           "keywords": [
             "§4",
@@ -125570,8 +125570,8 @@
           "level": 2,
           "startLine": 27,
           "endLine": 42,
-          "tokens": 685,
-          "summary": "[ ] tests/color-cue-perceptibility.test.ts 六组用例齐全且真实断言（不 exp",
+          "tokens": 787,
+          "summary": "[x] tests/color-cue-perceptibility.test.ts 六组用例齐全且真实断言（不 exp",
           "keywords": [
             "tests",
             "color",
@@ -125586,7 +125586,7 @@
           "level": 2,
           "startLine": 43,
           "endLine": 50,
-          "tokens": 399,
+          "tokens": 404,
           "summary": "[x] src ↔ mirror 逐字一致（K-110）：{motion,palette,scene-vfx,play-",
           "keywords": [
             "src",
@@ -125602,8 +125602,8 @@
           "level": 2,
           "startLine": 51,
           "endLine": 58,
-          "tokens": 225,
-          "summary": "[ ] production/TASKS.md 主表 WXG-T-1211 行 + production/TASKS-D",
+          "tokens": 321,
+          "summary": "[x] production/TASKS.md 主表 WXG-T-1211 行 + production/TASKS-D",
           "keywords": [
             "PASS",
             "production",
@@ -125923,9 +125923,9 @@
     },
     {
       "path": "production/specs/beads-color-cue-shine/tasks.md",
-      "tokens": 4806,
+      "tokens": 4920,
       "lines": 129,
-      "sha256": "c02f93db88ceb9d551d7c5bb6a0de6b054bcfdeec2a3d8c19e0f26e24ec97ce1",
+      "sha256": "868326f6eb9d36fe3dd3557207ee08466ebd26c3e79139ef202e5acbbbcccf7d",
       "tier": "normal",
       "sections": [
         {
@@ -125933,7 +125933,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 130,
-          "tokens": 4789,
+          "tokens": 4904,
           "summary": "关联 Spec：production/specs/beads-color-cue-shine/spec.md ｜ Tas",
           "keywords": [
             "Tasks",
@@ -125965,7 +125965,7 @@
           "level": 2,
           "startLine": 21,
           "endLine": 110,
-          "tokens": 3756,
+          "tokens": 3871,
           "summary": "[x] Task 1: 规格回写（先文档后代码，K-053）｜1f205209 check:links + ctx:ch",
           "keywords": [
             "Tasks",

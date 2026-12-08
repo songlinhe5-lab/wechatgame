@@ -15877,7 +15877,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：拼豆单色齐备光带可感知性升级（时序重分配 + 包络换形 + 宣告墨分流）
 
-**状态**：🔄 **施工中·中断点已重锁**（2026-12-08：Task 1–6 入库 `1f205209`/`420ceae0`；中断点裁决 ① 将阈值 `0.45→0.27` 并增 `SubTask 7.0` 回填 4 处值 + 还原 `TRAY_DOT_INK` 声明位守色表锁，待执行端从 `7.0`/Task 7 续做；Base `06c776f6`）
+**状态**：✅ **施工完成·待盲审**（2026-12-08：Task 1–6 入库 `1f205209`/`420ceae0`；中断点裁决 ① 阈值 `0.45→0.27` 重锁后续做，`SubTask 7.0` `ba9c9ebf`、`7.1/7.2` `85e6649d`、渲染腿 typecheck 修正 `c6a519a7`；定向 `color-cue-perceptibility` **6/6**、守卫六件 **158/158**、`bead-render` **39/39**（色表锁 `3ced7c3efd04` 复原绿）、`ui-golden`+`ux03` **35/35 零漂移**（夹具 `grep -c colorWave` = 0 双证）；`verify` **26/26**（PASS 26/WARN 0/SKIP 0/FAIL 0）；`kb:sync` 沉淀 0/0/0/0；Base `06c776f6` → 终点 `c6a519a7`）
 
 **背景**：用户令「珠面某个颜色都填满了，会有光影效果，但是光影效果不明显而且过快，参考最佳实践调整下」。目标 = 默认 `pulse` 档的**单色齐备提示**（`COLOR_WAVE_*` 常量族，正本 `ux-spec.md §5` 该行）。三问三答拍板：交付 = 交接包、方案 = D 全做、**通道总长保持 800ms**。
 
@@ -15898,3 +15898,12 @@ tick 18.1  引 3.5  空 16.4 ms
 **产出**：`production/specs/beads-color-cue-shine/{spec,tasks,checklist}.md`（spec 232 行 / tasks 117 行 / checklist 52 行）。教训引用：K-046 / K-051 / K-052 / K-053 / K-082 / K-083 / K-110 / K-114 / K-142 / K-144 / K-243。
 
 **沉淀候选（本轮 2 条，⛔ 未入账，待执行批 `kb:sync`）**：① `[流程对账]` 交接包落盘期间并发会话会连续推进 HEAD，基线必须在**写盘动作前最后一刻**重取 `git rev-parse HEAD`，⛔ 复用侦察阶段的首读值（本轮两次漂移）；② `[工具链台账]` `production/TASKS.md` 头注行极长，`grep -n | head` 会只回显该行而吞掉后续命中 ⇒ 领号核号须用 `grep -rl` 或 `cut -c1-140` 限宽，否则误判号空闲。
+
+**执行端施工记录（Trae，2026-12-08，续 `SubTask 7.0` 起）**：
+- **7.0** `ba9c9ebf`：`CUE_INK_LIGHT_THRESHOLD` 四处 `0.45→0.27`（ux-spec §5 行 / CHANGELOG v1.65 / src `palette.ts` / cocos 镜像）；`TRAY_DOT_INK` 还原 `EXPAND_BTN_TEXT` 后原位，`FALLBACK_CUE_INK` 与 `DEMO_BEAD_INKS`（零 hex 字面量）下移其后避 TDZ ⇒ 色表锁 59 枚顺序复原（`bead-render` ④ 绿）。
+- **7.1** `85e6649d` + `c6a519a7`：新增 `color-cue-perceptibility.test.ts` 六组 6/6——④ 全色板门按 JSON 真源 1,710 枚逐色 `Cr≥3 ∧ ΔL*≥12` **0 失败**（最差 Cr=3.06 / ΔL*=12.04，分流两侧 917/793 皆有成员）+ 实构路抽验等值；⑥ 渲染腿实测峰值环 α=0.9∧线宽=3∧罩层 fill == `withAlpha(cueInk,0.42)`、邻色格通道内**逐字节零串色**、归零自清。
+- **7.2**：`iron-finale` 常量守卫追加 `TRAVEL=400/FLASH=400` 两腿（原三断言逐字保留）；`scene-vfx` pulse 错峰注记 + 邻色罩层零串色守卫随 `420ceae0` 已入库；守卫六件 158/158。
+- **7.3 / Task 8**：`check:frozen-values` OK（本单数值不在 §3、未误登记）；`ui-golden`+`ux03` 35/35 零漂移；`verify` 26/26。
+- **Task 9**：台账两件回填；`kb:sync --task=WXG-T-1211` 新增 0 / 修改 0 / 激活 0 / 归档 0（执行端 2 条候选见下）。
+- **harness 目检（文字结论代截图，spec 允许）**：`pulse` 峰值 α/线宽/墨由 ⑥ 命令级钉死；`jump`/`off` 数值零变更（守卫绿）；`lock` 墨换源由 `scene-vfx` lock 用例钉死；浅/深珠两档由 ④⑤ 阈值分流腿各覆盖。
+- **执行端沉淀候选（2 条，⛔ 未入账）**：① `[流程对账]` 交接包数值契约须与验收门**联立可解性实证**后再锁（本轮 0.45 × 3:1 全色板门数学不相容 ⇒ 381 色破门，中断一轮施工）；② `[工具链门禁]` `framework:sync` 会把工作树未跟踪 src 新文件一并暂存到镜像目录 ⇒ 并发施工期 sync 后必须 `git status` 核暂存集再提交（本轮已隔离还原 5 件他单文件）。

@@ -66,15 +66,15 @@
     - **具体改法**：与 `src` 对应文件逐字一致，**唯一差异 = `import` 路径不带 `.js` 后缀**（用 `diff <(sed 's/\.js'"'"'/'"'"'/g' src 文件) 镜像文件` 之类方式自查）；⛔ 不新建文件 ⇒ 无 `.meta` 需求（L1）
     - **验证命令**：`pnpm run cocos:check && pnpm run check:es5spread`
 
-- [ ] Task 7: 阈值重锁回填 + 机验与守卫
-  - [ ] SubTask 7.0: 阈值重锁回填（0.45 → 0.27）与色表锁修复（文档 + src + cocos 同批）
+- [x] Task 7: 阈值重锁回填 + 机验与守卫｜`ba9c9ebf` + `85e6649d` + `c6a519a7`
+  - [x] SubTask 7.0: 阈值重锁回填（0.45 → 0.27）与色表锁修复（文档 + src + cocos 同批）｜typecheck + bead-render 39（色表锁绿）+ scene-vfx + sync:check + cocos:check + links 全绿
     - **目标文件**：`games/beads/design/ux/ux-spec.md`、`games/beads/design/ux/CHANGELOG-ux-spec.md`、`games/beads/src/view/palette.ts`、`games/beads/cocos/assets/scripts/game/view/palette.ts`（均已在 `spec.md §4` 白名单内）
     - **具体改法**：
       1. `ux-spec.md §5`「单色齐备提示」行：`relativeLuminance ≥ 0.45` 改为 **`relativeLuminance ≥ 0.27`**（可括号注 `~~0.45~~ 裁决 ① 重锁`）；`CHANGELOG-ux-spec.md` v1.65 条目：`L≥0.45` 改为 **`L≥0.27`**（注 2026-12-08 裁决 ①：解析界 0.2767 ⇒ 0.27 过全色板 3:1 + ΔL*≥12）；
       2. `src/view/palette.ts`：`CUE_INK_LIGHT_THRESHOLD = 0.27`（同步更新注释说明解析界 0.2767 与 1,710 色零失败）；**同时修复 `420ceae0` 引入的色表锁漂移**——把 `export const TRAY_DOT_INK = '#FFF6E8';` **还原回原位**（紧随 `EXPAND_BTN_TEXT` 之后），把不含任何 `#RRGGBB` 字面量的 `export const FALLBACK_CUE_INK = TRAY_DOT_INK;` 与 `export const DEMO_BEAD_INKS: BeadInks = ...` 移到 `TRAY_DOT_INK` 之后（零 TDZ 且 59 枚 hex 顺序不变，恢复 `bead-render.test.ts:1165` sha1 = `3ced7c3efd04`）；
       3. `cocos/assets/scripts/game/view/palette.ts`：与 `src` 逐字节同步（唯一差异 = `import` 去 `.js` 后缀）。
     - **验证命令**：`pnpm --filter @wxgame/beads run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/bead-render.test.ts tests/scene-vfx.test.ts && pnpm run framework:sync:check && pnpm run cocos:check && pnpm run check:links`
-  - [ ] SubTask 7.1: 新增可感知性与派生时序单测
+  - [x] SubTask 7.1: 新增可感知性与派生时序单测｜6/6 绿（④ 全色板 1,710 枚双门 0 失败）
     - **目标文件**：`games/beads/tests/color-cue-perceptibility.test.ts`（新增）
     - **具体改法**：至少 6 组用例 ——
       ① `COLOR_WAVE_SWEEP_MS === 800` 且 `TRAVEL + FLASH === SWEEP`（不变式）；
@@ -85,25 +85,25 @@
       ⑥ 渲染腿：用 harness 建一盘并推 `colorWaveProgress`，断言参与格峰值帧 α == `COLOR_WAVE_GLAZE_ALPHA`、环 `lineWidth` == 3、非参与色格与该色静息帧绘制命令**逐字节等长**（零串色，吸收原 `ui-render-model` 腿）、`colorWaveProgress` 归零后参与格零 cw 图元。
       ⛔ 禁止削弱任何既有断言换取绿灯。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/color-cue-perceptibility.test.ts`
-  - [ ] SubTask 7.2: 既有守卫补腿与复核（白名单已含，勿新开文件）
+  - [x] SubTask 7.2: 既有守卫补腿与复核（白名单已含，勿新开文件）｜守卫六件 158/158 绿
     - **目标文件**：`games/beads/tests/iron-finale.test.ts`、`games/beads/tests/scene-vfx.test.ts`
     - **具体改法**：
       - `iron-finale.test.ts` L853 那条「常量零变更」`it`：**保留** `WAVE_MS=800` / `COLOR_WAVE_MS=400` / `COLOR_WAVE_SWEEP_MS=800` 三断言原样，**追加** `COLOR_WAVE_TRAVEL_MS=400` 与 `COLOR_WAVE_FLASH_MS=400` 两腿（改标题里的常量清单文字即可，⛔ 不改 `it` 的判定强度）；
       - `scene-vfx.test.ts` L513–554 `pulse` 用例：`steps` 仍按 `COLOR_WAVE_SWEEP_MS` 计；把「`firstLit3 > firstLit0`」「`lastLit × 20 > COLOR_WAVE_MS`」保留并按新时序复核（cols=4 ⇒ 错峰 ≈133ms、闪窗 400ms ⇒ 两断言应仍成立；若失败，先查 `cwT` 乘数对，⛔ 改数值迁就断言）；新增一条「同帧邻色格 `ringAlphaAt` 恒 0」的扫色守卫。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/iron-finale.test.ts tests/scene-vfx.test.ts tests/smart-cadence.test.ts tests/flow-audit-regressions.test.ts tests/flight-fx.test.ts tests/idle-hint.test.ts`
-  - [ ] SubTask 7.3: 玩法时序与门禁回归
+  - [x] SubTask 7.3: 玩法时序与门禁回归｜frozen-values OK、verify 26/26（见 Task 8/9 批）
     - **目标文件**：不适用（只跑不改）
     - **具体改法**：确认禁软预选窗、引爆帧音、让位门零变更；跑全量门禁
     - **验证命令**：`pnpm run check:frozen-values && pnpm run check:tasks && pnpm run check:links && pnpm run verify`
 
-- [ ] Task 8: 视觉基线核查（预期零漂移）
-  - [ ] SubTask 8.1: 金样 / 封箱 / 渲染基线复跑
+- [x] Task 8: 视觉基线核查（预期零漂移）
+  - [x] SubTask 8.1: 金样 / 封箱 / 渲染基线复跑｜35/35 零漂移，夹具 `grep -c colorWave` = 0 双证，未触重抓
     - **目标文件**：不适用（⛔ 禁手改 `games/beads/tests/__fixtures__/**`）
     - **具体改法**：`wxg-t-298-ui-golden.json` 与 `wxg-t-211-s3-seal.json` 均不含 `colorWave` 帧 ⇒ 默认帧应逐字节零漂移。若红：先判定是否默认帧多画了图元（是实现越界，回 Task 5 修）；确属合法视觉变更 ⇒ 停下走封箱**复评归因**流程（K-082），需重抓则同笔在 `docs/architecture/ui-architecture-beads.md` §12 登记后用官方脚本（K-114 / `check:golden-reg`），⛔ 不得自更新基准
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts tests/ux03-render-baseline.test.ts`
 
-- [ ] Task 9: 收尾闭环
-  - [ ] SubTask 9.1: 台账回填 + 提交推送取证
+- [x] Task 9: 收尾闭环
+  - [x] SubTask 9.1: 台账回填 + 提交推送取证｜主表行 + DETAIL 节已回填；`kb:sync` 0/0/0/0
     - **目标文件**：`production/TASKS.md`（主表 `WXG-T-1211` 行状态与摘要）、`production/TASKS-DETAIL.md`（`## WXG-T-1211` 节）
     - **具体改法**：状态由「🔄 规划就绪/待施工」改为实际进度并回填实测（定向用例数、`verify` 项数、kb:sync 沉淀统计）；每改完即 `commit` + `push` + 提交总结，禁 `--no-verify` / 强推；推送取证以 `git ls-remote` + `git reflog show origin/develop` 为准
     - **验证命令**：`pnpm run check:tasks && git ls-remote origin develop && git reflog show origin/develop | head -3`
