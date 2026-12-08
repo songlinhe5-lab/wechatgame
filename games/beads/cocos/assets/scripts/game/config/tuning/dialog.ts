@@ -49,37 +49,53 @@ export type DialogTitleKey =
 
 /**
  * 弹窗标题纹理字体 id 表（宿主注册表键；⛔ 不存资产路径，与 `MENU_TEXTURES` 同口径）。
- * 本批**零新增资产** ⇒ 全表空串 ⇒ `drawDialogTitle` 全部走缺图腿；
- * 包 D（`WXG-T-1210`）按 key 逐条填 id。
  *
- * `[WXG-T-1214]` 包 D §7-③ 拍板：`buyConfirm` 标题已改静态 `'再用一次？'`（单价拆到
- * `powerup_buy_confirm_price`「花 {n} 豆」另起一行，运行时字绘）⇒ **纹理腿对该 key 可达**，
- * `TEXTURES.buyConfirm` / `BOX.buyConfirm` 与其余 21 键同由包 D 阶段 2 填值（美术轨
- * `WXG-T-1213` 已交付该张图）。
+ * `[WXG-T-1210]` 包 D 阶段 2 已填值：22 键全量接纹理腿（美术轨 `WXG-T-1213` 交付 22 正本
+ * + 22 pal-256 投放件；§7-②③ 拍板去 🎊 + `buyConfirm` 静态 `'再用一次？'` ⇒ 出图 21→22）。
+ * id 命名 = `bitmap__dialog_title_<key_snake>`；装载登记见宿主 `beads-blit-carrier.ts::BITMAP_ASSETS`
+ * 与 harness `MENU_FILE`（三方一致由 `tests/dialog-title-texture.test.ts` 守卫）。
  */
 export const DIALOG_TITLE_TEXTURES: Readonly<Record<DialogTitleKey, string>> = {
-  levelDetail: '', levelSelect: '', settings: '', skins: '',
-  skinConfirmBuy: '', skinConfirmEquip: '', staminaEmpty: '',
-  signin: '', gallery: '', memorialCard: '', dailyChallenge: '', rank: '',
-  pause: '', failTimeout: '', giveUpConfirm: '',
-  clear: '', clearZen: '', clearDaily: '',
-  finishAll: '', finishChapter: '',
-  sprintSettle: '', buyConfirm: '',
+  levelDetail: 'bitmap__dialog_title_level_detail',
+  levelSelect: 'bitmap__dialog_title_level_select',
+  settings: 'bitmap__dialog_title_settings',
+  skins: 'bitmap__dialog_title_skins',
+  skinConfirmBuy: 'bitmap__dialog_title_skin_confirm_buy',
+  skinConfirmEquip: 'bitmap__dialog_title_skin_confirm_equip',
+  staminaEmpty: 'bitmap__dialog_title_stamina_empty',
+  signin: 'bitmap__dialog_title_signin',
+  gallery: 'bitmap__dialog_title_gallery',
+  memorialCard: 'bitmap__dialog_title_memorial_card',
+  dailyChallenge: 'bitmap__dialog_title_daily_challenge',
+  rank: 'bitmap__dialog_title_rank',
+  pause: 'bitmap__dialog_title_pause',
+  failTimeout: 'bitmap__dialog_title_fail_timeout',
+  giveUpConfirm: 'bitmap__dialog_title_give_up_confirm',
+  clear: 'bitmap__dialog_title_clear',
+  clearZen: 'bitmap__dialog_title_clear_zen',
+  clearDaily: 'bitmap__dialog_title_clear_daily',
+  finishAll: 'bitmap__dialog_title_finish_all',
+  finishChapter: 'bitmap__dialog_title_finish_chapter',
+  sprintSettle: 'bitmap__dialog_title_sprint_settle',
+  buyConfirm: 'bitmap__dialog_title_buy_confirm',
 };
 
 /**
  * 标题纹理 blit 框（宽高），**per-key**：各标题字数不同（3 字「时间到」～ 6 字「确定放弃本关？」+
  * emoji），⛔ 不得共用单一框（共用会让短标题被拉伸 / 留大片透明边）。
- * `w = h = 0` ⇒ 该 key 的纹理腿不可达（缺图腿兜底）。包 D（`WXG-T-1210`）资产定版后由该包按 key
- * 逐条填**实测**宽高；⛔ 本包不得填非零值（否则会凭空发出 blit）。
+ * `w = h = 0` ⇒ 该 key 的纹理腿不可达（缺图腿兜底）。
+ *
+ * `[WXG-T-1210]` 包 D 阶段 2 已填**实测**值：= 投放件像素 ÷ 2（@2x 换算，1x 设计尺度）。
+ * 画布高恒 125（em 行框 + 每边留白 16）；宽 = 字数×64 + 2×16 ⇒ 160（2 字）/ 224（3 字）/
+ * 288（4 字）/ 352（5 字）/ 480（7 字「确定放弃本关？」）。真源 = `WXG-T-1213` 交付件（`sips` 实测）。
  */
 export const DIALOG_TITLE_BOX: Readonly<Record<DialogTitleKey, { readonly w: number; readonly h: number }>> = {
-  levelDetail: { w: 0, h: 0 }, levelSelect: { w: 0, h: 0 }, settings: { w: 0, h: 0 }, skins: { w: 0, h: 0 },
-  skinConfirmBuy: { w: 0, h: 0 }, skinConfirmEquip: { w: 0, h: 0 }, staminaEmpty: { w: 0, h: 0 },
-  signin: { w: 0, h: 0 }, gallery: { w: 0, h: 0 }, memorialCard: { w: 0, h: 0 },
-  dailyChallenge: { w: 0, h: 0 }, rank: { w: 0, h: 0 },
-  pause: { w: 0, h: 0 }, failTimeout: { w: 0, h: 0 }, giveUpConfirm: { w: 0, h: 0 },
-  clear: { w: 0, h: 0 }, clearZen: { w: 0, h: 0 }, clearDaily: { w: 0, h: 0 },
-  finishAll: { w: 0, h: 0 }, finishChapter: { w: 0, h: 0 },
-  sprintSettle: { w: 0, h: 0 }, buyConfirm: { w: 0, h: 0 },
+  levelDetail: { w: 288, h: 125 }, levelSelect: { w: 160, h: 125 }, settings: { w: 160, h: 125 }, skins: { w: 224, h: 125 },
+  skinConfirmBuy: { w: 288, h: 125 }, skinConfirmEquip: { w: 288, h: 125 }, staminaEmpty: { w: 288, h: 125 },
+  signin: { w: 288, h: 125 }, gallery: { w: 288, h: 125 }, memorialCard: { w: 352, h: 125 },
+  dailyChallenge: { w: 288, h: 125 }, rank: { w: 224, h: 125 },
+  pause: { w: 160, h: 125 }, failTimeout: { w: 224, h: 125 }, giveUpConfirm: { w: 480, h: 125 },
+  clear: { w: 160, h: 125 }, clearZen: { w: 288, h: 125 }, clearDaily: { w: 288, h: 125 },
+  finishAll: { w: 288, h: 125 }, finishChapter: { w: 288, h: 125 },
+  sprintSettle: { w: 288, h: 125 }, buyConfirm: { w: 352, h: 125 },
 };
