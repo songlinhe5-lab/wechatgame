@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "be8cdb20 · WXG-T-1208 包 B 施工提交（干净锚官采）",
+  "capturedFrom": "3790099d · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -191,7 +191,7 @@
         "containerEnd": 3,
         "text": 15
       },
-      "sha": "1f104a4a3df2c71297f19ccdff2710d85d3b349a9bdcbed8f5e88d95b12b7234",
+      "sha": "d276d66bf3bbd65e0e185043211a9e4471e00aa39ce31765b6e3374e180f9798",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -215,7 +215,7 @@
         "circle": 3,
         "blit": 1
       },
-      "sha": "073d187bd7225a05d467ce47670e2bf8666c9f832642fd525d883a3ba6d5617d",
+      "sha": "c1916ac5eabfffd8344329e41d90800ac8c08dfa8ee2ef3705f5af4527aa3e4c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -251,17 +251,17 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 950,
+      "total": 955,
       "kinds": {
         "polygon": 88,
-        "rect": 591,
+        "rect": 596,
         "line": 245,
         "container": 2,
         "containerEnd": 2,
         "text": 19,
         "circle": 3
       },
-      "sha": "6644600f4e4fcab12d4358e462b5166c51a176d9e54aeda932556b0c88987504",
+      "sha": "a2d939495cbccede3282fedd8da7a517de3aaa86a828c64ba9ec21a6ec99019e",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -274,17 +274,17 @@
         "overlay": "none",
         "phase": "finish"
       },
-      "total": 636,
+      "total": 642,
       "kinds": {
         "polygon": 159,
-        "rect": 293,
+        "rect": 299,
         "line": 101,
         "circle": 63,
         "container": 2,
         "containerEnd": 2,
         "text": 16
       },
-      "sha": "25b77d75c55bdb0a4d6c6f6812b94a4d8564c9c2c3e1bef81d0fb065ce52d4bc",
+      "sha": "c691efc33b3508b6ae980c55bd1f3c10df29fcbbfbcdbec23a5e07a9b1364b8e",
       "background": "#F1E8D8",
       "transform": null
     }
