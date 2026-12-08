@@ -79,12 +79,43 @@ export type { BeadBrand } from '../config/palettes-data';
 // ───────────────────────────────────────────── bead inks（v1.40 关卡色板）──
 
 /**
- * 渲染珠色墨水组：hex 表 + 预烘焙四端点表（§1.9.5）。
+ * 渲染珠色墨水组：hex 表 + 预烘焙四端点表（§1.9.5）+ 逐色「齐备宣告墨」表
+ * （[WXG-T-1211 二十一批] `cueInks`，烘焙期派生，热路径只按下标查表）。
  * 由 {@link beadInksFor} 按关卡解析并缓存，热路径只查表不 mix、零分配。
  */
 export interface BeadInks {
   readonly hexes: readonly string[];
   readonly endpoints: readonly BeadEndpoints[];
+  /** 逐色「齐备宣告墨」：`relativeLuminance(hex) >= CUE_INK_LIGHT_THRESHOLD ? endpoints[i].shadeMid : TRAY_DOT_INK`。 */
+  readonly cueInks: readonly string[];
+}
+
+/**
+ * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 托盘「可直清组」首槽暖白微光点的固定墨。
+ * ⛔ **不随肤变**（同 `POWERUP_BADGE_GLYPH` 判例：资产参数而非主题 token）——
+ * 曾误读 `palette.woodText`（肤 B = 纯白）⇒ 托盘带珠体族命令随肤漂移，破 EP12-S8 铁律。
+ * ⚠ WXG-T-1211 起声明位上移（`bakeCueInks` 于 `DEMO_BEAD_INKS` IIFE 即引用，值与语义逐字不变）。
+ */
+export const TRAY_DOT_INK = '#FFF6E8';
+/**
+ * [WXG-T-1211 二十一批 · 治 R1/R2「浅珠 lit≈base 零对比」] 浅色珠判定阈值（WCAG 相对亮度）：
+ * ≥ 此值 ⇒ 亮色宣告无效，宣告墨走既有暗墨 {@link BeadEndpoints.shadeMid}；否则走 {@link TRAY_DOT_INK} 暖白。
+ * 品牌色板去重 1710 枚中 77 枚 L ≥ 0.80 ⇒ 浅色是常态，分流不是边界补丁。⛔ 零新色相。
+ */
+export const CUE_INK_LIGHT_THRESHOLD = 0.45;
+/** 越界色号兜底宣告墨（与 `BEAD_FALLBACK_HEX` 炭黑同族 ⇒ 暖白）。 */
+export const FALLBACK_CUE_INK = TRAY_DOT_INK;
+
+/**
+ * 逐色烘焙「齐备宣告墨」（构造期调用，与 {@link bakeEndpoints} 同批；热路径只查表零分配）。
+ * 两枚墨都是既有 token：`shadeMid = mix(base,#000,0.68)`（受光族暗端）、`TRAY_DOT_INK` 暖白。
+ */
+function bakeCueInks(hexes: readonly string[], endpoints: readonly BeadEndpoints[]): readonly string[] {
+  const out: string[] = [];
+  for (let i = 0; i < hexes.length; i++) {
+    out.push(relativeLuminance(hexes[i]) >= CUE_INK_LIGHT_THRESHOLD ? endpoints[i].shadeMid : TRAY_DOT_INK);
+  }
+  return Object.freeze(out);
 }
 
 function bakeEndpoints(hexes: readonly string[]): BeadEndpoints[] {
@@ -116,7 +147,8 @@ export function beadInksFor(level: BeadsLevelRaw): BeadInks {
   const hit = inksCache.get(level);
   if (hit) return hit;
   const hexes = resolveInkHexes(level);
-  const inks: BeadInks = { hexes, endpoints: bakeEndpoints(hexes) };
+  const endpoints = bakeEndpoints(hexes);
+  const inks: BeadInks = { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
   inksCache.set(level, inks);
   return inks;
 }
@@ -132,7 +164,8 @@ export function beadGrayInksFor(level: BeadsLevelRaw): BeadInks {
   const hit = grayInksCache.get(level);
   if (hit) return hit;
   const hexes = Object.freeze(beadInksFor(level).hexes.map((h) => toGrayHex(h)));
-  const inks: BeadInks = { hexes, endpoints: bakeEndpoints(hexes) };
+  const endpoints = bakeEndpoints(hexes);
+  const inks: BeadInks = { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
   grayInksCache.set(level, inks);
   return inks;
 }
@@ -147,7 +180,8 @@ export function beadFadedInksFor(level: BeadsLevelRaw): BeadInks {
   const hit = fadedInksCache.get(level);
   if (hit) return hit;
   const hexes = Object.freeze(beadInksFor(level).hexes.map((h) => toGrayHex(h, 156, 64)));
-  const inks: BeadInks = { hexes, endpoints: bakeEndpoints(hexes) };
+  const endpoints = bakeEndpoints(hexes);
+  const inks: BeadInks = { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
   fadedInksCache.set(level, inks);
   return inks;
 }
@@ -167,7 +201,8 @@ export function beadDimInksFor(level: BeadsLevelRaw): BeadInks {
   if (hit) return hit;
   const base = beadInksFor(level);
   const hexes = Object.freeze(base.hexes.map((h) => mixTowardHex(h, toGrayHex(h), DIM_GRAY_MIX)));
-  const inks: BeadInks = { hexes, endpoints: bakeEndpoints(hexes) };
+  const endpoints = bakeEndpoints(hexes);
+  const inks: BeadInks = { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
   dimInksCache.set(level, inks);
   return inks;
 }
@@ -255,6 +290,16 @@ export function endpointOf(inks: BeadInks, colorIdx: number): BeadEndpoints {
     return FALLBACK_ENDPOINTS;
   }
   return ep;
+}
+
+/** 宣告墨 for a 1-based palette index within `inks`（越上界 → 暖白兜底，共用上方一次性告警门）。 */
+export function cueInkOf(inks: BeadInks, colorIdx: number): string {
+  const ink = inks.cueInks[colorIdx - 1];
+  if (ink === undefined) {
+    warnIndexOutOfRange('cueInkOf', colorIdx, inks.cueInks.length);
+    return FALLBACK_CUE_INK;
+  }
+  return ink;
 }
 
 /** B2 告警门：只在 `colorIdx > 色板长度` 时报一次（文本包含调用方名以便定位）。 */
@@ -643,7 +688,8 @@ export const SOCKET_SHADE_MID_MIX = 0.68;
 /** demo 默认墨水组（顶层 `LEVELS_DATA.palette` 十色；预烘焙一次，模块级复用零分配）。 */
 export const DEMO_BEAD_INKS: BeadInks = (() => {
   const hexes = LEVELS_DATA.palette ?? BEAD_FALLBACK_LIST;
-  return { hexes, endpoints: bakeEndpoints(hexes) };
+  const endpoints = bakeEndpoints(hexes);
+  return { hexes, endpoints, cueInks: bakeCueInks(hexes, endpoints) };
 })();
 
 /**
@@ -715,12 +761,8 @@ export const EXPAND_BTN_INK = '#8A5B34';
 /** `btn_expand` 的 ▶ 与「扩展」字（[EP12-S3] 白 → `wood_text #FFF6E8`，改读 `palette.woodText`）。 */
 export const EXPAND_BTN_TEXT = '#FFF6E8';
 
-/**
- * [WXG-T-1146 TODO-FLOW-01 · 计划 §3.3] 托盘「可直清组」首槽暖白微光点的固定墨。
- * ⛔ **不随肤变**（同 `POWERUP_BADGE_GLYPH` 判例：资产参数而非主题 token）——
- * 曾误读 `palette.woodText`（肤 B = 纯白）⇒ 托盘带珠体族命令随肤漂移，破 EP12-S8 铁律。
- */
-export const TRAY_DOT_INK = '#FFF6E8';
+// `TRAY_DOT_INK` 已上移至「齐备宣告墨」小节（WXG-T-1211：`bakeCueInks` 在
+// `DEMO_BEAD_INKS` 模块初始化期即引用它，声明必须先于该 IIFE，否则 TDZ）。
 
 function parseHex(hex: string): { r: number; g: number; b: number } {
   let h = hex.replace('#', '');

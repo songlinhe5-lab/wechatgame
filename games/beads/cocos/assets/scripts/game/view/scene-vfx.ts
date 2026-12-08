@@ -286,6 +286,17 @@ export function waveEnvelope(
     return out;
 }
 
+/**
+ * [WXG-T-1211 二十一批 · 治 R3「被看见的一下」] `pulse` 档单峰：**快起慢落**（峰在 p=0.25），
+ * 端点 0、窗口内极值点恰 1（零往复 ⇒ §3.8 ≤3Hz 与「α 极值点 ≤1」判例同族）。
+ * 旧 `sin(πp)` 对称包络高于半峰仅 ≈100ms（200ms 窗）⇒ 读作「一闪而过」；
+ * 本式 × 新 400ms 闪窗 ⇒ 半峰可读段 ≈200ms，尾段（p 0.5→1.0）为可读余晖。
+ * ⛔ 不改 `waveEnvelope` 本体（G4 / `jump` 共用）；⛔ 不新建包络文件——单函数即全部。
+ */
+export function colorWavePulse(p: number): number {
+    return p <= 0 || p >= 1 ? 0 : Math.sin(Math.PI * Math.sqrt(p));
+}
+
 // ───────────────────────────────── G8 `vfx_iron_finale`（WXG-T-1164 · TODO-AV-01）
 
 /**

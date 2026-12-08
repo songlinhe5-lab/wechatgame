@@ -386,17 +386,27 @@ export const COLOR_WAVE_LIFT_PX = SELECT_LIFT_PX;
  * ⇒ 眼睛读到的是「一起亮」而不是「扫过」；且错峰量随大盘列数变，同一段光不两段。
  * 本档钉死两件事：**横穿用时恒定 + 单珠闪烁窗恒定**（错峰量 = 两者派生 ÷ 列间距数）
  * ⇒ 任何尺寸的盘扫过去都是同一段节奏，且 `travel + flash = 通道全长`（末列恰在通道关闭那帧收尾，无截尾）。
- * 两者之比 **3:1**（量的多少由下面 `COLOR_WAVE_SWEEP_MS` 定，二十批改过一次）：
- * 单珠闪窗 = “被看见的一下”量级，横穿 = 光带走完全程。⚠ 仍非 systems-index §3 冻结常量。
+ * ~~两者之比 **3:1**（量的多少由下面 `COLOR_WAVE_SWEEP_MS` 定，二十批改过一次）：
+ * 单珠闪窗 = “被看见的一下”量级，横穿 = 光带走完全程。~~（**二十一批改判 = 1:1**，旧 3:1 留档不静默删，K-053：
+ * 闪窗 200ms 对称包络高于半峰仅 ≈100ms ⇒ 读作「一闪而过」；把时序从横穿挪给单珠才是“被看见的一下”）
+ * ⚠ 仍非 systems-index §3 冻结常量。
  */
 /**
  * [T-244 二十批 · 用户裁「一道光横着扫过的时间慢一些」] `pulse` 通道全长另开一条，**回到 G4 的 `WAVE_MS`**。
  * 旧值 300ms 横穿在 60fps 下只有 18 帧（归一进度还会吃掉末尾几帧）⇒ 眼睛跟不住光带移动。
- * 现值：横穿 600ms + 单珠闪 200ms（= `GROUP_LAND_TOTAL_MS` 同量级，一次完整可读的亮）。
- * ⛔ 不新造时长：800ms 是 `WAVE_MS`（G4 全场波浪）既有真源；`jump` 档不连坐（十七批那条“紧凑”仍为 400ms）。
+ * ~~现值：横穿 600ms + 单珠闪 200ms~~（**二十一批改判：横穿 400ms + 单珠闪 400ms**，通道仍 800）。
+ * ⛔ 不新造时长：800ms 是 `WAVE_MS`（G4 全场波浪）既有真源、400 = 800/2 派生；`jump` 档不连坐（十七批那条“紧凑”仍为 400ms）。
+ */
+/**
+ * [WXG-T-1211 二十一批 · 用户裁「光影不明显且过快」] `pulse` 档可感知性升级的**时序腿**：
+ * 800ms 通道内把时序从横穿挪给单珠（600/200 → **400/400**，比例 3:1 → 1:1）+ 单峰换快起慢落
+ * （`scene-vfx::colorWavePulse`）+ 罩层/环墨按亮度分流（`palette::cueInks`，见该文件）。
+ * ⛔ 通道总长 `COLOR_WAVE_SWEEP_MS` 不动 ⇒ 禁软预选窗零变、`FeedbackFx._colorWaveTotalMs()`
+ * 乘数对与 `iron-finale` 常量守卫零波及（K-052：时长常量决定事件帧 ⇒ 属玩法时序，本单只重分配不延长）。
+ * 派生事实：cols=6 ⇒ 错峰 120→80ms；cols=14 ⇒ 46→31ms；单珠闪窗 200→400ms（半峰可读段 ≈100→≈200ms）。
  */
 export const COLOR_WAVE_SWEEP_MS = WAVE_MS;
-export const COLOR_WAVE_TRAVEL_MS = (COLOR_WAVE_SWEEP_MS * 3) / 4;
+export const COLOR_WAVE_TRAVEL_MS = COLOR_WAVE_SWEEP_MS / 2;
 export const COLOR_WAVE_FLASH_MS = COLOR_WAVE_SWEEP_MS - COLOR_WAVE_TRAVEL_MS;
 /** 逐列错峰量 = 横穿用时 ÷ 列间距数（cols ≤ 1 ⇒ 0，不除零）。 */
 export function colorWaveColDelayMs(cols: number): number {
@@ -404,14 +414,24 @@ export function colorWaveColDelayMs(cols: number): number {
 }
 /**
  * [T-244 十八批 · 用户裁「几种方案都实现出来对比」] 单色齐备提示的**亮度通道**峰值（格底罩层 α / 锁边环 α）。
- * ⛔ 只走亮度（墨 = 本格目标色的 `endpoints.lit` = `mix(base, #FFF, 0.38)`，端点表内既有档）
- *   ⇒ 不新增色相、不占用 `lift`/`scale`（那是落位动画的专属通道，十七批的冲突根因）。
+ * ⛔ 只走亮度（~~墨 = 本格目标色的 `endpoints.lit` = `mix(base, #FFF, 0.38)`，端点表内既有档~~
+ *   **二十一批 [WXG-T-1211] 墨改「宣告墨」`palette::cueInks` 按亮度分流**——浅珠 `lit ≈ base` 近乎零对比，
+ *   改走既有暗墨 `shadeMid`、中暗珠走既有暖白 `TRAY_DOT_INK` ⇒ 仍不新增色相，K-053 旧口径留档；
+ *   不占用 `lift`/`scale`（那是落位动画的专属通道，十七批的冲突根因）不变）。
  * 峰值取法与 `wrong`/`named`/`denied` 同族（状态环 α ∈ (0,1]），非目测拍脑袋：
  * · 环 0.9 = 与 `wrong` 满闪同级（一次性宣告必须看得见）
- * · 罩层 0.14 = `PANEL_SCRIM_ALPHA` 0.35 的一半不到 ⇒ 打底光不糊珠体
+ * · 罩层 ~~0.14 = `PANEL_SCRIM_ALPHA` 0.35 的一半不到 ⇒ 打底光不糊珠体~~
+ *   **0.42（二十一批）**：旧 0.14 对 `lit` 墨的实际提亮仅 ≈ 0.14×0.38 ≈ 5% ⇒ 真机/harness 均读作「几乎看不出」；
+ *   0.42 = `PANEL_SCRIM_ALPHA` 0.35 上浮一档，配合暗/暖白宣告墨后是「看得见的打底光」而非糊珠体（浅珠走暗墨方向相反，不会糊白）。
  */
-export const COLOR_WAVE_GLAZE_ALPHA = 0.14;
+export const COLOR_WAVE_GLAZE_ALPHA = 0.42;
 export const COLOR_WAVE_RING_ALPHA = 0.9;
+/**
+ * [WXG-T-1211 二十一批] `pulse` 状态环线宽（`drawStateRing` 默认 2 → 显式 3）：
+ * 同族既有显式档 `FOCUS_RING_LINEWIDTH = 2` / `DENIED_RING_LINEWIDTH = 1` ⇒ 一次性宣告取最粗一档。
+ * ⛔ `lock` 常驻环不吃本常量（仍默认 2，常驻不能抢读感）。
+ */
+export const COLOR_WAVE_RING_LINEWIDTH = 3;
 /** 常驻锁定态的环 α（弱于脉冲：常驻不能抢读感）。 */
 export const COLOR_WAVE_LOCK_RING_ALPHA = 0.5;
 /**

@@ -61,7 +61,7 @@ import {
   BEAD_HIGHLIGHT_HEX,
   DEFAULT_PALETTE,
   DEMO_BEAD_INKS,
-  endpointOf,
+  cueInkOf,
   withAlpha,
 } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -475,8 +475,10 @@ describe('单色齐备提示 · 某色全部归位（T-244 十六/十七/十八�
     );
   };
 
-  const LIT1 = endpointOf(DEMO_BEAD_INKS, 1).lit;
-  const LIT2 = endpointOf(DEMO_BEAD_INKS, 2).lit;
+  // [WXG-T-1211 二十一批] 罩层/环墨由 `endpoints.lit` 改「宣告墨」`cueInks`（浅珠 `shadeMid` /
+  // 中暗珠 `TRAY_DOT_INK`）⇒ 断言墨标识随契约换源（判定强度不降，K-053）。
+  const LIT1 = cueInkOf(DEMO_BEAD_INKS, 1);
+  const LIT2 = cueInkOf(DEMO_BEAD_INKS, 2);
 
   it('`jump`：⛔ 落位队列未空不起跳（让位门）；放行后跳高 = `SELECT_LIFT_PX`，邻色静息；走完归零', () => {
     const { h, restA, restB } = setup('wxgame.beads.test.color-wave-jump', 'jump');
@@ -515,7 +517,8 @@ describe('单色齐备提示 · 某色全部归位（T-244 十六/十七/十八�
     // [WXG-T-1147 · 哑巴修复③] `pulse` 与 `jump` 同进让位门：落子帧不再当场起播，
     // 声（引爆和弦）与光同在队列释放帧。
     expect(h.game.snapshot.colorWaveColorIdx, '落位队列未空就当场起播 ⇒ 让位门失效').toBe(0);
-    // cols=6 ⇒ 错峰 = 600/5 = 120ms、单珠闪 200ms ⇒ 列 0 与列 3 的首亮帧必须差开。
+    // cols=6 ⇒ 错峰 = 400/5 = 80ms、单珠闪 400ms（[WXG-T-1211] 二十一批 600/200→400/400）
+    // ⇒ 列 0 与列 3 的首亮帧必须差开。
     // ⛔ 不猜采样点（门释放/帧粒度会浮动）：扫全程，只问顺序与墙钟时长这两个事实。
     let firstLit0 = -1;
     let firstLit3 = -1;
@@ -536,6 +539,8 @@ describe('单色齐备提示 · 某色全部归位（T-244 十六/十七/十八�
       sawWash = sawWash || washAt(s, 0, 0);
       expect(liftedBeadAt(s, 0, 0).y, 'pulse 档动了珠体 ⇒ 又去抢落位的位移通道').toBe(restA);
       expect(ringAlphaAt(s, 0, 1, LIT2), '邻色跟着亮 ⇒ 参与集过宽').toBe(0);
+      // [WXG-T-1211] 扫色守卫补腿：同帧邻色格罩层也零绘制（宣告墨换源后罩层不得串色）。
+      expect(washAt(s, 0, 1), '邻色格罩层被画 ⇒ cwFlash 参与集串色').toBe(false);
     }
     const end = h.game.snapshot;
     expect(armedIdx, '让位门从未放行 ⇒ 主角色没上').toBe(1);

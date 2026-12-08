@@ -28,6 +28,7 @@ import {
     COLOR_WAVE_LOCK_RING_ALPHA,
     COLOR_WAVE_MS,
     COLOR_WAVE_RING_ALPHA,
+    COLOR_WAVE_RING_LINEWIDTH,
     COLOR_WAVE_SWEEP_MS,
     DANGER_PULSE_MS,
     DENIED_RING_LINEWIDTH,
@@ -151,6 +152,7 @@ import {
     POWERUP_INK_STRAW,
     POWERUP_INK_WAND,
     TRAY_DOT_INK,
+    cueInkOf,
     endpointOf,
     withAlpha,
     type BeadInks,
@@ -162,6 +164,7 @@ import {
     groupLandDropDy,
     groupLandOffsetMs,
     groupLandPerBeadMs,
+    colorWavePulse,
     deniedPressScale,
     ironCellFuseProgress,
     ironFinaleEnvelope,
@@ -969,9 +972,11 @@ function drawGrid(
     const boardCx = boardX0 + boardW / 2;
     const boardCy = snap.gridTop - boardH / 2;
     // [T-244 十六批] 单色齐备提示（用户令「某色全部对齐 ⇒ 该色珠子从左到右跳一次」，十七批改紧，
-    // 十八批按用户裁定拆成三档表达对比）：**不新建曲线** —— 三档都走 `waveEnvelope` 同一条单峰包络，
-    // 只换入参 + 一个**参与集**判定（珠色 == 主角色）。`jump` 复用 `waveWindowMs`（与 G4 同式），
-    // `pulse` 用定长闪窗（十九批：光带横穿）；错峰量一律 = 列号 ⇒ 「从左到右」沿用 G4 语义。
+    // 十八批按用户裁定拆成三档表达对比）：~~**不新建曲线** —— 三档都走 `waveEnvelope` 同一条单峰包络~~
+    //（[WXG-T-1211 二十一批] 改判：`pulse` 单峰另走 `colorWavePulse` 快起慢落，`jump`/G4 仍共用
+    //  `waveEnvelope` 本体逐字不变，K-053 旧口径留档），只换入参 + 一个**参与集**判定（珠色 == 主角色）。
+    // `jump` 复用 `waveWindowMs`（与 G4 同式），`pulse` 用定长闪窗（十九批：光带横穿）；
+    // 错峰量一律 = 列号 ⇒ 「从左到右」沿用 G4 语义。
     // D1（`reduceMotion`）分档：`jump` 走位移 ⇒ 与 G4 同口径整条关停；`pulse` 只走 α ⇒
     //   **不关停**（G2′ 相 A 纯 α 通道同判例），但取消往复 ⇒ 窗口内静态亮（下方 `cwFlash`）。
     const cue = snap.colorCueMode;
@@ -1266,18 +1271,20 @@ function drawGrid(
             if (cwHere && cue === 'jump') {
                 waveEnvelope(j, cwT, cwWindow, wave, COLOR_WAVE_COL_DELAY_MS, COLOR_WAVE_LIFT_PX);
             } else if (cwHere && cue === 'pulse') {
-                // 把**跳高参传 1** ⇒ `out.dy` 退化为归一单峰 `sin(πp)` ∈ (0,1]，直接当 α 用
-                //（⛔ 不新建曲线、不新建包络文件；曲线形状与 `jump` 档逐字同源）。
-                // [T-244 十九批] 窗口 = `COLOR_WAVE_FLASH_MS`（只走 `waveWindowMs` 那个式子拿不到：
-                //   它带 `WAVE_WINDOW_MIN_MS = 240` 下限，会把 100ms 的闪窗兜回 240 ⇒ 又变「一起亮」）。
-                waveEnvelope(j, cwT, COLOR_WAVE_FLASH_MS, wave, cwFlashDelay, 1);
-                cwFlash = wave.active ? (snap.reduceMotion ? 1 : wave.dy) : 0;
+                // [WXG-T-1211 二十一批] 改 `colorWavePulse` **直算**（不再借 `waveEnvelope` 帧内粘槽 ⇒
+                //   结构性消除旧写法「pulse 覆写 jump 槽」的串色缺口，快起慢落单峰、峰 p=0.25）。
+                // 旧口径留档（K-053）：跳高参传 1 借 `out.dy` 归一 `sin(πp)`；窗口 = `COLOR_WAVE_FLASH_MS`
+                //   （不走 `waveWindowMs`：其 `WAVE_WINDOW_MIN_MS = 240` 下限会把短闪窗兜回 240）。
+                const tau = cwT - cwFlashDelay * j;
+                cwFlash = tau > 0 && tau < COLOR_WAVE_FLASH_MS
+                    ? (snap.reduceMotion ? 1 : colorWavePulse(tau / COLOR_WAVE_FLASH_MS))
+                    : 0;
             }
             // ⚠ 槽是**帧内粘性**的（`wave` 每帧只建一次、逐列覆写）⇒ 不参与的格必须把 `active`
             //   排除在外，否则上一列留下的 `true` 会串到邻色珠上（实测白跳 +3dp）。
             //   G4 全场时每格都被覆写 ⇒ 旧写法从未暴露这个缺口。
-            // [T-244 十八批] `pulse` 档也覆写同一个槽 ⇒ 必须按档收紧到 `cue === 'jump'`，
-            //   否则亮度通道会被误读成位移（正是本批要消除的那个冲突）。
+            // [T-244 十八批] 旧 `pulse` 档也覆写同一个槽 ⇒ 按档收紧到 `cue === 'jump'`；
+            //   [WXG-T-1211 二十一批] `pulse` 改 `colorWavePulse` 直算后**不再进本槽**（本判据只剩 `jump`）。
             const isWave = cwHere && cue === 'jump' && wave.active;
             const popActive = isPop && !isWave;
             // G2′ 相 B：本格若是落座格 ⇒ 走**逐颗队列**通道（每颗一份完整 120ms 包络、
@@ -1487,21 +1494,24 @@ function drawGrid(
             ) {
                 drawStateRing(builder, bx, cy, snap.gridCell, focusInk, blockRingA, FOCUS_RING_LINEWIDTH);
             }
-            // [T-244 十八批] `pulse` 档：本格目标色的 `lit`（= `mix(base, #FFF, 0.38)`，端点表内既有档）
-            // 只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与 `wrong`/`named`/`denied` 同一个
-            // `drawStateRing` ⇒ 「这格有话说」是既有语言）。⛔ 零位移零缩放 ⇒ 与落位动画结构性正交。
-            // 绘制序：珠体**之上**（与其余状态环同层），⛔ 不吃 lift/scale ⇒ 锁格心。
+            // [T-244 十八批] `pulse` 档只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与
+            // `wrong`/`named`/`denied` 同一个 `drawStateRing` ⇒ 「这格有话说」是既有语言）。
+            // ⛔ 零位移零缩放 ⇒ 与落位动画结构性正交。绘制序：珠体**之上**（与其余状态环同层），⛔ 不吃 lift/scale ⇒ 锁格心。
+            // [WXG-T-1211 二十一批] 墨 = 本格**目标色**的宣告墨 `cueInkOf`（齐备时恒 == 珠色；
+            // 浅珠 `shadeMid` / 中暗珠 `TRAY_DOT_INK`，烘焙期派生逐帧只查表）——旧 `endpoints.lit`
+            // 对浅珠近乎零对比（R1/R2），划线留档 K-053；环线宽显式 3（`COLOR_WAVE_RING_LINEWIDTH`）。
             if (cwFlash > 0) {
-                const lit = endpointOf(inks, cell.colorIdx).lit;
+                const cueInk = cueInkOf(inks, cell.colorIdx);
                 builder.rect(bx - snap.gridPitch / 2, cy - snap.gridPitch / 2, snap.gridPitch, snap.gridPitch, {
-                    fill: withAlpha(lit, cwFlash * COLOR_WAVE_GLAZE_ALPHA),
+                    fill: withAlpha(cueInk, cwFlash * COLOR_WAVE_GLAZE_ALPHA),
                     radius: 0,
                 });
-                drawStateRing(builder, bx, cy, snap.gridCell, lit, cwFlash * COLOR_WAVE_RING_ALPHA);
+                drawStateRing(builder, bx, cy, snap.gridCell, cueInk, cwFlash * COLOR_WAVE_RING_ALPHA, COLOR_WAVE_RING_LINEWIDTH);
             }
             // [T-244 十八批] `lock` 档：该色已齐 ⇒ 常驻弱环（无任何往复、无时长；齐了就一直在）。
+            // [WXG-T-1211] 墨同批改 `cueInkOf`；α 0.5 与线宽默认 2 不动（常驻不能抢读感）。
             if (cue === 'lock' && ((snap.colorLockedMask >> (cell.beadColorIdx || cell.colorIdx)) & 1) !== 0) {
-                drawStateRing(builder, bx, cy, snap.gridCell, endpointOf(inks, cell.colorIdx).lit, COLOR_WAVE_LOCK_RING_ALPHA);
+                drawStateRing(builder, bx, cy, snap.gridCell, cueInkOf(inks, cell.colorIdx), COLOR_WAVE_LOCK_RING_ALPHA);
             }
             // 相 A 状态环：叠在珠体之上（同 `wrong` / `hint` 判例，最顶层）。
             // 候选 I 墨 = `palette.slotBorder`（§1.6.2a）⇒ 非 danger/hint 色，不抢玩法语义。
