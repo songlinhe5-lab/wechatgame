@@ -5,7 +5,7 @@
 ## 1. 契约与白名单
 
 - [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（新增 3 + 镜像 2 + tasks/checklist；⚠ 工作树另有**并发会话脏文件** `ux-spec.md` / `CHANGELOG-ux-spec.md` / `memory/INDEX.md` / `ctx/*` 与存量 dirty `package.json` —— 均非本包改动，提交时按隔离法不裹挟，K-243）
-- [x] 导出符号、签名、常量与 `spec.md §3` 完全一致（`DIALOG_CLOSE` / `DialogTitleKey` **22 键**（checklist 原文「18 键」系规划笔误，spec §3.1/§3.3 均为 22）/ `DIALOG_TITLE_TEXTURES` 全表空串 / `DIALOG_TITLE_BOX = {0,0}` / 四个 `drawDialog*` 入口 / 五个换算器 re-export）
+- [x] 导出符号、签名、常量与 `spec.md §3` 完全一致（`DIALOG_CLOSE` / `DialogTitleKey` **22 键**（菜单侧 12 + 对局侧 10，spec §3.1/§3.3 同口径）/ `DIALOG_TITLE_TEXTURES` 全表空串 / `DIALOG_TITLE_BOX = {0,0}` / 四个 `drawDialog*` 入口 / 五个换算器 re-export）
 - [x] 未触碰 `spec.md §5` 列明的任何 Out of Scope 事项（17 弹窗绘制调用点零改动；`git diff` 无 view 层既有文件）
 - [x] `modal-frame.ts` / `ui-theme.ts` / `ui-widgets.ts` / `meta-widgets.ts` / `wood-controls.ts` **零改动**（Task 3 不适用：编译无「未导出」报错，连 `export` 都无需补，`git diff` 为空可证）
 - [x] `DIALOG_TITLE_BOX` 仍为 `{ w: 0, h: 0 }`（非零值仅测试内运行时注入 + afterEach 还原，⛔ 未改 tuning 文件）
