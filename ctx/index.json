@@ -127047,9 +127047,9 @@
     },
     {
       "path": "production/specs/beads-dialog-shell-kit/checklist.md",
-      "tokens": 1465,
+      "tokens": 1849,
       "lines": 51,
-      "sha256": "98a33e65a47fc04c98b4a992a08428fe4aa104686daf7445942acd70b37e156d",
+      "sha256": "d1e3fc00f2ed58b06bdded9b703f52d0a6609c150378415b8f708d4334957085",
       "tier": "normal",
       "sections": [
         {
@@ -127057,7 +127057,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 52,
-          "tokens": 1440,
+          "tokens": 1824,
           "summary": "关联：production/specs/beads-dialog-shell-kit/spec.md ｜ tasks.m",
           "keywords": [
             "Checklist",
@@ -127073,11 +127073,13 @@
           "level": 2,
           "startLine": 5,
           "endLine": 13,
-          "tokens": 262,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动）",
+          "tokens": 360,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（新增 3 + 镜像 2 + tasks/checkl",
           "keywords": [
             "§4",
             "spec",
+            "tasks",
+            "checkl",
             "契约与白名单"
           ]
         },
@@ -127086,15 +127088,15 @@
           "level": 2,
           "startLine": 14,
           "endLine": 23,
-          "tokens": 293,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 330,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta（cocos 镜像新增 2 个 .ts，.me",
           "keywords": [
             "scene",
             "prefab",
             "meta",
+            "cocos",
             "工程红线",
-            "与微信小游戏",
-            "性能"
+            "与微信小游戏"
           ]
         },
         {
@@ -127102,8 +127104,8 @@
           "level": 2,
           "startLine": 24,
           "endLine": 36,
-          "tokens": 360,
-          "summary": "[ ] tests/dialog-shell.test.ts 真实断言了正常路径、两腿（位图/缺图）、边界/空状态/越界",
+          "tokens": 591,
+          "summary": "[x] tests/dialog-shell.test.ts 真实断言了正常路径、两腿（位图/缺图）、边界/空状态/越界",
           "keywords": [
             "tests",
             "dialog",
@@ -127118,14 +127120,14 @@
           "level": 2,
           "startLine": 37,
           "endLine": 45,
-          "tokens": 274,
-          "summary": "[ ] 金样本 11 态 sha 零漂移（main-menu / level-select / level-select",
+          "tokens": 292,
+          "summary": "[x] 金样本 11 态 sha 零漂移（ui-golden.test.ts 13 例全绿，sha/total/kind",
           "keywords": [
             "sha",
-            "main",
-            "menu",
-            "level",
-            "select",
+            "golden",
+            "test",
+            "total",
+            "kind",
             "视觉"
           ]
         },
@@ -127457,9 +127459,9 @@
     },
     {
       "path": "production/specs/beads-dialog-shell-kit/tasks.md",
-      "tokens": 3651,
+      "tokens": 3759,
       "lines": 94,
-      "sha256": "db2d2d5fd5ddf00be404d54e72a0118c568bf0cc289d34348d0e7c3f6b061111",
+      "sha256": "ad2cf0bb1ea448b6b8932e49a7cc46e0e3ea3a3e0ddfcd1abb3ccd1cea56e30d",
       "tier": "normal",
       "sections": [
         {
@@ -127467,7 +127469,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 95,
-          "tokens": 3627,
+          "tokens": 3735,
           "summary": "关联 Spec：production/specs/beads-dialog-shell-kit/spec.md ｜ Ta",
           "keywords": [
             "Tasks",
@@ -127499,8 +127501,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 79,
-          "tokens": 3002,
-          "summary": "[ ] Task 1: 落 config/tuning/dialog.ts（关闭叉几何 / 标题 key / 标题纹理 ",
+          "tokens": 3111,
+          "summary": "[x] Task 1: 落 config/tuning/dialog.ts（关闭叉几何 / 标题 key / 标题纹理 ",
           "keywords": [
             "Tasks",
             "Task",
