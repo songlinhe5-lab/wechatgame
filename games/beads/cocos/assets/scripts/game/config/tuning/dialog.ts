@@ -33,7 +33,8 @@ export const DIALOG_CLOSE = {
  * 对局侧 6 弹窗 + 放弃确认子框：
  * `pause` 暂停 ｜ `failTimeout` 时间到 ｜ `giveUpConfirm` 确定放弃本关？ ｜
  * `clear` 过关 ｜ `clearZen` 禅意完工 ｜ `clearDaily` 每日通关 ｜
- * `finishAll` 🎊 全部通关 ｜ `finishChapter` 🎊 本章通关 ｜ `sprintSettle` 冲刺结束 ｜ `buyConfirm` 购买确认
+ * `finishAll` 全部通关 ｜ `finishChapter` 本章通关 ｜ `sprintSettle` 冲刺结束 ｜ `buyConfirm` 再用一次？
+ * （`[WXG-T-1214]` 包 D §7-②③ 拍板随迁：`finish*` 去 🎊、`buyConfirm` 改静态）
  */
 export type DialogTitleKey =
   // 菜单侧 11 弹窗 → 12 key（装扮确认按档拆两键）
@@ -51,9 +52,10 @@ export type DialogTitleKey =
  * 本批**零新增资产** ⇒ 全表空串 ⇒ `drawDialogTitle` 全部走缺图腿；
  * 包 D（`WXG-T-1210`）按 key 逐条填 id。
  *
- * ⚠ `buyConfirm` 的文案 `COPY_TOKENS.powerup_buy_confirm_title = '用 {n} 豆子再用一次？'` 含渲染期
- * 动态占位 `{n}`（单价）⇒ **一 key 一张静态图不成立** ⇒ 纹理腿对该 key 恒不可达（值恒空串），
- * 除非 UX 另拍板改文案为静态（属包 D 待裁定项，⛔ 本包/包 C 不得自行改文案）。
+ * `[WXG-T-1214]` 包 D §7-③ 拍板：`buyConfirm` 标题已改静态 `'再用一次？'`（单价拆到
+ * `powerup_buy_confirm_price`「花 {n} 豆」另起一行，运行时字绘）⇒ **纹理腿对该 key 可达**，
+ * `TEXTURES.buyConfirm` / `BOX.buyConfirm` 与其余 21 键同由包 D 阶段 2 填值（美术轨
+ * `WXG-T-1213` 已交付该张图）。
  */
 export const DIALOG_TITLE_TEXTURES: Readonly<Record<DialogTitleKey, string>> = {
   levelDetail: '', levelSelect: '', settings: '', skins: '',

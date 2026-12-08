@@ -85,12 +85,12 @@ export interface FinishPanelLayout {
 }
 
 /** 庆祝标题（`ux-spec §3.6` 全屏庆祝；文案为派生项）。 */
-export const FINISH_PANEL_TITLE = '🎊 全部通关';
+export const FINISH_PANEL_TITLE = '全部通关';
 /**
  * `[WXG-T-923]` 章末（非全部内容）标题（用户 2026-11-12 裁「按范围分档」）：
  * 章 1 boss ⇒「本章通关」+ 本章行；章 2 boss（末关）⇒ {@link FINISH_PANEL_TITLE} + 全部行。
  */
-export const FINISH_PANEL_TITLE_CHAPTER = '🎊 本章通关';
+export const FINISH_PANEL_TITLE_CHAPTER = '本章通关';
 /** 每关满星数 —— 与存档 `stars` 的钳制上界同一常量（`tuning.ts §3.7` 的 `STAR_MAX`）。 */
 export const FINISH_MAX_STARS_PER_LEVEL = STAR_MAX;
 

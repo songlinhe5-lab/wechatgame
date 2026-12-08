@@ -138,9 +138,14 @@ describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 /
     const cmds = b.end().commands;
     const title = cmds.find(
       (c): c is Extract<DrawCommand, { kind: 'text' }> =>
-        c.kind === 'text' && c.text === COPY_TOKENS.powerup_buy_confirm_title.replace('{n}', String(powerupBuyPrice('windowRestore'))),
+        c.kind === 'text' && c.text === COPY_TOKENS.powerup_buy_confirm_title,
     );
-    expect(title, 'E4 定稿文案「花 {n} 豆再用？」须入流').toBeDefined();
+    expect(title, 'E4 定稿文案「再用一次？」（WXG-T-1214 静态化）须入流').toBeDefined();
+    const priceLine = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+        c.kind === 'text' && c.text === COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', String(powerupBuyPrice('windowRestore'))),
+    );
+    expect(priceLine, 'WXG-T-1214：价格读数「花 {n} 豆」须另起一行入流').toBeDefined();
     expect(title!.font, '标题字号统一 detailTitle（64px）').toBe(UI_FONT.detailTitle);
     expect(title!.shadow, 'E4：外壳恒发投影，改回 label 直绘即红').toBeDefined();
     expect(title!.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));

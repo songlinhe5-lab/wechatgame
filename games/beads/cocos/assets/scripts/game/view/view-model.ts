@@ -336,7 +336,15 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
   const geo = modalFrameLayout(layout.panel, 1);
 
   // ⚠ E4：字体 `label`(28px) ⇒ `detailTitle`(64px) + 新增投影（版式风险闸须 harness 对拍）。
-  drawDialogTitle(builder, palette, geo.cx, layout.titleY, 'buyConfirm', COPY_TOKENS.powerup_buy_confirm_title.replace('{n}', `${price}`), palette.text, geo);
+  // `[WXG-T-1214]` 包 D §7-③ 拍板：标题静态「再用一次？」（纹理腿可达，出图归包 D），
+  // 单价改走 `powerup_buy_confirm_price`「花 {n} 豆」另起一行（`layout.priceY`）。
+  drawDialogTitle(builder, palette, geo.cx, layout.titleY, 'buyConfirm', COPY_TOKENS.powerup_buy_confirm_title, palette.text, geo);
+  builder.text(geo.cx, layout.priceY, COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${price}`), {
+    fill: palette.text,
+    font: UI_FONT.panelButton,
+    align: 'center',
+    baseline: 'middle',
+  });
 
   // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E5：wood/paper ⇒
   // 木面族；`drawButton` 原无按下位移 ⇒ 木面族内部 `pressOffset` 为新增按下态，一并登记）。

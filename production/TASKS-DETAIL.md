@@ -15971,7 +15971,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框标题文案静态化修订（包 D §7-②③ 拍板连带）
 
-**状态**：📋 **立项（2026-12-08 用户拍板）**，待施工。
+**状态**：🔄 **施工毕（2026-12-08，执行端 Trae）**：三处修订全落（`finish-panel.ts` 去 🎊；`copy-tokens.ts` title 静态「再用一次？」+ 新增 `powerup_buy_confirm_price='花 {n} 豆'`（价格行措辞 = 用户同日裁「拆行保留原文」）；`view-model.ts::drawBuyConfirm` 标题静态 + `builder.text` 价格行 @ `buyConfirmLayout().priceY`（带下缘 +148 与钮顶 +108 中线 +128，bold 30 距钮 ≥9px = E4 同口径闸过））；随迁 = `dialog.ts` 注释（恒空串口径废止）+ `tokens.md §7` 两行 + `ux-spec §3.6/§3.7` + §12 登记 + `powerup-buy-confirm.test.ts`（标题静态断言 + 价格行入流断言）。**验证**：typecheck 绿；定向 8 文件 90/90 绿；`ui-golden` 12/13（仅 `finish` sha 变 = 预期面，余十态零漂移）；check:links / check:tasks 绿；镜像 `framework:sync` 写 5 件。⏳ 金样官采（干净锚）随下一提交。
 
 **范围**（越包 D 白名单 ⇒ 独立单）：
 1. `systems/finish-panel.ts`：`FINISH_PANEL_TITLE '🎊 全部通关'→'全部通关'`、`FINISH_PANEL_TITLE_CHAPTER '🎊 本章通关'→'本章通关'`。

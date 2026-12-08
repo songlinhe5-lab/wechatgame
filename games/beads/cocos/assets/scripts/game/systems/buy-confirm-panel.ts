@@ -6,7 +6,8 @@
  *
  * Frozen sources
  *  - 版面：`ux/ux-spec.md` **§3.7**（560×300 居中板，下排 2×240×88、间距 24；左取消 / 右确定）；
- *  - 文案：`copy-tokens.ts`（`powerup_buy_confirm_title` / `btn_confirm_label` / `btn_cancel_label`）。
+ *  - 文案：`copy-tokens.ts`（`powerup_buy_confirm_title` / `powerup_buy_confirm_price` /
+ *    `btn_confirm_label` / `btn_cancel_label`）。
  *
  * ⚠ 本批**静态出图、无进出场动画**（与 `ux-spec §5` 弹窗动效表的差异已登记 `[待 art]`）。
  */
@@ -44,6 +45,12 @@ export interface BuyConfirmLayout {
   readonly buttons: readonly BuyConfirmButton[];
   /** 标题基线 y。 */
   readonly titleY: number;
+  /**
+   * `[WXG-T-1214]` 价格读数行中心 y（包 D §7-③ 拍板：标题静态「再用一次？」，
+   * 单价「花 {n} 豆」另起一行）= 标题带下缘与钮顶之间空档的中点（实测带下缘 +148、
+   * 钮顶 +108 ⇒ 中线 +128；30px 墨迹 ±11 ⇒ 距钮顶 ≥9px、距标题墨迹 ≥27px，过 E4 同口径闸）。
+   */
+  readonly priceY: number;
 }
 
 /** 弹窗高度：标题带 + 一排钮 + 上下 padding。 */
@@ -82,6 +89,7 @@ export function buyConfirmLayout(): BuyConfirmLayout {
       { id: 'buy-confirm', rect: rect(confirmX, btnY, BUY_CONFIRM_BTN_W, PANEL_BUTTON_H) },
     ],
     titleY: bottom + BUY_CONFIRM_H - PANEL_TITLE_BAND_H / 2,
+    priceY: (btnY + PANEL_BUTTON_H + bottom + BUY_CONFIRM_H - PANEL_TITLE_BAND_H) / 2,
   };
   return _layout;
 }
