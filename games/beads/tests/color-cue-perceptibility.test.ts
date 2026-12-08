@@ -16,7 +16,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
-import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
+import { RenderModelBuilder, type DrawCommand, type RectCommand } from '@wxgame/framework';
 import {
   COLOR_WAVE_FLASH_MS,
   COLOR_WAVE_GLAZE_ALPHA,
@@ -214,11 +214,13 @@ describe('WXG-T-1211 单色齐备 pulse 档可感知性（时序 / 包络 / 宣�
     const cellSig = (cmds: readonly DrawCommand[], snap: BeadsSnapshot, row: number, col: number): string =>
       JSON.stringify(atCell(cmds, snap, row, col));
     const ringAt = (cmds: readonly DrawCommand[], snap: BeadsSnapshot, row: number, col: number) =>
-      atCell(cmds, snap, row, col).find((c) => c.kind === 'rect' && c.stroke === cue1 && c.fill === undefined);
+      atCell(cmds, snap, row, col).find(
+        (c) => c.kind === 'rect' && c.stroke === cue1 && c.fill === undefined,
+      ) as RectCommand | undefined;
     const washAt = (cmds: readonly DrawCommand[], snap: BeadsSnapshot, row: number, col: number) =>
       atCell(cmds, snap, row, col).find(
         (c) => c.kind === 'rect' && c.stroke === undefined && c.fill !== undefined && Math.abs(c.w - snap.gridPitch) < 0.01,
-      );
+      ) as RectCommand | undefined;
     const slot = h.game.giveTrayBead(1);
     expect(slot).toBeGreaterThanOrEqual(0);
     h.game.selectTraySlot(slot);
@@ -226,8 +228,8 @@ describe('WXG-T-1211 单色齐备 pulse 档可感知性（时序 / 包络 / 宣�
     // 静息对照帧（邻色格 (0,1) 色 2）：通道起播**之前**取。
     const rest01 = cellSig(renderSnap(h.game.snapshot), h.game.snapshot, 0, 1);
 
-    let peakRing: DrawCommand | undefined;
-    let peakWash: DrawCommand | undefined;
+    let peakRing: RectCommand | undefined;
+    let peakWash: RectCommand | undefined;
     let peakRingCount = 0;
     let peakWashCount = 0;
     let peakAlpha = 0;
