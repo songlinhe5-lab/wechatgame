@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 253,
+  "nextId": 256,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -3638,7 +3638,7 @@
       "file": "knowledge/lessons/environment.md",
       "category": "环境",
       "title": "Chrome 启发式缓存会跨跑供旧 bundle：静态取证服务只发 Last-Modified、profile 复用 ⇒ 「修了复拍仍不画」；每跑独立 profile",
-      "contentHash": "c79bfc9441489a652b9efc1c1d2a117121ae8adb0dac273d6df6d9c0da88fccd",
+      "contentHash": "f27b4ed398ce5d6fcd23ecdea3fd74702f87f4bdd374b88b25bd8f863baffd7b",
       "sourceTask": "WXG-T-617",
       "addedDate": "2026-11-12",
       "lastAccess": "2026-11-12",
@@ -4114,7 +4114,7 @@
       "file": "knowledge/lessons/testing.md",
       "category": "测试",
       "title": "对复用快照对象做多帧对比，浅拷只隔离标量：投影原地复写的嵌套稳定缓冲（cells/slots 数组及其元素）仍别名到末态 ⇒ 中间帧失真可致假绿",
-      "contentHash": "0d99ce12eefadbbd7ab17c37f12c3f661fe5ed313598c00fad8cedaf900722c3",
+      "contentHash": "439f3b48337ad5e6088f9c0be64b2d461827291bd173e5c4060f4ec087f11d60",
       "sourceTask": "WXG-T-1173",
       "addedDate": "2026-12-05",
       "lastAccess": "2026-12-05",
@@ -4237,6 +4237,57 @@
       "sourceTask": "WXG-T-1179",
       "addedDate": "2026-12-06",
       "lastAccess": "2026-12-06",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-253",
+      "state": "active",
+      "file": "knowledge/lessons/testing.md",
+      "category": "测试",
+      "title": "官采金样 rig 不注位图 resolver ⇒ 纹理腿恒不入命令流；「投放资产 = 金样全量漂移」的预期须先核 rig 可达性",
+      "contentHash": "f58e919a237e9f1fdbc7a8b7b72220dac5384a01793754a677a0a70fa154ff7f",
+      "sourceTask": "WXG-T-1210",
+      "addedDate": "2026-12-08",
+      "lastAccess": "2026-12-08",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-254",
+      "state": "active",
+      "file": "knowledge/lessons/environment.md",
+      "category": "环境",
+      "title": "微信小游戏 Cocos 运行时中文字体 = 仅 OS 系统字；官方「系统字体」GetWXFont 只给 Unity 转换插件",
+      "contentHash": "32e4ddc3a02940aaa1f2227eaec013cccd9ff5c27450ac3990440af71f694c2c",
+      "sourceTask": "WXG-T-1210",
+      "addedDate": "2026-12-08",
+      "lastAccess": "2026-12-08",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-255",
+      "state": "active",
+      "file": "knowledge/lessons/engine-cocos.md",
+      "category": "引擎Cocos",
+      "title": "CLI 为新投放图签发 `.meta` 默认 `type=texture`，不产 spriteFrame 子资源 ⇒ blit 装载解不出",
+      "contentHash": "ecabec2da8ddd10bdfb0a6652fd4ad80bc78a52049ce6fef94e5090975a5e397",
+      "sourceTask": "WXG-T-1210",
+      "addedDate": "2026-12-08",
+      "lastAccess": "2026-12-08",
       "accessCount": 0,
       "accessSources": [],
       "seen": [],
@@ -6838,6 +6889,27 @@
       "ids": [
         "K-250",
         "K-251"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-08",
+      "taskId": "WXG-T-1210",
+      "kind": "added",
+      "ids": [
+        "K-253",
+        "K-254",
+        "K-255"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-08",
+      "taskId": "WXG-T-1210",
+      "kind": "updated",
+      "ids": [
+        "K-217",
+        "K-245"
       ],
       "note": null
     }

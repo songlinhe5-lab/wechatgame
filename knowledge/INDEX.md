@@ -359,4 +359,7 @@
 | K-250 | 判据实测取证 | criteria-measure-evidence | 真机小喇叭辐射下限 ~180–250Hz ⇒「音乐让位 ≥170Hz 给心跳」让了个空位 | WXG-T-1179 | 2026-12-06 | 0 | active |
 | K-251 | 判据实测取证 | criteria-measure-evidence | harness 绿灯 ≠ 真机可感知——本批唯一发现全靠扫码 | WXG-T-1179 | 2026-12-06 | 0 | active |
 | K-252 | 工具链 | toolchain | npx 半截安装面修完必须重启常驻进程——`_pathCache` 缓存负解析结果 | WXG-T-1179 | 2026-12-06 | 0 | active |
+| K-253 | 测试 | testing | 官采金样 rig 不注位图 resolver ⇒ 纹理腿恒不入命令流；「投放资产 = 金样全量漂移」的预期须先核 rig 可达性 | WXG-T-1210 | 2026-12-08 | 0 | active |
+| K-254 | 环境 | environment | 微信小游戏 Cocos 运行时中文字体 = 仅 OS 系统字；官方「系统字体」GetWXFont 只给 Unity 转换插件 | WXG-T-1210 | 2026-12-08 | 0 | active |
+| K-255 | 引擎Cocos | engine-cocos | CLI 为新投放图签发 `.meta` 默认 `type=texture`，不产 spriteFrame 子资源 ⇒ blit 装载解不出 | WXG-T-1210 | 2026-12-08 | 0 | active |
 <!-- kb:active:end -->

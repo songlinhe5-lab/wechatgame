@@ -81,3 +81,8 @@
   根因：Cocos 的 `setSiblingIndex` 每次都要在父节点 children 数组里 `indexOf` 并搬移节点。几百块 tile 每帧各钉一次，把成本从「一次节点树分层」变成「每帧 O(图元数) 的全量重排」，且 `getSiblingIndex` 的前置比较挡不住父节点被其它节点追加后索引变化。
   规避/做法：① 同一层内需要固定相对层级时，优先**新建专用父节点**并把它的兄弟位一次钉死（本次 = `BlitTiles` 挂在 `BlitLayer` 首位，恒在 `BlitAtlas` 之下），热路径只切父节点、零兄弟重排；② 逐帧 `setSiblingIndex` 只适合数量很小且层级确需动态切换的对象（如选中项置顶），⛔ 不用于成百上千的底图块；③ 修复后必须回读分段读数——观感对了但位图段从 2.3ms 涨到 65ms，属于用性能换正确性的假修复；④ 静态源码门可锁住「不再出现逐帧钉 tile 兄弟位」这条回归线。
   判例引用：`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`（`_tileNode()` / `accept()` 的 `tileBlit` 路由）、`games/beads/tests/blit-carrier-reuse.test.ts`；同族 K-116（新矢量图元先判 Cocos 层归属）、K-100（先量脏帧再比载体）。
+
+- **[引擎Cocos][K-255] CLI 为新投放图签发 `.meta` 默认 `type=texture`，不产 spriteFrame 子资源 ⇒ blit 装载解不出**（来源 WXG-T-1210 / commit 28f47a5e，2026-12-08）
+  现象：22 张标题 PNG 投放后跑 `cocos:import-metas`，`.meta` 全部签为 `userData.type:"texture"`、`subMetas` 仅 texture 子资源（无 `@f9941` spriteFrame、无 `rawWidth`）⇒ 宿主 `loadBitmapSpriteFrame` 取 `<path>/spriteFrame` 解不出 ⇒ 真机恒走缺图腿；同目录现役 16 件却都是 `sprite-frame`。
+  根因：Cocos Creator 3.8.8 asset-db 对**新导入图片**的默认导入类型 = texture；存量件系当年在 GUI 手工改过类型（仓内无记录，探针实测确认默认值）。
+  规避/做法：① 投放新位图资产后、提交 `.meta` 前**必查**顶层 `userData.type` 是否 = `sprite-frame`（`import-metas:check` 绿**不代表**类型对）；② 类型不确定时放一张 1×1 探针 PNG 跑一次签发即可先验编辑器默认值（验完删除）；③ 类型错 ⇒ 在 GUI 多选资产改 Type→Sprite Frame 保存、由编辑器重签（⛔ 手写 meta / 猜 uuid，L1）；④ trim 类判据（`width ≠ rawWidth`）依赖 spriteFrame 子资源，类型错则判据机械不可读。

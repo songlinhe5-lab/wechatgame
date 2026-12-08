@@ -69,4 +69,9 @@
   现象：宿主代码修复 + 重建后 headless Chrome 复拍仍旧行为；控制台探针与磁盘 bundle 互相矛盾（注册在、miss 探针零、bail 却在）。
   根因：`python3 -m http.server` 只发 `Last-Modified`、无 `Cache-Control` ⇒ Chrome 按**启发式新鲜期**缓存、跨跑不再验证；取证脚本复用同一 user-data-dir ⇒ 页面跑的一直是首跑旧 bundle。
   确诊/做法：① 拿 **bail 栈行号**对**磁盘 bundle 行数**——对不上即运行代码≠磁盘代码，先疑缓存再疑逻辑；② 取证脚本**每跑独立 profile**（或强制 no-cache）；③ 探针自相矛盾时先验「探针挂在哪个代码上」，⛔ 不要在旧代码上继续加逻辑假设。
+
+- **[环境][K-254] 微信小游戏 Cocos 运行时中文字体 = 仅 OS 系统字；官方「系统字体」GetWXFont 只给 Unity 转换插件**（来源 WXG-T-1210 字体路线调研，2026-12-08）
+  现象：评估「统一标题字族」可选面——真机能用什么字体。
+  根因：Cocos 小游戏文字渲染吃 canvas/Label 系统字：iOS = 苹方（可试指定 Yuanti SC 圆体）、Android = 思源黑体（MiSans/HarmonyOS Sans 厂商差异）；`wx.loadFont`（代码包路径字体）有 iOS **非高性能模式 family 失效**已知坑（社区 2025-05 案例）+ 真机卡死孤例；`GetWXFont` 本地系统字体仅 Unity/团结转换插件 `WeChatWASM.WX.GetWXFont` 提供（且 iOS 18 暂不支持、必须 CDN 后备），Cocos 拿不到。
+  规避/做法：① 小游戏 UI 默认按「仅系统字、跨端字形不保证」设计，字族一致性需求 ⇒ 只有两条引入路（纹理字资产 / 子集 TTF），各有包体与兼容代价，引入前先真机首验；② 零包体折中 = font-family 栈（`bold 64px "Yuanti SC", sans-serif`：iOS 命中圆体、Android 落思源 bold），但宿主 Label 池需 fontFamily 透传口（本仓 bindings 现仅 setFontSize/setText/measureWidth）；③ 外部字体文件必爆主包红线（CJK 全集中文 2–3 MB），子集化 + 文案字符集门禁是长期负担。
   证据锚：`tools/scripts/cocos-fail-shot.mjs` profileDir 注；同族 K-215（hidden 视图）、K-193（截图回显≠我读过它）。

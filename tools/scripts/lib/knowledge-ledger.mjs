@@ -905,9 +905,22 @@ export const KIND_LABELS = {
  * @param {object[]} events ledger.events（append-only，按追加序传入）
  * @param {object[]} entries ledger.entries（供 id → 标题 查表）
  */
+/** CHANGELOG 时间窗（天）：90 天实测 24230 tok 仍越 generated 门（2026-09~12 沉淀密集）⇒ 收 60 天。 */
+export const CHANGELOG_WINDOW_DAYS = 60;
+/** 窗口下界日期（YYYY-MM-DD，字典序可与 ev.date 直接比较）。 */
+function changelogCutoff() {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - CHANGELOG_WINDOW_DAYS);
+  return d.toISOString().slice(0, 10);
+}
+
 export function renderChangelog(events, entries) {
   const byId = new Map((entries ?? []).map((e) => [String(e.id), e]));
-  const evs = normalizeEvents(events);
+  // 时间窗（WXG-T-1210 沉淀批）：`knowledge/CHANGELOG.md` 属 ctx `generated` 硬门（24000 tok，
+  // ⛔ 不可豁免，见 context-index.mjs::CATEGORY_LIMITS 注「须装生成器时间窗」）⇒ 只渲染最近
+  // CHANGELOG_WINDOW_DAYS 天事件；events 本体 append-only 不动，历史全量在 ledger.json 可查。
+  const cutoff = changelogCutoff();
+  const evs = normalizeEvents(events).filter((ev) => (ev.date ?? '') >= cutoff);
   const L = [];
   L.push('# knowledge/CHANGELOG.md — 知识库变更日志');
   L.push('');
@@ -916,6 +929,7 @@ export function renderChangelog(events, entries) {
   L.push('> ／ `reactivated` 从归档重新激活 ／ `archived` 归档。');
   L.push('> 数据源 = `knowledge/ledger.json` 的 `events`（**append-only** 追加日志）+ 条目台账（标题取自台账）；');
   L.push('> 日期倒序，同一日期内按 Task ID 分组。');
+  L.push(`> **时间窗**：只渲染最近 ${CHANGELOG_WINDOW_DAYS} 天事件（ctx \`generated\` 门要求有界）；全量历史恒在 \`ledger.json::events\`，无数据丢失。`);
   L.push('');
   if (evs.length === 0) {
     L.push('（暂无变更记录：`ledger.json` 的 `events` 为空。）');
