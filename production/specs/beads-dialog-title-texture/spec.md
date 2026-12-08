@@ -4,7 +4,7 @@
 - **Task ID**: `WXG-T-1210`
 - **Target**: `beads`
 - **Orchestration Mode**: `跨域编排子包（包 4/4：标题纹理字体；**强前置依赖包 1 `WXG-T-1207` + 包 2 `WXG-T-1208` + 包 3 `WXG-T-1209` 全部合入**；资产本身依赖美术轨）`
-- **Base Commit**: 包 C（`WXG-T-1209`）合入锚点 —— 开工前**必须确认包 A/B/C 均已合入 `develop`**（`git log --oneline -10` 可见三条提交）；⛔ 任一前置未合入不得开工（`drawDialogTitle` 纹理腿不存在 ⇒ 必然越界自建）
+- **Base Commit**: `2aa1adcf`（包 C `WXG-T-1209` 收尾提交；包 A `WXG-T-1207` / 包 B `WXG-T-1208` / 包 C `WXG-T-1209` 均已一轮盲审 PASS 合入 `develop`，执行端拉取本收口提交后的最新 `develop` 即可开启阶段 1）
 - **Authoritative Sources**:
   - 用户 2026-12-08 拍板（Q1–Q4 全选推荐项）：① 尺寸保留长/中/短三档；② **标题纹理字体先出资产、代码接入另批**；③ 统一范围 = 全部 17 弹窗；④ 叉与双钮「只统一已有的、不强加」
   - 前置依赖包：`production/specs/beads-dialog-shell-kit/spec.md`（`WXG-T-1207`：`DialogTitleKey` **22 键** / `DIALOG_TITLE_TEXTURES` / `DIALOG_TITLE_BOX` per-key / `drawDialogTitle` 纹理腿门）
@@ -69,7 +69,7 @@
 | 19 | `finishAll` | 🎊 全部通关 | `systems/finish-panel.ts::FINISH_PANEL_TITLE` | **无面板底板**（遮罩 + 色带） | `text` | ⚠ 见 §7-② |
 | 20 | `finishChapter` | 🎊 本章通关 | `FINISH_PANEL_TITLE_CHAPTER` | **无面板底板** | `text` | ⚠ 见 §7-② |
 | 21 | `sprintSettle` | 冲刺结束 | `systems/sprint-settle.ts::SPRINT_SETTLE_TITLE` | 纸面板（包 C 迁移后） | `text` | ✅ |
-| 22 | `buyConfirm` | 用 {n} 豆子再用一次？ | `COPY_TOKENS.powerup_buy_confirm_title`（**渲染期动态 `{n}`**） | 纸面板 | `text` | ⛔ **不出图** |
+| 22 | `buyConfirm` | 花 {n} 豆再用？ | `COPY_TOKENS.powerup_buy_confirm_title`（**渲染期动态 `{n}`**；包 C `WXG-T-1209` E4 闸用户 2026-12-08 拍板自原「用 {n} 豆子再用一次？」改短） | 纸面板 | `text` | ⛔ **不出图** |
 
 - **出图 21 张**（22 键 − `buyConfirm`）。`buyConfirm` 的 textureId **恒空串**、box **恒 `{w:0,h:0}`** ⇒ 恒走缺图腿（静态图无法表达动态单价；改文案属 §7-③ UX 裁定）。
 - **底板材质三分**（供 §7-① 填充色裁定）：木牌族 16（#1–#14、#16–#18）／纸面板族 3（#15、#21、#22）／无底板 2（#19、#20）。
@@ -237,11 +237,11 @@ const NO_TRIM_TEXTURE_IDS: ReadonlySet<string> = new Set<string>([
 
 1. **标题填充色统一**（现状 6 族：`plateSubInk` / `woodText` / `plateTitleInk` / `clearTitleInk` / `text` / `danger`）：建议按底板材质分族 —— 木牌族 16 件暖奶油 / 纸面板族 3 件深墨 / 无底板 2 件（叠深色遮罩）奶油白，投影色随之定版。⛔ 本包不自行定色。
 2. **`finishAll` / `finishChapter` 的 emoji 🎊**：① 资产含彩色 emoji；② 建议去 emoji 改纯文字（「全部通关」/「本章通关」，需 UX 拍板，改文案须同批改 `systems/finish-panel.ts`）；③ 保留 emoji 但只烘单色。
-3. **`buyConfirm` 动态文案** `'用 {n} 豆子再用一次？'`：是否改为静态标题（如「再用一次？」+ 单独一行价格读数）？改则可出图（+1 张），不改则纹理腿恒不可达。属 UX 裁定，⛔ 本包不自行改文案。
+3. **`buyConfirm` 动态文案** `'花 {n} 豆再用？'`（包 C E4 闸已拍板改短，仍含动态 `{n}`）：是否改为静态标题（如「再用一次？」+ 单独一行价格读数）？改则可出图（+1 张），不改则纹理腿恒不可达。属 UX 裁定，⛔ 本包不自行改文案。
 4. **包体降级选项**（若 §6 Scenario 5 逼近 4096 KB）：① 降 @2x ⇒ @1x（省 ≈75%）；② 只给高频弹窗出图、低频弹窗保留缺图腿；③ 提高量化档位。⛔ 不得静默降级。
 5. **是否合并「纸面板弹窗换木牌底板」同批**：若要底板材质也统一，需新增小号木牌件 ⇒ 另开单。
 6. **倒计时 / 签到九宫格短板、过关恒 blit 中板的材质统一**：与 ① 联动（底板换材质 ⇒ 标题色族可能变）。
-7. **版式风险联动**：包 C 已登记 E2（40→64px）/ E3（40→64px）/ E4（28→64px，**版式级风险**）⇒ 包 C 版式风险闸未过则本包**不得**出图（否则把风险固化进 PNG）。
+7. **版式风险联动（已解除）**：包 C `WXG-T-1209` 的 E2 / E3 / E4 版式风险闸已全部通过（E4 改短「花 {n} 豆再用？」复拍不压钮不溢出），可安心按 64px 规格出图。
 8. **锚点偏移可接受阈值**（`§3.2` / `§6 Scenario 2`）：跨字体族固有偏移（预估 2–6 设计 px，⛔ 不得假定为 0）。须裁定：① 可接受阈值（建议「≤ 4 设计 px 且不压内容」）；② 超阈值处置路径 —— 改设计字体行框 / 接受 / 改 `drawDialogTitle` 补偿（后者属包 A 契约改动，⛔ 本包不得自行做）。
 
 ## 8. 依赖与顺序

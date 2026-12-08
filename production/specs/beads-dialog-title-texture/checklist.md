@@ -4,9 +4,9 @@
 
 ## 0. 开工前置（⛔ 未满足不得开工）
 
-- [ ] `git log --oneline -10` 可见 `WXG-T-1207`（包 A）/ `WXG-T-1208`（包 B）/ `WXG-T-1209`（包 C）三条合入提交
+- [ ] `git log --grep="WXG-T-120[789]" --oneline -8` 可见 `WXG-T-1207`（包 A）/ `WXG-T-1208`（包 B）/ `WXG-T-1209`（包 C）三包合入提交（当前基线 `Base Commit = 2aa1adcf`，三包均已一轮盲审 PASS）
 - [ ] `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/config/tuning/dialog.ts` 已存在，导出与包 A `spec.md §3.2` 一致（`DialogTitleKey` **22 键** / `DIALOG_TITLE_TEXTURES` **22 键全空串** / `DIALOG_TITLE_BOX` per-key **全 `{w:0,h:0}`**）
-- [ ] 工作树除 `games/beads/package.json`（存量 dirty，⛔ 只报不碰，K-243）外干净
+- [ ] 工作树除 `games/beads/package.json` 及存量 `.meta` 脏项（`D games/beads/cocos/assets/themes.meta`、`?? games/beads/cocos/assets/scripts/game/{config/tuning/dialog,view/dialog-shell}.ts.meta`，⛔ 均只报不碰，K-243 + L1）外干净
 - [ ] 已确认与包 B / C 的施工顺序：**金样本重抓必须串行**（同一夹具，⛔ 不得并发）
 - [ ] **阶段 2 入口门（硬阻断）**：`spec.md §7` **八条待拍板项**已获用户逐条拍板，**且**美术轨已交付 21 张正本 + 21 张量化投放件 —— ⛔ 未满足时**只做阶段 1（Task 1）后停下回报**
 - [ ] 已确认**本包不得自造资产**：⛔ 不用系统字截图 / 程序化出图冒充纹理字体；⛔ 不自行用 sharp 量化生成投放件；⛔ 不填假 textureId 或假 `DIALOG_TITLE_BOX` 宽高

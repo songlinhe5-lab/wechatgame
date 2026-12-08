@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4561,
       "lines": 148,
-      "sha256": "0ba80ce4f7d1bfdc5ec7f941f55928d4de64a80229ef091417989b9580e44dde",
+      "sha256": "4a2cfc0eba89f774e52628eec0bc06df24565e757b3d8733924bcca4e4844787",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 548387 15948 normal",
+          "summary": "1 production/TASKS-DETAIL.md 548828 15948 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "39a33630106cab218ac74958a1712fcf0ed86192f90c7643c330c4f1a850a268",
+      "sha256": "3793b7e0fd0450ba92929469873374ae5e5665fa494b536916b353fa16521b26",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 511 行 / 159922 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 511 行 / 160104 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548387 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 15948 行 / 548828 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81397,9 +81397,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 548387,
+      "tokens": 548828,
       "lines": 15948,
-      "sha256": "123c43cafd9fad8dc9a9bbf9c62bc8a42216c93ee6ce84386016c46015a4c1ab",
+      "sha256": "86b925d54aa48db6b14b1f0131905e2bd17577b4e5252060df0c92ee2b0ffe34",
       "tier": "normal",
       "sections": [
         {
@@ -81407,7 +81407,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 15949,
-          "tokens": 548370,
+          "tokens": 548811,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101444,7 +101444,7 @@
           "level": 2,
           "startLine": 15825,
           "endLine": 15844,
-          "tokens": 1756,
+          "tokens": 2197,
           "summary": "标题：对话框外壳统一 · 包 C：对局侧 6 弹窗迁移（含放弃确认子框）",
           "keywords": [
             "WXG"
@@ -101488,9 +101488,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 159922,
+      "tokens": 160104,
       "lines": 511,
-      "sha256": "6a4d1062b2ebaae3f2cb4de571aab40f7728c5c7add70600ad7d0c79c43a1f0a",
+      "sha256": "6900164532ee687614146a89e9e6ffbdf8550c4f805107073d18c757f6f2e6bc",
       "tier": "hot",
       "sections": [
         {
@@ -101498,7 +101498,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 512,
-          "tokens": 159913,
+          "tokens": 160095,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126573,17 +126573,17 @@
     },
     {
       "path": "production/specs/beads-dialog-play-migrate/checklist.md",
-      "tokens": 2471,
-      "lines": 62,
-      "sha256": "63d38b8bf85eb2d8fddff9d54828b0c6c340f4c0d5dbb2ae9950c3bdf1166003",
+      "tokens": 2697,
+      "lines": 64,
+      "sha256": "571b25b4d9ef689d27cb5628ee4882c38671db1bb94c2e57c3a2930b2c3508f3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框外壳统一 · 包 C（对局侧 6 弹窗迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 63,
-          "tokens": 2449,
+          "endLine": 65,
+          "tokens": 2674,
           "summary": "关联：production/specs/beads-dialog-play-migrate/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126675,16 +126675,16 @@
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 57,
-          "endLine": 63,
-          "tokens": 210,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "endLine": 65,
+          "tokens": 435,
+          "summary": "2026-12-08 wxgame-handoff-review（Neon）已对 3790099d（施工）+ 7c694",
           "keywords": [
             "PASS",
-            "production",
-            "TASKS",
-            "DETAIL",
-            "WXG",
-            "收尾闭环"
+            "wxgame",
+            "handoff",
+            "review",
+            "Neon",
+            "c694"
           ]
         }
       ]
@@ -127592,9 +127592,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/checklist.md",
-      "tokens": 2832,
+      "tokens": 2900,
       "lines": 67,
-      "sha256": "dc278ada26d6b3b0a236ab867a6132ae1d23d911d742f7f99af4bef580b52bb7",
+      "sha256": "e96c233297dbefde95bd2cccb1c2c62ea40f624a1b22fb38df98c5618ce10b1e",
       "tier": "normal",
       "sections": [
         {
@@ -127602,7 +127602,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 68,
-          "tokens": 2806,
+          "tokens": 2874,
           "summary": "关联：production/specs/beads-dialog-title-texture/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127618,15 +127618,15 @@
           "level": 2,
           "startLine": 5,
           "endLine": 13,
-          "tokens": 313,
-          "summary": "[ ] git log --oneline -10 可见 WXG-T-1207（包 A）/ WXG-T-1208（包 B",
+          "tokens": 382,
+          "summary": "[ ] git log --grep=\"WXG-T-120[789]\" --oneline -8 可见 WXG-T-12",
           "keywords": [
             "git",
             "log",
-            "oneline",
+            "grep",
             "WXG",
-            "开工前置",
-            "未满足不得开"
+            "oneline",
+            "开工前置"
           ]
         },
         {
@@ -127710,9 +127710,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/spec.md",
-      "tokens": 7889,
+      "tokens": 7922,
       "lines": 251,
-      "sha256": "3786cdc78cd12405797da759acc628e1f54d712e170bea48971e0101c7ff2066",
+      "sha256": "fee3b8e9746783ebd5313f5358c885b6b76df56cb55735e68def712f67003be7",
       "tier": "normal",
       "sections": [
         {
@@ -127720,7 +127720,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 252,
-          "tokens": 7865,
+          "tokens": 7898,
           "summary": "Feature: beads-dialog-title-texture",
           "keywords": [
             "Spec",
@@ -127797,7 +127797,7 @@
           "level": 2,
           "startLine": 45,
           "endLine": 157,
-          "tokens": 3054,
+          "tokens": 3081,
           "summary": "",
           "keywords": [
             "接口",
@@ -127809,7 +127809,7 @@
           "level": 3,
           "startLine": 47,
           "endLine": 76,
-          "tokens": 910,
+          "tokens": 937,
           "summary": "1 levelDetail 关卡详情 meta-level-detail-page.ts:91 字面量 长板木牌 pla",
           "keywords": [
             "titleKey",
@@ -128072,7 +128072,7 @@
           "level": 2,
           "startLine": 234,
           "endLine": 246,
-          "tokens": 641,
+          "tokens": 656,
           "summary": "颜色与投影均烘进 PNG ⇒ 出图后改色 = 21 张全部重出；以下 8 项须在阶段 1 结束时逐条回报用户。",
           "keywords": [
             "PNG",
@@ -128098,9 +128098,9 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/tasks.md",
-      "tokens": 7317,
+      "tokens": 7362,
       "lines": 156,
-      "sha256": "bf72b75768cfe8c1c5bf63739abed70ff8d73dd3e79e397351e8fe0f46231e79",
+      "sha256": "977baf43431c7b1eefcc07a9f3f22e06fc7bc0fca3c7a5ccd9c4446588c20899",
       "tier": "normal",
       "sections": [
         {
@@ -128108,7 +128108,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 157,
-          "tokens": 7292,
+          "tokens": 7337,
           "summary": "关联 Spec：production/specs/beads-dialog-title-texture/spec.md ",
           "keywords": [
             "Tasks",
@@ -128124,7 +128124,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 21,
-          "tokens": 1185,
+          "tokens": 1230,
           "summary": "",
           "keywords": [
             "Trae",

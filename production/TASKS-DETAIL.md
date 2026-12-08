@@ -15826,7 +15826,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框外壳统一 · 包 C：对局侧 6 弹窗迁移（含放弃确认子框）
 
-**状态**：📋 **规划就绪·待施工**（2026-12-08，三件套已落盘；Base = 包 A `WXG-T-1207` 合入锚点；与包 B **无文件重叠**可并行，⚠ 金样本重抓须**串行**）
+**状态**：✅ **完成**（2026-12-08，执行端 Trae 施工 `3790099d` + 干净锚官采重抓 `7c6948ca` + 静态门与交接单收尾 `2aa1adcf`；Neon 一轮独立零信任盲审 **PASS 零 P0/P1，3 条非阻断 P2**：① 包 D `spec.md` 同步 E4 改短后的 `buyConfirm` 文案「花 {n} 豆再用？」与基线 `2aa1adcf`（本笔已修），`tokens.md` / `tuning/dialog.ts` 旧文案注释备案；② §12 官采锚号句括注「`capturedFrom` 同字」与夹具默认后缀 `3790099d · 工作树（WXG-T-298）` 略有措辞差但锚号一致；③ 依赖行为单测覆盖 M1–M4，未另建源码静态零残留单测）。blind-review 独立复测：定向 20 文件 **252/252 PASS（0 skipped）**、`verify` **26/26 PASS（0 WARN / 0 SKIP / 0 FAIL）**；两项用户 2026-12-08 拍板扩单（`copy-tokens.ts` E4 改短「花 {n} 豆再用？」、`bead-style-settings.test.ts` 遮罩台账随迁总数 3=3 不变）核实合规；金样实测仅 `pause` / `clear` / `sprint-settle`（`total 950→955`）/ `finish`（`636→642`）四态 sha 变，`fail`（E8/E9 零漂移反证）/ `play` 与菜单五态共七态逐字节未漂移；`kb:sync -- --task=WXG-T-1209` 统计 **新增 0 / 修改 0 / 激活 0 / 归档 0**；正式解锁包 D（`WXG-T-1210`）。
 
 **目标与范围（承接 WXG-T-1207 的唯一入口）**：对局侧 6 弹窗（暂停 / 失败·倒计时 / 放弃确认子框 / 过关 / 全通关 / 冲刺结算 / 购买确认）当前是 **4 套画法**；本包把**底板 / 关闭叉 / 标题 / 确认取消按钮**切到包 A 入口，**进出场保持现状**（对局侧已有 `modalFrameLayout` + `ModalLifecycle`；静态卡例外显式登记）。几何继续由 `systems/{pause,fail,clear,finish,sprint-settle,buy-confirm}-panel.ts` 单源提供，⛔ 不改任何 layout / `hit*` / 热区数值 / 进出场时长（`PANEL_IN_MS` / `PANEL_OUT_MS` / `PANEL_SCALE_FROM`）。
 - **预期零漂移点（执行端须自证命令流逐字节相同）**：暂停底板两腿 + 位图就绪时的暂停标题；倒计时九宫格底板（不换）+ 倒计时标题（E8，已核 `fill` / `font` / `shadow` / `offsetY` 与外壳缺图腿**逐字一致**）+ 倒计时叉（E9，`vm.dismissRect` = 视觉框 `visualR 22` ⇒ 44² / 臂 11 / 热区 `dismissHitRect` 56² 不动）；过关底板（不迁）+ 过关标题几何；全部位图按钮（暂停三钮 / 过关双钮）。
@@ -15840,7 +15840,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **门禁**：金样本 `play` / `pause` / `clear` / `fail` / `sprint-settle` / `finish` **6 态官采重抓**（干净锚 + 官方复取器 `WXG298_SOURCE_REV=<锚短号> node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts --dump`；比较基线取**批首提交的父提交**里的夹具态，⛔ 不拿锚点自带 blob 当在册态，K-246 / K-248）；菜单侧 5 态 sha 逐字节未漂移（若包 B 已先行重抓则以包 B 合入后的夹具为基线）；**购买确认不在金样本覆盖内** ⇒ 靠 `powerup-buy-confirm.test.ts` 定向守；11 态与 `TEN_UNITS` 数量不变。
 
-**产出**：`production/specs/beads-dialog-play-migrate/{spec,tasks,checklist}.md`；Base = 包 A 合入锚点。教训引用：K-046 / K-052 / K-053 / K-082 / K-108 / K-110 / K-144 / K-167 / K-186 / K-243 / K-246 / K-248。
+**产出**：`production/specs/beads-dialog-play-migrate/{spec,tasks,checklist}.md`；`games/beads/src/{view/view-model,view/timeout-view,view/timeout-view-model,config/copy-tokens}.ts`（+ 4 份 `framework:sync` 镜像）；5 份守卫测试（`bead-style-settings` / `fail-confirm` / `powerup-buy-confirm` / `sprint-settle` / `timeout-view`）；`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（干净锚 `3790099d` 官采）；`docs/architecture/ui-architecture-beads.md §12`；Base `02d49895` → 施工 `3790099d` → 官采 `7c6948ca` → 收尾 `2aa1adcf`。教训引用：K-046 / K-052 / K-053 / K-082 / K-108 / K-110 / K-144 / K-167 / K-186 / K-243 / K-246 / K-248。
 
 ## WXG-T-1210
 

@@ -56,7 +56,9 @@
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1209` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1209` 已执行并记录沉淀统计（新增 / 修改 / 激活 / 归档）
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
-- [ ] 已向包 D（`WXG-T-1210`）交付：① 对局侧 10 个 `titleKey`（`pause` / `failTimeout` / `giveUpConfirm` / `clear` / `clearZen` / `clearDaily` / `finishAll` / `finishChapter` / `sprintSettle` / `buyConfirm`）与实测 `DIALOG_TITLE_BOX` 需求；② 倒计时九宫格底板 / 过关恒 blit 底板的材质统一待裁定项；③ 标题填充色统一待裁定项
+> 2026-12-08 `wxgame-handoff-review`（Neon）已对 `3790099d`（施工）+ `7c6948ca`（干净锚官采重抓）+ `2aa1adcf`（静态门与交接单收尾）完成一轮独立零信任盲审，结论 **PASS（零 P0/P1，3 条非阻断 P2 记注；两项用户拍板扩单 `copy-tokens.ts` E4 改短与 `bead-style-settings.test.ts` 台账随迁已核实合规）**，正式转正并解锁包 D。
+
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1209` 完成状态与实测摘要（✅ 完成：盲审复测定向 20 文件 252/252 零 skip、`verify` 26/26 PASS 零 SKIP、金样本仅 `pause`/`clear`/`sprint-settle`/`finish` 四态变更其余七态逐字节零漂移、L1–L5 与白名单全绿）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1209` 已执行并记录沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 249，nextId = K-253，未改写文件）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推）：施工 `3790099d`、官采重抓 `7c6948ca`、收尾 `2aa1adcf`、盲审转正随本笔；取证 `git ls-remote` + `git reflog show origin/develop`
+- [x] 已向包 D（`WXG-T-1210`）交付：① 对局侧 10 个 `titleKey` 已全部接入 `drawDialogTitle`（并同步包 D `spec.md` `Base Commit = 2aa1adcf` 与 E4 改短后的 `buyConfirm` 文案「花 {n} 豆再用？」）；② 倒计时九宫格底板 / 过关恒 blit 底板的材质统一待裁定项；③ 标题填充色统一待裁定项
