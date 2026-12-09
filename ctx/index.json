@@ -128093,9 +128093,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-preview/tasks.md",
-      "tokens": 3635,
+      "tokens": 3641,
       "lines": 83,
-      "sha256": "ca70391a84526b33855da716107f248ebc42d6555b0deeab5292c6fb98e09098",
+      "sha256": "5d74c03e79d2d91777699917d05c6f58cfe02fa90711a1052eb314a36395b08c",
       "tier": "normal",
       "sections": [
         {
@@ -128103,7 +128103,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 84,
-          "tokens": 3607,
+          "tokens": 3613,
           "summary": "关联 Spec：production/specs/beads-dialog-template-preview/spec.",
           "keywords": [
             "Tasks",
@@ -128192,7 +128192,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 84,
-          "tokens": 1953,
+          "tokens": 1959,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
