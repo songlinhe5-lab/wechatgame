@@ -363,4 +363,6 @@
 | K-254 | 环境 | environment | 微信小游戏 Cocos 运行时中文字体 = 仅 OS 系统字；官方「系统字体」GetWXFont 只给 Unity 转换插件 | WXG-T-1210 | 2026-12-08 | 0 | active |
 | K-255 | 引擎Cocos | engine-cocos | CLI 为新投放图签发 `.meta` 默认 `type=texture`，不产 spriteFrame 子资源 ⇒ blit 装载解不出 | WXG-T-1210 | 2026-12-08 | 0 | active |
 | K-256 | 引擎Cocos | engine-cocos | 「帧尾只收本帧活跃集」的池回收 × 条件兜底门 × 脏帧门 = 弃用层永久残留（弹窗关闭残字） | WXG-T-1216 | 2026-12-09 | 0 | active |
+| K-257 | 流程对账 | process-audit | 金样对拍出现「帧内命令数大跌」时，先做同帧结构对齐定性「缺陷 or 漂移」，⛔ 直接重抓入库 | WXG-T-1220 | 2026-12-10 | 0 | active |
+| K-258 | 动效运行时 | motion-runtime | 热路径改「模块级预分配写槽」时，槽位类型必须与源类型同形；⛔ 只写部分字段再 `as` 强转回源类型交给消费者 | WXG-T-1220 | 2026-12-10 | 0 | active |
 <!-- kb:active:end -->
