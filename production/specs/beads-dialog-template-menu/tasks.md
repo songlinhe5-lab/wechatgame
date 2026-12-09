@@ -79,3 +79,28 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P0]** `games/beads/src/game/beads-shell.ts:108` — 违反 `L6-direction`（`game → view` 运行时依赖 `sampleDialogMotion`），导致 `pnpm run check:arch` 与 `pnpm run verify` 均 FAIL（exit 1）
+  - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/view/dialog-template.ts`、`games/beads/src/game/beads-shell.ts`（+ `pnpm run framework:sync` 镜像）
+  - **修改要求**：将纯数学动效采样函数与类型（`DialogMotionSample`、`MutableDialogMotionSample`、`DIALOG_MOTION_IDLE`、`sampleDialogMotion`；只依赖 `@wxgame/framework` 的 `Easings`、`ModalPhase` 与 `DIALOG_MOTION`，零渲染/palette 依赖）下沉至 `games/beads/src/config/tuning/dialog.ts`；`games/beads/src/view/dialog-template.ts` 改为 import 并原样 re-export 上述全部符号（保持对外契约 100% 兼容）；`games/beads/src/game/beads-shell.ts:108` 改从 `../config/tuning/dialog.js` 导入。⛔ 禁止在 `tools/scripts/check-architecture.mjs` 新增例外。
+  - **验证命令**：`pnpm run check:arch && pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts tests/beads-shell.test.ts`
+
+- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/level-select-view.ts:72-86` — 热路径每帧新建临时 `cells = []` 数组（违反 `control-manifest §2` 与 `spec.md §3.4` 热路径零分配红线）
+  - **目标文件**：`games/beads/src/view/level-select-view.ts`
+  - **修改要求**：移除 `drawLevelsContentLeg` 内的 `const cells: readonly CellLike[] = []` 每帧新建与 `push`；改为复用模块级 `_animCells[9]`（当 `scaled` 时原地写入 `_animCells[i]`），绘制循环直接按 `const cell = scaled ? _animCells[i]! : vm.cells[i]!` 索引读取，彻底实现帧内零数组分配。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/arc-level-select-page.test.ts tests/level-select-view-model.test.ts`
+
+- [ ] `T-Fix-03` **[P1]** `games/beads/src/view/meta-layout.ts:240,283,307,321,409` — 高屏机（`liveDesignHeight() = 1625`）牌外顶部关闭带（`dismissBand`）使用静态 `DESIGN_H - plate.y - plate.h` 算出负高度 `-1`，导致高屏点木牌上方空白无法关闭弹窗（违反 `spec.md §6 Scenario 2`）
+  - **目标文件**：`games/beads/src/view/meta-layout.ts`
+  - **修改要求**：① `dismissBand` 顶部带高度改为 `Math.max(0, liveDesignHeight() - plate.y - plate.h)`；② 将 `levelsLayout`、`settingsLayout`、`skinsLayout`、`levelDetailLayout`（以及 Task 4 的 `gallery`、`gallery-card`、`daily`）中 4 处手写四边带全部收拢为复用 `dismissBand(plate, 'dismiss-*')`；③ 在 Task 5.1 的 `dialog-template-menu.test.ts` 中新增 `750×1625` 高屏点木牌上方空白命中 `dismiss-*` 的回归断言。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-center.test.ts tests/settings-content.test.ts tests/meta-level-detail.test.ts`
+
+- [ ] `T-Fix-04` **[P1]** `games/beads/src/view/meta-level-detail-page.ts:232` & `games/beads/src/view/signin-content.ts:174-183` — 缩放动画期漏过 `frameFont` / `frameLen`（K-186 缺口）
+  - **目标文件**：`games/beads/src/view/meta-level-detail-page.ts`、`games/beads/src/view/signin-content.ts`
+  - **修改要求**：① `meta-level-detail-page.ts:232` 缺图回退 `drawButton` 的圆角 `14` 与字体 `UI_FONT.button` 改为 `frameLen(geo, 14)` 与 `frameFont(geo, UI_FONT.button)`（顺手将 `:141/:149` 难度/时长 x 锚改为相对 `band.cx` 偏移以随牌严格居中）；② `signin-content.ts:170-183` 签到格 `today` 高亮与 `claimed` 深色罩的 `lineWidth: 2.5` 与 `radius: UI_CONTAINER.radiusCard` 改为 `frameLen(geo, ...)`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-level-detail.test.ts tests/signin-content.test.ts`
+
+- [ ] `T-Fix-05` **[P0]** `production/specs/beads-dialog-template-menu/tasks.md` — 完成未执行的 Task 4（`gallery`/`gallery-card`/`daily`/`rank`）与 Task 5（`dialog-template-menu.test.ts` + §12 登记 + 官方金样重抓 + `verify` 全绿）
+  - **目标文件**：`spec.md §4` 对应 Task 4 & Task 5 目标文件
+  - **修改要求**：优先完成 `T-Fix-01..04` 后，继续按顺序完成 Task 4 与 Task 5 全部子项并勾选 `tasks.md` / `checklist.md`。⚠ **金样重抓污染防线（K-045/K-246/K-248）**：当前工作树存在非本单预存脏件 `games/beads/src/view/wood-controls.ts`（渐变上下颠倒返工，已导致 `sprint-settle`/`finish` 金样偏移）与 `rank-view.ts`（双 Tab 改纸 chip），**Task 5.2 重抓金样必须在干净隔离 worktree（从已提交 HEAD 迁出，避免带入工作树未提交 `wood-controls.ts`）或确认 `main-menu` 与对局侧 6 态 sha 逐字节零漂移后落盘**；Task 4.2 迁移 `rank-view.ts` 时若需吸收用户未提交的「双 Tab 改纸 chip」意图，请先核实再落盘或回报拍板，⛔ 禁止无说明覆盖用户工作树脏改。
+  - **验证命令**：`pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run framework:sync:check && pnpm --filter @wxgame/beads exec vitest run tests/dialog-template-menu.test.ts tests/ui-golden.test.ts && pnpm run verify`
