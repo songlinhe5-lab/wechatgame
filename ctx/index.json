@@ -438,17 +438,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4602,
-      "lines": 149,
-      "sha256": "2fb1812b267031f15c98d3d363ee902d62bf9e77ff5cd3282a07c0297373a1b2",
+      "tokens": 4643,
+      "lines": 150,
+      "sha256": "7375a310c5927a3efe5ca6f6e4800479374c4d6f6fdaafe128333cfe37932fc3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 150,
-          "tokens": 4589,
+          "endLine": 151,
+          "tokens": 4630,
           "summary": "生成：2026-12-09 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -492,8 +492,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 124,
-          "tokens": 3096,
+          "endLine": 125,
+          "tokens": 3138,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -507,8 +507,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 125,
-          "endLine": 150,
+          "startLine": 126,
+          "endLine": 151,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -128119,17 +128119,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "tokens": 7958,
-      "lines": 106,
-      "sha256": "ced062b47fd6c1b371f5d1bad08643cf73549f9eee9dc729ff9b3f5db92f95dc",
+      "tokens": 8819,
+      "lines": 110,
+      "sha256": "86f7498e4dab9d3662530262e91f1901d157ef5aacac17f9467b354b518e3d98",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 107,
-          "tokens": 7932,
+          "endLine": 111,
+          "tokens": 8793,
           "summary": "关联 Spec：production/specs/beads-dialog-template-menu/spec.md ",
           "keywords": [
             "Tasks",
@@ -128188,8 +128188,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 79,
-          "endLine": 107,
-          "tokens": 1507,
+          "endLine": 111,
+          "tokens": 2368,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

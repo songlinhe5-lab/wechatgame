@@ -80,25 +80,29 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P0]** `games/beads/src/game/beads-shell.ts:108` — 违反 `L6-direction`（`game → view` 运行时依赖 `sampleDialogMotion`），导致 `pnpm run check:arch` 与 `pnpm run verify` 均 FAIL（exit 1）
+- [x] `T-Fix-01` **[P0]** `games/beads/src/game/beads-shell.ts:108` — 违反 `L6-direction`（`game → view` 运行时依赖 `sampleDialogMotion`），导致 `pnpm run check:arch` 与 `pnpm run verify` 均 FAIL（exit 1）
   - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/view/dialog-template.ts`、`games/beads/src/game/beads-shell.ts`（+ `pnpm run framework:sync` 镜像）
   - **修改要求**：将纯数学动效采样函数与类型（`DialogMotionSample`、`MutableDialogMotionSample`、`DIALOG_MOTION_IDLE`、`sampleDialogMotion`；只依赖 `@wxgame/framework` 的 `Easings`、`ModalPhase` 与 `DIALOG_MOTION`，零渲染/palette 依赖）下沉至 `games/beads/src/config/tuning/dialog.ts`；`games/beads/src/view/dialog-template.ts` 改为 import 并原样 re-export 上述全部符号（保持对外契约 100% 兼容）；`games/beads/src/game/beads-shell.ts:108` 改从 `../config/tuning/dialog.js` 导入。⛔ 禁止在 `tools/scripts/check-architecture.mjs` 新增例外。
   - **验证命令**：`pnpm run check:arch && pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts tests/beads-shell.test.ts`
+  - **执行批注（6679f5f3）**：① 下沉范围含私有腿 `MOTION_ZERO` / `clampUnit`（全仓仅 `sampleDialogMotion` 消费，随函数同迁 ⇒ 零重复实现）；② `view/dialog-template.ts` 顶部 `export { sampleDialogMotion } from` + `export { DIALOG_MOTION_IDLE } from` + `export type { DialogMotionSample, MutableDialogMotionSample } from`，对外契约 100% 兼容（`tests/dialog-template.test.ts` 仍从 view 导入并通过）；③ `MOTION_ZERO` 在 view 侧降为模块级 `const = sampleDialogMotion('closed', 0, false)` ⇒ 取同一冻结对象引用，`motion === 'none'` 腿仍零分配短路；④ `beads-shell.ts` 两行导入并为 tuning 单行；⑤ 连带处置：`tests/dialog-template.test.ts` 「布局/命中产物恒冻结」静态门原断言 `SRC()`（view）含 `Object.freeze`，冻结腿下移后合法转红 ⇒ 新增 `TUNING_SRC()` 改读单源 + 追加「view 仍从 tuning re-export」断言（⛔ 非削弱，反而多一条守约）；⑥ `check:arch` 现 OK（0 violation，仅 L1 编辑器产物 WARN），未碰 `check-architecture.mjs`；⑦ 验证：64/64 绿。
 
-- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/level-select-view.ts:72-86` — 热路径每帧新建临时 `cells = []` 数组（违反 `control-manifest §2` 与 `spec.md §3.4` 热路径零分配红线）
+- [x] `T-Fix-02` **[P1]** `games/beads/src/view/level-select-view.ts:72-86` — 热路径每帧新建临时 `cells = []` 数组（违反 `control-manifest §2` 与 `spec.md §3.4` 热路径零分配红线）
   - **目标文件**：`games/beads/src/view/level-select-view.ts`
   - **修改要求**：移除 `drawLevelsContentLeg` 内的 `const cells: readonly CellLike[] = []` 每帧新建与 `push`；改为复用模块级 `_animCells[9]`（当 `scaled` 时原地写入 `_animCells[i]`），绘制循环直接按 `const cell = scaled ? _animCells[i]! : vm.cells[i]!` 索引读取，彻底实现帧内零数组分配。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/arc-level-select-page.test.ts tests/level-select-view-model.test.ts`
+  - **执行批注（6679f5f3）**：写入循环改为 `if (scaled) { … }` 整段跳过（静息帧连循环都不进）；三处读取（背板 blit / 图案腿 / 'hud' 饰层腿）统一 `const cell = scaled ? _animCells[i]! : vm.cells[i]!`，循环上界由 `cells.length` 改 `vm.cellCount`（⛔ 不把预分配的 9 格陈旧项画出来，口径同 `level-select-view-model.ts:44`）。验证：36/36 绿。
 
-- [ ] `T-Fix-03` **[P1]** `games/beads/src/view/meta-layout.ts:240,283,307,321,409` — 高屏机（`liveDesignHeight() = 1625`）牌外顶部关闭带（`dismissBand`）使用静态 `DESIGN_H - plate.y - plate.h` 算出负高度 `-1`，导致高屏点木牌上方空白无法关闭弹窗（违反 `spec.md §6 Scenario 2`）
+- [x] `T-Fix-03` **[P1]** `games/beads/src/view/meta-layout.ts:240,283,307,321,409` — 高屏机（`liveDesignHeight() = 1625`）牌外顶部关闭带（`dismissBand`）使用静态 `DESIGN_H - plate.y - plate.h` 算出负高度 `-1`，导致高屏点木牌上方空白无法关闭弹窗（违反 `spec.md §6 Scenario 2`）
   - **目标文件**：`games/beads/src/view/meta-layout.ts`
   - **修改要求**：① `dismissBand` 顶部带高度改为 `Math.max(0, liveDesignHeight() - plate.y - plate.h)`；② 将 `levelsLayout`、`settingsLayout`、`skinsLayout`、`levelDetailLayout`（以及 Task 4 的 `gallery`、`gallery-card`、`daily`）中 4 处手写四边带全部收拢为复用 `dismissBand(plate, 'dismiss-*')`；③ 在 Task 5.1 的 `dialog-template-menu.test.ts` 中新增 `750×1625` 高屏点木牌上方空白命中 `dismiss-*` 的回归断言。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-center.test.ts tests/settings-content.test.ts tests/meta-level-detail.test.ts`
+  - **执行批注（6679f5f3）**：① 顶部带高 = `Math.max(0, liveDesignHeight() - plate.y - plate.h)`，余三带不变；② 实际收拢 **7 处** 手写副本（`levelsLayout` / `settingsLayout` / `skinsLayout` / `levelDetailLayout` + 队列点名归 Task 4 的 `galleryLayout` / `galleryCardLayout` / `dailyLayout`，同文件同风险顺手收拢，未扩白名单）；③ 缓存安全：带高在 layout 构造期求值，而 layout 缓存键含按 `liveDesignHeight()` 派生的 `MenuAnchors`，且入口先调 `syncDesignHeightCache()` ⇒ 无陈旧高屏带；④ 验证：30 passed / 1 failed —— 唯一红为 `dialog-center` 的 `rank:scrim` 容器计数（既存基线红，归 SubTask 4.2，非本批引入）；⑤ 高屏 `750×1625` 点牌上方命中 `dismiss-*` 的回归断言按队列 ③ 落 SubTask 5.1（届时一并做变异自证）。
 
-- [ ] `T-Fix-04` **[P1]** `games/beads/src/view/meta-level-detail-page.ts:232` & `games/beads/src/view/signin-content.ts:174-183` — 缩放动画期漏过 `frameFont` / `frameLen`（K-186 缺口）
+- [x] `T-Fix-04` **[P1]** `games/beads/src/view/meta-level-detail-page.ts:232` & `games/beads/src/view/signin-content.ts:174-183` — 缩放动画期漏过 `frameFont` / `frameLen`（K-186 缺口）
   - **目标文件**：`games/beads/src/view/meta-level-detail-page.ts`、`games/beads/src/view/signin-content.ts`
   - **修改要求**：① `meta-level-detail-page.ts:232` 缺图回退 `drawButton` 的圆角 `14` 与字体 `UI_FONT.button` 改为 `frameLen(geo, 14)` 与 `frameFont(geo, UI_FONT.button)`（顺手将 `:141/:149` 难度/时长 x 锚改为相对 `band.cx` 偏移以随牌严格居中）；② `signin-content.ts:170-183` 签到格 `today` 高亮与 `claimed` 深色罩的 `lineWidth: 2.5` 与 `radius: UI_CONTAINER.radiusCard` 改为 `frameLen(geo, ...)`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-level-detail.test.ts tests/signin-content.test.ts`
+  - **执行批注（6679f5f3）**：① 缺图腿 `drawButton` 圆角 `14` → `frameLen(geo, 14)`、`UI_FONT.button` → `frameFont(geo, UI_FONT.button)`；② 难度 / 时长 x 锚改为模块级 `DIFFICULTY_DX = GEO.difficulty.x - DESIGN_W / 2`、`TIME_DX = GEO.time.x - DESIGN_W / 2`，落位 = `frameX(geo, band.cx + *_DX)`（⛔ 用帧内箭头函数 `infoX` —— 那会在内容腿里每帧造闭包，与本包热路径零分配红线相冲）；③ 签到 `today` 高亮的 `lineWidth 2.5` 与两处 `radius: UI_CONTAINER.radiusCard` 全过 `frameLen`。验证：18/18 绿。
 
 - [ ] `T-Fix-05` **[P0]** `production/specs/beads-dialog-template-menu/tasks.md` — 完成未执行的 Task 4（`gallery`/`gallery-card`/`daily`/`rank`）与 Task 5（`dialog-template-menu.test.ts` + §12 登记 + 官方金样重抓 + `verify` 全绿）
   - **目标文件**：`spec.md §4` 对应 Task 4 & Task 5 目标文件
