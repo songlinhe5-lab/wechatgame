@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4644,
       "lines": 150,
-      "sha256": "cd58307844b7d7082ed20bbbc8d72a0ba319e4f7759cdbcd899d2df5787ca5dd",
+      "sha256": "e1b30eb82f102bda98832e6d95e271424b6cf5fe22a6ea69310eb6959dbf059a",
       "tier": "normal",
       "sections": [
         {
@@ -127721,17 +127721,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/checklist.md",
-      "tokens": 913,
-      "lines": 34,
-      "sha256": "856dbf9281458272fcada93d4e67c3336de30f8fe13428652d873c8c7b25cbf9",
+      "tokens": 2022,
+      "lines": 48,
+      "sha256": "ef8f5bd1bb699c8d4c98a1eff616f6f10446f124c9dba006dcb9c4aa0e9bb3d2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 886,
+          "endLine": 49,
+          "tokens": 1995,
           "summary": "关联：production/specs/beads-dialog-template-menu/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127746,9 +127746,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 9,
-          "tokens": 140,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未夹带任何工作树预存脏件）",
+          "endLine": 11,
+          "tokens": 385,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未夹带任何工作树预存脏件）",
           "keywords": [
             "§4",
             "spec",
@@ -127758,10 +127758,10 @@
         {
           "anchor": "§2 工程红线（L1–L6、§20 与微信小游戏性能）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 16,
-          "tokens": 220,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "startLine": 12,
+          "endLine": 21,
+          "tokens": 388,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "§20",
             "scene",
@@ -127774,10 +127774,10 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 17,
-          "endLine": 25,
-          "tokens": 206,
-          "summary": "[ ] 11 个菜单弹窗源码内零残留直接调用 drawDialogPlate/drawDialogTitle/drawD",
+          "startLine": 22,
+          "endLine": 36,
+          "tokens": 676,
+          "summary": "[x] 11 个菜单弹窗源码内零残留直接调用 drawDialogPlate/drawDialogTitle/drawD",
           "keywords": [
             "drawDialogPlate",
             "drawDialogTitle",
@@ -127789,10 +127789,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 26,
-          "endLine": 30,
-          "tokens": 137,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 已登记本包全部预期",
+          "startLine": 37,
+          "endLine": 44,
+          "tokens": 363,
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记本包全部预期",
           "keywords": [
             "§12",
             "docs",
@@ -127805,8 +127805,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 45,
+          "endLine": 49,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -128119,17 +128119,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "tokens": 10472,
-      "lines": 113,
-      "sha256": "b980d9990601342e626a81cbff5a61cf1053a4cb8fdbf67ecbf5e915f81dcfc1",
+      "tokens": 11644,
+      "lines": 115,
+      "sha256": "a130a4936bf88f1a35a086374e0ec64a20c112b177007006cf00283f45f9990a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 114,
-          "tokens": 10446,
+          "endLine": 116,
+          "tokens": 11618,
           "summary": "关联 Spec：production/specs/beads-dialog-template-menu/spec.md ",
           "keywords": [
             "Tasks",
@@ -128160,8 +128160,8 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 76,
-          "tokens": 7670,
+          "endLine": 77,
+          "tokens": 8593,
           "summary": "[x] Task 1: 纯几何下沉至 config/tuning/dialog.ts + 动效与路由遮罩基建",
           "keywords": [
             "Tasks",
@@ -128174,8 +128174,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 77,
-          "endLine": 81,
+          "startLine": 78,
+          "endLine": 82,
           "tokens": 22,
           "summary": "Task 2, Task 3, Task 4 depend on Task 1",
           "keywords": [
@@ -128187,9 +128187,9 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 82,
-          "endLine": 114,
-          "tokens": 2368,
+          "startLine": 83,
+          "endLine": 116,
+          "tokens": 2616,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
