@@ -247,7 +247,15 @@ export function buildMetaModal(
     const thumbN = variant?.thumbN ?? THUMB_MATRIX_N;
     const withSignage = variant?.signage !== false;
     const A = data.anchors ?? DEFAULT_MENU_ANCHORS;
-    const layout = metaLayout(data.overlay, rows, A, data.debugAllowed !== false);
+    // `[WXG-T-1220 §3.2-6]` `skin-confirm` 档位同行：钮表按档构造（buy 3 / equip 2）⇒ 与本函数
+    // 画的弹窗和 `hitTestMeta` 同源（缺省档与壳层同值 `'buy'`）。
+    const layout = metaLayout(
+        data.overlay,
+        rows,
+        A,
+        data.debugAllowed !== false,
+        data.skinConfirmMode ?? 'buy',
+    );
     // `[WXG-T-1220]` 外层 `setAlpha(pageFade)` 撤除：整版不透明度由 `drawDialogTemplate`
     // 按 Q 弹采样单源施加（底页菜单已由另一条页面路由画完，不跟着淡）。
     // `[WXG-T-1029]` 蒙版不再由本函数发：容器语法禁止嵌套（checkUiContainerOrder DEC-8①），

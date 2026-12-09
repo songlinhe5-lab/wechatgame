@@ -1481,6 +1481,8 @@ export class BeadsShell implements Game {
             this._viewData.anchors,
             this._settingsScroll,
             this._debugAllowed,
+            // `[WXG-T-1220 §3.2-6]` 装扮确认档位透传 ⇒ 命中与 `buildMetaModal` 绘制同一张钮表（⛔ 幽灵热区）。
+            this._viewData.skinConfirmMode ?? 'buy',
         );
         if (!btn) return false;
         return this._applyMetaAction(btn);
@@ -2221,6 +2223,7 @@ export class BeadsShell implements Game {
                 this._viewData.anchors,
                 this._settingsScroll,
                 this._debugAllowed,
+                this._viewData.skinConfirmMode ?? 'buy',
             );
             // `[WXG-T-445]` 记下「判定到的点 + 吃这颗点的钮」，Debug 开时画成十字探针。
             this._tapTrace = { x: this._pointer.x, y: this._pointer.y, label: btn ? btn.id : 'MISS' };
@@ -2251,6 +2254,7 @@ export class BeadsShell implements Game {
                 this._viewData.anchors,
                 this._settingsScroll,
                 this._debugAllowed,
+                this._viewData.skinConfirmMode ?? 'buy',
             );
     }
 
@@ -2269,6 +2273,7 @@ export class BeadsShell implements Game {
             this._viewData.anchors,
             this._settingsScroll,
             this._debugAllowed,
+            this._viewData.skinConfirmMode ?? 'buy',
         );
         if (hit && hit.id === press.id && hit.slot === press.slot) {
             this._applyMetaAction(hit);

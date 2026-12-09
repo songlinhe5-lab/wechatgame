@@ -8,11 +8,11 @@
 
 import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
-import { computeDialogLayout } from '../config/tuning/dialog';
+import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { signinButtonBox, signinCellLayout } from './signin-content';
-import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry';
-import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay } from './meta-types';
+import { skinCardBoxes } from './skins-geometry';
+import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay, SkinConfirmMode } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
     return { x, y, w, h };
 }
@@ -33,8 +33,8 @@ export function inBox(b: Box, x: number, y: number, pad = 0): boolean {
  * ⛔ 不再按导航态分支选缓存（§20-3）。shell 恒存同一个 anchors ⇒ 每帧命中同一对象
  * （`pressed` 引用比对与热路径零分配依赖此身份）。
  */
-let _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
-let _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
+let _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
+let _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
 /**
  * **变参布局缓存**（仅供 {@link MetaViewVariant} 的 K-6 差分腿使用）。二级 `Map<overlay, Map<rows, layout>>`
  * ⇒ 非默认档也**只算一次**；键为枚举串与 `number` ⇒ 查表**零字符串拼接分配**（每帧路径走默认档一级缓存）。
@@ -54,8 +54,8 @@ function syncDesignHeightCache(): void {
     _levelsBand = null;
     _settingsScrollLimit = -1;
     _settingsScrollLimitNoDebug = -1;
-    _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
-    _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
+    _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
+    _layoutsByAnchorsNoDebug = new WeakMap<MenuAnchors, Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>>();
     _layoutsByRows.clear();
 }
 
@@ -320,62 +320,68 @@ function skinsLayout(): MetaLayout {
     return { buttons, signinCells: [] };
 }
 
+/** 牌外四条贴边带（点牌外 = 关弹窗）：与模版 `plate` 同源，⛔ 不另算居中。 */
+function dismissBand(plate: DialogBox, id: MetaAction): MetaButton[] {
+    return [
+        { id, box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+        { id, box: box(0, 0, DESIGN_W, plate.y) },
+        { id, box: box(0, plate.y, plate.x, plate.h) },
+        { id, box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+    ];
+}
+
+/**
+ * `[WXG-T-1220 §3.2-1]` 中模版双钮确认壳（`stamina-empty`）：牌 / ✕ / 钮行热区全取
+ * `computeDialogLayout('medium', 2, true)` **同一引用**（绘制与命中同源 §20-4）；钮行
+ * `hit` = 视觉框同心外扩（`max(w, TOUCH_MIN) × max(76, TOUCH_MIN)`）。
+ */
 function twoButtonConfirmLayout(
     cancelId: MetaAction,
     okId: MetaAction,
     closeId: MetaAction,
     dismissId: MetaAction,
 ): MetaLayout {
-    const plate = skinConfirmPlate();
-    const g = SKIN_CONFIRM_GEO;
-    const totalBtnW = g.btnW * 2 + g.btnGap;
-    const btnLeft = plate.x + (plate.w - totalBtnW) / 2;
-    const btnY = plate.y + g.btnBottom;
-    const closeCx = plate.x + plate.w - g.closeInsetX;
-    const closeCy = plate.y + plate.h - g.closeInsetY;
-    const closeHit = TOUCH_MIN;
+    const dlg = computeDialogLayout('medium', 2, true);
     return {
         buttons: [
-            { id: cancelId, box: box(btnLeft, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
-            { id: okId, box: box(btnLeft + g.btnW + g.btnGap, btnY, g.btnW, Math.max(g.btnH, TOUCH_MIN)) },
-            { id: closeId, box: box(closeCx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit) },
-            { id: dismissId, box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-            { id: dismissId, box: box(0, 0, DESIGN_W, plate.y) },
-            { id: dismissId, box: box(0, plate.y, plate.x, plate.h) },
-            { id: dismissId, box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+            { id: cancelId, box: dlg.buttons[0]!.hit },
+            { id: okId, box: dlg.buttons[1]!.hit },
+            { id: closeId, box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, dismissId),
         ],
         signinCells: [],
     };
 }
 
 /**
- * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：右上角 ✕ + 牌外四条贴边带关闭。
- * `[WXG-T-1191 · TODO-MT-05]` 底部改**三钮档**（spec §3.4.2）：取消 / 试用1局 / 确认，各
- * `triBtnW(146) × max(btnH, TOUCH_MIN)(88)`，x = plate.x + 41.5 / 201.5 / 361.5（互不重叠、
- * 左右对称边距 41.5）。`equip` 态试用钮由视图跳过绘制、壳层 `_applyMetaAction` 校验拒绝
- * （同隐形钮判例）；`stamina-empty` 仍走 {@link twoButtonConfirmLayout} 零改动。
+ * `[WXG-T-1220 §3.2-6]` 装扮确认弹窗**档位→钮序**表（与 `drawSkinConfirmPage` 同读）：
+ * `buy` = 取消 / 试用 / 确认（三钮槽 146×76，gap 14）；`equip` = 取消 / 确认（二钮槽
+ * 216×76，gap 24）⇒ 换档时中槽**不保留热区**（⛔ 幽灵钮，§6 验证项）。
  */
-function skinConfirmLayout(): MetaLayout {
-    const plate = skinConfirmPlate();
-    const g = SKIN_CONFIRM_GEO;
-    const btnY = plate.y + g.btnBottom;
-    const btnH = Math.max(g.btnH, TOUCH_MIN);
-    const closeCx = plate.x + plate.w - g.closeInsetX;
-    const closeCy = plate.y + plate.h - g.closeInsetY;
-    const closeHit = TOUCH_MIN;
-    return {
-        buttons: [
-            { id: 'skin-confirm-cancel', box: box(plate.x + 41.5, btnY, g.triBtnW, btnH) },
-            { id: 'skin-confirm-trial', box: box(plate.x + 201.5, btnY, g.triBtnW, btnH) },
-            { id: 'skin-confirm-ok', box: box(plate.x + 361.5, btnY, g.triBtnW, btnH) },
-            { id: 'close-skin-confirm', box: box(closeCx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit) },
-            { id: 'dismiss-skin-confirm', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-            { id: 'dismiss-skin-confirm', box: box(0, 0, DESIGN_W, plate.y) },
-            { id: 'dismiss-skin-confirm', box: box(0, plate.y, plate.x, plate.h) },
-            { id: 'dismiss-skin-confirm', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
-        ],
-        signinCells: [],
-    };
+const SKIN_CONFIRM_MODE: Record<SkinConfirmMode, { readonly count: DialogButtonCount; readonly ids: readonly MetaAction[] }> = {
+    buy: { count: 3, ids: ['skin-confirm-cancel', 'skin-confirm-trial', 'skin-confirm-ok'] },
+    equip: { count: 2, ids: ['skin-confirm-cancel', 'skin-confirm-ok'] },
+};
+/** 档位→缓存键索引（变参行数腿的数值键成分，⛔ 字符串拼接）。 */
+const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1> = { buy: 0, equip: 1 };
+
+/**
+ * `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：右上角 ✕ + 牌外四条贴边带 关闭。
+ * `[WXG-T-1220 §3.2-1/§3.2-6]` 牌 / ✕ / 钮行热区全走 `medium` 模版单源（与绘制同引用）；
+ * `stamina-empty` 仍走 {@link twoButtonConfirmLayout}（同模版不同实例）。
+ */
+function skinConfirmLayout(mode: SkinConfirmMode): MetaLayout {
+    const spec = SKIN_CONFIRM_MODE[mode];
+    const dlg = computeDialogLayout('medium', spec.count, true);
+    const buttons: MetaButton[] = [];
+    for (let i = 0; i < spec.ids.length; i += 1) {
+        buttons.push({ id: spec.ids[i]!, box: dlg.buttons[i]!.hit });
+    }
+    buttons.push(
+        { id: 'close-skin-confirm', box: dlg.closeHit as Box },
+        ...dismissBand(dlg.plate, 'dismiss-skin-confirm'),
+    );
+    return { buttons, signinCells: [] };
 }
 
 /** 体力不足弹窗（`stamina-empty`）：复用同款居中木牌与双按钮布局。 */
@@ -515,13 +521,13 @@ function dailyLayout(): MetaLayout {
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
  * （行为与表化前的 `buildLayout` 逐字一致）。
  */
-const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includeDebug: boolean) => MetaLayout> = {
+const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includeDebug: boolean, skinConfirmMode: SkinConfirmMode) => MetaLayout> = {
     none: (_rows, a) => menuLayoutAnchored(a),
     signin: () => signinLayout(),
     settings: (_rows, _a, includeDebug) => settingsLayout(includeDebug),
     levels: (rows) => levelsLayout(rows),
     skins: () => skinsLayout(),
-    'skin-confirm': () => skinConfirmLayout(),
+    'skin-confirm': (_rows, _a, _includeDebug, skinConfirmMode) => skinConfirmLayout(skinConfirmMode),
     // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始）。
     'level-detail': () => levelDetailLayout(),
     'stamina-empty': () => staminaEmptyLayout(),
@@ -756,12 +762,15 @@ function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
  * Cached layout for one overlay. `rows` 只服务同帧差分腿（生产不传 ⇒ 走默认档一张表）。
  * `[WXG-T-280]` 主菜单 = **锚定档唯一**：第十四批静态档版面与 `topbarTop` 逐机缓存已整体退场；
  * WXG-T-420 T7 起默认档全 overlay 同走 {@link _layoutsByAnchors}（其余版面不吃逐机参 ⇒ 恒命中同一 Map）。
+ * `[WXG-T-1220 §3.2-6]` `skinConfirmMode` = 装扮确认弹窗档位（仅 `skin-confirm` 版面读，其余
+ * 版面不吃本参）⇒ 入缓存键（⛔ 串判 overlay，§20-3）；默认 `'buy'` 保旧调用零破坏。
  */
 export function metaLayout(
     overlay: MetaOverlay,
     rows: number = WALL_ROWS,
     anchors?: MenuAnchors,
     includeDebug = true,
+    skinConfirmMode: SkinConfirmMode = 'buy',
 ): MetaLayout {
     syncDesignHeightCache();
     // 锚定档（shell 实链路传逐机 anchors；直调缺省 ⇒ 模块级兜底档，⛔ 不存在第二套菜单几何）。
@@ -770,26 +779,33 @@ export function metaLayout(
         const cache = includeDebug ? _layoutsByAnchors : _layoutsByAnchorsNoDebug;
         let byOverlay = cache.get(a);
         if (byOverlay === undefined) {
-            byOverlay = new Map<MetaOverlay, MetaLayout>();
+            byOverlay = new Map<MetaOverlay, Map<SkinConfirmMode, MetaLayout>>();
             cache.set(a, byOverlay);
         }
-        let layout = byOverlay.get(overlay);
+        let byMode = byOverlay.get(overlay);
+        if (byMode === undefined) {
+            byMode = new Map<SkinConfirmMode, MetaLayout>();
+            byOverlay.set(overlay, byMode);
+        }
+        let layout = byMode.get(skinConfirmMode);
         if (layout === undefined) {
-            layout = LAYOUT_BUILDERS[overlay](rows, a, includeDebug);
-            byOverlay.set(overlay, layout);
+            layout = LAYOUT_BUILDERS[overlay](rows, a, includeDebug, skinConfirmMode);
+            byMode.set(skinConfirmMode, layout);
         }
         return layout;
     }
     // 变参行数腿：与表化前同口径——不读逐机 anchors（恒 `DEFAULT_MENU_ANCHORS`）、按 overlay 二级缓存。
+    // 键 = `rows * 2 + modeIdx`（数值键 ⇒ 仍零字符串拼接分配）。
+    const rowKey = rows * 2 + SKIN_CONFIRM_MODE_INDEX[skinConfirmMode];
     let byRows = _layoutsByRows.get(overlay);
     if (byRows === undefined) {
         byRows = new Map<number, MetaLayout>();
         _layoutsByRows.set(overlay, byRows);
     }
-    const cached = includeDebug ? byRows.get(rows) : undefined;
+    const cached = includeDebug ? byRows.get(rowKey) : undefined;
     if (cached !== undefined) return cached;
-    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS, includeDebug);
-    if (includeDebug) byRows.set(rows, layout);
+    const layout = LAYOUT_BUILDERS[overlay](rows, DEFAULT_MENU_ANCHORS, includeDebug, skinConfirmMode);
+    if (includeDebug) byRows.set(rowKey, layout);
     return layout;
 }
 
@@ -800,6 +816,7 @@ export function metaLayout(
  * ⚠ `anchors` 必须与 `buildMetaView` 画的**同一对象**（同读 `MetaViewData.anchors`）⇒
  * 否则菜单钮逐机错位；两者均缺省时同落 {@link DEFAULT_MENU_ANCHORS} ⇒ 仍同源。
  * `[WXG-T-935]` `settingsScroll` = 设置可视窗的已滚量（缺省 0 ⇒ 旧调用方逐字不变）。
+ * `[WXG-T-1220 §3.2-6]` `skinConfirmMode` = 装扮确认档位（与 `buildMetaView` 传同一值 ⇒ 画与撞同源）。
  */
 /**
  * `[WXG-T-935]` `overlay → 内容可视窗` 表（⛔ `overlay ===` 串判；control-manifest §20-3）。
@@ -816,8 +833,9 @@ export function hitTestMeta(
     anchors?: MenuAnchors,
     settingsScroll = 0,
     includeDebug = true,
+    skinConfirmMode: SkinConfirmMode = 'buy',
 ): MetaButton | null {
-    const buttons = metaLayout(overlay, WALL_ROWS, anchors, includeDebug).buttons;
+    const buttons = metaLayout(overlay, WALL_ROWS, anchors, includeDebug, skinConfirmMode).buttons;
     // `[WXG-T-935]` 设置内容 = 中间可视窗内的滚动列表：命中点先换算回内容坐标（−scroll，与绘制 +scroll 互逆），
     // 且必须落在窗内；返回 / 在线导入固定不滚（窗外的点照旧按原位判）。
     const viewportOf = CONTENT_VIEWPORT[overlay];

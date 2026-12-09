@@ -64,6 +64,19 @@ export interface DialogButtonSpec {
   readonly label: string; readonly variant: 'confirm' | 'cancel';
   readonly highlighted?: boolean; readonly pressed?: boolean; readonly font?: string;
 }
+/**
+ * {@link DialogButtonSpec} 的就地写槽（WXG-T-1220 包 2）：动态钮文案 / 按下态弹窗
+ * （如 `skin-confirm` 的 buy/equip 两档）需每帧刷新钮行 ⇒ 调用方模块级预分配本槽数组，
+ * ⛔ 不在 `update` / 绘制腿里造字面量对象（热路径零分配）。结构上可直接传
+ * `DialogTemplateSpec.buttons`（只读视图），语义与 `DialogButtonSpec` 逐字一致。
+ */
+export interface MutableDialogButtonSpec {
+  label: string;
+  variant: 'confirm' | 'cancel';
+  highlighted: boolean;
+  pressed: boolean;
+  font: string;
+}
 /** 整版绘制入参（零游戏状态；全部为只读展示数据，L5）。 */
 export interface DialogTemplateSpec {
   readonly titleKey: DialogTitleKey; readonly title: string; readonly titleFill?: string;

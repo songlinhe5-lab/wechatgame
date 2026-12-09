@@ -4,32 +4,33 @@
  * 对齐 Figma `PBIK3RbfGlfzFsAnd97ZsP` 页 `429:36`「装扮馆」定稿：
  * - 装扮馆主弹窗自 `[WXG-T-1220 §3.1-4]` 起整版走 `drawDialogTemplate`（tall / 0 钮 / 右上叉 /
  *   `clipContent`），底板与标题单源 = `computeDialogLayout('tall', 0, true)`；
- * - 二次确认弹窗底板与标题样式复用倒计时结束弹窗木牌（`TIMEOUT_TEXTURES.plate` 549×586 + `TIMEOUT_GEO.title`）；
+ * - 二次确认弹窗（`skin-confirm` / `stamina-empty`）自 `[WXG-T-1220 §3.2-1/§3.2-6]` 起整版走
+ *   `drawDialogTemplate`（medium / 2–3 钮 / 右上叉 / `contentFrame`），底板与钮行单源
+ *   = `computeDialogLayout('medium', n, true)`；
  * - 装扮馆卡片背景与确认弹窗内容框共用 {@link drawSkinContentFrame}（选关暖木凹槽风 + 四周统一黄边）；
  * - 所有操作按钮共用 {@link drawSkinActionButton}（焦糖橡木 / 暖米浅木立体胶囊 + 程序化黄色 Highlight 态）。
  *
  * ⛔ 不持有状态：数据由调用方每帧传入；版式由传入的 plate 派生（L5 / 热路径零分配）。
  */
-import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
+import { type RenderModelBuilder } from '../../framework/index';
 import {
     BEAD_STYLE_PRICES_COINS,
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
     STAMINA_START_COST,
-    TIMEOUT_GEO,
-    TIMEOUT_TEXTURES,
     beadStyleLabel,
 } from '../config/tuning';
-import type { DialogTitleKey } from '../config/tuning/dialog';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry';
 import { drawFilledBead } from './bead-render';
-import type { MetaLayout, MetaViewData } from './meta-types';
-import { menuBitmapReady } from './meta-widgets';
-// `[WXG-T-1208]` 包 B：二次确认壳的底板缺图腿 / 标题 / 叉 / 确认取消钮仍走 `DialogShell` 入口（⛔ 不改热区）。
-import { drawDialogActionButton, drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell';
-// `[WXG-T-1220 §3.1-4]` 装扮馆主弹窗整版切 `DialogTemplate` 单源（几何 + 绘制 + 动效同源）。
-import { computeDialogLayout, drawDialogTemplate, type DialogBox } from './dialog-template';
+import type { MetaButton, MetaLayout, MetaViewData } from './meta-types';
+// `[WXG-T-1220 §3.1-4 / §3.2-1]` 装扮馆与二次确认弹窗整版切 `DialogTemplate` 单源（几何 + 绘制 + 动效 + 钮行同源）。
+import {
+    computeDialogLayout,
+    drawDialogTemplate,
+    type DialogBox,
+    type MutableDialogButtonSpec,
+} from './dialog-template';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import { type BeadsPalette, withAlpha } from './palette';
 import type { SettingsBox } from './settings-content';
@@ -52,8 +53,6 @@ export { SKIN_CARD_GRID, SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate };
 
 /** 标题：`tokens.md §7` 无对应键 ⇒ 承 `SIGNIN_TITLE` 判例维持字面（⛔ 不为此新造令牌）。 */
 export const SKINS_TITLE = '装扮馆';
-
-const TIMEOUT_PLAQUE_FX = nineSliceFx(TIMEOUT_GEO.slice.capX, TIMEOUT_GEO.slice.capY);
 
 /** `geo` 缺省的恒等几何帧（`scale === 1` ⇒ 各 `frame*` 走恒等腿，零漂移零分配）。 */
 const IDENTITY_GEO: ModalFrameGeometry = Object.freeze({ cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 });
@@ -228,51 +227,108 @@ export function drawSkinsPage(
     }, drawSkinsContentLeg);
 }
 
-function drawWoodConfirmShell(
-    builder: RenderModelBuilder,
+/**
+ * 热路径零分配（`[WXG-T-1220 §3.2-6]`）：二次确认两页的内容腿为模块级函数 ⇒ 入参经
+ * 模块级槽位同帧同步消费（⛔ 不持状态，L5：只读一帧后即被覆写）；底钮行写槽**预分配**
+ * （槽序 = `meta-layout::SKIN_CONFIRM_MODE`，与命中热区同序同引用 §20-4）。
+ */
+let _confirmData: MetaViewData | null = null;
+let _confirmStyleId = '';
+let _staminaData: MetaViewData | null = null;
+let _staminaPalette: BeadsPalette | null = null;
+const _confirmBtns: MutableDialogButtonSpec[] = [
+    { label: '取消', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label },
+    { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label },
+    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label },
+];
+const _staminaBtns: MutableDialogButtonSpec[] = [
+    { label: '知道了', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
+    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button },
+];
+
+/** 就地写一颗底钮槽（`hit` = 与热区同一 {@link MetaButton} 引用 ⇒ 按下态与命中同源）。 */
+function setBtnSpec(
+    slot: MutableDialogButtonSpec,
+    label: string,
+    variant: 'confirm' | 'cancel',
+    highlighted: boolean,
+    hit: MetaButton | undefined,
     data: MetaViewData,
-    palette: BeadsPalette,
-    titleKey: DialogTitleKey,
-    title: string,
-    closeId: MetaViewData['pressed'] extends infer P ? (P extends { id: infer I } ? I : never) : never,
-): { plate: ReturnType<typeof skinConfirmPlate>; innerX: number; innerY: number } {
-    const plate = skinConfirmPlate();
-    if (menuBitmapReady(TIMEOUT_TEXTURES.plaque)) {
-        // 九宫格位图腿保留原样（`spec.md §5`：`drawDialogPlate` 位图腿不带 `fx` ⇒ 本腿不迁）。
-        builder.blit(TIMEOUT_TEXTURES.plaque, plate.x, plate.y, plate.w, plate.h, {
-            fx: TIMEOUT_PLAQUE_FX,
+): void {
+    slot.label = label;
+    slot.variant = variant;
+    slot.highlighted = highlighted;
+    slot.pressed = hit !== undefined && data.pressed === hit;
+}
+
+/** buy 态试用余量行锚位（旧 `innerY + 24` / 内容框高 256 ⇒ 换算为框高比例，随缩放同比）。 */
+const CONFIRM_TRIAL_HINT_FRAC = 24 / 256;
+
+/** 内容腿（模版 `content` 盒内，已随缩放换算）：4 颗预览珠 + 豆面名 + 提示 +（buy 态）试用余量行。 */
+function drawSkinConfirmContentLeg(
+    builder: RenderModelBuilder,
+    content: DialogBox,
+    geo: ModalFrameGeometry,
+): void {
+    const data = _confirmData as MetaViewData;
+    const styleId = _confirmStyleId;
+    const isBuy = data.skinConfirmMode !== 'equip';
+    const cx = content.x + content.w / 2;
+    const h = content.h;
+
+    // `[WXG-T-1191 · T-Fix-03]` buy 态底部多一行试用余量提示 ⇒ 三件内容锚位整体上移避让
+    // （比例档 = 旧值逐字，⛔ 不动金样语义）。
+    const beadsY = content.y + h * (isBuy ? 0.72 : 0.64);
+    const nameY = content.y + h * (isBuy ? 0.43 : 0.30);
+    const promptY = content.y + h * (isBuy ? 0.27 : 0.14);
+
+    // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
+    drawFourPreviewBeads(
+        builder,
+        cx,
+        beadsY,
+        frameLen(geo, SKIN_CONFIRM_GEO.beadSize),
+        frameLen(geo, SKIN_CONFIRM_GEO.beadGap),
+        styleId,
+    );
+
+    // 豆面名称 + 确认提示文案
+    const price = BEAD_STYLE_PRICES_COINS[styleId];
+    const prompt = isBuy && price !== undefined
+        ? `确定消耗 ${price} 豆子解锁该豆面吗？`
+        : '确定切换穿戴该豆面吗？';
+    builder.text(cx, nameY, beadStyleLabel(styleId), {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.body),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+    builder.text(cx, promptY, prompt, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+
+    // 内容框底行轻字：试用余量提示（仅 buy 态；零裸 hex，复用 `WOOD_CONTENT_TEXT`；
+    // `UI_FONT.cell` 22px 档宽 ~380 < content 456 不穿框 ⇒ `clipContent` 下零裁切）。
+    if (isBuy) {
+        const trialLeft = data.materialTrialAdsLeft ?? 0;
+        builder.text(cx, content.y + h * CONFIRM_TRIAL_HINT_FRAC, `看视频免费试用 1 局（今日余 ${trialLeft}/${MATERIAL_TRIAL_AD_DAILY_LIMIT}）`, {
+            fill: withAlpha(WOOD_CONTENT_TEXT, 0.85),
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'center',
+            baseline: 'middle',
         });
-    } else {
-        // `[WXG-T-1208 · D4]` 缺图腿 ⇒ 纸面板（柔投影 + 1px 描边，`[R]` 仅位图未注册宿主出现）。
-        drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h);
     }
-
-    drawDialogTitle(
-        builder,
-        palette,
-        plate.x + plate.w / 2,
-        plate.y + plate.h - TIMEOUT_GEO.title.cyDown,
-        titleKey,
-        title,
-        palette.plateSubInk,
-    );
-
-    drawDialogClose(
-        builder,
-        palette,
-        plate.x + plate.w - SKIN_CONFIRM_GEO.closeInsetX,
-        plate.y + plate.h - SKIN_CONFIRM_GEO.closeInsetY,
-        data.pressed?.id === closeId,
-    );
-
-    const innerX = plate.x + (plate.w - SKIN_CONFIRM_GEO.contentW) / 2;
-    const innerY = plate.y + plate.h - SKIN_CONFIRM_GEO.contentTopInset - SKIN_CONFIRM_GEO.contentH;
-    drawSkinContentFrame(builder, innerX, innerY, SKIN_CONFIRM_GEO.contentW, SKIN_CONFIRM_GEO.contentH);
-    return { plate, innerX, innerY };
 }
 
 /**
- * 画装扮馆二次确认弹窗（`skin-confirm`：复用倒计时结束弹窗木牌与标题样式 + 共用内容框 + 共用按钮）。
+ * 画装扮馆二次确认弹窗（`[WXG-T-1220 §3.2-6]`：medium 模版整版，`buy` 三钮 / `equip` 二钮
+ * 同读 `skinConfirmMode` ⇒ 牌 / ✕ / 钮行与 `metaLayout('skin-confirm', …, mode)` 同源；
+ * 标题字色取模版缺省 `palette.clearTitleInk`（用户 2026-12-09 令已被缺省腿吸收）。
  */
 export function drawSkinConfirmPage(
     builder: RenderModelBuilder,
@@ -282,117 +338,66 @@ export function drawSkinConfirmPage(
 ): void {
     const styleId = skinHallStyleIds()[data.skinConfirmIndex ?? -1];
     if (!styleId) return;
-    const mode = data.skinConfirmMode ?? 'equip';
-    const isBuy = mode === 'buy';
-    const title = isBuy ? '确认解锁' : '确认穿戴';
-    const price = BEAD_STYLE_PRICES_COINS[styleId];
-    const prompt = isBuy && price !== undefined
-        ? `确定消耗 ${price} 豆子解锁该豆面吗？`
-        : '确定切换穿戴该豆面吗？';
+    // 缺省档与 `metaLayout` 末参同值（⛔ 两腿各写一套 ⇒ 画/撞错档）。
+    const isBuy = (data.skinConfirmMode ?? 'buy') !== 'equip';
 
-    const { plate, innerY } = drawWoodConfirmShell(
-        builder, data, palette, isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip', title, 'close-skin-confirm');
-
-    // `[WXG-T-1191 · T-Fix-03]` buy 态底部多一行试用余量提示 ⇒ 三件内容锚位整体上移避让
-    // （equip 态保持原坐标，⛔ 不动金样帧）。试用提示改用 `UI_FONT.cell` 小字档（22px，
-    // 宽 ~380 < contentW 456 不穿框；底缘与 prompt 顶缘保持 ~20px 净空，消除 10.16px 纵向叠字）。
-    const beadsY = innerY + SKIN_CONFIRM_GEO.contentH * (isBuy ? 0.72 : 0.64);
-    const nameY = innerY + SKIN_CONFIRM_GEO.contentH * (isBuy ? 0.43 : 0.30);
-    const promptY = innerY + SKIN_CONFIRM_GEO.contentH * (isBuy ? 0.27 : 0.14);
-
-    // 4 颗并排放大珠子（按当前目标珠面 styleId 绘制）
-    drawFourPreviewBeads(
-        builder,
-        plate.x + plate.w / 2,
-        beadsY,
-        SKIN_CONFIRM_GEO.beadSize,
-        SKIN_CONFIRM_GEO.beadGap,
-        styleId,
-    );
-
-    // 豆面名称 + 确认提示文案
-    builder.text(plate.x + plate.w / 2, nameY, beadStyleLabel(styleId), {
-        fill: WOOD_CONTENT_TEXT,
-        font: UI_FONT.body,
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-    });
-    builder.text(plate.x + plate.w / 2, promptY, prompt, {
-        fill: WOOD_CONTENT_TEXT,
-        font: UI_FONT.label,
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-    });
-
-    // 底部按钮（下移至 btnBottom，复用共用按钮绘制 + 程序化黄色 Highlight）。
     // `[WXG-T-1191 · TODO-MT-05]` buy 态三钮「取消 / 试用1局 / 确认购买」（spec §3.4.2）：
     // 余量 0 ⇒ 禁用态文案「今日已试」；已选同款 ⇒ 「已选试用」；禁用走弱化 cancel 档（零新色）。
-    // equip 态跳过试用钮（布局热区由壳层 `_applyMetaAction` 的 mode 校验拒绝）。
+    // equip 态只写前二槽（模版按 `layout.buttons.length` 取钮 ⇒ 中槽零绘制零热区）。
     const trialLeft = data.materialTrialAdsLeft ?? 0;
-    for (const b of layout.buttons) {
-        if (b.id !== 'skin-confirm-cancel' && b.id !== 'skin-confirm-trial' && b.id !== 'skin-confirm-ok') continue;
-        const isOk = b.id === 'skin-confirm-ok';
-        const isTrial = b.id === 'skin-confirm-trial';
-        if (isTrial && !isBuy) continue;
-        const trialDisabled = isTrial && (trialLeft <= 0 || data.trialBeadStyle === styleId);
-        const label = isOk
-            ? isBuy ? '确认购买' : '确认穿戴'
-            : isTrial
-              ? trialDisabled ? (trialLeft <= 0 ? '今日已试' : '已选试用') : '试用1局'
-              : '取消';
-        drawDialogActionButton(
-            builder,
-            b.box.x,
-            b.box.y,
-            b.box.w,
-            b.box.h,
-            label,
-            UI_FONT.label,
-            isOk || (isTrial && !trialDisabled) ? 'confirm' : 'cancel',
-            false,
-            data.pressed === b,
-            data.reduceMotion,
-        );
-    }
-    // 内容框底行轻字：试用余量提示（仅 buy 态；零裸 hex，复用 `WOOD_CONTENT_TEXT`）。
-    // `[WXG-T-1191 · T-Fix-03]` 改 `UI_FONT.cell`（22px，宽 ~380 < 456 不穿框）置 `innerY + 24`
-    // （占 13..35，与 buy 态 prompt 底缘 ≈55 保持 ~20px 净空）。
+    const trialDisabled = trialLeft <= 0 || data.trialBeadStyle === styleId;
+    setBtnSpec(_confirmBtns[0]!, '取消', 'cancel', false, layout.buttons[0], data);
     if (isBuy) {
-        builder.text(plate.x + plate.w / 2, innerY + 24, `看视频免费试用 1 局（今日余 ${trialLeft}/${MATERIAL_TRIAL_AD_DAILY_LIMIT}）`, {
-            fill: withAlpha(WOOD_CONTENT_TEXT, 0.85),
-            font: UI_FONT.cell,
-            align: 'center',
-            baseline: 'middle',
-        });
+        setBtnSpec(
+            _confirmBtns[1]!,
+            trialDisabled ? (trialLeft <= 0 ? '今日已试' : '已选试用') : '试用1局',
+            trialDisabled ? 'cancel' : 'confirm',
+            false,
+            layout.buttons[1],
+            data,
+        );
+        setBtnSpec(_confirmBtns[2]!, '确认购买', 'confirm', false, layout.buttons[2], data);
+    } else {
+        setBtnSpec(_confirmBtns[1]!, '确认穿戴', 'confirm', false, layout.buttons[1], data);
     }
+
+    _confirmData = data;
+    _confirmStyleId = styleId;
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', isBuy ? 3 : 2, true), {
+        titleKey: isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip',
+        title: isBuy ? '确认解锁' : '确认穿戴',
+        closePressed: data.pressed?.id === 'close-skin-confirm',
+        buttons: _confirmBtns,
+        contentFrame: true,
+        clipContent: true,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawSkinConfirmContentLeg);
 }
 
-/**
- * 画体力不足提示弹窗（`stamina-empty`：方案 A，木质二次确认弹窗 · 广告补心 + 恢复倒计时）。
- */
-export function drawStaminaEmptyPage(
+/** 内容腿：心数 / 消耗说明 / 广告档 / 恢复倒计时（全锚 medium `content` 盒，随缩放同比）。 */
+function drawStaminaContentLeg(
     builder: RenderModelBuilder,
-    data: MetaViewData,
-    palette: BeadsPalette,
-    layout: MetaLayout,
+    content: DialogBox,
+    geo: ModalFrameGeometry,
 ): void {
-    const { plate, innerY } = drawWoodConfirmShell(builder, data, palette, 'staminaEmpty', '体力不足', 'close-stamina-empty');
-    const cx = plate.x + plate.w / 2;
-    const h = SKIN_CONFIRM_GEO.contentH;
+    const data = _staminaData as MetaViewData;
+    const palette = _staminaPalette as BeadsPalette;
+    const cx = content.x + content.w / 2;
+    const h = content.h;
 
-    builder.text(cx, innerY + h * 0.72, `♥ ${data.stamina} / ${data.staminaMax}`, {
+    builder.text(cx, content.y + h * 0.72, `♥ ${data.stamina} / ${data.staminaMax}`, {
         fill: palette.danger,
-        font: UI_FONT.detailTitle,
+        font: frameFont(geo, UI_FONT.detailTitle),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 
-    builder.text(cx, innerY + h * 0.45, `每局需消耗 ${STAMINA_START_COST} 点体力`, {
+    builder.text(cx, content.y + h * 0.45, `每局需消耗 ${STAMINA_START_COST} 点体力`, {
         fill: WOOD_CONTENT_TEXT,
-        font: UI_FONT.body,
+        font: frameFont(geo, UI_FONT.body),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
@@ -402,9 +407,9 @@ export function drawStaminaEmptyPage(
     const adText = adsLeft > 0
         ? `看视频立即恢复 +${HEART_AD_GAIN} 体力（今日剩余 ${adsLeft}/${HEART_AD_DAILY_LIMIT} 次）`
         : '今日视频领体力次数已用完';
-    builder.text(cx, innerY + h * 0.27, adText, {
+    builder.text(cx, content.y + h * 0.27, adText, {
         fill: WOOD_CONTENT_TEXT,
-        font: UI_FONT.label,
+        font: frameFont(geo, UI_FONT.label),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
@@ -414,30 +419,48 @@ export function drawStaminaEmptyPage(
     const mm = String(Math.floor(regenSec / 60)).padStart(2, '0');
     const ss = String(regenSec % 60).padStart(2, '0');
     const regenText = regenSec > 0 ? `距离下次恢复还剩 ${mm}:${ss}（每 8 分钟 +1）` : '每 8 分钟自然恢复 1 点体力';
-    builder.text(cx, innerY + h * 0.13, regenText, {
+    builder.text(cx, content.y + h * 0.13, regenText, {
         fill: WOOD_CONTENT_TEXT,
-        font: UI_FONT.settingsHint,
+        font: frameFont(geo, UI_FONT.settingsHint),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
+}
 
-    for (const b of layout.buttons) {
-        if (b.id !== 'stamina-refill-cancel' && b.id !== 'stamina-refill-ok') continue;
-        const isOk = b.id === 'stamina-refill-ok';
-        const disabled = isOk && adsLeft <= 0;
-        drawDialogActionButton(
-            builder,
-            b.box.x,
-            b.box.y,
-            b.box.w,
-            b.box.h,
-            isOk ? (adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : '今日已领完') : '知道了',
-            UI_FONT.button,
-            isOk ? 'confirm' : 'cancel',
-            disabled,
-            data.pressed === b,
-            data.reduceMotion,
-        );
-    }
+/**
+ * 画体力不足提示弹窗（`stamina-empty`：方案 A，广告补心 + 恢复倒计时）。
+ * `[WXG-T-1220 §3.2-1]` 整版走 medium 模版双钮（牌 / ✕ / 钮行与 `staminaEmptyLayout` 同源）。
+ */
+export function drawStaminaEmptyPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    const adsLeft = data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT;
+    setBtnSpec(_staminaBtns[0]!, '知道了', 'cancel', false, layout.buttons[0], data);
+    // `[WXG-T-1220]` 旧实现将「今日已领完」态直接传进 `highlighted` 位（`drawDialogActionButton`
+    // 无 disabled 形参）⇒ 本批按原参数位逐字搬运，⛔ 不改语义（是否换 cancel 弱化档另案登记）。
+    setBtnSpec(
+        _staminaBtns[1]!,
+        adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : '今日已领完',
+        'confirm',
+        adsLeft <= 0,
+        layout.buttons[1],
+        data,
+    );
+    _staminaData = data;
+    _staminaPalette = palette;
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 2, true), {
+        titleKey: 'staminaEmpty',
+        title: '体力不足',
+        closePressed: data.pressed?.id === 'close-stamina-empty',
+        buttons: _staminaBtns,
+        contentFrame: true,
+        clipContent: true,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawStaminaContentLeg);
 }

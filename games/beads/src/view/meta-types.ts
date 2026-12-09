@@ -30,6 +30,13 @@ export type MetaOverlay =
     /** `[WXG-T-1190 · TODO-MT-04]` 每日挑战弹窗（Q2=A，叠主菜单，木牌 = 关卡详情同款）。 */
     | 'daily';
 
+/**
+ * `[WXG-T-1220 §3.2-6]` 装扮确认弹窗档位：`buy` = 三钮（取消 / 试用 / 确认购买）、
+ * `equip` = 二钮（取消 / 确认穿戴）。绘制（`drawSkinConfirmPage`）与命中（`metaLayout` /
+ * `hitTestMeta` 末参）**必须同读此档** ⇒ ⛔ 不留幽灵热区（§20-4）。
+ */
+export type SkinConfirmMode = 'buy' | 'equip';
+
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
     readonly stamina: number;
@@ -291,7 +298,7 @@ export interface MetaViewData {
     readonly powerupStocks?: readonly number[];
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
-    readonly skinConfirmMode?: 'buy' | 'equip';
+    readonly skinConfirmMode?: SkinConfirmMode;
     /** `[WXG-T-1191]` 材质单局试用今日余量（壳层投影 `MetaState.materialTrialAdsLeft`；缺省 ⇒ 视同 0 禁用）。 */
     readonly materialTrialAdsLeft?: number;
     /** `[WXG-T-1191]` 当前单局试用珠面 id（「已选试用」禁用态判据；null/缺省 = 无试用）。 */

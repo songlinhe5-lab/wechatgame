@@ -64,8 +64,9 @@ interface Rig {
  * EP12-S6：作品格以**墙槽位**定位（`slot`，0-based）——槽位 ≠ 关索引（陈列序 = DI 升序），
  * 旧参名 `levelIndex` 正是 `beads-shell.ts:258` 回归的温床，就此改名。
  */
-function centerOf(overlay: MetaOverlay, id: MetaAction, slot?: number): { x: number; y: number } {
-    const b = metaLayout(overlay).buttons.find(
+function centerOf(overlay: MetaOverlay, id: MetaAction, slot?: number, skinConfirmMode?: 'buy' | 'equip'): { x: number; y: number } {
+    // `[WXG-T-1220 §3.2-6]` `skin-confirm` 需按当档取钮（buy 3 / equip 2）⇒ 与壳层命中同源。
+    const b = metaLayout(overlay, WALL_ROWS, undefined, true, skinConfirmMode ?? 'buy').buttons.find(
         (btn) => btn.id === id && (slot === undefined || btn.slot === slot),
     )!;
     // `[WXG-T-943]` 设置页有开关的行只有开关热区可点。
@@ -623,6 +624,7 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         expect(rich.shell.tapMeta(p.x, p.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skin-confirm');
         expect(rich.shell.play.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID); // 确认前未切换
+        rich.shell.update(0.25); // `[WXG-T-1220 §3.2-1]` 模版整版随 Q 弹落笔 ⇒ 推进弹入至稳态再读文字
         expect(textsOf(rich)).toContain('确认解锁');
         const ok = centerOf('skin-confirm', 'skin-confirm-ok');
         expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
@@ -636,13 +638,15 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         const p0 = centerOf('skins', 'skin-tap', 0);
         expect(rich.shell.tapMeta(p0.x, p0.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skin-confirm');
+        rich.shell.update(0.25); // 同上： equip 档也是模版弹入 ⇒ 稳态后读标题
         expect(textsOf(rich)).toContain('确认穿戴');
-        const cancel = centerOf('skin-confirm', 'skin-confirm-cancel');
+        const cancel = centerOf('skin-confirm', 'skin-confirm-cancel', undefined, 'equip');
         expect(rich.shell.tapMeta(cancel.x, cancel.y)).toBe(true);
         expect(rich.shell.overlay).toBe('skins');
         expect(rich.shell.play.beadStyle).toBe(SECOND_STYLE); // 取消保持不变
         expect(rich.shell.tapMeta(p0.x, p0.y)).toBe(true);
-        expect(rich.shell.tapMeta(ok.x, ok.y)).toBe(true);
+        const okEquip = centerOf('skin-confirm', 'skin-confirm-ok', undefined, 'equip');
+        expect(rich.shell.tapMeta(okEquip.x, okEquip.y)).toBe(true);
         expect(rich.shell.play.beadStyle).toBe(DEFAULT_BEAD_STYLE_ID);
 
         const poor = rig({ initialScreen: 'menu', seedMeta: { coins: SECOND_STYLE_PRICE - 1 } });
