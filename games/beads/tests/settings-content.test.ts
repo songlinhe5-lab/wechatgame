@@ -15,7 +15,6 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { hitTestMeta, metaLayout } from '../src/view/meta-view.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { MENU_TEXTURES } from '../src/config/tuning.js';
 import {
@@ -81,13 +80,12 @@ function textsOf(calls: Call[]): string[] {
  * 有开关的行只有开关热区可点（`[WXG-T-943]`），无开关的循环行用整行中心。
  */
 function visiblePoint(id: SettingsAction): { x: number; y: number; scroll: number } {
-    const plate = levelDetailPlate();
-    const box = settingsContentButtons(plate).find((b) => b.id === id)!.box;
+    const box = settingsContentButtons().find((b) => b.id === id)!.box;
     const hit = isToggleAction(id) ? settingsToggleHitBox(box) : box;
-    const vp = settingsContentViewport(plate);
+    const vp = settingsContentViewport();
     const cy = hit.y + hit.h / 2;
     const want = vp.y + vp.h / 2 - cy;
-    const scroll = Math.max(0, Math.min(settingsScrollMax(plate), want));
+    const scroll = Math.max(0, Math.min(settingsScrollMax(), want));
     return { x: hit.x + hit.w / 2, y: cy + scroll, scroll };
 }
 
@@ -95,7 +93,7 @@ describe('UI-30 · SettingsContent', () => {
     afterEach(() => setMenuBitmapResolver(undefined));
 
     it('单列 cell 版式：12 行 × 509×138，行距 12，首行贴可视窗上缘（皮肤行已退场；[WXG-T-1136] 试玩全开 + [WXG-T-1151] 智能续选入列）', () => {
-        const buttons = settingsContentButtons(levelDetailPlate());
+        const buttons = settingsContentButtons();
         expect(buttons).toHaveLength(12);
         expect(buttons.map((b) => b.id)).toEqual([
             'toggle-bgm',
@@ -111,22 +109,23 @@ describe('UI-30 · SettingsContent', () => {
             'toggle-debug-guides',
             'toggle-debug-playtest',
         ]);
-        // 木牌 581×1044 @ (89,124)：x = 89+36 = 125，w = 581−72 = 509；首行上缘 = 板顶 − 206 = 962。
-        expect(buttons[0]!.box).toEqual({ x: 125, y: 824, w: 509, h: 138 });
+        // `[WXG-T-1220 §3.2-4]` tall 模版：牌 581×1044 @ (84.5,145) ⇒ content x = 84.5+36 = 120.5，
+        // w = 581−72 = 509；首行上缘贴可视窗顶（985），行底 y = 985 − 138 = 847。
+        expect(buttons[0]!.box).toEqual({ x: 120.5, y: 847, w: 509, h: 138 });
         // 行距 = 138 + 12 = 150。
-        expect(buttons[1]!.box.y).toBe(674);
-        expect(buttons[11]!.box.y).toBe(824 - 11 * 150);
-        for (const b of buttons) expect(b.box.x).toBe(125);
+        expect(buttons[1]!.box.y).toBe(697);
+        expect(buttons[11]!.box.y).toBe(847 - 11 * 150);
+        for (const b of buttons) expect(b.box.x).toBe(120.5);
         // 总高 = 12×138 + 11×12 = 1788。
         expect(settingsContentHeight()).toBe(1788);
     });
 
-    it('[WXG-T-935] 可视窗 / 滚动量：内容 1788 > 窗高 744 ⇒ 可滚 1044；开关行只有开关热区命中', () => {
-        const plate = levelDetailPlate();
-        expect(settingsContentViewport(plate)).toEqual({ x: 125, y: 218, w: 509, h: 744 });
-        expect(settingsScrollMax(plate)).toBe(1044);
+    it('[WXG-T-935] 可视窗 / 滚动量：内容 1788 > 窗高 742 ⇒ 可滚 1046；开关行只有开关热区命中', () => {
+        // 窗 = tall 模版 content（509×794）顶缩 8 / 底扣页脚 44。
+        expect(settingsContentViewport()).toEqual({ x: 120.5, y: 243, w: 509, h: 742 });
+        expect(settingsScrollMax()).toBe(1046);
 
-        // 未滚：窗内第 5 行（大字号）；开关热区中心 x = 125+371+57.5 = 553.5。
+        // 未滚：窗内第 5 行（大字号）；开关热区中心 x = 120.5+371+57.5 = 549。
         const p = visiblePoint('toggle-large-text');
         expect(hitTestMeta('settings', p.x, p.y, undefined, p.scroll)?.id).toBe('toggle-large-text');
         // 行中心（名称区）不响应：有开关的整行不可点。
@@ -134,20 +133,19 @@ describe('UI-30 · SettingsContent', () => {
         // 滚到下一行（Debug 开关）：同一屏幕点落到下一行。
         const p2 = visiblePoint('toggle-debug-guides');
         expect(hitTestMeta('settings', p2.x, p2.y, undefined, p2.scroll)?.id).toBe('toggle-debug-guides');
-        // 窗外（下缘 218 以下）= 不命中内容（避开右下「导入」固定钮）。
+        // 窗外（下缘 243 以下）= 不命中内容（避开右下「导入」固定钮）。
         expect(hitTestMeta('settings', 150, 200)).toBeNull();
     });
 
     it('全部动作可达：滚到能看见的位置后，每个按钮按自己的热区命中自己', () => {
         const buttons = metaLayout('settings').buttons.filter((b) => isSettingsAction(b.id));
         expect(buttons).toHaveLength(12);
-        const plate = levelDetailPlate();
         for (const b of buttons) {
             const p = visiblePoint(b.id as SettingsAction);
             const hit = hitTestMeta('settings', p.x, p.y, undefined, p.scroll);
             expect(hit?.id, `${b.id} @ scroll ${p.scroll}`).toBe(b.id);
         }
-        expect(settingsScrollMax(plate)).toBeGreaterThan(0);
+        expect(settingsScrollMax()).toBeGreaterThan(0);
     });
 
     it('文案单源：档位文案 = 开关两态 + 选择器读注册名（settingsContentLabel 未变）', () => {
@@ -180,7 +178,7 @@ describe('UI-30 · SettingsContent', () => {
     });
 
     it('绘制：12 个 cell 各一个名称 + 非空提示；有开关的行按下不亮整行', () => {
-        const buttons = settingsContentButtons(levelDetailPlate());
+        const buttons = settingsContentButtons();
         const idle = recorder();
         drawSettingsContent(idle.b, DATA, PALETTE, buttons);
         const idleTexts = textsOf(idle.calls);
@@ -196,20 +194,19 @@ describe('UI-30 · SettingsContent', () => {
         drawSettingsContent(pressed.b, { ...DATA, pressed: { id: 'toggle-bgm' } }, PALETTE, buttons);
         const cellRect = (calls: Call[], x: number) => calls.find((c) => c.kind === 'rect' && c.args[0] === x && c.args[2] === 509)!;
         // 有开关的行：整行不亮按下态（y 不变），只有开关叠压暗。
-        expect(cellRect(pressed.calls, 125).args[1] as number).toBe(cellRect(idle.calls, 125).args[1] as number);
+        expect(cellRect(pressed.calls, 120.5).args[1] as number).toBe(cellRect(idle.calls, 120.5).args[1] as number);
         // 无开关的循环行仍整行按下：cycle-bead-style 的背板 y 下沉（pressOffset）。
         const cyclePressed = recorder();
         drawSettingsContent(cyclePressed.b, { ...DATA, pressed: { id: 'cycle-bead-style' } }, PALETTE, buttons);
         const cycleY = buttons.find((b) => b.id === 'cycle-bead-style')!.box.y;
         expect(
-            cyclePressed.calls.some((c) => c.kind === 'rect' && c.args[0] === 125 && c.args[2] === 509 && (c.args[1] as number) < cycleY),
+            cyclePressed.calls.some((c) => c.kind === 'rect' && c.args[0] === 120.5 && c.args[2] === 509 && (c.args[1] as number) < cycleY),
         ).toBe(true);
     });
 
     it('[ADR-0037] 半露行照画：只跳过完全在窗外的行，裁切交给调用方的 clip', () => {
-        const plate = levelDetailPlate();
-        const buttons = settingsContentButtons(plate);
-        const vp = settingsContentViewport(plate);
+        const buttons = settingsContentButtons();
+        const vp = settingsContentViewport();
         // scroll=75：首行半露在窗顶、第 6 行半露在窗底 ⇒ 前 6 行都落笔（含半露行），
         // 文字 = 5×2（带提示）+ 1（性能信息无第二行）= 11；更下面的行完全在窗外 ⇒ 不画。
         const mid = recorder();
@@ -231,13 +228,14 @@ describe('UI-30 · SettingsContent', () => {
     it('[WXG-T-936] 右上 ✕ 与牌外四条关闭带：同槽 88² 热区；牌内空白不误关', () => {
         const buttons = metaLayout('settings').buttons;
         const close = buttons.find((b) => b.id === 'close-settings')!;
-        // 与详情 / 选关同槽（`LEVEL_DETAIL_GEO.close`：中心 622 / 距屏底 213）+ 88² 最小触控档。
-        expect(close.box).toEqual({ x: 622 - 44, y: 1334 - 213 - 44, w: 88, h: 88 });
+        // 与模版单源同槽（`computeDialogLayout('tall',0,true).closeHit`：closeInsetRight 40 /
+        // closeInsetTop 59 ⇒ 中心 625.5 / 1130）+ 88² 最小触控档。
+        expect(close.box).toEqual({ x: 625.5 - 44, y: 1130 - 44, w: 88, h: 88 });
         expect(buttons.filter((b) => b.id === 'dismiss-settings')).toHaveLength(4);
-        expect(hitTestMeta('settings', 622, 1121)?.id).toBe('close-settings');
+        expect(hitTestMeta('settings', 625.5, 1130)?.id).toBe('close-settings');
         expect(hitTestMeta('settings', 375, 1200)?.id).toBe('dismiss-settings'); // 牌下方
         expect(hitTestMeta('settings', 10, 700)?.id).toBe('dismiss-settings'); // 牌左侧
-        // 牌内、可视窗外（窗下缘 218 以下）的空白 = 零命中（不误关、不误点）。
+        // 牌内、可视窗外（窗下缘 243 以下）的空白 = 零命中（不误关、不误点）。
         expect(hitTestMeta('settings', 650, 700), '牌内空白（内容窗右侧余量）= 零命中').toBeNull();
     });
 
@@ -249,7 +247,7 @@ describe('UI-30 · SettingsContent', () => {
                 b,
                 pressedId === undefined ? DATA : { ...DATA, pressed: { id: pressedId } },
                 WOOD,
-                settingsContentButtons(levelDetailPlate()),
+                settingsContentButtons(),
             );
             return calls
                 .filter((c) => c.kind === 'rect' && c.args[2] === 509)
@@ -271,7 +269,7 @@ describe('UI-30 · SettingsContent', () => {
                 b,
                 pressedId === undefined ? DATA : { ...DATA, pressed: { id: pressedId } },
                 PALETTE,
-                settingsContentButtons(levelDetailPlate()),
+                settingsContentButtons(),
             );
             return calls;
         };

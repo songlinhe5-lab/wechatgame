@@ -56,7 +56,6 @@ import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { buildMetaModal, buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
 import { label } from '../src/view/meta-widgets.js';
 import { settingsScrollMax, settingsToggleHitBox } from '../src/view/settings-content.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
 import { rankPanelLayout } from '../src/systems/rank-panel.js';
 import { drawBeadFace, levelThumbCells, levelThumbInkBounds, SIGN_INK_COLOR_IDX } from '../src/view/menu-signage.js';
 import { drawFilledBead, type FilledBeadOptions } from '../src/view/bead-render.js';
@@ -989,7 +988,7 @@ describe('WXG-T-432 S-3 · 菜单好友榜入口与菜单腿模态门', () => {
         const open = anchoredLayout(r.shell).buttons.find((b) => b.id === 'open-settings')!.box;
         r.shell.tapMeta(open.x + open.w / 2, open.y + open.h / 2);
         // 单列 cell 列表：Debug 在末行，需滚到底（钳位到 max）才在可视窗内；绘制 = box + scroll。
-        const SCROLL = settingsScrollMax(levelDetailPlate());
+        const SCROLL = settingsScrollMax();
         r.shell.setSettingsScroll(SCROLL);
         const dbg = metaLayout('settings').buttons.find((b) => b.id === 'toggle-debug-guides')!;
         // `[WXG-T-943]` 有开关的行只有开关热区可点（整行不响应）。

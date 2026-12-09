@@ -4,22 +4,23 @@
  * 用户令：设置对话框底板与关卡详情页 / 选关页**共用同一块木牌**；内容按钮单列 cell 列表，
  * 超过中间可视窗高度 ⇒ 作为滚动控件上下滚动。
  *
- * 几何单源 = `view/settings-content.ts`（`SETTINGS_GRID` / `settingsContentViewport`）；
- * 底板 = `meta-layout::levelDetailPlate`（581×1044，底缘距屏底 124，逐机只叠 `dialogShiftY`）；
- * 遮罩 / 木牌位图 = `view/dialog-shell.ts::drawDialogPlate`（`[WXG-T-1208]` 包 B；与详情 / 选关同一绘制腿）。
+ * `[WXG-T-1220 §3.1-3]` 整版切 `drawDialogTemplate`（tall / 0 钮 / 右上叉 / `clipContent: false`）：
+ * 几何单源 = `computeDialogLayout('tall', 0, true)`；可视窗由 `settings-content.ts` 从
+ * `content` 派生（顶留呼吸 / 底扣页脚）；滚动列表仍自 `builder.clip` 单次裁切（ADR-0037）；
+ * 遮罩归路由层 `dialogRouteScrim('light')`（浓度 0.3 档不变）。
  *
  * `[ADR-0037]` 滚动列表用 `builder.clip` 逐容器裁切（容器内的裁切子树 + 后置层）：
  * 拖动时半行 cell 照样画、只按窗矩形裁像素 ⇒ 不再需要「整行完整才画」。
  * ⛔ 容器外仍禁止 `builder.clip`（全局 clipHost 会把位图挂到容器外，ADR-0033）。
  */
-import { DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../config/tuning.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { type BeadsPalette } from './palette.js';
 import { UI_FONT, pressOffset } from './ui-theme.js';
 import { label } from './meta-widgets.js';
-// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉切 `DialogShell` 唯一入口（几何仍由 `GEO` 单源，⛔ 不改热区）。
-import { drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell.js';
-import { levelDetailPlate, settingsViewport } from './meta-layout.js';
+// `[WXG-T-1220 §3.1-3]` 整版单源：底板 / 标题 / 叉 / 动效全走 `DialogTemplate`（⛔ 不再直调外壳三件）。
+import { computeDialogLayout, drawDialogTemplate, type DialogBox } from './dialog-template.js';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
+import { settingsViewport } from './meta-layout.js';
 import {
     drawSettingsAbout,
     drawSettingsContent,
@@ -29,42 +30,31 @@ import {
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import type { MetaLayout, MetaViewData } from './meta-types.js';
 
-const GEO = LEVEL_DETAIL_GEO;
-/** 木牌未位移时的下缘（设计空间 y_up）⇒ 标题锚按「相对木牌下缘」换算。 */
-const BASE_PLATE_Y = DESIGN_H - GEO.plate.yDown - GEO.plate.h;
-/** 板标题槽中线（稿 `cyDown 278`）相对木牌下缘的偏移。 */
-const TITLE_DY = DESIGN_H - GEO.title.cyDown - BASE_PLATE_Y;
-/** 右上 ✕ 槽中线（稿 `cyDown 213`）相对木牌下缘的偏移。 */
-const CLOSE_DY = DESIGN_H - GEO.close.cyDown - BASE_PLATE_Y;
+/**
+ * 热路径零分配：`drawDialogTemplate` 内容回调为模块级函数 ⇒ 页面入参经模块级槽位
+ * 同帧同步消费（⛔ 不持状态，L5：只读一帧后即被覆写）。
+ */
+let _pageData: MetaViewData | null = null;
+let _pagePalette: BeadsPalette | null = null;
+let _pageLayout: MetaLayout | null = null;
 
-export function drawSettingsPage(
-    builder: RenderModelBuilder,
-    data: MetaViewData,
-    palette: BeadsPalette,
-    layout: MetaLayout,
-): void {
-    const plate = levelDetailPlate();
-
-    // 遮罩 + 木牌容器：设置沿用自家 0.3 遮罩（`[WXG-T-935]` 只换底板，不换遮罩档）。
-    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
-
-    // 板标题「设置」：与详情 / 选关同槽同投影（暖金 + 深棕 DROP_SHADOW，投影由外壳单源）。
-    drawDialogTitle(
-        builder,
-        palette,
-        plate.x + (GEO.title.cx - GEO.plate.x),
-        plate.y + TITLE_DY,
-        'settings',
-        COPY_TOKENS.btn_settings_label,
-        palette.plateSubInk,
-    );
+function drawSettingsContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+    const data = _pageData as MetaViewData;
+    const palette = _pagePalette as BeadsPalette;
+    const layout = _pageLayout as MetaLayout;
 
     // 中间可视窗：内容块（滚动 + 逐容器裁切）；右侧滚动条已按用户 2026-11-17 指令删除。
     const scroll = data.settingsScroll ?? 0;
     const viewport = settingsViewport();
-    builder.clip(viewport.x, viewport.y, viewport.w, viewport.h);
-    drawSettingsContent(builder, data, palette, layout.buttons, scroll, viewport);
-    builder.unclip();
+    builder.clip(
+        frameX(geo, viewport.x), frameY(geo, viewport.y),
+        frameLen(geo, viewport.w), frameLen(geo, viewport.h),
+    );
+    try {
+        drawSettingsContent(builder, data, palette, layout.buttons, scroll, viewport, geo);
+    } finally {
+        builder.unclip();
+    }
 
     // 固定 chrome：仅在线导入（调试入口，宿主配了服务地址才画；不随内容滚动）。
     // `[WXG-T-935]` 底部「返回」已删（Figma 设置页 2026-11-14）：关闭 = 右上 ✕ / 点木牌外。
@@ -77,26 +67,38 @@ export function drawSettingsPage(
         drawSettingsWoodButton(
             builder,
             palette,
-            b.box.x,
-            by,
-            b.box.w,
-            b.box.h,
+            frameX(geo, b.box.x),
+            frameY(geo, by),
+            frameLen(geo, b.box.w),
+            frameLen(geo, b.box.h),
             label(b.id, data),
-            UI_FONT.button,
+            frameFont(geo, UI_FONT.button),
             pressed,
         );
     }
 
-    // `[WXG-T-936]` 右上 ✕：`[WXG-T-1208 · D3]` 起走 `drawDialogClose` 统一档（槽位与详情 / 选关共用）。
-    const cl = GEO.close;
-    drawDialogClose(
-        builder,
-        palette,
-        plate.x + (cl.cx - GEO.plate.x),
-        plate.y + CLOSE_DY,
-        data.pressed?.id === 'close-settings',
-    );
+    // 页脚「关于 · 版本」= 版本号唯一落点（只读、无热区）；随整版同比。
+    drawSettingsAbout(builder, palette, computeDialogLayout('tall', 0, true).plate, geo);
+}
 
-    // 页脚「关于 · 版本」= 版本号唯一落点（只读、无热区）。
-    drawSettingsAbout(builder, palette, plate);
+export function drawSettingsPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    _pageData = data;
+    _pagePalette = palette;
+    _pageLayout = layout;
+    // `clipContent: false`：滚动列表在回调内自带单次 `clip`（ADR-0037 禁叠套）；
+    // 标题缺省暖杏金（`dialogTitleFill` = `clearTitleInk`，与旧直绘腿同色）。
+    drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
+        titleKey: 'settings',
+        title: COPY_TOKENS.btn_settings_label,
+        closePressed: data.pressed?.id === 'close-settings',
+        clipContent: false,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawSettingsContentLeg);
 }

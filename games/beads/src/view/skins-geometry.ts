@@ -6,12 +6,12 @@
  * 本件只依赖 tuning / skin registry / 类型，不引任何 view 页面 ⇒ 两条依赖都指向本件、无环。
  */
 
-import { DESIGN_H, DESIGN_W, SKINS_CARD_H, SKINS_CARD_TOP_INSET, TIMEOUT_GEO } from '../config/tuning.js';
+import { DESIGN_H, DESIGN_W, SKINS_CARD_H, TIMEOUT_GEO } from '../config/tuning.js';
 import { skinHallStyleIds } from '../config/bead-styles/registry.js';
 import type { SettingsBox } from './settings-content.js';
 
-/** 装扮馆卡区列几何（在 581 宽木牌内左右 2 列陈列）。 */
-export const SKIN_CARD_GRID = Object.freeze({ sideInset: 36, colGap: 20, cols: 2 });
+/** 装扮馆卡区列几何（在 tall 模版 `content`（509 宽）内左右 2 列陈列）。 */
+export const SKIN_CARD_GRID = Object.freeze({ sideInset: 36, colGap: 20, cols: 2, topPad: 6 });
 
 /** 二次确认弹窗几何（复用 `TIMEOUT_GEO.plate` 549×586 木牌，底部按钮下移给内容区留足空间）。 */
 export const SKIN_CONFIRM_GEO = Object.freeze({
@@ -46,21 +46,24 @@ export function skinConfirmPlate(): SettingsBox {
 }
 
 /**
- * 卡区版式：**列几何单源 = `SKIN_CARD_GRID`**，卡高 / 卡顶缘住 `tuning.ts`；
+ * 卡区版式：**列几何单源 = `SKIN_CARD_GRID`**，卡高住 `tuning.ts`；
+ * `[WXG-T-1220 §3.2]` 锚点由木牌改为模版 `content` 盒（调用方传
+ * `computeDialogLayout('tall', 0, true).content`）⇒ 卡顶缘不再探进标题槽，
+ * `clipContent` 下零裁切；列宽 / 列间不变（content 已含牌缘 36 内缩）。
  * 槽序 = `registeredSkins()` **注册序**（⛔ 页面另排序，判例 = S9 §8-15）。
  */
-export function skinCardBoxes(plate: SettingsBox): SettingsBox[] {
+export function skinCardBoxes(content: SettingsBox): SettingsBox[] {
     const cols = SKIN_CARD_GRID.cols;
-    const rowW = plate.w - SKIN_CARD_GRID.sideInset * 2;
+    const rowW = content.w;
     const colW = (rowW - SKIN_CARD_GRID.colGap * (cols - 1)) / cols;
-    const top = plate.y + plate.h - SKINS_CARD_TOP_INSET;
+    const top = content.y + content.h - SKIN_CARD_GRID.topPad;
     const n = skinHallStyleIds().length;
     const cards: SettingsBox[] = [];
     for (let i = 0; i < n; i++) {
         const row = (i / cols) | 0;
         const col = i % cols;
         cards.push({
-            x: plate.x + SKIN_CARD_GRID.sideInset + col * (colW + SKIN_CARD_GRID.colGap),
+            x: content.x + col * (colW + SKIN_CARD_GRID.colGap),
             y: top - SKINS_CARD_H - row * (SKINS_CARD_H + SKIN_CARD_GRID.colGap),
             w: colW,
             h: SKINS_CARD_H,

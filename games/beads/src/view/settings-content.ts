@@ -2,11 +2,11 @@
  * SettingsContent — 设置内容块（ADR-0032 §4，UI-30）。
  *
  * 菜单设置弹窗的**按钮集 / 档位文案 / 按钮绘制 / 可视窗与滚动几何**单源
- * （v1.9 起复用关卡详情木牌 581×1044；11 钮 = 单列 11 行，可滚）。
- * 几何仍住 `view/meta-layout.ts`（`levelDetailPlate` + `settingsContentButtons`），
+ * （`[WXG-T-1220 §3.2-4]` 起锚定 tall 模版 `content` 单源；12 行 = 单列 cell 列表，可滚）。
+ * 底板几何 = `config/tuning/dialog.ts::computeDialogLayout`（`meta-layout.ts` 同源消费），
  * 本件只负责菜单档的厚木钮语言（`[WXG-T-938]`）与文案。
  *
- * ⛔ 不持有任何状态：数据由宿主每帧投影（L5）；布局由调用方传入的 plate 派生。
+ * ⛔ 不持有任何状态：数据由宿主每帧投影（L5）；可视窗 / 行盒由模版 `content` 派生。
  */
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import {
@@ -16,12 +16,19 @@ import {
     beadStyleLabel,
     type BeadSizeKind,
 } from '../config/tuning.js';
+// `[WXG-T-1220 §3.2-4]` 可视窗基准 = tall 模版 `content`（纯几何件，无 view 依赖 ⇒ L6 无环）。
+import { computeDialogLayout } from '../config/tuning/dialog.js';
 import { skinLabel } from '../config/skins/registry.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT, pressOffset } from './ui-theme.js';
 import { menuBitmapReady } from './bitmap-ready.js';
 import { drawButton } from './ui-widgets.js';
+// `[WXG-T-1220]` 弹入弹出期内容同比换算（K-186）；可选 `geo` 缺省恒等帧 ⇒ 旧调用逐字不变。
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
+
+/** `geo` 缺省的恒等几何帧（`scale === 1` ⇒ 各 `frame*` 走恒等腿，零漂移零分配）。 */
+const IDENTITY_GEO: ModalFrameGeometry = Object.freeze({ cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 });
 
 /**
  * `[WXG-T-434]` E4 幽灵符号开关。v1.8（WXG-T-934）起随暂停面板去设置化迁入菜单设置
@@ -100,11 +107,12 @@ export const SETTINGS_GRID = Object.freeze({
     /** 单行 cell 高（Figma `设置项cell` 509×138）。 */
     rowH: 138,
     /**
-     * 中间**可视窗**（Figma `设置列表` y∈[372,1116]，木牌顶 166 / 底 1210）：上缘距木牌顶 206，
-     * 下缘距木牌底 94（版本胶囊上缘 = 底 +100 ⇒ 不压列表）。窗高 = 1044 − 206 − 94 = 744。
+     * `[WXG-T-1220 §3.2-4]` 可视窗由 tall 模版 `content`（509×794）派生：顶缘下缩
+     * `viewTopPad` 留呼吸（⛔ 压标题字面），底部预留 `footerReserve` 给「关于·版本」
+     * 页脚（在线导入固定钮画在窗外、不随内容滚）。
      */
-    viewTopInset: 206,
-    viewBottomInset: 94,
+    viewTopPad: 8,
+    footerReserve: 44,
     /**
      * 版本胶囊中线距木牌底（Figma `版本信息` y 1130..1170 ⇒ 中线 1150，木牌底 1210 ⇒ 60）。
      * 胶囊 300×40 居中，⛔ 不注册热区。
@@ -150,15 +158,15 @@ export function isSettingsAction(id: string): id is SettingsAction {
 }
 
 /**
- * 菜单版式：按钮从**木牌中间可视窗上缘**往下排（单列、行距 12）。
- * `[WXG-T-935]` 底板换成关卡详情木牌 581×1044 ⇒ 旧 `firstRowFromBottom = 170` 会顶进标题槽，
- * 改由 {@link SETTINGS_GRID.viewTopInset} 定首行上缘。
- * `includeDebug = false`（release 环境）时略过调试条目且不留空槽。
+ * 菜单版式：按钮从**可视窗上缘**往下排（单列、行距 12）。
+ * `[WXG-T-1220 §3.2-4]` 行盒直接取自 {@link settingsContentViewport}（模版 `content` 单源，
+ * 不再接 plate 入参）。`includeDebug = false`（release 环境）时略过调试条目且不留空槽。
  */
-export function settingsContentButtons(plate: SettingsBox, includeDebug = true): SettingsButton[] {
-    const rowW = plate.w - SETTINGS_GRID.sideInset * 2;
-    const rowX = plate.x + SETTINGS_GRID.sideInset;
-    const topY = plate.y + plate.h - SETTINGS_GRID.viewTopInset - SETTINGS_GRID.rowH;
+export function settingsContentButtons(includeDebug = true): SettingsButton[] {
+    const vp = settingsContentViewport();
+    const rowW = vp.w;
+    const rowX = vp.x;
+    const topY = vp.y + vp.h - SETTINGS_GRID.rowH;
     const out: SettingsButton[] = [];
     let row = 0;
     for (let i = 0; i < MENU_ORDER.length; i++) {
@@ -178,13 +186,18 @@ export function settingsContentButtons(plate: SettingsBox, includeDebug = true):
     return out;
 }
 
-/** `[WXG-T-935]` 中间可视窗（内容裁剪 / 命中 / 滚动条同读这一个框）。 */
-export function settingsContentViewport(plate: SettingsBox): SettingsBox {
+/**
+ * `[WXG-T-935]` 中间可视窗（内容裁剪 / 命中 / 滚动同读这一个框）。
+ * `[WXG-T-1220 §3.2-4]` 直接以 tall 模版 `content`（509×794）为基准：顶留 8px 呼吸、
+ * 底扣页脚 44px ⇒ 窗高 742；同参同引用（dialog 布局层按 `liveDesignHeight()` 缓存）。
+ */
+export function settingsContentViewport(): SettingsBox {
+    const c = computeDialogLayout('tall', 0, true).content;
     return {
-        x: plate.x + SETTINGS_GRID.sideInset,
-        y: plate.y + SETTINGS_GRID.viewBottomInset,
-        w: plate.w - SETTINGS_GRID.sideInset * 2,
-        h: plate.h - SETTINGS_GRID.viewTopInset - SETTINGS_GRID.viewBottomInset,
+        x: c.x,
+        y: c.y + SETTINGS_GRID.footerReserve,
+        w: c.w,
+        h: c.h - SETTINGS_GRID.viewTopPad - SETTINGS_GRID.footerReserve,
     };
 }
 
@@ -196,8 +209,8 @@ export function settingsContentHeight(includeDebug = true): number {
 }
 
 /** 最大滚动量；内容不超窗 ⇒ 0（此时手势被钳住、滚动条不画）。 */
-export function settingsScrollMax(plate: SettingsBox, includeDebug = true): number {
-    return Math.max(0, settingsContentHeight(includeDebug) - settingsContentViewport(plate).h);
+export function settingsScrollMax(includeDebug = true): number {
+    return Math.max(0, settingsContentHeight(includeDebug) - settingsContentViewport().h);
 }
 
 /**
@@ -397,6 +410,8 @@ const ICON_SRC: Readonly<Record<NonNullable<SettingsCellParts['icon']>, { w: num
 /**
  * 画一个设置项 cell（Figma `设置项cell`）：木钮底板 + 图标 + 名称 + 提示 + 开关。
  * 位图未就绪的部件各自降级（不画图标 / 程序化开关），不影响文字与热区。
+ * `[WXG-T-1220]` `x/y/w/h` 为**静止态设计坐标**；传入 `geo`（弹入弹出帧）⇒ 落笔前全点
+ * 经 `frame*` 同比换算（K-186）；缺省恒等帧 ⇒ 命令流与旧实现逐字一致。
  */
 export function drawSettingsCell(
     builder: RenderModelBuilder,
@@ -408,11 +423,16 @@ export function drawSettingsCell(
     w: number,
     h: number,
     pressed: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
 ): void {
     const parts = settingsCellParts(id, data);
     const hasToggle = parts.toggle !== null;
     // `[WXG-T-943]` 有开关的行整行不亮按下态（只有开关热区可点）；无开关的循环行保持整行按压。
-    drawSettingsWoodButton(builder, palette, x, y, w, h, '', UI_FONT.button, hasToggle ? false : pressed);
+    drawSettingsWoodButton(
+        builder, palette,
+        frameX(geo, x), frameY(geo, y), frameLen(geo, w), frameLen(geo, h),
+        '', frameFont(geo, UI_FONT.button), hasToggle ? false : pressed,
+    );
     if (parts.icon !== null) {
         const tex = MENU_TEXTURES[parts.icon];
         if (menuBitmapReady(tex)) {
@@ -422,28 +442,28 @@ export function drawSettingsCell(
             const ih = src.h * s;
             const ix = x + CELL_ICON.x + (CELL_ICON.w - iw) / 2;
             const iy = y + h - CELL_ICON.y - CELL_ICON.h + (CELL_ICON.h - ih) / 2;
-            builder.blit(tex, ix, iy, iw, ih);
+            builder.blit(tex, frameX(geo, ix), frameY(geo, iy), frameLen(geo, iw), frameLen(geo, ih));
         }
     }
     // `[WXG-T-943]` 用户令「文字和 icon 的阴影效果不够立体」⇒ 名称投影加深 + 右下偏移更大。
     const shadow = { color: withAlpha(palette.shadowInk, 0.95), offsetX: 3, offsetY: -4, blur: 3 };
-    builder.text(x + CELL_NAME_X, y + h - CELL_NAME_CY, parts.name, {
+    builder.text(frameX(geo, x + CELL_NAME_X), frameY(geo, y + h - CELL_NAME_CY), parts.name, {
         fill: palette.woodText,
-        font: UI_FONT.settingsName,
+        font: frameFont(geo, UI_FONT.settingsName),
         align: 'left',
         baseline: 'middle',
         shadow,
     });
     if (parts.hint !== '') {
-        builder.text(x + CELL_NAME_X, y + h - CELL_HINT_CY, parts.hint, {
+        builder.text(frameX(geo, x + CELL_NAME_X), frameY(geo, y + h - CELL_HINT_CY), parts.hint, {
             fill: withAlpha(palette.woodText, 0.94),
-            font: UI_FONT.settingsHint,
+            font: frameFont(geo, UI_FONT.settingsHint),
             align: 'left',
             baseline: 'middle',
             shadow: { color: withAlpha(palette.shadowInk, 0.8), offsetX: 2, offsetY: -3, blur: 2 },
         });
     }
-    if (parts.toggle !== null) drawSettingsToggle(builder, palette, parts.toggle, x, y, h, pressed);
+    if (parts.toggle !== null) drawSettingsToggle(builder, palette, parts.toggle, x, y, h, pressed, geo);
 }
 
 /** 开关：位图就绪 ⇒ 开 / 关整图；否则程序化（圆角轨 + 圆钮）。按下只压暗开关本身。 */
@@ -455,20 +475,23 @@ function drawSettingsToggle(
     y: number,
     h: number,
     pressed: boolean,
+    geo: ModalFrameGeometry,
 ): void {
     const { w, h: th } = CELL_TOGGLE;
-    const tx = x + CELL_TOGGLE.x;
-    const ty = y + h - CELL_TOGGLE.y - th;
+    const tx = frameX(geo, x + CELL_TOGGLE.x);
+    const ty = frameY(geo, y + h - CELL_TOGGLE.y - th);
+    const tw = frameLen(geo, w);
+    const tH = frameLen(geo, th);
     const tex = on ? MENU_TEXTURES.settingsToggleOn : MENU_TEXTURES.settingsToggleOff;
     if (menuBitmapReady(tex)) {
-        builder.blit(tex, tx, ty, w, th);
+        builder.blit(tex, tx, ty, tw, tH);
     } else {
-        builder.rect(tx, ty, w, th, { fill: on ? palette.success : withAlpha(palette.shadowInk, 0.7), radius: th / 2 });
-        const r = th / 2 - 4;
-        const cx = on ? tx + w - th / 2 : tx + th / 2;
-        builder.circle(cx, ty + th / 2, r, { fill: palette.woodText });
+        builder.rect(tx, ty, tw, tH, { fill: on ? palette.success : withAlpha(palette.shadowInk, 0.7), radius: tH / 2 });
+        const r = tH / 2 - frameLen(geo, 4);
+        const cx = on ? tx + tw - tH / 2 : tx + tH / 2;
+        builder.circle(cx, ty + tH / 2, r, { fill: palette.woodText });
     }
-    if (pressed) builder.rect(tx, ty, w, th, { fill: withAlpha(palette.shadowInk, 0.16), radius: th / 2 });
+    if (pressed) builder.rect(tx, ty, tw, tH, { fill: withAlpha(palette.shadowInk, 0.16), radius: tH / 2 });
 }
 
 /**
@@ -476,6 +499,7 @@ function drawSettingsToggle(
  *
  * `[WXG-T-935]` `scroll` = 已上滚的设计 px（内容整体上移）；传 `viewport` 时只跳过**完全在窗外**的行
  * ——半露行照常整行画，裁切由调用方发 `builder.clip(viewport)` 承担（`[ADR-0037]` 逐容器裁切）。
+ * `[WXG-T-1220]` `geo` = 模版动效帧几何（缺省恒等）；窗外裁剪判定用**静止态**坐标，落笔才换算。
  */
 export function drawSettingsContent(
     builder: RenderModelBuilder,
@@ -484,6 +508,7 @@ export function drawSettingsContent(
     buttons: readonly { readonly id: string; readonly box: SettingsBox }[],
     scroll = 0,
     viewport?: SettingsBox,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
 ): void {
     const vBottom = viewport ? viewport.y : 0;
     const vTop = viewport ? viewport.y + viewport.h : 0;
@@ -498,7 +523,7 @@ export function drawSettingsContent(
         const y = b.box.y + sink + scroll;
         // 完全在窗外 ⇒ 不落笔（省绘制）；半露行照画，窗外部分由 `clip` 裁掉。
         if (viewport && (y >= vTop || y + b.box.h <= vBottom)) continue;
-        drawSettingsCell(builder, palette, data, b.id, b.box.x, y, b.box.w, b.box.h, pressed);
+        drawSettingsCell(builder, palette, data, b.id, b.box.x, y, b.box.w, b.box.h, pressed, geo);
     }
 }
 
@@ -512,21 +537,28 @@ export function drawSettingsContent(
  * 版本行属元数据、不占正文 E1 档）；字色 `woodText` 90%（`textDim` 在木面仅 ≈1.8:1，实测不可读）；
  * 中线上移到 `footerFromBottom 34` 避开木牌底缘厚边。
  */
-export function drawSettingsAbout(builder: RenderModelBuilder, palette: BeadsPalette, plate: SettingsBox): void {
+export function drawSettingsAbout(
+    builder: RenderModelBuilder,
+    palette: BeadsPalette,
+    plate: SettingsBox,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
+): void {
     // 胶囊 300×40（Figma `版本信息`）：深木底 85% + 2px 深棕描边 + 米白字（22px）。
     const pw = 300;
     const ph = 40;
-    const px = plate.x + (plate.w - pw) / 2;
-    const py = plate.y + SETTINGS_GRID.footerFromBottom - ph / 2;
-    builder.rect(px, py, pw, ph, {
+    const px = frameX(geo, plate.x + (plate.w - pw) / 2);
+    const py = frameY(geo, plate.y + SETTINGS_GRID.footerFromBottom - ph / 2);
+    const gw = frameLen(geo, pw);
+    const gh = frameLen(geo, ph);
+    builder.rect(px, py, gw, gh, {
         fill: withAlpha(palette.woodEdge, 0.85),
         stroke: palette.shadowInk,
         lineWidth: 2,
-        radius: ph / 2,
+        radius: gh / 2,
     });
-    builder.text(px + pw / 2, py + ph / 2, `版本 ${COPY_TOKENS.version_label}`, {
+    builder.text(px + gw / 2, py + gh / 2, `版本 ${COPY_TOKENS.version_label}`, {
         fill: withAlpha(palette.woodText, 0.9),
-        font: UI_FONT.cell,
+        font: frameFont(geo, UI_FONT.cell),
         align: 'center',
         baseline: 'middle',
         shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: 0, offsetY: -2, blur: 2 },

@@ -79,12 +79,11 @@ function centerOf(overlay: MetaOverlay, id: MetaAction, slot?: number): { x: num
  * 有开关的行用开关热区中心；无开关的循环行用整行中心。
  */
 function settingsRowPoint(id: MetaAction): { x: number; y: number; scroll: number } {
-    const plate = levelDetailPlate();
-    const cell = settingsContentButtons(plate).find((b) => b.id === id)!.box;
+    const cell = settingsContentButtons().find((b) => b.id === id)!.box;
     const box = isToggleAction(id) ? settingsToggleHitBox(cell) : cell;
-    const vp = settingsContentViewport(plate);
+    const vp = settingsContentViewport();
     const cy = box.y + box.h / 2;
-    const scroll = Math.max(0, Math.min(settingsScrollMax(plate), vp.y + vp.h / 2 - cy));
+    const scroll = Math.max(0, Math.min(settingsScrollMax(), vp.y + vp.h / 2 - cy));
     return { x: box.x + box.w / 2, y: cy + scroll, scroll };
 }
 
@@ -254,12 +253,13 @@ describe('BeadsShell — overlay stack + meta:overlay events', () => {
         const open = centerOf('none', 'open-settings');
         r.shell.tapMeta(open.x, open.y);
         expect(r.shell.overlay).toBe('settings');
+        r.shell.update(0.25); // `[WXG-T-1220]` 推进 Q 弹弹入（200ms）⇒ 列表稳态落笔（clip 在内容回调内）
 
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
         r.shell.buildRenderModel(b);
         const cmds = b.end().commands;
-        const vp = settingsContentViewport(levelDetailPlate());
+        const vp = settingsContentViewport();
         // 裁切矩形 = 可视窗；必须落在 `settings` 容器内（容器外走全局 clipHost，会画到容器外）。
         const clipAt = cmds.findIndex(
             (c) => c.kind === 'clip' && c.x === vp.x && c.y === vp.y && c.w === vp.w && c.h === vp.h,
@@ -535,6 +535,7 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         const entry = centerOf('none', 'open-skins');
         expect(r.shell.tapMeta(entry.x, entry.y)).toBe(true);
         expect(r.shell.overlay).toBe('skins');
+        r.shell.update(0.25); // `[WXG-T-1220]` 推进 Q 弹弹入走完 ⇒ 模版稳态落笔
     }
 
     const cards = () => metaLayout('skins').buttons.filter((b) => b.id === 'skin-tap');
@@ -597,9 +598,10 @@ describe('BeadsShell — 装扮馆 skins 弹窗：入口 · 卡区 · 珠面买�
         expect(cs[0]!.box.w).toBe(expectedColW);
         expect(plate.w).toBe(581);
         expect(cs[0]!.box.h).toBe(SKINS_CARD_H);
-        // 木牌顶 124+1044=1168，卡上缘 = 1168 − `SKINS_CARD_TOP_INSET` 190 = 978 ⇒ 卡带 y∈[738,978]。
-        expect(cs[0]!.box.y).toBe(738);
-        expect(cs[0]!.box.y + cs[0]!.box.h).toBe(978);
+        // `[WXG-T-1220 §3.2-1]` 卡区锚定模版 `content`（509×794，顶缘 993）：顶缘下缩
+        // `SKIN_CARD_GRID.topPad` 6 ⇒ 卡带 y∈[747,987]（旧牌顶 1168 − 190 定锚退场）。
+        expect(cs[0]!.box.y).toBe(747);
+        expect(cs[0]!.box.y + cs[0]!.box.h).toBe(987);
         expect(cs[1]!.box.x).toBeGreaterThan(cs[0]!.box.x + cs[0]!.box.w); // 左右同排分居
         expect(cs[1]!.box.y).toBe(cs[0]!.box.y);
     });

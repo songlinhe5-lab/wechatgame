@@ -2,7 +2,8 @@
  * SkinsContent — 装扮馆弹窗与二次确认弹窗（**WXG-T-363** · 正本 = `design/ux/ux-spec.md` v1.58 §3.8）。
  *
  * 对齐 Figma `PBIK3RbfGlfzFsAnd97ZsP` 页 `429:36`「装扮馆」定稿：
- * - 装扮馆主弹窗底板与标题复用关卡详情木牌（`levelDetailPlate` 581×1044 + `drawDialogPlate`，`[WXG-T-1208]` 包 B）；
+ * - 装扮馆主弹窗自 `[WXG-T-1220 §3.1-4]` 起整版走 `drawDialogTemplate`（tall / 0 钮 / 右上叉 /
+ *   `clipContent`），底板与标题单源 = `computeDialogLayout('tall', 0, true)`；
  * - 二次确认弹窗底板与标题样式复用倒计时结束弹窗木牌（`TIMEOUT_TEXTURES.plate` 549×586 + `TIMEOUT_GEO.title`）；
  * - 装扮馆卡片背景与确认弹窗内容框共用 {@link drawSkinContentFrame}（选关暖木凹槽风 + 四周统一黄边）；
  * - 所有操作按钮共用 {@link drawSkinActionButton}（焦糖橡木 / 暖米浅木立体胶囊 + 程序化黄色 Highlight 态）。
@@ -12,11 +13,8 @@
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import {
     BEAD_STYLE_PRICES_COINS,
-    DESIGN_H,
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
-    LEVEL_DETAIL_GEO,
-    LEVEL_DETAIL_TEXTURES,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
     STAMINA_START_COST,
     TIMEOUT_GEO,
@@ -26,11 +24,13 @@ import {
 import type { DialogTitleKey } from '../config/tuning/dialog.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry.js';
 import { drawFilledBead } from './bead-render.js';
-import { levelDetailPlate } from './meta-layout.js';
 import type { MetaLayout, MetaViewData } from './meta-types.js';
 import { menuBitmapReady } from './meta-widgets.js';
-// `[WXG-T-1208]` 包 B：底板缺图腿 / 标题 / 叉 / 确认取消钮切 `DialogShell` 唯一入口（⛔ 不改热区）。
+// `[WXG-T-1208]` 包 B：二次确认壳的底板缺图腿 / 标题 / 叉 / 确认取消钮仍走 `DialogShell` 入口（⛔ 不改热区）。
 import { drawDialogActionButton, drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell.js';
+// `[WXG-T-1220 §3.1-4]` 装扮馆主弹窗整版切 `DialogTemplate` 单源（几何 + 绘制 + 动效同源）。
+import { computeDialogLayout, drawDialogTemplate, type DialogBox } from './dialog-template.js';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import { type BeadsPalette, withAlpha } from './palette.js';
 import type { SettingsBox } from './settings-content.js';
 import {
@@ -53,12 +53,10 @@ export { SKIN_CARD_GRID, SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate };
 /** 标题：`tokens.md §7` 无对应键 ⇒ 承 `SIGNIN_TITLE` 判例维持字面（⛔ 不为此新造令牌）。 */
 export const SKINS_TITLE = '装扮馆';
 
-const GEO = LEVEL_DETAIL_GEO;
-const BASE_PLATE_Y = DESIGN_H - GEO.plate.yDown - GEO.plate.h;
-const TITLE_DY = DESIGN_H - GEO.title.cyDown - BASE_PLATE_Y;
-const CLOSE_DY = DESIGN_H - GEO.close.cyDown - BASE_PLATE_Y;
-
 const TIMEOUT_PLAQUE_FX = nineSliceFx(TIMEOUT_GEO.slice.capX, TIMEOUT_GEO.slice.capY);
+
+/** `geo` 缺省的恒等几何帧（`scale === 1` ⇒ 各 `frame*` 走恒等腿，零漂移零分配）。 */
+const IDENTITY_GEO: ModalFrameGeometry = Object.freeze({ cx: 0, cy: 0, x: 0, y: 0, w: 0, h: 0, scale: 1 });
 
 /** 卡内节奏（三段布局：名称 / 单行 4 颗放大珠子 / 底部共用操作按钮）。 */
 const CARD_PAD = 14;
@@ -114,6 +112,8 @@ function drawFourPreviewBeads(
 
 /**
  * 画一张珠面卡（`card` 来自 {@link skinCardBoxes}，与热区同一盒子）。
+ * `[WXG-T-1220]` `card` 为**静止态设计坐标**；传入动效帧 `geo` ⇒ 落笔前全点经 `frame*`
+ * 同比换算（K-186）；缺省恒等帧 ⇒ 命令流与旧实现逐字一致。
  */
 export function drawSkinCard(
     builder: RenderModelBuilder,
@@ -122,6 +122,7 @@ export function drawSkinCard(
     currentStyleId: string,
     pressed: boolean,
     reduceMotion: boolean,
+    geo: ModalFrameGeometry = IDENTITY_GEO,
 ): void {
     const styleId = skinHallStyleIds()[styleIndex];
     if (!styleId) return;
@@ -130,16 +131,21 @@ export function drawSkinCard(
     const top = card.y + card.h;
 
     // 共用带黄色边框内容背景框
-    drawSkinContentFrame(builder, card.x, card.y + dy, card.w, card.h, equipped);
+    drawSkinContentFrame(
+        builder,
+        frameX(geo, card.x), frameY(geo, card.y + dy),
+        frameLen(geo, card.w), frameLen(geo, card.h),
+        equipped,
+    );
 
     // 1. 顶部居中：珠面名称
     builder.text(
-        card.x + card.w / 2,
-        top - CARD_PAD - CARD_TITLE_H / 2 + dy,
+        frameX(geo, card.x + card.w / 2),
+        frameY(geo, top - CARD_PAD - CARD_TITLE_H / 2 + dy),
         beadStyleLabel(styleId),
         {
             fill: WOOD_CONTENT_TEXT,
-            font: UI_FONT.body,
+            font: frameFont(geo, UI_FONT.body),
             align: 'center',
             baseline: 'middle',
             shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
@@ -151,22 +157,22 @@ export function drawSkinCard(
     const midBottom = card.y + CARD_PAD + CARD_BTN_H;
     drawFourPreviewBeads(
         builder,
-        card.x + card.w / 2,
-        (midTop + midBottom) / 2 + dy,
-        CARD_BEAD_SIZE,
-        CARD_BEAD_GAP,
+        frameX(geo, card.x + card.w / 2),
+        frameY(geo, (midTop + midBottom) / 2 + dy),
+        frameLen(geo, CARD_BEAD_SIZE),
+        frameLen(geo, CARD_BEAD_GAP),
         styleId,
     );
 
     // 3. 底部共用操作按钮（穿戴中 = Normal + 程序化黄色 Highlight 态）
     drawSkinActionButton(
         builder,
-        card.x + CARD_PAD,
-        card.y + CARD_PAD + dy,
-        card.w - CARD_PAD * 2,
-        CARD_BTN_H,
+        frameX(geo, card.x + CARD_PAD),
+        frameY(geo, card.y + CARD_PAD + dy),
+        frameLen(geo, card.w - CARD_PAD * 2),
+        frameLen(geo, CARD_BTN_H),
         statusText(styleId, currentStyleId),
-        UI_FONT.label,
+        frameFont(geo, UI_FONT.label),
         'confirm',
         equipped,
         pressed,
@@ -175,19 +181,15 @@ export function drawSkinCard(
 }
 
 /**
- * 画装扮馆主弹窗（复用关卡详情木牌底板、标题槽与右上凹槽 `✕`）。
+ * 热路径零分配：`drawDialogTemplate` 内容回调为模块级函数 ⇒ 页面入参经模块级槽位
+ * 同帧同步消费（⛔ 不持状态，L5：只读一帧后即被覆写）。
  */
-export function drawSkinsPage(
-    builder: RenderModelBuilder,
-    data: MetaViewData,
-    palette: BeadsPalette,
-    layout: MetaLayout,
-): void {
-    const plate = levelDetailPlate();
-    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.plaque);
+let _skinsData: MetaViewData | null = null;
+let _skinsLayout: MetaLayout | null = null;
 
-    drawDialogTitle(builder, palette, plate.x + (GEO.title.cx - GEO.plate.x), plate.y + TITLE_DY, 'skins', SKINS_TITLE, palette.plateSubInk);
-
+function drawSkinsContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+    const data = _skinsData as MetaViewData;
+    const layout = _skinsLayout as MetaLayout;
     const currentStyleId = data.beadStyle ?? DEFAULT_BEAD_STYLE_ID;
     for (const b of layout.buttons) {
         if (b.id !== 'skin-tap') continue;
@@ -198,17 +200,32 @@ export function drawSkinsPage(
             currentStyleId,
             data.pressed === b,
             data.reduceMotion,
+            geo,
         );
     }
+}
 
-    const cl = GEO.close;
-    drawDialogClose(
-        builder,
-        palette,
-        plate.x + (cl.cx - GEO.plate.x),
-        plate.y + CLOSE_DY,
-        data.pressed?.id === 'close-skins',
-    );
+/**
+ * 画装扮馆主弹窗（`[WXG-T-1220 §3.1-4]`：tall 模版 0 钮 + 右上叉，标题缺省暖杏金；
+ * 卡列锚定 `content`，`clipContent` 下零裁切；动效由 `modalState`/`modalProgress` 驱动）。
+ */
+export function drawSkinsPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    _skinsData = data;
+    _skinsLayout = layout;
+    drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
+        titleKey: 'skins',
+        title: SKINS_TITLE,
+        closePressed: data.pressed?.id === 'close-skins',
+        clipContent: true,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawSkinsContentLeg);
 }
 
 function drawWoodConfirmShell(

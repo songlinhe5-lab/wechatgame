@@ -17,7 +17,6 @@ import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js'
 import { BeadsShell } from '../src/game/beads-shell.js';
 import { metaLayout } from '../src/view/meta-view.js';
 import { settingsScrollMax } from '../src/view/settings-content.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
 import { pausePanelLayout, type PanelRect } from '../src/systems/pause-panel.js';
 import {
   GEAR_HIT_SIZE,
@@ -126,7 +125,7 @@ describe('区外按钮抬起才提交（WXG-T-295）', () => {
     expect(shell.overlay).toBe('settings');
 
     // 单列 cell 列表：循环珠径在第 8 行，需先上滚（绘制 = box + scroll，命中 = 点 − scroll）。
-    const SCROLL = settingsScrollMax(levelDetailPlate());
+    const SCROLL = settingsScrollMax();
     shell.setSettingsScroll(SCROLL);
     const a = btn('settings', 'cycle-bead-size').box;
     const aPt = { x: a.x + a.w / 2, y: a.y + a.h / 2 + SCROLL };

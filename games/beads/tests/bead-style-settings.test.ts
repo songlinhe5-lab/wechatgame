@@ -58,7 +58,6 @@ import { buildBeadsFrame } from '../src/view/view-model.js';
 import { registeredStyleIds } from '../src/view/bead-styles/registry.js';
 import { tintMaskId } from '../src/view/bead-tint-mask.js';
 import { metaLayout, type MetaAction } from '../src/view/meta-view.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
 import {
     settingsContentButtons,
     settingsContentViewport,
@@ -1129,6 +1128,7 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         const open = metaCenter('none', 'open-settings');
         expect(shell.tapMeta(open.x, open.y)).toBe(true);
         expect(shell.overlay).toBe('settings');
+        shell.update(0.25); // `[WXG-T-1220]` 推进 Q 弹弹入（200ms）走完 ⇒ 模版稳态落笔
         const start = shell.play.beadSize;
 
         const seen: string[] = [];
@@ -1169,10 +1169,12 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(paused).toEqual([]);
 
         // 菜单设置 overlay：同一 α 关系（0 < settingsAlpha < PANEL_SCRIM_ALPHA）在真 shell 渲染链上成立。
+        // `[WXG-T-1220]` 菜单路由遮罩统一深蓝灰 `DIALOG_SCRIM.rgb`（= `PANEL_SCRIM_RGB`；settings = light 0.3 档）。
         const shell = shellRig(newStorage());
         const open = metaCenter('none', 'open-settings');
         expect(shell.tapMeta(open.x, open.y)).toBe(true);
-        const overlay = scrimAlphas(metaFrame(shell), '0,0,0');
+        shell.update(0.25); // 弹入走完 ⇒ 遮罩乘子到满浓度
+        const overlay = scrimAlphas(metaFrame(shell), `${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b}`);
         expect(overlay.length).toBe(1);
         expect(overlay[0]).toBeCloseTo(SETTINGS_SCRIM_ALPHA, 10);
         // [暂定·待 PT-SKIN-01 真机校准] ⇒ 判据只钉「关系」不钉「字面值」：下调、非 0、非全局。
@@ -1226,9 +1228,10 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         const mv = SRC('view/meta-view.ts');
         expect(mv.match(/scrimFill\(/g) ?? []).toEqual([]);
         // WXG-T-420 T7 起页面选择 = `META_PAGES` 表；`[WXG-T-935]` 设置页自持木牌后
-        // α 消费点随页面迁走；`[WXG-T-1029]` 再迁 `ui/phase-route-binder.ts`（settings 0.3 声明处）。
+        // α 消费点随页面迁走；`[WXG-T-1029]` 再迁 `ui/phase-route-binder.ts`；
+        // `[WXG-T-1220]` 收拢为 `dialogRouteScrim('light')`（settings 0.3 声明处，唯一）。
         const binder = SRC('ui/phase-route-binder.ts');
-        expect(binder.match(/UI_SCRIM\.settingsAlpha/g)?.length).toBe(1);
+        expect(binder.match(/dialogRouteScrim\('light'/g)?.length).toBe(1);
         const ms = SRC('view/meta-settings-page.ts');
         expect(ms).toContain('COPY_TOKENS.btn_settings_label');
         expect(ms).toContain("from '../config/copy-tokens.js'");
@@ -1236,13 +1239,15 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(ms.match(/UI_SCRIM\.settingsAlpha/g) ?? []).toEqual([]);
         // 默认 α 面板穷尽列举（`[WXG-T-470/471/472]` 批 1；`[WXG-T-501]` 图鉴 / 本地榜下线），
         // 均按 design 取默认 0.5——⛔ 不是放宽：集合式判据约定「只有 settings 下调」不变。
-        // `[WXG-T-1029]` 蒙版浓度声明随蒙版上收迁到 `ui/phase-route-binder.ts`（`scrimAlpha`）。
-        const defaultAlphaPages = (binder.match(/(\w+): \{ name: '[\w-]+', kind: 'modal', scrimAlpha: UI_SCRIM\.alpha/g) ?? [])
-            .map((site) => site.slice(0, site.indexOf(':')))
+        // `[WXG-T-1220]` 菜单 10 弹窗全走 `dialogRouteScrim`：settings = light，其余 9 条 = normal 0.5。
+        const defaultAlphaPages = (binder.match(/'?([\w-]+)'?: \{ name: '[\w-]+', kind: 'modal', \.\.\.dialogRouteScrim\('normal'/g) ?? [])
+            .map((site) => site.slice(0, site.indexOf(':')).replace(/'/g, ''))
             .sort();
-        // `[WXG-T-1186]` 展厅入口弹窗同样取默认 0.5 遮罩档 ⇒ 补入穷尽集（不含 settings 的 0.3 档）。
-        // `[WXG-T-1190]` 每日挑战弹窗同取默认 0.5 档 ⇒ 补入穷尽集。
-        expect(defaultAlphaPages).toEqual(['daily', 'gallery', 'levels', 'signin', 'skins']);
+        // `[WXG-T-1186]` 展厅 / `[WXG-T-1190]` 每日挑战略同取默认 0.5 遮罩档 ⇒ 均在穷尽集（不含 settings 的 0.3 档）。
+        expect(defaultAlphaPages).toEqual([
+            'daily', 'gallery', 'gallery-card', 'level-detail', 'levels',
+            'signin', 'skin-confirm', 'skins', 'stamina-empty',
+        ]);
         // `[WXG-T-1170]` 暂停位图腿 ⇒ 面板 scrim α 判据在路由声明穷尽：`bitmapPhaseRoute`
         //（UI_SCRIM.alpha 常档）三面板 = pause / clear / fail。
         expect(binder).toContain("pause: bitmapPhaseRoute('pause')");
@@ -1308,7 +1313,8 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(shell.screen).toBe('menu');
         // 主菜单（无 overlay）⇒ 不得有全屏 scrim（阳性对照的另一端）。
         // EP12-S6：主菜单现为橱窗作品墙 ⇒ 本断言同时钉住「框/纸底不是 scrim、也不压暗菜单」。
-        expect(scrimAlphas(metaFrame(shell), '0,0,0')).toEqual([]);
+        // `[WXG-T-1220]` 菜单路由遮罩统一深蓝灰 `DIALOG_SCRIM.rgb`（= `PANEL_SCRIM_RGB`）。
+        expect(scrimAlphas(metaFrame(shell), `${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b}`)).toEqual([]);
 
         for (const [action, expectAlpha] of [
             ['open-settings', SETTINGS_SCRIM_ALPHA],
@@ -1318,7 +1324,8 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
             shell.tapMeta(2, 2); // 先归位（back 由下一轮显式点击）
             const c = metaCenter('none', action);
             expect(shell.tapMeta(c.x, c.y)).toBe(true);
-            const alphas = scrimAlphas(metaFrame(shell), '0,0,0');
+            shell.update(0.25); // `[WXG-T-1220]` 弹入走完 ⇒ 遮罩乘子到满浓度
+            const alphas = scrimAlphas(metaFrame(shell), `${PANEL_SCRIM_RGB.r},${PANEL_SCRIM_RGB.g},${PANEL_SCRIM_RGB.b}`);
             expect(alphas.length, `${action} 应有一枚全屏 scrim`).toBe(1);
             expect(alphas[0]).toBeCloseTo(expectAlpha, 10);
             // 设置页已删「返回」钮（2026-11-14 Figma 同步）：关闭 = 右上 ✕。
@@ -1369,11 +1376,10 @@ function metaCenter(overlay: Parameters<typeof metaLayout>[0], id: MetaAction): 
  * 绘制 = box + scroll，命中 = 点 − scroll（与 `hitTestMeta` 同口径）。
  */
 function settingsRowPoint(shell: BeadsShell, id: MetaAction): { x: number; y: number } {
-    const plate = levelDetailPlate();
-    const box = settingsContentButtons(plate).find((b) => b.id === id)!.box;
-    const vp = settingsContentViewport(plate);
+    const box = settingsContentButtons().find((b) => b.id === id)!.box;
+    const vp = settingsContentViewport();
     const cy = box.y + box.h / 2;
-    const scroll = Math.max(0, Math.min(settingsScrollMax(plate), vp.y + vp.h / 2 - cy));
+    const scroll = Math.max(0, Math.min(settingsScrollMax(), vp.y + vp.h / 2 - cy));
     shell.setSettingsScroll(scroll);
     return { x: box.x + box.w / 2, y: cy + scroll };
 }
@@ -1463,6 +1469,7 @@ describe('菜单设置 overlay 设置钮族 · S9 §8-14/16/19（内容单源）
         const shell = shellRig(newStorage());
         const open = metaCenter('none', 'open-settings');
         shell.tapMeta(open.x, open.y);
+        shell.update(0.25); // `[WXG-T-1220]` 推进 Q 弹弹入（200ms）走完 ⇒ cell 文案稳态落笔
         const menuLabels: string[] = [];
         const point = settingsRowPoint(shell, 'cycle-bead-style');
         const styleHints = new Set(registeredStyleIds().map((id) => `当前：${beadStyleLabel(id)}`));

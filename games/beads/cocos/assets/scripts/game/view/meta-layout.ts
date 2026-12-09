@@ -7,6 +7,8 @@
  */
 
 import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+// `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
+import { computeDialogLayout } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
 import { signinButtonBox, signinCellLayout } from './signin-content';
 import { SKIN_CONFIRM_GEO, skinCardBoxes, skinConfirmPlate } from './skins-geometry';
@@ -47,7 +49,6 @@ function syncDesignHeightCache(): void {
     _cachedDesignH = h;
     _overlayPlate = null;
     _signinPlate = null;
-    _levelDetailPlate = null;
     _settingsViewportBox = null;
     _settingsScrollLimit = -1;
     _settingsScrollLimitNoDebug = -1;
@@ -96,24 +97,19 @@ export function signinPlate(): Box {
 }
 
 /**
- * `[WXG-T-602]` 关卡详情**木牌**（Figma 581×1044 @ y下 166）——不复用 {@link overlayPlate}：
- * 木牌比通用纸面板高 324，且底缘按稿距屏底 124（非居中）。逐机只叠 `dialogShiftY()`。
+ * `[WXG-T-602]` 关卡详情基准木牌（581×1044）——`[WXG-T-1220 §3.2-1]` 起为**严格居中**单源：
+ * `computeDialogLayout('tall', 0, true).plate`（同参同引用，缓存由 dialog 布局层按
+ * `liveDesignHeight()` 托管）；设置 / 装扮馆 / 选关仍共用同一块底板。
  */
-let _levelDetailPlate: Box | null = null;
 export function levelDetailPlate(): Box {
-    syncDesignHeightCache();
-    if (_levelDetailPlate === null) {
-        const p = LEVEL_DETAIL_GEO.plate;
-        _levelDetailPlate = box(p.x, DESIGN_H - p.yDown - p.h + dialogShiftY(), p.w, p.h);
-    }
-    return _levelDetailPlate;
+    return computeDialogLayout('tall', 0, true).plate;
 }
 
 /** `[WXG-T-935]` 设置可视窗（缓存）—— 绘制 / 命中 / 拖拽同读一个 Box 身份，热路径零分配。 */
 let _settingsViewportBox: Box | null = null;
 export function settingsViewport(): Box {
     syncDesignHeightCache();
-    if (_settingsViewportBox === null) _settingsViewportBox = settingsContentViewport(levelDetailPlate());
+    if (_settingsViewportBox === null) _settingsViewportBox = settingsContentViewport();
     return _settingsViewportBox;
 }
 
@@ -210,28 +206,21 @@ function signinLayout(): MetaLayout {
 }
 
 function settingsLayout(includeDebug = true): MetaLayout {
-    // `[WXG-T-935]` 设置弹窗复用关卡详情木牌（581×1044）：与详情 / 选关同底板、同位（底缘距屏底 124）。
-    const plate = levelDetailPlate();
-    // UI-30 / `[WXG-T-935]`：内容块单源（`view/settings-content.ts`）= 11 钮 = 单列 11 行（2026-11-14 Figma cell 列表）
-    // （前 5 行 = 10 项玩家设置，末行 = Debug 单钮左对齐）。
-    // 避让实算：plate y∈[124,1168]；可视窗 y∈[286,948]（`SETTINGS_GRID.viewTopInset/viewBottomInset`）；
-    //   ① 首行上缘 948 < 标题字面下缘 ≈1024 ⇒ 净空 76；
-    //   ② 底行下缘 360 > 返回钮上缘 262（plate.y+50+88）⇒ 净空 98，不与「返回」/「在线导入」重叠。
-    // 6 行实高 588 < 窗高 662 ⇒ 当前不触发滚动；滚动腿见 `settingsScrollMax`（右侧滚动条已删）。
-    const buttons: MetaButton[] = settingsContentButtons(plate, includeDebug);
+    // `[WXG-T-1220 §3.2-1/4]` 底板 / 可视窗 / ✕ / 牌外四带全读 tall 模版单源（严格居中 581×1044）；
+    // ✕ 热区 = `closeHit`（88²），绘制与命中同引用（§20-4）。
+    const dlg = computeDialogLayout('tall', 0, true);
+    const plate = dlg.plate;
+    // UI-30 / `[WXG-T-935]`：内容块单源（`view/settings-content.ts`）= 12 行 cell 列表，从
+    // 可视窗（`content` 顶留呼吸 / 底扣页脚）上缘往下排；滚动腿见 `settingsScrollLimit`。
+    const buttons: MetaButton[] = settingsContentButtons(includeDebug);
     // 底部「返回」已删（Figma 设置页 2026-11-14）；关闭 = 右上 ✕ / 点木牌外。
     // 在线导入（WXG-T-179 调试入口）：仅宿主配了服务地址时绘制（钮始终可命中，shell 在未启用时空响）。
     buttons.push({
         id: 'studio-import',
         box: box(plate.x + plate.w - 40 - 130, plate.y + 50, 130, TOUCH_MIN),
     });
-    // `[WXG-T-936]` 右上角 ✕：与关卡详情 / 选关同槽（`LEVEL_DETAIL_GEO.close`、88² 最小触控档），
-    // 绘制走共用的 `drawCloseInset`；底部「返回」保留 ⇒ 同一关闭语义两个出口。
-    const cl = LEVEL_DETAIL_GEO.close;
-    buttons.push({
-        id: 'close-settings',
-        box: box(cl.cx - TOUCH_MIN / 2, DESIGN_H - cl.cyDown + dialogShiftY() - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN),
-    });
+    // `[WXG-T-936]` 右上角 ✕：与模版 `closeHit` 同引用（88² 最小触控档）。
+    buttons.push({ id: 'close-settings', box: dlg.closeHit as Box });
     // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
     buttons.push(
         { id: 'dismiss-settings', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
@@ -250,24 +239,20 @@ function settingsLayout(includeDebug = true): MetaLayout {
  * 右上角凹槽 ✕（`close-skins`）+ 牌外四条贴边带关闭（`dismiss-skins`）。
  */
 function skinsLayout(): MetaLayout {
-    const plate = levelDetailPlate();
-    const cards = skinCardBoxes(plate);
+    // `[WXG-T-1220 §3.2-1]` 卡区 / ✕ / 牌外四带全读 tall 模版单源；卡列锚定 `content`
+    // （顶缘不再越出模版内容带 ⇒ `clipContent` 下零裁切）。
+    const dlg = computeDialogLayout('tall', 0, true);
+    const cards = skinCardBoxes(dlg.content);
     const buttons: MetaButton[] = [];
     for (let i = 0; i < cards.length; i++) buttons.push({ id: 'skin-tap', slot: i, box: cards[i]! });
-    const close = LEVEL_DETAIL_GEO.close;
-    const closeCy = DESIGN_H - close.cyDown + dialogShiftY();
-    const closeHit = TOUCH_MIN;
     buttons.push(
-        {
-            id: 'close-skins',
-            box: box(close.cx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit),
-        },
-        { id: 'dismiss-skins', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-        { id: 'dismiss-skins', box: box(0, 0, DESIGN_W, plate.y) },
-        { id: 'dismiss-skins', box: box(0, plate.y, plate.x, plate.h) },
+        { id: 'close-skins', box: dlg.closeHit as Box },
+        { id: 'dismiss-skins', box: box(0, dlg.plate.y + dlg.plate.h, DESIGN_W, DESIGN_H - dlg.plate.y - dlg.plate.h) },
+        { id: 'dismiss-skins', box: box(0, 0, DESIGN_W, dlg.plate.y) },
+        { id: 'dismiss-skins', box: box(0, dlg.plate.y, dlg.plate.x, dlg.plate.h) },
         {
             id: 'dismiss-skins',
-            box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h),
+            box: box(dlg.plate.x + dlg.plate.w, dlg.plate.y, DESIGN_W - dlg.plate.x - dlg.plate.w, dlg.plate.h),
         },
     );
     return { buttons, signinCells: [] };

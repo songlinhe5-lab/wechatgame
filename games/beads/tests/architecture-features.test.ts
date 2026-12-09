@@ -156,9 +156,8 @@ describe('Phase 1 architecture & features', () => {
   });
 
   it('hides debug settings items when debugAllowed is false', () => {
-    const plate = levelDetailPlate();
-    const full = settingsContentButtons(plate, true);
-    const releaseOnly = settingsContentButtons(plate, false);
+    const full = settingsContentButtons(true);
+    const releaseOnly = settingsContentButtons(false);
 
     expect(full.some((b) => b.id === 'toggle-debug-info' || b.id === 'toggle-debug-guides')).toBe(true);
     expect(releaseOnly.some((b) => b.id === 'toggle-debug-info' || b.id === 'toggle-debug-guides')).toBe(false);
