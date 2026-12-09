@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 256,
+  "nextId": 257,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4294,6 +4294,23 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-256",
+      "state": "active",
+      "file": "knowledge/lessons/engine-cocos.md",
+      "category": "引擎Cocos",
+      "title": "「帧尾只收本帧活跃集」的池回收 × 条件兜底门 × 脏帧门 = 弃用层永久残留（弹窗关闭残字）",
+      "contentHash": "c84457b694d5ee86ae6a5ac77220cc5fd5c2e07a2432954551ec7bcb87423d59",
+      "sourceTask": "WXG-T-1216",
+      "addedDate": "2026-12-09",
+      "lastAccess": "2026-12-09",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -6910,6 +6927,15 @@
       "ids": [
         "K-217",
         "K-245"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-09",
+      "taskId": "WXG-T-1216",
+      "kind": "added",
+      "ids": [
+        "K-256"
       ],
       "note": null
     }

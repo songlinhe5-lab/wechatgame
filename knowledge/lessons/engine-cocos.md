@@ -86,3 +86,8 @@
   现象：22 张标题 PNG 投放后跑 `cocos:import-metas`，`.meta` 全部签为 `userData.type:"texture"`、`subMetas` 仅 texture 子资源（无 `@f9941` spriteFrame、无 `rawWidth`）⇒ 宿主 `loadBitmapSpriteFrame` 取 `<path>/spriteFrame` 解不出 ⇒ 真机恒走缺图腿；同目录现役 16 件却都是 `sprite-frame`。
   根因：Cocos Creator 3.8.8 asset-db 对**新导入图片**的默认导入类型 = texture；存量件系当年在 GUI 手工改过类型（仓内无记录，探针实测确认默认值）。
   规避/做法：① 投放新位图资产后、提交 `.meta` 前**必查**顶层 `userData.type` 是否 = `sprite-frame`（`import-metas:check` 绿**不代表**类型对）；② 类型不确定时放一张 1×1 探针 PNG 跑一次签发即可先验编辑器默认值（验完删除）；③ 类型错 ⇒ 在 GUI 多选资产改 Type→Sprite Frame 保存、由编辑器重签（⛔ 手写 meta / 猜 uuid，L1）；④ trim 类判据（`width ≠ rawWidth`）依赖 spriteFrame 子资源，类型错则判据机械不可读。
+
+- **[引擎Cocos][K-256] 「帧尾只收本帧活跃集」的池回收 × 条件兜底门 × 脏帧门 = 弃用层永久残留（弹窗关闭残字）**（来源 WXG-T-1216，2026-12-09）
+  现象：真机/Cocos 端关闭弹窗后，弹窗文字全部残留页面（底板与矢量正常消失）；harness canvas2d 与金样全绿测不出。
+  根因：三机制各自成立、组合出洞——① 渲染器帧尾只对**本帧** `_seenScopes` 收 `endFrame`，弹窗关闭帧该容器层不在其中；② 帧首 `releaseAll` 遇 `_closed=true`（上帧已收口）只复位不隐藏（T-1125 复用位免翻转优化，隐含「层会持续被用」假设）；③ 底页静止 ⇒ `sig` 不变 ⇒ 脏帧门跳过绘制 ⇒ `beginFrame` 永不再执行 ⇒ 该层 Labels 恒 `node.active=true`。canvas2d 即时模式每帧全重绘，结构性无此问题 ⇒ **Cocos 端池状态机残留属 harness 盲区**。
+  规避/做法：① 任何「帧尾增量收口」的池/节点树设计，必须为「本帧**整层**弃用」留收口路径（本仓解法 = `_prevScopes` 上帧快照 + 帧尾对「上帧用过、本帧未用」层 `endFrame`，`_used=0` ⇒ `trim(0)` 全隐，同帧清账）；② 此类 bug 用**池状态机 Node 用例**钉（真 `PooledLabelSource` + fake 可见性追踪 label + 两帧序列断言），⛔ 别指望 harness/金样复现；③ 排障口诀：残留物「矢量没剩、文字剩」= 分层生命周期不一致，先查各层清理路径差异而非状态机。

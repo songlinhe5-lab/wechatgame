@@ -362,4 +362,5 @@
 | K-253 | 测试 | testing | 官采金样 rig 不注位图 resolver ⇒ 纹理腿恒不入命令流；「投放资产 = 金样全量漂移」的预期须先核 rig 可达性 | WXG-T-1210 | 2026-12-08 | 0 | active |
 | K-254 | 环境 | environment | 微信小游戏 Cocos 运行时中文字体 = 仅 OS 系统字；官方「系统字体」GetWXFont 只给 Unity 转换插件 | WXG-T-1210 | 2026-12-08 | 0 | active |
 | K-255 | 引擎Cocos | engine-cocos | CLI 为新投放图签发 `.meta` 默认 `type=texture`，不产 spriteFrame 子资源 ⇒ blit 装载解不出 | WXG-T-1210 | 2026-12-08 | 0 | active |
+| K-256 | 引擎Cocos | engine-cocos | 「帧尾只收本帧活跃集」的池回收 × 条件兜底门 × 脏帧门 = 弃用层永久残留（弹窗关闭残字） | WXG-T-1216 | 2026-12-09 | 0 | active |
 <!-- kb:active:end -->
