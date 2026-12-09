@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "95e4c8ecb815023b9fb7ca008d6fccd05c48f4ebd4587885025131b593e75793",
+      "sha256": "c827a9ebd171f8ee645380e59413508cc21be023f97eefb002d3702fb9988656",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 551550 16016 normal",
+          "summary": "1 production/TASKS-DETAIL.md 551834 16016 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "d72175eaba5c873268c7e2f37020d27d8b4c6df7a1dd1dbff427abbec07c7f5c",
+      "sha256": "5235362b39563c10132e756607e3204fc52e7b86418e298ddc38045b940f4087",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 516 行 / 162540 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 516 行 / 162546 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16016 行 / 551550 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16016 行 / 551834 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -80661,9 +80661,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 551550,
+      "tokens": 551834,
       "lines": 16016,
-      "sha256": "aacc2638e0c92f619e3a4812211c5e5ab450059d594930a9f060a29d1365c0ff",
+      "sha256": "1af3ae1c682ea42518d42c84448c4e5f28c213c160ea6412fb33980b6ae78e5d",
       "tier": "normal",
       "sections": [
         {
@@ -80671,7 +80671,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 16017,
-          "tokens": 551533,
+          "tokens": 551817,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100788,7 +100788,7 @@
           "level": 2,
           "startLine": 15991,
           "endLine": 16005,
-          "tokens": 542,
+          "tokens": 826,
           "summary": "标题：对话框统一样式模版·包1A 纯工程落码与单测",
           "keywords": [
             "WXG"
@@ -100811,9 +100811,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 162540,
+      "tokens": 162546,
       "lines": 516,
-      "sha256": "9e7d34bc43ce10f956060bb0b187988306f92c59490e65770bbd1b58f4921917",
+      "sha256": "3bde3fd7c9d02937fbbd34879fdb130c046dd7b1722f5a6afd8ccd3d1cdc96b9",
       "tier": "hot",
       "sections": [
         {
@@ -100821,7 +100821,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 517,
-          "tokens": 162531,
+          "tokens": 162537,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126915,9 +126915,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-kit/checklist.md",
-      "tokens": 940,
+      "tokens": 1011,
       "lines": 32,
-      "sha256": "3ddd443c46394aa17fecbf9baf331f2d620545e21b7f2da4a691bda14545549d",
+      "sha256": "ee9a93925448feac01290f9b3dd611a575e74630228c6767320f5f653990d83d",
       "tier": "normal",
       "sections": [
         {
@@ -126925,7 +126925,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 914,
+          "tokens": 985,
           "summary": "关联：production/specs/beads-dialog-template-kit/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126973,7 +126973,7 @@
           "level": 2,
           "startLine": 17,
           "endLine": 24,
-          "tokens": 209,
+          "tokens": 238,
           "summary": "[x] games/beads/tests/dialog-template.test.ts 完整断言 spec.md §",
           "keywords": [
             "games",
@@ -127005,8 +127005,8 @@
           "level": 2,
           "startLine": 29,
           "endLine": 33,
-          "tokens": 101,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 143,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",

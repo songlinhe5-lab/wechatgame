@@ -15,18 +15,18 @@
 - [x] 性能与数据驱动：`drawDialogTemplate`、`computeDialogLayout`（缓存命中）、`sampleDialogMotion`（`open` 或传 `out`）、`hitTestDialogTemplate` 热路径零堆分配；无裸 hex / 裸 `rgba()`（守 `§20-2`）；`view/dialog-template.ts` 无 `phase ===` 命名（守 `§20-3`）；`clip`/`unclip` 与 `setAlpha`/`resetAlpha` 经 `try/finally` 严格配对
 
 ## 3. 测试覆盖与自动化门禁
-- [x] `games/beads/tests/dialog-template.test.ts` 完整断言 `spec.md §6` Scenario 1–6（未削弱既有断言）〔28 例；变异自证 M1 = `closing` 分支 `u = 1 − t` 改 `u = t` ⇒ Scenario 3 必红 1 例，还原后 28/28 复绿〕
+- [x] `games/beads/tests/dialog-template.test.ts` 完整断言 `spec.md §6` Scenario 1–6（未削弱既有断言）〔32 例（一轮 28 + 二轮返工 T-Fix-01/02 +4）；变异自证 M1 = `closing` 分支 `u = 1 − t` 改 `u = t` ⇒ Scenario 3 必红 1 例，还原复绿〕
 - [x] `pnpm run typecheck` 通过
 - [x] `pnpm run check:arch` 与 `pnpm run check:es5spread` 通过
 - [x] `pnpm run check:frozen-values`、`pnpm run check:links`、`pnpm run check:tasks` 通过
-- [x] 定向 `vitest`（`dialog-template` / `dialog-shell` / `ui-root` / `modal-frame` / `modal-scrim-layer` / `dialog-center` / `ui-golden`）全绿（无跳过/假绿）〔98/98〕
-- [x] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因，不当作 `PASS`）〔PASS 26｜WARN 0｜SKIP 0｜FAIL 0〕
+- [x] 定向 `vitest`（`dialog-template` / `dialog-shell` / `ui-root` / `modal-frame` / `modal-scrim-layer` / `dialog-center` / `ui-golden`）全绿（无跳过/假绿）〔102/102，二次盲审复跑确认〕
+- [x] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因，不当作 `PASS`）〔PASS 26｜WARN 0｜SKIP 0｜FAIL 0，二次盲审复跑确认〕
 
 ## 4. 视觉 / 金样本 / 镜像
 - [x] `ui-golden.test.ts` 13/13 零漂移，且 `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json` 零改动
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1217` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1217` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推，⛔ 不夹带工作树预存脏件），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1217` 完成状态与实测摘要（二次盲审 PASS 零 P0/P1/P2，解锁包 1B `WXG-T-1218` Track 2）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1217` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，活跃 253，nextId 257）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推，⛔ 不夹带工作树预存脏件），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

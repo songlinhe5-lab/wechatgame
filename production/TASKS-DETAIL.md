@@ -15992,7 +15992,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框统一样式模版·包1A 纯工程落码与单测
 
-**状态**：🔄 **规划就绪（2026-12-09，主理人 Neon 规划轨，Base `f0408146` / 拆包锚 `c6d99f05`）**
+**状态**：✅ **完成（2026-12-09，二次盲审 PASS 零 P0/P1/P2，主理人 Neon 规划/盲审 ／ 执行端施工）**：施工 `5049a0fd` + 一轮盲审追 `T-Fix-01/02`（`140f1381`）+ 返工 `f3e89baf`（① `drawDialogTemplate` 消费 `spec.motion='none'`：`closed` 零命令，其余直取 `DIALOG_MOTION_IDLE`；② `sampleDialogMotion` 与 `clampUnit` 拦截 `NaN/±Infinity` 降级 `MOTION_ZERO`；③ 顺手收口 P2：`m.alpha < 1` 才调 `setAlpha/resetAlpha`、`computeDialogLayout` 先归一无效 `heightOverride` 复用 `_staticCache`）。**验证**：白名单 100% 合规（零触碰 `dev/harness`、17 弹窗、金样夹具与 3 预存脏件）；定向 7 文件 **102/102**（`dialog-template` 32/32、`dialog-shell` 34/34、`ui-golden` 13/13 零漂移）；`typecheck` 3/3 绿；`framework:sync:check` 绿；`verify` **26/26**（0 WARN / 0 SKIP / 0 FAIL）；`kb:sync` 沉淀统计 **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 253，nextId 257）。**解锁**：包 1B `WXG-T-1218` Track 2（Harness 效果预览与 9 张 750×1334 实图截图）前置门现已全开。
 
 **用户拍板依据（2026-12-09 三轮确认 + 拆包令）**：
 1. **职责边界**：本包专责**纯工程落码**（`games/beads/src/**` + `tests/dialog-template.test.ts` + Cocos 镜像），Figma 模版页与 Harness 效果预览/截图已独立拆分至平行包 **1B `WXG-T-1218`（`beads-dialog-template-preview`）**，两包文件白名单零交集。
