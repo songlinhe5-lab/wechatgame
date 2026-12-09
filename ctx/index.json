@@ -128119,17 +128119,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "tokens": 4611,
-      "lines": 78,
-      "sha256": "931d9ce3c2604172db3ceb9f4503df61c3be27b770c8f88a2813b7e9b513674a",
+      "tokens": 5612,
+      "lines": 79,
+      "sha256": "277253e91dd829d95408e69ee80b11c047fe15fc1622536ea159c1cfc0eaa802",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 79,
-          "tokens": 4585,
+          "endLine": 80,
+          "tokens": 5586,
           "summary": "关联 Spec：production/specs/beads-dialog-template-menu/spec.md ",
           "keywords": [
             "Tasks",
@@ -128160,8 +128160,8 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 70,
-          "tokens": 4139,
+          "endLine": 71,
+          "tokens": 5140,
           "summary": "[x] Task 1: 纯几何下沉至 config/tuning/dialog.ts + 动效与路由遮罩基建",
           "keywords": [
             "Tasks",
@@ -128174,8 +128174,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 71,
-          "endLine": 75,
+          "startLine": 72,
+          "endLine": 76,
           "tokens": 22,
           "summary": "Task 2, Task 3, Task 4 depend on Task 1",
           "keywords": [
@@ -128187,8 +128187,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 76,
-          "endLine": 79,
+          "startLine": 77,
+          "endLine": 80,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
