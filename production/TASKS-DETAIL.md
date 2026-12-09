@@ -16079,3 +16079,23 @@ tick 18.1  引 3.5  空 16.4 ms
 2. 同步更新 `my-skills/wxgame-figma/SKILL.md` 与 `my-skills/INDEX.md` 交叉索引。
 
 **验证**：`pnpm run check:links`、`pnpm run ctx:check` 全绿。
+
+
+## WXG-T-1222
+
+**标题**：对话框统一样式模版·包3 对局侧7弹窗与回放卡迁移
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-10，Base `2dea49f0`，主理人 Neon 规划轨）**
+
+**背景与用户拍板（2026-12-10 Q1–Q3 全选推荐项，承接包 2 `WXG-T-1220`）**：
+- 继包 1A/1B（`WXG-T-1217`/`1218`）与包 2 菜单侧 11 弹窗（`WXG-T-1220`）全部盲审 PASS 收口后，本包完成剩余 8 个弹窗（对局侧 7 弹窗 + 回放结束卡）全量迁移、对局侧好友榜独立路由化、以及 `check-architecture.mjs §20-1` 机械封口，达成全游戏 19 个对话框统一。
+- **Q1（`finish`）**：切入 `tall` 模版（`581×1044`，`showClose: false`，底三钮 `146×76` 距 14，内容区 `509×694` 紧凑排布总星 + 9 行总览 + 作品陈列条），`§20-1` 零豁免彻底收口；
+- **Q2（`clear`）**：切入 `medium` 模版（`549×586`，`showClose: false`，底三钮全换 `146×76` 通用木面钮，内容区 `456×256` 排 3 星 / 用时 / `+N 豆` + `▶ 2× 领豆` 胶囊 / 差距提示，保留临时「回放」入口相对位）；
+- **Q3（`pause` + `replay-end`）**：`pause` 用 `tall` 通用木牌（`LEVEL_DETAIL_TEXTURES.dialogBg`；上方「继续」400×128 +「托管」400×112 留内容区，底双钮换 `216×76` 通用木面钮 + 新增右上叉 `44²` 点即继续；旧 `pauseBoard`/`clearPanelBoard` 纹理暂不动留后续清理单）；`replay-end` 用 `short` 模版（`549×404`，底双钮 `216×76`，`showClose: false`）。
+
+**核心设计要点**：
+1. **模版键与好友榜收口**：`config/tuning/dialog.ts` 增 `'replayEnd' | 'demoEnd'`；`rank-view.ts` 撤除 `inlineScrim` 遗留参数并补齐包 2 P2 的 `frameLen`；`PhaseModal` 增 `'rank'` 路由使对局侧好友榜与菜单侧同样走平级前置 `rank:scrim`；
+2. **8 弹窗全量切 `drawDialogTemplate` + `computeDialogLayout`**：6 个对局面板系统与 `replay-transport.ts` 全部按 `liveDesignHeight()` 失效缓存并同源读取模版热区；`BeadsGame` 为 `fail`/`buyConfirm` 补 `ModalLifecycle`，6 条对局路由 + `buy:scrim` + `replay-end:scrim` 全部统一深蓝灰平级动态遮罩；
+3. **机械门禁封口与官采**：收紧 `tools/scripts/check-architecture.mjs §20-1` 禁非 `UI_KIT_FILES` 直调 `DialogShell` 四件套并补 `runSelftest` 正反用例；在干净隔离 worktree 重抓金样（严禁带入工作树脏件 `wood-controls.ts`），仅对局 5 弹窗态更新，主菜单 / 对局页 / 菜单 4 弹窗态 `sha` 逐字节零漂移。
+
+**交接三件套**：`production/specs/beads-dialog-template-play/{spec,tasks,checklist}.md`。
