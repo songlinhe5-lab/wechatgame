@@ -1,14 +1,16 @@
 {
-  "name": "cocos",
-  "uuid": "8eaf7805-83d5-4f25-9124-f4825092f33e",
-  "creator": {
-    "version": "3.8.8",
-    "registry": {
-      "remote": {}
-    },
-    "dependencies": {
-      "plugin-import-2x": "1.1.10",
-      "localization-editor": "1.0.4"
+    "name": "cocos",
+    "type": "3d",
+    "version": "unknow",
+    "uuid": "8eaf7805-83d5-4f25-9124-f4825092f33e",
+    "creator": {
+        "version": "3.8.8",
+        "registry": {
+            "remote": {}
+        },
+        "dependencies": {
+            "plugin-import-2x": "1.1.10",
+            "localization-editor": "1.0.4"
+        }
     }
-  }
 }
