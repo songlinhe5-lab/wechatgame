@@ -15990,16 +15990,27 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1217
 
-**标题**：对话框统一样式模版·包1 契约/动效/遮罩与预览
+**标题**：对话框统一样式模版·包1A 纯工程落码与单测
 
-**状态**：🔄 **规划就绪（2026-12-09，主理人 Neon 规划轨，Base `f0408146`）**
+**状态**：🔄 **规划就绪（2026-12-09，主理人 Neon 规划轨，Base `f0408146` / 拆包锚 `c6d99f05`）**
 
-**用户拍板依据（2026-12-09 三轮确认）**：
-1. **三档底板与资源复用**：长模版对齐 Figma 装扮馆（`434:46`，`ui_dialog_bg_tall` `581×1044`）；中模版对齐 Figma 确认解锁（`434:123`，`ui_dialog_bg_short` 九宫格 `549×586` + 内容框 `456×256` + 双钮 `216×76` 间距 24）；短模版复用 `ui_dialog_bg_short` 九宫格纵向压缩（2 行文字 + 底部双钮，先出 Harness 多档高度对比截图由用户审阅定稿）。
-2. **右上角叉叉 & 底部按钮行**：叉统一放右上角、模版默认显示（可显式关闭）；底部按钮行统一 0/1/2/3 钮布局，尺寸/间距/离底固定，仅木面 `confirm`/`cancel` 两种；主行动大钮例外（时间到「继续」/ 关卡详情「开始」）算内容区控件，模版层用 0 钮。
-3. **标题样式**：统一 `UI_FONT.detailTitle`（64px Bold）+ `LEVEL_DETAIL_TITLE_SHADOW` + 暖杏金 `#F9D8A7`（复用 `palette.clearTitleInk`）。
-4. **遮罩统一**：仅保留 `UiRoute` 路由声明注入一条路径（`{name}:scrim` 平级前置容器）；颜色统一画布深蓝灰 `UI_SCRIM.canvas`（`rgb(42,46,67)`），浓度两档 `normal` 0.5 / `light` 0.3，支持随弹入弹出渐变。
-5. **弹入 / 弹出动效**：轻弹 Q 弹 `pop`（入场 200ms `0.86→1.0` `easeOutBack` + 前 50% 淡入；退场 150ms `1.0→0.92` `easeInQuad` + 淡出；`reduceMotion` 退为纯淡入淡出零缩放）。
-6. **分包策略**：包 1 先交付模版层 + Harness 交互预览与 9 张 750×1334 实图截图，**零现有弹窗改动 / 金样零漂移**；待用户审阅截图定稿短模版高度与各弹窗分档表，再开包 2（菜单侧全量迁移）与包 3（对局侧全量迁移 + 撤内联遮罩 + 门禁收紧）。
+**用户拍板依据（2026-12-09 三轮确认 + 拆包令）**：
+1. **职责边界**：本包专责**纯工程落码**（`games/beads/src/**` + `tests/dialog-template.test.ts` + Cocos 镜像），Figma 模版页与 Harness 效果预览/截图已独立拆分至平行包 **1B `WXG-T-1218`（`beads-dialog-template-preview`）**，两包文件白名单零交集。
+2. **三档底板与资源复用**：长模版对齐 Figma 装扮馆（`434:46`，`ui_dialog_bg_tall` `581×1044`）；中模版对齐 Figma 确认解锁（`434:123`，`ui_dialog_bg_short` 九宫格 `549×586` + 内容框 `456×256` + 双钮 `216×76` 间距 24）；短模版复用 `ui_dialog_bg_short` 九宫格纵向压缩（初版占位 `404`，待包 1B 审图后定稿）。
+3. **右上角叉叉 & 底部按钮行**：叉统一放右上角、模版默认显示（可显式关闭）；底部按钮行统一 0/1/2/3 钮布局，尺寸/间距/离底固定，仅木面 `confirm`/`cancel` 两种；主行动大钮例外（时间到「继续」/ 关卡详情「开始」）算内容区控件，模版层用 0 钮。
+4. **标题 & 遮罩 & 动效**：标题统一 `UI_FONT.detailTitle` 64px + 暖杏金 `palette.clearTitleInk`；遮罩仅走 `UiRoute` 路由注入、统一深蓝灰 `UI_SCRIM.canvas`（0.5 / 0.3 + `scrimProgress`）；动效轻弹 Q 弹 `pop`（入 200ms `easeOutBack` 0.86→1 + 前半淡入；出 150ms `easeInQuad` 1→0.92 + 淡出；D1 退纯淡入淡出）。
+5. **零漂移**：不改现有 17 弹窗，`ui-golden` 13/13 零漂移。
 
-**交接三件套**：`production/specs/beads-dialog-template-kit/{spec,tasks,checklist}.md`（施工白名单、契约、验证命令与防呆红线均已锁定）。
+**交接三件套**：`production/specs/beads-dialog-template-kit/{spec,tasks,checklist}.md`。
+
+## WXG-T-1218
+
+**标题**：对话框统一样式模版·包1B Figma模版与Harness预览
+
+**状态**：🔄 **规划就绪（2026-12-09，主理人 Neon 规划轨，Base `c6d99f05`）**
+
+**职责与双轨分工（与包 1A `WXG-T-1217` 文件零交集）**：
+- **Track 1（Figma 轨 · Antigravity Figma MCP `use_figma`）**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新建 `对话框统一模版` 页，复用 `装扮馆` 既有 9s 组件与木牌图，建长（581×1044）、中（549×586）、短（380/404 无框/404 带框/440 带框）对照帧与公共元素规范板（按钮/叉/标题/遮罩），**无需等包 1A 合入即可并行开画**。
+- **Track 2（Harness 效果预览与截图轨 · 执行端 IDE）**：白名单仅限 `dev/harness/dialog-template-preview.ts`、`dev/harness/main.ts`、`tools/scripts/capture-dialog-template-preview.mjs` 及本包 `tasks.md`/`checklist.md`；待包 1A `dialog-template.ts` 合入后直接挂载真实模版，交付 `?game=beads&dialogPreview=<preset>` 交互预览与 9 张 750×1334 实图 PNG 截图（落 gitignored `temp/dialog-template-preview/`），供用户拍板短模版高度后开包 2/3。
+
+**交接三件套**：`production/specs/beads-dialog-template-preview/{spec,tasks,checklist}.md`。

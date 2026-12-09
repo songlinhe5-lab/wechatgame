@@ -1,10 +1,10 @@
-# 对话框统一样式模版 · 包 1：DialogTemplate 契约、动效、遮罩与 Harness 预览 Spec
+# 对话框统一样式模版 · 包 1A：DialogTemplate 纯工程落码 Spec
 
 - **Feature**: `beads-dialog-template-kit`
 - **Task ID**: `WXG-T-1217`
 - **Target**: `beads`
-- **Orchestration Mode**: `跨域编排子包（包 1/3：三档模版契约、Q 弹动效、统一路由遮罩与 Harness 预览出图；包 2 = 菜单侧迁移、包 3 = 对局侧迁移 + 撤内联遮罩 + check:arch 收紧，待包 1 截图定稿短模版高度与各弹窗分档后开包）`
-- **Base Commit**: `f0408146`（`f0408146c4a891af089e13e8810dee0508ea0ce0`；⚠ 工作树预存 3 个未跟踪/并发脏件 `games/beads/cocos/assets/themes.meta`、`games/beads/cocos/settings/v2/packages/information.json`、`games/beads/package.json`，⛔ 严禁触碰或暂存，K-045/K-137/K-243）
+- **Orchestration Mode**: `跨域编排子包（包 1A：纯工程落码——三档模版契约、Q 弹动效、统一路由遮罩、单测与 Cocos 镜像；平行子包 1B = WXG-T-1218 beads-dialog-template-preview 专责 Figma 模版页与 Harness 效果预览/截图，文件白名单零交集；包 2 = 菜单侧迁移、包 3 = 对局侧迁移 + 撤内联遮罩 + check:arch 收紧，待 1B 审图定稿短模版高度后开包）`
+- **Base Commit**: `f0408146`（拆包锚 `c6d99f05`；⚠ 工作树预存 3 个未跟踪/并发脏件 `games/beads/cocos/assets/themes.meta`、`games/beads/cocos/settings/v2/packages/information.json`、`games/beads/package.json`，⛔ 严禁触碰或暂存，K-045/K-137/K-243）
 - **Authoritative Sources**:
   - 用户 2026-12-09 三轮拍板：① 长模版对齐 Figma 装扮馆 `434:46`（`ui_dialog_bg_tall` 581×1044）；中模版对齐确认解锁 `434:123`（`ui_dialog_bg_short` 九宫格 549×586 + 内容框 456×256 + 双钮 216×76 间距 24）；短模版复用 `ui_dialog_bg_short` 九宫格压缩（2 行文字 + 底部双钮，先出 Harness 多档高度截图供拍板）；② 右上叉默认显示（可显式关），底部 0/1/2/3 钮固定布局且仅木面 `confirm`/`cancel`（主行动大钮例外 = 时间到「继续」/ 关卡详情「开始」算内容区控件，模版 0 钮）；③ 标题统一 64px + 暖杏金 `#F9D8A7`（`palette.clearTitleInk`）；④ 遮罩仅走路由声明注入、统一画布深蓝灰 `UI_SCRIM.canvas`、浓度常规 0.5 / 轻量 0.3；⑤ 弹入弹出轻弹 Q 弹 `pop`（入 200ms `0.86→1.0` `easeOutBack` + 前半淡入；出 150ms `1.0→0.92` `easeInQuad` + 淡出；`reduceMotion` 退纯淡入淡出零缩放）；⑥ 包 1 不改现有 17 弹窗、金样零漂移。
   - `docs/architecture/control-manifest.md §20`、`ui-architecture-beads.md §4/§7`（迁移期落 `src/view/`，⛔ 不建 `src/ui/kit/`）、`ADR-0037`（`builder.clip` 仅限容器内配对）
@@ -14,7 +14,7 @@
 
 ## 1. Why
 
-既有 `DialogShell`（`WXG-T-1207`–`1209`）只收拢了四个零散绘制原语，缺少三档尺寸预设、同源命中、内容区 `clip` 限定、0–3 钮固定布局、弹入弹出动效与路由动态遮罩。本包建立唯一复用模版层 `DialogTemplate`（零新贴图、零现有弹窗改动、金样零漂移），并产出 Harness 交互预览与 750×1334 实图截图，供用户定稿短模版高度后启动包 2/3 全量迁移；此后所有新建对话框均直接复用本模版。
+既有 `DialogShell`（`WXG-T-1207`–`1209`）只收拢了四个零散绘制原语，缺少三档尺寸预设、同源命中、内容区 `clip` 限定、0–3 钮固定布局、弹入弹出动效与路由动态遮罩。本包（**包 1A · 纯工程落码**）建立唯一复用模版层 `DialogTemplate`（零新贴图、零现有弹窗改动、金样零漂移）；Figma 模版页与 Harness 实时预览/750×1334 实图截图拆分至平行包 **包 1B（`WXG-T-1218` `beads-dialog-template-preview`）**，两包文件白名单零交集。此后所有新建对话框均直接复用本模版。
 
 ## 2. What Changes
 
@@ -23,8 +23,6 @@
 - `games/beads/src/view/dialog-template.ts`（增）：实现 `computeDialogLayout`（带 `liveDesignHeight()` 缓存）、`hitTestDialogTemplate`、`sampleDialogMotion`、`dialogFrameGeometry`、`dialogRouteScrim`、`dialogPlateFx`、`drawDialogTemplate`。单向无环：`config/tuning/dialog` → `view/dialog-shell` → `view/dialog-template`。
 - `games/beads/src/ui/ui-root.ts`（改）：`UiRoute` 增可选 `scrimProgress?: () => number`，`UiRoot.draw` 乘以 `clamp01(scrimProgress())`（缺省恒 1、`<=0` 跳过容器）。
 - `games/beads/src/index.ts`（改）：导出 `config/tuning/dialog`、`view/dialog-shell`、`view/dialog-template`。
-- `dev/harness/dialog-template-preview.ts`（增）+ `dev/harness/main.ts`（改）：新增 `?game=beads&dialogPreview=<preset>` 实时预览页（9 预设 + 交互调参条 + 重播 Q 弹动效）。
-- `tools/scripts/capture-dialog-template-preview.mjs`（增）：Playwright 750×1334 实图截图导出至 gitignored `temp/dialog-template-preview/`。
 - `games/beads/tests/dialog-template.test.ts`（增）：覆盖 `§6` 全部场景；`games/beads/cocos/assets/scripts/game/**` 经 `pnpm run framework:sync` 自动镜像。
 
 ## 3. 接口、数据与数值契约
@@ -156,13 +154,11 @@ export function drawDialogTemplate(builder: RenderModelBuilder, palette: BeadsPa
 2. **动效公式**：`closed` 或 `progress <= 0` ⇒ `{0, 0, 0}`；`open` 或 `progress >= 1` ⇒ 返回 `DIALOG_MOTION_IDLE` 原引用；`reduceMotion` ⇒ `scale = 1, alpha = t, scrimAlphaMul = t`；`opening` ⇒ `scale = 0.86 + 0.14 * Easings.easeOutBack(t)`、`alpha = min(1, t / 0.5)`、`scrimAlphaMul = Easings.easeOutQuad(t)`；`closing`（`u = 1 - t`）⇒ `scale = 1 - 0.08 * Easings.easeInQuad(u)`、`alpha = scrimAlphaMul = 1 - Easings.easeInQuad(u)`。
 3. **零分配与异常安全**：`computeDialogLayout` 按 `liveDesignHeight()` 缓存；`hitTestDialogTemplate` 恒用静止态布局且返回预冻结常量；`drawDialogTemplate` 复用模块级 `_motionBuf`/`_geoBuf`/`_contentGeoBuf`，所有子件经 `frameX/frameY/frameLen/frameFont` 换算（K-186）；`clip`/`unclip` 与 `setAlpha`/`resetAlpha` 均经 `try/finally` 严格配对。
 
-## 4. 文件变更白名单（Hard Whitelist）
+## 4. 文件变更白名单（Hard Whitelist · 与包 1B 零交集）
 
 ### 允许新增
 - `games/beads/src/view/dialog-template.ts`
 - `games/beads/tests/dialog-template.test.ts`
-- `dev/harness/dialog-template-preview.ts`
-- `tools/scripts/capture-dialog-template-preview.mjs`
 - `games/beads/cocos/assets/scripts/game/view/dialog-template.ts`（仅 `pnpm run framework:sync` 自动生成）
 
 ### 允许修改
@@ -170,17 +166,18 @@ export function drawDialogTemplate(builder: RenderModelBuilder, palette: BeadsPa
 - `games/beads/src/view/dialog-shell.ts`
 - `games/beads/src/ui/ui-root.ts`
 - `games/beads/src/index.ts`
-- `dev/harness/main.ts`
 - `games/beads/cocos/assets/scripts/game/{config/tuning/dialog,view/dialog-shell,ui/ui-root,index}.ts`（仅 `pnpm run framework:sync` 同步）
 - `production/specs/beads-dialog-template-kit/{tasks,checklist}.md`
 
 ### 明确禁止触碰
+- ⛔ `dev/harness/**` 与 `tools/scripts/**`（已拆至平行包 1B `WXG-T-1218` `beads-dialog-template-preview`，严禁越界触碰）
 - ⛔ 任何 `.scene` / `.prefab` / `.meta` 文件（L1）及工作树预存脏件（`themes.meta`、`information.json`、`games/beads/package.json`）
 - ⛔ 任何既有 17 个弹窗视图/布局/路由文件与金样本夹具 `wxg-t-298-ui-golden.json`
-- ⛔ `systems-index.md §3`、`packages/framework/src/**`、`games/breakout/**`、任何新图片/字体资产入库（`temp/dialog-template-preview/*.png` 属 gitignored 临时审图件）
+- ⛔ `systems-index.md §3`、`packages/framework/src/**`、`games/breakout/**`、任何新图片/字体资产入库
 
 ## 5. Out of Scope（明确不做）
 
+- ❌ Figma 模版页、Harness 预览页与 750×1334 实图截图（已拆至平行包 1B `WXG-T-1218` `beads-dialog-template-preview`）
 - ❌ 迁移现有 17 个弹窗至 `DialogTemplate`、撤除内联 `drawModalScrim` 或改现有路由遮罩（归包 2/3）
 - ❌ 收紧 `check-architecture.mjs §20-1` 强制走 `drawDialogTemplate`（归包 3 迁移完成后）
 - ❌ 新增或修改任何背景板 PNG 贴图；提前建 `games/beads/src/ui/kit/` 目录
@@ -211,6 +208,6 @@ export function drawDialogTemplate(builder: RenderModelBuilder, palette: BeadsPa
 - **WHEN** ① `closed`/`progress<=0`；② `heightOverride` 为 `NaN` / `0` / `100`；③ `drawContent` 抛错；④ `buttons` 长度不匹配
 - **THEN** ① 零命令零回调；② `NaN`/非正回退预设高、过小钳位保 `content.h >= 0`；③ 抛错后 `unclip()` 与 `resetAlpha()` 仍成对执行；④ 安全按 `Math.min` 截断无越界。
 
-### Scenario 7: 金样零漂移与 Harness 实图截图交付
-- **WHEN** 跑全量门禁与 `node tools/scripts/capture-dialog-template-preview.mjs`
-- **THEN** `ui-golden.test.ts` 13/13 绿且夹具零改动；`temp/dialog-template-preview/` 产出 9 张 750×1334 真实木牌 PNG（`tall-0`/`tall-2`/`medium-2`/`medium-3`/`short-380`/`short-404`/`short-404-framed`/`short-440-framed`/`short-404-light`）。
+### Scenario 7: 金样零漂移与 Cocos 镜像一致
+- **WHEN** 跑全量门禁、`ui-golden.test.ts` 与 `framework:sync:check`
+- **THEN** `ui-golden.test.ts` 13/13 绿且夹具零改动；Cocos 镜像与 `games/beads/src` 完全同步；`verify` 全绿。
