@@ -210,7 +210,7 @@ const STATES: readonly GoldenStateDef[] = [
     {
         id: 'level-select-mid',
         unit: 'LevelSelectPage',
-        note: '选关页转场中点：进页 6 帧 = 100ms / 200ms ⇒ pageFade = 0.75（ease-out）',
+        note: '选关页转场中点：进页 6 帧 = 100ms / 200ms ⇒ pageFade 半途 + 模版 Q 弹补间帧（`scale ≠ 1`）',
         build: () => {
             const shell = rig({ unlocked: 9 });
             tapMeta(shell, 'open-levels');
@@ -222,22 +222,27 @@ const STATES: readonly GoldenStateDef[] = [
     {
         id: 'settings',
         unit: 'SettingsModal',
-        note: '设置弹窗：从菜单点齿轮 `open-settings` 进入',
+        note: '设置弹窗：从菜单点齿轮 `open-settings` 进入（推到模版静息再取帧）',
         build: () => {
             const shell = rig({ unlocked: 9 });
             tapMeta(shell, 'open-settings');
             requireScreen(shell, 'menu', 'settings');
+            // `[WXG-T-1220 §3.2-2]` 整版切 `DialogTemplate` 后新增入场 Q 弹 + 遮罩乘子：
+            // ⛔ 不推进则取到 `alpha = 0` 的起跳帧（`scrimAlphaMul(0)=0` ⇒ scrim 容器整棵跳过）。
+            advance(shell, PANEL_IN_MS / 1000 + UI_GOLDEN_STEP);
             return shell;
         },
     },
     {
         id: 'signin',
         unit: 'SigninModal',
-        note: '签到弹窗：⚠ 入口已退役（Q5①），经测试后门压 `signin` 路由，为迁移基线保留',
+        note: '签到弹窗：⚠ 入口已退役（Q5①），经测试后门压 `signin` 路由（同口径推至静息），为迁移基线保留',
         build: () => {
             const shell = rig({ unlocked: 9 });
             (shell as unknown as { _phase: PhaseRouteBinder })._phase.openModal('signin');
             requireScreen(shell, 'menu', 'signin');
+            // `[WXG-T-1220 包 2]` 同 `settings`：模版入场动效需推到静息（后门兜底也走同一路径）。
+            advance(shell, PANEL_IN_MS / 1000 + UI_GOLDEN_STEP);
             return shell;
         },
     },

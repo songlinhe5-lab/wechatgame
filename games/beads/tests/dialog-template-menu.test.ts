@@ -9,6 +9,7 @@
  *    高屏 `750×1625` 点木牌上方空白命中 `dismiss-*`（`[T-Fix-03]` 回归 + 静态 `DESIGN_H` 负高反向自证）。
  *  - **S3** 遮罩与动效：10 路由统一深蓝灰 `DIALOG_SCRIM`（settings `light` / 其余 `normal`），
  *    入场中途按 `scrimAlphaMul` 渐变并归属平级前置 `{name}:scrim`；好友榜前置 `rank:scrim` 且零内联遮罩；
+ *    选关补间帧另钉「九格整只搬运」（⛔ 截断临时格 ⇒ 珠面 / 饰层腿整片消失）；
  *    `reduceMotion` ⇒ 零缩放；`checkUiContainerOrder` 零报错。
  *  - **S4** 边界：`skin-confirm` buy/equip 换档无幽灵热区；测试后门直压栈回退 `'open'/1` 稳态；未开榜零 `rank*` 容器。
  */
@@ -397,6 +398,25 @@ describe('WXG-T-1220 S3 · 深蓝灰遮罩与 Q 弹动效', () => {
         const basePx = Number(/(\d+(?:\.\d+)?)px/.exec(UI_FONT.detailTitle)![1]);
         expect(px, '字号随板同比（⛔ 面板缩了字不缩）').toBe(Math.round(basePx * scale * 10) / 10);
         expect(px, '补间中字号必小于静息字号').toBeLessThan(basePx);
+    });
+
+    it('选关补间帧 ⇒ 九格整只搬运不截断（珠面 / 饰层腿不得因临时格缺字段而消失）', () => {
+        const mid = rig(BASE_DP);
+        tapEntryMid(mid, 'open-levels');
+        const settled = rig(BASE_DP);
+        tap(settled, 'none', 'open-levels');
+        const midBody = inContainer(frameOf(mid), 'levels');
+        const settledBody = inContainer(frameOf(settled), 'levels');
+        const plate = midBody.find(
+            (cmd) => cmd.kind === 'rect' && (cmd as RectCommand).fill === DEFAULT_PALETTE.panel,
+        ) as RectCommand | undefined;
+        expect(plate, '补间帧底板在册').toBeDefined();
+        expect(plate!.w / DIALOG_PRESETS.tall.w, '确在缩放补间帧（⛔ 恒 1 ⇒ 对拍失效）').not.toBe(1);
+        expect(midBody.length, '补间帧与静息帧同命令数（⛔ 内容整片截断）').toBe(settledBody.length);
+        expect(
+            midBody.filter((cmd) => cmd.kind === 'polygon').length,
+            '珠面多边形腿与静息帧同数',
+        ).toBe(settledBody.filter((cmd) => cmd.kind === 'polygon').length);
     });
 });
 

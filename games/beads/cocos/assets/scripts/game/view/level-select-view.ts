@@ -25,21 +25,29 @@ import { levelsBand } from './meta-layout';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import type { LevelSelectCellViewModel, LevelSelectViewModel } from './level-select-view-model';
 
-/** `drawLevelSelectCell(Art)` 消费的只读子集（正本 = `LevelSelectCellViewModel`）。 */
-interface CellLike {
-    readonly box: { x: number; y: number; w: number; h: number };
-    readonly pressDy: number;
-}
-type MutableCellLike = { -readonly [K in keyof CellLike]: CellLike[K] };
+/** 动效帧镜像格：与 VM 格同形，仅把 `box` 展开成可写坐标（⛔ 不复用 VM 原盒）。 */
+type MutableAnimBox = { x: number; y: number; w: number; h: number };
+type MutableAnimCell = {
+    -readonly [K in keyof LevelSelectCellViewModel]:
+    K extends 'box' ? MutableAnimBox : LevelSelectCellViewModel[K];
+};
 
 /**
- * `[WXG-T-1220]` 动效帧临时格（模块级预分配 9 个，⛔ 帧内不新建）：`meta-widgets` 的九格腿
- * 只认 `cell.box` + `pressDy`，本包白名单不含它 ⇒ 缩放帧把换算后坐标写进临时格再传；
+ * `[WXG-T-1220]` 动效帧临时格（模块级预分配 9 个，⛔ 帧内不新建）：`meta-widgets` 的九格腿吃
+ * **整只** `LevelSelectCellViewModel`（珠面缩略 / 星级 / 锁定 / 角标 / 按下态）⇒ 镜像格必须整只搬运，
+ * 只带 `box` + `pressDy` 的截断格会让补间帧的九格内容整片丢失（金样 `level-select-mid` 咬红根因）。
+ * 几何写进自有盒 `_animBoxes[i]`（⛔ 引用 VM 原盒 ⇒ 不回写布局 / 命中缓存）；
  * `scale === 1` ⇒ 直传 VM 原格（静息帧命令流逐字节零漂移）。
  */
-const _animCells: MutableCellLike[] = [];
+const _animBoxes: MutableAnimBox[] = [];
+const _animCells: MutableAnimCell[] = [];
 for (let i = 0; i < 9; i += 1) {
-    _animCells.push({ box: { x: 0, y: 0, w: 0, h: 0 }, pressDy: 0 });
+    const box: MutableAnimBox = { x: 0, y: 0, w: 0, h: 0 };
+    _animBoxes.push(box);
+    _animCells.push({
+        slot: i, box, levelIdx: undefined, level: undefined, locked: true,
+        tierBadge: undefined, stars: 0, current: false, pressed: false, pressDy: 0,
+    });
 }
 
 /** 热路径零分配：模版内容回调为模块级函数 ⇒ 页入参经模块级槽位同帧同步消费（L5 只读一帧）。 */
@@ -68,17 +76,20 @@ function drawLevelsContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     // = `cell.box`（158×181，含按下位移）⇒ ⛔ 不按锁定态挑格、⛔ 不再缩到 177。与 tray 同层且
     // 命令在后 ⇒ 盖过 tray；段层整棵恒在容器 `BlitLayerUI` 之上 ⇒ 珠面 / 星 / 编号牌不被盖。
     // 缺图时此腿不发：`drawLevelSelectCell` 在段内补同几何程序化底（放段外会被 tray 盖住，K-108）。
-    // `[WXG-T-1220]` 缩放帧把换算坐标写进 `_animCells` 预分配格（meta-widgets 契约不变）。
+    // `[WXG-T-1220]` 缩放帧整只搬运 + 换算几何写自有盒（meta-widgets 契约不变）。
     // `[T-Fix-02]`：⛔ 不再每帧新建 `cells` 临时数组——静息帧直读 `vm.cells[i]`，
     // 缩放帧直读 `_animCells[i]`（热路径零分配，`control-manifest §2`）。
     if (scaled) {
         for (let i = 0; i < vm.cellCount; i += 1) {
             const c = vm.cells[i]!;
             const t = _animCells[i]!;
-            t.box.x = frameX(geo, c.box.x);
-            t.box.y = frameY(geo, c.box.y);
-            t.box.w = frameLen(geo, c.box.w);
-            t.box.h = frameLen(geo, c.box.h);
+            const b = _animBoxes[i]!;
+            Object.assign(t, c); // 数据腿整只搬运（VM 加字段自动跟上）
+            b.x = frameX(geo, c.box.x);
+            b.y = frameY(geo, c.box.y);
+            b.w = frameLen(geo, c.box.w);
+            b.h = frameLen(geo, c.box.h);
+            t.box = b;
             t.pressDy = frameLen(geo, c.pressDy);
         }
     }
@@ -119,12 +130,12 @@ function drawLevelsContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     // 格框与命中同源（静息 = VM 原格引用；缩放帧 = `_animCells` 换算临时格）。
     // meta-widgets 只消费 `cell.*` 与 `vm.beadStyle/beadSize` ⇒ vm 直传，⛔ 不新建对象。
     for (let i = 0; i < vm.cellCount; i += 1) {
-        const cell = (scaled ? _animCells[i]! : vm.cells[i]!) as LevelSelectCellViewModel;
+        const cell = scaled ? _animCells[i]! : vm.cells[i]!;
         drawLevelSelectCellArt(builder, cell, vm, palette);
     }
     builder.beginSegment('hud');
     for (let i = 0; i < vm.cellCount; i += 1) {
-        const cell = (scaled ? _animCells[i]! : vm.cells[i]!) as LevelSelectCellViewModel;
+        const cell = scaled ? _animCells[i]! : vm.cells[i]!;
         drawLevelSelectCell(builder, cell, palette, vm.debugGuides);
     }
     builder.endSegment();
