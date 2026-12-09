@@ -438,9 +438,9 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4643,
+      "tokens": 4644,
       "lines": 150,
-      "sha256": "7375a310c5927a3efe5ca6f6e4800479374c4d6f6fdaafe128333cfe37932fc3",
+      "sha256": "eef0d8da40c05030fc6a1a5d8ba754d8ba12d3ef6251172efadce1c6421e397a",
       "tier": "normal",
       "sections": [
         {
@@ -448,8 +448,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 151,
-          "tokens": 4630,
-          "summary": "生成：2026-12-09 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "tokens": 4631,
+          "summary": "生成：2026-12-10 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -128119,17 +128119,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "tokens": 8819,
-      "lines": 110,
-      "sha256": "86f7498e4dab9d3662530262e91f1901d157ef5aacac17f9467b354b518e3d98",
+      "tokens": 10472,
+      "lines": 113,
+      "sha256": "b980d9990601342e626a81cbff5a61cf1053a4cb8fdbf67ecbf5e915f81dcfc1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 111,
-          "tokens": 8793,
+          "endLine": 114,
+          "tokens": 10446,
           "summary": "关联 Spec：production/specs/beads-dialog-template-menu/spec.md ",
           "keywords": [
             "Tasks",
@@ -128160,8 +128160,8 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 73,
-          "tokens": 6016,
+          "endLine": 76,
+          "tokens": 7670,
           "summary": "[x] Task 1: 纯几何下沉至 config/tuning/dialog.ts + 动效与路由遮罩基建",
           "keywords": [
             "Tasks",
@@ -128174,8 +128174,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 74,
-          "endLine": 78,
+          "startLine": 77,
+          "endLine": 81,
           "tokens": 22,
           "summary": "Task 2, Task 3, Task 4 depend on Task 1",
           "keywords": [
@@ -128187,8 +128187,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 79,
-          "endLine": 111,
+          "startLine": 82,
+          "endLine": 114,
           "tokens": 2368,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
