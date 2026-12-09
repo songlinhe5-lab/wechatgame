@@ -76,7 +76,7 @@ describe('WXG-T-607 选关弹窗 View/ViewModel', () => {
     const countBlit = (cmds: readonly DrawCommand[], id: string): number =>
         cmds.filter((c) => c.kind === 'blit' && (c as { textureId?: string }).textureId === id).length;
 
-    it('`[WXG-T-610/611]` 位图腿：背板 / 编号牌背景 ×9 / 双星 / 底部关闭按钮全部就位（三态格底 + 锁图改程序化腿）', () => {
+    it('`[WXG-T-610/611]` 位图腿：背板 / 编号牌背景 ×9 / 双星就位（三态格底 + 锁图改程序化腿）', () => {
         const cmds = frame(() => true);
         // `[WXG-T-1026/1027]` 容器 = 通用对话框长背景（木牌图 `ui_dialog_bg_tall`）：
         // 键 = `dialogBg`（不在白名单，真机可见）；`plaque` 与橱窗键 `showcase` 均不在选关页发。
@@ -84,7 +84,8 @@ describe('WXG-T-607 选关弹窗 View/ViewModel', () => {
         expect(countBlit(cmds, LEVEL_DETAIL_TEXTURES.plaque), '白名单木牌键在选关页退场').toBe(0);
         expect(countBlit(cmds, LEVEL_DETAIL_TEXTURES.showcase), '橱窗面板不在选关页发').toBe(0);
         expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.tray), '九宫格背板').toBe(1);
-        expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.closeBtn), '底部关闭按钮').toBe(1);
+        // `[WXG-T-1220 §3.2-3]` 底部烘焙「关闭」钮（稿 160:48）退场 ⇒ ✕ 唯一板内出口。
+        expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.closeBtn), '底部关闭按钮已撤除').toBe(0);
         expect(countBlit(cmds, LEVEL_SELECT_TEXTURES.cell), '旧通用模板退场').toBe(0);
         // `[FIX: BlitLayerUI 压 Graphics]` 三态格底 blit 会盖住 drawBeadFace 的珠面缩略图（rect 走 Graphics
         // 低层，blit 走 BlitLayerUI 高层），统一改为程序化腿（同 Graphics，顺序正确）。

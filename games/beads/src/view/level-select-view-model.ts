@@ -8,6 +8,7 @@
  * 投影边界：本文件把 `MetaViewData`（全局只读投影）收窄成该页专属 VM；
  * 布局 / 命中同源的 `MetaButton.box` 直接引用（不复制坐标）。
  */
+import type { ModalPhase } from '@wxgame/framework';
 import type { BeadsLevelRaw } from '../config/levels-data.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
@@ -56,6 +57,13 @@ export interface LevelSelectViewModel {
     readonly beadSize: BeadSizeKind;
     /** `[WXG-T-1037]` Debug 开 ⇒ 每格画珠面**绘制区域**框（与绘制同源，非命中热区）。 */
     readonly debugGuides: boolean;
+    /**
+     * `[WXG-T-1220 §3.2-3]` 模版动效三件套（`MetaViewData` 同名只读投影，L5）：
+     * `drawDialogTemplate` 驱 `modalState`/`progress`/`reduceMotion`（§20-3 恒名）。
+     */
+    readonly modalState: ModalPhase;
+    readonly modalProgress: number;
+    readonly reduceMotion: boolean;
 }
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };
@@ -75,6 +83,7 @@ export function createLevelSelectViewModel(): Mutable<LevelSelectViewModel> {
         beadStyle: DEFAULT_BEAD_STYLE_ID,
         beadSize: BEAD_SIZE_DEFAULT,
         debugGuides: false,
+        modalState: 'open', modalProgress: 1, reduceMotion: false,
     };
 }
 
@@ -103,6 +112,10 @@ export function updateLevelSelectViewModel(
     vm.beadStyle = data.beadStyle;
     vm.beadSize = data.beadSize;
     vm.debugGuides = data.debugGuides;
+    // `[WXG-T-1220]` 动效投影：缺省字段 = 稳态（open / 1 / 不降动效）。
+    vm.modalState = data.modalState ?? 'open';
+    vm.modalProgress = data.modalProgress ?? 1;
+    vm.reduceMotion = data.reduceMotion;
 
     let i = 0;
     for (const b of buttons) {

@@ -31,7 +31,7 @@ import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { hitTestMeta, metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
+import { levelDetailBand, levelDetailPlate } from '../src/view/meta-layout.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_DETAIL_TITLE_SHADOW, MENU_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, STAMINA_START_COST, WALL_ROWS } from '../src/config/tuning.js';
 
@@ -164,21 +164,22 @@ describe('[WXG-T-601] 关卡详情弹窗 — 流程', () => {
     });
 });
 
-describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（Figma 92:36 原值）', () => {
-    it('木牌 / 开始 / 右上 ✕ 的绝对几何与稿面一致，点牌外可关、点牌内空白不关', () => {
+describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.2-2]` tall 模版内容带单源）', () => {
+    it('木牌 / 开始 / 右上 ✕ 的绝对几何 = tall 模版单源，点牌外可关、点牌内空白不关', () => {
         const plate = levelDetailPlate();
-        expect(plate, '木牌 581×1044 @ x89 / y_up 124').toEqual({ x: 89, y: 124, w: 581, h: 1044 });
+        expect(plate, '木牌 581×1044 严格居中 @ x84.5 / y_up 145').toEqual({ x: 84.5, y: 145, w: 581, h: 1044 });
 
+        const band = levelDetailBand();
         const cta = btn('level-detail', 'start-detail').box;
-        expect(cta, '开始 326×154 @ x212 / y_up 153').toEqual({ x: 212, y: 153, w: 326, h: 154 });
+        expect(cta, '开始 326×154 底缘贴内容框底 @ x212 / y_up 199').toEqual({ x: 212, y: 199, w: 326, h: 154 });
 
         const close = btn('level-detail', 'close-detail').box;
         expect(close.w, '刻槽热区 = TOUCH_MIN 88').toBe(88);
-        expect(close.x + close.w / 2, '✕ 在牌右上（中心 622）').toBe(622);
-        expect(close.y + close.h / 2, '✕ 中心 y_up = 1121').toBe(1121);
+        expect(close.x + close.w / 2, '✕ 在牌右上（模版 closeCenter 625.5）').toBe(625.5);
+        expect(close.y + close.h / 2, '✕ 中心 y_up = 1130').toBe(1130);
         expect(close.y, '✕ 不压开始钮').toBeGreaterThan(cta.y + cta.h);
 
-        // 开始钮在牌内（含底缘留白 29）；✕ 刻槽同样落在牌面右上。
+        // 开始钮在牌内（底缘 = 内容框底，距牌底 54）；✕ 刻槽同样落在牌面右上。
         expect(cta.x).toBeGreaterThanOrEqual(plate.x);
         expect(cta.x + cta.w).toBeLessThanOrEqual(plate.x + plate.w);
         expect(cta.y).toBeGreaterThanOrEqual(plate.y);
@@ -189,9 +190,9 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（Figma 92:36 原�
         expect(hitTestMeta('level-detail', 20, plate.y + plate.h / 2)?.id, '左边空白').toBe('dismiss-detail');
         expect(hitTestMeta('level-detail', 375, plate.y + plate.h - 20), '牌内空白').toBeNull();
 
-        // 内容带：道具行下缘（牌内 214）高于开始钮顶；标题中线（牌内 932）低于牌顶。
-        expect(plate.y + 214, '道具行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
-        expect(plate.y + 932, '板标题在牌内').toBeLessThan(plate.y + plate.h);
+        // 内容带（band 单源）：道具行下缘高于开始钮顶；标题中线低于牌顶。
+        expect(band.itemsTop - 84, '道具行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
+        expect(plate.y + 934, '板标题在牌内').toBeLessThan(plate.y + plate.h);
 
         // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处）。
         expect(LEVEL_DETAIL_GEO.stars.size).toBe(58);
@@ -233,20 +234,20 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
             (c) => c.kind === 'circle' && c.r === badgeR && c.y !== undefined && c.y > plate.y && c.y < plate.y + plate.h,
         );
         expect(badges.length, '三枚道具徽章（内缩到背景中央道具区）').toBe(3);
-        // 关闭件 `[WXG-T-1208 · D3]`：右上框带内嵌凹槽改 `DIALOG_CLOSE` 统一档 44² / 臂 11
-        // （槽心 cx=622 / cy=1121 不变；框 + 底 + 米白 ✕ 嵌线），不是凸起底板。
-        const inset = cmds.find((c) => c.kind === 'rect' && c.x === 600 && c.y === 1099 && c.w === 44 && c.h === 44);
+        // 关闭件 `[WXG-T-1220 §3.2-2]`：模版托管右上 ✕，`DIALOG_CLOSE` 统一档 44² / 臂 11，
+        // 槽心改 tall 预设 closeCenter（625.5 / 1130： inset x 603.5 / y 1108）。
+        const inset = cmds.find((c) => c.kind === 'rect' && c.x === 603.5 && c.y === 1108 && c.w === 44 && c.h === 44);
         expect(inset, '44² 凹槽外框（DIALOG_CLOSE 统一档）').toBeDefined();
-        const inlay = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 3 && c.x1 === 611 && c.x2 === 633);
+        const inlay = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 3 && c.x1 === 614.5 && c.x2 === 636.5);
         expect(inlay.length, '米白 ✕ 两笔').toBe(2);
-        const under = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 5 && c.x1 === 611 && c.x2 === 633);
+        const under = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 5 && c.x1 === 614.5 && c.x2 === 636.5);
         expect(under.length, '✕ 深色垫底两笔').toBe(2);
         expect(texts.includes('✕'), '✕ 走嵌线，不再是文字').toBe(false);
         expect(cmds.some((c) => c.kind === 'blit' && c.textureId === LEVEL_DETAIL_TEXTURES.plaque), '无位图 ⇒ 木牌不 blit').toBe(false);
     });
 
     it('位图腿：木牌 / 开始 / 三枚空心星全部走 blit（关闭件为程序化凹槽）', () => {
-        setMenuBitmapResolver((id) => id.startsWith('bitmap__detail_') || id === MENU_TEXTURES.btnCircle);
+        setMenuBitmapResolver((id) => id === LEVEL_DETAIL_TEXTURES.dialogBg || id.startsWith('bitmap__detail_') || id === MENU_TEXTURES.btnCircle);
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 3);
@@ -254,7 +255,7 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
 
         const cmds = frame(r.shell);
         const ids = cmds.filter((c) => c.kind === 'blit').map((c) => c.textureId);
-        expect(ids, '木牌').toContain(LEVEL_DETAIL_TEXTURES.plaque);
+        expect(ids, '木牌 = tall 预设底板 `dialogBg`（模版托管）').toContain(LEVEL_DETAIL_TEXTURES.dialogBg);
         expect(ids, '开始钮').toContain(LEVEL_DETAIL_TEXTURES.start);
         expect(
             ids.filter((id) => id === LEVEL_DETAIL_TEXTURES.starEmpty).length,
@@ -306,13 +307,13 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         const cmds = frame(r.shell);
         const caps = cmds.filter((c) => c.kind === 'text' && /^\d+ 色 · \d+ 豆$/.test(c.text ?? ''));
         expect(caps, '说明行恰一条（shell 投影 c/n 齐）').toHaveLength(1);
-        const plate = levelDetailPlate();
-        const g = LEVEL_DETAIL_GEO;
-        expect(caps[0]!.x, '中心 = 橱窗轴').toBe(plate.x + (g.showcase.x + g.showcase.w / 2 - g.plate.x));
-        expect(caps[0]!.y, '中线 = caption.yDown 换算（同双标签口径）').toBe(plate.y + (g.plate.yDown + g.plate.h - g.caption.yDown));
-        // 几何净空（22px 字面半高 11）：距珠面底缘 805、星行顶 858 各 ≥15。
-        expect(g.caption.yDown - 11 - (g.thumb.yDown + g.thumb.h), '距图案底缘净空').toBeGreaterThanOrEqual(15);
-        expect(g.stars.yDown - (g.caption.yDown + 11), '距星行顶净空').toBeGreaterThanOrEqual(15);
+        const band = levelDetailBand();
+        expect(caps[0]!.x, '中心 = 橱窗轴（= 内容轴 band.cx）').toBe(band.cx);
+        expect(caps[0]!.y, '中线 = band.captionCy（橱窗顶 + captionRise）').toBe(band.captionCy);
+        // 几何净空（22px 字面半高 11）：说明行坐在橱窗面板下段（旧稿面同层位）——
+        // 距**面板底缘**、星行底缘（band 口径星行在其下方）各 ≥15。
+        expect(band.captionCy - 11 - band.showcaseY, '距橱窗面板底缘净空').toBeGreaterThanOrEqual(15);
+        expect(band.captionCy + 11 - (band.starsTop - LEVEL_DETAIL_GEO.stars.h), '距星行底缘净空').toBeGreaterThanOrEqual(15);
     });
 
     it('[WXG-T-1049] 道具件内缩到背景框米底区内 ⇒ 木框露出（⛔ 与背景件同尺寸被实底完全盖住）', () => {

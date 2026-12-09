@@ -75,6 +75,27 @@ export const LEVEL_DETAIL_GEO = {
 export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 9, dyDown: 7, blur: 3, alpha: 0.8 } as const;
 
 /**
+ * `[WXG-T-1220 §3.2-2]` 详情内容带常数（锚定 tall 模版 `content` 509×794，spec 拍板值；
+ * 运行时消费 = `meta-layout.ts::levelDetailBand()` 按当前 `content` 派生绝对坐标）：
+ * - 副标题中心 = content 顶缘 − `subtitleTop`；橱窗顶缘 = 副标题带下缘 − `showcaseGapTop`；
+ * - 橱窗 `469×580`（稿 638 收窄入框，宽度沿用 {@link LEVEL_DETAIL_GEO}.showcase.w）；
+ * - 珠面 / 说明 / 星行 / 双标签 / 道具行按**橱窗下缘上抬量**排布（= 稿面各带相对原橱窗底缘
+ *   y_up 偏移逐字保留 ⇒ 托盘接触关系不随收窄漂移）；「开始」底缘贴 `content.y`。
+ * ⚠ 拍板值下大钮侧净距实取 7px（副标侧取足 12，⛔ 压字优先规避），登记见 tasks 批注。
+ */
+export const LEVEL_DETAIL_CONTENT_BAND = Object.freeze({
+    subtitleTop: 24,       // 副标题中心距 content 顶缘（spec 拍板）
+    subtitleHalf: 17,      // 34px 行半高（橱窗顶缘推导用）
+    showcaseGapTop: 12,    // 橱窗顶缘与副标题带下缘净距（spec ≥12）
+    showcaseH: 580,        // 稿 638 → 收窄入 content 框（spec 拍板）
+    thumbRise: 209,        // 珠面底缘（托盘接触线）= 橱窗底缘 + 209（稿 805↔1014）
+    captionRise: 183,      // 橱窗说明行中线 = 橱窗底缘 + 183（稿 831）
+    starsRise: 156,        // 星行顶缘 = 橱窗底缘 + 156（稿 858）
+    infoRise: 125,         // 难度/时长双标签中线 = 橱窗底缘 + 125（稿 889）
+    itemsRise: 102,        // 道具行顶缘 = 橱窗底缘 + 102（稿 912）
+} as const);
+
+/**
  * 关卡详情位图 `textureId`（宿主注册表键；正本 = `design/art/final/assets/detail/`，均 @2x）。
  * 与 `MENU_TEXTURES` 同口径：本表只存 id，⛔ 不存资产路径（bundle/path 属宿主）。
  * 任一枚未注册 ⇒ 该元素走**同几何**的程序化回退（木牌 → 纸面板、开始 → 通用钮、星 → 文字档）。

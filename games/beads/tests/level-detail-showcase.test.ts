@@ -9,7 +9,7 @@ import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonComm
 import { BEAD_GAP, DESIGN_H, DESIGN_W, HANDDRAWN_STYLE_ID, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../src/config/tuning.js';
 import { LEVELS } from '../src/config/levels.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
+import { levelDetailBand } from '../src/view/meta-layout.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { drawBeadFace } from '../src/view/menu-signage.js';
 import { drawLevelDetailPage } from '../src/view/meta-level-detail-page.js';
@@ -47,16 +47,15 @@ describe('[WXG-T-1179] 橱窗说明行缺省', () => {
 });
 
 describe('WXG-T-609 关卡详情橱窗面板', () => {
-    it('位图就绪：恰一条 blit，几何 = Figma 192:42（469×638，帧内 @143,376）', () => {
+    it('位图就绪：恰一条 blit，几何 = 内容带单源（469×580，橱窗轴 = band.cx）', () => {
         const blits = panels(frame((id) => id === LEVEL_DETAIL_TEXTURES.showcase || id === LEVEL_DETAIL_TEXTURES.plaque));
         expect(blits).toHaveLength(1);
-        const s = LEVEL_DETAIL_GEO.showcase;
-        const plate = levelDetailPlate();
-        const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-        expect(blits[0]!.x).toBe(plate.x + (s.x - LEVEL_DETAIL_GEO.plate.x));
-        expect(blits[0]!.y).toBe(plate.y + (DESIGN_H - s.yDown - s.h - plateY));
-        expect(blits[0]!.w).toBe(s.w);
-        expect(blits[0]!.h).toBe(s.h);
+        // `[WXG-T-1220 §3.2-2]` 橱窗落位改 `levelDetailBand()`（tall 内容框单源）。
+        const band = levelDetailBand();
+        expect(blits[0]!.x).toBe(band.showcaseX);
+        expect(blits[0]!.y).toBe(band.showcaseY);
+        expect(blits[0]!.w).toBe(band.showcaseW);
+        expect(blits[0]!.h).toBe(band.showcaseH);
     });
 
     it('缺图 ⇒ 不叠面板（纯木纹牌仍可读），零 showcase blit', () => {
@@ -65,15 +64,12 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
 
     it('`[WXG-T-619/T-620]` 橱窗珠面 = 共享 `drawBeadFace` 同腿（与选关格同一珠体通道）', () => {
         const cmds = frame(() => false);
-        const thumb = LEVEL_DETAIL_GEO.thumb;
+        // `[WXG-T-1220]` 槽几何 = band 单源：中心轴 = band.cx，底缘 = band.trayY（台面）。
+        const band = levelDetailBand();
         const fit = LEVEL_DETAIL_GEO.thumbFit;
-        const plate = levelDetailPlate();
-        const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-        // `[WXG-T-918]` 槽几何新口径：中心 = 橱窗面板轴、下缘 = 内容框底（托盘面）；
-        // `[WXG-T-924]` 展示框改取 `thumbFit`（底锚仍由 `thumb` 框下缘推出）。
         const slot = {
-            x: plate.x + (LEVEL_DETAIL_GEO.showcase.x + LEVEL_DETAIL_GEO.showcase.w / 2 - fit.w / 2 - LEVEL_DETAIL_GEO.plate.x),
-            y: plate.y + (DESIGN_H - thumb.yDown - thumb.h - plateY),
+            x: band.cx - fit.w / 2,
+            y: band.trayY,
             w: fit.w,
             h: fit.h,
         };
@@ -100,12 +96,11 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const idx = 6;
         const lv = LEVELS[idx]!;
         const cmds = frame(() => false, idx);
-        const plate = levelDetailPlate();
-        const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-        const thumb = LEVEL_DETAIL_GEO.thumb;
+        // `[WXG-T-1220]` 台面 / 橱窗轴 = band 单源。
+        const band = levelDetailBand();
         const fit = LEVEL_DETAIL_GEO.thumbFit;
-        const trayY = plate.y + (DESIGN_H - thumb.yDown - thumb.h - plateY);
-        const slotX = plate.x + (LEVEL_DETAIL_GEO.showcase.x + LEVEL_DETAIL_GEO.showcase.w / 2 - fit.w / 2 - LEVEL_DETAIL_GEO.plate.x);
+        const trayY = band.trayY;
+        const slotX = band.cx - fit.w / 2;
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
         drawBeadFace(ref, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);
@@ -114,10 +109,10 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const at = cmds.map(sig).indexOf(sig(refCmds[0]!));
         expect(at, '页面帧必须含「底对齐」珠流（旧居中腿对宽盘会整体上浮）').toBeGreaterThanOrEqual(0);
         expect(cmds.map(sig).slice(at, at + refCmds.length)).toEqual(refCmds.map(sig));
-        // 水平：珠面栅格中心 = 橱窗轴（377.5）；旧稿面内容框中心 392.5 偏轴 15。
+        // 水平：珠面栅格中心 = 橱窗轴（= band.cx，`[WXG-T-1220]` 橱窗随内容轴居中）。
         const pitch = Math.min(fit.w / lv.cols, fit.h / lv.rows);
         const gridCx = slotX + (fit.w - lv.cols * pitch) / 2 + (lv.cols * pitch) / 2;
-        const showcaseCx = plate.x + (LEVEL_DETAIL_GEO.showcase.x + LEVEL_DETAIL_GEO.showcase.w / 2 - LEVEL_DETAIL_GEO.plate.x);
+        const showcaseCx = band.cx;
         expect(gridCx).toBeCloseTo(showcaseCx, 6);
     });
 
@@ -125,12 +120,11 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
     // 轮廓外缘恰压台面接触线（不越线，也不留可见空隙）。
     it('`[WXG-T-1038/1040]` 详情留缝珠：轮廓外缘恰压台面接触线、珠面不越线', () => {
         const lv = LEVELS[0]!;
-        const plate = levelDetailPlate();
-        const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-        const thumb = LEVEL_DETAIL_GEO.thumb;
+        // `[WXG-T-1220]` 台面 / 槽轴 = band 单源。
+        const band = levelDetailBand();
         const fit = LEVEL_DETAIL_GEO.thumbFit;
-        const trayY = plate.y + (DESIGN_H - thumb.yDown - thumb.h - plateY);
-        const slotX = plate.x + (LEVEL_DETAIL_GEO.showcase.x + LEVEL_DETAIL_GEO.showcase.w / 2 - fit.w / 2 - LEVEL_DETAIL_GEO.plate.x);
+        const trayY = band.trayY;
+        const slotX = band.cx - fit.w / 2;
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
         drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);
@@ -153,12 +147,11 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         // ⇒ 底空 1 行 × pitch 11.3 = 悬空 11.3px，且 pitch 被 30 摊薄使图案只有 317²（框 340²）。
         // 判据 = ①轮廓外沿仍压台面（不悬空）；②垂直跨度 ≈ 展示框高（contain-fit 填满）。
         const lv = LEVELS[8]!;
-        const plate = levelDetailPlate();
-        const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-        const thumb = LEVEL_DETAIL_GEO.thumb;
+        // `[WXG-T-1220]` 台面 / 槽轴 = band 单源。
+        const band = levelDetailBand();
         const fit = LEVEL_DETAIL_GEO.thumbFit;
-        const trayY = plate.y + (DESIGN_H - thumb.yDown - thumb.h - plateY);
-        const slotX = plate.x + (LEVEL_DETAIL_GEO.showcase.x + LEVEL_DETAIL_GEO.showcase.w / 2 - fit.w / 2 - LEVEL_DETAIL_GEO.plate.x);
+        const trayY = band.trayY;
+        const slotX = band.cx - fit.w / 2;
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
         drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);

@@ -6,7 +6,7 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
@@ -50,6 +50,8 @@ function syncDesignHeightCache(): void {
     _overlayPlate = null;
     _signinPlate = null;
     _settingsViewportBox = null;
+    _detailBand = null;
+    _levelsBand = null;
     _settingsScrollLimit = -1;
     _settingsScrollLimitNoDebug = -1;
     _layoutsByAnchors = new WeakMap<MenuAnchors, Map<MetaOverlay, MetaLayout>>();
@@ -105,6 +107,83 @@ export function levelDetailPlate(): Box {
     return computeDialogLayout('tall', 0, true).plate;
 }
 
+/**
+ * `[WXG-T-1220 §3.2-2]` 关卡详情内容带（绘制 / 命中 / 测试同引用的缓存单源，锚定 tall 模版
+ * `content`）：数值推导全部在 `LEVEL_DETAIL_CONTENT_BAND`（tuning）；逐机 `dialogShiftY`
+ * 随 `content` 自带 ⇒ 消费侧不再叠 shift。
+ */
+export interface DetailBand {
+    readonly cx: number; readonly top: number; readonly bottom: number;
+    readonly subtitleCy: number;
+    readonly showcaseX: number; readonly showcaseY: number; readonly showcaseW: number; readonly showcaseH: number;
+    readonly trayY: number; readonly captionCy: number; readonly starsTop: number;
+    readonly infoCy: number; readonly itemsTop: number;
+    readonly startX: number; readonly startY: number;
+}
+let _detailBand: DetailBand | null = null;
+export function levelDetailBand(): DetailBand {
+    syncDesignHeightCache();
+    if (_detailBand === null) {
+        const c = computeDialogLayout('tall', 0, true).content;
+        const b = LEVEL_DETAIL_CONTENT_BAND;
+        const cx = c.x + c.w / 2;
+        const top = c.y + c.h;
+        const subtitleCy = top - b.subtitleTop;
+        const showcaseY = subtitleCy - b.subtitleHalf - b.showcaseGapTop - b.showcaseH;
+        _detailBand = Object.freeze({
+            cx, top, bottom: c.y,
+            subtitleCy,
+            showcaseX: cx - LEVEL_DETAIL_GEO.showcase.w / 2,
+            showcaseY,
+            showcaseW: LEVEL_DETAIL_GEO.showcase.w,
+            showcaseH: b.showcaseH,
+            trayY: showcaseY + b.thumbRise,
+            captionCy: showcaseY + b.captionRise,
+            starsTop: showcaseY + b.starsRise,
+            infoCy: showcaseY + b.infoRise,
+            itemsTop: showcaseY + b.itemsRise,
+            startX: cx - LEVEL_DETAIL_GEO.start.w / 2,
+            startY: c.y,
+        });
+    }
+    return _detailBand;
+}
+
+/**
+ * `[WXG-T-1220 §3.2-3]` 选关内容带（同引用单源）：头部行（大关名/星进度）置 content 顶
+ * （中心 = 顶缘 − 32，带占 64）；九宫格背板 `506×597` 居中于下方余域
+ * （`597 + 64 = 661 ≤ 794`），格墙沿用稿面相对背板内缩（顶 13 / 左右各 16）。
+ */
+export interface LevelsBand {
+    readonly cx: number; readonly headerCy: number; readonly progressX: number;
+    readonly trayX: number; readonly trayY: number; readonly trayW: number; readonly trayH: number;
+    readonly gridLeft: number; readonly gridTopUp: number;
+}
+let _levelsBand: LevelsBand | null = null;
+export function levelsBand(): LevelsBand {
+    syncDesignHeightCache();
+    if (_levelsBand === null) {
+        const c = computeDialogLayout('tall', 0, true).content;
+        const tr = LEVEL_SELECT_GEO.tray;
+        const g = LEVEL_SELECT_GEO.grid;
+        const cx = c.x + c.w / 2;
+        const bandTop = c.y + c.h - 64; // 头部带高 64（spec §3.2-3：597 + 64 ≤ 794）
+        const trayY = c.y + (bandTop - c.y - tr.h) / 2;
+        _levelsBand = Object.freeze({
+            cx,
+            headerCy: c.y + c.h - 32,
+            progressX: c.x + c.w - 40,
+            trayX: cx - tr.w / 2,
+            trayY,
+            trayW: tr.w,
+            trayH: tr.h,
+            gridLeft: cx - (WALL_COLS * g.pitchX) / 2,
+            gridTopUp: trayY + tr.h - 13,
+        });
+    }
+    return _levelsBand;
+}
+
 /** `[WXG-T-935]` 设置可视窗（缓存）—— 绘制 / 命中 / 拖拽同读一个 Box 身份，热路径零分配。 */
 let _settingsViewportBox: Box | null = null;
 export function settingsViewport(): Box {
@@ -132,15 +211,16 @@ export function settingsScrollLimit(includeDebug = true): number {
 
 /**
  * `[WXG-T-605]` 选关弹窗：**沿用关卡详情木牌**（581×1044、标题槽、右上 38² 凹槽 ✕），
- * 只把中间橱窗换成 3×3 格墙。几何单源 = `config/tuning/level-select.ts`；
- * 关闭 = 右上 ✕ / 点木牌外空白（四条贴边带），**不再有底部返回钮**。
+ * 只把中间橱窗换成 3×3 格墙。`[WXG-T-1220 §3.2-3]` 起格墙 / 头部行锚定 tall 模版
+ * `content`（`levelsBand()` 单源）；关闭 = 模版 `closeHit` ✕ / 点木牌外四带，
+ * **撤除**稿面底部 301×105 烘焙「关闭」钮及其热区。
  */
 function levelsLayout(rows: number): MetaLayout {
     const g = LEVEL_SELECT_GEO.grid;
-    const cb = LEVEL_SELECT_GEO.closeBtn;
-    const plate = levelDetailPlate();
+    const band = levelsBand();
+    const dlg = computeDialogLayout('tall', 0, true);
+    const plate = dlg.plate;
     const capacity = WALL_COLS * Math.min(rows, 3);
-    const gridShift = dialogShiftY();
     const buttons: MetaButton[] = [];
     for (let slot = 0; slot < capacity; slot++) {
         const row = (slot / WALL_COLS) | 0;
@@ -148,36 +228,18 @@ function levelsLayout(rows: number): MetaLayout {
         buttons.push({
             id: 'pick-level',
             slot,
-            // `[WXG-T-607]` 稿面 158×181 / 列 pitch 158 / 行 pitch 194（非正方形格）。
+            // `[WXG-T-607]` 格 158×181 / 列 pitch 158 / 行 pitch 194；锚 = 背板内缩（band）。
             box: box(
-                g.left + col * g.pitchX,
-                g.topUp - g.cellH - row * g.pitchY + gridShift,
+                band.gridLeft + col * g.pitchX,
+                band.gridTopUp - g.cellH - row * g.pitchY,
                 g.cellW,
                 g.cellH,
             ),
         });
     }
-    // `[WXG-T-610]` 关闭 = 稿面底部木质按钮（301×105 @225,1028），与 `drawLevelsView` 的 blit 同源。
-    const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-    buttons.push({
-        id: 'close-levels',
-        box: box(
-            plate.x + (cb.x - LEVEL_DETAIL_GEO.plate.x),
-            plate.y + (DESIGN_H - cb.yDown - cb.h - plateY),
-            cb.w,
-            cb.h,
-        ),
-    });
-    // `[WXG-T-612]` 右上 ✕ 恢复（用户令「叉按钮需要加上」）：与详情页同槽同热区口径
-    // （`LEVEL_DETAIL_GEO.close` + `dialogShiftY`，88² 最小触控档，同 `levelDetailLayout` 的
-    // `close-detail`）；底部木质钮保留 ⇒ 同 id 两处出口。格墙右缘 612 < ✕ 左缘 578+34 但
-    // 行带 y 920..953 不相交（✕ 中心 y_up 1121±44）⇒ 零热区重叠。
-    const cl = LEVEL_DETAIL_GEO.close;
-    const xHit = TOUCH_MIN;
-    buttons.push({
-        id: 'close-levels',
-        box: box(cl.cx - xHit / 2, DESIGN_H - cl.cyDown + gridShift - xHit / 2, xHit, xHit),
-    });
+    // 右上 ✕：与模版 `closeHit` 同引用（88²，绘制与命中同源 §20-4）；底部烘焙关闭钮已撤
+    // ⇒ `close-levels` 唯一出口。
+    buttons.push({ id: 'close-levels', box: dlg.closeHit as Box });
     // 点木牌外空白 = 关闭：四条贴边带（⛔ 全屏钮会吞掉牌内空白点击）。
     buttons.push(
         { id: 'dismiss-levels', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
@@ -328,23 +390,20 @@ function staminaEmptyLayout(): MetaLayout {
  * 内容带几何单源 = `config/tuning/level-detail.ts`，⛔ 本文件不另写数字。
  */
 function levelDetailLayout(): MetaLayout {
+    // `[WXG-T-1220 §3.2-2]` 开始大钮 / ✕ 锚定 tall 模版内容带单源（`levelDetailBand()`）；
+    // ✕ 热区 = `closeHit`（88²）与模版绘制同引用（§20-4）。
     const start = LEVEL_DETAIL_GEO.start;
-    const close = LEVEL_DETAIL_GEO.close;
-    const plate = levelDetailPlate();
-    const startY = DESIGN_H - start.yDown - start.h + dialogShiftY();
-    const closeCy = DESIGN_H - close.cyDown + dialogShiftY();
+    const band = levelDetailBand();
+    const dlg = computeDialogLayout('tall', 0, true);
+    const plate = dlg.plate;
     const startHitH = Math.max(start.h, TOUCH_MIN);
-    const closeHit = TOUCH_MIN; // 刻槽无底板 ⇒ 热区恒取最小触控档
     return {
         buttons: [
             {
                 id: 'start-detail',
-                box: box(start.x, startY - (startHitH - start.h) / 2, start.w, startHitH),
+                box: box(band.startX, band.startY - (startHitH - start.h) / 2, start.w, startHitH),
             },
-            {
-                id: 'close-detail',
-                box: box(close.cx - closeHit / 2, closeCy - closeHit / 2, closeHit, closeHit),
-            },
+            { id: 'close-detail', box: dlg.closeHit as Box }, // 刻槽恒取 88 同心包裹
             // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
             { id: 'dismiss-detail', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
             { id: 'dismiss-detail', box: box(0, 0, DESIGN_W, plate.y) },

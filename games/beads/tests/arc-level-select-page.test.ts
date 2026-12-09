@@ -11,7 +11,7 @@
 import { describe, it, expect } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import { buildMetaModal, buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
-import { levelDetailPlate } from '../src/view/meta-layout.js';
+import { levelDetailPlate, levelsBand } from '../src/view/meta-layout.js';
 import { drawBeadFace } from '../src/view/menu-signage.js';
 import { DEBUG_OUTLINE_TILE_HEX, DEFAULT_PALETTE } from '../src/view/palette.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
@@ -69,10 +69,10 @@ const pageFrame = (data: MetaViewData): readonly DrawCommand[] => {
 
 const cells = () => metaLayout('levels', WALL_ROWS).buttons.filter((b) => b.id === 'pick-level');
 
-describe('WXG-T-605 · 木牌版面单源（`LEVEL_SELECT_GEO`）', () => {
-    it('木牌沿用详情 581×1044 @(89,124)；格 158×181 / 列 158 / 行 194；无返回钮、关闭热区 88 落在 (622,1121)', () => {
+describe('WXG-T-605 · 木牌版面单源（`[WXG-T-1220 §3.2-3]` tall 模版 + `levelsBand`）', () => {
+    it('木牌沿用详情 581×1044 严格居中 @(84.5,145)；格 158×181 / 列 158 / 行 194；无返回钮、✕ 唯一出口 88²', () => {
         const plate = levelDetailPlate();
-        expect(plate).toEqual({ x: 89, y: 124, w: 581, h: 1044 });
+        expect(plate, 'tall 模版牌严格居中').toEqual({ x: 84.5, y: 145, w: 581, h: 1044 });
         expect(LEVEL_DETAIL_GEO.plate).toEqual({ x: 89, yDown: 166, w: 581, h: 1044 });
         // `[WXG-T-607]` 旧 128 / 16 方形格随 Figma `159:3` 稿退场（K-053 划线留档）。
         expect(LEVEL_SELECT_GEO.grid.cellW).toBe(158);
@@ -82,39 +82,35 @@ describe('WXG-T-605 · 木牌版面单源（`LEVEL_SELECT_GEO`）', () => {
 
         const btns = metaLayout('levels', WALL_ROWS).buttons;
         expect(btns.some((b) => b.id === 'back'), '底部返回钮退场').toBe(false);
-        const close = btns.find((b) => b.id === 'close-levels')!;
-        // `[WXG-T-610]` 右上 38² 凹槽 ✕ / 88² 热区随稿退场（K-053 旧值留档），
-        // 改稿面底部木质「关闭」按钮（301×105 @225,1028），绘制与命中共源。
-        const cb = LEVEL_SELECT_GEO.closeBtn;
-        const plateY = DESIGN_H - LEVEL_DETAIL_GEO.plate.yDown - LEVEL_DETAIL_GEO.plate.h;
-        expect(close.box).toEqual({
-            x: plate.x + (cb.x - LEVEL_DETAIL_GEO.plate.x),
-            y: plate.y + (DESIGN_H - cb.yDown - cb.h - plateY),
-            w: cb.w,
-            h: cb.h,
+        // `[WXG-T-1220 §3.2-3]` 底部烘焙「关闭」钮（301×105）撤除 ⇒ `close-levels` 唯一出口
+        // = 模版 `closeHit`（88²，与绘制同引用 §20-4）。
+        const exits = btns.filter((b) => b.id === 'close-levels');
+        expect(exits, '✕ 唯一板内出口').toHaveLength(1);
+        const band = levelsBand();
+        const plateBox = levelDetailPlate();
+        expect(exits[0]!.box).toEqual({
+            x: 581.5,
+            y: plateBox.y + plateBox.h - 59 - 44,
+            w: 88,
+            h: 88,
         });
+        expect(band.headerCy).toBe(plateBox.y + plateBox.h - 196 - 32); // contentTopInset + 头部行下移
     });
 
-    it('热区：九格列左缘 138/296/454、行下缘 739/545/351；✕ 可命中；牌外 = 关闭带', () => {
+    it('热区：九格列左缘 138/296/454、行下缘 668.5/474.5/280.5；✕ 可命中；牌外 = 关闭带', () => {
         const cs = cells();
         expect(cs).toHaveLength(WALL_CAPACITY);
-        const L = LEVEL_SELECT_GEO.grid.left;
-        const pitch = LEVEL_SELECT_GEO.grid.pitchX;
+        const band = levelsBand();
         const g = LEVEL_SELECT_GEO.grid;
-        expect(cs[0]!.box).toEqual({ x: L, y: g.topUp - g.cellH, w: g.cellW, h: g.cellH });
-        expect(cs.map((c) => c.box.x)).toEqual([L, L + pitch, L + 2 * pitch, L, L + pitch, L + 2 * pitch, L, L + pitch, L + 2 * pitch]);
-        expect([cs[0]!.box.y, cs[3]!.box.y, cs[6]!.box.y]).toEqual([739, 545, 351]);
-        // `[WXG-T-610]` 命中点改到稿面底部关闭钮中心（旧右上 ✕ (622,1121) 留档）。
-        expect(hitTestMeta('levels', 375, 253)?.id, '关闭钮可命中').toBe('close-levels');
-        expect(hitTestMeta('levels', 10, 10)?.id, '牌外 = 关闭带').toBe('dismiss-levels');
-        // 旧空白点 (375,401) 已落进第 9 格；(375,200) 又贴关闭钮下沿 ⇒ 取 (375,170)。
-        expect(hitTestMeta('levels', 375, 170), '牌内空白 = 零命中').toBeNull();
-        // `[WXG-T-612]` 右上 ✕ 恢复（用户令）：与详情页同槽（`LEVEL_DETAIL_GEO.close`，
-        // 中心 y_up 1121）⇒ 旧命中点回归；`close-levels` = 底部木质钮 + 右上 ✕ 两处出口。
+        expect(cs[0]!.box).toEqual({ x: band.gridLeft, y: band.gridTopUp - g.cellH, w: g.cellW, h: g.cellH });
+        expect(cs.map((c) => c.box.x)).toEqual([138, 296, 454, 138, 296, 454, 138, 296, 454]);
+        expect([cs[0]!.box.y, cs[3]!.box.y, cs[6]!.box.y]).toEqual([668.5, 474.5, 280.5]);
+        // `[WXG-T-610]` 底部钮时代命中点 (375,253) 已退场（在牌外 = dismiss 带）；✕ 中 622/1121
+        // 旧点仍落 closeHit（625.5/1130，88²）。
         expect(hitTestMeta('levels', 622, 1121)?.id, '右上 ✕ 可命中').toBe('close-levels');
+        expect(hitTestMeta('levels', 10, 10)?.id, '牌外 = 关闭带').toBe('dismiss-levels');
+        expect(hitTestMeta('levels', 375, 170), '牌内空白 = 零命中').toBeNull();
         expect(cells().filter((b) => b.id === 'pick-level').length, '九格热区不受影响').toBe(WALL_CAPACITY);
-        const closeExits = metaLayout('levels', WALL_ROWS).buttons.filter((b) => b.id === 'close-levels');
-        expect(closeExits, '底部木质钮 + 右上 ✕ 两处出口').toHaveLength(2);
     });
 
     it('缩略 84 不随格放大（与作品墙同一套）', () => {
@@ -137,13 +133,14 @@ describe('WXG-T-605 · 弹窗性质（遮罩 + 木牌 + 同款标题）', () => 
         expect(page.some((c) => c.kind === 'rect' && c.w === 581 && c.h === 1044), '底页不画木牌').toBe(false);
     });
 
-    it('标题 = 文案表「选关」，与详情同槽（380,1056）且带投影', () => {
+    it('标题 = 文案表「选关」，与详情同槽（模版 titleCenter：375 / 牌顶下 110）且带投影', () => {
         const title = modalFrame(dataFor()).find(
             (c) => c.kind === 'text' && (c as { text?: string }).text === COPY_TOKENS.btn_levels_label,
         ) as { x: number; y: number; font?: string; shadow?: unknown } | undefined;
         expect(title).toBeDefined();
-        expect(title!.x).toBe(380);
-        expect(title!.y).toBe(DESIGN_H - 278);
+        const plate = levelDetailPlate();
+        expect(title!.x).toBe(375);
+        expect(title!.y).toBe(plate.y + plate.h - 110);
         expect(title!.font).toBe(UI_FONT.detailTitle);
         expect(title!.shadow, '标题投影').toBeDefined();
     });
@@ -154,20 +151,20 @@ describe('WXG-T-605 · 信息两行（章名+星进度同行 / 判星对照行�
         modalFrame(dataFor(extra)).filter((c) => c.kind === 'text') as unknown as
         { text: string; x: number; y: number; font?: string; fill?: string; align?: string }[];
 
-    it('关卡名字控件：木牌中轴居中 / 深蓝（`T-611` 用户令）；星进度 967（右对齐 x=630）', () => {
+    it('关卡名字控件：内容轴居中 / 深蓝（`T-611` 用户令）；星进度同行右锚 band.progressX', () => {
         const ts = textsOf({ chapterTitle: '曼陀罗', arcStarGot: 18, arcStarNeed: 21 });
         const chapter = ts.find((c) => c.text === '曼陀罗')!;
         const bar = ts.find((c) => c.text === '★ 18/21 差3')!;
-        // `[WXG-T-611]` 用户令「居中显示」⇒ 木牌中轴（title.cx=380，同标题）；
-        // 稿 `159:10` 84 宽槽 @278 左锚退场（K-053）；y/h/ink 仍按稿。
-        const n = LEVEL_SELECT_GEO.name;
-        expect(chapter.x).toBe(levelDetailPlate().x + (LEVEL_SELECT_GEO.title.cx - LEVEL_DETAIL_GEO.plate.x));
-        expect(chapter.y).toBe(DESIGN_H - (n.yDown + n.h / 2));
-        expect(chapter.fill).toBe(n.ink);
+        // `[WXG-T-1220 §3.2-3]` 头部行同一基线 = band.headerCy（内容顶 − 32）；
+        // 名居中于 band.cx，进度右锚 band.progressX（旧稿面 630/967 绝对槽退场）。
+        const band = levelsBand();
+        expect(chapter.x).toBe(band.cx);
+        expect(chapter.y).toBe(band.headerCy);
+        expect(chapter.fill).toBe(LEVEL_SELECT_GEO.name.ink);
         expect(chapter.align).toBe('center');
         expect(chapter.font).toBe(UI_FONT.sub);
-        expect(bar.y).toBe(DESIGN_H - 367);
-        expect(bar.x).toBe(630);
+        expect(bar.y).toBe(band.headerCy);
+        expect(bar.x).toBe(band.progressX);
         expect(bar.align).toBe('right');
         expect(bar.font).toBe(UI_FONT.sub);
     });
@@ -245,8 +242,10 @@ describe('WXG-T-605 · 格内与转场', () => {
         expect(frameSigs.slice(at, at + refSigs.length)).toEqual(refSigs);
     });
 
-    it('pageFade 转场：木牌命令乘 0.75；静息帧无 alpha 字段', () => {
-        const faded = modalFrame(dataFor({ pageFade: 0.75 }));
+    it('pageFade 转场：动效帧命令乘 0.75；静息帧无 alpha 字段', () => {
+        // `[WXG-T-1220 §3.2-3]` 淡变改由模版动效驱动：`reduceMotion` 纯淡入（alpha=t）零缩放
+        // ⇒ 静止几何 581×1044 可寻；旧 `pageFade` 页内 alpha 腿退场。
+        const faded = modalFrame(dataFor({ reduceMotion: true, modalState: 'opening', modalProgress: 0.75 }));
         const plate = faded.find((c) => c.kind === 'rect' && c.w === 581 && c.h === 1044) as { alpha?: number };
         expect(plate.alpha).toBeCloseTo(0.75, 5);
         const rest = modalFrame(dataFor());

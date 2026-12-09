@@ -1,80 +1,114 @@
 /**
  * `[WXG-T-607]` 选关弹窗 **View**（`ui-architecture-beads §5`）；`[WXG-T-610]` 按 Figma `159:3`
- * 补齐九宫格背板 / 底部关闭按钮 / 关卡名字控件。
+ * 补齐九宫格背板。
+ *
+ * `[WXG-T-1220 §3.1-2 / §3.2-3]` 包 2：外壳切 `drawDialogTemplate('tall', 0 钮, clipContent:false)`
+ * —— 底板 / 标题 / 右上 ✕ / 动效全由模版托管；底部烘焙「关闭」钮（稿 `160:48`）与对应热区
+ * **撤除**，右上 ✕ 成唯一板内出口。内容带落位改读 `levelsBand()`（头部行 + 背板居中），
+ * 子件经 `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。`clipContent:false` 的原因：
+ * 九格饰层走 `beginSegment('hud')`（容器通道序契约 `[WXG-T-1030]`），⛔ 不能被内容裁切挡段。
  *
  * 纯函数 `(builder, viewModel, palette)`：⛔ 不 import `MetaViewData` / shell / 游戏对象，
  * ⛔ 不出现 `overlay ===` / `phase ===` 导航判断，⛔ 不持有状态。所有展示数据来自
  * {@link LevelSelectViewModel}（只读）；布局 / 命中同源的格框由 VM 透传 `levelsLayout`。
  *
- * 稿层序（`159:5 抠图层`）：对话框背景 → 九宫格背板 → 九格 → 关闭按钮 → 文字。
  * 位图未注册 ⇒ 逐元素同几何程序化回退（⛔ 不做第二套版式）。
  */
-import { DESIGN_H, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning';
+import { LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES } from '../config/tuning';
 import { type RenderModelBuilder } from '../../framework/index';
 import { type BeadsPalette } from './palette';
-import { UI_FONT, bodyFont } from './ui-theme';
+import { bodyFont } from './ui-theme';
 import { drawLevelSelectCell, drawLevelSelectCellArt, menuBitmapReady } from './meta-widgets';
-// `[WXG-T-1208]` 包 B：底板 / 标题 / 叉切 `DialogShell` 唯一入口（几何仍由 `GEO` 单源，⛔ 不改热区）。
-import { drawDialogClose, drawDialogPlate, drawDialogTitle } from './dialog-shell';
-import type { LevelSelectViewModel } from './level-select-view-model';
+// `[WXG-T-1220]` 包 2：外壳三件直调退场，整版走 `drawDialogTemplate` 唯一入口。
+import { computeDialogLayout, drawDialogTemplate, type DialogBox } from './dialog-template';
+import { levelsBand } from './meta-layout';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
+import type { LevelSelectCellViewModel, LevelSelectViewModel } from './level-select-view-model';
 
-const GEO = LEVEL_DETAIL_GEO;
-/** 木牌未位移时的下缘（设计空间 y_up）⇒ 页内锚一律按「相对木牌下缘」换算。 */
-const BASE_PLATE_Y = DESIGN_H - GEO.plate.yDown - GEO.plate.h;
-/** 稿面 `cyDown`（中线）→ 相对木牌下缘的偏移（逐机位移不撕裂内容带）。 */
-const dyCenter = (cyDown: number): number => DESIGN_H - cyDown - BASE_PLATE_Y;
-/** 稿面「下缘」→ 相对木牌下缘的偏移（`box.y` 口径）。 */
-const dyBottom = (yDown: number, h: number): number => DESIGN_H - yDown - h - BASE_PLATE_Y;
+/** `drawLevelSelectCell(Art)` 消费的只读子集（正本 = `LevelSelectCellViewModel`）。 */
+interface CellLike {
+    readonly box: { x: number; y: number; w: number; h: number };
+    readonly pressDy: number;
+}
+type MutableCellLike = { -readonly [K in keyof CellLike]: CellLike[K] };
 
-export function drawLevelsView(
-    builder: RenderModelBuilder,
-    vm: LevelSelectViewModel,
-    palette: BeadsPalette,
-): void {
-    const plate = vm.plate;
+/**
+ * `[WXG-T-1220]` 动效帧临时格（模块级预分配 9 个，⛔ 帧内不新建）：`meta-widgets` 的九格腿
+ * 只认 `cell.box` + `pressDy`，本包白名单不含它 ⇒ 缩放帧把换算后坐标写进临时格再传；
+ * `scale === 1` ⇒ 直传 VM 原格（静息帧命令流逐字节零漂移）。
+ */
+const _animCells: MutableCellLike[] = [];
+for (let i = 0; i < 9; i += 1) {
+    _animCells.push({ box: { x: 0, y: 0, w: 0, h: 0 }, pressDy: 0 });
+}
 
-    // 遮罩 + 容器：`[WXG-T-1208]` 起走 `drawDialogPlate`（与详情页同腿，`[WXG-T-612]` 用户令「背景框绘制共用逻辑」）。
-    // `[WXG-T-1026/1027]` 容器 = 通用对话框长背景（木牌图 `ui_dialog_bg_tall`），几何 / 版式零改动。
-    // 键 = `dialogBg`（不在 `BELOW_GRAPHICS` 白名单 ⇒ 走容器 `BlitLayerUI`，真机可见）；本函数
-    // 最先发 ⇒ 在 tray / 九格之下。⛔ 不复用 `plaque`（白名单那层被底页整屏背景盖住）。
-    drawDialogPlate(builder, palette, plate.x, plate.y, plate.w, plate.h, LEVEL_DETAIL_TEXTURES.dialogBg);
+/** 热路径零分配：模版内容回调为模块级函数 ⇒ 页入参经模块级槽位同帧同步消费（L5 只读一帧）。 */
+let _lvVm: LevelSelectViewModel | null = null;
+let _lvPalette: BeadsPalette | null = null;
 
-    // `[WXG-T-610]` 九宫格背板（稿 `164:63`，506×597）：在九格之前叠，缺图不画。
-    const tr = LEVEL_SELECT_GEO.tray;
+/** 内容腿：头部行 / 背板 / 九格全读 `levelsBand()` 静止坐标过 `frame*`（静息帧恒等）。 */
+function drawLevelsContentLeg(builder: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+    const vm = _lvVm as LevelSelectViewModel;
+    const palette = _lvPalette as BeadsPalette;
+    const band = levelsBand();
+    const scaled = geo.scale !== 1;
+
+    // `[WXG-T-610]` 九宫格背板（稿 `164:63`，506×597）：band 单源居中于头部带下方余域。
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.tray)) {
-        builder.blit(LEVEL_SELECT_TEXTURES.tray,
-            plate.x + (tr.x - GEO.plate.x), plate.y + dyBottom(tr.yDown, tr.h), tr.w, tr.h);
+        builder.blit(
+            LEVEL_SELECT_TEXTURES.tray,
+            frameX(geo, band.trayX),
+            frameY(geo, band.trayY),
+            frameLen(geo, band.trayW),
+            frameLen(geo, band.trayH),
+        );
     }
 
     // `[WXG-T-1016]` 九格背板统一：位图就绪时在**段外**容器 `BlitLayerUI` 各发一次，几何逐格
     // = `cell.box`（158×181，含按下位移）⇒ ⛔ 不按锁定态挑格、⛔ 不再缩到 177。与 tray 同层且
     // 命令在后 ⇒ 盖过 tray；段层整棵恒在容器 `BlitLayerUI` 之上 ⇒ 珠面 / 星 / 编号牌不被盖。
     // 缺图时此腿不发：`drawLevelSelectCell` 在段内补同几何程序化底（放段外会被 tray 盖住，K-108）。
+    // `[WXG-T-1220]` 缩放帧把换算坐标写进 `_animCells` 临时格（meta-widgets 契约不变）。
+    const cells: readonly CellLike[] = [];
+    for (let i = 0; i < vm.cellCount; i += 1) {
+        const c = vm.cells[i]!;
+        if (!scaled) {
+            (cells as CellLike[]).push(c);
+            continue;
+        }
+        const t = _animCells[i]!;
+        t.box.x = frameX(geo, c.box.x);
+        t.box.y = frameY(geo, c.box.y);
+        t.box.w = frameLen(geo, c.box.w);
+        t.box.h = frameLen(geo, c.box.h);
+        t.pressDy = frameLen(geo, c.pressDy);
+        (cells as CellLike[]).push(t);
+    }
+
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.cellNormal)) {
-        for (let i = 0; i < vm.cellCount; i += 1) {
-            const cell = vm.cells[i]!;
+        for (let i = 0; i < cells.length; i += 1) {
+            const cell = cells[i]!;
             builder.blit(LEVEL_SELECT_TEXTURES.cellNormal,
                 cell.box.x, cell.box.y + cell.pressDy, cell.box.w, cell.box.h);
         }
     }
 
-    // 板标题「选关」：同槽同投影（暖金 + 深棕 DROP_SHADOW）。
-    const t = LEVEL_SELECT_GEO.title;
-    drawDialogTitle(builder, palette, plate.x + (t.cx - GEO.plate.x), plate.y + dyCenter(t.cyDown), 'levelSelect', vm.title, palette.plateSubInk);
-
-    // `[WXG-T-610]` 关卡名字控件（稿 `159:10`，34 高、深蓝 SOLID）。
-    // `[WXG-T-611]` 用户令「居中显示」⇒ 木牌中轴（title.cx=380，同标题）；稿面 84 宽槽
-    // @278 左锚退场（K-053 留档）。文字由 VM 给（大关名逐页变）⇒ ⛔ 不吃稿里写死的字样位图。
+    // `[WXG-T-610]` 关卡名字控件 + 星进度：头部行同一基线（band.headerCy = 内容顶 − 32），
+    // 名居中于内容轴 / 进度右锚 band.progressX（旧稿面绝对槽随 tall 模版内容带退场）。
     if (vm.chapter) {
-        const n = LEVEL_SELECT_GEO.name;
-        builder.text(plate.x + (LEVEL_SELECT_GEO.title.cx - GEO.plate.x), plate.y + dyCenter(n.yDown + n.h / 2), vm.chapter, {
-            fill: n.ink, font: bodyFont(vm.largeText, 'sub'), align: 'center', baseline: 'middle',
+        builder.text(frameX(geo, band.cx), frameY(geo, band.headerCy), vm.chapter, {
+            fill: LEVEL_SELECT_GEO.name.ink,
+            font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
+            align: 'center',
+            baseline: 'middle',
         });
     }
     if (vm.starProgress) {
-        const p = LEVEL_SELECT_GEO.progress;
-        builder.text(plate.x + (p.x - GEO.plate.x), plate.y + dyCenter(p.cyDown), vm.starProgress, {
-            fill: palette.plateTitleInk, font: bodyFont(vm.largeText, 'sub'), align: 'right', baseline: 'middle',
+        builder.text(frameX(geo, band.progressX), frameY(geo, band.headerCy), vm.starProgress, {
+            fill: palette.plateTitleInk,
+            font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
+            align: 'right',
+            baseline: 'middle',
         });
     }
 
@@ -84,37 +118,36 @@ export function drawLevelsView(
     // = blit→graphics ⇒ 同段珠面 Graphics（`drawBeadFace`）盖住星 / 编号牌位图。拆层——
     // 图案腿直发容器通道（容器序 blit < graphics < labels < segments ⇒ 背板之上、饰层段之下，
     // 恢复 T-1028 前观感）；饰层（编号牌 + 星带）留 'hud' 段，整棵恒在容器通道之上（T-1016）。
-    for (let i = 0; i < vm.cellCount; i += 1) {
-        drawLevelSelectCellArt(builder, vm.cells[i]!, vm, palette);
+    // 格框与命中同源（静息 = VM 原格引用；缩放帧 = `_animCells` 换算临时格）。
+    // meta-widgets 只消费 `cell.*` 与 `vm.beadStyle/beadSize` ⇒ vm 直传，⛔ 不新建对象。
+    for (let i = 0; i < cells.length; i += 1) {
+        drawLevelSelectCellArt(builder, cells[i] as LevelSelectCellViewModel, vm, palette);
     }
     builder.beginSegment('hud');
-    for (let i = 0; i < vm.cellCount; i += 1) {
-        drawLevelSelectCell(builder, vm.cells[i]!, palette, vm.debugGuides);
+    for (let i = 0; i < cells.length; i += 1) {
+        drawLevelSelectCell(builder, cells[i] as LevelSelectCellViewModel, palette, vm.debugGuides);
     }
     builder.endSegment();
+}
 
-    // `[WXG-T-610]` 底部关闭按钮（稿 `160:48`，301×105 @225,1028，整枚烘字）。
-    // 旧右上 38² 凹槽 ✕ 随稿退场（K-053 留档）。缺图 ⇒ 同几何程序化木钮。
-    const cb = LEVEL_SELECT_GEO.closeBtn;
-    const bx = plate.x + (cb.x - GEO.plate.x);
-    const by = plate.y + dyBottom(cb.yDown, cb.h);
-    if (menuBitmapReady(LEVEL_SELECT_TEXTURES.closeBtn)) {
-        builder.blit(LEVEL_SELECT_TEXTURES.closeBtn, bx, by, cb.w, cb.h);
-    } else {
-        builder.rect(bx, by, cb.w, cb.h, { fill: palette.woodSheen, radius: 16 });
-        builder.text(bx + cb.w / 2, by + cb.h / 2, '关闭', {
-            fill: palette.plateSubInk, font: UI_FONT.button, align: 'center', baseline: 'middle',
-        });
-    }
-
-    // `[WXG-T-612]` 右上 ✕（用户令「叉按钮需要加上」）：与详情页共用 `LEVEL_DETAIL_GEO.close`
-    // 槽位与 `[WXG-T-1208 · D3]` 统一档 ✕（`drawDialogClose`，「右上角叉按钮绘制共用逻辑」）；底部木质关闭钮保留（稿 160:48）。
-    const cl = LEVEL_DETAIL_GEO.close;
-    drawDialogClose(
-        builder,
-        palette,
-        plate.x + (cl.cx - GEO.plate.x),
-        plate.y + dyCenter(cl.cyDown),
-        vm.closePressed,
-    );
+/**
+ * 选关弹窗整版（tall 模版 0 钮 + 右上 ✕，标题缺省暖杏金；`clipContent: false` 保 'hud' 段；
+ * 底部烘焙关闭钮已撤 ⇒ ✕ 唯一板内出口；动效由 VM `modalState/modalProgress/reduceMotion` 驱动）。
+ */
+export function drawLevelsView(
+    builder: RenderModelBuilder,
+    vm: LevelSelectViewModel,
+    palette: BeadsPalette,
+): void {
+    _lvVm = vm;
+    _lvPalette = palette;
+    drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
+        titleKey: 'levelSelect',
+        title: vm.title,
+        closePressed: vm.closePressed,
+        clipContent: false,
+        modalState: vm.modalState,
+        progress: vm.modalProgress,
+        reduceMotion: vm.reduceMotion,
+    }, drawLevelsContentLeg);
 }
