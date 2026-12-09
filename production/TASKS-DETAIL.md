@@ -16040,7 +16040,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框统一样式模版·包2 菜单侧11弹窗全量迁移
 
-**状态**：🔄 **规划就绪/待执行端施工（2026-12-09，Base `26c21ee5`，主理人 Neon 规划轨）**
+**状态**：✅ **完成（2026-12-10，Base `26c21ee5`，主理人 Neon 规划/二轮盲审 PASS 收口）**
 
 **背景与用户拍板（2026-12-09 A1–A4 全选推荐项）**：
 - 继包 1A（`WXG-T-1217`）与包 1B（`WXG-T-1218`）完成 `DialogTemplate` 基建与短模版 404 定稿后，推进游戏全部对话框（菜单侧 11 + 对局侧 7 + 回放结束卡 = 19 个）样式与行为统一，根治标题颜色混乱、高度与居中漂移、底部通用按钮不统一、遮罩色不统一与内联遮罩压暗位图问题。
@@ -16050,11 +16050,19 @@ tick 18.1  引 3.5  空 16.4 ms
 - **A4**：拆为 2 包顺次推进，先落盘本包（菜单侧 11 弹窗），待本包合入后再立项包 3（对局侧 7 弹窗 + 回放结束卡 + `check:arch §20-1` 收紧），避免包 3 Base Commit 漂移。
 
 **核心设计要点**：
-1. **纯几何下沉**：`computeDialogLayout` / `resetDialogLayoutCache` / `hitTestDialogTemplate` 迁入既有 `config/tuning/dialog.ts`（`view/dialog-template.ts` 原样 re-export），实现零新增生产 `.ts` 文件（零新 `.meta` 风险）且 `systems/` 与 `view/` 共用唯一缓存单源、零 L6 循环依赖；
-2. **11 弹窗全量切 `drawDialogTemplate`**：标题缺省暖杏金 `#F9D8A7`、严格居中（`tall` 581×1044 / `medium` 549×586，均叠 `dialogShiftY()`）、底部按钮行统一 76 高、`skin-confirm` 动态 2/3 钮、`signin` 7 格高 92 适配 `456×256`、`levels` 撤底关闭钮并设 `clipContent: false` 兼容 `beginSegment('hud')`、`settings` 设 `clipContent: false` 防滚动 `clip` 叠套；
+1. **纯几何与纯数学动效采样下沉**：`computeDialogLayout` / `resetDialogLayoutCache` / `hitTestDialogTemplate` 及 `sampleDialogMotion` / `DIALOG_MOTION_IDLE`（`T-Fix-01`）迁入既有 `config/tuning/dialog.ts`（`view/dialog-template.ts` 原样 re-export），实现零新增生产 `.ts` 文件（零新 `.meta` 风险）且 `systems/` / `game/` / `view/` 共用唯一单源、零 L6 反向依赖；
+2. **11 弹窗全量切 `drawDialogTemplate`**：标题缺省暖杏金 `#F9D8A7`、严格居中（`tall` 581×1044 / `medium` 549×586，均叠 `dialogShiftY()`）、底部按钮行统一 76 高、`skin-confirm` 动态 2/3 钮、`signin` 7 格高 92 适配 `456×256`、`levels` 撤底关闭钮并设 `clipContent: false` 兼容 `beginSegment('hud')`（`2844d7a8` 修复补间帧九格截断）、`settings` 设 `clipContent: false` 防滚动 `clip` 叠套、`gallery`/`gallery-card`/`daily`/`rank` 全迁 `tall` 模版；
 3. **动效与遮罩**：`ResultPanelClock` 暴露 `phase`、`BeadsShell` 以单一 `_menuModal` 取代 `_pageFxDir`/`_pageFxT`、`PhaseRouteBinder` 10 条菜单路由统一 `dialogRouteScrim`、菜单侧好友榜拆平级前置 `rank:scrim` 容器撤内联遮罩（对局侧 `view-model.ts` 零触碰留包 3）。
 
-**交接三件套**：`production/specs/beads-dialog-template-menu/{spec,tasks,checklist}.md`。
+**验收与二轮盲审收口（2026-12-10）**：
+- **施工与返工链**：规划 `7b9554e2` → Task 1–3 `..148c7793` → 一轮盲审 FAIL 追 `T-Fix-01..05`（`9685948a`）→ 返工与 Task 4–5 + 干净隔离树官采金样与 §12 视觉登记 + 验收口径 1 落档（`6679f5f3..f97de2e4`）。
+- **门禁实测**：
+  - 干净隔离 worktree @`f97de2e4` 全量 `beads` vitest：**175 passed (175) / 2586 passed | 7 skipped (2593)**，含 `dialog-template-menu.test.ts` 36/36、`ui-golden.test.ts` 13/13（仅菜单 4 态更新，`main-menu` 与对局 6 态 sha 逐字节零漂移）、`sprint-settle.test.ts` 12/12；
+  - 静态与结构门全绿：`typecheck` / `check:arch`（0 violation）/ `check:es5spread` / `check:frozen-values` / `framework:sync:check` / `check:links` / `check:tasks` / `cocos:check` / `selftest:fast`（19/19 PASS）；
+  - 主工作树 `pnpm run verify`：**25/26 PASS**，唯一 `test` 4 红（`sprint-settle.test.ts` ×1 + `ui-golden` `signin`/`sprint-settle`/`finish` ×3）实核全属用户预存未提交脏件 `games/beads/src/view/wood-controls.ts`，按用户 2026-12-10 验收口径 1 归为外部预存项放行；
+- **非阻断 P2 记注（2 条）**：① `rank-view.ts:123,150-151` 空态卡圆角与双 Tab 纸 chip 描边/圆角未过 `frameLen`（可随包 3 清理 `rank-view.ts` 时顺手补齐）；② `ctx/budget-exempt.json` 中 `tasks.md` 的临时豁免项待后续归档收口时撤销。
+- **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1220` 实测活跃 253，新增 0 / 修改 0 / 激活 0 / 归档 0（nextId 257）。
+- **交接三件套**：`production/specs/beads-dialog-template-menu/{spec,tasks,checklist}.md`。
 
 
 ## WXG-T-1221

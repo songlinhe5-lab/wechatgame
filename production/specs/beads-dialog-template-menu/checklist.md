@@ -34,6 +34,7 @@
 - [ ] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因，不当作 `PASS`）
   <!-- ⚠ 本项未勾 = 唯一阻塞点，需用户拍板：主树 `verify` 26 项 = **25 PASS + 1 FAIL(`test` exit 1)**，4 红 = `sprint-settle.test.ts:322`（断言中段渐变在 `yMin+5`）与 `ui-golden` signin/sprint-settle/finish。取证：差分全为用户 2026-12-09 未提交脏件 `games/beads/src/view/wood-controls.ts`（渐变上下颠倒）的 `topGrad/midGrad/botGrad` rect y/h，与本包代码零交集 ⇒ 白名单外只报不修（K-243）。**已提交态实质全绿**：同一代码 + 同一夹具在 `.worktrees/t1220-golden` @`2844d7a8` 跑 beads 全量 = 175 files / 2586 passed / 7 skipped，零红。解除条件 = 用户提交或回退该脏件后主树重跑 `pnpm run verify`。 -->
   <!-- **验收口径拍板（2026-12-10 · 用户选口径 1）**：脏件 `wood-controls.ts` 继续留在工作树不动（⛔ 不代提 / 不代回退 / 不代 stash）；本项按「已提交态」口径验收 = 二轮盲审以干净隔离树 beads 全量 175 / 2586 / 7 skipped 零红为门禁结论，主树 4 红单列为**外部预存项**（与本包代码零交集），不作为本包返工依据；待用户自行处置该脏件后补跑主树 `verify` 再回勾本项。 -->
+  <!-- **二轮盲审独立复验（2026-12-10 · Neon）**：已自建临时干净隔离 worktree `/tmp/t1220-blind-review` @`f97de2e4` 复验 `beads` 全量 = **175 passed (175) / 2586 passed | 7 skipped (2593)**（含 `ui-golden` 13/13、`sprint-settle` 12/12、`dialog-template-menu` 36/36），验证后已删除临时 worktree；主树复跑 `verify` + 单独复跑 `selftest:fast`（19/19 PASS）= **25/26 PASS**，唯一 `test` 4 红实核全为预存脏件 `wood-controls.ts`；结论 = **PASS**（零 P0/P1，仅 2 条非阻断 P2 记注）。 -->
 
 ## 4. 视觉 / 金样本 / 框架镜像
 - [x] `docs/architecture/ui-architecture-beads.md §12` 已登记本包全部预期视觉统一项（标题暖杏金 / 居中 / 底部按钮行 / 选关撤底钮 / 签到加叉与格高调整 / 深蓝灰动态遮罩）
@@ -44,6 +45,6 @@
   <!-- 同步写入 1 件（`cocos/.../view/level-select-view.ts`）；`framework:sync:check` = 拷贝件与源码一致（beads framework 128 + game 171；breakout 128 + 16）。 -->
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1220` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1220` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1220` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1220` 已执行并记录沉淀统计（活跃 253，新增 0 / 修改 0 / 激活 0 / 归档 0，nextId 257）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

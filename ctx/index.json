@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4644,
       "lines": 150,
-      "sha256": "21ad73a97b99539fe0bce6fab2bba2ad9d8709a40008204558739028a8e6e101",
+      "sha256": "6a3bef2a898d8975f2fe3aadcefa9bdec3a1c67c8d6b81102ba0f5cbc3616265",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 554110 16073 normal",
+          "summary": "1 production/TASKS-DETAIL.md 554618 16081 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3cb78d8b7f0080d30584bfd78fcfab859d5f124244a514cabbefba916bf78ee3",
+      "sha256": "a8eb5d8ba541715b583e782a158bc89a0070ccffb5c4996aea1ab7fc4e21fded",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 519 行 / 163916 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 519 行 / 163878 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16073 行 / 554110 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16081 行 / 554618 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16074 · §WXG-T-1209=15825+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16082 · §WXG-T-1209=15825+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -80997,17 +80997,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 554110,
-      "lines": 16073,
-      "sha256": "6255a75cde042a004e2dd4c933e93116c6444fc465e5db69950dcd320b495607",
+      "tokens": 554618,
+      "lines": 16081,
+      "sha256": "dd5e0b27970ab901ace802d255c04bb7243469bfb02143c6cb868c7b95a10dcb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16074,
-          "tokens": 554093,
+          "endLine": 16082,
+          "tokens": 554601,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101158,8 +101158,8 @@
           "anchor": "§WXG-T-1220",
           "level": 2,
           "startLine": 16039,
-          "endLine": 16059,
-          "tokens": 757,
+          "endLine": 16067,
+          "tokens": 1265,
           "summary": "标题：对话框统一样式模版·包2 菜单侧11弹窗全量迁移",
           "keywords": [
             "WXG"
@@ -101168,8 +101168,8 @@
         {
           "anchor": "§WXG-T-1221",
           "level": 2,
-          "startLine": 16060,
-          "endLine": 16074,
+          "startLine": 16068,
+          "endLine": 16082,
           "tokens": 289,
           "summary": "标题：优化 wxgame-image-gen 集成 Figma AI 三模型工作流",
           "keywords": [
@@ -101184,9 +101184,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 163916,
+      "tokens": 163878,
       "lines": 519,
-      "sha256": "d5488ac1d3ee30e42ba2f21af1ace45001f5ba4ecdac9c54efd5b804b8f1d2a8",
+      "sha256": "cf3bd22ba62d3f50be8fa6622d2c70f0a625089eb10650ec81ddb05f6dfa8749",
       "tier": "hot",
       "sections": [
         {
@@ -101194,7 +101194,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 520,
-          "tokens": 163908,
+          "tokens": 163869,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127797,17 +127797,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/checklist.md",
-      "tokens": 2175,
-      "lines": 49,
-      "sha256": "34475f57a4ff5cea1a79a62f817c6a2a6f489d58b81c80b457afc08d63c81639",
+      "tokens": 2355,
+      "lines": 50,
+      "sha256": "40bec9a3f19a6c89070017cfd9f50b10b42e1000e97003d693cc1c450988bfa0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 50,
-          "tokens": 2148,
+          "endLine": 51,
+          "tokens": 2328,
           "summary": "关联：production/specs/beads-dialog-template-menu/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127851,8 +127851,8 @@
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 22,
-          "endLine": 37,
-          "tokens": 829,
+          "endLine": 38,
+          "tokens": 987,
           "summary": "[x] 11 个菜单弹窗源码内零残留直接调用 drawDialogPlate/drawDialogTitle/drawD",
           "keywords": [
             "drawDialogPlate",
@@ -127865,8 +127865,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 38,
-          "endLine": 45,
+          "startLine": 39,
+          "endLine": 46,
           "tokens": 363,
           "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记本包全部预期",
           "keywords": [
@@ -127881,10 +127881,10 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 46,
-          "endLine": 50,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "startLine": 47,
+          "endLine": 51,
+          "tokens": 111,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
