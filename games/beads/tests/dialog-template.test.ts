@@ -476,6 +476,12 @@ describe('静态门 —— dialog-template.ts 红线机械守', () => {
     return readFileSync(resolve(root, 'src', 'view', 'dialog-template.ts'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   };
+  /** `[T-Fix-01]`：纯几何 / 命中 / 动效采样已下沉 tuning ⇒ 单源侧的静态判据源。 */
+  const TUNING_SRC = (): string => {
+    const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+    return readFileSync(resolve(root, 'src', 'config', 'tuning', 'dialog.ts'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+  };
   it('零 new / .map( / .filter(（热路径零分配）；零 rgba/hex（§20-2）；无 phase/screen/overlay === （§20-3）', () => {
     const code = SRC();
     expect(code).not.toMatch(/\bnew\s/);
@@ -485,9 +491,11 @@ describe('静态门 —— dialog-template.ts 红线机械守', () => {
     expect(code).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(code).not.toMatch(/\b(screen|overlay|phase)\s*[!=]==/);
   });
-  it('布局/命中产物恒冻结（Object.freeze 在案）', () => {
-    const code = SRC();
-    expect(code).toContain('Object.freeze');
+  it('布局/命中产物恒冻结（`Object.freeze` 在案；`[T-Fix-01]` 后单源在 tuning）', () => {
+    // 冻结腿随单源下移 ⇒ 判据改读 `config/tuning/dialog.ts`（⛔ 不是削弱断言）；
+    // 同时守住本件仍从该单源 re-export（对外契约不变）。
+    expect(TUNING_SRC()).toContain('Object.freeze');
+    expect(SRC()).toContain("from '../config/tuning/dialog.js'");
     const l: DialogLayout = computeDialogLayout('medium', 2);
     expect(Object.isFrozen(l)).toBe(true);
     expect(Object.isFrozen(l.plate)).toBe(true);

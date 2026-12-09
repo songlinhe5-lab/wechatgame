@@ -166,20 +166,21 @@ export function drawSigninContent(
         const h = frameLen(geo, cell.h);
 
         drawWoodContentFrame(builder, x, y, w, h, today);
+        // `[T-Fix-04]` 描边粗细 / 圆角同样过 `frameLen`（K-186：缩放帧不得漏裸常量）。
         if (today) {
             builder.rect(x, y, w, h, {
                 fill: BTN_YELLOW_HIGHLIGHT_FILL,
                 alpha: 0.24,
                 stroke: BTN_YELLOW_HIGHLIGHT_STROKE,
-                lineWidth: 2.5,
-                radius: UI_CONTAINER.radiusCard,
+                lineWidth: frameLen(geo, 2.5),
+                radius: frameLen(geo, UI_CONTAINER.radiusCard),
             });
         }
         if (claimed) {
             builder.rect(x, y, w, h, {
                 fill: WOOD_CLAIMED_SHADE,
                 alpha: 0.45,
-                radius: UI_CONTAINER.radiusCard,
+                radius: frameLen(geo, UI_CONTAINER.radiusCard),
             });
         }
 

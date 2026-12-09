@@ -68,26 +68,24 @@ function drawLevelsContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     // = `cell.box`（158×181，含按下位移）⇒ ⛔ 不按锁定态挑格、⛔ 不再缩到 177。与 tray 同层且
     // 命令在后 ⇒ 盖过 tray；段层整棵恒在容器 `BlitLayerUI` 之上 ⇒ 珠面 / 星 / 编号牌不被盖。
     // 缺图时此腿不发：`drawLevelSelectCell` 在段内补同几何程序化底（放段外会被 tray 盖住，K-108）。
-    // `[WXG-T-1220]` 缩放帧把换算坐标写进 `_animCells` 临时格（meta-widgets 契约不变）。
-    const cells: readonly CellLike[] = [];
-    for (let i = 0; i < vm.cellCount; i += 1) {
-        const c = vm.cells[i]!;
-        if (!scaled) {
-            (cells as CellLike[]).push(c);
-            continue;
+    // `[WXG-T-1220]` 缩放帧把换算坐标写进 `_animCells` 预分配格（meta-widgets 契约不变）。
+    // `[T-Fix-02]`：⛔ 不再每帧新建 `cells` 临时数组——静息帧直读 `vm.cells[i]`，
+    // 缩放帧直读 `_animCells[i]`（热路径零分配，`control-manifest §2`）。
+    if (scaled) {
+        for (let i = 0; i < vm.cellCount; i += 1) {
+            const c = vm.cells[i]!;
+            const t = _animCells[i]!;
+            t.box.x = frameX(geo, c.box.x);
+            t.box.y = frameY(geo, c.box.y);
+            t.box.w = frameLen(geo, c.box.w);
+            t.box.h = frameLen(geo, c.box.h);
+            t.pressDy = frameLen(geo, c.pressDy);
         }
-        const t = _animCells[i]!;
-        t.box.x = frameX(geo, c.box.x);
-        t.box.y = frameY(geo, c.box.y);
-        t.box.w = frameLen(geo, c.box.w);
-        t.box.h = frameLen(geo, c.box.h);
-        t.pressDy = frameLen(geo, c.pressDy);
-        (cells as CellLike[]).push(t);
     }
 
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.cellNormal)) {
-        for (let i = 0; i < cells.length; i += 1) {
-            const cell = cells[i]!;
+        for (let i = 0; i < vm.cellCount; i += 1) {
+            const cell = scaled ? _animCells[i]! : vm.cells[i]!;
             builder.blit(LEVEL_SELECT_TEXTURES.cellNormal,
                 cell.box.x, cell.box.y + cell.pressDy, cell.box.w, cell.box.h);
         }
@@ -120,12 +118,14 @@ function drawLevelsContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     // 恢复 T-1028 前观感）；饰层（编号牌 + 星带）留 'hud' 段，整棵恒在容器通道之上（T-1016）。
     // 格框与命中同源（静息 = VM 原格引用；缩放帧 = `_animCells` 换算临时格）。
     // meta-widgets 只消费 `cell.*` 与 `vm.beadStyle/beadSize` ⇒ vm 直传，⛔ 不新建对象。
-    for (let i = 0; i < cells.length; i += 1) {
-        drawLevelSelectCellArt(builder, cells[i] as LevelSelectCellViewModel, vm, palette);
+    for (let i = 0; i < vm.cellCount; i += 1) {
+        const cell = (scaled ? _animCells[i]! : vm.cells[i]!) as LevelSelectCellViewModel;
+        drawLevelSelectCellArt(builder, cell, vm, palette);
     }
     builder.beginSegment('hud');
-    for (let i = 0; i < cells.length; i += 1) {
-        drawLevelSelectCell(builder, cells[i] as LevelSelectCellViewModel, palette, vm.debugGuides);
+    for (let i = 0; i < vm.cellCount; i += 1) {
+        const cell = (scaled ? _animCells[i]! : vm.cells[i]!) as LevelSelectCellViewModel;
+        drawLevelSelectCell(builder, cell, palette, vm.debugGuides);
     }
     builder.endSegment();
 }

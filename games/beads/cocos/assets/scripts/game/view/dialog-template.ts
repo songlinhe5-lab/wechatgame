@@ -5,8 +5,9 @@
  * 依赖单向无环：`config/tuning/dialog` → `view/dialog-shell` → 本件（⛔ 反向 import）。
  *
  * `[WXG-T-1220]` 包 2：纯几何（`computeDialogLayout` / `resetDialogLayoutCache` /
- * `hitTestDialogTemplate` 及只读几何类型）已下沉 `config/tuning/dialog.ts`（布局缓存
- * 单源供 `systems/` 与 `view/` 共用）；本件原样 re-export，对外签名 100% 兼容。
+ * `hitTestDialogTemplate` 及只读几何类型）与纯数学动效采样（`sampleDialogMotion` /
+ * `DIALOG_MOTION_IDLE` 及采样类型，`[T-Fix-01]`）已下沉 `config/tuning/dialog.ts`（布局
+ * 缓存单源供 `systems/` 、`game/` 与 `view/` 共用）；本件原样 re-export，对外签名 100% 兼容。
  *
  * 红线：
  * - 色值只引 palette / tuning（`§20-2`）；本件零裸 hex / 零 `rgba()`。
@@ -15,17 +16,20 @@
  *   全子件经 `frameX/frameY/frameLen/frameFont` 换算（K-186），`clip`/`unclip` 与
  *   `setAlpha`/`resetAlpha` 经 `try/finally` 严格配对。
  */
-import { Easings, nineSliceFx, type BlitFx, type ModalPhase, type RenderModelBuilder } from '../../framework/index';
+import { nineSliceFx, type BlitFx, type ModalPhase, type RenderModelBuilder } from '../../framework/index';
 import {
-  DIALOG_MOTION,
+  DIALOG_MOTION_IDLE,
   DIALOG_PRESETS,
   DIALOG_SCRIM,
+  sampleDialogMotion,
   type DialogBox,
   type DialogLayout,
   type DialogMotionPreset,
+  type DialogMotionSample,
   type DialogScrimTier,
   type DialogSize,
   type DialogTitleKey,
+  type MutableDialogMotionSample,
 } from '../config/tuning/dialog';
 import type { BeadsPalette } from './palette';
 import { UI_FONT } from './ui-theme';
@@ -39,24 +43,24 @@ import {
   drawDialogTitle,
 } from './dialog-shell';
 
-// 纯几何单源已下沉 tuning（WXG-T-1220 包 2），对外签名保持不变。
+// 纯几何与纯数学动效采样单源已下沉 tuning（WXG-T-1220 包 2），对外签名保持不变。
 export {
   computeDialogLayout,
   hitTestDialogTemplate,
   resetDialogLayoutCache,
+  sampleDialogMotion,
 } from '../config/tuning/dialog';
+export { DIALOG_MOTION_IDLE } from '../config/tuning/dialog';
 export type {
   DialogBox,
   DialogButtonSlot,
   DialogLayout,
+  DialogMotionSample,
   DialogPoint,
   DialogTemplateHit,
+  MutableDialogMotionSample,
 } from '../config/tuning/dialog';
 
-/** 动效采样（scale/alpha 供面板，scrimAlphaMul 供路由遮罩）。 */
-export interface DialogMotionSample { readonly scale: number; readonly alpha: number; readonly scrimAlphaMul: number; }
-/** {@link sampleDialogMotion} 的复用写槽（热路径免分配）。 */
-export interface MutableDialogMotionSample { scale: number; alpha: number; scrimAlphaMul: number; }
 /** {@link dialogFrameGeometry} 的复用写槽（字段与 `ModalFrameGeometry` 同形）。 */
 export interface MutableModalFrameGeometry { cx: number; cy: number; x: number; y: number; w: number; h: number; scale: number; }
 /** 单颗底部钮（`font` 缺省 = `UI_FONT.label`，与装扮确认同档）。 */
@@ -88,57 +92,13 @@ export interface DialogTemplateSpec {
 /** 内容区回调：收「已换算的内容框 + 整版几何」，子件自取 `frame*`。 */
 export type DialogContentDrawer = (builder: RenderModelBuilder, contentGeo: DialogBox, frameGeo: ModalFrameGeometry) => void;
 
-/** 静止态（`open` / `progress >= 1`）唯一引用 ⇒ 恒等帧零漂移零分配（K-186）。 */
-export const DIALOG_MOTION_IDLE: DialogMotionSample = Object.freeze({ scale: 1, alpha: 1, scrimAlphaMul: 1 });
-
-/** 全隐态（`closed` / `progress <= 0`）唯一引用。 */
-const MOTION_ZERO: DialogMotionSample = Object.freeze({ scale: 0, alpha: 0, scrimAlphaMul: 0 });
-
-function clampUnit(v: number): number {
-  // `[T-Fix-02]` 非有限值兜底归 0（`NaN` / `±Infinity` ⇒ 零绘制，⛔ 不泄漏 NaN 几何）。
-  if (!Number.isFinite(v)) return 0;
-  return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-// ─────────────────────────────────────── 动效采样（Q 弹 pop）
+// ────────────────────────────── 动效（采样单源已下沉 tuning）与整版几何
 
 /**
- * 采样弹入弹出（spec §3.3-2）。`open` / `progress >= 1` ⇒ `DIALOG_MOTION_IDLE` 原引用；
- * `closed` / `progress <= 0` ⇒ `MOTION_ZERO` 原引用；动态帧传 `out` 则写槽免分配。
- * `reduceMotion` ⇒ 零缩放纯淡入淡出。
+ * 全隐态唯一引用（`[T-Fix-01]`：采样与静止/全隐冻结常量已下沉 `config/tuning/dialog.ts`，
+ * 本常量取同一对象引用，供 `motion === 'none'` 腿零分配短路）。
  */
-export function sampleDialogMotion(modalState: ModalPhase, progress: number, reduceMotion: boolean, out?: MutableDialogMotionSample): DialogMotionSample {
-  // `[T-Fix-02]` 非有限进度（`NaN` / `±Infinity`）与 `closed` / `<=0` 同档 ⇒ `MOTION_ZERO`。
-  if (modalState === 'closed' || !Number.isFinite(progress) || progress <= 0) return MOTION_ZERO;
-  if (modalState === 'open' || progress >= 1) return DIALOG_MOTION_IDLE;
-  const t = clampUnit(progress);
-  let scale: number;
-  let alpha: number;
-  let mul: number;
-  if (reduceMotion) {
-    scale = 1;
-    alpha = t;
-    mul = t;
-  } else if (modalState === 'opening') {
-    scale = DIALOG_MOTION.enterScaleFrom + (1 - DIALOG_MOTION.enterScaleFrom) * Easings.easeOutBack(t);
-    alpha = t / DIALOG_MOTION.enterAlphaDurationFrac;
-    if (alpha > 1) alpha = 1;
-    mul = Easings.easeOutQuad(t);
-  } else {
-    const u = 1 - t;
-    const eased = Easings.easeInQuad(u);
-    scale = 1 - (1 - DIALOG_MOTION.exitScaleTo) * eased;
-    alpha = 1 - eased;
-    mul = alpha;
-  }
-  if (out !== undefined) {
-    out.scale = scale;
-    out.alpha = alpha;
-    out.scrimAlphaMul = mul;
-    return out;
-  }
-  return { scale, alpha, scrimAlphaMul: mul };
-}
+const MOTION_ZERO: DialogMotionSample = sampleDialogMotion('closed', 0, false);
 
 /** 牌框 → 整体缩放几何（K-186 统一换算器的入参源）；传 `out` 免分配。 */
 export function dialogFrameGeometry(plate: DialogBox, scale: number, out?: MutableModalFrameGeometry): ModalFrameGeometry {

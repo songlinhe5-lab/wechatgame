@@ -104,8 +104,8 @@ import type { UiDebugState } from '../ui/ui-host.js';
 import type { PlayPanelName } from '../view/view-model.js';
 import type { BeadsPhase } from './state.js';
 import { PhaseRouteBinder, type ShellScreen } from '../ui/phase-route-binder.js';
-import { DIALOG_MOTION } from '../config/tuning/dialog.js';
-import { sampleDialogMotion, type MutableDialogMotionSample } from '../view/dialog-template.js';
+// `[T-Fix-01]`：动效采样单源已下沉 `config/tuning/dialog`，避免 `game → view` 运行时依赖（`L6-direction`）。
+import { DIALOG_MOTION, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
 // WXG-T-420 T9：对局页的视图绑定上移到组装层（Game 只出快照）。
 import { renderPlayPage, renderPlayPanel } from '../ui/play-binding.js';
 import {

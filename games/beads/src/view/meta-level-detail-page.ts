@@ -10,7 +10,7 @@
  * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `powerupStocks` / `starsByLevel`（L5）。
  */
 
-import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
+import { BEAD_GAP, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { POWERUP_LABELS } from '../systems/powerups.js';
 import { type BeadsPalette } from './palette.js';
@@ -30,6 +30,13 @@ const GEO = LEVEL_DETAIL_GEO;
 const STARS_W = GEO.stars.count * GEO.stars.size + (GEO.stars.count - 1) * GEO.stars.gap;
 /** 道具行合宽。 */
 const ITEMS_W = POWERUP_TYPES.length * GEO.items.size + (POWERUP_TYPES.length - 1) * GEO.items.gap;
+
+/**
+ * `[T-Fix-04]` 难度 / 时长双标签的**相对内容中轴偏移**（稿面绝对 x 以 `DESIGN_W / 2` 为中轴）
+ * ⇒ 随牌严格居中，⛔ 钉死稿面绝对 x（高屏 / 不同内容宽时错位）；模块级派生，帧内零算。
+ */
+const DIFFICULTY_DX = GEO.difficulty.x - DESIGN_W / 2;
+const TIME_DX = GEO.time.x - DESIGN_W / 2;
 
 /**
  * 道具徽章单字（**仅**位图缺省腿用；切图在册时整行 blit）。
@@ -136,9 +143,9 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     }
 
     // `[WXG-T-1135]` 双标签同一行（band.infoCy）：难度 = 色数档（shell 投影，缺省不画）；
-    // 工作量 = 约时长（按稿左缘锚 x，⛔ 居中会压第三枚星）。
+    // 工作量 = 约时长（按稿左缘锚 x，⛔ 居中会压第三枚星）；x 锚取 `DIFFICULTY_DX / TIME_DX`。
     if (data.detailTierLabel) {
-        builder.text(frameX(geo, GEO.difficulty.x), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
+        builder.text(frameX(geo, band.cx + DIFFICULTY_DX), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
             fill: palette.plateTitleInk,
             font: frameFont(geo, UI_FONT.cell),
             align: 'left',
@@ -146,7 +153,7 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         });
     }
     const minutes = Math.max(1, Math.round(level.time / 60));
-    builder.text(frameX(geo, GEO.time.x), frameY(geo, band.infoCy), `约 ${minutes} 分钟`, {
+    builder.text(frameX(geo, band.cx + TIME_DX), frameY(geo, band.infoCy), `约 ${minutes} 分钟`, {
         fill: palette.plateTitleInk,
         font: frameFont(geo, UI_FONT.cell),
         align: 'left',
@@ -229,7 +236,8 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     if (menuBitmapReady(LEVEL_DETAIL_TEXTURES.start)) {
         builder.blit(LEVEL_DETAIL_TEXTURES.start, startX, startY, startW, startH);
     } else {
-        drawButton(builder, palette, startX, startY, startW, startH, 'accent', 14, label('start-detail', data), UI_FONT.button, startPressed, false);
+        // `[T-Fix-04]` 圆角 / 字号同样过 `frame*`（K-186：缩放帧不得漏裸常量）。
+        drawButton(builder, palette, startX, startY, startW, startH, 'accent', frameLen(geo, 14), label('start-detail', data), frameFont(geo, UI_FONT.button), startPressed, false);
     }
 }
 

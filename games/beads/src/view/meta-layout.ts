@@ -236,12 +236,7 @@ function levelsLayout(rows: number): MetaLayout {
     // ⇒ `close-levels` 唯一出口。
     buttons.push({ id: 'close-levels', box: dlg.closeHit as Box });
     // 点木牌外空白 = 关闭：四条贴边带（⛔ 全屏钮会吞掉牌内空白点击）。
-    buttons.push(
-        { id: 'dismiss-levels', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-        { id: 'dismiss-levels', box: box(0, 0, DESIGN_W, plate.y) },
-        { id: 'dismiss-levels', box: box(0, plate.y, plate.x, plate.h) },
-        { id: 'dismiss-levels', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
-    );
+    buttons.push(...dismissBand(plate, 'dismiss-levels'));
     return { buttons, signinCells: [] };
 }
 
@@ -279,15 +274,7 @@ function settingsLayout(includeDebug = true): MetaLayout {
     // `[WXG-T-936]` 右上角 ✕：与模版 `closeHit` 同引用（88² 最小触控档）。
     buttons.push({ id: 'close-settings', box: dlg.closeHit as Box });
     // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
-    buttons.push(
-        { id: 'dismiss-settings', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-        { id: 'dismiss-settings', box: box(0, 0, DESIGN_W, plate.y) },
-        { id: 'dismiss-settings', box: box(0, plate.y, plate.x, plate.h) },
-        {
-            id: 'dismiss-settings',
-            box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h),
-        },
-    );
+    buttons.push(...dismissBand(plate, 'dismiss-settings'));
     return { buttons, signinCells: [] };
 }
 
@@ -304,21 +291,20 @@ function skinsLayout(): MetaLayout {
     for (let i = 0; i < cards.length; i++) buttons.push({ id: 'skin-tap', slot: i, box: cards[i]! });
     buttons.push(
         { id: 'close-skins', box: dlg.closeHit as Box },
-        { id: 'dismiss-skins', box: box(0, dlg.plate.y + dlg.plate.h, DESIGN_W, DESIGN_H - dlg.plate.y - dlg.plate.h) },
-        { id: 'dismiss-skins', box: box(0, 0, DESIGN_W, dlg.plate.y) },
-        { id: 'dismiss-skins', box: box(0, dlg.plate.y, dlg.plate.x, dlg.plate.h) },
-        {
-            id: 'dismiss-skins',
-            box: box(dlg.plate.x + dlg.plate.w, dlg.plate.y, DESIGN_W - dlg.plate.x - dlg.plate.w, dlg.plate.h),
-        },
+        ...dismissBand(dlg.plate, 'dismiss-skins'),
     );
     return { buttons, signinCells: [] };
 }
 
-/** 牌外四条贴边带（点牌外 = 关弹窗）：与模版 `plate` 同源，⛔ 不另算居中。 */
+/**
+ * 牌外四条贴边带（点牌外 = 关弹窗）：与模版 `plate` 同源，⛔ 不另算居中。
+ * `[T-Fix-03]` 顶部带高 = `max(0, liveDesignHeight() - plate.y - plate.h)`——高屏机
+ * （`liveDesignHeight() = 1625`）牌顶之上仍有可点域，⛔ 用静态 `DESIGN_H` 会算出负高。
+ */
 function dismissBand(plate: DialogBox, id: MetaAction): MetaButton[] {
+    const topH = Math.max(0, liveDesignHeight() - plate.y - plate.h);
     return [
-        { id, box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
+        { id, box: box(0, plate.y + plate.h, DESIGN_W, topH) },
         { id, box: box(0, 0, DESIGN_W, plate.y) },
         { id, box: box(0, plate.y, plate.x, plate.h) },
         { id, box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
@@ -406,13 +392,7 @@ function levelDetailLayout(): MetaLayout {
             },
             { id: 'close-detail', box: dlg.closeHit as Box }, // 刻槽恒取 88 同心包裹
             // 点木牌外空白 = 关闭：四条贴边带（⛔ 不做全屏钮 —— 会把牌内空白点击也吞掉）。
-            { id: 'dismiss-detail', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-            { id: 'dismiss-detail', box: box(0, 0, DESIGN_W, plate.y) },
-            { id: 'dismiss-detail', box: box(0, plate.y, plate.x, plate.h) },
-            {
-                id: 'dismiss-detail',
-                box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h),
-            },
+            ...dismissBand(plate, 'dismiss-detail'),
         ],
         signinCells: [],
     };
@@ -445,10 +425,7 @@ function galleryLayout(): MetaLayout {
     buttons.push({ id: 'close-gallery', box: box(close.cx - TOUCH_MIN / 2,
         DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
     buttons.push(
-        { id: 'dismiss-gallery', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-        { id: 'dismiss-gallery', box: box(0, 0, DESIGN_W, plate.y) },
-        { id: 'dismiss-gallery', box: box(0, plate.y, plate.x, plate.h) },
-        { id: 'dismiss-gallery', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+        ...dismissBand(plate, 'dismiss-gallery'),
     );
     return { buttons, signinCells: [] };
 }
@@ -477,10 +454,7 @@ function galleryCardLayout(): MetaLayout {
     buttons.push({ id: 'close-gallery-card', box: box(close.cx - TOUCH_MIN / 2,
         DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
     buttons.push(
-        { id: 'dismiss-gallery-card', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-        { id: 'dismiss-gallery-card', box: box(0, 0, DESIGN_W, plate.y) },
-        { id: 'dismiss-gallery-card', box: box(0, plate.y, plate.x, plate.h) },
-        { id: 'dismiss-gallery-card', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+        ...dismissBand(plate, 'dismiss-gallery-card'),
     );
     return { buttons, signinCells: [] };
 }
@@ -503,10 +477,7 @@ function dailyLayout(): MetaLayout {
     buttons.push({ id: 'close-daily', box: box(close.cx - TOUCH_MIN / 2,
         DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
     buttons.push(
-        { id: 'dismiss-daily', box: box(0, plate.y + plate.h, DESIGN_W, DESIGN_H - plate.y - plate.h) },
-        { id: 'dismiss-daily', box: box(0, 0, DESIGN_W, plate.y) },
-        { id: 'dismiss-daily', box: box(0, plate.y, plate.x, plate.h) },
-        { id: 'dismiss-daily', box: box(plate.x + plate.w, plate.y, DESIGN_W - plate.x - plate.w, plate.h) },
+        ...dismissBand(plate, 'dismiss-daily'),
     );
     return { buttons, signinCells: [] };
 }

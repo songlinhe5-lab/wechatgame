@@ -7,12 +7,15 @@
  * `[WXG-T-1217]` 包 1A 扩展：三档模版预设 `DIALOG_PRESETS` + 按钮行 / 遮罩 / 动效常量
  * （spec `beads-dialog-template-kit §3.1`；消费面 = `view/dialog-template.ts`）。
  *
- * `[WXG-T-1220]` 包 2：纯几何（静止态布局单源 + 同源命中）自 `view/dialog-template.ts`
- * 下沉本件（spec `beads-dialog-template-menu §2`）——`systems/` 与 `view/` 共用同一份布局
- * 缓存单源；`view/dialog-template.ts` 原样 re-export，对外签名 100% 兼容。
+ * `[WXG-T-1220]` 包 2：纯几何（静止态布局单源 + 同源命中）与**纯数学动效采样**
+ * （`sampleDialogMotion` / `DIALOG_MOTION_IDLE`）自 `view/dialog-template.ts` 下沉本件
+ * （spec `beads-dialog-template-menu §2`、`[T-Fix-01]`）——`systems/` / `game/` / `view/`
+ * 共用同一份布局与采样单源，并解除 `game → view` 运行时依赖（`L6-direction`）；
+ * `view/dialog-template.ts` 原样 re-export，对外签名 100% 兼容。
  *
  * ⛔ 属表现层几何，**不进 `systems-index.md §3`**（判例 K-052：表现层参数不入冻结表）。
  */
+import { Easings, type ModalPhase } from '../../../framework/index';
 import { TOUCH_MIN } from './board';
 import { DESIGN_H, DESIGN_W, dialogShiftY, liveDesignHeight } from './layout';
 import { PANEL_IN_MS, PANEL_OUT_MS, PANEL_SCRIM_ALPHA, PANEL_SCRIM_RGB, SETTINGS_SCRIM_ALPHA } from './menu';
@@ -335,4 +338,74 @@ export function hitTestDialogTemplate(layout: DialogLayout, x: number, y: number
   }
   if (inBox(layout.plate, x, y, 0)) return HIT_CONTENT;
   return HIT_SCRIM;
+}
+
+// ───────────────────── [WXG-T-1220] 包 2 · 纯数学动效采样（`[T-Fix-01]` 下沉）
+
+/** 动效采样（scale/alpha 供面板，scrimAlphaMul 供路由遮罩）。 */
+export interface DialogMotionSample {
+  readonly scale: number;
+  readonly alpha: number;
+  readonly scrimAlphaMul: number;
+}
+/** {@link sampleDialogMotion} 的复用写槽（热路径免分配）。 */
+export interface MutableDialogMotionSample {
+  scale: number;
+  alpha: number;
+  scrimAlphaMul: number;
+}
+
+/** 静止态（`open` / `progress >= 1`）唯一引用 ⇒ 恒等帧零漂移零分配（K-186）。 */
+export const DIALOG_MOTION_IDLE: DialogMotionSample = Object.freeze({ scale: 1, alpha: 1, scrimAlphaMul: 1 });
+
+/** 全隐态（`closed` / `progress <= 0`）唯一引用。 */
+const MOTION_ZERO: DialogMotionSample = Object.freeze({ scale: 0, alpha: 0, scrimAlphaMul: 0 });
+
+function clampUnit(v: number): number {
+  // `[T-Fix-02]` 非有限值兜底归 0（`NaN` / `±Infinity` ⇒ 零绘制，⛔ 不泄漏 NaN 几何）。
+  if (!Number.isFinite(v)) return 0;
+  return v < 0 ? 0 : v > 1 ? 1 : v;
+}
+
+/**
+ * 采样弹入弹出（spec §3.3-2）。`open` / `progress >= 1` ⇒ `DIALOG_MOTION_IDLE` 原引用；
+ * `closed` / `progress <= 0` ⇒ `MOTION_ZERO` 原引用；动态帧传 `out` 则写槽免分配。
+ * `reduceMotion` ⇒ 零缩放纯淡入淡出。
+ */
+export function sampleDialogMotion(
+  modalState: ModalPhase,
+  progress: number,
+  reduceMotion: boolean,
+  out?: MutableDialogMotionSample,
+): DialogMotionSample {
+  // `[T-Fix-02]` 非有限进度（`NaN` / `±Infinity`）与 `closed` / `<=0` 同档 ⇒ `MOTION_ZERO`。
+  if (modalState === 'closed' || !Number.isFinite(progress) || progress <= 0) return MOTION_ZERO;
+  if (modalState === 'open' || progress >= 1) return DIALOG_MOTION_IDLE;
+  const t = clampUnit(progress);
+  let scale: number;
+  let alpha: number;
+  let mul: number;
+  if (reduceMotion) {
+    scale = 1;
+    alpha = t;
+    mul = t;
+  } else if (modalState === 'opening') {
+    scale = DIALOG_MOTION.enterScaleFrom + (1 - DIALOG_MOTION.enterScaleFrom) * Easings.easeOutBack(t);
+    alpha = t / DIALOG_MOTION.enterAlphaDurationFrac;
+    if (alpha > 1) alpha = 1;
+    mul = Easings.easeOutQuad(t);
+  } else {
+    const u = 1 - t;
+    const eased = Easings.easeInQuad(u);
+    scale = 1 - (1 - DIALOG_MOTION.exitScaleTo) * eased;
+    alpha = 1 - eased;
+    mul = alpha;
+  }
+  if (out !== undefined) {
+    out.scale = scale;
+    out.alpha = alpha;
+    out.scrimAlphaMul = mul;
+    return out;
+  }
+  return { scale, alpha, scrimAlphaMul: mul };
 }
