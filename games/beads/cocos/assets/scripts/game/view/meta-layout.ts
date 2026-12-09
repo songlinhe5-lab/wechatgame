@@ -6,7 +6,7 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+import { DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
@@ -398,88 +398,86 @@ function levelDetailLayout(): MetaLayout {
     };
 }
 
-/** [WXG-T-1186] 展厅：章节翻页 + 3×3 收藏墙 + 底部返回 / 右上 ✕ / 牌外关闭。 */
+/**
+ * `[WXG-T-1186]` 展厅总览：章节翻页 `‹ ›` + 3×3 收藏墙 + 底部返回 / 右上 ✕ / 牌外关闭。
+ * `[WXG-T-1220 §3.2-7]` 整版切 tall 模版（1 钮）：底钮 / ✕ / 牌外带全取
+ * `computeDialogLayout`（与 `drawDialogTemplate` 同引用），内容带锚相对 `content` 顶缘
+ * （单源 `GALLERY_GEO.band`）⇒ 绘制与命中同源 §20-4。
+ */
 function galleryLayout(): MetaLayout {
-    const plate = levelDetailPlate();
-    const shift = dialogShiftY();
+    const dlg = computeDialogLayout('tall', 1, true);
+    const c = dlg.content;
     const g = GALLERY_GEO;
-    const downBox = (b: { readonly x: number; readonly yDown: number; readonly w: number; readonly h: number }): Box =>
-        box(b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h);
+    const top = c.y + c.h;
     const buttons: MetaButton[] = [
-        { id: 'gallery-prev-arc', box: downBox(g.arcPrev) },
-        { id: 'gallery-next-arc', box: downBox(g.arcNext) },
-        { id: 'close-gallery', box: downBox(g.back) },
+        { id: 'gallery-prev-arc', box: box(c.x, top - g.band.arcBtnTopDown - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
+        { id: 'gallery-next-arc', box: box(c.x + c.w - TOUCH_MIN, top - g.band.arcBtnTopDown - TOUCH_MIN, TOUCH_MIN, TOUCH_MIN) },
     ];
+    const wall = g.wall;
+    const wallX = c.x + (c.w - (wall.pitchX * (WALL_COLS - 1) + wall.cellW)) / 2;
+    const wallTop = top - g.band.wallTopDown;
     for (let slot = 0; slot < WALL_COLS * WALL_ROWS; slot += 1) {
         const row = (slot / WALL_COLS) | 0;
         const col = slot % WALL_COLS;
         buttons.push({
             id: 'gallery-pick',
             slot,
-            box: box(g.grid.left + col * g.grid.pitchX,
-                g.grid.topUp - g.grid.cellH - row * g.grid.pitchY + shift,
-                g.grid.cellW, g.grid.cellH),
+            box: box(wallX + col * wall.pitchX, wallTop - wall.cellH - row * wall.pitchY, wall.cellW, wall.cellH),
         });
     }
-    const close = g.close;
-    buttons.push({ id: 'close-gallery', box: box(close.cx - TOUCH_MIN / 2,
-        DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
     buttons.push(
-        ...dismissBand(plate, 'dismiss-gallery'),
+        { id: 'close-gallery', box: dlg.buttons[0]!.hit as Box },
+        { id: 'close-gallery', box: dlg.closeHit as Box }, // 刻槽 ✕ = 模版 closeHit（88²）
+        ...dismissBand(dlg.plate, 'dismiss-gallery'),
     );
     return { buttons, signinCells: [] };
 }
 
+/** 纪念卡底钮行 id（与 `DIALOG_BUTTON_ROW.three` 三槽同序：返回 / 禅意重拼 / 分享海报）。 */
+const GALLERY_CARD_BTN_IDS: readonly MetaAction[] = ['close-gallery-card', 'gallery-start-zen', 'gallery-share-poster'];
+
 /** [WXG-T-1186] 纪念卡：4 枚材质 pill + 返回 / 右上 ✕ / 牌外关闭（无进关入口）。 */
 function galleryCardLayout(): MetaLayout {
-    const plate = levelDetailPlate();
-    const shift = dialogShiftY();
+    // `[WXG-T-1189 · TODO-MT-03]` 三钮行由模版托管（`146×76` 距 14、热区 88）；
+    // pill 行与 `cardInfo` 同样相对 `content`（单源 `GALLERY_GEO.cardBand`）。
+    const dlg = computeDialogLayout('tall', 3, true);
+    const c = dlg.content;
     const g = GALLERY_GEO;
+    const top = c.y + c.h;
+    const s = g.cardStyles;
+    const stylesX = c.x + (c.w - (s.pitchX * 3 + s.w)) / 2;
+    const stylesTop = top - g.cardBand.stylesTopDown;
     const buttons: MetaButton[] = [];
     for (let slot = 0; slot < 4; slot += 1) {
         buttons.push({ id: 'gallery-select-style', slot,
-            box: box(g.cardStyles.x + slot * g.cardStyles.pitchX,
-                DESIGN_H - g.cardStyles.yDown - g.cardStyles.h + shift,
-                g.cardStyles.w, g.cardStyles.h) });
+            box: box(stylesX + slot * s.pitchX, stylesTop - s.h, s.w, s.h) });
     }
-    // [WXG-T-1187] 底部对称钮组（几何单源 GALLERY_GEO，热区与绘制同源）。
-    // [WXG-T-1189 · TODO-MT-03] 双钮扩为三钮：返回 / 禅意重拼 / 分享海报。
-    buttons.push({ id: 'close-gallery-card', box: box(g.cardBack.x,
-        DESIGN_H - g.cardBack.yDown - g.cardBack.h + shift, g.cardBack.w, g.cardBack.h) });
-    buttons.push({ id: 'gallery-start-zen', box: box(g.cardZen.x,
-        DESIGN_H - g.cardZen.yDown - g.cardZen.h + shift, g.cardZen.w, g.cardZen.h) });
-    buttons.push({ id: 'gallery-share-poster', box: box(g.cardShare.x,
-        DESIGN_H - g.cardShare.yDown - g.cardShare.h + shift, g.cardShare.w, g.cardShare.h) });
-    const close = g.close;
-    buttons.push({ id: 'close-gallery-card', box: box(close.cx - TOUCH_MIN / 2,
-        DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+    for (let i = 0; i < GALLERY_CARD_BTN_IDS.length; i += 1) {
+        buttons.push({ id: GALLERY_CARD_BTN_IDS[i]!, box: dlg.buttons[i]!.hit as Box });
+    }
     buttons.push(
-        ...dismissBand(plate, 'dismiss-gallery-card'),
+        { id: 'close-gallery-card', box: dlg.closeHit as Box },
+        ...dismissBand(dlg.plate, 'dismiss-gallery-card'),
     );
     return { buttons, signinCells: [] };
 }
 
 /**
  * `[WXG-T-1190]` 每日挑战弹窗：底双钮（今日好友榜 / 开始挑战）+ 右上 ✕ + 牌外关闭。
- * 几何单源 {@link DAILY_GEO}（绘制与命中同表，§20-4）；钮 `236×88 ≥ TOUCH_MIN`。
+ * `[WXG-T-1220 §3.2-7]` 钮行 / ✕ / 牌外带全取 `computeDialogLayout('tall', 2, true)`（模版托管绘制）；
+ * 内容带锚单源 `DAILY_GEO`（`config/tuning/daily-challenge.ts` 的 `band`），本件不再重复写数字。
  */
 function dailyLayout(): MetaLayout {
-    const plate = levelDetailPlate();
-    const shift = dialogShiftY();
-    const g = DAILY_GEO;
-    const downBox = (b: { readonly x: number; readonly yDown: number; readonly w: number; readonly h: number }): Box =>
-        box(b.x, DESIGN_H - b.yDown - b.h + shift, b.w, b.h);
-    const buttons: MetaButton[] = [
-        { id: 'daily-open-rank', box: downBox(g.btnRank) },
-        { id: 'daily-start', box: downBox(g.btnStart) },
-    ];
-    const close = g.close;
-    buttons.push({ id: 'close-daily', box: box(close.cx - TOUCH_MIN / 2,
-        DESIGN_H - close.cyDown + shift - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
-    buttons.push(
-        ...dismissBand(plate, 'dismiss-daily'),
-    );
-    return { buttons, signinCells: [] };
+    const dlg = computeDialogLayout('tall', 2, true);
+    return {
+        buttons: [
+            { id: 'daily-open-rank', box: dlg.buttons[0]!.hit as Box },
+            { id: 'daily-start', box: dlg.buttons[1]!.hit as Box },
+            { id: 'close-daily', box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, 'dismiss-daily'),
+        ],
+        signinCells: [],
+    };
 }
 
 /**

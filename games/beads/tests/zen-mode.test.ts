@@ -136,6 +136,7 @@ function openGalleryCard(r: ZenRig, slot = 0) {
   const pick = pointFor(r.shell, 'gallery', 'gallery-pick', slot);
   expect(r.shell.tapMeta(pick.x, pick.y)).toBe(true);
   expect(r.shell.overlay).toBe('gallery-card');
+  r.shell.update(0.25); // `[WXG-T-1220 包 2 · Task 4.1]` 纪念卡整版走模版 ⇒ 推进 Q 弹至稳态才落笔
 }
 
 function clearPanelCenter(id: 'next' | 'retry' | 'menu') {
@@ -179,26 +180,27 @@ function placeBeads(game: BeadsGame, count: number): void {
 }
 
 describe('WXG-T-1189 Scenario 1 · 纪念卡三钮几何与 0 心免体力进禅意', () => {
-  it('cardBack/cardZen/cardShare 对称 156×88 间距 14；0 心点击中钮 ⇒ zen playing 且不扣心不拉广告；总览页无禅意钮', () => {
+  it('cardBack/cardZen/cardShare 对称 146×88 间距 14；0 心点击中钮 ⇒ zen playing 且不扣心不拉广告；总览页无禅意钮', () => {
     const r = zenRig({
       starsByUid: { [KEYS[0]!]: 3 },
       maxUnlockedKey: KEYS[8],
       lastPlayedKey: KEYS[2], // 主线游标 L3
     }, { metaOverrides: { staminaCur: 0 } });
+    // `[WXG-T-1220 包 2 · Task 4.1]` 钮行切 `tall` 模版 `DIALOG_BUTTON_ROW.three`（146×76 距 14、热区 88）。
     const card = metaLayout('gallery-card').buttons;
-    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 156)!;
+    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 146)!;
     const zen = card.find((b) => b.id === 'gallery-start-zen')!;
     const share = card.find((b) => b.id === 'gallery-share-poster')!;
-    expect(back.box.x).toBe(132);
+    expect(back.box.x).toBe(142);
     expect(zen.box.x).toBe(302);
-    expect(share.box.x).toBe(472);
+    expect(share.box.x).toBe(462);
     for (const b of [back, zen, share]) {
-      expect(b.box.w).toBe(156);
+      expect(b.box.w).toBe(146);
       expect(b.box.h).toBe(88);
     }
     expect(zen.box.x - (back.box.x + back.box.w)).toBe(14);
     expect(share.box.x - (zen.box.x + zen.box.w)).toBe(14);
-    expect(share.box.x + share.box.w).toBe(628); // 与 cardInfo [132, 628] 齐边
+    expect(share.box.x + share.box.w).toBe(608); // 总宽 466 ≤ tall 内容框 509
     expect(metaLayout('gallery').buttons.some((b) => b.id === 'gallery-start-zen')).toBe(false);
     expect(r.shell.play.levelIndex).toBe(2);
     openGalleryCard(r);

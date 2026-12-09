@@ -10,7 +10,8 @@ import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { ARCS } from '../src/config/arcs.js';
 import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../src/config/bead-styles/registry.js';
-import { DESIGN_H, DESIGN_W, STAR_MAX, WALL_ROWS, tierSecondsFor } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, GALLERY_GEO, STAR_MAX, WALL_ROWS, tierSecondsFor } from '../src/config/tuning.js';
+import { computeDialogLayout } from '../src/view/dialog-template.js';
 import { hitTestMeta, metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { drawBeadFace } from '../src/view/menu-signage.js';
@@ -62,6 +63,7 @@ function view(shell: BeadsShell) {
 }
 
 function frame(shell: BeadsShell) {
+  shell.update(0.25); // `[WXG-T-1220 包 2 · Task 4.1]` 展厅整版走模版 ⇒ 推进 Q 弹至稳态才落笔（同 `beads-shell.test.ts` 判例）
   const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
   b.begin();
   shell.buildRenderModel(b);
@@ -257,10 +259,14 @@ describe('WXG-T-1186 Gallery', () => {
       | undefined;
     expect(hint).toBeDefined();
     expect(hint!.fill).toBe(DEFAULT_PALETTE.danger);
-    // 作品底缘 yDown 690 ⇔ yUp `DESIGN_H - 690`；材质条视觉顶 yDown 752 ⇔ yUp `DESIGN_H - 752`。
-    // 提示中线须落在开区间 (DESIGN_H - 752, DESIGN_H - 690) 内 ⇒ 与作品框零重叠。
-    expect(hint!.y).toBeGreaterThan(DESIGN_H - 752);
-    expect(hint!.y).toBeLessThan(DESIGN_H - 690);
+    // `[WXG-T-1220 包 2 · Task 4.1]` 锚定内容带：提示中线落在珠面底缘与 pill 视觉顶缘之间（零重叠）。
+    const c = computeDialogLayout('tall', 3, true).content;
+    const band = GALLERY_GEO.cardBand;
+    const s = GALLERY_GEO.cardStyles;
+    const beadBottom = c.y + c.h - band.beadTopDown - band.beadSize;
+    const stylesVisualTop = c.y + c.h - band.stylesTopDown - (s.h - s.visualH) / 2;
+    expect(hint!.y).toBeLessThan(beadBottom);
+    expect(hint!.y).toBeGreaterThan(stylesVisualTop);
     r.shell.dispose();
   });
 

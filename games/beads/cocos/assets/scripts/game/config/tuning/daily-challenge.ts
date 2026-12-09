@@ -2,11 +2,8 @@
  * `[WXG-T-1190]` 每日同图挑战调参位（TODO-MT-04 · Q1/Q2/Q3=A）。
  *
  * ⚠ 本表数值属**非冻结 playtest 调参位**，不在 `systems-index.md §3` 冻结清单内
- * （零改动 §3）；口径与 `tuning/gallery.ts` 同族：几何复用关卡详情木牌 581×1044，
- * 坐标 = 设计帧 750×1334 的 Figma 原生 **y 向下**锚点（同 {@link LEVEL_DETAIL_GEO}）。
+ * （零改动 §3）；口径与 `tuning/gallery.ts` 同族。
  */
-
-import { LEVEL_DETAIL_GEO } from './level-detail';
 
 /** 每日选图池上限：只取 `difficultyOf().tier ≤ 2`（简单/中等/难）。 */
 export const DAILY_POOL_MAX_TIER = 2;
@@ -36,23 +33,32 @@ export const DAILY_MENU_BTN = { x: 586, gapY: 8, w: 140, h: 88 } as const;
 export const DAILY_HUD_CHIP_W = 140;
 
 /**
- * 每日挑战弹窗几何（木牌 = 关卡详情同款 581×1044，`plate/title/close` 直接复用）。
- * 7 日连胜槽：`7×64 + 6×8 = 496`，左右缘对齐 `[132, 628]`；底双钮 236×88、间距 24。
+ * 每日挑战弹窗几何。`[WXG-T-1220 包 2 · Task 4.1]`（spec `beads-dialog-template-menu §3.3-7`）：
+ * 锚口径由「关卡详情木牌 `581×1044` 的 Figma y 向下」改为 **tall 模版
+ * `computeDialogLayout('tall', 2, true).content`（`509×694`）顶缘相对、y 向下**；
+ * 牌 / 标题 / ✕ / 底双钮（`216×76` 距 24）全部由 `drawDialogTemplate` 单源 ⇒ `plate` /
+ * `title` / `close` / `btnRank` / `btnStart` 出表（全仓 grep 零其他消费者）。
+ * 溢出预算：日期 + 难度 + `224²` 珠面 + 7 日连胜（64）+ 状态 + 提示
+ * ⇒ `553 ≤ 694`（spec `≤560`）。
  */
 export const DAILY_GEO = {
-  plate: LEVEL_DETAIL_GEO.plate,
-  title: LEVEL_DETAIL_GEO.title,
-  close: LEVEL_DETAIL_GEO.close,
-  /** 今日作品预览（珠面居中）。 */
-  art: { cx: 380, yDown: 660, size: 224 },
-  /** 7 日连胜槽行（第 3、7 格带加赠标）。 */
-  streakRow: { x: 132, yDown: 748, cellW: 64, cellH: 64, gapX: 8 },
-  /** 状态行中线（「今日已完成 · 连胜 N 天」等）。 */
-  statusYDown: 848,
-  /** 提示行中线（规则/奖励文案）。 */
-  hintYDown: 896,
-  /** 底左钮「今日好友榜」。 */
-  btnRank: { x: 132, yDown: 1038, w: 236, h: 88 },
-  /** 底右钮「开始挑战 / 再刷高分」。 */
-  btnStart: { x: 392, yDown: 1038, w: 236, h: 88 },
+  /** 内容带锚（`content` 顶缘相对，y 向下）。 */
+  band: {
+    /** 日期行中线。 */
+    dateCyDown: 26,
+    /** 难度行中线。 */
+    difficultyCyDown: 76,
+    /** 今日作品预览顶缘（水平居中于 `content`）。 */
+    artTopDown: 110,
+    /** 珠面边长（沿用旧稿 `224²`）⇒ 底缘 `110 + 224 = 334`。 */
+    artSize: 224,
+    /** 7 日连胜槽行顶缘（`7×64 + 6×8 = 496 ≤ 509`，水平居中）⇒ 底缘 `376 + 64 = 440`。 */
+    streakTopDown: 376,
+    /** 状态行中线（「今日已完成 · 连胜 N 天」等）。 */
+    statusCyDown: 486,
+    /** 提示行中线（规则 / 奖励文案）。 */
+    hintCyDown: 540,
+  },
+  /** 7 日连胜槽单元格（第 3、7 格带加赠标）：日号 = 格顶下 `dayDrop`，加赠 = 格底上 `bonusRise`。 */
+  streakCell: { w: 64, h: 64, gapX: 8, dayDrop: 16, bonusRise: 14 },
 } as const;

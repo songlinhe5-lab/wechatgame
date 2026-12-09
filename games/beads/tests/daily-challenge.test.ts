@@ -42,7 +42,7 @@ import {
   isConsecutiveDateKey, parseDateKeyYmd, pickDailyLevelIndex, prevDateKey,
 } from '../src/systems/daily-challenge.js';
 import { difficultyOf } from '../src/game/difficulty.js';
-import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
+import { metaLayout, hitTestMeta, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { anchoredGeo } from '../src/view/meta-layout.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { simpleTestLevel } from './helpers.js';
@@ -533,19 +533,32 @@ describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心
     r.shell.dispose();
   });
 
-  it('每日弹窗热区表：底双钮 236×88 间距 24、七框两两零重叠', () => {
+  it('每日弹窗热区表：底双钮 216×88 间距 24、除模版 ✕ 牌外溢腿外两两零重叠', () => {
+    // `[WXG-T-1220 包 2 · Task 4.1]` 钮行切 `tall` 模版 `DIALOG_BUTTON_ROW.two`（`216×76` 距 24、热区 88）。
     const btns = metaLayout('daily').buttons;
     const rank = btns.find((b) => b.id === 'daily-open-rank')!;
     const start = btns.find((b) => b.id === 'daily-start')!;
-    expect(rank.box.w).toBe(236);
-    expect(start.box.w).toBe(236);
+    expect(rank.box.w).toBe(216);
+    expect(start.box.w).toBe(216);
     expect(rank.box.h).toBe(88);
     expect(start.box.h).toBe(88);
+    expect(rank.box.x).toBe(147); // 牌居中 84.5 + (581-456)/2
     expect(start.box.x - (rank.box.x + rank.box.w)).toBe(24);
     for (let i = 0; i < btns.length; i += 1) {
       for (let j = i + 1; j < btns.length; j += 1) {
-        expect(boxesOverlap(btns[i]!.box, btns[j]!.box),
-          `弹窗钮重叠 ${btns[i]!.id} × ${btns[j]!.id}`).toBe(false);
+        const a = btns[i]!;
+        const b = btns[j]!;
+        if (!boxesOverlap(a.box, b.box)) continue;
+        // 唯一合法相交：模版 ✕ 热区（88² 同心外扩、`closeInsetRight 40 < 44`）在牌右缘外溢 4px
+        // × `dismissBand` 右侧带。两者语义同为「关每日弹窗」⇒ 无歧义；且交点必须按 `dailyLayout`
+        // 的 push 序落 `close-daily`（⛔ 死区 / ⛔ 落到别的弹窗动作）。
+        expect(`${a.id}×${b.id}`, '弹窗钮重叠对只允许 close-daily × dismiss-daily')
+          .toBe('close-daily×dismiss-daily');
+        const ix = Math.max(a.box.x, b.box.x);
+        const ix2 = Math.min(a.box.x + a.box.w, b.box.x + b.box.w);
+        const iy = Math.max(a.box.y, b.box.y);
+        const iy2 = Math.min(a.box.y + a.box.h, b.box.y + b.box.h);
+        expect(hitTestMeta('daily', (ix + ix2) / 2, (iy + iy2) / 2)?.id).toBe('close-daily');
       }
     }
   });

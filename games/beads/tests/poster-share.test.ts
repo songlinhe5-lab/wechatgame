@@ -147,29 +147,31 @@ function posterModel(over: Partial<PosterCardModel> = {}): PosterCardModel {
 }
 
 describe('WXG-T-1187 Scenario 1 · 纪念卡钮组几何与命中同源', () => {
-  // [WXG-T-1189 · TODO-MT-03] 双钮扩为对称三钮（返回 / 禅意重拼 / 分享海报），几何断言同步。
+  // [WXG-T-1189 · TODO-MT-03] 双钮扩为对称三钮（返回 / 禅意重拼 / 分享海报）。
+  // `[WXG-T-1220 包 2 · Task 4.1]` 钮行改由 `tall` 模版托管 ⇒ 几何同步为 `DIALOG_BUTTON_ROW.three`
+  // （`146×76` 距 14、热区高 88）；牌居中设 84.5 ⇒ 三钮 x = 142 / 302 / 462，右缘 608。
   it('cardBack / cardZen / cardShare 对称落位，总览页无禅意钮', () => {
     const card = metaLayout('gallery-card').buttons;
-    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 156)!;
+    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 146)!;
     const zen = card.find((b) => b.id === 'gallery-start-zen')!;
     const share = card.find((b) => b.id === 'gallery-share-poster')!;
-    expect(back.box.x).toBe(132);
+    expect(back.box.x).toBe(142);
     expect(back.box.h).toBe(88);
     expect(zen.box.x).toBe(302);
-    expect(zen.box.w).toBe(156);
+    expect(zen.box.w).toBe(146);
     expect(zen.box.h).toBe(88);
-    expect(share.box.x).toBe(472);
-    expect(share.box.w).toBe(156);
+    expect(share.box.x).toBe(462);
+    expect(share.box.w).toBe(146);
     expect(share.box.h).toBe(88);
-    // 三钮间距 14、零重叠、与 cardInfo x∈[132,628] 齐边、均 ≥ TOUCH_MIN(88)。
+    // 三钮间距 14、零重叠、总宽 466 ≤ tall 内容框 509、均 ≥ TOUCH_MIN(88)。
     expect(zen.box.x - (back.box.x + back.box.w)).toBe(14);
     expect(share.box.x - (zen.box.x + zen.box.w)).toBe(14);
-    expect(share.box.x + share.box.w).toBe(628);
+    expect(share.box.x + share.box.w).toBe(608);
     const gallery = metaLayout('gallery').buttons;
     expect(gallery.some((b) => b.id === 'gallery-share-poster')).toBe(false);
     expect(gallery.some((b) => b.id === 'gallery-start-zen')).toBe(false);
     const overviewBack = gallery.find((b) => b.id === 'close-gallery' && b.box.w === 280)!;
-    expect(overviewBack.box.x).toBe(240);
+    expect(overviewBack.box.x).toBe(235); // 单钮 `280×76` 居中（牌 x 84.5 + (581-280)/2）
   });
 
   it('纪念卡帧渲染「分享海报」确认钮且点击命中派发', () => {
@@ -185,6 +187,7 @@ describe('WXG-T-1187 Scenario 1 · 纪念卡钮组几何与命中同源', () => 
 });
 
 function frameTexts(shell: BeadsShell): string[] {
+  shell.update(0.25); // `[WXG-T-1220 包 2 · Task 4.1]` 纪念卡整版走模版 ⇒ 推进 Q 弹至稳态才落笔
   const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
   b.begin();
   shell.buildRenderModel(b);
@@ -498,6 +501,7 @@ describe('WXG-T-1187 T-Fix-01..03 · 一轮盲审返工硬断言', () => {
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
     expect(view(r.shell).galleryShareHint).toBe('已发起分享');
+    r.shell.update(0.25); // `[WXG-T-1220 包 2 · Task 4.1]` 整版走模版 ⇒ 推进 Q 弹至稳态才落笔
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     b.begin();
     r.shell.buildRenderModel(b);
