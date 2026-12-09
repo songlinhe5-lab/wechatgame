@@ -32,6 +32,6 @@
 - [x] 交互验证：浏览器打开 `?game=beads&dialogPreview=medium-2` 可流畅切换预设/钮数/叉/遮罩/安全框并重播 Q 弹入出场动效
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1218` 完成状态与审图结论（短模版最终定稿高度）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1218` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推，⛔ 不夹带工作树预存脏件），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1218` 完成状态与审图结论（短模版最终定稿高度 404，二次盲审 PASS 零 P0/P1，2 条非阻断 P2 备忘；解锁包 2/3）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1218` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，活跃 253，nextId 257）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推，⛔ 不夹带工作树预存脏件），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

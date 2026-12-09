@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "eebd6dc7bd7591fea5ca07ea38c7a912f51c3de45699f383f16ba36414661d61",
+      "sha256": "32a65fe8f4380135f170388de5195f969c0029ba93ae8056eec2f762c434fa0d",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 552390 16036 normal",
+          "summary": "1 production/TASKS-DETAIL.md 553056 16036 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "b747434db3edcd76eb2e41a14878c8cefaf96d6ee23f64aab61dd377e531f7fb",
+      "sha256": "41f93dd567ce145c07cc2e2cfc596f0e49a20db25a9cd30629cac5d4338ea7bc",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 517 行 / 162921 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 517 行 / 163120 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16036 行 / 552390 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16036 行 / 553056 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -80936,9 +80936,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 552390,
+      "tokens": 553056,
       "lines": 16036,
-      "sha256": "dba8398378f7e10c19bfbc674e471e6e24053d5472a5d5b9213a97f01d349a55",
+      "sha256": "91a716a9f570d56dbb9a82abfd1052884252a189c2f75740121244fe535149c0",
       "tier": "normal",
       "sections": [
         {
@@ -80946,7 +80946,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 16037,
-          "tokens": 552374,
+          "tokens": 553040,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101074,7 +101074,7 @@
           "level": 2,
           "startLine": 16006,
           "endLine": 16017,
-          "tokens": 363,
+          "tokens": 1029,
           "summary": "标题：对话框统一样式模版·包1B Figma模版与Harness预览",
           "keywords": [
             "WXG",
@@ -101097,9 +101097,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 162921,
+      "tokens": 163120,
       "lines": 517,
-      "sha256": "b745f58202f57be6a76033eec61c9de74b12fd5cbf2eed52bcca8f160e7859d2",
+      "sha256": "b46d8d47a4abbd6b6cbbcbab28a8592e0155c8e418e970680aa32964066d9b6d",
       "tier": "hot",
       "sections": [
         {
@@ -101107,7 +101107,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 518,
-          "tokens": 162912,
+          "tokens": 163111,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -127710,9 +127710,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-preview/checklist.md",
-      "tokens": 1082,
+      "tokens": 1127,
       "lines": 37,
-      "sha256": "7a5bee3870665b33cfc83bbf7870b3173511e244172c10c489b603b034683d5d",
+      "sha256": "95eaf1676d369268db26e2bbe98fcbab34074215d18ba146fbc9d38001358807",
       "tier": "normal",
       "sections": [
         {
@@ -127720,7 +127720,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 38,
-          "tokens": 1053,
+          "tokens": 1098,
           "summary": "关联：production/specs/beads-dialog-template-preview/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -127797,8 +127797,8 @@
           "level": 2,
           "startLine": 34,
           "endLine": 38,
-          "tokens": 112,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 157,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
