@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "c6d8101caae7ec9a4773ae67da822dfe0ca032a5160843d7173359677fca92d1",
+      "sha256": "eebd6dc7bd7591fea5ca07ea38c7a912f51c3de45699f383f16ba36414661d61",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 75246,
-      "lines": 501,
-      "sha256": "5d432a60c58c00688e95315dee46ba1fd4b0d596fe04675418990054e5ca17bb",
+      "tokens": 75453,
+      "lines": 503,
+      "sha256": "a333f265873530ea47e7dac160b1e540974573f45e5abf285ae7a81d4701c1d9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 502,
-          "tokens": 75227,
+          "endLine": 504,
+          "tokens": 75434,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 498,
-          "tokens": 70174,
+          "endLine": 500,
+          "tokens": 70381,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 499,
-          "endLine": 502,
+          "startLine": 501,
+          "endLine": 504,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -127710,17 +127710,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-preview/checklist.md",
-      "tokens": 761,
-      "lines": 29,
-      "sha256": "86fbf215a2c30315d9c8f531aa791bbc6eda556cea4cfd1209884d99377f7d75",
+      "tokens": 895,
+      "lines": 37,
+      "sha256": "237984303c43f34b51449a21e7cd7bdc91c8ff1c6d2cf52270b749a4c1a25846",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框统一样式模版 · 包 1B（Figma 模版页与 Harness 效果预览）",
           "level": 1,
           "startLine": 1,
-          "endLine": 30,
-          "tokens": 732,
+          "endLine": 38,
+          "tokens": 866,
           "summary": "关联：production/specs/beads-dialog-template-preview/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -127737,7 +127737,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 154,
-          "summary": "[ ] 全部新增与修改代码文件严格落在 spec.md §4 白名单内（仅 dev/harness/dialog-tem",
+          "summary": "[x] 全部新增与修改代码文件严格落在 spec.md §4 白名单内（仅 dev/harness/dialog-tem",
           "keywords": [
             "§4",
             "spec",
@@ -127753,7 +127753,7 @@
           "startLine": 10,
           "endLine": 14,
           "tokens": 73,
-          "summary": "[ ] L1：未手工编辑任何 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑任何 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -127767,7 +127767,7 @@
           "startLine": 15,
           "endLine": 19,
           "tokens": 51,
-          "summary": "[ ] node tools/scripts/serve-harness.mjs --build-only 通过",
+          "summary": "[x] node tools/scripts/serve-harness.mjs --build-only 通过",
           "keywords": [
             "Track",
             "node",
@@ -127781,9 +127781,9 @@
           "anchor": "§4 双轨交付物核验",
           "level": 2,
           "startLine": 20,
-          "endLine": 25,
-          "tokens": 258,
-          "summary": "[ ] Track 1（Figma · Antigravity）：PBIK3RbfGlfzFsAnd97ZsP 已新增 ",
+          "endLine": 33,
+          "tokens": 392,
+          "summary": "[x] Track 1（Figma · Antigravity）：PBIK3RbfGlfzFsAnd97ZsP 已新增 ",
           "keywords": [
             "Track",
             "Figma",
@@ -127795,8 +127795,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 26,
-          "endLine": 30,
+          "startLine": 34,
+          "endLine": 38,
           "tokens": 112,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -128095,7 +128095,7 @@
       "path": "production/specs/beads-dialog-template-preview/tasks.md",
       "tokens": 1720,
       "lines": 58,
-      "sha256": "4de59f3fca78ecbf97245587a0be05503bcde0bfe2ba654778042426d6892d46",
+      "sha256": "05a90d58e8b80d77d476ff8600e7757c9d3acc90c96bd78082fd3bdedb4f63a7",
       "tier": "normal",
       "sections": [
         {
@@ -128147,7 +128147,7 @@
           "startLine": 19,
           "endLine": 26,
           "tokens": 285,
-          "summary": "[ ] Task 1: 在 Figma PBIK3RbfGlfzFsAnd97ZsP 创建 对话框统一模版 页",
+          "summary": "[x] Task 1: 在 Figma PBIK3RbfGlfzFsAnd97ZsP 创建 对话框统一模版 页",
           "keywords": [
             "use_figma",
             "Track",
@@ -128163,7 +128163,7 @@
           "startLine": 27,
           "endLine": 50,
           "tokens": 685,
-          "summary": "[ ] Task 2: 搭建 ?game=beads&dialogPreview=<preset> 实时交互预览页",
+          "summary": "[x] Task 2: 搭建 ?game=beads&dialogPreview=<preset> 实时交互预览页",
           "keywords": [
             "dialog-template.ts",
             "Track",

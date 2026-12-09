@@ -133,8 +133,11 @@ export const DIALOG_BUTTON_ROW = Object.freeze({
   three: Object.freeze({ w: 146, gap: 14 }),
 } as const);
 
-/** 短模版候选牌高（拍板前占位 404；1B 出 Harness 多档截图后定档）。 */
-export const DIALOG_SHORT_HEIGHT_CANDIDATES = Object.freeze([380, 404, 440] as const);
+/** 短模版（549×404）专用无拉伸木牌纹理 id（`ui_dialog_bg_short_compact@2x.png`）。 */
+export const DIALOG_SHORT_TEXTURE = 'bitmap__ui_dialog_bg_short_compact';
+
+/** 短模版定稿牌高（统一为单档 404，549×404）。 */
+export const DIALOG_SHORT_HEIGHT_CANDIDATES = Object.freeze([404] as const);
 
 /** 三档模版预设（用户 2026-12-09 三轮拍板；数值真源 = spec §3.1）。 */
 export const DIALOG_PRESETS: Readonly<Record<DialogSize, DialogPresetSpec>> = Object.freeze({
@@ -149,18 +152,18 @@ export const DIALOG_PRESETS: Readonly<Record<DialogSize, DialogPresetSpec>> = Ob
     size: 'medium', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.h,
     textureId: TIMEOUT_TEXTURES.plaque, nineSlice: TIMEOUT_GEO.slice,
     titleCyFromTop: TIMEOUT_GEO.title.cyDown,
-    closeInsetRight: 38, closeInsetTop: 38, closeHitSize: DIALOG_CLOSE.hitMin,
-    contentSideInset: 46.5, contentTopInset: 158,
-    contentBottomInsetNoBtn: 64, btnBottomInset: 72,
+    closeInsetRight: 46, closeInsetTop: 46, closeHitSize: DIALOG_CLOSE.hitMin,
+    contentSideInset: 46.5, contentTopInset: 140,
+    contentBottomInsetNoBtn: 64, btnBottomInset: 90,
     defaultContentFrame: true,
   }),
   short: Object.freeze({
     size: 'short', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.hRetryOnly,
-    textureId: TIMEOUT_TEXTURES.plaque, nineSlice: TIMEOUT_GEO.slice,
+    textureId: DIALOG_SHORT_TEXTURE, nineSlice: null,
     titleCyFromTop: TIMEOUT_GEO.title.cyDown,
-    closeInsetRight: 38, closeInsetTop: 38, closeHitSize: DIALOG_CLOSE.hitMin,
-    contentSideInset: 46.5, contentTopInset: 154,
-    contentBottomInsetNoBtn: 56, btnBottomInset: 56,
+    closeInsetRight: 46, closeInsetTop: 46, closeHitSize: DIALOG_CLOSE.hitMin,
+    contentSideInset: 46.5, contentTopInset: 140,
+    contentBottomInsetNoBtn: 56, btnBottomInset: 90,
     defaultContentFrame: false,
   }),
 });

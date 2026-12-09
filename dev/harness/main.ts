@@ -38,7 +38,8 @@ import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
 import { extraStyleTintMaskIds, requiredTintMaskIds } from '../../games/beads/src/view/bead-tint-mask.js';
 import { setBeadTintRuntime, createWhitelistBeadTintRuntime } from '../../games/beads/src/view/bead-render.js';
 import { createBreakoutGame, type BreakoutGame } from '../../games/breakout/src/index.js';
-import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from '../../games/beads/src/index.js';
+import { createBeadsAppPlugins, createBeadsShell, DIALOG_SHORT_TEXTURE, type BeadsShell } from '../../games/beads/src/index.js';
+import { mountDialogTemplatePreview, type DialogPreviewHandle } from './dialog-template-preview.js';
 
 // ─────────────────────────────────────────────────────────────── DOM handles
 
@@ -96,6 +97,8 @@ const artGray = (() => {
 // 遮挡成因与量测见 `index.html` 的 `body.hud-off` 注释。DOM 必须按可选链访问：smoke 的 DOM stub 无 body。
 if (/^(off|0|false)$/i.test(harnessParams.get('hud') ?? '')) document.body?.classList?.add('hud-off');
 const isBeads = harnessParams.get('game') === 'beads';
+const dialogPreviewParam = isBeads ? harnessParams.get('dialogPreview') : null;
+const isDialogPreview = dialogPreviewParam !== null;
 // `?meta=menu` boots beads straight into the shell's main menu (批0 路由验证)；
 // 默认 'play' 保持首启直进玩法红线。
 const game = isBeads
@@ -298,6 +301,7 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // 续时钮 852×308 / 重试钮 834×274）。缺任一件 ⇒ 该元素走同几何程序化回退。
   // `[2026-11-21]` 用户令通用化改名：plaque 件 → ui_dialog_bg_short@2x（对话框短背景）。
   [TIMEOUT_TEXTURES.plaque]: '/detail-assets/ui_dialog_bg_short@2x.png',
+  [DIALOG_SHORT_TEXTURE]: '/detail-assets/ui_dialog_bg_short_compact@2x.png',
   [TIMEOUT_TEXTURES.continueBtn]: '/detail-assets/ui_timeout_continue@2x.png',
   [TIMEOUT_TEXTURES.retryBtn]: '/detail-assets/ui_timeout_retry@2x.png',
 };
@@ -539,6 +543,7 @@ fitCanvas();
 let lastPointerId = 0;
 
 function pushPointer(event: PointerEvent, phase: 'down' | 'move' | 'up' | 'cancel'): void {
+  if (isDialogPreview) return;
   lastPointerId = event.pointerId;
   // `clientX/clientY` are already CSS px — the exact screen space the viewport
   // fits to. Multiplying by DPR here was GAP-07: the input manager maps the
@@ -753,24 +758,36 @@ function frame(): void {
   requestAnimationFrame(frame);
 }
 
-app.start();
+let dialogPreviewHandle: DialogPreviewHandle | undefined;
+if (isDialogPreview) {
+  dialogPreviewHandle = mountDialogTemplatePreview({
+    canvas,
+    viewport: app.viewport,
+    renderPipeline,
+    menuRegistry,
+    initialPreset: dialogPreviewParam,
+    showChrome: harnessParams.get('chrome') !== '0',
+  });
+} else {
+  app.start();
 
-// Sprint entry: ?game=beads&mode=sprint boots straight into the endless ladder.
-if (isBeads && new URLSearchParams(harnessQuery).get('mode') === 'sprint') {
-  beads.startSprint();
-}
+  // Sprint entry: ?game=beads&mode=sprint boots straight into the endless ladder.
+  if (isBeads && new URLSearchParams(harnessQuery).get('mode') === 'sprint') {
+    beads.startSprint();
+  }
 
-// Debug 虚线轮廓：harness 里**默认开**（仅 dev 页面；游戏侧 `debugOutlines` 仍默认 false，不漏进真机/构建）。
-// 品红=固定 BEAD_PITCH 诊断参照、青=缩放 gridCell；`?dbg=off` 关；运行时亦可 `__beads.game.setDebugOutlines(b)`。
-if (isBeads && new URLSearchParams(harnessQuery).get('dbg') !== 'off') {
-  beads.setDebugOutlines(true);
-}
+  // Debug 虚线轮廓：harness 里**默认开**（仅 dev 页面；游戏侧 `debugOutlines` 仍默认 false，不漏进真机/构建）。
+  // 品红=固定 BEAD_PITCH 诊断参照、青=缩放 gridCell；`?dbg=off` 关；运行时亦可 `__beads.game.setDebugOutlines(b)`。
+  if (isBeads && new URLSearchParams(harnessQuery).get('dbg') !== 'off') {
+    beads.setDebugOutlines(true);
+  }
 
-// DEBUG 性能覆层：`?dbg=info` 开（真机无 query，走暂停面板行 4 或运行时
-// `__beads.game.setDebugInfo(b)`；设置经 settings.debugInfo 持久化，跨重启保留）。
-// 注：`?dbg=off` 同时关掉两者；`?dbg=info` 单独给出 outlines+info 组合（dev 页面可接受）。
-if (isBeads && new URLSearchParams(harnessQuery).get('dbg') === 'info') {
-  beads.setDebugInfo(true);
+  // DEBUG 性能覆层：`?dbg=info` 开（真机无 query，走暂停面板行 4 或运行时
+  // `__beads.game.setDebugInfo(b)`；设置经 settings.debugInfo 持久化，跨重启保留）。
+  // 注：`?dbg=off` 同时关掉两者；`?dbg=info` 单独给出 outlines+info 组合（dev 页面可接受）。
+  if (isBeads && new URLSearchParams(harnessQuery).get('dbg') === 'info') {
+    beads.setDebugInfo(true);
+  }
 }
 
 // `?zoom=N` 直接设相机倍率（跳过滑杆交互）⇒ headless 截图可按指定倍率出图。
@@ -881,7 +898,7 @@ if (GLD) {
   requestAnimationFrame(tick);
 }
 
-requestAnimationFrame(frame);
+if (!isDialogPreview) requestAnimationFrame(frame);
 
 /* [WXG-T-1075] `__motion` 与 `__WXG_DEV__` 由 MotionDiagPlugin / DevConsolePlugin 在 app.start() 时自动挂载。 */
 
@@ -894,6 +911,7 @@ Object.assign(window as unknown as Record<string, unknown>, {
     tint: { stats: tintStats, registry: maskRegistry, cache: tintCache, resolver: blitResolver },
     // `[WXG-T-280]` 菜单位图臂自诊断：`__beads.menu.registry`（textureId → img）。
     menu: { registry: menuRegistry, files: MENU_FILE },
+    ...(dialogPreviewHandle ? { dialogPreview: dialogPreviewHandle } : {}),
   },
 });
 

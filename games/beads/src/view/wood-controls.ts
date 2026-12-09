@@ -16,21 +16,44 @@ export const WOOD_CONTENT_BG = WOOD_CONTROL_INK.contentBg;
 export const WOOD_CONTENT_BORDER_YELLOW = WOOD_CONTROL_INK.contentBorder;
 /** 内容框内字（奶油白）与深色字影（墨 α0.78）。 */
 export const WOOD_CONTENT_TEXT = WOOD_CONTROL_INK.contentText;
-export const TEXT_SHADOW_DARK = withAlpha(WOOD_CONTROL_INK.shadowInk, 0.78);
+const BTN_RADIUS = 18;
+const BTN_DROP_SHADOW_CONFIRM = withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.55);
+const BTN_DROP_SHADOW_CANCEL = withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.45);
+export const TEXT_SHADOW_DARK = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75);
 /** 已领 / 已完成格的深色罩（稿 `#2E1606` α0.45，由绘制侧叠 alpha）。 */
 export const WOOD_CLAIMED_SHADE = WOOD_CONTROL_INK.claimedShade;
 
+const BTN_CONFIRM_TOP = WOOD_CONTROL_INK.confirmTop;
 const BTN_CONFIRM_BG = WOOD_CONTROL_INK.confirmBg;
-const BTN_CONFIRM_HIGHLIGHT = WOOD_CONTROL_INK.confirmHighlight;
-const BTN_CONFIRM_SHADOW = WOOD_CONTROL_INK.confirmShadow;
+const BTN_CONFIRM_BOT = WOOD_CONTROL_INK.confirmBot;
+const BTN_CONFIRM_HIGHLIGHT = withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.92);
+const BTN_CONFIRM_SHADOW = withAlpha(WOOD_CONTROL_INK.confirmShadow, 0.90);
 const BTN_CONFIRM_STROKE = WOOD_CONTROL_INK.confirmStroke;
 const BTN_CONFIRM_TEXT = WOOD_CONTROL_INK.confirmText;
 
+const BTN_CANCEL_TOP = WOOD_CONTROL_INK.cancelTop;
 const BTN_CANCEL_BG = WOOD_CONTROL_INK.cancelBg;
-const BTN_CANCEL_HIGHLIGHT = WOOD_CONTROL_INK.cancelHighlight;
-const BTN_CANCEL_SHADOW = WOOD_CONTROL_INK.cancelShadow;
+const BTN_CANCEL_BOT = WOOD_CONTROL_INK.cancelBot;
+const BTN_CANCEL_HIGHLIGHT = withAlpha(WOOD_CONTROL_INK.cancelHighlight, 0.95);
+const BTN_CANCEL_SHADOW = withAlpha(WOOD_CONTROL_INK.cancelShadow, 0.80);
 const BTN_CANCEL_STROKE = WOOD_CONTROL_INK.cancelStroke;
 const BTN_CANCEL_TEXT = WOOD_CONTROL_INK.cancelText;
+
+const BTN_CONFIRM_HI_TOP = WOOD_CONTROL_INK.confirmHiTop;
+const BTN_CONFIRM_HI_MID = WOOD_CONTROL_INK.confirmHiMid;
+const BTN_CONFIRM_HI_BOT = WOOD_CONTROL_INK.confirmHiBot;
+const BTN_CONFIRM_HI_LIGHT = withAlpha(WOOD_CONTROL_INK.confirmHiLight, 0.95);
+const BTN_CONFIRM_HI_SHADOW = withAlpha(WOOD_CONTROL_INK.confirmHiShadow, 0.85);
+const BTN_CONFIRM_HI_STROKE = WOOD_CONTROL_INK.confirmHiStroke;
+const BTN_CONFIRM_HI_GLOW = withAlpha(WOOD_CONTROL_INK.confirmHiGlow, 0.50);
+
+const BTN_CANCEL_HI_TOP = WOOD_CONTROL_INK.cancelHiTop;
+const BTN_CANCEL_HI_MID = WOOD_CONTROL_INK.cancelHiMid;
+const BTN_CANCEL_HI_BOT = WOOD_CONTROL_INK.cancelHiBot;
+const BTN_CANCEL_HI_LIGHT = withAlpha(WOOD_CONTROL_INK.cancelHiLight, 0.95);
+const BTN_CANCEL_HI_SHADOW = withAlpha(WOOD_CONTROL_INK.cancelHiShadow, 0.85);
+const BTN_CANCEL_HI_STROKE = WOOD_CONTROL_INK.cancelHiStroke;
+const BTN_CANCEL_HI_GLOW = withAlpha(WOOD_CONTROL_INK.cancelHiGlow, 0.45);
 
 /** 黄色 Highlight 叠加层（今日格 / 穿戴中 / 按下态共用）。 */
 export const BTN_YELLOW_HIGHLIGHT_FILL = WOOD_CONTROL_INK.yellowFill;
@@ -76,33 +99,47 @@ export function drawWoodActionButton(
 ): void {
     const by = y + pressOffset(pressed, reduceMotion);
     const isCancel = variant === 'cancel';
-    const bg = isCancel ? BTN_CANCEL_BG : BTN_CONFIRM_BG;
-    const stroke = isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE;
-    const topLight = isCancel ? BTN_CANCEL_HIGHLIGHT : BTN_CONFIRM_HIGHLIGHT;
-    const botShadow = isCancel ? BTN_CANCEL_SHADOW : BTN_CONFIRM_SHADOW;
-    const txtColor = isCancel ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT;
+    const isHi = highlighted || pressed;
+    const r = h < BTN_RADIUS * 2 ? h / 2 : BTN_RADIUS;
+    const innerR = r > 2 ? r - 2 : 0;
+    const bodyR = r > 3 ? r - 3 : 0;
 
-    // 1. Normal 态立体木胶囊底座
-    builder.rect(x, by, w, h, {
-        fill: bg,
-        stroke,
-        lineWidth: 2,
-        radius: UI_CONTAINER.radiusChip,
-    });
-    // 顶缘受光高光 & 底缘承重暗线
-    builder.rect(x + 6, by + h - 6, w - 12, 3, { fill: topLight, alpha: 0.75, radius: 2 });
-    builder.rect(x + 6, by + 3, w - 12, 4, { fill: botShadow, alpha: 0.70, radius: 2 });
+    const topGrad = isHi ? (isCancel ? BTN_CANCEL_HI_TOP : BTN_CONFIRM_HI_TOP) : (isCancel ? BTN_CANCEL_TOP : BTN_CONFIRM_TOP);
+    const midGrad = isHi ? (isCancel ? BTN_CANCEL_HI_MID : BTN_CONFIRM_HI_MID) : (isCancel ? BTN_CANCEL_BG : BTN_CONFIRM_BG);
+    const botGrad = isHi ? (isCancel ? BTN_CANCEL_HI_BOT : BTN_CONFIRM_HI_BOT) : (isCancel ? BTN_CANCEL_BOT : BTN_CONFIRM_BOT);
+    const topLight = isHi ? (isCancel ? BTN_CANCEL_HI_LIGHT : BTN_CONFIRM_HI_LIGHT) : (isCancel ? BTN_CANCEL_HIGHLIGHT : BTN_CONFIRM_HIGHLIGHT);
+    const botShadow = isHi ? (isCancel ? BTN_CANCEL_HI_SHADOW : BTN_CONFIRM_HI_SHADOW) : (isCancel ? BTN_CANCEL_SHADOW : BTN_CONFIRM_SHADOW);
+    const stroke = isHi ? (isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE) : (isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE);
+    const txtColor = isCancel || isHi ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT;
 
-    // 2. 程序化黄色 Highlight 叠加态（穿戴中常驻高亮 / 按下反馈共用）
-    if (highlighted || pressed) {
-        builder.rect(x, by, w, h, {
-            fill: BTN_YELLOW_HIGHLIGHT_FILL,
-            alpha: highlighted ? 0.38 : 0.24,
-            stroke: BTN_YELLOW_HIGHLIGHT_STROKE,
-            lineWidth: 2.5,
-            radius: UI_CONTAINER.radiusChip,
+    // 1. 外阴影（Normal 底影 / Highlight 金色外发光）
+    if (isHi) {
+        builder.rect(x - 2, by - 2, w + 4, h + 4, {
+            fill: isCancel ? BTN_CANCEL_HI_GLOW : BTN_CONFIRM_HI_GLOW,
+            alpha: 0.45,
+            radius: r + 2,
+        });
+    } else {
+        builder.rect(x, by - 4, w, h, {
+            fill: isCancel ? BTN_DROP_SHADOW_CANCEL : BTN_DROP_SHADOW_CONFIRM,
+            radius: r,
         });
     }
+
+    // 2. 底倒角 + 顶高光 + 三段纵向木纹渐变 + 描边（对齐 Figma 434:45 通用按钮·9s）
+    builder.rect(x, by, w, h, { fill: botShadow, radius: r });
+    if (h > 9) {
+        builder.rect(x, by + 5, w, h - 5, { fill: topLight, radius: r });
+        const bodyH = h - 9;
+        builder.rect(x, by + 5, w, bodyH, { fill: topGrad, radius: innerR });
+        builder.rect(x, by + 5, w, bodyH * 0.65, { fill: midGrad, radius: bodyR });
+        builder.rect(x, by + 5, w, bodyH * 0.34, { fill: botGrad, radius: bodyR });
+    }
+    builder.rect(x, by, w, h, {
+        stroke,
+        lineWidth: isHi ? 2.5 : 2,
+        radius: r,
+    });
 
     // 3. 按钮文字
     builder.text(x + w / 2, by + h / 2, text, {
@@ -110,6 +147,6 @@ export function drawWoodActionButton(
         font,
         align: 'center',
         baseline: 'middle',
-        shadow: isCancel ? undefined : { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 1 },
+        shadow: isCancel || isHi ? undefined : { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
 }

@@ -318,6 +318,6 @@ describe('[WXG-T-1209] 包 C · 冲刺结算走 DialogShell 入口（E2 标题 /
     expect(title.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
     // E13：主钮 = 木面族 confirm 面（外层 pressDy 已删，按下位移由外壳内部供给）。
     const again = sprintSettleLayout().buttons.find((b) => b.id === 'again')!;
-    expect(rects.some((r) => r.x === again.rect.xMin && r.y === again.rect.yMin && r.fill === WOOD_CONTROL_INK.confirmBg), 'E13：再来一次 = 木面 confirm 族').toBe(true);
+    expect(rects.some((r) => r.x === again.rect.xMin && r.y >= again.rect.yMin && r.y <= again.rect.yMin + 5 && r.fill === WOOD_CONTROL_INK.confirmBg), 'E13：再来一次 = 木面 confirm 族').toBe(true);
   });
 });

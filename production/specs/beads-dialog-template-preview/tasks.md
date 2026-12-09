@@ -18,16 +18,16 @@
 
 ### Track 1：Figma 模版页（Antigravity · Figma MCP `use_figma` · 可与包 1A 并行）
 
-- [ ] Task 1: 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 创建 `对话框统一模版` 页
-  - [ ] SubTask 1.1: 加载 `figma-use` skill，查勘 `装扮馆`（`429:36`）既有组件与木牌图引用，新建独立页面 `对话框统一模版`
+- [x] Task 1: 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 创建 `对话框统一模版` 页
+  - [x] SubTask 1.1: 加载 `figma-use` skill，查勘 `装扮馆`（`429:36`）既有组件与木牌图引用，新建独立页面 `对话框统一模版`
     - **目标对象**：Figma `PBIK3RbfGlfzFsAnd97ZsP` 新页 `对话框统一模版`（⛔ 不改现有页面）
     - **具体改法**：复用 `通用按钮 · 9s`（`434:45`）、`内容背景框 · 9s`（`448:52`）及 `ui_dialog_bg_tall` / `ui_dialog_bg_short` 图像填充；搭建长（581×1044，0 钮 + 2 钮）、中（549×586，内容框 456×256 + 2 钮/3 钮）、短（549×380 / 404 无框 / 404 带框 / 440 带框）对照帧与公共规范板（右上叉 44² + 56²/88² 热区、64px `#F9D8A7` 标题、0/1/2/3 钮、深蓝灰遮罩 0.5/0.3）。
     - **验证方式**：调用 `get_screenshot` 核验全部帧视觉无裁切/无重叠，将新建 `node-id` 列表回填 `checklist.md §4`。
 
 ### Track 2：Harness 实时预览页与 9 张 750×1334 实图截图（执行端 IDE · 依赖包 1A `dialog-template.ts`）
 
-- [ ] Task 2: 搭建 `?game=beads&dialogPreview=<preset>` 实时交互预览页
-  - [ ] SubTask 2.1: 新建 `dev/harness/dialog-template-preview.ts` 并接入 `dev/harness/main.ts`
+- [x] Task 2: 搭建 `?game=beads&dialogPreview=<preset>` 实时交互预览页
+  - [x] SubTask 2.1: 新建 `dev/harness/dialog-template-preview.ts` 并接入 `dev/harness/main.ts`
     - **目标文件**：`dev/harness/dialog-template-preview.ts`、`dev/harness/main.ts`
     - **具体改法**：
       - 先确认 `games/beads/src/view/dialog-template.ts` 存在并直接导入 `computeDialogLayout`、`drawDialogTemplate`、`hitTestDialogTemplate`、`sampleDialogMotion`、`dialogRouteScrim`、`DIALOG_PRESETS`、`DIALOG_SHORT_HEIGHT_CANDIDATES` 与 `@wxgame/framework` 的 `ModalLifecycle`；
@@ -36,14 +36,14 @@
       - `main.ts` 无 `dialogPreview` 参数时执行路径 100% 不变。
     - **验证命令**：`node tools/scripts/serve-harness.mjs --build-only && pnpm run typecheck`
 
-- [ ] Task 3: 编写 Playwright 截图脚本并产出 9 张审阅 PNG
-  - [ ] SubTask 3.1: 新建 `tools/scripts/capture-dialog-template-preview.mjs` 并导出 9 张 750×1334 实图
+- [x] Task 3: 编写 Playwright 截图脚本并产出 9 张审阅 PNG
+  - [x] SubTask 3.1: 新建 `tools/scripts/capture-dialog-template-preview.mjs` 并导出 9 张 750×1334 实图
     - **目标文件**：`tools/scripts/capture-dialog-template-preview.mjs`
     - **具体改法**：复用 `tools/scripts/carrier-bench.mjs` 的 Playwright 解析模式与本地 harness 静态服务，视口 `750×1334`（`deviceScaleFactor: 1`），访问 `?game=beads&dialogPreview=<preset>&chrome=0`，等待 `window.__beads.dialogPreview.ready === true` 后逐张截图落至 gitignored `temp/dialog-template-preview/<preset>.png`（共 9 张）。
     - **验证命令**：`node tools/scripts/capture-dialog-template-preview.mjs && ls -lh temp/dialog-template-preview/`
 
-- [ ] Task 4: 门禁校验与审图回报
-  - [ ] SubTask 4.1: 跑门禁并回填 `checklist.md`
+- [x] Task 4: 门禁校验与审图回报
+  - [x] SubTask 4.1: 跑门禁并回填 `checklist.md`
     - **目标文件**：`production/specs/beads-dialog-template-preview/{tasks,checklist}.md`
     - **具体改法**：运行 `pnpm run typecheck && pnpm run verify`，核对工作树仅含本包白名单文件（未触碰 `games/beads/**` 及 3 个预存脏件，`temp/` 未暂存），勾选 `checklist.md` 并回传 9 张 PNG 路径与本地 Harness 交互预览 URL 供用户定稿短模版高度。
     - **验证命令**：`pnpm run typecheck && pnpm run verify`

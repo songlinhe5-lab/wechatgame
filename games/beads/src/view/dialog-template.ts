@@ -302,7 +302,9 @@ export function dialogRouteScrim(tier: DialogScrimTier = 'normal', scrimProgress
 const PLATE_FX: Readonly<Record<DialogSize, BlitFx | undefined>> = {
   tall: undefined,
   medium: nineSliceFx(DIALOG_PRESETS.medium.nineSlice!.capX, DIALOG_PRESETS.medium.nineSlice!.capY),
-  short: nineSliceFx(DIALOG_PRESETS.short.nineSlice!.capX, DIALOG_PRESETS.short.nineSlice!.capY),
+  short: DIALOG_PRESETS.short.nineSlice !== null
+    ? nineSliceFx(DIALOG_PRESETS.short.nineSlice.capX, DIALOG_PRESETS.short.nineSlice.capY)
+    : undefined,
 };
 
 export function dialogPlateFx(size: DialogSize): BlitFx | undefined {
