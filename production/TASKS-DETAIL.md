@@ -16014,3 +16014,23 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Track 2（Harness 效果预览与截图轨 · 执行端 IDE）**：白名单仅限 `dev/harness/dialog-template-preview.ts`、`dev/harness/main.ts`、`tools/scripts/capture-dialog-template-preview.mjs` 及本包 `tasks.md`/`checklist.md`；待包 1A `dialog-template.ts` 合入后直接挂载真实模版，交付 `?game=beads&dialogPreview=<preset>` 交互预览与 9 张 750×1334 实图 PNG 截图（落 gitignored `temp/dialog-template-preview/`），供用户拍板短模版高度后开包 2/3。
 
 **交接三件套**：`production/specs/beads-dialog-template-preview/{spec,tasks,checklist}.md`。
+
+## WXG-T-1219
+
+**标题**：《千面拼豆》全生命周期世界观与风格总纲定稿
+
+**状态**：✅ **完成（2026-12-09，主理人 Neon 设计轨）**
+
+**背景与依据**：用户要求基于 Figma 主界面样式、游戏内珠面样式与换珠子（装扮馆）等核心元素，沉淀一份伴随游戏完整生命周期的世界观与风格总纲，作为后续所有功能、题材、材质、换装、活动与宣发延伸的唯一上位风格锚点。
+
+**取证来源**：
+- Figma 正本 `PBIK3RbfGlfzFsAnd97ZsP`（主界面 `0:1`、对局页 `321:36`/`520:59`、装扮馆 `429:36`、七日签到 `512:36`、过关结算 `269:44`、选关弹窗、公共元素规范板 `672:195`）与正名招牌 `ui_menu_signboard_figma@2x.png`；
+- 现役 4 款珠面（`facet-4` / `matte` / `jelly` / `pearl`）双档 tint 掩码预览与音振档案 `bead-material-feedback.ts`；
+- 既有设计真源：`copy-tokens.ts`（产品名《千面拼豆》，旧名禁上屏）、`powerups-v2.md` §2.2.0（熨贴片/抖豆筛/扫豆刷手作工具命名与禁词）、`audio-spec.md` v1.6（森林小餐馆风 BGM 与声场）、`arcs.ts`（23 大关 207 关）、`wood-palette.ts`、`skins/registry.ts`。
+
+**用户拍板三项**：
+1. 纳入**「镇店三花猫」轻吉祥物**伴随生命周期（源自 Figma 主界面招牌画三花小猫咪；对局内零打扰、非对局轻陪伴、极简表达、可随季节换装联动）；
+2. 将**「工坊换装（台面垫 / 橱窗季节布景）」**纳入中长期规划，与「千面珠质」构成三维装扮体系；
+3. 正式落盘路径：`games/beads/design/worldview-bible.md`。
+
+**交付物**：`games/beads/design/worldview-bible.md`（v1.0 定稿，纯设计文档，零代码改动、零 `systems-index §3` 冻结常量改动）。

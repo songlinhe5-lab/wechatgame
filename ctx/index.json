@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "c827a9ebd171f8ee645380e59413508cc21be023f97eefb002d3702fb9988656",
+      "sha256": "c6d8101caae7ec9a4773ae67da822dfe0ca032a5160843d7173359677fca92d1",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 551834 16016 normal",
+          "summary": "1 production/TASKS-DETAIL.md 552390 16036 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "5235362b39563c10132e756607e3204fc52e7b86418e298ddc38045b940f4087",
+      "sha256": "cfedbf357379504526c9cb9d6fd0128276e90bc3c92bccf8808cdef815abb6a5",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 516 行 / 162546 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 517 行 / 162921 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+517 · §待排（backlog，无号，立项时领取…=487+31",
+          "summary": "§WXG 任务台账（SSOT）=1+518 · §待排（backlog，无号，立项时领取…=488+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16016 行 / 551834 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16036 行 / 552390 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16017 · §WXG-T-1206=15753+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16037 · §WXG-T-1207=15774+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -45808,6 +45808,281 @@
       ]
     },
     {
+      "path": "games/beads/design/worldview-bible.md",
+      "tokens": 7261,
+      "lines": 207,
+      "sha256": "8094b884f028be389d879b0022483247964d9997817b9c057c4cb32fe4b008ce",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》世界观与风格总纲（全生命周期宪章）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 208,
+          "tokens": 7237,
+          "summary": "项目：games/beads（《千面拼豆》）· 版本：v1.0（定稿） · 任务号：WXG-T-1219 · 日期：20",
+          "keywords": [
+            "games",
+            "beads",
+            "WXG",
+            "千面拼豆",
+            "世界观与风格",
+            "总纲"
+          ]
+        },
+        {
+          "anchor": "§1 一句话北极星与「千面」内核",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 30,
+          "tokens": 469,
+          "summary": "一句话定位：在林荫晴窗下的暖木手作工坊里，与镇店三花猫为伴，亲手将打乱的彩豆理顺归位、更换千般材质与案头布景，装裱点亮一",
+          "keywords": [
+            "一句话北极星",
+            "千面",
+            "内核"
+          ]
+        },
+        {
+          "anchor": "§为什么叫《千面拼豆》——支撑全生命周期的三重母题",
+          "level": 3,
+          "startLine": 19,
+          "endLine": 30,
+          "tokens": 368,
+          "summary": "产品正名 「千面拼豆」 天然承接未来全部内容、商业化与体验延伸：",
+          "keywords": [
+            "为什么叫",
+            "千面拼豆",
+            "支撑全生命周",
+            "期的三重母题"
+          ]
+        },
+        {
+          "anchor": "§2 世界观设定（轻叙事 · 强场域 · 轻陪伴）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 72,
+          "tokens": 1780,
+          "summary": "《千面拼豆》不做重剧情、不强塞话痨弹窗，而是以极强温度感的物理场域 + 克制可爱的镇店三花猫建立长期情感陪伴——让玩家一",
+          "keywords": [
+            "世界观设定",
+            "轻叙事",
+            "强场域",
+            "轻陪伴"
+          ]
+        },
+        {
+          "anchor": "§2.1 空间原型：林荫晴窗下的暖木工坊",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 44,
+          "tokens": 349,
+          "summary": "从 Figma 主界面（0:1）确立工坊的永久空间结构：",
+          "keywords": [
+            "Figma",
+            "空间原型",
+            "林荫晴窗下的",
+            "暖木工坊"
+          ]
+        },
+        {
+          "anchor": "§2.2 玩家身份与「镇店三花猫」（轻吉祥物规范）",
+          "level": 3,
+          "startLine": 45,
+          "endLine": 56,
+          "tokens": 553,
+          "summary": "玩家身份：这间暖木工坊的主理人 / 制豆人（第一人称桌面视角，安静掌控整张工作台）。",
+          "keywords": [
+            "玩家身份与",
+            "镇店三花猫",
+            "轻吉祥物规范"
+          ]
+        },
+        {
+          "anchor": "§2.3 核心机制的世界观转译（玩法即手作工艺）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 72,
+          "tokens": 730,
+          "summary": "所有核心玩法、工具与数值资源必须在工坊里具备自洽的物理手作隐喻：",
+          "keywords": [
+            "核心机制的世",
+            "界观转译",
+            "玩法即手作工"
+          ]
+        },
+        {
+          "anchor": "§3 视觉与材质宪法（从 Figma 冻结的四层材质语法）",
+          "level": 2,
+          "startLine": 73,
+          "endLine": 95,
+          "tokens": 895,
+          "summary": "为保证未来扩展数十个界面、活动页与换装体系绝不画风割裂，全游戏视觉严格遵循「三层材质 + 一层生机点缀」：",
+          "keywords": [
+            "Figma",
+            "视觉与材质宪",
+            "冻结的四层材",
+            "质语法"
+          ]
+        },
+        {
+          "anchor": "§3.1 界面控件与动效红线（对齐 Figma `672:195` 公共规范板）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 95,
+          "tokens": 306,
+          "summary": "按钮语义：焦糖深木钮 = 主推进/确认；奶油浅木钮 = 次级/返回/试玩；暖金高亮态（#FACC57 → #E5A62E",
+          "keywords": [
+            "672:195",
+            "Figma",
+            "FACC57",
+            "E5A62E",
+            "界面控件与动",
+            "效红线"
+          ]
+        },
+        {
+          "anchor": "§4 「千面装扮」三维扩展体系（珠面胚料 × 台面垫 × 季节橱窗）",
+          "level": 2,
+          "startLine": 96,
+          "endLine": 142,
+          "tokens": 1439,
+          "summary": "将现役「换珠子（装扮馆）」与中长期「工坊换装」整合为三大正交装扮轴，共同支撑游戏整个生命周期的收集欲、新鲜感与正向商业化",
+          "keywords": [
+            "千面装扮",
+            "三维扩展体系",
+            "珠面胚料",
+            "台面垫",
+            "季节橱窗"
+          ]
+        },
+        {
+          "anchor": "§4.1 轴一 · 千面珠质（核心主力 · 现役已落地）",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 123,
+          "tokens": 797,
+          "summary": "装扮馆 = 工坊的「珍藏豆料陈列柜」。每一款珠面都不是单纯贴图，而是视觉（AI 生图 → 128×128 RGBA 有孔",
+          "keywords": [
+            "RGBA",
+            "轴一",
+            "千面珠质",
+            "核心主力",
+            "现役已落地"
+          ]
+        },
+        {
+          "anchor": "§4.2 轴二 · 对局台面垫（中期规划 · 承接 `config/skins/registry.ts`）",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 130,
+          "tokens": 198,
+          "summary": "对局页背景是主理人的「拼豆工作台垫」。现有代码已注册 warm-paper（暖纸拼豆台，默认）与 cool-violet",
+          "keywords": [
+            "config/skins/registry.ts",
+            "config",
+            "skins",
+            "registry",
+            "warm",
+            "paper"
+          ]
+        },
+        {
+          "anchor": "§4.3 轴三 · 橱窗与四季工坊布景（中长期规划）",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 142,
+          "tokens": 313,
+          "summary": "围绕主界面木屋橱窗的边缘陈设、装裱画框与店猫配饰做季节/主题换装，让老玩家在数月乃至数年的游玩周期中持续感受到「工坊在随",
+          "keywords": [
+            "轴三",
+            "橱窗与四季工",
+            "坊布景",
+            "中长期规划"
+          ]
+        },
+        {
+          "anchor": "§5 内容题材宇宙：工坊四大收藏馆（大关无限扩展架构）",
+          "level": 2,
+          "startLine": 143,
+          "endLine": 157,
+          "tokens": 619,
+          "summary": "将现役 23 个开放大关（207 关，真源 src/config/arcs.ts）系统归纳为工坊的四大收藏脉络，为未来第",
+          "keywords": [
+            "src",
+            "config",
+            "arcs",
+            "内容题材宇宙",
+            "工坊四大收藏",
+            "大关无限扩展"
+          ]
+        },
+        {
+          "anchor": "§6 听觉与动效世界观",
+          "level": 2,
+          "startLine": 158,
+          "endLine": 168,
+          "tokens": 336,
+          "summary": "音乐基调（对齐 audio-spec.md v1.6）：「森林里的小餐馆」式童话摇曳暖木工坊声场，主乐器以原声木吉他、手",
+          "keywords": [
+            "audio",
+            "spec",
+            "听觉与动效世",
+            "界观"
+          ]
+        },
+        {
+          "anchor": "§7 全生命周期功能延伸映射表",
+          "level": 2,
+          "startLine": 169,
+          "endLine": 185,
+          "tokens": 534,
+          "summary": "未来任何新功能、活动与商业化模块，均须先转译为工坊内的自然器物或仪式再进入设计：",
+          "keywords": [
+            "全生命周期功",
+            "能延伸映射表"
+          ]
+        },
+        {
+          "anchor": "§8 运营文案语气与「五问防跑偏护栏」",
+          "level": 2,
+          "startLine": 186,
+          "endLine": 208,
+          "tokens": 558,
+          "summary": "",
+          "keywords": [
+            "运营文案语气",
+            "五问防跑偏护"
+          ]
+        },
+        {
+          "anchor": "§8.1 文案语气（Voice & Tone）",
+          "level": 3,
+          "startLine": 188,
+          "endLine": 198,
+          "tokens": 230,
+          "summary": "声音人格：安静、讲究、爱惜器物的暖木工坊主理人（搭配偶尔歪头卖萌但不话痨的三花店猫）。",
+          "keywords": [
+            "Voice",
+            "Tone",
+            "文案语气"
+          ]
+        },
+        {
+          "anchor": "§8.2 全生命周期立项「五问护栏」",
+          "level": 3,
+          "startLine": 199,
+          "endLine": 208,
+          "tokens": 301,
+          "summary": "任何新功能、新珠面、新换装、新活动或宣发素材立项前，必须逐条自检，全过方可进入设计与落码：",
+          "keywords": [
+            "全生命周期立",
+            "五问护栏"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/breakout/cocos/README.md",
       "tokens": 4032,
       "lines": 284,
@@ -80661,17 +80936,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 551834,
-      "lines": 16016,
-      "sha256": "1af3ae1c682ea42518d42c84448c4e5f28c213c160ea6412fb33980b6ae78e5d",
+      "tokens": 552390,
+      "lines": 16036,
+      "sha256": "dba8398378f7e10c19bfbc674e471e6e24053d5472a5d5b9213a97f01d349a55",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16017,
-          "tokens": 551817,
+          "endLine": 16037,
+          "tokens": 552374,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -100806,22 +101081,33 @@
             "Figma",
             "Harness"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1219",
+          "level": 2,
+          "startLine": 16018,
+          "endLine": 16037,
+          "tokens": 553,
+          "summary": "标题：《千面拼豆》全生命周期世界观与风格总纲定稿",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 162546,
-      "lines": 516,
-      "sha256": "3bde3fd7c9d02937fbbd34879fdb130c046dd7b1722f5a6afd8ccd3d1cdc96b9",
+      "tokens": 162921,
+      "lines": 517,
+      "sha256": "b745f58202f57be6a76033eec61c9de74b12fd5cbf2eed52bcca8f160e7859d2",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 517,
-          "tokens": 162537,
+          "endLine": 518,
+          "tokens": 162912,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -100834,8 +101120,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 487,
-          "endLine": 517,
+          "startLine": 488,
+          "endLine": 518,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
