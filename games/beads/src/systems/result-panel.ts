@@ -14,6 +14,7 @@
  * `progress = 0`；唯一有意变化 = 入场中途反向时从当前进度续走（旧实现跳回 0）。
  */
 import { ModalLifecycle } from '@wxgame/framework';
+import type { ModalPhase } from '@wxgame/framework';
 import { PANEL_IN_MS, PANEL_OUT_MS } from '../config/tuning.js';
 
 export class ResultPanelClock {
@@ -43,6 +44,11 @@ export class ResultPanelClock {
     /** True while anything is drawn (including the exit fade). */
     get visible(): boolean {
         return this._modal.phase !== 'closed';
+    }
+
+    /** 开合相位（`[WXG-T-1220]` 包 2：菜单弹窗模版动效需相位 + 进度同源投影）。 */
+    get phase(): ModalPhase {
+        return this._modal.phase;
     }
 
     /** True while the panel accepts taps — **including the entrance ramp**. */

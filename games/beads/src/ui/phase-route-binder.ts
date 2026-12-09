@@ -22,6 +22,7 @@ import type { RenderModelBuilder } from '@wxgame/framework';
 import type { BeadsPhase, GameMode } from '../game/state.js';
 import type { MetaOverlay } from '../view/meta-view.js';
 import type { PlayPanelName } from '../view/view-model.js';
+import { dialogRouteScrim } from '../view/dialog-template.js';
 import { UI_SCRIM } from '../view/ui-theme.js';
 import type { UiRoute } from './ui-root.js';
 
@@ -86,6 +87,11 @@ export interface PhasePageDrawers {
     panel(builder: RenderModelBuilder, name: PhaseModal): void;
     /** `[WXG-T-440]` 相位面板命中（壳把它接到 `PanelRouter.route`，动作本体仍在 `BeadsGame`）。 */
     panelTap(name: PhaseModal, x: number, y: number): boolean;
+    /**
+     * `[WXG-T-1220]` 包 2：菜单弹窗遮罩随 Q 弹动效的渐变进度（0→1）。
+     * 传入 ⇒ 10 条菜单 modal 路由的深蓝灰遮罩动态淡入；缺省 ⇒ 恒浓度（旧口径）。
+     */
+    modalScrimProgress?: () => number;
 }
 
 export class PhaseRouteBinder {
@@ -116,24 +122,26 @@ export class PhaseRouteBinder {
         // `[UI-60 P1 / ADR-0033 DEC-1]` 弹窗自持绘制（构造期一次建表，⛔ 每帧不新建）。
         // `[WXG-T-1029]` meta 弹窗显式声明蒙版浓度 ⇒ UiRoot 以平级前置容器注入（蒙版在弹窗
         // 位图之下）；相位面板（pause/clear/…）自带伸缩蒙版 ⇒ 不声明、UiRoot 不注入。
+        // `[WXG-T-1220]` 包 2：菜单侧 10 条路由统一切 `dialogRouteScrim`（深蓝灰
+        // `DIALOG_SCRIM.rgb`；settings 走 `light` 0.3、其余 `normal` 0.5；遮罩随动效渐变）。
         this._modals = {
             // `[WXG-T-503]` 选关 = 弹窗（格 120；底页菜单照常画 ⇒ 遮罩可透）。
-            levels: { name: 'levels', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'levels') },
-            gallery: { name: 'gallery', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'gallery') },
-            'gallery-card': { name: 'gallery-card', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'gallery-card') },
+            levels: { name: 'levels', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'levels') },
+            gallery: { name: 'gallery', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'gallery') },
+            'gallery-card': { name: 'gallery-card', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'gallery-card') },
             // `[WXG-T-1190 · TODO-MT-04]` 每日挑战弹窗（Q2=A；遮罩档同 gallery 先例）。
-            daily: { name: 'daily', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'daily') },
-            signin: { name: 'signin', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'signin') },
-            // `[WXG-T-935]` 设置页沿用自家 0.3 遮罩档（只换底板，不换遮罩档）。
-            settings: { name: 'settings', kind: 'modal', scrimAlpha: UI_SCRIM.settingsAlpha, draw: (b) => drawers.modal(b, 'settings') },
+            daily: { name: 'daily', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'daily') },
+            signin: { name: 'signin', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'signin') },
+            // `[WXG-T-935]` 设置页沿用自家 0.3 轻量遮罩档（`[WXG-T-1220]` 改走 `light` 档）。
+            settings: { name: 'settings', kind: 'modal', ...dialogRouteScrim('light', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'settings') },
             /** `[WXG-T-363]` 装扮馆弹窗（入口 = 顶栏右列第二枚 `open-skins`）。 */
-            skins: { name: 'skins', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'skins') },
+            skins: { name: 'skins', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'skins') },
             /** `[ux v1.57]` 装扮馆二次确认弹窗（购买解锁 / 切换穿戴，叠 skins 之上）。 */
-            'skin-confirm': { name: 'skin-confirm', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'skin-confirm') },
+            'skin-confirm': { name: 'skin-confirm', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'skin-confirm') },
             // `[WXG-T-601]` 关卡详情弹窗（选关卡卡 → 详情 → 开始；叠 levels 之上）。
-            'level-detail': { name: 'level-detail', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'level-detail') },
+            'level-detail': { name: 'level-detail', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'level-detail') },
             /** 体力不足弹窗（点开始体力不足时叠 level-detail 之上）。 */
-            'stamina-empty': { name: 'stamina-empty', kind: 'modal', scrimAlpha: UI_SCRIM.alpha, draw: (b) => drawers.modal(b, 'stamina-empty') },
+            'stamina-empty': { name: 'stamina-empty', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'stamina-empty') },
         };
         // `[WXG-T-440]` 相位面板路由（构造期一次建表；`draw` 与 `presenter` 同源，⛔ 两处真源）。
         const phaseRoute = (name: PhaseModal): UiRoute => ({

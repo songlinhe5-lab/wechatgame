@@ -35,8 +35,8 @@
  * 冲刺消耗不冻结（§3.14），故 sprint 重开不设门。
  */
 
-import type { Game, GameServices, RenderModelBuilder } from '@wxgame/framework';
-import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES } from '@wxgame/framework';
+import type { Game, GameServices, ModalPhase, RenderModelBuilder } from '@wxgame/framework';
+import { FeatureRegistry, LOW_MEMORY_BAKE_BUDGET_BYTES, ModalLifecycle } from '@wxgame/framework';
 import { createBeadsFeatures, type BeadsFeatureContext } from '../features/index.js';
 import { ShellPerfProbe, TimingSampleRing, motionLine, formatStressLine, type StressSummary } from '../diagnostics/shell-perf-probe.js';
 import {
@@ -104,6 +104,8 @@ import type { UiDebugState } from '../ui/ui-host.js';
 import type { PlayPanelName } from '../view/view-model.js';
 import type { BeadsPhase } from './state.js';
 import { PhaseRouteBinder, type ShellScreen } from '../ui/phase-route-binder.js';
+import { DIALOG_MOTION } from '../config/tuning/dialog.js';
+import { sampleDialogMotion, type MutableDialogMotionSample } from '../view/dialog-template.js';
 // WXG-T-420 T9：对局页的视图绑定上移到组装层（Game 只出快照）。
 import { renderPlayPage, renderPlayPanel } from '../ui/play-binding.js';
 import {
@@ -258,12 +260,16 @@ export class BeadsShell implements Game {
     private _remoteConfig: Readonly<Record<string, unknown>> = {};
     private _disposed = false;
     /**
-     * `[WXG-T-314]` 选关页转场（ADR-0032 D5 / arc-level-select-spec §5 的 200 / 150）：
-     * `_pageFxDir`：1 = 淡入（菜单→页，页已可交互）、-1 = 淡出（页→菜单，路径仍归页）、0 = 静息；
-     * `_pageFxT` = 0..1 的 dt 累积进度（⛔ 不用墙钟 ⇒ 固定步进可测、金样本恒等）。
+     * `[WXG-T-1220]` 包 2：菜单侧弹窗共享的 **Q 弹开合时钟**（取代 WXG-T-314 仅驱选关页的
+     * `_pageFxDir/_pageFxT`）：10 个菜单弹窗打开同播 200ms 弹入，`levels` 关闭播 150ms 弹出，
+     * 其余 9 个弹窗仍同帧出栈（业务单测同步关闭契约零回归）。遮罩渐变乘子与面板动效同源。
+     * ⛔ 不用墙钟 ⇒ 固定步进可测、金样本恒等（旧口径保留）。
      */
-    private _pageFxDir: -1 | 0 | 1 = 0;
-    private _pageFxT = 0;
+    private readonly _menuModal = new ModalLifecycle();
+    /** `levels` 弹出在途门标：退场终点才 `_phase.close()` + 发关闭事件（期间命中仍归页）。 */
+    private _closingLevels = false;
+    /** 遮罩渐变采样复用写槽（热路径零分配）。 */
+    private readonly _menuMotionBuf: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
     private readonly _studio?: StudioImportOptions;
     /** [WXG-T-1187] 海报离屏画布工厂与导出回调（宿主注入；缺省 = 兜底轨 / 无回调）。 */
     private readonly _createOffscreenCanvas?: OffscreenCanvasFactory;
@@ -331,8 +337,11 @@ export class BeadsShell implements Game {
         beadSize: BEAD_SIZE_DEFAULT,
         // EP12-S8 行4 第三钮（初值 = 默认肤，真实值每帧从 play getter 覆盖）。
         skinId: DEFAULT_SKIN_ID,
-        /** `[WXG-T-314]` 选关页转场不透明度（缺省 = 无转场；每帧由 `_metaViewData` 覆写）。 */
+        /** `[WXG-T-314]` 选关页转场不透明度（`[WXG-T-1220]` 退役：恒 undefined，动效改走 `modalState`/`modalProgress`）。 */
         pageFade: undefined as number | undefined,
+        /** `[WXG-T-1220]` 菜单弹窗 Q 弹相位/进度投影（每帧由 `_metaViewData` 覆写；无弹窗 = undefined）。 */
+        modalState: undefined as ModalPhase | undefined,
+        modalProgress: undefined as number | undefined,
         /** `[WXG-T-340]` 选关页空带大关名（每帧由 `_metaViewData` 按 `ARCS[页].title` 覆写）。 */
         chapterTitle: undefined as string | undefined,
         levelCount: 0,
@@ -644,6 +653,8 @@ export class BeadsShell implements Game {
             // `[WXG-T-440 / ADR-0033 边界②]` 相位面板自持绘制 + 同源自持命中（动作仍在 game）。
             panel: (b, name) => renderPlayPanel(this.play, b, name),
             panelTap: (name, x, y) => this.play.routePanelTap(PANEL_PHASE[name], x, y),
+            // `[WXG-T-1220]` 菜单遮罩随 Q 弹动效渐变（深蓝灰 `DIALOG_SCRIM` × scrimAlphaMul）。
+            modalScrimProgress: () => this._menuScrimProgress(),
         }, options.initialScreen ?? 'menu');
         // [WXG-T-1201 · v2.20] 首屏落主菜单 ⇒ 切曲1 菜单主题曲（BOOT 默认曲2 垫底仍适用 'play' 直进档）。
         if (this._phase.screen === 'menu') this.play.switchBgmClip(AUDIO_CLIP_BGM);
@@ -1515,10 +1526,10 @@ export class BeadsShell implements Game {
             // `[WXG-T-1190 · TODO-MT-04]` 每日入口（Q2=A）：开弹窗前强制刷新一次投影
             // （跨日 / 同日首通后重开都拿到最新态），并把当日键同步给 play（`daily` 榜查询 key）。
             case 'open-daily':
-                this._cancelPageFx();
                 this._refreshDaily(true);
                 this._phase.openModal('daily');
                 this._emitOverlay(true);
+                this._beginMenuEnter();
                 return true;
             case 'daily-start':
                 return this._startDaily();
@@ -1567,6 +1578,7 @@ export class BeadsShell implements Game {
                 this._viewData.detailBeadCount = diff?.n;
                 this._phase.openModal('level-detail');
                 this._emitOverlay(true);
+                this._beginMenuEnter();
                 return true;
             }
             // `[WXG-T-601]` 关卡详情「开始」CTA：复核闸门（与 `pick-level` 同一 `_unlockedFrontier` 判据
@@ -1580,6 +1592,7 @@ export class BeadsShell implements Game {
                 if (!this._debugInfiniteStamina && this.meta && this.meta.stamina < STAMINA_START_COST) {
                     this._phase.openModal('stamina-empty');
                     this._emitOverlay(true);
+                    this._beginMenuEnter();
                     return true;
                 }
                 this._clearDetailLevel();
@@ -1594,24 +1607,24 @@ export class BeadsShell implements Game {
                 this._importFromStudio();
                 return true;
             case 'open-signin':
-                this._cancelPageFx();
                 this._phase.openModal('signin');
                 this._emitOverlay(true);
+                this._beginMenuEnter();
                 return true;
             case 'open-settings':
-                this._cancelPageFx();
                 // `[WXG-T-935]` 每次打开回到顶部（重开不闪上次滚位）。
                 this._settingsScroll = 0;
                 this._settingsPressInView = false;
                 this._settingsDragging = false;
                 this._phase.openModal('settings');
                 this._emitOverlay(true);
+                this._beginMenuEnter();
                 return true;
             // `[WXG-T-363]` 装扮馆入口（设置弹窗行5 左格，钮面与原换肤循环钮同串）。
             case 'open-skins':
-                this._cancelPageFx();
                 this._phase.openModal('skins');
                 this._emitOverlay(true);
+                this._beginMenuEnter();
                 return true;
             // `[WXG-T-432]` 主菜单好友榜：榜页唯一总榜 `settle-total`（ADR-0035 §3.2 Q1=B）。
             case 'open-rank':
@@ -1633,6 +1646,7 @@ export class BeadsShell implements Game {
                 this._viewData.skinConfirmMode = owned ? 'equip' : 'buy';
                 this._phase.openModal('skin-confirm');
                 this._emitOverlay(true);
+                this._beginMenuEnter();
                 // `[WXG-T-1191]` buy 态且试用可用 ⇒ 发 1 次试用曝光（漏斗分母，spec §3.5.4）。
                 // `[WXG-T-1191 · T-Fix-04]` 补广告位能力守卫（与点击门同口径 ⇒ 无位不发假曝光）。
                 if (
@@ -1716,11 +1730,14 @@ export class BeadsShell implements Game {
             case 'dismiss-settings':
             case 'close-skins':
             case 'dismiss-skins':
+            // `[WXG-T-1220]` 签到右上 ✕ / 牌外四边带 ⇒ 与既有组同语义（同步出栈，`_emitOverlay(false)` 收口时钟）。
+            case 'close-signin':
+            case 'dismiss-signin':
             case 'back':
-                // UI-42 前置（WXG-T-314）：**仅选关页**走淡出 150ms（弹窗仍即时关，口径不变）。
-                // 淡出期间 overlay 仍归页（命中路径不变）⇒ 终点才置 `none` 并发关闭事件。
+                // `[WXG-T-1220]`（原 WXG-T-314 口径）：**仅选关页**播 150ms Q 弹弹出（其余 9 弹窗仍即时关）。
+                // 弹出期间 overlay 仍归页（命中路径不变）⇒ 终点才置 `none` 并发关闭事件。
                 if (this._phase.overlay === 'levels') {
-                    this._beginPageFx(-1);
+                    this._beginLevelsExit();
                 } else {
                     // `[WXG-T-601]` 关卡详情返回 ⇒ 清详情态（防「重开弹窗闪旧关」）。
                     this._clearDetailLevel();
@@ -1744,9 +1761,7 @@ export class BeadsShell implements Game {
     /** [WXG-T-1186] 打开展厅：落当前走马灯大关与当前全局材质（仅局部预览）。 */
     /** `[WXG-T-1189]` `preserveArc = true` = 禅意回展厅腿：保留当前 `_galleryArc`，不回落走马灯页位。 */
     private _openGallery(preserveArc = false): void {
-        // T-Fix-04 ③：与 open-signin / open-settings / open-skins 一致，先进清选关页淡出残余
-        // `pageFade`（否则选关页淡出中途点展厅会泄漏转场态）。
-        this._cancelPageFx();
+        // `[WXG-T-1220]` T-Fix-04 ③ 口径收拢：`_beginMenuEnter` 先硬复位时钟 ⇒ 不再泄漏选关页弹出残余。
         if (!preserveArc) {
             this._galleryArc = Math.max(0, Math.min(OPEN_ARCS.length - 1, this._menu.offset));
         }
@@ -1757,6 +1772,7 @@ export class BeadsShell implements Game {
         this._refreshGallery();
         this._phase.openModal('gallery');
         this._emitOverlay(true);
+        this._beginMenuEnter();
     }
 
     private _syncGalleryOwnership(): void {
@@ -1852,6 +1868,7 @@ export class BeadsShell implements Game {
         v.galleryShareHint = '';
         this._phase.openModal('gallery-card');
         this._emitOverlay(true);
+        this._beginMenuEnter();
         return true;
     }
 
@@ -1948,7 +1965,7 @@ export class BeadsShell implements Game {
         this._zenReturnToGallery = true;
         this._viewData.galleryLockedHint = '';
         this._viewData.galleryShareHint = '';
-        this._cancelPageFx(); // 同 `_openGallery` T-Fix-04 ③ 口径：清转场残余 `pageFade`
+        this._cancelPageFx(); // 同 `_openGallery` 口径：硬复位在途时钟，清弹出残余
         this._phase.resetTo('play');
         this._emitOverlay(false);
         this.play.startZenLevel(index);
@@ -2028,47 +2045,62 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * `[WXG-T-314]` 开一段选关页转场：`dir` 1 = 淡入（200ms）、-1 = 淡出（150ms）。
-     * 时长直接引用 `ux-spec §5` 的既有常量（`PANEL_IN_MS` / `PANEL_OUT_MS`）⇒ 零新毫秒值。
-     * 已在转场中：淡出不自套（重按 back 零副作用）；淡入重入则从 0 重来（菜单重开）。
+     * `[WXG-T-1220]` 菜单弹窗 Q 弹弹入（ux §5 口径 200ms，`ModalLifecycle` 固定步进，⛔ 不用墙钟）：
+     * `levels` 与其余 9 个弹窗共用一个时钟；打开站点此处先硬复位再起跳——T-Fix-04 ③
+     * 「清选关页淡出残余」口径并入本方法（旧 `_cancelPageFx` 前置调用不再需要）。
+     * D1（reduceMotion）⇒ `open(0)` 同帧完成到 `open` 静息（零缩放纯淡变仍由采样腿兜底）。
      */
-    private _beginPageFx(dir: 1 | -1): void {
-        // D1（reduceMotion）：页面转场整段关停 —— 淡入直接静息；淡出同帧离页（WXG-T-321 裁定，
-        // 仅页面转场；弹窗 `面板入 / 出` 200/150 不变）。
-        if (this.play.reduceMotion) {
-            this._cancelPageFx();
-            if (dir === -1) {
-                this._phase.close();
-                this._emitOverlay(false);
-            }
-            return;
-        }
-        if (dir === -1 && this._pageFxDir === -1) return;
-        this._pageFxDir = dir;
-        this._pageFxT = 0;
-    }
-
-    /** 取消在途转场（进玩法 / 开弹窗 / 回菜单等改道）⇒ 下一帧走静息路径。 */
-    private _cancelPageFx(): void {
-        this._pageFxDir = 0;
-        this._pageFxT = 0;
+    private _beginMenuEnter(): void {
+        this._closingLevels = false;
+        this._menuModal.reset();
+        this._menuModal.open(this.play.reduceMotion ? 0 : DIALOG_MOTION.enterMs);
     }
 
     /**
-     * 推进转场（`dt` 固定步进，⛔ 不用墙钟）：淡出终点才置 `overlay = none` 并发关闭事件。
-     * 淡入终点不改任何状态（页在入口处就已可交互）。
+     * `[WXG-T-1220]` 选关页 Q 弹弹出（150ms）：退场终点才离页 + 发关闭事件（期间 overlay
+     * 仍归页、命中路径不变，沿 WXG-T-314 口径）；重按 back 不自套（零副作用）。
+     * reduceMotion 或时钟已静息 ⇒ 同帧 `_finishLevelsClose` 离页。
+     */
+    private _beginLevelsExit(): void {
+        if (this._closingLevels) return;
+        this._closingLevels = true;
+        this._menuModal.close(this.play.reduceMotion ? 0 : DIALOG_MOTION.exitMs);
+        if (this._menuModal.phase === 'closed') this._finishLevelsClose();
+    }
+
+    /** levels 退场终点：真正离页并发关闭事件（唯一允许携带 `closing` 态的 `_emitOverlay(false)` 调用方）。 */
+    private _finishLevelsClose(): void {
+        this._closingLevels = false;
+        this._phase.close();
+        this._emitOverlay(false);
+    }
+
+    /**
+     * `[WXG-T-1220]` 菜单遮罩渐变乘子（`PhasePageDrawers.modalScrimProgress` 消费，与面板动效同源）：
+     * 无弹窗 / 后门直压栈未起跳（`phase === 'closed'`）⇒ 恒 1（满浓度，不画空）；
+     * 否则取 Q 弹采样 `scrimAlphaMul`（写 `_menuMotionBuf` 复用槽，热路径零分配）。
+     */
+    private _menuScrimProgress(): number {
+        if (this._phase.overlay === 'none') return 1;
+        if (this._menuModal.phase === 'closed') return 1;
+        return sampleDialogMotion(this._menuModal.phase, this._menuModal.progress,
+            this.play.reduceMotion, this._menuMotionBuf).scrimAlphaMul;
+    }
+
+    /** 切屏 / 回菜单 / 直进关卡 ⇒ 时钟硬复位静息、清弹出门标（其余 9 弹窗同步出栈口径）。 */
+    private _cancelPageFx(): void {
+        this._closingLevels = false;
+        this._menuModal.reset();
+    }
+
+    /**
+     * 推进 Q 弹时钟（`dt` 固定步进秒，⛔ 不用墙钟 ⇒ 金样本可复现）：弹出终点才离页发
+     * 关闭事件；弹入终点不改任何状态（页/弹窗在入口处就已可交互）。
      */
     private _stepPageFx(dt: number): void {
-        const dir = this._pageFxDir;
-        if (dir === 0) return;
-        const durMs = dir === 1 ? PANEL_IN_MS : PANEL_OUT_MS;
-        this._pageFxT += dt * (1000 / durMs);
-        if (this._pageFxT < 1) return;
-        this._pageFxT = 0;
-        this._pageFxDir = 0;
-        if (dir === -1) {
-            this._phase.close(); // 淡出终点才离页（期间命中仍归页，WXG-T-314）
-            this._emitOverlay(false);
+        this._menuModal.update(dt * 1000);
+        if (this._closingLevels && this._menuModal.phase === 'closed') {
+            this._finishLevelsClose();
         }
     }
 
@@ -2275,7 +2307,7 @@ export class BeadsShell implements Game {
         if (!this._viewData.arcTicketOpen) return false;
         this._phase.openLevels(this._menu.offset);
         this._emitOverlay(true);
-        this._beginPageFx(1);
+        this._beginMenuEnter();
         return true;
     }
 
@@ -2325,11 +2357,18 @@ export class BeadsShell implements Game {
         // `[WXG-T-935]` 设置可视窗滚动量（绘制与命中同读本字段）。
         v.settingsScroll = this._settingsScroll;
         // UI-42 前置（WXG-T-314）：选关页不透明度（淡入 ease-out、淡出 ease-in；静息 = undefined）。
-        v.pageFade = this._pageFxDir === 0
-            ? undefined
-            : this._pageFxDir === 1
-                ? 1 - (1 - this._pageFxT) * (1 - this._pageFxT)
-                : 1 - this._pageFxT * this._pageFxT;
+        // `[WXG-T-1220]` 退役：动效投影改走 `modalState`/`modalProgress`（绘制与遮罩单源）。
+        // 测试后门绕过 `_beginMenuEnter` 直压栈（`phase === 'closed'`）⇒ 回退 `'open'/1` 稳态（不画空）。
+        if (this._phase.overlay === 'none') {
+            v.modalState = undefined;
+            v.modalProgress = undefined;
+        } else if (this._menuModal.phase === 'closed') {
+            v.modalState = 'open';
+            v.modalProgress = 1;
+        } else {
+            v.modalState = this._menuModal.phase;
+            v.modalProgress = this._menuModal.progress;
+        }
         // `[WXG-T-340]` 选关页空带大关名（§11.4：与墙同源 = `levelsArc` 的大关 title；⛔ 不借 boss 关派生 title）。
         v.chapterTitle = ARCS[this._phase.levelsArc]?.title;
         v.signinDay = m ? m.signinDay : 0;
@@ -2461,6 +2500,8 @@ export class BeadsShell implements Game {
     }
 
     private _emitOverlay(open: boolean): void {
+        // `[WXG-T-1220]` 关闭事件 = 弹窗出栈 ⇒ 时钟同帧收口（9 弹窗同步关契约；levels 弹出终点经此幂等复位）。
+        if (!open) this._menuModal.reset();
         this._services?.events.emit('meta:overlay', { open, name: open ? this._phase.overlay : 'none' });
     }
 }

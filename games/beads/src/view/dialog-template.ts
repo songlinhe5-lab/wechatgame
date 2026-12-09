@@ -4,28 +4,29 @@
  * 三档预设（tall/medium/short）+ 0–3 钮固定布局 + 同源命中 + Q 弹动效 + 路由遮罩声明。
  * 依赖单向无环：`config/tuning/dialog` → `view/dialog-shell` → 本件（⛔ 反向 import）。
  *
+ * `[WXG-T-1220]` 包 2：纯几何（`computeDialogLayout` / `resetDialogLayoutCache` /
+ * `hitTestDialogTemplate` 及只读几何类型）已下沉 `config/tuning/dialog.ts`（布局缓存
+ * 单源供 `systems/` 与 `view/` 共用）；本件原样 re-export，对外签名 100% 兼容。
+ *
  * 红线：
  * - 色值只引 palette / tuning（`§20-2`）；本件零裸 hex / 零 `rgba()`。
  * - `ModalPhase` 形参恒名 `modalState`（`§20-3` 正则禁 `phase/screen/overlay ===`）。
  * - 热路径零分配：布局按 `liveDesignHeight()` 缓存、命中返预冻结常量、绘制复用模块级缓冲；
  *   全子件经 `frameX/frameY/frameLen/frameFont` 换算（K-186），`clip`/`unclip` 与
  *   `setAlpha`/`resetAlpha` 经 `try/finally` 严格配对。
- * - 本包不接任何现有弹窗（迁移归包 2/3）；金样零漂移由「零调用点改动」保证。
  */
 import { Easings, nineSliceFx, type BlitFx, type ModalPhase, type RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_H, DESIGN_W, dialogShiftY, liveDesignHeight } from '../config/tuning/layout.js';
 import {
-  DIALOG_BUTTON_ROW,
   DIALOG_MOTION,
   DIALOG_PRESETS,
   DIALOG_SCRIM,
-  type DialogButtonCount,
+  type DialogBox,
+  type DialogLayout,
   type DialogMotionPreset,
   type DialogScrimTier,
   type DialogSize,
   type DialogTitleKey,
 } from '../config/tuning/dialog.js';
-import { TOUCH_MIN } from '../config/tuning/board.js';
 import type { BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 import { drawWoodContentFrame } from './wood-controls.js';
@@ -38,18 +39,20 @@ import {
   drawDialogTitle,
 } from './dialog-shell.js';
 
-/** 设计空间矩形（y-up，`box.y` = 下缘）。 */
-export interface DialogBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number; }
-/** 设计空间点。 */
-export interface DialogPoint { readonly cx: number; readonly cy: number; }
-/** 按钮槽：视觉框 + 同心外扩热区框（命中与绘制同源，§20-4 精神）。 */
-export interface DialogButtonSlot { readonly index: number; readonly visual: DialogBox; readonly hit: DialogBox; }
-/** 静止态整版布局（`computeDialogLayout` 产物；命中与绘制共用同一引用）。 */
-export interface DialogLayout {
-  readonly size: DialogSize; readonly plate: DialogBox; readonly titleCenter: DialogPoint;
-  readonly closeCenter: DialogPoint | null; readonly closeHit: DialogBox | null;
-  readonly content: DialogBox; readonly buttons: readonly DialogButtonSlot[];
-}
+// 纯几何单源已下沉 tuning（WXG-T-1220 包 2），对外签名保持不变。
+export {
+  computeDialogLayout,
+  hitTestDialogTemplate,
+  resetDialogLayoutCache,
+} from '../config/tuning/dialog.js';
+export type {
+  DialogBox,
+  DialogButtonSlot,
+  DialogLayout,
+  DialogPoint,
+  DialogTemplateHit,
+} from '../config/tuning/dialog.js';
+
 /** 动效采样（scale/alpha 供面板，scrimAlphaMul 供路由遮罩）。 */
 export interface DialogMotionSample { readonly scale: number; readonly alpha: number; readonly scrimAlphaMul: number; }
 /** {@link sampleDialogMotion} 的复用写槽（热路径免分配）。 */
@@ -69,10 +72,6 @@ export interface DialogTemplateSpec {
   readonly modalState?: ModalPhase; readonly progress?: number;
   readonly motion?: DialogMotionPreset; readonly reduceMotion?: boolean;
 }
-/** 命中结果（预冻结常量，同源同引用）。 */
-export type DialogTemplateHit =
-  | { readonly kind: 'close' } | { readonly kind: 'button'; readonly index: number }
-  | { readonly kind: 'content' } | { readonly kind: 'scrim' };
 /** 内容区回调：收「已换算的内容框 + 整版几何」，子件自取 `frame*`。 */
 export type DialogContentDrawer = (builder: RenderModelBuilder, contentGeo: DialogBox, frameGeo: ModalFrameGeometry) => void;
 
@@ -82,118 +81,10 @@ export const DIALOG_MOTION_IDLE: DialogMotionSample = Object.freeze({ scale: 1, 
 /** 全隐态（`closed` / `progress <= 0`）唯一引用。 */
 const MOTION_ZERO: DialogMotionSample = Object.freeze({ scale: 0, alpha: 0, scrimAlphaMul: 0 });
 
-const SIZE_INDEX: Readonly<Record<DialogSize, number>> = { tall: 0, medium: 1, short: 2 };
-const EMPTY_BUTTONS: readonly DialogButtonSlot[] = Object.freeze([]);
-
-// ─────────────────────────────────────── 布局缓存（按 liveDesignHeight 失效）
-
-let _cacheH = -1;
-const _staticCache: (DialogLayout | null)[] = [];
-let _ovCache: DialogLayout | null = null;
-let _ovKey = -1;
-let _ovH = 0;
-
-/** 丢弃全部布局缓存（测试 / 逐机高度切换兜底入口；正常失效由缓存自检完成）。 */
-export function resetDialogLayoutCache(): void {
-  _cacheH = -1;
-  _staticCache.length = 0;
-  _ovCache = null;
-  _ovKey = -1;
-}
-
 function clampUnit(v: number): number {
   // `[T-Fix-02]` 非有限值兜底归 0（`NaN` / `±Infinity` ⇒ 零绘制，⛔ 不泄漏 NaN 几何）。
   if (!Number.isFinite(v)) return 0;
   return v < 0 ? 0 : v > 1 ? 1 : v;
-}
-
-/** 钮行参数（宽 / 间距），`buttonCount` 越界值按 0 处理（防御式，类型外调用）。 */
-function rowParams(buttonCount: DialogButtonCount): { w: number; gap: number; total: number } {
-  if (buttonCount === 1) return { w: DIALOG_BUTTON_ROW.one.w, gap: 0, total: DIALOG_BUTTON_ROW.one.w };
-  if (buttonCount === 2) return { w: DIALOG_BUTTON_ROW.two.w, gap: DIALOG_BUTTON_ROW.two.gap, total: DIALOG_BUTTON_ROW.two.w * 2 + DIALOG_BUTTON_ROW.two.gap };
-  if (buttonCount === 3) return { w: DIALOG_BUTTON_ROW.three.w, gap: DIALOG_BUTTON_ROW.three.gap, total: DIALOG_BUTTON_ROW.three.w * 3 + DIALOG_BUTTON_ROW.three.gap * 2 };
-  return { w: 0, gap: 0, total: 0 };
-}
-
-function buildDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, showClose: boolean, heightOverride: number | undefined): DialogLayout {
-  const preset = DIALOG_PRESETS[size];
-  let h = preset.h;
-  if (heightOverride !== undefined) { // 合法性已由 `computeDialogLayout` 归一（T-Fix-02）
-    // 过小钳位：保 `content.h >= 0`（钮在位时预留 钮高+净距，否则预留底距）。
-    const reserve = preset.contentTopInset + (buttonCount > 0
-      ? DIALOG_BUTTON_ROW.btnH + DIALOG_BUTTON_ROW.gapFromContent + preset.btnBottomInset
-      : preset.contentBottomInsetNoBtn);
-    h = heightOverride > reserve ? heightOverride : reserve;
-  }
-  const w = preset.w;
-  const plate: DialogBox = Object.freeze({ x: (DESIGN_W - w) / 2, y: (DESIGN_H - h) / 2 + dialogShiftY(), w, h });
-  const titleCenter: DialogPoint = Object.freeze({ cx: plate.x + w / 2, cy: plate.y + h - preset.titleCyFromTop });
-  let closeCenter: DialogPoint | null = null;
-  let closeHit: DialogBox | null = null;
-  if (showClose) {
-    const cx = plate.x + w - preset.closeInsetRight;
-    const cy = plate.y + h - preset.closeInsetTop;
-    closeCenter = Object.freeze({ cx, cy });
-    closeHit = Object.freeze({ x: cx - preset.closeHitSize / 2, y: cy - preset.closeHitSize / 2, w: preset.closeHitSize, h: preset.closeHitSize });
-  }
-  const btnY = plate.y + preset.btnBottomInset;
-  const row = rowParams(buttonCount);
-  const buttons: DialogButtonSlot[] = [];
-  for (let i = 0; i < buttonCount; i += 1) {
-    const vx = plate.x + (w - row.total) / 2 + i * (row.w + row.gap);
-    const hw = row.w > TOUCH_MIN ? row.w : TOUCH_MIN;
-    const hh = DIALOG_BUTTON_ROW.btnH > DIALOG_BUTTON_ROW.hitMinH ? DIALOG_BUTTON_ROW.btnH : DIALOG_BUTTON_ROW.hitMinH;
-    buttons.push(Object.freeze({
-      index: i,
-      visual: Object.freeze({ x: vx, y: btnY, w: row.w, h: DIALOG_BUTTON_ROW.btnH }),
-      hit: Object.freeze({ x: vx + (row.w - hw) / 2, y: btnY + (DIALOG_BUTTON_ROW.btnH - hh) / 2, w: hw, h: hh }),
-    }));
-  }
-  const topY = plate.y + h - preset.contentTopInset;
-  const botY = buttonCount > 0
-    ? btnY + DIALOG_BUTTON_ROW.btnH + DIALOG_BUTTON_ROW.gapFromContent
-    : plate.y + preset.contentBottomInsetNoBtn;
-  const contentH = topY - botY;
-  const content: DialogBox = Object.freeze({
-    x: plate.x + preset.contentSideInset,
-    y: botY,
-    w: w - preset.contentSideInset * 2,
-    h: contentH > 0 ? contentH : 0,
-  });
-  return Object.freeze({
-    size, plate, titleCenter, closeCenter, closeHit, content,
-    buttons: buttons.length === 0 ? EMPTY_BUTTONS : Object.freeze(buttons),
-  });
-}
-
-/**
- * 静止态布局（绘制与命中唯一几何源）。同参同引用；`liveDesignHeight()` 变更后自动重建。
- * `heightOverride` 仅短模版拍板用（`DIALOG_SHORT_HEIGHT_CANDIDATES`）；`NaN` / 非正回退预设高。
- */
-export function computeDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, showClose = true, heightOverride?: number): DialogLayout {
-  const h = liveDesignHeight();
-  if (h !== _cacheH) {
-    _cacheH = h;
-    _staticCache.length = 0;
-    _ovCache = null;
-    _ovKey = -1;
-  }
-  const key = SIZE_INDEX[size] * 8 + buttonCount * 2 + (showClose ? 1 : 0);
-  // `[T-Fix-02]` 先归一：`NaN` / 非正 ⇒ 回退预设高，与无 override 同走静止态缓存（同参同引用）。
-  const override = heightOverride !== undefined && Number.isFinite(heightOverride) && heightOverride > 0 ? heightOverride : undefined;
-  if (override === undefined) {
-    const hit = _staticCache[key];
-    if (hit !== undefined && hit !== null) return hit;
-    const built = buildDialogLayout(size, buttonCount, showClose, undefined);
-    _staticCache[key] = built;
-    return built;
-  }
-  if (_ovCache !== null && _ovKey === key && _ovH === override) return _ovCache;
-  const built = buildDialogLayout(size, buttonCount, showClose, override);
-  _ovCache = built;
-  _ovKey = key;
-  _ovH = override;
-  return built;
 }
 
 // ─────────────────────────────────────── 动效采样（Q 弹 pop）
@@ -253,34 +144,6 @@ export function dialogFrameGeometry(plate: DialogBox, scale: number, out?: Mutab
     return out;
   }
   return { cx, cy, x: cx - w / 2, y: cy - h / 2, w, h, scale };
-}
-
-// ─────────────────────────────────────── 同源命中（预冻结常量）
-
-const HIT_CLOSE: DialogTemplateHit = Object.freeze({ kind: 'close' });
-const HIT_CONTENT: DialogTemplateHit = Object.freeze({ kind: 'content' });
-const HIT_SCRIM: DialogTemplateHit = Object.freeze({ kind: 'scrim' });
-const HIT_BUTTONS: readonly DialogTemplateHit[] = Object.freeze([
-  Object.freeze({ kind: 'button', index: 0 }),
-  Object.freeze({ kind: 'button', index: 1 }),
-  Object.freeze({ kind: 'button', index: 2 }),
-]);
-
-function inBox(box: DialogBox, x: number, y: number, pad: number): boolean {
-  return x >= box.x - pad && x <= box.x + box.w + pad && y >= box.y - pad && y <= box.y + box.h + pad;
-}
-
-/**
- * 命中（静止态布局单源，⛔ 不得用缩放态）：优先序 `close → button(0..N-1) → content → scrim`。
- * `showClose = false` ⇒ 原叉位落 `content`（牌内兜底）。返回值恒为预冻结常量（同参同引用）。
- */
-export function hitTestDialogTemplate(layout: DialogLayout, x: number, y: number, pad = 0): DialogTemplateHit {
-  if (layout.closeHit !== null && inBox(layout.closeHit, x, y, pad)) return HIT_CLOSE;
-  for (let i = 0; i < layout.buttons.length; i += 1) {
-    if (inBox(layout.buttons[i].hit, x, y, pad)) return HIT_BUTTONS[i];
-  }
-  if (inBox(layout.plate, x, y, 0)) return HIT_CONTENT;
-  return HIT_SCRIM;
 }
 
 // ─────────────────────────────────────── 路由遮罩与位图 fx

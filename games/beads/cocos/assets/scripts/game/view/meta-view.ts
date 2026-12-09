@@ -189,8 +189,8 @@ export function buildMetaView(
     const base: MetaOverlay = BASE_PAGE[data.overlay] ?? 'none';
     // 钮表只在 `metaLayout` 缓存里取（`pressed` 对象身份比对依赖同一引用）。
     const layout = metaLayout(base, rows);
-    // `[WXG-T-503]` 选关改回弹窗后，菜单↔选关的 `pageFade` 转场由 `buildMetaModal` 在
-    // 弹窗容器内施加（见该函数）⇒ 本函数只负责画底页。
+    // `[WXG-T-1220]` 菜单↔选关转场不再由本层施加：不透明度/缩放归 `drawDialogTemplate` 单源
+    //（`modalState`/`modalProgress` 驱动）⇒ 本函数只负责画底页。
     META_PAGES[base](builder, data, palette, layout, A, withSignage, thumbN);
     // 四条腿历史上都在末尾画标定线 ⇒ 表化后统一提到一处（顺序与内容与改前逐字一致）。
     // `[ADR-0033 §S1]` 标定线同属调试层 ⇒ 走恒置顶容器，弹窗打开时也不被遮罩压掉。
@@ -248,15 +248,12 @@ export function buildMetaModal(
     const withSignage = variant?.signage !== false;
     const A = data.anchors ?? DEFAULT_MENU_ANCHORS;
     const layout = metaLayout(data.overlay, rows, A, data.debugAllowed !== false);
-    // `[WXG-T-503]` 选关改回弹窗：保留菜单↔选关的 `pageFade`（100ms/200ms）⇒ 只把不透明度
-    // 施加在**弹窗自己的命令**上（底页菜单已由另一条页面路由画完，不跟着淡）。
+    // `[WXG-T-1220]` 外层 `setAlpha(pageFade)` 撤除：整版不透明度由 `drawDialogTemplate`
+    // 按 Q 弹采样单源施加（底页菜单已由另一条页面路由画完，不跟着淡）。
     // `[WXG-T-1029]` 蒙版不再由本函数发：容器语法禁止嵌套（checkUiContainerOrder DEC-8①），
-    // 蒙版由 `UiRoot.draw` 以平级前置容器 `{route.name}:scrim` 发（浓度 = `route.scrimAlpha`）；
+    // 蒙版由 `UiRoot.draw` 以平级前置容器 `{route.name}:scrim` 发（浓度 = `route.scrimAlpha` × `scrimProgress()`）；
     // ⛔ 页面绘制（drawModalPlate 等）也不得再自发蒙版（双份 = 弹窗被罩暗）。
-    const fade = data.pageFade;
-    if (fade !== undefined && fade < 1) builder.setAlpha(fade);
     META_PAGES[data.overlay](builder, data, palette, layout, A, withSignage, thumbN);
-    if (fade !== undefined && fade < 1) builder.resetAlpha();
 }
 
 /**

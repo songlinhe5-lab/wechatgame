@@ -33,7 +33,8 @@ import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { DESIGN_H, DESIGN_W, WALL_ROWS } from '../src/config/tuning.js';
 import { metaLayout } from '../src/view/meta-view.js';
-import { UI_SCRIM, scrimFill } from '../src/view/ui-theme.js';
+import { scrimFill } from '../src/view/ui-theme.js';
+import { DIALOG_SCRIM } from '../src/config/tuning/dialog.js';
 
 const PLAY_KEY = 'test.modal-scrim.play';
 const META_KEY = 'test.modal-scrim.meta';
@@ -75,6 +76,8 @@ function openModal(shell: BeadsShell, buttonId: string, expected: string): void 
     const c = entry.box;
     expect(shell.tapMeta(c.x + c.w / 2, c.y + c.h / 2)).toBe(true);
     expect(shell.overlay).toBe(expected);
+    // `[WXG-T-1220]` 推进 Q 弹弹入走完（250ms > enterMs 200ms）⇒ 遮罩乘子到满浓度。
+    shell.update(0.25);
 }
 
 /** 命令的「所属容器」：往前找最近的 container 命令 id。 */
@@ -91,7 +94,8 @@ describe('WXG-T-1029 — 弹窗蒙版独立容器（蒙版在背板之下）', (
         const shell = rig();
         openModal(shell, 'open-settings', 'settings');
         const cmds = frameOf(shell);
-        const scrim = scrimFill(UI_SCRIM.overlay, UI_SCRIM.settingsAlpha);
+        // `[WXG-T-1220]` 菜单路由遮罩统一深蓝灰 `DIALOG_SCRIM`（settings = light 0.3 档）。
+        const scrim = scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.light);
         const at = cmds.findIndex((c) => c.kind === 'rect' && c.fill === scrim);
         expect(at, '蒙版 rect 在册').toBeGreaterThan(-1);
         expect(ownerOf(cmds, at), '蒙版必须发在 scrim 容器').toBe('settings:scrim');
@@ -105,7 +109,8 @@ describe('WXG-T-1029 — 弹窗蒙版独立容器（蒙版在背板之下）', (
         const shell = rig();
         openModal(shell, 'open-levels', 'levels');
         const cmds = frameOf(shell);
-        const scrim = scrimFill(UI_SCRIM.overlay, UI_SCRIM.alpha);
+        // `[WXG-T-1220]` 选关弹窗同样切深蓝灰 normal 档（0.5）。
+        const scrim = scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.normal);
         const at = cmds.findIndex((c) => c.kind === 'rect' && c.fill === scrim);
         expect(at, '蒙版 rect 在册').toBeGreaterThan(-1);
         expect(ownerOf(cmds, at), '蒙版必须发在 scrim 容器').toBe('levels:scrim');

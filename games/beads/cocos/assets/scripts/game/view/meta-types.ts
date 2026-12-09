@@ -8,6 +8,7 @@
  */
 
 import { type BeadSizeKind, type MenuAnchors } from '../config/tuning';
+import type { ModalPhase } from '../../framework/index';
 import { type BeadsLevelRaw } from '../config/levels-data';
 import type { RankPanelView } from '../systems/rank-panel';
 /**
@@ -42,6 +43,13 @@ export interface MetaViewData {
     readonly staminaNextRegenSec?: number;
     readonly coins: number;
     readonly overlay: MetaOverlay;
+    /**
+     * `[WXG-T-1220]` 包 2：菜单弹窗 Q 弹动效相位（壳 `_menuModal` 投影；缺省 = `open`）。
+     * 视图侧只读（L5），命名守 §20-3（恒名 `modalState`）。
+     */
+    readonly modalState?: ModalPhase;
+    /** `[WXG-T-1220]` 包 2：动效进度 0→1（与 `modalState` 同源；缺省 = 1 稳态）。 */
+    readonly modalProgress?: number;
     /**
      * `[WXG-T-314]` 选关页转场不透明度（0..1，缺省 = 无转场）。底页恒为主菜单：
      * 0 = 只见菜单、1 = 只见整页（且等于无转场帧）⇒ 金样本 / 封箱基线零漂移。
@@ -394,6 +402,9 @@ export type MetaAction =
     | 'close-daily'
     | 'dismiss-daily'
     | 'open-signin'
+    /** `[WXG-T-1220]` 七日签到新增右上 ✕ / 点牌外空白关闭（同 `close-daily` 先例）。 */
+    | 'close-signin'
+    | 'dismiss-signin'
     | 'open-settings'
     | 'open-levels'
     | 'pick-level'

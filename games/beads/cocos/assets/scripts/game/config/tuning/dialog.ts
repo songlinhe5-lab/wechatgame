@@ -7,9 +7,14 @@
  * `[WXG-T-1217]` 包 1A 扩展：三档模版预设 `DIALOG_PRESETS` + 按钮行 / 遮罩 / 动效常量
  * （spec `beads-dialog-template-kit §3.1`；消费面 = `view/dialog-template.ts`）。
  *
+ * `[WXG-T-1220]` 包 2：纯几何（静止态布局单源 + 同源命中）自 `view/dialog-template.ts`
+ * 下沉本件（spec `beads-dialog-template-menu §2`）——`systems/` 与 `view/` 共用同一份布局
+ * 缓存单源；`view/dialog-template.ts` 原样 re-export，对外签名 100% 兼容。
+ *
  * ⛔ 属表现层几何，**不进 `systems-index.md §3`**（判例 K-052：表现层参数不入冻结表）。
  */
 import { TOUCH_MIN } from './board';
+import { DESIGN_H, DESIGN_W, dialogShiftY, liveDesignHeight } from './layout';
 import { PANEL_IN_MS, PANEL_OUT_MS, PANEL_SCRIM_ALPHA, PANEL_SCRIM_RGB, SETTINGS_SCRIM_ALPHA } from './menu';
 import { LEVEL_DETAIL_TEXTURES } from './level-detail';
 import { TIMEOUT_GEO, TIMEOUT_TEXTURES } from './timeout-panel';
@@ -179,3 +184,155 @@ export const DIALOG_MOTION = Object.freeze({
   enterMs: PANEL_IN_MS, exitMs: PANEL_OUT_MS,
   enterScaleFrom: 0.86, exitScaleTo: 0.92, enterAlphaDurationFrac: 0.5,
 } as const);
+
+// ───────────────────────────────────────── [WXG-T-1220] 包 2 · 纯几何单源
+
+/** 设计空间矩形（y-up，`box.y` = 下缘）。 */
+export interface DialogBox { readonly x: number; readonly y: number; readonly w: number; readonly h: number; }
+/** 设计空间点。 */
+export interface DialogPoint { readonly cx: number; readonly cy: number; }
+/** 按钮槽：视觉框 + 同心外扩热区框（命中与绘制同源，§20-4 精神）。 */
+export interface DialogButtonSlot { readonly index: number; readonly visual: DialogBox; readonly hit: DialogBox; }
+/** 静止态整版布局（{@link computeDialogLayout} 产物；命中与绘制共用同一引用）。 */
+export interface DialogLayout {
+  readonly size: DialogSize; readonly plate: DialogBox; readonly titleCenter: DialogPoint;
+  readonly closeCenter: DialogPoint | null; readonly closeHit: DialogBox | null;
+  readonly content: DialogBox; readonly buttons: readonly DialogButtonSlot[];
+}
+/** 命中结果（预冻结常量，同源同引用；见 {@link hitTestDialogTemplate}）。 */
+export type DialogTemplateHit =
+  | { readonly kind: 'close' } | { readonly kind: 'button'; readonly index: number }
+  | { readonly kind: 'content' } | { readonly kind: 'scrim' };
+
+const SIZE_INDEX: Readonly<Record<DialogSize, number>> = { tall: 0, medium: 1, short: 2 };
+const EMPTY_BUTTONS: readonly DialogButtonSlot[] = Object.freeze([]);
+
+// 布局缓存（按 liveDesignHeight 失效）
+let _cacheH = -1;
+const _staticCache: (DialogLayout | null)[] = [];
+let _ovCache: DialogLayout | null = null;
+let _ovKey = -1;
+let _ovH = 0;
+
+/** 丢弃全部布局缓存（测试 / 逐机高度切换兜底入口；正常失效由缓存自检完成）。 */
+export function resetDialogLayoutCache(): void {
+  _cacheH = -1;
+  _staticCache.length = 0;
+  _ovCache = null;
+  _ovKey = -1;
+}
+
+/** 钮行参数（宽 / 间距），`buttonCount` 越界值按 0 处理（防御式，类型外调用）。 */
+function rowParams(buttonCount: DialogButtonCount): { w: number; gap: number; total: number } {
+  if (buttonCount === 1) return { w: DIALOG_BUTTON_ROW.one.w, gap: 0, total: DIALOG_BUTTON_ROW.one.w };
+  if (buttonCount === 2) return { w: DIALOG_BUTTON_ROW.two.w, gap: DIALOG_BUTTON_ROW.two.gap, total: DIALOG_BUTTON_ROW.two.w * 2 + DIALOG_BUTTON_ROW.two.gap };
+  if (buttonCount === 3) return { w: DIALOG_BUTTON_ROW.three.w, gap: DIALOG_BUTTON_ROW.three.gap, total: DIALOG_BUTTON_ROW.three.w * 3 + DIALOG_BUTTON_ROW.three.gap * 2 };
+  return { w: 0, gap: 0, total: 0 };
+}
+
+function buildDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, showClose: boolean, heightOverride: number | undefined): DialogLayout {
+  const preset = DIALOG_PRESETS[size];
+  let h = preset.h;
+  if (heightOverride !== undefined) { // 合法性已由 `computeDialogLayout` 归一（T-Fix-02）
+    // 过小钳位：保 `content.h >= 0`（钮在位时预留 钮高+净距，否则预留底距）。
+    const reserve = preset.contentTopInset + (buttonCount > 0
+      ? DIALOG_BUTTON_ROW.btnH + DIALOG_BUTTON_ROW.gapFromContent + preset.btnBottomInset
+      : preset.contentBottomInsetNoBtn);
+    h = heightOverride > reserve ? heightOverride : reserve;
+  }
+  const w = preset.w;
+  const plate: DialogBox = Object.freeze({ x: (DESIGN_W - w) / 2, y: (DESIGN_H - h) / 2 + dialogShiftY(), w, h });
+  const titleCenter: DialogPoint = Object.freeze({ cx: plate.x + w / 2, cy: plate.y + h - preset.titleCyFromTop });
+  let closeCenter: DialogPoint | null = null;
+  let closeHit: DialogBox | null = null;
+  if (showClose) {
+    const cx = plate.x + w - preset.closeInsetRight;
+    const cy = plate.y + h - preset.closeInsetTop;
+    closeCenter = Object.freeze({ cx, cy });
+    closeHit = Object.freeze({ x: cx - preset.closeHitSize / 2, y: cy - preset.closeHitSize / 2, w: preset.closeHitSize, h: preset.closeHitSize });
+  }
+  const btnY = plate.y + preset.btnBottomInset;
+  const row = rowParams(buttonCount);
+  const buttons: DialogButtonSlot[] = [];
+  for (let i = 0; i < buttonCount; i += 1) {
+    const vx = plate.x + (w - row.total) / 2 + i * (row.w + row.gap);
+    const hw = row.w > TOUCH_MIN ? row.w : TOUCH_MIN;
+    const hh = DIALOG_BUTTON_ROW.btnH > DIALOG_BUTTON_ROW.hitMinH ? DIALOG_BUTTON_ROW.btnH : DIALOG_BUTTON_ROW.hitMinH;
+    buttons.push(Object.freeze({
+      index: i,
+      visual: Object.freeze({ x: vx, y: btnY, w: row.w, h: DIALOG_BUTTON_ROW.btnH }),
+      hit: Object.freeze({ x: vx + (row.w - hw) / 2, y: btnY + (DIALOG_BUTTON_ROW.btnH - hh) / 2, w: hw, h: hh }),
+    }));
+  }
+  const topY = plate.y + h - preset.contentTopInset;
+  const botY = buttonCount > 0
+    ? btnY + DIALOG_BUTTON_ROW.btnH + DIALOG_BUTTON_ROW.gapFromContent
+    : plate.y + preset.contentBottomInsetNoBtn;
+  const contentH = topY - botY;
+  const content: DialogBox = Object.freeze({
+    x: plate.x + preset.contentSideInset,
+    y: botY,
+    w: w - preset.contentSideInset * 2,
+    h: contentH > 0 ? contentH : 0,
+  });
+  return Object.freeze({
+    size, plate, titleCenter, closeCenter, closeHit, content,
+    buttons: buttons.length === 0 ? EMPTY_BUTTONS : Object.freeze(buttons),
+  });
+}
+
+/**
+ * 静止态布局（绘制与命中唯一几何源）。同参同引用；`liveDesignHeight()` 变更后自动重建。
+ * `heightOverride` 仅短模版拍板用（`DIALOG_SHORT_HEIGHT_CANDIDATES`）；`NaN` / 非正回退预设高。
+ */
+export function computeDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, showClose = true, heightOverride?: number): DialogLayout {
+  const h = liveDesignHeight();
+  if (h !== _cacheH) {
+    _cacheH = h;
+    _staticCache.length = 0;
+    _ovCache = null;
+    _ovKey = -1;
+  }
+  const key = SIZE_INDEX[size] * 8 + buttonCount * 2 + (showClose ? 1 : 0);
+  // `[T-Fix-02]` 先归一：`NaN` / 非正 ⇒ 回退预设高，与无 override 同走静止态缓存（同参同引用）。
+  const override = heightOverride !== undefined && Number.isFinite(heightOverride) && heightOverride > 0 ? heightOverride : undefined;
+  if (override === undefined) {
+    const hit = _staticCache[key];
+    if (hit !== undefined && hit !== null) return hit;
+    const built = buildDialogLayout(size, buttonCount, showClose, undefined);
+    _staticCache[key] = built;
+    return built;
+  }
+  if (_ovCache !== null && _ovKey === key && _ovH === override) return _ovCache;
+  const built = buildDialogLayout(size, buttonCount, showClose, override);
+  _ovCache = built;
+  _ovKey = key;
+  _ovH = override;
+  return built;
+}
+
+const HIT_CLOSE: DialogTemplateHit = Object.freeze({ kind: 'close' });
+const HIT_CONTENT: DialogTemplateHit = Object.freeze({ kind: 'content' });
+const HIT_SCRIM: DialogTemplateHit = Object.freeze({ kind: 'scrim' });
+const HIT_BUTTONS: readonly DialogTemplateHit[] = Object.freeze([
+  Object.freeze({ kind: 'button', index: 0 }),
+  Object.freeze({ kind: 'button', index: 1 }),
+  Object.freeze({ kind: 'button', index: 2 }),
+]);
+
+function inBox(box: DialogBox, x: number, y: number, pad: number): boolean {
+  return x >= box.x - pad && x <= box.x + box.w + pad && y >= box.y - pad && y <= box.y + box.h + pad;
+}
+
+/**
+ * 命中（静止态布局单源，⛔ 不得用缩放态）：优先序 `close → button(0..N-1) → content → scrim`。
+ * `showClose = false` ⇒ 原叉位落 `content`（牌内兜底）。返回值恒为预冻结常量（同参同引用）。
+ */
+export function hitTestDialogTemplate(layout: DialogLayout, x: number, y: number, pad = 0): DialogTemplateHit {
+  if (layout.closeHit !== null && inBox(layout.closeHit, x, y, pad)) return HIT_CLOSE;
+  for (let i = 0; i < layout.buttons.length; i += 1) {
+    if (inBox(layout.buttons[i].hit, x, y, pad)) return HIT_BUTTONS[i];
+  }
+  if (inBox(layout.plate, x, y, 0)) return HIT_CONTENT;
+  return HIT_SCRIM;
+}

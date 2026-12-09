@@ -53,7 +53,8 @@ import { sprintSettleLayout } from '../src/systems/sprint-settle.js';
 import { metaLayout } from '../src/view/meta-view.js';
 import { levelDetailPlate } from '../src/view/meta-layout.js';
 import { frameFont, frameLen, frameX, frameY } from '../src/view/modal-frame.js';
-import { UI_FONT, UI_SCRIM, scrimFill } from '../src/view/ui-theme.js';
+import { UI_FONT, scrimFill } from '../src/view/ui-theme.js';
+import { DIALOG_SCRIM } from '../src/config/tuning/dialog.js';
 import type { PanelRect } from '../src/systems/pause-panel.js';
 
 const PLAY_KEY = 'test.dialog-center.play';
@@ -88,6 +89,8 @@ function openSettings(shell: BeadsShell): void {
     const c = entry.box;
     expect(shell.tapMeta(c.x + c.w / 2, c.y + c.h / 2)).toBe(true);
     expect(shell.overlay).toBe('settings');
+    // `[WXG-T-1220]` 推进 Q 弹弹入走完（250ms > enterMs 200ms）⇒ 遮罩乘子到满浓度。
+    shell.update(0.25);
 }
 
 function rig(): BeadsShell {
@@ -175,7 +178,8 @@ describe('WXG-T-324/325 — 菜单弹窗透出底页（ADR-0033 容器层已落�
         const shell = rig();
         openSettings(shell);
         const cmds = frameOf(shell);
-        const scrim = scrimFill(UI_SCRIM.overlay, UI_SCRIM.settingsAlpha);
+        // `[WXG-T-1220]` 菜单路由遮罩统一深蓝灰 `DIALOG_SCRIM`（settings = light 0.3 档，浓度值不变）。
+        const scrim = scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.light);
         const at = cmds.findIndex((cmd) => cmd.kind === 'rect' && cmd.fill === scrim);
         expect(at, '半透遮罩 rect 在册').toBeGreaterThan(-1);
         // 主菜单独有图元（棋盘预览 / 橱窗多边形）必须在遮罩**之前**：弹窗自身不画任何 polygon/circle
@@ -236,7 +240,7 @@ describe('WXG-T-324/325 — 菜单弹窗透出底页（ADR-0033 容器层已落�
         // 遮罩留在弹窗容器 Graphics 会抬到背板位图之上罩暗弹窗）——仍在容器树内 ⇒ 压得住底页。
         const scrimBegin = cmds.findIndex((cmd) => cmd.kind === 'container' && cmd.id === 'settings:scrim');
         const scrimEnd = cmds.findIndex((cmd, i) => i > scrimBegin && cmd.kind === 'containerEnd');
-        const scrim = scrimFill(UI_SCRIM.overlay, UI_SCRIM.settingsAlpha);
+        const scrim = scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.light); // `[WXG-T-1220]` 深蓝灰 light 档
         const at = cmds.findIndex((cmd) => cmd.kind === 'rect' && cmd.fill === scrim);
         expect(scrimBegin, '蒙版容器在册（平级前置）').toBeGreaterThan(-1);
         expect(at).toBeGreaterThan(scrimBegin);
