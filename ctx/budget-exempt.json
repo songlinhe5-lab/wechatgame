@@ -420,12 +420,6 @@
       "reason": "包 D 交接 tasks.md 正本（8978 tok，超 spec 8000 门 978）：执行端启动指令、七任务施工契约与阶段 1/阶段 2 回报须同页互查，拆分即破坏 wxgame-handoff-exec 交接包单文件读契约（WXG-T-1190 spec.md 同族先例）；读取走 ctx 章节锚点局部读、从不整读",
       "note": "撤销条件 = 盲审收口批把「阶段 1 回报 / 阶段 2 回报」两节外移（checklist 或回报分册）顶回 ≤8000 即撤销。登记人 = Trae（WXG-T-1210 执行端，2026-12-08 回填批）",
       "taskId": "WXG-T-1210"
-    },
-    {
-      "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "reason": "包 2（WXG-T-1220）交接 tasks.md 正本（登记时 8819 tok，超 spec 8000 门 819）：执行端启动指令、十任务施工契约、Task Dependencies 与 `## Review Fix Queue`（T-Fix-01..05 返工单 + 执行批注）须同页互查——`wxgame-handoff-exec` / `wxgame-handoff-review` 均以该单文件为契约与返工队列入口，拆分即破坏交接包单文件读契约与返工队列优先级判定（beads-dialog-title-texture/tasks.md WXG-T-1210、beads-mt-05-positive-iaa/spec.md WXG-T-1190 同族先例）；读取走 ctx 章节锚点局部读、从不整读",
-      "note": "撤销条件（⛔ 不得靠豁免放任无界膨胀）= 二轮盲审 PASS 后，由收口批把「执行批注」与 Review Fix Queue 明细外移至同目录回报分册（或 production/TASKS-DETAIL.md 对应节），顶回 ≤8000 即撤销本豁免；若本件在未收口情况下超 10000 tok，须立即外移而非继续豁免。登记人 = Qoder（WXG-T-1220 执行端，2026-12-09 T-Fix-01..04 返工批）",
-      "taskId": "WXG-T-1220"
     }
   ]
 }

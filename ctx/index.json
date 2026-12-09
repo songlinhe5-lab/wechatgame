@@ -438,17 +438,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4644,
-      "lines": 150,
-      "sha256": "3715c33dcc2ebea6e822edde40a264afca7eaa28973682011f476590f1d4132d",
+      "tokens": 4602,
+      "lines": 149,
+      "sha256": "1b8d5289b91afd0b4eb9f659469e2d4a44f9f46b1d84723e863c0d855027d2c9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 151,
-          "tokens": 4631,
+          "endLine": 150,
+          "tokens": 4589,
           "summary": "生成：2026-12-10 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 555411 16101 normal",
+          "summary": "1 production/TASKS-DETAIL.md 561996 16144 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -492,8 +492,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 125,
-          "tokens": 3138,
+          "endLine": 124,
+          "tokens": 3096,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -507,8 +507,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 126,
-          "endLine": 151,
+          "startLine": 125,
+          "endLine": 150,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3a77b7d2282def8e515b7b1b5046c989bd3d301e689394d1a644f7bf13674204",
+      "sha256": "8cb49844426dc76a7397a57e0b91a5d92d4ce4985214f9bc9b1828f4ad2f25b8",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16101 行 / 555411 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16144 行 / 561996 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16102 · §WXG-T-1210=15845+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16145 · §WXG-T-1210=15845+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81018,17 +81018,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 555411,
-      "lines": 16101,
-      "sha256": "c3956d34edbe19681d5fbe479de736783a8727178001fd21c4ca4de6fc8b6312",
+      "tokens": 561996,
+      "lines": 16144,
+      "sha256": "7d6e64673022c9cc393ac30654801f500ab23482a83477476596a9c2712d8ca2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16102,
-          "tokens": 555394,
+          "endLine": 16145,
+          "tokens": 561979,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101179,8 +101179,8 @@
           "anchor": "§WXG-T-1220",
           "level": 2,
           "startLine": 16039,
-          "endLine": 16067,
-          "tokens": 1265,
+          "endLine": 16110,
+          "tokens": 7850,
           "summary": "标题：对话框统一样式模版·包2 菜单侧11弹窗全量迁移",
           "keywords": [
             "WXG"
@@ -101189,8 +101189,8 @@
         {
           "anchor": "§WXG-T-1221",
           "level": 2,
-          "startLine": 16068,
-          "endLine": 16083,
+          "startLine": 16111,
+          "endLine": 16126,
           "tokens": 290,
           "summary": "标题：优化 wxgame-image-gen 集成 Figma AI 三模型工作流",
           "keywords": [
@@ -101204,8 +101204,8 @@
         {
           "anchor": "§WXG-T-1222",
           "level": 2,
-          "startLine": 16084,
-          "endLine": 16102,
+          "startLine": 16127,
+          "endLine": 16145,
           "tokens": 789,
           "summary": "标题：对话框统一样式模版·包3 对局侧7弹窗与回放卡迁移",
           "keywords": [
@@ -128227,9 +128227,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "tokens": 11711,
+      "tokens": 6005,
       "lines": 115,
-      "sha256": "521cc4cd4c61480338f857c350bb1340cac75c784b818ec69d2618d0fc858d19",
+      "sha256": "148dab0ccb59454024ba367ec28eb451bd5c19283ea8caa511d2cb5866f5af6e",
       "tier": "normal",
       "sections": [
         {
@@ -128237,7 +128237,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 116,
-          "tokens": 11685,
+          "tokens": 5979,
           "summary": "关联 Spec：production/specs/beads-dialog-template-menu/spec.md ",
           "keywords": [
             "Tasks",
@@ -128269,7 +128269,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 77,
-          "tokens": 8593,
+          "tokens": 3174,
           "summary": "[x] Task 1: 纯几何下沉至 config/tuning/dialog.ts + 动效与路由遮罩基建",
           "keywords": [
             "Tasks",
@@ -128297,7 +128297,7 @@
           "level": 2,
           "startLine": 83,
           "endLine": 116,
-          "tokens": 2683,
+          "tokens": 2397,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
