@@ -102,6 +102,8 @@ export function resetDialogLayoutCache(): void {
 }
 
 function clampUnit(v: number): number {
+  // `[T-Fix-02]` 非有限值兜底归 0（`NaN` / `±Infinity` ⇒ 零绘制，⛔ 不泄漏 NaN 几何）。
+  if (!Number.isFinite(v)) return 0;
   return v < 0 ? 0 : v > 1 ? 1 : v;
 }
 
@@ -116,7 +118,7 @@ function rowParams(buttonCount: DialogButtonCount): { w: number; gap: number; to
 function buildDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, showClose: boolean, heightOverride: number | undefined): DialogLayout {
   const preset = DIALOG_PRESETS[size];
   let h = preset.h;
-  if (heightOverride !== undefined && Number.isFinite(heightOverride) && heightOverride > 0) {
+  if (heightOverride !== undefined) { // 合法性已由 `computeDialogLayout` 归一（T-Fix-02）
     // 过小钳位：保 `content.h >= 0`（钮在位时预留 钮高+净距，否则预留底距）。
     const reserve = preset.contentTopInset + (buttonCount > 0
       ? DIALOG_BUTTON_ROW.btnH + DIALOG_BUTTON_ROW.gapFromContent + preset.btnBottomInset
@@ -177,18 +179,20 @@ export function computeDialogLayout(size: DialogSize, buttonCount: DialogButtonC
     _ovKey = -1;
   }
   const key = SIZE_INDEX[size] * 8 + buttonCount * 2 + (showClose ? 1 : 0);
-  if (heightOverride === undefined) {
+  // `[T-Fix-02]` 先归一：`NaN` / 非正 ⇒ 回退预设高，与无 override 同走静止态缓存（同参同引用）。
+  const override = heightOverride !== undefined && Number.isFinite(heightOverride) && heightOverride > 0 ? heightOverride : undefined;
+  if (override === undefined) {
     const hit = _staticCache[key];
     if (hit !== undefined && hit !== null) return hit;
     const built = buildDialogLayout(size, buttonCount, showClose, undefined);
     _staticCache[key] = built;
     return built;
   }
-  if (_ovCache !== null && _ovKey === key && _ovH === heightOverride) return _ovCache;
-  const built = buildDialogLayout(size, buttonCount, showClose, heightOverride);
+  if (_ovCache !== null && _ovKey === key && _ovH === override) return _ovCache;
+  const built = buildDialogLayout(size, buttonCount, showClose, override);
   _ovCache = built;
   _ovKey = key;
-  _ovH = heightOverride;
+  _ovH = override;
   return built;
 }
 
@@ -200,7 +204,8 @@ export function computeDialogLayout(size: DialogSize, buttonCount: DialogButtonC
  * `reduceMotion` ⇒ 零缩放纯淡入淡出。
  */
 export function sampleDialogMotion(modalState: ModalPhase, progress: number, reduceMotion: boolean, out?: MutableDialogMotionSample): DialogMotionSample {
-  if (modalState === 'closed' || progress <= 0) return MOTION_ZERO;
+  // `[T-Fix-02]` 非有限进度（`NaN` / `±Infinity`）与 `closed` / `<=0` 同档 ⇒ `MOTION_ZERO`。
+  if (modalState === 'closed' || !Number.isFinite(progress) || progress <= 0) return MOTION_ZERO;
   if (modalState === 'open' || progress >= 1) return DIALOG_MOTION_IDLE;
   const t = clampUnit(progress);
   let scale: number;
@@ -323,11 +328,16 @@ export function drawDialogTemplate(
   spec: DialogTemplateSpec,
   drawContent?: DialogContentDrawer,
 ): void {
-  const m = sampleDialogMotion(spec.modalState ?? 'open', spec.progress ?? 1, spec.reduceMotion === true, _motionBuf);
+  // `[T-Fix-01]` `motion === 'none'` ⇒ 跳过补间：`closed` 仍零命令，其余相位恒取静止态 IDLE。
+  const m = spec.motion === 'none'
+    ? (spec.modalState === 'closed' ? MOTION_ZERO : DIALOG_MOTION_IDLE)
+    : sampleDialogMotion(spec.modalState ?? 'open', spec.progress ?? 1, spec.reduceMotion === true, _motionBuf);
   if (m.alpha <= 0) return;
   const preset = DIALOG_PRESETS[layout.size];
   const geo = dialogFrameGeometry(layout.plate, m.scale, _geoBuf);
-  builder.setAlpha(m.alpha);
+  // `[T-Fix-02 · P2]` 仅淡变帧才占组 alpha（静止帧连 `setAlpha` 调用都免，稳态零开销）。
+  const faded = m.alpha < 1;
+  if (faded) builder.setAlpha(m.alpha);
   try {
     drawDialogPlate(builder, palette, geo.x, geo.y, geo.w, geo.h, preset.textureId, dialogPlateFx(layout.size));
     drawDialogTitle(
@@ -374,6 +384,6 @@ export function drawDialogTemplate(
       }
     }
   } finally {
-    builder.resetAlpha();
+    if (faded) builder.resetAlpha();
   }
 }

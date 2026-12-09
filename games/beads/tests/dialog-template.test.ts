@@ -55,7 +55,9 @@ function recorder(): { calls: Call[]; builder: RenderModelBuilder } {
     builder: {
       height: DESIGN_H,
       rect: push('rect'), line: push('line'), text: push('text'), blit: push('blit'),
-      clip: push('clip'), unclip: push('unclip'), setAlpha: push('setAlpha'), resetAlpha: push('resetAlpha'),
+      clip: push('clip'), unclip: push('unclip'),
+      // `[T-Fix-02]` 组 alpha 非绘制命令不入流（静止帧已零调用，淡变帧由 Scenario 6-③ 真 builder 取证）。
+      setAlpha: () => {}, resetAlpha: () => {},
       beginContainer: push('container'), endContainer: push('containerEnd'),
     } as unknown as RenderModelBuilder,
   };
@@ -348,10 +350,12 @@ describe('Scenario 6 —— 边界、越界输入与异常安全', () => {
     expect(touched).toBe(0);
   });
 
-  it('② heightOverride：NaN/0 回退预设高；过小钳位保 content.h >= 0', () => {
-    expect(computeDialogLayout('short', 2, true, Number.NaN).plate.h).toBe(404);
-    expect(computeDialogLayout('short', 2, true, 0).plate.h).toBe(404);
-    expect(computeDialogLayout('short', 2, true, -12).plate.h).toBe(404);
+  it('② heightOverride：NaN/0 回退预设高（T-Fix-02 归一后与无 override 同引用）；过小钳位保 content.h >= 0', () => {
+    const base = computeDialogLayout('short', 2);
+    expect(computeDialogLayout('short', 2, true, Number.NaN)).toBe(base);
+    expect(computeDialogLayout('short', 2, true, 0)).toBe(base);
+    expect(computeDialogLayout('short', 2, true, -12)).toBe(base);
+    expect(computeDialogLayout('short', 2, true, Number.POSITIVE_INFINITY)).toBe(base);
     const tiny = computeDialogLayout('short', 2, true, 100);
     expect(tiny.plate.h).toBe(154 + 76 + 24 + 56);
     expect(tiny.content.h).toBe(0);
@@ -413,6 +417,53 @@ describe('Scenario 6 —— 边界、越界输入与异常安全', () => {
     const on = recorder();
     drawDialogTemplate(on.builder, P, computeDialogLayout('tall', 2), spec({ contentFrame: true }));
     expect(on.calls.some((c) => c.kind === 'rect' && c.args[2] === 509)).toBe(true);
+  });
+});
+
+describe('Review Fix Queue —— T-Fix-01 / T-Fix-02（盲审一轮返工）', () => {
+  it('T-Fix-01：motion=none ⇒ opening(0.5) 恒等于静止帧命令流', () => {
+    const l = computeDialogLayout('medium', 2);
+    const idle = recorder();
+    drawDialogTemplate(idle.builder, P, l, spec({ modalState: IDLE, progress: 1 }));
+    const none = recorder();
+    drawDialogTemplate(none.builder, P, l, spec({ modalState: 'opening', progress: 0.5, motion: 'none' }));
+    expect(none.calls).toEqual(idle.calls);
+  });
+
+  it('T-Fix-01：motion=none 且 closed ⇒ 仍零命令零回调', () => {
+    let touched = 0;
+    const { calls, builder } = recorder();
+    drawDialogTemplate(builder, P, computeDialogLayout('medium', 2), spec({ modalState: 'closed', motion: 'none' }), () => { touched += 1; });
+    expect(calls.length).toBe(0);
+    expect(touched).toBe(0);
+  });
+
+  it('T-Fix-02：progress=NaN/±Infinity ⇒ MOTION_ZERO（alpha=0）且 drawDialogTemplate 零命令', () => {
+    expect(sampleDialogMotion('opening', Number.NaN, false).alpha).toBe(0);
+    expect(sampleDialogMotion('closing', Number.NaN, false).alpha).toBe(0);
+    expect(sampleDialogMotion('opening', Number.POSITIVE_INFINITY, false).alpha).toBe(0);
+    expect(sampleDialogMotion('opening', Number.NaN, true).alpha).toBe(0);
+    const { calls, builder } = recorder();
+    drawDialogTemplate(builder, P, computeDialogLayout('medium', 2), spec({ modalState: 'opening', progress: Number.NaN }));
+    expect(calls.length).toBe(0);
+  });
+
+  it('T-Fix-02 · P2：静止帧 setAlpha 零调用；淡变帧恰一次且成对复位', () => {
+    const l = computeDialogLayout('medium', 2);
+    let sets = 0;
+    let resets = 0;
+    const a = recorder();
+    a.builder.setAlpha = () => { sets += 1; };
+    a.builder.resetAlpha = () => { resets += 1; };
+    drawDialogTemplate(a.builder, P, l, spec({ modalState: IDLE, progress: 1 }));
+    expect(sets).toBe(0);
+    expect(resets).toBe(0);
+    const b = recorder();
+    b.builder.setAlpha = () => { sets += 1; };
+    b.builder.resetAlpha = () => { resets += 1; };
+    drawDialogTemplate(b.builder, P, l, spec({ modalState: 'opening', progress: 0.3 })); // alpha=0.6 <1 ⇒ 淡变帧
+    expect(sets).toBe(1);
+    expect(resets).toBe(1);
   });
 });
 
