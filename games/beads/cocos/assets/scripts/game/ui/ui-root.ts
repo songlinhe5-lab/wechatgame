@@ -8,7 +8,7 @@
  *
  * 热路径零分配：可见集写进调用方持有数组；调试数据由宿主复用同一对象。
  */
-import { Navigator, UI_DEBUG_SCOPE_ID, type Route } from '../../framework/index';
+import { Navigator, UI_DEBUG_SCOPE_ID, clamp01, type Route } from '../../framework/index';
 import type { RenderModelBuilder } from '../../framework/index';
 import { DESIGN_W, liveDesignHeight } from '../config/tuning';
 import { drawPerfOverlay } from '../view/debug-layer';
@@ -40,6 +40,12 @@ export interface UiRoute extends Route {
      * `UI_SCRIM.canvas` ⇒ 声明路由须同参声明本字段，视觉逐字节不变（金样色键可证）。
      */
     scrimRgb?: UiScrimRgb;
+    /**
+     * `[WXG-T-1217]` 遮罩动态进度（`DialogTemplate` 路由注入，`dialogRouteScrim` 产出）：
+     * `UiRoot.draw` 发蒙版前乘 `clamp01(scrimProgress())` ⇒ 弹窗淡入淡出期遮罩同比渐变。
+     * 缺省恒 `1`（既有路由零变）；`<= 0` 跳过整个 `{name}:scrim` 容器。
+     */
+    scrimProgress?: () => number;
 }
 
 export class UiRoot {
@@ -106,11 +112,16 @@ export class UiRoot {
                 // 位图通道在 Graphics 之前）。仅 route 显式声明 scrimAlpha 才发（相位面板自带
                 // 伸缩蒙版，⛔ 防双份）；容器禁止嵌套（DEC-8①）⇒ ⛔ 不得放进弹窗容器内发。
                 if (route.scrimAlpha !== undefined) {
-                    builder.beginContainer(`${route.name}:scrim`);
-                    builder.rect(0, 0, DESIGN_W, liveDesignHeight(), {
-                        fill: scrimFill(route.scrimRgb ?? UI_SCRIM.overlay, route.scrimAlpha),
-                    });
-                    builder.endContainer();
+                    // `[WXG-T-1217]` 动态遮罩：缺省恒 1（既有路由逐字节不变）；`<=0` 整容器跳过。
+                    const p = route.scrimProgress !== undefined ? clamp01(route.scrimProgress()) : 1;
+                    const alpha = route.scrimAlpha * p;
+                    if (alpha > 0) {
+                        builder.beginContainer(`${route.name}:scrim`);
+                        builder.rect(0, 0, DESIGN_W, liveDesignHeight(), {
+                            fill: scrimFill(route.scrimRgb ?? UI_SCRIM.overlay, alpha),
+                        });
+                        builder.endContainer();
+                    }
                 }
                 builder.beginContainer(route.name);
                 route.draw(builder);

@@ -33,6 +33,11 @@ export * from './game/meta-state';
 export * from './game/beads-game';
 export * from './game/beads-shell';
 
+// [WXG-T-1217] 对话框统一样式模版契约（tuning 常量 + 外壳五件套 + DialogTemplate）。
+export * from './config/tuning/dialog';
+export * from './view/dialog-shell';
+export * from './view/dialog-template';
+
 export * from './view/palette';
 export * from './view/view-model';
 export * from './view/meta-view';

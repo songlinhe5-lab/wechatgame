@@ -126915,9 +126915,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-kit/checklist.md",
-      "tokens": 862,
+      "tokens": 940,
       "lines": 32,
-      "sha256": "01f1fa148c2b617178e77484c8e5a3489799e8c19a59a46cdb7463ecdf3b8cf1",
+      "sha256": "3ddd443c46394aa17fecbf9baf331f2d620545e21b7f2da4a691bda14545549d",
       "tier": "normal",
       "sections": [
         {
@@ -126925,7 +126925,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 836,
+          "tokens": 914,
           "summary": "关联：production/specs/beads-dialog-template-kit/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126941,8 +126941,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 235,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改，未触碰 dev/harness/、too",
+          "tokens": 262,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改，未触碰 dev/harness/、too",
           "keywords": [
             "§4",
             "spec",
@@ -126958,7 +126958,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 199,
-          "summary": "[ ] L1：未手工编辑任何 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑任何 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -126973,8 +126973,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 24,
-          "tokens": 158,
-          "summary": "[ ] games/beads/tests/dialog-template.test.ts 完整断言 spec.md §",
+          "tokens": 209,
+          "summary": "[x] games/beads/tests/dialog-template.test.ts 完整断言 spec.md §",
           "keywords": [
             "games",
             "beads",
@@ -126990,7 +126990,7 @@
           "startLine": 25,
           "endLine": 28,
           "tokens": 54,
-          "summary": "[ ] ui-golden.test.ts 13/13 零漂移，且 games/beads/tests/__fixtur",
+          "summary": "[x] ui-golden.test.ts 13/13 零漂移，且 games/beads/tests/__fixtur",
           "keywords": [
             "golden",
             "test",
@@ -127344,7 +127344,7 @@
       "path": "production/specs/beads-dialog-template-kit/tasks.md",
       "tokens": 1771,
       "lines": 58,
-      "sha256": "12ce5122c3f493d50e4996d72afdefc97bf8c1186a00f4af85adb6c31f60bf91",
+      "sha256": "221d3b384cfb05aa8a6f2bdde377fd516d5c654d578cb2594ac0f60e1b2ecffe",
       "tier": "normal",
       "sections": [
         {
@@ -127385,7 +127385,7 @@
           "startLine": 15,
           "endLine": 50,
           "tokens": 1230,
-          "summary": "[ ] Task 1: 模版配置常量、外壳原语扩展与路由遮罩进度支持",
+          "summary": "[x] Task 1: 模版配置常量、外壳原语扩展与路由遮罩进度支持",
           "keywords": [
             "Tasks",
             "Task"

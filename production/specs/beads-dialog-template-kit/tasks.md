@@ -14,36 +14,36 @@
 
 ## Tasks
 
-- [ ] Task 1: 模版配置常量、外壳原语扩展与路由遮罩进度支持
-  - [ ] SubTask 1.1: 扩展 `games/beads/src/config/tuning/dialog.ts`
+- [x] Task 1: 模版配置常量、外壳原语扩展与路由遮罩进度支持
+  - [x] SubTask 1.1: 扩展 `games/beads/src/config/tuning/dialog.ts`
     - **目标文件**：`games/beads/src/config/tuning/dialog.ts`
     - **具体改法**：按 `spec.md §3.1` 新增类型与冻结常量 `DIALOG_BUTTON_ROW`、`DIALOG_SHORT_HEIGHT_CANDIDATES`、`DIALOG_PRESETS`（`tall` / `medium` / `short`）、`DIALOG_SCRIM`、`DIALOG_MOTION`；既有 `DIALOG_CLOSE`、`DialogTitleKey`、`DIALOG_TITLE_TEXTURES`、`DIALOG_TITLE_BOX` 逐字保留零改动。
     - **验证命令**：`pnpm --filter @wxgame/beads run typecheck`
-  - [ ] SubTask 1.2: 向后兼容扩展 `games/beads/src/view/dialog-shell.ts`
+  - [x] SubTask 1.2: 向后兼容扩展 `games/beads/src/view/dialog-shell.ts`
     - **目标文件**：`games/beads/src/view/dialog-shell.ts`
     - **具体改法**：按 `spec.md §3.2` 给 `drawDialogPlate` 增可选末参 `fx?: BlitFx`（未传时保持 5 参 `builder.blit` 零变化），给 `drawDialogClose` 增可选末参 `geo?: ModalFrameGeometry`（省略或 `scale === 1` 时零变化，缩放期同比缩放 `visual` 与 `arm`），新增 `dialogTitleFill(palette)` 返回 `palette.clearTitleInk`。⛔ 严禁从 `dialog-shell.ts` 导入 `dialog-template.ts`（保持 DAG 无环）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-shell.test.ts`
-  - [ ] SubTask 1.3: 扩展 `games/beads/src/ui/ui-root.ts` 的 `UiRoute.scrimProgress`
+  - [x] SubTask 1.3: 扩展 `games/beads/src/ui/ui-root.ts` 的 `UiRoute.scrimProgress`
     - **目标文件**：`games/beads/src/ui/ui-root.ts`
     - **具体改法**：按 `spec.md §3.2` 新增可选 `scrimProgress?: () => number`，`UiRoot.draw` 在 `{route.name}:scrim` 注入前乘以 `clamp01(scrimProgress())`（缺省恒 `1`，`<= 0` 跳过容器）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-root.test.ts tests/modal-scrim-layer.test.ts`
 
-- [ ] Task 2: 实现 `DialogTemplate` 统一模版层与公共导出
-  - [ ] SubTask 2.1: 新建 `games/beads/src/view/dialog-template.ts`
+- [x] Task 2: 实现 `DialogTemplate` 统一模版层与公共导出
+  - [x] SubTask 2.1: 新建 `games/beads/src/view/dialog-template.ts`
     - **目标文件**：`games/beads/src/view/dialog-template.ts`
     - **具体改法**：按 `spec.md §3.3` 实现 `computeDialogLayout` / `resetDialogLayoutCache`（按 `liveDesignHeight()` 缓存）、`sampleDialogMotion` / `DIALOG_MOTION_IDLE`（复用框架 `Easings`，形参命名 `modalState` 避开 `§20-3`）、`dialogFrameGeometry`、`hitTestDialogTemplate`（静止态单源零分配命中）、`dialogRouteScrim`、`dialogPlateFx` 与 `drawDialogTemplate`（模块级复用缓冲零分配，`try/finally` 保 `clip`/`unclip` 与 `setAlpha`/`resetAlpha` 配对，全子件过 `frameX/Y/Len/Font` 守 K-186）。
     - **验证命令**：`pnpm --filter @wxgame/beads run typecheck && pnpm run check:arch && pnpm run check:es5spread`
-  - [ ] SubTask 2.2: 在 `games/beads/src/index.ts` 导出公共模版契约
+  - [x] SubTask 2.2: 在 `games/beads/src/index.ts` 导出公共模版契约
     - **目标文件**：`games/beads/src/index.ts`
     - **具体改法**：补充 `export * from './config/tuning/dialog.js'`、`export * from './view/dialog-shell.js'`、`export * from './view/dialog-template.js'`（确保无同名冲突）。
     - **验证命令**：`pnpm run typecheck`
 
-- [ ] Task 3: 单测补齐、金样零漂移校验、Cocos 镜像与全量自验
-  - [ ] SubTask 3.1: 新建 `games/beads/tests/dialog-template.test.ts`
+- [x] Task 3: 单测补齐、金样零漂移校验、Cocos 镜像与全量自验
+  - [x] SubTask 3.1: 新建 `games/beads/tests/dialog-template.test.ts`
     - **目标文件**：`games/beads/tests/dialog-template.test.ts`
     - **具体改法**：完整覆盖 `spec.md §6` Scenario 1–6（三档几何与缓存、0–3 钮与叉显隐/同源命中、Q 弹动效 + K-186 同轴缩放 + `reduceMotion`、路由遮罩渐变、位图九宫格/缺图腿 + 暖杏金标题、越界/空状态/异常 `clip`&`alpha` 配对）。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts tests/dialog-shell.test.ts tests/ui-root.test.ts tests/modal-frame.test.ts tests/modal-scrim-layer.test.ts tests/dialog-center.test.ts tests/ui-golden.test.ts`
-  - [ ] SubTask 3.2: 同步 Cocos 镜像并跑全量门禁
+  - [x] SubTask 3.2: 同步 Cocos 镜像并跑全量门禁
     - **目标文件**：`games/beads/cocos/assets/scripts/game/**`（自动同步）、`production/specs/beads-dialog-template-kit/{tasks,checklist}.md`
     - **具体改法**：运行 `pnpm run framework:sync && pnpm run framework:sync:check`，再跑 `pnpm run typecheck && pnpm run verify`，核对工作树仅含白名单文件（未触碰 3 个预存脏件），勾选 `checklist.md` 并输出工具调用清单。
     - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`

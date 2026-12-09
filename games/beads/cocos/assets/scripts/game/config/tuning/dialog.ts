@@ -4,8 +4,15 @@
  * 本文件只**登记契约**（关闭叉几何 / 标题纹理 key 表 / blit 框），不改任何弹窗绘制调用点；
  * 调用点切换归包 B（`WXG-T-1208` 菜单侧）/ 包 C（`WXG-T-1209` 对局侧）。
  *
+ * `[WXG-T-1217]` 包 1A 扩展：三档模版预设 `DIALOG_PRESETS` + 按钮行 / 遮罩 / 动效常量
+ * （spec `beads-dialog-template-kit §3.1`；消费面 = `view/dialog-template.ts`）。
+ *
  * ⛔ 属表现层几何，**不进 `systems-index.md §3`**（判例 K-052：表现层参数不入冻结表）。
  */
+import { TOUCH_MIN } from './board';
+import { PANEL_IN_MS, PANEL_OUT_MS, PANEL_SCRIM_ALPHA, PANEL_SCRIM_RGB, SETTINGS_SCRIM_ALPHA } from './menu';
+import { LEVEL_DETAIL_TEXTURES } from './level-detail';
+import { TIMEOUT_GEO, TIMEOUT_TEXTURES } from './timeout-panel';
 
 /** 关闭叉统一几何（判例 = 倒计时弹窗 WXG-T-1097：视觉 44² / 热区 ≥56² / 臂 11）。 */
 export const DIALOG_CLOSE = {
@@ -85,3 +92,87 @@ export const DIALOG_TITLE_BOX: Readonly<Record<DialogTitleKey, { readonly w: num
   finishAll: { w: 0, h: 0 }, finishChapter: { w: 0, h: 0 },
   sprintSettle: { w: 0, h: 0 }, buyConfirm: { w: 0, h: 0 },
 };
+
+// ───────────────────────────────────────── [WXG-T-1217] 包 1A · DialogTemplate 契约
+
+/** 三档模版尺寸：长（装扮馆 434:46 同形）/ 中（确认解锁 434:123）/ 短（同图九宫格压缩）。 */
+export type DialogSize = 'tall' | 'medium' | 'short';
+/** 遮罩浓度档：常规 0.5 / 轻量 0.3。 */
+export type DialogScrimTier = 'normal' | 'light';
+/** 底部按钮数固定布局（0–3）。 */
+export type DialogButtonCount = 0 | 1 | 2 | 3;
+/** 底部钮仅木面两档（主行动大钮 = 内容区控件，不占本行）。 */
+export type DialogButtonVariant = 'confirm' | 'cancel';
+/** 弹入弹出动效预设；`none` = 直通（等价 reduceMotion 的纯淡入淡出由消费方传参）。 */
+export type DialogMotionPreset = 'pop' | 'none';
+
+/** 九宫格端帽（源纹理像素，`nineSliceFx` 口径）。 */
+export interface DialogNineSliceSpec { readonly capX: number; readonly capY: number; }
+
+/** 单档模版几何（设计 px，y-up 由消费方换算；锚全部相对牌缘）。 */
+export interface DialogPresetSpec {
+  readonly size: DialogSize;
+  readonly w: number; readonly h: number;
+  readonly textureId: string;
+  readonly nineSlice: DialogNineSliceSpec | null;
+  readonly titleCyFromTop: number;
+  readonly closeInsetRight: number; readonly closeInsetTop: number; readonly closeHitSize: number;
+  readonly contentSideInset: number; readonly contentTopInset: number;
+  readonly contentBottomInsetNoBtn: number; readonly btnBottomInset: number;
+  readonly defaultContentFrame: boolean;
+}
+
+/**
+ * 底部按钮行（spec §3.1）：高 76、与内容框净距 24；热区同心外扩至 `TOUCH_MIN`。
+ * 两钮总宽 456 = 中/短内容框宽；三钮总宽 466 ≤ 549。
+ */
+export const DIALOG_BUTTON_ROW = Object.freeze({
+  btnH: 76, hitMinH: TOUCH_MIN, gapFromContent: 24,
+  one: Object.freeze({ w: 280 }),
+  two: Object.freeze({ w: 216, gap: 24 }),
+  three: Object.freeze({ w: 146, gap: 14 }),
+} as const);
+
+/** 短模版候选牌高（拍板前占位 404；1B 出 Harness 多档截图后定档）。 */
+export const DIALOG_SHORT_HEIGHT_CANDIDATES = Object.freeze([380, 404, 440] as const);
+
+/** 三档模版预设（用户 2026-12-09 三轮拍板；数值真源 = spec §3.1）。 */
+export const DIALOG_PRESETS: Readonly<Record<DialogSize, DialogPresetSpec>> = Object.freeze({
+  tall: Object.freeze({
+    size: 'tall', w: 581, h: 1044,
+    textureId: LEVEL_DETAIL_TEXTURES.dialogBg, nineSlice: null,
+    titleCyFromTop: 110, closeInsetRight: 40, closeInsetTop: 59, closeHitSize: TOUCH_MIN,
+    contentSideInset: 36, contentTopInset: 196, contentBottomInsetNoBtn: 54, btnBottomInset: 54,
+    defaultContentFrame: false,
+  }),
+  medium: Object.freeze({
+    size: 'medium', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.h,
+    textureId: TIMEOUT_TEXTURES.plaque, nineSlice: TIMEOUT_GEO.slice,
+    titleCyFromTop: TIMEOUT_GEO.title.cyDown,
+    closeInsetRight: 38, closeInsetTop: 38, closeHitSize: DIALOG_CLOSE.hitMin,
+    contentSideInset: 46.5, contentTopInset: 158,
+    contentBottomInsetNoBtn: 64, btnBottomInset: 72,
+    defaultContentFrame: true,
+  }),
+  short: Object.freeze({
+    size: 'short', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.hRetryOnly,
+    textureId: TIMEOUT_TEXTURES.plaque, nineSlice: TIMEOUT_GEO.slice,
+    titleCyFromTop: TIMEOUT_GEO.title.cyDown,
+    closeInsetRight: 38, closeInsetTop: 38, closeHitSize: DIALOG_CLOSE.hitMin,
+    contentSideInset: 46.5, contentTopInset: 154,
+    contentBottomInsetNoBtn: 56, btnBottomInset: 56,
+    defaultContentFrame: false,
+  }),
+});
+
+/** 路由遮罩（统一画布深蓝灰；浓度常规 = 面板档、轻量 = 设置档）。 */
+export const DIALOG_SCRIM = Object.freeze({
+  rgb: PANEL_SCRIM_RGB,
+  alpha: Object.freeze({ normal: PANEL_SCRIM_ALPHA, light: SETTINGS_SCRIM_ALPHA }),
+} as const);
+
+/** Q 弹动效（入 = 面板进场时长、出 = 退场时长；缩放端值见 spec §3.1）。 */
+export const DIALOG_MOTION = Object.freeze({
+  enterMs: PANEL_IN_MS, exitMs: PANEL_OUT_MS,
+  enterScaleFrom: 0.86, exitScaleTo: 0.92, enterAlphaDurationFrac: 0.5,
+} as const);

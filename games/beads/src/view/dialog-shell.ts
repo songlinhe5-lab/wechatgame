@@ -10,7 +10,7 @@
  *
  * ⚠ 迁移期落点 = `src/view/`（`ui-architecture-beads.md §4/§7`；⛔ 不提前建 `src/ui/kit/`）。
  */
-import type { RenderModelBuilder } from '@wxgame/framework';
+import type { BlitFx, RenderModelBuilder } from '@wxgame/framework';
 import { UI_CONTAINER } from '../config/tuning/menu.js';
 import { LEVEL_DETAIL_TITLE_SHADOW } from '../config/tuning/level-detail.js';
 import { DIALOG_CLOSE, DIALOG_TITLE_TEXTURES, DIALOG_TITLE_BOX } from '../config/tuning/dialog.js';
@@ -45,10 +45,13 @@ export function drawDialogPlate(
   w: number,
   h: number,
   textureId?: string,
+  fx?: BlitFx,
 ): void {
   if (textureId !== undefined && menuBitmapReady(textureId)) {
     // 位图阴影已烘在图里 ⇒ blit 后立即收口，⛔ 不得再发任何投影图元（双投影缺陷防线）。
-    builder.blit(textureId, x, y, w, h);
+    // `[WXG-T-1217]` `fx`（九宫格）仅在有图腿传 6 参；缺省 5 参调用逐字节不变。
+    if (fx !== undefined) builder.blit(textureId, x, y, w, h, { fx });
+    else builder.blit(textureId, x, y, w, h);
     return;
   }
   drawPaperPanel(builder, x, y, w, h, palette, UI_CONTAINER.radiusPanel, UI_CONTAINER.shadowAlphaPanel);
@@ -64,8 +67,18 @@ export function drawDialogClose(
   cx: number,
   cy: number,
   pressed: boolean,
+  geo?: ModalFrameGeometry,
 ): void {
-  drawCloseInset(builder, palette, cx, cy, DIALOG_CLOSE.visual, DIALOG_CLOSE.visual, DIALOG_CLOSE.arm, pressed);
+  // `[WXG-T-1217]` `geo` 省略或 `scale === 1` ⇒ `frameLen` 恒等，命令流逐字节不变（K-186）；
+  // 缩放期视觉方框与臂长同比，⛔ 不得只缩底板不缩叉。
+  const visual = geo !== undefined ? frameLen(geo, DIALOG_CLOSE.visual) : DIALOG_CLOSE.visual;
+  const arm = geo !== undefined ? frameLen(geo, DIALOG_CLOSE.arm) : DIALOG_CLOSE.arm;
+  drawCloseInset(builder, palette, cx, cy, visual, visual, arm, pressed);
+}
+
+/** `[WXG-T-1217]` 弹窗标题统一字色 = 暖杏金（用户 2026-12-09 拍板③；色值单源 = palette）。 */
+export function dialogTitleFill(palette: BeadsPalette): string {
+  return palette.clearTitleInk;
 }
 
 /**
