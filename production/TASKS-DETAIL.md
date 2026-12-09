@@ -15986,3 +15986,20 @@ tick 18.1  引 3.5  空 16.4 ms
 **标题**：弹窗关闭残字修复（Cocos 容器层 × 脏帧门）
 
 **状态**：✅ **完成（2026-12-09，执行端 Trae）**：用户报「对话框关闭时候，文字都还残留在页面上」。**根因链**（Node 复现用例先红证实）：① `CocosRenderModelRenderer` 帧尾只对**本帧** `_seenScopes` 收 `labels.endFrame()`；② 弹窗关闭帧该容器层不在 seen ⇒ 帧首 `releaseAll` 又因 T-1125 `_closed` 门（上帧已收口 ⇒ 只复位不隐藏，保复用位免翻转）**放行不隐藏**；③ 底页静止 ⇒ `app.ts::_render` 脏帧门 `sig === _lastSig` 直接 return ⇒ `beginFrame` 永不执行 ⇒ 该层 Labels 恒 `node.active=true` = **永久残字**。harness canvas2d 即时模式结构性不可见（金样/盲审覆盖不到的 Cocos 端盲区）。**修复**：`_prevScopes` 上帧作用域快照（稳定数组，热路径零分配）+ 帧尾对「上帧落过笔、本帧弃用」层补 `endFrame`（该层本帧 `_used=0` ⇒ `trim(0)` 全隐藏，同帧清账无鬼影帧）；复用层行为逐字不变（免翻转优化保留）。**验证**：复现用例（`cocos-ui-scope.test.ts` 新增 describe，修前红→修后绿）7/7；framework 全量 **736/736**；`framework:sync` 镜像 beads/breakout 两件；`pnpm run verify` **26/26**。**遗留 [R]**：真机复验关闭弹窗后残字消失（AppID + 密钥解除后补）。
+
+
+## WXG-T-1217
+
+**标题**：对话框统一样式模版·包1 契约/动效/遮罩与预览
+
+**状态**：🔄 **规划就绪（2026-12-09，主理人 Neon 规划轨，Base `f0408146`）**
+
+**用户拍板依据（2026-12-09 三轮确认）**：
+1. **三档底板与资源复用**：长模版对齐 Figma 装扮馆（`434:46`，`ui_dialog_bg_tall` `581×1044`）；中模版对齐 Figma 确认解锁（`434:123`，`ui_dialog_bg_short` 九宫格 `549×586` + 内容框 `456×256` + 双钮 `216×76` 间距 24）；短模版复用 `ui_dialog_bg_short` 九宫格纵向压缩（2 行文字 + 底部双钮，先出 Harness 多档高度对比截图由用户审阅定稿）。
+2. **右上角叉叉 & 底部按钮行**：叉统一放右上角、模版默认显示（可显式关闭）；底部按钮行统一 0/1/2/3 钮布局，尺寸/间距/离底固定，仅木面 `confirm`/`cancel` 两种；主行动大钮例外（时间到「继续」/ 关卡详情「开始」）算内容区控件，模版层用 0 钮。
+3. **标题样式**：统一 `UI_FONT.detailTitle`（64px Bold）+ `LEVEL_DETAIL_TITLE_SHADOW` + 暖杏金 `#F9D8A7`（复用 `palette.clearTitleInk`）。
+4. **遮罩统一**：仅保留 `UiRoute` 路由声明注入一条路径（`{name}:scrim` 平级前置容器）；颜色统一画布深蓝灰 `UI_SCRIM.canvas`（`rgb(42,46,67)`），浓度两档 `normal` 0.5 / `light` 0.3，支持随弹入弹出渐变。
+5. **弹入 / 弹出动效**：轻弹 Q 弹 `pop`（入场 200ms `0.86→1.0` `easeOutBack` + 前 50% 淡入；退场 150ms `1.0→0.92` `easeInQuad` + 淡出；`reduceMotion` 退为纯淡入淡出零缩放）。
+6. **分包策略**：包 1 先交付模版层 + Harness 交互预览与 9 张 750×1334 实图截图，**零现有弹窗改动 / 金样零漂移**；待用户审阅截图定稿短模版高度与各弹窗分档表，再开包 2（菜单侧全量迁移）与包 3（对局侧全量迁移 + 撤内联遮罩 + 门禁收紧）。
+
+**交接三件套**：`production/specs/beads-dialog-template-kit/{spec,tasks,checklist}.md`（施工白名单、契约、验证命令与防呆红线均已锁定）。
