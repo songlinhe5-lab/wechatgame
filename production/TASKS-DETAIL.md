@@ -16034,3 +16034,24 @@ tick 18.1  引 3.5  空 16.4 ms
 3. 正式落盘路径：`games/beads/design/worldview-bible.md`。
 
 **交付物**：`games/beads/design/worldview-bible.md`（v1.0 定稿，纯设计文档，零代码改动、零 `systems-index §3` 冻结常量改动）。
+
+
+## WXG-T-1220
+
+**标题**：对话框统一样式模版·包2 菜单侧11弹窗全量迁移
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-09，Base `26c21ee5`，主理人 Neon 规划轨）**
+
+**背景与用户拍板（2026-12-09 A1–A4 全选推荐项）**：
+- 继包 1A（`WXG-T-1217`）与包 1B（`WXG-T-1218`）完成 `DialogTemplate` 基建与短模版 404 定稿后，推进游戏全部对话框（菜单侧 11 + 对局侧 7 + 回放结束卡 = 19 个）样式与行为统一，根治标题颜色混乱、高度与居中漂移、底部通用按钮不统一、遮罩色不统一与内联遮罩压暗位图问题。
+- **A1**：核心特化大 CTA 留内容区（菜单侧关卡详情「开始」326×154 留内容区，选关撤底部重复 301×105 烘焙「关闭」钮），其余底部操作钮全换模版通用木面 76 高按钮行（`DIALOG_BUTTON_ROW`）；
+- **A2**：菜单侧 11 弹窗全开右上叉 44²（含七日签到新增右上叉与牌外关闭）；
+- **A3**：全量升级 Q 弹 `pop` 动效（补齐 `ModalLifecycle`）与统一深蓝灰 `rgb(42,46,67)` 0.5/0.3 动态渐变路由遮罩；
+- **A4**：拆为 2 包顺次推进，先落盘本包（菜单侧 11 弹窗），待本包合入后再立项包 3（对局侧 7 弹窗 + 回放结束卡 + `check:arch §20-1` 收紧），避免包 3 Base Commit 漂移。
+
+**核心设计要点**：
+1. **纯几何下沉**：`computeDialogLayout` / `resetDialogLayoutCache` / `hitTestDialogTemplate` 迁入既有 `config/tuning/dialog.ts`（`view/dialog-template.ts` 原样 re-export），实现零新增生产 `.ts` 文件（零新 `.meta` 风险）且 `systems/` 与 `view/` 共用唯一缓存单源、零 L6 循环依赖；
+2. **11 弹窗全量切 `drawDialogTemplate`**：标题缺省暖杏金 `#F9D8A7`、严格居中（`tall` 581×1044 / `medium` 549×586，均叠 `dialogShiftY()`）、底部按钮行统一 76 高、`skin-confirm` 动态 2/3 钮、`signin` 7 格高 92 适配 `456×256`、`levels` 撤底关闭钮并设 `clipContent: false` 兼容 `beginSegment('hud')`、`settings` 设 `clipContent: false` 防滚动 `clip` 叠套；
+3. **动效与遮罩**：`ResultPanelClock` 暴露 `phase`、`BeadsShell` 以单一 `_menuModal` 取代 `_pageFxDir`/`_pageFxT`、`PhaseRouteBinder` 10 条菜单路由统一 `dialogRouteScrim`、菜单侧好友榜拆平级前置 `rank:scrim` 容器撤内联遮罩（对局侧 `view-model.ts` 零触碰留包 3）。
+
+**交接三件套**：`production/specs/beads-dialog-template-menu/{spec,tasks,checklist}.md`。
