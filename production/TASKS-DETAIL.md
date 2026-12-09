@@ -16055,3 +16055,19 @@ tick 18.1  引 3.5  空 16.4 ms
 3. **动效与遮罩**：`ResultPanelClock` 暴露 `phase`、`BeadsShell` 以单一 `_menuModal` 取代 `_pageFxDir`/`_pageFxT`、`PhaseRouteBinder` 10 条菜单路由统一 `dialogRouteScrim`、菜单侧好友榜拆平级前置 `rank:scrim` 容器撤内联遮罩（对局侧 `view-model.ts` 零触碰留包 3）。
 
 **交接三件套**：`production/specs/beads-dialog-template-menu/{spec,tasks,checklist}.md`。
+
+
+## WXG-T-1221
+
+**标题**：优化 wxgame-image-gen 集成 Figma AI 三模型工作流
+
+**状态**：✅ **完成（2026-12-10，Antigravity 技能轨）**
+
+**改动摘要**：
+1. 在 `my-skills/wxgame-image-gen/SKILL.md` 新增 **§2.5 Figma AI 生图与修图工作流（三模型协同）** 与对应触发词：
+   - 明确 `GPT Image 2.6 Flare`（极速发散 `x4`/`x6`）、`Gemini Nano Banana 3`（像素级局部精修/原生透明底/图层拆解/SVG `x1`/`x2`）、`GPT Image 2.6 Sunburst`（深度推理/物理材质/密集简体中文终稿 `x1`）的分工与适用场景；
+   - 固化三段式实战工作流（Flare → Nano Banana 3 → Sunburst）及各模型 Prompt 要点；
+   - 打通 Figma ↔ 本仓工程闭环（`wxgame-figma` `img` 导出至 `temp/figma/` + alpha 分布/色板/`asset-provenance.md` 留档验收）。
+2. 同步更新 `my-skills/wxgame-figma/SKILL.md` 与 `my-skills/INDEX.md` 交叉索引。
+
+**验证**：`pnpm run check:links`、`pnpm run ctx:check` 全绿。

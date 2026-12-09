@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4644,
       "lines": 150,
-      "sha256": "5561b79fa0c8da882840b6983c1fe7ae54c2d4063f4587bf8bde7340785f4fe1",
+      "sha256": "21ad73a97b99539fe0bce6fab2bba2ad9d8709a40008204558739028a8e6e101",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 553817 16057 normal",
+          "summary": "1 production/TASKS-DETAIL.md 554110 16073 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "47b15d83f8f92a076d78b6d55403974e45cee808a9470700f4d35607c79f0b62",
+      "sha256": "3cb78d8b7f0080d30584bfd78fcfab859d5f124244a514cabbefba916bf78ee3",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 518 行 / 163647 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 519 行 / 163916 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+519 · §待排（backlog，无号，立项时领取…=489+31",
+          "summary": "§WXG 任务台账（SSOT）=1+520 · §待排（backlog，无号，立项时领取…=490+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -865,7 +865,7 @@
           ]
         },
         {
-          "anchor": "§`my-skills/INDEX.md` — 167 行 / 5518 tok / 实测读 61 次",
+          "anchor": "§`my-skills/INDEX.md` — 167 行 / 5525 tok / 实测读 61 次",
           "level": 2,
           "startLine": 36,
           "endLine": 40,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16057 行 / 553817 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16073 行 / 554110 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16058 · §WXG-T-1208=15804+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16074 · §WXG-T-1209=15825+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -61908,9 +61908,9 @@
     },
     {
       "path": "my-skills/INDEX.md",
-      "tokens": 5518,
+      "tokens": 5525,
       "lines": 167,
-      "sha256": "6f0baef6fd7857c96afd5025e56d71c9d037c2a0fb2f24250dd58f61d5ca1d47",
+      "sha256": "86ee88fc347c61703212bcb35962d4ded31a19087ffd0611178f999674c8f26c",
       "tier": "normal",
       "sections": [
         {
@@ -61918,7 +61918,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 168,
-          "tokens": 5511,
+          "tokens": 5518,
           "summary": "本文件是 my-skills/ 全家族的统一约定（人读 + 编排者读）。",
           "keywords": [
             "wxgame",
@@ -61933,7 +61933,7 @@
           "level": 2,
           "startLine": 6,
           "endLine": 45,
-          "tokens": 2345,
+          "tokens": 2353,
           "summary": "说明 — 云端 AI 能力的 key/端点与实测值不在 skill 里复述（两处漂移风险）：唯一事实单 = games/",
           "keywords": [
             "IDE",
@@ -78849,9 +78849,9 @@
     },
     {
       "path": "my-skills/wxgame-figma/SKILL.md",
-      "tokens": 1369,
+      "tokens": 1423,
       "lines": 78,
-      "sha256": "3f8262c822ba9b0d2c01d0c6fc6aa1914dda018771e6fc6d4fc654440721ac19",
+      "sha256": "418d6f7ea6d13d499d71c22b458bc697fe40913f9dd18b373b99bc9b7b8d7923",
       "tier": "normal",
       "sections": [
         {
@@ -78859,7 +78859,7 @@
           "level": 1,
           "startLine": 6,
           "endLine": 79,
-          "tokens": 1261,
+          "tokens": 1315,
           "summary": "本 skill 是执行层：把「拿到一个 figma.com 链接之后敲什么命令、产物落哪、怎么验收」排好。",
           "keywords": [
             "wxgame",
@@ -78975,15 +78975,15 @@
           "level": 2,
           "startLine": 74,
           "endLine": 79,
-          "tokens": 103,
-          "summary": "出图/mockup：wxgame-image-gen（本 skill 只取设计稿，不生成）",
+          "tokens": 157,
+          "summary": "出图/mockup/Figma AI 生图修图工作流：wxgame-image-gen（本 skill 只负责 REST",
           "keywords": [
             "skill",
             "mockup",
+            "Figma",
             "wxgame",
             "image",
-            "gen",
-            "与其它"
+            "gen"
           ]
         }
       ]
@@ -79496,17 +79496,17 @@
     },
     {
       "path": "my-skills/wxgame-image-gen/SKILL.md",
-      "tokens": 4679,
-      "lines": 154,
-      "sha256": "853d07f50b198cd072389b15506ac7d8929dd404bfc16fc0909d35c549d57ab8",
+      "tokens": 6107,
+      "lines": 189,
+      "sha256": "106601c4138a7400d0b5cdea59e4fd70a9ee8e16b55c0ea39dd699fb1234940a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame AI 生图执行路由（四能力 · 云/本地 · 判据）",
           "level": 1,
           "startLine": 6,
-          "endLine": 155,
-          "tokens": 4570,
+          "endLine": 190,
+          "tokens": 5968,
           "summary": "本 skill 属 wxgame 家族（管线顺序与冲突裁决见 my-skills/INDEX.md）。它是执行层：",
           "keywords": [
             "wxgame",
@@ -79565,10 +79565,71 @@
           ]
         },
         {
-          "anchor": "§3 抠图：默认本地代码，**默认不上大模型**",
+          "anchor": "§2.5 Figma AI 生图与修图工作流（三模型协同）",
           "level": 2,
           "startLine": 101,
+          "endLine": 135,
+          "tokens": 1379,
+          "summary": "当使用 Figma 画布内最新 AI 图像能力 进行生图、局部精修、去背或终稿渲染时，按以下三模型分工与三段式工作流执行",
+          "keywords": [
+            "Figma",
+            "生图与修图工",
+            "作流",
+            "三模型协同"
+          ]
+        },
+        {
+          "anchor": "§模型分工与选型路由",
+          "level": 3,
+          "startLine": 105,
+          "endLine": 112,
+          "tokens": 544,
+          "summary": "GPT Image 2.6 Flare（极速探索版） 低延迟高吞吐（数秒~十几秒出图）；保留优秀多层级英文与基础中文排版",
+          "keywords": [
+            "GPT",
+            "Image",
+            "Flare",
+            "模型分工与选",
+            "型路由"
+          ]
+        },
+        {
+          "anchor": "§三段式实战工作流（Flare → Nano Banana 3 → Sunburst）",
+          "level": 3,
+          "startLine": 113,
           "endLine": 124,
+          "tokens": 395,
+          "summary": "1. 阶段 1 · 概念发散（GPT Image 2.6 Flare，x4 / x6）",
+          "keywords": [
+            "Flare",
+            "Nano",
+            "Banana",
+            "Sunburst",
+            "GPT",
+            "Image"
+          ]
+        },
+        {
+          "anchor": "§Figma ↔ 本仓工程闭环（导出 · 验收 · 留档）",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 135,
+          "tokens": 276,
+          "summary": "导出回仓：Figma 画布完成后，用 wxgame-figma 的只读 REST 脚本把目标节点导出到 temp/fig",
+          "keywords": [
+            "Figma",
+            "wxgame",
+            "figma",
+            "REST",
+            "temp",
+            "fig"
+          ]
+        },
+        {
+          "anchor": "§3 抠图：默认本地代码，**默认不上大模型**",
+          "level": 2,
+          "startLine": 136,
+          "endLine": 159,
           "tokens": 1061,
           "summary": "平色 UI 走 shape=point（纯 PIL/numpy，零 GPU、零下载、确定性）：种子点",
           "keywords": [
@@ -79583,8 +79644,8 @@
         {
           "anchor": "§3.1 程序化擦除元素（remove-box-fill，零模型）",
           "level": 3,
-          "startLine": 113,
-          "endLine": 124,
+          "startLine": 148,
+          "endLine": 159,
           "tokens": 318,
           "summary": "平涂 UI 背景带上的矩形元素（如橱窗里的木牌）不走 AI inpaint，直接逐行中位数回填：",
           "keywords": [
@@ -79599,8 +79660,8 @@
         {
           "anchor": "§4 出图后必跑判据（能排序的只有这些）",
           "level": 2,
-          "startLine": 125,
-          "endLine": 137,
+          "startLine": 160,
+          "endLine": 172,
           "tokens": 317,
           "summary": "mask 外 maxdiff 遮罩外逐通道差最大值，必须 0 局部编辑④；⚠ 回贴 maxdiff=0 必要非充分（两道",
           "keywords": [
@@ -79614,8 +79675,8 @@
         {
           "anchor": "§5 硬禁忌（均已实测确诊，勿重走）",
           "level": 2,
-          "startLine": 138,
-          "endLine": 141,
+          "startLine": 173,
+          "endLine": 176,
           "tokens": 229,
           "summary": "本地 i2i 做单元素资产（构图污染，bbox 77%）｜本地 i2i 做固定风格（锚不动版式）｜整图 denoise=",
           "keywords": [
@@ -79630,8 +79691,8 @@
         {
           "anchor": "§6 交付纪律",
           "level": 2,
-          "startLine": 142,
-          "endLine": 155,
+          "startLine": 177,
+          "endLine": 190,
           "tokens": 504,
           "summary": "1. 每轮报数：本地 N 张 / 云 M 次调用、出图 K 张（其中浪费 W 次）几元（云最差价已由用户指示封顶 0.2",
           "keywords": [
@@ -80936,17 +80997,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 553817,
-      "lines": 16057,
-      "sha256": "8e7d2a0eef6b74249cbce5a404deb38f10b97d6b495a588730be7a67c17b94c0",
+      "tokens": 554110,
+      "lines": 16073,
+      "sha256": "6255a75cde042a004e2dd4c933e93116c6444fc465e5db69950dcd320b495607",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16058,
-          "tokens": 553800,
+          "endLine": 16074,
+          "tokens": 554093,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101097,28 +101158,43 @@
           "anchor": "§WXG-T-1220",
           "level": 2,
           "startLine": 16039,
-          "endLine": 16058,
+          "endLine": 16059,
           "tokens": 757,
           "summary": "标题：对话框统一样式模版·包2 菜单侧11弹窗全量迁移",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1221",
+          "level": 2,
+          "startLine": 16060,
+          "endLine": 16074,
+          "tokens": 289,
+          "summary": "标题：优化 wxgame-image-gen 集成 Figma AI 三模型工作流",
+          "keywords": [
+            "WXG",
+            "wxgame",
+            "image",
+            "gen",
+            "Figma"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 163647,
-      "lines": 518,
-      "sha256": "4e470c433efa28d9d3ccb44ed240477a3f3a6bd5ddd2f46e3b31d923b5bd3170",
+      "tokens": 163916,
+      "lines": 519,
+      "sha256": "d5488ac1d3ee30e42ba2f21af1ace45001f5ba4ecdac9c54efd5b804b8f1d2a8",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 519,
-          "tokens": 163638,
+          "endLine": 520,
+          "tokens": 163908,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101131,8 +101207,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 489,
-          "endLine": 519,
+          "startLine": 490,
+          "endLine": 520,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

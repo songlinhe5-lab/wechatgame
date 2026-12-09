@@ -1,6 +1,6 @@
 ---
 name: wxgame-image-gen
-description: 生成或修改小游戏图像（原型、二级页、切图、局部微调、抠图）时使用。触发：出图、生图、抠图、去背、inpaint、model-matrix。美术规格走 wxgame-art-spec-programmatic，音频走 wxgame-audio-gen。
+description: 生成或修改小游戏图像（原型、二级页、切图、局部微调、抠图、Figma AI 生图修图）时使用。触发：出图、生图、抠图、去背、inpaint、model-matrix、Figma生图、Figma修图、GPT Image 2.6、Flare、Sunburst、Nano Banana 3。美术规格走 wxgame-art-spec-programmatic，音频走 wxgame-audio-gen。
 ---
 
 # wxgame AI 生图执行路由（四能力 · 云/本地 · 判据）
@@ -97,6 +97,41 @@ python3 games/beads/design/ai-workflows/inpaint-add.py <tag> <seed_x> <seed_y> <
 **一次性批跑/判据脚本仍住 `temp/`**，但凡有产物要进 `final/`，产出脚本得按 §6.5 同批归档。
 
 > **i2i denoise 分档（2026-10-17 用户令）**：参考风格 → 高 denoise（0.9 起）；局部修改 → 低 denoise（0.3–0.5）；默认 0.65 只作兜底。正本见 `model-matrix.md §5.x`。
+
+## 2.5 Figma AI 生图与修图工作流（三模型协同）
+
+当使用 **Figma 画布内最新 AI 图像能力** 进行生图、局部精修、去背或终稿渲染时，按以下三模型分工与三段式工作流执行（与上文脚本批跑通道互补：脚本通道管 CLI 批量/固定 seed 回归，Figma 通道管交互式探索、像素级局部改图、原生透明底/矢量拆件与高定终稿）。
+
+### 模型分工与选型路由
+
+| 模型 | 定位与核心特点 | 适用场景（对应小游戏需求） | 底部张数 |
+|---|---|---|---|
+| **GPT Image 2.6 Flare**（极速探索版） | 低延迟高吞吐（数秒~十几秒出图）；保留优秀多层级英文与基础中文排版渲染；简化复杂光影/微纹理推理，输出干净视觉结构 | ① **早期脑暴与方案发散**（验证构图/配色/版式）；② **带文字的草图/线框可视化**（手绘草图或批注原型转带文案视觉稿/信息图） | `Images: 4` 或 `6` |
+| **Gemini Nano Banana 3**（日常创作与像素级局部精修） | 专为 Step-by-step Editing 打造，**改图不重画**（局部修改保持其余 **98%+** 区域纹丝不动）；**原生支持透明背景**、**精准 Hex 色码/字体控制**、**图层拆解**（前景/背景/文字分离）与**矢量输出（PNG/SVG）** | ① **UI/游戏素材局部微调**（圈选按钮/图标/局部材质换色、替换、去背，不破坏周围对齐结构）；② **多尺寸延展与品牌规范落地**（严格按 `palette.ts` Hex 色值生成透明底贴纸/图标 PNG/SVG，或延展多比例 Banner） | `Images: 1` 或 `2` |
+| **GPT Image 2.6 Sunburst**（深度推理与高定终稿版） | 更多前置推理（More thinking）与计算预算，耗时最长；最高细节密度、物理光影质感（微纹理/复杂反射/体积光）、**密集简体中文笔画稳定性**；多轮编辑中主体/包装/人物一致性锁定最强 | ① **最终交付级主视觉（Hero Image）**（高精细度插画、游戏立绘、写实渲染）；② **复杂中文排版与严苛质感**（密集简体中文文案，木纹/金属/玻璃折射等逼真物理材质） | `Images: 1` |
+
+### 三段式实战工作流（Flare → Nano Banana 3 → Sunburst）
+
+1. **阶段 1 · 概念发散（`GPT Image 2.6 Flare`，`x4` / `x6`）**
+   - 用低成本时间快速试错，验证多种构图、大块面配色与版式方向，挑出最对的 1 张作为基线。
+   - *Prompt 要点*：聚焦版式结构、主体占位、大色块与文案位置，避免堆砌复杂微纹理描述。
+2. **阶段 2 · 局部精修与拆件（`Gemini Nano Banana 3`，`x1` / `x2`）**
+   - 在 Figma 画布中针对选中区域做**局部替换、精准 Hex 改色、原生去背或前景/背景/文字拆解**，避免全图重绘“抽卡”。
+   - *Prompt 要点*：写明「仅修改 `<具体区域/元素>`，保持其余画面完全不变」+ 显式给出游戏 `palette.ts` 的 Hex 色码 + 需要切图时明确要求「透明背景 / 图层分离 / SVG 矢量」。
+3. **阶段 3 · 终稿渲染（`GPT Image 2.6 Sunburst`，`x1`）**
+   - 锁定最终 Prompt 或参考图，输出光影、物理材质细节与密集简体中文拉满的成品图（若成品仍需局部微调或拆透明贴纸，可再切回 Nano Banana 3 处理）。
+   - *Prompt 要点*：写清物理材质（木纹、金属、玻璃折射）、光源与体积光、用引号逐字锁定的简体中文文案，以及参考图主体一致性要求。
+
+### Figma ↔ 本仓工程闭环（导出 · 验收 · 留档）
+
+- **导出回仓**：Figma 画布完成后，用 `wxgame-figma` 的只读 REST 脚本把目标节点导出到 `temp/figma/`（已 gitignore）：
+  ```bash
+  node my-skills/wxgame-figma/scripts/figma.mjs img "<figma-url-with-node-id>" --out temp/figma --format png --scale 2
+  # 矢量图标/贴纸导出 SVG：
+  node my-skills/wxgame-figma/scripts/figma.mjs img "<figma-url-with-node-id>" --out temp/figma --format svg
+  ```
+  （若当前 IDE 已挂载 Figma 插件/MCP 如 `use_figma` / `get_screenshot`，可直接配合读写画布与截图；`figma.mjs` 本身仅作 REST 只读导出，不直接调用画布 AI 模型。）
+- **入仓验收**：导出图仍须过 §4 判据——透明底 PNG 必查 `alpha == 0` 占比；色值须核对各游戏 `palette.ts` / `systems-index.md` §3；入库 `final/` 时按 §6.5 在 `generation-record.txt` 登记模型（`Figma AI · Flare / Nano Banana 3 / Sunburst`）、Figma 节点链接、Prompt 与导出命令。
 
 ## 3. 抠图：默认本地代码，**默认不上大模型**
 

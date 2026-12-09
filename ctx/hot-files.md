@@ -25,15 +25,15 @@
 
 §wechatgame 项目长期笔记=1+86 · §日志蒸馏规程（R2 · WXG-T-0…=7+6 · §项目约定=13+24 · §常用脚本=37+11 · §SubAgent=48+4 · §Rules=52+4 · §Hooks=56+7 · §Headless / CI=63+8 · §已知限制=71+16
 
-## `production/TASKS.md` — 518 行 / 163647 tok / 实测读 4 次
+## `production/TASKS.md` — 519 行 / 163916 tok / 实测读 4 次
 
-§WXG 任务台账（SSOT）=1+519 · §待排（backlog，无号，立项时领取…=489+31
+§WXG 任务台账（SSOT）=1+520 · §待排（backlog，无号，立项时领取…=490+31
 
 ## `production/qa/beads/test-cases.md` — 67 行 / 4029 tok / 实测读 15 次
 
 §《拼豆填色消除》(beads) 测试用…=1+68 · §分片索引（WXG-T-225 · 13…=19+25 · §锚点迁移表（旧锚点 → 新文件；只到 …=44+18 · §引用与追加规则=62+7
 
-## `my-skills/INDEX.md` — 167 行 / 5518 tok / 实测读 61 次
+## `my-skills/INDEX.md` — 167 行 / 5525 tok / 实测读 61 次
 
 §wxgame skill 家族 IND…=1+168 · §1 清单（现役 56 个挂五 IDE …=6+40 · §1b. 外来通用·AI 编程工作流（2…=46+69 · §2 默认管线顺序与何时不走全 SOP=115+8 · §3 Skill 优先级（冲突时高者胜）=123+19 · §4 路径约定=142+15 · §5 冲突裁决链=157+7 · §6 Provenance 说明=164+5
 > 本表只列 8 / 10 节：其余 2 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
@@ -117,10 +117,10 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+102 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+92
 
-## `production/TASKS-DETAIL.md` — 16057 行 / 553817 tok
+## `production/TASKS-DETAIL.md` — 16073 行 / 554110 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+16058 · §WXG-T-1208=15804+21 · §WXG-T-1209=15825+20 · §WXG-T-1210=15845+31 · §WXG-T-1211=15876+42 · §WXG-T-1212=15918+32 · §WXG-T-1213=15950+20 · §WXG-T-1214=15970+14 · §WXG-T-1216=15984+7 · §WXG-T-1217=15991+15 · §WXG-T-1218=16006+12 · §WXG-T-1219=16018+21 · §WXG-T-1220=16039+20
-> 本表只列 13 / 1463 节：其余 1450 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
+§WXG 任务台账 · 详情（标题制正文…=1+16074 · §WXG-T-1209=15825+20 · §WXG-T-1210=15845+31 · §WXG-T-1211=15876+42 · §WXG-T-1212=15918+32 · §WXG-T-1213=15950+20 · §WXG-T-1214=15970+14 · §WXG-T-1216=15984+7 · §WXG-T-1217=15991+15 · §WXG-T-1218=16006+12 · §WXG-T-1219=16018+21 · §WXG-T-1220=16039+21 · §WXG-T-1221=16060+15
+> 本表只列 13 / 1464 节：其余 1451 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次
 

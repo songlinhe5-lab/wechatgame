@@ -73,6 +73,6 @@ node my-skills/wxgame-figma/scripts/figma.mjs selftest   # URL / 裸 key / 非�
 
 ## 7. 与其它 skill 的关系
 
-- 出图/mockup：`wxgame-image-gen`（本 skill 只**取**设计稿，不生成）
+- 出图/mockup/Figma AI 生图修图工作流：`wxgame-image-gen`（本 skill 只负责 REST 只读取数与导出；在 Figma 画布内用 GPT Image 2.6 Flare / Gemini Nano Banana 3 / GPT Image 2.6 Sunburst 生图修图后，再用本 skill `img` 命令导出回仓）
 - 美术规格与还原度审计：`wxgame-art-spec-programmatic` / `wxgame-art-review`
 - 五 IDE 生效方式：`my-skills/` 为正本，`.cursor` / `.codebuddy` / `.workbuddy` / `.qoder` / `.trae` 的 `skills/` 下为相对符号链接（`pnpm run check:links` 机械守）
