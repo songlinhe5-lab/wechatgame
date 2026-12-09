@@ -37,6 +37,9 @@ import { UI_DEBUG_SCOPE_ID, type RenderModelBuilder } from '../../framework/inde
 import { DEBUG_OUTLINE_TILE_HEX, type BeadsPalette } from './palette';
 import { drawHitBox, drawSafeGuideLines, drawTapTrace } from './debug-layer';
 import { UI_FONT } from './ui-theme';
+// `[WXG-T-1220 包 2 · Task 4.2]` 菜单侧好友榜遮罩前置到平级容器 `rank:scrim`（与 `{route.name}:scrim` 同族）。
+import { drawModalScrim } from './modal-frame';
+import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog';
 import { drawSigninPage } from './signin-content';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
 import { drawSkinConfirmPage, drawSkinsPage, drawStaminaEmptyPage } from './skins-content';
@@ -79,6 +82,8 @@ type PageDraw = (
 
 /** 菜单好友榜的渲染容器 id（`UiRoot`/`bindings` 只按容器序排，id 仅供调试读）。 */
 const RANK_SCOPE_ID = 'rank';
+/** 遮罩乘子写槽（热路径零分配；与 `drawDialogTemplate` 同采样函数 ⇒ 牌与遮罩同相位）。 */
+const _rankMotion: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
 
 /** 主菜单页（`overlay = none`）：几何读调用方同一 `anchors` 派生的 {@link anchoredGeo} ⇒ 与热区恒同源。
  * `[WXG-T-432]` 好友榜面板叠在本页之上（含遮罩）；进度全读 `view.progress`。 */
@@ -90,9 +95,21 @@ const MENU_PAGE: PageDraw = (builder, data, palette, _layout, a, withSignage) =>
     // 而走马灯橱窗的位图腿（`BlitLayerUI`）与页面全部文字（`Labels`）都排在 `Graphics` **之后**
     // ⇒ 不容器化时遮罩压不住它们（真机表现：底页「开始游戏」「好友榜」文字与橱窗图依旧鲜亮）。
     // 容器整棵排在默认五通道之后 ⇒ 一次到位；`visible` 判据与 `drawRankPanel` 的早退同源。
+    // 用户 2026-12-09 令「遮罩不要盖到背板上面」：T-1028 通道翻转后容器内 blit < graphics ⇒
+    // 内联遮罩会盖住木牌位图 ⇒ 遮罩前置到**兄弟容器**（`UiRoot` 同款模式，容器禁嵌套不受影响），
+    // 牌与全部内容留在后续 `rank` 容器并传 `inlineScrim = false`（对局侧仍走内联腿，零改动）。
+    // `[WXG-T-1220 §3.2-8]` 遮罩归模版单源 `DIALOG_SCRIM`（深蓝灰 × `normal` 0.5），浓度随
+    // `sampleDialogMotion` 的 `scrimAlphaMul` 与牌同步渐变；`<= 0` 整容器跳过（同 `UiRoot`）。
     if (data.rank !== undefined && data.rank.visible) {
+        const scrimAlpha = DIALOG_SCRIM.alpha.normal * sampleDialogMotion(
+            data.rank.modalState, data.rank.progress, data.reduceMotion, _rankMotion).scrimAlphaMul;
+        if (scrimAlpha > 0) {
+            builder.beginContainer('rank:scrim');
+            drawModalScrim(builder, DIALOG_SCRIM.rgb, scrimAlpha);
+            builder.endContainer();
+        }
         builder.beginContainer(RANK_SCOPE_ID);
-        drawRankPanel(builder, palette, data.rank);
+        drawRankPanel(builder, palette, data.rank, false, data.reduceMotion);
         builder.endContainer();
     }
     // `[WXG-T-585]` dev-only（`?guides=1`）：安全区 / 胶囊区可视化，画在最上层便于逐档对照。

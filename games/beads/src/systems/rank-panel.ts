@@ -15,15 +15,16 @@
  */
 
 import {
-  DESIGN_H,
-  LEVEL_DETAIL_GEO,
   RANK_PANEL_GEO,
   RANK_RULE_LINES,
   TOUCH_MIN,
-  dialogShiftY,
+  liveDesignHeight,
 } from '../config/tuning.js';
+// `[WXG-T-1220 §3.2-8]` 板 / ✕ / 底钮行几何单源（纯几何件在 tuning 层 ⇒ `systems → config/tuning` 正向依赖，L6 无环）。
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import { OPEN_DATA_VERSION, canAuthorizeOpenData, isCanvasBackedOpenData } from '@wxgame/framework';
 import type {
+  ModalPhase,
   OpenDataProvider,
   OpenDataTheme,
   OpenDataToHost,
@@ -55,10 +56,12 @@ export interface RankButton {
 }
 
 export interface RankPanelLayout {
-  /** 对话框底板（与结算面板同源位移）。 */
+  /** 对话框底板（`tall` 模版 `plate` 同引用换算）。 */
   readonly panel: PanelRect;
   readonly buttons: readonly RankButton[];
+  /** 标题中线（= 模版 `titleCenter.cy`；标题由 `drawDialogTemplate` 单源绘制，本值仅供版面序断言）。 */
   readonly titleY: number;
+  /** 副标题中线（单 Tab 态；与双 Tab 行同带）。 */
   readonly subtitleY: number;
   /** 双 Tab 行中线 y（y 向上；`[WXG-T-1190]` 热区 88、视觉 56 居中于此）。 */
   readonly tabsY: number;
@@ -75,6 +78,8 @@ export interface RankPanelLayout {
 export interface RankPanelView {
   readonly visible: boolean;
   readonly progress: number;
+  /** `[WXG-T-1220 §3.3]` 开合相位（模版动效单源；`ModalPhase` 变量恒名 `modalState`，§20-3）。 */
+  readonly modalState: ModalPhase;
   readonly interactive: boolean;
   readonly state: RankPanelState;
   readonly count: number;
@@ -165,67 +170,66 @@ function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
+const _cacheH: { v: number } = { v: -1 };
 const _layoutCache: (RankPanelLayout | null)[] = [null, null, null, null];
 
 /**
  * 静态几何，按 `hasSettings × hasTabs` 缓存四份（运行时不变 ⇒ 不逐帧分配）。
  * `[WXG-T-1190]` `hasTabs` = 双 Tab 态；缺省 false ⇒ 既有单榜调用逐字节零漂移。
+ * `[WXG-T-1220 §3.2-8]` 几何改读 `tall` 模版 ⇒ 缓存随 `liveDesignHeight()` 失效（逐机高度不同）。
  */
 export function rankPanelLayout(hasSettings: boolean, hasTabs = false): RankPanelLayout {
+  const h = liveDesignHeight();
+  if (h !== _cacheH.v) {
+    _cacheH.v = h;
+    _layoutCache[0] = _layoutCache[1] = _layoutCache[2] = _layoutCache[3] = null;
+  }
   const slot = (hasSettings ? 2 : 0) + (hasTabs ? 1 : 0);
   return (_layoutCache[slot] ??= build(hasSettings, hasTabs));
 }
 
 function build(hasSettings: boolean, hasTabs: boolean): RankPanelLayout {
-  // 木牌 = 关卡详情同款（`LEVEL_DETAIL_GEO.plate`，yDown 166 ⇒ 底缘距屏底 124）；几何单源 `RANK_PANEL_GEO`。
-  const p = LEVEL_DETAIL_GEO.plate;
-  const panel = rect(p.x, DESIGN_H - p.yDown - p.h + dialogShiftY(), p.w, p.h);
+  // 板 / 标题 / ✕ / 底钮行全部由 `tall` 模版单源给出（spec §3.1 行 11）；本件只排内容带。
+  const dlg = computeDialogLayout('tall', hasSettings ? 2 : 1, true);
+  const plate = dlg.plate;
+  const panel = rect(plate.x, plate.y, plate.w, plate.h);
   const g = RANK_PANEL_GEO;
-  // 板内相对锚（y 向下）→ 设计空间 y 向上：`yMax − yDown`。
-  const up = (yDown: number): number => panel.yMax - yDown;
-  const btnW = g.btn.w;
-  const btnH = g.btn.h;
-  const rowY = up(g.btn.yDown) - btnH;
+  const c = dlg.content;
+  // 内容带锚（`content` 顶缘相对，y 向下）→ 设计空间 y 向上。
+  const down = (yDown: number): number => c.y + c.h - yDown;
   const buttons: RankButton[] = [];
-  if (hasSettings) {
-    // 两钮整行居中：左「返回」/ 右「去设置开启」（整行宽 = 空态卡宽）。
-    const total = btnW * 2 + g.btn.gap;
-    const left = panel.xMin + (p.w - total) / 2;
-    buttons.push({ id: 'back', rect: rect(left, rowY, btnW, btnH) });
-    buttons.push({ id: 'settings', rect: rect(left + btnW + g.btn.gap, rowY, btnW, btnH) });
-  } else {
-    buttons.push({ id: 'back', rect: rect(panel.xMin + (p.w - btnW) / 2, rowY, btnW, btnH) });
-  }
-  // ✕：视觉 38² 居中于 `close.cx/cyDown`，热区 `TOUCH_MIN` 方钮。
-  const closeX = panel.xMin + g.close.cx;
-  const closeY = up(g.close.cyDown);
-  buttons.push({ id: 'close', rect: rect(closeX - TOUCH_MIN / 2, closeY - TOUCH_MIN / 2, TOUCH_MIN, TOUCH_MIN) });
+  // 底钮行：模版槽热区（视觉 216/280×76、同心外扩 88 高）——`back` 恒 `index 0`。
+  const slotRect = (box: DialogBox): PanelRect => rect(box.x, box.y, box.w, box.h);
+  buttons.push({ id: 'back', rect: slotRect(dlg.buttons[0]!.hit) });
+  if (hasSettings) buttons.push({ id: 'settings', rect: slotRect(dlg.buttons[1]!.hit) });
+  buttons.push({ id: 'close', rect: slotRect(dlg.closeHit!) });
   // `[WXG-T-1190]` 双 Tab：`close` 之后追加（`buttons[0]='back'`、`buttons[1]='settings'` 不动）；
-  // 视觉 h=56、热区 h=88 居中 `cyDown=192`，两钮 w=240、gap=29 ⇒ 整行 509 与空态卡同宽居中。
-  const tabsY = up(g.tab.cyDown);
+  // 视觉 h=56、热区 h=88 居中 `band.tabCyDown`，两钮 w=240、gap=29 ⇒ 整行 509 恰等于内容框宽。
+  const tabsY = down(g.band.tabCyDown);
   if (hasTabs) {
     const tabTotal = g.tab.w * 2 + g.tab.gap;
-    const tabLeft = panel.xMin + (p.w - tabTotal) / 2;
-    const tabHit = rect(tabLeft, tabsY - g.tab.hitH / 2, g.tab.w, g.tab.hitH);
-    const tabDaily = rect(tabLeft + g.tab.w + g.tab.gap, tabsY - g.tab.hitH / 2, g.tab.w, g.tab.hitH);
-    buttons.push({ id: 'tab-total', rect: tabHit });
-    buttons.push({ id: 'tab-daily', rect: tabDaily });
+    const tabLeft = c.x + (c.w - tabTotal) / 2;
+    buttons.push({ id: 'tab-total', rect: rect(tabLeft, tabsY - g.tab.hitH / 2, g.tab.w, g.tab.hitH) });
+    buttons.push({ id: 'tab-daily', rect: rect(tabLeft + g.tab.w + g.tab.gap, tabsY - g.tab.hitH / 2, g.tab.w, g.tab.hitH) });
   }
 
   const rulesY: number[] = [];
   for (let i = 0; i < RANK_RULE_LINES.length; i += 1) {
-    rulesY.push(up(g.rules.firstCyDown + i * g.rules.pitch));
+    rulesY.push(down(g.band.rulesFirstCyDown + i * g.band.rulesPitch));
   }
+  const listX = c.x + (c.w - g.card.w) / 2;
+  const bandTop = down(g.band.contentTopDown);
+  const card = rect(listX, bandTop - g.card.h, g.card.w, g.card.h);
   return {
     panel,
     buttons,
-    titleY: up(g.title.cyDown),
-    subtitleY: up(g.subtitle.cyDown),
+    titleY: dlg.titleCenter.cy,
+    subtitleY: tabsY,
     tabsY,
     rulesY,
-    list: rect(panel.xMin + (p.w - g.card.w) / 2, up(g.list.top) - g.list.h, g.card.w, g.list.h),
-    card: rect(panel.xMin + (p.w - g.card.w) / 2, up(g.card.top) - g.card.h, g.card.w, g.card.h),
-    statusY: up(g.card.top + g.card.h / 2),
+    list: rect(listX, bandTop - g.list.h, g.card.w, g.list.h),
+    card,
+    statusY: card.yMin + g.card.h / 2,
   };
 }
 
@@ -254,6 +258,7 @@ export function hitRankPanel(
 interface MutableRankPanelView {
   visible: boolean;
   progress: number;
+  modalState: ModalPhase;
   interactive: boolean;
   state: RankPanelState;
   count: number;
@@ -267,6 +272,7 @@ interface MutableRankPanelView {
 export const CLOSED_RANK_VIEW: RankPanelView = Object.freeze({
   visible: false,
   progress: 0,
+  modalState: 'closed',
   interactive: false,
   state: 'unsupported',
   count: 0,
@@ -295,6 +301,7 @@ export class RankPanel {
   private readonly _view: MutableRankPanelView = {
     visible: false,
     progress: 0,
+    modalState: 'closed',
     interactive: false,
     state: 'unsupported',
     count: 0,
@@ -452,6 +459,7 @@ export class RankPanel {
     const v = this._view;
     v.visible = this.visible;
     v.progress = this.progress;
+    v.modalState = this._clock.phase;
     v.interactive = this.interactive;
     v.state = this._state;
     v.count = this._count;

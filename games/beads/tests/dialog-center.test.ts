@@ -38,7 +38,6 @@ import {
     CLEAR_PANEL_TOP_DOWN,
     DESIGN_H,
     DESIGN_W,
-    PANEL_SCALE_FROM,
     UI_CONTAINER,
     WALL_ROWS,
     dialogShiftY,
@@ -199,12 +198,22 @@ describe('WXG-T-324/325 — 菜单弹窗透出底页（ADR-0033 容器层已落�
         const entry = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons.find((b) => b.id === 'open-rank')!;
         const c = entry.box;
         expect(shell.tapMeta(c.x + c.w / 2, c.y + c.h / 2)).toBe(true);
+        // `[WXG-T-1220 包 2 · Task 4.2]` 整版切 `drawDialogTemplate` ⇒ `progress = 0` 帧零命令，
+        // 推进 Q 弹弹入走完（250ms > enterMs 200ms）后再验层序与容器归属。
+        shell.update(0.25);
         const cmds = frameOf(shell);
+        const scrim = cmds.findIndex((cmd) => cmd.kind === 'container' && cmd.id === 'rank:scrim');
         const begin = cmds.findIndex((cmd) => cmd.kind === 'container' && cmd.id === 'rank');
         const end = cmds.findIndex((cmd, i) => i > begin && cmd.kind === 'containerEnd');
-        expect(begin, '好友榜容器在册').toBeGreaterThan(-1);
+        expect(scrim, '遮罩平级前置容器 `rank:scrim` 在册').toBeGreaterThan(-1);
+        expect(begin, '好友榜容器在册').toBeGreaterThan(scrim);
         expect(end, '容器闭合').toBeGreaterThan(begin);
-        expect(cmds.filter((cmd) => cmd.kind === 'container')).toHaveLength(1);
+        // 遮罩已离开面板容器（撤内联腿）⇒ 恰两张平级容器，且遮罩 rect 落在 `rank:scrim` 内。
+        expect(cmds.filter((cmd) => cmd.kind === 'container')).toHaveLength(2);
+        const scrimRect = cmds.findIndex((cmd, i) =>
+            i > scrim && i < begin && cmd.kind === 'rect' &&
+            cmd.fill === scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.normal));
+        expect(scrimRect, '深蓝灰遮罩落 `rank:scrim` 容器内（静息帧满浓度 0.5）').toBeGreaterThan(scrim);
         // 底页 CTA 文案（「开始游戏」）必须留在容器**外**（= 默认五通道，容器整棵压其上）。
         const cta = cmds.findIndex((cmd) => cmd.kind === 'text' && cmd.text === COPY_TOKENS.btn_start_label);
         expect(cta, '底页 CTA 在册').toBeGreaterThan(-1);
@@ -297,9 +306,20 @@ function fontPx(font: string | undefined): number {
 }
 
 /**
+ * 同帧**木牌宽 / 静止态宽** = 该帧实际缩放（`drawPaperPanel` 腿的 `radiusPanel` 首张 rect 即牌体，
+ * 与文字走同一个 `geo`）——独立于动效采样取值 ⇒ 「内容随牌缩放」的断言不是自证。
+ */
+function plateScaleOf(cmds: readonly DrawCommand[], from: number, plateW: number): number {
+    const hit = cmds.find((cmd, i) =>
+        i > from && cmd.kind === 'rect' && (cmd as RectCommand).radius === UI_CONTAINER.radiusPanel);
+    return hit === undefined ? 1 : (hit as RectCommand).w / plateW;
+}
+
+/**
  * `[WXG-T-443]` **固化腿**：对话框内容必须随面板一起伸缩（`modal-frame` 契约，见
- * `ui-architecture-beads.md §4`）。真帧两态对拍 —— 帧 A = 刚打开（`progress` 0 ⇒
- * `scale = PANEL_SCALE_FROM`），帧 B = 入场走完（`scale = 1`）：同一条文字的位移与字号
+ * `ui-architecture-beads.md §4`）。真帧两态对拍 —— 帧 A = 入场**第二帧**（`[WXG-T-1220]` 模版在
+ * `progress = 0` 帧零命令 ⇒ 缩放因子由同帧木牌宽反取，⛔ 写死 `PANEL_SCALE_FROM`），
+ * 帧 B = 入场走完（`scale = 1`）：同一条文字的位移与字号
  * 必须满足 `a = c + (b − c) × s`、`fontA = fontB × s`（`c` = 面板中心 = 缩放锚点）。
  *
  * 用户报「对话框有伸缩效果，需要里面的文字内容和面板一起伸缩」的实际缺陷：按钮几何已按
@@ -320,7 +340,9 @@ describe('WXG-T-443 — 对话框内容随面板伸缩（ModalFrame 契约）', 
         const entry = metaLayout('none', WALL_ROWS, shell.menuAnchors).buttons.find((b) => b.id === 'open-rank')!;
         const c = entry.box;
         expect(shell.tapMeta(c.x + c.w / 2, c.y + c.h / 2)).toBe(true);
-
+        // `[WXG-T-1220 包 2 · Task 4.2]` 切模版后 `progress = 0` 帧零命令 ⇒ 帧 A 取入场**第二帧**
+        // （补间中、`scale > 0.86`），缩放因子从同帧木牌宽独立取值（⛔ 回读动效采样 ⇒ 防自证）。
+        shell.update(1 / 60);
         const view = shell.play.rankView();
         const panel = rankPanelLayout(false).panel;
         // 2026-11-30 定稿：ready 态副标题合并计数（`总榜 · 共 N 位好友上榜`）；其余态状态文案进空态卡。
@@ -330,13 +352,16 @@ describe('WXG-T-443 — 对话框内容随面板伸缩（ModalFrame 契约）', 
             : RANK_PANEL_SUBTITLE_TOTAL;
         const wanted = [RANK_PANEL_TITLE, subtitle, ...(view.state === 'ready' ? [] : [status]), RANK_BUTTON_BACK];
 
-        const textsA = panelTexts(frameOf(shell), panel, wanted);
+        const cmdsA = frameOf(shell);
+        const textsA = panelTexts(cmdsA, panel, wanted);
         expect(Object.keys(textsA).sort(), '面板四文在册').toEqual([...wanted].sort());
 
         for (let i = 0; i < 16; i += 1) shell.update(1 / 60); // 200ms 入场走完 ⇒ scale = 1
         const textsB = panelTexts(frameOf(shell), panel, wanted);
 
-        const s = PANEL_SCALE_FROM;
+        const s = plateScaleOf(cmdsA, cmdsA.findIndex((cmd) => cmd.kind === 'container' && cmd.id === 'rank'),
+            panel.xMax - panel.xMin);
+        expect(s, '帧 A 木牌确在补间中（⛔ 恒 1 ⇒ 对拍失效）').toBeLessThan(0.999);
         const cx = (panel.xMin + panel.xMax) / 2;
         const cy = (panel.yMin + panel.yMax) / 2;
         for (const key of wanted) {
