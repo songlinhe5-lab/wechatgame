@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "a6334647 · 工作树（WXG-T-298）",
+  "capturedFrom": "2844d7a8 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,12 +54,12 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 4879,
+      "total": 4877,
       "kinds": {
-        "rect": 3152,
+        "rect": 3151,
         "line": 14,
         "circle": 289,
-        "text": 32,
+        "text": 31,
         "clip": 1,
         "polygon": 1384,
         "unclip": 1,
@@ -68,25 +68,25 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "5f610f3efd9aed2970022fa7ab5f071e1c93c2491c7f69337105c5b923052da3",
+      "sha": "4d7ceba117b4d3898b33f8d14d0f49887605bb92d4a2c7262a1331c7275b6f74",
       "background": "#F1E8D8",
       "transform": null
     },
     {
       "id": "level-select-mid",
       "unit": "LevelSelectPage",
-      "note": "选关页转场中点：进页 6 帧 = 100ms / 200ms ⇒ pageFade = 0.75（ease-out）",
+      "note": "选关页转场中点：进页 6 帧 = 100ms / 200ms ⇒ pageFade 半途 + 模版 Q 弹补间帧（`scale ≠ 1`）",
       "proof": {
         "screen": "menu",
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 4879,
+      "total": 4877,
       "kinds": {
-        "rect": 3152,
+        "rect": 3151,
         "line": 14,
         "circle": 289,
-        "text": 32,
+        "text": 31,
         "clip": 1,
         "polygon": 1384,
         "unclip": 1,
@@ -95,14 +95,14 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "f37a39227334918b17870ce227290d10dfb091b552bf6ce46714e6f93e9cec66",
+      "sha": "8dd4f1365e0c2956b7e49c6d452400591161bfea389767503a332aee6b8766cb",
       "background": "#F1E8D8",
       "transform": null
     },
     {
       "id": "settings",
       "unit": "SettingsModal",
-      "note": "设置弹窗：从菜单点齿轮 `open-settings` 进入",
+      "note": "设置弹窗：从菜单点齿轮 `open-settings` 进入（推到模版静息再取帧）",
       "proof": {
         "screen": "menu",
         "overlay": "settings",
@@ -120,32 +120,32 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "f05b334be47a8b7e63e7fdf074f82f5b9dd8536d016fcbf03cea735027271699",
+      "sha": "3a21645b51694dfb8c62c9b5a435531309189076070b869a0220a018833a3944",
       "background": "#F1E8D8",
       "transform": null
     },
     {
       "id": "signin",
       "unit": "SigninModal",
-      "note": "签到弹窗：⚠ 入口已退役（Q5①），经测试后门压 `signin` 路由，为迁移基线保留",
+      "note": "签到弹窗：⚠ 入口已退役（Q5①），经测试后门压 `signin` 路由（同口径推至静息），为迁移基线保留",
       "proof": {
         "screen": "menu",
         "overlay": "signin",
         "phase": "playing"
       },
-      "total": 1617,
+      "total": 1626,
       "kinds": {
-        "rect": 611,
-        "line": 9,
+        "rect": 613,
+        "line": 14,
         "circle": 289,
         "text": 30,
-        "clip": 1,
+        "clip": 2,
         "polygon": 672,
-        "unclip": 1,
+        "unclip": 2,
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "d337e42710b0be4d40c0f00c1bcef84491872153f772a7cdec039da0d4551754",
+      "sha": "cc35dbfb59dbea1a209eb810d25b7f268890639ce8e05803cca393bd1e3b68b0",
       "background": "#F1E8D8",
       "transform": null
     },
