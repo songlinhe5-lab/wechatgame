@@ -67,7 +67,7 @@ Qoder 官方文档（docs.qoder.com/cli/mcp-reference）明确项目级支持读
 1. **Cursor 侧 `type` 写法未经真机实测**：本文档依据 Cursor 官方 MCP 文档的字段说明（stdio 的 `type` 标注必填、远程示例只给 `url`）。落地后须在 Cursor 的 **MCP 面板**确认两个服务器均列出。
 2. **Qoder 已收口**（WXG-T-046，见 §5）：项目级复用根 `.mcp.json`，**未新增 targets**。**WorkBuddy 位置仍未核实**——但本仓 WorkBuddy 定位为纯文档/设计，**判定为不追求 MCP 接入**（Not Planned），若将来改变分工须回填本节。核实新位置时**必须先登记 `targets` 再 `mcp:build`**（C5 会要求）。
 3. 安装与验证顺序见 `docs/agent/cocos-setup.md`；决策依据见 `docs/architecture/adr/ADR-0009`。
-4. **`cocos-creator`（HTTP）服务的可用性依赖编辑器进程 + 面板打开**（2026-09-14 实测）：MCP 服务随扩展 `unload()` 停止，编辑器没开或面板被关时该 server 连接失败——IDE 侧显示"连接失败"属**预期**，不是配置错。探活用 `GET http://127.0.0.1:3000/health`（**不要用 `/mcp`**，GET 恒 404 会误判）。
+4. **`cocos-creator`（HTTP）服务的可用性依赖服务进程存活**（2026-12-09 更新）：该 server 已切换为**官方 COCOS CLI** 的 Headless 方式 —— `cocos start-mcp-server --project games/<game>/cocos --port 3000`（本机源码构建，见 `~/Development/cocos-cli`）。官方 CLI 默认端口即 **3000**、路径同为 `/mcp`，故正本 `servers.json` 的 URL **无需改动**；原 DaxianLee 编辑器插件方案的落位说明见 `docs/agent/cocos-setup.md` 与 `ADR-0009`（仍以旧插件为对象，待复评更新）。CLI 进程退出（Ctrl-C / 终端关闭）即服务停止——IDE 侧显示「连接失败」属**预期**，不是配置错。探活用 `lsof -iTCP:3000 -sTCP:LISTEN`；**勿用 GET `/mcp` 探活**（官方 CLI 该端点是 SSE 长连接，curl 会挂住；旧插件的 `/health` 也已不存在）。
 
 ## 8. `headroom` server —— 本地上下文压缩（WXG-T-330）
 

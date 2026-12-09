@@ -60772,9 +60772,9 @@
     },
     {
       "path": "my-mcp/README.md",
-      "tokens": 3319,
+      "tokens": 3461,
       "lines": 110,
-      "sha256": "42652f6d5183de1dabfa03d271f71c63c51045dc776d64c060a9af487333e51c",
+      "sha256": "ebd7bcc4e496fa42d0d2b952a0c4ac32a846ece49779f6f3a936d19904fccd3c",
       "tier": "normal",
       "sections": [
         {
@@ -60782,7 +60782,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 111,
-          "tokens": 3300,
+          "tokens": 3442,
           "summary": "改 MCP 服务器，只改这里：my-mcp/servers.json → pnpm run mcp:build → 提交",
           "keywords": [
             "mcp",
@@ -60891,7 +60891,7 @@
           "level": 2,
           "startLine": 65,
           "endLine": 71,
-          "tokens": 332,
+          "tokens": 475,
           "summary": "1. Cursor 侧 type 写法未经真机实测：本文档依据 Cursor 官方 MCP 文档的字段说明（stdio ",
           "keywords": [
             "Cursor",
