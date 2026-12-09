@@ -57,27 +57,27 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P0 · 用户已拍板方案 A]** `production/specs/beads-dialog-template-preview/spec.md`、`production/specs/beads-dialog-template-kit/spec.md`、`production/specs/beads-dialog-template-preview/checklist.md:6`、`games/beads/tests/dialog-template.test.ts:93` — 保留 `e3abdb8c` 定稿成果，补齐三方契约/白名单与 `checklist.md §1` 失同步
+- [x] `T-Fix-01` **[P0 · 用户已拍板方案 A]** `production/specs/beads-dialog-template-preview/spec.md`、`production/specs/beads-dialog-template-kit/spec.md`、`production/specs/beads-dialog-template-preview/checklist.md:6`、`games/beads/tests/dialog-template.test.ts:93` — 保留 `e3abdb8c` 定稿成果，补齐三方契约/白名单与 `checklist.md §1` 失同步
   - **目标文件**：`production/specs/beads-dialog-template-preview/{spec,tasks,checklist}.md`、`production/specs/beads-dialog-template-kit/spec.md`、`games/beads/tests/dialog-template.test.ts`
   - **修改要求**：按用户 2026-12-09 拍板**方案 A**（保留短模版 404 定稿与通用木面按钮对齐 Figma `434:45`）：① 同步修订 `beads-dialog-template-preview/spec.md`（§2/§3/§4/§5：9 预设 → 7 预设、明确废除 `short-380`/`short-440-framed`、补录经用户拍板合并进本单的 `games/beads/**` / 按钮 / 短模版 404 变更范围与白名单依据）；② 同步修订 `beads-dialog-template-kit/spec.md`（§3.1：`medium`/`short` 内距 `140/90/46`、`DIALOG_SHORT_TEXTURE`、`short.nineSlice = null`、`DIALOG_SHORT_HEIGHT_CANDIDATES = [404]`）；③ 修正 `games/beads/tests/dialog-template.test.ts:93` 过时的「Figma 434:126 逐像素」出处说明；④ 如实更新 `checklist.md §1` 文案（不得保留「零触碰 `games/beads/**`」的虚假表述）。
   - **验证命令**：`pnpm run check:tasks && pnpm run check:links && pnpm run ctx:build && pnpm run ctx:check`
 
-- [ ] `T-Fix-02` **[P0 · 用户已拍板方案 B]** `games/beads/src/config/tuning/dialog.ts:137,162`、`games/beads/cocos/assets/textures/detail/ui_dialog_bg_short_compact.png`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts:240` — 补齐 `DIALOG_SHORT_TEXTURE` 的 Cocos 生产资产量化投放与宿主登记（防 K-108 / K-110 真机静默降级）
+- [x] `T-Fix-02` **[P0 · 用户已拍板方案 B]** `games/beads/src/config/tuning/dialog.ts:137,162`、`games/beads/cocos/assets/textures/detail/ui_dialog_bg_short_compact.png`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts:240` — 补齐 `DIALOG_SHORT_TEXTURE` 的 Cocos 生产资产量化投放与宿主登记（防 K-108 / K-110 真机静默降级）
   - **目标文件**：`games/beads/cocos/assets/textures/detail/ui_dialog_bg_short_compact.png`（+ 编辑器签发的 `.meta`）、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`、`games/beads/design/art/specs/assets-spec.md`（如适用）
   - **修改要求**：按用户 2026-12-09 拍板**方案 B**：① 将 `games/beads/design/art/final/assets/detail/ui_dialog_bg_short_compact@2x.png`（1098×808 RGBA, 725 KiB）按同族 `ui_dialog_bg_short.png` 口径（1098×808 保持 @2x 尺寸、8-bit colormap 调色板量化至约 60–80 KiB）投放至 `games/beads/cocos/assets/textures/detail/ui_dialog_bg_short_compact.png`；② **严守 L1**：⛔ 禁止手造 `.meta`，由 Cocos Creator 编辑器打开/导入自动签发 `ui_dialog_bg_short_compact.png.meta`（若执行端无编辑器环境，先产出量化 PNG 并暂停提示用户用 Cocos 编辑器签发 `.meta`）；③ `.meta` 就绪后在 `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts` 的 `BITMAP_ASSETS` 补 `[DIALOG_SHORT_TEXTURE]: { path: 'detail/ui_dialog_bg_short_compact' }` 并过产物与入包资产门禁。
   - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run check:assets && pnpm run check:cocos-mask && pnpm run check:size`
 
-- [ ] `T-Fix-03` **[P0]** `tools/scripts/capture-dialog-template-preview.mjs:7,34-53`、`production/specs/beads-dialog-template-preview/checklist.md:31` — Playwright 解析路径不完整、头部注释滞后且 `temp/dialog-template-preview/` 实图产物缺失无法核验
+- [x] `T-Fix-03` **[P0]** `tools/scripts/capture-dialog-template-preview.mjs:7,34-53`、`production/specs/beads-dialog-template-preview/checklist.md:31` — Playwright 解析路径不完整、头部注释滞后且 `temp/dialog-template-preview/` 实图产物缺失无法核验
   - **目标文件**：`tools/scripts/capture-dialog-template-preview.mjs`、`production/specs/beads-dialog-template-preview/checklist.md`
   - **修改要求**：① 补齐 Playwright 解析回退（对齐 `tools/scripts/cocos-vision-shot.mjs`：加入 `~/.codebuddy/binaries/node/workspace` 候选与 bare `await import('playwright')` 回退）；② 将头部注释「导出 9 张审图 PNG」同步为当前定稿 7 张（或随方案 B 还原 9 张）；③ 在已配置 Playwright（或设置 `WXG_PLAYWRIGHT_MODULES`）的环境中实际执行脚本产出全部 750×1334 非空 PNG 至 `temp/dialog-template-preview/`（确认 gitignored 未暂存），核验每张图使用真实木牌位图后方可在 `checklist.md §4` 勾选并附实测字节数。
   - **验证命令**：`node tools/scripts/capture-dialog-template-preview.mjs && ls -lh temp/dialog-template-preview/ && git status -s`
 
-- [ ] `T-Fix-04` **[P1]** `dev/harness/main.ts:588,796-899`、`dev/harness/dialog-template-preview.ts:208-230,303-311,505-519,657-725` — 预览模式事件与调试钩子隔离不全、状态栏冻结、关闭态误触与 60fps 热路径每帧分配
+- [x] `T-Fix-04` **[P1]** `dev/harness/main.ts:588,796-899`、`dev/harness/dialog-template-preview.ts:208-230,303-311,505-519,657-725` — 预览模式事件与调试钩子隔离不全、状态栏冻结、关闭态误触与 60fps 热路径每帧分配
   - **目标文件**：`dev/harness/main.ts`、`dev/harness/dialog-template-preview.ts`
   - **修改要求**：① `dev/harness/main.ts:588` 的 `keydown` 监听头部加 `if (isDialogPreview) return;`，并将 `main.ts:796-899` 的 `?zoom=` / `?lift=1` / `?cue=` / `?gldbg=1` 收拢至 `if (!isDialogPreview)` 分支，禁止操作未 `app.start()` 的 `beads` 实例；② `dialog-template-preview.ts:505-519` 在 `lifecycle.phase === 'closed'` 时跳过画布指针命中，防止弹窗关闭后点原叉位误触重播；③ 在 `renderLoop` 中监测 `lifecycle.phase` 变更（及 `replayEnter`/`replayExit` 调用时）刷新 `statusLine.textContent`，使状态条实时反映 `opening`/`open`/`closing`/`closed`；④ 缓存 `buildButtonsForCount` 结果（仅在预设/钮数/按压态变更时更新），消除 60fps `renderLoop` 内每帧 `new` 数组与 `.map` 分配；顺手收口 P2（修正文件头注释、缺图背景改用 `DEFAULT_PALETTE.background`、预览页默认隐藏无关的原玩法 `#hud`/`#controls`）。
   - **验证命令**：`node tools/scripts/serve-harness.mjs --build-only && pnpm run typecheck && pnpm run harness:smoke`
 
-- [ ] `T-Fix-05` **[P1 · 方案 A 必修]** `games/beads/tests/sprint-settle.test.ts:321`、`games/beads/src/view/wood-controls.ts:17,19,22,85` — 放宽既有精确断言与共享常量/魔法数字/注释漂移
+- [x] `T-Fix-05` **[P1 · 方案 A 必修]** `games/beads/tests/sprint-settle.test.ts:321`、`games/beads/src/view/wood-controls.ts:17,19,22,85` — 放宽既有精确断言与共享常量/魔法数字/注释漂移
   - **目标文件**：`games/beads/tests/sprint-settle.test.ts`、`games/beads/src/view/wood-controls.ts`（+ `pnpm run framework:sync` 同步 Cocos 镜像）
   - **修改要求**：① `sprint-settle.test.ts:321` 恢复精确几何断言（不得用 `yMin <= r.y <= yMin + 5` 宽容范围凑绿，应精确断言中段 `r.y === again.rect.yMin + 5` 或按钮底座 `r.y === again.rect.yMin`）；② 评估并拆分 `wood-controls.ts:22` 的共享导出 `TEXT_SHADOW_DARK`（避免修改确认按钮字影时连带改变全部内容框文字投影），将硬编码 `BTN_RADIUS = 18` 等常量收口至 `tuning`，并同步更新第 17、85 行已过时的注释。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/sprint-settle.test.ts tests/dialog-template.test.ts tests/ui-golden.test.ts && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`

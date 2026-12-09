@@ -3,7 +3,8 @@
  *
  * 挂载条件：`?game=beads&dialogPreview=<preset>[&chrome=0|1]`。
  * 直接消费包 1A（`WXG-T-1217`）真实 `DialogTemplate` API + 真实 `Canvas2DRenderer` +
- * 真实木牌位图（`ui_dialog_bg_tall@2x.png` / `ui_dialog_bg_short@2x.png`）+
+ * 真实木牌位图（`ui_dialog_bg_tall@2x.png` / `ui_dialog_bg_short_compact@2x.png`；短模版
+ * 404 定稿后专用 compact 纹理，`ui_dialog_bg_short@2x.png` 仅中模版九宫格复用）+
  * `ModalLifecycle` 60fps 驱动 Q 弹动效。
  */
 
@@ -256,9 +257,10 @@ function drawDashedRect(
 export function mountDialogTemplatePreview(opts: MountDialogPreviewOptions): DialogPreviewHandle {
   const { canvas, viewport, renderPipeline, menuRegistry, initialPreset, showChrome } = opts;
 
-  if (!showChrome) {
-    document.body?.classList?.add('hud-off');
-  }
+  // T-Fix-04 P2：预览页与原玩法 HUD/控制面板无关（chrome 调参条自带交互），
+  // 统一隐藏 `#hud` / `#controls` / `#help`（`body.hud-off`，见 index.html）；
+  // chrome=0 时同时保证 Playwright 截图画布纯净。
+  document.body?.classList?.add('hud-off');
 
   let presetName: DialogPreviewPresetName = resolvePresetName(initialPreset);
   let cfg: PresetConfig = PRESET_MAP[presetName];
@@ -314,8 +316,8 @@ export function mountDialogTemplatePreview(opts: MountDialogPreviewOptions): Dia
     if (menuRegistry.has(MENU_TEXTURES.backdropFull)) {
       builder.blit(MENU_TEXTURES.backdropFull, 0, 0, DESIGN_W, designH);
     } else {
-      // 缺背景图时铺暖色背景与装饰珠阵，确保 0.5 / 0.3 遮罩对比清晰可见
-      builder.rect(0, 0, DESIGN_W, designH, { fill: '#F6E8D2' });
+      // 缺背景图时铺主题底色与装饰珠阵，确保 0.5 / 0.3 遮罩对比清晰可见（T-Fix-04 P2：色值收口 palette）
+      builder.rect(0, 0, DESIGN_W, designH, { fill: DEFAULT_PALETTE.background });
     }
     // 轻量装饰底纹（模拟主菜单/棋盘在遮罩下的透出质感）
     for (let i = 0; i < 6; i += 1) {
@@ -500,15 +502,39 @@ export function mountDialogTemplatePreview(opts: MountDialogPreviewOptions): Dia
       state.size === 'short' ? state.heightOverride : undefined,
     );
 
+  // T-Fix-04：60fps 热路径零分配 —— 按钮规格数组仅在（预设|钮数|按压位）变化时重建。
+  let buttonsCacheKey: string | null = null;
+  let buttonsCache: readonly DialogButtonSpec[] = [];
+  const cachedButtons = (): readonly DialogButtonSpec[] => {
+    const key = `${presetName}|${state.buttonCount}|${state.pressedButtonIdx}`;
+    if (key !== buttonsCacheKey) {
+      buttonsCacheKey = key;
+      buttonsCache = buildButtonsForCount(state.buttonCount, cfg.buttons, state.pressedButtonIdx);
+    }
+    return buttonsCache;
+  };
+
   // ── 指针交互（复用真实 hitTestDialogTemplate）
+  // T-Fix-04：`closed` 态跳过命中（重播退出后点原叉位不得误触重播）。
+  const isPreviewClosed = (): boolean => lifecycle.phase === 'closed';
   const pt = { x: 0, y: 0 };
   canvas.addEventListener('pointerdown', (e) => {
+    if (isPreviewClosed()) {
+      state.closePressed = false;
+      state.pressedButtonIdx = -1;
+      return;
+    }
     viewport.screenToDesign(pt, e.clientX, e.clientY);
     const hit = hitTestDialogTemplate(currentLayout(), pt.x, pt.y);
     state.closePressed = hit.kind === 'close';
     state.pressedButtonIdx = hit.kind === 'button' ? hit.index : -1;
   });
   canvas.addEventListener('pointerup', (e) => {
+    if (isPreviewClosed()) {
+      state.closePressed = false;
+      state.pressedButtonIdx = -1;
+      return;
+    }
     viewport.screenToDesign(pt, e.clientX, e.clientY);
     const hit = hitTestDialogTemplate(currentLayout(), pt.x, pt.y);
     if (hit.kind === 'close' && state.closePressed) {
@@ -661,10 +687,16 @@ export function mountDialogTemplatePreview(opts: MountDialogPreviewOptions): Dia
 
   // ── 60fps 渲染驱动
   let lastTs = performance.now();
+  // T-Fix-04：状态条实时反映 lifecycle.phase（含 replayEnter/replayExit 触发的相位跃迁）。
+  let lastPhase = lifecycle.phase;
   const renderLoop = (now: number): void => {
     const dtMs = Math.min(50, Math.max(0, now - lastTs));
     lastTs = now;
     lifecycle.update(dtMs);
+    if (lifecycle.phase !== lastPhase) {
+      lastPhase = lifecycle.phase;
+      syncControls?.();
+    }
 
     const designH = viewport.designHeight;
     if (liveDesignHeight() !== designH) {
@@ -688,7 +720,7 @@ export function mountDialogTemplatePreview(opts: MountDialogPreviewOptions): Dia
         titleKey: cfg.titleKey,
         title: cfg.title,
         closePressed: state.closePressed,
-        buttons: buildButtonsForCount(state.buttonCount, cfg.buttons, state.pressedButtonIdx),
+        buttons: cachedButtons(),
         contentFrame: state.contentFrame,
         modalState: lifecycle.phase,
         progress: lifecycle.progress,

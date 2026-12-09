@@ -1009,6 +1009,9 @@ export const UI_CONTAINER = Object.freeze({
   radiusCard: 20,
   /** T3 木主钮圆角（弹窗主钮消费面 = EP12-S4）。 */
   radiusWood: 20,
+  /** 通用木面按钮圆角（`view/wood-controls.ts::drawWoodActionButton`；Figma `434:45` 通用按钮 · 9s，
+   *  原 wood-controls 模块内硬编码 `BTN_RADIUS = 18` 收口，T-Fix-05）。 */
+  radiusWoodAction: 18,
   /** T4 次级木钮/缩放钮圆角（= 在册 `EXPAND_BTN_RADIUS` 同值）。 */
   radiusBtnSmall: 16,
   /** 新 `radius_chip`：LV 纸 chip / 开关 chip（tokens.md §2「新」行）。 */

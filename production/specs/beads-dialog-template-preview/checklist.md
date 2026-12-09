@@ -3,7 +3,7 @@
 > 关联：`production/specs/beads-dialog-template-preview/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1218`
 
 ## 1. 契约与白名单（与包 1A 零交集）
-- [x] 全部新增与修改代码文件严格落在 `spec.md §4` 白名单内（仅 `dev/harness/dialog-template-preview.ts`、`dev/harness/main.ts`、`tools/scripts/capture-dialog-template-preview.mjs` 及本包 `tasks.md`/`checklist.md`；零触碰 `games/beads/**`、`packages/framework/**` 及工作树 3 个预存脏件）
+- [x] 全部新增与修改代码文件严格落在 `spec.md §4` 白名单内（`dev/harness/dialog-template-preview.ts`、`dev/harness/main.ts`、`tools/scripts/capture-dialog-template-preview.mjs` 及本包 `tasks.md`/`checklist.md`/`spec.md`；**2026-12-09 用户拍板方案 A 后**，短模版 404 定稿与通用木面按钮对齐 Figma `434:45` 的 `games/beads/**` 变更已合并进本单白名单——`tuning/dialog.ts`、`view/wood-controls.ts`、`view/dialog-template.ts`、`config/wood-palette.ts`、`tests/{dialog-template,sprint-settle}.test.ts`、金样 fixture、`ui_dialog_bg_short_compact` 纹理与 `beads-blit-carrier.ts` 宿主登记；未触碰 `packages/framework/**` 及工作树预存脏件 `games/beads/package.json`、`profiles/v2/packages/reference-image.json`）
 - [x] Track 2 直接消费包 1A（`WXG-T-1217`）真实 `DialogTemplate` API，未在 `dev/harness/` 另写重复模版渲染器
 - [x] `dev/harness/main.ts` 在无 `?dialogPreview=` 参数时行为 100% 零回归
 
@@ -28,7 +28,7 @@
   - `short-404-framed`（549×404，带凹槽框）：`672:165`
   - `short-404-light`（549×404，轻量遮罩 0.3）：`672:181`
   - `公共元素规范板 · 通用样式整理`：`672:195`
-- [x] **Track 2（Harness 实图 · 执行端 IDE）**：`node tools/scripts/capture-dialog-template-preview.mjs` 成功产出统一短模版 404 后的 7 张 750×1334 非空有效 PNG 至 `temp/dialog-template-preview/`（`tall-0`、`tall-2`、`medium-2`、`medium-3`、`short-404`、`short-404-framed`、`short-404-light`；已废除 `short-380`/`short-440-framed`），已使用真实木牌位图（非纸面板降级）
+- [x] **Track 2（Harness 实图 · 执行端 IDE）**：`node tools/scripts/capture-dialog-template-preview.mjs` 成功产出统一短模版 404 后的 7 张 750×1334 非空有效 PNG 至 `temp/dialog-template-preview/`（`tall-0`、`tall-2`、`medium-2`、`medium-3`、`short-404`、`short-404-framed`、`short-404-light`；已废除 `short-380`/`short-440-framed`），已使用真实木牌位图（非纸面板降级）。实测字节数（2026-12-09）：`tall-0` 613,924 / `tall-2` 640,241 / `medium-2` 740,225 / `medium-3` 743,416 / `short-404` 803,774 / `short-404-framed` 793,290 / `short-404-light` 916,892（gitignored 未暂存）
 - [x] 交互验证：浏览器打开 `?game=beads&dialogPreview=medium-2` 可流畅切换预设/钮数/叉/遮罩/安全框并重播 Q 弹入出场动效
 
 ## 5. 收尾闭环（盲审 PASS 后执行）

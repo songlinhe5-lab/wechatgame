@@ -586,6 +586,8 @@ const held = new Set<string>();
 let keyboardX = 375;
 
 window.addEventListener('keydown', (event) => {
+  // T-Fix-04：dialogPreview 模式下 beads 实例未 `app.start()`，键盘不得驱动玩法命令。
+  if (isDialogPreview) return;
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     if (!isBeads) {
       held.add(event.key);
@@ -793,7 +795,8 @@ if (isDialogPreview) {
 // `?zoom=N` 直接设相机倍率（跳过滑杆交互）⇒ headless 截图可按指定倍率出图。
 // 用途：白线是**分数设备像素**相位现象（zoom × dpr × 窗口宽的函数），必须能定点复现才谈量化。
 // 放在 `app.start()` 之后调用，避免首帧用旧 zoom 渲染一帧再跳变。
-{
+// T-Fix-04：dialogPreview 模式下 beads 未 `app.start()`，?zoom/?lift/?cue/?gldbg 全部隔离。
+if (!isDialogPreview) {
   const z = Number(new URLSearchParams(harnessQuery).get('zoom'));
   if (Number.isFinite(z) && z > 0) beads.setZoomForDebug(z);
 }
@@ -802,7 +805,7 @@ if (isDialogPreview) {
 // 起因（WXG-T-236 二轮）：抬起槽/影的观感问题必须**实际看图**判定，而 headless 点不了一颗珠
 // ⇒ 此前所有「选中态」验证都只能靠命令流取数、无法看图。本参数是**测具**（dev-only，不进构建）。
 // ⛔ 用 `selectBoardBead` 的返回值找错位格（不复制 `isMisplaced` 谓词，见 K-055 同型判例）。
-if (isBeads && new URLSearchParams(harnessQuery).get('lift') === '1') {
+if (isBeads && !isDialogPreview && new URLSearchParams(harnessQuery).get('lift') === '1') {
   const snap = beadsShell.play.snapshot;
   // `SnapshotCell` 无 row/col（按位置索引）⇒ 行列由 index 与 `gridCols` 派生。
   outer: for (let i = 0; i < snap.cells.length; i++) {
@@ -817,7 +820,7 @@ if (isBeads && new URLSearchParams(harnessQuery).get('lift') === '1') {
 // 四档看到的是**同一时机、同一参与集**，只换渲染通道 ⇒ 对比无需改代码。dev-only，真机无 query。
 {
   const cue = new URLSearchParams(harnessQuery).get('cue');
-  if (isBeads && (cue === 'jump' || cue === 'pulse' || cue === 'lock' || cue === 'off')) {
+  if (isBeads && !isDialogPreview && (cue === 'jump' || cue === 'pulse' || cue === 'lock' || cue === 'off')) {
     beads.setColorCueMode(cue);
   }
 }
@@ -834,7 +837,9 @@ if (isBeads && new URLSearchParams(harnessQuery).get('lift') === '1') {
 //
 // ⛔ 若面板显示 `groupLand=0` ⟹ 入口条件没满足（单颗走 G1 单槽，见 `beads-game.ts:2809` 的
 //   `if (groupSize > 1)`）；若 `groupLand>0` 但画面无变化 ⟹ 消费链（view-model.ts:984-987/1119）问题。
-const GLD = isBeads && new URLSearchParams(harnessQuery).get('gldbg') === '1';
+// T-Fix-04：dialogPreview 下 beads 未启动，GLD 整块（面板 DOM + rAF tick）不挂载。
+const GLD =
+  isBeads && !isDialogPreview && new URLSearchParams(harnessQuery).get('gldbg') === '1';
 if (GLD) {
   const play = beadsShell.play;
   const box = document.createElement('div');

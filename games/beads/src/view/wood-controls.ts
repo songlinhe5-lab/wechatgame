@@ -14,12 +14,16 @@ import { pressOffset } from './ui-theme.js';
 /** 内容框凹槽底 / 暖黄边（稿 `448:52`）；色值单源 = `config/wood-palette.ts`。 */
 export const WOOD_CONTENT_BG = WOOD_CONTROL_INK.contentBg;
 export const WOOD_CONTENT_BORDER_YELLOW = WOOD_CONTROL_INK.contentBorder;
-/** 内容框内字（奶油白）与深色字影（墨 α0.78）。 */
+/** 内容框内字（奶油白）与深色字影（`contentTextShadow` α0.75；T-Fix-05 起与按钮字影 `confirmTextShadow` 解耦）。 */
 export const WOOD_CONTENT_TEXT = WOOD_CONTROL_INK.contentText;
-const BTN_RADIUS = 18;
+/** 通用按钮圆角（数据驱动收口 = `UI_CONTAINER.radiusWoodAction`，Figma `434:45`）。 */
+const BTN_RADIUS = UI_CONTAINER.radiusWoodAction;
 const BTN_DROP_SHADOW_CONFIRM = withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.55);
 const BTN_DROP_SHADOW_CANCEL = withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.45);
-export const TEXT_SHADOW_DARK = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75);
+/** 按钮字影（确认钮 Normal 态专用；调此值勿连带内容框投影 = `TEXT_SHADOW_DARK`）。 */
+const BTN_TEXT_SHADOW = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75);
+/** 内容框 / 标题文字深投影（`contentTextShadow` α0.75；消费方 = 签到 / 展厅 / 好友榜 / 海报 / 预览页等）。 */
+export const TEXT_SHADOW_DARK = withAlpha(WOOD_CONTROL_INK.contentTextShadow, 0.75);
 /** 已领 / 已完成格的深色罩（稿 `#2E1606` α0.45，由绘制侧叠 alpha）。 */
 export const WOOD_CLAIMED_SHADE = WOOD_CONTROL_INK.claimedShade;
 
@@ -81,8 +85,9 @@ export function drawWoodContentFrame(
 
 /**
  * 共用按钮绘制（`穿戴中 / 穿戴 / 解锁 XX / 确认购买 / 确认穿戴 / 取消 / 领取 / 返回 / 去设置开启` 同源）：
- * - Normal 态：焦糖橡木（`confirm`）或暖米浅木（`cancel`）立体倒角胶囊；
- * - Highlight 态（`highlighted` 常驻高亮或 `pressed` 按下态）：直接在 Normal 态上程序化叠加暖黄 Highlight 层。
+ * - Normal 态：焦糖橡木（`confirm`）或暖米浅木（`cancel`）外投影 + 三段纵向木纹渐变 + 描边胶囊；
+ * - Highlight 态（`highlighted` 常驻高亮或 `pressed` 按下态）：切换专用高亮渐变组
+ *   （`confirmHi*` / `cancelHi*`，含金色外发光与按钮字影取消），非在 Normal 上叠黄罩。
  */
 export function drawWoodActionButton(
     builder: RenderModelBuilder,
@@ -147,6 +152,6 @@ export function drawWoodActionButton(
         font,
         align: 'center',
         baseline: 'middle',
-        shadow: isCancel || isHi ? undefined : { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        shadow: isCancel || isHi ? undefined : { color: BTN_TEXT_SHADOW, offsetX: 0, offsetY: -2, blur: 2 },
     });
 }

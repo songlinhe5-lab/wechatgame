@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "5dfc3e1853f6aee637705374a7ba00ee370fcd663920e4f14a1b10db15b40897",
+      "sha256": "b747434db3edcd76eb2e41a14878c8cefaf96d6ee23f64aab61dd377e531f7fb",
       "tier": "normal",
       "sections": [
         {
@@ -127306,17 +127306,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-kit/spec.md",
-      "tokens": 4871,
-      "lines": 213,
-      "sha256": "6897b8d38d9f88346b9dd42e8476f2cd0222bc1d29633a1f92a9810253079eaf",
+      "tokens": 5006,
+      "lines": 217,
+      "sha256": "b8e7bfbc0de04083aff6e4e649f80ebd5c493c23a90ce835928ae2075f2750e3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框统一样式模版 · 包 1A：DialogTemplate 纯工程落码 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 214,
-          "tokens": 4847,
+          "endLine": 218,
+          "tokens": 4983,
           "summary": "Feature: beads-dialog-template-kit",
           "keywords": [
             "DialogTemplate",
@@ -127360,8 +127360,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 28,
-          "endLine": 156,
-          "tokens": 2241,
+          "endLine": 160,
+          "tokens": 2354,
           "summary": "⛔ 新常量属表现层不进 §3（K-052）；色值仅引 palette/tuning 禁裸 hex/RGB（§20-2）；",
           "keywords": [
             "§3",
@@ -127376,8 +127376,8 @@
           "anchor": "§3.1 `games/beads/src/config/tuning/dialog.ts`（扩展）",
           "level": 3,
           "startLine": 32,
-          "endLine": 101,
-          "tokens": 796,
+          "endLine": 105,
+          "tokens": 908,
           "summary": "",
           "keywords": [
             "games",
@@ -127391,8 +127391,8 @@
         {
           "anchor": "§3.2 `games/beads/src/view/dialog-shell.ts` 与 `games/beads/src/ui/ui-root.ts`（扩展）",
           "level": 3,
-          "startLine": 102,
-          "endLine": 108,
+          "startLine": 106,
+          "endLine": 112,
           "tokens": 180,
           "summary": "drawDialogPlate(builder, palette, x, y, w, h, textureId?, fx",
           "keywords": [
@@ -127407,8 +127407,8 @@
         {
           "anchor": "§3.3 `games/beads/src/view/dialog-template.ts`（新增）",
           "level": 3,
-          "startLine": 109,
-          "endLine": 156,
+          "startLine": 113,
+          "endLine": 160,
           "tokens": 1126,
           "summary": "",
           "keywords": [
@@ -127423,8 +127423,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist · 与包 1B 零交集）",
           "level": 2,
-          "startLine": 157,
-          "endLine": 177,
+          "startLine": 161,
+          "endLine": 181,
           "tokens": 307,
           "summary": "",
           "keywords": [
@@ -127438,8 +127438,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 159,
-          "endLine": 163,
+          "startLine": 163,
+          "endLine": 167,
           "tokens": 53,
           "summary": "games/beads/src/view/dialog-template.ts",
           "keywords": [
@@ -127454,8 +127454,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 164,
-          "endLine": 171,
+          "startLine": 168,
+          "endLine": 175,
           "tokens": 92,
           "summary": "games/beads/src/config/tuning/dialog.ts",
           "keywords": [
@@ -127470,8 +127470,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 172,
-          "endLine": 177,
+          "startLine": 176,
+          "endLine": 181,
           "tokens": 145,
           "summary": "⛔ dev/harness/ 与 tools/scripts/（已拆至平行包 1B WXG-T-1218 beads-d",
           "keywords": [
@@ -127486,8 +127486,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 178,
-          "endLine": 184,
+          "startLine": 182,
+          "endLine": 188,
           "tokens": 135,
           "summary": "❌ Figma 模版页、Harness 预览页与 750×1334 实图截图（已拆至平行包 1B WXG-T-1218 ",
           "keywords": [
@@ -127502,9 +127502,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 185,
-          "endLine": 214,
-          "tokens": 821,
+          "startLine": 189,
+          "endLine": 218,
+          "tokens": 844,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -127515,8 +127515,8 @@
         {
           "anchor": "§Scenario 1: 三档预设几何、内容限定与布局缓存（正常主路径）",
           "level": 3,
-          "startLine": 187,
-          "endLine": 190,
+          "startLine": 191,
+          "endLine": 194,
           "tokens": 130,
           "summary": "WHEN 调用 computeDialogLayout('tall', 0/2)、('medium', 2)、('sho",
           "keywords": [
@@ -127531,8 +127531,8 @@
         {
           "anchor": "§Scenario 2: 0/1/2/3 钮、叉显隐与同源命中",
           "level": 3,
-          "startLine": 191,
-          "endLine": 194,
+          "startLine": 195,
+          "endLine": 198,
           "tokens": 101,
           "summary": "WHEN 构造 0/1/2/3 钮及 showClose = true false 布局并调 hitTestDialog",
           "keywords": [
@@ -127547,8 +127547,8 @@
         {
           "anchor": "§Scenario 3: Q 弹动效、K-186 整体缩放与减弱动效退化",
           "level": 3,
-          "startLine": 195,
-          "endLine": 198,
+          "startLine": 199,
+          "endLine": 202,
           "tokens": 120,
           "summary": "WHEN 采样 open(1)、opening(0.5/0.67/1)、closing(0.5/0)、closed(0)",
           "keywords": [
@@ -127563,8 +127563,8 @@
         {
           "anchor": "§Scenario 4: 统一路由遮罩与动态渐变",
           "level": 3,
-          "startLine": 199,
-          "endLine": 202,
+          "startLine": 203,
+          "endLine": 206,
           "tokens": 90,
           "summary": "WHEN UiRoute 配 dialogRouteScrim('normal', () => p) 与 dialogR",
           "keywords": [
@@ -127579,9 +127579,9 @@
         {
           "anchor": "§Scenario 5: 位图腿（九宫格）/ 缺图腿兜底 + 暖杏金标题",
           "level": 3,
-          "startLine": 203,
-          "endLine": 206,
-          "tokens": 87,
+          "startLine": 207,
+          "endLine": 210,
+          "tokens": 110,
           "summary": "WHEN 位图已注册与未注册两态调用 drawDialogTemplate",
           "keywords": [
             "Scenario",
@@ -127595,8 +127595,8 @@
         {
           "anchor": "§Scenario 6: 边界、越界输入与异常安全",
           "level": 3,
-          "startLine": 207,
-          "endLine": 210,
+          "startLine": 211,
+          "endLine": 214,
           "tokens": 100,
           "summary": "WHEN ① closed/progress<=0；② heightOverride 为 NaN / 0 / 100；③",
           "keywords": [
@@ -127611,8 +127611,8 @@
         {
           "anchor": "§Scenario 7: 金样零漂移与 Cocos 镜像一致",
           "level": 3,
-          "startLine": 211,
-          "endLine": 214,
+          "startLine": 215,
+          "endLine": 218,
           "tokens": 58,
           "summary": "WHEN 跑全量门禁、ui-golden.test.ts 与 framework:sync:check",
           "keywords": [
@@ -127710,9 +127710,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-preview/checklist.md",
-      "tokens": 895,
+      "tokens": 1082,
       "lines": 37,
-      "sha256": "237984303c43f34b51449a21e7cd7bdc91c8ff1c6d2cf52270b749a4c1a25846",
+      "sha256": "7a5bee3870665b33cfc83bbf7870b3173511e244172c10c489b603b034683d5d",
       "tier": "normal",
       "sections": [
         {
@@ -127720,7 +127720,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 38,
-          "tokens": 866,
+          "tokens": 1053,
           "summary": "关联：production/specs/beads-dialog-template-preview/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -127736,15 +127736,15 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 154,
-          "summary": "[x] 全部新增与修改代码文件严格落在 spec.md §4 白名单内（仅 dev/harness/dialog-tem",
+          "tokens": 282,
+          "summary": "[x] 全部新增与修改代码文件严格落在 spec.md §4 白名单内（dev/harness/dialog-templ",
           "keywords": [
             "§4",
             "spec",
             "dev",
             "harness",
             "dialog",
-            "tem"
+            "templ"
           ]
         },
         {
@@ -127782,7 +127782,7 @@
           "level": 2,
           "startLine": 20,
           "endLine": 33,
-          "tokens": 392,
+          "tokens": 450,
           "summary": "[x] Track 1（Figma · Antigravity）：PBIK3RbfGlfzFsAnd97ZsP 已新增 ",
           "keywords": [
             "Track",
@@ -127812,17 +127812,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-preview/spec.md",
-      "tokens": 2936,
-      "lines": 104,
-      "sha256": "259b1e8e7c0bed37e0616f0c2a81d26b56700dd2131bef3627356e2816145fb5",
+      "tokens": 3640,
+      "lines": 117,
+      "sha256": "2403e48697527e2333fa6a0402bd08459fb8f161800197b967530a4aa097e7ee",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框统一样式模版 · 包 1B：Figma 模版页与 Harness 效果预览 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 105,
-          "tokens": 2909,
+          "endLine": 118,
+          "tokens": 3613,
           "summary": "Feature: beads-dialog-template-preview",
           "keywords": [
             "Figma",
@@ -127836,8 +127836,8 @@
         {
           "anchor": "§1 Why",
           "level": 2,
-          "startLine": 16,
-          "endLine": 19,
+          "startLine": 17,
+          "endLine": 20,
           "tokens": 132,
           "summary": "将「制作 Figma 模版设计稿 + 看浏览器 Harness 对话框模版实机效果与截图」从工程落码包（WXG-T-12",
           "keywords": [
@@ -127850,9 +127850,9 @@
         {
           "anchor": "§2 What Changes（双轨分工）",
           "level": 2,
-          "startLine": 20,
-          "endLine": 34,
-          "tokens": 729,
+          "startLine": 21,
+          "endLine": 35,
+          "tokens": 724,
           "summary": "",
           "keywords": [
             "What",
@@ -127863,9 +127863,9 @@
         {
           "anchor": "§Track 1：Figma 三档模版页（执行环境：Antigravity · Figma MCP `use_figma`）",
           "level": 3,
-          "startLine": 22,
-          "endLine": 29,
-          "tokens": 430,
+          "startLine": 23,
+          "endLine": 30,
+          "tokens": 425,
           "summary": "在 Figma 文件 PBIK3RbfGlfzFsAnd97ZsP 中新建独立页面 对话框统一模版（不破坏既有 装扮馆 ",
           "keywords": [
             "use_figma",
@@ -127877,10 +127877,10 @@
           ]
         },
         {
-          "anchor": "§Track 2：Harness 交互预览页与 9 张实图截图（执行环境：执行端 IDE）",
+          "anchor": "§Track 2：Harness 交互预览页与 7 张实图截图（执行环境：执行端 IDE）",
           "level": 3,
-          "startLine": 30,
-          "endLine": 34,
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 244,
           "summary": "dev/harness/dialog-template-preview.ts（新增）：URL 含 ?game=beads",
           "keywords": [
@@ -127895,9 +127895,9 @@
         {
           "anchor": "§3 接口与预览预设契约",
           "level": 2,
-          "startLine": 35,
-          "endLine": 65,
-          "tokens": 583,
+          "startLine": 36,
+          "endLine": 64,
+          "tokens": 545,
           "summary": "",
           "keywords": [
             "接口与预览预",
@@ -127907,9 +127907,9 @@
         {
           "anchor": "§3.1 URL 查询参数与全局句柄（`dev/harness/dialog-template-preview.ts`）",
           "level": 3,
-          "startLine": 37,
-          "endLine": 51,
-          "tokens": 206,
+          "startLine": 38,
+          "endLine": 52,
+          "tokens": 216,
           "summary": "?game=beads&dialogPreview=<preset>[&chrome=0 1]",
           "keywords": [
             "URL",
@@ -127921,42 +127921,43 @@
           ]
         },
         {
-          "anchor": "§3.2 必出 9 组预览预设（同时作为截图文件名 `<preset>.png`）",
+          "anchor": "§3.2 必出 7 组预览预设（同时作为截图文件名 `<preset>.png`；短模版已定稿 404，废除 `short-380` / `short-440-framed`）",
           "level": 3,
-          "startLine": 52,
-          "endLine": 65,
-          "tokens": 327,
+          "startLine": 53,
+          "endLine": 64,
+          "tokens": 261,
           "summary": "tall-0 tall 581×1044 0 无 0.5 模拟装扮馆 2×2 卡片（验内容宽 509、高 794）",
           "keywords": [
             "<preset>.png",
+            "short-380",
+            "short-440-framed",
             "preset",
             "png",
-            "tall",
-            "必出",
-            "组预览预设"
+            "short"
           ]
         },
         {
-          "anchor": "§4 文件变更白名单（Hard Whitelist · 与包 1A 零交集）",
+          "anchor": "§4 文件变更白名单（Hard Whitelist · 2026-12-09 拍板后并入 `games/beads` 定稿范围）",
           "level": 2,
-          "startLine": 66,
-          "endLine": 81,
-          "tokens": 202,
-          "summary": "",
+          "startLine": 65,
+          "endLine": 94,
+          "tokens": 688,
+          "summary": "白名单扩单依据：用户 2026-12-09 拍板方案 A——短模版 404 定稿与通用木面按钮对齐 Figma 434:",
           "keywords": [
+            "games/beads",
             "Hard",
             "Whitelist",
-            "文件变更白名",
-            "与包",
-            "零交集"
+            "games",
+            "beads",
+            "Figma"
           ]
         },
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 68,
-          "endLine": 71,
-          "tokens": 25,
+          "startLine": 69,
+          "endLine": 74,
+          "tokens": 123,
           "summary": "dev/harness/dialog-template-preview.ts",
           "keywords": [
             "dev",
@@ -127970,9 +127971,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 72,
-          "endLine": 75,
-          "tokens": 24,
+          "startLine": 75,
+          "endLine": 88,
+          "tokens": 296,
           "summary": "dev/harness/main.ts",
           "keywords": [
             "dev",
@@ -127984,40 +127985,38 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 76,
-          "endLine": 81,
-          "tokens": 136,
-          "summary": "⛔ games/beads/src/、games/beads/tests/、games/beads/cocos/（全部归",
+          "startLine": 89,
+          "endLine": 94,
+          "tokens": 155,
+          "summary": "⛔ 上述并入文件之外的 games/beads/（既有 17 个弹窗视图、路由与布局等仍归包 2/3；games/bea",
           "keywords": [
             "games",
             "beads",
-            "src",
-            "tests",
-            "cocos",
+            "bea",
             "明确禁止触碰"
           ]
         },
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 82,
-          "endLine": 87,
-          "tokens": 85,
-          "summary": "❌ 修改 DialogTemplate 核心源码或单测（归包 1A WXG-T-1217；若审图后调整短模版高度，归定稿",
+          "startLine": 95,
+          "endLine": 100,
+          "tokens": 95,
+          "summary": "❌ 迁移任何现有 17 个游戏弹窗（归包 2/3）；白名单并入文件之外的任何 games/beads 重构",
           "keywords": [
             "Out",
             "Scope",
-            "DialogTemplate",
-            "WXG",
+            "games",
+            "beads",
             "明确不做"
           ]
         },
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 88,
-          "endLine": 105,
-          "tokens": 469,
+          "startLine": 101,
+          "endLine": 118,
+          "tokens": 477,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -128028,9 +128027,9 @@
         {
           "anchor": "§Scenario 1: Track 1 Figma 模版页落地（Antigravity Figma MCP）",
           "level": 3,
-          "startLine": 90,
-          "endLine": 93,
-          "tokens": 94,
+          "startLine": 103,
+          "endLine": 106,
+          "tokens": 103,
           "summary": "WHEN 在 PBIK3RbfGlfzFsAnd97ZsP 完成 对话框统一模版 页创建并拉取 get_screensh",
           "keywords": [
             "Scenario",
@@ -128044,8 +128043,8 @@
         {
           "anchor": "§Scenario 2: Track 2 Harness 实时预览与 Q 弹交互（执行端 IDE）",
           "level": 3,
-          "startLine": 94,
-          "endLine": 97,
+          "startLine": 107,
+          "endLine": 110,
           "tokens": 132,
           "summary": "WHEN 打开 ?game=beads&dialogPreview=medium-2 并点击切换预设、按钮数、叉开关、遮",
           "keywords": [
@@ -128058,10 +128057,10 @@
           ]
         },
         {
-          "anchor": "§Scenario 3: Playwright 9 张 750×1334 实图截图产出",
+          "anchor": "§Scenario 3: Playwright 7 张 750×1334 实图截图产出",
           "level": 3,
-          "startLine": 98,
-          "endLine": 101,
+          "startLine": 111,
+          "endLine": 114,
           "tokens": 79,
           "summary": "WHEN 执行 node tools/scripts/capture-dialog-template-preview.m",
           "keywords": [
@@ -128076,8 +128075,8 @@
         {
           "anchor": "§Scenario 4: 前置未就绪保护与边界输入",
           "level": 3,
-          "startLine": 102,
-          "endLine": 105,
+          "startLine": 115,
+          "endLine": 118,
           "tokens": 87,
           "summary": "WHEN URL 传入未知 ?dialogPreview=unknown 或 chrome=0",
           "keywords": [
@@ -128095,7 +128094,7 @@
       "path": "production/specs/beads-dialog-template-preview/tasks.md",
       "tokens": 3641,
       "lines": 83,
-      "sha256": "5d74c03e79d2d91777699917d05c6f58cfe02fa90711a1052eb314a36395b08c",
+      "sha256": "138e3bfd59f16b8a8bbd474407b53c1d46946c17fe171a1b3522e42efb66edcc",
       "tier": "normal",
       "sections": [
         {

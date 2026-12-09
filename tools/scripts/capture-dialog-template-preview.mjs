@@ -4,7 +4,7 @@
  *
  * 启动本地 harness 服务，用 Playwright (750×1334, DPR=1) 访问
  * `?game=beads&dialogPreview=<preset>&chrome=0`，等待真实木牌位图加载并渲染首帧
- * （`window.__beads.dialogPreview.ready === true`），导出 9 张审图 PNG 至
+ * （`window.__beads.dialogPreview.ready === true`），导出 7 张审图 PNG 至
  * gitignored `temp/dialog-template-preview/<preset>.png`。
  */
 
@@ -30,10 +30,11 @@ const PRESETS = [
   'short-404-light',
 ];
 
-// ── playwright 解析（复用 carrier-bench.mjs 多候选模式）
+// ── playwright 解析（对齐 cocos-vision-shot.mjs 多候选 + bare import 回退）
 const cands = [
   process.env.WXG_PLAYWRIGHT_MODULES,
   join(homedir(), '.workbuddy/binaries/node/workspace/node_modules'),
+  join(homedir(), '.codebuddy/binaries/node/workspace/node_modules'),
   join(ROOT, 'node_modules'),
 ].filter(Boolean);
 
@@ -45,6 +46,13 @@ for (const c of cands) {
     break;
   } catch (e) {
     errs.push(`${c}: ${String(e.message).slice(0, 80)}`);
+  }
+}
+if (!playwright) {
+  try {
+    playwright = (await import('playwright')).default ?? (await import('playwright'));
+  } catch (e) {
+    errs.push(`bare: ${String(e.message).slice(0, 80)}`);
   }
 }
 if (!playwright) {

@@ -8,6 +8,8 @@ export const WOOD_CONTROL_INK = {
     contentBg: '#6B3D1B',
     contentBorder: '#F5C759',
     contentText: '#FDF6E2',
+    /** 内容框/标题文字深投影墨（`TEXT_SHADOW_DARK` 专用；与按钮字影 `confirmTextShadow` 解耦，T-Fix-05）。 */
+    contentTextShadow: '#3B1F08',
     shadowInk: '#2E1606',
     claimedShade: '#2E1606',
     btnDropShadow: '#1F0D03',

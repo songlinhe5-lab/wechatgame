@@ -90,7 +90,7 @@ describe('Scenario 1 —— 三档预设几何、内容限定与布局缓存', (
     expect(l2.buttons[0]!.visual.y).toBe(l2.plate.y + 54);
   });
 
-  it('medium 549×586：内容框 456×256 顶距 140、双钮 216×76 距 24 离底 90（Figma 434:126 逐像素）', () => {
+  it('medium 549×586：内容框 456×256 顶距 140、双钮 216×76 距 24 离底 90（内距 140/90/46 经用户 2026-12-09 拍板微调，出处 kit spec §3.1；非 Figma 434:126 逐像素）', () => {
     const l = computeDialogLayout('medium', 2);
     expect(l.plate.w).toBe(549);
     expect(l.plate.h).toBe(586);

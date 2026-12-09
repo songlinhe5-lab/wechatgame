@@ -58,7 +58,11 @@ export const DIALOG_BUTTON_ROW = Object.freeze({
   three: Object.freeze({ w: 146, gap: 14 }),  // 总宽 466 ≤ 549
 } as const);
 
-export const DIALOG_SHORT_HEIGHT_CANDIDATES = Object.freeze([380, 404, 440] as const);
+/** 短模版（549×404）专用无拉伸木牌纹理 id（`ui_dialog_bg_short_compact@2x.png`，Cocos 生产资产经 `beads-blit-carrier.ts` 登记）。 */
+export const DIALOG_SHORT_TEXTURE = 'bitmap__ui_dialog_bg_short_compact';
+
+/** 短模版定稿牌高（2026-12-09 用户拍板统一 404，废除 380/440 候选）。 */
+export const DIALOG_SHORT_HEIGHT_CANDIDATES = Object.freeze([404] as const);
 
 export const DIALOG_PRESETS: Readonly<Record<DialogSize, DialogPresetSpec>> = Object.freeze({
   tall: Object.freeze({
@@ -72,18 +76,18 @@ export const DIALOG_PRESETS: Readonly<Record<DialogSize, DialogPresetSpec>> = Ob
     size: 'medium', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.h, // 549×586
     textureId: TIMEOUT_TEXTURES.plaque, nineSlice: TIMEOUT_GEO.slice, // capX 120 / capY 300
     titleCyFromTop: TIMEOUT_GEO.title.cyDown, // 92
-    closeInsetRight: 38, closeInsetTop: 38, closeHitSize: DIALOG_CLOSE.hitMin, // 56
-    contentSideInset: 46.5, contentTopInset: 158, // 内容宽 456、有钮高 256（逐像素对齐 Figma 434:126）
-    contentBottomInsetNoBtn: 64, btnBottomInset: 72,
+    closeInsetRight: 46, closeInsetTop: 46, closeHitSize: DIALOG_CLOSE.hitMin, // 56
+    contentSideInset: 46.5, contentTopInset: 140, // 内容宽 456、有钮高 256（内距 140/90/46 经用户 2026-12-09 拍板微调，非 Figma 434:126 逐像素）
+    contentBottomInsetNoBtn: 64, btnBottomInset: 90,
     defaultContentFrame: true,
   }),
   short: Object.freeze({
-    size: 'short', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.hRetryOnly, // 初版占位 404
-    textureId: TIMEOUT_TEXTURES.plaque, nineSlice: TIMEOUT_GEO.slice,
+    size: 'short', w: TIMEOUT_GEO.plate.w, h: TIMEOUT_GEO.plate.hRetryOnly, // 定稿 404
+    textureId: DIALOG_SHORT_TEXTURE, nineSlice: null, // 专用无拉伸整牌位图，不走九宫格
     titleCyFromTop: TIMEOUT_GEO.title.cyDown, // 92
-    closeInsetRight: 38, closeInsetTop: 38, closeHitSize: DIALOG_CLOSE.hitMin,
-    contentSideInset: 46.5, contentTopInset: 154, // 404 档有钮内容高 94；440 档 130
-    contentBottomInsetNoBtn: 56, btnBottomInset: 56,
+    closeInsetRight: 46, closeInsetTop: 46, closeHitSize: DIALOG_CLOSE.hitMin,
+    contentSideInset: 46.5, contentTopInset: 140, // 404 档有钮内容高 74
+    contentBottomInsetNoBtn: 56, btnBottomInset: 90,
     defaultContentFrame: false,
   }),
 });
@@ -186,7 +190,7 @@ export function drawDialogTemplate(builder: RenderModelBuilder, palette: BeadsPa
 
 ### Scenario 1: 三档预设几何、内容限定与布局缓存（正常主路径）
 - **WHEN** 调用 `computeDialogLayout('tall', 0/2)`、`('medium', 2)`、`('short', 2)`
-- **THEN** `tall` `581×1044`（内容宽 509、0 钮高 794 / 2 钮高 694 距钮顶 24）；`medium` `549×586`（内容框 `456×256` 顶距 158、双钮 `216×76` 距 24 离底 72）；`short` `549×404`（内容宽 456 高 94、双钮热区高 88、叉热区 `56²` 与内容零重叠）；同参返同一引用，`setLiveDesignHeight` 变更后重建。
+- **THEN** `tall` `581×1044`（内容宽 509、0 钮高 794 / 2 钮高 694 距钮顶 24）；`medium` `549×586`（内容框 `456×256` 顶距 140、双钮 `216×76` 距 24 离底 90）；`short` `549×404`（内容宽 456 高 74、双钮热区高 88、叉热区 `56²` 与内容零重叠）；同参返同一引用，`setLiveDesignHeight` 变更后重建。
 
 ### Scenario 2: 0/1/2/3 钮、叉显隐与同源命中
 - **WHEN** 构造 0/1/2/3 钮及 `showClose = true | false` 布局并调 `hitTestDialogTemplate`
@@ -202,7 +206,7 @@ export function drawDialogTemplate(builder: RenderModelBuilder, palette: BeadsPa
 
 ### Scenario 5: 位图腿（九宫格）/ 缺图腿兜底 + 暖杏金标题
 - **WHEN** 位图已注册与未注册两态调用 `drawDialogTemplate`
-- **THEN** 已注册：`tall` 发 `blit(dialogBg)` 无 `fx`，`medium`/`short` 发 `blit(plaque, { fx })`（`capX=120, capY=300`），不叠双投影；未注册回退 `drawPaperPanel`；缺省 `titleFill === palette.clearTitleInk`。
+- **THEN** 已注册：`tall` 发 `blit(dialogBg)` 无 `fx`，`medium` 发 `blit(plaque, { fx })`（`capX=120, capY=300`），`short` 发 `blit(DIALOG_SHORT_TEXTURE)` 无 `fx`（专用无拉伸整牌位图），不叠双投影；未注册回退 `drawPaperPanel`；缺省 `titleFill === palette.clearTitleInk`。
 
 ### Scenario 6: 边界、越界输入与异常安全
 - **WHEN** ① `closed`/`progress<=0`；② `heightOverride` 为 `NaN` / `0` / `100`；③ `drawContent` 抛错；④ `buttons` 长度不匹配

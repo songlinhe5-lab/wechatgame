@@ -35,6 +35,7 @@ import {
 import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
 import { BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
+import { DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
 import { OPEN_ARCS } from '../game/config/arcs';
 import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
@@ -240,6 +241,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [TIMEOUT_TEXTURES.plaque]: { path: 'detail/ui_dialog_bg_short' },
     [TIMEOUT_TEXTURES.continueBtn]: { path: 'detail/ui_timeout_continue' },
     [TIMEOUT_TEXTURES.retryBtn]: { path: 'detail/ui_timeout_retry' },
+
+    // `[WXG-T-1218 · T-Fix-02]` 短模版 404 定稿专用无拉伸整牌位图（1098×808，调色板量化 ≈65 KiB；
+    // 正本 = `design/art/final/assets/detail/ui_dialog_bg_short_compact@2x.png`）。
+    // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ Bundle 不含此件
+    // ⇒ `_bitmaps` 未命中 ⇒ 短模版走程序化降级腿（K-108/K-110 同族防静默降级口径）。
+    [DIALOG_SHORT_TEXTURE]: { path: 'detail/ui_dialog_bg_short_compact' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。
