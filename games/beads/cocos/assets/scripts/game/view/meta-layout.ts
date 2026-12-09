@@ -6,11 +6,11 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, SIGNIN_GEO, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+import { DAILY_GEO, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
-import { signinButtonBox, signinCellLayout } from './signin-content';
+import { signinCellLayout } from './signin-content';
 import { skinCardBoxes } from './skins-geometry';
 import type { Box, MetaAction, MetaButton, MetaLayout, MetaOverlay, SkinConfirmMode } from './meta-types';
 export function box(x: number, y: number, w: number, h: number): Box {
@@ -48,7 +48,6 @@ function syncDesignHeightCache(): void {
     if (_cachedDesignH === h) return;
     _cachedDesignH = h;
     _overlayPlate = null;
-    _signinPlate = null;
     _settingsViewportBox = null;
     _detailBand = null;
     _levelsBand = null;
@@ -85,17 +84,13 @@ export function overlayPlate(): Box {
 }
 
 /**
- * 七日签到**木牌**（短背景框 549×586，逐机垂直居中 + `dialogShiftY()`）；几何单源 {@link SIGNIN_GEO}。
- * 与 {@link overlayPlate} 分开：签到不再用 600×720 纸面板。
+ * 七日签到**木牌**（短背景框 549×586，逐机垂直居中 + `dialogShiftY()`）：
+ * `[WXG-T-1220 §3.2-1/5]` 改返 `computeDialogLayout('medium', 2, true).plate`（同参同引用，
+ * 缓存由 dialog 布局层按 `liveDesignHeight()` 托管）；内容带锚仍单源 {@link SIGNIN_GEO}。
+ * 与 {@link overlayPlate} 分开：签到不用 600×720 纸面板。
  */
-let _signinPlate: Box | null = null;
 export function signinPlate(): Box {
-    syncDesignHeightCache();
-    if (_signinPlate === null) {
-        const p = SIGNIN_GEO.plate;
-        _signinPlate = box((DESIGN_W - p.w) / 2, (DESIGN_H - p.h) / 2 + dialogShiftY(), p.w, p.h);
-    }
-    return _signinPlate;
+    return computeDialogLayout('medium', 2, true).plate as Box;
 }
 
 /**
@@ -251,19 +246,19 @@ function levelsLayout(rows: number): MetaLayout {
 }
 
 function signinLayout(): MetaLayout {
-    const plate = signinPlate();
-    // 热区 = `TOUCH_MIN` 高（触控地板）；视觉钮 {@link signinButtonBox} 居中于热区内。
-    const hit = (index: 0 | 1): Box => {
-        const v = signinButtonBox(plate, index);
-        return box(v.x, v.y + v.h / 2 - TOUCH_MIN / 2, v.w, TOUCH_MIN);
-    };
-    // 2026-11-30 Figma 定稿：名片入口撤除（用户裁「drop」）⇒ 底部仅 领取｜返回 两钮。
+    // `[WXG-T-1220 §3.2-5]` 牌 / 内容带 / ✕ / 钮行全读 medium 模版单源（钮热区 = `buttons[i].hit`
+    // 已同心外扩至 `TOUCH_MIN` ⇒ 不再按稿面 213×60 自算）；格锚定 `content`（456×256）。
+    const dlg = computeDialogLayout('medium', 2, true);
+    // 2026-11-30 Figma 定稿：名片入口撤除（用户裁「drop」）⇒ 底部仅 领取｜返回 两钮，
+    // 关闭 = 右上 ✕（本包新增）/ 点牌外四带。
     return {
         buttons: [
-            { id: 'claim', box: hit(0) },
-            { id: 'back', box: hit(1) },
+            { id: 'claim', box: dlg.buttons[0]!.hit as Box },
+            { id: 'back', box: dlg.buttons[1]!.hit as Box },
+            { id: 'close-signin', box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, 'dismiss-signin'),
         ],
-        signinCells: signinCellLayout(plate),
+        signinCells: signinCellLayout(dlg.content as Box),
     };
 }
 

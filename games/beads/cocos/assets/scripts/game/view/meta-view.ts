@@ -44,7 +44,6 @@ import {
     anchoredGeo,
     DEFAULT_MENU_ANCHORS,
     metaLayout,
-    signinPlate,
 } from './meta-layout';
 import { drawMenuAnchored, drawMenuBackdrop } from './meta-menu';
 import { drawLevelsPage } from './meta-levels-page';
@@ -122,10 +121,9 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     'gallery-card': (builder, data, palette, layout) => drawGalleryCardPage(builder, data, palette, layout),
     // `[WXG-T-1190]` 每日挑战弹窗（底双钮热区 = `dailyLayout` 同表）。
     daily: (builder, data, palette, layout) => drawDailyChallengePage(builder, data, palette, layout),
-    // 2026-11-30 Figma 定稿：签到 = 短背景框木牌（非纸面板 chrome）；标题 / 副标题 / 7 格 / 提示 / 领取｜返回 单源在 `signin-content.ts`。
-    signin: (builder, data, palette, layout) => {
-        drawSigninPage(builder, signinPlate(), layout.signinCells, layout.buttons, data, palette);
-    },
+    // 2026-11-30 Figma 定稿：签到 = 短背景框木牌（非纸面板 chrome）；`[WXG-T-1220 §3.2-5]`
+    // 整版切 `drawDialogTemplate`（medium / 2 钮 / ✕）⇒ 副标题 / 7 格 / 提示 单源在 `signin-content.ts`。
+    signin: (builder, data, palette, layout) => drawSigninPage(builder, data, palette, layout),
     // `[WXG-T-935]` 设置页自持木牌容器（非 `panelPage`）：标题 / 两列滚动内容 / 返回 / 关于
     // 单源在 `meta-settings-page.ts` + `settings-content.ts`。
     settings: SETTINGS_PAGE,
