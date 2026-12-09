@@ -14,12 +14,13 @@
 
 ## Tasks
 
-- [ ] Task 1: 纯几何下沉至 `config/tuning/dialog.ts` + 动效与路由遮罩基建
-  - [ ] SubTask 1.1: 纯几何下沉（零新增 `.ts` 文件、零 L6 反向依赖）
+- [x] Task 1: 纯几何下沉至 `config/tuning/dialog.ts` + 动效与路由遮罩基建
+  - [x] SubTask 1.1: 纯几何下沉（零新增 `.ts` 文件、零 L6 反向依赖）
     - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/view/dialog-template.ts`
     - **具体改法**：将 `DialogBox` / `DialogPoint` / `DialogButtonSlot` / `DialogLayout` / `DialogTemplateHit`、`computeDialogLayout`、`resetDialogLayoutCache`、`hitTestDialogTemplate` 迁入 `config/tuning/dialog.ts`（依赖 `./layout.js` 与 `./board.js`，零 `view/` 依赖）；`view/dialog-template.ts` 改为 import 并原样 re-export 上述全部符号。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts`
-  - [ ] SubTask 1.2: 暴露 `ResultPanelClock.phase`、扩展 `MetaViewData`/`MetaAction` 与统一菜单路由遮罩
+  - [x] SubTask 1.2: 暴露 `ResultPanelClock.phase`、扩展 `MetaViewData`/`MetaAction` 与统一菜单路由遮罩
+    <!-- 执行批注（a1fdad58）：`skinConfirmMode` 透传随 SubTask 3.1 的 `meta-layout` 签名批同改（spec §3.3 同一导出面，避免中间态 typecheck 断裂）；`hitTestMeta` 壳侧零改动（`data.skinConfirmMode` 已在投影字段内）。另：工作树预存脏件 `meta-view.ts::rank-scrim` 块（用户 2026-12-09 令，非本单）致 `dialog-center.test.ts` 好友榜容器计数腿 1 红，属存量红不代改，归 SubTask 4.2 统一收拢为 `rank:scrim`。 -->
     - **目标文件**：`games/beads/src/systems/result-panel.ts`、`games/beads/src/view/meta-types.ts`、`games/beads/src/ui/phase-route-binder.ts`、`games/beads/src/game/beads-shell.ts`、`games/beads/src/view/meta-view.ts`
     - **具体改法**：① `ResultPanelClock` 增 `get phase(): ModalPhase`；② `MetaViewData` 增 `modalState?: ModalPhase`、`modalProgress?: number`，`MetaAction` 增 `'close-signin' | 'dismiss-signin'`；③ `PhasePageDrawers` 增可选 `modalScrimProgress?: () => number`，10 条菜单 modal 路由改走 `dialogRouteScrim('normal' | 'light', drawers.modalScrimProgress)`；④ `BeadsShell` 用 `_menuModal = new ModalLifecycle()` 取代 `_pageFxDir`/`_pageFxT`（10 弹窗打开播 200ms 弹入、`levels` 关闭播 150ms 弹出、其余 9 弹窗同步出栈、后门直压栈回退 `'open'/1`），接线 `close-signin`/`dismiss-signin` 与 `skinConfirmMode` 透传；⑤ `meta-view.ts::buildMetaModal` 撤外层 `setAlpha(pageFade)`。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/phase-route-binder.test.ts tests/modal-scrim-layer.test.ts`
