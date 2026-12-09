@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4644,
       "lines": 150,
-      "sha256": "e1b30eb82f102bda98832e6d95e271424b6cf5fe22a6ea69310eb6959dbf059a",
+      "sha256": "5561b79fa0c8da882840b6983c1fe7ae54c2d4063f4587bf8bde7340785f4fe1",
       "tier": "normal",
       "sections": [
         {
@@ -127721,17 +127721,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/checklist.md",
-      "tokens": 2022,
-      "lines": 48,
-      "sha256": "ef8f5bd1bb699c8d4c98a1eff616f6f10446f124c9dba006dcb9c4aa0e9bb3d2",
+      "tokens": 2175,
+      "lines": 49,
+      "sha256": "34475f57a4ff5cea1a79a62f817c6a2a6f489d58b81c80b457afc08d63c81639",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框统一样式模版 · 包 2（菜单侧 11 弹窗全量迁移）",
           "level": 1,
           "startLine": 1,
-          "endLine": 49,
-          "tokens": 1995,
+          "endLine": 50,
+          "tokens": 2148,
           "summary": "关联：production/specs/beads-dialog-template-menu/spec.md ｜ tas",
           "keywords": [
             "Checklist",
@@ -127775,8 +127775,8 @@
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 22,
-          "endLine": 36,
-          "tokens": 676,
+          "endLine": 37,
+          "tokens": 829,
           "summary": "[x] 11 个菜单弹窗源码内零残留直接调用 drawDialogPlate/drawDialogTitle/drawD",
           "keywords": [
             "drawDialogPlate",
@@ -127789,8 +127789,8 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 37,
-          "endLine": 44,
+          "startLine": 38,
+          "endLine": 45,
           "tokens": 363,
           "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记本包全部预期",
           "keywords": [
@@ -127805,8 +127805,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 45,
-          "endLine": 49,
+          "startLine": 46,
+          "endLine": 50,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -128119,9 +128119,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-menu/tasks.md",
-      "tokens": 11644,
+      "tokens": 11711,
       "lines": 115,
-      "sha256": "a130a4936bf88f1a35a086374e0ec64a20c112b177007006cf00283f45f9990a",
+      "sha256": "521cc4cd4c61480338f857c350bb1340cac75c784b818ec69d2618d0fc858d19",
       "tier": "normal",
       "sections": [
         {
@@ -128129,7 +128129,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 116,
-          "tokens": 11618,
+          "tokens": 11685,
           "summary": "关联 Spec：production/specs/beads-dialog-template-menu/spec.md ",
           "keywords": [
             "Tasks",
@@ -128189,7 +128189,7 @@
           "level": 2,
           "startLine": 83,
           "endLine": 116,
-          "tokens": 2616,
+          "tokens": 2683,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

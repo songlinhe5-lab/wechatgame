@@ -33,6 +33,7 @@
   <!-- 本批定向（主树）：`dialog-template-menu` 36/36 + `arc-level-select{,-page}`/`level-select-view-model`/`meta-menu-wall`/`dialog-center`/`modal-scrim-layer` 93/93；⚠ `ui-golden` 主树 3 红见下一项归因，同一件在干净隔离树 13/13 绿。 -->
 - [ ] `pnpm run verify` 全量门禁通过（`SKIP` 项已核实原因，不当作 `PASS`）
   <!-- ⚠ 本项未勾 = 唯一阻塞点，需用户拍板：主树 `verify` 26 项 = **25 PASS + 1 FAIL(`test` exit 1)**，4 红 = `sprint-settle.test.ts:322`（断言中段渐变在 `yMin+5`）与 `ui-golden` signin/sprint-settle/finish。取证：差分全为用户 2026-12-09 未提交脏件 `games/beads/src/view/wood-controls.ts`（渐变上下颠倒）的 `topGrad/midGrad/botGrad` rect y/h，与本包代码零交集 ⇒ 白名单外只报不修（K-243）。**已提交态实质全绿**：同一代码 + 同一夹具在 `.worktrees/t1220-golden` @`2844d7a8` 跑 beads 全量 = 175 files / 2586 passed / 7 skipped，零红。解除条件 = 用户提交或回退该脏件后主树重跑 `pnpm run verify`。 -->
+  <!-- **验收口径拍板（2026-12-10 · 用户选口径 1）**：脏件 `wood-controls.ts` 继续留在工作树不动（⛔ 不代提 / 不代回退 / 不代 stash）；本项按「已提交态」口径验收 = 二轮盲审以干净隔离树 beads 全量 175 / 2586 / 7 skipped 零红为门禁结论，主树 4 红单列为**外部预存项**（与本包代码零交集），不作为本包返工依据；待用户自行处置该脏件后补跑主树 `verify` 再回勾本项。 -->
 
 ## 4. 视觉 / 金样本 / 框架镜像
 - [x] `docs/architecture/ui-architecture-beads.md §12` 已登记本包全部预期视觉统一项（标题暖杏金 / 居中 / 底部按钮行 / 选关撤底钮 / 签到加叉与格高调整 / 深蓝灰动态遮罩）
