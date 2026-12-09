@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "cfedbf357379504526c9cb9d6fd0128276e90bc3c92bccf8808cdef815abb6a5",
+      "sha256": "5dfc3e1853f6aee637705374a7ba00ee370fcd663920e4f14a1b10db15b40897",
       "tier": "normal",
       "sections": [
         {
@@ -128093,17 +128093,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-preview/tasks.md",
-      "tokens": 1720,
-      "lines": 58,
-      "sha256": "05a90d58e8b80d77d476ff8600e7757c9d3acc90c96bd78082fd3bdedb4f63a7",
+      "tokens": 3635,
+      "lines": 83,
+      "sha256": "ca70391a84526b33855da716107f248ebc42d6555b0deeab5292c6fb98e09098",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框统一样式模版 · 包 1B（Figma 模版页与 Harness 效果预览）",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 1692,
+          "endLine": 84,
+          "tokens": 3607,
           "summary": "关联 Spec：production/specs/beads-dialog-template-preview/spec.",
           "keywords": [
             "Tasks",
@@ -128191,8 +128191,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 56,
-          "endLine": 59,
-          "tokens": 38,
+          "endLine": 84,
+          "tokens": 1953,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

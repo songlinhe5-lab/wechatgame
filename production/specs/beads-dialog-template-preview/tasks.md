@@ -56,3 +56,28 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P0]** `production/specs/beads-dialog-template-preview/spec.md`、`production/specs/beads-dialog-template-kit/spec.md`、`production/specs/beads-dialog-template-preview/checklist.md:6`、`games/beads/tests/dialog-template.test.ts:93` — 越界修改 15 个非白名单文件、三方契约失同步且 `checklist.md §1` 虚假勾选
+  - **目标文件**：若按用户指令**保留**短模版 404 定稿与按钮对齐 Figma `434:45`，则修订 `production/specs/beads-dialog-template-preview/{spec,tasks,checklist}.md`、`production/specs/beads-dialog-template-kit/spec.md`、`games/beads/tests/dialog-template.test.ts`；若用户裁定**严格还原纯 1B 范围**，则回退 `e3abdb8c` 中越界的 15 个非白名单文件并另拆独立 Task。
+  - **修改要求**：先请用户拍板方案 A（保留改动并补齐契约/白名单）或方案 B（回退越界 15 文件拆新单）。若走方案 A：① 同步修订 `beads-dialog-template-preview/spec.md`（§2/§3/§4/§5：9 预设 → 7 预设、明确废除 `short-380`/`short-440-framed`、补录新增文件与越界变更白名单依据）与 `beads-dialog-template-kit/spec.md`（§3.1：`medium`/`short` 内距 `140/90/46`、`DIALOG_SHORT_TEXTURE`、`short.nineSlice = null`、`DIALOG_SHORT_HEIGHT_CANDIDATES = [404]`）；② 修正 `games/beads/tests/dialog-template.test.ts:93` 过时的「Figma 434:126 逐像素」出处说明；③ 如实更新 `checklist.md §1` 文案，不得继续勾选「零触碰 `games/beads/**`」。
+  - **验证命令**：`pnpm run check:tasks && pnpm run check:links && pnpm run ctx:build && pnpm run ctx:check`
+
+- [ ] `T-Fix-02` **[P0]** `games/beads/src/config/tuning/dialog.ts:137,162`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts:240` — `DIALOG_SHORT_TEXTURE` 仅接入 Harness、缺 Cocos 生产资产与宿主登记，真机 `short` 模版必静默降级为程序化纸面板（命中 K-108 / K-110）
+  - **目标文件**：`games/beads/src/config/tuning/dialog.ts`（+ Cocos 镜像）、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`（以及经编辑器导入后的 `games/beads/cocos/assets/textures/detail/ui_dialog_bg_short_compact.png`）
+  - **修改要求**：按用户拍板二选一收口：① 若近期无法打开 Cocos Creator 签发 `.meta`（遵守 L1 禁手造 `.meta`），在 `beads-blit-carrier.ts` 中按 T-949/T-1170 规范登记阻塞说明与后续投放任务号，或暂将 `DIALOG_PRESETS.short` 保持走已入包 `TIMEOUT_TEXTURES.plaque` + `nineSlice` 直到 `.meta` 签发后切换；② 若立即投放真机，将 742 KB 的 `ui_dialog_bg_short_compact@2x.png` 量化缩容并投放至 `games/beads/cocos/assets/textures/detail/ui_dialog_bg_short_compact.png` → 由 Cocos 编辑器导入签发 `.meta` → 在 `beads-blit-carrier.ts` 补 `[DIALOG_SHORT_TEXTURE]: { path: 'detail/ui_dialog_bg_short_compact' }`。
+  - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run check:assets && pnpm run check:cocos-mask`
+
+- [ ] `T-Fix-03` **[P0]** `tools/scripts/capture-dialog-template-preview.mjs:7,34-53`、`production/specs/beads-dialog-template-preview/checklist.md:31` — Playwright 解析路径不完整、头部注释滞后且 `temp/dialog-template-preview/` 实图产物缺失无法核验
+  - **目标文件**：`tools/scripts/capture-dialog-template-preview.mjs`、`production/specs/beads-dialog-template-preview/checklist.md`
+  - **修改要求**：① 补齐 Playwright 解析回退（对齐 `tools/scripts/cocos-vision-shot.mjs`：加入 `~/.codebuddy/binaries/node/workspace` 候选与 bare `await import('playwright')` 回退）；② 将头部注释「导出 9 张审图 PNG」同步为当前定稿 7 张（或随方案 B 还原 9 张）；③ 在已配置 Playwright（或设置 `WXG_PLAYWRIGHT_MODULES`）的环境中实际执行脚本产出全部 750×1334 非空 PNG 至 `temp/dialog-template-preview/`（确认 gitignored 未暂存），核验每张图使用真实木牌位图后方可在 `checklist.md §4` 勾选并附实测字节数。
+  - **验证命令**：`node tools/scripts/capture-dialog-template-preview.mjs && ls -lh temp/dialog-template-preview/ && git status -s`
+
+- [ ] `T-Fix-04` **[P1]** `dev/harness/main.ts:588,796-899`、`dev/harness/dialog-template-preview.ts:208-230,303-311,505-519,657-725` — 预览模式事件与调试钩子隔离不全、状态栏冻结、关闭态误触与 60fps 热路径每帧分配
+  - **目标文件**：`dev/harness/main.ts`、`dev/harness/dialog-template-preview.ts`
+  - **修改要求**：① `dev/harness/main.ts:588` 的 `keydown` 监听头部加 `if (isDialogPreview) return;`，并将 `main.ts:796-899` 的 `?zoom=` / `?lift=1` / `?cue=` / `?gldbg=1` 收拢至 `if (!isDialogPreview)` 分支，禁止操作未 `app.start()` 的 `beads` 实例；② `dialog-template-preview.ts:505-519` 在 `lifecycle.phase === 'closed'` 时跳过画布指针命中，防止弹窗关闭后点原叉位误触重播；③ 在 `renderLoop` 中监测 `lifecycle.phase` 变更（及 `replayEnter`/`replayExit` 调用时）刷新 `statusLine.textContent`，使状态条实时反映 `opening`/`open`/`closing`/`closed`；④ 缓存 `buildButtonsForCount` 结果（仅在预设/钮数/按压态变更时更新），消除 60fps `renderLoop` 内每帧 `new` 数组与 `.map` 分配；顺手收口 P2（修正文件头注释、缺图背景改用 `DEFAULT_PALETTE.background`、预览页默认隐藏无关的原玩法 `#hud`/`#controls`）。
+  - **验证命令**：`node tools/scripts/serve-harness.mjs --build-only && pnpm run typecheck && pnpm run harness:smoke`
+
+- [ ] `T-Fix-05` **[P1]** `games/beads/tests/sprint-settle.test.ts:321`、`games/beads/src/view/wood-controls.ts:17,19,22,85` — 放宽既有精确断言与共享常量/魔法数字/注释漂移（若方案 A 保留木面按钮改动则必修）
+  - **目标文件**：`games/beads/tests/sprint-settle.test.ts`、`games/beads/src/view/wood-controls.ts`（+ `pnpm run framework:sync` 同步 Cocos 镜像）
+  - **修改要求**：① `sprint-settle.test.ts:321` 恢复精确几何断言（不得用 `yMin <= r.y <= yMin + 5` 宽容范围凑绿，应精确断言中段 `r.y === again.rect.yMin + 5` 或按钮底座 `r.y === again.rect.yMin`）；② 评估并拆分 `wood-controls.ts:22` 的共享导出 `TEXT_SHADOW_DARK`（避免修改确认按钮字影时连带改变全部内容框文字投影），将硬编码 `BTN_RADIUS = 18` 等常量收口至 `tuning`，并同步更新第 17、85 行已过时的注释。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/sprint-settle.test.ts tests/dialog-template.test.ts tests/ui-golden.test.ts && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
