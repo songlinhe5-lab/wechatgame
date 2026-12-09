@@ -127342,17 +127342,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-kit/tasks.md",
-      "tokens": 1771,
-      "lines": 58,
-      "sha256": "221d3b384cfb05aa8a6f2bdde377fd516d5c654d578cb2594ac0f60e1b2ecffe",
+      "tokens": 2360,
+      "lines": 68,
+      "sha256": "16198174491e9be7f2a2904d648bdcfad7b49132f5591dffed25842cfdd82411",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框统一样式模版 · 包 1A（DialogTemplate 纯工程落码）",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 1746,
+          "endLine": 69,
+          "tokens": 2335,
           "summary": "关联 Spec：production/specs/beads-dialog-template-kit/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127408,8 +127408,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 56,
-          "endLine": 59,
-          "tokens": 38,
+          "endLine": 69,
+          "tokens": 627,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

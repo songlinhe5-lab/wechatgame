@@ -56,3 +56,13 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P1]** `games/beads/src/view/dialog-template.ts:326` — `spec.motion === 'none'` 契约字段被静默忽略（死字段）
+  - **目标文件**：`games/beads/src/view/dialog-template.ts`、`games/beads/tests/dialog-template.test.ts`（+ `pnpm run framework:sync` 同步 Cocos 镜像）
+  - **修改要求**：`drawDialogTemplate` 中消费 `spec.motion`：当 `spec.motion === 'none'` 时，若 `spec.modalState === 'closed'` 仍直接 `return`（零命令零回调），否则直接取 `DIALOG_MOTION_IDLE`（`scale = 1, alpha = 1`），跳过 `sampleDialogMotion` 补间；并在 `dialog-template.test.ts` 补单测覆盖 `motion: 'none'` 下 `opening(0.5)` 恒等于静止帧、`closed` 仍零命令。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts && pnpm run framework:sync && pnpm run framework:sync:check`
+
+- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/dialog-template.ts:104-106, 202-205` — `progress = NaN`（非有限数）未拦截，导致 `NaN` 几何与 `NaN` 透明度污染渲染命令流
+  - **目标文件**：`games/beads/src/view/dialog-template.ts`、`games/beads/tests/dialog-template.test.ts`（+ `pnpm run framework:sync` 同步 Cocos 镜像）
+  - **修改要求**：`sampleDialogMotion` 入口拦截非有限进度值（`if (modalState === 'closed' || !Number.isFinite(progress) || progress <= 0) return MOTION_ZERO;`；`clampUnit` 同样对非有限值兜底归 0），同时建议顺手收口两处 P2（`if (m.alpha < 1)` 门控 `setAlpha`/`resetAlpha`；`computeDialogLayout` 对无效 `heightOverride` 先归一再查 `_staticCache`）。在 `dialog-template.test.ts` 补单测断言 `sampleDialogMotion('opening', Number.NaN, false)` 返回 `alpha === 0` 且 `drawDialogTemplate` 零命令。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts tests/dialog-shell.test.ts tests/ui-root.test.ts tests/modal-frame.test.ts tests/modal-scrim-layer.test.ts tests/dialog-center.test.ts tests/ui-golden.test.ts && pnpm run typecheck && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
