@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "1b8d5289b91afd0b4eb9f659469e2d4a44f9f46b1d84723e863c0d855027d2c9",
+      "sha256": "65eb8fe3a1851789322189abeb161bbf690c399eeafeed00fd901daabf397e31",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 561996 16144 normal",
+          "summary": "1 production/TASKS-DETAIL.md 562334 16146 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "8cb49844426dc76a7397a57e0b91a5d92d4ce4985214f9bc9b1828f4ad2f25b8",
+      "sha256": "65e2dffda6ce93d9a5a6cea0de96741c16a175e7d965a701e782df9d85c8c6f6",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16144 行 / 561996 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16146 行 / 562334 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16145 · §WXG-T-1210=15845+31 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16147 · §WXG-T-1210=15845+31 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81018,17 +81018,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 561996,
-      "lines": 16144,
-      "sha256": "7d6e64673022c9cc393ac30654801f500ab23482a83477476596a9c2712d8ca2",
+      "tokens": 562334,
+      "lines": 16146,
+      "sha256": "6f63c0dabd2b819164a0a61f37653d02ba10be4cc0315561dae52abda6aadfaf",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16145,
-          "tokens": 561979,
+          "endLine": 16147,
+          "tokens": 562317,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101179,8 +101179,8 @@
           "anchor": "§WXG-T-1220",
           "level": 2,
           "startLine": 16039,
-          "endLine": 16110,
-          "tokens": 7850,
+          "endLine": 16112,
+          "tokens": 8188,
           "summary": "标题：对话框统一样式模版·包2 菜单侧11弹窗全量迁移",
           "keywords": [
             "WXG"
@@ -101189,8 +101189,8 @@
         {
           "anchor": "§WXG-T-1221",
           "level": 2,
-          "startLine": 16111,
-          "endLine": 16126,
+          "startLine": 16113,
+          "endLine": 16128,
           "tokens": 290,
           "summary": "标题：优化 wxgame-image-gen 集成 Figma AI 三模型工作流",
           "keywords": [
@@ -101204,8 +101204,8 @@
         {
           "anchor": "§WXG-T-1222",
           "level": 2,
-          "startLine": 16127,
-          "endLine": 16145,
+          "startLine": 16129,
+          "endLine": 16147,
           "tokens": 789,
           "summary": "标题：对话框统一样式模版·包3 对局侧7弹窗与回放卡迁移",
           "keywords": [

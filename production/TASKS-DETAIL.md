@@ -16062,6 +16062,8 @@ tick 18.1  引 3.5  空 16.4 ms
   - 主工作树 `pnpm run verify`：**25/26 PASS**，唯一 `test` 4 红（`sprint-settle.test.ts` ×1 + `ui-golden` `signin`/`sprint-settle`/`finish` ×3）实核全属用户预存未提交脏件 `games/beads/src/view/wood-controls.ts`，按用户 2026-12-10 验收口径 1 归为外部预存项放行；
 - **非阻断 P2 记注（2 条）**：① `rank-view.ts:123,150-151` 空态卡圆角与双 Tab 纸 chip 描边/圆角未过 `frameLen`（可随包 3 清理 `rank-view.ts` 时顺手补齐）；② `ctx/budget-exempt.json` 中 `tasks.md` 的临时豁免项待后续归档收口时撤销。
 - **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1220` 实测活跃 253，新增 0 / 修改 0 / 激活 0 / 归档 0（nextId 257）。
+- **沉淀补记（收口前置批 `bfd1ef6c`）**：本单另沉淀 **K-257**（`knowledge/lessons/process-audit.md`，标签「流程对账」：金样帧内命令数大跌先做同帧结构对齐定性「缺陷 or 漂移」，⛔ 直接重抓入库）与 **K-258**（`knowledge/lessons/motion-runtime.md`，标签「动效运行时」：热路径改模块级预分配写槽时槽位类型须与源类型同形，⛔ 只写部分字段再 `as` 强转交消费者）；`kb:check` 十重校验 PASSED，活跃 **253 → 255**。K-258 初拟入 `criteria-render.md` 致该片 8426 tok 越 B 门 ⇒ 按「⛔ 不走豁免、子切新片」既有裁定改挂 `motion-runtime.md`。
+- **P2-② 收口（收口批 `9de19eb5`）**：`tasks.md` 的 12 条执行批注正文逐字节外移至本节「执行批注集」（原位置各留一行指针），实测 **11711 → 6005 tok**（spec 8000 门内、已退出 `ctx/BUDGET.md` §3 超限清单）；`ctx/budget-exempt.json` 该 path **零命中**、条目 **73 → 72**——依本节 §撤豁免口径，零命中才算撤销（「过期豁免只记 note」不算）。
 - **交接三件套**：`production/specs/beads-dialog-template-menu/{spec,tasks,checklist}.md`。
 
 **执行批注集**（收口批 2026-12-10 从 `production/specs/beads-dialog-template-menu/tasks.md`
