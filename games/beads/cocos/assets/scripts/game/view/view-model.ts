@@ -252,9 +252,16 @@ export function buildBeadsFrame(
  * (ux-spec §5) — a single ramp per direction, so nothing can exceed the
  * ≤3 Hz flicker red line.
  */
-/** 暂停底双钮（模版钮行）的复用写槽（热路径零分配；variant 恒 `cancel`）。 */
+/**
+ * 暂停底双钮（模版钮行）的复用写槽（热路径零分配）。
+ *
+ * `[WXG-T-1222 后续 · 档位成对]` 用户 2026-12-10 令按**语义序**成对（同冲刺结算 `SPRINT_BTN_BUF`
+ * 口径）：`[0]` 重玩本关 = `confirm` 金面（继续这局的主动作），`[1]` 回主菜单 = `cancel` 浅面。
+ * 依据与偏离逐条见 `docs/architecture/ui-architecture-beads.md §12`（暂停原稿 `644:71` 两枚本为
+ * 同一张奶油小钮 ⇒ 本改按统一模版的**深浅成对**口径走，非照该稿）。
+ */
 const PAUSE_ROW_BTNS: MutableDialogButtonSpec[] = [
-  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 /** 底双钮 id 序（与 `PAUSE_ROW_BTNS` 槽位一一对应）。 */
