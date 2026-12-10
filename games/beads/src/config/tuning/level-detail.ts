@@ -71,8 +71,10 @@ export const LEVEL_DETAIL_GEO = {
  * SVG 双 text）。⚠ 同节点另有两枚 `INNER_SHADOW`（高光 `#FFF4D6` α0.90 offset(0,+3) blur2 /
  * 暗边 `#8A4B1A` α0.70 offset(0,−2) blur2）仍未实现（文字命令只有单色填充）。
  * 完整效果表见 `design/ux/level-detail-spec.md §4.1`。
+ * ⚠ 本档取值≠稿值（真机/开发者工具复核逐轮调）：`8c68b5e4` 缩至 3/3/2/0.55，
+ * 用户 2026-12-10 令「阴影距离加大」⇒ 6/5（blur/α 不变）；登记见 `ui-architecture-beads.md §12`。
  */
-export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 3, dyDown: 3, blur: 2, alpha: 0.55 } as const;
+export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 6, dyDown: 5, blur: 2, alpha: 0.55 } as const;
 
 /**
  * `[WXG-T-1220 §3.2-2]` 详情内容带常数（锚定 tall 模版 `content` 509×794，spec 拍板值；

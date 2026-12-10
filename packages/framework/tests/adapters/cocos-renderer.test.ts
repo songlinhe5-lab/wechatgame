@@ -55,11 +55,21 @@ function fakeLabels(measure?: (text: string, fontSize: number) => number) {
     color: { r: number; g: number; b: number; a: number };
     align: string;
     visible: boolean;
+    bold: boolean | undefined;
   }[] = [];
   const source = new PooledLabelSource({
     initial: 0,
     create: () => {
-      const rec = { text: '', x: 0, y: 0, size: 0, color: { r: 0, g: 0, b: 0, a: 0 }, align: '', visible: false };
+      const rec = {
+        text: '',
+        x: 0,
+        y: 0,
+        size: 0,
+        color: { r: 0, g: 0, b: 0, a: 0 },
+        align: '',
+        visible: false,
+        bold: undefined as boolean | undefined,
+      };
       created.push(rec);
       return {
         setText: (t: string) => {
@@ -80,6 +90,9 @@ function fakeLabels(measure?: (text: string, fontSize: number) => number) {
         },
         setVisible: (v: boolean) => {
           rec.visible = v;
+        },
+        setBold: (b: boolean) => {
+          rec.bold = b;
         },
         ...(measure ? { measureWidth: (t: string, s: number) => measure(t, s) } : {}),
       };
@@ -107,6 +120,18 @@ describe('CocosRenderModelRenderer', () => {
     b.begin();
     renderer.draw(b.end());
     expect(calls[0]).toBe('clear');
+  });
+
+  it('字重下发：bold / ≥700 算粗体，500 medium 与常规不算（cc.Label 无 isBold ⇒ 伪粗）', () => {
+    const { renderer, created } = makeSetup();
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.text(0, 0, 'a', { font: 'bold 30px sans-serif' });
+    b.text(0, 0, 'b', { font: '900 40px sans-serif' });
+    b.text(0, 0, 'c', { font: '30px sans-serif' });
+    b.text(0, 0, 'd', { font: '500 19px sans-serif' });
+    renderer.draw(b.end());
+    expect(created.map((l) => l.bold)).toEqual([true, true, false, false]);
   });
 
   it('offsets design-space coordinates to the centred Cocos origin', () => {

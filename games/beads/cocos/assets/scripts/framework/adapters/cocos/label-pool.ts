@@ -48,6 +48,7 @@ function memoizeLabel(label: CocosLabelLike): CocosLabelLike {
   let align = '';
   let visible: boolean | null = null;
   let sibling = Number.NaN;
+  let bold: boolean | null = null;
 
   const memo: CocosLabelLike = {
     setText(next: string): void {
@@ -85,6 +86,15 @@ function memoizeLabel(label: CocosLabelLike): CocosLabelLike {
       label.setVisible(next);
     },
   };
+  const setBold = label.setBold;
+  if (setBold) {
+    // `[WXG-T-1222 后续]` 字重走同色描边，写一次即改网格 ⇒ 同样要脏门。
+    memo.setBold = (next: boolean): void => {
+      if (bold === next) return;
+      bold = next;
+      setBold.call(label, next);
+    };
+  }
   const setSiblingIndex = label.setSiblingIndex;
   if (setSiblingIndex) {
     memo.setSiblingIndex = (index: number): void => {

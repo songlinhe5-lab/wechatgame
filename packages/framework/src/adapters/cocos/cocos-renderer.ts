@@ -89,6 +89,12 @@ export interface CocosLabelLike {
    */
   setSiblingIndex?(index: number): void;
   /**
+   * `[WXG-T-1222 后续]` 字重下发。`cc.Label` **无 `isBold`**，且旧路径只从 CSS 字体串里取
+   * 字号（`parseFontSize`）⇒ `bold 64px sans-serif` 在真机上与 `64px` 渲染一致（UI 所有
+   * 标称粗体实为常规字重）。宿主实现 = 同色细描边伪粗；不提供 ⇒ 行为与旧一致。
+   */
+  setBold?(bold: boolean): void;
+  /**
    * 可选的文本测量出口。正道是由宿主（`bindings.ts` 用真实 `cc.Label` /
    * `UITransform`）实现，返回文本在当前字号下的**真实像素宽**（G3·待编辑器半）。
    * 未提供时 `_anchorForText` 退化为按字符数估算（见 `FALLBACK_CHAR_WIDTH_RATIO`）。
@@ -775,6 +781,8 @@ export class CocosRenderModelRenderer implements Renderer {
     labels: CocosLabelSource,
   ): void {
     const fontSize = parseFontSize(cmd.font);
+    // 字重：`bold` / `700`…`900` 视为粗体（`500` medium 不算，`ui-theme.ts::settingsHint`）。
+    const bold = parseFontBold(cmd.font);
     // `[WXG-T-604]` 文字投影：`cc.Label` 没有阴影 API ⇒ 用第二枚标签画偏移副本。
     // 先借影子标签（sibling 序更小 = 先绘制 = 在底层）；`blur` 在 Cocos 端忽略。
     const shadow = cmd.shadow;
@@ -784,6 +792,7 @@ export class CocosRenderModelRenderer implements Renderer {
       if (sh.setSiblingIndex) sh.setSiblingIndex(this._labelSeq);
       this._labelSeq += 1;
       sh.setFontSize(fontSize);
+      sh.setBold?.(bold);
       sh.setText(cmd.text);
       const p = this._anchorForText(cmd, sh);
       sh.setPosition(p.x + ox + shadow.offsetX, p.y + oy + shadow.offsetY);
@@ -798,6 +807,7 @@ export class CocosRenderModelRenderer implements Renderer {
     if (label.setSiblingIndex) label.setSiblingIndex(this._labelSeq);
     this._labelSeq += 1;
     label.setFontSize(fontSize);
+    label.setBold?.(bold);
     label.setText(cmd.text);
     const { x, y } = this._anchorForText(cmd, label);
     label.setPosition(x + ox, y + oy);
@@ -888,6 +898,17 @@ function parseFontSize(font: string | undefined): number {
   if (!font) return 24;
   const match = /(\d+(?:\.\d+)?)px/.exec(font);
   return match ? Number(match[1]) : 24;
+}
+
+/**
+ * Parse the CSS font-weight token out of a shorthand: `bold`/`bolder` 或数字 ≥ 700 算粗体。
+ * 只识这三个量级（本仓 UI 字体表只用 `bold` 与 `500`/常规两档），⛔ 不做完整 CSS 词法。
+ */
+function parseFontBold(font: string | undefined): boolean {
+  if (!font) return false;
+  if (/(^|\s)(bold|bolder)(\s|$)/.test(font)) return true;
+  const weight = /^(\d{3})\s/.exec(font);
+  return weight !== null && Number(weight[1]) >= 700;
 }
 
 /**

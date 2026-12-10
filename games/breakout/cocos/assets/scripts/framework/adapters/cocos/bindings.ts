@@ -835,8 +835,16 @@ function readTouch(
   return { id, x: q.x, y: q.y };
 }
 
+/** 伪粗描边宽 ≈ 字号 3%（64px ⇒ 2px），下限 1px；居中描边 ⇒ 有视笔画 +1px。 */
+function outlineWidthFor(size: number): number {
+  return Math.max(1, Math.round(size * 0.03));
+}
+
 /** Wrap a `cc.Label` in the structural `CocosLabelLike` interface. */
 function wrapLabel(label: Label) {
+  // `[WXG-T-1222 后续]` `cc.Label` 无 `isBold` ⇒ 同色细描边伪粗（唯一真机可用路径）。
+  // 脏门位：池标签跳帧复用，同值不写 `enableOutline`（免无谓重建网格，WXG-T-1125 同精神）。
+  let heavy = false;
   return {
     setText: (text: string) => {
       label.string = text;
@@ -847,10 +855,24 @@ function wrapLabel(label: Label) {
     setFontSize: (size: number) => {
       label.fontSize = size;
       label.lineHeight = Math.ceil(size * 1.25);
+      // 描边宽随字号重算（同一标签可被不同字号/缩放档复用）。
+      if (heavy) label.outlineWidth = outlineWidthFor(size);
+    },
+    setBold: (bold: boolean) => {
+      if (label.enableOutline === bold) {
+        heavy = bold;
+        return;
+      }
+      label.enableOutline = bold;
+      heavy = bold;
+      if (bold) label.outlineWidth = outlineWidthFor(label.fontSize);
     },
     setColor: (c: { r: number; g: number; b: number; a: number }) => {
       // ⚠ `Label.color` exists; may need `label.color = new Color(...)`.
-      label.color = new Color(c.r, c.g, c.b, c.a);
+      const color = new Color(c.r, c.g, c.b, c.a);
+      label.color = color;
+      // 描边色 ≡ 字色 ⇒ 读作加粗而非勾边（`setBold` 可能早于本行，故无条件同步）。
+      label.outlineColor = color;
     },
     setAlign: (align: 'left' | 'center' | 'right') => {
       // [G3 · WXG-T-077 编辑器半落码] 接入 cc.Label 真实对齐枚举
