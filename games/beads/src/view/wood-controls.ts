@@ -87,7 +87,10 @@ export function drawWoodContentFrame(
  * 共用按钮绘制（`穿戴中 / 穿戴 / 解锁 XX / 确认购买 / 确认穿戴 / 取消 / 领取 / 返回 / 去设置开启` 同源）：
  * - Normal 态：焦糖橡木（`confirm`）或暖米浅木（`cancel`）外投影 + 三段纵向木纹渐变 + 描边胶囊；
  * - Highlight 态（`highlighted` 常驻高亮或 `pressed` 按下态）：切换专用高亮渐变组
- *   （`confirmHi*` / `cancelHi*`，含金色外发光与按钮字影取消），非在 Normal 上叠黄罩。
+ *   （`confirmHi*` / `cancelHi*`，含金色外发光与按钮字影取消），非在 Normal 上叠黄罩；
+ * - **`disabled` 不可用态**（`[WXG-T-1222 后续 · §8-⑧]`）：顶掉 `variant: 'confirm'` 的金面与一切 hi 腿
+ *   ⇒ 一律走浅面（cancel）Normal；零新色。§8-⑧ 的「禁用 = 弱化档」由本入口单点兜住，
+ *   调用方 ⛔ 不必再按可用与否改 `variant`（缺省 `false` ⇒ 既有调用逐字节不变）。
  */
 export function drawWoodActionButton(
     builder: RenderModelBuilder,
@@ -101,10 +104,12 @@ export function drawWoodActionButton(
     highlighted: boolean,
     pressed: boolean,
     reduceMotion: boolean,
+    disabled = false,
 ): void {
     const by = y + pressOffset(pressed, reduceMotion);
-    const isCancel = variant === 'cancel';
-    const isHi = highlighted || pressed;
+    // `disabled` 顶档：不可用 ⇒ 一律浅面族且 ⛔ 不吃高亮渐变组（金面 / 外发光 / 加粗描边）。
+    const isCancel = variant === 'cancel' || disabled;
+    const isHi = !disabled && (highlighted || pressed);
     const r = h < BTN_RADIUS * 2 ? h / 2 : BTN_RADIUS;
     const innerR = r > 2 ? r - 2 : 0;
     const bodyR = r > 3 ? r - 3 : 0;

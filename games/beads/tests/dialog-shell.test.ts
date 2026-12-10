@@ -148,6 +148,23 @@ describe('Scenario 3 —— drawDialogActionButton 零行为差', () => {
       }
     }
   }
+
+  // `[WXG-T-1222 后续 · §8-⑧]` 底钮不可用态弱化上收到绘制入口（`disabled` 末位形参）。
+  it('`disabled` 腿：入口与木面族单源仍逐字节相同（转发零行为差）', () => {
+    const a = recorder();
+    drawDialogActionButton(a.builder, 100, 200, 240, 88, '确认', 'bold 32px sans-serif', 'confirm', false, true, false, true);
+    const b = recorder();
+    drawWoodActionButton(b.builder, 100, 200, 240, 88, '确认', 'bold 32px sans-serif', 'confirm', false, true, false, true);
+    expect(stream(a.calls)).toBe(stream(b.calls));
+  });
+
+  it('`confirm` + `disabled` 命令流 ≡ `cancel` Normal（弱化零新色 · 零像素差）', () => {
+    const a = recorder();
+    drawWoodActionButton(a.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'confirm', false, false, false, true);
+    const b = recorder();
+    drawWoodActionButton(b.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'cancel', false, false, false, false);
+    expect(stream(a.calls)).toBe(stream(b.calls));
+  });
 });
 
 describe('Scenario 4 —— drawDialogTitle 两腿 + scale === 1 恒等', () => {

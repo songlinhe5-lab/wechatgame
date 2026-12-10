@@ -69,10 +69,13 @@ export interface MutableModalFrameGeometry { cx: number; cy: number; x: number; 
  * `variant` = **木面两档配色**（`confirm` 金面浅字 / `cancel` 浅面深字），⛔ 不表达左右槽位：
  * 档位按**钮的语义**分配（金面只给「肯定 / 推进」那枚，退出 / 取消留浅面），
  * 单钮行无肯定语义时可为纯浅 ⇒ 判据与现状注记见 `docs/architecture/ui-architecture-beads.md §8-⑧`。
+ * `disabled`（`[WXG-T-1222 后续]`）= 不可用态，缺省即按钮可用；为真时入口顶掉金面走弱化浅面
+ * ⇒ 调用方 ⛔ 不必再按可用与否写 `variant` 三元（同规则单源在 `wood-controls.ts`）。
  */
 export interface DialogButtonSpec {
   readonly label: string; readonly variant: 'confirm' | 'cancel';
   readonly highlighted?: boolean; readonly pressed?: boolean; readonly font?: string;
+  readonly disabled?: boolean;
 }
 /**
  * {@link DialogButtonSpec} 的就地写槽（WXG-T-1220 包 2）：动态钮文案 / 按下态弹窗
@@ -86,6 +89,8 @@ export interface MutableDialogButtonSpec {
   highlighted: boolean;
   pressed: boolean;
   font: string;
+  /** 不可用态（缺省 = 可用）；写槽侧只在真有禁用态的钮上赋值。 */
+  disabled?: boolean;
 }
 /**
  * `[WXG-T-1222 后续 · §20-1 收口]` **特化钮**写槽 = 与底钮行同款通用木面钮，但位置不走
@@ -237,7 +242,7 @@ export function drawDialogTemplate(
           builder,
           frameX(geo, e.x), frameY(geo, e.y), frameLen(geo, e.w), frameLen(geo, e.h),
           e.label, frameFont(geo, e.font), e.variant,
-          e.highlighted, e.pressed, spec.reduceMotion === true,
+          e.highlighted, e.pressed, spec.reduceMotion === true, e.disabled === true,
         );
       }
     }
@@ -252,7 +257,7 @@ export function drawDialogTemplate(
           frameX(geo, slot.visual.x), frameY(geo, slot.visual.y),
           frameLen(geo, slot.visual.w), frameLen(geo, slot.visual.h),
           b.label, frameFont(geo, b.font ?? UI_FONT.label), b.variant,
-          b.highlighted === true, b.pressed === true, spec.reduceMotion === true,
+          b.highlighted === true, b.pressed === true, spec.reduceMotion === true, b.disabled === true,
         );
       }
     }

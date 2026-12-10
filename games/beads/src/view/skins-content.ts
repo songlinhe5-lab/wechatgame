@@ -237,16 +237,19 @@ let _confirmStyleId = '';
 let _staminaData: MetaViewData | null = null;
 let _staminaPalette: BeadsPalette | null = null;
 const _confirmBtns: MutableDialogButtonSpec[] = [
-    { label: '取消', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label },
-    { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label },
-    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label },
+    { label: '取消', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
+    { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
+    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
 ];
 const _staminaBtns: MutableDialogButtonSpec[] = [
-    { label: '知道了', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
-    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button },
+    { label: '知道了', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button, disabled: false },
+    { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button, disabled: false },
 ];
 
-/** 就地写一颗底钮槽（`hit` = 与热区同一 {@link MetaButton} 引用 ⇒ 按下态与命中同源）。 */
+/**
+ * 就地写一颗底钮槽（`hit` = 与热区同一 {@link MetaButton} 引用 ⇒ 按下态与命中同源）。
+ * `disabled`（`[WXG-T-1222 后续]`）= 不可用态，弱化档由 `wood-controls` 单点兜住（⛔ 不再靠改 `variant` 表达）。
+ */
 function setBtnSpec(
     slot: MutableDialogButtonSpec,
     label: string,
@@ -254,11 +257,13 @@ function setBtnSpec(
     highlighted: boolean,
     hit: MetaButton | undefined,
     data: MetaViewData,
+    disabled = false,
 ): void {
     slot.label = label;
     slot.variant = variant;
     slot.highlighted = highlighted;
     slot.pressed = hit !== undefined && data.pressed === hit;
+    slot.disabled = disabled;
 }
 
 /** buy 态试用余量行锚位（旧 `innerY + 24` / 内容框高 256 ⇒ 换算为框高比例，随缩放同比）。 */
@@ -342,7 +347,7 @@ export function drawSkinConfirmPage(
     const isBuy = (data.skinConfirmMode ?? 'buy') !== 'equip';
 
     // `[WXG-T-1191 · TODO-MT-05]` buy 态三钮「取消 / 试用1局 / 确认购买」（spec §3.4.2）：
-    // 余量 0 ⇒ 禁用态文案「今日已试」；已选同款 ⇒ 「已选试用」；禁用走弱化 cancel 档（零新色）。
+    // 余量 0 ⇒ 禁用态文案「今日已试」；已选同款 ⇒ 「已选试用」；禁用走 `disabled` 腿（弱化浅面、零新色）。
     // equip 态只写前二槽（模版按 `layout.buttons.length` 取钮 ⇒ 中槽零绘制零热区）。
     const trialLeft = data.materialTrialAdsLeft ?? 0;
     const trialDisabled = trialLeft <= 0 || data.trialBeadStyle === styleId;
@@ -351,10 +356,11 @@ export function drawSkinConfirmPage(
         setBtnSpec(
             _confirmBtns[1]!,
             trialDisabled ? (trialLeft <= 0 ? '今日已试' : '已选试用') : '试用1局',
-            trialDisabled ? 'cancel' : 'confirm',
+            'confirm',
             false,
             layout.buttons[1],
             data,
+            trialDisabled,
         );
         setBtnSpec(_confirmBtns[2]!, '确认购买', 'confirm', false, layout.buttons[2], data);
     } else {
@@ -442,16 +448,18 @@ export function drawStaminaEmptyPage(
     setBtnSpec(_staminaBtns[0]!, '知道了', 'cancel', false, layout.buttons[0], data);
     // `[WXG-T-1220]` 旧实现把「今日已领完」的禁用标记直接传进 `highlighted` 位（`drawDialogActionButton`
     // 无 disabled 形参）⇒ 那批按原参数位逐字搬运，另案登记「是否换 cancel 弱化档」。
-    // `[WXG-T-1222 后续 · §8-⑧]` 裁定收口：不可用态 = 弱化 `cancel` 档 + `highlighted: false`
-    //（与本文件 skin-confirm 禁用腿 `[WXG-T-1191]` 同口径，零新色）；金样十一态不含 `stamina-empty`
-    // ⇒ 零漂移、无需重抓（真帧腿见 `tests/dialog-btn-variant.test.ts` D 腿）。
+    // `[WXG-T-1222 后续 · §8-⑧]` 收口：不可用态弱化不再由调用方写 `variant` 三元，而上收到入口的
+    // `disabled` 腿（`wood-controls.ts` 单点顶掉金面）⇒ 本钮档位恒 `confirm`（推进语义），可用性只由
+    // `disabled = adsLeft <= 0` 表达；零新色、与上一批（恒浅面 + `highlighted: false`）**零像素差**。
+    // 金样十一态不含 `stamina-empty` ⇒ 零漂移（真帧腿见 `tests/dialog-btn-variant.test.ts` D 腿）。
     setBtnSpec(
         _staminaBtns[1]!,
         adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : '今日已领完',
-        adsLeft > 0 ? 'confirm' : 'cancel',
+        'confirm',
         false,
         layout.buttons[1],
         data,
+        adsLeft <= 0,
     );
     _staminaData = data;
     _staminaPalette = palette;
