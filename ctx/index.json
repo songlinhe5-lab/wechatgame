@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "f65f47e543e563537b16d4b7a8a9a9818139f1a01e95015827db4a31f2e90d91",
+      "sha256": "b349ae6387b85010c94943fbc7428655eb50b9a749a248b775a7588c692c51c7",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 77389,
-      "lines": 506,
-      "sha256": "4ac628b17d008482d5f3b80efcc2d9f1d7873006ceb4406fcbf95638a6168590",
+      "tokens": 79305,
+      "lines": 510,
+      "sha256": "73883c0d38ea76f0efc3ce87c648f68c72cdaaf96be3f39170e4f2489a9aa0c7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 507,
-          "tokens": 77370,
+          "endLine": 511,
+          "tokens": 79287,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 503,
-          "tokens": 72317,
+          "endLine": 507,
+          "tokens": 74233,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 504,
-          "endLine": 507,
+          "startLine": 508,
+          "endLine": 511,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -129156,7 +129156,7 @@
       "path": "production/specs/beads-dialog-template-play/checklist.md",
       "tokens": 1074,
       "lines": 36,
-      "sha256": "bc89eb45b527713bad5e3130777fbe2ac3ec9e1f82bcc04cdb64ff59176176ba",
+      "sha256": "bc46edc0b2d8fa8ac18ae54067afb62ac71dbfbd974bd8242e4645e9d7b55306",
       "tier": "normal",
       "sections": [
         {
@@ -129181,7 +129181,7 @@
           "startLine": 5,
           "endLine": 9,
           "tokens": 158,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未夹带任何工作树预存脏件）",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未夹带任何工作树预存脏件）",
           "keywords": [
             "§4",
             "spec",
@@ -129194,7 +129194,7 @@
           "startLine": 10,
           "endLine": 17,
           "tokens": 278,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "§20",
             "scene",
@@ -129210,7 +129210,7 @@
           "startLine": 18,
           "endLine": 27,
           "tokens": 277,
-          "summary": "[ ] 全仓非 UI_KIT_FILES 源码内零残留 drawDialogPlate/drawDialogTitle/",
+          "summary": "[x] 全仓非 UI_KIT_FILES 源码内零残留 drawDialogPlate/drawDialogTitle/",
           "keywords": [
             "UI_KIT_FILES",
             "drawDialogPlate",
@@ -129225,7 +129225,7 @@
           "startLine": 28,
           "endLine": 32,
           "tokens": 144,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 已登记包 3 全部",
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记包 3 全部",
           "keywords": [
             "§12",
             "docs",
@@ -129554,7 +129554,7 @@
       "path": "production/specs/beads-dialog-template-play/tasks.md",
       "tokens": 4556,
       "lines": 110,
-      "sha256": "7cfa2ccba8c779e192442c1b085bc719118becd317e62552f584393cc0236bac",
+      "sha256": "e9435c086944bb93a4262e78278d6f46ddb13b8d868be50dbf81d0affb340c11",
       "tier": "normal",
       "sections": [
         {

@@ -27,7 +27,7 @@
 | 3 | `games/beads/design/gdd/powerups-v2.md` | 154875 | 2359 | normal |
 | 4 | `games/beads/design/art/specs/assets-spec.md` | 123010 | 2131 | normal |
 | 5 | `production/qa/beads/g4-regression-report.md` | 86807 | 2201 | normal |
-| 6 | `docs/architecture/ui-architecture-beads.md` | 77389 | 506 | normal |
+| 6 | `docs/architecture/ui-architecture-beads.md` | 79305 | 510 | normal |
 | 7 | `games/beads/design/gdd/systems-index-changelog.md` | 62001 | 129 | normal |
 | 8 | `games/beads/design/gdd/systems-index.md` | 54243 | 394 | hot |
 | 9 | `games/beads/design/levels/levels-spec.md` | 46028 | 1010 | normal |
@@ -54,7 +54,7 @@
 | `games/beads/design/gdd/powerups-v2.md` | 154875 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/art/specs/assets-spec.md` | 123010 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `production/qa/beads/g4-regression-report.md` | 86807 | ledger · 16000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
-| `docs/architecture/ui-architecture-beads.md` | 77389 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
+| `docs/architecture/ui-architecture-beads.md` | 79305 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/systems-index-changelog.md` | 62001 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/gdd/systems-index.md` | 54243 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |
 | `games/beads/design/levels/levels-spec.md` | 46028 | spec · 8000 | 见 `ctx/budget-exempt.json`（无豁免则 ❌ 需报告主理人） |

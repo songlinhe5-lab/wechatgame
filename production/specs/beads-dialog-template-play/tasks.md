@@ -84,14 +84,14 @@
       5. 同步 `finish-panel`/`poster-share`/`replay-page`/`replay-facility` 测试。
     - **验证命令**: `pnpm --filter @wxgame/beads exec vitest run tests/finish-panel.test.ts tests/poster-share.test.ts tests/replay-page.test.ts tests/replay-facility.test.ts`
 
-- [ ] **Task 5: 收紧 `check:arch §20-1`、新增包 3 回归门、§12 登记、干净树官采重抓与全量验证**
+- [x] **Task 5: 收紧 `check:arch §20-1`、新增包 3 回归门、§12 登记、干净树官采重抓与全量验证**
   - [x] **SubTask 5.1**: 收紧 `tools/scripts/check-architecture.mjs §20-1` + 新增 `games/beads/tests/dialog-template-play.test.ts`
     - **目标文件**: `tools/scripts/check-architecture.mjs`, `games/beads/tests/dialog-template-play.test.ts`, `games/beads/tests/dialog-center.test.ts`
     - **具体改法**:
       1. `check-architecture.mjs`：`UI_KIT_FILES` 加入 `view/dialog-shell.ts` 与 `view/dialog-template.ts`；`§20-1` 禁直调 `drawDialogPlate`/`drawDialogTitle`/`drawDialogClose`/`drawDialogActionButton`；`runSelftest()` 补正反用例；
       2. 新增 `dialog-template-play.test.ts`：表驱动覆盖 `spec §6 Scenario 1–4`——静态零残留扫描、8 弹窗模版渲染（暖杏金 64px 标题 / 居中底板 / 76 高底钮 / 显隐叉规则）、高屏 `750×1625` 居中与命中、3 处新增右上叉行为（`pause`/`buyConfirm`/`giveUpConfirm`）、8 组平级前置 `{name}:scrim` 容器（含对局 `rank:scrim`/`buy:scrim`/`replay-end:scrim`）、入场中途 Q 弹与 K-186 缩放、`reduceMotion`、`checkUiContainerOrder` 零报错。
     - **验证命令**: `pnpm run check:arch && pnpm run selftest:fast && pnpm --filter @wxgame/beads exec vitest run tests/dialog-template-play.test.ts tests/dialog-center.test.ts`
-  - [ ] **SubTask 5.2**: `§12` 视觉变更登记 + 干净隔离树官采金样重抓 + `framework:sync` + 全门禁验证
+  - [x] **SubTask 5.2**: `§12` 视觉变更登记 + 干净隔离树官采金样重抓 + `framework:sync` + 全门禁验证
     - **目标文件**: `docs/architecture/ui-architecture-beads.md`, `games/beads/tests/ui-golden-scenes.ts`（如需）, `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`, `games/beads/cocos/assets/scripts/game/**`
     - **具体改法**:
       1. `ui-architecture-beads.md §12` 追加「UI-30 补登（包 3）」行与官采锚号段（⛔ 不改任何标题行），逐条登记 `pause`/`clear`/`fail`/`sprint-settle`/`finish` 5 态预期漂移；

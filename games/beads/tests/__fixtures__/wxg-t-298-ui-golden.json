@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "2844d7a8 · 工作树（WXG-T-298）",
+  "capturedFrom": "6e8d7b18 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -181,17 +181,19 @@
         "overlay": "none",
         "phase": "paused"
       },
-      "total": 608,
+      "total": 629,
       "kinds": {
         "polygon": 156,
-        "rect": 265,
-        "line": 103,
+        "rect": 279,
+        "line": 108,
         "circle": 63,
         "container": 3,
         "containerEnd": 3,
-        "text": 15
+        "text": 15,
+        "clip": 1,
+        "unclip": 1
       },
-      "sha": "d276d66bf3bbd65e0e185043211a9e4471e00aa39ce31765b6e3374e180f9798",
+      "sha": "6f7741c8ac2e28f385a3172e83f0e8bc9095b1c70544d8b6b8c12a8027c2d1ca",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -204,18 +206,17 @@
         "overlay": "none",
         "phase": "level-clear"
       },
-      "total": 422,
+      "total": 437,
       "kinds": {
         "polygon": 204,
-        "rect": 147,
-        "line": 43,
+        "rect": 165,
+        "line": 41,
         "container": 3,
         "containerEnd": 3,
         "text": 18,
-        "circle": 3,
-        "blit": 1
+        "circle": 3
       },
-      "sha": "c1916ac5eabfffd8344329e41d90800ac8c08dfa8ee2ef3705f5af4527aa3e4c",
+      "sha": "4ab2944bb6fbf20f9555797d3f255bcf44b26aa93b101aa444a54b22caad3939",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -238,7 +239,7 @@
         "containerEnd": 3,
         "text": 26
       },
-      "sha": "6f3d196acfce9f4aaa35087129ff1dc0e5fde400f2d9b09289e6056c59192837",
+      "sha": "5ceaa30080f33c1892fbcf11d2867de0c573652e8b8f39c5d41d88bedd5c162c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -251,17 +252,17 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 963,
+      "total": 965,
       "kinds": {
         "polygon": 88,
         "rect": 604,
         "line": 245,
-        "container": 2,
-        "containerEnd": 2,
+        "container": 3,
+        "containerEnd": 3,
         "text": 19,
         "circle": 3
       },
-      "sha": "dd8e38a542091604569541c971cdcd4f23358e77fa2deefdaea0e47bb447d990",
+      "sha": "39a2accff4d4930c8d55270cff80f9542cce3a2b84d21ec1a91076aaf58f7b10",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -274,17 +275,19 @@
         "overlay": "none",
         "phase": "finish"
       },
-      "total": 654,
+      "total": 660,
       "kinds": {
         "polygon": 159,
-        "rect": 311,
+        "rect": 313,
         "line": 101,
         "circle": 63,
-        "container": 2,
-        "containerEnd": 2,
-        "text": 16
+        "container": 3,
+        "containerEnd": 3,
+        "text": 16,
+        "clip": 1,
+        "unclip": 1
       },
-      "sha": "6e840c61cd43ac8cd10b93c9260b456d208dc96d48b57f29042b3debcaac325f",
+      "sha": "02602b51f08502b551a27606c63906d743398fa643d7f1cc2bb44b3ba60d1f38",
       "background": "#F1E8D8",
       "transform": null
     }
