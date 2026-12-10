@@ -1492,7 +1492,19 @@ function drawGrid(
                 cell.colorIdx === activeColor &&
                 (cell.beadColorIdx || cell.colorIdx) !== activeColor
             ) {
-                drawStateRing(builder, bx, cy, snap.gridCell, focusInk, blockRingA, FOCUS_RING_LINEWIDTH);
+                // [用户 2026-12-10 裁「挡路豆圈与可落圈同形有歧义」· 方案 1] 挡路豆改**四角折角**
+                // （非闭合圈）⇒ 与「可落空格」的闭合呼吸环图形语言分开：闭合圈 = 能落，折角 = 先搬开。
+                const half = snap.gridCell / 2;
+                const arm = snap.gridCell * 0.28;
+                const ink = withAlpha(focusInk, blockRingA);
+                for (let sxn = -1; sxn <= 1; sxn += 2) {
+                    for (let syn = -1; syn <= 1; syn += 2) {
+                        const px = bx + sxn * half;
+                        const py = cy + syn * half;
+                        builder.line(px, py, px - sxn * arm, py, ink, FOCUS_RING_LINEWIDTH);
+                        builder.line(px, py, px, py - syn * arm, ink, FOCUS_RING_LINEWIDTH);
+                    }
+                }
             }
             // [T-244 十八批] `pulse` 档只走**亮度通道** ⇒ 罩层打底光 + 锁边环给轮廓（环几何与
             // `wrong`/`named`/`denied` 同一个 `drawStateRing` ⇒ 「这格有话说」是既有语言）。

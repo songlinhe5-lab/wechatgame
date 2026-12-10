@@ -366,8 +366,11 @@ describe('WXG-T-1206 · spec §6-4：挡路豆双向透视（盘面/托盘选中
         expect(game.snapshot.activeColorIdx).toBe(2);
         const ringInk = endpointOf(DEMO_BEAD_INKS, 2).lit;
         const cmds = render(game.snapshot).commands;
-        const rings = cmds.filter((c) => c.kind === 'rect' && (c as { stroke?: string }).stroke === ringInk);
-        expect(rings.length, '挡路豆状态环在场（盘面选中形态）').toBeGreaterThanOrEqual(1);
+        // 挡路豆 = 折角线（非闭合 rect 圈），墨为 ringInk 叠 α
+        const rings = cmds.filter((c) => c.kind === 'line');
+        expect(rings.length, '挡路豆折角在场（盘面选中形态）').toBeGreaterThanOrEqual(8);
+        expect(cmds.some((c) => c.kind === 'rect' && (c as { stroke?: string }).stroke === ringInk), '不再画闭合同色圈').toBe(false);
+        void ringInk;
         for (const b of cmds.filter((c): c is Extract<RenderModel['commands'][number], { kind: 'blit' }> => c.kind === 'blit')) {
             expect(b.fx?.dim, 'dimMix 恒 0 ⇒ 全帧零 fx.dim 键').toBeUndefined();
         }
@@ -381,10 +384,9 @@ describe('WXG-T-1206 · spec §6-4：挡路豆双向透视（盘面/托盘选中
         expect(game.selectTraySlot(slot)).toBe(true);
         expect(game.snapshot.activeColorIdx).toBe(2);
         const ringInk = endpointOf(DEMO_BEAD_INKS, 2).lit;
-        const rings = render(game.snapshot).commands.filter(
-            (c) => c.kind === 'rect' && (c as { stroke?: string }).stroke === ringInk,
-        );
-        expect(rings.length, '挡路豆状态环在场（托盘选中形态）').toBeGreaterThanOrEqual(1);
+        const cmds2 = render(game.snapshot).commands;
+        expect(cmds2.filter((c) => c.kind === 'line').length, '挡路豆折角在场（托盘选中形态）').toBeGreaterThanOrEqual(8);
+        expect(cmds2.some((c) => c.kind === 'rect' && (c as { stroke?: string }).stroke === ringInk)).toBe(false);
     });
 });
 
