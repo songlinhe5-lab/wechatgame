@@ -568,8 +568,14 @@ function declareSubpackages(productDir, stagedRels) {
     // 加载器校验；loadSubpackage 预载失败的运行时回退链不变）。
     const entryPath = join(productDir, root, 'game.js');
     if (!existsSync(entryPath)) {
-      writeFileSync(entryPath, '// [WXG-T-1201] 资产型分包占位入口：微信要求分包 root 含 game.js；本分包只有资源，无代码可执行。\n');
-      console.log(`  📦 分包入口占位：${root}/game.js（平台校验要求）`);
+      const hasBundleIndex = existsSync(join(productDir, root, 'index.js'));
+      writeFileSync(
+        entryPath,
+        hasBundleIndex
+          ? "require('./index.js');\n"
+          : '// [WXG-T-1201] 资产型分包占位入口：微信要求分包 root 含 game.js；本分包只有资源，无代码可执行。\n',
+      );
+      console.log(`  📦 分包入口占位：${root}/game.js（${hasBundleIndex ? '已加载 index.js' : '平台校验要求'}）`);
     }
   }
   cfg.subpackages = list;
