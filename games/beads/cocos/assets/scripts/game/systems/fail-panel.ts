@@ -172,7 +172,7 @@ export function hitFailConfirm(x: number, y: number): FailConfirmAction | null {
 }
 
 /** 放弃确认对话框标题。 */
-export const FAIL_CONFIRM_TITLE = '确定放弃本关？';
+export const FAIL_CONFIRM_TITLE = '确定放弃？';
 /** 放弃确认对话框说明。 */
 export const FAIL_CONFIRM_MSG = '本局进度将丢失';
 /** 放弃确认对话框主按钮。 */

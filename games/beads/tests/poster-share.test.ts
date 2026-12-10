@@ -179,7 +179,7 @@ describe('WXG-T-1187 Scenario 1 · 纪念卡钮组几何与命中同源', () => 
     openFirstCard(r);
     const texts = frameTexts(r.shell);
     expect(texts).toContain('分享海报');
-    expect(texts).toContain('返回');
+    expect(texts).toContain('关闭');
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
     r.shell.dispose();

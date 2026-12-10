@@ -175,8 +175,8 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
 
         const close = btn('level-detail', 'close-detail').box;
         expect(close.w, '刻槽热区 = TOUCH_MIN 88').toBe(88);
-        expect(close.x + close.w / 2, '✕ 在牌右上（模版 closeCenter 625.5）').toBe(625.5);
-        expect(close.y + close.h / 2, '✕ 中心 y_up = 1130').toBe(1130);
+        expect(close.x + close.w / 2, '✕ 在牌右上（模版 closeCenter 619）').toBe(619);
+        expect(close.y + close.h / 2, '✕ 中心 y_up = 1146').toBe(1146);
         expect(close.y, '✕ 不压开始钮').toBeGreaterThan(cta.y + cta.h);
 
         // 开始钮在牌内（底缘 = 内容框底，距牌底 54）；✕ 刻槽同样落在牌面右上。
@@ -236,11 +236,11 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         expect(badges.length, '三枚道具徽章（内缩到背景中央道具区）').toBe(3);
         // 关闭件 `[WXG-T-1220 §3.2-2]`：模版托管右上 ✕，`DIALOG_CLOSE` 统一档 44² / 臂 11，
         // 槽心改 tall 预设 closeCenter（625.5 / 1130： inset x 603.5 / y 1108）。
-        const inset = cmds.find((c) => c.kind === 'rect' && c.x === 603.5 && c.y === 1108 && c.w === 44 && c.h === 44);
+        const inset = cmds.find((c) => c.kind === 'rect' && c.x === 597 && c.y === 1124 && c.w === 44 && c.h === 44);
         expect(inset, '44² 凹槽外框（DIALOG_CLOSE 统一档）').toBeDefined();
-        const inlay = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 3 && c.x1 === 614.5 && c.x2 === 636.5);
+        const inlay = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 3 && c.x1 === 608 && c.x2 === 630);
         expect(inlay.length, '米白 ✕ 两笔').toBe(2);
-        const under = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 5 && c.x1 === 614.5 && c.x2 === 636.5);
+        const under = cmds.filter((c) => c.kind === 'line' && c.lineWidth === 5 && c.x1 === 608 && c.x2 === 630);
         expect(under.length, '✕ 深色垫底两笔').toBe(2);
         expect(texts.includes('✕'), '✕ 走嵌线，不再是文字').toBe(false);
         expect(cmds.some((c) => c.kind === 'blit' && c.textureId === LEVEL_DETAIL_TEXTURES.plaque), '无位图 ⇒ 木牌不 blit').toBe(false);

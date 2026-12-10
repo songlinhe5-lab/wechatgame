@@ -235,10 +235,9 @@ describe('EP15-S4 · 回放入口唯一性（§8-6 逐相位入口矩阵）', ()
     expect(failPanelLayout(true).buttons.some((b) => String(b.id) === 'replay')).toBe(false);
     expect(failPanelLayout(false).buttons.some((b) => String(b.id) === 'replay')).toBe(false);
     expect(sprintSettleLayout().buttons.some((b) => String(b.id) === 'replay')).toBe(false);
-    // FINISH 的 `replay` = 重玩关卡（重玩 ≠ 视频回放）⇒ 只认文案与 ClearPanel 的「回放」不同源。
-    expect(finishPanelLabel('replay')).toBe('重玩第 1 关');
-    expect(finishPanelLabel('replay')).not.toBe(clearPanelLabel('replay', false));
-    expect(finishPanelLayout(3).buttons.some((b) => b.id === 'replay')).toBe(true);
+    // FINISH 现为方案 A（「关闭」+「炫耀一下」），零视频回放入口。
+    expect(finishPanelLabel('close')).toBe('关闭');
+    expect(finishPanelLayout(3).buttons.some((b) => b.id === 'replay')).toBe(false);
   });
 
   it('play 相位点回放坐标：零动作（tapReplay 恒 false，相位 / 屏幕不变）', () => {

@@ -46,7 +46,7 @@ import { ResultPanelClock } from './result-panel';
 import type { ModalPhase } from '../../framework/index';
 
 /** 通关画面能请求的四件事（动作由 `BeadsGame` 执行；分享属平台层，见 `beads-shell`）。 */
-export type FinishPanelAction = 'replay' | 'sprint' | 'menu' | 'share';
+export type FinishPanelAction = 'replay' | 'sprint' | 'menu' | 'share' | 'close';
 
 export interface FinishButton {
   readonly id: FinishPanelAction;
@@ -76,6 +76,8 @@ export interface FinishPanelLayout {
   readonly rows: readonly FinishRow[];
   /** 三个按钮，视觉优先级序（主钮「重玩第 1 关」在前）。 */
   readonly buttons: readonly FinishButton[];
+  /** 右上叉热区（命中返 `'close'`，退回过关弹窗）。 */
+  readonly closeRect: PanelRect;
   /**
    * 作品陈列条（EP12-S7）：底板 + 逐关一格（与 `rows` 同序）。**纯展示、零热区**——
    * 不进 `buttons`，`hitFinishPanel` 永不命中它。
@@ -124,7 +126,7 @@ export function finishPanelLayout(levelCount: number, firstLevel = 1): FinishPan
 
 function build(levelCount: number, firstLevel: number): FinishPanelLayout {
   const band = FINISH_CONTENT_BAND;
-  const dlg = computeDialogLayout('tall', 3, false);
+  const dlg = computeDialogLayout('tall', 2, true);
   const content = dlg.content;
   const top = content.y + content.h;
   const titleY = dlg.titleCenter.cy;
@@ -146,14 +148,20 @@ function build(levelCount: number, firstLevel: number): FinishPanelLayout {
     });
   }
 
-  // WXG-T-405：三按钮横排 replay(主) / share(次) / menu(副) —— 直取模版 tall 钮行
-  // `dlg.buttons[0..2].hit`（146×76 视觉 / 88 热区）；`'sprint'` 分支保留备复建（不产出）。
+  // 方案 A：叠加在过关弹窗之上，底双钮 close(cancel) / share(confirm) + 右上叉。
   const buttons: FinishButton[] = [
-    { id: 'replay', rect: boxToRect(dlg.buttons[0]!.hit) },
+    { id: 'close', rect: boxToRect(dlg.buttons[0]!.hit) },
     { id: 'share', rect: boxToRect(dlg.buttons[1]!.hit) },
-    { id: 'menu', rect: boxToRect(dlg.buttons[2]!.hit) },
   ];
-  return { panel: boxToRect(dlg.plate), titleY, totalY, rows, buttons, shelf: buildShelf(levelCount, rows, content) };
+  return {
+    panel: boxToRect(dlg.plate),
+    titleY,
+    totalY,
+    rows,
+    buttons,
+    closeRect: boxToRect(dlg.closeHit!),
+    shelf: buildShelf(levelCount, rows, content),
+  };
 }
 
 /**
@@ -194,6 +202,7 @@ function buildShelf(
  * 定为本状态的推进出口之一），菜单钮按 v1.18 退为副钮，冲刺入口按 U1 保留分支。
  */
 export function finishPanelLabel(id: FinishPanelAction): string {
+  if (id === 'close') return '关闭';
   if (id === 'sprint') return '▶ 去冲刺';
   if (id === 'share') return '炫耀一下';
   if (id === 'menu') return '回主菜单';
@@ -204,8 +213,9 @@ export function finishPanelLabel(id: FinishPanelAction): string {
 export function hitFinishPanel(x: number, y: number): FinishPanelAction | null {
   // §20-4：命中与绘制同布局 —— 优先复用画笔刚建的缓存实例（按钮几何与关数 / 首行无关，
   // 见 `FINISH_BUTTONS`）；冷启无缓存时按单行建一份，不让缓存来回顶。
-  const buttons = _cache ? _cache.layout.buttons : finishPanelLayout(1).buttons;
-  for (const button of buttons) {
+  const layout = _cache ? _cache.layout : finishPanelLayout(1);
+  if (rectContains(layout.closeRect, x, y)) return 'close';
+  for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }
   return null;

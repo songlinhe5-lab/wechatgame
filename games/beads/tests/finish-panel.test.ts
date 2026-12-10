@@ -56,7 +56,7 @@ function tapClear(h: Harness, id: 'next' | 'sprint'): boolean {
 }
 
 /** 点通关画面的按钮。 */
-function tapFinish(h: Harness, id: 'replay' | 'sprint' | 'menu'): boolean {
+function tapFinish(h: Harness, id: 'close' | 'share'): boolean {
   const layout = finishPanelLayout(h.game.levelCount);
   const rect = layout.buttons.find((b) => b.id === id)!.rect;
   return h.game.tapDesign((rect.xMin + rect.xMax) / 2, (rect.yMin + rect.yMax) / 2);
@@ -92,10 +92,8 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     expect(layout.titleY).toBeGreaterThan(layout.totalY);
     expect(layout.totalY).toBeGreaterThan(layout.rows[0]!.y);
 
-    // WXG-T-177（用户 2026-09-19「去冲刺按钮先隐藏」）：去冲刺入口不再产出；
-    // 用户 2026-09-25 直派（core-loop v2.3）：补「回主菜单」副钮；
-    // WXG-T-405：补「炫耀」分享位 ⇒ 三格 replay(主) / share(次) / menu(副)。
-    expect(layout.buttons.map((b) => b.id)).toEqual(['replay', 'share', 'menu']);
+    // 方案 A：叠加在过关弹窗之上，底双钮 close / share + 右上叉。
+    expect(layout.buttons.map((b) => b.id)).toEqual(['close', 'share']);
     const lastRowY = layout.rows[layout.rows.length - 1]!.y;
     for (const button of layout.buttons) {
       expect(button.rect.yMax - button.rect.yMin).toBeGreaterThanOrEqual(TOUCH_MIN);
@@ -112,27 +110,26 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     }
   });
 
-  it('labels: main = 重玩第 1 关，副 = 回主菜单（去冲刺文案分支保留备复建）', () => {
-    expect(finishPanelLabel('replay')).toBe('重玩第 1 关');
-    expect(finishPanelLabel('menu')).toBe('回主菜单');
+  it('labels: 关闭 / 炫耀一下（去冲刺文案分支保留备复建）', () => {
+    expect(finishPanelLabel('close')).toBe('关闭');
+    expect(finishPanelLabel('share')).toBe('炫耀一下');
     expect(finishPanelLabel('sprint')).toBe('▶ 去冲刺');
     expect(FINISH_PANEL_TITLE).toContain('通关');
     expect(FINISH_MAX_STARS_PER_LEVEL).toBe(3);
   });
 
-  it('resolves hits inside the three buttons only（区外零响应）', () => {
+  it('resolves hits inside the two buttons & closeRect only（区外零响应）', () => {
     const layout = finishPanelLayout(EIGHT.length);
-    const primary = layout.buttons[0]!.rect;
+    const closeBtn = layout.buttons[0]!.rect;
     const shareBtn = layout.buttons[1]!.rect;
-    const secondary = layout.buttons[2]!.rect;
     const centre = (r: { xMin: number; xMax: number; yMin: number; yMax: number }) =>
       [(r.xMin + r.xMax) / 2, (r.yMin + r.yMax) / 2] as const;
 
-    expect(hitFinishPanel(...centre(primary))).toBe('replay');
+    expect(hitFinishPanel(...centre(closeBtn))).toBe('close');
     expect(hitFinishPanel(...centre(shareBtn))).toBe('share');
-    expect(hitFinishPanel(...centre(secondary))).toBe('menu');
-    // 三钮间缝隙 + 总览行 + 屏幕死角：全部零命中（§2.3 面板外零响应）。
-    expect(hitFinishPanel(primary.xMax + 5, primary.yMin + 5)).toBeNull();
+    expect(hitFinishPanel(...centre(layout.closeRect))).toBe('close');
+    // 两钮间缝隙 + 总览行 + 屏幕死角：全部零命中（§2.3 面板外零响应）。
+    expect(hitFinishPanel(closeBtn.xMax + 5, closeBtn.yMin + 5)).toBeNull();
     expect(hitFinishPanel(DESIGN_W / 2, layout.rows[0]!.y)).toBeNull();
     expect(hitFinishPanel(0, 0)).toBeNull();
   });
@@ -200,7 +197,7 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     expect(h.game.phase).toBe('playing');
     expect(h.game.levelIndex).toBe(1);
 
-    // 第 8 关通过 → 进 FINISH，且**通关画面开**、结算面板退场（不叠两层）。
+    // 第 8 关通过 → 进 FINISH，且**通关画面开**、结算面板保留在底下（方案 A）。
     h.game.goToLevel(7);
     fillBoard(h);
     expect(h.game.phase).toBe('level-clear');
@@ -209,9 +206,9 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     expect(tapClear(h, 'next')).toBe(true);
     expect(h.game.phase).toBe('finish');
     expect(h.game.finishPanel.visible).toBe(true);
-    expect(h.game.clearPanel.interactive).toBe(false); // 交接：立即不再接受点击
-    h.advance(0.2); // 结算面板 150ms 淡出走完
-    expect(h.game.clearPanel.visible).toBe(false);
+    expect(h.game.clearPanel.visible).toBe(true);
+    h.advance(0.2);
+    expect(h.game.clearPanel.visible).toBe(true);
     expect(h.game.snapshot.finishPanelVisible).toBe(true);
   });
 
@@ -238,44 +235,24 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     // 淡出期（close 后 150ms 内）点按钮也不生效。
     h.game.finishPanel.close();
     h.advance(0.05);
-    expect(tapFinish(h, 'replay')).toBe(false);
+    expect(tapFinish(h, 'close')).toBe(false);
     expect(h.game.phase).toBe('finish');
   });
 
-  it('§8-8: FINISH replays from level 1 (normal) and the secondary asks for menu', () => {
-    // ① 主钮「重玩第 1 关」→ 从第 1 关重开（整轮重玩）。
-    const replay = createBeadsHarness({
+  it('§8-8: FINISH 点「关闭」或右上叉退回过关弹窗（clearPanel 保持可见）', () => {
+    const h = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel({ id: 211 })],
-      saveKey: 'wxgame.beads.test.fin-replay',
+      saveKey: 'wxgame.beads.test.fin-close',
     });
-    replay.game.goToLevel(0);
-    reachFinish(replay);
-    expect(tapFinish(replay, 'replay')).toBe(true);
-    expect(replay.game.phase).toBe('playing');
-    expect(replay.game.levelIndex).toBe(0);
-    expect(replay.game.mode).toBe('normal');
-    replay.advance(0.2);
-    expect(replay.game.finishPanel.visible).toBe(false); // 淡出跑完
-
-    // ② 用户 2026-09-25 直派（core-loop v2.3）：副钮「回主菜单」→ 上报菜单意图
-    //（go-menu 同通道，pause-settings §2.2 判例：上报意图、切屏归 shell）；
-    // game 相位不动（shell 接管，与暂停面板 go-menu 同判例）。
-    let menuCalls = 0;
-    const withShell = createBeadsHarness({
-      noAssemble: true,
-      levels: [simpleTestLevel({ id: 212 })],
-      saveKey: 'wxgame.beads.test.fin-menu',
-      onMenuRequest: () => {
-        menuCalls++;
-      },
-    });
-    reachFinish(withShell);
-    expect(withShell.game.finishPanel.visible).toBe(true);
-    expect(tapFinish(withShell, 'menu')).toBe(true);
-    expect(menuCalls).toBe(1);
-    expect(withShell.game.phase).toBe('finish');
-    expect(withShell.game.mode).toBe('normal');
+    h.game.goToLevel(0);
+    reachFinish(h);
+    expect(h.game.clearPanel.visible).toBe(true);
+    expect(tapFinish(h, 'close')).toBe(true);
+    expect(h.game.phase).toBe('level-clear');
+    expect(h.game.clearPanel.visible).toBe(true);
+    h.advance(0.2);
+    expect(h.game.finishPanel.visible).toBe(false); // 淡出跑完
   });
 
   it('collects per-level best stars into the snapshot overview', () => {

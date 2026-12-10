@@ -50,10 +50,10 @@ let _galleryData: MetaViewData | null = null;
 let _galleryLayout: readonly MetaButton[] = [];
 let _galleryPalette: BeadsPalette | null = null;
 const _galleryBtns: MutableDialogButtonSpec[] = [
-  { label: '返回', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '关闭', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 const _cardBtns: MutableDialogButtonSpec[] = [
-  { label: '返回', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '关闭', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '禅意重拼', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '分享海报', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];

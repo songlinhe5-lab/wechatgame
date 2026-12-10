@@ -608,7 +608,7 @@ export const CONFETTI_SPAWN_STEP_Y = 60;
  * （plate 549×586，plate.yMax 960），禁飞带随之重推；旧「与 finish 货架共用下沿」
  * 语义随货架入牌作废（confetti 仅在过关臂起，finish 无关）。
  */
-export const CONFETTI_NOFLY_YMIN = 428;
+export const CONFETTI_NOFLY_YMIN = 392;
 export const CONFETTI_NOFLY_YMAX = 960;
 /** 零 RNG 分布参数（承 `comboParticleOffsets` 判例）：x = 750 × frac(idx × 0.618)；phase = idx × 137.5°。 */
 export const CONFETTI_GOLDEN_RATIO = 0.618;

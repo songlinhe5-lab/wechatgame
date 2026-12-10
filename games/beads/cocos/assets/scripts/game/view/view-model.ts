@@ -214,10 +214,10 @@ const BUY_SCRIM_SCOPE_ID = 'buy:scrim';
 /** 买确认遮罩采样复用写槽（热路径零分配）。 */
 const BUY_MOTION_BUF: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
 
-/** 快照里当前可见的相位面板（多者同时可见属异常，按固定优先级取第一）。 */
+/** 快照里当前可见的相位面板（方案 A：`finish` 叠加在 `clear` 之上 ⇒ 优先级高于 `clear`）。 */
 export function panelOf(snap: BeadsSnapshot): PlayPanelName | null {
-  if (snap.clearPanelVisible) return 'clear';
   if (snap.finishPanelVisible) return 'finish';
+  if (snap.clearPanelVisible) return 'clear';
   if (snap.panelVisible) return 'pause';
   if (snap.sprintSettleVisible) return 'sprint-settle';
   if (usesFailOverlay(snap)) return 'fail';
@@ -298,7 +298,7 @@ function drawPausePanel(
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('tall', 2, true),
+    computeDialogLayout('medium', 2, true),
     {
       titleKey: 'pause',
       title: '暂停',
@@ -943,12 +943,11 @@ function drawConfetti(
 /** 通关底三钮复用写槽（`[0..2]` 与命中同源 `dlg.buttons[0..2]`：replay 主 / share 次 / menu 副）。
  * `T-Fix-01`（spec §3.1 行 7）：share「炫耀一下」= 木面确认族 ⇒ variant `confirm`（金面）。 */
 const FINISH_BTN_BUF: MutableDialogButtonSpec[] = [
-  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
-  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
-/** 底三钮 id 序（与 `FINISH_BTN_BUF` 槽位一一对应）。 */
-const FINISH_ROW_IDS = ['replay', 'share', 'menu'] as const;
+/** 底双钮 id 序（与 `FINISH_BTN_BUF` 槽位一一对应）。 */
+const FINISH_ROW_IDS = ['close', 'share'] as const;
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 版面经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _finishSnap: BeadsSnapshot | null = null;
 let _finishPalette: BeadsPalette | null = null;
@@ -995,11 +994,12 @@ function drawFinishPanel(
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('tall', 3, false),
+    computeDialogLayout('tall', 2, true),
     {
       // 标题按范围分档（`[WXG-T-923]`）：全部开放内容通关 =「全部通关」；其余章末 =「本章通关」。
       titleKey: snap.finishAllClear ? 'finishAll' : 'finishChapter',
       title: snap.finishAllClear ? FINISH_PANEL_TITLE : FINISH_PANEL_TITLE_CHAPTER,
+      closePressed: snap.pressedButton === 'close',
       contentFrame: false,
       clipContent: true,
       modalState: snap.finishPanelModalState,
@@ -1021,7 +1021,7 @@ function drawFinishContent(
   geo: ModalFrameGeometry,
 ): void {
   const band = FINISH_CONTENT_BAND;
-  const content = computeDialogLayout('tall', 3, false).content;
+  const content = computeDialogLayout('tall', 2, true).content;
   const top = content.y + content.h;
 
   // 顶部 3 段庆祝色带（spec §3.2-6：高 10、各占 content.w/3，落内容区顶缘 [top−10, top]；

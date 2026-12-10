@@ -99,13 +99,11 @@ describe('P0-1 第一章收尾（core-loop §8-8）', () => {
     h.advance(1 / 60);
     expect(h.game.phase).toBe('finish');
 
-    const replay = centre(finishPanelLayout(9).buttons.find((b) => b.id === 'replay')!.rect);
-    h.game.tapDesign(replay.x, replay.y);
+    const close = centre(finishPanelLayout(9).buttons.find((b) => b.id === 'close')!.rect);
+    h.game.tapDesign(close.x, close.y);
     h.advance(1 / 60);
 
-    expect(h.game.phase).toBe('playing');
-    expect(h.game.mode).toBe('normal');
-    expect(h.game.levelIndex).toBe(0);
+    expect(h.game.phase).toBe('level-clear');
   });
 
   it('回归：非 boss 关表仍按「全局末关 ⇒ FINISH」收尾', () => {

@@ -65,7 +65,7 @@ export const PHASE_TRANSITIONS: Readonly<Record<BeadsPhase, readonly BeadsPhase[
   paused: ['playing'],
   'level-clear': ['playing', 'finish'],
   'game-over': ['playing'],
-  finish: ['playing'],
+  finish: ['playing', 'level-clear'],
 };
 
 /** Mutable per-cell view struct — reused, never retained (hot-path rule). */

@@ -37,6 +37,7 @@ export interface PanelRouterHost {
   startSprintRun(): void;
   restartRun(): void;
   openMenu(): void;
+  closeFinish(): boolean;
   /** EP15-S4：结算面板「回放」钮（壳层接管：进入回放页 / 无录像时零事件）。 */
   openReplay(): void;
   applyPanelAction(action: PausePanelAction): void;
@@ -138,7 +139,8 @@ export class PanelRouter {
         const action: FinishPanelAction | null = h.finishPanel.hitTest(x, y);
         if (!action) return false;
         h.sfx(AUDIO_CLIP_UI_TAP);
-        if (action === 'replay') h.restartRun();
+        if (action === 'close') h.closeFinish();
+        else if (action === 'replay') h.restartRun();
         else if (action === 'menu') h.openMenu();
         else if (action === 'share') h.share();
         else h.startSprintRun();

@@ -90,28 +90,28 @@ describe('Scenario 1 —— 三档预设几何、内容限定与布局缓存', (
     expect(l2.buttons[0]!.visual.y).toBe(l2.plate.y + 54);
   });
 
-  it('medium 549×586：内容框 456×256 顶距 140、双钮 216×76 距 24 离底 90（内距 140/90/46 经用户 2026-12-09 拍板微调，出处 kit spec §3.1；非 Figma 434:126 逐像素）', () => {
+  it('medium 581×586：内容框 456×292 顶距 140、双钮 216×76 距 24 离底 54', () => {
     const l = computeDialogLayout('medium', 2);
-    expect(l.plate.w).toBe(549);
+    expect(l.plate.w).toBe(581);
     expect(l.plate.h).toBe(586);
     expect(l.content.w).toBe(456);
-    expect(l.content.h).toBe(256);
+    expect(l.content.h).toBe(292);
     expect(l.plate.y + l.plate.h - (l.content.y + l.content.h)).toBe(140);
     const b0 = l.buttons[0]!;
     const b1 = l.buttons[1]!;
     expect(b0.visual.w).toBe(216);
     expect(b0.visual.h).toBe(76);
     expect(b1.visual.x - (b0.visual.x + b0.visual.w)).toBe(24);
-    expect(b0.visual.y - l.plate.y).toBe(90);
-    expect(b1.visual.x + b1.visual.w - l.plate.x).toBe(549 - 46.5); // 行居中（总宽 456 ⇒ 左右缘距各 46.5）
+    expect(b0.visual.y - l.plate.y).toBe(54);
+    expect(b1.visual.x + b1.visual.w - l.plate.x).toBe(581 - 62.5); // 行居中（总宽 456 ⇒ 左右缘距各 62.5）
   });
 
-  it('short 549×404：内容宽 456 高 74、双钮热区高 88、叉热区 56² 与内容零重叠', () => {
+  it('short 581×404：内容宽 456 高 110、双钮热区高 88、叉热区 56² 与内容零重叠', () => {
     const l = computeDialogLayout('short', 2);
-    expect(l.plate.w).toBe(549);
+    expect(l.plate.w).toBe(581);
     expect(l.plate.h).toBe(404);
     expect(l.content.w).toBe(456);
-    expect(l.content.h).toBe(74);
+    expect(l.content.h).toBe(110);
     expect(l.buttons[0]!.hit.h).toBe(TOUCH_MIN);
     expect(l.closeHit!.w).toBe(DIALOG_CLOSE.hitMin);
     expect(l.closeHit!.h).toBe(DIALOG_CLOSE.hitMin);
@@ -360,7 +360,7 @@ describe('Scenario 6 —— 边界、越界输入与异常安全', () => {
     expect(computeDialogLayout('short', 2, true, -12)).toBe(base);
     expect(computeDialogLayout('short', 2, true, Number.POSITIVE_INFINITY)).toBe(base);
     const tiny = computeDialogLayout('short', 2, true, 100);
-    expect(tiny.plate.h).toBe(140 + 76 + 24 + 90);
+    expect(tiny.plate.h).toBe(140 + 76 + 24 + 54);
     expect(tiny.content.h).toBe(0);
     expect(computeDialogLayout('short', 2, true, 440).plate.h).toBe(440);
   });

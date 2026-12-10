@@ -89,8 +89,8 @@ describe('WXG-T-605 · 木牌版面单源（`[WXG-T-1220 §3.2-3]` tall 模版 +
         const band = levelsBand();
         const plateBox = levelDetailPlate();
         expect(exits[0]!.box).toEqual({
-            x: 581.5,
-            y: plateBox.y + plateBox.h - 59 - 44,
+            x: 575,
+            y: plateBox.y + plateBox.h - 43 - 44,
             w: 88,
             h: 88,
         });

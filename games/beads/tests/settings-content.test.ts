@@ -230,9 +230,9 @@ describe('UI-30 · SettingsContent', () => {
         const close = buttons.find((b) => b.id === 'close-settings')!;
         // 与模版单源同槽（`computeDialogLayout('tall',0,true).closeHit`：closeInsetRight 40 /
         // closeInsetTop 59 ⇒ 中心 625.5 / 1130）+ 88² 最小触控档。
-        expect(close.box).toEqual({ x: 625.5 - 44, y: 1130 - 44, w: 88, h: 88 });
+        expect(close.box).toEqual({ x: 619 - 44, y: 1146 - 44, w: 88, h: 88 });
         expect(buttons.filter((b) => b.id === 'dismiss-settings')).toHaveLength(4);
-        expect(hitTestMeta('settings', 625.5, 1130)?.id).toBe('close-settings');
+        expect(hitTestMeta('settings', 619, 1146)?.id).toBe('close-settings');
         expect(hitTestMeta('settings', 375, 1200)?.id).toBe('dismiss-settings'); // 牌下方
         expect(hitTestMeta('settings', 10, 700)?.id).toBe('dismiss-settings'); // 牌左侧
         // 牌内、可视窗外（窗下缘 243 以下）的空白 = 零命中（不误关、不误点）。

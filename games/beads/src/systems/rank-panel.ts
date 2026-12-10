@@ -111,7 +111,7 @@ export const RANK_DAILY_RULE_LINES: readonly string[] = [
   '品质分 = 星级×1000 + 剩余时间×1000',
   '今日榜 = 当日最佳分 · 每日 0 点清零',
 ];
-export const RANK_BUTTON_BACK = '返回';
+export const RANK_BUTTON_BACK = '关闭';
 export const RANK_BUTTON_SETTINGS = '去设置开启';
 /** 副标题 `总榜 · 共 N 位好友上榜` 的分隔符（ready 态拼接）。 */
 export const RANK_SUBTITLE_SEP = ' · ';

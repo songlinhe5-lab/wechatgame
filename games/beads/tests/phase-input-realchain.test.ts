@@ -64,7 +64,7 @@ function clearButton(id: 'next' | 'sprint', lastLevel: boolean): { x: number; y:
   return centre(button.rect);
 }
 
-function finishButton(id: 'replay' | 'sprint', levelCount: number): { x: number; y: number } {
+function finishButton(id: 'close' | 'share', levelCount: number): { x: number; y: number } {
   const button = finishPanelLayout(levelCount).buttons.find((b) => b.id === id);
   if (!button) throw new Error(`finish panel: no button "${id}"`);
   return centre(button.rect);
@@ -214,22 +214,20 @@ describe('面板四相位 · 真链输入触达（input-control §2.3 / §8-8|pa
     expect(real.game.levelIndex).toBe(bypass.game.levelIndex);
   });
 
-  // §2.3「FINISH：仅面板按钮」（ux-spec §4：重玩第 1 关；**WXG-T-177 去冲刺已隐藏**）。
-  it('finish：真链点「重玩第 1 关」→ 真回第 1 关 playing（与同坐标 tapDesign 一致）', () => {
+  // §2.3「FINISH：仅面板按钮」（方案 A：叠加在过关之上，点「关闭」退回 level-clear）。
+  it('finish：真链点「关闭」→ 退回 level-clear（与同坐标 tapDesign 一致）', () => {
     const levels = [simpleTestLevel()];
     const { real, bypass } = mkPair('wxgame.beads.test.rc-finish', levels);
     setupFinish(real);
     setupFinish(bypass);
     expect(real.game.phase).toBe(bypass.game.phase);
 
-    const replay = finishButton('replay', levels.length);
-    tapInFrame(real, replay.x, replay.y);
-    bypass.game.tapDesign(replay.x, replay.y);
+    const close = finishButton('close', levels.length);
+    tapInFrame(real, close.x, close.y);
+    bypass.game.tapDesign(close.x, close.y);
 
-    expect(real.game.phase).toBe('playing'); // 改码前此断言红
-    expect(bypass.game.phase).toBe('playing');
-    expect(real.game.levelIndex).toBe(0);
-    expect(real.game.levelIndex).toBe(bypass.game.levelIndex);
+    expect(real.game.phase).toBe('level-clear');
+    expect(bypass.game.phase).toBe('level-clear');
   });
 });
 

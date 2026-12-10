@@ -371,6 +371,7 @@ export class BeadsGame {
   private _finishStartIndex = -1;
   /** `[WXG-T-923]` 本次 FINISH 是否 = 全部开放内容通关（标题分档：全部通关 / 本章通关）。 */
   private _finishAllClear = false;
+  private _finishReturnToClear = false;
   /**
    * S7 冲刺结算面板（`ux-spec §3.5` **左列**，WXG-T-067）：冲刺归零时复用 `GAME_OVER`
    * 相位展示「单局 / 最高梯位 / 最高连击」+ 双钮（再来一局 / 返回关卡），且**不出现**
@@ -1015,6 +1016,7 @@ export class BeadsGame {
       startSprintRun() { self._startSprintRun(); },
       restartRun() { self.restartRun(); },
       openMenu() { self._onMenuRequest?.(); }, // core-loop v2.3：go-menu 同通道（pause-settings §2.2 判例）
+      closeFinish() { return self.closeFinish(); },
       openReplay() { self._onReplayRequest?.(); }, // EP15-S4：结算「回放」钮 → 壳层回放页
       applyPanelAction(action: PausePanelAction) { self._applyPanelAction(action); },
       share() { self._share(); },
@@ -2859,6 +2861,15 @@ export class BeadsGame {
     });
   }
 
+  /** From the FINISH screen: close finish overlay and return to the underlying clear panel. */
+  closeFinish(): boolean {
+    if (this._machine.current !== 'finish') return false;
+    this._finishReturnToClear = true;
+    this._finishPanel.close();
+    this._machine.transition('level-clear');
+    return true;
+  }
+
   /** From the FINISH screen: replay the whole normal campaign from level 1. */
   restartRun(): boolean {
     if (this._machine.current !== 'finish') return false;
@@ -3138,6 +3149,10 @@ export class BeadsGame {
       })
       .addState('level-clear', {
         onEnter: (game) => {
+          if (game._finishReturnToClear) {
+            game._finishReturnToClear = false;
+            return;
+          }
           // `[WXG-T-1154 · P1-6]` 末珠同帧齐色 ⇒ 作废单色让位门：`combo_t3` 和弦与
           // medium 触觉不得泄漏到通关面板期（引爆通道让位给 G4 过关波浪）。
           game._fx.clearColorWavePending();
@@ -4194,9 +4209,7 @@ export class BeadsGame {
       this._finishStartIndex = allClear || range === undefined ? 0 : range[0] - 1;
       this._finishEndIndex = allClear ? this._levels.length - 1 : this._levelIndex;
       this._finishAllClear = allClear;
-      // 交接给通关画面：结算面板必须退场，否则它 150ms 的淡出会从通关画面后面透出来
-      // （两个面板都画全屏遮罩，叠着会看到两层）。
-      this._clearPanel.close();
+      // 方案 A：通关画面叠加在过关弹窗之上，保留 `_clearPanel` 不关（关闭通关画面即退回过关弹窗）。
       this._machine.transition('finish');
       this._onAfterClearAdvance?.(); // [WXG-T-1191] 通关腿自然断点（shell 评估，非阻断，§3.5.3）
       return;

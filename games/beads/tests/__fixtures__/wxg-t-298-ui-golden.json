@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "5eab1292 · 干净隔离树（木钮渐变上下颠倒返工后）",
+  "capturedFrom": "07104512 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "4d7ceba117b4d3898b33f8d14d0f49887605bb92d4a2c7262a1331c7275b6f74",
+      "sha": "f13cbec745fb94c25b4203b64bfc2015b95e9a932979c57860f050bc11cd3056",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "8dd4f1365e0c2956b7e49c6d452400591161bfea389767503a332aee6b8766cb",
+      "sha": "0ca2f27545d617aa31266d83cf1fefd5df53e0a5b3646dbee780b6812b24b4d2",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -120,7 +120,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "3a21645b51694dfb8c62c9b5a435531309189076070b869a0220a018833a3944",
+      "sha": "4c51810f6dc838af4049919d3bcefbd2cc75683af384efe3f489c32ea2c64b8a",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "6737e68a62b50b003115c44225a5599d8095807dd918124c169e9004ef7abff1",
+      "sha": "53be62ea1984feb4c80b6cb0e72d816ce05c1d02aba7490acd2367d2430af5bc",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -193,7 +193,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "bd734cdd463f56cb0b989d3887a3e6228a2cb4bb4262f40ffafa95dfcd4cbe43",
+      "sha": "658c054ebfda710ca4aac17cb299897c050425160786828eeeaf0d5a094da5a5",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -216,7 +216,7 @@
         "text": 18,
         "circle": 3
       },
-      "sha": "193ecfd1198629074dad2422371afc8763239a8f6d721dc603ae87623f55c98e",
+      "sha": "937d965bd38226ecad924234d9795a5fb426905e91b23135e119fb7eda4b8e9a",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -239,7 +239,7 @@
         "containerEnd": 3,
         "text": 26
       },
-      "sha": "5ceaa30080f33c1892fbcf11d2867de0c573652e8b8f39c5d41d88bedd5c162c",
+      "sha": "6e61d525c36d2b1cd32a8b22d7f33d74cfc9ff4424733e35231d045bfad28eb6",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "d46cf8ed8dd996c607fea09f78dbcb3e3ff47d557d6acf678a1eaafc0e7469fc",
+      "sha": "f9716d5b9ce10bdd7c375b2d8c996ce34639a0fdcf9346b82387891ce160f640",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -277,19 +277,19 @@
         "overlay": "none",
         "phase": "finish"
       },
-      "total": 660,
+      "total": 659,
       "kinds": {
         "polygon": 159,
-        "rect": 313,
-        "line": 101,
+        "rect": 308,
+        "line": 106,
         "circle": 63,
         "container": 3,
         "containerEnd": 3,
-        "text": 16,
+        "text": 15,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "ee9ed7f97302b9fb8592682dbda2d1f37d8b63ecfe0635a52c5314262eeaba75",
+      "sha": "3700a58354d2c49665ba5ee9d369065fd20f84d3cd724855e0e7e3fef56e7f33",
       "background": "#F1E8D8",
       "transform": null
     }

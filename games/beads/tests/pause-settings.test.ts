@@ -396,7 +396,7 @@ describe('S9 pause & settings', () => {
       expect(rectsOverlap(layout.panel, CAPSULE_AVOID)).toBe(false);
       // `[WXG-T-1170]` Figma 位图全还原：木板 581×1044（稿 `644:73`）。
       expect(layout.panel.xMax - layout.panel.xMin).toBe(581);
-      expect(layout.panel.yMax - layout.panel.yMin).toBe(1044);
+      expect(layout.panel.yMax - layout.panel.yMin).toBe(586);
       // 避让实算：plate yMax = (1334+1044)/2 = 1189 < CAPSULE_AVOID.yMin 1214 ✓。
       // 三钮、零设置项（v1.8 终态）。
       expect(layout.buttons.map((b) => b.id)).toEqual(['resume', 'toggle-assist', 'restart', 'go-menu']);

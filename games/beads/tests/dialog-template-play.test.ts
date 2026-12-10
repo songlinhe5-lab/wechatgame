@@ -123,14 +123,14 @@ const ROWS: readonly {
   readonly layout: () => { readonly panel: PanelRect; readonly buttons: readonly { readonly rect: PanelRect }[] };
   readonly close: boolean;
 }[] = [
-  { name: 'pause', dlg: () => computeDialogLayout('tall', 2, true), layout: () => pausePanelLayout('normal'), close: true },
+  { name: 'pause', dlg: () => computeDialogLayout('medium', 2, true), layout: () => pausePanelLayout('normal'), close: true },
   { name: 'timeout(revive)', dlg: () => computeDialogLayout('medium', 0, true), layout: () => failPanelLayout(true), close: true },
   { name: 'timeout(retry-only)', dlg: () => computeDialogLayout('short', 0, true), layout: () => failPanelLayout(false), close: true },
   { name: 'giveUpConfirm', dlg: () => computeDialogLayout('short', 2, true), layout: () => { const l = failConfirmLayout(); return { panel: l.plate, buttons: l.buttons }; }, close: true },
   { name: 'buyConfirm', dlg: () => computeDialogLayout('short', 2, true), layout: () => buyConfirmLayout(), close: true },
   { name: 'clear', dlg: () => computeDialogLayout('medium', 3, false), layout: () => clearPanelLayout({ lastLevel: false }), close: false },
   { name: 'sprint-settle', dlg: () => computeDialogLayout('medium', 2, false), layout: () => sprintSettleLayout(), close: false },
-  { name: 'finish', dlg: () => computeDialogLayout('tall', 3, false), layout: () => finishPanelLayout(9), close: false },
+  { name: 'finish', dlg: () => computeDialogLayout('tall', 2, true), layout: () => finishPanelLayout(9), close: true },
 ];
 
 /** 底钮行过滤：hit 框 = `216/146 × 88`（`DIALOG_BUTTON_ROW` 两档 × `hitMinH`），按 x 升序。 */
@@ -195,11 +195,12 @@ describe('包 3 回归门 · Scenario 1 全量切入与静态零残留', () => {
     for (const row of ROWS) expectTemplateAligned(row);
   });
 
-  it('叉显隐规则：pause/timeout/giveUpConfirm/buyConfirm 有叉框（= closeHit 单源），clear/sprint/finish 隐叉', () => {
+  it('叉显隐规则：pause/timeout/giveUpConfirm/buyConfirm/finish 有叉框（= closeHit 单源），clear/sprint 隐叉', () => {
     const withClose: [string, PanelRect, PanelRect][] = [
-      ['pause', pausePanelLayout('normal').closeRect, boxToRect(computeDialogLayout('tall', 2, true).closeHit!)],
+      ['pause', pausePanelLayout('normal').closeRect, boxToRect(computeDialogLayout('medium', 2, true).closeHit!)],
       ['giveUpConfirm', failConfirmLayout().closeRect, boxToRect(computeDialogLayout('short', 2, true).closeHit!)],
       ['buyConfirm', buyConfirmLayout().closeRect, boxToRect(computeDialogLayout('short', 2, true).closeHit!)],
+      ['finish', finishPanelLayout(9).closeRect, boxToRect(computeDialogLayout('tall', 2, true).closeHit!)],
     ];
     for (const [name, got, want] of withClose) expect(sameRect(got, want), `${name} closeRect ≡ closeHit`).toBe(true);
     for (const revive of [true, false] as const) {
@@ -210,7 +211,6 @@ describe('包 3 回归门 · Scenario 1 全量切入与静态零残留', () => {
     // 隐叉档：面板布局不暴露任何叉框（强决策弹窗无关闭出口）。
     expect((clearPanelLayout({ lastLevel: false }) as unknown as Record<string, unknown>).closeRect).toBeUndefined();
     expect((sprintSettleLayout() as unknown as Record<string, unknown>).closeRect).toBeUndefined();
-    expect((finishPanelLayout(9) as unknown as Record<string, unknown>).closeRect).toBeUndefined();
   });
 });
 

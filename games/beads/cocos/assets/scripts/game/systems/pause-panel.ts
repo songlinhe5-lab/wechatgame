@@ -125,12 +125,12 @@ let _sprintH = -1;
 function normalLayout(): PausePanelLayout {
   const h = liveDesignHeight();
   if (_normal && _normalH === h) return _normal;
-  const dlg = computeDialogLayout('tall', 2, true);
+  const dlg = computeDialogLayout('medium', 2, true);
   const content = dlg.content;
   const buttons: PanelButton[] = [];
 
-  // 上两特化大钮（稿 650:71 / 654:71）：继续在上、托管在下，间距 24，垂直居中于内容区。
-  const gap = 24;
+  // 上两特化大钮（稿 650:71 / 654:71）：继续在上、托管在下，间距 20，垂直居中于内容区（260 ≤ 292）。
+  const gap = 20;
   const totalH = PAUSE_BTN.resume.h + gap + PAUSE_BTN.assist.h;
   const top = content.y + (content.h - totalH) / 2;
   const cx = content.x + content.w / 2;

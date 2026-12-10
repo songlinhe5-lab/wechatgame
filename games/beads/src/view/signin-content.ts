@@ -81,7 +81,7 @@ let _signinData: MetaViewData | null = null;
 let _signinCells: readonly SigninBox[] = [];
 const _signinBtns: MutableDialogButtonSpec[] = [
     { label: '领取', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button },
-    { label: '返回', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
+    { label: '关闭', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
 ];
 
 /** 内容腿（模版 `content` 盒内）：副标题 → 7 格 → 提示行；锚取已换算盒，长度/字号过 `frame*`。 */

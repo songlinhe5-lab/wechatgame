@@ -53,9 +53,9 @@ function callsOf(fn: (b: RenderModelBuilder) => void): Call[] {
 }
 
 describe('SigninContent · 七日签到（Figma 512:36 定稿）', () => {
-    it('木牌几何：medium 模版单源 549×586 居中，内容框 456×256', () => {
-        expect(PLATE).toMatchObject({ x: 100.5, y: 374, w: 549, h: 586 });
-        expect(CONTENT).toMatchObject({ x: 147, y: 564, w: 456, h: 256 });
+    it('木牌几何：medium 模版单源 581×586 居中，内容框 456×292', () => {
+        expect(PLATE).toMatchObject({ x: 84.5, y: 374, w: 581, h: 586 });
+        expect(CONTENT).toMatchObject({ x: 147, y: 528, w: 456, h: 292 });
         expect(SIGNIN_TITLE).toBe('七日签到');
         expect(SIGNIN_HINT).toBe('每日限领一次 · 断签不清零');
     });
@@ -105,7 +105,7 @@ describe('SigninContent · 七日签到（Figma 512:36 定稿）', () => {
     it('按钮行：领取（confirm）居左、返回（cancel）居右，整行居中 @x=147/387，模版钮 216×76 距 24', () => {
         const claim = DLG.buttons[0]!.visual;
         const back = DLG.buttons[1]!.visual;
-        expect(claim).toMatchObject({ x: 147, y: 464, w: 216, h: 76 });
+        expect(claim).toMatchObject({ x: 147, y: 428, w: 216, h: 76 });
         expect(back.x).toBe(387);
         expect(back.x - (claim.x + claim.w)).toBe(24);
         // 热区与模版同引用（同心外扩至 `TOUCH_MIN`，⛔ 不再按稿面 60 高自算）。

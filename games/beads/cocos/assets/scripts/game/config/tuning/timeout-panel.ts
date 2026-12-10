@@ -26,7 +26,7 @@ export const TIMEOUT_GEO = {
    * 重试钮上移进主钮槽、牌底留白 90 不变 ⇒ 不出现「一大块空木面」。
    * 两档共用同一张位图，靠九宫格纵向压中段（{@link slice}）。
    */
-  plate: { w: 549, h: 586, hRetryOnly: 404 },
+  plate: { w: 581, h: 586, hRetryOnly: 404 },
   /** 板标题「时间到」（`231:284`，Chiron GoRound TC ExtraBold 64）：牌内中线。 */
   title: { cyDown: 92 },
   /**

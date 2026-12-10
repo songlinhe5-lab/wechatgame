@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { PausePanel, pausePanelLayout } from '../src/systems/pause-panel.js';
-import { PANEL_IN_MS, PANEL_OUT_MS, PAUSE_PANEL_H } from '../src/config/tuning.js';
+import { PANEL_IN_MS, PANEL_OUT_MS } from '../src/config/tuning.js';
 
 describe('UI-31 · PauseModal', () => {
     it('开合动画由 ModalLifecycle 驱动：入场合可点，关合即零响应', () => {
@@ -47,7 +47,7 @@ describe('UI-31 · PauseModal', () => {
     it('v1.8 三钮 + EP15-S2 托管行：继续 / 托管 / 重玩本关 / 回主菜单，零设置项', () => {
         for (const mode of ['normal', 'sprint'] as const) {
             const layout = pausePanelLayout(mode);
-            expect(layout.panel.yMax - layout.panel.yMin).toBe(PAUSE_PANEL_H);
+            expect(layout.panel.yMax - layout.panel.yMin).toBe(586);
             expect(layout.buttons.map((b) => b.id)).toEqual(['resume', 'toggle-assist', 'restart', 'go-menu']);
         }
     });
