@@ -9,11 +9,9 @@
  * pause / clear / fail / sprint-settle / finish / banners + confetti sandwich.
  */
 
-import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import type { RenderModelBuilder } from '@wxgame/framework';
 import {
-  CLEAR_BTN_SLICE,
   CLEAR_CONTENT_BAND,
-  CLEAR_PAPER_BTN_SLICE,
   DESIGN_W,
   FINISH_CONTENT_BAND,
   FINISH_STAR_SIZE,
@@ -57,6 +55,7 @@ import {
   sprintSettleRows,
 } from '../systems/sprint-settle.js';
 import { drawLevelThumb } from './menu-signage.js';
+import { drawDialogActionButton } from './dialog-shell.js';
 import {
   confettiFrame,
   confettiIsForeground,
@@ -791,45 +790,15 @@ function drawClearContent(
     const r = layout.buttons[3]!.rect;
     const label = clearPanelLabel('replay', snap.clearLastLevel, snap.mode);
     const pressed = snap.pressedButton === 'replay';
-    const by = r.yMin + pressDy(snap, 'replay');
     const x = frameX(geo, r.xMin);
-    const y = frameY(geo, by);
     const w = frameLen(geo, r.xMax - r.xMin);
     const h = frameLen(geo, r.yMax - r.yMin);
-    // [用户 2026-12-10 裁「结算专属钮与通用钮纹理不一致 ⇒ 统一用通用 paper/wood」]
-    // 不再走 `clearMenuBtn` / `clearNextBtn` 专属纹（资源文件保留，退役不删）。
-    if (menuBitmapReady(MENU_TEXTURES.btnPaper)) {
-      b.blit(MENU_TEXTURES.btnPaper, x, y, w, h, {
-        fx: nineSliceFx(CLEAR_PAPER_BTN_SLICE.capX, CLEAR_PAPER_BTN_SLICE.capY),
-      });
-      if (pressed) {
-        b.rect(x, y, w, h, {
-          fill: withAlpha(palette.shadowInk, 0.10), radius: frameLen(geo, UI_CONTAINER.radiusCard),
-        });
-      }
-      b.text(frameX(geo, r.xMin + (r.xMax - r.xMin) / 2), frameY(geo, by + (r.yMax - r.yMin) / 2), label, {
-        fill: palette.text,
-        font: frameFont(geo, UI_FONT.clearMenu),
-        align: 'center',
-        baseline: 'middle',
-      });
-    } else {
-      b.rect(x, y, w, h, {
-        fill: pressed ? palette.cardPressed : palette.panel,
-        stroke: palette.woodEdge,
-        lineWidth: frameLen(geo, 2),
-        radius: frameLen(geo, UI_CONTAINER.radiusCard),
-      });
-      b.rect(x + frameLen(geo, 8), y + h - frameLen(geo, 5), w - frameLen(geo, 16), frameLen(geo, 2), {
-        fill: withAlpha(palette.woodFace, 0.35), radius: frameLen(geo, 1),
-      });
-      b.text(frameX(geo, r.xMin + (r.xMax - r.xMin) / 2), frameY(geo, by + (r.yMax - r.yMin) / 2), label, {
-        fill: palette.text,
-        font: frameFont(geo, UI_FONT.clearMenu),
-        align: 'center',
-        baseline: 'middle',
-      });
-    }
+    // [用户 2026-12-10 令「所有对话框底部按钮走通用按钮样式」] 回放钮 = 通用木面 cancel 钮
+    // （`drawDialogActionButton`，与「重玩/回主界面」同源；按下位移由钮内 `pressOffset` 负责，故传未位移的 y）。
+    drawDialogActionButton(
+      b, x, frameY(geo, r.yMin), w, h, label, frameFont(geo, UI_FONT.clearMenu),
+      'cancel', false, pressed, snap.reduceMotion,
+    );
   }
 
   // 特化钮 ②：`[WXG-T-1191]` 2× 领豆胶囊（spec §3.2-4：视觉 56 高居中于 88 热区，右齐 content）。
@@ -843,30 +812,11 @@ function drawClearContent(
     const y = frameY(geo, vy);
     const w = frameLen(geo, band.doubleW);
     const h = frameLen(geo, dblH);
-    if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
-      b.blit(MENU_TEXTURES.btnWood, x, y, w, h, {
-        fx: nineSliceFx(CLEAR_BTN_SLICE.capX, CLEAR_BTN_SLICE.capY),
-      });
-      if (pressed) {
-        b.rect(x, y, w, h, {
-          fill: withAlpha(palette.shadowInk, 0.12), radius: frameLen(geo, UI_CONTAINER.radiusCard),
-        });
-      }
-    } else {
-      b.rect(x, y, w, h, {
-        fill: pressed ? palette.cardPressed : palette.panel,
-        stroke: palette.woodEdge,
-        lineWidth: frameLen(geo, 2),
-        radius: frameLen(geo, UI_CONTAINER.radiusCard),
-      });
-    }
-    b.text(frameX(geo, bandBtn.xMin + band.doubleW / 2), frameY(geo, vy + dblH / 2), label, {
-      fill: palette.clearTextInk,
-      font: frameFont(geo, UI_FONT.label),
-      align: 'center',
-      baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
-    });
+    // 2× 领豆胶囊同走通用木面 confirm 钮（视觉 56 高居中于 88 热区）。
+    drawDialogActionButton(
+      b, x, y, w, h, label, frameFont(geo, UI_FONT.label),
+      'confirm', false, pressed, snap.reduceMotion,
+    );
   }
 }
 
