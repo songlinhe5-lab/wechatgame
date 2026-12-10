@@ -322,10 +322,18 @@ describe('[WXG-T-1222] 包 3 · 冲刺结算走 drawDialogTemplate 入口（模�
     expect(title.shadow, 'E2：外壳恒发投影').toBeDefined();
     expect(title.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
     // E13：主钮 = 木面族 confirm 面；绘制框 = 模版 **visual 槽**（热区 88 外扩 ≠ visual 76 高）。
-    // 中段渐变（confirmBg = midGrad）几何随用户 2026-12-09「渐变上下颠倒」返工：主体三段
-    // 顶亮带露上缘 5px，midGrad 落 `y + 5 + bodyH*0.35`（bodyH = h−10；T-Fix-05 精确口径保留）。
+    // ⚠ 渐变三段的内部 y 版式归 `wood-controls.ts`（2026-12-09「渐变上下颠倒」返工批，
+    // 尚未提交）⇒ 本门只钉「confirm 族面落在本钮 visual 框内」，⛔ 越界钉他批内部偏移
+    //（干净树 K-246 复采已实证跨批耦合红：midGrad y 随该批翻转，`y+5+bodyH*0.35` 非本包契约）。
     const visual0 = computeDialogLayout('medium', 2, false).buttons[0]!.visual;
-    const bodyH = visual0.h - 10;
-    expect(rects.some((r) => r.x === visual0.x && r.y === visual0.y + 5 + bodyH * 0.35 && r.fill === WOOD_CONTROL_INK.confirmBg), '再来一局 = 木面 confirm 族（midGrad = visual.y+5+bodyH*0.35）').toBe(true);
+    expect(
+      rects.some(
+        (r) =>
+          r.x === visual0.x && r.w === visual0.w &&
+          r.fill === WOOD_CONTROL_INK.confirmBg &&
+          r.y >= visual0.y && r.y < visual0.y + visual0.h,
+      ),
+      '再来一局 = 木面 confirm 族（面落 visual 槽内）',
+    ).toBe(true);
   });
 });
