@@ -21,11 +21,14 @@ import {
     TIMEOUT_TEXTURES,
 } from '../config/tuning.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';
+import type { DialogBox } from './dialog-template.js';
 import { STAR_GOLD, withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT, bodyFont } from './ui-theme.js';
 import { menuBitmapReady } from './meta-widgets.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import type { TimeoutButtonViewModel, TimeoutViewModel } from './timeout-view-model.js';
+// `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls.js';
 
 const GEO = TIMEOUT_GEO;
 /**
@@ -39,7 +42,8 @@ const STROKE_OFFSETS: readonly (readonly [number, number])[] = [[-2, 0], [2, 0],
 const TEXT_SHADOW_ALPHA = 0.8;
 const TEXT_SHADOW_DY = -3;
 
-/** 描边字（四向垫底 + 面字带硬投影；偏移过 `frameLen` 同比换算，K-186）。`shadow` 传已含 α 的色串。 */
+/** 描边字（四向垫底 + 面字带硬投影；偏移过 `frameLen` 同比换算，K-186）。`shadow` 传已含 α 的色串。
+ * `T-Fix-03`：`geo` 必填（全部调用方已传），撤 undefined 分支；字影 `offsetY` 同比换算。 */
 function drawStrokedText(
     builder: RenderModelBuilder,
     x: number,
@@ -49,18 +53,18 @@ function drawStrokedText(
     stroke: string,
     font: string,
     shadow: string,
-    geo?: ModalFrameGeometry,
+    geo: ModalFrameGeometry,
 ): void {
     for (let i = 0; i < STROKE_OFFSETS.length; i += 1) {
         const o = STROKE_OFFSETS[i]!;
-        builder.text(geo !== undefined ? x + frameLen(geo, o[0]) : x, geo !== undefined ? y + frameLen(geo, o[1]) : y, text, { fill: stroke, font, align: 'center', baseline: 'middle' });
+        builder.text(x + frameLen(geo, o[0]), y + frameLen(geo, o[1]), text, { fill: stroke, font, align: 'center', baseline: 'middle' });
     }
     builder.text(x, y, text, {
         fill,
         font,
         align: 'center',
         baseline: 'middle',
-        shadow: { color: shadow, offsetX: 0, offsetY: TEXT_SHADOW_DY, blur: 0 },
+        shadow: { color: shadow, offsetX: 0, offsetY: frameLen(geo, TEXT_SHADOW_DY), blur: 0 },
     });
 }
 
@@ -144,6 +148,19 @@ const CONFIRM_BTN_BUF = [
     { label: '', variant: 'cancel' as const, highlighted: false, pressed: false, font: UI_FONT.timeoutAction },
     { label: '', variant: 'confirm' as const, highlighted: false, pressed: false, font: UI_FONT.timeoutAction },
 ];
+/** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照经模块级槽位**同帧**消费（gallery-view 模具）。 */
+let _confirmVm: TimeoutViewModel | null = null;
+
+/** 放弃确认内容腿：副文居中于内容区（`T-Fix-01`：木面内容框内奶油白 + 深投影）。 */
+function drawConfirmContentLeg(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+    const vm = _confirmVm as TimeoutViewModel;
+    b.text(content.x + content.w / 2, content.y + content.h / 2, vm.confirmMsg, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
+        align: 'center', baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+}
 
 function drawConfirmDialog(
     builder: RenderModelBuilder,
@@ -154,6 +171,7 @@ function drawConfirmDialog(
     CONFIRM_BTN_BUF[0]!.pressed = vm.confirmButtons[0]!.pressed;
     CONFIRM_BTN_BUF[1]!.label = vm.confirmYesLabel;
     CONFIRM_BTN_BUF[1]!.pressed = vm.confirmButtons[1]!.pressed;
+    _confirmVm = vm;
     drawDialogTemplate(
         builder,
         palette,
@@ -169,14 +187,41 @@ function drawConfirmDialog(
             progress: vm.modalProgress,
             reduceMotion: vm.reduceMotion,
         },
-        (b, content, geo) => {
-            b.text(content.x + content.w / 2, content.y + content.h / 2, vm.confirmMsg, {
-                fill: palette.textDim,
-                font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
-                align: 'center', baseline: 'middle',
-            });
-        },
+        drawConfirmContentLeg,
     );
+}
+
+/** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 调色经模块级槽位**同帧**消费（gallery-view 模具）。 */
+let _timeoutVm: TimeoutViewModel | null = null;
+let _timeoutPalette: BeadsPalette | null = null;
+
+/** 倒计时牌内容腿：特化大钮 / 说明行 / 一次性提示（经槽位转发，全 `frame*` 换算）。 */
+function drawTimeoutContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+    const vm = _timeoutVm as TimeoutViewModel;
+    const palette = _timeoutPalette as BeadsPalette;
+    // 内容腿 ①：特化大钮（继续本关 / 重试本关，几何单源 `failPanelLayout`）。
+    for (let i = 0; i < vm.buttonCount; i += 1) {
+        drawTimeoutButton(b, vm.buttons[i]!, palette, geo);
+    }
+    // 内容腿 ②：说明行「本关已续时」（仅重试档，content 顶下 18；亮木面上单墨够不到
+    // 3:1 ⇒ 与钮内字同术式描边垫底。字号随 `largeText`（属说明类，非按钮族）。
+    if (vm.subtitle) {
+        drawStrokedText(
+            b, frameX(geo, (vm.plate.xMin + vm.plate.xMax) / 2), frameY(geo, vm.subtitleY), vm.subtitle,
+            palette.woodText, palette.plateTitleInk, frameFont(geo, bodyFont(vm.largeText, 'sub')),
+            withAlpha(palette.shadowInk, TEXT_SHADOW_ALPHA), geo,
+        );
+    }
+    // 内容腿 ③：一次性提示（如 Noop 广告「即将开放」）：牌底留白带中线（布局单源
+    // `hintY` = plate.y + 45），实测奶油墨 min 3.26（22）/ 3.04（28）✓ 大字号档。
+    if (vm.hint) {
+        b.text(frameX(geo, (vm.plate.xMin + vm.plate.xMax) / 2), frameY(geo, vm.hintY), vm.hint, {
+            fill: palette.woodText,
+            font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
 }
 
 export function drawTimeoutView(
@@ -193,6 +238,8 @@ export function drawTimeoutView(
     // `[WXG-T-1222]` 包 3：整版切 `drawDialogTemplate`（medium 可续时 / short 仅重试，0 钮 +
     // 右上叉；`contentFrame: false`、`clipContent: false` —— 特化大钮按稿排布零裁切、
     // 牌底提示留白带在内容区之外）。遮罩归路由平级前置 `fail:scrim` 容器（本容器零内联）。
+    _timeoutVm = vm;
+    _timeoutPalette = palette;
     drawDialogTemplate(
         builder,
         palette,
@@ -207,30 +254,6 @@ export function drawTimeoutView(
             progress: vm.modalProgress,
             reduceMotion: vm.reduceMotion,
         },
-        (b, _content, geo) => {
-            // 内容腿 ①：特化大钮（继续本关 / 重试本关，几何单源 `failPanelLayout`）。
-            for (let i = 0; i < vm.buttonCount; i += 1) {
-                drawTimeoutButton(b, vm.buttons[i]!, palette, geo);
-            }
-            // 内容腿 ②：说明行「本关已续时」（仅重试档，content 顶下 18；亮木面上单墨够不到
-            // 3:1 ⇒ 与钮内字同术式描边垫底。字号随 `largeText`（属说明类，非按钮族）。
-            if (vm.subtitle) {
-                drawStrokedText(
-                    b, frameX(geo, (vm.plate.xMin + vm.plate.xMax) / 2), frameY(geo, vm.subtitleY), vm.subtitle,
-                    palette.woodText, palette.plateTitleInk, frameFont(geo, bodyFont(vm.largeText, 'sub')),
-                    withAlpha(palette.shadowInk, TEXT_SHADOW_ALPHA), geo,
-                );
-            }
-            // 内容腿 ③：一次性提示（如 Noop 广告「即将开放」）：牌底留白带中线（布局单源
-            // `hintY` = plate.y + 45），实测奶油墨 min 3.26（22）/ 3.04（28）✓ 大字号档。
-            if (vm.hint) {
-                b.text(frameX(geo, (vm.plate.xMin + vm.plate.xMax) / 2), frameY(geo, vm.hintY), vm.hint, {
-                    fill: palette.woodText,
-                    font: frameFont(geo, bodyFont(vm.largeText, 'sub')),
-                    align: 'center',
-                    baseline: 'middle',
-                });
-            }
-        },
+        drawTimeoutContentLeg,
     );
 }

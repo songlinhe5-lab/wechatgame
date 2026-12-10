@@ -31,6 +31,7 @@ import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import {
+  CLEAR_PANEL_DELAY_MS,
   DESIGN_H,
   DESIGN_W,
   FINISH_SHELF,
@@ -39,6 +40,7 @@ import {
   TOUCH_MIN,
   dialogShiftY,
   liveDesignHeight,
+  powerupBuyPrice,
   setLiveDesignHeight,
 } from '../src/config/tuning.js';
 import {
@@ -50,8 +52,14 @@ import {
   DIALOG_MOTION_IDLE,
   type DialogBox,
 } from '../src/config/tuning/dialog.js';
+import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { UI_FONT, scrimFill } from '../src/view/ui-theme.js';
+// `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（真帧取证断言用）。
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
+import { renderReplayPage } from '../src/view/replay-page.js';
+import { createReplayViewModel } from '../src/replay/view-model.js';
+import type { BeadsGame } from '../src/game/beads-game.js';
 import { pausePanelLayout, type PanelRect } from '../src/systems/pause-panel.js';
 import { failConfirmLayout, failPanelLayout, hitFailConfirm } from '../src/systems/fail-panel.js';
 import { buyConfirmLayout, hitBuyConfirm } from '../src/systems/buy-confirm-panel.js';
@@ -329,12 +337,164 @@ describe('包 3 回归门 · Scenario 4 边界态', () => {
   });
 });
 
+describe('包 3 回归门 · T-Fix 返工真帧取证（WXG-T-1222 二轮）', () => {
+  it('T-Fix-04① buyConfirm 真帧：`buy:scrim`+`buy` 平级前置，价格行 = 木面奶油白 + 深投影', () => {
+    const rig = makeShellRig({ levels: [simpleTestLevel()], noAssemble: true });
+    expect(rig.startGame()).toBe(true);
+    rig.update(0.5);
+    buildMisplaced(rig.game(), 12); // 受控错位局面（powerup-buy-confirm 判例同链）
+    expect(rig.game().usePowerup('windowRestore')).toBe(true);
+    rig.update(0.5); // 相 B 归位落地
+    expect(rig.game().usePowerup('windowRestore'), '免费额度尽 ⇒ 只弹确认').toBe(false);
+    rig.update(0.3); // Q 弹入场走完 ⇒ 稳态帧
+    const cmds = rig.frame();
+    const scrimAt = containerAt(cmds, 'buy:scrim');
+    const panelAt = containerAt(cmds, 'buy');
+    expect(scrimAt, '`buy:scrim` 容器在册').toBeGreaterThan(-1);
+    expect(panelAt, '`buy` 容器在册且平级前置').toBeGreaterThan(scrimAt);
+    const price = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+        c.kind === 'text' &&
+        c.text === COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', String(powerupBuyPrice('windowRestore'))),
+    );
+    expect(price, '价格行「花 {n} 豆」入流').toBeDefined();
+    expect(price!.fill, '价格行 = 奶油白（T-Fix-01：木面内容框可读性）').toBe(WOOD_CONTENT_TEXT);
+    expect(price!.shadow?.color, '价格行深投影（T-Fix-01）').toBe(TEXT_SHADOW_DARK);
+    expect(checkUiContainerOrder(cmds)).toEqual([]);
+  });
+
+  it('T-Fix-04② replay-end（bot-demo）真帧：`replay-end:scrim`+`replay-end` 平级前置，副文 = 奶油白 + 深投影', () => {
+    const level = simpleTestLevel();
+    const vm = createReplayViewModel();
+    vm.source = 'bot-demo';
+    vm.ended = true;
+    const b = new RenderModelBuilder(DESIGN_W, liveDesignHeight());
+    b.begin();
+    renderReplayPage({ snapshot: null, currentLevel: level, model: vm }, DEFAULT_PALETTE, b);
+    const cmds = b.end().commands;
+    const scrimAt = containerAt(cmds, 'replay-end:scrim');
+    const panelAt = containerAt(cmds, 'replay-end');
+    expect(scrimAt, '`replay-end:scrim` 容器在册').toBeGreaterThan(-1);
+    expect(panelAt, '`replay-end` 容器在册且平级前置').toBeGreaterThan(scrimAt);
+    const sub = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+        c.kind === 'text' && c.text === `机器人完成了第 ${level.id} 关`,
+    );
+    expect(sub, '演示结束副文入流').toBeDefined();
+    expect(sub!.fill, '副文 = 奶油白（T-Fix-01：木面内容框可读性，撤 text+α0.85）').toBe(WOOD_CONTENT_TEXT);
+    expect(sub!.shadow?.color, '副文深投影（T-Fix-01）').toBe(TEXT_SHADOW_DARK);
+    expect(checkUiContainerOrder(cmds)).toEqual([]);
+  });
+
+  it('T-Fix-04③ 过关态好友榜真帧：`rank:scrim`+`rank` 压顶；关榜回 `clear:scrim`+`clear`', () => {
+    const rig = makeShellRig({ levels: [simpleTestLevel({ id: 91 })], noAssemble: true });
+    expect(rig.startGame()).toBe(true);
+    advanceRig(rig, 0.2);
+    fillPlayBoard(rig);
+    expect(rig.playPhase()).toBe('level-clear');
+    advanceRig(rig, CLEAR_PANEL_DELAY_MS / 1000 + 0.6); // 波浪延迟走完 ⇒ 结算木牌全开
+    let cmds = rig.frame();
+    expect(containerAt(cmds, 'clear:scrim'), '`clear:scrim` 在册').toBeGreaterThan(-1);
+    expect(containerAt(cmds, 'clear'), '`clear` 平级前置').toBeGreaterThan(containerAt(cmds, 'clear:scrim'));
+    expect(containerAt(cmds, 'rank'), '开榜前零 rank 容器').toBe(-1);
+    // 开好友榜（Node 无 open-data provider ⇒ `openRank` 授权闸门直落同步开门腿）。
+    rig.game().openRank('settle-total', '');
+    advanceRig(rig, 0.3); // rank Q 弹入场走完
+    cmds = rig.frame();
+    expect(containerAt(cmds, 'rank:scrim'), '`rank:scrim` 在册').toBeGreaterThan(-1);
+    expect(containerAt(cmds, 'rank'), '`rank` 平级前置（压顶路由）').toBeGreaterThan(containerAt(cmds, 'rank:scrim'));
+    expect(containerAt(cmds, 'clear:scrim'), '压顶 = clear 路由已弹栈（syncPhase 幂等对账）').toBe(-1);
+    // 关榜 ⇒ 弹回原相位面板。
+    rig.game().closeRank();
+    advanceRig(rig, 0.3);
+    cmds = rig.frame();
+    expect(containerAt(cmds, 'rank'), '关榜后零 rank 容器').toBe(-1);
+    expect(containerAt(cmds, 'clear:scrim'), '`clear:scrim` 回归').toBeGreaterThan(-1);
+    expect(containerAt(cmds, 'clear'), '`clear` 回归且平级前置').toBeGreaterThan(containerAt(cmds, 'clear:scrim'));
+    expect(checkUiContainerOrder(cmds)).toEqual([]);
+  });
+
+  it('T-Fix-04④ pause 入场 1/60s 真帧：scale < 0.999、标题字号同比缩放、遮罩 0 < α < 0.5', () => {
+    const rig = makeShellRig();
+    expect(rig.startGame()).toBe(true);
+    rig.update(0.5); // 开局装配/入场走完 ⇒ 齿轮可点
+    expect(rig.tapDesign(GEAR_HIT_SIZE / 2, (HUD_BAND.yMin + HUD_BAND.yMax) / 2 + rig.hudDy())).toBe(true);
+    expect(rig.playPhase()).toBe('paused');
+    rig.update(1 / 60); // 恰推一帧：progress ≈ 1/60 ÷ 200ms ⇒ 入场中途（Q 弹未到位）
+    const cmds = rig.frame();
+    const scrimAt = containerAt(cmds, 'pause:scrim');
+    expect(scrimAt, '`pause:scrim` 容器在册').toBeGreaterThan(-1);
+    // 遮罩渐变中：深蓝灰 α = 0.5 × scrimAlphaMul ∈ (0, 0.5)。
+    const rgb = DIALOG_SCRIM.rgb;
+    const scrim = cmds.find(
+      (c, i): c is RectCommand =>
+        i > scrimAt && c.kind === 'rect' &&
+        (c as RectCommand).fill?.startsWith(`rgba(${rgb.r},${rgb.g},${rgb.b},`) === true,
+    );
+    expect(scrim, '深蓝灰遮罩矩形落 `pause:scrim` 内').toBeDefined();
+    const fill = scrim!.fill!;
+    const alpha = Number(fill.slice(fill.lastIndexOf(',') + 1, -1));
+    expect(alpha, '遮罩已起步').toBeGreaterThan(0);
+    expect(alpha, '遮罩未满浓度（入场中途）').toBeLessThan(DIALOG_SCRIM.alpha.normal);
+    // 标题字号同比缩走（`frameFont` = 64px × scale；scale < 0.999 ⇒ px 严格低于 64）。
+    const title = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text' && c.text === '暂停',
+    );
+    expect(title, '暂停标题入流').toBeDefined();
+    const pxMatch = /(\d+(?:\.\d+)?)px/.exec(title!.font!)!;
+    const px = Number(pxMatch[1]!);
+    expect(px, '字号已同比缩放（scale < 0.999）').toBeLessThan(64 * 0.999);
+    expect(px, '缩放非塌缩（入场刚起步而非闭合）').toBeGreaterThan(0);
+    expect(checkUiContainerOrder(cmds)).toEqual([]);
+  });
+});
+
 // ───────────────────────── 真帧取证装置（承 dialog-center.test.ts rig 判例） ─────────────────────────
 
 const PLAY_KEY = 'test.dtpl-play.play';
 const META_KEY = 'test.dtpl-play.meta';
 const SCREEN_W_DP = 1128;
 const SCREEN_H_DP = 2444;
+
+/** `container` 命令定位（id 容器在册 / 平级前置断言共用）。 */
+const containerAt = (cmds: readonly DrawCommand[], id: string): number =>
+  cmds.findIndex((c) => c.kind === 'container' && c.id === id);
+
+/** 逐帧步进（单次大 dt 会被钳制 ⇒ 铁幕演出 / 模版计时走不完，`ui-golden-scenes.advance` 判例）。 */
+function advanceRig(rig: ShellRig, seconds: number): void {
+  const steps = Math.max(1, Math.round(seconds / (1 / 60)));
+  for (let i = 0; i < steps; i++) rig.update(1 / 60);
+}
+
+/** 装配受控错位局面（`powerup-buy-confirm.test.ts::buildMisplaced` 逐字同款）。 */
+function buildMisplaced(game: BeadsGame, swaps: number): void {
+  const grid = game.grid;
+  const flat: { row: number; col: number }[] = [];
+  for (let r = 0; r < grid.rows; r++) {
+    for (let c = 0; c < grid.cols; c++) {
+      const cell = grid.cell(r, c)!;
+      if (!cell.void && cell.state === 'empty') flat.push({ row: r, col: c });
+    }
+  }
+  for (const { row, col } of flat) grid.fill(row, col, grid.requiredColor(row, col));
+  const used = new Set<number>();
+  let done = 0;
+  for (let a = 0; a < flat.length && done < swaps; a++) {
+    if (used.has(a)) continue;
+    for (let b = a + 1; b < flat.length && done < swaps; b++) {
+      if (used.has(b)) continue;
+      if (grid.requiredColor(flat[a]!.row, flat[a]!.col) === grid.requiredColor(flat[b]!.row, flat[b]!.col)) continue;
+      const ba = grid.cell(flat[a]!.row, flat[a]!.col)!.beadColorIdx;
+      const bb = grid.cell(flat[b]!.row, flat[b]!.col)!.beadColorIdx;
+      grid.setBead(flat[a]!.row, flat[a]!.col, bb);
+      grid.setBead(flat[b]!.row, flat[b]!.col, ba);
+      used.add(a);
+      used.add(b);
+      done += 1;
+      break;
+    }
+  }
+}
 
 interface ShellRig {
   startGame(): boolean;
@@ -343,9 +503,30 @@ interface ShellRig {
   tapDesign(x: number, y: number): boolean;
   update(dt: number): void;
   frame(): readonly DrawCommand[];
+  /** 原局访问器（`T-Fix-04` 真帧取证：usePowerup / openRank / 棋盘填充腿）。 */
+  game(): BeadsGame;
 }
 
-function makeShellRig(): ShellRig {
+/** 填满整块棋盘（`ui-golden-scenes.ts` 判例同款：通关时 ratio = 1 ⇒ 3★）。 */
+function fillPlayBoard(rig: ShellRig): void {
+  const game = rig.game();
+  for (let r = 0; r < game.grid.rows; r++) {
+    for (let c = 0; c < game.grid.cols; c++) {
+      if (!game.grid.isFillable(r, c)) continue;
+      const slot = game.giveTrayBead(game.grid.requiredColor(r, c));
+      if (slot < 0) throw new Error(`托盘满：(${r},${c})`);
+      game.selectTraySlot(slot);
+      if (!game.tapGridCell(r, c)) throw new Error(`落珠失败：(${r},${c})`);
+    }
+  }
+}
+
+function makeShellRig(opts?: {
+  /** 关卡表；缺省 = 生产默认装配局。 */
+  levels?: ReturnType<typeof simpleTestLevel>[];
+  /** 空盘启动（过关/好友榜取证腿，`ui-golden-scenes.ts` 判例同参）。 */
+  noAssemble?: boolean;
+}): ShellRig {
   const platform = new NodePlatform({ width: SCREEN_W_DP, height: SCREEN_H_DP, pixelRatio: 3 });
   const storage = platform.createStorage();
   storage.set(PLAY_KEY, JSON.stringify(defaultBeadsSave()));
@@ -363,7 +544,15 @@ function makeShellRig(): ShellRig {
     platform: platform.info,
     rewardedAd: platform.createRewardedAdProvider(),
   };
-  const shell: BeadsShell = createBeadsShell({ clock: () => 1_000, metaKey: META_KEY, play: { saveKey: PLAY_KEY } });
+  const shell: BeadsShell = createBeadsShell({
+    clock: () => 1_000,
+    metaKey: META_KEY,
+    play: {
+      saveKey: PLAY_KEY,
+      ...(opts?.levels ? { levels: opts.levels } : {}),
+      ...(opts?.noAssemble ? { noBootAssembly: true } : {}),
+    },
+  });
   shell.init(services);
   return {
     startGame: () => shell.startGame(),
@@ -371,6 +560,7 @@ function makeShellRig(): ShellRig {
     hudDy: () => shell.play.snapshot.hudDy,
     tapDesign: (x, y) => shell.play.tapDesign(x, y),
     update: (dt) => shell.update(dt),
+    game: () => shell.play,
     frame: () => {
       const b = new RenderModelBuilder(DESIGN_W, liveDesignHeight());
       b.begin();

@@ -25,6 +25,7 @@ import {
 } from '../src/systems/fail-panel.js';
 import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
 import { drawTimeoutView } from '../src/view/timeout-view.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
@@ -138,13 +139,14 @@ describe('WXG-T-1004 ViewModel 契约', () => {
 });
 
 describe('[WXG-T-1051] 放弃确认层可读性与排布（用户 2026-11-24 实帧）', () => {
-    it('标题/说明不得用木牌米白字：暖纸白面板上 woodText 对比度 ≈1.03:1（实帧几乎不可读）', () => {
+    it('说明字 = 木面内容框奶油白 + 深投影（`T-Fix-01`：contentFrame 木面档，撤旧纸面板 textDim 口径）', () => {
         const harness = failHarness();
         const ts = texts(confirmFrame(harness));
         const title = ts.find((t) => t.text === FAIL_CONFIRM_TITLE)!;
         const msg = ts.find((t) => t.text === FAIL_CONFIRM_MSG)!;
         expect(title.fill, '标题须模版统一暖杏金（dialogTitleFill = clearTitleInk，用户 2026-12-09 拍板③）').toBe(DEFAULT_PALETTE.clearTitleInk);
-        expect(msg.fill, '说明须次要墨（textDim，4.74:1 达标）').toBe(DEFAULT_PALETTE.textDim);
+        expect(msg.fill, '说明须奶油白（WOOD_CONTENT_TEXT，深木面 #6B3D1B 上可读）').toBe(WOOD_CONTENT_TEXT);
+        expect(msg.shadow?.color, '说明带深投影（TEXT_SHADOW_DARK）').toBe(TEXT_SHADOW_DARK);
         expect(title.fill, '⛔ 木牌米白字画在白纸面板上').not.toBe(DEFAULT_PALETTE.woodText);
     });
 
