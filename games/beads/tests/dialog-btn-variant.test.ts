@@ -6,17 +6,23 @@
  * 本门只拦两类漂移：**金面挂纯退出动作** / **浅面挂确定·确认**；⛔ 声称能判语义本身
  * （「查看结果」算不算推进 = 人判，见 §8-⑧ 末注的天花板声明）。
  *
- * 两腿互补（`variant` 槽共 32 处，字面文案 12 处 + 运行时写文案 20 处）：
- * - **A 静态腿**：扫 `src/view/**` 钮槽字面量，`label` 取字面量或全大写常量（跨文件解析）
+ * 三腿互补（`variant` 槽共 32 处 = 声明即定文案 12 处 + 运行时写文案 20 处）：
+ * - **A 声明腿**：扫 `src/view/**` 钮槽字面量，`label` 取字面量或全大写常量（跨文件解析）
  *   ⇒ 覆盖 `gallery` / `rank` / `daily` / `signin` / `skins` 的固定文案槽。
+ * - **C 赋值腿**：A 腿留下的空槽在运行时被 `BUF[i]!.label = …` / `setBtnSpec(BUF[i]!, …)` 重写 ⇒
+ *   按下标回溯声明档位 + 解表达式内全部文案（字面量 / 三元各支 / `COPY_TOKENS.key` / 全大写常量 /
+ *   `vm.<field>` 经对象字面量别名再跳常量）⇒ 覆盖 `buyConfirm` / `giveUpConfirm` / `replay` / `skins` 确认行。
+ *   ⚠ 交叉积口径：同一表达式内「多文案 × 多档」不做分支配对（那需要解译器），只要含 `confirm` 档
+ *   就拿全部文案校退出词 ⇒ **宁误报不漏报**；误报即说明该三元把两种语义混写，人判后拆开即可。
  * - **B 真帧腿**：`ui-golden` 十一态命令流按**字墨**分档（`WOOD_CONTROL_INK.confirmText` =
  *   金面浅字 / `cancelText` = 浅面深字，`wood-controls.ts::drawWoodActionButton` 单源）
- *   ⇒ 覆盖 `pause` / `clear` / `finish` / `sprint-settle` 的运行时写文案槽。
+ *   ⇒ 兼作 A/C 两腿的实测反证（声明档位与上屏不一致时这里红）。
  *
- * ⚠ 两腿都够不到的槽（`buyConfirm` / `giveUpConfirm` / `replay` / `skins` 确认行等动态文案）：
- * 文案随快照来，静态无从解析、又不在十一态内 ⇒ 只能靠 §8-⑧ 人判 + 金样对拍兜（不为此加第 12 态，YAGNI）。
- * ⚠ B 腿前提 = 那两档墨目前只被底钮文字使用（11 态实测零他处命中）；将来若别处复用同色墨，
- * 本腿会误报 ⇒ 届时改为按底钮 `rect` 框筛，而非按墨色。
+ * ⚠ 天花板：语义词表只拦两类漂移。「重玩」算不算推进、「今日已领完」该不该弱化档 = 人判，
+ * 本门故意都不判。C 腿实测解出 19 对，唯一解不出的 `SPRINT_BTN_BUF[0/1]`（走
+ * `sprintSettleLabel('again' | 'back')` 拼串）计入 `dynamic` 名单，由 B 腿在 `sprint-settle` 态兜。
+ * ⚠ B 腿前提 = 那两档墨目前只被底钮文字使用（11 态实测零他处命中）；将来别处复用同色墨 ⇒
+ * 本腿会误报，届时改为按底钮 `rect` 框筛而非按墨色。
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -88,7 +94,112 @@ function inkTexts(id: string, fill: string): string[] {
     .map((c) => (c as { text: string }).text);
 }
 
-describe('§8-⑧ 底钮档位 · A 静态腿（字面文案槽）', () => {
+const COPY: Map<string, string> = new Map();
+for (const m of (SRC.find((f) => f.rel === 'config/copy-tokens.ts')?.code ?? '').matchAll(/^\s*([a-z][a-z0-9_]+):\s*'([^']+)'/gm)) {
+  if (!COPY.has(m[1]!)) COPY.set(m[1]!, m[2]!);
+}
+
+/** `vm.<field>` 一跳别名（对象字面量里 `field: CONST`，如 `confirmYesLabel: FAIL_CONFIRM_YES`）。 */
+const ALIAS: Map<string, string> = new Map();
+for (const { code } of SRC) {
+  for (const m of code.matchAll(/\b([a-z][A-Za-z0-9_]+)\s*:\s*([A-Z][A-Z0-9_]{2,})\b/g)) {
+    if (!ALIAS.has(m[1]!)) ALIAS.set(m[1]!, m[2]!);
+  }
+}
+
+const CJK = /[\u4e00-\u9fff]/;
+const noInterp = (s: string): string => s.replace(/\$\{[^}]*\}/g, '');
+
+/** 解一段表达式里出现的全部文案候选（无 CJK 的当参数 / 键名处理，不计入）。 */
+function exprLabels(expr: string): string[] {
+  const out = new Set<string>();
+  for (const m of expr.matchAll(/'([^'\n]*)'/g)) if (CJK.test(m[1]!)) out.add(m[1]!);
+  for (const m of expr.matchAll(/`([^`\n]*)`/g)) {
+    const v = noInterp(m[1]!);
+    if (CJK.test(v)) out.add(v);
+  }
+  for (const m of expr.matchAll(/COPY_TOKENS\.([a-z][a-z0-9_]+)/g)) {
+    const v = COPY.get(m[1]!);
+    if (v !== undefined) out.add(v);
+  }
+  for (const m of expr.matchAll(/\b([A-Z][A-Z0-9_]{2,})\b/g)) {
+    const v = CONSTS.get(m[1]!);
+    if (v !== undefined && CJK.test(v)) out.add(v);
+  }
+  for (const m of expr.matchAll(/\.\s*([a-z][A-Za-z0-9_]+)\b/g)) {
+    const target = ALIAS.get(m[1]!);
+    const v = target === undefined ? undefined : CONSTS.get(target);
+    if (v !== undefined && CJK.test(v)) out.add(v);
+  }
+  return [...out];
+}
+
+/** 写槽声明（下标序 = 档位序），用于把 `BUF[i].label = …` 归回它的声明档。 */
+const BUF_DECL = /(?:const|let)\s+([A-Z_][A-Z0-9_]*)\s*(?::[^=\n]*)?=\s*\[([\s\S]*?)\];/g;
+function slotVariants(name: string): string[] {
+  for (const { code } of SRC) {
+    for (const m of code.matchAll(BUF_DECL)) {
+      if (m[1] === name) return [...m[2]!.matchAll(SLOT)].map((s) => s[3]!);
+    }
+  }
+  return [];
+}
+
+type Pair = { readonly at: string; readonly variant: 'confirm' | 'cancel'; readonly label: string };
+
+/** 采集赋值腿配对 + 解不出文案的槽（后者 = 靠 B 腿或人判，⛔ 不计为已校）。 */
+function collectAssigned(): { pairs: Pair[]; dynamic: string[] } {
+  const pairs: Pair[] = [];
+  const dynamic: string[] = [];
+  for (const { rel, code } of SRC) {
+    for (const m of code.matchAll(/\b([A-Z_][A-Z0-9_]*)\[(\d+)\]!\.label\s*=([^;]+);/g)) {
+      const at = `${rel}:${m[1]}[${m[2]}]`;
+      const variant = slotVariants(m[1]!)[+m[2]!] as 'confirm' | 'cancel' | undefined;
+      const labels = exprLabels(m[3]!);
+      if (variant === undefined || labels.length === 0) {
+        dynamic.push(at);
+        continue;
+      }
+      for (const label of labels) pairs.push({ at, variant, label });
+    }
+    for (const m of code.matchAll(/setBtnSpec\(\s*_\w+\[\d+\][\s\S]*?\);/g)) {
+      const variants = [...new Set([...m[0].matchAll(/'(confirm|cancel)'/g)].map((x) => x[1]!))];
+      const labels = exprLabels(m[0]);
+      const at = `${rel}:setBtnSpec`;
+      if (variants.length === 0 || labels.length === 0) {
+        dynamic.push(at);
+        continue;
+      }
+      for (const variant of variants) {
+        for (const label of labels) pairs.push({ at, variant: variant as 'confirm' | 'cancel', label });
+      }
+    }
+  }
+  return { pairs, dynamic };
+}
+
+describe('§8-⑧ 底钮档位 · C 赋值腿（运行时重写文案的写槽）', () => {
+  const { pairs, dynamic } = collectAssigned();
+  const at = (v: 'confirm' | 'cancel'): Pair[] => pairs.filter((p) => p.variant === v);
+
+  it('金面槽零纯退出词（含 buyConfirm / giveUpConfirm / replay / skins 确认行）', () => {
+    for (const p of at('confirm')) {
+      expect(EXIT_WORDS.test(p.label), `${p.at} 金面「${p.label}」`).toBe(false);
+    }
+  });
+
+  it('浅面槽零「确定 / 确认」打头', () => {
+    for (const p of at('cancel')) {
+      expect(PRIMARY_WORDS.test(p.label), `${p.at} 浅面「${p.label}」`).toBe(false);
+    }
+  });
+
+  it('配对下限在册（掉下去 = 写槽换了形态，本腿静默失效）', () => {
+    expect(pairs.length, `pairs=${pairs.length} / 未解槽=${dynamic.join(', ')}`).toBeGreaterThanOrEqual(10);
+  });
+});
+
+describe('§8-⑧ 底钮档位 · A 声明腿（字面文案槽）', () => {
   const { resolved, unresolved } = collectSlots();
 
   it('全大写文案常量全部可解析（防本腿随重命名静默失效）', () => {
