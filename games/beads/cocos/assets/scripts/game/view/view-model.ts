@@ -13,8 +13,6 @@ import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import {
   CLEAR_BTN_SLICE,
   CLEAR_CONTENT_BAND,
-  CLEAR_MENU_SLICE,
-  CLEAR_NEXT_SLICE,
   CLEAR_PAPER_BTN_SLICE,
   DESIGN_W,
   FINISH_CONTENT_BAND,
@@ -798,23 +796,9 @@ function drawClearContent(
     const y = frameY(geo, by);
     const w = frameLen(geo, r.xMax - r.xMin);
     const h = frameLen(geo, r.yMax - r.yMin);
-    if (menuBitmapReady(MENU_TEXTURES.clearMenuBtn)) {
-      // 9-slice（`CLEAR_MENU_SLICE`）。
-      b.blit(MENU_TEXTURES.clearMenuBtn, x, y, w, h, {
-        fx: nineSliceFx(CLEAR_MENU_SLICE.capX, CLEAR_MENU_SLICE.capY),
-      });
-      if (pressed) {
-        b.rect(x, y, w, h, {
-          fill: withAlpha(palette.shadowInk, 0.08), radius: frameLen(geo, 24),
-        });
-      }
-      b.text(frameX(geo, r.xMin + (r.xMax - r.xMin) / 2), frameY(geo, by + (r.yMax - r.yMin) / 2), label, {
-        fill: palette.clearMenuInk,
-        font: frameFont(geo, UI_FONT.clearMenu),
-        align: 'center',
-        baseline: 'middle',
-      });
-    } else if (menuBitmapReady(MENU_TEXTURES.btnPaper)) {
+    // [用户 2026-12-10 裁「结算专属钮与通用钮纹理不一致 ⇒ 统一用通用 paper/wood」]
+    // 不再走 `clearMenuBtn` / `clearNextBtn` 专属纹（资源文件保留，退役不删）。
+    if (menuBitmapReady(MENU_TEXTURES.btnPaper)) {
       b.blit(MENU_TEXTURES.btnPaper, x, y, w, h, {
         fx: nineSliceFx(CLEAR_PAPER_BTN_SLICE.capX, CLEAR_PAPER_BTN_SLICE.capY),
       });
@@ -859,20 +843,15 @@ function drawClearContent(
     const y = frameY(geo, vy);
     const w = frameLen(geo, band.doubleW);
     const h = frameLen(geo, dblH);
-    if (menuBitmapReady(MENU_TEXTURES.clearNextBtn)) {
-      // 9-slice（`CLEAR_NEXT_SLICE`）：胶囊与主钮尺寸不同，端帽保圆角。
-      b.blit(MENU_TEXTURES.clearNextBtn, x, y, w, h, {
-        fx: nineSliceFx(CLEAR_NEXT_SLICE.capX, CLEAR_NEXT_SLICE.capY),
-      });
-      if (pressed) {
-        b.rect(x, y, w, h, {
-          fill: withAlpha(palette.shadowInk, 0.12), radius: frameLen(geo, 24),
-        });
-      }
-    } else if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
+    if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
       b.blit(MENU_TEXTURES.btnWood, x, y, w, h, {
         fx: nineSliceFx(CLEAR_BTN_SLICE.capX, CLEAR_BTN_SLICE.capY),
       });
+      if (pressed) {
+        b.rect(x, y, w, h, {
+          fill: withAlpha(palette.shadowInk, 0.12), radius: frameLen(geo, UI_CONTAINER.radiusCard),
+        });
+      }
     } else {
       b.rect(x, y, w, h, {
         fill: pressed ? palette.cardPressed : palette.panel,

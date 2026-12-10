@@ -247,12 +247,9 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
   });
 
   it('挡路轻环：选中色无空位且有异色错位珠 ⇒ 环出现；对照帧无环（blockCueOn 门生效）', () => {
-    // `drawStateRing` = `rect` 描边（非 circle）；挡路环墨 = 选中色 `lit` 端点。
-    const blockInk = endpointOf(DEMO_BEAD_INKS, 3).lit;
-    const ringCount = (h: Harness): number =>
-      render(h.game.snapshot).commands.filter(
-        (c) => c.kind === 'rect' && (c as { stroke?: string | undefined }).stroke === blockInk,
-      ).length;
+    // 挡路提示 = 四角折角（8 条 `line`，2026-12-10 起；不再是闭合 `rect` 环），以有/无选中的线条数差为准。
+    const lineCount = (h: Harness): number =>
+      render(h.game.snapshot).commands.filter((c) => c.kind === 'line').length;
     // 造挡路豆：(1,1) 底色 3 放色 2 珠（占住选中色的目标格）；色 3 无空位 ⇒ blockCueOn。
     const h = harness('s2-block', batchLevel());
     fillBoardExceptRow0Run(h);
@@ -264,10 +261,9 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
     const base = harness('s2-block-off', batchLevel());
     fillBoardExceptRow0Run(base);
     base.game.grid.setBead(1, 1, 2);
-    const on = ringCount(h);
-    const off = ringCount(base);
-    expect(on, '挡路轻环仅在 blockCueOn 时出现（挡路豆一枚）').toBe(1);
-    expect(off, '对照帧（无选中）零挡路环').toBe(0);
+    const on = lineCount(h);
+    const off = lineCount(base);
+    expect(on - off, '挡路折角仅在 blockCueOn 时出现（挡路豆一枚 = 4 角 × 2 线）').toBe(8);
   });
 });
 
