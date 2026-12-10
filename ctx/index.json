@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "2f47c1d4a1d09431694c3d1c3ef8f8c9a2a632397b080731d77efd023d66d0b7",
+      "sha256": "5ddeb769deaae7d0b10159db2b1e76a09a9708ef5ea2b857fc4021007dfb759f",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 566851 16246 normal",
+          "summary": "1 production/TASKS-DETAIL.md 567247 16247 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "ccd7e0ba9bd47eb73ba8368919bc81c938b615c811a3c86f3a4f127848162b90",
+      "sha256": "1db2de92fe64d28f479436be046b5ce92ea5da146e0618d9fe338eb9b9bbe922",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16246 行 / 566851 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16247 行 / 567247 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16247 · §WXG-T-1216=15984+7 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16248 · §WXG-T-1216=15984+7 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 79925,
-      "lines": 511,
-      "sha256": "776a958b68d3984749042989d25ca8ae658e75856c146355b1ee7a1453a81834",
+      "tokens": 80323,
+      "lines": 513,
+      "sha256": "44d36f85abb257e6fdba52d3bed71e4ab0c12aa98beebee0c688932633cb9782",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 512,
-          "tokens": 79906,
+          "endLine": 514,
+          "tokens": 80304,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 508,
-          "tokens": 74853,
+          "endLine": 510,
+          "tokens": 75251,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 509,
-          "endLine": 512,
+          "startLine": 511,
+          "endLine": 514,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -81338,17 +81338,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 566851,
-      "lines": 16246,
-      "sha256": "09bd2d850e28f1c567aec90590847374ff52c8ae68a0813b2772a202087a5ef3",
+      "tokens": 567247,
+      "lines": 16247,
+      "sha256": "d3a4ebdb1bb731b4b04d4b4a83563a25622dd6d8dfe82275377f32782b3e61e1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16247,
-          "tokens": 566834,
+          "endLine": 16248,
+          "tokens": 567230,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101525,8 +101525,8 @@
           "anchor": "§WXG-T-1222",
           "level": 2,
           "startLine": 16129,
-          "endLine": 16165,
-          "tokens": 2769,
+          "endLine": 16166,
+          "tokens": 3165,
           "summary": "标题：对话框统一样式模版·包3 对局侧7弹窗与回放卡迁移",
           "keywords": [
             "WXG"
@@ -101535,8 +101535,8 @@
         {
           "anchor": "§WXG-T-1223",
           "level": 2,
-          "startLine": 16166,
-          "endLine": 16192,
+          "startLine": 16167,
+          "endLine": 16193,
           "tokens": 901,
           "summary": "标题：《千面拼豆》一期玩法缺口与核心策略增强提案与拍板",
           "keywords": [
@@ -101546,8 +101546,8 @@
         {
           "anchor": "§WXG-T-1228",
           "level": 2,
-          "startLine": 16193,
-          "endLine": 16205,
+          "startLine": 16194,
+          "endLine": 16206,
           "tokens": 331,
           "summary": "标题：beads·道具价格梯度（150/80/60）bot复跑与§3.6变更",
           "keywords": [
@@ -101560,8 +101560,8 @@
         {
           "anchor": "§WXG-T-1229",
           "level": 2,
-          "startLine": 16206,
-          "endLine": 16220,
+          "startLine": 16207,
+          "endLine": 16221,
           "tokens": 637,
           "summary": "标题：beads·单色匠心：普通关清色奖秒与§3.11变更",
           "keywords": [
@@ -101573,8 +101573,8 @@
         {
           "anchor": "§WXG-T-1233",
           "level": 2,
-          "startLine": 16221,
-          "endLine": 16232,
+          "startLine": 16222,
+          "endLine": 16233,
           "tokens": 306,
           "summary": "标题：beads·经济再平衡落盘（star-economy §17）与出口梯度",
           "keywords": [
@@ -101588,8 +101588,8 @@
         {
           "anchor": "§WXG-T-1242",
           "level": 2,
-          "startLine": 16233,
-          "endLine": 16247,
+          "startLine": 16234,
+          "endLine": 16248,
           "tokens": 346,
           "summary": "标题：beads·bot 全池207关仿真对照（S1/S2/S5）",
           "keywords": [

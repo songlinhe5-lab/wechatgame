@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "fda917ac · 工作树（WXG-T-298）",
+  "capturedFrom": "5eab1292 · 干净隔离树（木钮渐变上下颠倒返工后）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "cc35dbfb59dbea1a209eb810d25b7f268890639ce8e05803cca393bd1e3b68b0",
+      "sha": "6737e68a62b50b003115c44225a5599d8095807dd918124c169e9004ef7abff1",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -193,7 +193,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "6f7741c8ac2e28f385a3172e83f0e8bc9095b1c70544d8b6b8c12a8027c2d1ca",
+      "sha": "bd734cdd463f56cb0b989d3887a3e6228a2cb4bb4262f40ffafa95dfcd4cbe43",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -216,7 +216,7 @@
         "text": 18,
         "circle": 3
       },
-      "sha": "4ab2944bb6fbf20f9555797d3f255bcf44b26aa93b101aa444a54b22caad3939",
+      "sha": "193ecfd1198629074dad2422371afc8763239a8f6d721dc603ae87623f55c98e",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "9c6a0c1d8fd5d508355a1cc61949388f4500ece76eda94f73affbec5c987e768",
+      "sha": "d46cf8ed8dd996c607fea09f78dbcb3e3ff47d557d6acf678a1eaafc0e7469fc",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -289,7 +289,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "8472a546f54f9b6dc47481112dd4111620e84ed873cdc8fdaa1da53d73859a4d",
+      "sha": "ee9ed7f97302b9fb8592682dbda2d1f37d8b63ecfe0635a52c5314262eeaba75",
       "background": "#F1E8D8",
       "transform": null
     }
