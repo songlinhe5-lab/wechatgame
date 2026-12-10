@@ -134,6 +134,16 @@ describe('CocosRenderModelRenderer', () => {
     expect(created.map((l) => l.bold)).toEqual([true, true, false, false]);
   });
 
+  it('影子副本不带伪粗：`cc.Label` 忽略 blur ⇒ 硬影 + 描边 = 并笔发糊', () => {
+    const { renderer, created } = makeSetup();
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.text(0, 0, 'a', { font: 'bold 64px sans-serif', shadow: { color: '#000000', offsetX: 6, offsetY: -5 } });
+    renderer.draw(b.end());
+    // 先影后正文（sibling 序）⇒ 正文仍收 `bold`，影子必须收 `false`。
+    expect(created.map((l) => l.bold)).toEqual([false, true]);
+  });
+
   it('offsets design-space coordinates to the centred Cocos origin', () => {
     const { renderer, calls } = makeSetup(); // design 200x400 → offset (-100, -200)
     const b = new RenderModelBuilder(200, 400);

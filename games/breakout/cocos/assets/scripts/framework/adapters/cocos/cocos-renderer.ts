@@ -792,7 +792,9 @@ export class CocosRenderModelRenderer implements Renderer {
       if (sh.setSiblingIndex) sh.setSiblingIndex(this._labelSeq);
       this._labelSeq += 1;
       sh.setFontSize(fontSize);
-      sh.setBold?.(bold);
+      // 影子不伪粗（`[WXG-T-1222 后续 · 真机 R]`）：canvas2d 的影靠 `blur` 柔化（本就比正文轻），
+      // 而 `cc.Label` 无阴影 API 且**忽略 blur** ⇒ 同宽描边的硬影紧贴字身 = 字糊。
+      sh.setBold?.(false);
       sh.setText(cmd.text);
       const p = this._anchorForText(cmd, sh);
       sh.setPosition(p.x + ox + shadow.offsetX, p.y + oy + shadow.offsetY);

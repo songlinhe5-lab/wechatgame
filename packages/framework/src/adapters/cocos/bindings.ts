@@ -835,16 +835,35 @@ function readTouch(
   return { id, x: q.x, y: q.y };
 }
 
-/** 伪粗描边宽 ≈ 字号 3%（64px ⇒ 2px），下限 1px；居中描边 ⇒ 有视笔画 +1px。 */
+/**
+ * 伪粗描边宽（`[WXG-T-1222 后续]` · 真机 `[R]` 回馈后收紧）。
+ *
+ * 旧值 `max(1, round(size×0.03))`：居中描边 ⇒ 字轮廓两侧各外扩 w/2，视觉笔画 +w，
+ * 比 CSS `bold` 重（64px 标题吃 2px）；小字又受下限驱动恒 +1px（28px 正文 = 笔画 +33%）
+ * ⇒ 真机满屏「莫名加粗」，再叠加本引擎**忽略 `shadow.blur`** 的硬阴影就并笔发糊。
+ * 现：`< 50px` 不伪粗（宽 0 ⇒ `enableOutline` 关），仅牌面大标题（`detailTitle` 64 / `banner` 62 /
+ * `clearReward` 56）吃 1px。理由：本仓绝大多数 UI 档（`timer` 44 / `pauseResume` 48 / `hud`
+ * 30 / `panelButton` 30）在稿上是 Bold，但真机自 `parseFontSize` 时代以来**从未真的粗过**
+ * ⇒ 玩家建立的观感基线 = 常规字重；一次性放开门限会满屏变重（真机首看反馈）。
+ * ⚠ 可调旋钮只在这一行：想多保留层次⇒ `size < 40`；想完全回到旧观感⇒ 直接 `return 0`。
+ */
 function outlineWidthFor(size: number): number {
-  return Math.max(1, Math.round(size * 0.03));
+  return size < 50 ? 0 : 1;
 }
 
 /** Wrap a `cc.Label` in the structural `CocosLabelLike` interface. */
 function wrapLabel(label: Label) {
   // `[WXG-T-1222 后续]` `cc.Label` 无 `isBold` ⇒ 同色细描边伪粗（唯一真机可用路径）。
-  // 脏门位：池标签跳帧复用，同值不写 `enableOutline`（免无谓重建网格，WXG-T-1125 同精神）。
-  let heavy = false;
+  // 请求态 ≠ 生效态：伪粗有字号门槛（`outlineWidthFor`），池标签跨门槛复用时
+  // 开关要跟着字号走 ⇒ 单一 `apply()` 出口，⛔ 分散在两个 setter 里各算一半。
+  // 脏门保留：同值不写 `enableOutline`/`outlineWidth`（写一次即重建网格，WXG-T-1125 同精神）。
+  let requested = false;
+  const apply = (): void => {
+    const w = outlineWidthFor(label.fontSize);
+    const on = requested && w > 0;
+    if (label.enableOutline !== on) label.enableOutline = on;
+    if (on && label.outlineWidth !== w) label.outlineWidth = w;
+  };
   return {
     setText: (text: string) => {
       label.string = text;
@@ -855,17 +874,13 @@ function wrapLabel(label: Label) {
     setFontSize: (size: number) => {
       label.fontSize = size;
       label.lineHeight = Math.ceil(size * 1.25);
-      // 描边宽随字号重算（同一标签可被不同字号/缩放档复用）。
-      if (heavy) label.outlineWidth = outlineWidthFor(size);
+      // 描边随字号重算（同一标签可被不同字号/缩放档复用；降到门槛下 ⇒ 连开关一起关）。
+      apply();
     },
     setBold: (bold: boolean) => {
-      if (label.enableOutline === bold) {
-        heavy = bold;
-        return;
-      }
-      label.enableOutline = bold;
-      heavy = bold;
-      if (bold) label.outlineWidth = outlineWidthFor(label.fontSize);
+      if (requested === bold) return;
+      requested = bold;
+      apply();
     },
     setColor: (c: { r: number; g: number; b: number; a: number }) => {
       // ⚠ `Label.color` exists; may need `label.color = new Color(...)`.
