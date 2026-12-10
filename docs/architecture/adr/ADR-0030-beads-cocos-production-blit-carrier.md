@@ -877,6 +877,17 @@ S0/S2 只能出**方向性预读**，⛔ 不得记作 D1/D2 的「≥2 台低端
    *平台侧* = 微信主包 ≤4 MB / 分包与 `game.json subpackages`（与「进不进包」无关）。压缩类型保持默认「合并依赖」
    ⇒ bundle 仍是**主包内的本地目录**；⛔ 只有选「小游戏分包」才会挪进 `subpackages/`。用户已在编辑器完成配置
    （`assets/textures.meta` 由编辑器写入 `userData: { isBundle: true, bundleName: "textures" }`，⛔ 非手编，L1 合规）。
+   ⇒ **2026-12-10 增补（WXG-T-1222 外部发现③）：上面“压缩类型保持默认「合并依赖」”已被覆盖**——
+   `textures` bundle 涨到 2721 KB ⇒ release 档主包 **4901.5 KB，超微信红线 805.5 KB**（用户 2026-12-10 裁“打开分包，
+   否则不能过”）⇒ 整体挪进 `subpackages/textures/`，改后主包 **2235.5 KB**（余量 1860.5 KB）。
+   ⚠ 落地方式 = **产物侧后置装配**（`tools/scripts/build-cocos.mjs` 的 `relocateBundleSubpackages` +
+   `games/beads/package.json` 的 `cocosRelease.subpackages`），**不是**编辑器勾选：3.8.8 下四条 CLI 杠杆
+   （`bundleConfigs[].compressionType` / `bundleConfigs[].dest` / `packages.wechatgame.subpackages` / 手改 bundle 目录
+   `.meta`）实测均只改声明不挪目录（最后一项另触 L1）。运行时零改动 = `engine-adapter.js` 重注册的 `bundle`
+   下载项按 `settings.assets.subpackages` 名单走 `wx.loadSubpackage` + `base=subpackages/<name>/`；`textures` 是
+   纯资产 Bundle（config 无 `scripts`）⇒ 该分支不加载 `index.js` 脚本腿无碍（带脚本的 Bundle 走这条会丢脚本注册）。
+   **未验 `[R]`**：分包到位前菜单纹理走程序化回退的真机观感与首屏时延（载体已有非静默日志腿）；
+   `check:cocos-mask` 已扩到 `assets/` + `subpackages/` 双根扫描，不再因搬迁假红。
 2. **已收口**：重建产物（`pnpm -C games/beads run build:cocos`，wechatgame debug，27.6s）⇒ `check:cocos-mask` 不再需 `--pin` 覆盖，
    在册宏即读出需求集 **4 张全 ✅**（`holeless` 两张落在 `assets/textures/native/{dc,f8}/`；`holed` 两张仍在 `main/native/{cb,a6}/`，
    因被 `.mtl` 引用 ⇒ 两份都有，PNG 字节不重复）⇒ `TINT_MASK_GAUGE_PIN` 改回 **`null`**（按档位取），临时接线拆除，

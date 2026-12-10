@@ -45,7 +45,7 @@
  * 退出码：0 = 成功；1 = 前置或构建失败；2 = 用法错误。
  */
 
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -142,6 +142,31 @@ const SEPARATE_ENGINE =
   SEPARATE_ENGINE_SUPPORTED &&
   !NO_SEPARATE_ENGINE &&
   (EXPLICIT_SEPARATE_ENGINE || (!DEBUG && PROFILE_SEPARATE_ENGINE));
+/**
+ * 发布档**分包**（per-game：`cocosRelease.subpackages = ["<bundle 名>", …]`）：把列出的
+ * Asset Bundle 挪出主包 → `subpackages/<bundle>/`（§3.8 包体口径 / K-111）。
+ * 为何不是构建参数（2026-12-10 四轮实测，均只改声明不挪目录）：
+ * · `bundleConfigs[].compressionType='subpackage'` —— builder 收了参数，产物仍落 `assets/`；
+ *   且该字段是**权威清单**（只传 textures 一条时该 Bundle 直接从产物里消失）；
+ * · `bundleConfigs[].dest` —— 同样不动；
+ * · `packages.wechatgame.subpackages` —— 只往 `game.json` 写声明，目录不搬；
+ * · 手改 bundle 目录 `.meta` 的 `userData.compressionType`（编辑器 UI 的真源）—— 产物照旧，
+ *   且本就走 L1 红线（`.meta` 只能由编辑器签发）。
+ * ⇒ 改走**产物侧后置装配**（见 `relocateBundleSubpackages`），与音频分包 `stageExtraAssets`
+ * 同类：目录整体搬迁 + 补 `src/settings.json` 的 `assets.subpackages` 名单 + `game.json` 声明。
+ * 运行时零改动：3.8.8 产物 `engine-adapter.js` 重注册的 `bundle` 下载项按 basename 查该名单，
+ * 命中则先 `wx.loadSubpackage(name)` 再从 `subpackages/<name>/` 取 config 并把 `bundle.base`
+ * 改写成同前缀（源码实证：Creator 内置 `downloader.ts` 的 `downloadBundle` 走 `assets/<name>`，
+ * 适配层那条 `a0[name]` 分支整段替换了它）。⚠️ 该分支**不加载 bundle 的 `index.js` 脚本腿**，而本装配
+ * 写的 `game.js` 又是占位（不 require 分包内 JS）⇒ 只适用于**纯资产 Bundle**（`textures` 已验 config 无
+ * `scripts`）；带脚本的 Bundle ⛔ 不要走这条装配（会丢脚本注册），要分包请回编辑器勾。
+ * 仅 **release + wechatgame 族** 生效（`--debug` 数字不作基线）。编辑器里若已勾「小游戏分包」
+ * （目录本就在 `subpackages/`）⇒ 本装配只补登记不重搬，两条路线共用同一份在册名单。
+ */
+const SUBPACKAGE_BUNDLES =
+  !DEBUG && SEPARATE_ENGINE_SUPPORTED && Array.isArray(RELEASE_PROFILE.subpackages)
+    ? RELEASE_PROFILE.subpackages.filter((n) => typeof n === 'string' && n)
+    : [];
 
 console.log(`Cocos 构建 — game=${game} platform=${platform}${NO_BUILD ? '（--no-build：仅检查）' : ''}`);
 if (SEPARATE_ENGINE || NO_SEPARATE_ENGINE || (DEBUG && PROFILE_SEPARATE_ENGINE)) {
@@ -244,6 +269,9 @@ const buildConfig =
     : NO_SEPARATE_ENGINE && SEPARATE_ENGINE_SUPPORTED
       ? separateEngineBuildConfig({ cocosDir, platform, debug: DEBUG, separate: false })
       : [`platform=${platform}`, `debug=${DEBUG ? 'true' : 'false'}`].join(';');
+if (SUBPACKAGE_BUNDLES.length) {
+  console.log(`  📦 发布档分包（产物侧装配）：${SUBPACKAGE_BUNDLES.join('、')} → subpackages/`);
+}
 const run = spawnSync(
   COCOS_APP,
   ['--project', cocosDir, '--build', buildConfig],
@@ -270,6 +298,7 @@ if (!built) {
 }
 
 if (SEPARATE_ENGINE) assertSeparateEngineProduct(productDir);
+relocateBundleSubpackages(productDir, SUBPACKAGE_BUNDLES);
 bumpAndStampVersion({ game, gameDir, productDir, platform });
 stageExtraAssets({ gameDir, productDir });
 stageShareAssets({ gameDir, productDir });
@@ -430,6 +459,22 @@ function stageShareAssets({ gameDir, productDir }) {
  */
 function stagePlatformConfig({ productDir, env }) {
   const merged = { ...readEnvLocal(ROOT), ...env };
+  const appId = (merged.WECHAT_APPID ?? '').trim();
+  if (appId) {
+    const projCfgPath = join(productDir, 'project.config.json');
+    if (existsSync(projCfgPath)) {
+      try {
+        const projCfg = JSON.parse(readFileSync(projCfgPath, 'utf8'));
+        if (projCfg && typeof projCfg === 'object' && projCfg.appid !== appId) {
+          projCfg.appid = appId;
+          writeFileSync(projCfgPath, JSON.stringify(projCfg, null, 4));
+          console.log('  🆔 产物 AppID 注入：project.config.json（已从 WECHAT_APPID 覆盖默认占位）');
+        }
+      } catch {
+        console.log('  ⚠️ project.config.json 解析失败 ⇒ 未覆盖 appid');
+      }
+    }
+  }
   const envId = (merged.WECHAT_CLOUD_ENV_ID ?? '').trim();
   const gatewayFn = (merged.WECHAT_CLOUD_GATEWAY_FN ?? '').trim();
   const adUnitIds = parseJsonMap(merged.WECHAT_AD_UNIT_IDS_JSON);
@@ -523,7 +568,7 @@ function declareSubpackages(productDir, stagedRels) {
     // 加载器校验；loadSubpackage 预载失败的运行时回退链不变）。
     const entryPath = join(productDir, root, 'game.js');
     if (!existsSync(entryPath)) {
-      writeFileSync(entryPath, '// [WXG-T-1201] 资产型分包占位入口：微信要求分包 root 含 game.js；本分包仅音频，无代码可执行。\n');
+      writeFileSync(entryPath, '// [WXG-T-1201] 资产型分包占位入口：微信要求分包 root 含 game.js；本分包只有资源，无代码可执行。\n');
       console.log(`  📦 分包入口占位：${root}/game.js（平台校验要求）`);
     }
   }
@@ -606,6 +651,56 @@ function assertSeparateEngineProduct(productDir) {
   console.error('   处置：确认 Cocos 版本 / 平台 profile 接受 separateEngine 后重跑；');
   console.error('        若只想出对照包，显式加 --no-separate-engine（产物退回引擎内联档）。');
   process.exit(1);
+}
+
+/**
+ * 发布档**分包**的后置装配：把 `cocosRelease.subpackages` 里声明的 Asset Bundle 从
+ * `assets/<name>/` 搬进 `subpackages/<name>/`，并同步两处登记：
+ * ① `src/settings.json` 的 `assets.subpackages` —— `engine-adapter.js` 的 bundle 下载器只认这份
+ *    名单（命中则 `wx.loadSubpackage(name)`，并把 config URL / `base` 改成 `subpackages/<name>/`）；
+ *    只挪目录不改名单 = 运行时依旧按 `assets/<name>` 取 ⇒ 静默黑屏降级（K-036：跑过 ≠ 检了）；
+ * ② `game.json.subpackages[]` —— 复用 {@link declareSubpackages}，连带沿用音频分包那条旧约定
+ *    （单分包 root 必须有 `game.js` 占位入口）。
+ * 名单里的 bundle 若在产物里根本不存在 ⇒ exit 1（不递增版本号、不出假基线）。
+ */
+function relocateBundleSubpackages(productDir, names) {
+  if (!names.length) return;
+  const settingsPath = join(productDir, 'src', 'settings.json');
+  let settings;
+  try {
+    settings = JSON.parse(readFileSync(settingsPath, 'utf8'));
+  } catch {
+    console.error(`❌ 分包装配：读不到 ${rel(settingsPath)} ⇒ 无法登记 assets.subpackages。`);
+    process.exit(1);
+  }
+  const moved = [];
+  for (const name of names) {
+    const src = join(productDir, 'assets', name);
+    const dst = join(productDir, 'subpackages', name);
+    const inMain = existsSync(join(src, 'config.json'));
+    // 编辑器里已勾「小游戏分包」⇒ builder 自己就进了 `subpackages/`，只需补登记；
+    // ⛔ 不能当孤儿名单拦下（否则官方那条路线一打开就 exit 1）。
+    if (!inMain && existsSync(join(dst, 'config.json'))) {
+      moved.push(name);
+      continue;
+    }
+    if (!inMain) {
+      console.error('');
+      console.error(`❌ 分包装配失败：产物里既无 assets/${name}/ 也无 subpackages/${name}/（cocosRelease.subpackages 列了它）。`);
+      console.error('   ⇒ 名单对不上实际产物；本批包体数字不可作发布基线，⛔ 不得提审。');
+      console.error('   处置：核对目录名与 `assets/<dir>.meta` 的 bundleName；该目录必须已在编辑器里配成 Asset Bundle。');
+      process.exit(1);
+    }
+    rmSync(dst, { recursive: true, force: true }); // 幂等：重跑不留旧壳（旧壳会被误计成有效分包）
+    mkdirSync(dirname(dst), { recursive: true });
+    renameSync(src, dst);
+    moved.push(name);
+  }
+  const list = Array.isArray(settings?.assets?.subpackages) ? settings.assets.subpackages : [];
+  settings.assets.subpackages = [...new Set([...list, ...moved])];
+  writeFileSync(settingsPath, JSON.stringify(settings), 'utf8'); // builder 写的是压成一行体，保持同形
+  declareSubpackages(productDir, moved.map((n) => `subpackages/${n}/config.json`));
+  console.log(`  📦 分包装配：${moved.join('、')} → subpackages/（settings.assets.subpackages + game.json 已登记）`);
 }
 
 /**

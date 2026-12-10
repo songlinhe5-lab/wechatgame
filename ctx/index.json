@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "c82bb79af7c294491ded17b7f127023db58c80a15a1cf7735767ae5961779553",
+      "sha256": "b7a23c4510b876a65444dad7f91d1a13d4c9bcd07b99feb4810e9e051b55de61",
       "tier": "normal",
       "sections": [
         {
@@ -10509,17 +10509,17 @@
     },
     {
       "path": "docs/architecture/adr/ADR-0030-beads-cocos-production-blit-carrier.md",
-      "tokens": 45150,
-      "lines": 1307,
-      "sha256": "50b3704ff9537f51d6e3b9aed98a4dacfbf28893924299484fb436b4e3ccd058",
+      "tokens": 45557,
+      "lines": 1318,
+      "sha256": "6e0e1b1fd9743e7d1f03213404ad2d817ebf18cad4064bcec50ae18737863ce8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§ADR-0030 · beads Cocos 生产通道的 blit 载体（与 harness 同绘制逻辑）",
           "level": 1,
           "startLine": 1,
-          "endLine": 1307,
-          "tokens": 45125,
+          "endLine": 1318,
+          "tokens": 45531,
           "summary": "编号 / 命名：接 ADR-0029；文件名取 ADR-0030-beads-cocos-production-blit",
           "keywords": [
             "ADR",
@@ -10773,8 +10773,8 @@
           "anchor": "§5 实施路线（S1…S6）",
           "level": 2,
           "startLine": 393,
-          "endLine": 1121,
-          "tokens": 25012,
+          "endLine": 1132,
+          "tokens": 25418,
           "summary": "",
           "keywords": [
             "实施路线"
@@ -10924,8 +10924,8 @@
           "anchor": "§5.5 mask 进包确诊、档位宏与产物门禁（2026-10-05 第十五刀 · WXG-T-255）",
           "level": 3,
           "startLine": 823,
-          "endLine": 889,
-          "tokens": 2343,
+          "endLine": 900,
+          "tokens": 2749,
           "summary": "确诊（产物级，非推演）：games/beads/cocos/build/{wechatgame,web-mobile} ",
           "keywords": [
             "mask",
@@ -10939,8 +10939,8 @@
         {
           "anchor": "§5.6 S5′-3 层序 = 视觉裁剪解（2026-10-05 第十六刀 · WXG-T-256）",
           "level": 3,
-          "startLine": 890,
-          "endLine": 957,
+          "startLine": 901,
+          "endLine": 968,
           "tokens": 2441,
           "summary": "问题（§5.5 残留 3 的原话）：一块 Graphics 同时装「盘面底板（须在珠下）」与「三处全屏遮罩（须在珠上）」",
           "keywords": [
@@ -10955,8 +10955,8 @@
         {
           "anchor": "§5.7 S5′-4 底图通道 = 托盘回到纹理臂（2026-10-05 第十七刀 · WXG-T-256）",
           "level": 3,
-          "startLine": 958,
-          "endLine": 1026,
+          "startLine": 969,
+          "endLine": 1037,
           "tokens": 2287,
           "summary": "问题（§5.6 同批补记 2 留下的权变）：托盘区被收回矢量后，carrier=on 下盘面纹理、托盘矢量 ⇒ 换风格时",
           "keywords": [
@@ -10971,8 +10971,8 @@
         {
           "anchor": "§5.8 S5′-5 底 tile 不继承 shape（2026-10-05 第十八刀 · WXG-T-257）",
           "level": 3,
-          "startLine": 1027,
-          "endLine": 1061,
+          "startLine": 1038,
+          "endLine": 1072,
           "tokens": 1041,
           "summary": "症状（用户报）：「harness 的图托盘效果 ok，盘面的珠格缺少 -0.3 颜色底色」。",
           "keywords": [
@@ -10987,8 +10987,8 @@
         {
           "anchor": "§5.9 S5′-6 格面 mask 退化为纯结构件（2026-10-05 第十九刀 · WXG-T-258）",
           "level": 3,
-          "startLine": 1062,
-          "endLine": 1099,
+          "startLine": 1073,
+          "endLine": 1110,
           "tokens": 1314,
           "summary": "诉求（用户原话）：「两张图的格底应该是透明，可以和纯色底混合」—— §5.8 只修了「格外」，",
           "keywords": [
@@ -11003,8 +11003,8 @@
         {
           "anchor": "§5.10 S5′-7 合成式三端统一（2026-10-06 第廿刀 · WXG-T-259）",
           "level": 3,
-          "startLine": 1100,
-          "endLine": 1121,
+          "startLine": 1111,
+          "endLine": 1132,
           "tokens": 632,
           "summary": "用户裁定（原话）：「旧 assets/scripts/game/view/tint-mask.effect 死文件清除 ",
           "keywords": [
@@ -11019,8 +11019,8 @@
         {
           "anchor": "§6 风险与回退",
           "level": 2,
-          "startLine": 1122,
-          "endLine": 1151,
+          "startLine": 1133,
+          "endLine": 1162,
           "tokens": 788,
           "summary": "",
           "keywords": [
@@ -11030,8 +11030,8 @@
         {
           "anchor": "§6.1 矢量臂永不删除（铁律，本单加强而非削弱）",
           "level": 3,
-          "startLine": 1124,
-          "endLine": 1136,
+          "startLine": 1135,
+          "endLine": 1147,
           "tokens": 374,
           "summary": "ADR-0029 DEC-5「未命中一律矢量回退」+ TC-TINT-16（V-5 矢量臂逐字节不变）是绿线锚，本单不动",
           "keywords": [
@@ -11046,8 +11046,8 @@
         {
           "anchor": "§6.2 主要风险与缓解",
           "level": 3,
-          "startLine": 1137,
-          "endLine": 1151,
+          "startLine": 1148,
+          "endLine": 1162,
           "tokens": 382,
           "summary": "每帧上传 + CPU 填充不可接受 [待实测] S2 取数；S6 换代甲′/乙；脏帧策略（DEC-6 允许的唯一优化）",
           "keywords": [
@@ -11059,8 +11059,8 @@
         {
           "anchor": "§7 未决问题（交主理人 → 用户）",
           "level": 2,
-          "startLine": 1152,
-          "endLine": 1231,
+          "startLine": 1163,
+          "endLine": 1242,
           "tokens": 2935,
           "summary": "Q1 采纳丙′ 还是直接押 甲′（✅ 2026-10-05 第十一刀已裁 = (b) 甲′，且实施形态 = 甲″ 三层 ",
           "keywords": [
@@ -11072,8 +11072,8 @@
         {
           "anchor": "§7.1 zoom 三口径到底在动什么（2026-10-05 应用户「解释清楚再决定」所求）",
           "level": 3,
-          "startLine": 1172,
-          "endLine": 1231,
+          "startLine": 1183,
+          "endLine": 1242,
           "tokens": 2035,
           "summary": "先说一个必须纠正的直觉：丙′ 的纹理不是「每颗珠一张图」，而是整幅盘面帧（矢量底图 B0 + 坑沿 + 珠 blit 全",
           "keywords": [
@@ -11088,8 +11088,8 @@
         {
           "anchor": "§附录 A · control-manifest 增补建议文案（⛔ 本批不入库，待拍板后由工程单落表）",
           "level": 2,
-          "startLine": 1232,
-          "endLine": 1271,
+          "startLine": 1243,
+          "endLine": 1282,
           "tokens": 1020,
           "summary": "",
           "keywords": [
@@ -11104,8 +11104,8 @@
         {
           "anchor": "§附录 B · 证据锚索引（本单引用到的文件:行）",
           "level": 2,
-          "startLine": 1272,
-          "endLine": 1301,
+          "startLine": 1283,
+          "endLine": 1312,
           "tokens": 986,
           "summary": "packages/framework/src/adapters/cocos/cocos-renderer.ts:201–",
           "keywords": [
@@ -11120,8 +11120,8 @@
         {
           "anchor": "§附录 C · 一句话给下游",
           "level": 2,
-          "startLine": 1302,
-          "endLine": 1307,
+          "startLine": 1313,
+          "endLine": 1318,
           "tokens": 171,
           "summary": "给严守真（quality-lead）：S3 的「两端同帧像素对拍」需要你把 TC-TINT-23 落册（取样点集定义、分",
           "keywords": [

@@ -9,7 +9,7 @@
 // 「静默降级」这件事在屏幕上看是不动声色的，所以必须有**产物级**门禁。
 //
 // 检什么：① 载体 `MASK_ASSETS` 表里**该档实际要的那几张**（现役 = `TINT_MASK_GAUGE_PIN` 钉住 `holed` ⇒ 2 张），
-// 逐张在产物 `assets/<bundle>/native/<uuid 前 2 位>/<uuid>.png|.webp` 里核在不在（`textures` 配成 Bundle 后
+// 逐张在产物 `<assets|subpackages>/<bundle>/native/<uuid 前 2 位>/<uuid>.png|.webp` 里核在不在（`textures` 配成 Bundle 后
 // 就从 `main/` 搬到 `textures/` ⇒ ⛔ 不能只扫 main）。需求集与两个宿主同源，⛔ 不在本脚本再抄一遍 uuid 表。
 // ② 定稿等值腿（mask 四张）。③ **菜单纹理归属腿**（BD-61）：投放件必须最接近**自己同名**的正本，
 // 否则判为「装错件」（文件名与内容不同源）。本脚本因此不止管 mask，名字沿用历史（改名需同改
@@ -93,24 +93,32 @@ function findNative(imageFiles, uuid) {
 }
 
 /**
- * 产物里各 bundle 的原图：逐 bundle 扫（`assets/<bundle>/native/<xx>/<uuid>.png|.webp`，不写死 `main`）。
+ * 产物里各 bundle 的原图：逐 bundle 扫（`<root>/<bundle>/native/<xx>/<uuid>.png|.webp`，不写死 `main`）。
  * `textures` 目录被配置为 Bundle 后，四张就从 `assets/main/native/` 搬进 `assets/textures/native/`，
  * 只查 main 会把「已落地」误报成「没进包」。
+ * `[WXG-T-1222 外部发现③]` 主包超红线 ⇒ `textures` 已走**微信侧分包**（产物侧装配进
+ * `subpackages/<bundle>/`）⇒ 两个根都要扫；只查 `assets/` 会把「已进分包」误报成「不进包」（假红）。
+ * 命中标签带根前缀 ⇒ 下面的等值腿直接按该相对路径取产物件。
  */
 function listNativeImages(buildDir) {
-    const assets = join(buildDir, 'assets');
-    if (!existsSync(assets)) return [];
+    const roots = ['assets', 'subpackages'];
     const out = [];
-    for (const bundleName of readdirSync(assets)) {
-        const native = join(assets, bundleName, 'native');
-        if (!existsSync(native)) continue;
-        for (const shard of readdirSync(native)) {
-            const d = join(native, shard);
-            if (!existsSync(d)) continue;
-            // `[WXG-T-585]` 整屏背板/扩图投放为 JPEG（写实渐变 pal-256 会 banding）⇒ 必须一起收，
-            // ⛔ 只收 png/webp 会把 jpg 件一律判成「不进包」。
-            for (const f of readdirSync(d)) {
-                if (f.endsWith('.png') || f.endsWith('.webp') || f.endsWith('.jpg')) out.push(`${bundleName}/native/${shard}/${f}`);
+    for (const root of roots) {
+        const base = join(buildDir, root);
+        if (!existsSync(base)) continue;
+        for (const bundleName of readdirSync(base)) {
+            const native = join(base, bundleName, 'native');
+            if (!existsSync(native)) continue;
+            for (const shard of readdirSync(native)) {
+                const d = join(native, shard);
+                if (!existsSync(d)) continue;
+                // `[WXG-T-585]` 整屏背板/扩图投放为 JPEG（写实渐变 pal-256 会 banding）⇒ 必须一起收，
+                // ⛔ 只收 png/webp 会把 jpg 件一律判成「不进包」。
+                for (const f of readdirSync(d)) {
+                    if (f.endsWith('.png') || f.endsWith('.webp') || f.endsWith('.jpg')) {
+                        out.push(`${root}/${bundleName}/native/${shard}/${f}`);
+                    }
+                }
             }
         }
     }
@@ -355,7 +363,7 @@ for (const buildDir of found) {
                 console.log(`  ❌ ${b.path}（${uuid}）**不进包** ⇒ 运行期该元素静默走程序化回退`);
                 stale = true; continue;
             }
-            pairs.push({ name: b.path, src: srcFile, prod: join(buildDir, 'assets', hit) });
+            pairs.push({ name: b.path, src: srcFile, prod: join(buildDir, hit) });
         }
         // 字节不同不等于像素不同（Cocos 会重编码）⇒ 字节不等的对再比一次解码像素（一次 python 批量取）。
         const need = pairs.flatMap((p) => (byteMd5(p.src) === byteMd5(p.prod) ? [] : [p.src, p.prod]));
@@ -376,7 +384,8 @@ if (anyFail || drift || menuFail || stale) {
     if (drift) console.log('  出路（漂移）：把定稿件（PNG）拷进 `games/beads/cocos/assets/textures/`（生成器 = `tools/mask-preview/export-cocos-textures*.py`），再重建。');
     if (menuFail) console.log('  出路（菜单纹理）：`python3 games/beads/design/ai-workflows/quantize-cocos-textures.py <件名.png>` 从正本重出（RGB 量化 + 原 α），再经**编辑器 reimport**（`.meta` 不伪造，L1）。');
     console.log('  出路（缺张）：把 `assets/textures` 在编辑器里配置为 Bundle（项目设置 → Bundle 配置），重新构建。');
-    console.log('        压缩类型 ⛔ 不要选「小游戏分包」（那是微信侧分包），本诉求 = 合并进主包；或给缺的那几张补一条构建期引用（见 ADR-0030 §5.5）。');
+    console.log('        压缩类型二选一都算进包：默认「合并依赖」= 随主包下发；「小游戏分包」= 挪进 `subpackages/`（需');
+    console.log('        `cocosRelease.subpackages` 在册登记，WXG-T-1222 因主包超红线已走这条）；或给缺的那几张补一条构建期引用（见 ADR-0030 §5.5）。');
     console.log('  临时接线：把 `TINT_MASK_GAUGE_PIN` 钉到已进包的那一档（⛔ 别长期留着）。');
     console.log('STATUS: FAIL');
     process.exit(1);
