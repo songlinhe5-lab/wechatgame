@@ -16144,3 +16144,31 @@ tick 18.1  引 3.5  空 16.4 ms
 3. **机械门禁封口与官采**：收紧 `tools/scripts/check-architecture.mjs §20-1` 禁非 `UI_KIT_FILES` 直调 `DialogShell` 四件套并补 `runSelftest` 正反用例；在干净隔离 worktree 重抓金样（严禁带入工作树脏件 `wood-controls.ts`），仅对局 5 弹窗态更新，主菜单 / 对局页 / 菜单 4 弹窗态 `sha` 逐字节零漂移。
 
 **交接三件套**：`production/specs/beads-dialog-template-play/{spec,tasks,checklist}.md`。
+
+
+## WXG-T-1223
+
+**标题**：《千面拼豆》一期玩法缺口与核心策略增强提案与拍板
+
+**状态**：✅ **完成（2026-12-10，Antigravity 设计/数值轨）**
+
+**背景与诊断依据**：
+- 上位真源：`games/beads/design/worldview-bible.md` v1.0（WXG-T-1219）、`games/beads/design/gdd/systems-index.md` §3、`production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`、`games/beads/design/proposals/star-economy-and-retention.md` §14。
+- 核心诊断四点：① 世界观情感核心「镇店三花猫」在 `games/beads/src/` 零实装，印章册/每日备料单/季节橱窗未立项；② 外观出口合计仅 1050 豆（3 珠面 + 1 台垫），主流玩家约第 5–6 天买穿导致后续首通/2× 领豆广告/每日挑战奖励贬值；③ 三道具同价 100 下熨贴片严格支配另两件；④ 3★ 后缺少再玩驱动与卡关温柔兜底。
+
+**交付内容**：
+1. 落盘 `production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md`（九节：世界观×实装对照、五时间点留存诊断、一期必补 M1–M4、围绕核心玩法的策略增强 S1–S5、经济再平衡模型、冬日暖灯/春节灯会季节节奏、21 项任务表、拍板清单 D-1..D-10、红线自查）。
+2. **用户 2026-12-10 拍板结果**（已回写计划 §7/§8）：
+   - **D-3（✅ 已拍板）**：道具恢复价格梯度甲案——熨贴片 **150** / 抖豆筛 **80** / 扫豆刷 **60**（落码前须 bot 复跑 `powerups-v2 §5.3` 逐关不赚豆表 + 出 §3.6 变更单）；
+   - **D-6 & D-4（✅ 已拍板）**：① S2「单色匠心」普通关清色奖秒 `clamp(round(T₁×0.03), 2, 6)`（只加倒计时不动判星，§3.11 变更单）；② S5「从容一局」同关连败 2 次后可选 1★ 时钟 +20% 且星级封顶 1★（§3.5/§3.7 变更单）；
+   - **D-7（✅ 已拍板）**：经济走「扩出口」路线（台面垫页签 + 橱窗画框 + 器物匠艺系 4 款珠面 + 店猫配饰，目标 30 天出口梯度 ≈ 10,150 豆），恪守「产出不砍」「不设持有上限」既定裁定；
+   - **待拍项（⏳）**：D-1（店猫爱称）、D-2（每日首摸给 5 豆）、D-5（匠人订单奖励）、D-8（印章册规模）、D-9（备料单广告换任务）、D-10（冬日暖灯是否随一期上线）。
+3. **21 项子任务台账登记**（`production/BACKLOG.md`，编号 **WXG-T-1224 ~ WXG-T-1244**）：
+   - Track W（陪伴）：`WXG-T-1224..1227`（TODO-P1-W1..W4）；
+   - Track S（策略）：`WXG-T-1228..1232`（TODO-P1-S1..S5，其中 S1/S2/S5 已拍板记 📝）；
+   - Track E（经济）：`WXG-T-1233..1238`（TODO-P1-E1..E6，其中 E1/E2/E3/E6 路线已拍板记 📝）；
+   - Track L（季节）：`WXG-T-1239..1241`（TODO-P1-L1..L3）；
+   - Track V（验证）：`WXG-T-1242..1244`（TODO-P1-V1..V3，其中 V1/V2 可即刻开工记 📝）。
+
+**验证**：纯规划/台账文档批，零代码与资产改动；`check:tasks`、`check:links`、`ctx:check` 全绿。
+
