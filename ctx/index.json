@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "66e4e63cfc85be0e058140372b88e0748354ef1f08e727b33e4eaddd60a48b40",
+      "sha256": "7d19271d5642c69571d7f5326820e455e597efd7810e14d26ca41400c105cdc0",
       "tier": "normal",
       "sections": [
         {
@@ -15258,9 +15258,9 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 83467,
+      "tokens": 83891,
       "lines": 525,
-      "sha256": "b1624022ce2f5a4c99f5daf7bc374db0f975e319f9297df0f16848049aff73dc",
+      "sha256": "c07366c404bad2ed3911ef04ef9eab089c342ab604928ca2d1d078555ca98118",
       "tier": "normal",
       "sections": [
         {
@@ -15268,7 +15268,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 526,
-          "tokens": 83448,
+          "tokens": 83873,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15381,7 +15381,7 @@
           "level": 2,
           "startLine": 97,
           "endLine": 113,
-          "tokens": 859,
+          "tokens": 1284,
           "summary": "L2 框架 core 无 cc / DOM core/ui 纯机制，check:arch 机械守",
           "keywords": [
             "core",

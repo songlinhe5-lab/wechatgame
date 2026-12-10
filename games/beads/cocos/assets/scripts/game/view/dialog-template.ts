@@ -63,7 +63,13 @@ export type {
 
 /** {@link dialogFrameGeometry} 的复用写槽（字段与 `ModalFrameGeometry` 同形）。 */
 export interface MutableModalFrameGeometry { cx: number; cy: number; x: number; y: number; w: number; h: number; scale: number; }
-/** 单颗底部钮（`font` 缺省 = `UI_FONT.label`，与装扮确认同档）。 */
+/**
+ * 单颗底部钮（`font` 缺省 = `UI_FONT.label`，与装扮确认同档）。
+ *
+ * `variant` = **木面两档配色**（`confirm` 金面浅字 / `cancel` 浅面深字），⛔ 不表达左右槽位：
+ * 档位按**钮的语义**分配（金面只给「肯定 / 推进」那枚，退出 / 取消留浅面），
+ * 单钮行无肯定语义时可为纯浅 ⇒ 判据与现状注记见 `docs/architecture/ui-architecture-beads.md §8-⑧`。
+ */
 export interface DialogButtonSpec {
   readonly label: string; readonly variant: 'confirm' | 'cancel';
   readonly highlighted?: boolean; readonly pressed?: boolean; readonly font?: string;
