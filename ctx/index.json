@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "8164d7e992b36440bcd83fe75602869354d4307194a4bc7b47260146ca133713",
+      "sha256": "e77df88e0e4a5445843a41399ed2c693fc2def1498f66337f9deec9a11c5d952",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 79305,
-      "lines": 510,
-      "sha256": "73883c0d38ea76f0efc3ce87c648f68c72cdaaf96be3f39170e4f2489a9aa0c7",
+      "tokens": 79925,
+      "lines": 511,
+      "sha256": "776a958b68d3984749042989d25ca8ae658e75856c146355b1ee7a1453a81834",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 511,
-          "tokens": 79287,
+          "endLine": 512,
+          "tokens": 79906,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 507,
-          "tokens": 74233,
+          "endLine": 508,
+          "tokens": 74853,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 508,
-          "endLine": 511,
+          "startLine": 509,
+          "endLine": 512,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -129154,9 +129154,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-play/checklist.md",
-      "tokens": 1127,
+      "tokens": 1230,
       "lines": 36,
-      "sha256": "931cf59dc24d49bbed3b393c971c2f8ca2a532a23db3db842946d704b6613368",
+      "sha256": "58bd204dd1cc2600528344d9c40eaa390e12daf3a8fc8c500d5b4e30d3b933a9",
       "tier": "normal",
       "sections": [
         {
@@ -129164,7 +129164,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 37,
-          "tokens": 1094,
+          "tokens": 1197,
           "summary": "关联：production/specs/beads-dialog-template-play/spec.md ｜ tas",
           "keywords": [
             "§20",
@@ -129180,7 +129180,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 186,
+          "tokens": 219,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未夹带任何工作树预存脏件）",
           "keywords": [
             "§4",
@@ -129193,7 +129193,7 @@
           "level": 2,
           "startLine": 10,
           "endLine": 17,
-          "tokens": 291,
+          "tokens": 334,
           "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "§20",
@@ -129209,7 +129209,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 27,
-          "tokens": 291,
+          "tokens": 317,
           "summary": "[x] 全仓非 UI_KIT_FILES 源码内零残留 drawDialogPlate/drawDialogTitle/",
           "keywords": [
             "UI_KIT_FILES",
@@ -129552,9 +129552,9 @@
     },
     {
       "path": "production/specs/beads-dialog-template-play/tasks.md",
-      "tokens": 6375,
+      "tokens": 6705,
       "lines": 145,
-      "sha256": "f8a5fb99d20d0768922cd2e751370e81044bfb78622d616166303cc3f3bc55c3",
+      "sha256": "226ead93c8f42128c085941cf33762f57694c88d07d5059aaf76fb138098399e",
       "tier": "normal",
       "sections": [
         {
@@ -129562,7 +129562,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 146,
-          "tokens": 6343,
+          "tokens": 6673,
           "summary": "关联契约：production/specs/beads-dialog-template-play/spec.md ｜ 验",
           "keywords": [
             "§20",
@@ -129621,7 +129621,7 @@
           "level": 2,
           "startLine": 108,
           "endLine": 146,
-          "tokens": 1857,
+          "tokens": 2187,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

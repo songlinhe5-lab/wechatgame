@@ -109,7 +109,7 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P0]** `games/beads/src/view/view-model.ts:387-399,446-491,891`、`timeout-view.ts:166-177`、`replay-page.ts:170-183` — 四处深棕木内容框（`WOOD_CONTENT_BG #6B3D1B`）上误用深藏青/中灰字色（`palette.text #2A2E43` / `palette.textDim #6E7288`），真机对比度仅 1.5–1.9:1 严重不可读；且 `sprint-settle` / `finish` 偏离 `spec.md §3.1`
+- [x] `T-Fix-01` **[P0]** …（已完成 `fda917ac`：① buyConfirm 价格行 / giveUpConfirm 副文 / replay-end bot-demo 副文 → `WOOD_CONTENT_TEXT` + `TEXT_SHADOW_DARK`（offsetY −2 blur 2，skins-content 模具），撤 `alpha: 0.85`；② `drawSprintSettle` `contentFrame/clipContent` 置真 + 统计行/标签奶油白 + 深投影；③ `FINISH_BTN_BUF[1]` variant `'confirm'`。相关单测同步：fail-confirm 断言随口径更新（textDim → 奶油白+深投影），受影响 8 个测试文件全绿）
   - **目标文件**：`games/beads/src/view/view-model.ts`、`games/beads/src/view/timeout-view.ts`、`games/beads/src/view/replay-page.ts`（+ 对应单测与 `framework:sync` 镜像）
   - **具体修改要求**：
     1. `drawWoodContentFrame` 底色为 `#6B3D1B` 深棕木，其内正文必须统一走奶油白 `WOOD_CONTENT_TEXT (#FDF6E2)`（配 `TEXT_SHADOW_DARK` 投影，对比度 8.3:1，与 `skins-content.ts`/`gallery-view.ts`/`daily-challenge-view.ts` 同源）：
@@ -120,7 +120,7 @@
     3. `view-model.ts:891`（`FINISH_BTN_BUF[1]`「炫耀一下」）：按 `spec.md §3.1` 行 7 将 `variant` 从 `'cancel'` 改为 `'confirm'`。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-buy-confirm.test.ts tests/fail-confirm.test.ts tests/sprint-settle.test.ts tests/finish-panel.test.ts tests/replay-page.test.ts`
 
-- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/view-model.ts:279,301,393,453,598,939,960`、`timeout-view.ts:172,210`、`replay-page.ts:175` — 渲染热路径每帧新建闭包与临时数组（违反 `control-manifest §2`、`spec.md §3` 与 `checklist.md §2`）
+- [x] `T-Fix-02` **[P1]** …（已完成 `fda917ac`：`PAUSE_ROW_IDS` 提至模块级；finish 庆祝色带三段直绘撤逐帧数组；8 处内容回调全部改模块级具名函数 + 同帧槽位（view-model 5 / timeout-view 2 / replay-page 1，gallery-view 模具 `_xxxData/_xxxPalette/_xxxLayout`），渲染热路径零闭包零分配）
   - **目标文件**：`games/beads/src/view/view-model.ts`、`games/beads/src/view/timeout-view.ts`、`games/beads/src/view/replay-page.ts`
   - **具体修改要求**：
     1. `view-model.ts:279`：将 `const rowIds = ['restart', 'go-menu']` 提至模块级只读常量 `PAUSE_ROW_IDS`；
@@ -128,7 +128,7 @@
     3. 全部 8 处 `drawDialogTemplate` 内容回调（`view-model.ts` 5 处、`timeout-view.ts` 2 处、`replay-page.ts` 1 处）改为**模块级具名函数 + 模块级同帧参数槽**（同包 2 `rank-view.ts`/`gallery-view.ts`/`daily-challenge-view.ts` 模具），实现渲染热路径零闭包分配。
   - **验证命令**：`pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/pause-settings.test.ts tests/clear-panel.test.ts tests/sprint-settle.test.ts tests/finish-panel.test.ts tests/timeout-view.test.ts tests/replay-page.test.ts`
 
-- [ ] `T-Fix-03` **[P1]** `games/beads/src/view/replay-page.ts:177`、`view-model.ts:322,344`、`timeout-view.ts:52-63` — 双重缩放 Bug 与 K-186 缩放缺口
+- [x] `T-Fix-03` **[P1]** …（已完成 `fda917ac`：replay-page demo 副文撤双重 `frameX/frameY` 换算（`_contentGeoBuf` 已换算）+ import 清理只留 `frameFont`；pause 回退 `drawButton` 圆角 `frameLen(geo, radiusWood/radiusCard)`；`drawStrokedText` `geo` 必填、撤 undefined 分支、`offsetY: frameLen(geo, TEXT_SHADOW_DY)`）
   - **目标文件**：`games/beads/src/view/replay-page.ts`、`games/beads/src/view/view-model.ts`、`games/beads/src/view/timeout-view.ts`
   - **具体修改要求**：
     1. `replay-page.ts:177`：`drawDialogTemplate` 传入内容回调的 `content` **已是 `frameX/frameY/frameLen` 换算后坐标**，移除多余的 `frameX(geo, ...)` / `frameY(geo, ...)`，直接传 `content.x + content.w / 2, content.y + content.h / 2`（消除缩放帧双重换算 Bug，并清理未用 `frameX`/`frameY` import）；
@@ -136,7 +136,7 @@
     3. `timeout-view.ts:52,56,63`（`drawStrokedText`）：`geo` 改为必填形参 `geo: ModalFrameGeometry`（消除 `undefined` 分支丢描边偏移隐患），并将 `:63` `offsetY: TEXT_SHADOW_DY` 改为 `frameLen(geo, TEXT_SHADOW_DY)`。
   - **验证命令**：`pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/replay-page.test.ts tests/pause-modal.test.ts tests/timeout-view.test.ts`
 
-- [ ] `T-Fix-04` **[P1]** `games/beads/tests/dialog-template-play.test.ts` + 干净树官采重抓与 §12 同步（+ 严禁执行端越权勾 `checklist.md §5` 或改 `TASKS.md`）
+- [x] `T-Fix-04` **[P1]** …（已完成：① `dialog-template-play.test.ts` 补 4 条真帧断言 = buyConfirm（`buy:scrim`+`buy` 平级前置 + 价格行奶油白深投影）/ replay-end bot-demo（`replay-end:scrim`+`replay-end` + 副文奶油白深投影）/ 过关态好友榜（`rank:scrim`+`rank` 压顶、关榜回 `clear:scrim`+`clear`）/ pause 入场 1/60s（scale < 0.999、标题字号同比缩放、遮罩 0 < α < 0.5），21/21 绿；② `.worktrees/t1222-fix` @`fda917ac` 官采重抓（K-246，两遍确定性 PASS）：`sprint-settle 39a2accf→9c6a0c1d`（965→968）/ `finish 02602b51→8472a546`（660 不变），6 帧零漂移自证通过；③ §12 已登记；全门禁 = framework:sync(+check)/typecheck/check:arch/check:es5spread/check:frozen-values/cocos:check/selftest:fast + 干净树 beads 全量 vitest 2605 绿 + ui-golden 13/13。⛔ §5 与 production/TASKS.md / TASKS-DETAIL.md 未动）
   - **目标文件**：`games/beads/tests/dialog-template-play.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`（仅 `§12`）、`games/beads/cocos/assets/scripts/game/**`
   - **具体修改要求**：
     1. `dialog-template-play.test.ts` 补齐 4 条真帧断言（不能只做 `includes` 源码字符串扫描）：① `buyConfirm` 真帧平级前置 `buy:scrim` + `buy` 且价格行用 `WOOD_CONTENT_TEXT`；② `replay-end`（`bot-demo`）真帧平级前置 `replay-end:scrim` + `replay-end` 且副文用 `WOOD_CONTENT_TEXT`；③ 对局过关态开好友榜真帧为 `rank:scrim` + `rank` 压顶，关榜后回到 `clear:scrim` + `clear`；④ 入场中途帧（如 `pause` `1/60s`）实测 `scale < 0.999`、标题字号同比缩放且遮罩 `0 < alpha < 0.5`；
