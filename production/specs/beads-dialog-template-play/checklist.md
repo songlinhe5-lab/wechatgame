@@ -31,6 +31,6 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1222` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1222` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1222` 完成状态与实测摘要（二轮盲审 `2cb065aa..349003f1` **PASS · 零 P0/P1/P2**，主理人 Neon 2026-12-10 收口）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1222` 已执行并记录沉淀统计（活跃 255，新增 0 / 修改 0 / 激活 0 / 归档 0，nextId 259）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
