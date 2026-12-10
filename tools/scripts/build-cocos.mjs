@@ -700,6 +700,18 @@ function relocateBundleSubpackages(productDir, names) {
   settings.assets.subpackages = [...new Set([...list, ...moved])];
   writeFileSync(settingsPath, JSON.stringify(settings), 'utf8'); // builder 写的是压成一行体，保持同形
   declareSubpackages(productDir, moved.map((n) => `subpackages/${n}/config.json`));
+  // [WXG-T-1222 补] 占位 game.js 不能是空壳：3.8.8 的 loadBundle 仍会
+  // `System.import('virtual:///prerequisite-imports/<name>')`，该模块由 bundle 的 index.js 注册；
+  // 分包内没人执行 index.js ⇒ 报 “Unable to instantiate … from undefined” ⇒ 位图 0/N 装载（2026-12-10 模拟器实测）。
+  // 微信在 loadSubpackage 完成时会执行分包根 `game.js` ⇒ 把 index.js 内容写进去让它完成注册。
+  for (const name of moved) {
+    const idx = join(productDir, 'subpackages', name, 'index.js');
+    const entry = join(productDir, 'subpackages', name, 'game.js');
+    if (!existsSync(idx)) continue;
+    if (existsSync(entry) && readFileSync(entry, 'utf8').includes('System.register')) continue;
+    copyFileSync(idx, entry);
+    console.log(`  📦 分包入口：subpackages/${name}/game.js ← index.js（承载 prerequisite-imports 注册）`);
+  }
   console.log(`  📦 分包装配：${moved.join('、')} → subpackages/（settings.assets.subpackages + game.json 已登记）`);
 }
 
