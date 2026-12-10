@@ -440,13 +440,16 @@ export function drawStaminaEmptyPage(
 ): void {
     const adsLeft = data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT;
     setBtnSpec(_staminaBtns[0]!, '知道了', 'cancel', false, layout.buttons[0], data);
-    // `[WXG-T-1220]` 旧实现将「今日已领完」态直接传进 `highlighted` 位（`drawDialogActionButton`
-    // 无 disabled 形参）⇒ 本批按原参数位逐字搬运，⛔ 不改语义（是否换 cancel 弱化档另案登记）。
+    // `[WXG-T-1220]` 旧实现把「今日已领完」的禁用标记直接传进 `highlighted` 位（`drawDialogActionButton`
+    // 无 disabled 形参）⇒ 那批按原参数位逐字搬运，另案登记「是否换 cancel 弱化档」。
+    // `[WXG-T-1222 后续 · §8-⑧]` 裁定收口：不可用态 = 弱化 `cancel` 档 + `highlighted: false`
+    //（与本文件 skin-confirm 禁用腿 `[WXG-T-1191]` 同口径，零新色）；金样十一态不含 `stamina-empty`
+    // ⇒ 零漂移、无需重抓（真帧腿见 `tests/dialog-btn-variant.test.ts` D 腿）。
     setBtnSpec(
         _staminaBtns[1]!,
         adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : '今日已领完',
-        'confirm',
-        adsLeft <= 0,
+        adsLeft > 0 ? 'confirm' : 'cancel',
+        false,
         layout.buttons[1],
         data,
     );

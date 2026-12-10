@@ -18,8 +18,9 @@
  *   金面浅字 / `cancelText` = 浅面深字，`wood-controls.ts::drawWoodActionButton` 单源）
  *   ⇒ 兼作 A/C 两腿的实测反证（声明档位与上屏不一致时这里红）。
  *
- * ⚠ 天花板：语义词表只拦两类漂移。「重玩」算不算推进、「今日已领完」该不该弱化档 = 人判，
- * 本门故意都不判。C 腿实测解出 19 对，唯一解不出的 `SPRINT_BTN_BUF[0/1]`（走
+ * ⚠ 天花板：语义词表只拦两类漂移。「重玩」算不算推进 = 人判，本门不判；「今日已领完」该不该
+ * 弱化档已由用户 2026-12-10 裁定（降 `cancel`）⇒ 由 **D 不可用态腿**（直采体力弹窗一帧）钉住，
+ * 因为它不在金样十一态内（B 腿拿不到）。C 腿实测解出 19 对，唯一解不出的 `SPRINT_BTN_BUF[0/1]`（走
  * `sprintSettleLabel('again' | 'back')` 拼串）计入 `dynamic` 名单，由 B 腿在 `sprint-settle` 态兜。
  * ⚠ B 腿前提 = 那两档墨目前只被底钮文字使用（11 态实测零他处命中）；将来别处复用同色墨 ⇒
  * 本腿会误报，届时改为按底钮 `rect` 框筛而非按墨色。
@@ -28,8 +29,13 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { DrawCommand } from '@wxgame/framework';
+import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { DESIGN_H, DESIGN_W, HEART_AD_GAIN } from '../src/config/tuning.js';
+import { metaLayout } from '../src/view/meta-view.js';
+import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { drawStaminaEmptyPage } from '../src/view/skins-content.js';
+import type { MetaViewData } from '../src/view/meta-types.js';
 import { buildUiGoldenFrames } from './ui-golden-scenes.js';
 
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../src');
@@ -240,5 +246,32 @@ describe('§8-⑧ 底钮档位 · B 真帧腿（运行时写文案槽）', () =>
 
   it('pause 底行深浅成对（本批裁定锚：金面恰 1 枚 = 重玩本关）', () => {
     expect(inkTexts('pause', WOOD_CONTROL_INK.confirmText), 'pause 金面数').toHaveLength(1);
+  });
+});
+
+describe('§8-⑧ 底钮档位 · D 不可用态腿（`stamina-empty` 不在十一态 ⇒ 自采一帧）', () => {
+  const dataFor = (heartAdsLeft: number): MetaViewData => ({
+    stamina: 0, staminaMax: 5, coins: 0, overlay: 'stamina-empty', signinDay: 0, canClaim: false,
+    bgmMuted: false, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true,
+    debugInfo: false, debugGuides: false, beadStyle: 'facet-4', beadSize: 'full', skinId: 'tokens',
+    levelCount: 0, currentLevelIndex: 0, maxUnlockedLevel: 1, starsByLevel: [],
+    wallSlots: [], wallLevels: [], carouselLevel: undefined, heartAdsLeft,
+  });
+  /** 底钮字墨 = 档位实测（`wood-controls.ts` 单源：金面 `confirmText` / 浅面 `cancelText`）。 */
+  const okBtnInk = (heartAdsLeft: number, label: string): string | undefined => {
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin();
+    drawStaminaEmptyPage(b, dataFor(heartAdsLeft), DEFAULT_PALETTE, metaLayout('stamina-empty'));
+    return b.end().commands
+      .filter((c) => c.kind === 'text')
+      .find((c) => (c as { text: string }).text === label)?.fill;
+  };
+
+  it('有余量：「领 N 体力」= 金面（推进语义照旧）', () => {
+    expect(okBtnInk(2, `▶ 领 ${HEART_AD_GAIN} 体力`), '可领态字墨').toBe(WOOD_CONTROL_INK.confirmText);
+  });
+
+  it('今日已领完：降浅面（⛔ 不得回金面，也不得吃 `highlighted` 高亮）', () => {
+    expect(okBtnInk(0, '今日已领完'), '不可用态字墨').toBe(WOOD_CONTROL_INK.cancelText);
   });
 });
