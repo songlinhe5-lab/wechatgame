@@ -3959,6 +3959,7 @@ export class BeadsGame {
     if (!this._rankPanel.visible) return false;
     const rankAction = this._rankPanel.hitTest(x, y);
     if (rankAction) this._rankPanel.tap(rankAction);
+    else if (this._rankPanel.interactive && !this.rankContains(x, y)) this._rankPanel.tap('close');
     return true;
   }
 

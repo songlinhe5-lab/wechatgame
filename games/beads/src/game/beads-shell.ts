@@ -2199,6 +2199,9 @@ export class BeadsShell implements Game {
         ) {
             if (snap.justDown) {
                 this._rankPress = this.play.hitRank(this._pointer.x, this._pointer.y);
+                if (this._rankPress === null && this.play.rankInteractive && !this.play.rankContains(this._pointer.x, this._pointer.y)) {
+                    this._rankPress = 'close';
+                }
                 // `[WXG-T-445]` 面板打开期同样留探针（看「点在哪 / 有没有被面板吃掉」）。
                 this._tapTrace = {
                     x: this._pointer.x,
@@ -2211,7 +2214,8 @@ export class BeadsShell implements Game {
             if (!snap.isDown) {
                 const press = this._rankPress;
                 this._rankPress = null;
-                if (press && this.play.hitRank(this._pointer.x, this._pointer.y) === press) {
+                const hit = this.play.hitRank(this._pointer.x, this._pointer.y);
+                if (press && (hit === press || (press === 'close' && !this.play.rankContains(this._pointer.x, this._pointer.y)))) {
                     this.play.tapRank(press);
                 }
             }

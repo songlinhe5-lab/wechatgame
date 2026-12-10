@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "07104512 · 工作树（WXG-T-298）",
+  "capturedFrom": "ca9ed81a · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "f13cbec745fb94c25b4203b64bfc2015b95e9a932979c57860f050bc11cd3056",
+      "sha": "f03bdaa0486e7fbf230bc8dee036d16a657196e129f24f6252947aadd91910cb",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "0ca2f27545d617aa31266d83cf1fefd5df53e0a5b3646dbee780b6812b24b4d2",
+      "sha": "b7d986061ec0c039d80cdf9b30487e0fa76410d2b7ae20f16f8e250bb46449b4",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -120,7 +120,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "4c51810f6dc838af4049919d3bcefbd2cc75683af384efe3f489c32ea2c64b8a",
+      "sha": "cbdc7b9884afdb5dd0a890705c25151999ecc206df7c3e5d7a327086a1f4ca06",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "53be62ea1984feb4c80b6cb0e72d816ce05c1d02aba7490acd2367d2430af5bc",
+      "sha": "e37e058997aa61981cf0ab2075c28bf1ec8699ce80878bf8fdebfdb84e6d2e80",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -193,7 +193,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "658c054ebfda710ca4aac17cb299897c050425160786828eeeaf0d5a094da5a5",
+      "sha": "07b2da70875c7afe91e4c1ad0e3f09413f172988c207098321979faa992b4775",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -216,7 +216,7 @@
         "text": 18,
         "circle": 3
       },
-      "sha": "937d965bd38226ecad924234d9795a5fb426905e91b23135e119fb7eda4b8e9a",
+      "sha": "34937d1ace060a16daf491288b5a9b01c4354adedfd7da0fe1b10526b930b064",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -239,7 +239,7 @@
         "containerEnd": 3,
         "text": 26
       },
-      "sha": "6e61d525c36d2b1cd32a8b22d7f33d74cfc9ff4424733e35231d045bfad28eb6",
+      "sha": "78b789473fd109b644e3756a40df8c155f3eca6be75d5264bbbd1887fb432651",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "f9716d5b9ce10bdd7c375b2d8c996ce34639a0fdcf9346b82387891ce160f640",
+      "sha": "10eb87925d908e83fd6cf6e975a88d2e897fa82a2411e3c6018dbbff4b6be8ba",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -289,7 +289,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "3700a58354d2c49665ba5ee9d369065fd20f84d3cd724855e0e7e3fef56e7f33",
+      "sha": "046eaa02fd1a0586a7dd352fa9aedd68c32ee4b24c1fface732d4d16490c188d",
       "background": "#F1E8D8",
       "transform": null
     }

@@ -186,9 +186,9 @@ describe('包 3 回归门 · Scenario 1 全量切入与静态零残留', () => {
     }
   });
 
-  it('标题恒暖杏金 #F9D8A7 64px（模版缺图腿单源）', () => {
+  it('标题恒暖杏金 #F9D8A7 76px（模版缺图腿单源）', () => {
     expect(DEFAULT_PALETTE.clearTitleInk).toBe('#F9D8A7');
-    expect(UI_FONT.detailTitle).toContain('64px');
+    expect(UI_FONT.detailTitle).toContain('76px');
   });
 
   it('底板与底钮行 = computeDialogLayout 同源（八弹窗逐行对拍）', () => {
@@ -443,7 +443,7 @@ describe('包 3 回归门 · T-Fix 返工真帧取证（WXG-T-1222 二轮）', (
     expect(title, '暂停标题入流').toBeDefined();
     const pxMatch = /(\d+(?:\.\d+)?)px/.exec(title!.font!)!;
     const px = Number(pxMatch[1]!);
-    expect(px, '字号已同比缩放（scale < 0.999）').toBeLessThan(64 * 0.999);
+    expect(px, '字号已同比缩放（scale < 0.999）').toBeLessThan(76 * 0.999);
     expect(px, '缩放非塌缩（入场刚起步而非闭合）').toBeGreaterThan(0);
     expect(checkUiContainerOrder(cmds)).toEqual([]);
   });

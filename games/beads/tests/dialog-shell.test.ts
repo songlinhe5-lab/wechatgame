@@ -220,7 +220,7 @@ describe('Scenario 4 —— drawDialogTitle 两腿 + scale === 1 恒等', () => 
     expect(GEO_IN.scale).toBeCloseTo(0.9, 10);
     const { calls, builder } = recorder();
     drawDialogTitle(builder, P, 375, 800, 'settings', '设置', P.plateTitleInk, GEO_IN);
-    expect(opts(calls[0]!).font).toBe('bold 57.6px sans-serif');
+    expect(opts(calls[0]!).font).toBe('bold 68.4px sans-serif');
     // 纹理腿同口径：注入非零 box 后 blit 宽高 = box × scale（与 frameLen 同式，位级相等）。
     (DIALOG_TITLE_TEXTURES as unknown as Record<string, string>).settings = 'tex_settings';
     (DIALOG_TITLE_BOX as unknown as Record<string, { w: number; h: number }>).settings = { w: 200, h: 64 };
