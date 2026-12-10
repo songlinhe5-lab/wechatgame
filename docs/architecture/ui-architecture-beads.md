@@ -510,7 +510,7 @@ games/beads/src/ui/
 
 **视觉变更登记（2026-12-10 · WXG-T-1222 后续 · Figma `对话框统一模版` 对齐同步 · 用户 2026-12-10 令 · K-051 / K-053）**：按 Figma `对话框统一模版`（`672:93`）用户四轮拍板同步回代码：① **581 宽统一 + 底部钮对齐铆钉**：`medium`（`581×586`）与 `short`（`581×404`）背板按 `@2x` 重生图（`1162×1172` / `1162×808`）取代原 549 宽图，`btnBottomInset` 统一 `54`（`CONFETTI_NOFLY_YMIN` 428→392），三档关闭叉统一对齐装扮馆右上角（`closeInsetRight: 46.5, closeInsetTop: 43`）；② **暂停改中背板**：`pause` 由 `tall` 切 `medium`（`581×586`）；③ **文案统一**：`giveUpConfirm` 标题「确定放弃本关？」→「确定放弃？」，签到/展厅/纪念卡/好友榜「返回」→「关闭」；④ **通关方案 A**：`finish` 叠加在 `clear` 之上（不关 `clearPanel`，`panelOf` 优先 `finish`），按钮精简为 2 钮（`关闭` + `炫耀一下`）并开右上叉（均退回 `level-clear`）。受影响金样共 **9 态**（`level-select` / `level-select-mid` / `settings` / `signin` / `pause` / `clear` / `fail` / `sprint-settle` / `finish`），`main-menu` 与 `play` 两态逐字节零漂移；夹具由官方 `tests/ui-golden-capture.ts` 复取并经两遍确定性自证 PASS，⛔ 未手改 sha。
 
-**视觉变更登记（2026-12-10 · WXG-T-1222 后续 · 真机/开发者工具复核微调 · 用户 2026-12-10 令 · K-051 / K-053）**：① 弹窗标题字号 `UI_FONT.detailTitle` 由 `bold 64px sans-serif` 放大至 `bold 76px sans-serif`（贴合木牌标题槽高度，字体字符串变更使 9 个弹窗金样 sha 同步漂移，`main-menu` / `play` 逐字节零漂移）；② 好友榜菜单侧与对局侧点击遮罩（牌外）均关闭榜单。夹具由官方 `tests/ui-golden-capture.ts` 复取并经两遍确定性自证 PASS，⛔ 未手改 sha。
+**视觉变更登记（2026-12-10 · WXG-T-1222 后续 · 真机/开发者工具复核微调 · 用户 2026-12-10 令 · K-051 / K-053）**：① 弹窗标题恢复 `bold 64px sans-serif`（Cocos `bindings.ts` 补 `lineHeight = Math.ceil(size * 1.25)` 与 `VerticalTextAlignment.CENTER`，修复默认 `lineHeight=40` 裁切顶部笔画）；② `LEVEL_DETAIL_TITLE_SHADOW` 缩小为 `{ dx: 3, dyDown: 3, blur: 2, alpha: 0.55 }`（9 个弹窗金样 sha 同步漂移，`main-menu` / `play` 逐字节零漂移）；③ 好友榜菜单侧与对局侧点击遮罩（牌外）均关闭榜单。夹具由官方 `tests/ui-golden-capture.ts` 复取并经两遍确定性自证 PASS，⛔ 未手改 sha。
 
 ## 13. 待你拍板
 

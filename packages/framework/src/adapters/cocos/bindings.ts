@@ -27,6 +27,7 @@ import {
   Director,
   Graphics,
   HorizontalTextAlignment,
+  VerticalTextAlignment,
   input as ccInput,
   Input,
   Label,
@@ -429,6 +430,7 @@ export class Bootstrap extends Component {
         parent.addChild(node);
         const label = node.addComponent(Label);
         label.string = '';
+        label.verticalAlign = VerticalTextAlignment.CENTER;
         return wrapLabel(label);
       },
       hide: (label) => label.setVisible(false),
@@ -844,6 +846,7 @@ function wrapLabel(label: Label) {
     },
     setFontSize: (size: number) => {
       label.fontSize = size;
+      label.lineHeight = Math.ceil(size * 1.25);
     },
     setColor: (c: { r: number; g: number; b: number; a: number }) => {
       // ⚠ `Label.color` exists; may need `label.color = new Color(...)`.

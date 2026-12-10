@@ -72,7 +72,7 @@ export const LEVEL_DETAIL_GEO = {
  * 暗边 `#8A4B1A` α0.70 offset(0,−2) blur2）仍未实现（文字命令只有单色填充）。
  * 完整效果表见 `design/ux/level-detail-spec.md §4.1`。
  */
-export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 9, dyDown: 7, blur: 3, alpha: 0.8 } as const;
+export const LEVEL_DETAIL_TITLE_SHADOW = { dx: 3, dyDown: 3, blur: 2, alpha: 0.55 } as const;
 
 /**
  * `[WXG-T-1220 §3.2-2]` 详情内容带常数（锚定 tall 模版 `content` 509×794，spec 拍板值；
