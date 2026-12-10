@@ -4131,7 +4131,7 @@
       "file": "knowledge/lessons/process-audit.md",
       "category": "流程对账",
       "title": "隔离工作树里把主仓 `node_modules` 整目录软链进来 ⇒ bare specifier（`@wxgame/framework`）经链目标解析到主仓工作树代码，锚点复现失真且不会报红",
-      "contentHash": "4ea83357ebcffff08fc86d7be449fc30addc9dd8fd39425d16fafbf3dd2340f2",
+      "contentHash": "f718567a7145fea97e30e65b85e06942456d9ec83a760ddee26bb5a073abd963",
       "sourceTask": "WXG-T-1145",
       "addedDate": "2026-12-05",
       "lastAccess": "2026-12-05",
@@ -6989,6 +6989,15 @@
       "kind": "updated",
       "ids": [
         "K-258"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-10",
+      "taskId": null,
+      "kind": "updated",
+      "ids": [
+        "K-246"
       ],
       "note": null
     }
