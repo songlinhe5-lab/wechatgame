@@ -2,25 +2,21 @@
  * BuyConfirmPanel — 道具购买确认弹窗的**纯几何**（`ux-spec §3.7` / §3.6 v1.80 豆子出口）。
  *
  * 与其它面板同构：本模块**不碰玩法状态**（无网格 / 托盘 / 计时写），只给「板在哪、两颗钮在哪、
- * 标题基线在哪」，命中与绘制共用同一份 `buyConfirmLayout()` ⇒ 图与热区不可能漂移。
+ * 右上叉在哪」，命中与绘制共用同一份 `buyConfirmLayout()` ⇒ 图与热区不可能漂移。
  *
- * Frozen sources
- *  - 版面：`ux/ux-spec.md` **§3.7**（560×300 居中板，下排 2×240×88、间距 24；左取消 / 右确定）；
- *  - 文案：`copy-tokens.ts`（`powerup_buy_confirm_title` / `powerup_buy_confirm_price` /
- *    `btn_confirm_label` / `btn_cancel_label`）。
+ * `[WXG-T-1222]` 包 3（spec §3.1 行 4 / §3.2-3）：切 `computeDialogLayout('short', 2, true)`
+ * 模版单源 —— 底板 549×404 三档预设、底双钮 216×76 距 24、右上叉 44²（命中 56²）；
+ * 按 `liveDesignHeight()` 缓存失效（高屏自动居中）。价格行居中于内容区（`456×74`，
+ * 上下留白 ≥19.5px）；「取消」取 `dlg.buttons[0].hit`、「确定」取 `dlg.buttons[1].hit`。
  *
- * ⚠ 本批**静态出图、无进出场动画**（与 `ux-spec §5` 弹窗动效表的差异已登记 `[待 art]`）。
+ * 文案：`copy-tokens.ts`（`powerup_buy_confirm_title` / `powerup_buy_confirm_price` /
+ * `btn_confirm_label` / `btn_cancel_label`）。
  */
 
 import {
-  DESIGN_H,
-  DESIGN_W,
-  PANEL_BUTTON_H,
-  PANEL_PADDING,
-  PANEL_ROW_GAP,
-  PANEL_SIZE,
-  PANEL_TITLE_BAND_H,
+  liveDesignHeight,
 } from '../config/tuning.js';
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 
 /** 弹窗可请求的动作。 */
 export type BuyConfirmAction = 'buy-confirm' | 'buy-cancel';
@@ -39,64 +35,60 @@ export interface BuyConfirmButton {
 }
 
 export interface BuyConfirmLayout {
-  /** 弹窗纸面板本身。 */
+  /** 弹窗底板（模版 `plate`）。 */
   readonly panel: BuyConfirmRect;
   /** 两颗钮：`[0]` = 取消（次）、`[1]` = 确定（主）。 */
   readonly buttons: readonly BuyConfirmButton[];
-  /** 标题基线 y。 */
+  /** 标题中心 y（模版 `titleCenter`）。 */
   readonly titleY: number;
   /**
-   * `[WXG-T-1214]` 价格读数行中心 y（包 D §7-③ 拍板：标题静态「再用一次？」，
-   * 单价「花 {n} 豆」另起一行）= 标题带下缘与钮顶之间空档的中点（实测带下缘 +148、
-   * 钮顶 +108 ⇒ 中线 +128；30px 墨迹 ±11 ⇒ 距钮顶 ≥9px、距标题墨迹 ≥27px，过 E4 同口径闸）。
+   * 价格读数行中心 y = 内容区垂直中心（`spec §3.2-3`：单行正文居中于 `content`）。
    */
   readonly priceY: number;
+  /** `[WXG-T-1222]` 包 3：模版右上叉热区（命中返 `'buy-cancel'`）。 */
+  readonly closeRect: BuyConfirmRect;
 }
 
-/** 弹窗高度：标题带 + 一排钮 + 上下 padding。 */
-const BUY_CONFIRM_H = PANEL_TITLE_BAND_H + PANEL_BUTTON_H + PANEL_PADDING * 3;
-/** 钮宽：板宽减两侧 padding，再按 2 颗 + 间距对分。 */
-const BUY_CONFIRM_BTN_W = (PANEL_SIZE.w - PANEL_PADDING * 2 - PANEL_ROW_GAP) / 2;
-
-let _layout: BuyConfirmLayout | null = null;
-
-function rect(x: number, y: number, w: number, h: number): BuyConfirmRect {
-  return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
+/** `DialogBox`（y-up 下缘锚）→ `BuyConfirmRect`。 */
+function boxToRect(b: DialogBox): BuyConfirmRect {
+  return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
 }
 
 export function rectContains(r: BuyConfirmRect, x: number, y: number): boolean {
   return x >= r.xMin && x <= r.xMax && y >= r.yMin && y <= r.yMax;
 }
 
+let _layout: BuyConfirmLayout | null = null;
+let _layoutH = -1;
+
 /**
- * 静态几何（运行时不变 ⇒ 全进程一份，热路径零分配）。
- * 纵向居中于设计画布：`yMin = (DESIGN_H − h) / 2`，恒在胶囊避让线（y ≥ 1214）之下。
+ * 静态几何（按 `liveDesignHeight()` 缓存失效 ⇒ 热路径零分配）。
  */
 export function buyConfirmLayout(): BuyConfirmLayout {
-  if (_layout) return _layout;
-  const left = (DESIGN_W - PANEL_SIZE.w) / 2;
-  const bottom = (DESIGN_H - BUY_CONFIRM_H) / 2;
-  const panel = rect(left, bottom, PANEL_SIZE.w, BUY_CONFIRM_H);
-
-  const btnY = bottom + PANEL_PADDING;
-  const cancelX = left + PANEL_PADDING;
-  const confirmX = cancelX + BUY_CONFIRM_BTN_W + PANEL_ROW_GAP;
-
+  const h = liveDesignHeight();
+  if (_layout && _layoutH === h) return _layout;
+  const dlg = computeDialogLayout('short', 2, true);
+  const content = dlg.content;
   _layout = {
-    panel,
+    panel: boxToRect(dlg.plate),
     buttons: [
-      { id: 'buy-cancel', rect: rect(cancelX, btnY, BUY_CONFIRM_BTN_W, PANEL_BUTTON_H) },
-      { id: 'buy-confirm', rect: rect(confirmX, btnY, BUY_CONFIRM_BTN_W, PANEL_BUTTON_H) },
+      { id: 'buy-cancel', rect: boxToRect(dlg.buttons[0]!.hit) },
+      { id: 'buy-confirm', rect: boxToRect(dlg.buttons[1]!.hit) },
     ],
-    titleY: bottom + BUY_CONFIRM_H - PANEL_TITLE_BAND_H / 2,
-    priceY: (btnY + PANEL_BUTTON_H + bottom + BUY_CONFIRM_H - PANEL_TITLE_BAND_H) / 2,
+    titleY: dlg.titleCenter.cy,
+    priceY: content.y + content.h / 2,
+    closeRect: boxToRect(dlg.closeHit!),
   };
+  _layoutH = h;
   return _layout;
 }
 
-/** 命中（模态：板外也消费，由调用方决定「点板外 = 取消」）。 */
+/** 命中（模态：右上叉取消、板外也消费，由调用方决定「点板外 = 取消」）。 */
 export function hitBuyConfirm(x: number, y: number): BuyConfirmAction | null {
-  for (const button of buyConfirmLayout().buttons) {
+  const layout = buyConfirmLayout();
+  // `[WXG-T-1222]` 包 3：右上叉与「取消」同语义（点即取消购买）。
+  if (rectContains(layout.closeRect, x, y)) return 'buy-cancel';
+  for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }
   return null;

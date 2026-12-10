@@ -1,21 +1,25 @@
 /**
  * Fail overlay — ordinary-mode GAME_OVER: 续时主钮 + 重试次钮 (ux-spec §3.5 U5).
  *
- * `[WXG-T-614]` 版式换 Figma「倒计时结束弹窗」木牌稿：几何单源 =
- * `config/tuning/timeout-panel.ts::TIMEOUT_GEO`（**牌内相对锚**，y 向下）；本文件只做
- * 「牌内锚 → 设计空间 y-up」换算 + 逐机居中位移，⛔ 不再自持一套宽高。
+ * `[WXG-T-1222]` 包 3（spec §3.1 行 2/3、§3.2-2/3）：布局单源切 `computeDialogLayout` ——
+ * 时间到按 `reviveAvailable` 分档（可续时 = `medium` / 仅重试 = `short`，0 钮 + 右上叉），
+ * 放弃确认 = `short` 2 钮 + 右上叉；全部按 `liveDesignHeight()` 缓存失效（高屏自动居中）。
+ * 特化大钮尺寸仍读 `TIMEOUT_GEO`（426×154 / 417×137），锚定模版 `content` 零溢出：
+ * - `medium`（`456×382`）：continue 顶距 24 + 间距 28 + retry = `343 ≤ 382`；
+ * - `short`（`456×208`）：副标「本关已续时」中心 content 顶下 18 + retry 顶距 42 = `179 ≤ 208`；
+ * - `failHint` 落牌底留白带中线（`plate.y + 45`）；
+ * - `dismissHitRect` / `dismissRect` 分别对齐 `dlg.closeHit!`（56²）与 `dlg.closeCenter!`（44²）。
  *
- * Sprint GAME_OVER does not use this layout (no revive). Geometry is static so
- * hit-testing and drawing share one object.
+ * Sprint GAME_OVER does not use this layout (no revive). Geometry is cached per
+ * height so hit-testing and drawing share one object.
  */
 
 import {
-  DESIGN_H,
-  DESIGN_W,
   REVIVE_BONUS_SEC,
   TIMEOUT_GEO,
-  dialogShiftY,
+  liveDesignHeight,
 } from '../config/tuning.js';
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import { rectContains, type PanelRect } from './pause-panel.js';
 
 export type FailPanelAction = 'revive' | 'retry' | 'dismiss';
@@ -27,76 +31,78 @@ export interface FailPanelButton {
 }
 
 /**
- * 布局 = **命中面**（牌框 + 钮框 + dismiss ✕）+ 档位文案。
- * 文字锚不在本表：视图侧由 `TIMEOUT_GEO` 的牌内锚直接换算。
+ * 布局 = **命中面**（牌框 + 钮框 + dismiss ✕）+ 档位文案锚。
+ * 文字锚随模版内容区同源换算（`subtitleY` / `hintY`），视图零私抄几何。
  */
 export interface FailPanelLayout {
   readonly panel: PanelRect;
   readonly buttons: readonly FailPanelButton[];
-  /** ✕ **视觉**框（`[WXG-T-1097]` 44²，`visualR`）——视图绘制用。 */
+  /** ✕ **视觉**框（44²，`closeCenter` 同心内缩）——视图绘制用。 */
   readonly dismissRect: PanelRect;
-  /** ✕ **热区**框（56²，`r` 不缩水）——`hitFailPanel` 用。 */
+  /** ✕ **热区**框（56² = `dlg.closeHit`）——`hitFailPanel` 用。 */
   readonly dismissHitRect: PanelRect;
   readonly subtitle: string;
+  /** 副标中心 y（仅重试档：content 顶下 18）。 */
+  readonly subtitleY: number;
+  /** 一次性提示行中心 y（牌底留白带中线 `plate.y + 45`）。 */
+  readonly hintY: number;
 }
 
 function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
+/** `DialogBox`（y-up 下缘锚）→ `PanelRect`。 */
+function boxToRect(b: DialogBox): PanelRect {
+  return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
+}
+
 let _withRevive: FailPanelLayout | null = null;
+let _withReviveH = -1;
 let _retryOnly: FailPanelLayout | null = null;
+let _retryOnlyH = -1;
 
 /**
  * @param reviveAvailable when false, only the retry button is laid out
  *   (`REVIVE_MAX_PER_LEVEL` already used).
  */
 export function failPanelLayout(reviveAvailable: boolean): FailPanelLayout {
+  const h = liveDesignHeight();
   if (reviveAvailable) {
-    if (_withRevive) return _withRevive;
+    if (_withRevive && _withReviveH === h) return _withRevive;
     _withRevive = buildLayout(true);
+    _withReviveH = h;
     return _withRevive;
   }
-  if (_retryOnly) return _retryOnly;
+  if (_retryOnly && _retryOnlyH === h) return _retryOnly;
   _retryOnly = buildLayout(false);
+  _retryOnlyH = h;
   return _retryOnly;
 }
 
 function buildLayout(withRevive: boolean): FailPanelLayout {
   const g = TIMEOUT_GEO;
-  const plateW = g.plate.w;
-  const plateH = withRevive ? g.plate.h : g.plate.hRetryOnly;
-  const plateX = (DESIGN_W - plateW) / 2;
-  // `[WXG-T-323]` 中心对齐手机中心（两档各自居中 ⇒ 牌高变化不带走中心）。
-  const plateY = (DESIGN_H - plateH) / 2 + dialogShiftY();
-  const plate = rect(plateX, plateY, plateW, plateH);
-  /** 牌内锚（自牌顶 y 向下）→ 设计空间框：水平居中于牌、`yMin = 牌顶 − yDown − h`。 */
-  const slot = (w: number, h: number, yDown: number): PanelRect =>
-    rect(plateX + (plateW - w) / 2, plateY + plateH - yDown - h, w, h);
+  const dlg = computeDialogLayout(withRevive ? 'medium' : 'short', 0, true);
+  const content = dlg.content;
+  const plate = boxToRect(dlg.plate);
+  const cx = content.x + content.w / 2;
   const buttons: FailPanelButton[] = [];
 
   if (withRevive) {
-    buttons.push({ id: 'revive', rect: slot(g.continueBtn.w, g.continueBtn.h, g.continueBtn.yDown) });
+    // content 顶下 24：continue 426×154（顶部大钮）。
+    const continueTop = content.y + content.h - 24 - g.continueBtn.h;
+    buttons.push({ id: 'revive', rect: rect(cx - g.continueBtn.w / 2, continueTop, g.continueBtn.w, g.continueBtn.h) });
   }
-  // 仅重试档：重试钮**上移进主钮槽**（牌高 404 = 586 − 154 − 28）⇒ 牌底留白 90 不变，
-  // ⛔ 不沿用 586 档的 yDown 359（那会把钮甩到牌外）。
-  const retryYDown = withRevive ? g.retryBtn.yDown : g.continueBtn.yDown;
-  buttons.push({ id: 'retry', rect: slot(g.retryBtn.w, g.retryBtn.h, retryYDown) });
+  // retry 417×137：medium 档在 continue 下 28；short 档顶距 content 顶 42。
+  const retryTopDown = withRevive ? 24 + g.continueBtn.h + 28 : 42;
+  const retryTop = content.y + content.h - retryTopDown - g.retryBtn.h;
+  buttons.push({ id: 'retry', rect: rect(cx - g.retryBtn.w / 2, retryTop, g.retryBtn.w, g.retryBtn.h) });
 
-  // dismiss ✕ 按钮（右上角，相对牌框）：热区 r=28 / 视觉 visualR=22（T-1097 拆分），距 rightInset/topInset。
-  // 两框**同心**：视觉框内缩量 = (r − visualR)。
-  const dg = g.dismissBtn;
-  const dismissHitRect = rect(
-    plateX + plateW - dg.r * 2 - dg.rightInset,
-    plateY + plateH - dg.r * 2 - dg.topInset,
-    dg.r * 2, dg.r * 2,
-  );
-  const inset = dg.r - dg.visualR;
-  const dismissRect = rect(
-    dismissHitRect.xMin + inset,
-    dismissHitRect.yMin + inset,
-    dg.visualR * 2, dg.visualR * 2,
-  );
+  // dismiss ✕：热区 = dlg.closeHit（56²）；视觉框 44² 同心（closeCenter）。
+  const dismissHitRect = boxToRect(dlg.closeHit!);
+  const cc = dlg.closeCenter!;
+  const visualR = g.dismissBtn.visualR;
+  const dismissRect = rect(cc.cx - visualR, cc.cy - visualR, visualR * 2, visualR * 2);
 
   return {
     panel: plate,
@@ -104,6 +110,8 @@ function buildLayout(withRevive: boolean): FailPanelLayout {
     dismissRect,
     dismissHitRect,
     subtitle: withRevive ? '' : FAIL_PANEL_SUBTITLE,
+    subtitleY: content.y + content.h - 18,
+    hintY: plate.yMin + 45,
   };
 }
 
@@ -112,49 +120,52 @@ export function hitFailPanel(x: number, y: number, reviveAvailable: boolean): Fa
   for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }
-  // `[WXG-T-1097]` ✕ 命中走**热区框**（56² 不缩水）；视觉框仅供绘制。
+  // ✕ 命中走**热区框**（56² 不缩水）；视觉框仅供绘制。
   if (rectContains(layout.dismissHitRect, x, y)) return 'dismiss';
   return null;
 }
 
 /**
- * 放弃确认对话框布局（屏内绝对锚，叠在 Fail 弹窗之上）。
- * 两钮：左"取消" → 'confirm-no'、右"确定放弃" → 'confirm-yes'。
+ * 放弃确认对话框布局（模版 `short` 2 钮 + 右上叉，叠在 Fail 弹窗之上）。
+ * 两钮：左"取消" → 'confirm-no'、右"确定放弃" → 'confirm-yes'；
+ * 副文「本局进度将丢失」居中于内容区（`456×74`）。
  */
 export interface FailConfirmLayout {
   readonly plate: PanelRect;
   readonly titleY: number;
   readonly msgY: number;
   readonly buttons: readonly { id: FailConfirmAction; rect: PanelRect }[];
+  /** `[WXG-T-1222]` 包 3：模版右上叉热区（命中返 `'confirm-no'`）。 */
+  readonly closeRect: PanelRect;
 }
 
 let _confirmLayout: FailConfirmLayout | null = null;
+let _confirmLayoutH = -1;
 
 export function failConfirmLayout(): FailConfirmLayout {
-  if (_confirmLayout) return _confirmLayout;
-  const g = TIMEOUT_GEO.confirmAbandon;
-  const pw = g.plate.w, ph = g.plate.h;
-  const px = (DESIGN_W - pw) / 2;
-  const py = (DESIGN_H - ph) / 2; // 屏中心
-  const plate = rect(px, py, pw, ph);
-  const btnyDown = ph - g.btnYDown - g.btnH; // 按钮上缘 y 向下
-  const btnYUp = py + ph - btnyDown - g.btnH; // 设计空间 y 向上
-  const totalBtnW = g.btnW * 2 + g.btnGap;
-  const firstX = px + (pw - totalBtnW) / 2;
+  const h = liveDesignHeight();
+  if (_confirmLayout && _confirmLayoutH === h) return _confirmLayout;
+  const dlg = computeDialogLayout('short', 2, true);
+  const content = dlg.content;
   _confirmLayout = {
-    plate,
-    titleY: py + ph - g.titleCyDown,
-    msgY: py + ph - g.msgCyDown,
+    plate: boxToRect(dlg.plate),
+    titleY: dlg.titleCenter.cy,
+    msgY: content.y + content.h / 2,
     buttons: [
-      { id: 'confirm-no', rect: rect(firstX, btnYUp, g.btnW, g.btnH) },
-      { id: 'confirm-yes', rect: rect(firstX + g.btnW + g.btnGap, btnYUp, g.btnW, g.btnH) },
+      { id: 'confirm-no', rect: boxToRect(dlg.buttons[0]!.hit) },
+      { id: 'confirm-yes', rect: boxToRect(dlg.buttons[1]!.hit) },
     ],
+    closeRect: boxToRect(dlg.closeHit!),
   };
+  _confirmLayoutH = h;
   return _confirmLayout;
 }
 
 export function hitFailConfirm(x: number, y: number): FailConfirmAction | null {
-  for (const b of failConfirmLayout().buttons) {
+  const layout = failConfirmLayout();
+  // `[WXG-T-1222]` 包 3：右上叉与「取消」同语义（点即取消放弃、回到时间到）。
+  if (rectContains(layout.closeRect, x, y)) return 'confirm-no';
+  for (const b of layout.buttons) {
     if (rectContains(b.rect, x, y)) return b.id;
   }
   return null;

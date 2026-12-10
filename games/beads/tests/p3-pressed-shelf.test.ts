@@ -10,6 +10,7 @@ import { RenderModelBuilder, type DrawCommand as RenderCommand } from '@wxgame/f
 import {
   DESIGN_H,
   DESIGN_W,
+  FINISH_CONTENT_BAND,
   FINISH_SHELF,
   GEAR_HIT_SIZE,
   HUD_BAND,
@@ -19,6 +20,7 @@ import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { finishPanelLayout, hitFinishPanel } from '../src/systems/finish-panel.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
@@ -26,8 +28,6 @@ import { createBeadsHarness, simpleTestLevel, advancePastClearWave, type Harness
 import { renderPlayFrame } from '../src/ui/play-binding.js';
 
 const STEP = 1 / 60;
-/** 彩带禁飞带（screens.md S5，设计 y）。 */
-const CONFETTI_BAND = { yMin: 447, yMax: 787 } as const;
 
 function frameOf(h: Harness): readonly RenderCommand[] {
   const b = new RenderModelBuilder(DESIGN_W, h.services.viewport.designHeight);
@@ -109,14 +109,17 @@ describe('P3 · 面板按下态（snap.pressedButton）', () => {
     expect(h.game.snapshot.pressedButton).toBeNull();
   });
 
-  it('视觉：纸钮换 cardPressed 并下沉 UI_PRESS_SINK；reduceMotion 只换面不位移', () => {
+  it('视觉：木面钮换 HI 高亮面并下沉 UI_PRESS_SINK；reduceMotion 只换面不位移（包 3 模版木面族）', () => {
     const h = pausedHarness('wxgame.beads.test.p3-press-view');
+    // `[WXG-T-1222]` 包 3：暂停底双钮切模版木面族（cancel 档）⇒ 按下面 =
+    // `WOOD_CONTROL_INK.cancelHiMid`（WOOD_CONTROL_INK 单源，K-053 精神 ⛔ 裸 hex）。
+    const pressedFace = WOOD_CONTROL_INK.cancelHiMid;
     const face = (cmds: readonly RenderCommand[], fill: string) =>
       cmds.find((c) => c.kind === 'rect' && c.fill === fill && Math.abs(c.x - paper.rect.xMin) < 1);
-    expect(face(frameOf(h), DEFAULT_PALETTE.cardPressed)).toBeUndefined();
+    expect(face(frameOf(h), pressedFace)).toBeUndefined();
 
     input(h, 'down', cx, cy);
-    const pressed = face(frameOf(h), DEFAULT_PALETTE.cardPressed);
+    const pressed = face(frameOf(h), pressedFace);
     expect(pressed).toBeDefined();
     const idle = { ...h.game.snapshot, pressedButton: null };
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
@@ -125,7 +128,7 @@ describe('P3 · 面板按下态（snap.pressedButton）', () => {
     const base = b.end().commands.find(
       (c) =>
         c.kind === 'rect' &&
-        c.fill === DEFAULT_PALETTE.panel &&
+        c.fill === WOOD_CONTROL_INK.cancelBg &&
         c.x === (pressed as { x: number }).x &&
         c.w === (pressed as { w: number }).w &&
         Math.abs(c.y - (pressed as { y: number }).y) < 10,
@@ -137,30 +140,35 @@ describe('P3 · 面板按下态（snap.pressedButton）', () => {
     const b2 = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     b2.begin();
     buildBeadsFrame(b2, still, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-    const rm = face(b2.end().commands, DEFAULT_PALETTE.cardPressed);
+    const rm = face(b2.end().commands, pressedFace);
     expect((rm as { y: number }).y).toBeCloseTo((base as { y: number }).y, 5);
   });
 
-  it('结算面板木主钮按下 ⇒ woodFacePressed', () => {
+  it('结算面板木主钮按下 ⇒ confirm 高亮渐变组（包 3 模版木面族）', () => {
     const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel(), simpleTestLevel({ id: 2 })], saveKey: 'wxgame.beads.test.p3-press-clear' });
     fillBoard(h);
     advancePastClearWave(h);
     const r = clearPanelLayout({ lastLevel: false }).buttons.find((b) => b.id === 'next')!.rect;
     input(h, 'down', (r.xMin + r.xMax) / 2, (r.yMin + r.yMax) / 2);
     expect(h.game.snapshot.pressedButton).toBe('next');
-    expect(frameOf(h).some((c) => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.woodFacePressed)).toBe(true);
+    // `[WXG-T-1222]` 包 3：模版钮按下 = `confirmHi*` 渐变组（wood-controls 单源），
+    // 不再是 palette.woodFacePressed 换面；中段渐变面为原色直填，可裸查。
+    expect(frameOf(h).some((c) => c.kind === 'rect' && c.fill === WOOD_CONTROL_INK.confirmHiMid)).toBe(true);
   });
 });
 
 describe('P3 · S7 作品陈列条（EP12-S7）', () => {
-  it.each([1, 8, 9])('%i 关：格 ≤160、条宽 ≤560、禁飞带外、不压总览行与按钮', (n) => {
+  it.each([1, 8, 9])('%i 关：格 ≤160、条宽 ≤560、入牌内陈列带（不压总览行与按钮）', (n) => {
     const L = finishPanelLayout(n);
     const { plate, cells } = L.shelf;
     expect(cells).toHaveLength(n);
     expect(plate.xMax - plate.xMin).toBeLessThanOrEqual(FINISH_SHELF.w);
-    expect(plate.yMax <= CONFETTI_BAND.yMin || plate.yMin >= CONFETTI_BAND.yMax).toBe(true);
-    const lastRowBottom = L.rows[L.rows.length - 1]!.y - 32;
+    // `[WXG-T-1222]` 包 3：货架入牌（spec §3.2-6）—— confetti 仅在过关臂起，
+    // 旧「禁飞带外」判据（CONFETTI_BAND）作废；改为「牌内 / 不压末行 / 不压钮行」三钉。
+    const lastRowBottom = L.rows[L.rows.length - 1]!.y - FINISH_CONTENT_BAND.rowH / 2;
     expect(plate.yMax).toBeLessThanOrEqual(lastRowBottom);
+    expect(plate.yMin).toBeGreaterThanOrEqual(L.panel.yMin);
+    expect(plate.yMax).toBeLessThanOrEqual(L.panel.yMax);
     for (const b of L.buttons) expect(plate.yMin).toBeGreaterThanOrEqual(b.rect.yMax);
     for (let i = 0; i < cells.length; i++) {
       const c = cells[i]!;

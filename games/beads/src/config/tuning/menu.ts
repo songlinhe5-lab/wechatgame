@@ -150,6 +150,61 @@ export const SETTINGS_BTN_SLICE = { capX: 70 } as const;
 export const CLEAR_BUTTON_W = PANEL_PRIMARY_W;
 export const CLEAR_BUTTON_GAP = 30;
 
+// ── [WXG-T-1222] 包 3 spec §3.2-4：过关结算内容带几何（模版 medium 内容区 456×256，锚 = content 顶下推）。
+// ⛔ 旧 `CLEAR_STARS_DY` 等牌内锚常量保留（不删导出），消费点已切本表。
+export const CLEAR_CONTENT_BAND = Object.freeze({
+  /** 金星直径 / 边距（总宽 76×3 + 16×2 = 260 ≤ 456）。 */
+  starSize: 76,
+  starGap: 16,
+  /** 三段行中心距 content 顶：星 44 / 用时 114 / 奖励 176 / 差距提示·品质分 232。 */
+  starsFromTop: 44,
+  timeFromTop: 114,
+  rewardFromTop: 176,
+  hintFromTop: 232,
+  /** `▶ 2× 领豆` 胶囊：视觉 176×56、热区 176×88（右齐 content 右缘，中心 = 奖例行）。 */
+  doubleW: 176,
+  doubleVisualH: 56,
+  doubleHitH: 88,
+  /** 临时「回放」钮 160×96（相对牌框：右缘内缩 170、顶缘下 108）。 */
+  replayW: 160,
+  replayH: 96,
+  replayRightInset: 170,
+  replayTopDown: 108,
+} as const);
+
+// ── [WXG-T-1222] 包 3 spec §3.2-5：冲刺结算内容带几何（模版 medium 内容区 456×256）。
+export const SPRINT_SETTLE_BAND = Object.freeze({
+  /** `NEW BEST` 角标 168×32，水平居中、中心距 content 顶 22（仅 isNewBest 绘）。 */
+  badgeW: 168,
+  badgeH: 32,
+  badgeFromTop: 22,
+  /** 首行（单局）中心距 content 顶 78，行距 52（末行 top − 182）。 */
+  scoreFromTop: 78,
+  rowPitch: 52,
+  /** 标签 / 值横锚：content 左缘内缩 88 / 右缘内缩 104。 */
+  labelInsetX: 88,
+  valueInsetX: 104,
+} as const);
+
+// ── [WXG-T-1222] 包 3 spec §3.2-6：通关画面内容带几何（模版 tall 内容区 509×694）。
+// ⛔ 旧 `FINISH_ROW_W` / `FINISH_ROW_H` / `FINISH_ROW_GAP` 保留（不删导出），消费点已切本表。
+export const FINISH_CONTENT_BAND = Object.freeze({
+  /** 顶部 3 段庆祝色带高（落 content 顶缘 [top−10, top]）。 */
+  bandsH: 10,
+  /** 「共 N / M ★」总星行中心距 content 顶。 */
+  totalFromTop: 34,
+  /** 星级总览行：宽 476 ≤ 509、单行高 42、行距 6（pitch = 48）。 */
+  rowW: 476,
+  rowH: 42,
+  rowGap: 6,
+  rowPitch: 48,
+  /** 末行（第 n 关）下缘距 content 顶（9 行占 426px，底缘 top − 486）。 */
+  rowsBottomFromTop: 486,
+  /** 作品陈列条带域（y-up）：上界 = min(末行下缘, content 底上 188)、下界 = content 底上 8。 */
+  shelfTopCapFromBottom: 188,
+  shelfBottomFromBottom: 8,
+} as const);
+
 // ─────────────────────── 面板动效（来源：ux-spec §5「面板入 / 出 200 / 150」）
 /** Panel enter animation duration (ms). */
 export const PANEL_IN_MS = 200;

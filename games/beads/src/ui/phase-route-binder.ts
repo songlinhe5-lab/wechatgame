@@ -23,7 +23,6 @@ import type { BeadsPhase, GameMode } from '../game/state.js';
 import type { MetaOverlay } from '../view/meta-view.js';
 import type { PlayPanelName } from '../view/view-model.js';
 import { dialogRouteScrim } from '../view/dialog-template.js';
-import { UI_SCRIM } from '../view/ui-theme.js';
 import type { UiRoute } from './ui-root.js';
 
 /** 基础页（EP15-S4 增 `replay` 回放页；它不是 `BeadsGame` 相位）。 */
@@ -69,6 +68,7 @@ const PHASE_MODAL_NAMES: ReadonlySet<string> = new Set<PhaseModal>([
     'fail',
     'sprint-settle',
     'finish',
+    'rank',
 ]);
 
 /**
@@ -92,6 +92,12 @@ export interface PhasePageDrawers {
      * 传入 ⇒ 10 条菜单 modal 路由的深蓝灰遮罩动态淡入；缺省 ⇒ 恒浓度（旧口径）。
      */
     modalScrimProgress?: () => number;
+    /**
+     * `[WXG-T-1222]` 包 3：对局 modal 路由遮罩渐变进度（0→1，按路由名取各面板
+     * `ModalLifecycle` 采样）。传入 ⇒ 6 条对局路由（pause/clear/fail/sprint-settle/
+     * finish/rank）的深蓝灰遮罩动态淡入；缺省 ⇒ 恒浓度。
+     */
+    phaseScrimProgress?: (name: PhaseModal) => number;
 }
 
 export class PhaseRouteBinder {
@@ -150,24 +156,25 @@ export class PhaseRouteBinder {
             draw: (b) => drawers.panel(b, name),
             presenter: (x, y) => drawers.panelTap(name, x, y),
         });
-        // `[WXG-T-1097]` **有位图腿的相位面板**（fail 木牌九宫格 / clear 结算板）须由 UiRoot
-        // 注入平级前置蒙版容器（`{name}:scrim`）：容器 Graphics 内联蒙版会罩暗容器 BlitLayerUI
-        // 的位图（用户真机报「蒙版在上层」）⇒ 路由声明 scrimAlpha/scrimRgb（rgb 同参 canvas 族，
-        // 视觉零变）+ 视图撤内联蒙版（防双份）。全矢量面板（sprint-settle/finish）
-        // 同通道按绘制序自洽 ⇒ 不声明。
-        // `[WXG-T-1170]` pause 改位图腿（木板 blit）⇒ 并入注入族；scrim α 随进度的坡道退役
-        //（fail/clear 同批先例，面板同比缩放保留）。
-        const bitmapPhaseRoute = (name: PhaseModal): UiRoute => ({
+        // `[WXG-T-1222]` 包 3：对局 6 条 modal 路由全切 `dialogRouteScrim('normal', …)`
+        // （深蓝灰 `DIALOG_SCRIM.rgb` × 0.5，遮罩随各面板 `ModalLifecycle` 采样渐变；
+        // T-1097/T-1170 位图腿判例 ⇒ 平级前置 `{name}:scrim` 容器注入，视图撤内联遮罩）。
+        // 遮罩渐变闭包在构造期建一次（⛔ 每帧不新建）；`phaseScrimProgress` 未注入 ⇒
+        // 恒浓度（与菜单路由同兜底口径）。
+        const phaseScrim = drawers.phaseScrimProgress;
+        const dialogPhaseRoute = (name: PhaseModal): UiRoute => ({
             ...phaseRoute(name),
-            scrimAlpha: UI_SCRIM.alpha,
-            scrimRgb: UI_SCRIM.canvas,
+            ...dialogRouteScrim('normal', phaseScrim ? () => phaseScrim(name) : undefined),
         });
         this._phaseModals = {
-            pause: bitmapPhaseRoute('pause'),
-            clear: bitmapPhaseRoute('clear'),
-            fail: bitmapPhaseRoute('fail'),
-            'sprint-settle': phaseRoute('sprint-settle'),
-            finish: phaseRoute('finish'),
+            pause: dialogPhaseRoute('pause'),
+            clear: dialogPhaseRoute('clear'),
+            fail: dialogPhaseRoute('fail'),
+            'sprint-settle': dialogPhaseRoute('sprint-settle'),
+            finish: dialogPhaseRoute('finish'),
+            // `[WXG-T-1222]` 包 3：对局侧好友榜独立 modal 路由（撤 `inlineScrim` 遗留腿；
+            // `rank:scrim` 平级前置遮罩同深蓝灰口径，§6 Scenario 3）。
+            rank: dialogPhaseRoute('rank'),
         };
         this.resetTo(screen);
     }
@@ -230,9 +237,12 @@ export class PhaseRouteBinder {
      * 面板未开 ⇒ 不压入 `clear` 模态容器**（其 `clear:scrim` 半透黑罩会把盘面提前压暗）。
      * 默认 `true` = 旧口径（Node 侧直调与其余相位零改动）。
      */
-    syncPhase(phase: BeadsPhase, mode: GameMode, clearPanelVisible = true): void {
+    syncPhase(phase: BeadsPhase, mode: GameMode, clearPanelVisible = true, rankVisible = false): void {
         let want = phaseModal(phase, mode);
         if (want === 'clear' && !clearPanelVisible) want = null;
+        // `[WXG-T-1222]` 包 3：对局好友榜开 ⇒ 压顶 `'rank'` 路由；关 ⇒ 弹回原相位面板
+        // （`cur !== want` 对账天然覆盖开与关两个方向，无需额外栈操作）。
+        if (rankVisible) want = 'rank';
         const top = this._nav.routes[this._nav.depth - 1];
         const cur = top && PHASE_MODAL_NAMES.has(top.name) ? (top.name as PhaseModal) : null;
         if (cur === want) return;

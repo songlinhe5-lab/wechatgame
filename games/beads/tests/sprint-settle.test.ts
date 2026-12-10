@@ -17,7 +17,8 @@
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 // `[WXG-T-1209]` 包 C：E2/E6/E13 外壳入口断言通道（变异自证载体）加 UI_CONTAINER / LEVEL_DETAIL_TITLE_SHADOW。
-import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW, PANEL_BUTTON_H, PANEL_PADDING, TOUCH_MIN, UI_CONTAINER } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW, PANEL_BUTTON_H, TOUCH_MIN, UI_CONTAINER } from '../src/config/tuning.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import {
@@ -40,7 +41,13 @@ const SPRINT_TIME = 20;
 function render(harness: Harness): readonly DrawCommand[] {
   const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
   builder.begin();
-  buildBeadsFrame(builder, harness.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+  // `[WXG-T-1222]` 包 3：钉静止态（`open`/1）——harness 快照的面板相位停在动效中段，
+  // 缺省会让模版整版缩放甚至零命令。
+  buildBeadsFrame(builder, {
+    ...harness.game.snapshot,
+    sprintSettleModalState: 'open',
+    sprintSettleProgress: 1,
+  }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
   return builder.end().commands;
 }
 
@@ -102,15 +109,15 @@ describe('S7 冲刺结算面板（ux-spec §3.5 左列 / score-combo §8-11）',
 
   // BD-45（WXG-T-127）回归：原 120 宽底衬容不下 28px「NEW BEST」（Chrome 实测 147px）
   // ⇒ 白字两端溢出深底、落在白面板上隐形（实测读成「EW BES」，T-124 丙案视觉回归）。
-  it('BD-45 回归：NEW BEST 底衬容得下 28px 文字，且不与标题行重叠', () => {
+  it('BD-45 回归：NEW BEST 底衬容得下 28px 文字；模版档水平居中、与 64px 标题带零碰撞', () => {
     const layout = sprintSettleLayout();
     const badgeW = layout.badge.xMax - layout.badge.xMin;
     // 147（28px 实测文宽）+ 两侧各 ≈10 填充 ⇒ ≥160；一旦有人缩回 120 本条即红。
     expect(badgeW).toBeGreaterThanOrEqual(160);
-    // 标题「冲刺结束」= 40px × 4 字 ⇒ 半宽 80；角标左缘须在其右侧（原回归里文字压标题）。
-    expect(layout.badge.xMin).toBeGreaterThanOrEqual(DESIGN_W / 2 + 80);
-    // 角标仍在底板内、贴右内缩。
-    expect(layout.badge.xMax).toBeLessThanOrEqual(layout.panel.xMax - PANEL_PADDING);
+    // `[WXG-T-1222]` 包 3 spec §3.2-5：角标水平居中（旧「贴标题右侧」锚随 64px 模版标题退场）。
+    expect((layout.badge.xMin + layout.badge.xMax) / 2).toBe(DESIGN_W / 2);
+    // 纵向零碰撞：角标顶低于标题字底（64px 标题带）。
+    expect(layout.badge.yMax).toBeLessThan(layout.titleY - 32);
   });
 
   // BD-45（WXG-T-127）回归（渲染侧）：角标文字**固定 28px**（F7⑤「数字/标题/按钮字号
@@ -296,29 +303,29 @@ describe('S7 冲刺结算面板（ux-spec §3.5 左列 / score-combo §8-11）',
   });
 });
 
-describe('[WXG-T-1209] 包 C · 冲刺结算走 DialogShell 入口（E2 标题 / E6 底板 / E13 双钮）', () => {
-  it('底板 = 纸面板腿（柔投影 + panelBorder 描边，⛔ 旧手绘 rect 不残留）；标题 = detailTitle + 投影；双钮 = 木面族', () => {
+describe('[WXG-T-1222] 包 3 · 冲刺结算走 drawDialogTemplate 入口（模版底板 / 标题 / 木面双钮）', () => {
+  it('底板 = 模版 medium（缺图腿纸面板同板几何）；标题 = detailTitle + 投影；双钮 = 木面族（visual 槽）', () => {
     const h = createBeadsHarness({ sprintTime: SPRINT_TIME, saveKey: 'wxgame.beads.test.ss-shell' });
     h.game.startSprint();
     endSprint(h);
     const cmds = render(h);
     const plate = sprintSettleLayout().panel;
     const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
-    // E6：纸面板面（fill=panel + panelBorder 描边，同板几何）。
-    expect(rects.some((r) => r.x === plate.xMin && r.h === plate.yMax - plate.yMin && r.fill === DEFAULT_PALETTE.panel && r.stroke === DEFAULT_PALETTE.panelBorder), 'E6：纸面板面缺 panelBorder 描边即回退手绘 rect').toBe(true);
-    // E6：柔投影腿（shadowInk α 同 UI_CONTAINER，y 下移 shadowDy）。
-    expect(rects.some((r) => r.x === plate.xMin && r.y === plate.yMin - UI_CONTAINER.shadowDy && r.h === plate.yMax - plate.yMin && r.fill === withAlpha(DEFAULT_PALETTE.shadowInk, UI_CONTAINER.shadowAlphaPanel)), 'E6：纸面板柔投影缺失').toBe(true);
-    // ⛔ 旧手绘 rect（slotBorder 1px 描边、无投影）不得残留。
-    expect(rects.some((r) => r.fill === DEFAULT_PALETTE.panel && r.stroke === DEFAULT_PALETTE.slotBorder && r.lineWidth === 1 && r.y === plate.yMin), 'E6：旧手绘 rect 须退场').toBe(false);
+    // 模版缺图腿 = 纸面板面（fill=panel + panelBorder 描边，同板几何）。
+    expect(rects.some((r) => r.x === plate.xMin && r.h === plate.yMax - plate.yMin && r.fill === DEFAULT_PALETTE.panel && r.stroke === DEFAULT_PALETTE.panelBorder), '纸面板面缺 panelBorder 描边即回退手绘 rect').toBe(true);
+    // 柔投影腿（shadowInk α 同 UI_CONTAINER，y 下移 shadowDy）。
+    expect(rects.some((r) => r.x === plate.xMin && r.y === plate.yMin - UI_CONTAINER.shadowDy && r.h === plate.yMax - plate.yMin && r.fill === withAlpha(DEFAULT_PALETTE.shadowInk, UI_CONTAINER.shadowAlphaPanel)), '纸面板柔投影缺失').toBe(true);
     // E2：标题切 detailTitle + 投影（40px 直绘即红）。
     const title = cmds.find((c) => c.kind === 'text' && c.text === SPRINT_SETTLE_TITLE) as Extract<DrawCommand, { kind: 'text' }>;
     expect(title, '冲刺结算标题须入流').toBeDefined();
     expect(title.font).toBe(UI_FONT.detailTitle);
     expect(title.shadow, 'E2：外壳恒发投影').toBeDefined();
     expect(title.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
-    // E13：主钮 = 木面族 confirm 面（外层 pressDy 已删，按下位移由外壳内部供给）。
-    const again = sprintSettleLayout().buttons.find((b) => b.id === 'again')!;
-    // 中段渐变（confirmBg = midGrad）精确位于 by+5（T-Fix-05：恢复精确几何断言，不得放宽范围）。
-    expect(rects.some((r) => r.x === again.rect.xMin && r.y === again.rect.yMin + 5 && r.fill === WOOD_CONTROL_INK.confirmBg), 'E13：再来一次 = 木面 confirm 族（中段 y = yMin+5）').toBe(true);
+    // E13：主钮 = 木面族 confirm 面；绘制框 = 模版 **visual 槽**（热区 88 外扩 ≠ visual 76 高）。
+    // 中段渐变（confirmBg = midGrad）几何随用户 2026-12-09「渐变上下颠倒」返工：主体三段
+    // 顶亮带露上缘 5px，midGrad 落 `y + 5 + bodyH*0.35`（bodyH = h−10；T-Fix-05 精确口径保留）。
+    const visual0 = computeDialogLayout('medium', 2, false).buttons[0]!.visual;
+    const bodyH = visual0.h - 10;
+    expect(rects.some((r) => r.x === visual0.x && r.y === visual0.y + 5 + bodyH * 0.35 && r.fill === WOOD_CONTROL_INK.confirmBg), '再来一局 = 木面 confirm 族（midGrad = visual.y+5+bodyH*0.35）').toBe(true);
   });
 });

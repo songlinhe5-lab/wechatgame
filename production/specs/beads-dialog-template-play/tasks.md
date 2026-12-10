@@ -17,15 +17,15 @@
 
 ## Task List
 
-- [ ] **Task 1: 基建扩展 — `DialogTitleKey`、动效生命周期投影、对局侧 `rank` 路由与深蓝灰动态遮罩**
-  - [ ] **SubTask 1.1**: `DialogTitleKey` 扩键 + `rank-view.ts` 收口（去 `inlineScrim` + 补包 2 P2 `frameLen`）
+- [x] **Task 1: 基建扩展 — `DialogTitleKey`、动效生命周期投影、对局侧 `rank` 路由与深蓝灰动态遮罩**
+  - [x] **SubTask 1.1**: `DialogTitleKey` 扩键 + `rank-view.ts` 收口（去 `inlineScrim` + 补包 2 P2 `frameLen`）
     - **目标文件**: `games/beads/src/config/tuning/dialog.ts`, `games/beads/src/view/rank-view.ts`, `games/beads/src/view/meta-view.ts`
     - **具体改法**:
       1. `config/tuning/dialog.ts`：`DialogTitleKey` 增 `'replayEnd' | 'demoEnd'`，`DIALOG_TITLE_TEXTURES` 与 `DIALOG_TITLE_BOX` 补空项；
       2. `view/rank-view.ts`：删除 `inlineScrim` 参数与 `drawModalScrim` import（签名改为 `drawRankPanel(builder, palette, view, reduceMotion = false)`）；将 `:123` 空态卡 `radiusCard` 与 `:150-151` 双 Tab 纸 chip `lineWidth`/`radiusChip` 包裹 `frameLen(geo, ...)`；
       3. `view/meta-view.ts`：同步 `drawRankPanel(builder, palette, data.rank, data.reduceMotion)`。
     - **验证命令**: `pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/dialog-template.test.ts tests/rank-panel.test.ts tests/dialog-template-menu.test.ts`
-  - [ ] **SubTask 1.2**: 对局弹窗动效相位（`ModalLifecycle`/`ResultPanelClock`）+ 快照投影 + `PhaseRouteBinder` 6 路由统一深蓝灰遮罩（含独立 `'rank'` 路由）
+  - [x] **SubTask 1.2**: 对局弹窗动效相位（`ModalLifecycle`/`ResultPanelClock`）+ 快照投影 + `PhaseRouteBinder` 6 路由统一深蓝灰遮罩（含独立 `'rank'` 路由）
     - **目标文件**: `games/beads/src/systems/{pause-panel,clear-panel,sprint-settle,finish-panel}.ts`, `games/beads/src/game/{state,beads-game,beads-shell}.ts`, `games/beads/src/game/beads-game/snapshot-projection.ts`, `games/beads/src/ui/phase-route-binder.ts`, `games/beads/src/view/view-model.ts`（`PlayPanelName` 类型与 `case 'rank'`）
     - **具体改法**:
       1. `PausePanel` / `ClearPanel` / `SprintSettlePanel` / `FinishPanel` 均新增 `get phase(): ModalPhase`；
@@ -36,8 +36,8 @@
       6. `beads-shell.ts`：注入 `phaseScrimProgress`（经 `sampleDialogMotion` 从 `../config/tuning/dialog.js` 取 `scrimAlphaMul`，复用模块级写槽，守 L6 零反向依赖），`syncPhase` 透传 `this.play.rankPanel.visible`。
     - **验证命令**: `pnpm run typecheck && pnpm run check:arch && pnpm --filter @wxgame/beads exec vitest run tests/phase-route-binder.test.ts tests/beads-shell.test.ts tests/result-panel.test.ts tests/snapshot-projection.test.ts`
 
-- [ ] **Task 2: 暂停（`pause`）+ 购买确认（`buyConfirm`）迁移至 `DialogTemplate`**
-  - [ ] **SubTask 2.1**: `pause` 切 `tall` 模版（2 钮 + 右上叉点即继续 + 上两特化大钮留内容区）
+- [x] **Task 2: 暂停（`pause`）+ 购买确认（`buyConfirm`）迁移至 `DialogTemplate`**
+  - [x] **SubTask 2.1**: `pause` 切 `tall` 模版（2 钮 + 右上叉点即继续 + 上两特化大钮留内容区）
     - **目标文件**: `games/beads/src/systems/pause-panel.ts`, `games/beads/src/game/beads-game/control-map.ts`, `games/beads/src/view/view-model.ts`, `games/beads/tests/{pause-modal,pause-settings,dialog-center,p3-pressed-shelf}.test.ts`
     - **具体改法**:
       1. `pause-panel.ts`：`pausePanelLayout` 按 `liveDesignHeight()` 失效，读 `computeDialogLayout('tall', 2, true)`；`resume`(400×128) 与 `toggle-assist`(400×112) 间距 24 垂直居中于 `dlg.content`；`restart`/`go-menu` 取 `dlg.buttons[0..1].hit`；增 `closeRect = boxToRect(dlg.closeHit!)`；`PausePanel.hitTest` 命中 `closeRect` 返 `'resume'`；
@@ -45,7 +45,7 @@
       3. `view-model.ts::drawPausePanel`：改调 `drawDialogTemplate`（`tall`, 2 钮, `showClose: true`, `contentFrame: false`, `clipContent: true`, `modalState: snap.panelModalState`, `progress: snap.panelProgress`, `closePressed: snap.pressedButton === 'pause-close'`），内容腿仅绘「继续」与「托管」且全部过 `frame*`（含圆角/字号）；
       4. 同步受影响的暂停测试断言（未削弱语义）。
     - **验证命令**: `pnpm --filter @wxgame/beads exec vitest run tests/pause-modal.test.ts tests/pause-settings.test.ts tests/p3-pressed-shelf.test.ts`
-  - [ ] **SubTask 2.2**: `buyConfirm` 切 `short` 模版（2 钮 + 右上叉点即取消 + 平级前置 `buy:scrim` 容器）
+  - [x] **SubTask 2.2**: `buyConfirm` 切 `short` 模版（2 钮 + 右上叉点即取消 + 平级前置 `buy:scrim` 容器）
     - **目标文件**: `games/beads/src/systems/buy-confirm-panel.ts`, `games/beads/src/game/beads-game/control-map.ts`, `games/beads/src/view/view-model.ts`, `games/beads/tests/powerup-buy-confirm.test.ts`
     - **具体改法**:
       1. `buy-confirm-panel.ts`：`buyConfirmLayout` 按 `liveDesignHeight()` 失效，读 `computeDialogLayout('short', 2, true)`；`priceY = c.y + c.h / 2`；`buttons` 取 `dlg.buttons[0..1].hit`；增 `closeRect = boxToRect(dlg.closeHit!)`；`hitBuyConfirm` 命中 `closeRect` 返 `'buy-cancel'`；
@@ -54,8 +54,8 @@
       4. 同步 `powerup-buy-confirm.test.ts` 几何与标题色断言。
     - **验证命令**: `pnpm --filter @wxgame/beads exec vitest run tests/powerup-buy-confirm.test.ts tests/modal-scrim-layer.test.ts`
 
-- [ ] **Task 3: 时间到（`timeout`）+ 放弃确认（`giveUpConfirm`）迁移至 `DialogTemplate`**
-  - [ ] **SubTask 3.1**: `fail-panel.ts` 布局与命中同源模版化 + `timeout-view(-model).ts` 全量切 `drawDialogTemplate`
+- [x] **Task 3: 时间到（`timeout`）+ 放弃确认（`giveUpConfirm`）迁移至 `DialogTemplate`**
+  - [x] **SubTask 3.1**: `fail-panel.ts` 布局与命中同源模版化 + `timeout-view(-model).ts` 全量切 `drawDialogTemplate`
     - **目标文件**: `games/beads/src/systems/fail-panel.ts`, `games/beads/src/game/beads-game/control-map.ts`, `games/beads/src/view/timeout-view-model.ts`, `games/beads/src/view/timeout-view.ts`, `games/beads/tests/{timeout-view,fail-confirm}.test.ts`
     - **具体改法**:
       1. `fail-panel.ts`：`failPanelLayout(reviveAvailable)` 按 `liveDesignHeight()` 失效，读 `computeDialogLayout(reviveAvailable ? 'medium' : 'short', 0, true)`；`continueBtn`/`retryBtn` 锚定 `dlg.content` 零溢出；`dismissHitRect`/`dismissRect` 对齐 `dlg.closeHit!`/`dlg.closeCenter!`；`failConfirmLayout()` 按 `liveDesignHeight()` 失效，读 `computeDialogLayout('short', 2, true)`，增 `closeRect = boxToRect(dlg.closeHit!)`，`hitFailConfirm` 命中 `closeRect` 返 `'confirm-no'`；
@@ -65,8 +65,8 @@
       5. 同步 `timeout-view.test.ts` 与 `fail-confirm.test.ts`。
     - **验证命令**: `pnpm --filter @wxgame/beads exec vitest run tests/timeout-view.test.ts tests/fail-confirm.test.ts`
 
-- [ ] **Task 4: 结算三强（`clear` / `sprint-settle` / `finish`）+ 回放结束卡（`replay-end`）迁移至 `DialogTemplate`**
-  - [ ] **SubTask 4.1**: `clear`（`medium` 3 钮隐叉）+ `sprint-settle`（`medium` 2 钮隐叉）迁移
+- [x] **Task 4: 结算三强（`clear` / `sprint-settle` / `finish`）+ 回放结束卡（`replay-end`）迁移至 `DialogTemplate`**
+  - [x] **SubTask 4.1**: `clear`（`medium` 3 钮隐叉）+ `sprint-settle`（`medium` 2 钮隐叉）迁移
     - **目标文件**: `games/beads/src/systems/{clear-panel,sprint-settle}.ts`, `games/beads/src/view/view-model.ts`, `games/beads/tests/{clear-panel,clear-coins,sprint-settle,positive-iaa,zen-mode,daily-challenge}.test.ts`
     - **具体改法**:
       1. `clear-panel.ts`：`clearPanelLayout` 按 `liveDesignHeight()` 失效，读 `computeDialogLayout('medium', 3, false)`；底三钮 `next`/`retry`/`menu` 直取 `dlg.buttons[0..2].hit`；星/用时/豆+`2×`胶囊/差距提示严格落于 `456×256`（见 `spec §3.2-4`）；临时 `replay` 钮随 `dialogShiftY()` 偏移；
@@ -74,7 +74,7 @@
       3. `view-model.ts`：`drawClearPanel` 与 `drawSprintSettle` 全部切 `drawDialogTemplate`（撤 `clearPanelBoard` 直 blit 与 `sprint-settle` 内联 `drawModalScrim`；全部内容过 `frame*`，复用模块级按钮缓冲）；
       4. 同步受影响的 6 份测试文件。
     - **验证命令**: `pnpm --filter @wxgame/beads exec vitest run tests/clear-panel.test.ts tests/clear-coins.test.ts tests/sprint-settle.test.ts tests/positive-iaa.test.ts tests/zen-mode.test.ts tests/daily-challenge.test.ts`
-  - [ ] **SubTask 4.2**: `finish`（`tall` 3 钮隐叉）+ `replay-end`（`short` 2 钮隐叉 + 平级 `replay-end:scrim`）迁移
+  - [x] **SubTask 4.2**: `finish`（`tall` 3 钮隐叉）+ `replay-end`（`short` 2 钮隐叉 + 平级 `replay-end:scrim`）迁移
     - **目标文件**: `games/beads/src/systems/{finish-panel,replay-transport}.ts`, `games/beads/src/view/{view-model,replay-page}.ts`, `games/beads/tests/{finish-panel,poster-share,replay-page,replay-facility}.test.ts`
     - **具体改法**:
       1. `finish-panel.ts`：`finishPanelLayout` 按 `liveDesignHeight()` 失效，读 `computeDialogLayout('tall', 3, false)`；增 `panel = boxToRect(dlg.plate)`；三钮直取 `dlg.buttons[0..2].hit`；`totalY`/行列表/`shelf` 紧凑锚定 `509×694` 内容区（见 `spec §3.2-6`）；
@@ -85,7 +85,7 @@
     - **验证命令**: `pnpm --filter @wxgame/beads exec vitest run tests/finish-panel.test.ts tests/poster-share.test.ts tests/replay-page.test.ts tests/replay-facility.test.ts`
 
 - [ ] **Task 5: 收紧 `check:arch §20-1`、新增包 3 回归门、§12 登记、干净树官采重抓与全量验证**
-  - [ ] **SubTask 5.1**: 收紧 `tools/scripts/check-architecture.mjs §20-1` + 新增 `games/beads/tests/dialog-template-play.test.ts`
+  - [x] **SubTask 5.1**: 收紧 `tools/scripts/check-architecture.mjs §20-1` + 新增 `games/beads/tests/dialog-template-play.test.ts`
     - **目标文件**: `tools/scripts/check-architecture.mjs`, `games/beads/tests/dialog-template-play.test.ts`, `games/beads/tests/dialog-center.test.ts`
     - **具体改法**:
       1. `check-architecture.mjs`：`UI_KIT_FILES` 加入 `view/dialog-shell.ts` 与 `view/dialog-template.ts`；`§20-1` 禁直调 `drawDialogPlate`/`drawDialogTitle`/`drawDialogClose`/`drawDialogActionButton`；`runSelftest()` 补正反用例；

@@ -187,7 +187,7 @@ function gameRig(o: { grant?: ClearCoinGrant | null; canWatch?: boolean } = {}):
 }
 
 describe('Scenario 1 · 过关结算 2× 领豆全链路与反作弊（spec §6-1）', () => {
-  it('普通关首通非封顶 ⇒ 快照可点 + 冻结几何 230×88 与四钮零重叠 + 命中门控', () => {
+  it('普通关首通非封顶 ⇒ 快照可点 + 冻结几何 176×88（右齐 content）与四钮零重叠 + 命中门控', () => {
     const r = gameRig();
     r.clear();
     // K-245：检查点重取快照
@@ -198,7 +198,8 @@ describe('Scenario 1 · 过关结算 2× 领豆全链路与反作弊（spec §6-
     expect(snap.clearCoins, '本笔实发 = 20').toBe(20);
 
     const dc = rectOf('double-coins');
-    expect(dc.xMax - dc.xMin).toBe(230);
+    // `[WXG-T-1222]` 包 3 spec §3.2-4：热区 176×88 右齐 content 右缘（旧 230×88 退场）。
+    expect(dc.xMax - dc.xMin).toBe(176);
     expect(dc.yMax - dc.yMin).toBe(88);
     expect(dc.yMax - dc.yMin).toBeGreaterThanOrEqual(TOUCH_MIN);
     for (const id of ['next', 'retry', 'menu', 'replay'] as const) {

@@ -34,8 +34,6 @@ import { createBeadsShell, type BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import {
-    CLEAR_PANEL_SIZE,
-    CLEAR_PANEL_TOP_DOWN,
     DESIGN_H,
     DESIGN_W,
     UI_CONTAINER,
@@ -140,16 +138,11 @@ describe('WXG-T-323 — 对话框中心对齐手机中心（逐机实际设计�
         }
     });
 
-    it(`[WXG-T-949] 结算木牌按 Figma 定位（非垂直居中）：中心比屏心高 ${DESIGN_H / 2 - (DESIGN_H - CLEAR_PANEL_TOP_DOWN - CLEAR_PANEL_SIZE.h / 2)}`, () => {
+    it(`[WXG-T-1222] 包 3：结算木牌并入模版居中口径（旧 [WXG-T-949] Figma 356 定位随外壳统一退场）`, () => {
         rig();
         const plate = clearPanelLayout({ lastLevel: false }).panel;
-        // Figma 过关结算：牌顶距屏顶 356、牌高 585 ⇒ 中心 685.5（基准档），比屏心 667 高 18.5。
-        expect(center(plate) - dialogShiftY()).toBeCloseTo(
-            DESIGN_H - CLEAR_PANEL_TOP_DOWN - CLEAR_PANEL_SIZE.h / 2,
-            6,
-        );
-        // 高屏档随 `dialogShiftY` 位移（整数化余 ≤1）。
-        expect(Math.abs(center(plate) - TALL_H / 2 - 18.5)).toBeLessThanOrEqual(1);
+        // 模版 medium 底板 = 居中 + `dialogShiftY()` 逐机位移（与其余相位面板同判据）。
+        expectScreenCenter('结算（模版 medium）', center(plate));
     });
 
     it('菜单设置弹窗底板 = 关卡详情木牌（WXG-T-935 共用底板）', () => {

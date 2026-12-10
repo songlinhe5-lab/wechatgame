@@ -21,6 +21,7 @@
  * `game.snapshot` 的用例集体守）。
  */
 import type { BeadsPhase, BeadsSnapshot, GameMode } from '../state';
+import type { ModalLifecycle } from '../../../framework/index';
 import type {
     SnapshotDebug,
     SnapshotFx,
@@ -163,6 +164,10 @@ export interface SnapshotSource {
     readonly isArcFinalLevel: boolean;
     /** `[WXG-T-432]` 好友榜面板占位状态机（投影只读 `view()`）。 */
     readonly rankPanel: RankPanel;
+    /** `[WXG-T-1222]` 包 3：fail 弹窗（时间到 / 放弃确认）Q 弹时钟（投影只读 phase/progress）。 */
+    readonly failModal: ModalLifecycle;
+    /** `[WXG-T-1222]` 包 3：购买确认弹窗 Q 弹时钟（投影只读 phase/progress）。 */
+    readonly buyConfirmModal: ModalLifecycle;
 }
 
 /**
@@ -478,6 +483,16 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.panelVisible = src.panel.visible;
     s.panelProgress = src.panel.progress;
     s.panelInteractive = src.panel.interactive;
+    // `[WXG-T-1222]` 包 3：模版动效相位/进度投影（六组弹窗的 Q 弹单源；视图只读 L5）。
+    s.panelModalState = src.panel.phase;
+    s.clearPanelModalState = src.clearPanel.phase;
+    s.clearPanelProgress = src.clearPanel.progress;
+    s.finishPanelModalState = src.finishPanel.phase;
+    s.sprintSettleModalState = src.sprintSettle.phase;
+    s.failModalState = src.failModal.phase;
+    s.failProgress = src.failModal.progress;
+    s.buyConfirmModalState = src.buyConfirmModal.phase;
+    s.buyConfirmProgress = src.buyConfirmModal.progress;
 
     const copy = bannerFor(src.machine.current, src.levelIndex >= src.levels.length - 1);
     s.banner = copy.banner;

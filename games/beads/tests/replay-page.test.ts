@@ -17,7 +17,8 @@ import { BeadsShell } from '../src/game/beads-shell.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import type { ReplayPlayer } from '../src/replay/player.js';
 import type { BeadsLevelRaw } from '../src/config/levels.js';
-import { LEVEL_TIME_MAX, DESIGN_W, DESIGN_H, REPLAY_END_PRIMARY, REPLAY_END_SECONDARY, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_HIT, REPLAY_SPEED_RECT, REPLAY_FX_SHIFT, REPLAY_SEEK_HINT_MS, WALL_ROWS } from '../src/config/tuning.js';
+import { LEVEL_TIME_MAX, DESIGN_W, DESIGN_H, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_HIT, REPLAY_SPEED_RECT, REPLAY_FX_SHIFT, REPLAY_SEEK_HINT_MS, WALL_ROWS } from '../src/config/tuning.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { clearPanelLayout, hitClearPanel, clearPanelLabel } from '../src/systems/clear-panel.js';
 import { failPanelLayout } from '../src/systems/fail-panel.js';
 import { sprintSettleLayout } from '../src/systems/sprint-settle.js';
@@ -61,8 +62,12 @@ describe('EP15-S4 · 回放页命中域（§3.2）', () => {
     expect(hitReplayPage(centre(REPLAY_EXIT_RECT).x, centre(REPLAY_EXIT_RECT).y, false)).toBe('exit');
     expect(hitReplayPage(375, 900, false)).toBeNull(); // 棋盘区 = 零响应
 
-    expect(hitReplayPage(centre(REPLAY_END_PRIMARY).x, centre(REPLAY_END_PRIMARY).y, true)).toBe('end-primary');
-    expect(hitReplayPage(centre(REPLAY_END_SECONDARY).x, centre(REPLAY_END_SECONDARY).y, true)).toBe('end-secondary');
+    // `[WXG-T-1222]` 包 3 spec §3.2-7：结束条双钮热区 = 模版 short 钮行 hit（`[0]` 重播 / `[1]` 退出）。
+    const endDlg = computeDialogLayout('short', 2, false);
+    const endPrimary = endDlg.buttons[0]!.hit;
+    const endSecondary = endDlg.buttons[1]!.hit;
+    expect(hitReplayPage(endPrimary.x + endPrimary.w / 2, endPrimary.y + endPrimary.h / 2, true)).toBe('end-primary');
+    expect(hitReplayPage(endSecondary.x + endSecondary.w / 2, endSecondary.y + endSecondary.h / 2, true)).toBe('end-secondary');
     expect(hitReplayPage(centre(REPLAY_PLAY_RECT).x, centre(REPLAY_PLAY_RECT).y, true)).toBeNull();
   });
 });
@@ -122,8 +127,9 @@ describe('EP15-S4 · 结算 → 回放 → 退出 全链（壳层）', () => {
     // 定位到末尾 ⇒ 结束条 ⇒ 「退出」回结算（play 屏、相位不变）。
     shell.tapReplay(REPLAY_PROGRESS_HIT.x + REPLAY_PROGRESS_HIT.w, progress.y);
     expect(shell.replayViewModel.ended).toBe(true);
-    const exit2 = centre(REPLAY_END_SECONDARY);
-    expect(shell.tapReplay(exit2.x, exit2.y)).toBe(true);
+    // `[WXG-T-1222]` 包 3：退出钮热区 = 模版 short 钮行 `buttons[1].hit`（与命中同源）。
+    const exitHit = computeDialogLayout('short', 2, false).buttons[1]!.hit;
+    expect(shell.tapReplay(exitHit.x + exitHit.w / 2, exitHit.y + exitHit.h / 2)).toBe(true);
     // `[WXG-T-996]` 退出 = 150ms 淡出后才离页（ux §5）。
     expect(shell.screen).toBe('replay');
     shell.update(0.16);

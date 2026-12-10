@@ -5,6 +5,9 @@
  * 与其他系统同纪律：本模块**绝不触碰玩法状态**（不写网格 / 托盘 / 倒计时 / 存档）。星级
  * 数据由 `BeadsGame` 持有（`_starsByLevel` = 每关历史最好），本模块只做几何与呈现时序。
  *
+ * `[WXG-T-1222]` 包 3：版面切模版 `tall` 3 钮（581×1044 木牌，隐叉，`clipContent`）——
+ * 版面细则见 {@link finishPanelLayout} 与 spec `beads-dialog-template-play §3.2-6`。
+ *
  * 冻结来源
  *  - 画面：`ux/ux-spec.md` §3.6「全屏庆祝 + 星级总览（8 关星数和）+「重玩第 1 关」
  *    +「回主菜单」副钮（v1.18 直派，go-menu 同语义）」；
@@ -28,25 +31,19 @@
  */
 
 import {
-  // 用户 2026-09-25 直派：`CLEAR_BUTTON_GAP` 随「回主菜单」副钮两格布局重新引入
-  // （WXG-T-177 曾因单钮居中移出；复建 U1 三处入口时同用此常量）。
-  CLEAR_BUTTON_GAP,
-  CLEAR_BUTTON_W,
-  CONFETTI_NOFLY_YMIN,
-  DESIGN_H,
   DESIGN_W,
+  FINISH_CONTENT_BAND,
   FINISH_LEVEL_STEP_MS,
-  FINISH_ROW_GAP,
-  FINISH_ROW_H,
-  FINISH_ROW_W,
   FINISH_SHELF,
   FINISH_STAR_GAP,
   FINISH_STAR_SIZE,
-  PANEL_BUTTON_H,
+  liveDesignHeight,
   STAR_MAX,
 } from '../config/tuning';
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
+import type { ModalPhase } from '../../framework/index';
 
 /** 通关画面能请求的四件事（动作由 `BeadsGame` 执行；分享属平台层，见 `beads-shell`）。 */
 export type FinishPanelAction = 'replay' | 'sprint' | 'menu' | 'share';
@@ -69,13 +66,15 @@ export interface FinishRow {
 }
 
 export interface FinishPanelLayout {
-  /** 庆祝标题基线 y。 */
+  /** `[WXG-T-1222]` 包 3：模版 tall 底板（581×1044，居中 + `dialogShiftY()`）。 */
+  readonly panel: PanelRect;
+  /** 庆祝标题中心 y（模版 `titleCenter`；绘制归 `drawDialogTemplate`）。 */
   readonly titleY: number;
-  /** 「共 N / M ★」总星数基线 y。 */
+  /** 「共 N / M ★」总星数中心 y（content 顶下 34）。 */
   readonly totalY: number;
-  /** 星级总览各行（按关卡序）。 */
+  /** 星级总览各行（按关卡序；`levelCount > 9` 仍全产，视图 `clipContent` 裁切）。 */
   readonly rows: readonly FinishRow[];
-  /** 两个按钮，视觉优先级序（主钮「重玩第 1 关」在前）。 */
+  /** 三个按钮，视觉优先级序（主钮「重玩第 1 关」在前）。 */
   readonly buttons: readonly FinishButton[];
   /**
    * 作品陈列条（EP12-S7）：底板 + 逐关一格（与 `rows` 同序）。**纯展示、零热区**——
@@ -98,85 +97,90 @@ function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
-/**
- * `[WXG-T-923]` 三钮固定几何（与关数 / 首行无关）⇒ 命中测试**不依赖布局缓存**
- * （避免「画用首行 10、点用首行 1」把缓存来回顶掉）。
- */
-const FINISH_BUTTONS: readonly FinishButton[] = (() => {
-  const startX = (DESIGN_W - CLEAR_BUTTON_W) / 2;
-  const buttonY = 120;
-  const cellW = (CLEAR_BUTTON_W - 2 * CLEAR_BUTTON_GAP) / 3;
-  return [
-    { id: 'replay', rect: rect(startX, buttonY, cellW, PANEL_BUTTON_H) },
-    { id: 'share', rect: rect(startX + cellW + CLEAR_BUTTON_GAP, buttonY, cellW, PANEL_BUTTON_H) },
-    { id: 'menu', rect: rect(startX + 2 * (cellW + CLEAR_BUTTON_GAP), buttonY, cellW, PANEL_BUTTON_H) },
-  ] as const;
-})();
+/** `DialogBox`（y-up 下缘锚）→ `PanelRect`。 */
+function boxToRect(b: DialogBox): PanelRect {
+  return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
+}
 
 let _cache: { levelCount: number; firstLevel: number; layout: FinishPanelLayout } | null = null;
+let _cacheH = -1;
 
 /**
- * 静态几何，按（关数, 首行关号）缓存一份（布局运行时不变 ⇒ 不逐帧分配）。
+ * 静态几何，按（关数, 首行关号, 逐机高）缓存一份（布局运行时不变 ⇒ 不逐帧分配）。
  * `[WXG-T-923]` `firstLevel` = 总览首行**关号**（章末 = 本章首关；全部通关 = 1）。
+ * `[WXG-T-1222]` 包 3（spec §3.2-6）：布局单源切 `computeDialogLayout('tall', 3, false)` ——
+ * `panel` = 模版底板；三钮直取 `dlg.buttons[0..2].hit`；总星行 / 总览行 / 陈列条
+ * 紧凑锚定 `509×694` 内容带（`FINISH_CONTENT_BAND`）。
  */
 export function finishPanelLayout(levelCount: number, firstLevel = 1): FinishPanelLayout {
-  if (_cache && _cache.levelCount === levelCount && _cache.firstLevel === firstLevel) return _cache.layout;
+  const h = liveDesignHeight();
+  if (_cache && _cache.levelCount === levelCount && _cache.firstLevel === firstLevel && _cacheH === h) {
+    return _cache.layout;
+  }
   _cache = { levelCount, firstLevel, layout: build(levelCount, firstLevel) };
+  _cacheH = h;
   return _cache.layout;
 }
 
 function build(levelCount: number, firstLevel: number): FinishPanelLayout {
-  const titleY = DESIGN_H - 180;
-  const totalY = titleY - 90;
-  const rowTop = totalY - 80;
-  const left = DESIGN_W / 2 - FINISH_ROW_W / 2;
-  const right = DESIGN_W / 2 + FINISH_ROW_W / 2;
+  const band = FINISH_CONTENT_BAND;
+  const dlg = computeDialogLayout('tall', 3, false);
+  const content = dlg.content;
+  const top = content.y + content.h;
+  const titleY = dlg.titleCenter.cy;
+  const totalY = top - band.totalFromTop;
+  const left = content.x + (content.w - band.rowW) / 2;
+  const right = left + band.rowW;
   const starsW = FINISH_STAR_SIZE * 3 + FINISH_STAR_GAP * 2;
   const firstStar = right - starsW + FINISH_STAR_SIZE / 2;
 
+  // 末行下缘钉 `top − 486`（y-up），向前按 pitch = 48 逐行上排；`levelCount > 9` 仍全产
+  //（视图 `clipContent: true` 裁切于内容区，几何仍在按钮之上，spec §3.2-6）。
   const rows: FinishRow[] = [];
   for (let i = 0; i < levelCount; i++) {
     rows.push({
       level: firstLevel + i,
-      y: rowTop - i * (FINISH_ROW_H + FINISH_ROW_GAP) - FINISH_ROW_H / 2,
+      y: top - band.rowsBottomFromTop + band.rowH / 2 + (levelCount - 1 - i) * band.rowPitch,
       labelX: left + 140,
       starX: [0, 1, 2].map((k) => firstStar + k * (FINISH_STAR_SIZE + FINISH_STAR_GAP)),
     });
   }
 
-  // WXG-T-177（用户 2026-09-19「去冲刺按钮先隐藏」）：冲刺入口隐藏，不产出按钮
-  // （旧口径「▶去冲刺 / 重玩第 1 关」2 格均分见 `ux-spec §4` 矩阵行，已按 K-053
-  // 删划线留档）。用户 2026-09-25 直派：补「回主菜单」副钮（core-loop v2.3；
-  // 复用暂停面板 `go-menu` 语义——上报意图、切屏归 shell）⇒ 主/副两格，总宽
-  // 仍为 `CLEAR_BUTTON_W` 整体居中；`CLEAR_BUTTON_GAP` 随两格布局复建引入。
-  // `FinishPanelAction` 的 `'sprint'` 成员与文案分支保留备复建，但不再产出。
-  //
-  // WXG-T-405：补「分享」位（结算面板炫耀 = 框架层 Platform.share）。三按钮横排
-  // replay(主) / share(次) / menu(副)，cellW 三等分。
-  const buttons = FINISH_BUTTONS;
-  return { titleY, totalY, rows, buttons, shelf: buildShelf(levelCount, rows, buttons[0]!.rect.yMin + PANEL_BUTTON_H) };
+  // WXG-T-405：三按钮横排 replay(主) / share(次) / menu(副) —— 直取模版 tall 钮行
+  // `dlg.buttons[0..2].hit`（146×76 视觉 / 88 热区）；`'sprint'` 分支保留备复建（不产出）。
+  const buttons: FinishButton[] = [
+    { id: 'replay', rect: boxToRect(dlg.buttons[0]!.hit) },
+    { id: 'share', rect: boxToRect(dlg.buttons[1]!.hit) },
+    { id: 'menu', rect: boxToRect(dlg.buttons[2]!.hit) },
+  ];
+  return { panel: boxToRect(dlg.plate), titleY, totalY, rows, buttons, shelf: buildShelf(levelCount, rows, content) };
 }
 
 /**
- * 陈列条：夹在按钮行上缘与「总览末行下缘 / 彩带禁飞带下缘」较低者之间、水平居中；
- * 格边取宽/高两向可容纳的较小值（关数少 ⇒ 总览行高悬，净空带会跨进禁飞带 ⇒ 须封顶）。
+ * 陈列条（spec §3.2-6）：夹在 `min(末行下缘, content 底上 188)` 与 `content 底上 8` 之间、
+ * 水平居中；格边取宽/高两向可容纳的较小值（上限 `FINISH_SHELF.cellMax`，零溢出——
+ * 底板宽以 `min(FINISH_SHELF.w, content.w)` 封顶）。
  */
 function buildShelf(
   levelCount: number,
   rows: readonly FinishRow[],
-  buttonTop: number,
+  content: DialogBox,
 ): FinishPanelLayout['shelf'] {
   const S = FINISH_SHELF;
-  const rowsBottom = rows.length > 0 ? rows[rows.length - 1]!.y - FINISH_ROW_H / 2 : CONFETTI_NOFLY_YMIN;
-  const top = Math.min(rowsBottom, CONFETTI_NOFLY_YMIN);
+  const band = FINISH_CONTENT_BAND;
+  const rowsBottom = rows.length > 0
+    ? rows[rows.length - 1]!.y - band.rowH / 2
+    : content.y + band.shelfTopCapFromBottom;
+  const top = Math.min(rowsBottom, content.y + band.shelfTopCapFromBottom);
+  const bottom = content.y + band.shelfBottomFromBottom;
   const n = Math.max(1, levelCount);
-  const byW = (S.w - 2 * S.pad - (n - 1) * S.gap) / n;
-  const byH = top - buttonTop - 2 * S.margin - 2 * S.pad;
+  const byW = (Math.min(S.w, content.w) - 2 * S.pad - (n - 1) * S.gap) / n;
+  const byH = top - bottom - 2 * S.pad;
   const cell = Math.max(0, Math.floor(Math.min(S.cellMax, byW, byH)));
   const plateW = n * cell + (n - 1) * S.gap + 2 * S.pad;
   const plateH = cell + 2 * S.pad;
   const plateX = (DESIGN_W - plateW) / 2;
-  const plateY = (buttonTop + top - plateH) / 2;
+  const plateY = bottom + (top - bottom - plateH) / 2;
   const cells: PanelRect[] = [];
   for (let i = 0; i < levelCount; i++) {
     cells.push(rect(plateX + S.pad + i * (cell + S.gap), plateY + S.pad, cell, cell));
@@ -236,6 +240,11 @@ export class FinishPanel {
 
   get progress(): number {
     return this._clock.progress;
+  }
+
+  /** `[WXG-T-1222]` 包 3：开合相位（模版动效单源投影；`ModalPhase` 恒名 `modalState`，§20-3）。 */
+  get phase(): ModalPhase {
+    return this._clock.phase;
   }
 
   /** 已入场的**关数**（`0..count`）：第 `i` 关在 `i × FINISH_LEVEL_STEP_MS` 时入场；退场中恒 0。 */

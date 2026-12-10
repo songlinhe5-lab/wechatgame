@@ -9,6 +9,7 @@
  * （不复制坐标、不新建框）；文案一律取 `systems/fail-panel` 的常量与纯函数 ⇒ 与命中侧同源。
  */
 import type { BeadsSnapshot } from '../game/state.js';
+import type { ModalPhase } from '@wxgame/framework';
 import { reviveBonusFor } from '../config/tuning.js';
 import {
     FAIL_CONFIRM_NO,
@@ -45,17 +46,24 @@ export interface TimeoutButtonViewModel {
 export interface TimeoutViewModel {
     /** 木牌框（含逐机 `dialogShiftY()` 位移；两档牌高不同）。 */
     readonly plate: PanelRect;
+    /** `[WXG-T-1222]` 包 3：档位（`true` = medium 可续时 / `false` = short 仅重试，模版选档单源）。 */
+    readonly reviveAvailable: boolean;
+    /** `[WXG-T-1222]` 包 3：Q 弹动效相位/进度（`BeadsGame._failModal` 快照投影，恒名 `modalState` §20-3）。 */
+    readonly modalState: ModalPhase;
+    readonly modalProgress: number;
     readonly title: string;
     /** 仅重试档的说明行（`''` = 不画）。 */
     readonly subtitle: string;
+    /** 副标中心 y（引用 `failPanelLayout` 单源）。 */
+    readonly subtitleY: number;
+    /** 一次性提示行中心 y（牌底留白带中线，引用布局单源）。 */
+    readonly hintY: number;
     /** 一次性提示（广告不可用等；`''` = 不画）。 */
     readonly hint: string;
     readonly largeText: boolean;
     /** 预分配 2 槽，但只画 `buttonCount` 个（⛔ 不把陈旧槽画出来）。 */
     readonly buttonCount: number;
     readonly buttons: readonly TimeoutButtonViewModel[];
-    /** dismiss ✕ 按钮位置（右上角小圆）。 */
-    readonly dismissRect: PanelRect;
     /** dismiss ✕ 按下态。 */
     readonly dismissPressed: boolean;
     /** 在放弃确认态：Fail 弹窗 + confirm dialog 叠加显示。 */
@@ -68,6 +76,8 @@ export interface TimeoutViewModel {
     readonly confirmMsgY: number;
     readonly confirmYesLabel: string;
     readonly confirmNoLabel: string;
+    /** `[WXG-T-1222]` 包 3：放弃确认右上叉按下态（`pressedButton === 'confirm-close'`）。 */
+    readonly confirmClosePressed: boolean;
     /** `[WXG-T-1209]` 减弱动效（木面族按下位移用；投影自快照，View 不读全局设置）。 */
     readonly reduceMotion: boolean;
     /** confirm 两按钮：左取消 / 右确定。`pressed` = `[WXG-T-1209]` 双钮按下态（同 `dismissPressed` 族）。 */
@@ -86,9 +96,9 @@ export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
         buttons.push({ id: 'retry', rect: EMPTY_RECT, label: '', hint: '', disabled: false, pressDy: 0 });
     }
     return {
-        plate: EMPTY_RECT, title: '', subtitle: '', hint: '',
+        plate: EMPTY_RECT, reviveAvailable: false, modalState: 'closed', modalProgress: 0,
+        title: '', subtitle: '', subtitleY: 0, hintY: 0, hint: '',
         largeText: false, buttonCount: 0, buttons,
-        dismissRect: EMPTY_RECT,
         dismissPressed: false,
         confirming: false,
         confirmPlate: EMPTY_RECT,
@@ -98,6 +108,7 @@ export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
         confirmMsgY: 0,
         confirmYesLabel: FAIL_CONFIRM_YES,
         confirmNoLabel: FAIL_CONFIRM_NO,
+        confirmClosePressed: false,
         reduceMotion: false,
         confirmButtons: [
             { id: 'confirm-no', rect: EMPTY_RECT, label: FAIL_CONFIRM_NO, pressed: false },
@@ -113,10 +124,15 @@ export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
 export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: BeadsSnapshot): void {
     const layout = failPanelLayout(snap.reviveAvailable);
     vm.plate = layout.panel;
-    vm.dismissRect = layout.dismissRect;
+    vm.reviveAvailable = snap.reviveAvailable;
+    // `[WXG-T-1222]` 包 3：Q 弹动效同源投影（`BeadsGame._failModal`；confirm 态共用同一时钟）。
+    vm.modalState = snap.failModalState;
+    vm.modalProgress = snap.failProgress;
     vm.dismissPressed = snap.pressedButton === 'dismiss';
     vm.title = FAIL_PANEL_TITLE;
     vm.subtitle = layout.subtitle;
+    vm.subtitleY = layout.subtitleY;
+    vm.hintY = layout.hintY;
     vm.hint = snap.failHint;
     vm.largeText = snap.largeText;
     vm.buttonCount = layout.buttons.length;
@@ -140,6 +156,7 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
         vm.confirmMsg = FAIL_CONFIRM_MSG;
         vm.confirmTitleY = cl.titleY;
         vm.confirmMsgY = cl.msgY;
+        vm.confirmClosePressed = snap.pressedButton === 'confirm-close';
         vm.confirmButtons[0]!.rect = cl.buttons[0]!.rect;
         vm.confirmButtons[1]!.rect = cl.buttons[1]!.rect;
         // `[WXG-T-1209]` 双钮按下态（绘制与命中同源 `pressedButton`，同 `dismissPressed` 族）。

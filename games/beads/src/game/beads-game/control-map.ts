@@ -16,11 +16,11 @@ import {
   type ClearPanel,
   type ClearPanelOptions,
 } from '../../systems/clear-panel.js';
-import { hitFailPanel } from '../../systems/fail-panel.js';
+import { hitFailPanel, failConfirmLayout } from '../../systems/fail-panel.js';
 import { hitFinishPanel, type FinishPanel } from '../../systems/finish-panel.js';
 import { hitSprintSettle, type SprintSettlePanel } from '../../systems/sprint-settle.js';
 import { pausePanelLayout, rectContains, type PausePanel } from '../../systems/pause-panel.js';
-import { hitBuyConfirm } from '../../systems/buy-confirm-panel.js';
+import { hitBuyConfirm, buyConfirmLayout, rectContains as rectContainsBuy } from '../../systems/buy-confirm-panel.js';
 import type { BeadsPhase, GameMode } from '../state.js';
 import type { BoardCameraController } from './board-camera-controller.js';
 import { hitExpandButton, hitGear, hitLocateHintButton, hitPowerupCard } from './hit-test.js';
@@ -74,6 +74,8 @@ export interface ControlMapHost {
   readonly sprintSettle: SprintSettlePanel;
   /** 购买确认弹窗是否打开（模态：打开时只有它自己的两颗钮可点，ux-spec §3.7）。 */
   readonly buyConfirmOpen: boolean;
+  /** `[WXG-T-1222]` 包 3：放弃确认态（confirm dialog 叠显 ⇒ hitUi/pressedButton 走 hitFailConfirm）。 */
+  readonly failConfirming: boolean;
 }
 
 export class ControlMap {
@@ -116,6 +118,13 @@ export class ControlMap {
     if (phase === 'level-clear') return this._host.clearPanel.hitTest(x, y, this.clearPanelOptions()) ?? '';
     if (phase === 'finish') return this._host.finishPanel.hitTest(x, y) ?? '';
     if (phase === 'game-over') {
+      // `[WXG-T-1222]` 包 3：放弃确认态 = 模态子层（右上叉 `'confirm-close'` 按下腿独立报，
+      // `hitUi` 腿命中 `closeRect` 走 `hitFailConfirm` 返 `'confirm-no'`）。
+      if (this._host.failConfirming) {
+        if (rectContains(failConfirmLayout().closeRect, x, y)) return 'confirm-close';
+        for (const b of failConfirmLayout().buttons) if (rectContains(b.rect, x, y)) return b.id;
+        return '';
+      }
       if (this._host.mode === 'sprint') return this._host.sprintSettle.hitTest(x, y) ?? '';
       return hitFailPanel(x, y, this._host.reviveAvailable) ?? '';
     }
@@ -148,14 +157,31 @@ export class ControlMap {
     services.viewport.screenToDesign(this._pressPoint, snap.x, snap.y);
     const x = this._pressPoint.x;
     const y = this._pressPoint.y;
+    // `[WXG-T-1222]` 包 3：购买确认模态（与 `hitUi` 同序）——右上叉独立报 `'buy-close'`，
+    // 双钮报各自 id；其余落点零按下态。
+    if (this._host.buyConfirmOpen) {
+      const layout = buyConfirmLayout();
+      if (rectContainsBuy(layout.closeRect, x, y)) return 'buy-close';
+      for (const b of layout.buttons) if (rectContainsBuy(b.rect, x, y)) return b.id;
+      return null;
+    }
     if (this._host.finishPanel.visible) return hitFinishPanel(x, y);
     if (this._host.clearPanel.visible) return hitClearPanel(x, y, this.clearPanelOptions());
     if (this._host.sprintSettle.visible) return hitSprintSettle(x, y);
     if (this._host.panel.visible) {
+      // `[WXG-T-1222]` 包 3：暂停右上叉按下态独立报 `'pause-close'`
+      // （防按下 ✕ 时误亮「继续」钮；`hitUi` 腿仍走 `panel.hitTest` 返 `'resume'`）。
+      if (rectContains(pausePanelLayout(this._host.mode).closeRect, x, y)) return 'pause-close';
       for (const b of pausePanelLayout(this._host.mode).buttons) if (rectContains(b.rect, x, y)) return b.id;
       return null;
     }
     if (this._host.phase === 'game-over' && this._host.mode !== 'sprint') {
+      // `[WXG-T-1222]` 包 3：放弃确认态走 hitFailConfirm（含右上叉 `'confirm-close'`）。
+      if (this._host.failConfirming) {
+        if (rectContains(failConfirmLayout().closeRect, x, y)) return 'confirm-close';
+        for (const b of failConfirmLayout().buttons) if (rectContains(b.rect, x, y)) return b.id;
+        return null;
+      }
       return hitFailPanel(x, y, this._host.reviveAvailable);
     }
     return null;

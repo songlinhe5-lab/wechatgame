@@ -183,7 +183,15 @@ const UI_ARCH_EXCEPTIONS = new Map([
 ]);
 
 /** Files allowed to hold the raw colour / chrome primitives by definition. */
-const UI_KIT_FILES = new Set(['view/ui-theme.ts', 'view/palette.ts', 'view/modal-frame.ts']);
+// `[WXG-T-1222]` 包 3：`view/dialog-shell.ts`（chrome 四件套定义）与 `view/dialog-template.ts`
+// （整版组装唯一入口）入 kit —— 弹窗外观原语只允许在这四处存在。
+const UI_KIT_FILES = new Set([
+  'view/ui-theme.ts',
+  'view/palette.ts',
+  'view/modal-frame.ts',
+  'view/dialog-shell.ts',
+  'view/dialog-template.ts',
+]);
 
 const RGB_LITERAL = {
   id: '§20-2',
@@ -258,17 +266,35 @@ function beadsUiViolations(rel, source) {
   const body = stripComments(source);
 
   // §20-1: scrim + paper drawn in the same file ⇒ must be ModalFrame.
+  // `[WXG-T-1222]` 包 3：整版组装者放行 —— 文件内已有 `drawDialogTemplate(` 整版调用时，
+  // 其余 `scrimFill` 属路由平级前置遮罩（`{name}:scrim` 容器）、`drawPaperPanel` 属内容腿，
+  // 不构成「手搓弹窗」（判例 = `view/view-model.ts` buy:scrim + finish 货架）。
   if (
     !UI_KIT_FILES.has(rel) &&
     /scrimFill\s*\(/.test(body) &&
     /drawPaperPanel\s*\(/.test(body) &&
-    !/drawModalFrame\s*\(/.test(body)
+    !/drawModalFrame\s*\(/.test(body) &&
+    !/drawDialogTemplate\s*\(/.test(body)
   ) {
     out.push({
       rule: '§20-1',
       line: lineOf(body, /scrimFill\s*\(/),
       message: '自造弹窗（遮罩 + 纸面板）—— 弹窗 chrome 必须走 drawModalFrame',
     });
+  }
+
+  // §20-1（包 3 收紧）：弹窗 chrome 四件套（底板 / 标题 / 关闭叉 / 弹窗钮）禁止
+  // view / systems / ui 直调 —— 弹窗必须整版走 `drawDialogTemplate`（spec
+  // `beads-dialog-template-play §20-1`）；kit 自身（dialog-shell / dialog-template）除外。
+  if (!UI_KIT_FILES.has(rel)) {
+    const direct = /drawDialog(?:Plate|Title|Close|ActionButton)\s*\(/.exec(body);
+    if (direct) {
+      out.push({
+        rule: '§20-1',
+        line: lineOf(body, /drawDialog(?:Plate|Title|Close|ActionButton)\s*\(/),
+        message: '直调弹窗 chrome 四件套 —— 必须整版走 drawDialogTemplate',
+      });
+    }
   }
 
   // §20-2: colour primitives live in ui-theme / palette only.
@@ -497,6 +523,12 @@ function runSelftest() {
       src: 'scrimFill(rgb, 0.5); drawPaperPanel(b, 0, 0, 1, 1, p); drawModalFrame(b, spec);',
       want: null,
     },
+    // `[WXG-T-1222]` 包 3：chrome 四件套直调收紧（spec §20-1）。
+    { name: '§20-1 四件套直调被拦', file: 'view/x.ts', src: 'drawDialogTitle(b, p, 0, 0, "clear", "过关", ink);', want: '§20-1' },
+    { name: '§20-1 systems 直调四件套被拦', file: 'systems/x-panel.ts', src: 'drawDialogClose(b, p, 0, 0, false);', want: '§20-1' },
+    { name: '§20-1 drawDialogTemplate 整版放行', file: 'view/x.ts', src: 'drawDialogTemplate(b, p, layout, spec);', want: null },
+    { name: '§20-1 kit 自身四件套放行', file: 'view/dialog-template.ts', src: 'drawDialogPlate(b, p, 0, 0, 1, 1, id, fx);', want: null },
+    { name: '§20-1 整版组装者 scrim+paper 放行', file: 'view/good.ts', src: 'scrimFill(rgb, 0.5); drawPaperPanel(b, 0, 0, 1, 1, p); drawDialogTemplate(b, p, layout, spec);', want: null },
     { name: '§20-2 就地 rgba 被拦', file: 'view/x.ts', src: "const s = 'rgba(0,0,0,0.5)';", want: '§20-2' },
     { name: '§20-2 UiTheme 放行', file: 'view/ui-theme.ts', src: "const s = 'rgba(0,0,0,0.5)';", want: null },
     { name: '§20-3 overlay 判断被拦', file: 'view/y.ts', src: "if (overlay === 'levels') {}", want: '§20-3' },

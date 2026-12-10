@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, nineSliceFx, type DrawCommand } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, REVIVE_BONUS_SEC, TIMEOUT_GEO, TIMEOUT_TEXTURES, reviveBonusFor } from '../src/config/tuning.js';
-import { DIALOG_CLOSE } from '../src/config/tuning/dialog.js';
+import { DIALOG_CLOSE, DIALOG_SHORT_TEXTURE } from '../src/config/tuning/dialog.js';
 import { failPanelHint, failPanelLayout } from '../src/systems/fail-panel.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
@@ -23,7 +23,9 @@ const snap = (override: Partial<BeadsSnapshot> = {}): BeadsSnapshot => {
         saveKey: 'wxgame.beads.test.timeout.view',
     });
     while (harness.game.phase === 'playing') harness.advance(0.5);
-    return { ...harness.game.snapshot, ...override };
+    // `[WXG-T-1222]` 包 3：默认钉静止态（`open`/1）——harness 快照的 fail 相位停在动效中段
+    //（测试循环退出即不再推进），缺省覆盖会把全部几何缩放到非静止值。
+    return { ...harness.game.snapshot, failModalState: 'open', failProgress: 1, ...override };
 };
 
 const frame = (ready: (id: string) => boolean, s: BeadsSnapshot): readonly DrawCommand[] => {
@@ -126,7 +128,9 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
     it('仅重试档：牌高 404、说明行「本关已续时」、单钮上移进主钮槽', () => {
         const s = snap({ reviveAvailable: false });
         const cmds = frame(() => true, s);
-        const plaque = blits(cmds, TIMEOUT_TEXTURES.plaque)[0]!;
+        // 仅重试档 = 模版 short 档 ⇒ 底板纹理切短模版专用 id（`DIALOG_SHORT_TEXTURE`，无九宫格）。
+        const plaque = blits(cmds, DIALOG_SHORT_TEXTURE)[0]!;
+        expect(plaque.fx).toBeUndefined();
         expect(plaque.h).toBe(TIMEOUT_GEO.plate.hRetryOnly);
         expect(blits(cmds, TIMEOUT_TEXTURES.continueBtn)).toHaveLength(0);
         const retry = blits(cmds, TIMEOUT_TEXTURES.retryBtn)[0]!;

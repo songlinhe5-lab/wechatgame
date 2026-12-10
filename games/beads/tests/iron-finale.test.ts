@@ -935,6 +935,10 @@ describe('S1 壳级 · 演出期无 clear:scrim + 快进开牌同帧落遮罩（
     game.tapDesign(375, 120);
     expect(game.clearPanel.visible).toBe(true); // 快进命中 ⇒ 跳至定型展示态并开牌
     expect(game.snapshot.ironFused).toBe(true);
-    expect(hasScrim(emit())).toBe(true); // 遮罩随面板同帧落下（裁定 1 延续）
+    // `[WXG-T-1222]` 包 3：遮罩改路由 `dialogPhaseRoute('clear')` 动态渐变（scrimProgress 随
+    // 面板 ModalLifecycle 采样）——开牌当帧 α≈0（零突变，S1-2「演出期不压暗」精神保留），
+    // 推进完 200ms 入场后遮罩落满浓度（裁定 1 延续）。
+    for (let i = 0; i < 14; i++) game.update(1 / 60);
+    expect(hasScrim(emit())).toBe(true);
   });
 });

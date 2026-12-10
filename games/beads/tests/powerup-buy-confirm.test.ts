@@ -132,6 +132,8 @@ describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 /
     r.game.usePowerup('windowRestore');
     r.harness.advance(0.5);
     r.game.usePowerup('windowRestore'); // 免费额度已尽 ⇒ 弹购买确认
+    // `[WXG-T-1222]` 包 3：模版 Q 弹入场 ⇒ 推进到稳态再对拍（progress 0 = 零命令）。
+    r.harness.advance(0.3);
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     b.begin();
     buildBeadsFrame(b, r.game.snapshot, DEFAULT_PALETTE, DEMO_BEAD_INKS);

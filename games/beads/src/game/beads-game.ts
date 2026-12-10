@@ -46,6 +46,7 @@
  */
 
 import {
+  ModalLifecycle,
   SaveManager,
   StateMachine,
   canAuthorizeOpenData,
@@ -57,6 +58,8 @@ import {
   type RankBoard,
 } from '@wxgame/framework';
 import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
+// `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
+import { PANEL_IN_MS } from '../config/tuning.js';
 
 import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
@@ -299,6 +302,11 @@ export class BeadsGame {
    */
   private _pendingBuy: PowerupType | null = null;
   /**
+   * `[WXG-T-1222]` 包 3：购买确认弹窗 Q 弹动效时钟（开 `_pendingBuy` 时 open、
+   * 确认 / 取消 / 换关 reset；`reduceMotion` ⇒ 时长 0 直通）。表现层，不随相位冻结。
+   */
+  private readonly _buyConfirmModal = new ModalLifecycle();
+  /**
    * S7 结算·过关面板（WXG-T-063）。`LEVEL_CLEAR` 由它**等按钮**推进
    * （`ux-spec §4` 流转表），取代此前的「1.4s 自动进下一关」占位。
    */
@@ -472,6 +480,12 @@ export class BeadsGame {
   private _failHint = '';
   /** Fail-panel "dismiss confirm" dialog showing. Cleared on retry/restore. */
   private _failConfirming = false;
+  /**
+   * `[WXG-T-1222]` 包 3：fail 弹窗（时间到，放弃确认共用同一时钟）Q 弹动效生命周期
+   * （进非冲刺 `game-over` 或切 `failConfirming` 时 open、离相位 reset；
+   * `reduceMotion` ⇒ 时长 0 直通）。表现层，不随相位冻结。
+   */
+  private readonly _failModal = new ModalLifecycle();
 
   private _grid: BeadGrid = new BeadGrid(['..11..', '.1111.', '111111', '.1111.', '..11..']);
   /** 棋盘相机 + 手势（协作类；ADR-0015 丁-3 相机真源在其内，本类只读 `camera`）。 */
@@ -830,6 +844,9 @@ export class BeadsGame {
       get isArcFinalLevel() { return self._isArcFinalIndex(self._levelIndex); },
       // `[WXG-T-432]` 好友榜面板只读视图（投影入口落 `snapshot-projection`）。
       get rankPanel() { return self._rankPanel; },
+      // `[WXG-T-1222]` 包 3：fail / 购买确认 Q 弹时钟（模版动效相位投影源）。
+      get failModal() { return self._failModal; },
+      get buyConfirmModal() { return self._buyConfirmModal; },
     };
     this._settings = new GameSettings({
       get save() { return self._save; },
@@ -969,6 +986,8 @@ export class BeadsGame {
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
       get buyConfirmOpen() { return self._pendingBuy !== null; },
+      // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
+      get failConfirming() { return self._failConfirming; },
     });
     this._panelRouter = new PanelRouter({
       get mode() { return self._mode; },
@@ -995,7 +1014,7 @@ export class BeadsGame {
       share() { self._share(); },
       openLevelRank() { self.openLevelRank(); },
       openDailyRank() { self.openDailyRank(); },
-      setFailConfirming(yes: boolean) { self._failConfirming = yes; },
+      setFailConfirming(yes: boolean) { self._setFailConfirming(yes); },
     });
     this._input = new InputRouter({
       get phase() { return self._machine.current; },
@@ -1199,6 +1218,11 @@ export class BeadsGame {
   /** S9 panel logic (exposed for tests — layout/hit-testing only). */
   get panel(): PausePanel {
     return this._panel;
+  }
+
+  /** `[WXG-T-1222]` 包 3：好友榜面板（壳 `syncPhase` 读 `visible` 压顶 `'rank'` 路由）。 */
+  get rankPanel(): RankPanel {
+    return this._rankPanel;
   }
 
   /** S6 道具系统（暴露给测试；只读用法，写路径仍走 `usePowerup`）。 */
@@ -1459,6 +1483,8 @@ export class BeadsGame {
     this._finishPanel.update(dt * 1000); // 通关画面同理
     this._sprintSettle.update(dt * 1000); // 冲刺结算面板同理
     this._rankPanel.update(dt * 1000); // 好友榜面板：表现层，不随相位冻结
+    this._failModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：fail 弹窗 Q 弹时钟（表现层）
+    this._buyConfirmModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：购买确认 Q 弹时钟（表现层）
     this._fx.stepPresentation(dt, this._solverFx !== null); // 连击 / 脉冲 / 抬起 / 反馈计时（表现层，不冻结）
     // `[WXG-T-994]` 轻提示 TTL（表现层，不冻结；0 = 常驻提示，等待既有清点）。
     if (this._hintTtlMs > 0) {
@@ -2145,6 +2171,8 @@ export class BeadsGame {
       }
       this._clearHint();
       this._pendingBuy = type;
+      // `[WXG-T-1222]` 包 3：确认弹窗 Q 弹时钟起跳（`reduceMotion` ⇒ 时长 0 直通）。
+      this._buyConfirmModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
       return false;
     }
     if (outcome.kind !== 'used') return false;
@@ -2171,6 +2199,7 @@ export class BeadsGame {
     if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具购买（Q2=A）
     const type = this._pendingBuy;
     this._pendingBuy = null;
+    this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：确认腿关窗即硬复位 Q 弹时钟
     if (!type || this._machine.current !== 'playing') return false;
     const pool = this._misplacedBeads();
     if (pool.length === 0 || !this._powerups.canPurchase(type)) {
@@ -2191,6 +2220,21 @@ export class BeadsGame {
   /** 取消购买（弹窗「取消」/ 点板外）：零副作用关窗。 */
   cancelPowerupBuy(): void {
     this._pendingBuy = null;
+    this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
+  }
+
+  /**
+   * `[WXG-T-1222]` 包 3：fail 弹窗 Q 弹时钟起跳（`reduceMotion` ⇒ 时长 0 直通）。
+   * 重入（已开 / opening）由 `ModalLifecycle.open` 自身 no-op 兜底。
+   */
+  private _openFailModal(): void {
+    this._failModal.open(this._settings.values.reduceMotion ? 0 : PANEL_IN_MS);
+  }
+
+  /** `[WXG-T-1222]` 包 3：放弃确认开合（开 ⇒ fail 时钟保活起跳；关 ⇒ 仅清标志）。 */
+  private _setFailConfirming(yes: boolean): void {
+    this._failConfirming = yes;
+    if (yes) this._openFailModal();
   }
 
   /**
@@ -3070,7 +3114,10 @@ export class BeadsGame {
           }
           // `[WXG-T-1004]` 离开 game-over（retry / restore 等全部入口）必清放弃确认态，
           // 否则确认弹窗残留到下一局（与 paused / level-clear 单点清理同构）。
-          if (from === 'game-over') game._failConfirming = false;
+          if (from === 'game-over') {
+            game._failConfirming = false;
+            game._failModal.reset(); // `[WXG-T-1222]` 包 3：离相位硬复位 fail Q 弹时钟
+          }
         },
         onUpdate: (game, dt) => {
           game._stepPlaying(dt);
@@ -3255,6 +3302,9 @@ export class BeadsGame {
             game._recordSprintEnd(); // 先结算（NEW BEST 与写盘），再开面板（§8-11 的显示依据）
             game._sprintSettle.open();
           }
+          // `[WXG-T-1222]` 包 3：普通局失败 ⇒ fail 弹窗 Q 弹时钟起跳（daily 早退无弹窗；
+          // `reduceMotion` ⇒ 时长 0 直通，见 `_openFailModal`）。
+          if (game._mode === 'normal') game._openFailModal();
           game._crashIO.clear(); // D-03（提案 §3）：失败即删
           // [WXG-T-1171 · AV-05] 失败面板抽屉音退出播放（面板/结算流程逐字不动）。
         },
@@ -3376,6 +3426,7 @@ export class BeadsGame {
     this._powerups.reset();
     this._clearHint();
     this._pendingBuy = null; // 换关 / 重试 / 新局一律关掉购买确认（ux-spec §3.7 闸门）
+    this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
   }
 
   private _setupLevel(index: number): void {
@@ -3872,6 +3923,17 @@ export class BeadsGame {
    */
   routePanelTap(phase: BeadsPhase, x: number, y: number): boolean {
     return this._panelRouter.route(phase, x, y);
+  }
+
+  /**
+   * `[WXG-T-1222]` 包 3：对局好友榜独立 modal 路由的命中腿（ADR-0035 §5.2 S-3：
+   * 可见期吞掉一切点击、只派发面板按钮；与 `_routeTap` 的模态块同几何同语义）。
+   */
+  tapRankPanel(x: number, y: number): boolean {
+    if (!this._rankPanel.visible) return false;
+    const rankAction = this._rankPanel.hitTest(x, y);
+    if (rankAction) this._rankPanel.tap(rankAction);
+    return true;
   }
 
   // ─────────────────────────────────────── 好友榜（ADR-0035 §5.2 S-3）

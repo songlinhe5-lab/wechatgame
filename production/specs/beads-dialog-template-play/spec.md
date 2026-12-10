@@ -115,6 +115,7 @@
 - `games/beads/src/systems/finish-panel.ts`
 - `games/beads/src/systems/replay-transport.ts`
 - `games/beads/src/game/state.ts`
+- `games/beads/src/game/beads-game/snapshot-shards.ts`（〔执行批 2026-12-10 用户拍板扩白〕仅 `PANEL_SHARD_FIELDS` 登记 §3.3 新增 9 快照字段，机械门禁 `snapshot-shards.test.ts` 覆盖体检必需）
 - `games/beads/src/game/beads-game.ts`
 - `games/beads/src/game/beads-game/snapshot-projection.ts`
 - `games/beads/src/game/beads-game/control-map.ts`

@@ -97,7 +97,7 @@ const MENU_PAGE: PageDraw = (builder, data, palette, _layout, a, withSignage) =>
     // 容器整棵排在默认五通道之后 ⇒ 一次到位；`visible` 判据与 `drawRankPanel` 的早退同源。
     // 用户 2026-12-09 令「遮罩不要盖到背板上面」：T-1028 通道翻转后容器内 blit < graphics ⇒
     // 内联遮罩会盖住木牌位图 ⇒ 遮罩前置到**兄弟容器**（`UiRoot` 同款模式，容器禁嵌套不受影响），
-    // 牌与全部内容留在后续 `rank` 容器并传 `inlineScrim = false`（对局侧仍走内联腿，零改动）。
+    // 牌与全部内容留在后续 `rank` 容器（`[WXG-T-1222]` 包 3 后 `drawRankPanel` 已无内联遮罩腿，两侧同口径）。
     // `[WXG-T-1220 §3.2-8]` 遮罩归模版单源 `DIALOG_SCRIM`（深蓝灰 × `normal` 0.5），浓度随
     // `sampleDialogMotion` 的 `scrimAlphaMul` 与牌同步渐变；`<= 0` 整容器跳过（同 `UiRoot`）。
     if (data.rank !== undefined && data.rank.visible) {
@@ -109,7 +109,7 @@ const MENU_PAGE: PageDraw = (builder, data, palette, _layout, a, withSignage) =>
             builder.endContainer();
         }
         builder.beginContainer(RANK_SCOPE_ID);
-        drawRankPanel(builder, palette, data.rank, false, data.reduceMotion);
+        drawRankPanel(builder, palette, data.rank, data.reduceMotion);
         builder.endContainer();
     }
     // `[WXG-T-585]` dev-only（`?guides=1`）：安全区 / 胶囊区可视化，画在最上层便于逐档对照。

@@ -50,6 +50,9 @@ export const DIALOG_CLOSE = {
  * `clear` 过关 ｜ `clearZen` 禅意完工 ｜ `clearDaily` 每日通关 ｜
  * `finishAll` 全部通关 ｜ `finishChapter` 本章通关 ｜ `sprintSettle` 冲刺结束 ｜ `buyConfirm` 再用一次？
  * （`[WXG-T-1214]` 包 D §7-②③ 拍板随迁：`finish*` 去 🎊、`buyConfirm` 改静态）
+ *
+ * 回放结束卡按宿主拆键（`[WXG-T-1222]` 包 3 `spec §3.1` 行 8）：
+ * `replayEnd` 回放结束（自己最后一段录像）｜ `demoEnd` 演示结束（机器人代打）
  */
 export type DialogTitleKey =
   // 菜单侧 11 弹窗 → 12 key（装扮确认按档拆两键）
@@ -60,7 +63,9 @@ export type DialogTitleKey =
   | 'pause' | 'failTimeout' | 'giveUpConfirm'
   | 'clear' | 'clearZen' | 'clearDaily'
   | 'finishAll' | 'finishChapter'
-  | 'sprintSettle' | 'buyConfirm';
+  | 'sprintSettle' | 'buyConfirm'
+  // 回放结束卡按宿主拆两键（[WXG-T-1222] 包 3）
+  | 'replayEnd' | 'demoEnd';
 
 /**
  * 弹窗标题纹理字体 id 表（宿主注册表键；⛔ 不存资产路径，与 `MENU_TEXTURES` 同口径）。
@@ -78,7 +83,7 @@ export const DIALOG_TITLE_TEXTURES: Readonly<Record<DialogTitleKey, string>> = {
   pause: '', failTimeout: '', giveUpConfirm: '',
   clear: '', clearZen: '', clearDaily: '',
   finishAll: '', finishChapter: '',
-  sprintSettle: '', buyConfirm: '',
+  sprintSettle: '', buyConfirm: '', replayEnd: '', demoEnd: '',
 };
 
 /**
@@ -99,6 +104,7 @@ export const DIALOG_TITLE_BOX: Readonly<Record<DialogTitleKey, { readonly w: num
   clear: { w: 0, h: 0 }, clearZen: { w: 0, h: 0 }, clearDaily: { w: 0, h: 0 },
   finishAll: { w: 0, h: 0 }, finishChapter: { w: 0, h: 0 },
   sprintSettle: { w: 0, h: 0 }, buyConfirm: { w: 0, h: 0 },
+  replayEnd: { w: 0, h: 0 }, demoEnd: { w: 0, h: 0 },
 };
 
 // ───────────────────────────────────────── [WXG-T-1217] 包 1A · DialogTemplate 契约

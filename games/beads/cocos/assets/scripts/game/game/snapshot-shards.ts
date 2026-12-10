@@ -59,6 +59,11 @@ export const PLAY_SHARD_FIELDS = [
 // ─────────────────────────────────────────── 片二 · 面板族（暂停 / 结算 / 通关 / 冲刺结算 / 失败）
 export const PANEL_SHARD_FIELDS = [
     'panelVisible', 'panelProgress', 'panelInteractive',
+    // `[WXG-T-1222]` 包 3：模版动效相位/进度投影（真源 = 各面板 ModalLifecycle ⇒ 面板片）。
+    'panelModalState', 'clearPanelModalState', 'clearPanelProgress',
+    'finishPanelModalState', 'sprintSettleModalState',
+    'failModalState', 'failProgress',
+    'buyConfirmModalState', 'buyConfirmProgress',
     'buyConfirmPrice',
     'clearPanelVisible',
     'clearStars', 'clearStarsShown', 'clearStarPopScale',

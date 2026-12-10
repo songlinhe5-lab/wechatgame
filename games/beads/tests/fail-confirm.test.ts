@@ -9,6 +9,7 @@
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW, TIMEOUT_GEO } from '../src/config/tuning.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import {
     FAIL_CONFIRM_MSG,
@@ -59,8 +60,13 @@ function frame(s: BeadsSnapshot): readonly DrawCommand[] {
     return b.end().commands;
 }
 
+/** 确认态静止帧（`open`/1 钉住，⛔ 不吃 harness 动效中段相位）。 */
+function confirmFrame(h: Harness): readonly DrawCommand[] {
+    return frame({ ...h.game.snapshot, failConfirming: true, failModalState: 'open', failProgress: 1 });
+}
+
 describe('WXG-T-1004 ✕ 命中面（右上角，两档牌高）', () => {
-    it.each([true, false])('reviveAvailable=%s：✕ 视觉 44² / 热区 56²（T-1097 双框同心），中心命中 dismiss', (revive) => {
+    it.each([true, false])('reviveAvailable=%s：✕ 视觉 44² / 热区 56²（双框同心；热区 = 模版 closeHit 单源）', (revive) => {
         const layout = failPanelLayout(revive);
         const dr = layout.dismissRect;
         const hr = layout.dismissHitRect;
@@ -70,11 +76,15 @@ describe('WXG-T-1004 ✕ 命中面（右上角，两档牌高）', () => {
         expect(dr.yMax - dr.yMin).toBe(g.visualR * 2);
         expect(hr.xMax - hr.xMin).toBe(g.r * 2);
         expect(hr.yMax - hr.yMin).toBe(g.r * 2);
-        // 双框同心（内缩量 = r − visualR），热区框贴牌右上内缘 12。
+        // 双框同心（内缩量 = r − visualR）。
         expect((hr.xMax - dr.xMax)).toBe(g.r - g.visualR);
         expect((dr.xMin - hr.xMin)).toBe(g.r - g.visualR);
-        expect(hr.xMax).toBe(layout.panel.xMax - g.rightInset);
-        expect(hr.yMax).toBe(layout.panel.yMax - g.topInset);
+        // 热区/叉心 = 模版单源（`[WXG-T-1222]` 包 3：右上叉归 `computeDialogLayout`，⛔ 私抄内缩值）。
+        const dlg = computeDialogLayout(revive ? 'medium' : 'short', 0, true);
+        expect(hr.xMin).toBe(dlg.closeHit!.x);
+        expect(hr.yMin).toBe(dlg.closeHit!.y);
+        expect((dr.xMin + dr.xMax) / 2).toBe(dlg.closeCenter!.cx);
+        expect((dr.yMin + dr.yMax) / 2).toBe(dlg.closeCenter!.cy);
         // 命中走热区框（视觉框边缘之外的 6px 环带也应命中）。
         const c = center(hr);
         expect(hitFailPanel(c.x, c.y, revive)).toBe('dismiss');
@@ -83,11 +93,11 @@ describe('WXG-T-1004 ✕ 命中面（右上角，两档牌高）', () => {
 });
 
 describe('WXG-T-1004 放弃确认对话框布局与命中', () => {
-    it('560×300 屏居中；左取消右确定；中心命中各自 id；板外 null', () => {
+    it('549×404 模版短档屏居中；左取消右确定；中心命中各自 id；板外 null；右上叉=取消', () => {
         const cl = failConfirmLayout();
-        const g = TIMEOUT_GEO.confirmAbandon;
-        expect(cl.plate.xMax - cl.plate.xMin).toBe(g.plate.w);
-        expect(cl.plate.yMax - cl.plate.yMin).toBe(g.plate.h);
+        const dlg = computeDialogLayout('short', 2, true);
+        expect(cl.plate.xMax - cl.plate.xMin).toBe(TIMEOUT_GEO.plate.w);
+        expect(cl.plate.yMax - cl.plate.yMin).toBe(TIMEOUT_GEO.plate.hRetryOnly);
         expect((cl.plate.xMin + cl.plate.xMax) / 2).toBe(DESIGN_W / 2);
         expect((cl.plate.yMin + cl.plate.yMax) / 2).toBe(DESIGN_H / 2);
         const no = cl.buttons.find((b) => b.id === 'confirm-no')!;
@@ -96,9 +106,11 @@ describe('WXG-T-1004 放弃确认对话框布局与命中', () => {
         expect(hitFailConfirm(center(no.rect).x, center(no.rect).y)).toBe('confirm-no');
         expect(hitFailConfirm(center(yes.rect).x, center(yes.rect).y)).toBe('confirm-yes');
         expect(hitFailConfirm(10, 10)).toBeNull();
-        // 文字锚单源 = tuning（titleCyDown / msgCyDown）。
-        expect(cl.titleY).toBe(cl.plate.yMax - g.titleCyDown);
-        expect(cl.msgY).toBe(cl.plate.yMax - g.msgCyDown);
+        // 右上叉与「取消」同语义（`[WXG-T-1222]` 包 3）。
+        expect(hitFailConfirm(center(cl.closeRect).x, center(cl.closeRect).y)).toBe('confirm-no');
+        // 文字锚单源 = 模版（标题中线 / 内容区中心，⛔ 不再私抄 tuning cyDown）。
+        expect(cl.titleY).toBe(dlg.titleCenter.cy);
+        expect(cl.msgY).toBe(dlg.content.y + dlg.content.h / 2);
     });
 });
 
@@ -128,17 +140,17 @@ describe('WXG-T-1004 ViewModel 契约', () => {
 describe('[WXG-T-1051] 放弃确认层可读性与排布（用户 2026-11-24 实帧）', () => {
     it('标题/说明不得用木牌米白字：暖纸白面板上 woodText 对比度 ≈1.03:1（实帧几乎不可读）', () => {
         const harness = failHarness();
-        const ts = texts(frame({ ...harness.game.snapshot, failConfirming: true }));
+        const ts = texts(confirmFrame(harness));
         const title = ts.find((t) => t.text === FAIL_CONFIRM_TITLE)!;
         const msg = ts.find((t) => t.text === FAIL_CONFIRM_MSG)!;
-        expect(title.fill, '标题须深墨（plateTitleInk，对暖纸白 8:1+）').toBe(DEFAULT_PALETTE.plateTitleInk);
+        expect(title.fill, '标题须模版统一暖杏金（dialogTitleFill = clearTitleInk，用户 2026-12-09 拍板③）').toBe(DEFAULT_PALETTE.clearTitleInk);
         expect(msg.fill, '说明须次要墨（textDim，4.74:1 达标）').toBe(DEFAULT_PALETTE.textDim);
         expect(title.fill, '⛔ 木牌米白字画在白纸面板上').not.toBe(DEFAULT_PALETTE.woodText);
     });
 
     it('确认态不叠画底牌：⛔ 零「时间到」标题与主钮文案（labels 恒压 graphics ⇒ 会穿透面板）', () => {
         const harness = failHarness();
-        const ts = texts(frame({ ...harness.game.snapshot, failConfirming: true }));
+        const ts = texts(confirmFrame(harness));
         expect(ts.some((t) => t.text === FAIL_PANEL_TITLE), '底牌「时间到」不画').toBe(false);
         expect(ts.some((t) => t.text === failPanelLabel('retry')), '底牌主钮文案不画').toBe(false);
         expect(ts.some((t) => t.text === FAIL_CONFIRM_TITLE), '确认层标题必画').toBe(true);
@@ -156,7 +168,7 @@ describe('[WXG-T-1051] 放弃确认层可读性与排布（用户 2026-11-24 实
 describe('[WXG-T-1209] 包 C · 放弃确认子框走 DialogShell 入口（E7 投影 / E12 木面族）', () => {
     it('标题 = 外壳缺图腿：detailTitle + 投影（plateTitleInk α0.8 · 9/−7/blur3）——E7 新增投影静态门', () => {
         const harness = failHarness();
-        const ts = texts(frame({ ...harness.game.snapshot, failConfirming: true }));
+        const ts = texts(confirmFrame(harness));
         const title = ts.find((t) => t.text === FAIL_CONFIRM_TITLE)!;
         expect(title.font, '标题字号须统一 detailTitle（64px）').toBe(UI_FONT.detailTitle);
         expect(title.shadow, 'E7：外壳恒发投影，删 shadow 直绘即红').toBeDefined();
@@ -168,7 +180,7 @@ describe('[WXG-T-1209] 包 C · 放弃确认子框走 DialogShell 入口（E7 �
 
     it('双钮 = 木面族（confirm/cancel 面单源色），⛔ 旧 success/hintBlue 自绘 rect 退场——E12', () => {
         const harness = failHarness();
-        const cmds = frame({ ...harness.game.snapshot, failConfirming: true });
+        const cmds = confirmFrame(harness);
         const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
         const cl = failConfirmLayout();
         const yes = cl.buttons.find((b) => b.id === 'confirm-yes')!;
@@ -184,7 +196,7 @@ describe('WXG-T-1004 绘制契约', () => {
         const harness = failHarness();
         const snap = harness.game.snapshot;
         const cl = failConfirmLayout();
-        const confirming = frame({ ...snap, failConfirming: true });
+        const confirming = confirmFrame(harness);
         const ts = texts(confirming);
         const title = ts.find((t) => t.text === FAIL_CONFIRM_TITLE)!;
         const msg = ts.find((t) => t.text === FAIL_CONFIRM_MSG)!;
@@ -194,7 +206,7 @@ describe('WXG-T-1004 绘制契约', () => {
         expect(msg.y).toBe(cl.msgY);
         expect(ts.some((t) => t.text === FAIL_CONFIRM_YES)).toBe(true);
         expect(ts.some((t) => t.text === FAIL_CONFIRM_NO)).toBe(true);
-        const plain = texts(frame(snap));
+        const plain = texts(frame({ ...snap, failModalState: 'open', failProgress: 1 }));
         expect(plain.some((t) => t.text === FAIL_CONFIRM_TITLE)).toBe(false);
     });
 });

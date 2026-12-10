@@ -14,6 +14,7 @@
 
 import type { SlotState } from '../entities/tray';
 import type { CellState } from '../entities/grid';
+import type { ModalPhase } from '../../framework/index';
 import {
   BEAD_SIZE_DEFAULT,
   DENIED_MAX_CELLS,
@@ -171,6 +172,11 @@ export interface BeadsSnapshot {
   panelProgress: number;
   /** True only while the panel accepts taps (not during the exit fade). */
   panelInteractive: boolean;
+  /**
+   * `[WXG-T-1222]` 包 3：暂停面板开合相位（模版动效单源投影；`ModalPhase` 变量恒名
+   * `modalState`，§20-3）。安全默认值 `'closed'` ⇒ 旧单测构造快照零破坏。
+   */
+  panelModalState: ModalPhase;
   /** S9 audio toggles for immediate visual echo (no restart needed). */
   bgmMuted: boolean;
   sfxMuted: boolean;
@@ -291,6 +297,12 @@ export interface BeadsSnapshot {
   failConfirming: boolean;
   /** Whether the normal-mode fail overlay is active (game-side projection, L5/§20-3). */
   failOverlayActive: boolean;
+  /**
+   * `[WXG-T-1222]` 包 3：fail 弹窗（时间到 / 放弃确认共用时钟）开合相位 + 进度
+   * （模版动效单源投影）。安全默认值 `'closed'` / `0` ⇒ 旧单测构造快照零破坏。
+   */
+  failModalState: ModalPhase;
+  failProgress: number;
 
   /**
    * S6 **剩余免费次数**，每道具一项（`0..POWERUP_FREE_USES`）。视图把 `0` 的卡
@@ -307,12 +319,24 @@ export interface BeadsSnapshot {
    * （20/30/45，视图直接印在标题里）；`0` = 关闭。**只读**：开关一律由 game 侧写。
    */
   buyConfirmPrice: number;
+  /**
+   * `[WXG-T-1222]` 包 3：购买确认弹窗开合相位 + 进度（模版动效单源投影）。
+   * 安全默认值 `'closed'` / `0` ⇒ 旧单测构造快照零破坏。
+   */
+  buyConfirmModalState: ModalPhase;
+  buyConfirmProgress: number;
 
   /**
    * S7 结算·过关面板（`ux-spec §3.4` v1.41）：可见性（面板为**静态卡**，无入/出进度补间；
    * `[WXG-T-947]` 进度 / 可点两字段已随无消费者退场）。
    */
   clearPanelVisible: boolean;
+  /**
+   * `[WXG-T-1222]` 包 3：过关面板开合相位 + 进度（模版动效单源投影；静态卡仍由
+   * `ResultPanelClock` 给出可见/可点门相位）。安全默认值 `'closed'` / `0`。
+   */
+  clearPanelModalState: ModalPhase;
+  clearPanelProgress: number;
   /** 本关星级 1..3。 */
   clearStars: number;
   /** 已入场的星数（`0..clearStars`）—— 视图据此逐颗显示（ux-spec §5，逐颗 150ms）。 */
@@ -340,6 +364,8 @@ export interface BeadsSnapshot {
   finishPanelVisible: boolean;
   finishPanelProgress: number;
   finishPanelInteractive: boolean;
+  /** `[WXG-T-1222]` 包 3：通关画面开合相位（模版动效单源投影；默认 `'closed'`）。 */
+  finishPanelModalState: ModalPhase;
   /**
    * 每关**历史最好**星级（长度 = 关卡数，`0` = 未通关）—— 通关画面的「星级总览」。
    * 取值口径 = 每关 max；**权威在存档**（S8 §2.2 `stars`，WXG-T-071 起跨重启保持）。
@@ -368,6 +394,8 @@ export interface BeadsSnapshot {
   sprintSettleVisible: boolean;
   sprintSettleProgress: number;
   sprintSettleInteractive: boolean;
+  /** `[WXG-T-1222]` 包 3：冲刺结算面板开合相位（模版动效单源投影；默认 `'closed'`）。 */
+  sprintSettleModalState: ModalPhase;
   /**
    * 本局**最远梯位**（0-based；面板显示 `+1`）与**最高连击**（`ux-spec §3.5` 第 2/3 行）。
    * 与 `sprintBestScore`（**历史最佳**，跨局）区分：这两个是**本局**的。
@@ -687,8 +715,14 @@ function createPanelShard(): SnapshotPanel {
     panelVisible: false,
     panelProgress: 0,
     panelInteractive: false,
+    // `[WXG-T-1222]` 包 3：模版动效相位/进度投影（`'closed'` / `0` = 全隐安全默认）。
+    panelModalState: 'closed',
     buyConfirmPrice: 0,
+    buyConfirmModalState: 'closed',
+    buyConfirmProgress: 0,
     clearPanelVisible: false,
+    clearPanelModalState: 'closed',
+    clearPanelProgress: 0,
     clearStars: 0,
     clearStarsShown: 0,
     clearStarPopScale: 1,
@@ -701,6 +735,7 @@ function createPanelShard(): SnapshotPanel {
     finishPanelVisible: false,
     finishPanelProgress: 0,
     finishPanelInteractive: false,
+    finishPanelModalState: 'closed',
     finishStars: [],
     finishRowsShown: 0,
     finishFirstLevel: 1,
@@ -711,6 +746,7 @@ function createPanelShard(): SnapshotPanel {
     sprintSettleVisible: false,
     sprintSettleProgress: 0,
     sprintSettleInteractive: false,
+    sprintSettleModalState: 'closed',
     sprintRunBestStage: 0,
     sprintRunBestStreak: 0,
     banner: '',
@@ -722,6 +758,8 @@ function createPanelShard(): SnapshotPanel {
     failHint: '',
     failConfirming: false,
     failOverlayActive: false,
+    failModalState: 'closed',
+    failProgress: 0,
     // `[WXG-T-432]` 好友榜只读视图 = 面板侧数据 ⇒ 关档初值随本片预分配。
     rankPanel: CLOSED_RANK_VIEW,
   };

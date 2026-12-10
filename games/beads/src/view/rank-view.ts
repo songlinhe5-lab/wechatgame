@@ -11,13 +11,12 @@
  * （`509×694`）顶缘（单源 {@link RANK_PANEL_GEO}），落笔前经 `frameX/frameY/frameLen/frameFont`
  * 同比换算（K-186）；Tab 热区直读 `rankPanelLayout`（与 `hitRankPanel` 同引用，§20-4）。
  *
- * 遮罩两腿（spec §3.2-8）：`inlineScrim = true`（缺省，对局侧 `view-model.ts` 零改动）⇒ 本层
- * 先发 `UI_SCRIM.canvas × alpha × progress` 内联遮罩，逐字节沿用旧行为；`false`（菜单侧）⇒
- * 遮罩由 `meta-view.ts::MENU_PAGE` 的平级前置容器 `rank:scrim` 发（T-1028 通道翻转后容器内
- * Graphics 会盖住 blit 木牌 ⇒ 内联遮罩不得留在本容器），本层不画。
+ * 遮罩单腿（`[WXG-T-1222]` 包 3 `spec §3.3` 收口包 2 P2）：旧 `inlineScrim` 形参已退场 ⇒
+ * 本层**零内联遮罩**，菜单侧与对局侧均由平级前置容器 `rank:scrim` 发（T-1028 通道翻转后
+ * 容器内 Graphics 会盖住 blit 木牌 ⇒ 内联遮罩不得留在本容器，ADR-0033 DEC-8 禁嵌套）。
  *
  * 布局与命中同源在 `systems/rank-panel.ts`（`rankPanelLayout` / `hitRankPanel`），本层不另算几何。
- * 颜色一律取自 `palette` / `UI_SCRIM`（零 hex 字面量）。好友行由子域画布渲染（ADR-0035 §3.1
+ * 颜色一律取自 `palette`（零 hex 字面量）。好友行由子域画布渲染（ADR-0035 §3.1
  * 最小隐私面：主域拿不到明细），主域只留出列表区 `layout.list`。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
@@ -42,9 +41,9 @@ import {
 } from '../systems/rank-panel.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';
 import type { DialogBox, MutableDialogButtonSpec } from './dialog-template.js';
-import { drawModalScrim, frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import { type BeadsPalette } from './palette.js';
-import { UI_FONT, UI_SCRIM, bodyFont } from './ui-theme.js';
+import { UI_FONT, bodyFont } from './ui-theme.js';
 import { TEXT_SHADOW_DARK } from './wood-controls.js';
 
 const BODY_SHADOW = { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 } as const;
@@ -120,7 +119,8 @@ function drawRankContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         const c = layout.card;
         builder.rect(frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, c.xMax - c.xMin), frameLen(geo, c.yMax - c.yMin), {
             fill: pal.panel,
-            radius: UI_CONTAINER.radiusCard,
+            // 包 2 P2-①：圆角属长度量 ⇒ 同轴 `frameLen` 换算（K-186）。
+            radius: frameLen(geo, UI_CONTAINER.radiusCard),
         });
         builder.text(cx, frameY(geo, layout.statusY), rankStatusText(view.state, view.count), {
             fill: pal.textDim,
@@ -147,8 +147,9 @@ function drawRankContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         builder.rect(bx, vy, bw, vh, {
             fill: pal.panel,
             stroke: pal.panelBorder,
-            lineWidth: active ? 3 : 1,
-            radius: UI_CONTAINER.radiusChip,
+            // 包 2 P2-①：描边宽与圆角同为长度量 ⇒ 过 `frameLen`（K-186；`scale === 1` 恒等 ⇒ 静息零漂移）。
+            lineWidth: frameLen(geo, active ? 3 : 1),
+            radius: frameLen(geo, UI_CONTAINER.radiusChip),
         });
         builder.text(bx + bw / 2, vy + vh / 2,
             button.id === 'tab-total' ? RANK_PANEL_SUBTITLE_TOTAL : RANK_PANEL_SUBTITLE_DAILY, {
@@ -165,15 +166,10 @@ export function drawRankPanel(
     builder: RenderModelBuilder,
     palette: BeadsPalette,
     view: RankPanelView,
-    inlineScrim = true,
     reduceMotion = false,
 ): void {
     if (!view.visible) return;
     const layout = rankPanelLayout(view.settings, view.tabs);
-    // 对局侧缺省腿：内联遮罩浓度仍 = `UI_SCRIM.alpha × progress`（逐字节沿用旧行为）。
-    if (inlineScrim) {
-        drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha * Math.max(0, Math.min(1, view.progress)));
-    }
     _rankView = view;
     _rankLayout = layout;
     _rankPalette = palette;

@@ -198,10 +198,11 @@ describe('Scenario 4 —— drawDialogTitle 两腿 + scale === 1 恒等', () => 
     expect(b.calls[0]!.args.slice(3)).toEqual([360, 64]);
   });
 
-  it('两张表覆盖全部 22 个 key 且同键集（类型系统外的机械守）', () => {
+  it('两张表覆盖全部 24 个 key 且同键集（类型系统外的机械守）', () => {
     const texKeys = Object.keys(DIALOG_TITLE_TEXTURES);
-    expect(texKeys.length).toBe(22);
-    expect(Object.keys(DIALOG_TITLE_BOX).length).toBe(22);
+    // `[WXG-T-1222]` 包 3：`replayEnd` / `demoEnd` 回放结束卡按宿主拆键 ⇒ 22 → 24。
+    expect(texKeys.length).toBe(24);
+    expect(Object.keys(DIALOG_TITLE_BOX).length).toBe(24);
     expect(new Set(Object.keys(DIALOG_TITLE_BOX))).toEqual(new Set(texKeys));
   });
 

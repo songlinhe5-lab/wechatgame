@@ -12,13 +12,12 @@
 import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import {
   CLEAR_BTN_SLICE,
+  CLEAR_CONTENT_BAND,
   CLEAR_MENU_SLICE,
   CLEAR_NEXT_SLICE,
   CLEAR_PAPER_BTN_SLICE,
-  CLEAR_STAR_SIZE,
   DESIGN_W,
-  FINISH_ROW_H,
-  FINISH_ROW_W,
+  FINISH_CONTENT_BAND,
   FINISH_STAR_SIZE,
   MENU_TEXTURES,
   PAUSE_BTN,
@@ -32,10 +31,10 @@ import {
   DAILY_CHALLENGE_BASE_COINS,
   DAILY_STREAK_MILESTONES,
   dialogShiftY,
+  liveDesignHeight,
 } from '../config/tuning.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import { pausePanelLayout, type PanelButton } from '../systems/pause-panel.js';
-import { buyConfirmLayout } from '../systems/buy-confirm-panel.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { CONFETTI_COLORS, STAR_GOLD, withAlpha, type BeadInks, type BeadsPalette } from './palette.js';
 import {
@@ -66,12 +65,20 @@ import {
   confettiQuad,
 } from './scene-vfx.js';
 import type { ConfettiBeadState } from './scene-vfx.js';
-import { drawModalScrim, frameFont, frameLen, frameX, frameY, modalFrameLayout } from './modal-frame.js';
-// `[WXG-T-1209]` 包 C：弹窗外壳四件唯一入口（WXG-T-1207 契约，⛔ 不得绕过直绘）。
-import { drawDialogPlate, drawDialogTitle, drawDialogActionButton } from './dialog-shell.js';
+import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
+// `[WXG-T-1222]` 包 3：对局侧弹窗唯一入口 = `drawDialogTemplate`（零残留 DialogShell 直调）。
+import {
+  computeDialogLayout,
+  drawDialogTemplate,
+  type MutableDialogButtonSpec,
+} from './dialog-template.js';
+// `[WXG-T-1222]` 包 3：平级前置遮罩（`{name}:scrim` 容器）取色/采样单源。
+import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
+// `[WXG-T-1222]` 包 3 Task 4.2：`view-model` 对 `DialogShell` 四件套的直调全部退场
+//（pause/fail/buyConfirm/sprint-settle/clear/finish 全归 `drawDialogTemplate`）。
 import { drawButton, drawDashedRect } from './ui-widgets.js';
 import { menuBitmapReady } from './meta-widgets.js';
-import { UI_FONT, UI_SCRIM, bodyFont, drawPaperPanel, formatDurationCn, pressOffset } from './ui-theme.js';
+import { UI_FONT, bodyFont, drawPaperPanel, formatDurationCn, pressOffset, scrimFill } from './ui-theme.js';
 import { drawPlayPage } from './play-page.js';
 import { drawRankPanel } from './rank-view.js';
 import { starPoints, starPointsInto } from './shape-utils.js';
@@ -84,8 +91,8 @@ function pressDy(snap: BeadsSnapshot, id: string): number {
 }
 
 /** Panel button copy — v1.8 三钮（设置项已全部迁菜单 `settings` 弹窗） + EP15-S2 托管行. */
-function panelLabel(button: PanelButton, snap: BeadsSnapshot): string {
-  switch (button.id) {
+function panelLabel(id: PanelButton['id'], snap: BeadsSnapshot): string {
+  switch (id) {
     case 'resume':
       return '继续';
     case 'restart':
@@ -113,7 +120,7 @@ function panelLabel(button: PanelButton, snap: BeadsSnapshot): string {
  * `[WXG-T-440]` 对局相位面板种类 —— **单一真源**（`ui/phase-route-binder::PhaseModal` 是本类型的
  * 别名 re-export；`view` 层不反向 import `ui` 层，避免循环）。
  */
-export type PlayPanelName = 'pause' | 'clear' | 'fail' | 'sprint-settle' | 'finish';
+export type PlayPanelName = 'pause' | 'clear' | 'fail' | 'sprint-settle' | 'finish' | 'rank';
 
 /**
  * 玩法**页面层**（= `play` 路由的 `draw`）。Read-only over the snapshot by construction.
@@ -137,8 +144,18 @@ export function buildBeadsView(
   drawConfetti(builder, snap, false);
   // 相位横幅：面板可见时自身早退 ⇒ 落页面层与旧序等价。
   drawBanners(builder, snap, palette);
-  // 买确认与相位正交（只在 `playing` 出现）⇒ 仍属页面层，但它自带全屏遮罩，需要自己的容器。
+  // 买确认与相位正交（只在 `playing` 出现）⇒ 仍属页面层。
+  // `[WXG-T-1222]` 包 3：拆**平级前置** `'buy:scrim'` 容器（深蓝灰 `DIALOG_SCRIM` ×
+  // Q 弹 `scrimAlphaMul`；T-1028 通道翻转判例：容器内联遮罩会罩暗 BlitLayerUI 木牌）+
+  // `'buy'` 内容容器；`alpha <= 0` 整容器跳过（同 `UiRoot.draw` 口径）。
   if (snap.buyConfirmPrice > 0) {
+    const m = sampleDialogMotion(snap.buyConfirmModalState, snap.buyConfirmProgress, snap.reduceMotion, BUY_MOTION_BUF);
+    const alpha = DIALOG_SCRIM.alpha.normal * m.scrimAlphaMul;
+    if (alpha > 0) {
+      builder.beginContainer(BUY_SCRIM_SCOPE_ID);
+      builder.rect(0, 0, DESIGN_W, liveDesignHeight(), { fill: scrimFill(DIALOG_SCRIM.rgb, alpha) });
+      builder.endContainer();
+    }
     builder.beginContainer(BUY_SCOPE_ID);
     drawBuyConfirm(builder, snap, palette);
     builder.endContainer();
@@ -179,13 +196,20 @@ export function buildPhasePanel(
       drawConfetti(builder, snap, true);
       drawSprintSettle(builder, snap, palette);
       break;
+    case 'rank':
+      // `[WXG-T-1222]` 包 3：对局侧好友榜升为独立 modal 路由（`rank:scrim` 平级前置遮罩
+      // 由路由声明注入，本容器零内联遮罩；§6 Scenario 4-① 关榜后完整回下层相位面板）。
+      if (snap.rankPanel) drawRankPanel(builder, palette, snap.rankPanel, snap.reduceMotion);
+      break;
   }
-  // `[WXG-T-432]` 好友榜面板（ADR-0035 S-3）：结算上下文入口打开时叠在该相位面板之上。
-  if (snap.rankPanel) drawRankPanel(builder, palette, snap.rankPanel);
 }
 
 /** 买确认容器 id（`UiRoot`/`bindings` 只按容器序排，id 仅供调试读）。 */
 const BUY_SCOPE_ID = 'buy';
+/** 平级前置遮罩容器 id（`buy` 的兄弟容器，先出现 ⇒ 整棵在 `buy` 之下）。 */
+const BUY_SCRIM_SCOPE_ID = 'buy:scrim';
+/** 买确认遮罩采样复用写槽（热路径零分配）。 */
+const BUY_MOTION_BUF: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
 
 /** 快照里当前可见的相位面板（多者同时可见属异常，按固定优先级取第一）。 */
 export function panelOf(snap: BeadsSnapshot): PlayPanelName | null {
@@ -228,14 +252,21 @@ export function buildBeadsFrame(
  * (ux-spec §5) — a single ramp per direction, so nothing can exceed the
  * ≤3 Hz flicker red line.
  */
+/** 暂停底双钮（模版钮行）的复用写槽（热路径零分配；variant 恒 `cancel`）。 */
+const PAUSE_ROW_BTNS: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+];
+
 /**
  * `[WXG-T-1170]` Figma「暂停对话框」`644:71` **位图全还原**（用户裁定 A + 「托管照稿文案、
- * 行为不动」）：木板背景 blit + 三行钮面切图 + 稿面字号/墨色。缺图腿 = 纸面板 +
- * `drawButton` wood/paper 同几何回退（timeout 口径，⛔ 不做第二套版式）。
+ * 行为不动」）。
  *
- * 遮罩改由路由 `bitmapPhaseRoute` 注入平级前置容器（T-1097 判例：容器 Graphics 内联
- * 蒙版会罩暗容器 BlitLayerUI 位图）⇒ 本函数**不再画 scrim**；α 随进度的坡道退役
- * （fail/clear 同批先例），面板同比缩放动画保留（内容一律过 `frame*` 族）。
+ * `[WXG-T-1222]` 包 3：整版切 `drawDialogTemplate('tall', 2 钮, showClose:true)` ——
+ * 底板 / 标题（暖杏金）/ 右上叉 / 底双钮（216×76 木面）全归模版；内容腿只绘「继续」
+ * 400×128 与「托管」400×112（全部过 `frame*` 同轴换算，K-186）；遮罩由路由
+ * `dialogPhaseRoute('pause')` 的平级前置 `pause:scrim` 容器注入（本容器零内联遮罩）。
+ * 按下态：底双钮经 `spec.buttons[].pressed`，右上叉 `closePressed`，内容腿 `pressDy`。
  */
 function drawPausePanel(
   builder: RenderModelBuilder,
@@ -243,129 +274,131 @@ function drawPausePanel(
   palette: BeadsPalette,
 ): void {
   if (!snap.panelVisible) return;
-  const t = Math.max(0, Math.min(1, snap.panelProgress));
   const layout = pausePanelLayout(snap.mode);
-  const geo = modalFrameLayout(layout.panel, t);
-
-  // `[WXG-T-1209]` 包 C：底板切 `drawDialogPlate`（零漂移：`modalFrameLayout` 恒满足
-  // `geo.x/y/w/h ≡ frameX/frameY/frameLen(plate…)`，位图腿同参 blit、缺图腿同参纸面板）。
-  const board = menuBitmapReady(MENU_TEXTURES.pauseBoard);
-  drawDialogPlate(builder, palette, geo.x, geo.y, geo.w, geo.h, MENU_TEXTURES.pauseBoard);
-
-  // 标题「暂停」：稿 64 ExtraBold #F9D8A7 + DROP_SHADOW(9,7 blur3 α0.8)（内阴影两枚
-  // 不实现，判例同 timeout 板标题 §4.1 缺口）。⚠ E14：外壳缺图腿恒发投影 ⇒ 位图未注册
-  // 宿主下新增投影（位图就绪时零漂移，真机项记 [R]）；`fill` 保留 `board` 分支原值。
-  drawDialogTitle(builder, palette, geo.cx, frameY(geo, layout.titleY), 'pause', '暂停', board ? palette.clearTitleInk : palette.text, geo);
-
-  for (const button of layout.buttons) {
-    const bw = frameLen(geo, button.rect.xMax - button.rect.xMin);
-    const bh = frameLen(geo, button.rect.yMax - button.rect.yMin);
-    const bx = frameX(geo, button.rect.xMin);
-    const by = frameY(geo, button.rect.yMin) + pressDy(snap, button.id);
-    const pressed = snap.pressedButton === button.id;
-    const label = panelLabel(button, snap);
-    if (button.id === 'resume') {
-      const tex = MENU_TEXTURES.pauseBtnResume;
-      if (menuBitmapReady(tex)) {
-        builder.blit(tex, bx, by, bw, bh);
-        builder.text(bx + bw / 2, by + bh / 2, label, {
-          fill: palette.clearTextInk,
-          font: frameFont(geo, UI_FONT.pauseResume),
-          align: 'center',
-          baseline: 'middle',
-        });
-      } else {
-        drawButton(builder, palette, bx, by, bw, bh, 'wood', UI_CONTAINER.radiusWood, label, frameFont(geo, UI_FONT.pauseResume), pressed);
-      }
-    } else if (button.id === 'toggle-assist') {
-      const tex = MENU_TEXTURES.pauseBtnAssist;
-      if (menuBitmapReady(tex)) {
-        builder.blit(tex, bx, by, bw, bh);
-        // 稿双行：主行 36 #3D2E1E（钮顶下 40）+ 副行 22 #6B4724（钮顶下 80；稿 18 低于
-        // 可读档 ⇒ `plateSub` 22，判例同 T-614 副行 20→22）。
-        const cx = bx + bw / 2;
-        builder.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
-          fill: palette.clearMenuInk,
-          font: frameFont(geo, UI_FONT.pauseAssist),
-          align: 'center',
-          baseline: 'middle',
-        });
-        builder.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), '看广告启动 · 每日3次 · 保证1星', {
-          fill: palette.pauseAssistSubInk,
-          font: frameFont(geo, UI_FONT.plateSub),
-          align: 'center',
-          baseline: 'middle',
-        });
-      } else {
-        drawButton(builder, palette, bx, by, bw, bh, 'paper', UI_CONTAINER.radiusCard, label, frameFont(geo, UI_FONT.pauseAssist), pressed);
-      }
-    } else {
-      const tex = MENU_TEXTURES.pauseBtnSmall;
-      if (menuBitmapReady(tex)) {
-        builder.blit(tex, bx, by, bw, bh);
-        builder.text(bx + bw / 2, by + bh / 2, label, {
-          fill: palette.clearMenuInk,
-          font: frameFont(geo, UI_FONT.panelButton),
-          align: 'center',
-          baseline: 'middle',
-        });
-      } else {
-        drawButton(builder, palette, bx, by, bw, bh, 'paper', UI_CONTAINER.radiusCard, label, frameFont(geo, UI_FONT.panelButton), pressed);
-      }
-    }
+  // 模版底双钮（`restart` / `go-menu`，与命中同源 `dlg.buttons[0..1]`）。
+  const rowIds: readonly PanelButton['id'][] = ['restart', 'go-menu'];
+  for (let i = 0; i < 2; i += 1) {
+    const b = PAUSE_ROW_BTNS[i]!;
+    const id = rowIds[i]!;
+    b.label = panelLabel(id, snap);
+    b.pressed = snap.pressedButton === id;
   }
+  drawDialogTemplate(
+    builder,
+    palette,
+    computeDialogLayout('tall', 2, true),
+    {
+      titleKey: 'pause',
+      title: '暂停',
+      closePressed: snap.pressedButton === 'pause-close',
+      buttons: PAUSE_ROW_BTNS,
+      contentFrame: false,
+      clipContent: true,
+      modalState: snap.panelModalState,
+      progress: snap.panelProgress,
+      reduceMotion: snap.reduceMotion,
+    },
+    (b, _content, geo) => {
+      // 内容腿：`layout.buttons[0..1]` = resume / toggle-assist（继续 400×128 + 托管 400×112）。
+      for (let i = 0; i < 2; i += 1) {
+        const button = layout.buttons[i]!;
+        const bw = frameLen(geo, button.rect.xMax - button.rect.xMin);
+        const bh = frameLen(geo, button.rect.yMax - button.rect.yMin);
+        const bx = frameX(geo, button.rect.xMin);
+        const by = frameY(geo, button.rect.yMin) + pressDy(snap, button.id);
+        const pressed = snap.pressedButton === button.id;
+        const label = panelLabel(button.id, snap);
+        if (button.id === 'resume') {
+          const tex = MENU_TEXTURES.pauseBtnResume;
+          if (menuBitmapReady(tex)) {
+            b.blit(tex, bx, by, bw, bh);
+            b.text(bx + bw / 2, by + bh / 2, label, {
+              fill: palette.clearTextInk,
+              font: frameFont(geo, UI_FONT.pauseResume),
+              align: 'center',
+              baseline: 'middle',
+            });
+          } else {
+            drawButton(b, palette, bx, by, bw, bh, 'wood', UI_CONTAINER.radiusWood, label, frameFont(geo, UI_FONT.pauseResume), pressed);
+          }
+        } else {
+          const tex = MENU_TEXTURES.pauseBtnAssist;
+          if (menuBitmapReady(tex)) {
+            b.blit(tex, bx, by, bw, bh);
+            // 稿双行：主行 36 #3D2E1E（钮顶下 40）+ 副行 22 #6B4724（钮顶下 80；稿 18 低于
+            // 可读档 ⇒ `plateSub` 22，判例同 T-614 副行 20→22）。
+            const cx = bx + bw / 2;
+            b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
+              fill: palette.clearMenuInk,
+              font: frameFont(geo, UI_FONT.pauseAssist),
+              align: 'center',
+              baseline: 'middle',
+            });
+            b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), '看广告启动 · 每日3次 · 保证1星', {
+              fill: palette.pauseAssistSubInk,
+              font: frameFont(geo, UI_FONT.plateSub),
+              align: 'center',
+              baseline: 'middle',
+            });
+          } else {
+            drawButton(b, palette, bx, by, bw, bh, 'paper', UI_CONTAINER.radiusCard, label, frameFont(geo, UI_FONT.pauseAssist), pressed);
+          }
+        }
+      }
+    },
+  );
 }
 
 // ─────────────────────────────────────── 道具购买确认（ux-spec §3.7）
 
 /**
- * 豆子购买确认弹窗（§3.6 v1.80 唯一出口）。**静态出图、无进出场**（与 `ux-spec §5`
- * 弹窗动效表的差异已登记 `[待 art]`）；几何与命中同走 `buyConfirmLayout()`。
+ * 豆子购买确认弹窗（§3.6 v1.80 唯一出口）。
+ *
+ * `[WXG-T-1222]` 包 3：整版切 `drawDialogTemplate('short', 2 钮, showClose:true)` ——
+ * 撤内联 `drawModalScrim`（遮罩归平级前置 `buy:scrim` 容器，见 `buildBeadsView`）与
+ * DialogShell 直调；内容腿 = 价格行「花 {n} 豆」居中于内容区（全部过 `frame*`，K-186）；
+ * 右上叉按下态经 `closePressed`（`'buy-close'`）。Q 弹动效走 `snap.buyConfirmModalState`
+ * / `snap.buyConfirmProgress`（`BeadsGame._buyConfirmModal` 同源投影）。
  *
  * 只读：价从快照来（`snap.buyConfirmPrice`）、文案从 `COPY_TOKENS` 来、几何从布局来。
  */
+/** 购买确认底双钮复用写槽（`[0]` 取消 / `[1]` 确定，与命中同源 `dlg.buttons[0..1]`）。 */
+const BUY_ROW_BTNS: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+];
+
 function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palette: BeadsPalette): void {
   const price = snap.buyConfirmPrice;
   if (price <= 0) return;
-  const layout = buyConfirmLayout();
-  // `[WXG-T-1209]` 包 C：`drawModalFrame` 拆为显式两腿——蒙版**保留**（购买确认非路由 modal，
-  // 内联蒙版判例偏离只登记不改，spec §5）+ 底板切 `drawDialogPlate` 纸面板腿（同参零漂移）。
-  drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha);
-  drawDialogPlate(builder, palette, layout.panel.xMin, layout.panel.yMin, layout.panel.xMax - layout.panel.xMin, layout.panel.yMax - layout.panel.yMin);
-  // 静态卡（progress: 1）⇒ `modalFrameLayout` 恒 `scale === 1`，geo 仅供标题 `frame*` 恒等换算。
-  const geo = modalFrameLayout(layout.panel, 1);
-
-  // ⚠ E4：字体 `label`(28px) ⇒ `detailTitle`(64px) + 新增投影（版式风险闸须 harness 对拍）。
-  // `[WXG-T-1214]` 包 D §7-③ 拍板：标题静态「再用一次？」（纹理腿可达，出图归包 D），
-  // 单价改走 `powerup_buy_confirm_price`「花 {n} 豆」另起一行（`layout.priceY`）。
-  drawDialogTitle(builder, palette, geo.cx, layout.titleY, 'buyConfirm', COPY_TOKENS.powerup_buy_confirm_title, palette.text, geo);
-  builder.text(geo.cx, layout.priceY, COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${price}`), {
-    fill: palette.text,
-    font: UI_FONT.panelButton,
-    align: 'center',
-    baseline: 'middle',
-  });
-
-  // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E5：wood/paper ⇒
-  // 木面族；`drawButton` 原无按下位移 ⇒ 木面族内部 `pressOffset` 为新增按下态，一并登记）。
-  for (const button of layout.buttons) {
-    const bw = button.rect.xMax - button.rect.xMin;
-    const bh = button.rect.yMax - button.rect.yMin;
-    const primary = button.id === 'buy-confirm';
-    drawDialogActionButton(
-      builder,
-      button.rect.xMin,
-      button.rect.yMin,
-      bw,
-      bh,
-      primary ? COPY_TOKENS.btn_confirm_label : COPY_TOKENS.btn_cancel_label,
-      UI_FONT.panelButton,
-      primary ? 'confirm' : 'cancel',
-      false,
-      snap.pressedButton === button.id,
-      snap.reduceMotion,
-    );
-  }
+  BUY_ROW_BTNS[0]!.label = COPY_TOKENS.btn_cancel_label;
+  BUY_ROW_BTNS[0]!.pressed = snap.pressedButton === 'buy-cancel';
+  BUY_ROW_BTNS[1]!.label = COPY_TOKENS.btn_confirm_label;
+  BUY_ROW_BTNS[1]!.pressed = snap.pressedButton === 'buy-confirm';
+  drawDialogTemplate(
+    builder,
+    palette,
+    computeDialogLayout('short', 2, true),
+    {
+      titleKey: 'buyConfirm',
+      title: COPY_TOKENS.powerup_buy_confirm_title,
+      closePressed: snap.pressedButton === 'buy-close',
+      buttons: BUY_ROW_BTNS,
+      contentFrame: true,
+      clipContent: true,
+      modalState: snap.buyConfirmModalState,
+      progress: snap.buyConfirmProgress,
+      reduceMotion: snap.reduceMotion,
+    },
+    (b, content, geo) => {
+      b.text(content.x + content.w / 2, content.y + content.h / 2, COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${price}`), {
+        fill: palette.text,
+        font: frameFont(geo, UI_FONT.panelButton),
+        align: 'center',
+        baseline: 'middle',
+      });
+    },
+  );
 }
 
 function usesFailOverlay(snap: BeadsSnapshot): boolean {
@@ -374,10 +407,20 @@ function usesFailOverlay(snap: BeadsSnapshot): boolean {
 
 // ─────────────────────────────────────── sprint settle (ux-spec §3.5 左列)
 
+/** 冲刺结算底双钮复用写槽（`[0]` 再来一局 / `[1]` 返回关卡，与命中同源 `dlg.buttons[0..1]`）。 */
+const SPRINT_BTN_BUF: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+];
+
 /**
  * 冲刺结算面板（`GAME_OVER` · 冲刺态）：三行内容（单局 / 最高梯位 / 最高连击）+ NEW BEST
- * 角标（`score-combo §8-11`：**仅破纪录时渲染**）+ 双钮。**不画续时主钮**（§3.5 明文：
+ * 角标（`score-combo §8-11`：**仅破纪录时渲染**）+ 底双钮。**不画续时主钮**（§3.5 明文：
  * 「冲刺归零：不出现续时主钮，只走左列冲刺结算」）。
+ *
+ * `[WXG-T-1222]` 包 3（spec §3.2-5）：整版切 `drawDialogTemplate('medium', 2, false)` ——
+ * 底板 / 标题（暖杏金 64px）/ 双钮全归模版；内容腿（角标 + 3 行统计）全过 `frame*`。
+ * 遮罩由路由 `dialogPhaseRoute('sprint-settle')` 的平级前置 `{sprint-settle}:scrim` 容器注入。
  *
  * 几何取自 `sprintSettleLayout()`（与命中测试**同一真源**），文案取自 `sprintSettleRows()`
  * （纯函数）——视图不自持数据、不自持计时。
@@ -389,76 +432,66 @@ function drawSprintSettle(
 ): void {
   if (!snap.sprintSettleVisible) return;
   const layout = sprintSettleLayout();
-  const plate = layout.panel;
-
-  // UI-22：遮罩收口。`[WXG-T-1209]` 包 C：底板切 `drawDialogPlate` 纸面板腿（⚠ E6：
-  // 手绘 rect（panel + slotBorder 1px、无投影）⇒ 纸面板（panelBorder 描边 + 柔投影）；
-  // 既有注释「无投影/无描边」与代码不符，以代码为准，已登记 §12）。
-  drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha);
-  drawDialogPlate(builder, palette, plate.xMin, plate.yMin, plate.xMax - plate.xMin, plate.yMax - plate.yMin);
-
-  // `[WXG-T-1209]` 包 C：标题切 `drawDialogTitle`（静态无 geo）。⚠ E2：40px ⇒ 64px + 新增投影。
-  drawDialogTitle(builder, palette, DESIGN_W / 2, layout.titleY, 'sprintSettle', SPRINT_SETTLE_TITLE, palette.text);
-  if (snap.isNewBest) {
-    const badge = layout.badge;
-    builder.rect(badge.xMin, badge.yMin, badge.xMax - badge.xMin, badge.yMax - badge.yMin, {
-      fill: palette.accentPrimary, // F6：NEW BEST 角标 → accent_primary（§3.5）。
-      radius: 8,
-    });
-    builder.text(
-      (badge.xMin + badge.xMax) / 2,
-      (badge.yMin + badge.yMax) / 2,
-      SPRINT_SETTLE_NEW_BEST,
-      // BD-45（WXG-T-127）：**固定 28px**，不走 bodyFont（E2 大字号）—— F7⑤ 明文
-      // 「数字/标题/按钮字号不随开关变化」，角标属该族；且 35px「NEW BEST」实测
-      // 183px 会再度溢出 168 底衬（sprint-settle.ts 的宽度按 28px 的 147px 闭口计算）。
-      { fill: palette.panel, font: UI_FONT.hudSmall, align: 'center', baseline: 'middle' },
-    );
-  }
-
-  const values = sprintSettleRows({
-    score: snap.score,
-    bestStage: snap.sprintRunBestStage,
-    bestStreak: snap.sprintRunBestStreak,
-  });
-  for (let i = 0; i < layout.rows.length; i++) {
-    const row = layout.rows[i]!;
-    if (row.label) {
-      builder.text(row.labelX, row.y, row.label, {
-        fill: palette.textDim,
-        font: bodyFont(snap.largeText, 'sub'),
-        align: 'center',
-        baseline: 'middle',
+  SPRINT_BTN_BUF[0]!.label = sprintSettleLabel('again');
+  SPRINT_BTN_BUF[0]!.pressed = snap.pressedButton === 'again';
+  SPRINT_BTN_BUF[1]!.label = sprintSettleLabel('back');
+  SPRINT_BTN_BUF[1]!.pressed = snap.pressedButton === 'back';
+  drawDialogTemplate(
+    builder,
+    palette,
+    computeDialogLayout('medium', 2, false),
+    {
+      titleKey: 'sprintSettle',
+      title: SPRINT_SETTLE_TITLE,
+      contentFrame: false,
+      clipContent: false,
+      modalState: snap.sprintSettleModalState,
+      progress: snap.sprintSettleProgress,
+      reduceMotion: snap.reduceMotion,
+      buttons: SPRINT_BTN_BUF,
+    },
+    (b, _content, geo) => {
+      // NEW BEST 角标（`§8-11`：仅破纪录时渲染；水平居中于 content 顶下 22）。
+      if (snap.isNewBest) {
+        const badge = layout.badge;
+        b.rect(frameX(geo, badge.xMin), frameY(geo, badge.yMin), frameLen(geo, badge.xMax - badge.xMin), frameLen(geo, badge.yMax - badge.yMin), {
+          fill: palette.accentPrimary, // F6：NEW BEST 角标 → accent_primary（§3.5）。
+          radius: frameLen(geo, 8),
+        });
+        b.text(
+          frameX(geo, (badge.xMin + badge.xMax) / 2),
+          frameY(geo, (badge.yMin + badge.yMax) / 2),
+          SPRINT_SETTLE_NEW_BEST,
+          // BD-45（WXG-T-127）：**固定 28px**，不走 bodyFont（E2 大字号）—— F7⑤ 明文
+          // 「数字/标题/按钮字号不随开关变化」，角标属该族；且 35px「NEW BEST」实测
+          // 183px 会再度溢出 168 底衬（宽度按 28px 的 147px 闭口计算）。
+          { fill: palette.panel, font: frameFont(geo, UI_FONT.hudSmall), align: 'center', baseline: 'middle' },
+        );
+      }
+      const values = sprintSettleRows({
+        score: snap.score,
+        bestStage: snap.sprintRunBestStage,
+        bestStreak: snap.sprintRunBestStreak,
       });
-    }
-    builder.text(row.valueX, row.y, values[i] ?? '', {
-      fill: palette.text,
-      font: bodyFont(snap.largeText, 'hudSmall'),
-      align: 'center',
-      baseline: 'middle',
-    });
-  }
-
-  // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E13：色族/圆角/
-  // 按下态均变）。外层 `pressDy` 删除——`drawWoodActionButton` 内部自带 `pressOffset`，⛔ 双重叠加。
-  for (const button of layout.buttons) {
-    const bw = button.rect.xMax - button.rect.xMin;
-    const bh = button.rect.yMax - button.rect.yMin;
-    const primary = button.id === 'again';
-    drawDialogActionButton(
-      builder,
-      button.rect.xMin,
-      button.rect.yMin,
-      bw,
-      bh,
-      sprintSettleLabel(button.id),
-      UI_FONT.panelButton,
-      primary ? 'confirm' : 'cancel',
-      false,
-      snap.pressedButton === button.id,
-      snap.reduceMotion,
-    );
-  }
+      for (let i = 0; i < layout.rows.length; i++) {
+        const row = layout.rows[i]!;
+        if (row.label) {
+          b.text(frameX(geo, row.labelX), frameY(geo, row.y), row.label, {
+            fill: palette.textDim,
+            font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+            align: 'center',
+            baseline: 'middle',
+          });
+        }
+        b.text(frameX(geo, row.valueX), frameY(geo, row.y), values[i] ?? '', {
+          fill: palette.text,
+          font: frameFont(geo, bodyFont(snap.largeText, 'hudSmall')),
+          align: 'center',
+          baseline: 'middle',
+        });
+      }
+    },
+  );
 }
 
 // ─────────────────────────────── fail overlay（倒计时结束弹窗，ux-spec §3.5 / timeout-panel-spec）
@@ -517,6 +550,24 @@ function dailyClearReasonText(coins: number): string {
   return '每日首通';
 }
 
+/** `[WXG-T-1222]` 包 3：过关底三钮复用写槽（`[0..2]` 与命中同源 `dlg.buttons[0..2]`）。 */
+const CLEAR_BTN_BUF: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.clearNext },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.clearMenu },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.clearMenu },
+];
+/** 底三钮 id 序（与 `CLEAR_BTN_BUF` 槽位一一对应）。 */
+const CLEAR_ROW_IDS = ['next', 'retry', 'menu'] as const;
+
+/**
+ * 结算·过关面板（`[WXG-T-1222]` 包 3 spec §3.2-4，前版 `ux-spec §3.4` v1.58 `[WXG-T-949]`）：
+ * 整版切 `drawDialogTemplate('medium', 3, false)` —— 底板（medium 木牌）/ 标题（暖杏金 64px）
+ * / 底三钮（146×76 木面族）全归模版；内容腿（星 / 用时 / `+N 豆`+`2×` 胶囊 / 差距提示 /
+ * 临时回放钮）全过 `frame*` 同轴换算（K-186），星级入场节奏仍取自快照。
+ * 遮罩由路由平级前置 `{clear}:scrim` 容器注入（本容器零内联，T-1097 判例）。
+ *
+ * 几何/文案/动作全在 `systems/clear-panel.ts`（与命中测试同源）；本函数只画。
+ */
 function drawClearPanel(
   builder: RenderModelBuilder,
   snap: BeadsSnapshot,
@@ -524,26 +575,48 @@ function drawClearPanel(
 ): void {
   if (!snap.clearPanelVisible) return;
   const layout = clearPanelLayout(snap.clearLastLevel ? CLEAR_OPTS_LAST : CLEAR_OPTS_NORMAL);
-  const plate = layout.panel;
-  const pw = plate.xMax - plate.xMin;
-  const ph = plate.yMax - plate.yMin;
-  // `[2026-11-21]` v2 整张木牌已投放（Cocos 宿主登记 + 编辑器签发 `.meta`）⇒ 恒走位图腿；
-  // v1 旧纸面板 / 9-slice 木框 / 木纹标题牌降级腿已按用户裁定清理（缺图由宿主 `_bail` 嚷，K-108）。
-  // `[WXG-T-1097]` 内联蒙版撤除：结算板是**位图腿**（`clearPanelBoard` blit ⇒ 容器 BlitLayerUI），
-  // 本容器 Graphics 内联蒙版会罩暗位图（用户真机报「蒙版在上层」）⇒ 路由声明 scrimAlpha/scrimRgb，
-  // UiRoot 以平级前置容器 `{clear}:scrim` 注入（先出现 ⇒ 整棵在 {clear} 容器之下）。
-  builder.blit(MENU_TEXTURES.clearPanelBoard, plate.xMin, plate.yMin, pw, ph);
+  for (let i = 0; i < CLEAR_ROW_IDS.length; i += 1) {
+    const id = CLEAR_ROW_IDS[i]!;
+    CLEAR_BTN_BUF[i]!.label = clearPanelLabel(id, snap.clearLastLevel, snap.mode);
+    CLEAR_BTN_BUF[i]!.pressed = snap.pressedButton === id;
+  }
+  drawDialogTemplate(
+    builder,
+    palette,
+    computeDialogLayout('medium', 3, false),
+    {
+      // [WXG-T-1189] 禅意完工态标题（Q3=A）；[WXG-T-1190] 每日通关态标题；普通/冲刺逐字不变。
+      titleKey: snap.mode === 'zen' ? 'clearZen' : snap.mode === 'daily' ? 'clearDaily' : 'clear',
+      title: snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE,
+      contentFrame: false,
+      clipContent: false,
+      modalState: snap.clearPanelModalState,
+      progress: snap.clearPanelProgress,
+      reduceMotion: snap.reduceMotion,
+      buttons: CLEAR_BTN_BUF,
+    },
+    (b, _content, geo) => {
+      drawClearContent(b, snap, palette, layout, geo);
+    },
+  );
+}
 
-  // 标题：新版木牌已带凹槽；64 粗体 + 深棕投影（Figma drop 9/7 blur 3；内阴影不另绘）。
-  // [WXG-T-1189] 禅意完工态标题（Q3=A）；普通/冲刺逐字不变。
-  // [WXG-T-1190] 每日通关态标题「每日通关」；普通/冲刺逐字不变。
-  // `[WXG-T-1209]` 包 C：标题切 `drawDialogTitle`（静态卡无 geo；`titleKey` 与文案同源三元式）。
-  // ⚠ E1：投影色 `shadowInk` α0.75 ⇒ `plateTitleInk` α0.8（几何 9/−7/blur3 不变，已登记 §12）。
-  drawDialogTitle(builder, palette, DESIGN_W / 2, layout.titleY, snap.mode === 'zen' ? 'clearZen' : snap.mode === 'daily' ? 'clearDaily' : 'clear', snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE, palette.clearTitleInk);
-
-  // 星级：新版金星位图 96×99（逐颗入场 + 弹跳缩放）；缺图 ⇒ 程序化五角星（旧腿）。
+/**
+ * 过关面板内容腿（模版回调）：星 / 禅意·每日·普通三档文案行 / 发豆 /
+ * 临时回放钮（牌框右上）/ `2×` 领豆胶囊（右齐 content）。全部坐标与字号经
+ * `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。
+ */
+function drawClearContent(
+  b: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  palette: BeadsPalette,
+  layout: ReturnType<typeof clearPanelLayout>,
+  geo: ModalFrameGeometry,
+): void {
+  const band = CLEAR_CONTENT_BAND;
+  // 星级：金星位图 76 直径档（逐颗入场 + 弹跳缩放）；缺图 ⇒ 程序化五角星（旧腿）。
   const hasStar = menuBitmapReady(MENU_TEXTURES.clearStar);
-  const starR = (CLEAR_STAR_SIZE / 2) * 0.92;
+  const starR = (band.starSize / 2) * 0.92;
   for (let i = 0; i < snap.clearStarsShown; i++) {
     const scale =
       i === snap.clearStarsShown - 1 && !snap.reduceMotion ? snap.clearStarPopScale : 1;
@@ -551,76 +624,76 @@ function drawClearPanel(
     const cx = layout.starX[i]!;
     const cy = layout.starsY;
     if (hasStar) {
-      const w = CLEAR_STAR_SIZE * scale;
+      const w = band.starSize * scale;
       const h = w * (99 / 96);
-      builder.blit(MENU_TEXTURES.clearStar, cx - w / 2, cy - h / 2, w, h);
+      b.blit(MENU_TEXTURES.clearStar, frameX(geo, cx - w / 2), frameY(geo, cy - h / 2), frameLen(geo, w), frameLen(geo, h));
       continue;
     }
     const r = starR * scale;
-    builder.polygon(starPointsInto(CLEAR_STAR_POINTS, cx, cy, r + 5, 5, 90), {
+    b.polygon(starPointsInto(CLEAR_STAR_POINTS, frameX(geo, cx), frameY(geo, cy), frameLen(geo, r + 5), 5, 90), {
       fill: withAlpha(STAR_GOLD, 0.16),
     });
-    builder.polygon(starPointsInto(CLEAR_STAR_POINTS, cx, cy - 3, r, 5, 90), {
+    b.polygon(starPointsInto(CLEAR_STAR_POINTS, frameX(geo, cx), frameY(geo, cy - 3), frameLen(geo, r), 5, 90), {
       fill: withAlpha(palette.shadowInk, 0.28),
     });
-    builder.polygon(starPointsInto(CLEAR_STAR_POINTS, cx, cy, r, 5, 90), {
+    b.polygon(starPointsInto(CLEAR_STAR_POINTS, frameX(geo, cx), frameY(geo, cy), frameLen(geo, r), 5, 90), {
       fill: STAR_GOLD,
       stroke: withAlpha(palette.shadowInk, 0.55),
-      lineWidth: 2,
+      lineWidth: frameLen(geo, 2),
     });
-    builder.polygon(starPointsInto(CLEAR_STAR_POINTS, cx, cy + 2, r * 0.55, 5, 90), {
+    b.polygon(starPointsInto(CLEAR_STAR_POINTS, frameX(geo, cx), frameY(geo, cy + 2), frameLen(geo, r * 0.55), 5, 90), {
       fill: withAlpha(palette.panel, 0.55),
     });
   }
 
-  // 用时 / 豆 / 差距提示（`[WXG-T-949]`：Figma 38 / 56 字号；提示放双钮下方）。
+  // 用时 / 豆 / 差距提示（spec §3.2-4：content 顶下 114 / 176 / 232 三段节奏）。
   const critLevel = snap.finishLevels[snap.levelIndex];
   // `[WXG-T-1189 · TODO-MT-03]` 禅意完工态（Q3=A）：星循环与 `+N 豆` 随 `clearStarsShown=0`、
   // `clearCoins=0` 天然退场；此处只把「用时/差距提示」换成作品名 + 无压完工副文。
   if (snap.mode === 'zen') {
-    builder.text(DESIGN_W / 2, layout.starsY, critLevel ? critLevel.name : snap.levelName, {
+    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.starsY), critLevel ? critLevel.name : snap.levelName, {
       fill: palette.clearTextInk,
-      font: UI_FONT.clearTime,
+      font: frameFont(geo, UI_FONT.clearTime),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: 2, offsetY: -3, blur: 2 },
+      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
-    builder.text(DESIGN_W / 2, layout.timeY, '无压烫熨完工', {
+    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), '无压烫熨完工', {
       fill: palette.clearTextInk,
-      font: bodyFont(snap.largeText, 'sub'),
+      font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: 1, offsetY: -2, blur: 1 },
+      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
   } else if (snap.mode === 'daily' && critLevel) {
     // `[WXG-T-1190 · TODO-MT-04]` 每日结算（Q1=A）：用时 + 品质分（`score` 槽复用投影，
     // 用户 2026-12-06 裁定零新增快照字段）；⛔ 「再快N秒」差距提示（非主线评价）。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
-    builder.text(DESIGN_W / 2, layout.timeY, `用时${formatDurationCn(Math.floor(elapsedRaw))}`, {
+    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), `用时${formatDurationCn(Math.floor(elapsedRaw))}`, {
       fill: palette.clearTextInk,
-      font: UI_FONT.clearTime,
+      font: frameFont(geo, UI_FONT.clearTime),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: 2, offsetY: -3, blur: 2 },
+      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
-    builder.text(DESIGN_W / 2, layout.hintY, `品质分 ${snap.score}`, {
+    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `品质分 ${snap.score}`, {
       fill: palette.clearTextInk,
       alpha: 0.9,
-      font: bodyFont(snap.largeText, 'sub'),
+      font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: 1, offsetY: -2, blur: 1 },
+      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
   } else if (critLevel) {
     // `[WXG-T-945]` 用时只读 `clearElapsed`（本局时钟 + 续时加时 − 剩余）；⛔ 不用 1★ 时钟减剩余。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
     const elapsed = Math.floor(elapsedRaw);
-    builder.text(DESIGN_W / 2, layout.timeY, `用时${formatDurationCn(elapsed)}`, {
+    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), `用时${formatDurationCn(elapsed)}`, {
       fill: palette.clearTextInk,
-      font: UI_FONT.clearTime,
+      font: frameFont(geo, UI_FONT.clearTime),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: 2, offsetY: -3, blur: 2 },
+      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
     // 只在「未满 3★」时提示差距；续时局不印（星级与用时无关）。
     if (!snap.revived && snap.clearStars < 3) {
@@ -628,14 +701,14 @@ function drawClearPanel(
       const need = tierSecondsFor(critLevel.time, nextTier, critLevel.starTierK);
       const gap = Math.max(0, Math.ceil(elapsedRaw - need));
       if (gap > 0) {
-        builder.text(DESIGN_W / 2, layout.hintY, `再快${formatDurationCn(gap)}可得${nextTier}★`, {
+        b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `再快${formatDurationCn(gap)}可得${nextTier}★`, {
           fill: palette.clearTextInk,
           alpha: 0.9,
           // `[WXG-T-946]` 说明行接 E2 大字号（28 → 35）；数字 / 标题 / 按钮不随开关缩放。
-          font: bodyFont(snap.largeText, 'sub'),
+          font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
           align: 'center',
           baseline: 'middle',
-          shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: 1, offsetY: -2, blur: 1 },
+          shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
         });
       }
     }
@@ -643,148 +716,123 @@ function drawClearPanel(
 
   // 发豆（原因句不再占版面；封顶时降到用时同色，仍可读）。
   // `[WXG-T-1190]` 每日首通行按发豆额反推里程碑原因（`clearCoins.reason` 派生，零快照字段）。
+  // `[WXG-T-1191]` 2× 钮可见时豆文本中心左移避让右侧胶囊（spec §3.2-4：content.x + (content.w − 176)/2）。
   const dailyReason =
     snap.mode === 'daily' && snap.clearCoins > 0 ? dailyClearReasonText(snap.clearCoins) : '';
   if (snap.clearCoins > 0) {
-    // `[WXG-T-1191]` 2× 钮可见时豆文本中心左移 x=262 避让右侧胶囊钮；不可见恒居中原位（§3.3.2）。
-    const rewardCx = snap.clearDoubleAvailable ? 262 : DESIGN_W / 2;
-    builder.text(rewardCx, layout.rewardY, dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`, {
+    const cw = layout.content.xMax - layout.content.xMin;
+    const rewardCx = snap.clearDoubleAvailable
+      ? layout.content.xMin + (cw - band.doubleW) / 2
+      : DESIGN_W / 2;
+    b.text(frameX(geo, rewardCx), frameY(geo, layout.rewardY), dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`, {
       fill: snap.clearCoinsCapped ? palette.clearTextInk : palette.clearRewardInk,
-      font: UI_FONT.clearReward,
+      font: frameFont(geo, UI_FONT.clearReward),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: 2, offsetY: -3, blur: 3 },
+      shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 3) },
     });
   }
 
-  // 双钮：新版整枚位图（主橙 / 次奶油）；缺图 ⇒ 旧 9-slice / 纯色降级腿。
-  for (const button of layout.buttons) {
-    // EP15-S4：独立回放钮只在「有可播上一局」时出图（无录像 ⇒ 隐藏、零热区）。
-    if (button.id === 'replay' && !snap.clearReplayAvailable) continue;
-    const bw = button.rect.xMax - button.rect.xMin;
-    const bh = button.rect.yMax - button.rect.yMin;
-    const label = clearPanelLabel(button.id, snap.clearLastLevel, snap.mode);
-    const pressed = snap.pressedButton === button.id;
-    const by = button.rect.yMin + pressDy(snap, button.id);
-    // `[WXG-T-1191 · TODO-MT-05]` 2× 领豆钮（spec §3.3.2）：不可见 ⇒ 不绘（命中侧同门零热区）；
-    // 可见 ⇒ 88 命中盒内垂直居中 64px 高胶囊（y=601..665），主腿复用 `clearNextBtn` 9-slice，
-    // 缺图退化既有木系 token（⛔ 裸 hex、⛔ 新增 palette 键）。
-    if (button.id === 'double-coins') {
-      if (!snap.clearDoubleAvailable) continue;
-      const dblH = 64;
-      const vy = by + (bh - dblH) / 2;
-      if (menuBitmapReady(MENU_TEXTURES.clearNextBtn)) {
-        builder.blit(MENU_TEXTURES.clearNextBtn, button.rect.xMin, vy, bw, dblH, {
-          fx: nineSliceFx(CLEAR_NEXT_SLICE.capX, CLEAR_NEXT_SLICE.capY),
-        });
-        if (pressed) {
-          builder.rect(button.rect.xMin, vy, bw, dblH, {
-            fill: withAlpha(palette.shadowInk, 0.12), radius: 24,
-          });
-        }
-      } else if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
-        builder.blit(MENU_TEXTURES.btnWood, button.rect.xMin, vy, bw, dblH, {
-          fx: nineSliceFx(CLEAR_BTN_SLICE.capX, CLEAR_BTN_SLICE.capY),
-        });
-      } else {
-        builder.rect(button.rect.xMin, vy, bw, dblH, {
-          fill: pressed ? palette.cardPressed : palette.panel,
-          stroke: palette.woodEdge,
-          lineWidth: 2,
-          radius: UI_CONTAINER.radiusCard,
-        });
-      }
-      builder.text(button.rect.xMin + bw / 2, vy + dblH / 2, label, {
-        fill: palette.clearTextInk,
-        font: UI_FONT.label,
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: 2, offsetY: -3, blur: 2 },
-      });
-      continue;
-    }
-    if (button.id === 'next') {
-      if (menuBitmapReady(MENU_TEXTURES.clearNextBtn)) {
-        // 9-slice（`CLEAR_NEXT_SLICE`）：主钮与回放钮尺寸不同，端帽保圆角。
-        builder.blit(MENU_TEXTURES.clearNextBtn, button.rect.xMin, by, bw, bh, {
-          fx: nineSliceFx(CLEAR_NEXT_SLICE.capX, CLEAR_NEXT_SLICE.capY),
-        });
-        if (pressed) {
-          builder.rect(button.rect.xMin, by, bw, bh, {
-            fill: withAlpha(palette.shadowInk, 0.12), radius: 24,
-          });
-        }
-        builder.text(button.rect.xMin + bw / 2, by + bh / 2, label, {
-          fill: palette.clearTextInk,
-          font: UI_FONT.clearNext,
-          align: 'center',
-          baseline: 'middle',
-          shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: 2, offsetY: -3, blur: 2 },
-        });
-      } else {
-        // 旧木主钮 9-slice（源 300×92，端帽 76）；按下降压不换形。
-        // `[WXG-T-1019]` 用户裁定「连腿清理」：按下态专用纹退场（v2 双钮就绪后本腿不可达，
-        // 仅缺图异常时兜底）⇒ 按下只保留 pressDy 位移。
-        const btnTex = MENU_TEXTURES.btnWood;
-        if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
-          builder.blit(btnTex, button.rect.xMin, by, bw, bh, {
-            fx: nineSliceFx(CLEAR_BTN_SLICE.capX, CLEAR_BTN_SLICE.capY),
-          });
-          builder.text(button.rect.xMin + bw / 2, by + bh / 2, label, {
-            fill: palette.woodText, font: UI_FONT.clearNext, align: 'center', baseline: 'middle',
-          });
-        } else {
-          drawButton(builder, palette, button.rect.xMin, by, bw, bh, 'wood', UI_CONTAINER.radiusWood, label, UI_FONT.clearNext, pressed);
-        }
-      }
-    } else if (menuBitmapReady(MENU_TEXTURES.clearMenuBtn)) {
-      // 9-slice（`CLEAR_MENU_SLICE`）：次钮 192×101 与回放钮 160×96 共用底图。
-      builder.blit(MENU_TEXTURES.clearMenuBtn, button.rect.xMin, by, bw, bh, {
+  // 特化钮 ①：临时回放钮（EP15-S4；无录像 ⇒ 不绘，命中侧同门零热区）。
+  if (snap.clearReplayAvailable) {
+    const r = layout.buttons[3]!.rect;
+    const label = clearPanelLabel('replay', snap.clearLastLevel, snap.mode);
+    const pressed = snap.pressedButton === 'replay';
+    const by = r.yMin + pressDy(snap, 'replay');
+    const x = frameX(geo, r.xMin);
+    const y = frameY(geo, by);
+    const w = frameLen(geo, r.xMax - r.xMin);
+    const h = frameLen(geo, r.yMax - r.yMin);
+    if (menuBitmapReady(MENU_TEXTURES.clearMenuBtn)) {
+      // 9-slice（`CLEAR_MENU_SLICE`）。
+      b.blit(MENU_TEXTURES.clearMenuBtn, x, y, w, h, {
         fx: nineSliceFx(CLEAR_MENU_SLICE.capX, CLEAR_MENU_SLICE.capY),
       });
       if (pressed) {
-        builder.rect(button.rect.xMin, by, bw, bh, {
-          fill: withAlpha(palette.shadowInk, 0.08), radius: 24,
+        b.rect(x, y, w, h, {
+          fill: withAlpha(palette.shadowInk, 0.08), radius: frameLen(geo, 24),
         });
       }
-      builder.text(button.rect.xMin + bw / 2, by + bh / 2, label, {
+      b.text(frameX(geo, r.xMin + (r.xMax - r.xMin) / 2), frameY(geo, by + (r.yMax - r.yMin) / 2), label, {
         fill: palette.clearMenuInk,
-        font: UI_FONT.clearMenu,
+        font: frameFont(geo, UI_FONT.clearMenu),
         align: 'center',
         baseline: 'middle',
       });
     } else if (menuBitmapReady(MENU_TEXTURES.btnPaper)) {
-      builder.blit(MENU_TEXTURES.btnPaper, button.rect.xMin, by, bw, bh, {
+      b.blit(MENU_TEXTURES.btnPaper, x, y, w, h, {
         fx: nineSliceFx(CLEAR_PAPER_BTN_SLICE.capX, CLEAR_PAPER_BTN_SLICE.capY),
       });
       if (pressed) {
-        builder.rect(button.rect.xMin, by, bw, bh, {
-          fill: withAlpha(palette.shadowInk, 0.10), radius: UI_CONTAINER.radiusCard,
+        b.rect(x, y, w, h, {
+          fill: withAlpha(palette.shadowInk, 0.10), radius: frameLen(geo, UI_CONTAINER.radiusCard),
         });
       }
-      builder.text(button.rect.xMin + bw / 2, by + bh / 2, label, {
+      b.text(frameX(geo, r.xMin + (r.xMax - r.xMin) / 2), frameY(geo, by + (r.yMax - r.yMin) / 2), label, {
         fill: palette.text,
-        font: UI_FONT.clearMenu,
+        font: frameFont(geo, UI_FONT.clearMenu),
         align: 'center',
         baseline: 'middle',
       });
     } else {
-      builder.rect(button.rect.xMin, by, bw, bh, {
+      b.rect(x, y, w, h, {
         fill: pressed ? palette.cardPressed : palette.panel,
         stroke: palette.woodEdge,
-        lineWidth: 2,
-        radius: UI_CONTAINER.radiusCard,
+        lineWidth: frameLen(geo, 2),
+        radius: frameLen(geo, UI_CONTAINER.radiusCard),
       });
-      builder.rect(button.rect.xMin + 8, by + bh - 5, bw - 16, 2, {
-        fill: withAlpha(palette.woodFace, 0.35), radius: 1,
+      b.rect(x + frameLen(geo, 8), y + h - frameLen(geo, 5), w - frameLen(geo, 16), frameLen(geo, 2), {
+        fill: withAlpha(palette.woodFace, 0.35), radius: frameLen(geo, 1),
       });
-      builder.text(button.rect.xMin + bw / 2, by + bh / 2, label, {
+      b.text(frameX(geo, r.xMin + (r.xMax - r.xMin) / 2), frameY(geo, by + (r.yMax - r.yMin) / 2), label, {
         fill: palette.text,
-        font: UI_FONT.clearMenu,
+        font: frameFont(geo, UI_FONT.clearMenu),
         align: 'center',
         baseline: 'middle',
       });
     }
+  }
+
+  // 特化钮 ②：`[WXG-T-1191]` 2× 领豆胶囊（spec §3.2-4：视觉 56 高居中于 88 热区，右齐 content）。
+  if (snap.clearDoubleAvailable) {
+    const bandBtn = layout.buttons[4]!.rect;
+    const label = clearPanelLabel('double-coins', snap.clearLastLevel, snap.mode);
+    const pressed = snap.pressedButton === 'double-coins';
+    const dblH = band.doubleVisualH;
+    const vy = bandBtn.yMin + (band.doubleHitH - dblH) / 2;
+    const x = frameX(geo, bandBtn.xMin);
+    const y = frameY(geo, vy);
+    const w = frameLen(geo, band.doubleW);
+    const h = frameLen(geo, dblH);
+    if (menuBitmapReady(MENU_TEXTURES.clearNextBtn)) {
+      // 9-slice（`CLEAR_NEXT_SLICE`）：胶囊与主钮尺寸不同，端帽保圆角。
+      b.blit(MENU_TEXTURES.clearNextBtn, x, y, w, h, {
+        fx: nineSliceFx(CLEAR_NEXT_SLICE.capX, CLEAR_NEXT_SLICE.capY),
+      });
+      if (pressed) {
+        b.rect(x, y, w, h, {
+          fill: withAlpha(palette.shadowInk, 0.12), radius: frameLen(geo, 24),
+        });
+      }
+    } else if (menuBitmapReady(MENU_TEXTURES.btnWood)) {
+      b.blit(MENU_TEXTURES.btnWood, x, y, w, h, {
+        fx: nineSliceFx(CLEAR_BTN_SLICE.capX, CLEAR_BTN_SLICE.capY),
+      });
+    } else {
+      b.rect(x, y, w, h, {
+        fill: pressed ? palette.cardPressed : palette.panel,
+        stroke: palette.woodEdge,
+        lineWidth: frameLen(geo, 2),
+        radius: frameLen(geo, UI_CONTAINER.radiusCard),
+      });
+    }
+    b.text(frameX(geo, bandBtn.xMin + band.doubleW / 2), frameY(geo, vy + dblH / 2), label, {
+      fill: palette.clearTextInk,
+      font: frameFont(geo, UI_FONT.label),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
+    });
   }
 }
 
@@ -837,13 +885,27 @@ function drawConfetti(
 
 // ──────────────────────────────────────────── S7 finish screen (ux-spec §3.6)
 
+/** 通关底三钮复用写槽（`[0..2]` 与命中同源 `dlg.buttons[0..2]`：replay 主 / share 次 / menu 副）。 */
+const FINISH_BTN_BUF: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+];
+/** 底三钮 id 序（与 `FINISH_BTN_BUF` 槽位一一对应）。 */
+const FINISH_ROW_IDS = ['replay', 'share', 'menu'] as const;
+
 /**
- * 通关画面（FINISH）：全屏庆祝 + 星级总览（每关最好星级 + 总星数）+ 双钮。
+ * 通关画面（FINISH）：模版 tall 木牌 + 星级总览（每关最好星级 + 总星数）+ 底三钮。
  *
  * 与结算面板同纪律：几何全部取自 `finishPanelLayout()`（与命中测试**同一真源**——
  * 画出来的按钮不可能与点击落点不一致）；入场节奏取自快照（`finishRowsShown` /
  * `finishRowPopScale`），**视图不自持计时**。数据只有 `snap.finishStars`（每关 0..3），
  * 视图不推断任何玩法状态。
+ *
+ * `[WXG-T-1222]` 包 3（spec §3.2-6）：整版切 `drawDialogTemplate('tall', 3, false)` ——
+ * 底板 / 标题（暖杏金 64px）/ 底三钮全归模版；撤内联遮罩与 `DialogShell` 直调
+ * （遮罩归路由平级前置 `{finish}:scrim` 容器）；内容腿（庆祝色带 / 总星行 / 总览 /
+ * 陈列条）全过 `frame*`，`clipContent: true` 裁切于内容区。
  */
 function drawFinishPanel(
   builder: RenderModelBuilder,
@@ -854,50 +916,83 @@ function drawFinishPanel(
   const levelCount = snap.finishStars.length;
   if (levelCount === 0) return;
   const layout = finishPanelLayout(levelCount, snap.finishFirstLevel);
+  for (let i = 0; i < FINISH_ROW_IDS.length; i += 1) {
+    const id = FINISH_ROW_IDS[i]!;
+    FINISH_BTN_BUF[i]!.label = finishPanelLabel(id);
+    FINISH_BTN_BUF[i]!.pressed = snap.pressedButton === id;
+  }
+  drawDialogTemplate(
+    builder,
+    palette,
+    computeDialogLayout('tall', 3, false),
+    {
+      // 标题按范围分档（`[WXG-T-923]`）：全部开放内容通关 =「全部通关」；其余章末 =「本章通关」。
+      titleKey: snap.finishAllClear ? 'finishAll' : 'finishChapter',
+      title: snap.finishAllClear ? FINISH_PANEL_TITLE : FINISH_PANEL_TITLE_CHAPTER,
+      contentFrame: false,
+      clipContent: true,
+      modalState: snap.finishPanelModalState,
+      progress: snap.finishPanelProgress,
+      reduceMotion: snap.reduceMotion,
+      buttons: FINISH_BTN_BUF,
+    },
+    (b, _content, geo) => {
+      drawFinishContent(b, snap, palette, layout, levelCount, geo);
+    },
+  );
+}
 
-  // 全屏遮罩（量值同 ux-spec §3.3，与两个面板一致）+ 顶部三条庆祝色带
-  // （程序化，零外部资产；呼应 §3.6「全屏庆祝」）。
-  drawModalScrim(builder, UI_SCRIM.canvas, UI_SCRIM.alpha);
+/** 通关面板内容腿（模版回调，全 `frame*` 换算）：色带 / 总星行 / 星级总览 / 作品陈列条。 */
+function drawFinishContent(
+  b: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  palette: BeadsPalette,
+  layout: ReturnType<typeof finishPanelLayout>,
+  levelCount: number,
+  geo: ModalFrameGeometry,
+): void {
+  const band = FINISH_CONTENT_BAND;
+  const content = computeDialogLayout('tall', 3, false).content;
+  const top = content.y + content.h;
+
+  // 顶部 3 段庆祝色带（spec §3.2-6：高 10、各占 content.w/3，落内容区顶缘 [top−10, top]；
+  // 程序化零外部资产，呼应 §3.6「全屏庆祝」）。
   const bands = [palette.accentPrimary, palette.adBadge, palette.accentPrimary]; // F6：暖橙→中性强调。
   for (let i = 0; i < bands.length; i++) {
-    builder.rect((i * DESIGN_W) / 3, builder.height - 14, DESIGN_W / 3, 14, { fill: bands[i]! });
+    b.rect(frameX(geo, content.x + (content.w / bands.length) * i), frameY(geo, top - band.bandsH), frameLen(geo, content.w / bands.length), frameLen(geo, band.bandsH), { fill: bands[i]! });
   }
 
-  // 标题按范围分档（`[WXG-T-923]`）：全部开放内容通关 =「全部通关」；其余章末 =「本章通关」。
-  // `[WXG-T-1209]` 包 C：切 `drawDialogTitle`（静态无 geo；`titleKey` 与文案同源二元式）。
-  // ⚠ E3：40px ⇒ 64px + 新增投影（两档文案均须对拍）。
-  drawDialogTitle(builder, palette, DESIGN_W / 2, layout.titleY, snap.finishAllClear ? 'finishAll' : 'finishChapter', snap.finishAllClear ? FINISH_PANEL_TITLE : FINISH_PANEL_TITLE_CHAPTER, palette.text);
-  const total = snap.finishStars.reduce((a, b) => a + b, 0);
-  builder.text(
-    DESIGN_W / 2,
-    layout.totalY,
+  const total = snap.finishStars.reduce((a, c) => a + c, 0);
+  b.text(
+    frameX(geo, DESIGN_W / 2),
+    frameY(geo, layout.totalY),
     `共 ${total} / ${levelCount * FINISH_MAX_STARS_PER_LEVEL} ★`,
-    { fill: STAR_GOLD, font: bodyFont(snap.largeText, 'sub'), align: 'center', baseline: 'middle' }, // F6：星数金。
+    { fill: STAR_GOLD, font: frameFont(geo, bodyFont(snap.largeText, 'sub')), align: 'center', baseline: 'middle' }, // F6：星数金。
   );
 
   // 星级总览：逐关入场（`finishRowsShown`），最新一行按弹跳缩放；未得的星画暗色。
-  const rowLeft = DESIGN_W / 2 - FINISH_ROW_W / 2;
+  const rowLeft = content.x + (content.w - band.rowW) / 2;
   for (let i = 0; i < snap.finishRowsShown && i < layout.rows.length; i++) {
     const row = layout.rows[i]!;
     // D1 减弱动效：通关行弹跳缩放 → 静态高亮。
     const scale = i === snap.finishRowsShown - 1 && !snap.reduceMotion ? snap.finishRowPopScale : 1;
     if (scale <= 0) continue;
-    builder.rect(rowLeft, row.y - FINISH_ROW_H / 2, FINISH_ROW_W, FINISH_ROW_H, {
+    b.rect(frameX(geo, rowLeft), frameY(geo, row.y - band.rowH / 2), frameLen(geo, band.rowW), frameLen(geo, band.rowH), {
       fill: withAlpha(palette.panel, 0.92),
       stroke: withAlpha(palette.slotBorder, 0.6),
-      lineWidth: 1,
-      radius: 14,
+      lineWidth: frameLen(geo, 1),
+      radius: frameLen(geo, 14),
     });
-    builder.text(row.labelX, row.y, `第 ${row.level} 关`, {
+    b.text(frameX(geo, row.labelX), frameY(geo, row.y), `第 ${row.level} 关`, {
       fill: palette.text,
-      font: bodyFont(snap.largeText, 'sub'),
+      font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
       baseline: 'middle',
     });
     const stars = snap.finishStars[i] ?? 0;
     const r = (FINISH_STAR_SIZE / 2) * 0.92 * scale;
     for (let k = 0; k < 3; k++) {
-      builder.polygon(starPoints(row.starX[k]!, row.y, r, 5, 90), {
+      b.polygon(starPoints(frameX(geo, row.starX[k]!), frameY(geo, row.y), frameLen(geo, r), 5, 90), {
         fill: k < stars ? STAR_GOLD : withAlpha(palette.slotBorder, 0.45), // F6：结算星金。
       });
     }
@@ -909,40 +1004,17 @@ function drawFinishPanel(
   if (snap.finishRowsShown > 0 && shelf.cells.length > 0) {
     const pw = shelf.plate.xMax - shelf.plate.xMin;
     const ph = shelf.plate.yMax - shelf.plate.yMin;
-    drawPaperPanel(builder, shelf.plate.xMin, shelf.plate.yMin, pw, ph, palette, UI_CONTAINER.radiusCard, UI_CONTAINER.shadowAlphaPanel);
+    drawPaperPanel(b, frameX(geo, shelf.plate.xMin), frameY(geo, shelf.plate.yMin), frameLen(geo, pw), frameLen(geo, ph), palette, frameLen(geo, UI_CONTAINER.radiusCard), UI_CONTAINER.shadowAlphaPanel);
     for (let i = 0; i < snap.finishRowsShown && i < shelf.cells.length; i++) {
       const c = shelf.cells[i]!;
       const cell = c.xMax - c.xMin;
       const level = snap.finishLevels[i];
       if (level !== undefined && (snap.finishStars[i] ?? 0) > 0) {
-        drawLevelThumb(builder, level, c.xMin, c.yMin, cell, cell + THUMB_TOP_INSET, THUMB_MATRIX_N, cell);
+        drawLevelThumb(b, level, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell + THUMB_TOP_INSET), THUMB_MATRIX_N, frameLen(geo, cell));
       } else {
-        drawDashedRect(builder, c.xMin, c.yMin, cell, cell, palette.slotBorder);
+        drawDashedRect(b, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell), palette.slotBorder);
       }
     }
-  }
-
-  // 主 / 副双钮：主钮 = 「重玩第 1 关」（`core-loop §4` 本状态的推进出口），
-  // 副钮 = 「回主菜单」（go-menu 同语义，core-loop v2.3；U1 去冲刺仍隐藏）。
-  // `[WXG-T-1209]` 包 C：确认/取消对切 `drawDialogActionButton` 木面族（⚠ E13：色族/圆角/
-  // 按下态均变）。外层 `pressDy` 删除——`drawWoodActionButton` 内部自带 `pressOffset`，⛔ 双重叠加。
-  for (const button of layout.buttons) {
-    const bw = button.rect.xMax - button.rect.xMin;
-    const bh = button.rect.yMax - button.rect.yMin;
-    const primary = button.id === 'replay';
-    drawDialogActionButton(
-      builder,
-      button.rect.xMin,
-      button.rect.yMin,
-      bw,
-      bh,
-      finishPanelLabel(button.id),
-      UI_FONT.panelButton,
-      primary ? 'confirm' : 'cancel',
-      false,
-      snap.pressedButton === button.id,
-      snap.reduceMotion,
-    );
   }
 }
 

@@ -103,7 +103,7 @@ import { UiRoot } from '../ui/ui-root.js';
 import type { UiDebugState } from '../ui/ui-host.js';
 import type { PlayPanelName } from '../view/view-model.js';
 import type { BeadsPhase } from './state.js';
-import { PhaseRouteBinder, type ShellScreen } from '../ui/phase-route-binder.js';
+import { PhaseRouteBinder, type PhaseModal, type ShellScreen } from '../ui/phase-route-binder.js';
 // `[T-Fix-01]`：动效采样单源已下沉 `config/tuning/dialog`，避免 `game → view` 运行时依赖（`L6-direction`）。
 import { DIALOG_MOTION, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
 // WXG-T-420 T9：对局页的视图绑定上移到组装层（Game 只出快照）。
@@ -138,8 +138,9 @@ import { renderReplayBinding } from '../ui/replay-binding.js';
 /**
  * `[WXG-T-440 / ADR-0033 边界②]` 面板路由名 → 相位（`PanelRouter.route` 的入参）。
  * `game-over` 的两副面孔（冲刺结算 / 失败面板）由 `PanelRouter` 自己按 `mode` 再分岔 ⇒ 这里同值。
+ * `[WXG-T-1222]` 包 3：`'rank'` 不走相位分派（模态命中腿 = `BeadsGame.tapRankPanel`，见 panelTap）。
  */
-const PANEL_PHASE: Readonly<Record<PlayPanelName, BeadsPhase>> = {
+const PANEL_PHASE: Readonly<Record<Exclude<PlayPanelName, 'rank'>, BeadsPhase>> = {
     pause: 'paused',
     clear: 'level-clear',
     fail: 'game-over',
@@ -270,6 +271,8 @@ export class BeadsShell implements Game {
     private _closingLevels = false;
     /** 遮罩渐变采样复用写槽（热路径零分配）。 */
     private readonly _menuMotionBuf: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
+    /** `[WXG-T-1222]` 包 3：对局 modal 路由遮罩采样复用写槽（热路径零分配）。 */
+    private readonly _phaseMotionBuf: MutableDialogMotionSample = { scale: 1, alpha: 1, scrimAlphaMul: 1 };
     private readonly _studio?: StudioImportOptions;
     /** [WXG-T-1187] 海报离屏画布工厂与导出回调（宿主注入；缺省 = 兜底轨 / 无回调）。 */
     private readonly _createOffscreenCanvas?: OffscreenCanvasFactory;
@@ -651,10 +654,15 @@ export class BeadsShell implements Game {
             // 当前 overlay（= 栈顶）恒正确，⛔ 不会把同一张面板画两遍。
             modal: (b) => buildMetaModal(b, this._metaViewData(), this.play.palette),
             // `[WXG-T-440 / ADR-0033 边界②]` 相位面板自持绘制 + 同源自持命中（动作仍在 game）。
+            // `[WXG-T-1222]` 包 3：`'rank'` 模态命中腿直入好友榜面板（ADR-0035：可见期吞一切）。
             panel: (b, name) => renderPlayPanel(this.play, b, name),
-            panelTap: (name, x, y) => this.play.routePanelTap(PANEL_PHASE[name], x, y),
+            panelTap: (name, x, y) => name === 'rank'
+                ? this.play.tapRankPanel(x, y)
+                : this.play.routePanelTap(PANEL_PHASE[name], x, y),
             // `[WXG-T-1220]` 菜单遮罩随 Q 弹动效渐变（深蓝灰 `DIALOG_SCRIM` × scrimAlphaMul）。
             modalScrimProgress: () => this._menuScrimProgress(),
+            // `[WXG-T-1222]` 包 3：对局 6 条 modal 路由的深蓝灰遮罩随各面板 Q 弹渐变。
+            phaseScrimProgress: (name) => this._phaseScrimProgress(name),
         }, options.initialScreen ?? 'menu');
         // [WXG-T-1201 · v2.20] 首屏落主菜单 ⇒ 切曲1 菜单主题曲（BOOT 默认曲2 垫底仍适用 'play' 直进档）。
         if (this._phase.screen === 'menu') this.play.switchBgmClip(AUDIO_CLIP_BGM);
@@ -662,7 +670,9 @@ export class BeadsShell implements Game {
         // ⛔ 不注入则 `BeadsGame` 自有 `PanelRouter` 兜底 ⇒ Node 侧直调用例零改动。
         this.play.setPanelPresenter((phase, x, y) => {
             // [WXG-T-1164] 演出期木牌未开 ⇒ 不压 `clear` 容器（`clear:scrim` 不得提前压暗盘面）。
-            this._phase.syncPhase(phase, this.play.mode, this.play.clearPanel.visible);
+            // `[WXG-T-1222]` 包 3：好友榜开 ⇒ 压顶 `'rank'` 独立路由（关榜弹回原相位面板）。
+            this._phase.syncPhase(phase, this.play.mode, this.play.clearPanel.visible,
+                this.play.rankPanel.visible);
             return this._uiRoot.hitTest(x, y);
         });
     }
@@ -1006,7 +1016,8 @@ export class BeadsShell implements Game {
         // `renderPlayPage` ⇒ `buildBeadsView`，WXG-T-420 T9）⇒ 层序与拆分前逐字一致。
         // `[WXG-T-440]` 相位 → 面板路由的幂等对账放在画之前：栈即绘制源，相位是唯一真源。
         // [WXG-T-1164] 门控同命中腿：`clear` 路由只在木牌可见时入栈。
-        if (this._phase.screen === 'play') this._phase.syncPhase(this.play.phase, this.play.mode, this.play.clearPanel.visible);
+        if (this._phase.screen === 'play') this._phase.syncPhase(this.play.phase, this.play.mode, this.play.clearPanel.visible,
+            this.play.rankPanel.visible);
         this._uiRoot.draw(builder, this.play.palette);
     }
 
@@ -1165,7 +1176,8 @@ export class BeadsShell implements Game {
         this._replayHint = '';
         this._replayHintMs = 0;
         this._phase.resetTo(this._replayReturn);
-        if (this._replayReturn === 'play') this._phase.syncPhase(this.play.phase, this.play.mode);
+        if (this._replayReturn === 'play') this._phase.syncPhase(this.play.phase, this.play.mode,
+            this.play.clearPanel.visible, this.play.rankPanel.visible);
     }
 
     private _renderReplay(builder: RenderModelBuilder): void {
@@ -2087,6 +2099,36 @@ export class BeadsShell implements Game {
         if (this._menuModal.phase === 'closed') return 1;
         return sampleDialogMotion(this._menuModal.phase, this._menuModal.progress,
             this.play.reduceMotion, this._menuMotionBuf).scrimAlphaMul;
+    }
+
+    /**
+     * `[WXG-T-1222]` 包 3：对局 modal 路由遮罩渐变乘子（`PhasePageDrawers.phaseScrimProgress`
+     * 消费；L6 守卫：只读 `this.play` 快照投影，零反向依赖 `view/` 之外的状态）。
+     * 写 `_phaseMotionBuf` 复用槽，热路径零分配。
+     */
+    private _phaseScrimProgress(name: PhaseModal): number {
+        const s = this.play.snapshot;
+        switch (name) {
+            case 'pause':
+                return sampleDialogMotion(s.panelModalState, s.panelProgress,
+                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
+            case 'clear':
+                return sampleDialogMotion(s.clearPanelModalState, s.clearPanelProgress,
+                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
+            case 'fail':
+                return sampleDialogMotion(s.failModalState, s.failProgress,
+                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
+            case 'sprint-settle':
+                return sampleDialogMotion(s.sprintSettleModalState, s.sprintSettleProgress,
+                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
+            case 'finish':
+                return sampleDialogMotion(s.finishPanelModalState, s.finishPanelProgress,
+                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
+            case 'rank':
+                if (s.rankPanel === undefined || s.rankPanel.modalState === 'closed') return 0;
+                return sampleDialogMotion(s.rankPanel.modalState, s.rankPanel.progress,
+                    s.reduceMotion, this._phaseMotionBuf).scrimAlphaMul;
+        }
     }
 
     /** 切屏 / 回菜单 / 直进关卡 ⇒ 时钟硬复位静息、清弹出门标（其余 9 弹窗同步出栈口径）。 */

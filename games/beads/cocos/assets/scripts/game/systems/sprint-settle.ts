@@ -5,6 +5,9 @@
  * 与其他系统同纪律：本模块**绝不触碰玩法状态**（不写分数 / 连击 / 存档）。结算数据由
  * `BeadsGame` 持有（`SprintTracker` + `_isNewBest`），本模块只做几何与文案。
  *
+ * `[WXG-T-1222]` 包 3：版面切模版 `medium` 2 钮（549×586 木牌，隐叉）—— 版面细则见
+ * {@link sprintSettleLayout} 与 spec `beads-dialog-template-play §3.2-5`。
+ *
  * 冻结来源
  *  - 画面：`ux/ux-spec.md` §3.5 **左列**「冲刺结算」——三行内容（「单局 N」/「最高梯位
  *    第 n 梯」/「▸×M 最高连击 K」）+ 双钮「再来一局 / 返回关卡」；§3.5 明写「冲刺归零：
@@ -26,16 +29,14 @@
  */
 
 import {
-  CLEAR_BUTTON_GAP,
-  CLEAR_BUTTON_W,
-  DESIGN_H,
   DESIGN_W,
-  PANEL_BUTTON_H,
-  PANEL_PADDING,
-  dialogShiftY,
+  SPRINT_SETTLE_BAND,
+  liveDesignHeight,
 } from '../config/tuning';
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
+import type { ModalPhase } from '../../framework/index';
 import { multiplierForStreak } from './sprint';
 
 /** 面板能请求的两件事（动作由 `BeadsGame` 执行）。 */
@@ -109,48 +110,49 @@ function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
-let _cache: SprintSettleLayout | null = null;
+/** `DialogBox`（y-up 下缘锚）→ `PanelRect`。 */
+function boxToRect(b: DialogBox): PanelRect {
+  return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
+}
 
-/** 静态几何（布局运行时不变 ⇒ 不逐帧分配）。 */
+let _cache: SprintSettleLayout | null = null;
+let _cacheH = -1;
+
+/**
+ * `[WXG-T-1222]` 包 3（spec §3.2-5）：布局单源切 `computeDialogLayout('medium', 2, false)` ——
+ * `NEW BEST` 角标（168×32）水平居中于 content 顶下 22；3 行统计（`pitch = 52`，
+ * `scoreY = top − 78`）；`labelX = content.x + 88`、`valueX = content.x + content.w − 104`；
+ * `again`/`back` 直取 `dlg.buttons[0..1].hit`。按 `liveDesignHeight()` 失效缓存。
+ */
 export function sprintSettleLayout(): SprintSettleLayout {
-  if (_cache) return _cache;
-  const plateW = 560;
-  const plateH = 420;
-  // `[WXG-T-323]` 中心对齐手机中心（基准档 457 逐字不变）。
-  const panel = rect((DESIGN_W - plateW) / 2, (DESIGN_H - plateH) / 2 + dialogShiftY(), plateW, plateH);
-  const titleY = panel.yMax - 56;
-  const scoreY = titleY - 64;
-  const labelX = panel.xMin + PANEL_PADDING + 60;
-  const valueX = panel.xMax - PANEL_PADDING - 90;
-  const rowPitch = 52;
+  const h = liveDesignHeight();
+  if (_cache && _cacheH === h) return _cache;
+  const band = SPRINT_SETTLE_BAND;
+  const dlg = computeDialogLayout('medium', 2, false);
+  const content = dlg.content;
+  const top = content.y + content.h;
+  const panel = boxToRect(dlg.plate);
+  const titleY = dlg.titleCenter.cy;
+  const labelX = content.x + band.labelInsetX;
+  const valueX = content.x + content.w - band.valueInsetX;
   const rows: SprintSettleRow[] = ROW_LABELS.map((label, i) => ({
     label,
-    y: scoreY - i * rowPitch,
+    y: top - band.scoreFromTop - i * band.rowPitch,
     labelX,
     valueX,
   }));
-  const totalW = CLEAR_BUTTON_W * 2 + CLEAR_BUTTON_GAP;
-  const startX = (DESIGN_W - totalW) / 2;
-  const buttonY = panel.yMin + PANEL_PADDING;
-  const buttons: SprintSettleButton[] = [
-    { id: 'again', rect: rect(startX, buttonY, CLEAR_BUTTON_W, PANEL_BUTTON_H) },
-    {
-      id: 'back',
-      rect: rect(startX + CLEAR_BUTTON_W + CLEAR_BUTTON_GAP, buttonY, CLEAR_BUTTON_W, PANEL_BUTTON_H),
-    },
-  ];
   _cache = {
     panel,
     titleY,
     rows,
-    // BD-45（WXG-T-127）：底衬必须容得下 28px「NEW BEST」（Chrome measureText 实测
-    // 147px）。原 120 宽令角标白字两端溢出深底、落在白面板上隐形（读成「EW BES」）。
-    // 168 = 147 + 两侧各 ≈10 填充；xMin = 655−24−168 = 463，与标题「冲刺结束」
-    // （40px × 4 字 ⇒ 右缘 ≈455）净空 ≈8px。视图侧文字固定 28px（见 drawSprintSettle），
-    // 不随 E2 大字号放大 ⇒ 本宽度是闭口约束，不再有更宽字号的溢出路径。
-    badge: rect(panel.xMax - PANEL_PADDING - 168, titleY - 16, 168, 32),
-    buttons,
+    // BD-45（WXG-T-127）：角标 168×32 闭口宽度（28px「NEW BEST」实测 147px + 两侧填充）。
+    badge: rect(DESIGN_W / 2 - band.badgeW / 2, top - band.badgeFromTop - band.badgeH / 2, band.badgeW, band.badgeH),
+    buttons: [
+      { id: 'again', rect: boxToRect(dlg.buttons[0]!.hit) },
+      { id: 'back', rect: boxToRect(dlg.buttons[1]!.hit) },
+    ],
   };
+  _cacheH = h;
   return _cache;
 }
 
@@ -195,6 +197,11 @@ export class SprintSettlePanel {
 
   get progress(): number {
     return this._clock.progress;
+  }
+
+  /** `[WXG-T-1222]` 包 3：开合相位（模版动效单源投影；`ModalPhase` 恒名 `modalState`，§20-3）。 */
+  get phase(): ModalPhase {
+    return this._clock.phase;
   }
 
   hitTest(x: number, y: number): SprintSettleAction | null {

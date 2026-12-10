@@ -8,14 +8,17 @@
  */
 
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { DESIGN_W, REPLAY_COVER_BOTTOM, REPLAY_COVER_TOP, REPLAY_END_PANEL, REPLAY_END_PRIMARY, REPLAY_END_SECONDARY, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_TRACK, REPLAY_SPEED_RECT } from '../config/tuning.js';
+import { DESIGN_W, liveDesignHeight, REPLAY_COVER_BOTTOM, REPLAY_COVER_TOP, REPLAY_EXIT_RECT, REPLAY_PLAY_RECT, REPLAY_PROGRESS_TRACK, REPLAY_SPEED_RECT } from '../config/tuning.js';
 import type { BeadsLevelRaw } from '../config/levels.js';
 import type { BeadsSnapshot } from '../game/state.js';
 import type { ReplayViewModel } from '../replay/view-model.js';
 import { beadInksFor, withAlpha, type BeadsPalette } from './palette.js';
-import { UI_FONT, formatTime } from './ui-theme.js';
+import { UI_FONT, formatTime, scrimFill } from './ui-theme.js';
 import { drawButton } from './ui-widgets.js';
 import { buildBeadsView } from './view-model.js';
+import { computeDialogLayout, drawDialogTemplate, type MutableDialogButtonSpec } from './dialog-template.js';
+import { DIALOG_SCRIM } from '../config/tuning/dialog.js';
+import { frameFont, frameX, frameY } from './modal-frame.js';
 
 export interface ReplayRenderSource {
   /** 影子快照（`ReplayPlayer.snapshot`；无效录像 = null）。 */
@@ -107,7 +110,7 @@ export function renderReplayPage(
   drawButton(builder, palette, speed.x, speed.bottom + dy, speed.w, speed.h, 'paper', 24,
     `${model.speed}x`, UI_FONT.button, false);
 
-  if (model.ended) drawReplayEndBar(builder, palette, model, src.currentLevel.id, dy);
+  if (model.ended) drawReplayEndBar(builder, palette, model, src.currentLevel.id);
   if (alpha < 1) builder.resetAlpha();
 }
 
@@ -129,44 +132,59 @@ function drawTransportIcon(
   builder.polygon([cx + 17, cy, cx - 11, cy + 19, cx - 11, cy - 19], { fill: ink });
 }
 
-/** 结束条（ux §3.3）：560×240，标题 +（演示）副文案 + 主/次双钮；条外点击由壳层吞掉。 */
+/** 回放结束底双钮复用写槽（`[0]` 重播主钮 / `[1]` 退出，与命中同源 `dlg.buttons[0..1]`）。 */
+const REPLAY_END_BTN_BUF: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
+];
+
+/**
+ * 结束条（`[WXG-T-1222]` 包 3 spec §3.2-7）：拆**平级前置** `'replay-end:scrim'` 容器
+ * （深蓝灰 `DIALOG_SCRIM` × normal 0.5 恒浓度，先出现 ⇒ 整棵在 `'replay-end'` 容器之下）
+ * + `'replay-end'` 容器，内调 `drawDialogTemplate('short', 2, false)` ——
+ * `own-last` 标题「回放结束」（`contentFrame: false`、零副文）；`bot-demo` 标题「演示结束」
+ * （`contentFrame: true`）+ 副文「机器人完成了第 N 关」居中于 content。
+ */
 function drawReplayEndBar(
   builder: RenderModelBuilder,
   palette: BeadsPalette,
   model: ReplayViewModel,
   levelId: number,
-  dy: number,
 ): void {
-  const panel = REPLAY_END_PANEL;
-  builder.rect(0, 0, DESIGN_W, 1334, { fill: withAlpha(palette.background, 0.5) });
-  builder.rect(panel.x, panel.bottom + dy, panel.w, panel.h, {
-    fill: palette.panel,
-    stroke: palette.panelBorder,
-    lineWidth: 2,
-    radius: 28,
+  const demo = model.source === 'bot-demo';
+  builder.beginContainer('replay-end:scrim');
+  builder.rect(0, 0, DESIGN_W, liveDesignHeight(), {
+    fill: scrimFill(DIALOG_SCRIM.rgb, DIALOG_SCRIM.alpha.normal),
   });
-  builder.text(DESIGN_W / 2, 620 + dy, model.source === 'bot-demo' ? '演示结束' : '回放结束', {
-    fill: palette.text,
-    font: UI_FONT.panelTitle,
-    align: 'center',
-    baseline: 'middle',
-  });
-  // `[WXG-T-996]` C11：演示结束条副文案（`ux §3.3`）——只演示档有；回放档保持原单行标题。
-  if (model.source === 'bot-demo') {
-    builder.text(DESIGN_W / 2, 590 + dy, `机器人完成了第 ${levelId} 关`, {
-      fill: palette.text,
-      alpha: 0.85,
-      font: UI_FONT.hudSmall,
-      align: 'center',
-      baseline: 'middle',
-    });
-  }
-  const primary = REPLAY_END_PRIMARY;
-  drawButton(builder, palette, primary.x, primary.bottom + dy, primary.w, primary.h, 'wood', 24,
-    model.source === 'bot-demo' ? '再看一遍' : '重播', UI_FONT.button, false);
-  const secondary = REPLAY_END_SECONDARY;
-  drawButton(builder, palette, secondary.x, secondary.bottom + dy, secondary.w, secondary.h, 'paper', 24,
-    '退出', UI_FONT.button, false);
+  builder.endContainer();
+  builder.beginContainer('replay-end');
+  REPLAY_END_BTN_BUF[0]!.label = demo ? '再看一遍' : '重播';
+  REPLAY_END_BTN_BUF[1]!.label = '退出';
+  drawDialogTemplate(
+    builder,
+    palette,
+    computeDialogLayout('short', 2, false),
+    {
+      titleKey: demo ? 'demoEnd' : 'replayEnd',
+      title: demo ? '演示结束' : '回放结束',
+      contentFrame: demo,
+      clipContent: demo,
+      buttons: REPLAY_END_BTN_BUF,
+    },
+    demo
+      ? (b, content, geo) => {
+          // `[WXG-T-996]` C11：演示结束条副文案（`ux §3.3`）——只演示档有；回放档保持原单行标题。
+          b.text(frameX(geo, content.x + content.w / 2), frameY(geo, content.y + content.h / 2), `机器人完成了第 ${levelId} 关`, {
+            fill: palette.text,
+            alpha: 0.85,
+            font: frameFont(geo, UI_FONT.hudSmall),
+            align: 'center',
+            baseline: 'middle',
+          });
+        }
+      : undefined,
+  );
+  builder.endContainer();
 }
 
 /** 命中（设计坐标）类型：口径归 `systems/replay-transport.ts`（壳可直用，⛔ 壳不 import view）。 */

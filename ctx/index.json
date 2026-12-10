@@ -128845,17 +128845,17 @@
     },
     {
       "path": "production/specs/beads-dialog-template-play/spec.md",
-      "tokens": 6751,
-      "lines": 171,
-      "sha256": "cb2a78245eb7a54c6f803b3d2945f72ef9ef5184649ea0ab39dc036cc434e210",
+      "tokens": 6815,
+      "lines": 172,
+      "sha256": "7f41c6e539d6958c7602221d413a4c015612a4074dfc5e04b47cadd32805ac58",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框统一样式模版 · 包 3：对局侧 7 弹窗 + 回放结束卡迁移与 §20-1 收紧 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 172,
-          "tokens": 6718,
+          "endLine": 173,
+          "tokens": 6782,
           "summary": "Feature: beads-dialog-template-play",
           "keywords": [
             "§20",
@@ -128975,8 +128975,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 102,
-          "endLine": 143,
-          "tokens": 917,
+          "endLine": 144,
+          "tokens": 981,
           "summary": "",
           "keywords": [
             "Hard",
@@ -129003,8 +129003,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 107,
-          "endLine": 138,
-          "tokens": 668,
+          "endLine": 139,
+          "tokens": 732,
           "summary": "games/beads/src/config/tuning/dialog.ts",
           "keywords": [
             "games",
@@ -129018,8 +129018,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 139,
-          "endLine": 143,
+          "startLine": 140,
+          "endLine": 144,
           "tokens": 180,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）及工作树全部预存脏件（games/beads/s",
           "keywords": [
@@ -129034,8 +129034,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 144,
-          "endLine": 150,
+          "startLine": 145,
+          "endLine": 151,
           "tokens": 145,
           "summary": "❌ 删除旧纹理文件（ui_pause_board / ui_clear_panel_board / ui_btn_cle",
           "keywords": [
@@ -129050,8 +129050,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 151,
-          "endLine": 172,
+          "startLine": 152,
+          "endLine": 173,
           "tokens": 1118,
           "summary": "",
           "keywords": [
@@ -129063,8 +129063,8 @@
         {
           "anchor": "§Scenario 1: 对局侧 7 弹窗 + 回放结束卡全量切入 `DialogTemplate`",
           "level": 3,
-          "startLine": 153,
-          "endLine": 156,
+          "startLine": 154,
+          "endLine": 157,
           "tokens": 224,
           "summary": "WHEN 逐一打开暂停 / 时间到（可续时 & 仅重试）/ 放弃确认 / 购买确认 / 过关（普通 & 禅意 & 每日）",
           "keywords": [
@@ -129079,8 +129079,8 @@
         {
           "anchor": "§Scenario 2: 绘制与命中同源（§20-4）与右上叉/高屏回归",
           "level": 3,
-          "startLine": 157,
-          "endLine": 160,
+          "startLine": 158,
+          "endLine": 161,
           "tokens": 168,
           "summary": "WHEN 在 750×1334 与 750×1625 高屏分别点击各弹窗右上叉、底钮行与内容区特化钮（暂停继续/托管、时",
           "keywords": [
@@ -129095,8 +129095,8 @@
         {
           "anchor": "§Scenario 3: Q 弹动效、K-186 缩放与全路由深蓝灰平级遮罩",
           "level": 3,
-          "startLine": 161,
-          "endLine": 164,
+          "startLine": 162,
+          "endLine": 165,
           "tokens": 178,
           "summary": "WHEN 在入场中途帧（t = 1/60s..100ms）、稳态帧（≥250ms）与 reduceMotion = tr",
           "keywords": [
@@ -129111,8 +129111,8 @@
         {
           "anchor": "§Scenario 4: 边界态、叠层与异常防线",
           "level": 3,
-          "startLine": 165,
-          "endLine": 168,
+          "startLine": 166,
+          "endLine": 169,
           "tokens": 247,
           "summary": "WHEN ① 对局过关/每日通关打开好友榜再关闭；② 倒计时归零 → 点 ✕ 进放弃确认 → 点 ✕ 或「取消」返回时间",
           "keywords": [
@@ -129125,8 +129125,8 @@
         {
           "anchor": "§Scenario 5: `§20-1` 机械守卫、金样本官采与零回归",
           "level": 3,
-          "startLine": 169,
-          "endLine": 172,
+          "startLine": 170,
+          "endLine": 173,
           "tokens": 195,
           "summary": "WHEN 在干净隔离 worktree（从已提交 HEAD 迁出，绝不带入主树脏件 wood-controls.ts，K",
           "keywords": [
@@ -129144,7 +129144,7 @@
       "path": "production/specs/beads-dialog-template-play/tasks.md",
       "tokens": 4556,
       "lines": 110,
-      "sha256": "4914d115e8f4234208d1326bae15bdfb49059dd921217f3a09cf1a18b17e9620",
+      "sha256": "7cfa2ccba8c779e192442c1b085bc719118becd317e62552f584393cc0236bac",
       "tier": "normal",
       "sections": [
         {
@@ -129185,7 +129185,7 @@
           "startLine": 18,
           "endLine": 102,
           "tokens": 3975,
-          "summary": "[ ] Task 1: 基建扩展 — DialogTitleKey、动效生命周期投影、对局侧 rank 路由与深蓝灰动态",
+          "summary": "[x] Task 1: 基建扩展 — DialogTitleKey、动效生命周期投影、对局侧 rank 路由与深蓝灰动态",
           "keywords": [
             "Task",
             "List",

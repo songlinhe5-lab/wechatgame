@@ -300,7 +300,8 @@ describe('G6 彩带 · 纯函数（assets-spec §1.6.6，零 RNG）', () => {
         expect(CONFETTI_MS).toBe(800);
         expect(CONFETTI_MAIN_COUNT + CONFETTI_FG_COUNT).toBe(CONFETTI_COUNT);
         expect(CONFETTI_FALL_FACTOR).toBeCloseTo(1.15, 9);
-        // `[WXG-T-949]` 禁飞带 = 现役 clear 面板几何（545×585）：下沿护按钮行、上沿护整张木牌顶。
+        // `[WXG-T-1222]` 包 3：禁飞带 = 现役 clear 模版几何（medium 549×586）：
+        // 下沿护按钮行（hit yMin − 30）、上沿护整张模版木牌底（plate.yMax 960）。
         const l = clearPanelLayout({ lastLevel: false });
         expect(CONFETTI_NOFLY_YMIN).toBeLessThanOrEqual(l.buttons[0]!.rect.yMin);
         expect(CONFETTI_NOFLY_YMAX).toBe(l.panel.yMax);
@@ -421,8 +422,10 @@ describe('G6 彩带 · 命令层（§1.6.6 sandwich 层序死规格 + 禁飞带 
         expect(idxs.filter((i) => i > scrim)).toHaveLength(CONFETTI_FG_COUNT);
     });
 
-    it('禁飞带（p=0.65）：FG 中心 y ∈ [447,934] 的枚**跳过绘制**（不是淡出）；MAIN 不受限', () => {
-        const p = 0.65;
+    it('禁飞带（p=0.3）：FG 中心 y ∈ [428,960] 的枚**跳过绘制**（不是淡出）；MAIN 不受限', () => {
+        // `[WXG-T-1222]` 包 3：带重推为 [428,960]（模版 medium clear 面板派生）后，
+        // 撞带锚进度随几何重选（旧 p=0.65 下 8 枚 FG 全部入带，判据失去带外对照）。
+        const p = 0.3;
         const st = freshState();
         let expectFg = 0;
         for (let i = CONFETTI_MAIN_COUNT; i < CONFETTI_COUNT; i++) {

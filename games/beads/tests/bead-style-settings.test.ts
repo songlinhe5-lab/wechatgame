@@ -1182,7 +1182,7 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         expect(SETTINGS_SCRIM_ALPHA).toBeLessThan(PANEL_SCRIM_ALPHA);
     });
 
-    it('静态门：`ui-theme` + `modal-frame` 收拢后 scrim 消费点穷尽 = 3 处纸面板框 + 2 处纯遮罩 + 1 处 DEBUG 覆层（T-1097 位图腿蒙版上楼）', () => {
+    it('静态门：`ui-theme` + `modal-frame` 收拢后 scrim 消费点穷尽 = 0 处内联（遮罩全走路由前置容器）+ 1 处 DEBUG 覆层（T-1097 位图腿蒙版上楼）', () => {
         const vm = SRC('view/view-model.ts');
         // `[WXG-T-614]` 失败面板改稿面木牌（View/VM 下沉）⇒ 它的遮罩消费点搬到 timeout-view，
         // 本门跟着穷尽到新文件（⛔ 不只调低计数把消费点漏掉）。
@@ -1201,11 +1201,11 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         // `[WXG-T-1209]` 包 C 购买确认拆腿（`drawModalFrame` ⇒ `drawModalScrim` + `drawDialogPlate`，
         // 同参零漂移，蒙版语义保留 spec §5）⇒ 消费点 1→0；遮罩穷尽总数不变（3 = 3，台账随迁形态）。
         expect(frameSites.length).toBe(0);
-        // 冲刺结算 / 全通关 / 购买确认（包 C 拆腿后显式直调）= 纯遮罩；底板构成不同，不并入纸面板
-        // `[WXG-T-1097]` clear 木牌位图腿 ⇒ 内联蒙版上楼路由（`{clear}:scrim` 前置容器）；fail 同批撤净
-        // ⇒ 纯遮罩消费点 3→2（sprint-settle / finish，全矢量面板）、timeout 1→0；
-        // `[WXG-T-1209]` 包 C ⇒ 2→3（+ buyConfirm）。
-        expect(scrimSites.length).toBe(3);
+        // 冲刺结算 / 全通关（包 C 后仍显式直调，Task 4 迁模版时上收路由）= 纯遮罩；底板构成不同，不并入纸面板
+        // `[WXG-T-1222]` 包 3 Task 4：sprint-settle / finish 迁模版时撤内联 `drawModalScrim`
+        //（遮罩上收 `{name}:scrim` 路由前置容器）⇒ 纯遮罩消费点 3→2→0；穷尽总数不变
+        //（台账随迁形态：全部遮罩走路由 scrimAlpha / 平级前置容器）。
+        expect(scrimSites.length).toBe(0);
         expect(timeoutScrimSites.length).toBe(0); // 蒙版由路由 scrimAlpha 注入（位图腿不得被容器 Graphics 蒙版罩暗）
         expect(settingsSites.length).toBe(0); // v1.8 起对局面板零设置态；唯一设置态消费点 = 菜单 meta-view
         expect(panelAlphaSites.length).toBe(0); // `[WXG-T-1209]` 包 C：购买确认拆腿后 frame 常 α 参数退场（暂停已上收路由、过关 v1 缺图腿已清理）
@@ -1248,10 +1248,10 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
             'daily', 'gallery', 'gallery-card', 'level-detail', 'levels',
             'signin', 'skin-confirm', 'skins', 'stamina-empty',
         ]);
-        // `[WXG-T-1170]` 暂停位图腿 ⇒ 面板 scrim α 判据在路由声明穷尽：`bitmapPhaseRoute`
-        //（UI_SCRIM.alpha 常档）三面板 = pause / clear / fail。
-        expect(binder).toContain("pause: bitmapPhaseRoute('pause')");
-        expect(binder.match(/: bitmapPhaseRoute\('/g)?.length).toBe(3);
+        // `[WXG-T-1222]` 包 3：对局 6 条相位面板路由全切 `dialogPhaseRoute`（深蓝灰
+        // `DIALOG_SCRIM` × scrimAlphaMul 渐变；旧 `bitmapPhaseRoute` UI_SCRIM 常档退役）。
+        expect(binder).toContain("pause: dialogPhaseRoute('pause')");
+        expect(binder.match(/: dialogPhaseRoute\('/g)?.length).toBe(6);
         expect(mv).not.toContain('PANEL_SCRIM_RGB'); // 菜单侧遮罩 RGB 恒历史 `0,0,0`，不与画布侧同源
         const theme = SRC('view/ui-theme.ts');
         expect(theme).toContain('canvas: PANEL_SCRIM_RGB');

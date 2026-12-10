@@ -172,6 +172,9 @@ describe('S9 pause & settings', () => {
 
     // The scrim has moved to the route-injected `{pause}:scrim` container
     //（`[WXG-T-1170]` 位图腿 ⇒ T-1097 判例：视图内联蒙版会罩暗木板位图，⛔ 不得回归）。
+    // `[WXG-T-1222]` 包 3：模版 Q 弹入场（`alpha = t / 0.5`，progress 0 = 零命令）⇒
+    // 先推进 0.3s 到稳态再对拍（与生产「update 先于 draw」同帧序）。
+    harness.advance(0.3);
     const builder = new RenderModelBuilder(750, 1334);
     builder.begin();
     renderPlayFrame(game, builder);
@@ -810,6 +813,8 @@ describe('S9 pause & settings', () => {
     const harness = createBeadsHarness({ noAssemble: true, saveKey: 'wxgame.beads.test.s9celllabels' });
     const game = harness.game;
     expect(tapGear(game)).toBe(true);
+    // `[WXG-T-1222]` 包 3：模版 Q 弹入场 ⇒ 推进到稳态再对拍（progress 0 = 零命令）。
+    harness.advance(0.3);
 
     const builder = new RenderModelBuilder(750, 1334);
     builder.begin();

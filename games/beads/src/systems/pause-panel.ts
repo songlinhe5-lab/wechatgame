@@ -24,16 +24,14 @@
  */
 
 import { ModalLifecycle } from '@wxgame/framework';
+import type { ModalPhase } from '@wxgame/framework';
 import {
-  DESIGN_H,
-  DESIGN_W,
   PANEL_IN_MS,
   PANEL_OUT_MS,
   PAUSE_BTN,
-  PAUSE_PANEL_H,
-  PAUSE_PANEL_W,
-  dialogShiftY,
+  liveDesignHeight,
 } from '../config/tuning.js';
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import type { GameMode } from '../game/state.js';
 
 /** The things a panel button can ask the game to do. */
@@ -84,10 +82,20 @@ export interface PausePanelLayout {
   readonly buttons: readonly PanelButton[];
   /** Title text baseline y. */
   readonly titleY: number;
+  /**
+   * `[WXG-T-1222]` 包 3：模版右上叉热区（56²；命中返 `'resume'`，按下态报
+   * `'pause-close'`，防按下 ✕ 时误亮「继续」钮）。
+   */
+  readonly closeRect: PanelRect;
 }
 
 function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
+}
+
+/** `DialogBox`（y-up 下缘锚）→ `PanelRect`（xMin/yMin/xMax/yMax）。 */
+function boxToRect(b: DialogBox): PanelRect {
+  return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
 }
 
 /**
@@ -103,71 +111,60 @@ export function pausePanelLayout(mode: GameMode): PausePanelLayout {
 }
 
 let _normal: PausePanelLayout | null = null;
+let _normalH = -1;
 let _sprint: PausePanelLayout | null = null;
-
-function panelPlate(): PanelRect {
-  // `[WXG-T-1170]` 稿面木板 581×1044 水平居中、垂直居中（1334 档 y-up 145..1189）。
-  // ⛔ 不得回写成共享 `PANEL_SIZE`（560×480 是结算/失败面板底板）。
-  // `[WXG-T-323]` 底缘 = 基准居中 + 逐机位移 ⇒ 面板中心对齐**手机中心**（1334 档位移 0 ⇒ 逐字不变）。
-  const left = (DESIGN_W - PAUSE_PANEL_W) / 2;
-  const bottom = (DESIGN_H - PAUSE_PANEL_H) / 2 + dialogShiftY();
-  return rect(left, bottom, PAUSE_PANEL_W, PAUSE_PANEL_H);
-}
+let _sprintH = -1;
 
 /**
- * `[WXG-T-1170]` Figma「暂停对话框」`644:71` 稿面几何：继续 400×128 → 托管 400×112 →
- * 重玩本关 / 回主菜单 192×96 ×2（行净距 14，钮缘距牌顶见 `PAUSE_BTN.topDown`）。
- * 命中与绘制同源；顶缘一律从 `plate.yMax` 下推 ⇒ `dialogShiftY` 只动牌框、内容不撕裂。
+ * `[WXG-T-1222]` 包 3：暂停面板切 `tall` 模版（581×1044，2 钮 216×76 距 24 + 右上叉）。
+ * 布局按 `liveDesignHeight()` 缓存失效（高屏自动居中，K-186 同源换算）：
+ * 「继续」400×128 +「托管」400×112 间距 24 总高 264 **垂直居中**于模版内容区
+ * （`264 ≤ 694`）；底双钮 `restart` / `go-menu` 直取 `dlg.buttons[0..1].hit`
+ * （216×76 热区，与绘制同源）；右上叉 `closeRect = dlg.closeHit!`（56²）。
  */
 function normalLayout(): PausePanelLayout {
-  if (_normal) return _normal;
-  const plate = panelPlate();
+  const h = liveDesignHeight();
+  if (_normal && _normalH === h) return _normal;
+  const dlg = computeDialogLayout('tall', 2, true);
+  const content = dlg.content;
   const buttons: PanelButton[] = [];
 
-  // Row 1 — primary "继续" 400×128（稿 650:71），水平居中。
+  // 上两特化大钮（稿 650:71 / 654:71）：继续在上、托管在下，间距 24，垂直居中于内容区。
+  const gap = 24;
+  const totalH = PAUSE_BTN.resume.h + gap + PAUSE_BTN.assist.h;
+  const top = content.y + (content.h - totalH) / 2;
+  const cx = content.x + content.w / 2;
   buttons.push({
     id: 'resume',
-    rect: rect(
-      (DESIGN_W - PAUSE_BTN.resume.w) / 2,
-      plate.yMax - PAUSE_BTN.resume.topDown - PAUSE_BTN.resume.h,
-      PAUSE_BTN.resume.w,
-      PAUSE_BTN.resume.h,
-    ),
+    rect: rect(cx - PAUSE_BTN.resume.w / 2, top + PAUSE_BTN.assist.h + gap, PAUSE_BTN.resume.w, PAUSE_BTN.resume.h),
   });
-
-  // Row 2 — 托管钮 400×112（稿 654:71；文案照稿、行为仍 = toggle-assist）。
   buttons.push({
     id: 'toggle-assist',
-    rect: rect(
-      (DESIGN_W - PAUSE_BTN.assist.w) / 2,
-      plate.yMax - PAUSE_BTN.assist.topDown - PAUSE_BTN.assist.h,
-      PAUSE_BTN.assist.w,
-      PAUSE_BTN.assist.h,
-    ),
+    rect: rect(cx - PAUSE_BTN.assist.w / 2, top, PAUSE_BTN.assist.w, PAUSE_BTN.assist.h),
   });
 
-  // Row 3 — 重玩本关 / 回主菜单：两枚 192×96、缝 16、整行与上两钮左沿对齐（稿 650:74/77）。
-  const smallY = plate.yMax - PAUSE_BTN.small.topDown - PAUSE_BTN.small.h;
-  const rowLeft = (DESIGN_W - (PAUSE_BTN.small.w * 2 + PAUSE_BTN.small.gap)) / 2;
-  buttons.push({
-    id: 'restart',
-    rect: rect(rowLeft, smallY, PAUSE_BTN.small.w, PAUSE_BTN.small.h),
-  });
-  buttons.push({
-    id: 'go-menu',
-    rect: rect(rowLeft + PAUSE_BTN.small.w + PAUSE_BTN.small.gap, smallY, PAUSE_BTN.small.w, PAUSE_BTN.small.h),
-  });
+  // 底双钮：直取模版钮行（216×76 距 24；热区 216×76 与视觉同框）。
+  const rowBtns = dlg.buttons;
+  buttons.push({ id: 'restart', rect: boxToRect(rowBtns[0]!.hit) });
+  buttons.push({ id: 'go-menu', rect: boxToRect(rowBtns[1]!.hit) });
 
-  _normal = { panel: plate, buttons, titleY: plate.yMax - PAUSE_BTN.titleTopDown };
+  _normal = {
+    panel: boxToRect(dlg.plate),
+    buttons,
+    titleY: dlg.titleCenter.cy,
+    closeRect: boxToRect(dlg.closeHit!),
+  };
+  _normalH = h;
   return _normal;
 }
 
-/** 冲刺面板：与普通面板同构三钮；`start-sprint` 入口仍隐藏（WXG-T-177）。 */
+/** 冲刺面板：与普通面板同构（`start-sprint` 入口仍隐藏，WXG-T-177）。 */
 function sprintLayout(): PausePanelLayout {
-  if (_sprint) return _sprint;
+  const h = liveDesignHeight();
+  if (_sprint && _sprintH === h) return _sprint;
   const full = normalLayout();
-  const buttons = full.buttons.filter((b) => b.id !== 'start-sprint');
-  _sprint = { panel: full.panel, buttons, titleY: full.titleY };
+  _sprint = full;
+  _sprintH = h;
   return _sprint;
 }
 
@@ -214,6 +211,14 @@ export class PausePanel {
   }
 
   /**
+   * `[WXG-T-1222]` 包 3：开合相位（模版动效单源投影；`ModalPhase` 变量恒名
+   * `modalState`，§20-3）。
+   */
+  get phase(): ModalPhase {
+    return this._modal.phase;
+  }
+
+  /**
    * True while the panel accepts taps — **including the entrance ramp**
    * (旧实现 open() 即进入可点态；关合期仍零响应，§8-1)。
    */
@@ -241,7 +246,10 @@ export class PausePanel {
    */
   hitTest(x: number, y: number, mode: GameMode): PausePanelAction | null {
     if (!this.interactive) return null;
-    for (const button of pausePanelLayout(mode).buttons) {
+    const layout = pausePanelLayout(mode);
+    // `[WXG-T-1222]` 包 3：右上叉与「继续」同语义（点击即恢复对局）。
+    if (rectContains(layout.closeRect, x, y)) return 'resume';
+    for (const button of layout.buttons) {
       if (rectContains(button.rect, x, y)) return button.id;
     }
     return null;

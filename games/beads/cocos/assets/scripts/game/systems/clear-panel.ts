@@ -7,17 +7,15 @@
  * 开合时钟与入场公式由四个结算弹窗共享（UI-33 ⇒ `result-panel.ts`）；布局与命中纯函数
  * 按 `ui-architecture-beads §8` 就地保留。
  *
- * 现役版面（`ux-spec §3.4` v1.58 · `[WXG-T-949]`，Figma `过关结算 269:44`）：
- *  - 布局：整张木牌 **545×585**（含四角铆钉 / 标题凹槽 / 自带阴影，牌顶距屏顶 356）；
- *    四类内容 = 星级 96×99 / 用时 / `+N 豆` / 未满 3★ 的差距提示（提示放双钮下方）；
- *    主钮 279×106（橙）+ 次钮 192×101（奶油），顶对齐、间隔 17。
- *  - 动画：星入场逐颗 150ms（`CLEAR_STAR_STEP_MS`）；**面板本身是静态卡** ——
- *    `[WXG-T-509]` A 案「静纸卡」定稿不接 `clearPanelProgress` 补间，
- *    `ResultPanelClock` 的 200 / 150ms 只作**可见 / 可点门**（入场即可点、退场零响应）。
- *    `[WXG-T-947]` 快照随之退场 `clearPanelProgress` / `clearPanelInteractive`（无消费者）。
+ * 现役版面（`[WXG-T-1222]` 包 3 spec §3.2-4，前版 `ux-spec §3.4` v1.58 `[WXG-T-949]`）：
+ *  - 布局：模版 `medium` 木牌 **549×586**（`computeDialogLayout('medium', 3, false)`，隐叉）；
+ *    内容带 `456×256`（星 76×3 间距 16 / 用时 / `+N 豆`+可选 `2×` 胶囊 176×56 / 差距提示）；
+ *    底三钮 = 模版钮行 `next`/`retry`/`menu`（146×76，热区 88）；临时 `replay` 钮挂牌框右上。
+ *  - 动画：星入场逐颗 150ms（`CLEAR_STAR_STEP_MS`）；面板 Q 弹动效走
+ *    `clearPanelModalState/Progress`（模版动效单源）。
  *
- * 布局与命中共用 {@link clearPanelLayout} 的**单份缓存**（布局与 `lastLevel` 无关；
- * 末关只改主钮文案）⇒ 图与热区不可能各说一套。
+ * 布局与命中共用 {@link clearPanelLayout} 的**单份缓存**（按 `liveDesignHeight()` 失效；
+ * 布局与 `lastLevel` 无关，末关只改主钮文案）⇒ 图与热区不可能各说一套。
  *
  * ⚠️ 与旧实现的差别（WXG-T-063）：`LEVEL_CLEAR` 此前是「1.4s 后自动进下一关」的占位，
  * 而 `ux-spec §4` 的流转表写的是「LEVEL_CLEAR → 下一关 / 去冲刺*(U1) → 玩法·n+1 / 玩法·冲刺」
@@ -25,31 +23,15 @@
  */
 
 import {
-  CLEAR_ACTION_H,
-  CLEAR_ACTION_W,
-  CLEAR_HINT_UP,
-  CLEAR_PAIR_GAP,
-  CLEAR_PANEL_SIZE,
-  CLEAR_PANEL_TOP_DOWN,
-  CLEAR_REWARD_DY,
-  CLEAR_RETRY_W,
-  CLEAR_ROW_BOTTOM,
-  CLEAR_ROW_LEFT,
-  CLEAR_SECONDARY_H,
-  CLEAR_SECONDARY_W,
-  CLEAR_STARS_DY,
-  CLEAR_STAR_GAP,
-  CLEAR_STAR_SIZE,
+  CLEAR_CONTENT_BAND,
   CLEAR_STAR_STEP_MS,
-  CLEAR_TIME_DY,
-  CLEAR_TITLE_DY,
-  DESIGN_H,
-  DESIGN_W,
-  dialogShiftY,
+  liveDesignHeight,
 } from '../config/tuning';
+import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import type { GameMode } from '../game/state';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
+import type { ModalPhase } from '../../framework/index';
 
 /**
  * 面板按钮能请求的四件事（动作由 `BeadsGame` 执行）。
@@ -63,21 +45,21 @@ export interface ClearButton {
 }
 
 export interface ClearPanelLayout {
-  /** 对话框底板（`[WXG-T-510]` 520×470，其他面板不受影响）。 */
+  /** 模版木牌框（`medium` 549×586，居中 + `dialogShiftY()`）。 */
   readonly panel: PanelRect;
-  /** 主钮 + 弱化次钮（`menu`）；`sprint` 入口仍隐藏。 */
+  /** 底三钮 + 临时 `replay` / `double-coins` 特化钮（热区框）。 */
   readonly buttons: readonly ClearButton[];
-  /** A2 木挂牌中心 y（= 面板上沿，挂牌骑在上沿）。 */
+  /** 标题中心 y（模版 `titleCenter`；绘制归 `drawDialogTemplate`）。 */
   readonly titleY: number;
-  /** 星级行中心 y。 */
+  /** 星级行中心 y（content 顶下 44）。 */
   readonly starsY: number;
-  /** 用时行中心 y。 */
+  /** 用时行中心 y（content 顶下 114）。 */
   readonly timeY: number;
-  /** 发豆行中心 y。 */
+  /** 发豆行中心 y（content 顶下 176）。 */
   readonly rewardY: number;
-  /** 差距提示行中心 y（仅未满 3★ 时画）。 */
+  /** 差距提示 / 每日品质分行中心 y（content 顶下 232；仅未满 3★ / 每日档画）。 */
   readonly hintY: number;
-  /** 内容区（545×465）：去掉标题凹槽后的牌内区域（星 / 用时 / 豆 / 提示 / 双钮）。 */
+  /** 模版内容带（`456×256`）：星 / 用时 / 豆 / 提示 / 特化钮锚定域。 */
   readonly content: PanelRect;
   /** 三颗星的中心 x（索引 0 = 最左）。 */
   readonly starX: readonly number[];
@@ -106,82 +88,73 @@ export const ZEN_CLEAR_PANEL_TITLE = '禅意完工';
 /** `[WXG-T-1190 · TODO-MT-04]` 每日通关面板标题（Q1=A：星 + 品质分 + 奖励行 + 三钮）。 */
 export const DAILY_CLEAR_PANEL_TITLE = '每日通关';
 
-/**
- * 回放入口小钮（**临时功能触发入口**，一期测试用）：独立 160×96，绝对坐标。
- * 对齐 Figma `过关结算 269:44` 的 `312:38`（x=463，牌坐标 top=385 ⇒ y-up 底 = 1334−385−96 = 853）。
- * 2026-11-20 用户令：暂时入口，**暂不考虑与木牌 / 双钮重叠**。
- */
-const REPLAY_ENTRY_W = 160;
-const REPLAY_ENTRY_H = 96;
-const REPLAY_ENTRY_X = 463;
-const REPLAY_ENTRY_BOTTOM = 853;
-
 function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
-let _layout: ClearPanelLayout | null = null;
-
-/** 静态几何，**单份缓存**（布局与 `lastLevel` 无关；末关只改主钮文案 ⇒ 不逐帧分配）。 */
-export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
-  return (_layout ??= build());
+/** `DialogBox`（y-up 下缘锚）→ `PanelRect`。 */
+function boxToRect(b: DialogBox): PanelRect {
+  return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
 }
 
+let _layout: ClearPanelLayout | null = null;
+let _layoutH = -1;
+
+/** 模版单源缓存（按 `liveDesignHeight()` 失效；布局与 `lastLevel` 无关 ⇒ 不逐帧分配）。 */
+export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
+  const h = liveDesignHeight();
+  if (_layout && _layoutH === h) return _layout;
+  _layout = build();
+  _layoutH = h;
+  return _layout;
+}
+
+/**
+ * `[WXG-T-1222]` 包 3（spec §3.2-4）：布局单源切 `computeDialogLayout('medium', 3, false)` ——
+ * 底三钮 `next`/`retry`/`menu` 直取 `dlg.buttons[0..2].hit`（146×76 行，热区 88）；
+ * 星 / 用时 / 豆+`2×`胶囊 / 差距提示严格落于 `456×256` 内容带（`CLEAR_CONTENT_BAND`）；
+ * 临时 `replay` 钮随牌框锚位（右缘内缩 170 / 顶缘下 108，随 `dialogShiftY()` 同源）。
+ */
 function build(): ClearPanelLayout {
-  const panel = rect(
-    (DESIGN_W - CLEAR_PANEL_SIZE.w) / 2,
-    // `[WXG-T-949]` Figma `过关结算 269:44`：牌顶距屏顶 356 ⇒ y-up 底 = 1334 − 356 − 585。
-    DESIGN_H - CLEAR_PANEL_TOP_DOWN - CLEAR_PANEL_SIZE.h + dialogShiftY(),
-    CLEAR_PANEL_SIZE.w,
-    CLEAR_PANEL_SIZE.h,
-  );
-  // `[WXG-T-949]` 双钮顶对齐（Figma 751 down）：主 279×106 + 次 192×101，间隔 17。
-  const rowTop = panel.yMin + CLEAR_ROW_BOTTOM + CLEAR_ACTION_H;
+  const band = CLEAR_CONTENT_BAND;
+  const dlg = computeDialogLayout('medium', 3, false);
+  const content = dlg.content;
+  const plate = boxToRect(dlg.plate);
+  const top = content.y + content.h;
+  const cx = content.x + content.w / 2;
   const buttons: ClearButton[] = [
-    {
-      id: 'next',
-      rect: rect(CLEAR_ROW_LEFT, rowTop - CLEAR_ACTION_H, CLEAR_ACTION_W, CLEAR_ACTION_H),
-    },
-    // `[WXG-T-226]` 重玩本关（用户裁 A：三钮一行；刷关 / 补 3★ 入口，走体力闸门）。
-    {
-      id: 'retry',
-      rect: rect(
-        CLEAR_ROW_LEFT + CLEAR_ACTION_W + CLEAR_PAIR_GAP,
-        rowTop - CLEAR_SECONDARY_H,
-        CLEAR_RETRY_W,
-        CLEAR_SECONDARY_H,
-      ),
-    },
-    {
-      id: 'menu',
-      rect: rect(
-        CLEAR_ROW_LEFT + CLEAR_ACTION_W + CLEAR_PAIR_GAP + CLEAR_RETRY_W + CLEAR_PAIR_GAP,
-        rowTop - CLEAR_SECONDARY_H,
-        CLEAR_SECONDARY_W,
-        CLEAR_SECONDARY_H,
-      ),
-    },
+    { id: 'next', rect: boxToRect(dlg.buttons[0]!.hit) },
+    // `[WXG-T-226]` 重玩本关（走体力闸门）。
+    { id: 'retry', rect: boxToRect(dlg.buttons[1]!.hit) },
+    { id: 'menu', rect: boxToRect(dlg.buttons[2]!.hit) },
     // `EP15-S4`：独立回放钮（临时触发入口；无录像时由调用方过滤掉）。
     {
       id: 'replay',
-      rect: rect(REPLAY_ENTRY_X, REPLAY_ENTRY_BOTTOM, REPLAY_ENTRY_W, REPLAY_ENTRY_H),
+      rect: rect(
+        plate.xMax - band.replayRightInset,
+        plate.yMax - band.replayTopDown,
+        band.replayW,
+        band.replayH,
+      ),
     },
   ];
-  // `[WXG-T-949]` 牌内三段：标题 / 星 / 用时 / 豆（Figma 距牌顶 92 / 193.5 / 278.5 / 345）。
-  const titleY = panel.yMax - CLEAR_TITLE_DY;  const starsY = panel.yMax - CLEAR_STARS_DY;
-  const timeY = panel.yMax - CLEAR_TIME_DY;
-  const rewardY = panel.yMax - CLEAR_REWARD_DY;
-  // `[WXG-T-1191 · TODO-MT-05]` 2× 领豆钮（spec §3.3 冻结几何）：`rect(385, rewardY−44, 230, 88)`
-  // ⇒ y=589..677，下缘离三钮顶 6px、上缘离 timeY 底 3px，整盒落牌内；显隐由 opts 门控。
-  buttons.push({ id: 'double-coins', rect: rect(385, rewardY - 44, 230, 88) });
-  // 差距提示是 Figma 未给的 <3★ 态：放双钮下方，⛔ 不改设计稿的三段节奏。
-  const hintY = panel.yMin + CLEAR_HINT_UP;
-  // 内容区 = 去掉标题凹槽（约 120）后的牌内区域（星 / 用时 / 豆 / 提示 / 双钮）。
-  const content = rect(panel.xMin, panel.yMin, panel.xMax - panel.xMin, panel.yMax - panel.yMin - 120);
-  const starsTotal = CLEAR_STAR_SIZE * 3 + CLEAR_STAR_GAP * 2;
-  const firstStar = (DESIGN_W - starsTotal) / 2 + CLEAR_STAR_SIZE / 2;
-  const starX = [0, 1, 2].map((i) => firstStar + i * (CLEAR_STAR_SIZE + CLEAR_STAR_GAP));
-  return { panel, buttons, titleY, starsY, timeY, rewardY, hintY, content, starX };
+  // 牌内四段行中心（spec §3.2-4：星 44 / 用时 114 / 豆 176 / 提示 232，距 content 顶）。
+  const titleY = dlg.titleCenter.cy;
+  const starsY = top - band.starsFromTop;
+  const timeY = top - band.timeFromTop;
+  const rewardY = top - band.rewardFromTop;
+  const hintY = top - band.hintFromTop;
+  // `[WXG-T-1191]` 2× 领豆钮：热区 176×88 右齐 content 右缘、垂直中心 = 奖例行。
+  buttons.push({
+    id: 'double-coins',
+    rect: rect(content.x + content.w - band.doubleW, rewardY - band.doubleHitH / 2, band.doubleW, band.doubleHitH),
+  });
+  // 内容区 = 模版内容带（456×256）。
+  const contentRect = rect(content.x, content.y, content.w, content.h);
+  const starsTotal = band.starSize * 3 + band.starGap * 2;
+  const firstStar = cx - starsTotal / 2 + band.starSize / 2;
+  const starX = [0, 1, 2].map((i) => firstStar + i * (band.starSize + band.starGap));
+  return { panel: plate, buttons, titleY, starsY, timeY, rewardY, hintY, content: contentRect, starX };
 }
 
 /** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项；`[WXG-T-1189]` 禅意走完工三钮文案表）。 */
@@ -245,6 +218,11 @@ export class ClearPanel {
 
   get progress(): number {
     return this._clock.progress;
+  }
+
+  /** `[WXG-T-1222]` 包 3：开合相位（模版动效单源投影；`ModalPhase` 恒名 `modalState`，§20-3）。 */
+  get phase(): ModalPhase {
+    return this._clock.phase;
   }
 
   /** 已入场的星数（`0..count`）：第 `i` 颗在 `i × CLEAR_STAR_STEP_MS` 时入场；退场中恒 0。 */

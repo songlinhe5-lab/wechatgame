@@ -11,22 +11,13 @@
 import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import {
-  CLEAR_ACTION_H,
-  CLEAR_ACTION_W,
-  CLEAR_PANEL_SIZE,
-  CLEAR_PANEL_TOP_DOWN,
-  CLEAR_RETRY_W,
-  CLEAR_REWARD_DY,
-  CLEAR_SECONDARY_H,
-  CLEAR_SECONDARY_W,
-  CLEAR_STARS_DY,
-  CLEAR_TIME_DY,
-  CLEAR_TITLE_DY,
+  CLEAR_CONTENT_BAND,
   DESIGN_H,
   DESIGN_W,
-  TOUCH_MIN,
+  TIMEOUT_TEXTURES,
   normalSettleScore,
 } from '../src/config/tuning.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import {
   CLEAR_PANEL_TITLE,
   ClearPanel,
@@ -36,6 +27,7 @@ import {
 } from '../src/systems/clear-panel.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
+import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { formatDurationCn } from '../src/view/ui-theme.js';
 import { createBeadsHarness, simpleTestLevel, advancePastClearWave, type Harness } from './helpers.js';
 
@@ -44,7 +36,14 @@ const NORMAL = { lastLevel: false } as const;
 function render(harness: Harness, patch: Partial<Harness['game']['snapshot']> = {}): readonly DrawCommand[] {
   const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
   builder.begin();
-  buildBeadsFrame(builder, { ...harness.game.snapshot, ...patch }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
+  // `[WXG-T-1222]` 包 3：默认钉静止态（`open`/1）——harness 快照的面板相位停在动效中段，
+  // 缺省覆盖会把整版缩放到非静止值（patch 可显式覆盖回动态相位）。
+  buildBeadsFrame(builder, {
+    ...harness.game.snapshot,
+    clearPanelModalState: 'open',
+    clearPanelProgress: 1,
+    ...patch,
+  }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
   return builder.end().commands;
 }
 
@@ -67,8 +66,8 @@ function tapButton(harness: Harness, id: 'next' | 'menu' | 'retry', lastLevel = 
   return harness.game.tapDesign((rect.xMin + rect.xMax) / 2, (rect.yMin + rect.yMax) / 2);
 }
 
-describe('结算页 v2 背板投放 / v1 背板清理（2026-11-21）', () => {
-  it('clear 帧恒发 v2 整张木牌，零 v1 纸面板 / 9-slice 木框 / 木纹标题牌', () => {
+describe('结算页背板（2026-11-21 v2 → [WXG-T-1222] 包 3 模版统一）', () => {
+  it('clear 帧恒发模版 medium 木牌（timeout plaque 九宫格），零 v1 纸面板 / 9-slice 木框 / 木纹标题牌 / 旧整张木牌', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel({ id: 95 })],
@@ -76,85 +75,93 @@ describe('结算页 v2 背板投放 / v1 背板清理（2026-11-21）', () => {
     });
     fillBoard(h);
     advancePastClearWave(h);
-    const cmds = render(h);
-    const blitIds = cmds
-      .filter((c) => c.kind === 'blit')
-      .map((c) => (c as { textureId: string }).textureId);
-    expect(blitIds.filter((id) => id === 'bitmap__ui_clear_panel_board'), 'v2 整张木牌').toHaveLength(1);
-    for (const old of [
-      'bitmap__ui_panel_frame_9s',
-      'bitmap__ui_panel_face_9s',
-      'bitmap__ui_wood_grain',
-    ]) {
-      expect(blitIds, `v1 旧件 ${old} 已清理`).not.toContain(old);
+    setMenuBitmapResolver((id) => id === TIMEOUT_TEXTURES.plaque);
+    try {
+      const cmds = render(h);
+      const blitIds = cmds
+        .filter((c) => c.kind === 'blit')
+        .map((c) => (c as { textureId: string }).textureId);
+      expect(blitIds.filter((id) => id === TIMEOUT_TEXTURES.plaque), '模版 medium 木牌').toHaveLength(1);
+      // 旧 `clearPanelBoard` 纹理随外壳统一退场（资产清理另单，spec §4 明确禁删纹理）。
+      expect(blitIds, 'v2 旧整张木牌退场').not.toContain('bitmap__ui_clear_panel_board');
+      for (const old of [
+        'bitmap__ui_panel_frame_9s',
+        'bitmap__ui_panel_face_9s',
+        'bitmap__ui_wood_grain',
+      ]) {
+        expect(blitIds, `v1 旧件 ${old} 已清理`).not.toContain(old);
+      }
+      expect(cmds.some((c) => c.kind === 'rect' && c.w === 380 && c.h === 96), 'v1 程序化标题牌退场').toBe(false);
+    } finally {
+      setMenuBitmapResolver(undefined);
     }
-    expect(cmds.some((c) => c.kind === 'rect' && c.w === 380 && c.h === 96), 'v1 程序化标题牌退场').toBe(false);
   });
 });
 
-describe('S7 结算面板 · 精简几何（ux-spec §3.4 v1.58）', () => {
-  it('木牌 545×585 距屏顶 356；牌内锚点按 Figma；主钮 279×106 + 次钮 192×101 顶对齐', () => {
+describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）', () => {
+  it('模版 medium 木牌居中；内容带四锚（44/114/176/232）；底三钮直取模版钮行热区；2× 胶囊右齐；replay 挂牌框右上', () => {
     const layout = clearPanelLayout(NORMAL);
+    const band = CLEAR_CONTENT_BAND;
+    const dlg = computeDialogLayout('medium', 3, false);
     const plate = layout.panel;
-    expect(plate.xMax - plate.xMin).toBe(CLEAR_PANEL_SIZE.w);
-    expect(plate.yMax - plate.yMin).toBe(CLEAR_PANEL_SIZE.h);
+    expect(plate.xMax - plate.xMin).toBe(dlg.plate.w);
+    expect(plate.yMax - plate.yMin).toBe(dlg.plate.h);
     expect((plate.xMin + plate.xMax) / 2).toBe(DESIGN_W / 2);
-    expect(plate.yMax).toBe(DESIGN_H - CLEAR_PANEL_TOP_DOWN);
-    // 牌内四锚距牌顶（Figma 92 / 193.5 / 278.5 / 345）。
-    expect(layout.titleY).toBe(plate.yMax - CLEAR_TITLE_DY);
-    expect(layout.starsY).toBe(plate.yMax - CLEAR_STARS_DY);
-    expect(layout.timeY).toBe(plate.yMax - CLEAR_TIME_DY);
-    expect(layout.rewardY).toBe(plate.yMax - CLEAR_REWARD_DY);
-    // `[2026-11-21]` v1 程序化标题牌（380×96）随旧背板清理退场 ⇒ 判据见下方 v2 背板 describe。
+    // 内容带四锚距 content 顶（spec §3.2-4：星 44 / 用时 114 / 豆 176 / 提示 232）。
+    const top = dlg.content.y + dlg.content.h;
+    expect(layout.titleY).toBe(dlg.titleCenter.cy);
+    expect(layout.starsY).toBe(top - band.starsFromTop);
+    expect(layout.timeY).toBe(top - band.timeFromTop);
+    expect(layout.rewardY).toBe(top - band.rewardFromTop);
+    expect(layout.hintY).toBe(top - band.hintFromTop);
 
-    // `[WXG-T-226]` 三钮一行（用户裁 A）+ 独立回放小钮（160×96，不动原行几何）。
-    // `[WXG-T-1191]` `double-coins` 恒进布局表（显隐由 opts/snapshot 门控）⇒ 三钮断言排除之，
-    // 另按 spec §3.3.2 冻结几何单独断言。
+    // `[WXG-T-1222]` 底三钮 = 模版钮行（146×76 视觉 / 88 热区），命中直取 `dlg.buttons[0..2].hit`。
+    // `[WXG-T-1191]` `double-coins` 恒进布局表（显隐由 opts/snapshot 门控）⇒ 三钮断言排除之。
     const actionButtons = layout.buttons.filter((b) => b.id !== 'replay' && b.id !== 'double-coins');
     expect(actionButtons.map((b) => b.id)).toEqual(['next', 'retry', 'menu']);
     const next = layout.buttons.find((b) => b.id === 'next')!;
     const retry = layout.buttons.find((b) => b.id === 'retry')!;
     const menu = layout.buttons.find((b) => b.id === 'menu')!;
-    expect(next.rect.xMax - next.rect.xMin).toBe(CLEAR_ACTION_W);
-    expect(next.rect.yMax - next.rect.yMin).toBe(CLEAR_ACTION_H);
-    expect(retry.rect.xMax - retry.rect.xMin).toBe(CLEAR_RETRY_W);
-    expect(menu.rect.xMax - menu.rect.xMin).toBe(CLEAR_SECONDARY_W);
-    // `[WXG-T-1191]` 2× 领豆钮冻结几何：rect(385, rewardY−44, 230, 88)，≥ TOUCH_MIN，
-    // 下缘离三钮顶 6px、整盒落牌内、与三钮/replay 零重叠（spec §3.3.2）。
-    const dbl = layout.buttons.find((b) => b.id === 'double-coins')!;
-    expect(dbl.rect.xMin).toBe(385);
-    expect(dbl.rect.xMax - dbl.rect.xMin).toBe(230);
-    expect(dbl.rect.yMax - dbl.rect.yMin).toBe(TOUCH_MIN);
-    expect(dbl.rect.yMin).toBe(layout.rewardY - 44);
-    expect(dbl.rect.yMin - next.rect.yMax).toBe(6);
-    expect(dbl.rect.xMax).toBeLessThan(plate.xMax);
-    expect(dbl.rect.yMin).toBeGreaterThan(menu.rect.yMax);
-    for (const b of [retry, menu]) {
-      expect(b.rect.yMax - b.rect.yMin).toBe(CLEAR_SECONDARY_H);
-      expect(b.rect.xMax - b.rect.xMin).toBeGreaterThanOrEqual(TOUCH_MIN);
+    for (const [i, b] of actionButtons.entries()) {
+      expect(b.rect.xMin).toBe(dlg.buttons[i]!.hit.x);
+      expect(b.rect.yMin).toBe(dlg.buttons[i]!.hit.y);
     }
-    // 同行**顶对齐**、主左→重玩→次回右、都在板内。
-    expect(next.rect.yMax).toBe(menu.rect.yMax);
+    // `[WXG-T-1191]` 2× 领豆钮：热区 176×88 右齐 content 右缘、垂直中心 = 奖例行（spec §3.2-4）。
+    const dbl = layout.buttons.find((b) => b.id === 'double-coins')!;
+    expect(dbl.rect.xMax - dbl.rect.xMin).toBe(band.doubleW);
+    expect(dbl.rect.yMax - dbl.rect.yMin).toBe(band.doubleHitH);
+    expect(dbl.rect.xMax).toBe(dlg.content.x + dlg.content.w);
+    expect((dbl.rect.yMin + dbl.rect.yMax) / 2).toBe(layout.rewardY);
+    // EP15-S4 回放小钮：160×96 挂牌框右上（右缘内缩 170 / 顶缘下 108 ⇒ 顶缘净空 12）。
+    const replay = layout.buttons.find((b) => b.id === 'replay')!;
+    expect(replay.rect.xMax - replay.rect.xMin).toBe(band.replayW);
+    expect(replay.rect.yMax - replay.rect.yMin).toBe(band.replayH);
+    expect(replay.rect.xMin).toBe(plate.xMax - band.replayRightInset);
+    expect(plate.yMax - replay.rect.yMax).toBe(band.replayTopDown - band.replayH);
+    // 行序与板内约束。
     expect(next.rect.xMax).toBeLessThan(retry.rect.xMin);
     expect(retry.rect.xMax).toBeLessThan(menu.rect.xMin);
     expect(next.rect.xMin).toBeGreaterThan(plate.xMin);
     expect(menu.rect.xMax).toBeLessThan(plate.xMax);
   });
 
-  it('四行自上而下：牌 > 星 > 用时 > 豆 > 提示（双钮下方），且全在 545×465 内容区内', () => {
+  it('四行自上而下：标题 > 星 > 用时 > 豆 > 提示 > 底钮（y-up），且全在 456×256 内容带内', () => {
     const l = clearPanelLayout(NORMAL);
+    const band = CLEAR_CONTENT_BAND;
     expect(l.titleY).toBeGreaterThan(l.starsY);
     expect(l.starsY).toBeGreaterThan(l.timeY);
     expect(l.timeY).toBeGreaterThan(l.rewardY);
     expect(l.rewardY).toBeGreaterThan(l.hintY);
-    // `[WXG-T-949]` Figma 未给 <3★ 态 ⇒ 提示放双钮下方，不再挤在豆与按钮之间。
-    expect(l.hintY).toBeLessThan(l.buttons[0]!.rect.yMin);
+    // spec §3.2-4：提示行居内容带底段（top−232），仍高于模版底钮行上沿（y-up）。
+    expect(l.hintY).toBeGreaterThan(l.buttons[0]!.rect.yMax);
 
     const inside = (y: number): boolean => y > l.content.yMin && y < l.content.yMax;
     for (const y of [l.starsY, l.timeY, l.rewardY, l.hintY]) expect(inside(y), `y=${y}`).toBe(true);
-    expect(l.content.xMax - l.content.xMin).toBe(545);
-    expect(l.content.yMax - l.content.yMin).toBe(465);
-    expect(l.starsY + 99 / 2).toBeLessThan(l.content.yMax);
+    const dlg = computeDialogLayout('medium', 3, false);
+    expect(l.content.xMax - l.content.xMin).toBe(dlg.content.w);
+    expect(l.content.yMax - l.content.yMin).toBe(dlg.content.h);
+    // 星（76 直径档，位图纵横 99/96）整颗在内容带内。
+    expect(l.starsY + (band.starSize * (99 / 96)) / 2).toBeLessThan(l.content.yMax);
   });
 
   it('标题 = 「过关」；主钮 / 弱化次钮文案', () => {
