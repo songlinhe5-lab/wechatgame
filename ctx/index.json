@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "b09c5fda54e8bf9072f6cced48005455806e801704f5f9041b5e541727bea423",
+      "sha256": "6e7441a318fffd17262c1aa577b35db87670eed7f6b02a66cfb0c024a33c9621",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "1db2de92fe64d28f479436be046b5ce92ea5da146e0618d9fe338eb9b9bbe922",
+      "sha256": "8db2742bed323dd8742bbf8af43203494282cd3c31fe6c32ddc5de70f0e71bb4",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 525 行 / 165968 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 525 行 / 166131 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -15258,9 +15258,9 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 81473,
+      "tokens": 81529,
       "lines": 519,
-      "sha256": "f270c193b63edc4e7f89bdb8eef3811a92f70032703f8617c252368dfa46f37c",
+      "sha256": "405709fd2bb55750984353a393d4e62f9ba3dadc38d14793d2f0a6cdac1ebc2d",
       "tier": "normal",
       "sections": [
         {
@@ -15268,7 +15268,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 520,
-          "tokens": 81454,
+          "tokens": 81510,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15439,7 +15439,7 @@
           "level": 2,
           "startLine": 138,
           "endLine": 516,
-          "tokens": 76401,
+          "tokens": 76457,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -101602,9 +101602,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 165968,
+      "tokens": 166131,
       "lines": 525,
-      "sha256": "68a970b31d84d6786a0c6ce94e29ae6fc68572e2942dcc9e0372034c667cb8ad",
+      "sha256": "57ee990cd6bfc57ae0863e21a2f08c55a7fd3bc200926c1d4719fb0d3cb97761",
       "tier": "hot",
       "sections": [
         {
@@ -101612,7 +101612,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 526,
-          "tokens": 165960,
+          "tokens": 166122,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -130425,32 +130425,30 @@
     },
     {
       "path": "production/specs/beads-dialog-title-texture/spec.md",
-      "tokens": 7922,
-      "lines": 251,
-      "sha256": "fee3b8e9746783ebd5313f5358c885b6b76df56cb55735e68def712f67003be7",
+      "tokens": 7994,
+      "lines": 253,
+      "sha256": "a5acb8e22d043edc71ed4f5206ae818cf86b0fcc4b122f8503373a4fc0db2d14",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框外壳统一 · 包 D：标题纹理字体资产与接线 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 252,
-          "tokens": 7898,
-          "summary": "Feature: beads-dialog-title-texture",
+          "endLine": 254,
+          "tokens": 7970,
+          "summary": "⛔ 状态（2026-12-10）：路线退役。 用户实测投放件 201.6 KB ⇒「代价太大，用系统字体」；留档 48 ",
           "keywords": [
             "Spec",
-            "Feature",
-            "beads",
-            "dialog",
-            "title",
-            "texture"
+            "对话框外壳统",
+            "标题纹理字体",
+            "资产与接线"
           ]
         },
         {
           "anchor": "§1 Why",
           "level": 2,
-          "startLine": 18,
-          "endLine": 26,
+          "startLine": 20,
+          "endLine": 28,
           "tokens": 194,
           "summary": "包 A/B/C 已把 17 个弹窗的标题统一到 drawDialogTitle 单一入口，但全部走缺图腿（UI_FONT",
           "keywords": [
@@ -130462,8 +130460,8 @@
         {
           "anchor": "§2 What Changes（**两阶段，阶段 2 依赖美术轨**）",
           "level": 2,
-          "startLine": 27,
-          "endLine": 44,
+          "startLine": 29,
+          "endLine": 46,
           "tokens": 532,
           "summary": "⚠ 本包不得自造资产（详见 §5）：无美术产能时完成阶段 1 即停下回报。",
           "keywords": [
@@ -130478,8 +130476,8 @@
         {
           "anchor": "§阶段 1 · 规格锁定与接线骨架（本包可独立完成）",
           "level": 3,
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 33,
+          "endLine": 37,
           "tokens": 90,
           "summary": "本 spec.md 的 §3 资产规格（画布 / 对齐 / 投影 / 尺寸 / 格式）定版，§7 待拍板项逐条回报用户。",
           "keywords": [
@@ -130494,8 +130492,8 @@
         {
           "anchor": "§阶段 2 · 资产投放与接线（**入口条件：美术轨交付 21 张 PNG 正本**）",
           "level": 3,
-          "startLine": 36,
-          "endLine": 44,
+          "startLine": 38,
+          "endLine": 46,
           "tokens": 355,
           "summary": "正本入 games/beads/design/art/final/assets/detail/dialog-title/",
           "keywords": [
@@ -130510,8 +130508,8 @@
         {
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
-          "startLine": 45,
-          "endLine": 157,
+          "startLine": 47,
+          "endLine": 159,
           "tokens": 3081,
           "summary": "",
           "keywords": [
@@ -130522,8 +130520,8 @@
         {
           "anchor": "§3.1 22 个 `titleKey` 逐条文案表（**已核代码；⛔ 不得凭记忆改文案**）",
           "level": 3,
-          "startLine": 47,
-          "endLine": 76,
+          "startLine": 49,
+          "endLine": 78,
           "tokens": 937,
           "summary": "1 levelDetail 关卡详情 meta-level-detail-page.ts:91 字面量 长板木牌 pla",
           "keywords": [
@@ -130538,8 +130536,8 @@
         {
           "anchor": "§3.2 资产规格（**出图前必须定版；⛔ 不得先出图后补规格**）",
           "level": 3,
-          "startLine": 77,
-          "endLine": 94,
+          "startLine": 79,
+          "endLine": 96,
           "tokens": 928,
           "summary": "设计字号 64px（= UI_FONT.detailTitle bold 64px） 与包 A 缺图腿逐字一致 ⇒ 换图",
           "keywords": [
@@ -130554,8 +130552,8 @@
         {
           "anchor": "§3.3 五处接线（**逐条机械可验；⛔ 不得漏接**）",
           "level": 3,
-          "startLine": 95,
-          "endLine": 141,
+          "startLine": 97,
+          "endLine": 143,
           "tokens": 655,
           "summary": "① games/beads/src/config/tuning/dialog.ts（包 A 产物，本包只填值、⛔ 不改结",
           "keywords": [
@@ -130570,8 +130568,8 @@
         {
           "anchor": "§3.4 数值真源与门禁阈值",
           "level": 3,
-          "startLine": 142,
-          "endLine": 157,
+          "startLine": 144,
+          "endLine": 159,
           "tokens": 472,
           "summary": "设计字号 view/ui-theme.ts::UI_FONT.detailTitle bold 64px",
           "keywords": [
@@ -130586,8 +130584,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 158,
-          "endLine": 190,
+          "startLine": 160,
+          "endLine": 192,
           "tokens": 777,
           "summary": "",
           "keywords": [
@@ -130599,8 +130597,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 160,
-          "endLine": 167,
+          "startLine": 162,
+          "endLine": 169,
           "tokens": 201,
           "summary": "games/beads/design/art/final/assets/detail/dialog-title/*.pn",
           "keywords": [
@@ -130615,8 +130613,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 168,
-          "endLine": 177,
+          "startLine": 170,
+          "endLine": 179,
           "tokens": 239,
           "summary": "games/beads/src/config/tuning/dialog.ts（仅填 DIALOG_TITLE_TEXT",
           "keywords": [
@@ -130631,8 +130629,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 178,
-          "endLine": 190,
+          "startLine": 180,
+          "endLine": 192,
           "tokens": 319,
           "summary": "⛔ 任何 .scene / .prefab 文件（L1）；.meta 只允许编辑器签发（cocos:import-met",
           "keywords": [
@@ -130647,8 +130645,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 191,
-          "endLine": 201,
+          "startLine": 193,
+          "endLine": 203,
           "tokens": 281,
           "summary": "❌ 改任何弹窗的绘制调用点（底板 / 叉 / 按钮 / 进出场）—— 包 B/C 已收口",
           "keywords": [
@@ -130660,8 +130658,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 202,
-          "endLine": 233,
+          "startLine": 204,
+          "endLine": 235,
           "tokens": 1535,
           "summary": "",
           "keywords": [
@@ -130673,8 +130671,8 @@
         {
           "anchor": "§Scenario 1: 22 键 ↔ 21 图 ↔ 21 登记 三方一致",
           "level": 3,
-          "startLine": 204,
-          "endLine": 207,
+          "startLine": 206,
+          "endLine": 209,
           "tokens": 140,
           "summary": "WHEN 逐一核对 DIALOG_TITLE_TEXTURES（22 键）/ DIALOG_TITLE_BOX（22 键",
           "keywords": [
@@ -130689,8 +130687,8 @@
         {
           "anchor": "§Scenario 2: 锚点等价性（**硬验收**）",
           "level": 3,
-          "startLine": 208,
-          "endLine": 211,
+          "startLine": 210,
+          "endLine": 213,
           "tokens": 258,
           "summary": "WHEN 同一 (cx, cy, titleKey, text, fill) 分别走纹理腿（id 非空 + resolv",
           "keywords": [
@@ -130705,8 +130703,8 @@
         {
           "anchor": "§Scenario 3: `NO_TRIM_TEXTURE_IDS` 生效（真机项 `[R]`）",
           "level": 3,
-          "startLine": 212,
-          "endLine": 215,
+          "startLine": 214,
+          "endLine": 217,
           "tokens": 215,
           "summary": "WHEN 逐张读 21 件投放件的 .meta，遍历 subMetas 取含 rawWidth 的那一枚（sprite-",
           "keywords": [
@@ -130721,8 +130719,8 @@
         {
           "anchor": "§Scenario 4: 资产门禁三判据",
           "level": 3,
-          "startLine": 216,
-          "endLine": 219,
+          "startLine": 218,
+          "endLine": 221,
           "tokens": 127,
           "summary": "WHEN 执行 pnpm run check:assets",
           "keywords": [
@@ -130737,8 +130735,8 @@
         {
           "anchor": "§Scenario 5: 包体差分复算（K-051）",
           "level": 3,
-          "startLine": 220,
-          "endLine": 223,
+          "startLine": 222,
+          "endLine": 225,
           "tokens": 110,
           "summary": "WHEN 记录投放前 pnpm run check:size 基线 → 投放 21 张 → 复跑",
           "keywords": [
@@ -130753,8 +130751,8 @@
         {
           "anchor": "§Scenario 6: 金样本 11 态全量官采重抓 + 逐条登记",
           "level": 3,
-          "startLine": 224,
-          "endLine": 227,
+          "startLine": 226,
+          "endLine": 229,
           "tokens": 161,
           "summary": "WHEN 在干净锚执行官方 tests/ui-golden-capture.ts 重抓（比较基线 = 包 C 合入后的夹",
           "keywords": [
@@ -130769,8 +130767,8 @@
         {
           "anchor": "§Scenario 7: 边界 / 空状态 / 异常 + 变异自证（K-144）",
           "level": 3,
-          "startLine": 228,
-          "endLine": 233,
+          "startLine": 230,
+          "endLine": 235,
           "tokens": 408,
           "summary": "WHEN ① 位图 resolver 全部报未就绪；② 单张图 404（MENU_FILE 漏登记 / 投放件缺失）；③",
           "keywords": [
@@ -130785,8 +130783,8 @@
         {
           "anchor": "§7 待拍板项（**阻断项：未拍板不得出图 / 不得投放**）",
           "level": 2,
-          "startLine": 234,
-          "endLine": 246,
+          "startLine": 236,
+          "endLine": 248,
           "tokens": 656,
           "summary": "颜色与投影均烘进 PNG ⇒ 出图后改色 = 21 张全部重出；以下 8 项须在阶段 1 结束时逐条回报用户。",
           "keywords": [
@@ -130800,8 +130798,8 @@
         {
           "anchor": "§8 依赖与顺序",
           "level": 2,
-          "startLine": 247,
-          "endLine": 252,
+          "startLine": 249,
+          "endLine": 254,
           "tokens": 120,
           "summary": "强前置：包 A（WXG-T-1207）→ 包 B（WXG-T-1208）→ 包 C（WXG-T-1209）全部合入。",
           "keywords": [

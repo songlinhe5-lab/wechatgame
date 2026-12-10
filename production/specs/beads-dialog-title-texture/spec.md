@@ -1,5 +1,7 @@
 # 对话框外壳统一 · 包 D：标题纹理字体资产与接线 Spec
 
+> **⛔ 状态（2026-12-10）：路线退役。** 用户实测投放件 201.6 KB ⇒「代价太大，用系统字体」；留档 48 件已出库，代码恒空表与位图分支保留（详见 `production/TASKS.md` WXG-T-1210）。
+
 - **Feature**: `beads-dialog-title-texture`
 - **Task ID**: `WXG-T-1210`
 - **Target**: `beads`
