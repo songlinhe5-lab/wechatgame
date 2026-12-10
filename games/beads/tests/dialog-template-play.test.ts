@@ -53,6 +53,7 @@ import {
   type DialogBox,
 } from '../src/config/tuning/dialog.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
+import { drawDialogTemplate } from '../src/view/dialog-template.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { UI_FONT, scrimFill } from '../src/view/ui-theme.js';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（真帧取证断言用）。
@@ -176,6 +177,39 @@ describe('包 3 回归门 · Scenario 1 全量切入与静态零残留', () => {
       expect(DIRECT_CHROME.test(readCode(rel)), `${rel} 直调四件套`).toBe(false);
     }
     expect(/from\s+['"].*dialog-shell/.test(readCode('view/view-model.ts')), 'view-model 零 dialog-shell import').toBe(false);
+  });
+
+  // `[WXG-T-1222 后续 · §20-1 收口]` 结算两张特化钮（回放 / 2× 领豆）改由 kit 代画：
+  // 金样 `clear` 态已证「可见两枚 = 命令流逐字等价」，本例守另一腿 = 隐藏门与时序。
+  it('kit 代画特化钮：visible=false 零命令，可见时紧跟内容腿且先于底钮行', () => {
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin();
+    drawDialogTemplate(
+      b,
+      DEFAULT_PALETTE,
+      computeDialogLayout('medium', 1, false),
+      {
+        titleKey: 'clear',
+        title: '通关',
+        buttons: [{ label: '确定', variant: 'confirm' }],
+        extraButtons: [
+          { label: '甲', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, x: 40, y: 300, w: 120, h: 56, visible: true },
+          { label: '乙', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 40, y: 200, w: 120, h: 56, visible: false },
+        ],
+      },
+      (bb) => {
+        bb.rect(1, 1, 2, 2, { fill: '#ff0000' });
+      },
+    );
+    const cmds = b.end().commands;
+    const textAt = (t: string): number =>
+      cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === t);
+    expect(textAt('乙'), '隐藏钮零命令（不占位不绘）').toBe(-1);
+    const anchor = cmds.findIndex((c) => c.kind === 'rect' && (c as { fill?: string }).fill === '#ff0000');
+    const jia = textAt('甲');
+    expect(jia, '可见钮已绘').toBeGreaterThan(-1);
+    expect(anchor, '特化钮在内容腿之后').toBeLessThan(jia);
+    expect(jia, '特化钮在底钮行之前').toBeLessThan(textAt('确定'));
   });
 
   it('8 弹窗宿主全部经 drawDialogTemplate 且零内联遮罩（遮罩全走平级前置容器）', () => {

@@ -55,7 +55,6 @@ import {
   sprintSettleRows,
 } from '../systems/sprint-settle.js';
 import { drawLevelThumb } from './menu-signage.js';
-import { drawDialogActionButton } from './dialog-shell.js';
 import {
   confettiFrame,
   confettiIsForeground,
@@ -68,6 +67,7 @@ import {
   computeDialogLayout,
   drawDialogTemplate,
   type DialogBox,
+  type DialogExtraButtonSpec,
   type MutableDialogButtonSpec,
 } from './dialog-template.js';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
@@ -600,6 +600,14 @@ const CLEAR_BTN_BUF: MutableDialogButtonSpec[] = [
 ];
 /** 底三钮 id 序（与 `CLEAR_BTN_BUF` 槽位一一对应）。 */
 const CLEAR_ROW_IDS = ['next', 'retry', 'menu'] as const;
+/**
+ * `[WXG-T-1222 后续 · §20-1 收口]` 两张特化钮写槽（回放 / 2× 领豆）：几何与可见门每帧刷进
+ * kit 的 `extraButtons`，⛔ 页面侧不再直调 `drawDialogActionButton`（热路径零分配）。
+ */
+const CLEAR_EXTRA_BUF: DialogExtraButtonSpec[] = [
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.clearMenu, x: 0, y: 0, w: 0, h: 0, visible: false },
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 0, y: 0, w: 0, h: 0, visible: false },
+];
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 版面经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _clearSnap: BeadsSnapshot | null = null;
 let _clearPalette: BeadsPalette | null = null;
@@ -634,6 +642,31 @@ function drawClearPanel(
   _clearSnap = snap;
   _clearPalette = palette;
   _clearLayout = clearPanelLayout(snap.clearLastLevel ? CLEAR_OPTS_LAST : CLEAR_OPTS_NORMAL);
+  // 特化钮两枚：可见门与命中侧同门（无录像 / 无 2× 额度 ⇒ `visible=false` 整条不绘，
+  // 隐藏时不拼文案 = 零分配）；坐标取 `clearPanelLayout` 的 buttons[3] / [4]（与热区同源）。
+  const extra0 = CLEAR_EXTRA_BUF[0]!;
+  extra0.visible = snap.clearReplayAvailable;
+  if (extra0.visible) {
+    const rr = _clearLayout.buttons[3]!.rect;
+    extra0.label = clearPanelLabel('replay', snap.clearLastLevel, snap.mode);
+    extra0.pressed = snap.pressedButton === 'replay';
+    extra0.x = rr.xMin;
+    extra0.y = rr.yMin;
+    extra0.w = rr.xMax - rr.xMin;
+    extra0.h = rr.yMax - rr.yMin;
+  }
+  const extra1 = CLEAR_EXTRA_BUF[1]!;
+  extra1.visible = snap.clearDoubleAvailable;
+  if (extra1.visible) {
+    const bandBtn = _clearLayout.buttons[4]!.rect;
+    extra1.label = clearPanelLabel('double-coins', snap.clearLastLevel, snap.mode);
+    extra1.pressed = snap.pressedButton === 'double-coins';
+    // 视觉 56 高居中于 88 热区（spec §3.2-4）。
+    extra1.x = bandBtn.xMin;
+    extra1.y = bandBtn.yMin + (CLEAR_CONTENT_BAND.doubleHitH - CLEAR_CONTENT_BAND.doubleVisualH) / 2;
+    extra1.w = CLEAR_CONTENT_BAND.doubleW;
+    extra1.h = CLEAR_CONTENT_BAND.doubleVisualH;
+  }
   drawDialogTemplate(
     builder,
     palette,
@@ -648,6 +681,7 @@ function drawClearPanel(
       progress: snap.clearPanelProgress,
       reduceMotion: snap.reduceMotion,
       buttons: CLEAR_BTN_BUF,
+      extraButtons: CLEAR_EXTRA_BUF,
     },
     drawClearContentLeg,
   );
@@ -785,39 +819,8 @@ function drawClearContent(
     });
   }
 
-  // 特化钮 ①：临时回放钮（EP15-S4；无录像 ⇒ 不绘，命中侧同门零热区）。
-  if (snap.clearReplayAvailable) {
-    const r = layout.buttons[3]!.rect;
-    const label = clearPanelLabel('replay', snap.clearLastLevel, snap.mode);
-    const pressed = snap.pressedButton === 'replay';
-    const x = frameX(geo, r.xMin);
-    const w = frameLen(geo, r.xMax - r.xMin);
-    const h = frameLen(geo, r.yMax - r.yMin);
-    // [用户 2026-12-10 令「所有对话框底部按钮走通用按钮样式」] 回放钮 = 通用木面 cancel 钮
-    // （`drawDialogActionButton`，与「重玩/回主界面」同源；按下位移由钮内 `pressOffset` 负责，故传未位移的 y）。
-    drawDialogActionButton(
-      b, x, frameY(geo, r.yMin), w, h, label, frameFont(geo, UI_FONT.clearMenu),
-      'cancel', false, pressed, snap.reduceMotion,
-    );
-  }
-
-  // 特化钮 ②：`[WXG-T-1191]` 2× 领豆胶囊（spec §3.2-4：视觉 56 高居中于 88 热区，右齐 content）。
-  if (snap.clearDoubleAvailable) {
-    const bandBtn = layout.buttons[4]!.rect;
-    const label = clearPanelLabel('double-coins', snap.clearLastLevel, snap.mode);
-    const pressed = snap.pressedButton === 'double-coins';
-    const dblH = band.doubleVisualH;
-    const vy = bandBtn.yMin + (band.doubleHitH - dblH) / 2;
-    const x = frameX(geo, bandBtn.xMin);
-    const y = frameY(geo, vy);
-    const w = frameLen(geo, band.doubleW);
-    const h = frameLen(geo, dblH);
-    // 2× 领豆胶囊同走通用木面 confirm 钮（视觉 56 高居中于 88 热区）。
-    drawDialogActionButton(
-      b, x, y, w, h, label, frameFont(geo, UI_FONT.label),
-      'confirm', false, pressed, snap.reduceMotion,
-    );
-  }
+  // 特化钮（回放 / 2× 领豆）已于 `[WXG-T-1222 后续 · §20-1 收口]` 改由 kit 的
+  // `drawDialogTemplate({ extraButtons })` 绘制（时序不变 = 内容腿之后、底钮行之前）。
 }
 
 

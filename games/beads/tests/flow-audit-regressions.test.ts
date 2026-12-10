@@ -42,7 +42,7 @@ import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { createSnapshot } from '../src/game/state.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, TRAY_DOT_INK, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, TRAY_DOT_INK, withAlpha } from '../src/view/palette.js';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 

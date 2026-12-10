@@ -81,10 +81,24 @@ export interface MutableDialogButtonSpec {
   pressed: boolean;
   font: string;
 }
+/**
+ * `[WXG-T-1222 后续 · §20-1 收口]` **特化钮**写槽 = 与底钮行同款通用木面钮，但位置不走
+ * `computeDialogLayout` 的等分槽（如结算的「回放」居牌框右上、「2× 领豆」右齐内容带）。
+ * 坐标为**设计空间**矩形（y-up 下缘锚），由 kit 统一 `frame*` 换算 ⇒ 页面侧 ⛔ 不再直调
+ * 四件套（§20-1）；`visible = false` ⇒ 整条不绘（热区侧由 systems 同门自守）。
+ */
+export interface DialogExtraButtonSpec extends MutableDialogButtonSpec {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  visible: boolean;
+}
 /** 整版绘制入参（零游戏状态；全部为只读展示数据，L5）。 */
 export interface DialogTemplateSpec {
   readonly titleKey: DialogTitleKey; readonly title: string; readonly titleFill?: string;
   readonly closePressed?: boolean; readonly buttons?: readonly DialogButtonSpec[];
+  readonly extraButtons?: readonly DialogExtraButtonSpec[];
   readonly contentFrame?: boolean; readonly clipContent?: boolean;
   readonly modalState?: ModalPhase; readonly progress?: number;
   readonly motion?: DialogMotionPreset; readonly reduceMotion?: boolean;
@@ -204,6 +218,21 @@ export function drawDialogTemplate(
         }
       } else {
         drawContent(builder, _contentGeoBuf, geo);
+      }
+    }
+    // `[WXG-T-1222 后续 · §20-1 收口]` 特化钮（内容腿同款、非底钮行）：四件套只在 kit 内绘，
+    // 时序紧接内容腿 ⇒ 与页面侧自绘的命令流逐字等价（金样零漂移，判据见 §12 登记）。
+    const extras = spec.extraButtons;
+    if (extras !== undefined) {
+      for (let i = 0; i < extras.length; i += 1) {
+        const e = extras[i]!;
+        if (!e.visible) continue;
+        drawDialogActionButton(
+          builder,
+          frameX(geo, e.x), frameY(geo, e.y), frameLen(geo, e.w), frameLen(geo, e.h),
+          e.label, frameFont(geo, e.font), e.variant,
+          e.highlighted, e.pressed, spec.reduceMotion === true,
+        );
       }
     }
     const buttons = spec.buttons;
