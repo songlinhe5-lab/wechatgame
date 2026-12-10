@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4602,
       "lines": 149,
-      "sha256": "3a99aa5a6c57f347b2f5647266c501662fa6e1270e1df6353eb96d433eb75317",
+      "sha256": "f65f47e543e563537b16d4b7a8a9a9818139f1a01e95015827db4a31f2e90d91",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 563238 16174 normal",
+          "summary": "1 production/TASKS-DETAIL.md 564231 16214 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f77e2f383256a1cf573cc33494edc2c378331a106d516f7d3169ba45fd4a23f7",
+      "sha256": "909b9847dc6fc963e1d15450dac0ab4f07c09369100c1801fbac102c79e09c5e",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 521 行 / 165010 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 524 行 / 165640 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+522 · §待排（backlog，无号，立项时领取…=492+31",
+          "summary": "§WXG 任务台账（SSOT）=1+525 · §待排（backlog，无号，立项时领取…=495+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16174 行 / 563238 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16214 行 / 564231 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16175 · §WXG-T-1211=15876+42 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16215 · §WXG-T-1214=15970+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -40340,6 +40340,137 @@
       ]
     },
     {
+      "path": "games/beads/design/proposals/sec3-6-powerup-price-gradient-change.md",
+      "tokens": 1949,
+      "lines": 75,
+      "sha256": "826c979f42484b0ed7643003f4801380bb2c118ca312cb38e1ad66c621a05d74",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§3.6 变更单：道具恢复价格梯度（熨贴片 150 / 抖豆筛 80 / 扫豆刷 60）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 76,
+          "tokens": 1919,
+          "summary": "文档性质 §3 冻结常量变更单（已拍板 · 待工程批原子落码）。本批（WXG-T-1228 数值轨）完成 207 关 b",
+          "keywords": [
+            "§3.6",
+            "§3",
+            "WXG",
+            "变更单",
+            "道具恢复价格",
+            "梯度"
+          ]
+        },
+        {
+          "anchor": "§1 变更内容",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 23,
+          "tokens": 280,
+          "summary": "POWERUP_BUY_PRICES —（原三件共用单常量 POWERUP_BUY_PRICE = 100） { win",
+          "keywords": [
+            "§1",
+            "POWERUP_BUY_PRICES",
+            "POWERUP_BUY_PRICE",
+            "win",
+            "变更内容"
+          ]
+        },
+        {
+          "anchor": "§2 变更动因与 207 关复跑证据",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 45,
+          "tokens": 569,
+          "summary": "",
+          "keywords": [
+            "§2",
+            "变更动因与",
+            "关复跑证据"
+          ]
+        },
+        {
+          "anchor": "§2.1 为什么改（解决 v1.95 同价 100 导致的退化策略）",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 101,
+          "summary": "powerups-v2.md §5.3-g 已登记：三件统一 100 豆后，熨贴片在单次归位量、每颗豆价、清零总成本三维",
+          "keywords": [
+            "§5.3",
+            "powerups",
+            "为什么改",
+            "解决",
+            "同价",
+            "导致的退化策"
+          ]
+        },
+        {
+          "anchor": "§2.2 全库 207 关复跑摘要（详见 `phase1-p0-bot-sim-20261210.md` §1）",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 45,
+          "tokens": 422,
+          "summary": "熨贴片每颗豆价（全池清零均 / 首次） 3.82 / 2.73 5.74 / 4.09 抬升至大面积高阶突围位",
+          "keywords": [
+            "phase1-p0-bot-sim-20261210.md",
+            "§1",
+            "phase1",
+            "bot",
+            "sim",
+            "全库"
+          ]
+        },
+        {
+          "anchor": "§3 与历史裁定的关系（K-053 留痕）",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 55,
+          "tokens": 165,
+          "summary": "v1.95（2026-10-26 六次裁定 B）：三件统一 100 豆 取代并划线留档（由 2026-12-10 D-3",
+          "keywords": [
+            "§3",
+            "与历史裁定的",
+            "关系",
+            "留痕"
+          ]
+        },
+        {
+          "anchor": "§4 下游施工影响清单（工程批白名单参考）",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 69,
+          "tokens": 405,
+          "summary": "games/beads/design/gdd/systems-index.md §3.6 + systems-index",
+          "keywords": [
+            "§4",
+            "§3.6",
+            "games",
+            "beads",
+            "design",
+            "gdd"
+          ]
+        },
+        {
+          "anchor": "§5 工程落码动作序（待干净工作树执行）",
+          "level": 2,
+          "startLine": 70,
+          "endLine": 76,
+          "tokens": 160,
+          "summary": "1. 先改文档：systems-index.md §3.6 + changelog + powerups-v2.md §",
+          "keywords": [
+            "§5",
+            "§3.6",
+            "systems",
+            "index",
+            "changelog",
+            "powerups"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/sec3-color-max-35-and-mis-max.md",
       "tokens": 10521,
       "lines": 240,
@@ -41088,17 +41219,17 @@
     },
     {
       "path": "games/beads/design/proposals/star-economy-and-retention.md",
-      "tokens": 22195,
-      "lines": 763,
-      "sha256": "cf47eb90ced77c4a3121ecf078628816df67bf9e09247848e5a25f86f5f77400",
+      "tokens": 23776,
+      "lines": 812,
+      "sha256": "060cc32df200dd62db3f59d79cb0269faebd14564d8d3146d3f4912ce68a40c4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§提案 · 待裁｜星级经济与日常留存（Star Economy & Retention）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 764,
-          "tokens": 22169,
+          "endLine": 813,
+          "tokens": 23750,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v0.6 · 任务号 WXG-T-425（v0.6 = 托盘扩容移",
           "keywords": [
             "Star",
@@ -41805,19 +41936,19 @@
           ]
         },
         {
-          "anchor": "§15 消耗品体系重设计（v0.6 · 用户 2026-10-26 令）· ⛔ **已被 §16 取代**",
+          "anchor": "§15 消耗品体系重设计（v0.6 · 用户 2026-10-26 令）· ⛔ **已被 `gdd/powerups-v2.md` 取代**（原注「§16」未落盘，按 `systems-index §3.6 W-3` 订正指针；现行道具梯度变更单见 `proposals/sec3-6-powerup-price-gradient-change.md`）",
           "level": 2,
           "startLine": 649,
           "endLine": 751,
           "tokens": 2503,
           "summary": "⛔ 本节整体作废（用户 2026-10-26：「清除之前道具」）——三道具（solver 40% / solverRan",
           "keywords": [
+            "gdd/powerups-v2.md",
+            "systems-index §3.6 W-3",
             "§16",
-            "solver",
-            "solverRan",
-            "消耗品体系重",
-            "设计",
-            "用户"
+            "§3.6",
+            "gdd",
+            "powerups"
           ]
         },
         {
@@ -41916,14 +42047,73 @@
           "anchor": "§附录 · 一句话规则卡（可直接抄进加载提示）",
           "level": 2,
           "startLine": 752,
-          "endLine": 764,
-          "tokens": 323,
+          "endLine": 766,
+          "tokens": 324,
           "summary": "每关最多三颗星，拼得越快星越多；重复打不会掉星。",
           "keywords": [
             "附录",
             "一句话规则卡",
             "可直接抄进加",
             "载提示"
+          ]
+        },
+        {
+          "anchor": "§17 一期经济再平衡与 30 天出口梯度（v0.7 · WXG-T-1233）",
+          "level": 2,
+          "startLine": 767,
+          "endLine": 813,
+          "tokens": 1506,
+          "summary": "上游裁定（2026-12-10 · WXG-T-1223 D-7 拍板）：恪守「产出不砍」（2026-10-26）与「不",
+          "keywords": [
+            "WXG",
+            "一期经济再平",
+            "衡与",
+            "天出口梯度"
+          ]
+        },
+        {
+          "anchor": "§17.1 现役产销核对（全取生产 `tuning` 真源）",
+          "level": 3,
+          "startLine": 771,
+          "endLine": 782,
+          "tokens": 289,
+          "summary": "首通奖励 普通 [20,30,40] = 90/关；BOSS [40,60,80] = 180/关；标准章（8+1）= ",
+          "keywords": [
+            "tuning",
+            "BOSS",
+            "现役产销核对",
+            "全取生产",
+            "真源"
+          ]
+        },
+        {
+          "anchor": "§17.2 一期扩容出口价目表（总池 **10,600 豆 · 19 件**）",
+          "level": 3,
+          "startLine": 783,
+          "endLine": 795,
+          "tokens": 398,
+          "summary": "首周（现役） 珠面 3 + 台垫 1 cool-violet 150 / matte 200 / jelly 300 /",
+          "keywords": [
+            "cool",
+            "violet",
+            "matte",
+            "jelly",
+            "一期扩容出口",
+            "价目表"
+          ]
+        },
+        {
+          "anchor": "§17.3 30 天 / 45 天分档现金流仿真（可复算）",
+          "level": 3,
+          "startLine": 796,
+          "endLine": 813,
+          "tokens": 609,
+          "summary": "假设按单价升序逐件买断；第 9 关为 BOSS；道具微耗按梯度新价（150/80/60）折算日均；M2/M3 含每日备料",
+          "keywords": [
+            "BOSS",
+            "天分档现金流",
+            "仿真",
+            "可复算"
           ]
         }
       ]
@@ -80993,17 +81183,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 13465,
-      "lines": 67,
-      "sha256": "0b74e93d329e61fc11597cf48f737d1ec2e54136b2caaba368684eb8c6e6213a",
+      "tokens": 13269,
+      "lines": 64,
+      "sha256": "c17c88c3c73603d7ffbe7b6bd1bb4a39fb392efd8656a90fe159b5f0196a8ced",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 68,
-          "tokens": 13452,
+          "endLine": 65,
+          "tokens": 13257,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -81018,17 +81208,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 563238,
-      "lines": 16174,
-      "sha256": "9ae834d95f021f7a9c12e157772fa390965a1a37c7891e8cb815ed1226a4afa7",
+      "tokens": 564231,
+      "lines": 16214,
+      "sha256": "6c62b1b3dc92852a7c41660e087fe94f27400d7038e2860400c438072a46dd98",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16175,
-          "tokens": 563221,
+          "endLine": 16215,
+          "tokens": 564215,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101222,22 +101412,64 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1228",
+          "level": 2,
+          "startLine": 16176,
+          "endLine": 16188,
+          "tokens": 331,
+          "summary": "标题：beads·道具价格梯度（150/80/60）bot复跑与§3.6变更",
+          "keywords": [
+            "§3.6",
+            "WXG",
+            "beads",
+            "bot"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1233",
+          "level": 2,
+          "startLine": 16189,
+          "endLine": 16200,
+          "tokens": 306,
+          "summary": "标题：beads·经济再平衡落盘（star-economy §17）与出口梯度",
+          "keywords": [
+            "§17",
+            "WXG",
+            "beads",
+            "star",
+            "economy"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1242",
+          "level": 2,
+          "startLine": 16201,
+          "endLine": 16215,
+          "tokens": 346,
+          "summary": "标题：beads·bot 全池207关仿真对照（S1/S2/S5）",
+          "keywords": [
+            "WXG",
+            "beads",
+            "bot"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 165010,
-      "lines": 521,
-      "sha256": "2e42b10bcf0b37e37417401c9d0d07ed46fa548217dfb6ac19e7f9d4327b2ec3",
+      "tokens": 165640,
+      "lines": 524,
+      "sha256": "904b48d9261bc28290d1288a1ef33391b66ea04a84acb1e547fa1d0b6f18981d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 522,
-          "tokens": 165001,
+          "endLine": 525,
+          "tokens": 165631,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101250,8 +101482,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 492,
-          "endLine": 522,
+          "startLine": 495,
+          "endLine": 525,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -103732,17 +103964,17 @@
     },
     {
       "path": "production/plans/2026-12-01-beads-gameplay-research-and-optimization.md",
-      "tokens": 16038,
-      "lines": 300,
-      "sha256": "adfe771c3f4ae1fa2b51d24ae632116f1af8a665ec4c44e3bc6a88ee32340fad",
+      "tokens": 16205,
+      "lines": 301,
+      "sha256": "96480eae524f532eedad9972843aa1fa1da5d8c980567363d32bbb80fea3b628",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§「千面拼豆」玩法调研、现状诊断与体验优化规划（v3 实施蓝图终稿）",
           "level": 1,
           "startLine": 1,
-          "endLine": 301,
-          "tokens": 16007,
+          "endLine": 302,
+          "tokens": 16174,
           "summary": "创建日期：2026-12-01（v3 定稿：2026-12-01）",
           "keywords": [
             "千面拼豆",
@@ -104055,8 +104287,8 @@
           "anchor": "§五、可执行 TODO List（v3 实施蓝图 Track 分组跟进）",
           "level": 2,
           "startLine": 225,
-          "endLine": 280,
-          "tokens": 5026,
+          "endLine": 281,
+          "tokens": 5192,
           "summary": "",
           "keywords": [
             "TODO",
@@ -104119,8 +104351,8 @@
           "anchor": "§Track D · 关卡心流与近色质量收敛（P1）",
           "level": 3,
           "startLine": 258,
-          "endLine": 268,
-          "tokens": 1291,
+          "endLine": 269,
+          "tokens": 1457,
           "summary": "[x] TODO-LV-01：清理 level-flow-calibration-report-20261130.md ",
           "keywords": [
             "Track",
@@ -104134,8 +104366,8 @@
         {
           "anchor": "§Track E · 长线留存、展厅与商业化放大（P2）",
           "level": 3,
-          "startLine": 269,
-          "endLine": 280,
+          "startLine": 270,
+          "endLine": 281,
           "tokens": 622,
           "summary": "[x] TODO-MT-01：设计并实现「我的拼豆展厅（Gallery）」主菜单子页：展示已烫熨定型图鉴、材质预览切换、",
           "keywords": [
@@ -104150,8 +104382,8 @@
         {
           "anchor": "§六、核心验证指标（Playtest / 上线阶段对齐）",
           "level": 2,
-          "startLine": 281,
-          "endLine": 292,
+          "startLine": 282,
+          "endLine": 293,
           "tokens": 259,
           "summary": "首关完成率 未开启引导 [待真机] 上线 TODO-FLOW-01 + FLOW-06 后 ≥ 92%",
           "keywords": [
@@ -104165,8 +104397,8 @@
         {
           "anchor": "§七、变更与跟进记录",
           "level": 2,
-          "startLine": 293,
-          "endLine": 301,
+          "startLine": 294,
+          "endLine": 302,
           "tokens": 850,
           "summary": "2026-12-01（v1） 初版建档：完成拼豆/排序消除品类行业对标、诊断「千面拼豆」现状 10 项体验与机制问题，输",
           "keywords": [
@@ -104381,9 +104613,9 @@
     },
     {
       "path": "production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md",
-      "tokens": 8419,
+      "tokens": 8477,
       "lines": 355,
-      "sha256": "31656566de7262d80ceb87c5bea57a2d96ef098faebbe8c179217fa8f86e9143",
+      "sha256": "97ef380841260b290c196ffd8fc61c081f7bf39a23afd8b1ab73e263f554bd66",
       "tier": "normal",
       "sections": [
         {
@@ -104391,7 +104623,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 356,
-          "tokens": 8398,
+          "tokens": 8456,
           "summary": "项目：games/beads · 性质：一期规划与拍板记录（§3 冻结常量仍须走变更单） · 日期：2026-12-10",
           "keywords": [
             "§3",
@@ -104690,7 +104922,7 @@
           "level": 2,
           "startLine": 270,
           "endLine": 324,
-          "tokens": 1465,
+          "tokens": 1523,
           "summary": "编号采用 TODO-P1-*（与 2026-12-01 规划同风格），并已一一对应登记至 production/BACK",
           "keywords": [
             "TODO",
@@ -104718,7 +104950,7 @@
           "level": 3,
           "startLine": 284,
           "endLine": 293,
-          "tokens": 324,
+          "tokens": 340,
           "summary": "TODO-P1-S1 WXG-T-1228 道具价格梯度：bot 复跑 powerups-v2 §5.3 逐关「不赚豆」",
           "keywords": [
             "§5.3",
@@ -104734,7 +104966,7 @@
           "level": 3,
           "startLine": 294,
           "endLine": 304,
-          "tokens": 353,
+          "tokens": 374,
           "summary": "TODO-P1-E1 WXG-T-1233 经济再平衡提案落盘（本文 §5 → star-economy §17）+ 出",
           "keywords": [
             "§5",
@@ -104765,7 +104997,7 @@
           "level": 3,
           "startLine": 313,
           "endLine": 324,
-          "tokens": 235,
+          "tokens": 256,
           "summary": "TODO-P1-V1 WXG-T-1242 bot 全池仿真报告：S1 / S2 / S4 / S5 改动前后的失败率、",
           "keywords": [
             "Track",
@@ -111036,6 +111268,184 @@
             "samples",
             "jsonl",
             "收尾纪律"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/qa/beads/phase1-p0-bot-sim-20261210.md",
+      "tokens": 2982,
+      "lines": 109,
+      "sha256": "5454dd4ecc52ddb92418fa972ab9fdfafc58e800cff1bc17b0d16e03779d6e67",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》一期 P0 核心策略 207 关全池 Bot 仿真对照报告（WXG-T-1242）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 110,
+          "tokens": 2953,
+          "summary": "任务号：WXG-T-1242（TODO-P1-V1，前置支撑 WXG-T-1228 / WXG-T-1229 / WXG",
+          "keywords": [
+            "Bot",
+            "WXG",
+            "TODO",
+            "千面拼豆",
+            "一期",
+            "核心策略"
+          ]
+        },
+        {
+          "anchor": "§0 一页纸结论",
+          "level": 2,
+          "startLine": 9,
+          "endLine": 19,
+          "tokens": 440,
+          "summary": "S1 · 道具价格梯度（150 / 80 / 60 vs 100 统一） 207 关逐关 + 23 章「不赚豆」成立；三",
+          "keywords": [
+            "一页纸结论"
+          ]
+        },
+        {
+          "anchor": "§1 S1 · 道具价格梯度全池 207 关核验（支撑 `WXG-T-1228` / §3.6 变更单）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 67,
+          "tokens": 1222,
+          "summary": "",
+          "keywords": [
+            "WXG-T-1228",
+            "§3.6",
+            "WXG",
+            "道具价格梯度",
+            "全池",
+            "关核验"
+          ]
+        },
+        {
+          "anchor": "§1.1 现役（100 统一）vs 梯度（150 / 80 / 60）每颗归位豆价对照",
+          "level": 3,
+          "startLine": 22,
+          "endLine": 34,
+          "tokens": 466,
+          "summary": "采样口径：全 207 关。熨贴片（windowRestore）走确定性连用至清零；抖豆筛（randomRestore）全",
+          "keywords": [
+            "windowRestore",
+            "randomRestore",
+            "现役",
+            "统一",
+            "梯度",
+            "每颗归位豆价"
+          ]
+        },
+        {
+          "anchor": "§1.2 全池 207 关 + 23 章「不赚豆」逐关安全垫",
+          "level": 3,
+          "startLine": 35,
+          "endLine": 46,
+          "tokens": 346,
+          "summary": "判据（powerups-v2 §5.3-a）：∀ 关 i，(清零次数 − 1) × 单价 > 首通全满星奖励 Rᵢ（普通",
+          "keywords": [
+            "§5.3",
+            "powerups",
+            "全池",
+            "不赚豆",
+            "逐关安全垫"
+          ]
+        },
+        {
+          "anchor": "§1.3 最薄 12 个普通关 × 2000 Seed 尾部审计（抖豆筛 `randomRestore @80`）",
+          "level": 3,
+          "startLine": 47,
+          "endLine": 67,
+          "tokens": 339,
+          "summary": "L00007 彩虹 60 6 5 5 22.90% 4 320 3.56×",
+          "keywords": [
+            "randomRestore @80",
+            "Seed",
+            "randomRestore",
+            "L00007",
+            "最薄",
+            "个普通关"
+          ]
+        },
+        {
+          "anchor": "§2 S2 · 单色匠心全池 207 关仿真（支撑 `WXG-T-1229`）",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 83,
+          "tokens": 371,
+          "summary": "规则：普通关每色首次全部归位，倒计时追加 bonus = clamp(round(T₁ × 0.03), 2, 6) 秒",
+          "keywords": [
+            "WXG-T-1229",
+            "WXG",
+            "bonus",
+            "clamp",
+            "round",
+            "单色匠心全池"
+          ]
+        },
+        {
+          "anchor": "§3 S5 · 从容一局与 S2 叠加防流失对照（支撑 `WXG-T-1232`）",
+          "level": 2,
+          "startLine": 84,
+          "endLine": 106,
+          "tokens": 565,
+          "summary": "规则：同一关连续失败 2 次后，下一次进场提供可选「从容一局」开关；开启后本局倒计时 T_calm = round(T₁",
+          "keywords": [
+            "WXG-T-1232",
+            "WXG",
+            "T_calm",
+            "round",
+            "从容一局与",
+            "叠加防流失对"
+          ]
+        },
+        {
+          "anchor": "§3.1 超时挽救敏感性（玩家实际完赛耗时 = `mult × T₁`，基线在 `mult > 1.00` 时全超时）",
+          "level": 3,
+          "startLine": 88,
+          "endLine": 99,
+          "tokens": 259,
+          "summary": "1.05× T₁（险超时 5%） 184 → 0 → 0 → 0 23 → 0 → 0 → 0",
+          "keywords": [
+            "mult × T₁",
+            "mult > 1.00",
+            "mult",
+            "超时挽救敏感",
+            "玩家实际完赛",
+            "耗时"
+          ]
+        },
+        {
+          "anchor": "§3.2 结构硬顶与边界契约（给 `WXG-T-1232` 实现侧必读）",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 106,
+          "tokens": 171,
+          "summary": "结构硬顶 LEVEL_TIME_MAX = 1200 s：全池 0 关越界（BOSS 最高 864 × 1.20 = 1",
+          "keywords": [
+            "WXG-T-1232",
+            "WXG",
+            "LEVEL_TIME_MAX",
+            "BOSS",
+            "结构硬顶与边",
+            "界契约"
+          ]
+        },
+        {
+          "anchor": "§4 复算留痕",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 110,
+          "tokens": 76,
+          "summary": "本报告全部数字均由 Node 22 直跑生产引擎产出（--experimental-transform-types --",
+          "keywords": [
+            "Node",
+            "experimental",
+            "transform",
+            "types",
+            "复算留痕"
           ]
         }
       ]
