@@ -131,16 +131,14 @@ export function drawWoodActionButton(
         });
     }
 
-    // 2. 底倒角 + 顶高光 + 三段纵向木纹渐变 + 描边（对齐 Figma 434:45 通用按钮·9s）：
-    // 用户 2026-12-09 令「渐变上下颠倒」返工 —— 顶高光带露上缘 5px、主体渐变上亮下暗
-    // （topGrad→midGrad→botGrad 依次下压）、底倒角只露底缘 5px。
+    // 2. 底倒角 + 顶高光 + 三段纵向木纹渐变 + 描边（对齐 Figma 434:45 通用按钮·9s）
     builder.rect(x, by, w, h, { fill: botShadow, radius: r });
-    if (h > 10) {
-        const bodyH = h - 10;
-        builder.rect(x, by, w, h - 5, { fill: topLight, radius: r });
+    if (h > 9) {
+        builder.rect(x, by + 5, w, h - 5, { fill: topLight, radius: r });
+        const bodyH = h - 9;
         builder.rect(x, by + 5, w, bodyH, { fill: topGrad, radius: innerR });
-        builder.rect(x, by + 5 + bodyH * 0.35, w, bodyH * 0.65, { fill: midGrad, radius: bodyR });
-        builder.rect(x, by + 5 + bodyH * 0.66, w, bodyH * 0.34, { fill: botGrad, radius: bodyR });
+        builder.rect(x, by + 5, w, bodyH * 0.65, { fill: midGrad, radius: bodyR });
+        builder.rect(x, by + 5, w, bodyH * 0.34, { fill: botGrad, radius: bodyR });
     }
     builder.rect(x, by, w, h, {
         stroke,
