@@ -106,7 +106,7 @@
 
 ### 允许修改
 - `games/beads/src/config/tuning/dialog.ts`
-- `games/beads/src/config/tuning/menu.ts` / `games/beads/src/config/tuning/timeout-panel.ts` / `games/beads/src/config/tuning/replay-ui.ts`（仅当需补内容带几何常量；⛔ 不删既有导出字段、⛔ 不动 `systems-index.md §3` 冻结值）
+- `games/beads/src/config/tuning/menu.ts` / `games/beads/src/config/tuning/timeout-panel.ts` / `games/beads/src/config/tuning/replay-ui.ts` / `games/beads/src/config/tuning/motion.ts`（仅当需补内容带几何常量或随 `clear` 模版联动 `CONFETTI_NOFLY_YMIN/YMAX`〔一轮盲审追认〕；⛔ 不删既有导出字段、⛔ 不动 `systems-index.md §3` 冻结值）
 - `games/beads/src/systems/pause-panel.ts`
 - `games/beads/src/systems/fail-panel.ts`
 - `games/beads/src/systems/buy-confirm-panel.ts`
@@ -115,7 +115,7 @@
 - `games/beads/src/systems/finish-panel.ts`
 - `games/beads/src/systems/replay-transport.ts`
 - `games/beads/src/game/state.ts`
-- `games/beads/src/game/beads-game/snapshot-shards.ts`（〔执行批 2026-12-10 用户拍板扩白〕仅 `PANEL_SHARD_FIELDS` 登记 §3.3 新增 9 快照字段，机械门禁 `snapshot-shards.test.ts` 覆盖体检必需）
+- `games/beads/src/game/snapshot-shards.ts`（〔执行批 2026-12-10 用户拍板扩白，一轮盲审修正路径笔误〕仅 `PANEL_SHARD_FIELDS` 登记 §3.3 新增 9 快照字段，机械门禁 `snapshot-shards.test.ts` 覆盖体检必需）
 - `games/beads/src/game/beads-game.ts`
 - `games/beads/src/game/beads-game/snapshot-projection.ts`
 - `games/beads/src/game/beads-game/control-map.ts`
@@ -134,7 +134,7 @@
 - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（仅干净隔离树官方 `ui-golden-capture.ts --dump` 重抓产物，⛔ 手改）
 - `games/beads/tests/ui-golden-scenes.ts`（仅必要时调稳态推进；⛔ 不改 11 态清单与 `TEN_UNITS`）
 - 关联测试同步（仅同步已变更的坐标/色值/按钮尺寸/遮罩色/容器计数断言，⛔ 削弱语义覆盖）：
-  - `games/beads/tests/{pause-modal,pause-settings,fail-confirm,timeout-view,powerup-buy-confirm,clear-panel,clear-coins,sprint-settle,finish-panel,replay-page,replay-facility,result-panel,rank-panel,phase-route-binder,beads-shell,dialog-center,dialog-template,modal-scrim-layer,ui-input-timing,ui-golden,architecture-features,positive-iaa,zen-mode,daily-challenge,poster-share,p3-pressed-shelf,view-model,snapshot-projection,snapshot-shards}.test.ts`
+  - `games/beads/tests/{pause-modal,pause-settings,fail-confirm,timeout-view,powerup-buy-confirm,clear-panel,clear-coins,sprint-settle,finish-panel,replay-page,replay-facility,result-panel,rank-panel,phase-route-binder,beads-shell,dialog-center,dialog-template,dialog-shell,modal-scrim-layer,ui-input-timing,ui-golden,architecture-features,positive-iaa,zen-mode,daily-challenge,poster-share,p3-pressed-shelf,view-model,snapshot-projection,snapshot-shards,bead-style-settings,confetti,iron-finale}.test.ts`（后 4 项及 `dialog-shell` 经一轮盲审追认，属合法连锁适配）
 - `production/specs/beads-dialog-template-play/{tasks,checklist}.md`
 
 ### 明确禁止触碰

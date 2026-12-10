@@ -16130,7 +16130,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框统一样式模版·包3 对局侧7弹窗与回放卡迁移
 
-**状态**：✅ **完成（2026-12-10，Base `77ddc730`，施工 `c9e7dbc9..cfbf61e1`，执行端 CodeBuddy / wxgame-handoff-exec；盲审待启动）**
+**状态**：🔄 **一轮盲审未通过/返工中（2026-12-10，审查 `77ddc730..93a33aad`，追 `T-Fix-01..04`，主理人 Neon 盲审轨）**
 
 **背景与用户拍板（2026-12-10 Q1–Q3 全选推荐项，承接包 2 `WXG-T-1220`）**：
 - 继包 1A/1B（`WXG-T-1217`/`1218`）与包 2 菜单侧 11 弹窗（`WXG-T-1220`）全部盲审 PASS 收口后，本包完成剩余 8 个弹窗（对局侧 7 弹窗 + 回放结束卡）全量迁移、对局侧好友榜独立路由化、以及 `check-architecture.mjs §20-1` 机械封口，达成全游戏 19 个对话框统一。
@@ -16154,6 +16154,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **§12 登记**：表内新增「UI-30 补登（包 3）」行（H1–H7）+ 段首「2026-12-10 · WXG-T-1222 · 金样本官采锚号」段落，零改标题行。
 - **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1222` 实测活跃 255，新增 0 / 修改 0 / 激活 0 / 归档 0（nextId 259）。
 - **推交付证**：`origin/develop` = `cfbf61e1`（`git push` + `git ls-remote` + `git reflog show origin/develop` 三证齐全，未用 `--no-verify`/强推）。
+- **一轮盲审（2026-12-10 · Neon，范围 `77ddc730..93a33aad`）**：结论 **`FAIL（需返工）`**，已追加 `T-Fix-01..04` 至 `tasks.md` 并复位提前勾选的 `checklist.md §5` 与台账完成态（同时追认补登 `config/tuning/motion.ts` 与 4 份连锁测试进 `spec.md §4` 并修正 `snapshot-shards.ts` 路径笔误）：① **[P0] `T-Fix-01`** 深棕木内容框 `#6B3D1B` 上误用深藏青/中灰字（对比度 1.5–1.9:1 不可读）+ `sprint-settle`（`contentFrame/clipContent`）/ `finish`（`share` `confirm`）偏离 `spec §3.1`；② **[P1] `T-Fix-02`** 8 处热路径每帧新建内容闭包与 `rowIds`/`bands` 临时数组；③ **[P1] `T-Fix-03`** `replay-page.ts:177` 对已换算 `content` 二次调用 `frameX/frameY` 双重缩放 Bug + `pause` 回退圆角 / `timeout` 描边偏移 K-186 缺口；④ **[P1] `T-Fix-04`** 补齐 `buy`/`replay-end`/`rank`/入场中途帧真帧断言，并在干净隔离树重抓受 `T-Fix-01` 影响的 `sprint-settle`/`finish` 金样与 §12。
 
 **交接三件套**：`production/specs/beads-dialog-template-play/{spec,tasks,checklist}.md`。
 
