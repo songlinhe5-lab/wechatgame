@@ -14,6 +14,7 @@ import {
 import {
   BOSS_COLOR_CLEAR_BONUS_SEC,
   CAPSULE_AVOID,
+  COLOR_CLEAR_BONUS_SEC_MAX,
   DESIGN_H,
   DESIGN_W,
   REVIVE_BONUS_MAX_SEC,
@@ -337,7 +338,7 @@ describe('P2 · T8 体量缩放续时与 Boss 关清色奖秒', () => {
     expect(reviveBonusFor(Number.NaN)).toBe(REVIVE_BONUS_SEC);
   });
 
-  it('Boss 关（id=9）单色首次全部归位且未通关 ⇒ 加 +8s 并广播 timer:bonus；非 Boss 关零发奖', () => {
+  it('Boss 关（id=9）单色首次全部归位且未通关 ⇒ 加 +8s 并广播 timer:bonus；普通关走公式腿（v2.21）', () => {
     const pattern = ['123412', '234234', '342342', '423423', '234234'];
     const bossLevel = simpleTestLevel({
       id: 9,
@@ -385,7 +386,8 @@ describe('P2 · T8 体量缩放续时与 Boss 关清色奖秒', () => {
     expect(boss.game.phase).toBe('level-clear');
     expect(boss.count('timer:bonus')).toBe(3);
 
-    // 普通非 Boss 关（id=1）归位单色不发 timer:bonus
+    // 普通非 Boss 关（id=1）v2.21 改走公式腿（WXG-T-1229）：T₁ = 300 ⇒ round(300×0.03)=9
+    // 钳至上限 6s（⛔ 不再是 Boss 的恒值 8，也非旧 v2.20 的零发奖）
     const normal = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel({ id: 1, time: 300, pattern })],
@@ -395,8 +397,11 @@ describe('P2 · T8 体量缩放续时与 Boss 关清色奖秒', () => {
     const normBefore = normal.game.remaining;
     placeColor(normal.game, 1, 0, 0);
     placeColor(normal.game, 1, 0, 4);
-    expect(normal.count('timer:bonus')).toBe(0);
-    expect(normal.game.remaining).toBeLessThanOrEqual(normBefore);
+    expect(normal.count('timer:bonus')).toBe(1);
+    const normEv = normal.last<{ seconds: number; reason: string }>('timer:bonus')!;
+    expect(normEv.seconds).toBe(COLOR_CLEAR_BONUS_SEC_MAX);
+    expect(normEv.reason).toBe('color-clear');
+    expect(normal.game.remaining).toBeCloseTo(normBefore + COLOR_CLEAR_BONUS_SEC_MAX, 1);
   });
 });
 

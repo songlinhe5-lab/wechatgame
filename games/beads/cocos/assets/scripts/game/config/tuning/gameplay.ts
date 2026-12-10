@@ -505,6 +505,29 @@ export const REVIVE_BONUS_RATIO = 0.35;
 export const REVIVE_BONUS_MAX_SEC = 300;
 /** Boss 关单色全部归位时的即时奖励秒数（每色至多触发一次，上限钳至本关初始总时长）。 */
 export const BOSS_COLOR_CLEAR_BONUS_SEC = 8;
+/**
+ * 普通关清色奖秒三常量（§3.11 v2.21，WXG-T-1229；用户 2026-12-10 拍板 D-4/D-6）：
+ * 普通模式**非 Boss** 关单色首次全部归位 ⇒ 可玩钟 `+clamp(round(T₁ × 0.03), 2, 6)` s
+ *（T₁ = 1★ 档时钟 `tierSecondsFor(level.time, 1)`，与本局档无关）。**只加倒计时、不动判星**
+ *（D-4 口径：结算 elapsed 同步累计 `_normalColorBonusSec`，判星与「无奖秒局」恒等）。
+ * 验收真源 = `production/qa/beads/phase1-p0-bot-sim-20261210.md` §2（207 关：超时 5% 挽救 100% /
+ * 10% 挽救 75.5%，星级分布 0 漂移）。
+ */
+/** 普通关清色奖秒占 1★ 档时钟（T₁）的目标比例。 */
+export const COLOR_CLEAR_BONUS_T1_RATIO = 0.03;
+/** 普通关清色奖秒下限（短关保底）。 */
+export const COLOR_CLEAR_BONUS_SEC_MIN = 2;
+/** 普通关清色奖秒上限（长关封顶）。 */
+export const COLOR_CLEAR_BONUS_SEC_MAX = 6;
+
+/** 普通关清色奖秒：`clamp(round(T₁ × 0.03), 2, 6)`（非法入参回落下限 2）。 */
+export function colorClearBonusFor(t1Sec: number): number {
+  if (!Number.isFinite(t1Sec) || t1Sec <= 0) return COLOR_CLEAR_BONUS_SEC_MIN;
+  return Math.min(
+    COLOR_CLEAR_BONUS_SEC_MAX,
+    Math.max(COLOR_CLEAR_BONUS_SEC_MIN, Math.round(t1Sec * COLOR_CLEAR_BONUS_T1_RATIO)),
+  );
+}
 
 /** 按本关总时长计算激励续时秒数：`clamp(round(levelTime × 0.35), 60, 300)`；非法入参回落 `REVIVE_BONUS_SEC`。 */
 export function reviveBonusFor(levelTime: number): number {

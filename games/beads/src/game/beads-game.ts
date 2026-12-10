@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -474,6 +474,12 @@ export class BeadsGame {
   private _reviveBonusSec = 0;
   /** Boss 关单色清色奖秒已触发位图（bit = colorIdx & 31，每关/冲刺局清零）。 */
   private _colorBonusMask = 0;
+  /**
+   * 普通关（非 Boss）清色奖秒累计（§3.11 v2.21，WXG-T-1229）。D-4 拍板口径 =
+   * **只加倒计时、不动判星** ⇒ 结算 elapsed / computeClearStars 的 total 同步加回本值，
+   * 判星与「无奖秒局」恒等（Boss 腿不累计，维持现役语义）。每关/冲刺局清零。
+   */
+  private _normalColorBonusSec = 0;
   /** True while `rewardedAd.show()` for fail-continue is in flight. */
   private _watchingAd = false;
   /** Fail-panel hint (Noop / rejected show). Cleared on the next overlay action. */
@@ -3187,10 +3193,13 @@ export class BeadsGame {
           // `[WXG-T-945]` 实际用时 = 本局时钟 + 续时加时 − 剩余（当刻冻结）。
           // ⛔ 不用 `level.time − remaining`：2★/3★ 档的本局时钟是 `level.time × 0.85 / 0.70`，
           // 旧式会把面板「用时 / 再快N秒」一起算大（续时局还会漏掉加时）。
-          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec - remaining);
+          // `[WXG-T-1229 · §3.11 v2.21]` 普通关清色奖秒同口径补偿（D-4：只加倒计时不动判星
+          // ⇒ elapsed / 判星 total 同步加回 `_normalColorBonusSec`，与「无奖秒局」恒等；
+          // Boss 腿不累计 ⇒ 现役判星行为逐字节不动）。
+          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._normalColorBonusSec - remaining);
           const { ratio, stars } = computeClearStars(
             remaining,
-            game._timer.total,
+            game._timer.total + game._normalColorBonusSec,
             level.time,
             game._tierThisLevel,
             game.revived,
@@ -3490,6 +3499,7 @@ export class BeadsGame {
     this._sprint.reset();
     this._stageIndex = 0;
     this._colorBonusMask = 0;
+    this._normalColorBonusSec = 0;
     this._isNewBest = false;
     // [WXG-T-1153 · TODO-FLOW-06] 自主退场计数随开/切关复位（引导只数**本关**归位）。
     this._onboardPlacedGroups = 0;
@@ -3511,6 +3521,7 @@ export class BeadsGame {
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._sprintCap = this.tuning.sprintTime;
     this._colorBonusMask = 0;
+    this._normalColorBonusSec = 0;
     this._isNewBest = false;
     this._loadStage(0);
     this._timer.reset(this._sprintCap);
@@ -4998,13 +5009,23 @@ export class BeadsGame {
     if (
       this._mode === 'normal'
       && level !== undefined
-      && isBossLevelId(level.id)
       && (this._colorBonusMask & bit) === 0
     ) {
+      // [WXG-T-1229 · §3.11 v2.21] 清色奖秒全关化（D-4/D-6 拍板）：Boss 恒 8s（现役语义
+      // 不动）；普通（非 Boss）关 = `clamp(round(T₁×0.03), 2, 6)`，T₁ = 1★ 档时钟。
       this._colorBonusMask |= bit;
-      const after = this._timer.addTime(BOSS_COLOR_CLEAR_BONUS_SEC, this._timer.total);
+      const boss = isBossLevelId(level.id);
+      const seconds = boss
+        ? BOSS_COLOR_CLEAR_BONUS_SEC
+        : colorClearBonusFor(tierSecondsFor(level.time, 1, level.starTierK));
+      const before = this._timer.remaining;
+      const after = this._timer.addTime(seconds, this._timer.total);
+      // D-4：只加倒计时不动判星 ⇒ 结算补偿**只累计实际到账**（`after − before`）：
+      // 票面额被 `total` cap 吸收的部分本就没有延长本局，若照票面补偿会虚增 elapsed /
+      // 破坏「与无奖秒局恒等」（金样 clear 帧已实测抓到该漂移）。Boss 腿不累计（现役判星行为不动）。
+      if (!boss) this._normalColorBonusSec += after - before;
       this._emit('timer:bonus', {
-        seconds: BOSS_COLOR_CLEAR_BONUS_SEC,
+        seconds,
         reason: 'color-clear',
         colorIdx,
         remaining: Math.ceil(after - 1e-9),

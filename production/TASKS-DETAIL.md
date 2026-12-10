@@ -16203,6 +16203,21 @@ tick 18.1  引 3.5  空 16.4 ms
 4. 列出 `systems-index.md §3.6` / `powerups-v2.md §5.3-h` / `tuning/gameplay.ts` / `copy-tokens.ts` / `check-frozen-values.mjs` / 单测与金样下游清单及五步原子落码序。
 
 
+## WXG-T-1229
+
+**标题**：beads·单色匠心：普通关清色奖秒与§3.11变更
+
+**状态**：✅ **完成（2026-12-10，工程落码批）**
+
+**交付内容**：
+1. §3.11 v2.21 三方对账落码：`systems-index.md` 版本行/§3.11 表（`BOSS_COLOR_CLEAR_BONUS_SEC` 收窄注 + 三新冻行）→ `tuning/gameplay.ts`（三常量 + `colorClearBonusFor(t1Sec) = clamp(round(t1×0.03), 2, 6)`，非法入参回落 2）→ Cocos 镜像（`framework:sync` 写入 2）；
+2. `beads-game.ts` `_maybeColorCue` 全关化：gate 改 `mode==='normal'` + 掩码位（每色至多一次），Boss 恒 8s / 普通关公式秒；`_normalColorBonusSec` 随 normal setup 与 `_setupSprintRun` 清零；normal 结算腿 elapsed/判星 total 双补偿；daily/zen/Boss 腿零改动；
+3. **补偿口径实证修正**：首版按票面额累计，干净隔离树（Base `b5241ea4`）金样 clear 帧「用时N秒」0→12s 漂移被抓——满钟 cap 吸收的票面部分没有延长本局，照票面补偿虚增 elapsed 破坏「与无奖秒局恒等」；改为**只累计实际到账**（`addTime` 前后 remaining 增量），数学上无论 cap 与否 `elapsed = used + revive` 严格恒等，金样恢复 13/13 全绿；
+4. 测试：新增 `tests/color-clear-bonus.test.ts` 4 例（公式边界 / 普通关 id91 双色触发与钳 cap / 冲刺零奖秒 / early-late 清色顺序两局 elapsed 与 stars 恒等 + Boss 恒 8 回归锚）；`tests/revive.test.ts` 普通关腿由「零发奖」按 v2.21 改写为公式腿断言（`id=1, time=300` ⇒ 300×0.03=9 钳上限 6s）；
+5. 文档：`systems-index-changelog.md` v2.21 行（表尾）、变更单 `design/proposals/sec3-11-color-clear-bonus-change.md`（证据真源 = bot 仿真 §2）；
+6. 门禁：typecheck / check:arch / check:es5spread / check:frozen-values（三新常量 A 面对账，改错值→红→复原→绿实证可拦）/ cocos:check / selftest:fast（19 PASS）全绿；beads 全量 2606 绿 / 7 skipped，仅剩 5 红经干净隔离树对照实证为**预置脏件**（wood-controls 批）金样红，与本单无关；主树 ui-golden 残余 4 红同因（干净树 + 本单 diff = 13/13）。
+
+
 ## WXG-T-1233
 
 **标题**：beads·经济再平衡落盘（star-economy §17）与出口梯度
