@@ -243,6 +243,31 @@
         "height": 838
       },
       "scale": 1
+    },
+    "b7f62543-df4c-4176-9abc-fb29d3f43207": {
+      "position": {
+        "x": 17.122647617917636,
+        "y": 17.122647617917636,
+        "z": 17.122647617917636
+      },
+      "rotation": {
+        "x": -0.27984814233312133,
+        "y": 0.3647051996310009,
+        "z": 0.11591689595929512,
+        "w": 0.8804762392171493
+      },
+      "viewCenter": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "contentRect": {
+        "x": 0,
+        "y": 0,
+        "width": 1064,
+        "height": 838
+      },
+      "scale": 1
     }
   },
   "camera-uuids": [
@@ -253,7 +278,8 @@
     "a472e45c-d85c-4081-ac5c-2609aab754d9",
     "05160263-63ce-4bf9-a06c-a3dea0eb6be5",
     "6d2e076d-5813-40c5-8fd4-62bc0cae21b9",
-    "46adfe68-cf4b-4d5a-ad67-060dbc42d38d"
+    "46adfe68-cf4b-4d5a-ad67-060dbc42d38d",
+    "b7f62543-df4c-4176-9abc-fb29d3f43207"
   ],
   "camera": {
     "color": [
@@ -275,5 +301,18 @@
     "iso": 0,
     "aperture": 19,
     "shutter": 7
+  },
+  "float-window": {
+    "position": {
+      "cc": {
+        "Camera": {
+          "dock": false,
+          "top": null,
+          "bottom": 10,
+          "left": null,
+          "right": 10
+        }
+      }
+    }
   }
 }

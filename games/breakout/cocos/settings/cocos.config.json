@@ -1,0 +1,36 @@
+{
+    "builder": {},
+    "engine": {
+        "configs": {
+            "defaultConfig": {
+                "name": "Default Config",
+                "includeModules": [
+                    "2d",
+                    "affine-transform",
+                    "base",
+                    "custom-pipeline",
+                    "gfx-webgl",
+                    "gfx-webgl2",
+                    "graphics",
+                    "intersection-2d",
+                    "profiler",
+                    "ui"
+                ],
+                "noDeprecatedFeatures": {
+                    "value": false,
+                    "version": ""
+                },
+                "flags": {}
+            }
+        },
+        "globalConfigKey": "defaultConfig",
+        "designResolution": {
+            "width": 750,
+            "height": 1334,
+            "fitWidth": true,
+            "fitHeight": true
+        }
+    },
+    "version": "1.0.0",
+    "$schema": "../temp/cocos.config.schema.json"
+}
