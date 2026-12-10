@@ -16130,7 +16130,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框统一样式模版·包3 对局侧7弹窗与回放卡迁移
 
-**状态**：🔄 **规划就绪/待执行端施工（2026-12-10，Base `2dea49f0`，主理人 Neon 规划轨）**
+**状态**：✅ **完成（2026-12-10，Base `77ddc730`，施工 `c9e7dbc9..cfbf61e1`，执行端 CodeBuddy / wxgame-handoff-exec；盲审待启动）**
 
 **背景与用户拍板（2026-12-10 Q1–Q3 全选推荐项，承接包 2 `WXG-T-1220`）**：
 - 继包 1A/1B（`WXG-T-1217`/`1218`）与包 2 菜单侧 11 弹窗（`WXG-T-1220`）全部盲审 PASS 收口后，本包完成剩余 8 个弹窗（对局侧 7 弹窗 + 回放结束卡）全量迁移、对局侧好友榜独立路由化、以及 `check-architecture.mjs §20-1` 机械封口，达成全游戏 19 个对话框统一。
@@ -16142,6 +16142,18 @@ tick 18.1  引 3.5  空 16.4 ms
 1. **模版键与好友榜收口**：`config/tuning/dialog.ts` 增 `'replayEnd' | 'demoEnd'`；`rank-view.ts` 撤除 `inlineScrim` 遗留参数并补齐包 2 P2 的 `frameLen`；`PhaseModal` 增 `'rank'` 路由使对局侧好友榜与菜单侧同样走平级前置 `rank:scrim`；
 2. **8 弹窗全量切 `drawDialogTemplate` + `computeDialogLayout`**：6 个对局面板系统与 `replay-transport.ts` 全部按 `liveDesignHeight()` 失效缓存并同源读取模版热区；`BeadsGame` 为 `fail`/`buyConfirm` 补 `ModalLifecycle`，6 条对局路由 + `buy:scrim` + `replay-end:scrim` 全部统一深蓝灰平级动态遮罩；
 3. **机械门禁封口与官采**：收紧 `tools/scripts/check-architecture.mjs §20-1` 禁非 `UI_KIT_FILES` 直调 `DialogShell` 四件套并补 `runSelftest` 正反用例；在干净隔离 worktree 重抓金样（严禁带入工作树脏件 `wood-controls.ts`），仅对局 5 弹窗态更新，主菜单 / 对局页 / 菜单 4 弹窗态 `sha` 逐字节零漂移。
+
+**执行与验收（2026-12-10 执行端 CodeBuddy）**：
+- **施工链**：Task 1–4 + 5.1 + 镜像 `c9e7dbc9`（66 文件：src/tests/tools/spec + framework:sync 23 件；wood-controls 源+镜像预存脏件未裹挟，`dialog-template.ts.meta` 保持未跟踪）→ E13 断言去跨批耦合 `6e8d7b18` → 官采与 §12 登记 `cfbf61e1`。
+- **实现要点**：8 弹窗全量 `drawDialogTemplate` + `computeDialogLayout`（绘制与命中同引用，§20-4）；`snapshot-shards` 新增 9 快照动效投影字段（白名单扩项经用户拍板登记 spec §4）；`buy:scrim`/`replay-end:scrim` 平级前置容器 + 对局 `rank` 独立路由；`view-model.ts` 撤 `dialog-shell` 全部 import；§20-1 收紧（`UI_KIT_FILES` + `view/dialog-shell.ts`/`view/dialog-template.ts`，非 kit 禁直调四件套，selftest +4 正反用例，整版组装者 scrim+paper 放行出口）。
+- **回归门**：新增 `tests/dialog-template-play.test.ts` 17 例（spec §6 Scenario 1–4：静态零残留扫描 / 八弹窗几何同源 / 高屏 750×1625 居中与命中 / 右上叉行为三连（pause 点叉恢复、buyConfirm 点叉取消、giveUp 点叉返 `confirm-no`）/ Q 弹过冲 + reduceMotion / 八组 scrim 容器接线 / 真帧 pause 容器结构门 / 边界态）。
+- **官采金样**：`.worktrees/t1222-golden` @`6e8d7b18`（K-246 三步法：真目录 `node_modules/@wxgame` + 相对软链 + `require.resolve` 落点打印在本树）；两遍确定性 PASS；**5 漂移态重抓**：`pause d276d66b→6f7741c8`(608→629)、`clear c1916ac5→4ab2944b`(422→437)、`fail 6f3d196a→5ceaa300`(622 不变)、`sprint-settle dd8e38a5→39a2accf`(963→965)、`finish 6e840c61→02602b51`(654→660)；**6 态逐字节零漂移**：`main-menu 937046fd`/`play cd9d2fd4`/`level-select 4d7ceba1`/`level-select-mid 8dd4f136`/`settings 3a21645b`/`signin cc35dbfb`；K-248 基线自证 `.worktrees/t1222-base` @`77ddc730` 复采 diff 仅 `capturedFrom` 元数据 ⇒ 差分 100% 归属本包。
+- **门禁实测（干净树）**：beads 全量 vitest **2603 绿 / 0 红**（7 skipped 沿用）、`ui-golden.test.ts` **13/13**、`verify` **PASS 24 / FAIL 0**（SKIP 2 = `check:size`/`check:cocos-mask` 环境未覆盖）；`typecheck`（两 tsconfig）/ `check:arch`（selftest 56/56）/ `check:es5spread`(314 件)/ `check:frozen-values` / `framework:sync:check` / `cocos:check` / `check:tasks` / `selftest:fast`（19/19）全绿。
+- **跨批耦合修正**：干净树首跑唯一红 = `sprint-settle.test.ts` E13 钉了用户 2026-12-09 未提交 `wood-controls.ts` 渐变翻转批的内部 midGrad y ⇒ 放宽为「confirm 族面落主钮 visual 槽内」（语义不削弱），§12「UI-30 补登（包 3）」守卫同步登记。
+- **主树残留读数（K-243 只报不修）**：主树（含预存脏件）跑金样剩 6 红 = `signin`（脏件漂移）+ 本包 5 漂移态重抓前读数，以干净树全绿为准。
+- **§12 登记**：表内新增「UI-30 补登（包 3）」行（H1–H7）+ 段首「2026-12-10 · WXG-T-1222 · 金样本官采锚号」段落，零改标题行。
+- **知识库同步**：`pnpm run kb:sync -- --task=WXG-T-1222` 实测活跃 255，新增 0 / 修改 0 / 激活 0 / 归档 0（nextId 259）。
+- **推交付证**：`origin/develop` = `cfbf61e1`（`git push` + `git ls-remote` + `git reflog show origin/develop` 三证齐全，未用 `--no-verify`/强推）。
 
 **交接三件套**：`production/specs/beads-dialog-template-play/{spec,tasks,checklist}.md`。
 
