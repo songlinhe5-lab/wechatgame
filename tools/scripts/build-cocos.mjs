@@ -240,8 +240,10 @@ console.log(
 const started = Date.now();
 const buildConfig =
   SEPARATE_ENGINE && SEPARATE_ENGINE_SUPPORTED
-    ? separateEngineBuildConfig({ cocosDir, platform, debug: DEBUG })
-    : [`platform=${platform}`, `debug=${DEBUG ? 'true' : 'false'}`].join(';');
+    ? separateEngineBuildConfig({ cocosDir, platform, debug: DEBUG, separate: true })
+    : NO_SEPARATE_ENGINE && SEPARATE_ENGINE_SUPPORTED
+      ? separateEngineBuildConfig({ cocosDir, platform, debug: DEBUG, separate: false })
+      : [`platform=${platform}`, `debug=${DEBUG ? 'true' : 'false'}`].join(';');
 const run = spawnSync(
   COCOS_APP,
   ['--project', cocosDir, '--build', buildConfig],
@@ -607,14 +609,17 @@ function assertSeparateEngineProduct(productDir) {
 }
 
 /**
- * 生成**带引擎分离**的 `--build` 串（WXG-T-582）。
+ * 生成**带引擎分离开关**的 `--build` 串（WXG-T-582；2026-12-10 补 `separate:false` 腿）。
  * 依据见文件头 `SEPARATE_ENGINE` 注释：顶层键静默无效，只有 `configPath` 里的
  * `packages.<platform>.separateEngine` 会被 wechatgame builder 读到。
+ * ⚠ build options 持久化沿用上次构建值：`--no-separate-engine` 若只走「不带该键」的
+ *   普通串，上次 release 的 `separateEngine=true` 仍生效（实测 2026-12-10 产物
+ *   game.json 依旧声明 plugins.cocos）⇒ 内联档必须**显式传 false 覆盖**。
  * · 落 `cocos/temp/`（`.gitignore` 已覆盖），保留现场便于按构建日志复核；
  * · profile 的平台选项**全量继承**再叠加开关（缺键虽会补齐，显式继承更可读）；
  * · ⛔ 别改写成相对的 `configPath` —— Cocos 侧按进程 cwd 解析，本脚本 cwd=仓库根会指错。
  */
-function separateEngineBuildConfig({ cocosDir, platform, debug }) {
+function separateEngineBuildConfig({ cocosDir, platform, debug, separate = true }) {
   const profilePath = join(cocosDir, 'profiles', 'v2', 'packages', `${platform}.json`);
   let platformOptions = {};
   try {
@@ -626,10 +631,12 @@ function separateEngineBuildConfig({ cocosDir, platform, debug }) {
   mkdirSync(dirname(cfgPath), { recursive: true });
   writeFileSync(
     cfgPath,
-    `${JSON.stringify({ platform, debug, packages: { [platform]: { ...platformOptions, separateEngine: true } } }, null, 2)}\n`,
+    `${JSON.stringify({ platform, debug, packages: { [platform]: { ...platformOptions, separateEngine: separate } } }, null, 2)}\n`,
     'utf8',
   );
-  console.log(`  🧩 引擎分离经 configPath 覆盖：${rel(cfgPath)}（packages.${platform}.separateEngine = true）`);
+  console.log(
+    `  🧩 引擎分离开关经 configPath 覆盖：${rel(cfgPath)}（packages.${platform}.separateEngine = ${separate}）`,
+  );
   return `configPath=${cfgPath}`;
 }
 
