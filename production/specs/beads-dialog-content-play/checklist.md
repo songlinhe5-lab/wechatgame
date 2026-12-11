@@ -1,6 +1,7 @@
 # Checklist: 对话框中间内容区重设计 · 包 2（对局侧 4 弹窗内容样式升级与真机验证）
 
 > 关联：`production/specs/beads-dialog-content-play/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1247`
+> 执行端 2026-12-11 施工（`e935c24d` / `af34e579` / `373c7c44`）+ 一轮返工（`79c3c5b8`，T-Fix-01..04）；盲审端（Antigravity · wxgame-handoff-review）2026-12-11 **二轮盲审 PASS（零 P0 / 零 P1）**并完成 §6 收尾闭环（§5 真机 `[R]` 项待物理机与 Cocos Creator 执行）。
 
 ## 1. 契约与白名单
 - [x] 强前置 `WXG-T-1246` 已合入；全部新增与修改文件严格落在 `spec.md §4` 白名单内（零新增生产 `.ts` 文件、未触碰任何工作树预存脏件；§4 已按用户 2026-12-11 裁定扩登 `tuning/menu.ts` 三 BAND 常量）
@@ -35,6 +36,6 @@
 - [ ] `[R]` 微信开发者工具真机预览扫码，在物理机上逐屏目检全部 10 个升级弹窗（M08/M09/M10/M06/M11a/M11b/P05/P06/P07/P08a）：确认 7 枚透明切图无白/绿边、无裁切溢出、木牌底板/标题/底钮 100% 保持原样、热区点击灵敏
 
 ## 6. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1247` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1247` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1247` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1247` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，活跃 255，nextId 259）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证（施工 `e935c24d..373c7c44` + 返工 `79c3c5b8` + 收尾闭环批）

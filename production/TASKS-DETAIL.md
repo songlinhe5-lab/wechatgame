@@ -16274,12 +16274,13 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框中间内容区重设计·包2 对局侧4弹窗升级与真机验证
 
-**状态**：🔄 **规划就绪（2026-12-11，Antigravity 规划轨；强前置依赖 `WXG-T-1246` 合入）**
+**状态**：✅ **完成（2026-12-11，施工 `e935c24d`/`af34e579`/`373c7c44` + 返工 `79c3c5b8`；Antigravity 二轮盲审 PASS 零 P0/P1；`[R]` 真机项待物理机）**
 
 **范围与交付**：
-1. **本包工程交付（对局侧 4 弹窗）**：在 `WXG-T-1246` 底座上向 `DIALOG_CONTENT_TEXTURES` 追加对局 3 键（`clearBeadCoin`/`sprintNewBest`/`finishLaurel`，47.9 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`），升级 `P05 过关结算`（9s 暗木聚光框 + 拱形三星 + 金豆币奖励行）、`P06 冲刺结算`（`NEW BEST` 金彩带 + 大号主分 + 双列凹槽子卡）、`P07 通关画面`（撤三色横杠与白纸板，换金月桂环 + 交替暖胡桃木 9 行 + 木质作品架）、`P08a 回放结束`（补暗木凹槽框 + `本局回放已播完`）；硬约束 = 仅改中间内容区、通用外壳与底钮热区零改动。
-2. **金样与真机收口 `[R]`**：在干净隔离 worktree 按 K-246/K-248 官采仅更新 `clear`/`sprint-settle`/`finish` 3 态（其余 8 态 sha 逐字节零漂移）；两包均盲审 PASS 后打开 Cocos Creator 自动签发 7 枚 PNG `.meta` 并核验 `type: "sprite-frame"`（K-255），执行 `pnpm run build:cocos`、`check:size`（≤4096 KB）与微信真机扫码目检全 10 弹窗。
-3. **交接包**：`production/specs/beads-dialog-content-play/{spec,tasks,checklist}.md`（Base `610ce38f` + `WXG-T-1246`）。
+1. **本包工程交付（对局侧 4 弹窗 + 局内统一广告标）**：在 `WXG-T-1246` 底座上向 `DIALOG_CONTENT_TEXTURES` 追加对局 3 键（`clearBeadCoin`/`sprintNewBest`/`finishLaurel`，47.9 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`），升级 `P05 过关结算`（9s 暗木聚光框 + 拱形三星 + 金豆币奖励行 + `2× 领豆` 统一 `adIcon`）、`P06 冲刺结算`（`NEW BEST` 金彩带 + 大号主分 + 双列凹槽子卡）、`P07 通关画面`（撤三色横杠与白纸板，换金月桂环 + 交替暖胡桃木 9 行铺满内容区，并按用户 2026-12-11 裁定移除底部 9 小关陈列架）、`P08a 回放结束`（补暗木凹槽框 + `本局回放已播完`），并统一 `play-page.ts`（`btn_expand` + 免费道具卡 `ad_badge`）为 `adIcon` 位图分支（缺图保留矢量）；硬约束 = 仅改中间内容区、通用外壳与底钮热区零改动。
+2. **盲审与验收记录（2026-12-11）**：一轮盲审检出 1×P0 + 3×P1（P07 月桂顶缘越 `content` +28px 被 `clipContent` 裁切、P06 右卡重复「最高连击」且穿出 202px 卡宽、`drawFinishContent` 热路径 `withAlpha` 分配、测试覆盖与干净树重抓缺口），追 `T-Fix-01..04`（`377e67d8`）；返工 `79c3c5b8` 逐项根治并在干净隔离 worktree `.worktrees/t1247fix` @`5134bbee` 官采重抓金样（仅 `sprint-settle`/`finish` 更新，`clear` 及余 8 态 sha 零漂移）。二轮盲审 **PASS（零 P0 / 零 P1）**：`dialog-content-play.test.ts` **22/22**、`dialog-content-menu.test.ts` **12/12**、`clear-panel`/`confetti`/`positive-iaa`/`finish-panel`/`replay-*`/`bead-render` 全绿、`typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `framework:sync:check` / `check:assets`（71 件 3101.8 KB，0 孤儿/0 断链/0 死登记）/ `check:links` / `check:tasks` / `check:mcp` 全绿；主树 `ui-golden` 12/13（仅 `fail` 1 红属并行会话预暂存 `fail-panel.ts`/`timeout-view.ts` 改动，隔离树已反证零漂移）；`kb:sync -- --task=WXG-T-1247` 统计 **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 255，nextId 259）。
+3. **金样与真机收口 `[R]`**：打开 Cocos Creator 自动签发新增 PNG `.meta` 并核验 `type: "sprite-frame"`（K-255），执行 `pnpm run build:cocos`、`check:size`（≤4096 KB）与微信真机扫码目检全弹窗（建议待 `WXG-T-1248` 合入后一并执行）。
+4. **交接包**：`production/specs/beads-dialog-content-play/{spec,tasks,checklist}.md`（Base `5f12d946` → `e935c24d` → `af34e579` → `373c7c44` → `79c3c5b8`）。
 
 ## WXG-T-1248
 
