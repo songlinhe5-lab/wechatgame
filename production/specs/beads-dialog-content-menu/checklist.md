@@ -1,7 +1,7 @@
 # Checklist: 对话框中间内容区重设计 · 包 1（菜单侧 6 弹窗内容样式升级）
 
 > 关联：`production/specs/beads-dialog-content-menu/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1246`
-> 执行端（CodeBuddy · wxgame-handoff-exec）2026-12-11 回填；**§5 收尾闭环留待盲审 PASS 后执行**。
+> 执行端（CodeBuddy · wxgame-handoff-exec）2026-12-11 施工（`3aea656d`）+ 一轮返工（`45cce1a8`，T-Fix-01..04）；盲审端（Antigravity · wxgame-handoff-review）2026-12-11 **二轮盲审 PASS（零 P0 / 零 P1）**并完成 §5 收尾闭环。
 
 ## 1. 契约与白名单
 - [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（零新增生产 `.ts` 文件、未触碰任何工作树预存脏件：`arcs.ts` / `levels-data.ts` / `tuning/level-detail.ts` / `games/beads/package.json` 全程未动）
@@ -30,6 +30,6 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1246` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1246` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1246` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1246` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，活跃 255，nextId 259）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证（施工 `3aea656d` + 返工 `45cce1a8` + 收尾闭环批）

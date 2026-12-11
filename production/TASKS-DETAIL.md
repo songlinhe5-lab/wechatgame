@@ -16261,13 +16261,14 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：对话框中间内容区重设计·包1 菜单侧6弹窗升级
 
-**状态**：🔄 **规划就绪（2026-12-11，Antigravity 规划轨；待执行端 IDE 承接施工）**
+**状态**：✅ **完成（2026-12-11，CodeBuddy 执行 `3aea656d` + 返工 `45cce1a8`；Antigravity 二轮盲审 PASS 零 P0/P1）**
 
 **范围与设计闭环**：
-1. **Figma 原型与终稿更新**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新建 `734:71` 原型页经 `GPT Image 2.5 Flare` 产出两批 9 帧原型获用户确认，严格遵循「仅改中间内容区、木牌背板/暖杏金标题/右上叉/底部通用按钮 100% 零改动」硬不变式，经 `Gemini 3.1 Flash Image` 生成 7 枚轻量装饰透明切图（确定性 Python 抠图 + K-208 去白/绿边 + `@2x` + pal-256 量化合计 **112.7 KB** ≤ 150 KB 预算），已同步更新 `672:93`（`对话框统一模版`）11 帧内容区终稿与 `716:338` Section 4 切图库。
-2. **资产与来源归档**：正本落位 `games/beads/design/art/final/assets/detail/ui_*@2x.png`，原图与量化待投件留档 `games/beads/design/art/proposals/dialog-content-20261211/`，脚本入库 `games/beads/design/ai-workflows/cutout-dialog-content.py`，已登记 `production/qa/asset-provenance.md §0.7` 与 `games/beads/design/art/specs/assets-spec.md §4.2`（v1.5-r26）。
-3. **本包工程交付（菜单侧 6 弹窗 + 底座）**：扩展 `config/wood-palette.ts`（13 个木面内容色，不动 `palette.ts` 色表锁）、导出 `DIALOG_CONTENT_TEXTURES` 菜单 4 键（65.0 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`）、完成 harness/Cocos carrier 注册，重绘 M08/M09/M10/M06/M11a/M11b 中间内容区（消除好友榜白纸板、高对比暖木排版、4 枚装饰图均走 `menuBitmapReady` + 程序化降级腿），11 态金样零漂移。
-4. **交接包**：`production/specs/beads-dialog-content-menu/{spec,tasks,checklist}.md`（Base `610ce38f`）。
+1. **Figma 原型与终稿更新**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新建 `734:71` 原型页经 `GPT Image 2.5 Flare` 产出两批 9 帧原型获用户确认，严格遵循「仅改中间内容区、木牌背板/暖杏金标题/右上叉/底部通用按钮 100% 零改动」硬不变式，经 `Gemini 3.1 Flash Image` 生成 7 枚轻量装饰透明切图 + 全游统一看广告标 `ui_icon_ad`（确定性 Python 抠图 + K-208 去白/绿边 + `@2x` + pal-256 量化），已同步更新 `672:93`（`对话框统一模版`）终稿与 `716:338` Section 4 切图库（`b77cbdd2`）。
+2. **资产与来源归档**：正本落位 `games/beads/design/art/final/assets/detail/ui_*@2x.png`，原图与量化待投件留档 `games/beads/design/art/proposals/dialog-content-20261211/`，脚本入库 `games/beads/design/ai-workflows/cutout-{dialog-content,ad-icon}.py`，已登记 `production/qa/asset-provenance.md §0.7` 与 `games/beads/design/art/specs/assets-spec.md §4.2`。
+3. **本包工程交付（菜单侧 6 弹窗 + 底座）**：扩展 `config/wood-palette.ts`（13 个木面内容色，不动 `palette.ts` 色表锁）、导出 `DIALOG_CONTENT_TEXTURES` 5 键（4 菜单键 + `adIcon`，合计 69.0 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`，L1）、在 `dialog-template`/`dialog-shell`/`wood-controls` 增加可选 `leadingIcon` 前置图标槽（按零分配 `estimateLabelWidth` 并排居中、`iconGap` 同比缩放），完成 harness/Cocos carrier 注册，重绘 M08/M09/M10/M06/M05a/M11a/M11b 中间内容区（消除好友榜白纸板、高对比暖木排版、5 枚装饰图均走 `menuBitmapReady` + 程序化降级腿），11 态金样零漂移。
+4. **盲审与验收记录（2026-12-11）**：一轮盲审检出 3×P0 + 1×P1（M11 规则条 Y 向上反算负高 `h=-22`、`drawWoodActionButton` `leadingIcon` 压字与 `LEADING_ICON_GAP` 未缩放、M06 心徽左溢 18px、M10 豆袋后绘压日号及回归断言缺口），追 `T-Fix-01..04`；返工 `45cce1a8` 逐项根治，二轮盲审 **PASS（零 P0 / 零 P1，1 条不阻断 P2 记注）**。实测：定向 12 文件 `225 passed | 1 skipped`（`dialog-content-menu.test.ts` 12/12、`ui-golden.test.ts` 13/13 零漂移）、`typecheck` / `check:arch` / `check:es5spread` / `check:frozen-values` / `check:assets`（68 件 3053.9 KB，0 孤儿/0 断链/0 死登记）/ `framework:sync:check` / `check:links` / `check:tasks` / `check:mcp` 全绿；`pnpm run verify` **PASS 25 / WARN 0 / SKIP 0 / FAIL 1**（唯一 FAIL = `test` 内 8 例 `3662fa03` 存量 `confirmMid`/`confirmHiMid` 断言红，按 K-243 只报不修）；`kb:sync -- --task=WXG-T-1246` 统计 **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 255，nextId 259）。真机 `.meta`（K-255 `sprite-frame`）与实机目检随 `WXG-T-1247` / `WXG-T-1248` 统一收口 `[R]`。
+5. **交接包**：`production/specs/beads-dialog-content-menu/{spec,tasks,checklist}.md`（Base `b77cbdd2` → `3aea656d` → `45cce1a8`）。
 
 ## WXG-T-1247
 
