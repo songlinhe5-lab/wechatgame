@@ -16256,3 +16256,26 @@ tick 18.1  引 3.5  空 16.4 ms
 5. 顺带复核 2026-12-01 规划文档，为已于 `WXG-T-1179` 全闭环但漏勾选的 `TODO-LV-03` 补勾 `[x]`。
 
 
+
+## WXG-T-1246
+
+**标题**：对话框中间内容区重设计·包1 菜单侧6弹窗升级
+
+**状态**：🔄 **规划就绪（2026-12-11，Antigravity 规划轨；待执行端 IDE 承接施工）**
+
+**范围与设计闭环**：
+1. **Figma 原型与终稿更新**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新建 `734:71` 原型页经 `GPT Image 2.5 Flare` 产出两批 9 帧原型获用户确认，严格遵循「仅改中间内容区、木牌背板/暖杏金标题/右上叉/底部通用按钮 100% 零改动」硬不变式，经 `Gemini 3.1 Flash Image` 生成 7 枚轻量装饰透明切图（确定性 Python 抠图 + K-208 去白/绿边 + `@2x` + pal-256 量化合计 **112.7 KB** ≤ 150 KB 预算），已同步更新 `672:93`（`对话框统一模版`）11 帧内容区终稿与 `716:338` Section 4 切图库。
+2. **资产与来源归档**：正本落位 `games/beads/design/art/final/assets/detail/ui_*@2x.png`，原图与量化待投件留档 `games/beads/design/art/proposals/dialog-content-20261211/`，脚本入库 `games/beads/design/ai-workflows/cutout-dialog-content.py`，已登记 `production/qa/asset-provenance.md §0.7` 与 `games/beads/design/art/specs/assets-spec.md §4.2`（v1.5-r26）。
+3. **本包工程交付（菜单侧 6 弹窗 + 底座）**：扩展 `config/wood-palette.ts`（13 个木面内容色，不动 `palette.ts` 色表锁）、导出 `DIALOG_CONTENT_TEXTURES` 菜单 4 键（65.0 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`）、完成 harness/Cocos carrier 注册，重绘 M08/M09/M10/M06/M11a/M11b 中间内容区（消除好友榜白纸板、高对比暖木排版、4 枚装饰图均走 `menuBitmapReady` + 程序化降级腿），11 态金样零漂移。
+4. **交接包**：`production/specs/beads-dialog-content-menu/{spec,tasks,checklist}.md`（Base `610ce38f`）。
+
+## WXG-T-1247
+
+**标题**：对话框中间内容区重设计·包2 对局侧4弹窗升级与真机验证
+
+**状态**：🔄 **规划就绪（2026-12-11，Antigravity 规划轨；强前置依赖 `WXG-T-1246` 合入）**
+
+**范围与交付**：
+1. **本包工程交付（对局侧 4 弹窗）**：在 `WXG-T-1246` 底座上向 `DIALOG_CONTENT_TEXTURES` 追加对局 3 键（`clearBeadCoin`/`sprintNewBest`/`finishLaurel`，47.9 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`），升级 `P05 过关结算`（9s 暗木聚光框 + 拱形三星 + 金豆币奖励行）、`P06 冲刺结算`（`NEW BEST` 金彩带 + 大号主分 + 双列凹槽子卡）、`P07 通关画面`（撤三色横杠与白纸板，换金月桂环 + 交替暖胡桃木 9 行 + 木质作品架）、`P08a 回放结束`（补暗木凹槽框 + `本局回放已播完`）；硬约束 = 仅改中间内容区、通用外壳与底钮热区零改动。
+2. **金样与真机收口 `[R]`**：在干净隔离 worktree 按 K-246/K-248 官采仅更新 `clear`/`sprint-settle`/`finish` 3 态（其余 8 态 sha 逐字节零漂移）；两包均盲审 PASS 后打开 Cocos Creator 自动签发 7 枚 PNG `.meta` 并核验 `type: "sprite-frame"`（K-255），执行 `pnpm run build:cocos`、`check:size`（≤4096 KB）与微信真机扫码目检全 10 弹窗。
+3. **交接包**：`production/specs/beads-dialog-content-play/{spec,tasks,checklist}.md`（Base `610ce38f` + `WXG-T-1246`）。

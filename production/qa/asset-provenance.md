@@ -93,6 +93,22 @@
 
 - **接线状态**：harness `MENU_FILE` 四条已注册（dev 走位图腿）；⛔ 运行时副本**暂不投放**、carrier 不注册（`.meta` 待编辑器，L1 ⇒ 投放即进 mask 门缺张红，T-949 流程）；真机走缺图腿（同几何）；投放副本 + 编辑器 reimport 重建后补 carrier 四条即接线。
 
+### 0.7 Figma AI 拆件批次：对话框内容区轻量装饰件（2026-12-11 · WXG-T-1246 / WXG-T-1247）
+
+> 用户令「review 对话框内容区域设计，对有问题的内容样式做 Figma AI 原型确认、抠图并调整 `672:93` 设计图、落码与真机验证；背板/标题/底钮通用元素不改」。采用轻量混编策略（复用现有 9s 暗胡桃木内容框与金星），仅对 7 枚核心点睛装饰图标独立拆件，Cocos pal-256 合计 **112.7 KB**（预算 ≤150 KB）。生成脚本 = `games/beads/design/ai-workflows/cutout-dialog-content.py`；批次详账 = `games/beads/design/art/proposals/dialog-content-20261211/generation-record.txt`。
+
+| 件（实测规格） | 生成方式 | 生成脚本（入库路径） | 原图（入库路径 / 状态） | 批次出处 |
+|---|---|---|---|---|
+| `final/assets/detail/ui_memorial_seal@2x.png` 124×160 RGBA（36.9 KB；pal-256 8.4 KB） | Figma MCP `Gemini 3.1 Flash Image` 白底直出 → 泛洪抠图 + K-208 去白边 + `@2x` 缩放 | `ai-workflows/cutout-dialog-content.py` | ✅ `proposals/dialog-content-20261211/raw/ui_memorial_seal.png`；Figma `PBIK3RbfGlfzFsAnd97ZsP` 槽位 `738:373` | WXG-T-1246（M09） |
+| `final/assets/detail/ui_daily_pouch@2x.png` 100×120 RGBA（22.3 KB；pal-256 6.0 KB） | 同上 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_daily_pouch.png`；Figma `738:374` | WXG-T-1246（M10） |
+| `final/assets/detail/ui_stamina_heart_empty@2x.png` 192×184 RGBA（53.1 KB；pal-256 9.8 KB） | 同上 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_stamina_heart_empty.png`；Figma `738:376` | WXG-T-1246（M06） |
+| `final/assets/detail/ui_rank_empty_cat@2x.png` 520×456 RGBA（266.4 KB；pal-256 40.8 KB） | Figma MCP `Gemini 3.1 Flash Image` `#00FF00` 色键底直出（保白猫毛纯度）→ 色键泛洪 + 去绿边 + `@2x` 缩放 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_rank_empty_cat.png`；Figma `738:379` | WXG-T-1246（M11b） |
+| `final/assets/detail/ui_clear_bead_coin@2x.png` 112×112 RGBA（30.5 KB；pal-256 9.3 KB） | Figma MCP `Gemini 3.1 Flash Image` 白底直出 → 泛洪抠图 + K-208 去白边 + `@2x` 缩放 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_clear_bead_coin.png`；Figma `738:375` | WXG-T-1247（P05） |
+| `final/assets/detail/ui_sprint_new_best@2x.png` 440×156 RGBA（77.2 KB；pal-256 13.3 KB） | 同上 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_sprint_new_best.png`；Figma `738:377` | WXG-T-1247（P06） |
+| `final/assets/detail/ui_finish_laurel@2x.png` 388×300 RGBA（121.0 KB；pal-256 25.3 KB） | 同上（含花环内圈白底清除） | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_finish_laurel.png`；Figma `738:378` | WXG-T-1247（P07） |
+
+- **投放与接线策略**：7 枚 pal-256 量化待投件已齐备于 `proposals/dialog-content-20261211/cocos-ready/`，按包分批投放至 `games/beads/cocos/assets/textures/detail/`（`WXG-T-1246` 投 4 件 65.0 KB，`WXG-T-1247` 投 3 件 47.9 KB），并与 `DIALOG_CONTENT_TEXTURES` / `beads-blit-carrier.ts` / `dev/harness/main.ts` 同步接线；`.meta` 由 Cocos Creator 编辑器导入生成（⛔ 禁手写，L1）并按 K-255 核验 `type: "sprite-frame"`；`menuBitmapReady` 未命中时走程序化降级腿保证单测与 `ui-golden` 稳定。
+
 ## 1. 本批（2026-10-30 → 11-01）逐件来源账
 
 范围 = `final/assets/menu/` 中 `mtime ≥ 2026-10-30` 的 12 件（其余件来源见 `final/README.md` 台账与 `shots/` 证据流）。**在册 11 件**，第 12 件 `ui_menu_env` 已于 2026-11-01 裁定移出（本表保留该行作为出处账，⛔ 不当在册件用）。

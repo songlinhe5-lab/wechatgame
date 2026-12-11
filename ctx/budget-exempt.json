@@ -420,6 +420,12 @@
       "reason": "包 D 交接 tasks.md 正本（8978 tok，超 spec 8000 门 978）：执行端启动指令、七任务施工契约与阶段 1/阶段 2 回报须同页互查，拆分即破坏 wxgame-handoff-exec 交接包单文件读契约（WXG-T-1190 spec.md 同族先例）；读取走 ctx 章节锚点局部读、从不整读",
       "note": "撤销条件 = 盲审收口批把「阶段 1 回报 / 阶段 2 回报」两节外移（checklist 或回报分册）顶回 ≤8000 即撤销。登记人 = Trae（WXG-T-1210 执行端，2026-12-08 回填批）",
       "taskId": "WXG-T-1210"
+    },
+    {
+      "path": "production/qa/asset-provenance.md",
+      "reason": "全仓归档资源生成史唯一正本（按时间序追加逐批来源账，K-053 禁止静默删史，读侧只按 ctx 章节锚点局部查对应批次、从不整读；与 token-plan-usage-ledger.md / TASKS-DETAIL.md 同族）；WXG-T-1246 追加 §0.7 对话框内容 7 枚切图来源账后 16883 tok 微超 ledger 16000 上限 883 tok",
+      "note": "撤销条件（⛔ 不得靠豁免放任无界膨胀）：下次再触本件且单次增幅 >500 tok 时，先将 2026-10/11 早期历史批次外移归档 `production/archive/asset-provenance-202610.md` 顶回 ≤16000 即撤销本豁免。登记人 = Antigravity（WXG-T-1246 规划轨）",
+      "taskId": "WXG-T-1246"
     }
   ]
 }
