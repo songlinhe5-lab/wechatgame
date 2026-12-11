@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "7beb6980204f2e32f6913ac2dd82c13060072d7d46d7eded135c9fd25769dc32",
+      "sha256": "5d9ef5086db05671433819653b52d749fbb9942b05390126fab51e9325a7a4dc",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 575433 16365 normal",
+          "summary": "1 production/TASKS-DETAIL.md 575647 16367 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "866064992a95756e6eecad7931074dca04837be48dce654c94d71a5587fcb343",
+      "sha256": "012aaecb190275f88092c79be1f012de64367505437fef62e3113f618693e912",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16365 行 / 575433 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16367 行 / 575647 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16366 · §WXG-T-1228=16194+13 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16368 · §WXG-T-1228=16194+13 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81490,17 +81490,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 575433,
-      "lines": 16365,
-      "sha256": "88ce52d35711b4283f4f364ef56747084841b053bba7d8026b910f53694fd861",
+      "tokens": 575647,
+      "lines": 16367,
+      "sha256": "b09351a11cb1966e4241e89a3eb8eecbe9c647a584a3574b571b64513ed14d9d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16366,
-          "tokens": 575417,
+          "endLine": 16368,
+          "tokens": 575630,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101871,8 +101871,8 @@
           "anchor": "§WXG-T-1252",
           "level": 2,
           "startLine": 16353,
-          "endLine": 16366,
-          "tokens": 958,
+          "endLine": 16368,
+          "tokens": 1172,
           "summary": "标题：beads·debug 面板菜单相位点击无反应修复",
           "keywords": [
             "WXG",
