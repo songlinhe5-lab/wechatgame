@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "f6737a561397531a127298299e883ef68a18b40f3485c0617fa91808b10b9ade",
+      "sha256": "0575fd03b7a10be71e9bdbe72edc6d329e54546332cea3cd9ade238a430ed77e",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 90889,
-      "lines": 553,
-      "sha256": "eac5adab64446052961979118568b86775285234a0691f6d00958ade6b19fb22",
+      "tokens": 92262,
+      "lines": 555,
+      "sha256": "3bbd87b7f24ed355898387be791b2141035971f8e9df5fe0279576b5fcde7270",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 554,
-          "tokens": 90870,
+          "endLine": 556,
+          "tokens": 92243,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 550,
-          "tokens": 85098,
+          "endLine": 552,
+          "tokens": 86471,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 551,
-          "endLine": 554,
+          "startLine": 553,
+          "endLine": 556,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -126964,17 +126964,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/checklist.md",
-      "tokens": 1068,
-      "lines": 35,
-      "sha256": "661c3c92f94f34e8226c8d5f1d5d56318d83faa5953208eae67885d06ffbf9c1",
+      "tokens": 1540,
+      "lines": 41,
+      "sha256": "95cb20bc8c41a2545627d551835938af80b9ef50de8e5814f6b97baccb8dbf92",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 36,
-          "tokens": 1038,
+          "endLine": 42,
+          "tokens": 1510,
           "summary": "关联：production/specs/beads-detail-pause-assist/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -126989,12 +126989,13 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 9,
-          "tokens": 131,
-          "summary": "[ ] 前置 WXG-T-1246 已合入；全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .t",
+          "endLine": 11,
+          "tokens": 259,
+          "summary": "[x] 前置 WXG-T-1246 已合入（81fdd987）；全部新增与修改文件严格落在 spec.md §4 白名单",
           "keywords": [
             "§4",
             "WXG",
+            "fdd987",
             "spec",
             "契约与白名单"
           ]
@@ -127002,10 +127003,10 @@
         {
           "anchor": "§2 工程红线（L1–L6、§20 与性能）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 15,
+          "startLine": 12,
+          "endLine": 17,
           "tokens": 159,
-          "summary": "[ ] L1：未手工编辑或创建任何 .scene / .prefab / .meta（4 枚 P01 投放 PNG 待 ",
+          "summary": "[x] L1：未手工编辑或创建任何 .scene / .prefab / .meta（4 枚 P01 投放 PNG 待 ",
           "keywords": [
             "§20",
             "scene",
@@ -127018,10 +127019,10 @@
         {
           "anchor": "§3 核心功能与自动化门禁",
           "level": 2,
-          "startLine": 16,
-          "endLine": 21,
-          "tokens": 255,
-          "summary": "[ ] M01 关卡详情：珠面稳落托盘，3 颗星星 48×45 完全等大、下移至玻璃框下方、严格左右居中、与道具行零重叠",
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 466,
+          "summary": "[x] M01 关卡详情：珠面稳落托盘，3 颗星星 48×45 完全等大、下移至玻璃框下方、严格左右居中、与道具行零重叠",
           "keywords": [
             "M01",
             "核心功能与自",
@@ -127031,10 +127032,10 @@
         {
           "anchor": "§4 视觉登记、金样官采与镜像同步",
           "level": 2,
-          "startLine": 22,
-          "endLine": 26,
-          "tokens": 102,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 236,
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
           "keywords": [
             "§12",
             "docs",
@@ -127047,8 +127048,8 @@
         {
           "anchor": "§5 真机验证总收口 `[R]`（与 `WXG-T-1246`/`1247` 全部盲审 PASS 后一并执行）",
           "level": 2,
-          "startLine": 27,
-          "endLine": 31,
+          "startLine": 33,
+          "endLine": 37,
           "tokens": 180,
           "summary": "[ ] [R] 打开 Cocos Creator 3.8 LTS 自动为 games/beads/cocos/asset",
           "keywords": [
@@ -127063,8 +127064,8 @@
         {
           "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 32,
-          "endLine": 36,
+          "startLine": 38,
+          "endLine": 42,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [

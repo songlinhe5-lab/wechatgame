@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "5134bbee · T-Fix-01..04：P07 月桂锚距收缩入盒 / P06 分数锚距与右卡值去冗余 / 月桂内盘·未得星填充预派生",
+  "capturedFrom": "02f7c59c · WXG-T-1248 干净隔离树官采（白名单 patch @ 02f7c59c）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -181,19 +181,19 @@
         "overlay": "none",
         "phase": "paused"
       },
-      "total": 674,
+      "total": 656,
       "kinds": {
-        "polygon": 156,
-        "rect": 329,
+        "polygon": 158,
+        "rect": 309,
         "line": 101,
-        "circle": 63,
+        "circle": 64,
         "container": 3,
         "containerEnd": 3,
-        "text": 17,
+        "text": 16,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "a4b7bacf43a8a46609af292aafa9d08008d17bada7bd02cb1ac963c15d4db8a4",
+      "sha": "fcaaee22a2fa91410af0c40f69247a2cdb5b577bfcdb87c7e72ecdc8e84ea2ae",
       "background": "#F1E8D8",
       "transform": null
     },

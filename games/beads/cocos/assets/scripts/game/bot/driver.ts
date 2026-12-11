@@ -10,11 +10,17 @@
  * 停机口径：`decide()==null` 连续 `BOT_STUCK_LIMIT` 次 ⇒ `'stuck'`；动作数触顶
  * `BOT_MAX_MOVES` ⇒ `'exhausted'`。调用方（壳层）负责「自动暂停 + 关闭托管 + 轻提示」。
  *
+ * `[WXG-T-1248]` **保星托管（`starGuarantee: true`，活托管专用；`demo.ts` 缺省 false 零影响）**：
+ * 托管生效瞬间按当前 elapsed 锁定目标星级截止线（3★ 倒计时内锁 T3、2★ 内锁 T2、否则锁
+ * 倒计时终点 = 1★ 截止；zen/sprint 无截止线；续时局星 = 进场档 ⇒ 只保不超时，同锁终点）。
+ * 每拍按剩余安全时间动态压缩步间（`stepMs = min(interval, safeRemMs / estCmds)`）；
+ * 极紧倒计时（`stepMs < dtMs`）同拍批处理至多 16 条命令直至稳过截止线。
+ *
  * 分层：纯逻辑，只 `import type` `BeadsGame`，⛔ 不持 UI / 事件 / RNG。
  */
 
 import type { BeadsGame } from '../game/beads-game';
-import { BOT_MAX_MOVES, BOT_STEP_INTERVAL_MS, BOT_STUCK_LIMIT } from '../config/tuning';
+import { BOT_MAX_MOVES, BOT_STEP_INTERVAL_MS, BOT_STUCK_LIMIT, tierSecondsFor } from '../config/tuning';
 import { applyBotCommand } from './apply';
 import { observeGame } from './observe';
 import { createBotPolicy } from './registry';
@@ -28,23 +34,37 @@ export interface BotDriverOptions {
   readonly stepIntervalMs?: number;
   readonly stuckLimit?: number;
   readonly maxMoves?: number;
+  /** `[WXG-T-1248]` 保星托管：动态压缩步间直至稳过开启时所处星级截止线。 */
+  readonly starGuarantee?: boolean;
 }
+
+/** 极紧倒计时单拍批处理上限（spec §3.4 拍板 1..16）。 */
+const GUARANTEE_BATCH_MAX = 16;
+/** 截止线安全余量下限（ms）与判星口径补偿（发奖结算冻结前的 1.5s 缓冲）。 */
+const GUARANTEE_SAFE_FLOOR_MS = 80;
+const GUARANTEE_CLEAR_BUFFER_SEC = 1.5;
 
 export class BotDriver {
   private readonly _policy: BotPolicy;
   private readonly _intervalMs: number;
   private readonly _stuckLimit: number;
   private readonly _maxMoves: number;
+  private readonly _starGuarantee: boolean;
   private _queue: BotCommand[] = [];
   private _accMs = 0;
   private _moves = 0;
   private _stuckRepeats = 0;
+  /** 保星截止线（`elapsedPlayingMs` 秒域）；`null` = 无截止线（zen/sprint/未激活）。 */
+  private _deadlineSec: number | null = null;
+  /** 截止线随托管生效瞬间锁定（off→bot 再开须重锁 ⇒ 以 armed 门复位）。 */
+  private _guaranteeArmed = false;
 
   constructor(options: BotDriverOptions = {}) {
     this._policy = options.policy ?? createBotPolicy();
     this._intervalMs = options.stepIntervalMs ?? BOT_STEP_INTERVAL_MS;
     this._stuckLimit = options.stuckLimit ?? BOT_STUCK_LIMIT;
     this._maxMoves = options.maxMoves ?? BOT_MAX_MOVES;
+    this._starGuarantee = options.starGuarantee ?? false;
   }
 
   /** 已施加的 `BotAction` 数（演示/托管一致口径）。 */
@@ -58,6 +78,8 @@ export class BotDriver {
     this._accMs = 0;
     this._moves = 0;
     this._stuckRepeats = 0;
+    this._deadlineSec = null;
+    this._guaranteeArmed = false;
   }
 
   get policyId(): string {
@@ -72,14 +94,30 @@ export class BotDriver {
    * - `''`：未到拍 / 非托管 / 非 PLAYING。
    */
   tick(dtMs: number, game: BeadsGame): BotDriverEvent {
-    if (game.phase !== 'playing' || game.assist !== 'bot') return '';
-    // 一条 BotAction 的后续命令占用后续拍：每拍最多 1 条公开命令。
+    if (game.phase !== 'playing' || game.assist !== 'bot') {
+      this._guaranteeArmed = false; // off→bot 再开须按当下 elapsed 重锁截止线
+      return '';
+    }
+    // `[WXG-T-1248]` 保星托管：托管生效瞬间锁当前星级截止线（reset() 后首拍同口径）。
+    if (this._starGuarantee && !this._guaranteeArmed) {
+      this._guaranteeArmed = true;
+      this._lockDeadline(game);
+    }
+    const stepMs = this._deadlineSec !== null ? this._stepMsUnderDeadline(game) : this._intervalMs;
+    // 极紧倒计时（stepMs < dtMs）：同拍批处理 1..16 条命令直至追平节拍债。
+    const batch = this._queue.length > 0 && stepMs < dtMs
+      ? Math.min(GUARANTEE_BATCH_MAX, Math.max(1, Math.floor(dtMs / stepMs)))
+      : 1;
     if (this._queue.length > 0) {
+      // 一条 BotAction 的后续命令占用后续拍：常规每拍 1 条公开命令（批处理见上）。
       applyBotCommand(game, this._queue.shift()!);
+      for (let i = 1; i < batch && this._queue.length > 0 && game.phase === 'playing'; i++) {
+        applyBotCommand(game, this._queue.shift()!);
+      }
       return 'acted';
     }
     this._accMs += Math.max(0, dtMs);
-    if (this._accMs < this._intervalMs) return '';
+    if (this._accMs < stepMs) return '';
     this._accMs = 0;
     if (this._moves >= this._maxMoves) return 'exhausted';
     const action = this._policy.decide(observeGame(game));
@@ -92,5 +130,43 @@ export class BotDriver {
     this._queue = action.commands.slice(1);
     applyBotCommand(game, action.commands[0]!);
     return 'acted';
+  }
+
+  /**
+   * `[WXG-T-1248]` 锁定目标星级截止线（spec §3.4）：未续时按绝对三线（T3/T2），
+   * 其余（含续时局 = 进场档保底）锁倒计时终点（elapsed + remaining = 1★ 截止）。
+   * zen/sprint 无截止线 ⇒ 走常规 `BOT_STEP_INTERVAL_MS` 悠闲节拍。
+   */
+  private _lockDeadline(game: BeadsGame): void {
+    this._deadlineSec = null;
+    const mode = game.mode;
+    if (mode !== 'normal' && mode !== 'daily') return;
+    const level = game.currentLevel;
+    const elapsedSec = game.elapsedPlayingMs / 1000;
+    const t3 = tierSecondsFor(level.time, 3, level.starTierK);
+    const t2 = tierSecondsFor(level.time, 2, level.starTierK);
+    if (!game.revived && elapsedSec <= t3) this._deadlineSec = t3;
+    else if (!game.revived && elapsedSec <= t2) this._deadlineSec = t2;
+    else this._deadlineSec = elapsedSec + game.remaining;
+  }
+
+  /**
+   * `[WXG-T-1248]` 保星步间（spec §3.4 公式）：`estCmds = max(2, remBeads*2 + 8)`，
+   * `safeRemMs = max(80, (deadline − elapsed − 1.5s) * 1000)`，`stepMs = min(interval, safeRemMs/estCmds)`。
+   * 剩余待放豆逐格计数（零分配、只读）。
+   */
+  private _stepMsUnderDeadline(game: BeadsGame): number {
+    const deadline = this._deadlineSec as number;
+    const elapsedSec = game.elapsedPlayingMs / 1000;
+    const safeRemMs = Math.max(GUARANTEE_SAFE_FLOOR_MS, (deadline - elapsedSec - GUARANTEE_CLEAR_BUFFER_SEC) * 1000);
+    const grid = game.grid;
+    let remBeads = 0;
+    for (let row = 0; row < grid.rows; row++) {
+      for (let col = 0; col < grid.cols; col++) {
+        if (grid.cell(row, col)?.state === 'empty') remBeads += 1;
+      }
+    }
+    const estCmds = Math.max(2, remBeads * 2 + 8);
+    return Math.min(this._intervalMs, safeRemMs / estCmds);
   }
 }

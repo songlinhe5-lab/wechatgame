@@ -33,6 +33,7 @@ import {
     CLEAR_COIN_REPLAY_NORMAL,
     CLEAR_DOUBLE_AD_DAILY_LIMIT,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
+    ASSIST_AD_DAILY_LIMIT,
     DAILY_STREAK_CYCLE_DAYS,
     HEART_AD_DAILY_LIMIT,
     HEART_AD_GAIN,
@@ -127,6 +128,9 @@ export class MetaState {
     private _doubleCoinDate: string;
     private _trialAds: number;
     private _trialDate: string;
+    /** `[WXG-T-1248]` 托管激励日计数镜像（真源 = `BeadsMeta.assistAd*`）。 */
+    private _assistAds: number;
+    private _assistDate: string;
     /** 已买断/初始拥有的皮肤（落档集合，§3.7 v1.83；真源 = `BeadsMeta.ownedSkinIds`）。 */
     private _ownedSkins: Set<string>;
     /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
@@ -168,6 +172,8 @@ export class MetaState {
         this._doubleCoinDate = d.doubleCoinAdDate;
         this._trialAds = d.materialTrialAdToday;
         this._trialDate = d.materialTrialAdDate;
+        this._assistAds = d.assistAdToday;
+        this._assistDate = d.assistAdDate;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
@@ -202,6 +208,8 @@ export class MetaState {
         this._doubleCoinDate = d.doubleCoinAdDate;
         this._trialAds = d.materialTrialAdToday;
         this._trialDate = d.materialTrialAdDate;
+        this._assistAds = d.assistAdToday;
+        this._assistDate = d.assistAdDate;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         this._emit('wallet:changed', { coins: this._coins });
@@ -441,6 +449,34 @@ export class MetaState {
         this._save.patch({
             materialTrialAdToday: this._trialAds,
             materialTrialAdDate: this._trialDate,
+        });
+        this._saveAndNotify();
+        return true;
+    }
+
+    /** `[WXG-T-1248]` 今日还剩几次「暂停页托管启动」激励视频（日限；只读）。 */
+    get assistAdsLeft(): number {
+        const used = this._assistDate === dateKey(this._clock()) ? this._assistAds : 0;
+        return Math.max(0, ASSIST_AD_DAILY_LIMIT - used);
+    }
+
+    /** 今日托管激励是否还可看（只看日限）。 */
+    get canWatchAssistAd(): boolean {
+        return this.assistAdsLeft > 0;
+    }
+
+    /** `[WXG-T-1248]` 托管发奖腿：跨日归零 + 日限校验，通过则扣次写盘（只扣计数）。 */
+    consumeAssistAd(): boolean {
+        const today = dateKey(this._clock());
+        if (this._assistDate !== today) {
+            this._assistAds = 0;
+            this._assistDate = today;
+        }
+        if (this._assistAds >= ASSIST_AD_DAILY_LIMIT) return false;
+        this._assistAds += 1;
+        this._save.patch({
+            assistAdToday: this._assistAds,
+            assistAdDate: this._assistDate,
         });
         this._saveAndNotify();
         return true;

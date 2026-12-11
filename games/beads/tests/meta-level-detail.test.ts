@@ -194,9 +194,10 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         expect(band.itemsTop - 84, '道具行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
         expect(plate.y + 934, '板标题在牌内').toBeLessThan(plate.y + plate.h);
 
-        // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处）。
-        expect(LEVEL_DETAIL_GEO.stars.size).toBe(58);
-        expect(LEVEL_DETAIL_GEO.stars.gap).toBe(9);
+        // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处；`[WXG-T-1248]` 拍板等大档）。
+        expect(LEVEL_DETAIL_GEO.stars.size).toBe(48);
+        expect(LEVEL_DETAIL_GEO.stars.h).toBe(45);
+        expect(LEVEL_DETAIL_GEO.stars.gap).toBe(10);
         expect(LEVEL_DETAIL_GEO.items.size).toBe(84);
         expect(LEVEL_DETAIL_GEO.items.gap).toBe(9);
     });

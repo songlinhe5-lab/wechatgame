@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS } from '../config/ad-placements';
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -226,6 +226,15 @@ function settleTotalOf(best: Readonly<Record<string, number>>): number {
     if (Object.prototype.hasOwnProperty.call(best, key)) total += best[key] ?? 0;
   }
   return total;
+}
+
+/**
+ * `[WXG-T-1248]` 托管激励日限句柄（壳层把 `MetaState` 的日计数桥接进来）。
+ * `getAdsLeft` 供快照投影与门控读余量；`consumeAd` 领奖后扣 1 次（日限竞态耗尽 ⇒ false）。
+ */
+export interface AssistAdHandlers {
+  readonly getAdsLeft: () => number;
+  readonly consumeAd: () => boolean;
 }
 
 /**
@@ -661,8 +670,13 @@ export class BeadsGame {
   private _replayRevived = false;
   /** EP15-S2：托管标记（`PLAYING` 内；⛔ 不是状态机相位）。 */
   private _assist: 'off' | 'bot' = 'off';
-  /** 在飞广告种类：区分续时（revive）/ 广告加心（staminaRefill）/ 托盘扩容（trayExpand）/ 2× 领豆（double-coins）的发奖路由。 */
-  private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | null = null;
+  /** 在飞广告种类：区分续时（revive）/ 广告加心（staminaRefill）/ 托盘扩容（trayExpand）/ 2× 领豆（double-coins）/ `[WXG-T-1248]` 托管启动（bot-assist）的发奖路由。 */
+  private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | 'bot-assist' | null = null;
+  /**
+   * `[WXG-T-1248]` 托管激励日限句柄（壳层注入 `MetaState` 日计数）。`null` = 未注入
+   * （独立 `BeadsGame` 单测实例 / 旧宿主）⇒ 点托管保留免费开关兼容腿。
+   */
+  private _assistAdHandlers: AssistAdHandlers | null = null;
   /** `[WXG-T-1191]` 本次结算是否已 2× 领豆（`level-clear` onEnter 复位；防同局二次翻倍，§3.3.3）。 */
   private _clearDoubled = false;
   /** `[WXG-T-1191]` 单局试用珠面 id（纯内存体验态，⛔ 写档 / ⛔ 写 settings，§3.4.1）。 */
@@ -785,6 +799,8 @@ export class BeadsGame {
       get locateHintCooldownMs() { return self._locateCooldownMs; },
       get mode() { return self._mode; },
       get assist() { return self._assist; },
+      // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
+      get assistAdsLeft() { return self.assistAdsLeft; },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
       get lastSettleScore() { return self._lastSettleScore; }, // [WXG-T-1190] daily 品质分投影源
       get reviveAdUsable() { return self._reviveAdUsable(); },
@@ -2574,6 +2590,16 @@ export class BeadsGame {
     this._assist = mode === 'bot' ? 'bot' : 'off';
   }
 
+  /** `[WXG-T-1248]` 注入托管激励日限句柄（壳层启动时一次性接线；传 `null` 撤回 = 免费开关兼容腿）。 */
+  setAssistAdHandlers(handlers: AssistAdHandlers | null): void {
+    this._assistAdHandlers = handlers;
+  }
+
+  /** `[WXG-T-1248]` 今日托管激励余量（快照投影 + 暂停面板副文案真源；未注入句柄 = 满额兼容档）。 */
+  get assistAdsLeft(): number {
+    return this._assistAdHandlers ? this._assistAdHandlers.getAdsLeft() : ASSIST_AD_DAILY_LIMIT;
+  }
+
   /**
    * 玩家接管（GDD §2.6 / bot §8-10）：托管中点到棋盘 / 托盘 / 道具卡 ⇒ 关闭托管，
    * 调用方（点击路由）吞掉该次点击。返回 `true` = 本拍确实发生了接管。
@@ -3069,6 +3095,39 @@ export class BeadsGame {
   }
 
   /**
+   * `[WXG-T-1248]` 托管开关统一入口（暂停面板活路由 + 设置 overlay 既有通道共用）：
+   * - 托管中 ⇒ 免费关闭（不扣次，spec §3.4）；
+   * - 未注入日限句柄 ⇒ 免费开启（独立 `BeadsGame` 单测 / 旧宿主兼容档）；
+   * - 注入句柄：余 0 ⇒ 轻提示「今日托管次数已用完」拒拉广告；有余 ⇒ 拉 `bot-assist`
+   *   激励视频，领奖腿（`_onAdRewarded`）扣次 + 开托管 + 自动恢复 `PLAYING`。
+   */
+  private _handleToggleAssist(): void {
+    if (this._assist === 'bot') {
+      this.setAssist('off');
+      return;
+    }
+    const handlers = this._assistAdHandlers;
+    if (handlers === null) {
+      this.setAssist('bot'); // 未注入句柄：保留免费开关兼容档
+      return;
+    }
+    if (handlers.getAdsLeft() <= 0) {
+      this._showHint(ASSIST_AD_EXHAUSTED_HINT, AD_UNAVAILABLE_HINT_MS);
+      return;
+    }
+    const services = this._services;
+    if (!services || this._watchingAd) return;
+    this._adKind = 'bot-assist';
+    this._watchingAd = true;
+    this._emit('iaa:click', { placement: BEADS_AD_PLACEMENTS.botAssist }); // 漏斗
+    requestRewardedAd(services, BEADS_AD_PLACEMENTS.botAssist, {
+      onRewarded: () => this._onAdRewarded(),
+      onDismissed: () => this._onAdDismissed(),
+      onError: () => this._onAdError(),
+    });
+  }
+
+  /**
    * 主菜单设置 overlay 复用 S9 开关（ux-spec v1.7 §2「设置 = overlay、复用 S9
    * 面板内容」，WXG-T-164 批0）：只受理 `toggle-*` 动作，相位无关（局外设置），
    * 与暂停面板共用同一批私有 setter ⇒ 两入口状态恒一致。非 toggle 动作零作用。
@@ -3085,8 +3144,9 @@ export class BeadsGame {
         this.setDebugPlaytest(!this._debugPlaytest);
         return;
       case 'toggle-assist':
-        // EP15-S2：暂停面板托管开关（生效于继续后的 PLAYING）。
-        this.setAssist(this._assist === 'bot' ? 'off' : 'bot');
+        // EP15-S2：托管开关（`[WXG-T-1248]` 起 = 广告门统一入口 `_handleToggleAssist`，
+        // 与暂停面板活路由同腿；未注入句柄的独立实例保留免费开关兼容档）。
+        this._handleToggleAssist();
         return;
       default:
         this._settings.apply(action);
@@ -4113,6 +4173,10 @@ export class BeadsGame {
         // pause-settings v1.6 §2.2：只写设置 + 经 snapshot 回显（不切相位），真机 QA 无 console 时的性能诊断入口。
         this.setDebugInfo(!this._settings.values.debugInfo);
         return;
+      case 'toggle-assist':
+        // `[WXG-T-1248]` 暂停面板托管行活路由（此前落 default 零响应；广告门统走 `_handleToggleAssist`）。
+        this._handleToggleAssist();
+        return;
       case 'go-menu':
         // 回主菜单（pause-settings v1.4 §8-11，WXG-T-165 真机反馈反转）：上报意图、
         // 切屏归 shell（本局棋盘不保留，下次「开始游戏」由 shell.goToLevel 复位）。
@@ -4274,6 +4338,7 @@ export class BeadsGame {
     if (kind === 'revive') return BEADS_AD_PLACEMENTS.failContinue;
     if (kind === 'staminaRefill') return BEADS_AD_PLACEMENTS.staminaRefill;
     if (kind === 'trayExpand') return BEADS_AD_PLACEMENTS.trayExpand;
+    if (kind === 'bot-assist') return BEADS_AD_PLACEMENTS.botAssist;
     return BEADS_AD_PLACEMENTS.clearDoubleCoins;
   }
 
@@ -4327,6 +4392,22 @@ export class BeadsGame {
       this._onStaminaRefill?.(); // shell: meta.grantAdHearts() → +HEART_AD_GAIN（§3.14 v1.80）
       // 加心后重放被拒的 run-start：+3 ≥ START_COST(1) ⇒ 扣心必成功，不会再次被拒。
       proceed?.();
+      return;
+    }
+    if (kind === 'bot-assist') {
+      // `[WXG-T-1248]` 托管启动领奖腿：扣 1 次日限 → 记 iaa:rewarded → 重置插屏冷却
+      // → 开托管 → 自动恢复 PLAYING（暂停面板随 playing.onEnter 收口，与「继续」同口径）。
+      // 日限竞态耗尽（consumeAd=false）⇒ 不开托管、轻提示（与 2× 领豆静默不发同判例）。
+      this._adKind = null;
+      const consumed = this._assistAdHandlers?.consumeAd() ?? true;
+      this._emit('iaa:rewarded', { placement: BEADS_AD_PLACEMENTS.botAssist });
+      this._onAdRewardedAny?.();
+      if (consumed) {
+        this.setAssist('bot');
+        if (this._machine.current === 'paused') this._machine.transition('playing');
+      } else {
+        this._showHint(ASSIST_AD_EXHAUSTED_HINT, AD_UNAVAILABLE_HINT_MS);
+      }
       return;
     }
     if (kind === 'double-coins') {

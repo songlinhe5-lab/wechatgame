@@ -118,8 +118,8 @@ let _sprintH = -1;
 /**
  * `[WXG-T-1222]` 包 3：暂停面板切 `tall` 模版（581×1044，2 钮 216×76 距 24 + 右上叉）。
  * 布局按 `liveDesignHeight()` 缓存失效（高屏自动居中，K-186 同源换算）：
- * 「继续」400×128 +「托管」400×112 间距 24 总高 264 **垂直居中**于模版内容区
- * （`264 ≤ 694`）；底双钮 `restart` / `go-menu` 直取 `dlg.buttons[0..1].hit`
+ * `[WXG-T-1248]` 方案 A「继续」456×112 +「托管」456×112 间距 22 总高 246 **垂直居中**于模版内容区
+ * （`246 ≤ 292`）；底双钮 `restart` / `go-menu` 直取 `dlg.buttons[0..1].hit`
  * （216×76 热区，与绘制同源）；右上叉 `closeRect = dlg.closeHit!`（56²）。
  */
 function normalLayout(): PausePanelLayout {
@@ -129,8 +129,9 @@ function normalLayout(): PausePanelLayout {
   const content = dlg.content;
   const buttons: PanelButton[] = [];
 
-  // 上两特化大钮（稿 650:71 / 654:71）：继续在上、托管在下，间距 20，垂直居中于内容区（260 ≤ 292）。
-  const gap = 20;
+  // 上两特化大钮（稿 650:71 / 654:71；`[WXG-T-1248]` 方案 A = 456×112 ×2、间距 22，
+  // 总高 246 垂直居中于内容区 292（上/下各留 23），与底部双钮 456 同宽对齐）。
+  const gap = 22;
   const totalH = PAUSE_BTN.resume.h + gap + PAUSE_BTN.assist.h;
   const top = content.y + (content.h - totalH) / 2;
   const cx = content.x + content.w / 2;

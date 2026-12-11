@@ -21,6 +21,7 @@ import {
     SETTLE_SCORE_MAX,
     CLEAR_DOUBLE_AD_DAILY_LIMIT,
     MATERIAL_TRIAL_AD_DAILY_LIMIT,
+    ASSIST_AD_DAILY_LIMIT,
 } from '../config/tuning.js';
 import { DEFAULT_BEAD_STYLE_ID } from '../config/bead-styles/registry.js';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry.js';
@@ -119,6 +120,13 @@ export interface BeadsMeta extends SaveDocument {
     materialTrialAdToday: number;
     /** `materialTrialAdToday` 所属日期键。 */
     materialTrialAdDate: string;
+    /**
+     * `[WXG-T-1248]` 当日已看「暂停页托管启动」激励视频次数（日限 `ASSIST_AD_DAILY_LIMIT`）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `0`。
+     */
+    assistAdToday: number;
+    /** `assistAdToday` 所属日期键（`YYYY-M-D` 本地）；`''` = 从未参与。 */
+    assistAdDate: string;
 }
 
 /** Meta sidecar storage key（与 run 存档分键）。 */
@@ -179,6 +187,8 @@ export function defaultBeadsMeta(): BeadsMeta {
         doubleCoinAdDate: '',
         materialTrialAdToday: 0,
         materialTrialAdDate: '',
+        assistAdToday: 0,
+        assistAdDate: '',
     };
 }
 
@@ -255,6 +265,9 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
     const doubleCoinAdDate = str(raw['doubleCoinAdDate'], '');
     const materialTrialAdToday = Math.min(MATERIAL_TRIAL_AD_DAILY_LIMIT, int(raw['materialTrialAdToday'], 0));
     const materialTrialAdDate = str(raw['materialTrialAdDate'], '');
+    // `[WXG-T-1248]` 托管日计数：钳 [0, ASSIST_AD_DAILY_LIMIT]（跨日归零由 MetaState 读取侧处理）。
+    const assistAdToday = Math.min(ASSIST_AD_DAILY_LIMIT, int(raw['assistAdToday'], 0));
+    const assistAdDate = str(raw['assistAdDate'], '');
 
     const meta: BeadsMeta = {
         version: META_SAVE_VERSION,
@@ -283,6 +296,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         doubleCoinAdDate,
         materialTrialAdToday,
         materialTrialAdDate,
+        assistAdToday,
+        assistAdDate,
     };
 
     const changed =
@@ -308,7 +323,9 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['doubleCoinAdToday'] !== meta.doubleCoinAdToday ||
         raw['doubleCoinAdDate'] !== meta.doubleCoinAdDate ||
         raw['materialTrialAdToday'] !== meta.materialTrialAdToday ||
-        raw['materialTrialAdDate'] !== meta.materialTrialAdDate;
+        raw['materialTrialAdDate'] !== meta.materialTrialAdDate ||
+        raw['assistAdToday'] !== meta.assistAdToday ||
+        raw['assistAdDate'] !== meta.assistAdDate;
 
     return { meta, changed };
 }

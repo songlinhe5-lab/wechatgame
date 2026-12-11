@@ -240,7 +240,9 @@ export class BeadsShell implements Game {
      */
     private readonly _replay = new ReplayRecorder({ seed: () => this._services?.rng.state ?? 0 });
     /** EP15-S2 托管驱动（仅壳层持有；内核 ⛔ 不依赖 bot）。 */
-    private readonly _driver = new BotDriver();
+    // `[WXG-T-1248]` 活托管 = 保星档（`starGuarantee: true` 动态压缩步间稳过当前星级截止线；
+    // demo.ts 录制腿独立实例不受影响）。归零后开启须重锁 ⇒ armed 门在驱动内自复位。
+    private readonly _driver = new BotDriver({ starGuarantee: true });
     /** EP15-S4 回放会话（null = 不在回放页）。 */
     private _replayPlayer: ReplayPlayer | null = null;
     /** `[WXG-T-996]` 回放页转场（1 = 淡入 / -1 = 淡出 / 0 = 静息；时长复用 200/150）。 */
@@ -824,6 +826,16 @@ export class BeadsShell implements Game {
         // ⛔ 不补扣、⛔ 不降级。幂等且只在此一处调（`play.skinId` 已由存档层降级保证已注册）。
         this.meta.ensureSkinOwnership(this.play.skinId);
         this.meta.ensureBeadStyleOwnership(this.play.beadStyle);
+        // `[WXG-T-1248]` 托管激励日限句柄：MetaState 日计数桥接进 play。⛔ 必须在 meta 载入
+        // **之后**注入（构造期 `this.meta` 尚未建 ⇒ 恒 null = 免费开关兼容腿，广告门永不生效）；
+        // 无 meta 宿主 ⇒ 注入 null = play 侧免费开关兼容腿；有 meta ⇒ 点托管走 `bot-assist`
+        // 激励视频门（lambda 惰性读 ⇒ 跨日归零 / 云合并后即时生效）。
+        this.play.setAssistAdHandlers(this.meta
+            ? {
+                getAdsLeft: () => this.meta?.assistAdsLeft ?? 0,
+                consumeAd: () => this.meta?.consumeAssistAd() ?? false,
+            }
+            : null);
         // Optional cloud sync + server clock calibration (zero overhead when offline / NullCloudPort).
         const cloud = services.capabilities?.cloud;
         const progressSave = this.play.saveManager;

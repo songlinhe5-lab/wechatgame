@@ -49,13 +49,14 @@ export const PAUSE_PANEL_H = 1044;
 /** `[WXG-T-1170]` 暂停面板专有宽度（Figma 木板背景 581；⛔ 不污染共享 `PANEL_SIZE.w` 560）。 */
 export const PAUSE_PANEL_W = 581;
 /**
- * `[WXG-T-1170]` 暂停面板钮几何（Figma `644:71`，设计 px；行距 14 = 稿面相邻钮净距）。
- * 顶缘距牌顶（y-down）：继续 379 / 托管 521 / 小钮行 647；标题中心距牌顶 303。
- * 宽 400 两枚水平居中（稿 x=175..575）；小钮 192×2 + 16 缝 = 400 同沿对齐。
+ * `[WXG-T-1170]` 暂停面板钮几何（Figma `644:71`）⇒ `[WXG-T-1248]` 方案 A 拍板重档：
+ * 继续 / 托管统一 `456×112`、间距 22（总高 246 ≤ 292，与底部双钮 `456` 同宽严丝合缝）；
+ * 排布改由 `pause-panel.ts` 按模版内容区**垂直居中**（旧稿面 `topDown` 只留档不再消费）。
+ * `titleCyDown: 40` / `subCyDown: 80` = 托管钮主/副行距钮顶（y-down 稿面值，绘制侧换算）。
  */
 export const PAUSE_BTN = {
-  resume: { w: 400, h: 128, topDown: 379 },
-  assist: { w: 400, h: 112, topDown: 521, titleCyDown: 40, subCyDown: 80 },
+  resume: { w: 456, h: 112, topDown: 379 },
+  assist: { w: 456, h: 112, topDown: 521, titleCyDown: 40, subCyDown: 80 },
   small: { w: 192, h: 96, topDown: 647, gap: 16 },
   titleTopDown: 303,
 } as const;

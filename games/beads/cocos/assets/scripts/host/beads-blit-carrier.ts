@@ -266,6 +266,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.clearBeadCoin]: { path: 'detail/ui_clear_bead_coin' },
     [DIALOG_CONTENT_TEXTURES.sprintNewBest]: { path: 'detail/ui_sprint_new_best' },
     [DIALOG_CONTENT_TEXTURES.finishLaurel]: { path: 'detail/ui_finish_laurel' },
+    // [WXG-T-1248] 包 3 · P01 暂停方案 A 3 键（spec `beads-detail-pause-assist §3.2`；
+    // 投放件 = `cocos-ready/` pal-256 合计 32.0 KB；托管左标复用 `adIcon`，零独立 assist icon）。
+    // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ 走同几何程序化降级腿（K-253）。
+    [DIALOG_CONTENT_TEXTURES.pauseResumeBg]: { path: 'detail/ui_pause_resume_bg' },
+    [DIALOG_CONTENT_TEXTURES.pauseAssistBg]: { path: 'detail/ui_pause_assist_bg' },
+    [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: { path: 'detail/ui_pause_play_icon' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。

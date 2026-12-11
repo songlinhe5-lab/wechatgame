@@ -15,6 +15,8 @@ export const BEADS_AD_PLACEMENTS = {
   clearDoubleCoins: 'clear-double-coins',
   /** 高阶珠面材质单局免费试用（§3.11 v2.16，日上限 `MATERIAL_TRIAL_AD_DAILY_LIMIT`）。 */
   materialTrial: 'material-trial',
+  /** `[WXG-T-1248]` 暂停页托管启动激励视频（日上限 `ASSIST_AD_DAILY_LIMIT`）。 */
+  botAssist: 'bot-assist',
 } as const;
 
 export type BeadsAdPlacement = (typeof BEADS_AD_PLACEMENTS)[keyof typeof BEADS_AD_PLACEMENTS];

@@ -233,6 +233,13 @@ export function mergeBeadsMeta(
     remote.materialTrialAdToday,
     remote.materialTrialAdDate,
   );
+  // `[WXG-T-1248]` 托管日计数：同日取大（防双端各自扣次绕过日上限）。
+  const assistAd = mergeDailyCounter(
+    local.assistAdToday,
+    local.assistAdDate,
+    remote.assistAdToday,
+    remote.assistAdDate,
+  );
 
   // `[WXG-T-1190]` 每日三字段 CRDT：按日期键取新侧；同日 streak/bestScore 取 max，
   // 跨日采新日期侧值（旧日期数据不混入新日）。
@@ -276,6 +283,8 @@ export function mergeBeadsMeta(
     doubleCoinAdDate: doubleCoinAd.date,
     materialTrialAdToday: materialTrialAd.count,
     materialTrialAdDate: materialTrialAd.date,
+    assistAdToday: assistAd.count,
+    assistAdDate: assistAd.date,
   };
 
   return normalizeBeadsMeta(candidate).meta;

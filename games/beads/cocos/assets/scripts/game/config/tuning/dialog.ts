@@ -420,10 +420,12 @@ export function sampleDialogMotion(
 
 /**
  * 对话框中间内容区轻量装饰纹理 id 表（宿主注册键；包 1 登记菜单 4 键 + 全游统一看广告标 `adIcon`，
- * 包 2 `[WXG-T-1247]` 追加对局 3 键）。
+ * 包 2 `[WXG-T-1247]` 追加对局 3 键，包 3 `[WXG-T-1248]` 追加 P01 暂停方案 A 3 键）。
  *
- * spec `beads-dialog-content-menu §3.2` / `beads-dialog-content-play §3.1`；投放映射
- * （`cocos-ready/*.png` → `cocos/assets/textures/detail/*.png`，7 枚合计 112.7 KB ≤ 150 KB 预算）
+ * spec `beads-dialog-content-menu §3.2` / `beads-dialog-content-play §3.1` /
+ * `beads-detail-pause-assist §3.2`；投放映射
+ * （`cocos-ready/*.png` → `cocos/assets/textures/detail/*.png`，包 1+2 共 7 枚合计 112.7 KB、
+ * 包 3 追加 3 枚合计 32.0 KB ≤ 150 KB 预算）
  * 与 harness 路径见同节。全部经 `menuBitmapReady(...)` 门控并带同几何程序化降级腿（K-253）。
  */
 export const DIALOG_CONTENT_TEXTURES = Object.freeze({
@@ -440,4 +442,11 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   sprintNewBest: 'bitmap__ui_sprint_new_best',
   /** P07 通关画面顶部荣誉金月桂环带（@1x `194×150`；缺图腿程序化暖金荣誉椭圆环标）。 */
   finishLaurel: 'bitmap__ui_finish_laurel',
+  // ── [WXG-T-1248] 包 3 · P01 暂停方案 A 3 键（spec `beads-detail-pause-assist §3.2`）：
+  /** P01 继续主钮底（@1x `456×112`；缺图腿暖琥珀木质圆角药丸）。 */
+  pauseResumeBg: 'bitmap__ui_pause_resume_bg',
+  /** P01 托管按钮底（@1x `456×112`；缺图腿奶油枫木金边圆角药丸）。 */
+  pauseAssistBg: 'bitmap__ui_pause_assist_bg',
+  /** P01 继续钮左侧播放小标（@1x `34×42`；缺图腿程序化象牙白三角；托管左标复用 `adIcon` 净省 3.0 KB）。 */
+  pausePlayIcon: 'bitmap__ui_pause_play_icon',
 } as const);

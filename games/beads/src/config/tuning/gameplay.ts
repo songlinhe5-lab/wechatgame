@@ -554,6 +554,8 @@ export const STAMINA_REFILL_PLACEMENT = 'stamina-refill';
 export const CLEAR_DOUBLE_AD_DAILY_LIMIT = 5;
 /** 高阶珠面材质单局免费试用激励视频每日上限（本地 `YYYY-M-D` 跨日归零）。 */
 export const MATERIAL_TRIAL_AD_DAILY_LIMIT = 3;
+/** `[WXG-T-1248]` 暂停页托管激励视频每日上限（与材质试用同口径 3 次；本地 `YYYY-M-D` 跨日归零；非 §3 冻结常量）。 */
+export const ASSIST_AD_DAILY_LIMIT = 3;
 /** 自然断点插屏新手保护门槛：累计过关 < 3 零插屏。 */
 export const INTERSTITIAL_MIN_CLEARS = 3;
 /** 自然断点插屏最小过关间隔：每满 2 局普通结算后最多尝试 1 次。 */
@@ -808,3 +810,5 @@ export function validatedSprintTime(value: number | undefined): number {
 export const AD_UNAVAILABLE_HINT = '广告暂不可用，请稍后再试';
 /** 轻提示可见时长（ms），与 `_showHint` ttl 通道同口径。 */
 export const AD_UNAVAILABLE_HINT_MS = 2200;
+/** `[WXG-T-1248]` 托管日限耗尽拒拉广告的轻提示文案（暂停面板点托管时弹）。 */
+export const ASSIST_AD_EXHAUSTED_HINT = '今日托管次数已用完';

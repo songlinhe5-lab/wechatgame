@@ -16,6 +16,7 @@ import type { SlotState } from '../entities/tray';
 import type { CellState } from '../entities/grid';
 import type { ModalPhase } from '../../framework/index';
 import {
+  ASSIST_AD_DAILY_LIMIT,
   BEAD_SIZE_DEFAULT,
   DENIED_MAX_CELLS,
   FACET4_STYLE_ID,
@@ -291,6 +292,11 @@ export interface BeadsSnapshot {
   revived: boolean;
   /** True while a fail-page ad `show()` is in flight. */
   watchingAd: boolean;
+  /**
+   * `[WXG-T-1248]` 今日托管激励余量（暂停面板托管钮副文案真源；真源 = `BeadsGame.assistAdsLeft`
+   * ← shell 注入的 `MetaState` 日计数。未注入句柄 = `ASSIST_AD_DAILY_LIMIT` 兼容档）。
+   */
+  assistAdsLeft: number;
   /** One-shot copy under the fail panel (e.g. Noop 「即将开放」). */
   failHint: string;
   /** True when the fail-panel "dismiss" confirm dialog is showing. */
@@ -755,6 +761,7 @@ function createPanelShard(): SnapshotPanel {
     reviveAvailable: false,
     revived: false,
     watchingAd: false,
+    assistAdsLeft: ASSIST_AD_DAILY_LIMIT,
     failHint: '',
     failConfirming: false,
     failOverlayActive: false,

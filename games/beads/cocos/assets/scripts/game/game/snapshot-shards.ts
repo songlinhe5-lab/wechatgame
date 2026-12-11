@@ -78,6 +78,8 @@ export const PANEL_SHARD_FIELDS = [
     'sprintRunBestStage', 'sprintRunBestStreak',
     'banner', 'subBanner', 'bootError',
     'reviveAvailable', 'revived', 'watchingAd', 'failHint', 'failConfirming', 'failOverlayActive',
+    // `[WXG-T-1248]` 托管激励日限余量（真源 = `BeadsGame.assistAdsLeft` ⇒ 面板片：暂停钮副文案消费）。
+    'assistAdsLeft',
     // `[WXG-T-432]` S-3 好友榜面板只读视图（真源 = `RankPanel.view()`）⇒ 面板侧。
     'rankPanel',
 ] as const;

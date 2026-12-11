@@ -147,6 +147,8 @@ export interface SnapshotSource {
     readonly bootErrors: readonly string[];
     readonly reviveCount: number;
     readonly watchingAd: boolean;
+    /** `[WXG-T-1248]` 今日托管激励余量（真源 = `BeadsGame.assistAdsLeft`）。 */
+    readonly assistAdsLeft: number;
     readonly failHint: string;
     readonly failConfirming: boolean;
     readonly beadLod: boolean;
@@ -503,6 +505,8 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
         && src.reviveAdUsable; // WXG-T-470：无广告位 ⇒ 只出重试钮（X-07 选 B）
     s.revived = src.reviveCount > 0;
     s.watchingAd = src.watchingAd;
+    // `[WXG-T-1248]` 托管激励日限余量（暂停面板副文案真源；未注入句柄 = 满额兼容档）。
+    s.assistAdsLeft = src.assistAdsLeft;
     s.failHint = src.failHint;
     s.failConfirming = src.failConfirming;
     s.failOverlayActive = src.machine.current === 'game-over' && src.mode === 'normal';

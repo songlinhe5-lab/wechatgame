@@ -318,6 +318,10 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.clearBeadCoin]: '/detail-assets/ui_clear_bead_coin@2x.png',
   [DIALOG_CONTENT_TEXTURES.sprintNewBest]: '/detail-assets/ui_sprint_new_best@2x.png',
   [DIALOG_CONTENT_TEXTURES.finishLaurel]: '/detail-assets/ui_finish_laurel@2x.png',
+  // `[WXG-T-1248]` 包 3 · P01 暂停方案 A 3 件（spec `beads-detail-pause-assist §3.2`；母版 = final/assets/detail/ @2x）。
+  [DIALOG_CONTENT_TEXTURES.pauseResumeBg]: '/detail-assets/ui_pause_resume_bg@2x.png',
+  [DIALOG_CONTENT_TEXTURES.pauseAssistBg]: '/detail-assets/ui_pause_assist_bg@2x.png',
+  [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: '/detail-assets/ui_pause_play_icon@2x.png',
 };
 const tintCache = new TintSpriteCache(
   // 离屏 canvas 工厂（结构化注入 ⇒ framework/core 层 ⛔ 不碰 DOM，L2 合规）

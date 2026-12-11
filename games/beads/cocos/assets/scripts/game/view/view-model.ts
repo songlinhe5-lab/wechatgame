@@ -29,7 +29,7 @@ import {
 import type { BeadsSnapshot } from '../game/state';
 import { pausePanelLayout, type PanelButton } from '../systems/pause-panel';
 import { COPY_TOKENS } from '../config/copy-tokens';
-import { CONFETTI_COLORS, STAR_GOLD, withAlpha, type BeadInks, type BeadsPalette } from './palette';
+import { CONFETTI_COLORS, STAR_GOLD, mixWith, withAlpha, type BeadInks, type BeadsPalette } from './palette';
 import {
   CLEAR_PANEL_TITLE,
   DAILY_CLEAR_PANEL_TITLE,
@@ -69,7 +69,7 @@ import {
 } from './dialog-template';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
 // `[WXG-T-1247]`：`estimateLabelWidth` = 包 1 前置图标避让同款零分配估宽（奖励行图文组居中消费）。
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton, estimateLabelWidth } from './wood-controls';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, estimateLabelWidth } from './wood-controls';
 // `[WXG-T-1247]` 包 2：对局侧内容区暖木色单源（⛔ 裸 hex；wood-palette token 模块级预派生）。
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 // `[WXG-T-1247]` 包 2：对局侧 3 枚轻量装饰纹理键（`clearBeadCoin` / `sprintNewBest` / `finishLaurel`）。
@@ -319,81 +319,175 @@ function drawPausePanel(
   );
 }
 
-/** 暂停内容腿：`layout.buttons[0..1]` = resume / toggle-assist（继续 400×128 + 托管 400×112）。 */
+/** 暂停内容腿：`layout.buttons[0..1]` = resume / toggle-assist（方案 A：`[WXG-T-1248]` 456×112 ×2）。 */
 function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
   const snap = _pauseSnap as BeadsSnapshot;
   const palette = _pausePalette as BeadsPalette;
   const layout = _pauseLayout as ReturnType<typeof pausePanelLayout>;
-  // 内容腿：`layout.buttons[0..1]` = resume / toggle-assist（继续 400×128 + 托管 400×112）。
+  // 内容腿：`layout.buttons[0..1]` = resume / toggle-assist（方案 A 456×112 ×2，与底双钮同宽）。
   for (let i = 0; i < 2; i += 1) {
     const button = layout.buttons[i]!;
     const bw = frameLen(geo, button.rect.xMax - button.rect.xMin);
     const bh = frameLen(geo, button.rect.yMax - button.rect.yMin);
     const bx = frameX(geo, button.rect.xMin);
     const by = frameY(geo, button.rect.yMin) + pressDy(snap, button.id);
-    const pressed = snap.pressedButton === button.id;
     const label = panelLabel(button.id, snap);
     if (button.id === 'resume') {
-      const tex = MENU_TEXTURES.pauseBtnResume;
-      if (menuBitmapReady(tex)) {
-        b.blit(tex, bx, by, bw, bh);
-        b.text(bx + bw / 2, by + bh / 2, label, {
-          fill: palette.clearTextInk,
-          font: frameFont(geo, UI_FONT.pauseResume),
-          align: 'center',
-          baseline: 'middle',
-        });
+      // 方案 A 继续主钮：位图腿 = `pauseResumeBg`（456×112）；缺图腿 = 暖琥珀药丸
+      // （`WOOD_CONTROL_INK.amberTabTop`/`amberTabBot` 渐变 + `confirmHiStroke` 亮边）。
+      const bgTex = DIALOG_CONTENT_TEXTURES.pauseResumeBg;
+      if (menuBitmapReady(bgTex)) {
+        b.blit(bgTex, bx, by, bw, bh);
       } else {
-        drawWoodActionButton(
-          b,
-          bx,
-          by,
-          bw,
-          bh,
-          label,
-          frameFont(geo, UI_FONT.pauseResume),
-          'confirm',
-          true,
-          pressed,
-          snap.reduceMotion,
+        drawPausePillFallback(
+          b, bx, by, bw, bh,
+          WOOD_CONTROL_INK.amberTabTop, WOOD_CONTROL_INK.amberTabBot,
+          WOOD_CONTROL_INK.confirmHiStroke, 2.5,
         );
       }
-    } else {
-      const tex = MENU_TEXTURES.pauseBtnAssist;
-      if (menuBitmapReady(tex)) {
-        b.blit(tex, bx, by, bw, bh);
+      // 播放标（36×44）+「继续」整组居中（两腿同几何）；字 = 奶油白 + 深棕软投影。
+      const font = frameFont(geo, UI_FONT.pauseResume);
+      const iconW = frameLen(geo, PAUSE_PLAY_ICON_W);
+      const iconH = frameLen(geo, PAUSE_PLAY_ICON_H);
+      const labelW = estimateLabelWidth(label, font);
+      const iconX = bx + (bw - frameLen(geo, PAUSE_PLAY_ICON_W + PAUSE_PLAY_ICON_GAP) - labelW) / 2;
+      const cy = by + bh / 2;
+      const playTex = DIALOG_CONTENT_TEXTURES.pausePlayIcon;
+      if (menuBitmapReady(playTex)) {
+        b.blit(playTex, iconX, cy - iconH / 2, iconW, iconH);
       } else {
-        drawWoodActionButton(
-          b,
-          bx,
-          by,
-          bw,
-          bh,
-          '',
-          frameFont(geo, UI_FONT.pauseAssist),
-          'cancel',
-          false,
-          pressed,
-          snap.reduceMotion,
-        );
+        // 缺图腿：程序化象牙白三角（播放标；palette 单源零裸 hex，`polygon3` 零分配）。
+        drawPausePlayTriangle(b, iconX, cy, iconW, iconH, palette.clearTextInk);
       }
-      // 稿双行：主行 36 #3D2E1E（钮顶下 40）+ 副行 22 #6B4724（钮顶下 80；稿 18 低于
-      // 可读档 ⇒ `plateSub` 22，判例同 T-614 副行 20→22）。
-      const cx = bx + bw / 2;
-      b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
-        fill: palette.clearMenuInk,
-        font: frameFont(geo, UI_FONT.pauseAssist),
+      b.text(iconX + iconW + frameLen(geo, PAUSE_PLAY_ICON_GAP) + labelW / 2, cy, label, {
+        fill: palette.clearTextInk,
+        font,
         align: 'center',
         baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
       });
-      b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), '看广告启动 · 每日3次 · 保证1星', {
+    } else {
+      // 方案 A 托管钮：位图腿 = `pauseAssistBg`（456×112；余 0 且未托管 α0.55 弱化）；
+      // 缺图腿 = 奶油枫木金边药丸（`WOOD_CONTROL_INK.linenBg` + `amberTabBorder` 2.5px）。
+      const tex = DIALOG_CONTENT_TEXTURES.pauseAssistBg;
+      const dim = snap.assistAdsLeft <= 0 && snap.assist !== 'bot';
+      if (menuBitmapReady(tex)) {
+        b.blit(tex, bx, by, bw, bh, dim ? { alpha: 0.55 } : undefined);
+      } else {
+        b.rect(bx, by, bw, bh, {
+          fill: WOOD_CONTROL_INK.linenBg,
+          stroke: WOOD_CONTROL_INK.amberTabBorder,
+          lineWidth: 2.5,
+          radius: bh / 2,
+        });
+        if (dim) b.rect(bx, by, bw, bh, { fill: palette.clearMenuInk, alpha: 0.45, radius: bh / 2 });
+      }
+      // 左放统一 `ui_icon_ad` 60×60（`x = bx + 44`；缺图腿程序化暖木胶片播放小标）。
+      const iconSize = frameLen(geo, PAUSE_ASSIST_ICON_SIZE);
+      const iconX = bx + frameLen(geo, PAUSE_ASSIST_ICON_X);
+      const iconCy = by + bh / 2;
+      const adTex = DIALOG_CONTENT_TEXTURES.adIcon;
+      if (menuBitmapReady(adTex)) {
+        b.blit(adTex, iconX, iconCy - iconSize / 2, iconSize, iconSize);
+      } else {
+        const r = frameLen(geo, PAUSE_ASSIST_ICON_SIZE / 2 - 6);
+        b.circle(iconX + iconSize / 2, iconCy, r, {
+          fill: palette.slot,
+          stroke: palette.slotBorder,
+          lineWidth: frameLen(geo, 2),
+        });
+        drawPausePlayTriangle(b, iconX + frameLen(geo, 12), iconCy, r, r, palette.clearMenuInk);
+      }
+      // 右侧两行左对齐（`x = bx + 118`）：主行恒「托管」（守 pause-settings 断言），
+      // 副行 = `pauseAssistSubLabel` 三态动态文案。
+      const textX = bx + frameLen(geo, PAUSE_ASSIST_TEXT_X);
+      b.text(textX, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
+        fill: palette.clearMenuInk,
+        font: frameFont(geo, UI_FONT.pauseAssist),
+        align: 'left',
+        baseline: 'middle',
+      });
+      b.text(textX, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), pauseAssistSubLabel(snap.assist, snap.assistAdsLeft), {
         fill: palette.pauseAssistSubInk,
         font: frameFont(geo, UI_FONT.plateSub),
-        align: 'center',
+        align: 'left',
         baseline: 'middle',
       });
     }
   }
+}
+
+// ─────────────────────────────────────── P01 方案 A 专用件（[WXG-T-1248]，spec §3.3）
+
+/** P01 继续主钮播放标设计尺寸（@1x 36×44）与图文缝（spec §3.3 拍板档）。 */
+const PAUSE_PLAY_ICON_W = 36;
+const PAUSE_PLAY_ICON_H = 44;
+const PAUSE_PLAY_ICON_GAP = 14;
+/** P01 托管钮左标（统一 `ui_icon_ad`）60×60 与双行文本左锚（spec §3.3 拍板 x = +44 / +118）。 */
+const PAUSE_ASSIST_ICON_SIZE = 60;
+const PAUSE_ASSIST_ICON_X = 44;
+const PAUSE_ASSIST_TEXT_X = 118;
+
+/**
+ * `[WXG-T-1248]` 托管按钮副文案单源（spec §3.3 三态；纯函数）。主行恒 =
+ * `panelLabel('toggle-assist')` =「托管」（状态只进副行，守 `pause-settings` 既有断言）。
+ */
+export function pauseAssistSubLabel(assist: 'off' | 'bot', assistAdsLeft: number): string {
+  if (assist === 'bot') return '托管运行中 · 点击关闭托管';
+  return assistAdsLeft > 0
+    ? `看广告启动托管，今日还有 ${assistAdsLeft} 次`
+    : '今日托管次数已用完';
+}
+
+/**
+ * P01 缺图腿：圆角药丸 + 纵向平滑渐变（wood-controls `drawSmoothVerticalGradient` 同判例：
+ * 12 带按 y-up「上亮下暗」排布 + 圆角侧向内收，热路径与既有程序化钮同成本）。
+ */
+function drawPausePillFallback(
+  b: RenderModelBuilder,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  topColor: string,
+  botColor: string,
+  strokeColor: string,
+  lineWidth: number,
+): void {
+  const r = h / 2;
+  b.rect(x, y, w, h, { fill: topColor, stroke: strokeColor, lineWidth, radius: r });
+  const steps = 12;
+  const stripH = h / steps;
+  for (let i = 0; i < steps; i += 1) {
+    const t = (i + 0.5) / steps;
+    const fill = mixWith(topColor, botColor, t);
+    const stripY = y + h - (i + 1) * stripH;
+    const midY = stripY + stripH * 0.5;
+    const dy = Math.min(midY - y, y + h - midY);
+    let dx = 0;
+    if (dy < r) {
+      const cd = r - dy;
+      dx = Math.max(0, r - Math.sqrt(Math.max(0, r * r - cd * cd)));
+    }
+    const sw = w - 2 * dx;
+    if (sw > 0) b.rect(x + dx, stripY, sw, stripH + 0.6, { fill });
+  }
+}
+
+/** P01 缺图腿：程序化播放三角（`polygon3` 零分配； ivory/墨色由调用方传 token）。 */
+function drawPausePlayTriangle(
+  b: RenderModelBuilder,
+  x: number,
+  cy: number,
+  w: number,
+  h: number,
+  fill: string,
+): void {
+  const x0 = x;
+  const x1 = x + w * 0.85;
+  const yTop = cy + h / 2;
+  const yBot = cy - h / 2;
+  b.polygon3(x0, yBot, x0, yTop, x1, cy, { fill });
 }
 
 // ─────────────────────────────────────── 道具购买确认（ux-spec §3.7）

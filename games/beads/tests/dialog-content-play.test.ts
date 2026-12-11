@@ -139,6 +139,7 @@ afterEach(() => setMenuBitmapResolver(undefined));
 // ────────────────────────────────── Scenario 1 · 纹理与资产门禁一致性
 
 describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记一一对应', () => {
+  // `[WXG-T-1248]` 包 3 追加 3 暂停键（pauseResumeBg / pauseAssistBg / pausePlayIcon）⇒ 键集扩 11。
   const CASES: readonly { key: keyof typeof DIALOG_CONTENT_TEXTURES; file: string }[] = [
     { key: 'memorialSeal', file: 'ui_memorial_seal' },
     { key: 'dailyPouch', file: 'ui_daily_pouch' },
@@ -148,6 +149,9 @@ describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记
     { key: 'clearBeadCoin', file: 'ui_clear_bead_coin' },
     { key: 'sprintNewBest', file: 'ui_sprint_new_best' },
     { key: 'finishLaurel', file: 'ui_finish_laurel' },
+    { key: 'pauseResumeBg', file: 'ui_pause_resume_bg' },
+    { key: 'pauseAssistBg', file: 'ui_pause_assist_bg' },
+    { key: 'pausePlayIcon', file: 'ui_pause_play_icon' },
   ];
   it('全部键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0）', () => {
     expect(Object.keys(DIALOG_CONTENT_TEXTURES).sort()).toEqual(CASES.map((c) => c.key).sort());
