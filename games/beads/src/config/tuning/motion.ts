@@ -511,11 +511,11 @@ export const IRON_SKIP_UNLOCK_MS = IRON_STAGE1_MS;
 /** D1（`reduceMotion`）退化窗：400ms 静态暖光晕 + 均匀去缝，随时可跳过。 */
 export const IRON_REDUCE_MOTION_MS = 400;
 /** 段3 整幅轻抬峰值（单峰 0 往复：1.00 → 1.04 → 1.00）。 */
-export const IRON_LIFT_PEAK_SCALE = 1.04;
+export const IRON_LIFT_PEAK_SCALE = 1.07;
 /** 助烫纸暖白底罩峰值 α（复用 `palette.panel` 色，⛔ 不动 DEFAULT_PALETTE）。 */
-export const IRON_PAPER_BASE_ALPHA = 0.22;
+export const IRON_PAPER_BASE_ALPHA = 0.42;
 /** 45° 扫光锋线峰值 α（段2 移动光带；D1 下不绘）。 */
-export const IRON_PAPER_EDGE_ALPHA = 0.55;
+export const IRON_PAPER_EDGE_ALPHA = 0.80;
 /** 段3 星屑枚数（黄金角确定性布点，⛔ Math.random，L4）。 */
 export const IRON_SPARKLE_COUNT = 8;
 /** 段2 热烫音倍率。**[WXG-T-1165 退役]** 蒸汽音已转正为专用 clip `sfx_iron_steam`
@@ -525,19 +525,19 @@ export const IRON_STEAM_AUDIO_RATE = 0.65;
 /* [WXG-T-1177] 烫豆「熔融感知」升级（方案 A）——表现层常量，⛔ 非 systems-index §3
    冻结常量；既有 IRON_* 逐字不动（spec §3.1）。 */
 /** 鼓胀过冲峰值 px（单峰 sin(π·fuseP)，仅 0<fuseP<1 且非 D1）。 */
-export const IRON_BULGE_PX = 1.6;
+export const IRON_BULGE_PX = 3.2;
 /** 段3 光泽扫带峰值 α（复用 palette.woodSheen）。 */
-export const IRON_SHEEN_ALPHA = 0.35;
+export const IRON_SHEEN_ALPHA = 0.62;
 /** 段2 蒸汽粒子枚数（确定性布点，⛔ Math.random，L4）。 */
-export const IRON_STEAM_COUNT = 10;
+export const IRON_STEAM_COUNT = 18;
 /** 扫光窗内蒸汽生命周期数。 */
 export const IRON_STEAM_CYCLES = 3;
 /** 蒸汽上升距离 px（Y-up 为正）。 */
-export const IRON_STEAM_RISE_PX = 18;
+export const IRON_STEAM_RISE_PX = 36;
 /** 蒸汽基础半径 px（r = 基值 × (0.5 + 0.5×life)）。 */
-export const IRON_STEAM_R_PX = 3;
+export const IRON_STEAM_R_PX = 6.5;
 /** 段3 揭纸右上斜向滑出位移 px。 */
-export const IRON_PEEL_DRIFT_PX = 24;
+export const IRON_PEEL_DRIFT_PX = 48;
 
 /**
  * 裁定 1（用户 2026-09-16）：结算面板**延迟开**——庆祝先行放完再落遮罩。

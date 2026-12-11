@@ -152,6 +152,7 @@ import {
     POWERUP_INK_STRAW,
     POWERUP_INK_WAND,
     TRAY_DOT_INK,
+    beadColorOf,
     cueInkOf,
     endpointOf,
     withAlpha,
@@ -1484,7 +1485,22 @@ function drawGrid(
             }
             // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
             // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
-            if (!glHidden && !flightHidden && !hideBeads) drawFilledBead(builder, sx, sy, cell.beadColorIdx || cell.colorIdx, opts);
+            const beadColor = cell.beadColorIdx || cell.colorIdx;
+            if (!glHidden && !flightHidden && !hideBeads) {
+                if (fuseP < 1) {
+                    drawFilledBead(builder, sx, sy, beadColor, opts);
+                }
+                if (fuseP > 0) {
+                    // 真实拼豆熨烫定型：珠粒融化后成为无单珠轮廓/孔洞/高光的平整一体色面
+                    //（+0.5px 消浮点/缩放微缝，随 fuseP 渐融至 fuseP=1 完全替代单珠绘制）。
+                    const flatSize = (snap.gridPitch + 0.5) * boardScale;
+                    const flatHex = beadColorOf(inks, beadColor);
+                    builder.rect(sx - flatSize / 2, sy - flatSize / 2, flatSize, flatSize, {
+                        fill: fuseP >= 1 ? flatHex : withAlpha(flatHex, fuseP),
+                        radius: 0,
+                    });
+                }
+            }
             // [WXG-T-1146 §3.3] tray 锚选中色在盘面已无可填空格 ⇒ 对占据目标色格的异色「挡路豆」
             // 给极轻外沿脉冲（搬开即露洞读数）；环在珠体之上，与状态环同层。
             if (
@@ -1572,15 +1588,18 @@ function drawGrid(
         });
         if (!snap.reduceMotion && ironState.stage === 2) {
             // 锋线带心沿 `u = x − y` 轴从 `uMin`（左上）扫到 `uMax`（右下）（Y-up 下
-            // `min(x − y)` 在左上、`max(x − y)` 在右下；带宽复用 G3 核心档 `SWEEP_WIDTHS[0]`，
-            // ⛔ 不新造宽度常量）；矩形 × 带域两刀 Sutherland–Hodgman 裁剪 ⇒ 零越界。
-            const bandW = SWEEP_WIDTHS[0];
+            // `min(x − y)` 在左上、`max(x − y)` 在右下；矩形 × 带域两刀 Sutherland–Hodgman 裁剪 ⇒ 零越界。
+            const bandW = SWEEP_WIDTHS[0] * 1.6;
             const uMin = boardX0 - (boardY0 + boardH);
             const uMax = boardX0 + boardW - boardY0;
             const uc = uMin - bandW / 2 + ironState.sweepProgress * (uMax - uMin + bandW);
             const n = ironBandQuad(boardX0, boardY0, boardW, boardH, uc, bandW);
             if (n > 2) {
                 builder.polygon(ironBandOut, { fill: withAlpha(palette.panel, IRON_PAPER_EDGE_ALPHA) }, n * 2);
+            }
+            const coreN = ironBandQuad(boardX0, boardY0, boardW, boardH, uc, bandW * 0.42);
+            if (coreN > 2) {
+                builder.polygon(ironBandOut, { fill: withAlpha(palette.woodSheen, IRON_PAPER_EDGE_ALPHA) }, coreN * 2);
             }
             // [WXG-T-1177] 蒸汽粒子：黄金角相位确定性布点（L4 ⛔ Math.random），纯标量循环零堆分配。
             // 锚点 = 盘面中心在锋线 `x − y = uc` 上的投影，沿锋向 (1,1)/√2 铺开近似弦长。
@@ -1595,7 +1614,7 @@ function drawGrid(
                 const sxp = steamPx + t / Math.SQRT2;
                 const syp = steamPy + t / Math.SQRT2 + life * IRON_STEAM_RISE_PX;
                 const sr = IRON_STEAM_R_PX * (0.5 + 0.5 * life);
-                const sa = IRON_PAPER_BASE_ALPHA * Math.sin(Math.PI * life);
+                const sa = Math.min(0.75, IRON_PAPER_BASE_ALPHA * 1.35) * Math.sin(Math.PI * life);
                 if (sa <= 0.005) continue;
                 builder.circle(sxp, syp, sr, { fill: withAlpha(palette.panel, sa) });
             }
@@ -1616,7 +1635,7 @@ function drawGrid(
         }
         const sheenA = IRON_SHEEN_ALPHA * Math.sin(Math.PI * p3);
         if (sheenA > 0.005) {
-            const bandW3 = SWEEP_WIDTHS[0];
+            const bandW3 = SWEEP_WIDTHS[0] * 1.5;
             const uMin3 = boardX0 - (boardY0 + boardH);
             const uMax3 = boardX0 + boardW - boardY0;
             const uc3 = uMin3 - bandW3 / 2 + p3 * (uMax3 - uMin3 + bandW3);
@@ -1638,7 +1657,7 @@ function drawGrid(
                 ironStarPts,
                 boardCx + Math.cos(ang) * rx,
                 boardCy + Math.sin(ang) * ry,
-                CONFETTI_W,
+                CONFETTI_W * 1.45,
                 4,
                 k * CONFETTI_GOLDEN_ANGLE,
             );

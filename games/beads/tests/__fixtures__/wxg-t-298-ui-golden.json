@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "e846c06e · 工作树（WXG-T-298）",
+  "capturedFrom": "158cf8e2 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -41,7 +41,7 @@
         "polygon": 672,
         "unclip": 1
       },
-      "sha": "937046fd474a5d64df0f33c3fdba77b0e63d5291f9430b784f8d8c6f94089b3a",
+      "sha": "13469ad8f434014e20e1c017eadee832038182e978398eac4f739ad5e8942a6b",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "1254b3711785baa44ea3d5a1e209b40bbb981f6e7b1034c4e213bed89a290260",
+      "sha": "fe10c91f747974780c49b1a7fa74e134ec65ee17a1662ddd1ab1b4ad0c18f6aa",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "23e92370330d09c89f626ef0bea3465e5838e0c9c775faa7ee1932b431f866e7",
+      "sha": "e49eb26365ed01f041f224582cdb9faddceb50f3a1ff9feddd5edbe78e77253f",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -120,7 +120,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "3a6d4121a91689f713e833ad9bcd33a9fccf34054c6ca07adf2131d5d956eb1e",
+      "sha": "634796d14b25208206f59579c332c8a55efb594e40a3a60339943f357b429d3c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -145,7 +145,7 @@
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "50b521530a613db91e18b7b95665e6da8c552d8678b6f2d8d546effda5b46592",
+      "sha": "7865b15f48f13a26fb76775c668feecd64ff514c8f195279c0e60bd1ef2c6ca8",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -206,9 +206,9 @@
         "overlay": "none",
         "phase": "level-clear"
       },
-      "total": 448,
+      "total": 328,
       "kinds": {
-        "polygon": 204,
+        "polygon": 84,
         "rect": 176,
         "line": 41,
         "container": 3,
@@ -216,7 +216,7 @@
         "text": 18,
         "circle": 3
       },
-      "sha": "884ea35cef7c58a67e49b31d4ba152b26ad178c48c2045ef1ebb1d2caf709c84",
+      "sha": "0f96caf471f303dde2214dbf49696cdf8578bc897fa1e5e8113096d18c6974c1",
       "background": "#F1E8D8",
       "transform": null
     },
