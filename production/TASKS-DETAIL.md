@@ -16231,6 +16231,17 @@ tick 18.1  引 3.5  空 16.4 ms
 3. 定标一期常驻/首发外观池 **19 件 / 10,600 豆**（现役 1,050 + 台垫新增 5 款 2,150 + 店猫配饰 2 件 600 + 器物匠艺珠面 4 款 3,600 + 橱窗工艺画框 4 套 3,200），使主流买穿日由 D4–D6 延至 **D30–D45+**，并立「印章册另赠荣誉框、4 套工艺框保持纯豆币买断」双通道防蚕食护栏。
 
 
+## WXG-T-1245
+
+**标题**：beads·关卡详情珠面落回托盘线 + A00 章名改「初始集」
+
+**状态**：✅ **完成（2026-12-11，修正轨）**
+
+**交付内容**：
+1. **A00 章名去 boss 同名**（用户 2026-12-11 令「A00 大关名字不要选 boss 关名字」）：章真源 `games/beads/design/levels/chapters/mandala.json` title 「曼陀罗」→「初始集」（用户三选一拍板），`pnpm run levels:sync -- --game=beads` 重产 `arcs.ts` / `levels-data.ts`（L9 关名仍为「曼陀罗」不受影响）；同步 3 处章名断言：`tests/beads-shell.test.ts`（木牌关名）、`tests/gallery.test.ts`（纪念卡标题）、`tests/meta-level-detail.test.ts`（详情副标题）；
+2. **详情珠面落回托盘**（用户报「详情增加 N 色 · M 豆说明后珠面被挤上去，未落在托盘上」）：根因 = `[WXG-T-1220]` 橱窗 469×638→469×580 收窄后位图**纵向等比压扁**，托盘面（圆台顶面）实位 = 209×580/638 ≈ 190，而 `LEVEL_DETAIL_CONTENT_BAND.thumbRise` 仍按稿面 638 标定取 209 ⇒ 珠面悬空 19px；修复 = `thumbRise` 209→190（附「橱窗高再改须同步重标」警示注释），`captionRise` 183→174（说明行 22px 字面在珠面底 190 与星行顶 156 走廊内取 5/7 净空，不压珠面）；
+3. **验证**：beads 全量 2640 单测绿（含 `level-detail-showcase` 托盘接触线断言）、`typecheck` 绿、`check:links` 绿；首轮全量曾现 `ui-golden` 6 例偶发红（ClearResultModal 等，与本单 diff 无关屏），复跑未复现、单跑/合跑均绿。
+
 ## WXG-T-1242
 
 **标题**：beads·bot 全池207关仿真对照（S1/S2/S5）

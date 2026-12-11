@@ -147,7 +147,7 @@ describe('WXG-T-1186 Gallery', () => {
     expect(view(r.shell).galleryCardLevelIndex).toBe(1);
     expect(view(r.shell).galleryCardSeq).toBe(2);
     const texts = frame(r.shell).filter((c) => c.kind === 'text').map((c) => (c as { text: string }).text);
-    expect(texts).toContain(`曼陀罗 · ${LEVELS[1]!.name} #2`);
+    expect(texts).toContain(`初始集 · ${LEVELS[1]!.name} #2`);
     expect(texts).toContain('完成纪念卡');
     r.shell.dispose();
   });

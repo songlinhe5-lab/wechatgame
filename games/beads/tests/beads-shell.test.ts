@@ -478,7 +478,7 @@ describe('BeadsShell — 选关高亮 / 走马灯陈列关（WXG-T-912/913：首
         stars[1] = 2;
         const v = viewOf(r.shell);
         expect(v.carouselLevel?.id, '陈列关 = 曼陀罗第 3 关').toBe(3);
-        expect(v.carouselTitle, '木牌关名 = 大关名').toBe('曼陀罗');
+        expect(v.carouselTitle, '木牌关名 = 大关名').toBe('初始集');
         expect(v.carouselSeqLabel, '在推关态显大关内序号').toBe('第 3 关');
     });
 

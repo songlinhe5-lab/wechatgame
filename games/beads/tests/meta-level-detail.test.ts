@@ -211,7 +211,7 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
 
         const cmds = frame(r.shell);
         const texts = cmds.filter((c) => c.kind === 'text').map((c) => c.text ?? '');
-        expect(texts, '副标题 = 大关名·小关名').toContain(`曼陀罗·${LEVELS[8]!.name}`);
+        expect(texts, '副标题 = 大关名·小关名').toContain(`初始集·${LEVELS[8]!.name}`);
         expect(texts, '板标题').toContain('关卡详情');
         expect(texts, 'CTA 文案复用主菜单令牌').toContain(COPY_TOKENS.btn_start_label);
         expect(texts.some((t) => ['简单', '中等', '难', '超难'].some((l) => t === `难度：${l}`)), '难度标签').toBe(true);
