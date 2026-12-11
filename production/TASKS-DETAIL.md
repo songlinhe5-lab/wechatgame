@@ -16286,7 +16286,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：M01关卡详情星位对齐+P01暂停方案A与保星托管闭环
 
-**状态**：🔄 **规划就绪（2026-12-11，Antigravity 规划轨；前置 `WXG-T-1246`，建议在 `WXG-T-1247` 后串行合入）**
+**状态**：✅ **完成（2026-12-11，二轮盲审 PASS；施工 `990868a9` + 一轮盲审返工单 `0f9cd5a6` + 返工 `0974073e`；`[R]` 真机收口随 `WXG-T-1246`/`1247` 统一执行）**
 
 **范围与交付**：
 1. **Figma `672:93` 定稿与 4 枚透明切图归档**：
@@ -16297,3 +16297,4 @@ tick 18.1  引 3.5  空 16.4 ms
    - **P01**：`PAUSE_BTN.resume/assist` 统一 `456×112`（对齐底双钮），4 枚切图接入 `DIALOG_CONTENT_TEXTURES` / harness / Cocos carrier（⛔ 不手建 `.meta`，L1），动态副文案显示「看广告启动托管，今日还有 N 次」/「今日托管次数已用完」/「托管运行中 · 点击关闭托管」，移除「保证1星」。
    - **保星托管闭环（选项 1）**：新增 `BEADS_AD_PLACEMENTS.botAssist`、`ASSIST_AD_DAILY_LIMIT = 3`、`BeadsMeta` 扁平字段 `assistAdToday`/`assistAdDate`（不升 `META_SAVE_VERSION`）与云合并；`BeadsGame` 接入激励广告启动托管（领奖扣次、重置插屏冷却、开托管并自动恢复 `PLAYING`）；`BotDriver` 新增 `starGuarantee` 模式，按开启瞬间所处星级截止线动态压缩步间并在极紧倒计时批执行，保证 1★/2★/3★ 倒计时内稳过当前星级（`demo.ts` 450ms 录制零回归）。
 3. **验证与交接包**：干净隔离树官采仅更新 `pause` 1 态（余 10 态 sha 零漂移）；交接三件套落盘 `production/specs/beads-detail-pause-assist/{spec,tasks,checklist}.md`（Base `7491143f`）。
+4. **盲审与验收记录（2026-12-11）**：一轮盲审检出 1×P0 + 3×P1（`BotDriver` `_stepMsUnderDeadline` 未计 `misplacedCount` 且 `tick()` 批处理锁死 1 命令/帧、`drawPausePillFallback` 两处 `2.5` 线宽漏 K-186 + 每帧 12 次 `mixWith` 热路径分配 + 渐变带遮描边 + 托管缺图腿三角左偏、托管副文案紧贴药丸右圆弧、`tasks.md` 未勾选及 4 组关键回归缺失），追 `T-Fix-01..04`（`0f9cd5a6`）；返工 `0974073e` 逐项根治，二轮盲审 **PASS（零 P0 / 零 P1）**。实测：定向 10 套件（`detail-pause-assist` 24/24、`bot-driver` 14/14、`pause-settings` 15/15、`pause-modal` 3/3、`cloud-sync` 13/13、`meta-state` 27/27、`positive-iaa` 25/25、`level-detail-showcase` 7/7、`meta-level-detail` 9/9、`dialog-content-menu` 12/12）与静态门禁（`typecheck` / `check:es5spread` / `check:frozen-values` / `framework:sync:check` / `check:assets` 74 件 3133.8 KB 0 孤儿 0 断链 0 死登记 / `check:links` / `check:tasks` / `check:mcp`）全绿；`wxg-t-298-ui-golden.json` 全量 diff 仅 `pause` 1 态更新（`a4b7bacf→e8ab7a38`，`total 674→657`），其余 10 态 sha 零漂移（`check:arch` 10 条裸 hex 与 `dialog-content-play` 2 例失败均归属并发未提交脏件 `play-page.ts`，按 K-243 只报不修）；`kb:sync -- --task=WXG-T-1248` 统计 **新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃 255，nextId 259）。三包（`WXG-T-1246`/`1247`/`1248`）代码盲审全部收口，余 `[R]` 核验 11 枚新增 PNG 的 Cocos `.meta`（`sprite-frame`，K-255）、`build:cocos`、`check:size` 与微信真机扫码目检。

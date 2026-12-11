@@ -46,6 +46,8 @@
 - [ ] `[R]` 微信开发者工具真机扫码：逐一实测 M01（托盘落位 + 等大居中三星）与 P01（方案 A 双钮视觉 + 看激励视频启动托管 + 每日次数递减 + 3★/1★ 倒计时内保当前星级过关）
 
 ## 6. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1248` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1248` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1248` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1248` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0，活跃 255，nextId 259）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+
+> **二轮独立盲审结论（2026-12-11 · Antigravity 盲审轨）**：**`PASS`（零 P0 / 零 P1）**。审验 `0f9cd5a6..0974073e` 全部 4 项 `T-Fix-01..04` 逐行落地无遗漏：`BotDriver` 已改用 `BeadGrid` O(1) 增量计数纳入 `misplacedCount` 并实现单拍 ≤16 条命令跨多 `BotAction` 批处理（`starGuarantee=false` 原语义零回归）；`view-model.ts` 两处 `2.5` 线宽已包 `frameLen(geo, 2.5)`、暖琥珀 12 阶渐变已提至模块级零分配、描边已后置、托管缺图腿播放三角视觉中线误差 ≤0.5px、左锚调整为 `+34/+104` 右安全余量达标；`wxg-t-298-ui-golden.json` 全量 diff（`02f7c59c..0974073e`）仅 `pause` 1 态更新（`a4b7bacf→e8ab7a38`），其余 10 态 sha 逐字节零漂移；定向 10 套件（`detail-pause-assist` 24/24、`bot-driver` 14/14、`pause-settings` 15/15、`pause-modal` 3/3、`cloud-sync` 13/13、`meta-state` 27/27、`positive-iaa` 25/25、`level-detail-showcase` 7/7、`meta-level-detail` 9/9、`dialog-content-menu` 12/12）与静态门禁（`typecheck`/`check:es5spread`/`check:frozen-values`/`framework:sync:check`/`check:assets` 74 件 0 孤儿/0 断链/0 死登记/`check:links`/`check:tasks`/`check:mcp`）全绿（`check:arch` 10 项裸 hex 与 `dialog-content-play` 2 例失败均归属并发未提交脏件 `play-page.ts`，本包零违规零回归）。`[R]` 真机收口（11 枚新增 PNG 的 Cocos `.meta` `sprite-frame` 核验 + `build:cocos` + 真机目检）随 `WXG-T-1246`/`1247`/`1248` 三包统一推进。

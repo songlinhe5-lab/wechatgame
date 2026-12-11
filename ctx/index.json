@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "a4c11721cd6ef234acb59ee2fa7e71b6b2f5ce889b434380818aa367c532ae2a",
+      "sha256": "dbca4656ee909b43ae009606f0613dbbb1ad8140f4f39a3d3931f84871da41c1",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 570228 16299 normal",
+          "summary": "1 production/TASKS-DETAIL.md 570712 16300 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3eec991c6ee5e80af37d75c420cba6f435555363af92ee791785f25cee82ad84",
+      "sha256": "5a0742bcb910688c39f94a167e87fc7b69bdec0a7add143adc82b06a89f88f00",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 529 行 / 167941 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 529 行 / 168048 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16299 行 / 570228 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16300 行 / 570712 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16300 · §WXG-T-1220=16039+74 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16301 · §WXG-T-1220=16039+74 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81490,17 +81490,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 570228,
-      "lines": 16299,
-      "sha256": "ae81689f6fa0a1ef3234772ffa10d94cea4834cbb4596ac46a26b62d82bfa80f",
+      "tokens": 570712,
+      "lines": 16300,
+      "sha256": "5445acef7d60c2c4e327339a2e8bdf83286a73a9a6f4a3ba5d28239debc249c8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16300,
-          "tokens": 570211,
+          "endLine": 16301,
+          "tokens": 570696,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101789,8 +101789,8 @@
           "anchor": "§WXG-T-1248",
           "level": 2,
           "startLine": 16285,
-          "endLine": 16300,
-          "tokens": 710,
+          "endLine": 16301,
+          "tokens": 1194,
           "summary": "标题：M01关卡详情星位对齐+P01暂停方案A与保星托管闭环",
           "keywords": [
             "WXG",
@@ -101802,9 +101802,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 167941,
+      "tokens": 168048,
       "lines": 529,
-      "sha256": "6ff292fe3e89e42ce759766c7d6f6f9bbf73d4d431c094d75bfc43e7c705a590",
+      "sha256": "3dcd8dc2d2e146d6a953974ac8e778c2071517885dee7c14fdcecb0237a8776e",
       "tier": "hot",
       "sections": [
         {
@@ -101812,7 +101812,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 530,
-          "tokens": 167932,
+          "tokens": 168039,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -126964,17 +126964,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/checklist.md",
-      "tokens": 2645,
-      "lines": 51,
-      "sha256": "3a9d8b4fe681c73cf5a42b98b9d08ad8667b1214c72ca92559360a42006ce15c",
+      "tokens": 3107,
+      "lines": 53,
+      "sha256": "614fce1cf63f3f8d7947b24c8c274619bbc6dc478155dcf242e2f08ef8e818f7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 52,
-          "tokens": 2615,
+          "endLine": 54,
+          "tokens": 3077,
           "summary": "关联：production/specs/beads-detail-pause-assist/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127081,9 +127081,9 @@
           "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 48,
-          "endLine": 52,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "endLine": 54,
+          "tokens": 551,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
