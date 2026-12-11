@@ -81,6 +81,10 @@ export interface FinishPanelLayout {
   /**
    * 作品陈列条（EP12-S7）：底板 + 逐关一格（与 `rows` 同序）。**纯展示、零热区**——
    * 不进 `buttons`，`hitFinishPanel` 永不命中它。
+   *
+   * ⚠ `[P2 追认 2026-12-11 用户裁]`：底部 9 小关陈列架**绘制已取消**（af34e579，与 Figma P07
+   * 对齐）⇒ 本字段与 `FINISH_CONTENT_BAND.shelf*` **留作向后兼容**，现仅回归探针消费
+   * （`dialog-content-play.test.ts` 断言「不再绘制」）——⛔ 不按死码清理删除。
    */
   readonly shelf: { readonly plate: PanelRect; readonly cells: readonly PanelRect[] };
 }
@@ -168,6 +172,9 @@ function build(levelCount: number, firstLevel: number): FinishPanelLayout {
  * 陈列条（spec §3.2-6）：夹在 `min(末行下缘, content 底上 188)` 与 `content 底上 8` 之间、
  * 水平居中；格边取宽/高两向可容纳的较小值（上限 `FINISH_SHELF.cellMax`，零溢出——
  * 底板宽以 `min(FINISH_SHELF.w, content.w)` 封顶）。
+ *
+ * ⚠ 向后兼容腿（P2 追认 2026-12-11）：绘制侧已撤（view-model.ts 不消费本返回值），
+ * 仅为回归探针与几何兼容保留。
  */
 function buildShelf(
   levelCount: number,

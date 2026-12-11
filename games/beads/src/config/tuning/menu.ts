@@ -219,7 +219,11 @@ export const FINISH_CONTENT_BAND = Object.freeze({
   rowPitch: 56,
   /** 末行（第 n 关）下缘距 content 顶（9 行占 496px，首行顶 = top − 180，铺满内容区）。 */
   rowsBottomFromTop: 676,
-  /** 作品陈列条带域（y-up）：上界 = min(末行下缘, content 底上 188)、下界 = content 底上 8。 */
+  /**
+   * 作品陈列条带域（y-up）：上界 = min(末行下缘, content 底上 188)、下界 = content 底上 8。
+   * ⚠ `[P2 追认 2026-12-11 用户裁]`：底部 9 小关陈列架绘制已取消（af34e579）⇒ 本二字段与
+   * `finishPanelLayout().shelf` **留作向后兼容**（仅回归探针消费），⛔ 不按死码清理删除。
+   */
   shelfTopCapFromBottom: 188,
   shelfBottomFromBottom: 8,
 } as const);
