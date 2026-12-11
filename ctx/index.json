@@ -4,9 +4,9 @@
   "files": [
     {
       "path": "AGENTS.md",
-      "tokens": 1849,
+      "tokens": 1856,
       "lines": 107,
-      "sha256": "0fede9e1d5e9e7e48452b193a33950492c6f24db0b2385208ff2e42e4fce65df",
+      "sha256": "6714413b0fe281139a17978e0549ff3069684bdc7e3305423dc4bc4125e8a9b2",
       "tier": "always",
       "sections": [
         {
@@ -14,7 +14,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 108,
-          "tokens": 1835,
+          "tokens": 1843,
           "summary": "本文件是项目常驻记忆层：新开对话先读这里。",
           "keywords": [
             "AGENTS",
@@ -164,7 +164,7 @@
           "level": 2,
           "startLine": 100,
           "endLine": 108,
-          "tokens": 308,
+          "tokens": 315,
           "summary": "读：实现/修复/接入/发布类任务开工前，先查 knowledge/INDEX.md 活跃表（含「分片」列）定位同域条目，",
           "keywords": [
             "WXG",
@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "3c0d8bfa825b1ba3137ee4d1a8600347093d687cd833e0663f7693d87008458c",
+      "sha256": "61defdb8044283ff475cab57b0b095a97473028a833f6afefdcd09155876ba2a",
       "tier": "normal",
       "sections": [
         {
@@ -465,7 +465,7 @@
           "startLine": 7,
           "endLine": 20,
           "tokens": 319,
-          "summary": "AGENTS.md 1849 107 2000 ✅",
+          "summary": "AGENTS.md 1856 107 2000 ✅",
           "keywords": [
             "always",
             "AGENTS",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "013005804f9adde9344fcb182efa07a732380ee104abb47daacf6c2ebe7fa0bb",
+      "sha256": "7f17b410ad85db0445003ce64894064ec8de4137c0f1897de8437d45b10f6fdc",
       "tier": "normal",
       "sections": [
         {
@@ -1120,7 +1120,7 @@
           ]
         },
         {
-          "anchor": "§`knowledge/INDEX.md` — 368 行 / 18635 tok",
+          "anchor": "§`knowledge/INDEX.md` — 368 行 / 18690 tok",
           "level": 2,
           "startLine": 111,
           "endLine": 115,
@@ -51508,9 +51508,9 @@
     },
     {
       "path": "knowledge/INDEX.md",
-      "tokens": 18635,
+      "tokens": 18690,
       "lines": 368,
-      "sha256": "1a09d720562a043203e1ae49d14f6f73f05b267c8e2bb7f9c4c5c96c52093b41",
+      "sha256": "4ba86d4eafe14d49ff14f3a52f172da9afcf565c696ae8b2f75969b10d7330b6",
       "tier": "normal",
       "sections": [
         {
@@ -51518,7 +51518,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 369,
-          "tokens": 18621,
+          "tokens": 18675,
           "summary": "本目录是跨任务、跨会话、跨 IDE 的长期知识沉淀层：教训、模式、平台坑。",
           "keywords": [
             "knowledge",
@@ -51545,8 +51545,8 @@
           "level": 2,
           "startLine": 17,
           "endLine": 44,
-          "tokens": 740,
-          "summary": "每个 WXG 任务收尾时，执行者随交付回传 0–3 条沉淀候选（没有可传「无」）；主理人汇编去重后入账。",
+          "tokens": 795,
+          "summary": "每个 WXG 任务收尾时，执行者自判是否随交付回传沉淀候选（用户 2026-12-11 裁定：仅「对系统细节理解有持久帮",
           "keywords": [
             "WXG",
             "写入协议",
