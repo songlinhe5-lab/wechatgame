@@ -22,16 +22,19 @@ import { BeadsShell } from '../src/game/beads-shell.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
-import { DESIGN_H, DESIGN_W, UI_CONTAINER, WALL_ROWS } from '../src/config/tuning.js';
+import { DESIGN_H, DESIGN_W, MATERIAL_TRIAL_AD_DAILY_LIMIT, UI_CONTAINER, WALL_ROWS } from '../src/config/tuning.js';
 import { DIALOG_BUTTON_ROW, DIALOG_CONTENT_TEXTURES, DIALOG_PRESETS } from '../src/config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../src/config/bead-styles/registry.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
-import { DEFAULT_PALETTE } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { drawRankPanel } from '../src/view/rank-view.js';
 import type { RankPanelView } from '../src/systems/rank-panel.js';
 import { computeDialogLayout, dialogFrameGeometry, sampleDialogMotion } from '../src/view/dialog-template.js';
 import { frameFont, frameLen, frameX, frameY } from '../src/view/modal-frame.js';
+import { estimateLabelWidth } from '../src/view/wood-controls.js';
+import { dateKey } from '../src/game/meta-state.js';
 
 const SAVE = 'test.dialog-content-menu.save';
 const META = 'test.dialog-content-menu.meta';
@@ -96,6 +99,35 @@ function frame(shell: BeadsShell): readonly DrawCommand[] {
   shell.buildRenderModel(b);
   return b.end().commands;
 }
+
+/** 推进至弹窗 Q 弹稳态（连续两帧几何签名全等 ⇒ scale=1）后取指令流（几何断言须在恒等帧）。 */
+function settledFrame(shell: BeadsShell, maxRounds = 12): readonly DrawCommand[] {
+  const signature = (cs: readonly DrawCommand[]) => cs.map((c) => {
+    if (c.kind === 'rect' || c.kind === 'blit') return `${c.x},${c.y},${c.w},${c.h}`;
+    if (c.kind === 'text' || c.kind === 'circle') return `${c.x},${c.y}`;
+    return '';
+  }).join('|');
+  let prev: string | null = null;
+  let cmds: readonly DrawCommand[] = [];
+  for (let i = 0; i < maxRounds; i += 1) {
+    cmds = frame(shell);
+    const sig = signature(cmds);
+    if (prev !== null && sig === prev) break;
+    prev = sig;
+  }
+  return cmds;
+}
+
+/** [T-Fix-04] 全流 rect/blit 零非正宽高（防负宽高回归，判例 = M11 Y 向上反算旧 `h = -22`）。 */
+const expectPositiveSizes = (cmds: readonly DrawCommand[], label: string) => {
+  for (let i = 0; i < cmds.length; i += 1) {
+    const c = cmds[i]!;
+    if (c.kind === 'rect' || c.kind === 'blit') {
+      expect(c.w, `${label} cmd#${i} ${c.kind} w > 0`).toBeGreaterThan(0);
+      expect(c.h, `${label} cmd#${i} ${c.kind} h > 0`).toBeGreaterThan(0);
+    }
+  }
+};
 
 const blits = (cmds: readonly DrawCommand[], id: string) => cmds.filter(
   (c): c is Extract<DrawCommand, { kind: 'blit' }> => c.kind === 'blit' && c.textureId === id,
@@ -186,8 +218,17 @@ describe('WXG-T-1246 Scenario 2 —— 装饰图双腿渲染与 M11 无白板', 
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
     expect(r.shell.overlay).toBe('daily');
     setMenuBitmapResolver(() => true);
-    let cmds = frame(r.shell);
+    let cmds = settledFrame(r.shell);
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.dailyPouch)).toHaveLength(2);
+    // [T-Fix-04] 豆袋徽（22×24 居中于 64 格）落回 content 盒且全流零非正宽高。
+    const m10Content = computeDialogLayout('tall', 2, true).content;
+    for (const p of blits(cmds, DIALOG_CONTENT_TEXTURES.dailyPouch)) {
+      expect(p.x).toBeGreaterThanOrEqual(m10Content.x);
+      expect(p.x + p.w).toBeLessThanOrEqual(m10Content.x + m10Content.w);
+      expect(p.y).toBeGreaterThanOrEqual(m10Content.y);
+      expect(p.y + p.h).toBeLessThanOrEqual(m10Content.y + m10Content.h);
+    }
+    expectPositiveSizes(cmds, 'M10');
     setMenuBitmapResolver(() => false);
     cmds = frame(r.shell);
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.dailyPouch)).toHaveLength(0);
@@ -204,11 +245,26 @@ describe('WXG-T-1246 Scenario 2 —— 装饰图双腿渲染与 M11 无白板', 
     expect(r.shell.tapMeta(start.box.x + start.box.w / 2, start.box.y + start.box.h / 2)).toBe(true);
     expect(r.shell.overlay).toBe('stamina-empty');
     setMenuBitmapResolver(() => true);
-    let cmds = frame(r.shell);
+    let cmds = settledFrame(r.shell);
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.staminaHeartEmpty)).toHaveLength(1);
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(1);
     expect(texts(cmds).some((t) => t.text === `领 5 体力`)).toBe(true);
     expect(texts(cmds).some((t) => t.text.startsWith('▶'))).toBe(false);
+    // [T-Fix-03] 心徽左缘 = content.x + 28（中心 74、占 [28,120]）⇒ 整徽落回 content 盒（旧 28 误作中心 ⇒ 左越 18px 被裁）。
+    const m06Content = computeDialogLayout('medium', 2, false).content;
+    const heart = blits(cmds, DIALOG_CONTENT_TEXTURES.staminaHeartEmpty)[0]!;
+    expect(heart.x).toBeGreaterThanOrEqual(m06Content.x);
+    expect(heart.x + heart.w).toBeLessThanOrEqual(m06Content.x + m06Content.w);
+    expect(heart.y).toBeGreaterThanOrEqual(m06Content.y);
+    expect(heart.y + heart.h).toBeLessThanOrEqual(m06Content.y + m06Content.h);
+    // [T-Fix-02] 前置广告标不压字：图标右缘 < 文字锚 − 估宽/2（恒留 iconGap），且图标不越按钮左缘。
+    const adBlit = blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)[0]!;
+    const m06Label = texts(cmds).find((t) => t.text === `领 5 体力`)!;
+    const m06Btn = metaLayout('stamina-empty').buttons[1]!;
+    const m06EstW = estimateLabelWidth(m06Label.text, m06Label.font ?? '');
+    expect(adBlit.x).toBeGreaterThanOrEqual(m06Btn.box.x);
+    expect(adBlit.x + adBlit.w, 'M06 广图标与文字留缝').toBeLessThan(m06Label.x - m06EstW / 2);
+    expectPositiveSizes(cmds, 'M06');
     setMenuBitmapResolver(() => false);
     cmds = frame(r.shell);
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.staminaHeartEmpty)).toHaveLength(0);
@@ -261,6 +317,16 @@ describe('WXG-T-1246 Scenario 2 —— 装饰图双腿渲染与 M11 无白板', 
     const cmds = draw(base);
     expect(rects(cmds).some((c) => c.fill === AMBER_TAB_TOP)).toBe(true);
     expect(rects(cmds).some((c) => c.fill === WALNUT_INSET)).toBe(true);
+    // [T-Fix-01] 规则凹槽条 Y 向上反算：h = (125+17) − (177+13) = 82（旧反算得 h=-22 负高度），且整条落回 content 盒。
+    const rulesBar = rects(cmds).find((c) => c.fill === withAlpha(WOOD_CONTROL_INK.walnutInset, 0.82));
+    expect(rulesBar, 'M11 规则凹槽条在册').toBeDefined();
+    const m11Content = computeDialogLayout('tall', 0, true).content;
+    expect(rulesBar!.h).toBe(82);
+    expect(rulesBar!.x).toBeGreaterThanOrEqual(m11Content.x);
+    expect(rulesBar!.x + rulesBar!.w).toBeLessThanOrEqual(m11Content.x + m11Content.w);
+    expect(rulesBar!.y).toBeGreaterThanOrEqual(m11Content.y);
+    expect(rulesBar!.y + rulesBar!.h).toBeLessThanOrEqual(m11Content.y + m11Content.h);
+    expectPositiveSizes(cmds, 'M11 直绘腿');
     // 切到 daily 榜：激活档跟随 board，热区表（`rankPanelLayout`）零改动的断言归 `rank-panel.test.ts`。
     const flipped = draw({ ...base, board: 'daily' });
     expect(rects(flipped).some((c) => c.fill === AMBER_TAB_TOP)).toBe(true);
@@ -304,6 +370,9 @@ describe('WXG-T-1246 K-186 —— 好友榜补间帧全部子件同轴缩放且�
       expect(a.kind).toBe(b.kind);
       if (a.kind === 'rect' || a.kind === 'blit') {
         const label = `cmd#${i} ${a.kind} fill=${(a as { fill?: string }).fill ?? ''}`;
+        // [T-Fix-04] 防负宽高回归（判例 = M11 Y 向上反算旧 h=-22）。
+        expect(a.w, `${label} w > 0`).toBeGreaterThan(0);
+        expect(a.h, `${label} h > 0`).toBeGreaterThan(0);
         near(a.x, frameX(geo, (b as typeof a).x), `${label} .x`);
         near(a.y, frameY(geo, (b as typeof a).y), `${label} .y`);
         near(a.w, frameLen(geo, (b as typeof a).w), `${label} .w`);
@@ -335,5 +404,73 @@ describe('WXG-T-1246 Scenario 3 —— 通用外壳零改动', () => {
     expect(DIALOG_BUTTON_ROW.two.w).toBe(216);
     expect(DIALOG_BUTTON_ROW.two.gap).toBe(24);
     expect(DIALOG_BUTTON_ROW.three.w).toBe(146);
+  });
+});
+
+// ────────────────────────────────────────────── T-Fix-04 · M05a 试用钮 adIcon 双腿与跨帧复位
+
+describe('WXG-T-1246 T-Fix-04 —— M05a 试用1局前置广告标双腿与禁用/跨帧复位', () => {
+  /** 开装扮馆并点第 `slot` 张卡进入 `skin-confirm`（未拥有 ⇒ buy 三钮 / 已拥有 ⇒ equip 二钮）。 */
+  function openSkinConfirm(shell: BeadsShell, slot: number): void {
+    const p = pointFor(shell, 'none', 'open-skins');
+    expect(shell.tapMeta(p.x, p.y), 'open-skins').toBe(true);
+    expect(shell.overlay).toBe('skins');
+    const card = metaLayout('skins', WALL_ROWS, shell.menuAnchors).buttons.find(
+      (b) => b.id === 'skin-tap' && b.slot === slot,
+    )!;
+    expect(shell.tapMeta(card.box.x + card.box.w / 2, card.box.y + card.box.h / 2), `skin-tap#${slot}`).toBe(true);
+    expect(shell.overlay).toBe('skin-confirm');
+  }
+
+  it('buy 可用态：真腿 = 广图标 blit 恰 1 且不压字；假腿 = 零 blit、文案回正中', () => {
+    const r = rig();
+    openSkinConfirm(r.shell, 2);
+    setMenuBitmapResolver(() => true);
+    let cmds = settledFrame(r.shell);
+    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(1);
+    // [T-Fix-02] 图标不压字：图标右缘 < 文字锚 − 估宽/2（恒留 iconGap），且不越按钮左缘。
+    const icon = blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)[0]!;
+    const label = texts(cmds).find((t) => t.text === '试用1局')!;
+    const btn = metaLayout('skin-confirm').buttons[1]!;
+    const estW = estimateLabelWidth(label.text, label.font ?? '');
+    expect(icon.x).toBeGreaterThanOrEqual(btn.box.x);
+    expect(icon.x + icon.w, 'M05a 广图标与文字留缝').toBeLessThan(label.x - estW / 2);
+    expectPositiveSizes(cmds, 'M05a 真腿');
+    setMenuBitmapResolver(() => false);
+    cmds = settledFrame(r.shell);
+    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(0);
+    expect(texts(cmds).some((t) => t.text === '试用1局')).toBe(true);
+    r.shell.dispose();
+  });
+
+  it('禁用态（今日已试）：真腿零图标', () => {
+    const r = rig({ materialTrialAdToday: MATERIAL_TRIAL_AD_DAILY_LIMIT, materialTrialAdDate: dateKey(NOW) });
+    openSkinConfirm(r.shell, 2);
+    setMenuBitmapResolver(() => true);
+    const cmds = settledFrame(r.shell);
+    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(0);
+    expect(texts(cmds).some((t) => t.text === '今日已试')).toBe(true);
+    r.shell.dispose();
+  });
+
+  it('equip 态跨帧复位：同壳先开 buy（图标写入槽位）再开 equip ⇒ 零 adIcon', () => {
+    const hall = skinHallStyleIds();
+    const r = rig({ ownedBeadStyleIds: [DEFAULT_BEAD_STYLE_ID, hall[1]!] });
+    openSkinConfirm(r.shell, 2);
+    setMenuBitmapResolver(() => true);
+    expect(blits(settledFrame(r.shell), DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(1);
+    // 关回装扮馆（equip 档取消钮热区 = 二钮行位）。已在 `skins` 版面 ⇒ 直接点已拥有的 slot 1 卡
+    //（⛔ 不再点 `open-skins`：会命中关闭腿）。先推进 0.5s 让回场动画结束再受点。
+    const cancel = metaLayout('skin-confirm', WALL_ROWS, r.shell.menuAnchors, true, 'equip').buttons[0]!;
+    expect(r.shell.tapMeta(cancel.box.x + cancel.box.w / 2, cancel.box.y + cancel.box.h / 2), 'cancel').toBe(true);
+    expect(r.shell.overlay).toBe('skins');
+    r.shell.update(0.5);
+    const equipCard = metaLayout('skins', WALL_ROWS, r.shell.menuAnchors).buttons.find(
+      (b) => b.id === 'skin-tap' && b.slot === 1,
+    )!;
+    expect(r.shell.tapMeta(equipCard.box.x + equipCard.box.w / 2, equipCard.box.y + equipCard.box.h / 2), 'skin-tap#1').toBe(true);
+    expect(r.shell.overlay).toBe('skin-confirm');
+    expect(blits(settledFrame(r.shell), DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(0);
+    r.shell.dispose();
   });
 });

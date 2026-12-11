@@ -58,8 +58,8 @@ export const DAILY_GEO = {
     /** 7 日连胜槽行顶缘（`7×64 + 6×8 = 496 ≤ 509`，水平居中）⇒ 底缘 `376 + 64 = 440`。 */
     streakTopDown: 376,
   },
-  /** 7 日连胜槽单元格：日号 = 格顶下 `dayDrop`，加赠 = 格底上 `bonusRise`；`pouch*` = 第 3/7 天豆袋徽（`menuBitmapReady` 门控 + 暖金小圆点降级腿）；`empty*` = 未达天凹槽档。 */
-  streakCell: { w: 64, h: 64, gapX: 8, dayDrop: 16, bonusRise: 14, pouchW: 26, pouchH: 30, fallbackR: 8, emptyRadius: 10, lineWidth: 1 },
+  /** 7 日连胜槽单元格：日号 = 格顶下 `dayDrop`，加赠 = 格底上 `bonusRise`；`pouch*` = 第 3/7 天豆袋徽（`menuBitmapReady` 门控 + 暖金小圆点降级腿）；`empty*` = 未达天凹槽档。`[T-Fix-04]` 豆袋先绘于日号下层 + 纵排让位（`dayDrop/bonusRise/pouch*` 四值收窄防三层挤压）。 */
+  streakCell: { w: 64, h: 64, gapX: 8, dayDrop: 12, bonusRise: 11, pouchW: 22, pouchH: 24, fallbackR: 8, emptyRadius: 10, lineWidth: 1 },
   /** 底部状态与规则暗胡桃木卡（`496×106`，顶缘 = 连胜槽下 18px ⇒ `458..564`）：状态行 / `walnutDivider` 中线（两侧内缩 `dividerInset`）/ 提示行锚均相对卡顶（y 向下）。 */
   bottomCard: { w: 496, h: 106, topDown: 458, statusCyDown: 30, dividerMidDown: 53, dividerInset: 24, hintCyDown: 80 },
 } as const;

@@ -124,12 +124,9 @@ function drawDailyContentLeg(builder: RenderModelBuilder, content: DialogBox, ge
             const ms = DAILY_STREAK_MILESTONES[k]!;
             if (ms.day === day) bonus += ms.bonusCoins;
         }
-        builder.text(x + cellW / 2, rowTop - frameLen(geo, cell.dayDrop), `${day}`, {
-            fill: reached ? WOOD_CONTENT_TEXT : WARM_CREAM_SUB_DIM,
-            font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
-        });
         if (bonus > 0) {
-            // [WXG-T-1246] 里程碑格：日号与加赠之间叠绘豆袋徽（位图腿 blit / 缺图腿暖金小圆点，K-253）。
+            // [WXG-T-1246 / T-Fix-04] 里程碑豆袋徽**先绘**（垫在日号下层防遮字；位图腿 blit /
+            // 缺图腿暖金小圆点，K-253）；纵排 = 豆袋居中 + 日号 `dayDrop 12` 上让 + 加赠 `bonusRise 11` 下沉。
             const pouchX = x + (cellW - pouchW) / 2;
             const pouchY = y + (cellH - pouchH) / 2;
             if (pouchReady) {
@@ -137,6 +134,12 @@ function drawDailyContentLeg(builder: RenderModelBuilder, content: DialogBox, ge
             } else {
                 builder.circle(x + cellW / 2, pouchY + pouchH / 2, frameLen(geo, cell.fallbackR), { fill: GOLD_ACCENT });
             }
+        }
+        builder.text(x + cellW / 2, rowTop - frameLen(geo, cell.dayDrop), `${day}`, {
+            fill: reached ? WOOD_CONTENT_TEXT : WARM_CREAM_SUB_DIM,
+            font: frameFont(geo, UI_FONT.cell), align: 'center', baseline: 'middle',
+        });
+        if (bonus > 0) {
             builder.text(x + cellW / 2, y + frameLen(geo, cell.bonusRise), `+${bonus}`, {
                 fill: reached ? GOLD_ACCENT : WARM_CREAM_SUB_DIM,
                 font: frameFont(geo, UI_FONT.badge), align: 'center', baseline: 'middle',

@@ -66,8 +66,66 @@ export const BTN_YELLOW_HIGHLIGHT_STROKE = WOOD_CONTROL_INK.yellowStroke;
 
 /** [WXG-T-1246] 前置图标缺省边长（调用方显式传 `leadingIconSize` 时不生效；设计 px）。 */
 export const LEADING_ICON_DEFAULT_SIZE = 28;
-/** [WXG-T-1246] 前置图标与文字的中缝（设计 px）。 */
-const LEADING_ICON_GAP = 10;
+/** [T-Fix-02] 前置图标与文字的中缝比例（随 `iconSize` 同比派生 ⇒ K-186 补间同轴缩放；
+ * `8 / 28` = 设计稿 28px 图标配 8px 缝）。 */
+const LEADING_ICON_GAP_RATIO = 8 / 28;
+
+/**
+ * [T-Fix-02] 命令级无测宽 ⇒ 按字符类估宽：CJK/全角 `1.0×px`、ASCII 字母/数字 `0.58×px`、
+ * 空格 `0.32×px`，其余符号按全角兜底（估宽只用于前置图标的避让锚 ⇒ 偏保守无碍）。
+ * 零分配：纯 `charCodeAt` 遍历 + 手写 `px` 字号解析（⛔ 无正则 / 无子串 / 无临时集合；
+ * 仅前置图标就绪时每按钮至多调用一次）。
+ */
+export function estimateLabelWidth(text: string, font: string): number {
+    const px = parseFontPxSize(font);
+    let w = 0;
+    for (let i = 0; i < text.length; i += 1) {
+        const c = text.charCodeAt(i);
+        if (c === 32) {
+            w += 0.32 * px;
+        } else if ((c >= 48 && c <= 57) || (c >= 65 && c <= 90) || (c >= 97 && c <= 122)) {
+            w += 0.58 * px;
+        } else {
+            w += px;
+        }
+    }
+    return w;
+}
+
+/** 手写解析 `"<num>px …"` 字号（零分配；无 `px` 或非法 ⇒ `1`，宽度按比例系数退化仍单调）。 */
+function parseFontPxSize(font: string): number {
+    const pxAt = font.indexOf('px');
+    if (pxAt < 1) return 1;
+    const end = pxAt - 1;
+    let dot = -1;
+    let start = end;
+    while (start >= 0) {
+        const c = font.charCodeAt(start);
+        if (c >= 48 && c <= 57) {
+            start -= 1;
+        } else if (c === 46 && dot < 0) {
+            dot = start;
+            start -= 1;
+        } else {
+            break;
+        }
+    }
+    start += 1;
+    if (start > end) return 1;
+    const intEnd = dot < 0 ? end + 1 : dot;
+    let size = 0;
+    for (let i = start; i < intEnd; i += 1) size = size * 10 + (font.charCodeAt(i) - 48);
+    if (dot >= 0) {
+        let frac = 0;
+        let scale = 0.1;
+        for (let i = dot + 1; i <= end; i += 1) {
+            frac += (font.charCodeAt(i) - 48) * scale;
+            scale *= 0.1;
+        }
+        size += frac;
+    }
+    return size > 0 ? size : 1;
+}
 
 /**
  * 共用带边框内容背景框（装扮馆 4 张卡片 & 二次确认弹窗内容区 & 签到格同源绘制）：
@@ -141,10 +199,12 @@ function drawSmoothVerticalGradient(
  * - **`disabled` 不可用态**（`[WXG-T-1222 后续 · §8-⑧]`）：顶掉 `variant: 'confirm'` 的金面与一切 hi 腿
  *   ⇒ 一律走浅面（cancel）Normal；零新色。§8-⑧ 的「禁用 = 弱化档」由本入口单点兜住，
  *   调用方 ⛔ 不必再按可用与否改 `variant`（缺省 `false` ⇒ 既有调用逐字节不变）。
- * - **`leadingIcon` 可选前置图标**（`[WXG-T-1246]`，spec `beads-dialog-content-menu §2`）：
+ * - **`leadingIcon` 可选前置图标**（`[WXG-T-1246]`，spec `beads-dialog-content-menu §2`；T-Fix-02 重排）：
  *   缺省 `undefined` ⇒ 逐字节零影响；仅当传入且 `menuBitmapReady(leadingIcon)` 为真时，
- *   在文字左侧与文字**居中并排**绘制该图标（图标与文字各向外让 `(iconSize + gap) / 2`，
- *   命令级无测宽 ⇒ 对称偏移口径；位图未就绪 ⇒ 文字回到正中，零漂移）。
+ *   「图标 + iconGap + 文字」**整组在按钮内居中**（T-Fix-02：文字锚 = `cx + (iconSize + iconGap) / 2`，
+ *   图标左缘 = `cx − 总宽 / 2`，文字左缘与图标右缘恒留 `iconGap` ⇒ 多字文案不再压图标；
+ *   组宽溢出按钮时图标钉在 `x + iconGap` 防越左缘）。`iconGap = iconSize × 8/28` 随图标同比
+ *   缩放（K-186）；文字宽由 {@link estimateLabelWidth} 零分配估出（命令级无测宽）。
  *   `leadingIconSize` 已由调用方经 `frameLen` 缩放（K-186），本入口直用绘制值。
  */
 export function drawWoodActionButton(
@@ -164,11 +224,18 @@ export function drawWoodActionButton(
     leadingIconSize?: number,
 ): void {
     const by = y + pressOffset(pressed, reduceMotion);
-    // [WXG-T-1246] 前置图标就绪判定（与按钮自身位图腿无关；未就绪 ⇒ shift=0 逐字节等价）。
+    // [WXG-T-1246 / T-Fix-02] 前置图标就绪判定（与按钮自身位图腿无关；未就绪 ⇒ shift=0 逐字节等价）。
+    // 图标 + 缝 + 文字整组居中：图标左缘 = `cx − (iconSize + iconGap + textW) / 2`，组宽溢出按钮
+    // 时 `Math.max` 钉在 `x + iconGap` 防越左缘；`iconGap` 随 `iconSize` 同比派生（K-186）。
     const iconSize = leadingIconSize ?? LEADING_ICON_DEFAULT_SIZE;
-    const iconShift = leadingIcon !== undefined && menuBitmapReady(leadingIcon)
-        ? (iconSize + LEADING_ICON_GAP) / 2
-        : 0;
+    const iconGap = iconSize * LEADING_ICON_GAP_RATIO;
+    const iconReady = leadingIcon !== undefined && menuBitmapReady(leadingIcon);
+    const iconShift = iconReady ? (iconSize + iconGap) / 2 : 0;
+    let iconLeft = 0;
+    if (iconReady) {
+        const totalW = iconSize + iconGap + estimateLabelWidth(text, font);
+        iconLeft = Math.max(x + iconGap, x + w / 2 - totalW / 2);
+    }
     // `disabled` 顶档：不可用 ⇒ 一律浅面族且 ⛔ 不吃高亮渐变组（金面 / 外发光 / 加粗描边）。
     const isCancel = variant === 'cancel' || disabled;
     const isHi = !disabled && (highlighted || pressed);
@@ -196,7 +263,7 @@ export function drawWoodActionButton(
             builder.blit(tex, x - 2, by - 2, w + 4, h + 4, { fx: nineSliceFx(48, 36) });
         }
         if (leadingIcon !== undefined && iconShift > 0) {
-            builder.blit(leadingIcon, x + w / 2 - iconShift - iconSize / 2, by + h / 2 - iconSize / 2, iconSize, iconSize);
+            builder.blit(leadingIcon, iconLeft, by + h / 2 - iconSize / 2, iconSize, iconSize);
         }
         builder.text(x + w / 2 + iconShift, by + h / 2, text, {
             fill: txtColor,
@@ -242,7 +309,7 @@ export function drawWoodActionButton(
 
     // 3. 按钮文字
     if (leadingIcon !== undefined && iconShift > 0) {
-        builder.blit(leadingIcon, x + w / 2 - iconShift - iconSize / 2, by + h / 2 - iconSize / 2, iconSize, iconSize);
+        builder.blit(leadingIcon, iconLeft, by + h / 2 - iconSize / 2, iconSize, iconSize);
     }
     builder.text(x + w / 2 + iconShift, by + h / 2, text, {
         fill: txtColor,

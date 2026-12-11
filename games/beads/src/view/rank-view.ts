@@ -102,14 +102,16 @@ function drawRankContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         });
     }
 
-    // [WXG-T-1246] 规则三行暗胡桃木凹槽底衬（spec §3.3-5）：`509×82` 包住 `layout.rulesY`
-    // 纵向区间（首行上让 17 / 末行下探 13，底缘与空态卡顶缘齐平），同源免再写数字。
+    // [WXG-T-1246] 规则三行暗胡桃木凹槽底衬（spec §3.3-5；T-Fix-01 修正 Y 向上反算）：
+    // `layout.rulesY` 为设计空间 **Y 向上**（首行 y 最大）⇒ 上让 `padTop` / 下探 `padBottom`
+    // 分别为 **加/减**（旧 `-padTop/+padBottom` 反得负高度 `h = -22`）。`barYMax - barYMin = +82`
+    //（下缘与空态卡顶缘 `contentTopDown 190` 齐平），同源免再写数字。
     const bar = g.rulesBar;
-    const barTop = layout.rulesY[0]! - bar.padTop;
-    const barBot = layout.rulesY[layout.rulesY.length - 1]! + bar.padBottom;
-    const barH = frameLen(geo, barBot - barTop);
-    // `content` 已由模版换算（K-186）⇒ 横向直用；纵向锚 = 设计空间 `layout.rulesY` ⇒ 过 `frameY`。
-    builder.rect(content.x, frameY(geo, barTop), content.w, barH, {
+    const barYMax = layout.rulesY[0]! + bar.padTop;
+    const barYMin = layout.rulesY[layout.rulesY.length - 1]! - bar.padBottom;
+    const barH = frameLen(geo, barYMax - barYMin);
+    // `content` 已由模版换算（K-186）⇒ 横向直用；纵向锚 = 设计空间下缘 `barYMin` ⇒ 过 `frameY`。
+    builder.rect(content.x, frameY(geo, barYMin), content.w, barH, {
         fill: RULES_BAR_FILL,
         stroke: WALNUT_INSET_BORDER,
         lineWidth: frameLen(geo, bar.lineWidth),

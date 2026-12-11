@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "7b48cad5147bf6a1fd84c0f6722e45f621449fa059fcbc462ca5537d252d2b76",
+      "sha256": "aad52821abe3941c6c2f5349e75cbf4d4bbdb11cc3dcdfe191c0b891afcbad4c",
       "tier": "normal",
       "sections": [
         {
@@ -127688,17 +127688,17 @@
     },
     {
       "path": "production/specs/beads-dialog-content-menu/tasks.md",
-      "tokens": 2634,
-      "lines": 72,
-      "sha256": "82bfdec80c0052238f754cd4f8a054c6358e7841003bbd44c864d0920a0dd278",
+      "tokens": 4191,
+      "lines": 103,
+      "sha256": "e7b3a129ce2d1f6a0776d1161a1e85c916e8b5ce787e27fe0eef6806f743e5b0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 对话框中间内容区重设计 · 包 1（菜单侧 6 弹窗内容样式升级）",
           "level": 1,
           "startLine": 1,
-          "endLine": 73,
-          "tokens": 2605,
+          "endLine": 104,
+          "tokens": 4162,
           "summary": "关联 Spec：production/specs/beads-dialog-content-menu/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127755,8 +127755,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 68,
-          "endLine": 73,
-          "tokens": 44,
+          "endLine": 104,
+          "tokens": 1601,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

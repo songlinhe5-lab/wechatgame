@@ -273,8 +273,9 @@ const CONFIRM_TRIAL_HINT_FRAC = 24 / 256;
 
 // ── [WXG-T-1246] M06 体力不足内容区版式常量（spec `beads-dialog-content-menu §3.3-4`；
 // 本文件在白名单内且承 `CARD_PAD` 先例，零裸 hex —— 色单源 = `config/wood-palette.ts`）。
-/** 上半英雄带：左列空心心徽中心 x（`content` 左缘相对，设计 px）。 */
-const STAMINA_ICON_CX = 28;
+/** 上半英雄带：左列空心心徽**左缘** x（`content` 左缘相对，设计 px；spec §3.3-4 占 `[28, 120]`；
+ * T-Fix-03 修正 —— 旧 `STAMINA_ICON_CX = 28` 误作中心 ⇒ 左越 `content` 18px 被 `clipContent` 裁切）。 */
+const STAMINA_ICON_LEFT = 28;
 /** 空心心徽尺寸（投放件 `ui_stamina_heart_empty` @1x）。 */
 const STAMINA_ICON_W = 92;
 const STAMINA_ICON_H = 88;
@@ -428,7 +429,7 @@ function drawStaminaContentLeg(
     const cx = content.x + content.w / 2;
     const h = content.h;
     // 上半英雄带（y ∈ [0.50, 0.94]）：左 = `staminaHeartEmpty`（位图腿 blit / 缺图腿程序化空心心形圆徽，K-253）。
-    const iconCx = content.x + frameLen(geo, STAMINA_ICON_CX);
+    const iconCx = content.x + frameLen(geo, STAMINA_ICON_LEFT + STAMINA_ICON_W / 2);
     const iconCy = content.y + h * 0.72;
     const iconW = frameLen(geo, STAMINA_ICON_W);
     const iconH = frameLen(geo, STAMINA_ICON_H);
