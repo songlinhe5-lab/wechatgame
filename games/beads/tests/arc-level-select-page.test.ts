@@ -24,7 +24,6 @@ import {
     LEVEL_DETAIL_GEO,
     LEVEL_SELECT_GEO,
     THUMB_AREA,
-    THUMB_BEAD_SHAPE,
     THUMB_STAR_BAND,
     THUMB_TOP_INSET,
     WALL_CAPACITY,
@@ -182,64 +181,24 @@ describe('WXG-T-605 · 信息两行（章名+星进度同行 / 判星对照行�
 });
 
 describe('WXG-T-605 · 格内与转场', () => {
-    it('格内图元不越格；缩略珠落在图案槽带内', () => {
+    it('格内图元不越格；已解锁格中央显示小关名字（不再绘制珠面缩略）', () => {
         const cmds = modalFrame(dataFor({ maxUnlockedLevel: 1 }));
         const first = cells()[0]!.box;
-        const bandTop = first.y + first.h - THUMB_TOP_INSET;
-        // `[WXG-T-620]` 解锁格珠面 = 盘面同款 `drawFilledBead`（facet-4）：底 rect 边长 =
-        // pitch × `diameterRatio`（>1 ⇒ 交叠，边缘珠越出槽框 `(edge − pitch)/2`）；
-        // 孔环/孔为两道小圆。旧「三圆/珠 + 剪影」档随本单退役（K-053）。
-        const lv = LEVELS[0]!;
         const a = LEVEL_SELECT_GEO.cellArt;
-        const pitch = Math.min(a.imageW / lv.cols, a.imageH / lv.pattern.length);
-        const edge = pitch * THUMB_BEAD_SHAPE.diameterRatio;
-        const overhang = (edge - pitch) / 2;
-        const blocks = cmds.filter(
-            (c): c is Extract<DrawCommand, { kind: 'rect' }> | Extract<DrawCommand, { kind: 'circle' }> => {
-                if (c.kind === 'circle') {
-                    if (c.alpha !== undefined) return false;
-                    return c.x - c.r > first.x + 1 && c.x + c.r < first.x + first.w - 1 &&
-                        c.y - c.r > first.y + 1 && c.y + c.r <= bandTop + 1;
-                }
-                if (c.kind !== 'rect') return false;
-                return c.w <= edge + 0.01 && c.h <= edge + 0.01 &&
-                    c.x > first.x + 1 && c.x + c.w < first.x + first.w - 1 &&
-                    c.y > first.y + 1 && c.y + c.h <= bandTop + overhang + 1;
-            },
+        const lv = LEVELS[0]!;
+        const nameCmd = cmds.find(
+            (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+                c.kind === 'text' && c.text === lv.name && c.font === UI_FONT.levelCellName,
         );
-        expect(blocks.length).toBeGreaterThan(0);
-        for (const b of blocks) {
-            const w = b.kind === 'circle' ? b.r * 2 : b.w;
-            expect(w).toBeLessThanOrEqual(edge + 0.01);
-        }
+        expect(nameCmd).toBeTruthy();
+        expect(nameCmd!.x).toBe(first.x + first.w / 2);
+        expect(nameCmd!.y).toBe(first.y + (first.h - a.imageTopDown - a.imageH) + a.imageH / 2);
     });
 
-    it('`[WXG-T-952]` 选关缩略与珠体风格解耦：flat 纯色腿 ⇒ 两档 beadStyle 帧逐字节相同', () => {
+    it('`[WXG-T-952]` 选关格与珠体风格解耦：两档 beadStyle 帧逐字节相同', () => {
         const hand = modalFrame(dataFor({ beadStyle: HANDDRAWN_STYLE_ID }));
         const facet = modalFrame(dataFor());
-        // 用户令「缩略图的珠面 tint 可以省略，看不清楚」⇒ 选关格不再画珠面，风格设置不影响缩略。
         expect(hand.map((c) => JSON.stringify(c))).toEqual(facet.map((c) => JSON.stringify(c)));
-        const first = cells()[0]!.box;
-        const a = LEVEL_SELECT_GEO.cellArt;
-        const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
-        ref.begin();
-        drawBeadFace(
-            ref, LEVELS[0]!,
-            first.x + a.imageLeft,
-            first.y + (first.h - a.imageTopDown - a.imageH),
-            a.imageW, a.imageH,
-            DEFAULT_PALETTE,
-            undefined,
-            HANDDRAWN_STYLE_ID,
-            undefined,
-            'center',
-            true,
-        );
-        const refSigs = ref.end().commands.map((c) => JSON.stringify(c));
-        const frameSigs = hand.map((c) => JSON.stringify(c));
-        const at = frameSigs.indexOf(refSigs[0]!);
-        expect(at).toBeGreaterThanOrEqual(0);
-        expect(frameSigs.slice(at, at + refSigs.length)).toEqual(refSigs);
     });
 
     it('pageFade 转场：动效帧命令乘 0.75；静息帧无 alpha 字段', () => {
@@ -253,34 +212,16 @@ describe('WXG-T-605 · 格内与转场', () => {
         expect(plate2.alpha).toBeUndefined();
     });
 
-    it('`[WXG-T-1030]` 图案腿在 \'hud\' 段外先发 ⇒ 星带 / 编号牌不被珠面图案盖住', () => {
+    it('`[WXG-T-1030]` 饰层（序号牌 + 格中央小关名 + 星带）落在 \'hud\' 段内（格底与高亮环之上）', () => {
         const cmds = modalFrame(dataFor());
         const hudAt = cmds.findIndex(
             (c) => c.kind === 'segment' && (c as unknown as { segment?: string }).segment === 'hud',
         );
         expect(hudAt).toBeGreaterThanOrEqual(0);
-        // 珠面图案（首格 flat 块序列，与 drawBeadFace 同参复算）必须整体先于 'hud' 段：
-        // 容器序 blit < graphics < labels < segments ⇒ 段内星 / 编号牌恒在图案之上。
-        const first = cells()[0]!.box;
-        const a = LEVEL_SELECT_GEO.cellArt;
-        const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
-        ref.begin();
-        drawBeadFace(
-            ref, LEVELS[0]!,
-            first.x + a.imageLeft,
-            first.y + (first.h - a.imageTopDown - a.imageH),
-            a.imageW, a.imageH,
-            DEFAULT_PALETTE,
-            undefined, undefined, undefined, 'center', true,
-        );
-        const refSigs = ref.end().commands.map((c) => JSON.stringify(c));
-        const sigs = cmds.map((c) => JSON.stringify(c));
-        const artAt = sigs.indexOf(refSigs[0]!);
-        expect(artAt).toBeGreaterThanOrEqual(0);
-        expect(artAt, '珠面图案先于 hud 段（容器 Graphics）').toBeLessThan(hudAt);
-        // 饰层在 'hud' 段内：编号牌文案（[WXG-T-1136] 起优先小关名，首关 = 「爱心」）与首格星带文字都晚于段开始。
-        const numAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === (LEVELS[0]!.name || '1'));
-        expect(numAt, '编号牌数字在 hud 段内').toBeGreaterThan(hudAt);
+        const seqAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === '1' && (c as { font?: string }).font === UI_FONT.plateSub);
+        expect(seqAt, '顶部序号在 hud 段内').toBeGreaterThan(hudAt);
+        const nameAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === LEVELS[0]!.name && (c as { font?: string }).font === UI_FONT.levelCellName);
+        expect(nameAt, '小关名字在 hud 段内').toBeGreaterThan(hudAt);
         const starAt = cmds.findIndex((c) => c.kind === 'text' && (c as { text?: string }).text === '☆☆☆');
         expect(starAt, '星带文字在 hud 段内').toBeGreaterThan(hudAt);
     });

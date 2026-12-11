@@ -55,13 +55,13 @@ import { difficultyOf } from '../src/game/difficulty.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { buildMetaModal, buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
 import { label } from '../src/view/meta-widgets.js';
+import { UI_FONT } from '../src/view/ui-theme.js';
 import { settingsScrollMax, settingsToggleHitBox } from '../src/view/settings-content.js';
 import { rankPanelLayout } from '../src/systems/rank-panel.js';
-import { drawBeadFace, levelThumbCells, levelThumbInkBounds, SIGN_INK_COLOR_IDX } from '../src/view/menu-signage.js';
+import { levelThumbCells, SIGN_INK_COLOR_IDX } from '../src/view/menu-signage.js';
 import { drawFilledBead, type FilledBeadOptions } from '../src/view/bead-render.js';
 import { DEBUG_OUTLINE_TILE_HEX, DEFAULT_PALETTE, DEMO_BEAD_INKS, beadDimInksFor, beadFadedInksFor, beadGrayInksFor, beadInksFor } from '../src/view/palette.js';
 import {
-    BEAD_GAP,
     DESIGN_H,
     DESIGN_W,
     MENU_MOUNT,
@@ -226,101 +226,28 @@ function centerTuple(box: { x: number; y: number; w: number; h: number }): [numb
     return [c.x, c.y];
 }
 
+/** 按格中央小关名字反查关 id（未解锁 / 缺名字返回 0）。 */
+function levelIdByCellName(cmds: readonly DrawCommand[], cell: { box: { x: number; y: number; w: number; h: number } }): number {
+    const b = cell.box;
+    const hit = cmds.find(
+        (k): k is Extract<DrawCommand, { kind: 'text' }> =>
+            k.kind === 'text' &&
+            k.font === UI_FONT.levelCellName &&
+            k.x >= b.x && k.x <= b.x + b.w &&
+            k.y >= b.y && k.y <= b.y + b.h,
+    );
+    if (!hit) return 0;
+    return LEVELS.find((lv) => (lv.name || `${lv.id}`) === hit.text)?.id ?? 0;
+}
 
-/**
- * full 档珠块边 = min(槽宽/墨列, 槽高/墨行) − 缝（`drawBeadFace` 同式复算，含缝压缩
- * 分支）。`[WXG-T-613]` full 档块边**依关而变** ⇒ 反读无法按单一块宽过滤（旧 `THUMB_BLOCK`
- * 常量口径退场）；且 levels 帧背景透出的走马灯 Boss 珠拼（30×30 盘，块边 10.47）横跨墙区，
- * 会落进部分格的图案槽矩形 ⇒ 须按**期望块边**机械排除。
- * `[WXG-T-1055]` 选关格改按**有墨包围盒** contain-fit（L9 pitch 3.3→4.13）⇒ 复算腿同源取墨界跨度。
- */
-function thumbMetrics(level: (typeof LEVELS)[number]): { pitch: number; block: number } {
+/** 格内是否有 slot 占位矩形（缺图降级腿下的锁格特征）。 */
+function hasSlotRectIn(cmds: readonly DrawCommand[], cell: { box: { x: number; y: number; w: number; h: number } }): boolean {
     const a = LEVEL_SELECT_GEO.cellArt;
-    const bounds = levelThumbInkBounds(level);
-    const spanCols = bounds === undefined ? level.cols : bounds.maxC - bounds.minC + 1;
-    const spanRows = bounds === undefined ? level.pattern.length : bounds.maxR - bounds.minR + 1;
-    const pitch = Math.min(a.imageW / spanCols, a.imageH / spanRows);
-    const gap = pitch < BEAD_GAP * 2 ? pitch * 0.4 : BEAD_GAP;
-    return { pitch, block: pitch - gap };
-}
-
-/**
- * 盘面珠/色块的**空间签名**（`[WXG-T-502]`：缩略只画盘面 ⇒ 一格一颗；`[WXG-T-620]` 块够大时
- * 一格 = `drawFilledBead` 的**底 rect**（facet-4 首层，边长 = pitch × `diameterRatio`），
- * 超大盘回退方块）。
- * `[WXG-T-613]` 双口径过滤：**图案槽矩形内**（缩略珠恒落 `cellArt` 图案槽，格框外
- * 的走马灯珠拼不捞）+ **期望珠径/块边**（槽内误入的背景珠尺寸不同 ⇒ 排除）。
- * `[WXG-T-620]` 珠体边长 > 格距（交叠）⇒ 盘面边缘一排的底 rect 会越出槽框 `(edge−pitch)/2`，
- * 过滤边界同步外扩该悬挑量，否则整排边缘珠被漏掉（oracle 与实测同滤 ⇒ 会双盲失配）。
- */
-function beadSignatureIn(
-    cmds: readonly DrawCommand[],
-    box: { x: number; y: number; w: number; h: number },
-    level: (typeof LEVELS)[number],
-): string {
-    const a = LEVEL_SELECT_GEO.cellArt;
-    const { block } = thumbMetrics(level);
-    // `[WXG-T-952]` 选关格走 flat 纯色腿 ⇒ 恒按**方块边**过滤（不再有珠体/交叠悬挑）。
-    const edge = block;
-    const overhang = 0;
-    const ix0 = box.x + a.imageLeft;
-    const iy0 = box.y + (box.h - a.imageTopDown - a.imageH);
-    return cmds
-        .filter((k) => {
-            if (k.kind === 'circle') {
-                const c = k as { x: number; y: number; r: number };
-                return c.x - c.r >= ix0 && c.x + c.r <= ix0 + a.imageW &&
-                    c.y - c.r >= iy0 && c.y + c.r <= iy0 + a.imageH &&
-                    Math.abs(c.r * 2 - edge) < 0.02;
-            }
-            if (k.kind !== 'rect') return false;
-            const c = k as { x: number; y: number; w: number; h: number };
-            return c.x >= ix0 - overhang && c.x + c.w <= ix0 + a.imageW + overhang &&
-                c.y >= iy0 - overhang && c.y + c.h <= iy0 + a.imageH + overhang &&
-                Math.abs(c.w - edge) < 0.02 && Math.abs(c.w - c.h) < 0.02;
-        })
-        .map((k) => {
-            if (k.kind === 'circle') {
-                const c = k as { x: number; y: number; r: number; fill?: string };
-                return `${c.x}|${c.y}|${c.r}|${c.fill ?? ''}`;
-            }
-            const c = k as { x: number; y: number; w: number; h: number; fill?: string };
-            return `${c.x}|${c.y}|${c.w}|${c.h}|${c.fill ?? ''}`;
-        })
-        .join('\n');
-}
-
-/**
- * 把**期望关**的缩略单独画进干净 builder ⇒ 与该格实测序列逐条对撞（⛔ 不读屏上文字反推关号）。
- * `[WXG-T-952]` 选关格 = **flat 纯色腿**（色板基础色方块）⇒ oracle 与 `drawLevelSelectCell`
- * 同参复算 `drawBeadFace(..., flat=true)`；旧「完整豆面」口径退场（K-053）。
- */
-function thumbOracle(level: (typeof LEVELS)[number], box: { x: number; y: number; w: number; h: number }): string {
-    const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
-    builder.begin();
-    const a = LEVEL_SELECT_GEO.cellArt;
-    drawBeadFace(builder, level, box.x + a.imageLeft, box.y + (box.h - a.imageTopDown - a.imageH), a.imageW, a.imageH, DEFAULT_PALETTE, undefined, undefined, undefined, 'center', true);
-    return beadSignatureIn(builder.end().commands, box, level);
-}
-
-/**
- * 按实测缩略反读每格是哪一关（oracle 命中关号；无命中 ⇒ 0，断言会指名哪格失配）。
- * 实读过滤边随候选关走（full 档块边依关而变 ⇒ 每关各按其块边滤一遍）。
- * 本池九关的缩略签名两两不同（由下节「阳性对照」例钉死 ⇒ 本反读无歧义）。
- */
-function levelIdByThumb(cmds: readonly DrawCommand[], cell: { box: { x: number; y: number; w: number; h: number } }): number {
-    for (let i = 0; i < LEVELS.length; i++) {
-        const sig = beadSignatureIn(cmds, cell.box, LEVELS[i]!);
-        if (sig !== '' && sig === thumbOracle(LEVELS[i]!, cell.box)) return i + 1;
-    }
-    return 0;
-}
-
-/** 格内盘面色块数（= 缩略实际画出的块；未解锁 / 越界槽必为 0）。恒等序：槽 i = 关索引 i。 */
-function beadsInCell(cmds: readonly DrawCommand[], cell: { box: { x: number; y: number; w: number; h: number }; slot?: number }): number {
-    const lv = cell.slot === undefined ? undefined : LEVELS[cell.slot];
-    if (lv === undefined) return 0;
-    return beadSignatureIn(cmds, cell.box, lv).split('\n').filter((s) => s.length > 0).length;
+    const ix = cell.box.x + a.imageLeft;
+    const iy = cell.box.y + (cell.box.h - a.imageTopDown - a.imageH);
+    return cmds.some(
+        (k) => k.kind === 'rect' && k.x === ix && k.y === iy && k.w === a.imageW && k.h === a.imageH && k.fill === DEFAULT_PALETTE.slot,
+    );
 }
 
 /** 格内星带文本数（★/☆ 串）——四通道之一；锁格也显示 ☆☆☆（WXG-T-606 用户令）。 */
@@ -370,7 +297,7 @@ describe('EP12-S6 Deliverable 2 · 陈列序 = 配置文件恒等序（#2 反转
         const cmds = levelsFrame(r.shell);
         const seq = wallCells()
             .slice(0, LEVELS.length)
-            .map((cell) => levelIdByThumb(cmds, cell));
+            .map((cell) => levelIdByCellName(cmds, cell));
         expect(seq, `实读（oracle 反读） ${seq.join('→')}`).toEqual([...WALL_ORDER_IDS]);
     });
 
@@ -390,7 +317,7 @@ describe('EP12-S6 Deliverable 2 · 陈列序 = 配置文件恒等序（#2 反转
         const cmds = levelsFrame(r.shell);
         const seq = wallCells()
             .slice(0, LEVELS.length)
-            .map((cell) => levelIdByThumb(cmds, cell));
+            .map((cell) => levelIdByCellName(cmds, cell));
         // 恒等序即正确（上一例「阳性对照」已证九格缩略两两不同 ⇒ 非空断言）。
         expect(seq, '若红 = 陈列又按 DI 重排（#2 反转失效）').toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
         expect(seq, '⛔ 不得等于换盘前 DI 升序').not.toEqual([...LEGACY_DI_ORDER]);
@@ -500,13 +427,14 @@ describe('EP12-S6 Deliverable 3 · 三条硬口径（§5.4）+ 未解锁零热�
         const eventsBefore = r.overlayEvents.length; // 开页那一次 `meta:overlay` 已记录
         const cells = wallCells();
         const unlocked = cells[L1_SLOT]!;
-        expect(levelIdByThumb(cmds, unlocked), `槽 ${L1_SLOT} = L1 已解锁 ⇒ 缩略命中 L1`).toBe(1);
-        expect(beadsInCell(cmds, unlocked), '已解锁格有珠').toBeGreaterThan(0);
+        expect(levelIdByCellName(cmds, unlocked), `槽 ${L1_SLOT} = L1 已解锁 ⇒ 小关名命中 L1`).toBe(1);
+        expect(hasSlotRectIn(cmds, unlocked), '已解锁格无锁占位').toBe(false);
         expect(dashedSegmentsIn(cmds, unlocked)).toBe(0);
         for (const locked of cells.slice(0, LEVELS.length).filter((c) => c.slot !== L1_SLOT)) {
             const c = centerOf(locked.box);
             expect(r.shell.tapMeta(c.x, c.y), `槽 ${locked.slot} 未解锁 ⇒ 不被消费`).toBe(false);
-            expect(beadsInCell(cmds, locked), '未解锁格 = 灰色珠阵落图案槽（Q15 合形 + `T-611` 槽位化，⛔ 不再是空槽）').toBeGreaterThan(0);
+            expect(levelIdByCellName(cmds, locked), '未解锁格不显示小关名字').toBe(0);
+            expect(hasSlotRectIn(cmds, locked), '未解锁格 = 锁占位槽（缺图腿）').toBe(true);
             expect(dashedSegmentsIn(cmds, locked), '虚线空槽在墙格路径退场').toBe(0);
             expect(starTextIn(cmds, locked), '锁格星带隐藏（`T-611` 用户令，K-053 旧 ☆☆☆ 留档）').toBe(0);
         }
@@ -697,7 +625,7 @@ describe('EP12-S6 Deliverable 1 + Q5① · 墙单源在选关弹窗 / 主菜单�
         const seq = metaLayout('levels')
             .buttons.filter((b) => b.id === 'pick-level')
             .slice(0, LEVELS.length)
-            .map((cell) => levelIdByThumb(cmds, cell));
+            .map((cell) => levelIdByCellName(cmds, cell));
         expect(seq).toEqual([...WALL_ORDER_IDS]);
     });
 

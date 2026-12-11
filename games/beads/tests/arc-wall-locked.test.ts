@@ -100,13 +100,6 @@ const frame = (data: MetaViewData): readonly DrawCommand[] => {
 const cells = (): readonly MetaButton[] =>
     metaLayout('levels', WALL_ROWS).buttons.filter((b) => b.id === 'pick-level');
 
-/** hex 是否零饱和（R=G=B ⇒ 灰）。非 hex（如 undefined）不参与判定。 */
-const isGrayHex = (fill: unknown): boolean => {
-    if (typeof fill !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(fill)) return true;
-    const r = parseInt(fill.slice(1, 3), 16), g = parseInt(fill.slice(3, 5), 16), b = parseInt(fill.slice(5, 7), 16);
-    return r === g && g === b;
-};
-
 afterEach(() => setMenuBitmapResolver());
 
 describe('EP13-FU-1 墙几何 3×3（A1；`[WXG-T-605]` 起 = 详情木牌版式）', () => {
@@ -156,16 +149,21 @@ describe('EP13-FU-1 锁格合形（A2 / §7 锁形通道；`[WXG-T-611]` 图案�
         expect(cmds.some((c) => c.kind === 'text' && inCell(c, locked) && c.text === '锁')).toBe(false);
     });
 
-    it('缺图降级腿：锁格灰珠阵落图案槽位（零饱和）+ 星带隐藏', () => {
+    it('缺图降级腿：锁格画 slot 占位矩形 + 星带与小关名隐藏', () => {
         setMenuBitmapResolver(() => false);
         const cs = cells();
         const locked = cs[4]!;
         const cmds = frame(dataFor({ maxUnlockedLevel: 1 }));
 
-        const blocks = cmds.filter((c) => inThumbRect(c, thumbBox(locked)));
-        expect(blocks.length).toBeGreaterThan(0);
-        expect(blocks.every((c) => isGrayHex('fill' in c ? c.fill : undefined))).toBe(true);
+        const a = LEVEL_SELECT_GEO.cellArt;
+        const slotRect = cmds.find(
+            (c) => c.kind === 'rect' && c.w === a.imageW && c.h === a.imageH &&
+                   c.x === locked.box.x + a.imageLeft,
+        ) as { fill?: string } | undefined;
+        expect(slotRect?.fill).toBe(DEFAULT_PALETTE.slot);
+        expect(cmds.filter((c) => inThumbRect(c, thumbBox(locked)))).toHaveLength(0);
         expect(cmds.some((c) => c.kind === 'text' && inCell(c, locked) && c.text === '☆☆☆')).toBe(false);
+        expect(cmds.some((c) => c.kind === 'text' && inCell(c, locked) && (c as { font?: string }).font === UI_FONT.levelCellName)).toBe(false);
     });
 
     it('`[2026-11-20]` 越界空槽与未解锁格合形：normal 位图底 + 圆珠锁纹理 + 星带隐藏', () => {
@@ -192,17 +190,15 @@ describe('EP13-FU-1 锁格合形（A2 / §7 锁形通道；`[WXG-T-611]` 图案�
         expect(cmds.some((c) => c.kind === 'text' && inCell(c, overflow) && c.text === '☆☆☆')).toBe(false);
     });
 
-    it('已解锁格不回退：彩色珠阵（图案槽位）+ 星带仍在（A3）', () => {
-        // `[WXG-T-611]` 本臂测**缺图降级腿**（文字星档 / 程序化珠拼）；位图腿由 level-select-view-model.test.ts 承担。
+    it('已解锁格不回退：格中央小关名 + 星带仍在（A3）', () => {
+        // `[WXG-T-611]` 本臂测**缺图降级腿**（文字星档 / 小关名）；位图腿由 level-select-view-model.test.ts 承担。
         setMenuBitmapResolver(() => false);
         const cs = cells();
         const open = cs[0]!;
         const cmds = frame(dataFor({ starsByLevel: [2] }));
 
         expect(cmds.some((c) => c.kind === 'text' && inCell(c, open) && c.text === '★★☆')).toBe(true);
-        const blocks = cmds.filter((c) => inThumbRect(c, thumbBox(open)));
-        expect(blocks.length).toBeGreaterThan(0);
-        expect(blocks.some((c) => !isGrayHex('fill' in c ? c.fill : undefined))).toBe(true);
+        expect(cmds.some((c) => c.kind === 'text' && inCell(c, open) && c.text === LEVELS[0]!.name && (c as { font?: string }).font === UI_FONT.levelCellName)).toBe(true);
     });
 
     it('`[WXG-T-1179]` 锁格零角标（未解锁不剧透难度），解锁格仍挂', () => {

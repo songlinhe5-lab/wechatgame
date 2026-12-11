@@ -5,9 +5,9 @@
 
 import { LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES, UI_CONTAINER } from '../config/tuning';
 import { COPY_TOKENS } from '../config/copy-tokens';
-import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
-import { beadFadedInksFor, withAlpha, type BeadsPalette } from './palette';
-import { drawBeadFace, resetSignageWarnings } from './menu-signage';
+import type { RenderModelBuilder } from '../../framework/index';
+import { withAlpha, type BeadsPalette } from './palette';
+import { resetSignageWarnings } from './menu-signage';
 import { drawHitBox } from './debug-layer';
 import { UI_FONT, pressOffset } from './ui-theme';
 import { drawButton } from './ui-widgets';
@@ -165,9 +165,7 @@ function drawCellStars(
  * {@link drawLevelSelectCellArt} 同组 `cellArt` 常量现算，画在 'hud' 段内 ⇒ 框压在牌 / 星之上，
  * 不被饰层遮住（⛔ 不在容器图案腿内画，否则框在饰层之下看不见）。
  */
-const LEVEL_BRAND_FX = nineSliceFx(14, 10);
-const LEVEL_CELL_FONT_SIZE = 24;
-/** `[WXG-T-1179]` 角标字号 = `UI_FONT.badge`（14px）的宽度换算读数（同 LEVEL_CELL_FONT_SIZE 判例，⛔ 视图裸数字另源）。 */
+/** `[WXG-T-1179]` 角标字号 = `UI_FONT.badge`（14px）的宽度换算读数（⛔ 视图裸数字另源）。 */
 const BADGE_FONT_SIZE = 14;
 
 export function drawLevelSelectCell(
@@ -180,23 +178,27 @@ export function drawLevelSelectCell(
     const y = cell.box.y + cell.pressDy;
     const a = LEVEL_SELECT_GEO.cellArt;
 
-    // 关卡名牌（贴格视觉顶）：文字优先取小关名，背景宽度按字数动态适配（九宫格防拉伸）。
-    const label = cell.level !== undefined ? (cell.level.name || `${cell.level.id}`) : '';
-    const textW = label ? Array.from(label).length * LEVEL_CELL_FONT_SIZE : 0;
-    const brandW = label ? Math.max(96, Math.min(w - 8, textW + 32)) : a.brandW;
-    const bx = x + (w - brandW) / 2, by = y + h - a.brandH;
+    // 顶部序号铭牌（1~9）：固定宽度 a.brandW，越界空槽不印字。
+    const seqLabel = cell.level !== undefined ? `${cell.slot + 1}` : '';
+    const bx = x + (w - a.brandW) / 2, by = y + h - a.brandH;
     if (menuBitmapReady(LEVEL_SELECT_TEXTURES.brand)) {
-        builder.blit(LEVEL_SELECT_TEXTURES.brand, bx, by, brandW, a.brandH, { fx: LEVEL_BRAND_FX });
+        builder.blit(LEVEL_SELECT_TEXTURES.brand, bx, by, a.brandW, a.brandH);
     } else {
-        builder.rect(bx, by, brandW, a.brandH, { fill: palette.woodEdge, radius: 8 });
+        builder.rect(bx, by, a.brandW, a.brandH, { fill: palette.woodEdge, radius: 8 });
     }
-    if (label) {
-        builder.text(x + w / 2, by + a.brandH / 2, label, {
-            fill: palette.plateSubInk, font: UI_FONT.levelCellName, align: 'center', baseline: 'middle',
+    if (seqLabel) {
+        builder.text(x + w / 2, by + a.brandH / 2, seqLabel, {
+            fill: palette.plateSubInk, font: UI_FONT.plateSub, align: 'center', baseline: 'middle',
         });
     }
 
+    // 格中央显示小关名字（仅已解锁关；未解锁保持仅锁图标）。
     if (!cell.locked && cell.levelIdx !== undefined && cell.level !== undefined) {
+        const levelName = cell.level.name || `${cell.level.id}`;
+        const centerY = y + (h - a.imageTopDown - a.imageH) + a.imageH / 2;
+        builder.text(x + w / 2, centerY, levelName, {
+            fill: palette.plateTitleInk, font: UI_FONT.levelCellName, align: 'center', baseline: 'middle',
+        });
         drawCellStars(builder, cell, palette);
     }
     // `[WXG-T-1179]` 难/超难角标：图案槽**右上角**内挂（顶缘=槽顶，⛔ 不压编号牌顶带），
@@ -227,7 +229,7 @@ export function drawLevelSelectCell(
 export function drawLevelSelectCellArt(
     builder: RenderModelBuilder,
     cell: LevelSelectCellViewModel,
-    vm: LevelSelectViewModel,
+    _vm: LevelSelectViewModel,
     palette: BeadsPalette,
 ): void {
     const { x, w, h } = cell.box;
@@ -248,8 +250,8 @@ export function drawLevelSelectCellArt(
         builder.rect(rx, ry, rw, rh, { stroke: r.stroke, lineWidth: r.strokeW, radius: r.radius });
     }
 
-    // `[2026-11-20]` 用户令「直接用锁纹理代替缩略图，锁的位置靠下一点」⇒ 锁格隐藏三星，
-    // 整枚锁纹理相对图案槽下移 `lockDrop`；缺图 ⇒ 灰珠阵 / slot 占位降级腿。
+    // `[2026-11-20]` 锁格隐藏三星，整枚锁纹理相对图案槽下移 `lockDrop`；缺图 ⇒ slot 占位降级腿。
+    // 已解锁格不再绘制程序化珠面缩略图，由 `drawLevelSelectCell` 在格中央直接显示小关名字。
     const a = LEVEL_SELECT_GEO.cellArt;
     const ix = x + a.imageLeft;
     const iy = y + (h - a.imageTopDown - a.imageH);
@@ -258,15 +260,10 @@ export function drawLevelSelectCellArt(
             const lh = a.imageH;
             const lw = lh * a.lockW / a.lockH;
             builder.blit(LEVEL_SELECT_TEXTURES.lockImage, x + (w - lw) / 2, iy - a.lockDrop, lw, lh);
-        } else if (cell.level !== undefined) {
-            drawBeadFace(builder, cell.level, ix, iy, a.imageW, a.imageH, palette, beadFadedInksFor(cell.level), vm.beadStyle, vm.beadSize, 'center', true);
         } else {
             builder.rect(ix, iy, a.imageW, a.imageH, { fill: palette.slot, radius: 6 });
         }
         return;
-    }
-    if (cell.level !== undefined) {
-        drawBeadFace(builder, cell.level, ix, iy, a.imageW, a.imageH, palette, undefined, vm.beadStyle, vm.beadSize, 'center', true);
     }
 }
 
