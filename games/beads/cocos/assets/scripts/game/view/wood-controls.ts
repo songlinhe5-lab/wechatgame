@@ -8,7 +8,7 @@
 import type { RenderModelBuilder } from '../../framework/index';
 import { UI_CONTAINER } from '../config/tuning';
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
-import { withAlpha } from './palette';
+import { mixWith, withAlpha } from './palette';
 import { pressOffset } from './ui-theme';
 
 /** 内容框凹槽底 / 暖黄边（稿 `448:52`）；色值单源 = `config/wood-palette.ts`。 */
@@ -83,6 +83,39 @@ export function drawWoodContentFrame(
     });
 }
 
+/** 纵向渐变分段数（平滑过渡，消除大高度按钮三段色带断层）。 */
+const BTN_GRAD_STEPS = 12;
+
+function drawSmoothVerticalGradient(
+    builder: RenderModelBuilder,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    r: number,
+    topColor: string,
+    midColor: string,
+    botColor: string,
+): void {
+    const stripH = h / BTN_GRAD_STEPS;
+    for (let i = 0; i < BTN_GRAD_STEPS; i += 1) {
+        const t = (i + 0.5) / BTN_GRAD_STEPS;
+        const fill = t < 0.5 ? mixWith(topColor, midColor, t * 2) : mixWith(midColor, botColor, (t - 0.5) * 2);
+        const stripY = y + h - (i + 1) * stripH;
+        const midY = stripY + stripH * 0.5;
+        const dy = Math.min(midY - y, y + h - midY);
+        let dx = 0;
+        if (r > 0 && dy < r) {
+            const cd = r - dy;
+            dx = Math.max(0, r - Math.sqrt(Math.max(0, r * r - cd * cd)));
+        }
+        const sw = w - 2 * dx;
+        if (sw > 0) {
+            builder.rect(x + dx, stripY, sw, stripH + 0.6, { fill, radius: 0 });
+        }
+    }
+}
+
 /**
  * 共用按钮绘制（`穿戴中 / 穿戴 / 解锁 XX / 确认购买 / 确认穿戴 / 取消 / 领取 / 返回 / 去设置开启` 同源）：
  * - Normal 态：焦糖橡木（`confirm`）或暖米浅木（`cancel`）外投影 + 三段纵向木纹渐变 + 描边胶囊；
@@ -112,7 +145,6 @@ export function drawWoodActionButton(
     const isHi = !disabled && (highlighted || pressed);
     const r = h < BTN_RADIUS * 2 ? h / 2 : BTN_RADIUS;
     const innerR = r > 2 ? r - 2 : 0;
-    const bodyR = r > 3 ? r - 3 : 0;
 
     const topGrad = isHi ? (isCancel ? BTN_CANCEL_HI_TOP : BTN_CONFIRM_HI_TOP) : (isCancel ? BTN_CANCEL_TOP : BTN_CONFIRM_TOP);
     const midGrad = isHi ? (isCancel ? BTN_CANCEL_HI_MID : BTN_CONFIRM_HI_MID) : (isCancel ? BTN_CANCEL_BG : BTN_CONFIRM_BG);
@@ -146,8 +178,7 @@ export function drawWoodActionButton(
         const bodyH = h - 10;
         builder.rect(x, by, w, h - 5, { fill: botShadow, radius: r });
         builder.rect(x, by + 5, w, bodyH, { fill: topGrad, radius: innerR });
-        builder.rect(x, by + 5, w, bodyH * 0.65, { fill: midGrad, radius: bodyR });
-        builder.rect(x, by + 5, w, bodyH * 0.34, { fill: botGrad, radius: bodyR });
+        drawSmoothVerticalGradient(builder, x, by + 5, w, bodyH, innerR, topGrad, midGrad, botGrad);
     }
     builder.rect(x, by, w, h, {
         stroke,
