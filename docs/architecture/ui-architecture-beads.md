@@ -552,6 +552,8 @@ games/beads/src/ui/
 
 **视觉变更登记（2026-12-11 · 选关格回退：恢复珠面缩略图 + 顶牌关名加大 · 用户 2026-12-11 令「标题太小、图案不是珠面缩略图」· K-051 / K-053）**：撤销上一行方案（`5f12d946`），`view/meta-widgets.ts` 三处回正——① 已解锁格图案槽恢复 `drawBeadFace(..., flat=true)` 纯色块缩略（T-952 口径，`level-select-view.ts` 图案腿 / 饰层段层序不动）；② 顶部铭牌改回**小关名**（宽度按字数动态适配 + `nineSliceFx(14,10)` 防拉伸，字号升 `UI_FONT.levelCellBrand` **28px** 新档，⛔ 不再显示关序）；③ 锁格缺图腿恢复 `beadFadedInksFor` 灰珠阵（位图腿仍画锁纹理，不变）。**金样影响**：仅 `level-select` 与 `level-select-mid` 两态需重抓（其余九态本行零改动；对局六态现红系并发在制改动，与本单无关，只报不碰）；夹具由 `tests/ui-golden-capture.ts` 在可复现锚重抓并两遍自证 PASS，⛔ 未手改 sha。
 
+**视觉变更登记（2026-12-11 · WXG-T-1251 收口 · 夹具随收口同笔入库）**：上行已先行登记本变更；夹具 `level-select`/`level-select-mid` 两态（total 1636→4877）本笔随 1251 收口入库（HEAD 渲染对拍，未手改 sha）。
+
 **视觉变更登记（2026-12-11 · 通关荣誉面板取消底部 9 小关陈列架 · 用户 2026-12-11 令 · K-051 / K-053）**：取消全部通关面板（`P07 · 通关画面`，同步 Figma `672:93` `704:438` / `739:529`）底部的 9 小关缩略图陈列木架（`view/view-model.ts::drawFinishContent` 移除 `shelf` 的 `drawWoodContentFrame` + `drawLevelThumb` / `drawDashedRect` 绘制）。**金样影响**：仅 `finish` 1 态漂移，其余十态逐字节零漂移；夹具由 `tests/ui-golden-capture.ts` 重抓并两遍自证 PASS，⛔ 未手改 sha。
 
 **视觉变更登记（2026-12-11 · 通关荣誉面板 9 关行铺满内容区 · 用户 2026-12-11 令 · K-051 / K-053）**：去掉底部陈列架后，将 `FINISH_CONTENT_BAND` 的 9 关星级总览行等比扩展铺满内容区剩余空间（`rowH: 34→48`、`rowGap: 6→8`、`rowPitch: 40→56`、`rowsBottomFromTop: 470→676`，同步 Figma `672:93` `739:529`）。**金样影响**：仅 `finish` 1 态漂移（仅矩形/坐标几何更新），其余十态逐字节零漂移；夹具由 `tests/ui-golden-capture.ts` 重抓并两遍自证 PASS，⛔ 未手改 sha。

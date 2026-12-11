@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "5392b635 · WXG-T-1250 A 族 fail 面板 12 件白名单 patch @ 5392b635（隔离树官采）",
+  "capturedFrom": "f631f5fa · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,21 +54,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 1636,
+      "total": 4877,
       "kinds": {
-        "rect": 613,
+        "rect": 3151,
         "line": 14,
         "circle": 289,
-        "text": 40,
+        "text": 31,
         "clip": 1,
-        "polygon": 672,
+        "polygon": 1384,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "37c9f16f324cc15470413150746b3530c1d0637b0fd1a95830e4e8a33d8138d7",
+      "sha": "00a9b2d3d43ab6505a98eb1f94777092172d0f3a168dbe1d1f945d225553fac5",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,21 +81,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 1636,
+      "total": 4877,
       "kinds": {
-        "rect": 613,
+        "rect": 3151,
         "line": 14,
         "circle": 289,
-        "text": 40,
+        "text": 31,
         "clip": 1,
-        "polygon": 672,
+        "polygon": 1384,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "83022ed58bc961d6108ce7dff21f6c7ce652a87217ddf8745311a0741d3f9242",
+      "sha": "704ef26c1f12ec241d41f12d764a8aa2708d0df717216c23f77608d7dd14d295",
       "background": "#F1E8D8",
       "transform": null
     },

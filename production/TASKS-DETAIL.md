@@ -16301,6 +16301,23 @@ tick 18.1  引 3.5  空 16.4 ms
 5. **CodeBuddy 轨独立盲审与裹挟事故（2026-12-11）**：另派零信任子代理盲审官复验全区间 `02f7c59c..d75c6265`（50 文件 = 主批 `990868a9` 46 件 + T-Fix 三笔），结论 **PASS（零 P0 / 零 P1，2 条 P2 不阻断）**，与 Antigravity 轨双轨互证：门禁实测 typecheck / check:es5spread / check:frozen-values / check:links / check:tasks 全绿，check:arch 10 处裸 hex 全归并发脏件 `play-page.ts`；存量 8 红最早引入点溯源实测（隔离 worktree 12 次二分）：组 A 6 红 = `3662fa03`（三段色块改 12 段渐变致 `confirmBg` 整段 rect 断言失配）、组 B 1 红 = `a7fef705`（pause 底行改木面钮族）、组 C 1 红 = `c9e7dbc9`（断言出生即红）；金样 fail 态红三态隔离实测归因（纯 HEAD 615 绿 → +fail 面板族 645 → +方案 D HUD 669，modal 段不变）判非本包引入。**P2-①** `bot/driver.ts:118-125` 非保星腿大帧（`dtMs>450ms`）一拍连发 ≤16 条与「`starGuarantee=false` 逐字节保留」声称有偏差（原恒 1 条/拍，建议后续强制 batch=1）；**P2-②** spec §4 白名单漏列 `dialog-content-menu/play.test.ts` 2 键表测试（spec 疏漏非越界）。盲审记录已入 checklist（`7a724559`）。**裹挟事故与回滚**：`7a724559` 补录盲审记录时未用逐文件 `--only` 提交（K-045 教训登记），索引全集裹挟他人 12 件预暂存（A 族 fail 面板底双钮改版，对账确认「进行中未完成」未领号）入 develop；用户拍板回滚，以 git plumbing（临时索引构造树，不碰工作树/暂存区）构造 `bd08b6ca` 将 12 件内容恢复至 `d75c6265` 版并 push 取证（`ls-remote` = `bd08b6ca`），并行会话预暂存现场无损还原（12 件回到已暂存态），其改动永久保留于 `7a724559` 历史可恢复；develop 恢复批次边界与存量测试状态。
 6. **独立盲审流程取消与 verify 复跑归因（2026-12-11 用户裁定）**：双轨盲审（Antigravity 轨 + CodeBuddy 轨）均已 PASS（零 P0 / 零 P1；P2-① 已由 `WXG-T-1249` T-Fix-04 根治、P2-② 已登记 spec §1 注记），用户裁定不再追加独立盲审轮次，本单验收以双轨盲审结论为准。同日 `verify` 复跑（HEAD `f631f5fa`）22 PASS / 4 FAIL 全部归并发在制脏件 `play-page.ts`：`check:arch` 裸 hex、`check:tasks` §3 颜色常量 ×10 行（`:568-575`/`:719-720`）、`test` beads 14 例红（K-243 口径归 HUD 脏件）、`selftest:fast` 被其子项 `verify:selftest` 第 4 步「`check:tasks` 单步须绿」连锁带红（脚本自注仓库现状问题非聚合器问题）；本包零回归。
 
+## WXG-T-1251
+
+**标题**：beads·选关格回退——恢复珠面缩略图 + 顶牌关名 28px（撤销 `5f12d946` 方案）
+
+**状态**：✅ **完成（2026-12-11 · 用户截图令「标题太小、图案不是珠面缩略图」；按用户裁定暂不落提交，待并发在制件落地）**
+
+- **上位（用户令）**：截图指选关页首格——格中央 24px「爱心」太小，且图案槽无珠面缩略。选项拍板：①「顶牌放关名（推荐）」②「纯色块腿（推荐）」。
+- **变更（`view/meta-widgets.ts` 三处 + `view/ui-theme.ts` 一档，src 与 Cocos 镜像同点）**：
+  1. `drawLevelSelectCellArt` 已解锁格图案槽恢复 `drawBeadFace(..., flat=true)`（T-952 纯色块腿，`vm.beadStyle/beadSize` 透传不变）；锁格位图腿（锁纹理 + `lockDrop`）不动，缺图腿恢复 `beadFadedInksFor` 灰珠阵（T-915 曾退化为 `palette.slot` 占位矩形）。
+  2. `drawLevelSelectCell` 顶部铭牌由「关序 `slot+1`（`UI_FONT.plateSub` 固定 `brandW`）」改回「小关名（宽度按字数动态 `max(96, min(w−8, textW+32))` + `nineSliceFx(14,10)` 防拉伸 blit）」；格中央小关名文字腿删除。
+  3. 新字号档 `UI_FONT.levelCellBrand = bold 28px`（用户令「标题太小」，24→28；大字号档 WCAG 门 3:1，`plateSubInk` 对牌面口径不变）；`LEVEL_CELL_NAME_FONT_SIZE = 28` 为宽度换算读数（⛔ 视图裸数字另源）。
+- **判据回正（4 文件）**：`meta-menu-wall.test.ts` 复位 thumb oracle 五件套（`thumbMetrics`/`beadSignatureIn`/`thumbOracle`/`levelIdByThumb`/`beadsInCell`，T-915 删腿逐字搬回）；`arc-level-select-page.test.ts` 两例改回「缩略珠落图案槽带」+「图案腿段外先发」（补 `THUMB_BEAD_SHAPE` 导入）；`arc-wall-locked.test.ts` 复位 `isGrayHex` + 灰珠阵/彩珠阵两臂；`level-select-view-model.test.ts` 名牌臂 font 判据改 `UI_FONT.levelCellBrand`。
+- **文档**：`ui-architecture-beads.md §12` 新增视觉变更登记行（先登记后重抓，K-051/K-053）；本台账主表 + 详情。
+- **金样（K-246 隔离树官采）**：干净 worktree @ `f631f5fa` + 本单 8 件 patch，`ui-golden-capture.ts` 两遍确定性自证 PASS ⇒ 仅 `level-select`/`level-select-mid` 两态 `total 1636→4877`（sha 变），其余九态与 HEAD 夹具逐字节零漂移；夹具已写回主工作树，⛔ 未手改 sha。
+- **验证**：定向 4 文件 **76/76 绿**；`ui-golden` `level-select` 两态绿（余 6 红 = 并发在制 `play-page`/`hit-test`/`levels-data` 脏件，K-243 只报不修）；`typecheck` 三包绿；`cocos:check` 绿；镜像与 src 除 import 后缀外零差。
+- **提交策略（用户 2026-12-11 裁）**：本会话不落提交——工作树仍有并发在制件与预暂存历史（判例 bd08b6ca 误卷入回滚）；待并发批落地后按本单文件清单（src×2 + 镜像×2 + 测试×4 + 夹具 + §12 + 台账两件套）拉取 develop 后隔离提交 + push。
+
 ## WXG-T-1249
 
 **标题**：beads 存量红断言对齐修复队列 + 非保星腿批处理语义对齐 + A 族遗留件对账登记

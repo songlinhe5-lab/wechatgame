@@ -146,49 +146,35 @@ describe('WXG-T-607 选关弹窗 View/ViewModel', () => {
 });
 
 /**
- * `[WXG-T-915]` 编号牌口径 = **全局关号**（`level.id`，用户 2026-11-12 裁）。
- * 判据取绘制形态：编号牌文字 = 页内唯一 `UI_FONT.button` 文字腿（关闭钮位图就位时不落文字）
- * ⇒ 按「文字内容 + 牌心坐标」对撞；⛔ 不按格位推号。
+ * `[WXG-T-915]` 顶牌口径 = **小关名**（宽度随文字自适应；2026-12-11 用户令回退序号牌形态，
+ * 字号升 `UI_FONT.levelCellBrand` 28 档）。
+ * 判据取绘制形态：名牌文字腿按 font 档唯一命中 ⇒ 按「文字内容 + 牌心坐标」对撞。
  */
-describe('选关页顶部序号（1~9）+ 格中央小关名字', () => {
-    const centerNameTexts = (cmds: readonly DrawCommand[]) => cmds.filter(
-        (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.levelCellName,
-    ) as readonly { x: number; y: number; text: string }[];
-    const brandSeqTexts = (cmds: readonly DrawCommand[]) => cmds.filter(
-        (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.plateSub,
+describe('WXG-T-915 选关页名牌 = 关卡名字（宽度随文字自适应）', () => {
+    const brandTexts = (cmds: readonly DrawCommand[]) => cmds.filter(
+        (c) => c.kind === 'text' && (c as { font?: string }).font === UI_FONT.levelCellBrand,
     ) as readonly { x: number; y: number; text: string }[];
     const pickBoxes = () => buttons.filter((b) => b.id === 'pick-level');
 
-    it('第一章（九关全解锁）⇒ 顶部铭牌 1~9、格中央显示小关名字；锁格仅显示序号与锁图标、不印名字', () => {
-        const expectedNames = LEVELS.slice(0, 9).map((l) => l.name || `${l.id}`);
-        const expectedSeqs = Array.from({ length: 9 }, (_, i) => `${i + 1}`);
-        const unlockedCmds = frame(() => true);
-        expect(brandSeqTexts(unlockedCmds).map((t) => t.text)).toEqual(expectedSeqs);
-        expect(centerNameTexts(unlockedCmds).map((t) => t.text)).toEqual(expectedNames);
-
-        const lockedCmds = frame(() => true, { maxUnlockedLevel: 1 });
-        expect(brandSeqTexts(lockedCmds).map((t) => t.text), '锁格顶部仍显示序号 1~9').toEqual(expectedSeqs);
-        expect(centerNameTexts(lockedCmds).map((t) => t.text), '锁格不显示小关名字').toEqual([expectedNames[0]]);
+    it('第一章（九关全是真实关）⇒ 牌面显示关卡名字，锁格也印关卡名字', () => {
+        const expected = LEVELS.slice(0, 9).map((l) => l.name || `${l.id}`);
+        expect(brandTexts(frame(() => true)).map((t) => t.text)).toEqual(expected);
+        expect(brandTexts(frame(() => true, { maxUnlockedLevel: 1 })).map((t) => t.text), '锁格不改口径').toEqual(expected);
     });
 
-    it('第二章（清单 1 关，越界空槽不印字）⇒ 序号 1 在顶部、小关名字在格中央', () => {
+    it('第二章（清单 1 关，显示关卡名字），越界空槽不印文字', () => {
         const lv = LEVELS[9]!;
         const expectedName = lv.name || `${lv.id}`;
-        const cmds = frame(() => true, {
+        const texts = brandTexts(frame(() => true, {
             wallSlots: [9],
             wallLevels: [lv],
             chapterTitle: '自然小品',
-        });
-        const seqs = brandSeqTexts(cmds);
-        const names = centerNameTexts(cmds);
-        expect(seqs.map((t) => t.text), '顶部铭牌 = 1').toEqual(['1']);
-        expect(names.map((t) => t.text), '格中央文字 = 小关名').toEqual([expectedName]);
+        }));
+        expect(texts.map((t) => t.text), '名牌文字 = 小关名').toEqual([expectedName]);
         const a = LEVEL_SELECT_GEO.cellArt;
         const box = pickBoxes()[0]!.box;
-        expect(seqs[0]!.x, '牌心 x').toBe(box.x + box.w / 2);
-        expect(seqs[0]!.y, '牌心 y').toBe(box.y + box.h - a.brandH / 2);
-        expect(names[0]!.x, '名字中心 x').toBe(box.x + box.w / 2);
-        expect(names[0]!.y, '名字中心 y').toBe(box.y + (box.h - a.imageTopDown - a.imageH) + a.imageH / 2);
+        expect(texts[0]!.x, '牌心 x').toBe(box.x + box.w / 2);
+        expect(texts[0]!.y, '牌心 y').toBe(box.y + box.h - a.brandH / 2);
     });
 });
 

@@ -126,6 +126,8 @@ export const UI_FONT = {
     settingsHint: '500 19px sans-serif',
     /** 选关格顶部关卡名牌（24px Bold，兼容 2–4 字小关名）。 */
     levelCellName: 'bold 24px sans-serif',
+    /** `[2026-12-11 · 用户令「标题太小」]` 选关格顶牌关名 28 粗体（大字号档，门 3:1）。 */
+    levelCellBrand: 'bold 28px sans-serif',
 } as const;
 
 /**
