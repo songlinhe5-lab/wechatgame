@@ -5,9 +5,10 @@
  * 位图未注册时的程序化回退（⛔ 不另起一套版式）：同几何、同色、同字。
  * 纯绘制、无状态、零分配（模块级常量）。
  */
-import type { RenderModelBuilder } from '@wxgame/framework';
-import { UI_CONTAINER } from '../config/tuning.js';
+import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import { MENU_TEXTURES, UI_CONTAINER } from '../config/tuning.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import { menuBitmapReady } from './bitmap-ready.js';
 import { mixWith, withAlpha } from './palette.js';
 import { pressOffset } from './ui-theme.js';
 
@@ -75,6 +76,17 @@ export function drawWoodContentFrame(
     h: number,
     equippedHighlight = false,
 ): void {
+    if (menuBitmapReady(MENU_TEXTURES.contentBox9s)) {
+        builder.blit(MENU_TEXTURES.contentBox9s, x, y, w, h, { fx: nineSliceFx(48, 48) });
+        if (equippedHighlight) {
+            builder.rect(x, y, w, h, {
+                stroke: WOOD_CONTENT_BORDER_YELLOW,
+                lineWidth: 4,
+                radius: UI_CONTAINER.radiusCard,
+            });
+        }
+        return;
+    }
     builder.rect(x, y, w, h, {
         fill: WOOD_CONTENT_BG,
         stroke: WOOD_CONTENT_BORDER_YELLOW,
@@ -153,6 +165,28 @@ export function drawWoodActionButton(
     const botShadow = isHi ? (isCancel ? BTN_CANCEL_HI_SHADOW : BTN_CONFIRM_HI_SHADOW) : (isCancel ? BTN_CANCEL_SHADOW : BTN_CONFIRM_SHADOW);
     const stroke = isHi ? (isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE) : (isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE);
     const txtColor = isCancel || isHi ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT;
+
+    const tex = isCancel
+        ? MENU_TEXTURES.btnCancel9s
+        : isHi
+          ? MENU_TEXTURES.btnConfirmHi9s
+          : MENU_TEXTURES.btnConfirm9s;
+    if (menuBitmapReady(tex)) {
+        // 434:36/39 = 456×160（220×72 @2x 含 4px 阴影留白）；445:52 = 472×176（含 8px 外发光留白）
+        if (!isCancel && isHi) {
+            builder.blit(tex, x - 4, by - 4, w + 8, h + 8, { fx: nineSliceFx(56, 44) });
+        } else {
+            builder.blit(tex, x - 2, by - 2, w + 4, h + 4, { fx: nineSliceFx(48, 36) });
+        }
+        builder.text(x + w / 2, by + h / 2, text, {
+            fill: txtColor,
+            font,
+            align: 'center',
+            baseline: 'middle',
+            shadow: isCancel || isHi ? undefined : { color: BTN_TEXT_SHADOW, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+        return;
+    }
 
     // 1. 外阴影（Normal 底影 / Highlight 金色外发光）
     if (isHi) {

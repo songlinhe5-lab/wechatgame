@@ -247,6 +247,11 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ Bundle 不含此件
     // ⇒ `_bitmaps` 未命中 ⇒ 短模版走程序化降级腿（K-108/K-110 同族防静默降级口径）。
     [DIALOG_SHORT_TEXTURE]: { path: 'detail/ui_dialog_bg_short_compact' },
+    // 通用对话框 9-slice 纹理（Figma 434:45 + 448:52）。
+    [MENU_TEXTURES.btnConfirm9s]: { path: 'detail/ui_btn_confirm_9s' },
+    [MENU_TEXTURES.btnCancel9s]: { path: 'detail/ui_btn_cancel_9s' },
+    [MENU_TEXTURES.btnConfirmHi9s]: { path: 'detail/ui_btn_confirm_hi_9s' },
+    [MENU_TEXTURES.contentBox9s]: { path: 'detail/ui_content_box_9s' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。

@@ -302,6 +302,10 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   // `[2026-11-21]` 用户令通用化改名：plaque 件 → ui_dialog_bg_short@2x（对话框短背景）。
   [TIMEOUT_TEXTURES.plaque]: '/detail-assets/ui_dialog_bg_short@2x.png',
   [DIALOG_SHORT_TEXTURE]: '/detail-assets/ui_dialog_bg_short_compact@2x.png',
+  [MENU_TEXTURES.btnConfirm9s]: '/detail-assets/ui_btn_confirm_9s@2x.png',
+  [MENU_TEXTURES.btnCancel9s]: '/detail-assets/ui_btn_cancel_9s@2x.png',
+  [MENU_TEXTURES.btnConfirmHi9s]: '/detail-assets/ui_btn_confirm_hi_9s@2x.png',
+  [MENU_TEXTURES.contentBox9s]: '/detail-assets/ui_content_box_9s@2x.png',
   [TIMEOUT_TEXTURES.continueBtn]: '/detail-assets/ui_timeout_continue@2x.png',
   [TIMEOUT_TEXTURES.retryBtn]: '/detail-assets/ui_timeout_retry@2x.png',
 };

@@ -756,6 +756,11 @@ export const MENU_TEXTURES = {
   settingsIconVibrate: 'bitmap__settings_icon_vibrate',
   settingsToggleOn: 'bitmap__settings_toggle_on',
   settingsToggleOff: 'bitmap__settings_toggle_off',
+  /** 通用对话框 9-slice 纹理（Figma 434:45 通用按钮·9s + 448:52 内容背景框·9s）。 */
+  btnConfirm9s: 'bitmap__ui_btn_confirm_9s',
+  btnCancel9s: 'bitmap__ui_btn_cancel_9s',
+  btnConfirmHi9s: 'bitmap__ui_btn_confirm_hi_9s',
+  contentBox9s: 'bitmap__ui_content_box_9s',
 } as const;
 
 /**
