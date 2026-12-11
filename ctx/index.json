@@ -126964,17 +126964,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/checklist.md",
-      "tokens": 3107,
-      "lines": 53,
-      "sha256": "614fce1cf63f3f8d7947b24c8c274619bbc6dc478155dcf242e2f08ef8e818f7",
+      "tokens": 3652,
+      "lines": 55,
+      "sha256": "1f4d1055be76bd91263473d4fa925dd8c9736db2254a04fa3401efc1c75447fa",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 54,
-          "tokens": 3077,
+          "endLine": 56,
+          "tokens": 3622,
           "summary": "关联：production/specs/beads-detail-pause-assist/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127081,8 +127081,8 @@
           "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 48,
-          "endLine": 54,
-          "tokens": 551,
+          "endLine": 56,
+          "tokens": 1096,
           "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
