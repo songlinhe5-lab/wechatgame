@@ -18,7 +18,7 @@
  */
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 
@@ -71,6 +71,7 @@ for (const game of readDirs(gamesDir)) {
 }
 
 checkClipHooks();
+checkScenes();
 
 if (failed > 0) process.exit(1);
 if (checked === 0 && skipped > 0 && strict) {
@@ -84,6 +85,86 @@ function readDirs(dir) {
   return readdirSync(dir, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
+}
+
+/**
+ * `[WXG-T-1104 补门]` 场景组件卫生（动因 = 2026-12-11 真机事故）。
+ *
+ * 为什么需要：编辑器把入口脚本组件反复加到同一个节点上并保存后，构建产物里会**原样存活**
+ * 多份同类组件（实测 `GameRoot` 带 15 个 `BeadsBootstrap`）。每份都是一个 `Bootstrap`，
+ * 各自 `start()` 建自己的节点树 + App + 逐帧循环 ⇒ 一帧重放 15 遍全量绘制 ⇒ 全流程掉到个位数
+ * 帧率。而代码侧自举有「已挂则不重挂」守卫，日志里既无报错也无重复挂载提示 ⇒ 人眼看不出来，
+ * 只有静态判据兜得住（同族 K-089：守卫必须能红）。
+ *
+ * 口径：
+ *   ① 任何场景里，**同一节点上的同类型自定义脚本组件只允许 1 份**（重复 = 本次事故形态）；
+ *   ② beads 起始场景 `Main.scene` 自定义脚本组件**必须为 0**（WXG-T-1104 定案：入口组件由
+ *      `BeadsBootstrap.ts` 在 `EVENT_AFTER_SCENE_LAUNCH` 代码挂载，场景不承载脚本组件）。
+ *      breakout 起始场景仍带 1 份序列化入口（改它需要编辑器，L1 禁止手改），故②只卡 beads。
+ */
+function checkScenes() {
+  let scanned = 0;
+  let badFiles = 0;
+  for (const game of readDirs(gamesDir)) {
+    const assets = join(gamesDir, game, 'cocos', 'assets');
+    if (!existsSync(assets)) continue;
+    for (const file of sceneFiles(assets)) {
+      let arr;
+      try {
+        arr = JSON.parse(readFileSync(file, 'utf8'));
+      } catch {
+        continue; // 非法 JSON 不归本门（编辑器产物，另有 L1 纪律）
+      }
+      scanned += 1;
+      // 自定义脚本组件 = `__type__` 是压缩 uuid（不以 `cc.` 开头）且回指某个节点。
+      const perNode = new Map();
+      for (const obj of arr) {
+        const type = obj && obj.__type__;
+        if (typeof type !== 'string' || type.startsWith('cc.') || !obj.node) continue;
+        const key = `${obj.node.__id__}|${type}`;
+        perNode.set(key, (perNode.get(key) || 0) + 1);
+      }
+      const dup = [...perNode].filter(([, n]) => n > 1);
+      const rel = relative(repoRoot, file);
+      if (dup.length > 0) {
+        failed += 1;
+        badFiles += 1;
+        for (const [key, n] of dup) {
+          const [nodeId, type] = key.split('|');
+          console.error(
+            `❌ ${rel}: 节点 #${nodeId}（${(arr[Number(nodeId)] && arr[Number(nodeId)]._name) || '?'}）` +
+              `上有序列化脚本组件 ${type} 共 ${n} 份（>1）`,
+          );
+        }
+        console.error('   ⇒ 每份都会各自起一条游戏回路并逐帧重放绘制；在编辑器里删到只剩一份并保存。');
+      }
+      const total = [...perNode.values()].reduce((a, b) => a + b, 0);
+      if (total > 0 && rel === join('games', 'beads', 'cocos', 'assets', 'Main.scene')) {
+        failed += 1;
+        badFiles += 1;
+        console.error(
+          `❌ ${rel}: 起始场景带 ${total} 个自定义脚本组件，WXG-T-1104 定案要求为 0` +
+            '（入口组件由代码在场景启动后挂载）。',
+        );
+      }
+    }
+  }
+  if (scanned > 0 && badFiles === 0) {
+    console.log(`✅ 场景组件卫生：扫描 ${scanned} 个 .scene（无重复脚本组件）`);
+  }
+}
+
+function sceneFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (!entry.isDirectory()) {
+      if (entry.name.endsWith('.scene')) out.push(join(dir, entry.name));
+      continue;
+    }
+    if (entry.name === 'build' || entry.name === 'temp' || entry.name === 'library') continue;
+    out.push(...sceneFiles(join(dir, entry.name)));
+  }
+  return out;
 }
 
 /**
