@@ -84,6 +84,7 @@ export function dialogTitleFill(palette: BeadsPalette): string {
 /**
  * ③ 确认 / 取消按钮：木面族单源转发（`drawWoodActionButton` 同参同序，零行为差）。
  * `disabled`（`[WXG-T-1222 后续]` 末位可选）= 不可用态 ⇒ 入口顶掉金面走弱化浅面（§8-⑧）。
+ * `leadingIcon` / `leadingIconSize`（`[WXG-T-1246]` 透传可选前置图标槽；缺省 `undefined` ⇒ 逐字节零影响）。
  * `ui-widgets.ts::drawButton`（四 tone）保留给内容区自定义钮，⛔ 不删不改。
  */
 export function drawDialogActionButton(
@@ -99,8 +100,10 @@ export function drawDialogActionButton(
   pressed: boolean,
   reduceMotion: boolean,
   disabled = false,
+  leadingIcon?: string,
+  leadingIconSize?: number,
 ): void {
-  drawWoodActionButton(builder, x, y, w, h, text, font, variant, highlighted, pressed, reduceMotion, disabled);
+  drawWoodActionButton(builder, x, y, w, h, text, font, variant, highlighted, pressed, reduceMotion, disabled, leadingIcon, leadingIconSize);
 }
 
 /**

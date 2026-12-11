@@ -6,8 +6,8 @@
  * 「木牌 `581×1044` 左上角相对」改为 **`computeDialogLayout('tall', N, true).content`
  * （`509×694`）顶缘相对、y 向下**（与 `tuning/gallery.ts` / `tuning/daily-challenge.ts` 同族）。
  *
- * 溢出预算（spec §3.2-8）：双 Tab 热区 `88` + 净距 `24` + 规则三行 `78` + 列表 / 空态卡 `500`
- * = `690 ≤ 694`（余 4px 呼吸 ⇒ 零裁切、零压字）。
+ * 溢出预算（spec §3.2-8）：双 Tab 热区 `88` + 净距 `24` + 规则凹槽条（`108..190`）+
+ * 列表 / 空态卡 `500` = `690 ≤ 694`（余 4px 呼吸 ⇒ 零裁切、零压字）。
  */
 export const RANK_PANEL_GEO = {
     /** 内容带锚（`content` 顶缘相对，y 向下）。 */
@@ -20,6 +20,14 @@ export const RANK_PANEL_GEO = {
         /** 好友列表 / 空态卡顶缘（规则块底 190 ⇒ `190 + 500 = 690 ≤ 694`）。 */
         contentTopDown: 190,
     },
+    /**
+     * `[WXG-T-1246]` 规则三行暗胡桃木凹槽底衬（spec `beads-dialog-content-menu §3.3-5`）：
+     * 顶缘 = 首行中线上让 `padTop`、底缘 = 末行中线下探 `padBottom`（`125−17 .. 177+13 = 190`，
+     * 高恰 `82`、与空态卡顶缘齐平）；`alpha` = 底衬浓度、圆角与描边宽数据驱动。
+     */
+    rulesBar: { padTop: 17, padBottom: 13, alpha: 0.82, radius: 12, lineWidth: 1 },
+    /** `[WXG-T-1246]` 空态卡上半三花猫插画（投放件 @1x `240×210`；缺图腿程序化暖木双环爪印，K-253）。 */
+    emptyArt: { w: 240, h: 210, fallbackPadR: 58, fallbackToeR: 18 },
     /** 好友列表（子域画布区）与空态卡：高收敛到 `500` 适配 `tall` 内容区（spec §3.2-8）。 */
     list: { h: 500 },
     card: { w: 509, h: 500 },

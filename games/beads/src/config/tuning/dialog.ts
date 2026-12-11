@@ -415,3 +415,21 @@ export function sampleDialogMotion(
   }
   return { scale, alpha, scrimAlphaMul: mul };
 }
+
+// ───────────────────── [WXG-T-1246] 对话框中间内容区轻量装饰纹理 id 表
+
+/**
+ * 对话框中间内容区轻量装饰纹理 id 表（宿主注册键；包 1 登记菜单 4 键 + 全游统一看广告标 `adIcon`，包 2/3 追加对局与暂停键）。
+ *
+ * spec `beads-dialog-content-menu §3.2`；投放映射（`cocos-ready/*.png` →
+ * `cocos/assets/textures/detail/*.png`，5 枚合计 69.0 KB）与 harness 路径见同节。
+ * 全部经 `menuBitmapReady(...)` 门控并带同几何程序化降级腿（K-253）。
+ */
+export const DIALOG_CONTENT_TEXTURES = Object.freeze({
+  memorialSeal: 'bitmap__ui_memorial_seal',
+  dailyPouch: 'bitmap__ui_daily_pouch',
+  staminaHeartEmpty: 'bitmap__ui_stamina_heart_empty',
+  rankEmptyCat: 'bitmap__ui_rank_empty_cat',
+  /** 全游统一「看广告」图标（方案 1 暖木胶片放映标，128² @2x / 4.0 KB pal-256；覆盖全游 6 处）。 */
+  adIcon: 'bitmap__ui_icon_ad',
+} as const);

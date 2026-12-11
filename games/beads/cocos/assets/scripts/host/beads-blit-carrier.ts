@@ -35,7 +35,7 @@ import {
 import { MASK_CANONICAL_SIZE } from '../framework/core/bake/mask-spec';
 import { MASK_TILE_SUFFIX, maskTileInnerPx } from '../framework/core/bake/mask-tile';
 import { BEAD_PITCH, BELOW_GRAPHICS_TEXTURE_IDS, BOSS_THUMB_TEXTURES, LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_TEXTURES, MENU_TEXTURES, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, TILE_BLEED, TIMEOUT_TEXTURES } from '../game/config/tuning';
-import { DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
+import { DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE } from '../game/config/tuning/dialog';
 import { OPEN_ARCS } from '../game/config/arcs';
 import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite';
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
@@ -252,6 +252,16 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [MENU_TEXTURES.btnCancel9s]: { path: 'detail/ui_btn_cancel_9s' },
     [MENU_TEXTURES.btnConfirmHi9s]: { path: 'detail/ui_btn_confirm_hi_9s' },
     [MENU_TEXTURES.contentBox9s]: { path: 'detail/ui_content_box_9s' },
+
+    // `[WXG-T-1246]` 对话框中间内容区轻量装饰 5 件（spec `beads-dialog-content-menu §3.2`；
+    // 母版 = `design/art/final/assets/detail/`，投放件 = `cocos-ready/` pal-256，合计 69.0 KB）。
+    // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ Bundle 不含此件
+    // ⇒ `_bitmaps` 未命中 ⇒ 各弹窗走同几何程序化降级腿（K-253，零回归）。
+    [DIALOG_CONTENT_TEXTURES.memorialSeal]: { path: 'detail/ui_memorial_seal' },
+    [DIALOG_CONTENT_TEXTURES.dailyPouch]: { path: 'detail/ui_daily_pouch' },
+    [DIALOG_CONTENT_TEXTURES.staminaHeartEmpty]: { path: 'detail/ui_stamina_heart_empty' },
+    [DIALOG_CONTENT_TEXTURES.rankEmptyCat]: { path: 'detail/ui_rank_empty_cat' },
+    [DIALOG_CONTENT_TEXTURES.adIcon]: { path: 'detail/ui_icon_ad' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。

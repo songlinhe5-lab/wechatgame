@@ -33,7 +33,7 @@ import {
 } from '../config/tuning/dialog.js';
 import type { BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
-import { drawWoodContentFrame } from './wood-controls.js';
+import { drawWoodContentFrame, LEADING_ICON_DEFAULT_SIZE } from './wood-controls.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
 import {
   dialogTitleFill,
@@ -76,6 +76,10 @@ export interface DialogButtonSpec {
   readonly label: string; readonly variant: 'confirm' | 'cancel';
   readonly highlighted?: boolean; readonly pressed?: boolean; readonly font?: string;
   readonly disabled?: boolean;
+  /** [WXG-T-1246] 可选前置图标（宿主纹理键；缺省 `undefined` ⇒ 逐字节零影响，K-253 门控在绘制层）。 */
+  readonly leadingIcon?: string;
+  /** 前置图标边长（设计 px，绘制前经 `frameLen` 缩放；缺省走 `LEADING_ICON_DEFAULT_SIZE`）。 */
+  readonly leadingIconSize?: number;
 }
 /**
  * {@link DialogButtonSpec} 的就地写槽（WXG-T-1220 包 2）：动态钮文案 / 按下态弹窗
@@ -91,6 +95,10 @@ export interface MutableDialogButtonSpec {
   font: string;
   /** 不可用态（缺省 = 可用）；写槽侧只在真有禁用态的钮上赋值。 */
   disabled?: boolean;
+  /** [WXG-T-1246] 可选前置图标（宿主纹理键；缺省 `undefined` ⇒ 逐字节零影响）。 */
+  leadingIcon?: string;
+  /** 前置图标边长（设计 px，绘制前经 `frameLen` 缩放）。 */
+  leadingIconSize?: number;
 }
 /**
  * `[WXG-T-1222 后续 · §20-1 收口]` **特化钮**写槽 = 与底钮行同款通用木面钮，但位置不走
@@ -243,6 +251,7 @@ export function drawDialogTemplate(
           frameX(geo, e.x), frameY(geo, e.y), frameLen(geo, e.w), frameLen(geo, e.h),
           e.label, frameFont(geo, e.font), e.variant,
           e.highlighted, e.pressed, spec.reduceMotion === true, e.disabled === true,
+          e.leadingIcon, e.leadingIcon !== undefined ? frameLen(geo, e.leadingIconSize ?? LEADING_ICON_DEFAULT_SIZE) : undefined,
         );
       }
     }
@@ -258,6 +267,7 @@ export function drawDialogTemplate(
           frameLen(geo, slot.visual.w), frameLen(geo, slot.visual.h),
           b.label, frameFont(geo, b.font ?? UI_FONT.label), b.variant,
           b.highlighted === true, b.pressed === true, spec.reduceMotion === true, b.disabled === true,
+          b.leadingIcon, b.leadingIcon !== undefined ? frameLen(geo, b.leadingIconSize ?? LEADING_ICON_DEFAULT_SIZE) : undefined,
         );
       }
     }

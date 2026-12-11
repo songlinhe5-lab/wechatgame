@@ -22,7 +22,10 @@ import {
     beadStyleLabel,
 } from '../config/tuning';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../config/bead-styles/registry';
+import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
+import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { drawFilledBead } from './bead-render';
+import { menuBitmapReady } from './bitmap-ready';
 import type { MetaButton, MetaLayout, MetaViewData } from './meta-types';
 // `[WXG-T-1220 §3.1-4 / §3.2-1]` 装扮馆与二次确认弹窗整版切 `DialogTemplate` 单源（几何 + 绘制 + 动效 + 钮行同源）。
 import {
@@ -235,7 +238,6 @@ export function drawSkinsPage(
 let _confirmData: MetaViewData | null = null;
 let _confirmStyleId = '';
 let _staminaData: MetaViewData | null = null;
-let _staminaPalette: BeadsPalette | null = null;
 const _confirmBtns: MutableDialogButtonSpec[] = [
     { label: '取消', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
     { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.label, disabled: false },
@@ -268,6 +270,29 @@ function setBtnSpec(
 
 /** buy 态试用余量行锚位（旧 `innerY + 24` / 内容框高 256 ⇒ 换算为框高比例，随缩放同比）。 */
 const CONFIRM_TRIAL_HINT_FRAC = 24 / 256;
+
+// ── [WXG-T-1246] M06 体力不足内容区版式常量（spec `beads-dialog-content-menu §3.3-4`；
+// 本文件在白名单内且承 `CARD_PAD` 先例，零裸 hex —— 色单源 = `config/wood-palette.ts`）。
+/** 上半英雄带：左列空心心徽中心 x（`content` 左缘相对，设计 px）。 */
+const STAMINA_ICON_CX = 28;
+/** 空心心徽尺寸（投放件 `ui_stamina_heart_empty` @1x）。 */
+const STAMINA_ICON_W = 92;
+const STAMINA_ICON_H = 88;
+/** 右列（大号心数 + 消耗说明）中心 x（`content` 左缘相对）。 */
+const STAMINA_TEXT_CX = 286;
+/** 分隔线两侧内缩与高宽（`walnutDivider` @ α0.5，y = `h * 0.44`）。 */
+const STAMINA_DIVIDER_INSET = 24;
+/** M06「领 N 体力」前置广告图标边长 / M05a「试用1局」边长（spec §3.3-4）。 */
+const AD_ICON_SIZE_STAMINA = 30;
+const AD_ICON_SIZE_TRIAL = 24;
+
+/** [WXG-T-1246] 暖木内容区色（模块级预派生 ⇒ 热路径零分配）。 */
+const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
+const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
+const DANGER_TEXT = WOOD_CONTROL_INK.dangerText;
+const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
+const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
+const WALNUT_DIVIDER_STRONG = withAlpha(WOOD_CONTROL_INK.walnutDivider, 0.5);
 
 /** 内容腿（模版 `content` 盒内，已随缩放换算）：4 颗预览珠 + 豆面名 + 提示 +（buy 态）试用余量行。 */
 function drawSkinConfirmContentLeg(
@@ -362,9 +387,20 @@ export function drawSkinConfirmPage(
             data,
             trialDisabled,
         );
+        // `[WXG-T-1246]` M05a「试用1局」统一广告标（spec §3.3-4）：可用态且位图就绪 ⇒ 前置 `adIcon`
+        //（24px）；缺图腿 / 禁用态零图标（零漂移）。写槽每帧复位防跨帧残留。
+        if (!trialDisabled && menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+            _confirmBtns[1]!.leadingIcon = DIALOG_CONTENT_TEXTURES.adIcon;
+            _confirmBtns[1]!.leadingIconSize = AD_ICON_SIZE_TRIAL;
+        } else {
+            _confirmBtns[1]!.leadingIcon = undefined;
+            _confirmBtns[1]!.leadingIconSize = undefined;
+        }
         setBtnSpec(_confirmBtns[2]!, '确认购买', 'confirm', false, layout.buttons[2], data);
     } else {
         setBtnSpec(_confirmBtns[1]!, '确认穿戴', 'confirm', false, layout.buttons[1], data);
+        _confirmBtns[1]!.leadingIcon = undefined;
+        _confirmBtns[1]!.leadingIconSize = undefined;
     }
 
     _confirmData = data;
@@ -382,51 +418,71 @@ export function drawSkinConfirmPage(
     }, drawSkinConfirmContentLeg);
 }
 
-/** 内容腿：心数 / 消耗说明 / 广告档 / 恢复倒计时（全锚 medium `content` 盒，随缩放同比）。 */
+/** 内容腿（[WXG-T-1246] spec §3.3-4）：上半英雄带（心徽 + 大号心数 + 消耗说明）→ 分隔线 → 下半说明带。 */
 function drawStaminaContentLeg(
     builder: RenderModelBuilder,
     content: DialogBox,
     geo: ModalFrameGeometry,
 ): void {
     const data = _staminaData as MetaViewData;
-    const palette = _staminaPalette as BeadsPalette;
     const cx = content.x + content.w / 2;
     const h = content.h;
-
-    builder.text(cx, content.y + h * 0.72, `♥ ${data.stamina} / ${data.staminaMax}`, {
-        fill: palette.danger,
+    // 上半英雄带（y ∈ [0.50, 0.94]）：左 = `staminaHeartEmpty`（位图腿 blit / 缺图腿程序化空心心形圆徽，K-253）。
+    const iconCx = content.x + frameLen(geo, STAMINA_ICON_CX);
+    const iconCy = content.y + h * 0.72;
+    const iconW = frameLen(geo, STAMINA_ICON_W);
+    const iconH = frameLen(geo, STAMINA_ICON_H);
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.staminaHeartEmpty)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.staminaHeartEmpty, iconCx - iconW / 2, iconCy - iconH / 2, iconW, iconH);
+    } else {
+        const r = iconW / 2;
+        builder.circle(iconCx, iconCy, r, { fill: WALNUT_INSET, stroke: WALNUT_INSET_BORDER, lineWidth: frameLen(geo, 2) });
+        // ⛔ 缺图腿心徽字用 `panelButton` 档：`detailTitle` 直绘全八文件仅存大号心数读数一处（menu-plate-title 静态门）。
+        builder.text(iconCx, iconCy, '♥', {
+            fill: DANGER_TEXT,
+            font: frameFont(geo, UI_FONT.panelButton),
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
+    // 右列：大号心数（柔珊瑚红 `dangerText` 高对比）+ 副文消耗说明。
+    const textCx = content.x + frameLen(geo, STAMINA_TEXT_CX);
+    builder.text(textCx, content.y + h * 0.76, `♥ ${data.stamina} / ${data.staminaMax}`, {
+        fill: DANGER_TEXT,
         font: frameFont(geo, UI_FONT.detailTitle),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
-
-    builder.text(cx, content.y + h * 0.45, `每局需消耗 ${STAMINA_START_COST} 点体力`, {
+    builder.text(textCx, content.y + h * 0.57, `每局需消耗 ${STAMINA_START_COST} 点体力`, {
         fill: WOOD_CONTENT_TEXT,
         font: frameFont(geo, UI_FONT.body),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
-
+    // 分隔线（`walnutDivider` @ α0.5）。
+    builder.line(content.x + frameLen(geo, STAMINA_DIVIDER_INSET), content.y + h * 0.44,
+        content.x + content.w - frameLen(geo, STAMINA_DIVIDER_INSET), content.y + h * 0.44,
+        WALNUT_DIVIDER_STRONG, frameLen(geo, 1));
+    // 下半说明带：广告恢复行（有余量 = `goldAccent`，用尽 = 奶油字）+ 恢复倒计时行（奶油字）。
     const adsLeft = data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT;
     const adText = adsLeft > 0
         ? `看视频立即恢复 +${HEART_AD_GAIN} 体力（今日剩余 ${adsLeft}/${HEART_AD_DAILY_LIMIT} 次）`
         : '今日视频领体力次数已用完';
-    builder.text(cx, content.y + h * 0.27, adText, {
-        fill: WOOD_CONTENT_TEXT,
+    builder.text(cx, content.y + h * 0.30, adText, {
+        fill: adsLeft > 0 ? GOLD_ACCENT : WARM_CREAM_SUB,
         font: frameFont(geo, UI_FONT.label),
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
-
     const regenSec = Math.max(0, data.staminaNextRegenSec ?? 0);
     const mm = String(Math.floor(regenSec / 60)).padStart(2, '0');
     const ss = String(regenSec % 60).padStart(2, '0');
     const regenText = regenSec > 0 ? `距离下次恢复还剩 ${mm}:${ss}（每 8 分钟 +1）` : '每 8 分钟自然恢复 1 点体力';
-    builder.text(cx, content.y + h * 0.13, regenText, {
-        fill: WOOD_CONTENT_TEXT,
+    builder.text(cx, content.y + h * 0.14, regenText, {
+        fill: WARM_CREAM_SUB,
         font: frameFont(geo, UI_FONT.settingsHint),
         align: 'center',
         baseline: 'middle',
@@ -461,8 +517,18 @@ export function drawStaminaEmptyPage(
         data,
         adsLeft <= 0,
     );
+    // `[WXG-T-1246]` M06「领 N 体力」统一广告标（spec §3.3-4）：位图就绪 ⇒ 去 `▶ ` 兼容文案 + 前置
+    // `adIcon`（30px）；缺图腿保留兼容文案、零图标（金样/既有断言零漂移）。写槽每帧复位防跨帧残留。
+    const adIconReady = menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon);
+    if (adsLeft > 0 && adIconReady) {
+        _staminaBtns[1]!.leadingIcon = DIALOG_CONTENT_TEXTURES.adIcon;
+        _staminaBtns[1]!.leadingIconSize = AD_ICON_SIZE_STAMINA;
+        _staminaBtns[1]!.label = `领 ${HEART_AD_GAIN} 体力`;
+    } else {
+        _staminaBtns[1]!.leadingIcon = undefined;
+        _staminaBtns[1]!.leadingIconSize = undefined;
+    }
     _staminaData = data;
-    _staminaPalette = palette;
     drawDialogTemplate(builder, palette, computeDialogLayout('medium', 2, false), {
         titleKey: 'staminaEmpty',
         title: '体力不足',

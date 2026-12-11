@@ -38,7 +38,7 @@ import { setMenuBitmapResolver } from '../../games/beads/src/view/meta-view.js';
 import { extraStyleTintMaskIds, requiredTintMaskIds } from '../../games/beads/src/view/bead-tint-mask.js';
 import { setBeadTintRuntime, createWhitelistBeadTintRuntime } from '../../games/beads/src/view/bead-render.js';
 import { createBreakoutGame, type BreakoutGame } from '../../games/breakout/src/index.js';
-import { createBeadsAppPlugins, createBeadsShell, DIALOG_SHORT_TEXTURE, type BeadsShell } from '../../games/beads/src/index.js';
+import { createBeadsAppPlugins, createBeadsShell, DIALOG_CONTENT_TEXTURES, DIALOG_SHORT_TEXTURE, type BeadsShell } from '../../games/beads/src/index.js';
 import { mountDialogTemplatePreview, type DialogPreviewHandle } from './dialog-template-preview.js';
 
 // ─────────────────────────────────────────────────────────────── DOM handles
@@ -308,6 +308,12 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.contentBox9s]: '/detail-assets/ui_content_box_9s@2x.png',
   [TIMEOUT_TEXTURES.continueBtn]: '/detail-assets/ui_timeout_continue@2x.png',
   [TIMEOUT_TEXTURES.retryBtn]: '/detail-assets/ui_timeout_retry@2x.png',
+  // `[WXG-T-1246]` 对话框中间内容区轻量装饰 5 件（spec `beads-dialog-content-menu §3.2`；母版 = final/assets/detail/ @2x）。
+  [DIALOG_CONTENT_TEXTURES.memorialSeal]: '/detail-assets/ui_memorial_seal@2x.png',
+  [DIALOG_CONTENT_TEXTURES.dailyPouch]: '/detail-assets/ui_daily_pouch@2x.png',
+  [DIALOG_CONTENT_TEXTURES.staminaHeartEmpty]: '/detail-assets/ui_stamina_heart_empty@2x.png',
+  [DIALOG_CONTENT_TEXTURES.rankEmptyCat]: '/detail-assets/ui_rank_empty_cat@2x.png',
+  [DIALOG_CONTENT_TEXTURES.adIcon]: '/detail-assets/ui_icon_ad@2x.png',
 };
 const tintCache = new TintSpriteCache(
   // 离屏 canvas 工厂（结构化注入 ⇒ framework/core 层 ⛔ 不碰 DOM，L2 合规）

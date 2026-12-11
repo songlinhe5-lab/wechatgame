@@ -38,27 +38,28 @@ export const DAILY_HUD_CHIP_W = 140;
  * `computeDialogLayout('tall', 2, true).content`（`509×694`）顶缘相对、y 向下**；
  * 牌 / 标题 / ✕ / 底双钮（`216×76` 距 24）全部由 `drawDialogTemplate` 单源 ⇒ `plate` /
  * `title` / `close` / `btnRank` / `btnStart` 出表（全仓 grep 零其他消费者）。
- * 溢出预算：日期 + 难度 + `224²` 珠面 + 7 日连胜（64）+ 状态 + 提示
- * ⇒ `553 ≤ 694`（spec `≤560`）。
+ * 溢出预算：`[WXG-T-1246]` 顶部凹槽条（`14..82`）+ `240²` 装裱预览台（`102..342`）+
+ * 7 日连胜（`376..440`）+ 底部状态卡（`458..564`）⇒ `564 ≤ 660 ≤ 694`（spec `§3.3-3`）。
  */
 export const DAILY_GEO = {
   /** 内容带锚（`content` 顶缘相对，y 向下）。 */
   band: {
-    /** 日期行中线。 */
-    dateCyDown: 26,
-    /** 难度行中线。 */
-    difficultyCyDown: 76,
+    /** 顶部日期与难度凹槽条（`walnutInset` 底 + 柔描边，双行居中；spec §3.3-3）。 */
+    topBar: { w: 496, h: 68, topDown: 14, radius: 12, lineWidth: 1.5, dateCyDown: 34, difficultyCyDown: 62 },
+    /** 今日作品预览装裱木框顶缘（珠面顶上让 `artFrameInset`）与边长（`224²` + 两侧各 8 ⇒ `240²`）。 */
+    artFrameTopDown: 102,
+    artFrameSize: 240,
+    artFrameInset: 8,
+    artFrameRadius: 8,
     /** 今日作品预览顶缘（水平居中于 `content`）。 */
     artTopDown: 110,
     /** 珠面边长（沿用旧稿 `224²`）⇒ 底缘 `110 + 224 = 334`。 */
     artSize: 224,
     /** 7 日连胜槽行顶缘（`7×64 + 6×8 = 496 ≤ 509`，水平居中）⇒ 底缘 `376 + 64 = 440`。 */
     streakTopDown: 376,
-    /** 状态行中线（「今日已完成 · 连胜 N 天」等）。 */
-    statusCyDown: 486,
-    /** 提示行中线（规则 / 奖励文案）。 */
-    hintCyDown: 540,
   },
-  /** 7 日连胜槽单元格（第 3、7 格带加赠标）：日号 = 格顶下 `dayDrop`，加赠 = 格底上 `bonusRise`。 */
-  streakCell: { w: 64, h: 64, gapX: 8, dayDrop: 16, bonusRise: 14 },
+  /** 7 日连胜槽单元格：日号 = 格顶下 `dayDrop`，加赠 = 格底上 `bonusRise`；`pouch*` = 第 3/7 天豆袋徽（`menuBitmapReady` 门控 + 暖金小圆点降级腿）；`empty*` = 未达天凹槽档。 */
+  streakCell: { w: 64, h: 64, gapX: 8, dayDrop: 16, bonusRise: 14, pouchW: 26, pouchH: 30, fallbackR: 8, emptyRadius: 10, lineWidth: 1 },
+  /** 底部状态与规则暗胡桃木卡（`496×106`，顶缘 = 连胜槽下 18px ⇒ `458..564`）：状态行 / `walnutDivider` 中线（两侧内缩 `dividerInset`）/ 提示行锚均相对卡顶（y 向下）。 */
+  bottomCard: { w: 496, h: 106, topDown: 458, statusCyDown: 30, dividerMidDown: 53, dividerInset: 24, hintCyDown: 80 },
 } as const;

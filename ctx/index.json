@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "f4b5462485bb6919c79bd6a079ad45584b91aeda551eeed50942d2bf1ba0077f",
+      "sha256": "22375577114dd356f8dd5aca0eca6a0eb73e3b4d9f4ab54dd87ad15753f44e62",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 87234,
-      "lines": 539,
-      "sha256": "87cf30df94255850587966b00badd75c1ddf41b3a436d6d43f4b649accdf95d8",
+      "tokens": 87856,
+      "lines": 541,
+      "sha256": "7e926f02fcf13c7e1de2b6f7a23469be96dd46027553b7480d3f523bca70f4a9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 540,
-          "tokens": 87215,
+          "endLine": 542,
+          "tokens": 87837,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 536,
-          "tokens": 81443,
+          "endLine": 538,
+          "tokens": 82064,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 537,
-          "endLine": 540,
+          "startLine": 539,
+          "endLine": 542,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -127386,17 +127386,17 @@
     },
     {
       "path": "production/specs/beads-dialog-content-menu/checklist.md",
-      "tokens": 829,
-      "lines": 34,
-      "sha256": "750ec42979b093592941907e0e9dcebd1bb235c8dcdedb959dae6246c7f4d2f6",
+      "tokens": 1228,
+      "lines": 35,
+      "sha256": "21caed62cda68df7b26dd45db6ab5b9676674f222529ef197f767670d7e90db6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 对话框中间内容区重设计 · 包 1（菜单侧 6 弹窗内容样式升级）",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 798,
+          "endLine": 36,
+          "tokens": 1198,
           "summary": "关联：production/specs/beads-dialog-content-menu/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127410,10 +127410,10 @@
         {
           "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 5,
-          "endLine": 10,
-          "tokens": 174,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未触碰任何工作树预存脏件）",
+          "startLine": 6,
+          "endLine": 11,
+          "tokens": 319,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .ts 文件、未触碰任何工作树预存脏件：",
           "keywords": [
             "§4",
             "spec",
@@ -127423,10 +127423,10 @@
         {
           "anchor": "§2 工程红线（L1–L6、§20 与性能）",
           "level": 2,
-          "startLine": 11,
-          "endLine": 17,
-          "tokens": 217,
-          "summary": "[ ] L1：未手工编辑或创建任何 .scene / .prefab / .meta（4 枚投放 PNG 留待 Coco",
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 264,
+          "summary": "[x] L1：未手工编辑或创建任何 .scene / .prefab / .meta（5 枚投放 PNG 留待 Coco",
           "keywords": [
             "§20",
             "scene",
@@ -127439,26 +127439,26 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 18,
-          "endLine": 26,
-          "tokens": 164,
-          "summary": "[ ] tests/dialog-content-menu.test.ts 真实断言 4 枚切图真/假双腿、M11a/b",
+          "startLine": 19,
+          "endLine": 27,
+          "tokens": 337,
+          "summary": "[x] tests/dialog-content-menu.test.ts（9 例）真实断言 5 键资产一致性、切图真/",
           "keywords": [
             "tests",
             "dialog",
             "content",
             "menu",
             "test",
-            "M11a"
+            "测试覆盖与自"
           ]
         },
         {
           "anchor": "§4 视觉登记与镜像同步",
           "level": 2,
-          "startLine": 27,
-          "endLine": 30,
+          "startLine": 28,
+          "endLine": 31,
           "tokens": 67,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
           "keywords": [
             "§12",
             "docs",
@@ -127471,8 +127471,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 31,
-          "endLine": 35,
+          "startLine": 32,
+          "endLine": 36,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -127688,9 +127688,9 @@
     },
     {
       "path": "production/specs/beads-dialog-content-menu/tasks.md",
-      "tokens": 2497,
+      "tokens": 2634,
       "lines": 72,
-      "sha256": "b3fcb4afb80baaf4f0fab24e17ae43dcea33b37c6f59d7dbce2471265ae4db1a",
+      "sha256": "82bfdec80c0052238f754cd4f8a054c6358e7841003bbd44c864d0920a0dd278",
       "tier": "normal",
       "sections": [
         {
@@ -127698,7 +127698,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 73,
-          "tokens": 2467,
+          "tokens": 2605,
           "summary": "关联 Spec：production/specs/beads-dialog-content-menu/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127730,8 +127730,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 62,
-          "tokens": 2020,
-          "summary": "[ ] Task 1: 木面内容色 token 扩展 + 4 枚菜单装饰切图投放与宿主注册",
+          "tokens": 2158,
+          "summary": "[x] Task 1: 木面内容色 token 扩展 + 4 枚菜单装饰切图投放与宿主注册",
           "keywords": [
             "Tasks",
             "Task",

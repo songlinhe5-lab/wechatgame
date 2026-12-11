@@ -41,12 +41,24 @@ import {
 } from '../systems/rank-panel';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template';
 import type { DialogBox, MutableDialogButtonSpec } from './dialog-template';
+import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
+import { WOOD_CONTROL_INK } from '../config/wood-palette';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
-import { type BeadsPalette } from './palette';
+import { type BeadsPalette, withAlpha } from './palette';
+import { menuBitmapReady } from './bitmap-ready';
 import { UI_FONT, bodyFont } from './ui-theme';
-import { TEXT_SHADOW_DARK } from './wood-controls';
+import { drawWoodContentFrame, TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls';
 
 const BODY_SHADOW = { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 } as const;
+
+// ── [WXG-T-1246] 暖木内容区色（单源 = `config/wood-palette.ts`；模块级预派生 ⇒ 热路径零分配）。
+const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
+const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
+const AMBER_TAB_TOP = WOOD_CONTROL_INK.amberTabTop;
+const AMBER_TAB_BOT = WOOD_CONTROL_INK.amberTabBot;
+const AMBER_TAB_BORDER = WOOD_CONTROL_INK.amberTabBorder;
+const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
+const RULES_BAR_FILL = withAlpha(WOOD_CONTROL_INK.walnutInset, 0.82);
 
 /**
  * 热路径零分配（同 `gallery-view.ts` 模具）：内容腿为模块级函数 ⇒ 视图 / 版面 / 色板经模块级槽位
@@ -90,11 +102,24 @@ function drawRankContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         });
     }
 
+    // [WXG-T-1246] 规则三行暗胡桃木凹槽底衬（spec §3.3-5）：`509×82` 包住 `layout.rulesY`
+    // 纵向区间（首行上让 17 / 末行下探 13，底缘与空态卡顶缘齐平），同源免再写数字。
+    const bar = g.rulesBar;
+    const barTop = layout.rulesY[0]! - bar.padTop;
+    const barBot = layout.rulesY[layout.rulesY.length - 1]! + bar.padBottom;
+    const barH = frameLen(geo, barBot - barTop);
+    // `content` 已由模版换算（K-186）⇒ 横向直用；纵向锚 = 设计空间 `layout.rulesY` ⇒ 过 `frameY`。
+    builder.rect(content.x, frameY(geo, barTop), content.w, barH, {
+        fill: RULES_BAR_FILL,
+        stroke: WALNUT_INSET_BORDER,
+        lineWidth: frameLen(geo, bar.lineWidth),
+        radius: frameLen(geo, bar.radius),
+    });
     // 规则三行：`daily` 走今日挑战文案（行数一致 ⇒ 几何零漂）。
     const ruleLines = view.board === 'daily' ? RANK_DAILY_RULE_LINES : RANK_RULE_LINES;
     for (let i = 0; i < layout.rulesY.length; i += 1) {
         builder.text(cx, frameY(geo, layout.rulesY[i]!), ruleLines[i]!, {
-            fill: pal.woodText,
+            fill: WARM_CREAM_SUB,
             font: frameFont(geo, UI_FONT.cell),
             align: 'center',
             baseline: 'middle',
@@ -114,25 +139,46 @@ function drawRankContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         );
     }
 
-    // 空态卡：非 ready 且非画布宿主时画奶油卡 + 状态文案（`loading` 只换文案、不画进度条）。
+    // 空态卡：非 ready 且非画布宿主 ⇒ 暗胡桃木凹槽框 + 上半三花猫插画 + 下半高对比状态文案
+    //（`loading` 只换文案、不画进度条；K-253 双腿：位图 blit / 缺图腿程序化暖木双环爪印）。
     if (view.state !== 'ready' && !view.canvas) {
         const c = layout.card;
-        builder.rect(frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, c.xMax - c.xMin), frameLen(geo, c.yMax - c.yMin), {
-            fill: pal.panel,
-            // 包 2 P2-①：圆角属长度量 ⇒ 同轴 `frameLen` 换算（K-186）。
-            radius: frameLen(geo, UI_CONTAINER.radiusCard),
-        });
-        builder.text(cx, frameY(geo, layout.statusY), rankStatusText(view.state, view.count), {
-            fill: pal.textDim,
+        const cardL = frameX(geo, c.xMin);
+        const cardB = frameY(geo, c.yMin);
+        const cardW = frameLen(geo, c.xMax - c.xMin);
+        const cardH = frameLen(geo, c.yMax - c.yMin);
+        drawWoodContentFrame(builder, cardL, cardB, cardW, cardH, false);
+        const art = g.emptyArt;
+        const artW = frameLen(geo, art.w);
+        const artH = frameLen(geo, art.h);
+        const artCx = cardL + cardW / 2;
+        // 上半居中：卡片纵向 3/4 处 = 上半带中心。
+        const artCy = cardB + cardH * 0.75;
+        if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.rankEmptyCat)) {
+            builder.blit(DIALOG_CONTENT_TEXTURES.rankEmptyCat, artCx - artW / 2, artCy - artH / 2, artW, artH);
+        } else {
+            // 程序化暖木双环爪印：外环 + 掌垫 + 三趾（零 hex，色单源 = wood-palette）。
+            const padR = frameLen(geo, art.fallbackPadR);
+            const toeR = frameLen(geo, art.fallbackToeR);
+            builder.circle(artCx, artCy, padR * 1.45, { stroke: WALNUT_INSET_BORDER, lineWidth: frameLen(geo, 3) });
+            builder.circle(artCx, artCy, padR, { fill: WALNUT_INSET });
+            builder.circle(artCx - toeR * 1.8, artCy + padR * 1.05, toeR, { fill: WALNUT_INSET });
+            builder.circle(artCx, artCy + padR * 1.35, toeR, { fill: WALNUT_INSET });
+            builder.circle(artCx + toeR * 1.8, artCy + padR * 1.05, toeR, { fill: WALNUT_INSET });
+        }
+        // 下半高对比奶油色状态文案（替代旧白卡上的次级墨）。
+        builder.text(artCx, cardB + cardH * 0.25, rankStatusText(view.state, view.count), {
+            fill: WOOD_CONTENT_TEXT,
             font: frameFont(geo, bodyFont(false, 'sub')),
             align: 'center',
             baseline: 'middle',
+            shadow: BODY_SHADOW,
         });
     }
 
-    // 双 Tab（内容区，非模版钮）：热区 88 内居中绘视觉 56。用户 2026-12-09 令「总榜/今日挑战
-    // 不要用通用（木钮）样式」⇒ 纸 chip（选关纸面板语言：`panel` 底 + `panelBorder` 描边 +
-    // `radiusChip`；active 加粗 3px + 主墨，inactive 1px + 次墨，零新 hex）。
+    // 双 Tab（内容区，非模版钮）：热区 88 内居中绘视觉 56。`[WXG-T-1246]` 撤白纸 chip：
+    // 选中 = 暖琥珀木质 Tab（`amberTabTop` 底 + 下半 `amberTabBot` 微阶 + `amberTabBorder` 描边 +
+    // `WOOD_CONTENT_TEXT` 粗体投影）；未选 = 暗胡桃木凹槽 Tab（`walnutInset` + `walnutInsetBorder` + 奶油字）。
     for (let i = 0; i < layout.buttons.length; i += 1) {
         const button: RankButton = layout.buttons[i]!;
         if (button.id !== 'tab-total' && button.id !== 'tab-daily') continue;
@@ -144,19 +190,31 @@ function drawRankContentLeg(builder: RenderModelBuilder, content: DialogBox, geo
         const active =
             (button.id === 'tab-total' && view.board === 'settle-total') ||
             (button.id === 'tab-daily' && view.board === 'daily');
-        builder.rect(bx, vy, bw, vh, {
-            fill: pal.panel,
-            stroke: pal.panelBorder,
-            // 包 2 P2-①：描边宽与圆角同为长度量 ⇒ 过 `frameLen`（K-186；`scale === 1` 恒等 ⇒ 静息零漂移）。
-            lineWidth: frameLen(geo, active ? 3 : 1),
-            radius: frameLen(geo, UI_CONTAINER.radiusChip),
-        });
+        if (active) {
+            builder.rect(bx, vy, bw, vh, {
+                fill: AMBER_TAB_TOP,
+                // 包 2 P2-①：描边宽与圆角同为长度量 ⇒ 过 `frameLen`（K-186；`scale === 1` 恒等 ⇒ 静息零漂移）。
+                lineWidth: frameLen(geo, 2.5),
+                radius: frameLen(geo, UI_CONTAINER.radiusChip),
+            });
+            // 下半微阶（稿面 y 向下：下半 = 较小 y 段）。
+            builder.rect(bx, vy, bw, vh / 2, { fill: AMBER_TAB_BOT, radius: frameLen(geo, UI_CONTAINER.radiusChip) });
+            builder.rect(bx, vy, bw, vh, { stroke: AMBER_TAB_BORDER, lineWidth: frameLen(geo, 2.5), radius: frameLen(geo, UI_CONTAINER.radiusChip) });
+        } else {
+            builder.rect(bx, vy, bw, vh, {
+                fill: WALNUT_INSET,
+                stroke: WALNUT_INSET_BORDER,
+                lineWidth: frameLen(geo, 1.5),
+                radius: frameLen(geo, UI_CONTAINER.radiusChip),
+            });
+        }
         builder.text(bx + bw / 2, vy + vh / 2,
             button.id === 'tab-total' ? RANK_PANEL_SUBTITLE_TOTAL : RANK_PANEL_SUBTITLE_DAILY, {
-                fill: active ? pal.text : pal.textDim,
+                fill: active ? WOOD_CONTENT_TEXT : WARM_CREAM_SUB,
                 font: frameFont(geo, UI_FONT.button),
                 align: 'center',
                 baseline: 'middle',
+                shadow: BODY_SHADOW,
             });
     }
 }

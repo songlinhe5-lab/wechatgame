@@ -64,6 +64,11 @@ const BTN_CANCEL_HI_GLOW = withAlpha(WOOD_CONTROL_INK.cancelHiGlow, 0.45);
 export const BTN_YELLOW_HIGHLIGHT_FILL = WOOD_CONTROL_INK.yellowFill;
 export const BTN_YELLOW_HIGHLIGHT_STROKE = WOOD_CONTROL_INK.yellowStroke;
 
+/** [WXG-T-1246] 前置图标缺省边长（调用方显式传 `leadingIconSize` 时不生效；设计 px）。 */
+export const LEADING_ICON_DEFAULT_SIZE = 28;
+/** [WXG-T-1246] 前置图标与文字的中缝（设计 px）。 */
+const LEADING_ICON_GAP = 10;
+
 /**
  * 共用带边框内容背景框（装扮馆 4 张卡片 & 二次确认弹窗内容区 & 签到格同源绘制）：
  * 暖木纹凹槽底色 + 四周统一暖黄色边框（已穿戴态略加粗）。
@@ -136,6 +141,11 @@ function drawSmoothVerticalGradient(
  * - **`disabled` 不可用态**（`[WXG-T-1222 后续 · §8-⑧]`）：顶掉 `variant: 'confirm'` 的金面与一切 hi 腿
  *   ⇒ 一律走浅面（cancel）Normal；零新色。§8-⑧ 的「禁用 = 弱化档」由本入口单点兜住，
  *   调用方 ⛔ 不必再按可用与否改 `variant`（缺省 `false` ⇒ 既有调用逐字节不变）。
+ * - **`leadingIcon` 可选前置图标**（`[WXG-T-1246]`，spec `beads-dialog-content-menu §2`）：
+ *   缺省 `undefined` ⇒ 逐字节零影响；仅当传入且 `menuBitmapReady(leadingIcon)` 为真时，
+ *   在文字左侧与文字**居中并排**绘制该图标（图标与文字各向外让 `(iconSize + gap) / 2`，
+ *   命令级无测宽 ⇒ 对称偏移口径；位图未就绪 ⇒ 文字回到正中，零漂移）。
+ *   `leadingIconSize` 已由调用方经 `frameLen` 缩放（K-186），本入口直用绘制值。
  */
 export function drawWoodActionButton(
     builder: RenderModelBuilder,
@@ -150,8 +160,15 @@ export function drawWoodActionButton(
     pressed: boolean,
     reduceMotion: boolean,
     disabled = false,
+    leadingIcon?: string,
+    leadingIconSize?: number,
 ): void {
     const by = y + pressOffset(pressed, reduceMotion);
+    // [WXG-T-1246] 前置图标就绪判定（与按钮自身位图腿无关；未就绪 ⇒ shift=0 逐字节等价）。
+    const iconSize = leadingIconSize ?? LEADING_ICON_DEFAULT_SIZE;
+    const iconShift = leadingIcon !== undefined && menuBitmapReady(leadingIcon)
+        ? (iconSize + LEADING_ICON_GAP) / 2
+        : 0;
     // `disabled` 顶档：不可用 ⇒ 一律浅面族且 ⛔ 不吃高亮渐变组（金面 / 外发光 / 加粗描边）。
     const isCancel = variant === 'cancel' || disabled;
     const isHi = !disabled && (highlighted || pressed);
@@ -178,7 +195,10 @@ export function drawWoodActionButton(
         } else {
             builder.blit(tex, x - 2, by - 2, w + 4, h + 4, { fx: nineSliceFx(48, 36) });
         }
-        builder.text(x + w / 2, by + h / 2, text, {
+        if (leadingIcon !== undefined && iconShift > 0) {
+            builder.blit(leadingIcon, x + w / 2 - iconShift - iconSize / 2, by + h / 2 - iconSize / 2, iconSize, iconSize);
+        }
+        builder.text(x + w / 2 + iconShift, by + h / 2, text, {
             fill: txtColor,
             font,
             align: 'center',
@@ -221,7 +241,10 @@ export function drawWoodActionButton(
     });
 
     // 3. 按钮文字
-    builder.text(x + w / 2, by + h / 2, text, {
+    if (leadingIcon !== undefined && iconShift > 0) {
+        builder.blit(leadingIcon, x + w / 2 - iconShift - iconSize / 2, by + h / 2 - iconSize / 2, iconSize, iconSize);
+    }
+    builder.text(x + w / 2 + iconShift, by + h / 2, text, {
         fill: txtColor,
         font,
         align: 'center',

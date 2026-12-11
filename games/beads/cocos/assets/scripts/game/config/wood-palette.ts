@@ -48,4 +48,32 @@ export const WOOD_CONTROL_INK = {
     cancelHiGlow: '#F5C752',
     yellowFill: '#FFD640',
     yellowStroke: '#FFE880',
+    // ── [WXG-T-1246] 对话框中间内容区暖木色 token（spec `beads-dialog-content-menu §3.1`；包 1 + 包 2 共用）。
+    // 仅控件专用色，⛔ 不进 `view/palette.ts` 主色表（色表锁冻结 hex 条数与指纹）。
+    /** 拼豆装裱暖亚麻内衬底（展厅 / 纪念卡 / 每日挑战画芯）。 */
+    linenBg: '#EFE2C9',
+    /** 暖亚麻内衬细描边。 */
+    linenBorder: '#C7AE85',
+    /** 浅底 / 标签深胡桃墨色（亚麻上的正文）。 */
+    linenText: '#5A3416',
+    /** 暗胡桃木凹槽子卡 / 规则条 / 未选 Tab / 通关奇数行底。 */
+    walnutInset: '#4B2810',
+    /** 暗胡桃木凹槽柔描边 / 未点亮星 / 分隔线。 */
+    walnutInsetBorder: '#8D5B2B',
+    /** 通关画面偶数行暖胡桃木交替底（包 2 复用）。 */
+    walnutRowAlt: '#5C3315',
+    /** 内容框内水平细分隔线。 */
+    walnutDivider: '#8D5B2B',
+    /** 激活态木质 Tab / 选中材质胶囊高亮底。 */
+    amberTabTop: '#D98E34',
+    /** 激活态木质 Tab 底段（或按下暗档）。 */
+    amberTabBot: '#B4691E',
+    /** 激活态暖金描边。 */
+    amberTabBorder: '#F5C759',
+    /** 暗木面次级奶油说明字（高对比度，替代 `pal.text`）。 */
+    warmCreamSub: '#E6CFA8',
+    /** 暖金重点数值 / 里程碑奖励 / 章名强调色。 */
+    goldAccent: '#FFD65A',
+    /** 暗木面高对比柔珊瑚红（体力 0/5 读数）。 */
+    dangerText: '#FF7C6B',
 } as const;
