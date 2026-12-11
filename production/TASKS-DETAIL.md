@@ -16344,3 +16344,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **修复（最小）**：`_readMenuInput` 按下帧最前判 `this.play.tapDebugPanel(...)` 命中即吞（与 `_dispatchMetaTap` 同语义、同注释锚，置于好友榜模态块之前）；TDD：`tests/debug-flags.test.ts` 新增真输入链用例（`InputManager` down/up 两帧 + `viewport.designToScreen` 正变换，K-038 不走旁路直调）先红（`expanded=false`）后绿；`rig()` 扩 `initialScreen: 'menu'` 腿 + 暴露 `shell`/`input`/`viewport`（现有用例默认 `play` 零改动）。
 
 **验证**：`debug-flags.test.ts` 7 例 6 绿 1 红（红 = 托/卡/顶 `LV `，预存归并发 `play-page.ts` HUD 脏件，K-243）；定向 5 套件（debug-flags / meta-menu-wall / bead-style-settings / camera-phase-gate / dialog-content-menu）96/98（2 红同源预存，修复前后一致零新增）；`typecheck` 三包绿；tap 判定不动渲染输出 ⇒ 金样零漂移（无 §12 手续）；`kb:sync --task=WXG-T-1252` 统计 0/0/0/0。
+
+**真机复检与卡顿结案（2026-12-11 用户反馈）**：用户重跑构建链路后真机复测——① 本修生效（debug 面板菜单相位点击展开恢复）；② 此前「全程持续掉帧」**解除**：同一工作树重新构建后卡顿不复现，且位图链路（15 枚 spriteFrame 上屏）在位不掉帧 ⇒ 判此前卡顿为构建产物异常态（与 `build-cocos` 假绿陷阱判例同域：GPU 崩溃早退 + 入口在场误报成功），非代码热点，无遗留修复项（模拟器 Console/Performance 截图与 `carrier=off` 二分不再需要）；③ M01（托盘落位 + 三星等大居中）与 P01（方案 A 双钮视觉 + 看广告启动托管 + 每日次数递减 + 保星过关）逐项目检通过 ⇒ `beads-detail-pause-assist/checklist.md` §5 真机三项全部收口（`WXG-T-1248` 代码 + 真机全链闭环）。

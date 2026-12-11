@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "ce7f01dd8bb62d5a8730463b605af8fee9b7a8d4648e9b4f6f071df68c589d74",
+      "sha256": "752b80ad4efc6d918e975d78e7381d4228baff53ca3fddeabf55486251bfea08",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 574270 16346 normal",
+          "summary": "1 production/TASKS-DETAIL.md 574542 16348 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "54ea484db9c6d52987760ef21b8a09d98522517810fc27505a7f38dd2d05b109",
+      "sha256": "4ca7a5ace929ce19fa6654a0513ae265b9360af2f7a452855bd54e665fb1a65b",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16346 行 / 574270 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16348 行 / 574542 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16347 · §WXG-T-1223=16167+27 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16349 · §WXG-T-1223=16167+27 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81490,17 +81490,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 574270,
-      "lines": 16346,
-      "sha256": "e676d8d287eef7e4260d4efbebb4ad90f3410924907cd91a005fc80820e5b74f",
+      "tokens": 574542,
+      "lines": 16348,
+      "sha256": "9f65abe131a7b2267f8cfcd97d10f8475194c713d3619fd496d0483a93690cbd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16347,
-          "tokens": 574254,
+          "endLine": 16349,
+          "tokens": 574525,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101858,8 +101858,8 @@
           "anchor": "§WXG-T-1252",
           "level": 2,
           "startLine": 16336,
-          "endLine": 16347,
-          "tokens": 687,
+          "endLine": 16349,
+          "tokens": 958,
           "summary": "标题：beads·debug 面板菜单相位点击无反应修复",
           "keywords": [
             "WXG",
@@ -127033,9 +127033,9 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/checklist.md",
-      "tokens": 3913,
+      "tokens": 4097,
       "lines": 57,
-      "sha256": "0f384abf324ca45048de2a2bc324b02dfcb39263524221b307e389073dae5fff",
+      "sha256": "ad808f77e242c168c038dd883672595d24403977bf79b7744d4d2ee4f1bc34e2",
       "tier": "normal",
       "sections": [
         {
@@ -127043,7 +127043,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 58,
-          "tokens": 3883,
+          "tokens": 4067,
           "summary": "关联：production/specs/beads-detail-pause-assist/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127135,8 +127135,8 @@
           "level": 2,
           "startLine": 43,
           "endLine": 47,
-          "tokens": 180,
-          "summary": "[ ] [R] 打开 Cocos Creator 3.8 LTS 自动为 games/beads/cocos/asset",
+          "tokens": 364,
+          "summary": "[x] [R] 打开 Cocos Creator 3.8 LTS 自动为 games/beads/cocos/asset",
           "keywords": [
             "[R]",
             "WXG-T-1246",

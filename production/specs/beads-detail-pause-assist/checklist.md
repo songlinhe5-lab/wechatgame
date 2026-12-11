@@ -41,9 +41,9 @@
 > 返工轮工具调用清单：`git fetch origin develop`（0f9cd5a6 已在 HEAD）→ 定向 vitest 五批（detail-pause-assist 24、bot-driver 14、pause-settings 15、pause-modal 3、dialog-template-play 22、cloud-sync 13、bot-policy 212、replay-facility 22、replay-page 14、positive-iaa 25，全绿）→ 隔离 worktree 官采（K-246 相对软链 + resolve 取证 + 两遍确定性 PASS）→ `framework:sync`（写入 2）+ `framework:sync:check` ✓ → `typecheck` ✓ → `check:arch`（10 违规全归并发脏件 play-page.ts）→ `check:assets` ✓ → `check:es5spread` ✓ → `verify`（24/26，2 FAIL 已归因：check:arch 并发件、test = 存量 8 + 并发新增，本包零生产回归，K-076 隔离树实测取证）。
 
 ## 5. 真机验证总收口 `[R]`（与 `WXG-T-1246`/`1247` 全部盲审 PASS 后一并执行）
-- [ ] `[R]` 打开 Cocos Creator 3.8 LTS 自动为 `games/beads/cocos/assets/textures/detail/` 新增全部 11 枚 PNG（含本包 4 枚 P01 方案 A，合计 151.7 KB）签发 `.meta`，逐件核验 `userData.type === "sprite-frame"`（**K-255**）
-- [ ] `[R]` 运行 `pnpm run build:cocos`、`pnpm run check:size`（确认主包 ≤ 4096 KB）、`pnpm run check:cocos-mask` 全绿
-- [ ] `[R]` 微信开发者工具真机扫码：逐一实测 M01（托盘落位 + 等大居中三星）与 P01（方案 A 双钮视觉 + 看激励视频启动托管 + 每日次数递减 + 3★/1★ 倒计时内保当前星级过关）
+- [x] `[R]` 打开 Cocos Creator 3.8 LTS 自动为 `games/beads/cocos/assets/textures/detail/` 新增全部 11 枚 PNG（含本包 4 枚 P01 方案 A，合计 151.7 KB）签发 `.meta`，逐件核验 `userData.type === "sprite-frame"`（**K-255**）——完成（2026-12-11）：GUI 切类型 + MCP reimport 15 枚（11 F 族 + 4 枚 9s 件）+ refresh 落盘 library，build 产物 config spriteFrame 总数 59→74 全部就位（K-255 通过）
+- [x] `[R]` 运行 `pnpm run build:cocos`、`pnpm run check:size`（确认主包 ≤ 4096 KB）、`pnpm run check:cocos-mask` 全绿——完成（2026-12-11 用户终端跑 `build:cocos` 成功）：`check:size` 主包 2253 KB ≤ 4096 达标、`check:cocos-mask` OK
+- [x] `[R]` 微信开发者工具真机扫码：逐一实测 M01（托盘落位 + 等大居中三星）与 P01（方案 A 双钮视觉 + 看激励视频启动托管 + 每日次数递减 + 3★/1★ 倒计时内保当前星级过关）——完成（2026-12-11 用户逐项目检通过）；同场复测 `WXG-T-1252` 修复生效（debug 面板菜单相位点击展开恢复），且此前真机「全程持续掉帧」随重新构建解除，判构建产物异常态非代码热点（详见 `TASKS-DETAIL` WXG-T-1252 节）
 
 ## 6. 收尾闭环（盲审 PASS 后执行）
 - [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1248` 完成状态与实测摘要
