@@ -18,7 +18,7 @@ import {
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { finishPanelLayout } from '../src/systems/finish-panel.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, mixWith } from '../src/view/palette.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
@@ -27,6 +27,17 @@ import { createBeadsHarness, simpleTestLevel, advancePastClearWave, type Harness
 import { renderPlayFrame } from '../src/ui/play-binding.js';
 
 const STEP = 1 / 60;
+
+/** 3662fa03 渐变化对齐：`wood-controls.ts::drawSmoothVerticalGradient` 的 12 段 stop 色集合
+ * （同参同序推导 ⇒ 色改只动 `WOOD_CONTROL_INK` 单源，⛔ 复制字面色值）。 */
+function gradStops(top: string, mid: string, bot: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    const t = (i + 0.5) / 12;
+    out.push(t < 0.5 ? mixWith(top, mid, t * 2) : mixWith(mid, bot, (t - 0.5) * 2));
+  }
+  return out;
+}
 
 function frameOf(h: Harness): readonly RenderCommand[] {
   const b = new RenderModelBuilder(DESIGN_W, h.services.viewport.designHeight);
@@ -105,36 +116,33 @@ describe('P3 · 面板按下态（snap.pressedButton）', () => {
 
   it('视觉：木面钮换 HI 高亮面并下沉 UI_PRESS_SINK；reduceMotion 只换面不位移（包 3 模版木面族）', () => {
     const h = pausedHarness('wxgame.beads.test.p3-press-view');
-    // `[WXG-T-1222]` 包 3：暂停底双钮切模版木面族（cancel 档）⇒ 按下面 =
-    // `WOOD_CONTROL_INK.cancelHiMid`（WOOD_CONTROL_INK 单源，K-053 精神 ⛔ 裸 hex）。
-    const pressedFace = WOOD_CONTROL_INK.cancelHiMid;
-    const face = (cmds: readonly RenderCommand[], fill: string) =>
-      cmds.find((c) => c.kind === 'rect' && c.fill === fill && Math.abs(c.x - paper.rect.xMin) < 1);
-    expect(face(frameOf(h), pressedFace)).toBeUndefined();
+    // 3662fa03 渐变化：`drawWoodActionButton` 12 段 strip ⇒ 钮内不再存在 fill == cancelHiMid
+    // 的整段 rect；按下态判据改 = 「钮位 x 存在 fill ∈ cancelHi 渐变 stop 色集合的 rect」。
+    const cancelHiStops = gradStops(WOOD_CONTROL_INK.cancelHiTop, WOOD_CONTROL_INK.cancelHiMid, WOOD_CONTROL_INK.cancelHiBot);
+    const cancelStops = gradStops(WOOD_CONTROL_INK.cancelTop, WOOD_CONTROL_INK.cancelBg, WOOD_CONTROL_INK.cancelBot);
+    const face = (cmds: readonly RenderCommand[], stops: string[]) =>
+      cmds.find((c) => c.kind === 'rect' && c.fill !== undefined && stops.includes(c.fill) && Math.abs(c.x - paper.rect.xMin) < 1);
+    expect(face(frameOf(h), cancelHiStops)).toBeUndefined();
 
     input(h, 'down', cx, cy);
-    const pressed = face(frameOf(h), pressedFace);
+    const pressed = face(frameOf(h), cancelHiStops);
     expect(pressed).toBeDefined();
+    // 下沉判据：按下帧 HI strip 相对未按下帧 Normal strip（两帧钮几何同构 ⇒ 同序首枚
+    // 中带 strip 同位），下沉 UI_PRESS_SINK；reduceMotion 帧 HI 面仍在未按下位。
     const idle = { ...h.game.snapshot, pressedButton: null };
     const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     b.begin();
     buildBeadsFrame(b, idle, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-    const base = b.end().commands.find(
-      (c) =>
-        c.kind === 'rect' &&
-        c.fill === WOOD_CONTROL_INK.cancelBg &&
-        c.x === (pressed as { x: number }).x &&
-        c.w === (pressed as { w: number }).w &&
-        Math.abs(c.y - (pressed as { y: number }).y) < 10,
-    );
+    const base = face(b.end().commands, cancelStops);
     expect(base).toBeDefined();
-    expect((pressed as { y: number }).y).toBeCloseTo((base as { y: number }).y - UI_PRESS_SINK, 5);
 
     const still = { ...h.game.snapshot, reduceMotion: true };
     const b2 = new RenderModelBuilder(DESIGN_W, DESIGN_H);
     b2.begin();
     buildBeadsFrame(b2, still, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-    const rm = face(b2.end().commands, pressedFace);
+    const rm = face(b2.end().commands, cancelHiStops);
+    expect(rm).toBeDefined();
+    expect((pressed as { y: number }).y).toBeCloseTo((base as { y: number }).y - UI_PRESS_SINK, 5);
     expect((rm as { y: number }).y).toBeCloseTo((base as { y: number }).y, 5);
   });
 
@@ -145,9 +153,11 @@ describe('P3 · 面板按下态（snap.pressedButton）', () => {
     const r = clearPanelLayout({ lastLevel: false }).buttons.find((b) => b.id === 'next')!.rect;
     input(h, 'down', (r.xMin + r.xMax) / 2, (r.yMin + r.yMax) / 2);
     expect(h.game.snapshot.pressedButton).toBe('next');
-    // `[WXG-T-1222]` 包 3：模版钮按下 = `confirmHi*` 渐变组（wood-controls 单源），
-    // 不再是 palette.woodFacePressed 换面；中段渐变面为原色直填，可裸查。
-    expect(frameOf(h).some((c) => c.kind === 'rect' && c.fill === WOOD_CONTROL_INK.confirmHiMid)).toBe(true);
+    // 3662fa03 渐变化：模版钮按下 = `confirmHi*` 12 段渐变组（wood-controls 单源），
+    // 不再是 palette.woodFacePressed 换面，也没有 fill == confirmHiMid 的整段中带面
+    // ⇒ 判据改 = 「存在 fill ∈ confirmHi 渐变 stop 色集合的 rect」。
+    const confirmHiStops = gradStops(WOOD_CONTROL_INK.confirmHiTop, WOOD_CONTROL_INK.confirmHiMid, WOOD_CONTROL_INK.confirmHiBot);
+    expect(frameOf(h).some((c) => c.kind === 'rect' && c.fill !== undefined && confirmHiStops.includes(c.fill))).toBe(true);
   });
 });
 

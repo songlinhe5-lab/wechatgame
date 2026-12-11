@@ -31,9 +31,21 @@ import {
   sprintSettleLayout,
   sprintSettleRows,
 } from '../src/systems/sprint-settle.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, mixWith, withAlpha } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, type Harness } from './helpers.js';
+
+/** 3662fa03 渐变化对齐：`wood-controls.ts::drawSmoothVerticalGradient` 的 12 段 stop 色集合
+ * （同参同序推导 ⇒ 色改只动 `WOOD_CONTROL_INK` 单源，⛔ 复制字面色值）。 */
+function gradStops(top: string, mid: string, bot: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    const t = (i + 0.5) / 12;
+    out.push(t < 0.5 ? mixWith(top, mid, t * 2) : mixWith(mid, bot, (t - 0.5) * 2));
+  }
+  return out;
+}
+const CONFIRM_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.confirmTop, WOOD_CONTROL_INK.confirmBg, WOOD_CONTROL_INK.confirmBot);
 
 /** 短冲刺时长 ⇒ 测试跑得快（advance 步数 = 秒数）。 */
 const SPRINT_TIME = 20;
@@ -327,18 +339,17 @@ describe('[WXG-T-1222] 包 3 · 冲刺结算走 drawDialogTemplate 入口（模�
     expect(title.shadow, 'E2：外壳恒发投影').toBeDefined();
     expect(title.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
     // E13：主钮 = 木面族 confirm 面；绘制框 = 模版 **visual 槽**（热区 88 外扩 ≠ visual 76 高）。
-    // ⚠ 渐变三段的内部 y 版式归 `wood-controls.ts`（2026-12-09「渐变上下颠倒」返工批，
-    // 尚未提交）⇒ 本门只钉「confirm 族面落在本钮 visual 框内」，⛔ 越界钉他批内部偏移
-    //（干净树 K-246 复采已实证跨批耦合红：midGrad y 随该批翻转，`y+5+bodyH*0.35` 非本包契约）。
+    // 3662fa03 渐变化：钮内不再有 fill == confirmBg 的整段 rect ⇒ 槽位判据保留、面色判据改 =
+    // 「visual 槽内存在 fill ∈ confirm 渐变 stop 色集合的 rect」（⛔ 越界钉他批内部偏移）。
     const visual0 = computeDialogLayout('medium', 2, false).buttons[0]!.visual;
     expect(
       rects.some(
         (r) =>
           r.x === visual0.x && r.w === visual0.w &&
-          r.fill === WOOD_CONTROL_INK.confirmBg &&
+          r.fill !== undefined && CONFIRM_GRAD_STOPS.includes(r.fill) &&
           r.y >= visual0.y && r.y < visual0.y + visual0.h,
       ),
-      '再来一局 = 木面 confirm 族（面落 visual 槽内）',
+      '再来一局 = 木面 confirm 族（渐变面落 visual 槽内）',
     ).toBe(true);
   });
 });

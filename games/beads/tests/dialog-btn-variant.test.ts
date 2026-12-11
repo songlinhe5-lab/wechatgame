@@ -245,8 +245,16 @@ describe('§8-⑧ 底钮档位 · B 真帧腿（运行时写文案槽）', () =>
     }
   });
 
-  it('pause 底行深浅成对（本批裁定锚：金面恰 1 枚 = 重玩本关）', () => {
-    expect(inkTexts('pause', WOOD_CONTROL_INK.confirmText), 'pause 金面数').toHaveLength(1);
+  it('pause 底行档位（a7fef705 裁定：重玩本关改白色基调 ⇒ 底行双浅面，深浅成对豁免）', () => {
+    // B 腿前提失效备案（本腿注释 ⚠ 预告的场景）：a7fef705 后 HUD 计时 / 道具数复用
+    // `confirmText` 金墨 ⇒ pause 金墨计数不再等价底钮档位，改按**底钮文案**判档：
+    // 底双钮（重玩本关 / 回主菜单）必须落在浅面墨上、且零金面墨。
+    const gold = inkTexts('pause', WOOD_CONTROL_INK.confirmText);
+    const light = inkTexts('pause', WOOD_CONTROL_INK.cancelText);
+    for (const label of ['重玩本关', '回主菜单']) {
+      expect(light, `pause 底钮「${label}」须浅面墨`).toContain(label);
+      expect(gold, `pause 底钮「${label}」⛔ 金面墨`).not.toContain(label);
+    }
   });
 });
 

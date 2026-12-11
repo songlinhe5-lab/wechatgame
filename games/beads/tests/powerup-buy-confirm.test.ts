@@ -25,8 +25,21 @@ import { DESIGN_H, DESIGN_W, LEVEL_DETAIL_TITLE_SHADOW } from '../src/config/tun
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, mixWith, withAlpha } from '../src/view/palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
+
+/** 3662fa03 渐变化对齐：`wood-controls.ts::drawSmoothVerticalGradient` 的 12 段 stop 色集合
+ * （同参同序推导 ⇒ 色改只动 `WOOD_CONTROL_INK` 单源，⛔ 复制字面色值）。 */
+function gradStops(top: string, mid: string, bot: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    const t = (i + 0.5) / 12;
+    out.push(t < 0.5 ? mixWith(top, mid, t * 2) : mixWith(mid, bot, (t - 0.5) * 2));
+  }
+  return out;
+}
+const CONFIRM_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.confirmTop, WOOD_CONTROL_INK.confirmBg, WOOD_CONTROL_INK.confirmBot);
+const CANCEL_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.cancelTop, WOOD_CONTROL_INK.cancelBg, WOOD_CONTROL_INK.cancelBot);
 
 interface Rig {
   readonly harness: Harness;
@@ -155,8 +168,10 @@ describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 /
     const lay = buyConfirmLayout();
     const cb = lay.buttons.find((x) => x.id === 'buy-confirm')!;
     const cn = lay.buttons.find((x) => x.id === 'buy-cancel')!;
-    expect(rects.some((rc) => rc.x === cb.rect.xMin && rc.fill === WOOD_CONTROL_INK.confirmBg), 'E5：确定 = 木面 confirm 族').toBe(true);
-    expect(rects.some((rc) => rc.x === cn.rect.xMin && rc.fill === WOOD_CONTROL_INK.cancelBg), 'E5：取消 = 木面 cancel 族').toBe(true);
+    // 3662fa03 渐变化：钮内不再有 fill == confirmBg 的整段 rect，面判据改 =
+    // 「钮位 x 上存在 fill ∈ 渐变 stop 色集合的 rect」（E5 面/落位语义不变）。
+    expect(rects.some((rc) => rc.x === cb.rect.xMin && rc.fill !== undefined && CONFIRM_GRAD_STOPS.includes(rc.fill)), 'E5：确定 = 木面 confirm 族').toBe(true);
+    expect(rects.some((rc) => rc.x === cn.rect.xMin && rc.fill !== undefined && CANCEL_GRAD_STOPS.includes(rc.fill)), 'E5：取消 = 木面 cancel 族').toBe(true);
     // 旧 `drawButton('wood')` 面 = `palette.woodFace`（⛔ 限定钮位，整帧 HUD 另有同色）。
     expect(rects.some((rc) => (rc.x === cb.rect.xMin || rc.x === cn.rect.xMin) && rc.fill === DEFAULT_PALETTE.woodFace), 'E5：旧 drawButton wood 面不得残留').toBe(false);
   });

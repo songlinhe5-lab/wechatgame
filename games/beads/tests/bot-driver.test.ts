@@ -65,6 +65,29 @@ describe('EP15-S2 · 托管节拍（§8-10 节拍半）', () => {
     expect(h.game.actionsThisLevel - actionsBefore).toBeLessThanOrEqual(1);
   });
 
+  it('T-Fix-04：非保星大帧（dtMs=900ms）一拍仍只出 1 条公开命令（批处理为保星腿专用）', () => {
+    const level = goldenLevel();
+    const h = createBeadsHarness({ seed: 'beads-driver', levels: [level] });
+    h.game.goToLevel(0);
+    h.game.setAssist('bot');
+    // 合成 3 连命令 BotAction：真实策略 1–2 命令/拍、队内余量 ≤1，本就永不触发批路径
+    // ⇒ 必须长队列才能钉住「大帧不批」语义（expandTray 未顶档前恒受理，便于计数）。
+    const policy: BotPolicy = {
+      id: 'big-frame-test',
+      version: 1,
+      decide: () => ({ commands: [{ type: 'expandTray' }, { type: 'expandTray' }, { type: 'expandTray' }] }),
+    };
+    const driver = new BotDriver({ policy });
+    const expand = vi.spyOn(h.game, 'expandTray');
+    // 首拍出招：只落 BotAction 首命令（后续命令占后续拍）。
+    expect(driver.tick(900, h.game)).toBe('acted');
+    expect(expand).toHaveBeenCalledTimes(1);
+    // 大帧不批：dtMs=900ms ≥ 2×stepMs(450) 也只落 1 条（对齐历史语义；保星腿
+    // 批处理不受此限，见 detail-pause-assist.test.ts T-Fix-01 ①）。
+    expect(driver.tick(900, h.game)).toBe('acted');
+    expect(expand).toHaveBeenCalledTimes(2);
+  });
+
   it('非托管 / 非 PLAYING 不出手', () => {
     const level = goldenLevel();
     const h = createBeadsHarness({ seed: 'beads-driver', levels: [level] });

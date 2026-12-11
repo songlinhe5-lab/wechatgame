@@ -22,13 +22,26 @@ import {
     failPanelLayout,
     hitFailConfirm,
 } from '../src/systems/fail-panel.js';
-import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, mixWith, withAlpha } from '../src/view/palette.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
 import { drawTimeoutView } from '../src/view/timeout-view.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
 import { createBeadsHarness, simpleTestLevel, tapInFrame, type Harness } from './helpers.js';
+
+/** 3662fa03 渐变化对齐：`wood-controls.ts::drawSmoothVerticalGradient` 的 12 段 stop 色集合
+ * （同参同序推导 ⇒ 色改只动 `WOOD_CONTROL_INK` 单源，⛔ 复制字面色值）。 */
+function gradStops(top: string, mid: string, bot: string): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < 12; i += 1) {
+        const t = (i + 0.5) / 12;
+        out.push(t < 0.5 ? mixWith(top, mid, t * 2) : mixWith(mid, bot, (t - 0.5) * 2));
+    }
+    return out;
+}
+const CONFIRM_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.confirmTop, WOOD_CONTROL_INK.confirmBg, WOOD_CONTROL_INK.confirmBot);
+const CANCEL_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.cancelTop, WOOD_CONTROL_INK.cancelBg, WOOD_CONTROL_INK.cancelBot);
 
 const center = (r: { xMin: number; yMin: number; xMax: number; yMax: number }) => ({
     x: (r.xMin + r.xMax) / 2,
@@ -171,8 +184,10 @@ describe('[WXG-T-1209] 包 C · 放弃确认子框走 DialogShell 入口（E7 �
         const cl = failConfirmLayout();
         const yes = cl.buttons.find((b) => b.id === 'confirm-yes')!;
         const no = cl.buttons.find((b) => b.id === 'confirm-no')!;
-        expect(rects.some((r) => r.x === yes.rect.xMin && r.fill === WOOD_CONTROL_INK.confirmBg), '确定钮 = 木面 confirm 族').toBe(true);
-        expect(rects.some((r) => r.x === no.rect.xMin && r.fill === WOOD_CONTROL_INK.cancelBg), '取消钮 = 木面 cancel 族').toBe(true);
+        // 3662fa03 渐变化：钮内不再有 fill == confirmBg 的整段 rect，面判据改 =
+        // 「钮位 x 上存在 fill ∈ confirm 渐变 stop 色集合的 rect」（钮存在、落位、面色语义不变）。
+        expect(rects.some((r) => r.x === yes.rect.xMin && r.fill !== undefined && CONFIRM_GRAD_STOPS.includes(r.fill)), '确定钮 = 木面 confirm 族').toBe(true);
+        expect(rects.some((r) => r.x === no.rect.xMin && r.fill !== undefined && CANCEL_GRAD_STOPS.includes(r.fill)), '取消钮 = 木面 cancel 族').toBe(true);
         expect(rects.some((r) => r.fill === DEFAULT_PALETTE.success || r.fill === DEFAULT_PALETTE.hintBlue), 'E12：旧绿/蓝自绘面不得残留').toBe(false);
     });
 });

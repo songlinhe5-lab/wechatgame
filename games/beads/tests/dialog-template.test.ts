@@ -240,8 +240,10 @@ describe('Scenario 3 —— Q 弹动效、K-186 整体缩放与减弱动效退�
     const anim = recorder();
     drawDialogTemplate(anim.builder, P, l, spec({ modalState: 'opening', progress: 0.5, buttons: [{ label: '确认', variant: 'confirm' }, { label: '取消', variant: 'cancel' }] }));
     expect(anim.calls.length).toBe(idle.calls.length);
-    // 容差 = 子件内部固定偏移（≤16px，如钮高光 +6）× |1−s|：整件漏缩（误差 ~100·|1−s|）必红。
-    const tol = 16 * Math.abs(1 - s) + 1e-9;
+    // 容差 = 子件内部固定偏移 × |1−s|：整件漏缩（误差 ~100·|1−s|）必红。
+    // 3662fa03 渐变化（12 段 strip）后子件内部固定偏移上限 16 → 32：strip 角部收窄 dx
+    // 由非缩放常数 BTN_RADIUS 推导、strip 高带 stripH+0.6 固定加成 ⇒ 实测极值 ~23.4·|1−s|。
+    const tol = 32 * Math.abs(1 - s) + 1e-9;
     const near = (got: unknown, want: number) => expect(Math.abs((got as number) - want)).toBeLessThanOrEqual(tol);
     for (let i = 0; i < idle.calls.length; i++) {
       const a = anim.calls[i]!;
@@ -390,11 +392,12 @@ describe('Scenario 6 —— 边界、越界输入与异常安全', () => {
     ] }))).not.toThrow();
     const under = recorder();
     expect(() => drawDialogTemplate(under.builder, P, l, spec({ buttons: [{ label: 'A', variant: 'confirm' }] }))).not.toThrow();
-    // 截断证据：多给一钮的命令数 = 少给一钮 + 单钮绘制增量（同族 rect×7+text×1）。
+    // 截断证据：多给一钮的命令数 = 少给一钮 + 单钮绘制增量。
+    // 3662fa03 渐变化：单钮 = rect×17（外阴影 + 顶高光 + 底倒角 + 渐变底衬 + 12 strip + 描边）+ text×1 = 18。
     const one = recorder();
     drawDialogTemplate(one.builder, P, l, spec({ buttons: [{ label: 'A', variant: 'confirm' }, { label: 'B', variant: 'cancel' }] }));
     expect(over.calls.length).toBe(one.calls.length);
-    expect(under.calls.length).toBe(one.calls.length - 8);
+    expect(under.calls.length).toBe(one.calls.length - 18);
   });
 
   it('clipContent=false ⇒ 零 clip；缺省 true ⇒ clip/unclip 配对包住 drawContent 回调', () => {

@@ -110,16 +110,11 @@ export class BotDriver {
     if (this._starGuarantee && this._deadlineSec !== null) {
       return this._tickBatch(stepMs, dtMs, game);
     }
-    // 非保星（demo 录制 / 常规托管）：原「单拍至多 1 条公开命令」语义逐字节保留。
-    const batch = this._queue.length > 0 && stepMs < dtMs
-      ? Math.min(GUARANTEE_BATCH_MAX, Math.max(1, Math.floor(dtMs / stepMs)))
-      : 1;
+    // 非保星（demo 录制 / 常规托管）：历史语义恒「单拍至多 1 条公开命令」（T-Fix-04：
+    // 大帧 `dtMs > stepMs` 也不批——批处理仅保星腿 `_tickBatch` 专用，对齐
+    // `core-loop §2.2.2`「每帧最多 1 条输入指令」；一条 BotAction 的后续命令占用后续拍）。
     if (this._queue.length > 0) {
-      // 一条 BotAction 的后续命令占用后续拍：常规每拍 1 条公开命令（批处理见上）。
       applyBotCommand(game, this._queue.shift()!);
-      for (let i = 1; i < batch && this._queue.length > 0 && game.phase === 'playing'; i++) {
-        applyBotCommand(game, this._queue.shift()!);
-      }
       return 'acted';
     }
     this._accMs += Math.max(0, dtMs);
