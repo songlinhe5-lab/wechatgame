@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "5f12d946 · WXG-T-1247 包2 干净隔离树官采",
+  "capturedFrom": "e935c24d · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -277,10 +277,10 @@
         "overlay": "none",
         "phase": "finish"
       },
-      "total": 678,
+      "total": 652,
       "kinds": {
         "polygon": 159,
-        "rect": 324,
+        "rect": 298,
         "line": 106,
         "circle": 65,
         "container": 3,
@@ -289,7 +289,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "5b9c16501d4f91cddb64a18e922235b89427d43eaa518c1df010725dc3e5214f",
+      "sha": "01af0d6d9f2b3da89cff424739d3bdb04589b199b5c368a1c4e90986786210e6",
       "background": "#F1E8D8",
       "transform": null
     }

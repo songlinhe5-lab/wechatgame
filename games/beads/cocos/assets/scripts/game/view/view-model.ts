@@ -18,8 +18,6 @@ import {
   MENU_TEXTURES,
   PAUSE_BTN,
   tierSecondsFor,
-  THUMB_MATRIX_N,
-  THUMB_TOP_INSET,
   CONFETTI_COUNT,
   CONFETTI_NOFLY_YMIN,
   CONFETTI_NOFLY_YMAX,
@@ -54,7 +52,6 @@ import {
   sprintSettleLayout,
   sprintSettleRows,
 } from '../systems/sprint-settle';
-import { drawLevelThumb } from './menu-signage';
 import {
   confettiFrame,
   confettiIsForeground,
@@ -72,7 +69,7 @@ import {
 } from './dialog-template';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
 // `[WXG-T-1247]`：`estimateLabelWidth` = 包 1 前置图标避让同款零分配估宽（奖励行图文组居中消费）。
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton, drawWoodContentFrame, estimateLabelWidth } from './wood-controls';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton, estimateLabelWidth } from './wood-controls';
 // `[WXG-T-1247]` 包 2：对局侧内容区暖木色单源（⛔ 裸 hex；wood-palette token 模块级预派生）。
 import { WOOD_CONTROL_INK } from '../config/wood-palette';
 // `[WXG-T-1247]` 包 2：对局侧 3 枚轻量装饰纹理键（`clearBeadCoin` / `sprintNewBest` / `finishLaurel`）。
@@ -81,7 +78,6 @@ import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog';
 // `[WXG-T-1222]` 包 3 Task 4.2：`view-model` 对 `DialogShell` 四件套的直调全部退场
 //（pause/fail/buyConfirm/sprint-settle/clear/finish 全归 `drawDialogTemplate`）。
-import { drawDashedRect } from './ui-widgets';
 import { menuBitmapReady } from './meta-widgets';
 import { UI_FONT, bodyFont, formatDurationCn, pressOffset, scrimFill } from './ui-theme';
 import { drawPlayPage } from './play-page';
@@ -1134,31 +1130,7 @@ function drawFinishContent(
     }
   }
 
-  // 底部作品陈列架（撤原白纸 `drawPaperPanel`！）：`drawWoodContentFrame` 暗胡桃木展示托盘
-  // 承载 `shelf.cells` 缩略图与暖胡桃虚线空槽；随总览行同步入场；纯展示、零热区。
-  const shelf = layout.shelf;
-  if (snap.finishRowsShown > 0 && shelf.cells.length > 0) {
-    const pw = shelf.plate.xMax - shelf.plate.xMin;
-    const ph = shelf.plate.yMax - shelf.plate.yMin;
-    drawWoodContentFrame(
-      b,
-      frameX(geo, shelf.plate.xMin),
-      frameY(geo, shelf.plate.yMin),
-      frameLen(geo, pw),
-      frameLen(geo, ph),
-      false,
-    );
-    for (let i = 0; i < snap.finishRowsShown && i < shelf.cells.length; i++) {
-      const c = shelf.cells[i]!;
-      const cell = c.xMax - c.xMin;
-      const level = snap.finishLevels[i];
-      if (level !== undefined && (snap.finishStars[i] ?? 0) > 0) {
-        drawLevelThumb(b, level, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell + THUMB_TOP_INSET), THUMB_MATRIX_N, frameLen(geo, cell));
-      } else {
-        drawDashedRect(b, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell), WALNUT_INSET_BORDER);
-      }
-    }
-  }
+  // 底部 9 小关缩略图陈列架已取消（2026-12-11 用户裁定，同步 Figma P07 · 704:438）。
 }
 
 

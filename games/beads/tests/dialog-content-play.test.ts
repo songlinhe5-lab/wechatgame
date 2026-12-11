@@ -394,29 +394,15 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
     }
   });
 
-  it('作品陈列架：白纸 drawPaperPanel 退场 → 暗胡桃木托盘（WOOD_CONTENT_BG 满面）承载缩略与虚线空槽', () => {
+  it('作品陈列架：已取消 9 小关缩略图拼接托盘（与 Figma P07 对齐）', () => {
     const h = finishHarness('wxgame.beads.test.dcp-finish-shelf');
     setMenuBitmapResolver(() => false);
     const cmds = render(h, { finishRowsShown: 2, finishRowPopScale: 1 });
-    const { plate, cells } = finishPanelLayout(2).shelf;
+    const { plate } = finishPanelLayout(2).shelf;
     const pw = plate.xMax - plate.xMin;
     const ph = plate.yMax - plate.yMin;
     expect(rects(cmds).some((c) => c.fill === DEFAULT_PALETTE.panel && c.x === plate.xMin && c.w === pw), '白纸陈列架残留').toBe(false);
-    const tray = rects(cmds).find((c) => c.fill === WOOD_CONTENT_BG && c.x === plate.xMin && c.w === pw && c.h === ph);
-    expect(tray, '暗胡桃木托盘在册').toBeDefined();
-    // 空槽 = 暖胡桃虚线（只画线）；已通关格 = 珠拼缩略（非线图元）。
-    const at = cmds.findIndex((c) => c.kind === 'rect' && c.fill === WOOD_CONTENT_BG && c.x === plate.xMin && c.w === pw && c.h === ph);
-    const after = cmds.slice(at + 1);
-    const [empty, cleared] = cells;
-    const inRect = (c: DrawCommand, r: { xMin: number; yMin: number; xMax: number; yMax: number }): boolean => {
-      const p = c.kind === 'line' ? { x: c.x1, y: c.y1 } : 'x' in c && 'y' in c ? { x: (c as { x: number }).x, y: (c as { y: number }).y } : null;
-      return p !== null && p.x >= r.xMin - 0.5 && p.x <= r.xMax + 0.5 && p.y >= r.yMin - 0.5 && p.y <= r.yMax + 0.5;
-    };
-    const inEmpty = after.filter((c) => inRect(c, empty!));
-    const inCleared = after.filter((c) => inRect(c, cleared!));
-    expect(inEmpty.length).toBeGreaterThan(0);
-    expect(inEmpty.filter((c) => c.kind !== 'line')).toEqual([]);
-    expect(inCleared.some((c) => c.kind !== 'line')).toBe(true);
+    expect(rects(cmds).some((c) => c.fill === WOOD_CONTENT_BG && c.x === plate.xMin && c.w === pw && c.h === ph), '不再绘制底部 9 小关木托盘').toBe(false);
   });
 });
 
