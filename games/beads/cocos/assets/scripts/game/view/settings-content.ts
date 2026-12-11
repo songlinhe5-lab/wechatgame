@@ -24,6 +24,7 @@ import { withAlpha, type BeadsPalette } from './palette';
 import { UI_FONT, pressOffset } from './ui-theme';
 import { menuBitmapReady } from './bitmap-ready';
 import { drawButton } from './ui-widgets';
+import { drawWoodContentFrame, WOOD_CONTENT_TEXT } from './wood-controls';
 // `[WXG-T-1220]` 弹入弹出期内容同比换算（K-186）；可选 `geo` 缺省恒等帧 ⇒ 旧调用逐字不变。
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 
@@ -543,21 +544,16 @@ export function drawSettingsAbout(
     plate: SettingsBox,
     geo: ModalFrameGeometry = IDENTITY_GEO,
 ): void {
-    // 胶囊 300×40（Figma `版本信息`）：深木底 85% + 2px 深棕描边 + 米白字（22px）。
+    // 胶囊 300×40（Figma `版本信息 259:134`）：统一用 9s 内容框底 + 居中纯字体（22px）。
     const pw = 300;
     const ph = 40;
     const px = frameX(geo, plate.x + (plate.w - pw) / 2);
     const py = frameY(geo, plate.y + SETTINGS_GRID.footerFromBottom - ph / 2);
     const gw = frameLen(geo, pw);
     const gh = frameLen(geo, ph);
-    builder.rect(px, py, gw, gh, {
-        fill: withAlpha(palette.woodEdge, 0.85),
-        stroke: palette.shadowInk,
-        lineWidth: 2,
-        radius: gh / 2,
-    });
+    drawWoodContentFrame(builder, px, py, gw, gh);
     builder.text(px + gw / 2, py + gh / 2, `版本 ${COPY_TOKENS.version_label}`, {
-        fill: withAlpha(palette.woodText, 0.9),
+        fill: withAlpha(WOOD_CONTENT_TEXT, 0.92),
         font: frameFont(geo, UI_FONT.cell),
         align: 'center',
         baseline: 'middle',
