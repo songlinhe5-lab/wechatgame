@@ -2,10 +2,11 @@
  * `[WXG-T-602]` 关卡详情弹窗（Figma「关卡详情弹窗 v25b」· 文件 `PBIK3RbfGlfzFsAnd97ZsP` · 节点 `92:36`）：
  * 木牌容器 + 板标题 + 副标题（大关名·第 N 关）+ 橱窗缩略 + 星级行 + 时限 + 道具行 + 开始 / 返回。
  *
- * `[WXG-T-1220 §3.1-1 / §3.2-2]` 包 2：外壳切 `drawDialogTemplate('tall', 0 钮, clipContent:false)`
+ * `[WXG-T-1220 §3.1-1 / §3.2-2]` 包 2：外壳切 `drawDialogTemplate('tall', 0 钮, clipContent:true)`
  * —— 底板 / 标题 / 右上 ✕ / 动效全由模版托管；内容带落位改读 `levelDetailBand()`
  * （tall 内容框单源），子件经 `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。
- * ⚠ `clipContent` 自 `[WXG-T-951 修订 · 对照实验]` 起关（原因见 `drawLevelDetailPage` 内注释）。
+ * ⚠ 性能注意：本页走 modal 路由（`UiRoot.draw` 包容器）⇒ 珠面 tint blit 全在容器内 ⇒ above 腿
+ * ⇒ 逐帧 `setSiblingIndex`（详见 `drawLevelDetailPage` 内注释与 carrier 探针）。
  * 数值单源 = `config/tuning/level-detail.ts::LEVEL_DETAIL_CONTENT_BAND`（⛔ 本文件不另写数字）。
  * 位图缺省腿：木牌 → 纸面板、开始 → 通用主钮、星 → `STAR_LABELS` 文字 —— **同几何换皮**，⛔ 不做第二套版式。
  * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `powerupStocks` / `starsByLevel`（L5）。
@@ -249,7 +250,7 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
 
 /**
  * 关卡详情弹窗整版（tall 模版 0 钮 + 右上 ✕，标题缺省暖杏金 = `palette.clearTitleInk`；
- * `clipContent: false`（对照实验，见下）；动效由 `modalState`/`modalProgress` 驱动，静息帧恒等零漂移）。
+ * `clipContent: true`（曾做关裁切对照，已证伪回退，见下）；动效由 `modalState`/`modalProgress` 驱动，静息帧恒等零漂移）。
  */
 export function drawLevelDetailPage(
     builder: RenderModelBuilder,
@@ -265,13 +266,13 @@ export function drawLevelDetailPage(
         titleKey: 'levelDetail',
         title: '关卡详情',
         closePressed: isPressed(data, 'close-detail'),
-        // `[WXG-T-951 修订 · 对照实验]` 详情页**关内容裁切**（原 `true`）：裁切会把橱窗 896 条
-        // tint blit（448 tile + 448 bead）全部改挂 carrier 的 `_clipLayer`（Mask 蒙版节点），
-        // 绕过盘面走的 `_tileNode`/`_atlasNode`；同关同珠数实测「位」段 详情页 65ms / 盘面 4ms
-        // ⇒ 唯一命令流差异就是这条 `clip`。内容腿全经 `frame*` 同比换算（随牌框缩放，相对内容框
-        // 不变）⇒ 关裁切视觉无损。**这是定位用对照，不是终态**：若位段不掉回 ~4ms 则假设推翻，
-        // 撤法 = 把本行改回 `true`（矢量/tint 两腿均不涉此项，零残留）。
-        clipContent: false,
+        // `[WXG-T-951 修订]` `clipContent: true`（**回退**）：曾做关裁切对照实验
+        // （`e1ca31f8`），真机实测「位」段 70ms 未变 ⇒ **证伪 `clip` 是元凶**。
+        // 真凶 = 详情页走 modal 路由 ⇒ `UiRoot.draw` 包容器 ⇒ 896 条 tint blit 全在容器内
+        // ⇒ `below = false` 走 **above 腿** ⇒ 每条进 carrier 的 `setSiblingIndex` 钉兄弟位
+        // （T-1048）⇒ 兄弟数组重排（T-1122 在册同量级：位 65ms）；盘面不在容器内 ⇒ below
+        // 腿 ⇒ 零重排 ⇒ 实测位 2ms。`clip` 只改 `parent` 取值、**不改腿别** ⇒ 关它无效。
+        clipContent: true,
         modalState: data.modalState,
         progress: data.modalProgress,
         reduceMotion: data.reduceMotion,
