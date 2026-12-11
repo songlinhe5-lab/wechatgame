@@ -14,9 +14,11 @@
  *   T-1 §0.3）；层集 / 系数 / 倒角 / 风格池零涉入，蜡笔不入。
  *   **缩略腿（作品格 / Boss 图位回退 / 通关书架）自 WXG-T-502 起改为「只画盘面」**：保留 5×5 聚合表，
  *   每块 = **1 条纯色 `rect`**（不画珠子描边/体积）⇒ 缩略图不随珠子样式变化，指令数从 7/颗降到 1/块（用户 2026-10-29 裁）。
- *   ⚠ **不传 `maskGauge` ⇒ tint 臂不命中**（`bead-render.ts` 分流注「不传（默认）⇒ tint 臂永不命中
+ *   ⚠ **缩略默认不传 `maskGauge` ⇒ tint 臂不命中**（`bead-render.ts` 分流注「不传（默认）⇒ tint 臂永不命中
  *   ⇒ 矢量臂逐字节 = 今日」）；烘焙运行时在本仓从未注入（T-221 八裁归档）⇒ 恒走矢量臂
  *   ⇒ 菜单帧图元数**确定可复算**（K-6 的前提）。`[WXG-T-620]` 缩略珠面同走该通道。
+ *   `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` **唯一例外 = 详情橱窗**（槽比选关格大 4 倍）：
+ *   传 `tintArm = true` ⇒ 珠体与底块同走 mask sprite，矢量臂 8 命令/珠 → 1 条 blit。
  * ② 新增只有布尔位表 ⇒ 位图 +0 KB：字模住 `config/sign-glyphs.ts`，本文件零资产引用、零字体。
  * ③ 只取既有 `palette` 珠色：招牌走 `DEMO_BEAD_INKS`、缩略走 `beadInksFor(level)`，都经 `endpointOf`
  *   （缩略在 `drawFilledBead` 内部）⇒ **零新 hex**（色表锁 46 条 / `68a4b509bb65` 不触动）；
@@ -95,6 +97,8 @@ const beadOpts: WritableBeadOptions = {};
  * 为避免「招牌写 `targetColorIdx`、珠面不写」的跨腿串味（两腿省一行清字段，不共用实例）。
  * `[WXG-T-910]` 起加写 `maskGauge` / `hideHole`（随豆径档，与盘面同参）⇒ tint 臂与盘面
  * 同命中；旧 T-620「不传 maskGauge ⇒ 恒矢量臂」裁定被用户「缩略与盘面珠面一致」令更替。
+ * ⚠ `maskGauge` **每帧无条件覆写**（`tintArm ? 档位 : undefined`）⇒ 橱窗开、其余消费方关，
+ * ⛔ 不靠「上次调用没写」保持关闭（跨调用串味，S4 守卫）。
  */
 const faceOpts: WritableBeadOptions = {};
 /** `[WXG-T-910]` 底块腿复用槽（pass 1 `drawTargetTile` 与盘面 `tileOpts` 同参；零分配）。 */
@@ -530,6 +534,13 @@ export function levelThumbInkBounds(level: BeadsLevelRaw): ThumbInkBounds | unde
  * @param beadGap `[WXG-T-1038/1040]` 详情专用留缝档：给定后刻面珠面边长 = `pitch − beadGap`
  *   （缺省仍为 `pitch × diameterRatio` 交错档）；描边仍贴**整体轮廓**（隐含底块 `pitch+2×TILE_BLEED`）
  *   ⇒ 连续闭环且落在珠面外缘，底面按描边半宽抬升 ⇒ 描边外缘仍压台面接触线。⛔ 选关格 / 盘面不传本参。
+ * @param tintArm `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` 允许走 tint 臂（**详情橱窗专用**，
+ *   其余消费方缺省 `false` ⇒ 逐字节 = 今日）。`true` ⇒ 珠体 + 底块**同传** `maskGauge`。
+ *   ⛔ **只传一半会被层序反噬**：`drawTargetTile` 未命中时回落的是**主 `Graphics` rect**，
+ *   而宿主 `graphics` 恒在 blit 载体之上（`play-page.ts` 真机复验注）⇒ 底块会反盖珠体 blit、
+ *   珠面整片消失。两腿共用同一 `styleId` + 同一 gauge，且 `MASK_ID_TABLE` 与 `MASK_TILE_ID_TABLE`
+ *   风格集合一致 ⇒ 白名单**同进同退**，结构性排除该中间态。
+ *   底块改走 tile mask 会带出格面槽斜面 = 盘面 B0 的样子（用户「缩略 = 盘面缩小版」令，T-910）。
  */
 export function drawBeadFace(
     builder: RenderModelBuilder,
@@ -546,6 +557,7 @@ export function drawBeadFace(
     flat = false,
     beadGap?: number,
     ironed = false,
+    tintArm = false,
 ): void {
     const cells = levelThumbFullCells(level);
     const locked = levelThumbLockedCells(level);
@@ -578,11 +590,17 @@ export function drawBeadFace(
         ? anchorY + (r0 + spanRows) * pitch
         : anchorY + (h - spanRows * pitch) / 2 + (r0 + spanRows) * pitch;
     const inks = inkOverride ?? beadInksFor(level);
-    // `[WXG-T-951]` 缩略**不走 tint 臂**（用户 2026-11-15 令「珠面图案 tint 可以省略，看不清楚」）：
+    // `[WXG-T-951]` 缩略**默认不走 tint 臂**（用户 2026-11-15 令「珠面图案 tint 可以省略，看不清楚」）：
     // 不写 `maskGauge` ⇒ `drawFilledBead` 的 tint 分支不命中，珠面/底块一律画矢量刻面，
     // 缩略尺寸下也能看清珠面图案。`hideHole` 仍随豆径档（小豆档无孔，与盘面同参，T-910）。
+    // `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` 详情橱窗（槽大 4 倍）传 `tintArm` ⇒ 两腿同开；
+    // ⛔ 两腿**必须同 gauge**（见 @param tintArm：只开珠体 ⇒ 底块 Graphics rect 反盖珠体 blit）。
+    // 无条件覆写（含 `undefined`）⇒ 跨调用零串味。
     const sizeSmall = beadSize === BEAD_SIZE_SMALL;
+    const gauge = tintArm ? (sizeSmall ? 'holeless' : 'holed') : undefined;
     faceOpts.hideHole = ironed || sizeSmall;
+    faceOpts.maskGauge = gauge;
+    faceTileOpts.maskGauge = gauge;
     faceTileOpts.styleId = styleId ?? DEFAULT_BEAD_STYLE_ID;
     const gap = pitch < BEAD_GAP * 2 ? pitch * 0.4 : BEAD_GAP;
     const block = ironed ? pitch : pitch - gap;

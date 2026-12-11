@@ -108,6 +108,11 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         // `[WXG-T-1038]` 用户 A 裁：详情珠面留 `BEAD_GAP` 缝（盘面 B0 同口径），珠间不挤、
         // 描边贴珠面 ⇒ 底排不越台面；选关格（flat）与盘面不传本参。
         BEAD_GAP,
+        false,
+        // `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` 橱窗槽比选关格大 4 倍 ⇒ 允许走 tint 臂：
+        // 珠体 8 条矢量 → 1 条 blit（实测详情页矢段 72ms / 笔令比 139%）。底块同传 gauge
+        // ⇒ 不会被主 Graphics 底块反盖；其余缩略消费方（海报 / 每日挑战 / 装扮馆 / 选关格）不传。
+        true,
     );
 
     // 星级行：得星 = 实心金，未得 = 空心描边（`[WXG-T-1220]` 顶缘 = `band.starsTop`，水平中轴随 band.cx）；

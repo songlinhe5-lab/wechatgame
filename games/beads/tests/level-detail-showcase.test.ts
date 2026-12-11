@@ -7,11 +7,13 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonCommand } from '@wxgame/framework';
 import { BEAD_GAP, DESIGN_H, DESIGN_W, HANDDRAWN_STYLE_ID, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES } from '../src/config/tuning.js';
+import { DEFAULT_BEAD_STYLE_ID } from '../src/config/bead-styles/registry.js';
 import { LEVELS } from '../src/config/levels.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { levelDetailBand } from '../src/view/meta-layout.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
-import { drawBeadFace } from '../src/view/menu-signage.js';
+import { drawBeadFace, levelThumbFullCells } from '../src/view/menu-signage.js';
+import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../src/view/bead-render.js';
 import { drawLevelDetailPage } from '../src/view/meta-level-detail-page.js';
 import type { MetaViewData } from '../src/view/meta-types.js';
 
@@ -76,7 +78,7 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
         // `[WXG-T-925/926]` 页面腿带珠面描边（drawBeadFace 内建）⇒ 参照腿同一条共享腿即可。
-        drawBeadFace(ref, LEVELS[0]!, slot.x, slot.y, slot.w, slot.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);
+        drawBeadFace(ref, LEVELS[0]!, slot.x, slot.y, slot.w, slot.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
         const refCmds = ref.end().commands;
         expect(refCmds.length).toBeGreaterThan(0);
         // 详情帧内**连续命令切片**（全 kind，不止 circle）与共享腿逐条一致 ⇒ 两页绘制方式同源；
@@ -103,7 +105,7 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const slotX = band.cx - fit.w / 2;
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
-        drawBeadFace(ref, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);
+        drawBeadFace(ref, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
         const refCmds = ref.end().commands;
         const sig = (c: DrawCommand) => JSON.stringify(c);
         const at = cmds.map(sig).indexOf(sig(refCmds[0]!));
@@ -127,7 +129,7 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const slotX = band.cx - fit.w / 2;
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
-        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);
+        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
         const model = b.end();
         const polys = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon');
         expect(polys.length, '刻面珠体腿已画').toBeGreaterThan(0);
@@ -154,7 +156,7 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const slotX = band.cx - fit.w / 2;
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
-        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP);
+        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
         const model = b.end();
         const polys = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon');
         expect(polys.length, '刻面珠体腿已画').toBeGreaterThan(0);
@@ -171,5 +173,52 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         expect(minY, '轮廓外缘仍压台面接触线（⛔ 底空行不得再留 11px 悬空）').toBeCloseTo(trayY, 1);
         expect(maxY - minY, '图案填满展示框高（contain-fit;名义阵只有 28/30 ⇒ ≈317）')
             .toBeGreaterThan(fit.h - 6);
+    });
+});
+
+/**
+ * `[WXG-T-951 修订 · 用户 2026-12-11 拍板]` 橱窗（大 4 倍）允许走 tint 臂。
+ * 实测病灶：详情页矢段 72ms、6090 笔 / 4368 令（笔令比 139% = facet 珠面每条命令多次下笔）。
+ * ⛔ 两腿**必须同进同退**：只开珠体 ⇒ `drawTargetTile` 回落主 `Graphics` rect，
+ * 而宿主 `graphics` 恒在 blit 载体之上 ⇒ 底块反盖珠体、珠面整片消失。
+ */
+describe('[WXG-T-951 修订] 橱窗 tint 臂', () => {
+    const face = (tintArm: boolean): readonly DrawCommand[] => {
+        const band = levelDetailBand();
+        const fit = LEVEL_DETAIL_GEO.thumbFit;
+        const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+        b.begin();
+        drawBeadFace(
+            b, LEVELS[0]!, band.cx - fit.w / 2, band.trayY, fit.w, fit.h,
+            DEFAULT_PALETTE, undefined, DEFAULT_BEAD_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, tintArm,
+        );
+        return b.end().commands;
+    };
+    const sig = (cmds: readonly DrawCommand[]): string[] => cmds.map((c) => JSON.stringify(c));
+
+    afterEach(() => setBeadTintRuntime(undefined));
+
+    it('未注入 tint 运行时 ⇒ 传 tintArm 与否逐字节相同（矢量臂回归锚）', () => {
+        expect(sig(face(true))).toEqual(sig(face(false)));
+    });
+
+    it('注入 ⇒ 每珠恰 2 条 blit（1 底 tile + 1 珠体），零珠体矢量、零底块 rect（无中间态）', () => {
+        setBeadTintRuntime(createWhitelistBeadTintRuntime((id) => id));
+        const cmds = face(true);
+        const beads = levelThumbFullCells(LEVELS[0]!).length / 3;
+        expect(beads).toBeGreaterThan(0);
+        // 底块 + 珠体均命中白名单 ⇒ 不得残留任何 rect（残留即「珠 blit 被底块反盖」中间态）
+        expect(cmds.filter((c) => c.kind === 'rect'), '底块全走 tile blit').toHaveLength(0);
+        expect(cmds.filter((c) => c.kind === 'circle'), '珠体矢量孔环/孔底归零').toHaveLength(0);
+        expect(cmds.filter((c) => c.kind === 'blit')).toHaveLength(beads * 2);
+        // T-928：轮廓（polygon）仍在且是末笔 ⇒ 描边仍盖在珠面之上
+        expect(cmds[cmds.length - 1]!.kind).toBe('polygon');
+    });
+
+    it('⛔ 不传 tintArm ⇒ 其余缩略消费方零变化（默认关）', () => {
+        setBeadTintRuntime(createWhitelistBeadTintRuntime((id) => id));
+        const cmds = face(false);
+        expect(cmds.filter((c) => c.kind === 'blit'), '默认不传 ⇒ 恒矢量臂').toHaveLength(0);
+        expect(cmds.filter((c) => c.kind === 'circle'), 'facet 珠面矢量腿仍在').not.toHaveLength(0);
     });
 });
