@@ -2082,8 +2082,12 @@ TRAY_PLATE_SHADOW_A_R   = 0.02   // 右缘单段 α（3px；光源左上故弱�
 | `ui_clear_bead_coin@2x.png` | 56×56（112×112 / 9.3 KB） | `P05 过关结算`：发豆奖励行左侧金豆币图标 | 同上 |
 | `ui_sprint_new_best@2x.png` | 220×78（440×156 / 13.3 KB） | `P06 冲刺结算`：破纪录 `NEW BEST` 暖金彩带丝带章 | 同上 |
 | `ui_finish_laurel@2x.png` | 194×150（388×300 / 25.3 KB） | `P07 通关画面`：顶部总星荣誉金月桂环 | 同上 |
+| `ui_pause_resume_bg@2x.png` | 456×112（912×224 / 13.7 KB） | `P01 暂停`（方案 A）：暖琥珀木纹立体「继续」主钮底板 | 同上 |
+| `ui_pause_assist_bg@2x.png` | 456×112（912×224 / 15.8 KB） | `P01 暂停`（方案 A）：奶油枫木金边「托管」按钮底板 | 同上 |
+| `ui_pause_assist_icon@2x.png` | 64×68（128×136 / 7.0 KB） | `P01 暂停`（方案 A）：托管按钮左侧金色场记板播放徽章 | 同上 |
+| `ui_pause_play_icon@2x.png` | 34×42（68×84 / 2.6 KB） | `P01 暂停`（方案 A）：继续按钮左侧象牙白立体播放三角 | 同上 |
 
-> 共 7 件，Cocos pal-256 投放总增量 **112.7 KB**（菜单 4 件 65.0 KB + 对局 3 件 47.9 KB，严控 ≤ 150 KB 预算）。所有 7 件均经 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.xxx)` 门控，缺图宿主（单测 / `ui-golden` / 未导入 `.meta` 前）走同几何程序化降级腿，零功能回归。
+> 共 11 件，Cocos pal-256 投放总增量 **151.7 KB**（菜单 4 件 65.0 KB + 对局 3 件 47.9 KB + 暂停方案 A 4 件 39.0 KB）。所有 11 件均经 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.xxx)` 门控，缺图宿主（单测 / `ui-golden` / 未导入 `.meta` 前）走同几何程序化降级腿，零功能回归。
 
 ---
 

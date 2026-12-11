@@ -26,3 +26,18 @@
 
 - 本规划阶段将 7 枚 pal-256 量化件暂存于 `cocos-ready/`，**暂不直接投放进 `games/beads/cocos/assets/textures/detail/`**（防止未接线前触发 `check:assets` 孤儿门禁）。
 - 执行端在 `WXG-T-1246`（菜单 4 件，65.0 KB）与 `WXG-T-1247`（对局 3 件，47.9 KB）施工时，将对应分包的量化件拷入 `games/beads/cocos/assets/textures/detail/` 并同批在 `DIALOG_CONTENT_TEXTURES` / `beads-blit-carrier.ts` / `dev/harness/main.ts` / 视图中完成接线；`.meta` 严禁手写（L1），落地后由 Cocos Creator 导入签发并核验 `type: "sprite-frame"`（K-255）。
+
+
+## 追加子批：P01 暂停页「继续 + 托管」方案 A 按钮组（2026-12-11 · WXG-T-1248）
+
+- **用户拍板**：M01 关卡详情（图案落托盘 + 三星等大下移至 `y=818` 左右居中，Figma `704:118`）；P01 暂停页选择 **方案 A（暖琥珀木雕继续 + 奶油枫木金边托管）**（Figma `704:339`，按钮组 `749:443` / `749:447`，木牌/标题/底双钮 100% 零改动）；托管文案定为「看广告启动托管，今日还有 N 次」且代码一并补齐激励广告 + 每日 3 次计数 + 动态保星过关节拍。
+- **生成通道**：Figma MCP `GPT Image 2.5 Flare` 3 方案概念原型（页 `734:71` 板 `745:447`）→ 用户选定方案 A → `Gemini 3.1 Flash Image` 4 枚独立原图（`p01-raw/*.png`，页 `734:71` 留档 `746:447`）→ 确定性 Python 抠图 + K-208 去边 + 圆端帽保真拼接 + pal-256 量化（`games/beads/design/ai-workflows/cutout-pause-buttons.py`），双背景验收拼板 `preview-p01-contact-sheet.png`。
+
+| 资产名 | 归属包 | 源通道 / Figma 节点 | @2x 正本（`final/assets/detail/`） | Cocos 量化待投件（`cocos-ready/`） | 设计尺寸 (@1x) | 透明占比 |
+|---|---|---|---|---|---|---|
+| `ui_pause_resume_bg` | WXG-T-1248（P01 继续底） | Nano Banana 3 `#FFFFFF` / `748:443` | `912×224` · 155.2 KB · sha256 `741f19c0…` | 13.7 KB · sha256 `2ce65b2a…` | 456×112 | 4.3% |
+| `ui_pause_assist_bg` | WXG-T-1248（P01 托管底） | Nano Banana 3 `#FFFFFF` / `748:445` | `912×224` · 166.9 KB · sha256 `36cf3064…` | 15.8 KB · sha256 `3ba3c9a0…` | 456×112 | 4.9% |
+| `ui_pause_assist_icon` | WXG-T-1248（P01 托管标） | Nano Banana 3 `#FFFFFF` / `748:447` | `128×136` · 31.3 KB · sha256 `b0801fd6…` | 7.0 KB · sha256 `b1610da7…` | 64×68 | 27.3% |
+| `ui_pause_play_icon` | WXG-T-1248（P01 播放标） | Nano Banana 3 `#00FF00` / `748:449` | `68×84` · 9.2 KB · sha256 `153023f0…` | 2.6 KB · sha256 `d24d1c07…` | 34×42 | 25.5% |
+
+- **本追加子批 pal-256 合计**：**39.0 KB**（与前 7 枚累计 11 枚 = **151.7 KB**）；同前 7 枚规则暂存于 `cocos-ready/`，由 `WXG-T-1248` 执行端随接线同步投放 `games/beads/cocos/assets/textures/detail/`（⛔ 不手建 `.meta`，L1）。

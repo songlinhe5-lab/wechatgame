@@ -106,8 +106,12 @@
 | `final/assets/detail/ui_clear_bead_coin@2x.png` 112×112 RGBA（30.5 KB；pal-256 9.3 KB） | Figma MCP `Gemini 3.1 Flash Image` 白底直出 → 泛洪抠图 + K-208 去白边 + `@2x` 缩放 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_clear_bead_coin.png`；Figma `738:375` | WXG-T-1247（P05） |
 | `final/assets/detail/ui_sprint_new_best@2x.png` 440×156 RGBA（77.2 KB；pal-256 13.3 KB） | 同上 | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_sprint_new_best.png`；Figma `738:377` | WXG-T-1247（P06） |
 | `final/assets/detail/ui_finish_laurel@2x.png` 388×300 RGBA（121.0 KB；pal-256 25.3 KB） | 同上（含花环内圈白底清除） | 同上 | ✅ `proposals/dialog-content-20261211/raw/ui_finish_laurel.png`；Figma `738:378` | WXG-T-1247（P07） |
+| `final/assets/detail/ui_pause_resume_bg@2x.png` 912×224 RGBA（155.2 KB；pal-256 13.7 KB） | Figma MCP `Gemini 3.1 Flash Image` 白底直出 → 泛洪抠图 + 圆端帽保真拉伸 + pal-256 | `ai-workflows/cutout-pause-buttons.py` | ✅ `proposals/dialog-content-20261211/p01-raw/ui_pause_resume_bg.png`；Figma `748:443` | WXG-T-1248（P01 方案 A） |
+| `final/assets/detail/ui_pause_assist_bg@2x.png` 912×224 RGBA（166.9 KB；pal-256 15.8 KB） | 同上 | 同上 | ✅ `proposals/dialog-content-20261211/p01-raw/ui_pause_assist_bg.png`；Figma `748:445` | WXG-T-1248（P01 方案 A） |
+| `final/assets/detail/ui_pause_assist_icon@2x.png` 128×136 RGBA（31.3 KB；pal-256 7.0 KB） | Figma MCP `Gemini 3.1 Flash Image` 白底直出 → 泛洪抠图 + K-208 去白边 | 同上 | ✅ `proposals/dialog-content-20261211/p01-raw/ui_pause_assist_icon.png`；Figma `748:447` | WXG-T-1248（P01 方案 A） |
+| `final/assets/detail/ui_pause_play_icon@2x.png` 68×84 RGBA（9.2 KB；pal-256 2.6 KB） | Figma MCP `Gemini 3.1 Flash Image` `#00FF00` 色键直出 → 色键抠图 + 去绿边 | 同上 | ✅ `proposals/dialog-content-20261211/p01-raw/ui_pause_play_icon.png`；Figma `748:449` | WXG-T-1248（P01 方案 A） |
 
-- **投放与接线策略**：7 枚 pal-256 量化待投件已齐备于 `proposals/dialog-content-20261211/cocos-ready/`，按包分批投放至 `games/beads/cocos/assets/textures/detail/`（`WXG-T-1246` 投 4 件 65.0 KB，`WXG-T-1247` 投 3 件 47.9 KB），并与 `DIALOG_CONTENT_TEXTURES` / `beads-blit-carrier.ts` / `dev/harness/main.ts` 同步接线；`.meta` 由 Cocos Creator 编辑器导入生成（⛔ 禁手写，L1）并按 K-255 核验 `type: "sprite-frame"`；`menuBitmapReady` 未命中时走程序化降级腿保证单测与 `ui-golden` 稳定。
+- **投放与接线策略**：11 枚 pal-256 量化待投件（151.7 KB）已齐备于 `proposals/dialog-content-20261211/cocos-ready/`，按包分批投放至 `games/beads/cocos/assets/textures/detail/`（`WXG-T-1246` 投 4 件 65.0 KB，`WXG-T-1247` 投 3 件 47.9 KB，`WXG-T-1248` 投 4 件 39.0 KB），并与 `DIALOG_CONTENT_TEXTURES` / `beads-blit-carrier.ts` / `dev/harness/main.ts` 同步接线；`.meta` 由 Cocos Creator 编辑器导入生成（⛔ 禁手写，L1）并按 K-255 核验 `type: "sprite-frame"`；`menuBitmapReady` 未命中时走程序化降级腿保证单测与 `ui-golden` 稳定。
 
 ## 1. 本批（2026-10-30 → 11-01）逐件来源账
 

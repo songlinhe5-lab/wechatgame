@@ -16279,3 +16279,19 @@ tick 18.1  引 3.5  空 16.4 ms
 1. **本包工程交付（对局侧 4 弹窗）**：在 `WXG-T-1246` 底座上向 `DIALOG_CONTENT_TEXTURES` 追加对局 3 键（`clearBeadCoin`/`sprintNewBest`/`finishLaurel`，47.9 KB 投放至 `cocos/assets/textures/detail/`，⛔ 不手建 `.meta`），升级 `P05 过关结算`（9s 暗木聚光框 + 拱形三星 + 金豆币奖励行）、`P06 冲刺结算`（`NEW BEST` 金彩带 + 大号主分 + 双列凹槽子卡）、`P07 通关画面`（撤三色横杠与白纸板，换金月桂环 + 交替暖胡桃木 9 行 + 木质作品架）、`P08a 回放结束`（补暗木凹槽框 + `本局回放已播完`）；硬约束 = 仅改中间内容区、通用外壳与底钮热区零改动。
 2. **金样与真机收口 `[R]`**：在干净隔离 worktree 按 K-246/K-248 官采仅更新 `clear`/`sprint-settle`/`finish` 3 态（其余 8 态 sha 逐字节零漂移）；两包均盲审 PASS 后打开 Cocos Creator 自动签发 7 枚 PNG `.meta` 并核验 `type: "sprite-frame"`（K-255），执行 `pnpm run build:cocos`、`check:size`（≤4096 KB）与微信真机扫码目检全 10 弹窗。
 3. **交接包**：`production/specs/beads-dialog-content-play/{spec,tasks,checklist}.md`（Base `610ce38f` + `WXG-T-1246`）。
+
+## WXG-T-1248
+
+**标题**：M01关卡详情星位对齐+P01暂停方案A与保星托管闭环
+
+**状态**：🔄 **规划就绪（2026-12-11，Antigravity 规划轨；前置 `WXG-T-1246`，建议在 `WXG-T-1247` 后串行合入）**
+
+**范围与交付**：
+1. **Figma `672:93` 定稿与 4 枚透明切图归档**：
+   - `M01 关卡详情`（`704:118`）：`关卡图案` 下移至 `y=510` 实落圆木托盘；3 颗星星统一 `214:98` 组件等大 `48×45`、下移至 `y=818`、按 `cx=375` 严格左右居中；道具行顺下移至 `y=876`。
+   - `P01 暂停`（`704:339`）：经 3 方案 AI 原型对比用户拍板 **方案 A（暖琥珀木雕继续 + 奶油枫木金边托管）**；经 `Gemini 3.1 Flash Image` 生成 4 枚原图并经 `games/beads/design/ai-workflows/cutout-pause-buttons.py` 产出无白/绿边 `@2x` 正本（`final/assets/detail/ui_pause_*@2x.png`）与 pal-256 待投件（`proposals/dialog-content-20261211/cocos-ready/`，合计 **39.0 KB**），已更新 `704:339` 仅替换中间两钮（木牌/标题/底双钮 100% 零改动）。
+2. **代码施工交付**：
+   - **M01**：`LEVEL_DETAIL_GEO.stars` 统一定档 `48×45`（`gap=10`），`starsRise=146` / `infoRise=123` / `itemsRise=92` 消除星与道具重叠。
+   - **P01**：`PAUSE_BTN.resume/assist` 统一 `456×112`（对齐底双钮），4 枚切图接入 `DIALOG_CONTENT_TEXTURES` / harness / Cocos carrier（⛔ 不手建 `.meta`，L1），动态副文案显示「看广告启动托管，今日还有 N 次」/「今日托管次数已用完」/「托管运行中 · 点击关闭托管」，移除「保证1星」。
+   - **保星托管闭环（选项 1）**：新增 `BEADS_AD_PLACEMENTS.botAssist`、`ASSIST_AD_DAILY_LIMIT = 3`、`BeadsMeta` 扁平字段 `assistAdToday`/`assistAdDate`（不升 `META_SAVE_VERSION`）与云合并；`BeadsGame` 接入激励广告启动托管（领奖扣次、重置插屏冷却、开托管并自动恢复 `PLAYING`）；`BotDriver` 新增 `starGuarantee` 模式，按开启瞬间所处星级截止线动态压缩步间并在极紧倒计时批执行，保证 1★/2★/3★ 倒计时内稳过当前星级（`demo.ts` 450ms 录制零回归）。
+3. **验证与交接包**：干净隔离树官采仅更新 `pause` 1 态（余 10 态 sha 零漂移）；交接三件套落盘 `production/specs/beads-detail-pause-assist/{spec,tasks,checklist}.md`（Base `7491143f`）。
