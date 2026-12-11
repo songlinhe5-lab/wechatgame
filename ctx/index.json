@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "7c3e1aa107e8665a3eda2b7014804a833787bbde1651394ae745e0668ac46bf6",
+      "sha256": "ab9ef3540df1a9eecc82cd5d264aaa7e3455e61431a240393e5d95bb13a76634",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 573351 16333 normal",
+          "summary": "1 production/TASKS-DETAIL.md 573580 16334 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3f85f1ae117dedc1a7cacaeeaf788fb03a17a4cb92881f8448c4196ce13f1d2f",
+      "sha256": "e1edcd0ea75edd36b37e94f9fd05aa58be10c67a0fe1816bcf065129ac5fba74",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16333 行 / 573351 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16334 行 / 573580 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16334 · §WXG-T-1222=16129+38 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16335 · §WXG-T-1222=16129+38 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81490,17 +81490,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 573351,
-      "lines": 16333,
-      "sha256": "ea0c3d707cfe8744675269efc613432eb480d76f6d1d680cdaf01d7f1a5fd759",
+      "tokens": 573580,
+      "lines": 16334,
+      "sha256": "cb9f29828e4a112f26b63c83a3be4fbc0ce5bc4d0ca2a90e7cf1b7c48f45f459",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16334,
-          "tokens": 573334,
+          "endLine": 16335,
+          "tokens": 573563,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101789,8 +101789,8 @@
           "anchor": "§WXG-T-1248",
           "level": 2,
           "startLine": 16285,
-          "endLine": 16302,
-          "tokens": 1764,
+          "endLine": 16303,
+          "tokens": 1993,
           "summary": "标题：M01关卡详情星位对齐+P01暂停方案A与保星托管闭环",
           "keywords": [
             "WXG",
@@ -101801,8 +101801,8 @@
         {
           "anchor": "§WXG-T-1249",
           "level": 2,
-          "startLine": 16303,
-          "endLine": 16310,
+          "startLine": 16304,
+          "endLine": 16311,
           "tokens": 311,
           "summary": "标题：beads 存量红断言对齐修复队列 + 非保星腿批处理语义对齐 + A 族遗留件对账登记",
           "keywords": [
@@ -101813,8 +101813,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 16311,
-          "endLine": 16319,
+          "startLine": 16312,
+          "endLine": 16320,
           "tokens": 896,
           "summary": "[x] T-Fix-01 [P1] 组 A 断言对齐渐变形态（6 处）：tests/fail-confirm.test.",
           "keywords": [
@@ -101829,8 +101829,8 @@
         {
           "anchor": "§A 族遗留件对账与认领指引",
           "level": 2,
-          "startLine": 16320,
-          "endLine": 16323,
+          "startLine": 16321,
+          "endLine": 16324,
           "tokens": 358,
           "summary": "fail 面板底双钮改版 12 件预暂存（src/systems/fail-panel.ts、src/game/bead",
           "keywords": [
@@ -101845,8 +101845,8 @@
         {
           "anchor": "§WXG-T-1250",
           "level": 2,
-          "startLine": 16324,
-          "endLine": 16334,
+          "startLine": 16325,
+          "endLine": 16335,
           "tokens": 480,
           "summary": "标题：A 族 fail 面板底双钮改版 12 件预暂存认领收口",
           "keywords": [
@@ -127020,17 +127020,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/checklist.md",
-      "tokens": 3652,
-      "lines": 55,
-      "sha256": "1f4d1055be76bd91263473d4fa925dd8c9736db2254a04fa3401efc1c75447fa",
+      "tokens": 3913,
+      "lines": 57,
+      "sha256": "0f384abf324ca45048de2a2bc324b02dfcb39263524221b307e389073dae5fff",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 56,
-          "tokens": 3622,
+          "endLine": 58,
+          "tokens": 3883,
           "summary": "关联：production/specs/beads-detail-pause-assist/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127137,8 +127137,8 @@
           "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 48,
-          "endLine": 56,
-          "tokens": 1096,
+          "endLine": 58,
+          "tokens": 1357,
           "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
