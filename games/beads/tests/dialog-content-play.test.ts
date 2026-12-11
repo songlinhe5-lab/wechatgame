@@ -24,12 +24,13 @@ import {
   DESIGN_H,
   DESIGN_W,
   FINISH_CONTENT_BAND,
+  POWERUP_BADGE_SIZE,
   SPRINT_SETTLE_BAND,
 } from '../src/config/tuning.js';
 import { DIALOG_BUTTON_ROW, DIALOG_CONTENT_TEXTURES, DIALOG_PRESETS, computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, STAR_GOLD } from '../src/view/palette.js';
-import { WOOD_CONTENT_BG, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
+import { estimateLabelWidth, WOOD_CONTENT_BG, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import {
   SPRINT_SETTLE_NEW_BEST,
@@ -333,6 +334,25 @@ describe('WXG-T-1247 Scenario 2 · P06 冲刺结算', () => {
     }
     expect(c0!.card.xMax).toBeLessThan(c1!.card.xMin);
   });
+
+  it('T-Fix-04③：右卡值去冗余——「最高连击」仅卡标签一处，值文本缩进 202 卡宽', () => {
+    const h = sprintHarness('wxgame.beads.test.dcp-sprint-value');
+    setMenuBitmapResolver(() => false);
+    const cmds = render(h);
+    const hits = texts(cmds).filter((t) => t.text.includes('最高连击'));
+    expect(hits, '「最高连击」仅子卡标签一处（值零重复）').toHaveLength(1);
+    const card1 = sprintSettleLayout().cards[1]!.card;
+    const cw = card1.xMax - card1.xMin;
+    const value = texts(cmds).find((t) => t.x === card1.xMin + cw / 2 && t.fill === WOOD_CONTENT_TEXT);
+    expect(value, '右卡值文本在册').toBeDefined();
+    const values = sprintSettleRows({
+      score: h.game.snapshot.score,
+      bestStage: h.game.snapshot.sprintRunBestStage,
+      bestStreak: h.game.snapshot.sprintRunBestStreak,
+    });
+    expect(value!.text).toBe(values[2]!.replace(' 最高连击 ', ' · '));
+    expect(estimateLabelWidth(value!.text, value!.font!), '右卡值宽 < 202 卡宽').toBeLessThan(cw);
+  });
 });
 
 // ────────────────────────────────── Scenario 2 · P07 通关画面（月桂 / 交替行 / 暗木陈列架）
@@ -404,6 +424,38 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
     expect(rects(cmds).some((c) => c.fill === DEFAULT_PALETTE.panel && c.x === plate.xMin && c.w === pw), '白纸陈列架残留').toBe(false);
     expect(rects(cmds).some((c) => c.fill === WOOD_CONTENT_BG && c.x === plate.xMin && c.w === pw && c.h === ph), '不再绘制底部 9 小关木托盘').toBe(false);
   });
+
+  it('T-Fix-01/04①：月桂 blit 框 / 缺图腿环 cy±r / 9 行 rect 严格落回 content 盒（零越界，w/h>0）', () => {
+    const h = finishHarness('wxgame.beads.test.dcp-finish-inbox');
+    const content = computeDialogLayout('tall', 2, true).content;
+    const inBox = (y: number, hh: number) => y >= content.y && y + hh <= content.y + content.h && hh > 0;
+    // 真腿：月桂 blit 框（旧锚距底缘 top+28 被 `clipContent` 硬裁的回归钉）。
+    setMenuBitmapResolver(() => true);
+    const real = render(h, { finishRowsShown: 9, finishRowPopScale: 1, finishStars: [3, 3, 3, 3, 3, 3, 3, 3, 3] });
+    const laurel = blits(real, DIALOG_CONTENT_TEXTURES.finishLaurel);
+    expect(laurel, '真腿月桂 blit 恰 1').toHaveLength(1);
+    expect(laurel[0]!.w, '月桂宽 > 0').toBeGreaterThan(0);
+    expect(inBox(laurel[0]!.y, laurel[0]!.h), '月桂 blit 框 ∈ content 盒').toBe(true);
+    // 缺图腿：荣誉外环 / 内盘 cy±r 落回 content 盒。
+    setMenuBitmapResolver(() => false);
+    const fake = render(h, { finishRowsShown: 9, finishRowPopScale: 1, finishStars: [3, 3, 3, 3, 3, 3, 3, 3, 3] });
+    const rings = circles(fake).filter(
+      (c) => c.r === FINISH_CONTENT_BAND.laurelFallbackR || c.r === FINISH_CONTENT_BAND.laurelFallbackInnerR,
+    );
+    expect(rings, '缺图腿外环+内盘在册').toHaveLength(2);
+    for (const c of rings) {
+      expect(inBox(c.y - c.r, c.r * 2), `环 cy±r ∈ content 盒 (r=${c.r})`).toBe(true);
+    }
+    // 9 行 rect 严格落回 content 盒（patch `finishStars` 撑满 9 关，免造 9 关流程）。
+    const rowRects = rects(fake).filter(
+      (c) => c.w === FINISH_CONTENT_BAND.rowW && Math.abs(c.h - FINISH_CONTENT_BAND.rowH) < 1,
+    );
+    expect(rowRects, '9 行全渲染').toHaveLength(9);
+    for (const c of rowRects) {
+      expect(c.w, '行宽 > 0').toBeGreaterThan(0);
+      expect(inBox(c.y, c.h), '行 rect ∈ content 盒').toBe(true);
+    }
+  });
 });
 
 // ────────────────────────────────── Scenario 2 · P08a 回放结束（暗木框 + own-last 文案）
@@ -455,6 +507,51 @@ describe('WXG-T-1247 Scenario 2 · P08a 回放结束条', () => {
 });
 
 // ────────────────────────────────── K-186 · P06 补间缩放不越界
+
+// ────────────────────────────────── T-Fix-04② · play 页广告角标双腿（spec §3.2-5）
+
+describe('WXG-T-1247 T-Fix-04② · play 页 adIcon 广告标双腿', () => {
+  function playHarness(key: string): Harness {
+    const h = createBeadsHarness({ saveKey: key });
+    expect(h.game.phase).toBe('playing');
+    return h;
+  }
+  /** 免费次数全耗尽 ⇒ 三卡全落豆价档；`trayCanExpand: false` 摘除 `btn_expand` 视频位。 */
+  const PRICE_TIER = { powerupFreeUses: { windowRestore: 0, randomRestore: 0, trayRestore: 0 }, trayCanExpand: false };
+
+  it('真腿：btn_expand + 免费道具卡 adIcon blit ≥1 且统一 28²', () => {
+    const h = playHarness('wxgame.beads.test.dcp-play-ad-true');
+    setMenuBitmapResolver(() => true);
+    const icon = blits(render(h), DIALOG_CONTENT_TEXTURES.adIcon);
+    expect(icon.length, '真腿 adIcon blit ≥1').toBeGreaterThanOrEqual(1);
+    for (const c of icon) {
+      expect(c.w, 'adIcon 宽 = 28').toBe(POWERUP_BADGE_SIZE);
+      expect(c.h, 'adIcon 高 = 28').toBe(POWERUP_BADGE_SIZE);
+    }
+  });
+
+  it('豆价档：零 adIcon blit，palette.adBadge 28² 矢量角标保留', () => {
+    const h = playHarness('wxgame.beads.test.dcp-play-ad-price');
+    setMenuBitmapResolver(() => true);
+    const cmds = render(h, PRICE_TIER);
+    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon), '豆价档零 adIcon blit').toHaveLength(0);
+    const badges = rects(cmds).filter(
+      (c) => c.fill === DEFAULT_PALETTE.adBadge && c.w === POWERUP_BADGE_SIZE && c.h === POWERUP_BADGE_SIZE,
+    );
+    expect(badges.length, '3 卡豆价矢量角标在册').toBeGreaterThanOrEqual(3);
+  });
+
+  it('假腿（缺图）：零 adIcon blit，adBadge 28² 矢量 + ▶ 多边形保留', () => {
+    const h = playHarness('wxgame.beads.test.dcp-play-ad-false');
+    setMenuBitmapResolver(() => false);
+    const cmds = render(h);
+    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon), '假腿零 adIcon blit').toHaveLength(0);
+    const badges = rects(cmds).filter(
+      (c) => c.fill === DEFAULT_PALETTE.adBadge && c.w === POWERUP_BADGE_SIZE && c.h === POWERUP_BADGE_SIZE,
+    );
+    expect(badges.length, '免费卡 + btn_expand 矢量角标在册').toBeGreaterThanOrEqual(3);
+  });
+});
 
 describe('WXG-T-1247 K-186 —— P06 冲刺结算补间帧全部子件同轴缩放且不越牌框', () => {
   it('progress = 0.5 时全子件零非正宽高且落回缩放后牌框（模版自身 frame* 换算，⛔ 不钉内部缓动）', () => {

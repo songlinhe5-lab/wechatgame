@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "61defdb8044283ff475cab57b0b095a97473028a833f6afefdcd09155876ba2a",
+      "sha256": "7e518f52657543e7208d41ae42e4ad01f8411a40af405c736f761bf43faa5e41",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 89821,
-      "lines": 549,
-      "sha256": "49471140f867e84f7ec75e6152ff794fdadc925431651c46f501aa1b04ba1253",
+      "tokens": 90889,
+      "lines": 553,
+      "sha256": "eac5adab64446052961979118568b86775285234a0691f6d00958ade6b19fb22",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 550,
-          "tokens": 89803,
+          "endLine": 554,
+          "tokens": 90870,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 546,
-          "tokens": 84030,
+          "endLine": 550,
+          "tokens": 85098,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 547,
-          "endLine": 550,
+          "startLine": 551,
+          "endLine": 554,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -128079,7 +128079,7 @@
       "path": "production/specs/beads-dialog-content-play/tasks.md",
       "tokens": 3764,
       "lines": 89,
-      "sha256": "d0071a73e376d6787db7e452600e0083a52f16b7262a94389b615528bb8723c6",
+      "sha256": "5ae796632f4c9e5af7de061a97882e05768740a72b027923e34d43ab17797280",
       "tier": "normal",
       "sections": [
         {
@@ -128120,7 +128120,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 1712,
-          "summary": "[ ] Task 1: 追加 3 枚对局装饰切图投放与宿主注册",
+          "summary": "[x] Task 1: 追加 3 枚对局装饰切图投放与宿主注册",
           "keywords": [
             "Tasks",
             "Task"

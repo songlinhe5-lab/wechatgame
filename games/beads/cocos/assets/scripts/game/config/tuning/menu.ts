@@ -186,9 +186,9 @@ export const SPRINT_SETTLE_BAND = Object.freeze({
   badgeW: 200,
   badgeH: 64,
   badgeFromTop: 40,
-  /** 主分焦块：值中心距 content 顶 108（`goldAccent` + `detailTitle`）、轻标「本局得分」中心距顶 142。 */
-  scoreFromTop: 108,
-  scoreLabelFromTop: 142,
+  /** 主分焦块：值中心距 content 顶 104（`goldAccent` + `detailTitle`）、轻标「本局得分」中心距顶 148。 */
+  scoreFromTop: 104,
+  scoreLabelFromTop: 148,
   /** 下半双列凹槽子卡 2×202×92、间距 16（总宽 420 ≤ 456）；卡中心距 content 顶 232。 */
   cardW: 202,
   cardH: 92,
@@ -199,17 +199,19 @@ export const SPRINT_SETTLE_BAND = Object.freeze({
 // ── [WXG-T-1247] 包 2 spec §3.2-3：通关画面内容带几何（模版 tall 内容区 509×694）。
 // ⛔ 旧 `FINISH_ROW_W` / `FINISH_ROW_H` / `FINISH_ROW_GAP` 保留（不删导出），消费点已切本表。
 export const FINISH_CONTENT_BAND = Object.freeze({
-  /** 顶部荣誉金月桂环带 240×146（`finishLaurel` 位图腿 / 程序化降级），水平居中、中心距 content 顶 45。 */
+  /** 顶部荣誉金月桂环带 240×136（`finishLaurel` 位图腿 / 程序化降级），水平居中、中心距 content 顶 72。 */
   laurelW: 240,
-  laurelH: 146,
-  laurelCenterFromTop: 45,
-  /** 环带下轻字「本章荣耀总览」中心距 content 顶 134。 */
-  laurelSubFromTop: 134,
-  /** 程序化降级腿：暖金荣誉椭圆环外 / 内半径。 */
-  laurelFallbackR: 73,
-  laurelFallbackInnerR: 52,
-  /** 「共 N / M ★」总星行（= 环心文字）中心距 content 顶 45。 */
-  totalFromTop: 45,
+  laurelH: 136,
+  // T-Fix-01（P07）：锚距同源约束 —— center ≥ laurelH/2(68) 且 ≥ laurelFallbackR(64)，
+  // 环整体落回 content 盒（旧 center 45 ⇒ 底缘 top+28 被 `clipContent: true` 硬裁）。
+  laurelCenterFromTop: 72,
+  /** 环带下轻字「本章荣耀总览」中心距 content 顶 156（月桂下缘 140 与首行顶 180 之间）。 */
+  laurelSubFromTop: 156,
+  /** 程序化降级腿：暖金荣誉椭圆环外 / 内半径（≤ laurelCenterFromTop）。 */
+  laurelFallbackR: 64,
+  laurelFallbackInnerR: 46,
+  /** 「共 N / M ★」总星行（= 环心文字）中心距 content 顶 72（与 laurelCenterFromTop 同源）。 */
+  totalFromTop: 72,
   /** 星级总览行：宽 476 ≤ 509、单行高 48、行距 8（pitch = 56）；9 行铺满内容区至末行下缘距 content 顶 676。 */
   rowW: 476,
   rowH: 48,

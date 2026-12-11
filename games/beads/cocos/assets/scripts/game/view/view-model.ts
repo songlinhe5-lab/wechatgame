@@ -490,6 +490,9 @@ const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
 const WALNUT_ROW_ALT = WOOD_CONTROL_INK.walnutRowAlt;
 const AMBER_TAB_TOP = WOOD_CONTROL_INK.amberTabTop;
+// T-Fix-03：月桂内盘 / 未得星填充预派生（模块级 ⇒ 热路径零分配；派生值恒等 ⇒ 命令流字符串不变、金样零漂移）。
+const LAUREL_INNER_FILL = withAlpha(AMBER_TAB_TOP, 0.35);
+const UNEARNED_STAR_FILL = withAlpha(WALNUT_INSET_BORDER, 0.45);
 
 /** 冲刺结算内容腿：`NEW BEST` 荣誉彩带 + 主分焦块 + 双列凹槽子卡（spec `beads-dialog-content-play §3.2-2`）。 */
 function drawSprintSettleContent(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
@@ -563,7 +566,10 @@ function drawSprintSettleContent(b: RenderModelBuilder, content: DialogBox, geo:
       align: 'center',
       baseline: 'middle',
     });
-    b.text(cl + cw / 2, cb + ch - frameLen(geo, 58), values[i + 1] ?? '', {
+    // T-Fix-02（P06）：右卡值去冗余——「 最高连击 」→「 · 」（缩进 202 卡宽；
+    // 单源 `sprintSettleRows` 不动，绘制侧收窄；左卡与 '—' 占位不受影响）。
+    const v = i === 1 ? (values[i + 1] ?? '').replace(' 最高连击 ', ' · ') : values[i + 1] ?? '';
+    b.text(cl + cw / 2, cb + ch - frameLen(geo, 58), v, {
       fill: WOOD_CONTENT_TEXT,
       font: frameFont(geo, bodyFont(snap.largeText, 'hudSmall')),
       align: 'center',
@@ -1079,7 +1085,7 @@ function drawFinishContent(
       lineWidth: frameLen(geo, 3),
     });
     b.circle(cx, laurelCyF, frameLen(geo, band.laurelFallbackInnerR), {
-      fill: withAlpha(AMBER_TAB_TOP, 0.35),
+      fill: LAUREL_INNER_FILL,
     });
   }
 
@@ -1125,7 +1131,7 @@ function drawFinishContent(
     const r = (FINISH_STAR_SIZE / 2) * 0.92 * scale;
     for (let k = 0; k < 3; k++) {
       b.polygon(starPoints(frameX(geo, row.starX[k]!), frameY(geo, row.y), frameLen(geo, r), 5, 90), {
-        fill: k < stars ? STAR_GOLD : withAlpha(WALNUT_INSET_BORDER, 0.45),
+        fill: k < stars ? STAR_GOLD : UNEARNED_STAR_FILL,
       });
     }
   }
