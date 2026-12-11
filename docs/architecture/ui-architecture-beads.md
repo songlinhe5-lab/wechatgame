@@ -542,6 +542,8 @@ games/beads/src/ui/
 
 **视觉变更登记（2026-12-11 · 通关荣誉面板取消底部 9 小关陈列架 · 用户 2026-12-11 令 · K-051 / K-053）**：取消全部通关面板（`P07 · 通关画面`，同步 Figma `672:93` `704:438` / `739:529`）底部的 9 小关缩略图陈列木架（`view/view-model.ts::drawFinishContent` 移除 `shelf` 的 `drawWoodContentFrame` + `drawLevelThumb` / `drawDashedRect` 绘制）。**金样影响**：仅 `finish` 1 态漂移，其余十态逐字节零漂移；夹具由 `tests/ui-golden-capture.ts` 重抓并两遍自证 PASS，⛔ 未手改 sha。
 
+**视觉变更登记（2026-12-11 · 通关荣誉面板 9 关行铺满内容区 · 用户 2026-12-11 令 · K-051 / K-053）**：去掉底部陈列架后，将 `FINISH_CONTENT_BAND` 的 9 关星级总览行等比扩展铺满内容区剩余空间（`rowH: 34→48`、`rowGap: 6→8`、`rowPitch: 40→56`、`rowsBottomFromTop: 470→676`，同步 Figma `672:93` `739:529`）。**金样影响**：仅 `finish` 1 态漂移（仅矩形/坐标几何更新），其余十态逐字节零漂移；夹具由 `tests/ui-golden-capture.ts` 重抓并两遍自证 PASS，⛔ 未手改 sha。
+
 ## 13. 待你拍板
 
 D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architecture.md)）：两层 / 分级复用 / 遮罩保留双档名 / 常量第一阶段并存 / 选关整页；选关整页版式已裁为**版式 P**（[确认单](../../games/beads/design/ux/level-select-page-layout.md)）。UI-00 已完成。**UI-34a 六项待核已于 2026-10-20（WXG-T-310）清零**（确认单 v0.2 §4.1）；**UI-34 落码已于 2026-10-20（WXG-T-311）完成**；**UI-42 已于 2026-10-20（WXG-T-316）完成壳标志位退役**（屏幕 / 覆盖层改由 `PhaseRouteBinder` 的 Navigator 栈投影，与 `UiRoot` 共用同一栈）；**UI-50 已于 2026-10-20（WXG-T-317）完成绘制入口收口**（`UiRoot` 唯一入口、并行开关退役）；**UI-51 已于 2026-10-20（WXG-T-318）完成文档回写**（目录 / 路由表 / `control-manifest §20` / ROUTES）；**UI-52 机械守已于 2026-10-20（WXG-T-319）落码**（§20 五条 + 负样本入 `selftest:fast`）；**UI-53 已于 2026-10-20（WXG-T-320）验收闭合**（`verify` PASS 22 + harness 双游 + `[R]` 阻塞已登记）。

@@ -382,7 +382,7 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
     const rowLeft = content.x + (content.w - band.rowW) / 2;
     const layout = finishPanelLayout(2);
     // 旧行底（palette.panel 白纸矩形）彻底退场。
-    expect(rects(cmds).some((c) => c.fill === DEFAULT_PALETTE.panel && Math.abs(c.h - band.rowH) < 1), '白纸行底残留').toBe(false);
+    expect(rects(cmds).some((c) => c.fill === DEFAULT_PALETTE.panel && c.x === rowLeft && Math.abs(c.h - band.rowH) < 1), '白纸行底残留').toBe(false);
     for (let i = 0; i < 2; i++) {
       const row = layout.rows[i]!;
       const want = i % 2 === 0 ? WALNUT_INSET : WALNUT_ROW_ALT;

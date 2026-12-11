@@ -210,13 +210,13 @@ export const FINISH_CONTENT_BAND = Object.freeze({
   laurelFallbackInnerR: 52,
   /** 「共 N / M ★」总星行（= 环心文字）中心距 content 顶 45。 */
   totalFromTop: 45,
-  /** 星级总览行：宽 476 ≤ 509、单行高 34、行距 6（pitch = 40）；末行下缘距 content 顶 470。 */
+  /** 星级总览行：宽 476 ≤ 509、单行高 48、行距 8（pitch = 56）；9 行铺满内容区至末行下缘距 content 顶 676。 */
   rowW: 476,
-  rowH: 34,
-  rowGap: 6,
-  rowPitch: 40,
-  /** 末行（第 n 关）下缘距 content 顶（9 行占 354px，首行下缘 = top − 150；架顶 cap 498 不撞）。 */
-  rowsBottomFromTop: 470,
+  rowH: 48,
+  rowGap: 8,
+  rowPitch: 56,
+  /** 末行（第 n 关）下缘距 content 顶（9 行占 496px，首行顶 = top − 180，铺满内容区）。 */
+  rowsBottomFromTop: 676,
   /** 作品陈列条带域（y-up）：上界 = min(末行下缘, content 底上 188)、下界 = content 底上 8。 */
   shelfTopCapFromBottom: 188,
   shelfBottomFromBottom: 8,

@@ -11,17 +11,15 @@ import {
   DESIGN_H,
   DESIGN_W,
   FINISH_CONTENT_BAND,
-  FINISH_SHELF,
   GEAR_HIT_SIZE,
   HUD_BAND,
   UI_PRESS_SINK,
 } from '../src/config/tuning.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
-import { finishPanelLayout, hitFinishPanel } from '../src/systems/finish-panel.js';
+import { finishPanelLayout } from '../src/systems/finish-panel.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
-import { WOOD_CONTENT_BG } from '../src/view/wood-controls.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
@@ -69,11 +67,6 @@ function fillBoard(h: Harness): void {
     }
   }
 }
-
-const inRect = (c: RenderCommand, r: { xMin: number; yMin: number; xMax: number; yMax: number }): boolean => {
-  const p = c.kind === 'line' ? { x: c.x1, y: c.y1 } : 'x' in c && 'y' in c ? { x: c.x, y: c.y } : null;
-  return p !== null && p.x >= r.xMin - 0.5 && p.x <= r.xMax + 0.5 && p.y >= r.yMin - 0.5 && p.y <= r.yMax + 0.5;
-};
 
 describe('P3 · 面板按下态（snap.pressedButton）', () => {
   // T1 纸钮：v1.8（WXG-T-934）起暂停面板只剩次级钮 `go-menu`（纸面材质）；
@@ -158,54 +151,15 @@ describe('P3 · 面板按下态（snap.pressedButton）', () => {
   });
 });
 
-describe('P3 · S7 作品陈列条（EP12-S7）', () => {
-  it.each([1, 8, 9])('%i 关：格 ≤160、条宽 ≤560、入牌内陈列带（不压总览行与按钮）', (n) => {
+describe('P3 · 通关星级总览行铺满内容区（无底部 9 小关陈列架）', () => {
+  it.each([1, 8, 9])('%i 关：总览行全部入牌内内容带（不压按钮，不再绘制陈列架）', (n) => {
     const L = finishPanelLayout(n);
-    const { plate, cells } = L.shelf;
-    expect(cells).toHaveLength(n);
-    expect(plate.xMax - plate.xMin).toBeLessThanOrEqual(FINISH_SHELF.w);
-    // `[WXG-T-1222]` 包 3：货架入牌（spec §3.2-6）—— confetti 仅在过关臂起，
-    // 旧「禁飞带外」判据（CONFETTI_BAND）作废；改为「牌内 / 不压末行 / 不压钮行」三钉。
+    expect(L.rows).toHaveLength(n);
     const lastRowBottom = L.rows[L.rows.length - 1]!.y - FINISH_CONTENT_BAND.rowH / 2;
-    expect(plate.yMax).toBeLessThanOrEqual(lastRowBottom);
-    expect(plate.yMin).toBeGreaterThanOrEqual(L.panel.yMin);
-    expect(plate.yMax).toBeLessThanOrEqual(L.panel.yMax);
-    for (const b of L.buttons) expect(plate.yMin).toBeGreaterThanOrEqual(b.rect.yMax);
-    for (let i = 0; i < cells.length; i++) {
-      const c = cells[i]!;
-      expect(c.xMax - c.xMin).toBeLessThanOrEqual(FINISH_SHELF.cellMax);
-      expect(c.xMax - c.xMin).toBeGreaterThan(0);
-      expect(c.xMax - c.xMin).toBe(c.yMax - c.yMin);
-      if (i > 0) expect(c.xMin).toBeGreaterThanOrEqual(cells[i - 1]!.xMax);
-      // 零热区：格心不命中任何钮。
-      expect(hitFinishPanel((c.xMin + c.xMax) / 2, (c.yMin + c.yMax) / 2)).toBeNull();
-    }
-  });
-
-  it('已通关格 = 珠拼缩略、未通关格 = 虚线空槽（只画线）', () => {
-    const levels = [simpleTestLevel({ id: 301 }), simpleTestLevel({ id: 302 })];
-    const h = createBeadsHarness({ noAssemble: true, levels, saveKey: 'wxgame.beads.test.p3-shelf' });
-    h.game.goToLevel(1); // 只通第 2 关 ⇒ 第 1 格 = 空槽
-    fillBoard(h);
-    advancePastClearWave(h);
-    const r = clearPanelLayout({ lastLevel: true }).buttons.find((b) => b.id === 'next')!.rect;
-    expect(h.game.tapDesign((r.xMin + r.xMax) / 2, (r.yMin + r.yMax) / 2)).toBe(true);
-    expect(h.game.phase).toBe('finish');
-    h.advance(2);
-    expect(h.game.snapshot.finishLevels).toHaveLength(2);
-
-    const all = frameOf(h);
-    const { plate, cells } = finishPanelLayout(2).shelf;
-    // `[WXG-T-1247]` P07：陈列架撤白纸板 → 暗胡桃木托盘（`drawWoodContentFrame` 缺图腿 = `WOOD_CONTENT_BG` 面）。
-    const at = all.findIndex((c) => c.kind === 'rect' && c.fill === WOOD_CONTENT_BG && c.x === plate.xMin && c.y === plate.yMin);
-    expect(at).toBeGreaterThan(0);
-    const cmds = all.slice(at + 1); // 只看陈列条底板之后（底下盘面/托盘图元不算）
-    const [empty, cleared] = cells;
-    const inEmpty = cmds.filter((c) => inRect(c, empty!));
-    const inCleared = cmds.filter((c) => inRect(c, cleared!));
-    expect(inEmpty.length).toBeGreaterThan(0);
-    expect(inEmpty.filter((c) => c.kind !== 'line')).toEqual([]);
-    expect(inCleared.some((c) => c.kind !== 'line')).toBe(true);
+    const firstRowTop = L.rows[0]!.y + FINISH_CONTENT_BAND.rowH / 2;
+    expect(firstRowTop).toBeLessThanOrEqual(L.panel.yMax);
+    expect(lastRowBottom).toBeGreaterThanOrEqual(L.panel.yMin);
+    for (const b of L.buttons) expect(lastRowBottom).toBeGreaterThanOrEqual(b.rect.yMax);
   });
 });
 
