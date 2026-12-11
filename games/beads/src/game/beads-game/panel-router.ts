@@ -99,11 +99,6 @@ export class PanelRouter {
           h.retryLevel();
           return true;
         }
-        if (action === 'menu') {
-          h.sfx(AUDIO_CLIP_UI_TAP);
-          h.openMenu();
-          return true;
-        }
         if (action === 'dismiss') {
           h.sfx(AUDIO_CLIP_UI_TAP);
           h.setFailConfirming(true);

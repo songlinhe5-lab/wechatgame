@@ -20,7 +20,8 @@ import {
     TIMEOUT_GEO,
     TIMEOUT_TEXTURES,
 } from '../config/tuning.js';
-import { computeDialogLayout, drawDialogTemplate, type DialogBox, type MutableDialogButtonSpec } from './dialog-template.js';
+import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';
+import type { DialogBox } from './dialog-template.js';
 import { STAR_GOLD, withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT, bodyFont } from './ui-theme.js';
 import { menuBitmapReady } from './meta-widgets.js';
@@ -190,23 +191,17 @@ function drawConfirmDialog(
     );
 }
 
-/** 倒计时牌底双钮（模版钮行）复用写槽：左「重试本关」/ 右「回主菜单」，均弱化为 `cancel` 浅面（参考暂停对话框）。 */
-const TIMEOUT_ROW_BTNS: MutableDialogButtonSpec[] = [
-    { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
-    { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
-];
-
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 调色经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _timeoutVm: TimeoutViewModel | null = null;
 let _timeoutPalette: BeadsPalette | null = null;
 
-/** 倒计时牌内容腿：续时特化大钮 / 说明行 / 一次性提示（经槽位转发，全 `frame*` 换算）。 */
+/** 倒计时牌内容腿：特化大钮 / 说明行 / 一次性提示（经槽位转发，全 `frame*` 换算）。 */
 function drawTimeoutContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
     const vm = _timeoutVm as TimeoutViewModel;
     const palette = _timeoutPalette as BeadsPalette;
-    // 内容腿 ①：续时特化大钮（仅可续时档；「重试本关 / 回主菜单」已弱化为模版底双钮）。
-    if (vm.reviveAvailable && vm.buttonCount > 0 && vm.buttons[0]!.id === 'revive') {
-        drawTimeoutButton(b, vm.buttons[0]!, palette, geo);
+    // 内容腿 ①：特化大钮（继续本关 / 重试本关，几何单源 `failPanelLayout`）。
+    for (let i = 0; i < vm.buttonCount; i += 1) {
+        drawTimeoutButton(b, vm.buttons[i]!, palette, geo);
     }
     // 内容腿 ②：说明行「本关已续时」（仅重试档，content 顶下 18；亮木面上单墨够不到
     // 3:1 ⇒ 与钮内字同术式描边垫底。字号随 `largeText`（属说明类，非按钮族）。
@@ -240,26 +235,19 @@ export function drawTimeoutView(
         return;
     }
 
-    // `[WXG-T-1222]` 包 3 + 底双钮弱化：整版切 `drawDialogTemplate`（medium 可续时 / short 仅重试，
-    // 底部左右 2 钮「重试本关 / 回主菜单」参考暂停对话框）；`contentFrame: false`、`clipContent: false`。
-    const rowOffset = vm.buttonCount >= 2 ? vm.buttonCount - 2 : 0;
-    for (let i = 0; i < 2; i += 1) {
-        const slot = vm.buttons[rowOffset + i];
-        const btn = TIMEOUT_ROW_BTNS[i]!;
-        btn.label = slot ? slot.label : '';
-        btn.pressed = slot ? slot.pressed : false;
-    }
+    // `[WXG-T-1222]` 包 3：整版切 `drawDialogTemplate`（medium 可续时 / short 仅重试，0 钮 +
+    // 右上叉；`contentFrame: false`、`clipContent: false` —— 特化大钮按稿排布零裁切、
+    // 牌底提示留白带在内容区之外）。遮罩归路由平级前置 `fail:scrim` 容器（本容器零内联）。
     _timeoutVm = vm;
     _timeoutPalette = palette;
     drawDialogTemplate(
         builder,
         palette,
-        computeDialogLayout(vm.reviveAvailable ? 'medium' : 'short', 2, false),
+        computeDialogLayout(vm.reviveAvailable ? 'medium' : 'short', 0, false),
         {
             titleKey: 'failTimeout',
             title: vm.title,
             closePressed: false,
-            buttons: TIMEOUT_ROW_BTNS,
             contentFrame: false,
             clipContent: false,
             modalState: vm.modalState,

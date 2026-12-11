@@ -22,7 +22,7 @@ import {
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import { rectContains, type PanelRect } from './pause-panel.js';
 
-export type FailPanelAction = 'revive' | 'retry' | 'menu' | 'dismiss';
+export type FailPanelAction = 'revive' | 'retry' | 'dismiss';
 export type FailConfirmAction = 'confirm-yes' | 'confirm-no';
 
 export interface FailPanelButton {
@@ -82,21 +82,21 @@ export function failPanelLayout(reviveAvailable: boolean): FailPanelLayout {
 
 function buildLayout(withRevive: boolean): FailPanelLayout {
   const g = TIMEOUT_GEO;
-  const dlg = computeDialogLayout(withRevive ? 'medium' : 'short', 2, false);
+  const dlg = computeDialogLayout(withRevive ? 'medium' : 'short', 0, false);
   const content = dlg.content;
   const plate = boxToRect(dlg.plate);
   const cx = content.x + content.w / 2;
   const buttons: FailPanelButton[] = [];
 
   if (withRevive) {
-    // 续时特化大钮（426×154）垂直居中于内容区（292 高）。
-    const continueY = content.y + (content.h - g.continueBtn.h) / 2;
-    buttons.push({ id: 'revive', rect: rect(cx - g.continueBtn.w / 2, continueY, g.continueBtn.w, g.continueBtn.h) });
+    // content 顶下 24：continue 426×154（顶部大钮）。
+    const continueTop = content.y + content.h - 24 - g.continueBtn.h;
+    buttons.push({ id: 'revive', rect: rect(cx - g.continueBtn.w / 2, continueTop, g.continueBtn.w, g.continueBtn.h) });
   }
-  // 底部左右双钮（参考暂停对话框）：左「重试本关」、右「回主菜单」，直取模版钮行（216×76 距 24）。
-  const rowBtns = dlg.buttons;
-  buttons.push({ id: 'retry', rect: boxToRect(rowBtns[0]!.hit) });
-  buttons.push({ id: 'menu', rect: boxToRect(rowBtns[1]!.hit) });
+  // retry 417×137：medium 档在 continue 下 28；short 档顶距 content 顶 42。
+  const retryTopDown = withRevive ? 24 + g.continueBtn.h + 28 : 42;
+  const retryTop = content.y + content.h - retryTopDown - g.retryBtn.h;
+  buttons.push({ id: 'retry', rect: rect(cx - g.retryBtn.w / 2, retryTop, g.retryBtn.w, g.retryBtn.h) });
 
   // 无关闭叉（dialog-unified-spec §1 C 类强决策）；保留空矩形以维持接口签名兼容。
   const zeroRect = rect(0, 0, 0, 0);
@@ -107,8 +107,8 @@ function buildLayout(withRevive: boolean): FailPanelLayout {
     dismissRect: zeroRect,
     dismissHitRect: zeroRect,
     subtitle: withRevive ? '' : FAIL_PANEL_SUBTITLE,
-    subtitleY: content.y + content.h / 2,
-    hintY: plate.yMin + 27,
+    subtitleY: content.y + content.h - 18,
+    hintY: plate.yMin + 45,
   };
 }
 
@@ -185,11 +185,9 @@ export const FAIL_PANEL_SUBTITLE = '本关已续时';
  */
 const _reviveHintCache = new Map<number, string>();
 
-/** Button copy — 主行只写动作（稿 `233:39` / 模版底双钮）；「增加多少秒」落在副行 {@link failPanelHint}。 */
+/** Button copy — 主行只写动作（稿 `233:39` / `233:49`）；「增加多少秒」落在副行 {@link failPanelHint}。 */
 export function failPanelLabel(id: FailPanelAction): string {
-  if (id === 'revive') return '继续本关';
-  if (id === 'menu') return '回主菜单';
-  return '重试本关';
+  return id === 'revive' ? '继续本关' : '重试本关';
 }
 
 /** 续时钮副行文案（按本关实际加秒数生成并缓存，缺省回落 `REVIVE_BONUS_SEC`）。 */

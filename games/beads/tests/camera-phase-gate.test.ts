@@ -212,8 +212,6 @@ describe('[WXG-T-1156] 跨相位门禁：进行中触摸切相位即取消（inp
 
   it('P4 跨相位点击泄漏（GAME_OVER）：pendingTap 中倒计时归零后原地抬手 ⇒ 仍 game-over、关卡未重开；对照=GAME_OVER 新按下同点抬起可重试', () => {
     const h = gateHarness('t1156-p4');
-    // 仅重试档（_reviveCount=1）下底行「重试本关」热区（y∈[513,601]）与 PUZZLE_BAND 相交。
-    (h.game as unknown as { _reviveCount: number })._reviveCount = 1;
     const gl = ctrlOf(h.game);
     const ev0 = h.count('board:selected');
     const c = retryBandPoint(h.game);
@@ -232,7 +230,6 @@ describe('[WXG-T-1156] 跨相位门禁：进行中触摸切相位即取消（inp
     expect(h.count('board:selected'), '跨相位抬手零派发').toBe(ev0);
     // 正向对照：GAME_OVER 中「新」按下 retry 中心并抬起 ⇒ 回 playing（按钮本身可用）。
     const h2 = gateHarness('t1156-p4-ctrl');
-    (h2.game as unknown as { _reviveCount: number })._reviveCount = 1;
     burnToRemaining(h2, 0);
     expect(h2.game.phase).toBe('game-over');
     const p2 = gscreen(h2, c.x, c.y);

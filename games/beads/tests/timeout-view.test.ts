@@ -14,7 +14,7 @@ import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
 import { drawTimeoutView } from '../src/view/timeout-view.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
-import { createBeadsHarness, simpleTestLevel, tapInFrame } from './helpers.js';
+import { createBeadsHarness, simpleTestLevel } from './helpers.js';
 
 const snap = (override: Partial<BeadsSnapshot> = {}): BeadsSnapshot => {
     const harness = createBeadsHarness({
@@ -54,18 +54,17 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         updateTimeoutViewModel(vm, s);
         updateTimeoutViewModel(vm, { ...s, pressedButton: 'revive' });
         expect(vm.buttons[0]).toBe(slot0);
-        expect(vm.buttonCount).toBe(3);
+        expect(vm.buttonCount).toBe(2);
         const layout = failPanelLayout(true);
         expect(vm.plate).toBe(layout.panel);
         expect(vm.buttons[0]!.rect).toBe(layout.buttons[0]!.rect);
         expect(vm.buttons[1]!.rect).toBe(layout.buttons[1]!.rect);
-        expect(vm.buttons[2]!.rect).toBe(layout.buttons[2]!.rect);
         // 按下态只动 pressDy，⛔ 不动框（命中不随按下位移）。
         expect(vm.buttons[0]!.pressDy).not.toBe(0);
         expect(vm.buttons[0]!.rect).toBe(layout.buttons[0]!.rect);
     });
 
-    it('位图腿：木牌九宫格 + 续时大钮 blit + 底部双钮（重试本关 / 回主菜单）', () => {
+    it('位图腿：木牌九宫格 + 双钮 blit，框与命中同源；主行文字让开烘入图标', () => {
         const s = snap();
         const cmds = frame(() => true, s);
         const plaque = blits(cmds, TIMEOUT_TEXTURES.plaque);
@@ -75,44 +74,47 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         expect(plaque[0]!.x).toBe(layout.panel.xMin);
         expect(plaque[0]!.w).toBe(TIMEOUT_GEO.plate.w);
         expect(plaque[0]!.h).toBe(TIMEOUT_GEO.plate.h);
-        const cont = blits(cmds, TIMEOUT_TEXTURES.continueBtn);
-        expect(cont).toHaveLength(1);
-        expect(cont[0]!.x).toBe(layout.buttons[0]!.rect.xMin);
-        expect(cont[0]!.y).toBe(layout.buttons[0]!.rect.yMin);
-        expect(cont[0]!.w).toBe(layout.buttons[0]!.rect.xMax - layout.buttons[0]!.rect.xMin);
-        // 底部双钮已弱化为模版木面钮，不再走 retryBtn 独立大钮位图。
-        expect(blits(cmds, TIMEOUT_TEXTURES.retryBtn)).toHaveLength(0);
-        // 续时主行描边四向垫底 + 面字 = 5 条；面字横锚 = 钮左 + 稿面 textCx。
-        const reviveTexts = texts(cmds).filter((t) => t.text === '继续本关');
-        expect(reviveTexts).toHaveLength(5);
-        const face = reviveTexts.filter((t) => t.shadow !== undefined);
-        expect(face).toHaveLength(1);
-        expect(face[0]!.x).toBe(layout.buttons[0]!.rect.xMin + TIMEOUT_GEO.continueBtn.textCx);
-        expect(texts(cmds).some((t) => t.text === '重试本关')).toBe(true);
-        expect(texts(cmds).some((t) => t.text === '回主菜单')).toBe(true);
+        for (const [i, id] of [TIMEOUT_TEXTURES.continueBtn, TIMEOUT_TEXTURES.retryBtn].entries()) {
+            const b = blits(cmds, id);
+            expect(b, id).toHaveLength(1);
+            expect(b[0]!.x).toBe(layout.buttons[i]!.rect.xMin);
+            expect(b[0]!.y).toBe(layout.buttons[i]!.rect.yMin);
+            expect(b[0]!.w).toBe(layout.buttons[i]!.rect.xMax - layout.buttons[i]!.rect.xMin);
+        }
+        const geo = [TIMEOUT_GEO.continueBtn, TIMEOUT_GEO.retryBtn];
+        const mains = texts(cmds).filter((t) => t.text === '继续本关' || t.text === '重试本关');
+        // 描边四向垫底 + 面字 = 每行 5 条；面字横锚 = 钮左 + 稿面 textCx。
+        expect(mains).toHaveLength(10);
+        for (const [i, label] of ['继续本关', '重试本关'].entries()) {
+            const face = mains.filter((t) => t.text === label && t.shadow !== undefined);
+            expect(face, label).toHaveLength(1);
+            expect(face[0]!.x).toBe(layout.buttons[i]!.rect.xMin + geo[i]!.textCx);
+        }
         expect(texts(cmds).some((t) => t.text === `看广告能增加${reviveBonusFor(s.timeTotal)}秒时间`)).toBe(true);
     });
 
-    it('缺图 ⇒ 同几何程序化回退：零 blit、续时钮面纯色、文字回钮心（⛔ 不留左偏）', () => {
+    it('缺图 ⇒ 同几何程序化回退：零 blit、钮面纯色、文字回钮心（⛔ 不留左偏）', () => {
         const cmds = frame(() => false, snap());
         expect(cmds.filter((c) => c.kind === 'blit')).toHaveLength(0);
         const layout = failPanelLayout(true);
         const faces = cmds.filter(
             (c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect'
-                && c.fill === DEFAULT_PALETTE.success,
+                && (c.fill === DEFAULT_PALETTE.success || c.fill === DEFAULT_PALETTE.hintBlue),
         );
-        expect(faces).toHaveLength(1);
+        expect(faces).toHaveLength(2);
         expect(faces[0]!.x).toBe(layout.buttons[0]!.rect.xMin);
         expect(faces[0]!.h).toBe(TIMEOUT_GEO.continueBtn.h);
-        const reviveFace = texts(cmds).find((t) => t.text === '继续本关' && t.shadow !== undefined)!;
-        const r = layout.buttons[0]!.rect;
-        expect(reviveFace.x).toBe((r.xMin + r.xMax) / 2);
+        const mains = texts(cmds).filter((t) => (t.text === '继续本关' || t.text === '重试本关') && t.shadow !== undefined);
+        for (const [i, t] of mains.entries()) {
+            const r = layout.buttons[i]!.rect;
+            expect(t.x).toBe((r.xMin + r.xMax) / 2);
+        }
     });
 
     it('广告在播 ⇒ 主钮禁用双通道（woodFaceDisabled 面 + 60% 字），续时钮位图退场', () => {
         const cmds = frame(() => true, snap({ watchingAd: true }));
         expect(blits(cmds, TIMEOUT_TEXTURES.continueBtn)).toHaveLength(0);
-        expect(blits(cmds, TIMEOUT_TEXTURES.retryBtn)).toHaveLength(0);
+        expect(blits(cmds, TIMEOUT_TEXTURES.retryBtn)).toHaveLength(1);
         const disabled = cmds.filter(
             (c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.woodFaceDisabled,
         );
@@ -123,7 +125,7 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         expect(label.shadow).toBeUndefined();
     });
 
-    it('仅重试档：牌高 404、说明行「本关已续时」、底部左右双钮（重试本关 / 回主菜单）', () => {
+    it('仅重试档：牌高 404、说明行「本关已续时」、单钮上移进主钮槽', () => {
         const s = snap({ reviveAvailable: false });
         const cmds = frame(() => true, s);
         // 仅重试档 = 模版 short 档 ⇒ 底板纹理切短模版专用 id（`DIALOG_SHORT_TEXTURE`，无九宫格）。
@@ -131,12 +133,10 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         expect(plaque.fx).toBeUndefined();
         expect(plaque.h).toBe(TIMEOUT_GEO.plate.hRetryOnly);
         expect(blits(cmds, TIMEOUT_TEXTURES.continueBtn)).toHaveLength(0);
-        expect(blits(cmds, TIMEOUT_TEXTURES.retryBtn)).toHaveLength(0);
+        const retry = blits(cmds, TIMEOUT_TEXTURES.retryBtn)[0]!;
         const layout = failPanelLayout(false);
-        expect(layout.buttons.map((b) => b.id)).toEqual(['retry', 'menu']);
+        expect(retry.y).toBe(layout.buttons[0]!.rect.yMin);
         expect(texts(cmds).some((t) => t.text === '本关已续时')).toBe(true);
-        expect(texts(cmds).some((t) => t.text === '重试本关')).toBe(true);
-        expect(texts(cmds).some((t) => t.text === '回主菜单')).toBe(true);
         // 中心不变式（WXG-T-323）：两档牌中心 = 设计帧中心 + 逐机位移。
         expect(plaque.y + plaque.h / 2).toBe(DESIGN_H / 2);
     });
@@ -148,7 +148,9 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
             texts(cmds).find((t) => t.text.startsWith('看广告能增加'))!.font;
         const normal = frame(() => true, snap());
         const large = frame(() => true, snap({ largeText: true }));
-        expect(faceFont(large, '继续本关')).toBe(faceFont(normal, '继续本关'));
+        for (const label of ['继续本关', '重试本关']) {
+            expect(faceFont(large, label), label).toBe(faceFont(normal, label));
+        }
         expect(hintFont(large)).toBe(hintFont(normal));
         // 说明行属说明类 ⇒ 随 largeText（仅重试档才有）：28 → 35 两档必须不同。
         const subFont = (cmds: readonly DrawCommand[]) =>
@@ -172,23 +174,5 @@ describe('[WXG-T-1209] 包 C · C 类强决策时间到弹窗无关闭叉', () =
         const layout = failPanelLayout(true);
         expect(layout.dismissRect.xMax - layout.dismissRect.xMin).toBe(0);
         expect(layout.dismissHitRect.xMax - layout.dismissHitRect.xMin).toBe(0);
-    });
-
-    it.each([true, false])('reviveAvailable=%s：点击底部右钮「回主菜单」触发 onMenuRequest', (revive) => {
-        let menuCalls = 0;
-        const harness = createBeadsHarness({
-            noAssemble: true,
-            levels: [simpleTestLevel()],
-            saveKey: 'wxgame.beads.test.timeout.menu',
-            onMenuRequest: () => { menuCalls += 1; },
-        });
-        if (!revive) (harness.game as unknown as { _reviveCount: number })._reviveCount = 1;
-        while (harness.game.phase === 'playing') harness.advance(0.5);
-        expect(harness.game.phase).toBe('game-over');
-        const menuBtn = failPanelLayout(revive).buttons.find((b) => b.id === 'menu')!;
-        const cx = (menuBtn.rect.xMin + menuBtn.rect.xMax) / 2;
-        const cy = (menuBtn.rect.yMin + menuBtn.rect.yMax) / 2;
-        tapInFrame(harness, cx, cy);
-        expect(menuCalls).toBe(1);
     });
 });

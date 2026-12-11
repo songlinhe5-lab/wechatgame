@@ -125,8 +125,8 @@ const ROWS: readonly {
   readonly close: boolean;
 }[] = [
   { name: 'pause', dlg: () => computeDialogLayout('medium', 2, true), layout: () => pausePanelLayout('normal'), close: true },
-  { name: 'timeout(revive)', dlg: () => computeDialogLayout('medium', 2, true), layout: () => failPanelLayout(true), close: true },
-  { name: 'timeout(retry-only)', dlg: () => computeDialogLayout('short', 2, true), layout: () => failPanelLayout(false), close: true },
+  { name: 'timeout(revive)', dlg: () => computeDialogLayout('medium', 0, true), layout: () => failPanelLayout(true), close: true },
+  { name: 'timeout(retry-only)', dlg: () => computeDialogLayout('short', 0, true), layout: () => failPanelLayout(false), close: true },
   { name: 'giveUpConfirm', dlg: () => computeDialogLayout('short', 2, true), layout: () => { const l = failConfirmLayout(); return { panel: l.plate, buttons: l.buttons }; }, close: true },
   { name: 'buyConfirm', dlg: () => computeDialogLayout('short', 2, true), layout: () => buyConfirmLayout(), close: true },
   { name: 'clear', dlg: () => computeDialogLayout('medium', 3, false), layout: () => clearPanelLayout({ lastLevel: false }), close: false },

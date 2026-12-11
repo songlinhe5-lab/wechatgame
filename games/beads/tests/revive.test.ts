@@ -27,7 +27,6 @@ import {
   computeClearStars,
   reviveBonusFor,
 } from '../src/config/tuning.js';
-import { DIALOG_BUTTON_ROW } from '../src/config/tuning/dialog.js';
 import {
   failPanelHint,
   failPanelLabel,
@@ -107,11 +106,10 @@ describe('fail-panel layout (ux-spec §3.5)', () => {
       expect(rectsOverlap(layout.panel, CAPSULE_AVOID)).toBe(false);
       expect(layout.buttons.some((b) => b.id === 'revive')).toBe(available);
       for (const button of layout.buttons) {
-        // 续时特化大钮走 `TIMEOUT_GEO.continueBtn`；底部双钮（重试本关 / 回主菜单）走模版双钮行（216×88 热区）。
-        const expectedW = button.id === 'revive' ? TIMEOUT_GEO.continueBtn.w : DIALOG_BUTTON_ROW.two.w;
-        const expectedH = button.id === 'revive' ? TIMEOUT_GEO.continueBtn.h : DIALOG_BUTTON_ROW.hitMinH;
-        expect(button.rect.xMax - button.rect.xMin).toBe(expectedW);
-        expect(button.rect.yMax - button.rect.yMin).toBe(expectedH);
+        // 尺寸真源 = `TIMEOUT_GEO`（Figma `231:281` 抠图），⛔ 不再两钮同宽高。
+        const geo = button.id === 'revive' ? TIMEOUT_GEO.continueBtn : TIMEOUT_GEO.retryBtn;
+        expect(button.rect.xMax - button.rect.xMin).toBe(geo.w);
+        expect(button.rect.yMax - button.rect.yMin).toBe(geo.h);
         expect(button.rect.yMax - button.rect.yMin).toBeGreaterThanOrEqual(TOUCH_MIN);
         expect(button.rect.xMin).toBeGreaterThanOrEqual(layout.panel.xMin);
         expect(button.rect.xMax).toBeLessThanOrEqual(layout.panel.xMax);
