@@ -71,12 +71,12 @@ import {
   type MutableDialogButtonSpec,
 } from './dialog-template.js';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from './wood-controls.js';
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton } from './wood-controls.js';
 // `[WXG-T-1222]` 包 3：平级前置遮罩（`{name}:scrim` 容器）取色/采样单源。
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
 // `[WXG-T-1222]` 包 3 Task 4.2：`view-model` 对 `DialogShell` 四件套的直调全部退场
 //（pause/fail/buyConfirm/sprint-settle/clear/finish 全归 `drawDialogTemplate`）。
-import { drawButton, drawDashedRect } from './ui-widgets.js';
+import { drawDashedRect } from './ui-widgets.js';
 import { menuBitmapReady } from './meta-widgets.js';
 import { UI_FONT, bodyFont, drawPaperPanel, formatDurationCn, pressOffset, scrimFill } from './ui-theme.js';
 import { drawPlayPage } from './play-page.js';
@@ -261,7 +261,7 @@ export function buildBeadsFrame(
  * 同一张奶油小钮 ⇒ 本改按统一模版的**深浅成对**口径走，非照该稿）。
  */
 const PAUSE_ROW_BTNS: MutableDialogButtonSpec[] = [
-  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 /** 底双钮 id 序（与 `PAUSE_ROW_BTNS` 槽位一一对应）。 */
@@ -343,32 +343,54 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
           baseline: 'middle',
         });
       } else {
-        // `T-Fix-03`：圆角随模版缩放同比（`frameLen`，撤裸设计 px 常量）。
-        drawButton(b, palette, bx, by, bw, bh, 'wood', frameLen(geo, UI_CONTAINER.radiusWood), label, frameFont(geo, UI_FONT.pauseResume), pressed);
+        drawWoodActionButton(
+          b,
+          bx,
+          by,
+          bw,
+          bh,
+          label,
+          frameFont(geo, UI_FONT.pauseResume),
+          'confirm',
+          true,
+          pressed,
+          snap.reduceMotion,
+        );
       }
     } else {
       const tex = MENU_TEXTURES.pauseBtnAssist;
       if (menuBitmapReady(tex)) {
         b.blit(tex, bx, by, bw, bh);
-        // 稿双行：主行 36 #3D2E1E（钮顶下 40）+ 副行 22 #6B4724（钮顶下 80；稿 18 低于
-        // 可读档 ⇒ `plateSub` 22，判例同 T-614 副行 20→22）。
-        const cx = bx + bw / 2;
-        b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
-          fill: palette.clearMenuInk,
-          font: frameFont(geo, UI_FONT.pauseAssist),
-          align: 'center',
-          baseline: 'middle',
-        });
-        b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), '看广告启动 · 每日3次 · 保证1星', {
-          fill: palette.pauseAssistSubInk,
-          font: frameFont(geo, UI_FONT.plateSub),
-          align: 'center',
-          baseline: 'middle',
-        });
       } else {
-        // `T-Fix-03`：圆角随模版缩放同比（`frameLen`，撤裸设计 px 常量）。
-        drawButton(b, palette, bx, by, bw, bh, 'paper', frameLen(geo, UI_CONTAINER.radiusCard), label, frameFont(geo, UI_FONT.pauseAssist), pressed);
+        drawWoodActionButton(
+          b,
+          bx,
+          by,
+          bw,
+          bh,
+          '',
+          frameFont(geo, UI_FONT.pauseAssist),
+          'cancel',
+          false,
+          pressed,
+          snap.reduceMotion,
+        );
       }
+      // 稿双行：主行 36 #3D2E1E（钮顶下 40）+ 副行 22 #6B4724（钮顶下 80；稿 18 低于
+      // 可读档 ⇒ `plateSub` 22，判例同 T-614 副行 20→22）。
+      const cx = bx + bw / 2;
+      b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.titleCyDown), label, {
+        fill: palette.clearMenuInk,
+        font: frameFont(geo, UI_FONT.pauseAssist),
+        align: 'center',
+        baseline: 'middle',
+      });
+      b.text(cx, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), '看广告启动 · 每日3次 · 保证1星', {
+        fill: palette.pauseAssistSubInk,
+        font: frameFont(geo, UI_FONT.plateSub),
+        align: 'center',
+        baseline: 'middle',
+      });
     }
   }
 }
