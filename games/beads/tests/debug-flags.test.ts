@@ -56,8 +56,11 @@ const OUT: UiDebugState = {
     debugFlags: 0,
 };
 
-function rig(): {
+function rig(initialScreen: 'menu' | 'play' = 'play'): {
     play: ReturnType<typeof createBeadsShell>['play'];
+    shell: ReturnType<typeof createBeadsShell>;
+    input: InputManager;
+    viewport: Viewport;
     update: () => void;
     fps: number[];
     render: () => { text: string; count: number };
@@ -81,12 +84,15 @@ function rig(): {
         clock: () => now,
         metaKey: 'wxgame.beads.test.debugflags.meta',
         play: { saveKey: 'wxgame.beads.test.debugflags.play' },
-        initialScreen: 'play',
+        initialScreen,
     });
     shell.init(services);
     const builder = new RenderModelBuilder(750, 1334);
     return {
         play: shell.play,
+        shell,
+        input: services.input,
+        viewport: services.viewport,
         update: () => {
             shell.update(STEP);
             now += 16.7;
@@ -243,5 +249,25 @@ describe('`[WXG-T-1119/1121]` 归因开关位', () => {
         r.update();
         expect(r.play.snapshot.debugFlags).toBe(0);
         expect(r.play.debugState(OUT).debugFlags).toBe(0);
+    });
+});
+
+describe('`[WXG-T-1116]` 调试面板真输入通道（K-038：不经旁路直调，走 `_readMenuInput` 真链）', () => {
+    it('菜单相位 tap 面板 ⇒ 展开（面板不在 hitTestMeta 按钮表，提交门不得吞非按钮区）', () => {
+        const r = rig('menu');
+        r.play.setDebugInfo(true);
+        r.update();
+        // 收起态一行矩形 [H-34, H-12]（`perfPanelHit` 同式）；屏坐标走 viewport 正变换。
+        const s = { x: 0, y: 0 };
+        r.viewport.designToScreen(s, 160, DESIGN_H - 23);
+        r.input.beginFrame();
+        r.input.push({ id: 1, x: s.x, y: s.y, phase: 'down', time: 0 });
+        r.update();
+        r.input.endFrame(STEP);
+        r.input.beginFrame();
+        r.input.push({ id: 1, x: s.x, y: s.y, phase: 'up', time: 0 });
+        r.update();
+        r.input.endFrame(STEP);
+        expect(r.play.debugState(OUT).expanded, '菜单相位点面板必须切换展开').toBe(true);
     });
 });

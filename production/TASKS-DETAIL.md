@@ -16332,3 +16332,15 @@ tick 18.1  引 3.5  空 16.4 ms
 1. **12 件暂存改动原样提交（零代码改动）**：`src/systems/fail-panel.ts`（`FailPanelAction` 新增 `'menu'` 分支 + 弹窗底部改模版双钮「重试本关 / 回主菜单」）、`src/game/beads-game/panel-router.ts`（menu 路由）、`src/view/timeout-view.ts` / `src/view/timeout-view-model.ts`（revive 大钮垂直居中）各含 cocos 镜像 + 4 测试（`camera-phase-gate` / `dialog-template-play` / `revive` / `timeout-view`）。
 2. **金样官采（K-246/K-248）**：隔离 worktree @ `5392b635` + A 族 12 件白名单 patch（`/tmp/t1250.patch`），官方 `ui-golden-capture.ts --dump` **三遍夹具 sha256 逐字节全等**（`55f641cd…`）+ 脚本内置两遍确定性自证 PASS；漂移面恰 `fail` 一态（`048245c1:615→0ce9d540:645`，rect 净 +30 = 模版双钮替换特化大钮，与 1249 节对账预测一致），**其余 10 态 sha 零漂移**；隔离树 `ui-golden.test.ts` **13/13 绿**；夹具拷回主仓逐字节一致，隔离树已删（reviewer 盲审残留 `wt-golden` 一并清理）。主仓 `fail` 态余红（669 = 645 + play-page HUD +24）归并发脏件，K-243 只报不修。
 3. **勘误登记**：1249 节认领指引中「`dialog-content-play` 2 例红须随 A 族修复」经实测归属并发 `play-page.ts` 脏件（方案 D HUD 广告标：豆价档 adIcon blit 0→3 / 矢量角标 1<3），非 A 族改版所致，A 族收口不含该修复。
+
+## WXG-T-1252
+
+**标题**：beads·debug 面板菜单相位点击无反应修复
+
+**状态**：✅ **完成（2026-12-11，CodeBuddy 修正轨）**
+
+**背景与根因**：用户报「debug 面板的点击展开，点击没有反应」。系统化排障（Phase 1–3）排除：绘制（`view/debug-layer.ts`）与命中（`config/perf-panel.ts::perfPanelHit`）几何逐字节同源（收起态矩形 `[top−34, top−12]` 两处一致）；坐标链（`normalizeCocosTouchWx` + `Viewport.screenToDesign` 双翻转，BD-48/WXG-T-161 勘误已修）自洽；play 相位经 `InputRouter.readFrame → dispatchTap → _routeTap`（`beads-game.ts:3887` 最前判）本通。**根因 = 菜单相位真输入通道结构性断链**：`beads-shell.ts::_readMenuInput` 按下帧只登记 `hitTestMeta` 按钮（面板矩形不在按钮表 ⇒ 登记 null），抬起帧 `_commitMenuPress` 对无登记早退零派发；而 `tapDebugPanel` 的菜单腿判定写在 `_dispatchMetaTap`（`beads-shell.ts:1500`），该方法**只被测试钩子调用**——生产真通道走 `_commitMenuPress → _applyMetaAction` 绕过它 ⇒ 主菜单 / 选关 / 设置相位点面板永无反应（对局 / 暂停 / 结算相位不受影响）。存量测试全是「直调 `tapDebugPanel`」或纯几何断言 ⇒ 缺口无测试守（WXG-T-1116 施工漏接线、测试全绿但生产断链）。
+
+**修复（最小）**：`_readMenuInput` 按下帧最前判 `this.play.tapDebugPanel(...)` 命中即吞（与 `_dispatchMetaTap` 同语义、同注释锚，置于好友榜模态块之前）；TDD：`tests/debug-flags.test.ts` 新增真输入链用例（`InputManager` down/up 两帧 + `viewport.designToScreen` 正变换，K-038 不走旁路直调）先红（`expanded=false`）后绿；`rig()` 扩 `initialScreen: 'menu'` 腿 + 暴露 `shell`/`input`/`viewport`（现有用例默认 `play` 零改动）。
+
+**验证**：`debug-flags.test.ts` 7 例 6 绿 1 红（红 = 托/卡/顶 `LV `，预存归并发 `play-page.ts` HUD 脏件，K-243）；定向 5 套件（debug-flags / meta-menu-wall / bead-style-settings / camera-phase-gate / dialog-content-menu）96/98（2 红同源预存，修复前后一致零新增）；`typecheck` 三包绿；tap 判定不动渲染输出 ⇒ 金样零漂移（无 §12 手续）；`kb:sync --task=WXG-T-1252` 统计 0/0/0/0。

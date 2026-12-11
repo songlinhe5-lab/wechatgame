@@ -2199,6 +2199,10 @@ export class BeadsShell implements Game {
         if (!services) return;
         const snap = services.input.snapshot;
         services.viewport.screenToDesign(this._pointer, snap.x, snap.y);
+        // `[WXG-T-1116]` 调试面板 = 恒置顶 UI：菜单真输入通道也要先判它（与 `_dispatchMetaTap`
+        // 同语义，命中即吞）——否则面板矩形不在 `hitTestMeta` 按钮表内 ⇒ 按下登记 null、
+        // 抬起提交门（`_commitMenuPress` 无登记早退）零派发，菜单相位点击面板永无反应。
+        if (snap.justDown && this.play.tapDebugPanel(this._pointer.x, this._pointer.y)) return;
         // `[WXG-T-432]` 好友榜面板 = 模态：占用期菜单输入全拦，只处理面板按钮的按下/抬起同点派发。
         // `[WXG-T-442]` 占用判据不能只看 `visible`：退场那 150ms（`PANEL_OUT_MS`）里面板仍可见、
         // 但已 `!interactive` ⇒ 旧判据把整屏输入一起吞，「返回」后立刻点「好友榜」有概率点不上
