@@ -156,11 +156,19 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   /** 金星直径 / 边距（总宽 76×3 + 16×2 = 260 ≤ 456）。 */
   starSize: 76,
   starGap: 16,
+  /** `[WXG-T-1247]` 拱形三星：中星（`i === 1`）中心上抬 10、尺寸 ×1.08（左右两星基准位）。 */
+  archLift: 10,
+  archScale: 1.08,
   /** 三段行中心距 content 顶：星 44 / 用时 114 / 奖励 176 / 差距提示·品质分 232。 */
   starsFromTop: 44,
   timeFromTop: 114,
   rewardFromTop: 176,
   hintFromTop: 232,
+  /** `[WXG-T-1247]` 奖励行金豆币 36² 与图文缝 10；缺图腿暖金双环小圆豆币外 / 内半径。 */
+  coinSize: 36,
+  coinGap: 10,
+  coinFallbackR: 18,
+  coinFallbackInnerR: 11,
   /** `▶ 2× 领豆` 胶囊：视觉 176×56、热区 176×88（右齐 content 右缘，中心 = 奖例行）。 */
   doubleW: 176,
   doubleVisualH: 56,
@@ -172,34 +180,43 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   replayTopDown: 108,
 } as const);
 
-// ── [WXG-T-1222] 包 3 spec §3.2-5：冲刺结算内容带几何（模版 medium 内容区 456×256）。
+// ── [WXG-T-1247] 包 2 spec §3.2-2：冲刺结算内容带几何（模版 medium 内容区，锚 = content 顶下推）。
 export const SPRINT_SETTLE_BAND = Object.freeze({
-  /** `NEW BEST` 角标 168×32，水平居中、中心距 content 顶 22（仅 isNewBest 绘）。 */
-  badgeW: 168,
-  badgeH: 32,
-  badgeFromTop: 22,
-  /** 首行（单局）中心距 content 顶 78，行距 52（末行 top − 182）。 */
-  scoreFromTop: 78,
-  rowPitch: 52,
-  /** 标签 / 值横锚：content 左缘内缩 88 / 右缘内缩 104。 */
-  labelInsetX: 88,
-  valueInsetX: 104,
+  /** `NEW BEST` 荣誉彩带槽 200×64，水平居中、中心距 content 顶 40（仅 isNewBest 绘；位图腿图内已烘字）。 */
+  badgeW: 200,
+  badgeH: 64,
+  badgeFromTop: 40,
+  /** 主分焦块：值中心距 content 顶 108（`goldAccent` + `detailTitle`）、轻标「本局得分」中心距顶 142。 */
+  scoreFromTop: 108,
+  scoreLabelFromTop: 142,
+  /** 下半双列凹槽子卡 2×202×92、间距 16（总宽 420 ≤ 456）；卡中心距 content 顶 232。 */
+  cardW: 202,
+  cardH: 92,
+  cardGap: 16,
+  cardsCenterFromTop: 232,
 } as const);
 
-// ── [WXG-T-1222] 包 3 spec §3.2-6：通关画面内容带几何（模版 tall 内容区 509×694）。
+// ── [WXG-T-1247] 包 2 spec §3.2-3：通关画面内容带几何（模版 tall 内容区 509×694）。
 // ⛔ 旧 `FINISH_ROW_W` / `FINISH_ROW_H` / `FINISH_ROW_GAP` 保留（不删导出），消费点已切本表。
 export const FINISH_CONTENT_BAND = Object.freeze({
-  /** 顶部 3 段庆祝色带高（落 content 顶缘 [top−10, top]）。 */
-  bandsH: 10,
-  /** 「共 N / M ★」总星行中心距 content 顶。 */
-  totalFromTop: 34,
-  /** 星级总览行：宽 476 ≤ 509、单行高 42、行距 6（pitch = 48）。 */
+  /** 顶部荣誉金月桂环带 240×146（`finishLaurel` 位图腿 / 程序化降级），水平居中、中心距 content 顶 45。 */
+  laurelW: 240,
+  laurelH: 146,
+  laurelCenterFromTop: 45,
+  /** 环带下轻字「本章荣耀总览」中心距 content 顶 134。 */
+  laurelSubFromTop: 134,
+  /** 程序化降级腿：暖金荣誉椭圆环外 / 内半径。 */
+  laurelFallbackR: 73,
+  laurelFallbackInnerR: 52,
+  /** 「共 N / M ★」总星行（= 环心文字）中心距 content 顶 45。 */
+  totalFromTop: 45,
+  /** 星级总览行：宽 476 ≤ 509、单行高 34、行距 6（pitch = 40）；末行下缘距 content 顶 470。 */
   rowW: 476,
-  rowH: 42,
+  rowH: 34,
   rowGap: 6,
-  rowPitch: 48,
-  /** 末行（第 n 关）下缘距 content 顶（9 行占 426px，底缘 top − 486）。 */
-  rowsBottomFromTop: 486,
+  rowPitch: 40,
+  /** 末行（第 n 关）下缘距 content 顶（9 行占 354px，首行下缘 = top − 150；架顶 cap 498 不撞）。 */
+  rowsBottomFromTop: 470,
   /** 作品陈列条带域（y-up）：上界 = min(末行下缘, content 底上 188)、下界 = content 底上 8。 */
   shelfTopCapFromBottom: 188,
   shelfBottomFromBottom: 8,

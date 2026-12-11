@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "8990f75175527466d3143c2f25d98fe845dd108258fe39f60d24c2fb0c27bbdd",
+      "sha256": "578c58795d5ebe09bb30d0a5b24992341f2673b29a987fad5af937c9d5fb46b2",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 88306,
-      "lines": 543,
-      "sha256": "6cfcbce57bc827250e90ad6ed45beaaf75bbb4a050db57cd84fcba88bbbd1392",
+      "tokens": 89482,
+      "lines": 545,
+      "sha256": "bc90a7dfadbe18e07d50c6182afd639178354e42616d2f87783de525092697bd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 544,
-          "tokens": 88287,
+          "endLine": 546,
+          "tokens": 89463,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 540,
-          "tokens": 82515,
+          "endLine": 542,
+          "tokens": 83690,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 541,
-          "endLine": 544,
+          "startLine": 543,
+          "endLine": 546,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -127771,9 +127771,9 @@
     },
     {
       "path": "production/specs/beads-dialog-content-play/checklist.md",
-      "tokens": 1199,
+      "tokens": 1324,
       "lines": 40,
-      "sha256": "f1fe7b13e14cea0a8ac701436326c8ca6948121ebfcfcacef65129fadd2e800b",
+      "sha256": "71cd8c45b286800d8baf7ddd6564375b0862bc834af3e1a102b7afb43794e8cb",
       "tier": "normal",
       "sections": [
         {
@@ -127781,7 +127781,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 41,
-          "tokens": 1164,
+          "tokens": 1288,
           "summary": "关联：production/specs/beads-dialog-content-play/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127797,8 +127797,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 170,
-          "summary": "[ ] 强前置 WXG-T-1246 已合入；全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .",
+          "tokens": 216,
+          "summary": "[x] 强前置 WXG-T-1246 已合入；全部新增与修改文件严格落在 spec.md §4 白名单内（零新增生产 .",
           "keywords": [
             "§4",
             "WXG",
@@ -127812,7 +127812,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 217,
-          "summary": "[ ] L1：未手工编辑或创建任何 .scene / .prefab / .meta（3 枚投放 PNG 留待 Coco",
+          "summary": "[x] L1：未手工编辑或创建任何 .scene / .prefab / .meta（3 枚投放 PNG 留待 Coco",
           "keywords": [
             "§20",
             "scene",
@@ -127827,8 +127827,8 @@
           "level": 2,
           "startLine": 18,
           "endLine": 24,
-          "tokens": 167,
-          "summary": "[ ] tests/dialog-content-play.test.ts 真实断言 3 枚切图真/假双腿、P05 拱形",
+          "tokens": 226,
+          "summary": "[x] tests/dialog-content-play.test.ts 真实断言 3 枚切图真/假双腿、P05 拱形",
           "keywords": [
             "tests",
             "dialog",
@@ -127843,8 +127843,8 @@
           "level": 2,
           "startLine": 25,
           "endLine": 29,
-          "tokens": 127,
-          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
+          "tokens": 146,
+          "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
           "keywords": [
             "§12",
             "docs",
@@ -127890,17 +127890,17 @@
     },
     {
       "path": "production/specs/beads-dialog-content-play/spec.md",
-      "tokens": 4984,
-      "lines": 130,
-      "sha256": "268ef7cdadb1554b283a0b0048b5e1d933267da9b38f17d54c64c9729f4b6b35",
+      "tokens": 5070,
+      "lines": 131,
+      "sha256": "8419e7afbe069021db8260fdd5f15efa1e78084f101a6c6213ef9a9af8f0b3e1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框中间内容区重设计 · 包 2：对局侧 4 弹窗内容样式升级与真机验证 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 131,
-          "tokens": 4951,
+          "endLine": 132,
+          "tokens": 5037,
           "summary": "Feature: beads-dialog-content-play",
           "keywords": [
             "Spec",
@@ -127989,8 +127989,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 88,
-          "endLine": 118,
-          "tokens": 860,
+          "endLine": 119,
+          "tokens": 947,
           "summary": "",
           "keywords": [
             "Hard",
@@ -128018,8 +128018,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 96,
-          "endLine": 110,
-          "tokens": 551,
+          "endLine": 111,
+          "tokens": 638,
           "summary": "games/beads/src/config/tuning/dialog.ts（仅追加 3 键至 DIALOG_CONT",
           "keywords": [
             "games",
@@ -128033,8 +128033,8 @@
         {
           "anchor": "§严禁触碰",
           "level": 3,
-          "startLine": 111,
-          "endLine": 118,
+          "startLine": 112,
+          "endLine": 119,
           "tokens": 196,
           "summary": "⛔ games/beads/src/view/dialog-template.ts、games/beads/src/vi",
           "keywords": [
@@ -128049,8 +128049,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 119,
-          "endLine": 124,
+          "startLine": 120,
+          "endLine": 125,
           "tokens": 152,
           "summary": "不改任何弹窗木牌背板、标题样式/字号/位置、右上叉、底部 0–3 通用按钮与遮罩动效。",
           "keywords": [
@@ -128061,8 +128061,8 @@
         {
           "anchor": "§6 Verification Plan",
           "level": 2,
-          "startLine": 125,
-          "endLine": 131,
+          "startLine": 126,
+          "endLine": 132,
           "tokens": 426,
           "summary": "Scenario 1（7 枚资产全闭环）：DIALOG_CONTENT_TEXTURES 全部 7 键与 cocos/a",
           "keywords": [

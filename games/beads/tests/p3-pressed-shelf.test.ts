@@ -21,6 +21,7 @@ import { finishPanelLayout, hitFinishPanel } from '../src/systems/finish-panel.j
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
+import { WOOD_CONTENT_BG } from '../src/view/wood-controls.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { buildMetaView, hitTestMeta, metaLayout, type MetaViewData } from '../src/view/meta-view.js';
 import { BeadsShell } from '../src/game/beads-shell.js';
@@ -195,7 +196,8 @@ describe('P3 · S7 作品陈列条（EP12-S7）', () => {
 
     const all = frameOf(h);
     const { plate, cells } = finishPanelLayout(2).shelf;
-    const at = all.findIndex((c) => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.panel && c.x === plate.xMin && c.y === plate.yMin);
+    // `[WXG-T-1247]` P07：陈列架撤白纸板 → 暗胡桃木托盘（`drawWoodContentFrame` 缺图腿 = `WOOD_CONTENT_BG` 面）。
+    const at = all.findIndex((c) => c.kind === 'rect' && c.fill === WOOD_CONTENT_BG && c.x === plate.xMin && c.y === plate.yMin);
     expect(at).toBeGreaterThan(0);
     const cmds = all.slice(at + 1); // 只看陈列条底板之后（底下盘面/托盘图元不算）
     const [empty, cleared] = cells;

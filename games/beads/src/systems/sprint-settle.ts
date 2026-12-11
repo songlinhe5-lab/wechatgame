@@ -42,30 +42,29 @@ import { multiplierForStreak } from './sprint.js';
 /** 面板能请求的两件事（动作由 `BeadsGame` 执行）。 */
 export type SprintSettleAction = 'again' | 'back';
 
-export interface SprintSettleRow {
-  /** 行标签（空串 = 该行只有值，如「▸×5 最高连击 14」）。 */
-  readonly label: string;
-  /** 行中心 y。 */
-  readonly y: number;
-  /** 标签中心 x。 */
-  readonly labelX: number;
-  /** 值（右对齐）中心 x。 */
-  readonly valueX: number;
-}
-
 export interface SprintSettleButton {
   readonly id: SprintSettleAction;
   readonly rect: PanelRect;
+}
+
+/** 双列凹槽子卡：文案标签（单源）+ 卡框（与绘制同源）。 */
+export interface SprintSettleCard {
+  readonly label: string;
+  readonly card: PanelRect;
 }
 
 export interface SprintSettleLayout {
   readonly panel: PanelRect;
   /** 标题基线 y。 */
   readonly titleY: number;
-  /** 三行内容（「单局」/「最高梯位」/「最高连击」）。 */
-  readonly rows: readonly SprintSettleRow[];
-  /** NEW BEST 角标（`§8-11`：仅破纪录时渲染）。 */
+  /** `NEW BEST` 彩带槽（`§8-11`：仅破纪录时渲染）。 */
   readonly badge: PanelRect;
+  /** 主分值（`values[0]`）中心 y。 */
+  readonly scoreY: number;
+  /** 轻标「本局得分」中心 y。 */
+  readonly scoreLabelY: number;
+  /** 双列凹槽子卡（`[0]` 最高梯位 / `[1]` 最高连击）。 */
+  readonly cards: readonly SprintSettleCard[];
   /** 两个按钮，视觉优先级序（主钮「再来一局」在前）。 */
   readonly buttons: readonly SprintSettleButton[];
 }
@@ -74,9 +73,11 @@ export interface SprintSettleLayout {
 export const SPRINT_SETTLE_TITLE = '冲刺结束';
 /** `§8-11` 的破纪录角标文案。 */
 export const SPRINT_SETTLE_NEW_BEST = 'NEW BEST';
+/** `[WXG-T-1247]` 主分轻标（spec `beads-dialog-content-play §3.2-2`）。 */
+export const SPRINT_SETTLE_SCORE_LABEL = '本局得分';
 
-/** 结算面板三行的静态标签（值见 `sprintSettleRows`）。 */
-const ROW_LABELS = ['单局', '最高梯位', ''] as const;
+/** 双列子卡的静态标签（值仍单源 `sprintSettleRows`）。 */
+const CARD_LABELS = ['最高梯位', '最高连击'] as const;
 
 /** 千位分隔（§3.5 示例「单局 12,340」；非有限值/负数按 0 处理）。 */
 export function formatScore(n: number): string {
@@ -94,7 +95,7 @@ export interface SprintSettleValues {
 }
 
 /**
- * 三行内容的值（与 `layout.rows` 一一对应）。纯函数 ⇒ 可直接断言文案。
+ * 三行内容的值（`[0]` 主分焦块 / `[1..2]` 双列子卡）。纯函数 ⇒ 可直接断言文案。
  */
 export function sprintSettleRows(v: SprintSettleValues): readonly string[] {
   const stage = Number.isInteger(v.bestStage) && v.bestStage > 0 ? v.bestStage : 0;
@@ -119,9 +120,9 @@ let _cache: SprintSettleLayout | null = null;
 let _cacheH = -1;
 
 /**
- * `[WXG-T-1222]` 包 3（spec §3.2-5）：布局单源切 `computeDialogLayout('medium', 2, false)` ——
- * `NEW BEST` 角标（168×32）水平居中于 content 顶下 22；3 行统计（`pitch = 52`，
- * `scoreY = top − 78`）；`labelX = content.x + 88`、`valueX = content.x + content.w − 104`；
+ * `[WXG-T-1247]` 包 2（spec `beads-dialog-content-play §3.2-2`）：布局单源仍为
+ * `computeDialogLayout('medium', 2, false)` —— `NEW BEST` 彩带槽 200×64 居中于 content 顶下 40；
+ * 主分焦块（值 top−108 / 轻标 top−142）；下半双列凹槽子卡 2×202×92 间距 16（中心 top−232）；
  * `again`/`back` 直取 `dlg.buttons[0..1].hit`。按 `liveDesignHeight()` 失效缓存。
  */
 export function sprintSettleLayout(): SprintSettleLayout {
@@ -131,22 +132,26 @@ export function sprintSettleLayout(): SprintSettleLayout {
   const dlg = computeDialogLayout('medium', 2, false);
   const content = dlg.content;
   const top = content.y + content.h;
-  const panel = boxToRect(dlg.plate);
-  const titleY = dlg.titleCenter.cy;
-  const labelX = content.x + band.labelInsetX;
-  const valueX = content.x + content.w - band.valueInsetX;
-  const rows: SprintSettleRow[] = ROW_LABELS.map((label, i) => ({
+  const cx = content.x + content.w / 2;
+  const cardPitch = band.cardW + band.cardGap;
+  const cardCy = top - band.cardsCenterFromTop;
+  const cards: SprintSettleCard[] = CARD_LABELS.map((label, i) => ({
     label,
-    y: top - band.scoreFromTop - i * band.rowPitch,
-    labelX,
-    valueX,
+    card: rect(
+      cx + (i === 0 ? -1 : 1) * (cardPitch / 2) - band.cardW / 2,
+      cardCy - band.cardH / 2,
+      band.cardW,
+      band.cardH,
+    ),
   }));
   _cache = {
-    panel,
-    titleY,
-    rows,
-    // BD-45（WXG-T-127）：角标 168×32 闭口宽度（28px「NEW BEST」实测 147px + 两侧填充）。
+    panel: boxToRect(dlg.plate),
+    titleY: dlg.titleCenter.cy,
+    // 彩带槽水平居中、中心距 content 顶 `badgeFromTop`（y-up ⇒ 下缘 = top − fromTop − h/2）。
     badge: rect(DESIGN_W / 2 - band.badgeW / 2, top - band.badgeFromTop - band.badgeH / 2, band.badgeW, band.badgeH),
+    scoreY: top - band.scoreFromTop,
+    scoreLabelY: top - band.scoreLabelFromTop,
+    cards,
     buttons: [
       { id: 'again', rect: boxToRect(dlg.buttons[0]!.hit) },
       { id: 'back', rect: boxToRect(dlg.buttons[1]!.hit) },

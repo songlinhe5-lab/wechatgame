@@ -262,6 +262,10 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.staminaHeartEmpty]: { path: 'detail/ui_stamina_heart_empty' },
     [DIALOG_CONTENT_TEXTURES.rankEmptyCat]: { path: 'detail/ui_rank_empty_cat' },
     [DIALOG_CONTENT_TEXTURES.adIcon]: { path: 'detail/ui_icon_ad' },
+    // [WXG-T-1247] 包 2 对局侧轻量装饰 3 键（spec `beads-dialog-content-play §3.1`）。
+    [DIALOG_CONTENT_TEXTURES.clearBeadCoin]: { path: 'detail/ui_clear_bead_coin' },
+    [DIALOG_CONTENT_TEXTURES.sprintNewBest]: { path: 'detail/ui_sprint_new_best' },
+    [DIALOG_CONTENT_TEXTURES.finishLaurel]: { path: 'detail/ui_finish_laurel' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。

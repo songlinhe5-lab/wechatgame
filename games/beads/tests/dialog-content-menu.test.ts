@@ -2,7 +2,7 @@
  * `[WXG-T-1246]` 对话框中间内容区重设计 · 包 1（菜单侧 6 弹窗）定向回归（spec `beads-dialog-content-menu §6`）。
  *
  * 判据只钉工程可证面：
- * - **Scenario 1**：`DIALOG_CONTENT_TEXTURES` 5 键 ↔ `cocos/assets/textures/detail/` 投放件与
+ * - **Scenario 1**：`DIALOG_CONTENT_TEXTURES` 全部键（包 2 扩 8 键）↔ `cocos/assets/textures/detail/` 投放件与
  *   `design/art/final/assets/detail/` 母版一一对应（宿主注册一致性由 `pnpm run check:assets` 机械守）；
  * - **Scenario 2**：4 枚装饰图 `menuBitmapReady` 真/假**双腿**（真 = 预期 `blit`；假 = 零该 blit +
  *   程序化降级腿在册）；M11a/b 零残留白纸 `palette.panel` 填充；
@@ -147,14 +147,18 @@ afterEach(() => setMenuBitmapResolver(undefined));
 // ────────────────────────────────────────────── Scenario 1 · 纹理与资产门禁一致性
 
 describe('WXG-T-1246 Scenario 1 —— 纹理表与投放件/母版一一对应', () => {
+  // `[WXG-T-1247]` 包 2 追加 3 对局键（clearBeadCoin / sprintNewBest / finishLaurel）⇒ 键集扩 8。
   const CASES: readonly { key: keyof typeof DIALOG_CONTENT_TEXTURES; file: string }[] = [
     { key: 'memorialSeal', file: 'ui_memorial_seal' },
     { key: 'dailyPouch', file: 'ui_daily_pouch' },
     { key: 'staminaHeartEmpty', file: 'ui_stamina_heart_empty' },
     { key: 'rankEmptyCat', file: 'ui_rank_empty_cat' },
     { key: 'adIcon', file: 'ui_icon_ad' },
+    { key: 'clearBeadCoin', file: 'ui_clear_bead_coin' },
+    { key: 'sprintNewBest', file: 'ui_sprint_new_best' },
+    { key: 'finishLaurel', file: 'ui_finish_laurel' },
   ];
-  it('5 键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0）', () => {
+  it('8 键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0）', () => {
     expect(Object.keys(DIALOG_CONTENT_TEXTURES).sort()).toEqual(
       CASES.map((c) => c.key).sort(),
     );

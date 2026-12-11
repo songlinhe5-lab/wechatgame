@@ -194,6 +194,9 @@ import {
 import { UI_FONT, bodyFont, drawPaperPanel, formatTime } from './ui-theme.js';
 import { drawButton, drawDashedRect } from './ui-widgets.js';
 import { arcPoints, starPoints, starPointsInto } from './shape-utils.js';
+// `[WXG-T-1247]`（spec §3.2-5）：对局页看广告角标统一 —— `adIcon` 位图腿（缺图腿逐字不动 ⇒ `play` 金样零漂移）。
+import { menuBitmapReady } from './meta-widgets.js';
+import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 
 /**
  * 对局页基础场景一帧。
@@ -2225,19 +2228,25 @@ function drawExpandButton(
     drawButton(builder, palette, btn.x, btn.bottom, btn.w, btn.h, 'wood', EXPAND_BTN_RADIUS, undefined, undefined, false, false, false);
 
     // `ad_badge`（§1.4：28×28 圆角 8、右上角内缩 8,8、白 ▶ 边 10）——与三张道具卡同 token。
+    // `[WXG-T-1247]`（spec §3.2-5）：`adIcon` 位图就绪 ⇒ 统一暖木胶片广告标 blit（同尺寸 28²）；
+    // 缺图腿完整保留既有深棕圆角方块 + 白 ▶ 程序化角标（⇒ `play` 金样零漂移）。
     const badgeX = btn.x + btn.w - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
     const badgeY = btn.bottom + btn.h - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
-    builder.rect(badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE, {
-        fill: palette.adBadge,
-        radius: POWERUP_BADGE_RADIUS,
-    });
-    const bgx = badgeX + POWERUP_BADGE_SIZE / 2;
-    const bgy = badgeY + POWERUP_BADGE_SIZE / 2;
-    const bedge = POWERUP_BADGE_GLYPH_EDGE;
-    builder.polygon(
-        [bgx - bedge / 2, bgy - bedge / 2, bgx - bedge / 2, bgy + bedge / 2, bgx + bedge / 2, bgy],
-        { fill: POWERUP_BADGE_GLYPH },
-    );
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE);
+    } else {
+        builder.rect(badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE, {
+            fill: palette.adBadge,
+            radius: POWERUP_BADGE_RADIUS,
+        });
+        const bgx = badgeX + POWERUP_BADGE_SIZE / 2;
+        const bgy = badgeY + POWERUP_BADGE_SIZE / 2;
+        const bedge = POWERUP_BADGE_GLYPH_EDGE;
+        builder.polygon(
+            [bgx - bedge / 2, bgy - bedge / 2, bgx - bedge / 2, bgy + bedge / 2, bgx + bedge / 2, bgy],
+            { fill: POWERUP_BADGE_GLYPH },
+        );
+    }
 
     // ▶ + 文字整体在**角标以外**的剩余区间居中（132 宽内角标占右侧 36px）。
     const groupW = EXPAND_BTN_GLYPH_EDGE + EXPAND_BTN_GLYPH_GAP + EXPAND_BTN_LABEL_W;
@@ -2395,27 +2404,33 @@ function drawPowerupBand(
 
         // 角标：28×28 圆角 8、贴卡右上内缩 (8,8)。**§3.6 v1.80 改判**——免费次数内仍是
         // 白 ▶（`ad_badge` 语汇），用尽后改为**豆子价**（超限位不再拉广告，只做购买入口）。
+        // `[WXG-T-1247]`（spec §3.2-5）：免费档（真·视频位）且 `adIcon` 位图就绪 ⇒ 统一广告标
+        // blit；缺图腿 / 豆价档（非视频位）逐字保留程序化腿（⇒ `play` 金样零漂移）。
         const badgeX = x + w - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
         const badgeY = bottom + h - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
-        builder.rect(badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE, {
-            fill: palette.adBadge,
-            radius: POWERUP_BADGE_RADIUS,
-        });
-        const bx = badgeX + POWERUP_BADGE_SIZE / 2;
-        const by = badgeY + POWERUP_BADGE_SIZE / 2;
-        if (free) {
-            const edge = POWERUP_BADGE_GLYPH_EDGE;
-            builder.polygon(
-                [bx - edge / 2, by - edge / 2, bx - edge / 2, by + edge / 2, bx + edge / 2, by],
-                { fill: withAlpha(POWERUP_BADGE_GLYPH, 1) },
-            );
+        if (free && menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE);
         } else {
-            builder.text(bx, by, `${powerupBuyPrice(type)}`, {
-                fill: POWERUP_BADGE_GLYPH,
-                font: UI_FONT.cell,
-                align: 'center',
-                baseline: 'middle',
+            builder.rect(badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE, {
+                fill: palette.adBadge,
+                radius: POWERUP_BADGE_RADIUS,
             });
+            const bx = badgeX + POWERUP_BADGE_SIZE / 2;
+            const by = badgeY + POWERUP_BADGE_SIZE / 2;
+            if (free) {
+                const edge = POWERUP_BADGE_GLYPH_EDGE;
+                builder.polygon(
+                    [bx - edge / 2, by - edge / 2, bx - edge / 2, by + edge / 2, bx + edge / 2, by],
+                    { fill: withAlpha(POWERUP_BADGE_GLYPH, 1) },
+                );
+            } else {
+                builder.text(bx, by, `${powerupBuyPrice(type)}`, {
+                    fill: POWERUP_BADGE_GLYPH,
+                    font: UI_FONT.cell,
+                    align: 'center',
+                    baseline: 'middle',
+                });
+            }
         }
 
         // 卡下方标签：28px `text_primary`（§1.4）——「文字标签并列」的那一半。

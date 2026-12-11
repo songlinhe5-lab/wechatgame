@@ -419,11 +419,12 @@ export function sampleDialogMotion(
 // ───────────────────── [WXG-T-1246] 对话框中间内容区轻量装饰纹理 id 表
 
 /**
- * 对话框中间内容区轻量装饰纹理 id 表（宿主注册键；包 1 登记菜单 4 键 + 全游统一看广告标 `adIcon`，包 2/3 追加对局与暂停键）。
+ * 对话框中间内容区轻量装饰纹理 id 表（宿主注册键；包 1 登记菜单 4 键 + 全游统一看广告标 `adIcon`，
+ * 包 2 `[WXG-T-1247]` 追加对局 3 键）。
  *
- * spec `beads-dialog-content-menu §3.2`；投放映射（`cocos-ready/*.png` →
- * `cocos/assets/textures/detail/*.png`，5 枚合计 69.0 KB）与 harness 路径见同节。
- * 全部经 `menuBitmapReady(...)` 门控并带同几何程序化降级腿（K-253）。
+ * spec `beads-dialog-content-menu §3.2` / `beads-dialog-content-play §3.1`；投放映射
+ * （`cocos-ready/*.png` → `cocos/assets/textures/detail/*.png`，7 枚合计 112.7 KB ≤ 150 KB 预算）
+ * 与 harness 路径见同节。全部经 `menuBitmapReady(...)` 门控并带同几何程序化降级腿（K-253）。
  */
 export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   memorialSeal: 'bitmap__ui_memorial_seal',
@@ -432,4 +433,11 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   rankEmptyCat: 'bitmap__ui_rank_empty_cat',
   /** 全游统一「看广告」图标（方案 1 暖木胶片放映标，128² @2x / 4.0 KB pal-256；覆盖全游 6 处）。 */
   adIcon: 'bitmap__ui_icon_ad',
+  // ── [WXG-T-1247] 包 2 · 对局侧 3 键（spec `beads-dialog-content-play §3.1`）：
+  /** P05 过关结算奖励行金豆币（@1x `56×56`；缺图腿程序化暖金双环小圆豆币）。 */
+  clearBeadCoin: 'bitmap__ui_clear_bead_coin',
+  /** P06 冲刺结算 NEW BEST 荣誉彩带（@1x `220×78`；缺图腿暖金双层彩带胶囊 + 28px 固定字）。 */
+  sprintNewBest: 'bitmap__ui_sprint_new_best',
+  /** P07 通关画面顶部荣誉金月桂环带（@1x `194×150`；缺图腿程序化暖金荣誉椭圆环标）。 */
+  finishLaurel: 'bitmap__ui_finish_laurel',
 } as const);

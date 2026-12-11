@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "18dfe95c · 工作树（WXG-T-298）",
+  "capturedFrom": "5f12d946 · WXG-T-1247 包2 干净隔离树官采",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -206,17 +206,17 @@
         "overlay": "none",
         "phase": "level-clear"
       },
-      "total": 378,
+      "total": 381,
       "kinds": {
         "polygon": 84,
-        "rect": 226,
+        "rect": 227,
         "line": 41,
         "container": 3,
         "containerEnd": 3,
         "text": 18,
-        "circle": 3
+        "circle": 5
       },
-      "sha": "c83a88bebb50cdfc63d5d5b1b0b92b8ad4701b8f39c36c8d4613b878a21dd60a",
+      "sha": "71b7822840330ed6f4a46ac90e242e86f3d403158812a92574c791c582d95ba2",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -252,19 +252,19 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 988,
+      "total": 991,
       "kinds": {
         "polygon": 88,
-        "rect": 625,
+        "rect": 627,
         "line": 245,
         "container": 3,
         "containerEnd": 3,
-        "text": 19,
+        "text": 20,
         "circle": 3,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "11d3b24519dc2fca0874309db3a4332e9bea5046b907f20179bb0dfea8d57051",
+      "sha": "8baf73d0c4998b47f9d9af9b72e65e859883bf8b2c4a8ee77f92556e898c4699",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -277,19 +277,19 @@
         "overlay": "none",
         "phase": "finish"
       },
-      "total": 679,
+      "total": 678,
       "kinds": {
         "polygon": 159,
-        "rect": 328,
+        "rect": 324,
         "line": 106,
-        "circle": 63,
+        "circle": 65,
         "container": 3,
         "containerEnd": 3,
-        "text": 15,
+        "text": 16,
         "clip": 1,
         "unclip": 1
       },
-      "sha": "a80d398a36eda649c2cc518528f244485807a9bb8273469ca70f45353ccedd89",
+      "sha": "5b9c16501d4f91cddb64a18e922235b89427d43eaa518c1df010725dc3e5214f",
       "background": "#F1E8D8",
       "transform": null
     }

@@ -80,18 +80,23 @@ function tapSettle(h: Harness, id: 'again' | 'back'): boolean {
 }
 
 describe('S7 冲刺结算面板（ux-spec §3.5 左列 / score-combo §8-11）', () => {
-  it('lays a centred plate with three rows and two ≥TOUCH_MIN buttons inside it', () => {
+  it('lays a centred plate with score block, twin cards and two ≥TOUCH_MIN buttons inside it', () => {
     const layout = sprintSettleLayout();
     const plate = layout.panel;
     expect((plate.xMin + plate.xMax) / 2).toBe(DESIGN_W / 2);
     expect((plate.yMin + plate.yMax) / 2).toBe(DESIGN_H / 2);
 
-    expect(layout.rows).toHaveLength(3);
-    for (let i = 1; i < layout.rows.length; i++) {
-      expect(layout.rows[i]!.y).toBeLessThan(layout.rows[i - 1]!.y); // 自上而下
+    // [WXG-T-1247] 内容区自上而下：主分 → 轻标 → 双列子卡（y-up ⇒ y 递减），全部落底板内。
+    expect(layout.scoreY).toBeLessThan(layout.titleY);
+    expect(layout.scoreLabelY).toBeLessThan(layout.scoreY);
+    expect(layout.cards).toHaveLength(2);
+    expect(layout.cards[0]!.card.xMax).toBeLessThan(layout.cards[1]!.card.xMin); // 双列不重叠
+    expect(layout.cards[0]!.card.yMin).toBe(layout.cards[1]!.card.yMin); // 同排
+    for (const card of layout.cards) {
+      expect(card.card.xMin).toBeGreaterThan(plate.xMin);
+      expect(card.card.xMax).toBeLessThan(plate.xMax);
+      expect(card.card.yMin).toBeGreaterThan(plate.yMin);
     }
-    expect(layout.rows[0]!.y).toBeLessThan(layout.titleY);
-    expect(layout.rows[2]!.y).toBeGreaterThan(plate.yMin);
 
     expect(layout.buttons.map((b) => b.id)).toEqual(['again', 'back']);
     for (const button of layout.buttons) {
@@ -175,7 +180,7 @@ describe('S7 冲刺结算面板（ux-spec §3.5 左列 / score-combo §8-11）',
     expect(hitSprintSettle(...centre(primary))).toBe('again');
     expect(hitSprintSettle(...centre(secondary))).toBe('back');
     expect(hitSprintSettle(primary.xMax + 5, primary.yMin + 5)).toBeNull(); // 两钮间隙
-    expect(hitSprintSettle(DESIGN_W / 2, layout.rows[0]!.y)).toBeNull(); // 内容行
+    expect(hitSprintSettle(DESIGN_W / 2, layout.scoreY)).toBeNull(); // 内容区
     expect(hitSprintSettle(0, 0)).toBeNull();
   });
 
@@ -216,7 +221,7 @@ describe('S7 冲刺结算面板（ux-spec §3.5 左列 / score-combo §8-11）',
 
     for (const [x, y] of [
       [20, 20],
-      [DESIGN_W / 2, sprintSettleLayout().rows[0]!.y],
+      [DESIGN_W / 2, sprintSettleLayout().scoreY],
     ] as const) {
       expect(h.game.tapDesign(x, y)).toBe(false);
       expect(h.game.phase).toBe('game-over');

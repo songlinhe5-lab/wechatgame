@@ -158,11 +158,27 @@ function drawReplayDemoContent(b: RenderModelBuilder, content: DialogBox, geo: M
 }
 
 /**
- * 结束条（`[WXG-T-1222]` 包 3 spec §3.2-7）：拆**平级前置** `'replay-end:scrim'` 容器
- * （深蓝灰 `DIALOG_SCRIM` × normal 0.5 恒浓度，先出现 ⇒ 整棵在 `'replay-end'` 容器之下）
- * + `'replay-end'` 容器，内调 `drawDialogTemplate('short', 2, false)` ——
- * `own-last` 标题「回放结束」（`contentFrame: false`、零副文）；`bot-demo` 标题「演示结束」
- * （`contentFrame: true`）+ 副文「机器人完成了第 N 关」居中于 content。
+ * `[WXG-T-1247]` own-last 内容腿（spec `beads-dialog-content-play §3.2-4`）：居中
+ * 「本局回放已播完」（奶油白 + 深投影），补齐与 `P08b 演示结束` 对称统一的暖木凹槽体验。
+ * `content` 由模版传入时**已是换算后坐标**，⛔ 不得再套 `frameX/frameY`（T-Fix-03 判例）。
+ */
+function drawReplayOwnContent(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+  b.text(content.x + content.w / 2, content.y + content.h / 2, '本局回放已播完', {
+    fill: WOOD_CONTENT_TEXT,
+    font: frameFont(geo, UI_FONT.hudSmall),
+    align: 'center',
+    baseline: 'middle',
+    shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+  });
+}
+
+/**
+ * 结束条（`[WXG-T-1222]` 包 3 spec §3.2-7；`[WXG-T-1247]` 包 2 spec §3.2-4 收口）：
+ * 拆**平级前置** `'replay-end:scrim'` 容器（深蓝灰 `DIALOG_SCRIM` × normal 0.5 恒浓度，
+ * 先出现 ⇒ 整棵在 `'replay-end'` 容器之下）+ `'replay-end'` 容器，内调
+ * `drawDialogTemplate('short', 2, false)` —— `[WXG-T-1247]` 起 `own-last` 与 `bot-demo`
+ * **统一** `contentFrame: true, clipContent: true`（暗胡桃木凹槽内容框）；
+ * `bot-demo` 副文「机器人完成了第 N 关」/ `own-last` 副文「本局回放已播完」各走模块级内容腿。
  */
 function drawReplayEndBar(
   builder: RenderModelBuilder,
@@ -187,11 +203,12 @@ function drawReplayEndBar(
     {
       titleKey: demo ? 'demoEnd' : 'replayEnd',
       title: demo ? '演示结束' : '回放结束',
-      contentFrame: demo,
-      clipContent: demo,
+      // `[WXG-T-1247]`（spec §3.2-4）：两态统一开暗胡桃木凹槽内容框 + 开裁切（P08a/P08b 对称）。
+      contentFrame: true,
+      clipContent: true,
       buttons: REPLAY_END_BTN_BUF,
     },
-    demo ? drawReplayDemoContent : undefined,
+    demo ? drawReplayDemoContent : drawReplayOwnContent,
   );
   builder.endContainer();
 }

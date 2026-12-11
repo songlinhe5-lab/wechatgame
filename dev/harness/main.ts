@@ -314,6 +314,10 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.staminaHeartEmpty]: '/detail-assets/ui_stamina_heart_empty@2x.png',
   [DIALOG_CONTENT_TEXTURES.rankEmptyCat]: '/detail-assets/ui_rank_empty_cat@2x.png',
   [DIALOG_CONTENT_TEXTURES.adIcon]: '/detail-assets/ui_icon_ad@2x.png',
+  // `[WXG-T-1247]` 包 2 对局侧轻量装饰 3 件（spec `beads-dialog-content-play §3.1`；母版 = final/assets/detail/ @2x）。
+  [DIALOG_CONTENT_TEXTURES.clearBeadCoin]: '/detail-assets/ui_clear_bead_coin@2x.png',
+  [DIALOG_CONTENT_TEXTURES.sprintNewBest]: '/detail-assets/ui_sprint_new_best@2x.png',
+  [DIALOG_CONTENT_TEXTURES.finishLaurel]: '/detail-assets/ui_finish_laurel@2x.png',
 };
 const tintCache = new TintSpriteCache(
   // 离屏 canvas 工厂（结构化注入 ⇒ framework/core 层 ⛔ 不碰 DOM，L2 合规）

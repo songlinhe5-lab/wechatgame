@@ -95,6 +95,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 
 ### 允许修改
 - `games/beads/src/config/tuning/dialog.ts`（仅追加 3 键至 `DIALOG_CONTENT_TEXTURES` 与微调 `CLEAR_CONTENT_BAND` / `SPRINT_SETTLE_BAND` / `FINISH_CONTENT_BAND` 内容带内部参数；⛔ 禁改 `DIALOG_PRESETS` / `DIALOG_BUTTON_ROW`）
+- `games/beads/src/config/tuning/menu.ts`（仅 `CLEAR_CONTENT_BAND` / `SPRINT_SETTLE_BAND` / `FINISH_CONTENT_BAND` 三个 BAND 常量——2026-12-11 用户裁定「扩白名单」：spec §2 原将这三个常量误记在 `dialog.ts`，实际定义落在 `menu.ts`；⛔ 禁改菜单侧其他常量）
 - `games/beads/src/systems/clear-panel.ts`（仅若需随 `CLEAR_CONTENT_BAND` 同步行锚，⛔ 禁改底部按钮与 `replay`/`double-coins` 热区）
 - `games/beads/src/systems/sprint-settle.ts`（仅同步主分/双卡布局几何，⛔ 禁改底部双钮热区与 `sprintSettleRows` 格式）
 - `games/beads/src/systems/finish-panel.ts`（仅同步荣誉顶带/9 行/陈列架纵向坐标，⛔ 禁改底部双钮与右上叉热区）

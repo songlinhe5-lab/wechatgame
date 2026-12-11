@@ -20,7 +20,6 @@ import {
   tierSecondsFor,
   THUMB_MATRIX_N,
   THUMB_TOP_INSET,
-  UI_CONTAINER,
   CONFETTI_COUNT,
   CONFETTI_NOFLY_YMIN,
   CONFETTI_NOFLY_YMAX,
@@ -49,6 +48,7 @@ import {
 } from '../systems/finish-panel.js';
 import {
   SPRINT_SETTLE_NEW_BEST,
+  SPRINT_SETTLE_SCORE_LABEL,
   SPRINT_SETTLE_TITLE,
   sprintSettleLabel,
   sprintSettleLayout,
@@ -71,14 +71,19 @@ import {
   type MutableDialogButtonSpec,
 } from './dialog-template.js';
 // `T-Fix-01`：木面内容框（`contentFrame: true` 档）内文字统一奶油白 + 深投影（单源 wood-controls）。
-import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton } from './wood-controls.js';
+// `[WXG-T-1247]`：`estimateLabelWidth` = 包 1 前置图标避让同款零分配估宽（奖励行图文组居中消费）。
+import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT, drawWoodActionButton, drawWoodContentFrame, estimateLabelWidth } from './wood-controls.js';
+// `[WXG-T-1247]` 包 2：对局侧内容区暖木色单源（⛔ 裸 hex；wood-palette token 模块级预派生）。
+import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+// `[WXG-T-1247]` 包 2：对局侧 3 枚轻量装饰纹理键（`clearBeadCoin` / `sprintNewBest` / `finishLaurel`）。
+import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 // `[WXG-T-1222]` 包 3：平级前置遮罩（`{name}:scrim` 容器）取色/采样单源。
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
 // `[WXG-T-1222]` 包 3 Task 4.2：`view-model` 对 `DialogShell` 四件套的直调全部退场
 //（pause/fail/buyConfirm/sprint-settle/clear/finish 全归 `drawDialogTemplate`）。
 import { drawDashedRect } from './ui-widgets.js';
 import { menuBitmapReady } from './meta-widgets.js';
-import { UI_FONT, bodyFont, drawPaperPanel, formatDurationCn, pressOffset, scrimFill } from './ui-theme.js';
+import { UI_FONT, bodyFont, formatDurationCn, pressOffset, scrimFill } from './ui-theme.js';
 import { drawPlayPage } from './play-page.js';
 import { drawRankPanel } from './rank-view.js';
 import { starPoints, starPointsInto } from './shape-utils.js';
@@ -480,48 +485,89 @@ const SPRINT_BTN_BUF: MutableDialogButtonSpec[] = [
  */
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 版面经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _sprintSnap: BeadsSnapshot | null = null;
-let _sprintPalette: BeadsPalette | null = null;
 let _sprintLayout: ReturnType<typeof sprintSettleLayout> | null = null;
 
-/** 冲刺结算内容腿：NEW BEST 角标 + 3 行统计（`T-Fix-01`：木面内容框内奶油白 + 深投影）。 */
-function drawSprintSettleContent(b: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
+// ── [WXG-T-1247] 包 2 对局侧内容区暖木色（单源 = wood-palette；模块级预派生 ⇒ 热路径零分配）。
+const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
+const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
+const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
+const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
+const WALNUT_ROW_ALT = WOOD_CONTROL_INK.walnutRowAlt;
+const AMBER_TAB_TOP = WOOD_CONTROL_INK.amberTabTop;
+
+/** 冲刺结算内容腿：`NEW BEST` 荣誉彩带 + 主分焦块 + 双列凹槽子卡（spec `beads-dialog-content-play §3.2-2`）。 */
+function drawSprintSettleContent(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
   const snap = _sprintSnap as BeadsSnapshot;
-  const palette = _sprintPalette as BeadsPalette;
   const layout = _sprintLayout as ReturnType<typeof sprintSettleLayout>;
-  // NEW BEST 角标（`§8-11`：仅破纪录时渲染；水平居中于 content 顶下 22）。
+  // NEW BEST 荣誉彩带（`§8-11`：仅破纪录时渲染；K-253 双腿）：
+  // 位图腿 blit 200×64（艺术字已烘图内，⛔ 不重绘重叠字）；缺图腿暖金双层彩带胶囊
+  //（`amberTabTop` 底 + `goldAccent` 描边）+ `SPRINT_SETTLE_NEW_BEST` 固定 28px（BD-45）。
   if (snap.isNewBest) {
     const badge = layout.badge;
-    b.rect(frameX(geo, badge.xMin), frameY(geo, badge.yMin), frameLen(geo, badge.xMax - badge.xMin), frameLen(geo, badge.yMax - badge.yMin), {
-      fill: palette.accentPrimary, // F6：NEW BEST 角标 → accent_primary（§3.5）。
-      radius: frameLen(geo, 8),
-    });
-    b.text(
-      frameX(geo, (badge.xMin + badge.xMax) / 2),
-      frameY(geo, (badge.yMin + badge.yMax) / 2),
-      SPRINT_SETTLE_NEW_BEST,
-      // BD-45（WXG-T-127）：**固定 28px**，不走 bodyFont（E2 大字号）—— F7⑤ 明文
-      // 「数字/标题/按钮字号不随开关变化」，角标属该族；且 35px「NEW BEST」实测
-      // 183px 会再度溢出 168 底衬（宽度按 28px 的 147px 闭口计算）。
-      { fill: palette.panel, font: frameFont(geo, UI_FONT.hudSmall), align: 'center', baseline: 'middle' },
-    );
+    const bx = frameX(geo, badge.xMin);
+    const by = frameY(geo, badge.yMin);
+    const bw = frameLen(geo, badge.xMax - badge.xMin);
+    const bh = frameLen(geo, badge.yMax - badge.yMin);
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.sprintNewBest)) {
+      b.blit(DIALOG_CONTENT_TEXTURES.sprintNewBest, bx, by, bw, bh);
+    } else {
+      b.rect(bx, by, bw, bh, { fill: AMBER_TAB_TOP, radius: frameLen(geo, 14) });
+      b.rect(bx, by, bw, bh, {
+        stroke: GOLD_ACCENT,
+        lineWidth: frameLen(geo, 2.5),
+        radius: frameLen(geo, 14),
+      });
+      b.text(
+        frameX(geo, (badge.xMin + badge.xMax) / 2),
+        frameY(geo, (badge.yMin + badge.yMax) / 2),
+        SPRINT_SETTLE_NEW_BEST,
+        // BD-45（WXG-T-127）：**固定 28px**，不走 bodyFont（E2 大字号）——数字/标题/按钮字号不随开关变化。
+        { fill: WOOD_CONTENT_TEXT, font: frameFont(geo, UI_FONT.hudSmall), align: 'center', baseline: 'middle' },
+      );
+    }
   }
+  // 主分焦块（content 居中，⛔ content 已换算 ⇒ 横向直用）：`values[0]` 暖金大号粗体 + 深投影；
+  // 轻标「本局得分」暖奶油副字。文案/格式 100% 单源 = `sprintSettleRows`。
   const values = sprintSettleRows({
     score: snap.score,
     bestStage: snap.sprintRunBestStage,
     bestStreak: snap.sprintRunBestStreak,
   });
-  for (let i = 0; i < layout.rows.length; i++) {
-    const row = layout.rows[i]!;
-    if (row.label) {
-      b.text(frameX(geo, row.labelX), frameY(geo, row.y), row.label, {
-        fill: WOOD_CONTENT_TEXT,
-        font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-      });
-    }
-    b.text(frameX(geo, row.valueX), frameY(geo, row.y), values[i] ?? '', {
+  const cx = content.x + content.w / 2;
+  b.text(cx, frameY(geo, layout.scoreY), values[0] ?? '', {
+    fill: GOLD_ACCENT,
+    font: frameFont(geo, UI_FONT.detailTitle),
+    align: 'center',
+    baseline: 'middle',
+    shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -3, blur: 3 },
+  });
+  b.text(cx, frameY(geo, layout.scoreLabelY), SPRINT_SETTLE_SCORE_LABEL, {
+    fill: WARM_CREAM_SUB,
+    font: frameFont(geo, UI_FONT.cell),
+    align: 'center',
+    baseline: 'middle',
+  });
+  // 下半双列凹槽子卡（`walnutInset` 底 + `walnutInsetBorder` 1.5px 描边，radius 12）：
+  // 标签（卡内上部 `warmCreamSub`）+ 值（卡内下部奶油白 + 深投影）；值仍单源 `sprintSettleRows`。
+  for (let i = 0; i < layout.cards.length; i++) {
+    const card = layout.cards[i]!;
+    const cl = frameX(geo, card.card.xMin);
+    const cb = frameY(geo, card.card.yMin);
+    const cw = frameLen(geo, card.card.xMax - card.card.xMin);
+    const ch = frameLen(geo, card.card.yMax - card.card.yMin);
+    b.rect(cl, cb, cw, ch, {
+      fill: WALNUT_INSET,
+      stroke: WALNUT_INSET_BORDER,
+      lineWidth: frameLen(geo, 1.5),
+      radius: frameLen(geo, 12),
+    });
+    b.text(cl + cw / 2, cb + ch - frameLen(geo, 26), card.label, {
+      fill: WARM_CREAM_SUB,
+      font: frameFont(geo, UI_FONT.cell),
+      align: 'center',
+      baseline: 'middle',
+    });
+    b.text(cl + cw / 2, cb + ch - frameLen(geo, 58), values[i + 1] ?? '', {
       fill: WOOD_CONTENT_TEXT,
       font: frameFont(geo, bodyFont(snap.largeText, 'hudSmall')),
       align: 'center',
@@ -544,7 +590,6 @@ function drawSprintSettle(
   SPRINT_BTN_BUF[1]!.pressed = snap.pressedButton === 'back';
   // `T-Fix-02`：内容腿 = 模块级命名函数（gallery-view 模具），数据经槽位同帧消费。
   _sprintSnap = snap;
-  _sprintPalette = palette;
   _sprintLayout = layout;
   drawDialogTemplate(
     builder,
@@ -688,8 +733,14 @@ function drawClearPanel(
   extra1.visible = snap.clearDoubleAvailable;
   if (extra1.visible) {
     const bandBtn = _clearLayout.buttons[4]!.rect;
-    extra1.label = clearPanelLabel('double-coins', snap.clearLastLevel, snap.mode);
     extra1.pressed = snap.pressedButton === 'double-coins';
+    // `[WXG-T-1247]` 统一广告标（spec §3.2-1）：`adIcon` 位图就绪 ⇒ 去 `▶ ` 兼容前缀 + 前置
+    // `adIcon`（28px 设计档，kit 内经 `frameLen` 同比换算 K-186）；缺图腿保留 `'▶ 2× 领豆'`
+    // 兼容既有单测。写槽每帧复位防跨帧残留（包 1 `skins-content` 判例同型）。
+    const adReady = menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon);
+    extra1.label = adReady ? '2× 领豆' : clearPanelLabel('double-coins', snap.clearLastLevel, snap.mode);
+    extra1.leadingIcon = adReady ? DIALOG_CONTENT_TEXTURES.adIcon : undefined;
+    extra1.leadingIconSize = adReady ? 28 : undefined;
     // 视觉 56 高居中于 88 热区（spec §3.2-4）。
     extra1.x = bandBtn.xMin;
     extra1.y = bandBtn.yMin + (CLEAR_CONTENT_BAND.doubleHitH - CLEAR_CONTENT_BAND.doubleVisualH) / 2;
@@ -704,7 +755,9 @@ function drawClearPanel(
       // [WXG-T-1189] 禅意完工态标题（Q3=A）；[WXG-T-1190] 每日通关态标题；普通/冲刺逐字不变。
       titleKey: snap.mode === 'zen' ? 'clearZen' : snap.mode === 'daily' ? 'clearDaily' : 'clear',
       title: snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE,
-      contentFrame: false,
+      // `[WXG-T-1247]`（spec §3.2-1）：9s 暗胡桃木聚光内容框开框；`clipContent: false` 保持
+      //（不裁切牌框右上 `replay` 钮与星级弹跳）。
+      contentFrame: true,
       clipContent: false,
       modalState: snap.clearPanelModalState,
       progress: snap.clearPanelProgress,
@@ -730,21 +783,24 @@ function drawClearContent(
 ): void {
   const band = CLEAR_CONTENT_BAND;
   // 星级：金星位图 76 直径档（逐颗入场 + 弹跳缩放）；缺图 ⇒ 程序化五角星（旧腿）。
+  // `[WXG-T-1247]` 拱形三星（spec §3.2-1）：中星（`i === 1`）中心上抬 `archLift 10` 且尺寸
+  // 微放大 `×archScale 1.08`（y-up ⇒ 上抬 = +y），左右两星保持基准高度与尺寸。
   const hasStar = menuBitmapReady(MENU_TEXTURES.clearStar);
   const starR = (band.starSize / 2) * 0.92;
   for (let i = 0; i < snap.clearStarsShown; i++) {
     const scale =
       i === snap.clearStarsShown - 1 && !snap.reduceMotion ? snap.clearStarPopScale : 1;
     if (scale <= 0) continue;
+    const arch = i === 1 ? band.archScale : 1;
     const cx = layout.starX[i]!;
-    const cy = layout.starsY;
+    const cy = layout.starsY + (i === 1 ? band.archLift : 0);
     if (hasStar) {
-      const w = band.starSize * scale;
+      const w = band.starSize * arch * scale;
       const h = w * (99 / 96);
       b.blit(MENU_TEXTURES.clearStar, frameX(geo, cx - w / 2), frameY(geo, cy - h / 2), frameLen(geo, w), frameLen(geo, h));
       continue;
     }
-    const r = starR * scale;
+    const r = starR * arch * scale;
     b.polygon(starPointsInto(CLEAR_STAR_POINTS, frameX(geo, cx), frameY(geo, cy), frameLen(geo, r + 5), 5, 90), {
       fill: withAlpha(STAR_GOLD, 0.16),
     });
@@ -762,53 +818,55 @@ function drawClearContent(
   }
 
   // 用时 / 豆 / 差距提示（spec §3.2-4：content 顶下 114 / 176 / 232 三段节奏）。
+  // `[WXG-T-1247]`（spec §3.2-1）：9s 暗胡桃木聚光框内统一高对比 —— 主行（作品名 / 用时）
+  // 奶油白 `WOOD_CONTENT_TEXT`、副行（无压完工 / 品质分 / 差距提示）暖金 `GOLD_ACCENT`，
+  // 深投影单源 `TEXT_SHADOW_DARK`（⛔ `palette.clearTextInk` / 裸 shadowInk 投影退场）。
   const critLevel = snap.finishLevels[snap.levelIndex];
   // `[WXG-T-1189 · TODO-MT-03]` 禅意完工态（Q3=A）：星循环与 `+N 豆` 随 `clearStarsShown=0`、
   // `clearCoins=0` 天然退场；此处只把「用时/差距提示」换成作品名 + 无压完工副文。
   if (snap.mode === 'zen') {
     b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.starsY), critLevel ? critLevel.name : snap.levelName, {
-      fill: palette.clearTextInk,
+      fill: WOOD_CONTENT_TEXT,
       font: frameFont(geo, UI_FONT.clearTime),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
     b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), '无压烫熨完工', {
-      fill: palette.clearTextInk,
+      fill: GOLD_ACCENT,
       font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
   } else if (snap.mode === 'daily' && critLevel) {
     // `[WXG-T-1190 · TODO-MT-04]` 每日结算（Q1=A）：用时 + 品质分（`score` 槽复用投影，
     // 用户 2026-12-06 裁定零新增快照字段）；⛔ 「再快N秒」差距提示（非主线评价）。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
     b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), `用时${formatDurationCn(Math.floor(elapsedRaw))}`, {
-      fill: palette.clearTextInk,
+      fill: WOOD_CONTENT_TEXT,
       font: frameFont(geo, UI_FONT.clearTime),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
     b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `品质分 ${snap.score}`, {
-      fill: palette.clearTextInk,
-      alpha: 0.9,
+      fill: GOLD_ACCENT,
       font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
   } else if (critLevel) {
     // `[WXG-T-945]` 用时只读 `clearElapsed`（本局时钟 + 续时加时 − 剩余）；⛔ 不用 1★ 时钟减剩余。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
     const elapsed = Math.floor(elapsedRaw);
     b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), `用时${formatDurationCn(elapsed)}`, {
-      fill: palette.clearTextInk,
+      fill: WOOD_CONTENT_TEXT,
       font: frameFont(geo, UI_FONT.clearTime),
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.85), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
     // 只在「未满 3★」时提示差距；续时局不印（星级与用时无关）。
     if (!snap.revived && snap.clearStars < 3) {
@@ -817,21 +875,23 @@ function drawClearContent(
       const gap = Math.max(0, Math.ceil(elapsedRaw - need));
       if (gap > 0) {
         b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `再快${formatDurationCn(gap)}可得${nextTier}★`, {
-          fill: palette.clearTextInk,
-          alpha: 0.9,
+          fill: GOLD_ACCENT,
           // `[WXG-T-946]` 说明行接 E2 大字号（28 → 35）；数字 / 标题 / 按钮不随开关缩放。
           font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
           align: 'center',
           baseline: 'middle',
-          shadow: { color: withAlpha(palette.shadowInk, 0.55), offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+          shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
         });
       }
     }
   }
 
-  // 发豆（原因句不再占版面；封顶时降到用时同色，仍可读）。
+  // 发豆（原因句不再占版面；封顶时降到主文奶油白，仍可读）。
   // `[WXG-T-1190]` 每日首通行按发豆额反推里程碑原因（`clearCoins.reason` 派生，零快照字段）。
-  // `[WXG-T-1191]` 2× 钮可见时豆文本中心左移避让右侧胶囊（spec §3.2-4：content.x + (content.w − 176)/2）。
+  // `[WXG-T-1247]`（spec §3.2-1）奖励行金豆币锚点（K-253 双腿）：`clearBeadCoin` 位图 36²
+  // blit / 缺图腿程序化暖金双环小圆豆币；「币 + 缝 + 文本」图文组在 `rewardCx` 水平居中
+  //（命令级无测宽 ⇒ 复用包 1 `estimateLabelWidth` 零分配估宽）；`2×` 钮可见时仍整体左移避让
+  // 右侧胶囊（spec §3.2-4：content.x + (content.w − 176)/2）。主文 `goldAccent` 金锚。
   const dailyReason =
     snap.mode === 'daily' && snap.clearCoins > 0 ? dailyClearReasonText(snap.clearCoins) : '';
   if (snap.clearCoins > 0) {
@@ -839,12 +899,31 @@ function drawClearContent(
     const rewardCx = snap.clearDoubleAvailable
       ? layout.content.xMin + (cw - band.doubleW) / 2
       : DESIGN_W / 2;
-    b.text(frameX(geo, rewardCx), frameY(geo, layout.rewardY), dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`, {
-      fill: snap.clearCoinsCapped ? palette.clearTextInk : palette.clearRewardInk,
-      font: frameFont(geo, UI_FONT.clearReward),
+    const rewardText = dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`;
+    const rewardFont = frameFont(geo, UI_FONT.clearReward);
+    const textW = estimateLabelWidth(rewardText, rewardFont);
+    const coinW = frameLen(geo, band.coinSize);
+    const coinGapF = frameLen(geo, band.coinGap);
+    const rewardCxF = frameX(geo, rewardCx);
+    const rewardCyF = frameY(geo, layout.rewardY);
+    const groupW = coinW + coinGapF + textW;
+    const coinCxF = rewardCxF - groupW / 2 + coinW / 2;
+    const textCxF = rewardCxF - groupW / 2 + coinW + coinGapF + textW / 2;
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.clearBeadCoin)) {
+      b.blit(DIALOG_CONTENT_TEXTURES.clearBeadCoin, coinCxF - coinW / 2, rewardCyF - coinW / 2, coinW, coinW);
+    } else {
+      b.circle(coinCxF, rewardCyF, frameLen(geo, band.coinFallbackR), {
+        stroke: GOLD_ACCENT,
+        lineWidth: frameLen(geo, 2),
+      });
+      b.circle(coinCxF, rewardCyF, frameLen(geo, band.coinFallbackInnerR), { fill: AMBER_TAB_TOP });
+    }
+    b.text(textCxF, rewardCyF, rewardText, {
+      fill: snap.clearCoinsCapped ? WOOD_CONTENT_TEXT : GOLD_ACCENT,
+      font: rewardFont,
       align: 'center',
       baseline: 'middle',
-      shadow: { color: withAlpha(palette.shadowInk, 0.9), offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 3) },
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 3) },
     });
   }
 
@@ -972,11 +1051,11 @@ function drawFinishPanel(
   );
 }
 
-/** 通关面板内容腿（模版回调，全 `frame*` 换算）：色带 / 总星行 / 星级总览 / 作品陈列条。 */
+/** 通关面板内容腿（模版回调，全 `frame*` 换算）：荣誉月桂环带 / 环心总星行 / 交替暖胡桃木总览 / 暗木作品陈列架。 */
 function drawFinishContent(
   b: RenderModelBuilder,
   snap: BeadsSnapshot,
-  palette: BeadsPalette,
+  _palette: BeadsPalette,
   layout: ReturnType<typeof finishPanelLayout>,
   levelCount: number,
   geo: ModalFrameGeometry,
@@ -984,59 +1063,91 @@ function drawFinishContent(
   const band = FINISH_CONTENT_BAND;
   const content = computeDialogLayout('tall', 2, true).content;
   const top = content.y + content.h;
+  const cx = frameX(geo, content.x + content.w / 2);
 
-  // 顶部 3 段庆祝色带（spec §3.2-6：高 10、各占 content.w/3，落内容区顶缘 [top−10, top]；
-  // 程序化零外部资产，呼应 §3.6「全屏庆祝」）。`T-Fix-02`：三段直绘（撤逐帧数组分配）。
-  const segW = frameLen(geo, content.w / 3);
-  const bandY = frameY(geo, top - band.bandsH);
-  const bandH = frameLen(geo, band.bandsH);
-  b.rect(frameX(geo, content.x), bandY, segW, bandH, { fill: palette.accentPrimary }); // F6：暖橙→中性强调。
-  b.rect(frameX(geo, content.x + content.w / 3), bandY, segW, bandH, { fill: palette.adBadge });
-  b.rect(frameX(geo, content.x + (content.w / 3) * 2), bandY, segW, bandH, { fill: palette.accentPrimary });
+  // 顶部荣誉金月桂环带（spec §3.2-3；撤原 3 段庆祝色杠；K-253 双腿）：
+  // 位图腿 blit `240×146`（`finishLaurel`）；缺图腿程序化暖金荣誉椭圆环标
+  //（`goldAccent` 外环 + `amberTabTop` 内盘，几何 = `FINISH_CONTENT_BAND.laurelFallback*`）。
+  const laurelCyF = frameY(geo, top - band.laurelCenterFromTop);
+  if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.finishLaurel)) {
+    b.blit(
+      DIALOG_CONTENT_TEXTURES.finishLaurel,
+      cx - frameLen(geo, band.laurelW) / 2,
+      laurelCyF - frameLen(geo, band.laurelH) / 2,
+      frameLen(geo, band.laurelW),
+      frameLen(geo, band.laurelH),
+    );
+  } else {
+    b.circle(cx, laurelCyF, frameLen(geo, band.laurelFallbackR), {
+      stroke: GOLD_ACCENT,
+      lineWidth: frameLen(geo, 3),
+    });
+    b.circle(cx, laurelCyF, frameLen(geo, band.laurelFallbackInnerR), {
+      fill: withAlpha(AMBER_TAB_TOP, 0.35),
+    });
+  }
 
+  // 环心总星行（`goldAccent` 粗体 + 深投影）+ 环带下轻字「本章荣耀总览」（`warmCreamSub`）。
   const total = snap.finishStars.reduce((a, c) => a + c, 0);
-  b.text(
-    frameX(geo, DESIGN_W / 2),
-    frameY(geo, layout.totalY),
-    `共 ${total} / ${levelCount * FINISH_MAX_STARS_PER_LEVEL} ★`,
-    { fill: STAR_GOLD, font: frameFont(geo, bodyFont(snap.largeText, 'sub')), align: 'center', baseline: 'middle' }, // F6：星数金。
-  );
+  b.text(cx, laurelCyF, `共 ${total} / ${levelCount * FINISH_MAX_STARS_PER_LEVEL} ★`, {
+    fill: GOLD_ACCENT,
+    font: frameFont(geo, UI_FONT.clearTime),
+    align: 'center',
+    baseline: 'middle',
+    shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+  });
+  b.text(cx, frameY(geo, top - band.laurelSubFromTop), '本章荣耀总览', {
+    fill: WARM_CREAM_SUB,
+    font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+    align: 'center',
+    baseline: 'middle',
+  });
 
-  // 星级总览：逐关入场（`finishRowsShown`），最新一行按弹跳缩放；未得的星画暗色。
+  // 星级总览：深浅交替暖胡桃木圆角条（奇数行 `walnutInset` / 偶数行 `walnutRowAlt`，
+  // `walnutInsetBorder` 1px 描边 radius 10 —— 彻底消除原白纸 `palette.panel` 行底！）；
+  // 关名奶油白 + 深投影；得星 `STAR_GOLD` / 未得星 `walnutInsetBorder` @ α0.45。
+  // 逐关入场（`finishRowsShown`）与弹跳缩放 100% 保留；D1 减弱动效 → 静态高亮。
   const rowLeft = content.x + (content.w - band.rowW) / 2;
   for (let i = 0; i < snap.finishRowsShown && i < layout.rows.length; i++) {
     const row = layout.rows[i]!;
-    // D1 减弱动效：通关行弹跳缩放 → 静态高亮。
     const scale = i === snap.finishRowsShown - 1 && !snap.reduceMotion ? snap.finishRowPopScale : 1;
     if (scale <= 0) continue;
     b.rect(frameX(geo, rowLeft), frameY(geo, row.y - band.rowH / 2), frameLen(geo, band.rowW), frameLen(geo, band.rowH), {
-      fill: withAlpha(palette.panel, 0.92),
-      stroke: withAlpha(palette.slotBorder, 0.6),
+      fill: i % 2 === 0 ? WALNUT_INSET : WALNUT_ROW_ALT,
+      stroke: WALNUT_INSET_BORDER,
       lineWidth: frameLen(geo, 1),
-      radius: frameLen(geo, 14),
+      radius: frameLen(geo, 10),
     });
     b.text(frameX(geo, row.labelX), frameY(geo, row.y), `第 ${row.level} 关`, {
-      fill: palette.text,
+      fill: WOOD_CONTENT_TEXT,
       font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
       baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
     });
     const stars = snap.finishStars[i] ?? 0;
     const r = (FINISH_STAR_SIZE / 2) * 0.92 * scale;
     for (let k = 0; k < 3; k++) {
       b.polygon(starPoints(frameX(geo, row.starX[k]!), frameY(geo, row.y), frameLen(geo, r), 5, 90), {
-        fill: k < stars ? STAR_GOLD : withAlpha(palette.slotBorder, 0.45), // F6：结算星金。
+        fill: k < stars ? STAR_GOLD : withAlpha(WALNUT_INSET_BORDER, 0.45),
       });
     }
   }
 
-  // S7 作品陈列条（EP12-S7 · screens.md S5）：纸底板 + 逐关一格，随总览行同步入场；
-  // 已通关（星 > 0）= 珠拼缩略，未通关 = 虚线空槽。纯展示、零热区。
+  // 底部作品陈列架（撤原白纸 `drawPaperPanel`！）：`drawWoodContentFrame` 暗胡桃木展示托盘
+  // 承载 `shelf.cells` 缩略图与暖胡桃虚线空槽；随总览行同步入场；纯展示、零热区。
   const shelf = layout.shelf;
   if (snap.finishRowsShown > 0 && shelf.cells.length > 0) {
     const pw = shelf.plate.xMax - shelf.plate.xMin;
     const ph = shelf.plate.yMax - shelf.plate.yMin;
-    drawPaperPanel(b, frameX(geo, shelf.plate.xMin), frameY(geo, shelf.plate.yMin), frameLen(geo, pw), frameLen(geo, ph), palette, frameLen(geo, UI_CONTAINER.radiusCard), UI_CONTAINER.shadowAlphaPanel);
+    drawWoodContentFrame(
+      b,
+      frameX(geo, shelf.plate.xMin),
+      frameY(geo, shelf.plate.yMin),
+      frameLen(geo, pw),
+      frameLen(geo, ph),
+      false,
+    );
     for (let i = 0; i < snap.finishRowsShown && i < shelf.cells.length; i++) {
       const c = shelf.cells[i]!;
       const cell = c.xMax - c.xMin;
@@ -1044,7 +1155,7 @@ function drawFinishContent(
       if (level !== undefined && (snap.finishStars[i] ?? 0) > 0) {
         drawLevelThumb(b, level, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell + THUMB_TOP_INSET), THUMB_MATRIX_N, frameLen(geo, cell));
       } else {
-        drawDashedRect(b, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell), palette.slotBorder);
+        drawDashedRect(b, frameX(geo, c.xMin), frameY(geo, c.yMin), frameLen(geo, cell), frameLen(geo, cell), WALNUT_INSET_BORDER);
       }
     }
   }
