@@ -60,4 +60,40 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-（当前为空）
+- [ ] **T-Fix-01 [P0]**：修复 `BotDriver` 保星托管（`starGuarantee: true`）在真实错位关卡与极紧倒计时下的双处失效
+  - **目标文件**：`games/beads/src/bot/driver.ts`（同步 `pnpm run framework:sync`）
+  - **问题根因**：
+    1. `driver.ts:163-170` `_stepMsUnderDeadline` 只统计 `cell.state === 'empty'`；真实关卡由 `applyMisplacedToGrid` 满盘装配（`empty = 0`，工作量全在 `grid.misplacedCount`），导致满盘错位局算出 `remBeads = 0`、`estCmds = 8`、`stepMs = 450ms`（完全不加速），且每帧做无谓的 `row×col` 扫描；
+    2. `driver.ts:108-133` `tick()` 仅在 `this._queue.length > 0` 时计算 `batch` 且只排 `_queue`（单条 `BotAction` 最多 1 条尾巴）；`_queue` 为空时直接 `this._accMs = 0` 且只调一次 `decide()` 执行 1 条命令即返回，导致即使 `stepMs < dtMs` 也永远被锁死在 1 命令/帧（`GUARANTEE_BATCH_MAX = 16` 无法跨 `BotAction` 批处理），中大盘面紧倒计时必超时或掉星。
+  - **修复要求**：
+    1. `_stepMsUnderDeadline` 改用 `BeadGrid` O(1) 增量计数：`emptyCells = Math.max(0, grid.fillableTotal - grid.filledCount)` 与 `misplaced = grid.misplacedCount`，按空位（约 2 命令/珠）+ 错位珠（取回+放回约 4 命令/珠）估算 `estCmds = Math.max(2, emptyCells * 2 + misplaced * 4 + 8)`（零循环扫描、零分配）；
+    2. `tick()` 在 `this._starGuarantee && this._deadlineSec !== null` 路径下累进 `this._accMs += Math.max(0, dtMs)`，在单拍循环（上限 `GUARANTEE_BATCH_MAX = 16` 条命令）中连续排空 `_queue` 并在 `_queue` 为空且预算足够时继续调 `decide()` 施加后续 `BotAction`（每施加 1 条命令扣减相应 `stepMs`，遇通关/非 `playing`/`stuck`/`exhausted` 立即中止；拍尾钳制 `_accMs` 防堆积）；`starGuarantee === false`（`demo.ts` 与常规托管）100% 保持原单拍最多 1 命令语义，零回归 `tests/bot-driver.test.ts`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/bot-driver.test.ts tests/detail-pause-assist.test.ts`
+
+- [ ] **T-Fix-02 [P1]**：修复 P01 暂停页程序化降级腿的 K-186 裸线宽、热路径分配、描边遮盖与播放三角偏心
+  - **目标文件**：`games/beads/src/view/view-model.ts`（同步 `pnpm run framework:sync`）
+  - **问题根因**：
+    1. `view-model.ts:345` 与 `view-model.ts:380` 两处 `lineWidth: 2.5` 未过 `frameLen(geo, 2.5)`（违反 K-186 缩放同轴）；
+    2. `view-model.ts:463` `drawPausePillFallback` 在渲染热路径循环中每帧调 `mixWith` ×12 次分配新字符串（违反 `AGENTS.md §3` 热路径零分配）；
+    3. `view-model.ts:458, 473` 先画带 `stroke` 的药丸底框再叠 12 条满宽不透明渐变带，盖掉了外框亮边；
+    4. `view-model.ts:399` 托管缺图腿播放三角传 `x = iconX + frameLen(geo, 12)`，相对圆心 `iconX + frameLen(geo, 30)` 明显左偏 `7.8px`。
+  - **修复要求**：
+    1. 两处 `2.5` 均改用 `frameLen(geo, 2.5)`；
+    2. 将暖琥珀 12 阶渐变色带提升为模块级只读数组 `PAUSE_RESUME_GRAD_STOPS`（初始化预算，帧内零分配）；
+    3. `drawPausePillFallback` 改为先画填充底 + 12 阶渐变带，**最后**叠绘纯描边 `b.rect(x, y, w, h, { stroke: strokeColor, lineWidth, radius: r })`；
+    4. 调整托管缺图腿 `drawPausePlayTriangle` 起始 `x` 与尺寸使其以圆心 `iconX + iconSize / 2` 光学居中。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/detail-pause-assist.test.ts tests/pause-settings.test.ts tests/pause-modal.test.ts`
+
+- [ ] **T-Fix-03 [P1]**：修正 P01 托管副文案右缘紧贴药丸圆弧边并同步重抓 `pause` 单态金样
+  - **目标文件**：`games/beads/src/view/view-model.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（同步 `pnpm run framework:sync`）
+  - **问题根因**：`PAUSE_ASSIST_TEXT_X = 118` 距 456px 右缘仅 `338px`（在 `subCyDown = 80` 处圆弧向内收 `5.4px`），默认副文案 `'看广告启动托管，今日还有 3 次'` 在 `bold 22px` 下估宽 `≈ 334.8px`（`118 + 334.8 = 452.8px`），直逼圆角右缘。
+  - **修复要求**：适当左移托管图标与双行文案左锚（如 `PAUSE_ASSIST_ICON_X = 34`、`PAUSE_ASSIST_TEXT_X = 104`，保留图标与文字 `10px` 缝且右侧安全余量增至 `≥ 17px`），在干净隔离 worktree 重抓 `wxg-t-298-ui-golden.json` 仅更新 `pause` 1 态（其余 10 态 `sha` 逐字节零漂移）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/detail-pause-assist.test.ts tests/ui-golden.test.ts`
+
+- [ ] **T-Fix-04 [P1]**：补全回归测试覆盖、镜像同步并如实勾选 `tasks.md` 与更新 `checklist.md`
+  - **目标文件**：`games/beads/tests/detail-pause-assist.test.ts`、`production/specs/beads-detail-pause-assist/tasks.md`、`production/specs/beads-detail-pause-assist/checklist.md`、`games/beads/cocos/assets/scripts/game/**`
+  - **修复要求**：
+    1. 在 `detail-pause-assist.test.ts` 补齐四组断言：① **真实错位装配盘（含大量 `misplacedCount > 0`、`noAssemble: false`）+ 极紧倒计时**验证 `BotDriver(starGuarantee=true)` 单拍跨多 `BotAction` 批处理（1 拍内 `moves` 增量 > 1）并真实 3★/1★ 过关；② `cloud-sync.ts::mergeBeadsMeta` 对 `assistAdToday`/`assistAdDate` 的同日取最大值与跨日取新日；③ `bot-assist` 激励广告 `error` 腿（`_watchingAd` 复位、`iaa:error`、`AD_UNAVAILABLE_HINT`、零扣次）与托管运行中点暂停页托管钮免费关闭（`assist: 'bot' → 'off'`、零扣次、不拉广告）；④ P01 缩放帧（`panelProgress = 0.5`）K-186 `lineWidth` 同比缩放 + 托管副文案右缘安全边界断言；
+    2. 运行 `pnpm run framework:sync`、`pnpm run framework:sync:check`、`pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:assets`、`pnpm run check:es5spread`、定向 vitest 与 `pnpm run verify`；
+    3. 如实勾选 `tasks.md` 全部已完成 Task 1–4 与 `T-Fix-01..04`，更新 `checklist.md`（记录最新验证结果与工具调用清单）。
+  - **验证命令**：`pnpm run typecheck && pnpm run check:arch && pnpm run check:assets && pnpm run check:es5spread && pnpm run framework:sync:check && pnpm --filter @wxgame/beads exec vitest run tests/detail-pause-assist.test.ts tests/bot-driver.test.ts tests/pause-settings.test.ts tests/cloud-sync.test.ts`

@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "83f9e4dc04442a8c2890a67d5850e46474cede630a9f4e028869889aab0b331e",
+      "sha256": "3eec991c6ee5e80af37d75c420cba6f435555363af92ee791785f25cee82ad84",
       "tier": "normal",
       "sections": [
         {
@@ -127302,17 +127302,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/tasks.md",
-      "tokens": 2179,
-      "lines": 63,
-      "sha256": "db87d97b55eb6068f35d308568fd6fee387bfa24ecd55c682a6dccc9dba3d074",
+      "tokens": 4025,
+      "lines": 99,
+      "sha256": "cde3803851cecd772a5bbd580cb1fd64896977cce5ed059c9cb6ed92b1db9549",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 64,
-          "tokens": 2150,
+          "endLine": 100,
+          "tokens": 3996,
           "summary": "关联 Spec：production/specs/beads-detail-pause-assist/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127371,8 +127371,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 59,
-          "endLine": 64,
-          "tokens": 44,
+          "endLine": 100,
+          "tokens": 1891,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
