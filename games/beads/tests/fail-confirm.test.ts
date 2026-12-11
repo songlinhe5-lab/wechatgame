@@ -21,7 +21,6 @@ import {
     failPanelLabel,
     failPanelLayout,
     hitFailConfirm,
-    hitFailPanel,
 } from '../src/systems/fail-panel.js';
 import { DEFAULT_PALETTE, withAlpha } from '../src/view/palette.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
@@ -67,36 +66,23 @@ function confirmFrame(h: Harness): readonly DrawCommand[] {
 }
 
 describe('WXG-T-1004 ✕ 命中面（右上角，两档牌高）', () => {
-    it.each([true, false])('reviveAvailable=%s：✕ 视觉 44² / 热区 56²（双框同心；热区 = 模版 closeHit 单源）', (revive) => {
+    it.each([true, false])('reviveAvailable=%s：C 类强决策弹窗无右上角 ✕（dismissRect/dismissHitRect 为空矩形）', (revive) => {
         const layout = failPanelLayout(revive);
         const dr = layout.dismissRect;
         const hr = layout.dismissHitRect;
-        const g = TIMEOUT_GEO.dismissBtn;
-        // 视觉框 = 44²（visualR），热区框 = 56²（r 不缩水，触控面不缩水）。
-        expect(dr.xMax - dr.xMin).toBe(g.visualR * 2);
-        expect(dr.yMax - dr.yMin).toBe(g.visualR * 2);
-        expect(hr.xMax - hr.xMin).toBe(g.r * 2);
-        expect(hr.yMax - hr.yMin).toBe(g.r * 2);
-        // 双框同心（内缩量 = r − visualR）。
-        expect((hr.xMax - dr.xMax)).toBe(g.r - g.visualR);
-        expect((dr.xMin - hr.xMin)).toBe(g.r - g.visualR);
-        // 热区/叉心 = 模版单源（`[WXG-T-1222]` 包 3：右上叉归 `computeDialogLayout`，⛔ 私抄内缩值）。
-        const dlg = computeDialogLayout(revive ? 'medium' : 'short', 0, true);
-        expect(hr.xMin).toBe(dlg.closeHit!.x);
-        expect(hr.yMin).toBe(dlg.closeHit!.y);
-        expect((dr.xMin + dr.xMax) / 2).toBe(dlg.closeCenter!.cx);
-        expect((dr.yMin + dr.yMax) / 2).toBe(dlg.closeCenter!.cy);
-        // 命中走热区框（视觉框边缘之外的 6px 环带也应命中）。
-        const c = center(hr);
-        expect(hitFailPanel(c.x, c.y, revive)).toBe('dismiss');
-        expect(hitFailPanel(hr.xMin + 1, hr.yMin + 1, revive)).toBe('dismiss');
+        expect(dr.xMax - dr.xMin).toBe(0);
+        expect(dr.yMax - dr.yMin).toBe(0);
+        expect(hr.xMax - hr.xMin).toBe(0);
+        expect(hr.yMax - hr.yMin).toBe(0);
+        const dlg = computeDialogLayout(revive ? 'medium' : 'short', 0, false);
+        expect(dlg.closeHit).toBeNull();
     });
 });
 
 describe('WXG-T-1004 放弃确认对话框布局与命中', () => {
-    it('549×404 模版短档屏居中；左取消右确定；中心命中各自 id；板外 null；右上叉=取消', () => {
+    it('549×404 模版短档屏居中；左取消右确定；中心命中各自 id；板外 null；无右上叉', () => {
         const cl = failConfirmLayout();
-        const dlg = computeDialogLayout('short', 2, true);
+        const dlg = computeDialogLayout('short', 2, false);
         expect(cl.plate.xMax - cl.plate.xMin).toBe(TIMEOUT_GEO.plate.w);
         expect(cl.plate.yMax - cl.plate.yMin).toBe(TIMEOUT_GEO.plate.hRetryOnly);
         expect((cl.plate.xMin + cl.plate.xMax) / 2).toBe(DESIGN_W / 2);
@@ -107,9 +93,7 @@ describe('WXG-T-1004 放弃确认对话框布局与命中', () => {
         expect(hitFailConfirm(center(no.rect).x, center(no.rect).y)).toBe('confirm-no');
         expect(hitFailConfirm(center(yes.rect).x, center(yes.rect).y)).toBe('confirm-yes');
         expect(hitFailConfirm(10, 10)).toBeNull();
-        // 右上叉与「取消」同语义（`[WXG-T-1222]` 包 3）。
-        expect(hitFailConfirm(center(cl.closeRect).x, center(cl.closeRect).y)).toBe('confirm-no');
-        // 文字锚单源 = 模版（标题中线 / 内容区中心，⛔ 不再私抄 tuning cyDown）。
+        expect(dlg.closeHit).toBeNull();
         expect(cl.titleY).toBe(dlg.titleCenter.cy);
         expect(cl.msgY).toBe(dlg.content.y + dlg.content.h / 2);
     });
@@ -213,37 +197,12 @@ describe('WXG-T-1004 绘制契约', () => {
     });
 });
 
-describe('WXG-T-1004 真链路由（tap → 状态机 → 快照）', () => {
-    it('✕ → 确认态；板外点击被吞；confirm-no 回 Fail；再 ✕ + confirm-yes 上报回菜单', () => {
-        let menuRequests = 0;
-        const harness = failHarness(() => { menuRequests += 1; });
-        const dr = failPanelLayout(harness.game.snapshot.reviveAvailable).dismissRect;
-        tapInFrame(harness, center(dr).x, center(dr).y);
-        expect(harness.game.snapshot.failConfirming).toBe(true);
-        expect(harness.game.phase).toBe('game-over');
-        // 模态：板外与 Fail 主钮一律吞掉。
-        tapInFrame(harness, 10, 10);
-        const reviveRect = failPanelLayout(true).buttons[0]!.rect;
-        tapInFrame(harness, center(reviveRect).x, center(reviveRect).y);
-        expect(harness.game.snapshot.failConfirming).toBe(true);
-        const cl = failConfirmLayout();
-        const no = cl.buttons.find((b) => b.id === 'confirm-no')!;
-        tapInFrame(harness, center(no.rect).x, center(no.rect).y);
-        expect(harness.game.snapshot.failConfirming).toBe(false);
-        expect(harness.game.phase).toBe('game-over');
-        expect(menuRequests).toBe(0);
-        tapInFrame(harness, center(dr).x, center(dr).y);
-        const yes = cl.buttons.find((b) => b.id === 'confirm-yes')!;
-        tapInFrame(harness, center(yes.rect).x, center(yes.rect).y);
-        expect(harness.game.snapshot.failConfirming).toBe(false);
-        expect(menuRequests).toBe(1);
-    });
-
-    it('确认态直调 retryLevel ⇒ 离开 game-over 必清确认态（不残留到下一局）', () => {
+describe('WXG-T-1004 真链路由（状态机 → 快照）', () => {
+    it('时间到弹窗无 ✕（点击原右上角位置无效）；离开 game-over 必清确认态', () => {
         const harness = failHarness();
-        const dr = failPanelLayout(harness.game.snapshot.reviveAvailable).dismissRect;
-        tapInFrame(harness, center(dr).x, center(dr).y);
-        expect(harness.game.snapshot.failConfirming).toBe(true);
+        const dlg = computeDialogLayout(harness.game.snapshot.reviveAvailable ? 'medium' : 'short', 0, true);
+        tapInFrame(harness, dlg.closeCenter!.cx, dlg.closeCenter!.cy);
+        expect(harness.game.snapshot.failConfirming).toBe(false);
         expect(harness.game.retryLevel()).toBe(true);
         expect(harness.game.phase).toBe('playing');
         expect(harness.game.snapshot.failConfirming).toBe(false);

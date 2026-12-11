@@ -43,7 +43,7 @@ import {
 } from '../src/config/tuning.js';
 import { COPY_TOKENS } from '../src/config/copy-tokens.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
-import { RANK_BUTTON_BACK, RANK_PANEL_SUBTITLE_TOTAL, RANK_PANEL_TITLE, RANK_SUBTITLE_SEP, rankPanelLayout, rankStatusText } from '../src/systems/rank-panel.js';
+import { RANK_PANEL_SUBTITLE_TOTAL, RANK_PANEL_TITLE, RANK_SUBTITLE_SEP, rankPanelLayout, rankStatusText } from '../src/systems/rank-panel.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { failPanelLayout } from '../src/systems/fail-panel.js';
 import { sprintSettleLayout } from '../src/systems/sprint-settle.js';
@@ -343,7 +343,7 @@ describe('WXG-T-443 — 对话框内容随面板伸缩（ModalFrame 契约）', 
         const subtitle = view.state === 'ready'
             ? `${RANK_PANEL_SUBTITLE_TOTAL}${RANK_SUBTITLE_SEP}${status}`
             : RANK_PANEL_SUBTITLE_TOTAL;
-        const wanted = [RANK_PANEL_TITLE, subtitle, ...(view.state === 'ready' ? [] : [status]), RANK_BUTTON_BACK];
+        const wanted = [RANK_PANEL_TITLE, subtitle, ...(view.state === 'ready' ? [] : [status])];
 
         const cmdsA = frameOf(shell);
         const textsA = panelTexts(cmdsA, panel, wanted);

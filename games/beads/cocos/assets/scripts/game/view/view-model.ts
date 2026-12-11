@@ -302,11 +302,11 @@ function drawPausePanel(
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('medium', 2, true),
+    computeDialogLayout('medium', 2, false),
     {
       titleKey: 'pause',
       title: '暂停',
-      closePressed: snap.pressedButton === 'pause-close',
+      closePressed: false,
       buttons: PAUSE_ROW_BTNS,
       contentFrame: false,
       clipContent: true,
@@ -416,11 +416,11 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('short', 2, true),
+    computeDialogLayout('short', 2, false),
     {
       titleKey: 'buyConfirm',
       title: COPY_TOKENS.powerup_buy_confirm_title,
-      closePressed: snap.pressedButton === 'buy-close',
+      closePressed: false,
       buttons: BUY_ROW_BTNS,
       contentFrame: true,
       clipContent: true,

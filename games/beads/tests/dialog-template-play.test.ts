@@ -229,18 +229,20 @@ describe('包 3 回归门 · Scenario 1 全量切入与静态零残留', () => {
     for (const row of ROWS) expectTemplateAligned(row);
   });
 
-  it('叉显隐规则：pause/timeout/giveUpConfirm/buyConfirm/finish 有叉框（= closeHit 单源），clear/sprint 隐叉', () => {
-    const withClose: [string, PanelRect, PanelRect][] = [
-      ['pause', pausePanelLayout('normal').closeRect, boxToRect(computeDialogLayout('medium', 2, true).closeHit!)],
-      ['giveUpConfirm', failConfirmLayout().closeRect, boxToRect(computeDialogLayout('short', 2, true).closeHit!)],
-      ['buyConfirm', buyConfirmLayout().closeRect, boxToRect(computeDialogLayout('short', 2, true).closeHit!)],
-      ['finish', finishPanelLayout(9).closeRect, boxToRect(computeDialogLayout('tall', 2, true).closeHit!)],
-    ];
-    for (const [name, got, want] of withClose) expect(sameRect(got, want), `${name} closeRect ≡ closeHit`).toBe(true);
+  it('叉显隐规则：finish 有叉框（= closeHit 单源），pause/timeout/giveUpConfirm/buyConfirm/clear/sprint 隐叉', () => {
+    const finishClose = finishPanelLayout(9).closeRect;
+    const finishWant = boxToRect(computeDialogLayout('tall', 2, true).closeHit!);
+    expect(sameRect(finishClose, finishWant), 'finish closeRect ≡ closeHit').toBe(true);
+    for (const [name, got] of [
+      ['pause', pausePanelLayout('normal').closeRect],
+      ['giveUpConfirm', failConfirmLayout().closeRect],
+      ['buyConfirm', buyConfirmLayout().closeRect],
+    ] as [string, PanelRect][]) {
+      expect(got.xMax - got.xMin, `${name} 隐叉`).toBe(0);
+    }
     for (const revive of [true, false] as const) {
       const L = failPanelLayout(revive);
-      const dlg = computeDialogLayout(revive ? 'medium' : 'short', 0, true);
-      expect(sameRect(L.dismissHitRect, boxToRect(dlg.closeHit!)), `timeout(${revive}) dismissHit ≡ closeHit`).toBe(true);
+      expect(L.dismissHitRect.xMax - L.dismissHitRect.xMin, `timeout(${revive}) 隐叉`).toBe(0);
     }
     // 隐叉档：面板布局不暴露任何叉框（强决策弹窗无关闭出口）。
     expect((clearPanelLayout({ lastLevel: false }) as unknown as Record<string, unknown>).closeRect).toBeUndefined();
@@ -255,20 +257,17 @@ describe('包 3 回归门 · Scenario 2 高屏居中与命中同源', () => {
     for (const row of ROWS) expectTemplateAligned(row);
   });
 
-  it('右上叉行为三连：pause 点叉恢复对局；buyConfirm 点叉取消；giveUpConfirm 点叉返 confirm-no', () => {
-    // pause：真输入链，点右上叉 = 恢复（`'resume'` 提交）。
+  it('B/C 类强决策弹窗无右上叉：pause/buyConfirm/giveUpConfirm 点原叉区无关闭响应', () => {
     const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.dtpl-play-pause' });
     h.advance(1 / 60);
     expect(h.game.tapDesign(GEAR_HIT_SIZE / 2, (HUD_BAND.yMin + HUD_BAND.yMax) / 2)).toBe(true);
     expect(h.game.phase).toBe('paused');
-    const cc = center(pausePanelLayout('normal').closeRect);
-    expect(h.game.tapDesign(cc.x, cc.y)).toBe(true);
-    expect(h.game.phase).toBe('playing');
-    // buyConfirm / giveUpConfirm：纯几何命中（状态腿由 powerup-buy-confirm / fail-confirm 专项守）。
-    const bc = center(buyConfirmLayout().closeRect);
-    expect(hitBuyConfirm(bc.x, bc.y)).toBe('buy-cancel');
-    const fc = center(failConfirmLayout().closeRect);
-    expect(hitFailConfirm(fc.x, fc.y)).toBe('confirm-no');
+    const medClose = center(boxToRect(computeDialogLayout('medium', 2, true).closeHit!));
+    h.game.tapDesign(medClose.x, medClose.y);
+    expect(h.game.phase).toBe('paused');
+    const shortClose = center(boxToRect(computeDialogLayout('short', 2, true).closeHit!));
+    expect(hitBuyConfirm(shortClose.x, shortClose.y)).toBeNull();
+    expect(hitFailConfirm(shortClose.x, shortClose.y)).toBeNull();
   });
 
   it('结算类强决策弹窗牌外点击零响应（input-control §2.3）', () => {

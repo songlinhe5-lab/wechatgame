@@ -176,10 +176,10 @@ export function drawRankPanel(
     // 底钮行不接 `pressed`（旧实现亦恒 false：好友榜无 meta 按压态通道）。
     _rankBtns[0]!.pressed = false;
     _rankBtns[1]!.pressed = false;
-    drawDialogTemplate(builder, palette, computeDialogLayout('tall', view.settings ? 2 : 1, true), {
+    drawDialogTemplate(builder, palette, computeDialogLayout('tall', view.settings ? 2 : 0, true), {
         titleKey: 'rank',
         title: RANK_PANEL_TITLE,
-        buttons: _rankBtns,
+        buttons: view.settings ? _rankBtns : undefined,
         // 内容自带奶油卡 / 纸 chip ⇒ 不叠整块内容框（spec §3.1 行 11 `contentFrame: false`）。
         contentFrame: false,
         clipContent: true,

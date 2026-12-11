@@ -190,7 +190,7 @@ export function rankPanelLayout(hasSettings: boolean, hasTabs = false): RankPane
 
 function build(hasSettings: boolean, hasTabs: boolean): RankPanelLayout {
   // 板 / 标题 / ✕ / 底钮行全部由 `tall` 模版单源给出（spec §3.1 行 11）；本件只排内容带。
-  const dlg = computeDialogLayout('tall', hasSettings ? 2 : 1, true);
+  const dlg = computeDialogLayout('tall', hasSettings ? 2 : 0, true);
   const plate = dlg.plate;
   const panel = rect(plate.x, plate.y, plate.w, plate.h);
   const g = RANK_PANEL_GEO;
@@ -198,10 +198,11 @@ function build(hasSettings: boolean, hasTabs: boolean): RankPanelLayout {
   // 内容带锚（`content` 顶缘相对，y 向下）→ 设计空间 y 向上。
   const down = (yDown: number): number => c.y + c.h - yDown;
   const buttons: RankButton[] = [];
-  // 底钮行：模版槽热区（视觉 216/280×76、同心外扩 88 高）——`back` 恒 `index 0`。
   const slotRect = (box: DialogBox): PanelRect => rect(box.x, box.y, box.w, box.h);
-  buttons.push({ id: 'back', rect: slotRect(dlg.buttons[0]!.hit) });
-  if (hasSettings) buttons.push({ id: 'settings', rect: slotRect(dlg.buttons[1]!.hit) });
+  if (hasSettings) {
+    buttons.push({ id: 'back', rect: slotRect(dlg.buttons[0]!.hit) });
+    buttons.push({ id: 'settings', rect: slotRect(dlg.buttons[1]!.hit) });
+  }
   buttons.push({ id: 'close', rect: slotRect(dlg.closeHit!) });
   // `[WXG-T-1190]` 双 Tab：`close` 之后追加（`buttons[0]='back'`、`buttons[1]='settings'` 不动）；
   // 视觉 h=56、热区 h=88 居中 `band.tabCyDown`，两钮 w=240、gap=29 ⇒ 整行 509 恰等于内容框宽。

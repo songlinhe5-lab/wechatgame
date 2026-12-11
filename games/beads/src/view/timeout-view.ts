@@ -175,11 +175,11 @@ function drawConfirmDialog(
     drawDialogTemplate(
         builder,
         palette,
-        computeDialogLayout('short', 2, true),
+        computeDialogLayout('short', 2, false),
         {
             titleKey: 'giveUpConfirm',
             title: vm.confirmTitle,
-            closePressed: vm.confirmClosePressed,
+            closePressed: false,
             buttons: CONFIRM_BTN_BUF,
             contentFrame: true,
             clipContent: true,
@@ -243,11 +243,11 @@ export function drawTimeoutView(
     drawDialogTemplate(
         builder,
         palette,
-        computeDialogLayout(vm.reviveAvailable ? 'medium' : 'short', 0, true),
+        computeDialogLayout(vm.reviveAvailable ? 'medium' : 'short', 0, false),
         {
             titleKey: 'failTimeout',
             title: vm.title,
-            closePressed: vm.dismissPressed,
+            closePressed: false,
             contentFrame: false,
             clipContent: false,
             modalState: vm.modalState,

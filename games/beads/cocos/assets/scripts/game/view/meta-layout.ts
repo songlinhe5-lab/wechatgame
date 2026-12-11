@@ -241,15 +241,10 @@ function levelsLayout(rows: number): MetaLayout {
 }
 
 function signinLayout(): MetaLayout {
-    // `[WXG-T-1220 §3.2-5]` 牌 / 内容带 / ✕ / 钮行全读 medium 模版单源（钮热区 = `buttons[i].hit`
-    // 已同心外扩至 `TOUCH_MIN` ⇒ 不再按稿面 213×60 自算）；格锚定 `content`（456×256）。
-    const dlg = computeDialogLayout('medium', 2, true);
-    // 2026-11-30 Figma 定稿：名片入口撤除（用户裁「drop」）⇒ 底部仅 领取｜返回 两钮，
-    // 关闭 = 右上 ✕（本包新增）/ 点牌外四带。
+    const dlg = computeDialogLayout('medium', 1, true);
     return {
         buttons: [
             { id: 'claim', box: dlg.buttons[0]!.hit as Box },
-            { id: 'back', box: dlg.buttons[1]!.hit as Box },
             { id: 'close-signin', box: dlg.closeHit as Box },
             ...dismissBand(dlg.plate, 'dismiss-signin'),
         ],
@@ -319,16 +314,14 @@ function dismissBand(plate: DialogBox, id: MetaAction): MetaButton[] {
 function twoButtonConfirmLayout(
     cancelId: MetaAction,
     okId: MetaAction,
-    closeId: MetaAction,
-    dismissId: MetaAction,
+    _closeId: MetaAction,
+    _dismissId: MetaAction,
 ): MetaLayout {
-    const dlg = computeDialogLayout('medium', 2, true);
+    const dlg = computeDialogLayout('medium', 2, false);
     return {
         buttons: [
             { id: cancelId, box: dlg.buttons[0]!.hit },
             { id: okId, box: dlg.buttons[1]!.hit },
-            { id: closeId, box: dlg.closeHit as Box },
-            ...dismissBand(dlg.plate, dismissId),
         ],
         signinCells: [],
     };
@@ -353,15 +346,11 @@ const SKIN_CONFIRM_MODE_INDEX: Record<SkinConfirmMode, 0 | 1> = { buy: 0, equip:
  */
 function skinConfirmLayout(mode: SkinConfirmMode): MetaLayout {
     const spec = SKIN_CONFIRM_MODE[mode];
-    const dlg = computeDialogLayout('medium', spec.count, true);
+    const dlg = computeDialogLayout('medium', spec.count, false);
     const buttons: MetaButton[] = [];
     for (let i = 0; i < spec.ids.length; i += 1) {
         buttons.push({ id: spec.ids[i]!, box: dlg.buttons[i]!.hit });
     }
-    buttons.push(
-        { id: 'close-skin-confirm', box: dlg.closeHit as Box },
-        ...dismissBand(dlg.plate, 'dismiss-skin-confirm'),
-    );
     return { buttons, signinCells: [] };
 }
 
@@ -405,7 +394,7 @@ function levelDetailLayout(): MetaLayout {
  * （单源 `GALLERY_GEO.band`）⇒ 绘制与命中同源 §20-4。
  */
 function galleryLayout(): MetaLayout {
-    const dlg = computeDialogLayout('tall', 1, true);
+    const dlg = computeDialogLayout('tall', 0, true);
     const c = dlg.content;
     const g = GALLERY_GEO;
     const top = c.y + c.h;
@@ -426,21 +415,18 @@ function galleryLayout(): MetaLayout {
         });
     }
     buttons.push(
-        { id: 'close-gallery', box: dlg.buttons[0]!.hit as Box },
         { id: 'close-gallery', box: dlg.closeHit as Box }, // 刻槽 ✕ = 模版 closeHit（88²）
         ...dismissBand(dlg.plate, 'dismiss-gallery'),
     );
     return { buttons, signinCells: [] };
 }
 
-/** 纪念卡底钮行 id（与 `DIALOG_BUTTON_ROW.three` 三槽同序：返回 / 禅意重拼 / 分享海报）。 */
-const GALLERY_CARD_BTN_IDS: readonly MetaAction[] = ['close-gallery-card', 'gallery-start-zen', 'gallery-share-poster'];
+/** 纪念卡底钮行 id（禅意重拼 / 分享海报）。 */
+const GALLERY_CARD_BTN_IDS: readonly MetaAction[] = ['gallery-start-zen', 'gallery-share-poster'];
 
-/** [WXG-T-1186] 纪念卡：4 枚材质 pill + 返回 / 右上 ✕ / 牌外关闭（无进关入口）。 */
+/** [WXG-T-1186] 纪念卡：4 枚材质 pill + 禅意重拼 / 分享海报 + 右上 ✕ / 牌外关闭。 */
 function galleryCardLayout(): MetaLayout {
-    // `[WXG-T-1189 · TODO-MT-03]` 三钮行由模版托管（`146×76` 距 14、热区 88）；
-    // pill 行与 `cardInfo` 同样相对 `content`（单源 `GALLERY_GEO.cardBand`）。
-    const dlg = computeDialogLayout('tall', 3, true);
+    const dlg = computeDialogLayout('tall', 2, true);
     const c = dlg.content;
     const g = GALLERY_GEO;
     const top = c.y + c.h;

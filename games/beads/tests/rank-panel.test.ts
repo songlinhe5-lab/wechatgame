@@ -276,13 +276,13 @@ describe('WXG-T-432 S-3 · RankPanel 状态机与 Provider 收发', () => {
     expect(panel.count).toBe(3);
   });
 
-  it('hitTest 命中「返回」；授权宿主才有 settings 钮，钩子只调一次', () => {
+  it('hitTest 命中「关闭 ✕」；授权宿主才有 settings 钮，钩子只调一次', () => {
     const mock = new MockOpenDataProvider({ rows: 3 });
     const plain = makePanel();
     plain.attach(mock);
     plain.open('settle-total', '');
-    const back = rankPanelLayout(false).buttons[0]!.rect;
-    expect(plain.hitTest(...centre(back))).toBe('back');
+    const closeBtn = rankPanelLayout(false).buttons.find((b) => b.id === 'close')!.rect;
+    expect(plain.hitTest(...centre(closeBtn))).toBe('close');
     expect(plain.view().settings).toBe(false);
 
     const hook = vi.fn();
@@ -349,8 +349,8 @@ describe('WXG-T-432 S-3 · RankPanel 状态机与 Provider 收发', () => {
     expect(panel.view().board).toBe('settle');
   });
 
-  it('纵向序：标题 > 副标 > 状态行 > 按钮行（y 向上；防整版上下颠倒）', () => {
-    const layout = rankPanelLayout(false);
+  it('纵向序：标题 > 副标 > 状态行 > 关闭钮（y 向上；防整版上下颠倒）', () => {
+    const layout = rankPanelLayout(true);
     expect(layout.titleY).toBeGreaterThan(layout.subtitleY);
     expect(layout.subtitleY).toBeGreaterThan(layout.statusY);
     expect(layout.statusY).toBeGreaterThan(layout.buttons[0]!.rect.yMax);

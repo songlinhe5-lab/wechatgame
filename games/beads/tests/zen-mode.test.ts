@@ -186,21 +186,18 @@ describe('WXG-T-1189 Scenario 1 · 纪念卡三钮几何与 0 心免体力进禅
       maxUnlockedKey: KEYS[8],
       lastPlayedKey: KEYS[2], // 主线游标 L3
     }, { metaOverrides: { staminaCur: 0 } });
-    // `[WXG-T-1220 包 2 · Task 4.1]` 钮行切 `tall` 模版 `DIALOG_BUTTON_ROW.three`（146×76 距 14、热区 88）。
+    // 纪念卡 2 钮（禅意重拼 / 分享海报）：216×76 距 24
     const card = metaLayout('gallery-card').buttons;
-    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 146)!;
     const zen = card.find((b) => b.id === 'gallery-start-zen')!;
     const share = card.find((b) => b.id === 'gallery-share-poster')!;
-    expect(back.box.x).toBe(142);
-    expect(zen.box.x).toBe(302);
-    expect(share.box.x).toBe(462);
-    for (const b of [back, zen, share]) {
-      expect(b.box.w).toBe(146);
+    expect(zen.box.x).toBe(147);
+    expect(share.box.x).toBe(387);
+    for (const b of [zen, share]) {
+      expect(b.box.w).toBe(216);
       expect(b.box.h).toBe(88);
     }
-    expect(zen.box.x - (back.box.x + back.box.w)).toBe(14);
-    expect(share.box.x - (zen.box.x + zen.box.w)).toBe(14);
-    expect(share.box.x + share.box.w).toBe(608); // 总宽 466 ≤ tall 内容框 509
+    expect(share.box.x - (zen.box.x + zen.box.w)).toBe(24);
+    expect(share.box.x + share.box.w).toBe(603);
     expect(metaLayout('gallery').buttons.some((b) => b.id === 'gallery-start-zen')).toBe(false);
     expect(r.shell.play.levelIndex).toBe(2);
     openGalleryCard(r);

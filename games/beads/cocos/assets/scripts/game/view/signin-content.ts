@@ -81,7 +81,6 @@ let _signinData: MetaViewData | null = null;
 let _signinCells: readonly SigninBox[] = [];
 const _signinBtns: MutableDialogButtonSpec[] = [
     { label: '领取', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.button },
-    { label: '关闭', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
 ];
 
 /** 内容腿（模版 `content` 盒内）：副标题 → 7 格 → 提示行；锚取已换算盒，长度/字号过 `frame*`。 */
@@ -122,10 +121,9 @@ export function drawSigninPage(
     // 钮文案仍读 `label()` 单源（`claim` 随 `canClaim` 切「领取 / 已领取」），按下态与热区同 id。
     _signinBtns[0]!.label = label('claim', data);
     _signinBtns[0]!.pressed = data.pressed?.id === 'claim';
-    _signinBtns[1]!.pressed = data.pressed?.id === 'back';
     _signinData = data;
     _signinCells = layout.signinCells;
-    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 2, true), {
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 1, true), {
         titleKey: 'signin',
         title: SIGNIN_TITLE,
         closePressed: data.pressed?.id === 'close-signin',

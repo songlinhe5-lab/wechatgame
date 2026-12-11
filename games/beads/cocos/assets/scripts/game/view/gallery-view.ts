@@ -49,12 +49,8 @@ export function formatDateYmd(ms: number): string {
 let _galleryData: MetaViewData | null = null;
 let _galleryLayout: readonly MetaButton[] = [];
 let _galleryPalette: BeadsPalette | null = null;
-const _galleryBtns: MutableDialogButtonSpec[] = [
-  { label: '关闭', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
-];
 const _cardBtns: MutableDialogButtonSpec[] = [
-  { label: '关闭', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
-  { label: '禅意重拼', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '禅意重拼', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '分享海报', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 
@@ -201,12 +197,10 @@ export function drawGalleryPage(
   _galleryData = data;
   _galleryLayout = layout.buttons;
   _galleryPalette = palette;
-  _galleryBtns[0]!.pressed = isPressed(data, 'close-gallery');
-  drawDialogTemplate(builder, palette, computeDialogLayout('tall', 1, true), {
+  drawDialogTemplate(builder, palette, computeDialogLayout('tall', 0, true), {
     titleKey: 'gallery',
     title: GALLERY_TITLE,
     closePressed: isPressed(data, 'close-gallery'),
-    buttons: _galleryBtns,
     // 墙格自身即木框 ⇒ 不叠整块内容框（spec §2 行 8 `contentFrame: false`）。
     contentFrame: false,
     clipContent: true,
@@ -225,11 +219,9 @@ export function drawGalleryCardPage(
   _galleryData = data;
   _galleryLayout = layout.buttons;
   _galleryPalette = palette;
-  // `[WXG-T-1189 · TODO-MT-03]` 三钮：返回 / 禅意重拼 / 分享海报（Q1=A 单入口）。
-  _cardBtns[0]!.pressed = isPressed(data, 'close-gallery-card');
-  _cardBtns[1]!.pressed = isPressed(data, 'gallery-start-zen');
-  _cardBtns[2]!.pressed = isPressed(data, 'gallery-share-poster');
-  drawDialogTemplate(builder, palette, computeDialogLayout('tall', 3, true), {
+  _cardBtns[0]!.pressed = isPressed(data, 'gallery-start-zen');
+  _cardBtns[1]!.pressed = isPressed(data, 'gallery-share-poster');
+  drawDialogTemplate(builder, palette, computeDialogLayout('tall', 2, true), {
     titleKey: 'memorialCard',
     title: GALLERY_CARD_TITLE,
     closePressed: isPressed(data, 'close-gallery-card'),

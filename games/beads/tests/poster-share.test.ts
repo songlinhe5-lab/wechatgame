@@ -150,28 +150,21 @@ describe('WXG-T-1187 Scenario 1 · 纪念卡钮组几何与命中同源', () => 
   // [WXG-T-1189 · TODO-MT-03] 双钮扩为对称三钮（返回 / 禅意重拼 / 分享海报）。
   // `[WXG-T-1220 包 2 · Task 4.1]` 钮行改由 `tall` 模版托管 ⇒ 几何同步为 `DIALOG_BUTTON_ROW.three`
   // （`146×76` 距 14、热区高 88）；牌居中设 84.5 ⇒ 三钮 x = 142 / 302 / 462，右缘 608。
-  it('cardBack / cardZen / cardShare 对称落位，总览页无禅意钮', () => {
+  it('cardZen / cardShare 对称落位，总览页无底钮与禅意钮', () => {
     const card = metaLayout('gallery-card').buttons;
-    const back = card.find((b) => b.id === 'close-gallery-card' && b.box.w === 146)!;
     const zen = card.find((b) => b.id === 'gallery-start-zen')!;
     const share = card.find((b) => b.id === 'gallery-share-poster')!;
-    expect(back.box.x).toBe(142);
-    expect(back.box.h).toBe(88);
-    expect(zen.box.x).toBe(302);
-    expect(zen.box.w).toBe(146);
+    expect(zen.box.x).toBe(147);
+    expect(zen.box.w).toBe(216);
     expect(zen.box.h).toBe(88);
-    expect(share.box.x).toBe(462);
-    expect(share.box.w).toBe(146);
+    expect(share.box.x).toBe(387);
+    expect(share.box.w).toBe(216);
     expect(share.box.h).toBe(88);
-    // 三钮间距 14、零重叠、总宽 466 ≤ tall 内容框 509、均 ≥ TOUCH_MIN(88)。
-    expect(zen.box.x - (back.box.x + back.box.w)).toBe(14);
-    expect(share.box.x - (zen.box.x + zen.box.w)).toBe(14);
-    expect(share.box.x + share.box.w).toBe(608);
+    expect(share.box.x - (zen.box.x + zen.box.w)).toBe(24);
+    expect(share.box.x + share.box.w).toBe(603);
     const gallery = metaLayout('gallery').buttons;
     expect(gallery.some((b) => b.id === 'gallery-share-poster')).toBe(false);
     expect(gallery.some((b) => b.id === 'gallery-start-zen')).toBe(false);
-    const overviewBack = gallery.find((b) => b.id === 'close-gallery' && b.box.w === 280)!;
-    expect(overviewBack.box.x).toBe(235); // 单钮 `280×76` 居中（牌 x 84.5 + (581-280)/2）
   });
 
   it('纪念卡帧渲染「分享海报」确认钮且点击命中派发', () => {
@@ -179,7 +172,7 @@ describe('WXG-T-1187 Scenario 1 · 纪念卡钮组几何与命中同源', () => 
     openFirstCard(r);
     const texts = frameTexts(r.shell);
     expect(texts).toContain('分享海报');
-    expect(texts).toContain('关闭');
+    expect(texts).toContain('禅意重拼');
     const p = pointFor(r.shell, 'gallery-card', 'gallery-share-poster');
     expect(r.shell.tapMeta(p.x, p.y)).toBe(true);
     r.shell.dispose();

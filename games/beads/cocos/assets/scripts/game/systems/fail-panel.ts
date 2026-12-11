@@ -82,7 +82,7 @@ export function failPanelLayout(reviveAvailable: boolean): FailPanelLayout {
 
 function buildLayout(withRevive: boolean): FailPanelLayout {
   const g = TIMEOUT_GEO;
-  const dlg = computeDialogLayout(withRevive ? 'medium' : 'short', 0, true);
+  const dlg = computeDialogLayout(withRevive ? 'medium' : 'short', 0, false);
   const content = dlg.content;
   const plate = boxToRect(dlg.plate);
   const cx = content.x + content.w / 2;
@@ -98,17 +98,14 @@ function buildLayout(withRevive: boolean): FailPanelLayout {
   const retryTop = content.y + content.h - retryTopDown - g.retryBtn.h;
   buttons.push({ id: 'retry', rect: rect(cx - g.retryBtn.w / 2, retryTop, g.retryBtn.w, g.retryBtn.h) });
 
-  // dismiss ✕：热区 = dlg.closeHit（56²）；视觉框 44² 同心（closeCenter）。
-  const dismissHitRect = boxToRect(dlg.closeHit!);
-  const cc = dlg.closeCenter!;
-  const visualR = g.dismissBtn.visualR;
-  const dismissRect = rect(cc.cx - visualR, cc.cy - visualR, visualR * 2, visualR * 2);
+  // 无关闭叉（dialog-unified-spec §1 C 类强决策）；保留空矩形以维持接口签名兼容。
+  const zeroRect = rect(0, 0, 0, 0);
 
   return {
     panel: plate,
     buttons,
-    dismissRect,
-    dismissHitRect,
+    dismissRect: zeroRect,
+    dismissHitRect: zeroRect,
     subtitle: withRevive ? '' : FAIL_PANEL_SUBTITLE,
     subtitleY: content.y + content.h - 18,
     hintY: plate.yMin + 45,
@@ -145,7 +142,7 @@ let _confirmLayoutH = -1;
 export function failConfirmLayout(): FailConfirmLayout {
   const h = liveDesignHeight();
   if (_confirmLayout && _confirmLayoutH === h) return _confirmLayout;
-  const dlg = computeDialogLayout('short', 2, true);
+  const dlg = computeDialogLayout('short', 2, false);
   const content = dlg.content;
   _confirmLayout = {
     plate: boxToRect(dlg.plate),
@@ -155,7 +152,7 @@ export function failConfirmLayout(): FailConfirmLayout {
       { id: 'confirm-no', rect: boxToRect(dlg.buttons[0]!.hit) },
       { id: 'confirm-yes', rect: boxToRect(dlg.buttons[1]!.hit) },
     ],
-    closeRect: boxToRect(dlg.closeHit!),
+    closeRect: rect(0, 0, 0, 0),
   };
   _confirmLayoutH = h;
   return _confirmLayout;
@@ -163,8 +160,6 @@ export function failConfirmLayout(): FailConfirmLayout {
 
 export function hitFailConfirm(x: number, y: number): FailConfirmAction | null {
   const layout = failConfirmLayout();
-  // `[WXG-T-1222]` 包 3：右上叉与「取消」同语义（点即取消放弃、回到时间到）。
-  if (rectContains(layout.closeRect, x, y)) return 'confirm-no';
   for (const b of layout.buttons) {
     if (rectContains(b.rect, x, y)) return b.id;
   }

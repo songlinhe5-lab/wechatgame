@@ -65,8 +65,8 @@ interface DialogCase {
     readonly overlay: MetaOverlay;
     readonly size: DialogSize;
     readonly count: 0 | 1 | 2 | 3;
-    readonly closeId: string;
-    readonly dismissId: string;
+    readonly closeId: string | null;
+    readonly dismissId: string | null;
     readonly btnIds: readonly string[];
     readonly tier: 'normal' | 'light';
     readonly mode?: 'buy' | 'equip';
@@ -82,13 +82,13 @@ const CASES: readonly DialogCase[] = [
     { overlay: 'settings', size: 'tall', count: 0, closeId: 'close-settings', dismissId: 'dismiss-settings', btnIds: [], tier: 'light', entry: 'open-settings' },
     { overlay: 'skins', size: 'tall', count: 0, closeId: 'close-skins', dismissId: 'dismiss-skins', btnIds: [], tier: 'normal', entry: 'open-skins' },
     { overlay: 'daily', size: 'tall', count: 2, closeId: 'close-daily', dismissId: 'dismiss-daily', btnIds: ['daily-open-rank', 'daily-start'], tier: 'normal', entry: 'open-daily' },
-    { overlay: 'gallery', size: 'tall', count: 1, closeId: 'close-gallery', dismissId: 'dismiss-gallery', btnIds: ['close-gallery'], tier: 'normal', entry: 'open-gallery' },
-    { overlay: 'gallery-card', size: 'tall', count: 3, closeId: 'close-gallery-card', dismissId: 'dismiss-gallery-card', btnIds: ['close-gallery-card', 'gallery-start-zen', 'gallery-share-poster'], tier: 'normal' },
+    { overlay: 'gallery', size: 'tall', count: 0, closeId: 'close-gallery', dismissId: 'dismiss-gallery', btnIds: [], tier: 'normal', entry: 'open-gallery' },
+    { overlay: 'gallery-card', size: 'tall', count: 2, closeId: 'close-gallery-card', dismissId: 'dismiss-gallery-card', btnIds: ['gallery-start-zen', 'gallery-share-poster'], tier: 'normal' },
     { overlay: 'level-detail', size: 'tall', count: 0, closeId: 'close-detail', dismissId: 'dismiss-detail', btnIds: [], tier: 'normal' },
-    { overlay: 'signin', size: 'medium', count: 2, closeId: 'close-signin', dismissId: 'dismiss-signin', btnIds: ['claim', 'back'], tier: 'normal', entry: 'open-signin' },
-    { overlay: 'skin-confirm', size: 'medium', count: 3, closeId: 'close-skin-confirm', dismissId: 'dismiss-skin-confirm', btnIds: ['skin-confirm-cancel', 'skin-confirm-trial', 'skin-confirm-ok'], tier: 'normal', mode: 'buy' },
-    { overlay: 'skin-confirm', size: 'medium', count: 2, closeId: 'close-skin-confirm', dismissId: 'dismiss-skin-confirm', btnIds: ['skin-confirm-cancel', 'skin-confirm-ok'], tier: 'normal', mode: 'equip', skipRender: true },
-    { overlay: 'stamina-empty', size: 'medium', count: 2, closeId: 'close-stamina-empty', dismissId: 'dismiss-stamina-empty', btnIds: ['stamina-refill-cancel', 'stamina-refill-ok'], tier: 'normal' },
+    { overlay: 'signin', size: 'medium', count: 1, closeId: 'close-signin', dismissId: 'dismiss-signin', btnIds: ['claim'], tier: 'normal', entry: 'open-signin' },
+    { overlay: 'skin-confirm', size: 'medium', count: 3, closeId: null, dismissId: null, btnIds: ['skin-confirm-cancel', 'skin-confirm-trial', 'skin-confirm-ok'], tier: 'normal', mode: 'buy' },
+    { overlay: 'skin-confirm', size: 'medium', count: 2, closeId: null, dismissId: null, btnIds: ['skin-confirm-cancel', 'skin-confirm-ok'], tier: 'normal', mode: 'equip', skipRender: true },
+    { overlay: 'stamina-empty', size: 'medium', count: 2, closeId: null, dismissId: null, btnIds: ['stamina-refill-cancel', 'stamina-refill-ok'], tier: 'normal' },
 ];
 
 function rig(dp: { w: number; h: number } = BASE_DP, opts: { reduceMotion?: boolean } = {}): BeadsShell {
@@ -226,16 +226,25 @@ describe('WXG-T-1220 S2 · 绘制与命中同源（11 弹窗表驱动）', () =>
     it.each(CASES.map((c, i) => [i, c] as const))(
         'case %i：✕ / 底钮热区 = computeDialogLayout 同一引用（§20-4）',
         (_i, c) => {
+            const hasClose = c.closeId !== null;
             const layout = metaLayout(c.overlay, WALL_ROWS, anchors, true, c.mode ?? 'buy');
-            const dlg = computeDialogLayout(c.size, c.count, true);
-            expect(layout.buttons.some((b) => b.id === c.closeId && b.box === dlg.closeHit), '✕ 同引用').toBe(true);
+            const dlg = computeDialogLayout(c.size, c.count, hasClose);
+            if (hasClose) {
+                expect(layout.buttons.some((b) => b.id === c.closeId && b.box === dlg.closeHit), '✕ 同引用').toBe(true);
+            } else {
+                expect(dlg.closeHit).toBeNull();
+            }
             for (let i = 0; i < c.btnIds.length; i += 1) {
                 expect(
                     layout.buttons.some((b) => b.id === c.btnIds[i] && b.box === dlg.buttons[i]!.hit),
                     `底钮槽 ${i}（${c.btnIds[i]}）同引用`,
                 ).toBe(true);
             }
-            expect(layout.buttons.filter((b) => b.id === c.dismissId), '牌外四带').toHaveLength(4);
+            if (c.dismissId !== null) {
+                expect(layout.buttons.filter((b) => b.id === c.dismissId), '牌外四带').toHaveLength(4);
+            } else {
+                expect(layout.buttons.filter((b) => b.id.startsWith('dismiss-')), 'B类禁遮罩关闭').toHaveLength(0);
+            }
             // 钮行契约：视觉恒 76 高、宽度按 1/2/3 钮档、热区同心外扩到最小触控档。
             const rowW = c.count === 1 ? DIALOG_BUTTON_ROW.one.w
                 : c.count === 2 ? DIALOG_BUTTON_ROW.two.w
@@ -250,15 +259,11 @@ describe('WXG-T-1220 S2 · 绘制与命中同源（11 弹窗表驱动）', () =>
         },
     );
 
-    it('好友榜面板热区 = tall 单钮模版同值（systems 侧换算副本零漂移）', () => {
-        const dlg = computeDialogLayout('tall', 1, true);
+    it('好友榜面板热区 = tall 0钮/2钮模版同值（systems 侧换算副本零漂移）', () => {
+        const dlg = computeDialogLayout('tall', 0, true);
         const layout = rankPanelLayout(false, true);
-        const back = layout.buttons.find((b) => b.id === 'back')!;
         const close = layout.buttons.find((b) => b.id === 'close')!;
-        expect({ xMin: back.rect.xMin, yMin: back.rect.yMin }, 'back 落模版槽 0').toEqual({
-            xMin: dlg.buttons[0]!.hit.x, yMin: dlg.buttons[0]!.hit.y,
-        });
-        expect(back.rect.xMax - back.rect.xMin, 'back 宽 = 单钮档').toBe(dlg.buttons[0]!.hit.w);
+        expect(layout.buttons.some((b) => b.id === 'back')).toBe(false);
         expect(close.rect.xMax - close.rect.xMin, '✕ 热区 = closeHit').toBe(dlg.closeHit!.w);
         expect(close.rect.yMax - close.rect.yMin).toBe(dlg.closeHit!.h);
     });
@@ -266,7 +271,7 @@ describe('WXG-T-1220 S2 · 绘制与命中同源（11 弹窗表驱动）', () =>
     it('签到：点右上叉与点牌外均正确关闭（命中链可达）', () => {
         const s = rig(BASE_DP);
         open(s, CASES.find((c) => c.overlay === 'signin')!);
-        const dlg = computeDialogLayout('medium', 2, true);
+        const dlg = computeDialogLayout('medium', 1, true);
         const hit = hitTestMeta('signin', dlg.closeHit!.x + 10, dlg.closeHit!.y + 10, s.menuAnchors);
         expect(hit?.id, '右上叉热区').toBe('close-signin');
         expect(hitTestMeta('signin', dlg.plate.x / 2, dlg.plate.y + dlg.plate.h / 2, s.menuAnchors)?.id, '牌外左带').toBe('dismiss-signin');
@@ -276,6 +281,7 @@ describe('WXG-T-1220 S2 · 绘制与命中同源（11 弹窗表驱动）', () =>
         const tall = rig(TALL_DP);
         expect(liveDesignHeight(), '高屏档设计高').toBeGreaterThan(DESIGN_H);
         for (const c of CASES) {
+            if (c.dismissId === null) continue;
             const dlg = computeDialogLayout(c.size, c.count, true);
             const topH = liveDesignHeight() - dlg.plate.y - dlg.plate.h;
             expect(topH, `${c.overlay} 牌顶之上可点域为正`).toBeGreaterThan(0);
@@ -458,7 +464,7 @@ describe('WXG-T-1220 S4 · 好友榜遮罩容器与边界态', () => {
         const anchors = s.menuAnchors;
         const buy = metaLayout('skin-confirm', WALL_ROWS, anchors, true, 'buy');
         const equip = metaLayout('skin-confirm', WALL_ROWS, anchors, true, 'equip');
-        const buyMid = computeDialogLayout('medium', 3, true).buttons[1]!.hit;
+        const buyMid = computeDialogLayout('medium', 3, false).buttons[1]!.hit;
         const equipIds = equip.buttons.map((b) => b.id);
         expect(equipIds.filter((id) => id === 'skin-confirm-ok'), 'equip 确认钮唯一').toHaveLength(1);
         expect(equipIds, 'equip 无试用钮').not.toContain('skin-confirm-trial');

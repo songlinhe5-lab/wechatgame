@@ -67,7 +67,7 @@ let _layoutH = -1;
 export function buyConfirmLayout(): BuyConfirmLayout {
   const h = liveDesignHeight();
   if (_layout && _layoutH === h) return _layout;
-  const dlg = computeDialogLayout('short', 2, true);
+  const dlg = computeDialogLayout('short', 2, false);
   const content = dlg.content;
   _layout = {
     panel: boxToRect(dlg.plate),
@@ -77,17 +77,15 @@ export function buyConfirmLayout(): BuyConfirmLayout {
     ],
     titleY: dlg.titleCenter.cy,
     priceY: content.y + content.h / 2,
-    closeRect: boxToRect(dlg.closeHit!),
+    closeRect: { xMin: 0, xMax: 0, yMin: 0, yMax: 0 },
   };
   _layoutH = h;
   return _layout;
 }
 
-/** 命中（模态：右上叉取消、板外也消费，由调用方决定「点板外 = 取消」）。 */
+/** 命中（模态：禁 ✕ 与板外关闭，需显式点击取消或确定）。 */
 export function hitBuyConfirm(x: number, y: number): BuyConfirmAction | null {
   const layout = buyConfirmLayout();
-  // `[WXG-T-1222]` 包 3：右上叉与「取消」同语义（点即取消购买）。
-  if (rectContains(layout.closeRect, x, y)) return 'buy-cancel';
   for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }

@@ -909,9 +909,9 @@ describe('WXG-T-432 S-3 · 菜单好友榜入口与菜单腿模态门', () => {
         expect(r.staminaOf(), '模态期点 CTA 不得扣心（start 未派发）').toBe(staminaBefore);
         expect(r.shell.play.rankOpen, '榜单仍开着（点击被吞）').toBe(true);
 
-        const back = rankPanelLayout(false).buttons[0]!.rect;
-        const backC = { x: (back.xMin + back.xMax) / 2, y: (back.yMin + back.yMax) / 2 };
-        expect(r.shell.play.hitRank(backC.x, backC.y)).toBe('back');
+        const closeBtn = rankPanelLayout(false).buttons.find((b) => b.id === 'close')!.rect;
+        const backC = { x: (closeBtn.xMin + closeBtn.xMax) / 2, y: (closeBtn.yMin + closeBtn.yMax) / 2 };
+        expect(r.shell.play.hitRank(backC.x, backC.y)).toBe('close');
         shellPointer(r, backC.x, backC.y, 'down');
         shellPointer(r, backC.x, backC.y, 'up');
         // `rankOpen` 读 `visible` ⇒ 退场 150ms 内在绘；推进过场后为 false。
@@ -919,15 +919,15 @@ describe('WXG-T-432 S-3 · 菜单好友榜入口与菜单腿模态门', () => {
         expect(r.shell.play.rankOpen).toBe(false);
     });
 
-    /** 开榜 → 点面板「返回」→ 退场期（`visible` 仍 true、已不接受点击）。返回 `返回` 钮中心。 */
+    /** 开榜 → 点面板右上角 ✕ → 退场期（`visible` 仍 true、已不接受点击）。返回 ✕ 中心。 */
     function openThenBack(r: Rig): { x: number; y: number } {
         const anchored = anchoredLayout(r.shell);
         const rankC = centerOf(anchored.buttons.find((b) => b.id === 'open-rank')!.box);
         shellPointer(r, rankC.x, rankC.y, 'down');
         shellPointer(r, rankC.x, rankC.y, 'up');
         expect(r.shell.play.rankOpen).toBe(true);
-        const back = rankPanelLayout(false).buttons[0]!.rect;
-        const backC = { x: (back.xMin + back.xMax) / 2, y: (back.yMin + back.yMax) / 2 };
+        const closeBtn = rankPanelLayout(false).buttons.find((b) => b.id === 'close')!.rect;
+        const backC = { x: (closeBtn.xMin + closeBtn.xMax) / 2, y: (closeBtn.yMin + closeBtn.yMax) / 2 };
         shellPointer(r, backC.x, backC.y, 'down');
         shellPointer(r, backC.x, backC.y, 'up');
         expect(r.shell.play.rankOpen, '退场期仍可见').toBe(true);

@@ -29,7 +29,7 @@ import {
 const SRC_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** medium 模版静止态（750×1334）：牌 549×586 居中（底缘 374）/ 内容框 456×256（底缘 564）。 */
-const DLG = computeDialogLayout('medium', 2, true);
+const DLG = computeDialogLayout('medium', 1, true);
 const PLATE: SigninBox = DLG.plate as SigninBox;
 const CONTENT: SigninBox = DLG.content as SigninBox;
 
@@ -102,41 +102,28 @@ describe('SigninContent · 七日签到（Figma 512:36 定稿）', () => {
         expect(signinSubtitle(0, true)).toBe('第 1 / 7 天 · 今日可领');
     });
 
-    it('按钮行：领取（confirm）居左、返回（cancel）居右，整行居中 @x=147/387，模版钮 216×76 距 24', () => {
+    it('按钮行：单主钮「领取」（confirm）居中 280×76', () => {
         const claim = DLG.buttons[0]!.visual;
-        const back = DLG.buttons[1]!.visual;
-        expect(claim).toMatchObject({ x: 147, y: 428, w: 216, h: 76 });
-        expect(back.x).toBe(387);
-        expect(back.x - (claim.x + claim.w)).toBe(24);
-        // 热区与模版同引用（同心外扩至 `TOUCH_MIN`，⛔ 不再按稿面 60 高自算）。
+        expect(claim).toMatchObject({ w: 280, h: 76 });
         expect(DLG.buttons[0]!.hit.h).toBeGreaterThanOrEqual(TOUCH_MIN);
     });
 
-    it('弹窗布局同源：metaLayout 的 7 格 = signinCellLayout(content)；两钮 + 右上叉 + 牌外四带可命中', () => {
+    it('弹窗布局同源：metaLayout 的 7 格 = signinCellLayout(content)；单钮 + 右上叉 + 牌外四带可命中', () => {
         const layout = metaLayout('signin');
         expect(layout.signinCells).toEqual(signinCellLayout(CONTENT));
-        // `[WXG-T-479]` 名片撤除（2026-11-30 用户裁「drop」）⇒ 仅 领取｜返回；
-        // `[WXG-T-1220 §3.2-5]` 新增右上叉 `close-signin` 与牌外四带 `dismiss-signin`。
         expect(layout.buttons.map((b) => b.id)).toEqual([
-            'claim', 'back', 'close-signin',
+            'claim', 'close-signin',
             'dismiss-signin', 'dismiss-signin', 'dismiss-signin', 'dismiss-signin',
         ]);
-        // 钮 / 叉热区与模版同一引用（§20-4 画与撞同源）。
         expect(layout.buttons[0]!.box).toBe(DLG.buttons[0]!.hit);
-        expect(layout.buttons[1]!.box).toBe(DLG.buttons[1]!.hit);
-        expect(layout.buttons[2]!.box).toBe(DLG.closeHit);
+        expect(layout.buttons[1]!.box).toBe(DLG.closeHit);
         for (const b of layout.buttons) {
             const hit = hitTestMeta('signin', b.box.x + b.box.w / 2, b.box.y + b.box.h / 2);
             expect(hit?.id).toBe(b.id);
         }
-        // 触控地板：底部两钮 ≥ TOUCH_MIN；右上关闭叉 = medium 预设契约档 `DIALOG_CLOSE.hitMin`（56，
-        // 与 tall 预设的 TOUCH_MIN 88 不同档——预设差异已由 `dialog-template.test.ts` 钉住）。
-        for (const b of layout.buttons.slice(0, 2)) {
-            expect(b.box.h).toBeGreaterThanOrEqual(TOUCH_MIN);
-            expect(b.box.w).toBeGreaterThanOrEqual(TOUCH_MIN);
-        }
-        expect(layout.buttons[2]!.box).toMatchObject({ w: DIALOG_CLOSE.hitMin, h: DIALOG_CLOSE.hitMin });
-        // 牌外（遮罩区）与右上叉各自命中；牌内空白不得被 dismiss 吞掉。
+        expect(layout.buttons[0]!.box.h).toBeGreaterThanOrEqual(TOUCH_MIN);
+        expect(layout.buttons[0]!.box.w).toBeGreaterThanOrEqual(TOUCH_MIN);
+        expect(layout.buttons[1]!.box).toMatchObject({ w: DIALOG_CLOSE.hitMin, h: DIALOG_CLOSE.hitMin });
         expect(hitTestMeta('signin', 20, 20)?.id).toBe('dismiss-signin');
         expect(hitTestMeta('signin', DLG.plate.x + DLG.plate.w / 2, DLG.plate.y + 40)?.id).toBeUndefined();
     });

@@ -369,10 +369,10 @@ export function drawSkinConfirmPage(
 
     _confirmData = data;
     _confirmStyleId = styleId;
-    drawDialogTemplate(builder, palette, computeDialogLayout('medium', isBuy ? 3 : 2, true), {
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', isBuy ? 3 : 2, false), {
         titleKey: isBuy ? 'skinConfirmBuy' : 'skinConfirmEquip',
         title: isBuy ? '确认解锁' : '确认穿戴',
-        closePressed: data.pressed?.id === 'close-skin-confirm',
+        closePressed: false,
         buttons: _confirmBtns,
         contentFrame: true,
         clipContent: true,
@@ -463,10 +463,10 @@ export function drawStaminaEmptyPage(
     );
     _staminaData = data;
     _staminaPalette = palette;
-    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 2, true), {
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 2, false), {
         titleKey: 'staminaEmpty',
         title: '体力不足',
-        closePressed: data.pressed?.id === 'close-stamina-empty',
+        closePressed: false,
         buttons: _staminaBtns,
         contentFrame: true,
         clipContent: true,

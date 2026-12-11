@@ -225,8 +225,8 @@ describe('§8-⑧ 底钮档位 · A 声明腿（字面文案槽）', () => {
     }
   });
 
-  it('解析覆盖在册（现 12 槽 ⇒ 掉到个位数说明扫描正则与写槽口径脱节）', () => {
-    expect(resolved.length, 'resolved 槽位数').toBeGreaterThanOrEqual(12);
+  it('解析覆盖在册（精简多余关闭钮后 ≥ 9 槽）', () => {
+    expect(resolved.length, 'resolved 槽位数').toBeGreaterThanOrEqual(9);
   });
 });
 

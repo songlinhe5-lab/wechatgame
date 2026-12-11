@@ -125,7 +125,7 @@ let _sprintH = -1;
 function normalLayout(): PausePanelLayout {
   const h = liveDesignHeight();
   if (_normal && _normalH === h) return _normal;
-  const dlg = computeDialogLayout('medium', 2, true);
+  const dlg = computeDialogLayout('medium', 2, false);
   const content = dlg.content;
   const buttons: PanelButton[] = [];
 
@@ -152,7 +152,7 @@ function normalLayout(): PausePanelLayout {
     panel: boxToRect(dlg.plate),
     buttons,
     titleY: dlg.titleCenter.cy,
-    closeRect: boxToRect(dlg.closeHit!),
+    closeRect: rect(0, 0, 0, 0),
   };
   _normalH = h;
   return _normal;
@@ -247,8 +247,6 @@ export class PausePanel {
   hitTest(x: number, y: number, mode: GameMode): PausePanelAction | null {
     if (!this.interactive) return null;
     const layout = pausePanelLayout(mode);
-    // `[WXG-T-1222]` 包 3：右上叉与「继续」同语义（点击即恢复对局）。
-    if (rectContains(layout.closeRect, x, y)) return 'resume';
     for (const button of layout.buttons) {
       if (rectContains(button.rect, x, y)) return button.id;
     }

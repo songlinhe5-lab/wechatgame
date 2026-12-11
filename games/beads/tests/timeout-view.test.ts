@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, nineSliceFx, type DrawCommand } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, REVIVE_BONUS_SEC, TIMEOUT_GEO, TIMEOUT_TEXTURES, reviveBonusFor } from '../src/config/tuning.js';
-import { DIALOG_CLOSE, DIALOG_SHORT_TEXTURE } from '../src/config/tuning/dialog.js';
+import { DIALOG_SHORT_TEXTURE } from '../src/config/tuning/dialog.js';
 import { failPanelHint, failPanelLayout } from '../src/systems/fail-panel.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
@@ -169,23 +169,10 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
     });
 });
 
-describe('[WXG-T-1209] 包 C · 关闭叉切 drawDialogClose（E9 预期零漂移）', () => {
-    it('✕ = DIALOG_CLOSE 单源：视觉框 44² / 面线臂 11；热区 dismissHitRect 56² 不动', () => {
+describe('[WXG-T-1209] 包 C · C 类强决策时间到弹窗无关闭叉', () => {
+    it('时间到弹窗 dismissRect / dismissHitRect 为空且不绘制右上叉', () => {
         const layout = failPanelLayout(true);
-        const dr = layout.dismissRect;
-        const cx = (dr.xMin + dr.xMax) / 2;
-        const cy = (dr.yMin + dr.yMax) / 2;
-        // E9 前提自证：dismissRect ≡ DIALOG_CLOSE.visual（换算成立 ⇒ 尺寸零漂移）。
-        expect(dr.xMax - dr.xMin).toBe(DIALOG_CLOSE.visual);
-        expect(dr.yMax - dr.yMin).toBe(DIALOG_CLOSE.visual);
-        const cmds = frame(() => true, snap());
-        const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
-        const lines = cmds.filter((c): c is Extract<DrawCommand, { kind: 'line' }> => c.kind === 'line');
-        // 底圈 rect：44² 居中于叉心（换自绘臂长/尺寸即红）。
-        expect(rects.some((r) => r.x === cx - DIALOG_CLOSE.visual / 2 && r.y === cy - DIALOG_CLOSE.visual / 2 && r.w === DIALOG_CLOSE.visual && r.h === DIALOG_CLOSE.visual), '✕ 底圈 = 44²').toBe(true);
-        // 面线：臂长 = DIALOG_CLOSE.arm（11），stroke = woodText。
-        expect(lines.some((l) => l.x1 === cx - DIALOG_CLOSE.arm && l.y1 === cy - DIALOG_CLOSE.arm && l.x2 === cx + DIALOG_CLOSE.arm && l.y2 === cy + DIALOG_CLOSE.arm && l.stroke === DEFAULT_PALETTE.woodText), '面线臂 11 对角').toBe(true);
-        // 热区单源不动（§20-4）：56² ≠ 视觉 44²。
-        expect(layout.dismissHitRect.xMax - layout.dismissHitRect.xMin).toBe(56);
+        expect(layout.dismissRect.xMax - layout.dismissRect.xMin).toBe(0);
+        expect(layout.dismissHitRect.xMax - layout.dismissHitRect.xMin).toBe(0);
     });
 });
