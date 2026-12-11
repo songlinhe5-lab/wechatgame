@@ -30,14 +30,14 @@
     - **具体改法**：① `BeadsSnapshot` 投影 `assistAdsLeft`；② `BeadsGame` 扩展 `_adKind` 支持 `'bot-assist'` 并对接 `BeadsShell` 的 `MetaState` 与 `BEADS_AD_PLACEMENTS.botAssist`（领奖后扣 1 次、重置插屏冷却、开托管并自动恢复 `PLAYING`；余 0 拒拉广告弹轻提示；运行中点托管免费关闭）；③ `BotDriver` 新增 `starGuarantee?: boolean`（活托管传 `true`，`demo.ts` 保持 `false`），按开启时所处星级截止线动态压缩步间并在极紧倒计时批执行，保证按当前星级稳过。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/bot-replay.test.ts tests/positive-iaa.test.ts`
 
-- [ ] Task 3: P01 暂停页方案 A 4 枚透明切图投放与按钮重绘
-  - [ ] SubTask 3.1: 投放 4 枚 P01 pal-256 切图并注册至 `DIALOG_CONTENT_TEXTURES` / harness / Cocos carrier
-    - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/config/tuning/menu.ts`、`games/beads/src/systems/pause-panel.ts`、`games/beads/cocos/assets/textures/detail/ui_pause_{resume_bg,assist_bg,assist_icon,play_icon}.png`、`dev/harness/main.ts`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`
-    - **具体改法**：拷贝 4 枚 pal-256 PNG（39.0 KB，⛔ 不建 `.meta`），扩展 `DIALOG_CONTENT_TEXTURES` 4 键并在 harness/carrier 注册；将 `PAUSE_BTN.resume/assist` 统一调为 `456×112`、间距 `22`（与底双钮同宽对齐）。
+- [ ] Task 3: P01 暂停页方案 A 3 枚透明切图投放 + 统一 `ui_icon_ad` 按钮重绘
+  - [ ] SubTask 3.1: 投放 3 枚 P01 pal-256 切图并注册至 `DIALOG_CONTENT_TEXTURES` / harness / Cocos carrier
+    - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/config/tuning/menu.ts`、`games/beads/src/systems/pause-panel.ts`、`games/beads/cocos/assets/textures/detail/ui_pause_{resume_bg,assist_bg,play_icon}.png`、`dev/harness/main.ts`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`
+    - **具体改法**：拷贝 3 枚 pal-256 PNG（32.0 KB，⛔ 不建 `.meta`），扩展 `DIALOG_CONTENT_TEXTURES` 3 键并在 harness/carrier 注册；将 `PAUSE_BTN.resume/assist` 统一调为 `456×112`、间距 `22`（与底双钮同宽对齐）。
     - **验证命令**：`pnpm run typecheck`
   - [ ] SubTask 3.2: 按方案 A 重绘 `drawPauseContentLeg` 与动态托管副文案
     - **目标文件**：`games/beads/src/view/view-model.ts`
-    - **具体改法**：按 `spec.md §3.3` 实现方案 A 继续主钮（`pauseResumeBg` + `pausePlayIcon` + `'继续'`）与托管按钮（`pauseAssistBg` + `pauseAssistIcon` + `'托管'` + `pauseAssistSubLabel(snap.assist, snap.assistAdsLeft)`），双腿经 `menuBitmapReady` 门控并带程序化降级腿，零裸 hex、全量过 `frame*`、热路径零分配；清除旧 `'保证1星'` 文案。
+    - **具体改法**：按 `spec.md §3.3` 实现方案 A 继续主钮（`pauseResumeBg` + `pausePlayIcon` + `'继续'`）与托管按钮（`pauseAssistBg` + 统一 `DIALOG_CONTENT_TEXTURES.adIcon` `60×60` + `'托管'` + `pauseAssistSubLabel(snap.assist, snap.assistAdsLeft)`），双腿经 `menuBitmapReady` 门控并带程序化降级腿，零裸 hex、全量过 `frame*`、热路径零分配；清除旧 `'保证1星'` 文案。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/pause-settings.test.ts tests/pause-modal.test.ts tests/dialog-template-play.test.ts`
 
 - [ ] Task 4: 定向回归测试、§12 登记、干净树金样官采、镜像同步与全量门禁

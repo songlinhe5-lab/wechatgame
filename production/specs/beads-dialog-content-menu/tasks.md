@@ -15,13 +15,13 @@
 ## Tasks
 
 - [ ] Task 1: 木面内容色 token 扩展 + 4 枚菜单装饰切图投放与宿主注册
-  - [ ] SubTask 1.1: 扩展 `WOOD_CONTROL_INK` 与定义 `DIALOG_CONTENT_TEXTURES`（4 菜单键）
-    - **目标文件**：`games/beads/src/config/wood-palette.ts`、`games/beads/src/config/tuning/dialog.ts`
-    - **具体改法**：① 在 `WOOD_CONTROL_INK` 追加 `spec.md §3.1` 所列 13 个木面内容色 token（不动 `view/palette.ts`）；② 在 `tuning/dialog.ts` 导出冻结表 `DIALOG_CONTENT_TEXTURES`（仅含 `memorialSeal` / `dailyPouch` / `staminaHeartEmpty` / `rankEmptyCat` 4 键）。
+  - [ ] SubTask 1.1: 扩展 `WOOD_CONTROL_INK`、定义 `DIALOG_CONTENT_TEXTURES`（5 键含 `adIcon`）并增可选按钮前置图标槽
+    - **目标文件**：`games/beads/src/config/wood-palette.ts`、`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/view/dialog-template.ts`、`games/beads/src/view/dialog-shell.ts`、`games/beads/src/view/wood-controls.ts`
+    - **具体改法**：① 在 `WOOD_CONTROL_INK` 追加 `spec.md §3.1` 所列 13 个木面内容色 token（不动 `view/palette.ts`）；② 在 `tuning/dialog.ts` 导出冻结表 `DIALOG_CONTENT_TEXTURES`（`memorialSeal` / `dailyPouch` / `staminaHeartEmpty` / `rankEmptyCat` / `adIcon` 5 键）；③ 仅增可选 `leadingIcon`/`leadingIconSize` 透传（缺省 `undefined` 时逐字节零变动）。
     - **验证命令**：`pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/bead-render.test.ts tests/dialog-template.test.ts`
-  - [ ] SubTask 1.2: 投放 4 枚 Cocos pal-256 切图并在 harness / Cocos carrier 注册
-    - **目标文件**：`games/beads/cocos/assets/textures/detail/ui_{memorial_seal,daily_pouch,stamina_heart_empty,rank_empty_cat}.png`、`dev/harness/main.ts`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`
-    - **具体改法**：从 `games/beads/design/art/proposals/dialog-content-20261211/cocos-ready/` 拷贝对应 4 枚 PNG 至 `games/beads/cocos/assets/textures/detail/`（⛔ 不建 `.meta`）；在 `dev/harness/main.ts` 的 `MENU_FILE` 与 `beads-blit-carrier.ts` 的 `BITMAP_ASSETS` 登记该 4 键（路径见 `spec.md §3.2`）。
+  - [ ] SubTask 1.2: 投放 5 枚 Cocos pal-256 切图并在 harness / Cocos carrier 注册
+    - **目标文件**：`games/beads/cocos/assets/textures/detail/ui_{memorial_seal,daily_pouch,stamina_heart_empty,rank_empty_cat,icon_ad}.png`、`dev/harness/main.ts`、`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`
+    - **具体改法**：从 `games/beads/design/art/proposals/dialog-content-20261211/cocos-ready/` 拷贝对应 5 枚 PNG（合计 69.0 KB，⛔ 不建 `.meta`）；在 `dev/harness/main.ts` 的 `MENU_FILE` 与 `beads-blit-carrier.ts` 的 `BITMAP_ASSETS` 登记该 5 键（路径见 `spec.md §3.2`）。
     - **验证命令**：`pnpm run typecheck`（`check:assets` 在 Task 2–4 全部消费 4 键后统一验收 0 死登记）
 
 - [ ] Task 2: M08 拼豆展厅与 M09 完成纪念卡内容区升级
@@ -41,7 +41,7 @@
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/daily-challenge.test.ts`
   - [ ] SubTask 3.2: 升级 `M06` 体力不足左右英雄布局 + 空心拼豆徽章（并核验 M05a 零溢）
     - **目标文件**：`games/beads/src/view/skins-content.ts`
-    - **具体改法**：按 `spec.md §3.3-4` 重绘 `drawStaminaContentLeg`：上半区左绘 `DIALOG_CONTENT_TEXTURES.staminaHeartEmpty`（`menuBitmapReady` 门控 + 程序化空心徽章降级）、右绘高对比珊瑚红大号心数与消耗说明；中置 `walnutDivider` 分隔线；下半区为暖金/奶油广告恢复与倒计时说明；核验 `drawSkinConfirmContentLeg` 在 `292` 高下零溢出，零改动底部按钮与壳层。
+    - **具体改法**：按 `spec.md §3.3-4` 重绘 `drawStaminaContentLeg`：上半区左绘 `DIALOG_CONTENT_TEXTURES.staminaHeartEmpty`（`menuBitmapReady` 门控 + 程序化空心徽章降级）、右绘高对比珊瑚红大号心数与消耗说明；中置 `walnutDivider` 分隔线；下半区为暖金/奶油广告恢复与倒计时说明；为 M06「领 N 体力」与 M05a「试用1局」接入可选 `leadingIcon: DIALOG_CONTENT_TEXTURES.adIcon`（`30px`/`24px`，缺图腿回退原文字），核验 `drawSkinConfirmContentLeg` 在 `292` 高下零溢出。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/arc-stamina-refill.test.ts tests/skin-system.test.ts`
 
 - [ ] Task 4: M11a/b 好友榜内容区木质化升级（撤白纸板 + 三花猫空态插画）

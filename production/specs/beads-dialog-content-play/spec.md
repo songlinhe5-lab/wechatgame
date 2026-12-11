@@ -67,7 +67,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 1. **`P05 过关结算`（`medium`, 3 钮, `content 456×292`, `clipContent: false`）**：
    - 暗胡桃木 9s 聚光内容框：将 `drawClearPanel` 传给 `drawDialogTemplate` 的 `contentFrame` 由 `false` 改为 **`true`**（自动复用 9s 暗胡桃木内容框；保持 `clipContent: false` 以不裁切牌框右上 `replay` 钮与星级弹跳）。
    - 拱形三星排列：3 颗星沿水平 `layout.starX[0..2]` 排布，中间星（`i === 1`）中心上抬 **`+10px`** 且尺寸微放大 `×1.08`，左右两星保持基准高度；继续保留 `clearStarsShown` / `clearStarPopScale` 逐颗弹出与 `menuBitmapReady(MENU_TEXTURES.clearStar)` 位图/五角星双腿。
-   - 奖励发豆行（`snap.clearCoins > 0`）：在 `+${snap.clearCoins} 豆` 文本左侧并排绘 `36×36` `DIALOG_CONTENT_TEXTURES.clearBeadCoin`（`menuBitmapReady` 门控；缺图腿绘程序化暖金双环小圆豆币），图文组在 `rewardCx` 水平居中；当 `snap.clearDoubleAvailable` 为真时仍左移避让右侧 `2× 领豆` 胶囊（胶囊与 `replay` 钮热区 100% 保持原位零改动）。
+   - 奖励发豆行（`snap.clearCoins > 0`）：在 `+${snap.clearCoins} 豆` 文本左侧并排绘 `36×36` `DIALOG_CONTENT_TEXTURES.clearBeadCoin`（`menuBitmapReady` 门控；缺图腿绘程序化暖金双环小圆豆币），图文组在 `rewardCx` 水平居中；当 `snap.clearDoubleAvailable` 为真时仍左移避让右侧 `2× 领豆` 胶囊——同时 `extraButtons[1]`（`2× 领豆`）传入 `leadingIcon: DIALOG_CONTENT_TEXTURES.adIcon`（`28px`，位图就绪时去掉文字前裸 `▶ ` 改绘统一暖木胶片广告标，缺图腿保留 `'▶ 2× 领豆'` 兼容既有单测；胶囊与 `replay` 钮热区 100% 保持原位零改动）。
    - 保持 `zen`（作品名 + 无压烫熨完工）、`daily`（用时 + 品质分）与 `normal`（用时 + 差距提示）三档文案与颜色对比度（暗胡桃木底上统一高对比奶油白 `WOOD_CONTENT_TEXT` / `goldAccent` + 深投影）。
    - 禁飞带 `CONFETTI_NOFLY_YMIN/MAX` 保持不动（`confetti.test.ts` 零破坏）。
 2. **`P06 冲刺结算`（`medium`, 2 钮, `content 456×292`, `contentFrame: true`, `clipContent: true`）**：
@@ -82,6 +82,8 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 4. **`P08a 回放结束`（`replay-page.ts::drawReplayEndBar`, `short`, 2 钮, `content 456×110`）**：
    - 将 `own-last` 与 `bot-demo` 统一设为 `contentFrame: true, clipContent: true`。
    - `drawReplayEndContent` 模块级内容腿：`demo` 态保持 `'机器人完成了第 N 关'`，非 `demo`（`own-last`）态绘制居中 `'本局回放已播完'`（`WOOD_CONTENT_TEXT` + `TEXT_SHADOW_DARK` + `frameFont(geo, UI_FONT.hudSmall)`），实现 `P08a` 与 `P08b` 对称统一的暖木凹槽体验。
+5. **对局页看广告角标统一（`play-page.ts`：`btn_expand` + 3 张道具卡 `ad_badge`，范围 A 第 6 处）**：
+   - 在 `play-page.ts` 绘制 `btn_expand` 与道具卡右上 `28×28` 视频角标时：若 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)` 为真，直接 `builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, bx, by, 28, 28)`；若为假（无位图单测 / `ui-golden` 宿主），完整保留既有深棕圆角方块 + 白色 `▶` 程序化角标 ⇒ **`play` 态金样本 100% 零漂移**！
 
 ## 4. 文件变更白名单（Hard Whitelist）
 
@@ -97,6 +99,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 - `games/beads/src/systems/sprint-settle.ts`（仅同步主分/双卡布局几何，⛔ 禁改底部双钮热区与 `sprintSettleRows` 格式）
 - `games/beads/src/systems/finish-panel.ts`（仅同步荣誉顶带/9 行/陈列架纵向坐标，⛔ 禁改底部双钮与右上叉热区）
 - `games/beads/src/view/view-model.ts`（仅修改 `drawClearPanel`/`drawClearContent`、`drawSprintSettle`/`drawSprintSettleContent`、`drawFinishPanel`/`drawFinishContent`）
+- `games/beads/src/view/play-page.ts`（仅 `btn_expand` 与道具卡 `ad_badge` 增 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)` 位图分支，缺图腿逐字不动）
 - `games/beads/src/view/replay-page.ts`（仅修改 `drawReplayEndBar` 与内容腿补齐 P08a 文案与内容框）
 - `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`（仅增 `DIALOG_CONTENT_TEXTURES` 3 条 `BITMAP_ASSETS` 登记）
 - `dev/harness/main.ts`（仅增 `DIALOG_CONTENT_TEXTURES` 3 条 `MENU_FILE` 登记）

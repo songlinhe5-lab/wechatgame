@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "3921b591a8d22495cd36d612887aa1330832e08bcba7c99dbbcc9072b3fbf2b6",
+      "sha256": "f4b5462485bb6919c79bd6a079ad45584b91aeda551eeed50942d2bf1ba0077f",
       "tier": "normal",
       "sections": [
         {
@@ -23194,9 +23194,9 @@
     },
     {
       "path": "games/beads/design/art/specs/assets-spec.md",
-      "tokens": 123899,
+      "tokens": 123965,
       "lines": 2150,
-      "sha256": "ee58f6c1832878d0ef3062fe5f48905c9d3b65fa97999161347d20bf0fd9f535",
+      "sha256": "c70236e9b0b8e251d24c26f603135d56f115af33c3abf7f6b25bd9deccb101bb",
       "tier": "normal",
       "sections": [
         {
@@ -23204,7 +23204,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 2151,
-          "tokens": 123885,
+          "tokens": 123951,
           "summary": "项目：微信小游戏矩阵 · 第二款《拼豆填色消除》",
           "keywords": [
             "Asset",
@@ -23437,7 +23437,7 @@
           "level": 2,
           "startLine": 2050,
           "endLine": 2093,
-          "tokens": 1381,
+          "tokens": 1447,
           "summary": "全小写 + 下划线；模式 {域}_{实体}_{变体}_{状态}[@2x].{ext}。倍率后缀 @2x 是唯一允许的非下",
           "keywords": [
             "ext",
@@ -23465,7 +23465,7 @@
           "level": 3,
           "startLine": 2074,
           "endLine": 2093,
-          "tokens": 591,
+          "tokens": 657,
           "summary": "ui_memorial_seal@2x.png 62×80（124×160 / 8.4 KB） M09 完成纪念卡：暗胡",
           "keywords": [
             "[WXG-T-1246 / WXG-T-1247]",
@@ -106019,17 +106019,17 @@
     },
     {
       "path": "production/qa/asset-provenance.md",
-      "tokens": 17221,
-      "lines": 394,
-      "sha256": "75e1669ab603cacda6485da8f18882b9405a690ef36159f37f9f63912a1665b3",
+      "tokens": 17401,
+      "lines": 395,
+      "sha256": "339d7becd078da83b6b5fba1385cb9a11f8e4905ead44ecf51d2719e711b6aa4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§归档资源生成史（Asset Provenance）",
           "level": 1,
           "startLine": 1,
-          "endLine": 395,
-          "tokens": 17207,
+          "endLine": 396,
+          "tokens": 17388,
           "summary": "本件是「每张进 final/ 的图从哪来」的唯一正本。 建件 = 用户 2026-11-01 令「统一使用图片生成文档，",
           "keywords": [
             "Asset",
@@ -106120,8 +106120,8 @@
           "anchor": "§0.5 Figma 切件：过关结算面板（2026-11-15 · WXG-T-949）",
           "level": 2,
           "startLine": 66,
-          "endLine": 115,
-          "tokens": 2317,
+          "endLine": 116,
+          "tokens": 2498,
           "summary": "用户令「figma 过关结算面板 UI 调整了，请按照设计进行代码调整」。纯 Figma REST 节点导出，⛔ 无模型",
           "keywords": [
             "Figma",
@@ -106152,8 +106152,8 @@
           "anchor": "§0.7 Figma AI 拆件批次：对话框内容区轻量装饰件（2026-12-11 · WXG-T-1246 / WXG-T-1247）",
           "level": 3,
           "startLine": 96,
-          "endLine": 115,
-          "tokens": 1235,
+          "endLine": 116,
+          "tokens": 1416,
           "summary": "用户令「review 对话框内容区域设计，对有问题的内容样式做 Figma AI 原型确认、抠图并调整 672:93 设",
           "keywords": [
             "Figma",
@@ -106167,8 +106167,8 @@
         {
           "anchor": "§1 本批（2026-10-30 → 11-01）逐件来源账",
           "level": 2,
-          "startLine": 116,
-          "endLine": 141,
+          "startLine": 117,
+          "endLine": 142,
           "tokens": 2792,
           "summary": "范围 = final/assets/menu/ 中 mtime ≥ 2026-10-30 的 12 件（其余件来源见 f",
           "keywords": [
@@ -106183,8 +106183,8 @@
         {
           "anchor": "§累计状态",
           "level": 3,
-          "startLine": 134,
-          "endLine": 141,
+          "startLine": 135,
+          "endLine": 142,
           "tokens": 341,
           "summary": "12 件按件数分档：三项齐备（生成方式 + 脚本 + 原图都在册）= 5 件（9-slice 族）；原图已失 = 5 件",
           "keywords": [
@@ -106195,8 +106195,8 @@
         {
           "anchor": "§2 本批归档动作清单（可核对）",
           "level": 2,
-          "startLine": 142,
-          "endLine": 158,
+          "startLine": 143,
+          "endLine": 159,
           "tokens": 556,
           "summary": "ai-workflows/gen-settle-9slice.py temp/gen-settle-9slice.py",
           "keywords": [
@@ -106211,8 +106211,8 @@
         {
           "anchor": "§3 原图缺口的复现配方（重跑时照此，⛔ 凭记忆）",
           "level": 2,
-          "startLine": 159,
-          "endLine": 169,
+          "startLine": 160,
+          "endLine": 170,
           "tokens": 404,
           "summary": "① ui_menu_{beam,pot} 的底图 lock-s88.png（WXG-T-516）",
           "keywords": [
@@ -106227,8 +106227,8 @@
         {
           "anchor": "§4 缺口与纪律（本档欠的账）",
           "level": 2,
-          "startLine": 170,
-          "endLine": 177,
+          "startLine": 171,
+          "endLine": 178,
           "tokens": 292,
           "summary": "1. ~~ui_menu_env 待裁~~ 已闭（2026-11-01 用户令：移出 final/），隔离于 temp/",
           "keywords": [
@@ -106242,8 +106242,8 @@
         {
           "anchor": "§5 2026-11-04 批（WXG-T-574 · 原型 v3 三态 + Figma 坐标图）",
           "level": 2,
-          "startLine": 178,
-          "endLine": 196,
+          "startLine": 179,
+          "endLine": 197,
           "tokens": 941,
           "summary": "final/prototypes/menu-design-figma-v2-20261104.png Figma RES",
           "keywords": [
@@ -106258,8 +106258,8 @@
         {
           "anchor": "§6 2026-11-04 批（WXG-T-575 · Figma v2 菜单切图 16 件）",
           "level": 2,
-          "startLine": 197,
-          "endLine": 225,
+          "startLine": 198,
+          "endLine": 226,
           "tokens": 827,
           "summary": "final/assets/menu/ui_menu_backdrop_figma.png Figma REST img ",
           "keywords": [
@@ -106274,8 +106274,8 @@
         {
           "anchor": "§7 2026-11-04 二次令（WXG-T-575 · 分层底托 + 真矢量图标）",
           "level": 2,
-          "startLine": 226,
-          "endLine": 244,
+          "startLine": 227,
+          "endLine": 245,
           "tokens": 530,
           "summary": "用户令「重新拉一套背景/高亮图替代圆牌两态，按钮图中 icon 做为矢量图」；四组选项拍板 = 追踪转真 SVG / 设",
           "keywords": [
@@ -106290,8 +106290,8 @@
         {
           "anchor": "§8 2026-11-04 批（WXG-T-576 · 2x 重组）",
           "level": 2,
-          "startLine": 245,
-          "endLine": 259,
+          "startLine": 246,
+          "endLine": 260,
           "tokens": 479,
           "summary": "assets/menu/{background,buttons,icons,badges}/*@2x.png 共 15 ",
           "keywords": [
@@ -106306,8 +106306,8 @@
         {
           "anchor": "§9 2026-11-04 批（WXG-T-577 · badges 三件套替换）",
           "level": 2,
-          "startLine": 260,
-          "endLine": 274,
+          "startLine": 261,
+          "endLine": 275,
           "tokens": 506,
           "summary": "badges/ui_menu_lock@2x.png 192×260 Figma @scale 2 切图 + 右补 1p",
           "keywords": [
@@ -106322,8 +106322,8 @@
         {
           "anchor": "§10 2026-11-05 批（WXG-T-584 ③a · 顶板 logo 改名重出）",
           "level": 2,
-          "startLine": 275,
-          "endLine": 300,
+          "startLine": 276,
+          "endLine": 301,
           "tokens": 828,
           "summary": "final/v1/assets/menu/ui_menu_logo.png 960×772 RGBA Token Pla",
           "keywords": [
@@ -106338,8 +106338,8 @@
         {
           "anchor": "§分享卡配图（WXG-T-590 · 2026-11-07）",
           "level": 3,
-          "startLine": 288,
-          "endLine": 300,
+          "startLine": 289,
+          "endLine": 301,
           "tokens": 381,
           "summary": "design/art/proposals/share-card-20261107/s74.png 1280×1024 R",
           "keywords": [
@@ -106354,8 +106354,8 @@
         {
           "anchor": "§11 2026-11-08 批（道具图标 · 熨贴片 / 抖豆筛 / 扫豆刷）",
           "level": 2,
-          "startLine": 301,
-          "endLine": 310,
+          "startLine": 302,
+          "endLine": 311,
           "tokens": 509,
           "summary": "final/assets/powerup/powerup_window_restore.png 512×512 RGBA",
           "keywords": [
@@ -106370,8 +106370,8 @@
         {
           "anchor": "§12 2026-11-11 批（WXG-T-614 · 倒计时结束弹窗三件）",
           "level": 2,
-          "startLine": 311,
-          "endLine": 327,
+          "startLine": 312,
+          "endLine": 328,
           "tokens": 945,
           "summary": "final/assets/detail/ui_timeout_plaque@2x.png 1098×1172 RGBA ",
           "keywords": [
@@ -106386,8 +106386,8 @@
         {
           "anchor": "§小游戏头像 144²（2026-11-16）",
           "level": 2,
-          "startLine": 328,
-          "endLine": 333,
+          "startLine": 329,
+          "endLine": 334,
           "tokens": 146,
           "summary": "proposals/avatar-20261116/rejected/beads-avatar-144-flower.p",
           "keywords": [
@@ -106402,8 +106402,8 @@
         {
           "anchor": "§换皮肤头像 144²（2026-11-16）",
           "level": 2,
-          "startLine": 334,
-          "endLine": 339,
+          "startLine": 335,
+          "endLine": 340,
           "tokens": 168,
           "summary": "proposals/avatar-skin-20261116/rejected/beads-avatar-skin-14",
           "keywords": [
@@ -106418,8 +106418,8 @@
         {
           "anchor": "§拼豆豆人品牌头像 144²（2026-11-16 · 已退场）",
           "level": 2,
-          "startLine": 340,
-          "endLine": 345,
+          "startLine": 341,
+          "endLine": 346,
           "tokens": 179,
           "summary": "proposals/avatar-skin-v2-20261116/rejected/beads-avatar-144-",
           "keywords": [
@@ -106434,8 +106434,8 @@
         {
           "anchor": "§豆面风格头像 144²（2026-11-16 · 已退场）",
           "level": 2,
-          "startLine": 346,
-          "endLine": 359,
+          "startLine": 347,
+          "endLine": 360,
           "tokens": 486,
           "summary": "proposals/avatar-bead-heart-20261116/rejected/beads-avatar-1",
           "keywords": [
@@ -106450,8 +106450,8 @@
         {
           "anchor": "§黄色五角星背景头像 144²（2026-11-16 · 已退场）",
           "level": 2,
-          "startLine": 360,
-          "endLine": 367,
+          "startLine": 361,
+          "endLine": 368,
           "tokens": 302,
           "summary": "proposals/avatar-bead-star-20261116/rejected/beads-avatar-14",
           "keywords": [
@@ -106466,8 +106466,8 @@
         {
           "anchor": "§豆形三色背景头像 144²（2026-11-16 · 已退场）",
           "level": 2,
-          "startLine": 368,
-          "endLine": 375,
+          "startLine": 369,
+          "endLine": 376,
           "tokens": 341,
           "summary": "proposals/avatar-bead-bean-20261116/rejected/beads-avatar-14",
           "keywords": [
@@ -106482,8 +106482,8 @@
         {
           "anchor": "§腰形豆三色背景头像 144²（2026-11-16 · 采用）",
           "level": 2,
-          "startLine": 376,
-          "endLine": 383,
+          "startLine": 377,
+          "endLine": 384,
           "tokens": 416,
           "summary": "final/assets/avatar/beads-avatar-144.png 144×144 RGB / 36,51",
           "keywords": [
@@ -106498,8 +106498,8 @@
         {
           "anchor": "§运行时纹理调色板量化压缩批（2026-11-20 · WXG-T-1012 · 采用）",
           "level": 2,
-          "startLine": 384,
-          "endLine": 395,
+          "startLine": 385,
+          "endLine": 396,
           "tokens": 365,
           "summary": "ui_btn_clear_menu_9s.png 96.2→21.8 179 / 5.27 design/art/fin",
           "keywords": [
@@ -127080,17 +127080,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/spec.md",
-      "tokens": 5201,
-      "lines": 144,
-      "sha256": "2bdc25d67a6a230a7c8ff34bf71b057c2cfbaf1eaa2d02a9ab6bcbbe33d32a4f",
+      "tokens": 5292,
+      "lines": 141,
+      "sha256": "62c613a4215f03dd0392e16a4bb9eca69e2daa9e237e02ef369cade2407b7261",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 145,
-          "tokens": 5173,
+          "endLine": 142,
+          "tokens": 5264,
           "summary": "Feature: beads-detail-pause-assist",
           "keywords": [
             "M01",
@@ -127120,7 +127120,7 @@
           "level": 2,
           "startLine": 21,
           "endLine": 45,
-          "tokens": 1282,
+          "tokens": 1400,
           "summary": "A. M01 关卡详情星位与等大对齐：",
           "keywords": [
             "What",
@@ -127132,8 +127132,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 46,
-          "endLine": 91,
-          "tokens": 1519,
+          "endLine": 89,
+          "tokens": 1513,
           "summary": "⛔ 不改 systems-index.md §3 冻结常量与 view/palette.ts 色表锁；view/ 严禁裸",
           "keywords": [
             "§3",
@@ -127161,11 +127161,11 @@
           ]
         },
         {
-          "anchor": "§3.2 `DIALOG_CONTENT_TEXTURES` 追加 4 键（`games/beads/src/config/tuning/dialog.ts`）",
+          "anchor": "§3.2 `DIALOG_CONTENT_TEXTURES` 追加 3 键（`games/beads/src/config/tuning/dialog.ts`）",
           "level": 3,
           "startLine": 56,
-          "endLine": 69,
-          "tokens": 155,
+          "endLine": 67,
+          "tokens": 143,
           "summary": "",
           "keywords": [
             "DIALOG_CONTENT_TEXTURES",
@@ -127179,9 +127179,9 @@
         {
           "anchor": "§3.3 P01 暂停页方案 A 绘制与文案契约（`view-model.ts` / `pause-panel.ts`）",
           "level": 3,
-          "startLine": 70,
-          "endLine": 80,
-          "tokens": 503,
+          "startLine": 68,
+          "endLine": 78,
+          "tokens": 509,
           "summary": "按钮尺寸：PAUSE_BTN.resume = { w: 456, h: 112 }、PAUSE_BTN.assist ",
           "keywords": [
             "view-model.ts",
@@ -127195,8 +127195,8 @@
         {
           "anchor": "§3.4 托管广告与动态保星过关契约",
           "level": 3,
-          "startLine": 81,
-          "endLine": 91,
+          "startLine": 79,
+          "endLine": 89,
           "tokens": 399,
           "summary": "ASSIST_AD_DAILY_LIMIT = 3（config/tuning/gameplay.ts）；BEADS_A",
           "keywords": [
@@ -127211,9 +127211,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 92,
-          "endLine": 132,
-          "tokens": 711,
+          "startLine": 90,
+          "endLine": 129,
+          "tokens": 689,
           "summary": "",
           "keywords": [
             "Hard",
@@ -127224,9 +127224,9 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 94,
-          "endLine": 100,
-          "tokens": 119,
+          "startLine": 92,
+          "endLine": 97,
+          "tokens": 97,
           "summary": "games/beads/cocos/assets/textures/detail/ui_pause_resume_bg.",
           "keywords": [
             "games",
@@ -127240,8 +127240,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 101,
-          "endLine": 125,
+          "startLine": 98,
+          "endLine": 122,
           "tokens": 437,
           "summary": "games/beads/src/config/ad-placements.ts",
           "keywords": [
@@ -127256,8 +127256,8 @@
         {
           "anchor": "§严禁触碰",
           "level": 3,
-          "startLine": 126,
-          "endLine": 132,
+          "startLine": 123,
+          "endLine": 129,
           "tokens": 139,
           "summary": "⛔ games/beads/src/view/dialog-template.ts、dialog-shell.ts、wo",
           "keywords": [
@@ -127272,8 +127272,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 133,
-          "endLine": 138,
+          "startLine": 130,
+          "endLine": 135,
           "tokens": 121,
           "summary": "不改任何弹窗木牌背板、标题、右上叉、底部通用按钮。",
           "keywords": [
@@ -127284,8 +127284,8 @@
         {
           "anchor": "§6 Verification Plan",
           "level": 2,
-          "startLine": 139,
-          "endLine": 145,
+          "startLine": 136,
+          "endLine": 142,
           "tokens": 483,
           "summary": "Scenario 1（M01 详情几何门）：detail-pause-assist.test.ts 断言 3 颗星 w ",
           "keywords": [
@@ -127301,9 +127301,9 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/tasks.md",
-      "tokens": 2168,
+      "tokens": 2179,
       "lines": 63,
-      "sha256": "c29556987c0da54f656b47c80ce379800da2065eb711f0c7f6ec2bb6a0e360a5",
+      "sha256": "db87d97b55eb6068f35d308568fd6fee387bfa24ecd55c682a6dccc9dba3d074",
       "tier": "normal",
       "sections": [
         {
@@ -127311,7 +127311,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 64,
-          "tokens": 2139,
+          "tokens": 2150,
           "summary": "关联 Spec：production/specs/beads-detail-pause-assist/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127343,7 +127343,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 52,
-          "tokens": 1601,
+          "tokens": 1611,
           "summary": "[ ] Task 1: M01 关卡详情三星等大下移居中对齐",
           "keywords": [
             "Tasks",
@@ -127488,17 +127488,17 @@
     },
     {
       "path": "production/specs/beads-dialog-content-menu/spec.md",
-      "tokens": 5245,
-      "lines": 153,
-      "sha256": "2418e41b5b89090cf7e00917353060b7160fb30f0bb2ab813eca7b07c41cfcb2",
+      "tokens": 5767,
+      "lines": 161,
+      "sha256": "ae7e26f41c96b4ae6ba773198df4effa3acb5b3e4b037944a9752854df907089",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框中间内容区重设计 · 包 1：菜单侧 6 弹窗内容样式升级 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 154,
-          "tokens": 5217,
+          "endLine": 162,
+          "tokens": 5739,
           "summary": "Feature: beads-dialog-content-menu",
           "keywords": [
             "Spec",
@@ -127526,8 +127526,8 @@
           "anchor": "§2 What Changes",
           "level": 2,
           "startLine": 24,
-          "endLine": 38,
-          "tokens": 525,
+          "endLine": 39,
+          "tokens": 707,
           "summary": "色表与纹理契约底座（零新增生产 .ts 文件、零改动 palette.ts 色表锁）：",
           "keywords": [
             "What",
@@ -127538,9 +127538,9 @@
         {
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
-          "startLine": 39,
-          "endLine": 106,
-          "tokens": 2538,
+          "startLine": 40,
+          "endLine": 110,
+          "tokens": 2730,
           "summary": "⛔ 新常量属表现层不进 systems-index.md §3（K-052）；⛔ 禁止改动 view/palette.t",
           "keywords": [
             "§3",
@@ -127554,8 +127554,8 @@
         {
           "anchor": "§3.1 `WOOD_CONTROL_INK` 新增色 token（`games/beads/src/config/wood-palette.ts`）",
           "level": 3,
-          "startLine": 43,
-          "endLine": 60,
+          "startLine": 44,
+          "endLine": 61,
           "tokens": 336,
           "summary": "linenBg '#EFE2C9' 展厅/纪念卡/每日挑战拼豆装裱暖亚麻内衬",
           "keywords": [
@@ -127570,9 +127570,9 @@
         {
           "anchor": "§3.2 `DIALOG_CONTENT_TEXTURES`（`games/beads/src/config/tuning/dialog.ts`）",
           "level": 3,
-          "startLine": 61,
-          "endLine": 78,
-          "tokens": 267,
+          "startLine": 62,
+          "endLine": 82,
+          "tokens": 354,
           "summary": "",
           "keywords": [
             "DIALOG_CONTENT_TEXTURES",
@@ -127586,9 +127586,9 @@
         {
           "anchor": "§3.3 菜单侧 6 弹窗中间内容区版式契约（全锚 `layout.content`，外壳 0 改动）",
           "level": 3,
-          "startLine": 79,
-          "endLine": 106,
-          "tokens": 1726,
+          "startLine": 83,
+          "endLine": 110,
+          "tokens": 1831,
           "summary": "1. M08 拼豆展厅（tall, 1 钮, content 509×694, clipContent: true）：",
           "keywords": [
             "layout.content",
@@ -127602,9 +127602,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 107,
-          "endLine": 140,
-          "tokens": 664,
+          "startLine": 111,
+          "endLine": 148,
+          "tokens": 813,
           "summary": "",
           "keywords": [
             "Hard",
@@ -127615,9 +127615,9 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 109,
-          "endLine": 115,
-          "tokens": 118,
+          "startLine": 113,
+          "endLine": 120,
+          "tokens": 147,
           "summary": "games/beads/cocos/assets/textures/detail/ui_memorial_seal.pn",
           "keywords": [
             "games",
@@ -127631,9 +127631,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 116,
-          "endLine": 131,
-          "tokens": 285,
+          "startLine": 121,
+          "endLine": 139,
+          "tokens": 398,
           "summary": "games/beads/src/config/wood-palette.ts",
           "keywords": [
             "games",
@@ -127647,24 +127647,21 @@
         {
           "anchor": "§严禁触碰",
           "level": 3,
-          "startLine": 132,
-          "endLine": 140,
-          "tokens": 246,
-          "summary": "⛔ games/beads/src/view/dialog-template.ts、games/beads/src/vi",
+          "startLine": 140,
+          "endLine": 148,
+          "tokens": 252,
+          "summary": "⛔ DIALOG_PRESETS、DIALOG_BUTTON_ROW 及弹窗木牌底板/标题/右上叉/通用按钮底纹与热区尺",
           "keywords": [
-            "games",
-            "beads",
-            "src",
-            "view",
-            "dialog",
-            "template"
+            "DIALOG_PRESETS",
+            "DIALOG_BUTTON_ROW",
+            "严禁触碰"
           ]
         },
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 141,
-          "endLine": 147,
+          "startLine": 149,
+          "endLine": 155,
           "tokens": 127,
           "summary": "不改任何弹窗木牌背板、标题样式/字号/位置、右上叉、底部 0–3 通用按钮与遮罩动效。",
           "keywords": [
@@ -127675,8 +127672,8 @@
         {
           "anchor": "§6 Verification Plan",
           "level": 2,
-          "startLine": 148,
-          "endLine": 154,
+          "startLine": 156,
+          "endLine": 162,
           "tokens": 346,
           "summary": "Scenario 1（纹理与资产门禁一致性）：DIALOG_CONTENT_TEXTURES 4 键与 cocos/as",
           "keywords": [
@@ -127691,9 +127688,9 @@
     },
     {
       "path": "production/specs/beads-dialog-content-menu/tasks.md",
-      "tokens": 2392,
+      "tokens": 2497,
       "lines": 72,
-      "sha256": "16389121d504835efde8bad8a36b3f5cbee484c1de1e9c52cd79011a2bba5c0d",
+      "sha256": "b3fcb4afb80baaf4f0fab24e17ae43dcea33b37c6f59d7dbce2471265ae4db1a",
       "tier": "normal",
       "sections": [
         {
@@ -127701,7 +127698,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 73,
-          "tokens": 2362,
+          "tokens": 2467,
           "summary": "关联 Spec：production/specs/beads-dialog-content-menu/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -127733,7 +127730,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 62,
-          "tokens": 1915,
+          "tokens": 2020,
           "summary": "[ ] Task 1: 木面内容色 token 扩展 + 4 枚菜单装饰切图投放与宿主注册",
           "keywords": [
             "Tasks",
@@ -127893,17 +127890,17 @@
     },
     {
       "path": "production/specs/beads-dialog-content-play/spec.md",
-      "tokens": 4714,
-      "lines": 127,
-      "sha256": "a900029d6156adf8dee28b9b4f72b01dd66a0d970f142656e63bbfbce569b4ef",
+      "tokens": 4984,
+      "lines": 130,
+      "sha256": "268ef7cdadb1554b283a0b0048b5e1d933267da9b38f17d54c64c9729f4b6b35",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框中间内容区重设计 · 包 2：对局侧 4 弹窗内容样式升级与真机验证 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 128,
-          "tokens": 4681,
+          "endLine": 131,
+          "tokens": 4951,
           "summary": "Feature: beads-dialog-content-play",
           "keywords": [
             "Spec",
@@ -127944,8 +127941,8 @@
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
           "startLine": 40,
-          "endLine": 85,
-          "tokens": 1782,
+          "endLine": 87,
+          "tokens": 2003,
           "summary": "⛔ 新常量属表现层不进 systems-index.md §3（K-052）；⛔ 禁止改动 view/palette.t",
           "keywords": [
             "§3",
@@ -127976,8 +127973,8 @@
           "anchor": "§3.2 对局侧 4 弹窗中间内容区版式契约（全锚 `layout.content`，外壳 0 改动）",
           "level": 3,
           "startLine": 65,
-          "endLine": 85,
-          "tokens": 1335,
+          "endLine": 87,
+          "tokens": 1556,
           "summary": "1. P05 过关结算（medium, 3 钮, content 456×292, clipContent: false",
           "keywords": [
             "layout.content",
@@ -127991,9 +127988,9 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 86,
-          "endLine": 115,
-          "tokens": 812,
+          "startLine": 88,
+          "endLine": 118,
+          "tokens": 860,
           "summary": "",
           "keywords": [
             "Hard",
@@ -128004,8 +128001,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 88,
-          "endLine": 93,
+          "startLine": 90,
+          "endLine": 95,
           "tokens": 97,
           "summary": "games/beads/cocos/assets/textures/detail/ui_clear_bead_coin.",
           "keywords": [
@@ -128020,9 +128017,9 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 94,
-          "endLine": 107,
-          "tokens": 503,
+          "startLine": 96,
+          "endLine": 110,
+          "tokens": 551,
           "summary": "games/beads/src/config/tuning/dialog.ts（仅追加 3 键至 DIALOG_CONT",
           "keywords": [
             "games",
@@ -128036,8 +128033,8 @@
         {
           "anchor": "§严禁触碰",
           "level": 3,
-          "startLine": 108,
-          "endLine": 115,
+          "startLine": 111,
+          "endLine": 118,
           "tokens": 196,
           "summary": "⛔ games/beads/src/view/dialog-template.ts、games/beads/src/vi",
           "keywords": [
@@ -128052,8 +128049,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 116,
-          "endLine": 121,
+          "startLine": 119,
+          "endLine": 124,
           "tokens": 152,
           "summary": "不改任何弹窗木牌背板、标题样式/字号/位置、右上叉、底部 0–3 通用按钮与遮罩动效。",
           "keywords": [
@@ -128064,8 +128061,8 @@
         {
           "anchor": "§6 Verification Plan",
           "level": 2,
-          "startLine": 122,
-          "endLine": 128,
+          "startLine": 125,
+          "endLine": 131,
           "tokens": 426,
           "summary": "Scenario 1（7 枚资产全闭环）：DIALOG_CONTENT_TEXTURES 全部 7 键与 cocos/a",
           "keywords": [
@@ -128080,9 +128077,9 @@
     },
     {
       "path": "production/specs/beads-dialog-content-play/tasks.md",
-      "tokens": 2166,
+      "tokens": 2243,
       "lines": 62,
-      "sha256": "a3827d95c484a9b0130a3f4287e2aeb3a8264fe73de85411e9712c1c0cfb9af4",
+      "sha256": "3b9a78813fe14881b618bfe217074825ad4655e5c6ffd403cc33f8e5dfe9df6f",
       "tier": "normal",
       "sections": [
         {
@@ -128090,7 +128087,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 63,
-          "tokens": 2131,
+          "tokens": 2208,
           "summary": "关联 Spec：production/specs/beads-dialog-content-play/spec.md ｜",
           "keywords": [
             "Tasks",
@@ -128122,7 +128119,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 52,
-          "tokens": 1635,
+          "tokens": 1712,
           "summary": "[ ] Task 1: 追加 3 枚对局装饰切图投放与宿主注册",
           "keywords": [
             "Tasks",

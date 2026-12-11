@@ -25,8 +25,9 @@
 
 - **色表与纹理契约底座（零新增生产 `.ts` 文件、零改动 `palette.ts` 色表锁）**：
   - `games/beads/src/config/wood-palette.ts`：在 `WOOD_CONTROL_INK` 增补暗胡桃木凹槽、亚麻底衬、暖琥珀激活 Tab 与暖金/柔奶油文本色 token（共 10 个键值，供包 1 与包 2 共用）。
-  - `games/beads/src/config/tuning/dialog.ts`：导出 `DIALOG_CONTENT_TEXTURES`（本包先登记菜单侧 4 键：`memorialSeal` / `dailyPouch` / `staminaHeartEmpty` / `rankEmptyCat`；经 `src/index.ts` 自动透出，⛔ 不提前放对局 3 键以免触发 `check:assets` 死登记）。
-  - 资产投放与宿主接线：将 `games/beads/design/art/proposals/dialog-content-20261211/cocos-ready/` 下对应 **4 枚** pal-256 PNG 拷入 `games/beads/cocos/assets/textures/detail/`（⛔ 严禁手写 `.meta`，L1）；在 `dev/harness/main.ts`（`/detail-assets/<name>@2x.png`）与 `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`（`{ path: 'detail/<name>' }`）完成 4 键注册。
+  - `games/beads/src/config/tuning/dialog.ts`：导出 `DIALOG_CONTENT_TEXTURES`（本包登记菜单 4 键 + 全游统一看广告图标 `adIcon` 共 5 键：`memorialSeal` / `dailyPouch` / `staminaHeartEmpty` / `rankEmptyCat` / `adIcon`；经 `src/index.ts` 自动透出）。
+  - 资产投放与宿主接线：将 `games/beads/design/art/proposals/dialog-content-20261211/cocos-ready/` 下对应 **5 枚** pal-256 PNG（含 `ui_icon_ad.png` 4.0 KB，合计 69.0 KB）拷入 `games/beads/cocos/assets/textures/detail/`（⛔ 严禁手写 `.meta`，L1）；在 `dev/harness/main.ts`（`/detail-assets/<name>@2x.png`）与 `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`（`{ path: 'detail/<name>' }`）完成 5 键注册。
+  - **可选前置图标槽（零外壳样式变化）**：在 `DialogButtonSpec` / `MutableDialogButtonSpec`（`dialog-template.ts`）与 `drawDialogActionButton` / `drawWoodActionButton` 仅增可选 `leadingIcon?: string` 与 `leadingIconSize?: number`（缺省 `undefined` 时逐字节零影响；仅当传入且 `menuBitmapReady(leadingIcon)` 为真时在文字左侧居中并排绘制该图标），供 M06「领 N 体力」、M05a「试用1局」及后续 P05「2× 领豆」统一渲染 `DIALOG_CONTENT_TEXTURES.adIcon`（缺图宿主回退既有文字腿，零金样漂移）。
 - **菜单侧 6 弹窗中间内容区重绘（热区与模版参数零破坏）**：
   - `M08 拼豆展厅` & `M09 完成纪念卡`（`games/beads/src/view/gallery-view.ts`、`games/beads/src/config/tuning/gallery.ts`）
   - `M10 每日挑战`（`games/beads/src/view/daily-challenge-view.ts`、`games/beads/src/config/tuning/daily-challenge.ts`）
@@ -61,20 +62,23 @@
 ### 3.2 `DIALOG_CONTENT_TEXTURES`（`games/beads/src/config/tuning/dialog.ts`）
 
 ```ts
-/** 对话框中间内容区轻量装饰纹理 id 表（宿主注册键；包 1 先登记菜单 4 键，包 2 追加对局 3 键）。 */
+/** 对话框中间内容区轻量装饰纹理 id 表（宿主注册键；包 1 登记菜单 4 键 + 全游统一看广告标 `adIcon`，包 2/3 追加对局与暂停键）。 */
 export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   memorialSeal: 'bitmap__ui_memorial_seal',
   dailyPouch: 'bitmap__ui_daily_pouch',
   staminaHeartEmpty: 'bitmap__ui_stamina_heart_empty',
   rankEmptyCat: 'bitmap__ui_rank_empty_cat',
+  /** 全游统一「看广告」图标（方案 1 暖木胶片放映标，128² @2x / 4.0 KB pal-256；覆盖全游 6 处）。 */
+  adIcon: 'bitmap__ui_icon_ad',
 } as const);
 ```
 
-- 投放映射（`cocos-ready/*.png` → `games/beads/cocos/assets/textures/detail/*.png`，4 枚合计 **65.0 KB**）：
+- 投放映射（`cocos-ready/*.png` → `games/beads/cocos/assets/textures/detail/*.png`，5 枚合计 **69.0 KB**）：
   - `memorialSeal` → `detail/ui_memorial_seal`（harness `/detail-assets/ui_memorial_seal@2x.png`，@1x `62×80`）
   - `dailyPouch` → `detail/ui_daily_pouch`（harness `/detail-assets/ui_daily_pouch@2x.png`，@1x `50×60`）
   - `staminaHeartEmpty` → `detail/ui_stamina_heart_empty`（harness `/detail-assets/ui_stamina_heart_empty@2x.png`，@1x `96×92`）
   - `rankEmptyCat` → `detail/ui_rank_empty_cat`（harness `/detail-assets/ui_rank_empty_cat@2x.png`，@1x `260×228`）
+  - `adIcon` → `detail/ui_icon_ad`（harness `/detail-assets/ui_icon_ad@2x.png`，@1x `64×64`）
 
 ### 3.3 菜单侧 6 弹窗中间内容区版式契约（全锚 `layout.content`，外壳 0 改动）
 
@@ -97,7 +101,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
    - 上半英雄带（`y ∈ [content.y + h * 0.50, content.y + h * 0.94]`）：左右双栏——左侧 `x = content.x + 28` 居中绘 `92×88` `DIALOG_CONTENT_TEXTURES.staminaHeartEmpty`（`menuBitmapReady` 门控；缺图腿绘程序化空心心形圆徽）；右侧 `x = content.x + 144` 左对齐（或右区居中 `cx = content.x + 286`）绘大号 `♥ ${data.stamina} / ${data.staminaMax}`（`dangerText` + `TEXT_SHADOW_DARK`，`detailTitle`）与副文 `每局需消耗 ${STAMINA_START_COST} 点体力`（`WOOD_CONTENT_TEXT`）。
    - 分隔线（`y = content.y + h * 0.44`，宽 `content.w - 48`，`walnutDivider` @ α0.5）。
    - 下半说明带：广告恢复行（`content.y + h * 0.30`，`adsLeft > 0 ? goldAccent : warmCreamSub`）+ 恢复倒计时行（`content.y + h * 0.14`，`warmCreamSub`），全部文案与数值真源不变。
-   - **`M05a/b 装扮确认`（`skins-content.ts`）**：核验 `CONFIRM_TRIAL_HINT_FRAC` 在 `content.h = 292` 下与上方文案间距充裕、零裁切（不改模版与按钮）。
+   - **`M05a/b 装扮确认` & `M06` 统一广告标（`skins-content.ts`）**：核验 `CONFIRM_TRIAL_HINT_FRAC` 在 `content.h = 292` 下与上方文案间距充裕、零裁切；`M06`「领 N 体力」（`adsLeft > 0` 时）与 `M05a`「试用1局」（`!trialDisabled` 时）通过按钮可选 `leadingIcon: DIALOG_CONTENT_TEXTURES.adIcon`（`30px` / `24px`）统一渲染暖木胶片广告标（位图就绪时去掉 `领 N 体力` 文本前裸 `▶ `，缺图腿保留兼容文案；底钮尺寸/底纹/热区 100% 不动）。
 5. **`M11a/b 好友榜`（`tall`, `1|2` 钮, `content 509×694`, `clipContent: true`）**：
    - 双 Tab（`layout.buttons` 中 `tab-total` / `tab-daily`，视觉 `240×56` 居中于 `88` 热区，零热区变动）：彻底替换原白底 `pal.panel` 纸 chip —— 选中态绘暖琥珀木质 Tab（`amberTabTop` 底 + 下半 `amberTabBot` 微阶 + `amberTabBorder` 2.5px 描边 + `WOOD_CONTENT_TEXT` 粗体投影）；未选态绘暗胡桃木凹槽 Tab（`walnutInset` 底 + `walnutInsetBorder` 1.5px 描边 + `warmCreamSub`）。
    - 规则说明条：在 `layout.rulesY` 对应纵向区间外包一整条暗胡桃木凹槽底衬（`509×82`，`walnutInset` @ α0.82 + `walnutInsetBorder` 1px，radius `12`），三行规则文案改用 `warmCreamSub` + `BODY_SHADOW`，清晰易读。
@@ -111,6 +115,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 - `games/beads/cocos/assets/textures/detail/ui_daily_pouch.png`（同上）
 - `games/beads/cocos/assets/textures/detail/ui_stamina_heart_empty.png`（同上）
 - `games/beads/cocos/assets/textures/detail/ui_rank_empty_cat.png`（同上）
+- `games/beads/cocos/assets/textures/detail/ui_icon_ad.png`（同上，4.0 KB 全游统一看广告标）
 - `games/beads/tests/dialog-content-menu.test.ts`（定向回归测试）
 
 ### 允许修改
@@ -119,6 +124,9 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 - `games/beads/src/config/tuning/gallery.ts`
 - `games/beads/src/config/tuning/daily-challenge.ts`
 - `games/beads/src/config/tuning/rank-panel.ts`
+- `games/beads/src/view/dialog-template.ts`（仅增可选 `leadingIcon`/`leadingIconSize` 透传，⛔ 禁改底板/标题/叉/底钮尺寸样式）
+- `games/beads/src/view/dialog-shell.ts`（同上，仅透传可选前置图标）
+- `games/beads/src/view/wood-controls.ts`（同上，仅支持可选前置图标与文字并排居中绘制，缺省 `undefined` 时逐字节等价）
 - `games/beads/src/view/gallery-view.ts`
 - `games/beads/src/view/daily-challenge-view.ts`
 - `games/beads/src/view/skins-content.ts`
@@ -130,7 +138,7 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
 - 关联既有测试文件（仅当旧颜色/旧白底断言与新暖木设计互斥时同步，⛔ 不得削弱语义）：`games/beads/tests/{gallery,daily-challenge,rank-panel,arc-stamina-refill,skin-system}.test.ts`
 
 ### 严禁触碰
-- ⛔ `games/beads/src/view/dialog-template.ts`、`games/beads/src/view/dialog-shell.ts`、`games/beads/src/view/wood-controls.ts`、`DIALOG_PRESETS`、`DIALOG_BUTTON_ROW`（外壳/底板/标题/右上叉/底部通用按钮 100% 不动！）
+- ⛔ `DIALOG_PRESETS`、`DIALOG_BUTTON_ROW` 及弹窗木牌底板/标题/右上叉/通用按钮底纹与热区尺寸（通用外壳样式 100% 不动；`dialog-template`/`dialog-shell`/`wood-controls` 仅限可选 `leadingIcon` 纯增量透传）
 - ⛔ `games/beads/src/view/meta-layout.ts`、`games/beads/src/systems/rank-panel.ts`（零热区改动！）
 - ⛔ `games/beads/src/view/palette.ts`（色表锁零触碰！）
 - ⛔ `games/beads/src/view/{view-model,replay-page,timeout-view,signin-content,settings-content,meta-level-detail-page,level-select-view}.ts`（对局侧归包 2；其余菜单弹窗非本包对象）

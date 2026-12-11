@@ -21,9 +21,9 @@
     - **验证命令**：`pnpm run typecheck`
 
 - [ ] Task 2: P05 过关结算与 P06 冲刺结算内容区升级
-  - [ ] SubTask 2.1: 升级 `P05` 过关结算（9s 聚光内容框 + 拱形三星 + 金豆币奖励行）
-    - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/systems/clear-panel.ts`、`games/beads/src/view/view-model.ts`
-    - **具体改法**：按 `spec.md §3.2-1` 将 `drawClearPanel` 的 `contentFrame` 设为 `true`（`clipContent: false`）；`drawClearContent` 改中间星上抬 `+10px` 且尺寸 `×1.08`；发豆行左侧接入 `DIALOG_CONTENT_TEXTURES.clearBeadCoin`（`menuBitmapReady` 门控 + 程序化豆币降级腿），与文本同组居中并保持 `2×` 避让与三档（normal/zen/daily）高对比色；底部三钮与 `replay`/`double-coins` 热区零改动。
+  - [ ] SubTask 2.1: 升级 `P05` 过关结算（9s 聚光内容框 + 拱形三星 + 金豆币奖励行 + `2× 领豆` 统一广告标）与对局页 `ad_badge` 统一
+    - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/systems/clear-panel.ts`、`games/beads/src/view/view-model.ts`、`games/beads/src/view/play-page.ts`
+    - **具体改法**：按 `spec.md §3.2-1/5` 将 `drawClearPanel` 的 `contentFrame` 设为 `true`（`clipContent: false`）；`drawClearContent` 改中间星上抬 `+10px` 且尺寸 `×1.08`；发豆行左侧接入 `DIALOG_CONTENT_TEXTURES.clearBeadCoin`（`menuBitmapReady` 门控 + 程序化豆币降级腿），`extraButtons[1]`（`2× 领豆`）传入 `leadingIcon: DIALOG_CONTENT_TEXTURES.adIcon`；`play-page.ts` 的 `btn_expand` 与道具卡右上 `28×28` `ad_badge` 在 `menuBitmapReady(adIcon)` 为真时 `blit(adIcon)`，缺图保留原矢量（`play` 金样零漂移）；底部三钮与 `replay`/`double-coins` 热区零改动。
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/clear-panel.test.ts tests/confetti.test.ts tests/positive-iaa.test.ts`
   - [ ] SubTask 2.2: 升级 `P06` 冲刺结算（`NEW BEST` 金彩带 + 大号主分 + 双列凹槽子卡）
     - **目标文件**：`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/systems/sprint-settle.ts`、`games/beads/src/view/view-model.ts`

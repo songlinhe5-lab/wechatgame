@@ -2084,10 +2084,10 @@ TRAY_PLATE_SHADOW_A_R   = 0.02   // 右缘单段 α（3px；光源左上故弱�
 | `ui_finish_laurel@2x.png` | 194×150（388×300 / 25.3 KB） | `P07 通关画面`：顶部总星荣誉金月桂环 | 同上 |
 | `ui_pause_resume_bg@2x.png` | 456×112（912×224 / 13.7 KB） | `P01 暂停`（方案 A）：暖琥珀木纹立体「继续」主钮底板 | 同上 |
 | `ui_pause_assist_bg@2x.png` | 456×112（912×224 / 15.8 KB） | `P01 暂停`（方案 A）：奶油枫木金边「托管」按钮底板 | 同上 |
-| `ui_pause_assist_icon@2x.png` | 64×68（128×136 / 7.0 KB） | `P01 暂停`（方案 A）：托管按钮左侧金色场记板播放徽章 | 同上 |
+| `ui_icon_ad@2x.png` | 64×64（128×128 / 4.0 KB） | **全游统一看广告图标**（方案 1 暖木胶片放映标）：统一覆盖 P01 托管 / P02a 续时 / P05 2×领豆 / M06 领体力 / M05a 试用1局 / 对局页扩展&道具角标 | 同上 |
 | `ui_pause_play_icon@2x.png` | 34×42（68×84 / 2.6 KB） | `P01 暂停`（方案 A）：继续按钮左侧象牙白立体播放三角 | 同上 |
 
-> 共 11 件，Cocos pal-256 投放总增量 **151.7 KB**（菜单 4 件 65.0 KB + 对局 3 件 47.9 KB + 暂停方案 A 4 件 39.0 KB）。所有 11 件均经 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.xxx)` 门控，缺图宿主（单测 / `ui-golden` / 未导入 `.meta` 前）走同几何程序化降级腿，零功能回归。
+> 共 11 件新增，Cocos pal-256 投放总增量 **148.7 KB ≤ 150 KB**（菜单含 `ui_icon_ad` 5 件 69.0 KB + 对局 3 件 47.9 KB + 暂停方案 A 3 件 32.0 KB；另 `ui_timeout_continue.png` 原位替换为新广告标 23.0 KB 零新增 `.meta`）。所有 11 件均经 `menuBitmapReady(DIALOG_CONTENT_TEXTURES.xxx)` 门控，缺图宿主（单测 / `ui-golden` / 未导入 `.meta` 前）走同几何程序化降级腿，零功能回归。
 
 ---
 

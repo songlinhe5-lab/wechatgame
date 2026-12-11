@@ -23,10 +23,10 @@
 - **A. M01 关卡详情星位与等大对齐**：
   - `games/beads/src/config/tuning/level-detail.ts`：保持 `thumbRise = 190`（珠面实落托盘），将 `LEVEL_DETAIL_GEO.stars` 收口为等大均匀档（`size: 48, h: 45, gap: 10`），调整 `LEVEL_DETAIL_CONTENT_BAND` 中 `starsRise: 146`、`infoRise: 123`、`itemsRise: 92`（星行 `[101..146]` 距玻璃底缘 `154.5` 净空 `8.5px`、距道具顶 `92` 净空 `9px`，严格以 `band.cx` 左右居中）。
   - `games/beads/src/view/meta-level-detail-page.ts`：三枚星星绘制优先复用等轮廓同尺寸源（`LEVEL_SELECT_TEXTURES.starFilled`/`starEmpty` 同组件 `63×60` 等大，或保持 `LEVEL_DETAIL_TEXTURES` 消费防 `check:assets` 死登记——详见 §3.1 零死登记约定），确保 3 颗星肉眼与像素尺寸严格一致。
-- **B. P01 暂停页方案 A 4 枚切图接线与重绘**：
-  - `games/beads/src/config/tuning/dialog.ts`：在 `DIALOG_CONTENT_TEXTURES` 追加 4 键：`pauseResumeBg`、`pauseAssistBg`、`pauseAssistIcon`、`pausePlayIcon`。
+- **B. P01 暂停页方案 A 3 枚新切图 + 复用全游统一 `ui_icon_ad` 接线与重绘（P02a 已原位同步）**：
+  - `games/beads/src/config/tuning/dialog.ts`：在 `DIALOG_CONTENT_TEXTURES` 追加 3 键：`pauseResumeBg`、`pauseAssistBg`、`pausePlayIcon`（托管按钮左侧图标直接复用 `WXG-T-1246` 已引入的 **`DIALOG_CONTENT_TEXTURES.adIcon`** `ui_icon_ad`，不再使用独立 `pauseAssistIcon`，净省包体 3.0 KB）。
   - `games/beads/src/config/tuning/menu.ts` & `games/beads/src/systems/pause-panel.ts`：将 `PAUSE_BTN.resume` 调为 `{ w: 456, h: 112 }`、`PAUSE_BTN.assist` 调为 `{ w: 456, h: 112 }`，间距 `22px`（总高 `246 ≤ 292`，左右与底部双钮 `456px` 严丝合缝对齐）。
-  - 资产投放与注册：从 `proposals/dialog-content-20261211/cocos-ready/` 拷贝 4 枚 P01 pal-256 PNG（合计 **39.0 KB**）至 `games/beads/cocos/assets/textures/detail/`（⛔ 禁手建 `.meta`，L1），在 `dev/harness/main.ts` 与 `beads-blit-carrier.ts` 注册该 4 键。
+  - 资产投放与注册：从 `proposals/dialog-content-20261211/cocos-ready/` 拷贝 3 枚 P01 pal-256 PNG（合计 **32.0 KB**）至 `games/beads/cocos/assets/textures/detail/`（⛔ 禁手建 `.meta`，L1），在 `dev/harness/main.ts` 与 `beads-blit-carrier.ts` 注册该 3 键。（注：`P02a` 的 `ui_timeout_continue@2x.png` 与 `cocos/assets/textures/detail/ui_timeout_continue.png` 已在规划批原位替换为统一 `ui_icon_ad`，零新增 `.meta`。）
   - `games/beads/src/view/view-model.ts`：重绘 `drawPauseContentLeg` 为方案 A（`menuBitmapReady` 门控 + 高保真程序化降级腿），动态副文案按 `snap.assist` 与 `snap.assistAdsLeft` 切换。
 - **C. 托管激励视频 + 每日 3 次持久化 + 动态保星过关节拍**：
   - `games/beads/src/config/ad-placements.ts`：新增 `BEADS_AD_PLACEMENTS.botAssist = 'bot-assist'`。
@@ -53,25 +53,23 @@
 - `LEVEL_DETAIL_CONTENT_BAND`：`thumbRise: 190`（不动，珠面稳落托盘）、`captionRise: 174`、`starsRise: 146`、`infoRise: 123`、`itemsRise: 92`（`stars` 占 `101..146`，距玻璃底缘 `154.5` 留 `8.5px`，距道具顶 `92` 留 `9px`，零重叠）。
 - **三星视觉等大且零 `check:assets` 死登记**：`meta-level-detail-page.ts` 若切用 `LEVEL_SELECT_TEXTURES.starFilled/Empty` 会导致 `LEVEL_DETAIL_TEXTURES.starFilled/Empty` 在 `check:assets` 报死登记 ⇒ **保持绘 `LEVEL_DETAIL_TEXTURES.starFilled/Empty`**，并可在绘制时对 `starEmpty` 做等比补偿或统一按 `48×45` 居中（或若执行端确认两张 `ui_detail_star_*` 差异源于内边距，可在保持同 id 同路径下仅以 `band.cx` 等大 `48×45` 绘制并加单测断言 3 颗星 `w/h` 完全相等、居中误差 `= 0`、星底 `> itemsTop`）。
 
-### 3.2 `DIALOG_CONTENT_TEXTURES` 追加 4 键（`games/beads/src/config/tuning/dialog.ts`）
+### 3.2 `DIALOG_CONTENT_TEXTURES` 追加 3 键（`games/beads/src/config/tuning/dialog.ts`）
 
 ```ts
   pauseResumeBg: 'bitmap__ui_pause_resume_bg',
   pauseAssistBg: 'bitmap__ui_pause_assist_bg',
-  pauseAssistIcon: 'bitmap__ui_pause_assist_icon',
   pausePlayIcon: 'bitmap__ui_pause_play_icon',
 ```
-- 投放映射（`cocos-ready/` → `games/beads/cocos/assets/textures/detail/`，4 枚合计 **39.0 KB**）：
+- 投放映射（`cocos-ready/` → `games/beads/cocos/assets/textures/detail/`，3 枚合计 **32.0 KB**；托管左侧广告标直接复用 `DIALOG_CONTENT_TEXTURES.adIcon`）：
   - `pauseResumeBg` → `detail/ui_pause_resume_bg`（@1x `456×112`）
   - `pauseAssistBg` → `detail/ui_pause_assist_bg`（@1x `456×112`）
-  - `pauseAssistIcon` → `detail/ui_pause_assist_icon`（@1x `64×68`）
   - `pausePlayIcon` → `detail/ui_pause_play_icon`（@1x `34×42`）
 
 ### 3.3 P01 暂停页方案 A 绘制与文案契约（`view-model.ts` / `pause-panel.ts`）
 
 - 按钮尺寸：`PAUSE_BTN.resume = { w: 456, h: 112 }`、`PAUSE_BTN.assist = { w: 456, h: 112 }`、间距 `22`，垂直居中于 `medium` 内容区 `456×292`（上留 `23px`、下留 `23px`）；底部双钮「重玩本关 / 回主菜单」与木牌/标题 100% 不动。
 - **继续主钮**：`menuBitmapReady(DIALOG_CONTENT_TEXTURES.pauseResumeBg)` 为真走 `blit`，缺图腿走暖琥珀木质圆角药丸（`WOOD_CONTROL_INK.amberTabTop`/`confirmHiStroke`）；居中左放 `36×44` `pausePlayIcon`（缺图腿画程序化象牙白三角 `polygon`）+ 右放 `'继续'`（`UI_FONT.pauseResume`，奶油白 + 深棕软投影）。
-- **托管按钮**：`menuBitmapReady(DIALOG_CONTENT_TEXTURES.pauseAssistBg)` 为真走 `blit`（`assistAdsLeft <= 0 && snap.assist !== 'bot'` 时以 `alpha: 0.55` 弱化），缺图腿走奶油枫木金边圆角药丸（`WOOD_CONTROL_INK.linenBg` + `WOOD_CONTROL_INK.amberTabBorder` 2.5px）；左放 `62×66` `pauseAssistIcon`（`x = bx + frameLen(geo, 42)`，缺图腿绘程序化金色场记板播放小标）；右侧两行左对齐（`x = bx + frameLen(geo, 118)`）：
+- **托管按钮**：`menuBitmapReady(DIALOG_CONTENT_TEXTURES.pauseAssistBg)` 为真走 `blit`（`assistAdsLeft <= 0 && snap.assist !== 'bot'` 时以 `alpha: 0.55` 弱化），缺图腿走奶油枫木金边圆角药丸（`WOOD_CONTROL_INK.linenBg` + `WOOD_CONTROL_INK.amberTabBorder` 2.5px）；左放 `60×60` 统一 **`DIALOG_CONTENT_TEXTURES.adIcon`**（`x = bx + frameLen(geo, 44)`，缺图腿绘程序化暖木胶片播放小标）；右侧两行左对齐（`x = bx + frameLen(geo, 118)`）：
   - 主行：`panelLabel('toggle-assist', snap)`（默认 `'托管'`，托管中显示 `'托管中（点此关闭）'` 或保持主行 `'托管'` + 副行区分——为守 `pause-settings.test.ts:838` `panelLabel('toggle-assist') === '托管'` 既有断言，主行恒取 `panelLabel('toggle-assist', snap) === '托管'`！）
   - 副行（单源纯函数 `pauseAssistSubLabel(assist, assistAdsLeft)`）：
     - `assist === 'bot'` ⇒ `'托管运行中 · 点击关闭托管'`
@@ -94,7 +92,6 @@
 ### 允许新增
 - `games/beads/cocos/assets/textures/detail/ui_pause_resume_bg.png`（从 `proposals/dialog-content-20261211/cocos-ready/` 拷贝）
 - `games/beads/cocos/assets/textures/detail/ui_pause_assist_bg.png`（同上）
-- `games/beads/cocos/assets/textures/detail/ui_pause_assist_icon.png`（同上）
 - `games/beads/cocos/assets/textures/detail/ui_pause_play_icon.png`（同上）
 - `games/beads/tests/detail-pause-assist.test.ts`（定向回归测试）
 
