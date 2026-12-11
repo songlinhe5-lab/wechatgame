@@ -16319,4 +16319,15 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## A 族遗留件对账与认领指引
 
-**fail 面板底双钮改版 12 件预暂存**（`src/systems/fail-panel.ts`、`src/game/beads-game/panel-router.ts`、`src/view/timeout-view.ts`、`src/view/timeout-view-model.ts` 各含 cocos 镜像 + `tests/camera-phase-gate.test.ts`、`tests/dialog-template-play.test.ts`、`tests/revive.test.ts`、`tests/timeout-view.test.ts`）经对账确认「进行中未完成、未领号」：内容 = `FailPanelAction` 新增 `'menu'` 分支（回主菜单）、fail 弹窗底部改模版双钮「重试本关 / 回主菜单」（参考暂停对话框 `computeDialogLayout(..., 2, false)`）、revive 大钮垂直居中；改动完整保留于**暂存区**（回滚提交 `bd08b6ca` 后预暂存现场已还原）与 `7a724559` 历史。**归属会话认领步骤**：领号 → 在暂存基础上施工收口（该改版使 `dialog-content-play` 2 例红 + `ui-golden` fail 态 +30 漂移 [615→645]，须官采重抓 fail 态并修该 2 例）→ 逐文件提交（K-045）。认领前请勿改动这 12 件的暂存状态。
+**fail 面板底双钮改版 12 件预暂存**（`src/systems/fail-panel.ts`、`src/game/beads-game/panel-router.ts`、`src/view/timeout-view.ts`、`src/view/timeout-view-model.ts` 各含 cocos 镜像 + `tests/camera-phase-gate.test.ts`、`tests/dialog-template-play.test.ts`、`tests/revive.test.ts`、`tests/timeout-view.test.ts`）经对账确认「进行中未完成、未领号」：内容 = `FailPanelAction` 新增 `'menu'` 分支（回主菜单）、fail 弹窗底部改模版双钮「重试本关 / 回主菜单」（参考暂停对话框 `computeDialogLayout(..., 2, false)`）、revive 大钮垂直居中；改动完整保留于**暂存区**（回滚提交 `bd08b6ca` 后预暂存现场已还原）与 `7a724559` 历史。**归属会话认领步骤**：领号 → 在暂存基础上施工收口（`ui-golden` fail 态 +30 漂移 [615→645]，须官采重抓 fail 态。⚠ 勘误（1250 收口实测）：`dialog-content-play` 2 例红（豆价档 adIcon blit 0→3 / 矢量角标 1<3）归属并发 `play-page.ts` 脏件（方案 D HUD 广告标绘制），非 A 族改版所致，A 族收口不含该修复）→ 逐文件提交（K-045）。认领前请勿改动这 12 件的暂存状态。
+
+## WXG-T-1250
+
+**标题**：A 族 fail 面板底双钮改版 12 件预暂存认领收口
+
+**状态**：✅ **完成（2026-12-11，CodeBuddy 修正轨；用户拍板本会话接手）**
+
+**收口内容**：
+1. **12 件暂存改动原样提交（零代码改动）**：`src/systems/fail-panel.ts`（`FailPanelAction` 新增 `'menu'` 分支 + 弹窗底部改模版双钮「重试本关 / 回主菜单」）、`src/game/beads-game/panel-router.ts`（menu 路由）、`src/view/timeout-view.ts` / `src/view/timeout-view-model.ts`（revive 大钮垂直居中）各含 cocos 镜像 + 4 测试（`camera-phase-gate` / `dialog-template-play` / `revive` / `timeout-view`）。
+2. **金样官采（K-246/K-248）**：隔离 worktree @ `5392b635` + A 族 12 件白名单 patch（`/tmp/t1250.patch`），官方 `ui-golden-capture.ts --dump` **三遍夹具 sha256 逐字节全等**（`55f641cd…`）+ 脚本内置两遍确定性自证 PASS；漂移面恰 `fail` 一态（`048245c1:615→0ce9d540:645`，rect 净 +30 = 模版双钮替换特化大钮，与 1249 节对账预测一致），**其余 10 态 sha 零漂移**；隔离树 `ui-golden.test.ts` **13/13 绿**；夹具拷回主仓逐字节一致，隔离树已删（reviewer 盲审残留 `wt-golden` 一并清理）。主仓 `fail` 态余红（669 = 645 + play-page HUD +24）归并发脏件，K-243 只报不修。
+3. **勘误登记**：1249 节认领指引中「`dialog-content-play` 2 例红须随 A 族修复」经实测归属并发 `play-page.ts` 脏件（方案 D HUD 广告标：豆价档 adIcon blit 0→3 / 矢量角标 1<3），非 A 族改版所致，A 族收口不含该修复。

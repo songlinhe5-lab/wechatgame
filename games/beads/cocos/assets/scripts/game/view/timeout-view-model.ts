@@ -27,17 +27,19 @@ import {
 import type { PanelRect } from '../systems/pause-panel';
 import { pressOffset } from './ui-theme';
 
-/** 单枚钮的展示数据（2 个预分配槽，逐帧覆写）。 */
+/** 单枚钮的展示数据（3 个预分配槽，逐帧覆写）。 */
 export interface TimeoutButtonViewModel {
     readonly id: FailPanelAction;
     /** 绘制与命中共用的框（引用 `failPanelLayout` 缓存，⛔ 不复制）。 */
     readonly rect: PanelRect;
-    /** 主行文案（「继续本关」/「重试本关」）。 */
+    /** 主行文案（「继续本关」/「重试本关」/「回主菜单」）。 */
     readonly label: string;
     /** 副行文案（仅续时钮；`''` = 不画）。 */
     readonly hint: string;
     /** 广告在播 ⇒ 主钮禁用态（可点性消失双通道：面 `woodFaceDisabled` + 字 60%）。 */
     readonly disabled: boolean;
+    /** 是否处于按下态（模版底双钮在 `reduceMotion` 下仍需按下视觉反馈）。 */
+    readonly pressed: boolean;
     /** 按下态 y 位移（投影时按 `reduceMotion` 算好，View 不再读全局设置）。 */
     readonly pressDy: number;
 }
@@ -61,7 +63,7 @@ export interface TimeoutViewModel {
     /** 一次性提示（广告不可用等；`''` = 不画）。 */
     readonly hint: string;
     readonly largeText: boolean;
-    /** 预分配 2 槽，但只画 `buttonCount` 个（⛔ 不把陈旧槽画出来）。 */
+    /** 预分配 3 槽，但只画 `buttonCount` 个（⛔ 不把陈旧槽画出来）。 */
     readonly buttonCount: number;
     readonly buttons: readonly TimeoutButtonViewModel[];
     /** dismiss ✕ 按下态。 */
@@ -92,8 +94,8 @@ const EMPTY_RECT: PanelRect = { xMin: 0, yMin: 0, xMax: 0, yMax: 0 };
 /** 预分配一张 VM（模块级一次；⛔ 每帧不得新建）。 */
 export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
     const buttons: Mutable<TimeoutButtonViewModel>[] = [];
-    for (let i = 0; i < 2; i += 1) {
-        buttons.push({ id: 'retry', rect: EMPTY_RECT, label: '', hint: '', disabled: false, pressDy: 0 });
+    for (let i = 0; i < 3; i += 1) {
+        buttons.push({ id: 'retry', rect: EMPTY_RECT, label: '', hint: '', disabled: false, pressed: false, pressDy: 0 });
     }
     return {
         plate: EMPTY_RECT, reviveAvailable: false, modalState: 'closed', modalProgress: 0,
@@ -144,7 +146,8 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
         slot.label = failPanelLabel(b.id);
         slot.hint = b.id === 'revive' ? failPanelHint(reviveBonusFor(snap.timeTotal)) : '';
         slot.disabled = b.id === 'revive' && snap.watchingAd;
-        slot.pressDy = pressOffset(snap.pressedButton === b.id, snap.reduceMotion);
+        slot.pressed = snap.pressedButton === b.id;
+        slot.pressDy = pressOffset(slot.pressed, snap.reduceMotion);
     }
     // confirm 状态（从快照读 failConfirming）。
     vm.confirming = snap.failConfirming === true;
