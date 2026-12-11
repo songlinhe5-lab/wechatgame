@@ -21,7 +21,7 @@
 - [x] 托管闭环：激励视频触发 + 每日 3 次持久化与云合并 + 跨日归零 + 动态保星节拍（3★ 紧倒计时稳拿 3★、1★ 紧倒计时稳拿 1★，且 `demo.ts` 450ms 录制零回归）
 - [x] `pnpm run typecheck`、`check:arch`、`check:es5spread`、`check:assets`（孤儿 0 / 断链 0 / 死登记 0）、`check:frozen-values`、`check:links`、`check:tasks`、`verify` 全绿
 
-> 实测摘要：typecheck ✓、check:arch ✓（1 warning 存量）、check:es5spread ✓、check:assets ✓（孤儿/断链/死登记均 0）、check:frozen-values ✓、check:links ✓、check:tasks ✓；**`verify` ≠ 全绿：PASS 25 / FAIL 1** —— FAIL 为 `test` 项 exit 1：beads 9 红 = 存量 8 红（dialog-template ×2、powerup-buy-confirm、fail-confirm、p3-pressed-shelf ×2、sprint-settle、dialog-btn-variant pause 底行；HEAD `02f7c59c` 纯基线三遍复现即红，非本包引入）+ `ui-golden` fail 态 1 红（并行批已暂存件 `fail-panel.ts` 漂移，K-243 只报不修）；framework 738/738、breakout 239/239 全绿；本包新增 `detail-pause-assist.test.ts` 15 例 + 键表连带 2 文件复跑 49/49 绿。
+> 实测摘要（返工轮 T-Fix-01..04 后复测）：typecheck ✓、check:es5spread ✓、check:assets ✓（孤儿/断链/死登记均 0）、framework:sync ✓ + framework:sync:check ✓（写入仅 driver/view-model 两镜像，预存脏镜像 arcs/levels-data 零触碰）、check:frozen-values ✓、check:links ✓、check:tasks ✓；**`verify` = PASS 24 / FAIL 2（26 项未短路全跑）** —— FAIL ① `check:arch` 10 处裸 hex 全部位于并发批脏件 `src/view/play-page.ts`（PLAN-D 道具卡重绘 #D9A24E 等，HEAD 版同行无 hex，K-243 只报不修）；FAIL ② `test` 红全部经隔离 worktree（HEAD 0f9cd5a6 + 本包补丁）K-076 实测归因：**存量 8 红**（dialog-template ×2、powerup-buy-confirm、fail-confirm、p3-pressed-shelf ×2、sprint-settle、dialog-btn-variant pause 底行，与上批基线逐条一致）+ **并发批脏件新增红**（selection-anchor、bead-style-seal ×3、feedback-vfx ×4、dialog-content-play ×2、bead-style-settings、ux03-render-baseline、view-model BD-46、ui-warm-paper-tokens、debug-flags、ui-golden 6 态 = 并发 +24 命令叠加）——**本包两处源码改动零生产测试回归**；本包 `detail-pause-assist.test.ts` 24 例 + bot-driver 14 + pause-settings 15 + pause-modal 3 + dialog-template-play 22 + cloud-sync 13 + bot-policy 212 + replay-facility 22 + replay-page 14 + positive-iaa 25 全绿。
 
 ## 4. 视觉登记、金样官采与镜像同步
 - [x] `docs/architecture/ui-architecture-beads.md §12` 已登记 `WXG-T-1248` 视觉变更
@@ -29,6 +29,16 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
 
 > 实测注记：官采三遍逐字节全等（capturedFrom = `02f7c59c · WXG-T-1248 干净隔离树官采（白名单 patch @ 02f7c59c）`）；漂移面恰 `pause` 一态（sha `a4b7bacf→fcaaee22`、total 674→656），其余 10 态零漂移；官采树 `ui-golden.test.ts` 13/13 绿。主仓 `fail` 态红为并行批已暂存件 `fail-panel.ts` 漂移（夹具为官采版 615，主树 actual 645），归属并行队列，本包不修。
+>
+> **返工轮官采（T-Fix-03）**：capturedFrom = `0f9cd5a6 · WXG-T-1248 T-Fix-01..03 干净隔离树官采（白名单 patch @ 0f9cd5a6）`；K-246 取证 `require.resolve('@wxgame/framework')` 落 `.worktrees/<树>/packages/framework`；两遍确定性自证 PASS；漂移面仍恰 `pause` 1 态（sha `fcaaee22→e8ab7a38`、total 656→657、rect 309→310 = 描边后置拆出），**其余 10 态 sha 逐字节零漂移**。主仓 6 态红（play/pause/clear/fail/sprint-settle/finish）经 `temp/ui-golden/pause.jsonl ↔ pause.actual.jsonl` 逐行 diff 归因：+24 命令全部为并发批脏件道具卡/HUD 木牌重绘（657 + 24 = 681 对账吻合），⛔ 非本包漂移，K-243 只报不修。
+
+## 4.5 审查返工轮（T-Fix-01..04，2026-12-11 CodeBuddy 执行端）
+- [x] **T-Fix-01 [P0]**：`bot/driver.ts` `_stepMsUnderDeadline` 改 `BeadGrid` O(1) 计数（`fillableTotal − filledCount` / `misplacedCount`，`estCmds = max(2, empty×2 + misplaced×4 + 8)`，零扫描零分配）；`tick()` 在 `starGuarantee && _deadlineSec !== null` 下单拍批处理 ≤16 条命令跨多 `BotAction`（每命令扣 `stepMs`、遇通关/stuck/exhausted 立即中止、拍尾钳制 `_accMs`）；`starGuarantee === false` 原语义逐字节保留（bot-driver 14 例零回归）
+- [x] **T-Fix-02 [P1]**：`view/view-model.ts` 两处 `2.5` 线宽过 `frameLen(geo, 2.5)`（K-186）；暖琥珀 12 阶色带提为模块级 `PAUSE_RESUME_GRAD_STOPS`（热路径零分配）；`drawPausePillFallback` 改填充底→渐变带→最后纯描边；托管缺图腿播放三角以圆心 `iconX + iconSize/2` 光学居中（修 7.8px 左偏，单测断言中线偏差 ≤0.5px）
+- [x] **T-Fix-03 [P1]**：`PAUSE_ASSIST_ICON_X 44→34`、`PAUSE_ASSIST_TEXT_X 118→104`（图文缝 10px、副文案 bold 22px 估宽右缘余量 ≥39px ≥ 17px 达标）；干净隔离 worktree 官采仅更新 `pause` 1 态（见 §4 注记）
+- [x] **T-Fix-04 [P1]**：`detail-pause-assist.test.ts` 15→24 例补齐 ① 满盘错位装配盘（misplaced=10/empty=0）+ 1★ 截止剩 1.5s 单拍 `moves` 增量 >1 真实过关；② `mergeBeadsMeta` assist 同日取大/跨日取新日；③ bot-assist `error` 腿（复位可重试 + `iaa:error` + `AD_UNAVAILABLE_HINT` + 零扣次）与托管中免费关闭（零扣次不拉广告）；④ 缩放帧 K-186 `lineWidth = 2.5 × geo.scale`（scale 由同帧几何实测反推）+ 右缘安全边界 + 图标缝 + 三角居中；`pnpm run framework:sync` ✓
+
+> 返工轮工具调用清单：`git fetch origin develop`（0f9cd5a6 已在 HEAD）→ 定向 vitest 五批（detail-pause-assist 24、bot-driver 14、pause-settings 15、pause-modal 3、dialog-template-play 22、cloud-sync 13、bot-policy 212、replay-facility 22、replay-page 14、positive-iaa 25，全绿）→ 隔离 worktree 官采（K-246 相对软链 + resolve 取证 + 两遍确定性 PASS）→ `framework:sync`（写入 2）+ `framework:sync:check` ✓ → `typecheck` ✓ → `check:arch`（10 违规全归并发脏件 play-page.ts）→ `check:assets` ✓ → `check:es5spread` ✓ → `verify`（24/26，2 FAIL 已归因：check:arch 并发件、test = 存量 8 + 并发新增，本包零生产回归，K-076 隔离树实测取证）。
 
 ## 5. 真机验证总收口 `[R]`（与 `WXG-T-1246`/`1247` 全部盲审 PASS 后一并执行）
 - [ ] `[R]` 打开 Cocos Creator 3.8 LTS 自动为 `games/beads/cocos/assets/textures/detail/` 新增全部 11 枚 PNG（含本包 4 枚 P01 方案 A，合计 151.7 KB）签发 `.meta`，逐件核验 `userData.type === "sprite-frame"`（**K-255**）

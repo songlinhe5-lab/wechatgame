@@ -13,8 +13,9 @@
  * `[WXG-T-1248]` **保星托管（`starGuarantee: true`，活托管专用；`demo.ts` 缺省 false 零影响）**：
  * 托管生效瞬间按当前 elapsed 锁定目标星级截止线（3★ 倒计时内锁 T3、2★ 内锁 T2、否则锁
  * 倒计时终点 = 1★ 截止；zen/sprint 无截止线；续时局星 = 进场档 ⇒ 只保不超时，同锁终点）。
- * 每拍按剩余安全时间动态压缩步间（`stepMs = min(interval, safeRemMs / estCmds)`）；
- * 极紧倒计时（`stepMs < dtMs`）同拍批处理至多 16 条命令直至稳过截止线。
+ * 每拍按剩余安全时间动态压缩步间（`stepMs = min(interval, safeRemMs / estCmds)`，`estCmds`
+ * 由 `BeadGrid` O(1) 计数估空位 + 错位珠，`[T-Fix-01]`）；开启保星后单拍按剩余预算批处理
+ * 至多 16 条命令（可跨多个 `BotAction`）直至稳过截止线。
  *
  * 分层：纯逻辑，只 `import type` `BeadsGame`，⛔ 不持 UI / 事件 / RNG。
  */
@@ -88,7 +89,7 @@ export class BotDriver {
 
   /**
    * 推进一拍（`dtMs` = 帧间隔毫秒）。返回本拍结果：
-   * - `'acted'`：本拍施加了一条命令（一条 `BotAction` 最多跨两拍）；
+   * - `'acted'`：本拍施加了至少一条命令（保星档单拍可批 1..16 条、跨多个 `BotAction`）；
    * - `'stuck'`：连续无合法动作触顶（宿主应自动暂停并关闭托管）；
    * - `'exhausted'`：`BOT_MAX_MOVES` 触顶；
    * - `''`：未到拍 / 非托管 / 非 PLAYING。
@@ -104,7 +105,12 @@ export class BotDriver {
       this._lockDeadline(game);
     }
     const stepMs = this._deadlineSec !== null ? this._stepMsUnderDeadline(game) : this._intervalMs;
-    // 极紧倒计时（stepMs < dtMs）：同拍批处理 1..16 条命令直至追平节拍债。
+    // `[T-Fix-01]` 保星 + 截止线路径：单拍按剩余预算批 1..16 条命令（排空 `_queue` 后
+    // 继续 `decide()` 施加后续 `BotAction`；每条命令扣减 `stepMs`，拍尾钳制防堆积）。
+    if (this._starGuarantee && this._deadlineSec !== null) {
+      return this._tickBatch(stepMs, dtMs, game);
+    }
+    // 非保星（demo 录制 / 常规托管）：原「单拍至多 1 条公开命令」语义逐字节保留。
     const batch = this._queue.length > 0 && stepMs < dtMs
       ? Math.min(GUARANTEE_BATCH_MAX, Math.max(1, Math.floor(dtMs / stepMs)))
       : 1;
@@ -133,6 +139,40 @@ export class BotDriver {
   }
 
   /**
+   * `[T-Fix-01]` 保星批处理拍（spec §3.4）：`_accMs` 累进后按 `floor(accMs / stepMs)`
+   * 换算本拍命令预算（上限 `GUARANTEE_BATCH_MAX`），先排空 `_queue`，空了继续 `decide()`
+   * 施加后续 `BotAction`；每施加 1 条命令扣减相应 `stepMs`，遇通关 / 非 playing /
+   * stuck / exhausted 立即中止；拍尾把欠账钳在一拍步内防 `_accMs` 无界堆积。
+   */
+  private _tickBatch(stepMs: number, dtMs: number, game: BeadsGame): BotDriverEvent {
+    this._accMs += Math.max(0, dtMs);
+    let budget = Math.min(GUARANTEE_BATCH_MAX, Math.floor(this._accMs / stepMs));
+    let acted = 0;
+    while (budget > 0 && game.phase === 'playing') {
+      if (this._moves >= this._maxMoves) return 'exhausted';
+      if (this._queue.length > 0) {
+        applyBotCommand(game, this._queue.shift()!);
+      } else {
+        const action = this._policy.decide(observeGame(game));
+        if (!action || action.commands.length === 0) {
+          this._stuckRepeats += 1;
+          if (this._stuckRepeats >= this._stuckLimit) return 'stuck';
+          break; // 本拍无新动作 ⇒ 留预算下拍再试
+        }
+        this._stuckRepeats = 0;
+        this._moves += 1;
+        this._queue = action.commands.slice(1);
+        applyBotCommand(game, action.commands[0]!);
+      }
+      acted += 1;
+      budget -= 1;
+    }
+    this._accMs -= acted * stepMs;
+    if (this._accMs > stepMs) this._accMs = stepMs; // 拍尾钳制：欠账至多补一拍步
+    return acted > 0 ? 'acted' : '';
+  }
+
+  /**
    * `[WXG-T-1248]` 锁定目标星级截止线（spec §3.4）：未续时按绝对三线（T3/T2），
    * 其余（含续时局 = 进场档保底）锁倒计时终点（elapsed + remaining = 1★ 截止）。
    * zen/sprint 无截止线 ⇒ 走常规 `BOT_STEP_INTERVAL_MS` 悠闲节拍。
@@ -151,22 +191,19 @@ export class BotDriver {
   }
 
   /**
-   * `[WXG-T-1248]` 保星步间（spec §3.4 公式）：`estCmds = max(2, remBeads*2 + 8)`，
-   * `safeRemMs = max(80, (deadline − elapsed − 1.5s) * 1000)`，`stepMs = min(interval, safeRemMs/estCmds)`。
-   * 剩余待放豆逐格计数（零分配、只读）。
+   * `[WXG-T-1248]` 保星步间（spec §3.4 公式）：`estCmds = max(2, empty×2 + misplaced×4 + 8)`
+   * （空位约 2 命令/珠、错位珠取回+放回约 4 命令/珠），`safeRemMs = max(80, (deadline −
+   * elapsed − 1.5s) × 1000)`，`stepMs = min(interval, safeRemMs / estCmds)`。
+   * `[T-Fix-01]` 全程 `BeadGrid` O(1) 增量计数（`fillableTotal − filledCount` / `misplacedCount`
+   * 公开 getter）：满盘错位局（`empty = 0`）不再算出 `remBeads = 0` 假慢拍，且零循环扫描零分配。
    */
   private _stepMsUnderDeadline(game: BeadsGame): number {
     const deadline = this._deadlineSec as number;
     const elapsedSec = game.elapsedPlayingMs / 1000;
     const safeRemMs = Math.max(GUARANTEE_SAFE_FLOOR_MS, (deadline - elapsedSec - GUARANTEE_CLEAR_BUFFER_SEC) * 1000);
     const grid = game.grid;
-    let remBeads = 0;
-    for (let row = 0; row < grid.rows; row++) {
-      for (let col = 0; col < grid.cols; col++) {
-        if (grid.cell(row, col)?.state === 'empty') remBeads += 1;
-      }
-    }
-    const estCmds = Math.max(2, remBeads * 2 + 8);
+    const emptyCells = Math.max(0, grid.fillableTotal - grid.filledCount);
+    const estCmds = Math.max(2, emptyCells * 2 + grid.misplacedCount * 4 + 8);
     return Math.min(this._intervalMs, safeRemMs / estCmds);
   }
 }

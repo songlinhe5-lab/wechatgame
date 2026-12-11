@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "0575fd03b7a10be71e9bdbe72edc6d329e54546332cea3cd9ade238a430ed77e",
+      "sha256": "a4c11721cd6ef234acb59ee2fa7e71b6b2f5ce889b434380818aa367c532ae2a",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 92262,
-      "lines": 555,
-      "sha256": "3bbd87b7f24ed355898387be791b2141035971f8e9df5fe0279576b5fcde7270",
+      "tokens": 92901,
+      "lines": 557,
+      "sha256": "4db0f4b21f30c3925139aee2f6fc302c3a136ac1f1bdd93712fe7a0ddaf5dbb0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 556,
-          "tokens": 92243,
+          "endLine": 558,
+          "tokens": 92882,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 552,
-          "tokens": 86471,
+          "endLine": 554,
+          "tokens": 87109,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 553,
-          "endLine": 556,
+          "startLine": 555,
+          "endLine": 558,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -126964,17 +126964,17 @@
     },
     {
       "path": "production/specs/beads-detail-pause-assist/checklist.md",
-      "tokens": 1540,
-      "lines": 41,
-      "sha256": "95cb20bc8c41a2545627d551835938af80b9ef50de8e5814f6b97baccb8dbf92",
+      "tokens": 2645,
+      "lines": 51,
+      "sha256": "3a9d8b4fe681c73cf5a42b98b9d08ad8667b1214c72ca92559360a42006ce15c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: M01 关卡详情星位对齐 + P01 暂停页方案 A 重设计与保星托管闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 42,
-          "tokens": 1510,
+          "endLine": 52,
+          "tokens": 2615,
           "summary": "关联：production/specs/beads-detail-pause-assist/spec.md ｜ task",
           "keywords": [
             "Checklist",
@@ -127021,7 +127021,7 @@
           "level": 2,
           "startLine": 18,
           "endLine": 25,
-          "tokens": 466,
+          "tokens": 646,
           "summary": "[x] M01 关卡详情：珠面稳落托盘，3 颗星星 48×45 完全等大、下移至玻璃框下方、严格左右居中、与道具行零重叠",
           "keywords": [
             "M01",
@@ -127033,8 +127033,8 @@
           "anchor": "§4 视觉登记、金样官采与镜像同步",
           "level": 2,
           "startLine": 26,
-          "endLine": 32,
-          "tokens": 236,
+          "endLine": 34,
+          "tokens": 441,
           "summary": "[x] docs/architecture/ui-architecture-beads.md §12 已登记 WXG-T",
           "keywords": [
             "§12",
@@ -127046,10 +127046,26 @@
           ]
         },
         {
+          "anchor": "§4.5 审查返工轮（T-Fix-01..04，2026-12-11 CodeBuddy 执行端）",
+          "level": 2,
+          "startLine": 35,
+          "endLine": 42,
+          "tokens": 699,
+          "summary": "[x] T-Fix-01 [P0]：bot/driver.ts _stepMsUnderDeadline 改 BeadG",
+          "keywords": [
+            "Fix",
+            "CodeBuddy",
+            "bot",
+            "driver",
+            "stepMsUnderDeadline",
+            "BeadG"
+          ]
+        },
+        {
           "anchor": "§5 真机验证总收口 `[R]`（与 `WXG-T-1246`/`1247` 全部盲审 PASS 后一并执行）",
           "level": 2,
-          "startLine": 33,
-          "endLine": 37,
+          "startLine": 43,
+          "endLine": 47,
           "tokens": 180,
           "summary": "[ ] [R] 打开 Cocos Creator 3.8 LTS 自动为 games/beads/cocos/asset",
           "keywords": [
@@ -127064,8 +127080,8 @@
         {
           "anchor": "§6 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 38,
-          "endLine": 42,
+          "startLine": 48,
+          "endLine": 52,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -127304,7 +127320,7 @@
       "path": "production/specs/beads-detail-pause-assist/tasks.md",
       "tokens": 4025,
       "lines": 99,
-      "sha256": "cde3803851cecd772a5bbd580cb1fd64896977cce5ed059c9cb6ed92b1db9549",
+      "sha256": "03c9f8df767e76dac8524fbbae4f5e767bed1cd84c422133d926890bf25c43df",
       "tier": "normal",
       "sections": [
         {
@@ -127345,7 +127361,7 @@
           "startLine": 15,
           "endLine": 52,
           "tokens": 1611,
-          "summary": "[ ] Task 1: M01 关卡详情三星等大下移居中对齐",
+          "summary": "[x] Task 1: M01 关卡详情三星等大下移居中对齐",
           "keywords": [
             "Tasks",
             "Task",

@@ -341,8 +341,7 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
       } else {
         drawPausePillFallback(
           b, bx, by, bw, bh,
-          WOOD_CONTROL_INK.amberTabTop, WOOD_CONTROL_INK.amberTabBot,
-          WOOD_CONTROL_INK.confirmHiStroke, 2.5,
+          WOOD_CONTROL_INK.confirmHiStroke, frameLen(geo, 2.5), // K-186：线宽过 frame 同轴（T-Fix-02）
         );
       }
       // 播放标（36×44）+「继续」整组居中（两腿同几何）；字 = 奶油白 + 深棕软投影。
@@ -377,7 +376,7 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
         b.rect(bx, by, bw, bh, {
           fill: WOOD_CONTROL_INK.linenBg,
           stroke: WOOD_CONTROL_INK.amberTabBorder,
-          lineWidth: 2.5,
+          lineWidth: frameLen(geo, 2.5), // K-186：线宽过 frame 同轴（T-Fix-02）
           radius: bh / 2,
         });
         if (dim) b.rect(bx, by, bw, bh, { fill: palette.clearMenuInk, alpha: 0.45, radius: bh / 2 });
@@ -396,7 +395,8 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
           stroke: palette.slotBorder,
           lineWidth: frameLen(geo, 2),
         });
-        drawPausePlayTriangle(b, iconX + frameLen(geo, 12), iconCy, r, r, palette.clearMenuInk);
+        // 缺图腿：播放三角以圆心光学居中（视觉中线 = x + 0.425w，`T-Fix-02` 修 7.8px 左偏）。
+        drawPausePlayTriangle(b, iconX + iconSize / 2 - r * 0.425, iconCy, r, r, palette.clearMenuInk);
       }
       // 右侧两行左对齐（`x = bx + 118`）：主行恒「托管」（守 pause-settings 断言），
       // 副行 = `pauseAssistSubLabel` 三态动态文案。
@@ -423,10 +423,12 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
 const PAUSE_PLAY_ICON_W = 36;
 const PAUSE_PLAY_ICON_H = 44;
 const PAUSE_PLAY_ICON_GAP = 14;
-/** P01 托管钮左标（统一 `ui_icon_ad`）60×60 与双行文本左锚（spec §3.3 拍板 x = +44 / +118）。 */
+/** P01 托管钮左标（统一 `ui_icon_ad`）60×60 与双行文本左锚（`T-Fix-03` 左移档：icon +34 /
+ * text +104，图文缝 10px；默认副文案 bold 22px 估宽 ≈313 ⇒ 右缘安全余量 ≥39px，
+ * 远离 456px 药丸圆弧内收区）。 */
 const PAUSE_ASSIST_ICON_SIZE = 60;
-const PAUSE_ASSIST_ICON_X = 44;
-const PAUSE_ASSIST_TEXT_X = 118;
+const PAUSE_ASSIST_ICON_X = 34;
+const PAUSE_ASSIST_TEXT_X = 104;
 
 /**
  * `[WXG-T-1248]` 托管按钮副文案单源（spec §3.3 三态；纯函数）。主行恒 =
@@ -439,9 +441,21 @@ export function pauseAssistSubLabel(assist: 'off' | 'bot', assistAdsLeft: number
     : '今日托管次数已用完';
 }
 
+/** 暖琥珀 12 阶渐变色带（`amberTabTop→amberTabBot` 模块级预计算 ⇒ 渲染热路径零分配，
+ * `T-Fix-02`）。 */
+const PAUSE_RESUME_GRAD_STOPS: readonly string[] = (() => {
+  const stops: string[] = [];
+  for (let i = 0; i < 12; i += 1) {
+    stops.push(mixWith(WOOD_CONTROL_INK.amberTabTop, WOOD_CONTROL_INK.amberTabBot, (i + 0.5) / 12));
+  }
+  return stops;
+})();
+
 /**
  * P01 缺图腿：圆角药丸 + 纵向平滑渐变（wood-controls `drawSmoothVerticalGradient` 同判例：
- * 12 带按 y-up「上亮下暗」排布 + 圆角侧向内收，热路径与既有程序化钮同成本）。
+ * 12 带按 y-up「上亮下暗」排布 + 圆角侧向内收；色带走模块级 `PAUSE_RESUME_GRAD_STOPS`
+ * 预计算 ⇒ 热路径零分配）。绘制序 = 填充底 → 12 渐变带 → **最后**叠纯描边
+ * （防满宽不透明渐变带盖掉外框亮边，`T-Fix-02`）。
  */
 function drawPausePillFallback(
   b: RenderModelBuilder,
@@ -449,18 +463,14 @@ function drawPausePillFallback(
   y: number,
   w: number,
   h: number,
-  topColor: string,
-  botColor: string,
   strokeColor: string,
   lineWidth: number,
 ): void {
   const r = h / 2;
-  b.rect(x, y, w, h, { fill: topColor, stroke: strokeColor, lineWidth, radius: r });
-  const steps = 12;
+  b.rect(x, y, w, h, { fill: WOOD_CONTROL_INK.amberTabTop, radius: r });
+  const steps = PAUSE_RESUME_GRAD_STOPS.length;
   const stripH = h / steps;
   for (let i = 0; i < steps; i += 1) {
-    const t = (i + 0.5) / steps;
-    const fill = mixWith(topColor, botColor, t);
     const stripY = y + h - (i + 1) * stripH;
     const midY = stripY + stripH * 0.5;
     const dy = Math.min(midY - y, y + h - midY);
@@ -470,8 +480,9 @@ function drawPausePillFallback(
       dx = Math.max(0, r - Math.sqrt(Math.max(0, r * r - cd * cd)));
     }
     const sw = w - 2 * dx;
-    if (sw > 0) b.rect(x + dx, stripY, sw, stripH + 0.6, { fill });
+    if (sw > 0) b.rect(x + dx, stripY, sw, stripH + 0.6, { fill: PAUSE_RESUME_GRAD_STOPS[i]! });
   }
+  b.rect(x, y, w, h, { stroke: strokeColor, lineWidth, radius: r });
 }
 
 /** P01 缺图腿：程序化播放三角（`polygon3` 零分配； ivory/墨色由调用方传 token）。 */

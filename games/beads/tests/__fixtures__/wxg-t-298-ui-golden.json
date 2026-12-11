@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "02f7c59c · WXG-T-1248 干净隔离树官采（白名单 patch @ 02f7c59c）",
+  "capturedFrom": "0f9cd5a6 · WXG-T-1248 T-Fix-01..03 干净隔离树官采（白名单 patch @ 0f9cd5a6）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -181,10 +181,10 @@
         "overlay": "none",
         "phase": "paused"
       },
-      "total": 656,
+      "total": 657,
       "kinds": {
         "polygon": 158,
-        "rect": 309,
+        "rect": 310,
         "line": 101,
         "circle": 64,
         "container": 3,
@@ -193,7 +193,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "fcaaee22a2fa91410af0c40f69247a2cdb5b577bfcdb87c7e72ecdc8e84ea2ae",
+      "sha": "e8ab7a387cb8e174be5373d0861a5c07d76804148e81d04edcbf2f1ec18eea3c",
       "background": "#F1E8D8",
       "transform": null
     },
