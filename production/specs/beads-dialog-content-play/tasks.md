@@ -59,4 +59,31 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-（当前为空）
+- [ ] **T-Fix-01 [P0] 修复 P07 通关画面顶部金月桂环上缘越出 `content` 顶 28px 被 `clipContent: true` 硬裁切**
+  - **目标文件**：`games/beads/src/config/tuning/menu.ts`（并经 `pnpm run framework:sync` 同步至 `games/beads/cocos/assets/scripts/game/config/tuning/menu.ts`）
+  - **具体修改要求**：`FINISH_CONTENT_BAND` 中 `laurelH = 146`（半高 `73`）、`laurelFallbackR = 73`，而 `laurelCenterFromTop = 45 < 73`，在 Y 向上空间中导致月桂图与缺图圆环顶缘落在 `top + 28`（越出 `content` 顶缘 28px，被 `drawFinishPanel` 的 `clipContent: true` 一刀切平）。请调整月桂顶带锚距（利用首行顶 `top − 180` 上方充裕空间），例如收敛至 `laurelH: 136`（`laurelW: 224` 或保持 `240×136`）、`laurelFallbackR: 64`、`laurelFallbackInnerR: 46`、`laurelCenterFromTop: 72`、`totalFromTop: 72`、`laurelSubFromTop: 156`，确保：
+    1. 位图与缺图圆环顶缘均满足 `laurelCenterFromTop >= laurelH / 2` 且 `>= laurelFallbackR`（严格落于 `content` 内，零顶缘裁切）；
+    2. `laurelSubFromTop` 落在月桂下缘（`72 + 68 = 140`）与 9 行首行顶缘（`180`）之间，三层互不碰撞；
+    3. `totalFromTop` 与 `laurelCenterFromTop` 保持一致使 `finishPanelLayout().totalY` 与实绘总星行同源。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/finish-panel.test.ts tests/dialog-content-play.test.ts`
+
+- [ ] **T-Fix-02 [P1] 修复 P06 冲刺结算右列子卡文案重复「最高连击」且超出 `202px` 卡宽溢出（含主分与轻标纵距微调）**
+  - **目标文件**：`games/beads/src/view/view-model.ts`、`games/beads/src/config/tuning/menu.ts`（并经 `pnpm run framework:sync` 同步）
+  - **具体修改要求**：
+    1. 保持 `sprintSettleRows(...)` 纯函数签名与返回值不变（不破坏 `tests/sprint-settle.test.ts`）；
+    2. 在 `drawSprintSettleContent` 绘右列子卡（`i === 1`，卡标题已为 `'最高连击'`）时，不再直绘 `values[2]` 整串（`'▸×5 最高连击 14'` 在 28px 宽约 `235px > 202px`、大字号 35px 下达 `293px` 且重复印刷「最高连击」），改为去除冗余 `'最高连击 '`（如 `snap.sprintRunBestStreak > 0 ? '▸×' + mult + ' · ' + streak : '—'` 或由 `values[2].replace(' 最高连击 ', ' · ')` 派生），使文案在常规与大字号下均严格落于 `202px` 卡宽内、零穿框；
+    3. 微调 `SPRINT_SETTLE_BAND` 中 `scoreFromTop` 与 `scoreLabelFromTop`（如 `104` / `148`），消除 64px 主分与 22px 轻标 `108 → 142` 的紧贴感，同时保持双列子卡严格落在 `medium` `content` 盒（高 `292`）内。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/sprint-settle.test.ts tests/dialog-content-play.test.ts`
+
+- [ ] **T-Fix-03 [P1] 消除 `drawFinishContent` 热路径逐帧 `withAlpha(...)` 分配**
+  - **目标文件**：`games/beads/src/view/view-model.ts`（并经 `pnpm run framework:sync` 同步）
+  - **具体修改要求**：将 `drawFinishContent` 中 `withAlpha(AMBER_TAB_TOP, 0.35)`（环内盘）与 9×3 星级循环内的 `withAlpha(WALNUT_INSET_BORDER, 0.45)`（每帧 27 次字符串分配）提取为模块级预派生常量（如 `LAUREL_INNER_FILL`、`UNEARNED_STAR_FILL`），严守 `AGENTS.md §3` 热路径零分配。
+  - **验证命令**：`pnpm run typecheck && pnpm --filter @wxgame/beads exec vitest run tests/dialog-content-play.test.ts`
+
+- [ ] **T-Fix-04 [P1] 补强回归测试（P07 内容盒边界 + `play-page.ts` `adIcon` 双腿 + P06 右卡不溢宽）、勾齐 `tasks.md` 并在干净隔离树重抓金样**
+  - **目标文件**：`games/beads/tests/dialog-content-play.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`、`production/specs/beads-dialog-content-play/tasks.md`
+  - **具体修改要求**：
+    1. 在 `tests/dialog-content-play.test.ts` 补齐三组断言：① P07 `finishLaurel` 位图与缺图圆环（含 `cy ± r`）及 9 行全部严格落回 `content` 盒（`>= content.y` 且 `<= content.y + content.h`，且 `w > 0 && h > 0`）；② `play-page.ts`（`spec.md §3.2-5`）：`menuBitmapReady(adIcon) === true` 时 `btn_expand` 与免费道具卡右上 `28×28` 发射 `blit(adIcon)`，豆价档（非免费视频位）与 `false` 腿保留原矢量不发 `adIcon`；③ P06 右卡连击展示文案不含重复 `'最高连击'` 且 `estimateLabelWidth(...) < cardW`；
+    2. 勾选 `tasks.md` 中已完成的 Task 1–4 及本队列 `T-Fix-01..04`；
+    3. 同步 `pnpm run framework:sync` 后，在**干净隔离 worktree**（`K-246`/`K-248`，⛔ 不在含预存脏件的主树直接抓）用官方 `tests/ui-golden-capture.ts --dump` 重抓 `wxg-t-298-ui-golden.json`（两遍确定性一致；仅 `clear`/`sprint-settle`/`finish` 3 态变、其余 8 态 sha 零漂移），并更新 `docs/architecture/ui-architecture-beads.md §12` 登记锚号。
+  - **验证命令**：`pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run check:assets && pnpm run framework:sync:check && pnpm --filter @wxgame/beads exec vitest run tests/dialog-content-play.test.ts tests/dialog-content-menu.test.ts tests/clear-panel.test.ts tests/finish-panel.test.ts tests/replay-page.test.ts tests/dialog-template-play.test.ts tests/ui-golden.test.ts`
