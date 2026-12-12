@@ -142,7 +142,7 @@ function frameOf(shell: BeadsShell) {
 describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () => {
   afterEach(() => setMenuBitmapResolver());
 
-  it('位图腿：三枚星 blit 恒 48×45 等大、合宽水平中心 = band.cx、星底距道具行顶 ≥ 8', () => {
+  it('位图腿：三枚星 blit 恒 36×34 等大、合宽水平中心 = band.cx、星底距道具行顶 ≥ 6', () => {
     setMenuBitmapResolver(
       (id) => id === LEVEL_DETAIL_TEXTURES.starEmpty || id === LEVEL_DETAIL_TEXTURES.starFilled,
     );
@@ -157,22 +157,22 @@ describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () 
     expect(stars, '零得星 ⇒ 三枚空心星 blit').toHaveLength(3);
     const starW = LEVEL_DETAIL_GEO.stars.size;
     const starH = LEVEL_DETAIL_GEO.stars.h;
-    expect(starW, '`[WXG-T-1248]` 拍板等大档：星宽').toBe(48);
-    expect(starH, '星高（两枚 PNG 实测同尺寸 116×120 ⇒ 等比 48×45）').toBe(45);
+    expect(starW, '`[WXG-T-1248]` 缩档后的星宽（36）').toBe(36);
+    expect(starH, '星高（两枚 PNG 实测同尺寸 116×120 ⇒ 等比 36×34）').toBe(34);
     const ys = new Set(stars.map((s) => s.y));
     expect(ys.size, '三星同底线上下对齐').toBe(1);
     for (const s of stars) {
-      expect(s.w, '逐枚等宽 48').toBe(48);
-      expect(s.h, '逐枚等高 45').toBe(45);
-      expect(s.y, '星 blit 底缘 = band.starsTop − 45').toBe(band.starsTop - starH);
+      expect(s.w, '逐枚等宽 36').toBe(36);
+      expect(s.h, '逐枚等高 34').toBe(34);
+      expect(s.y, '星 blit 底缘 = band.starsTop − 34').toBe(band.starsTop - starH);
     }
-    // 合宽水平中心（3×48 + 2×gap10 = 164）：首枚左缘 + 合宽/2 = 内容轴。
+    // 合宽水平中心（3×36 + 2×gap10 = 128）：首枚左缘 + 合宽/2 = 内容轴。
     const xs = stars.map((s) => s.x!).sort((a, b) => a - b);
     const totalW = 3 * starW + 2 * LEVEL_DETAIL_GEO.stars.gap;
-    expect(xs[2]! + starW - xs[0]!, '合宽 = 3×48+2×10').toBe(totalW);
+    expect(xs[2]! + starW - xs[0]!, '合宽 = 3×36+2×10').toBe(totalW);
     expect((xs[0]! + xs[2]! + starW) / 2, '合宽水平中心 = band.cx').toBeCloseTo(band.cx, 6);
-    // 下移净空：星底缘严格高于道具行顶缘 ≥ 8（y-up；146−45=101 vs 92 ⇒ 9）。
-    expect(stars[0]!.y! - band.itemsTop, '星底 − 道具行顶 ≥ 8').toBeGreaterThanOrEqual(8);
+    // 下移净空：星底缘严格高于道具行顶缘 ≥ 6（y-up；98−34=64 vs 58 ⇒ 6）。
+    expect(stars[0]!.y! - band.itemsTop, '星底 − 道具行顶 ≥ 6').toBeGreaterThanOrEqual(6);
     // 珠面底缘 = band.trayY 单源自证（完整轮廓判据住 level-detail-showcase §3/§4）。
     expect(band.trayY, '珠面台面 = 橱窗底缘 + thumbRise（tuning 单源）').toBe(
       band.showcaseY + LEVEL_DETAIL_CONTENT_BAND.thumbRise,

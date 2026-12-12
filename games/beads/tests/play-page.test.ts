@@ -396,7 +396,7 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
             true,
         ));
         const gradMasks = collectRects(withPreview.commands).filter(
-            (r) => typeof r.fill === 'string' && r.fill.startsWith('rgba(38, 19, 6, '),
+            (r) => typeof r.fill === 'string' && r.fill.startsWith('rgba(38,19,6,'),
         );
         expect(gradMasks.length).toBe(4);
 
@@ -408,7 +408,7 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
             true,
         ));
         const noGradMasks = collectRects(noPreview.commands).filter(
-            (r) => typeof r.fill === 'string' && r.fill.startsWith('rgba(38, 19, 6, '),
+            (r) => typeof r.fill === 'string' && r.fill.startsWith('rgba(38,19,6,'),
         );
         expect(noGradMasks.length).toBe(0);
     });
