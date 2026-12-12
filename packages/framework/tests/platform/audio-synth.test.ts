@@ -473,6 +473,52 @@ describe('素材路线 v1.52：asset 优先、解码失败必回退合成', () =
     expect(rec.sources.some((s) => s.buffer === decoded)).toBe(true);
     expect(b.activeLoops()).toContain('bgm_x');
   });
+
+  it('一次性素材解码后自动裁剪 ≥5ms 的 MP3 前导静音头（保留 2ms 预卷 + 2ms 淡入）', () => {
+    const { ctx, rec } = fakeAudio();
+    const sr = 22050;
+    const silentHead = Math.round(0.05 * sr); // ~50ms MP3 编码延迟
+    const bodyLen = 200;
+    const raw = new FakeBuffer(silentHead + bodyLen, sr);
+    const ch = raw.getChannelData();
+    for (let i = silentHead; i < ch.length; i++) ch[i] = 0.8;
+    const c = ctx as unknown as SynthContext & {
+      decodeAudioData?: (d: ArrayBuffer, ok?: (b: SynthBuffer) => void) => unknown;
+    };
+    c.decodeAudioData = (_d, ok) => ok?.(raw);
+
+    const b = new SynthAudioBackend(() => c, ASSET_VOICES);
+    b.unlock();
+    b.play('sfx_asset', { volume: 1, loop: false });
+
+    const playedBuf = shotSources(rec)[0]!.buffer!;
+    expect(playedBuf).not.toBe(raw);
+    const preSamples = Math.round(0.002 * sr);
+    expect(playedBuf.length).toBe(bodyLen + preSamples);
+    // 2ms 预卷后即进入有效波形（淡入完成后回到 0.8），不再有 50ms 静音
+    const out = playedBuf.getChannelData(0);
+    expect(out[0]).toBe(0);
+    expect(out[preSamples + Math.round(0.002 * sr) + 1]).toBeCloseTo(0.8, 4);
+  });
+
+  it('loop 素材（loopMs > 0）不裁剪前导，保护循环接缝', () => {
+    const { ctx, rec } = fakeAudio();
+    const sr = 22050;
+    const raw = new FakeBuffer(2000, sr);
+    raw.getChannelData().fill(0.5, 1000);
+    const c = ctx as unknown as SynthContext & {
+      decodeAudioData?: (d: ArrayBuffer, ok?: (b: SynthBuffer) => void) => unknown;
+    };
+    c.decodeAudioData = (_d, ok) => ok?.(raw);
+
+    const loopVoices: AudioVoices = {
+      bgm_x: { durationMs: 1000, loopMs: 1000, bus: 'music', notes: [{ freq: 220, durMs: 1000 }], asset: `data:audio/mpeg;base64,${HELLO_B64}` },
+    };
+    const b = new SynthAudioBackend(() => c, loopVoices);
+    b.unlock();
+    b.play('bgm_x', { volume: 1, loop: true });
+    expect(rec.sources.some((s) => s.buffer === raw)).toBe(true);
+  });
 });
 
 // ───────────────────────── 文件路线 v1.52（长音频走原生播放器，动机是 JS 堆不驻 PCM）

@@ -81,6 +81,7 @@ export interface SynthFilter extends SynthNode {
 export interface SynthBuffer {
   readonly length: number;
   readonly sampleRate: number;
+  readonly numberOfChannels?: number;
   getChannelData(channel: number): Float32Array;
 }
 
@@ -368,7 +369,9 @@ export class SynthAudioBackend implements AudioBackend {
       }
       const bytesBuf = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
       const done = (buffer: SynthBuffer): void => {
-        this._assetBuffers.set(clipId, buffer);
+        const trimmed =
+          voice.loopMs && voice.loopMs > 0 ? buffer : this._trimLeadingSilence(buffer, ctx);
+        this._assetBuffers.set(clipId, trimmed);
         // loop 期望态可能已在解码完成前试过 ⇒ 补起一次（_startWantedLoops 幂等）
         this._startWantedLoops();
       };
@@ -386,6 +389,57 @@ export class SynthAudioBackend implements AudioBackend {
       } catch (e) {
         this._warnOnce(`decodeAudioData 抛错（clip=${clipId}）⇒ 回退合成：${String(e)}`);
       }
+    }
+  }
+
+  /**
+   * 裁剪预解码一次性素材的 MP3 编码/解码前导静音头（典型 ~50ms @22.05kHz）：
+   * 仅当头部静音 ≥ 5ms 且存在有效非零音频时才分配新缓冲并保留 2ms 淡入，
+   * 既把「点击即发声」延迟压回 0ms，又略微降低驻留 PCM 内存。
+   */
+  private _trimLeadingSilence(buffer: SynthBuffer, ctx: SynthContext): SynthBuffer {
+    const make = ctx.createBuffer;
+    const sr = buffer.sampleRate;
+    const len = buffer.length;
+    if (typeof make !== 'function' || len <= 0 || sr <= 0) return buffer;
+    try {
+      const channels = Math.max(1, buffer.numberOfChannels ?? 1);
+      let peak = 0;
+      for (let c = 0; c < channels; c++) {
+        const ch = buffer.getChannelData(c);
+        for (let i = 0; i < ch.length; i++) {
+          const a = Math.abs(ch[i]!);
+          if (a > peak) peak = a;
+        }
+      }
+      if (peak <= 0) return buffer;
+      const th = peak * 0.01;
+      let firstActive = len;
+      for (let c = 0; c < channels; c++) {
+        const ch = buffer.getChannelData(c);
+        for (let i = 0; i < firstActive; i++) {
+          if (Math.abs(ch[i]!) >= th) {
+            firstActive = i;
+            break;
+          }
+        }
+      }
+      const preSamples = Math.round(0.002 * sr);
+      const trimStart = Math.max(0, firstActive - preSamples);
+      const minTrim = Math.round(0.005 * sr);
+      if (trimStart < minTrim || trimStart >= len) return buffer;
+      const outLen = len - trimStart;
+      const out = make.call(ctx, channels, outLen, sr);
+      const fadeSamples = Math.min(outLen, Math.round(0.002 * sr));
+      for (let c = 0; c < channels; c++) {
+        const src = buffer.getChannelData(c);
+        const dst = out.getChannelData(c);
+        dst.set(src.subarray(trimStart));
+        for (let i = 0; i < fadeSamples; i++) dst[i] = dst[i]! * (i / fadeSamples);
+      }
+      return out;
+    } catch {
+      return buffer;
     }
   }
 
