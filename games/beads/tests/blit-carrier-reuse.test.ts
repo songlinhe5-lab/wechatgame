@@ -51,10 +51,26 @@ describe('WXG-T-1112 载体差分复用（静态门）', () => {
         // 908 条每帧都在重钉 ⇒ 每帧 ~80 万次数组搬移 = 「位」段 65ms（对局页同命令流 25 条 ⇒ 2ms）。
         expect(src).toContain('private readonly _poolPinParent: (Node | null)[] = [];');
         expect(src).toContain('private readonly _poolPinOrd: number[] = [];');
-        expect(src).toContain('if (this._poolPinParent[slot] !== parent || this._poolPinOrd[slot] !== sib) {');
+        // `[WXG-T-951 修订 · 钉位自愈]` 档案之外还吃「扰动帧 ⇒ 下帧全量重钉」旗标：档案只记本槽
+        // 上次钉的（父, 序），**感知不到别人的钉位把自己挤动** ⇒ 第二次进同一页时全命中、零重钉
+        // ⇒ 残留错序（用户 2026-12-11 实测「二进缺豆 + 没底色」）。旗标三处缺一不可。
+        expect(src).toMatch(/if \(this\._pinSweep\s*\n\s*\|\| this\._poolPinParent\[slot\] !== parent \|\| this\._poolPinOrd\[slot\] !== sib\) \{/);
+        expect(src).toContain('this._pinSweep = this._pinPerturbed;');
+        expect(src).toContain('if (this._used !== this._usedPrev) this._pinPerturbed = true;');
+        expect(src).toContain('if (!this._pinSweep) this._pinPerturbed = true;');
         expect(src).toContain('sp.node.setSiblingIndex(sib);');
         // ⛔ 旧形态（每帧先比 getSiblingIndex 再调）已退役
         expect(src).not.toContain('if (sp.node.getSiblingIndex() !== sib) sp.node.setSiblingIndex(sib);');
+    });
+
+    it('`[WXG-T-951 修订]` 图集新烘格帧末合批上传（⛔ 不得回到逐格 uploadData）', () => {
+        // `Texture2D.uploadData` 是**整张重传**（本图集 1024×1536 ≈ 6.3 MB）⇒ 旧写法每烘一格传一次，
+        // 首进详情页 `cells=12` = 同一帧同步上传 ~75 MB（用户报「第一次进去卡、第二次不卡」）。
+        expect(src).toContain('private _atlasDirty = false;');
+        expect(src).toContain('this._atlasDirty = true;');
+        expect(src).toMatch(/if \(this\._atlasDirty && this\._atlasTex !== null\) \{[\s\S]{0,160}?this\._atlasTex\.uploadData\(this\._atlasCanvas as never\);/);
+        // 整张图集上传全文件**只一处**（`_ensureAtlas` 传的是局部 `canvas`，不计）。
+        expect((src.match(/uploadData\(this\._atlasCanvas as never\)/g) ?? []).length, '整张上传只能出现在帧末').toBe(1);
     });
 
     it('真机底 tile 压珠面：tile blit 走独立底层节点，⛔ 逐帧钉兄弟位（WXG-T-1122）', () => {
