@@ -153,6 +153,15 @@ export interface SynthHost {
 const ACTIVE_RING = 48;
 /** 电平地板（0 会让依赖对数的实现出问题，也听不出差别）。 */
 const EPS = 0.0001;
+/**
+ * [WXG-T-1259] 解锁预热静音缓冲帧数（44.1 kHz 下 ≈ 5.8 ms）。
+ * 只求把 `WebAudioContext` 的输出管线拨热——weapp 的 BGM 走 `assetFile` →
+ * `InnerAudioContext`（原生播放器，另一条管线），**首个真实 SFX 的
+ * `start()` 才是 WebAudio 侧第一次起流**，管线冷启动成本全部落在那一下
+ * 点击上（真机实测「音效有点延迟」的可见成分之一）。预热源全零、直连
+ * destination、无参 `start()`，符合 BD-51 存活配方且听感为零。
+ */
+export const WARMUP_FRAMES = 256;
 
 // ── [WXG-T-1194] 并发密度衰减（180ms 窗连发自动微降增益防削波）与 BD-51 安全轻量
 // BGM Ducking 的常量面。全部为引擎内部实现参数（非玩法调参，不进 §3）。
@@ -238,6 +247,8 @@ export class SynthAudioBackend implements AudioBackend {
   /** clipId → 已解码的**素材** buffer（v1.52 改判：预制音频优先于运行时合成）。 */
   private readonly _assetBuffers = new Map<string, SynthBuffer>();
   private _assetsStarted = false;
+  /** [WXG-T-1259] 解锁预热已做过（幂等；重复 unlock 不再起第二个静音源）。 */
+  private _warmed = false;
   /** clipId → 正在播的原生播放器实例（文件路线，§4.1 v1.52 分流）。 */
   private readonly _inner = new Map<string, SynthInnerAudio>();
   /** 退后台暂停中的文件循环（期望态仍在 `_wantedLoops`，回前台原地续播，不重建实例）。 */
@@ -294,8 +305,46 @@ export class SynthAudioBackend implements AudioBackend {
         /* 有些 runtime 不允许重复 resume；忽略即可 */
       }
     }
+    this._warmup(ctx);
     this._decodeAssets(ctx);
     this._startWantedLoops();
+  }
+
+  /**
+   * [WXG-T-1259] 解锁即静音预热：起一段全零 buffer 源把输出管线拨热。
+   * 动机（真机「音效有点延迟」的可见成分）：weapp 的 BGM 走 `assetFile` 文件路线
+   * （`InnerAudioContext`，原生播放器管线），WebAudioContext 侧在首个真实 SFX 的
+   * `start()` 之前**从未起过流**——音频输出单元冷启动的成本全部落在玩家第一次
+   * 点击的那一下。预热源：全零样本（显式归零，不赌 runtime `createBuffer` 默认值）、
+   * 直连 destination（不过 bus，不白建总线）、无参 `start()`（BD-51 同款），
+   * 听感为零；登记进 `_active` 环（clipId 空 ⇒ 只被 `stopAll()` 扫到）。
+   * 幂等：`_warmed` 只放行一次；回前台 `resume()` 不需要（loop 补起本身就是起流）。
+   */
+  private _warmup(ctx: SynthContext): void {
+    if (this._warmed) return;
+    this._warmed = true;
+    const make = ctx.createBuffer;
+    if (!make) return;
+    let buffer: SynthBuffer | null = null;
+    try {
+      buffer = make.call(ctx, 1, WARMUP_FRAMES, ctx.sampleRate);
+    } catch {
+      return; // 预热是增益项，任何失败都静默让路（正常发声路径不受影响）
+    }
+    if (!buffer) return;
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = 0;
+    const src = ctx.createBufferSource?.();
+    if (!src) return;
+    src.buffer = buffer;
+    src.loop = false;
+    src.connect(ctx.destination);
+    try {
+      src.start();
+    } catch {
+      return;
+    }
+    this._track(src, '', ctx.currentTime + WARMUP_FRAMES / ctx.sampleRate);
   }
 
   /**

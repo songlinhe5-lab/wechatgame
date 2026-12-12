@@ -7,6 +7,12 @@
 > 日期倒序，同一日期内按 Task ID 分组。
 > **时间窗**：只渲染最近 60 天事件（ctx `generated` 门要求有界）；全量历史恒在 `ledger.json::events`，无数据丢失。
 
+## 2026-12-12
+
+### WXG-T-1259
+
+- **新增**（added）：K-259「微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudio 文件路线时，首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热」
+
 ## 2026-12-10
 
 ### （无任务号）

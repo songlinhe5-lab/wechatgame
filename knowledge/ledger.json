@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 259,
+  "nextId": 260,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4202,10 +4202,14 @@
       "contentHash": "7a63fc068593beba7bba59d14c0ab99d9ccf0df05c335f7c8c7041b9a525fe20",
       "sourceTask": "WXG-T-1179",
       "addedDate": "2026-12-06",
-      "lastAccess": "2026-12-06",
-      "accessCount": 0,
-      "accessSources": [],
-      "seen": [],
+      "lastAccess": "2026-12-12",
+      "accessCount": 1,
+      "accessSources": [
+        "touch:WXG-T-1259"
+      ],
+      "seen": [
+        "touch:WXG-T-1259#2026-12-12"
+      ],
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
@@ -4219,10 +4223,14 @@
       "contentHash": "c23c9e8c3334dc2b5e094f90283dc6d2b78000d317419802a655700638c318dd",
       "sourceTask": "WXG-T-1179",
       "addedDate": "2026-12-06",
-      "lastAccess": "2026-12-06",
-      "accessCount": 0,
-      "accessSources": [],
-      "seen": [],
+      "lastAccess": "2026-12-12",
+      "accessCount": 1,
+      "accessSources": [
+        "touch:WXG-T-1259"
+      ],
+      "seen": [
+        "touch:WXG-T-1259#2026-12-12"
+      ],
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
@@ -4339,6 +4347,23 @@
       "sourceTask": "WXG-T-1220",
       "addedDate": "2026-12-10",
       "lastAccess": "2026-12-10",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-259",
+      "state": "active",
+      "file": "knowledge/lessons/environment.md",
+      "category": "环境",
+      "title": "微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudio 文件路线时，首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热",
+      "contentHash": "5ab2c13369fdad97619b5d5abcc5785b0f5ad7fe2177b2ee648be94de706fb6e",
+      "sourceTask": "WXG-T-1259",
+      "addedDate": "2026-12-12",
+      "lastAccess": "2026-12-12",
       "accessCount": 0,
       "accessSources": [],
       "seen": [],
@@ -6998,6 +7023,15 @@
       "kind": "updated",
       "ids": [
         "K-246"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-12",
+      "taskId": "WXG-T-1259",
+      "kind": "added",
+      "ids": [
+        "K-259"
       ],
       "note": null
     }

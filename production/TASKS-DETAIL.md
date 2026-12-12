@@ -16436,3 +16436,13 @@ tick 18.1  引 3.5  空 16.4 ms
 - **验证与沉淀**：`@wxgame/framework` 68/68 文件 760/760 绿；beads 定向 3 文件 36/36 绿（`board-world-gpu-zoom` 19 + `blit-carrier-reuse` 16 + `blitdbg-switch` 1）；`typecheck` / `framework:sync:check` / `check:es5spread` / `check:contracts` / `check:frozen-values` / `cocos:check` / `check:links` / `check:tasks` 全绿；`verify` 24 PASS / 0 SKIP / 2 FAIL（2 FAIL 全属未触碰的 `play-page.ts` / 并发脏件存量红，归 K-243）；`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。`[R]` 真机快速缩放性能读数留待物理机核销。
 - **并发工作树隔离披露（K-045）**：未混入并发脏件 `games/beads/package.json`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`。
 - **交接三件套**：`production/specs/beads-zoom-60fps-polish/{spec,tasks,checklist}.md`。
+
+## WXG-T-1259
+
+- **状态**：✅ **完成（2026-12-12）**（CodeBuddy 修正轨；单域小改，未走九阶段）
+- **背景**：用户报「真机音效播放有点延迟」（L-A 鸿蒙机扫码预览）。根因分账（外部证据 = 微信开放文档 + Cocos/Laya 社区实测帖）：① 微信 `WebAudioContext` 平台输出下限——iOS 明显优于 Android、Android 机型间差异可达一个数量级（社区读数 20–400 ms），JS 层不可压；② 本仓特有缺口：weapp 的 BGM 走 `assetFile` → `InnerAudioContext`（原生播放器管线），WebAudioContext 侧在**首个真实 SFX 的 `start()` 之前从未起过流**，音频输出单元冷启动成本全部落在玩家第一次点击上（audio-spec §4.4 早已把「手势预热」登记为待决项 T9）。JS 侧其余环节已排除：调度器帧批 ≤1 帧（g4 判据 A05-02 在册）、一次性 buffer 首播渲染 <1 ms、预解码在 unlock 已做。
+- **改动**：`SynthAudioBackend` 增 `WARMUP_FRAMES`（256 帧 ≈5.8 ms，导出供测试锚定）+ `_warmed` 幂等位 + `_warmup(ctx)`（`unlock()` 内 `resume()` 后调用）：`createBuffer(1, 256, sampleRate)` **显式归零**（不赌 runtime 默认值）→ BufferSource 直连 destination（不过 bus，不白建总线）→ 无参 `start()`（BD-51 存活配方同款，零 AudioParam 自动化）→ 登记 `_active` 环（clipId 空串 ⇒ 只被 `stopAll()` 扫到）。预热失败一律静默让路（增益项，不影响正常发声）。评估后**不采**：一次性 clip 解锁期预渲染（首播 CPU 渲染 <1 ms、感知为零，YAGNI）；SFX 改 InnerAudio 池（社区证据不支持更优：useWebAudioImplement 路线 2026-07 仍有明显延迟）。
+- **测试**：`audio-synth.test.ts` 增 `shotSources`/`pcmBuffers` 两 helper（按 `WARMUP_FRAMES` 长度识别预热产物，玩法断言不计入预热源）+ 2 新判据（预热源形状：全零/无参 start/直连 destination/零 gain 零 filter/不进期望态；幂等 + stopAll 覆盖）；既有 25 处下标/计数断言联动平移，语义不变。
+- **验证**：`@wxgame/framework` 68/68 文件 **762/762 绿**（audio-synth 54/54）；`framework:sync` 写入 beads/breakout 各 1 件；audio-spec §4.4 + T9 回写裁定。
+- **知识沉淀（kb:sync 统计摘录）**：新增 1 / 修改 0 / 激活 0 / 归档 0 —— K-259 [环境]「WebAudioContext 首响冷启动：BGM 走 InnerAudio 文件路线时首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热」；kb:audit 归档相似命中**无**；显式补录访问 K-250 / K-251（CodeBuddy 不在 kb:collect 观测面）。
+- **遗留（`[R]` 真机项）**：真机扫码听检 A/B（预热前 vs 后，测「启动后第一次点击出声」与「连点稳态」两读数）；稳态延迟若仍明显即为平台输出下限（蓝牙耳机另加数十至百余 ms），对策只剩素材层（裁头部静音/降采样率）或玩家侧延迟校准——本仓非音游，预期接受。

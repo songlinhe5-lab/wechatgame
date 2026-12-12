@@ -75,3 +75,9 @@
   根因：Cocos 小游戏文字渲染吃 canvas/Label 系统字：iOS = 苹方（可试指定 Yuanti SC 圆体）、Android = 思源黑体（MiSans/HarmonyOS Sans 厂商差异）；`wx.loadFont`（代码包路径字体）有 iOS **非高性能模式 family 失效**已知坑（社区 2025-05 案例）+ 真机卡死孤例；`GetWXFont` 本地系统字体仅 Unity/团结转换插件 `WeChatWASM.WX.GetWXFont` 提供（且 iOS 18 暂不支持、必须 CDN 后备），Cocos 拿不到。
   规避/做法：① 小游戏 UI 默认按「仅系统字、跨端字形不保证」设计，字族一致性需求 ⇒ 只有两条引入路（纹理字资产 / 子集 TTF），各有包体与兼容代价，引入前先真机首验；② 零包体折中 = font-family 栈（`bold 64px "Yuanti SC", sans-serif`：iOS 命中圆体、Android 落思源 bold），但宿主 Label 池需 fontFamily 透传口（本仓 bindings 现仅 setFontSize/setText/measureWidth）；③ 外部字体文件必爆主包红线（CJK 全集中文 2–3 MB），子集化 + 文案字符集门禁是长期负担。
   证据锚：`tools/scripts/cocos-fail-shot.mjs` profileDir 注；同族 K-215（hidden 视图）、K-193（截图回显≠我读过它）。
+
+- **[环境][K-259] 微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudio 文件路线时，首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热**（来源 WXG-T-1259 真机延迟排查，2026-12-12）
+  现象：真机（鸿蒙机扫码预览）音效播放有可感延迟；JS 侧各环节（调度帧批 ≤1 帧、首播 buffer 渲染 <1 ms、素材预解码在 unlock）均在册达标。
+  根因：weapp 的 BGM 走 `assetFile` → `InnerAudioContext`（原生播放器管线），`WebAudioContext` 侧在首个真实 SFX `BufferSource.start()` 之前**从未起过流**——音频输出单元冷启动成本全部落在玩家第一次点击上（即 audio-spec §4.4 T9 早已登记的「手势预热」待决项）；平台输出下限（iOS 优于 Android、机型差异可达一个数量级，社区读数 20–400 ms）JS 层不可压。
+  规避/做法：① `unlock()`（首手势）即起一段全零静音 buffer 源直连 destination、无参 `start()`（`SynthAudioBackend._warmup`，`WARMUP_FRAMES=256`）把管线拨热；幂等、失败静默让路；② 「混合管线」音频架构（BGM 文件 + SFX WebAudio）必查「每条管线各自第一次起流发生在哪个用户动作上」，⛔ 别只预热一条；③ 稳态延迟若仍明显 = 平台下限（蓝牙耳机另加），对策只剩素材层（裁头部静音/降采样率）或玩家侧延迟校准，预期接受。
+  证据锚：`packages/framework/src/platform/audio-synth.ts` `_warmup`、`packages/framework/tests/platform/audio-synth.test.ts` [WXG-T-1259] 判据组；同族 K-250/K-251（真机音频可感知性全靠扫码）、K-254（微信运行时能力面）。

@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import type { AudioVoices } from '../../src/core/audio/audio.js';
 import {
   SynthAudioBackend,
+  WARMUP_FRAMES,
   type SynthBuffer,
   type SynthBufferSource,
   type SynthContext,
@@ -152,6 +153,16 @@ function makeBackend(opts: { unlocked?: boolean } = {}): {
   return { backend, rec, ctx, warnings };
 }
 
+// [WXG-T-1259] 解锁静音预热的识别面：预热源 = 非 loop、buffer 长 `WARMUP_FRAMES` 的
+// 全零源；预热缓冲 = 同长度 buffer。玩法产物断言一律走下面两个 helper，
+// 不把预热源误计入「发了几声 / 渲了几块 buffer」。
+function shotSources(rec: Recorder): FakeBufferSource[] {
+  return rec.sources.filter((s) => !s.loop && !(s.buffer !== null && s.buffer.length === WARMUP_FRAMES));
+}
+function pcmBuffers(rec: Recorder): FakeBuffer[] {
+  return rec.buffers.filter((b) => b.length !== WARMUP_FRAMES);
+}
+
 describe('SynthAudioBackend · context 生命周期（§4.4）', () => {
   it('构造期不创建 AudioContext（BOOT 不占首屏）', () => {
     const { ctx, rec } = fakeAudio();
@@ -185,7 +196,7 @@ describe('SynthAudioBackend · context 生命周期（§4.4）', () => {
     backend.unlock();
     expect(opens).toBe(1);
     expect(backend.activeLoops()).toEqual(['bgm_test']);
-    expect(rec.sources.filter((s) => !s.loop)).toHaveLength(0); // 丢掉的 sfx 不该补发
+    expect(shotSources(rec)).toHaveLength(0); // 丢掉的 sfx 不该补发
     expect(rec.sources.filter((s) => s.loop).length).toBe(1);
   });
 
@@ -203,7 +214,7 @@ describe('SynthAudioBackend · voice 表与静默契约（ADR-0013）', () => {
     const h = makeBackend();
     h.backend.play('sfx_unknown', { volume: 1, loop: false });
     h.backend.play('sfx_unknown', { volume: 1, loop: false });
-    expect(h.rec.sources).toHaveLength(0);
+    expect(shotSources(h.rec)).toHaveLength(0);
     expect(h.warnings.filter((w) => w.includes('sfx_unknown'))).toHaveLength(1);
   });
 
@@ -220,7 +231,7 @@ describe('SynthAudioBackend · voice 表与静默契约（ADR-0013）', () => {
   it('多音 clip 离线渲染进**同一块** buffer，只起一个源（WXG-T-162）', () => {
     const h = makeBackend();
     h.backend.play('sfx_two_notes', { volume: 1, loop: false });
-    const shots = h.rec.sources.filter((s) => !s.loop);
+    const shots = shotSources(h.rec);
     expect(shots).toHaveLength(1);
     const buffer = shots[0]!.buffer as FakeBuffer;
     expect(buffer.length).toBe(Math.floor(44100 * 0.2)); // 总长 = 两音首尾覆盖
@@ -240,7 +251,7 @@ describe('SynthAudioBackend · voice 表与静默契约（ADR-0013）', () => {
     h.backend.play('sfx_test', { volume: 1, loop: false });
     const shotBuffers = h.rec.buffers.filter((b) => b.length === Math.floor(44100 * 0.12));
     expect(shotBuffers).toHaveLength(1);
-    expect(h.rec.sources.filter((s) => !s.loop)).toHaveLength(2);
+    expect(shotSources(h.rec)).toHaveLength(2);
   });
 
   it('噪声 clip 烘进 per-clip buffer（确定性 RNG，L4）且同 id 复用', () => {
@@ -248,7 +259,7 @@ describe('SynthAudioBackend · voice 表与静默契约（ADR-0013）', () => {
     h.backend.play('sfx_noisy', { volume: 1, loop: false });
     h.backend.play('sfx_noisy', { volume: 1, loop: false });
     expect(h.rec.buffers.filter((b) => b.length === Math.floor(44100 * 0.2))).toHaveLength(1);
-    const filled = (h.rec.buffers[0] as unknown as FakeBuffer).data;
+    const filled = pcmBuffers(h.rec)[0]!.data;
     let nonzero = 0;
     for (let i = 0; i < filled.length; i++) if (filled[i] !== 0) nonzero++;
     expect(nonzero).toBeGreaterThan(0); // 确实写进了样本（确定性 RNG，L4）
@@ -261,7 +272,7 @@ describe('SynthAudioBackend · BD-51 存活配方（真机静音根因的机验�
     h.backend.play('sfx_test', { volume: 1, loop: false });
     h.backend.play('sfx_two_notes', { volume: 1, loop: false });
     h.backend.play('sfx_noisy', { volume: 1, loop: false });
-    const shots = h.rec.sources.filter((s) => !s.loop);
+    const shots = shotSources(h.rec);
     expect(shots).toHaveLength(3);
     for (const src of shots) {
       expect(src.starts).toHaveLength(1);
@@ -272,7 +283,7 @@ describe('SynthAudioBackend · BD-51 存活配方（真机静音根因的机验�
   it('播放链上的增益节点只吃静态 .value（SynthParam 已无时间自动化入口）', () => {
     const h = makeBackend();
     h.backend.play('sfx_test', { volume: 0.5, loop: false });
-    const src = h.rec.sources.find((s) => !s.loop)!;
+    const src = shotSources(h.rec)[0]!;
     const env = src.connected[0] as FakeGain;
     expect(env.gain.value).toBeCloseTo(0.5, 6);
     // 类型面即铁律面：SynthParam 只有 value，编译期就写不进自动化调用。
@@ -361,7 +372,7 @@ describe('SynthAudioBackend · 零外部文件承诺（A05-25 的运行时面）
     expect(() => h.backend.play('sfx_test', { volume: 1, loop: false })).not.toThrow();
     h.backend.setVolume('sfx_test', -3);
     expect(() => h.backend.play('sfx_test', { volume: 1, loop: false })).not.toThrow();
-    expect(h.rec.sources.filter((s) => !s.loop)).toHaveLength(2);
+    expect(shotSources(h.rec)).toHaveLength(2);
   });
 });
 
@@ -407,8 +418,8 @@ describe('素材路线 v1.52：asset 优先、解码失败必回退合成', () =
     const b = new SynthAudioBackend(() => ctx, ASSET_VOICES);
     b.unlock();
     b.play('sfx_asset', { volume: 1, loop: false });
-    expect(rec.sources).toHaveLength(1);
-    expect(rec.sources[0]!.buffer).toBe(rec.buffers[rec.buffers.length - 1] ?? null); // 合成产物
+    expect(shotSources(rec)).toHaveLength(1);
+    expect(shotSources(rec)[0]!.buffer).toBe(rec.buffers[rec.buffers.length - 1] ?? null); // 合成产物
   });
 
   it('回调式 decodeAudioData ⇒ 播的是解码返回的那块 buffer，且不再走 createBuffer 渲染', () => {
@@ -416,8 +427,8 @@ describe('素材路线 v1.52：asset 优先、解码失败必回退合成', () =
     const b = new SynthAudioBackend(() => ctx, ASSET_VOICES);
     b.unlock();
     b.play('sfx_asset', { volume: 1, loop: false });
-    expect(rec.sources[0]!.buffer).toBe(decoded);
-    expect(rec.buffers).toHaveLength(0); // 没有再渲一遍合成
+    expect(shotSources(rec)[0]!.buffer).toBe(decoded);
+    expect(pcmBuffers(rec)).toHaveLength(0); // 没有再渲一遍合成
     // 自实现 base64 解码正确性：'aGVsbG8=' → h e l l o
     expect(Array.from(seen[0]!.subarray(0, 5))).toEqual([104, 101, 108, 108, 111]);
   });
@@ -428,7 +439,7 @@ describe('素材路线 v1.52：asset 优先、解码失败必回退合成', () =
     b.unlock();
     await Promise.resolve();
     b.play('sfx_asset', { volume: 1, loop: false });
-    expect(rec.sources[0]!.buffer).toBe(decoded);
+    expect(shotSources(rec)[0]!.buffer).toBe(decoded);
   });
 
   it('解码报错 ⇒ 该 clip 回退合成，不静音（避免「有文件却放不出」新缺陷）', () => {
@@ -436,9 +447,9 @@ describe('素材路线 v1.52：asset 优先、解码失败必回退合成', () =
     const b = new SynthAudioBackend(() => ctx, ASSET_VOICES);
     b.unlock();
     b.play('sfx_asset', { volume: 1, loop: false });
-    expect(rec.sources).toHaveLength(1);
-    expect(rec.sources[0]!.buffer).not.toBe(decoded);
-    expect(rec.buffers.length).toBeGreaterThan(0);
+    expect(shotSources(rec)).toHaveLength(1);
+    expect(shotSources(rec)[0]!.buffer).not.toBe(decoded);
+    expect(pcmBuffers(rec).length).toBeGreaterThan(0);
   });
 
   it('无 asset 的 clip 完全不受影响（逐字走原合成路径）', () => {
@@ -446,8 +457,8 @@ describe('素材路线 v1.52：asset 优先、解码失败必回退合成', () =
     const b = new SynthAudioBackend(() => ctx, ASSET_VOICES);
     b.unlock();
     b.play('sfx_plain', { volume: 1, loop: false });
-    expect(rec.sources[0]!.buffer).not.toBe(decoded);
-    expect(rec.buffers.length).toBeGreaterThan(0);
+    expect(shotSources(rec)[0]!.buffer).not.toBe(decoded);
+    expect(pcmBuffers(rec).length).toBeGreaterThan(0);
   });
 
   it('解码完成后补起期望中的 loop ⇒ BGM 不因解码晚于 play 而永久静默', async () => {
@@ -517,7 +528,7 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     expect(inner.src).toBe('audio/bgm_main.mp3');
     expect(inner.loop).toBe(true);
     expect(inner.volume).toBeCloseTo(0.3, 6); // base 1 × voice.gain 0.3
-    expect(rec.buffers).toHaveLength(0); // ⚠ 关键：没有 40 s × 44.1 kHz 的 PCM
+    expect(pcmBuffers(rec)).toHaveLength(0); // ⚠ 关键：没有 40 s × 44.1 kHz 的 PCM
     expect(b.activeLoops()).toEqual(['bgm_file']);
   });
 
@@ -576,7 +587,7 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     const b = new SynthAudioBackend(() => ctx, FILE_VOICES);
     b.unlock();
     b.play('bgm_file', { volume: 1, loop: true });
-    expect(rec.buffers.length).toBeGreaterThan(0);
+    expect(pcmBuffers(rec).length).toBeGreaterThan(0);
     expect(rec.sources.some((s) => s.loop)).toBe(true);
   });
 
@@ -585,7 +596,7 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     const b1 = new SynthAudioBackend(() => ctx, FILE_VOICES, {}, () => null);
     b1.unlock();
     b1.play('bgm_file', { volume: 1, loop: true });
-    expect(rec.buffers.length).toBeGreaterThan(0);
+    expect(pcmBuffers(rec).length).toBeGreaterThan(0);
 
     const { ctx: ctx2, rec: rec2 } = fakeAudio();
     const bad = new FakeInner(true);
@@ -593,7 +604,7 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     b2.unlock();
     b2.play('bgm_file', { volume: 1, loop: true });
     expect(bad.destroys).toBe(1); // 抛错后必须释放，否则原生实例泄漏
-    expect(rec2.buffers.length).toBeGreaterThan(0);
+    expect(pcmBuffers(rec2).length).toBeGreaterThan(0);
   });
 
   it('suspend 必须让文件路线的 BGM 闭嘴（退后台仍在响 = 事故）', () => {
@@ -687,17 +698,17 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     const b = new SynthAudioBackend(() => ctx, FILE_VOICES, { warn: (m) => warned.push(m) }, () => inner);
     b.unlock();
     b.play('bgm_file', { volume: 1, loop: true });
-    expect(rec.buffers).toHaveLength(0); // 先走文件路线，没建 PCM
+    expect(pcmBuffers(rec)).toHaveLength(0); // 先走文件路线，没建 PCM
     inner.emitError();
     expect(warned.some((w) => w.includes('audio/bgm_porch') || w.includes('bgm_file'))).toBe(true);
     expect(warned.some((w) => w.includes('file not found'))).toBe(true); // 原因必须进日志
     expect(inner.destroys).toBe(1);
-    expect(rec.buffers.length).toBeGreaterThan(0); // 关键：回退合成，BGM 仍响
+    expect(pcmBuffers(rec).length).toBeGreaterThan(0); // 关键：回退合成，BGM 仍响
     expect(b.activeLoops()).toContain('bgm_file');
     // 再报一次不应重复起合成、也不应重新尝试文件路线（不自旋）
-    const buffers = rec.buffers.length;
+    const buffers = pcmBuffers(rec).length;
     inner.emitError();
-    expect(rec.buffers).toHaveLength(buffers);
+    expect(pcmBuffers(rec)).toHaveLength(buffers);
   });
 
   it('一次性音（loop=false）不受文件路线影响 ⇒ 仍走预渲染 buffer', () => {
@@ -707,7 +718,7 @@ describe('文件路线 v1.52：assetFile 走原生播放器，不可用必回退
     b.unlock();
     b.play('bgm_file', { volume: 1, loop: false });
     expect(inner.plays).toBe(0);
-    expect(rec.buffers.length).toBeGreaterThan(0);
+    expect(pcmBuffers(rec).length).toBeGreaterThan(0);
   });
 });
 
@@ -720,7 +731,7 @@ describe('SynthAudioBackend · rate 变调与非法值降级（ADR-0042）', () 
   it('合法 rate ⇒ 写入 playbackRate.value 并照常起源', () => {
     const h = makeBackend();
     h.backend.play('sfx_test', { volume: 1, loop: false, rate: 1.26 });
-    const src = h.rec.sources.find((s) => !s.loop)!;
+    const src = shotSources(h.rec)[0]!;
     expect(src.playbackRate.value).toBeCloseTo(1.26, 6);
     expect(src.starts).toHaveLength(1);
   });
@@ -737,7 +748,7 @@ describe('SynthAudioBackend · rate 变调与非法值降级（ADR-0042）', () 
     for (const bad of [0, -2, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(() => h.backend.play('sfx_test', { volume: 1, loop: false, rate: bad })).not.toThrow();
     }
-    const shots = h.rec.sources.filter((s) => !s.loop);
+    const shots = shotSources(h.rec);
     expect(shots).toHaveLength(4);
     for (const src of shots) expect(src.playbackRate.value).toBe(0); // 未下发任何变调
   });
@@ -754,7 +765,7 @@ describe('SynthAudioBackend · rate 变调与非法值降级（ADR-0042）', () 
     const b = new SynthAudioBackend(() => ctx, VOICES);
     b.unlock();
     expect(() => b.play('sfx_test', { volume: 1, loop: false, rate: 1.498 })).not.toThrow();
-    const src = rec.sources.find((s) => !s.loop)!;
+    const src = shotSources(rec)[0]!;
     expect(src.starts).toHaveLength(1); // 原速仍发声（⛔ 不是吞掉）
   });
 
@@ -776,7 +787,7 @@ describe('SynthAudioBackend · rate 变调与非法值降级（ADR-0042）', () 
     const b = new SynthAudioBackend(() => ctx, VOICES);
     b.unlock();
     expect(() => b.play('sfx_test', { volume: 1, loop: false, rate: 2 })).not.toThrow();
-    expect(rec.sources.filter((s) => !s.loop)).toHaveLength(1);
+    expect(shotSources(rec)).toHaveLength(1);
   });
 });
 
@@ -854,7 +865,7 @@ describe('[WXG-T-1194] 素材轨纠偏：乘 voice.gain + 绕过二次滤波（s
     const b = new SynthAudioBackend(() => ctx, CALM_VOICES);
     b.unlock();
     b.play('sfx_asset_g', { volume: 1, loop: false });
-    const src = rec.sources.find((s) => !s.loop)!;
+    const src = shotSources(rec)[0]!;
     expect(src.buffer).toBe(decoded);
     const env = src.connected[0] as FakeGain;
     expect(env.gain.value).toBeCloseTo(0.25, 6); // 1 × 0.25 × 密度因子 1.0
@@ -869,7 +880,7 @@ describe('[WXG-T-1194] 素材轨纠偏：乘 voice.gain + 绕过二次滤波（s
     const b = new SynthAudioBackend(() => ctx, CALM_VOICES);
     b.unlock();
     b.play('sfx_asset_g', { volume: 0.5, loop: false });
-    const env = (rec.sources.find((s) => !s.loop)!.connected[0]) as FakeGain;
+    const env = (shotSources(rec)[0]!.connected[0]) as FakeGain;
     expect(env.gain.value).toBeCloseTo(0.125, 6);
   });
 
@@ -878,8 +889,8 @@ describe('[WXG-T-1194] 素材轨纠偏：乘 voice.gain + 绕过二次滤波（s
     const b = new SynthAudioBackend(() => ctx, CALM_VOICES);
     b.unlock();
     b.play('sfx_synth_g', { volume: 1, loop: false });
-    const src = rec.sources.find((s) => !s.loop)!;
-    expect(rec.buffers).toHaveLength(1); // 走了合成渲染
+    const src = shotSources(rec)[0]!;
+    expect(pcmBuffers(rec)).toHaveLength(1); // 走了合成渲染
     const env = src.connected[0] as FakeGain;
     expect(env.gain.value).toBeCloseTo(1, 6); // 只乘 volume；gain 0.5 已烘进 buffer
     expect(env.connected[0]).toBe(rec.filters[0]); // 进 lowpass
@@ -896,7 +907,7 @@ describe('[WXG-T-1194] 并发密度衰减（180ms 窗 4 槽环，spec S1）', ()
       now = 1000 + gap;
       b.play('sfx_short', { volume: 1, loop: false });
     }
-    const shots = rec.sources.filter((s) => !s.loop);
+    const shots = shotSources(rec);
     expect(shots).toHaveLength(4);
     const gains = shots.map((s) => (s.connected[0] as FakeGain).gain.value);
     expect(gains[0]).toBeCloseTo(1, 6);
@@ -905,7 +916,7 @@ describe('[WXG-T-1194] 并发密度衰减（180ms 窗 4 槽环，spec S1）', ()
     expect(gains[3]).toBeCloseTo(0.7, 6);
     now = 1300; // 距上一次起播 270ms > 180ms 窗
     b.play('sfx_short', { volume: 1, loop: false });
-    const fifth = rec.sources.filter((s) => !s.loop)[4]!;
+    const fifth = shotSources(rec)[4]!;
     expect((fifth.connected[0] as FakeGain).gain.value).toBeCloseTo(1, 6);
   });
 
@@ -919,7 +930,7 @@ describe('[WXG-T-1194] 并发密度衰减（180ms 窗 4 槽环，spec S1）', ()
     b.play('bgm_loop', { volume: 1, loop: false }); // music 一次性音（不登记）
     now = 1020;
     b.play('sfx_short', { volume: 1, loop: false }); // 若 music 占槽 ⇒ recent=2 ⇒ 0.78
-    const shots = rec.sources.filter((s) => !s.loop);
+    const shots = shotSources(rec);
     expect(shots).toHaveLength(3);
     const gains = shots.map((s) => (s.connected[0] as FakeGain).gain.value);
     expect(gains[0]).toBeCloseTo(1, 6);
@@ -1040,6 +1051,45 @@ describe('[WXG-T-1194] BD-51 安全轻量 BGM Ducking（spec S1/S2）', () => {
     b.unlock();
     b.play('sfx_long', { volume: 1, loop: false });
     expect(timers.size()).toBe(0);
-    expect(rec.sources.filter((s) => !s.loop)).toHaveLength(1);
+    expect(shotSources(rec)).toHaveLength(1);
+  });
+});
+
+// ───────────────────────── [WXG-T-1259] 解锁静音预热（真机「音效有点延迟」首响对策）
+// 动机：weapp 的 BGM 走 assetFile → InnerAudioContext（原生播放器管线），WebAudioContext
+// 侧在首个真实 SFX 的 start() 之前从未起过流 ⇒ 管线冷启动成本全落在第一次点击。
+// 判据边界同本文件头注：只证结构（起了一个什么源），不证「真机快了多少 ms」（[R]）。
+describe('[WXG-T-1259] 解锁静音预热', () => {
+  function warmupSources(rec: Recorder): FakeBufferSource[] {
+    return rec.sources.filter((s) => !s.loop && s.buffer !== null && s.buffer.length === WARMUP_FRAMES);
+  }
+
+  it('unlock() 起一个 WARMUP_FRAMES 全零静音源：无参 start、直连 destination、不建 gain/filter', () => {
+    const { ctx, rec } = fakeAudio();
+    const b = new SynthAudioBackend(() => ctx, VOICES);
+    expect(rec.sources).toHaveLength(0); // 构造/解锁前零源
+    b.unlock();
+    const warm = warmupSources(rec);
+    expect(warm).toHaveLength(1);
+    const buf = warm[0]!.buffer as FakeBuffer;
+    let nonzero = 0;
+    for (let i = 0; i < buf.data.length; i++) if (buf.data[i] !== 0) nonzero++;
+    expect(nonzero).toBe(0); // 静音保证：显式归零，不赌 runtime createBuffer 默认值
+    expect(warm[0]!.starts).toHaveLength(1);
+    expect(warm[0]!.starts[0]).toBeUndefined(); // BD-51 同款：无参 start()
+    expect(warm[0]!.connected[0]).toBe(ctx.destination); // 不过 bus，不白建总线
+    expect(rec.gains).toHaveLength(0);
+    expect(rec.filters).toHaveLength(0);
+    expect(b.activeLoops()).toEqual([]); // 预热不是 loop，不进期望态
+  });
+
+  it('预热幂等：重复 unlock() 不起第二个预热源；stopAll() 把它一并停掉', () => {
+    const h = makeBackend();
+    expect(warmupSources(h.rec)).toHaveLength(1);
+    h.backend.unlock();
+    h.backend.unlock();
+    expect(warmupSources(h.rec)).toHaveLength(1);
+    h.backend.stopAll();
+    expect(warmupSources(h.rec)[0]!.stops.length).toBeGreaterThan(0);
   });
 });
