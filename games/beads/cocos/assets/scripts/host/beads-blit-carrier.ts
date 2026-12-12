@@ -478,6 +478,16 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      */
     private readonly _poolPinParent: (Node | null)[] = [];
     private readonly _poolPinOrd: number[] = [];
+    /**
+     * `[WXG-T-951 修订 · 钉位自愈]` 「扰动帧 ⇒ 下一帧全量重钉」两旗标。用户实测「第一次进详情页
+     * 卡、第二次进就缺豆 + 没底色」即此：档案只记「本槽上次钉的父 / 序」，**感知不到别人的钉位
+     * 把自己挤动**（本文件原注登记的代价），于是第二次进同一容器时（父与目标序都与档案相符）
+     * 零重钉 ⇒ 残留错序且永不纠正。
+     * 现口径：本帧只要扰动过兄弟树（发生过钉位 / 改过父 / 命令数变了），下一帧 `accept` 无视档案
+     * 按发射序全量重钉一次 ⇒ 摆正。稳态仍零调用，代价 = 转场后**一帧**的批量钉位。
+     */
+    private _pinSweep = false;
+    private _pinPerturbed = false;
     private _used = 0;
     /**
      * `[WXG-T-1112]` 上一帧借用量（差分复用：`beginFrame` 不再整池 `active=false`，
@@ -727,6 +737,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
 
     beginFrame(): void {
         _frameTicks += 1;
+        // `[WXG-T-951 修订 · 钉位自愈]` 上帧扰动过兄弟树 ⇒ 本帧全量重钉一次（下帧自动回到稳态零调用）。
+        this._pinSweep = this._pinPerturbed;
+        this._pinPerturbed = false;
         // `[WXG-T-1204]` 溢出自愈：上一帧有键烘不进 ⇒ 清空图集账目从 0 重烘。每帧全部
         // 可见 blit 都会重走 `accept()`（L2 整层重放）⇒ 被清键当帧原位重烘，无残缺帧。
         // 稳态单帧工作集 ≤ ~31 键 < 96 ⇒ 清空后立即收敛，不会逐帧循环重烘。
@@ -755,6 +768,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      * 只关「上帧借过、本帧没借到」的尾段；稳态这段为空 ⇒ 循环空转、零 toggle。
      */
     endFrame(): void {
+        // `[WXG-T-951 修订 · 钉位自愈]` 命令数变 = 本帧兄弟组成变了（进 / 出页、页内切换）
+        // ⇒ 下一帧全量重钉。这是「第二次进同一容器时档案全命中、实际序已被打乱」兑底的探针。
+        if (this._used !== this._usedPrev) this._pinPerturbed = true;
         for (let i = this._used; i < this._usedPrev; i++) {
             const node = this._pool[i]!.node;
             if (node.active) node.active = false;
@@ -854,6 +870,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         if (sp.node.parent !== parent) {
             sp.node.setParent(parent);
             _setterHits.setParent += 1;
+            // 改父 = 两个父的孩子数组同时被扰动 ⇒ 下一帧全量重钉。
+            this._pinPerturbed = true;
             // 框垫底：同层若有珠（同属 BlitAtlas），框必须在它们之下。
             if (base === undefined && below) sp.node.setSiblingIndex(0);
         }
@@ -866,13 +884,17 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             // `[WXG-T-951 修订]` **池位钉位档案**：只在「该槽位上次钉的父节点 / 目标序」变了才调
             // `setSiblingIndex`。真机 `__BLITSTAT` 实测：详情页 921 条 blit 里 **908 条每帧都在重钉**
             // ⇒ 每帧 ~80 万次数组搬移 = 「位」段 65ms；对局页同命令流只有 25 条（盘面 896 条走
-            // below 腿，压根不进本分支）⇒ 2ms。稳态下父节点与目标序都不变 ⇒ 零调用。
-            // ⚠ 代价：同容器内**未变**的槽位若被别人的钉位挤动，本帧不再补钉 ⇒ 换序那一帧的层序
-            // 需真机回归（T-1048 的「格底盖住锁」）。
-            if (this._poolPinParent[slot] !== parent || this._poolPinOrd[slot] !== sib) {
+            // below 腿，压根不进本分支）⇒ 2ms。
+            // 稳态下父节点与目标序都不变 ⇒ 零调用。原注的「未变槽位被别人的钉位挤动 ⇒ 不补钉」
+            // 代价已由上面的 `_pinSweep` 封口（扰动后下一帧全量重钉），T-1048 那类残留错序不再重现。
+            if (this._pinSweep
+                || this._poolPinParent[slot] !== parent || this._poolPinOrd[slot] !== sib) {
                 sp.node.setSiblingIndex(sib);
                 this._poolPinParent[slot] = parent;
                 this._poolPinOrd[slot] = sib;
+                // 全量重钉帧自身的扰动不续旗（否则「每帧都有新扰动」⇒ 永远回到逐帧 908 钉）；
+                // 该帧已按发射序全部重钉 ⇒ 结果就是正确序，无需再补。
+                if (!this._pinSweep) this._pinPerturbed = true;
                 _setterHits.setSibling += 1;
             }
         }
