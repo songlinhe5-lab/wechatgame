@@ -585,7 +585,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         }
         const dB = _blitDbgPrevBead < 0 ? 0 : beads - _blitDbgPrevBead;
         const dT = _blitDbgPrevTile < 0 ? 0 : tiles - _blitDbgPrevTile;
-        console.log(
+        // `[WXG-T-951 修订 · 诊断]` 两行 dump 都走 `console.warn`：真机/工具 Console 面板常默认只
+        // 过滤到 Warning+，而 `console.log` 会被吞（`switch on` 恰好是 warn ⇒ 出现「有开关回显、
+        // 无帧读数」的假象）。
+        console.warn(
             `[blitdbg] f${_blitDbgFrame} used=${this._used} tile=${tiles} bead=${beads} ` +
                 `dT=${dT} dB=${dB} inactive=${inactive} bail=${bails.length}` +
                 (dB < 0 && dT === 0 ? ' BEAD_DROP' : '') +
@@ -594,7 +597,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         if (bails.length) console.warn(`[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}`);
         // `[WXG-T-951 修订 · 诊断]` setter 实际触发次数（上一帧）。定位「位」段详情页 65~70ms
         // vs 盘面 2ms 的来源：哪个 setter 每条都在触发（短路未命中）⇒ 一眼可读。
-        console.log(
+        console.warn(
             `[blitdbg] f${_blitDbgFrame} setters parent=${_setterHits.setParent} sib=${_setterHits.setSibling} ` +
                 `type=${_setterHits.setType} trim=${_setterHits.setTrim} size=${_setterHits.setContentSize} ` +
                 `scale=${_setterHits.setScale} frame=${_setterHits.setSpriteFrame} pos=${_setterHits.setPosition} ` +
