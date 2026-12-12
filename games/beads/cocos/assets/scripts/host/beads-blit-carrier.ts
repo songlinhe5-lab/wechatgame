@@ -89,6 +89,10 @@ const _setterHits = {
 let _frameTicks = 0;
 /** `[WXG-T-951 修订 · 诊断]` 上一帧 dump 出来的 setter 行原文（`__BLITSTAT()` 走返回值读它）。 */
 let _lastSettersLine = '';
+/** `[WXG-T-951 修订 · 诊断]` 上一帧 `used=` 行原文（含 `bail=` 丢弃计数与 `INV=` 层序违规）。 */
+let _lastUsedLine = '';
+/** `[WXG-T-951 修订 · 诊断]` 上一帧 BAIL 行原文（被丢弃的 textureId + 原因）。 */
+let _lastBailLine = '';
 const _dbgFlag = /[?&]blitdbg=([^&]+)/.exec(_dbgHost.location?.search ?? '')?.[1];
 _blitDbg = _dbgFlag === '1' || _dbgFlag === 'true';
 // [WXG-T-1102] 回显 + 无参查询：真机远程 Console 能自证开关是否生效（默认关时零开销）。
@@ -101,7 +105,10 @@ _dbgHost.__BLITDBG = (on?: boolean): boolean => {
 // Console **求值结果**一定可见 ⇒ 一次求值即可判「开关是否落在这个模块实例」「carrier 是否
 // 真在收帧」「上一帧 setter 计数是多少」，不必依赖日志面板。
 (_dbgHost as unknown as { __BLITSTAT?: () => string }).__BLITSTAT = (): string =>
-    `[blitstat] frames=${_frameTicks} dbg=${_blitDbg} last=${_lastSettersLine || '(尚无 dump)'}`;
+    `[blitstat] frames=${_frameTicks} dbg=${_blitDbg}\n` +
+    `  ${_lastUsedLine || '(尚无 dump)'}\n` +
+    `  ${_lastSettersLine || '(尚无 dump)'}` +
+    (_lastBailLine ? `\n  ${_lastBailLine}` : '');
 
 /**
  * 图集网格：8×12 格 × 128 px（一格 = 一个 `maskId|base` 组合）。
@@ -604,13 +611,14 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // `[WXG-T-951 修订 · 诊断]` 两行 dump 都走 `console.warn`：真机/工具 Console 面板常默认只
         // 过滤到 Warning+，而 `console.log` 会被吞（`switch on` 恰好是 warn ⇒ 出现「有开关回显、
         // 无帧读数」的假象）。
-        console.warn(
+        _lastUsedLine =
             `[blitdbg] f${_blitDbgFrame} used=${this._used} tile=${tiles} bead=${beads} ` +
                 `dT=${dT} dB=${dB} inactive=${inactive} bail=${bails.length}` +
                 (dB < 0 && dT === 0 ? ' BEAD_DROP' : '') +
-                (bad.length ? ` INV=${bad.join(' | ')}` : ''),
-        );
-        if (bails.length) console.warn(`[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}`);
+                (bad.length ? ` INV=${bad.join(' | ')}` : '');
+        console.warn(_lastUsedLine);
+        _lastBailLine = bails.length ? `[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}` : '';
+        if (bails.length) console.warn(_lastBailLine);
         // `[WXG-T-951 修订 · 诊断]` setter 实际触发次数（上一帧）。定位「位」段详情页 65~70ms
         // vs 盘面 2ms 的来源：哪个 setter 每条都在触发（短路未命中）⇒ 一眼可读。
         _lastSettersLine =
