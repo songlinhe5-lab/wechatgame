@@ -627,7 +627,7 @@ export const LEVELS_DATA: LevelsData = {
         "SE06",
         "S69",
       ],
-      title: "曼陀罗",
+      title: "初始集",
     },
     {
       uid: "L00012",

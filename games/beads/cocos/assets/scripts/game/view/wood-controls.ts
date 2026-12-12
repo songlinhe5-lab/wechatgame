@@ -250,17 +250,23 @@ export function drawWoodActionButton(
     const stroke = isHi ? (isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE) : (isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE);
     const txtColor = isCancel || isHi ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT;
 
-    const tex = isCancel
-        ? MENU_TEXTURES.btnCancel9s
-        : isHi
-          ? MENU_TEXTURES.btnConfirmHi9s
-          : MENU_TEXTURES.btnConfirm9s;
+    const tex = isCancel ? MENU_TEXTURES.btnCancel9s : MENU_TEXTURES.btnConfirm9s;
     if (menuBitmapReady(tex)) {
-        // 434:36/39 = 456×160（220×72 @2x 含 4px 阴影留白）；445:52 = 472×176（含 8px 外发光留白）
-        if (!isCancel && isHi) {
-            builder.blit(tex, x - 4, by - 4, w + 8, h + 8, { fx: nineSliceFx(56, 44) });
-        } else {
-            builder.blit(tex, x - 2, by - 2, w + 4, h + 4, { fx: nineSliceFx(48, 36) });
+        // 434:36/39 = 456×160（220×72 @2x 含 4px 阴影留白）；高亮态由 Normal 图 + 程序化金边外发光/提亮罩合成。
+        if (isHi) {
+            builder.rect(x - 3, by - 3, w + 6, h + 6, {
+                fill: isCancel ? BTN_CANCEL_HI_GLOW : BTN_CONFIRM_HI_GLOW,
+                stroke: isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE,
+                lineWidth: 2,
+                radius: BTN_RADIUS + 3,
+            });
+        }
+        builder.blit(tex, x - 2, by - 2, w + 4, h + 4, { fx: nineSliceFx(48, 36) });
+        if (isHi) {
+            builder.rect(x + 2, by + 2, w - 4, h - 4, {
+                fill: withAlpha(BTN_YELLOW_HIGHLIGHT_FILL, 0.25),
+                radius: BTN_RADIUS - 2,
+            });
         }
         if (leadingIcon !== undefined && iconShift > 0) {
             builder.blit(leadingIcon, iconLeft, by + h / 2 - iconSize / 2, iconSize, iconSize);

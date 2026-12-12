@@ -51,7 +51,7 @@ export const ARC_COMING_SOON = '敬请期待';
 export const ARCS: readonly ArcEntry[] = [
   {
     id: "mandala",
-    title: "曼陀罗",
+    title: "初始集",
     levelRefs: [
       [
         1,

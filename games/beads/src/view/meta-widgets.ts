@@ -5,7 +5,7 @@
 
 import { LEVEL_DETAIL_TEXTURES, LEVEL_SELECT_GEO, LEVEL_SELECT_TEXTURES, UI_CONTAINER } from '../config/tuning.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
-import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import { grayFx, nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
 import { beadFadedInksFor, withAlpha, type BeadsPalette } from './palette.js';
 import { drawBeadFace, resetSignageWarnings } from './menu-signage.js';
 import { drawHitBox } from './debug-layer.js';
@@ -139,13 +139,17 @@ function drawCellStars(
     const a = LEVEL_SELECT_GEO.cellArt;
     // `[WXG-T-611]` 锁格不再进本函数（图案槽 + 星带隐藏）⇒ 旧锁判退场，n 恒 = stars。
     const n = cell.stars;
-    if (menuBitmapReady(LEVEL_SELECT_TEXTURES.starFilled) && menuBitmapReady(LEVEL_SELECT_TEXTURES.starEmpty)) {
+    if (menuBitmapReady(LEVEL_SELECT_TEXTURES.starFilled)) {
         const total = 3 * a.starW + 2 * a.starGap;
         const left = x + (w - total) / 2;
         const sy = y + a.starBandY - a.starH / 2;
         for (let i = 0; i < 3; i += 1) {
-            builder.blit(i < n ? LEVEL_SELECT_TEXTURES.starFilled : LEVEL_SELECT_TEXTURES.starEmpty,
-                left + i * (a.starW + a.starGap), sy, a.starW, a.starH);
+            const sx = left + i * (a.starW + a.starGap);
+            if (i < n) {
+                builder.blit(LEVEL_SELECT_TEXTURES.starFilled, sx, sy, a.starW, a.starH);
+            } else {
+                builder.blit(LEVEL_SELECT_TEXTURES.starFilled, sx, sy, a.starW, a.starH, { fx: STAR_EMPTY_FX });
+            }
         }
     } else {
         builder.text(x + w / 2, y + a.starBandY, STAR_LABELS[n] ?? STAR_LABELS[0]!, {
@@ -167,6 +171,7 @@ function drawCellStars(
  */
 /** 顶牌九宫格切图（关名按字数动态加宽时防拉伸，T-915 前原口径）。 */
 const LEVEL_BRAND_FX = nineSliceFx(14, 10);
+const STAR_EMPTY_FX = grayFx(1);
 /** 顶牌关名字号 = `UI_FONT.levelCellBrand`（28px）的宽度换算读数（⛔ 视图裸数字另源）。 */
 const LEVEL_CELL_NAME_FONT_SIZE = 28;
 /** `[WXG-T-1179]` 角标字号 = `UI_FONT.badge`（14px）的宽度换算读数（⛔ 视图裸数字另源）。 */

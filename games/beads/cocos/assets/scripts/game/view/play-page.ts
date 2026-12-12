@@ -12,7 +12,7 @@
  * 数据驱动：几何一律取 `config/tuning.ts` 的布局纯函数（与命中测试同源）；
  * 颜色取 `palette.ts`；本文件不持状态（L5）。
  */
-import type { RenderModelBuilder } from '../../framework/index';
+import { nineSliceFx, type RenderModelBuilder } from '../../framework/index';
 import {
     AD_HINT_TEXT_Y,
     ASSIST_BADGE,
@@ -20,7 +20,6 @@ import {
     BEAD_DRAW_INSET,
     BEAD_DRAW_INSET_SMALL,
     BEAD_SIZE_SMALL,
-    CLOCK_ICON_DIA,
     COLOR_WAVE_COL_DELAY_MS,
     COLOR_WAVE_FLASH_MS,
     COLOR_WAVE_GLAZE_ALPHA,
@@ -35,7 +34,6 @@ import {
     DESIGN_H,
     DESIGN_W,
     EXPAND_BTN_GLYPH_EDGE,
-    EXPAND_BTN_GLYPH_GAP,
     EXPAND_BTN_LABEL,
     EXPAND_BTN_LABEL_W,
     EXPAND_BTN_RADIUS,
@@ -62,31 +60,34 @@ import {
     GEAR_TEETH_W,
     GROUP_LAND_DROP_PX,
     HINT_PULSE_MS,
-    HUD_BAND,
     IDLE_HINT_ALPHA,
     LOCATE_HINT_RECT,
+    MENU_PLACEMENT,
+    MENU_TEXTURES,
+    MENU_TOPBAR_ICON_D,
+    MENU_TOPBAR_VISUAL_D,
+    MENU_TOPBAR_X,
     PANORAMA_RECT,
     POWERUP_BADGE_GLYPH_EDGE,
     POWERUP_BADGE_INSET,
     POWERUP_BADGE_RADIUS,
     POWERUP_BADGE_SIZE,
     POWERUP_CARD_RADIUS,
+    POWERUP_TILE_TEXTURES,
     POWERUP_TYPES,
-    powerupBuyPrice,
     PUZZLE_BAND,
     SAFE_EDGE_MARGIN,
     SELECT_LIFT_ANGLE,
     SELECT_LIFT_PX,
     SWEEP_ALPHAS,
     TIMER_CAPSULE,
-    TIMER_CAPSULE_SHADOW_ALPHA,
     TIMER_CAPSULE_SHADOW_DY,
+    TOUCH_MIN,
     TRAY_COLS,
     TRAY_DOT_ALPHA_MAX,
     TRAY_DOT_ALPHA_STATIC,
     TRAY_DOT_RADIUS_PX,
     TRAY_FULL_PULSE_MS,
-    TRAY_PLATE,
     TRAY_SLOT,
     UI_CONTAINER,
     WAVE_BEAD_LOD_LAYERS,
@@ -103,7 +104,6 @@ import {
     IRON_STEAM_RISE_PX,
     IRON_STEAM_R_PX,
     SWEEP_WIDTHS,
-    TIMER_CALM_FRAC,
     TILE_BLEED,
     WRONG_FADE_IN_MS,
     WRONG_FADE_OUT_MS,
@@ -113,7 +113,6 @@ import {
     colorWaveColDelayMs,
     expandButtonLayout,
     powerupCardRects,
-    DAILY_HUD_CHIP_W,
     powerupLabelY,
     solverSequenceMs,
     trayLayout,
@@ -191,12 +190,13 @@ import {
     DBG_HIDE_TOPBAR,
     DBG_HIDE_TRAY,
 } from '../config/debug-flags';
-import { UI_FONT, bodyFont, drawPaperPanel, formatTime } from './ui-theme';
+import { UI_FONT, bodyFont, formatTime } from './ui-theme';
 import { drawButton, drawDashedRect } from './ui-widgets';
 import { arcPoints, starPoints, starPointsInto } from './shape-utils';
 // `[WXG-T-1247]`（spec §3.2-5）：对局页看广告角标统一 —— `adIcon` 位图腿（缺图腿逐字不动 ⇒ `play` 金样零漂移）。
 import { menuBitmapReady } from './meta-widgets';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
+import { WOOD_CONTROL_INK } from '../config/wood-palette';
 
 /**
  * 对局页基础场景一帧。
@@ -563,127 +563,234 @@ function trayFullAlpha(clock: number, reduce: boolean): number {
 
 /** 安全区标定线已随 UI-24 搬入 `debug-layer.ts`（本文件只保留调用）。 */
 
+// 方案 D 暖木作坊风颜色常量（与 Figma `770:131` / `770:309` / `777:119..121` 同源，不入主色表）。
+const PLAN_D_BRASS_RIVET = '#D9A24E';
+const PLAN_D_TRAY_INNER_BG = '#5E3619';
+const PLAN_D_HOLLOW_STROKE = '#5E3619';
+const PLAN_D_HOLLOW_FILL = '#FFF7E6';
+const PLAN_D_URGENT_WOOD_BG = '#B82527';
+const PLAN_D_URGENT_HIGHLIGHT = '#FFA8A8';
+const PLAN_D_URGENT_STROKE = '#4A0E0E';
+const PLAN_D_URGENT_GLOW = '#FF3B30';
+
+// 方案 D 9-slice 端帽（源图 @2x 像素口径）。
+const TRAY_OUTER_SLICE = nineSliceFx(64, 64);
+const TRAY_INNER_SLICE = nineSliceFx(48, 48);
+const POWERUP_CARD_SLICE = nineSliceFx(56, 56);
+const POWERUP_ICON_BLIT_SIZE = 68;
+
+/** 方案 D 9-slice 实底暖木外框：渐变/双层暖木底 + 顶高光 + 深胡桃描边 + 四角固定黄铜铆钉。 */
+function drawWoodFrame9s(
+    builder: RenderModelBuilder,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    radius: number,
+    strokeWidth: number,
+    rivetSize: number,
+    rivetInset: number,
+    shadowAlpha: number,
+): void {
+    builder.rect(x, y - 3, w, h, {
+        fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, shadowAlpha),
+        radius,
+    });
+    builder.rect(x, y, w, h, {
+        fill: WOOD_CONTROL_INK.confirmBg,
+        stroke: WOOD_CONTROL_INK.confirmStroke,
+        lineWidth: strokeWidth,
+        radius,
+    });
+    builder.rect(x + 14, y + h - 7, Math.max(0, w - 28), 3, {
+        fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.55),
+        radius: 1.5,
+    });
+    const r = rivetSize / 2;
+    const cxL = x + rivetInset + r;
+    const cxR = x + w - rivetInset - r;
+    const cyB = y + rivetInset + r;
+    const cyT = y + h - rivetInset - r;
+    builder.circle(cxL, cyT, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+    builder.circle(cxR, cyT, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+    builder.circle(cxL, cyB, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+    builder.circle(cxR, cyB, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
+}
+
+/** 方案 D 镂空描边文字（无底板，深胡桃描边 + 奶油金填充）。 */
+function drawHollowOutlinedText(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    text: string,
+    font: string,
+): void {
+    builder.text(cx - 2, cy, text, { fill: PLAN_D_HOLLOW_STROKE, font, align: 'center', baseline: 'middle' });
+    builder.text(cx + 2, cy, text, { fill: PLAN_D_HOLLOW_STROKE, font, align: 'center', baseline: 'middle' });
+    builder.text(cx, cy - 2, text, { fill: PLAN_D_HOLLOW_STROKE, font, align: 'center', baseline: 'middle' });
+    builder.text(cx, cy + 2, text, { fill: PLAN_D_HOLLOW_STROKE, font, align: 'center', baseline: 'middle' });
+    builder.text(cx, cy, text, {
+        fill: PLAN_D_HOLLOW_FILL,
+        font,
+        align: 'center',
+        baseline: 'middle',
+        shadow: {
+            color: withAlpha(WOOD_CONTROL_INK.contentTextShadow, 0.35),
+            offsetX: 0,
+            offsetY: -2,
+            blur: 2,
+        },
+    });
+}
+
 function drawHud(
     builder: RenderModelBuilder,
     snap: BeadsSnapshot,
     palette: BeadsPalette,
 ): void {
-    const midY = (HUD_BAND.yMin + HUD_BAND.yMax) / 2 + snap.hudDy;
+    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
+    // 左上角设置按钮与主界面位置规则一致：x = MENU_TOPBAR_X.settings + TOUCH_MIN/2 (58)，
+    // 顶缘距胶囊底 MENU_PLACEMENT.safeGap (12)。
+    const gearCx = MENU_TOPBAR_X.settings + TOUCH_MIN / 2;
+    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+    // 闹钟面板与安全区域 top 保持 MENU_PLACEMENT.safeGap (12px) 距离。
+    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
+    const timerCy = Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2);
 
-    // F7① 倒计时纸胶囊（220×64 圆角 32，panel + 1px panel_border + 投影 α0.10）。
-    // [EP12-S3] 投影墨暖化 shadowInk；几何/DY/α 不动（screens.md「计时纸胶囊几何不变」）。
     const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
-    const capBottom = midY - TIMER_CAPSULE.h / 2;
-    builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
-        fill: withAlpha(palette.shadowInk, TIMER_CAPSULE_SHADOW_ALPHA),
-        radius: TIMER_CAPSULE.radius,
-    });
-    builder.rect(capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
-        fill: palette.panel,
-        stroke: palette.panelBorder,
-        lineWidth: 1,
-        radius: TIMER_CAPSULE.radius,
-    });
+    const capBottom = timerCy - TIMER_CAPSULE.h / 2;
 
-    // `[WXG-T-1189 · TODO-MT-03]` 禅意顶栏（Q3=A）：纸胶囊几何与投影保留，去时钟图标、
-    // 去倒计时数字、零告急闪烁，居中柔和绘「禅意模式」；普通/冲刺命令流逐字节不变。
     if (snap.mode === 'zen') {
-        builder.text(DESIGN_W / 2, midY, '禅意模式', {
-            fill: palette.textDim,
+        if (menuBitmapReady(MENU_TEXTURES.hudTimerWood)) {
+            builder.blit(MENU_TEXTURES.hudTimerWood, capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h);
+        } else {
+            builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+                fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.35),
+                radius: TIMER_CAPSULE.radius,
+            });
+            builder.rect(capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+                fill: WOOD_CONTROL_INK.confirmBg,
+                stroke: WOOD_CONTROL_INK.confirmStroke,
+                lineWidth: 2.5,
+                radius: TIMER_CAPSULE.radius,
+            });
+            builder.rect(capLeft + 18, capBottom + TIMER_CAPSULE.h - 6, TIMER_CAPSULE.w - 36, 3, {
+                fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.6),
+                radius: 1.5,
+            });
+        }
+        builder.text(DESIGN_W / 2, timerCy, '禅意模式', {
+            fill: WOOD_CONTROL_INK.confirmText,
             font: UI_FONT.hud,
             align: 'center',
             baseline: 'middle',
         });
     } else {
-        // GAP-10 倒计时告急三通道（§3.8「图标+颜色+脉冲」）：色由 accent_blue→danger，
-        // 补 α 脉冲；F7① 后时钟图标住胶囊内（环/针 accent_blue 3px，Ø36）。
         const a = snap.urgent ? dangerAlpha(snap.pulseClock, snap.reduceMotion) : 1;
-        // `[WXG-T-1179]` 前半哑色：剩余 > total×TIMER_CALM_FRAC ⇒ 数字 `textDim`，后半恢复 `text`；
-        // timeTotal=0 guard 短路（⛔ NaN 比较）；告急档优先级不变，图标/脉冲/几何逐字不动。
-        const calm = snap.timeTotal > 0 && snap.remaining > snap.timeTotal * TIMER_CALM_FRAC;
-        const timerColor = snap.urgent ? palette.danger : (calm ? palette.textDim : palette.text);
-        const iconColor = snap.urgent ? palette.danger : palette.hintBlue;
-        const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 48;
-        const iconStroke = withAlpha(iconColor, a);
-        const iconR = CLOCK_ICON_DIA / 2;
-        builder.circle(icx, midY, iconR, { stroke: iconStroke, lineWidth: 3 });
-        builder.line(icx, midY, icx, midY + iconR * 0.55, iconStroke, 3); // 分针
-        builder.line(icx, midY, icx + iconR * 0.45, midY, iconStroke, 3); // 时针
+        const timerTex = snap.urgent ? MENU_TEXTURES.hudTimerUrgent : MENU_TEXTURES.hudTimerWood;
+        if (snap.urgent) {
+            // 告急态：外圈珊瑚红警示光晕
+            builder.rect(capLeft - 5, capBottom - 5, TIMER_CAPSULE.w + 10, TIMER_CAPSULE.h + 10, {
+                fill: withAlpha(PLAN_D_URGENT_GLOW, 0.42 * a),
+                radius: TIMER_CAPSULE.radius + 5,
+            });
+        }
+        if (menuBitmapReady(timerTex)) {
+            builder.blit(timerTex, capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h);
+        } else {
+            if (!snap.urgent) {
+                builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+                    fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.38),
+                    radius: TIMER_CAPSULE.radius,
+                });
+            }
+            builder.rect(capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+                fill: snap.urgent ? PLAN_D_URGENT_WOOD_BG : WOOD_CONTROL_INK.confirmBg,
+                stroke: snap.urgent ? PLAN_D_URGENT_STROKE : WOOD_CONTROL_INK.confirmStroke,
+                lineWidth: 2.5,
+                radius: TIMER_CAPSULE.radius,
+            });
+            builder.rect(capLeft + 18, capBottom + TIMER_CAPSULE.h - 6, TIMER_CAPSULE.w - 36, 3, {
+                fill: withAlpha(snap.urgent ? PLAN_D_URGENT_HIGHLIGHT : WOOD_CONTROL_INK.confirmHighlight, snap.urgent ? 0.65 : 0.6),
+                radius: 1.5,
+            });
+            const rivetStroke = snap.urgent ? PLAN_D_URGENT_STROKE : WOOD_CONTROL_INK.confirmStroke;
+            builder.circle(capLeft + 14, timerCy, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
+            builder.circle(capLeft + TIMER_CAPSULE.w - 14, timerCy, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
+        }
 
-        builder.text(DESIGN_W / 2 + 14, midY, formatTime(snap.remaining), {
+        const iconColor = snap.urgent ? '#FFE8E8' : WOOD_CONTROL_INK.contentText;
+        const timerColor = snap.urgent ? '#FFFFFF' : WOOD_CONTROL_INK.confirmText;
+        const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 44;
+        const iconStroke = withAlpha(iconColor, a);
+        const iconR = 13;
+        // 时钟矢量放在独立容器内，确保容器 Graphics 排在木牌位图（BlitLayerUI）之上。
+        builder.beginContainer('hudClock');
+        builder.circle(icx, timerCy, iconR, { stroke: iconStroke, lineWidth: 2.8 });
+        builder.line(icx, timerCy, icx, timerCy + iconR * 0.55, iconStroke, 2.8);
+        builder.line(icx, timerCy, icx + iconR * 0.45, timerCy, iconStroke, 2.8);
+        builder.endContainer();
+
+        builder.text(DESIGN_W / 2 + 18, timerCy, formatTime(snap.remaining), {
             fill: timerColor,
-            font: UI_FONT.timer,
+            font: UI_FONT.stat,
             align: 'center',
             baseline: 'middle',
             alpha: a,
+            shadow: {
+                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
+                offsetX: 0,
+                offsetY: -2,
+                blur: 2,
+            },
         });
     }
 
-    // F7② 设置齿轮（左）：accent_purple 8 齿 Ø48（hub r13 + 齿线 r13→r21 w6 +
-    // 中心孔 r5 填 panel_surface）；v1.2「circle+中心点」作废。热区 88×88 归 game（S2）。
-    drawGear(builder, 60, midY, palette);
-
-    // EP14-S2 · R8 主界面总星数（`star-collect-rule.md` R6/R8）：数值由快照派生（Σ 历史最高），
-    // 视图 ⛔ 不自算；零热区（只读显示位）。落位 = 顶栏左半（齿轮 88² 热区之右、计时胶囊之左）；
-    // 分母形态（`★n/27` 类）归 `[待 UX 批]` = EP14-S4 / §6-T1，本批按 Story 口径只上最小臂。
-    // [WXG-T-1189] 禅意局隐藏主线总星（Q3=A：零评价压力）。
-    // [WXG-T-1190] 每日局同隐藏（Q1=A：与主线星级严格隔离，chip 位改显「每日挑战」）。
-    if (snap.mode !== 'zen' && snap.mode !== 'daily') {
-        builder.text(120, midY, `★${snap.starsTotal}`, {
-            fill: palette.text,
-            font: bodyFont(snap.largeText, 'hudSmall'),
-            align: 'left',
-            baseline: 'middle',
+    // 左上角设置按钮：优先复用主界面同源圆木底 + 设置图标，缺图腿绘暖木圆底 + 齿轮
+    const circleTex = MENU_TEXTURES.btnCircle;
+    const iconTex = MENU_TEXTURES.iconSettings;
+    if (menuBitmapReady(circleTex)) {
+        const r = MENU_TOPBAR_VISUAL_D / 2;
+        builder.blit(circleTex, gearCx - r, gearCy - r, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_VISUAL_D);
+    } else {
+        const r = MENU_TOPBAR_VISUAL_D / 2;
+        builder.circle(gearCx, gearCy, r, {
+            fill: WOOD_CONTROL_INK.confirmBg,
+            stroke: WOOD_CONTROL_INK.confirmStroke,
+            lineWidth: 2.5,
         });
     }
+    if (menuBitmapReady(iconTex)) {
+        const id = MENU_TOPBAR_ICON_D;
+        builder.blit(iconTex, gearCx - id / 2, gearCy - id / 2, id, id);
+    } else {
+        drawGear(builder, gearCx, gearCy, palette);
+    }
 
-    // Mode / stage label（F7⑤：最小字号 28px）。[EP12-S3 · screens.md S1] normal 模式
-    // 「LV n/N」上 **纸 chip 96×48**（radius_chip 12，panel + 1px panelBorder，无投影，字居中）；
-    // sprint「STAGE n」维持右对齐锚 DESIGN_W−30（BD-46 净空判据不变：chip 左缘距胶囊
-    // 右缘 ≈147px > 原 89px 门槛，仍无压字风险；STAGE 10 ≈146px 不入 chip）。
-    const label =
+    // 闹钟面板下方镂空展示关名（去掉「第N大关」）：第X/Y关 · 小关名
+    const levelBase =
         snap.mode === 'sprint'
             ? `STAGE ${snap.stageIndex + 1}`
             : snap.mode === 'daily'
                 ? '每日挑战'
-                : `LV ${snap.levelIndex + 1}/${snap.levelCount}`;
-    if (snap.mode === 'sprint') {
-        builder.text(DESIGN_W - 30, midY, label, {
-            fill: palette.text,
-            font: bodyFont(snap.largeText, 'hudSmall'),
-            align: 'right',
-            baseline: 'middle',
-        });
-    } else {
-        // `[WXG-T-1190]` 每日 chip 加宽一档显「每日挑战」（`DAILY_HUD_CHIP_W`），几何其余不动。
-        const chipW = snap.mode === 'daily' ? DAILY_HUD_CHIP_W : UI_CONTAINER.lvChipW;
-        builder.rect(DESIGN_W - UI_CONTAINER.lvChipRightInset - chipW, midY - UI_CONTAINER.lvChipH / 2,
-            chipW, UI_CONTAINER.lvChipH, {
-            fill: palette.panel,
-            stroke: palette.panelBorder,
-            lineWidth: UI_CONTAINER.strokePanel,
-            radius: UI_CONTAINER.radiusChip,
-        });
-        builder.text(DESIGN_W - UI_CONTAINER.lvChipRightInset - chipW / 2, midY, label, {
-            fill: palette.text,
-            font: bodyFont(snap.largeText, 'hudSmall'),
-            align: 'center',
-            baseline: 'middle',
-        });
-    }
+                : snap.mode === 'zen'
+                    ? '禅意模式'
+                    : `第${snap.levelIndex + 1}/${snap.levelCount}关`;
+    const levelText = snap.levelName ? `${levelBase} · ${snap.levelName}` : levelBase;
+    const infoY = timerCy - TIMER_CAPSULE.h / 2 - 22;
+    drawHollowOutlinedText(builder, DESIGN_W / 2, infoY, levelText, UI_FONT.levelCellName);
 
-    // Sprint-only HUD block: score + multiplier + combo (ux-spec §3: zero score
-    // HUD in normal mode — D6 keeps the normal campaign scoreless).
+    // Sprint-only HUD block: score + multiplier + combo
     if (snap.mode === 'sprint') {
-        builder.text(DESIGN_W - 220, midY + 44, `SCORE ${snap.score}`, {
-            fill: palette.text,
+        builder.text(DESIGN_W - 30, timerCy, `SCORE ${snap.score}`, {
+            fill: WOOD_CONTROL_INK.linenText,
             font: bodyFont(snap.largeText, 'hudSmall'),
             align: 'right',
             baseline: 'middle',
         });
         if (snap.streak >= 2) {
-            builder.text(DESIGN_W / 2, midY - 52, `×${snap.multiplier}  COMBO ${snap.streak}`, {
-                fill: palette.accentPrimary, // F6：连击倍率字 → 中性强调（§3.5）
+            builder.text(DESIGN_W / 2, infoY - 30, `×${snap.multiplier}  COMBO ${snap.streak}`, {
+                fill: palette.accentPrimary,
                 font: UI_FONT.hud,
                 align: 'center',
                 baseline: 'middle',
@@ -1731,31 +1838,6 @@ function groupLandStep(snap: BeadsSnapshot, row: number, col: number): number {
     }
     return -1;
 }
-
-
-/** 「微拱白瓷」三段内阴影（§1.3 v1.5；几何/α = `tuning.TRAY_PLATE`。
- *
- * ⚠ 三条线跟面板底一起打 `back`（末位参）⇒ 走 blit 载体之下；否则在 Cocos 宿主上
- * 会作为 `Graphics` 图元画到托盘珠面上（面板底与内阴影都是「桌面」，不是「overlay」）。
- */
-function drawTrayPlateShading(
-    builder: RenderModelBuilder,
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    ink: string,
-): void {
-    // [EP12-S3] 墨改读 `palette.shadowInk`（tokens.md §1 暖化；几何/α = TRAY_PLATE 不动）。
-    // `[WXG-T-1081]` 三条内阴影随面板一起**回 `back`**（末参 true）：面板已沉底，内阴影必须同层，
-    // 否则会浮在槽 / 珠之上（旧注释「否则会画在珠面上」正是此意）。
-    // 底缘外段（α 0.03）。
-    builder.line(x, y + h - TRAY_PLATE.width, x + w, y + h - TRAY_PLATE.width, withAlpha(ink, TRAY_PLATE.bottomOuterAlpha), TRAY_PLATE.width, undefined, false);
-    // 底缘内段（α 0.05）。
-    builder.line(x, y + h - TRAY_PLATE.width * 2, x + w, y + h - TRAY_PLATE.width * 2, withAlpha(ink, TRAY_PLATE.bottomInnerAlpha), TRAY_PLATE.width, undefined, false);
-    // 右缘段（α 0.02）。
-    builder.line(x + w - TRAY_PLATE.width, y, x + w - TRAY_PLATE.width, y + h, withAlpha(ink, TRAY_PLATE.rightAlpha), TRAY_PLATE.width, undefined, false);
-}
 /**
  * **抬起等比因子的唯一算式**（盘面 `drawGrid` / 托盘 `drawTray` 共用，T-244 十三批 ③④）。
  *
@@ -1847,14 +1929,45 @@ function drawTray(
     // **blit**，而 `graphics` 恒在 `blit` 之上 ⇒ 面板一旦提到普通 Graphics 就会盖住槽底（用户报
     // 「底槽里的珠子底色被背景板覆盖」，珠孔透出的正是被盖住的槽底）。「盘面豆子溢出托盘区要被遮」
     // 改由**相机平移边界**承担（盘面底缘不得下探到托盘带；零图元，见 `drawPlayPage` 那段注）。
-    drawPaperPanel(builder, lay.panelX, lay.panelBottom, lay.panelW, lay.panelH,
-        palette, UI_CONTAINER.radiusPanel, UI_CONTAINER.shadowAlphaPanel, false);
-    // `[WXG-T-1088 · 用户 2026-11-26 点头]` 托盘面板 + 内阴影**提到 graphics**（不再 `back` 沉底）：
-    // 用户要求「底槽背景盖在珠面上面」⇒ 面板必须在盘面珠（blit）之上。配套：托盘槽与珠一并
-    // `forceVector`（见下），三者同层后由绘制顺序决定（面板 → 槽 → 珠 → 槽沿）⇒ 压盘面珠、不盖自己的珠。
-    // 「微拱白瓷」三段内阴影（§1.3 v1.5，WXG-T-131/143）：底缘两段 + 右缘一段 ——
-    // 平面板的轻体积感；α 极低（0.03/0.05/0.02），不与满槽告警危险描边竞争。
-    drawTrayPlateShading(builder, lay.panelX, lay.panelBottom, lay.panelW, lay.panelH, palette.shadowInk);
+    // 方案 D：底槽外框 9s（实底暖木）+ 底槽内框 9s（纯色深胡桃凹槽 #5E3619），
+    // 优先走 9-slice 位图 blit，缺图腿保留程序化矢量回退。
+    if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
+        builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, lay.panelBottom, lay.panelW, lay.panelH, { fx: TRAY_OUTER_SLICE });
+    } else {
+        drawWoodFrame9s(
+            builder,
+            lay.panelX,
+            lay.panelBottom,
+            lay.panelW,
+            lay.panelH,
+            UI_CONTAINER.radiusPanel,
+            3,
+            12,
+            10,
+            0.35,
+        );
+    }
+    const innerPadX = 10;
+    const innerPadTop = 10;
+    const innerPadBot = 10;
+    const innerH = Math.max(40, lay.panelH - innerPadTop - innerPadBot);
+    if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
+        builder.blit(
+            MENU_TEXTURES.trayInner9s,
+            lay.panelX + innerPadX,
+            lay.panelBottom + innerPadBot,
+            lay.panelW - innerPadX * 2,
+            innerH,
+            { fx: TRAY_INNER_SLICE },
+        );
+    } else {
+        builder.rect(lay.panelX + innerPadX, lay.panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
+            fill: PLAN_D_TRAY_INNER_BG,
+            stroke: WOOD_CONTROL_INK.confirmShadow,
+            lineWidth: 2,
+            radius: 14,
+        });
+    }
 
     // `[WXG-T-1096 · 用户 2026-11-26 裁「槽底走 tint，面板保持压盘面珠」破层序互斥]`
     // **空槽 tint blit 容器化**：同容器内通道序 blit < graphics ⇒ 面板（Graphics）恒盖
@@ -2223,46 +2336,42 @@ function drawExpandButton(
     // 1/2 行态（12/24 槽）按钮仍在带下沿净空里，必须继续画（三档制的第二次扩容入口）。
     if (!snap.trayCanExpand) return;
     const btn = expandButtonLayout();
-    const cy = btn.bottom + btn.h / 2;
-    // [EP12-S2/S3] T4 木钮通用面（radius 16、无顶缘受光线）：sheen = false。
-    drawButton(builder, palette, btn.x, btn.bottom, btn.w, btn.h, 'wood', EXPAND_BTN_RADIUS, undefined, undefined, false, false, false);
-
-    // `ad_badge`（§1.4：28×28 圆角 8、右上角内缩 8,8、白 ▶ 边 10）——与三张道具卡同 token。
-    // `[WXG-T-1247]`（spec §3.2-5）：`adIcon` 位图就绪 ⇒ 统一暖木胶片广告标 blit（同尺寸 28²）；
-    // 缺图腿完整保留既有深棕圆角方块 + 白 ▶ 程序化角标（⇒ `play` 金样零漂移）。
-    const badgeX = btn.x + btn.w - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
-    const badgeY = btn.bottom + btn.h - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
-    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE);
-    } else {
-        builder.rect(badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE, {
-            fill: palette.adBadge,
-            radius: POWERUP_BADGE_RADIUS,
+    const btnBottom = btn.bottom + 12;
+    const cy = btnBottom + btn.h / 2;
+    // 方案 D：压在底槽外框下沿，优先使用通用木钮 9-slice 纹理，左置广告图标 + 右置「扩展」。
+    if (menuBitmapReady(MENU_TEXTURES.btnConfirm9s)) {
+        builder.blit(MENU_TEXTURES.btnConfirm9s, btn.x - 2, btnBottom - 2, btn.w + 4, btn.h + 4, {
+            fx: nineSliceFx(48, 36),
         });
-        const bgx = badgeX + POWERUP_BADGE_SIZE / 2;
-        const bgy = badgeY + POWERUP_BADGE_SIZE / 2;
-        const bedge = POWERUP_BADGE_GLYPH_EDGE;
-        builder.polygon(
-            [bgx - bedge / 2, bgy - bedge / 2, bgx - bedge / 2, bgy + bedge / 2, bgx + bedge / 2, bgy],
-            { fill: POWERUP_BADGE_GLYPH },
-        );
+    } else {
+        drawButton(builder, palette, btn.x, btnBottom, btn.w, btn.h, 'wood', EXPAND_BTN_RADIUS, undefined, undefined, false, false, false);
     }
 
-    // ▶ + 文字整体在**角标以外**的剩余区间居中（132 宽内角标占右侧 36px）。
-    const groupW = EXPAND_BTN_GLYPH_EDGE + EXPAND_BTN_GLYPH_GAP + EXPAND_BTN_LABEL_W;
-    const groupLeft = btn.x + (badgeX - btn.x - EXPAND_BTN_GLYPH_GAP - groupW) / 2;
-    const gx = groupLeft + EXPAND_BTN_GLYPH_EDGE / 2;
-    const edge = EXPAND_BTN_GLYPH_EDGE;
-    builder.polygon(
-        [gx - edge / 2, cy - edge / 2, gx - edge / 2, cy + edge / 2, gx + edge / 2, cy],
-        { fill: EXPAND_BTN_TEXT },
-    );
-    builder.text(groupLeft + edge + EXPAND_BTN_GLYPH_GAP, cy, EXPAND_BTN_LABEL, {
-        fill: EXPAND_BTN_TEXT,
-        // §1.3 写定 28px 按钮字；E2 大字号只放大正文/说明类（见 `bodyFont` 注）。
+    const iconSize = 24;
+    const iconGap = 8;
+    const groupW = iconSize + iconGap + EXPAND_BTN_LABEL_W;
+    const startX = btn.x + (btn.w - groupW) / 2;
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+        builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, startX, cy - iconSize / 2, iconSize, iconSize);
+    } else {
+        const gx = startX + iconSize / 2;
+        const edge = EXPAND_BTN_GLYPH_EDGE;
+        builder.polygon(
+            [gx - edge / 2, cy - edge / 2, gx - edge / 2, cy + edge / 2, gx + edge / 2, cy],
+            { fill: EXPAND_BTN_TEXT },
+        );
+    }
+    builder.text(startX + iconSize + iconGap, cy, EXPAND_BTN_LABEL, {
+        fill: WOOD_CONTROL_INK.confirmText,
         font: UI_FONT.sub,
         align: 'left',
         baseline: 'middle',
+        shadow: {
+            color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
+            offsetX: 0,
+            offsetY: -2,
+            blur: 2,
+        },
     });
 
     // BD-15（WXG-T-097）占位轻提示：同一轻提示通道，落在按钮正下方的空白带隙。
@@ -2352,11 +2461,8 @@ function drawSweep(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
 }
 // ──────────────────────────────────────────────────────── powerup band
 
-/** 投影竖向偏移：RenderModel 无模糊 ⇒ 用偏移圆角矩形近似（§1.4 的 α0.10 见 palette）。 */
-const POWERUP_SHADOW_OFFSET_Y = 3;
-
 /**
- * S6 道具带 —— 三张常驻白卡。每卡 = **形状唯一**的图标 + 剩余免费次数 + 常驻
+ * S6 道具带 —— 方案 D 暖木外框 + 纯色暖亚麻内衬（#EFE2C9）。
  * `ad_badge`；卡**下方**是 28px 标签（`assets-spec §1.4`；`accessibility.md` A4 的
  * 「以形状为唯一识别 **+ 文字标签并列**」两半都在这里落地）。
  *
@@ -2379,63 +2485,73 @@ function drawPowerupBand(
         const free = snap.powerupFreeUses[type] > 0;
         const dim = free ? 1 : 0.35;
 
-        // L0 投影（[EP12-S3] T2 纸卡口径：shadowInk 暖墨 α0.08）。RenderModel 无模糊 ⇒ 偏移圆角矩形近似。
-        builder.rect(x, bottom - POWERUP_SHADOW_OFFSET_Y, w, h, {
-            fill: withAlpha(palette.shadowInk, UI_CONTAINER.shadowAlphaCard),
-            radius: POWERUP_CARD_RADIUS,
-        });
-        // 纸卡：圆角 20 + 1px panelBorder 描边（旧 slotBorder 冷边退出，screens.md S1）。
-        builder.rect(x, bottom, w, h, {
-            fill: free ? palette.panel : withAlpha(palette.panel, 0.55),
-            stroke: free ? palette.panelBorder : withAlpha(palette.panelBorder, 0.4),
-            lineWidth: 1,
-            radius: POWERUP_CARD_RADIUS,
-        });
-
-        drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2 + 6, dim);
-
-        // 剩余免费次数（`POWERUP_FREE_USES = 1` ⇒ 「×1」/「×0」）。
-        builder.text(x + w / 2, bottom + 16, `×${snap.powerupFreeUses[type]}`, {
-            fill: withAlpha(palette.text, free ? 1 : 0.4),
-            font: bodyFont(snap.largeText, 'sub'),
-            align: 'center',
-            baseline: 'middle',
-        });
-
-        // 角标：28×28 圆角 8、贴卡右上内缩 (8,8)。**§3.6 v1.80 改判**——免费次数内仍是
-        // 白 ▶（`ad_badge` 语汇），用尽后改为**豆子价**（超限位不再拉广告，只做购买入口）。
-        // `[WXG-T-1247]`（spec §3.2-5）：免费档（真·视频位）且 `adIcon` 位图就绪 ⇒ 统一广告标
-        // blit；缺图腿 / 豆价档（非视频位）逐字保留程序化腿（⇒ `play` 金样零漂移）。
-        const badgeX = x + w - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
-        const badgeY = bottom + h - POWERUP_BADGE_INSET - POWERUP_BADGE_SIZE;
-        if (free && menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
-            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE);
-        } else {
-            builder.rect(badgeX, badgeY, POWERUP_BADGE_SIZE, POWERUP_BADGE_SIZE, {
-                fill: palette.adBadge,
-                radius: POWERUP_BADGE_RADIUS,
+        // 方案 D 道具卡：9s 暖木外框 + 纯色暖亚麻内衬 (#EFE2C9)，底板恒保持不透明避免透出背后拼豆。
+        if (menuBitmapReady(MENU_TEXTURES.powerupCard9s)) {
+            builder.blit(MENU_TEXTURES.powerupCard9s, x, bottom, w, h, {
+                fx: POWERUP_CARD_SLICE,
             });
-            const bx = badgeX + POWERUP_BADGE_SIZE / 2;
-            const by = badgeY + POWERUP_BADGE_SIZE / 2;
-            if (free) {
-                const edge = POWERUP_BADGE_GLYPH_EDGE;
-                builder.polygon(
-                    [bx - edge / 2, by - edge / 2, bx - edge / 2, by + edge / 2, bx + edge / 2, by],
-                    { fill: withAlpha(POWERUP_BADGE_GLYPH, 1) },
-                );
-            } else {
-                builder.text(bx, by, `${powerupBuyPrice(type)}`, {
-                    fill: POWERUP_BADGE_GLYPH,
-                    font: UI_FONT.cell,
-                    align: 'center',
-                    baseline: 'middle',
-                });
-            }
+        } else {
+            drawWoodFrame9s(builder, x, bottom, w, h, POWERUP_CARD_RADIUS, 2.5, 10, 8, 0.30);
+            builder.rect(x + 10, bottom + 10, w - 20, h - 20, {
+                fill: WOOD_CONTROL_INK.linenBg,
+                stroke: withAlpha(WOOD_CONTROL_INK.linenBorder, 0.9),
+                lineWidth: 1.5,
+                radius: 14,
+            });
         }
 
-        // 卡下方标签：28px `text_primary`（§1.4）——「文字标签并列」的那一半。
+        const iconTex = POWERUP_TILE_TEXTURES[type];
+        if (menuBitmapReady(iconTex)) {
+            builder.blit(
+                iconTex,
+                x + w / 2 - POWERUP_ICON_BLIT_SIZE / 2,
+                bottom + h / 2 + 6 - POWERUP_ICON_BLIT_SIZE / 2,
+                POWERUP_ICON_BLIT_SIZE,
+                POWERUP_ICON_BLIT_SIZE,
+                { alpha: free ? 1 : 0.55 },
+            );
+        } else {
+            drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2 + 6, dim);
+        }
+
+        // 右上角角标：有道具时放进独立容器画深棕金边数字角标（防被卡片 blit 遮挡），无道具时显示广告图标。
+        const badgeSize = POWERUP_BADGE_SIZE + 2;
+        const badgeX = x + w - POWERUP_BADGE_INSET - badgeSize - 4;
+        const badgeY = bottom + h - POWERUP_BADGE_INSET - badgeSize - 4;
+        if (free) {
+            builder.beginContainer('powerupBadge');
+            builder.rect(badgeX, badgeY, badgeSize, badgeSize, {
+                fill: WOOD_CONTROL_INK.walnutInset,
+                stroke: WOOD_CONTROL_INK.contentBorder,
+                lineWidth: 2,
+                radius: POWERUP_BADGE_RADIUS + 2,
+            });
+            builder.text(badgeX + badgeSize / 2, badgeY + badgeSize / 2, `${snap.powerupFreeUses[type]}`, {
+                fill: WOOD_CONTROL_INK.confirmText,
+                font: UI_FONT.cell,
+                align: 'center',
+                baseline: 'middle',
+            });
+            builder.endContainer();
+        } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, badgeSize, badgeSize);
+        } else {
+            builder.rect(badgeX, badgeY, badgeSize, badgeSize, {
+                fill: palette.adBadge,
+                radius: POWERUP_BADGE_RADIUS + 2,
+            });
+            const bx = badgeX + badgeSize / 2;
+            const by = badgeY + badgeSize / 2;
+            const edge = POWERUP_BADGE_GLYPH_EDGE;
+            builder.polygon(
+                [bx - edge / 2, by - edge / 2, bx - edge / 2, by + edge / 2, bx + edge / 2, by],
+                { fill: POWERUP_BADGE_GLYPH },
+            );
+        }
+
+        // 卡下方标签：深胡桃木色 linenText。
         builder.text(x + w / 2, powerupLabelY(), POWERUP_LABELS[type], {
-            fill: withAlpha(palette.text, free ? 1 : 0.45),
+            fill: withAlpha(WOOD_CONTROL_INK.linenText, free ? 1 : 0.75),
             font: bodyFont(snap.largeText, 'sub'),
             align: 'center',
             baseline: 'middle',

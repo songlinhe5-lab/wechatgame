@@ -9,10 +9,13 @@
  * 函数，否则「按下判 A、抬起判 B」会造成热区漂移。
  */
 import {
+  DESIGN_H,
   GEAR_HIT_SIZE,
-  HUD_BAND,
   LOCATE_HINT_HIT_RECT,
+  MENU_PLACEMENT,
+  MENU_TOPBAR_X,
   POWERUP_TYPES,
+  TOUCH_MIN,
   TRAY_COLS,
   expandButtonLayout,
   powerupCardRects,
@@ -21,11 +24,19 @@ import {
 } from '../../config/tuning.js';
 
 /**
- * 齿轮热区：HUD 带左缘的 TOUCH_MIN 方块，随 HUD 上移量 `hudDy` 整体平移
- * （`hudDy` 由 `BeadsGame._hudDy()` 给出；渲染与热区同源）。
+ * 齿轮热区：与主界面左上角设置钮位置规则一致（`MENU_TOPBAR_X.settings = 14`，
+ * 顶缘距胶囊底 `MENU_PLACEMENT.safeGap = 12`，热区尺寸 `TOUCH_MIN = 88`），
+ * 随 `hudDy` 整体平移（渲染与热区同源）。
  */
 export function hitGear(x: number, y: number, hudDy: number): boolean {
-  return x >= 0 && x <= GEAR_HIT_SIZE && y >= HUD_BAND.yMin + hudDy && y <= HUD_BAND.yMax + hudDy;
+  const gearCy = DESIGN_H + hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+  const half = GEAR_HIT_SIZE / 2;
+  return (
+    x >= MENU_TOPBAR_X.settings
+    && x <= MENU_TOPBAR_X.settings + GEAR_HIT_SIZE
+    && y >= gearCy - half
+    && y <= gearCy + half
+  );
 }
 
 /**

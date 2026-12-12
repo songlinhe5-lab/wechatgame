@@ -27,9 +27,8 @@ import {
     trayLayout,
 } from '../src/config/tuning.js';
 import { hitExpandButton, hitGear, hitPowerupCard, hitTraySlot } from '../src/game/beads-game/hit-test.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
-import { TIMER_CALM_FRAC } from '../src/config/tuning.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -333,37 +332,48 @@ describe('UI-41 · PlayPage', () => {
  * `[WXG-T-1179]` 倒计时前半哑色（spec §6.3/6.4）：数字腿 = `UI_FONT.timer` 文字；
  * 前半 `textDim` / 后半 `text` / 告急 `danger` 三档 + `timeTotal=0` 不 NaN；图标腿不动。
  */
-describe('WXG-T-1179 · 倒计时前半哑色', () => {
+describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
     type TextCmd = { kind: 'text'; text: string; font?: string; fill?: string; x: number; y: number };
-    const timerOf = (over: { remaining: number; timeTotal: number; urgent: boolean }): {
-        timer: TextCmd; blits: readonly unknown[]; cmds: readonly TextCmd[];
-    } => {
+    type RectCmd = { kind: 'rect'; x: number; y: number; w: number; h: number; fill?: string; stroke?: string };
+
+    it('倒计时木牌：常态奶油字 + 告急态纯白字与红色警示牌', () => {
         const h = harness();
-        const m = modelOf((b) => drawPlayPage(
-            b, { ...h.game.snapshot, ...over }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true,
-        ));
-        const cmds = m.commands as unknown as TextCmd[];
-        const timer = cmds.find((c) => c.kind === 'text' && c.font === UI_FONT.timer)!;
-        return { timer, blits: [], cmds };
-    };
-    it('开局 remaining=timeTotal ⇒ 数字 textDim；40% ⇒ text；≤10s 告急 ⇒ danger', () => {
-        expect(timerOf({ remaining: 120, timeTotal: 120, urgent: false }).timer.fill, '前半哑色').toBe(DEFAULT_PALETTE.textDim);
-        expect(timerOf({ remaining: 120 * TIMER_CALM_FRAC * 0.8, timeTotal: 120, urgent: false }).timer.fill, '后半恢复').toBe(DEFAULT_PALETTE.text);
-        expect(timerOf({ remaining: 8, timeTotal: 120, urgent: true }).timer.fill, '告急优先').toBe(DEFAULT_PALETTE.danger);
-    });
-    it('timeTotal=0 ⇒ 不 NaN、fill=text（calm guard 短路）', () => {
-        const t = timerOf({ remaining: 0, timeTotal: 0, urgent: false }).timer;
-        expect(t.fill).toBe(DEFAULT_PALETTE.text);
-        expect(Number.isFinite(t.x) && Number.isFinite(t.y), '坐标有限').toBe(true);
-    });
-    it('哑色只动数字：图标环仍 hintBlue（告急档 danger 不变）', () => {
-        const h = harness();
-        const m = modelOf((b) => drawPlayPage(
+        const normal = modelOf((b) => drawPlayPage(
             b, { ...h.game.snapshot, remaining: 120, timeTotal: 120, urgent: false }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true,
         ));
-        const circles = m.commands.filter(
-            (c) => c.kind === 'circle' && (c as { stroke?: string }).stroke === withAlpha(DEFAULT_PALETTE.hintBlue, 1),
-        );
-        expect(circles.length, '时钟图标环在场且色不动').toBeGreaterThan(0);
+        const urgent = modelOf((b) => drawPlayPage(
+            b, { ...h.game.snapshot, remaining: 8, timeTotal: 120, urgent: true }, DEFAULT_PALETTE, DEMO_BEAD_INKS, true,
+        ));
+        const normalTimer = (normal.commands as unknown as TextCmd[]).find((c) => c.kind === 'text' && c.font === UI_FONT.stat)!;
+        const urgentTimer = (urgent.commands as unknown as TextCmd[]).find((c) => c.kind === 'text' && c.font === UI_FONT.stat)!;
+        expect(normalTimer.fill).toBe('#FFFAED');
+        expect(urgentTimer.fill).toBe('#FFFFFF');
+        expect((urgent.commands as unknown as RectCmd[]).some((c) => c.kind === 'rect' && c.fill === '#B82527')).toBe(true);
+    });
+
+    it('闹钟面板与安全区域 top 保持 safeGap 距离，且关名去掉第几大关', () => {
+        const h = harness();
+        const m = modelOf((b) => drawPlayPage(
+            b,
+            { ...h.game.snapshot, safeTop: 140, capsuleBottom: 0, hudDy: 0, levelName: '小猫咪' },
+            DEFAULT_PALETTE,
+            DEMO_BEAD_INKS,
+            true,
+        ));
+        const cmds = m.commands as unknown as TextCmd[];
+        const timer = cmds.find((c) => c.kind === 'text' && c.font === UI_FONT.stat)!;
+        // 顶缘 <= DESIGN_H - safeTop - 12 (safeGap)
+        expect(timer.y + 32).toBeLessThanOrEqual(DESIGN_H - 140 - 12);
+        const levelInfo = cmds.find((c) => c.kind === 'text' && c.text.includes('小猫咪'))!;
+        expect(levelInfo.text).toBe('第1/1关 · 小猫咪');
+        expect(levelInfo.text).not.toContain('大关');
+        expect(levelInfo.y).toBeLessThan(timer.y);
+    });
+
+    it('左上角设置按钮热区与主界面规则一致（x=58, y=1278）', () => {
+        expect(hitGear(58, 1278, 0)).toBe(true);
+        expect(hitGear(14, 1278, 0)).toBe(true);
+        expect(hitGear(102, 1278, 0)).toBe(true);
+        expect(hitGear(5, 1278, 0)).toBe(false);
     });
 });

@@ -232,7 +232,6 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [MENU_TEXTURES.iconCalendar]: 'icons/ui_icon_calendar@2x.png',
   // `[2026-11-21]` v1 结算背板三件（木纹标题牌 / 9-slice 木框 / 纸面板）已清理；
   // 下面两枚按钮底图是设置页缺图腿共用件 ⇒ 保留（`[WXG-T-1019]` 按下态专用纹已退场）。
-  [MENU_TEXTURES.btnWood]: 'ui_btn_wood_9s.png',
   [MENU_TEXTURES.btnPaper]: 'ui_btn_paper_9s.png',
   // `[WXG-T-949]` 结算面板新版四件（Figma `过关结算 269:44`，2026-11-15）。
   [MENU_TEXTURES.clearPanelBoard]: 'clear/ui_clear_panel_board@2x.png',
@@ -293,8 +292,6 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [LEVEL_SELECT_TEXTURES.cellNormal]: '/detail-assets/ui_level_select_cell_normal@2x.png',
   [LEVEL_SELECT_TEXTURES.lockImage]: '/detail-assets/ui_level_select_lock@2x.png',
   [LEVEL_SELECT_TEXTURES.starFilled]: '/detail-assets/ui_level_select_star_filled@2x.png',
-  [LEVEL_SELECT_TEXTURES.starEmpty]: '/detail-assets/ui_level_select_star_empty@2x.png',
-  [LEVEL_SELECT_TEXTURES.closeBtn]: '/detail-assets/ui_level_select_close@2x.png',
   // `[WXG-T-611]` 编号牌背景（176:22）+ 锁定格图案（176:21 grid-image）。
   [LEVEL_SELECT_TEXTURES.brand]: '/detail-assets/ui_level_select_brand@2x.png',
   // `[WXG-T-614]` 倒计时结束弹窗三件（Figma `231:281` 抠图，@2x：木牌 1098×1172 /
@@ -304,10 +301,8 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_SHORT_TEXTURE]: '/detail-assets/ui_dialog_bg_short_compact@2x.png',
   [MENU_TEXTURES.btnConfirm9s]: '/detail-assets/ui_btn_confirm_9s@2x.png',
   [MENU_TEXTURES.btnCancel9s]: '/detail-assets/ui_btn_cancel_9s@2x.png',
-  [MENU_TEXTURES.btnConfirmHi9s]: '/detail-assets/ui_btn_confirm_hi_9s@2x.png',
   [MENU_TEXTURES.contentBox9s]: '/detail-assets/ui_content_box_9s@2x.png',
   [TIMEOUT_TEXTURES.continueBtn]: '/detail-assets/ui_timeout_continue@2x.png',
-  [TIMEOUT_TEXTURES.retryBtn]: '/detail-assets/ui_timeout_retry@2x.png',
   // `[WXG-T-1246]` 对话框中间内容区轻量装饰 5 件（spec `beads-dialog-content-menu §3.2`；母版 = final/assets/detail/ @2x）。
   [DIALOG_CONTENT_TEXTURES.memorialSeal]: '/detail-assets/ui_memorial_seal@2x.png',
   [DIALOG_CONTENT_TEXTURES.dailyPouch]: '/detail-assets/ui_daily_pouch@2x.png',
@@ -322,6 +317,12 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.pauseResumeBg]: '/detail-assets/ui_pause_resume_bg@2x.png',
   [DIALOG_CONTENT_TEXTURES.pauseAssistBg]: '/detail-assets/ui_pause_assist_bg@2x.png',
   [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: '/detail-assets/ui_pause_play_icon@2x.png',
+  // 方案 D 对局页暖木作坊纹理（Figma 321:36）。
+  [MENU_TEXTURES.trayOuter9s]: '/detail-assets/ui_tray_outer_9s@2x.png',
+  [MENU_TEXTURES.trayInner9s]: '/detail-assets/ui_tray_inner_9s@2x.png',
+  [MENU_TEXTURES.powerupCard9s]: '/detail-assets/ui_powerup_card_9s@2x.png',
+  [MENU_TEXTURES.hudTimerWood]: '/detail-assets/ui_hud_timer_wood@2x.png',
+  [MENU_TEXTURES.hudTimerUrgent]: '/detail-assets/ui_hud_timer_urgent@2x.png',
 };
 const tintCache = new TintSpriteCache(
   // 离屏 canvas 工厂（结构化注入 ⇒ framework/core 层 ⛔ 不碰 DOM，L2 合规）

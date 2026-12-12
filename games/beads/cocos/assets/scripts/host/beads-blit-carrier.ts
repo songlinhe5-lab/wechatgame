@@ -269,15 +269,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [LEVEL_SELECT_TEXTURES.cellNormal]: { path: 'detail/ui_level_select_cell_normal' },
     [LEVEL_SELECT_TEXTURES.lockImage]: { path: 'detail/ui_level_select_lock' },
     [LEVEL_SELECT_TEXTURES.starFilled]: { path: 'detail/ui_level_select_star_filled' },
-    [LEVEL_SELECT_TEXTURES.starEmpty]: { path: 'detail/ui_level_select_star_empty' },
-    [LEVEL_SELECT_TEXTURES.closeBtn]: { path: 'detail/ui_level_select_close' },
     [LEVEL_SELECT_TEXTURES.brand]: { path: 'detail/ui_level_select_brand' },
     // `[WXG-T-614]` 倒计时结束弹窗三件（木牌九宫格 capX120/capY300 源纹 px，走引擎 SLICED）。
     // ⚠ `.meta` 待编辑器签发（L1）；未签发 ⇒ 木牌回纸面板、钮回纯色圆角面，零功能回归。
     // `[2026-11-21]` 用户令通用化改名：plaque 件 → `ui_dialog_bg_short`（对话框短背景）。
     [TIMEOUT_TEXTURES.plaque]: { path: 'detail/ui_dialog_bg_short' },
     [TIMEOUT_TEXTURES.continueBtn]: { path: 'detail/ui_timeout_continue' },
-    [TIMEOUT_TEXTURES.retryBtn]: { path: 'detail/ui_timeout_retry' },
 
     // `[WXG-T-1218 · T-Fix-02]` 短模版 404 定稿专用无拉伸整牌位图（1098×808，调色板量化 ≈65 KiB；
     // 正本 = `design/art/final/assets/detail/ui_dialog_bg_short_compact@2x.png`）。
@@ -287,7 +284,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 通用对话框 9-slice 纹理（Figma 434:45 + 448:52）。
     [MENU_TEXTURES.btnConfirm9s]: { path: 'detail/ui_btn_confirm_9s' },
     [MENU_TEXTURES.btnCancel9s]: { path: 'detail/ui_btn_cancel_9s' },
-    [MENU_TEXTURES.btnConfirmHi9s]: { path: 'detail/ui_btn_confirm_hi_9s' },
     [MENU_TEXTURES.contentBox9s]: { path: 'detail/ui_content_box_9s' },
 
     // `[WXG-T-1246]` 对话框中间内容区轻量装饰 5 件（spec `beads-dialog-content-menu §3.2`；
@@ -309,6 +305,12 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.pauseResumeBg]: { path: 'detail/ui_pause_resume_bg' },
     [DIALOG_CONTENT_TEXTURES.pauseAssistBg]: { path: 'detail/ui_pause_assist_bg' },
     [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: { path: 'detail/ui_pause_play_icon' },
+    // 方案 D 对局页暖木作坊纹理（母版 = design/art/final/assets/detail/，待编辑器导入生成 .meta）。
+    [MENU_TEXTURES.trayOuter9s]: { path: 'detail/ui_tray_outer_9s' },
+    [MENU_TEXTURES.trayInner9s]: { path: 'detail/ui_tray_inner_9s' },
+    [MENU_TEXTURES.powerupCard9s]: { path: 'detail/ui_powerup_card_9s' },
+    [MENU_TEXTURES.hudTimerWood]: { path: 'detail/ui_hud_timer_wood' },
+    [MENU_TEXTURES.hudTimerUrgent]: { path: 'detail/ui_hud_timer_urgent' },
 
     // `[2026-11-21]` v2 结算整张木牌 + 金星入包（sharp 调色板量化，`.meta` 由编辑器 asset-db 签发）。
     // 配套投放金星：木牌挂容器 `BlitLayerUI`，程序化五角星（`Graphics`）会被整片不透明木牌盖住。
@@ -321,7 +323,6 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 在此补四条 `{ path: 'ui_pause_*' }` 即接线；此前真机走缺图腿（同几何零版式差）。
     // v1 纸面板 / 9-slice 木框已清理；以下两枚按钮底图是设置页缺图腿共用件 ⇒ 保留
     //（`[WXG-T-1019]` 按下态专用纹 `btnWoodPressed` 已随「连腿清理」裁定退场）。
-    [MENU_TEXTURES.btnWood]: { path: 'ui_btn_wood_9s' },
     [MENU_TEXTURES.btnPaper]: { path: 'ui_btn_paper_9s' },
     // `[WXG-T-938 / -960]` 设置弹窗按钮底板（无字厚木 9-slice，源 235×210、capX 70）。
     // `.meta` 已由 Cocos 编辑器签发（uuid `6eb9947a-1b98-45d2-a21d-03e569e7a751`，2026-11-16）
