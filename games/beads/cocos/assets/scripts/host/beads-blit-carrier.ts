@@ -59,6 +59,13 @@ let _blitDbgRecs: BlitDbgRec[] = [];
 /** `[诊断 v2]` 上一帧的逐槽记录（比「池位↔命令映射是否稳」用；仅开关开时留）。 */
 let _blitDbgPrevRecs: BlitDbgRec[] = [];
 let _blitDbgBails: string[] = [];
+/**
+ * `[诊断 v3]` 开关开启以来的**累计**丢弃（按 `textureId+原因` 归并）。
+ * 逐帧 `bail=` 只反映取样那一帧 ⇒ 图集溢出/一次性丢帧这种「偶发缺一块」正好能被错过，
+ * 而用户报的观感恰恰是「有几颗没画」这种非全帧症状，必须跨帧累计才看得见。
+ */
+let _blitDbgBailTotal = 0;
+const _blitDbgBailWhy = new Map<string, number>();
 let _blitDbgFrame = 0;
 let _blitDbgPrevTile = -1;
 let _blitDbgPrevBead = -1;
@@ -99,7 +106,12 @@ const _dbgFlag = /[?&]blitdbg=([^&]+)/.exec(_dbgHost.location?.search ?? '')?.[1
 _blitDbg = _dbgFlag === '1' || _dbgFlag === 'true';
 // [WXG-T-1102] 回显 + 无参查询：真机远程 Console 能自证开关是否生效（默认关时零开销）。
 _dbgHost.__BLITDBG = (on?: boolean): boolean => {
-    if (on !== undefined) _blitDbg = !!on;
+    if (on !== undefined) {
+        _blitDbg = !!on;
+        // 每次显式开启 = 一次新的观测窗口，累计账目清零（否则上一轮的丢弃会污染本轮结论）。
+        _blitDbgBailTotal = 0;
+        _blitDbgBailWhy.clear();
+    }
     console.warn(`[blitdbg] switch ${_blitDbg ? 'on' : 'off'}`);
     return _blitDbg;
 };
@@ -649,6 +661,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             mdh = Math.max(mdh, Math.abs(c.h - p.h));
         }
         const rd = (v: number): string => (v < 0.01 ? '0' : v.toFixed(2));
+        // `[诊断 v3]` 累计丢弃 Top2 + 图集格占用（`cells` 逼近上限 ⇒ 溢出自愈在附近打转）。
+        const whyTop = [..._blitDbgBailWhy.entries()]
+            .sort((a, b) => b[1] - a[1]).slice(0, 2)
+            .map(([k, n]) => `${k}×${n}`).join(' | ');
         const dB = _blitDbgPrevBead < 0 ? 0 : beads - _blitDbgPrevBead;
         const dT = _blitDbgPrevTile < 0 ? 0 : tiles - _blitDbgPrevTile;
         // `[WXG-T-951 修订 · 诊断]` 两行 dump 都走 `console.warn`：真机/工具 Console 面板常默认只
@@ -660,6 +676,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 (dB < 0 && dT === 0 ? ' BEAD_DROP' : '') +
                 ` pairs=${pairs} amb=${amb} adj=${adj} seq=${seq}` +
                 ` slotΔ tex=${dTex} dx=${rd(mdx)} dy=${rd(mdy)} dw=${rd(mdw)} dh=${rd(mdh)}` +
+                ` bailTot=${_blitDbgBailTotal}${whyTop ? `(${whyTop})` : ''}` +
+                ` cells=${this._cellCount}/${ATLAS_COLS * ATLAS_ROWS}` +
                 (bad.length ? ` INV=${bad.join(' | ')}` : '');
         console.warn(_lastUsedLine);
         _lastBailLine = bails.length ? `[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}` : '';
@@ -913,7 +931,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      */
     private readonly _bailed = new Set<string>();
     private _bail(why: string, cmd: BlitCommand): void {
-        if (_blitDbg) _blitDbgBails.push(`${cmd.textureId}:${why}`);
+        if (_blitDbg) {
+            _blitDbgBails.push(`${cmd.textureId}:${why}`);
+            const key = `${cmd.textureId} ${why}`;
+            _blitDbgBailWhy.set(key, (_blitDbgBailWhy.get(key) ?? 0) + 1);
+            _blitDbgBailTotal += 1;
+        }
         if (this._bailed.has(why)) return;
         this._bailed.add(why);
         console.warn(`[BeadsBlitCarrier] 丢弃 blit \`${cmd.textureId}\`：${why}`);
