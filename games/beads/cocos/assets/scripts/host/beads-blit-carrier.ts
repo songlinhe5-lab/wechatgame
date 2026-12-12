@@ -508,6 +508,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     private _atlasCanvas: TintCanvasLike | null = null;
     private _atlasCtx: TintContext2DLike | null = null;
     private _atlasTex: Texture2D | null = null;
+    /**
+     * `[WXG-T-951 修订 · 烘焙上传合批]` 本帧有新烘格 ⇒ 帧末 `endFrame()` 传**一次**整张图集。
+     * 旧口径每烘一格就 `uploadData` 一次 1024×1536（≈6.3 MB）⇒ 首次进详情页 `cells=12` 意味着
+     * 同一帧同步上传 ~75 MB，正是用户所见「第一次进去卡、第二次不卡」（第二次全命中缓存）。
+     */
+    private _atlasDirty = false;
     private _tintCache: TintSpriteCache | null = null;
 
     /**
@@ -766,6 +772,11 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      * 只关「上帧借过、本帧没借到」的尾段；稳态这段为空 ⇒ 循环空转、零 toggle。
      */
     endFrame(): void {
+        // 新烘的图集格一帧只传一次（帧末、引擎渲染前 ⇒ 当帧可见）。⛔ 不要挪回 `_cell()` 内。
+        if (this._atlasDirty && this._atlasTex !== null) {
+            this._atlasTex.uploadData(this._atlasCanvas as never);
+            this._atlasDirty = false;
+        }
         // `[WXG-T-951 修订 · 钉位自愈]` 命令数变 = 本帧兄弟组成变了（进 / 出页、页内切换）
         // ⇒ 下一帧全量重钉。这是「第二次进同一容器时档案全命中、实际序已被打乱」兑底的探针。
         if (this._used !== this._usedPrev) this._pinPerturbed = true;
@@ -1051,7 +1062,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const dx = (idx % ATLAS_COLS) * MASK_CANONICAL_SIZE;
         const dy = Math.floor(idx / ATLAS_COLS) * MASK_CANONICAL_SIZE;
         ctx.drawImage(sprite, dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);
-        tex.uploadData(this._atlasCanvas as never);
+        // 上传推迟到 `endFrame()`（同 tick、引擎渲染前）合批一次，见 `_atlasDirty` 注。
+        this._atlasDirty = true;
         const sf = new SpriteFrame();
         sf.reset({
             texture: tex,
