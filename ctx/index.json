@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "1c28f3e1e54a77469a134dab1f364c283a7de0545d977320166bf47100df8cd9",
+      "sha256": "b324b521d3301084ce55aacba4cd1000a64d9ec52e1f97935ebfafde2a945182",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 577914 16415 normal",
+          "summary": "1 production/TASKS-DETAIL.md 578616 16425 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "cc84d656f8bb21a41841147afd468f82be7ab2f3d0944064eb8d311ad5fe2f0c",
+      "sha256": "1980f5863dd1ef7e8e82f01af39ee51e80353a49d451d9614e8dc834849d8c26",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 535 行 / 170530 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 536 行 / 170922 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+536 · §待排（backlog，无号，立项时领取…=506+31",
+          "summary": "§WXG 任务台账（SSOT）=1+537 · §待排（backlog，无号，立项时领取…=507+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16415 行 / 577914 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16425 行 / 578616 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16416 · §WXG-T-1233=16222+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16426 · §WXG-T-1245=16234+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -50108,17 +50108,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 15911,
-      "lines": 490,
-      "sha256": "f1fafda6ee446b2a07f6527d0d5846af3d83eee0856869da260f0ac1f42f72ff",
+      "tokens": 15822,
+      "lines": 484,
+      "sha256": "3f93ae6447c41285b1d9717a0e1dc3baf6eff918f0e2c8c3eae0ab103c9ff2bd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 491,
-          "tokens": 15897,
+          "endLine": 485,
+          "tokens": 15807,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -51478,27 +51478,6 @@
           "endLine": 485,
           "tokens": 124,
           "summary": "新增（added）：K-123「登记「违例」前先确认判据对象在现役代码里存在——提案图上的标定 ≠ 入库实现」、K-12",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
-        },
-        {
-          "anchor": "§2026-10-12",
-          "level": 2,
-          "startLine": 486,
-          "endLine": 491,
-          "tokens": 86,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§WXG-T-268",
-          "level": 3,
-          "startLine": 488,
-          "endLine": 491,
-          "tokens": 82,
-          "summary": "新增（added）：K-121「迭代缩边前必须先做逐列亮度剖面诊断，搞清用户所见「宽带」的真实像素构成」、K-122「全",
           "keywords": [
             "WXG",
             "added"
@@ -81490,17 +81469,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 577914,
-      "lines": 16415,
-      "sha256": "420e7986c3858d5f70a76cf6154537c3a506665c546890df1f2a5d07cfdc9994",
+      "tokens": 578616,
+      "lines": 16425,
+      "sha256": "60dca4b44280122cf56711a0e73a1b009276b0fed2ed620fb6e3c9bf57e5aabe",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16416,
-          "tokens": 577897,
+          "endLine": 16426,
+          "tokens": 578599,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101904,22 +101883,37 @@
             "beads",
             "boss"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1257",
+          "level": 2,
+          "startLine": 16417,
+          "endLine": 16426,
+          "tokens": 698,
+          "summary": "状态：✅ 完成（2026-12-12 · 二轮盲审 PASS）（Antigravity/Neon 规划/盲审轨，Base",
+          "keywords": [
+            "WXG",
+            "PASS",
+            "Antigravity",
+            "Neon",
+            "Base"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 170530,
-      "lines": 535,
-      "sha256": "4af4c649bf8c1c934053dc9c68278c5299a555d7d07f7696638303ea1df2c876",
+      "tokens": 170922,
+      "lines": 536,
+      "sha256": "38e0f81ca793df4b7566941e80714d5c6687c77208741256328582ec097ecb47",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 536,
-          "tokens": 170522,
+          "endLine": 537,
+          "tokens": 170913,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101932,8 +101926,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 506,
-          "endLine": 536,
+          "startLine": 507,
+          "endLine": 537,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -125550,6 +125544,428 @@
             "fandom",
             "Toon",
             "调研来源"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-board-gpu-zoom/checklist.md",
+      "tokens": 1261,
+      "lines": 34,
+      "sha256": "4686b40c25065440e985c7f774881a016846e59c64cb697ef8fd27d27ac9a536",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 棋盘 GPU 节点级缩放与稳态槽位池优化（方案 A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 35,
+          "tokens": 1237,
+          "summary": "关联：production/specs/beads-board-gpu-zoom/spec.md ｜ tasks.md ",
+          "keywords": [
+            "Checklist",
+            "GPU",
+            "production",
+            "specs",
+            "beads",
+            "board"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 158,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带并发工作树既有未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 160,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，且未在 src/ 下新增 .ts 文件（零新",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "src",
+            "工程红线",
+            "与微信小游戏"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 25,
+          "tokens": 621,
+          "summary": "[x] cocos-renderer.test.ts 与 board-world-gpu-zoom.test.ts 真实",
+          "keywords": [
+            "cocos",
+            "renderer",
+            "test",
+            "board",
+            "world",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 30,
+          "tokens": 118,
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "视觉",
+            "金样本"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 35,
+          "tokens": 89,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-board-gpu-zoom/spec.md",
+      "tokens": 3533,
+      "lines": 133,
+      "sha256": "d3e8bc29ae5b5ff1992e56e0365c73d45f8baecdaefee4a7888e5c934bcbd0b7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§棋盘 GPU 节点级缩放与稳态槽位池优化 Spec（方案 A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 134,
+          "tokens": 3510,
+          "summary": "Feature: beads-board-gpu-zoom",
+          "keywords": [
+            "GPU",
+            "Spec",
+            "Feature",
+            "beads",
+            "board",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 23,
+          "tokens": 336,
+          "summary": "对局页缩放（捏合/滑杆）时帧率跌破 20fps。根因有三：① drawGrid 每帧按 zoom 在屏幕空间重算全盘 9",
+          "keywords": [
+            "Why",
+            "fps",
+            "drawGrid",
+            "zoom"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 37,
+          "tokens": 527,
+          "summary": "packages/framework/src/adapters/cocos/cocos-renderer.ts:",
+          "keywords": [
+            "What",
+            "Changes",
+            "packages",
+            "framework",
+            "src",
+            "adapters"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 78,
+          "tokens": 1048,
+          "summary": "所有导出类型、函数签名与常量锁定如下；数值一律引用 systems-index.md §3 / tuning，禁止新增魔",
+          "keywords": [
+            "§3",
+            "systems",
+            "index",
+            "tuning",
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 79,
+          "endLine": 105,
+          "tokens": 411,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 85,
+          "tokens": 13,
+          "summary": "games/beads/tests/board-world-gpu-zoom.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "board",
+            "world",
+            "gpu"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 86,
+          "endLine": 97,
+          "tokens": 194,
+          "summary": "packages/framework/src/adapters/cocos/cocos-renderer.ts",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "adapters",
+            "cocos",
+            "renderer"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 98,
+          "endLine": 105,
+          "tokens": 154,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），禁止在 src/ 下新增 .ts 文件（避免触",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "src",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 106,
+          "endLine": 112,
+          "tokens": 148,
+          "summary": "❌ 修改 drawGrid() 使其改发 1× 恒等坐标或重写 ~10 套既有盘面坐标测试与金样",
+          "keywords": [
+            "Out",
+            "Scope",
+            "drawGrid",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 113,
+          "endLine": 134,
+          "tokens": 707,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 正常主路径（缩放与平移期间稳态零写入）",
+          "level": 3,
+          "startLine": 115,
+          "endLine": 118,
+          "tokens": 185,
+          "summary": "WHEN model.backPan = { x: panX, y: panY, scale: zoom } 在 zoo",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "model",
+            "backPan",
+            "panX",
+            "panY"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 视口裁剪边界（缩放导致顶部/边缘行进出屏幕）",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 122,
+          "tokens": 111,
+          "summary": "WHEN 放大导致第 0..2 行被 play-page.ts 离屏剔除，第 3..N 行仍可见，随后再缩小使第 0..",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "play",
+            "page",
+            "视口裁剪边界",
+            "缩放导致顶部"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 同帧撞键与高水位键表重置",
+          "level": 3,
+          "startLine": 123,
+          "endLine": 126,
+          "tokens": 111,
+          "summary": "WHEN 飞行珠经过已有盘面珠上空导致同帧 quantizeWorldSlotKey 撞键，或跨多关累计唯一键达到 WO",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "quantizeWorldSlotKey",
+            "同帧撞键与高",
+            "水位键表重置"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 作用域隔离（托盘抬起影与菜单切换零残留）",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 130,
+          "tokens": 125,
+          "summary": "WHEN ① 在 beginContainer('tray') 内发出带 overTiles: true 的托盘抬起影；",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "beginContainer",
+            "tray",
+            "overTiles",
+            "true"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 异常 / 非法变换入参降级",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 134,
+          "tokens": 70,
+          "summary": "WHEN model.backPan 传入 scale = 0、负数、NaN 或 Infinity",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "model",
+            "backPan",
+            "scale",
+            "NaN"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-board-gpu-zoom/tasks.md",
+      "tokens": 3536,
+      "lines": 87,
+      "sha256": "962c01c1be594efb2adeb8ab1c9b5399310fa5b574a5b1e3e621136ab350ef7d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 棋盘 GPU 节点级缩放与稳态槽位池优化（方案 A）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 88,
+          "tokens": 3513,
+          "summary": "关联 Spec：production/specs/beads-board-gpu-zoom/spec.md ｜ Task",
+          "keywords": [
+            "Tasks",
+            "GPU",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 341,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 60,
+          "tokens": 1906,
+          "summary": "[x] Task 1: 框架 Cocos 渲染器透传世界变换与 overTiles 隔离",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Cocos",
+            "overTiles"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 61,
+          "endLine": 66,
+          "tokens": 29,
+          "summary": "Task 2 可与 Task 1 并行",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 88,
+          "tokens": 1179,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

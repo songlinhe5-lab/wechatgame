@@ -124,8 +124,9 @@ describe('WXG-T-1172 Focus Dim 乘暗腿（静态门）', () => {
         expect(src).toContain('private readonly _poolTint: number[] = [];');
         expect(src).toContain('this._poolColor.push(new Color(255, 255, 255, 255));');
         expect(src).toContain('this._poolTint.push(255);');
-        // 白值 Color 全文件仅此一处（创建段）；⛔ 每条 blit 上再构造。
-        expect(src.match(/new Color\(255, 255, 255, 255\)/g)).toHaveLength(1);
+        // 白值 Color 仅创建段两处（`[WXG-T-1257]` 扩容：常规池 `_borrow` + 世界池
+        // `_acceptWorld` 懒建，各终身复用）；⛔ 每条 blit 上再构造。
+        expect(src.match(/new Color\(255, 255, 255, 255\)/g)).toHaveLength(2);
         expect(accept).not.toContain('new Color(');
     });
 
@@ -149,5 +150,64 @@ describe('WXG-T-1172 Focus Dim 乘暗腿（静态门）', () => {
         );
         // dim 腿的 UIOpacity 只允许钉死 255，⛔ 出现 (1 - dim) 系数。
         expect(accept).not.toMatch(/wantO[\s\S]{0,80}\(1 - dim\)/);
+    });
+});
+
+/**
+ * `[WXG-T-1257 · 方案 A]` 棋盘 GPU 节点级缩放（世界腿）的**静态判据**：
+ * `setWorldTransform` 接线 + 等值门控、`sp.type` 等值短路、世界腿分流（先于 `_borrow`）、
+ * `WorldKeyedSlotPool` / `WORLD_COORD_EPS` 接入、`endFrame` 世界池收口（K-256 零残留）、
+ * 世界腿 ⛔ `setSiblingIndex`（K-230）。host 文件顶层 `import 'cc'` ⇒ 沿用源码门口径。
+ */
+describe('WXG-T-1257 棋盘世界腿（静态门）', () => {
+    const src = readFileSync(HOST, 'utf8');
+    // `_acceptWorld` 刻意声明在 `registerDynamicTexture` 之后（保 Focus Dim 切片边界）；
+    // 方法体切片到下一个成员 `_cell`（⛔ 全文件切片会混入别处合法的 setSiblingIndex）。
+    const accept = src.slice(
+        src.indexOf('accept(cmd: BlitCommand, x: number, y: number, blitParent?: unknown): void'),
+        src.indexOf('registerDynamicTexture(textureId: string'),
+    );
+    const world = src.slice(
+        src.indexOf('private _acceptWorld(cmd: BlitCommand'),
+        src.indexOf('private _cell(maskId: string'),
+    );
+
+    it('setWorldTransform 已实现：等值门控 setPosition/setScale，非法 scale 复位恒等', () => {
+        expect(src).toContain('setWorldTransform(ox: number, oy: number, panX: number, panY: number, scale: number, active: boolean): void {');
+        expect(src).toContain('const valid = active && Number.isFinite(scale) && scale > 0');
+        // `[T-Fix-03]` panX/panY 有限性守卫：⛔ NaN/±Infinity 透传进 BlitLayer 节点位。
+        expect(src).toContain('&& Number.isFinite(panX) && Number.isFinite(panY);');
+        expect(src).toContain('this._layer.setPosition(wx, wy, 0);');
+        expect(src).toContain('this._layer.setScale(ws, ws, 1);');
+        // 非激活复位恒等态（spec §6 场景 4② / 场景 5）。
+        expect(src).toContain('const wx = valid ? ox + panX : 0;');
+        expect(src).toContain('const ws = valid ? scale : 1;');
+    });
+
+    it('sp.type 等值短路：wantType 比较，⛔ 无条件赋值', () => {
+        expect(accept).toContain('const wantType = ns !== undefined ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;');
+        expect(accept).toContain('if (sp.type !== wantType) {');
+        expect(accept).not.toMatch(/^        sp\.type = ns !== undefined/m);
+    });
+
+    it('世界腿分流先于 _borrow：worldActive && !clipOn && tint 腿 && 未容器化', () => {
+        expect(accept).toContain(
+            'if (this._worldActive && !this._clipOn && base !== undefined && unscooped) {',
+        );
+        expect(accept).toContain('return this._acceptWorld(cmd, frame, tileBlit);');
+        // 分流必须在 `_borrow()` 之前（世界 blit 不借常规池）。
+        expect(accept.indexOf('return this._acceptWorld')).toBeLessThan(accept.indexOf('const sp = this._borrow();'));
+    });
+
+    it('WorldKeyedSlotPool 与 WORLD_COORD_EPS 已接入；endFrame 含世界池收口（K-256）', () => {
+        expect(src).toContain("from '../game/view/bead-tint-mask'");
+        expect(src).toContain('private readonly _worldPool = new WorldKeyedSlotPool();');
+        expect(world).toContain('mapWorldBlitToLocal(');
+        expect(world).toContain('quantizeWorldSlotKey(');
+        expect(world).toContain('> WORLD_COORD_EPS');
+        expect(world).not.toContain('setSiblingIndex');
+        expect(src).toContain('this._worldPool.beginFrame();');
+        expect(src).toContain('if (this._worldActive) this._worldPool.endFrame(this._worldDeactivate);');
+        expect(src).toContain('else this._worldPool.deactivateAll(this._worldDeactivate);');
     });
 });

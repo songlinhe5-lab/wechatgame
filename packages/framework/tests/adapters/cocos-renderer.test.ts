@@ -844,3 +844,132 @@ describe('CocosRenderModelRenderer Outline 静态层（WXG-T-1115）', () => {
     expect(s.calls).toContain('rect(-100,-200,10,10)');
   });
 });
+
+// ── WXG-T-1257：棋盘世界变换下发 + overTiles 作用域隔离（方案 A）─────────────
+describe('CocosRenderModelRenderer 世界变换（WXG-T-1257 方案 A）', () => {
+  // viewport 200×400、居中原点 ⇒ ox=-100, oy=-200。
+  function makeWithWorldCarrier() {
+    const main = fakeGraphics();
+    const overlay = fakeGraphics();
+    const { source } = fakeLabels();
+    const viewport = new Viewport(200, 400);
+    viewport.resize(200, 400);
+    const world: { ox: number; oy: number; panX: number; panY: number; scale: number; active: boolean }[] = [];
+    const renderer = new CocosRenderModelRenderer(main.g, source, colors, viewport, {
+      tileOverlayGraphics: overlay.g,
+      blitCarrier: {
+        accept: () => {},
+        beginFrame: () => {},
+        endFrame: () => {},
+        setWorldTransform: (ox, oy, panX, panY, scale, active) => {
+          world.push({ ox, oy, panX, panY, scale, active });
+        },
+      },
+    });
+    return { mainCalls: main.calls, overlayCalls: overlay.calls, renderer, world };
+  }
+
+  /** 一帧：overTiles polygon（可选 pan / 可选容器包裹）。 */
+  const frame = (
+    pan: { x: number; y: number; scale?: number } | undefined,
+    inContainer = false,
+  ) => {
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    if (pan) b.setBackPan(pan.x, pan.y, pan.scale ?? 1);
+    if (inContainer) b.beginContainer('tray');
+    b.polygon([20, 40, 40, 40, 40, 60], { fill: '#000000', overTiles: true });
+    if (inContainer) b.endContainer();
+    return b.end();
+  };
+
+  it('① backPan 存在 ⇒ setWorldTransform 收到 (ox,oy,panX,panY,scale,true)，overTiles 顶点逆变换精准', () => {
+    const s = makeWithWorldCarrier();
+    s.renderer.draw(frame({ x: 12, y: 30, scale: 2 }));
+    expect(s.world).toEqual([{ ox: -100, oy: -200, panX: 12, panY: 30, scale: 2, active: true }]);
+    // 顶点 (20,40) → ((20−12)/2, (40−30)/2) = (4,5)；其余同理（不加 ox/oy —— 节点位承担居中偏移）。
+    expect(s.overlayCalls).toContain('moveTo(4,5)');
+    expect(s.overlayCalls).toContain('lineTo(14,5)');
+    expect(s.overlayCalls).toContain('lineTo(14,15)');
+    expect(s.overlayCalls).not.toContain('moveTo(-80,-160)');
+  });
+
+  it('② backPan 缺失或 scale ≤ 0 / NaN / Infinity（及 pan.x/y 非有限）⇒ active=false、scale=1、pan 压 0', () => {
+    const s = makeWithWorldCarrier();
+    s.renderer.draw(frame(undefined));
+    s.renderer.draw(frame({ x: 5, y: 5, scale: 0 }));
+    s.renderer.draw(frame({ x: 5, y: 5, scale: -1 }));
+    s.renderer.draw(frame({ x: 5, y: 5, scale: Number.NaN }));
+    s.renderer.draw(frame({ x: 5, y: 5, scale: Number.POSITIVE_INFINITY }));
+    // `[WXG-T-1257 · T-Fix-03]` pan.x / pan.y 非有限（NaN / ±Infinity）同样降级，
+    // 且下发的 panX/panY 压成 0（⛔ NaN 透传给宿主 → 引擎 BlitLayer 节点）。
+    s.renderer.draw(frame({ x: Number.NaN, y: 5, scale: 2 }));
+    s.renderer.draw(frame({ x: 5, y: Number.NaN, scale: 2 }));
+    s.renderer.draw(frame({ x: Number.POSITIVE_INFINITY, y: 5, scale: 2 }));
+    expect(s.world).toEqual([
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+      { ox: -100, oy: -200, panX: 0, panY: 0, scale: 1, active: false },
+    ]);
+    // 降级帧顶点保持原样（verts + ox/oy），非世界腿逐字节不变（K-186 静息零漂移）。
+    expect(s.overlayCalls).toContain('moveTo(-80,-160)');
+  });
+
+  it('③ `[T-Fix-01]` 注入带栈语义 scopeHost：容器外 overTiles 进 tileOverlay（逆变换），容器内落容器 graphics（屏幕坐标）', () => {
+    const main = fakeGraphics();
+    const overlay = fakeGraphics();
+    const tray = fakeGraphics();
+    const { source } = fakeLabels();
+    const viewport = new Viewport(200, 400);
+    viewport.resize(200, 400);
+    // 带容器栈语义的 scopeHost（对齐生产 `ui-scope-tree`：enter/exit 切 `current`，
+    // 栈空返回 defaultScope —— T-Fix-01 的 P0 场景：生产恒注入 scopeHost）。
+    let inTray = false;
+    const defaultScope = { graphics: main.g, labels: source };
+    const trayScope = { graphics: tray.g, labels: source };
+    const renderer = new CocosRenderModelRenderer(main.g, source, colors, viewport, {
+      tileOverlayGraphics: overlay.g,
+      blitCarrier: {
+        accept: () => {},
+        beginFrame: () => {},
+        endFrame: () => {},
+        setWorldTransform: () => {},
+      },
+      scopeHost: {
+        beginFrame: () => {
+          inTray = false;
+        },
+        enterContainer: (id: string) => {
+          if (id === 'tray') inTray = true;
+        },
+        exitContainer: () => {
+          inTray = false;
+        },
+        enterSegment: () => {},
+        exitSegment: () => {},
+        get current() {
+          return inTray ? trayScope : defaultScope;
+        },
+      },
+    });
+    // 帧一：棋盘抬起影（根级，无容器）+ backPan 有效 ⇒ 进 tileOverlay 且顶点逆变换。
+    renderer.draw(frame({ x: 12, y: 30, scale: 2 }, false));
+    expect(overlay.calls).toContain('moveTo(4,5)');
+    expect(overlay.calls).toContain('lineTo(14,5)');
+    expect(overlay.calls).toContain('lineTo(14,15)');
+    expect(overlay.calls).not.toContain('moveTo(-80,-160)');
+    expect(main.calls.filter((c) => c.startsWith('moveTo'))).toHaveLength(0);
+    // 帧二：托盘抬起影（tray 容器内）⇒ 落容器 graphics 且保持屏幕坐标（⛔ 不逆变换）。
+    const overlayBefore = overlay.calls.filter((c) => c.startsWith('moveTo')).length;
+    renderer.draw(frame({ x: 12, y: 30, scale: 2 }, true));
+    expect(tray.calls).toContain('moveTo(-80,-160)');
+    expect(tray.calls).toContain('lineTo(-60,-160)');
+    expect(tray.calls).toContain('lineTo(-60,-140)');
+    expect(overlay.calls.filter((c) => c.startsWith('moveTo')).length, '容器内影 ⛔ 卷入 BlitShadow').toBe(overlayBefore);
+  });
+});

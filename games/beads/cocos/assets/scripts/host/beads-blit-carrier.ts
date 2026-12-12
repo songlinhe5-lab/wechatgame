@@ -41,7 +41,7 @@ import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
 import { nineSliceFxRead } from '../framework/core/bake/nine-slice-fx';
 import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../game/view/bead-render';
-import { extraStyleTintMaskIds, requiredTintMaskIds } from '../game/view/bead-tint-mask';
+import { extraStyleTintMaskIds, requiredTintMaskIds, WORLD_COORD_EPS, type WorldLocalRect, mapWorldBlitToLocal, quantizeWorldSlotKey, WorldKeyedSlotPool } from '../game/view/bead-tint-mask';
 import { setLevelThumbBitmapResolver } from '../game/view/menu-signage';
 import { setMenuBitmapResolver } from '../game/view/meta-view';
 
@@ -456,6 +456,34 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      */
     private readonly _frostFrames = new Map<string, { frame: SpriteFrame; radius: number; gray: number }>();
     private readonly _pool: Sprite[] = [];
+    // ── `[WXG-T-1257 · 方案 A]` 棋盘世界腿（GPU 节点缩放）专用档案 ─────────────
+    // 世界腿与既有顺序前缀 `_pool` **完全分流**：世界 blit 不借 `_pool`（稳态槽位由
+    // `WorldKeyedSlotPool` 按格位键复用 ⇒ 缩放/平移期引擎 setter 写入归零），档案数组
+    // 与节点池独立成套，⛔ 互写（`blit-carrier-reuse.test.ts` 的静态门以 `_pool` 为界）。
+    /** 世界槽位池（格位键 → 稳态槽位；帧边界与 `beginFrame`/`endFrame` 同序配对）。 */
+    private readonly _worldPool = new WorldKeyedSlotPool();
+    private readonly _worldNodes: Sprite[] = [];
+    private readonly _worldUiT: UITransform[] = [];
+    private readonly _worldUiO: UIOpacity[] = [];
+    /** 世界池位尺寸档案（同 `_poolSizeW/H`：引擎 `setContentSize` 无等值短路）。 */
+    private readonly _worldSizeW: number[] = [];
+    private readonly _worldSizeH: number[] = [];
+    /** 世界池位颜色档（Focus Dim 乘暗腿，同 `_poolTint` 口径；Color 实例终身复用）。 */
+    private readonly _worldColor: Color[] = [];
+    private readonly _worldTint: number[] = [];
+    /** 逆变换结果的**复用 scratch**（热路径零分配；⛔ 模块级共享，单线程安全）。 */
+    private readonly _worldRect: WorldLocalRect = { x: 0, y: 0, w: 0, h: 0 };
+    /** 本帧棋盘世界变换是否生效（`setWorldTransform` 下发；endFrame 据此选收口路径）。 */
+    private _worldActive = false;
+    /** 当帧世界变换标量（`_acceptWorld` 逆变换入参；仅 `_worldActive` 时有意义）。 */
+    private _worldPanX = 0;
+    private _worldPanY = 0;
+    private _worldScale = 1;
+    /** 帧末停用回调（实例字段复用：⛔ 帧内建闭包 = 每帧一次分配）。 */
+    private readonly _worldDeactivate = (slot: number): void => {
+        const node = this._worldNodes[slot]?.node;
+        if (node && node.active) node.active = false;
+    };
     /**
      * `[WXG-T-1112]` 池位组件缓存：`accept` 每条 blit 都要 setContentSize / 设 α，
      * 旧写法每帧两次 `getComponent`（线性扫组件表）。池位创建时组件恒定 ⇒ 建档时存引用。
@@ -765,6 +793,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         this._usedPrev = this._used;
         this._used = 0;
         this._clipOn = false;
+        // `[WXG-T-1257]` 世界池帧首：递增帧戳 + 键表超限自动清空（封顶复用，零越界）。
+        this._worldPool.beginFrame();
     }
 
     /**
@@ -783,6 +813,43 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         for (let i = this._used; i < this._usedPrev; i++) {
             const node = this._pool[i]!.node;
             if (node.active) node.active = false;
+        }
+        // `[WXG-T-1257 · K-256]` 世界池帧末收口：活跃帧走差分（只停「本帧未命中」槽）；
+        // 非活跃帧（菜单 / 非法降级）**整层弃用** ⇒ `deactivateAll` 全停（零跨页残珠）。
+        if (this._worldActive) this._worldPool.endFrame(this._worldDeactivate);
+        else this._worldPool.deactivateAll(this._worldDeactivate);
+    }
+
+    /**
+     * `[WXG-T-1257 · 方案 A]` `CocosBlitCarrierLike.setWorldTransform` 实现：把当帧
+     * `model.backPan` 落到 `BlitLayer` 节点（位 `(ox+panX, oy+panY)`、缩放 `(s,s,1)`）。
+     * 等值门控（引擎 setter 无短路）⇒ 稳态帧零引擎写入；非激活/非法 scale（≤ 0 /
+     * NaN / Infinity，spec §6 场景 5）⇒ 复位恒等态 `(0,0,0)` / `(1,1,1)` 且置
+     * `_worldActive=false`（帧末 `endFrame` 走 `deactivateAll` 全停）。
+     */
+    setWorldTransform(ox: number, oy: number, panX: number, panY: number, scale: number, active: boolean): void {
+        // 宿主侧二次守卫（框架已降级一次；`[T-Fix-03]` 补 panX/panY 有限性 —— ⛔ NaN/±Infinity
+        // 透传进 `BlitLayer` 节点位；双保险 ⇒ 零 NaN 写入引擎节点）。
+        const valid = active && Number.isFinite(scale) && scale > 0
+            && Number.isFinite(panX) && Number.isFinite(panY);
+        const wx = valid ? ox + panX : 0;
+        const wy = valid ? oy + panY : 0;
+        const ws = valid ? scale : 1;
+        const lp = this._layer.position;
+        if (lp.x !== wx || lp.y !== wy || lp.z !== 0) {
+            this._layer.setPosition(wx, wy, 0);
+            _setterHits.setPosition += 1;
+        }
+        const ls = this._layer.scale;
+        if (ls.x !== ws || ls.y !== ws || ls.z !== 1) {
+            this._layer.setScale(ws, ws, 1);
+            _setterHits.setScale += 1;
+        }
+        this._worldActive = valid;
+        if (valid) {
+            this._worldPanX = panX;
+            this._worldPanY = panY;
+            this._worldScale = scale;
         }
     }
 
@@ -847,6 +914,16 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             );
         }
         if (ns !== undefined) this._ensureSliceBorder(cmd.textureId, frame, ns.capX, ns.capY);
+        // `[WXG-T-1257]` 棋盘世界腿分流（**先于 `_borrow()`**：世界 blit 不借常规池）。
+        // 条件 = 世界激活 && 未裁切 && tint 图集腿（tile/珠）&& 未容器化（根作用域，与
+        // `below` 腿同判）；容器内 blit / above 位图 / fx 特效腿保持原路径逐字节不变
+        // （spec §6 场景 4 作用域隔离；裁切期间挂蒙版节点，坐标非世界系 ⇒ 不走缩放）。
+        const scoped = blitParent as Node | undefined;
+        const unscooped = scoped === undefined || scoped === this._uiLayer;
+        const tileBlit = base !== undefined && cmd.textureId.endsWith(MASK_TILE_SUFFIX);
+        if (this._worldActive && !this._clipOn && base !== undefined && unscooped) {
+            return this._acceptWorld(cmd, frame, tileBlit);
+        }
         const sp = this._borrow();
         // `[WXG-T-1112]` 组件引用从池位档案取（`_borrow` 建档时已存），⛔ 热路径 getComponent。
         const uiT = this._poolUiT[this._used - 1]!;
@@ -865,12 +942,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // 判别 = 作用域递来的 blitParent 是否**真容器**（默认作用域递来的就是本载体自己的
         // `_uiLayer`，以节点身份区分；框架不透传「是否默认」这一信息）。未容器化 tint
         // （世界珠腿）与 `BELOW_GRAPHICS_TEXTURE_IDS` 白名单腿行为逐字节不变。
-        const scoped = blitParent as Node | undefined;
-        const unscooped = scoped === undefined || scoped === this._uiLayer;
+        // （`scoped` / `unscooped` / `tileBlit` 已上移至世界腿分流处，`[WXG-T-1257]`。）
         const below = (base !== undefined && unscooped) || BELOW_GRAPHICS_TEXTURE_IDS.has(cmd.textureId);
         // `[WXG-T-1122]` tile 走独立底层节点：与珠图集分属两个父节点，层序由节点树固定，
         // ⛔ 不再逐帧 setSiblingIndex(0)（真机每帧几百次父节点兄弟数组重排 ⇒ 位 65ms）。
-        const tileBlit = base !== undefined && cmd.textureId.endsWith(MASK_TILE_SUFFIX);
         const parent = this._clipOn && this._clipLayer
             ? this._clipLayer
             : tileBlit ? this._tileNode()
@@ -907,10 +982,13 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 _setterHits.setSibling += 1;
             }
         }
-        // border 全 0 的帧 SLICED ≡ SIMPLE ⇒ 恒按命令语义赋值（同帧混发两类也不残留）。
-        // ⚠ 无条件赋值（无等值短路）⇒ 引擎 setter 每条都跑，靠探针 `_setterHits.setType` 量它。
-        sp.type = ns !== undefined ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
-        _setterHits.setType += 1;
+        // border 全 0 的帧 SLICED ≡ SIMPLE ⇒ 按命令语义赋值；`[WXG-T-1257]` 补**等值短路**
+        // （引擎 `Sprite.type` setter 每次必 markDirty，spec §1 根因③：稳态帧零写入）。
+        const wantType = ns !== undefined ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+        if (sp.type !== wantType) {
+            sp.type = wantType;
+            _setterHits.setType += 1;
+        }
         // Boss 原图四周是透明边。默认 trim 会把花拉满内容框；关掉才按原图留白居中。
         if (sp.type === Sprite.Type.SIMPLE) {
             const trim = !NO_TRIM_TEXTURE_IDS.has(cmd.textureId);
@@ -1036,6 +1114,130 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             entry.uploaded += 1;
         }
         return entry.uploaded >= 0 ? entry.frame : undefined;
+    }
+
+    /**
+     * `[WXG-T-1257 · 方案 A]` 棋盘世界腿（`accept()` 分流进入；与常规 `_pool` 完全独立）。
+     *
+     * 流程：`mapWorldBlitToLocal` 逆变换（复用 `_worldRect` scratch，零分配）→
+     * `quantizeWorldSlotKey` 格位键 → `_worldPool.acquireSlot` 稳态槽位 → 池位 Sprite
+     * 挂 `tileBlit ? _tileNode() : _atlasNode()`（**⛔ 零 `setSiblingIndex`**，K-230：
+     * 层序由节点树一次钉死）→ 尺寸/位置按 `WORLD_COORD_EPS` 容差短路（吸收逆变换
+     * ULP 抖动 ⇒ 缩放/平移期静止格 setter 写入归零）→ `spriteFrame` / `trim` /
+     * Focus Dim 乘暗 / opacity 同原 accept 口径等值短路。
+     *
+     * ⚠ 声明位置刻意放在 `registerDynamicTexture` 之后：`blit-carrier-reuse.test.ts`
+     * 的 Focus Dim 静态门按「`accept(...)` 起点 → `registerDynamicTexture(...)` 起点」
+     * 切片 accept 方法体，本方法若插进该区间会混入切片（spec tasks §3.1-4 兼容注）。
+     */
+    private _acceptWorld(cmd: BlitCommand, frame: SpriteFrame, tileBlit: boolean): void {
+        // 逆变换（框架 `setWorldTransform` 已降级非法 backPan ⇒ 此处守卫理论不可达，
+        // 保零 NaN 写入；失败即静默丢一条 —— 与 `_bail` 同级的安全丢弃）。
+        if (!mapWorldBlitToLocal(
+            cmd.x, cmd.y, cmd.w, cmd.h,
+            this._worldPanX, this._worldPanY, this._worldScale,
+            tileBlit, this._worldRect,
+        )) return;
+        const slot = this._worldPool.acquireSlot(quantizeWorldSlotKey(this._worldRect.x, this._worldRect.y, tileBlit));
+        let sp = this._worldNodes[slot];
+        if (!sp) {
+            // 世界池位懒建（同 `_borrow` 建档形态；初始挂图集节点，复用按需改父）。
+            const node = new Node(`W${this._worldNodes.length}`);
+            this._atlasNode().addChild(node);
+            this._worldUiT.push(node.addComponent(UITransform));
+            this._worldUiO.push(node.addComponent(UIOpacity));
+            this._worldSizeW.push(0);
+            this._worldSizeH.push(0);
+            this._worldColor.push(new Color(255, 255, 255, 255));
+            this._worldTint.push(255);
+            sp = node.addComponent(Sprite);
+            sp.sizeMode = Sprite.SizeMode.CUSTOM;
+            sp.type = Sprite.Type.SIMPLE;
+            this._worldNodes.push(sp);
+        }
+        if (!sp.node.active) sp.node.active = true;
+        const uiT = this._worldUiT[slot]!;
+        const uiO = this._worldUiO[slot]!;
+        // 父节点：tile 底层 / 珠图集（层序由节点树固定，⛔ 不钉兄弟位）。
+        const wantParent = tileBlit ? this._tileNode() : this._atlasNode();
+        if (sp.node.parent !== wantParent) {
+            sp.node.setParent(wantParent);
+            // `[T-Fix-03 · P2 收口]` 改父计数补齐（与 accept 同口径；`__BLITSTAT` 探针读数）。
+            _setterHits.setParent += 1;
+        }
+        // 尺寸（局部 1×）：tile 吸附 `33` 恒等、珠 `30`；EPS 容差 ⇒ 缩放期 ULP 抖动零写入。
+        if (
+            Math.abs(this._worldSizeW[slot]! - this._worldRect.w) > WORLD_COORD_EPS
+            || Math.abs(this._worldSizeH[slot]! - this._worldRect.h) > WORLD_COORD_EPS
+        ) {
+            uiT.setContentSize(this._worldRect.w, this._worldRect.h);
+            _setterHits.setContentSize += 1;
+            this._worldSizeW[slot] = this._worldRect.w;
+            this._worldSizeH[slot] = this._worldRect.h;
+        }
+        // 节点恒 1×（缩放由 BlitLayer 承担；跨腿复用后回位）。
+        if (sp.node.scale.x !== 1) {
+            sp.node.setScale(1, 1, 1);
+            _setterHits.setScale += 1;
+        }
+        if (sp.spriteFrame !== frame) {
+            sp.spriteFrame = frame;
+            _setterHits.setSpriteFrame += 1;
+        }
+        // 世界腿恒 SIMPLE（tint 图集格，ns 恒 undefined）；等值短路同 accept。
+        if (sp.type !== Sprite.Type.SIMPLE) {
+            sp.type = Sprite.Type.SIMPLE;
+            _setterHits.setType += 1;
+        }
+        const trim = !NO_TRIM_TEXTURE_IDS.has(cmd.textureId);
+        if (sp.trim !== trim) {
+            sp.trim = trim;
+            _setterHits.setTrim += 1;
+        }
+        // 位置 = 局部**中心**（blit x/y 是左下角 ⇒ 逆变换结果已是中心，`mapWorldBlitToLocal`）。
+        const lp = sp.node.position;
+        if (
+            Math.abs(lp.x - this._worldRect.x) > WORLD_COORD_EPS
+            || Math.abs(lp.y - this._worldRect.y) > WORLD_COORD_EPS
+            || lp.z !== 0
+        ) {
+            sp.node.setPosition(this._worldRect.x, this._worldRect.y, 0);
+            _setterHits.setPosition += 1;
+        }
+        // Focus Dim 乘暗腿（与 accept 同口径：RGB×(1−dim)、A=255，`UIOpacity` 钉 255）。
+        const dim = tintFxDimRead(cmd.fx);
+        const want = dim !== undefined ? Math.max(0, Math.round((1 - dim) * 255)) : 255;
+        if (this._worldTint[slot] !== want) {
+            this._worldTint[slot] = want;
+            const col = this._worldColor[slot]!;
+            col.set(want, want, want, 255);
+            sp.color = col;
+            _setterHits.setColor += 1;
+        }
+        if (uiO) {
+            const wantO = dim !== undefined
+                ? 255
+                : cmd.alpha === undefined || cmd.alpha === 1 ? 255 : Math.round(cmd.alpha * 255);
+            if (uiO.opacity !== wantO) {
+                uiO.opacity = wantO;
+                _setterHits.setOpacity += 1;
+            }
+        }
+        // `[T-Fix-03 · P2 收口]` blitdbg 采样补齐（与 accept 同构；开关开时才留 ⇒ 生产零分配）。
+        // x/y/w/h = **局部系**（节点实位；`pnode` 区分 `BlitTiles` / `BlitAtlas`，与 accept 的
+        // 世界系记录分域，诊断「缩放期槽位/层序漂移」时按 pname 归域读取）。
+        if (_blitDbg) _blitDbgRecs.push({
+            tex: cmd.textureId,
+            kind: /tile/.test(cmd.textureId) ? 'tile' : /bead/.test(cmd.textureId) ? 'bead' : 'other',
+            x: this._worldRect.x,
+            y: this._worldRect.y,
+            w: this._worldRect.w,
+            h: this._worldRect.h,
+            pnode: sp.node.parent,
+            pname: sp.node.parent?.name ?? '?',
+            sib: sp.node.parent?.children.indexOf(sp.node) ?? -1,
+            active: sp.node.active,
+        });
     }
 
     private _cell(maskId: string, base: string): SpriteFrame | undefined {

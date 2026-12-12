@@ -356,6 +356,25 @@ export interface CocosBlitCarrierLike {
    * Optional: absent ⇒ renderer calls nothing (old behaviour, byte-identical).
    */
   endFrame?(): void;
+  /**
+   * `[WXG-T-1257 · 方案 A]` 棋盘世界变换下发（每帧一次，紧跟 `beginFrame`）。宿主把
+   * `BlitLayer` 整体作为棋盘世界容器：节点位 `(ox + panX, oy + panY)`、缩放
+   * `(scale, scale, 1)`；世界腿子节点由宿主自行逆变换到 1× 局部空间（逆变换式与
+   * 稳态槽池见 `games/beads/src/view/bead-tint-mask.ts`）。`active = false` ⇒ 宿主
+   * 必须复位恒等态 `(0,0,0)` / `(1,1,1)`（scale ≤ 0 / NaN / Infinity 的降级由框架
+   * 在此统一压成 `scale=1, active=false`，宿主侧零 NaN 写入）。
+   *
+   * 等值契约：宿主自行等值门控（引擎 setter 无短路，同 `_outlinePanX` 先例）⇒
+   * 稳态帧本调用**零引擎写入**。可选：未实现 ⇒ 渲染器零调用（旧行为逐字节不变）。
+   */
+  setWorldTransform?(
+    ox: number,
+    oy: number,
+    panX: number,
+    panY: number,
+    scale: number,
+    active: boolean,
+  ): void;
 }
 
 /**
@@ -535,6 +554,29 @@ export class CocosRenderModelRenderer implements Renderer {
     const ox = this._centered ? -this._viewport.designWidth / 2 : 0;
     const oy = this._centered ? -this._viewport.designHeight / 2 : 0;
 
+    // `[WXG-T-1257 · 方案 A / T-Fix-03]` 棋盘世界变换下发：`backPan` 由 `drawBoardOutline`
+    // 每帧产出（`[WXG-T-1115]` 同一真源），宿主把它落在 `BlitLayer` 节点上（位 + 缩放）；
+    // 非法入参（scale ≤ 0 / NaN / Infinity **或 pan.x / pan.y 非有限**）⇒ 统一压成
+    // `(0, 0, scale=1, active=false)` 降级（spec §6 场景 5，宿主零 NaN 写入引擎节点与
+    // `BlitShadow`）。未实现钩子的载体 ⇒ 零调用，旧行为逐字节不变。
+    const pan = model.backPan;
+    const panX = pan?.x ?? 0;
+    const panY = pan?.y ?? 0;
+    const panScale = pan?.scale ?? 1;
+    const worldValid = pan !== undefined
+      && Number.isFinite(panScale) && panScale > 0
+      && Number.isFinite(panX) && Number.isFinite(panY);
+    if (carrier && carrier.setWorldTransform) {
+      carrier.setWorldTransform(
+        ox,
+        oy,
+        worldValid ? panX : 0,
+        worldValid ? panY : 0,
+        worldValid ? panScale : 1,
+        worldValid,
+      );
+    }
+
     // `[WXG-T-1115]` Outline 静态层冻结协议：几何签名（back polygon 顶点/色哈希）
     // 相同 ⇒ 不清屏、不重画，只把节点平移 `backPan`（等值门控，引擎 setPosition
     // 无短路）；签名或视口变了 ⇒ 清屏重画一次。未注入 outline 宿主 ⇒ 整块短路。
@@ -593,6 +635,13 @@ export class CocosRenderModelRenderer implements Renderer {
     // 帧首（清屏 / 作用域 beginFrame / 底图 / 变换）归「其余」段，单独卡一次表。
     if (clock) br.scopeMs += Math.max(0, clock() - preAt);
 
+    // `[WXG-T-1257 · T-Fix-01]` 容器深度计数（`container` +1 / `containerEnd` −1，每帧
+    // 自 0 起）：`overTiles` 抬起影的「棋盘世界腿」判定用它而**不用** `scope === null` ——
+    // 生产宿主恒注入 `scopeHost`（`bindings.ts`），`current` 在栈空时返回 `defaultScope`
+    // 而非 `null` ⇒ 旧判据恒假，棋盘抬起影永久失效并画到珠子上方（破坏 WXG-T-1122）。
+    // 语义 = 「不在任何容器内」才进 `BlitShadow`（棋盘 overTiles 从根级发出）；托盘等
+    // 容器内的抬起影落容器自身 `Graphics`（屏幕空间，不卷入棋盘缩放，spec §6 场景 4①）。
+    let containerDepth = 0;
     for (const cmd of model.commands) {
       const at = clock ? clock() : 0;
       const cat = clock ? costCategory(cmd) : 3;
@@ -600,6 +649,7 @@ export class CocosRenderModelRenderer implements Renderer {
       // 其余命令的绘制序列与旧行为逐字一致（P0 真机零漂移的根据）。
       if (cmd.kind === 'container') {
         if (scopeHost) { scopeHost.enterContainer(cmd.id); this._labelSeq = 0; }
+        containerDepth += 1;
       if (clock) this._stamp(br, cat, at);
         continue;
       }
@@ -610,6 +660,7 @@ export class CocosRenderModelRenderer implements Renderer {
       }
       if (cmd.kind === 'containerEnd') {
         if (scopeHost) { scopeHost.exitContainer(); this._labelSeq = 0; }
+        containerDepth = Math.max(0, containerDepth - 1);
       if (clock) this._stamp(br, cat, at);
         continue;
       }
@@ -714,13 +765,33 @@ export class CocosRenderModelRenderer implements Renderer {
           }
           // `[WXG-T-1122]` 抬起影走 tile/珠之间的中间矢量层；无载体时回落主层，
           // 否则无 blit 的宿主会被自家矢量 tile 盖掉（carrier off 逐字节不变）。
-          const useOverlay = cmd.overTiles && this._blitCarrier !== undefined && this._tileOverlay !== undefined;
+          // `[WXG-T-1257 · T-Fix-01]` 作用域判定 = `containerDepth === 0`（根级命令才进
+          // `BlitShadow`）：生产 `scopeHost.current` 栈空返回 `defaultScope` 非 `null`
+          // ⇒ 旧判据 `scope === null` 恒假（棋盘抬起影失效压珠）；容器内（托盘）抬起影
+          // 落容器自身 `Graphics`（屏幕空间），⛔ 不卷入棋盘世界缩放层（spec §6 场景 4①）。
+          const useOverlay =
+            cmd.overTiles && containerDepth === 0 && this._blitCarrier !== undefined && this._tileOverlay !== undefined;
           const t = useOverlay ? this._tileOverlay! : cmd.back ? (back ?? pen) : pen;
           if (useOverlay) this._tileOverlayUsed = true;
           const o = cmd.offset;
-          t.moveTo(verts[o]! + ox, verts[o + 1]! + oy);
-          for (let k = 1; k < n; k += 1) t.lineTo(verts[o + k * 2]! + ox, verts[o + k * 2 + 1]! + oy);
-          t.close();
+          // `[WXG-T-1257]` 世界腿（棋盘 overTiles polygon 且当帧 backPan 有效）：顶点逆变换
+          // 到 `BlitLayer` 的 **1× 局部空间**（减 pan、除 scale，⛔ 不加 `ox/oy` —— 居中偏移
+          // 由节点位 `(ox+panX)` 承担一次，`[WXG-T-1116]` 双重偏移铁律）；非世界腿保持原样
+          // （`verts + ox/oy`，`worldValid=false` 的帧与载体 off 逐字节不变，K-186 静息零漂移）。
+          if (useOverlay && worldValid) {
+            const inv = 1 / panScale!;
+            const pX = pan!.x;
+            const pY = pan!.y;
+            t.moveTo((verts[o]! - pX) * inv, (verts[o + 1]! - pY) * inv);
+            for (let k = 1; k < n; k += 1) {
+              t.lineTo((verts[o + k * 2]! - pX) * inv, (verts[o + k * 2 + 1]! - pY) * inv);
+            }
+            t.close();
+          } else {
+            t.moveTo(verts[o]! + ox, verts[o + 1]! + oy);
+            for (let k = 1; k < n; k += 1) t.lineTo(verts[o + k * 2]! + ox, verts[o + k * 2 + 1]! + oy);
+            t.close();
+          }
           this._paint(t, cmd.fill, cmd.stroke, cmd.lineWidth ?? 1, cmd.alpha);
           break;
         }

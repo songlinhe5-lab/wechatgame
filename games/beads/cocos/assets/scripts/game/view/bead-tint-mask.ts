@@ -18,9 +18,11 @@
 
 import { MASK_CANONICAL_SIZE, MASK_SCHEMA_VERSION, MASK_TILE_SUFFIX, type BeadMaskGauge, type BeadMaskKind } from '../../framework/index';
 import {
+    BEAD_PITCH,
     JELLY_STYLE_ID,
     MATTE_STYLE_ID,
     PEARL_STYLE_ID,
+    TILE_BLEED,
     TINT_LOD_MAX_UPSCALE,
     TINT_MASK_GAUGE_PIN,
 } from '../config/tuning';
@@ -200,4 +202,203 @@ export function tintMaskId(
 /** 白名单里已定稿的风格 id 列表（**只读副本**，供守卫/诊断打印；⛔ 非热路径）。 */
 export function whitelistedTintStyles(): readonly string[] {
     return Object.keys(MASK_ID_TABLE);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// `[WXG-T-1257 · 方案 A]` 棋盘 GPU 节点级缩放：世界坐标逆变换 + 按键复用槽位池。
+//
+// 方案 A 零 L0 契约改动：`model.backPan`（已存在，`drawBoardOutline` 每帧发出）由
+// Cocos 端 `BlitLayer` 整体承接（节点位 `(ox+panX, oy+panY)`、缩放 `panScale`），
+// 子节点全部还原到 **1× 恒等局部坐标**并按格位键稳定复用池位 ⇒ 缩放/平移期静止
+// Sprite 的引擎 setter 写入归零。本模块 = 引擎无关的纯归约（无 `cc`/DOM/`wx`），
+// 供 `beads-blit-carrier.ts`（Cocos 宿主）与 Node 单测**共源**消费（K-110：两侧同源）。
+// ─────────────────────────────────────────────────────────────────────────────
+
+/**
+ * 局部坐标/尺寸等值容差：吸收浮点逆变换 ULP 抖动（缩放连续变化时 `x/scale` 的
+ * 尾数抖动），避免对静止格触发无意义的引擎 setter 写入。
+ */
+export const WORLD_COORD_EPS = 0.02;
+
+/**
+ * 键表（`key → slot` Map）上限：跨关累积超限时 `beginFrame()` 自动清空重建，
+ * 防止内存无限增长（槽数档案同步以本值为封顶 ⇒ 槽池同样不超限）。
+ */
+export const WORLD_POOL_KEY_CAP = 6144;
+
+/** 底 tile 的 **1× 局部边长**：`BEAD_PITCH + TILE_BLEED × 2`（= 33，冻结常量派生）。 */
+export const WORLD_TILE_LOCAL_SIZE = BEAD_PITCH + TILE_BLEED * 2;
+
+/**
+ * 逆变换结果（调用方传**复用 scratch 对象** ⇒ 热路径零分配；⛔ 模块内不 new）。
+ */
+export interface WorldLocalRect {
+    /** 局部空间**中心** x（与 Cocos Sprite 中心锚点同口径）。 */
+    x: number;
+    /** 局部空间**中心** y。 */
+    y: number;
+    /** 局部宽（tile 吸附后 = `WORLD_TILE_LOCAL_SIZE`）。 */
+    w: number;
+    /** 局部高。 */
+    h: number;
+}
+
+/**
+ * 世界（屏幕设计系）blit 矩形 → `BlitLayer` 1× 局部空间矩形（纯函数，零分配）。
+ *
+ * 坐标不变式（`scale > 0 && isFinite` 时）：引擎合成后
+ * `(ox + panX) + lx * scale === ox + cmdX`（零偏差；节点位承担 `ox+panX`，**两边都加
+ * = 偏移算两遍**，`[WXG-T-1116]` 同款铁律 —— 与 `BoardOutline` 顶点发原始设计坐标同口径）。
+ *
+ * tile 吸附：`isTile` 且局部宽高都落在 `WORLD_TILE_LOCAL_SIZE ± 2` 内 ⇒ 吸附为
+ * `33 × 33` 恒等值（消除 `TILE_BLEED / zoom` 导致的缩放期尺寸抖动，稳态
+ * `setContentSize` 归零 —— K-077：绝对量必须随比例尺一起归一）。
+ *
+ * @returns `false` = 入参非法（`scale ≤ 0 / NaN / Infinity` 或 pan 非有限），调用方
+ *          应回退非世界腿（spec §6 场景 5 安全降级）；`out` 内容此时**未定义**。
+ */
+export function mapWorldBlitToLocal(
+    cmdX: number,
+    cmdY: number,
+    cmdW: number,
+    cmdH: number,
+    panX: number,
+    panY: number,
+    scale: number,
+    isTile: boolean,
+    out: WorldLocalRect,
+): boolean {
+    if (!(Number.isFinite(scale) && scale > 0 && Number.isFinite(panX) && Number.isFinite(panY))) {
+        return false;
+    }
+    out.x = (cmdX + cmdW * 0.5 - panX) / scale;
+    out.y = (cmdY + cmdH * 0.5 - panY) / scale;
+    const localW = cmdW / scale;
+    const localH = cmdH / scale;
+    if (
+        isTile
+        && Math.abs(localW - WORLD_TILE_LOCAL_SIZE) <= 2
+        && Math.abs(localH - WORLD_TILE_LOCAL_SIZE) <= 2
+    ) {
+        out.w = WORLD_TILE_LOCAL_SIZE;
+        out.h = WORLD_TILE_LOCAL_SIZE;
+    } else {
+        out.w = localW;
+        out.h = localH;
+    }
+    return true;
+}
+
+/**
+ * 局部格位 → 确定性整数槽键（纯函数）。tile 按 `Math.round(local)` 逐设计 px 量化；
+ * 珠按 `BEAD_PITCH` 格心网格量化 ⇒ 小幅抬起（`< BEAD_PITCH / 2`）仍命中原槽位。
+ * 坐标 `+32768` 偏移打包进 `[0, 65535]`（防负坐标碰撞）；`bit0 = 1` 标 tile、`0` 标珠，
+ * 两类图元键空间互不相撞。
+ */
+export function quantizeWorldSlotKey(localCx: number, localCy: number, isTile: boolean): number {
+    const gx = Math.round(isTile ? localCx : localCx / BEAD_PITCH) + 32768;
+    const gy = Math.round(isTile ? localCy : localCy / BEAD_PITCH) + 32768;
+    // 打包两坐标 + bit0；最大 ≈ 65536² × 2 < 2^53 ⇒ 整数精度安全。
+    return (gx * 65536 + gy) * 2 + (isTile ? 1 : 0);
+}
+
+/**
+ * 按键复用槽位池（稳态零翻转的**主池**；与载体既有顺序前缀 `_pool` 互不干扰）。
+ *
+ * - `acquireSlot`：Map 命中且该主槽**本帧未被同键命令占用** ⇒ 原槽复用（稳态可见格
+ *   槽位号严格不变，spec §6 场景 2）；同帧撞键（飞行珠掠过盘面珠上空）⇒ 回退溢出槽，
+ *   ⛔ 不覆写主槽帧戳；键表未命中 ⇒ 追加新槽（`size < keyCap` 时 O(1)），封顶后复用
+ *   死槽（线性扫描，罕见路径 —— ponytail: 全活跃兜底 = 复用尾槽，理论不可达：世界池
+ *   活跃槽 ≤ 盘面 blit 数 ≈ 1.8k << 6144，升级路径 = LRU 淘汰）。
+ * - `beginFrame` / `endFrame` 与载体帧边界同序配对：`endFrame` 只停用「上帧活跃且
+ *   本帧未命中」的槽（差分复用契约，同 `CocosBlitCarrierLike.endFrame` 语义）；
+ *   `deactivateAll` = 切离对局/失活时全停（K-256：弃用层必须留显式收口路径）。
+ * - 热路径零临时对象/数组分配（标量档案 + 引擎 Map 之外零 `new`）。
+ */
+export class WorldKeyedSlotPool {
+    private readonly _keyToSlot = new Map<number, number>();
+    private readonly _slotKey: number[] = [];
+    private readonly _slotFrame: number[] = [];
+    private readonly _slotLive: boolean[] = [];
+    private readonly _keyCap: number;
+    private _frame = 0;
+    private _size = 0;
+
+    constructor(keyCap: number = WORLD_POOL_KEY_CAP) {
+        this._keyCap = keyCap;
+    }
+
+    /** 已分配总槽位数（含已停用待复用的死槽；封顶 = `keyCap`）。 */
+    get size(): number {
+        return this._size;
+    }
+
+    /** 帧首：递增帧戳；键数达上限 ⇒ 清空键映射（槽档案保留，封顶复用不重建数组）。 */
+    beginFrame(): void {
+        this._frame += 1;
+        if (this._keyToSlot.size >= this._keyCap) this._keyToSlot.clear();
+    }
+
+    /**
+     * 取槽位（整数号）。主槽命中且本帧未占用 ⇒ 稳态复用；撞键/未命中 ⇒ 分配可用槽
+     * （追加或复用死槽）——撞键的溢出槽 ⛔ 不写键映射（主键 → 主槽映射保持稳定）。
+     */
+    acquireSlot(key: number): number {
+        const frame = this._frame;
+        const mapped = this._keyToSlot.get(key);
+        if (mapped !== undefined && this._slotFrame[mapped] !== frame) {
+            this._slotLive[mapped] = true;
+            this._slotFrame[mapped] = frame;
+            return mapped;
+        }
+        const slot = this._size < this._keyCap ? this._size++ : this._firstDeadSlot(frame);
+        // `[T-Fix-02]` 复用既有槽位前清旧键映射：⛔ 两键别名指向同一槽（旧键映射若仍
+        // 指 `slot`，旧键下次命中会撞进新键正在用的槽 ⇒ 尺寸/颜色串味 + 槽位漂移）。
+        const prevKey = this._slotKey[slot];
+        if (prevKey !== undefined && this._keyToSlot.get(prevKey) === slot) {
+            this._keyToSlot.delete(prevKey);
+        }
+        this._slotKey[slot] = key;
+        this._slotLive[slot] = true;
+        this._slotFrame[slot] = frame;
+        if (mapped === undefined) this._keyToSlot.set(key, slot);
+        return slot;
+    }
+
+    /**
+     * 槽池封顶后的死槽复用（两段扫描；罕见路径，见类注 ponytail 条目）：
+     * ① 真·死槽（已停用）优先；② 无 ⇒ 回退「本帧未占用」的槽（`[T-Fix-02]`：
+     * `_keyToSlot.clear()` 刚执行后上帧槽仍标活 ⇒ 只扫 `!_slotLive` 会扑空 ⇒ 全部
+     * 新键坍缩到尾槽；按帧戳二次扫描保证清零首帧的新键各得独立槽、互不覆写）。
+     */
+    private _firstDeadSlot(frame: number): number {
+        for (let i = 0; i < this._size; i += 1) {
+            if (!this._slotLive[i]) return i;
+        }
+        for (let i = 0; i < this._size; i += 1) {
+            if (this._slotFrame[i] !== frame) return i;
+        }
+        return this._size - 1;
+    }
+
+    /** 帧末：仅对「上帧活跃且本帧未命中」的槽回调停用并清活（稳态零回调）。 */
+    endFrame(onDeactivate: (slot: number) => void): void {
+        const frame = this._frame;
+        for (let i = 0; i < this._size; i += 1) {
+            if (this._slotLive[i] && this._slotFrame[i] !== frame) {
+                this._slotLive[i] = false;
+                onDeactivate(i);
+            }
+        }
+    }
+
+    /** 切离对局 / 失活：停用**全部**活跃槽并清活（切菜单零残珠，守 K-256）。 */
+    deactivateAll(onDeactivate: (slot: number) => void): void {
+        for (let i = 0; i < this._size; i += 1) {
+            if (this._slotLive[i]) {
+                this._slotLive[i] = false;
+                onDeactivate(i);
+            }
+        }
+    }
 }

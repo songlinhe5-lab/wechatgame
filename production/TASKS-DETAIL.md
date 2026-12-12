@@ -16413,3 +16413,13 @@ tick 18.1  引 3.5  空 16.4 ms
 **并发脏件披露（K-045 只提交自己的改动）**：同工作树他人在制未入本笔 —— `packages/framework/src/adapters/cocos/{bindings,label-pool}.ts`、`games/beads/src/view/{play-page,meta-layout,meta-level-detail-page}.ts`、`config/tuning/{board,level-detail}.ts`、`package.json`、`tests/{meta-level-detail,play-page}.test.ts`；`detail-pause-assist` 1 红（`[WXG-T-1248]` 星宽 36→48）源自其 `tuning/level-detail.ts`，非本单引入。
 
 **改动面**：`games/beads/src/view/menu-signage.ts`（`drawBeadFace` +`progress` / `drawShowcaseFace` 适配层）、`view/meta-menu.ts`（`styleId`/`beadSize` 透传）、`view/bead-outline.ts`（退 `occOverride`/`occKey`）、`config/tuning/menu.ts`（退 `MENU_SHOWCASE_CELL_SEAM`）、`tests/{showcase-single,menu-tri-state,arc-carousel,meta-menu-wall}.test.ts`、`design/art/specs/{menu-showcase-mount-spec,menu-showcase-asset-spec,menu-plate-text-control-spec}.md`、Cocos 镜像 4 件。
+
+## WXG-T-1257
+
+- **状态**：✅ **完成（2026-12-12 · 二轮盲审 PASS）**（Antigravity/Neon 规划/盲审轨，Base `5f4e87d9cdffec48e37bfd2c3bb0443d860b48c4`）
+- **背景与方案**：用户反馈对局缩放卡顿（<20fps），拍板方案 A（棋盘节点级 GPU 缩放）。侦察锁定三大瓶颈：① 缩放期 `beads-blit-carrier.ts` 对全盘 900–4,600 个 Sprite 逐帧调 `UITransform.setContentSize` 与 `Node.setPosition`；② 视口边缘格进出引发顺序池位整体偏移、缓存雪崩；③ `sp.type` 无等值短路。
+- **架构与落地**：零改 L0 冻结契约（`ADR-0040`）与 `play-page.ts`——复用 `drawBoardOutline` 已发出的 `model.backPan = (panX, panY, zoom)`，由 `CocosRenderModelRenderer` 经可选钩子 `setWorldTransform` 驱动 `BlitLayer` 单节点 GPU 缩放/平移，并以 `containerDepth === 0` 收紧 `overTiles` 仅对根级棋盘抬起影逆变换；纯逻辑 `mapWorldBlitToLocal`、`quantizeWorldSlotKey` 与 `WorldKeyedSlotPool` 落入已有镜像文件 `games/beads/src/view/bead-tint-mask.ts`（零新增 `src/.ts.meta`，守 L1）；载体侧分流独立世界池按 `WORLD_COORD_EPS` 短路，切页 `deactivateAll` 零残留（`K-256`）。
+- **两轮盲审收口**：一轮盲审拦截 `T-Fix-01`（P0：`scope === null` 生产恒假致抬起影失效 → 改 `containerDepth === 0` + 带栈语义单测）、`T-Fix-02`（P0：满容清零首帧坍缩尾槽 + 死槽复用键别名 → 两段扫描 + 删旧键映射 + 500 键互异单测）、`T-Fix-03`（P1：`panX/panY` 非有限守卫 + P2 `_setterHits.setParent` / `_blitDbgRecs` 补齐）；二轮盲审 PASS 零 P0/P1/P2。
+- **验证与沉淀**：`@wxgame/framework` 68/68 文件 742/742 绿；beads 定向 3 文件 26/26 绿（`board-world-gpu-zoom` 10 + `blit-carrier-reuse` 15 + `blitdbg-switch` 1）；`typecheck` / `framework:sync:check` / `check:es5spread` / `check:contracts` / `check:frozen-values` / `check:links` / `check:tasks` / `cocos:check` 全绿；`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。`[R]` 真机/模拟器开启 `__BLITSTAT()` 复验缩放帧率留待物理机核销。
+- **并发工作树隔离披露（K-045）**：未混入并发脏件 `games/beads/package.json`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/tmp-info-row-probe.test.ts`。
+- **交接三件套**：`production/specs/beads-board-gpu-zoom/{spec,tasks,checklist}.md`。
