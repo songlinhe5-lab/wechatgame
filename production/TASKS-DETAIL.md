@@ -16423,3 +16423,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - **验证与沉淀**：`@wxgame/framework` 68/68 文件 742/742 绿；beads 定向 3 文件 26/26 绿（`board-world-gpu-zoom` 10 + `blit-carrier-reuse` 15 + `blitdbg-switch` 1）；`typecheck` / `framework:sync:check` / `check:es5spread` / `check:contracts` / `check:frozen-values` / `check:links` / `check:tasks` / `cocos:check` 全绿；`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。`[R]` 真机/模拟器开启 `__BLITSTAT()` 复验缩放帧率留待物理机核销。
 - **并发工作树隔离披露（K-045）**：未混入并发脏件 `games/beads/package.json`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/tmp-info-row-probe.test.ts`。
 - **交接三件套**：`production/specs/beads-board-gpu-zoom/{spec,tasks,checklist}.md`。
+
+## WXG-T-1258
+
+- **状态**：🔄 规划就绪（待执行端施工，Base `9a059d85d310ccd588b76145654d01357d4439e7`）
+- **背景**：`WXG-T-1257`（方案 A）落地后，快速缩放真机/模拟器实测达 `40+ fps`（`矢 1.0 / 位 1.0 / 文 1.0 / 余 1.0 ms`、`tick 7.2 ms`、`引 3.1 ms`、`空 6.5 ms`、`忙 50%`）。渲染 `位` 段已降至 `1.0 ms`，剩余瓶颈集中在 `tick − 绘 = 3.2 ms` 与年轻代 GC / 节点激活翻转尖峰将工作量推过 60Hz `16.67 ms` VSync 悬崖。
+- **规划摘要**：
+  1. `RenderModelBuilder.signature()` 去双层 `for..in` 反射，改全 12 种 `DrawCommand` 单态 `switch (cmd.kind)` + 有界字符串哈希缓存（上限 1024）+ 仅冻结 `BlitFx` 的 `WeakMap` 缓存；
+  2. `RenderModelBuilder` 新增 `{ reuseCommands?: boolean }`（默认 `false`）`blit` 命令对象池 + 零拷贝单帧出口 `endLive()`（原 `end()` 独立冻结快照契约不变），`App._render()` 启用 `reuseCommands: true`、将 `dirtyGate` `signature()` 判定前移至 `endLive()` 之前；
+  3. `WorldKeyedSlotPool` 新增 `WORLD_DEACTIVATE_GRACE_FRAMES = 10` 离屏滞后回收窗口（默认 `0` 保兼容；`deactivateAll` 无视 grace 立即清零守 `K-256`），`BeadsBlitCarrier` 启用 10 帧宽限。
+- **严守边界**：零改动 `packages/framework/src/contracts/**`（ADR-0040）、零新增 `src/.ts` 文件（L1）、零改动 `play-page.ts` 与金样、不碰工作树既有并发脏件（K-243）。
+- **交接三件套**：`production/specs/beads-zoom-60fps-polish/{spec,tasks,checklist}.md`。

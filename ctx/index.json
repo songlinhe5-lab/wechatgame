@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "b324b521d3301084ce55aacba4cd1000a64d9ec52e1f97935ebfafde2a945182",
+      "sha256": "942e9afe792fc9e8c18fb70ed758233a8e5f62a5159ab20013e4cea8ae34b806",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 578616 16425 normal",
+          "summary": "1 production/TASKS-DETAIL.md 579070 16436 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "1980f5863dd1ef7e8e82f01af39ee51e80353a49d451d9614e8dc834849d8c26",
+      "sha256": "c842da6d789fed5b5c7cd6e9ebbc01f388e8318321fb5d6bbd9903df64b642a7",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 536 行 / 170922 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 537 行 / 171059 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+537 · §待排（backlog，无号，立项时领取…=507+31",
+          "summary": "§WXG 任务台账（SSOT）=1+538 · §待排（backlog，无号，立项时领取…=508+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16425 行 / 578616 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16436 行 / 579070 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16426 · §WXG-T-1245=16234+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16437 · §WXG-T-1245=16234+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81469,17 +81469,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 578616,
-      "lines": 16425,
-      "sha256": "60dca4b44280122cf56711a0e73a1b009276b0fed2ed620fb6e3c9bf57e5aabe",
+      "tokens": 579070,
+      "lines": 16436,
+      "sha256": "957ef542ede3238e6734873b0a00ea232e650fc556508c0e9384db14da74d1b3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16426,
-          "tokens": 578599,
+          "endLine": 16437,
+          "tokens": 579054,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101898,22 +101898,34 @@
             "Neon",
             "Base"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1258",
+          "level": 2,
+          "startLine": 16427,
+          "endLine": 16437,
+          "tokens": 451,
+          "summary": "状态：🔄 规划就绪（待执行端施工，Base 9a059d85d310ccd588b76145654d01357d443",
+          "keywords": [
+            "WXG",
+            "Base"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 170922,
-      "lines": 536,
-      "sha256": "38e0f81ca793df4b7566941e80714d5c6687c77208741256328582ec097ecb47",
+      "tokens": 171059,
+      "lines": 537,
+      "sha256": "0d9bd462ef2df1a92ec0d0d3ce8761482c08e0a2aeb2256a97fdef5bdbe989b9",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 537,
-          "tokens": 170913,
+          "endLine": 538,
+          "tokens": 171050,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -101926,8 +101938,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 507,
-          "endLine": 537,
+          "startLine": 508,
+          "endLine": 538,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -146778,6 +146790,423 @@
           "startLine": 84,
           "endLine": 97,
           "tokens": 754,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-zoom-60fps-polish/checklist.md",
+      "tokens": 799,
+      "lines": 32,
+      "sha256": "eedd976138364a2a8df6c006e561369bbeda7a81bcf2f5c676bd8d99011dd3ca",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 快速缩放冲 60fps：帧指纹去反射、命令对象池复用与离屏滞后回收",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 767,
+          "summary": "关联：production/specs/beads-zoom-60fps-polish/spec.md ｜ tasks.",
+          "keywords": [
+            "Checklist",
+            "fps",
+            "production",
+            "specs",
+            "beads",
+            "zoom"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 147,
+          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带并发工作树既有未提交改动）",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 170,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，且未在 src/ 下新增 .ts 文件（零新",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "src",
+            "工程红线",
+            "与微信小游戏"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 161,
+          "summary": "[ ] 测试文件真实断言了 spec.md §6 全部 5 类场景（未削弱既有断言，ADR-0024 J-2 独立快照契",
+          "keywords": [
+            "§6",
+            "spec",
+            "ADR",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 28,
+          "tokens": 109,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过（5 ",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "check",
+            "视觉"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-zoom-60fps-polish/spec.md",
+      "tokens": 3684,
+      "lines": 133,
+      "sha256": "099d9635449b3c4b0babef788ba478232ea262f9fd06f862e3878750a27b9a83",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§快速缩放冲 60fps：帧指纹去反射、命令对象池复用与离屏滞后回收 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 134,
+          "tokens": 3654,
+          "summary": "Feature: beads-zoom-60fps-polish",
+          "keywords": [
+            "fps",
+            "Spec",
+            "Feature",
+            "beads",
+            "zoom",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 26,
+          "tokens": 464,
+          "summary": "WXG-T-1257（方案 A）落地后，真机/模拟器快速缩放已从 < 20fps 提升至 40+ fps，实测读数为 矢",
+          "keywords": [
+            "Why",
+            "WXG",
+            "fps"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 42,
+          "tokens": 698,
+          "summary": "packages/framework/src/core/render/render-model.ts:",
+          "keywords": [
+            "What",
+            "Changes",
+            "packages",
+            "framework",
+            "src",
+            "core"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 74,
+          "tokens": 926,
+          "summary": "所有导出类型、函数签名与常量锁定如下；packages/framework/src/contracts/（ADR-004",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "ADR",
+            "接口"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 75,
+          "endLine": 106,
+          "tokens": 477,
+          "summary": "执行端仅允许修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 79,
+          "endLine": 81,
+          "tokens": 29,
+          "summary": "（无；复用既有测试文件，禁止在 src/ 下新增 .ts 文件以守 L1）",
+          "keywords": [
+            "src",
+            "允许新增"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 98,
+          "tokens": 285,
+          "summary": "packages/framework/src/core/render/render-model.ts",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "core",
+            "render",
+            "model"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 106,
+          "tokens": 116,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 107,
+          "endLine": 112,
+          "tokens": 91,
+          "summary": "❌ 为 UiScopeTree 引入容器级 Graphics 签名冻结（当前 矢 1.0 ms 已非瓶颈）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "UiScopeTree",
+            "Graphics",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 113,
+          "endLine": 134,
+          "tokens": 708,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 单态 `signature()` 全命令覆盖与可变/冻结 `fx` 语义",
+          "level": 3,
+          "startLine": 115,
+          "endLine": 118,
+          "tokens": 153,
+          "summary": "WHEN 连续两帧构建包含全部 12 种 DrawCommand（含 text.shadow、冻结 BlitFx、可变 ",
+          "keywords": [
+            "signature()",
+            "fx",
+            "Scenario",
+            "signature",
+            "WHEN",
+            "DrawCommand"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: `reuseCommands: true` + `endLive()` 稳态零扩容与跨帧零串味",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 122,
+          "tokens": 137,
+          "summary": "WHEN 以 { reuseCommands: true } 连续构建两帧：第 1 帧含 500 条带 alpha/fx",
+          "keywords": [
+            "reuseCommands: true",
+            "endLive()",
+            "Scenario",
+            "reuseCommands",
+            "true",
+            "endLive"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: `App._render()` 脏帧门控前移",
+          "level": 3,
+          "startLine": 123,
+          "endLine": 126,
+          "tokens": 92,
+          "summary": "WHEN App 开启 dirtyGate = true 连续跑两帧同内容 tick",
+          "keywords": [
+            "App._render()",
+            "Scenario",
+            "App",
+            "render",
+            "WHEN",
+            "dirtyGate"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: `WorldKeyedSlotPool` 离屏滞后窗口与切页立即清零",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 130,
+          "tokens": 163,
+          "summary": "WHEN new WorldKeyedSlotPool(cap, 10) 中一组槽位连续离屏 1..10 帧，于第 10",
+          "keywords": [
+            "WorldKeyedSlotPool",
+            "Scenario",
+            "WHEN",
+            "new",
+            "cap",
+            "离屏滞后窗口"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 非法 `graceFrames` 参数降级",
+          "level": 3,
+          "startLine": 131,
+          "endLine": 134,
+          "tokens": 64,
+          "summary": "WHEN 构造 new WorldKeyedSlotPool(cap, -5) 或 new WorldKeyedSlot",
+          "keywords": [
+            "graceFrames",
+            "Scenario",
+            "WHEN",
+            "new",
+            "WorldKeyedSlotPool",
+            "cap"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-zoom-60fps-polish/tasks.md",
+      "tokens": 2254,
+      "lines": 69,
+      "sha256": "a91c9ba70edf392d32dc7864b94960498e4a3ee05b77970f75f01ea182fcb117",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 快速缩放冲 60fps：帧指纹去反射、命令对象池复用与离屏滞后回收",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 70,
+          "tokens": 2223,
+          "summary": "关联 Spec：production/specs/beads-zoom-60fps-polish/spec.md ｜ T",
+          "keywords": [
+            "Tasks",
+            "fps",
+            "Spec",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 339,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 61,
+          "tokens": 1770,
+          "summary": "[ ] Task 1: RenderModelBuilder 单态 signature()、字符串/冻结 fx 哈希缓存",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "RenderModelBuilder",
+            "signature"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 66,
+          "tokens": 18,
+          "summary": "Task 2 可与 Task 1 并行",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 67,
+          "endLine": 70,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
