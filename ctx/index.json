@@ -45136,17 +45136,17 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 6824,
-      "lines": 233,
-      "sha256": "f4861ff405ffcc93838a7037c9eca37be1de41febb52583e2f825e1130e47637",
+      "tokens": 7245,
+      "lines": 235,
+      "sha256": "5c7e16f1470ae5ed5670bcb3ff15561eaf7511babcf27b837b976b0412c73459",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 234,
-          "tokens": 6805,
+          "endLine": 236,
+          "tokens": 7226,
           "summary": "项目：games/beads · 版本 v1.1（2026-11-29 · WXG-T-1135）：补 §13 双标签（",
           "keywords": [
             "§13",
@@ -45343,8 +45343,8 @@
           "anchor": "§12 橱窗图案落盘口径（WXG-T-918 · 2026-11-12 用户令）",
           "level": 2,
           "startLine": 164,
-          "endLine": 177,
-          "tokens": 1363,
+          "endLine": 179,
+          "tokens": 1783,
           "summary": "用户令「图案需要落在托盘上，而且图案要居中显示」。旧腿把稿面内容框 123:3（295×285）内垂直居中：宽盘 / 高",
           "keywords": [
             "WXG",
@@ -45356,8 +45356,8 @@
         {
           "anchor": "§13 双标签：难度（色数档）+ 时长（WXG-T-1135 · 2026-11-29）",
           "level": 2,
-          "startLine": 178,
-          "endLine": 226,
+          "startLine": 180,
+          "endLine": 228,
           "tokens": 887,
           "summary": "用户裁「双标签」：档位只回答「要分辨几种颜色」，工作量用时长表达；落点 = 本详情页（选关格空间不足，不入射程）。本条只",
           "keywords": [
@@ -45371,8 +45371,8 @@
         {
           "anchor": "§13.1 口径",
           "level": 3,
-          "startLine": 182,
-          "endLine": 191,
+          "startLine": 184,
+          "endLine": 193,
           "tokens": 173,
           "summary": "难度 difficultyOf(level).label（色数口径） 难度：简单 / 中等 / 难 / 超难 DIFFI",
           "keywords": [
@@ -45386,8 +45386,8 @@
         {
           "anchor": "§13.2 版式（帧内 y 向下；实现 y 向上，偏移相对牌下缘）",
           "level": 3,
-          "startLine": 192,
-          "endLine": 203,
+          "startLine": 194,
+          "endLine": 205,
           "tokens": 236,
           "summary": "难度标签 左锚 x=160，中线 y=889 UI_FONT.cell(22) / palette.plateTitle",
           "keywords": [
@@ -45402,8 +45402,8 @@
         {
           "anchor": "§13.3 数据契约",
           "level": 3,
-          "startLine": 204,
-          "endLine": 213,
+          "startLine": 206,
+          "endLine": 215,
           "tokens": 128,
           "summary": "detailTierLabel shell 投影 difficultyOf(level).label 缺省 ⇒ 不画难度",
           "keywords": [
@@ -45418,8 +45418,8 @@
         {
           "anchor": "§13.4 验收",
           "level": 3,
-          "startLine": 214,
-          "endLine": 221,
+          "startLine": 216,
+          "endLine": 223,
           "tokens": 138,
           "summary": "1. 三件同排不重叠：难度 160..270、星 279..471、时长 482..，含 largeText 档。",
           "keywords": [
@@ -45430,8 +45430,8 @@
         {
           "anchor": "§13.5 偏差与不在射程",
           "level": 3,
-          "startLine": 222,
-          "endLine": 226,
+          "startLine": 224,
+          "endLine": 228,
           "tokens": 94,
           "summary": "详情页不再显示精确 时限：mm:ss，改 约 X 分钟；精确值仍在 level.time 与开局档位。若 3★ 规划需要",
           "keywords": [
@@ -45443,8 +45443,8 @@
         {
           "anchor": "§14 橱窗说明行「N 色 · M 豆」（WXG-T-1179 · 2026-12-05 用户拍板）",
           "level": 2,
-          "startLine": 227,
-          "endLine": 234,
+          "startLine": 229,
+          "endLine": 236,
           "tokens": 340,
           "summary": "动机：§13 双标签只给档名与约时长，缺精确期望（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加",
           "keywords": [

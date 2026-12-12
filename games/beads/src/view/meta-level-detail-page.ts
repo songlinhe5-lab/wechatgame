@@ -93,6 +93,12 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     // `[WXG-T-621]` 用户令「用当前应用的珠面效果绘制缩略图」⇒ 透传 `data.beadStyle`（与盘面同肤）。
     // `[WXG-T-910]` 豆径档同透（与盘面同参 ⇒ 小豆档缩略亦无孔）。
     // `[WXG-T-924]` 占位取 `thumbFit`（底缘仍 = 台面、水平仍 = 橱窗轴）；稿面 295×285 框只留档。
+    // `[WXG-T-951 三裁 · 用户 2026-12-12 拍板]` **详情橱窗恒纯色**（`flat = true`，与选关格 T-952 /
+    // 主菜单橱窗 T-1006 同一条腿）：橱窗里 28~45 行密盘（实测第 27 / 45 / 135 关连 `minBeadEdge`
+    // 门槛都不过）在「刻面 tint」与「平涂方块」间跳，用户令「很多难度关看不清楚纹理，意义不大」
+    // ⇒ 珠面一律退色板基础色方块。**只退珠体，不退底块**：`tintArm` 仍 `true` ⇒ 格底 B0 目标色
+    // tile 照旧（用户 2026-12-11 报的「没底色」正是这一层，⛔ 不得一并关掉）。
+    // 副产物：珠体 blit 归零 ⇒ 详情页每帧少 448 条 blit，首进新烘格也少。
     const fit = GEO.thumbFit;
     drawBeadFace(
         builder,
@@ -106,7 +112,7 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         data.beadStyle,
         data.beadSize,
         'bottom',
-        false,
+        true,
         // `[WXG-T-1038]` 用户 A 裁：详情珠面留 `BEAD_GAP` 缝（盘面 B0 同口径），珠间不挤、
         // 描边贴珠面 ⇒ 底排不越台面；选关格（flat）与盘面不传本参。
         BEAD_GAP,

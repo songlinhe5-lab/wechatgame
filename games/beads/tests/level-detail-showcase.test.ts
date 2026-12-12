@@ -78,7 +78,8 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
         // `[WXG-T-925/926]` 页面腿带珠面描边（drawBeadFace 内建）⇒ 参照腿同一条共享腿即可。
-        drawBeadFace(ref, LEVELS[0]!, slot.x, slot.y, slot.w, slot.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
+        // `[WXG-T-951 三裁]` `flat = true`（详情橱窗恒纯色）与页面腿同参，⛔ 改一侧必改另一侧。
+        drawBeadFace(ref, LEVELS[0]!, slot.x, slot.y, slot.w, slot.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', true, BEAD_GAP, false, true);
         const refCmds = ref.end().commands;
         expect(refCmds.length).toBeGreaterThan(0);
         // 详情帧内**连续命令切片**（全 kind，不止 circle）与共享腿逐条一致 ⇒ 两页绘制方式同源；
@@ -105,7 +106,7 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const slotX = band.cx - fit.w / 2;
         const ref = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         ref.begin();
-        drawBeadFace(ref, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
+        drawBeadFace(ref, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', true, BEAD_GAP, false, true);
         const refCmds = ref.end().commands;
         const sig = (c: DrawCommand) => JSON.stringify(c);
         const at = cmds.map(sig).indexOf(sig(refCmds[0]!));
@@ -129,10 +130,10 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const slotX = band.cx - fit.w / 2;
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
-        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
+        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', true, BEAD_GAP, false, true);
         const model = b.end();
         const polys = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon');
-        expect(polys.length, '刻面珠体腿已画').toBeGreaterThan(0);
+        expect(polys.length, '整体轮廓腿已画（纯色档下 polygon = 描边，与刻面档同几何）').toBeGreaterThan(0);
         let minY = Infinity;
         for (const p of polys) {
             const v = polygonVertices(model, p);
@@ -156,10 +157,10 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
         const slotX = band.cx - fit.w / 2;
         const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
         b.begin();
-        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, true);
+        drawBeadFace(b, lv, slotX, trayY, fit.w, fit.h, DEFAULT_PALETTE, undefined, HANDDRAWN_STYLE_ID, undefined, 'bottom', true, BEAD_GAP, false, true);
         const model = b.end();
         const polys = model.commands.filter((c): c is PolygonCommand => c.kind === 'polygon');
-        expect(polys.length, '刻面珠体腿已画').toBeGreaterThan(0);
+        expect(polys.length, '整体轮廓腿已画（纯色档下 polygon = 描边）').toBeGreaterThan(0);
         let minY = Infinity;
         let maxY = -Infinity;
         for (const p of polys) {
@@ -181,6 +182,10 @@ describe('WXG-T-609 关卡详情橱窗面板', () => {
  * 实测病灶：详情页矢段 72ms、6090 笔 / 4368 令（笔令比 139% = facet 珠面每条命令多次下笔）。
  * ⛔ 两腿**必须同进同退**：只开珠体 ⇒ `drawTargetTile` 回落主 `Graphics` rect，
  * 而宿主 `graphics` 恒在 blit 载体之上 ⇒ 底块反盖珠体、珠面整片消失。
+ *
+ * `[WXG-T-951 三裁 · 用户 2026-12-12 拍板]` 页面腿现 `flat = true` ⇒ **珠体 blit 归零**，tint 臂只剩
+ * **底块一条腿**（仍是 blit，⛔ 不回落主 Graphics rect——否则又回到「盖住底色」那条老路）。
+ * 本组用例因此改钉「每珠 1 blit（底 tile）+ 1 rect（纯色方块）」与「不传 tintArm ⇒ blit 归零」。
  */
 describe('[WXG-T-951 修订] 橱窗 tint 臂', () => {
     const face = (tintArm: boolean): readonly DrawCommand[] => {
@@ -190,7 +195,7 @@ describe('[WXG-T-951 修订] 橱窗 tint 臂', () => {
         b.begin();
         drawBeadFace(
             b, LEVELS[0]!, band.cx - fit.w / 2, band.trayY, fit.w, fit.h,
-            DEFAULT_PALETTE, undefined, DEFAULT_BEAD_STYLE_ID, undefined, 'bottom', false, BEAD_GAP, false, tintArm,
+            DEFAULT_PALETTE, undefined, DEFAULT_BEAD_STYLE_ID, undefined, 'bottom', true, BEAD_GAP, false, tintArm,
         );
         return b.end().commands;
     };
@@ -202,23 +207,23 @@ describe('[WXG-T-951 修订] 橱窗 tint 臂', () => {
         expect(sig(face(true))).toEqual(sig(face(false)));
     });
 
-    it('注入 ⇒ 每珠恰 2 条 blit（1 底 tile + 1 珠体），零珠体矢量、零底块 rect（无中间态）', () => {
+    it('注入 ⇒ 每珠恰 1 条底 tile blit + 1 条纯色 rect（三裁后退珠体 blit，底块仍走图集）', () => {
         setBeadTintRuntime(createWhitelistBeadTintRuntime((id) => id));
         const cmds = face(true);
         const beads = levelThumbFullCells(LEVELS[0]!).length / 3;
         expect(beads).toBeGreaterThan(0);
-        // 底块 + 珠体均命中白名单 ⇒ 不得残留任何 rect（残留即「珠 blit 被底块反盖」中间态）
-        expect(cmds.filter((c) => c.kind === 'rect'), '底块全走 tile blit').toHaveLength(0);
+        // 纯色档：底块 = blit（恒在 blit 载体之下，不被主 Graphics 盖），珠体 = 一条色板基色 rect。
+        expect(cmds.filter((c) => c.kind === 'blit'), '底块全走 tile blit').toHaveLength(beads);
+        expect(cmds.filter((c) => c.kind === 'rect'), '珠体 = 每珠一条纯色 rect').toHaveLength(beads);
         expect(cmds.filter((c) => c.kind === 'circle'), '珠体矢量孔环/孔底归零').toHaveLength(0);
-        expect(cmds.filter((c) => c.kind === 'blit')).toHaveLength(beads * 2);
         // T-928：轮廓（polygon）仍在且是末笔 ⇒ 描边仍盖在珠面之上
         expect(cmds[cmds.length - 1]!.kind).toBe('polygon');
     });
 
-    it('⛔ 不传 tintArm ⇒ 其余缩略消费方零变化（默认关）', () => {
+    it('⛔ 不传 tintArm ⇒ 底块回落主 Graphics rect（其余缩略消费方零变化）', () => {
         setBeadTintRuntime(createWhitelistBeadTintRuntime((id) => id));
         const cmds = face(false);
         expect(cmds.filter((c) => c.kind === 'blit'), '默认不传 ⇒ 恒矢量臂').toHaveLength(0);
-        expect(cmds.filter((c) => c.kind === 'circle'), 'facet 珠面矢量腿仍在').not.toHaveLength(0);
+        expect(cmds.filter((c) => c.kind === 'rect'), '底块 + 纯色珠体同走矢量 rect').not.toHaveLength(0);
     });
 });
