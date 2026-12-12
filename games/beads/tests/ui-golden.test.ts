@@ -28,39 +28,54 @@ import { checkUiContainerOrder } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W } from '../src/config/tuning.js';
 
 /**
- * 容器边界口径（`[WXG-T-437/438]`，ADR-0033 DEC-1）：**哪些态必须发容器边界**。
+ * 容器边界口径（`[WXG-T-437/438]`，ADR-0033 DEC-1）：**每个态必须发哪些容器**。
  *
- * 有面板 / 弹窗 ⇒ 恰 1 个容器（`settings`/`signin` 弹窗路由；对局五态 = `panel` 容器）；
- * 纯页面 ⇒ 0（页面走默认层，恒在容器树之下）。
+ * 口径 = **id 多重集**（排序后比对，⛔ 不比数量）：同 id 重复开也进判据 ⇒ 谁把三枚角标
+ * 合并成一个容器、或多开一次，这里当场红。容器**先后与配对**由 `checkUiContainerOrder`
+ * 结构门与夹具 sha（命令流全量）锁，本表不重复管序。
+ *
+ * 有面板 / 弹窗 ⇒ 弹窗容器 + `{name}:scrim`（`[WXG-T-1029/1097/1170/1222]` 蒙版上楼平级前置）；
+ * 纯页面 ⇒ 页面本身走默认层（恒在容器树之下），只列页面内**有意容器化**的局部。
  *
  * ⛔ 改这张表 = 改层级契约（要先过 ADR 与 UX 登记），不是「让测试变绿」的手续（K-051）。
  * 它同时是「相位面板搬栈（`WXG-T-440`）后仍必须包容器」的机械替身：谁绕过路由表直接发面板
  * 命令、或让页面路由也去包容器，这里当场红。
  */
-const CONTAINER_EXPECT: Readonly<Record<string, number>> = {
-    'main-menu': 0,
+const CONTAINER_EXPECT: Readonly<Record<string, readonly string[]>> = {
+    'main-menu': [],
     // `[WXG-T-503]` 选关改回弹窗 ⇒ 整页/转场中点都自持一个容器。
     // `[WXG-T-1029]` 蒙版上楼独立 `{overlay}:scrim` 容器（T-1028 层序翻转后蒙版须在背板之下）
-    // ⇒ 四个 meta 弹窗态 = 弹窗容器 + scrim 容器。
-    'level-select': 2,
-    'level-select-mid': 2,
-    settings: 2,
-    signin: 2,
+    // ⇒ 四个 meta 弹窗态 = scrim 容器 + 弹窗容器。
+    'level-select': ['levels', 'levels:scrim'],
+    'level-select-mid': ['levels', 'levels:scrim'],
+    settings: ['settings', 'settings:scrim'],
+    signin: ['signin', 'signin:scrim'],
     // `[WXG-T-1096 · 用户 2026-11-26 令「槽底走 tint，面板保持压盘面珠」破层序互斥]`
     // 对局六态 +1 = `tray` 渲染容器（托盘空槽 mask blit 容器化：同容器通道序 blit < graphics
     // ⇒ 容器 BlitLayerUI 压过默认 Graphics 面板；非 modal 面板容器，层级契约变更已在
     // docs/architecture/ui-architecture-beads.md §12 登记）。
+    // `[9220cc45 · WXG-T-1248 方案 D 暖木位图腿]` 对局六态再 +4 = `hudClock`（闹钟位图压在
+    // Graphics 计时带之上）+ `powerupBadge` ×3（三枚道具角标各自成容器，防被卡片 blit 遮挡；
+    // 同 id 在道具循环内逐枚开闭）。该批漏 §12 登记 ⇒ 本笔补登，⛔ 合并/拆分容器须再走裁定。
     // `[WXG-T-1097]` fail/clear 再 +1 = `{name}:scrim` 平级前置蒙版容器（位图木牌/结算板
     // 在容器 BlitLayerUI，容器 Graphics 内联蒙版会罩暗位图 ⇒ 蒙版上楼，同 T-1029 先例）；
     // `[WXG-T-1222]` 包 3：sprint-settle / finish 迁模版时撤内联 `drawModalScrim`，
     // 遮罩上收平级前置 `{name}:scrim` 路由容器 ⇒ 同族再各 +1。
     // `[WXG-T-1170]` pause 改木板位图腿 ⇒ 同族再 +1（`{pause}:scrim`）。
-    play: 1,
-    pause: 3,
-    clear: 3,
-    fail: 3,
-    'sprint-settle': 3,
-    finish: 3,
+    play: ['hudClock', 'powerupBadge', 'powerupBadge', 'powerupBadge', 'tray'],
+    pause: ['hudClock', 'pause', 'pause:scrim', 'powerupBadge', 'powerupBadge', 'powerupBadge', 'tray'],
+    clear: ['clear', 'clear:scrim', 'hudClock', 'powerupBadge', 'powerupBadge', 'powerupBadge', 'tray'],
+    fail: ['fail', 'fail:scrim', 'hudClock', 'powerupBadge', 'powerupBadge', 'powerupBadge', 'tray'],
+    'sprint-settle': [
+        'hudClock',
+        'powerupBadge',
+        'powerupBadge',
+        'powerupBadge',
+        'sprint-settle',
+        'sprint-settle:scrim',
+        'tray',
+    ],
+    finish: ['finish', 'finish:scrim', 'hudClock', 'powerupBadge', 'powerupBadge', 'powerupBadge', 'tray'],
 };
 
 interface GoldenFixture {
@@ -146,15 +161,18 @@ describe('WXG-T-298 UI-02 金样本（十界面 × 关键状态整帧对拍）',
         for (const s of GOLDEN.states) expect(s.proof.screen).toMatch(/^(menu|play)$/);
     });
 
-    it('容器边界口径：十一帧结构门全空，且「有面板 ⇒ 恰一个容器」', () => {
+    it('容器边界口径：十一帧结构门全空，且容器 id 多重集与口径表逐一对齐', () => {
         // 口径表必须与场景集逐一对齐（少一态 / 多一态 ⇒ 当场红，不会静默漏覆盖）。
         expect(Object.keys(CONTAINER_EXPECT).sort()).toEqual([...uiGoldenStateIds()].sort());
         for (const id of uiGoldenStateIds()) {
             const { commands } = runUiGoldenState(id);
             // DEC-8① 结构门首次覆盖**全部十一帧**（含对局面板容器）。
             expect(checkUiContainerOrder(commands), `${id} 结构门`).toEqual([]);
-            const containers = commands.filter((c) => c.kind === 'container').length;
-            expect(containers, `${id} 容器数`).toBe(CONTAINER_EXPECT[id]);
+            const containers = commands
+                .filter((c) => c.kind === 'container')
+                .map((c) => (c as { id?: string }).id ?? '')
+                .sort();
+            expect(containers, `${id} 容器集`).toEqual([...CONTAINER_EXPECT[id]].sort());
         }
     });
 
