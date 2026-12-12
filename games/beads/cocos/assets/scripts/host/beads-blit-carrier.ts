@@ -53,7 +53,7 @@ import { setMenuBitmapResolver } from '../game/view/meta-view';
  * 一帧 `bead` 掉 1 而 `tile` 不变 ⇒ 标 `BEAD_DROP`（= 用户所见「槽突然空了」）。
  * 每个被 `_bail` 的 textureId 都单独打（K-216：warn-once 按原因会掩盖后犯 id）。
  */
-type BlitDbgRec = { tex: string; kind: 'tile' | 'bead' | 'other'; x: number; y: number; w: number; h: number; parent: string; sib: number; active: boolean };
+type BlitDbgRec = { tex: string; kind: 'tile' | 'bead' | 'other'; x: number; y: number; w: number; h: number; pnode: Node | null; pname: string; sib: number; want: number; active: boolean };
 let _blitDbg = false;
 let _blitDbgRecs: BlitDbgRec[] = [];
 /** `[诊断 v2]` 上一帧的逐槽记录（比「池位↔命令映射是否稳」用；仅开关开时留）。 */
@@ -605,11 +605,27 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         let beads = 0;
         let inactive = 0;
         const bad: string[] = [];
-        const rank = (p: string): number => p === 'atlas' ? 0 : p === 'clip' ? 2 : 1;
+        // `[诊断 v4]` 旧的 `rank` 取的是**标签**（atlas/ui/clip 三档），而详情页 tile 走
+        // `_tileNode()`、珠走容器 `BlitLayerUI`（T-1122）——两者标签同为 `ui` 却分属两个节点，
+        // 拿各自的 `children.indexOf` 互比毫无意义（⇒ 假 `INV`）。现按**节点树深度序**定 rank：
+        // 从公共根做一次 DFS（Cocos 绘制序 = 先父后子、子按 children 序），跨父比较才有依据。
+        const order = new Map<Node, number>();
+        let root: Node | null = null;
+        for (const r of recs) { if (r.pnode !== null) { root = r.pnode; break; } }
+        while (root !== null && root.parent !== null) root = root.parent;
+        let dfs = 0;
+        const walk = (n: Node): void => { order.set(n, dfs += 1); for (const c of n.children) walk(c); };
+        if (root !== null) walk(root);
+        const rank = (n: Node | null): number => (n === null ? -1 : order.get(n) ?? -1);
+        // `[诊断 v4]` `stale` = 档案说钉在 `want`、实际不在 `want` 的槽位数 ⇒ 直接量「钉位档案
+        // 不补钉」的失效面（被别人的钉位挤动）。`stale>0` 与 `inv>0` 同时出现 = 档案责任；
+        // `stale=0` 但 `inv>0` = 发射序本身就反（要改的是视图腿，⛔ 不是载体）。
+        let stale = 0;
         for (const r of recs) {
             if (r.kind === 'tile') tiles++;
             else if (r.kind === 'bead') beads++;
             if (!r.active) inactive++;
+            if (r.want >= 0 && r.sib !== r.want) stale += 1;
         }
         // `[诊断 v2]` 旧的「发射序相邻」判定有洞：某帧序一旦变成 bead→tile，那对被 `continue`
         // 跳过 ⇒ 空 `INV` 只证明「没查到」，不证明「层序没错」。现改按**中心分桶**配对
@@ -631,14 +647,18 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         }
         let pairs = 0;
         let amb = 0;
+        let inv = 0;
         for (const cell of bucket.values()) {
             const t = cell.t;
             const b = cell.b;
             if (cell.amb) amb += 1;
             if (t === undefined || b === undefined) continue;
             pairs += 1;
-            if (rank(b.parent) < rank(t.parent) || (b.parent === t.parent && b.sib <= t.sib)) {
-                if (bad.length < 4) bad.push(`${t.tex} ${t.parent}/${t.sib} -> ${b.tex} ${b.parent}/${b.sib}`);
+            if (rank(b.pnode) < rank(t.pnode) || (b.pnode === t.pnode && b.sib <= t.sib)) {
+                inv += 1;
+                if (bad.length < 4) {
+                    bad.push(`${t.pname}/${t.sib}<${t.tex} -> ${b.pname}/${b.sib}<${b.tex}`);
+                }
             }
         }
         const seq = recs.slice(0, 8).map((r) => r.kind.charAt(0)).join('');
@@ -662,9 +682,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         }
         const rd = (v: number): string => (v < 0.01 ? '0' : v.toFixed(2));
         // `[诊断 v3]` 累计丢弃 Top2 + 图集格占用（`cells` 逼近上限 ⇒ 溢出自愈在附近打转）。
-        const whyTop = [..._blitDbgBailWhy.entries()]
-            .sort((a, b) => b[1] - a[1]).slice(0, 2)
-            .map(([k, n]) => `${k}×${n}`).join(' | ');
+        // 走 `Map.forEach` 而不是 `[...entries()]`：后者在 Cocos 的 ES5 降级臂上会交出
+        // 非数组元素 ⇒ 拼出 `undefined×undefined` 幽灵项（真机已撞一次）。
+        const whyList: Array<[string, number]> = [];
+        _blitDbgBailWhy.forEach((n, k) => { whyList.push([k, n]); });
+        const whyTop = whyList.sort((a, b) => b[1] - a[1]).slice(0, 2)
+            .map((e) => `${e[0]}×${e[1]}`).join(' | ');
         const dB = _blitDbgPrevBead < 0 ? 0 : beads - _blitDbgPrevBead;
         const dT = _blitDbgPrevTile < 0 ? 0 : tiles - _blitDbgPrevTile;
         // `[WXG-T-951 修订 · 诊断]` 两行 dump 都走 `console.warn`：真机/工具 Console 面板常默认只
@@ -675,6 +698,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 `dT=${dT} dB=${dB} inactive=${inactive} bail=${bails.length}` +
                 (dB < 0 && dT === 0 ? ' BEAD_DROP' : '') +
                 ` pairs=${pairs} amb=${amb} adj=${adj} seq=${seq}` +
+                ` inv=${inv} stale=${stale} layers=${order.size}` +
                 ` slotΔ tex=${dTex} dx=${rd(mdx)} dy=${rd(mdy)} dw=${rd(mdw)} dh=${rd(mdh)}` +
                 ` bailTot=${_blitDbgBailTotal}${whyTop ? `(${whyTop})` : ''}` +
                 ` cells=${this._cellCount}/${ATLAS_COLS * ATLAS_ROWS}` +
@@ -919,8 +943,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             y: y + cmd.h / 2,
             w: cmd.w,
             h: cmd.h,
-            parent: this._clipOn && this._clipLayer ? 'clip' : (below ? 'atlas' : 'ui'),
+            pnode: sp.node.parent,
+            pname: sp.node.parent?.name ?? '?',
             sib: sp.node.parent?.children.indexOf(sp.node) ?? -1,
+            want: !below && sp.node.parent === parent ? this._poolPinOrd[slot] ?? -1 : -1,
             active: sp.node.active,
         });
     }
