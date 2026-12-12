@@ -12,7 +12,7 @@
  * 数据腿：`MetaViewData.detailLevelIndex` / `detailLevel` / `detailChapterTitle` / `powerupStocks` / `starsByLevel`（L5）。
  */
 
-import { BEAD_GAP, DESIGN_W, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
+import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { POWERUP_LABELS } from '../systems/powerups.js';
 import { type BeadsPalette } from './palette.js';
@@ -37,8 +37,8 @@ const ITEMS_W = POWERUP_TYPES.length * GEO.items.size + (POWERUP_TYPES.length - 
  * `[T-Fix-04]` 难度 / 时长双标签的**相对内容中轴偏移**（稿面绝对 x 以 `DESIGN_W / 2` 为中轴）
  * ⇒ 随牌严格居中，⛔ 钉死稿面绝对 x（高屏 / 不同内容宽时错位）；模块级派生，帧内零算。
  */
-const DIFFICULTY_DX = GEO.difficulty.x - DESIGN_W / 2;
-const TIME_DX = GEO.time.x - DESIGN_W / 2;
+const DIFFICULTY_DX = -155;
+const TIME_DX = 155;
 
 /**
  * 道具徽章单字（**仅**位图缺省腿用；切图在册时整行 blit）。
@@ -161,7 +161,7 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         builder.text(frameX(geo, band.cx + DIFFICULTY_DX), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
             fill: palette.plateTitleInk,
             font: frameFont(geo, UI_FONT.cell),
-            align: 'left',
+            align: 'center',
             baseline: 'middle',
         });
     }
@@ -169,7 +169,7 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     builder.text(frameX(geo, band.cx + TIME_DX), frameY(geo, band.infoCy), `约 ${minutes} 分钟`, {
         fill: palette.plateTitleInk,
         font: frameFont(geo, UI_FONT.cell),
-        align: 'left',
+        align: 'center',
         baseline: 'middle',
     });
 
@@ -278,7 +278,7 @@ export function drawLevelDetailPage(
         // ⇒ `below = false` 走 **above 腿** ⇒ 每条进 carrier 的 `setSiblingIndex` 钉兄弟位
         // （T-1048）⇒ 兄弟数组重排（T-1122 在册同量级：位 65ms）；盘面不在容器内 ⇒ below
         // 腿 ⇒ 零重排 ⇒ 实测位 2ms。`clip` 只改 `parent` 取值、**不改腿别** ⇒ 关它无效。
-        clipContent: true,
+        clipContent: false,
         modalState: data.modalState,
         progress: data.modalProgress,
         reduceMotion: data.reduceMotion,

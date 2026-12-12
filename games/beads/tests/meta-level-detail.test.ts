@@ -171,7 +171,7 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
 
         const band = levelDetailBand();
         const cta = btn('level-detail', 'start-detail').box;
-        expect(cta, '开始 326×154 底缘贴内容框底 @ x212 / y_up 199').toEqual({ x: 212, y: 199, w: 326, h: 154 });
+        expect(cta, '开始 326×154 底缘下移 18px @ x212 / y_up 181').toEqual({ x: 212, y: 181, w: 326, h: 154 });
 
         const close = btn('level-detail', 'close-detail').box;
         expect(close.w, '刻槽热区 = TOUCH_MIN 88').toBe(88);
@@ -191,15 +191,15 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         expect(hitTestMeta('level-detail', 375, plate.y + plate.h - 20), '牌内空白').toBeNull();
 
         // 内容带（band 单源）：道具行下缘高于开始钮顶；标题中线低于牌顶。
-        expect(band.itemsTop - 84, '道具行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
+        expect(band.itemsTop - LEVEL_DETAIL_GEO.items.size, '道具行与开始钮不抢位').toBeGreaterThan(cta.y + cta.h);
         expect(plate.y + 934, '板标题在牌内').toBeLessThan(plate.y + plate.h);
 
-        // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处；`[WXG-T-1248]` 拍板等大档）。
-        expect(LEVEL_DETAIL_GEO.stars.size).toBe(48);
-        expect(LEVEL_DETAIL_GEO.stars.h).toBe(45);
+        // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处）。
+        expect(LEVEL_DETAIL_GEO.stars.size).toBe(36);
+        expect(LEVEL_DETAIL_GEO.stars.h).toBe(34);
         expect(LEVEL_DETAIL_GEO.stars.gap).toBe(10);
-        expect(LEVEL_DETAIL_GEO.items.size).toBe(84);
-        expect(LEVEL_DETAIL_GEO.items.gap).toBe(9);
+        expect(LEVEL_DETAIL_GEO.items.size).toBe(76);
+        expect(LEVEL_DETAIL_GEO.items.gap).toBe(14);
     });
 });
 

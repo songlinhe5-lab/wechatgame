@@ -138,7 +138,7 @@ export function levelDetailBand(): DetailBand {
             infoCy: showcaseY + b.infoRise,
             itemsTop: showcaseY + b.itemsRise,
             startX: cx - LEVEL_DETAIL_GEO.start.w / 2,
-            startY: c.y,
+            startY: c.y + b.startShiftY,
         });
     }
     return _detailBand;
