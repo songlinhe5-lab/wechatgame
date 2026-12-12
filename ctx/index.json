@@ -45136,9 +45136,9 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 6783,
+      "tokens": 6824,
       "lines": 233,
-      "sha256": "da507fb9778db3c58e268130f989dceec66d770efd994eed297ed54a7654c4db",
+      "sha256": "f4861ff405ffcc93838a7037c9eca37be1de41febb52583e2f825e1130e47637",
       "tier": "normal",
       "sections": [
         {
@@ -45146,7 +45146,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 234,
-          "tokens": 6764,
+          "tokens": 6805,
           "summary": "项目：games/beads · 版本 v1.1（2026-11-29 · WXG-T-1135）：补 §13 双标签（",
           "keywords": [
             "§13",
@@ -45344,7 +45344,7 @@
           "level": 2,
           "startLine": 164,
           "endLine": 177,
-          "tokens": 1322,
+          "tokens": 1363,
           "summary": "用户令「图案需要落在托盘上，而且图案要居中显示」。旧腿把稿面内容框 123:3（295×285）内垂直居中：宽盘 / 高",
           "keywords": [
             "WXG",
