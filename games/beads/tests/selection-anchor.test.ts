@@ -23,6 +23,7 @@ import {
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, beadColorOf, endpointOf, withAlpha } from '../src/view/palette.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { LIFT_SHADOW_ALPHA } from '../src/config/tuning.js';
 import { RenderModelBuilder, polygonVertices, type DrawCommand } from '../../../packages/framework/src/core/render/render-model.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -493,39 +494,47 @@ describe('E2 · 轻提示迁移与锚生命周期', () => {
 });
 
 
-// ── [WXG-T-237 v6.0 · 用户 2026-10-04 裁定「托盘还是还原之前颜色」] ──────────
+// ── [WXG-T-237 v6.0 · 用户 2026-10-04 裁定「托盘还是还原之前颜色」→ [WXG-T-1248 方案 D] 改判暖木] ──
 //
 // v5.0 曾把托盘底改成「格底（关卡主色 `edge`）」，用户看图后裁**还原**。
 // ⇒ 本批把 `mainColorIdx`（关卡主色字段）**一并删除**（随回滚无人消费 ⇒ 不留死代码），
-//    并用两条守卫把「托盘保持中性」钉死：
-//  ① 托盘面板 fill ≡ `palette.panel`（中性，不随关卡变）。
-//  ② **反向守卫**：面板 fill **不得等于任何关卡色的 `edge`** —— 若有人再把托盘底接回
-//     主色/目标色，此腿当场红（v5.0 的回归方向被封死）。
+//    并用两条守卫钉死「托盘 ⛔ 不随关卡色变」：
+//  ① 托盘外框**在案腿**：9-slice 位图 blit（`trayOuter9s`）或矢量回退（radiusPanel 木面 rect）
+//     至少其一在场；方案 D 后面板底为**暖木家族**（`WOOD_CONTROL_INK`），不再是 `palette.panel`。
+//  ② **反向守卫**：面板 fill **不得等于任何关卡色的 `edge`**，也**不得回 `palette.panel` 旧值**
+//     —— 前者封死 v5.0 回归方向，后者封死回退 EP12 纸面板前的旧中性底（与方案 D 新版面不符）。
 describe('托盘保持中性底（WXG-T-237 v6.0）', () => {
-  it('① 面板底 = palette.panel（中性，不随关卡色变）', () => {
+  it('① 外框在案：9-slice blit 或木面矢量回退（方案 D），⛔ 不再吃 palette.panel', () => {
     const h = mkHarness('wxgame.beads.test.tray-base-v60');
     const cmds = renderSnap(h.game.snapshot);
-    // [EP12-S3] 托盘面板纸化：圆角 18→radiusPanel(24)，判据改钉「面」图元 =
-    // radius 24 + panelBorder 描边（投影 rect 无描边、告警描边非 panelBorder，均被排除）。
+    // 面板宽是托盘外框独有尺（投影 rect 同宽但无描边，被 stroke 条件排除）。
+    const lay = trayLayout(1, h.game.tuning.width);
     const panel = cmds.filter(
       (c) =>
         c.kind === 'rect' &&
+        c.w === lay.panelW &&
         c.radius === UI_CONTAINER.radiusPanel &&
-        (c as { stroke?: string }).stroke === DEFAULT_PALETTE.panelBorder,
+        (c as { stroke?: string }).stroke === WOOD_CONTROL_INK.confirmStroke,
     ) as { fill?: string }[];
-    expect(panel.length, '托盘面板 rect 在场').toBeGreaterThan(0);
-    expect(panel.every((c) => c.fill === DEFAULT_PALETTE.panel), '面板 ≡ 中性 panel').toBe(true);
+    expect(panel.length, '托盘面板外框 rect（矢量回退腿）在场').toBeGreaterThan(0);
+    expect(
+      panel.every((c) => c.fill === WOOD_CONTROL_INK.confirmBg),
+      '面板底 = 方案 D 暖木家族（非 panel / 非关卡色）',
+    ).toBe(true);
   });
 
-  it('② ⛔ 反向守卫：面板底不得等于任何关卡色的 edge（封死 v5.0 回归方向）', () => {
+  it('② ⛔ 反向守卫：面板底不得等于任何关卡色的 edge，也不得回 palette.panel 旧值', () => {
     const h = mkHarness('wxgame.beads.test.tray-base-v60-guard');
     const cmds = renderSnap(h.game.snapshot);
+    const lay = trayLayout(1, h.game.tuning.width);
     const panel = cmds.filter(
       (c) =>
         c.kind === 'rect' &&
+        c.w === lay.panelW &&
         c.radius === UI_CONTAINER.radiusPanel &&
-        (c as { stroke?: string }).stroke === DEFAULT_PALETTE.panelBorder,
+        (c as { stroke?: string }).stroke != null,
     ) as { fill?: string }[];
+    expect(panel.length, '前置：面板外框 rect 在场').toBeGreaterThan(0);
     // 关卡色板所有 `edge`（格底色）—— 托盘底**必须**与之逐条不等
     const edgeSet = new Set<string>();
     for (const c of h.game.snapshot.cells) {
@@ -534,6 +543,9 @@ describe('托盘保持中性底（WXG-T-237 v6.0）', () => {
     expect(edgeSet.size, '测试关卡有目标色').toBeGreaterThan(0);
     for (const p of panel) {
       expect(edgeSet.has(p.fill ?? ''), '托盘底不得接回格底/主色').toBe(false);
+      expect(p.fill, '托盘底不得回 v6.0 旧中性 panel（方案 D 已改判暖木）').not.toBe(
+        DEFAULT_PALETTE.panel,
+      );
     }
   });
 });

@@ -13,16 +13,18 @@ import {
   BEAD_PITCH,
   DESIGN_H,
   DESIGN_W,
+  MENU_PLACEMENT,
   POWERUP_BAND,
   POWERUP_CARD_H,
   POWERUP_CARD_W,
   POWERUP_LABEL_H,
   TILE_BLEED,
+  TIMER_CAPSULE,
   TOUCH_MIN,
-  UI_CONTAINER,
   powerupCardRects,
   powerupLabelY,
 } from '../src/config/tuning.js';
+import { PLAY_PLAN_D_TOKENS } from '../src/config/wood-palette.js';
 import { POWERUP_LABELS } from '../src/systems/powerups.js';
 import { computeFitZoom } from '../src/systems/board-camera.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
@@ -263,28 +265,30 @@ describe('beads view model (control-manifest §8)', () => {
     }
   });
 
-  // BD-46（WXG-T-127）回归 + [EP12-S3]：normal 模式「LV n/N」上 LV 纸 chip（screens.md S1，
-  // 96×48 右内缩 22），锚 = chip 中心居中；净空判据不变（chip 左缘距胶囊右缘 ≈147px > 89px）。
-  it('BD-46 回归：HUD mode label anchors on the LV paper chip (centered, clear of the timer capsule)', () => {
+  // BD-46（WXG-T-127）回归 → [WXG-T-1254 用户令]：LV 纸 chip 退役，关标改闹钟胶囊下方
+  // **镂空居中**（「第X-X关 大关名 小关名」；无大关归属回退「第X/Y关」，sprint 保留 STAGE n）。
+  // BD-46 本体职责不变：关标恒**居中于胶囊轴**、与计时胶囊互不重叠（净空 22px 由绘制式钉死）。
+  it('BD-46 回归：HUD 关标镂空居中于闹钟胶囊下（不与计时胶囊重叠）', () => {
     const harness = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel()],
       saveKey: 'wxgame.beads.test.vm-t127b',
     });
     const commands = render(harness);
+    // 镂空文字四向描边影子同文本 ⇒ 取实体填充那一条（奶油金）。
     const label = commands.find(
-      (c) => c.kind === 'text' && /^LV |^STAGE /.test(c.text),
+      (c) =>
+        c.kind === 'text' &&
+        c.fill === PLAY_PLAN_D_TOKENS.hollowFill &&
+        (/^第\d+[-/]\d+关/.test(c.text) || /^STAGE \d+/.test(c.text)),
     ) as Extract<DrawCommand, { kind: 'text' }> | undefined;
-    expect(label, 'HUD 模式标签（LV n/N / STAGE n）未渲染').toBeDefined();
-    expect(label!.x).toBe(DESIGN_W - UI_CONTAINER.lvChipRightInset - UI_CONTAINER.lvChipW / 2);
+    expect(label, 'HUD 关标（第X-X关 / 第X/Y关 / STAGE n）未渲染').toBeDefined();
+    expect(label!.x).toBe(DESIGN_W / 2);
     expect(label!.align).toBe('center');
-    // chip 底在场：panel + panelBorder + radius_chip 12（无投影，非面板级）。
-    const chip = commands.find(
-      (c) => c.kind === 'rect' && c.w === UI_CONTAINER.lvChipW && c.h === UI_CONTAINER.lvChipH,
-    ) as Extract<DrawCommand, { kind: 'rect' }> | undefined;
-    expect(chip, 'LV 纸 chip 96×48 未渲染').toBeDefined();
-    expect(chip!.radius).toBe(UI_CONTAINER.radiusChip);
-    expect(chip!.stroke).toBe(DEFAULT_PALETTE.panelBorder);
+    // 锚式与 `drawHud` 同源：timerCy = gearCy（无安全区顶偏移时），infoY = 胶囊顶 − 22
+    // ⇒ 关标底恒在胶囊顶上方，间距 22px（BD-46 净空语义随 chip 退役改钉绘制式本身）。
+    const gearCy = DESIGN_H - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+    expect(label!.y).toBe(gearCy - TIMER_CAPSULE.h / 2 - 22);
   });
 
   // architecture-beads §4 规模账：指令数随格数线性增长。
