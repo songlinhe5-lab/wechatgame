@@ -53,9 +53,11 @@ import { setMenuBitmapResolver } from '../game/view/meta-view';
  * 一帧 `bead` 掉 1 而 `tile` 不变 ⇒ 标 `BEAD_DROP`（= 用户所见「槽突然空了」）。
  * 每个被 `_bail` 的 textureId 都单独打（K-216：warn-once 按原因会掩盖后犯 id）。
  */
-type BlitDbgRec = { tex: string; kind: 'tile' | 'bead' | 'other'; x: number; y: number; parent: string; sib: number; active: boolean };
+type BlitDbgRec = { tex: string; kind: 'tile' | 'bead' | 'other'; x: number; y: number; w: number; h: number; parent: string; sib: number; active: boolean };
 let _blitDbg = false;
 let _blitDbgRecs: BlitDbgRec[] = [];
+/** `[诊断 v2]` 上一帧的逐槽记录（比「池位↔命令映射是否稳」用；仅开关开时留）。 */
+let _blitDbgPrevRecs: BlitDbgRec[] = [];
 let _blitDbgBails: string[] = [];
 let _blitDbgFrame = 0;
 let _blitDbgPrevTile = -1;
@@ -597,16 +599,56 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             else if (r.kind === 'bead') beads++;
             if (!r.active) inactive++;
         }
-        // 间隙 ≤1px = 同一格（tile 带 bleed，中心仍同位）；bead 必须在 tile 之上
-        for (let i = 0; i + 1 < recs.length; i++) {
-            const t = recs[i]!;
-            const b = recs[i + 1]!;
-            if (t.kind !== 'tile' || b.kind !== 'bead') continue;
-            if (Math.abs(t.x - b.x) > 1 || Math.abs(t.y - b.y) > 1) continue;
+        // `[诊断 v2]` 旧的「发射序相邻」判定有洞：某帧序一旦变成 bead→tile，那对被 `continue`
+        // 跳过 ⇒ 空 `INV` 只证明「没查到」，不证明「层序没错」。现改按**中心分桶**配对
+        // （同格 tile/bead 中心差 ≤1px，格间距 ≥8px ⇒ 桶 6 不会串格），与发射序无关。
+        const bucket = new Map<string, { t?: BlitDbgRec; b?: BlitDbgRec; amb: boolean }>();
+        let adj = 0;
+        for (let i = 0; i < recs.length; i++) {
+            const r = recs[i]!;
+            if (r.kind === 'other') continue;
+            const key = `${Math.round(r.x / 6)}|${Math.round(r.y / 6)}`;
+            const cell = bucket.get(key) ?? { amb: false };
+            const which = r.kind === 'tile' ? 't' : 'b';
+            if (cell[which] !== undefined) cell.amb = true;
+            cell[which] = r;
+            bucket.set(key, cell);
+            const nx = recs[i + 1];
+            if (nx !== undefined && r.kind === 'tile' && nx.kind === 'bead'
+                && Math.abs(r.x - nx.x) <= 1 && Math.abs(r.y - nx.y) <= 1) adj += 1;
+        }
+        let pairs = 0;
+        let amb = 0;
+        for (const cell of bucket.values()) {
+            const t = cell.t;
+            const b = cell.b;
+            if (cell.amb) amb += 1;
+            if (t === undefined || b === undefined) continue;
+            pairs += 1;
             if (rank(b.parent) < rank(t.parent) || (b.parent === t.parent && b.sib <= t.sib)) {
                 if (bad.length < 4) bad.push(`${t.tex} ${t.parent}/${t.sib} -> ${b.tex} ${b.parent}/${b.sib}`);
             }
         }
+        const seq = recs.slice(0, 8).map((r) => r.kind.charAt(0)).join('');
+        // `[诊断 v2]` 逐槽与上一帧比：`tex` = 同槽换纹理的次数（0 ⇒ 池位↔命令映射稳定），
+        // `dx/dy/dw/dh` = 该轴最大变化量（个位数以下 ⇒ 浮点抖动或微动画；几十 ⇒ 映射错乱）。
+        let dTex = 0;
+        let mdx = 0;
+        let mdy = 0;
+        let mdw = 0;
+        let mdh = 0;
+        const prevRecs = _blitDbgPrevRecs;
+        const common = Math.min(prevRecs.length, recs.length);
+        for (let i = 0; i < common; i++) {
+            const p = prevRecs[i]!;
+            const c = recs[i]!;
+            if (p.tex !== c.tex) dTex += 1;
+            mdx = Math.max(mdx, Math.abs(c.x - p.x));
+            mdy = Math.max(mdy, Math.abs(c.y - p.y));
+            mdw = Math.max(mdw, Math.abs(c.w - p.w));
+            mdh = Math.max(mdh, Math.abs(c.h - p.h));
+        }
+        const rd = (v: number): string => (v < 0.01 ? '0' : v.toFixed(2));
         const dB = _blitDbgPrevBead < 0 ? 0 : beads - _blitDbgPrevBead;
         const dT = _blitDbgPrevTile < 0 ? 0 : tiles - _blitDbgPrevTile;
         // `[WXG-T-951 修订 · 诊断]` 两行 dump 都走 `console.warn`：真机/工具 Console 面板常默认只
@@ -616,6 +658,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             `[blitdbg] f${_blitDbgFrame} used=${this._used} tile=${tiles} bead=${beads} ` +
                 `dT=${dT} dB=${dB} inactive=${inactive} bail=${bails.length}` +
                 (dB < 0 && dT === 0 ? ' BEAD_DROP' : '') +
+                ` pairs=${pairs} amb=${amb} adj=${adj} seq=${seq}` +
+                ` slotΔ tex=${dTex} dx=${rd(mdx)} dy=${rd(mdy)} dw=${rd(mdw)} dh=${rd(mdh)}` +
                 (bad.length ? ` INV=${bad.join(' | ')}` : '');
         console.warn(_lastUsedLine);
         _lastBailLine = bails.length ? `[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}` : '';
@@ -634,6 +678,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         _setterHits.setOpacity = 0;
         _blitDbgPrevTile = tiles;
         _blitDbgPrevBead = beads;
+        _blitDbgPrevRecs = _blitDbgRecs;
         _blitDbgRecs = [];
         _blitDbgBails = [];
     }
@@ -854,6 +899,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             kind: /tile/.test(cmd.textureId) ? 'tile' : /bead/.test(cmd.textureId) ? 'bead' : 'other',
             x: x + cmd.w / 2,
             y: y + cmd.h / 2,
+            w: cmd.w,
+            h: cmd.h,
             parent: this._clipOn && this._clipLayer ? 'clip' : (below ? 'atlas' : 'ui'),
             sib: sp.node.parent?.children.indexOf(sp.node) ?? -1,
             active: sp.node.active,
