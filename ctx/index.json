@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "942e9afe792fc9e8c18fb70ed758233a8e5f62a5159ab20013e4cea8ae34b806",
+      "sha256": "75fb3d108baec4e2d53654f3601bfb6962296e1a78e773e01b33fbe48098989b",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 579070 16436 normal",
+          "summary": "1 production/TASKS-DETAIL.md 579481 16438 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "c842da6d789fed5b5c7cd6e9ebbc01f388e8318321fb5d6bbd9903df64b642a7",
+      "sha256": "e702995cad54a3b6801d01fd83eb1433768ebef64c2747ea11b64461e1b5d0e4",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 537 行 / 171059 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 537 行 / 171341 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16436 行 / 579070 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16438 行 / 579481 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16437 · §WXG-T-1245=16234+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16439 · §WXG-T-1245=16234+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81469,17 +81469,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 579070,
-      "lines": 16436,
-      "sha256": "957ef542ede3238e6734873b0a00ea232e650fc556508c0e9384db14da74d1b3",
+      "tokens": 579481,
+      "lines": 16438,
+      "sha256": "a9bce8ac29d47f91b5d9efd8bfe83cc9bdd302915e64f2005ff788c366af05a1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16437,
-          "tokens": 579054,
+          "endLine": 16439,
+          "tokens": 579464,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -101903,11 +101903,14 @@
           "anchor": "§WXG-T-1258",
           "level": 2,
           "startLine": 16427,
-          "endLine": 16437,
-          "tokens": 451,
-          "summary": "状态：🔄 规划就绪（待执行端施工，Base 9a059d85d310ccd588b76145654d01357d443",
+          "endLine": 16439,
+          "tokens": 862,
+          "summary": "状态：✅ 完成（2026-12-12 · 二轮盲审 PASS）（Antigravity/Neon 规划/盲审轨，Base",
           "keywords": [
             "WXG",
+            "PASS",
+            "Antigravity",
+            "Neon",
             "Base"
           ]
         }
@@ -101915,9 +101918,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 171059,
+      "tokens": 171341,
       "lines": 537,
-      "sha256": "0d9bd462ef2df1a92ec0d0d3ce8761482c08e0a2aeb2256a97fdef5bdbe989b9",
+      "sha256": "506c7848890c131fddb761868bf4ade93fc555a5cd39d440e4ed41ca94be4aa0",
       "tier": "hot",
       "sections": [
         {
@@ -101925,7 +101928,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 538,
-          "tokens": 171050,
+          "tokens": 171332,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -146804,9 +146807,9 @@
     },
     {
       "path": "production/specs/beads-zoom-60fps-polish/checklist.md",
-      "tokens": 799,
+      "tokens": 1357,
       "lines": 32,
-      "sha256": "eedd976138364a2a8df6c006e561369bbeda7a81bcf2f5c676bd8d99011dd3ca",
+      "sha256": "e7ba97977ef026a875238b69142813b8189f3693f825928e42a64aefed37612b",
       "tier": "normal",
       "sections": [
         {
@@ -146814,7 +146817,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 33,
-          "tokens": 767,
+          "tokens": 1325,
           "summary": "关联：production/specs/beads-zoom-60fps-polish/spec.md ｜ tasks.",
           "keywords": [
             "Checklist",
@@ -146830,8 +146833,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 147,
-          "summary": "[ ] 全部修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带并发工作树既有未提交改动）",
+          "tokens": 233,
+          "summary": "[x] 全部修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带并发工作树既有未提交改动）——本单改动 ",
           "keywords": [
             "§4",
             "spec",
@@ -146843,8 +146846,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 15,
-          "tokens": 170,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta，且未在 src/ 下新增 .ts 文件（零新",
+          "tokens": 274,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，且未在 src/ 下新增 .ts 文件（零新",
           "keywords": [
             "scene",
             "prefab",
@@ -146859,8 +146862,8 @@
           "level": 2,
           "startLine": 16,
           "endLine": 23,
-          "tokens": 161,
-          "summary": "[ ] 测试文件真实断言了 spec.md §6 全部 5 类场景（未削弱既有断言，ADR-0024 J-2 独立快照契",
+          "tokens": 447,
+          "summary": "[x] 测试文件真实断言了 spec.md §6 全部 5 类场景（未削弱既有断言，ADR-0024 J-2 独立快照契",
           "keywords": [
             "§6",
             "spec",
@@ -146874,8 +146877,8 @@
           "level": 2,
           "startLine": 24,
           "endLine": 28,
-          "tokens": 109,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 framework:sync:check 通过（5 ",
+          "tokens": 177,
+          "summary": "[x] 已执行 pnpm run framework:sync 且 framework:sync:check 通过（5 ",
           "keywords": [
             "pnpm",
             "run",
@@ -146890,8 +146893,8 @@
           "level": 2,
           "startLine": 29,
           "endLine": 33,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 103,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
@@ -147138,17 +147141,17 @@
     },
     {
       "path": "production/specs/beads-zoom-60fps-polish/tasks.md",
-      "tokens": 2254,
-      "lines": 69,
-      "sha256": "a91c9ba70edf392d32dc7864b94960498e4a3ee05b77970f75f01ea182fcb117",
+      "tokens": 3977,
+      "lines": 99,
+      "sha256": "ae8c9ccbf5f6ea4332fa1d55e5a946f604bd3322861ce603a5f8b733cb57c3c8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 快速缩放冲 60fps：帧指纹去反射、命令对象池复用与离屏滞后回收",
           "level": 1,
           "startLine": 1,
-          "endLine": 70,
-          "tokens": 2223,
+          "endLine": 100,
+          "tokens": 3946,
           "summary": "关联 Spec：production/specs/beads-zoom-60fps-polish/spec.md ｜ T",
           "keywords": [
             "Tasks",
@@ -147180,8 +147183,8 @@
           "level": 2,
           "startLine": 15,
           "endLine": 61,
-          "tokens": 1770,
-          "summary": "[ ] Task 1: RenderModelBuilder 单态 signature()、字符串/冻结 fx 哈希缓存",
+          "tokens": 1847,
+          "summary": "[x] Task 1: RenderModelBuilder 单态 signature()、字符串/冻结 fx 哈希缓存",
           "keywords": [
             "Tasks",
             "Task",
@@ -147205,8 +147208,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 67,
-          "endLine": 70,
-          "tokens": 38,
+          "endLine": 100,
+          "tokens": 1683,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

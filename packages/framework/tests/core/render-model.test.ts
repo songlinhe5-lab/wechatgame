@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import {
   polygonVertices,
   RenderModelBuilder,
+  type BlitCommand,
+  type BlitFx,
   type PolygonCommand,
   type RenderModel,
+  type UiSegment,
 } from '../../src/core/render/render-model.js';
 
 describe('RenderModelBuilder', () => {
@@ -425,5 +428,258 @@ describe('RenderModelBuilder.setBackPan（WXG-T-1115）', () => {
     expect(sig(0.5, 0)).not.toBe(base);
     expect(sig(0, -3)).not.toBe(base);
     expect(sig(undefined, undefined)).not.toBe(base);
+  });
+});
+
+// ── `[WXG-T-1258]` 单态 signature + 字符串/冻结 fx 哈希缓存 + blit 槽池 + endLive ──
+describe('RenderModelBuilder WXG-T-1258（spec §6 场景 1：单态 signature 全命令覆盖与可变/冻结 fx 语义）', () => {
+  /** 可调字段的全体 12 种 DrawCommand 帧（含 text.shadow、back、overTiles、fx）。 */
+  interface All12Fields {
+    shadowOffsetY: number;
+    lineBack: boolean;
+    overTiles: boolean;
+    containerId: string;
+    segment: UiSegment;
+    fxBase: string;
+  }
+  const BASE12: All12Fields = {
+    shadowOffsetY: 2,
+    lineBack: true,
+    overTiles: true,
+    containerId: 'modal:pause',
+    segment: 'hud',
+    fxBase: '#123456',
+  };
+
+  /** 按字段集填充一帧（覆盖全部 12 种命令 kind）。 */
+  const fillAll12 = (b: RenderModelBuilder, f: All12Fields, fx: Record<string, unknown>): void => {
+    b.setBackground('#111111');
+    b.rect(0, 0, 10, 10, { fill: '#fff', stroke: '#000', lineWidth: 2, radius: 3, alpha: 0.5, back: true });
+    b.circle(5, 5, 2, { fill: '#f00', stroke: '#0f0', lineWidth: 1, alpha: 0.25 });
+    b.line(0, 0, 10, 10, '#00f', 2, 0.75, f.lineBack);
+    b.text(1, 2, 'hello', {
+      fill: '#fff', font: '16px sans', align: 'center', baseline: 'middle', alpha: 0.9,
+      shadow: { color: '#000', offsetX: 1, offsetY: f.shadowOffsetY, blur: 3 },
+    });
+    b.polygon([0, 0, 10, 0, 5, 10], { fill: '#00f', stroke: '#000', lineWidth: 1, alpha: 0.5, back: false, overTiles: f.overTiles });
+    b.blit('tex:bead:facet', 3, 4, 30, 30, { alpha: 0.8, fx: fx as unknown as BlitFx });
+    b.clip(0, 0, 50, 50);
+    b.unclip();
+    b.beginContainer(f.containerId);
+    b.endContainer();
+    b.beginSegment(f.segment);
+    b.endSegment();
+    b.polygon3(0, 0, 1, 0, 0, 1, { fill: '#abc' });
+  };
+
+  /** 与 App._render 新序同构：begin → 填 → signature（门控前移后不再依赖 end()）。 */
+  const sigAll12 = (b: RenderModelBuilder, f: All12Fields, fx: Record<string, unknown>): number => {
+    b.begin();
+    fillAll12(b, f, fx);
+    return b.signature();
+  };
+
+  it('全 12 种命令同内容逐帧重建 ⇒ 指纹严格相等（门控前提）', () => {
+    const b = new RenderModelBuilder(100, 100);
+    const fx: Record<string, unknown> = { base: BASE12.fxBase, matrix: [1, 2, 3], flag: true };
+    const first = sigAll12(b, BASE12, fx);
+    expect(sigAll12(b, BASE12, fx)).toBe(first);
+    expect(sigAll12(b, BASE12, fx)).toBe(first);
+  });
+
+  it('任一已知字段变更（shadow.offsetY / line.back / overTiles / container.id / segment）⇒ 指纹必变', () => {
+    const b = new RenderModelBuilder(100, 100);
+    const fx: Record<string, unknown> = { base: BASE12.fxBase, matrix: [1, 2, 3], flag: true };
+    const base = sigAll12(b, BASE12, fx);
+    expect(sigAll12(b, { ...BASE12, shadowOffsetY: 3 }, fx)).not.toBe(base);
+    expect(sigAll12(b, { ...BASE12, lineBack: false }, fx)).not.toBe(base);
+    expect(sigAll12(b, { ...BASE12, overTiles: false }, fx)).not.toBe(base);
+    expect(sigAll12(b, { ...BASE12, containerId: 'modal:settings' }, fx)).not.toBe(base);
+    expect(sigAll12(b, { ...BASE12, segment: 'modal' }, fx)).not.toBe(base);
+  });
+
+  it('未冻结 fx 原地改字段 ⇒ 指纹必变（实时哈希防误缓存）；数组载荷逐元素敏感', () => {
+    const b = new RenderModelBuilder(100, 100);
+    const fx: Record<string, unknown> = { base: '#ffffff', matrix: [1, 2, 3] };
+    const base = sigAll12(b, BASE12, fx);
+    // 同一 fx 对象引用、原地改 base ⇒ 旧身份缓存口径会漏判，实时哈希必判脏（K-102 宁多画）。
+    fx.base = '#654321';
+    expect(sigAll12(b, BASE12, fx)).not.toBe(base);
+    // 数组载荷元素变化同样敏感。
+    const base2 = sigAll12(b, BASE12, fx);
+    fx.matrix = [1, 2, 4];
+    expect(sigAll12(b, BASE12, fx)).not.toBe(base2);
+  });
+
+  it('冻结 fx 按对象身份缓存：同袋同指纹，换冻结袋指纹必变', () => {
+    const b = new RenderModelBuilder(100, 100);
+    const frozenA = Object.freeze({ base: '#ffffff', matrix: [1, 2, 3] });
+    const frozenB = Object.freeze({ base: '#ffffff', matrix: [1, 2, 4] });
+    const base = sigAll12(b, BASE12, frozenA);
+    // 同一冻结袋（缓存命中路径）⇒ 稳定。
+    expect(sigAll12(b, BASE12, frozenA)).toBe(base);
+    // 不同冻结袋 ⇒ 必脏。
+    expect(sigAll12(b, BASE12, frozenB)).not.toBe(base);
+  });
+
+  it('字符串哈希缓存超上限（>1024 唯一串）不抛错、清空回填后指纹仍确定', () => {
+    const b = new RenderModelBuilder(100, 100);
+    const sigWith = (id: string): number => {
+      b.begin();
+      b.blit(id, 0, 0, 10, 10);
+      return b.signature();
+    };
+    const probe = sigWith('tex:probe'); // 洪泛前
+    for (let i = 0; i < 1200; i += 1) sigWith(`tex:${i}`); // 超过 1024 ⇒ 缓存至少清空一轮
+    expect(sigWith('tex:probe')).toBe(probe); // 清空回填后内容确定 ⇒ 同指纹（无状态泄漏）
+  });
+});
+
+describe('RenderModelBuilder WXG-T-1258（spec §6 场景 2：reuseCommands + endLive 稳态零扩容与跨帧零串味）', () => {
+  it('两帧各 500 blit：帧间 blitPoolCapacity 零扩容，第 2 帧 alpha/fx 全 undefined（零串味）', () => {
+    const b = new RenderModelBuilder(100, 100, { reuseCommands: true });
+    b.begin();
+    for (let i = 0; i < 500; i += 1) b.blit(`tex:${i % 8}`, i, 0, 10, 10, { alpha: 0.5, fx: { base: '#fff' } });
+    const m1 = b.endLive();
+    expect(m1.commands).toHaveLength(500);
+    expect((m1.commands[0] as BlitCommand).alpha).toBe(0.5);
+    const cap1 = b.blitPoolCapacity;
+    expect(cap1).toBe(500);
+
+    b.begin();
+    for (let i = 0; i < 500; i += 1) b.blit(`tex:${i % 8}`, i, 0, 10, 10);
+    const m2 = b.endLive();
+    expect(b.blitPoolCapacity, '稳态零扩容（零新对象分配）').toBe(cap1);
+    for (let i = 0; i < 500; i += 1) {
+      const blit = m2.commands[i] as BlitCommand;
+      expect(blit.kind).toBe('blit');
+      expect(blit.textureId, `第 ${i} 条 textureId 正确覆写`).toBe(`tex:${i % 8}`);
+      expect(blit.x, `第 ${i} 条坐标正确覆写`).toBe(i);
+      expect(blit.alpha, `第 ${i} 条 alpha 跨帧清零`).toBeUndefined();
+      expect(blit.fx, `第 ${i} 条 fx 跨帧清零`).toBeUndefined();
+    }
+    // JSON 口径：缺省字段不落序列化（undefined 不落 JSON ⇒ 封箱基线零漂移）。
+    expect(JSON.stringify(m2.commands[0])).not.toContain('"alpha"');
+    expect(JSON.stringify(m2.commands[0])).not.toContain('"fx"');
+  });
+
+  it('reuseCommands 帧指纹：同内容同指纹，alpha/fx/坐标任一变更判脏（槽池复用不破坏门控）', () => {
+    const b = new RenderModelBuilder(100, 100, { reuseCommands: true });
+    const sigOf = (alpha: number | undefined, base: string | undefined): number => {
+      b.begin();
+      b.blit('tex', 0, 0, 10, 10, alpha === undefined && base === undefined ? undefined : { alpha, fx: base === undefined ? undefined : { base } });
+      return b.signature();
+    };
+    const clean = sigOf(0.5, '#fff');
+    expect(sigOf(0.5, '#fff')).toBe(clean);
+    expect(sigOf(0.6, '#fff')).not.toBe(clean);
+    expect(sigOf(0.5, '#eee')).not.toBe(clean);
+    expect(sigOf(undefined, undefined)).not.toBe(clean);
+  });
+
+  it('endLive 活视图契约：外壳复用、commands 直指内部数组、空帧共享空表、字段缺省 undefined', () => {
+    const b = new RenderModelBuilder(320, 480);
+    b.begin('#123456');
+    b.setBackPan(5, 6);
+    b.setTransform(1.5, 10, 20);
+    b.polygon([0, 0, 4, 0, 0, 3], { fill: '#fff' });
+    const live = b.endLive();
+    expect(live.designWidth).toBe(320);
+    expect(live.designHeight).toBe(480);
+    expect(live.background).toBe('#123456');
+    expect(live.transform).toEqual({ scale: 1.5, anchorX: 10, anchorY: 20 });
+    expect(live.backPan).toEqual({ x: 5, y: 6 });
+    expect(live.commands).toHaveLength(1);
+    expect(Array.from(live.vertices)).toEqual([0, 0, 4, 0, 0, 3]);
+    // commands 直指内部数组：同帧多次 endLive 同引用（零拷贝）。
+    expect(b.endLive().commands).toBe(live.commands);
+    expect(b.endLive().vertices).toBe(live.vertices);
+
+    // 恒等变换 + 无 backPan 帧：字段缺省（外壳不产出小对象），内容照常可读。
+    b.begin();
+    b.rect(0, 0, 1, 1, { fill: '#fff' });
+    const idle = b.endLive();
+    expect(idle.transform).toBeUndefined();
+    expect(idle.backPan).toBeUndefined();
+    expect(idle.background).toBeUndefined();
+    expect(idle.vertices.length).toBe(0);
+
+    // 空顶点帧与 end() 共享同一 EMPTY_VERTS 引用（恒零分配）。
+    b.begin();
+    b.rect(0, 0, 1, 1, { fill: '#fff' });
+    expect(b.end().vertices).toBe(b.endLive().vertices);
+  });
+
+  it('默认构造（无 options）end() 仍冻结独立快照（ADR-0024 J-2 逐字保留；复用模式不开启）', () => {
+    const b = new RenderModelBuilder(10, 10);
+    b.begin();
+    b.blit('tex', 0, 0, 5, 5, { alpha: 0.5 });
+    const first = b.end();
+    expect(Object.isFrozen(first)).toBe(true);
+    expect(Object.isFrozen(first.commands)).toBe(true);
+    b.begin();
+    b.blit('tex2', 1, 1, 6, 6);
+    expect((first.commands[0] as BlitCommand).textureId).toBe('tex');
+    expect((first.commands[0] as BlitCommand).alpha).toBe(0.5);
+    // 默认不复用：新建命令对象（跨帧引用零共享）。
+    expect(b.blitPoolCapacity).toBe(0);
+  });
+});
+
+// ── `[T-Fix-02]` 反碰撞：可选字段存在位图（同值不同字段组合指纹严格不等）────
+describe('RenderModelBuilder T-Fix-02（signature 可选字段存在位图，消字段互换碰撞）', () => {
+  const b = new RenderModelBuilder(100, 100);
+  const sig = (fill: () => void): number => {
+    b.begin();
+    fill();
+    return b.signature();
+  };
+
+  it('rect：fill vs stroke 同值互换指纹必变', () => {
+    expect(sig(() => b.rect(0, 0, 10, 10, { stroke: '#fff' })))
+      .not.toBe(sig(() => b.rect(0, 0, 10, 10, { fill: '#fff' })));
+  });
+
+  it('rect：lineWidth / radius / alpha / back 同值（1）四种字段两两不等', () => {
+    const lw = sig(() => b.rect(0, 0, 10, 10, { lineWidth: 1 }));
+    const radius = sig(() => b.rect(0, 0, 10, 10, { radius: 1 }));
+    const alpha = sig(() => b.rect(0, 0, 10, 10, { alpha: 1 }));
+    const back = sig(() => b.rect(0, 0, 10, 10, { back: true }));
+    expect(new Set([lw, radius, alpha, back]).size, '四种同值字段指纹两两互异').toBe(4);
+  });
+
+  it('circle：fill vs stroke 同值互换指纹必变', () => {
+    expect(sig(() => b.circle(5, 5, 2, { stroke: '#f00' })))
+      .not.toBe(sig(() => b.circle(5, 5, 2, { fill: '#f00' })));
+  });
+
+  it('line：alpha=1 vs back=true（旧实现同为量化 1 ⇒ 碰撞）指纹必变', () => {
+    expect(sig(() => b.line(0, 0, 10, 10, '#0f0', 1, 1)))
+      .not.toBe(sig(() => b.line(0, 0, 10, 10, '#0f0', 1, undefined, true)));
+  });
+
+  it('polygon：back=true vs overTiles=true（同为布尔 1 ⇒ 碰撞）指纹必变', () => {
+    expect(sig(() => b.polygon3(0, 0, 4, 0, 0, 3, { back: true })))
+      .not.toBe(sig(() => b.polygon3(0, 0, 4, 0, 0, 3, { overTiles: true })));
+  });
+
+  it('text：fill vs font 同值互换必变；shadow 有无与 shadow.blur 有无亦各自敏感', () => {
+    expect(sig(() => b.text(1, 2, 'hi', { font: '#fff' })))
+      .not.toBe(sig(() => b.text(1, 2, 'hi', { fill: '#fff' })));
+    const noShadow = sig(() => b.text(1, 2, 'hi', { fill: '#fff' }));
+    const withShadow = sig(() => b.text(1, 2, 'hi', { fill: '#fff', shadow: { color: '#000', offsetX: 1, offsetY: 2 } }));
+    expect(withShadow).not.toBe(noShadow);
+    expect(sig(() => b.text(1, 2, 'hi', { fill: '#fff', shadow: { color: '#000', offsetX: 1, offsetY: 2, blur: 0 } })))
+      .not.toBe(withShadow);
+  });
+
+  it('blit：alpha vs fx 存在位图互异；缺省（双无）与单有必变', () => {
+    const clean = sig(() => b.blit('tex', 0, 0, 10, 10));
+    const withAlpha = sig(() => b.blit('tex', 0, 0, 10, 10, { alpha: 1 }));
+    const withFx = sig(() => b.blit('tex', 0, 0, 10, 10, { fx: { base: '#fff' } }));
+    expect(withAlpha).not.toBe(clean);
+    expect(withFx).not.toBe(clean);
+    // 同值不同字段（alpha 数字 1 vs fx 袋哈希）亦不等。
+    expect(withAlpha).not.toBe(withFx);
   });
 });

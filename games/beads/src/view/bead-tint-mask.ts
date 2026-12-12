@@ -226,6 +226,17 @@ export const WORLD_COORD_EPS = 0.02;
  */
 export const WORLD_POOL_KEY_CAP = 6144;
 
+/**
+ * `[WXG-T-1258]` 世界槽位**离屏滞后停用窗口**（帧）：快速缩放/滑杆往复时，
+ * 视口边缘格高频跨越屏界 ⇒ 旧「离屏当帧即停用」触发批量 `onEnable`/`onDisable`
+ * 翻转尖峰与渲染批重建。连续离屏 ≤ 本窗口帧数期间 `endFrame` 零停用回调、
+ * 回屏直接命中原槽（`frame - slotFrame > 窗口` 才停用）。
+ *
+ * ⚠ `deactivateAll`（切菜单/失活收口）**无视本窗口**立即全停 —— K-256：弃用层
+ * 必须留显式收口路径，切页零残珠。
+ */
+export const WORLD_DEACTIVATE_GRACE_FRAMES = 10;
+
 /** 底 tile 的 **1× 局部边长**：`BEAD_PITCH + TILE_BLEED × 2`（= 33，冻结常量派生）。 */
 export const WORLD_TILE_LOCAL_SIZE = BEAD_PITCH + TILE_BLEED * 2;
 
@@ -303,6 +314,44 @@ export function quantizeWorldSlotKey(localCx: number, localCy: number, isTile: b
 }
 
 /**
+ * `[T-Fix-01]` 世界槽位**完全离屏**判据（纯函数，热路径零分配）。
+ *
+ * 槽位局部中心 `(localCx, localCy)` 经世界正变换回屏幕系
+ * （`sx = panX + localCx * scale`），半尺寸随缩放 `halfW = localW * 0.5 * scale`；
+ * **完全离屏**（矩形整体在视口外，含严格不等号：压边 = 仍可见）才返回 `true`。
+ *
+ * @returns `true` = 槽可滞后停用（等镜头回移复用）；`false` = 屏内（含压边）或
+ *          入参非法（非有限 / `viewW|viewH|scale <= 0`）⇒ 调用方必须**当帧立即停用**
+ *          （安全回退：屏内消失珠 / 重入视口槽不得滞后残留，⛔ 宁多停不鬼影）。
+ */
+export function isWorldSlotOffscreen(
+    localCx: number,
+    localCy: number,
+    localW: number,
+    localH: number,
+    panX: number,
+    panY: number,
+    scale: number,
+    viewW: number,
+    viewH: number,
+): boolean {
+    if (
+        !Number.isFinite(localCx) || !Number.isFinite(localCy)
+        || !Number.isFinite(localW) || !Number.isFinite(localH)
+        || !Number.isFinite(panX) || !Number.isFinite(panY)
+        || !Number.isFinite(scale) || !Number.isFinite(viewW) || !Number.isFinite(viewH)
+        || viewW <= 0 || viewH <= 0 || scale <= 0
+    ) {
+        return false;
+    }
+    const sx = panX + localCx * scale;
+    const sy = panY + localCy * scale;
+    const halfW = localW * 0.5 * scale;
+    const halfH = localH * 0.5 * scale;
+    return sx + halfW < 0 || sx - halfW > viewW || sy + halfH < 0 || sy - halfH > viewH;
+}
+
+/**
  * 按键复用槽位池（稳态零翻转的**主池**；与载体既有顺序前缀 `_pool` 互不干扰）。
  *
  * - `acquireSlot`：Map 命中且该主槽**本帧未被同键命令占用** ⇒ 原槽复用（稳态可见格
@@ -310,9 +359,12 @@ export function quantizeWorldSlotKey(localCx: number, localCy: number, isTile: b
  *   ⛔ 不覆写主槽帧戳；键表未命中 ⇒ 追加新槽（`size < keyCap` 时 O(1)），封顶后复用
  *   死槽（线性扫描，罕见路径 —— ponytail: 全活跃兜底 = 复用尾槽，理论不可达：世界池
  *   活跃槽 ≤ 盘面 blit 数 ≈ 1.8k << 6144，升级路径 = LRU 淘汰）。
- * - `beginFrame` / `endFrame` 与载体帧边界同序配对：`endFrame` 只停用「上帧活跃且
- *   本帧未命中」的槽（差分复用契约，同 `CocosBlitCarrierLike.endFrame` 语义）；
- *   `deactivateAll` = 切离对局/失活时全停（K-256：弃用层必须留显式收口路径）。
+ * - `beginFrame` / `endFrame` 与载体帧边界同序配对：`endFrame` 只停用「本帧未命中
+ *   且连续离屏已超过滞后窗口（`frame - slotFrame > graceFrames`）」的槽（差分复用
+ *   契约 + `[WXG-T-1258]` 离屏滞后窗口；窗口默认 0 = 旧行为逐字不变）；撞键的
+ *   溢出槽 ⛔ 不写键映射（主键 → 主槽映射保持稳定）；
+ *   `deactivateAll` = 切离对局/失活时全停（**无视滞后窗口**，K-256：弃用层必须
+ *   留显式收口路径，切菜单零残珠）。
  * - 热路径零临时对象/数组分配（标量档案 + 引擎 Map 之外零 `new`）。
  */
 export class WorldKeyedSlotPool {
@@ -321,11 +373,16 @@ export class WorldKeyedSlotPool {
     private readonly _slotFrame: number[] = [];
     private readonly _slotLive: boolean[] = [];
     private readonly _keyCap: number;
+    /** 离屏滞后停用窗口（帧）；非有限/负数按 0 钳位（退回即帧停用行为）。 */
+    private readonly _graceFrames: number;
     private _frame = 0;
     private _size = 0;
 
-    constructor(keyCap: number = WORLD_POOL_KEY_CAP) {
+    constructor(keyCap: number = WORLD_POOL_KEY_CAP, graceFrames: number = 0) {
         this._keyCap = keyCap;
+        // `[WXG-T-1258]` 非法入参降级：非有限 / ≤ 0 ⇒ 钳 0，杜绝 NaN 比较永假导致
+        // 槽位永不停用的内存泄漏（spec §6 场景 5）。
+        this._graceFrames = Number.isFinite(graceFrames) && graceFrames > 0 ? Math.floor(graceFrames) : 0;
     }
 
     /** 已分配总槽位数（含已停用待复用的死槽；封顶 = `keyCap`）。 */
@@ -381,13 +438,27 @@ export class WorldKeyedSlotPool {
         return this._size - 1;
     }
 
-    /** 帧末：仅对「上帧活跃且本帧未命中」的槽回调停用并清活（稳态零回调）。 */
-    endFrame(onDeactivate: (slot: number) => void): void {
+    /**
+     * 帧末：仅对「本帧未命中」的槽判定停用 —— 连续离屏帧数超过滞后窗口（`graceFrames`）
+     * 或 `canDefer` 判定不可滞后（`[T-Fix-01]` 屏内消失 / 重入视口槽）时清活并回调。
+     * （`graceFrames = 0` 且不传 `canDefer` 时 `frame - slotFrame > 0` ⟺
+     * `slotFrame !== frame`，与旧「上帧活跃且本帧未命中」逐字等价 ⇒ 既有单测零漂移。）
+     *
+     * @param canDefer 可选槽位判据（`[T-Fix-01]`）：返回 `true` = 槽**完全离屏**，
+     *        可在窗口内滞后保留等回屏复用；返回 `false` = 屏内（含压边）⇒ **当帧立即
+     *        停用**（屏内移除珠不得滞留鬼影；`dirtyGate` 静帧跳帧下 `endFrame` 不再被调，
+     *        滞后残留会变永久鬼影）。外层先判 `slotFrame !== frame` ⇒ 本帧已命中的槽
+     *        无论 `canDefer` 取值都不会被误停。不传 = 纯窗口口径（向后兼容）。
+     */
+    endFrame(onDeactivate: (slot: number) => void, canDefer?: (slot: number) => boolean): void {
         const frame = this._frame;
+        const grace = this._graceFrames;
         for (let i = 0; i < this._size; i += 1) {
             if (this._slotLive[i] && this._slotFrame[i] !== frame) {
-                this._slotLive[i] = false;
-                onDeactivate(i);
+                if ((frame - this._slotFrame[i]!) > grace || (canDefer !== undefined && !canDefer(i))) {
+                    this._slotLive[i] = false;
+                    onDeactivate(i);
+                }
             }
         }
     }

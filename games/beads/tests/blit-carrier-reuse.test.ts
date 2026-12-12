@@ -201,13 +201,34 @@ describe('WXG-T-1257 棋盘世界腿（静态门）', () => {
 
     it('WorldKeyedSlotPool 与 WORLD_COORD_EPS 已接入；endFrame 含世界池收口（K-256）', () => {
         expect(src).toContain("from '../game/view/bead-tint-mask'");
-        expect(src).toContain('private readonly _worldPool = new WorldKeyedSlotPool();');
+        // `[WXG-T-1258]` 离屏滞后窗口接入：世界池以键表上限 + grace 窗口两参实例化
+        //（快速缩放边缘格高频跨屏界 ⇒ ≤10 帧离屏零 active 翻转尖峰）。
+        expect(src).toContain(
+            'private readonly _worldPool = new WorldKeyedSlotPool(WORLD_POOL_KEY_CAP, WORLD_DEACTIVATE_GRACE_FRAMES);',
+        );
+        expect(src).toContain('WORLD_DEACTIVATE_GRACE_FRAMES');
         expect(world).toContain('mapWorldBlitToLocal(');
         expect(world).toContain('quantizeWorldSlotKey(');
         expect(world).toContain('> WORLD_COORD_EPS');
         expect(world).not.toContain('setSiblingIndex');
         expect(src).toContain('this._worldPool.beginFrame();');
-        expect(src).toContain('if (this._worldActive) this._worldPool.endFrame(this._worldDeactivate);');
+        expect(src).toContain('if (this._worldActive) this._worldPool.endFrame(this._worldDeactivate, this._worldCanDefer);');
         expect(src).toContain('else this._worldPool.deactivateAll(this._worldDeactivate);');
+    });
+
+    it('`[T-Fix-01]` 屏内鬼影修复接线：_worldCanDefer 复用回调 + isWorldSlotOffscreen + 视口宽高缓存', () => {
+        // 纯函数判据从 bead-tint-mask 共源导入（与 Node 单测同源，K-110）。
+        expect(src).toContain('isWorldSlotOffscreen');
+        // 判据回调 = 实例字段复用（⛔ 帧内建闭包 = 每帧一次分配）。
+        expect(src).toContain('private readonly _worldCanDefer = (slot: number): boolean => {');
+        // 吃池位档案：节点位置（局部中心）+ 尺寸档案 + 世界变换标量 + 视口宽高。
+        expect(src).toMatch(/const p = sp\.node\.position;\s*\n\s*return isWorldSlotOffscreen\(/);
+        expect(src).toContain('this._worldSizeW[slot]!, this._worldSizeH[slot]!,');
+        expect(src).toContain('this._worldPanX, this._worldPanY, this._worldScale,');
+        // 视口设计宽高在 setWorldTransform 缓存（|ox|×2 / |oy|×2），⛔ 每帧重算几何。
+        expect(src).toContain('this._worldViewW = Math.abs(ox) * 2;');
+        expect(src).toContain('this._worldViewH = Math.abs(oy) * 2;');
+        // 读不到池位档案 ⇒ 安全回退 false（即帧停用，宁多停不鬼影）。
+        expect(src).toContain('if (!sp) return false;');
     });
 });

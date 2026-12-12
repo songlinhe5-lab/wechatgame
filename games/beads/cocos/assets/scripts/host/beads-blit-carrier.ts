@@ -41,7 +41,7 @@ import { tintFxBase, tintFxDimRead } from '../framework/core/bake/tint-composite
 import { frostGrayCombined, frostPixels, frostRead, grayFxRead, grayWipeRead } from '../framework/core/bake/gray-fx';
 import { nineSliceFxRead } from '../framework/core/bake/nine-slice-fx';
 import { createWhitelistBeadTintRuntime, setBeadTintRuntime } from '../game/view/bead-render';
-import { extraStyleTintMaskIds, requiredTintMaskIds, WORLD_COORD_EPS, type WorldLocalRect, mapWorldBlitToLocal, quantizeWorldSlotKey, WorldKeyedSlotPool } from '../game/view/bead-tint-mask';
+import { extraStyleTintMaskIds, isWorldSlotOffscreen, requiredTintMaskIds, WORLD_DEACTIVATE_GRACE_FRAMES, WORLD_COORD_EPS, WORLD_POOL_KEY_CAP, type WorldLocalRect, mapWorldBlitToLocal, quantizeWorldSlotKey, WorldKeyedSlotPool } from '../game/view/bead-tint-mask';
 import { setLevelThumbBitmapResolver } from '../game/view/menu-signage';
 import { setMenuBitmapResolver } from '../game/view/meta-view';
 
@@ -461,7 +461,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     // `WorldKeyedSlotPool` 按格位键复用 ⇒ 缩放/平移期引擎 setter 写入归零），档案数组
     // 与节点池独立成套，⛔ 互写（`blit-carrier-reuse.test.ts` 的静态门以 `_pool` 为界）。
     /** 世界槽位池（格位键 → 稳态槽位；帧边界与 `beginFrame`/`endFrame` 同序配对）。 */
-    private readonly _worldPool = new WorldKeyedSlotPool();
+    private readonly _worldPool = new WorldKeyedSlotPool(WORLD_POOL_KEY_CAP, WORLD_DEACTIVATE_GRACE_FRAMES);
     private readonly _worldNodes: Sprite[] = [];
     private readonly _worldUiT: UITransform[] = [];
     private readonly _worldUiO: UIOpacity[] = [];
@@ -479,10 +479,31 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     private _worldPanX = 0;
     private _worldPanY = 0;
     private _worldScale = 1;
+    /** `[T-Fix-01]` 当帧视口设计宽高（`setWorldTransform` 缓存 `|ox|×2 / |oy|×2`；`_worldCanDefer` 判离屏用）。 */
+    private _worldViewW = 0;
+    private _worldViewH = 0;
     /** 帧末停用回调（实例字段复用：⛔ 帧内建闭包 = 每帧一次分配）。 */
     private readonly _worldDeactivate = (slot: number): void => {
         const node = this._worldNodes[slot]?.node;
         if (node && node.active) node.active = false;
+    };
+    /**
+     * `[T-Fix-01]` 世界槽滞后停用的**离屏判据**（实例字段复用回调，⛔ 帧内建闭包）：
+     * 槽**完全离屏** ⇒ `true`（窗口内滞后保留，等镜头回移复用原槽）；屏内（含压边）
+     * ⇒ `false` ⇒ `endFrame` 当帧立即停用 —— 屏内点走 / 消除的珠与「离屏后镜头回移
+     * 重入视口」的槽不得滞留（`dirtyGate` 静帧跳绘下滞后残留会变永久鬼影）。
+     * 读不到池位档案 ⇒ `false` 即帧停用（安全回退，宁多停不鬼影）。
+     */
+    private readonly _worldCanDefer = (slot: number): boolean => {
+        const sp = this._worldNodes[slot];
+        if (!sp) return false;
+        const p = sp.node.position;
+        return isWorldSlotOffscreen(
+            p.x, p.y,
+            this._worldSizeW[slot]!, this._worldSizeH[slot]!,
+            this._worldPanX, this._worldPanY, this._worldScale,
+            this._worldViewW, this._worldViewH,
+        );
     };
     /**
      * `[WXG-T-1112]` 池位组件缓存：`accept` 每条 blit 都要 setContentSize / 设 α，
@@ -814,9 +835,11 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             const node = this._pool[i]!.node;
             if (node.active) node.active = false;
         }
-        // `[WXG-T-1257 · K-256]` 世界池帧末收口：活跃帧走差分（只停「本帧未命中」槽）；
-        // 非活跃帧（菜单 / 非法降级）**整层弃用** ⇒ `deactivateAll` 全停（零跨页残珠）。
-        if (this._worldActive) this._worldPool.endFrame(this._worldDeactivate);
+        // `[WXG-T-1257 · K-256]` 世界池帧末收口：活跃帧走差分（只停「本帧未命中」槽），
+        // 且带 `[T-Fix-01]` 离屏判据 —— **完全离屏**的槽才享受滞后窗口，屏内消失 /
+        // 重入视口的槽当帧立即停用（防屏内鬼影）；非活跃帧（菜单 / 非法降级）
+        // **整层弃用** ⇒ `deactivateAll` 全停（零跨页残珠）。
+        if (this._worldActive) this._worldPool.endFrame(this._worldDeactivate, this._worldCanDefer);
         else this._worldPool.deactivateAll(this._worldDeactivate);
     }
 
@@ -850,6 +873,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             this._worldPanX = panX;
             this._worldPanY = panY;
             this._worldScale = scale;
+            // `[T-Fix-01]` 视口设计宽高缓存：世界腿节点位 = (ox+pan)，ox/oy 即 ±半设计幅
+            // ⇒ 视口宽高 = |ox|×2 / |oy|×2（`_worldCanDefer` 的判据入参）。
+            this._worldViewW = Math.abs(ox) * 2;
+            this._worldViewH = Math.abs(oy) * 2;
         }
     }
 

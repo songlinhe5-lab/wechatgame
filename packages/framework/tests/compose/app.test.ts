@@ -3,6 +3,7 @@ import { App } from '../../src/compose/app.js';
 import { NullAssetProvider, MapAssetProvider } from '../../src/core/game/game.js';
 import type { Game, GameServices, RenderModel } from '../../src/core/index.js';
 import { NoopOpenDataProvider, RenderModelBuilder } from '../../src/core/index.js';
+import type { BlitCommand } from '../../src/core/render/render-model.js';
 import { NodePlatform } from '../../src/platform/node.js';
 
 class FakeGame implements Game {
@@ -340,6 +341,106 @@ describe('App', () => {
     app.onRender = (): void => {};
     expect(app.motionProbe).toBeNull();
     expect(() => app.tick(1 / 60)).not.toThrow();
+  });
+
+  // ── `[WXG-T-1258]` 场景 3：脏帧门控前移 + endLive 活视图交付 ────────────────
+  class PolyGame extends FakeGame {
+    override buildRenderModel(builder: RenderModelBuilder): void {
+      super.buildRenderModel(builder);
+      builder.polygon3(0, 0, 4, 0, 0, 3, { fill: '#0f0' });
+    }
+  }
+
+  it('[WXG-T-1258] 门控前移：净帧零视图构造早退，脏帧 endLive 交付完整可读 commands/vertices', () => {
+    const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
+    const game = new PolyGame();
+    const app = new App({ game, platform, designWidth: 750, designHeight: 1334, seed: 'test' });
+    app.start();
+
+    // onRender 回调内**同步**读取活视图（endLive 契约：同帧读完即弃）。
+    const captured: Array<{ cmdKinds: string[]; verts: number[]; bg?: string }> = [];
+    const refs: RenderModel[] = [];
+    app.onRender = (m) => {
+      refs.push(m);
+      const verts: number[] = [];
+      for (let i = 0; i < m.vertices.length; i += 1) verts.push(m.vertices[i]!);
+      captured.push({
+        cmdKinds: m.commands.map((c) => c.kind),
+        verts,
+        bg: m.background,
+      });
+    };
+
+    app.tick(1 / 60);              // 帧 1：脏 ⇒ 真画
+    app.tick(1 / 60);              // 帧 2：同内容 ⇒ 早退（零 endLive）
+    game.size = 20;
+    app.tick(1 / 60);              // 帧 3：脏 ⇒ 真画
+    expect(captured).toHaveLength(2);
+
+    // 帧 1 活视图内容：rect + polygon3，顶点 arena 经 subarray 完整可读。
+    expect(captured[0]!.cmdKinds).toEqual(['rect', 'polygon']);
+    expect(captured[0]!.bg).toBe('#000000');
+    expect(captured[0]!.verts).toEqual([0, 0, 4, 0, 0, 3]);
+    // 帧 3：内容变化后正常渲染且模型完整可读（rect 尺寸更新 + 顶点照常交付）。
+    expect(captured[1]!.cmdKinds).toEqual(['rect', 'polygon']);
+    expect((refs[1]!.commands[0] as { w?: number }).w).toBe(20);
+    expect(captured[1]!.verts).toEqual([0, 0, 4, 0, 0, 3]);
+
+    // endLive 外壳复用：两帧活视图同一对象引用（零封装分配的活视图契约）。
+    expect(refs[0]).toBe(refs[1]);
+    app.stop();
+  });
+
+  it('[T-Fix-03] reuseCommands 真复用：双脏帧 BlitCommand 同引用，跨帧 alpha/fx 显式清零', () => {
+    /** 帧 0 发带 `alpha + fx` 的 blit；帧 1 起改坐标且不带 alpha/fx（保证脏帧）。 */
+    class BlitPhaseGame extends FakeGame {
+      phase = 0;
+      override buildRenderModel(builder: RenderModelBuilder): void {
+        super.buildRenderModel(builder);
+        builder.blit(
+          'tex',
+          this.phase === 0 ? 0 : 5,
+          0,
+          10,
+          10,
+          this.phase === 0 ? { alpha: 0.5, fx: { base: '#fff' } } : undefined,
+        );
+      }
+    }
+    const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
+    const game = new BlitPhaseGame();
+    const app = new App({ game, platform, designWidth: 750, designHeight: 1334, seed: 'test' });
+    app.start();
+
+    const refs: unknown[] = [];
+    const snaps: Array<{ alpha?: number; fx?: unknown; x?: number }> = [];
+    app.onRender = (m) => {
+      for (let i = 0; i < m.commands.length; i += 1) {
+        const c = m.commands[i]!;
+        if (c.kind === 'blit') {
+          const blit = c as BlitCommand;
+          refs.push(blit);
+          // 活视图契约：当帧同步读值（跨帧即被覆写）。
+          snaps.push({ alpha: blit.alpha, fx: blit.fx, x: blit.x });
+        }
+      }
+    };
+
+    game.phase = 0;
+    app.tick(1 / 60); // 帧 1（脏）：blit 带 alpha 0.5 + fx
+    game.phase = 1;
+    app.tick(1 / 60); // 帧 2（脏，坐标移动）：blit 不带 alpha/fx
+    expect(refs).toHaveLength(2);
+
+    // 槽池真复用：两帧拿到**同一** BlitCommand 对象引用（去掉 reuseCommands 必红）。
+    expect(refs[0]).toBe(refs[1]);
+    expect(snaps[0]).toMatchObject({ alpha: 0.5, x: 0 });
+    expect(snaps[0]!.fx).toEqual({ base: '#fff' });
+    // 跨帧清零：帧 2 缺省字段被显式覆写为 undefined（零串味，spec §6 场景 2）。
+    expect(snaps[1]!.alpha).toBeUndefined();
+    expect(snaps[1]!.fx).toBeUndefined();
+    expect(snaps[1]!.x).toBe(5);
+    app.stop();
   });
 });
 

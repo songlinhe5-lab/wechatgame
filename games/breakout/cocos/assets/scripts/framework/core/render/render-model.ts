@@ -88,6 +88,131 @@ const EMPTY_VERTS: Float64Array = new Float64Array(0);
 const ARENA_MIN_FLOATS = 256;
 
 /**
+ * `[WXG-T-1258]` `RenderModelBuilder` 可选配置。缺省（`reuseCommands === false`）
+ * 逐字节保持既有行为与 ADR-0024 `end()` 独立快照判据（J-2）。
+ */
+export interface RenderModelBuilderOptions {
+  /**
+   * `true` ⇒ `blit()` 从内部槽池按游标复用可变命令对象（热路径零 `BlitCommand`
+   * 分配）。⚠ 只许配合同帧同步消费出口（{@link RenderModelBuilder.endLive}）使用：
+   * 槽位对象会被下一帧原地覆写，`end()` 冻结快照在池化模式下不再独立。
+   */
+  readonly reuseCommands?: boolean;
+}
+
+/**
+ * `[WXG-T-1258]` blit 槽池的**可变槽位**形态：契约字段 `readonly` 是消费侧口径
+ * （adapter 只读命令），池化复用需要原地覆写 ⇒ 池内对象以可变结构体承载，
+ * 入列后对 `BlitCommand` 结构兼容。键集终身稳定（`alpha`/`fx` 缺省覆写
+ * `undefined`，`JSON.stringify` 与旧「缺键」形态逐字节一致 ⇒ 封箱基线零漂移）。
+ */
+type BlitSlot = {
+  kind: 'blit';
+  textureId: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  alpha?: number;
+  fx?: BlitFx;
+};
+
+/** {@link RenderModelBuilder.endLive} 复用外壳的**可变**形态（消费侧只读）。 */
+type LiveTransform = { scale: number; anchorX: number; anchorY: number };
+type LiveBackPan = { x: number; y: number };
+type LiveBackPanScaled = { x: number; y: number; scale: number };
+type LiveModel = {
+  designWidth: number;
+  designHeight: number;
+  background?: string;
+  transform?: LiveTransform;
+  commands: DrawCommand[];
+  backPan?: LiveBackPan | LiveBackPanScaled;
+  vertices: Float64Array;
+};
+
+// ── `[WXG-T-1258]` 帧指纹（signature）的模块级混音器 ─────────────────────────
+// ⛔ 不在 signature() 里建闭包（旧实现每次调用分配 3 个箭头函数）：累加器为模块
+// 标量、混音为模块函数，热路径零闭包分配。同步、不可重入（不回调用户代码）。
+const SIG_FNV_SEED = 2166136261;
+/** 字符串哈希缓存上限：超限整体清空（防跨帧无限增长；重算只是一次性回填）。 */
+const STR_HASH_CAP = 1024;
+const strHashCache = new Map<string, number>();
+/**
+ * 冻结 `BlitFx` 的身份哈希缓存：`Object.isFrozen(fx)` 为真 ⇒ 字段不可原地改写 ⇒
+ * 按对象身份缓存整袋哈希是安全的。未冻结 fx **恒实时**逐值哈希（原地修改会
+ * 逃过身份键 ⇒ 宁多画不漏画，K-102）。
+ */
+const frozenFxHashCache = new WeakMap<object, number>();
+
+let _sigH = SIG_FNV_SEED;
+
+/** 1/64 设计 px 量化混入（与旧实现同口径）。 */
+function sigMixNum(v: number): void {
+  _sigH = (Math.imul(_sigH, 16777619) + ((v * 64) | 0)) | 0;
+}
+
+function sigMixU32(v: number): void {
+  _sigH = (Math.imul(_sigH, 16777619) + v) | 0;
+}
+
+/** 有界字符串哈希：30+ 字符 `textureId` 等重复串只逐字符哈希一次（回填走缓存）。 */
+function hashString(s: string): number {
+  const hit = strHashCache.get(s);
+  if (hit !== undefined) return hit;
+  let h = SIG_FNV_SEED;
+  for (let i = 0; i < s.length; i += 1) h = (Math.imul(h, 16777619) + s.charCodeAt(i)) | 0;
+  const out = h >>> 0;
+  if (strHashCache.size >= STR_HASH_CAP) strHashCache.clear();
+  strHashCache.set(s, out);
+  return out;
+}
+
+function sigMixStr(s: string): void {
+  sigMixU32(hashString(s));
+}
+
+/**
+ * 单袋 `BlitFx` 的 32 位 FNV 子哈希（键序 = 插入序，`BlitFx` 产方钉键序契约同旧
+ * 实现）。值四态：number 走 1/64 量化、string/boolean/数组载荷按类型分支。
+ */
+function hashFxBag(fx: BlitFx): number {
+  let h = SIG_FNV_SEED;
+  for (const k in fx) {
+    h = (Math.imul(h, 16777619) + hashString(k)) | 0;
+    const v = fx[k];
+    if (typeof v === 'number') {
+      h = (Math.imul(h, 16777619) + ((v * 64) | 0)) | 0;
+    } else if (typeof v === 'string') {
+      h = (Math.imul(h, 16777619) + hashString(v)) | 0;
+    } else if (typeof v === 'boolean') {
+      h = (Math.imul(h, 16777619) + (v ? 1 : 0)) | 0;
+    } else if (v !== undefined && v !== null) {
+      // `readonly number[]` 载荷：索引序逐元素量化（⛔ 不展开，§15）。
+      const arr = v as readonly unknown[];
+      for (let i = 0; i < arr.length; i += 1) {
+        h = (Math.imul(h, 16777619) + (((arr[i] as number) * 64) | 0)) | 0;
+      }
+    }
+  }
+  return h >>> 0;
+}
+
+/** `fx` 混入：冻结袋查 WeakMap 身份缓存，未冻结袋恒实时哈希（零误缓存）。 */
+function sigMixFx(fx: BlitFx): void {
+  if (Object.isFrozen(fx)) {
+    let cached = frozenFxHashCache.get(fx);
+    if (cached === undefined) {
+      cached = hashFxBag(fx);
+      frozenFxHashCache.set(fx, cached);
+    }
+    sigMixU32(cached);
+    return;
+  }
+  sigMixU32(hashFxBag(fx));
+}
+
+/**
  * Accumulator that builds a {@link RenderModel} without per-frame allocation of
  * intermediate arrays: `begin()` clears the backing array, systems `push()`,
  * `end()` returns a frozen view.
@@ -128,10 +253,30 @@ export class RenderModelBuilder {
   private _backPanScale = 1;
   private _width: number;
   private _height: number;
+  // `[WXG-T-1258]` blit 命令槽池：`reuseCommands === true` 时按游标复用可变槽位，
+  // 热路径零 `BlitCommand` 分配。`begin()` 只归零游标（池对象终身持有、不缩容）。
+  private readonly _reuseCommands: boolean;
+  private readonly _blitPool: BlitSlot[] = [];
+  private _blitCursor = 0;
+  // `[WXG-T-1258]` `endLive()` 单帧活视图外壳：对象终身复用、逐字段覆写（零分配）。
+  // ⛔ 不冻结 —— 与 {@link end} 的独立快照语义不同，消费方必须同帧同步读完即弃。
+  private readonly _liveModel: LiveModel = {
+    designWidth: 0,
+    designHeight: 0,
+    background: undefined,
+    transform: undefined,
+    commands: [],
+    backPan: undefined,
+    vertices: EMPTY_VERTS,
+  };
+  private readonly _liveTransform: LiveTransform = { scale: 1, anchorX: 0, anchorY: 0 };
+  private readonly _liveBackPan: LiveBackPan = { x: 0, y: 0 };
+  private readonly _liveBackPanScaled: LiveBackPanScaled = { x: 0, y: 0, scale: 1 };
 
-  constructor(designWidth: number, designHeight: number) {
+  constructor(designWidth: number, designHeight: number, options?: RenderModelBuilderOptions) {
     this._width = designWidth;
     this._height = designHeight;
+    this._reuseCommands = options?.reuseCommands === true;
   }
 
   resize(w: number, h: number): void {
@@ -148,6 +293,8 @@ export class RenderModelBuilder {
     this._commands.length = 0;
     // Rewind the arena cursor; the buffer itself (and its capacity) is kept.
     this._vCursor = 0;
+    // `[WXG-T-1258]` blit 槽池游标归零：本帧从槽 0 起复用（池对象终身持有）。
+    this._blitCursor = 0;
     this._background = background;
     this._tScale = 1;
     this._tAx = 0;
@@ -340,11 +487,39 @@ export class RenderModelBuilder {
   blit(textureId: string, x: number, y: number, w: number, h: number, opts?: BlitOptions): void {
     const a = this._alpha;
     const out = a === 1 ? opts?.alpha : (opts?.alpha === undefined ? a : opts.alpha * a);
+    if (this._reuseCommands) {
+      // `[WXG-T-1258]` 槽池复用：按游标取槽（不够则追加），显式覆写**全部**字段 ——
+      // `alpha`/`fx` 缺省写 `undefined` 杜绝跨帧残留串味（spec §6 场景 2）。
+      const pool = this._blitPool;
+      const i = this._blitCursor;
+      let slot: BlitSlot;
+      if (i < pool.length) {
+        slot = pool[i]!;
+      } else {
+        slot = { kind: 'blit', textureId: '', x: 0, y: 0, w: 0, h: 0 };
+        pool.push(slot);
+      }
+      this._blitCursor = i + 1;
+      slot.textureId = textureId;
+      slot.x = x;
+      slot.y = y;
+      slot.w = w;
+      slot.h = h;
+      slot.alpha = out;
+      slot.fx = opts?.fx;
+      this._commands.push(slot);
+      return;
+    }
     this._commands.push({
       kind: 'blit', textureId, x, y, w, h,
       ...(out !== undefined ? { alpha: out } : {}),
       ...(opts?.fx !== undefined ? { fx: opts.fx } : {}),
     });
+  }
+
+  /** `[WXG-T-1258]` blit 槽池容量（只读诊断；供单测验证稳态零扩容，同 `arenaCapacity`）。 */
+  get blitPoolCapacity(): number {
+    return this._blitPool.length;
   }
 
   /**
@@ -395,17 +570,21 @@ export class RenderModelBuilder {
    * commands when nothing changed.
    *
    * Contract (read it before using it for anything else):
-   *  - **valid between `end()` and the next `begin()`** — it reads the builder's
-   *    own command list and vertex arena, both of which `begin()` rewinds;
+   *  - **valid between `begin()`-fed content and the next `begin()`** — it reads
+   *    the builder's own command list and vertex arena, both of which `begin()`
+   *    rewinds; it does NOT depend on `end()`/`endLive()` having been called
+   *    (`[WXG-T-1258]` 门控因此可以前移到视图构造之前，净帧零模型成本);
    *  - 32-bit FNV-style mix ⇒ a collision costs one stale frame, not a corrupt
    *    state. Numbers are quantised to 1/64 design px: a sub-pixel delta is below
    *    the visibility floor by design, and a *fractional* pitch change must not
    *    force a repaint every frame;
-   *  - values are mixed in **insertion order**, keys are not. Same `kind` ⇒ same
-   *    shape ⇒ same order, so the walk is order-stable; new command fields are
-   *    picked up automatically (no per-kind switch to maintain). Nested bags
-   *    (`fx`) are walked the same way — legal because `BlitFx` is JSON-safe by
-   *    contract and its producers pin key order (rule 4 in the type doc);
+   *  - **`[WXG-T-1258]` 单态化**：`switch (cmd.kind)` 显式混入每种命令的全部已知
+   *    字段（消除旧双层 `for..in` 反射与异构多态退化）。⛔ 与旧实现不同，**新增
+   *    命令字段必须在此登记**，否则该字段对脏帧门不可见（宁多画不漏画 —— K-102：
+   *    不可靠哈希的帧宁可多画）；哈希**值**与旧实现不逐位一致（混入顺序改为契约
+   *    字段序），但「同内容同指纹 / 任一字段变指纹必变」语义与量化口径不变；
+   *  - 字符串经**有界缓存**（上限 1024，超限整体清空）哈希一次复用；冻结 `fx`
+   *    袋按对象身份走 WeakMap 缓存，未冻结 `fx` 恒实时逐值哈希（原地修改不漏判）；
    *  - frames with no difference return the same number, and the polygon arena is
    *    covered too (commands only carry `offset`/`count`);
    *  - **frame-level fields are mixed too**: design size, background, `transform`
@@ -421,50 +600,191 @@ export class RenderModelBuilder {
    * If a producer ever re-bakes in place, mix a per-id content revision here.
    */
   signature(): number {
-    let h = 2166136261;
-    const mix = (v: number): void => {
-      h = (Math.imul(h, 16777619) + ((v * 64) | 0)) | 0;
-    };
-    const mixStr = (s: string): void => {
-      for (let i = 0; i < s.length; i += 1) h = (Math.imul(h, 16777619) + s.charCodeAt(i)) | 0;
-    };
-    // Field values, one level of nesting (`fx` bags and `number[]` payloads both
-    // walk as objects ⇒ index/key order is the insertion order).
-    const mixVal = (v: unknown): void => {
-      if (typeof v === 'number') mix(v);
-      else if (typeof v === 'string') mixStr(v);
-      else if (typeof v === 'boolean') mix(v ? 1 : 0);
-      else if (v !== null && typeof v === 'object') {
-        const bag = v as Record<string, unknown>;
-        for (const k in bag) mixVal(bag[k]);
-      }
-    };
-
-    mix(this._width);
-    mix(this._height);
-    if (this._background !== undefined) mixStr(this._background);
-    mix(this._tScale);
-    mix(this._tAx);
-    mix(this._tAy);
+    _sigH = SIG_FNV_SEED;
+    sigMixNum(this._width);
+    sigMixNum(this._height);
+    if (this._background !== undefined) sigMixStr(this._background);
+    sigMixNum(this._tScale);
+    sigMixNum(this._tAx);
+    sigMixNum(this._tAy);
     // `[WXG-T-1123]` 底图平移也是内容的一部分：只走相机（命令流逐字节相同）的帧必须判脏，
     // 否则前置门会跳过重画，出现「珠子随相机走、描边留在原地」的半截冻屏。缺省帧不掺
-    // （与 WXG-T-1115 的零字段契约同口径 ⇒ 菜单帧指纹与旧实现逐位相同）。
+    // （与 WXG-T-1115 的零字段契约同口径）。
     if (this._backPanSet) {
-      mix(1);
-      mix(this._backPanX);
-      mix(this._backPanY);
-      if (this._backPanScale !== 1) mix(this._backPanScale);
+      sigMixNum(1);
+      sigMixNum(this._backPanX);
+      sigMixNum(this._backPanY);
+      if (this._backPanScale !== 1) sigMixNum(this._backPanScale);
     }
 
-    for (const cmd of this._commands) {
-      const rec = cmd as unknown as Record<string, unknown>;
-      for (const key in rec) mixVal(rec[key]);
+    // `[WXG-T-1258]` 单态直读：12 种 DrawCommand 逐一显式混入已知字段。
+    const commands = this._commands;
+    for (let i = 0; i < commands.length; i += 1) {
+      const cmd = commands[i]!;
+      sigMixStr(cmd.kind);
+      switch (cmd.kind) {
+        case 'rect': {
+          sigMixNum(cmd.x);
+          sigMixNum(cmd.y);
+          sigMixNum(cmd.w);
+          sigMixNum(cmd.h);
+          // `[T-Fix-02]` 可选字段存在位图：先混 mask 再混值 ⇒ 同值不同字段不再碰撞
+          //（如 rect{fill:'#fff'} ≡ rect{stroke:'#fff'}、lineWidth ≡ radius ≡ alpha ≡ back）。
+          const fill = cmd.fill;
+          const stroke = cmd.stroke;
+          const lineWidth = cmd.lineWidth;
+          const radius = cmd.radius;
+          const alpha = cmd.alpha;
+          const back = cmd.back;
+          sigMixU32(
+            (fill !== undefined ? 1 : 0)
+            | (stroke !== undefined ? 2 : 0)
+            | (lineWidth !== undefined ? 4 : 0)
+            | (radius !== undefined ? 8 : 0)
+            | (alpha !== undefined ? 16 : 0)
+            | (back !== undefined ? 32 : 0),
+          );
+          if (fill !== undefined) sigMixStr(fill);
+          if (stroke !== undefined) sigMixStr(stroke);
+          if (lineWidth !== undefined) sigMixNum(lineWidth);
+          if (radius !== undefined) sigMixNum(radius);
+          if (alpha !== undefined) sigMixNum(alpha);
+          if (back !== undefined) sigMixNum(back ? 1 : 0);
+          break;
+        }
+        case 'circle': {
+          sigMixNum(cmd.x);
+          sigMixNum(cmd.y);
+          sigMixNum(cmd.r);
+          const fill = cmd.fill;
+          const stroke = cmd.stroke;
+          const lineWidth = cmd.lineWidth;
+          const alpha = cmd.alpha;
+          sigMixU32(
+            (fill !== undefined ? 1 : 0)
+            | (stroke !== undefined ? 2 : 0)
+            | (lineWidth !== undefined ? 4 : 0)
+            | (alpha !== undefined ? 8 : 0),
+          );
+          if (fill !== undefined) sigMixStr(fill);
+          if (stroke !== undefined) sigMixStr(stroke);
+          if (lineWidth !== undefined) sigMixNum(lineWidth);
+          if (alpha !== undefined) sigMixNum(alpha);
+          break;
+        }
+        case 'line': {
+          sigMixNum(cmd.x1);
+          sigMixNum(cmd.y1);
+          sigMixNum(cmd.x2);
+          sigMixNum(cmd.y2);
+          sigMixStr(cmd.stroke);
+          sigMixNum(cmd.lineWidth);
+          const alpha = cmd.alpha;
+          const back = cmd.back;
+          sigMixU32((alpha !== undefined ? 1 : 0) | (back !== undefined ? 2 : 0));
+          if (alpha !== undefined) sigMixNum(alpha);
+          if (back !== undefined) sigMixNum(back ? 1 : 0);
+          break;
+        }
+        case 'text': {
+          sigMixNum(cmd.x);
+          sigMixNum(cmd.y);
+          sigMixStr(cmd.text);
+          const fill = cmd.fill;
+          const font = cmd.font;
+          const align = cmd.align;
+          const baseline = cmd.baseline;
+          const alpha = cmd.alpha;
+          const shadow = cmd.shadow;
+          const blur = shadow?.blur;
+          sigMixU32(
+            (fill !== undefined ? 1 : 0)
+            | (font !== undefined ? 2 : 0)
+            | (align !== undefined ? 4 : 0)
+            | (baseline !== undefined ? 8 : 0)
+            | (alpha !== undefined ? 16 : 0)
+            | (shadow !== undefined ? 32 : 0)
+            | (blur !== undefined ? 64 : 0),
+          );
+          if (fill !== undefined) sigMixStr(fill);
+          if (font !== undefined) sigMixStr(font);
+          if (align !== undefined) sigMixStr(align);
+          if (baseline !== undefined) sigMixStr(baseline);
+          if (alpha !== undefined) sigMixNum(alpha);
+          if (shadow !== undefined) {
+            sigMixStr(shadow.color);
+            sigMixNum(shadow.offsetX);
+            sigMixNum(shadow.offsetY);
+            if (blur !== undefined) sigMixNum(blur);
+          }
+          break;
+        }
+        case 'polygon': {
+          sigMixNum(cmd.offset);
+          sigMixNum(cmd.count);
+          const fill = cmd.fill;
+          const stroke = cmd.stroke;
+          const lineWidth = cmd.lineWidth;
+          const alpha = cmd.alpha;
+          const back = cmd.back;
+          const overTiles = cmd.overTiles;
+          sigMixU32(
+            (fill !== undefined ? 1 : 0)
+            | (stroke !== undefined ? 2 : 0)
+            | (lineWidth !== undefined ? 4 : 0)
+            | (alpha !== undefined ? 8 : 0)
+            | (back !== undefined ? 16 : 0)
+            | (overTiles !== undefined ? 32 : 0),
+          );
+          if (fill !== undefined) sigMixStr(fill);
+          if (stroke !== undefined) sigMixStr(stroke);
+          if (lineWidth !== undefined) sigMixNum(lineWidth);
+          if (alpha !== undefined) sigMixNum(alpha);
+          if (back !== undefined) sigMixNum(back ? 1 : 0);
+          if (overTiles !== undefined) sigMixNum(overTiles ? 1 : 0);
+          break;
+        }
+        case 'blit': {
+          sigMixStr(cmd.textureId);
+          sigMixNum(cmd.x);
+          sigMixNum(cmd.y);
+          sigMixNum(cmd.w);
+          sigMixNum(cmd.h);
+          const alpha = cmd.alpha;
+          const fx = cmd.fx;
+          sigMixU32((alpha !== undefined ? 1 : 0) | (fx !== undefined ? 2 : 0));
+          if (alpha !== undefined) sigMixNum(alpha);
+          if (fx !== undefined) sigMixFx(fx);
+          break;
+        }
+        case 'clip': {
+          sigMixNum(cmd.x);
+          sigMixNum(cmd.y);
+          sigMixNum(cmd.w);
+          sigMixNum(cmd.h);
+          break;
+        }
+        case 'unclip':
+          break;
+        case 'container': {
+          sigMixStr(cmd.id);
+          break;
+        }
+        case 'containerEnd':
+          break;
+        case 'segment': {
+          sigMixStr(cmd.segment);
+          break;
+        }
+        case 'segmentEnd':
+          break;
+      }
     }
 
     const verts = this._verts;
-    for (let i = 0; i < this._vCursor; i += 1) mix(verts[i]!);
+    for (let i = 0; i < this._vCursor; i += 1) sigMixNum(verts[i]!);
 
-    return h >>> 0;
+    return _sigH >>> 0;
   }
 
   /** Freeze and return the current frame. */
@@ -492,6 +812,51 @@ export class RenderModelBuilder {
       commands: Object.freeze([...this._commands]),
       vertices,
     });
+  }
+
+  /**
+   * `[WXG-T-1258]` 单帧同步消费出口（`App._render`）：返回**复用的活视图** ——
+   * 外壳对象终身复用、`commands` 直指内部命令数组、`vertices` 用零拷贝
+   * `subarray` 视图 ⇒ 净帧之外零数组拷贝、零封装分配（`transform`/`backPan`
+   * 缺省帧不产出任何小对象）。
+   *
+   * ⚠ 契约与 {@link end} 不同：活视图**不冻结、下一帧就被覆写**，消费方必须
+   * 在当帧 `draw` 内同步读完（`App.onRender` 既有契约「模型帧间复用，宿主不得
+   * 留存」的同款纪律）。需要跨帧持有 ⇒ 用 {@link end}（独立快照，ADR-0024 J-2）。
+   */
+  endLive(): RenderModel {
+    const m = this._liveModel;
+    m.designWidth = this._width;
+    m.designHeight = this._height;
+    m.background = this._background;
+    if (this._tScale !== 1) {
+      const t = this._liveTransform;
+      t.scale = this._tScale;
+      t.anchorX = this._tAx;
+      t.anchorY = this._tAy;
+      m.transform = t;
+    } else {
+      m.transform = undefined;
+    }
+    if (this._backPanSet) {
+      if (this._backPanScale !== 1) {
+        const bp = this._liveBackPanScaled;
+        bp.x = this._backPanX;
+        bp.y = this._backPanY;
+        bp.scale = this._backPanScale;
+        m.backPan = bp;
+      } else {
+        const bp = this._liveBackPan;
+        bp.x = this._backPanX;
+        bp.y = this._backPanY;
+        m.backPan = bp;
+      }
+    } else {
+      m.backPan = undefined;
+    }
+    m.commands = this._commands;
+    m.vertices = this._vCursor === 0 ? EMPTY_VERTS : this._verts.subarray(0, this._vCursor);
+    return m;
   }
 }
 

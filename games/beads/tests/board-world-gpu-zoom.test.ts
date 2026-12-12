@@ -22,6 +22,7 @@ import {
     WORLD_POOL_KEY_CAP,
     WORLD_TILE_LOCAL_SIZE,
     WorldKeyedSlotPool,
+    isWorldSlotOffscreen,
     mapWorldBlitToLocal,
     quantizeWorldSlotKey,
 } from '../src/view/bead-tint-mask.js';
@@ -293,5 +294,277 @@ describe('WXG-T-1257 场景 5 · 非法变换入参降级', () => {
         // 珠（isTile=false）永不吸附：缩放 2 倍 ⇒ 局部 15。
         expect(mapWorldBlitToLocal(0, 0, 30, 30, 0, 0, 2, false, rect)).toBe(true);
         expect(rect.w).toBe(15);
+    });
+});
+
+// ── `[WXG-T-1258]` 离屏滞后停用窗口（spec §6 场景 4：消除快速缩放边缘 active 翻转尖峰）
+describe('WXG-T-1258 · 离屏滞后窗口（graceFrames=10）与切页立即清零', () => {
+    it('离屏 1..10 帧零停用回调；窗口内回屏直接命中原槽（零 active 翻转）', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        const key = quantizeWorldSlotKey(0, 0, false);
+        // 帧 1：在屏。
+        pool.beginFrame();
+        const slot = pool.acquireSlot(key);
+        pool.endFrame(stop);
+        // 连续离屏 1..10 帧：`frame - slotFrame = 1..10` 均 ≤ 窗口 ⇒ 零停用。
+        let deactivated = 0;
+        for (let off = 1; off <= 10; off += 1) {
+            pool.beginFrame();
+            pool.endFrame((s) => {
+                deactivated += 1;
+                void s;
+            });
+        }
+        expect(deactivated, '离屏 ≤ 窗口帧数期间零停用').toBe(0);
+        // 窗口内回屏：直接命中原槽（消除边缘格批量 onEnable/onDisable 尖峰的前提）。
+        pool.beginFrame();
+        expect(pool.acquireSlot(key)).toBe(slot);
+        pool.endFrame((s) => {
+            deactivated += 1;
+            void s;
+        });
+        expect(deactivated).toBe(0);
+    });
+
+    it('连续离屏第 11 帧（frame − slotFrame > 10）恰好触发一次 onDeactivate，此后不再重复', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        const key = quantizeWorldSlotKey(0, 0, false);
+        pool.beginFrame();
+        pool.acquireSlot(key);
+        pool.endFrame(stop);
+        let deactivated = 0;
+        // 离屏第 1..10 帧：仍在窗口内。
+        for (let off = 1; off <= 10; off += 1) {
+            pool.beginFrame();
+            pool.endFrame((s) => {
+                deactivated += 1;
+                void s;
+            });
+        }
+        expect(deactivated).toBe(0);
+        // 第 11 帧：恰好一次。
+        pool.beginFrame();
+        pool.endFrame((s) => {
+            deactivated += 1;
+            void s;
+        });
+        expect(deactivated, '第 11 帧精确停用一次').toBe(1);
+        // 第 12 帧：槽已停用（_slotLive=false）⇒ 不重复回调。
+        pool.beginFrame();
+        pool.endFrame((s) => {
+            deactivated += 1;
+            void s;
+        });
+        expect(deactivated).toBe(1);
+    });
+
+    it('两组槽位并行：一组窗口内回屏复用原槽，另一组第 11 帧精确停用（互不干扰）', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        const keyA = quantizeWorldSlotKey(0, 0, false);
+        const keyB = quantizeWorldSlotKey(BEAD_PITCH, 0, false);
+        pool.beginFrame();
+        const slotA = pool.acquireSlot(keyA);
+        const slotB = pool.acquireSlot(keyB);
+        expect(slotA).not.toBe(slotB);
+        pool.endFrame(stop);
+
+        let deactivated = 0;
+        for (let off = 1; off <= 9; off += 1) {
+            pool.beginFrame(); // 两键均离屏
+            pool.endFrame((s) => {
+                deactivated += 1;
+                void s;
+            });
+        }
+        expect(deactivated).toBe(0);
+        // 帧 11 = B 的第 10 个离屏帧：A 组回屏复用原槽；B 仍在窗口内（10 ≤ 窗口 ⇒ 存活）。
+        pool.beginFrame();
+        expect(pool.acquireSlot(keyA)).toBe(slotA);
+        pool.endFrame((s) => {
+            deactivated += 1;
+            void s;
+        });
+        expect(deactivated).toBe(0);
+        // 帧 12 = B 的第 11 个离屏帧：B 恰好过期（11 > 10）⇒ 只 B 停用一次；A 上帧刚命中仍活跃。
+        pool.beginFrame();
+        expect(pool.acquireSlot(keyA)).toBe(slotA);
+        const stopped: number[] = [];
+        pool.endFrame((s) => stopped.push(s));
+        expect(stopped).toEqual([slotB]);
+    });
+
+    it('deactivateAll 无视 graceFrames 当帧立即停用全部活跃槽（切菜单零残珠，K-256）', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        const keys = [0, 1, 2].map((i) => quantizeWorldSlotKey(i * BEAD_PITCH, 0, false));
+        pool.beginFrame();
+        const slots = keys.map((k) => pool.acquireSlot(k));
+        pool.endFrame(stop);
+        // 全部离屏 1 帧（仍在窗口内 ⇒ endFrame 零停用）。
+        pool.beginFrame();
+        pool.endFrame((s) => {
+            void s;
+        });
+        const none: number[] = [];
+        pool.endFrame((s) => none.push(s));
+        expect(none, 'endFrame 窗口内零停用').toEqual([]);
+        // 切菜单：deactivateAll 立即全停（无视滞后窗口）。
+        const stopped: number[] = [];
+        pool.deactivateAll((s) => stopped.push(s));
+        expect(new Set(stopped)).toEqual(new Set(slots));
+        // 再进对局：原槽复用、槽数不涨（K-256 收口后零残留）。
+        pool.beginFrame();
+        const reused = keys.map((k) => pool.acquireSlot(k));
+        expect(reused).toEqual(slots);
+        expect(pool.size).toBe(slots.length);
+    });
+
+    it('非法 graceFrames（-5 / NaN / Infinity / 小数）安全钳位：负值归 0 退回即帧停用（spec §6 场景 5）', () => {
+        for (const grace of [-5, Number.NaN]) {
+            const pool = new WorldKeyedSlotPool(64, grace);
+            const stop = (): void => {};
+            pool.beginFrame();
+            pool.acquireSlot(quantizeWorldSlotKey(0, 0, false));
+            pool.endFrame(stop);
+            // 离屏 1 帧 ⇒ 立即停用（0 窗口行为，杜绝 NaN 比较永假的槽位永不停用泄漏）。
+            pool.beginFrame();
+            let n = 0;
+            pool.endFrame((s) => {
+                n += 1;
+                void s;
+            });
+            expect(n, `grace=${grace} ⇒ 钳位 0（即帧停用）`).toBe(1);
+        }
+        // 小数向下取整：2.5 ⇒ 2（离屏第 3 帧才停用）。
+        const pool = new WorldKeyedSlotPool(64, 2.5);
+        const stop = (): void => {};
+        pool.beginFrame();
+        pool.acquireSlot(quantizeWorldSlotKey(0, 0, false));
+        pool.endFrame(stop);
+        let n = 0;
+        for (let off = 1; off <= 2; off += 1) {
+            pool.beginFrame();
+            pool.endFrame((s) => {
+                n += 1;
+                void s;
+            });
+        }
+        expect(n).toBe(0);
+        pool.beginFrame();
+        pool.endFrame((s) => {
+            n += 1;
+            void s;
+        });
+        expect(n, '第 3 帧（> floor(2.5)）停用').toBe(1);
+    });
+});
+
+// ── `[T-Fix-01]` 屏内消失珠残影修复：isWorldSlotOffscreen 判据 + endFrame canDefer ──
+describe('T-Fix-01 · isWorldSlotOffscreen 判据与 canDefer 当帧停用', () => {
+    const VW = 100;
+    const VH = 100;
+
+    it('isWorldSlotOffscreen：屏内 / 压边（严格不等号）/ 四边完全离屏 / 非法入参边界', () => {
+        // 屏内（中心 (50,50)、半 15×15，scale=1，pan=0）：四边都不可达边界 ⇒ false。
+        expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, 1, VW, VH)).toBe(false);
+        // 压边 = 仍可见：左缘 sx + halfW = 0（-15 + 15）与右缘 sx - halfW = viewW（115 - 15）⇒ false。
+        expect(isWorldSlotOffscreen(-15, 50, 30, 30, 0, 0, 1, VW, VH)).toBe(false);
+        expect(isWorldSlotOffscreen(115, 50, 30, 30, 0, 0, 1, VW, VH)).toBe(false);
+        expect(isWorldSlotOffscreen(50, -15, 30, 30, 0, 0, 1, VW, VH)).toBe(false);
+        expect(isWorldSlotOffscreen(50, 115, 30, 30, 0, 0, 1, VW, VH)).toBe(false);
+        // 四边完全离屏（越界 0.001 即判离屏）。
+        expect(isWorldSlotOffscreen(-15.001, 50, 30, 30, 0, 0, 1, VW, VH)).toBe(true);
+        expect(isWorldSlotOffscreen(115.001, 50, 30, 30, 0, 0, 1, VW, VH)).toBe(true);
+        expect(isWorldSlotOffscreen(50, -15.001, 30, 30, 0, 0, 1, VW, VH)).toBe(true);
+        expect(isWorldSlotOffscreen(50, 115.001, 30, 30, 0, 0, 1, VW, VH)).toBe(true);
+        // pan 平移协同：panX=200 时屏内格在视口外 ⇒ true（缩放半尺寸同步放大）。
+        expect(isWorldSlotOffscreen(50, 50, 30, 30, 200, 0, 1, VW, VH)).toBe(true);
+        // 半尺寸随 scale：scale=2 ⇒ halfW=30，sx=135 → 135-30=105 > 100 ⇒ 离屏。
+        expect(isWorldSlotOffscreen(135, 50, 30, 30, 0, 0, 2, VW, VH)).toBe(true);
+        // 非法入参安全回退（false = 即帧停用，⛔ 宁多停不鬼影）。
+        for (const bad of [Number.NaN, Number.POSITIVE_INFINITY]) {
+            expect(isWorldSlotOffscreen(bad, 50, 30, 30, 0, 0, 1, VW, VH)).toBe(false);
+            expect(isWorldSlotOffscreen(50, 50, bad, 30, 0, 0, 1, VW, VH)).toBe(false);
+            expect(isWorldSlotOffscreen(50, 50, 30, 30, bad, 0, 1, VW, VH)).toBe(false);
+            expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, bad, VW, VH)).toBe(false);
+            expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, 1, bad, VH)).toBe(false);
+        }
+        // viewW/H/scale 非正 ⇒ 安全回退 false。
+        expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, 0, VW, VH)).toBe(false);
+        expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, -1, VW, VH)).toBe(false);
+        expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, 1, 0, VH)).toBe(false);
+        expect(isWorldSlotOffscreen(50, 50, 30, 30, 0, 0, 1, VW, 0)).toBe(false);
+    });
+
+    it('graceFrames=10 + canDefer=false（屏内移除）⇒ 当帧立即停用（0 滞后，不残留鬼影）', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        pool.beginFrame();
+        const slot = pool.acquireSlot(quantizeWorldSlotKey(0, 0, false));
+        pool.endFrame(stop);
+        // 屏内消失：槽未命中且 canDefer 判「屏内」⇒ 即便窗口未过期也当帧停用。
+        pool.beginFrame();
+        const seenSlots: number[] = [];
+        pool.endFrame((s) => seenSlots.push(s), () => false);
+        expect(seenSlots, '屏内移除当帧立即停用').toEqual([slot]);
+        // 下一帧重进对局：槽位复用（停用后池档案健康，无泄漏）。
+        pool.beginFrame();
+        expect(pool.acquireSlot(quantizeWorldSlotKey(0, 0, false))).toBe(slot);
+        pool.endFrame(stop);
+    });
+
+    it('离屏滞后保留后镜头回移重入视口（canDefer 转 false）⇒ 当帧立即停用，不闪现鬼影', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        pool.beginFrame();
+        const slot = pool.acquireSlot(quantizeWorldSlotKey(0, 0, false));
+        pool.endFrame(stop);
+        // 镜头在远处：槽完全离屏 ⇒ canDefer=true，窗口内（离屏 1..5 帧）零停用。
+        let offscreen = true;
+        let n = 0;
+        for (let f = 1; f <= 5; f += 1) {
+            pool.beginFrame();
+            pool.endFrame((s) => {
+                n += 1;
+                void s;
+            }, () => offscreen);
+        }
+        expect(n, '离屏期滞后保留').toBe(0);
+        // 镜头回移：槽重入视口（本帧未被提交）⇒ canDefer=false ⇒ 当帧立即停用。
+        offscreen = false;
+        pool.beginFrame();
+        const stopped: number[] = [];
+        pool.endFrame((s) => stopped.push(s), () => offscreen);
+        expect(stopped, '重入视口当帧停用').toEqual([slot]);
+    });
+
+    it('canDefer 按槽号判定：离屏槽滞后、屏内槽当帧停用（两槽互不干扰）；本帧已命中槽永不停', () => {
+        const pool = new WorldKeyedSlotPool(64, 10);
+        const stop = (): void => {};
+        const keyA = quantizeWorldSlotKey(0, 0, false);
+        const keyB = quantizeWorldSlotKey(BEAD_PITCH, 0, false);
+        pool.beginFrame();
+        const slotA = pool.acquireSlot(keyA);
+        const slotB = pool.acquireSlot(keyB);
+        pool.endFrame(stop);
+        // A 完全离屏（滞后），B 屏内消失（立即停）：canDefer 收到槽号并分域判定。
+        pool.beginFrame();
+        const deferredSlots: number[] = [];
+        const stoppedSlots: number[] = [];
+        pool.endFrame((s) => stoppedSlots.push(s), (s) => {
+            deferredSlots.push(s);
+            return s === slotA;
+        });
+        expect(deferredSlots, 'canDefer 逐槽调用（0..size-1）').toEqual([slotA, slotB]);
+        expect(stoppedSlots, '屏内槽当帧停用').toEqual([slotB]);
+        // A 滞后保留期间回屏命中（slotFrame === frame 的槽无论 canDefer 都不停）。
+        pool.beginFrame();
+        expect(pool.acquireSlot(keyA)).toBe(slotA);
+        const none: number[] = [];
+        pool.endFrame((s) => none.push(s), () => false);
+        expect(none, '本帧已命中槽不被 canDefer 误停').toEqual([]);
     });
 });

@@ -152,7 +152,11 @@ export class App {
     this._renderer = options.renderer ?? null;
     this.platform = options.platform ?? detectPlatform(options.platformConfig);
     this.viewport = new Viewport(options.designWidth ?? 750, options.designHeight ?? 1334, options.dynamicHeight === true);
-    this._builder = new RenderModelBuilder(this.viewport.designWidth, this.viewport.designHeight);
+    this._builder = new RenderModelBuilder(this.viewport.designWidth, this.viewport.designHeight, {
+      // `[WXG-T-1258]` blit 命令槽池复用（对局页 90%+ 命令为 blit ⇒ 最大分配头）：
+      // 热路径零 BlitCommand 分配；视图统一走 endLive() 单帧同步消费出口。
+      reuseCommands: true,
+    });
 
     this.events = new EventBus<EventMap>();
     this.input = new InputManager();
@@ -504,9 +508,9 @@ export class App {
   private _render(alpha: number): void {
     this._builder.begin();
     this.game.buildRenderModel(this._builder);
-    const model = this._builder.end();
     if (this.dirtyGate) {
-      // Signature must be read after `end()` and before the next `begin()`.
+      // `[WXG-T-1258]` 门控前移：signature() 直读 builder 内部命令流，不依赖视图
+      // 构造 ⇒ 净帧在 endLive() 之前早退，零拷贝、零封装、零模型对象。
       const sig = this._builder.signature();
       if (sig === this._lastSig) return;
       this._lastSig = sig;
@@ -515,6 +519,9 @@ export class App {
       // drawn under a different regime.
       this._lastSig = Number.NaN;
     }
+    // 脏帧：`endLive()` 活视图交由 renderer.draw / onRender / afterRender 同步消费
+    //（commands 直指内部数组、vertices 零拷贝 subarray —— 不再 `[...]` 拷贝 + 冻结）。
+    const model = this._builder.endLive();
     const activeRenderer = this._renderer;
     const renderCb = this.onRender;
     if (activeRenderer || renderCb) {

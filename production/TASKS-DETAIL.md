@@ -16426,11 +16426,13 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1258
 
-- **状态**：🔄 规划就绪（待执行端施工，Base `9a059d85d310ccd588b76145654d01357d4439e7`）
+- **状态**：✅ **完成（2026-12-12 · 二轮盲审 PASS）**（Antigravity/Neon 规划/盲审轨，Base `9a059d85d310ccd588b76145654d01357d4439e7`）
 - **背景**：`WXG-T-1257`（方案 A）落地后，快速缩放真机/模拟器实测达 `40+ fps`（`矢 1.0 / 位 1.0 / 文 1.0 / 余 1.0 ms`、`tick 7.2 ms`、`引 3.1 ms`、`空 6.5 ms`、`忙 50%`）。渲染 `位` 段已降至 `1.0 ms`，剩余瓶颈集中在 `tick − 绘 = 3.2 ms` 与年轻代 GC / 节点激活翻转尖峰将工作量推过 60Hz `16.67 ms` VSync 悬崖。
-- **规划摘要**：
-  1. `RenderModelBuilder.signature()` 去双层 `for..in` 反射，改全 12 种 `DrawCommand` 单态 `switch (cmd.kind)` + 有界字符串哈希缓存（上限 1024）+ 仅冻结 `BlitFx` 的 `WeakMap` 缓存；
-  2. `RenderModelBuilder` 新增 `{ reuseCommands?: boolean }`（默认 `false`）`blit` 命令对象池 + 零拷贝单帧出口 `endLive()`（原 `end()` 独立冻结快照契约不变），`App._render()` 启用 `reuseCommands: true`、将 `dirtyGate` `signature()` 判定前移至 `endLive()` 之前；
-  3. `WorldKeyedSlotPool` 新增 `WORLD_DEACTIVATE_GRACE_FRAMES = 10` 离屏滞后回收窗口（默认 `0` 保兼容；`deactivateAll` 无视 grace 立即清零守 `K-256`），`BeadsBlitCarrier` 启用 10 帧宽限。
-- **严守边界**：零改动 `packages/framework/src/contracts/**`（ADR-0040）、零新增 `src/.ts` 文件（L1）、零改动 `play-page.ts` 与金样、不碰工作树既有并发脏件（K-243）。
+- **架构与落地**：
+  1. `RenderModelBuilder.signature()` 去双层 `for..in` 反射，改全 12 种 `DrawCommand` 单态 `switch (cmd.kind)` + 可选字段存在位图防碰撞 + 有界字符串哈希缓存（上限 1024）+ 仅冻结 `BlitFx` 的 `WeakMap` 缓存；
+  2. `RenderModelBuilder` 新增 `{ reuseCommands?: boolean }`（默认 `false`）`blit` 命令对象池 + 零拷贝单帧出口 `endLive()`（原 `end()` 独立冻结快照契约 ADR-0024 J-2 不变），`App._render()` 启用 `reuseCommands: true`、将 `dirtyGate` `signature()` 判定前移至 `endLive()` 之前；
+  3. `WorldKeyedSlotPool` 新增 `WORLD_DEACTIVATE_GRACE_FRAMES = 10` 离屏滞后回收窗口 + 纯函数 `isWorldSlotOffscreen(...)` 与 `endFrame(onDeactivate, canDefer?)` 门控（仅完全离屏槽宽限 10 帧，屏内消失及重入视口槽当帧立即停用；`deactivateAll` 无视 grace 立即清零守 `K-256`），`BeadsBlitCarrier` 启用 10 帧离屏宽限与复用回调 `_worldCanDefer`。
+- **两轮盲审收口**：一轮盲审拦截 `T-Fix-01`（P0：无条件 10 帧滞后停用会导致屏内移除珠残影、命中 `dirtyGate` 静帧后永久鬼影 → 增 `isWorldSlotOffscreen` + `canDefer` 仅放行完全离屏槽）、`T-Fix-02`（P0：单态 `signature()` 缺可选字段位图致 `rect{fill}`/`rect{stroke}` 等同值互换 100% 碰撞 → 各分支先混整型存在位图 `mask` + 7 组反碰撞测试）、`T-Fix-03`（P1：`App` 单帧用例弱断言未验证复用 → 双脏帧同引用 `ref1 === ref2` + 跨帧 `alpha`/`fx` 清零断言）；二轮盲审 PASS 零 P0/P1/P2。
+- **验证与沉淀**：`@wxgame/framework` 68/68 文件 760/760 绿；beads 定向 3 文件 36/36 绿（`board-world-gpu-zoom` 19 + `blit-carrier-reuse` 16 + `blitdbg-switch` 1）；`typecheck` / `framework:sync:check` / `check:es5spread` / `check:contracts` / `check:frozen-values` / `cocos:check` / `check:links` / `check:tasks` 全绿；`verify` 24 PASS / 0 SKIP / 2 FAIL（2 FAIL 全属未触碰的 `play-page.ts` / 并发脏件存量红，归 K-243）；`kb:sync` 新增 0 / 修改 0 / 激活 0 / 归档 0。`[R]` 真机快速缩放性能读数留待物理机核销。
+- **并发工作树隔离披露（K-045）**：未混入并发脏件 `games/beads/package.json`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`。
 - **交接三件套**：`production/specs/beads-zoom-60fps-polish/{spec,tasks,checklist}.md`。
