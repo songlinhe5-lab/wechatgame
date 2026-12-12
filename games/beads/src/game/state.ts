@@ -108,6 +108,12 @@ export interface BeadsSnapshot {
   levelId: string;
   levelName: string;
   levelCount: number;
+  /** `[WXG-T-1254]` 大关序号（1-based，`ARCS` 下标 + 1；无归属的 dev/测试关 = 0）。 */
+  arcSeq: number;
+  /** `[WXG-T-1254]` 大关名（`ARCS[arc].title` 引用；无归属 = ''）。投影层算好 ⇒ 视图 ⛔ 查表。 */
+  arcTitle: string;
+  /** `[WXG-T-1254]` 大关内小关序号（1-based = 全局关号 − 本大关首关号 + 1；无归属 = 0）。 */
+  levelInArc: number;
 
   /** Countdown, display seconds (ceiled). */
   remaining: number;
@@ -652,6 +658,9 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     levelId: '',
     levelName: '',
     levelCount: 0,
+    arcSeq: 0,
+    arcTitle: '',
+    levelInArc: 0,
     remaining: 0,
     timeTotal: 0,
     urgent: false,

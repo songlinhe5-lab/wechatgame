@@ -351,7 +351,7 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         expect((urgent.commands as unknown as RectCmd[]).some((c) => c.kind === 'rect' && c.fill === '#B82527')).toBe(true);
     });
 
-    it('闹钟面板与安全区域 top 保持 safeGap 距离，且关名去掉第几大关', () => {
+    it('闹钟面板与安全区域 top 保持 safeGap 距离，关标 = 「第X-X关 大关名 小关名」（WXG-T-1254）', () => {
         const h = harness();
         const m = modelOf((b) => drawPlayPage(
             b,
@@ -365,7 +365,8 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         // 顶缘 <= DESIGN_H - safeTop - 12 (safeGap)
         expect(timer.y + 32).toBeLessThanOrEqual(DESIGN_H - 140 - 12);
         const levelInfo = cmds.find((c) => c.kind === 'text' && c.text.includes('小猫咪'))!;
-        expect(levelInfo.text).toBe('第1/1关 · 小猫咪');
+        // 2026-12-12 用户令：普通关关标 = 「第X-X关 大关名 小关名」（X = 大关序号 / 大关内序号）
+        expect(levelInfo.text).toBe('第1-1关 初始集 小猫咪');
         expect(levelInfo.text).not.toContain('大关');
         expect(levelInfo.y).toBeLessThan(timer.y);
     });

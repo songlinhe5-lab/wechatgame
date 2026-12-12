@@ -16365,3 +16365,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **真机复检与卡顿结案（2026-12-11 用户反馈）**：用户重跑构建链路后真机复测——① 本修生效（debug 面板菜单相位点击展开恢复）；② 此前「全程持续掉帧」**解除**：同一工作树重新构建后卡顿不复现，且位图链路（15 枚 spriteFrame 上屏）在位不掉帧 ⇒ 判此前卡顿为构建产物异常态（与 `build-cocos` 假绿陷阱判例同域：GPU 崩溃早退 + 入口在场误报成功），非代码热点，无遗留修复项（模拟器 Console/Performance 截图与 `carrier=off` 二分不再需要）；③ M01（托盘落位 + 三星等大居中）与 P01（方案 A 双钮视觉 + 看广告启动托管 + 每日次数递减 + 保星过关）逐项目检通过 ⇒ `beads-detail-pause-assist/checklist.md` §5 真机三项全部收口（`WXG-T-1248` 代码 + 真机全链闭环）。
 
 **勘误（2026-12-11 · 卡顿归因修正）**：上段「判构建产物异常态非代码热点」**有误**——真根因 = **WXG-T-1104 定案**：场景入口组件重复序列化致全流程掉帧（修复 `71135644`「场景只留 GameRoot，Bootstrap 代码自举」早已入库；`3376c27b` 为 `cocos:check` 增场景脚本组件卫生门兜底防复发）。用户重跑构建后卡顿解除 = **修复后产物首次生效**，非「产物异常自愈」。位图链路（15 枚 spriteFrame）复测不掉帧的观察仍成立（排除位图致卡）；教训保留「重跑构建二分优先于代码热点排查」，但本案根因归属 1104 判例域。
+
+## WXG-T-1254
+
+**标题**：beads·对局页闹钟下关标改版「第X-X关 大关名 小关名」
+
+**状态**：✅ **完成（2026-12-12，CodeBuddy 修正轨）**
+
+**用户令（2026-12-12）**：游戏中闹钟下的关卡标题「第XXX关」应显示为「**第X-X关 大关名 小关名**」（X = 大关序号 / 大关内小关序号；原格式 = `第X/Y关 · 小关名`，X/Y = 全局关序 / 总关数）。
+
+**实现（投影层算好 ⇒ 视图不查表，L5 与 `meta-types`「⛔ 视图不查表」纪律）**：`BeadsSnapshot` play 片新增三字段——`arcSeq`（大关序号 1-based = `ARCS` 下标 + 1，无归属 0）/ `arcTitle`（`ARCS[].title` 引用，无归属 ''）/ `levelInArc`（大关内序号 = 全局关号 − 本大关首关号 + 1）；归属归约复用 `menu-projection.ts::arcIndexOfLevel`（0-based 关索引 → 大关下标），章界真源 = `ARCS.levelRefs`（⛔ 不新建第二份章界真源）；投影侧只写值与既有字符串引用 ⇒ 热路径零新增分配。`play-page.ts::drawHud` 普通关分支改拼 `第${arcSeq}-${levelInArc}关 ${arcTitle}`，小关名分隔 ` · ` → 空格（用户令字面格式）；无归属（dev 导入关 / 测试关 id 90/91）回退全局序 `第X/Y关`；sprint / daily / zen 分支文案不动。三新字段按分片记账纪律登记 `PLAY_SHARD_FIELDS`（`snapshot-shards.test.ts` 覆盖体检守）。
+
+**验证**：`typecheck` 绿；`snapshot-shards.test.ts` 9/9 + `snapshot-projection.test.ts` 14/14 + `play-page.test.ts` 13/13（关标判据按用户令更新：`'第1/1关 · 小猫咪'` → `'第1-1关 初始集 小猫咪'`，用例名同步）；`stars-total-hud` 4 红 + `view-model` BD-46 1 红经 `git stash` 基线复跑证实**本批前已红**（归 K-243 并发脏件域，只报不修）；镜像 `sync-framework-to-cocos` 写入 4 + `cocos:check` 全绿。
+
+**金样归属**：`ui-golden` 13 例 7 红（容器边界门 + play/pause/clear/fail/sprint-settle/finish 六态）在 stash 基线（HEAD `25dc3c82` 纯净态）同样红 7、集合一致 ⇒ **全部预存**，非本批引入；本批 play 态 HUD 文案变化待金样整体重抓批（K-243 脏件落地后）统一走 §12 手续重抓，本批不单独重抓（脏件在树上会误抓基准）。
+
+**改动面**：`games/beads/src/game/state.ts`（类型 + 初始值）、`games/beads/src/game/snapshot-shards.ts`（登记）、`games/beads/src/game/beads-game/snapshot-projection.ts`（投影 import + 归约）、`games/beads/src/view/play-page.ts`（HUD 关标拼装）、`games/beads/tests/play-page.test.ts`（判据）、Cocos 镜像 4 件。

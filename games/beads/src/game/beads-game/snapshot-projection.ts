@@ -31,6 +31,8 @@ import type {
 } from '../snapshot-shards.js';
 import { bannerFor } from '../state.js';
 import { levelIdOf, type BeadsLevelRaw } from '../../config/levels.js';
+import { ARCS } from '../../config/arcs.js';
+import { arcIndexOfLevel } from './menu-projection.js';
 import {
     IDLE_HINT_MAX_COLORS,
     LOCATE_HINT_COOLDOWN_MS,
@@ -242,6 +244,14 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
             ? `冲刺 STAGE ${src.stageIndex + 1}`
             : (currentLevel?.name ?? '');
     s.levelCount = src.levels.length;
+    // `[WXG-T-1254]` 大关归属三件（闹钟下关标「第X-X关 大关名」）：真源 = `ARCS.levelRefs`，
+    // 复用 `arcIndexOfLevel`（0-based 索引 → 大关下标）；无归属（dev 导入关 / 测试关）⇒ 0 / ''。
+    // 投影只写值 / 引用既有字符串（`arcTitle` 直引 `ARCS[].title`）⇒ 热路径零新增分配。
+    const arc = arcIndexOfLevel(src.levelIndex);
+    s.arcSeq = arc >= 0 ? arc + 1 : 0;
+    s.arcTitle = arc >= 0 ? (ARCS[arc]?.title ?? '') : '';
+    const arcFirst = arc >= 0 ? ARCS[arc]?.levelRefs[0]?.[0] : undefined;
+    s.levelInArc = arcFirst !== undefined ? src.levelIndex + 2 - arcFirst : 0;
 
     // [WXG-T-1189] 禅意无倒计时：恒 0 / 不告急（HUD 胶囊只画「禅意模式」）。
     s.remaining = src.mode === 'zen' ? 0 : Math.max(0, Math.ceil(src.timer.remaining - 1e-9));

@@ -767,7 +767,9 @@ function drawHud(
         drawGear(builder, gearCx, gearCy, palette);
     }
 
-    // 闹钟面板下方镂空展示关名（去掉「第N大关」）：第X/Y关 · 小关名
+    // 闹钟面板下方镂空展示关标（`[WXG-T-1254]` 用户令）：「第X-X关 大关名 小关名」
+    // （X = 大关序号 / 大关内序号；大关名 = `ARCS[].title`，投影层算好走 snapshot ⇒ 视图 ⛔ 查表）。
+    // 无大关归属（dev 导入关 / 测试关）⇒ 回退全局序「第X/Y关」。
     const levelBase =
         snap.mode === 'sprint'
             ? `STAGE ${snap.stageIndex + 1}`
@@ -775,8 +777,10 @@ function drawHud(
                 ? '每日挑战'
                 : snap.mode === 'zen'
                     ? '禅意模式'
-                    : `第${snap.levelIndex + 1}/${snap.levelCount}关`;
-    const levelText = snap.levelName ? `${levelBase} · ${snap.levelName}` : levelBase;
+                    : snap.arcSeq > 0
+                        ? `第${snap.arcSeq}-${snap.levelInArc}关 ${snap.arcTitle}`
+                        : `第${snap.levelIndex + 1}/${snap.levelCount}关`;
+    const levelText = snap.levelName ? `${levelBase} ${snap.levelName}` : levelBase;
     const infoY = timerCy - TIMER_CAPSULE.h / 2 - 22;
     drawHollowOutlinedText(builder, DESIGN_W / 2, infoY, levelText, UI_FONT.levelCellName);
 

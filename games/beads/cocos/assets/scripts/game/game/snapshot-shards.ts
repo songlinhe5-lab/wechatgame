@@ -32,6 +32,8 @@ export const PLAY_SHARD_FIELDS = [
     'assist',
     'clearReplayAvailable',
     'levelIndex', 'levelId', 'levelName', 'levelCount',
+    // `[WXG-T-1254]` 大关归属三件（真源 = `ARCS.levelRefs`，投影侧归约 ⇒ play 片）。
+    'arcSeq', 'arcTitle', 'levelInArc',
     'remaining', 'timeTotal', 'urgent',
     'gridCols', 'gridRows', 'cells',
     'gridLeft', 'gridTop', 'gridPitch', 'gridCell',
