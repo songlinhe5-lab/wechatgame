@@ -145,7 +145,7 @@ describe('[WXG-T-601] 关卡详情弹窗 — 流程', () => {
         // 详情态已清：再开一次仍是新会话（不是上一次的残留关）。
         openDetail(r.shell, 3);
         const b = btn('level-detail', 'start-detail');
-        expect(b.box.w, '开始钮宽 = Figma 326').toBe(326);
+        expect(b.box.w, '开始钮宽 = Figma 300（718:383）').toBe(300);
     });
 
     it('点木牌外空白关闭；点木牌内空白不关', () => {
@@ -171,7 +171,7 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
 
         const band = levelDetailBand();
         const cta = btn('level-detail', 'start-detail').box;
-        expect(cta, '开始 326×154 底缘下移 34px @ x212 / y_up 165').toEqual({ x: 212, y: 165, w: 326, h: 154 });
+        expect(cta, '开始 300×142 @ x225 / y_up 172（Figma 718:383）').toEqual({ x: 225, y: 172, w: 300, h: 142 });
 
         const close = btn('level-detail', 'close-detail').box;
         expect(close.w, '刻槽热区 = TOUCH_MIN 88').toBe(88);
@@ -198,9 +198,9 @@ describe('[WXG-T-602] 关卡详情弹窗 — 版面不变式（`[WXG-T-1220 §3.
         // 稿面几何表自证：星行 / 道具行尺寸与净距（改稿只改 tuning 一处）。
         expect(LEVEL_DETAIL_GEO.stars.size).toBe(36);
         expect(LEVEL_DETAIL_GEO.stars.h).toBe(34);
-        expect(LEVEL_DETAIL_GEO.stars.gap).toBe(10);
-        expect(LEVEL_DETAIL_GEO.items.size).toBe(76);
-        expect(LEVEL_DETAIL_GEO.items.gap).toBe(14);
+        expect(LEVEL_DETAIL_GEO.stars.gap).toBe(11);
+        expect(LEVEL_DETAIL_GEO.items.size).toBe(78);
+        expect(LEVEL_DETAIL_GEO.items.gap).toBe(18);
     });
 });
 

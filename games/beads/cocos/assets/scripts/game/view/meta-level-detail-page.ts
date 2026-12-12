@@ -49,8 +49,8 @@ const ITEMS_W = POWERUP_TYPES.length * GEO.items.size + (POWERUP_TYPES.length - 
  * `tests/detail-pause-assist.test.ts` Scenario 1（逐关实测，⛔ 不写死关数）。
  * ponytail: 豆数进 4 位（≥1000）⇒ 列间净距掉到 11.7 < 16，本档失效，须撤三列同排。
  */
-export const DIFFICULTY_DX = -138;
-export const TIME_DX = 138;
+export const DIFFICULTY_DX = -150;
+export const TIME_DX = 150;
 
 /**
  * 道具徽章单字（**仅**位图缺省腿用；切图在册时整行 blit）。

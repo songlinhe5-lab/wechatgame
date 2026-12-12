@@ -185,7 +185,7 @@ describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () 
   it('信息行横向越框门：逐关实测三列外缘 ≤ 玻璃内腔半宽 − 16，且两两列间 ≥ 16（R4）', () => {
     // 预算真源 = 橱窗位图 469 宽的**玻璃内腔 ≈422**（半宽 211 = 珠面上限 360 + 左右各 31，
     // 见 `level-detail.ts::thumbFit` 注的 `ui_detail_showcase@2x` 实扫），⛔ 不是 581 木牌档。
-    const CAVITY_HALF = LEVEL_DETAIL_GEO.thumbFit.w / 2 + 31;
+    const CAVITY_HALF = Math.round(LEVEL_DETAIL_GEO.showcase.w * (422 / 469) / 2);
     const MARGIN = 16;
     const half = (t: string) => estimateLabelWidth(t, UI_FONT.cell) / 2;
     let worstOuter = 0;
