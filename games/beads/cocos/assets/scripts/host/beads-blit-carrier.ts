@@ -749,10 +749,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             // `[WXG-T-1112]` `getSiblingIndex` 是 O(1) 读缓存位，先比再调可省掉引擎
             // `setSiblingIndex` 内部每次必跑的 `siblings.indexOf(this)`（O(children)）。
             const sib = this._used - 1;
-            if (sp.node.getSiblingIndex() !== sib) {
-                sp.node.setSiblingIndex(sib);
-                _setterHits.setSibling += 1;
-            }
+            // `[WXG-T-951 修订 · 诊断]` 计数行与守卫行**解耦**（⛔ 不改守卫行字面形态 —— 静态门
+            // WXG-T-1112 锁死那一行）：`getSiblingIndex` 是 O(1) 读缓存位 ⇒ 多读一次零成本。
+            if (sp.node.getSiblingIndex() !== sib) _setterHits.setSibling += 1;
+            if (sp.node.getSiblingIndex() !== sib) sp.node.setSiblingIndex(sib);
         }
         // border 全 0 的帧 SLICED ≡ SIMPLE ⇒ 恒按命令语义赋值（同帧混发两类也不残留）。
         // ⚠ 无条件赋值（无等值短路）⇒ 引擎 setter 每条都跑，靠探针 `_setterHits.setType` 量它。
@@ -792,7 +792,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const px = x + cmd.w / 2;
         const py = y + cmd.h / 2;
         const lp = sp.node.position;
-        if (lp.x !== px || lp.y !== py || lp.z !== 0) { sp.node.setPosition(px, py, 0); _setterHits.setPosition += 1; }
+        // `[WXG-T-951 修订 · 诊断]` 同上：计数行与守卫行解耦（静态门锁字面形态）。
+        if (lp.x !== px || lp.y !== py || lp.z !== 0) _setterHits.setPosition += 1;
+        if (lp.x !== px || lp.y !== py || lp.z !== 0) sp.node.setPosition(px, py, 0);
         const opacity = uiO;
         // `[WXG-T-1172]` Focus Dim 真机腿：带 `dim` ⇒ 斜坡走 `Sprite.color` 乘暗（RGB×(1−dim)、
         // A=255），`UIOpacity` 钉 255 ⇒ 形状不透格底；⛔ 系数不得写进 `UIOpacity`。
