@@ -435,12 +435,9 @@ export const MENU_LOCKED_ICON = {
  */
 export const MENU_GRAY_WIPE = { soft: 0.08 } as const;
 
-/**
- * `[2026-11-20 · WXG-T-1006]` 主菜单橱窗**固定样式展示腿**（用户令「用基色填充代替」）的格缝：
- * 每格四周缩进的设计 px。`1` = 保留一道轻缝（看得清格阵、同色格不糊成一片）；
- * `0` = 同色连片。派生版面值，⛔ 不进 §3。
- */
-export const MENU_SHOWCASE_CELL_SEAM = 1;
+// `[2026-11-20 · WXG-T-1006] MENU_SHOWCASE_CELL_SEAM = 1` ⚠ **已删除（2026-12-12 · WXG-T-1256）**：
+// 用户令「主界面珠面绘制与 boss 详情页一致」⇒ 橱窗改走 `drawBeadFace` 并吃详情页同款
+// `BEAD_GAP`（旧缝 ×2 = 2 = `BEAD_GAP` ⇒ 块边逐字节不漂移），本常量无消费方（K-053 留档）。
 /**
  * `[2026-11-23 · WXG-T-1036]` 橱窗豆面**上下呼吸位**（设计 px，每边）：contain-fit 的有效高度
  * 从 `showcaseFrameBox.h` 减去 `2×本值` ⇒ 整幅缩一圈且仍在框内两轴居中。

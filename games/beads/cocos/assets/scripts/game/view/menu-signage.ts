@@ -52,7 +52,6 @@ import {
     SIGN_INK_IDX,
     SIGN_MATRIX_N,
     MENU_SHOWCASE_BREATH,
-    MENU_SHOWCASE_CELL_SEAM,
     THUMB_AREA,
     THUMB_BEAD_SHAPE,
     THUMB_MATRIX_N,
@@ -541,6 +540,10 @@ export function levelThumbInkBounds(level: BeadsLevelRaw): ThumbInkBounds | unde
  *   珠面整片消失。两腿共用同一 `styleId` + 同一 gauge，且 `MASK_ID_TABLE` 与 `MASK_TILE_ID_TABLE`
  *   风格集合一致 ⇒ 白名单**同进同退**，结构性排除该中间态。
  *   底块改走 tile mask 会带出格面槽斜面 = 盘面 B0 的样子（用户「缩略 = 盘面缩小版」令，T-910）。
+ * @param progress `[WXG-T-1256 · 用户 2026-12-12 拍板]` **进度置灰腿（主菜单橱窗专用）**：`0..1` ⇒ 自下
+ *   而上按**格心**判定，`cy ≤ 底缘 + 墨高 × progress` 用全彩墨集，其余用 `beadDimInksFor`（每珠保留
+ *   自有基色向灰档压 62%，⛔ 不统一漂白）。**底块与珠体同判据** ⇒ 灰带不露彩底。缺省 `undefined`
+ *   ⇒ 其余消费方（选关格 / 详情页 / 海报 / 每日挑战 / 装扮馆）逐字节 = 今日。
  */
 export function drawBeadFace(
     builder: RenderModelBuilder,
@@ -558,6 +561,7 @@ export function drawBeadFace(
     beadGap?: number,
     ironed = false,
     tintArm = false,
+    progress?: number,
 ): void {
     const cells = levelThumbFullCells(level);
     const locked = levelThumbLockedCells(level);
@@ -590,6 +594,12 @@ export function drawBeadFace(
         ? anchorY + (r0 + spanRows) * pitch
         : anchorY + (h - spanRows * pitch) / 2 + (r0 + spanRows) * pitch;
     const inks = inkOverride ?? beadInksFor(level);
+    // `[WXG-T-1256]` 进度腿：墨集 WeakMap 缓存 ⇒ 每帧零分配；判定线 = 墨盒底缘 + 墨高 × progress。
+    const reveal = progress === undefined ? undefined : Math.max(0, Math.min(1, progress));
+    const dimInks = reveal === undefined ? undefined : beadDimInksFor(level);
+    const revealTop = reveal === undefined
+        ? 0
+        : top - (r0 + spanRows) * pitch + spanRows * pitch * reveal;
     // `[WXG-T-951]` 缩略**默认不走 tint 臂**（用户 2026-11-15 令「珠面图案 tint 可以省略，看不清楚」）：
     // 不写 `maskGauge` ⇒ `drawFilledBead` 的 tint 分支不命中，珠面/底块一律画矢量刻面，
     // 缩略尺寸下也能看清珠面图案。`hideHole` 仍随豆径档（小豆档无孔，与盘面同参，T-910）。
@@ -620,14 +630,14 @@ export function drawBeadFace(
     // 帖序放在函数末尾（pass 2 之后）。
     if (shaped) {
         faceOpts.size = beadEdge;
-        faceOpts.inks = inks;
         faceOpts.styleId = styleId ?? DEFAULT_BEAD_STYLE_ID;
     }
     // pass 1：目标色底块（盘面 B0 同图元同臂；`. / x` 无目标色 ⇒ 天然跳过）。
     for (let i = 0; i < cells.length; i += 3) {
         const cx = left + (cells[i + 1]! + 0.5) * pitch;
         const cy = top - (cells[i]! + 0.5) * pitch;
-        drawTargetTile(builder, cx, cy, cells[i + 2]!, inks, pitch, faceTileOpts);
+        drawTargetTile(builder, cx, cy, cells[i + 2]!,
+            dimInks !== undefined && cy > revealTop ? dimInks : inks, pitch, faceTileOpts);
     }
     // pass 1b：`x` 锁定格（盘面口径 = 灰紫平珠 + 45° 叉；叉线宽随缩略尺度收到 1）。
     for (let i = 0; i < locked.length; i += 2) {
@@ -642,12 +652,14 @@ export function drawBeadFace(
         const idx = cells[i + 2]!;
         const cx = left + (c + 0.5) * pitch;
         const cy = top - (r + 0.5) * pitch;
+        const cellInks = dimInks !== undefined && cy > revealTop ? dimInks : inks;
         if (shaped) {
+            faceOpts.inks = cellInks;
             drawFilledBead(builder, cx, cy, idx, faceOpts);
         } else {
             // `[WXG-T-951]` 回退档取**色板基础颜色**（用户令：不要 base/edge 中点这类派生色）。
             builder.rect(cx - block / 2, cy - block / 2, block, block, {
-                fill: beadColorOf(inks, idx),
+                fill: beadColorOf(cellInks, idx),
             });
         }
     }
@@ -655,68 +667,24 @@ export function drawBeadFace(
     drawThumbOutline(builder, level, left, top, pitch, shaped ? beadEdge : block, palette.shadowInk);
 }
 
-/** `[WXG-T-1035]` 裁圈剪影描边的占用表按关卡缓存 ⇒ 菜单逐帧零闭包分配。 */
-type ShowcaseOcc = {
-    readonly minR: number;
-    readonly maxR: number;
-    readonly minC: number;
-    readonly maxC: number;
-    readonly occKey: string;
-    readonly occ: (r: number, c: number) => boolean;
-};
-const _showcaseOccCache = new WeakMap<BeadsLevelRaw, ShowcaseOcc>();
-function showcaseOcc(level: BeadsLevelRaw, minR: number, maxR: number, minC: number, maxC: number): ShowcaseOcc {
-    const hit = _showcaseOccCache.get(level);
-    if (hit && hit.minR === minR && hit.maxR === maxR && hit.minC === minC && hit.maxC === maxC) return hit;
-    const next: ShowcaseOcc = {
-        minR,
-        maxR,
-        minC,
-        maxC,
-        occKey: `crop${minR},${maxR},${minC},${maxC}`,
-        occ: (r, c) =>
-            r >= minR && r <= maxR && c >= minC && c <= maxC &&
-            r >= 0 && r < level.pattern.length && c >= 0 && c < level.cols &&
-            level.pattern[r]![c] !== '.',
-    };
-    _showcaseOccCache.set(level, next);
-    return next;
-}
-
 /**
- * `[2026-11-20 · WXG-T-1006]` 主菜单橱窗**固定样式展示腿**（用户令：「珠子形状看不清楚 ⇒ 用基色填充
- * 代替」且「图案按进度等比例上下置灰」）。
+ * `[2026-11-20 · WXG-T-1006]` 主菜单橱窗展示腿 → `[2026-12-12 · WXG-T-1256 用户令]` **退化为详情页腿的适配层**。
  *
- * 与 {@link drawBeadFace} 的差别：⛔ 不画刻面 / 珠孔 / 底块 / 描边，只落**色板基色**方块
- * （{@link beadColorOf}，四周留 {@link MENU_SHOWCASE_CELL_SEAM} 轻缝）；`progress`（0..1）以下
- * 自下而上用全彩墨集，其余用 {@link beadDimInksFor} **保留每珠基础色相、向本珠灰档压 62%**
- * ⇒ 未达进度区仍是「每珠各色」而非统一漂白（用户 2026-11-20：「每个珠面都有自己的基础颜色」）。
- *
- * `[2026-11-20 · WXG-T-1006 五改]` **落位判据改按有墨包围盒**（用户：「图案要低对齐、完整落在底板上；
- * 底板还差一个珠子距离，走马灯离右边玻璃边缘还差一个珠距离」）：关卡数据带 1 行 / 1 列空边，
- * 若按名义 rows×cols 居中，视觉图案会在右侧与底侧各缩进一颗珠 ⇒
- * ① 水平：有墨包围盒在 `[x, x+w]` 内居中（对称空边时 = 整阵居中）；
- * ② 垂直：有墨包围盒**底边贴 `yBottom`（台面）**，整阵向下让出底部空行（空行不画珠，不越台面）。
- * 几何仍保持方形珠距 `pitch = min(w/cols, h/rows)`；消费面仅主菜单走马灯，选关格 / 详情页仍走
- * `drawBeadFace`（T-952 / T-619 口径不变）。
- *
- * `[2026-11-22 · WXG-T-1031]` 用户问「图案白色外框是否是图案边界」⇒ **是**：外围底色珠带
- * （char 1，150 颗）未点亮时置灰成近白 `#c2c3c5`，读作白框。令「边界缩小一圈，外框底部正好
- * 落在托板上」⇒ 显示侧裁最外一圈（数据不动），锚定公式沿用 ⇒ 新外框底边仍贴台面接触线。
- *
- * `[2026-11-23 · WXG-T-1032]` 用户令「豆面贴着宽或者高对齐，整个图在框中居中展示；debug框
- * 整体落在托盘上，左右居中」⇒ 入参语义改为 **debug框**（M3 压边外框，`showcaseFrameBox`：
- * 底 = 台面接触线、左右居中、上缘夹玻璃顶）；豆面 = 裁圈内容 contain-fit（`pitch = min(w/内容列,
- * h/内容行)` ⇒ 贴着宽或高对齐）+ 框内两轴居中。当前两 boss 关（L9 方形 / L11 竖向）高度 binding
- * ⇒ 底边仍贴台面（T-1006 低对齐观感不变）；⛔ 应回退到「全格 30 见方 + 底对齐」。
- *
- * `[2026-11-23 · WXG-T-1035]` 用户四档评估（纯色 / 刻面 tint / 剪影描边 / 两者叠加）后选
- * **只加描边**：末笔沿**裁圈内容剪影**画连续描边（复用对局 / 缩略同一条等比描边通道，
- * `palette.shadowInk` 暖可可黑；占用限定裁后内容，⛔ 整幅剪影会沿被裁外圈走）；
- * 珠面仍走 T-1006 纯色方块（tint/刻面两度因「看不清」退场，T-951 / T-1006，本单不复辟）。
- *
- * `[2026-11-23 · WXG-T-1036]` 用户实帧裁定 B：有效高度减 `2×MENU_SHOWCASE_BREATH`（上下各 3px）
- * ⇒ 描边外缘不越玻璃裁切顶、不压台面亮缘；⛔ 原「底边贴台面」观感改为离台面约 3px 呼吸位。
+ * 用户令「主界面的珠面绘制与 boss 详情页要一致」（乙案）⇒ 珠面本体改走 {@link drawBeadFace}
+ * 与详情页**同一套参**：`flat`（色板基色方块，T-951 四裁）+ `beadGap = BEAD_GAP`（T-1038 A 裁）
+ * + `tintArm`（每珠一条目标色底块 tile）+ 同款整体轮廓末笔描边。本函数因此**不再自己铺珠**，
+ * 只保留两条主页特有判据：
+ *   ① **进度置灰**（T-1006 用户令「图案按进度等比例上下置灰」）⇒ 以 `progress` 透传给
+ *      `drawBeadFace`，底块与珠体同判据（旧腿只压珠体、无底块可压）；
+ *   ② **上下呼吸位**（T-1036 用户实帧裁定 B：有效高减 `2×MENU_SHOWCASE_BREATH`）⇒ 缩框后传入，
+ *      对称缩框不改中心 ⇒ 落位与旧腿逐字节相同，仅防描边外缘压玻璃裁切顶 / 台面亮缘。
+ * 随本单退场的三件旧腿（口径已并入详情页）：
+ *   · `[WXG-T-1031]` 显示侧裁最外一圈 ⇒ **不裁**（白框读法的成因是「未点亮外圈置灰成近白」，
+ *     外圈恢复全彩后该成因消失，而详情页不裁 ⇒ 两页图案边界必须同源）；
+ *   · `[WXG-T-1035]` 裁圈剪影描边（连 `showcaseOcc` 占用缓存）⇒ 改走 `drawBeadFace` 的整体轮廓描边；
+ *   · `[WXG-T-1006]` 专属缝 `MENU_SHOWCASE_CELL_SEAM` ⇒ 改吃 `BEAD_GAP`（两值数值相同 ⇒ 块边不漂移）。
+ * 落位锚式仍 `'center'`（T-1032「整个图在框中居中」），⛔ 不跟详情页的 `'bottom'` 贴台面：
+ * 主页受玻璃裁切顶与台面亮缘夹制，两页锚式不同尺属版面约束，⛔ 算绘制不一致。
  */
 export function drawShowcaseFace(
     builder: RenderModelBuilder,
@@ -727,64 +695,27 @@ export function drawShowcaseFace(
     h: number,
     progress: number,
     palette: BeadsPalette,
+    styleId: string,
+    beadSize: BeadSizeKind,
 ): void {
-    const cells = levelThumbFullCells(level);
-    const locked = levelThumbLockedCells(level);
-    const bounds = levelThumbInkBounds(level);
-    if (bounds === undefined) return;
-    const minR = bounds.minR + 1;
-    const maxR = bounds.maxR - 1;
-    const minC = bounds.minC + 1;
-    const maxC = bounds.maxC - 1;
-    if (maxR - minR < 1 || maxC - minC < 1) return;
-    // `[WXG-T-1032]` 用户令「豆面贴着宽或者高对齐，整个图在框中居中展示；debug框整体落在
-    // 托盘上，左右居中」⇒ 入参 (x, yBottom, w, h) = debug框（M3 压边外框，底贴台面、左右居中
-    // 由 `showcaseFrameBox` 保证）；豆面 = 裁圈内容 **contain-fit**：`pitch = min(w/内容列数,
-    // h/内容行数)` ⇒ 贴着宽或高对齐，内容两轴居中（⛔ 再按全格 30 见方 + 底对齐落位）。
-    const contentCols = maxC - minC + 1;
-    const contentRows = maxR - minR + 1;
-    // `[WXG-T-1036]` 用户实帧裁定 B：上下各留 `MENU_SHOWCASE_BREATH` ⇒ 有效高度减去 2×呼吸位，
-    // ⛔ 不再让描边外缘顶到玻璃裁切顶 / 压到台面亮缘；框内两轴仍居中（contentBottom 公式不变）。
-    const pitch = Math.min(w / contentCols, (h - MENU_SHOWCASE_BREATH * 2) / contentRows);
-    const contentLeft = x + (w - contentCols * pitch) / 2;
-    const contentBottom = yBottom + (h - contentRows * pitch) / 2;
-    const colorInks = beadInksFor(level);
-    const grayInks = beadDimInksFor(level);
-    // 彩色区顶（自下而上）：格心 ≤ 本线 ⇒ 全彩，否则置灰。按格判定，⛔ 半格灰。
-    const revealTop = contentBottom + contentRows * pitch * Math.max(0, Math.min(1, progress));
-    const block = Math.max(1, pitch - MENU_SHOWCASE_CELL_SEAM * 2);
-    for (let i = 0; i < cells.length; i += 3) {
-        const r = cells[i]!;
-        const c = cells[i + 1]!;
-        if (r < minR || r > maxR || c < minC || c > maxC) continue;
-        const cx = contentLeft + (c - minC + 0.5) * pitch;
-        const cy = contentBottom + (maxR - r + 0.5) * pitch;
-        const inks = cy <= revealTop ? colorInks : grayInks;
-        builder.rect(cx - block / 2, cy - block / 2, block, block, {
-            fill: beadColorOf(inks, cells[i + 2]!),
-        });
-    }
-    // 锁定格（boss 关通常无）：沿用盘面「灰紫平珠 + 45° 叉」，尺寸随格；同口径裁最外一圈。
-    for (let i = 0; i < locked.length; i += 2) {
-        const r = locked[i]!;
-        const c = locked[i + 1]!;
-        if (r < minR || r > maxR || c < minC || c > maxC) continue;
-        const cx = contentLeft + (c - minC + 0.5) * pitch;
-        const cy = contentBottom + (maxR - r + 0.5) * pitch;
-        drawLockedBead(builder, cx, cy, palette, pitch, 1);
-    }
-    // `[WXG-T-1035]` 末笔：裁圈剪影描边（末笔压在珠面上缘，用户裁定「只加描边」）。
-    const outline = showcaseOcc(level, minR, maxR, minC, maxC);
-    drawThumbOutline(
+    drawBeadFace(
         builder,
         level,
-        contentLeft - minC * pitch,
-        contentBottom + (maxR + 1) * pitch,
-        pitch,
-        pitch,
-        palette.shadowInk,
-        outline.occ,
-        outline.occKey,
+        x,
+        // 上下各留呼吸位（T-1036 B 裁）：对称缩框 ⇒ `'center'` 锚的落位与旧腿逐字节相同。
+        yBottom + MENU_SHOWCASE_BREATH,
+        w,
+        h - MENU_SHOWCASE_BREATH * 2,
+        palette,
+        undefined,
+        styleId,
+        beadSize,
+        'center',
+        true,      // flat：与详情页同一条纯色腿（T-951 四裁）
+        BEAD_GAP,  // 缝：与详情页同（旧 MENU_SHOWCASE_CELL_SEAM×2 与本值数值相同）
+        false,     // ironed：主页非熨平档（装扮馆专用腿）
+        true,      // tintArm：珠体 + 底块同 gauge ⇒ 格底目标色 tile 走图集（两页一致的主体观感源）
+        progress,  // 主页特有：未达进度逐珠压灰（T-1006）
     );
 }
 

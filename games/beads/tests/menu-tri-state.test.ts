@@ -5,7 +5,9 @@
  * 口径沿革：
  *  - `[WXG-T-566]` 大关位图三态（推关竖向揭彩 / 通关全彩 / 锁图）→ `[WXG-T-916]` 锁图占位；
  *  - `[WXG-T-1006]` 纹理位图腿整体退场；首版珠面腿因「珠子看不清」再改判为用户令：
- *    「用基色填充代替」+「图案按照进度等比例上下设置灰色」（K-053 留档）。
+ *    「用基色填充代替」+「图案按照进度等比例上下设置灰色」（K-053 留档）；
+ *  - `[WXG-T-1256]` 用户令「主界面的珠面绘制与 boss 详情页要一致」⇒ 珠面本体改走
+ *    `drawBeadFace`（flat + `BEAD_GAP` + 目标色底块 + 整体轮廓，⛔ 不裁圈），本页只留进度置灰。
  *
  * 判档口径 = `_arcState`（锁图 / 珠圈）+ `_arcProgress`（0..1，自下而上彩色占比）。
  */
@@ -14,7 +16,7 @@ import { describe, expect, it, afterEach } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import { buildMetaView, setMenuBitmapResolver, type MetaViewData } from '../src/view/meta-view.js';
 import { DEFAULT_PALETTE, beadDimInksFor, beadInksFor } from '../src/view/palette.js';
-import { levelThumbFullCells, levelThumbLockedCells } from '../src/view/menu-signage.js';
+import { levelThumbFullCells, levelThumbInkBounds } from '../src/view/menu-signage.js';
 import { LEVELS } from '../src/config/levels.js';
 import { DESIGN_H, DESIGN_W, MENU_TEXTURES } from '../src/config/tuning.js';
 
@@ -26,45 +28,18 @@ const BOSS_B = LEVELS[10]!;
 const COLOR_HEXES = new Set([...beadInksFor(BOSS_A).hexes, ...beadInksFor(BOSS_B).hexes]);
 const GRAY_HEXES = new Set([...beadDimInksFor(BOSS_A).hexes, ...beadDimInksFor(BOSS_B).hexes]);
 
-/** `[WXG-T-1031]` 展示侧裁最外一圈（与 `drawShowcaseFace` 同口径）后的格表。 */
-const shownCells = (lv: typeof BOSS_A): number[] => {
-    const cells = levelThumbFullCells(lv);
-    const locked = levelThumbLockedCells(lv);
-    let minR = Infinity, maxR = -1, minC = Infinity, maxC = -1;
-    for (let i = 0; i < cells.length; i += 3) {
-        const r = cells[i]!, c = cells[i + 1]!;
-        if (r < minR) minR = r;
-        if (r > maxR) maxR = r;
-        if (c < minC) minC = c;
-        if (c > maxC) maxC = c;
-    }
-    for (let i = 0; i < locked.length; i += 2) {
-        const r = locked[i]!, c = locked[i + 1]!;
-        if (r < minR) minR = r;
-        if (r > maxR) maxR = r;
-        if (c < minC) minC = c;
-        if (c > maxC) maxC = c;
-    }
-    minR += 1; maxR -= 1; minC += 1; maxC -= 1;
-    const out: number[] = [];
-    for (let i = 0; i < cells.length; i += 3) {
-        const r = cells[i]!, c = cells[i + 1]!;
-        if (r >= minR && r <= maxR && c >= minC && c <= maxC) out.push(r, c, cells[i + 2]!);
-    }
-    return out;
-};
+/**
+ * 展示格表 = 全墨表。`[WXG-T-1031]` 的「展示侧裁最外一圈」随 `[WXG-T-1256]` 乙案退场
+ * ——主页橱窗改走 boss 详情页同一条腿⇒ 两页图案边界同源。
+ */
+const shownCells = (lv: typeof BOSS_A): readonly number[] => levelThumbFullCells(lv);
 
 const cellsOf = (lv: typeof BOSS_A): number => shownCells(lv).length / 3;
-/** 按进度自下而上的彩色格数（格心 ≤ 内容底 + 内容高 × progress，`[WXG-T-1032]` 框内居中口径）。 */
+/** 按进度自下而上的彩色格数（格心 ≤ 墨盒底 + 墨高 × progress；墨界取真源 `levelThumbInkBounds`）。 */
 const coloredCellsOf = (lv: typeof BOSS_A, progress: number): number => {
+    const bounds = levelThumbInkBounds(lv)!;
+    const line = bounds.maxR + 0.5 - (bounds.maxR - bounds.minR + 1) * progress;
     const cells = shownCells(lv);
-    let minR = Infinity, maxR = -1;
-    for (let i = 0; i < cells.length; i += 3) {
-        if (cells[i]! < minR) minR = cells[i]!;
-        if (cells[i]! > maxR) maxR = cells[i]!;
-    }
-    const contentRows = maxR - minR + 1;
-    const line = maxR + 0.5 - contentRows * progress;
     let n = 0;
     for (let i = 0; i < cells.length; i += 3) if (cells[i]! >= line) n += 1;
     return n;

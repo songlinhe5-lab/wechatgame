@@ -58,7 +58,7 @@ import { label } from '../src/view/meta-widgets.js';
 import { settingsScrollMax, settingsToggleHitBox } from '../src/view/settings-content.js';
 import { rankPanelLayout } from '../src/systems/rank-panel.js';
 import { drawBeadFace, levelThumbCells, levelThumbInkBounds, SIGN_INK_COLOR_IDX } from '../src/view/menu-signage.js';
-import { drawFilledBead, type FilledBeadOptions } from '../src/view/bead-render.js';
+import { drawFilledBead, drawTargetTile, type FilledBeadOptions } from '../src/view/bead-render.js';
 import { DEBUG_OUTLINE_TILE_HEX, DEFAULT_PALETTE, DEMO_BEAD_INKS, beadDimInksFor, beadFadedInksFor, beadGrayInksFor, beadInksFor } from '../src/view/palette.js';
 import {
     BEAD_GAP,
@@ -723,6 +723,13 @@ describe('EP12-S6 Deliverable 1 + Q5① · 墙单源在选关弹窗 / 主菜单�
 function beadChannelColors(): Set<string> {
     const set = new Set<string>();
     const builder = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    const collect = (): void => {
+        for (const c of builder.end().commands) {
+            const rec = c as { fill?: string; stroke?: string };
+            if (rec.fill !== undefined) set.add(rec.fill);
+            if (rec.stroke !== undefined) set.add(rec.stroke);
+        }
+    };
     const opts: { size: number; inks: typeof DEMO_BEAD_INKS; targetColorIdx: number } = {
         size: 22,
         inks: DEMO_BEAD_INKS,
@@ -733,26 +740,36 @@ function beadChannelColors(): Set<string> {
         opts.targetColorIdx = idx;
         builder.begin();
         drawFilledBead(builder, 100, 100, idx, opts as FilledBeadOptions);
-        for (const c of builder.end().commands) {
-            const rec = c as { fill?: string; stroke?: string };
-            if (rec.fill !== undefined) set.add(rec.fill);
-            if (rec.stroke !== undefined) set.add(rec.stroke);
-        }
+        collect();
+    };
+    /**
+     * `[WXG-T-1256]` 主页橱窗改走详情页同一条腿 ⇒ 每格另发**目标色底块**（口径 =
+     * `bead-render.ts::drawTargetTile`，无 tint 注入时矢量回落填 `edge` 端点）。
+     * 同法逐色跑一遍收集可发射色（⛔ 不叉乘 mix 常数、不硬编码新 hex）。
+     */
+    const pushTile = (inks: typeof DEMO_BEAD_INKS, idx: number): void => {
+        builder.begin();
+        drawTargetTile(builder, 100, 100, idx, inks, 22);
+        collect();
     };
     for (const lv of LEVELS) {
         const inks = beadInksFor(lv);
         // `[WXG-T-502]` 缩略盘面直接取墨集**基色** ⇒ 基色同属「珠体通道可发射色」（同源，非新色）。
         for (const hex of inks.hexes) set.add(hex);
         for (const hex of beadFadedInksFor(lv).hexes) set.add(hex);
-        for (let i = 1; i <= inks.hexes.length; i++) push(inks, i);
         // `[WXG-T-281]` 在册灰度墨集（`palette.ts::beadGrayInksFor`，单源 = 关卡墨置灰）⇒ 同通道，非第二份色源。
         const gray = beadGrayInksFor(lv);
-        // `[WXG-T-1006]` 主菜单固定样式展示腿落**基色**（`beadColorOf`）⇒ 灰度基色同属
-        // 「珠体通道可发射色」（同源墨集基色，⛔ 不是第二份色源；棱面 mix 仍由下面的 push 覆盖）。
+        // 缩略 / 展示腿落**基色**（`beadColorOf`）⇒ 灰度基色同属「珠体通道可发射色」
+        // （同源墨集基色，⛔ 不是第二份色源；棱面 mix 仍由下面的 push 覆盖）。
         for (const hex of gray.hexes) set.add(hex);
         // 未达进度压灰色集（`beadDimInksFor` = 本珠基色 → 本珠灰档 mix）同属派生通道。
-        for (const hex of beadDimInksFor(lv).hexes) set.add(hex);
-        for (let i = 1; i <= gray.hexes.length; i++) push(gray, i);
+        const dim = beadDimInksFor(lv);
+        for (const hex of dim.hexes) set.add(hex);
+        // 珠体棱面（`push`）与 `[WXG-T-1256]` 底块 `edge` 端点（`pushTile`）同法逐色各跑一遍。
+        for (let i = 1; i <= inks.hexes.length; i++) { push(inks, i); pushTile(inks, i); }
+        for (let i = 1; i <= gray.hexes.length; i++) { push(gray, i); pushTile(gray, i); }
+        // 底块与珠体同判据 ⇒ 置灰侧的 `edge` 端点也在可发射集内。
+        for (let i = 1; i <= dim.hexes.length; i++) pushTile(dim, i);
     }
     for (let i = 1; i <= DEMO_BEAD_INKS.hexes.length; i++) push(DEMO_BEAD_INKS, i);
     push(DEMO_BEAD_INKS, SIGN_INK_COLOR_IDX);

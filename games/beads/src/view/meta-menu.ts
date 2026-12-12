@@ -4,7 +4,8 @@
  */
 
 import { DESIGN_H, DESIGN_W, type MenuAnchors, MENU_BAR_BAKED_LABEL_INSET, MENU_FULLSTAR_FRAME, MENU_LOCKED_ICON, MENU_MOUNT, MENU_PLACEMENT, MENU_PLATE_PILL, MENU_SIGNIN_DOT_R, MENU_TEXTURES, MENU_TOPBAR_ICON_D, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_VISUAL_D, MENU_TOPBAR_X, MENU_V2_BG_EXPAND, MENU_V2_BG_H,
-    SIGN_BEAD_PITCH, menuBackdropTopPad, SIGN_MATRIX_N, TOUCH_MIN, UI_CONTAINER, WALL_SLOT_DASH, WALL_SLOT_DASH_GAP } from '../config/tuning.js';
+    SIGN_BEAD_PITCH, menuBackdropTopPad, SIGN_MATRIX_N, TOUCH_MIN, UI_CONTAINER, WALL_SLOT_DASH, WALL_SLOT_DASH_GAP,
+    type BeadSizeKind } from '../config/tuning.js';
 import { COPY_TOKENS } from '../config/copy-tokens.js';
 import { ARC_COMING_SOON } from '../config/arcs.js';
 import { plateFade } from '../config/menu-carousel.js';
@@ -293,10 +294,12 @@ function drawLockedBadge(
 
 /**
  * `[WXG-T-522]` 单一作品腿：每页只画一件展品。
- * `[2026-11-20 · WXG-T-1006]` 展品 = **大关收尾关（boss）的固定样式展示腿**：用户令
+ * `[2026-12-12 · WXG-T-1256]` 用户令「主界面的珠面绘制与 boss 详情页要一致」⇒ `drawShowcaseFace`
+ * 退化为详情页腿（`drawBeadFace`）的适配层，故本层需把**玩家珠面档**（`beadStyle` / `beadSize`）
+ * 一并供给（与详情页同款透传，T-621 / T-910）⇒ 底块 tile 的 gauge 与风格两边同源。
+ * `[2026-11-20 · WXG-T-1006]` 展品 = **大关收尾关（boss）**的展示腿：用户令
  * 「珠面没有用颜色数据 / 珠子形状看不清 ⇒ 用基色填充代替」+「图案按照进度等比例上下设置灰色」。
- * `drawShowcaseFace` 只落色板基色方块（无刻面 / 珠孔 / 描边），按 `avail` 见方落位、有墨底边
- * 贴台面；`progress` 以下自下而上全彩、其余置灰（通关 / 满星 = 1 ⇒ 全彩）。
+ * 进度 `progress` 以下自下而上全彩、其余置灰（通关 / 满星 = 1 ⇒ 全彩）。
  * `[2026-11-20 · WXG-T-1006 五改]` 用户令「图案要低对齐、完整落在底板上 / 两边与玻璃边界对齐」⇒
  * ⛔ 不再按名义框 `b.w`（325）画（会比玻璃可视区窄 49px，两侧各多缩进约 2 珠）。
  * `[WXG-T-916]` **未开启例外 = 锁图占位**（用户 2026-11-12 裁：橱窗只留锁形 + 木牌行 2
@@ -312,6 +315,8 @@ function drawShowcaseArt(
     dx: number,
     alpha: number,
     comingSoon: boolean,
+    styleId: string,
+    beadSize: BeadSizeKind,
 ): void {
     if (alpha <= 0) return;
     const ink = alpha < 1 ? alpha : undefined;
@@ -341,7 +346,7 @@ function drawShowcaseArt(
         // `[WXG-T-1032]` 豆面 contain-fit **debug框**（`g.showcaseFrameBox`）：贴着宽或高对齐、
         // 框内两轴居中；框底贴台面、左右居中由框保证（⛔ 再按 `avail` 见方自算落位）。
         const f = g.showcaseFrameBox;
-        drawShowcaseFace(builder, level, f.x + dx, f.y, f.w, f.h, progress, palette);
+        drawShowcaseFace(builder, level, f.x + dx, f.y, f.w, f.h, progress, palette, styleId, beadSize);
     } else {
         drawDashedSocket(builder, { x: cx - b.w / 2 + dx, y: b.y, w: b.w, h: b.h }, palette.slotDashed);
     }
@@ -623,7 +628,8 @@ export function drawMenuAnchored(
     // 单一作品腿：台面/内景/射灯已烘进背板 ⇒ 只画一件作品（无光晕/徽章/沙漏/层板）。
     drawShowcaseArt(builder, palette, g, data.carouselArtLevel, state,
         data.carouselProgress ?? (state === 'pushing' ? 0 : 1), slide,
-        data.reduceMotion ? 1 - travel : 1, data.carouselComingSoon === true);
+        data.reduceMotion ? 1 - travel : 1, data.carouselComingSoon === true,
+        data.beadStyle, data.beadSize);
     if ((data.carouselPeer !== undefined || data.carouselPeerComingSoon === true) && travel > 0) {
         const sign = data.carouselPeerSign ?? (slide < 0 ? 1 : -1);
         const peerDx = data.reduceMotion ? 0 : slide + sign * g.clipBox.w;
@@ -632,6 +638,7 @@ export function drawMenuAnchored(
             builder, palette, g, data.carouselPeerArtLevel, peerState,
             data.carouselPeerProgress ?? (peerState === 'pushing' ? 0 : 1),
             peerDx, data.reduceMotion ? travel : 1, data.carouselPeerComingSoon === true,
+            data.beadStyle, data.beadSize,
         );
     }
     builder.unclip();

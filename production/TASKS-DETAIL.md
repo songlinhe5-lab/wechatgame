@@ -16381,3 +16381,35 @@ tick 18.1  引 3.5  空 16.4 ms
 **金样归属**：`ui-golden` 13 例 7 红（容器边界门 + play/pause/clear/fail/sprint-settle/finish 六态）在 stash 基线（HEAD `25dc3c82` 纯净态）同样红 7、集合一致 ⇒ **全部预存**，非本批引入；本批 play 态 HUD 文案变化待金样整体重抓批（K-243 脏件落地后）统一走 §12 手续重抓，本批不单独重抓（脏件在树上会误抓基准）。
 
 **改动面**：`games/beads/src/game/state.ts`（类型 + 初始值）、`games/beads/src/game/snapshot-shards.ts`（登记）、`games/beads/src/game/beads-game/snapshot-projection.ts`（投影 import + 归约）、`games/beads/src/view/play-page.ts`（HUD 关标拼装）、`games/beads/tests/play-page.test.ts`（判据）、Cocos 镜像 4 件。
+
+---
+
+## WXG-T-1256
+
+**标题**：beads·主菜单橱窗珠面改走 boss 详情页同一条绘制腿（保留进度置灰）
+
+**状态**：✅ **施工完成（2026-12-12，Qoder beads 视图轨）**；金样菜单态待重抓（见「金样归属」）
+
+**用户令（2026-12-12）**：「主界面的珠面绘制与 boss 详情页要一致」；三档方案 AskUserQuestion 拍板 **乙·珠面一致（含底块纹理、⛔ 不裁最外一圈）+ 保留进度置灰**。
+
+**差异根因（两页原本两条腿）**：
+1. **格阵与底块**：详情页 `drawBeadFace` = flat 纯色珠体 + `BEAD_GAP` 缝 + **每格一条目标色底块**（`drawTargetTile`）+ 整体轮廓末笔描边；橱窗 `drawShowcaseFace`（T-1006 专属腿）只落色板基色方块，无底块、无 `BEAD_GAP` 语义（自有 `MENU_SHOWCASE_CELL_SEAM`）、描边走 T-1035 裁圈剪影。
+2. **格表**：橱窗腿吃 T-1031「裁掉最外一圈」的 `shownCells`（L9 424 格），详情页吃全墨表（448 格）⇒ 同关两轴各少一圈。
+
+**实现（乙案 = 一条腿 + 适配层）**：
+- `drawShowcaseFace(builder, level, x, yBottom, w, h, progress, palette, styleId, beadSize)` 退化为 `drawBeadFace` 适配层：`'center'` 锚 + `BEAD_GAP` 缝 + 不裁圈 + 底块 + 整体轮廓末笔，全部由详情页那条腿产出；主页特有 = 上下各缩 `MENU_SHOWCASE_BREATH`（对称缩框 ⇒ 中心与旧腿逐字节一致 ⇒ 落位不漂）。
+- `drawBeadFace` 新增末位参 `progress?: number`：`reveal = clamp(progress)`、`dimInks = beadDimInksFor(level)`（WeakMap 缓存 ⇒ 热路径零分配）、`revealTop = top − (r0+spanRows)*pitch + spanRows*pitch*reveal`；**底块与珠体同判据**（`cy > revealTop ⇒` 取 `dimInks`）。缺省 `undefined` ⇒ 详情页 / 选关格等既有消费方逐字节 = 今日。
+- `meta-menu.ts::drawShowcaseArt` 补 `styleId` / `beadSize` 两入参并透传 `data.beadStyle` / `data.beadSize`（与详情页同款），⇒ 底块 tile 的 gauge 与风格两边同源（L5：视图只读投影字段）。
+- **三件旧腿退场**：T-1031 裁最外一圈 / T-1035 裁圈剪影描边（连带 `showcaseOcc` 缓存与 `drawThumbOutline` 的 `occOverride` + `occKey` 两参）/ T-1006 专属缝 `MENU_SHOWCASE_CELL_SEAM`（旧值 `1 × 2 == BEAD_GAP(2)` ⇒ 块边零漂移，K-053 留档注释）。
+
+**判据随口径改写（4 套件）**：`showcase-single`（不裁圈 = 全墨 448 格、每格 1 底块 + 1 珠体、底块与珠体同置灰判据、反裁圈用**跨度不变量** `spanX/spanY` 与走马灯 `dx` 无关、描边四向极值达最外一圈且不外溢一个格距）／`menu-tri-state` 与 `arc-carousel`（裁圈三件套 → 真源 `levelThumbFullCells` / `levelThumbInkBounds`）／`meta-menu-wall`（零新 hex 门扩通道：`beadChannelColors` 新增 `pushTile()` 跑 `drawTargetTile` 收集 `endpointOf(...).edge` 发射色，⛔ 硬编码新 hex）。
+
+**验证**：定向 4 套件 **59/59 绿**（showcase 13 + tri-state 7 + arc 7 + menu-wall 32）；`tsc -p tsconfig.json --noEmit` exit=0；`framework:sync` 镜像写入 4 + `cocos:check` 绿。文档面回写 3 件（mount-spec 展示腿换代注 / asset-spec E2 两行改述为适配层 / plate-text-control §10 改裁句内插注，展品源与进度置灰口径不变）。
+
+**性能提示（待真机复核）**：主页橱窗每帧新增约 400–600 条底块图元（单元测试世界走矢量 rect；真机注入 tint ⇒ 走 blit，与珠体同 gauge），滑动时主展品 + peer 两件叠加。若帧率不可接受，回退点在适配层（⛔ 别再分叉第二条腿）。
+
+**金样归属**：`ui-golden` 全量 12 红 vs HEAD `20fd0a0d` 基线 worktree 复跑 7 红 ⇒ 净增 5 例均为菜单态（main-menu / level-select / level-select-mid / settings / signin）；其中 settings / signin 同受并发会话 `meta-layout.ts` 在制改动影响，⛔ 一口认下。手续：本 feat 锚建干净 detached worktree 复取 11 帧 → 只把真受本单影响的帧随 §12 登记行入 test 笔，其余基线红只报不碰（K-051 / K-053 / K-167）。
+
+**并发脏件披露（K-045 只提交自己的改动）**：同工作树他人在制未入本笔 —— `packages/framework/src/adapters/cocos/{bindings,label-pool}.ts`、`games/beads/src/view/{play-page,meta-layout,meta-level-detail-page}.ts`、`config/tuning/{board,level-detail}.ts`、`package.json`、`tests/{meta-level-detail,play-page}.test.ts`；`detail-pause-assist` 1 红（`[WXG-T-1248]` 星宽 36→48）源自其 `tuning/level-detail.ts`，非本单引入。
+
+**改动面**：`games/beads/src/view/menu-signage.ts`（`drawBeadFace` +`progress` / `drawShowcaseFace` 适配层）、`view/meta-menu.ts`（`styleId`/`beadSize` 透传）、`view/bead-outline.ts`（退 `occOverride`/`occKey`）、`config/tuning/menu.ts`（退 `MENU_SHOWCASE_CELL_SEAM`）、`tests/{showcase-single,menu-tri-state,arc-carousel,meta-menu-wall}.test.ts`、`design/art/specs/{menu-showcase-mount-spec,menu-showcase-asset-spec,menu-plate-text-control-spec}.md`、Cocos 镜像 4 件。
