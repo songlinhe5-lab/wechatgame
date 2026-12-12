@@ -64,6 +64,27 @@ const _dbgHost = globalThis as unknown as {
     __BLITDBG?: (on?: boolean) => boolean;
     location?: { search?: string };
 };
+/**
+ * `[WXG-T-951 修订 · 诊断]` 上一帧各**引擎 setter 实际触发**次数（短路命中不计）。
+ *
+ * ⚠ 为什么需要：详情页（容器内 ⇒ above 腿）与盘面（不在容器 ⇒ below 腿）发同一条命令流
+ * （448 tile + 448 bead），实测「位」段 65~70ms vs 2ms（差 30 倍）。两个假设已先后被证伪
+ * （① above 腿 `setSiblingIndex` —— 当时漏查 `UiRoot.draw` 包容器；② `clipContent` —— 关掉后
+ * 位段未变）。现有信息不足以断定哪几个 setter 每条都在触发 ⇒ **先量再改**。
+ * 整数自增、无分配、与开关无关（开 `__BLITDBG` 只是把它打出来）。
+ */
+const _setterHits = {
+    setParent: 0,
+    setSibling: 0,
+    setType: 0,
+    setTrim: 0,
+    setContentSize: 0,
+    setScale: 0,
+    setSpriteFrame: 0,
+    setPosition: 0,
+    setColor: 0,
+    setOpacity: 0,
+};
 const _dbgFlag = /[?&]blitdbg=([^&]+)/.exec(_dbgHost.location?.search ?? '')?.[1];
 _blitDbg = _dbgFlag === '1' || _dbgFlag === 'true';
 // [WXG-T-1102] 回显 + 无参查询：真机远程 Console 能自证开关是否生效（默认关时零开销）。
@@ -571,6 +592,18 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 (bad.length ? ` INV=${bad.join(' | ')}` : ''),
         );
         if (bails.length) console.warn(`[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}`);
+        // `[WXG-T-951 修订 · 诊断]` setter 实际触发次数（上一帧）。定位「位」段详情页 65~70ms
+        // vs 盘面 2ms 的来源：哪个 setter 每条都在触发（短路未命中）⇒ 一眼可读。
+        console.log(
+            `[blitdbg] f${_blitDbgFrame} setters parent=${_setterHits.setParent} sib=${_setterHits.setSibling} ` +
+                `type=${_setterHits.setType} trim=${_setterHits.setTrim} size=${_setterHits.setContentSize} ` +
+                `scale=${_setterHits.setScale} frame=${_setterHits.setSpriteFrame} pos=${_setterHits.setPosition} ` +
+                `color=${_setterHits.setColor} opacity=${_setterHits.setOpacity}`,
+        );
+        _setterHits.setParent = 0; _setterHits.setSibling = 0; _setterHits.setType = 0;
+        _setterHits.setTrim = 0; _setterHits.setContentSize = 0; _setterHits.setScale = 0;
+        _setterHits.setSpriteFrame = 0; _setterHits.setPosition = 0; _setterHits.setColor = 0;
+        _setterHits.setOpacity = 0;
         _blitDbgPrevTile = tiles;
         _blitDbgPrevBead = beads;
         _blitDbgRecs = [];
@@ -704,6 +737,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                     : (scoped ?? this._uiLayer);
         if (sp.node.parent !== parent) {
             sp.node.setParent(parent);
+            _setterHits.setParent += 1;
             // 框垫底：同层若有珠（同属 BlitAtlas），框必须在它们之下。
             if (base === undefined && below) sp.node.setSiblingIndex(0);
         }
@@ -715,14 +749,19 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             // `[WXG-T-1112]` `getSiblingIndex` 是 O(1) 读缓存位，先比再调可省掉引擎
             // `setSiblingIndex` 内部每次必跑的 `siblings.indexOf(this)`（O(children)）。
             const sib = this._used - 1;
-            if (sp.node.getSiblingIndex() !== sib) sp.node.setSiblingIndex(sib);
+            if (sp.node.getSiblingIndex() !== sib) {
+                sp.node.setSiblingIndex(sib);
+                _setterHits.setSibling += 1;
+            }
         }
         // border 全 0 的帧 SLICED ≡ SIMPLE ⇒ 恒按命令语义赋值（同帧混发两类也不残留）。
+        // ⚠ 无条件赋值（无等值短路）⇒ 引擎 setter 每条都跑，靠探针 `_setterHits.setType` 量它。
         sp.type = ns !== undefined ? Sprite.Type.SLICED : Sprite.Type.SIMPLE;
+        _setterHits.setType += 1;
         // Boss 原图四周是透明边。默认 trim 会把花拉满内容框；关掉才按原图留白居中。
         if (sp.type === Sprite.Type.SIMPLE) {
             const trim = !NO_TRIM_TEXTURE_IDS.has(cmd.textureId);
-            if (sp.trim !== trim) sp.trim = trim;
+            if (sp.trim !== trim) { sp.trim = trim; _setterHits.setTrim += 1; }
         }
         // Cocos 把 inset（源纹 px）直接当内容 px 摆顶点。目标比源纹矮时圆角被压扁。
         // 内容放大到源纹空间再整体缩回，端帽跟高度同比，只拉中间。池位复用 ⇒ 非九宫格必须回到 1。
@@ -741,18 +780,19 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         }
         if (this._poolSizeW[slot] !== drawW || this._poolSizeH[slot] !== drawH) {
             uiT.setContentSize(drawW, drawH);
+            _setterHits.setContentSize += 1;
             this._poolSizeW[slot] = drawW;
             this._poolSizeH[slot] = drawH;
         }
-        if (sp.node.scale.x !== fit) sp.node.setScale(fit, fit, 1);
-        if (sp.spriteFrame !== frame) sp.spriteFrame = frame;
+        if (sp.node.scale.x !== fit) { sp.node.setScale(fit, fit, 1); _setterHits.setScale += 1; }
+        if (sp.spriteFrame !== frame) { sp.spriteFrame = frame; _setterHits.setSpriteFrame += 1; }
         // blit 的 x/y 是左下角（设计系），Sprite 锚点是中心 ⇒ 补半宽高。
         // `[WXG-T-1112]` 引擎 `setPosition` **无等值短路**（3.8.8 实核：每次必走
         // `invalidateChildren(POSITION)`）⇒ 本地加比较，静止池位（托盘珠）零开销。
         const px = x + cmd.w / 2;
         const py = y + cmd.h / 2;
         const lp = sp.node.position;
-        if (lp.x !== px || lp.y !== py || lp.z !== 0) sp.node.setPosition(px, py, 0);
+        if (lp.x !== px || lp.y !== py || lp.z !== 0) { sp.node.setPosition(px, py, 0); _setterHits.setPosition += 1; }
         const opacity = uiO;
         // `[WXG-T-1172]` Focus Dim 真机腿：带 `dim` ⇒ 斜坡走 `Sprite.color` 乘暗（RGB×(1−dim)、
         // A=255），`UIOpacity` 钉 255 ⇒ 形状不透格底；⛔ 系数不得写进 `UIOpacity`。
@@ -764,12 +804,13 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             const col = this._poolColor[slot]!;
             col.set(want, want, want, 255);
             sp.color = col;
+            _setterHits.setColor += 1;
         }
         if (opacity) {
             const wantO = dim !== undefined
                 ? 255
                 : cmd.alpha === undefined || cmd.alpha === 1 ? 255 : Math.round(cmd.alpha * 255);
-            if (opacity.opacity !== wantO) opacity.opacity = wantO;
+            if (opacity.opacity !== wantO) { opacity.opacity = wantO; _setterHits.setOpacity += 1; }
         }
         if (_blitDbg) _blitDbgRecs.push({
             tex: cmd.textureId,
