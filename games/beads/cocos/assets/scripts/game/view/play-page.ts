@@ -572,19 +572,20 @@ const PLAN_D_URGENT_WOOD_BG = '#B82527';
 const PLAN_D_URGENT_HIGHLIGHT = '#FFA8A8';
 const PLAN_D_URGENT_STROKE = '#4A0E0E';
 const PLAN_D_URGENT_GLOW = '#FF3B30';
+/** 闹钟图标面（米黄实体）——⛔ 在绘制函数里写字面色。 */
+const PLAN_D_CLOCK_ICON_FILL = '#FFF4DA';
+/** 未解锁预览行渐变蒙版基色（深胡桃，与 `PLAN_D_TRAY_INNER_BG` 同族更深一档）。 */
+const PLAN_D_PREVIEW_MASK = '#261306';
 
 // 方案 D 9-slice 端帽（源图 @2x 像素口径）。
 const TRAY_OUTER_SLICE = nineSliceFx(64, 64);
 const TRAY_INNER_SLICE = nineSliceFx(48, 48);
 const POWERUP_CARD_SLICE = nineSliceFx(56, 56);
 const POWERUP_ICON_BLIT_SIZE = 68;
-// 未解锁预览行自上而下的透明度渐变蒙版（4 段横带，零每帧分配）。
-const PREVIEW_GRADIENT_BANDS = [
-    'rgba(38, 19, 6, 0.22)',
-    'rgba(38, 19, 6, 0.36)',
-    'rgba(38, 19, 6, 0.50)',
-    'rgba(38, 19, 6, 0.64)',
-] as const;
+// 未解锁预览行自上而下的渐变蒙版（4 段横带）。模块级派生一次 ⇒ 零每帧分配；
+// 色值走 `withAlpha`（本仓唯一 rgba 出口），⛔ 手拼 rgba 串。
+const PREVIEW_GRADIENT_ALPHAS = [0.22, 0.36, 0.5, 0.64] as const;
+const PREVIEW_GRADIENT_BANDS = PREVIEW_GRADIENT_ALPHAS.map((a) => withAlpha(PLAN_D_PREVIEW_MASK, a));
 
 /** 方案 D 9-slice 实底暖木外框：渐变/双层暖木底 + 顶高光 + 深胡桃描边 + 四角固定黄铜铆钉。 */
 function drawWoodFrame9s(
@@ -729,7 +730,7 @@ function drawHud(
 
         const timerColor = snap.urgent ? '#FFFFFF' : WOOD_CONTROL_INK.confirmText;
         const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 44;
-        const iconFill = withAlpha('#FFF4DA', a);
+        const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, a);
         const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
         const iconR = 13;
         // 时钟矢量放在独立容器内，确保容器 Graphics 排在木牌位图（BlitLayerUI）之上。

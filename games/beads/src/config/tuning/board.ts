@@ -220,6 +220,10 @@ export const TRAY_COLS = 12;
 /**
  * Slot edge length.
  *
+ * **[WXG-T-1248 方案 D · 2026-12-12]** 缩档 **48 → 42**（新版面诉求：旧 48 档下 `panelH` 三态
+ * 放不下 666×138 定高槽位区，见 `trayPreviewFits`）⇒ `pitch 54 → 48`、12 列行宽 **642 → 570**、
+ * `TRAY_BEAD_SIZE 44 → 38`、`TRAY_HIT_SIZE 60 → 54`（§3.4 / §3.8 同批顶版，changelog v2.22）。
+ * 以下引 [WXG-T-261] 历史裁定原文（48/6 系快照，⛔ 不是现值）。
  * **[WXG-T-261 · 2026-10-06 用户裁定「托盘整体放大一些，两边离边缘不要太远 + 格缝加大」]**
  * 推翻 WXG-T-237 v4.0 的「1:1 不缩放」（当时 48→30），**尺回到旧 48/6 系**；但**保留 v4.0 的
  * mask 接线**（托盘槽用盘面 `cell` mask、珠用 `bead` mask，按 `size / BEAD_CELL` 等比缩放，
@@ -262,11 +266,12 @@ export const TRAY_BEAD_SIZE = TRAY_SLOT - 2 * BEAD_DRAW_INSET;
  */
 export const TRAY_GAP = 6;
 /**
- * 托盘一行（12 列）总宽 = `TRAY_COLS × pitch − TRAY_GAP` = **642**，每边留白 54。
- * 派生自 §3.4 冻结族，⛔ 另硬编 642。
+ * 托盘一行（12 列）总宽 = `TRAY_COLS × pitch − TRAY_GAP` = **[v2.22]** **570**（旧 48 档 642），
+ * 每边留白 `(750 − 570) / 2` = **90**。
+ * 派生自 §3.4 冻结族，⛔ 另硬编行宽。
  */
 export const TRAY_ROW_WIDTH = TRAY_COLS * (TRAY_SLOT + TRAY_GAP) - TRAY_GAP;
-/** 托盘面板竖向内边距（面板高 = rows×54 − 6 + 2×12）。 */
+/** 托盘面板竖向内边距（面板高 = rows×`pitch` − `TRAY_GAP` + 2×本值；**[v2.22]** pitch 48 / pad 24）。 */
 export const TRAY_PANEL_PAD = 24;
 
 /**
@@ -280,9 +285,12 @@ export const TRAY_PANEL_PAD = 24;
  */
 export const TRAY_PANEL_BTN_OVERLAP = 8;
 /**
- * 托盘**整体宽度**（面板外宽）= `TRAY_ROW_WIDTH + 2×TRAY_PANEL_PAD` = **666**。
+ * 托盘**整体宽度**（面板外宽）= **666**（钉值）。
+ * ⚠ **[WXG-T-1248 v2.22]** 槽缩 42 后派生式 `TRAY_ROW_WIDTH + 2×TRAY_PANEL_PAD` = 570 + 48 =
+ * **618**，本值**不随槽缩被动收到 618**，仍钉 666 = 下述 v1.65 定的 fit 档横向目标宽沿用
+ * （缩槽是为腾出版面，不是把盘面「适配」档一起缩）。
  * **[WXG-T-262 三续裁 v1.65]** = fit 档**横向目标宽度**正本：用户裁「（适配）放大效果还是
- * 不够宽，宽度需要对齐托盘整体宽度」⇒ `computeFitZoom` 钉到面板外框（⛔ 不是槽行宽 642）。
+ * 不够宽，宽度需要对齐托盘整体宽度」⇒ `computeFitZoom` 钉到面板外框（⛔ 不是槽行宽）。
  */
 export const TRAY_PANEL_WIDTH = 666;
 /**
@@ -340,7 +348,7 @@ export const BEAD_HIT_PAD = 8;
  *
  * **§3.8 v1.57 公式化**（随 §3.3 同批）：
  *  • `GRID_HIT_SIZE = BEAD_CELL + 2×BEAD_HIT_PAD` = **46**（旧字面 66 = 50+16，随基尺落 46）；
- *  • `TRAY_HIT_SIZE = TRAY_BEAD_SIZE + 2×BEAD_HIT_PAD` = **60**。
+ *  • `TRAY_HIT_SIZE = TRAY_BEAD_SIZE + 2×BEAD_HIT_PAD` = **[v2.22]** **54**（旧 48 档 60）。
  * ⚠️ **旧 62 无出处，本单订正为 60**：`git log -S "TRAY_HIT_SIZE = 62"` 追至 `1c83776`，
  * `TRAY_SLOT+16 = 64` 与 `TRAY_BEAD_SIZE+16 = 60` 两条算法都得不出 62，而网格侧一致用
  * **珠名义**（`BEAD_CELL` 而非 pitch）⇒ 托盘侧对齐珠名义 = 60。−2px 触控方向 = 缩小与
@@ -691,9 +699,9 @@ export function hitGridCell(
  * 11px」本身是**以 62 为热区量取证的快照数**，换 60 后需重测 ⇒ 不得当作仍成立，`[待真机]`。 */
 export interface TrayLayout {
   readonly rows: number;
-  /** 槽间距 = `TRAY_SLOT + TRAY_GAP` = 54。 */
+  /** 槽间距 = `TRAY_SLOT + TRAY_GAP` = **[v2.22]** 48（旧 48 档 54）。 */
   readonly pitch: number;
-  /** 一行槽的总宽（12 列 = 642）。 */
+  /** 一行槽的总宽（12 列 = **[v2.22]** 570，旧 48 档 642）。 */
   readonly rowWidth: number;
   /** 槽行左缘（水平居中）。 */
   readonly left: number;
