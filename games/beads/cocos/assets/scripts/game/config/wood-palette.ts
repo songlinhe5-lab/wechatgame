@@ -77,3 +77,35 @@ export const WOOD_CONTROL_INK = {
     /** 暗木面高对比柔珊瑚红（体力 0/5 读数）。 */
     dangerText: '#FF7C6B',
 } as const;
+
+/**
+ * 对局页方案 D 暖木作坊风色单源（`view/play-page.ts` 专用；与 Figma `770:131` / `770:309` /
+ * `777:119..121` 同源）。落 `config/` 而非 `view/palette.ts`：同 `WOOD_CONTROL_INK` 的理由——
+ * 色表锁（`tests/bead-render.test.ts` ④，§1.9.7 ①）冻结 `palette.ts` 的 hex 条数与指纹；
+ * 本组是对局页专用色，⛔ 跨模块消费（判据 = 用户 2026-12-12 裁定「视图模块专用色值上收同族
+ * 模块常量而非迁色板」，`§3` 门的色值家 = `palette.ts` ∪ `config/`，先例即本文件）。
+ */
+export const PLAY_PLAN_D_TOKENS = {
+    /** 9-slice 外框/胶囊四角黄铜铆钉面。 */
+    brassRivet: '#D9A24E',
+    /** 底槽内框凹槽实底（深胡桃）。 */
+    trayInnerBg: '#5E3619',
+    /** 镂空描边文字的外描边（与 `trayInnerBg` 同值同族，语义各自独立）。 */
+    hollowStroke: '#5E3619',
+    /** 镂空描边文字的奶油金填充。 */
+    hollowFill: '#FFF7E6',
+    /** 告急态木牌底（红染）。 */
+    urgentWoodBg: '#B82527',
+    /** 告急态木牌顶高光（红染）。 */
+    urgentHighlight: '#FFA8A8',
+    /** 告急态木牌描边 / 铆钉描边（深红墨）。 */
+    urgentStroke: '#4A0E0E',
+    /** 告急态辉光（绘制函数只经 `withAlpha` 消费）。 */
+    urgentGlow: '#FF3B30',
+    /** 闹钟图标面（米黄实体）——⛔ 在绘制函数里写字面色。 */
+    clockIconFill: '#FFF4DA',
+    /** 告急态计时读数（象牙白实体，与 `confirmText` 区分档）。 */
+    urgentTimerText: '#FFFFFF',
+    /** 未解锁预览行渐变蒙版基色（深胡桃，与 `trayInnerBg` 同族更深一档）。 */
+    previewMask: '#261306',
+} as const;

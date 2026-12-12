@@ -196,7 +196,7 @@ import { arcPoints, starPoints, starPointsInto } from './shape-utils';
 // `[WXG-T-1247]`（spec §3.2-5）：对局页看广告角标统一 —— `adIcon` 位图腿（缺图腿逐字不动 ⇒ `play` 金样零漂移）。
 import { menuBitmapReady } from './meta-widgets';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog';
-import { WOOD_CONTROL_INK } from '../config/wood-palette';
+import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../config/wood-palette';
 
 /**
  * 对局页基础场景一帧。
@@ -563,19 +563,22 @@ function trayFullAlpha(clock: number, reduce: boolean): number {
 
 /** 安全区标定线已随 UI-24 搬入 `debug-layer.ts`（本文件只保留调用）。 */
 
-// 方案 D 暖木作坊风颜色常量（与 Figma `770:131` / `770:309` / `777:119..121` 同源，不入主色表）。
-const PLAN_D_BRASS_RIVET = '#D9A24E';
-const PLAN_D_TRAY_INNER_BG = '#5E3619';
-const PLAN_D_HOLLOW_STROKE = '#5E3619';
-const PLAN_D_HOLLOW_FILL = '#FFF7E6';
-const PLAN_D_URGENT_WOOD_BG = '#B82527';
-const PLAN_D_URGENT_HIGHLIGHT = '#FFA8A8';
-const PLAN_D_URGENT_STROKE = '#4A0E0E';
-const PLAN_D_URGENT_GLOW = '#FF3B30';
+// 方案 D 暖木作坊风颜色单源在 `config/wood-palette.ts` 的 `PLAY_PLAN_D_TOKENS`（与 Figma
+// `770:131` / `770:309` / `777:119..121` 同源，不入主色表；色值不落视图文件的依据见该文件注）。
+const PLAN_D_BRASS_RIVET = PLAY_PLAN_D_TOKENS.brassRivet;
+const PLAN_D_TRAY_INNER_BG = PLAY_PLAN_D_TOKENS.trayInnerBg;
+const PLAN_D_HOLLOW_STROKE = PLAY_PLAN_D_TOKENS.hollowStroke;
+const PLAN_D_HOLLOW_FILL = PLAY_PLAN_D_TOKENS.hollowFill;
+const PLAN_D_URGENT_WOOD_BG = PLAY_PLAN_D_TOKENS.urgentWoodBg;
+const PLAN_D_URGENT_HIGHLIGHT = PLAY_PLAN_D_TOKENS.urgentHighlight;
+const PLAN_D_URGENT_STROKE = PLAY_PLAN_D_TOKENS.urgentStroke;
+const PLAN_D_URGENT_GLOW = PLAY_PLAN_D_TOKENS.urgentGlow;
 /** 闹钟图标面（米黄实体）——⛔ 在绘制函数里写字面色。 */
-const PLAN_D_CLOCK_ICON_FILL = '#FFF4DA';
+const PLAN_D_CLOCK_ICON_FILL = PLAY_PLAN_D_TOKENS.clockIconFill;
+/** 告急态计时读数（象牙白实体）。 */
+const PLAN_D_URGENT_TIMER_TEXT = PLAY_PLAN_D_TOKENS.urgentTimerText;
 /** 未解锁预览行渐变蒙版基色（深胡桃，与 `PLAN_D_TRAY_INNER_BG` 同族更深一档）。 */
-const PLAN_D_PREVIEW_MASK = '#261306';
+const PLAN_D_PREVIEW_MASK = PLAY_PLAN_D_TOKENS.previewMask;
 
 // 方案 D 9-slice 端帽（源图 @2x 像素口径）。
 const TRAY_OUTER_SLICE = nineSliceFx(64, 64);
@@ -728,7 +731,7 @@ function drawHud(
             builder.circle(capLeft + TIMER_CAPSULE.w - 14, timerCy, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
         }
 
-        const timerColor = snap.urgent ? '#FFFFFF' : WOOD_CONTROL_INK.confirmText;
+        const timerColor = snap.urgent ? PLAN_D_URGENT_TIMER_TEXT : WOOD_CONTROL_INK.confirmText;
         const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 44;
         const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, a);
         const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
