@@ -53,11 +53,10 @@ describe('[WXG-T-1073] 托盘面板 ⇄ 扩展按钮邻接', () => {
         }
     });
 
-    it('预览行判据改挂末行槽底后，各档结论与原设计一致（不放松也不收紧）', () => {
-        // 原判据 = `trayLayout(rows+1).panelBottom >= btnTop`；面板裙边下延后该式恒假 ⇒ 改挂槽底。
-        expect(trayPreviewFits(1), '1 行档留预览（原 true）').toBe(true);
-        expect(trayPreviewFits(2), '2 行档不留预览（原 false）').toBe(false);
-        expect(trayPreviewFits(3), '3 行档不留预览（原 false）').toBe(false);
+    it('预览行判据对齐方案 D 三档：1 行与 2 行档均留虚线预览，3 行及以上不留', () => {
+        expect(trayPreviewFits(1), '1 行档留预览（666×138）').toBe(true);
+        expect(trayPreviewFits(2), '2 行档留预览（666×186）').toBe(true);
+        expect(trayPreviewFits(3), '3 行档不留预览').toBe(false);
     });
 
     it('按钮视觉框与热区同源（回归：本单不动按钮几何）', () => {

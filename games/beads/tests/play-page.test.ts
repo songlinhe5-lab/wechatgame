@@ -377,4 +377,39 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         expect(hitGear(102, 1278, 0)).toBe(true);
         expect(hitGear(5, 1278, 0)).toBe(false);
     });
+
+    it('一档/二档可扩展时预览行画正常底槽+透明度渐变蒙版，不可扩展时不画', () => {
+        const h = harness();
+        const collectRects = (cmds: readonly unknown[]): RectCmd[] => {
+            const out: RectCmd[] = [];
+            for (const c of cmds as Array<{ kind?: string; children?: unknown[] }>) {
+                if (c.kind === 'rect') out.push(c as unknown as RectCmd);
+                if (Array.isArray(c.children)) out.push(...collectRects(c.children));
+            }
+            return out;
+        };
+        const withPreview = modelOf((b) => drawPlayPage(
+            b,
+            { ...h.game.snapshot, trayCanExpand: true },
+            DEFAULT_PALETTE,
+            DEMO_BEAD_INKS,
+            true,
+        ));
+        const gradMasks = collectRects(withPreview.commands).filter(
+            (r) => typeof r.fill === 'string' && r.fill.startsWith('rgba(38, 19, 6, '),
+        );
+        expect(gradMasks.length).toBe(4);
+
+        const noPreview = modelOf((b) => drawPlayPage(
+            b,
+            { ...h.game.snapshot, trayCanExpand: false },
+            DEFAULT_PALETTE,
+            DEMO_BEAD_INKS,
+            true,
+        ));
+        const noGradMasks = collectRects(noPreview.commands).filter(
+            (r) => typeof r.fill === 'string' && r.fill.startsWith('rgba(38, 19, 6, '),
+        );
+        expect(noGradMasks.length).toBe(0);
+    });
 });

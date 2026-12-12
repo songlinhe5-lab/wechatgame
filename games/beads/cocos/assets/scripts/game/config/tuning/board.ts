@@ -234,7 +234,7 @@ export const TRAY_COLS = 12;
  * `panelH 126` ⇒ 底 y=324 不碰。该重叠在 v1.x 旧尺下同样存在，属在册 **E2 `[待真机]`** 同族，
  * ⛔ 不作本批判据。`systems-index §3` 冻结表随之顶版（§6 变更记录同批登记）。
  */
-export const TRAY_SLOT = 48;
+export const TRAY_SLOT = 42;
 /**
  * 托盘珠绘制边长。**§3.4 v1.57（WXG-T-207-A）由 `view/bead-render.ts` 的私有绝对量升为
  * §3 派生常量**（K-012 补漏：它一直被 `view/view-model.ts` 与 `tests/bead-render.test.ts`
@@ -267,7 +267,7 @@ export const TRAY_GAP = 6;
  */
 export const TRAY_ROW_WIDTH = TRAY_COLS * (TRAY_SLOT + TRAY_GAP) - TRAY_GAP;
 /** 托盘面板竖向内边距（面板高 = rows×54 − 6 + 2×12）。 */
-export const TRAY_PANEL_PAD = 12;
+export const TRAY_PANEL_PAD = 24;
 
 /**
  * `[WXG-T-1073]` 托盘面板下沿被 `btn_expand` 压住的重叠量（dp）。
@@ -284,7 +284,7 @@ export const TRAY_PANEL_BTN_OVERLAP = 8;
  * **[WXG-T-262 三续裁 v1.65]** = fit 档**横向目标宽度**正本：用户裁「（适配）放大效果还是
  * 不够宽，宽度需要对齐托盘整体宽度」⇒ `computeFitZoom` 钉到面板外框（⛔ 不是槽行宽 642）。
  */
-export const TRAY_PANEL_WIDTH = TRAY_ROW_WIDTH + 2 * TRAY_PANEL_PAD;
+export const TRAY_PANEL_WIDTH = 666;
 /**
  * `btn_expand` 视觉尺寸（§3.4 v1.20 ← `assets-spec §1.3`：132×48、圆角旧 24）。
  * 热区高 88 来自 `accessibility C1`（48 < `TOUCH_MIN` ⇒ 视觉不变、热区扩大），
@@ -724,7 +724,7 @@ export function trayLayout(rows: number, width: number = DESIGN_W): TrayLayout {
     pitch,
     rowWidth,
     left,
-    panelX: left - TRAY_PANEL_PAD,
+    panelX: (width - TRAY_PANEL_WIDTH) / 2,
     panelBottom,
     panelW: TRAY_PANEL_WIDTH,
     panelH: naturalH,
@@ -749,12 +749,10 @@ export function trayLayout(rows: number, width: number = DESIGN_W): TrayLayout {
  */
 export function trayPreviewFits(unlockedRows: number): boolean {
   const btnTop = TRAY_BAND.yMin + (EXPAND_BTN_HIT_H - EXPAND_BTN_H) / 2 + EXPAND_BTN_H;
-  // `[WXG-T-1082]` 判据 = 「再多画一行后面板底**仍贴着按钮**」：面板高度已改回自然高度、底缘由
-  // `min(贴带顶, 按钮顶 − overlap)` 决定 ⇒ 行数一多面板就会被顶向上方（底缘离开按钮）。
-  // 实测逐档与原设计结论一致：1 行档 `panelBottom(2)=276 ≥ 284−8` ✅ 留 / 2 行档 `270 < 276` ⛔ /
-  // 3 行档 `216` ⛔。⛔ 不要退回「末行槽底 ≥ 按钮顶 + k」：`TRAY_SLOT=48` 时 2 行档的 3 行槽底
-  // (282) 本就低于按钮顶，与 1 行档的真值区间不相交。
-  return trayLayout(unlockedRows + 1).panelBottom >= btnTop - TRAY_PANEL_BTN_OVERLAP;
+  // 方案 D 底槽三档适配（一档 666×138 / 二档 666×186 / 三档 666×234）：
+  // 只要加绘预览行后末行槽底仍在扩展按钮视觉顶（btnTop = 284）之上（不遮槽），即保留虚线预览行。
+  // 1 行档 300 ≥ 284 ✅ / 2 行档 288 ≥ 284 ✅ / 3 行档 240 < 284 ⛔。
+  return trayLayout(unlockedRows + 1).slotCenterY(unlockedRows) - TRAY_SLOT / 2 >= btnTop;
 }
 
 

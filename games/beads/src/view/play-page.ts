@@ -578,6 +578,13 @@ const TRAY_OUTER_SLICE = nineSliceFx(64, 64);
 const TRAY_INNER_SLICE = nineSliceFx(48, 48);
 const POWERUP_CARD_SLICE = nineSliceFx(56, 56);
 const POWERUP_ICON_BLIT_SIZE = 68;
+// 未解锁预览行自上而下的透明度渐变蒙版（4 段横带，零每帧分配）。
+const PREVIEW_GRADIENT_BANDS = [
+    'rgba(38, 19, 6, 0.22)',
+    'rgba(38, 19, 6, 0.36)',
+    'rgba(38, 19, 6, 0.50)',
+    'rgba(38, 19, 6, 0.64)',
+] as const;
 
 /** 方案 D 9-slice 实底暖木外框：渐变/双层暖木底 + 顶高光 + 深胡桃描边 + 四角固定黄铜铆钉。 */
 function drawWoodFrame9s(
@@ -689,10 +696,11 @@ function drawHud(
         const a = snap.urgent ? dangerAlpha(snap.pulseClock, snap.reduceMotion) : 1;
         const timerTex = snap.urgent ? MENU_TEXTURES.hudTimerUrgent : MENU_TEXTURES.hudTimerWood;
         if (snap.urgent) {
-            // 告急态：外圈珊瑚红警示光晕
+            // 告急态：外圈珊瑚红警示光晕（back: true 沉到木牌位图之下，不盖住木牌）
             builder.rect(capLeft - 5, capBottom - 5, TIMER_CAPSULE.w + 10, TIMER_CAPSULE.h + 10, {
                 fill: withAlpha(PLAN_D_URGENT_GLOW, 0.42 * a),
                 radius: TIMER_CAPSULE.radius + 5,
+                back: true,
             });
         }
         if (menuBitmapReady(timerTex)) {
@@ -719,19 +727,19 @@ function drawHud(
             builder.circle(capLeft + TIMER_CAPSULE.w - 14, timerCy, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
         }
 
-        const iconColor = snap.urgent ? '#FFE8E8' : WOOD_CONTROL_INK.contentText;
         const timerColor = snap.urgent ? '#FFFFFF' : WOOD_CONTROL_INK.confirmText;
         const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 44;
-        const iconStroke = withAlpha(iconColor, a);
+        const iconFill = withAlpha('#FFF4DA', a);
+        const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
         const iconR = 13;
         // 时钟矢量放在独立容器内，确保容器 Graphics 排在木牌位图（BlitLayerUI）之上。
         builder.beginContainer('hudClock');
-        builder.circle(icx, timerCy, iconR, { stroke: iconStroke, lineWidth: 2.8 });
-        builder.line(icx, timerCy, icx, timerCy + iconR * 0.55, iconStroke, 2.8);
-        builder.line(icx, timerCy, icx + iconR * 0.45, timerCy, iconStroke, 2.8);
+        builder.circle(icx, timerCy, iconR, { fill: iconFill, stroke: iconStroke, lineWidth: 2.5 });
+        builder.line(icx, timerCy, icx, timerCy + iconR * 0.55, iconStroke, 3);
+        builder.line(icx, timerCy, icx + iconR * 0.42, timerCy, iconStroke, 3);
         builder.endContainer();
 
-        builder.text(DESIGN_W / 2 + 18, timerCy, formatTime(snap.remaining), {
+        builder.text(DESIGN_W / 2 + 20, timerCy, formatTime(snap.remaining), {
             fill: timerColor,
             font: UI_FONT.stat,
             align: 'center',
@@ -1951,9 +1959,9 @@ function drawTray(
             0.35,
         );
     }
-    const innerPadX = 10;
-    const innerPadTop = 10;
-    const innerPadBot = 10;
+    const innerPadX = 24;
+    const innerPadTop = 22;
+    const innerPadBot = 22;
     const innerH = Math.max(40, lay.panelH - innerPadTop - innerPadBot);
     if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
         builder.blit(
@@ -1991,10 +1999,16 @@ function drawTray(
         for (let idx = 0; idx < snap.traySlots.length; idx++) {
             const slot = snap.traySlots[idx]!;
             if (slot.state === 'free') {
-                if (Math.floor(idx / TRAY_COLS) >= unlockedRows) continue; // 虚线预览行无槽底
+                if (Math.floor(idx / TRAY_COLS) >= unlockedRows) continue;
                 drawSocketTintBase(builder, lay.slotCenterX(idx % TRAY_COLS), lay.slotCenterY(Math.floor(idx / TRAY_COLS)), TRAY_SLOT, palette.traySlot);
             } else {
                 drawSocketTintBase(builder, lay.slotCenterX(idx % TRAY_COLS), lay.slotCenterY(Math.floor(idx / TRAY_COLS)), socketFace, palette.traySlot);
+            }
+        }
+        if (rows > unlockedRows) {
+            const previewCy = lay.slotCenterY(unlockedRows);
+            for (let col = 0; col < TRAY_COLS; col++) {
+                drawSocketTintBase(builder, lay.slotCenterX(col), previewCy, TRAY_SLOT, palette.traySlot);
             }
         }
     }
@@ -2235,18 +2249,7 @@ function drawTray(
             tb.shadowAlpha = selected ? SELECTED_SHADOW_ALPHA : undefined;
             drawFilledBead(builder, cx, cy, slot.colorIdx, tb);
         }
-        // `[WXG-T-1086 · 用户 2026-11-26「底槽背景要盖在珠面上面」]` **坑沿压在珠之上**：
-        // 坑是实心块，不能整块后画（会盖死珠子）；只补**一圈描边**（不填充）⇒ 珠面外缘被槽沿压住，
-        // 读作「珠子嵌在底槽里」。⛔ 用 `stroke` 无 `fill` ⇒ 不遮珠面任何像素。
-        if (!tlHidden && !flightHidden) {
-            // rim ≡ 珠轮廓（算式同上方 `socketFace`，T-1092 口径；T-1096 起共用一个量）。
-            const rim = socketFace;
-            builder.rect(cx - rim / 2, cy - rim / 2, rim, rim, {
-                stroke: palette.slotBorder,
-                lineWidth: 2,
-                radius: Math.round(rim * 0.30), // = BEAD_CARD.radius（§1.1 K1）
-            });
-        }
+        // 方案 D：深胡桃内槽底上不再绘制浅灰 slotBorder 外圈白边，保留珠子自然嵌入式观感。
         // [T-244 十五批 · 用户裁「框与珠子轮廓对不上 ⇒ 删除」] 原「选中态状态环」（`df18e04` 为
         // 「抬起 14dp 仍看不清」加的保底）已删：环钉在**槽径 30** 而珠面 26 ⇒ 一圈永远浮在珠外沿
         // 之外；且盘面早在 WXG-T-165 就裁撤了「错位珠恒亮白环」⇒ 留着 = 托盘独占一种盘面不说的语言。
@@ -2298,6 +2301,34 @@ function drawTray(
             }
         }
     }
+    if (rows > unlockedRows) {
+        const previewCy = lay.slotCenterY(unlockedRows);
+        for (let col = 0; col < TRAY_COLS; col++) {
+            drawEmptySocket(
+                builder,
+                lay.slotCenterX(col),
+                previewCy,
+                palette,
+                TRAY_SLOT,
+                undefined,
+                inks,
+                false,
+                trayInset,
+                trayEmptySocketOpts,
+            );
+        }
+        // 未解锁预览行：在正常底槽之上叠加自上而下的透明度渐变蒙版，示意未解锁。
+        const maskX = lay.panelX + innerPadX + 2;
+        const maskW = lay.panelW - innerPadX * 2 - 4;
+        const maskH = TRAY_SLOT + 4;
+        const maskTop = previewCy + TRAY_SLOT / 2 + 2;
+        const bandH = maskH / PREVIEW_GRADIENT_BANDS.length;
+        for (let i = 0; i < PREVIEW_GRADIENT_BANDS.length; i++) {
+            builder.rect(maskX, maskTop - (i + 1) * bandH, maskW, bandH, {
+                fill: PREVIEW_GRADIENT_BANDS[i]!,
+            });
+        }
+    }
     builder.endContainer(); // `[WXG-T-1096]` 与上方 beginContainer(TRAY_SCOPE_ID) 成对
 
     // BD-10（WXG-T-097）满槽告警：沿面板边缘 2px `danger` 描边 + 500ms α 呼吸
@@ -2340,7 +2371,7 @@ function drawExpandButton(
     // 1/2 行态（12/24 槽）按钮仍在带下沿净空里，必须继续画（三档制的第二次扩容入口）。
     if (!snap.trayCanExpand) return;
     const btn = expandButtonLayout();
-    const btnBottom = btn.bottom + 12;
+    const btnBottom = btn.bottom;
     const cy = btnBottom + btn.h / 2;
     // 方案 D：压在底槽外框下沿，优先使用通用木钮 9-slice 纹理，左置广告图标 + 右置「扩展」。
     if (menuBitmapReady(MENU_TEXTURES.btnConfirm9s)) {
