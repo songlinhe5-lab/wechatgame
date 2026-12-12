@@ -164,4 +164,17 @@ describe('PooledLabelSource setter 脏门（WXG-T-1118）', () => {
         expect(raw.measureWidth!('ABCD', 20)).toBe(80);
         expect(log.calls).toEqual(['measure:ABCD@20', 'measure:ABCD@20']);
     });
+
+    it('池中新增或换序节点后，其他节点的同值 setSiblingIndex 不会被陈旧缓存跳过', () => {
+        const { source, log } = rig();
+        const a = source.acquire();
+        a.setSiblingIndex!(0);
+        // 新增节点 b 并插到 0 位（会推后 a 的真实兄弟位）
+        const b = source.acquire();
+        b.setSiblingIndex!(0);
+        const mark = log.calls.length;
+        // 下一帧复用 a 重申 sibling = 0 时，必须透传以修正叠序
+        a.setSiblingIndex!(0);
+        expect(log.calls.slice(mark)).toEqual(['sibling:0']);
+    });
 });

@@ -903,6 +903,7 @@ function wrapLabel(label: Label) {
     // 逐帧给定，⛔ 不再依赖池节点创建史。缺这一行 ⇒ 复用后深棕影子可能压到后面的白字上
     // （2026-11-17 真机实测「设置页阴影偶尔盖住白字」）。
     setSiblingIndex: (index: number) => {
+      if (label.node.getSiblingIndex?.() === index) return;
       label.node.setSiblingIndex(index);
     },
     measureWidth: (text: string, fontSize: number) => {

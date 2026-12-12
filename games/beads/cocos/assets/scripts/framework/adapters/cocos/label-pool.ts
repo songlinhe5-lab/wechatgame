@@ -36,7 +36,10 @@ export interface PooledLabelSourceOptions {
  * `[WXG-T-1118]` 给一个 label 套 setter 脏门。初值用「不可能等于任何真实写入」的哨兵
  * （`null` / `NaN` / `''`）⇒ 第一次写入必定透传，不会吞掉首帧内容。
  */
-function memoizeLabel(label: CocosLabelLike): CocosLabelLike {
+function memoizeLabel(
+  label: CocosLabelLike,
+  poolState: { epoch: number; count: number },
+): CocosLabelLike {
   let text: string | null = null;
   let px = Number.NaN;
   let py = Number.NaN;
@@ -48,6 +51,7 @@ function memoizeLabel(label: CocosLabelLike): CocosLabelLike {
   let align = '';
   let visible: boolean | null = null;
   let sibling = Number.NaN;
+  let labelEpoch = -1;
   let bold: boolean | null = null;
 
   const memo: CocosLabelLike = {
@@ -98,8 +102,13 @@ function memoizeLabel(label: CocosLabelLike): CocosLabelLike {
   const setSiblingIndex = label.setSiblingIndex;
   if (setSiblingIndex) {
     memo.setSiblingIndex = (index: number): void => {
-      if (sibling === index) return;
+      if (sibling === index && labelEpoch === poolState.epoch) return;
+      const reordered = Number.isNaN(sibling)
+        ? index < poolState.count - 1
+        : sibling !== index;
+      if (reordered) poolState.epoch += 1;
       sibling = index;
+      labelEpoch = poolState.epoch;
       setSiblingIndex.call(label, index);
     };
   }
@@ -122,12 +131,16 @@ export class PooledLabelSource implements CocosLabelSource {
   /** 本帧已 `endFrame()` 收尾（二次截止与「本层本帧没画」的区分靠它）。 */
   private _closed = false;
 
+  /** 任意池节点换序或插队时递增，防止其他节点复用时误命中过期的 sibling 缓存。 */
+  private readonly _poolState = { epoch: 0, count: 0 };
+
   constructor(options: PooledLabelSourceOptions) {
     this._create = options.create;
     this._hide = options.hide;
     const initial = options.initial ?? 0;
     for (let i = 0; i < initial; i += 1) {
-      const label = memoizeLabel(options.create());
+      this._poolState.count += 1;
+      const label = memoizeLabel(options.create(), this._poolState);
       label.setVisible(false); // 未借出前不进渲染批；首借时脏门放行一次
       this._labels.push(label);
     }
@@ -136,7 +149,8 @@ export class PooledLabelSource implements CocosLabelSource {
   acquire(): CocosLabelLike {
     let label = this._labels[this._used];
     if (label === undefined) {
-      label = memoizeLabel(this._create());
+      this._poolState.count += 1;
+      label = memoizeLabel(this._create(), this._poolState);
       this._labels.push(label);
     }
     this._used += 1;
