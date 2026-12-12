@@ -46,8 +46,15 @@ describe('WXG-T-1112 载体差分复用（静态门）', () => {
         // 图集容器节点缓存，⛔ 每条 blit 一次 getChildByName
         expect(src).toContain('private _atlasNodeRef: Node | null = null;');
         expect(src).toContain('if (this._atlasNodeRef && this._atlasNodeRef.isValid) return this._atlasNodeRef;');
-        // setSiblingIndex 前置 O(1) 比较，省掉引擎内部每次必跑的 indexOf
-        expect(src).toContain('if (sp.node.getSiblingIndex() !== sib) sp.node.setSiblingIndex(sib);');
+        // `[WXG-T-951 修订]` above 腿钉位改吃**池位钉位档案**（父节点 + 目标序都没变 ⇒ 零调用）。
+        // 原写法「每帧先比 `getSiblingIndex` 再调」真机 `__BLITSTAT` 实测：详情页 921 条 blit 里
+        // 908 条每帧都在重钉 ⇒ 每帧 ~80 万次数组搬移 = 「位」段 65ms（对局页同命令流 25 条 ⇒ 2ms）。
+        expect(src).toContain('private readonly _poolPinParent: (Node | null)[] = [];');
+        expect(src).toContain('private readonly _poolPinOrd: number[] = [];');
+        expect(src).toContain('if (this._poolPinParent[slot] !== parent || this._poolPinOrd[slot] !== sib) {');
+        expect(src).toContain('sp.node.setSiblingIndex(sib);');
+        // ⛔ 旧形态（每帧先比 getSiblingIndex 再调）已退役
+        expect(src).not.toContain('if (sp.node.getSiblingIndex() !== sib) sp.node.setSiblingIndex(sib);');
     });
 
     it('真机底 tile 压珠面：tile blit 走独立底层节点，⛔ 逐帧钉兄弟位（WXG-T-1122）', () => {

@@ -449,6 +449,13 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
      */
     private readonly _poolColor: Color[] = [];
     private readonly _poolTint: number[] = [];
+    /**
+     * `[WXG-T-951 修订]` 池位**钉位档案**：above 腿上次 `setSiblingIndex` 钉的父节点 + 目标序。
+     * 两者都没变 ⇒ 本帧零调用（原写法每帧先比 `getSiblingIndex` 再调，真机实测详情页每帧
+     * 908 次重钉 = 「位」段 65ms）。初始 `null` / `-1` ⇒ 首次必钉。
+     */
+    private readonly _poolPinParent: (Node | null)[] = [];
+    private readonly _poolPinOrd: number[] = [];
     private _used = 0;
     /**
      * `[WXG-T-1112]` 上一帧借用量（差分复用：`beginFrame` 不再整池 `active=false`，
@@ -759,13 +766,19 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // 格底盖住锁。above 池位每帧按命令序（= 借位序）钉死兄弟位，⛔ 不依赖 setParent 追加历史。
         // below 腿保持原样（珠层垫底语义不变）。
         if (!below && sp.node.parent === parent) {
-            // `[WXG-T-1112]` `getSiblingIndex` 是 O(1) 读缓存位，先比再调可省掉引擎
-            // `setSiblingIndex` 内部每次必跑的 `siblings.indexOf(this)`（O(children)）。
             const sib = this._used - 1;
-            // `[WXG-T-951 修订 · 诊断]` 计数行与守卫行**解耦**（⛔ 不改守卫行字面形态 —— 静态门
-            // WXG-T-1112 锁死那一行）：`getSiblingIndex` 是 O(1) 读缓存位 ⇒ 多读一次零成本。
-            if (sp.node.getSiblingIndex() !== sib) _setterHits.setSibling += 1;
-            if (sp.node.getSiblingIndex() !== sib) sp.node.setSiblingIndex(sib);
+            // `[WXG-T-951 修订]` **池位钉位档案**：只在「该槽位上次钉的父节点 / 目标序」变了才调
+            // `setSiblingIndex`。真机 `__BLITSTAT` 实测：详情页 921 条 blit 里 **908 条每帧都在重钉**
+            // ⇒ 每帧 ~80 万次数组搬移 = 「位」段 65ms；对局页同命令流只有 25 条（盘面 896 条走
+            // below 腿，压根不进本分支）⇒ 2ms。稳态下父节点与目标序都不变 ⇒ 零调用。
+            // ⚠ 代价：同容器内**未变**的槽位若被别人的钉位挤动，本帧不再补钉 ⇒ 换序那一帧的层序
+            // 需真机回归（T-1048 的「格底盖住锁」）。
+            if (this._poolPinParent[slot] !== parent || this._poolPinOrd[slot] !== sib) {
+                sp.node.setSiblingIndex(sib);
+                this._poolPinParent[slot] = parent;
+                this._poolPinOrd[slot] = sib;
+                _setterHits.setSibling += 1;
+            }
         }
         // border 全 0 的帧 SLICED ≡ SIMPLE ⇒ 恒按命令语义赋值（同帧混发两类也不残留）。
         // ⚠ 无条件赋值（无等值短路）⇒ 引擎 setter 每条都跑，靠探针 `_setterHits.setType` 量它。
@@ -1101,6 +1114,8 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
             // `[WXG-T-1172]` 乘暗腿池位档案：一枚 `Color` 终身复用（等值不写 ⇒ 静帧零分配零上传）。
             this._poolColor.push(new Color(255, 255, 255, 255));
             this._poolTint.push(255);
+            this._poolPinParent.push(null);
+            this._poolPinOrd.push(-1);
             sp = node.addComponent(Sprite);
             sp.sizeMode = Sprite.SizeMode.CUSTOM;
             sp.type = Sprite.Type.SIMPLE;
