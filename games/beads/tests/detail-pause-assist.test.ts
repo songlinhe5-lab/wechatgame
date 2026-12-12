@@ -38,6 +38,9 @@ import {
   type BeadsMeta,
 } from '../src/game/meta-save-schema.js';
 import { BotDriver } from '../src/bot/driver.js';
+import { LEVELS } from '../src/config/levels.js';
+import { difficultyOf } from '../src/game/difficulty.js';
+import { DIFFICULTY_DX, TIME_DX } from '../src/view/meta-level-detail-page.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { pauseAssistSubLabel } from '../src/view/view-model.js';
 import { metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
@@ -177,6 +180,36 @@ describe('Scenario 1 · M01 详情三星等大下移居中（spec §6-1）', () 
     expect(band.trayY, '珠面台面 = 橱窗底缘 + thumbRise（tuning 单源）').toBe(
       band.showcaseY + LEVEL_DETAIL_CONTENT_BAND.thumbRise,
     );
+  });
+
+  it('信息行横向越框门：逐关实测三列外缘 ≤ 玻璃内腔半宽 − 16，且两两列间 ≥ 16（R4）', () => {
+    // 预算真源 = 橱窗位图 469 宽的**玻璃内腔 ≈422**（半宽 211 = 珠面上限 360 + 左右各 31，
+    // 见 `level-detail.ts::thumbFit` 注的 `ui_detail_showcase@2x` 实扫），⛔ 不是 581 木牌档。
+    const CAVITY_HALF = LEVEL_DETAIL_GEO.thumbFit.w / 2 + 31;
+    const MARGIN = 16;
+    const half = (t: string) => estimateLabelWidth(t, UI_FONT.cell) / 2;
+    let worstOuter = 0;
+    let worstGap = Number.POSITIVE_INFINITY;
+    let worstSample = '';
+    for (const level of LEVELS) {
+      const d = difficultyOf(level);
+      const minutes = Math.max(1, Math.round(level.time / 60));
+      // 三串与视图逐字同形（`meta-level-detail-page.ts`）：⛔ 改视图文案必同批改本构造串。
+      const a = half(`难度：${d.label}`);
+      const b = half(`约 ${minutes} 分钟`);
+      const c = half(`${d.c}色·${d.n}豆`);
+      const outer = Math.max(Math.abs(DIFFICULTY_DX) + a, TIME_DX + b);
+      const gap = Math.min(Math.abs(DIFFICULTY_DX) - a - c, TIME_DX - b - c);
+      if (outer > worstOuter) worstOuter = outer;
+      if (gap < worstGap) {
+        worstGap = gap;
+        worstSample = `${d.c}色·${d.n}豆 / 约 ${minutes} 分钟`;
+      }
+    }
+    expect(worstOuter, `三列外缘 ≤ ${CAVITY_HALF - MARGIN}（内腔半宽 211 − 净距 16）`).toBeLessThanOrEqual(
+      CAVITY_HALF - MARGIN,
+    );
+    expect(worstGap, `最挤一对列间 ≥ 16（样本 ${worstSample}）`).toBeGreaterThanOrEqual(MARGIN);
   });
 });
 

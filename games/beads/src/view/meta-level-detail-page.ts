@@ -36,9 +36,21 @@ const ITEMS_W = POWERUP_TYPES.length * GEO.items.size + (POWERUP_TYPES.length - 
 /**
  * `[T-Fix-04]` 难度 / 时长双标签的**相对内容中轴偏移**（稿面绝对 x 以 `DESIGN_W / 2` 为中轴）
  * ⇒ 随牌严格居中，⛔ 钉死稿面绝对 x（高屏 / 不同内容宽时错位）；模块级派生，帧内零算。
+ *
+ * **[WXG-T-1248 R4 · 2026-12-12]** **±155 → ±140**：三列同排（色豆 / 难度 / 时长）自详情页
+ * 信息带重排起落在 **469 宽橱窗**内，玻璃内腔 ≈422（半宽 211 = `thumbFit.w/2 + 31`，
+ * 见 `level-detail.ts::thumbFit` 注的资源实扫），而 ±155 是**旧 581 木牌档**的列距。
+ * 真机截图标定实测（1128×2444，牌外缘 x∈[128,970] ⇒ 1 设计px = 1.4492 屏幕px）：
+ * 三列合跨 **±210**，距玻璃内墙只剩 **1.0 / 3.2 px** ⇒ 用户报「信息内容超过了面板」。
+ * 逐关实测 207 关最坏档 = `难度：超难` 110 / `约 12 分钟` 105.6 / 色豆列（带空格）158：
+ * 同时守住「两侧 ≥16」与「两两列间 ≥16」需 `d ≥ 154.5` 且 `d ≤ 141` ⇒ **旧文案下无解**。
+ * 故同批把色豆行 **4 个空格全去**（`13色·731豆`，−28.2 px，与海报卡 `poster-share` 无空格档同口径），
+ * d = 138 ⇒ 外缘 ±193（墙距 18）、列间 18.1 / 20.3 ✓。判据住
+ * `tests/detail-pause-assist.test.ts` Scenario 1（逐关实测，⛔ 不写死关数）。
+ * ponytail: 豆数进 4 位（≥1000）⇒ 列间净距掉到 11.7 < 16，本档失效，须撤三列同排。
  */
-const DIFFICULTY_DX = -155;
-const TIME_DX = 155;
+export const DIFFICULTY_DX = -138;
+export const TIME_DX = 138;
 
 /**
  * 道具徽章单字（**仅**位图缺省腿用；切图在册时整行 blit）。
@@ -156,7 +168,8 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
     }
 
     // `[WXG-T-1135]` 双标签同一行（band.infoCy）：难度 = 色数档（shell 投影，缺省不画）；
-    // 工作量 = 约时长（按稿左缘锚 x，⛔ 居中会压第三枚星）；x 锚取 `DIFFICULTY_DX / TIME_DX`。
+    // 工作量 = 约时长。两列均**居中锚**于 `cx ± DX`（⛔ 一列左缘锚会随文案长度错位），
+    // 列距预算与真机实测依据见 {@link DIFFICULTY_DX}。
     if (data.detailTierLabel) {
         builder.text(frameX(geo, band.cx + DIFFICULTY_DX), frameY(geo, band.infoCy), `难度：${data.detailTierLabel}`, {
             fill: palette.plateTitleInk,
@@ -173,13 +186,15 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         baseline: 'middle',
     });
 
-    // `[WXG-T-1179]` 橱窗说明行「N 色 · M 豆」：两字段齐才画（shell 投影，⛔ 视图自查关表）；
+    // `[WXG-T-1179]` 橱窗说明行「N色·M豆」：两字段齐才画（shell 投影，⛔ 视图自查关表）；
     // 中心 = 橱窗轴（band.cx），⛔ 不读 largeText（同 §13 双标签判例）。
+    // `[WXG-T-1248 R4]` 去字段内外全部 4 个空格（−28.2 px）——三列同排的横向预算见 {@link DIFFICULTY_DX}；
+    // ⛔ 改本串须同批改 `detail-pause-assist` 越框门内的构造串（门测的是串宽，不是命令流）。
     if (data.detailColorCount !== undefined && data.detailBeadCount !== undefined) {
         builder.text(
             frameX(geo, band.cx),
             frameY(geo, band.captionCy),
-            `${data.detailColorCount} 色 · ${data.detailBeadCount} 豆`,
+            `${data.detailColorCount}色·${data.detailBeadCount}豆`,
             {
                 fill: palette.plateTitleInk,
                 font: frameFont(geo, UI_FONT.cell),

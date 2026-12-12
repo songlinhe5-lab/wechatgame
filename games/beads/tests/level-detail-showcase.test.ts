@@ -42,7 +42,7 @@ describe('[WXG-T-1179] 橱窗说明行缺省', () => {
     it('detailColorCount / detailBeadCount 缺省 ⇒ 零说明行命令（旧字面量仍编译）', () => {
         const cmds = frame(() => false);
         expect(
-            cmds.filter((c) => c.kind === 'text' && /^\d+ 色 · \d+ 豆$/.test((c as { text?: string }).text ?? '')),
+            cmds.filter((c) => c.kind === 'text' && /^\d+色·\d+豆$/.test((c as { text?: string }).text ?? '')),
             '任一字段缺省 ⇒ 不画',
         ).toHaveLength(0);
     });

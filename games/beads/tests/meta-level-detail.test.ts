@@ -299,14 +299,14 @@ describe('[WXG-T-602] 关卡详情弹窗 — 绘制面', () => {
         ).toBe(false);
     });
 
-    it('`[WXG-T-1179]` 橱窗说明行「N 色 · M 豆」：恰一条于橱窗轴 / caption.yDown，净空 ≥15', () => {
+    it('`[WXG-T-1179]` 橱窗说明行「N色·M豆」：恰一条于橱窗轴 / caption.yDown，净空 ≥15', () => {
         const r = rig();
         openLevels(r.shell);
         openDetail(r.shell, 8);
         for (let i = 0; i < 40; i += 1) r.shell.update(1 / 60);
 
         const cmds = frame(r.shell);
-        const caps = cmds.filter((c) => c.kind === 'text' && /^\d+ 色 · \d+ 豆$/.test(c.text ?? ''));
+        const caps = cmds.filter((c) => c.kind === 'text' && /^\d+色·\d+豆$/.test(c.text ?? ''));
         expect(caps, '说明行恰一条（shell 投影 c/n 齐）').toHaveLength(1);
         const band = levelDetailBand();
         expect(caps[0]!.x, '中心 = 橱窗轴（= 内容轴 band.cx）').toBe(band.cx);

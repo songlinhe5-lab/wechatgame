@@ -288,7 +288,7 @@ export interface MetaViewData {
      */
     readonly detailTierLabel?: string;
     /**
-     * `[WXG-T-1179]` 详情橱窗说明行「N 色 · M 豆」的精确色数/总豆数（`difficultyOf(level).c/.n`），
+     * `[WXG-T-1179]` 详情橱窗说明行「N色·M豆」的精确色数/总豆数（`difficultyOf(level).c/.n`），
      * shell 开详情时与 {@link detailTierLabel} 同批投影，视图 ⛔ 自查关表（L5）。任一缺省 ⇒ 不画说明行。
      */
     readonly detailColorCount?: number;
