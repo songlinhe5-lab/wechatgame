@@ -85,6 +85,10 @@ const _setterHits = {
     setColor: 0,
     setOpacity: 0,
 };
+/** `[WXG-T-951 修订 · 诊断]` 本模块实例 carrier 的收帧计数（**无条件**自增，不依赖开关）。 */
+let _frameTicks = 0;
+/** `[WXG-T-951 修订 · 诊断]` 上一帧 dump 出来的 setter 行原文（`__BLITSTAT()` 走返回值读它）。 */
+let _lastSettersLine = '';
 const _dbgFlag = /[?&]blitdbg=([^&]+)/.exec(_dbgHost.location?.search ?? '')?.[1];
 _blitDbg = _dbgFlag === '1' || _dbgFlag === 'true';
 // [WXG-T-1102] 回显 + 无参查询：真机远程 Console 能自证开关是否生效（默认关时零开销）。
@@ -93,6 +97,11 @@ _dbgHost.__BLITDBG = (on?: boolean): boolean => {
     console.warn(`[blitdbg] switch ${_blitDbg ? 'on' : 'off'}`);
     return _blitDbg;
 };
+// `[WXG-T-951 修订 · 诊断]` **返回值通道**自证：日志面板可能吞掉游戏侧 console 输出，但
+// Console **求值结果**一定可见 ⇒ 一次求值即可判「开关是否落在这个模块实例」「carrier 是否
+// 真在收帧」「上一帧 setter 计数是多少」，不必依赖日志面板。
+(_dbgHost as unknown as { __BLITSTAT?: () => string }).__BLITSTAT = (): string =>
+    `[blitstat] frames=${_frameTicks} dbg=${_blitDbg} last=${_lastSettersLine || '(尚无 dump)'}`;
 
 /**
  * 图集网格：8×12 格 × 128 px（一格 = 一个 `maskId|base` 组合）。
@@ -597,12 +606,12 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         if (bails.length) console.warn(`[blitdbg] BAIL f${_blitDbgFrame}: ${bails.join(' | ')}`);
         // `[WXG-T-951 修订 · 诊断]` setter 实际触发次数（上一帧）。定位「位」段详情页 65~70ms
         // vs 盘面 2ms 的来源：哪个 setter 每条都在触发（短路未命中）⇒ 一眼可读。
-        console.warn(
+        _lastSettersLine =
             `[blitdbg] f${_blitDbgFrame} setters parent=${_setterHits.setParent} sib=${_setterHits.setSibling} ` +
                 `type=${_setterHits.setType} trim=${_setterHits.setTrim} size=${_setterHits.setContentSize} ` +
                 `scale=${_setterHits.setScale} frame=${_setterHits.setSpriteFrame} pos=${_setterHits.setPosition} ` +
-                `color=${_setterHits.setColor} opacity=${_setterHits.setOpacity}`,
-        );
+                `color=${_setterHits.setColor} opacity=${_setterHits.setOpacity}`;
+        console.warn(_lastSettersLine);
         _setterHits.setParent = 0; _setterHits.setSibling = 0; _setterHits.setType = 0;
         _setterHits.setTrim = 0; _setterHits.setContentSize = 0; _setterHits.setScale = 0;
         _setterHits.setSpriteFrame = 0; _setterHits.setPosition = 0; _setterHits.setColor = 0;
@@ -614,6 +623,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     }
 
     beginFrame(): void {
+        _frameTicks += 1;
         // `[WXG-T-1204]` 溢出自愈：上一帧有键烘不进 ⇒ 清空图集账目从 0 重烘。每帧全部
         // 可见 blit 都会重走 `accept()`（L2 整层重放）⇒ 被清键当帧原位重烘，无残缺帧。
         // 稳态单帧工作集 ≤ ~31 键 < 96 ⇒ 清空后立即收敛，不会逐帧循环重烘。
