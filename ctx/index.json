@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "e99dbace9f37cbecc98f88bec93b136f9f91466adb1013d65a90ef7b904b67e9",
+      "sha256": "1c28f3e1e54a77469a134dab1f364c283a7de0545d977320166bf47100df8cd9",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "82cd9e356aa0e030a60af348d887a6447fbb5c93234804981b0b694d8f4bc9cd",
+      "sha256": "cc84d656f8bb21a41841147afd468f82be7ab2f3d0944064eb8d311ad5fe2f0c",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 397 行 / 54905 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 397 行 / 55347 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -23194,9 +23194,9 @@
     },
     {
       "path": "games/beads/design/art/specs/assets-spec.md",
-      "tokens": 123965,
+      "tokens": 123993,
       "lines": 2150,
-      "sha256": "c70236e9b0b8e251d24c26f603135d56f115af33c3abf7f6b25bd9deccb101bb",
+      "sha256": "942fe89a2660642ba95f55a945dfc665646e9b4377219edaf674400ef9cd6ad8",
       "tier": "normal",
       "sections": [
         {
@@ -23204,7 +23204,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 2151,
-          "tokens": 123951,
+          "tokens": 123979,
           "summary": "项目：微信小游戏矩阵 · 第二款《拼豆填色消除》",
           "keywords": [
             "Asset",
@@ -23231,7 +23231,7 @@
           "level": 2,
           "startLine": 48,
           "endLine": 2029,
-          "tokens": 96736,
+          "tokens": 96764,
           "summary": "",
           "keywords": [
             "资产清单",
@@ -23376,7 +23376,7 @@
           "level": 3,
           "startLine": 1785,
           "endLine": 1957,
-          "tokens": 10188,
+          "tokens": 10216,
           "summary": "⚠ 格内占比标准已独立成文（WXG-T-214，2026-09-26）：[art/cell-standard.md](c",
           "keywords": [
             "[v1.5-r14]",
@@ -27843,17 +27843,17 @@
     },
     {
       "path": "games/beads/design/art/specs/tray-neutral-slot-mask-spec.md",
-      "tokens": 7158,
-      "lines": 332,
-      "sha256": "5dd18450b6f8aac06ec8fa632f4aac94d8f5370b362fd92375333a2ca73c20f7",
+      "tokens": 7253,
+      "lines": 334,
+      "sha256": "47ff1937c5786320678a6ac33cc51f026af19ebe6e13c1a5e3311485bfd116b2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§托盘 1:1 格面（不做缩放）· 美术定标单",
           "level": 1,
           "startLine": 1,
-          "endLine": 333,
-          "tokens": 7141,
+          "endLine": 335,
+          "tokens": 7236,
           "summary": "正本 = 本文件（WXG-T-237，v10.0 · 已落码，2026-10-06；§6 = v4.0 1:1 落码，§",
           "keywords": [
             "§6",
@@ -27897,8 +27897,8 @@
           "anchor": "§1 工程侧已定的事实",
           "level": 2,
           "startLine": 39,
-          "endLine": 94,
-          "tokens": 867,
+          "endLine": 96,
+          "tokens": 962,
           "summary": "",
           "keywords": [
             "§1",
@@ -27925,8 +27925,8 @@
           "level": 3,
           "startLine": 50,
           "endLine": 59,
-          "tokens": 154,
-          "summary": "托盘画布 TRAY_SLOT = 48 config/tuning.ts",
+          "tokens": 172,
+          "summary": "托盘画布 TRAY_SLOT 旧值 48（[v2.22] 现值 42） config/tuning.ts",
           "keywords": [
             "drawEmptySocket",
             "neutralEndpoints",
@@ -27940,23 +27940,23 @@
           "anchor": "§1.3 ⭐ v3.0 缩放模型：**按盘面 32dp 布局 + 整体缩放**（实测全表）",
           "level": 3,
           "startLine": 60,
-          "endLine": 87,
-          "tokens": 458,
-          "summary": "布局常量（config/tuning.ts）：BEAD_PITCH = 32 · BEAD_CELL = 32 − BE",
+          "endLine": 89,
+          "tokens": 535,
+          "summary": "⚠ 本节数值均为 48 档提案期快照；[WXG-T-1248 v2.22] 后 TRAY_SLOT 42 / pitch",
           "keywords": [
-            "config",
-            "tuning",
-            "BEAD_PITCH",
-            "BEAD_CELL",
+            "WXG",
+            "TRAY_SLOT",
+            "pitch",
             "缩放模型",
-            "按盘面"
+            "按盘面",
+            "布局"
           ]
         },
         {
           "anchor": "§1.4 缩放机制**已具备**，无需新代码机制",
           "level": 3,
-          "startLine": 88,
-          "endLine": 94,
+          "startLine": 90,
+          "endLine": 96,
           "tokens": 96,
           "summary": "builder.blit(maskId, x, y, size, size, …) 本就按 size 缩放 ⇒ R-2 ",
           "keywords": [
@@ -27971,8 +27971,8 @@
         {
           "anchor": "§2 需要裁的题（**4 道，全部只涉及口径，⛔ 不涉及视觉**）",
           "level": 2,
-          "startLine": 95,
-          "endLine": 142,
+          "startLine": 97,
+          "endLine": 144,
           "tokens": 972,
           "summary": "",
           "keywords": [
@@ -27985,8 +27985,8 @@
         {
           "anchor": "§Q-A · **格间距**取盘面 `BEAD_GAP 2` 还是保留 `TRAY_GAP 6`？",
           "level": 3,
-          "startLine": 97,
-          "endLine": 109,
+          "startLine": 99,
+          "endLine": 111,
           "tokens": 233,
           "summary": "（v2.0 的「保画布 48 / 保珠 44」二选一 已作废 —— v3.0 下珠面自然回到 ≈44，不再需要牺牲任一侧",
           "keywords": [
@@ -28001,8 +28001,8 @@
         {
           "anchor": "§Q-A2 · 缩放的**真源**怎么钉？",
           "level": 3,
-          "startLine": 110,
-          "endLine": 119,
+          "startLine": 112,
+          "endLine": 121,
           "tokens": 172,
           "summary": "甲（建议） s = rowWidth_avail / (TRAY_COLS × BEAD_PITCH − TRAY_GA",
           "keywords": [
@@ -28017,8 +28017,8 @@
         {
           "anchor": "§Q-B · ⭐「格面颜色与托盘底色一致」= **同一算法**还是**同一像素值**？",
           "level": 3,
-          "startLine": 120,
-          "endLine": 130,
+          "startLine": 122,
+          "endLine": 132,
           "tokens": 287,
           "summary": "这是本单最大的分叉，两种读法后果完全不同：",
           "keywords": [
@@ -28032,8 +28032,8 @@
         {
           "anchor": "§Q-C · 若 Q-B 选甲：托盘**面板底色**要不要一起改？",
           "level": 3,
-          "startLine": 131,
-          "endLine": 142,
+          "startLine": 133,
+          "endLine": 144,
           "tokens": 192,
           "summary": "现状托盘面板有自己的底色（TRAY_PLATE「微拱白瓷」三段内阴影）。",
           "keywords": [
@@ -28047,8 +28047,8 @@
         {
           "anchor": "§3 工程侧承诺（裁完 4 题即落码）",
           "level": 2,
-          "startLine": 143,
-          "endLine": 158,
+          "startLine": 145,
+          "endLine": 160,
           "tokens": 379,
           "summary": "0. 真源迁移（v3.0 新增）：trayLayout() 的 pitch / 格面改由 BEAD_PITCH / BE",
           "keywords": [
@@ -28063,8 +28063,8 @@
         {
           "anchor": "§4 验收判据",
           "level": 2,
-          "startLine": 159,
-          "endLine": 178,
+          "startLine": 161,
+          "endLine": 180,
           "tokens": 457,
           "summary": "A-1 托盘槽命中时 = 恰好 1 条 blit、⛔ 0 条矢量内阴影 rect 单测（命令流） 工程",
           "keywords": [
@@ -28077,8 +28077,8 @@
         {
           "anchor": "§5 边界与风险（如实登记）",
           "level": 2,
-          "startLine": 179,
-          "endLine": 193,
+          "startLine": 181,
+          "endLine": 195,
           "tokens": 375,
           "summary": "B-1 放宽 colorIdx 门是唯一结构性改动 该门隐含假设「盘面格才有目标色才能按目标色合成 mask」；须配 A",
           "keywords": [
@@ -28092,8 +28092,8 @@
         {
           "anchor": "§6 v4.0 落码实录（2026-10-03 用户裁定「先按照 1:1 的格面实现效果，不做缩放」）",
           "level": 2,
-          "startLine": 194,
-          "endLine": 247,
+          "startLine": 196,
+          "endLine": 249,
           "tokens": 1159,
           "summary": "",
           "keywords": [
@@ -28108,8 +28108,8 @@
         {
           "anchor": "§6.1 落码内容（四处）",
           "level": 3,
-          "startLine": 196,
-          "endLine": 207,
+          "startLine": 198,
+          "endLine": 209,
           "tokens": 324,
           "summary": "① tuning 托盘三常量改由盘面常量派生 TRAY_SLOT = BEAD_CELL（48→30）· TRAY_GA",
           "keywords": [
@@ -28124,8 +28124,8 @@
         {
           "anchor": "§6.2 ⚠ ③ 的「同参」是必须的（不是可选项）",
           "level": 3,
-          "startLine": 208,
-          "endLine": 214,
+          "startLine": 210,
+          "endLine": 216,
           "tokens": 113,
           "summary": "drawFilledBead 的 inset 只在 targetColorIdx !== undefined 时生效。",
           "keywords": [
@@ -28140,8 +28140,8 @@
         {
           "anchor": "§6.3 封箱：第十次复评（已落）",
           "level": 3,
-          "startLine": 215,
-          "endLine": 224,
+          "startLine": 217,
+          "endLine": 226,
           "tokens": 185,
           "summary": "frame78 total 1877 与逐 kind 全部不变（rect 1007 / circle 160 / lin",
           "keywords": [
@@ -28156,8 +28156,8 @@
         {
           "anchor": "§6.4 配套测试口径变更（三处）",
           "level": 3,
-          "startLine": 225,
-          "endLine": 234,
+          "startLine": 227,
+          "endLine": 236,
           "tokens": 227,
           "summary": "1. bead-render.test.ts ③「托盘珠恒满幅」前提被裁定推翻 ⇒ 改写为「托盘珠 1:1 与盘面珠同尺",
           "keywords": [
@@ -28172,8 +28172,8 @@
         {
           "anchor": "§6.5 ⛔ 未闭（如实）",
           "level": 3,
-          "startLine": 235,
-          "endLine": 247,
+          "startLine": 237,
+          "endLine": 249,
           "tokens": 243,
           "summary": "Q-B 「格面颜色与托盘底色一致」仍未裁 —— 本批先保 palette.slot 中性底。若裁「同一算法」⇒ 托盘槽底",
           "keywords": [
@@ -28186,8 +28186,8 @@
         {
           "anchor": "§7 v5.0 → v7.0 沿革（三次裁定，当前 = v7.0）",
           "level": 2,
-          "startLine": 248,
-          "endLine": 310,
+          "startLine": 250,
+          "endLine": 312,
           "tokens": 1342,
           "summary": "",
           "keywords": [
@@ -28200,8 +28200,8 @@
         {
           "anchor": "§7.1 裁定链（一句话each）",
           "level": 3,
-          "startLine": 250,
-          "endLine": 260,
+          "startLine": 252,
+          "endLine": 262,
           "tokens": 278,
           "summary": "v4.0 「先按照 1:1 的格面实现效果，不做缩放」 托盘格面 30 / 珠面 26 / pitch 32，槽与珠走盘",
           "keywords": [
@@ -28214,8 +28214,8 @@
         {
           "anchor": "§7.2 v7.0 的编码事实（决定实现路径）",
           "level": 3,
-          "startLine": 261,
-          "endLine": 270,
+          "startLine": 263,
+          "endLine": 272,
           "tokens": 174,
           "summary": "packages/framework/src/core/bake/tint-composite.ts：",
           "keywords": [
@@ -28230,8 +28230,8 @@
         {
           "anchor": "§7.3 ⚠ 必守约束（**已被 v10.0 部分推翻**，见 §8.1）",
           "level": 3,
-          "startLine": 271,
-          "endLine": 279,
+          "startLine": 273,
+          "endLine": 281,
           "tokens": 182,
           "summary": "旧口径（v7.0）：无孔档槽底是 0.32 深坑，透明化会抹平 判据 I-5 钉的「有孔 0.70 / 无孔 0.32」",
           "keywords": [
@@ -28245,8 +28245,8 @@
         {
           "anchor": "§7.4 盘面视觉零变化（有数学解释 + 实测）",
           "level": 3,
-          "startLine": 280,
-          "endLine": 288,
+          "startLine": 282,
+          "endLine": 290,
           "tokens": 163,
           "summary": "原 mask 格外 = base·0.70；底色层 edge = mix(base,−0.30) = round(bas",
           "keywords": [
@@ -28261,8 +28261,8 @@
         {
           "anchor": "§7.5 两处实现坑（已治根，留档）",
           "level": 3,
-          "startLine": 289,
-          "endLine": 297,
+          "startLine": 291,
+          "endLine": 299,
           "tokens": 200,
           "summary": "1. LANCZOS 振铃不对等：v7.0 的 0↔255 硬台阶长达一整圈，PIL 的 LANCZOS 与 TS 自实",
           "keywords": [
@@ -28276,8 +28276,8 @@
         {
           "anchor": "§7.6 门禁与「资产 vs 命令」的边界",
           "level": 3,
-          "startLine": 298,
-          "endLine": 310,
+          "startLine": 300,
+          "endLine": 312,
           "tokens": 247,
           "summary": "mask:diff 定稿门禁 PASS（四张图：R/G/B mean=max=0，编码不变式全过）。",
           "keywords": [
@@ -28292,8 +28292,8 @@
         {
           "anchor": "§8 v10.0 沿革（两刀：格面退化为纯结构件 + 三端合成式统一）",
           "level": 2,
-          "startLine": 311,
-          "endLine": 333,
+          "startLine": 313,
+          "endLine": 335,
           "tokens": 612,
           "summary": "",
           "keywords": [
@@ -28308,8 +28308,8 @@
         {
           "anchor": "§8.1 v10.0-a（WXG-T-258・2026-10-05）：**有孔档格底真透**",
           "level": 3,
-          "startLine": 313,
-          "endLine": 323,
+          "startLine": 315,
+          "endLine": 325,
           "tokens": 311,
           "summary": "用户原话（上一批看图后）：「两张图的格底应该是透明，可以和纯色底混合」。",
           "keywords": [
@@ -28321,8 +28321,8 @@
         {
           "anchor": "§8.2 v10.0-b（WXG-T-259・2026-10-06）：**合成式三端统一，以 GPU 为准**",
           "level": 3,
-          "startLine": 324,
-          "endLine": 333,
+          "startLine": 326,
+          "endLine": 335,
           "tokens": 254,
           "summary": "真机 vs harness 一致性核查发现：shape ∈ (0,1) 羽化带上 CPU 侧多乘一次 shape（ls ",
           "keywords": [
@@ -33063,17 +33063,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 62653,
-      "lines": 130,
-      "sha256": "f0a709bfe3bf933ea6da84960bb24a7e03331b88e442805bc134c141e879e827",
+      "tokens": 63303,
+      "lines": 131,
+      "sha256": "e325023db65ec7b36da2036f12579d5ce21aac5984cb831fef332ff4f8138a44",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 131,
-          "tokens": 62635,
+          "endLine": 132,
+          "tokens": 63285,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33088,8 +33088,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 131,
-          "tokens": 62477,
+          "endLine": 132,
+          "tokens": 63126,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33101,9 +33101,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 54905,
+      "tokens": 55347,
       "lines": 397,
-      "sha256": "644ed3f7719d26453c946140124689514e7459cf2d34e102deed42be6f0b61ef",
+      "sha256": "3ab20efd21b4712a1a9875393f61fe8e168953648e74006ac5afea85311beb84",
       "tier": "hot",
       "sections": [
         {
@@ -33111,8 +33111,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 398,
-          "tokens": 54888,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.21 · 任务号 WXG-T-1229（v2.21 = §3",
+          "tokens": 55330,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.22 · 任务号 WXG-T-1248（v2.22 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -33154,7 +33154,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 344,
-          "tokens": 36598,
+          "tokens": 36745,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33216,7 +33216,7 @@
           "level": 3,
           "startLine": 120,
           "endLine": 133,
-          "tokens": 2677,
+          "tokens": 2813,
           "summary": "TRAY_TIER_SLOTS [12, 24, 48] v1.84 三档制（用户 2026-10-25 拍板）：基础 ",
           "keywords": [
             "Tray",
@@ -33272,7 +33272,7 @@
           "level": 3,
           "startLine": 191,
           "endLine": 206,
-          "tokens": 1655,
+          "tokens": 1667,
           "summary": "色觉区分（原「三重编码」） 二重：色相 + 明度 + 连续目标色底图 ⚠ v1.57 口径订正（既存漂移随本单核销，非本",
           "keywords": [
             "§3.3",

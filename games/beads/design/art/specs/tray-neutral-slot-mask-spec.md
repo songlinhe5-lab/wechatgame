@@ -51,16 +51,18 @@
 
 | 项 | 现值 | 出处 |
 |---|---|---|
-| 托盘画布 | **`TRAY_SLOT = 48`** | `config/tuning.ts` |
-| 托盘珠 | **`TRAY_BEAD_SIZE = 44`**（= 槽 − 4 ⇒ 边缝 2.0dp/边） | 同上 |
+| 托盘画布 | **`TRAY_SLOT` 旧值 48**（**[v2.22] 现值 42**） | `config/tuning.ts` |
+| 托盘珠 | **`TRAY_BEAD_SIZE` 旧值 44**（= 槽 − 4 ⇒ 边缝 2.0dp/边；**[v2.22] 现值 38**） | 同上 |
 | 托盘坑外廓 | `48 − 2 × max(2, 48×0.07)` = **41.28dp** | `drawEmptySocket` 的 `relief` 分支 |
 | 托盘槽墨档 | **`neutralEndpoints(palette)`**（`palette.slot = #F7F6FB` 中性） | `palette.ts` |
 | 托盘珠是否走 mask | **否** —— `drawFilledBead` 的 tint 门含 `maskGauge !== undefined`，而托盘珠调用点**不传** | `view-model:1245` |
 
 ### 1.3 ⭐ v3.0 缩放模型：**按盘面 32dp 布局 + 整体缩放**（实测全表）
 
+> ⚠ **本节数值均为 48 档提案期快照**；**[WXG-T-1248 v2.22]** 后 `TRAY_SLOT` 42 / pitch 48 / rowWidth 570 / PAD 24（面板外宽仍钉 666）⇒ 缩放比 `s` 需重算才能引用，⛔ 直接照抄本表结论。
+
 **布局常量**（`config/tuning.ts`）：`BEAD_PITCH = 32` · `BEAD_CELL = 32 − BEAD_GAP(2) = 30` ·
-`TRAY_COLS = 12` · `TRAY_GAP = 6` · `TRAY_PANEL_PAD = 12` · `DESIGN_W = 750`。
+`TRAY_COLS = 12` · `TRAY_GAP = 6` · `TRAY_PANEL_PAD` 旧值 12（**[v2.22] 现值 24**）· `DESIGN_W = 750`。
 
 **缩放公式**（推荐）：`s = rowWidth_avail / (TRAY_COLS × BEAD_PITCH − TRAY_GAP)`，
 `rowWidth_avail` = 现状托盘行宽 **642dp** ⇒ **`s = 642 / 378 = 1.6984`**。
