@@ -34,6 +34,45 @@ import { maybeInstallCarrierBench } from './spike/carrier-bench';
 
 const { ccclass } = _decorator;
 
+type AnyObj = Record<string, any>;
+
+/**
+ * `[WXG-T-1265]` 宿主文本输入薄封装（spec §3.3 宿主输入适配，注入 `createBeadsShell.promptTextInput`）：
+ * 存在 `showKeyboard` + `onKeyboardConfirm` ⇒ 拉起原生键盘，confirm / complete 任一回调即结算，
+ * 结算后 `offKeyboardConfirm` + `offKeyboardComplete` + `hideKeyboard` 防泄漏；
+ * 否则回退 `globalThis.prompt`（桌面预览），再否则 ⇒ `null`（昵称行点击无操作，不抛错）。
+ * ⚠ 经 `globalThis` 局部变量取平台对象（非裸 `wx.` / `tt.`），与 `spike/bead-field-host` 同款宿主惯例（L2-channel-leak）。
+ */
+function createHostTextInputPrompt(): (opts: { title: string; defaultValue: string; maxLength: number }) => Promise<string | null> {
+  const g = globalThis as AnyObj;
+  const kb = g.wx ?? g.tt ?? null;
+  if (kb && typeof kb.showKeyboard === 'function' && typeof kb.onKeyboardConfirm === 'function') {
+    return (opts) => new Promise<string | null>((resolve) => {
+      let settled = false;
+      const finish = (value: string | null): void => {
+        if (settled) return;
+        settled = true;
+        if (typeof kb.offKeyboardConfirm === 'function') kb.offKeyboardConfirm(onConfirm);
+        if (typeof kb.offKeyboardComplete === 'function') kb.offKeyboardComplete(onComplete);
+        if (typeof kb.hideKeyboard === 'function') kb.hideKeyboard({});
+        resolve(value);
+      };
+      const onConfirm = (res: { value?: string }): void => finish(typeof res?.value === 'string' ? res.value : '');
+      const onComplete = (res: { value?: string }): void => finish(typeof res?.value === 'string' ? res.value : '');
+      kb.onKeyboardConfirm(onConfirm);
+      kb.onKeyboardComplete(onComplete);
+      kb.showKeyboard({ defaultValue: opts.defaultValue, maxLength: opts.maxLength, multiple: false, confirmHold: false, confirmType: 'done' });
+    });
+  }
+  if (typeof g.prompt === 'function') {
+    return (opts) => {
+      const v = g.prompt(opts.title, opts.defaultValue);
+      return Promise.resolve(typeof v === 'string' ? v : null);
+    };
+  }
+  return () => Promise.resolve(null);
+}
+
 @ccclass('BeadsBootstrap')
 export class BeadsBootstrap extends Bootstrap {
   /**
@@ -84,6 +123,8 @@ export class BeadsBootstrap extends Bootstrap {
     const shell = createBeadsShell({
       // [WXG-T-1187] 海报离屏画布：宿主 `createOffscreenCanvas` 直通（微信侧宽高补丁在 `ui/poster-export.ts`）。
       createOffscreenCanvas: (w: number, h: number) => hostEnv.createOffscreenCanvas(w, h),
+      // [WXG-T-1265] 宿主文本输入注入：微信原生键盘 / 桌面 prompt 回落（设置「玩家昵称」行拉起）。
+      promptTextInput: createHostTextInputPrompt(),
       // 在线导入（WXG-T-179）：不传 studioBase ⇒ 零入口（release 路径不受影响）。
       ...(studioBase
         ? {

@@ -797,6 +797,20 @@ export const MENU_CTA_PRESSED_D = 16;
 /** CTA 源纹高（源 px，同上 200×240）。 */
 export const MENU_CTA_SRC_H = 240;
 
+/**
+ * `[WXG-T-1265]` 主菜单「公告」纸钮几何（spec §3.4）：与 {@link DAILY_MENU_BTN}（`daily-challenge.ts`）
+ * 严格左右镜像 —— 左侧留边 24、`140×88 ≥ TOUCH_MIN` ⇒ 热区与视觉同对象；
+ * 落位 `y = ctaBox.y + h + gapY`（看演示 `demoBox` 正上方），推导腿在 `view/meta-layout.ts::anchoredGeoV2`。
+ */
+export const ANNOUNCEMENTS_MENU_BTN = { x: 24, gapY: 8, w: 140, h: 88 } as const;
+
+/**
+ * `[WXG-T-1265]` 公告弹窗内容带几何（spec §3.4，`drawAnnouncementsPage` 单屏卡片行）：
+ * `maxRows` = 单屏渲染上限（= 裁剪上限，与 `cloud-sync.ANNOUNCEMENTS_MAX_ITEMS` 同值，
+ * 视图侧不 import game 层 ⇒ 本常量给绘制腿）；`rowGap` = 卡片纵向间隙（设计 px）。
+ */
+export const ANNOUNCEMENTS_PANEL = { maxRows: 10, rowGap: 12 } as const;
+
 /** {@link menuAnchors} 入参（全部**屏幕逻辑 px / dp**，接口原值；宿主无该接口时传 **`null`** ⇒ 兜底）。 */
 export interface MenuAnchorsInput {
   /** `safeArea.top`（dp）；**0 = 合法值**（非刘海机）；`null`（web/node 无接口）⇒ `SAFE_TOP_H` 兜底。 */

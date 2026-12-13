@@ -83,7 +83,14 @@ import type { BeadsLevelRaw } from '../config/levels-data.js';
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
 import { difficultyOf } from './difficulty.js';
 import { MetaState } from './meta-state.js';
-import { BeadsCloudSyncController, resolveEffectiveAnnouncements } from './cloud-sync.js';
+// `[WXG-T-1265]` 公告裁剪 / 远端开关纯函数 + 昵称清洗与长度上限。
+import {
+    BeadsCloudSyncController,
+    isRemoteAnnouncementsEnabled,
+    resolveEffectiveAnnouncements,
+    visibleAnnouncements,
+} from './cloud-sync.js';
+import { PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema.js';
 import type { AnnouncementEntry } from '../config/announcements.js';
 import type {
     MetaAction,
@@ -201,6 +208,25 @@ export interface StudioImportOptions {
     readonly get?: HttpGet;
 }
 
+/**
+ * `[WXG-T-1265]` 宿主文本输入入参（spec §3.3）：壳 ⛔ 直用 `wx`/`window`（L2/L3），
+ * 键盘 / 输入框由宿主注入的回调承载；未注入 ⇒ 昵称行点击无操作不抛错。
+ */
+export interface TextInputPromptOptions {
+    readonly title: string;
+    readonly defaultValue: string;
+    readonly maxLength: number;
+}
+export type TextInputPrompt = (opts: TextInputPromptOptions) => Promise<string | null>;
+
+/** `[WXG-T-1265]` 昵称提交结果（`submitNickname` 状态机返回值，spec §3.3）。 */
+export interface NicknameSubmitResult {
+    readonly status: 'saved' | 'rejected' | 'cancelled' | 'empty' | 'busy';
+    readonly nickname: string;
+    readonly fallback?: boolean;
+    readonly reason?: string;
+}
+
 export interface BeadsShellOptions {
     /** wallClock ms source (host-injected; `() => Date.now()` in production). */
     readonly clock: () => number;
@@ -217,6 +243,16 @@ export interface BeadsShellOptions {
     readonly createOffscreenCanvas?: OffscreenCanvasFactory;
     /** [WXG-T-1187] 海报导出结果回调（harness 下载 / 日志；壳层不解释载荷）。 */
     readonly onPosterExported?: (result: PosterExportResult) => void;
+    /**
+     * `[WXG-T-1265]` 宿主文本输入注入（微信 `wx.showKeyboard` 薄封装 / 浏览器 `window.prompt`）；
+     * 缺省 ⇒ 设置弹窗「玩家昵称」行点击无操作（不抛错）。
+     */
+    readonly promptTextInput?: TextInputPrompt;
+    /**
+     * `[WXG-T-1265]` `wechat.msgSecCheck` 超时竞速毫秒（默认 `3000`；仅正有限数生效，
+     * 其余取值 ⇒ 回落默认，fail-open 纪律见 `submitNickname`）。
+     */
+    readonly secCheckTimeoutMs?: number;
 }
 
 export class BeadsShell implements Game {
@@ -262,6 +298,17 @@ export class BeadsShell implements Game {
     private _remoteAnnouncements: readonly AnnouncementEntry[] = [];
     private _remoteConfig: Readonly<Record<string, unknown>> = {};
     private _disposed = false;
+    /**
+     * `[WXG-T-1265]` 公告裁剪缓存（spec §3.3）：仅在 `init` 与 `onAnnouncementsUpdated` 回调
+     * 经 `visibleAnnouncements(...)` 刷新一次；`_metaViewData` 每帧只赋值引用（热路径零分配）。
+     */
+    private _cachedVisibleAnnouncements: readonly AnnouncementEntry[] = [];
+    /** `[WXG-T-1265]` 宿主文本输入回调（缺省 ⇒ 昵称行点击无操作）。 */
+    private readonly _promptTextInput?: TextInputPrompt;
+    /** `[WXG-T-1265]` `msgSecCheck` 超时竞速毫秒（默认 3000，仅正有限数生效）。 */
+    private readonly _secCheckTimeoutMs: number;
+    /** `[WXG-T-1265]` 昵称提交防重入门标（在途时再次调用 ⇒ `busy`，不重入云调用）。 */
+    private _nicknameBusy = false;
     /**
      * `[WXG-T-1220]` 包 2：菜单侧弹窗共享的 **Q 弹开合时钟**（取代 WXG-T-314 仅驱选关页的
      * `_pageFxDir/_pageFxT`）：10 个菜单弹窗打开同播 200ms 弹入，`levels` 关闭播 150ms 弹出，
@@ -446,6 +493,14 @@ export class BeadsShell implements Game {
         galleryShareHint: '',
         // `[WXG-T-1190]` 每日投影（初值 `null` = 无 meta；`_refreshDaily` 就地覆写缓存对象引用）。
         daily: null as MetaViewData['daily'],
+        // `[WXG-T-1265]` 公告投影（`_cachedVisibleAnnouncements` 引用，每帧只读赋值，零分配）。
+        announcements: [] as readonly AnnouncementEntry[],
+        announcementsVisible: false,
+        // `[WXG-T-1265]` 玩家昵称（每帧从 `meta.nickname` 投影；无 meta ⇒ 空串）。
+        nickname: '',
+        // `[WXG-T-1265]` 通用提示弹窗（reject 时一次性写入，视图只读）。
+        noticeAlertTitle: '' as string,
+        noticeAlertMessage: '' as string,
     };
     /**
      * `[WXG-T-1190 · TODO-MT-04]` 每日投影缓存（spec §3.5：壳层按日期键缓存，热路径零每帧
@@ -528,6 +583,10 @@ export class BeadsShell implements Game {
         this._createOffscreenCanvas = options.createOffscreenCanvas;
         this._onPosterExported = options.onPosterExported;
         this._wallBaseLevels = options.play?.levels ?? LEVELS;
+        // `[WXG-T-1265]` 宿主文本输入 + `msgSecCheck` 超时档（仅正有限数生效，否则默认 3000）。
+        this._promptTextInput = options.promptTextInput;
+        const secMs = options.secCheckTimeoutMs;
+        this._secCheckTimeoutMs = typeof secMs === 'number' && Number.isFinite(secMs) && secMs > 0 ? secMs : 3000;
         // `[WXG-T-363]` 拥有态单源（惰性读 `this.meta`，`init()` 前 / 无 meta 的宿主 ⇒ 不设门）：
         // 卡面标签与穿/循两道门读**同一条腿** ⇒ ⛔ 出现「显示解锁价、点击却白穿」的不一致。
         const ownsSkin = (skinId: string): boolean => this.meta?.ownsSkin(skinId) ?? true;
@@ -717,9 +776,116 @@ export class BeadsShell implements Game {
         return resolveEffectiveAnnouncements(this._remoteAnnouncements);
     }
 
+    /**
+     * `[WXG-T-1265]` 远端公告开关（spec §3.3）：纯快照读 `isRemoteAnnouncementsEnabled`，
+     * 仅 `features.announcements === false` 为关，缺省/脏值/`true` 均为开（fail-open）。
+     */
+    get announcementsEnabled(): boolean {
+        return isRemoteAnnouncementsEnabled(this._remoteConfig);
+    }
+
+    /**
+     * `[WXG-T-1265]` 公告入口可见性闸门（spec §3.3）：开关开 **且** 生效公告非空。
+     * 绘制（`meta-menu` 纸钮）与命中（shell 派发）同读本值 ⇒ 隐藏态零绘制、零事件。
+     */
+    get announcementsVisible(): boolean {
+        return this.announcementsEnabled && this.announcements.length > 0;
+    }
+
     /** `[WXG-T-1202]` 最近一次拉取的远端开关/配置（未拉到 = `{}`）。 */
     get remoteConfig(): Readonly<Record<string, unknown>> {
         return this._remoteConfig;
+    }
+
+    /**
+     * `[WXG-T-1265]` 昵称提交状态机（spec §3.3，W1 fail-open）：
+     * 1. 在途 ⇒ `busy`；2. 清洗后空串 ⇒ `empty`（不调云）；3. 云不可用 / 超时 / 异常 /
+     * `res.ok === false` / `pass` 非布尔 ⇒ **fail-open** 落库 + `cloud:sec_check_fallback` 事件 +
+     * `analytics.track`；4. `pass === true` ⇒ 落库 + `cloud:sec_check_pass`；
+     * 5. `pass === false` ⇒ **不落库** + 打开 `'notice-alert'` 弹窗 + `cloud:sec_check_rejected`。
+     * ⚠ 超时竞速 `finally` 必 `clearTimeout`（防测试残留计时器）；`await` 后查 `_disposed` 防销毁后写态。
+     */
+    async submitNickname(raw: string): Promise<NicknameSubmitResult> {
+        if (this._nicknameBusy) return { status: 'busy', nickname: this.meta?.nickname ?? '' };
+        const clean = sanitizeNickname(raw);
+        if (clean === '') return { status: 'empty', nickname: this.meta?.nickname ?? '' };
+        this._nicknameBusy = true;
+        try {
+            const cloud = this._services?.capabilities?.cloud;
+            if (!cloud || !cloud.isAvailable() || typeof cloud.invoke !== 'function') {
+                return this._saveNicknameFailOpen(clean, 'cloud_unavailable');
+            }
+            const invoke = cloud.invoke<{ content: string; scene: number }, { pass?: boolean; suggest?: string; label?: number }>(
+                'wechat.msgSecCheck',
+                { content: clean, scene: 2 },
+            );
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const timeout = new Promise<'timeout'>((resolve) => {
+                timer = setTimeout(() => resolve('timeout'), this._secCheckTimeoutMs);
+            });
+            let outcome: Awaited<typeof invoke> | 'timeout';
+            try {
+                outcome = await Promise.race([invoke, timeout]);
+            } catch {
+                outcome = 'timeout'; // invoke 抛异常 ⇒ 并入 fail-open 腿
+            } finally {
+                if (timer !== undefined) clearTimeout(timer);
+            }
+            if (this._disposed) return { status: 'cancelled', nickname: this.meta?.nickname ?? '' };
+            if (outcome === 'timeout') return this._saveNicknameFailOpen(clean, 'timeout');
+            const res = outcome;
+            if (res.ok === true && res.data?.pass === true) {
+                this.meta?.setNickname(clean);
+                this._services?.events.emit('cloud:sec_check_pass', { scene: 2 });
+                return { status: 'saved', nickname: clean, fallback: false };
+            }
+            if (res.ok === true && res.data?.pass === false) {
+                this._openNoticeAlert('内容提示', '包含违规内容，请修改后重试');
+                this._services?.events.emit('cloud:sec_check_rejected', {
+                    scene: 2,
+                    suggest: res.data.suggest,
+                    label: res.data.label,
+                });
+                return { status: 'rejected', nickname: this.meta?.nickname ?? '', reason: res.data.suggest ?? 'risky' };
+            }
+            // `res.ok === false` / `pass` 非布尔 ⇒ fail-open。
+            return this._saveNicknameFailOpen(clean, res.code ?? res.error ?? 'bad_response');
+        } finally {
+            this._nicknameBusy = false;
+        }
+    }
+
+    /** `[WXG-T-1265]` fail-open 兜底腿：落库 + `cloud:sec_check_fallback` 事件 + 埋点（spec §3.3）。 */
+    private _saveNicknameFailOpen(clean: string, reason: string): NicknameSubmitResult {
+        this.meta?.setNickname(clean);
+        this._services?.events.emit('cloud:sec_check_fallback', { scene: 2, reason });
+        this._services?.capabilities?.analytics?.track('cloud_sec_check_fallback', { scene: 2, reason });
+        return { status: 'saved', nickname: clean, fallback: true, reason };
+    }
+
+    /** `[WXG-T-1265]` 打开通用提示弹窗（`notice-alert`）：标题 / 正文一次性写入投影槽。 */
+    private _openNoticeAlert(title: string, message: string): void {
+        this._viewData.noticeAlertTitle = title;
+        this._viewData.noticeAlertMessage = message;
+        this._phase.openModal('notice-alert');
+        this._emitOverlay(true);
+        this._beginMenuEnter();
+    }
+
+    /**
+     * `[WXG-T-1265]` 昵称编辑腿（spec §3.3）：未注入 `promptTextInput` ⇒ 无操作不抛错；
+     * 返回 `null` ⇒ 取消（无写档）；返回字符串 ⇒ 调 `submitNickname`。
+     */
+    private async _promptNickname(): Promise<void> {
+        const prompt = this._promptTextInput;
+        if (!prompt) return;
+        const value = await prompt({
+            title: '修改昵称',
+            defaultValue: this.meta?.nickname ?? '',
+            maxLength: PLAYER_NICKNAME_MAX_LEN,
+        });
+        if (this._disposed || value === null) return;
+        await this.submitNickname(value);
     }
 
     // ───────────────────────────────────────────────────────────── Game contract
@@ -871,10 +1037,19 @@ export class BeadsShell implements Game {
                 onAnnouncementsUpdated: (list) => {
                     if (this._disposed) return;
                     this._remoteAnnouncements = list;
+                    // `[WXG-T-1265]` 公告快照到达 ⇒ 就地刷新裁剪缓存（⛔ 每帧重算）。
+                    this._cachedVisibleAnnouncements = visibleAnnouncements(
+                        resolveEffectiveAnnouncements(list),
+                    );
                 },
                 onRemoteConfigUpdated: (cfg) => {
                     if (this._disposed) return;
                     this._remoteConfig = cfg;
+                    // `[WXG-T-1265]` 开关热切为关 ⇒ 公告弹窗正打开则自动关闭（spec §3.3）。
+                    if (!this.announcementsEnabled && this._phase.overlay === 'announcements') {
+                        this._phase.close();
+                        this._emitOverlay(false);
+                    }
                 },
             });
             void this._cloudSync.syncOnBoot().then(() => {
@@ -883,6 +1058,10 @@ export class BeadsShell implements Game {
                 this.meta?.refresh();
             });
         }
+        // `[WXG-T-1265]` init 初刷公告裁剪缓存（离线态 = 本地随包表；远端到达后由回调覆写）。
+        this._cachedVisibleAnnouncements = visibleAnnouncements(
+            resolveEffectiveAnnouncements(this._remoteAnnouncements),
+        );
         // 启动路由（ux-spec v1.7 §6.3：直进玩法；0 心老玩家落菜单——体力系统生效，非违约）。
         if (this._phase.screen === 'play' && !this._debugInfiniteStamina) {
             if (this.meta.stamina < STAMINA_START_COST) {
@@ -1500,6 +1679,18 @@ export class BeadsShell implements Game {
     private _dispatchMetaTap(x: number, y: number): boolean {
         // `[WXG-T-1116]` 调试面板画在 UiRoot 最后（恒置顶）：菜单腿 tap 先判它，命中即吞。
         if (this.play.tapDebugPanel(x, y)) return true;
+        // `[WXG-T-1265]` 命中走门控封装（隐藏态吞公告入口；档位透传 ⇒ 与绘制同表，⛔ 幽灵热区）。
+        const btn = this._hitMetaGated(x, y);
+        if (!btn) return false;
+        return this._applyMetaAction(btn);
+    }
+
+    /**
+     * `[WXG-T-1265]` 命中腿封装（spec §3.4 门控）：与 `hitTestMeta` 同参同缓存，
+     * 唯一差异 = 公告入口隐藏态（开关关 / 空表）时**吞掉** `'open-announcements'` 命中
+     * ⇒ 不登记按下态、不派发、不发事件（绘制腿 `meta-menu` 同闸门 ⇒ 零绘制命令，金样本零漂移）。
+     */
+    private _hitMetaGated(x: number, y: number): MetaButton | null {
         const btn = hitTestMeta(
             this._phase.overlay,
             x,
@@ -1507,11 +1698,9 @@ export class BeadsShell implements Game {
             this._viewData.anchors,
             this._settingsScroll,
             this._debugAllowed,
-            // `[WXG-T-1220 §3.2-6]` 装扮确认档位透传 ⇒ 命中与 `buildMetaModal` 绘制同一张钮表（⛔ 幽灵热区）。
             this._viewData.skinConfirmMode ?? 'buy',
         );
-        if (!btn) return false;
-        return this._applyMetaAction(btn);
+        return btn !== null && btn.id === 'open-announcements' && !this.announcementsVisible ? null : btn;
     }
 
     /** @returns false = 该点未消费任何状态变更（留菜单、不扣心、不发事件）。 */
@@ -1571,6 +1760,28 @@ export class BeadsShell implements Game {
             case 'dismiss-daily':
                 this._phase.close();
                 this._emitOverlay(false);
+                return true;
+            // `[WXG-T-1265]` 公告入口：隐藏态（开关关 / 空表）点击完全无响应（spec §3.4 门控）。
+            case 'open-announcements':
+                if (!this.announcementsVisible) return false;
+                this._phase.openModal('announcements');
+                this._emitOverlay(true);
+                this._beginMenuEnter();
+                return true;
+            case 'close-announcements':
+            case 'dismiss-announcements':
+                this._phase.close();
+                this._emitOverlay(false);
+                return true;
+            // `[WXG-T-1265]` 通用提示弹窗关闭（reject 落库失败后的「知道了」/ ✕ / 牌外）。
+            case 'close-notice-alert':
+            case 'dismiss-notice-alert':
+                this._phase.close();
+                this._emitOverlay(false);
+                return true;
+            // `[WXG-T-1265]` 设置弹窗「玩家昵称」行：拉起宿主输入，未注入 ⇒ 无操作不抛错。
+            case 'edit-nickname':
+                void this._promptNickname();
                 return true;
             case 'open-levels':
                 // menu-architecture §1.3 第五轮：主菜单走马灯卡 = 菜单唯一选关入口（点卡 → 开 `levels` overlay）。
@@ -2280,15 +2491,7 @@ export class BeadsShell implements Game {
             this._settingsDragging = false;
         }
         if (snap.justDown) {
-            const btn = hitTestMeta(
-                this._phase.overlay,
-                this._pointer.x,
-                this._pointer.y,
-                this._viewData.anchors,
-                this._settingsScroll,
-                this._debugAllowed,
-                this._viewData.skinConfirmMode ?? 'buy',
-            );
+            const btn = this._hitMetaGated(this._pointer.x, this._pointer.y);
             // `[WXG-T-445]` 记下「判定到的点 + 吃这颗点的钮」，Debug 开时画成十字探针。
             this._tapTrace = { x: this._pointer.x, y: this._pointer.y, label: btn ? btn.id : 'MISS' };
             if (btn?.id === 'open-levels' && this._phase.overlay === 'none') {
@@ -2311,15 +2514,7 @@ export class BeadsShell implements Game {
         // 拖玻璃时不点亮滑过的别的钮。
         this._viewData.pressed = this._menu.dragging
             ? null
-            : hitTestMeta(
-                this._phase.overlay,
-                this._pointer.x,
-                this._pointer.y,
-                this._viewData.anchors,
-                this._settingsScroll,
-                this._debugAllowed,
-                this._viewData.skinConfirmMode ?? 'buy',
-            );
+            : this._hitMetaGated(this._pointer.x, this._pointer.y);
     }
 
     /**
@@ -2330,15 +2525,7 @@ export class BeadsShell implements Game {
         const press = this._menuPress;
         this._menuPress = null;
         if (!press) return;
-        const hit = hitTestMeta(
-            this._phase.overlay,
-            this._pointer.x,
-            this._pointer.y,
-            this._viewData.anchors,
-            this._settingsScroll,
-            this._debugAllowed,
-            this._viewData.skinConfirmMode ?? 'buy',
-        );
+        const hit = this._hitMetaGated(this._pointer.x, this._pointer.y);
         if (hit && hit.id === press.id && hit.slot === press.slot) {
             this._applyMetaAction(hit);
             return;
@@ -2412,6 +2599,10 @@ export class BeadsShell implements Game {
         const m = this.meta;
         // `[WXG-T-1190]` 每日投影：每帧只比一次日期键（跨日才重算选图/难度，热路径零重算）。
         this._refreshDaily(false);
+        // `[WXG-T-1265]` 公告 / 昵称投影：只读缓存引用与快照 getter，每帧零分配（⛔ 不 slice/重算）。
+        v.announcements = this._cachedVisibleAnnouncements;
+        v.announcementsVisible = this.announcementsVisible;
+        v.nickname = m ? m.nickname : '';
         v.stamina = m ? m.stamina : 0;
         v.staminaMax = m ? m.staminaMax : 0;
         v.heartAdsLeft = m ? m.heartAdsLeft : 0;

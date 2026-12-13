@@ -11,6 +11,8 @@ import { type BeadSizeKind, type MenuAnchors } from '../config/tuning';
 import type { ModalPhase } from '../../framework/index';
 import { type BeadsLevelRaw } from '../config/levels-data';
 import type { RankPanelView } from '../systems/rank-panel';
+// `[WXG-T-1265]` 公告条目形状（壳层裁剪后的只读投影，视图 ⛔ 持状态 L5）。
+import type { AnnouncementEntry } from '../config/announcements';
 /**
  * 菜单侧呈现态。`skins`（**WXG-T-363**）= 装扮馆弹窗（与 `signin` / `settings` 同一
  * {@link overlayPlate} 容器）；入口 = 顶栏中档 `open-skins`（ux-spec §3.8 · 提案 P4-甲，
@@ -28,7 +30,11 @@ export type MetaOverlay =
     | 'gallery'
     | 'gallery-card'
     /** `[WXG-T-1190 · TODO-MT-04]` 每日挑战弹窗（Q2=A，叠主菜单，木牌 = 关卡详情同款）。 */
-    | 'daily';
+    | 'daily'
+    /** `[WXG-T-1265]` 公告弹窗（tall 模版 / 1 钮「知道了」/ 右上 ✕ / 牌外关闭）。 */
+    | 'announcements'
+    /** `[WXG-T-1265]` 通用提示弹窗（short 模版 / 1 钮「知道了」/ 右上 ✕，昵称违规回落腿）。 */
+    | 'notice-alert';
 
 /**
  * `[WXG-T-1220 §3.2-6]` 装扮确认弹窗档位：`buy` = 三钮（取消 / 试用 / 确认购买）、
@@ -336,6 +342,28 @@ export interface MetaViewData {
      * `null` = 无 meta 宿主 ⇒ 弹窗只画木牌 / 标题 / ✕。视图 ⛔ 自查关表 / ⛔ 持状态（L5）。
      */
     readonly daily?: MetaDailyProjection | null;
+    /**
+     * `[WXG-T-1265]` 公告只读投影（spec §3.3）：壳层在 init / `onAnnouncementsUpdated` 时经
+     * `visibleAnnouncements` 裁剪 ≤10 条并**恒存同一数组引用**，`_metaViewData` 每帧只读赋值
+     * （⛔ 每帧 `slice`/`map`，L5/零分配）。缺省（旧夹具）⇒ 空表。
+     */
+    readonly announcements?: readonly AnnouncementEntry[];
+    /**
+     * `[WXG-T-1265]` 公告入口**可见性闸门**（spec §3.3）：= 远端开关（fail-open）∧ 公告非空。
+     * 绘制（`meta-menu` 纸钮）与命中（shell 派发腿）同读本值 ⇒ 隐藏态零绘制命令、零事件（金样本零漂移）。
+     */
+    readonly announcementsVisible?: boolean;
+    /**
+     * `[WXG-T-1265]` 玩家昵称只读投影（`MetaState.nickname`，清洗后恒 ≤16 码点；无 meta ⇒ 空串）。
+     * 设置弹窗 `edit-nickname` 行读它显「当前昵称 / 点击设置昵称」。
+     */
+    readonly nickname?: string;
+    /**
+     * `[WXG-T-1265]` 通用提示弹窗（`notice-alert`）标题 / 正文（壳层在昵称违规回落时一次性写入，
+     * ⛔ 视图持状态 L5）。缺省 ⇒ 视图回落 `提示` / 空串。
+     */
+    readonly noticeAlertTitle?: string;
+    readonly noticeAlertMessage?: string;
 }
 
 /** {@link MetaViewData.daily} 投影形状（字段由壳层就地覆写，引用恒定 ⇒ 每帧零分配）。 */
@@ -483,7 +511,20 @@ export type MetaAction =
     | 'stamina-refill-ok'
     | 'stamina-refill-cancel'
     | 'close-stamina-empty'
-    | 'dismiss-stamina-empty';
+    | 'dismiss-stamina-empty'
+    /**
+     * `[WXG-T-1265]` 主菜单「公告」纸钮（CTA 左侧、看演示正上方，与每日镜像）。
+     * 可见性闸门 = `announcementsVisible`（远端开关 ∧ 非空）；隐藏态点击零事件。
+     */
+    | 'open-announcements'
+    /** 公告弹窗关闭：「知道了」钮 / 右上 ✕（`close-announcements`）/ 点牌外空白（`dismiss-announcements`）。 */
+    | 'close-announcements'
+    | 'dismiss-announcements'
+    /** `[WXG-T-1265]` 设置弹窗「玩家昵称」行（整行可点，非 toggle）⇒ 拉起宿主文本输入。 */
+    | 'edit-nickname'
+    /** `[WXG-T-1265]` 通用提示弹窗关闭：「知道了」/ ✕（`close-notice-alert`）/ 牌外（`dismiss-notice-alert`）。 */
+    | 'close-notice-alert'
+    | 'dismiss-notice-alert';
 
 export interface Box {
     readonly x: number;

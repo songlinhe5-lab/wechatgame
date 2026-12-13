@@ -6,7 +6,7 @@
  * 缓存分两档：默认行数 = 按 anchors 引用（WeakMap，逐机主菜单）；变参行数只服务 K-6 同帧差分腿。
  */
 
-import { DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
+import { ANNOUNCEMENTS_MENU_BTN, DAILY_MENU_BTN, DESIGN_H, DESIGN_W, GALLERY_GEO, GALLERY_MENU_BTN, LEVEL_DETAIL_CONTENT_BAND, LEVEL_DETAIL_GEO, LEVEL_SELECT_GEO, MENU_MOUNT, MENU_TOPBAR_ROW2_DY, MENU_TOPBAR_X, MENU_V2, TOUCH_MIN, WALL_COLS, WALL_ROWS, dialogShiftY, liveDesignHeight, menuAnchors, menuBackdropTopPad, menuPlacementFromAnchors, type MenuAnchors } from '../config/tuning';
 // `[WXG-T-1220 §3.2-1]` 菜单弹窗底板 / 叉 / 钮行几何单源（纯几何件，tuning 层无 view 依赖 ⇒ L6 无环）。
 import { computeDialogLayout, type DialogBox, type DialogButtonCount } from '../config/tuning/dialog';
 import { settingsContentButtons, settingsContentHeight, settingsContentViewport, isSettingsAction, isToggleAction, settingsToggleHitBox } from './settings-content';
@@ -467,6 +467,39 @@ function dailyLayout(): MetaLayout {
 }
 
 /**
+ * `[WXG-T-1265]` 公告弹窗（`announcements`）：tall 模版 / 底 1 钮「知道了」/ 右上 ✕ / 牌外四带关闭。
+ * 钮行 / ✕ / 牌外带全取 `computeDialogLayout('tall', 1, true)`（与 `drawAnnouncementsPage` 同引用，§20-4）。
+ * 「知道了」钮与 ✕ **同动作** `close-announcements`（两钮按下态按 `box` 引用区分，⛔ 不留幽灵热区）。
+ */
+function announcementsLayout(): MetaLayout {
+    const dlg = computeDialogLayout('tall', 1, true);
+    return {
+        buttons: [
+            { id: 'close-announcements', box: dlg.buttons[0]!.hit as Box },
+            { id: 'close-announcements', box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, 'dismiss-announcements'),
+        ],
+        signinCells: [],
+    };
+}
+
+/**
+ * `[WXG-T-1265]` 通用提示弹窗（`notice-alert`）：short 模版 / 底 1 钮「知道了」/ 右上 ✕ / 牌外关闭。
+ * 钮行 / ✕ / 牌外带全取 `computeDialogLayout('short', 1, true)`（与 `drawNoticeAlertPage` 同引用，§20-4）。
+ */
+function noticeAlertLayout(): MetaLayout {
+    const dlg = computeDialogLayout('short', 1, true);
+    return {
+        buttons: [
+            { id: 'close-notice-alert', box: dlg.buttons[0]!.hit as Box },
+            { id: 'close-notice-alert', box: dlg.closeHit as Box },
+            ...dismissBand(dlg.plate, 'dismiss-notice-alert'),
+        ],
+        signinCells: [],
+    };
+}
+
+/**
  * overlay → 版面构造器（**表查**，⛔ 不串判导航态）。签名统一吃 `(rows, a)`：
  * 只有 `none`（逐机主菜单）读 `a`、只有 `levels` 读 `rows`，其余页面 = 常量版面 ⇒ 忽略入参
  * （行为与表化前的 `buildLayout` 逐字一致）。
@@ -484,6 +517,9 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includ
     gallery: () => galleryLayout(),
     'gallery-card': () => galleryCardLayout(),
     daily: () => dailyLayout(),
+    // `[WXG-T-1265]` 公告 / 通用提示弹窗（tall / short 单钮 + ✕ + 牌外）。
+    announcements: () => announcementsLayout(),
+    'notice-alert': () => noticeAlertLayout(),
 };
 
 // ───────────────────────────────────────────────── [WXG-T-280] anchored menu
@@ -540,6 +576,12 @@ export interface AnchoredMenuGeo {
      */
     readonly dailyBox: Box;
     readonly dailyHit: Box;
+    /**
+     * `[WXG-T-1265]` 主菜单「公告」纸钮（与「每日」左右镜像：CTA 左侧、看演示正上方叠放，
+     * `y = ctaBox.y + ANNOUNCEMENTS_MENU_BTN.h + gapY`，`140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象）。
+     */
+    readonly announcementsBox: Box;
+    readonly announcementsHit: Box;
     /** `[WXG-T-432]` 主菜单「好友榜」纸钮（CTA 左侧；绘制/热区同对象）。 */
     readonly rankBox: Box;
     /** `[WXG-T-432]` 主菜单「好友榜」纸钮（CTA 左侧；绘制/热区同对象，`[WXG-T-453]` 收回 T-448 下探后恢复）。 */
@@ -624,6 +666,11 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
     // 两钮同为 `140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象（与 galleryHit 同口径）。
     const dailyBox = box(DAILY_MENU_BTN.x, ctaBox.y + GALLERY_MENU_BTN.h + DAILY_MENU_BTN.gapY,
         DAILY_MENU_BTN.w, DAILY_MENU_BTN.h);
+    // `[WXG-T-1265]` 公告入口（与「每日」左右镜像）：CTA 左侧、看演示 `demoBox` 正上方 `gapY 8` 叠放
+    // ⇒ `y = ctaBox.y + ANNOUNCEMENTS_MENU_BTN.h + gapY`；`140×88 ≥ TOUCH_MIN` ⇒ 热区 = 视觉同对象。
+    const announcementsBox = box(ANNOUNCEMENTS_MENU_BTN.x,
+        ctaBox.y + ANNOUNCEMENTS_MENU_BTN.h + ANNOUNCEMENTS_MENU_BTN.gapY,
+        ANNOUNCEMENTS_MENU_BTN.w, ANNOUNCEMENTS_MENU_BTN.h);
     const arrowLHit = hitAt(arrowL);
     const arrowRHit = hitAt(arrowR);
     const clipBox = box(V.clip.x, up(V.clip.y, V.clip.h), V.clip.w, V.clip.h);
@@ -667,6 +714,7 @@ function anchoredGeoV2(a: MenuAnchors): AnchoredMenuGeo {
         demoBox, demoHit: demoBox,
         galleryBox, galleryHit: galleryBox,
         dailyBox, dailyHit: dailyBox,
+        announcementsBox, announcementsHit: announcementsBox,
         rankBox, rankHit: rankBox,
         arrowL, arrowLHit, arrowR, arrowRHit,
         barBox: box(V.bar.x, up(V.bar.y, V.bar.h), V.bar.w, V.bar.h),
@@ -694,6 +742,8 @@ function menuLayoutAnchored(a: MenuAnchors): MetaLayout {
             { id: 'open-gallery', box: g.galleryHit },
             // `[WXG-T-1190]` 每日入口（展厅正上方叠放；点按归 shell 开 `daily` 弹窗）。
             { id: 'open-daily', box: g.dailyHit },
+            // `[WXG-T-1265]` 公告入口（看演示正上方叠放；可见性闸门 = `announcementsVisible`，隐藏态零事件归 shell）。
+            { id: 'open-announcements', box: g.announcementsHit },
             { id: 'open-settings', box: g.settingsHit },
             // `[WXG-T-365]` 装扮馆入口上提顶栏中档（提案 P4-甲）；设置弹窗行5 左格同时回到 `cycle-skin`。
             { id: 'open-skins', box: g.skinsHit },

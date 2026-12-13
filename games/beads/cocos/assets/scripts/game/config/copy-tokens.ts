@@ -54,6 +54,8 @@ export const COPY_TOKENS = Object.freeze({
     btn_gallery_label: '展厅',
     /** `[WXG-T-1190]` 主菜单「每日」纸钮文案（每日同图挑战入口，叠于展厅正上方）。 */
     btn_daily_label: '每日',
+    /** `[WXG-T-1265]` **新增**（spec §3.4）：主菜单「公告」纸钮文案（CTA 左侧、看演示正上方，与每日镜像）。 */
+    btn_announcements_label: '公告',
     /**
      * `tokens.md §7`（2026-10-22 · WXG-T-351 落码批草案）：道具购买确认弹窗标题。
      * `[WXG-T-1214]` 包 D §7-③ 拍板**静态化**（用户 2026-12-08 裁）：~~`用 {n} 豆子再用一次？`~~

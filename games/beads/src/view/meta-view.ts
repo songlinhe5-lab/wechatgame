@@ -40,7 +40,7 @@ import { UI_FONT } from './ui-theme.js';
 // `[WXG-T-1220 包 2 · Task 4.2]` 菜单侧好友榜遮罩前置到平级容器 `rank:scrim`（与 `{route.name}:scrim` 同族）。
 import { drawModalScrim } from './modal-frame.js';
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
-import { drawSigninPage } from './signin-content.js';
+import { drawAnnouncementsPage, drawNoticeAlertPage, drawSigninPage } from './signin-content.js';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
 import { drawSkinConfirmPage, drawSkinsPage, drawStaminaEmptyPage } from './skins-content.js';
 import {
@@ -158,6 +158,14 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     'stamina-empty': (builder, data, palette, layout) => {
         drawStaminaEmptyPage(builder, data, palette, layout);
     },
+    // `[WXG-T-1265]` 公告弹窗（tall / 1 钮「知道了」/ ✕，内容单源 `signin-content.ts`）。
+    announcements: (builder, data, palette, layout) => {
+        drawAnnouncementsPage(builder, data, palette, layout);
+    },
+    // `[WXG-T-1265]` 通用提示弹窗（short / 1 钮「知道了」/ ✕，昵称违规回落腿）。
+    'notice-alert': (builder, data, palette, layout) => {
+        drawNoticeAlertPage(builder, data, palette, layout);
+    },
 };
 
 /**
@@ -178,6 +186,9 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     // `[WXG-T-601]` 关卡详情弹窗叠选关页之上（弹窗态 ⇒ 底页主菜单）。
     'level-detail': null,
     'stamina-empty': null,
+    // `[WXG-T-1265]` 公告 / 通用提示弹窗（叠主菜单 / 设置之上 ⇒ 底页主菜单）。
+    announcements: null,
+    'notice-alert': null,
 };
 
 /**

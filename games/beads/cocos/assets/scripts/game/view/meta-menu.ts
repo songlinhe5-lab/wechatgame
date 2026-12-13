@@ -742,6 +742,15 @@ export function drawMenuAnchored(
                 lineWidth: 2,
             });
     }
+    // `[WXG-T-1265]` 公告纸钮（与「每日」左右镜像：看演示正上方叠放，同构零新切图）。
+    // ⚠ 可见性闸门 = `data.announcementsVisible`（远端开关 ∧ 非空）⇒ 隐藏态**零绘制命令**（金样本零漂移）；
+    // 热区恒在 `menuLayoutAnchored` 表内（按 anchors 缓存，不能按数据裁），但隐藏态点击归 shell 吞（零事件）。
+    if (data.announcementsVisible === true) {
+        const annPressed = isPressed(data, 'open-announcements');
+        drawButton(builder, palette, g.announcementsBox.x, g.announcementsBox.y + pressDy(data, annPressed),
+            g.announcementsBox.w, g.announcementsBox.h, 'paper', UI_CONTAINER.radiusCard,
+            label('open-announcements', data), UI_FONT.label, annPressed);
+    }
     // `[WXG-T-432]` 好友榜入口原为 CTA 左侧纸钮（T1 纸面 + 文字），`WXG-T-487` 上提为顶栏圆钮，
     // 绘制已并入 `drawTopbar`（第四枚），此处不再画左下文字钮。
     // `[WXG-T-497]` 版本号已迁设置页脚（`settings-content::drawSettingsAbout`）⇒ 本页不再画，

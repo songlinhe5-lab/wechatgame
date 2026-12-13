@@ -125,7 +125,9 @@ describe('区外按钮抬起才提交（WXG-T-295）', () => {
     expect(shell.overlay).toBe('settings');
 
     // 单列 cell 列表：循环珠径在第 8 行，需先上滚（绘制 = box + scroll，命中 = 点 − scroll）。
-    const SCROLL = settingsScrollMax();
+    // `[WXG-T-1265]` 列表 12→13 行（索引 10 插「玩家昵称」）⇒ scrollMax 1046→1196，
+    // 拉满时行 7 反被顶出可视窗上沿；改取 max − 150（= 旧 max 同位，行 7 恒在窗内）。
+    const SCROLL = settingsScrollMax() - 150;
     shell.setSettingsScroll(SCROLL);
     const a = btn('settings', 'cycle-bead-size').box;
     const aPt = { x: a.x + a.w / 2, y: a.y + a.h / 2 + SCROLL };
@@ -136,7 +138,9 @@ describe('区外按钮抬起才提交（WXG-T-295）', () => {
     press('up', b.x + b.w / 2, b.y + b.h / 2);
     expect(shell.overlay).toBe('settings'); // B（✕ 关闭）未被触发
     expect(shell.play.beadSize).toBe(size0); // A（循环珠径）未被触发
-    // 正向对照：原地抬起 = A 生效一档
+    // 正向对照：原地抬起 = A 生效一档。⚠ 上一步拖拽会把滚量从 max−150 往 max 方向推
+    // （旧版滚量恒钳在 max ⇒ 拖拽不改滚量，本行不需要）；先复位到同一滚量，保证与 `aPt` 同坐标域。
+    shell.setSettingsScroll(SCROLL);
     press('down', aPt.x, aPt.y);
     press('up', aPt.x, aPt.y);
     expect(shell.play.beadSize).not.toBe(size0);

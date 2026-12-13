@@ -44,6 +44,9 @@ export function label(id: MetaAction, data: MetaViewData): string {
         // `[WXG-T-1190]` 主菜单「每日」纸钮（展厅正上方，Q2=A）。
         case 'open-daily':
             return COPY_TOKENS.btn_daily_label;
+        // `[WXG-T-1265]` 主菜单「公告」纸钮（看演示正上方，与每日左右镜像）。
+        case 'open-announcements':
+            return COPY_TOKENS.btn_announcements_label;
         case 'open-signin':
             return COPY_TOKENS.btn_signin_label;
         case 'open-settings':
@@ -74,6 +77,8 @@ export function label(id: MetaAction, data: MetaViewData): string {
         case 'cycle-bead-style':
         case 'cycle-bead-size':
         case 'cycle-skin':
+        // `[WXG-T-1265]` 玩家昵称行（文案单源仍在 `settings-content.ts`）。
+        case 'edit-nickname':
             return settingsContentLabel(id, data);
         default:
             return '';

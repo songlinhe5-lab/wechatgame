@@ -120,6 +120,15 @@ const game = isBeads
         /* smoke stub / 下载失败静默 */
       }
     },
+    // [WXG-T-1265] 宿主文本输入注入：浏览器 `window.prompt`（设置「玩家昵称」行拉起）；无则 null。
+    promptTextInput: (opts) => {
+      const w = typeof window !== 'undefined' ? window : null;
+      if (w && typeof w.prompt === 'function') {
+        const v = w.prompt(opts.title, opts.defaultValue);
+        return Promise.resolve(typeof v === 'string' ? v : null);
+      }
+      return Promise.resolve(null);
+    },
   })
   : createBreakoutGame();
 /** Narrowed aliases — every use site is guarded by `isBeads`. */

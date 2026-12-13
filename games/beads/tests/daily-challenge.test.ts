@@ -512,10 +512,11 @@ describe('WXG-T-1190 Scenario 2 · 7 日连胜周期、同日复刷、Meta v2→
 // ═════════════════════════════════ Scenario 3 · 主菜单入口 ═════════════════════════════════
 
 describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心进关', () => {
-  it('11 枚菜单钮（含 open-daily）两两热区零重叠；dailyBox 140×88、x=586、y=galleryBox.yMax+8、热区=视觉', () => {
+  it('12 枚菜单钮（含 open-daily / open-announcements）两两热区零重叠；dailyBox 140×88、x=586、y=galleryBox.yMax+8、热区=视觉', () => {
     const r = dailyRig();
     const layout = metaLayout('none', WALL_ROWS, r.shell.menuAnchors);
-    expect(layout.buttons).toHaveLength(11);
+    // `[WXG-T-1265]` 主菜单 +「公告」纸钮（11→12，与 daily 左右镜像 x=24，零重叠）。
+    expect(layout.buttons).toHaveLength(12);
     expect(layout.buttons.map((b) => b.id)).toContain('open-daily');
     for (let i = 0; i < layout.buttons.length; i += 1) {
       for (let j = i + 1; j < layout.buttons.length; j += 1) {

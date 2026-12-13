@@ -125,8 +125,27 @@ export interface BeadsMeta extends SaveDocument {
      * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `0`。
      */
     assistAdToday: number;
-    /** `assistAdToday` 所属日期键（`YYYY-M-D` 本地）；`''` = 从未参与。 */
+    /** `assistAdDate` 所属日期键（`YYYY-M-D` 本地）；`''` = 从未参与。 */
     assistAdDate: string;
+    /**
+     * `[WXG-T-1265]` 玩家昵称（`wechat.msgSecCheck` 校验后落库的干净值）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `''`。
+     */
+    nickname: string;
+}
+
+/** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
+export const PLAYER_NICKNAME_MAX_LEN = 16;
+
+/**
+ * 昵称清洗（`[WXG-T-1265]` spec §3.1）：非字符串 ⇒ `''`；去除控制字符
+ * `[\r\n\t\u0000-\u001f]` 与首尾空白；按**字符数**截断至 ≤ `PLAYER_NICKNAME_MAX_LEN`
+ * （`Array.from` 保完整 Unicode / 中文 / emoji，⛔ 不截半个代理对）。
+ */
+export function sanitizeNickname(raw: unknown): string {
+    if (typeof raw !== 'string') return '';
+    const cleaned = raw.replace(/[\r\n\t\u0000-\u001f]/g, '').trim();
+    return Array.from(cleaned).slice(0, PLAYER_NICKNAME_MAX_LEN).join('');
 }
 
 /** Meta sidecar storage key（与 run 存档分键）。 */
@@ -189,6 +208,7 @@ export function defaultBeadsMeta(): BeadsMeta {
         materialTrialAdDate: '',
         assistAdToday: 0,
         assistAdDate: '',
+        nickname: '',
     };
 }
 
@@ -298,6 +318,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         materialTrialAdDate,
         assistAdToday,
         assistAdDate,
+        // `[WXG-T-1265]` 老档缺省 / 非字符串 / 含控制符 / 超长一律经清洗器安全修复。
+        nickname: sanitizeNickname(raw['nickname']),
     };
 
     const changed =
@@ -325,7 +347,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['materialTrialAdToday'] !== meta.materialTrialAdToday ||
         raw['materialTrialAdDate'] !== meta.materialTrialAdDate ||
         raw['assistAdToday'] !== meta.assistAdToday ||
-        raw['assistAdDate'] !== meta.assistAdDate;
+        raw['assistAdDate'] !== meta.assistAdDate ||
+        raw['nickname'] !== meta.nickname;
 
     return { meta, changed };
 }

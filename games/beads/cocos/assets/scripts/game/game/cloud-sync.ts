@@ -57,6 +57,36 @@ export function resolveEffectiveAnnouncements(
   return remote.length > 0 ? remote : local;
 }
 
+/**
+ * `[WXG-T-1265]` 公告面板首版展示上限（spec §3.2；单屏卡片，⛔ 不做滚动翻页）。
+ */
+export const ANNOUNCEMENTS_MAX_ITEMS = 10;
+
+/**
+ * `[WXG-T-1265]` 远端公告开关（W3）：仅当 `features` 为非空非数组对象且
+ * `features.announcements === false`（严格布尔）时返回 `false`；
+ * 缺省 / 脏类型 / `true` 一律默认开（fail-open，同公告拉取腿零阻断纪律）。
+ */
+export function isRemoteAnnouncementsEnabled(
+  remoteConfig: Readonly<Record<string, unknown>>,
+): boolean {
+  const features = remoteConfig['features'];
+  if (typeof features !== 'object' || features === null || Array.isArray(features)) return true;
+  return (features as Record<string, unknown>)['announcements'] !== false;
+}
+
+/**
+ * `[WXG-T-1265]` 公告可见裁剪：严格**保序不重排**（同 `announcements.ts` /
+ * `normalizeRemoteAnnouncements` 纪律）；不超限 ⇒ 直接返回原引用（零分配），
+ * 超长 ⇒ `slice(0, max(0, limit))`。
+ */
+export function visibleAnnouncements(
+  list: readonly AnnouncementEntry[],
+  limit = ANNOUNCEMENTS_MAX_ITEMS,
+): readonly AnnouncementEntry[] {
+  return list.length <= limit ? list : list.slice(0, Math.max(0, limit));
+}
+
 function parseDateKeyMs(key: string): number {
   if (!key) return -1;
   const parts = key.split('-');
@@ -285,6 +315,10 @@ export function mergeBeadsMeta(
     materialTrialAdDate: materialTrialAd.date,
     assistAdToday: assistAd.count,
     assistAdDate: assistAd.date,
+    // `[WXG-T-1265]` 昵称 CRDT：较新侧非空优先；空侧不抹除另一侧已有昵称。
+    nickname: remoteFresher
+      ? (remote.nickname || local.nickname)
+      : (local.nickname || remote.nickname),
   };
 
   return normalizeBeadsMeta(candidate).meta;

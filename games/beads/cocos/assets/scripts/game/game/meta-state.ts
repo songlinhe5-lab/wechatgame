@@ -55,6 +55,7 @@ import {
     META_SAVE_VERSION,
     defaultBeadsMeta,
     normalizeBeadsMeta,
+    sanitizeNickname,
     type BeadsMeta,
 } from './meta-save-schema';
 
@@ -131,6 +132,8 @@ export class MetaState {
     /** `[WXG-T-1248]` 托管激励日计数镜像（真源 = `BeadsMeta.assistAd*`）。 */
     private _assistAds: number;
     private _assistDate: string;
+    /** `[WXG-T-1265]` 玩家昵称镜像（真源 = `BeadsMeta.nickname`，已清洗值）。 */
+    private _nickname: string;
     /** 已买断/初始拥有的皮肤（落档集合，§3.7 v1.83；真源 = `BeadsMeta.ownedSkinIds`）。 */
     private _ownedSkins: Set<string>;
     /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
@@ -174,6 +177,7 @@ export class MetaState {
         this._trialDate = d.materialTrialAdDate;
         this._assistAds = d.assistAdToday;
         this._assistDate = d.assistAdDate;
+        this._nickname = d.nickname;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
@@ -210,6 +214,7 @@ export class MetaState {
         this._trialDate = d.materialTrialAdDate;
         this._assistAds = d.assistAdToday;
         this._assistDate = d.assistAdDate;
+        this._nickname = d.nickname;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
         this._emit('wallet:changed', { coins: this._coins });
@@ -228,6 +233,24 @@ export class MetaState {
 
     get coins(): number {
         return this._coins;
+    }
+
+    /** `[WXG-T-1265]` 当前玩家昵称（已清洗落库值；未设置 ⇒ `''`）。 */
+    get nickname(): string {
+        return this._nickname;
+    }
+
+    /**
+     * `[WXG-T-1265]` 设置昵称（经 `sanitizeNickname` 归一后写盘并触发云同步脏标）。
+     * 与当前值相同 ⇒ 零写档，直接返回现值；返回最终保存值。
+     */
+    setNickname(raw: string): string {
+        const clean = sanitizeNickname(raw);
+        if (clean === this._nickname) return this._nickname;
+        this._nickname = clean;
+        this._save.patch({ nickname: clean });
+        this._saveAndNotify();
+        return this._nickname;
     }
 
     /** 当日签到格索引（循环制 `claims % 7`）。 */

@@ -12,7 +12,10 @@
  * （绘制与命中同引用 §20-4）；内容腿经模块级槽位同帧消费（热路径零分配）。
  */
 import type { RenderModelBuilder } from '@wxgame/framework';
-import { SIGNIN_GEO, SIGNIN_REWARDS, UI_CONTAINER } from '../config/tuning.js';
+import { ANNOUNCEMENTS_PANEL, SIGNIN_GEO, SIGNIN_REWARDS, UI_CONTAINER } from '../config/tuning.js';
+import { COPY_TOKENS } from '../config/copy-tokens.js';
+import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import type { AnnouncementEntry } from '../config/announcements.js';
 import { computeDialogLayout, drawDialogTemplate } from './dialog-template.js';
 import type { DialogBox, MutableDialogButtonSpec } from './dialog-template.js';
 import type { MetaLayout, MetaViewData } from './meta-types.js';
@@ -28,6 +31,9 @@ import {
     WOOD_CONTENT_TEXT,
     drawWoodContentFrame,
 } from './wood-controls.js';
+
+/** `[WXG-T-1265]` 公告正文暗字色（与每日提示行同源，⛔ 零裸 hex）。 */
+const ANN_BODY_INK = WOOD_CONTROL_INK.warmCreamSub;
 
 /** 标题：`tokens.md §7` 无对应键 ⇒ 维持既有字面（⛔ 不为此新造令牌）。 */
 export const SIGNIN_TITLE = '七日签到';
@@ -216,4 +222,140 @@ export function drawSigninContent(
             });
         }
     }
+}
+
+// ───────────────────────────── `[WXG-T-1265]` 公告弹窗 / 通用提示弹窗（统一模版腿）
+
+/** 公告弹窗标题（= 主菜单入口令牌，单源 `copy-tokens.btn_announcements_label`）。 */
+export const ANNOUNCEMENTS_TITLE = COPY_TOKENS.btn_announcements_label;
+/** 单钮「知道了」文案（沿用体力不足弹窗既有字面，⛔ 不为此新造令牌）。 */
+const KNOWN_LABEL = '知道了';
+/** 公告空表回落提示（spec §3.4）。 */
+const ANNOUNCEMENTS_EMPTY = '暂无公告';
+/** 通用提示弹窗标题缺省回落（spec §3.4 `data.noticeAlertTitle ?? '提示'`）。 */
+const NOTICE_ALERT_FALLBACK_TITLE = '提示';
+
+/**
+ * 热路径零分配（同签到腿）：内容腿为模块级函数 ⇒ 公告数组经模块级槽位同帧消费；
+ * 底钮行写**预分配**槽（单钮「知道了」= cancel 弱化档，与体力不足同族）。
+ */
+let _annList: readonly AnnouncementEntry[] = [];
+const _annBtns: MutableDialogButtonSpec[] = [
+    { label: KNOWN_LABEL, variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
+];
+let _noticeData: MetaViewData | null = null;
+const _noticeBtns: MutableDialogButtonSpec[] = [
+    { label: KNOWN_LABEL, variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
+];
+
+/**
+ * 公告内容腿（tall 模版 `content` 盒内）：≤10 条卡片自上而下铺满内容带，每条 = 木框 + 标题 + 正文；
+ * 空表 ⇒ 单行居中「暂无公告」。行高 = `(content.h - gap*(n-1)) / n`（⛔ 每帧分配，只算标量）。
+ */
+function drawAnnouncementsContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+    const cx = content.x + content.w / 2;
+    const top = content.y + content.h;
+    const list = _annList;
+    const n = list.length;
+    if (n === 0) {
+        builder.text(cx, top - frameLen(geo, content.h / 2), ANNOUNCEMENTS_EMPTY, {
+            fill: ANN_BODY_INK,
+            font: frameFont(geo, UI_FONT.label),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+        return;
+    }
+    const gap = frameLen(geo, ANNOUNCEMENTS_PANEL.rowGap);
+    const rowH = (frameLen(geo, content.h) - gap * (n - 1)) / n;
+    const inner = rowH - gap; // 标题 + 正文两行留白
+    const titleDown = gap + inner * 0.34;
+    const bodyDown = gap + inner * 0.78;
+    for (let i = 0; i < n; i++) {
+        const e = list[i]!;
+        const rowTop = top - i * (rowH + gap);
+        const rowBottom = rowTop - rowH;
+        drawWoodContentFrame(builder, frameX(geo, content.x), rowBottom, frameLen(geo, content.w), rowH, false);
+        builder.text(cx, rowTop - titleDown, e.title, {
+            fill: WOOD_CONTENT_TEXT,
+            font: frameFont(geo, UI_FONT.labelBold),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+        builder.text(cx, rowTop - bodyDown, e.body, {
+            fill: ANN_BODY_INK,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
+}
+
+/**
+ * 公告弹窗整页（`announcements`）：`tall` 模版（牌 / 标题 / ✕ / 底单钮由外壳单源）+ 内容带。
+ * 「知道了」钮与 ✕ 同动作 `close-announcements` ⇒ 按下态按 `layout.buttons` 对象身份区分（⛔ 幽灵热区）。
+ */
+export function drawAnnouncementsPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    _annList = data.announcements ?? [];
+    const okBtn = layout.buttons[0];
+    const closeBtn = layout.buttons[1];
+    _annBtns[0]!.pressed = okBtn !== undefined && data.pressed === okBtn;
+    drawDialogTemplate(builder, palette, computeDialogLayout('tall', 1, true), {
+        titleKey: 'announcements',
+        title: ANNOUNCEMENTS_TITLE,
+        closePressed: closeBtn !== undefined && data.pressed === closeBtn,
+        buttons: _annBtns,
+        contentFrame: false,
+        clipContent: true,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawAnnouncementsContentLeg);
+}
+
+/** 通用提示内容腿（short 模版 `content` 盒内）：正文居中（壳层一次性写入 `noticeAlertMessage`）。 */
+function drawNoticeContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+    const d = _noticeData as MetaViewData;
+    const msg = d.noticeAlertMessage !== undefined && d.noticeAlertMessage !== '' ? d.noticeAlertMessage : '';
+    builder.text(content.x + content.w / 2, content.y + content.h / 2, msg, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+}
+
+/**
+ * 通用提示弹窗整页（`notice-alert`）：`short` 模版 + 居中正文字段。
+ * 标题 `data.noticeAlertTitle ?? '提示'`；「知道了」/ ✕ 同动作 `close-notice-alert`（对象身份区分按下态）。
+ */
+export function drawNoticeAlertPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    _noticeData = data;
+    const okBtn = layout.buttons[0];
+    const closeBtn = layout.buttons[1];
+    _noticeBtns[0]!.pressed = okBtn !== undefined && data.pressed === okBtn;
+    drawDialogTemplate(builder, palette, computeDialogLayout('short', 1, true), {
+        titleKey: 'noticeAlert',
+        title: data.noticeAlertTitle !== undefined && data.noticeAlertTitle !== '' ? data.noticeAlertTitle : NOTICE_ALERT_FALLBACK_TITLE,
+        closePressed: closeBtn !== undefined && data.pressed === closeBtn,
+        buttons: _noticeBtns,
+        contentFrame: false,
+        clipContent: true,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawNoticeContentLeg);
 }

@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3f84b7a1ea37cbaee8019ab130b16d36f2ccd2a62195a5f210565d434b0f765a",
+      "sha256": "6dab53a45395d616fd1b9e8f491e6e7c108eee72419896a1f6d61ed728c628d5",
       "tier": "normal",
       "sections": [
         {
@@ -125862,9 +125862,9 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/checklist.md",
-      "tokens": 1022,
+      "tokens": 1211,
       "lines": 37,
-      "sha256": "5deb47e70213b703f4f23781959f379491da51a3d757e59d87adecea0d52d022",
+      "sha256": "89ed273c2c8f5cc593cc239e13ca65c0c5162cf8f4e3c63d7be59c09a713b6b4",
       "tier": "normal",
       "sections": [
         {
@@ -125872,7 +125872,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 38,
-          "tokens": 990,
+          "tokens": 1178,
           "summary": "关联：production/specs/beads-cloud-capabilities-wiring/spec.md ",
           "keywords": [
             "Checklist",
@@ -125888,13 +125888,12 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 171,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带工作树既有 games/beads",
+          "tokens": 283,
+          "summary": "[ ] ⚠ 白名单缺口待裁决：产品/测试改动均在 spec.md §4 内，但 4 个白名单外测试文件（daily-ch",
           "keywords": [
             "§4",
             "spec",
-            "games",
-            "beads",
+            "daily",
             "契约与白名单"
           ]
         },
@@ -125903,8 +125902,8 @@
           "level": 2,
           "startLine": 12,
           "endLine": 18,
-          "tokens": 200,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta 文件",
+          "tokens": 225,
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta 文件",
           "keywords": [
             "scene",
             "prefab",
@@ -125919,8 +125918,8 @@
           "level": 2,
           "startLine": 19,
           "endLine": 27,
-          "tokens": 274,
-          "summary": "[ ] games/beads/tests/cloud-capabilities-wiring.test.ts 完整覆盖",
+          "tokens": 327,
+          "summary": "[x] games/beads/tests/cloud-capabilities-wiring.test.ts 完整覆盖",
           "keywords": [
             "games",
             "beads",
@@ -126286,17 +126285,17 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/tasks.md",
-      "tokens": 2595,
-      "lines": 78,
-      "sha256": "29f16a2fc9a073d2202f9841a795eba35b293d9a8f5b181426486b86d3cafa87",
+      "tokens": 3058,
+      "lines": 94,
+      "sha256": "b0aff27ba6e3ae6579db74ef687a4bf1fe6aa7dce963ab61cd61c6c5e10d4fcc",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 79,
-          "tokens": 2563,
+          "endLine": 95,
+          "tokens": 3026,
           "summary": "关联 Spec：production/specs/beads-cloud-capabilities-wiring/spe",
           "keywords": [
             "Tasks",
@@ -126329,7 +126328,7 @@
           "startLine": 18,
           "endLine": 64,
           "tokens": 1920,
-          "summary": "[ ] Task 1: 数据与纯逻辑层（W1 昵称存档合并 + W2 公告裁剪 + W3 远端开关判定）",
+          "summary": "[x] Task 1: 数据与纯逻辑层（W1 昵称存档合并 + W2 公告裁剪 + W3 远端开关判定）",
           "keywords": [
             "Tasks",
             "Task"
@@ -126349,10 +126348,54 @@
           ]
         },
         {
-          "anchor": "§Review Fix Queue",
+          "anchor": "§执行端施工记录（Trae · 2026-12-13）",
           "level": 2,
           "startLine": 71,
-          "endLine": 79,
+          "endLine": 86,
+          "tokens": 449,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "执行端施工记"
+          ]
+        },
+        {
+          "anchor": "§白名单缺口（已按 SOP 停下回报，用户跳过后按推荐路径处置，请盲审端裁决）",
+          "level": 3,
+          "startLine": 73,
+          "endLine": 81,
+          "tokens": 245,
+          "summary": "合法改动（设置行 12→13、主菜单钮 +1、overlay +2）连带打破 4 个 spec §4 白名单外测试文件的",
+          "keywords": [
+            "§4",
+            "SOP",
+            "overlay",
+            "spec",
+            "白名单缺口",
+            "已按"
+          ]
+        },
+        {
+          "anchor": "§存量环境红（K-243 只报不修）",
+          "level": 3,
+          "startLine": 82,
+          "endLine": 86,
+          "tokens": 155,
+          "summary": "pnpm run verify 24/26：红 = check:size 与 selftest:fast（后者第 5 步",
+          "keywords": [
+            "pnpm",
+            "run",
+            "verify",
+            "check",
+            "size",
+            "selftest"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 87,
+          "endLine": 95,
           "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
