@@ -16567,3 +16567,16 @@ tick 18.1  引 3.5  空 16.4 ms
 **边界与验证**：
 - 零业务源码修改、零 L0 契约解锁、零触碰工作树既有脏件 `games/beads/package.json`（守 `K-045`）；
 - `check:secrets` / `check:links` / `check:tasks` / `ctx:check` 全绿；`kb:sync` 沉淀统计 0/0/0/0（纯规划文档，无新踩坑入库）。
+
+## WXG-T-1267
+
+**标题**：微信云开发省配额核心重构与熔断护栏（WCA-02+WCA-04..07）
+
+**状态**：🔄 **规划就绪/待执行端施工（2026-12-13，Antigravity/Neon 规划轨 · Base `9a1f2b2e`）**
+
+**背景**：承 `WXG-T-1266` 架构设计与 TODO 路线图，用户于 2026-12-13 拍板 `A / A / A`：① 首轮切分先做 Phase 0（`WCA-02` 远端熔断开关与客户端配额护栏）+ Phase 1（`WCA-04..07` 省配额核心重构与机械回归单测）；② 经济权威（`WCA-12/13`）首版维持本地先行 + CRDT + 服务端校时；③ 公告/配置（`WCA-06`）首期采用云函数热容器 120s 缓存 + `boot.sync` 版本指纹 + 客户端本地 TTL 缓存。
+
+**规划交付**：
+- 交接三件套：`production/specs/beads-cloud-quota-optimization/{spec,tasks,checklist}.md`（估算 6329 / 2096 / 824 tok，全远低于 8000 B 门）；
+- 路线图回写：`production/plans/2026-12-13-wechat-cloud-architecture-plan.md` §3/§4 锁定 2026-12-13 拍板裁定；
+- 硬边界：零改动 `packages/framework/src/**`（含 L0 `contracts.lock.json` 与 L2 `SessionService`/`SyncedSaveStore`）、零改动 `games/beads/src/game/beads-game.ts`、零新增 `games/beads/src/*.ts`（零 `.ts.meta` 债）、零触碰 `games/beads/package.json`。
