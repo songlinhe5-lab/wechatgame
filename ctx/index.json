@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "71baa7ad14bf7c6ac0abd7c3059399f62aad12ce2aa3d1a59b446fe0442c20e1",
+      "sha256": "8b5d744fded47e77f98904d318af9b5a3cc30500ba5549da8703024202317626",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 585226 16548 normal",
+          "summary": "1 production/TASKS-DETAIL.md 585561 16553 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "6dab53a45395d616fd1b9e8f491e6e7c108eee72419896a1f6d61ed728c628d5",
+      "sha256": "3637da02704df3327964d7460c0772bfe810e4906d9579d72b506e5ce179473b",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 544 行 / 173898 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 544 行 / 174248 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16548 行 / 585226 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16553 行 / 585561 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16549 · §WXG-T-1252=16353+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16554 · §WXG-T-1252=16353+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81574,17 +81574,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 585226,
-      "lines": 16548,
-      "sha256": "6c4d5c29a20c0821abf2253e88e7300f4c41df3e5135e5a196ad78fbe9561c2e",
+      "tokens": 585561,
+      "lines": 16553,
+      "sha256": "60d7b664ca01e1d91c24e2b80f720778b5a68358ecf8e7a54aed0470f9a9b575",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16549,
-          "tokens": 585209,
+          "endLine": 16554,
+          "tokens": 585544,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102101,8 +102101,8 @@
           "anchor": "§WXG-T-1265",
           "level": 2,
           "startLine": 16535,
-          "endLine": 16549,
-          "tokens": 649,
+          "endLine": 16554,
+          "tokens": 984,
           "summary": "标题：beads 云能力玩法侧接线：msgSecCheck 昵称+公告面板+远端开关",
           "keywords": [
             "WXG",
@@ -102114,9 +102114,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 173898,
+      "tokens": 174248,
       "lines": 544,
-      "sha256": "309d407203fd6d5985f352bfc46802e101165e0f3188a892e7999148e3859cb0",
+      "sha256": "5a227592937ca9d220bace72f1cc7d0944f7ec51eaebd0eba148a5ccc92de365",
       "tier": "hot",
       "sections": [
         {
@@ -102124,7 +102124,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 545,
-          "tokens": 173889,
+          "tokens": 174240,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -125862,9 +125862,9 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/checklist.md",
-      "tokens": 1358,
+      "tokens": 1373,
       "lines": 38,
-      "sha256": "cdc593e2ac94dbee304a0136ac2c9a91f795201b30035bee6a530c117d21b718",
+      "sha256": "5923aa3f76e2b52302aaa2c4c27eb2b3af270b739bfbf75feade6936621190e8",
       "tier": "normal",
       "sections": [
         {
@@ -125872,7 +125872,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 39,
-          "tokens": 1325,
+          "tokens": 1340,
           "summary": "关联：production/specs/beads-cloud-capabilities-wiring/spec.md ",
           "keywords": [
             "Checklist",
@@ -125888,12 +125888,13 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 283,
-          "summary": "[ ] ⚠ 白名单缺口待裁决：产品/测试改动均在 spec.md §4 内，但 4 个白名单外测试文件（daily-ch",
+          "tokens": 271,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（含一轮盲审追认的 4 份随迁测试 daily-cha",
           "keywords": [
             "§4",
             "spec",
             "daily",
+            "cha",
             "契约与白名单"
           ]
         },
@@ -125950,8 +125951,8 @@
           "level": 2,
           "startLine": 35,
           "endLine": 39,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 115,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",

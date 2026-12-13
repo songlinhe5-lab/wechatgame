@@ -3,7 +3,7 @@
 > 关联：`production/specs/beads-cloud-capabilities-wiring/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1265`
 
 ## 1. 契约与白名单
-- [ ] ⚠ 白名单缺口待裁决：产品/测试改动均在 `spec.md §4` 内，但 4 个白名单外测试文件（`daily-challenge` / `meta-menu-wall` / `bead-style-settings` / `ui-input-timing`）的 5 处纯断言漂移已同步修正（明细见 `tasks.md` 执行端施工记录）；未夹带 `games/beads/package.json` 既有脏改动
+- [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（含一轮盲审追认的 4 份随迁测试 `daily-challenge`/`meta-menu-wall`/`bead-style-settings`/`ui-input-timing` 及 `pre-commit` 自动重建的 `ctx/{hot-files.md,index.json}`；未夹带 `games/beads/package.json` 既有脏改动）
 - [x] 导出符号、类型签名、事件名、常量与 `spec.md §3` 完全一致（`sanitizeNickname`/`PLAYER_NICKNAME_MAX_LEN`/`ANNOUNCEMENTS_MAX_ITEMS`/`visibleAnnouncements`/`isRemoteAnnouncementsEnabled`/`submitNickname` 三态/`cloud:sec_check_*`/`DialogTitleKey` 26 键均逐字对契约）
 - [x] 零改动 `packages/framework/src/**`、`cloud/**`、`systems-index.md §3`、`wxg-t-298-ui-golden.json`、`wechat-device-acceptance-runbook.md`
 - [x] 零新增 `games/beads/src/` 下 `.ts` 文件（公告与提示弹窗视图并入 `signin-content.ts`，零 `.ts.meta` 债）
@@ -33,6 +33,6 @@
 - [ ] `[R]` runbook 1.3 消费腿：云控制台 `config::global` 设 `features.announcements = false` 冷启动 ⇒ 公告入口隐藏
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1265` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1265` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1265` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1265` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证（二轮盲审 PASS 收口提交）

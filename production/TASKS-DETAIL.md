@@ -16536,13 +16536,18 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：beads 云能力玩法侧接线：msgSecCheck 昵称+公告面板+远端开关
 
-**状态**：🔄 **规划就绪/待施工（2026-12-13，Antigravity/Neon 规划轨）**
+**状态**：✅ **完成（2026-12-13，Antigravity/Neon 规划/盲审轨 · 二轮盲审 PASS）**
 
-**背景**：`WXG-T-1264` 施工与真机 Pass 1 实测查实 beads 玩法侧三处零消费缺口（W1 `msgSecCheck` 无调用点、W2 公告面板未渲染、W3 `remoteConfig` 无消费点）。经 `wxgame-handoff-plan` Step 0–1 只读侦察后确认：仓内无玩家昵称字段与软键盘封装、`WechatCloudExtension.checkContentSecurity` 混淆违规拒绝与超时错误、主菜单 CTA 左侧「看演示」上方与右侧「每日」镜像空白、设置列表索引 10 落于 `scroll=0` 窗外。
+**背景**：`WXG-T-1264` 施工与真机 Pass 1 实测查实 beads 玩法侧三处零消费缺口（W1 `msgSecCheck` 无调用点、W2 公告面板未渲染、W3 `remoteConfig` 无消费点）。用户 2026-12-13 拍板：Q1 = **fail-open**（经 `cloud.invoke('wechat.msgSecCheck', { content, scene: 2 })` 精确区分违规与超时/不可用，零改 `packages/framework/src/**`）；Q2 = 设置弹窗 `edit-nickname` 行 + 宿主注入 `promptTextInput`（`BeadsMeta` 扁平追加 `nickname` 不升版）；Q3 = 主菜单左纸钮「公告」（空/关隐藏保 `ui-golden` 13 帧零漂移）+ 统一模版 `drawDialogTemplate` 单钮弹窗并入 `signin-content.ts`（零新增 `games/beads/src/*.ts` 零 `.meta` 债）。
 
-**用户拍板（2026-12-13）**：
-- **Q1（W1 兜底策略）**：**fail-open** —— 经 `services.capabilities.cloud.invoke('wechat.msgSecCheck', { content, scene: 2 })` 精确区分违规（`ok:true && pass:false` ⇒ 拦停、弹 `'notice-alert'` 通用对话框、不落库）与云不可用/超时（放行 + `cloud:sec_check_fallback` 事件与 `analytics` 埋点），零改 `packages/framework/src/**`。
-- **Q2（W1 输入载体）**：设置弹窗 `MENU_ORDER` 追加 `'edit-nickname'` 行 + 宿主注入 `promptTextInput`（微信 `BeadsBootstrap` 薄封装 `wx.showKeyboard`，浏览器 `dev/harness` 用 `window.prompt`）；`BeadsMeta` 扁平追加 `nickname: string` 不升 `META_SAVE_VERSION`，同步 `mergeBeadsMeta`。
-- **Q3（W2 入口与文件策略）**：主菜单左纸钮「公告」（空表/关开关隐藏 ⇒ `ui-golden` 13 帧零漂移）+ 统一模版 `drawDialogTemplate` 单钮弹窗 + 视图并入 `games/beads/src/view/signin-content.ts`（零新增 `games/beads/src/*.ts` 零 `.meta` 债）；公告遵循 `announcements.ts` 既定纪律保序截取 ≤10 条；W3 消费 `features.announcements`（仅显式 `=== false` 隐藏，缺省为开）。
+**施工与两轮盲审记录**：
+- **规划与一轮施工（`f9dd37d4` → `83d118e2`）**：完成 W1 昵称存档/清洗/CRDT 合并/`submitNickname` 状态机与宿主输入适配、W2 主菜单条件纸钮与统一模版弹窗、W3 `features.announcements` 远端开关消费与热关闭，以及 18 例定向单测与镜像同步。
+- **一轮盲审裁决（`414c7833`）**：追认 4 份合法契约扩展连带的纯计数/枚举随迁测试（`daily-challenge`/`meta-menu-wall`/`bead-style-settings`/`ui-input-timing`）与 `pre-commit` 自动索引产物，同时拦截 **1×P0 + 3×P1** 追 `T-Fix-01..04`：① `signin-content.ts::drawAnnouncementsContentLeg` 对已缩放 `_contentGeoBuf` 施加二次缩放（`scale²` 偏移/坍缩）+ 未执行 `maxRows` 截断 + 漏绘 `e.date` + 少条撑满整窗；② `BeadsBootstrap.ts` 原生键盘 `onKeyboardComplete` 收起误作提交、缺存在性守卫与 `showKeyboard` 失败永不 settle；③ `beads-shell.ts::_promptNickname` 缺并发防重入与 reject 捕获、异常埋点误记 `'timeout'`；④ `cloud-capabilities-wiring.test.ts` 缺失渲染命令流与 `scale<1` 缩放帧回归测试。
+- **二轮返工（`758c41f9`）与二轮盲审 PASS**：`T-Fix-01..04` 全数精准落地，零 P0/P1/P2 缺陷；零触碰禁止路径与既有脏件 `games/beads/package.json`。
 
-**交接产物**：`production/specs/beads-cloud-capabilities-wiring/{spec,tasks,checklist}.md`（Base `d8cc6e6e90d4f342221349dd74bafecad70b723c`）；严禁修改 `packages/framework/src/**`、`cloud/**`、`wxg-t-298-ui-golden.json`、`games/beads/package.json` 及 `wechat-device-acceptance-runbook.md`（真机 `[R]` 待物理机扫码后回填）。
+**验证与沉淀**：
+- 定向 Vitest 11 套件 **262/262 绿**（含 `cloud-capabilities-wiring` 23/23、`ui-golden` **13/13 零漂移**、`beads-shell` 32、`cloud-sync` 13、`meta-state` 27、`settings-content` 12、`dialog-shell` 36 及 4 份随迁套件）；
+- `typecheck`（3 包）、`check:arch`、`check:es5spread`、`check:contracts`、`check:frozen-values`、`framework:sync:check`（beads `framework 128 + game 171`）、`cocos:check`、`check:secrets`、`check:links`、`check:tasks`、`ctx:check` 及全量 `test`、`harness:build`/`harness:smoke`、`check:assets` 全绿；
+- `verify` **24/26 PASS**（2 FAIL = `check:size` 与 `selftest:fast` 内 `verify:selftest` 步骤 5，独立核实同为本机 gitignored `games/beads/cocos/build/wechatgame` 旧排障构建 `65085.3 KB > 4096 KB`，按 `K-243` 存量环境红放行）；
+- `kb:sync --task=WXG-T-1265` 沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**；
+- **`[R]` 留档**：runbook §5 行 1.2 UI 腿 / 1.3 消费腿 / 1.4 放行 / 1.5 拦截待物理机重新以默认 release 档 `pnpm run build:cocos` 构建扫码复验后回填。
