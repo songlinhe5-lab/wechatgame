@@ -119262,17 +119262,17 @@
     },
     {
       "path": "production/release/beads/wechat-device-acceptance-runbook.md",
-      "tokens": 1785,
-      "lines": 96,
-      "sha256": "c7b2dc3e5f7c7f821e60aa0cbb519c03028fe7b8ddb54dc7a8fd75ae75bb3361",
+      "tokens": 2015,
+      "lines": 97,
+      "sha256": "13cc7b5716303da2d33c4fade1613261432d2ec994b80eef798c35c0a0031e24",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信真机验收总控单（beads · `WXG-T-1264`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 97,
-          "tokens": 1768,
+          "endLine": 98,
+          "tokens": 1998,
           "summary": "统一收口 production/plans/2026-12-01-minigame-platform-capabilit",
           "keywords": [
             "WXG-T-1264",
@@ -119288,7 +119288,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 33,
-          "tokens": 426,
+          "tokens": 533,
           "summary": "前提：正式 AppID、云开发 envId、流量主 adUnitId 已回填本机 .env.local（⛔ 不入仓），并",
           "keywords": [
             "§0",
@@ -119367,8 +119367,8 @@
           "anchor": "§5 真机实测回填表",
           "level": 2,
           "startLine": 78,
-          "endLine": 97,
-          "tokens": 246,
+          "endLine": 98,
+          "tokens": 368,
           "summary": "执行时逐行回填：日期 / 机型 / 微信版本 / 读数 / 截图或日志证据路径。⛔ 空表状态不得对外宣称任何真机项通过。",
           "keywords": [
             "§5",
