@@ -9,9 +9,10 @@ Pure TypeScript single-gateway backend sharing one RPC router (`src/router.ts`) 
 - `session`: authenticate caller (`wx:OPENID` / `tt:OPENID` / JWT), return `{ uid, channel, token?, serverTimeMs, isGuest }`
 - `time`: return `{ serverTimeMs }` for anti-tamper stamina/daily-cap clock calibration
 - `doc.load`: load `{ data, updatedAt, revision }` by `{ collection, key }`
-- `doc.save`: CAS save by `{ collection, key, data, expectedRevision? }`
-- `config.get`: return live remote config object
-- `announcements.list`: return active announcements array
+- `doc.save`: CAS save by `{ collection, key, data, expectedRevision? }` — UTF-8 payload > 64 KB rejected with `PAYLOAD_TOO_LARGE` (`WXG-T-1267`)
+- `boot.sync` (`WXG-T-1267` WCA-04, authenticated): cold-boot five-in-one aggregate — one call returns `session` + `serverTimeMs` + batched `docs` (≤ 8 specs, keyed `` `${collection}::${key}` ``) + `config`/`announcements` via the container warm cache with `stableJsonHash` fingerprints; client-supplied `configHash`/`announcementsHash` matching the server ⇒ `configNotModified`/`announcementsNotModified: true` and the payload field is omitted (zero repeat downlink)
+- `doc.batchSave` (`WXG-T-1267` WCA-05, authenticated): batch dual-doc commit `{ items: [{ collection, key, data, expectedRevision? }] }` (1..8 items) — whole-batch 64 KB pre-check (any oversized item ⇒ `PAYLOAD_TOO_LARGE`, zero partial writes), per-item CAS results returned in original order `{ results: [{ collection, key, ok, revision?, conflict?, serverDoc?, error? }] }`
+- `config.get` / `announcements.list`: served through `extensions.warmCache` (`GatewayWarmCache`, TTL 120 s, max 64 entries, in-flight dedup) when injected; `wechat-entry.ts::buildRuntimeMain()` creates the container-level singleton reused across warm starts
 - `ledger.commit`: idempotent economy mutation `{ idempotencyKey, deltaCoins?, deltaStamina?, unlockSkinId?, unlockBeadStyleId? }`
 - `wechat.msgSecCheck` (`WXG-T-1264`, WeChat channel only): content moderation `{ content (1..2500 chars), scene? (1..4, default 2) }` routed through the injected `WechatMsgSecChecker` (`wechat-entry.ts::createWxSdkMsgSecChecker` → `wx-server-sdk` `openapi.security.msgSecCheck` v2, fail-closed); returns `{ pass, suggest?, label? }`
 

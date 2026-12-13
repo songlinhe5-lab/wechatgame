@@ -3,7 +3,7 @@
  * 假 `WechatCloudDatabaseLike`（纯 Map 内存件），⛔ 不安装 wx-server-sdk、不触真云环境。
  */
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   WechatCloudDbStore,
   type WechatCloudCollectionLike,
@@ -12,10 +12,17 @@ import {
 } from '../../../../cloud/gateway/src/stores/wechat-clouddb-store.js';
 import { createWechatMain, createWxSdkMsgSecChecker } from '../../../../cloud/gateway/src/wechat-entry.js';
 import { handleGatewayRequest } from '../../../../cloud/gateway/src/router.js';
+import { GatewayWarmCache, stableJsonHash } from '../../../../cloud/gateway/src/warm-cache.js';
+import {
+  GATEWAY_MAX_DOC_BYTES,
+  type BootSyncResponse,
+  type BatchSaveResponse,
+} from '../../../../cloud/gateway/src/types.js';
 import type {
   GatewayResponse,
   GatewayStore,
   GatewayUser,
+  StoredDoc,
   WechatMsgSecChecker,
 } from '../../../../cloud/gateway/src/types.js';
 
@@ -461,5 +468,262 @@ describe('wechat.msgSecCheck gateway route (spec §6 S1/S2)', () => {
       openapi: { security: { msgSecCheck: async () => ({}) } },
     });
     await expect(noResult({ openId: 'o-1', content: 'hi', scene: 2 })).resolves.toEqual({ pass: false });
+  });
+});
+
+// ══════════════ `[WXG-T-1267]` WCA-04/05/06：热缓存、boot.sync、doc.batchSave、64 KB 护栏
+
+describe('GatewayWarmCache + stableJsonHash (WXG-T-1267 WCA-06)', () => {
+  it('stableJsonHash：键序无关、值敏感、数组序敏感、undefined/循环不抛错', () => {
+    expect(stableJsonHash({ a: 1, b: { c: 2, d: 3 } })).toBe(stableJsonHash({ b: { d: 3, c: 2 }, a: 1 }));
+    expect(stableJsonHash({ a: 1 })).not.toBe(stableJsonHash({ a: 2 }));
+    expect(stableJsonHash([1, 2])).not.toBe(stableJsonHash([2, 1]));
+    expect(stableJsonHash(undefined)).toBe(stableJsonHash(null));
+    const circular: Record<string, unknown> = { x: 1 };
+    circular['self'] = circular;
+    expect(() => stableJsonHash(circular)).not.toThrow();
+    expect(stableJsonHash(circular)).toBe(stableJsonHash({ x: 1, self: '[Circular]' as never }));
+  });
+
+  it('TTL 命中不调 loader、到期刷新、stats 计数正确', async () => {
+    const loader = vi.fn(async () => ({ v: 1 }));
+    const cache = new GatewayWarmCache({ ttlMs: 1_000, maxEntries: 4 });
+    const e1 = await cache.getOrLoad('k', 0, loader);
+    expect(loader).toHaveBeenCalledTimes(1);
+    const e2 = await cache.getOrLoad('k', 999, loader);
+    expect(e2.value).toBe(e1.value); // 命中返回同一缓存条目引用
+    expect(loader).toHaveBeenCalledTimes(1);
+    const e3 = await cache.getOrLoad('k', 1_000, loader); // 恰好到期 ⇒ 刷新
+    expect(loader).toHaveBeenCalledTimes(2);
+    expect(e3.fetchedAtMs).toBe(1_000);
+    expect(cache.stats).toEqual({ hits: 1, misses: 2, size: 1 });
+  });
+
+  it('并发去重：同 key 在途 loader 共享同一 Promise（只调 1 次）', async () => {
+    let release!: (v: number) => void;
+    const loader = vi.fn(() => new Promise<number>((r) => { release = r; }));
+    const cache = new GatewayWarmCache();
+    const p1 = cache.getOrLoad('k', 0, loader);
+    const p2 = cache.getOrLoad('k', 0, loader);
+    expect(loader).toHaveBeenCalledTimes(1);
+    release(7);
+    const [a, b] = await Promise.all([p1, p2]);
+    expect(a).toBe(b);
+    expect(a.value).toBe(7);
+    expect(cache.stats).toEqual({ hits: 1, misses: 1, size: 1 });
+  });
+
+  it('超出 maxEntries 驱逐最旧；invalidate 单键/整容器', async () => {
+    const loaded = new Set<string>();
+    const loaderFor = (v: number) => async () => { loaded.add(`l${v}`); return v; };
+    const cache = new GatewayWarmCache({ ttlMs: 10_000, maxEntries: 2 });
+    await cache.getOrLoad('k1', 0, loaderFor(1));
+    await cache.getOrLoad('k2', 1, loaderFor(2));
+    await cache.getOrLoad('k3', 2, loaderFor(3)); // 驱逐 k1
+    expect(cache.stats.size).toBe(2);
+    await cache.getOrLoad('k1', 3, loaderFor(4)); // k1 已驱逐 ⇒ 重新 loader
+    expect(loaded.size).toBe(4);
+    cache.invalidate('k1');
+    expect(cache.stats.size).toBe(1);
+    cache.invalidate();
+    expect(cache.stats.size).toBe(0);
+  });
+});
+
+/** 计数包装 store：断言热缓存对 DB 读取次数的削减。 */
+function countingStore(base: GatewayStore) {
+  const counts = { loadDoc: 0, saveDoc: 0, getConfig: 0, listAnnouncements: 0 };
+  const store: GatewayStore = {
+    loadDoc: async <T>(uid: string, c: string, k: string) => {
+      counts.loadDoc += 1;
+      return (await base.loadDoc(uid, c, k)) as StoredDoc<T> | null;
+    },
+    saveDoc: async <T>(uid: string, c: string, k: string, d: T, rev: string | undefined, now: number) => {
+      counts.saveDoc += 1;
+      return base.saveDoc(uid, c, k, d, rev, now);
+    },
+    getConfig: async () => { counts.getConfig += 1; return base.getConfig(); },
+    listAnnouncements: async () => { counts.listAnnouncements += 1; return base.listAnnouncements(); },
+    commitLedger: async (uid, e, now) => base.commitLedger(uid, e, now),
+  };
+  return { store, counts };
+}
+
+describe('boot.sync aggregate route (WXG-T-1267 WCA-04)', () => {
+  it('五合一：session + 批量 docs + 热缓存 config/announcements + 指纹；二次冷启 notModified 零下行', async () => {
+    const { db, table } = makeFakeDb();
+    table('config').set('global', { data: { featureX: true } });
+    table('announcements').set('a1', { id: 'v1', date: '2026-12-01', title: 'T', body: 'B' });
+    const warm = new GatewayWarmCache({ ttlMs: 120_000 });
+    const cs = countingStore(new WechatCloudDbStore(db));
+    const main = createWechatMain({
+      getOpenId: () => 'o-7',
+      store: cs.store,
+      clock: () => 5_000,
+      warmCache: warm,
+    });
+
+    await main({ action: 'doc.save', payload: { collection: 'player_progress', key: 'beads_save', data: { runs: 3 } } });
+    await main({ action: 'doc.save', payload: { collection: 'player_meta', key: 'beads_meta', data: { coins: 9 } } });
+    cs.counts.loadDoc = 0;
+
+    const boot1 = (await main({
+      action: 'boot.sync',
+      payload: { docs: [
+        { collection: 'player_progress', key: 'beads_save' },
+        { collection: 'player_meta', key: 'beads_meta' },
+      ] },
+    })) as GatewayResponse<BootSyncResponse>;
+    expect(boot1.ok).toBe(true);
+    const d1 = boot1.data!;
+    expect(d1.session).toMatchObject({ uid: 'wx:o-7', channel: 'wechat', serverTimeMs: 5_000, isGuest: false });
+    expect(d1.serverTimeMs).toBe(5_000);
+    expect(d1.docs['player_progress::beads_save']?.data).toEqual({ runs: 3 });
+    expect(d1.docs['player_meta::beads_meta']?.data).toEqual({ coins: 9 });
+    expect(d1.docs['player_progress::nope']).toBeUndefined(); // 未请求的键不出现
+    expect(d1.config).toEqual({ featureX: true });
+    expect(d1.configNotModified).toBe(false);
+    expect(d1.configHash).toBe(stableJsonHash({ featureX: true }));
+    expect(d1.announcements).toEqual([{ id: 'v1', date: '2026-12-01', title: 'T', body: 'B' }]);
+    expect(d1.announcementsNotModified).toBe(false);
+
+    // 二次 + 三次冷启（120s 内、携带上次指纹）⇒ DB 读 config/announcements 恒 1 次、零重复下行
+    const boot2 = (await main({
+      action: 'boot.sync',
+      payload: { docs: [{ collection: 'player_progress', key: 'beads_save' }], configHash: d1.configHash, announcementsHash: d1.announcementsHash },
+    })) as GatewayResponse<BootSyncResponse>;
+    const d2 = boot2.data!;
+    expect(d2.configNotModified).toBe(true);
+    expect('config' in d2).toBe(false);
+    expect(d2.announcementsNotModified).toBe(true);
+    expect('announcements' in d2).toBe(false);
+    const boot3 = await main({ action: 'boot.sync', payload: { configHash: d1.configHash, announcementsHash: d1.announcementsHash } });
+    expect((boot3.data as BootSyncResponse).configNotModified).toBe(true);
+    expect(cs.counts.getConfig).toBe(1);
+    expect(cs.counts.listAnnouncements).toBe(1);
+    expect(cs.counts.loadDoc).toBe(3); // boot1×2 + boot2×1 + boot3×0（docs 每次真实读，不受热缓存影响）
+  });
+
+  it('未登录 ⇒ UNAUTHORIZED；非法 docs/payload ⇒ BAD_REQUEST（零 store 触达）', async () => {
+    const { db } = makeFakeDb();
+    const cs = countingStore(new WechatCloudDbStore(db));
+    const main = createWechatMain({ getOpenId: () => null, store: cs.store, clock: () => 5_000 });
+    const denied = await main({ action: 'boot.sync', payload: {} });
+    expect(denied.code).toBe('UNAUTHORIZED');
+
+    const auth = createWechatMain({ getOpenId: () => 'o-1', store: cs.store, clock: () => 5_000 });
+    const tooMany = await auth({
+      action: 'boot.sync',
+      payload: { docs: Array.from({ length: 9 }, (_, i) => ({ collection: 'c', key: `k${i}` })) },
+    });
+    expect(tooMany.code).toBe('BAD_REQUEST');
+    const badSpec = await auth({ action: 'boot.sync', payload: { docs: [{ collection: '', key: 'k' }] } });
+    expect(badSpec.code).toBe('BAD_REQUEST');
+    const badPayload = await auth({ action: 'boot.sync', payload: 'nope' });
+    expect(badPayload.code).toBe('BAD_REQUEST');
+    expect(cs.counts.loadDoc).toBe(0);
+  });
+});
+
+describe('doc.batchSave + 64 KB guard (WXG-T-1267 WCA-05/06)', () => {
+  it('混合结果：成功项新 revision、CAS 冲突项带 serverDoc、按原序汇总', async () => {
+    const { db } = makeFakeDb();
+    const main = makeMain('o-2', db);
+    const p = await main({ action: 'doc.save', payload: { collection: 'player_progress', key: 'beads_save', data: { runs: 1 } } });
+    const m = await main({ action: 'doc.save', payload: { collection: 'player_meta', key: 'beads_meta', data: { coins: 1 } } });
+    expect(p.ok && m.ok).toBe(true);
+
+    const res = (await main({
+      action: 'doc.batchSave',
+      payload: { items: [
+        { collection: 'player_progress', key: 'beads_save', data: { runs: 2 }, expectedRevision: p.revision },
+        { collection: 'player_meta', key: 'beads_meta', data: { coins: 2 }, expectedRevision: 'rev-stale' },
+      ] },
+    })) as GatewayResponse<BatchSaveResponse>;
+    expect(res.ok).toBe(true);
+    const results = res.data!.results;
+    expect(results).toHaveLength(2);
+    expect(results[0]).toMatchObject({ collection: 'player_progress', key: 'beads_save', ok: true });
+    expect(typeof results[0]!.revision).toBe('string');
+    expect(results[1]).toMatchObject({ collection: 'player_meta', key: 'beads_meta', ok: false, conflict: true });
+    expect(results[1]!.serverDoc?.data).toEqual({ coins: 1 });
+  });
+
+  it('整批预检：任一项 > 64 KB ⇒ 整批 PAYLOAD_TOO_LARGE 零半写入；恰 64 KB 放行', async () => {
+    const { db, table } = makeFakeDb();
+    const main = makeMain('o-3', db);
+    const big = { blob: 'x'.repeat(GATEWAY_MAX_DOC_BYTES) }; // 序列化后必超
+    const res = await main({
+      action: 'doc.batchSave',
+      payload: { items: [
+        { collection: 'player_progress', key: 'beads_save', data: { runs: 1 } },
+        { collection: 'player_meta', key: 'beads_meta', data: big },
+      ] },
+    });
+    expect(res.ok).toBe(false);
+    expect(res.code).toBe('PAYLOAD_TOO_LARGE');
+    expect(res.error).toBe('document exceeds 64KB limit');
+    expect(table('saves').has('wx:o-3::beads_save')).toBe(false); // 小项也未写入 ⇒ 零半写入
+
+    // 恰好 65_536 字节（{"d":"…"} = 6 + 65_528 + 2）⇒ 合法放行
+    const edge = await main({
+      action: 'doc.batchSave',
+      payload: { items: [{ collection: 'player_progress', key: 'beads_save', data: { d: 'x'.repeat(65_528) } }] },
+    });
+    expect(edge.ok).toBe(true);
+  });
+
+  it('items 空数组 / 超 8 条 / 缺 data ⇒ BAD_REQUEST；未登录 ⇒ UNAUTHORIZED', async () => {
+    const { db } = makeFakeDb();
+    const main = makeMain('o-4', db);
+    expect((await main({ action: 'doc.batchSave', payload: { items: [] } })).code).toBe('BAD_REQUEST');
+    expect((await main({
+      action: 'doc.batchSave',
+      payload: { items: Array.from({ length: 9 }, () => ({ collection: 'c', key: 'k', data: 1 })) },
+    })).code).toBe('BAD_REQUEST');
+    expect((await main({
+      action: 'doc.batchSave',
+      payload: { items: [{ collection: 'c', key: 'k' }] },
+    })).code).toBe('BAD_REQUEST');
+    expect((await main({ action: 'doc.batchSave' })).code).toBe('BAD_REQUEST');
+    const anon = createWechatMain({ getOpenId: () => null, store: new WechatCloudDbStore(db), clock: () => 1 });
+    expect((await anon({ action: 'doc.batchSave', payload: { items: [{ collection: 'c', key: 'k', data: 1 }] } })).code).toBe('UNAUTHORIZED');
+  });
+
+  it('doc.save：> 64 KB 拒写零落库；恰 64 KB 放行', async () => {
+    const { db, table } = makeFakeDb();
+    const main = makeMain('o-5', db);
+    const over = await main({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: { d: 'x'.repeat(65_529) } },
+    });
+    expect(over.ok).toBe(false);
+    expect(over.code).toBe('PAYLOAD_TOO_LARGE');
+    expect(table('saves').size).toBe(0);
+    const edge = await main({
+      action: 'doc.save',
+      payload: { collection: 'player_progress', key: 'beads_save', data: { d: 'x'.repeat(65_528) } },
+    });
+    expect(edge.ok).toBe(true);
+  });
+
+  it('config.get / announcements.list 注入 warmCache 后二次调用零 DB 读；未注入直调', async () => {
+    const { db, table } = makeFakeDb();
+    table('config').set('global', { data: { a: 1 } });
+    table('announcements').set('x', { id: 'v', date: '2026-12-01', title: 'T', body: 'B' });
+    const cs = countingStore(new WechatCloudDbStore(db));
+    const main = createWechatMain({ getOpenId: () => 'o-6', store: cs.store, clock: () => 5_000, warmCache: new GatewayWarmCache({ ttlMs: 120_000 }) });
+    await main({ action: 'config.get' });
+    await main({ action: 'config.get' });
+    await main({ action: 'announcements.list' });
+    await main({ action: 'announcements.list' });
+    expect(cs.counts.getConfig).toBe(1);
+    expect(cs.counts.listAnnouncements).toBe(1);
+
+    const cs2 = countingStore(new WechatCloudDbStore(db));
+    const plain = createWechatMain({ getOpenId: () => 'o-6', store: cs2.store, clock: () => 5_000 });
+    await plain({ action: 'config.get' });
+    await plain({ action: 'config.get' });
+    expect(cs2.counts.getConfig).toBe(2);
   });
 });

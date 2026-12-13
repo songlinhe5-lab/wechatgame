@@ -4,6 +4,13 @@
  * and self-hosted Node HTTP servers.
  */
 
+import type { GatewayWarmCache } from './warm-cache.js';
+
+/** `[WXG-T-1267]` WCA-06：单文档 UTF-8 序列化体积硬上限（64 KB）。 */
+export const GATEWAY_MAX_DOC_BYTES = 65_536;
+/** `[WXG-T-1267]` WCA-04/05：`boot.sync` 批量读与 `doc.batchSave` 批量写的单批条数上限。 */
+export const GATEWAY_MAX_BATCH_ITEMS = 8;
+
 export type GatewayChannel =
   | 'wechat'
   | 'douyin'
@@ -113,4 +120,62 @@ export type WechatMsgSecChecker = (
 
 export interface GatewayExtensions {
   readonly checkWechatContentSecurity?: WechatMsgSecChecker;
+  /** `[WXG-T-1267]` WCA-06：容器级热缓存（缺省 ⇒ `config.get`/`announcements.list` 直调 store）。 */
+  readonly warmCache?: GatewayWarmCache;
+}
+
+// ══════════════ `[WXG-T-1267]` 冷启聚合与批量写协议（WCA-04 / WCA-05）
+
+export interface BootSyncDocSpec {
+  readonly collection: string;
+  readonly key: string;
+}
+
+export interface BootSyncRequest {
+  readonly docs?: readonly BootSyncDocSpec[];
+  readonly configHash?: string;
+  readonly announcementsHash?: string;
+}
+
+export interface BootSyncResponse {
+  readonly session: {
+    readonly uid: string;
+    readonly channel: GatewayChannel;
+    readonly token?: string;
+    readonly serverTimeMs: number;
+    readonly isGuest: boolean;
+  };
+  readonly serverTimeMs: number;
+  readonly docs: Readonly<Record<string, StoredDoc<unknown> | null>>;
+  readonly config?: Readonly<Record<string, unknown>>;
+  readonly configHash: string;
+  readonly configNotModified: boolean;
+  readonly announcements?: readonly GatewayAnnouncement[];
+  readonly announcementsHash: string;
+  readonly announcementsNotModified: boolean;
+}
+
+export interface BatchSaveItem {
+  readonly collection: string;
+  readonly key: string;
+  readonly data: unknown;
+  readonly expectedRevision?: string;
+}
+
+export interface BatchSaveRequest {
+  readonly items: readonly BatchSaveItem[];
+}
+
+export interface BatchSaveItemResult {
+  readonly collection: string;
+  readonly key: string;
+  readonly ok: boolean;
+  readonly revision?: string;
+  readonly conflict?: boolean;
+  readonly serverDoc?: StoredDoc<unknown>;
+  readonly error?: string;
+}
+
+export interface BatchSaveResponse {
+  readonly results: readonly BatchSaveItemResult[];
 }

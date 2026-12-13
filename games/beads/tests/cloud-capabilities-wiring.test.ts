@@ -453,7 +453,11 @@ describe('WXG-T-1265 · 宿主文本输入注入', () => {
         shell.tapMeta(row.x, row.y);
         await flush();
         expect(prompt).toHaveBeenCalledTimes(1);
-        expect(invoke).not.toHaveBeenCalled();
+        // `[WXG-T-1267]` 冷启合法发起 1 次 `boot.sync`（invoke 不再仅供 msgSecCheck）；
+        // 按 action 过滤保留原意「取消不触发内容安全/写档」（用户 2026-12-13 裁定例外）。
+        expect(
+            invoke.mock.calls.filter((c: unknown[]) => c[0] === 'wechat.msgSecCheck'),
+        ).toHaveLength(0);
         expect(shell.meta!.nickname).toBe('保留');
     });
 

@@ -366,17 +366,17 @@
     },
     {
       "path": "cloud/gateway/README.md",
-      "tokens": 981,
-      "lines": 48,
-      "sha256": "8d6f44a9bfd9558bcae8577fedea6d810ca62e2f8709727ee08b0bcf749d1c8a",
+      "tokens": 1250,
+      "lines": 49,
+      "sha256": "6fb1a2e6f2b9c3704f8fa4e432705334772a2dd9d5000a1f8358b19bc55019e6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Unified Cloud Gateway Template (`cloud/gateway`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 49,
-          "tokens": 968,
+          "endLine": 50,
+          "tokens": 1237,
           "summary": "Pure TypeScript single-gateway backend sharing one RPC route",
           "keywords": [
             "cloud/gateway",
@@ -391,8 +391,8 @@
           "anchor": "§Supported Actions",
           "level": 2,
           "startLine": 8,
-          "endLine": 17,
-          "tokens": 234,
+          "endLine": 18,
+          "tokens": 503,
           "summary": "session: authenticate caller (wx:OPENID / tt:OPENID / JWT), ",
           "keywords": [
             "Supported",
@@ -406,8 +406,8 @@
         {
           "anchor": "§Client Configuration (`PlatformConfig.backend`)",
           "level": 2,
-          "startLine": 18,
-          "endLine": 30,
+          "startLine": 19,
+          "endLine": 31,
           "tokens": 114,
           "summary": "",
           "keywords": [
@@ -421,8 +421,8 @@
         {
           "anchor": "§WeChat Cloud Function packaging (`WXG-T-1202`)",
           "level": 2,
-          "startLine": 31,
-          "endLine": 49,
+          "startLine": 32,
+          "endLine": 50,
           "tokens": 457,
           "summary": "",
           "keywords": [
@@ -126867,9 +126867,9 @@
     },
     {
       "path": "production/specs/beads-cloud-quota-optimization/checklist.md",
-      "tokens": 824,
+      "tokens": 1014,
       "lines": 34,
-      "sha256": "09fba8d122342570fd31039122b358c4242ec8eb8d86bbdd6027160cc0dc3b45",
+      "sha256": "c6b4c60610975bfbfc4306eb8aa8268a3460829147d19706991b6b349fabbfc3",
       "tier": "normal",
       "sections": [
         {
@@ -126877,7 +126877,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 797,
+          "tokens": 987,
           "summary": "关联：production/specs/beads-cloud-quota-optimization/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -126893,8 +126893,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 134,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 games/beads/pack",
+          "tokens": 154,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰 games/beads/pack",
           "keywords": [
             "§4",
             "spec",
@@ -126909,8 +126909,8 @@
           "level": 2,
           "startLine": 12,
           "endLine": 18,
-          "tokens": 162,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "tokens": 173,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -126925,8 +126925,8 @@
           "level": 2,
           "startLine": 19,
           "endLine": 26,
-          "tokens": 243,
-          "summary": "[ ] packages/framework/tests/core/cloud-gateway-wechat.test.",
+          "tokens": 402,
+          "summary": "[x] packages/framework/tests/core/cloud-gateway-wechat.test.",
           "keywords": [
             "packages",
             "framework",
@@ -126942,7 +126942,7 @@
           "startLine": 27,
           "endLine": 29,
           "tokens": 44,
-          "summary": "[ ] 已执行 pnpm run framework:sync 同步 games/beads/cocos/assets/",
+          "summary": "[x] 已执行 pnpm run framework:sync 同步 games/beads/cocos/assets/",
           "keywords": [
             "pnpm",
             "run",
@@ -127240,17 +127240,17 @@
     },
     {
       "path": "production/specs/beads-cloud-quota-optimization/tasks.md",
-      "tokens": 2096,
-      "lines": 58,
-      "sha256": "5331a2063096abc3f66cfac088f473de75b60a1ad9a583eb327a70b8167dc323",
+      "tokens": 2179,
+      "lines": 60,
+      "sha256": "a85967389c825109853afa1677a3ee10a6ac170d89dc1c40662477cc7434c9c9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 微信云开发省配额核心重构与熔断护栏（WCA-02 + WCA-04..07）",
           "level": 1,
           "startLine": 1,
-          "endLine": 59,
-          "tokens": 2070,
+          "endLine": 61,
+          "tokens": 2153,
           "summary": "关联 Spec：production/specs/beads-cloud-quota-optimization/spec",
           "keywords": [
             "Tasks",
@@ -127281,9 +127281,9 @@
           "anchor": "§Tasks",
           "level": 2,
           "startLine": 15,
-          "endLine": 50,
-          "tokens": 1607,
-          "summary": "[ ] Task 1: 云网关热缓存、内容指纹与 64 KB 包体守卫（WCA-06 服务端 + 护栏）",
+          "endLine": 52,
+          "tokens": 1690,
+          "summary": "[x] Task 1: 云网关热缓存、内容指纹与 64 KB 包体守卫（WCA-06 服务端 + 护栏）",
           "keywords": [
             "Tasks",
             "Task",
@@ -127293,8 +127293,8 @@
         {
           "anchor": "§Task Dependencies",
           "level": 2,
-          "startLine": 51,
-          "endLine": 55,
+          "startLine": 53,
+          "endLine": 57,
           "tokens": 16,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -127306,8 +127306,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 56,
-          "endLine": 59,
+          "startLine": 58,
+          "endLine": 61,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

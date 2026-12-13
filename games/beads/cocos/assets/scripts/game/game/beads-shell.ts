@@ -1064,6 +1064,15 @@ export class BeadsShell implements Game {
                         this._emitOverlay(false);
                     }
                 },
+                // `[WXG-T-1267]` 单会话配额护栏触发（每会话至多 1 次）⇒ 埋点上报。
+                onQuotaGuardTriggered: (info) => {
+                    if (this._disposed) return;
+                    this._services?.capabilities?.analytics?.track('cloud_quota_guard_hit', {
+                        calls: info.sessionCalls,
+                        limit: info.limit,
+                        mode: info.mode,
+                    });
+                },
             });
             void this._cloudSync.syncOnBoot().then(() => {
                 if (this._disposed || !this._cloudSync) return;

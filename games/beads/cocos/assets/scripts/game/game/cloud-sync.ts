@@ -9,8 +9,11 @@
 import {
   SessionService,
   SyncedSaveStore,
+  type CloudDoc,
   type CloudPort,
   type ConflictMeta,
+  type SaveDocOptions,
+  type SaveDocResult,
   type SaveManager,
   type Storage,
   type UserSession,
@@ -324,6 +327,174 @@ export function mergeBeadsMeta(
   return normalizeBeadsMeta(candidate).meta;
 }
 
+// ══════════════ `[WXG-T-1267]` WCA-02/04/05/06：省配额同步 + 远端熔断 + 单会话配额护栏
+
+/** 常规写回防抖窗口默认值（ms，spec §3.2）。 */
+export const DEFAULT_CLOUD_DEBOUNCE_MS = 30_000;
+/** 两次云写回最小间隔默认值（ms）。 */
+export const DEFAULT_CLOUD_MIN_INTERVAL_MS = 15_000;
+/** 单会话云函数调用预算默认值（次）。 */
+export const DEFAULT_CLOUD_MAX_CALLS_PER_SESSION = 30;
+/** `doc.batchSave` 单次往返超时默认值（ms）。 */
+export const DEFAULT_CLOUD_FLUSH_TIMEOUT_MS = 2_500;
+/** 公共数据（config/announcements + 内容指纹）本地持久化缓存键。 */
+export const CLOUD_LIVEOPS_CACHE_KEY = 'beads.cloud.liveops_cache.v1';
+
+const PROGRESS_COLLECTION = 'player_progress';
+const PROGRESS_DOC_KEY = 'beads_save';
+const META_COLLECTION = 'player_meta';
+const META_DOC_KEY = 'beads_meta';
+
+export type CloudSyncMode = 'full' | 'readonly' | 'disabled';
+
+export interface CloudSyncPolicy {
+  readonly mode: CloudSyncMode;
+  readonly debounceMs: number;
+  readonly minSyncIntervalMs: number;
+  readonly maxCallsPerSession: number;
+}
+
+/** FNV-1a 32-bit 十六进制摘要（与网关 `stableJsonHash` 同算法；引擎侧独立实现，⛔ 不引网关代码）。 */
+function fnv1a32Hex(input: string): string {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash.toString(16).padStart(8, '0');
+}
+
+/** 键序无关的确定性 JSON 序列化；循环引用以 `"[Circular]"` 占位，绝不抛错。 */
+function stableStringify(value: unknown, ancestors: unknown[]): string {
+  if (value === null || value === undefined) return 'null';
+  const type = typeof value;
+  if (type === 'boolean') return value ? 'true' : 'false';
+  if (type === 'number') return Number.isFinite(value as number) ? String(value) : 'null';
+  if (type === 'string') return JSON.stringify(value);
+  if (type === 'function') return 'null';
+  if (type !== 'object') return 'null';
+
+  if (ancestors.indexOf(value) >= 0) return '"[Circular]"';
+  const nextAncestors = ancestors.concat([value]);
+
+  if (Array.isArray(value)) {
+    let out = '[';
+    for (let i = 0; i < value.length; i += 1) {
+      if (i > 0) out += ',';
+      out += stableStringify(value[i], nextAncestors);
+    }
+    return `${out}]`;
+  }
+
+  const rec = value as Record<string, unknown>;
+  const keys = Object.keys(rec).sort();
+  let out = '{';
+  let first = true;
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i]!;
+    if (rec[key] === undefined) continue;
+    if (!first) out += ',';
+    first = false;
+    out += `${JSON.stringify(key)}:${stableStringify(rec[key], nextAncestors)}`;
+  }
+  return `${out}}`;
+}
+
+/** 写前差异指纹：相同语义不同键序产出相同哈希（ES5 安全：无非数组展开）。 */
+export function stableContentHash(value: unknown): string {
+  return fnv1a32Hex(stableStringify(value, []));
+}
+
+function clampPositive(v: unknown, min: number, max: number): number | undefined {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v <= 0) return undefined;
+  return Math.min(max, Math.max(min, Math.floor(v)));
+}
+
+/**
+ * 远端熔断策略解析（spec §3.2）：读 `remoteConfig.cloudSync`，逐项钳制；
+ * `mode` 仅认三值（其余/缺失 ⇒ `'full'` fail-open），数值项缺省回退
+ * `defaults`（宿主构造参数）再回退全局默认。
+ */
+export function parseCloudSyncPolicy(
+  remoteConfig: Readonly<Record<string, unknown>>,
+  defaults?: Partial<CloudSyncPolicy>,
+): CloudSyncPolicy {
+  const raw = remoteConfig ? remoteConfig['cloudSync'] : undefined;
+  const rec: Record<string, unknown> =
+    raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const modeRaw = rec['mode'];
+  const mode: CloudSyncMode =
+    modeRaw === 'readonly' || modeRaw === 'disabled' || modeRaw === 'full' ? modeRaw : 'full';
+  const debounceMs =
+    clampPositive(rec['debounceMs'], 5_000, 300_000) ??
+    clampPositive(defaults?.debounceMs, 5_000, 300_000) ??
+    DEFAULT_CLOUD_DEBOUNCE_MS;
+  const minSyncIntervalMs =
+    clampPositive(rec['minSyncIntervalMs'], 3_000, 120_000) ??
+    clampPositive(defaults?.minSyncIntervalMs, 3_000, 120_000) ??
+    DEFAULT_CLOUD_MIN_INTERVAL_MS;
+  const maxCallsPerSession =
+    clampPositive(rec['maxCallsPerSession'], 4, 500) ??
+    clampPositive(defaults?.maxCallsPerSession, 4, 500) ??
+    DEFAULT_CLOUD_MAX_CALLS_PER_SESSION;
+  return { mode, debounceMs, minSyncIntervalMs, maxCallsPerSession };
+}
+
+// ── 网关聚合协议在引擎侧的最小线形镜像（`cloud/gateway/src/types.ts` §3.1 同构，⛔ 不跨包 import）
+
+interface BootSyncDocWire {
+  readonly data?: unknown;
+  readonly updatedAt?: number;
+  readonly revision?: string;
+}
+
+interface BootSyncResponseWire {
+  readonly session?: {
+    readonly uid?: unknown;
+    readonly channel?: unknown;
+    readonly token?: unknown;
+    readonly serverTimeMs?: unknown;
+    readonly isGuest?: unknown;
+  };
+  readonly docs?: Readonly<Record<string, BootSyncDocWire | null>>;
+  readonly config?: unknown;
+  readonly configHash?: unknown;
+  readonly configNotModified?: unknown;
+  readonly announcements?: unknown;
+  readonly announcementsHash?: unknown;
+  readonly announcementsNotModified?: unknown;
+}
+
+interface BatchSaveItemWire {
+  readonly collection: string;
+  readonly key: string;
+  readonly data: unknown;
+  readonly expectedRevision?: string;
+}
+
+interface BatchSaveItemResultWire {
+  readonly collection?: unknown;
+  readonly key?: unknown;
+  readonly ok?: unknown;
+  readonly revision?: unknown;
+  readonly conflict?: unknown;
+  readonly serverDoc?: BootSyncDocWire;
+  readonly error?: unknown;
+}
+
+interface LiveOpsCacheRecord {
+  readonly config?: Readonly<Record<string, unknown>>;
+  readonly configHash?: string;
+  readonly announcements?: readonly AnnouncementEntry[];
+  readonly announcementsHash?: string;
+}
+
+/** `SyncedSaveStore` 在控制器侧消费的最小面（避免泛型不变式摩擦）。 */
+interface FlushableStore {
+  readonly revision: string | undefined;
+  flush(force?: boolean): Promise<boolean>;
+}
+
 export interface BeadsCloudSyncOptions {
   readonly cloud: CloudPort;
   readonly storage: Storage;
@@ -341,22 +512,86 @@ export interface BeadsCloudSyncOptions {
   /** `[WXG-T-1202]` 远端公告/远端开关拉取回调（失败零阻断，见 `syncOnBoot`）。 */
   readonly onAnnouncementsUpdated?: (list: readonly AnnouncementEntry[]) => void;
   readonly onRemoteConfigUpdated?: (cfg: Readonly<Record<string, unknown>>) => void;
+  /** `[WXG-T-1267]` 单会话云调用预算（进 `parseCloudSyncPolicy` defaults 链）。 */
+  readonly maxCallsPerSession?: number;
+  /** `[WXG-T-1267]` `doc.batchSave` 往返超时（ms），缺省 `DEFAULT_CLOUD_FLUSH_TIMEOUT_MS`。 */
+  readonly flushTimeoutMs?: number;
+  /** `[WXG-T-1267]` 配额护栏触发回调（每会话至多 1 次）。 */
+  readonly onQuotaGuardTriggered?: (info: {
+    readonly sessionCalls: number;
+    readonly limit: number;
+    readonly mode: CloudSyncMode;
+  }) => void;
 }
 
+/**
+ * `[WXG-T-1267]` 省配额云同步控制器：
+ * - 冷启动优先 1 次 `boot.sync` 聚合（session + 双文档 + config/公告指纹裁剪），
+ *   老网关 `UNKNOWN_ACTION` 无痛回退旧 5 次接口；
+ * - 写回经内部作用域 `CloudPort` 装饰器喂给 `SessionService` / `SyncedSaveStore`
+ *   （零改动框架），双文档合并 1 次 `doc.batchSave`、写前差异哈希跳过、单侧 CAS
+ *   冲突局部 CRDT 合并重传、超时竞速 `finally` 必 `clearTimeout`；
+ * - `policy.mode` 远端熔断 + 单会话 `maxCallsPerSession` 预算护栏（单次埋点回调）。
+ */
 export class BeadsCloudSyncController {
   readonly sessions: SessionService;
   readonly progressStore: SyncedSaveStore<BeadsSave>;
   readonly metaStore: SyncedSaveStore<BeadsMeta>;
+  private readonly _cloudRaw: CloudPort;
   private readonly _cloud: CloudPort;
   private readonly _opts: BeadsCloudSyncOptions;
+  private readonly _storage: Storage;
+  private readonly _clockRef: () => number;
+  private readonly _progressSave: SaveManager<BeadsSave>;
+  private readonly _metaSaveRef: SaveManager<BeadsMeta>;
+  private readonly _policyDefaults: Partial<CloudSyncPolicy>;
+  private readonly _flushTimeoutMs: number;
   private _remoteAnnouncements: readonly AnnouncementEntry[] = [];
   private _remoteConfig: Readonly<Record<string, unknown>> = {};
+  private _configHash = '';
+  private _announcementsHash = '';
+  private _policy: CloudSyncPolicy;
+  private _sessionCallCount = 0;
+  private _quotaGuardFired = false;
+  // 冷启预取缓冲（一次性；`_pullActive` 期间 scoped.loadDoc/ensureSession 命中内存零网络）
+  private _pullActive = false;
+  private _pullSession: UserSession | null = null;
+  private _pullDocs: Readonly<Record<string, BootSyncDocWire | null>> | null = null;
+  // 批量写预提交缓冲（scoped.saveDocWithResult 一次性消费 ⇒ store.flush 零额外网络）
+  private _pushResults: Record<string, SaveDocResult<unknown>> = {};
+  private _bootInFlight: Promise<void> | null = null;
+  private _flushInFlight: Promise<boolean> | null = null;
+  private _debounceRemainingMs = 0;
+  private _backoffRemainingMs = 0;
+  private _failureCount = 0;
+  private _lastSyncAt = -1;
+  private _lastSyncedHash: { progress?: string; meta?: string } = {};
 
   constructor(options: BeadsCloudSyncOptions) {
-    this._cloud = options.cloud;
     this._opts = options;
+    this._cloudRaw = options.cloud;
+    this._storage = options.storage;
+    this._clockRef = options.clock;
+    this._progressSave = options.progressSave;
+    this._metaSaveRef = options.metaSave;
+    this._flushTimeoutMs =
+      typeof options.flushTimeoutMs === 'number' && Number.isFinite(options.flushTimeoutMs) && options.flushTimeoutMs > 0
+        ? options.flushTimeoutMs
+        : DEFAULT_CLOUD_FLUSH_TIMEOUT_MS;
+    this._policyDefaults = {
+      debounceMs: options.debounceMs,
+      minSyncIntervalMs: options.minSyncIntervalMs,
+      maxCallsPerSession: options.maxCallsPerSession,
+    };
+    // 构造期本地缓存预热：恢复 config/announcements + 指纹并预计算 policy
+    //（冷启动仍允许 1 次 `boot.sync`，以便远端把 `'disabled'` 切回 `'full'`）。
+    this._restoreLiveOpsCache();
+    this._policy = parseCloudSyncPolicy(this._remoteConfig, this._policyDefaults);
+
+    const scoped = this._createScopedCloud();
+    this._cloud = scoped;
     this.sessions = new SessionService({
-      cloud: options.cloud,
+      cloud: scoped,
       clock: options.clock,
     });
 
@@ -364,9 +599,9 @@ export class BeadsCloudSyncController {
       storage: options.storage,
       saveManager: options.progressSave,
       saveKey: options.progressKey ?? SAVE_KEY,
-      cloud: options.cloud,
-      collection: 'player_progress',
-      docKey: 'beads_save',
+      cloud: scoped,
+      collection: PROGRESS_COLLECTION,
+      docKey: PROGRESS_DOC_KEY,
       resolver: (local, remote, meta) => mergeBeadsSave(local, remote, options.levelKeys, meta),
       onRemoteApplied: options.onProgressApplied,
       onSyncError: options.onSyncError,
@@ -379,9 +614,9 @@ export class BeadsCloudSyncController {
       storage: options.storage,
       saveManager: options.metaSave,
       saveKey: options.metaKey ?? META_SAVE_KEY,
-      cloud: options.cloud,
-      collection: 'player_meta',
-      docKey: 'beads_meta',
+      cloud: scoped,
+      collection: META_COLLECTION,
+      docKey: META_DOC_KEY,
       resolver: mergeBeadsMeta,
       onRemoteApplied: options.onMetaApplied,
       onSyncError: options.onSyncError,
@@ -408,13 +643,269 @@ export class BeadsCloudSyncController {
     return this._remoteAnnouncements;
   }
 
-  /** 最近一次成功拉取的远端开关/配置（未拉到 = `{}`）。 */
+  /** 最近一次成功拉取的远端开关/配置（未拉到 = `{}`；含本地缓存恢复值）。 */
   get remoteConfig(): Readonly<Record<string, unknown>> {
     return this._remoteConfig;
   }
 
-  /** Ensure session/clock calibration and pull+merge both saves cleanly. */
+  /** 当前生效的熔断/预算策略（远端 `cloudSync` ⊕ 宿主 defaults ⊕ 全局默认）。 */
+  get policy(): CloudSyncPolicy {
+    return this._policy;
+  }
+
+  /** 本会话已发起的真实云调用数（预取/预提交缓冲命中不计）。 */
+  get sessionCallCount(): number {
+    return this._sessionCallCount;
+  }
+
+  /** 配额护栏是否已触发（每会话至多 1 次回调）。 */
+  get quotaGuardHit(): boolean {
+    return this._quotaGuardFired;
+  }
+
+  /**
+   * 内部作用域 `CloudPort` 装饰器：预取缓冲命中 ⇒ 内存直返；否则透传真实云并
+   * 计入 `_sessionCallCount`。仅当底层存在对应可选方法时才暴露（保持能力探测语义）。
+   */
+  private _createScopedCloud(): CloudPort {
+    const inner = this._cloudRaw;
+    const self = this;
+    const scoped: CloudPort = {
+      isAvailable: () => inner.isAvailable(),
+      loadDoc: <T>(collection: string, key: string): Promise<CloudDoc<T> | null> => {
+        if (self._pullActive && self._pullDocs) {
+          const dk = `${collection}::${key}`;
+          if (Object.prototype.hasOwnProperty.call(self._pullDocs, dk)) {
+            return Promise.resolve((self._pullDocs[dk] as unknown as CloudDoc<T> | null) ?? null);
+          }
+        }
+        self._sessionCallCount += 1;
+        return inner.loadDoc<T>(collection, key);
+      },
+      saveDoc: <T>(collection: string, key: string, data: T): Promise<boolean> => {
+        self._sessionCallCount += 1;
+        return inner.saveDoc<T>(collection, key, data);
+      },
+    };
+    if (typeof inner.ensureSession === 'function') {
+      scoped.ensureSession = async (): Promise<UserSession> => {
+        if (self._pullActive && self._pullSession) return self._pullSession;
+        self._sessionCallCount += 1;
+        return inner.ensureSession!();
+      };
+    }
+    if (typeof inner.getServerTime === 'function') {
+      scoped.getServerTime = async (): Promise<number | null> => {
+        self._sessionCallCount += 1;
+        return inner.getServerTime!();
+      };
+    }
+    if (typeof inner.saveDocWithResult === 'function') {
+      scoped.saveDocWithResult = async <T>(
+        collection: string,
+        key: string,
+        data: T,
+        opts?: SaveDocOptions,
+      ): Promise<SaveDocResult<T>> => {
+        const dk = `${collection}::${key}`;
+        const buffered = self._pushResults[dk];
+        if (buffered !== undefined) {
+          delete self._pushResults[dk];
+          return buffered as SaveDocResult<T>;
+        }
+        self._sessionCallCount += 1;
+        return inner.saveDocWithResult!<T>(collection, key, data, opts);
+      };
+    }
+    if (typeof inner.invoke === 'function') {
+      scoped.invoke = async <TReq = unknown, TRes = unknown>(
+        action: string,
+        payload?: TReq,
+      ) => {
+        self._sessionCallCount += 1;
+        return inner.invoke!<TReq, TRes>(action, payload);
+      };
+    }
+    if (typeof inner.fetchRemoteConfig === 'function') {
+      scoped.fetchRemoteConfig = async (): Promise<Readonly<Record<string, unknown>>> => {
+        self._sessionCallCount += 1;
+        return inner.fetchRemoteConfig!();
+      };
+    }
+    if (typeof inner.fetchAnnouncements === 'function') {
+      scoped.fetchAnnouncements = async (): Promise<readonly AnnouncementEntry[]> => {
+        self._sessionCallCount += 1;
+        return inner.fetchAnnouncements!();
+      };
+    }
+    return scoped;
+  }
+
+  /** 从本地持久化缓存恢复 config/announcements + 指纹（JSON 容错不抛错）。 */
+  private _restoreLiveOpsCache(): void {
+    try {
+      const raw = this._storage.get(CLOUD_LIVEOPS_CACHE_KEY);
+      if (!raw || typeof raw !== 'string') return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      const rec = parsed as LiveOpsCacheRecord;
+      if (rec.config && typeof rec.config === 'object' && !Array.isArray(rec.config)) {
+        this._remoteConfig = rec.config;
+      }
+      if (typeof rec.configHash === 'string') this._configHash = rec.configHash;
+      if (Array.isArray(rec.announcements)) {
+        this._remoteAnnouncements = normalizeRemoteAnnouncements(rec.announcements);
+      }
+      if (typeof rec.announcementsHash === 'string') this._announcementsHash = rec.announcementsHash;
+    } catch {
+      /* 脏缓存 ⇒ 静默保持空态 */
+    }
+  }
+
+  /** 持久化公共数据缓存（写失败静默，⛔ 不影响玩法）。 */
+  private _persistLiveOpsCache(): void {
+    try {
+      const rec: LiveOpsCacheRecord = {
+        config: this._remoteConfig,
+        configHash: this._configHash,
+        announcements: this._remoteAnnouncements,
+        announcementsHash: this._announcementsHash,
+      };
+      this._storage.set(CLOUD_LIVEOPS_CACHE_KEY, JSON.stringify(rec));
+    } catch {
+      /* 静默 */
+    }
+  }
+
+  /** config/公告落定后：刷新策略 + 持久化缓存 + 记录已同步内容指纹。 */
+  private _afterLiveOpsSynced(): void {
+    this._policy = parseCloudSyncPolicy(this._remoteConfig, this._policyDefaults);
+    this._persistLiveOpsCache();
+    this._recordSyncedHashes();
+  }
+
+  /**
+   * 记录“远端已确认内容”的指纹：仅当该侧不脏（本地 == 远端）时记录，
+   * 脏侧（本地领先 / 上个会话遗留未传）清空指纹 ⇒ 后续 flush 必上传。
+   */
+  private _recordSyncedHashes(): void {
+    this._lastSyncedHash.progress = this.progressStore.isDirty
+      ? undefined
+      : stableContentHash(this._progressSave.data);
+    this._lastSyncedHash.meta = this.metaStore.isDirty
+      ? undefined
+      : stableContentHash(this._metaSaveRef.data);
+  }
+
+  /** Ensure session/clock calibration and pull+merge both saves cleanly（聚合主路径 + 兼容回退）。 */
   async syncOnBoot(): Promise<void> {
+    if (this._bootInFlight !== null) return this._bootInFlight;
+    const task = this._doSyncOnBoot().finally(() => {
+      this._bootInFlight = null;
+    });
+    this._bootInFlight = task;
+    return task;
+  }
+
+  private async _doSyncOnBoot(): Promise<void> {
+    if (typeof this._cloudRaw.invoke === 'function' && this._cloudRaw.isAvailable()) {
+      let res: { ok: boolean; data?: BootSyncResponseWire; code?: string } | null = null;
+      this._sessionCallCount += 1;
+      try {
+        res = await this._cloudRaw.invoke<
+          { docs: { collection: string; key: string }[]; configHash?: string; announcementsHash?: string },
+          BootSyncResponseWire
+        >('boot.sync', {
+          docs: [
+            { collection: PROGRESS_COLLECTION, key: PROGRESS_DOC_KEY },
+            { collection: META_COLLECTION, key: META_DOC_KEY },
+          ],
+          ...(this._configHash ? { configHash: this._configHash } : {}),
+          ...(this._announcementsHash ? { announcementsHash: this._announcementsHash } : {}),
+        });
+      } catch {
+        // 网络失败/抛错 ⇒ 静默保留本地存档与本地缓存，永不阻塞开局。
+        return;
+      }
+      if (res && res.ok && res.data && typeof res.data === 'object') {
+        // 响应形状校验：缺 `session.uid` / `docs` ⇒ 视为“网关不支持聚合”，回退旧接口
+        //（防退化响应静默吞掉公告/开关腿）。
+        const d = res.data;
+        const usable =
+          Boolean(d.session) &&
+          typeof (d.session as { uid?: unknown }).uid === 'string' &&
+          d.docs !== undefined &&
+          typeof d.docs === 'object';
+        if (usable) {
+          await this._applyBootSync(d);
+          return;
+        }
+        await this._legacySyncOnBoot();
+        return;
+      }
+      // 老网关 `UNKNOWN_ACTION` ⇒ 回退旧 5 次接口；其余错误码 ⇒ 静默保本地。
+      if (!res || res.code !== 'UNKNOWN_ACTION') return;
+    }
+    await this._legacySyncOnBoot();
+  }
+
+  /** 聚合响应装入一次性预取缓冲 ⇒ `ensureSession`/`pullAndMerge` 全命中内存（0 额外网络）。 */
+  private async _applyBootSync(data: BootSyncResponseWire): Promise<void> {
+    const s = data.session;
+    if (
+      s &&
+      typeof s.uid === 'string' &&
+      s.uid &&
+      typeof s.serverTimeMs === 'number' &&
+      Number.isFinite(s.serverTimeMs)
+    ) {
+      this._pullSession = {
+        uid: s.uid,
+        channel: (typeof s.channel === 'string' ? s.channel : 'unknown') as UserSession['channel'],
+        ...(typeof s.token === 'string' ? { token: s.token } : {}),
+        serverTimeMs: s.serverTimeMs,
+        isGuest: Boolean(s.isGuest),
+      };
+    } else {
+      this._pullSession = null;
+    }
+    this._pullDocs = data.docs && typeof data.docs === 'object' ? data.docs : {};
+    this._pullActive = true;
+    try {
+      await this.sessions.ensureSession();
+      await Promise.all([this.progressStore.pullAndMerge(), this.metaStore.pullAndMerge()]);
+    } finally {
+      this._pullActive = false;
+      this._pullSession = null;
+      this._pullDocs = null;
+    }
+
+    // config：`notModified` ⇒ 沿用本地缓存值；否则采纳新值并回调宿主。
+    if (data.configNotModified !== true) {
+      const cfg = data.config;
+      if (cfg && typeof cfg === 'object' && !Array.isArray(cfg)) {
+        this._remoteConfig = cfg as Readonly<Record<string, unknown>>;
+      }
+    }
+    if (typeof data.configHash === 'string' && data.configHash) {
+      this._configHash = data.configHash;
+    }
+    this._opts.onRemoteConfigUpdated?.(this._remoteConfig);
+
+    // announcements 同口径（脏数据过滤 + 保序）。
+    if (data.announcementsNotModified !== true && Array.isArray(data.announcements)) {
+      this._remoteAnnouncements = normalizeRemoteAnnouncements(data.announcements);
+    }
+    if (typeof data.announcementsHash === 'string' && data.announcementsHash) {
+      this._announcementsHash = data.announcementsHash;
+    }
+    this._opts.onAnnouncementsUpdated?.(this._remoteAnnouncements);
+
+    this._afterLiveOpsSynced();
+  }
+
+  /** 旧 5 次接口路径（老网关 / 无 `invoke` 能力 ⇒ 零中断兼容）。 */
+  private async _legacySyncOnBoot(): Promise<void> {
     await this.sessions.ensureSession();
     await Promise.all([
       this.progressStore.pullAndMerge(),
@@ -422,6 +913,7 @@ export class BeadsCloudSyncController {
       this._fetchAnnouncementsSafe(),
       this._fetchRemoteConfigSafe(),
     ]);
+    this._afterLiveOpsSynced();
   }
 
   /** 公告腿独立 try/catch：脏数据过滤、拉取失败静默，⛔ 绝不阻断存档同步（TODO-CLD-04）。 */
@@ -431,6 +923,7 @@ export class BeadsCloudSyncController {
       if (!raw) return;
       const list = normalizeRemoteAnnouncements(raw);
       this._remoteAnnouncements = list;
+      this._announcementsHash = stableContentHash(list);
       this._opts.onAnnouncementsUpdated?.(list);
     } catch {
       /* 断网 / 云函数未部署 ⇒ 静默回退本地表 */
@@ -443,6 +936,7 @@ export class BeadsCloudSyncController {
       const cfg = await this._cloud.fetchRemoteConfig?.();
       if (!cfg || typeof cfg !== 'object' || Array.isArray(cfg)) return;
       this._remoteConfig = cfg;
+      this._configHash = stableContentHash(cfg);
       this._opts.onRemoteConfigUpdated?.(cfg);
     } catch {
       /* 静默回退空配置 */
@@ -451,22 +945,244 @@ export class BeadsCloudSyncController {
 
   markProgressDirty(): void {
     this.progressStore.markDirty();
+    this._debounceRemainingMs = this._policy.debounceMs;
   }
 
   markMetaDirty(): void {
     this.metaStore.markDirty();
+    this._debounceRemainingMs = this._policy.debounceMs;
   }
 
+  /**
+   * 控制器级防抖（热路径零分配）：仅当可写、至少一侧脏、无在途 flush 且预算未耗尽时
+   * 递减计时；满足 `debounceMs` + `minSyncIntervalMs` 后触发单次 `flushNow()`。
+   * ⛔ 不驱动双 `SyncedSaveStore.tick()`（避免拆散成 2 次独立 `doc.save`）。
+   */
   tick(dtMs: number): void {
-    this.progressStore.tick(dtMs);
-    this.metaStore.tick(dtMs);
+    if (this._policy.mode !== 'full') return;
+    if (this._flushInFlight !== null) return;
+    if (!this.progressStore.isDirty && !this.metaStore.isDirty) return;
+    if (this._sessionCallCount >= this._policy.maxCallsPerSession) return;
+    if (!Number.isFinite(dtMs) || dtMs <= 0) return;
+
+    if (this._backoffRemainingMs > 0) {
+      this._backoffRemainingMs = Math.max(0, this._backoffRemainingMs - dtMs);
+      return;
+    }
+    if (this._debounceRemainingMs > 0) {
+      this._debounceRemainingMs = Math.max(0, this._debounceRemainingMs - dtMs);
+      return;
+    }
+    if (this._lastSyncAt >= 0 && this._clockRef() - this._lastSyncAt < this._policy.minSyncIntervalMs) {
+      return;
+    }
+    void this.flushNow();
   }
 
+  /**
+   * 打包写回：熔断门 ⇒ 预算门 ⇒ 差异哈希跳过 ⇒ 单次 `doc.batchSave`（超时竞速，
+   * `finally` 必 `clearTimeout`）⇒ 预提交缓冲喂 `store.flush()` 落账（0 额外网络）；
+   * 老网关 `UNKNOWN_ACTION` ⇒ 逐个 `store.flush()` 回退。永不抛错。
+   */
   async flushNow(force = false): Promise<boolean> {
+    if (this._flushInFlight !== null) return this._flushInFlight;
+    const task = this._doFlush(force).finally(() => {
+      this._flushInFlight = null;
+    });
+    this._flushInFlight = task;
+    return task;
+  }
+
+  private async _doFlush(force: boolean): Promise<boolean> {
+    // 熔断：'readonly' / 'disabled' ⇒ 拦截写档（dirty 本地保留不丢，0 云调用）。
+    if (this._policy.mode !== 'full') return false;
+    // 预算护栏：超限拦截非必要写回，每会话至多 1 次回调。
+    if (this._sessionCallCount >= this._policy.maxCallsPerSession) {
+      this._fireQuotaGuard();
+      return false;
+    }
+
+    const needProgress = force || this.progressStore.isDirty;
+    const needMeta = force || this.metaStore.isDirty;
+    if (!needProgress && !needMeta) return true;
+
+    let uploadProgress = needProgress;
+    let uploadMeta = needMeta;
+    // 写前差异哈希跳过：内容无实质变动 ⇒ 预提交缓冲清脏，0 云调用。
+    if (
+      uploadProgress &&
+      !force &&
+      this._lastSyncedHash.progress !== undefined &&
+      stableContentHash(this._progressSave.data) === this._lastSyncedHash.progress
+    ) {
+      uploadProgress = false;
+      await this._clearDirtyWithoutNetwork(this.progressStore, PROGRESS_COLLECTION, PROGRESS_DOC_KEY);
+    }
+    if (
+      uploadMeta &&
+      !force &&
+      this._lastSyncedHash.meta !== undefined &&
+      stableContentHash(this._metaSaveRef.data) === this._lastSyncedHash.meta
+    ) {
+      uploadMeta = false;
+      await this._clearDirtyWithoutNetwork(this.metaStore, META_COLLECTION, META_DOC_KEY);
+    }
+    if (!uploadProgress && !uploadMeta) return true;
+
+    const items: BatchSaveItemWire[] = [];
+    if (uploadProgress) {
+      items.push({
+        collection: PROGRESS_COLLECTION,
+        key: PROGRESS_DOC_KEY,
+        data: this._progressSave.data,
+        ...(this.progressStore.revision !== undefined ? { expectedRevision: this.progressStore.revision } : {}),
+      });
+    }
+    if (uploadMeta) {
+      items.push({
+        collection: META_COLLECTION,
+        key: META_DOC_KEY,
+        data: this._metaSaveRef.data,
+        ...(this.metaStore.revision !== undefined ? { expectedRevision: this.metaStore.revision } : {}),
+      });
+    }
+
+    if (typeof this._cloudRaw.invoke === 'function' && this._cloudRaw.isAvailable()) {
+      this._sessionCallCount += 1;
+      let res: { ok: boolean; data?: { results?: unknown }; code?: string } | null = null;
+      try {
+        res = await this._invokeWithTimeout(
+          () => this._cloudRaw.invoke!<{ items: BatchSaveItemWire[] }, { results?: unknown }>(
+            'doc.batchSave',
+            { items },
+          ),
+          this._flushTimeoutMs,
+        );
+      } catch {
+        res = null;
+      }
+      if (res && res.ok && res.data && Array.isArray(res.data.results)) {
+        this._failureCount = 0;
+        this._backoffRemainingMs = 0;
+        this._lastSyncAt = this._clockRef();
+        const results = res.data.results as BatchSaveItemResultWire[];
+        let allOk = true;
+        for (let i = 0; i < results.length; i += 1) {
+          const r = results[i]!;
+          const target = this._resolveSlot(r.collection, r.key);
+          if (!target) continue;
+          this._pushResults[`${String(r.collection)}::${String(r.key)}`] = {
+            ok: r.ok === true,
+            ...(typeof r.revision === 'string' ? { revision: r.revision } : {}),
+            ...(typeof r.conflict === 'boolean' ? { conflict: r.conflict } : {}),
+            ...(r.serverDoc && typeof r.serverDoc === 'object'
+              ? { serverDoc: r.serverDoc as CloudDoc<unknown> }
+              : {}),
+            ...(typeof r.error === 'string' ? { error: r.error } : {}),
+          };
+          // store.flush() 消费预提交结果：成功 ⇒ 落 revision/清脏/持久化 __sync；
+          // 冲突 ⇒ store 内部 CRDT 合并 + 1 次真实 doc.save 重试（计入预算）。
+          const ok = await target.store.flush(true);
+          if (ok) {
+            target.setSyncedHash(stableContentHash(target.save.data));
+          } else {
+            allOk = false;
+          }
+        }
+        return allOk;
+      }
+      if (!res || res.code !== 'UNKNOWN_ACTION') {
+        // 超时 / 网络失败 / 整批拒写 ⇒ 保留 dirty + 控制器级退避（2s→4s→…→60s）。
+        this._recordFlushFailure();
+        return false;
+      }
+      // 老网关 ⇒ 逐个 store.flush() 回退（真实 doc.save，经 scoped 计入预算）。
+    }
+
     const results = await Promise.all([
-      this.progressStore.flush(force),
-      this.metaStore.flush(force),
+      uploadProgress ? this.progressStore.flush(true) : Promise.resolve(true),
+      uploadMeta ? this.metaStore.flush(true) : Promise.resolve(true),
     ]);
-    return results[0] && results[1];
+    const ok = results[0] === true && results[1] === true;
+    this._lastSyncAt = this._clockRef();
+    if (ok) {
+      if (uploadProgress) this._lastSyncedHash.progress = stableContentHash(this._progressSave.data);
+      if (uploadMeta) this._lastSyncedHash.meta = stableContentHash(this._metaSaveRef.data);
+      this._failureCount = 0;
+      this._backoffRemainingMs = 0;
+    } else {
+      this._recordFlushFailure();
+    }
+    return ok;
+  }
+
+  /** 按 `(collection, key)` 解析目标槽位；未知键 ⇒ null（脏结果直接丢弃）。 */
+  private _resolveSlot(
+    collection: unknown,
+    key: unknown,
+  ): {
+    store: FlushableStore;
+    save: { readonly data: unknown };
+    setSyncedHash: (h: string) => void;
+  } | null {
+    if (collection === PROGRESS_COLLECTION && key === PROGRESS_DOC_KEY) {
+      return {
+        store: this.progressStore,
+        save: this._progressSave,
+        setSyncedHash: (h: string) => {
+          this._lastSyncedHash.progress = h;
+        },
+      };
+    }
+    if (collection === META_COLLECTION && key === META_DOC_KEY) {
+      return {
+        store: this.metaStore,
+        save: this._metaSaveRef,
+        setSyncedHash: (h: string) => {
+          this._lastSyncedHash.meta = h;
+        },
+      };
+    }
+    return null;
+  }
+
+  /** 差异跳过清脏：预提交缓冲喂 `store.flush(true)` ⇒ 0 云调用持久化 `__sync`。 */
+  private async _clearDirtyWithoutNetwork(
+    store: FlushableStore,
+    collection: string,
+    key: string,
+  ): Promise<void> {
+    this._pushResults[`${collection}::${key}`] = {
+      ok: true,
+      ...(store.revision !== undefined ? { revision: store.revision } : {}),
+    };
+    await store.flush(true);
+  }
+
+  /** 超时竞速：`finally` 必 `clearTimeout`（⛔ 零残留定时器）；超时 ⇒ resolve `null`。 */
+  private _invokeWithTimeout<T>(fn: () => Promise<T>, ms: number): Promise<T | null> {
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const timeout = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), ms);
+    });
+    return Promise.race([fn(), timeout]).finally(() => {
+      if (timer !== null) clearTimeout(timer);
+    });
+  }
+
+  private _recordFlushFailure(): void {
+    this._failureCount += 1;
+    const exp = Math.min(this._failureCount - 1, 5);
+    this._backoffRemainingMs = Math.min(60_000, 2_000 * Math.pow(2, exp));
+  }
+
+  private _fireQuotaGuard(): void {
+    if (this._quotaGuardFired) return;
+    this._quotaGuardFired = true;
+    this._opts.onQuotaGuardTriggered?.({
+      sessionCalls: this._sessionCallCount,
+      limit: this._policy.maxCallsPerSession,
+      mode: this._policy.mode,
+    });
   }
 }
