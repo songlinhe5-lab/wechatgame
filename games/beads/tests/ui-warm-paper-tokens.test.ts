@@ -23,7 +23,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, contrastRatio, luminance, withAlpha } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, contrastRatio, luminance, mixWith, withAlpha } from '../src/view/palette.js';
+import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import {
     EXPAND_BTN_H,
     EXPAND_BTN_W,
@@ -54,6 +55,18 @@ function hsbSaturation(hex: string): number {
 function lumaDeltaPercent(a: string, b: string): number {
     return Math.abs(luminance(a) - luminance(b)) * 100;
 }
+
+/** `[WXG-T-1261]` 木面渐变 stop 集合（沿 T-1249 判据模式：按 `drawSmoothVerticalGradient` 同参同序推导，⛔ 零字面 hex）。 */
+function gradStops(top: string, mid: string, bot: string): string[] {
+    const out: string[] = [];
+    for (let i = 0; i < 12; i += 1) {
+        const t = (i + 0.5) / 12;
+        out.push(t < 0.5 ? mixWith(top, mid, t * 2) : mixWith(mid, bot, (t - 0.5) * 2));
+    }
+    return out;
+}
+const CONFIRM_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.confirmTop, WOOD_CONTROL_INK.confirmBg, WOOD_CONTROL_INK.confirmBot);
+const CANCEL_GRAD_STOPS = gradStops(WOOD_CONTROL_INK.cancelTop, WOOD_CONTROL_INK.cancelBg, WOOD_CONTROL_INK.cancelBot);
 
 /** 封箱同构夹具（`bead-style-seal-recapture.ts::halfBoardHarness` 逐字同构，⛔ 另造夹具）。 */
 function sealStyleHarness(): Harness {
@@ -149,18 +162,24 @@ describe('[EP12-S2] 控件语言 token 批：逐值对齐 tokens.md §1「新」
         expect(woodFace, 'btn_expand 面走 drawButton(\'wood\')（woodFace，非旧 EXPAND_BTN_INK 直填）').toBeDefined();
 
         const card = powerupCardRects()[0]!;
+        // `[WXG-T-1261]` 方案 D 道具卡 = 9s 暖木外框 + 暖亚麻内衬 ⇒ 描边真值迁 `linenBorder`
+        //（旧 `panelBorder` 冷边腿随卡面改版退场，暖化语义不削弱：仍钉「卡描边为暖族单源」）。
         const face = cmds.find(
-            (c) => c.kind === 'rect' && c.x === card.x && c.y === card.bottom && c.stroke === DEFAULT_PALETTE.panelBorder,
+            (c) =>
+                c.kind === 'rect' &&
+                c.x === card.x + 10 &&
+                c.y === card.bottom + 10 &&
+                c.stroke === withAlpha(WOOD_CONTROL_INK.linenBorder, 0.9),
         );
-        expect(face, '道具卡描边改读 panelBorder（旧 slotBorder 冷边退出）').toBeDefined();
+        expect(face, '道具卡内衬描边读 linenBorder（方案 D 暖族单源）').toBeDefined();
         const shadow = cmds.find(
             (c) =>
                 c.kind === 'rect' &&
                 c.x === card.x &&
                 c.y === card.bottom - 3 &&
-                c.fill === withAlpha(DEFAULT_PALETTE.shadowInk, UI_CONTAINER.shadowAlphaCard),
+                c.fill === withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.3),
         );
-        expect(shadow, '道具卡投影墨暖化 shadowInk').toBeDefined();
+        expect(shadow, '道具卡投影 = 方案 D 木框族暖墨 btnDropShadow（`drawWoodFrame9s` 单源）').toBeDefined();
     });
 });
 
@@ -186,9 +205,18 @@ describe('WXG-T-268 EP12-S4 弹窗族换肤（screens.md S2/S3/S4 · paused/clea
             cmds.some((c) => c.kind === 'rect' && c.fill === withAlpha(DEFAULT_PALETTE.shadowInk, UI_CONTAINER.shadowAlphaPanel)),
             '暂停面板 = drawPaperPanel（暖墨投影）',
         ).toBe(true);
-        // 同一 #8A5B34 fill：旧版仅主钮 1 枚（accentPrimary），新版主钮木化 + ≥1 枚选中 chip ⇒ ≥2
-        const woodRects = cmds.filter((c) => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.woodFace);
-        expect(woodRects.length, '主钮木化 + 至少一枚选中 chip 木底').toBeGreaterThanOrEqual(2);
+        // 同一木族：`[WXG-T-1261]` 主钮已迁木面渐变族（T-1249 同型 + pause 底行 confirm→cancel 勘误，
+        // 平铺 `woodFace` rect 不再整段存在）⇒ 双腿分钉：① 主钮 = confirm/cancel 渐变 stop 面 ≥1 枚；
+        // ② 选中 chip 仍平铺木底 `woodFace` ≥1 枚。
+        const gradRects = cmds.filter(
+            (c) =>
+                c.kind === 'rect' &&
+                typeof c.fill === 'string' &&
+                (CONFIRM_GRAD_STOPS.includes(c.fill) || CANCEL_GRAD_STOPS.includes(c.fill)),
+        );
+        expect(gradRects.length, '主钮木化（木面渐变族面在册）').toBeGreaterThanOrEqual(1);
+        const chipWood = cmds.filter((c) => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.woodFace);
+        expect(chipWood.length, '至少一枚选中 chip 木底（woodFace 平铺）').toBeGreaterThanOrEqual(1);
     });
 
     it('fail：续时主钮禁用态（watchingAd）走 woodFaceDisabled，旧 α0.35 蒙版 hack 退出', () => {

@@ -195,16 +195,16 @@ describe('`[WXG-T-1119/1121]` 归因开关位', () => {
         const r = rig();
         r.play.setDebugInfo(true);
         const base = r.render();
-        // 基线三块都在：托盘「扩展」钮 / 道具卡名 / 顶栏 LV 徽章。
+        // 基线三块都在：托盘「扩展」钮 / 道具卡名 / 顶栏关标（`[WXG-T-1261]` 随 T-1254 改「第X-X关 …」）。
         expect(base.text).toContain('扩展');
         expect(base.text).toContain('熨贴片');
-        expect(base.text).toContain('LV ');
+        expect(base.text).toContain('第1-1关');
 
         r.play.toggleDebugFlag(DBG_HIDE_TRAY);
         const tray = r.render();
         expect(tray.text).not.toContain('扩展'); // 托盘 + 扩展钮整块不画
         expect(tray.text).toContain('熨贴片'); // 其它块不受牵连
-        expect(tray.text).toContain('LV ');
+        expect(tray.text).toContain('第1-1关');
         expect(tray.count).toBeLessThan(base.count);
         r.play.toggleDebugFlag(DBG_HIDE_TRAY);
 
@@ -212,13 +212,13 @@ describe('`[WXG-T-1119/1121]` 归因开关位', () => {
         const cards = r.render();
         expect(cards.text).not.toContain('熨贴片');
         expect(cards.text).toContain('扩展');
-        expect(cards.text).toContain('LV ');
+        expect(cards.text).toContain('第1-1关');
         expect(cards.count).toBeLessThan(base.count);
         r.play.toggleDebugFlag(DBG_HIDE_CARDS);
 
         r.play.toggleDebugFlag(DBG_HIDE_TOPBAR);
         const top = r.render();
-        expect(top.text).not.toContain('LV ');
+        expect(top.text).not.toContain('第1-1关');
         expect(top.text).toContain('扩展');
         expect(top.text).toContain('熨贴片');
         expect(top.count).toBeLessThan(base.count);
@@ -229,7 +229,7 @@ describe('`[WXG-T-1119/1121]` 归因开关位', () => {
         const all = r.render();
         expect(all.text).not.toContain('扩展');
         expect(all.text).not.toContain('熨贴片');
-        expect(all.text).not.toContain('LV ');
+        expect(all.text).not.toContain('第1-1关');
         // 倒计时（`mm:ss`）也必须一并消失 —— 真机上曾出现「胶囊底没了、时间字还在」的残留，
         // 这里钉死「模型里本来就没有这行字」，把问题锁在宿主通道而不是视图。
         expect(all.text).not.toMatch(/\d{2}:\d{2}/);

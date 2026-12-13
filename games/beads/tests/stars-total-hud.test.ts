@@ -1,17 +1,16 @@
 /**
- * EP14-S2 · 主界面总星数显示（R6/R8 显示腿，沿立项号 WXG-T-288）
+ * EP14-S2 · 总星数快照腿（R6 数值 + L5 只读；R8 显示腿已退场，见下）
  * ─────────────────────────────────────────────────────────────────────────────
  * 判据真源（⛔ 本文件零新判据）：
  *  - `games/beads/design/proposals/star-collect-rule.md` **R6**：总星数 = Σ 各关**历史最高**星
  *    （`starsByLevel` 零改动）；重玩刷出不比历史更高的星 ⇒ 总数不涨（防无限肝）；
- *  - 同文 **R8**：主界面显示总星数（新增 UI 位，落位与分母 `[待 UX 批]` ⇒ 本批按 Story 口径走 `★n` 最小臂，
- *    ⛔ 不自造 `/27` 分母，那随 EP14-S4 / §6-T1 定）；
+ *  - **R8 显示腿退场裁定（WXG-T-1261 · 用户 2026-12-13 拍板「确认退场」）**：方案 D 对局顶栏
+ *    （闹钟胶囊 + 齿轮 + 关标，T-1248/1254 批链）**不含总星数位** ⇒ 对局 HUD 恒零 `★N` 上屏；
+ *    `starsTotal` 快照字段保留供菜单/结算消费。视觉变更已登记
+ *    `docs/architecture/ui-architecture-beads.md §12`（UI-30 补登（包 4）行）。
+ *    本文件负臂钉「HUD 不上屏」防无声回流；星数显示口径归菜单/结算轨。
  *  - `design/gdd/score-combo.md §2`（v1.78 行）「总星数 = Σ 各关历史最高（`starsByLevel` 零改动）」；
  *  - 控制清单 **L5** + 热路径零分配：数值只在快照构造里算，`update` 不 new/不 map。
- *
- * Story 的 DoD 三条 = 快照只读 + 零分配 + 数值 = Σ 最高（含「重玩不超历史则不涨」反例臂）。
- * ⚠ 口径登记：`meta-ui` / `score-combo` 的 §8 无「总星数显示」专条 ⇒ 判据取 §2 行 + R6/R8，
- *   本批不新增 §8 条目（新增属设计轨）。
  */
 
 import { describe, expect, it } from 'vitest';
@@ -20,7 +19,6 @@ import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import { createBeadsHarness, placeColor, simpleTestLevel } from './helpers';
-import { HUD_BAND } from '../src/config/tuning.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import type { Harness } from './helpers';
 import { renderPlayFrame } from '../src/ui/play-binding.js';
@@ -55,18 +53,17 @@ const starText = (game: BeadsGame): Extract<DrawCommand, { kind: 'text' }> | und
         (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text' && /^★\d+$/.test(c.text),
     );
 
-describe('EP14-S2 总星数快照与 HUD（R6/R8）', () => {
-    it('新开档 = 0★，HUD 画 `★0`，且快照对象身份跨帧不变（L5 只读、不新建）', () => {
+describe('EP14-S2 总星数快照与 HUD 退场（R6 + WXG-T-1261 裁定）', () => {
+    it('新开档 = 0★，HUD 恒零 `★N` 上屏（R8 退场负臂），且快照对象身份跨帧不变（L5 只读、不新建）', () => {
         const h = harness('wxgame.beads.test.stars-total.fresh');
         expect(h.game.snapshot.starsTotal).toBe(0);
-        const t = starText(h.game);
-        expect(t?.text).toBe('★0');
+        expect(starText(h.game), '方案 D 顶栏不含总星数位 ⇒ HUD 不得再上屏 ★N').toBeUndefined();
         // 连续两帧：同一快照引用（视图只读消费，⛔ 不逐帧新建）。
         renderPlayFrame(h.game, new RenderModelBuilder(750, 1334));
         expect(h.game.snapshot).toBe(h.game.snapshot);
     });
 
-    it('Σ 各关历史最高：两关各 3★ ⇒ 总数 6，HUD 同值', () => {
+    it('Σ 各关历史最高：两关各 3★ ⇒ 总数 6（快照腿），HUD 仍零上屏', () => {
         const h = harness('wxgame.beads.test.stars-total.sum');
         fillBoard(h.game);
         expect(h.game.phase).toBe('level-clear');
@@ -74,7 +71,7 @@ describe('EP14-S2 总星数快照与 HUD（R6/R8）', () => {
         h.game.goToLevel(1);
         fillBoard(h.game);
         expect(h.game.snapshot.starsTotal).toBe(6);
-        expect(starText(h.game)?.text).toBe('★6');
+        expect(starText(h.game)).toBeUndefined();
     });
 
     it('重玩刷出更低星 ⇒ 总数不涨（R6 反例臂，防无限肝）', () => {
@@ -93,15 +90,13 @@ describe('EP14-S2 总星数快照与 HUD（R6/R8）', () => {
         expect(h2.game.starsByLevelRaw[0], '本局 2★ 不覆盖历史 3★').toBe(3);
         expect(h2.game.starsByLevelRaw[1], '未碰过的 L2 仍 0★').toBe(0);
         expect(h2.game.snapshot.starsTotal, '重玩更低星 ⇒ 总数不动').toBe(3);
-        expect(starText(h2.game)?.text).toBe('★3');
+        expect(starText(h2.game)).toBeUndefined();
     });
 
-    it('落位：星数位住顶栏带内、且不压左齿轮热区（x ≥ 120）', () => {
-        const h = harness('wxgame.beads.test.stars-total.placement');
-        const t = starText(h.game)!;
-        expect(t.y).toBeGreaterThanOrEqual(HUD_BAND.yMin);
-        expect(t.y).toBeLessThanOrEqual(HUD_BAND.yMax);
-        expect(t.x).toBeGreaterThanOrEqual(120); // 齿轮 Ø48 + 88² 热区止于 x ≈ 104（view-model F7②）
+    it('退场钉死（WXG-T-1261 用户拍板）：对局帧内 `src/view` 零 `starsTotal` 消费点', () => {
+        // 负臂防回流：若未来批次要在对局 HUD 恢复星位，须先改本判据 + §12 补登，⛔ 静默上屏。
+        const src = SRC('view/play-page.ts');
+        expect(src).not.toContain('starsTotal');
     });
 });
 

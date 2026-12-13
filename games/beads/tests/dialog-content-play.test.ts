@@ -29,7 +29,7 @@ import {
 } from '../src/config/tuning.js';
 import { DIALOG_BUTTON_ROW, DIALOG_CONTENT_TEXTURES, DIALOG_PRESETS, computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, STAR_GOLD } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, POWERUP_BADGE_GLYPH, STAR_GOLD } from '../src/view/palette.js';
 import { estimateLabelWidth, WOOD_CONTENT_BG, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import {
@@ -514,7 +514,7 @@ describe('WXG-T-1247 Scenario 2 · P08a 回放结束条', () => {
 
 // ────────────────────────────────── T-Fix-04② · play 页广告角标双腿（spec §3.2-5）
 
-describe('WXG-T-1247 T-Fix-04② · play 页 adIcon 广告标双腿', () => {
+describe('WXG-T-1247 T-Fix-04② · play 页 adIcon 广告标双腿（WXG-T-1261 判据对齐方案 D）', () => {
   function playHarness(key: string): Harness {
     const h = createBeadsHarness({ saveKey: key });
     expect(h.game.phase).toBe('playing');
@@ -522,38 +522,49 @@ describe('WXG-T-1247 T-Fix-04② · play 页 adIcon 广告标双腿', () => {
   }
   /** 免费次数全耗尽 ⇒ 三卡全落豆价档；`trayCanExpand: false` 摘除 `btn_expand` 视频位。 */
   const PRICE_TIER = { powerupFreeUses: { windowRestore: 0, randomRestore: 0, trayRestore: 0 }, trayCanExpand: false };
+  // 方案 D 实测档：btn_expand 左置广告指示 `iconSize = 24`（play-page 木钮腿）；
+  // 道具卡角标 `badgeSize = POWERUP_BADGE_SIZE + 2 = 30`（位图腿 blit / 缺图腿矢量同尺寸）。
+  const EXPAND_ICON = 24;
+  const CARD_BADGE = POWERUP_BADGE_SIZE + 2;
 
-  it('真腿：btn_expand + 免费道具卡 adIcon blit ≥1 且统一 28²', () => {
+  it('真腿：btn_expand adIcon blit 24²，免费卡零 adIcon（数字角标腿）', () => {
     const h = playHarness('wxgame.beads.test.dcp-play-ad-true');
     setMenuBitmapResolver(() => true);
     const icon = blits(render(h), DIALOG_CONTENT_TEXTURES.adIcon);
-    expect(icon.length, '真腿 adIcon blit ≥1').toBeGreaterThanOrEqual(1);
+    expect(icon.length, '真腿 btn_expand adIcon blit ≥1').toBeGreaterThanOrEqual(1);
     for (const c of icon) {
-      expect(c.w, 'adIcon 宽 = 28').toBe(POWERUP_BADGE_SIZE);
-      expect(c.h, 'adIcon 高 = 28').toBe(POWERUP_BADGE_SIZE);
+      expect(c.w, 'adIcon 宽 = 24').toBe(EXPAND_ICON);
+      expect(c.h, 'adIcon 高 = 24').toBe(EXPAND_ICON);
     }
   });
 
-  it('豆价档：零 adIcon blit，palette.adBadge 28² 矢量角标保留', () => {
+  it('豆价档（位图）：3 卡 adIcon blit 30²，零 adBadge 矢量 rect', () => {
     const h = playHarness('wxgame.beads.test.dcp-play-ad-price');
     setMenuBitmapResolver(() => true);
     const cmds = render(h, PRICE_TIER);
-    expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon), '豆价档零 adIcon blit').toHaveLength(0);
-    const badges = rects(cmds).filter(
-      (c) => c.fill === DEFAULT_PALETTE.adBadge && c.w === POWERUP_BADGE_SIZE && c.h === POWERUP_BADGE_SIZE,
-    );
-    expect(badges.length, '3 卡豆价矢量角标在册').toBeGreaterThanOrEqual(3);
+    const icon = blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon);
+    expect(icon.length, '豆价档位图腿 3 卡 adIcon blit ≥3').toBeGreaterThanOrEqual(3);
+    for (const c of icon) {
+      expect(c.w, '卡角标 adIcon 宽 = 30').toBe(CARD_BADGE);
+      expect(c.h, '卡角标 adIcon 高 = 30').toBe(CARD_BADGE);
+    }
+    const badges = rects(cmds).filter((c) => c.fill === DEFAULT_PALETTE.adBadge);
+    expect(badges, '位图腿零 adBadge 矢量角标').toHaveLength(0);
   });
 
-  it('假腿（缺图）：零 adIcon blit，adBadge 28² 矢量 + ▶ 多边形保留', () => {
+  it('假腿（缺图·豆价档）：零 adIcon blit，adBadge 30² 矢量 + ▶ 图元在册', () => {
     const h = playHarness('wxgame.beads.test.dcp-play-ad-false');
     setMenuBitmapResolver(() => false);
-    const cmds = render(h);
+    const cmds = render(h, PRICE_TIER);
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon), '假腿零 adIcon blit').toHaveLength(0);
     const badges = rects(cmds).filter(
-      (c) => c.fill === DEFAULT_PALETTE.adBadge && c.w === POWERUP_BADGE_SIZE && c.h === POWERUP_BADGE_SIZE,
+      (c) => c.fill === DEFAULT_PALETTE.adBadge && c.w === CARD_BADGE && c.h === CARD_BADGE,
     );
-    expect(badges.length, '免费卡 + btn_expand 矢量角标在册').toBeGreaterThanOrEqual(3);
+    expect(badges.length, '3 卡豆价矢量角标在册').toBeGreaterThanOrEqual(3);
+    const glyphs = cmds.filter(
+      (c) => c.kind === 'polygon' && (c as { fill?: unknown }).fill === POWERUP_BADGE_GLYPH,
+    );
+    expect(glyphs.length, '角标内 ▶ 播放图元在册').toBeGreaterThanOrEqual(3);
   });
 });
 

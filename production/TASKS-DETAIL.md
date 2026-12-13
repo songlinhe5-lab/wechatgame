@@ -16460,3 +16460,19 @@ tick 18.1  引 3.5  空 16.4 ms
   - `tests/powerup-buy-confirm.test.ts`：E5 面色判据对调（左钮 confirm 族 / 右钮 cancel 族 / 旧 `woodFace` 不残留）；新增「2A 严格门禁」2 例——完整观看（`settle('complete')`）⇒ 生效道具且零扣豆；skip/error ⇒ 不发奖不扣豆**保留弹窗**、改走豆子购买仍成功。
 - **验证**：`npx vitest run` 定向 2 套件 **32/32 绿**；beads `tsc --noEmit` 绿；beads 全量 2706 通过 / **20 失败** / 7 skip —— 20 失败经 `git stash` 对照**证实为 HEAD（`10d5c9e6`）既有**、与本批无关（8 文件：bead-style-seal 3 / bead-style-settings 1 / debug-flags 1 / dialog-content-play 3 / feedback-vfx 5 / stars-total-hud 4 / ui-warm-paper-tokens 2 / ux03-render-baseline 1；疑与 T-1257/1258 缩放重构后登记哨兵/源码定位门未跟更有关，待另单对齐）；金样 13 态场景不含 buyConfirm ⇒ 零漂移。
 - **遗留**：① 上述 20 例存量红待另单对齐（与 T-1249「存量红断言对齐修复队列」同型）；② 设计-实现分叉待拍板：`powerups-v2 §2.6` 流程文本「余额不足 ⇒ 轻提示、**面板不关闭**（可改选视频）」vs 实现（v1.95 起 = 关窗+轻提示，测试头注在册）——改哪侧需用户裁定；③ §2.6「面板须显示单价**与余额**」中**余额**未上屏（现只显示单价）；④ `[R]` 真机视频腿待真广告接入复验（现 weapp 通道行为以 `capabilities.ads` 位开关为准）。
+
+## WXG-T-1261
+
+**标题**：beads 全量 20 例存量红清零（方案 D 判据随迁 + 封箱 §K.5.1 复评 + HUD 总星退场裁定）
+
+**状态**：🚧 **在制（2026-12-13，Trae 修正轨）**
+
+**背景**：WXG-T-1260 收尾登记遗留①「20 例存量红待另单对齐」（8 文件，stash 对照证实 HEAD `10d5c9e6` 既有）。本轮归因实勘：方案 D 对局 HUD/弹窗族改版（T-1246..1254 批链）与 T-1257/1258 缩放重构后，旧判据测试未跟更——与 T-1249「断言对齐现渲染实现」同型（各实现批均已过盲审，属故意变更，⛔ 不改实现）。用户 2026-12-13 两问拍板：**甲 · 四批全做**；**组4 总星数 = 确认退场改判据**（方案 D 顶栏不含星位，`starsTotal` 快照字段保留供菜单/结算消费）+ §12 补登视觉变更行。
+
+**分组与处置**：
+- **组1 静态臂/锚点随迁（3）**：`ux03-render-baseline` drawGrid 后继函数锚 / `debug-flags` 关标 `'LV '`→「第X-X关 …」（T-1254）/ `feedback-vfx` BD-15 btn_expand 胶囊底→木钮 9-slice + adIcon 24² 腿。
+- **组2 判据对齐方案 D（10）**：`dialog-content-play` 3（adIcon 28→24 实测、豆价档 blit 腿、缺图腿矢量角标）/ `feedback-vfx` 4（告急脉冲改 `PLAN_D_URGENT_*` 木牌/光晕/计时字 α、E2 `LV` 小字退场、BD-10 脉冲周期口径）/ `bead-style-settings` 1（托盘 circles 0→4）/ `ui-warm-paper-tokens` 2（道具卡描边/paused chip 木底走模版预设）。
+- **组3 封箱复评（3）**：`bead-style-seal` 整帧漂移 Δtotal=118 未登记 ⇒ 官方复取器 `tests/bead-style-seal-recapture.ts` 干净锚重抓 + 流级差分归因 + `test-cases.md §K.5.1-补N` 登记 + 夹具 provenance 新键 + `recheckLedger` 入账（⛔ 手改基准，K-051/K-053）。
+- **组4 HUD 总星退场（4）**：`stars-total-hud` 判据改「快照 `starsTotal` 语义保留（Σ 历史最高/只增不减/跨帧同引用）+ 对局 HUD 恒零 `★N` 上屏」+ `ui-architecture-beads.md §12` 补登。
+
+**验证口径**：beads 全量 20 红清零（2733 例全绿或 skip）+ `pnpm run verify` 26/26。

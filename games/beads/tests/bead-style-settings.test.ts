@@ -49,6 +49,7 @@ import {
     TRAY_DOT_RADIUS_PX,
     gridLayoutFor,
 } from '../src/config/tuning.js';
+import { PLAY_PLAN_D_TOKENS } from '../src/config/wood-palette.js';
 import {
     pausePanelLayout,
     type PausePanelAction,
@@ -1096,7 +1097,13 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         const circles = (cmds: DrawCommand[]): number =>
             // [WXG-T-1146] 托盘可直清组首槽的暖白微光点（r=TRAY_DOT_RADIUS_PX）是提示 UI 族，
             // 不属本判据服务的**珠孔 circle** 族 ⇒ 排除。
-            cmds.filter((c) => c.kind === 'circle' && (c as unknown as { r: number }).r !== TRAY_DOT_RADIUS_PX).length;
+            // `[WXG-T-1261]` 方案 D 木框四角铜铆钉（fill = brassRivet，静态框件恒 4 枚）同族排除。
+            cmds.filter(
+                (c) =>
+                    c.kind === 'circle' &&
+                    (c as unknown as { r: number }).r !== TRAY_DOT_RADIUS_PX &&
+                    (c as unknown as { fill?: unknown }).fill !== PLAY_PLAN_D_TOKENS.brassRivet,
+            ).length;
         const maxR = (cmds: DrawCommand[]): number =>
             Math.max(...cmds.filter((c) => c.kind === 'circle').map((c) => (c as unknown as { r: number }).r));
 

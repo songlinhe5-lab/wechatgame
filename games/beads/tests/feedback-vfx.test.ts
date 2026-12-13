@@ -28,7 +28,6 @@ import {
     GEAR_HIT_SIZE,
     HUD_BAND,
     POWERUP_BAND,
-    POWERUP_BADGE_SIZE,
     TAP_HINT_MS,
     TRAY_BAND,
     TRAY_BASE_SLOTS,
@@ -47,7 +46,8 @@ import {
     trayLayout,
 } from '../src/config/tuning.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
-import { EXPAND_BTN_INK } from '../src/view/palette.js';
+import { EXPAND_BTN_INK, EXPAND_BTN_TEXT } from '../src/view/palette.js';
+import { PLAY_PLAN_D_TOKENS } from '../src/config/wood-palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, placeColor, simpleTestLevel, tapInFrame } from './helpers.js';
 import type { Harness } from './helpers.js';
@@ -332,29 +332,30 @@ describe('T-087 GAP-10 告急脉冲', () => {
         const snapLo: BeadsSnapshot = { ...base, urgent: true, pulseClock: 0 };
         const snapHi: BeadsSnapshot = { ...base, urgent: true, pulseClock: 500 };
 
-        const dangerText = (cmds: readonly DrawCommand[]) =>
+        // `[WXG-T-1261]` 告急锚点随方案 D 迁移：danger 红字退场 ⇒ 计时读数改 `urgentTimerText`
+        // 象牙白（α 包络语义不变：`dangerAlpha` breathe 0.6↔1 @1000ms 仍驱动该字 alpha）。
+        const urgentText = (cmds: readonly DrawCommand[]) =>
             cmds.find(
                 (c): c is Extract<DrawCommand, { kind: 'text' }> =>
-                    c.kind === 'text' && c.fill === DEFAULT_PALETTE.danger,
+                    c.kind === 'text' && c.fill === PLAY_PLAN_D_TOKENS.urgentTimerText,
             );
 
-        const lo = dangerText(renderSnap(snapLo));
-        const hi = dangerText(renderSnap(snapHi));
-        expect(lo).toBeDefined();
+        const lo = urgentText(renderSnap(snapLo));
+        const hi = urgentText(renderSnap(snapHi));
+        expect(lo, '告急计时读数在册（方案 D urgentTimerText 腿）').toBeDefined();
         expect(lo!.alpha).toBeCloseTo(0.6, 5);
         expect(hi!.alpha).toBeCloseTo(1, 5);
 
         // Non-urgent ⇒ timer text is not danger at all.
         const calm = renderSnap({ ...base, urgent: false, pulseClock: 250 });
-        expect(dangerText(calm)).toBeUndefined();
+        expect(urgentText(calm)).toBeUndefined();
 
-        // Clock icon present: a stroke-only circle outline above the grid band.
+        // 时钟图标在册：方案 D 走 `hudClock` 容器 Ø26 实体圆（fill/stroke 随脉冲 α，r=13 唯一锚）。
         expect(
             renderSnap(snapLo).some(
                 (c) =>
                     c.kind === 'circle' &&
-                    c.stroke !== undefined &&
-                    c.fill === undefined &&
+                    c.r === 13 &&
                     // v1.24 HUD 底部化（WXG-T-141）：时钟住棋盘带**下方**（y > gridTop）。
                     c.y > snapLo.gridTop,
             ),
@@ -380,8 +381,9 @@ describe('WXG-T-088 D1/E2 可访问性开关消费', () => {
         const h = createBeadsHarness({
       noAssemble: true, saveKey: 'wxgame.beads.test.t088-danger' });
         const base = h.game.snapshot;
+        // `[WXG-T-1261]` 锚点随方案 D 迁移（GAP-10 同口径）：告急脉冲 α 现驱动 `urgentTimerText` 计时字。
         const danger = (cmds: readonly DrawCommand[]) =>
-            textWith(cmds, (t) => t.fill === DEFAULT_PALETTE.danger);
+            textWith(cmds, (t) => t.fill === PLAY_PLAN_D_TOKENS.urgentTimerText);
 
         const pulsing = danger(renderSnap({ ...base, urgent: true, pulseClock: 0, reduceMotion: false }));
         const still = danger(renderSnap({ ...base, urgent: true, pulseClock: 0, reduceMotion: true }));
@@ -451,17 +453,19 @@ describe('WXG-T-088 D1/E2 可访问性开关消费', () => {
         const h = createBeadsHarness({
       noAssemble: true, saveKey: 'wxgame.beads.test.t088-large' });
         const base = h.game.snapshot;
-        const modeLabel = (snap: BeadsSnapshot) =>
-            textWith(renderSnap(snap), (t) => t.text.startsWith('LV'));
+        // `[WXG-T-1261]` `LV ` 小字随方案 D 退场（关标改 `UI_FONT.levelCellName` 恒 24 粗体、
+        // 不随档）⇒ 正文类锚点迁道具卡标签（`bodyFont(largeText, 'sub')`）。
+        const cardLabel = (snap: BeadsSnapshot) =>
+            textWith(renderSnap(snap), (t) => t.text === '熨贴片');
 
         // F7⑤（v1.3）：HUD 小字最小 28px（22px 作废，art-bible §6 / a11y E1 floor）。
-        expect(modeLabel({ ...base, largeText: false })!.font).toBe('28px sans-serif');
-        expect(modeLabel({ ...base, largeText: true })!.font).toBe('35px sans-serif'); // 28 × 1.25
+        expect(cardLabel({ ...base, largeText: false })!.font).toBe('28px sans-serif');
+        expect(cardLabel({ ...base, largeText: true })!.font).toBe('35px sans-serif'); // 28 × 1.25
 
         // 倒计时数字（正文以外）在开关下字号不变。
         const timer = (snap: BeadsSnapshot) =>
             textWith(renderSnap(snap), (t) => /^\d+:\d\d$/.test(t.text));
-        expect(timer({ ...base, largeText: true })!.font).toBe('bold 44px sans-serif');
+        expect(timer({ ...base, largeText: true })!.font).toBe('bold 34px sans-serif'); // UI_FONT.stat 恒档
     });
 });
 
@@ -686,13 +690,14 @@ describe('T-097 BD-15 btn_expand 路由与占位（input-control §2.1/§2.2 · 
 
         expect(textCmd(cmds, EXPAND_BTN_LABEL)).toBeDefined();
 
-        const badge = rects.find(
-            (r) => r.fill === DEFAULT_PALETTE.adBadge && r.w === POWERUP_BADGE_SIZE,
+        // `[WXG-T-1261]` 角标腿随方案 D 随迁：adBadge 28² 矩形角标退场 ⇒ btn_expand 木钮左置
+        // 广告指示（位图腿 = `adIcon` 24² blit；缺图腿 = ▶ 三角 polygon，`EXPAND_BTN_TEXT` 墨）。
+        // rig 无位图 resolver ⇒ 取缺图腿钉「指示图元在册」（顶点在缓冲、命令仅带 fill ⇒ 只钉存在与墨色）。
+        const glyph = cmds.find(
+            (c): c is Extract<DrawCommand, { kind: 'polygon' }> =>
+                c.kind === 'polygon' && (c as { fill?: unknown }).fill === EXPAND_BTN_TEXT,
         );
-        expect(badge).toBeDefined();
-        // 角标在胶囊内右上角（内缩 8,8）。
-        expect(badge!.x + badge!.w).toBeLessThanOrEqual(capsule!.x + capsule!.w);
-        expect(badge!.y).toBeGreaterThanOrEqual(capsule!.y);
+        expect(glyph).toBeDefined();
     });
 });
 
@@ -813,12 +818,13 @@ describe('T-097 BD-10 满槽告警面板描边', () => {
         return null;
     }
 
-    /** HUD 时钟图标 α（`GAP-10` 通道；α 在 `stroke` 的 rgba 里，与 rect.alpha 不同源）。 */
+    /** HUD 时钟图标 α（`GAP-10` 通道；`[WXG-T-1261]` 方案 D 后脉冲 α 落在时钟圆 **fill** 的 rgba，铆钉为 hex 不撞）。 */
     function hudIconAlpha(cmds: readonly DrawCommand[]): number {
         for (const c of cmds) {
             if (c.kind !== 'circle' || c.y < HUD_BAND.yMin || c.y > HUD_BAND.yMax) continue;
-            const m = /rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)/.exec(String(c.stroke ?? ''));
-            return m ? Number(m[1]) : 1;
+            const m = /rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)/.exec(String(c.fill ?? ''));
+            if (!m) continue;
+            return Number(m[1]);
         }
         return 1;
     }

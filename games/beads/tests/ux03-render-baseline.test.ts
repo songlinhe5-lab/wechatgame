@@ -545,7 +545,9 @@ describe('UX03-S6 · 源码级热路径零 per-cell/per-slot 字面量分配', (
         return src.slice(start, end);
     }
     it('drawGrid 格循环内无 `const draft = {` / `const draft: ... = {` 字面量回流', () => {
-        const grid = bodyOf('function drawGrid(', 'function drawTrayPlateShading(');
+        // `[WXG-T-1261]` 后继锚随迁：`drawTrayPlateShading` 已随方案 D 重构退场，
+        // drawGrid 现止于 `solverIsNamed`（锚点语义不变：切出 drawGrid 全函数体）。
+        const grid = bodyOf('function drawGrid(', 'function solverIsNamed(');
         expect(grid).not.toMatch(/const\s+draft\s*[:=][^=]*\{/);
         expect(grid).toContain('const draft = beadDraft;');
     });
