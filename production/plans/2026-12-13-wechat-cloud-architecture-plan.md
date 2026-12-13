@@ -30,7 +30,7 @@
   - **动作**：① 核对当前云环境（`cloud1-…5817`）的到期规则，**上线前 ≥ 7 天**切换/预购 19.9 元/月基础套餐（杜绝上线 15 天自动停服）；② 控制台将 `game-gateway` 内存固定为 **128 MB**、超时 **5s**；③ 配置月调用量 **60% / 80%** 微信推送告警与超量保护策略。
   - **核心改动**：0 代码改动。
   - **验收判据**：控制台截图/配置留档确认 128 MB / 5s / 告警规则生效，上线倒计时清单纳入发布门禁。
-- [ ] **WCA-02 · 远端降级开关（Kill Switch）与客户端配额护栏**
+- [x] **WCA-02 · 远端降级开关（Kill Switch）与客户端配额护栏**〔**`WXG-T-1267` 已落码并盲审 PASS**（`61b53deb` + `8985e29a`）〕
   - **动作**：在 `config::global` 定义 `cloudSync: { mode: 'full' | 'readonly' | 'disabled', debounceMs?: number, maxCallsPerSession?: number }`；`BeadsCloudSyncController` 消费该开关支持热切只读/降频/停同步，并在单会话内增加硬上限计数保护（超限仅保留关键里程碑落云并上报 1 次埋点）。
   - **核心改动**：仅改 `games/beads/src/game/cloud-sync.ts`（L0/L2/`beads-game.ts` 零改动）。
   - **验收判据**：Node 单测覆盖 `full`/`readonly`/`disabled` 切换、动态 `debounceMs` 与单会话上限拦截；离线/降级下玩法 100% 畅玩零报错。
@@ -45,19 +45,19 @@
 
 > 目标：将单次冷启动从 **5 次云函数（9 次合并调用）** 压降至 **1 次云函数（≤ 3 次合并调用）**，把 20 万次/月承载力从 ~200 DAU 提升至 **1,000–1,500+ DAU**。
 
-- [ ] **WCA-04 · 网关新增冷启动五合一聚合接口 `boot.sync`**
+- [x] **WCA-04 · 网关新增冷启动五合一聚合接口 `boot.sync`**〔**`WXG-T-1267` 已落码并盲审 PASS**（`61b53deb` + `8985e29a`）〕
   - **动作**：云端新增 `boot.sync` Action（单次调用内并行返回 `session`、`serverTimeMs`、`docs: { progress, meta }`、`config`、`announcements` 与版本号 `configHash`/`announcementsHash`）；客户端 `BeadsCloudSyncController.syncOnBoot()` 优先走 `cloud.invoke('boot.sync', { docKeys, configHash, announcementsHash })`，老网关返回 `UNKNOWN_ACTION` 时自动平滑回退旧 5 次接口（灰度零风险）。
   - **核心改动**：`cloud/gateway` 新增路由 + `games/beads/src/game/cloud-sync.ts` 消费（L0 契约 & `packages/framework` **0 改动**）。
   - **验收判据**：端到端单测断言一次 `syncOnBoot()` 仅触发 **1 次** `callFunction`；老网关回退路径绿灯。
-- [ ] **WCA-05 · 双文档打包写入 `doc.batchSave` + 差异哈希跳过 + 分级防抖**
+- [x] **WCA-05 · 双文档打包写入 `doc.batchSave` + 差异哈希跳过 + 分级防抖**〔**`WXG-T-1267` 已落码并盲审 PASS**（`61b53deb` + `8985e29a`）〕
   - **动作**：云端新增 `doc.batchSave`（单次 RPC 同时提交多份带 `expectedRevision` 的脏文档，逐项返回成功/冲突结果）；客户端在 `cloud-sync.ts` 对上次已同步内容记稳定哈希（无实质变动跳过写回），常规防抖调优至 **30s**（最小间隔 **15s**），切后台 `onHide` 仅发 **1 次** `doc.batchSave`（2.5s 超时保护，未脏 0 请求）。
   - **核心改动**：`cloud/gateway` + `games/beads/src/game/cloud-sync.ts`（L0 契约 & `beads-game.ts` **0 改动**）。
   - **验收判据**：无变动调用 `flushNow()` = 0 次云调用；双文档同脏提交仅 1 次 `callFunction`；单侧 CAS 冲突能精准局部合并重传不影响另一侧。
-- [ ] **WCA-06 · 动静分离：云函数热容器缓存（Warm Cache）+ 客户端本地 TTL 缓存**
+- [x] **WCA-06 · 动静分离：云函数热容器缓存（Warm Cache）+ 客户端本地 TTL 缓存**〔**`WXG-T-1267` 首期方案 A 已落码并盲审 PASS**（`61b53deb` + `8985e29a`）；云存储 CDN 静态化按拍板留起量后按需演进〕
   - **动作**：① 云函数全局作用域增加带上限 TTL 内存缓存（`config::global` 与 `announcements` 缓存 120s，附 SHA/FNV 内容指纹）；② 客户端本地 `storage` 持久化最近一次 `config`/`announcements` 及指纹，冷启动随 `boot.sync` 传指纹，`notModified: true` 时零下行；③ 规划静态大配置/活动素材迁出至云存储 CDN 的落位规范。
   - **核心改动**：`cloud/gateway` 热缓存模块 + `games/beads/src/game/cloud-sync.ts` 本地缓存。
   - **验收判据**：连续 10 次热容器调用仅触发 **1 次** DB 读；指纹未变时响应体积显著缩减且 `announcements` / `remoteConfig` 正确命中缓存。
-- [ ] **WCA-07 · 客户端配额预算机械回归单测（`cloud-quota-budget.test.ts`）**
+- [x] **WCA-07 · 客户端配额预算机械回归单测（`cloud-quota-budget.test.ts`）**〔**`WXG-T-1267` 已落码并盲审 PASS**（`61b53deb` + `8985e29a`，16/16 绿）〕
   - **动作**：建立模拟典型玩家一日行为序列（2 次冷启 + 3 局游玩 + 1 次换肤 + 1 次切后台）的纯 Node 计数回归测试，机械断言总 `callFunction` 次数与 DB 读写估算严格落在配额预算线内（如冷启 ≤ 1 次函数、空闲帧 10 分钟 = 0 次、全天典型行为 ≤ 8 次函数）。
   - **核心改动**：仅新增测试文件（零生产源码改动）。
   - **验收判据**：纳入 `pnpm test` 常驻运行，任何未来改动若静默引入轮询或拆散请求立即红灯拦截。
@@ -176,3 +176,4 @@ WCA-03 Pass1 真机收口  ──┘   WCA-05 doc.batchSave     ──┼─▶ 
 |---|---|
 | **2026-12-13** | 初版建档（`WXG-T-1266`）：基于仓内 ADR-0039/0040 与 `WXG-T-1202`/`1264`/`1265` 实证现状，提出 5 阶段 19 项（`WCA-01..19`）微信小游戏云开发架构演进 TODO 路线图与 3 项待拍板决策。 |
 | **2026-12-13** | 用户拍板 **A / A / A**，落盘首轮施工交接包 `production/specs/beads-cloud-quota-optimization/{spec,tasks,checklist}.md`（**`WXG-T-1267`**，覆盖 `WCA-02` + `WCA-04..07`，零改动 `packages/framework/src/**` 与 `beads-game.ts`）。 |
+| **2026-12-13** | **`WXG-T-1267` 盲审 PASS 收口**：施工 `61b53deb` + 审查追 `T-Fix-01..04` `a9eb2948` + 返工 `8985e29a`，复审零 P0/P1/P2；`WCA-02`、`WCA-04..07` 全部按实证勾选（定向 29+97 绿、`build-cloud-gateway --check` 24.9 KB、`verify` **26/26 全绿**）；云函数需人工经开发者工具 GUI 重新上传部署新版 `game-gateway`。 |

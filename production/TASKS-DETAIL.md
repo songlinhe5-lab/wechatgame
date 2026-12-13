@@ -16572,11 +16572,18 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：微信云开发省配额核心重构与熔断护栏（WCA-02+WCA-04..07）
 
-**状态**：🔄 **规划就绪/待执行端施工（2026-12-13，Antigravity/Neon 规划轨 · Base `9a1f2b2e`）**
+**状态**：✅ **完成（2026-12-13，Antigravity/Neon 规划/盲审轨 · 复审 PASS）**
 
 **背景**：承 `WXG-T-1266` 架构设计与 TODO 路线图，用户于 2026-12-13 拍板 `A / A / A`：① 首轮切分先做 Phase 0（`WCA-02` 远端熔断开关与客户端配额护栏）+ Phase 1（`WCA-04..07` 省配额核心重构与机械回归单测）；② 经济权威（`WCA-12/13`）首版维持本地先行 + CRDT + 服务端校时；③ 公告/配置（`WCA-06`）首期采用云函数热容器 120s 缓存 + `boot.sync` 版本指纹 + 客户端本地 TTL 缓存。
 
-**规划交付**：
-- 交接三件套：`production/specs/beads-cloud-quota-optimization/{spec,tasks,checklist}.md`（估算 6329 / 2096 / 824 tok，全远低于 8000 B 门）；
-- 路线图回写：`production/plans/2026-12-13-wechat-cloud-architecture-plan.md` §3/§4 锁定 2026-12-13 拍板裁定；
-- 硬边界：零改动 `packages/framework/src/**`（含 L0 `contracts.lock.json` 与 L2 `SessionService`/`SyncedSaveStore`）、零改动 `games/beads/src/game/beads-game.ts`、零新增 `games/beads/src/*.ts`（零 `.ts.meta` 债）、零触碰 `games/beads/package.json`。
+**施工与盲审记录**：
+- **规划与一轮施工（`aab542df` → `61b53deb`）**：云端落地 `cloud/gateway/src/warm-cache.ts`（120s TTL + 并发去重 + `stableJsonHash`）、`boot.sync` 五合一与指纹裁剪、`doc.batchSave` 打包与 64 KB 整批预检、`wechat-entry.ts` 容器级热缓存单例；客户端落地 `parseCloudSyncPolicy`、本地公共缓存、作用域 `CloudPort` 装饰器零改框架复用 `SessionService`/`SyncedSaveStore`、写前哈希跳过、单会话上限护栏与 `cloud-quota-budget.test.ts`。
+- **盲审裁决（`a9eb2948`）**：追认 `games/beads/tests/cloud-capabilities-wiring.test.ts` L456 按用户例外裁定随迁过滤与 `ctx/index.json` pre-commit 自动重建产物，同时拦截 **3×P1 + 1×P2** 追 `T-Fix-01..04`：① `_doFlush` 未等在途 `_bootInFlight` 且 `tick` 达上限漏发 `_fireQuotaGuard`；② `_invokeWithTimeout` 超时后迟到 reject 未兜底捕获；③ `doc.batchSave` 部分失败误清零退避、缺槽位假绿、`scoped.saveDoc` 未消费 `_pushResults`；④ 补 4 条回归单测并订正 `checklist.md` 计数笔误。
+- **返工（`8985e29a`）与复审 PASS**：`T-Fix-01..04` 全数精准落地，零 P0/P1/P2；严守零改动 `packages/framework/src/**`（`contracts.lock.json` 116 符号锁零变更）、零改动 `beads-game.ts`、零新增 `games/beads/src/*.ts`、零触碰 `games/beads/package.json`。
+
+**验证与沉淀**：
+- 定向 Vitest：framework `cloud-gateway-wechat.test.ts` **29/29 绿** + beads 5 套件 **97/97 绿**（`cloud-quota-budget` 16/16、`cloud-sync` 13/13、`cloud-capabilities-wiring` 23/23、`beads-shell` 32/32、`ui-golden` **13/13 零漂移**）；
+- `node tools/scripts/build-cloud-gateway.mjs --check`：**24.9 KB**，`exports.main` 就位；
+- `pnpm run verify`：**PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`pnpm run ctx:check` 全绿；
+- `pnpm run kb:sync -- --task=WXG-T-1267` 沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**；
+- **留档提醒**：`dist/cloud-gateway/game-gateway/` 已更新，线上生效前须按 `cloud/gateway/README.md` 经微信开发者工具 GUI「上传并部署：云端安装依赖」更新 `game-gateway`。

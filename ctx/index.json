@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "5742a89ed5d2fb09408e212f5f39e814e9b000b5625fbd6e65f7f736d9cfc993",
+      "sha256": "1b431d5df8050b8363efeec135c50d375ab017e5e0ac686f9ca1c810f446d9d7",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 586586 16582 normal",
+          "summary": "1 production/TASKS-DETAIL.md 587048 16589 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3aff1656cfc895f6d86c86a0b05533b81b936781ff5a2e3874a0404d3779e7a3",
+      "sha256": "fe29725d91ae17bea8058274077142246826e7751e77313892c747e171630c73",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 546 行 / 175242 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 546 行 / 175312 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16582 行 / 586586 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16589 行 / 587048 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16583 · §WXG-T-1256=16387+30 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16590 · §WXG-T-1256=16387+30 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81817,17 +81817,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 586586,
-      "lines": 16582,
-      "sha256": "d4a9a1d89a5d8f5c0ebe86e5560a065403eac6e6802c8194989777463af1a04f",
+      "tokens": 587048,
+      "lines": 16589,
+      "sha256": "bcffa9057576a66ec99a049a07f25f28e0d58b13fbb416a347fe11d9c35c8768",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16583,
-          "tokens": 586569,
+          "endLine": 16590,
+          "tokens": 587031,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102369,8 +102369,8 @@
           "anchor": "§WXG-T-1267",
           "level": 2,
           "startLine": 16571,
-          "endLine": 16583,
-          "tokens": 371,
+          "endLine": 16590,
+          "tokens": 833,
           "summary": "标题：微信云开发省配额核心重构与熔断护栏（WCA-02+WCA-04..07）",
           "keywords": [
             "WXG",
@@ -102381,9 +102381,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 175242,
+      "tokens": 175312,
       "lines": 546,
-      "sha256": "b0dd1057637efb5655913411d8e71c9a0c83a1b376db35cbd81aeec8dfdd9982",
+      "sha256": "0765f82a8fd9436612c5a493020aea8b3edf43abafaebed40c329968d2e4a08d",
       "tier": "hot",
       "sections": [
         {
@@ -102391,7 +102391,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 547,
-          "tokens": 175233,
+          "tokens": 175303,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105137,17 +105137,17 @@
     },
     {
       "path": "production/plans/2026-12-13-wechat-cloud-architecture-plan.md",
-      "tokens": 5563,
-      "lines": 178,
-      "sha256": "6e9175aa7b7c99eb6994059b4cc0c9340f0058e7c8a532a132b7da1de01f9b38",
+      "tokens": 5806,
+      "lines": 179,
+      "sha256": "250e37cb5f14a8ce445b626ae618fc98b982168b9329c6c1584f269177dd956b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信小游戏云开发架构演进 TODO List（执行路线图）",
           "level": 1,
           "startLine": 1,
-          "endLine": 179,
-          "tokens": 5541,
+          "endLine": 180,
+          "tokens": 5784,
           "summary": "创建日期：2026-12-13",
           "keywords": [
             "TODO",
@@ -105178,7 +105178,7 @@
           "level": 2,
           "startLine": 23,
           "endLine": 136,
-          "tokens": 4050,
+          "tokens": 4184,
           "summary": "",
           "keywords": [
             "TODO",
@@ -105191,7 +105191,7 @@
           "level": 3,
           "startLine": 25,
           "endLine": 43,
-          "tokens": 606,
+          "tokens": 627,
           "summary": "目标：在正式导流/发版前堵住「15 天到期停服」和「突发流量打爆 20 万次配额」两大运营级事故。",
           "keywords": [
             "Phase",
@@ -105207,7 +105207,7 @@
           "level": 3,
           "startLine": 44,
           "endLine": 66,
-          "tokens": 982,
+          "tokens": 1094,
           "summary": "目标：将单次冷启动从 5 次云函数（9 次合并调用） 压降至 1 次云函数（≤ 3 次合并调用），把 20 万次/月承载",
           "keywords": [
             "Phase",
@@ -105296,8 +105296,8 @@
           "anchor": "§4 变更记录",
           "level": 2,
           "startLine": 173,
-          "endLine": 179,
-          "tokens": 159,
+          "endLine": 180,
+          "tokens": 268,
           "summary": "2026-12-13 初版建档（WXG-T-1266）：基于仓内 ADR-0039/0040 与 WXG-T-1202/",
           "keywords": [
             "WXG",
@@ -126867,9 +126867,9 @@
     },
     {
       "path": "production/specs/beads-cloud-quota-optimization/checklist.md",
-      "tokens": 1031,
+      "tokens": 1046,
       "lines": 34,
-      "sha256": "2cc94f32a83c10fdf6497a6c638f2b9b4a98b7ae194f271b05ce26f8d24e0f21",
+      "sha256": "b8b6300d2bb55a6455fe797dc0ce730cdaea3f46d17dcb429662304f214d7c64",
       "tier": "normal",
       "sections": [
         {
@@ -126877,7 +126877,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 1004,
+          "tokens": 1018,
           "summary": "关联：production/specs/beads-cloud-quota-optimization/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -126957,8 +126957,8 @@
           "level": 2,
           "startLine": 30,
           "endLine": 35,
-          "tokens": 121,
-          "summary": "[ ] production/plans/2026-12-13-wechat-cloud-architecture-pl",
+          "tokens": 135,
+          "summary": "[x] production/plans/2026-12-13-wechat-cloud-architecture-pl",
           "keywords": [
             "PASS",
             "production",

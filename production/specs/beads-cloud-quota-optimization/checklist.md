@@ -28,7 +28,7 @@
 - [x] 已执行 `pnpm run framework:sync` 同步 `games/beads/cocos/assets/scripts/game/game/{cloud-sync,beads-shell}.ts`，且 `pnpm run framework:sync:check` 通过
 
 ## 5. 收尾闭环（盲审 PASS 后由规划/盲审端执行）
-- [ ] `production/plans/2026-12-13-wechat-cloud-architecture-plan.md` 对应 `WCA-02`、`WCA-04..07` 已按实证勾选
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1267` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1267` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/plans/2026-12-13-wechat-cloud-architecture-plan.md` 对应 `WCA-02`、`WCA-04..07` 已按实证勾选
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1267` 完成状态与实测摘要
+- [x] `pnpm run kb:sync -- --task=WXG-T-1267` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
