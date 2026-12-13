@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "9f43209723144cae9490aeaae37a3929df9ab825d0838f44bd86338549ee1024",
+      "sha256": "f97627d11ed252a31cbaec358d2926170949e3f9638bbac616f34a7e7b7b1284",
       "tier": "normal",
       "sections": [
         {
@@ -145272,9 +145272,9 @@
     },
     {
       "path": "production/specs/beads-wechat-launch-preflight-and-cld06/spec.md",
-      "tokens": 5870,
+      "tokens": 6070,
       "lines": 218,
-      "sha256": "1fb8b8a699b4cf1837f670485de20b3b081980fab701e49c6539f058bdb9da12",
+      "sha256": "ff3f272567f93d7029bd69596ee92e4f900c441ded88e6277c964d996cf46293",
       "tier": "normal",
       "sections": [
         {
@@ -145282,7 +145282,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 219,
-          "tokens": 5840,
+          "tokens": 6039,
           "summary": "Feature: beads-wechat-launch-preflight-and-cld06",
           "keywords": [
             "Spec",
@@ -145329,7 +145329,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 147,
-          "tokens": 2830,
+          "tokens": 3002,
           "summary": "⛔ L0 契约零改动：packages/framework/src/contracts/ 与 packages/fram",
           "keywords": [
             "packages",
@@ -145377,7 +145377,7 @@
           "level": 3,
           "startLine": 109,
           "endLine": 136,
-          "tokens": 1029,
+          "tokens": 1201,
           "summary": "tools/scripts/check-wechat-launch-preflight.mjs（注意：⛔ 不要内置 --",
           "keywords": [
             "preflight",
@@ -145409,7 +145409,7 @@
           "level": 2,
           "startLine": 148,
           "endLine": 184,
-          "tokens": 550,
+          "tokens": 578,
           "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界（如遇存量/环境红只报不修，守 K-243）。",
           "keywords": [
             "Hard",
@@ -145422,13 +145422,15 @@
           "level": 3,
           "startLine": 152,
           "endLine": 157,
-          "tokens": 52,
-          "summary": ".env.local.example",
+          "tokens": 80,
+          "summary": "cloud/gateway/wechat/env.local.example（一轮盲审替代原 .env.local.ex",
           "keywords": [
+            "cloud",
+            "gateway",
+            "wechat",
             "env",
             "local",
-            "example",
-            "允许新增"
+            "example"
           ]
         },
         {
@@ -145572,17 +145574,17 @@
     },
     {
       "path": "production/specs/beads-wechat-launch-preflight-and-cld06/tasks.md",
-      "tokens": 2388,
-      "lines": 73,
-      "sha256": "e3b99da291fdf05e0987fcd2d43b26fb7fa88e43b9ef61246709e3077f93b77f",
+      "tokens": 3004,
+      "lines": 82,
+      "sha256": "10e535f83264875467d24842aba89d4b25450413fa947c397df1551fca7364fb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 微信首发预检与云扩展闭环（TODO-CLD-06 + 上线 preflight + 真机验收总单）",
           "level": 1,
           "startLine": 1,
-          "endLine": 74,
-          "tokens": 2357,
+          "endLine": 83,
+          "tokens": 2973,
           "summary": "关联 Spec：production/specs/beads-wechat-launch-preflight-and-c",
           "keywords": [
             "Tasks",
@@ -145642,8 +145644,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 66,
-          "endLine": 74,
-          "tokens": 95,
+          "endLine": 83,
+          "tokens": 711,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

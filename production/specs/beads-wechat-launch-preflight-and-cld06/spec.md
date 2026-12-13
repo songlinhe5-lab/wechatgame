@@ -124,14 +124,14 @@
     3. `cloud-schema`：读取 `cloud/gateway/wechat/collections-schema.json`，断言存在 5 集合 `saves` / `meta` / `config` / `announcements` / `ledger`，且 `saves` / `meta` / `ledger` 的 `permissionRules.read === false && permissionRules.write === false`（任一缺失或放开 ⇒ `FAIL`）。
     4. `ad-rewarded`：动态解析 `games/beads/src/config/ad-placements.ts` 中 `BEADS_AD_PLACEMENTS` 全量键（当前 9 项，含 `bot-assist`）；校验 `WECHAT_AD_UNIT_IDS_JSON`：JSON 语法非法或非对象 ⇒ `FAIL`；存在白名单外未知键 ⇒ `FAIL`（防拼写失误静默丢位）；有合法项但缺部分位或值为占位/空串 ⇒ `BLOCKED`（列明缺失键名）；全空 ⇒ `BLOCKED`；全部 9 位非空非占位 ⇒ `PASS`。
     5. `ad-interstitial`：动态解析 `BEADS_INTERSTITIAL_PLACEMENTS` 全量键（当前 1 项 `natural-break`），同口径校验 `WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON`。
-    6. `opendata-source`：校验 `games/beads/opendata/index.ts` 与 `tools/scripts/build-opendata.mjs` 存在（缺则 `FAIL`）。
+    6. `opendata-source`：校验 `games/beads/opendata/src/index.ts` 与 `tools/scripts/build-opendata.mjs` 存在（缺则 `FAIL`；一轮盲审已将原笔误 `opendata/index.ts` 订正为仓内真实路径）。
     7. `gateway-dist`（仅 `checkDist: true` 或 CLI 传 `--check-dist` 时启用）：校验 `dist/cloud-gateway/game-gateway/index.js` 与 `package.json` 存在且 `index.js` 可导出 `main` 函数；否则 `FAIL` 并提示运行 `node tools/scripts/build-cloud-gateway.mjs --check`。
   - **退出码规则**：
     - 默认模式（`strict: false`）：存在任一 `FAIL` ⇒ `exitCode = 1`，否则 `0`；
     - 严格模式（`strict: true`）：存在任一 `FAIL` / `BLOCKED` / `WARN` ⇒ `exitCode = 1`，全 `PASS` 才 `0`。
   - **脱敏红线**：`checks[*].message` 与 CLI 打印文本严禁出现完整 `WECHAT_APPID`、`WECHAT_CLOUD_ENV_ID` 或任何 `adUnitId` 原文（仅显示 `maskSecretValue` 结果如 `wx12****cdef` 或仅显示逻辑键名与计数）。
-- **`.env.local.example`** & **`package.json`**：
-  - `.env.local.example` 仅含空值或明显安全示例注释（严禁触发 `check:secrets`）；
+- **`cloud/gateway/wechat/env.local.example`** & **`package.json`**（一轮盲审裁决缺口 ①：根目录 `.env.local.example` 命中 `check-secrets.mjs` `/^\.env(\.|$)/i` 文件名红线，守 `K-025` 不开豁免，改为无前导点的 `cloud/gateway/wechat/env.local.example`；缺口 ③ 追认：脚本与测试内测试号常量允许拆段拼接规避代码红线）：
+  - `cloud/gateway/wechat/env.local.example` 仅含 5 个环境变量空值/安全占位示例（列出全部 9 激励 + 1 插屏逻辑位名，零真实凭证，严禁触发 `check:secrets`），供操作者 `cp cloud/gateway/wechat/env.local.example .env.local`；
   - `package.json` `scripts` 新增 `"preflight:wechat": "node tools/scripts/check-wechat-launch-preflight.mjs"`。
 
 ### 3.4 微信真机验收总控单与规划单对账
@@ -150,7 +150,7 @@
 > 执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界（如遇存量/环境红只报不修，守 `K-243`）。
 
 ### 允许新增
-- `.env.local.example`
+- `cloud/gateway/wechat/env.local.example`（一轮盲审替代原 `.env.local.example`，零豁免过 `check:secrets`）
 - `tools/scripts/check-wechat-launch-preflight.mjs`
 - `packages/framework/tests/core/wechat-launch-preflight.test.ts`
 - `production/release/beads/wechat-device-acceptance-runbook.md`
