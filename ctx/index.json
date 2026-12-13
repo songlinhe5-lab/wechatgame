@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "00321944a0915448875d94c95fab811870c41ba4fb9a91951daed716c717f7a7",
+      "sha256": "0441d1519c38bd8e8c232fc580060e4d708f329c1d312806ad77a56098957bb6",
       "tier": "normal",
       "sections": [
         {
@@ -817,7 +817,7 @@
           ]
         },
         {
-          "anchor": "§`memory/MEMORY.md` — 85 行 / 5910 tok / 实测读 16 次",
+          "anchor": "§`memory/MEMORY.md` — 85 行 / 5932 tok / 实测读 16 次",
           "level": 2,
           "startLine": 24,
           "endLine": 27,
@@ -57808,9 +57808,9 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "tokens": 5910,
+      "tokens": 5932,
       "lines": 85,
-      "sha256": "25c13f78c6a966e55f66348cff475033eb34739353b30579b612e8be672738c3",
+      "sha256": "bfb0dfe1c07670b738c8735fdb78b4ab7432ff8517ddf820227f57c82a7907aa",
       "tier": "hot",
       "sections": [
         {
@@ -57818,7 +57818,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 86,
-          "tokens": 5901,
+          "tokens": 5923,
           "summary": "正本路径：仓库根 memory/MEMORY.md。",
           "keywords": [
             "wechatgame",
@@ -57938,7 +57938,7 @@
           "level": 2,
           "startLine": 71,
           "endLine": 86,
-          "tokens": 2117,
+          "tokens": 2139,
           "summary": "需要安装 @resvg/resvg-js 到 WorkBuddy 托管 Node workspace：cd ~/.wor",
           "keywords": [
             "resvg",
@@ -104216,9 +104216,9 @@
     },
     {
       "path": "production/plans/2026-12-01-minigame-platform-capabilities-plan.md",
-      "tokens": 5128,
+      "tokens": 5132,
       "lines": 115,
-      "sha256": "8a3410458488d38deeeb838a43d2784850371f9c58cf7f61472791c6be358b85",
+      "sha256": "7f67fb47c4975025272324e299e1acb6a9122848e18e366554e3b8bd62e4ebc9",
       "tier": "normal",
       "sections": [
         {
@@ -104226,7 +104226,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 116,
-          "tokens": 5101,
+          "tokens": 5105,
           "summary": "创建日期：2026-12-01",
           "keywords": [
             "TODO",
@@ -104316,7 +104316,7 @@
           "level": 2,
           "startLine": 55,
           "endLine": 106,
-          "tokens": 2478,
+          "tokens": 2482,
           "summary": "",
           "keywords": [
             "TODO",
@@ -104330,7 +104330,7 @@
           "level": 3,
           "startLine": 57,
           "endLine": 63,
-          "tokens": 300,
+          "tokens": 304,
           "summary": "[ ] TODO-PRE-01：完成正式微信小游戏账号注册与主体/软著/ICP 备案（替代当前测试号 wx8cf9f75",
           "keywords": [
             "Track",
@@ -118626,9 +118626,9 @@
     },
     {
       "path": "production/release/beads/launch-prerequisites.md",
-      "tokens": 5116,
+      "tokens": 5125,
       "lines": 146,
-      "sha256": "c8bf14016c2c41a3c9dc43c0f9fdcc40143b41c7aa891ff9cc2457006d2b4993",
+      "sha256": "f2d959a16bcc32fad9bbb9b16a4239fb3cc5584b097663f0911a2b6658b9c14a",
       "tier": "normal",
       "sections": [
         {
@@ -118636,7 +118636,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 147,
-          "tokens": 5092,
+          "tokens": 5101,
           "summary": "用途：把「要真机验证 / 要远端公告」之前必须办掉的平台侧四件事列成可勾选清单，避免每次讨论都从头确认。",
           "keywords": [
             "beads",
@@ -118652,7 +118652,7 @@
           "level": 2,
           "startLine": 7,
           "endLine": 18,
-          "tokens": 471,
+          "tokens": 480,
           "summary": "正式 AppID ✅ 已取得（2026-12-13 USER 裁定）：wxc4c916（脱敏，原值只住本机 .env.l",
           "keywords": [
             "AppID",
@@ -119262,9 +119262,9 @@
     },
     {
       "path": "production/release/beads/wechat-device-acceptance-runbook.md",
-      "tokens": 1762,
+      "tokens": 1785,
       "lines": 96,
-      "sha256": "dba7af615168aecf1b63075caf384bab85b6b4beba0e3be0c62b405282d631e2",
+      "sha256": "c7b2dc3e5f7c7f821e60aa0cbb519c03028fe7b8ddb54dc7a8fd75ae75bb3361",
       "tier": "normal",
       "sections": [
         {
@@ -119272,7 +119272,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 97,
-          "tokens": 1745,
+          "tokens": 1768,
           "summary": "统一收口 production/plans/2026-12-01-minigame-platform-capabilit",
           "keywords": [
             "WXG-T-1264",
@@ -119288,7 +119288,7 @@
           "level": 2,
           "startLine": 8,
           "endLine": 33,
-          "tokens": 403,
+          "tokens": 426,
           "summary": "前提：正式 AppID、云开发 envId、流量主 adUnitId 已回填本机 .env.local（⛔ 不入仓），并",
           "keywords": [
             "§0",

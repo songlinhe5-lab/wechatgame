@@ -57,7 +57,7 @@
 ### Track 0 · 平台账号与资质前置（USER 主导）
 
 - [ ] **TODO-PRE-01**：完成正式微信小游戏账号注册与主体/软著/ICP 备案（替代当前测试号 `wx8cf9f756e5390749`，详见 `launch-prerequisites.md`）。**〔2026-12-13 USER 裁定：正式 AppID 已取得（脱敏 `wxc4****c916`，原值只住本机 `.env.local`）；主体认证/小游戏备案/软著等提审资质仍 `[待核实]`，故本项不整单勾结〕**
-- [ ] **TODO-PRE-02**：获取正式 `AppID` 与上传密钥并配置出口 IP 白名单，在微信后台授权 Cocos 引擎插件。**〔2026-12-13：AppID + 上传私钥已就位本机 `.env.local`（`WECHAT_APPID`/`WECHAT_PRIVATE_KEY_PATH`，⛔ 不入仓）；IP 白名单与「Cocos 引擎」插件授权待后台核实（判例 80082）〕**
+- [ ] **TODO-PRE-02**：获取正式 `AppID` 与上传密钥并配置出口 IP 白名单，在微信后台授权 Cocos 引擎插件。**〔2026-12-13：AppID + 上传私钥已就位本机 `.env.local`（`WECHAT_APPID`/`WECHAT_PRIVATE_KEY_PATH`，⛔ 不入仓）；「Cocos 引擎」插件授权 ✅ 已添加（USER 确认）；出口 IP 白名单待开通〕**
 - [ ] **TODO-PRE-03**：开通微信云开发环境，记录 `envId`（用于 `game-gateway`）。
 - [ ] **TODO-PRE-04**：达到流量主开通门槛后开通流量主，创建激励视频 / 插屏 / 原生模板广告位并记录 `adUnitId`。
 
