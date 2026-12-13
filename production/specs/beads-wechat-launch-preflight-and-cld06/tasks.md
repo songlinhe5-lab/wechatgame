@@ -67,14 +67,14 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** `cloud/gateway/wechat/env.local.example` — 缺口 ① 闭环：补齐零敏感 5 键配置模板（守 `K-025` 不改 `check-secrets.mjs`）
+- [x] `T-Fix-01` **[P1]** `cloud/gateway/wechat/env.local.example` — 缺口 ① 闭环：补齐零敏感 5 键配置模板（守 `K-025` 不改 `check-secrets.mjs`）
   - **目标文件**：`cloud/gateway/wechat/env.local.example`、`production/release/beads/wechat-device-acceptance-runbook.md`、`cloud/gateway/README.md`
   - **修改要求**：
     1. 新增 `cloud/gateway/wechat/env.local.example`（无前导点，零豁免通过 `check-secrets.mjs`），包含 `build-cocos.mjs::stagePlatformConfig` 消费的全部 5 键占位模板（`WECHAT_APPID=`、`WECHAT_CLOUD_ENV_ID=`、`WECHAT_CLOUD_GATEWAY_FN=game-gateway`、`WECHAT_AD_UNIT_IDS_JSON=` 含全部 9 激励逻辑位名、`WECHAT_INTERSTITIAL_AD_UNIT_IDS_JSON=` 含 `natural-break`），零真实 AppID/密钥/占位触发词误报；
     2. 在 `production/release/beads/wechat-device-acceptance-runbook.md §0` 与 `cloud/gateway/README.md` 补充 `cp cloud/gateway/wechat/env.local.example .env.local` 初始化指引，并说明测试号严禁用于发布。
   - **验证命令**：`pnpm run check:secrets && node tools/scripts/check-wechat-launch-preflight.mjs --env-file=cloud/gateway/wechat/env.local.example`（预期退出码 0，无 `FAIL`，Track 0 项为 `BLOCKED`）
 
-- [ ] `T-Fix-02` **[P2]** `packages/framework/tests/platform/cloud-providers.test.ts` & `packages/framework/tests/core/wechat-launch-preflight.test.ts` — 补齐客户端↔真实网关 S1 端到端连线单测与 `collections-schema.json` 篡改负例
+- [x] `T-Fix-02` **[P2]** `packages/framework/tests/platform/cloud-providers.test.ts` & `packages/framework/tests/core/wechat-launch-preflight.test.ts` — 补齐客户端↔真实网关 S1 端到端连线单测与 `collections-schema.json` 篡改负例
   - **目标文件**：`packages/framework/tests/platform/cloud-providers.test.ts`、`packages/framework/tests/core/wechat-launch-preflight.test.ts`
   - **修改要求**：
     1. 在 `cloud-providers.test.ts` 增加 1 条真实端到端测试：将 `WeappPlatform.createWechatCloudExtension()` 的 `wx.cloud.callFunction` 直接委托给 `createWechatMain` + `createWxSdkMsgSecChecker`（覆盖 `pass: true` 与 `risky → pass: false` 往返），消除客户端与网关协议形状各自单独 mock 的漂移盲区；

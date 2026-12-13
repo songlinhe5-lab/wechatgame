@@ -366,17 +366,17 @@
     },
     {
       "path": "cloud/gateway/README.md",
-      "tokens": 747,
-      "lines": 43,
-      "sha256": "3fd1167f8a315ae0a027a9faa577978166eccc8fb6596da8ad1dc6f4fe64c67b",
+      "tokens": 817,
+      "lines": 44,
+      "sha256": "db8cd340a7903d675183da8cb54b501852285cd86b4f74bcd984537fb94bde80",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Unified Cloud Gateway Template (`cloud/gateway`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 44,
-          "tokens": 734,
+          "endLine": 45,
+          "tokens": 804,
           "summary": "Pure TypeScript single-gateway backend sharing one RPC route",
           "keywords": [
             "cloud/gateway",
@@ -422,8 +422,8 @@
           "anchor": "§WeChat Cloud Function packaging (`WXG-T-1202`)",
           "level": 2,
           "startLine": 31,
-          "endLine": 44,
-          "tokens": 223,
+          "endLine": 45,
+          "tokens": 293,
           "summary": "",
           "keywords": [
             "WXG-T-1202",
@@ -119262,17 +119262,17 @@
     },
     {
       "path": "production/release/beads/wechat-device-acceptance-runbook.md",
-      "tokens": 1578,
-      "lines": 87,
-      "sha256": "3356e8dfeee3a76a8c72601ddb1a42d3042c76af1b9792665f377176bddea67f",
+      "tokens": 1690,
+      "lines": 96,
+      "sha256": "0cf438492368066548a9bb2d55b4edc771fe2239862c6afe50c9d361ff69dbb6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信真机验收总控单（beads · `WXG-T-1264`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 88,
-          "tokens": 1561,
+          "endLine": 97,
+          "tokens": 1673,
           "summary": "统一收口 production/plans/2026-12-01-minigame-platform-capabilit",
           "keywords": [
             "WXG-T-1264",
@@ -119287,8 +119287,8 @@
           "anchor": "§0 使用前提与一键命令",
           "level": 2,
           "startLine": 8,
-          "endLine": 24,
-          "tokens": 219,
+          "endLine": 33,
+          "tokens": 331,
           "summary": "前提：正式 AppID、云开发 envId、流量主 adUnitId 已回填本机 .env.local（⛔ 不入仓），并",
           "keywords": [
             "§0",
@@ -119302,8 +119302,8 @@
         {
           "anchor": "§1 Pass 1 · 云开发与热更（TODO-CLD-02 / 05 / 06）",
           "level": 2,
-          "startLine": 25,
-          "endLine": 35,
+          "startLine": 34,
+          "endLine": 44,
           "tokens": 315,
           "summary": "1.1 CLD-02 集合与权限 按 cloud/gateway/wechat/collections-schema.j",
           "keywords": [
@@ -119318,8 +119318,8 @@
         {
           "anchor": "§2 Pass 2 · 开放数据域好友榜（TODO-SOC-06）",
           "level": 2,
-          "startLine": 36,
-          "endLine": 43,
+          "startLine": 45,
+          "endLine": 52,
           "tokens": 147,
           "summary": "2.1 同玩好友榜实帧 正式账号 + 有同玩好友的微信账号真机打开结算榜 榜单实帧渲染好友头像/昵称/分数，pixelR",
           "keywords": [
@@ -119334,8 +119334,8 @@
         {
           "anchor": "§3 Pass 3 · 广告全位验收（TODO-AD-06 · 9 激励 + 1 插屏）",
           "level": 2,
-          "startLine": 44,
-          "endLine": 60,
+          "startLine": 53,
+          "endLine": 69,
           "tokens": 234,
           "summary": "逐位验证：音频暂停/恢复成对、仅 isEnded === true 发奖、日上限/频控生效、adUnitId 注入正确。",
           "keywords": [
@@ -119350,8 +119350,8 @@
         {
           "anchor": "§4 Pass 4 · 真机性能与倒计时校准（TODO-DEV-01..03）",
           "level": 2,
-          "startLine": 61,
-          "endLine": 68,
+          "startLine": 70,
+          "endLine": 77,
           "tokens": 165,
           "summary": "4.1 DEV-01 帧率实测 + tint V-8 三读数（T2' wx composite / T3' 命令带宽 /",
           "keywords": [
@@ -119366,8 +119366,8 @@
         {
           "anchor": "§5 真机实测回填表",
           "level": 2,
-          "startLine": 69,
-          "endLine": 88,
+          "startLine": 78,
+          "endLine": 97,
           "tokens": 246,
           "summary": "执行时逐行回填：日期 / 机型 / 微信版本 / 读数 / 截图或日志证据路径。⛔ 空表状态不得对外宣称任何真机项通过。",
           "keywords": [
@@ -145169,9 +145169,9 @@
     },
     {
       "path": "production/specs/beads-wechat-launch-preflight-and-cld06/checklist.md",
-      "tokens": 1175,
+      "tokens": 1191,
       "lines": 38,
-      "sha256": "6be7465045448b4f070e68662c3b7b5c9fc2f1e871f14eba147d2824c244b665",
+      "sha256": "7ccb7c6a11710c134de9a744dc4d5c04f822fa9afb0706c15c89725847c1e971",
       "tier": "normal",
       "sections": [
         {
@@ -145179,7 +145179,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 39,
-          "tokens": 1143,
+          "tokens": 1159,
           "summary": "关联：production/specs/beads-wechat-launch-preflight-and-cld06/",
           "keywords": [
             "Checklist",
@@ -145195,7 +145195,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 11,
-          "tokens": 293,
+          "tokens": 292,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、无夹带并发未提交改动、未碰 .env.l",
           "keywords": [
             "§4",
@@ -145209,7 +145209,7 @@
           "level": 2,
           "startLine": 12,
           "endLine": 18,
-          "tokens": 205,
+          "tokens": 200,
           "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta，且 packages/framework/s",
           "keywords": [
             "scene",
@@ -145225,7 +145225,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 29,
-          "tokens": 326,
+          "tokens": 347,
           "summary": "[x] cloud-gateway-wechat.test.ts、cloud-providers.test.ts、wec",
           "keywords": [
             "cloud",
@@ -145576,7 +145576,7 @@
       "path": "production/specs/beads-wechat-launch-preflight-and-cld06/tasks.md",
       "tokens": 3004,
       "lines": 82,
-      "sha256": "10e535f83264875467d24842aba89d4b25450413fa947c397df1551fca7364fb",
+      "sha256": "b6d6742f434fa96c47cd47b230a48617f60dc6976b1bac71848c83a57185ad97",
       "tier": "normal",
       "sections": [
         {

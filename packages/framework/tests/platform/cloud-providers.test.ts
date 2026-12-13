@@ -14,6 +14,8 @@ import {
   type WxCloudApi,
 } from '../../src/platform/index.js';
 import { NullCloudPort } from '../../src/core/ports/cloud.js';
+import { createWechatMain, createWxSdkMsgSecChecker } from '../../../../cloud/gateway/src/wechat-entry.js';
+import type { GatewayStore } from '../../../../cloud/gateway/src/types.js';
 
 function createMockWxWithGateway() {
   const initCalls: Array<{ env?: string; traceUser?: boolean }> = [];
@@ -372,5 +374,55 @@ describe('Platform Cloud Providers & Extensions', () => {
     expect(initCalls).toEqual([{ env: 'legacy-env', traceUser: true }]);
     void ext.checkContentSecurity('x');
     expect(fnCalls[0]?.name).toBe('game-gateway');
+  });
+
+  it('[WXG-T-1264 T-Fix-02] S1 真实网关往返：客户端 ext → callFunction → createWechatMain + createWxSdkMsgSecChecker', async () => {
+    // 消除「客户端形状 mock」与「网关协议 mock」各自单独 mock 的漂移盲区：
+    // wx.cloud.callFunction 直接委托真实 `createWechatMain`（含真实路由校验链与 v2 适配器）。
+    const gatewayHits: Array<{ openid: string; scene: number; version: number; content: string }> = [];
+    const sdk = {
+      openapi: {
+        security: {
+          msgSecCheck: async (opts: { openid: string; scene: number; version: 2; content: string }) => {
+            gatewayHits.push(opts);
+            return opts.content.includes('违规')
+              ? { errCode: 0, result: { suggest: 'risky', label: 20001 } }
+              : { errCode: 0, result: { suggest: 'pass', label: 100 } };
+          },
+        },
+      },
+    };
+    const main = createWechatMain({
+      getOpenId: () => 'o-e2e',
+      // msgSecCheck 路由不触 store：仅走鉴权 + 校验 + checker 链路
+      store: {} as GatewayStore,
+      clock: () => 9_000,
+      checkWechatContentSecurity: createWxSdkMsgSecChecker(sdk),
+    });
+    const { cloud } = createMockWxWithGateway();
+    cloud.callFunction = async ({ data }) => ({
+      result: await main((data ?? {}) as { action?: string; payload?: unknown }),
+    });
+    const wxApi: WxApi = {
+      getStorageSync: () => '',
+      setStorageSync: () => {},
+      removeStorageSync: () => {},
+      getStorageInfoSync: () => ({ keys: [] }),
+      cloud,
+    };
+    const platform = new WeappPlatform(wxApi, {
+      backend: { mode: 'wechat-cloud', envId: 'e2e-env', gatewayFunction: 'game-gateway' },
+    });
+    const ext = platform.createWechatCloudExtension();
+
+    // 放行往返：客户端 true，网关收到 v2 固定参数（openid 去 wx: 前缀、scene 透传）
+    expect(await ext.checkContentSecurity('正常拼豆备注', 2)).toBe(true);
+    expect(gatewayHits).toHaveLength(1);
+    expect(gatewayHits[0]).toMatchObject({ openid: 'o-e2e', scene: 2, version: 2, content: '正常拼豆备注' });
+
+    // 风控往返：客户端安全返回 false
+    expect(await ext.checkContentSecurity('违规样本')).toBe(false);
+    expect(gatewayHits).toHaveLength(2);
+    expect(gatewayHits[1]?.scene).toBe(2); // 默认 scene=2 由客户端补位
   });
 });

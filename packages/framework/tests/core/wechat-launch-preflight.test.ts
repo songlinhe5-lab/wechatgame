@@ -148,6 +148,24 @@ describe('check-wechat-launch-preflight (spec §6 S4)', () => {
     }
   });
 
+  it('T-Fix-02 篡改负例：saves.permissionRules.read=true ⇒ cloud-schema FAIL 且默认态 exitCode 1', () => {
+    const tmpRoot = join(REPO_ROOT, 'temp', 'wxg-t-1264-schema-stub');
+    const dir = join(tmpRoot, 'cloud', 'gateway', 'wechat');
+    mkdirSync(dir, { recursive: true });
+    try {
+      const schema = JSON.parse(
+        readFileSync(join(REPO_ROOT, 'cloud/gateway/wechat/collections-schema.json'), 'utf8'),
+      );
+      schema.collections.saves.permissionRules.read = true;
+      writeFileSync(join(dir, 'collections-schema.json'), JSON.stringify(schema), 'utf8');
+      const res = run({}, { rootDir: tmpRoot });
+      expect(statusOf(res, 'cloud-schema').status).toBe('FAIL');
+      expect(res.exitCode).toBe(1);
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
   it('maskSecretValue 与 parsePlacementKeysFromSource 纯函数口径', () => {
     expect(maskSecretValue('')).toBe('');
     expect(maskSecretValue('short')).toBe('****');

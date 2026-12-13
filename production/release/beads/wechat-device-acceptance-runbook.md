@@ -9,6 +9,15 @@
 
 前提：正式 AppID、云开发 `envId`、流量主 `adUnitId` 已回填本机 `.env.local`（⛔ 不入仓），并完成云控制台建集合与云函数上传。
 
+配置初始化（`WXG-T-1264` / T-Fix-01）：
+
+```bash
+# 从仓内零敏感模板复制本机私有配置，再逐项填真实值
+cp cloud/gateway/wechat/env.local.example .env.local
+```
+
+⛔ 测试号 AppID（Track 0 规划单所列 `wx8cf9f756e5390749`）严禁用于发布与本单真机验收；模板与本文档之外的入库文件严禁出现真实凭证。
+
 ```bash
 # 1) 上线前静态预检（发布硬门：FAIL/BLOCKED/WARN 皆拦停）
 pnpm run preflight:wechat -- --strict

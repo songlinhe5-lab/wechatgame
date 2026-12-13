@@ -38,6 +38,7 @@ node tools/scripts/build-cloud-gateway.mjs --check
 ```
 
 部署（待正式云环境 `envId`，⛔ 真机/云端验证前不得宣称已上线）：
+0. 本机配置初始化：`cp cloud/gateway/wechat/env.local.example .env.local` 后填入真实值（模板零敏感可入库；⛔ 测试号 AppID 严禁用于发布，真实凭证严禁写回模板或任何入库文件）；
 1. 按 `wechat/collections-schema.json` 在云开发控制台建 5 个集合（`saves`/`meta`/`config`/`announcements`/`ledger`）并套用权限规则模板；
 2. 上传 `dist/cloud-gateway/game-gateway/` 为云函数 `game-gateway`（运行时 Node 16，`wx-server-sdk` 由云端安装）；
 3. 客户端 `backend.envId` 经构建期注入（`tools/scripts/build-cocos.mjs` 读 `.env.local`，⛔ 仓内零真实值）。
