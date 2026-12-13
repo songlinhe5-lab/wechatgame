@@ -309,6 +309,8 @@ export class BeadsShell implements Game {
     private readonly _secCheckTimeoutMs: number;
     /** `[WXG-T-1265]` 昵称提交防重入门标（在途时再次调用 ⇒ `busy`，不重入云调用）。 */
     private _nicknameBusy = false;
+    /** `[T-Fix-03]` 昵称编辑腿防重入（prompt 在途时再点 ⇒ 不拉第二把键盘）。 */
+    private _nicknamePrompting = false;
     /**
      * `[WXG-T-1220]` 包 2：菜单侧弹窗共享的 **Q 弹开合时钟**（取代 WXG-T-314 仅驱选关页的
      * `_pageFxDir/_pageFxT`）：10 个菜单弹窗打开同播 200ms 弹入，`levels` 关闭播 150ms 弹出，
@@ -823,16 +825,17 @@ export class BeadsShell implements Game {
             const timeout = new Promise<'timeout'>((resolve) => {
                 timer = setTimeout(() => resolve('timeout'), this._secCheckTimeoutMs);
             });
-            let outcome: Awaited<typeof invoke> | 'timeout';
+            let outcome: Awaited<typeof invoke> | 'timeout' | 'error';
             try {
                 outcome = await Promise.race([invoke, timeout]);
             } catch {
-                outcome = 'timeout'; // invoke 抛异常 ⇒ 并入 fail-open 腿
+                outcome = 'error'; // `[T-Fix-03]` invoke 抛异常 ⇒ fail-open，reason 与超时竞速区分
             } finally {
                 if (timer !== undefined) clearTimeout(timer);
             }
             if (this._disposed) return { status: 'cancelled', nickname: this.meta?.nickname ?? '' };
             if (outcome === 'timeout') return this._saveNicknameFailOpen(clean, 'timeout');
+            if (outcome === 'error') return this._saveNicknameFailOpen(clean, 'error');
             const res = outcome;
             if (res.ok === true && res.data?.pass === true) {
                 this.meta?.setNickname(clean);
@@ -875,15 +878,25 @@ export class BeadsShell implements Game {
     /**
      * `[WXG-T-1265]` 昵称编辑腿（spec §3.3）：未注入 `promptTextInput` ⇒ 无操作不抛错；
      * 返回 `null` ⇒ 取消（无写档）；返回字符串 ⇒ 调 `submitNickname`。
+     * `[T-Fix-03]` `_nicknamePrompting` 门标防双击拉双键盘；`prompt` reject ⇒ `catch` 视同取消
+     * （⛔ 冒泡未处理拒绝），`finally` 必撤门标。
      */
     private async _promptNickname(): Promise<void> {
         const prompt = this._promptTextInput;
-        if (!prompt) return;
-        const value = await prompt({
-            title: '修改昵称',
-            defaultValue: this.meta?.nickname ?? '',
-            maxLength: PLAYER_NICKNAME_MAX_LEN,
-        });
+        if (!prompt || this._nicknameBusy || this._nicknamePrompting) return;
+        this._nicknamePrompting = true;
+        let value: string | null;
+        try {
+            value = await prompt({
+                title: '修改昵称',
+                defaultValue: this.meta?.nickname ?? '',
+                maxLength: PLAYER_NICKNAME_MAX_LEN,
+            });
+        } catch {
+            return;
+        } finally {
+            this._nicknamePrompting = false;
+        }
         if (this._disposed || value === null) return;
         await this.submitNickname(value);
     }

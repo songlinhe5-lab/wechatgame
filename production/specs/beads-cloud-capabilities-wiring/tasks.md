@@ -84,11 +84,19 @@
 - `pnpm run verify` 24/26：红 = `check:size` 与 `selftest:fast`（后者第 5 步实际执行 `check:size`，同一根因级联红）。根因 = 本机 `games/beads/cocos/build/wechatgame` 为 2026-12-13 19:17 的旧排障档产物（主包 65085 KB > 4096 KB 红线）；本单零改构建产物与资产，判为存量环境红。解除条件：按 K-111 以默认 release 基线档重跑 `pnpm run build:cocos` 后复验。
 - `check:cocos-mask` 本轮为绿（上轮 K-243 环境红未复现，如实记录）。
 
+### 二轮返工记录（Trae · 2026-12-13 · T-Fix-01..04）
+
+- **T-Fix-01**：`drawAnnouncementsContentLeg` 撤对已缩放 `content` 盒的二次 `frame*`（空态 y = `content.y + content.h/2`；卡片框 x/w 直取 `content.x/w`；行高 = `min((content.h − gap·(n−1))/n, maxRowH)`，`gap/maxRowH/UI_FONT.*` 仍过 `frame*`）；`ANNOUNCEMENTS_PANEL` 增 `maxRowH: 130`；`n = Math.min(list.length, maxRows)` 强制 10 条绘制上限；日期与标题同行呈现（`标题 · YYYY-MM-DD`），零分配零裸 hex 不变。
+- **T-Fix-02**：`BeadsBootstrap.ts` 键盘腿 ⇒ `onComplete` 改 `finish(null)`（收起 = 取消，点「完成」先 `onConfirm` settle 后幂等忽略）；`onKeyboardComplete` 加存在性守卫；`showKeyboard` 补 `fail: () => finish(null)` + `try/catch`（抛错 settle `null`，防永久 pending）。
+- **T-Fix-03**：`beads-shell.ts` 增 `_nicknamePrompting` 门标（入口 `!prompt || _nicknameBusy || _nicknamePrompting` 即返；`try/catch/finally` 包裹 `await prompt`，reject 视同取消不冒泡）；`submitNickname` 竞速结果类型扩 `'error'` 哨兵，invoke 抛错 ⇒ fail-open `reason='error'`（事件 + 埋点同步），与 `'timeout'` 区分。
+- **T-Fix-04**：`cloud-capabilities-wiring.test.ts` 18→23 例：notice-alert 渲染流（标题「内容提示」+ 正文 + 「知道了」）、announcements 渲染流（12 条只绘前 10 保序含日期/正文 + 空表「暂无公告」）、`opening` **0.3** 缩放帧（Q 弹 0.5 为过冲 scale>1 帧，0.3 才是 `scale<1`）卡片框 x/w == clip content 盒（误差 <1e-6）、`_promptNickname` 防重入 + reject 不抛、Scenario 3-④ 补 `reason==='error'` 与埋点断言。
+- **验证**：`framework:sync`（写入 3 镜像件）+ `sync:check`、定向 vitest（wiring 23 + ui-golden 13/13 零漂移 + beads-shell 32）全绿；`typecheck`、`check:arch`（仅存量 792 编辑器件 WARN）、`check:es5spread`、`check:contracts`、`cocos:check` 全绿；`verify` 二轮 24/26，红仍 = `check:size` + `selftest:fast` 同根因级联（存量环境红，只报不修）。
+
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P0]** `games/beads/src/view/signin-content.ts:255-294` — 公告弹窗内容腿对已缩放 `content` 盒施加二次缩放（`scale²` 偏移/坍缩）+ 未按 `ANNOUNCEMENTS_PANEL.maxRows` 截断 + 漏绘 `e.date` + 少条时行高撑满整窗
+- [x] `T-Fix-01` **[P0]** `games/beads/src/view/signin-content.ts:255-294` — 公告弹窗内容腿对已缩放 `content` 盒施加二次缩放（`scale²` 偏移/坍缩）+ 未按 `ANNOUNCEMENTS_PANEL.maxRows` 截断 + 漏绘 `e.date` + 少条时行高撑满整窗
   - **目标文件**：`games/beads/src/view/signin-content.ts`、`games/beads/src/config/tuning/menu.ts`（同步镜像 `pnpm run framework:sync`）
   - **修改要求**：
     1. `drawDialogTemplate` 传入 `drawAnnouncementsContentLeg` 的 `content`（`_contentGeoBuf`）已由 `frameX/frameY/frameLen` 完成整版缩放，⛔ 严禁再对 `content.x / content.w / content.h` 调用 `frameX / frameLen`（空态 y 改用 `content.y + content.h / 2`；卡片框 x/w 改用 `content.x` / `content.w`；行高用 `(content.h - gap * (n - 1)) / n` 计算）；
@@ -96,7 +104,7 @@
     3. 每条公告卡片补绘 `e.date`（如标题行左/居中带日期或同行呈现），保持热路径零分配与零裸 hex。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-capabilities-wiring.test.ts tests/ui-golden.test.ts`
 
-- [ ] `T-Fix-02` **[P1]** `games/beads/cocos/assets/scripts/BeadsBootstrap.ts:46-66` — 微信原生键盘收起误作提交、`onKeyboardComplete` 缺存在性守卫及 `showKeyboard` 失败永不 settle
+- [x] `T-Fix-02` **[P1]** `games/beads/cocos/assets/scripts/BeadsBootstrap.ts:46-66` — 微信原生键盘收起误作提交、`onKeyboardComplete` 缺存在性守卫及 `showKeyboard` 失败永不 settle
   - **目标文件**：`games/beads/cocos/assets/scripts/BeadsBootstrap.ts`
   - **修改要求**：
     1. 区分确认与收起取消：`onConfirm` 回调 `finish(typeof res?.value === 'string' ? res.value : '')`；`onComplete` 回调 `finish(null)`（用户点确定先触发 `onConfirm` 置 `settled = true`，随后的 `onComplete` 自动幂等忽略；用户点键盘外收起取消时仅触发 `onComplete`，正确返回 `null` 不写档不调云）；
@@ -104,14 +112,14 @@
     3. `kb.showKeyboard({ ..., fail: () => finish(null) })` 并加 `try / catch`（抛错时 `finish(null)`），防止 Promise 永久 pending 挂死。
   - **验证命令**：`pnpm run typecheck && pnpm run cocos:check`
 
-- [ ] `T-Fix-03` **[P1]** `games/beads/src/game/beads-shell.ts:828-835,879-889` — `_promptNickname` 缺并发防重入与异常捕获 + `invoke` 抛错埋点误记为 `'timeout'`
+- [x] `T-Fix-03` **[P1]** `games/beads/src/game/beads-shell.ts:828-835,879-889` — `_promptNickname` 缺并发防重入与异常捕获 + `invoke` 抛错埋点误记为 `'timeout'`
   - **目标文件**：`games/beads/src/game/beads-shell.ts`（同步镜像 `pnpm run framework:sync`）
   - **修改要求**：
     1. 新增 `_nicknamePrompting = false` 门标：`_promptNickname()` 入口检查 `if (!prompt || this._nicknameBusy || this._nicknamePrompting) return;`；以 `try { ... } catch { return; } finally { this._nicknamePrompting = false; }` 包裹 `await prompt(...)`，防双击拉起双键盘及 `prompt` reject 引发未处理拒绝；
     2. `submitNickname` 内区分 `invoke` 抛错（`'error'`）与超时竞速（`'timeout'`），使 `cloud:sec_check_fallback` 事件与 `analytics.track` 的 `reason` 准确反映 `'error'`（不再把异常归为 `'timeout'`）。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-capabilities-wiring.test.ts tests/beads-shell.test.ts`
 
-- [ ] `T-Fix-04` **[P1]** `games/beads/tests/cloud-capabilities-wiring.test.ts` — 缺失公告与通用提示弹窗渲染及缩放帧（`scale !== 1`）回归单测
+- [x] `T-Fix-04` **[P1]** `games/beads/tests/cloud-capabilities-wiring.test.ts` — 缺失公告与通用提示弹窗渲染及缩放帧（`scale !== 1`）回归单测
   - **目标文件**：`games/beads/tests/cloud-capabilities-wiring.test.ts`
   - **修改要求**：
     1. 补测 `'notice-alert'` 渲染命令流包含标题 `'内容提示'` 与正文 `'包含违规内容，请修改后重试'`；

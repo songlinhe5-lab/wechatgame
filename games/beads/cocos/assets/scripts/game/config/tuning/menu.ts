@@ -807,9 +807,11 @@ export const ANNOUNCEMENTS_MENU_BTN = { x: 24, gapY: 8, w: 140, h: 88 } as const
 /**
  * `[WXG-T-1265]` 公告弹窗内容带几何（spec §3.4，`drawAnnouncementsPage` 单屏卡片行）：
  * `maxRows` = 单屏渲染上限（= 裁剪上限，与 `cloud-sync.ANNOUNCEMENTS_MAX_ITEMS` 同值，
- * 视图侧不 import game 层 ⇒ 本常量给绘制腿）；`rowGap` = 卡片纵向间隙（设计 px）。
+ * 视图侧不 import game 层 ⇒ 本常量给绘制腿）；`rowGap` = 卡片纵向间隙（设计 px）；
+ * `[T-Fix-01]` `maxRowH` = 单卡行高上限（设计 px）——少条（1–4）时卡片不撑满整窗，
+ * 行高 = `min((content.h − rowGap·(n−1)) / n, maxRowH)`。
  */
-export const ANNOUNCEMENTS_PANEL = { maxRows: 10, rowGap: 12 } as const;
+export const ANNOUNCEMENTS_PANEL = { maxRows: 10, rowGap: 12, maxRowH: 130 } as const;
 
 /** {@link menuAnchors} 入参（全部**屏幕逻辑 px / dp**，接口原值；宿主无该接口时传 **`null`** ⇒ 兜底）。 */
 export interface MenuAnchorsInput {

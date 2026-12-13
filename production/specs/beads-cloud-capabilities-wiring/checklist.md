@@ -17,13 +17,14 @@
 - [x] 性能与零泄漏：`update` / `step` / `buildRenderModel` 热路径零新分配、零云轮询；`secCheckTimeoutMs` 计时器与 `wx.onKeyboard*` 回调均严格释放；`check:secrets` 绿
 
 ## 3. 测试覆盖与自动化门禁
-- [x] `games/beads/tests/cloud-capabilities-wiring.test.ts` 完整覆盖 Scenario 1–6（18 例：W1 pass/reject/timeout/offline/error/sanitize/concurrency/CRDT；W2 空表隐藏/非空渲染/10 条保序上限；W3 true/false/缺省/脏值/热关闭）
+- [x] `games/beads/tests/cloud-capabilities-wiring.test.ts` 完整覆盖 Scenario 1–6（二轮补 T-Fix-04 后 23 例：W1 pass/reject/timeout/offline/error(reason='error')/sanitize/concurrency/CRDT；W2 空表隐藏/非空渲染/10 条保序上限；W3 true/false/缺省/脏值/热关闭；`[T-Fix-04]` notice-alert/announcements 渲染命令流 + `opening` 0.3 缩放帧卡片框 x/w 锁死 + `_promptNickname` 防重入/reject 不抛）
 - [x] `games/beads/tests/ui-golden.test.ts` **13/13 全绿零漂移**（未改夹具）
 - [x] 定向 `vitest` 7 套件全绿（`cloud-capabilities-wiring`/`cloud-sync`/`beads-shell`/`settings-content`/`dialog-shell`/`ui-golden`/`meta-state` = 151/151；全量 vitest 亦绿）
 - [x] `pnpm run typecheck` 通过（3 包全绿）
 - [x] `pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:contracts`、`pnpm run check:frozen-values`、`pnpm run check:secrets`、`pnpm run check:links`、`pnpm run check:tasks` 通过
 - [x] `pnpm run framework:sync` 已执行且 `pnpm run framework:sync:check` 通过（无新增未跟踪 `.ts` / `.meta`）
-- [x] `pnpm run verify` 全量门禁已跑（26 项逐项）：24 PASS ｜ 2 FAIL = `check:size` + `selftest:fast`（同一根因级联：本机 12-13 19:17 旧 build 产物超红线，属 `K-243` 存量环境红，只报不修；详见 `tasks.md` 施工记录）
+- [x] `pnpm run verify` 全量门禁已跑（26 项逐项，一轮与二轮返工后各一次）：均 24 PASS ｜ 2 FAIL = `check:size` + `selftest:fast`（同一根因级联：本机 12-13 19:17 旧 build 产物超红线，属 `K-243` 存量环境红，只报不修；详见 `tasks.md` 施工记录）
+- [x] `[二轮返工 T-Fix-01..04]` 已完成：`framework:sync`（写入 3 镜像件）+ `sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:contracts`、`cocos:check`、定向 vitest（`cloud-capabilities-wiring` 23 + `ui-golden` 13/13 零漂移 + `beads-shell` 32）全绿
 
 ## 4. 真机复验留档（`[R]`，代码盲审 PASS 后于物理机扫码执行，⛔ 施工端不预填）
 - [ ] `[R]` runbook 1.4：真机设置页修改正常昵称 ⇒ `wechat.msgSecCheck` 放行并保存

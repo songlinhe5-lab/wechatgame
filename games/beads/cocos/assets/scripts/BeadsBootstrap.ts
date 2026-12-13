@@ -38,7 +38,9 @@ type AnyObj = Record<string, any>;
 
 /**
  * `[WXG-T-1265]` 宿主文本输入薄封装（spec §3.3 宿主输入适配，注入 `createBeadsShell.promptTextInput`）：
- * 存在 `showKeyboard` + `onKeyboardConfirm` ⇒ 拉起原生键盘，confirm / complete 任一回调即结算，
+ * 存在 `showKeyboard` + `onKeyboardConfirm` ⇒ 拉起原生键盘；`[T-Fix-02]` 口径 = 微信键盘语义：
+ * 点「完成」先 `onKeyboardConfirm` 结算输入值，随后的 `onKeyboardComplete`（收起）幂等忽略；
+ * 点键盘外收起（取消）仅触发 `onKeyboardComplete` ⇒ 结算 `null`；`showKeyboard` fail / 抛错 ⇒ `null`。
  * 结算后 `offKeyboardConfirm` + `offKeyboardComplete` + `hideKeyboard` 防泄漏；
  * 否则回退 `globalThis.prompt`（桌面预览），再否则 ⇒ `null`（昵称行点击无操作，不抛错）。
  * ⚠ 经 `globalThis` 局部变量取平台对象（非裸 `wx.` / `tt.`），与 `spike/bead-field-host` 同款宿主惯例（L2-channel-leak）。
@@ -58,10 +60,23 @@ function createHostTextInputPrompt(): (opts: { title: string; defaultValue: stri
         resolve(value);
       };
       const onConfirm = (res: { value?: string }): void => finish(typeof res?.value === 'string' ? res.value : '');
-      const onComplete = (res: { value?: string }): void => finish(typeof res?.value === 'string' ? res.value : '');
+      // `[T-Fix-02]` 收起（取消）只触发 `onComplete` ⇒ `null`（不写档不调云）；
+      // 点「完成」先走 `onConfirm` 置 `settled` ⇒ 随后 `onComplete` 被幂等忽略。
+      const onComplete = (): void => finish(null);
       kb.onKeyboardConfirm(onConfirm);
-      kb.onKeyboardComplete(onComplete);
-      kb.showKeyboard({ defaultValue: opts.defaultValue, maxLength: opts.maxLength, multiple: false, confirmHold: false, confirmType: 'done' });
+      if (typeof kb.onKeyboardComplete === 'function') kb.onKeyboardComplete(onComplete);
+      try {
+        kb.showKeyboard({
+          defaultValue: opts.defaultValue,
+          maxLength: opts.maxLength,
+          multiple: false,
+          confirmHold: false,
+          confirmType: 'done',
+          fail: () => finish(null),
+        });
+      } catch {
+        finish(null); // 拉起即抛 ⇒ settle `null`，防 Promise 永久 pending 挂死
+      }
     });
   }
   if (typeof g.prompt === 'function') {

@@ -23,13 +23,18 @@ import {
     type CloudPort,
     type EventMap,
     type GameServices,
+    type RenderModelBuilder,
     type Storage,
     type UserSession,
 } from '@wxgame/framework';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import { createBeadsShell, type BeadsShell, type TextInputPromptOptions } from '../src/game/beads-shell.js';
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
-import { WALL_ROWS } from '../src/config/tuning.js';
+import { DESIGN_H, WALL_ROWS } from '../src/config/tuning.js';
+import { drawAnnouncementsPage, drawNoticeAlertPage } from '../src/view/signin-content.js';
+import { WOOD_CONTENT_BG } from '../src/view/wood-controls.js';
+import type { BeadsPalette } from '../src/view/palette.js';
+import type { MetaViewData } from '../src/view/meta-types.js';
 import {
     settingsContentButtons,
     settingsContentViewport,
@@ -178,6 +183,47 @@ function makeAnn(n: number): AnnouncementEntry[] {
     return out;
 }
 
+// ───────────────── `[T-Fix-04]` 弹窗渲染回归夹具（命令流捕获，同 dialog-template 惯例）
+
+interface Call {
+    readonly kind: string;
+    readonly args: readonly unknown[];
+    readonly text?: string;
+    readonly opts?: Record<string, unknown>;
+}
+
+function recorder(): { calls: Call[]; builder: RenderModelBuilder } {
+    const calls: Call[] = [];
+    const push = (kind: string) => (...args: unknown[]) => { calls.push({ kind, args }); };
+    const builder = {
+        height: DESIGN_H,
+        rect: (x: number, y: number, w: number, h: number, opts?: Record<string, unknown>) =>
+            calls.push({ kind: 'rect', args: [x, y, w, h], opts }),
+        text: (x: number, y: number, text: string) => calls.push({ kind: 'text', args: [x, y], text }),
+        blit: push('blit'), line: push('line'), clip: push('clip'), unclip: push('unclip'),
+        setAlpha: () => undefined, resetAlpha: () => undefined,
+        beginContainer: push('container'), endContainer: push('containerEnd'),
+    } as unknown as RenderModelBuilder;
+    return { calls, builder };
+}
+
+/** 假色板（外壳消费键；色值断言走引用比较，⛔ 不读真 hex）。 */
+const FAKE_PALETTE = {
+    plateTitleInk: '#pti', clearTitleInk: '#cti', shadowInk: '#si',
+    woodEdge: '#we', woodSheen: '#ws', woodText: '#wt',
+    panel: '#pn', panelBorder: '#pb', text: '#tx',
+} as unknown as BeadsPalette;
+
+/** 稳态投影（`open` / progress 1 ⇒ 恒等帧）；`over` 覆盖动效帧与内容字段。 */
+function viewData(over: Partial<MetaViewData> = {}): MetaViewData {
+    return { modalState: 'open', modalProgress: 1, reduceMotion: false, ...over } as unknown as MetaViewData;
+}
+
+const textsOf = (calls: readonly Call[]): string[] => calls.filter((c) => c.kind === 'text').map((c) => c.text ?? '');
+/** 公告卡片外框 = 内容背景色 rect（`drawWoodContentFrame` 缺图腿）。 */
+const cardRectsOf = (calls: readonly Call[]): Call[] =>
+    calls.filter((c) => c.kind === 'rect' && c.opts?.fill === WOOD_CONTENT_BG);
+
 afterEach(() => {
     vi.useRealTimers();
 });
@@ -240,13 +286,18 @@ describe('WXG-T-1265 · Scenario 3 — fail-open 兜底', () => {
         expect(shell.meta!.nickname).toBe('小刚');
     });
 
-    it('④ invoke 抛异常 ⇒ saved fallback（并入 fail-open，无未处理拒绝）', async () => {
+    it('④ invoke 抛异常 ⇒ saved fallback（reason = error，与 timeout 区分；无未处理拒绝）', async () => {
         const invoke = vi.fn(async () => { throw new Error('boom'); });
-        const { shell } = rig({ cloud: makeCloud({ invoke }), secCheckTimeoutMs: 50 });
+        const track = vi.fn();
+        const analytics = { track, reportError: () => undefined } as unknown as AnalyticsPort;
+        const { shell, secEvents } = rig({ cloud: makeCloud({ invoke }), secCheckTimeoutMs: 50, analytics });
         const res = await shell.submitNickname('小美');
         expect(res.status).toBe('saved');
         expect(res.fallback).toBe(true);
+        expect(res.reason).toBe('error'); // `[T-Fix-03]` 异常不再误记 'timeout'
         expect(shell.meta!.nickname).toBe('小美');
+        expect(secEvents.some((e) => e.type === 'cloud:sec_check_fallback' && (e.payload as { reason?: string }).reason === 'error')).toBe(true);
+        expect(track).toHaveBeenCalledWith('cloud_sec_check_fallback', { scene: 2, reason: 'error' });
     });
 });
 
@@ -414,5 +465,100 @@ describe('WXG-T-1265 · 宿主文本输入注入', () => {
         expect(() => shell.tapMeta(row.x, row.y)).not.toThrow();
         await flush();
         expect(shell.overlay).toBe('settings');
+    });
+
+    it('[T-Fix-03] 双击 edit-nickname 行 ⇒ prompt 只拉一次；结算后可再拉', async () => {
+        const invoke = vi.fn(async () => ({ ok: true, data: { pass: true } }));
+        const box: { release?: (v: string | null) => void } = {};
+        const prompt = vi.fn(() => new Promise<string | null>((r) => { box.release = r; }));
+        const { shell } = rig({ cloud: makeCloud({ invoke }), promptTextInput: prompt });
+        const open = menuCenter(shell, 'open-settings');
+        expect(shell.tapMeta(open.x, open.y)).toBe(true);
+        const row = settingsRowPoint(shell, 'edit-nickname');
+        expect(shell.tapMeta(row.x, row.y)).toBe(true);
+        expect(shell.tapMeta(row.x, row.y)).toBe(true); // 在途第二击 ⇒ 门标拦截
+        await Promise.resolve();
+        expect(prompt).toHaveBeenCalledTimes(1);
+        box.release!('搞定');
+        await flush();
+        expect(shell.meta!.nickname).toBe('搞定');
+        const row2 = settingsRowPoint(shell, 'edit-nickname');
+        expect(shell.tapMeta(row2.x, row2.y)).toBe(true);
+        await Promise.resolve();
+        expect(prompt).toHaveBeenCalledTimes(2);
+    });
+
+    it('[T-Fix-03] prompt reject ⇒ 视同取消（不抛未处理拒绝、不写档）', async () => {
+        const prompt = vi.fn(() => Promise.reject(new Error('kb-denied')));
+        const { shell } = rig({ cloud: makeCloud({}), promptTextInput: prompt, seedMeta: { nickname: '保留' } });
+        const open = menuCenter(shell, 'open-settings');
+        shell.tapMeta(open.x, open.y);
+        const row = settingsRowPoint(shell, 'edit-nickname');
+        expect(() => shell.tapMeta(row.x, row.y)).not.toThrow();
+        await flush();
+        expect(prompt).toHaveBeenCalledTimes(1);
+        expect(shell.meta!.nickname).toBe('保留');
+        expect(shell.overlay).toBe('settings');
+    });
+});
+
+describe('WXG-T-1265 · T-Fix-04 弹窗渲染命令流回归', () => {
+    it('notice-alert：标题「内容提示」+ 正文 + 单钮「知道了」', () => {
+        const layout = metaLayout('notice-alert', WALL_ROWS);
+        const { calls, builder } = recorder();
+        drawNoticeAlertPage(
+            builder,
+            viewData({ noticeAlertTitle: '内容提示', noticeAlertMessage: '包含违规内容，请修改后重试' }),
+            FAKE_PALETTE,
+            layout,
+        );
+        const texts = textsOf(calls);
+        expect(texts).toContain('内容提示');
+        expect(texts).toContain('包含违规内容，请修改后重试');
+        expect(texts).toContain('知道了');
+    });
+
+    it('announcements：12 条 ⇒ 只绘前 10（保序、标题含日期 + 正文）；空表 ⇒ 「暂无公告」', () => {
+        const layout = metaLayout('announcements', WALL_ROWS);
+        const list = makeAnn(12);
+        const { calls, builder } = recorder();
+        drawAnnouncementsPage(builder, viewData({ announcements: list }), FAKE_PALETTE, layout);
+        expect(cardRectsOf(calls)).toHaveLength(10);
+        const texts = textsOf(calls);
+        for (let i = 0; i < 10; i += 1) {
+            expect(texts).toContain(`${list[i]!.title} · ${list[i]!.date}`);
+            expect(texts).toContain(list[i]!.body);
+        }
+        expect(texts.some((t) => t.includes('T10') || t.includes('T11'))).toBe(false);
+        const empty = recorder();
+        drawAnnouncementsPage(empty.builder, viewData({ announcements: [] }), FAKE_PALETTE, layout);
+        expect(textsOf(empty.calls)).toContain('暂无公告');
+        expect(cardRectsOf(empty.calls)).toHaveLength(0);
+    });
+
+    it('scale<1 动效帧：卡片框 x/w == 一次缩放后 content 盒（误差 <1e-6，锁 T-Fix-01）', () => {
+        const layout = metaLayout('announcements', WALL_ROWS);
+        const { calls, builder } = recorder();
+        drawAnnouncementsPage(
+            builder,
+            // `opening` 0.3 帧 ⇒ Q 弹缓动未过冲段（`scale < 1`；0.5 已是过冲 scale>1 帧）。
+            viewData({ announcements: makeAnn(3), modalState: 'opening', modalProgress: 0.3 }),
+            FAKE_PALETTE,
+            layout,
+        );
+        const cards = cardRectsOf(calls);
+        expect(cards).toHaveLength(3);
+        let clip: Call | null = null;
+        for (let i = calls.indexOf(cards[0]!) - 1; i >= 0; i -= 1) {
+            if (calls[i]!.kind === 'clip') { clip = calls[i]!; break; }
+        }
+        expect(clip).not.toBeNull();
+        const [clipX, , clipW] = clip!.args as number[];
+        expect(clipW).toBeLessThan(509); // tall 内容宽 509 ⇒ 确为缩放帧（⛔ 恒等帧假绿）
+        for (const card of cards) {
+            const [x, , w] = card.args as number[];
+            expect(Math.abs(x - clipX)).toBeLessThan(1e-6);
+            expect(Math.abs(w - clipW)).toBeLessThan(1e-6);
+        }
     });
 });

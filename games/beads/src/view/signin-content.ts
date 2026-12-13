@@ -249,16 +249,20 @@ const _noticeBtns: MutableDialogButtonSpec[] = [
 ];
 
 /**
- * 公告内容腿（tall 模版 `content` 盒内）：≤10 条卡片自上而下铺满内容带，每条 = 木框 + 标题 + 正文；
- * 空表 ⇒ 单行居中「暂无公告」。行高 = `(content.h - gap*(n-1)) / n`（⛔ 每帧分配，只算标量）。
+ * 公告内容腿（tall 模版 `content` 盒内）：≤`maxRows` 条卡片自上而下排布，每条 = 木框 + 标题行（含日期）+ 正文；
+ * 空表 ⇒ 单行居中「暂无公告」。
+ * `[T-Fix-01]`（K-186）：`content` 盒已由模版 `frame*` 完成整版缩放（`_contentGeoBuf`），
+ * 本腿 ⛔ 严禁再对其字段套 `frameX / frameLen`（二次缩放 = `scale²`）；只未缩放设计常量
+ * （`rowGap / maxRowH / UI_FONT.*`）过 `frameLen / frameFont`。
+ * 行高 = `min((content.h - gap*(n-1)) / n, maxRowH)`（少条不撑满整窗；⛔ 每帧分配，只算标量）。
  */
 function drawAnnouncementsContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
     const cx = content.x + content.w / 2;
     const top = content.y + content.h;
     const list = _annList;
-    const n = list.length;
+    const n = Math.min(list.length, ANNOUNCEMENTS_PANEL.maxRows);
     if (n === 0) {
-        builder.text(cx, top - frameLen(geo, content.h / 2), ANNOUNCEMENTS_EMPTY, {
+        builder.text(cx, content.y + content.h / 2, ANNOUNCEMENTS_EMPTY, {
             fill: ANN_BODY_INK,
             font: frameFont(geo, UI_FONT.label),
             align: 'center',
@@ -268,16 +272,18 @@ function drawAnnouncementsContentLeg(builder: RenderModelBuilder, content: Dialo
         return;
     }
     const gap = frameLen(geo, ANNOUNCEMENTS_PANEL.rowGap);
-    const rowH = (frameLen(geo, content.h) - gap * (n - 1)) / n;
-    const inner = rowH - gap; // 标题 + 正文两行留白
+    const maxRowH = frameLen(geo, ANNOUNCEMENTS_PANEL.maxRowH);
+    const rowH = Math.min((content.h - gap * (n - 1)) / n, maxRowH);
+    const inner = rowH - gap; // 标题行 + 正文两行留白
     const titleDown = gap + inner * 0.34;
     const bodyDown = gap + inner * 0.78;
     for (let i = 0; i < n; i++) {
         const e = list[i]!;
         const rowTop = top - i * (rowH + gap);
         const rowBottom = rowTop - rowH;
-        drawWoodContentFrame(builder, frameX(geo, content.x), rowBottom, frameLen(geo, content.w), rowH, false);
-        builder.text(cx, rowTop - titleDown, e.title, {
+        drawWoodContentFrame(builder, content.x, rowBottom, content.w, rowH, false);
+        // `[T-Fix-01]` 日期与标题同行呈现（`YYYY-MM-DD` 上屏纯文本，⛔ 另起行压正文带）。
+        builder.text(cx, rowTop - titleDown, `${e.title} · ${e.date}`, {
             fill: WOOD_CONTENT_TEXT,
             font: frameFont(geo, UI_FONT.labelBold),
             align: 'center',

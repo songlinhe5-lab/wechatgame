@@ -125862,17 +125862,17 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/checklist.md",
-      "tokens": 1211,
-      "lines": 37,
-      "sha256": "89ed273c2c8f5cc593cc239e13ca65c0c5162cf8f4e3c63d7be59c09a713b6b4",
+      "tokens": 1358,
+      "lines": 38,
+      "sha256": "cdc593e2ac94dbee304a0136ac2c9a91f795201b30035bee6a530c117d21b718",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 38,
-          "tokens": 1178,
+          "endLine": 39,
+          "tokens": 1325,
           "summary": "关联：production/specs/beads-cloud-capabilities-wiring/spec.md ",
           "keywords": [
             "Checklist",
@@ -125917,8 +125917,8 @@
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 19,
-          "endLine": 27,
-          "tokens": 327,
+          "endLine": 28,
+          "tokens": 474,
           "summary": "[x] games/beads/tests/cloud-capabilities-wiring.test.ts 完整覆盖",
           "keywords": [
             "games",
@@ -125932,8 +125932,8 @@
         {
           "anchor": "§4 真机复验留档（`[R]`，代码盲审 PASS 后于物理机扫码执行，⛔ 施工端不预填）",
           "level": 2,
-          "startLine": 28,
-          "endLine": 33,
+          "startLine": 29,
+          "endLine": 34,
           "tokens": 140,
           "summary": "[ ] [R] runbook 1.4：真机设置页修改正常昵称 ⇒ wechat.msgSecCheck 放行并保存",
           "keywords": [
@@ -125948,8 +125948,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 34,
-          "endLine": 38,
+          "startLine": 35,
+          "endLine": 39,
           "tokens": 89,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -126285,17 +126285,17 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/tasks.md",
-      "tokens": 4333,
-      "lines": 121,
-      "sha256": "ea4dcb4732e4ff9b8538901b82c344de39a21663aa320f603bae6143d0bf07cb",
+      "tokens": 4935,
+      "lines": 129,
+      "sha256": "2d9cc80a174827f29c04e8dcfe96a46b260e46f4a74a4f436e9d6fd35264b39c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 122,
-          "tokens": 4302,
+          "endLine": 130,
+          "tokens": 4903,
           "summary": "关联 Spec：production/specs/beads-cloud-capabilities-wiring/spe",
           "keywords": [
             "Tasks",
@@ -126351,8 +126351,8 @@
           "anchor": "§执行端施工记录（Trae · 2026-12-13）",
           "level": 2,
           "startLine": 71,
-          "endLine": 86,
-          "tokens": 449,
+          "endLine": 94,
+          "tokens": 1051,
           "summary": "",
           "keywords": [
             "Trae",
@@ -126392,10 +126392,26 @@
           ]
         },
         {
+          "anchor": "§二轮返工记录（Trae · 2026-12-13 · T-Fix-01..04）",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 94,
+          "tokens": 584,
+          "summary": "T-Fix-01：drawAnnouncementsContentLeg 撤对已缩放 content 盒的二次 fram",
+          "keywords": [
+            "Trae",
+            "Fix",
+            "drawAnnouncementsContentLeg",
+            "content",
+            "fram",
+            "二轮返工记录"
+          ]
+        },
+        {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 87,
-          "endLine": 122,
+          "startLine": 95,
+          "endLine": 130,
           "tokens": 1370,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
