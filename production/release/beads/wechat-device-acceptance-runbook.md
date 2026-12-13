@@ -42,8 +42,10 @@ pnpm run build:cocos
 | 1.5 | CLD-06 msgSecCheck 拦截 | 输入微信侧判定 `risky` 的样本文本 | 返回 `pass: false`，UI 拒绝且不崩溃（fail-closed） |
 | 1.6 | CLD-06 云存储临时链接 | 触发 `uploadFile` + `getTempFileURL` 链路 | 返回有效 `fileID` 与可访问 `tempFileURL` |
 
-> **1.4/1.5 前置缺口（2026-12-13 查实）**：`checkContentSecurity` 目前仅有能力层（框架扩展 + 网关路由），
-> beads 玩法侧零调用点（无昵称/备注输入入口）⇒ 真机无法触发；需另开接线单后方可执行本两项。
+> **玩法侧接线缺口（2026-12-13 查实，三处同型）**：能力层（网关路由/云拉取/客户端扩展）均已就绪并冒烟通过，
+> 但 beads 玩法侧无消费入口——① `checkContentSecurity` 无输入框调用点（1.4/1.5 无法真机触发）；
+> ② 公告面板渲染未接（1.2 UI 腿）；③ 远端开关无功能消费（1.3 消费腿）。
+> 统一收口交接包：`production/specs/beads-cloud-capabilities-wiring/`。
 > 云函数本体可用性已经 §5 行 0.2 控制台冒烟证实（fail-closed 拒绝路径）。
 
 ## §2 Pass 2 · 开放数据域好友榜（TODO-SOC-06）
@@ -87,9 +89,9 @@ pnpm run build:cocos
 |---|---|---|---|---|---|---|
 | 0 基础冒烟（冷启动/主界面/完整一局，非 §1 云项） | 2026-12-13 | USER 真机（型号未报） | 未报 | v1（12-10 产物）链路通；v2（12-13 17:40 含 WXG-T-1264 产物）三项均正常；主包 2.2 MB / 总包 6.8 MB | `temp/wxg-t-1264-preview-qr-v2.png` + `temp/wxg-t-1264-preview-info-v2.json` | **PASS**（云链路未触：`envId` 未配，fail-closed 静默降级符合预期） |
 | 0.2 云函数部署冒烟（`game-gateway` @ `cloud1-…5817`） | 2026-12-13 | 控制台云端测试 | — | 事件 `wechat.msgSecCheck` 秒回 `{"ok":false,"code":"UNAUTHORIZED","error":"authentication required"}`——依赖装载 ✅、路由 ✅、无登录态 fail-closed ✅ | 控制台日志（RequestId 19:2x 时段） | **PASS**（正向 `pass:true/false` 判定待真机登录态 + 玩法侧接线，见缺口注记） |
-| 1.1 | | | | [待实测] | | [待实测] |
-| 1.2 | | | | [待实测] | | [待实测] |
-| 1.3 | | | | [待实测] | | [待实测] |
+| 1.1 | 2026-12-13 | USER 真机（v4 码） | 未报 | 冷启动+通关全程无云报错；控制台 `saves` 出现 `wx:…::…` 文档（云函数管理端写入，客户端无直连） | USER 会话确认 2026-12-13 | **PASS** |
+| 1.2 | 2026-12-13 | USER 真机（v4 码） | 未报 | 数据腿：拉取 `announcements` 无报错；**UI 腿受阻**：主界面公告面板未接线（渲染归独立批，见 §1 注记） | 同上 | **CONCERNS**（数据 PASS / 面板待接线单） |
+| 1.3 | 2026-12-13 | USER 真机（v4 码） | 未报 | 数据腿：`config::global` 拉取写入快照无报错；**消费腿受阻**：无功能消费开关（同注记） | 同上 | **CONCERNS**（数据 PASS / 消费待接线单） |
 | 1.4 | | | | [待实测] | | [待实测] |
 | 1.5 | | | | [待实测] | | [待实测] |
 | 1.6 | | | | [待实测] | | [待实测] |
