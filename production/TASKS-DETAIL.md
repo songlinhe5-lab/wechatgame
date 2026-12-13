@@ -16510,3 +16510,19 @@ tick 18.1  引 3.5  空 16.4 ms
 **改动**：三件 `git mv` 入 `production/archive/` + 头注补「归档（2026-12-13）」裁定与移交指向；平台规划新增 **Track 5 · 真机性能与校准接账**（TODO-DEV-01..03，阻塞前置 = Track 0）+ §4 变更记录行；引用改道：phase1 规划上位依据行、ADR-0035 ×2、`beads-arch-review-2026-10-26.md` 前作行；归档件内兄弟链接 `./`→`../plans/`。台账历史行（TASKS-DETAIL/specs/temp）为施工留档**不改**。
 
 **验证**：`check:links` OK；`check:tasks` 主表/详情配对守恒。
+
+## WXG-T-1264
+
+**标题**：微信首发预检与云扩展闭环：CLD-06 网关 + preflight + 真机验收总单
+
+**状态**：🔄 **规划就绪/施工中（2026-12-13，Antigravity/Neon 规划轨）**
+
+**背景**：承 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 阶段 0 源码级诊断，用户 2026-12-13 拍板**方案 A** + **严格保持零改 L0 契约与零新增 `framework/games` 下 `.ts` 文件**，规划跨 IDE 交接包 `production/specs/beads-wechat-launch-preflight-and-cld06/`（Base `7322f7d1c3f1b0f73f73df53964796c94734af49`）。
+
+**交接范围**：
+1. **`TODO-CLD-06` 微信云扩展网关闭环**：`cloud/gateway` 补齐 `wechat.msgSecCheck` 路由、`WechatMsgSecChecker` 契约与 `createWxSdkMsgSecChecker` v2 fail-closed 适配器；`WeappPlatform.createWechatCloudExtension()` 工厂接线 + `framework:sync` 同步 `beads`/`breakout` 双端镜像。
+2. **微信首发 `preflight:wechat` 预检与配置模板**：新增 `.env.local.example`（零真实密钥）与 `tools/scripts/check-wechat-launch-preflight.mjs`（动态解析 `ad-placements.ts` 全量 9 激励 + 1 插屏、拦截测试号 `wx8cf9f756e5390749`/脏键/集合权限错误、支持 `--strict` 与全量脱敏）+ `package.json` 入口。
+3. **真机验收总控单与规划单对账**：落盘 `production/release/beads/wechat-device-acceptance-runbook.md` 收束 `CLD-02/05/06`、`SOC-06`、`AD-06`、`DEV-01..03`（实测表全空 `[待实测]`），并同步纠偏源规划单 8→9 激励位（补 `WXG-T-1248` `bot-assist`）。
+4. **单测补齐**：`cloud-gateway-wechat.test.ts`、`cloud-providers.test.ts` 与新增 `wechat-launch-preflight.test.ts`。
+
+**待办**：交付执行端 IDE 按 `tasks.md` 施工，完工后由 `wxgame-handoff-review` 独立盲审收口。
