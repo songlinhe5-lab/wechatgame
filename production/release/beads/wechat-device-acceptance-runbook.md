@@ -16,7 +16,7 @@
 cp cloud/gateway/wechat/env.local.example .env.local
 ```
 
-⛔ 测试号 AppID（Track 0 规划单所列 `wx8cf9f756e5390749`）严禁用于发布与本单真机验收；模板与本文档之外的入库文件严禁出现真实凭证。
+⛔ 测试号 AppID（Track 0 规划单所列 `wx8cf9f756e5390749`）严禁用于发布与本单真机验收；模板与本文档之外的入库文件严禁出现真实凭证。**2026-12-13 USER 裁定**：正式 AppID（脱敏 `wxc4****c916`）与上传私钥已就位本机 `.env.local`；本单执行前仍需核实后台三件——Cocos 引擎插件授权、出口 IP 白名单、好友互动数据开通。
 
 ```bash
 # 1) 上线前静态预检（发布硬门：FAIL/BLOCKED/WARN 皆拦停）

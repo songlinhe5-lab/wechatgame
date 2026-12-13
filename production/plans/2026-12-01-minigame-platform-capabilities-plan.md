@@ -56,8 +56,8 @@
 
 ### Track 0 · 平台账号与资质前置（USER 主导）
 
-- [ ] **TODO-PRE-01**：完成正式微信小游戏账号注册与主体/软著/ICP 备案（替代当前测试号 `wx8cf9f756e5390749`，详见 `launch-prerequisites.md`）。
-- [ ] **TODO-PRE-02**：获取正式 `AppID` 与上传密钥并配置出口 IP 白名单，在微信后台授权 Cocos 引擎插件。
+- [ ] **TODO-PRE-01**：完成正式微信小游戏账号注册与主体/软著/ICP 备案（替代当前测试号 `wx8cf9f756e5390749`，详见 `launch-prerequisites.md`）。**〔2026-12-13 USER 裁定：正式 AppID 已取得（脱敏 `wxc4****c916`，原值只住本机 `.env.local`）；主体认证/小游戏备案/软著等提审资质仍 `[待核实]`，故本项不整单勾结〕**
+- [ ] **TODO-PRE-02**：获取正式 `AppID` 与上传密钥并配置出口 IP 白名单，在微信后台授权 Cocos 引擎插件。**〔2026-12-13：AppID + 上传私钥已就位本机 `.env.local`（`WECHAT_APPID`/`WECHAT_PRIVATE_KEY_PATH`，⛔ 不入仓）；IP 白名单与「Cocos 引擎」插件授权待后台核实（判例 80082）〕**
 - [ ] **TODO-PRE-03**：开通微信云开发环境，记录 `envId`（用于 `game-gateway`）。
 - [ ] **TODO-PRE-04**：达到流量主开通门槛后开通流量主，创建激励视频 / 插屏 / 原生模板广告位并记录 `adUnitId`。
 
@@ -112,3 +112,4 @@
 | **2026-12-07** | `WXG-T-1202` 源码级对账回写：CLD-01/03/04、SOC-01..05、AD-01/02/04/05 按实证勾选（附任务号）；Track 2 技术方案纠偏（`opendata/` 子域 + blit-carrier，非 `WXSubContextView`）；Track 3 广告位纠偏（8 激励 + 1 插屏）；`TODO-AD-03` 移入二期（用户拍板 Q2-A）；CLD-02/05、SOC-06、AD-06 真机项显式标「未真机验证，待正式账号」。 |
 | **2026-12-13** | 用户令「完成的请归档」：arch-review（2026-10-26）、gameplay-research（2026-12-01）、tint 管线（WXG-T-226）三份规划件代码面全落，移入 `production/archive/`；其余真机腿（TODO-8 联调、TODO-15/16、V-8、UX-04、LV-04）接账为 **Track 5 TODO-DEV-01..03**；本单与 phase1 玩法规划（2026-12-10）留 `production/plans/` 继续活跃跟进。 | |
 | **2026-12-13** | `WXG-T-1264` 微信首发收口包：`TODO-CLD-06` 代码面落码（网关 `wechat.msgSecCheck` 路由 + `createWxSdkMsgSecChecker` + `WeappPlatform.createWechatCloudExtension()`，Node 端到端联调绿）；新增上线前预检 `pnpm run preflight:wechat`（广告位白名单动态派生，守 K-174）与真机验收总控单 `production/release/beads/wechat-device-acceptance-runbook.md`；Track 3 广告位计数纠偏 **8→9 激励**（补 `bot-assist`，来源 `WXG-T-1248`）。 | |
+| **2026-12-13** | USER 裁定 Track 0 口径刷新：**正式 AppID 已取得**且上传私钥已配置于本机 `.env.local`（脱敏 `wxc4****c916`，⛔ 原值严禁入仓）；TODO-PRE-01/02 改标「部分完成 + 待核实」，剩余阻塞收窄为后台三核实（Cocos 引擎插件授权 / 出口 IP 白名单 / 好友互动数据）+ TODO-PRE-03 云开发 + TODO-PRE-04 流量主。`launch-prerequisites.md` §0/§1.1/§1.2 与 `memory/MEMORY.md` §已知限制同步回写。 | |
