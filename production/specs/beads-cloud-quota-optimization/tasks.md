@@ -59,26 +59,26 @@
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
 
-- [ ] `T-Fix-01` **[P1]** `games/beads/src/game/cloud-sync.ts:965,996` — `flushNow()` 未等待在途 `syncOnBoot()`（`_bootInFlight`），且 `tick()` 达配额上限时漏发 `onQuotaGuardTriggered` 埋点
+- [x] `T-Fix-01` **[P1]** `games/beads/src/game/cloud-sync.ts:965,996` — `flushNow()` 未等待在途 `syncOnBoot()`（`_bootInFlight`），且 `tick()` 达配额上限时漏发 `onQuotaGuardTriggered` 埋点
   - **目标文件**：`games/beads/src/game/cloud-sync.ts`、`games/beads/cocos/assets/scripts/game/game/cloud-sync.ts`（经 `framework:sync` 同步）
   - **修改要求**：
     1. 在 `_doFlush()` 入口（判定 `this._policy.mode` 与 `isDirty` 之前）先等待在途冷启：`if (this._bootInFlight !== null) { try { await this._bootInFlight; } catch { /* 静默 */ } }`，确保切后台抢跑写档不会绕过本次冷启下发的 `readonly`/`disabled` 熔断开关，且能拿到最新 `revision` 避免无谓 CAS 冲突；
     2. 在 `tick(dtMs)` 第 965 行命中 `this._sessionCallCount >= this._policy.maxCallsPerSession` 时，先调用 `this._fireQuotaGuard()` 再 `return`（`_quotaGuardFired` 布尔短路，首触发报 1 次埋点、后续帧零分配），避免仅靠防抖写档的用户永远不触发配额护栏埋点。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-quota-budget.test.ts tests/cloud-sync.test.ts`
 
-- [ ] `T-Fix-02` **[P1]** `games/beads/src/game/cloud-sync.ts:1163-1171` — `_invokeWithTimeout` 超时丢弃的原 Promise 若后续 reject 会触发 `UnhandledPromiseRejection`
+- [x] `T-Fix-02` **[P1]** `games/beads/src/game/cloud-sync.ts:1163-1171` — `_invokeWithTimeout` 超时丢弃的原 Promise 若后续 reject 会触发 `UnhandledPromiseRejection`
   - **目标文件**：`games/beads/src/game/cloud-sync.ts`、`games/beads/cocos/assets/scripts/game/game/cloud-sync.ts`（经 `framework:sync` 同步）
   - **修改要求**：在 `_invokeWithTimeout` 中对原请求 Promise 挂载兜底异常捕获（例如 `const req = Promise.resolve().then(fn).catch(() => null);` 再参与 `Promise.race([req, timeout])`，且 `finally` 保持 `clearTimeout`），确保弱网超时后底层 `callFunction` 迟到 reject 时绝不抛出未处理拒绝。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-quota-budget.test.ts`
 
-- [ ] `T-Fix-03` **[P1]** `games/beads/src/game/cloud-sync.ts:685-688,1064-1093,1150-1160` — `doc.batchSave` 部分失败误清零退避、缺槽位结果假绿，以及无 `saveDocWithResult` 的 `CloudPort` 穿透发网并泄漏 `_pushResults`
+- [x] `T-Fix-03` **[P1]** `games/beads/src/game/cloud-sync.ts:685-688,1064-1093,1150-1160` — `doc.batchSave` 部分失败误清零退避、缺槽位结果假绿，以及无 `saveDocWithResult` 的 `CloudPort` 穿透发网并泄漏 `_pushResults`
   - **目标文件**：`games/beads/src/game/cloud-sync.ts`、`games/beads/cocos/assets/scripts/game/game/cloud-sync.ts`（经 `framework:sync` 同步）
   - **修改要求**：
     1. `doc.batchSave` 响应处理中：先统计已覆盖的本次上传槽位集合，若任一本次上传的槽位未出现在 `results` 中（含 `results: []` 畸形响应）或任一项 `store.flush(true)` 返回 `false`，置 `allOk = false`；仅当 `allOk === true` 时清零 `_failureCount`/`_backoffRemainingMs`，`allOk === false` 时必须调用 `this._recordFlushFailure()` 启动指数退避，防止下帧无退避刷爆配额；
     2. 在 `_createScopedCloud()` 的 `scoped.saveDoc` 中同样检查并消费 `self._pushResults[dk]`（命中则 `delete` 并返回 `buffered.ok === true`，不计 `_sessionCallCount`、不打底层 `inner.saveDoc`），并在调用 `store.flush(true)` 的外层用 `try / finally { delete this._pushResults[dk]; }` 兜底防残留脏键。
   - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-quota-budget.test.ts tests/cloud-sync.test.ts`
 
-- [ ] `T-Fix-04` **[P2]** `games/beads/tests/cloud-quota-budget.test.ts` & `production/specs/beads-cloud-quota-optimization/checklist.md` — 补齐 `T-Fix-01..03` 回归单测并订正 checklist 用例计数笔误
+- [x] `T-Fix-04` **[P2]** `games/beads/tests/cloud-quota-budget.test.ts` & `production/specs/beads-cloud-quota-optimization/checklist.md` — 补齐 `T-Fix-01..03` 回归单测并订正 checklist 用例计数笔误
   - **目标文件**：`games/beads/tests/cloud-quota-budget.test.ts`、`production/specs/beads-cloud-quota-optimization/checklist.md`
   - **修改要求**：
     1. 新增 4 条回归用例：① `syncOnBoot` 在途（远端返回 `readonly`）时并发调用 `flushNow()` 等待冷启结束并被熔断拦截（0 写调用）+ `tick()` 达上限触发 `onQuotaGuardTriggered` 恰 1 次；② `doc.batchSave` 超时后延迟 reject 无未处理拒绝；③ `doc.batchSave` 返回空 `results: []` 或部分失败返回 `false` 并触发退避（退避期内 `tick` 不立即重打）；④ 仅含必选 `saveDoc`（无 `saveDocWithResult`）的 `CloudPort` 走差异跳过 0 云调用；

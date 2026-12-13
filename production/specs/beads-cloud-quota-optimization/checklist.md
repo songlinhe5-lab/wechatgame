@@ -18,8 +18,8 @@
 
 ## 3. 测试覆盖与自动化门禁
 - [x] `packages/framework/tests/core/cloud-gateway-wechat.test.ts` 覆盖热缓存、`boot.sync`、`doc.batchSave` 与 64 KB 拒写（29/29 绿，既有 18 例断言未削弱）
-- [x] `games/beads/tests/cloud-quota-budget.test.ts` 覆盖 `spec.md §6` 全部 5 个场景及一日配额预算机械断言（冷启 ≤ 1、空闲 0、全天 ≤ 8）（12 例全绿）
-- [x] 既有回归全绿：`cloud-sync.test.ts`（8 例）、`cloud-capabilities-wiring.test.ts`（55 例）、`beads-shell.test.ts`、`ui-golden.test.ts`（13/13 零漂移）、`cloud-quota-budget.test.ts`（12 例）。其中 `cloud-capabilities-wiring.test.ts` L456 原断言 `expect(invoke).not.toHaveBeenCalled()` 与 §3.2「冷启必发 1 次 `boot.sync`」冲突，经**用户 2026-12-13 裁定例外放行**，按最小修法改为按 `action === 'wechat.msgSecCheck'` 过滤断言（原意「取消不触发内容安全/写档」不削弱，未动其余断言）；该文件已补登记入 §4 白名单例外。
+- [x] `games/beads/tests/cloud-quota-budget.test.ts` 覆盖 `spec.md §6` 全部 5 个场景及一日配额预算机械断言（冷启 ≤ 1、空闲 0、全天 ≤ 8），另含 `T-Fix-01..03` 四条回归用例（16 例全绿）
+- [x] 既有回归全绿：`cloud-sync.test.ts`（13 例）、`cloud-capabilities-wiring.test.ts`（23 例）、`beads-shell.test.ts`（32 例）、`ui-golden.test.ts`（13/13 零漂移）、`cloud-quota-budget.test.ts`（16 例）。其中 `cloud-capabilities-wiring.test.ts` L456 原断言 `expect(invoke).not.toHaveBeenCalled()` 与 §3.2「冷启必发 1 次 `boot.sync`」冲突，经**用户 2026-12-13 裁定例外放行**，按最小修法改为按 `action === 'wechat.msgSecCheck'` 过滤断言（原意「取消不触发内容安全/写档」不削弱，未动其余断言）；该文件已补登记入 §4 白名单例外。
 - [x] `node tools/scripts/build-cloud-gateway.mjs --check` 通过（产物 24.9 KB ≤ 30 KB、非空、导出 `main`）
 - [x] `pnpm run typecheck`、`pnpm run check:contracts`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values`、`pnpm run check:secrets`、`pnpm run check:links`、`pnpm run check:tasks` 通过
 - [x] `pnpm run verify` 全量门禁 **26/26 全绿**（无 SKIP、无 WARN）

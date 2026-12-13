@@ -683,6 +683,14 @@ export class BeadsCloudSyncController {
         return inner.loadDoc<T>(collection, key);
       },
       saveDoc: <T>(collection: string, key: string, data: T): Promise<boolean> => {
+        // `[T-Fix-03]` 无 `saveDocWithResult` 能力的底层 CloudPort：store.flush 回退走
+        // saveDoc，同样先消费批量预提交结果 ⇒ 0 额外网络、不留脏键。
+        const dk = `${collection}::${key}`;
+        const buffered = self._pushResults[dk];
+        if (buffered !== undefined) {
+          delete self._pushResults[dk];
+          return Promise.resolve(buffered.ok === true);
+        }
         self._sessionCallCount += 1;
         return inner.saveDoc<T>(collection, key, data);
       },
@@ -962,7 +970,11 @@ export class BeadsCloudSyncController {
     if (this._policy.mode !== 'full') return;
     if (this._flushInFlight !== null) return;
     if (!this.progressStore.isDirty && !this.metaStore.isDirty) return;
-    if (this._sessionCallCount >= this._policy.maxCallsPerSession) return;
+    if (this._sessionCallCount >= this._policy.maxCallsPerSession) {
+      // `[T-Fix-01]` 防抖达上限同样上报护栏（`_quotaGuardFired` 布尔短路，仅首触发回调，后续帧零分配）。
+      this._fireQuotaGuard();
+      return;
+    }
     if (!Number.isFinite(dtMs) || dtMs <= 0) return;
 
     if (this._backoffRemainingMs > 0) {
@@ -994,6 +1006,15 @@ export class BeadsCloudSyncController {
   }
 
   private async _doFlush(force: boolean): Promise<boolean> {
+    // `[T-Fix-01]` 先等待在途冷启：切后台抢跑写档不得绕过本次冷启下发的
+    // 'readonly'/'disabled' 熔断开关，且拿到最新 revision 避免无谓 CAS 冲突。
+    if (this._bootInFlight !== null) {
+      try {
+        await this._bootInFlight;
+      } catch {
+        /* 冷启失败静默，走本地脏数据重试路径 */
+      }
+    }
     // 熔断：'readonly' / 'disabled' ⇒ 拦截写档（dirty 本地保留不丢，0 云调用）。
     if (this._policy.mode !== 'full') return false;
     // 预算护栏：超限拦截非必要写回，每会话至多 1 次回调。
@@ -1062,16 +1083,19 @@ export class BeadsCloudSyncController {
         res = null;
       }
       if (res && res.ok && res.data && Array.isArray(res.data.results)) {
-        this._failureCount = 0;
-        this._backoffRemainingMs = 0;
         this._lastSyncAt = this._clockRef();
         const results = res.data.results as BatchSaveItemResultWire[];
+        // `[T-Fix-03]` 槽位覆盖校验：本次上传的每个槽位必须出现在 results 中，
+        // 缺项（含 `results: []` 畸形响应）或任一侧 flush 失败 ⇒ allOk=false。
+        const covered: Record<string, boolean> = {};
         let allOk = true;
         for (let i = 0; i < results.length; i += 1) {
           const r = results[i]!;
           const target = this._resolveSlot(r.collection, r.key);
           if (!target) continue;
-          this._pushResults[`${String(r.collection)}::${String(r.key)}`] = {
+          const dk = `${String(r.collection)}::${String(r.key)}`;
+          covered[dk] = true;
+          this._pushResults[dk] = {
             ok: r.ok === true,
             ...(typeof r.revision === 'string' ? { revision: r.revision } : {}),
             ...(typeof r.conflict === 'boolean' ? { conflict: r.conflict } : {}),
@@ -1082,12 +1106,31 @@ export class BeadsCloudSyncController {
           };
           // store.flush() 消费预提交结果：成功 ⇒ 落 revision/清脏/持久化 __sync；
           // 冲突 ⇒ store 内部 CRDT 合并 + 1 次真实 doc.save 重试（计入预算）。
-          const ok = await target.store.flush(true);
+          // `finally` 兜底清理残留预提交键（flush 抛错/未消费 ⇒ 不留脏键）。
+          let ok = false;
+          try {
+            ok = await target.store.flush(true);
+          } finally {
+            delete this._pushResults[dk];
+          }
           if (ok) {
             target.setSyncedHash(stableContentHash(target.save.data));
           } else {
             allOk = false;
           }
+        }
+        if (uploadProgress && covered[`${PROGRESS_COLLECTION}::${PROGRESS_DOC_KEY}`] !== true) {
+          allOk = false;
+        }
+        if (uploadMeta && covered[`${META_COLLECTION}::${META_DOC_KEY}`] !== true) {
+          allOk = false;
+        }
+        // 仅全绿才清零退避；部分失败必须启动指数退避，防下帧无退避刷爆配额。
+        if (allOk) {
+          this._failureCount = 0;
+          this._backoffRemainingMs = 0;
+        } else {
+          this._recordFlushFailure();
         }
         return allOk;
       }
@@ -1152,20 +1195,31 @@ export class BeadsCloudSyncController {
     collection: string,
     key: string,
   ): Promise<void> {
-    this._pushResults[`${collection}::${key}`] = {
+    const dk = `${collection}::${key}`;
+    this._pushResults[dk] = {
       ok: true,
       ...(store.revision !== undefined ? { revision: store.revision } : {}),
     };
-    await store.flush(true);
+    // `[T-Fix-03]` `finally` 兜底：flush 抛错/未消费 ⇒ 不残留脏键。
+    try {
+      await store.flush(true);
+    } finally {
+      delete this._pushResults[dk];
+    }
   }
 
-  /** 超时竞速：`finally` 必 `clearTimeout`（⛔ 零残留定时器）；超时 ⇒ resolve `null`。 */
+  /**
+   * 超时竞速：`finally` 必 `clearTimeout`（⛔ 零残留定时器）；超时 ⇒ resolve `null`。
+   * `[T-Fix-02]` 原请求挂 `.catch(() => null)` 兜底：弱网超时后底层迟到 reject
+   * 已被消费，绝不冒泡 `UnhandledPromiseRejection`。
+   */
   private _invokeWithTimeout<T>(fn: () => Promise<T>, ms: number): Promise<T | null> {
     let timer: ReturnType<typeof setTimeout> | null = null;
     const timeout = new Promise<null>((resolve) => {
       timer = setTimeout(() => resolve(null), ms);
     });
-    return Promise.race([fn(), timeout]).finally(() => {
+    const req = Promise.resolve().then(fn).catch(() => null);
+    return Promise.race([req, timeout]).finally(() => {
       if (timer !== null) clearTimeout(timer);
     });
   }

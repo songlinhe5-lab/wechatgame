@@ -126867,9 +126867,9 @@
     },
     {
       "path": "production/specs/beads-cloud-quota-optimization/checklist.md",
-      "tokens": 1014,
+      "tokens": 1031,
       "lines": 34,
-      "sha256": "c6b4c60610975bfbfc4306eb8aa8268a3460829147d19706991b6b349fabbfc3",
+      "sha256": "2cc94f32a83c10fdf6497a6c638f2b9b4a98b7ae194f271b05ce26f8d24e0f21",
       "tier": "normal",
       "sections": [
         {
@@ -126877,7 +126877,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 987,
+          "tokens": 1004,
           "summary": "关联：production/specs/beads-cloud-quota-optimization/spec.md ｜",
           "keywords": [
             "Checklist",
@@ -126925,7 +126925,7 @@
           "level": 2,
           "startLine": 19,
           "endLine": 26,
-          "tokens": 402,
+          "tokens": 419,
           "summary": "[x] packages/framework/tests/core/cloud-gateway-wechat.test.",
           "keywords": [
             "packages",
@@ -127242,7 +127242,7 @@
       "path": "production/specs/beads-cloud-quota-optimization/tasks.md",
       "tokens": 3534,
       "lines": 87,
-      "sha256": "96f5ac8403e888024ff48be8bb404ea1c86402f3d55e376052a0c5a76b6b09bb",
+      "sha256": "a57f7f059c384547b54381e2d8870b645bf18e6d75e6bc5d8f51d6e0faee9c72",
       "tier": "normal",
       "sections": [
         {

@@ -47,6 +47,12 @@ interface RigOpts {
   readonly warmCache?: GatewayWarmCache;
   readonly oldGateway?: boolean;
   readonly hangBatchSave?: boolean;
+  /** `[T-Fix-02]` `doc.batchSave` 超时后才 reject 的迟到失败（ms）。 */
+  readonly lateRejectBatchSaveMs?: number;
+  /** `[T-Fix-03]` 篡改网关 batchSave 响应 results（空表 / 缺槽位）。 */
+  readonly mutateBatchSaveResults?: (results: unknown[]) => unknown[];
+  /** `[T-Fix-03]` 仅含必选方法的底层 `CloudPort`（无 `invoke` / `saveDocWithResult`）。 */
+  readonly minimalCloud?: boolean;
   readonly maxCallsPerSession?: number;
   readonly flushTimeoutMs?: number;
   readonly onQuotaGuardTriggered?: (info: {
@@ -93,6 +99,11 @@ function makeRig(opts: RigOpts) {
       if (opts.hangBatchSave === true && action === 'doc.batchSave') {
         return new Promise<{ ok: boolean; data?: TRes }>(() => undefined);
       }
+      if (opts.lateRejectBatchSaveMs !== undefined && action === 'doc.batchSave') {
+        return new Promise<{ ok: boolean; data?: TRes }>((_resolve, reject) => {
+          setTimeout(() => reject(new Error('late network failure')), opts.lateRejectBatchSaveMs);
+        });
+      }
       const res = await handleGatewayRequest(
         { action, payload },
         USER,
@@ -100,6 +111,15 @@ function makeRig(opts: RigOpts) {
         opts.clock,
         opts.warmCache ? { warmCache: opts.warmCache } : undefined,
       );
+      if (
+        action === 'doc.batchSave' &&
+        opts.mutateBatchSaveResults !== undefined &&
+        res.ok &&
+        res.data !== undefined
+      ) {
+        const d = res.data as { results?: unknown[] };
+        return { ok: true, data: { results: opts.mutateBatchSaveResults(d.results ?? []) } as TRes };
+      }
       return res.ok
         ? { ok: true, data: res.data as TRes }
         : { ok: false, code: res.code, error: res.error };
@@ -113,6 +133,16 @@ function makeRig(opts: RigOpts) {
       return opts.store.listAnnouncements();
     },
   };
+  // `[T-Fix-03]` 最小能力面：仅必选方法（无 invoke / saveDocWithResult / liveops 腿）
+  const effectiveCloud: CloudPort =
+    opts.minimalCloud === true
+      ? {
+          isAvailable: cloud.isAvailable,
+          ensureSession: () => cloud.ensureSession!(),
+          loadDoc: <T>(c: string, k: string) => cloud.loadDoc!<T>(c, k),
+          saveDoc: <T>(c: string, k: string, d: T) => cloud.saveDoc!<T>(c, k, d),
+        }
+      : cloud;
 
   const levelKeys = levelIdentityKeys(LEVELS);
   const progressSave = new SaveManager<BeadsSave>(opts.storage, {
@@ -126,7 +156,7 @@ function makeRig(opts: RigOpts) {
     defaults: () => defaultBeadsMeta(),
   });
   const ctrl = new BeadsCloudSyncController({
-    cloud,
+    cloud: effectiveCloud,
     storage: opts.storage,
     clock: opts.clock,
     progressSave,
@@ -458,5 +488,156 @@ describe('WCA-07 · Scenario 5 — 典型一日玩家流程配额机械回归门
     // 明细：1 boot + 4 batchSave + 1 boot = 6
     expect(r1.calls.filter((c) => c === 'doc.batchSave')).toHaveLength(4);
     expect(r2.calls.filter((c) => c === 'doc.save')).toHaveLength(0);
+  });
+});
+
+describe('T-Fix-01..03 · 盲审返工回归', () => {
+  it('① boot 在途时 flushNow 等待冷启落定并被 readonly 熔断拦截（0 写调用）；tick 达上限触发护栏恰 1 次', async () => {
+    // (a) `_doFlush` 入口等待 `_bootInFlight`：切后台抢跑写档不得绕过本次冷启的熔断开关
+    const store = new MemoryGatewayStore();
+    store.setConfig({ cloudSync: { mode: 'readonly' } });
+    const rig = makeRig({ store, clock: () => 1_000, storage: makeStorage() });
+    const bootP = rig.ctrl.syncOnBoot(); // 不 await：boot.sync 在途
+    rig.metaSave.patch({ coins: 42 });
+    rig.metaSave.save();
+    rig.ctrl.markMetaDirty();
+    const flushP = rig.ctrl.flushNow();
+    await bootP;
+    expect(await flushP).toBe(false);
+    expect(rig.calls).toEqual(['boot.sync']); // 0 写调用（修复前会抢发 doc.batchSave）
+    expect(rig.ctrl.metaStore.isDirty).toBe(true);
+
+    // (b) `tick()` 达单会话上限同样上报护栏（修复前仅 flushNow 路径触发）
+    const guard = vi.fn();
+    const rig2 = makeRig({
+      store: new MemoryGatewayStore(),
+      clock: () => 1_000,
+      storage: makeStorage(),
+      oldGateway: true, // 旧 5 接口冷启 = 6 次调用，直接顶满钳制后的下限 4
+      maxCallsPerSession: 4,
+      onQuotaGuardTriggered: guard,
+    });
+    await rig2.ctrl.syncOnBoot();
+    expect(rig2.ctrl.sessionCallCount).toBeGreaterThanOrEqual(4);
+    rig2.metaSave.patch({ coins: 7 });
+    rig2.metaSave.save();
+    rig2.ctrl.markMetaDirty();
+    const before = rig2.calls.length;
+    rig2.ctrl.tick(60_000);
+    rig2.ctrl.tick(60_000);
+    rig2.ctrl.tick(60_000);
+    expect(guard).toHaveBeenCalledTimes(1);
+    expect(rig2.ctrl.quotaGuardHit).toBe(true);
+    expect(rig2.calls).toHaveLength(before); // 超限后零新增云调用
+  });
+
+  it('② batchSave 超时后迟到 reject ⇒ 无 UnhandledPromiseRejection、零残留定时器', async () => {
+    vi.useFakeTimers();
+    const onUnhandled = vi.fn();
+    process.on('unhandledRejection', onUnhandled);
+    try {
+      const rig = makeRig({
+        store: new MemoryGatewayStore(),
+        clock: () => 1_000,
+        storage: makeStorage(),
+        lateRejectBatchSaveMs: 500,
+        flushTimeoutMs: 50,
+      });
+      await rig.ctrl.syncOnBoot();
+      rig.metaSave.patch({ coins: 9 });
+      rig.metaSave.save();
+      rig.ctrl.markMetaDirty();
+      const p = rig.ctrl.flushNow();
+      await vi.advanceTimersByTimeAsync(60); // 超时 ⇒ resolve null ⇒ false
+      expect(await p).toBe(false);
+      await vi.advanceTimersByTimeAsync(1_000); // 迟到 reject 抵达（修复前冒泡未处理拒绝）
+      await vi.advanceTimersByTimeAsync(10); // 冲刷微任务与事件投递
+      expect(onUnhandled).not.toHaveBeenCalled();
+      expect(vi.getTimerCount()).toBe(0);
+      expect(rig.ctrl.metaStore.isDirty).toBe(true);
+    } finally {
+      process.off('unhandledRejection', onUnhandled);
+      vi.useRealTimers();
+    }
+  });
+
+  it('③ batchSave 空 results / 缺槽位 ⇒ flushNow false 并进退避，退避期内 tick 不重打', async () => {
+    let nowMs = 1_000_000;
+    const clock = () => nowMs;
+
+    // (a) `results: []` 畸形响应 ⇒ false + 指数退避（首次 2s），退避/防抖未满不重打
+    const store = new MemoryGatewayStore();
+    store.setConfig({ cloudSync: { debounceMs: 5_000, minSyncIntervalMs: 3_000 } });
+    const rig = makeRig({
+      store,
+      clock,
+      storage: makeStorage(),
+      mutateBatchSaveResults: () => [],
+    });
+    await rig.ctrl.syncOnBoot();
+    rig.metaSave.patch({ coins: 21 });
+    rig.metaSave.save();
+    rig.ctrl.markMetaDirty();
+    expect(await rig.ctrl.flushNow()).toBe(false);
+    expect(rig.calls).toEqual(['boot.sync', 'doc.batchSave']);
+    expect(rig.ctrl.metaStore.isDirty).toBe(true);
+    rig.ctrl.tick(1_000); // 退避 2000→1000
+    rig.ctrl.tick(1_000); // 退避 1000→0
+    expect(rig.calls).toHaveLength(2); // 退避期内 0 重打
+    nowMs += 10_000; // 满足 minSyncInterval
+    rig.ctrl.tick(3_000); // 防抖 5000→2000
+    rig.ctrl.tick(2_000); // 防抖 2000→0
+    expect(rig.calls).toHaveLength(2); // 防抖未满仍不重打
+    rig.ctrl.tick(1_000); // 全部满足 ⇒ 触发重打
+    await new Promise((r) => setTimeout(r, 0));
+    expect(rig.calls.filter((c) => c === 'doc.batchSave')).toHaveLength(2);
+
+    // (b) 部分失败：results 缺 meta 槽位 ⇒ false，meta 保脏、progress 正常落账
+    const store2 = new MemoryGatewayStore();
+    store2.setConfig({ cloudSync: { debounceMs: 5_000, minSyncIntervalMs: 3_000 } });
+    const rig2 = makeRig({
+      store: store2,
+      clock,
+      storage: makeStorage(),
+      mutateBatchSaveResults: (rs) =>
+        rs.filter((x) => (x as { collection?: string }).collection !== 'player_meta'),
+    });
+    await rig2.ctrl.syncOnBoot();
+    rig2.progressSave.patch({ runs: 3 });
+    rig2.progressSave.save();
+    rig2.ctrl.markProgressDirty();
+    rig2.metaSave.patch({ coins: 8 });
+    rig2.metaSave.save();
+    rig2.ctrl.markMetaDirty();
+    expect(await rig2.ctrl.flushNow()).toBe(false);
+    expect(rig2.calls).toEqual(['boot.sync', 'doc.batchSave']);
+    expect(rig2.ctrl.progressStore.isDirty).toBe(false); // progress 槽位 ok:true 已落账
+    expect(rig2.ctrl.metaStore.isDirty).toBe(true); // meta 缺结果 ⇒ 保脏待重传
+    expect((await store2.loadDoc(USER.uid, 'player_progress', 'beads_save'))?.data).toMatchObject({
+      runs: 3,
+    });
+  });
+
+  it('④ 仅含必选 saveDoc 的 CloudPort：实传 1 次后无变更再标脏 ⇒ 差异跳过经预提交缓冲 0 云调用', async () => {
+    const store = new MemoryGatewayStore();
+    const rig = makeRig({ store, clock: () => 1_000, storage: makeStorage(), minimalCloud: true });
+    await rig.ctrl.syncOnBoot(); // 无 invoke ⇒ 旧接口回退：session + 双 doc.load
+    expect(rig.calls).toEqual(['session', 'doc.load', 'doc.load']);
+
+    rig.metaSave.patch({ coins: 60 });
+    rig.metaSave.save();
+    rig.ctrl.markMetaDirty();
+    expect(await rig.ctrl.flushNow()).toBe(true);
+    expect(rig.calls.filter((c) => c === 'doc.save')).toHaveLength(1);
+    expect((await store.loadDoc(USER.uid, 'player_meta', 'beads_meta'))?.data).toMatchObject({
+      coins: 60,
+    });
+
+    // 无实质变更再标脏 ⇒ 差异哈希命中：预提交结果被 scoped.saveDoc 消费
+    //（修复前会穿透发网并泄漏 _pushResults 脏键）
+    rig.ctrl.markMetaDirty();
+    expect(await rig.ctrl.flushNow()).toBe(true);
+    expect(rig.ctrl.metaStore.isDirty).toBe(false);
+    expect(rig.calls).toHaveLength(4); // 0 新增云调用
   });
 });
