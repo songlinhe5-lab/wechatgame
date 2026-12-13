@@ -366,17 +366,17 @@
     },
     {
       "path": "cloud/gateway/README.md",
-      "tokens": 817,
-      "lines": 44,
-      "sha256": "db8cd340a7903d675183da8cb54b501852285cd86b4f74bcd984537fb94bde80",
+      "tokens": 981,
+      "lines": 48,
+      "sha256": "8d6f44a9bfd9558bcae8577fedea6d810ca62e2f8709727ee08b0bcf749d1c8a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Unified Cloud Gateway Template (`cloud/gateway`)",
           "level": 1,
           "startLine": 1,
-          "endLine": 45,
-          "tokens": 804,
+          "endLine": 49,
+          "tokens": 968,
           "summary": "Pure TypeScript single-gateway backend sharing one RPC route",
           "keywords": [
             "cloud/gateway",
@@ -422,8 +422,8 @@
           "anchor": "§WeChat Cloud Function packaging (`WXG-T-1202`)",
           "level": 2,
           "startLine": 31,
-          "endLine": 45,
-          "tokens": 293,
+          "endLine": 49,
+          "tokens": 457,
           "summary": "",
           "keywords": [
             "WXG-T-1202",

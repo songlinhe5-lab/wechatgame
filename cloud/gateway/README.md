@@ -41,4 +41,8 @@ node tools/scripts/build-cloud-gateway.mjs --check
 0. 本机配置初始化：`cp cloud/gateway/wechat/env.local.example .env.local` 后填入真实值（模板零敏感可入库；⛔ 测试号 AppID 严禁用于发布，真实凭证严禁写回模板或任何入库文件）；
 1. 按 `wechat/collections-schema.json` 在云开发控制台建 5 个集合（`saves`/`meta`/`config`/`announcements`/`ledger`）并套用权限规则模板；
 2. 上传 `dist/cloud-gateway/game-gateway/` 为云函数 `game-gateway`（运行时 Node 16，`wx-server-sdk` 由云端安装）；
+   ⚠ **2026-12-13 实测坑（WXG-T-1264）**：`cli cloud functions deploy` 不带 `-r` 只传代码不装依赖，云端调用即
+   `Cannot find module 'wx-server-sdk'`（控制台表现为「运行中」不返回）；带 `-r`（`--names`/`--paths` 均试过）报服务端
+   `cloudfunction path not found`；本地 `npm i` 后整包上传又超包限（node_modules ≈80MB）。
+   **唯一可靠通道 = 微信开发者工具 GUI：右键 `cloudfunctions/game-gateway` →「上传并部署：云端安装依赖（不上传 node_modules）」**。
 3. 客户端 `backend.envId` 经构建期注入（`tools/scripts/build-cocos.mjs` 读 `.env.local`，⛔ 仓内零真实值）。
