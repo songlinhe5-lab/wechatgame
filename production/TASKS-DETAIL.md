@@ -16551,3 +16551,19 @@ tick 18.1  引 3.5  空 16.4 ms
 - `verify` **24/26 PASS**（2 FAIL = `check:size` 与 `selftest:fast` 内 `verify:selftest` 步骤 5，独立核实同为本机 gitignored `games/beads/cocos/build/wechatgame` 旧排障构建 `65085.3 KB > 4096 KB`，按 `K-243` 存量环境红放行）；
 - `kb:sync --task=WXG-T-1265` 沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**；
 - **`[R]` 留档**：runbook §5 行 1.2 UI 腿 / 1.3 消费腿 / 1.4 放行 / 1.5 拦截待物理机重新以默认 release 档 `pnpm run build:cocos` 构建扫码复验后回填。
+
+## WXG-T-1266
+
+**标题**：微信小游戏云开发架构设计与分期 TODO 路线图（纯规划文档）
+
+**状态**：✅ **完成（2026-12-13，Antigravity/Neon 架构规划轨 · 纯文档零代码）**
+
+**背景**：用户要求在微信云开发能力已接入基础上整理一份架构设计与配套可执行 TODO List，核心要求包括架构清晰、结构隔离、核心逻辑少改动、调用满足免费/基础额度、支持持续能力开发、可扩展、易理解、架构稳定、核心部分禁止改动，并按微信小游戏云开发最佳实践补充盲区与建议（本次仅出规划落文档，不写代码）。
+
+**交付物**：
+1. `docs/architecture/wechat-cloud-architecture.md`（估算 4800 tok < spec 8000 上限）：盘点 ADR-0039/0040 与 `WXG-T-1202`/`1264`/`1265` 现状与 5 大实证痛点；定义客户端 L0–L5 与云端微内核+领域插件全景分层及 4 类禁改保护区 / 3 类开放扩展区；量化现役冷启 9 次/写档 6 次配额开销并给出 7 项省配额硬规则（单 DAU 36 次 → 6–9 次）；给出云端 5 道中间件管线与 4 步零改核心扩展 SOP；补充 8 项微信云开发最佳实践（含免费环境正式上线后 15 天自动到期预警、`db.runTransaction` 事务升级、公开展示面 `fail-closed` 审核红线、云存储防刷、切后台 3–5s 窗口、GUI 云端装依赖实测坑、多游戏命名空间、超配额零业务改动迁出 `mode: 'http'`）。
+2. `production/plans/2026-12-13-wechat-cloud-architecture-plan.md`（估算 5574 tok < ledger 16000 上限）：拆解 Phase 0–4 共 19 项可执行 TODO（`WCA-01..19`），明确与 `2026-12-01-minigame-platform-capabilities-plan.md` 和 `wechat-device-acceptance-runbook.md` 的协同边界，并提出 3 项施工前待用户拍板的决策点。
+
+**边界与验证**：
+- 零业务源码修改、零 L0 契约解锁、零触碰工作树既有脏件 `games/beads/package.json`（守 `K-045`）；
+- `check:secrets` / `check:links` / `check:tasks` / `ctx:check` 全绿；`kb:sync` 沉淀统计 0/0/0/0（纯规划文档，无新踩坑入库）。

@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "8b5d744fded47e77f98904d318af9b5a3cc30500ba5549da8703024202317626",
+      "sha256": "6b05df3ed802fdf51e74af363ac94b6d2effcf96dd2782f71482c61fbaff9255",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 585561 16553 normal",
+          "summary": "1 production/TASKS-DETAIL.md 586211 16569 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3637da02704df3327964d7460c0772bfe810e4906d9579d72b506e5ce179473b",
+      "sha256": "be47ed82ae528e65a23019074976b83ebae80c880b5c6e932add1808c0a66e43",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 544 行 / 174248 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 545 行 / 174777 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+545 · §待排（backlog，无号，立项时领取…=515+31",
+          "summary": "§WXG 任务台账（SSOT）=1+546 · §待排（backlog，无号，立项时领取…=516+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16553 行 / 585561 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16569 行 / 586211 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16554 · §WXG-T-1252=16353+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16570 · §WXG-T-1254=16369+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15461,6 +15461,249 @@
             "beads",
             "architectur",
             "待你拍板"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "docs/architecture/wechat-cloud-architecture.md",
+      "tokens": 4800,
+      "lines": 167,
+      "sha256": "350fe4e2eddf6e4e0515577b5f8b3df405a62f9d030e32c7d809112a5613c280",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§微信小游戏云开发能力架构设计",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 168,
+          "tokens": 4785,
+          "summary": "版本：1.0.0（规划定稿）｜日期：2026-12-13",
+          "keywords": [
+            "微信小游戏云",
+            "开发能力架构",
+            "设计"
+          ]
+        },
+        {
+          "anchor": "§1 目标约束与现状审计",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 38,
+          "tokens": 905,
+          "summary": "",
+          "keywords": [
+            "目标约束与现",
+            "状审计"
+          ]
+        },
+        {
+          "anchor": "§1.1 核心架构目标",
+          "level": 3,
+          "startLine": 15,
+          "endLine": 25,
+          "tokens": 325,
+          "summary": "架构清晰 / 易理解 分层职责一目了然，改动落点零歧义 客户端 L0–L5 单向分层 + 云端「微内核 + 领域插件」",
+          "keywords": [
+            "核心架构目标"
+          ]
+        },
+        {
+          "anchor": "§1.2 仓内现状与核心痛点（2026-12-13 基线）",
+          "level": 3,
+          "startLine": 26,
+          "endLine": 38,
+          "tokens": 553,
+          "summary": "截至 WXG-T-1202 / WXG-T-1264 / WXG-T-1265，一期底座已落地并经云端/真机 Pass ",
+          "keywords": [
+            "WXG",
+            "Pass",
+            "仓内现状与核",
+            "心痛点",
+            "基线"
+          ]
+        },
+        {
+          "anchor": "§2 总体分层与「核心禁止改动」边界",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 81,
+          "tokens": 974,
+          "summary": "",
+          "keywords": [
+            "总体分层与",
+            "核心禁止改动",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§2.1 端云全景分层图",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 65,
+          "tokens": 448,
+          "summary": "",
+          "keywords": [
+            "端云全景分层"
+          ]
+        },
+        {
+          "anchor": "§2.2 禁止改动区 vs 开放扩展区",
+          "level": 3,
+          "startLine": 66,
+          "endLine": 81,
+          "tokens": 503,
+          "summary": "禁改 A：L0 契约 packages/framework/src/contracts/ 严禁改动。新增云能力全经 Cl",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "禁止改动区",
+            "开放扩展区"
+          ]
+        },
+        {
+          "anchor": "§3 免费额度与省配额架构（核心预算）",
+          "level": 2,
+          "startLine": 82,
+          "endLine": 118,
+          "tokens": 1036,
+          "summary": "",
+          "keywords": [
+            "免费额度与省",
+            "配额架构",
+            "核心预算"
+          ]
+        },
+        {
+          "anchor": "§3.1 微信云开发配额政策基线（2025–2026）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 93,
+          "tokens": 273,
+          "summary": "有效期 未上线最长免费 6 个月（活动至 2026-12-31）；正式上线后第 15 天强制到期 ⚠️ 上线前 ≥7 天",
+          "keywords": [
+            "微信云开发配",
+            "额政策基线"
+          ]
+        },
+        {
+          "anchor": "§3.2 现役消耗 vs 优化配额账本",
+          "level": 3,
+          "startLine": 94,
+          "endLine": 106,
+          "tokens": 298,
+          "summary": "按「单 DAU 日均冷启 2 次 + 结算写档 2 轮 + 切后台 1 次」核算：",
+          "keywords": [
+            "DAU",
+            "现役消耗",
+            "优化配额账本"
+          ]
+        },
+        {
+          "anchor": "§3.3 七项省配额硬规则",
+          "level": 3,
+          "startLine": 107,
+          "endLine": 118,
+          "tokens": 424,
+          "summary": "1. 冷启动五合一（boot.sync）：单次调用并行返回 { session, serverTimeMs, docs:",
+          "keywords": [
+            "boot",
+            "sync",
+            "session",
+            "serverTimeMs",
+            "docs",
+            "七项省配额硬"
+          ]
+        },
+        {
+          "anchor": "§4 云端微内核与可扩展插件架构",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 143,
+          "tokens": 515,
+          "summary": "",
+          "keywords": [
+            "云端微内核与",
+            "可扩展插件架"
+          ]
+        },
+        {
+          "anchor": "§4.1 目录演进结构（`cloud/gateway/src/`）",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 133,
+          "tokens": 166,
+          "summary": "保持 exports.main 与既有 8 个 Action 100% 兼容，将单体 router.ts 拆为三层：",
+          "keywords": [
+            "cloud/gateway/src/",
+            "cloud",
+            "gateway",
+            "src",
+            "exports",
+            "main"
+          ]
+        },
+        {
+          "anchor": "§4.2 固定五道中间件管线",
+          "level": 3,
+          "startLine": 134,
+          "endLine": 137,
+          "tokens": 169,
+          "summary": "每次调用依序通过：① 身份注入（仅 time 免鉴权，微信只认 getWXContext().OPENID，禁信入参 u",
+          "keywords": [
+            "time",
+            "getWXContext",
+            "OPENID",
+            "固定五道中间",
+            "件管线"
+          ]
+        },
+        {
+          "anchor": "§4.3 持续扩展新能力 SOP（4 步零改核心）",
+          "level": 3,
+          "startLine": 138,
+          "endLine": 143,
+          "tokens": 135,
+          "summary": "新增任意业务能力（兑换码、邮件、每日题库、周榜快照、埋点批报）：① 定 <domain>.<op> 契约、集合索引与配额",
+          "keywords": [
+            "SOP",
+            "domain",
+            "持续扩展新能",
+            "步零改核心"
+          ]
+        },
+        {
+          "anchor": "§5 微信小游戏云开发最佳实践补充",
+          "level": 2,
+          "startLine": 144,
+          "endLine": 156,
+          "tokens": 703,
+          "summary": "1. 数据库原子事务与防全扫：WechatCloudDbStore 的 CAS 写档与 commitLedger 须升级",
+          "keywords": [
+            "WechatCloudDbStore",
+            "CAS",
+            "commitLedger",
+            "微信小游戏云",
+            "开发最佳实践",
+            "补充"
+          ]
+        },
+        {
+          "anchor": "§6 核心防漂移机械门禁",
+          "level": 2,
+          "startLine": 157,
+          "endLine": 168,
+          "tokens": 263,
+          "summary": "pnpm run check:contracts 锁死 L0 contracts/ 零未授权变更 现役（verify 硬",
+          "keywords": [
+            "pnpm",
+            "run",
+            "check",
+            "contracts",
+            "verify",
+            "核心防漂移机"
           ]
         }
       ]
@@ -81574,17 +81817,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 585561,
-      "lines": 16553,
-      "sha256": "60d7b664ca01e1d91c24e2b80f720778b5a68358ecf8e7a54aed0470f9a9b575",
+      "tokens": 586211,
+      "lines": 16569,
+      "sha256": "db96e83a58d1510d5d95819e558d5117f329d92fbb61a080e3a02c3d50b32ef7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16554,
-          "tokens": 585544,
+          "endLine": 16570,
+          "tokens": 586195,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102109,22 +102352,34 @@
             "beads",
             "msgSecCheck"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1266",
+          "level": 2,
+          "startLine": 16555,
+          "endLine": 16570,
+          "tokens": 647,
+          "summary": "标题：微信小游戏云开发架构设计与分期 TODO 路线图（纯规划文档）",
+          "keywords": [
+            "WXG",
+            "TODO"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 174248,
-      "lines": 544,
-      "sha256": "5a227592937ca9d220bace72f1cc7d0944f7ec51eaebd0eba148a5ccc92de365",
+      "tokens": 174777,
+      "lines": 545,
+      "sha256": "f9ec8cac41589a2f7d1557880f90fc69d9aed053e40909499cbdff3d1594ef38",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 545,
-          "tokens": 174240,
+          "endLine": 546,
+          "tokens": 174768,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102137,8 +102392,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 515,
-          "endLine": 545,
+          "startLine": 516,
+          "endLine": 546,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -104864,6 +105119,177 @@
           "keywords": [
             "D11",
             "红线自查"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-13-wechat-cloud-architecture-plan.md",
+      "tokens": 5574,
+      "lines": 178,
+      "sha256": "1eca8df8c9daddd93346e7dadfb8a7a45bc95cffe903346f727236b738713310",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§微信小游戏云开发架构演进 TODO List（执行路线图）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 179,
+          "tokens": 5551,
+          "summary": "创建日期：2026-12-13",
+          "keywords": [
+            "TODO",
+            "List",
+            "微信小游戏云",
+            "开发架构演进",
+            "执行路线图"
+          ]
+        },
+        {
+          "anchor": "§0 全局不可违反约束（全 Phase 共通红线）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 22,
+          "tokens": 232,
+          "summary": "⛔ L0 契约零改动：严禁修改 packages/framework/src/contracts/ 与 packages",
+          "keywords": [
+            "Phase",
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "全局不可违反"
+          ]
+        },
+        {
+          "anchor": "§1 分期可执行 TODO List",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 136,
+          "tokens": 4050,
+          "summary": "",
+          "keywords": [
+            "TODO",
+            "List",
+            "分期可执行"
+          ]
+        },
+        {
+          "anchor": "§Phase 0 · 上线保底与配额防熔断（P0 · 立即执行，防停服与刷爆额度）",
+          "level": 3,
+          "startLine": 25,
+          "endLine": 43,
+          "tokens": 606,
+          "summary": "目标：在正式导流/发版前堵住「15 天到期停服」和「突发流量打爆 20 万次配额」两大运营级事故。",
+          "keywords": [
+            "Phase",
+            "上线保底与配",
+            "额防熔断",
+            "立即执行",
+            "防停服与刷爆",
+            "额度"
+          ]
+        },
+        {
+          "anchor": "§Phase 1 · 省配额核心重构（P0 · 单 DAU 消耗压降 75%+，守住 20 万次额度）",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 66,
+          "tokens": 982,
+          "summary": "目标：将单次冷启动从 5 次云函数（9 次合并调用） 压降至 1 次云函数（≤ 3 次合并调用），把 20 万次/月承载",
+          "keywords": [
+            "Phase",
+            "DAU",
+            "省配额核心重",
+            "消耗压降",
+            "守住",
+            "万次额度"
+          ]
+        },
+        {
+          "anchor": "§Phase 2 · 云端微内核可扩展重构与机械门禁（P1 · 架构稳定，持续开发零耦合）",
+          "level": 3,
+          "startLine": 67,
+          "endLine": 89,
+          "tokens": 739,
+          "summary": "目标：消除 router.ts 单体膨胀，让后续每一次业务能力开发都变成「只新增 1 个独立插件模块」，并用机械门禁锁死",
+          "keywords": [
+            "Phase",
+            "router",
+            "云端微内核可",
+            "扩展重构与机",
+            "械门禁",
+            "架构稳定"
+          ]
+        },
+        {
+          "anchor": "§Phase 3 · 数据一致性、经济权威与合规加固（P1 · 商业化与提审底线）",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 112,
+          "tokens": 824,
+          "summary": "目标：堵住双端并发数据覆盖、客户端改余额作弊、以及社交化后的微信内容安全审核红线。",
+          "keywords": [
+            "Phase",
+            "数据一致性",
+            "经济权威与合",
+            "规加固",
+            "商业化与提审",
+            "底线"
+          ]
+        },
+        {
+          "anchor": "§Phase 4 · 持续能力扩展模板与超配额迁出预案（P2 · 长期演进）",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 136,
+          "tokens": 746,
+          "summary": "目标：为后续持续迭代建立“复制即用”的扩展模板，并保证业务起量后不被单一云厂商卡脖子。",
+          "keywords": [
+            "Phase",
+            "持续能力扩展",
+            "模板与超配额",
+            "迁出预案",
+            "长期演进"
+          ]
+        },
+        {
+          "anchor": "§2 优先级与依赖路线总览",
+          "level": 2,
+          "startLine": 137,
+          "endLine": 156,
+          "tokens": 351,
+          "summary": "",
+          "keywords": [
+            "优先级与依赖",
+            "路线总览"
+          ]
+        },
+        {
+          "anchor": "§3 待拍板决策项（进入施工前由你确认）",
+          "level": 2,
+          "startLine": 157,
+          "endLine": 173,
+          "tokens": 522,
+          "summary": "在启动 Phase 0 / Phase 1 施工交接包前，建议对以下 3 个关键决策先拍板（本次规划不预设擅自施工）：",
+          "keywords": [
+            "Phase",
+            "待拍板决策项",
+            "进入施工前由",
+            "你确认"
+          ]
+        },
+        {
+          "anchor": "§4 变更记录",
+          "level": 2,
+          "startLine": 174,
+          "endLine": 179,
+          "tokens": 84,
+          "summary": "2026-12-13 初版建档（WXG-T-1266）：基于仓内 ADR-0039/0040 与 WXG-T-1202/",
+          "keywords": [
+            "WXG",
+            "ADR",
+            "变更记录"
           ]
         }
       ]
