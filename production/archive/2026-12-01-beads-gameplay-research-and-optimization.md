@@ -2,13 +2,13 @@
 
 - **创建日期**：2026-12-01（v3 定稿：2026-12-01）
 - **适用产品**：`games/beads`（千面拼豆，当前共 **23 章 / 207 关**，`ARC_OPEN_MAX` 为 23、`DEMO_LEVEL_COUNT` 为 207）
-- **状态**：v3 实施蓝图定稿（已完成三轮代码级交互与性能复审，可直接按批编码落地）
+- **状态**：v3 实施蓝图定稿（已完成三轮代码级交互与性能复审，可直接按批编码落地）。**归档（2026-12-13，用户令）**：TODO 21/23 已勾（Phase 1–3 代码面全落，WXG-T-1146..1191 批链）；**余真机腿 2 项已移交** `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` Track 5（TODO-UX-04 真机触控采样/帧间隔压测、TODO-LV-04 真机首通样本倒计时二次校准），阻塞前置 = 该单 Track 0。
 - **关联文档**：
   - [系统清单与冻结常量 · systems-index.md](../../games/beads/design/gdd/systems-index.md)
   - [核心循环规格 · core-loop.md](../../games/beads/design/gdd/core-loop.md)
   - [关卡心流难度校准报告 · level-flow-calibration-report-20261130.md](../../games/beads/design/proposals/level-flow-calibration-report-20261130.md)
   - [微信开放数据域好友榜 · ADR-0035](../../docs/architecture/adr/ADR-0035-minigame-open-data-domain-friend-leaderboard.md)
-  - [多平台云服务与平台能力接入规划](./2026-12-01-minigame-platform-capabilities-plan.md)
+  - [多平台云服务与平台能力接入规划](../plans/2026-12-01-minigame-platform-capabilities-plan.md)
 
 > **数值与规格纪律声明**：凡涉及修改 `systems-index.md §3` 冻结常量的改造项，均标注 `[需先开 §3 变更单 / 用户拍板]`；凡涉及改写 `input-control` / `ux-spec` 既有裁定（如 `DEC-1` 所涉 `§8-6` 同珠再点幂等）的改造项，已在编码阶段明确同步更新对应规格与单测。
 

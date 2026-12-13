@@ -94,6 +94,14 @@
 - [ ] **TODO-MULTI-02**：补齐 `MiniGameDriver` 对快手小游戏（`ks`）的最小驱动与 `PrivateHttpBackendProvider` HTTP 网关接入。
 - [ ] **TODO-MULTI-03**：评估并按需扩展支付宝小游戏云函数适配。
 
+### Track 5 · 真机性能与校准接账（2026-12-13 归档移交）
+
+> 来源：三份规划件代码面全落已移入 `production/archive/`（`2026-10-26-arch-review-weapp-framework-and-beads.md` / `2026-12-01-beads-gameplay-research-and-optimization.md` / `wxg-t-226-tint-pipeline-plan.md`），其**余真机腿**统一挂本 Track，阻塞前置 = Track 0。
+
+- [ ] **TODO-DEV-01**：真机帧率实测（原 arch-review TODO-15，关闭 R1 风险）+ tint V-8 三读数（T2' wx composite / T3' 命令带宽 / T4' 低端机帧时间，ADR-0028 §5 通过线）+ TODO-16 菜单静止帧短路随本项复评。〔测量单 v1.2 与低端机已就位，卡 = 正式账号 + 后台核实 AppID 插件资格〕
+- [ ] **TODO-DEV-02**：真机大倍率触控采样率与 `ShellPerfProbe` 帧间隔压测取证（原 gameplay-research TODO-UX-04，惯性/飞行池验证）。
+- [ ] **TODO-DEV-03**：基于真机/外部玩家首通 `t_act` 样本全池倒计时二次校准（原 gameplay-research TODO-LV-04，含 `LEVEL_TIME_MAX` 2500s 开发暂放宽值回收）。〔规格包已在 `production/specs/beads-lv04-timing-recalib-gate/`〕
+
 ---
 
 ## 4. 变更与跟进记录
@@ -102,3 +110,4 @@
 |---|---|
 | **2026-12-01** | 初版建档：汇总微信/抖音/支付宝/快手云服务调研与官方入口，盘点仓内云服务、开放数据域、广告底座现状，拆解 Track 0–4 共 22 项 TODO。 |
 | **2026-12-07** | `WXG-T-1202` 源码级对账回写：CLD-01/03/04、SOC-01..05、AD-01/02/04/05 按实证勾选（附任务号）；Track 2 技术方案纠偏（`opendata/` 子域 + blit-carrier，非 `WXSubContextView`）；Track 3 广告位纠偏（8 激励 + 1 插屏）；`TODO-AD-03` 移入二期（用户拍板 Q2-A）；CLD-02/05、SOC-06、AD-06 真机项显式标「未真机验证，待正式账号」。 |
+| **2026-12-13** | 用户令「完成的请归档」：arch-review（2026-10-26）、gameplay-research（2026-12-01）、tint 管线（WXG-T-226）三份规划件代码面全落，移入 `production/archive/`；其余真机腿（TODO-8 联调、TODO-15/16、V-8、UX-04、LV-04）接账为 **Track 5 TODO-DEV-01..03**；本单与 phase1 玩法规划（2026-12-10）留 `production/plans/` 继续活跃跟进。 | |

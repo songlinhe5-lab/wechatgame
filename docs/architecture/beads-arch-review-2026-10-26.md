@@ -3,7 +3,7 @@
 > - **日期**：2026-10-26　**任务**：WXG-T-420　**性质**：读码取证后的评审与拆分计划，逐项独立提交。
 > - **用户拍板**：「P0 全做 + T5/T6」= 本文 TODO 的 T1–T6；后续续令「继续完成 T7～T10」。
 >   **T7–T10 已收口**（拆片 / 快照分片 / 渲染绑定上移 / 双源治理）⇒ 本评审的 T1–T10 全完；T10 正本 = ADR-0036。
-> - **同域前作（不重复造结论）**：`production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md`（WXG-T-401，WorkBuddy，
+> - **同域前作（不重复造结论）**：`production/archive/2026-10-26-arch-review-weapp-framework-and-beads.md`（2026-12-13 归档）（WXG-T-401，WorkBuddy，
 >   16 条 TODO + 拍板点 D1–D4）。本文是它的 **beads 专项补充**：401 已点名「beads-game 再拆 / tuning 按域拆 / spawner 死路径 /
 >   视图三大件切分」，本文新增 **依赖方向门、存档→表现解耦、快照宽度实测、效果派发抽取、双源检索治理、事件投影清单**。
 >   spawner 的「整删 vs 仅摘 barrel」仍是 401 的 **D3 未拍项** ⇒ 本批 T4 只做保留登记，不删不摘。

@@ -16498,3 +16498,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **③ 真机视频腿（不动码）**：阻塞 = 缺微信 AppID + 上传密钥 + 激励视频广告位开通（资质未开通）。**解除条件**：广告位开通后真机扫码验 `powerup-window/random/tray` 三位 `onRewarded/onDismissed/onError` 三腿 + `iaa:*` 漏斗位名读数；Mock 通道判据已由 1260「2A 严格门禁」2 例覆盖。
 
 **验证**：定向 4 套件 **55/55**（`powerup-buy-confirm` 判据随迁：豆子不足例改「不关窗 + 同窗改看视频可成」，新增余额行入流断言）+ beads 全量 **2726 绿 / 0 红 / 7 skip** + 全仓 `verify` **26/26**（首轮 `framework:sync:check` 红为 cocos 拷贝件同步时序，同步链刷新后复跑全绿，拷贝件随批入库）。
+
+## WXG-T-1263
+
+**标题**：规划件归档（arch-review / gameplay-research / tint 管线）+ 余真机腿接账平台规划 Track 5
+
+**状态**：✅ **完成（2026-12-13，Trae 文档轨）**
+
+**背景**：用户令「`production/plans/` 五件中完成的请归档」。逐件核状态：① arch-review（2026-10-26）TODO-1..7/9..14 落地、TODO-16 裁定挂起，余 TODO-8 真机联调 / TODO-15 真机帧率 = 环境腿；② gameplay-research（2026-12-01）TODO 21/23 勾，余 UX-04 / LV-04 = 真机腿；③ tint 管线（WXG-T-226）已落码，余 V-8 = 真机读数（DEFERRED 纪律维持）。④ platform-capabilities 明示「进行中」（Track 0 用户主导 + 真机/二期项多）与 ⑤ phase1 玩法规划（大量未完 + D-1/2/5/8/9/10 待拍板）**不归档**。
+
+**改动**：三件 `git mv` 入 `production/archive/` + 头注补「归档（2026-12-13）」裁定与移交指向；平台规划新增 **Track 5 · 真机性能与校准接账**（TODO-DEV-01..03，阻塞前置 = Track 0）+ §4 变更记录行；引用改道：phase1 规划上位依据行、ADR-0035 ×2、`beads-arch-review-2026-10-26.md` 前作行；归档件内兄弟链接 `./`→`../plans/`。台账历史行（TASKS-DETAIL/specs/temp）为施工留档**不改**。
+
+**验证**：`check:links` OK；`check:tasks` 主表/详情配对守恒。

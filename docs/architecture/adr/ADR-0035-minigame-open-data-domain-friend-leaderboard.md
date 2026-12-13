@@ -2,9 +2,9 @@
 
 - **状态**：**Proposed（Q1 指标 = B 品质分榜（**榜页唯一总榜 + 分关榜下放结算面板**，用户 2026-10-26 追裁）/ Q2 授权时机 / Q3 协议形状 已拍板 2026-10-26；**冲刺榜 = 二期需求**（用户 2026-10-26 追裁「冲刺模式作为二期需求，先上普通模式」，登 WXG-T-422）；Q4 渲染预留 **已拍板 = R2**（2026-10-26，WXG-T-424）。S-1 前置三件 ① 存档字段 + ② 结算面板品质分行 **已落码**（WXG-T-421，save v6），③ 榜单说明行随 S-4 子域 UI。**S-3 面板占位已落码**（WXG-T-432，commit `f3726ef2` + 布局修正 `c8af2dc9`）；⛔ 子域 / 真实好友数据（S-4 / S-5）仍未落，见 §3.2.1）**
 - **日期**：2026-10-26
-- **任务号**：WXG-T-418（架构评审提案 `production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md` **TODO-8** 立项）；§3.2.1 ① ② 落码 = **WXG-T-421**（save v6 + 结算面板品质分行）；榜结构改判（榜页唯一总榜 + 分关下放结算面板）= **WXG-T-423**；Q4 渲染拍板（R2）= **WXG-T-424**
+- **任务号**：WXG-T-418（架构评审提案 `production/archive/2026-10-26-arch-review-weapp-framework-and-beads.md` **TODO-8** 立项）；§3.2.1 ① ② 落码 = **WXG-T-421**（save v6 + 结算面板品质分行）；榜结构改判（榜页唯一总榜 + 分关下放结算面板）= **WXG-T-423**；Q4 渲染拍板（R2）= **WXG-T-424**
 - **负责域**：工程负责人（protocol 形状 / Platform 接口 / 渲染预留 / 分包与包体）；**「榜什么指标」= 文策渊**（本文 ⛔ 不代定玩家可见规则，见 Q1）
-- **权威来源（冲突以左列为准）**：`games/beads/design/gdd/systems-index.md` §3（本文 ⛔ 零数值改动）＞ `docs/architecture/control-manifest.md` ＞ 微信官方文档（见 §1.3 逐条链接）＞ `production/plans/2026-10-26-arch-review-weapp-framework-and-beads.md` TODO-8
+- **权威来源（冲突以左列为准）**：`games/beads/design/gdd/systems-index.md` §3（本文 ⛔ 零数值改动）＞ `docs/architecture/control-manifest.md` ＞ 微信官方文档（见 §1.3 逐条链接）＞ `production/archive/2026-10-26-arch-review-weapp-framework-and-beads.md` TODO-8
 - **判例链**：K-035（无规格不落码）/ K-046（领号）/ K-111（`build:cocos` 默认 release 基线档）/ K-179 ③（待拍板项由主理人落地）
 - **关联**：ADR-0006（激励视频先 ADR 后落码的同一节奏）、ADR-0002/0003（引擎解耦 / 代码驱动）、ADR-0032（beads UI 架构）
 

@@ -1,7 +1,7 @@
 # 《千面拼豆》一期玩法缺口与核心策略增强提案
 
 - 项目：`games/beads` · 性质：**一期规划与拍板记录（§3 冻结常量仍须走变更单）** · 日期：2026-12-10 · 任务号：**WXG-T-1223**（21 项子任务已登记至 `production/BACKLOG.md`，编号 **WXG-T-1224 ~ WXG-T-1244**）
-- 上位依据：`design/worldview-bible.md` v1.0（WXG-T-1219）· `gdd/systems-index.md` §3（数值唯一真源）· `production/plans/2026-12-01-beads-gameplay-research-and-optimization.md`（Phase 1–3 已基本落地）· `proposals/star-economy-and-retention.md` §14
+- 上位依据：`design/worldview-bible.md` v1.0（WXG-T-1219）· `gdd/systems-index.md` §3（数值唯一真源）· `production/archive/2026-12-01-beads-gameplay-research-and-optimization.md`（Phase 1–3 代码面全落，2026-12-13 归档，余真机腿接账平台规划 Track 5）· `proposals/star-economy-and-retention.md` §14
 - 数值纪律：已拍板项（D-3 / D-6 含 S2 清色奖秒 / D-7）正式立项进入变更单与 bot 验算；其余新数值维持 `[提案·待拍板]`，**本规划文档不直接改 §3**。
 - 视角：每一条都只回答一个问题——**它能不能让玩家「想再打开一次」**。
 
