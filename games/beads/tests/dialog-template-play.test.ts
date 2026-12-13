@@ -229,14 +229,16 @@ describe('包 3 回归门 · Scenario 1 全量切入与静态零残留', () => {
     for (const row of ROWS) expectTemplateAligned(row);
   });
 
-  it('叉显隐规则：finish 有叉框（= closeHit 单源），pause/timeout/giveUpConfirm/buyConfirm/clear/sprint 隐叉', () => {
+  it('叉显隐规则：finish 与 buyConfirm 有叉框（= closeHit 单源），pause/timeout/giveUpConfirm/clear/sprint 隐叉', () => {
     const finishClose = finishPanelLayout(9).closeRect;
     const finishWant = boxToRect(computeDialogLayout('tall', 2, true).closeHit!);
     expect(sameRect(finishClose, finishWant), 'finish closeRect ≡ closeHit').toBe(true);
+    const buyClose = buyConfirmLayout().closeRect;
+    const buyWant = boxToRect(computeDialogLayout('short', 2, true).closeHit!);
+    expect(sameRect(buyClose, buyWant), 'buyConfirm closeRect ≡ closeHit').toBe(true);
     for (const [name, got] of [
       ['pause', pausePanelLayout('normal').closeRect],
       ['giveUpConfirm', failConfirmLayout().closeRect],
-      ['buyConfirm', buyConfirmLayout().closeRect],
     ] as [string, PanelRect][]) {
       expect(got.xMax - got.xMin, `${name} 隐叉`).toBe(0);
     }
@@ -257,7 +259,7 @@ describe('包 3 回归门 · Scenario 2 高屏居中与命中同源', () => {
     for (const row of ROWS) expectTemplateAligned(row);
   });
 
-  it('B/C 类强决策弹窗无右上叉：pause/buyConfirm/giveUpConfirm 点原叉区无关闭响应', () => {
+  it('B/C 类强决策弹窗无右上叉：pause/giveUpConfirm 点原叉区无关闭响应；buyConfirm 右上叉返 buy-cancel', () => {
     const h = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'wxgame.beads.test.dtpl-play-pause' });
     h.advance(1 / 60);
     expect(h.game.tapDesign(GEAR_HIT_SIZE / 2, (HUD_BAND.yMin + HUD_BAND.yMax) / 2)).toBe(true);
@@ -266,7 +268,7 @@ describe('包 3 回归门 · Scenario 2 高屏居中与命中同源', () => {
     h.game.tapDesign(medClose.x, medClose.y);
     expect(h.game.phase).toBe('paused');
     const shortClose = center(boxToRect(computeDialogLayout('short', 2, true).closeHit!));
-    expect(hitBuyConfirm(shortClose.x, shortClose.y)).toBeNull();
+    expect(hitBuyConfirm(shortClose.x, shortClose.y)).toBe('buy-cancel');
     expect(hitFailConfirm(shortClose.x, shortClose.y)).toBeNull();
   });
 

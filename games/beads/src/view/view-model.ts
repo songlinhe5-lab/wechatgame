@@ -514,10 +514,10 @@ function drawPausePlayTriangle(
  *
  * 只读：价从快照来（`snap.buyConfirmPrice`）、文案从 `COPY_TOKENS` 来、几何从布局来。
  */
-/** 购买确认底双钮复用写槽（`[0]` 取消 / `[1]` 确定，与命中同源 `dlg.buttons[0..1]`）。 */
+/** 双通道道具弹窗底双钮复用写槽（`[0]` 看视频·主 / `[1]` 豆子购买·次，与命中同源 `dlg.buttons[0..1]`）。 */
 const BUY_ROW_BTNS: MutableDialogButtonSpec[] = [
-  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 /** `T-Fix-02`：内容腿槽位（价格数字同帧消费）。 */
 let _buyPrice = 0;
@@ -536,19 +536,19 @@ function drawBuyConfirmContent(b: RenderModelBuilder, content: DialogBox, geo: M
 function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palette: BeadsPalette): void {
   const price = snap.buyConfirmPrice;
   if (price <= 0) return;
-  BUY_ROW_BTNS[0]!.label = COPY_TOKENS.btn_cancel_label;
-  BUY_ROW_BTNS[0]!.pressed = snap.pressedButton === 'buy-cancel';
-  BUY_ROW_BTNS[1]!.label = COPY_TOKENS.btn_confirm_label;
+  BUY_ROW_BTNS[0]!.label = COPY_TOKENS.btn_watch_ad_label;
+  BUY_ROW_BTNS[0]!.pressed = snap.pressedButton === 'buy-ad';
+  BUY_ROW_BTNS[1]!.label = COPY_TOKENS.btn_buy_coins_label;
   BUY_ROW_BTNS[1]!.pressed = snap.pressedButton === 'buy-confirm';
   _buyPrice = price;
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('short', 2, false),
+    computeDialogLayout('short', 2, true),
     {
       titleKey: 'buyConfirm',
       title: COPY_TOKENS.powerup_buy_confirm_title,
-      closePressed: false,
+      closePressed: snap.pressedButton === 'buy-close',
       buttons: BUY_ROW_BTNS,
       contentFrame: true,
       clipContent: true,

@@ -18,8 +18,8 @@ import {
 } from '../config/tuning';
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 
-/** 弹窗可请求的动作。 */
-export type BuyConfirmAction = 'buy-confirm' | 'buy-cancel';
+/** 弹窗可请求的动作：看视频 / 豆子购买 / 右上叉取消。 */
+export type BuyConfirmAction = 'buy-ad' | 'buy-confirm' | 'buy-cancel';
 
 /** 设计坐标系轴对齐矩形（y 向上，与 `pause-panel` 同型）。 */
 export interface BuyConfirmRect {
@@ -67,25 +67,26 @@ let _layoutH = -1;
 export function buyConfirmLayout(): BuyConfirmLayout {
   const h = liveDesignHeight();
   if (_layout && _layoutH === h) return _layout;
-  const dlg = computeDialogLayout('short', 2, false);
+  const dlg = computeDialogLayout('short', 2, true);
   const content = dlg.content;
   _layout = {
     panel: boxToRect(dlg.plate),
     buttons: [
-      { id: 'buy-cancel', rect: boxToRect(dlg.buttons[0]!.hit) },
+      { id: 'buy-ad', rect: boxToRect(dlg.buttons[0]!.hit) },
       { id: 'buy-confirm', rect: boxToRect(dlg.buttons[1]!.hit) },
     ],
     titleY: dlg.titleCenter.cy,
     priceY: content.y + content.h / 2,
-    closeRect: { xMin: 0, xMax: 0, yMin: 0, yMax: 0 },
+    closeRect: boxToRect(dlg.closeHit!),
   };
   _layoutH = h;
   return _layout;
 }
 
-/** 命中（模态：禁 ✕ 与板外关闭，需显式点击取消或确定）。 */
+/** 命中（模态：底双钮分别为看视频/豆子购买，右上叉为取消；板外返回 null）。 */
 export function hitBuyConfirm(x: number, y: number): BuyConfirmAction | null {
   const layout = buyConfirmLayout();
+  if (rectContains(layout.closeRect, x, y)) return 'buy-cancel';
   for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }

@@ -71,6 +71,10 @@ export const COPY_TOKENS = Object.freeze({
     btn_confirm_label: '确定',
     /** `tokens.md §7` **新增·[待 art 确认]**（同上）：确认类弹窗次钮（点板外同义）。 */
     btn_cancel_label: '取消',
+    /** 双通道道具弹窗看激励视频主钮（`powerups-v2 §2.6-c` T-19 选项 A）。 */
+    btn_watch_ad_label: '看视频',
+    /** 双通道道具弹窗豆子购买次钮（`powerups-v2 §2.6`）。 */
+    btn_buy_coins_label: '豆子购买',
     /**
      * `tokens.md §7` / `menu-architecture §6` **新增·[待 art 确认]**（2026-11-12 · WXG-T-914，
      * 用户裁「当前大关没有正在推的关 ⇒ 第二行显示状态词：已通关 / 未开启」）：

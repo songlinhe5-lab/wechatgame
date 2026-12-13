@@ -16446,3 +16446,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **验证**：`@wxgame/framework` 68/68 文件 **762/762 绿**（audio-synth 54/54）；`framework:sync` 写入 beads/breakout 各 1 件；audio-spec §4.4 + T9 回写裁定。
 - **知识沉淀（kb:sync 统计摘录）**：新增 1 / 修改 0 / 激活 0 / 归档 0 —— K-259 [环境]「WebAudioContext 首响冷启动：BGM 走 InnerAudio 文件路线时首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热」；kb:audit 归档相似命中**无**；显式补录访问 K-250 / K-251（CodeBuddy 不在 kb:collect 观测面）。
 - **遗留（`[R]` 真机项）**：真机扫码听检 A/B（预热前 vs 后，测「启动后第一次点击出声」与「连点稳态」两读数）；稳态延迟若仍明显即为平台输出下限（蓝牙耳机另加数十至百余 ms），对策只剩素材层（裁头部静音/降采样率）或玩家侧延迟校准——本仓非音游，预期接受。
+
+## WXG-T-1260
+
+- **状态**：✅ **完成（2026-12-13）**（CodeBuddy 修正轨；单域收口，未走九阶段）
+- **背景**：本会话接续时工作树遗留一批**未提交、未登记**的落码（6 文件），主题 = `powerups-v2 §2.6`「激励视频与购买双通道」对局侧落地（推翻 2026-10-22「广告腿退役」旧裁定的兑现）。设计要点：免费额度永久用尽后点道具卡**必弹**双通道面板；「看视频」腿**无每日次数上限**（裁定 D，用户原话「视频不做限制」）；默认高亮看视频（T-19 采推荐甲）；skipped/error **不发奖**、保留面板可改买；右上叉取消、板外零副作用。本会话取证设计正本逐条核对后，按原批计划收口并领号 1260（工作树内代码注释已写「T-19 选项 A」，与推荐甲一致）。
+- **改动**（6 文件）：
+  - `src/config/copy-tokens.ts`：新增 `btn_watch_ad_label`（看视频）/ `btn_buy_coins_label`（豆子购买）双文案 token。
+  - `src/systems/buy-confirm-panel.ts`：`BuyConfirmAction` 增 `'buy-ad'`；布局 `computeDialogLayout('short', 2, true)` 开叉框（`closeRect ≡ closeHit` 单源）；`hitBuyConfirm` 右上叉返 `'buy-cancel'`、板外 null。
+  - `src/game/beads-game.ts`：`_adKind` 增 `'powerup'` + 新 `_pendingAdPowerup`；新 `watchPowerupAd()`（zen/非 playing/重入/池空/`canPurchase` 拒绝 ⇒ 关窗+轻提示；mini-game 且位禁用 ⇒ `AD_UNAVAILABLE_HINT` 不发）；`_powerupAdPlacement(type)` 三位映射（`powerup-window/random/tray`）；tap 路由三动作（buy-ad/buy-confirm/其余取消）；`_onAdDismissed`/`_onAdError` 改**先取 placement 快照再清态**（防 `_adKind` 置空后位名失真）并清 `_pendingAdPowerup`；`_onAdRewarded` 增 powerup 分支 = `purchase` 免费生效（零扣豆）+ `iaa:rewarded` + `_onAdRewardedAny` + `_applyPowerupUse` + `_reportCommand('usePowerup')`（与购买腿同口径，录像只认已生效意图）；`_assembleRun` 清新状态位。
+  - `src/view/view-model.ts`：双钮写槽换序（`[0]` 看视频 confirm 族 = 主 / `[1]` 豆子购买 cancel 族 = 次）+ pressed 对齐 `buy-ad`/`buy-confirm`；`closePressed: pressedButton === 'buy-close'`（control-map 的 `'buy-close'` press id 随叉框复活自然生效，control-map 零改动）。
+  - `tests/dialog-template-play.test.ts`：叉显隐规则改判 buyConfirm **有叉**（≡ `closeHit`）+ B/C 类去叉名单移出 buyConfirm、点原叉区返 `buy-cancel`。
+  - `tests/powerup-buy-confirm.test.ts`：E5 面色判据对调（左钮 confirm 族 / 右钮 cancel 族 / 旧 `woodFace` 不残留）；新增「2A 严格门禁」2 例——完整观看（`settle('complete')`）⇒ 生效道具且零扣豆；skip/error ⇒ 不发奖不扣豆**保留弹窗**、改走豆子购买仍成功。
+- **验证**：`npx vitest run` 定向 2 套件 **32/32 绿**；beads `tsc --noEmit` 绿；beads 全量 2706 通过 / **20 失败** / 7 skip —— 20 失败经 `git stash` 对照**证实为 HEAD（`10d5c9e6`）既有**、与本批无关（8 文件：bead-style-seal 3 / bead-style-settings 1 / debug-flags 1 / dialog-content-play 3 / feedback-vfx 5 / stars-total-hud 4 / ui-warm-paper-tokens 2 / ux03-render-baseline 1；疑与 T-1257/1258 缩放重构后登记哨兵/源码定位门未跟更有关，待另单对齐）；金样 13 态场景不含 buyConfirm ⇒ 零漂移。
+- **遗留**：① 上述 20 例存量红待另单对齐（与 T-1249「存量红断言对齐修复队列」同型）；② 设计-实现分叉待拍板：`powerups-v2 §2.6` 流程文本「余额不足 ⇒ 轻提示、**面板不关闭**（可改选视频）」vs 实现（v1.95 起 = 关窗+轻提示，测试头注在册）——改哪侧需用户裁定；③ §2.6「面板须显示单价**与余额**」中**余额**未上屏（现只显示单价）；④ `[R]` 真机视频腿待真广告接入复验（现 weapp 通道行为以 `capabilities.ads` 位开关为准）。

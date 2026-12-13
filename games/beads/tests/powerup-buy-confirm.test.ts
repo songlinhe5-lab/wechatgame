@@ -11,6 +11,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
+import type { MockRewardedAdProvider } from '@wxgame/framework';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import {
   POWERUP_BUY_DENIED_HINT,
@@ -134,9 +135,10 @@ function usedCount(h: Harness): number {
   return h.emitted.filter((e) => e.type === 'powerup:used').length;
 }
 
-function centerOf(id: 'buy-confirm' | 'buy-cancel'): { x: number; y: number } {
-  const b = buyConfirmLayout().buttons.find((x) => x.id === id)!;
-  return { x: (b.rect.xMin + b.rect.xMax) / 2, y: (b.rect.yMin + b.rect.yMax) / 2 };
+function centerOf(id: 'buy-ad' | 'buy-confirm' | 'buy-cancel'): { x: number; y: number } {
+  const lay = buyConfirmLayout();
+  const r = id === 'buy-cancel' ? lay.closeRect : lay.buttons.find((x) => x.id === id)!.rect;
+  return { x: (r.xMin + r.xMax) / 2, y: (r.yMin + r.yMax) / 2 };
 }
 
 describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 / E5 双钮）', () => {
@@ -166,14 +168,13 @@ describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 /
     expect(title!.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
     const rects = cmds.filter((c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect');
     const lay = buyConfirmLayout();
+    const adBtn = lay.buttons.find((x) => x.id === 'buy-ad')!;
     const cb = lay.buttons.find((x) => x.id === 'buy-confirm')!;
-    const cn = lay.buttons.find((x) => x.id === 'buy-cancel')!;
-    // 3662fa03 渐变化：钮内不再有 fill == confirmBg 的整段 rect，面判据改 =
-    // 「钮位 x 上存在 fill ∈ 渐变 stop 色集合的 rect」（E5 面/落位语义不变）。
-    expect(rects.some((rc) => rc.x === cb.rect.xMin && rc.fill !== undefined && CONFIRM_GRAD_STOPS.includes(rc.fill)), 'E5：确定 = 木面 confirm 族').toBe(true);
-    expect(rects.some((rc) => rc.x === cn.rect.xMin && rc.fill !== undefined && CANCEL_GRAD_STOPS.includes(rc.fill)), 'E5：取消 = 木面 cancel 族').toBe(true);
+    // 1A：左钮「看视频」走 confirm 族，右钮「豆子购买」走 cancel 族，右上叉走关闭。
+    expect(rects.some((rc) => rc.x === adBtn.rect.xMin && rc.fill !== undefined && CONFIRM_GRAD_STOPS.includes(rc.fill)), 'E5：看视频 = 木面 confirm 族').toBe(true);
+    expect(rects.some((rc) => rc.x === cb.rect.xMin && rc.fill !== undefined && CANCEL_GRAD_STOPS.includes(rc.fill)), 'E5：豆子购买 = 木面 cancel 族').toBe(true);
     // 旧 `drawButton('wood')` 面 = `palette.woodFace`（⛔ 限定钮位，整帧 HUD 另有同色）。
-    expect(rects.some((rc) => (rc.x === cb.rect.xMin || rc.x === cn.rect.xMin) && rc.fill === DEFAULT_PALETTE.woodFace), 'E5：旧 drawButton wood 面不得残留').toBe(false);
+    expect(rects.some((rc) => (rc.x === adBtn.rect.xMin || rc.x === cb.rect.xMin) && rc.fill === DEFAULT_PALETTE.woodFace), 'E5：旧 drawButton wood 面不得残留').toBe(false);
   });
 });
 
@@ -271,5 +272,53 @@ describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
       r.harness.advance(0.5);
     }
     expect(r.meta.coins, '3×100 扣款').toBe(1000 - 3 * POWERUP_BUY_PRICE);
+  });
+});
+
+describe('powerups-v2 §2.6 · 双通道看激励视频腿（2A 严格门禁）', () => {
+  it('点「看视频」且完整观看（onRewarded）⇒ 生效道具且零扣豆', () => {
+    const r = rig('test.buy.ad.rewarded', 200);
+    const ad = r.harness.services.rewardedAd as MockRewardedAdProvider;
+    r.game.usePowerup('windowRestore');
+    r.harness.advance(0.5);
+    rebuildMisplaced(r.harness, 4);
+    expect(r.game.usePowerup('windowRestore')).toBe(false);
+    expect(r.game.pendingPowerupBuy).toBe('windowRestore');
+    const usedBefore = usedCount(r.harness);
+    const adBtn = centerOf('buy-ad');
+    r.game.tapDesign(adBtn.x, adBtn.y);
+    expect(ad.placement).toBe('powerup-window');
+    ad.settle('complete');
+    expect(r.game.pendingPowerupBuy).toBeNull();
+    expect(r.meta.coins, '看视频不扣豆').toBe(200);
+    expect(usedCount(r.harness)).toBe(usedBefore + 1);
+  });
+
+  it('中途关闭（onDismissed）或失败（onError）⇒ 不发奖、不扣豆、保留弹窗可改走购买', () => {
+    const r = rig('test.buy.ad.dismiss', 200);
+    const ad = r.harness.services.rewardedAd as MockRewardedAdProvider;
+    r.game.usePowerup('windowRestore');
+    r.harness.advance(0.5);
+    rebuildMisplaced(r.harness, 4);
+    r.game.usePowerup('windowRestore');
+    const usedBefore = usedCount(r.harness);
+    const adBtn = centerOf('buy-ad');
+    r.game.tapDesign(adBtn.x, adBtn.y);
+    ad.settle('skip');
+    expect(usedCount(r.harness), '未看完不发奖').toBe(usedBefore);
+    expect(r.meta.coins).toBe(200);
+    expect(r.game.pendingPowerupBuy, '保留弹窗可重试或改买').toBe('windowRestore');
+
+    r.game.tapDesign(adBtn.x, adBtn.y);
+    ad.settle('error');
+    expect(usedCount(r.harness), '失败不发奖').toBe(usedBefore);
+    expect(r.meta.coins).toBe(200);
+    expect(r.game.pendingPowerupBuy, '失败后仍保留弹窗可改买').toBe('windowRestore');
+
+    // 改走豆子购买仍可成功
+    const buyBtn = centerOf('buy-confirm');
+    r.game.tapDesign(buyBtn.x, buyBtn.y);
+    expect(usedCount(r.harness)).toBe(usedBefore + 1);
+    expect(r.meta.coins).toBe(200 - POWERUP_BUY_PRICE);
   });
 });

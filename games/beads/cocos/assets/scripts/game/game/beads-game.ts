@@ -670,8 +670,10 @@ export class BeadsGame {
   private _replayRevived = false;
   /** EP15-S2：托管标记（`PLAYING` 内；⛔ 不是状态机相位）。 */
   private _assist: 'off' | 'bot' = 'off';
-  /** 在飞广告种类：区分续时（revive）/ 广告加心（staminaRefill）/ 托盘扩容（trayExpand）/ 2× 领豆（double-coins）/ `[WXG-T-1248]` 托管启动（bot-assist）的发奖路由。 */
-  private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | 'bot-assist' | null = null;
+  /** 在飞广告种类：区分续时（revive）/ 广告加心（staminaRefill）/ 托盘扩容（trayExpand）/ 2× 领豆（double-coins）/ `[WXG-T-1248]` 托管启动（bot-assist）/ 道具补充（powerup）的发奖路由。 */
+  private _adKind: 'revive' | 'staminaRefill' | 'trayExpand' | 'double-coins' | 'bot-assist' | 'powerup' | null = null;
+  /** 在飞道具激励视频对应的道具类型（`powerups-v2 §2.6` 双通道）。 */
+  private _pendingAdPowerup: PowerupType | null = null;
   /**
    * `[WXG-T-1248]` 托管激励日限句柄（壳层注入 `MetaState` 日计数）。`null` = 未注入
    * （独立 `BeadsGame` 单测实例 / 旧宿主）⇒ 点托管保留免费开关兼容腿。
@@ -2241,10 +2243,55 @@ export class BeadsGame {
     return true;
   }
 
-  /** 取消购买（弹窗「取消」/ 点板外）：零副作用关窗。 */
+  /** 取消购买（弹窗右上叉 / 点板外）：零副作用关窗。 */
   cancelPowerupBuy(): void {
     this._pendingBuy = null;
     this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：Q 弹时钟随关窗硬复位
+  }
+
+  /**
+   * 双通道弹窗「看视频」腿（`powerups-v2 §2.6`，无每日次数上限）：
+   * 仅 `onRewarded` 生效道具（不扣豆、不写 `_freeDepleted`）；`onDismissed` / `onError`
+   * 不发奖，保留弹窗以便改走豆子购买或重试。
+   */
+  watchPowerupAd(): boolean {
+    if (this._mode === 'zen') return false;
+    const type = this._pendingBuy;
+    if (!type || this._machine.current !== 'playing') return false;
+    if (this._watchingAd) return false;
+    const pool = this._misplacedBeads();
+    if (pool.length === 0 || !this._powerups.canPurchase(type)) {
+      this.cancelPowerupBuy();
+      this._showHint(POWERUP_BUY_DENIED_HINT);
+      return false;
+    }
+    const services = this._services;
+    if (!services) return false;
+    const placement = this._powerupAdPlacement(type);
+    if (
+      services.platform.isMiniGame &&
+      services.capabilities?.ads &&
+      !services.capabilities.ads.isPlacementEnabled(placement)
+    ) {
+      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
+      return false;
+    }
+    this._adKind = 'powerup';
+    this._pendingAdPowerup = type;
+    this._watchingAd = true;
+    this._emit('iaa:click', { placement });
+    requestRewardedAd(services, placement, {
+      onRewarded: () => this._onAdRewarded(),
+      onDismissed: () => this._onAdDismissed(),
+      onError: () => this._onAdError(),
+    });
+    return true;
+  }
+
+  private _powerupAdPlacement(type: PowerupType): string {
+    if (type === 'windowRestore') return BEADS_AD_PLACEMENTS.powerupWindow;
+    if (type === 'randomRestore') return BEADS_AD_PLACEMENTS.powerupRandom;
+    return BEADS_AD_PLACEMENTS.powerupTray;
   }
 
   /**
@@ -3895,11 +3942,13 @@ export class BeadsGame {
       if (rankAction) this._rankPanel.tap(rankAction);
       return;
     }
-    // 购买确认弹窗 = **模态**（ux-spec §3.7）：开窗期间其余控件全部不响应，
-    // 「确定」才提交，「取消」或点板外一律零副作用关窗。
+    // 双通道道具弹窗 = **模态**（`ux-spec §3.7` / `powerups-v2 §2.6`）：开窗期间其余控件全部不响应，
+    // 看视频 / 豆子购买 / 右上叉取消，点板外零副作用关窗。
     if (this._pendingBuy) {
       this._consumedTap = true;
-      if (hitBuyConfirm(x, y) === 'buy-confirm') this.confirmPowerupBuy();
+      const act = hitBuyConfirm(x, y);
+      if (act === 'buy-ad') this.watchPowerupAd();
+      else if (act === 'buy-confirm') this.confirmPowerupBuy();
       else this.cancelPowerupBuy();
       return;
     }
@@ -4329,6 +4378,7 @@ export class BeadsGame {
     this._watchingAd = false;
     this._failHint = '';
     this._adKind = null;
+    this._pendingAdPowerup = null;
     this._pendingRunStart = null;
     this._abandoned = false; // 新局装配 = 重新入局（弃局标只活到下一次装配）
   }
@@ -4339,30 +4389,35 @@ export class BeadsGame {
     if (kind === 'staminaRefill') return BEADS_AD_PLACEMENTS.staminaRefill;
     if (kind === 'trayExpand') return BEADS_AD_PLACEMENTS.trayExpand;
     if (kind === 'bot-assist') return BEADS_AD_PLACEMENTS.botAssist;
+    if (kind === 'powerup') return this._powerupAdPlacement(this._pendingAdPowerup ?? 'windowRestore');
     return BEADS_AD_PLACEMENTS.clearDoubleCoins;
   }
 
   private _onAdDismissed(): void {
     const kind = this._adKind;
+    const placement = kind !== null ? this._adPlacementFor(kind) : null;
     if (this._watchingAd) this._sfx(AUDIO_CLIP_REJECT);
     this._watchingAd = false;
     this._adKind = null;
+    this._pendingAdPowerup = null;
     this._pendingRunStart = null;
     // [WXG-T-1191] 未看完关闭：不发奖、不置翻倍、按钮保留可重试（§3.3.3）；漏斗记 dismissed。
-    if (kind !== null) this._emit('iaa:dismissed', { placement: this._adPlacementFor(kind) });
+    if (placement !== null) this._emit('iaa:dismissed', { placement });
   }
 
   private _onAdError(): void {
     const kind = this._adKind;
+    const placement = kind !== null ? this._adPlacementFor(kind) : null;
     const wasRevive = kind === 'revive';
     this._watchingAd = false;
     this._adKind = null;
+    this._pendingAdPowerup = null;
     this._pendingRunStart = null;
     if (wasRevive && this._machine.current === 'game-over') {
       this._failHint = '即将开放';
     }
-    if (kind !== null) {
-      this._emit('iaa:error', { placement: this._adPlacementFor(kind) });
+    if (placement !== null) {
+      this._emit('iaa:error', { placement });
       // [WXG-T-1202 · TODO-AD-01] 局内激励失败统一友好轻提示（四激励位共用本收口；skipped 不弹）。
       this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
     }
@@ -4376,6 +4431,26 @@ export class BeadsGame {
   private _onAdRewarded(): void {
     this._watchingAd = false;
     const kind = this._adKind;
+    if (kind === 'powerup') {
+      const type = this._pendingAdPowerup;
+      this._adKind = null;
+      this._pendingAdPowerup = null;
+      this._pendingBuy = null;
+      this._buyConfirmModal.reset();
+      if (!type || this._abandoned || this._machine.current !== 'playing' || this._mode === 'zen') return;
+      const pool = this._misplacedBeads();
+      if (pool.length === 0 || !this._powerups.canPurchase(type)) {
+        this._showHint(POWERUP_BUY_DENIED_HINT);
+        return;
+      }
+      const outcome = this._powerups.purchase(type, pool, this._powerupInputs());
+      if (outcome.kind !== 'used') return;
+      this._emit('iaa:rewarded', { placement: this._powerupAdPlacement(type) });
+      this._onAdRewardedAny?.();
+      this._applyPowerupUse(outcome);
+      this._reportCommand('usePowerup', { powerup: type });
+      return;
+    }
     if (kind === 'trayExpand') {
       this._adKind = null;
       this._emit('iaa:rewarded', { placement: BEADS_AD_PLACEMENTS.trayExpand });
