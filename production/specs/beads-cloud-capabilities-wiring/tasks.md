@@ -87,8 +87,35 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
-> 格式示例：
-> - [ ] `T-Fix-01` **[P0]** `<file>:<line>` — <问题描述>
->   - **目标文件**：`<file>`
->   - **修改要求**：<具体修复要求>
->   - **验证命令**：`<command>`
+
+- [ ] `T-Fix-01` **[P0]** `games/beads/src/view/signin-content.ts:255-294` — 公告弹窗内容腿对已缩放 `content` 盒施加二次缩放（`scale²` 偏移/坍缩）+ 未按 `ANNOUNCEMENTS_PANEL.maxRows` 截断 + 漏绘 `e.date` + 少条时行高撑满整窗
+  - **目标文件**：`games/beads/src/view/signin-content.ts`、`games/beads/src/config/tuning/menu.ts`（同步镜像 `pnpm run framework:sync`）
+  - **修改要求**：
+    1. `drawDialogTemplate` 传入 `drawAnnouncementsContentLeg` 的 `content`（`_contentGeoBuf`）已由 `frameX/frameY/frameLen` 完成整版缩放，⛔ 严禁再对 `content.x / content.w / content.h` 调用 `frameX / frameLen`（空态 y 改用 `content.y + content.h / 2`；卡片框 x/w 改用 `content.x` / `content.w`；行高用 `(content.h - gap * (n - 1)) / n` 计算）；
+    2. 仅对未缩放设计常量（如 `ANNOUNCEMENTS_PANEL.rowGap`、`maxRowH` 与字体 `UI_FONT.*`）调用 `frameLen` / `frameFont`；在 `ANNOUNCEMENTS_PANEL` 增 `maxRowH`（如 `130`）使 1–4 条公告卡片不撑满 794px 整窗，同时 `n = Math.min(list.length, ANNOUNCEMENTS_PANEL.maxRows)` 强制执行 10 条绘制上限；
+    3. 每条公告卡片补绘 `e.date`（如标题行左/居中带日期或同行呈现），保持热路径零分配与零裸 hex。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-capabilities-wiring.test.ts tests/ui-golden.test.ts`
+
+- [ ] `T-Fix-02` **[P1]** `games/beads/cocos/assets/scripts/BeadsBootstrap.ts:46-66` — 微信原生键盘收起误作提交、`onKeyboardComplete` 缺存在性守卫及 `showKeyboard` 失败永不 settle
+  - **目标文件**：`games/beads/cocos/assets/scripts/BeadsBootstrap.ts`
+  - **修改要求**：
+    1. 区分确认与收起取消：`onConfirm` 回调 `finish(typeof res?.value === 'string' ? res.value : '')`；`onComplete` 回调 `finish(null)`（用户点确定先触发 `onConfirm` 置 `settled = true`，随后的 `onComplete` 自动幂等忽略；用户点键盘外收起取消时仅触发 `onComplete`，正确返回 `null` 不写档不调云）；
+    2. 仅在 `typeof kb.onKeyboardComplete === 'function'` 时注册 `onComplete` 监听；
+    3. `kb.showKeyboard({ ..., fail: () => finish(null) })` 并加 `try / catch`（抛错时 `finish(null)`），防止 Promise 永久 pending 挂死。
+  - **验证命令**：`pnpm run typecheck && pnpm run cocos:check`
+
+- [ ] `T-Fix-03` **[P1]** `games/beads/src/game/beads-shell.ts:828-835,879-889` — `_promptNickname` 缺并发防重入与异常捕获 + `invoke` 抛错埋点误记为 `'timeout'`
+  - **目标文件**：`games/beads/src/game/beads-shell.ts`（同步镜像 `pnpm run framework:sync`）
+  - **修改要求**：
+    1. 新增 `_nicknamePrompting = false` 门标：`_promptNickname()` 入口检查 `if (!prompt || this._nicknameBusy || this._nicknamePrompting) return;`；以 `try { ... } catch { return; } finally { this._nicknamePrompting = false; }` 包裹 `await prompt(...)`，防双击拉起双键盘及 `prompt` reject 引发未处理拒绝；
+    2. `submitNickname` 内区分 `invoke` 抛错（`'error'`）与超时竞速（`'timeout'`），使 `cloud:sec_check_fallback` 事件与 `analytics.track` 的 `reason` 准确反映 `'error'`（不再把异常归为 `'timeout'`）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-capabilities-wiring.test.ts tests/beads-shell.test.ts`
+
+- [ ] `T-Fix-04` **[P1]** `games/beads/tests/cloud-capabilities-wiring.test.ts` — 缺失公告与通用提示弹窗渲染及缩放帧（`scale !== 1`）回归单测
+  - **目标文件**：`games/beads/tests/cloud-capabilities-wiring.test.ts`
+  - **修改要求**：
+    1. 补测 `'notice-alert'` 渲染命令流包含标题 `'内容提示'` 与正文 `'包含违规内容，请修改后重试'`；
+    2. 补测 `'announcements'` 渲染命令流：① 传 12 条时仅绘制前 10 条（保序、含 `title` / `date` / `body`）；② 空表时绘制 `'暂无公告'`；
+    3. 补测动效缩放帧（`modalState: 'entering', modalProgress: 0.5`，即 `scale < 1`）：断言公告卡片外框 `x`/`w` 严格等于一次缩放后的 `contentGeo.x`/`contentGeo.w`（误差 `< 1e-6`，锁死 `T-Fix-01` 不回归）；
+    4. 补测 `_promptNickname` 防重入（首笔 prompt 未 resolve 时再次点击不触发第二次 prompt）与 `prompt` reject 不抛未处理拒绝，以及 `invoke` 抛异常时 `reason === 'error'`。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-capabilities-wiring.test.ts tests/ui-golden.test.ts && pnpm run framework:sync && pnpm run framework:sync:check && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread`

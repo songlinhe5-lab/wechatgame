@@ -178,6 +178,10 @@
 - `games/beads/tests/beads-shell.test.ts`
 - `games/beads/tests/settings-content.test.ts`
 - `games/beads/tests/dialog-shell.test.ts`
+- `games/beads/tests/daily-challenge.test.ts`（一轮盲审追认：菜单钮 11→12 零重叠断言随迁）
+- `games/beads/tests/meta-menu-wall.test.ts`（一轮盲审追认：主菜单 11→12 枚举/扫描集随迁）
+- `games/beads/tests/bead-style-settings.test.ts`（一轮盲审追认：遮罩穷尽集 9→11、设置行 12→13 随迁）
+- `games/beads/tests/ui-input-timing.test.ts`（一轮盲审追认：`scrollMax` +150px 滚量锚随迁）
 - `production/specs/beads-cloud-capabilities-wiring/tasks.md`
 - `production/specs/beads-cloud-capabilities-wiring/checklist.md`
 

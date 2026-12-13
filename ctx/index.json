@@ -125965,17 +125965,17 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/spec.md",
-      "tokens": 6350,
-      "lines": 231,
-      "sha256": "f57353e0f612beb84191e3d8f91a247d911120b51a4b91652489b7066f8fa54a",
+      "tokens": 6481,
+      "lines": 235,
+      "sha256": "660cdf8ad2b74e102772467ed6e3909cd76a69fd289fc2e661b926478ddb162c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads 云能力玩法侧接线 Spec（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 232,
-          "tokens": 6319,
+          "endLine": 236,
+          "tokens": 6450,
           "summary": "Feature: beads-cloud-capabilities-wiring",
           "keywords": [
             "beads",
@@ -126101,8 +126101,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 152,
-          "endLine": 195,
-          "tokens": 610,
+          "endLine": 199,
+          "tokens": 741,
           "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界（若必须改动立即停下回报）。",
           "keywords": [
             "Hard",
@@ -126130,8 +126130,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 159,
-          "endLine": 183,
-          "tokens": 289,
+          "endLine": 187,
+          "tokens": 420,
           "summary": "games/beads/src/config/copy-tokens.ts",
           "keywords": [
             "games",
@@ -126145,8 +126145,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 184,
-          "endLine": 195,
+          "startLine": 188,
+          "endLine": 199,
           "tokens": 244,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
@@ -126159,8 +126159,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 196,
-          "endLine": 206,
+          "startLine": 200,
+          "endLine": 210,
           "tokens": 219,
           "summary": "❌ 网关 / 框架能力层改动（cloud/gateway 与 packages/framework/src/ 已于 WX",
           "keywords": [
@@ -126175,8 +126175,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 207,
-          "endLine": 232,
+          "startLine": 211,
+          "endLine": 236,
           "tokens": 1098,
           "summary": "",
           "keywords": [
@@ -126188,8 +126188,8 @@
         {
           "anchor": "§Scenario 1: W1 昵称校验 — 正常放行",
           "level": 3,
-          "startLine": 209,
-          "endLine": 212,
+          "startLine": 213,
+          "endLine": 216,
           "tokens": 129,
           "summary": "WHEN cloud.isAvailable() === true，玩家提交 '拼豆达人'，mock cloud.inv",
           "keywords": [
@@ -126204,8 +126204,8 @@
         {
           "anchor": "§Scenario 2: W1 昵称校验 — 违规拦截（不落库 + 通用弹窗提示）",
           "level": 3,
-          "startLine": 213,
-          "endLine": 216,
+          "startLine": 217,
+          "endLine": 220,
           "tokens": 155,
           "summary": "WHEN 玩家已有昵称 '旧昵称'，提交违规文本，mock cloud.invoke('wechat.msgSecChe",
           "keywords": [
@@ -126220,8 +126220,8 @@
         {
           "anchor": "§Scenario 3: W1 昵称校验 — 云不可用 / 超时 / 异常（fail-open 兜底 + 埋点）",
           "level": 3,
-          "startLine": 217,
-          "endLine": 220,
+          "startLine": 221,
+          "endLine": 224,
           "tokens": 149,
           "summary": "WHEN 分别处于 ① 离线（无 cloud 或 isAvailable() === false）、② cloud.in",
           "keywords": [
@@ -126236,8 +126236,8 @@
         {
           "anchor": "§Scenario 4: W1 边界 — 清洗截断 / 空串取消 / 并发防重入 / CRDT 合并",
           "level": 3,
-          "startLine": 221,
-          "endLine": 224,
+          "startLine": 225,
+          "endLine": 228,
           "tokens": 171,
           "summary": "WHEN 提交含换行控制符与超 16 字的文本（如 ' \\n测试昵称12345678901234567890 '）、或纯",
           "keywords": [
@@ -126252,8 +126252,8 @@
         {
           "anchor": "§Scenario 5: W2 公告入口与面板 — 空表隐藏 / 非空渲染 / 10 条上限保序 / 金样零漂移",
           "level": 3,
-          "startLine": 225,
-          "endLine": 228,
+          "startLine": 229,
+          "endLine": 232,
           "tokens": 156,
           "summary": "WHEN ① announcements 为空（默认离线态）时渲染主菜单；② 远端下发 12 条公告且开关未关闭时渲染主",
           "keywords": [
@@ -126268,8 +126268,8 @@
         {
           "anchor": "§Scenario 6: W3 远端开关消费 — 三态（true / false / 缺省）与热关闭",
           "level": 3,
-          "startLine": 229,
-          "endLine": 232,
+          "startLine": 233,
+          "endLine": 236,
           "tokens": 184,
           "summary": "WHEN 存在有效公告数据时，remoteConfig 分别为 ① {}（缺省）、② { features: { ann",
           "keywords": [
@@ -126285,17 +126285,17 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/tasks.md",
-      "tokens": 3058,
-      "lines": 94,
-      "sha256": "b0aff27ba6e3ae6579db74ef687a4bf1fe6aa7dce963ab61cd61c6c5e10d4fcc",
+      "tokens": 4333,
+      "lines": 121,
+      "sha256": "ea4dcb4732e4ff9b8538901b82c344de39a21663aa320f603bae6143d0bf07cb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 95,
-          "tokens": 3026,
+          "endLine": 122,
+          "tokens": 4302,
           "summary": "关联 Spec：production/specs/beads-cloud-capabilities-wiring/spe",
           "keywords": [
             "Tasks",
@@ -126395,8 +126395,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 87,
-          "endLine": 95,
-          "tokens": 95,
+          "endLine": 122,
+          "tokens": 1370,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
