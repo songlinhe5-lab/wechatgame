@@ -119262,17 +119262,17 @@
     },
     {
       "path": "production/release/beads/wechat-device-acceptance-runbook.md",
-      "tokens": 2015,
-      "lines": 97,
-      "sha256": "13cc7b5716303da2d33c4fade1613261432d2ec994b80eef798c35c0a0031e24",
+      "tokens": 2252,
+      "lines": 102,
+      "sha256": "f4ec5498c3dff99b4e21d2cff7638b48c817485d2da1bda541675f90b2358530",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信真机验收总控单（beads · `WXG-T-1264`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 98,
-          "tokens": 1998,
+          "endLine": 103,
+          "tokens": 2235,
           "summary": "统一收口 production/plans/2026-12-01-minigame-platform-capabilit",
           "keywords": [
             "WXG-T-1264",
@@ -119303,8 +119303,8 @@
           "anchor": "§1 Pass 1 · 云开发与热更（TODO-CLD-02 / 05 / 06）",
           "level": 2,
           "startLine": 34,
-          "endLine": 44,
-          "tokens": 315,
+          "endLine": 48,
+          "tokens": 430,
           "summary": "1.1 CLD-02 集合与权限 按 cloud/gateway/wechat/collections-schema.j",
           "keywords": [
             "§1",
@@ -119318,8 +119318,8 @@
         {
           "anchor": "§2 Pass 2 · 开放数据域好友榜（TODO-SOC-06）",
           "level": 2,
-          "startLine": 45,
-          "endLine": 52,
+          "startLine": 49,
+          "endLine": 56,
           "tokens": 147,
           "summary": "2.1 同玩好友榜实帧 正式账号 + 有同玩好友的微信账号真机打开结算榜 榜单实帧渲染好友头像/昵称/分数，pixelR",
           "keywords": [
@@ -119334,8 +119334,8 @@
         {
           "anchor": "§3 Pass 3 · 广告全位验收（TODO-AD-06 · 9 激励 + 1 插屏）",
           "level": 2,
-          "startLine": 53,
-          "endLine": 69,
+          "startLine": 57,
+          "endLine": 73,
           "tokens": 234,
           "summary": "逐位验证：音频暂停/恢复成对、仅 isEnded === true 发奖、日上限/频控生效、adUnitId 注入正确。",
           "keywords": [
@@ -119350,8 +119350,8 @@
         {
           "anchor": "§4 Pass 4 · 真机性能与倒计时校准（TODO-DEV-01..03）",
           "level": 2,
-          "startLine": 70,
-          "endLine": 77,
+          "startLine": 74,
+          "endLine": 81,
           "tokens": 165,
           "summary": "4.1 DEV-01 帧率实测 + tint V-8 三读数（T2' wx composite / T3' 命令带宽 /",
           "keywords": [
@@ -119366,9 +119366,9 @@
         {
           "anchor": "§5 真机实测回填表",
           "level": 2,
-          "startLine": 78,
-          "endLine": 98,
-          "tokens": 368,
+          "startLine": 82,
+          "endLine": 103,
+          "tokens": 491,
           "summary": "执行时逐行回填：日期 / 机型 / 微信版本 / 读数 / 截图或日志证据路径。⛔ 空表状态不得对外宣称任何真机项通过。",
           "keywords": [
             "§5",
