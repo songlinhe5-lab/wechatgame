@@ -50108,17 +50108,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 15893,
-      "lines": 490,
-      "sha256": "d35ee636b479758245dd4fbd364d85bff7c8c80f5a8aa7cd2cf466aa7295b37b",
+      "tokens": 15636,
+      "lines": 480,
+      "sha256": "d5183c9d70b52229e105973d15a760dcbdc21c4185ed06bae61380a58b2152b4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 491,
-          "tokens": 15878,
+          "endLine": 481,
+          "tokens": 15622,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -51473,39 +51473,6 @@
             "WXG",
             "added"
           ]
-        },
-        {
-          "anchor": "§2026-10-13",
-          "level": 2,
-          "startLine": 482,
-          "endLine": 491,
-          "tokens": 253,
-          "summary": "",
-          "keywords": []
-        },
-        {
-          "anchor": "§（无任务号） (6)",
-          "level": 3,
-          "startLine": 484,
-          "endLine": 487,
-          "tokens": 118,
-          "summary": "新增（added）：K-126「同一张美术在不同像素网格下量出的「设计 px」并不相同 ⇒ 跨批复用实测值前先对齐网格」",
-          "keywords": [
-            "added",
-            "无任务号"
-          ]
-        },
-        {
-          "anchor": "§WXG-T-265",
-          "level": 3,
-          "startLine": 488,
-          "endLine": 491,
-          "tokens": 124,
-          "summary": "新增（added）：K-123「登记「违例」前先确认判据对象在现役代码里存在——提案图上的标定 ≠ 入库实现」、K-12",
-          "keywords": [
-            "WXG",
-            "added"
-          ]
         }
       ]
     },
@@ -51513,7 +51480,7 @@
       "path": "knowledge/INDEX.md",
       "tokens": 18761,
       "lines": 369,
-      "sha256": "ddfae65be7f57d2860abb4871a806435456e1b393dd6d4f6b8b44d9f8ad85765",
+      "sha256": "89d85cf8c55a32d93d4798037b0b83f3634c6b3a963a3b095427b136426c4cad",
       "tier": "normal",
       "sections": [
         {
