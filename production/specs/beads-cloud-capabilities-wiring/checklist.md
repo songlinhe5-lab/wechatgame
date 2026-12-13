@@ -24,6 +24,7 @@
 - [x] `pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:contracts`、`pnpm run check:frozen-values`、`pnpm run check:secrets`、`pnpm run check:links`、`pnpm run check:tasks` 通过
 - [x] `pnpm run framework:sync` 已执行且 `pnpm run framework:sync:check` 通过（无新增未跟踪 `.ts` / `.meta`）
 - [x] `pnpm run verify` 全量门禁已跑（26 项逐项，一轮与二轮返工后各一次）：均 24 PASS ｜ 2 FAIL = `check:size` + `selftest:fast`（同一根因级联：本机 12-13 19:17 旧 build 产物超红线，属 `K-243` 存量环境红，只报不修；详见 `tasks.md` 施工记录）
+- [x] 存量环境红已解除（2026-12-13）：按 K-111 默认 release 基线档重跑 `build:cocos` 后 `verify` **26/26 全绿**（主包 2281 KB，余量 1815 KB；根因与排障记录见 `tasks.md` 施工记录）
 - [x] `[二轮返工 T-Fix-01..04]` 已完成：`framework:sync`（写入 3 镜像件）+ `sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:contracts`、`cocos:check`、定向 vitest（`cloud-capabilities-wiring` 23 + `ui-golden` 13/13 零漂移 + `beads-shell` 32）全绿
 
 ## 4. 真机复验留档（`[R]`，代码盲审 PASS 后于物理机扫码执行，⛔ 施工端不预填）

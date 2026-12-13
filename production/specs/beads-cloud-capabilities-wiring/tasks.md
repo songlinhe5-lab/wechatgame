@@ -83,6 +83,7 @@
 
 - `pnpm run verify` 24/26：红 = `check:size` 与 `selftest:fast`（后者第 5 步实际执行 `check:size`，同一根因级联红）。根因 = 本机 `games/beads/cocos/build/wechatgame` 为 2026-12-13 19:17 的旧排障档产物（主包 65085 KB > 4096 KB 红线）；本单零改构建产物与资产，判为存量环境红。解除条件：按 K-111 以默认 release 基线档重跑 `pnpm run build:cocos` 后复验。
 - `check:cocos-mask` 本轮为绿（上轮 K-243 环境红未复现，如实记录）。
+- **消红处置（2026-12-13 二轮返工后）**：已按 K-111 以默认 release 基线档重跑 `pnpm run build:cocos`（beads 38.2s / breakout 31.0s；主包 beads 2281 KB ≤ 4096 KB 红线，余量 1815 KB）⇒ `verify` **26/26 全绿**，本单存量环境红解除。⚠ 排障记录：沙箱内首跑因 Cocos Creator 写权限被拒而假死（非构建本身问题），沙箱外重跑即成；构建脚本自增 `games/beads/package.json` 版本（1.0.264→1.0.266），该件按令仍不提交。
 
 ### 二轮返工记录（Trae · 2026-12-13 · T-Fix-01..04）
 
