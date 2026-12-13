@@ -242,6 +242,7 @@
 - `games/beads/cocos/assets/scripts/game/game/beads-shell.ts`（⚠️ 仅 `pnpm run framework:sync` 自动产出，禁止手改）
 - `packages/framework/tests/core/cloud-gateway-wechat.test.ts`
 - `games/beads/tests/cloud-sync.test.ts`
+- `games/beads/tests/cloud-capabilities-wiring.test.ts`（盲审追认：用户 2026-12-13 例外裁定，L456 断言按 `wechat.msgSecCheck` 过滤以适配冷启 `boot.sync`）
 - `production/specs/beads-cloud-quota-optimization/tasks.md`
 - `production/specs/beads-cloud-quota-optimization/checklist.md`
 

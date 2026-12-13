@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "6b850923d906f8c0b7c64feabc5528eb10d975383003c51fdf35a35b0dcd6a71",
+      "sha256": "3aff1656cfc895f6d86c86a0b05533b81b936781ff5a2e3874a0404d3779e7a3",
       "tier": "normal",
       "sections": [
         {
@@ -126972,17 +126972,17 @@
     },
     {
       "path": "production/specs/beads-cloud-quota-optimization/spec.md",
-      "tokens": 6329,
-      "lines": 288,
-      "sha256": "d6236b7c0475745a50fab23d77ef0febf2db53ac6e0653004cb51d20a71292fc",
+      "tokens": 6379,
+      "lines": 289,
+      "sha256": "f6ca55080cf7db37af7ce140a6bcb7cc353933d38600c110d8406167c26add72",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信云开发省配额核心重构与熔断护栏 Spec（WCA-02 + WCA-04..07）",
           "level": 1,
           "startLine": 1,
-          "endLine": 289,
-          "tokens": 6303,
+          "endLine": 290,
+          "tokens": 6354,
           "summary": "Feature: beads-cloud-quota-optimization",
           "keywords": [
             "Spec",
@@ -127073,8 +127073,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 225,
-          "endLine": 258,
-          "tokens": 461,
+          "endLine": 259,
+          "tokens": 512,
           "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界（遇存量环境红只报不修，守 K-243）。",
           "keywords": [
             "Hard",
@@ -127102,8 +127102,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 233,
-          "endLine": 247,
-          "tokens": 194,
+          "endLine": 248,
+          "tokens": 245,
           "summary": "cloud/gateway/src/types.ts",
           "keywords": [
             "cloud",
@@ -127116,8 +127116,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 248,
-          "endLine": 258,
+          "startLine": 249,
+          "endLine": 259,
           "tokens": 179,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
@@ -127130,8 +127130,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 259,
-          "endLine": 267,
+          "startLine": 260,
+          "endLine": 268,
           "tokens": 158,
           "summary": "❌ Phase 2 云端微内核目录拆包 core/ + modules/ 与 check:cloud-arch（留下一批",
           "keywords": [
@@ -127146,8 +127146,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 268,
-          "endLine": 289,
+          "startLine": 269,
+          "endLine": 290,
           "tokens": 861,
           "summary": "",
           "keywords": [
@@ -127159,8 +127159,8 @@
         {
           "anchor": "§Scenario 1: `boot.sync` 五合一聚合 + 热容器缓存命中（`WCA-04` + `WCA-06`）",
           "level": 3,
-          "startLine": 270,
-          "endLine": 273,
+          "startLine": 271,
+          "endLine": 274,
           "tokens": 170,
           "summary": "WHEN BeadsCloudSyncController 连接 createWechatMain（带 GatewayW",
           "keywords": [
@@ -127175,8 +127175,8 @@
         {
           "anchor": "§Scenario 2: `doc.batchSave` 打包写 + 差异哈希跳过 + 单侧 CAS 冲突恢复（`WCA-05`）",
           "level": 3,
-          "startLine": 274,
-          "endLine": 277,
+          "startLine": 275,
+          "endLine": 278,
           "tokens": 147,
           "summary": "WHEN (a) 同时修改 progress 与 meta 后触发 flushNow()；(b) 内容无实质变化再次 m",
           "keywords": [
@@ -127191,8 +127191,8 @@
         {
           "anchor": "§Scenario 3: 64 KB 包体硬拦与老网关 `UNKNOWN_ACTION` 兼容回退",
           "level": 3,
-          "startLine": 278,
-          "endLine": 281,
+          "startLine": 279,
+          "endLine": 282,
           "tokens": 108,
           "summary": "WHEN (a) doc.save 或 doc.batchSave 传入 > 65_536 字节文档；(b) 客户端连接",
           "keywords": [
@@ -127207,8 +127207,8 @@
         {
           "anchor": "§Scenario 4: 远端熔断开关（Kill Switch）与单会话配额护栏（`WCA-02`）",
           "level": 3,
-          "startLine": 282,
-          "endLine": 285,
+          "startLine": 283,
+          "endLine": 286,
           "tokens": 165,
           "summary": "WHEN (a) 远端 config::global 下发 cloudSync: { mode: 'readonly' ",
           "keywords": [
@@ -127223,8 +127223,8 @@
         {
           "anchor": "§Scenario 5: 典型一日玩家流程配额机械回归门禁（`WCA-07`）",
           "level": 3,
-          "startLine": 286,
-          "endLine": 289,
+          "startLine": 287,
+          "endLine": 290,
           "tokens": 142,
           "summary": "WHEN 在 cloud-quota-budget.test.ts 中模拟典型 DAU 一日行为（2 次冷启 + 10 ",
           "keywords": [
@@ -127240,17 +127240,17 @@
     },
     {
       "path": "production/specs/beads-cloud-quota-optimization/tasks.md",
-      "tokens": 2179,
-      "lines": 60,
-      "sha256": "a85967389c825109853afa1677a3ee10a6ac170d89dc1c40662477cc7434c9c9",
+      "tokens": 3534,
+      "lines": 87,
+      "sha256": "96f5ac8403e888024ff48be8bb404ea1c86402f3d55e376052a0c5a76b6b09bb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 微信云开发省配额核心重构与熔断护栏（WCA-02 + WCA-04..07）",
           "level": 1,
           "startLine": 1,
-          "endLine": 61,
-          "tokens": 2153,
+          "endLine": 88,
+          "tokens": 3507,
           "summary": "关联 Spec：production/specs/beads-cloud-quota-optimization/spec",
           "keywords": [
             "Tasks",
@@ -127307,8 +127307,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 58,
-          "endLine": 61,
-          "tokens": 38,
+          "endLine": 88,
+          "tokens": 1392,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
