@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "88e275829e7ec70fa14ad4603e1f99cddaac99a33cbe5723c87b815a7d47a645",
+      "sha256": "fc38e87426294c9c592e63ec4d382f60f331bcd75a433a7d75e219cf41ee68c2",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 582217 16478 normal",
+          "summary": "1 production/TASKS-DETAIL.md 582431 16479 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "46bc83fd272b43e9cfae072a4d4979347c77c4d159edfab84190cebb17facb45",
+      "sha256": "9f171544c54d48b03f4b535f7cfc2ceee5280e9e9ea925731fbaf9ee97c2321d",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16478 行 / 582217 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16479 行 / 582431 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16479 · §WXG-T-1248=16285+19 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16480 · §WXG-T-1248=16285+19 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81559,17 +81559,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 582217,
-      "lines": 16478,
-      "sha256": "e4480b6d64cc33abb30dad166f2d1d00e7e9a7336450b4ebb32f50240076cf83",
+      "tokens": 582431,
+      "lines": 16479,
+      "sha256": "c118d23196178d829136f0eedc491c4a02d89ff87df4a14db6f93691a318f2f5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16479,
-          "tokens": 582201,
+          "endLine": 16480,
+          "tokens": 582415,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102032,8 +102032,8 @@
           "anchor": "§WXG-T-1261",
           "level": 2,
           "startLine": 16464,
-          "endLine": 16479,
-          "tokens": 633,
+          "endLine": 16480,
+          "tokens": 847,
           "summary": "标题：beads 全量 20 例存量红清零（方案 D 判据随迁 + 封箱 §K.5.1 复评 + HUD 总星退场裁定）",
           "keywords": [
             "WXG",
@@ -114300,9 +114300,9 @@
     },
     {
       "path": "production/qa/beads/test-cases-k-ledger-2.md",
-      "tokens": 19221,
-      "lines": 230,
-      "sha256": "7051c1c44a4896b18b8e40e7308cf5a6f21121f9001926309ca75b82af7bd315",
+      "tokens": 20074,
+      "lines": 238,
+      "sha256": "62a5cc2ec223d45be6d747bf13e5d67deb6dfc9029146a69023930b1454b0684",
       "tier": "normal",
       "sections": [
         {
@@ -114610,10 +114610,26 @@
           ]
         },
         {
-          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "anchor": "§K.5.1-补22 整帧基线第三十一次复评修订（2026-12-13 · WXG-T-1261 方案 D 对局 HUD 改版批链 · 正本 = provenance `s3_frame_recheck_t1261`）",
           "level": 3,
           "startLine": 218,
-          "endLine": 226,
+          "endLine": 225,
+          "tokens": 805,
+          "summary": "通道声明：属插入+改写型改动（用户拍板方案 D 对局 HUD 暖木控件语言，批链 WXG-T-1246..1254 / ",
+          "keywords": [
+            "s3_frame_recheck_t1261",
+            "WXG",
+            "HUD",
+            "provenance",
+            "整帧基线第三",
+            "十一次复评修"
+          ]
+        },
+        {
+          "anchor": "§K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）",
+          "level": 3,
+          "startLine": 226,
+          "endLine": 234,
           "tokens": 357,
           "summary": "引用项 内容 出处 QA 处置",
           "keywords": [
@@ -114627,8 +114643,8 @@
         {
           "anchor": "§K.7 本节残留与回改触发器（诚实登记，不得被\"已建例\"掩盖）",
           "level": 3,
-          "startLine": 227,
-          "endLine": 231,
+          "startLine": 235,
+          "endLine": 239,
           "tokens": 288,
           "summary": "① assets-spec 7.13 判据 ③ 的「C12 强读法」引用行需 art 订正（K.6）；② C12 弱读的",
           "keywords": [

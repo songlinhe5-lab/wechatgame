@@ -16473,6 +16473,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **组1 静态臂/锚点随迁（3）**：`ux03-render-baseline` drawGrid 后继函数锚 / `debug-flags` 关标 `'LV '`→「第X-X关 …」（T-1254）/ `feedback-vfx` BD-15 btn_expand 胶囊底→木钮 9-slice + adIcon 24² 腿。
 - **组2 判据对齐方案 D（10）**：`dialog-content-play` 3（adIcon 28→24 实测、豆价档 blit 腿、缺图腿矢量角标）/ `feedback-vfx` 4（告急脉冲改 `PLAN_D_URGENT_*` 木牌/光晕/计时字 α、E2 `LV` 小字退场、BD-10 脉冲周期口径）/ `bead-style-settings` 1（托盘 circles 0→4）/ `ui-warm-paper-tokens` 2（道具卡描边/paused chip 木底走模版预设）。
 - **组3 封箱复评（3）**：`bead-style-seal` 整帧漂移 Δtotal=118 未登记 ⇒ 官方复取器 `tests/bead-style-seal-recapture.ts` 干净锚重抓 + 流级差分归因 + `test-cases.md §K.5.1-补N` 登记 + 夹具 provenance 新键 + `recheckLedger` 入账（⛔ 手改基准，K-051/K-053）。
+  - ✅ **施工记录（2026-12-13）**：复评锚 `7665d11b` 官方复取器两遍逐字节相同（确定性 PASS）；旧侧 = detached worktree `f577430f` 重抓与夹具旧锁逐字节吻合（K-248 三步法）。流级差分 5 hunk 两帧同构：rect +71 / line +21 / circle +19 / polygon −4 / text +3 / container +4 / containerEnd +4 ⇒ frame0 1296→1414 / frame78 1842→1960（Δ+118），未解释 0 条；珠体族零变更（腿 1 96/96 + facet 45+45 + back 54/54）。入账 = 夹具 `s3_frame_recheck_t1261` + 台账 `recheck-28-plan-d-hud`（118/118）+ QA `§K.5.1-补22`（第三十一次复评）+ 判据常数 `T1261_PLAN_D_HUD_*`。实测 seal 12/12 绿、beads 全量 2726 绿/7 skip/0 红、tsc 绿、check:links 绿。
 - **组4 HUD 总星退场（4）**：`stars-total-hud` 判据改「快照 `starsTotal` 语义保留（Σ 历史最高/只增不减/跨帧同引用）+ 对局 HUD 恒零 `★N` 上屏」+ `ui-architecture-beads.md §12` 补登。
 
 **验证口径**：beads 全量 20 红清零（2733 例全绿或 skip）+ `pnpm run verify` 26/26。

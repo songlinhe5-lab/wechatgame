@@ -215,6 +215,14 @@
 > - **流级差分（未解释 0 条）**：`WXG211_DUMP_FLOW` 逐行核对——唯一插入段 = **帧尾 6 条寻珠钮命令**（frame0 行 1290–1295 / frame78 行 1836–1841：纸底 `rect(20,466,72,48,r16)` + 准星 `circle(56,490,r10,hintBlue)` + 4 枚 3×5 刻度 rect），其余逐字节零差；最强反证 = 珠体族 `legacyFlow` 96/96、facet 层集 45+45 与夹具全等。
 > - **判据同步**：新增常数 `T1206_LOCATE_HINT_BUTTON = 6` / `T1206_LOCATE_HINT_RECTS = 5` / `T1206_LOCATE_HINT_CIRCLES = 1` + 键 30 断言 + 台账 `recheck-27-locate-hint`（6/6）+ 腿 4a 两式、前态锁六式、`delta.rect/circle`、`totalDelta`、`s3.frame78.total` 1842 / `kinds.circle` 160 入账；`s3.frame78.flow` 同批经 `WXG211_DUMP_FLOW=1` 刷新（补20 义务，`seal-fixture-consistency.test.ts` 机械守）。
 
+### K.5.1-补22 整帧基线第三十一次复评修订（2026-12-13 · WXG-T-1261 方案 D 对局 HUD 改版批链 · 正本 = provenance `s3_frame_recheck_t1261`）
+
+> - **通道声明**：属**插入+改写型**改动（用户拍板方案 D 对局 HUD 暖木控件语言，批链 WXG-T-1246..1254 / 1260：闹钟胶囊矢量腿、镂空关标文字、时钟容器化、铜铆钉、道具卡暖木框 + 亚麻内衬 + 角标容器化、btn_expand 木钮退役、托盘面板/底槽三档重排）；重抓由工程侧跑官方复取器，本文给文号与索引。
+> - **复评锚** = 提交 `7665d11ba496faa79683ca49e00875f30576cd6c` 干净工作树；官方复取器两遍（`WXG211_CAPTURE=s3 WXG211_DUMP_FLOW=1`）产物逐字节相同（确定性自证 PASS）。旧侧 = detached worktree `f577430f`（补21 现锚）同法重抓，两帧流与夹具旧锁逐字节吻合（K-248 三步法）。
+> - **编号口径**：本段 ↔ **键 31**；两帧各 **+118**（唯一 Δtotal 源）；前态 = 第三十次复评（T-1206 批，键 `s3_frame_recheck_t1206`）产物 frame0 `1296` / frame78 `1842`，现锚 = `7665d11b`（frame0 `1414` / frame78 `1960`，kinds `{"polygon":372,"rect":1012,"line":374,"circle":179,"container":5,"containerEnd":5,"text":13}`）。
+> - **流级差分（未解释 0 条）**：`WXG211_DUMP_FLOW` 逐行核对 = 5 hunk、两帧同构——① 托盘面板暖木重构（底缘高光 + 内衬 +2 rect / 铜铆钉 +4 circle / 三段内阴影 −3 line，净 +3）；② 托盘底槽三档 + 未解锁预览行 12→24 空槽（+60 rect / +24 line）+ 渐变蒙版 4 rect（净 +88）；③ 道具卡 ×3 暖木框/亚麻内衬/铆钉/角标容器化 `powerupBadge`（每卡 +2 rect / +4 circle / −1 polygon / +1 container / +1 containerEnd，净 +21）；④ btn_expand 木钮退役仅留 ▶（−1 rect / −1 polygon，净 −2）；⑤ 底部 HUD 闹钟胶囊 + 时钟容器化 `hudClock` + 镂空关标 5 text（★0/LV chip 退役，+3 circle / +2 container / +2 containerEnd / +3 text，净 +10）。逐 kind Δ 全等：rect +71 / line +21 / circle +19 / polygon −4 / text +3 / container +4 / containerEnd +4。最强反证 = 珠体族零变更：腿 1 按登记矩阵 96/96 逐字节 ≡ HEAD ⊕ r5 档案、facet 45+45 ≡ 夹具、back 键两帧 54/54 不变；复取 legacyFlow z22 半集 48 例逐字节 ≡ 夹具，另 48 键差异 = `BEAD_PITCH` 54→48 基尺随批换尺（label 漂移，非珠体修订）。
+> - **判据同步**：新增常数 `T1261_PLAN_D_HUD_FRAME = 118` / `_RECT = 71` / `_LINE = 21` / `_CIRCLE = 19` / `_POLYGON = −4` / `_TEXT = 3` / `_CONTAINER = 4` + 键 31 断言 + 台账 `recheck-28-plan-d-hud`（118/118）+ 腿 4a 两式、前态锁六式、`delta.*` 全式、`totalDelta`、`s3.frame78.total` 1960 / `kinds.circle` 179 入账；`s3.frame78.flow` 同批经 `WXG211_DUMP_FLOW=1` 刷新（补20 义务，`seal-fixture-consistency.test.ts` 机械守）。
+
 ### K.6 `06` 珐琅 —— **只登记出池门引用，本批不造判据**（Q1 = 甲）
 >
 > | 引用项 | 内容 | 出处 | QA 处置 |
