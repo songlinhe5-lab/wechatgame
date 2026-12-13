@@ -519,18 +519,28 @@ const BUY_ROW_BTNS: MutableDialogButtonSpec[] = [
   { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
-/** `T-Fix-02`：内容腿槽位（价格数字同帧消费）。 */
+/** `T-Fix-02`：内容腿槽位（价格 / 余额数字同帧消费）。 */
 let _buyPrice = 0;
+/** `[WXG-T-1262]` 余额读数槽位（`snap.buyConfirmBalance` 同帧抄写，热路径零分配）。 */
+let _buyBalance = 0;
 
-/** 购买确认内容腿：价格行居中于内容区（`T-Fix-01`：木面内容框内奶油白 + 深投影）。 */
+/**
+ * 购买确认内容腿：价格行 + 余额行上下成对居中于内容区（`T-Fix-01`：木面内容框内奶油白 + 深投影）。
+ * `[WXG-T-1262]`：`powerups-v2 §2.6` L1239「面板须显示单价与余额」⇒ 456×74 内容框内
+ * 30px 两行各偏 ±17（半行 15 + 行距余量，⛔ 不出框）。
+ */
 function drawBuyConfirmContent(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
-  b.text(content.x + content.w / 2, content.y + content.h / 2, COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${_buyPrice}`), {
+  const cy = content.y + content.h / 2;
+  const cx = content.x + content.w / 2;
+  const opt = {
     fill: WOOD_CONTENT_TEXT,
     font: frameFont(geo, UI_FONT.panelButton),
-    align: 'center',
-    baseline: 'middle',
+    align: 'center' as const,
+    baseline: 'middle' as const,
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-  });
+  };
+  b.text(cx, cy + 17, COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', `${_buyPrice}`), opt);
+  b.text(cx, cy - 17, COPY_TOKENS.powerup_buy_confirm_balance.replace('{n}', `${_buyBalance}`), opt);
 }
 
 function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palette: BeadsPalette): void {
@@ -541,6 +551,7 @@ function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palett
   BUY_ROW_BTNS[1]!.label = COPY_TOKENS.btn_buy_coins_label;
   BUY_ROW_BTNS[1]!.pressed = snap.pressedButton === 'buy-confirm';
   _buyPrice = price;
+  _buyBalance = snap.buyConfirmBalance;
   drawDialogTemplate(
     builder,
     palette,

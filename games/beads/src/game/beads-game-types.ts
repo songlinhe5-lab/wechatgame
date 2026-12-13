@@ -162,6 +162,11 @@ export interface BeadsGameOptions {
      */
     readonly onPowerupPurchase?: (type: PowerupType) => boolean;
     /**
+     * `[WXG-T-1262]` 购买确认弹窗**余额读数**腿（`powerups-v2 §2.6`「面板须显示单价与余额」）：
+     * shell 返回 `MetaState.coins`；缺省（无 shell）⇒ 投影 0（面板不印余额行）。
+     */
+    readonly getPowerupBalance?: () => number;
+    /**
      * **免费腿用掉即落档**（§3.6 v1.95「必须入档」；WXG-T-431）：`usePowerup` 走
      * 免费腿成功后调用，载荷 = 全量耗尽标志（shell 写回 `BeadsMeta` 三布尔）。
      * 缺省（无 shell 的独立 `BeadsGame` / 测试 harness）⇒ 不落档（后向兼容）。

@@ -105,6 +105,8 @@ export interface SnapshotSource {
     readonly powerups: PowerupSystem;
     readonly powerupHint: string;
     readonly pendingBuy: PowerupType | null;
+    /** `[WXG-T-1262]` 购买确认弹窗余额读数（真源 = shell 注入的 `getPowerupBalance`）。 */
+    readonly powerupBalance: number;
     readonly clearPanel: ClearPanel;
     readonly finishPanel: FinishPanel;
     readonly sprintSettle: SprintSettlePanel;
@@ -442,6 +444,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
 function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     // 购买确认弹窗（ux-spec §3.7）：0 = 关；>0 = 该型单价，视图直接印进标题。
     s.buyConfirmPrice = src.pendingBuy ? powerupBuyPrice(src.pendingBuy) : 0;
+    // `[WXG-T-1262]` 余额读数同门控（`powerups-v2 §2.6`：面板须显示单价与余额）。
+    s.buyConfirmBalance = src.pendingBuy ? src.powerupBalance : 0;
 
     // S7 结算·过关面板（ux-spec §3.4 v1.41）：数据进快照，视图只读。
     // `[WXG-T-947]` 面板 = 静态卡 ⇒ 进度 / 可点 / 品质分 / 剩余/道具/动作 / 发豆原因

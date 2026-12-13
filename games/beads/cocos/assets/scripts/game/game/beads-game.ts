@@ -640,6 +640,8 @@ export class BeadsGame {
   private readonly _onAfterClearAdvance?: () => void;
   /** 道具超限豆子购买闸门（options.onPowerupPurchase；无 shell 时 undefined ⇒ 占位提示）。 */
   private readonly _onPowerupPurchase?: (type: PowerupType) => boolean;
+  /** `[WXG-T-1262]` 余额读数腿（options.getPowerupBalance；无 shell 时 undefined ⇒ 0）。 */
+  private readonly _getPowerupBalance?: () => number;
   /** 免费腿用掉即落档（options.onPowerupFreeSpent；无 shell 时 undefined ⇒ 不落档）。 */
   private readonly _onPowerupFreeSpent?: (depleted: Readonly<Record<PowerupType, boolean>>) => void;
   /** 结算发豆（options.onClearCoins；无 shell 时 undefined ⇒ 面板不显示该行）。 */
@@ -768,6 +770,7 @@ export class BeadsGame {
     this._onAdRewardedAny = options.onAdRewardedAny;
     this._onAfterClearAdvance = options.onAfterClearAdvance;
     this._onPowerupPurchase = options.onPowerupPurchase;
+    this._getPowerupBalance = options.getPowerupBalance;
     this._onPowerupFreeSpent = options.onPowerupFreeSpent;
     this._onClearCoins = options.onClearCoins;
     this._onDailyClear = options.onDailyClear;
@@ -818,6 +821,7 @@ export class BeadsGame {
       get powerups() { return self._powerups; },
       get powerupHint() { return self._powerupHint; },
       get pendingBuy() { return self._pendingBuy; },
+      get powerupBalance() { return self._getPowerupBalance?.() ?? 0; },
       get clearPanel() { return self._clearPanel; },
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
@@ -2218,24 +2222,30 @@ export class BeadsGame {
   }
 
   /**
-   * 确认购买（弹窗「确定」）：扣豆**一次** + 生效**一次**。
-   * 豆子不足 / 棋盘已无错位珠 ⇒ 关窗 + 轻提示，零扣款零事件（v1.95 删除「达上限」路径）。
+   * 确认购买（弹窗「豆子购买」）：扣豆**一次** + 生效**一次** + 关窗。
+   * 棋盘已无错位珠 / 未接扣款腿 ⇒ 关窗 + 轻提示（v1.95 删除「达上限」路径）；
+   * **豆子不足 ⇒ 轻提示、零扣款、面板不关闭**（`powerups-v2 §2.6` / §8-20(c)：可改选看视频）。
    */
   confirmPowerupBuy(): boolean {
     if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意禁用道具购买（Q2=A）
     const type = this._pendingBuy;
+    if (!type || this._machine.current !== 'playing') {
+      this.cancelPowerupBuy();
+      return false;
+    }
+    const pool = this._misplacedBeads();
+    if (pool.length === 0 || !this._powerups.canPurchase(type) || !this._onPowerupPurchase) {
+      this.cancelPowerupBuy();
+      this._showHint(POWERUP_BUY_DENIED_HINT);
+      return false;
+    }
+    if (!this._onPowerupPurchase(type)) {
+      // `[WXG-T-1262]` 余额不足 ⇒ ⛔ 不关窗（双通道出口仍在，玩家可改点「看视频」）。
+      this._showHint(POWERUP_BUY_DENIED_HINT);
+      return false;
+    }
     this._pendingBuy = null;
     this._buyConfirmModal.reset(); // `[WXG-T-1222]` 包 3：确认腿关窗即硬复位 Q 弹时钟
-    if (!type || this._machine.current !== 'playing') return false;
-    const pool = this._misplacedBeads();
-    if (pool.length === 0 || !this._powerups.canPurchase(type)) {
-      this._showHint(POWERUP_BUY_DENIED_HINT);
-      return false;
-    }
-    if (!this._onPowerupPurchase?.(type)) {
-      this._showHint(POWERUP_BUY_DENIED_HINT);
-      return false;
-    }
     const outcome = this._powerups.purchase(type, pool, this._powerupInputs());
     if (outcome.kind !== 'used') return false;
     this._applyPowerupUse(outcome);

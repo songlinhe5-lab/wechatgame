@@ -6,7 +6,9 @@
  *  - 免费用尽后点卡 ⇒ **只弹窗**，此刻零扣豆零事件（「确定」才提交）；
  *  - 确定 ⇒ 扣豆**一次** + 生效**一次** + 关窗；
  *  - 取消 / 点板外 ⇒ 零副作用关窗；
- *  - 豆子不足 ⇒ 关窗 + 轻提示，零扣款零事件（v1.95 删除「达购买上限」路径：不设上限）；
+ *  - 豆子不足 ⇒ **面板不关闭** + 轻提示，零扣款零事件，可改选「看视频」
+ *    （`powerups-v2 §2.6` / §8-20(c)；WXG-T-1262 用户拍板「改码从 spec」，
+ *    ~~v1.95「关窗+轻提示」~~ 按 K-053 留档；v1.95 删除「达购买上限」路径：不设上限）；
  *  - 弹窗期间其余控件不响应（模态）。
  */
 import { describe, expect, it } from 'vitest';
@@ -59,6 +61,8 @@ function rig(saveKey: string, coins = 200): Rig {
     noAssemble: true, // 受控错位局面（同 `powerups.test.ts`：装配器会自己铺盘，这里要可控）
     levels: [simpleTestLevel()],
     onPowerupPurchase: (type) => meta.spendCoins(powerupBuyPrice(type)),
+    // `[WXG-T-1262]` 余额读数腿（shell 同款注入）。
+    getPowerupBalance: () => meta.coins,
   });
   const rig: Rig = { harness, meta, game: harness.game };
   buildMisplaced(rig.harness, 12); // 尽量多铺错位：够 3 次免费 + 2 次购买（含一对交换连带归位）
@@ -163,6 +167,12 @@ describe('[WXG-T-1209] 包 C · 购买确认走 DialogShell 入口（E4 标题 /
         c.kind === 'text' && c.text === COPY_TOKENS.powerup_buy_confirm_price.replace('{n}', String(powerupBuyPrice('windowRestore'))),
     );
     expect(priceLine, 'WXG-T-1214：价格读数「花 {n} 豆」须另起一行入流').toBeDefined();
+    // `[WXG-T-1262]` §2.6 L1239「面板须显示单价与余额」⇒ 余额行同框入流。
+    const balanceLine = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+        c.kind === 'text' && c.text === COPY_TOKENS.powerup_buy_confirm_balance.replace('{n}', String(r.meta.coins)),
+    );
+    expect(balanceLine, 'WXG-T-1262：余额读数「余额 {n}」须入流').toBeDefined();
     expect(title!.font, '标题字号统一 detailTitle（64px）').toBe(UI_FONT.detailTitle);
     expect(title!.shadow, 'E4：外壳恒发投影，改回 label 直绘即红').toBeDefined();
     expect(title!.shadow!.color).toBe(withAlpha(DEFAULT_PALETTE.plateTitleInk, LEVEL_DETAIL_TITLE_SHADOW.alpha));
@@ -239,7 +249,7 @@ describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
     expect(r.meta.coins).toBe(200);
   });
 
-  it('豆子不足 ⇒ 关窗 + 轻提示，零扣款零事件', () => {
+  it('豆子不足 ⇒ 轻提示、零扣款零事件、**面板不关闭**，可改选看视频（§2.6 / §8-20c）', () => {
     const r = rig('test.buy.poor', 0);
     r.game.usePowerup('windowRestore');
     r.harness.advance(0.5);
@@ -249,10 +259,19 @@ describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
     const c = centerOf('buy-confirm');
 
     r.game.tapDesign(c.x, c.y);
-    expect(r.game.pendingPowerupBuy).toBeNull();
+    expect(r.game.pendingPowerupBuy, '余额不足 ⇒ 面板保持打开').toBe('windowRestore');
     expect(r.game.powerupHint).toBe(POWERUP_BUY_DENIED_HINT);
     expect(r.meta.coins).toBe(0);
     expect(usedCount(r.harness)).toBe(usedBefore);
+
+    // 面板未关 ⇒ 同窗直接改点「看视频」可成（§2.6「可改选视频」出口）。
+    const ad = r.harness.services.rewardedAd as MockRewardedAdProvider;
+    const adBtn = centerOf('buy-ad');
+    r.game.tapDesign(adBtn.x, adBtn.y);
+    ad.settle('complete');
+    expect(r.game.pendingPowerupBuy, '视频腿成 ⇒ 关窗').toBeNull();
+    expect(usedCount(r.harness)).toBe(usedBefore + 1);
+    expect(r.meta.coins, '视频腿零扣豆').toBe(0);
   });
 
   it('不设次数上限（v1.95 换版，原判据「每关合计上限 2 次」作废）：重铺局面连续购买恒可', () => {

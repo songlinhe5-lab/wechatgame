@@ -66,7 +66,7 @@ export const PANEL_SHARD_FIELDS = [
     'finishPanelModalState', 'sprintSettleModalState',
     'failModalState', 'failProgress',
     'buyConfirmModalState', 'buyConfirmProgress',
-    'buyConfirmPrice',
+    'buyConfirmPrice', 'buyConfirmBalance',
     'clearPanelVisible',
     'clearStars', 'clearStarsShown', 'clearStarPopScale',
     'clearElapsed',

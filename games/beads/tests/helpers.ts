@@ -81,6 +81,8 @@ export interface HarnessOptions {
   onMenuRequest?: () => void;
   /** 透传 `BeadsGameOptions.onPowerupPurchase`（§3.6 v1.80 豆子购买扣款腿）。 */
   onPowerupPurchase?: (type: PowerupType) => boolean;
+  /** 透传 `BeadsGameOptions.getPowerupBalance`（`[WXG-T-1262]` 购买确认弹窗余额读数腿）。 */
+  getPowerupBalance?: () => number;
   /** 透传 `BeadsGameOptions.canWatchStaminaAd`（§3.14 v1.80 广告加心日限闸门）。 */
   canWatchStaminaAd?: () => boolean;
   /** 透传 `BeadsGameOptions.onCommandApplied`（EP15-S3 录制钩子）。 */
@@ -120,6 +122,7 @@ export function createBeadsHarness(options: HarnessOptions = {}): Harness {
     ...(options.onStaminaRefill ? { onStaminaRefill: options.onStaminaRefill } : {}),
     ...(options.onMenuRequest ? { onMenuRequest: options.onMenuRequest } : {}),
     ...(options.onPowerupPurchase ? { onPowerupPurchase: options.onPowerupPurchase } : {}),
+    ...(options.getPowerupBalance ? { getPowerupBalance: options.getPowerupBalance } : {}),
     ...(options.canWatchStaminaAd ? { canWatchStaminaAd: options.canWatchStaminaAd } : {}),
     ...(options.onCommandApplied ? { onCommandApplied: options.onCommandApplied } : {}),
     ...(options.armClock !== false ? { armClockOnStart: true } : {}),

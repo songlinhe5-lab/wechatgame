@@ -16482,3 +16482,19 @@ tick 18.1  引 3.5  空 16.4 ms
 - 组1/2/4 落 `7665d11b`（7 测试件 + §12 HUD-12 行 + 台账领号）；组3 封箱复评落 `482126a0`（官复重抓锚 = `7665d11b` 干净树、两遍确定性 sha 全等；Δtotal=+118 逐 kind 归因 rect+71/line+21/circle+19/polygon−4/text+3/container+8，未解释 0 条；provenance `s3_frame_recheck_t1261` + 台账 `recheck-28-plan-d-hud` + QA `§K.5.1-补22`（第三十一次复评口径，沿 t1206 先例链）三锁入账）。
 - 实测：seal 12/12 绿；beads 全量 **2726 passed / 0 failed / 7 skipped**；`verify` **26 PASS / 0 FAIL**；`tsc` 绿；`check:links` 绿。
 - 偏差申明：复评文号「第二十二次」与 `s3_frame_recheck_22`（WXG-T-927）撞名 ⇒ 按先例链落「第三十一次复评 ↔ K.5.1-补22」。
+
+## WXG-T-1262
+
+**标题**：WXG-T-1260 遗留①②③ — 余额不足面板不关闭（改码从 spec）+ 面板「余额」上屏 + 真机视频腿阻塞留档
+
+**状态**：✅ **完成（2026-12-13，Trae 修正轨）**
+
+**背景**：1260 收尾登记三项遗留。用户 2026-12-13 拍板：**①甲 · 改码从 spec**（`powerups-v2 §2.6` L1240 / §8-20(c)：余额不足 ⇒ 轻提示、零扣款、**面板不关闭**、可同窗改选「看视频」；~~实现 v1.95「关窗+轻提示」~~ K-053 留档）；**②甲 · 余额上屏**（§2.6 L1239「面板须显示单价与余额」）。
+
+**改动**：
+- **①** `beads-game.ts::confirmPowerupBuy` 重排：先校验后关窗——扣款腿显式返 `false`（余额不足）⇒ 轻提示 + 保留 `_pendingBuy`/Q 弹时钟；未接扣款腿 / 无错位珠 / 非 playing ⇒ 仍关窗 + 轻提示（无货不卖，E-3 同族）。
+- **②** 余额链 5 件：`beads-game-types.ts` 新 option `getPowerupBalance`；`beads-game.ts` 注入 + 适配器 getter；`snapshot-projection.ts` 面板片投影 `buyConfirmBalance`（随 `pendingBuy` 同门控）；`state.ts` + `snapshot-shards.ts` 快照字段；`copy-tokens.ts` 新键 `powerup_buy_confirm_balance`「余额 {n}」；`view-model.ts` 内容腿改**两行 ±17 对称**（价格上、余额下，30px 框内不出 74 高内容框）；`beads-shell.ts` 注入 `() => this.meta?.coins ?? 0`。
+- **文档随迁**：`ux-spec §3.7` 读数两行 + 余额不足不关窗条款改写；`buy-confirm-panel.ts::priceY` 注释校准（对称轴语义）。
+- **③ 真机视频腿（不动码）**：阻塞 = 缺微信 AppID + 上传密钥 + 激励视频广告位开通（资质未开通）。**解除条件**：广告位开通后真机扫码验 `powerup-window/random/tray` 三位 `onRewarded/onDismissed/onError` 三腿 + `iaa:*` 漏斗位名读数；Mock 通道判据已由 1260「2A 严格门禁」2 例覆盖。
+
+**验证**：定向 4 套件 **55/55**（`powerup-buy-confirm` 判据随迁：豆子不足例改「不关窗 + 同窗改看视频可成」，新增余额行入流断言）+ beads 全量 **2726 绿 / 0 红 / 7 skip** + 全仓 `verify` **26/26**（首轮 `framework:sync:check` 红为 cocos 拷贝件同步时序，同步链刷新后复跑全绿，拷贝件随批入库）。

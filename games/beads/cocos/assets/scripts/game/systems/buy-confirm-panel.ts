@@ -42,7 +42,8 @@ export interface BuyConfirmLayout {
   /** 标题中心 y（模版 `titleCenter`）。 */
   readonly titleY: number;
   /**
-   * 价格读数行中心 y = 内容区垂直中心（`spec §3.2-3`：单行正文居中于 `content`）。
+   * 内容区垂直中心（`spec §3.2-3`）。`[WXG-T-1262]` 起读数行为**价格/余额两行 ±17 对称**
+   * （`ux-spec §3.7`），本字段仍为两行的对称轴。
    */
   readonly priceY: number;
   /** `[WXG-T-1222]` 包 3：模版右上叉热区（命中返 `'buy-cancel'`）。 */

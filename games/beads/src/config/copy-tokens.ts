@@ -67,6 +67,11 @@ export const COPY_TOKENS = Object.freeze({
      * **渲染期替换**，余字不改。措辞 = 原拍板件「花 {n} 豆再用？」拆行保留原文（用户 2026-12-08 裁）。
      */
     powerup_buy_confirm_price: '花 {n} 豆',
+    /**
+     * `[WXG-T-1262]` **新增**（`powerups-v2 §2.6` L1239「面板须显示单价与余额」）：
+     * 购买确认弹窗第二行余额读数；`{n}` 渲染期替换（同 `powerup_buy_confirm_price` 判例）。
+     */
+    powerup_buy_confirm_balance: '余额 {n}',
     /** `tokens.md §7` **新增·[待 art 确认]**（同上）：确认类弹窗主钮。 */
     btn_confirm_label: '确定',
     /** `tokens.md §7` **新增·[待 art 确认]**（同上）：确认类弹窗次钮（点板外同义）。 */

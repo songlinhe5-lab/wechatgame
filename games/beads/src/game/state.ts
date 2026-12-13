@@ -332,6 +332,11 @@ export interface BeadsSnapshot {
    */
   buyConfirmPrice: number;
   /**
+   * `[WXG-T-1262]` 购买确认弹窗**余额读数**（`powerups-v2 §2.6`「面板须显示单价与余额」）：
+   * 弹窗打开时为 `MetaState.coins` 投影，关闭 = 0。**只读**（L5：余额住在 shell 侧）。
+   */
+  buyConfirmBalance: number;
+  /**
    * `[WXG-T-1222]` 包 3：购买确认弹窗开合相位 + 进度（模版动效单源投影）。
    * 安全默认值 `'closed'` / `0` ⇒ 旧单测构造快照零破坏。
    */
@@ -733,6 +738,7 @@ function createPanelShard(): SnapshotPanel {
     // `[WXG-T-1222]` 包 3：模版动效相位/进度投影（`'closed'` / `0` = 全隐安全默认）。
     panelModalState: 'closed',
     buyConfirmPrice: 0,
+    buyConfirmBalance: 0,
     buyConfirmModalState: 'closed',
     buyConfirmProgress: 0,
     clearPanelVisible: false,

@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4640,
       "lines": 150,
-      "sha256": "59cf6698213209495f064d46ea2c34ed74c26da60b186e6ca9feaed510b0c948",
+      "sha256": "804a812202dbc6864e2a7deb95d5de5d16cc8d060651779e676071e4b2b757ab",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 582664 16484 normal",
+          "summary": "1 production/TASKS-DETAIL.md 583350 16500 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "58edf22295e336b8f7d4cd867985b1b3d3f6462f23ac6246732bdcb9b2355dff",
+      "sha256": "9dfdd4494bd842e72d4ff3824fb10f5a77cba964a505605505eb0a5567c734e7",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 540 行 / 172429 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 541 行 / 172768 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+541 · §待排（backlog，无号，立项时领取…=511+31",
+          "summary": "§WXG 任务台账（SSOT）=1+542 · §待排（backlog，无号，立项时领取…=512+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -929,12 +929,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/ux/ux-spec.md` — 541 行 / 44576 tok / 实测读 10 次",
+          "anchor": "§`games/beads/design/ux/ux-spec.md` — 544 行 / 44696 tok / 实测读 10 次",
           "level": 2,
           "startLine": 55,
           "endLine": 59,
           "tokens": 280,
-          "summary": "§UX 规格（UX Spec）· bea…=1+542 · §1 设计原则（沿用 skill 四条）=11+11 · §",
+          "summary": "§UX 规格（UX Spec）· bea…=1+545 · §1 设计原则（沿用 skill 四条）=11+11 · §",
           "keywords": [
             "games/beads/design/ux/ux-spec.md",
             "§1",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16484 行 / 582664 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16500 行 / 583350 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16485 · §WXG-T-1248=16285+19 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16501 · §WXG-T-1251=16304+17 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -45962,17 +45962,17 @@
     },
     {
       "path": "games/beads/design/ux/ux-spec.md",
-      "tokens": 44576,
-      "lines": 541,
-      "sha256": "40dfa2c8605992e0b862d312fc32f5e03d74e8b68bb5478998f6d589fd521c97",
+      "tokens": 44696,
+      "lines": 544,
+      "sha256": "6b3311eefe634ba88cd3fb50029cad7df824cc59ed68bdd92d100e6fa34a647e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格（UX Spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 542,
-          "tokens": 44567,
+          "endLine": 545,
+          "tokens": 44687,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.65 · 任务号 WXG-T-1211（v1.65 = §5",
           "keywords": [
             "§5",
@@ -46015,8 +46015,8 @@
           "anchor": "§3 关键界面线框（750×1334，坐标 y 向上，来源 §3.1 布局带）",
           "level": 2,
           "startLine": 65,
-          "endLine": 291,
-          "tokens": 9371,
+          "endLine": 294,
+          "tokens": 9492,
           "summary": "",
           "keywords": [
             "§3.1",
@@ -46112,8 +46112,8 @@
           "anchor": "§3.7 道具购买确认（豆子出口，§3.6 v1.80 / WXG-T-351）",
           "level": 3,
           "startLine": 243,
-          "endLine": 259,
-          "tokens": 436,
+          "endLine": 262,
+          "tokens": 557,
           "summary": "关内某型道具免费次数用尽后再点该卡（POWERUP_FREE_USES=1）⇒ 弹确认，属模态。",
           "keywords": [
             "§3.6",
@@ -46126,8 +46126,8 @@
         {
           "anchor": "§3.8 装扮馆弹窗（`skins`，modal · WXG-T-363）",
           "level": 3,
-          "startLine": 260,
-          "endLine": 291,
+          "startLine": 263,
+          "endLine": 294,
           "tokens": 2049,
           "summary": "用户 2026-10-24 令「接入口 丙」= 独立皮肤页；四案对比与路线论证只在提案正本",
           "keywords": [
@@ -46140,8 +46140,8 @@
         {
           "anchor": "§4 状态流转 × 输入响应矩阵（QA 直接转用例；与 input-control §2.3 门禁互为镜像）",
           "level": 2,
-          "startLine": 292,
-          "endLine": 369,
+          "startLine": 295,
+          "endLine": 372,
           "tokens": 6486,
           "summary": "提交时基分区（v1.9 新增；镜像 gdd/input-control.md v2.5 §2.1「提交时基表」，上位 A",
           "keywords": [
@@ -46156,8 +46156,8 @@
         {
           "anchor": "§5 交互反馈与动效时长表（权威毫秒值，回写 art-bible §7 占位）",
           "level": 2,
-          "startLine": 370,
-          "endLine": 427,
+          "startLine": 373,
+          "endLine": 430,
           "tokens": 9974,
           "summary": "本次（WXG-T-081）新增三行「教学引导」同时接替 art/assets-spec.md §1.2 hint 行末尾",
           "keywords": [
@@ -46172,8 +46172,8 @@
         {
           "anchor": "§6 首屏留存策略（微信前 10 秒）· WXG-T-081 可执行化重写",
           "level": 2,
-          "startLine": 428,
-          "endLine": 477,
+          "startLine": 431,
+          "endLine": 480,
           "tokens": 3264,
           "summary": "",
           "keywords": [
@@ -46186,8 +46186,8 @@
         {
           "anchor": "§6.1 首 10 秒时间轴（v1.4 随「错位归位」重写；0 文字；引导均为动效，毫秒值见 §5）",
           "level": 3,
-          "startLine": 430,
-          "endLine": 447,
+          "startLine": 433,
+          "endLine": 450,
           "tokens": 1079,
           "summary": "玩法前提（v1.4）：L1 开局 = 棋盘全满 + 1 对错位珠（k=1，§3.13 建议值）+ 空托盘（供料关停）。引",
           "keywords": [
@@ -46202,8 +46202,8 @@
         {
           "anchor": "§6.2 首供语义裁定（GAP-02，不可两读）",
           "level": 3,
-          "startLine": 448,
-          "endLine": 461,
+          "startLine": 451,
+          "endLine": 464,
           "tokens": 988,
           "summary": "裁定：采「spawner.reset() 后置 _acc = interval」，不采「_setupLevel 内同步 ",
           "keywords": [
@@ -46218,8 +46218,8 @@
         {
           "anchor": "§6.3 启动路径表（skill §6 要求项，本次补齐）",
           "level": 3,
-          "startLine": 462,
-          "endLine": 477,
+          "startLine": 465,
+          "endLine": 480,
           "tokens": 1124,
           "summary": "首次（runs==0） 主菜单（含选关列表）（#1 · v1.14 反转，原「BOOT 直进玩法」作废） 进关后走 §6",
           "keywords": [
@@ -46234,8 +46234,8 @@
         {
           "anchor": "§7 可访问性（对齐 `art/accessibility.md` 与 §3.8）",
           "level": 2,
-          "startLine": 478,
-          "endLine": 491,
+          "startLine": 481,
+          "endLine": 494,
           "tokens": 1123,
           "summary": "触控 UI 控件 ≥88px（TOUCH_MIN）；棋盘/托盘珠命中区=名义外扩 8px、重叠按格心最近（§3.8 v1",
           "keywords": [
@@ -46250,8 +46250,8 @@
         {
           "anchor": "§8 决策记录与裁决项",
           "level": 2,
-          "startLine": 492,
-          "endLine": 542,
+          "startLine": 495,
+          "endLine": 545,
           "tokens": 6280,
           "summary": "已裁定（沿袭）：~~无主菜单两路径（core-loop 判例）~~ v1.7 反转：主菜单恢复（WXG-T-164），启",
           "keywords": [
@@ -57219,17 +57219,17 @@
     },
     {
       "path": "memory/2026-12-13.md",
-      "tokens": 1351,
-      "lines": 20,
-      "sha256": "0ae75044d08fe9bd33ebd3eb36ec973c437bf7b3907924dd5d5f953963f43c9f",
+      "tokens": 1705,
+      "lines": 26,
+      "sha256": "f6219375dd7c8c25a4f2d21232091732814869587e8f9c7dc48ecfbcc68697ba",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§2026-12-13",
           "level": 1,
           "startLine": 1,
-          "endLine": 21,
-          "tokens": 1348,
+          "endLine": 27,
+          "tokens": 1701,
           "summary": "",
           "keywords": []
         },
@@ -57280,22 +57280,38 @@
             "完成",
             "例存量红清零"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1262 完成：1260 遗留①②③（余额不足面板不关闭 + 余额上屏 + 真机腿留档）（Trae）",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 27,
+          "tokens": 318,
+          "summary": "拍板：用户 2026-12-13 令 ①甲（改码从 powerups-v2 §2.6/§8-20(c)：余额不足 ⇒ 轻",
+          "keywords": [
+            "§2.6",
+            "§8",
+            "WXG",
+            "Trae",
+            "powerups",
+            "完成"
+          ]
         }
       ]
     },
     {
       "path": "memory/INDEX.md",
-      "tokens": 15465,
-      "lines": 366,
-      "sha256": "907308168f863103a4d4b029780c8a992a2e4df006183a4af1f91b209c5b7532",
+      "tokens": 15536,
+      "lines": 367,
+      "sha256": "642571b0313866850fff16da37995bc89a2d9fe449928c0de810c8577198d082",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§memory/ — 日志分级索引（WXG-T-068；二级详情层 WXG-T-106）",
           "level": 1,
           "startLine": 1,
-          "endLine": 367,
-          "tokens": 15442,
+          "endLine": 368,
+          "tokens": 15514,
           "summary": "memory/ 是跨会话的运行时记忆，分四层：MEMORY.md（蒸馏后的常驻摘要）→",
           "keywords": [
             "memory",
@@ -57365,8 +57381,8 @@
           "anchor": "§4 摘要表（自动生成）",
           "level": 2,
           "startLine": 67,
-          "endLine": 367,
-          "tokens": 13803,
+          "endLine": 368,
+          "tokens": 13874,
           "summary": "<!-- memory:index:start（由 pnpm run ctx:build 生成，勿手改）-->",
           "keywords": [
             "memory",
@@ -57378,11 +57394,11 @@
           ]
         },
         {
-          "anchor": "§`memory/2026-12-13.md` — 1,351 tok｜3 节｜**蒸馏到期 2027-01-12**（剩 30 天）",
+          "anchor": "§`memory/2026-12-13.md` — 1,705 tok｜4 节｜**蒸馏到期 2027-01-12**（剩 30 天）",
           "level": 3,
           "startLine": 73,
-          "endLine": 80,
-          "tokens": 243,
+          "endLine": 81,
+          "tokens": 314,
           "summary": "§WXG-T-1260 完成：beads 道具双通道弹窗「看视频/豆子购买」双腿 + 右上叉落码批（CodeBuddy）",
           "keywords": [
             "memory/2026-12-13.md",
@@ -57396,8 +57412,8 @@
         {
           "anchor": "§`memory/2026-10-22.md` — 398 tok｜0 节｜**蒸馏已到期（2026-11-21，已过期 22 天）**",
           "level": 3,
-          "startLine": 81,
-          "endLine": 85,
+          "startLine": 82,
+          "endLine": 86,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -57411,8 +57427,8 @@
         {
           "anchor": "§`memory/2026-10-21.md` — 5,478 tok｜10 节｜**蒸馏已到期（2026-11-20，已过期 23 天）**",
           "level": 3,
-          "startLine": 86,
-          "endLine": 100,
+          "startLine": 87,
+          "endLine": 101,
           "tokens": 781,
           "summary": "§WXG-T-341 完成：beads-studio 大关/小关管理 + 分大关导入 + 替换图案（Qoder） 3–1",
           "keywords": [
@@ -57427,8 +57443,8 @@
         {
           "anchor": "§`memory/2026-10-20.md` — 1,785 tok｜4 节｜**蒸馏已到期（2026-11-19，已过期 24 天）**",
           "level": 3,
-          "startLine": 101,
-          "endLine": 109,
+          "startLine": 102,
+          "endLine": 110,
           "tokens": 306,
           "summary": "§WXG-T-328 收尾批：verify + 提交推送 + CI 取证（Qoder） 3–8 397 — 承他会话（同",
           "keywords": [
@@ -57443,8 +57459,8 @@
         {
           "anchor": "§`memory/2026-10-14.md` — 142 tok｜2 节｜2 节已外移｜**蒸馏已到期（2026-11-13，已过期 30 天）**",
           "level": 3,
-          "startLine": 110,
-          "endLine": 116,
+          "startLine": 111,
+          "endLine": 117,
           "tokens": 217,
           "summary": "§续：定稿底图换代（第十二批 · 走③把橱窗画矮 47 px） 3–5 42 → memory/details/2026",
           "keywords": [
@@ -57459,8 +57475,8 @@
         {
           "anchor": "§`memory/2026-10-13.md` — 4,542 tok｜8 节｜5 节已外移｜**蒸馏已到期（2026-11-12，已过期 31 天）**",
           "level": 3,
-          "startLine": 117,
-          "endLine": 129,
+          "startLine": 118,
+          "endLine": 130,
           "tokens": 665,
           "summary": "§续：顶栏圆钮撞胶囊 → 用户裁定解（§5.1b） 25–31 365 — 11. 裁定：「设置按钮放左上角，右上角只放",
           "keywords": [
@@ -57475,8 +57491,8 @@
         {
           "anchor": "§`memory/2026-10-12.md` — 6,315 tok｜7 节｜**蒸馏已到期（2026-11-11，已过期 32 天）**",
           "level": 3,
-          "startLine": 130,
-          "endLine": 141,
+          "startLine": 131,
+          "endLine": 142,
           "tokens": 502,
           "summary": "§目录别名正名 + 编码器 A/B 收尾（同日第 3 批，含两处自纠） 31–38 512 — 用户问「DiT 放 di",
           "keywords": [
@@ -57491,8 +57507,8 @@
         {
           "anchor": "§`memory/2026-10-10.md` — 2,825 tok｜2 节｜**蒸馏已到期（2026-11-09，已过期 34 天）**",
           "level": 3,
-          "startLine": 142,
-          "endLine": 148,
+          "startLine": 143,
+          "endLine": 149,
           "tokens": 190,
           "summary": "§关卡生成期难度门禁⑦（工作量闸）落地 24–32 475 — 触发：用户「关卡生成时算难度需门禁——普通关落区间、bo",
           "keywords": [
@@ -57506,8 +57522,8 @@
         {
           "anchor": "§`memory/2026-10-09.md` — 358 tok｜0 节｜**蒸馏已到期（2026-11-08，已过期 35 天）**",
           "level": 3,
-          "startLine": 149,
-          "endLine": 153,
+          "startLine": 150,
+          "endLine": 154,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -57521,8 +57537,8 @@
         {
           "anchor": "§`memory/2026-10-07.md` — 5,905 tok｜4 节｜**蒸馏已到期（2026-11-06，已过期 37 天）**",
           "level": 3,
-          "startLine": 154,
-          "endLine": 162,
+          "startLine": 155,
+          "endLine": 163,
           "tokens": 290,
           "summary": "§WXG-T-268 批 3 · EP12-S2/S3 落码 + P-3=24 裁定 + 第十八次复评（暖纸换肤续） 8",
           "keywords": [
@@ -57537,8 +57553,8 @@
         {
           "anchor": "§`memory/2026-10-06.md` — 2,680 tok｜2 节｜**蒸馏已到期（2026-11-05，已过期 38 天）**",
           "level": 3,
-          "startLine": 163,
-          "endLine": 169,
+          "startLine": 164,
+          "endLine": 170,
           "tokens": 149,
           "summary": "§合成式三端统一 + 旧 effect 死件清（WXG-T-259 · 第廿刀） 3–26 878 — 用户裁定（原话）",
           "keywords": [
@@ -57553,8 +57569,8 @@
         {
           "anchor": "§`memory/2026-10-05.md` — 4,344 tok｜0 节｜**蒸馏已到期（2026-11-04，已过期 39 天）**",
           "level": 3,
-          "startLine": 170,
-          "endLine": 174,
+          "startLine": 171,
+          "endLine": 175,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -57568,8 +57584,8 @@
         {
           "anchor": "§`memory/2026-10-04.md` — 28,255 tok｜14 节｜14 节已外移｜**蒸馏已到期（2026-11-03，已过期 40 天）**",
           "level": 3,
-          "startLine": 175,
-          "endLine": 193,
+          "startLine": 176,
+          "endLine": 194,
           "tokens": 1454,
           "summary": "§【WXG-T-244 二十三批 · 收口】裁 [GLD+…] 日志 + 修盘内直填回滚 + 开单 WXG-T-246 ",
           "keywords": [
@@ -57584,8 +57600,8 @@
         {
           "anchor": "§`memory/2026-10-03.md` — 79 tok｜1 节｜1 节已外移｜**蒸馏已到期（2026-11-02，已过期 41 天）**",
           "level": 3,
-          "startLine": 194,
-          "endLine": 199,
+          "startLine": 195,
+          "endLine": 200,
           "tokens": 92,
           "summary": "§WXG-T-226 · B3/B4：tint 消费通道 + LOD 回退阀（CodeBuddy 会话，用户逐轮看图拍板",
           "keywords": [
@@ -57600,8 +57616,8 @@
         {
           "anchor": "§`memory/2026-09-29.md` — 7,239 tok｜0 节｜**蒸馏已到期（2026-10-29，已过期 45 天）**",
           "level": 3,
-          "startLine": 200,
-          "endLine": 204,
+          "startLine": 201,
+          "endLine": 205,
           "tokens": 36,
           "summary": "",
           "keywords": [
@@ -57615,8 +57631,8 @@
         {
           "anchor": "§`memory/2026-09-28.md` — 1,352 tok｜10 节｜9 节已外移｜**蒸馏已到期（2026-10-28，已过期 46 天）**",
           "level": 3,
-          "startLine": 205,
-          "endLine": 219,
+          "startLine": 206,
+          "endLine": 220,
           "tokens": 1047,
           "summary": "§WXG-T-221：beads-studio 当前关纹理预烘导出（S3-lite）（Qoder 主理人会话 · 用户三",
           "keywords": [
@@ -57631,8 +57647,8 @@
         {
           "anchor": "§`memory/2026-09-27.md` — 6,212 tok｜3 节｜**蒸馏已到期（2026-10-27，已过期 47 天）**",
           "level": 3,
-          "startLine": 220,
-          "endLine": 227,
+          "startLine": 221,
+          "endLine": 228,
           "tokens": 333,
           "summary": "§WXG-T-217：beads 缩放上下限绝对倍率化 + 低倍点击档（Qoder 主理人会话 · 用户逐项拍板） 3–",
           "keywords": [
@@ -57647,8 +57663,8 @@
         {
           "anchor": "§`memory/2026-09-22.md` — 1,263 tok｜1 节｜**蒸馏已到期（2026-10-22，已过期 52 天）**",
           "level": 3,
-          "startLine": 228,
-          "endLine": 233,
+          "startLine": 229,
+          "endLine": 234,
           "tokens": 118,
           "summary": "§WXG-T-186：beads 组珠消费序改「沿组连通的剥皮序」（Qoder 主理人会话 · 用户四项裁定） 3–15",
           "keywords": [
@@ -57663,8 +57679,8 @@
         {
           "anchor": "§`memory/2026-09-17.md` — 6,817 tok｜12 节｜**蒸馏已到期（2026-10-17，已过期 57 天）**",
           "level": 3,
-          "startLine": 234,
-          "endLine": 250,
+          "startLine": 235,
+          "endLine": 251,
           "tokens": 814,
           "summary": "§WXG-T-138：beads v1.23「大胆重制」提案落盘（WorkBuddy 主理人会话） 3–11 501 —",
           "keywords": [
@@ -57679,8 +57695,8 @@
         {
           "anchor": "§`memory/2026-09-16.md` — 4,236 tok｜7 节｜1 节已外移｜**蒸馏已到期（2026-10-16，已过期 58 天）**",
           "level": 3,
-          "startLine": 251,
-          "endLine": 262,
+          "startLine": 252,
+          "endLine": 263,
           "tokens": 552,
           "summary": "§WXG-T-121：装置自测分档挂门禁（BD-39 · BD-40，Qoder 主理人会话） 3–5 43 → mem",
           "keywords": [
@@ -57695,8 +57711,8 @@
         {
           "anchor": "§`memory/2026-09-15.md` — 3,449 tok｜12 节｜6 节已外移｜**蒸馏已到期（2026-10-15，已过期 59 天）**",
           "level": 3,
-          "startLine": 263,
-          "endLine": 279,
+          "startLine": 264,
+          "endLine": 280,
           "tokens": 968,
           "summary": "§波次3：G4 复验 + 文档漂移回写（WXG-T-092 / T-093，Qoder 主理人会话） 3–9 391 —",
           "keywords": [
@@ -57711,8 +57727,8 @@
         {
           "anchor": "§`memory/2026-09-14.md` — 6,911 tok｜23 节｜7 节已外移｜**蒸馏已到期（2026-10-14，已过期 60 天）**",
           "level": 3,
-          "startLine": 280,
-          "endLine": 307,
+          "startLine": 281,
+          "endLine": 308,
           "tokens": 1651,
           "summary": "§Cocos 预览全链路验收通过（08:31，主理会话，WXG-T-042 收口） 3–5 43 → memory/de",
           "keywords": [
@@ -57727,8 +57743,8 @@
         {
           "anchor": "§`memory/2026-09-13.md` — 6,645 tok｜16 节｜**蒸馏已到期（2026-10-13，已过期 61 天）**",
           "level": 3,
-          "startLine": 308,
-          "endLine": 328,
+          "startLine": 309,
+          "endLine": 329,
           "tokens": 945,
           "summary": "§my-skills 补缺调研（WXG-T-032 候选项盘点） 3–34 828 — 结论：有 4 个本地已装但未纳入",
           "keywords": [
@@ -57743,8 +57759,8 @@
         {
           "anchor": "§`memory/2026-09-12.md` — 3,132 tok｜13 节｜4 节已外移｜**蒸馏已到期（2026-10-12，已过期 62 天）**",
           "level": 3,
-          "startLine": 329,
-          "endLine": 346,
+          "startLine": 330,
+          "endLine": 347,
           "tokens": 764,
           "summary": "§专家团 vs my-agents 跨平台复用评估（调研结论） 3–8 335 — 三 IDE 均原生支持项目级 sub",
           "keywords": [
@@ -57759,8 +57775,8 @@
         {
           "anchor": "§`memory/2026-09-11.md` — 5,617 tok｜11 节｜**蒸馏已到期（2026-10-11，已过期 63 天）**",
           "level": 3,
-          "startLine": 347,
-          "endLine": 367,
+          "startLine": 348,
+          "endLine": 368,
           "tokens": 672,
           "summary": "§完成的工作 3–19 510 — 修复 Canvas2DLike.fillStyle / strokeStyle 类型",
           "keywords": [
@@ -81542,17 +81558,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 582664,
-      "lines": 16484,
-      "sha256": "9bb047f00c1d05a5ef19e3a74a8e6d6ab1d494b4f7cce4f042f42617f8c2037a",
+      "tokens": 583350,
+      "lines": 16500,
+      "sha256": "22ec465cc1753d602a828532296849134884ee094a491dd465630497f85e33a6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16485,
-          "tokens": 582648,
+          "endLine": 16501,
+          "tokens": 583334,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102023,22 +102039,34 @@
             "beads",
             "HUD"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1262",
+          "level": 2,
+          "startLine": 16486,
+          "endLine": 16501,
+          "tokens": 683,
+          "summary": "标题：WXG-T-1260 遗留①②③ — 余额不足面板不关闭（改码从 spec）+ 面板「余额」上屏 + 真机视频腿阻",
+          "keywords": [
+            "WXG",
+            "spec"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 172429,
-      "lines": 540,
-      "sha256": "a0b273cc5c1b16547d9e9a88e7e4a5e161e27718407cb7276f28c97facd6225a",
+      "tokens": 172768,
+      "lines": 541,
+      "sha256": "294c63c63fa69d43e6677721260f983ff4972a63b6873a497282d36e8bc6144f",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 541,
-          "tokens": 172421,
+          "endLine": 542,
+          "tokens": 172759,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102051,8 +102079,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 511,
-          "endLine": 541,
+          "startLine": 512,
+          "endLine": 542,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

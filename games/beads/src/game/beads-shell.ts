@@ -581,6 +581,8 @@ export class BeadsShell implements Game {
             },
             // §3.6 v1.80 唯一豆子出口：道具超限购买的扣款腿（限额由 play 侧 PowerupSystem 判）。
             onPowerupPurchase: (type) => this._buyPowerup(type),
+            // `[WXG-T-1262]` 余额读数腿（powerups-v2 §2.6：面板须显示单价与余额）。
+            getPowerupBalance: () => this.meta?.coins ?? 0,
             // §3.6 v1.95：免费腿用掉即落档（账号级永久每型 1 次；载荷 = 全量耗尽标志）。
             onPowerupFreeSpent: (depleted) =>
                 this.meta?.setPowerupFreeUsed({
