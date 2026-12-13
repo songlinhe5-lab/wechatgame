@@ -81204,16 +81204,16 @@
     },
     {
       "path": "my-skills/wxgame-quality-gate/SKILL.md",
-      "tokens": 928,
-      "lines": 47,
-      "sha256": "9db5809e07461de93c160e6d43f771788a44e8ebd75dcd1aed1e48efa86e861f",
+      "tokens": 929,
+      "lines": 48,
+      "sha256": "1272436cace8284d125ef0b43d8f346a8fb45a759df804c6f1c92fe6402588f0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§wxgame 质量门执行法（verify + 工具调用报告）",
           "level": 1,
-          "startLine": 5,
-          "endLine": 48,
+          "startLine": 6,
+          "endLine": 49,
           "tokens": 749,
           "summary": "本 skill 属 wxgame 家族（管线顺序见 my-skills/INDEX.md）。核心原则：自证质量，",
           "keywords": [
@@ -81228,8 +81228,8 @@
         {
           "anchor": "§1 执行清单（按序，任一失败即停）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 23,
+          "startLine": 11,
+          "endLine": 24,
           "tokens": 236,
           "summary": "1 pnpm run check:arch 架构守卫（分层/依赖/硬编码色值等）",
           "keywords": [
@@ -81244,8 +81244,8 @@
         {
           "anchor": "§2 工具调用报告（强制产出格式）",
           "level": 2,
-          "startLine": 24,
-          "endLine": 42,
+          "startLine": 25,
+          "endLine": 43,
           "tokens": 292,
           "summary": "每次会话结论必须附「工具调用清单」——凡本次会话调用过的 skill、子代理（spawn）、",
           "keywords": [
@@ -81258,8 +81258,8 @@
         {
           "anchor": "§3 与管线的关系",
           "level": 2,
-          "startLine": 43,
-          "endLine": 48,
+          "startLine": 44,
+          "endLine": 49,
           "tokens": 105,
           "summary": "实现任务（Story/缺陷修复）收尾自验 = 本 skill 第 1 节清单，随 commit 回传报告表。",
           "keywords": [
