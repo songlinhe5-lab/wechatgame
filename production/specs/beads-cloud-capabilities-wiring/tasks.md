@@ -1,18 +1,78 @@
-# Tasks · beads 云能力玩法侧接线
+# Tasks: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）
 
-> 依赖顺序执行；每项跑通验证再勾。规划端审裁前⛔不得开工。
+> 关联 Spec：`production/specs/beads-cloud-capabilities-wiring/spec.md` ｜ Task ID：`WXG-T-1265`
+
+## 执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）
+
+```text
+请先读取 `my-skills/wxgame-handoff-exec/SKILL.md` 并严格按其 SOP 执行任务 `production/specs/beads-cloud-capabilities-wiring/`（Task ID: WXG-T-1265）：
+1. 完整阅读 `production/specs/beads-cloud-capabilities-wiring/spec.md`、`tasks.md`、`checklist.md` 及 Spec 中列出的权威来源与 `K-035`/`K-045`/`K-046`/`K-111`/`K-186`/`K-243`/`K-251` 教训。
+2. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
+3. 严守 `spec.md §4` 文件变更白名单与 `AGENTS.md §3`（L1–L5、热路径零分配、色值进 palette、禁止 Math.random()）：
+   - ⛔ 严禁修改 `packages/framework/src/**`、`cloud/**`、任何 `.scene`/`.prefab`/`.meta`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/package.json`（既有工作树脏件）、`production/release/beads/wechat-device-acceptance-runbook.md`、`production/TASKS*.md`；
+   - ⛔ 严禁在 `games/beads/src/` 下新增 `.ts` 文件（公告与提示弹窗视图并入 `games/beads/src/view/signin-content.ts`）；
+   - 若必须改动白名单外文件，立即停下回报。
+4. 按依赖顺序逐项完成 `## Tasks`，每项跑通对应验证命令后再勾选 `[x]`；完成后执行 `pnpm run framework:sync` 更新镜像，跑通 `pnpm run typecheck`、`pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:contracts`、`pnpm run framework:sync:check`、定向 vitest、`ui-golden` 与 `pnpm run verify`（存量环境红按 K-243 只报不修），更新 `checklist.md` 并输出工具调用清单。
+```
 
 ## Tasks
 
-- [ ] **T0 勘察**：定位改名/备注现有入口（grep `nickname|昵称|改名`）与菜单弹窗挂载点；结论回写 spec §4 白名单确认
-- [ ] **T1 W1 msgSecCheck 接线**：保存前调 `checkContentSecurity`；fail 拒绝 + 通用对话框提示；云不可用 fail-open + 埋点（策略以规划端裁决为准）
-  - 验证：定向 vitest 三分支（pass/fail/超时）
-- [ ] **T2 W2 公告面板**：主菜单入口（空列表隐藏）+ 面板渲染（通用对话框规范，date 倒序 ≤10）
-  - 验证：vitest 渲染模型（空/非空）+ harness 目测截图
-- [ ] **T3 W3 开关消费**：`features.announcements` 控入口显隐；缺省=开
-  - 验证：vitest 三态（true/false/缺省）
-- [ ] **T4 收口**：`framework:sync`（若触镜像）、`typecheck`、`check:arch`、`check:contracts`、定向 vitest、`verify`；runbook §1/§5 真机复验行更新；台账回填
+- [ ] Task 1: 数据与纯逻辑层（W1 昵称存档合并 + W2 公告裁剪 + W3 远端开关判定）
+  - [ ] SubTask 1.1: `BeadsMeta` 扁平追加 `nickname` 与清洗器（不升 `META_SAVE_VERSION`）
+    - **目标文件**：`games/beads/src/game/meta-save-schema.ts`、`games/beads/src/game/meta-state.ts`
+    - **具体改法**：导出 `PLAYER_NICKNAME_MAX_LEN = 16` 与 `sanitizeNickname(raw)`；`BeadsMeta` 增 `nickname: string`（默认 `''`，`normalizeBeadsMeta` 归一修复）；`MetaState` 增 `get nickname()` 与 `setNickname(raw)`（变更时落盘标脏）。
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/meta-state.test.ts`
+  - [ ] SubTask 1.2: 云同步合并 `nickname` + 公告裁剪与远端开关纯函数
+    - **目标文件**：`games/beads/src/game/cloud-sync.ts`
+    - **具体改法**：`mergeBeadsMeta` 按较新非空优先合并 `nickname`；导出 `ANNOUNCEMENTS_MAX_ITEMS = 10`、`visibleAnnouncements(list, limit)`（保序不重排，超限截取）与 `isRemoteAnnouncementsEnabled(remoteConfig)`（仅 `features.announcements === false` 返回 `false`，其余默认 `true`）。
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-sync.test.ts`
+
+- [ ] Task 2: 壳层接线与宿主文本输入适配（W1 `msgSecCheck` fail-open + W2/W3 快照投影与路由）
+  - [ ] SubTask 2.1: 扩展 `BeadsShell` 昵称校验状态机、公告开关投影与动作派发
+    - **目标文件**：`games/beads/src/game/beads-shell.ts`、`games/beads/src/ui/phase-route-binder.ts`
+    - **具体改法**：按 `spec.md §3.3` 实现 `TextInputPrompt` / `NicknameSubmitResult` / `submitNickname(raw)`（`cloud.invoke('wechat.msgSecCheck', { content, scene: 2 })` + `secCheckTimeoutMs` 超时清理 + pass/reject/fail-open 三态 + `cloud:sec_check_*` 事件与 `analytics.track` 埋点 + `_nicknameBusy` 防重入 + `_disposed` 守卫）；实现 `announcementsEnabled` / `announcementsVisible` 及 `_cachedVisibleAnnouncements` 零分配缓存；`PhaseRouteBinder` 注册 `'announcements'` 与 `'notice-alert'` 模态路由；隐藏态屏蔽 `'open-announcements'` 命中/按下/派发；配置热切 `false` 时自动关闭打开中的公告弹窗。
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/beads-shell.test.ts`
+  - [ ] SubTask 2.2: 微信与浏览器宿主注入 `promptTextInput`
+    - **目标文件**：`games/beads/cocos/assets/scripts/BeadsBootstrap.ts`、`dev/harness/main.ts`
+    - **具体改法**：`BeadsBootstrap.ts` 注入薄封装 `wx.showKeyboard` + `onKeyboardConfirm`/`onKeyboardComplete`（一次性回调严格 `off*` + `hideKeyboard` 防泄漏，无 `wx` 时回退 `globalThis.prompt` 或 `null`）；`dev/harness/main.ts` 注入 `window.prompt` 适配（smoke stub 无 `prompt` 返回 `null`）。
+    - **验证命令**：`pnpm run typecheck`
+
+- [ ] Task 3: UI 配置、布局与统一模版弹窗视图（零新增 `src/*.ts`、金样零漂移）
+  - [ ] SubTask 3.1: 配置令牌与对话框键扩展
+    - **目标文件**：`games/beads/src/config/copy-tokens.ts`、`games/beads/src/config/tuning/menu.ts`、`games/beads/src/config/tuning/dialog.ts`
+    - **具体改法**：`COPY_TOKENS` 增 `btn_announcements_label: '公告'`；`tuning/menu.ts` 增 `ANNOUNCEMENTS_MENU_BTN = { x: 24, gapY: 8, w: 140, h: 88 } as const`；`tuning/dialog.ts` 扩 `DialogTitleKey` 增 `'announcements' | 'noticeAlert'` 并同步 `DIALOG_TITLE_TEXTURES` / `DIALOG_TITLE_BOX`（24 → 26）。
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/dialog-shell.test.ts`
+  - [ ] SubTask 3.2: 菜单/设置类型、同源布局、主菜单入口与统一模版弹窗视图
+    - **目标文件**：`games/beads/src/view/meta-types.ts`、`games/beads/src/view/meta-layout.ts`、`games/beads/src/view/meta-menu.ts`、`games/beads/src/view/meta-view.ts`、`games/beads/src/view/meta-widgets.ts`、`games/beads/src/view/settings-content.ts`、`games/beads/src/view/signin-content.ts`
+    - **具体改法**：
+      - `settings-content.ts` 在 `MENU_ORDER` 的 `'toggle-smart-auto-select'` 之后插入 `'edit-nickname'`（行索引 10，`toggle: null` 整行可点，文案展示当前昵称或 `'点击设置昵称'`）；
+      - `meta-layout.ts` 增 `announcementsBox/Hit`、`announcementsLayout`（`tall` 1 钮）与 `noticeAlertLayout`（`short` 1 钮）；
+      - `meta-menu.ts` 仅当 `data.announcementsVisible === true` 时在左侧画「公告」纸钮；
+      - `signin-content.ts` 并入 `drawAnnouncementsPage`（`tall` 模版 + 最多 10 条公告卡片 + 单钮「知道了」）与 `drawNoticeAlertPage`（`short` 模版 + 居中提示正文 + 单钮「知道了」），严守 `drawDialogTemplate`（`§20-1`）、palette/wood 令牌（`§20-2`）、`frame*` 缩放（`K-186`）与热路径零分配；
+      - `meta-view.ts` / `meta-widgets.ts` 完成路由表与文案挂载。
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/ui-golden.test.ts`
+
+- [ ] Task 4: 测试补齐、镜像同步与全量门禁自验
+  - [ ] SubTask 4.1: 新增全覆盖定向单测并同步既有计数型断言
+    - **目标文件**：`games/beads/tests/cloud-capabilities-wiring.test.ts`、`games/beads/tests/beads-shell.test.ts`、`games/beads/tests/settings-content.test.ts`、`games/beads/tests/dialog-shell.test.ts`
+    - **具体改法**：新增 `cloud-capabilities-wiring.test.ts` 完整覆盖 `spec.md §6` Scenario 1–6（W1 pass/reject/timeout/offline/error/sanitize/concurrency/CRDT；W2 空表隐藏/非空渲染/10 条保序上限/点击开关；W3 true/false/缺省/脏值/热关闭）；同步既有 3 份测试里的按钮列表/13 行/26 键计数断言（禁止削弱语义断言）。
+    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/cloud-capabilities-wiring.test.ts tests/cloud-sync.test.ts tests/beads-shell.test.ts tests/settings-content.test.ts tests/dialog-shell.test.ts tests/ui-golden.test.ts`
+  - [ ] SubTask 4.2: 同步 Cocos 镜像并跑通全量工程门禁
+    - **目标文件**：`games/beads/cocos/assets/scripts/game/**`（仅脚本自动镜像，禁止手改）、`production/specs/beads-cloud-capabilities-wiring/checklist.md`
+    - **具体改法**：执行 `pnpm run framework:sync`，确认无新增未跟踪 `.ts` / `.meta`；逐项跑通 `typecheck`、`check:arch`、`check:es5spread`、`check:contracts`、`check:frozen-values`、`check:secrets`、`framework:sync:check`、`cocos:check`、`verify`（存量环境红按 `K-243` 只报不修）；更新 `checklist.md` 并汇报完整工具调用清单。
+    - **验证命令**：`pnpm run framework:sync && pnpm run framework:sync:check && pnpm run typecheck && pnpm run check:arch && pnpm run check:es5spread && pnpm run check:contracts && pnpm run check:secrets && pnpm run verify`
+
+## Task Dependencies
+
+- Task 2 depends on Task 1
+- Task 3 depends on Task 1, Task 2
+- Task 4 depends on Task 1, Task 2, Task 3
 
 ## Review Fix Queue
 
-（盲审后追加 `T-Fix-*`）
+> 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+> 格式示例：
+> - [ ] `T-Fix-01` **[P0]** `<file>:<line>` — <问题描述>
+>   - **目标文件**：`<file>`
+>   - **修改要求**：<具体修复要求>
+>   - **验证命令**：`<command>`

@@ -16531,3 +16531,18 @@ tick 18.1  引 3.5  空 16.4 ms
 - `check:secrets`、`typecheck`（3 包）、`framework:sync:check`、`check:arch`、`check:es5spread`、`check:contracts`、`check:frozen-values`、`check:links`、`check:tasks`、`ctx:check` 全绿；`verify` **25/26**（唯一红 `check:cocos-mask` 独立核实为本机旧 gitignored `games/beads/cocos/build/wechatgame` 缺历史 `detail/*_9s` 纹理 + 沙箱无 PIL，与本单零交集，按 `K-243` 放行）；
 - `kb:sync --task=WXG-T-1264` 沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**；
 - **`[R]` 留档**：真机验收项（CLD-02/05/06、SOC-06、AD-06、DEV-01..03）统一收口至 `production/release/beads/wechat-device-acceptance-runbook.md`，待 Track 0 正式账号就绪后实测回填。
+
+## WXG-T-1265
+
+**标题**：beads 云能力玩法侧接线：msgSecCheck 昵称+公告面板+远端开关
+
+**状态**：🔄 **规划就绪/待施工（2026-12-13，Antigravity/Neon 规划轨）**
+
+**背景**：`WXG-T-1264` 施工与真机 Pass 1 实测查实 beads 玩法侧三处零消费缺口（W1 `msgSecCheck` 无调用点、W2 公告面板未渲染、W3 `remoteConfig` 无消费点）。经 `wxgame-handoff-plan` Step 0–1 只读侦察后确认：仓内无玩家昵称字段与软键盘封装、`WechatCloudExtension.checkContentSecurity` 混淆违规拒绝与超时错误、主菜单 CTA 左侧「看演示」上方与右侧「每日」镜像空白、设置列表索引 10 落于 `scroll=0` 窗外。
+
+**用户拍板（2026-12-13）**：
+- **Q1（W1 兜底策略）**：**fail-open** —— 经 `services.capabilities.cloud.invoke('wechat.msgSecCheck', { content, scene: 2 })` 精确区分违规（`ok:true && pass:false` ⇒ 拦停、弹 `'notice-alert'` 通用对话框、不落库）与云不可用/超时（放行 + `cloud:sec_check_fallback` 事件与 `analytics` 埋点），零改 `packages/framework/src/**`。
+- **Q2（W1 输入载体）**：设置弹窗 `MENU_ORDER` 追加 `'edit-nickname'` 行 + 宿主注入 `promptTextInput`（微信 `BeadsBootstrap` 薄封装 `wx.showKeyboard`，浏览器 `dev/harness` 用 `window.prompt`）；`BeadsMeta` 扁平追加 `nickname: string` 不升 `META_SAVE_VERSION`，同步 `mergeBeadsMeta`。
+- **Q3（W2 入口与文件策略）**：主菜单左纸钮「公告」（空表/关开关隐藏 ⇒ `ui-golden` 13 帧零漂移）+ 统一模版 `drawDialogTemplate` 单钮弹窗 + 视图并入 `games/beads/src/view/signin-content.ts`（零新增 `games/beads/src/*.ts` 零 `.meta` 债）；公告遵循 `announcements.ts` 既定纪律保序截取 ≤10 条；W3 消费 `features.announcements`（仅显式 `=== false` 隐藏，缺省为开）。
+
+**交接产物**：`production/specs/beads-cloud-capabilities-wiring/{spec,tasks,checklist}.md`（Base `d8cc6e6e90d4f342221349dd74bafecad70b723c`）；严禁修改 `packages/framework/src/**`、`cloud/**`、`wxg-t-298-ui-golden.json`、`games/beads/package.json` 及 `wechat-device-acceptance-runbook.md`（真机 `[R]` 待物理机扫码后回填）。

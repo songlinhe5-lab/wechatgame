@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "c14f7fb62c43c5574dcfb72fbee58e1c421a79a7ef5f90bb03543fb8d652f025",
+      "sha256": "71baa7ad14bf7c6ac0abd7c3059399f62aad12ce2aa3d1a59b446fe0442c20e1",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 584573 16533 normal",
+          "summary": "1 production/TASKS-DETAIL.md 585226 16548 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "0441d1519c38bd8e8c232fc580060e4d708f329c1d312806ad77a56098957bb6",
+      "sha256": "3f84b7a1ea37cbaee8019ab130b16d36f2ccd2a62195a5f210565d434b0f765a",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 543 行 / 173585 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 544 行 / 173898 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+544 · §待排（backlog，无号，立项时领取…=514+31",
+          "summary": "§WXG 任务台账（SSOT）=1+545 · §待排（backlog，无号，立项时领取…=515+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16533 行 / 584573 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16548 行 / 585226 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16534 · §WXG-T-1251=16304+17 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16549 · §WXG-T-1252=16353+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81574,17 +81574,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 584573,
-      "lines": 16533,
-      "sha256": "e702571950dbaecb1f671828650e67daa3d801f89ab4c45a0fa5bbf6b2f6533d",
+      "tokens": 585226,
+      "lines": 16548,
+      "sha256": "6c4d5c29a20c0821abf2253e88e7300f4c41df3e5135e5a196ad78fbe9561c2e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16534,
-          "tokens": 584556,
+          "endLine": 16549,
+          "tokens": 585209,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102096,22 +102096,35 @@
             "CLD",
             "preflight"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1265",
+          "level": 2,
+          "startLine": 16535,
+          "endLine": 16549,
+          "tokens": 649,
+          "summary": "标题：beads 云能力玩法侧接线：msgSecCheck 昵称+公告面板+远端开关",
+          "keywords": [
+            "WXG",
+            "beads",
+            "msgSecCheck"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 173585,
-      "lines": 543,
-      "sha256": "481ab40a240d372430e75d919a001864f4d6418729b95469264fc73934b8230d",
+      "tokens": 173898,
+      "lines": 544,
+      "sha256": "309d407203fd6d5985f352bfc46802e101165e0f3188a892e7999148e3859cb0",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 544,
-          "tokens": 173576,
+          "endLine": 545,
+          "tokens": 173889,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102124,8 +102137,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 514,
-          "endLine": 544,
+          "startLine": 515,
+          "endLine": 545,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -125849,257 +125862,506 @@
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/checklist.md",
-      "tokens": 320,
-      "lines": 27,
-      "sha256": "fe92fa37930feea91cbbc93fef7b42a9edec2f74d4e9640b50e4f28d84240a23",
+      "tokens": 1022,
+      "lines": 37,
+      "sha256": "5deb47e70213b703f4f23781959f379491da51a3d757e59d87adecea0d52d022",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§Checklist · beads 云能力玩法侧接线",
+          "anchor": "§Checklist: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 28,
-          "tokens": 307,
-          "summary": "",
+          "endLine": 38,
+          "tokens": 990,
+          "summary": "关联：production/specs/beads-cloud-capabilities-wiring/spec.md ",
           "keywords": [
             "Checklist",
             "beads",
-            "云能力玩法侧",
-            "接线"
+            "production",
+            "specs",
+            "cloud",
+            "capabilities"
           ]
         },
         {
-          "anchor": "§1 范围与红线",
+          "anchor": "§1 契约与白名单",
           "level": 2,
-          "startLine": 3,
-          "endLine": 9,
-          "tokens": 78,
-          "summary": "[ ] 全部改动落在 spec §4 白名单；越界即停回报",
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 171,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未夹带工作树既有 games/beads",
           "keywords": [
             "§4",
             "spec",
-            "范围与红线"
+            "games",
+            "beads",
+            "契约与白名单"
           ]
         },
         {
-          "anchor": "§2 质量证据",
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 10,
-          "endLine": 15,
-          "tokens": 77,
-          "summary": "[ ] T1/T2/T3 定向 vitest 全绿（贴用例数）",
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 200,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta 文件",
           "keywords": [
-            "vitest",
-            "质量证据"
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
           ]
         },
         {
-          "anchor": "§3 真机复验（runbook 对应行）",
+          "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 16,
-          "endLine": 22,
-          "tokens": 81,
-          "summary": "[ ] 1.4 msgSecCheck 放行 PASS（正常昵称保存成功）",
+          "startLine": 19,
+          "endLine": 27,
+          "tokens": 274,
+          "summary": "[ ] games/beads/tests/cloud-capabilities-wiring.test.ts 完整覆盖",
           "keywords": [
-            "runbook",
-            "msgSecCheck",
+            "games",
+            "beads",
+            "tests",
+            "cloud",
+            "capabilities",
+            "wiring"
+          ]
+        },
+        {
+          "anchor": "§4 真机复验留档（`[R]`，代码盲审 PASS 后于物理机扫码执行，⛔ 施工端不预填）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 140,
+          "summary": "[ ] [R] runbook 1.4：真机设置页修改正常昵称 ⇒ wechat.msgSecCheck 放行并保存",
+          "keywords": [
+            "[R]",
             "PASS",
-            "真机复验",
-            "对应行"
+            "runbook",
+            "wechat",
+            "msgSecCheck",
+            "真机复验留档"
           ]
         },
         {
-          "anchor": "§4 收尾",
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 23,
-          "endLine": 28,
-          "tokens": 41,
-          "summary": "[ ] runbook §5 四行回填 + §1 缺口注记撤销",
+          "startLine": 34,
+          "endLine": 38,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
-            "§5",
-            "§1",
-            "runbook",
-            "收尾"
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
           ]
         }
       ]
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/spec.md",
-      "tokens": 1224,
-      "lines": 61,
-      "sha256": "7c76c589b47d0d5332fe1e3f3144c31f6eb61081618e87234f0d5cbb6f80b73f",
+      "tokens": 6350,
+      "lines": 231,
+      "sha256": "f57353e0f612beb84191e3d8f91a247d911120b51a4b91652489b7066f8fa54a",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§Spec · beads 云能力玩法侧接线（三缺口收口）",
+          "anchor": "§beads 云能力玩法侧接线 Spec（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 62,
-          "tokens": 1204,
-          "summary": "状态：草案，待规划端（Antigravity/Neon wxgame-handoff-plan）审裁后转正式交接包；单号",
+          "endLine": 232,
+          "tokens": 6319,
+          "summary": "Feature: beads-cloud-capabilities-wiring",
           "keywords": [
-            "Spec",
             "beads",
-            "Antigravity",
-            "Neon",
-            "wxgame",
-            "handoff"
+            "Spec",
+            "Feature",
+            "cloud",
+            "capabilities",
+            "wiring"
           ]
         },
         {
-          "anchor": "§1 背景与事实基线（已实证，勿重查）",
-          "level": 2,
-          "startLine": 6,
-          "endLine": 18,
-          "tokens": 260,
-          "summary": "能力层全绿：网关 wechat.msgSecCheck 路由 + createWxSdkMsgSecChecker、客户",
-          "keywords": [
-            "wechat",
-            "msgSecCheck",
-            "createWxSdkMsgSecChecker",
-            "背景与事实基",
-            "已实证",
-            "勿重查"
-          ]
-        },
-        {
-          "anchor": "§2 目标（Scope）",
+          "anchor": "§1 Why",
           "level": 2,
           "startLine": 19,
-          "endLine": 28,
-          "tokens": 250,
-          "summary": "1. W1：玩家昵称/备注编辑入口（施工端先勘察现有改名 UI；若无入口则新增最小输入框）保存前调",
+          "endLine": 33,
+          "tokens": 510,
+          "summary": "WXG-T-1202 与 WXG-T-1264 已完成微信云开发能力层闭环（game-gateway 的 wechat.",
           "keywords": [
-            "Scope",
-            "目标"
+            "Why",
+            "WXG",
+            "game",
+            "gateway",
+            "wechat"
           ]
         },
         {
-          "anchor": "§3 红线（不可违反）",
+          "anchor": "§2 What Changes",
           "level": 2,
-          "startLine": 29,
-          "endLine": 35,
-          "tokens": 134,
-          "summary": "AGENTS.md §3 L1–L5；热路径零分配（面板渲染走 buildRenderModel() 只读）；禁 Mat",
+          "startLine": 34,
+          "endLine": 50,
+          "tokens": 656,
+          "summary": "W1 · 玩家昵称持久化 + wechat.msgSecCheck（fail-open）：",
           "keywords": [
-            "§3",
-            "AGENTS",
-            "buildRenderModel",
-            "Mat",
-            "红线",
-            "不可违反"
+            "What",
+            "Changes",
+            "wechat",
+            "msgSecCheck",
+            "fail",
+            "open"
           ]
         },
         {
-          "anchor": "§4 文件白名单（草案，规划端可增删）",
+          "anchor": "§3 接口、数据与数值契约",
           "level": 2,
-          "startLine": 36,
-          "endLine": 43,
-          "tokens": 133,
-          "summary": "改：games/beads/src/game/beads-shell.ts、games/beads/src/game/c",
+          "startLine": 51,
+          "endLine": 151,
+          "tokens": 2845,
+          "summary": "⛔ L0 契约零改动：严禁修改 packages/framework/src/（含 contracts/、core/、p",
+          "keywords": [
+            "packages",
+            "framework",
+            "src",
+            "contracts",
+            "core",
+            "接口"
+          ]
+        },
+        {
+          "anchor": "§3.1 昵称存档与合并契约",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 68,
+          "tokens": 331,
+          "summary": "games/beads/src/game/meta-save-schema.ts：",
           "keywords": [
             "games",
             "beads",
             "src",
             "game",
-            "shell",
-            "文件白名单"
+            "meta",
+            "save"
           ]
         },
         {
-          "anchor": "§5 Out of Scope",
+          "anchor": "§3.2 远端开关与公告裁剪契约",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 86,
+          "tokens": 224,
+          "summary": "games/beads/src/game/cloud-sync.ts：",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "cloud",
+            "sync"
+          ]
+        },
+        {
+          "anchor": "§3.3 `BeadsShell` 文本输入、内容安全与公告投影契约",
+          "level": 3,
+          "startLine": 87,
+          "endLine": 125,
+          "tokens": 1062,
+          "summary": "games/beads/src/game/beads-shell.ts：",
+          "keywords": [
+            "BeadsShell",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "shell"
+          ]
+        },
+        {
+          "anchor": "§3.4 UI 布局、路由、文案与色板真源",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 151,
+          "tokens": 1060,
+          "summary": "文案真源（games/beads/src/config/copy-tokens.ts）：新增 btn_announcem",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "copy",
+            "tokens"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 44,
-          "endLine": 48,
-          "tokens": 70,
-          "summary": "网关/框架能力层改动（已收口）；云存储 uploadFile 腿（1.6，无玩法场景）；",
+          "startLine": 152,
+          "endLine": 195,
+          "tokens": 610,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界（若必须改动立即停下回报）。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 156,
+          "endLine": 158,
+          "tokens": 14,
+          "summary": "games/beads/tests/cloud-capabilities-wiring.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "cloud",
+            "capabilities",
+            "wiring"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 159,
+          "endLine": 183,
+          "tokens": 289,
+          "summary": "games/beads/src/config/copy-tokens.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "copy",
+            "tokens"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 184,
+          "endLine": 195,
+          "tokens": 244,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 196,
+          "endLine": 206,
+          "tokens": 219,
+          "summary": "❌ 网关 / 框架能力层改动（cloud/gateway 与 packages/framework/src/ 已于 WX",
           "keywords": [
             "Out",
             "Scope",
-            "uploadFile"
+            "cloud",
+            "gateway",
+            "packages",
+            "framework"
           ]
         },
         {
-          "anchor": "§6 验收判据",
+          "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 49,
-          "endLine": 55,
-          "tokens": 119,
-          "summary": "单测：W1 mock 扩展 pass/fail/超时三分支；W2 空/非空公告列表渲染模型；W3 开关 true/fal",
+          "startLine": 207,
+          "endLine": 232,
+          "tokens": 1098,
+          "summary": "",
           "keywords": [
-            "mock",
-            "pass",
-            "fail",
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: W1 昵称校验 — 正常放行",
+          "level": 3,
+          "startLine": 209,
+          "endLine": 212,
+          "tokens": 129,
+          "summary": "WHEN cloud.isAvailable() === true，玩家提交 '拼豆达人'，mock cloud.inv",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "cloud",
+            "isAvailable",
             "true",
-            "fal",
-            "验收判据"
+            "mock"
           ]
         },
         {
-          "anchor": "§7 权威来源",
-          "level": 2,
-          "startLine": 56,
-          "endLine": 62,
-          "tokens": 93,
-          "summary": "production/specs/beads-wechat-launch-preflight-and-cld06/（能力",
+          "anchor": "§Scenario 2: W1 昵称校验 — 违规拦截（不落库 + 通用弹窗提示）",
+          "level": 3,
+          "startLine": 213,
+          "endLine": 216,
+          "tokens": 155,
+          "summary": "WHEN 玩家已有昵称 '旧昵称'，提交违规文本，mock cloud.invoke('wechat.msgSecChe",
           "keywords": [
-            "production",
-            "specs",
-            "beads",
-            "wechat",
-            "launch",
-            "preflight"
+            "Scenario",
+            "WHEN",
+            "mock",
+            "cloud",
+            "invoke",
+            "wechat"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: W1 昵称校验 — 云不可用 / 超时 / 异常（fail-open 兜底 + 埋点）",
+          "level": 3,
+          "startLine": 217,
+          "endLine": 220,
+          "tokens": 149,
+          "summary": "WHEN 分别处于 ① 离线（无 cloud 或 isAvailable() === false）、② cloud.in",
+          "keywords": [
+            "Scenario",
+            "fail",
+            "open",
+            "WHEN",
+            "cloud",
+            "isAvailable"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: W1 边界 — 清洗截断 / 空串取消 / 并发防重入 / CRDT 合并",
+          "level": 3,
+          "startLine": 221,
+          "endLine": 224,
+          "tokens": 171,
+          "summary": "WHEN 提交含换行控制符与超 16 字的文本（如 ' \\n测试昵称12345678901234567890 '）、或纯",
+          "keywords": [
+            "Scenario",
+            "CRDT",
+            "WHEN",
+            "边界",
+            "清洗截断",
+            "空串取消"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: W2 公告入口与面板 — 空表隐藏 / 非空渲染 / 10 条上限保序 / 金样零漂移",
+          "level": 3,
+          "startLine": 225,
+          "endLine": 228,
+          "tokens": 156,
+          "summary": "WHEN ① announcements 为空（默认离线态）时渲染主菜单；② 远端下发 12 条公告且开关未关闭时渲染主",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "announcements",
+            "公告入口与面",
+            "空表隐藏",
+            "非空渲染"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: W3 远端开关消费 — 三态（true / false / 缺省）与热关闭",
+          "level": 3,
+          "startLine": 229,
+          "endLine": 232,
+          "tokens": 184,
+          "summary": "WHEN 存在有效公告数据时，remoteConfig 分别为 ① {}（缺省）、② { features: { ann",
+          "keywords": [
+            "Scenario",
+            "true",
+            "false",
+            "WHEN",
+            "remoteConfig",
+            "features"
           ]
         }
       ]
     },
     {
       "path": "production/specs/beads-cloud-capabilities-wiring/tasks.md",
-      "tokens": 335,
-      "lines": 18,
-      "sha256": "4dcb504a513561c466d91b409d5062deb1e2048cdefc1b82d12124e2cecea218",
+      "tokens": 2595,
+      "lines": 78,
+      "sha256": "29f16a2fc9a073d2202f9841a795eba35b293d9a8f5b181426486b86d3cafa87",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§Tasks · beads 云能力玩法侧接线",
+          "anchor": "§Tasks: beads 云能力玩法侧接线（W1 昵称内容安全 + W2 公告面板 + W3 远端开关）",
           "level": 1,
           "startLine": 1,
-          "endLine": 19,
-          "tokens": 322,
-          "summary": "依赖顺序执行；每项跑通验证再勾。规划端审裁前⛔不得开工。",
+          "endLine": 79,
+          "tokens": 2563,
+          "summary": "关联 Spec：production/specs/beads-cloud-capabilities-wiring/spe",
           "keywords": [
             "Tasks",
             "beads",
-            "云能力玩法侧",
-            "接线"
+            "Spec",
+            "production",
+            "specs",
+            "cloud"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 17,
+          "tokens": 460,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
           ]
         },
         {
           "anchor": "§Tasks",
           "level": 2,
-          "startLine": 5,
-          "endLine": 15,
-          "tokens": 276,
-          "summary": "[ ] T0 勘察：定位改名/备注现有入口（grep nickname 昵称 改名）与菜单弹窗挂载点；结论回写 spec",
+          "startLine": 18,
+          "endLine": 64,
+          "tokens": 1920,
+          "summary": "[ ] Task 1: 数据与纯逻辑层（W1 昵称存档合并 + W2 公告裁剪 + W3 远端开关判定）",
           "keywords": [
             "Tasks",
-            "grep",
-            "nickname",
-            "spec"
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 70,
+          "tokens": 27,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
           ]
         },
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 16,
-          "endLine": 19,
-          "tokens": 10,
-          "summary": "（盲审后追加 T-Fix-*）",
+          "startLine": 71,
+          "endLine": 79,
+          "tokens": 95,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
             "Fix",
-            "Queue"
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]
