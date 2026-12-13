@@ -4,12 +4,19 @@
  */
 
 import { handleGatewayRequest } from '../router.js';
-import type { GatewayResponse, GatewayStore, GatewayUser } from '../types.js';
+import type {
+  GatewayResponse,
+  GatewayStore,
+  GatewayUser,
+  WechatMsgSecChecker,
+} from '../types.js';
 
 export interface WechatCloudFunctionDeps {
   readonly store: GatewayStore;
   readonly getOpenId: () => string | null;
   readonly clock?: () => number;
+  /** `[WXG-T-1264]` TODO-CLD-06：内容安全校验注入位（缺失 ⇒ 路由返回 NOT_CONFIGURED）。 */
+  readonly checkWechatContentSecurity?: WechatMsgSecChecker;
 }
 
 export interface WechatCloudFunctionEvent {
@@ -38,5 +45,6 @@ export async function handleWechatCloudFunction(
     user,
     deps.store,
     deps.clock,
+    { checkWechatContentSecurity: deps.checkWechatContentSecurity },
   );
 }

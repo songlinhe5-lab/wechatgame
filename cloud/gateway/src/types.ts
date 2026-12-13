@@ -89,3 +89,28 @@ export interface GatewayResponse<T = unknown> {
   readonly revision?: string;
   readonly serverDoc?: StoredDoc<unknown>;
 }
+
+/**
+ * `[WXG-T-1264]` TODO-CLD-06：微信内容安全校验（`msgSecCheck` v2）可注入契约。
+ * 纯类型扩展，零 L0 契约改动；宿主适配器（`wechat-entry.ts`）负责对接 `wx-server-sdk`。
+ */
+export interface WechatMsgSecCheckInput {
+  readonly openId: string;
+  readonly content: string;
+  readonly scene: number;
+}
+
+export interface WechatMsgSecCheckResult {
+  readonly pass: boolean;
+  readonly label?: number;
+  readonly suggest?: 'pass' | 'review' | 'risky';
+  readonly error?: string;
+}
+
+export type WechatMsgSecChecker = (
+  input: WechatMsgSecCheckInput,
+) => Promise<WechatMsgSecCheckResult>;
+
+export interface GatewayExtensions {
+  readonly checkWechatContentSecurity?: WechatMsgSecChecker;
+}

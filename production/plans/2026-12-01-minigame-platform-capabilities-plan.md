@@ -33,7 +33,7 @@
   - 业务层：`games/beads/src/game/cloud-sync.ts`（单调合并存档 & 经济资产）与 `beads-shell.ts` 启动/后台同步钩子；`[WXG-T-1202]` 追加远端公告（`fetchAnnouncements`）与远端开关（`fetchRemoteConfig`）消费口（远端优先、失败静默回退本地表）。
   - 平台与网关：`WechatCloudBaseProvider`、`cloud/gateway/src/router.ts`、`wechat-cloudfunction.ts`；`[WXG-T-1202]` 追加 `WechatCloudDbStore`（wx-server-sdk 云数据库适配 + CAS + 幂等账本）、`wechat-entry.ts`（云函数 `main` 入口）、`tools/scripts/build-cloud-gateway.mjs`（一键打包 + `--check`）与 `wechat/collections-schema.json` 集合权限模板。
   - 配置注入：`[WXG-T-1202]` `resolveBeadsPlatformConfig` + `BeadsBootstrap` 读 `globalThis.__WXGAME_PLATFORM_CONFIG__` + `build-cocos.mjs::stagePlatformConfig`（`.env.local`/CI 环境变量构建期注入，⛔ 仓内零敏感值）。
-- **关键差距**：仅剩正式 AppID 与 CloudBase `envId`（TODO-PRE-01..03）与真机部署复验（TODO-CLD-02/05）。
+- **关键差距**：仅剩正式 AppID 与 CloudBase `envId`（TODO-PRE-01..03）与真机部署复验（TODO-CLD-02/05/06）。上线前静态预检入口：`pnpm run preflight:wechat`（`--strict` 为发布硬门，`WXG-T-1264`）；真机验收统一走 `production/release/beads/wechat-device-acceptance-runbook.md`。
 
 ### 2.2 能力 B · 微信好友关系链（开放数据域好友榜）
 
@@ -45,7 +45,7 @@
 ### 2.3 能力 C · 微信小游戏广告接入（流量主变现）
 
 - **已落地**：
-  - 服务层：`DefaultAdService`（支持 `rewarded` 与 `interstitial`、音频暂停恢复钩子、埋点；`[WXG-T-1202]` 补齐激励 `show()` 失败 `load() -> show()` 重试单测、插屏 `_busy` 互斥锁 + `onBeforeShow`/`onAfterShow` 幂等成对、`ad_preload` 埋点）、`BEADS_AD_PLACEMENTS`（**纠偏：8 激励位** = fail-continue / tray-expand / stamina-refill / powerup-window / powerup-random / powerup-tray / clear-double-coins / material-trial **+ 1 插屏位** natural-break，`WXG-T-1191`）。
+  - 服务层：`DefaultAdService`（支持 `rewarded` 与 `interstitial`、音频暂停恢复钩子、埋点；`[WXG-T-1202]` 补齐激励 `show()` 失败 `load() -> show()` 重试单测、插屏 `_busy` 互斥锁 + `onBeforeShow`/`onAfterShow` 幂等成对、`ad_preload` 埋点）、`BEADS_AD_PLACEMENTS`（**纠偏 2026-12-13：9 激励位** = fail-continue / tray-expand / stamina-refill / powerup-window / powerup-random / powerup-tray / clear-double-coins / material-trial / **bot-assist（`WXG-T-1248` 新增）** **+ 1 插屏位** natural-break）。
   - 驱动与分发：`WechatMiniGameDriver` 已封装 `createRewardedVideoAd` / `createInterstitialAd`；`effects-dispatch.ts` 小游戏腿走 `capabilities.ads`；自然断点插屏频控三闸（`WXG-T-1191`）；`[WXG-T-1202]` 局内激励失败统一 `AD_UNAVAILABLE_HINT` 轻提示。
   - 埋点：`AnalyticsPort` IAA 全漏斗（`iaa:offer/click/rewarded/dismissed/error` + `ad_preload/ad_show/ad_complete/ad_skip/ad_error/interstitial_show`，`WXG-T-1191` + `WXG-T-1202`）。
 - **关键差距**：仅剩流量主权限与真实 `adUnitId`（TODO-PRE-04，注入通道 `WXG-T-1202` 已就绪）；真机全位验收（TODO-AD-06 `[R]`）；Banner / 原生模板（TODO-AD-03）**移入二期**（用户 2026-12-07 拍板 Q2-A，不动 L0 契约）。
@@ -68,7 +68,7 @@
 - [x] **TODO-CLD-03**：在 `BeadsBootstrap`（或宿主配置文件，密钥与 `envId` 不入敏感明文）接入 `PlatformConfig.backend = { mode: 'wechat-cloud', envId, gatewayFunction: 'game-gateway' }`。**〔WXG-T-1202〕** 构建期 `.env.local`/环境变量 → `platform-config.js` 注入通道已落码（仓内留空占位）。
 - [x] **TODO-CLD-04**：补齐客户端与网关端集成自检：断网离线开局不阻塞、弱网重启后单调合并恢复、服务端校时（防本地改表白嫖体力/签到）。**〔WXG-T-1143 + WXG-T-1202 Node 单测覆盖；真机腿并入 CLD-05〕**
 - [ ] **TODO-CLD-05**：真机验证远端公告（`fetchAnnouncements`）不发版热更新与远端开关（`fetchRemoteConfig`）生效路径。**〔数据消费口与回退契约已落码（WXG-T-1202，Node 单测绿）；未真机验证，待正式账号〕**
-- [ ] **TODO-CLD-06（二期）**：接入 `WechatCloudExtension` 内容安全校验（`msgSecCheck`）与云存储临时链接能力。
+- [ ] **TODO-CLD-06**：接入 `WechatCloudExtension` 内容安全校验（`msgSecCheck`）与云存储临时链接能力。**〔代码面已随 `WXG-T-1264` 落码：网关 `wechat.msgSecCheck` 路由 + `createWxSdkMsgSecChecker`（v2 fail-closed）+ `WeappPlatform.createWechatCloudExtension()` 工厂 + Node 端到端联调单测绿；真机验 `msgSecCheck` 待正式账号，见 `production/release/beads/wechat-device-acceptance-runbook.md` §1〕**
 
 ### Track 2 · 微信好友关系链（开放数据域 `ADR-0035` S-4 / S-5）
 
@@ -86,7 +86,7 @@
 - [ ] **TODO-AD-03（移入二期）**：按需在 L0/L2/L3 扩展 Banner / 原生模板广告（`wx.createCustomAd` / `wx.createBannerAd`）显隐与 `onResize` 安全区避让接口（避开底部托盘与 CTA 按钮）。**〔用户 2026-12-07 拍板 Q2-A：本期不动 L0 契约，二期另立单〕**
 - [x] **TODO-AD-04**：将正式 `adUnitId` 映射表接入宿主 `PlatformConfig.adUnitIds` 与 `interstitialAdUnitIds`，并开启 `PlatformInfo.rewardedAdConfigured` 自动探测。**〔WXG-T-1202：白名单解析 + 构建期注入通道已落码；真实 `adUnitId` 值待 TODO-PRE-04〕**
 - [x] **TODO-AD-05**：接入 `AnalyticsPort` 广告全漏斗埋点（`ad:preload` / `ad:show` / `ad:rewarded` / `ad:skipped` / `ad:error`）。**〔WXG-T-1191 漏斗 + WXG-T-1202 `ad_preload`/`interstitial_show` 补齐〕**
-- [ ] **TODO-AD-06**：真机预览验证全部 **8 激励 + 1 插屏**逻辑广告位（`fail-continue`、`tray-expand`、`stamina-refill`、`powerup-window/random/tray`、`clear-double-coins`、`material-trial`、`natural-break`）的音频暂停/恢复与奖励发放。**〔未真机验证，待流量主 `adUnitId`〕**
+- [ ] **TODO-AD-06**：真机预览验证全部 **9 激励 + 1 插屏**逻辑广告位（`fail-continue`、`tray-expand`、`stamina-refill`、`powerup-window/random/tray`、`clear-double-coins`、`material-trial`、`bot-assist`、`natural-break`）的音频暂停/恢复与奖励发放。**〔未真机验证，待流量主 `adUnitId`；逐位清单见 `production/release/beads/wechat-device-acceptance-runbook.md` §3〕**
 
 ### Track 4 · 多平台横向扩展（二期）
 
@@ -111,3 +111,4 @@
 | **2026-12-01** | 初版建档：汇总微信/抖音/支付宝/快手云服务调研与官方入口，盘点仓内云服务、开放数据域、广告底座现状，拆解 Track 0–4 共 22 项 TODO。 |
 | **2026-12-07** | `WXG-T-1202` 源码级对账回写：CLD-01/03/04、SOC-01..05、AD-01/02/04/05 按实证勾选（附任务号）；Track 2 技术方案纠偏（`opendata/` 子域 + blit-carrier，非 `WXSubContextView`）；Track 3 广告位纠偏（8 激励 + 1 插屏）；`TODO-AD-03` 移入二期（用户拍板 Q2-A）；CLD-02/05、SOC-06、AD-06 真机项显式标「未真机验证，待正式账号」。 |
 | **2026-12-13** | 用户令「完成的请归档」：arch-review（2026-10-26）、gameplay-research（2026-12-01）、tint 管线（WXG-T-226）三份规划件代码面全落，移入 `production/archive/`；其余真机腿（TODO-8 联调、TODO-15/16、V-8、UX-04、LV-04）接账为 **Track 5 TODO-DEV-01..03**；本单与 phase1 玩法规划（2026-12-10）留 `production/plans/` 继续活跃跟进。 | |
+| **2026-12-13** | `WXG-T-1264` 微信首发收口包：`TODO-CLD-06` 代码面落码（网关 `wechat.msgSecCheck` 路由 + `createWxSdkMsgSecChecker` + `WeappPlatform.createWechatCloudExtension()`，Node 端到端联调绿）；新增上线前预检 `pnpm run preflight:wechat`（广告位白名单动态派生，守 K-174）与真机验收总控单 `production/release/beads/wechat-device-acceptance-runbook.md`；Track 3 广告位计数纠偏 **8→9 激励**（补 `bot-assist`，来源 `WXG-T-1248`）。 | |

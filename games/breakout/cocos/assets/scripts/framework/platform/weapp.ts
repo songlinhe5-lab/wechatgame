@@ -27,6 +27,7 @@ import {
   type WxApi,
   type WxRewardedVideoAd,
 } from './minigame/drivers/wechat';
+import { WechatCloudExtension } from './minigame/extensions/wechat-cloud-ext';
 
 export { WeappStorage, isWeapp, subpackageNamesOf };
 export type { MockAdOutcome };
@@ -157,6 +158,7 @@ export type WeappPlatformOptions = { adUnitId?: string } & PlatformConfig;
 export class WeappPlatform extends MiniGamePlatform {
   private readonly _wx: WxApi | undefined;
   private readonly _adUnitId?: string;
+  private _cloudInitDone = false;
 
   constructor(
     wx: WxApi | undefined = getWxGlobal(),
@@ -187,5 +189,30 @@ export class WeappPlatform extends MiniGamePlatform {
       this.log('warn', `[ad] createRewardedVideoAd 抛错：${e}`);
       return new NoopRewardedAdProvider();
     }
+  }
+
+  /**
+   * `[WXG-T-1264]` TODO-CLD-06：微信云扩展（云存储 + `msgSecCheck` 内容安全）工厂。
+   * 零 L0 契约改动、零 `core/**` 反向引用（ADR-0039 DEC-2）；离线（无 `wx.cloud`）
+   * 仍返回实例，全部方法安全降级不抛错。
+   */
+  createWechatCloudExtension(): WechatCloudExtension {
+    const backend = this._config.backend;
+    const gatewayFunction =
+      backend?.mode === 'wechat-cloud' && backend.gatewayFunction
+        ? backend.gatewayFunction
+        : 'game-gateway';
+    const envId =
+      backend?.mode === 'wechat-cloud' ? backend.envId : this._config.cloudEnvId;
+    const cloud = this._wx?.cloud;
+    if (!this._cloudInitDone && typeof cloud?.init === 'function' && envId) {
+      this._cloudInitDone = true;
+      try {
+        cloud.init({ env: envId, traceUser: true });
+      } catch (e) {
+        this.log('warn', `[cloud] wx.cloud.init 抛错：${e}`);
+      }
+    }
+    return new WechatCloudExtension(cloud, gatewayFunction);
   }
 }

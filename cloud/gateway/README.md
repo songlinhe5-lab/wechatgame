@@ -13,6 +13,7 @@ Pure TypeScript single-gateway backend sharing one RPC router (`src/router.ts`) 
 - `config.get`: return live remote config object
 - `announcements.list`: return active announcements array
 - `ledger.commit`: idempotent economy mutation `{ idempotencyKey, deltaCoins?, deltaStamina?, unlockSkinId?, unlockBeadStyleId? }`
+- `wechat.msgSecCheck` (`WXG-T-1264`, WeChat channel only): content moderation `{ content (1..2500 chars), scene? (1..4, default 2) }` routed through the injected `WechatMsgSecChecker` (`wechat-entry.ts::createWxSdkMsgSecChecker` → `wx-server-sdk` `openapi.security.msgSecCheck` v2, fail-closed); returns `{ pass, suggest?, label? }`
 
 ## Client Configuration (`PlatformConfig.backend`)
 

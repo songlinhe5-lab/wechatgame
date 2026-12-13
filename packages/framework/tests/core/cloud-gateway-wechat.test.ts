@@ -10,8 +10,14 @@ import {
   type WechatCloudDatabaseLike,
   type WechatCloudGetResult,
 } from '../../../../cloud/gateway/src/stores/wechat-clouddb-store.js';
-import { createWechatMain } from '../../../../cloud/gateway/src/wechat-entry.js';
-import type { GatewayResponse } from '../../../../cloud/gateway/src/types.js';
+import { createWechatMain, createWxSdkMsgSecChecker } from '../../../../cloud/gateway/src/wechat-entry.js';
+import { handleGatewayRequest } from '../../../../cloud/gateway/src/router.js';
+import type {
+  GatewayResponse,
+  GatewayStore,
+  GatewayUser,
+  WechatMsgSecChecker,
+} from '../../../../cloud/gateway/src/types.js';
 
 /**
  * 严格模拟真实 `wx-server-sdk`（T-Fix-01）：
@@ -303,5 +309,157 @@ describe('WechatCloudDbStore + createWechatMain (spec §6 S1)', () => {
     ).rejects.toThrow(/data/);
     const empty = await col.where({ _id: 'missing' }).get();
     expect(empty.data).toEqual([]);
+  });
+});
+
+/** `[WXG-T-1264]` spec §6 S1/S2：`wechat.msgSecCheck` 网关路由 + v2 适配器（fail-closed）。 */
+
+const stubStore = {} as GatewayStore;
+
+function makeSecCheckMain(openId: string | null, checker?: WechatMsgSecChecker) {
+  return createWechatMain({
+    getOpenId: () => openId,
+    store: new WechatCloudDbStore(makeFakeDb().db),
+    clock: () => 7_000,
+    ...(checker ? { checkWechatContentSecurity: checker } : {}),
+  });
+}
+
+describe('wechat.msgSecCheck gateway route (spec §6 S1/S2)', () => {
+  it('S1 端到端：wx-sdk v2 pass → 网关 {ok,data:{pass:true,suggest,label}}', async () => {
+    const sdkCalls: Array<{ openid: string; scene: number; version: number; content: string }> = [];
+    const sdk = {
+      openapi: {
+        security: {
+          msgSecCheck: async (opts: { openid: string; scene: number; version: number; content: string }) => {
+            sdkCalls.push(opts);
+            return { errCode: 0, result: { suggest: 'pass', label: 100 } };
+          },
+        },
+      },
+    };
+    const main = makeSecCheckMain('o-1', createWxSdkMsgSecChecker(sdk));
+    const res = await main({ action: 'wechat.msgSecCheck', payload: { content: '正常拼豆备注' } });
+    expect(res).toEqual({ ok: true, data: { pass: true, suggest: 'pass', label: 100 } });
+    // v2 协议固定参数 + openId 去 `wx:` 前缀 + scene 默认 2
+    expect(sdkCalls).toEqual([{ openid: 'o-1', scene: 2, version: 2, content: '正常拼豆备注' }]);
+  });
+
+  it('S1 风控拦截：suggest=risky/label=20001 → pass:false 且透传判定字段', async () => {
+    const sdk = {
+      openapi: {
+        security: {
+          msgSecCheck: async () => ({ errCode: 0, result: { suggest: 'risky', label: 20001 } }),
+        },
+      },
+    };
+    const main = makeSecCheckMain('o-1', createWxSdkMsgSecChecker(sdk));
+    const res = await main({ action: 'wechat.msgSecCheck', payload: { content: '违规样本', scene: 4 } });
+    expect(res).toEqual({ ok: true, data: { pass: false, suggest: 'risky', label: 20001 } });
+  });
+
+  it('S2(a) 未登录 ⇒ UNAUTHORIZED（鉴权门先于路由）', async () => {
+    const main = makeSecCheckMain(null);
+    const res = await main({ action: 'wechat.msgSecCheck', payload: { content: 'hi' } });
+    expect(res.code).toBe('UNAUTHORIZED');
+  });
+
+  it('S2(b) 非微信渠道 ⇒ FORBIDDEN', async () => {
+    const douyinUser: GatewayUser = { uid: 'tt:abc', channel: 'douyin', isGuest: false };
+    const res = await handleGatewayRequest(
+      { action: 'wechat.msgSecCheck', payload: { content: 'hi' } },
+      douyinUser,
+      stubStore,
+      () => 1,
+      { checkWechatContentSecurity: async () => ({ pass: true }) },
+    );
+    expect(res).toEqual({ ok: false, code: 'FORBIDDEN', error: 'wechat channel required' });
+  });
+
+  it('S2(c) content 空串/纯空白/超 2500 字/非字符串 ⇒ BAD_REQUEST', async () => {
+    const checker: WechatMsgSecChecker = async () => ({ pass: true });
+    const main = makeSecCheckMain('o-1', checker);
+    for (const content of ['', '   ', '豆'.repeat(2501), 42, null]) {
+      const res = await main({ action: 'wechat.msgSecCheck', payload: { content } });
+      expect(res.ok).toBe(false);
+      expect(res.code).toBe('BAD_REQUEST');
+    }
+    const noPayload = await main({ action: 'wechat.msgSecCheck' });
+    expect(noPayload.code).toBe('BAD_REQUEST');
+    // 恰好 2500 字合法
+    const edge = await main({ action: 'wechat.msgSecCheck', payload: { content: '豆'.repeat(2500) } });
+    expect(edge.ok).toBe(true);
+  });
+
+  it('S2(d) scene 0/5/1.5/字符串 ⇒ BAD_REQUEST；1..4 整数合法且透传', async () => {
+    const seen: number[] = [];
+    const checker: WechatMsgSecChecker = async (input) => {
+      seen.push(input.scene);
+      return { pass: true };
+    };
+    const main = makeSecCheckMain('o-1', checker);
+    for (const scene of [0, 5, 1.5, '2', NaN]) {
+      const res = await main({ action: 'wechat.msgSecCheck', payload: { content: 'hi', scene } });
+      expect(res.ok).toBe(false);
+      expect(res.code).toBe('BAD_REQUEST');
+      expect(res.error).toBe('invalid scene (expected 1..4)');
+    }
+    for (const scene of [1, 2, 3, 4]) {
+      const res = await main({ action: 'wechat.msgSecCheck', payload: { content: 'hi', scene } });
+      expect(res.ok).toBe(true);
+    }
+    expect(seen).toEqual([1, 2, 3, 4]);
+  });
+
+  it('S2(e) 未注入 checker ⇒ NOT_CONFIGURED（零副作用）', async () => {
+    const main = makeSecCheckMain('o-1');
+    const res = await main({ action: 'wechat.msgSecCheck', payload: { content: 'hi' } });
+    expect(res).toEqual({
+      ok: false,
+      code: 'NOT_CONFIGURED',
+      error: 'wechat.msgSecCheck checker not configured',
+    });
+  });
+
+  it('S2 空 openId（uid=`wx:`）⇒ UNAUTHORIZED invalid wechat openid', async () => {
+    const res = await handleGatewayRequest(
+      { action: 'wechat.msgSecCheck', payload: { content: 'hi' } },
+      { uid: 'wx:', channel: 'wechat', isGuest: false },
+      stubStore,
+      () => 1,
+      { checkWechatContentSecurity: async () => ({ pass: true }) },
+    );
+    expect(res.code).toBe('UNAUTHORIZED');
+    expect(res.error).toBe('invalid wechat openid');
+  });
+
+  it('S2(f) checker 抛异常 ⇒ SEC_CHECK_FAILED；SDK 能力缺失 ⇒ fail-closed pass:false', async () => {
+    const boom: WechatMsgSecChecker = async () => {
+      throw new Error('network down');
+    };
+    const res = await handleGatewayRequest(
+      { action: 'wechat.msgSecCheck', payload: { content: 'hi' } },
+      { uid: 'wx:o-1', channel: 'wechat', isGuest: false },
+      stubStore,
+      () => 1,
+      { checkWechatContentSecurity: boom },
+    );
+    expect(res).toEqual({ ok: false, code: 'SEC_CHECK_FAILED', error: 'network down' });
+
+    // 缺失 openapi.security.msgSecCheck：适配器返回 pass:false + error，不抛错
+    const checker = createWxSdkMsgSecChecker({});
+    await expect(checker({ openId: 'o-1', content: 'hi', scene: 2 })).resolves.toEqual({
+      pass: false,
+      error: 'openapi.security.msgSecCheck unavailable',
+    });
+    // 非零 errCode / 缺 result：一律 fail-closed
+    const errSdk = createWxSdkMsgSecChecker({
+      openapi: { security: { msgSecCheck: async () => ({ errCode: 65400 }) } },
+    });
+    await expect(errSdk({ openId: 'o-1', content: 'hi', scene: 2 })).resolves.toEqual({ pass: false });
+    const noResult = createWxSdkMsgSecChecker({
+      openapi: { security: { msgSecCheck: async () => ({}) } },
+    });
+    await expect(noResult({ openId: 'o-1', content: 'hi', scene: 2 })).resolves.toEqual({ pass: false });
   });
 });

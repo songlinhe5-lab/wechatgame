@@ -1,4 +1,5 @@
 import type {
+  GatewayExtensions,
   GatewayRequest,
   GatewayResponse,
   GatewayStore,
@@ -18,6 +19,7 @@ export async function handleGatewayRequest(
   user: GatewayUser | null,
   store: GatewayStore,
   clock: () => number = () => Date.now(),
+  extensions?: GatewayExtensions,
 ): Promise<GatewayResponse> {
   const nowMs = clock();
 
@@ -40,6 +42,51 @@ export async function handleGatewayRequest(
         isGuest: user.isGuest,
       },
     };
+  }
+
+  // `[WXG-T-1264]` TODO-CLD-06：微信内容安全（msgSecCheck v2），仅微信渠道、鉴权之后。
+  if (req.action === 'wechat.msgSecCheck') {
+    if (user.channel !== 'wechat') {
+      return { ok: false, code: 'FORBIDDEN', error: 'wechat channel required' };
+    }
+    if (
+      !isRecord(req.payload) ||
+      typeof req.payload['content'] !== 'string' ||
+      (req.payload['content'] as string).trim().length === 0 ||
+      (req.payload['content'] as string).length > 2500
+    ) {
+      return { ok: false, code: 'BAD_REQUEST', error: 'content must be a non-empty string (<= 2500 chars)' };
+    }
+    const content = req.payload['content'] as string;
+    let scene = 2;
+    if (req.payload['scene'] !== undefined) {
+      const raw = req.payload['scene'];
+      if (typeof raw !== 'number' || !Number.isInteger(raw) || raw < 1 || raw > 4) {
+        return { ok: false, code: 'BAD_REQUEST', error: 'invalid scene (expected 1..4)' };
+      }
+      scene = raw;
+    }
+    const checker = extensions?.checkWechatContentSecurity;
+    if (!checker) {
+      return { ok: false, code: 'NOT_CONFIGURED', error: 'wechat.msgSecCheck checker not configured' };
+    }
+    const openId = user.uid.startsWith('wx:') ? user.uid.slice(3) : user.uid;
+    if (!openId) {
+      return { ok: false, code: 'UNAUTHORIZED', error: 'invalid wechat openid' };
+    }
+    try {
+      const res = await checker({ openId, content, scene });
+      return {
+        ok: true,
+        data: {
+          pass: Boolean(res.pass),
+          ...(res.label !== undefined ? { label: res.label } : {}),
+          ...(res.suggest !== undefined ? { suggest: res.suggest } : {}),
+        },
+      };
+    } catch (e) {
+      return { ok: false, code: 'SEC_CHECK_FAILED', error: e instanceof Error ? e.message : String(e) };
+    }
   }
 
   if (req.action === 'doc.load') {

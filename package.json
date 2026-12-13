@@ -21,6 +21,7 @@
     "check:es5spread:selftest": "bash tools/scripts/check-es5-spread-selftest.sh",
     "check:secrets": "node tools/scripts/check-secrets.mjs",
     "check:secrets:selftest": "node tools/scripts/check-secrets.mjs --selftest",
+    "preflight:wechat": "node tools/scripts/check-wechat-launch-preflight.mjs",
     "check:plugins:selftest": "node tools/scripts/check-plugin-anchor.mjs --selftest",
     "check:links": "node tools/scripts/check-ide-links.mjs",
     "check:plugins": "node tools/scripts/check-plugin-anchor.mjs",

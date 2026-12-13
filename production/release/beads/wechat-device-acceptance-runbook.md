@@ -1,0 +1,87 @@
+# 微信真机验收总控单（beads · `WXG-T-1264`）
+
+> 统一收口 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 中散落的
+> `TODO-CLD-02/05/06`、`TODO-SOC-06`、`TODO-AD-06`、`TODO-DEV-01..03` 真机验收项。
+> **前置 = Track 0 正式账号与资质**（见 [launch-prerequisites.md](launch-prerequisites.md)）。
+> ⛔ 本单所有实测读数在真机扫码执行前一律保持 `[待实测]`，**禁止预填 PASS / 模拟数据**（判例 `K-035`/`K-251`：harness 绿灯 ≠ 真机可证）。
+
+## §0 使用前提与一键命令
+
+前提：正式 AppID、云开发 `envId`、流量主 `adUnitId` 已回填本机 `.env.local`（⛔ 不入仓），并完成云控制台建集合与云函数上传。
+
+```bash
+# 1) 上线前静态预检（发布硬门：FAIL/BLOCKED/WARN 皆拦停）
+pnpm run preflight:wechat -- --strict
+
+# 2) 云函数网关打包自检（产物导出 main）
+node tools/scripts/build-cloud-gateway.mjs --check
+
+# 3) Cocos release 基线档构建（判例 K-111：默认档即 release，排错才 --debug）
+pnpm run build:cocos
+```
+
+预检 7 项口径见 `tools/scripts/check-wechat-launch-preflight.mjs` 头注；广告位白名单动态派生自 `games/beads/src/config/ad-placements.ts`（现 **9 激励 + 1 插屏**，`bot-assist` 随 `WXG-T-1248` 入列）。
+
+## §1 Pass 1 · 云开发与热更（TODO-CLD-02 / 05 / 06）
+
+| # | 验收项 | 操作 | 通过判据 |
+|---|---|---|---|
+| 1.1 | CLD-02 集合与权限 | 按 `cloud/gateway/wechat/collections-schema.json` 在云控制台建 `saves`/`meta`/`config`/`announcements`/`ledger` 并套权限规则 | 客户端直连读写 `saves`/`meta`/`ledger` 被拒；云函数管理端读写正常 |
+| 1.2 | CLD-05 公告热更 | 云控制台改 `announcements` 集合文档，真机冷启动拉取 | 不发版即见新公告；删除后回退本地表不崩溃 |
+| 1.3 | CLD-05 远端开关 | 改 `config` 集合 `global` 文档 | `fetchRemoteConfig` 生效；断网回退本地默认 |
+| 1.4 | CLD-06 msgSecCheck 放行 | 真机在可触发内容安全的入口（如昵称/备注）输入正常文本 | `wechat.msgSecCheck` 返回 `pass: true`，操作放行 |
+| 1.5 | CLD-06 msgSecCheck 拦截 | 输入微信侧判定 `risky` 的样本文本 | 返回 `pass: false`，UI 拒绝且不崩溃（fail-closed） |
+| 1.6 | CLD-06 云存储临时链接 | 触发 `uploadFile` + `getTempFileURL` 链路 | 返回有效 `fileID` 与可访问 `tempFileURL` |
+
+## §2 Pass 2 · 开放数据域好友榜（TODO-SOC-06）
+
+| # | 验收项 | 操作 | 通过判据 |
+|---|---|---|---|
+| 2.1 | 同玩好友榜实帧 | 正式账号 + 有同玩好友的微信账号真机打开结算榜 | 榜单实帧渲染好友头像/昵称/分数，`pixelRatio` 缩放无模糊 |
+| 2.2 | 授权拒绝兜底 | 拒绝 `scope.WxFriendInteraction` 后查看榜单 | 不崩溃不阻塞，`wx.openSetting` 引导可见 |
+| 2.3 | 分数上报 | 通关后 `submitRankScore` | `setUserCloudStorage` 单 KV ≤1KB，好友侧次日可见 |
+
+## §3 Pass 3 · 广告全位验收（TODO-AD-06 · 9 激励 + 1 插屏）
+
+逐位验证：音频暂停/恢复成对、仅 `isEnded === true` 发奖、日上限/频控生效、`adUnitId` 注入正确。
+
+| # | 逻辑位 | 触发入口 | 结果 |
+|---|---|---|---|
+| 3.1 | `fail-continue` | 失败续时弹窗 | [待实测] |
+| 3.2 | `tray-expand` | 托盘扩展 | [待实测] |
+| 3.3 | `stamina-refill` | 体力补充 | [待实测] |
+| 3.4 | `powerup-window` | 道具窗口 | [待实测] |
+| 3.5 | `powerup-random` | 随机道具 | [待实测] |
+| 3.6 | `powerup-tray` | 托盘道具 | [待实测] |
+| 3.7 | `clear-double-coins` | 过关结算 2× 领豆 | [待实测] |
+| 3.8 | `material-trial` | 高阶珠面单局试用 | [待实测] |
+| 3.9 | `bot-assist` | 暂停页托管启动 | [待实测] |
+| 3.10 | `natural-break`（插屏） | 自然断点频控三闸 | [待实测] |
+
+## §4 Pass 4 · 真机性能与倒计时校准（TODO-DEV-01..03）
+
+| # | 验收项 | 判据来源 | 结果 |
+|---|---|---|---|
+| 4.1 | DEV-01 帧率实测 + tint V-8 三读数（T2' wx composite / T3' 命令带宽 / T4' 低端机帧时间） | ADR-0028 §5 通过线；菜单静止帧短路随本项复评 | [待实测] |
+| 4.2 | DEV-02 大倍率触控采样率 + `ShellPerfProbe` 帧间隔压测 | 惯性/飞行池验证 | [待实测] |
+| 4.3 | DEV-03 首通 `t_act` 样本全池倒计时二次校准（含 `LEVEL_TIME_MAX` 2500s 开发暂放宽值回收） | `production/specs/beads-lv04-timing-recalib-gate/` | [待实测] |
+
+## §5 真机实测回填表
+
+> 执行时逐行回填：日期 / 机型 / 微信版本 / 读数 / 截图或日志证据路径。⛔ 空表状态不得对外宣称任何真机项通过。
+
+| 项 | 日期 | 机型 | 微信版本 | 实测读数 | 证据 | 结论 |
+|---|---|---|---|---|---|---|
+| 1.1 | | | | [待实测] | | [待实测] |
+| 1.2 | | | | [待实测] | | [待实测] |
+| 1.3 | | | | [待实测] | | [待实测] |
+| 1.4 | | | | [待实测] | | [待实测] |
+| 1.5 | | | | [待实测] | | [待实测] |
+| 1.6 | | | | [待实测] | | [待实测] |
+| 2.1 | | | | [待实测] | | [待实测] |
+| 2.2 | | | | [待实测] | | [待实测] |
+| 2.3 | | | | [待实测] | | [待实测] |
+| 3.1–3.10 | | | | [待实测] | | [待实测] |
+| 4.1 | | | | [待实测] | | [待实测] |
+| 4.2 | | | | [待实测] | | [待实测] |
+| 4.3 | | | | [待实测] | | [待实测] |

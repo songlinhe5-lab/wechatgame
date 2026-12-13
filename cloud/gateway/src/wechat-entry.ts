@@ -12,7 +12,7 @@ import {
   type WechatCloudFunctionEvent,
 } from './adapters/wechat-cloudfunction.js';
 import { WechatCloudDbStore, type WechatCloudDatabaseLike } from './stores/wechat-clouddb-store.js';
-import type { GatewayResponse, GatewayStore } from './types.js';
+import type { GatewayResponse, GatewayStore, WechatMsgSecChecker } from './types.js';
 
 export type { WechatCloudFunctionEvent };
 
@@ -20,6 +20,8 @@ export interface WechatMainDeps {
   readonly getOpenId: () => string | null;
   readonly store: GatewayStore;
   readonly clock?: () => number;
+  /** `[WXG-T-1264]` TODO-CLD-06：内容安全校验注入位（生产入口由 `createWxSdkMsgSecChecker` 提供）。 */
+  readonly checkWechatContentSecurity?: WechatMsgSecChecker;
 }
 
 export function createWechatMain(
@@ -29,12 +31,56 @@ export function createWechatMain(
     handleWechatCloudFunction(event, deps);
 }
 
+/** `createWxSdkMsgSecChecker` 消费的最小 SDK 面（`openapi.security.msgSecCheck` v2）。 */
+interface MsgSecCheckSdkLike {
+  openapi?: {
+    security?: {
+      msgSecCheck?: (opts: {
+        openid: string;
+        scene: number;
+        version: 2;
+        content: string;
+      }) => Promise<{ errCode?: number; result?: { suggest?: string; label?: number } }>;
+    };
+  };
+}
+
 /** 本入口用到的 `wx-server-sdk` 最小面。 */
-interface WxServerSdkLike {
+interface WxServerSdkLike extends MsgSecCheckSdkLike {
   init(options: { env: string }): void;
   DYNAMIC_CURRENT_ENV: string;
   database(): WechatCloudDatabaseLike;
   getWXContext(): { OPENID?: string | null };
+}
+
+/**
+ * `[WXG-T-1264]` TODO-CLD-06：把 `wx-server-sdk` 的 `openapi.security.msgSecCheck`（v2 协议）
+ * 包装成网关 `WechatMsgSecChecker`。能力缺失 / 非零 `errCode` / 非 `pass` 判定一律 fail-closed。
+ */
+export function createWxSdkMsgSecChecker(sdk: MsgSecCheckSdkLike): WechatMsgSecChecker {
+  return async (input) => {
+    const security = sdk?.openapi?.security;
+    const msgSecCheck = security?.msgSecCheck;
+    if (typeof msgSecCheck !== 'function') {
+      return { pass: false, error: 'openapi.security.msgSecCheck unavailable' };
+    }
+    const res = await msgSecCheck.call(security, {
+      openid: input.openId,
+      scene: input.scene,
+      version: 2,
+      content: input.content,
+    });
+    const suggest = res?.result?.suggest;
+    const label = typeof res?.result?.label === 'number' ? res.result.label : undefined;
+    if ((res?.errCode ?? 0) === 0 && suggest === 'pass') {
+      return { pass: true, suggest: 'pass', ...(label !== undefined ? { label } : {}) };
+    }
+    return {
+      pass: false,
+      ...(suggest === 'review' || suggest === 'risky' ? { suggest } : {}),
+      ...(label !== undefined ? { label } : {}),
+    };
+  };
 }
 
 let cachedMain: ((event: WechatCloudFunctionEvent) => Promise<GatewayResponse>) | null = null;
@@ -48,6 +94,7 @@ function buildRuntimeMain(): (event: WechatCloudFunctionEvent) => Promise<Gatewa
   return createWechatMain({
     getOpenId: () => sdk.getWXContext()?.OPENID ?? null,
     store: new WechatCloudDbStore(sdk.database()),
+    checkWechatContentSecurity: createWxSdkMsgSecChecker(sdk),
   });
 }
 

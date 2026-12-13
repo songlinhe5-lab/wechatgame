@@ -4,6 +4,7 @@ import {
   DouyinCloudProvider,
   NodePlatform,
   PrivateHttpBackendProvider,
+  WeappPlatform,
   WechatCloudBaseProvider,
   WechatCloudExtension,
   createCloudPortFromConfig,
@@ -308,5 +309,68 @@ describe('Platform Cloud Providers & Extensions', () => {
     expect(a?.data.value).toBe(7);
     expect(b?.data.value).toBe(7);
     expect(sessionCalls).toBe(2);
+  });
+
+  it('[WXG-T-1264] S3 WeappPlatform.createWechatCloudExtension 离线安全降级', async () => {
+    const platform = new WeappPlatform(undefined);
+    const ext = platform.createWechatCloudExtension();
+    expect(ext).toBeInstanceOf(WechatCloudExtension);
+    expect(ext.isAvailable()).toBe(false);
+    expect(await ext.uploadFile('avatars/a.png', '/tmp/a.png')).toBeNull();
+    expect(await ext.getTempFileURL(['f1'])).toEqual([]);
+    expect(await ext.checkContentSecurity('正常文本')).toBe(false);
+  });
+
+  it('[WXG-T-1264] S3 在线态：envId 幂等 init、gatewayFunction 解析、云存储与 msgSecCheck 客户端腿', async () => {
+    const { cloud, initCalls, fnCalls } = createMockWxWithGateway();
+    const wxApi: WxApi = {
+      getStorageSync: () => '',
+      setStorageSync: () => {},
+      removeStorageSync: () => {},
+      getStorageInfoSync: () => ({ keys: [] }),
+      cloud,
+    };
+    const platform = new WeappPlatform(wxApi, {
+      backend: { mode: 'wechat-cloud', envId: 'prod-env-1', gatewayFunction: 'custom-gw' },
+    });
+
+    const ext1 = platform.createWechatCloudExtension();
+    const ext2 = platform.createWechatCloudExtension();
+    // 幂等：两次工厂仅触发一次 wx.cloud.init
+    expect(initCalls).toEqual([{ env: 'prod-env-1', traceUser: true }]);
+    expect(ext2.isAvailable()).toBe(true);
+
+    expect(await ext1.uploadFile('shots/s.png', '/tmp/s.png')).toBe('cloud://env/shots/s.png');
+    expect(await ext1.getTempFileURL(['f9'])).toEqual([
+      { fileID: 'f9', tempFileURL: 'https://cdn/f9' },
+    ]);
+
+    // 客户端 → 云函数 `custom-gw` → 网关响应形状 { ok, data: { pass } }
+    expect(await ext1.checkContentSecurity('正常拼豆备注', 2)).toBe(true);
+    const secCall = fnCalls.find((c) => c.name === 'custom-gw' && (c.data as { action?: string })?.action === 'wechat.msgSecCheck');
+    expect(secCall).toBeDefined();
+    expect((secCall?.data as { payload: unknown }).payload).toEqual({ content: '正常拼豆备注', scene: 2 });
+
+    // risky 判定（pass:false）→ 客户端恒安全返回 false
+    (cloud as { callFunction?: (o: { name: string; data?: unknown }) => Promise<{ result?: unknown }> }).callFunction = async () => ({
+      result: { ok: true, data: { pass: false, suggest: 'risky', label: 20001 } },
+    });
+    expect(await ext1.checkContentSecurity('违规样本')).toBe(false);
+  });
+
+  it('[WXG-T-1264] S3 无 backend 配置 ⇒ gatewayFunction 默认 game-gateway，legacy cloudEnvId 可触发 init', () => {
+    const { cloud, initCalls, fnCalls } = createMockWxWithGateway();
+    const wxApi: WxApi = {
+      getStorageSync: () => '',
+      setStorageSync: () => {},
+      removeStorageSync: () => {},
+      getStorageInfoSync: () => ({ keys: [] }),
+      cloud,
+    };
+    const platform = new WeappPlatform(wxApi, { cloudEnvId: 'legacy-env' });
+    const ext = platform.createWechatCloudExtension();
+    expect(initCalls).toEqual([{ env: 'legacy-env', traceUser: true }]);
+    void ext.checkContentSecurity('x');
+    expect(fnCalls[0]?.name).toBe('game-gateway');
   });
 });
