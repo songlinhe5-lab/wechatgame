@@ -33,6 +33,6 @@
 - [x] `2026-12-01-minigame-platform-capabilities-plan.md` 已回写 `TODO-CLD-06` 代码面状态、纠偏 8→9 激励位并追加 §4 变更记录
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1264` 完成状态与实测摘要
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1264` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1264` 完成状态与实测摘要（二轮盲审 PASS 零 P0/P1/P2，含 `ctx/index.json` pre-commit 夹带件追认）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1264` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

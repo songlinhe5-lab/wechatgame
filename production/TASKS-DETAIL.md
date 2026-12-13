@@ -16515,14 +16515,19 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：微信首发预检与云扩展闭环：CLD-06 网关 + preflight + 真机验收总单
 
-**状态**：🔄 **规划就绪/施工中（2026-12-13，Antigravity/Neon 规划轨）**
+**状态**：✅ **完成（2026-12-13，Antigravity/Neon 规划/盲审轨）**
 
-**背景**：承 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 阶段 0 源码级诊断，用户 2026-12-13 拍板**方案 A** + **严格保持零改 L0 契约与零新增 `framework/games` 下 `.ts` 文件**，规划跨 IDE 交接包 `production/specs/beads-wechat-launch-preflight-and-cld06/`（Base `7322f7d1c3f1b0f73f73df53964796c94734af49`）。
+**背景**：承 `production/plans/2026-12-01-minigame-platform-capabilities-plan.md` 阶段 0 源码级诊断，用户 2026-12-13 拍板**方案 A** + **严格保持零改 L0 契约与零新增 `framework/games` 下 `.ts` 文件**，规划交接包 `production/specs/beads-wechat-launch-preflight-and-cld06/`（Base `7322f7d1`，规划 `b81c0cf2`）。
 
-**交接范围**：
-1. **`TODO-CLD-06` 微信云扩展网关闭环**：`cloud/gateway` 补齐 `wechat.msgSecCheck` 路由、`WechatMsgSecChecker` 契约与 `createWxSdkMsgSecChecker` v2 fail-closed 适配器；`WeappPlatform.createWechatCloudExtension()` 工厂接线 + `framework:sync` 同步 `beads`/`breakout` 双端镜像。
-2. **微信首发 `preflight:wechat` 预检与配置模板**：新增 `.env.local.example`（零真实密钥）与 `tools/scripts/check-wechat-launch-preflight.mjs`（动态解析 `ad-placements.ts` 全量 9 激励 + 1 插屏、拦截测试号 `wx8cf9f756e5390749`/脏键/集合权限错误、支持 `--strict` 与全量脱敏）+ `package.json` 入口。
-3. **真机验收总控单与规划单对账**：落盘 `production/release/beads/wechat-device-acceptance-runbook.md` 收束 `CLD-02/05/06`、`SOC-06`、`AD-06`、`DEV-01..03`（实测表全空 `[待实测]`），并同步纠偏源规划单 8→9 激励位（补 `WXG-T-1248` `bot-assist`）。
-4. **单测补齐**：`cloud-gateway-wechat.test.ts`、`cloud-providers.test.ts` 与新增 `wechat-launch-preflight.test.ts`。
+**施工与两轮盲审记录**：
+- **一轮施工（`691fe863`）**：落码 `cloud/gateway` `wechat.msgSecCheck` 路由与 `createWxSdkMsgSecChecker` v2 fail-closed 适配器、`WeappPlatform.createWechatCloudExtension()` 及双端镜像、`tools/scripts/check-wechat-launch-preflight.mjs` + `preflight:wechat`、`production/release/beads/wechat-device-acceptance-runbook.md` 及源规划单 8→9 激励位纠偏；执行端守白名单如实回报三项缺口。
+- **一轮盲审裁决（`dc0dc705`）**：① 缺口 ① `.env.local.example` 撞 `check-secrets.mjs` `/^\.env(\.|$)/i`，守 `K-025` 严禁开豁免，改名授权 `cloud/gateway/wechat/env.local.example` 追 **`T-Fix-01`（P1）**；② 缺口 ② 追认 `games/beads/opendata/src/index.ts` 实况路径并订正 spec；③ 缺口 ③ 追认测试号常量拆段拼接；另追 **`T-Fix-02`（P2）** 补客户端↔真实 `createWechatMain` 端到端往返单测与 `collections-schema.json` 篡改负例。
+- **二轮返工（`53a2bc58`）与盲审 PASS**：`T-Fix-01/02` 全落地，零 P0/P1/P2；`ctx/index.json` 经逐段核验仅刷新本单改动 `.md` 索引条目，属 `pre-commit` 自动重建产物（`K-004`/`K-031`），追认合规。
 
-**待办**：交付执行端 IDE 按 `tasks.md` 施工，完工后由 `wxgame-handoff-review` 独立盲审收口。
+**验证与沉淀**：
+- 定向 Vitest 3 套件 **35/35 绿**（`cloud-gateway-wechat` 18 + `wechat-launch-preflight` 8 + `cloud-providers` 9）；
+- `check-wechat-launch-preflight.mjs --env-file=cloud/gateway/wechat/env.local.example` **PASS 2 / WARN 0 / BLOCKED 4 / FAIL 0**（退出码 0，动态解析 9 激励 + 1 插屏）；
+- `build-cloud-gateway.mjs --check` **14.6 KB**，`exports.main` 就位；
+- `check:secrets`、`typecheck`（3 包）、`framework:sync:check`、`check:arch`、`check:es5spread`、`check:contracts`、`check:frozen-values`、`check:links`、`check:tasks`、`ctx:check` 全绿；`verify` **25/26**（唯一红 `check:cocos-mask` 独立核实为本机旧 gitignored `games/beads/cocos/build/wechatgame` 缺历史 `detail/*_9s` 纹理 + 沙箱无 PIL，与本单零交集，按 `K-243` 放行）；
+- `kb:sync --task=WXG-T-1264` 沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**；
+- **`[R]` 留档**：真机验收项（CLD-02/05/06、SOC-06、AD-06、DEV-01..03）统一收口至 `production/release/beads/wechat-device-acceptance-runbook.md`，待 Track 0 正式账号就绪后实测回填。

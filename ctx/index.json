@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "33bebd4f3926fa7bffe37f836a0dba4380fb4f82458a60f55a9c24415463537d",
+      "sha256": "c14f7fb62c43c5574dcfb72fbee58e1c421a79a7ef5f90bb03543fb8d652f025",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 584266 16528 normal",
+          "summary": "1 production/TASKS-DETAIL.md 584573 16533 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f97627d11ed252a31cbaec358d2926170949e3f9638bbac616f34a7e7b7b1284",
+      "sha256": "698502a88b861bf20a52fbdefdcc16bb3f77e8b33aa969871d8c955d806ae7cf",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 543 行 / 173284 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 543 行 / 173585 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16528 行 / 584266 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16533 行 / 584573 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16529 · §WXG-T-1251=16304+17 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16534 · §WXG-T-1251=16304+17 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81574,17 +81574,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 584266,
-      "lines": 16528,
-      "sha256": "dd1f993230503e8faf825dacdaad5f78e7f015bee2b5813d3de55104714bc410",
+      "tokens": 584573,
+      "lines": 16533,
+      "sha256": "e702571950dbaecb1f671828650e67daa3d801f89ab4c45a0fa5bbf6b2f6533d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16529,
-          "tokens": 584249,
+          "endLine": 16534,
+          "tokens": 584556,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102088,8 +102088,8 @@
           "anchor": "§WXG-T-1264",
           "level": 2,
           "startLine": 16514,
-          "endLine": 16529,
-          "tokens": 513,
+          "endLine": 16534,
+          "tokens": 820,
           "summary": "标题：微信首发预检与云扩展闭环：CLD-06 网关 + preflight + 真机验收总单",
           "keywords": [
             "WXG",
@@ -102101,9 +102101,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 173284,
+      "tokens": 173585,
       "lines": 543,
-      "sha256": "5641a04950a29a13496f61179c804bcfc380b2dc2d906df0b04a4db1499b7d9e",
+      "sha256": "481ab40a240d372430e75d919a001864f4d6418729b95469264fc73934b8230d",
       "tier": "hot",
       "sections": [
         {
@@ -102111,7 +102111,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 544,
-          "tokens": 173275,
+          "tokens": 173576,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -145169,9 +145169,9 @@
     },
     {
       "path": "production/specs/beads-wechat-launch-preflight-and-cld06/checklist.md",
-      "tokens": 1191,
+      "tokens": 1230,
       "lines": 38,
-      "sha256": "7ccb7c6a11710c134de9a744dc4d5c04f822fa9afb0706c15c89725847c1e971",
+      "sha256": "b3967322482e73da542f85536a01c29dfeac8b223eb501fa7755b8b303523ee0",
       "tier": "normal",
       "sections": [
         {
@@ -145179,7 +145179,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 39,
-          "tokens": 1159,
+          "tokens": 1198,
           "summary": "关联：production/specs/beads-wechat-launch-preflight-and-cld06/",
           "keywords": [
             "Checklist",
@@ -145257,8 +145257,8 @@
           "level": 2,
           "startLine": 35,
           "endLine": 39,
-          "tokens": 89,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "tokens": 128,
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
