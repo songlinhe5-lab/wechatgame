@@ -1,3 +1,4 @@
+---
 name: wxgame-quality-gate
 description: 运行/自验游戏工程质量门时使用：一键跑全量门禁（架构守卫、四 IDE 链接、关卡校验、typecheck、vitest、harness 冒烟）并产出标准化「工具调用报告表」。当用户要求跑测试、自验、质量门、verify、CI 检查，或实现任务收尾需自证质量时触发。边界：只执行与报告，不裁定阶段 PASS/CONCERNS/FAIL（属 wxgame-orchestration）；不产测试用例与判据（属 wxgame-qa-gates）。
 ---
