@@ -36,12 +36,15 @@ detectPlatform({ backend: { mode: 'http', endpoint: 'https://api.example.com' } 
 node tools/scripts/build-cloud-gateway.mjs
 # 自检（构建成功 + 产物非空 + 导出 main）
 node tools/scripts/build-cloud-gateway.mjs --check
+# 构建 + 生成开发者工具部署壳工程 temp/wx-cloud-deploy/（appid 读本机 .env.local，⛔ 不入仓）
+node tools/scripts/build-cloud-gateway.mjs --stage
 ```
 
 部署（待正式云环境 `envId`，⛔ 真机/云端验证前不得宣称已上线）：
 0. 本机配置初始化：`cp cloud/gateway/wechat/env.local.example .env.local` 后填入真实值（模板零敏感可入库；⛔ 测试号 AppID 严禁用于发布，真实凭证严禁写回模板或任何入库文件）；
 1. 按 `wechat/collections-schema.json` 在云开发控制台建 5 个集合（`saves`/`meta`/`config`/`announcements`/`ledger`）并套用权限规则模板；
 2. 上传 `dist/cloud-gateway/game-gateway/` 为云函数 `game-gateway`（运行时 Node 16，`wx-server-sdk` 由云端安装）；
+   壳工程一键再生：`node tools/scripts/build-cloud-gateway.mjs --stage`（开发者工具导入 `temp/wx-cloud-deploy/` 即可右键部署）；
    ⚠ **2026-12-13 实测坑（WXG-T-1264）**：`cli cloud functions deploy` 不带 `-r` 只传代码不装依赖，云端调用即
    `Cannot find module 'wx-server-sdk'`（控制台表现为「运行中」不返回）；带 `-r`（`--names`/`--paths` 均试过）报服务端
    `cloudfunction path not found`；本地 `npm i` 后整包上传又超包限（node_modules ≈80MB）。

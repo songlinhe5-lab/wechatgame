@@ -9,10 +9,19 @@
  * 用法：
  *   node tools/scripts/build-cloud-gateway.mjs            # 构建
  *   node tools/scripts/build-cloud-gateway.mjs --check    # 构建 + 自检（CI 用）
+ *   node tools/scripts/build-cloud-gateway.mjs --stage    # 构建 + 生成开发者工具部署壳工程
+ *                                                         #（temp/wx-cloud-deploy/，AppID 仅读本机 .env.local）
  */
 
 import { buildSync } from 'esbuild';
-import { existsSync, statSync, writeFileSync } from 'node:fs';
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -63,4 +72,63 @@ if (process.argv.includes('--check')) {
     process.exit(1);
   }
   console.log(`  ✔ --check：产物 ${(statSync(OUT_JS).size / 1024).toFixed(1)} KB，exports.main 就位`);
+}
+
+/** 从仓根 `.env.local` 读单键（无依赖极简解析：跳注释、剥首尾引号）。 */
+function readEnvLocalKey(key) {
+  const envPath = join(ROOT, '.env.local');
+  if (!existsSync(envPath)) return '';
+  for (const line of readFileSync(envPath, 'utf8').split('\n')) {
+    const t = line.trim();
+    if (!t || t.startsWith('#')) continue;
+    const eq = t.indexOf('=');
+    if (eq <= 0) continue;
+    if (t.slice(0, eq).trim() !== key) continue;
+    return t.slice(eq + 1).trim().replace(/^["']|["']$/g, '');
+  }
+  return '';
+}
+
+// --stage：生成微信开发者工具「GUI 上传部署」用最小壳工程（K-260 部署面 + bridge §4：AppID ⛔ 不入仓，
+// 只住 temp/ 与本机；壳目录被清后重跑本命令即可再生）。
+if (process.argv.includes('--stage')) {
+  const appid = readEnvLocalKey('WECHAT_APPID');
+  if (!appid) {
+    console.error('❌ --stage：.env.local 缺 WECHAT_APPID（壳工程 appid 必须真实，⛔ 测试号/占位）');
+    process.exit(1);
+  }
+  if (!existsSync(OUT_JS) || !existsSync(OUT_PKG)) {
+    console.error('❌ --stage：dist 产物缺失 ⇒ 先完成打包');
+    process.exit(1);
+  }
+  const shellDir = join(ROOT, 'temp', 'wx-cloud-deploy');
+  const fnDir = join(shellDir, 'cloudfunctions', 'game-gateway');
+  mkdirSync(fnDir, { recursive: true });
+  copyFileSync(OUT_JS, join(fnDir, 'index.js'));
+  copyFileSync(OUT_PKG, join(fnDir, 'package.json'));
+  writeFileSync(
+    join(shellDir, 'project.config.json'),
+    `${JSON.stringify(
+      {
+        description: '云函数部署壳工程（temp/ 不入仓）：仅用于微信开发者工具 GUI 上传 game-gateway',
+        appid,
+        projectname: 'wx-cloud-deploy-shell',
+        compileType: 'game',
+        cloudfunctionRoot: 'cloudfunctions/',
+        libVersion: 'widelyUsed',
+        setting: { urlCheck: false, es6: false, enhance: false, minified: false },
+      },
+      null,
+      2,
+    )}\n`,
+    'utf8',
+  );
+  writeFileSync(
+    join(shellDir, 'game.js'),
+    '// 部署壳占位入口（compileType=game 要求存在 game.js）：本工程只用于云函数上传，不运行。\n',
+    'utf8',
+  );
+  console.log(
+    '✅ 部署壳：temp/wx-cloud-deploy/ ⇒ 微信开发者工具导入该目录，右键 cloudfunctions/game-gateway →「上传并部署：云端安装依赖」',
+  );
 }
