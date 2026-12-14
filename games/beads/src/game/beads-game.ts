@@ -2783,12 +2783,14 @@ export class BeadsGame {
    * **§3.5/§3.7 v2.23（从容一局，WXG-T-1270）**：`calmMode = true` 且 `calmOfferAvailable`
    * （同普通关连败 ≥ `CALM_MODE_FAIL_STREAK`）⇒ 以从容一局重启（本局 1★ 时钟 ×1.20、
    * 星级硬封顶 1★）。未达资格**静默退回普通局**（⛔ 外部不可强开）；普通局 / 换关一律
-   * `_calmMode = false`。0 心走广告加心续体路径时从容意图不跨广告保留（续体按普通重开）。
+   * `_calmMode = false`。0 心走广告加心续体路径时从容意图保留：gate 回调透传 `calmMode`，
+   * 续体重放仍经 `calmMode && calmOfferAvailable` 重验。
    */
   retryLevel(calmMode = false): boolean {
     if (this._machine.current !== 'game-over' && this._machine.current !== 'level-clear') return false;
     // §3.14：普通局重开 = 新局开局，扣 1 心；0 心 → 看广告加心再重试（冲刺消耗不冻结，不设门）。
-    if (this._mode === 'normal' && !this._gateRunStart(() => this.retryLevel())) return false;
+    // gate 回调透传 `calmMode`（续体不丢从容意图）；回调执行仍经 `calmMode && calmOfferAvailable` 重验。
+    if (this._mode === 'normal' && !this._gateRunStart(() => this.retryLevel(calmMode))) return false;
     const useCalm = calmMode && this.calmOfferAvailable;
     this._watchingAd = false;
     this._failHint = '';

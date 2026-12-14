@@ -118,8 +118,10 @@ function buildCalmLayout(withRevive: boolean): FailPanelLayout {
   const buttons: FailPanelButton[] = [];
 
   if (withRevive) {
-    buttons.push({ id: 'revive', rect: rect(cx - g.continueBtn.w / 2, content.y + CALM_BTN_TOP, g.continueBtn.w, g.continueBtn.h) });
-    const calmY = content.y + CALM_BTN_TOP + g.continueBtn.h + CALM_BTN_GAP;
+    // y-up：revive 顶距 12（自内容区上缘起算），calm（高 96）随其下（间隔 18）。
+    const reviveY = content.y + content.h - CALM_BTN_TOP - g.continueBtn.h;
+    buttons.push({ id: 'revive', rect: rect(cx - g.continueBtn.w / 2, reviveY, g.continueBtn.w, g.continueBtn.h) });
+    const calmY = reviveY - CALM_BTN_GAP - CALM_BTN_H;
     buttons.push({ id: 'calm-retry', rect: rect(cx - g.continueBtn.w / 2, calmY, g.continueBtn.w, CALM_BTN_H) });
   } else {
     const calmY = content.y + (content.h - g.continueBtn.h) / 2;

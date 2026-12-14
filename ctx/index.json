@@ -143539,17 +143539,17 @@
     },
     {
       "path": "production/specs/beads-phase2-powerup-price-and-calm-mode/tasks.md",
-      "tokens": 3808,
-      "lines": 95,
-      "sha256": "82d1b8116fa867e455fa27b8589184401c55c26290f252b43bddc100e055fa39",
+      "tokens": 4191,
+      "lines": 98,
+      "sha256": "878bbea398409aa846f86aadc150fce849294bb80b8c4523888b3cb8843d15d5",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 阶段 2 首单——道具价格梯度落码（150/80/60）与从容一局",
           "level": 1,
           "startLine": 1,
-          "endLine": 96,
-          "tokens": 3783,
+          "endLine": 99,
+          "tokens": 4166,
           "summary": "关联 Spec：production/specs/beads-phase2-powerup-price-and-calm",
           "keywords": [
             "Tasks",
@@ -143608,8 +143608,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 78,
-          "endLine": 96,
-          "tokens": 1021,
+          "endLine": 99,
+          "tokens": 1403,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
