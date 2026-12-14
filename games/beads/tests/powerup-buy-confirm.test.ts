@@ -17,7 +17,7 @@ import type { MockRewardedAdProvider } from '@wxgame/framework';
 import { createBeadsHarness, simpleTestLevel, type Harness } from './helpers.js';
 import {
   POWERUP_BUY_DENIED_HINT,
-  POWERUP_BUY_PRICE,
+  POWERUP_BUY_PRICE_WINDOW,
   powerupBuyPrice,
 } from '../src/config/tuning.js';
 import { MetaState } from '../src/game/meta-state.js';
@@ -220,7 +220,8 @@ describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
 
     expect(r.game.tapDesign(c.x, c.y), '点在「确定」上').toBe(true);
     expect(r.game.pendingPowerupBuy).toBeNull();
-    expect(r.meta.coins).toBe(200 - POWERUP_BUY_PRICE);
+    expect(r.meta.coins).toBe(200 - POWERUP_BUY_PRICE_WINDOW);
+    expect(POWERUP_BUY_PRICE_WINDOW, '熨贴片梯度价（§3.6 v2.23）').toBe(150);
     expect(usedCount(r.harness)).toBe(usedBefore + 1);
     expect(r.game.powerups.bought('windowRestore')).toBe(1);
   });
@@ -290,7 +291,7 @@ describe('§3.6 v1.80 · 道具购买确认弹窗', () => {
       expect(r.game.powerups.bought('windowRestore'), `买成 ${i}`).toBe(i);
       r.harness.advance(0.5);
     }
-    expect(r.meta.coins, '3×100 扣款').toBe(1000 - 3 * POWERUP_BUY_PRICE);
+    expect(r.meta.coins, '3×150 扣款').toBe(1000 - 3 * POWERUP_BUY_PRICE_WINDOW);
   });
 });
 
@@ -338,6 +339,6 @@ describe('powerups-v2 §2.6 · 双通道看激励视频腿（2A 严格门禁）'
     const buyBtn = centerOf('buy-confirm');
     r.game.tapDesign(buyBtn.x, buyBtn.y);
     expect(usedCount(r.harness)).toBe(usedBefore + 1);
-    expect(r.meta.coins).toBe(200 - POWERUP_BUY_PRICE);
+    expect(r.meta.coins).toBe(200 - POWERUP_BUY_PRICE_WINDOW);
   });
 });

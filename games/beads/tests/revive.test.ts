@@ -52,7 +52,9 @@ function mockAd(harness: Harness): MockRewardedAdProvider {
 }
 
 function tapFail(game: BeadsGame, id: FailPanelAction, reviveAvailable: boolean): boolean {
-  const button = failPanelLayout(reviveAvailable).buttons.find((b) => b.id === id);
+  // `[WXG-T-1270]` 命中面 = 游戏实时 calm 门（连败 ≥2 ⇒ calmOnly 布局，retry 落 medium 底行）；
+  // 助手必须与 `hitFailPanel` 同档同源，否则「按 short 布局取点、按 medium 布局命中」必脱靶。
+  const button = failPanelLayout(reviveAvailable, game.calmOfferAvailable).buttons.find((b) => b.id === id);
   if (!button) throw new Error(`fail-panel: no button "${id}"`);
   return game.tapDesign(
     (button.rect.xMin + button.rect.xMax) / 2,

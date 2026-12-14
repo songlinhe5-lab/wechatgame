@@ -792,7 +792,9 @@ function drawHud(
                     : snap.arcSeq > 0
                         ? `第${snap.arcSeq}-${snap.levelInArc}关 ${snap.arcTitle}`
                         : `第${snap.levelIndex + 1}/${snap.levelCount}关`;
-    const levelText = snap.levelName ? `${levelBase} ${snap.levelName}` : levelBase;
+    // `[WXG-T-1270]` 从容一局关标后缀（仅普通关 + 从容规则进行中；真源 = `BeadsGame._calmMode`）。
+    const calmSuffix = snap.mode === 'normal' && snap.calmMode ? ' · 从容一局' : '';
+    const levelText = snap.levelName ? `${levelBase} ${snap.levelName}${calmSuffix}` : `${levelBase}${calmSuffix}`;
     const infoY = timerCy - TIMER_CAPSULE.h / 2 - 22;
     drawHollowOutlinedText(builder, DESIGN_W / 2, infoY, levelText, UI_FONT.levelCellName);
 

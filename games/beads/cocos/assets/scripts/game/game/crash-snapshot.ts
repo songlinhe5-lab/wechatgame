@@ -91,6 +91,12 @@ export interface CrashSnapshot {
   /** T-057 冻结规则的必要载体，见文件头。 */
   readonly reviveCount: number;
   readonly reviveBonusSec: number;
+  /**
+   * §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局是否从容一局。**可选字段**——缺省 /
+   * 非布尔非法值一律降级 `false`（老 v1 快照兼容，⛔ 不升 `CRASH_VERSION`）；不存则
+   * 杀进程恢复后 `_calmMode` 归零，极快通关会**绕过 1★ 硬封顶**（存它 = 遵守 §3.7 的前提）。
+   */
+  readonly calmMode?: boolean;
   readonly sprint: CrashSprintState | null;
 }
 
@@ -300,6 +306,8 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
     const reviveCount = nonNegInt(raw['reviveCount']) ?? 0;
     const reviveBonusSecRaw = finiteNumber(raw['reviveBonusSec']);
     const reviveBonusSec = reviveBonusSecRaw !== null && reviveBonusSecRaw >= 0 ? reviveBonusSecRaw : 0;
+    // v2.23 从容一局（WXG-T-1270）：缺省 / 非布尔非法值一律降级 false（老快照兼容，不升版本）。
+    const calmMode = raw['calmMode'] === true;
 
     return {
       snapshot: {
@@ -320,6 +328,7 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
         powerupUses: clampPowerups(raw['powerupUses']),
         reviveCount,
         reviveBonusSec,
+        calmMode,
         sprint,
       },
       reason: '',

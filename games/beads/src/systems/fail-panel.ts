@@ -22,7 +22,7 @@ import {
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import { rectContains, type PanelRect } from './pause-panel.js';
 
-export type FailPanelAction = 'revive' | 'retry' | 'menu' | 'dismiss';
+export type FailPanelAction = 'revive' | 'calm-retry' | 'retry' | 'menu' | 'dismiss';
 export type FailConfirmAction = 'confirm-yes' | 'confirm-no';
 
 export interface FailPanelButton {
@@ -59,25 +59,89 @@ function boxToRect(b: DialogBox): PanelRect {
 
 let _withRevive: FailPanelLayout | null = null;
 let _withReviveH = -1;
+let _withReviveCalm: FailPanelLayout | null = null;
+let _withReviveCalmH = -1;
+let _calmOnly: FailPanelLayout | null = null;
+let _calmOnlyH = -1;
 let _retryOnly: FailPanelLayout | null = null;
 let _retryOnlyH = -1;
 
 /**
  * @param reviveAvailable when false, only the retry button is laid out
  *   (`REVIVE_MAX_PER_LEVEL` already used).
+ * @param calmOfferAvailable `[WXG-T-1270]` 失败面板是否还出「从容一局」大钮
+ *   （连败 ≥2 门，真源 = `BeadsGame.calmOfferAvailable`）；与 revive 组成 2×2 四态缓存。
  */
-export function failPanelLayout(reviveAvailable: boolean): FailPanelLayout {
+export function failPanelLayout(reviveAvailable: boolean, calmOfferAvailable = false): FailPanelLayout {
   const h = liveDesignHeight();
   if (reviveAvailable) {
+    if (calmOfferAvailable) {
+      if (_withReviveCalm && _withReviveCalmH === h) return _withReviveCalm;
+      _withReviveCalm = buildCalmLayout(true);
+      _withReviveCalmH = h;
+      return _withReviveCalm;
+    }
     if (_withRevive && _withReviveH === h) return _withRevive;
     _withRevive = buildLayout(true);
     _withReviveH = h;
     return _withRevive;
   }
+  if (calmOfferAvailable) {
+    if (_calmOnly && _calmOnlyH === h) return _calmOnly;
+    _calmOnly = buildCalmLayout(false);
+    _calmOnlyH = h;
+    return _calmOnly;
+  }
   if (_retryOnly && _retryOnlyH === h) return _retryOnly;
   _retryOnly = buildLayout(false);
   _retryOnlyH = h;
   return _retryOnly;
+}
+
+/** `[WXG-T-1270]` 从容一局大钮几何（medium 内容区 292：顶距 12 + 续时 154 + 间隔 18 + 从容 96 = 280 ≤ 292）。 */
+const CALM_BTN_TOP = 12;
+const CALM_BTN_GAP = 18;
+const CALM_BTN_H = 96;
+
+/**
+ * `[WXG-T-1270]` 含「从容一局」钮的失败面板（模版 `medium`，底双钮同 {@link buildLayout}）：
+ * - 有续时钮：续时钮顶距 12，从容钮（高 96）随其下（间隔 18）；
+ * - 无续时钮：从容钮复用续时大钮几何（426×154）垂直居中于内容区。
+ * 副标不印（大钮档无「本关已续时」行）。
+ */
+function buildCalmLayout(withRevive: boolean): FailPanelLayout {
+  const g = TIMEOUT_GEO;
+  const dlg = computeDialogLayout('medium', 2, false);
+  const content = dlg.content;
+  const plate = boxToRect(dlg.plate);
+  const cx = content.x + content.w / 2;
+  const buttons: FailPanelButton[] = [];
+
+  if (withRevive) {
+    buttons.push({ id: 'revive', rect: rect(cx - g.continueBtn.w / 2, content.y + CALM_BTN_TOP, g.continueBtn.w, g.continueBtn.h) });
+    const calmY = content.y + CALM_BTN_TOP + g.continueBtn.h + CALM_BTN_GAP;
+    buttons.push({ id: 'calm-retry', rect: rect(cx - g.continueBtn.w / 2, calmY, g.continueBtn.w, CALM_BTN_H) });
+  } else {
+    const calmY = content.y + (content.h - g.continueBtn.h) / 2;
+    buttons.push({ id: 'calm-retry', rect: rect(cx - g.continueBtn.w / 2, calmY, g.continueBtn.w, g.continueBtn.h) });
+  }
+  // 底部左右双钮（参考暂停对话框）：左「重试本关」、右「回主菜单」，直取模版钮行（216×76 距 24）。
+  const rowBtns = dlg.buttons;
+  buttons.push({ id: 'retry', rect: boxToRect(rowBtns[0]!.hit) });
+  buttons.push({ id: 'menu', rect: boxToRect(rowBtns[1]!.hit) });
+
+  // 无关闭叉（dialog-unified-spec §1 C 类强决策）；保留空矩形以维持接口签名兼容。
+  const zeroRect = rect(0, 0, 0, 0);
+
+  return {
+    panel: plate,
+    buttons,
+    dismissRect: zeroRect,
+    dismissHitRect: zeroRect,
+    subtitle: '',
+    subtitleY: content.y + content.h / 2,
+    hintY: plate.yMin + 27,
+  };
 }
 
 function buildLayout(withRevive: boolean): FailPanelLayout {
@@ -112,8 +176,8 @@ function buildLayout(withRevive: boolean): FailPanelLayout {
   };
 }
 
-export function hitFailPanel(x: number, y: number, reviveAvailable: boolean): FailPanelAction | null {
-  const layout = failPanelLayout(reviveAvailable);
+export function hitFailPanel(x: number, y: number, reviveAvailable: boolean, calmOfferAvailable = false): FailPanelAction | null {
+  const layout = failPanelLayout(reviveAvailable, calmOfferAvailable);
   for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
   }
@@ -188,9 +252,15 @@ const _reviveHintCache = new Map<number, string>();
 /** Button copy — 主行只写动作（稿 `233:39` / 模版底双钮）；「增加多少秒」落在副行 {@link failPanelHint}。 */
 export function failPanelLabel(id: FailPanelAction): string {
   if (id === 'revive') return '继续本关';
+  if (id === 'calm-retry') return FAIL_CALM_BTN_LABEL;
   if (id === 'menu') return '回主菜单';
   return '重试本关';
 }
+
+/** `[WXG-T-1270]` 从容一局钮主行。 */
+export const FAIL_CALM_BTN_LABEL = '从容一局';
+/** `[WXG-T-1270]` 从容一局钮副行（规则摘要：时长 +20% · 星级封顶 1★）。 */
+export const FAIL_CALM_BTN_HINT = '时长+20% · 封顶1★';
 
 /** 续时钮副行文案（按本关实际加秒数生成并缓存，缺省回落 `REVIVE_BONUS_SEC`）。 */
 export function failPanelHint(bonusSec: number = REVIVE_BONUS_SEC): string {

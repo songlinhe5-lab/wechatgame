@@ -39,6 +39,8 @@ export interface CrashSnapshotHost {
   readonly powerups: PowerupSystem;
   mode: GameMode;
   levelIndex: number;
+  /** §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：capture 读 / apply 写回（接线 `BeadsGame._calmMode`）。 */
+  calmMode: boolean;
   pauseIntent: 'manual' | 'system' | null;
   reviveCount: number;
   reviveBonusSec: number;
@@ -180,6 +182,8 @@ export class CrashSnapshotIO {
       powerupUses: h.powerups.usedThisLevel,
       reviveCount: h.reviveCount,
       reviveBonusSec: h.reviveBonusSec,
+      // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：从容标入快照防杀进程恢复绕过 1★ 封顶。
+      calmMode: h.calmMode,
       sprint:
         h.mode === 'sprint'
           ? {
@@ -272,6 +276,9 @@ export class CrashSnapshotIO {
 
     h.reviveCount = snapshot.reviveCount;
     h.reviveBonusSec = snapshot.reviveBonusSec;
+    // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：写回置于 `setupLevel`/`loadStage` **之后**
+    //（装配会复位 `_calmMode = false`，先写必被覆盖）；老快照缺字段 ⇒ 降级 false。
+    h.calmMode = snapshot.calmMode === true;
     h.isNewBest = false;
     return true;
   }

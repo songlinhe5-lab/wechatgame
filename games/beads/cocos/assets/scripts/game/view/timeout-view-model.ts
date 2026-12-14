@@ -12,6 +12,7 @@ import type { BeadsSnapshot } from '../game/state';
 import type { ModalPhase } from '../../framework/index';
 import { reviveBonusFor } from '../config/tuning';
 import {
+    FAIL_CALM_BTN_HINT,
     FAIL_CONFIRM_NO,
     FAIL_CONFIRM_TITLE,
     FAIL_CONFIRM_YES,
@@ -27,7 +28,7 @@ import {
 import type { PanelRect } from '../systems/pause-panel';
 import { pressOffset } from './ui-theme';
 
-/** 单枚钮的展示数据（3 个预分配槽，逐帧覆写）。 */
+/** 单枚钮的展示数据（4 个预分配槽，逐帧覆写：revive / calm-retry / retry / menu）。 */
 export interface TimeoutButtonViewModel {
     readonly id: FailPanelAction;
     /** 绘制与命中共用的框（引用 `failPanelLayout` 缓存，⛔ 不复制）。 */
@@ -50,6 +51,8 @@ export interface TimeoutViewModel {
     readonly plate: PanelRect;
     /** `[WXG-T-1222]` 包 3：档位（`true` = medium 可续时 / `false` = short 仅重试，模版选档单源）。 */
     readonly reviveAvailable: boolean;
+    /** `[WXG-T-1270]` 「从容一局」钮可见门（`true` = medium 含 calm 大钮，模版选档单源）。 */
+    readonly calmOfferAvailable: boolean;
     /** `[WXG-T-1222]` 包 3：Q 弹动效相位/进度（`BeadsGame._failModal` 快照投影，恒名 `modalState` §20-3）。 */
     readonly modalState: ModalPhase;
     readonly modalProgress: number;
@@ -63,7 +66,7 @@ export interface TimeoutViewModel {
     /** 一次性提示（广告不可用等；`''` = 不画）。 */
     readonly hint: string;
     readonly largeText: boolean;
-    /** 预分配 3 槽，但只画 `buttonCount` 个（⛔ 不把陈旧槽画出来）。 */
+    /** 预分配 4 槽，但只画 `buttonCount` 个（⛔ 不把陈旧槽画出来）。 */
     readonly buttonCount: number;
     readonly buttons: readonly TimeoutButtonViewModel[];
     /** dismiss ✕ 按下态。 */
@@ -94,11 +97,11 @@ const EMPTY_RECT: PanelRect = { xMin: 0, yMin: 0, xMax: 0, yMax: 0 };
 /** 预分配一张 VM（模块级一次；⛔ 每帧不得新建）。 */
 export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
     const buttons: Mutable<TimeoutButtonViewModel>[] = [];
-    for (let i = 0; i < 3; i += 1) {
+    for (let i = 0; i < 4; i += 1) {
         buttons.push({ id: 'retry', rect: EMPTY_RECT, label: '', hint: '', disabled: false, pressed: false, pressDy: 0 });
     }
     return {
-        plate: EMPTY_RECT, reviveAvailable: false, modalState: 'closed', modalProgress: 0,
+        plate: EMPTY_RECT, reviveAvailable: false, calmOfferAvailable: false, modalState: 'closed', modalProgress: 0,
         title: '', subtitle: '', subtitleY: 0, hintY: 0, hint: '',
         largeText: false, buttonCount: 0, buttons,
         dismissPressed: false,
@@ -124,9 +127,10 @@ export function createTimeoutViewModel(): Mutable<TimeoutViewModel> {
  * （文案全是模块级常量或同一引用；`pressOffset` 返回数）。
  */
 export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: BeadsSnapshot): void {
-    const layout = failPanelLayout(snap.reviveAvailable);
+    const layout = failPanelLayout(snap.reviveAvailable, snap.calmOfferAvailable);
     vm.plate = layout.panel;
     vm.reviveAvailable = snap.reviveAvailable;
+    vm.calmOfferAvailable = snap.calmOfferAvailable;
     // `[WXG-T-1222]` 包 3：Q 弹动效同源投影（`BeadsGame._failModal`；confirm 态共用同一时钟）。
     vm.modalState = snap.failModalState;
     vm.modalProgress = snap.failProgress;
@@ -144,7 +148,9 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
         slot.id = b.id;
         slot.rect = b.rect;
         slot.label = failPanelLabel(b.id);
-        slot.hint = b.id === 'revive' ? failPanelHint(reviveBonusFor(snap.timeTotal)) : '';
+        slot.hint = b.id === 'revive'
+            ? failPanelHint(reviveBonusFor(snap.timeTotal))
+            : b.id === 'calm-retry' ? FAIL_CALM_BTN_HINT : '';
         slot.disabled = b.id === 'revive' && snap.watchingAd;
         slot.pressed = snap.pressedButton === b.id;
         slot.pressDy = pressOffset(slot.pressed, snap.reduceMotion);

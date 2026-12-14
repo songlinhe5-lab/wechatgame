@@ -21,6 +21,8 @@ export interface PanelRouterHost {
   readonly mode: GameMode;
   /** 失败面板是否还有复活次数（`_reviveCount < REVIVE_MAX_PER_LEVEL`）。 */
   readonly reviveAvailable: boolean;
+  /** `[WXG-T-1270]` 失败面板是否出「从容一局」钮（连败 ≥2 门，真源 = `BeadsGame.calmOfferAvailable`）。 */
+  readonly calmOfferAvailable: boolean;
   /** Fail 弹窗放弃确认态（confirm dialog 叠显）。 */
   readonly failConfirming: boolean;
   readonly levelCount: number;
@@ -32,6 +34,8 @@ export interface PanelRouterHost {
   sfx(clipId: string): void;
   startNormal(): void;
   retryLevel(): void;
+  /** `[WXG-T-1270]` 「从容一局」重开（时钟 ×1.20 钳 1200、星级封顶 1★；见 `BeadsGame.retryLevel`）。 */
+  retryLevelCalm(): void;
   requestRevive(): void;
   advanceAfterClear(): void;
   startSprintRun(): void;
@@ -88,10 +92,15 @@ export class PanelRouter {
           }
           return false; // confirm 态吞掉板外点击
         }
-        const action = hitFailPanel(x, y, h.reviveAvailable);
+        const action = hitFailPanel(x, y, h.reviveAvailable, h.calmOfferAvailable);
         if (action === 'revive') {
           h.sfx(AUDIO_CLIP_UI_TAP);
           h.requestRevive();
+          return true;
+        }
+        if (action === 'calm-retry') {
+          h.sfx(AUDIO_CLIP_UI_TAP);
+          h.retryLevelCalm();
           return true;
         }
         if (action === 'retry') {

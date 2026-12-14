@@ -65,7 +65,7 @@ export const COPY_TOKENS = Object.freeze({
     powerup_buy_confirm_title: '再用一次？',
     /**
      * `tokens.md §7` **新增**（2026-12-08 · WXG-T-1214，包 D §7-③ 拍板「标题静态 + 单独一行价格读数」）：
-     * 道具购买确认弹窗**价格读数行**。`{n}` = 单价（`POWERUP_BUY_PRICE_*` = 20/30/45），
+     * 道具购买确认弹窗**价格读数行**。`{n}` = 单价（`POWERUP_BUY_PRICE_*` = 150/80/60，§3.6 v2.23 梯度），
      * **渲染期替换**，余字不改。措辞 = 原拍板件「花 {n} 豆再用？」拆行保留原文（用户 2026-12-08 裁）。
      */
     powerup_buy_confirm_price: '花 {n} 豆',

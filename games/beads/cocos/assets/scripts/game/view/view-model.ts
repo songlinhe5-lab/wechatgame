@@ -601,6 +601,8 @@ let _sprintLayout: ReturnType<typeof sprintSettleLayout> | null = null;
 
 // ── [WXG-T-1247] 包 2 对局侧内容区暖木色（单源 = wood-palette；模块级预派生 ⇒ 热路径零分配）。
 const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
+/** `[WXG-T-1270]` 从容一局结算说明行（星级封顶摘要；替代「再快N秒」差距提示，模块级常量 ⇒ 零分配）。 */
+const CALM_SETTLE_HINT = '从容一局 · 封顶1★';
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
@@ -987,7 +989,16 @@ function drawClearContent(
       shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
     // 只在「未满 3★」时提示差距；续时局不印（星级与用时无关）。
-    if (!snap.revived && snap.clearStars < 3) {
+    // `[WXG-T-1270]` 从容一局：星级封顶 1★ ⇒ 差距提示无意义，改印规则摘要行（同锚同色）。
+    if (snap.calmMode) {
+      b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
+        fill: GOLD_ACCENT,
+        font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+      });
+    } else if (!snap.revived && snap.clearStars < 3) {
       const nextTier = snap.clearStars + 1;
       const need = tierSecondsFor(critLevel.time, nextTier, critLevel.starTierK);
       const gap = Math.max(0, Math.ceil(elapsedRaw - need));

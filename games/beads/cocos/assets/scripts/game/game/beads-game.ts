@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -364,6 +364,31 @@ export class BeadsGame {
   /** 本局档位（1/2/3）。view / 测试只读。 */
   get tierThisLevel(): number {
     return this._tierThisLevel;
+  }
+  /**
+   * §3.5/§3.7 v2.23（从容一局，WXG-T-1270）连败记账 + 本局从容标记（**纯内存**，
+   * ⛔ 不入长期存档 `save-schema.ts`，也不入回放镜像）。记账仅普通模式、非回放沙箱
+   * 进 `game-over` 时更新（`game-over` onEnter）；过关（`level-clear`）清零；
+   * `_setupLevel` 装配换关（key 不同）清零、同关重试保留。
+   */
+  private _failStreakLevelKey = '';
+  private _failStreakCount = 0;
+  /** 本局是否从容一局（`retryLevel(true)` 且达阈值时开启；普通局 / 换关一律 `false`）。 */
+  private _calmMode = false;
+  /** 本局是否从容一局（只读：视图据 `snap.calmMode` 切关标后缀与结算提示行）。 */
+  get calmMode(): boolean {
+    return this._calmMode;
+  }
+  /**
+   * 失败面板「从容一局」可选钮的资格门（§3.5 v2.23）：`mode === 'normal'` 且非回放沙箱、
+   * 有连败记账、记账关 = 当前关、连败 ≥ `CALM_MODE_FAIL_STREAK`。未达阈值时
+   * `retryLevel(true)` 静默按普通局重开（⛔ 外部不可强开从容一局）。
+   */
+  get calmOfferAvailable(): boolean {
+    if (this._mode !== 'normal' || this._replaySandbox) return false;
+    if (this._failStreakLevelKey === '' || this._failStreakCount < CALM_MODE_FAIL_STREAK) return false;
+    const level = this._levels[this._levelIndex];
+    return level !== undefined && this._failStreakLevelKey === levelIdOf(level);
   }
   /** Read-only horizontal board camera offset in design units (for diagnostics/motion probes). */
   get boardCameraOffsetX(): number {
@@ -803,6 +828,9 @@ export class BeadsGame {
       // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（投影归一 0..1）。
       get locateHintCooldownMs() { return self._locateCooldownMs; },
       get mode() { return self._mode; },
+      // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局从容标 + 失败面板资格门（只读投影源）。
+      get calmMode() { return self._calmMode; },
+      get calmOfferAvailable() { return self.calmOfferAvailable; },
       get assist() { return self._assist; },
       // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
       get assistAdsLeft() { return self.assistAdsLeft; },
@@ -1003,6 +1031,8 @@ export class BeadsGame {
       // [WXG-T-1189] 同 HudRouter 口径：禅意下扩槽钮热区与显隐一并失效。
       get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand; },
       get reviveAvailable() { return self._reviveAvailable(); },
+      // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板「从容一局」钮命中门（与视图同源）。
+      get calmOfferAvailable() { return self.calmOfferAvailable; },
       // `[WXG-T-1191]` 结算 2× 钮与回放钮的命中门（与视图 `clearReplayAvailable` 同口径，冻结表索引位）。
       get clearDoubleAvailable() { return self.clearDoubleAvailable; },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
@@ -1021,6 +1051,9 @@ export class BeadsGame {
     this._panelRouter = new PanelRouter({
       get mode() { return self._mode; },
       get reviveAvailable() { return self._reviveAvailable(); },
+      // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板透传资格门 + calm-retry 路由入口。
+      get calmOfferAvailable() { return self.calmOfferAvailable; },
+      retryLevelCalm() { self.retryLevel(true); },
       get failConfirming() { return self._failConfirming; },
       get levelCount() { return self._levels.length; },
       // `[WXG-T-923]` 命中已不依赖布局（按钮固定几何）⇒ 本层不再需要 finish 范围字段。
@@ -1073,6 +1106,9 @@ export class BeadsGame {
       get powerups() { return self._powerups; },
       get mode() { return self._mode; },
       set mode(v: GameMode) { self._mode = v; },
+      // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：崩溃快照保真（capture 写 / apply 置 `setupLevel` 后写回）。
+      get calmMode() { return self._calmMode; },
+      set calmMode(v: boolean) { self._calmMode = v; },
       get levelIndex() { return self._levelIndex; },
       set levelIndex(v: number) { self._levelIndex = v; },
       get pauseIntent() { return self._pauseIntent; },
@@ -2743,11 +2779,17 @@ export class BeadsGame {
    * Retry after game over: normal → same level fresh; sprint → new run.
    * `[WXG-T-226]` 也作结算面板「重玩」腿（phase `level-clear` 入口，用户 2026-12-02 裁 A：
    * 同走 `_gateRunStart` 再扣 1 心）。
+   *
+   * **§3.5/§3.7 v2.23（从容一局，WXG-T-1270）**：`calmMode = true` 且 `calmOfferAvailable`
+   * （同普通关连败 ≥ `CALM_MODE_FAIL_STREAK`）⇒ 以从容一局重启（本局 1★ 时钟 ×1.20、
+   * 星级硬封顶 1★）。未达资格**静默退回普通局**（⛔ 外部不可强开）；普通局 / 换关一律
+   * `_calmMode = false`。0 心走广告加心续体路径时从容意图不跨广告保留（续体按普通重开）。
    */
-  retryLevel(): boolean {
+  retryLevel(calmMode = false): boolean {
     if (this._machine.current !== 'game-over' && this._machine.current !== 'level-clear') return false;
     // §3.14：普通局重开 = 新局开局，扣 1 心；0 心 → 看广告加心再重试（冲刺消耗不冻结，不设门）。
     if (this._mode === 'normal' && !this._gateRunStart(() => this.retryLevel())) return false;
+    const useCalm = calmMode && this.calmOfferAvailable;
     this._watchingAd = false;
     this._failHint = '';
     // [WXG-T-1191] 重玩本关 = 本局结束 ⇒ 单局试用回退（§3.4.1；⛔ 动 settings/存档）。
@@ -2758,9 +2800,20 @@ export class BeadsGame {
     this._sprintSettle.close(); // 冲刺结算淡出由 `update()` 跑完（与其余面板同判例）
     if (this._mode !== 'zen' && this._mode !== 'daily') this._crashIO.clear(); // D-03：重开本局 ⇒ 旧快照失效；[WXG-T-1189/1190] 禅意/每日不清普通关残局
     if (this._mode === 'sprint') {
+      this._calmMode = false; // 冲刺恒非从容局（§3.5 隔离）
       this._setupSprintRun();
     } else {
-      this._setupLevel(this._levelIndex);
+      this._setupLevel(this._levelIndex); // 装配内已按普通局置 `_calmMode = false`
+      if (useCalm) {
+        // 从容一局覆写（§3.5 v2.23）：档位钉 1★、时钟 = `calmSecondsFor`（`_debugPlaytest`
+        // 5× 倍率叠在其上，口径同 `baseSec` 腿）。连败记账已由装配（同关 key）保留。
+        this._calmMode = true;
+        this._tierThisLevel = 1;
+        const calmLevel = this._levels[this._levelIndex]!;
+        const debugAllowed = this._services?.env?.debugAllowed ?? true;
+        const calmSec = calmSecondsFor(calmLevel.time, calmLevel.starTierK);
+        this._timer.reset(debugAllowed && this._debugPlaytest ? Math.max(300, calmSec * 5) : calmSec);
+      }
     }
     this._machine.transition('playing');
     return true;
@@ -3273,6 +3326,9 @@ export class BeadsGame {
           // medium 触觉不得泄漏到通关面板期（引爆通道让位给 G4 过关波浪）。
           game._fx.clearColorWavePending();
           game._clearDoubled = false; // [WXG-T-1191] 2× 领豆防重刷标志随每次结算复位（§3.3.3，含 zen/daily 腿）
+          // §3.5 v2.23（从容一局，WXG-T-1270）：过关清零连败记账（§3 冻结口径，不限模式）。
+          game._failStreakCount = 0;
+          game._failStreakLevelKey = '';
           // `[WXG-T-1189 · TODO-MT-03]` 禅意过关独占分支（spec §3.1 Q2/Q3=A）：完整走
           // 1400ms 烫熨演出 + 面板，但⛔ 发豆 / 写星 / 首通 / 品质分 / 解锁 / 写档 /
           // 榜单 / 清崩溃快照 / `level:cleared`（LV-04 样本与 analytics 零污染）。
@@ -3335,6 +3391,7 @@ export class BeadsGame {
             game._tierThisLevel,
             game.revived,
             level.starTierK, // §3.7 v1.86 单关三档系数（如 boss 关 3★ 必须开 48 槽）
+            game._calmMode, // §3.7 v2.23（WXG-T-1270）：从容一局星级硬封顶 1★
           );
           // §3.14 v1.90：`prevStars` 必须在**写星之前**取（下面写星是 `Math.max`，写后就恒 ≥1）。
           const li = game._levelIndex;
@@ -3430,6 +3487,15 @@ export class BeadsGame {
             return;
           }
           const levelId = game._mode === 'sprint' ? 'sprint' : levelIdOf(game._levels[game._levelIndex]!);
+          // §3.5 v2.23（从容一局连败记账，WXG-T-1270）：仅普通模式、非回放沙箱；同关递增、异关重置。
+          // `currentKey` = `levelIdOf`（关表稳定身份，与 `_levelKeys` 镜像同源；纯内存不入存档）。
+          if (game._mode === 'normal' && !game._replaySandbox) {
+            if (game._failStreakLevelKey === levelId) game._failStreakCount += 1;
+            else {
+              game._failStreakLevelKey = levelId;
+              game._failStreakCount = 1;
+            }
+          }
           // `[WXG-T-1180]` 失败 = 截尾样本（校准要用）；sprint 无常规关表 ⇒ timeTotal 回 0。
           game._emit('level:failed', {
             levelId,
@@ -3572,6 +3638,13 @@ export class BeadsGame {
   private _setupLevel(index: number): void {
     const level = this._levels[index];
     if (!level) throw new Error(`Beads: no level at index ${index}`);
+    // §3.5 v2.23（从容一局，WXG-T-1270）：装配即普通局（从容覆写只发生在 `retryLevel(useCalm)` 腿）；
+    // 连败记账随换关清零、同关重试保留（key 真源 = `levelIdOf`，与 `game-over` 记账同源）。
+    this._calmMode = false;
+    if (levelIdOf(level) !== this._failStreakLevelKey) {
+      this._failStreakLevelKey = '';
+      this._failStreakCount = 0;
+    }
     // [WXG-T-1201 · v2.20] 场景 BGM 调度（bgm-remake spec §2 v0.3，`bgmClipForTier` 冻结映射）：
     // 普通关 = 按结构难度 tier 切曲（boss 关强制曲3）；禅意 = 曲2 温和垫底；每日 = 同 tier 口径。
     // 同 clip 零作用（幂等不跳针 A05-22）；无 services（Node 单测/harness 合成档）只记不播。
@@ -3648,6 +3721,7 @@ export class BeadsGame {
 
   /** Fresh sprint run: stage 0 + full countdown. */
   private _setupSprintRun(): void {
+    this._calmMode = false; // §3.5 v2.23：冲刺恒非从容局（`startSprintRun` / 冲刺重开共用复位点）
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._sprintCap = this.tuning.sprintTime;

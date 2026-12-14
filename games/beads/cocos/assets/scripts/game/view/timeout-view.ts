@@ -84,9 +84,14 @@ function drawTimeoutButton(
     const h = frameLen(geo, r.yMax - r.yMin);
     const y = frameY(geo, r.yMin) + b.pressDy;
     const primary = b.id === 'revive';
-    const anchor = primary ? GEO.continueBtn : GEO.retryBtn;
-    const font = frameFont(geo, primary ? UI_FONT.timeoutAction : UI_FONT.timeoutRetry);
-    const titleY = y + h - frameLen(geo, anchor.titleCyDown);
+    // `[WXG-T-1270]` calm 大钮：无稿位图 ⇒ `hintBlue` 纯色面；文字锚随 h/continueBtn.h 同比缩放
+    //（双大钮档钮高 96 < 稿 154，`continueBtn` 锚 yDown 系按 154 档标定）。
+    const calm = b.id === 'calm-retry';
+    const big = primary || calm;
+    const anchor = big ? GEO.continueBtn : GEO.retryBtn;
+    const font = frameFont(geo, big ? UI_FONT.timeoutAction : UI_FONT.timeoutRetry);
+    const anchorScale = calm ? h / GEO.continueBtn.h : 1;
+    const titleY = y + h - frameLen(geo, anchor.titleCyDown * anchorScale);
 
     // EP12-S4 禁用态（广告在播）：面 `woodFaceDisabled` + 字 `woodText`@60%，无描边无投影
     //（screens.md §4 矩阵 T3「禁用」列 = 可点性消失双通道；对比属 R-8 登记豁免）。
@@ -101,16 +106,22 @@ function drawTimeoutButton(
         return;
     }
 
-    const tex = primary ? TIMEOUT_TEXTURES.continueBtn : TIMEOUT_TEXTURES.retryBtn;
-    const bitmap = menuBitmapReady(tex);
-    if (bitmap) {
-        builder.blit(tex, x, y, w, h);
+    let bitmap = false;
+    if (calm) {
+        // 从容一局腿：引导蓝纯色面（亮面 ⇒ 墨换深藏青，口径同 retry 回退腿）。
+        builder.rect(x, y, w, h, { fill: palette.hintBlue, radius: frameLen(geo, GEO.radius.button) });
     } else {
-        // 回退面取既有令牌（成功绿 / 引导蓝）；亮面 ⇒ 墨换深藏青（实测 5.65 / 3.41:1 ✓）。
-        builder.rect(x, y, w, h, {
-            fill: primary ? palette.success : palette.hintBlue,
-            radius: frameLen(geo, GEO.radius.button),
-        });
+        const tex = primary ? TIMEOUT_TEXTURES.continueBtn : TIMEOUT_TEXTURES.retryBtn;
+        bitmap = menuBitmapReady(tex);
+        if (bitmap) {
+            builder.blit(tex, x, y, w, h);
+        } else {
+            // 回退面取既有令牌（成功绿 / 引导蓝）；亮面 ⇒ 墨换深藏青（实测 5.65 / 3.41:1 ✓）。
+            builder.rect(x, y, w, h, {
+                fill: primary ? palette.success : palette.hintBlue,
+                radius: frameLen(geo, GEO.radius.button),
+            });
+        }
     }
     const textX = bitmap ? x + frameLen(geo, anchor.textCx) : x + w / 2;
     const shadow = withAlpha(palette.shadowInk, TEXT_SHADOW_ALPHA);
@@ -119,11 +130,11 @@ function drawTimeoutButton(
         bitmap ? palette.woodText : palette.text,
         palette.plateTitleInk, font, shadow, geo,
     );
-    // 副行只续时钮有（稿 `233:40`）：金墨压深绿 min 4.37 / mean 4.77 ✓（22 bold 属大字号档 ⇒ 门 3:1）；
-    // 描边墨取 `shadowInk`（≈稿 #3B2A05）。
+    // 副行（续时钮稿 `233:40` / calm 钮「时长+20% · 封顶1★」）：金墨压深绿 min 4.37 / mean 4.77 ✓
+    //（22 bold 属大字号档 ⇒ 门 3:1）；描边墨取 `shadowInk`（≈稿 #3B2A05）。
     if (b.hint) {
         drawStrokedText(
-            builder, textX, y + h - frameLen(geo, GEO.continueBtn.hintCyDown), b.hint,
+            builder, textX, y + h - frameLen(geo, GEO.continueBtn.hintCyDown * anchorScale), b.hint,
             bitmap ? STAR_GOLD : palette.text,
             palette.shadowInk, frameFont(geo, UI_FONT.plateSub), shadow, geo,
         );
@@ -204,9 +215,11 @@ let _timeoutPalette: BeadsPalette | null = null;
 function drawTimeoutContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: ModalFrameGeometry): void {
     const vm = _timeoutVm as TimeoutViewModel;
     const palette = _timeoutPalette as BeadsPalette;
-    // 内容腿 ①：续时特化大钮（仅可续时档；「重试本关 / 回主菜单」已弱化为模版底双钮）。
-    if (vm.reviveAvailable && vm.buttonCount > 0 && vm.buttons[0]!.id === 'revive') {
-        drawTimeoutButton(b, vm.buttons[0]!, palette, geo);
+    // 内容腿 ①：特化大钮（revive / calm-retry，按布局单源取前 `buttonCount − 2` 枚；
+    // 「重试本关 / 回主菜单」已弱化为模版底双钮，见 `drawTimeoutView` 的 rowOffset 腿）。
+    const contentCount = vm.buttonCount >= 2 ? vm.buttonCount - 2 : 0;
+    for (let i = 0; i < contentCount; i += 1) {
+        drawTimeoutButton(b, vm.buttons[i]!, palette, geo);
     }
     // 内容腿 ②：说明行「本关已续时」（仅重试档，content 顶下 18；亮木面上单墨够不到
     // 3:1 ⇒ 与钮内字同术式描边垫底。字号随 `largeText`（属说明类，非按钮族）。
@@ -240,8 +253,8 @@ export function drawTimeoutView(
         return;
     }
 
-    // `[WXG-T-1222]` 包 3 + 底双钮弱化：整版切 `drawDialogTemplate`（medium 可续时 / short 仅重试，
-    // 底部左右 2 钮「重试本关 / 回主菜单」参考暂停对话框）；`contentFrame: false`、`clipContent: false`。
+    // `[WXG-T-1222]` 包 3 + 底双钮弱化：整版切 `drawDialogTemplate`（medium 可续时或含从容钮 /
+    // short 仅重试，底部左右 2 钮「重试本关 / 回主菜单」参考暂停对话框）；`contentFrame: false`、`clipContent: false`。
     const rowOffset = vm.buttonCount >= 2 ? vm.buttonCount - 2 : 0;
     for (let i = 0; i < 2; i += 1) {
         const slot = vm.buttons[rowOffset + i];
@@ -254,7 +267,7 @@ export function drawTimeoutView(
     drawDialogTemplate(
         builder,
         palette,
-        computeDialogLayout(vm.reviveAvailable ? 'medium' : 'short', 2, false),
+        computeDialogLayout(vm.reviveAvailable || vm.calmOfferAvailable ? 'medium' : 'short', 2, false),
         {
             titleKey: 'failTimeout',
             title: vm.title,

@@ -29,6 +29,8 @@ import type { BeadsSnapshot } from './state';
 // ─────────────────────────────────────────── 片一 · 对局（play-page HUD / 棋盘 / 托盘）
 export const PLAY_SHARD_FIELDS = [
     'phase', 'phaseElapsed', 'mode',
+    // `[WXG-T-1270]` 从容一局标记（真源 = `BeadsGame._calmMode` ⇒ play 片：关标后缀与结算画「从容一局 · 封顶1★」）。
+    'calmMode',
     'assist',
     'clearReplayAvailable',
     'levelIndex', 'levelId', 'levelName', 'levelCount',
@@ -80,6 +82,8 @@ export const PANEL_SHARD_FIELDS = [
     'sprintRunBestStage', 'sprintRunBestStreak',
     'banner', 'subBanner', 'bootError',
     'reviveAvailable', 'revived', 'watchingAd', 'failHint', 'failConfirming', 'failOverlayActive',
+    // `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable` ⇒ 面板片）。
+    'calmOfferAvailable',
     // `[WXG-T-1248]` 托管激励日限余量（真源 = `BeadsGame.assistAdsLeft` ⇒ 面板片：暂停钮副文案消费）。
     'assistAdsLeft',
     // `[WXG-T-432]` S-3 好友榜面板只读视图（真源 = `RankPanel.view()`）⇒ 面板侧。

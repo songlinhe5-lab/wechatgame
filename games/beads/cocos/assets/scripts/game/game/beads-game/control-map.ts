@@ -56,6 +56,8 @@ export interface ControlMapHost {
   readonly trayCanExpand: boolean;
   /** 失败面板是否还有复活次数。 */
   readonly reviveAvailable: boolean;
+  /** `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable`）。 */
+  readonly calmOfferAvailable: boolean;
   /** `[WXG-T-1191]` 结算 2× 领豆钮可点态（真源 = `BeadsGame.clearDoubleAvailable`）。 */
   readonly clearDoubleAvailable: boolean;
   /** `[WXG-T-1191]` 有可播上一局录像 ⇒ 回放钮进命中（与视图 `clearReplayAvailable` 同门）。 */
@@ -126,7 +128,7 @@ export class ControlMap {
         return '';
       }
       if (this._host.mode === 'sprint') return this._host.sprintSettle.hitTest(x, y) ?? '';
-      return hitFailPanel(x, y, this._host.reviveAvailable) ?? '';
+      return hitFailPanel(x, y, this._host.reviveAvailable, this._host.calmOfferAvailable) ?? '';
     }
     return '';
   }
@@ -182,7 +184,7 @@ export class ControlMap {
         for (const b of failConfirmLayout().buttons) if (rectContains(b.rect, x, y)) return b.id;
         return null;
       }
-      return hitFailPanel(x, y, this._host.reviveAvailable);
+      return hitFailPanel(x, y, this._host.reviveAvailable, this._host.calmOfferAvailable);
     }
     return null;
   }

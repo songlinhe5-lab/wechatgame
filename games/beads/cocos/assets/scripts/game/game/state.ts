@@ -102,6 +102,13 @@ export interface BeadsSnapshot {
    */
   assist: 'off' | 'bot';
 
+  /**
+   * §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局是否从容一局（`retryLevel(true)` 达
+   * 连败阈值开启；换关 / 普通重开一律 `false`，真源 = `BeadsGame._calmMode`）。
+   * 视图据此给关标追加「从容一局」后缀、结算页切封顶提示行；`false` 时视图逐字节零变化。
+   */
+  calmMode: boolean;
+
   /** EP15-S4：真有可播「上一局」录像（结算面板回放钮的显隐）。 */
   clearReplayAvailable: boolean;
   levelIndex: number;
@@ -294,6 +301,12 @@ export interface BeadsSnapshot {
 
   /** Ordinary GAME_OVER: the fail overlay may still offer a revive. */
   reviveAvailable: boolean;
+  /**
+   * §3.5 v2.23（从容一局，WXG-T-1270）：失败面板「从容一局」可选钮的资格门
+   * （同普通关连败 ≥ `CALM_MODE_FAIL_STREAK`；真源 = `BeadsGame.calmOfferAvailable`）。
+   * `false` 时失败面板布局与命令流逐字节零变化。
+   */
+  calmOfferAvailable: boolean;
   /** True after a successful fail-page revive this attempt. */
   revived: boolean;
   /** True while a fail-page ad `show()` is in flight. */
@@ -328,7 +341,7 @@ export interface BeadsSnapshot {
   powerupHint: string;
   /**
    * 道具购买确认弹窗（`ux-spec §3.7`，§3.6 v1.80 豆子出口）：**>0 = 打开**，值为该型单价
-   * （20/30/45，视图直接印在标题里）；`0` = 关闭。**只读**：开关一律由 game 侧写。
+   *（150/80/60 梯度查表，视图直接印在价格行）；`0` = 关闭。**只读**：开关一律由 game 侧写。
    */
   buyConfirmPrice: number;
   /**
@@ -658,6 +671,7 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     phaseElapsed: 0,
     mode: 'normal',
     assist: 'off',
+    calmMode: false, // [WXG-T-1270] 从容一局初值 false（静态默认帧零图元）。
     clearReplayAvailable: false,
     levelIndex: 0,
     levelId: '',
@@ -774,6 +788,7 @@ function createPanelShard(): SnapshotPanel {
     subBanner: '',
     bootError: '',
     reviveAvailable: false,
+    calmOfferAvailable: false, // [WXG-T-1270] 从容一局资格门初值 false（默认态零漂移）。
     revived: false,
     watchingAd: false,
     assistAdsLeft: ASSIST_AD_DAILY_LIMIT,

@@ -22,7 +22,9 @@ import { createRng, type Rng, type RewardedAdProvider } from '@wxgame/framework'
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import {
   AD_PLACEMENTS,
-  POWERUP_BUY_PRICE,
+  POWERUP_BUY_PRICE_RANDOM,
+  POWERUP_BUY_PRICE_TRAY,
+  POWERUP_BUY_PRICE_WINDOW,
   POWERUP_FREE_USES,
   POWERUP_TYPES,
   RANDOM_RESTORE_COUNT,
@@ -858,10 +860,12 @@ describe('§3.6 v1.95 · 豆子购买（§8-18 / §8-31：统一 100 豆、不�
     expect(sys.freeUses('windowRestore')).toBe(0); // ⛔ 不回满
   });
 
-  it('三件统一 100 豆（§3.6 v1.95 冻结）', () => {
-    expect(powerupBuyPrice('windowRestore')).toBe(POWERUP_BUY_PRICE);
-    expect(powerupBuyPrice('randomRestore')).toBe(100);
-    expect(powerupBuyPrice('trayRestore')).toBe(100);
-    expect(POWERUP_BUY_PRICE).toBe(100);
+  it('三型梯度 150 / 80 / 60（§3.6 v2.23 冻结，WXG-T-1270）', () => {
+    expect(powerupBuyPrice('windowRestore')).toBe(POWERUP_BUY_PRICE_WINDOW);
+    expect(powerupBuyPrice('randomRestore')).toBe(POWERUP_BUY_PRICE_RANDOM);
+    expect(powerupBuyPrice('trayRestore')).toBe(POWERUP_BUY_PRICE_TRAY);
+    expect(POWERUP_BUY_PRICE_WINDOW).toBe(150);
+    expect(POWERUP_BUY_PRICE_RANDOM).toBe(80);
+    expect(POWERUP_BUY_PRICE_TRAY).toBe(60);
   });
 });

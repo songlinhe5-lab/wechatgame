@@ -151,6 +151,10 @@ export interface SnapshotSource {
     readonly bootErrors: readonly string[];
     readonly reviveCount: number;
     readonly watchingAd: boolean;
+    /** `[WXG-T-1270]` 从容一局进行中标记（真源 = `BeadsGame._calmMode`，投影只抄）。 */
+    readonly calmMode: boolean;
+    /** `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable`，判据在主类）。 */
+    readonly calmOfferAvailable: boolean;
     /** `[WXG-T-1248]` 今日托管激励余量（真源 = `BeadsGame.assistAdsLeft`）。 */
     readonly assistAdsLeft: number;
     readonly failHint: string;
@@ -234,6 +238,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.phase = src.machine.current;
     s.phaseElapsed = src.machine.elapsed;
     s.mode = src.mode;
+    // `[WXG-T-1270]` 从容一局标记随模式一起进 play 片（关标后缀与结算画「从容一局 · 封顶1★」）。
+    s.calmMode = src.calmMode;
     s.assist = src.assist;
     // [WXG-T-1189] 禅意局零回放入口（不覆盖普通关 lastRecording 的展示位）。
     // [WXG-T-1190] 每日局同判例：零回放入口。
@@ -518,6 +524,8 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
         src.machine.current === 'game-over' && src.mode === 'normal' && src.reviveCount < REVIVE_MAX_PER_LEVEL
         && src.reviveAdUsable; // WXG-T-470：无广告位 ⇒ 只出重试钮（X-07 选 B）
     s.revived = src.reviveCount > 0;
+    // `[WXG-T-1270]` 「从容一局」钮可见门（判据在 `BeadsGame`，投影只抄）。
+    s.calmOfferAvailable = src.calmOfferAvailable;
     s.watchingAd = src.watchingAd;
     // `[WXG-T-1248]` 托管激励日限余量（暂停面板副文案真源；未注入句柄 = 满额兼容档）。
     s.assistAdsLeft = src.assistAdsLeft;

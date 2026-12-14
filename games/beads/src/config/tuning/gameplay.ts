@@ -456,13 +456,21 @@ export const POWERUP_FREE_USES = 1;
  */
 export const AD_PLACEMENTS = 4;
 /**
- * 豆子购买单价（§3.6 v1.95，WXG-T-419，用户 2026-10-26 拍板）。
- * ~~v1.80 定标「最低档消耗品 ≤ 0.5 天免费产出」（20/30/45）~~ ⛔ 已作废（K-053
- * 划线留档）：三件统一 **100** = 高端选项，判据 = 普通关「免费 1 次 + 全部必要
- * 购买」总成本 > 首通 90 豆（不许首通赚豆，逐关核验见 `powerups-v2 §5.3`）。
+ * 豆子购买单价（§3.6，用户拍板）。
+ *
+ * ~~v1.80 定标「最低档消耗品 ≤ 0.5 天免费产出」（20/30/45）~~ ⛔ 已作废（K-053 划线留档）。
+ * ~~**v1.95 三件统一 100**（WXG-T-419）~~ ⛔ **v2.23 划线退役**（WXG-T-1270，用户 2026-12-10
+ * 拍板 D-3 选甲恢复三档梯度 150 / 80 / 60，systems-index §3.6；单值常量按 K-053 划线退役、
+ * ⛔ 不保留两套并行价格真源）。判据 = 普通关「免费 1 次 + 全部必要购买」总成本 > 首通 90 豆
+ *（不许首通赚豆，207 关复跑 0 违例见 `phase1-p0-bot-sim-20261210.md §1`）。
  * 购买**不设次数上限**，价格是唯一门槛（v2.1 裁定 C）。
  */
-export const POWERUP_BUY_PRICE = 100;
+/** 熨贴片（`windowRestore`）豆子购买单价（§3.6 v2.23 原子行，WXG-T-1270）。 */
+export const POWERUP_BUY_PRICE_WINDOW = 150;
+/** 抖豆筛（`randomRestore`）豆子购买单价（§3.6 v2.23 原子行）。 */
+export const POWERUP_BUY_PRICE_RANDOM = 80;
+/** 扫豆刷（`trayRestore`）豆子购买单价（§3.6 v2.23 原子行）。 */
+export const POWERUP_BUY_PRICE_TRAY = 60;
 /**
  * ~~每关豆子购买合计上限~~ / ~~每型每关子限~~ ⛔ v1.95 作废（WXG-T-429 冻结表
  * 已划线）：「不设上限、只靠价格」为用户明示取舍。死值删除（无复用前景），
@@ -483,9 +491,15 @@ export const ASSIST_STOPPED_HINT_MS = 2000;
 /** A powerup identity — the frozen tuple's element type. */
 export type PowerupType = (typeof POWERUP_TYPES)[number];
 
-/** 某型道具的豆子购买单价（唯一取价点：logic 与 view 都读这里）。v1.95：三件统一 100。 */
-export function powerupBuyPrice(_type: PowerupType): number {
-  return POWERUP_BUY_PRICE;
+/**
+ * 冻结价格查表（§3.6 v2.23，WXG-T-1270）：三型梯度 150 / 80 / 60。
+ * 梯度真源只在上方三原子行，本表纯派生（K-174：能派生不另写第二份数值）。
+ */
+export const POWERUP_BUY_PRICES: Readonly<Record<PowerupType, number>> = Object.freeze({ windowRestore: POWERUP_BUY_PRICE_WINDOW, randomRestore: POWERUP_BUY_PRICE_RANDOM, trayRestore: POWERUP_BUY_PRICE_TRAY });
+
+/** 某型道具的豆子购买单价（唯一取价点：logic 与 view 都读这里）。v2.23：查表返回三档梯度。 */
+export function powerupBuyPrice(type: PowerupType): number {
+  return POWERUP_BUY_PRICES[type];
 }
 
 // ──────────────────────────────────────────────────────── §3.11 fail revive
@@ -639,6 +653,37 @@ export function nextTierFor(starsThisLevel: number): number {
   const bySelf = Math.floor(starsThisLevel) + 1;
   return Math.max(1, Math.min(STAR_TIER_COUNT, bySelf));
 }
+
+// ───────────────────────── §3.5 / §3.7 v2.23 从容一局（WXG-T-1270，用户 2026-12-10 拍板 D-6）
+/**
+ * 同一普通关连续超时失败触发「从容一局」的阈值（§3.5 v2.23 原子行）。
+ * 连败记账**纯内存**（⛔ 不入长期存档 `save-schema.ts`）；仅 `mode === 'normal'` 且非回放
+ * 沙箱进 `game-over` 时记账；过关清零、装配换关清零；`daily` / `zen` / `sprint` 恒不触发。
+ */
+export const CALM_MODE_FAIL_STREAK = 2;
+/**
+ * 从容一局 1★ 时钟放大倍率（§3.5 v2.23 原子行）：`calmSecondsFor = min(round(T₁ × 本值),
+ * LEVEL_TIME_MAX)`。⛔ **运行期局内缩放，绝不改写关卡 JSON `time` 字段**，也不受 LV-04
+ * 普通关入关 600s 候选顶拦断（bot 仿真 §3.2：BOSS 最高 864→1037s、L00206 569→683s 零越界）。
+ */
+export const CALM_MODE_TIME_MULTIPLIER = 1.2;
+/**
+ * 从容一局过关星级硬封顶（§3.7 v2.23 原子行）：`computeClearStars(..., calmMode = true)`
+ * 直接返回本值（优先级高于 `revived` 保底与用时三线）；零额外豆 / 零免费道具。
+ */
+export const CALM_MODE_STAR_CAP = 1;
+
+/**
+ * 从容一局的局内时钟总长（§3.5 v2.23，WXG-T-1270）：`min(round(T₁ × 1.2), LEVEL_TIME_MAX)`。
+ * T₁ = 1★ 档时钟（`tierSecondsFor(levelTime, 1, starTierK)`，单一真源不另存数）；非法入参
+ * 走 `tierSecondsFor` 自身的钳制链，不在此另立兜底（K-174：能派生不另写）。
+ */
+export function calmSecondsFor(levelTime: number, starTierK?: readonly number[]): number {
+  return Math.min(
+    Math.round(tierSecondsFor(levelTime, 1, starTierK) * CALM_MODE_TIME_MULTIPLIER),
+    LEVEL_TIME_MAX,
+  );
+}
 /** Demo level count（**§3.7 v1.46 pre-release 重置第二批**：原 demo 8 关已按用户裁定移出，关表改由
  * beads-studio 生成的盘逐张入关重建，本值**随表走 = 当前关数**（先例 = v1.43 随入关 9→10）；
  * **2026-09-22 已入满 8 张**（`L00001..L00008`，均 studio 产物、`time` 全来自真引擎实测）⇒ 回到 v1.44 关数基线，
@@ -761,6 +806,10 @@ export function normalSettleScore(
  *
  * 订正声明（K-053 换形不换判据源）：旧签名 `(remaining, total, tier)` 的
  * 「星级 = 档位」语义整族作废（判据正本 = score-combo §8-1 v1.78 四臂族）。
+ *
+ * **v2.23 追加末参 `calmMode`（WXG-T-1270，用户 2026-12-10 拍板 D-6）**：从容一局
+ * （§3.5/§3.7）过关**硬封顶** `CALM_MODE_STAR_CAP` = 1★——优先级高于 `revived` 保底与
+ * 用时三线；`ratio` 计算方式不变（仍供结算展示）。
  */
 export function computeClearStars(
   remaining: number,
@@ -770,8 +819,13 @@ export function computeClearStars(
   revived = false,
   /** 单关覆盖（§3.7 v1.86）；缺省 = 全局 `STAR_TIER_K`。 */
   starTierK?: readonly number[],
+  /** 从容一局（§3.7 v2.23）：真 ⇒ 星级硬封顶 `CALM_MODE_STAR_CAP`。 */
+  calmMode = false,
 ): { ratio: number; stars: number } {
   const ratio = total > 0 ? Math.max(0, Math.min(1, remaining / total)) : 0;
+  if (calmMode) {
+    return { ratio, stars: CALM_MODE_STAR_CAP };
+  }
   if (revived) {
     return { ratio, stars: Math.max(1, Math.min(STAR_TIER_COUNT, Math.round(tier))) };
   }
