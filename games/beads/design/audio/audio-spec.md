@@ -41,13 +41,13 @@
 ### 2.2 相对响度基准（`[v1.2 · WXG-T-1194]` 定档：四阶响度）
 
 - 基准关系（**定性、可执行**）：`SFX ≥ UI > Music`——玩法 SFX 永远在 BGM 之上可辨；UI 音略低于玩法 SFX（不与落座音争前景）；BGM 为垫底。
-- **线性增益定档（2026-12-07，用户拍板 Q1-A；冻结正本 = `systems-index §3.12`）**：`AUDIO_BUS_GAIN_BGM = 0.30`（实测 RMS ≈ **−22.3 dBFS**）、`AUDIO_BUS_GAIN_SFX = 0.42`、`AUDIO_BUS_GAIN_UI = 0.28`。全部 23 clip `voice.gain` 由三总线**派生**（K-174 零魔法数，正本 `src/config/audio-voices.ts`）。
+- **线性增益定档（2026-12-07，用户拍板 Q1-A；冻结正本 = `systems-index §3.12`）**：`AUDIO_BUS_GAIN_BGM = 0.30`（实测 RMS ≈ **−22.3 dBFS**）、`AUDIO_BUS_GAIN_SFX = 0.42`、`AUDIO_BUS_GAIN_UI = 0.28`。全部 27 clip `voice.gain` 由三总线**派生**（K-174 零魔法数，正本 `src/config/audio-voices.ts`；**[WXG-T-1290 · v2.25] +4 条手作采样同由三总线派生**）。
 - **四阶响度分层**（有效增益 = 总线 × voice 系数）：
   1. **BGM**：`bgm_main = 0.30`；
   2. **L1 耳语微反馈**：`sfx_ui_tap` = UI×0.72（0.202）、`sfx_denied` = SFX×0.48（0.202）、`sfx_select` = SFX×0.62（0.260）、`sfx_panel_in/out` = UI×0.65（0.182）；
-  3. **L2 温润核心手感**：`sfx_place` = SFX×0.92（0.386，**[WXG-T-1286 · v2.24]** 基准 ×0.80 → ×0.92，仍 < L4 0.420；高于 BGM 约 +6 dB，且随高音再微降 `placeVolumeForRate`）；
+  3. **L2 温润核心手感**：`sfx_place` = SFX×0.92（0.386，**[WXG-T-1286 · v2.24]** 基准 ×0.80 → ×0.92，仍 < L4 0.420；高于 BGM 约 +6 dB，且随高音再微降 `placeVolumeForRate`）、`sfx_tray_land` = SFX×0.72（0.302，**[WXG-T-1290 · v2.25 · Q4=A]** 盘→托落槽 L2 轻木档，随珠面材质微调制）；
   4. **L3 清晰温和提醒**：`sfx_reject` = SFX×0.92（0.386）、`sfx_urgent_beat` = SFX×0.86（0.361）、`sfx_timeup` = SFX×0.95（0.399）、`sfx_tray_full`/`sfx_combo_break` = SFX×0.78（0.328）；
-  5. **L4 仪式感释放**：`sfx_color_complete`/`sfx_powerup`/`sfx_clear`/`sfx_revive_ok` = SFX×1.00（0.420）、`sfx_iron_steam` = SFX×0.72（0.302）、`sfx_star` = UI×1.00（0.280）、`sfx_combo_t1/t2/t3`/`sfx_stage`/`sfx_dissolve` = SFX×0.80（0.336）。
+  5. **L4 仪式感释放**：`sfx_color_complete`/`sfx_powerup`/`sfx_clear`/`sfx_revive_ok` = SFX×1.00（0.420）、`sfx_powerup_iron`/`sfx_powerup_sieve`/`sfx_powerup_brush` = SFX×0.95（0.399，**[WXG-T-1290 · v2.25 · Q3=A]** 三道具专属仪式音）、`sfx_iron_steam` = SFX×0.72（0.302）、`sfx_star` = UI×1.00（0.280）、`sfx_combo_t1/t2/t3`/`sfx_stage`/`sfx_dissolve` = SFX×0.80（0.336）。
   不变式 `L1 < L2 ≤ L3 ≤ L4`（**[WXG-T-1286 · v2.24]** 数值核对 `0.260 < 0.386 ≤ 0.399 ≤ 0.420`）由 `audio-dispatch.test.ts` 机验。
 - **MVP 无玩家音量滑杆**：S9 §2.3 只有 `bgmMuted`/`sfxMuted` 两个布尔 ⇒ 相对响度是**设计常量**而非用户设置；若未来加滑杆须新增 S8 存档字段并进版本矩阵（`[TODO]`，本轮不做）。
 
@@ -247,6 +247,10 @@ mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps 
 | `sfx_reject` | 正弦低频（钝「咚」，**不加失真**） | A 短 → D 中 | 低通 | 200 ms | `[TODO]` |
 | `sfx_dissolve` | 噪声 buffer（「沙」） | A 短 → D 中 → R 短 | 带通/高通扫频 | 200 ms | `[TODO]` |
 | `sfx_powerup` | 钟琴/正弦泛音叠（「叮」） | A 极短 → D 长 | 高通（去浊） | 400 ms | `[TODO]` |
+| `sfx_tray_land` | **[WXG-T-1290 · v2.25 · Q4=A]** 温润木豆落进胡桃木分格盒「咔嗒-哒」（膜质木噪层 + 短正弦体腔，与 `sfx_place` 同族但更低木质感） | A 极短（≥ 2.5ms 软起音）→ D 快 → 无 S → R 无 | 柔低通 ≤ 3800（核心 ≤ 3200） | 140 ms（§5 取回入槽行时长上限） | `[TODO]`（DSP 配方正本 = `gen-sfx.mjs`；S8 声学门） |
+| `sfx_powerup_iron` | **[WXG-T-1290 · v2.25 · Q3=A]** 熨贴片暖铜轻压理顺「嚓—嗡」（带通粉噪短擦 + G 大调暖钟琴末音叮） | A 短 → D 中 + 末音 A 极短 → D 长 | 带通扫频（去金属高次） | 480 ms | `[TODO]` |
+| `sfx_powerup_sieve` | **[WXG-T-1290 · v2.25 · Q3=A]** 竹圆筛轻摇撒豆灵动「沙沙-嗒嗒」（多颗粒短木噪簇、确定性黄金角间隔） | 逐粒 A 极短 → D 快 | 低通 | 450 ms | `[TODO]` |
+| `sfx_powerup_brush` | **[WXG-T-1290 · v2.25 · Q3=A]** 细密麦茬毛刷顺滑拂过木盘「唰—叮」（带通粉噪扫频 + 末音暖金叮） | A 短 → S → 末音 A 极短 → D 中 | 带通扫频 | 420 ms | `[TODO]` |
 | `sfx_combo_t1/t2/t3` | 正弦/三角**上行音阶**（双音/三连/和弦） | 逐音 A 极短 → D 快 | 低通 | 200/150/350 ms | `[TODO]`（音程表 `[TODO]`） |
 | `sfx_combo_break` | 正弦**下行单音** | A 短 → D 中 | 低通 | 150 ms | `[TODO]` |
 | `sfx_urgent_beat` | **[WXG-T-1183] 双层**：低频正弦 lub-dub（98/82Hz，g 0.35/0.28）+ 高频敲击层（330/300Hz partials [1,2]，g 0.22/0.18，decay ≤40ms）——原纯低频在真机小喇叭（辐射下限 ~180–250Hz，K-250）不可闻 | 两拍内包络 | 低通 1200（原 380 放宽以放行敲击层） | ≤1000（**周期窗口**，非单拍发声时长；周期 = §3.12 `AUDIO_URGENT_BEAT_PERIOD`） | 敲击层与落座音可区分（A4 听检 **PASS** 2026-12-06，§G.7） |

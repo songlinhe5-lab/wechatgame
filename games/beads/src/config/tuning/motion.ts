@@ -359,6 +359,27 @@ export const SWEEP_TAN = 0.364;
 export const SWEEP_X_FROM = -260;
 /** 终点：完全屏外右侧（750 + 广层半宽 105 + 50）。 */
 export const SWEEP_X_TO = 1010;
+
+/* [WXG-T-1290 · spec §3.4] 三道具专属手作演出（包 C）——纯表现层动效参数 ⇒ 落 tuning，
+   **不进 systems-index §3**（与 SWEEP_* / SOLVER_* 同口径）。保持 SWEEP_MS / SOLVER_* 原值不动。 */
+/** 烫熨（windowRestore）演出全长 / 压框压下窗 / 压框峰值缩放 / 暖光底 α 上阈 / 热波 α 上阈 / 蒸汽数 / 上飘像素。 */
+export const POWERUP_FX_IRON_MS = 480;
+export const POWERUP_IRON_PRESS_MS = 160;
+export const POWERUP_IRON_PRESS_SCALE = 1.08;
+export const POWERUP_IRON_FILL_ALPHA = 0.16;
+export const POWERUP_IRON_WAVE_ALPHA = 0.22;
+export const POWERUP_IRON_STEAM_COUNT = 5;
+export const POWERUP_IRON_STEAM_RISE_PX = 18;
+/** 筛豆（randomRestore）演出全长 / 格内微晃幅度 / 往复周期数 / 高拱跳落峰值 / 星屑数（零屏震）。 */
+export const POWERUP_FX_SIEVE_MS = 450;
+export const POWERUP_SIEVE_RATTLE_PX = 2;
+export const POWERUP_SIEVE_RATTLE_CYCLES = 2;
+export const POWERUP_SIEVE_HOP_PX = 14;
+export const POWERUP_SIEVE_SPARKLE_COUNT = 4;
+/** 扫豆刷（trayRestore）演出全长 / 流线束数 / 随行微粒数。 */
+export const POWERUP_FX_BRUSH_MS = 420;
+export const POWERUP_BRUSH_STRANDS = 3;
+export const POWERUP_BRUSH_MOTE_COUNT = 4;
 /**
  * 扫光下/上沿。上沿取 `HUD_BAND.yMin` 而**不写字面 1214**（§3.1 顶部 HUD 带为冻结真源）：
  * 用户裁定「全屏」= 玩法全屏 `y∈[0, HUD_BAND.yMin]`，不得侵入 HUD 与胶囊避让区。

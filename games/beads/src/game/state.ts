@@ -511,6 +511,23 @@ export interface BeadsSnapshot {
   solverCellCols: number[];
   solverCellCount: number;
   /**
+   * `[WXG-T-1290 · spec §3.4]` 三道具专属手作演出（包 C）轻量标量（`FeedbackFx` 计时写出 ⇒ 特效片）。
+   * `powerupFxKind` = 当前演出道具种（`''` = 无）；`powerupFxProgress` = 0–1 单调进度。
+   * `powerupIron*` = 烫熨（windowRestore）压框窗口锚（行/列起点 + 行列数，`-1/0` = 无锚）；
+   * `powerupBrush*` = 扫豆刷（trayRestore）托盘起槽 → 盘面终点格（`-1` = 无）；
+   * `solverPowerupKind` = 解环器点名道具种（`'' | 'windowRestore' | 'randomRestore'`，供筛豆微晃）。
+   */
+  powerupFxKind: '' | PowerupType;
+  powerupFxProgress: number;
+  powerupIronRow: number;
+  powerupIronCol: number;
+  powerupIronRows: number;
+  powerupIronCols: number;
+  powerupBrushFromSlot: number;
+  powerupBrushToRow: number;
+  powerupBrushToCol: number;
+  solverPowerupKind: '' | 'windowRestore' | 'randomRestore';
+  /**
    * 相 B 落座格（= 归位后**收到珠**的格；交换场景一步两格 ⇒ 共享同一 `step`）。
    * 三数组等长、`step` = 该格属于序列里的第几颗（view 侧据此算逐颗 80ms 错开的局部相位）。
    */
@@ -936,6 +953,17 @@ function createFxShard(): SnapshotFx {
     solverCellRows: new Array<number>(SOLVER_MAX_CELLS).fill(-1),
     solverCellCols: new Array<number>(SOLVER_MAX_CELLS).fill(-1),
     solverCellCount: 0,
+    // `[WXG-T-1290 · spec §3.4]` 三道具演出静态默认帧零变动：标量全 `'' / 0 / -1`。
+    powerupFxKind: '',
+    powerupFxProgress: 0,
+    powerupIronRow: -1,
+    powerupIronCol: -1,
+    powerupIronRows: 0,
+    powerupIronCols: 0,
+    powerupBrushFromSlot: -1,
+    powerupBrushToRow: -1,
+    powerupBrushToCol: -1,
+    solverPowerupKind: '',
     solverLandRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
     solverLandCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
     solverLandSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),

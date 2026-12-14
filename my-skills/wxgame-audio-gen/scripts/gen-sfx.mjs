@@ -109,6 +109,10 @@ export const SFX_TABLE = [
     { id: 'sfx_iron_steam', capMs: 750, targetMs: 745, desc: '助烫纸热烫「嘶——」（600→1500→850 低扫频）' },
     { id: 'sfx_color_complete', capMs: 400, targetMs: 395, desc: 'Gmaj9 温暖马林巴分解和弦' },
     { id: 'sfx_timeup', capMs: 400, targetMs: 380, desc: 'G 大调三音下行 D5→B4→G4+末音轻坠（马林巴）' },
+    { id: 'sfx_tray_land', capMs: 140, targetMs: 130, desc: '木/塑豆落进胡桃木分格盒温润「咔嗒-哒」' },
+    { id: 'sfx_powerup_iron', capMs: 480, targetMs: 460, desc: '熨贴片暖铜轻压理顺「嚓—嗡」+ 末音轻「叮」' },
+    { id: 'sfx_powerup_sieve', capMs: 450, targetMs: 430, desc: '竹圆筛轻摇撒豆灵动「沙沙-嗒嗒」' },
+    { id: 'sfx_powerup_brush', capMs: 420, targetMs: 400, desc: '细密麦茬毛刷顺滑拂过木盘「唰—叮」' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */
@@ -434,6 +438,48 @@ const RECIPES = {
         strike(buf, sr, 190, G4, 170, 0.30, SOFT_MARIMBA);
         glide(buf, sr, 190, G4, 378.28, 170, 0.22); // 末音轻坠弯（−3.5%，与 strike 基频干涉 = 叹气感）
         runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
+    },
+    sfx_tray_land(buf, rng, sr) {
+        // [WXG-T-1290] 豆落胡桃木分格盒「咔嗒-哒」：软木起音 + 260Hz 盒腔微振 + t≈36ms 落座「哒」。
+        // 结构对齐 sfx_place（CORE_RITUAL 已过门），低通 3200 守 >4kHz ≤5% / >2.5kHz ≤18%。
+        noiseBurst(buf, sr, rng, 0, 6, 0.10, { filter: { type: 'lowpass', f0: 1400, q: 0.7 }, attackMs: 2.5, releaseMs: 4 });
+        strike(buf, sr, 0, 1020, 16, 0.28, WARM_WOOD);
+        strike(buf, sr, 0, 260, 44, 0.22, WARM_WOOD);
+        strike(buf, sr, 36, 880, 18, 0.24, WARM_WOOD);
+        strike(buf, sr, 36, 230, 48, 0.18, WARM_WOOD);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
+        earlyReflect(buf, sr, [[10, 0.06], [21, 0.03]]);
+    },
+    sfx_powerup_iron(buf, rng, sr) {
+        // [WXG-T-1290] 熨贴片暖铜轻压理顺「嚓—嗡」+ 末音 G5 轻「叮」：柔压摩擦（600→1300 带通，粉噪）
+        // + 暖铜低嗡（G3）+ G4 中频实体（K-250 可闻带）+ 尾端 G 大调钢片琴轻叮。低通 3600 守 CORE_RITUAL。
+        noiseBurst(buf, sr, rng, 0, 220, 0.20, { pink: true, filter: { type: 'bandpass', f0: 600, f1: 1300, q: 0.9 }, attackMs: 35, releaseMs: 80 });
+        strike(buf, sr, 30, 196, 260, 0.18, { partials: [1, 2.01, 3.02], pGains: [1, 0.35, 0.12], pTau: [1, 0.6, 0.4] }); // G3 暖铜嗡
+        strike(buf, sr, 30, 392, 180, 0.14, WARM_WOOD); // G4 中频实体
+        strike(buf, sr, 360, G5, 150, 0.24, SOFT_CELESTA); // 末音轻叮
+        runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
+        earlyReflect(buf, sr, [[12, 0.05]]);
+    },
+    sfx_powerup_sieve(buf, rng, sr) {
+        // [WXG-T-1290] 竹圆筛轻摇撒豆灵动「沙沙-嗒嗒」：细沙带通扫动 + 4 记错位木质落豆短点。
+        // 低通 3200 守 CORE_RITUAL（>4kHz ≤5% / >2.5kHz ≤18%）。
+        noiseBurst(buf, sr, rng, 0, 200, 0.16, { pink: true, filter: { type: 'bandpass', f0: 1200, f1: 700, q: 1.1 }, attackMs: 12, releaseMs: 60 });
+        strike(buf, sr, 40, 900, 14, 0.22, WARM_WOOD);
+        strike(buf, sr, 130, 760, 16, 0.20, WARM_WOOD);
+        strike(buf, sr, 230, 980, 14, 0.18, WARM_WOOD);
+        strike(buf, sr, 320, 700, 18, 0.16, WARM_WOOD);
+        runBiquad(buf, 'lowpass', 3200, null, 0.7, sr);
+        earlyReflect(buf, sr, [[9, 0.04], [18, 0.02]]);
+    },
+    sfx_powerup_brush(buf, rng, sr) {
+        // [WXG-T-1290] 细密麦茬毛刷顺滑拂过木盘「唰—叮」：柔扫频唰（800→1600→900，粉噪）
+        // + 尾音 G 大调 D5/G5 轻叮。低通 3400 守 CORE_RITUAL。
+        noiseBurst(buf, sr, rng, 0, 300, 0.18, { pink: true, filter: { type: 'bandpass', f0: 800, f1: 1600, q: 0.9 }, attackMs: 50, releaseMs: 70 });
+        noiseBurst(buf, sr, rng, 300, 90, 0.10, { pink: true, filter: { type: 'bandpass', f0: 1600, f1: 900, q: 0.9 }, attackMs: 15, releaseMs: 60 });
+        strike(buf, sr, 300, D5, 130, 0.20, SOFT_CELESTA);
+        strike(buf, sr, 360, G5, 150, 0.16, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3400, null, 0.7, sr);
+        earlyReflect(buf, sr, [[13, 0.05]]);
     },
 };
 
@@ -969,9 +1015,9 @@ if (isMain) {
 const { rows, assets, durations, sizes, audit, foleyLoaded, foleyTotal, instClips, instNotes } = await runOnce(KBPS);
 console.table(rows);
 
-const totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0));
+let totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0));
 const rawCount = rows.filter((r) => r.轨 === 'raw').length;
-console.log(`实录轨使用 = ${rawCount}/22 条（其余回落 base DSP）${rawCount === 0 ? ' ｜ ⚠ sfx-raw/ 无素材 ⇒ 本产物与 base 完全相同（U1 档将「点亮但听感不变」）' : ''}`);
+console.log(`实录轨使用 = ${rawCount}/${SFX_TABLE.length} 条（其余回落 base DSP）${rawCount === 0 ? ' ｜ ⚠ sfx-raw/ 无素材 ⇒ 本产物与 base 完全相同（U1 档将「点亮但听感不变」）' : ''}`);
 if (SCHEME === 'dspplus') console.log(`拟音层叠 = ${foleyLoaded}/${foleyTotal} 纹理样本已载入（覆盖 ${Object.keys(FOLEY_LAYERS).length} 条旋律类 clip）${foleyLoaded < foleyTotal ? ' ｜ ⚠ 缺料 clip 回落纯 DSP' : ''}`);
 if (SCHEME === 'dspplus') {
     const notes = Object.entries(instNotes).map(([k, v]) => `${k} ${v} 音`).join(' / ') || '无';
@@ -996,6 +1042,7 @@ for (const next of [64, 48, 32]) {
     rows.length = 0;
     rows.push(...retry.rows);
     KBPS = next;
+    totalB64 = kb(Object.values(assets).reduce((a, s) => a + s.length, 0)); // [WXG-T-1290] 按重试结果重算，防 stale 值导致无效重编
     console.table(retry.rows);
 }
 

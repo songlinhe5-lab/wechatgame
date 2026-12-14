@@ -45,6 +45,16 @@ export const AUDIO_CLIP_IRON_STEAM = 'sfx_iron_steam';
 export const AUDIO_CLIP_COLOR_COMPLETE = 'sfx_color_complete';
 /** [WXG-T-1185] 结束边界音：倒计时归零帧中性「时间到」下行三音+尾音下坠（ux-spec §5「时间到边界」行；K-250 小喇叭可闻；12-06 听检二轮返修）。 */
 export const AUDIO_CLIP_TIMEUP = 'sfx_timeup';
+// [WXG-T-1290 · v2.25] 六方原子批（与 §1 表行、systems-index §3.12、audio-voices、audioAssets、
+// SFX_TABLE、SPEC_CLIPS 同批勿拆，A05-24 双向闭包）：四条手作真采样。
+/** 盘→托取回落槽轻脆木豆声（ux-spec §5「取回入槽」行；`FeedbackFx.trayLandBeat` 触发；140ms）。 */
+export const AUDIO_CLIP_TRAY_LAND = 'sfx_tray_land';
+/** 熨贴片专属音（`powerup:used[windowRestore]`；480ms）。 */
+export const AUDIO_CLIP_POWERUP_IRON = 'sfx_powerup_iron';
+/** 抖豆筛专属音（`powerup:used[randomRestore]`；450ms）。 */
+export const AUDIO_CLIP_POWERUP_SIEVE = 'sfx_powerup_sieve';
+/** 扫豆刷专属音（`powerup:used[trayRestore]`；420ms）。 */
+export const AUDIO_CLIP_POWERUP_BRUSH = 'sfx_powerup_brush';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
@@ -152,6 +162,17 @@ export const AUDIO_URGENT_MIN_INTERVAL = 0.9;
  * `audio-events §1`（音频域，本单禁改）未删行。
  */
 export const AUDIO_TRAYFULL_MIN_INTERVAL = 1.0;
+/**
+ * [WXG-T-1290 · v2.25] 盘→托取回落槽「触槽拍」抽稀与倍频（§3.3；与落子音阶游标硬隔离）：
+ * `MIN_INTERVAL = 0.04` s（40ms 批内间隔地板，与批内 1–2 拍抽稀双保险）；
+ * 总上限 `MAX_BEATS = 2`（首+末）；双音触发最小颗数 `DUAL_MIN_COUNT = 3`（1–2 颗仅末 1 拍）；
+ * 首/末拍微倍频 `FIRST_RATE = 0.98` / `LAST_RATE = 1.04`（经 `applyMaterialAudioRate` 叠材质 rateMul）。
+ */
+export const AUDIO_TRAY_LAND_MIN_INTERVAL = 0.04;
+export const AUDIO_TRAY_LAND_MAX_BEATS = 2;
+export const AUDIO_TRAY_LAND_DUAL_MIN_COUNT = 3;
+export const AUDIO_TRAY_LAND_FIRST_RATE = 0.98;
+export const AUDIO_TRAY_LAND_LAST_RATE = 1.04;
 /** 单帧派发上限（框架 `AudioScheduler` 默认值的显式冻结，不传参漂移）。 */
 export const AUDIO_MAX_PER_FRAME = 6;
 /** 本游 clip 总数（= §1 表行数；A05-24 闭合判据的账目）。
@@ -159,8 +180,11 @@ export const AUDIO_MAX_PER_FRAME = 6;
  *  WXG-T-1165 原子批：与 §1 表行、id 常量、audio-voices、audioAssets、SPEC_CLIPS 同批，勿拆）·
  *  v2.14：22→23（+`sfx_timeup`，WXG-T-1185 同批五方，引 §3.12）·
  *  v2.20：23→25（+`bgm_easy` +`bgm_hard`，WXG-T-1201 同批六方：§1 表行、id 常量、audio-voices、
- *  SPEC_CLIPS、systems-index §3.12、audio-spec §3.1 同批——BGM 由 1 首 → 3 首难度映射，porch 退役）。 */
-export const AUDIO_CLIP_TOTAL = 25;
+ *  SPEC_CLIPS、systems-index §3.12、audio-spec §3.1 同批——BGM 由 1 首 → 3 首难度映射，porch 退役）。
+ *  v2.25：25→29（+`sfx_tray_land` +`sfx_powerup_iron` +`sfx_powerup_sieve` +`sfx_powerup_brush`，
+ *  WXG-T-1290 六方原子批：§1 表行、id 常量、audio-voices、audioAssets、SFX_TABLE、SPEC_CLIPS、
+ *  systems-index §3.12、ux-spec §5、audio-spec §2.2/§4.3 同批，A05-24 双向闭包，勿拆）。 */
+export const AUDIO_CLIP_TOTAL = 29;
 
 /** [WXG-T-1201 · v2.20] tier→BGM clip 冻结映射（正本 = `production/specs/beads-bgm-remake/spec.md` §2
  *  v0.3；用户拍板「简单/中等关一首、难/超难关一首」，替代 audio-spec §3.1b rng 轮播）。
@@ -168,6 +192,19 @@ export const AUDIO_CLIP_TOTAL = 25;
  *  机验 = `tests/audio-dispatch.test.ts`（映射表 + 边界）。 */
 export function bgmClipForTier(tier: number): string {
   return Number.isFinite(tier) && tier >= 2 ? AUDIO_CLIP_BGM_HARD : AUDIO_CLIP_BGM_EASY;
+}
+
+/**
+ * [WXG-T-1290 · v2.25] 道具类型 → 专属音效 clip 分流（零分配纯函数；L4 无 rng）。
+ * `windowRestore → sfx_powerup_iron`、`randomRestore → sfx_powerup_sieve`、
+ * `trayRestore → sfx_powerup_brush`；其余/旧测试/未知类型兜底 `sfx_powerup`（K-053）。
+ * 机验 = `tests/effects-dispatch.test.ts`。
+ */
+export function powerupClipForType(type: unknown): string {
+  if (type === 'windowRestore') return AUDIO_CLIP_POWERUP_IRON;
+  if (type === 'randomRestore') return AUDIO_CLIP_POWERUP_SIEVE;
+  if (type === 'trayRestore') return AUDIO_CLIP_POWERUP_BRUSH;
+  return AUDIO_CLIP_POWERUP;
 }
 
 /** SFX base64 资产总预算（KB，进主包 JS；WXG-T-1165 抬 90→120，实测 119.7 KB @ WXG-T-1185）。

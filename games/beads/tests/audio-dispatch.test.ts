@@ -32,6 +32,9 @@ import {
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_POWERUP,
+  AUDIO_CLIP_POWERUP_BRUSH,
+  AUDIO_CLIP_POWERUP_IRON,
+  AUDIO_CLIP_POWERUP_SIEVE,
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_REVIVE_OK,
   AUDIO_CLIP_SELECT,
@@ -40,6 +43,7 @@ import {
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TOTAL,
   AUDIO_CLIP_TRAY_FULL,
+  AUDIO_CLIP_TRAY_LAND,
   AUDIO_CLIP_UI_TAP,
   AUDIO_CLIP_URGENT_BEAT,
   AUDIO_CLIP_BGM_EASY,
@@ -91,8 +95,9 @@ function tapClearButton(harness: Harness, id: ClearPanelAction): boolean {
   );
 }
 
-/** §1 权威清单（23 条；v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam`
- *  +`sfx_color_complete`，WXG-T-1165 · v2.14 起 +`sfx_timeup`，WXG-T-1185）——A05-24 的双向对账基准。 */
+/** §1 权威清单（29 条；v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam`
+ *  +`sfx_color_complete`，WXG-T-1165 · v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.25 起 +`sfx_tray_land`
+ *  +`sfx_powerup_iron/sieve/brush` 六方原子批 25→29，WXG-T-1290）——A05-24 的双向对账基准。 */
 const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_SELECT,
@@ -100,6 +105,9 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_DISSOLVE,
   AUDIO_CLIP_POWERUP,
+  AUDIO_CLIP_POWERUP_IRON,
+  AUDIO_CLIP_POWERUP_SIEVE,
+  AUDIO_CLIP_POWERUP_BRUSH,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
@@ -107,6 +115,7 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_URGENT_BEAT,
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
+  AUDIO_CLIP_TRAY_LAND,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_IRON_STEAM,
@@ -129,6 +138,10 @@ const DURATION_CAP_MS: Readonly<Record<string, number>> = {
   [AUDIO_CLIP_DENIED]: 120, // §5「不可填格轻压」行（与视觉同窗，WXG-T-152）
   [AUDIO_CLIP_DISSOLVE]: 200,
   [AUDIO_CLIP_POWERUP]: 400,
+  [AUDIO_CLIP_TRAY_LAND]: 140, // §5「取回入槽」行（v2.25 · WXG-T-1290 盘→托触槽轻脆木豆）
+  [AUDIO_CLIP_POWERUP_IRON]: 480, // §5「道具生效（熨贴片）」行 = POWERUP_FX_IRON_MS 同窗
+  [AUDIO_CLIP_POWERUP_SIEVE]: 450, // §5「道具生效（抖豆筛）」行 = POWERUP_FX_SIEVE_MS 同窗
+  [AUDIO_CLIP_POWERUP_BRUSH]: 420, // §5「道具生效（扫豆刷）」行 = POWERUP_FX_BRUSH_MS 同窗
   [AUDIO_CLIP_COMBO_T1]: 200,
   [AUDIO_CLIP_COMBO_T2]: 150,
   [AUDIO_CLIP_COMBO_T3]: 350,
@@ -866,9 +879,9 @@ function fillBoard(harness: Harness): void {
 describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
-  it('22 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21 · v2.14 起 +`sfx_timeup` = 22，WXG-T-1185）', () => {
+  it('26 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21 · v2.14 起 +`sfx_timeup` = 22 · v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron/sieve/brush` = 26，WXG-T-1290）', () => {
     const withAsset = ids.filter((id) => !id.startsWith('bgm_')); // [WXG-T-1201] BGM 三首走 assetFile 文件路线
-    expect(withAsset).toHaveLength(22);
+    expect(withAsset).toHaveLength(26);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
       expect(typeof v.asset, id).toBe('string');
@@ -905,7 +918,7 @@ const ids = Object.keys(BEADS_AUDIO_VOICES);
       expect(kb, name).toBeLessThanOrEqual(1536);
     }
   });
-  it('挂载不改变闭合集：voice 表仍是 23 个 id，notes 也未被抹掉', () => {
+  it('挂载不改变闭合集：voice 表仍是 29 个 id，notes 也未被抹掉', () => {
     expect(ids).toHaveLength(SPEC_CLIPS.length);
     for (const id of ids) expect(SPEC_CLIPS).toContain(id);
     // 「回退仍可用」= 合成参数（notes 或单音 freq）必须原样保留，不能因为挂上素材就被抹掉。

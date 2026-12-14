@@ -40,6 +40,15 @@ import {
     NEIGHBOR_RIPPLE_DELAY_MS,
     NEIGHBOR_RIPPLE_MS,
     NEIGHBOR_RIPPLE_SCALE_PEAK,
+    POWERUP_BRUSH_STRANDS,
+    POWERUP_IRON_FILL_ALPHA,
+    POWERUP_FX_IRON_MS,
+    POWERUP_IRON_PRESS_MS,
+    POWERUP_IRON_PRESS_SCALE,
+    POWERUP_IRON_WAVE_ALPHA,
+    POWERUP_SIEVE_HOP_PX,
+    POWERUP_SIEVE_RATTLE_CYCLES,
+    POWERUP_SIEVE_RATTLE_PX,
     SOLVER_HINT_MS,
     GROUP_LAND_MIN_GAP_MS,
     GROUP_LAND_SPREAD_MS,
@@ -670,4 +679,126 @@ export function flightArcScale(
   const p = progress;
   if (reduceMotion || !Number.isFinite(p) || p <= 0 || p >= 1) return 1;
   return 1 + FLIGHT_ARC_SCALE_PEAK * Math.sin(Math.PI * p);
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// `[WXG-T-1290 · spec §3.4]` 三道具专属手作演出（包 C）——零分配纯函数：
+// 全单峰 0 往复、零 `Math.random()`、`reduceMotion` 退化；只算几何/幅值（L5）。
+// ──────────────────────────────────────────────────────────────────────
+
+/** 烫熨（`windowRestore`）包络输出槽（`ironPowerupEnvelopeInto` 原地写值，零分配）。 */
+export interface IronPowerupEnvelope {
+  pressScale: number;
+  frameAlpha: number;
+  fillAlpha: number;
+  waveProgress: number;
+  waveAlpha: number;
+  steamProgress: number;
+}
+
+/** 烫熨压框「贴合窗」占比 = `POWERUP_IRON_PRESS_MS / POWERUP_FX_IRON_MS`（≈ 0.333）。 */
+const IRON_PRESS_FRAC = POWERUP_IRON_PRESS_MS / POWERUP_FX_IRON_MS;
+/** 烫熨柔框淡出尾窗占比。 */
+const IRON_FADE_TAIL = 0.2;
+
+/**
+ * `windowRestore` 6×6 暖铜压框 + 暖光底 + 框内 45° 热波 + 蒸汽上飘的**包络**（0–1 进度）。
+ * · 越界（`!isFinite || p<=0 || p>=1`）⇒ 全零（未起播 / 已到点，零图元）；
+ * · `reduceMotion` ⇒ 静态 1.00× 暖金柔框（`frameAlpha/fillAlpha` 定值，无热波/蒸汽）；
+ * · 正常：压框 `1.08×→1.00×`（`easeOut` 于 `[0, IRON_PRESS_FRAC]`）；柔框淡入淡出；
+ *   热波/蒸汽仅在压合后窗内，均单峰 `sin(π·t)` 0 往复；α 上阈分别 ≤ `0.16 / 0.22`。
+ */
+export function ironPowerupEnvelopeInto(
+  progress: number,
+  reduceMotion: boolean,
+  out: IronPowerupEnvelope,
+): void {
+  const p = progress;
+  if (!Number.isFinite(p) || p <= 0 || p >= 1) {
+    out.pressScale = 1;
+    out.frameAlpha = 0;
+    out.fillAlpha = 0;
+    out.waveProgress = 0;
+    out.waveAlpha = 0;
+    out.steamProgress = 0;
+    return;
+  }
+  if (reduceMotion) {
+    out.pressScale = 1;
+    out.frameAlpha = 1;
+    out.fillAlpha = POWERUP_IRON_FILL_ALPHA;
+    out.waveProgress = 0;
+    out.waveAlpha = 0;
+    out.steamProgress = 0;
+    return;
+  }
+  out.pressScale =
+    p <= IRON_PRESS_FRAC
+      ? 1 + (POWERUP_IRON_PRESS_SCALE - 1) * (1 - easeOut(p / IRON_PRESS_FRAC))
+      : 1;
+  const env = clamp01(p / IRON_PRESS_FRAC) * clamp01((1 - p) / IRON_FADE_TAIL);
+  out.frameAlpha = env;
+  out.fillAlpha = POWERUP_IRON_FILL_ALPHA * env;
+  const sweep = clamp01((p - IRON_PRESS_FRAC) / (1 - IRON_PRESS_FRAC));
+  out.waveProgress = sweep;
+  out.waveAlpha = POWERUP_IRON_WAVE_ALPHA * Math.sin(Math.PI * sweep);
+  out.steamProgress = sweep;
+}
+
+/**
+ * `randomRestore` 相 A（`0 < solverElapsedMs < SOLVER_HINT_MS`）点名珠局格**微晃 X 偏移**：
+ * 三角往复 `RATTLE_CYCLES` 次（每颗按 `cellIndex` 错相），严格落 `[-RATTLE_PX, +RATTLE_PX]`；
+ * `reduceMotion` 或非窗内 ⇒ `0`（零屏震、零图元）。纯函数、零分配。
+ */
+export function sieveRattleOffsetX(
+  solverElapsedMs: number,
+  cellIndex: number,
+  reduceMotion: boolean,
+): number {
+  if (reduceMotion || !Number.isFinite(solverElapsedMs)) return 0;
+  if (solverElapsedMs <= 0 || solverElapsedMs >= SOLVER_HINT_MS) return 0;
+  const t = solverElapsedMs / SOLVER_HINT_MS;
+  const phase = t * POWERUP_SIEVE_RATTLE_CYCLES * Math.PI * 2 + cellIndex * 0.7;
+  return POWERUP_SIEVE_RATTLE_PX * Math.sin(phase);
+}
+
+/**
+ * `randomRestore` 相 B 落座珠**高拱跳落抬升**（抛物单峰）：`HOP_PX × 4p(1-p)`，`p` 越界钳 `[0,1]`；
+ * `reduceMotion` ⇒ `0`。纯函数、零分配。
+ */
+export function sieveHopLiftPx(popProgress: number, reduceMotion: boolean): number {
+  if (reduceMotion || !Number.isFinite(popProgress)) return 0;
+  const p = popProgress < 0 ? 0 : popProgress > 1 ? 1 : popProgress;
+  return POWERUP_SIEVE_HOP_PX * 4 * p * (1 - p);
+}
+
+/**
+ * `trayRestore` 单束流线采样点（托盘起槽 → 盘面终点格）：二次 Bezier，控制点 = 起终点中点
+ * 沿**垂直方向**按 `strand` 偏移（`strand` 奇偶决定凹向），确定性弓高。零 `Math.random()`、零分配。
+ */
+export function brushStreamlinePointInto(
+  t: number,
+  strand: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  out: { x: number; y: number },
+): void {
+  const u = clamp01(t);
+  const mx = (x0 + x1) * 0.5;
+  const my = (y0 + y1) * 0.5;
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const len = Math.sqrt(dx * dx + dy * dy);
+  // 垂直单位法向（len=0 ⇒ 零偏移，退化为直线）。
+  const nx = len > 0 ? -dy / len : 0;
+  const ny = len > 0 ? dx / len : 0;
+  // 束号 → 弓高（中间束最直、两侧最弯），奇偶决定凹向。
+  const bend = (strand - (POWERUP_BRUSH_STRANDS - 1) * 0.5) * (len > 0 ? len * 0.12 : 0);
+  const cx = mx + nx * bend;
+  const cy = my + ny * bend;
+  const inv = 1 - u;
+  out.x = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
+  out.y = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
 }

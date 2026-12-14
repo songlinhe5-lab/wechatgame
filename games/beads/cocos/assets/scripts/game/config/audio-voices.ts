@@ -39,6 +39,9 @@ import {
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_POWERUP,
+  AUDIO_CLIP_POWERUP_BRUSH,
+  AUDIO_CLIP_POWERUP_IRON,
+  AUDIO_CLIP_POWERUP_SIEVE,
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_REVIVE_OK,
   AUDIO_CLIP_SELECT,
@@ -46,6 +49,7 @@ import {
   AUDIO_CLIP_STAR,
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
+  AUDIO_CLIP_TRAY_LAND,
   AUDIO_CLIP_UI_TAP,
   AUDIO_CLIP_URGENT_BEAT,
 } from './tuning';
@@ -436,6 +440,59 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
       { freq: 493.88, startMs: 110, durMs: 160 },
     ],
   },
+  // [WXG-T-1290 · v2.25] 四条手作真采样的合成回退配方（现网 = ElevenLabs 素材轨，本表仅
+  // 解码失败兜底；唯一硬值 = 时长上限引 ux-spec §5）。L2 = SFX × 0.72。
+  // §5「取回入槽 140ms｜木豆落槽「咔嗒-哒」」：软木下滑 + 低通。
+  [AUDIO_CLIP_TRAY_LAND]: {
+    bus: 'sfx',
+    durationMs: 140,
+    wave: 'sine',
+    freq: 620,
+    glideTo: 300,
+    gain: AUDIO_BUS_GAIN_SFX * 0.72,
+    attackMs: 3,
+    filter: 'lowpass',
+    filterFreq: 2200,
+  },
+  // L4 = SFX × 0.95。§5「熨贴片 480ms｜暖铜压理顺「嚓—嗡」+ 末音轻叮」。
+  [AUDIO_CLIP_POWERUP_IRON]: {
+    bus: 'sfx',
+    durationMs: 480,
+    wave: 'sine',
+    gain: AUDIO_BUS_GAIN_SFX * 0.95,
+    attackMs: 6,
+    filter: 'lowpass',
+    filterFreq: 3000,
+    notes: [
+      { freq: 196, durMs: 260 },
+      { freq: 783.99, startMs: 360, durMs: 150, gain: 0.7 },
+    ],
+  },
+  // L4 = SFX × 0.95。§5「抖豆筛 450ms｜竹筛撒豆「沙沙-嗒嗒」」。
+  [AUDIO_CLIP_POWERUP_SIEVE]: {
+    bus: 'sfx',
+    durationMs: 450,
+    noise: true,
+    gain: AUDIO_BUS_GAIN_SFX * 0.95,
+    attackMs: 12,
+    releaseMs: 60,
+    filter: 'bandpass',
+    filterFreq: 1100,
+  },
+  // L4 = SFX × 0.95。§5「扫豆刷 420ms｜麦茬刷顺拂「唰—叮」」。
+  [AUDIO_CLIP_POWERUP_BRUSH]: {
+    bus: 'sfx',
+    durationMs: 420,
+    wave: 'sine',
+    gain: AUDIO_BUS_GAIN_SFX * 0.95,
+    attackMs: 20,
+    filter: 'lowpass',
+    filterFreq: 2600,
+    notes: [
+      { freq: 587.33, startMs: 300, durMs: 130 },
+      { freq: 783.99, startMs: 360, durMs: 150, gain: 0.7 },
+    ],
+  },
   // §5 **无行**（Q-A05-1 / §8 T4 `[TODO]`）⇒ 时长为工程占位，不参与 `[B]` 验收。L1 = UI × 0.72。
   [AUDIO_CLIP_UI_TAP]: {
     bus: 'ui',
@@ -510,10 +567,11 @@ const VOICE_TABLE: Record<string, AudioVoice> = {
 
 /**
  * 交给 `Game.audioVoices` 的只读配方表。
- * key 集 = `audio-events §1` 的 25 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
+ * key 集 = `audio-events §1` 的 29 个 clip id（A05-24 由 `audio-dispatch.test.ts` 机验；
  * v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam` +`sfx_color_complete`，WXG-T-1165 ·
  * v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.20 起 +`bgm_easy` +`bgm_hard`（BGM 三首难度映射，
- * WXG-T-1201 六方同批））。
+ * WXG-T-1201 六方同批）· v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron` +`sfx_powerup_sieve`
+ * +`sfx_powerup_brush`（WXG-T-1290 六方原子批）。
  */
 /**
  * v1.52 素材接线：把 `audioAssets.ts`（WXG-T-1165 起 = 确定性物理建模离线 DSP 生成、base64 mp3；

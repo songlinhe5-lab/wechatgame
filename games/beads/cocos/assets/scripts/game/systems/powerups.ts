@@ -87,6 +87,17 @@ export interface BoardDims {
   readonly cols: number;
 }
 
+/**
+ * `[WXG-T-1290 · spec §3.4]` `windowRestore` 实际命中的最密集窗口矩形（行/列起点 + 窗口行列数），
+ * 由 `densestWindow` 原样透出供演出层定位（⛔ 不改选窗算法）。
+ */
+export interface PowerupWindowRect {
+  readonly row: number;
+  readonly col: number;
+  readonly rows: number;
+  readonly cols: number;
+}
+
 /** `trayRestore` / `windowRestore` 需要的额外输入（其余道具忽略）。 */
 export interface PowerupInputs {
   /** 托盘珠清单（`trayRestore`）。 */
@@ -105,6 +116,12 @@ export type PowerupOutcome =
     readonly type: PowerupType;
     /** 本次点名的格（行主序升序、去重）。`trayRestore` 含换出珠的落格。 */
     readonly affectedCells: readonly AffectedCell[];
+    /**
+     * `[WXG-T-1290 · spec §3.4]` `windowRestore` 专用：`densestWindow` 实际命中的
+     * 6×6 暖铜压框窗口坐标（`{ row, col, rows, cols }` 原样透出，⛔ 不改选窗算法与 tie-break）。
+     * 供演出层定位压框/热波/蒸汽锚点；其余道具不携带。
+     */
+    readonly windowRect?: PowerupWindowRect;
     /**
      * `trayRestore` 专用（v1.95 / `powerups-v2 §2.4`）：托盘动手指令清单（槽位序）。
      * 动手帧**零重算**（同帧状态一致 ⇒ 不重消费 Rng）；托盘写入仍归 S4
@@ -347,9 +364,12 @@ export class PowerupSystem {
 
   /** used 出口统一组装（免费与购买两条腿同构；`trayRestore` 附带动手计划）。 */
   private _usedOutcome(    type: PowerupType,
-    selected: { cells: readonly AffectedCell[]; trayPlan?: readonly TrayMove[]; traySlots?: readonly number[] },
+    selected: { cells: readonly AffectedCell[]; trayPlan?: readonly TrayMove[]; traySlots?: readonly number[]; windowRect?: PowerupWindowRect },
   ): PowerupOutcome {
     if (type !== 'trayRestore' || !selected.trayPlan) {
+      if (type === 'windowRestore' && selected.windowRect) {
+        return { kind: 'used', type, affectedCells: selected.cells, windowRect: selected.windowRect };
+      }
       return { kind: 'used', type, affectedCells: selected.cells };
     }
     return {
@@ -366,7 +386,7 @@ export class PowerupSystem {
     type: PowerupType,
     pool: readonly MisplacedBead[],
     extra?: PowerupInputs,
-  ): { cells: readonly AffectedCell[]; trayPlan?: readonly TrayMove[]; traySlots?: readonly number[] } | null {
+  ): { cells: readonly AffectedCell[]; trayPlan?: readonly TrayMove[]; traySlots?: readonly number[]; windowRect?: PowerupWindowRect } | null {
     if (type === 'randomRestore') {
       const rng = this._rng;
       if (!rng) {
@@ -381,7 +401,8 @@ export class PowerupSystem {
         console.warn('[beads] S6 windowRestore 缺少盘面尺寸 dims（忽略，零事件零扣次）');
         return null;
       }
-      return { cells: toCells(densestWindow(pool, dims, SIDE)) };
+      const win = densestWindow(pool, dims, SIDE);
+      return { cells: toCells(win.beads), windowRect: win.rect ?? undefined };
     }
     // trayRestore
     const rng = this._rng;
@@ -493,10 +514,10 @@ function densestWindow(
   pool: readonly MisplacedBead[],
   dims: BoardDims,
   side: number,
-): MisplacedBead[] {
+): { beads: MisplacedBead[]; rect: PowerupWindowRect | null } {
   const wh = Math.min(side, dims.rows);
   const ww = Math.min(side, dims.cols);
-  if (wh <= 0 || ww <= 0) return [];
+  if (wh <= 0 || ww <= 0) return { beads: [], rect: null };
   let bestR0 = -1;
   let bestC0 = -1;
   let bestCount = 0;
@@ -513,10 +534,11 @@ function densestWindow(
       }
     }
   }
-  if (bestR0 < 0 || bestCount === 0) return [];
-  return pool.filter(
+  if (bestR0 < 0 || bestCount === 0) return { beads: [], rect: null };
+  const beads = pool.filter(
     (b) => b.row >= bestR0 && b.row < bestR0 + wh && b.col >= bestC0 && b.col < bestC0 + ww,
   );
+  return { beads, rect: { row: bestR0, col: bestC0, rows: wh, cols: ww } };
 }
 
 /**

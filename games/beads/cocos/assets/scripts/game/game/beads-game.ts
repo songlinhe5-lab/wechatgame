@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, COMBO_MILESTONE_STEP, COMBO_RETRIEVE_EXTEND_S, COMBO_STREAK_TIERS, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, COMBO_MILESTONE_STEP, COMBO_RETRIEVE_EXTEND_S, COMBO_STREAK_TIERS, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -219,6 +219,8 @@ interface SolverFxQueue {
   readonly landRows: number[];
   readonly landCols: number[];
   readonly landSteps: number[];
+  /** `[WXG-T-1290 · spec §3.4]` 点名道具种（`_armSolverFx` 传入；`randomRestore` 驱动筛豆微晃）。 */
+  kind?: 'windowRestore' | 'randomRestore';
 }
 
 /** 结算面板选项两档常量（命中/按下态每帧查表 ⇒ ⛔ 不逐次造对象）。 */
@@ -1013,6 +1015,21 @@ export class BeadsGame {
       // [WXG-T-1286 · spec §3.3] 末珠真实触底帧引爆待点火动作拍连击（与触底拍/冲击环同帧）。
       onPlaceBatchLanded(batchId, row, col) {
         self._onPlaceBatchLanded(batchId, row, col);
+      },
+      // `[WXG-T-1290 · spec §3.3]` 取回触槽拍 `sfx_tray_land`（与落子音阶 `placeBeat` 硬隔离，
+      // ⛔ 不碰音阶基准）。首颗 `AUDIO_TRAY_LAND_FIRST_RATE`（0.98）允许 40ms 地板限流，
+      // 末颗 `AUDIO_TRAY_LAND_LAST_RATE`（1.04）透传 `minInterval: 0` 强放行卡末珠触底帧。
+      // ⛔ 禁对象 spread 构造 opts（check:es5spread）。
+      trayLandBeat(lastInBatch) {
+        const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
+        self._sfx(AUDIO_CLIP_TRAY_LAND, {
+          rate: applyMaterialAudioRate(
+            lastInBatch ? AUDIO_TRAY_LAND_LAST_RATE : AUDIO_TRAY_LAND_FIRST_RATE,
+            profile.place.rateMul,
+          ),
+          volume: applyMaterialVolume(profile.place.volumeMul),
+          minInterval: lastInBatch ? 0 : AUDIO_TRAY_LAND_MIN_INTERVAL,
+        });
       },
     });
     this._board = new BoardCameraController({
@@ -2494,8 +2511,31 @@ export class BeadsGame {
       ...(outcome.traySlots ? { traySlots: outcome.traySlots } : {}),
     });
     this._fx.startSweep(); // G3 扫光（表现层，不影响裁决）：与 §1.6.2a 解环器归位同帧启动
+    // `[WXG-T-1290 · spec §3.4]` 同帧起三道具专属手作演出（包 C；表现层，⛔ 不影响玩法裁决）。
+    if (outcome.type === 'windowRestore') {
+      this._fx.startPowerupFx(outcome.type, outcome.windowRect ? { ironRect: outcome.windowRect } : undefined);
+    } else if (outcome.type === 'trayRestore') {
+      const slots = outcome.traySlots;
+      const cells = outcome.affectedCells;
+      let slotSum = 0;
+      if (slots) for (let i = 0; i < slots.length; i++) slotSum += slots[i]!;
+      let rowSum = 0;
+      let colSum = 0;
+      for (let i = 0; i < cells.length; i++) {
+        rowSum += cells[i]!.row;
+        colSum += cells[i]!.col;
+      }
+      const cn = cells.length > 0 ? cells.length : 1;
+      this._fx.startPowerupFx(outcome.type, {
+        brushFromSlot: slots && slots.length > 0 ? Math.round(slotSum / slots.length) : -1,
+        brushToRow: Math.round(rowSum / cn),
+        brushToCol: Math.round(colSum / cn),
+      });
+    } else {
+      this._fx.startPowerupFx(outcome.type);
+    }
     if (outcome.trayPlan) this._execTrayPlan(outcome.trayPlan);
-    else this._armSolverFx(outcome.affectedCells);
+    else this._armSolverFx(outcome.affectedCells, outcome.type);
   }
 
   /**
@@ -2651,6 +2691,8 @@ export class BeadsGame {
       // 解环器路径**不带 slot**（§4 事件表：`bead:placed.slot` 改可选）。
       this._emit('bead:placed', { row: target.row, col: target.col, colorIdx: bead });
       this._noteSolverLand(fx, step, target.row, target.col);
+      // `[WXG-T-1290 · spec §3.4]` 归位格补轻冲击环（tier 0，80ms 错峰落座手感；不撞 armPlace 门）。
+      this._fx.registerCellImpact(target.row, target.col, bead);
       this._conservation.check('解环归位 solve');
       return true;
     }
@@ -2665,6 +2707,9 @@ export class BeadsGame {
       // 方注已登记。相 B（有 `fx`）不走门，两格共享 `step` ⇒ 同时落座。
       this._noteSolverLand(fx, step, row, col);
       this._noteSolverLand(fx, step, swapWith.row, swapWith.col);
+      // `[WXG-T-1290 · spec §3.4]` 交换两格各补轻冲击环（tier 0）。
+      this._fx.registerCellImpact(row, col, otherBead);
+      this._fx.registerCellImpact(swapWith.row, swapWith.col, bead);
       this._conservation.check('解环交换 solve');
       return true;
     }
@@ -5416,7 +5461,10 @@ export class BeadsGame {
    * 数组**一次性定长**分配（`SOLVER_MAX_CELLS` / ×2）⇒ 逐帧只写值。
    * 非每帧路径（道具点击帧）⇒ 允许分配。
    */
-  private _armSolverFx(cells: readonly { row: number; col: number }[]): void {
+  private _armSolverFx(
+    cells: readonly { row: number; col: number }[],
+    type?: PowerupType,
+  ): void {
     const n = cells.length < SOLVER_MAX_CELLS ? cells.length : SOLVER_MAX_CELLS;
     if (n === 0) return; // `empty`/`invalid` 已由调用方早退；防御性不建空序列
     const cellRows = new Array<number>(SOLVER_MAX_CELLS).fill(-1);
@@ -5437,6 +5485,8 @@ export class BeadsGame {
       landRows: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
       landCols: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
       landSteps: new Array<number>(SOLVER_MAX_CELLS * 2).fill(-1),
+      // `[WXG-T-1290 · spec §3.4]` 点名道具种（仅 windowRestore / randomRestore 经本队列；其余 undefined）。
+      kind: type === 'windowRestore' || type === 'randomRestore' ? type : undefined,
     };
   }
 

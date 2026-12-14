@@ -25,7 +25,7 @@
 ## 原子任务列表（按依赖拓扑顺序）
 
 ### Task 1 · 六方原子批规范文档同步（`AUDIO_CLIP_TOTAL 25 → 29` · v2.25）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/design/ux/ux-spec.md`
   - `games/beads/design/audio/audio-events.md`
   - `games/beads/design/audio/audio-spec.md`
@@ -40,7 +40,7 @@
   - `node tools/scripts/check-ide-links.mjs`
 
 ### Task 2 · 4 条手作音效生成、DSP 配方补齐与烧入打包（`J3-2`）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs`
   - `my-skills/wxgame-audio-gen/scripts/gen-sfx-cloud.mjs`
   - `games/beads/audio/sfx-raw/sfx_tray_land.mp3`（新增）
@@ -60,7 +60,7 @@
   - `node my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs --dry`
 
 ### Task 3 · 运行时音频常量、限流、三道具分流与 `sfx_tray_land` 触槽拍（`J3-2`）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/src/config/tuning/audio.ts`
   - `games/beads/src/config/audio-voices.ts`
   - `games/beads/src/game/beads-game/game-settings.ts`
@@ -78,7 +78,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/audio-asmr-assets.test.ts tests/audio-dispatch.test.ts tests/effects-dispatch.test.ts`
 
 ### Task 4 · 三道具专属演出数据投影与纯包络/渲染落地（`J4-2`）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/src/systems/powerups.ts`
   - `games/beads/src/config/tuning/motion.ts`
   - `games/beads/src/game/state.ts`
@@ -99,7 +99,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts tests/scene-vfx.test.ts tests/solver-vfx.test.ts tests/powerups.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
 ### Task 5 · 既有单测口径随迁（3 件）与包 C 专项单测新增（1 件）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/tests/audio-asmr-assets.test.ts`
   - `games/beads/tests/audio-dispatch.test.ts`
   - `games/beads/tests/effects-dispatch.test.ts`
@@ -111,7 +111,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/craft-audio-and-powerup-vfx.test.ts tests/audio-asmr-assets.test.ts tests/audio-dispatch.test.ts tests/effects-dispatch.test.ts tests/audio-cadence.test.ts tests/scene-vfx.test.ts tests/solver-vfx.test.ts tests/powerups.test.ts tests/powerups-account.test.ts tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts tests/flight-fx.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
 ### Task 6 · Cocos 镜像同步与全量门禁自验
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/cocos/assets/scripts/game/**`（自动同步 14 件）
   - `production/specs/beads-phase2-craft-audio-and-powerup-vfx/{tasks,checklist}.md`
 - **具体改法**：

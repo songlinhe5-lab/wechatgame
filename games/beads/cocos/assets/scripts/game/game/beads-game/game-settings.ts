@@ -13,12 +13,14 @@ import {
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_SELECT,
   AUDIO_CLIP_TRAY_FULL,
+  AUDIO_CLIP_TRAY_LAND,
   AUDIO_CLIP_UI_TAP,
   AUDIO_CLIP_URGENT_BEAT,
   AUDIO_REJECT_MIN_INTERVAL,
   AUDIO_SELECT_MIN_INTERVAL,
   AUDIO_SFX_MIN_INTERVAL,
   AUDIO_TRAYFULL_MIN_INTERVAL,
+  AUDIO_TRAY_LAND_MIN_INTERVAL,
   AUDIO_UI_TAP_MIN_INTERVAL,
   AUDIO_URGENT_MIN_INTERVAL,
   BEAD_SIZE_DEFAULT,
@@ -52,6 +54,9 @@ const SFX_MIN_INTERVAL: Readonly<Record<string, number>> = {
   // G7 `sfx_denied`（裁定 3 ⑥ / Q-A05-5）：minInterval = 同格视觉门换算（/1000），
   // **不新造数值**（`assets-spec §1.6.7` 音频行）。
   [AUDIO_CLIP_DENIED]: DENIED_PRESS_RESTART_GATE_MS / 1000,
+  // [WXG-T-1290 · v2.25] 盘→托取回落槽触槽拍：批内 40ms 抽稀地板（与 1–2 拍抽稀双保险）。
+  // 三道具专属音（iron/sieve/brush）为一次性事件音 ⇒ 不入本表（天然单次，限流 0）。
+  [AUDIO_CLIP_TRAY_LAND]: AUDIO_TRAY_LAND_MIN_INTERVAL,
 };
 
 type Mutable<T> = { -readonly [K in keyof T]: T[K] };

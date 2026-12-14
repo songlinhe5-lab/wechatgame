@@ -77,6 +77,8 @@ export interface SolverFxView {
     readonly landRows: readonly number[];
     readonly landCols: readonly number[];
     readonly landSteps: readonly number[];
+    /** `[WXG-T-1290 · spec §3.4]` 点名道具种（`_armSolverFx` 传入；`randomRestore` 驱动筛豆微晃）。 */
+    readonly kind?: 'windowRestore' | 'randomRestore';
 }
 
 /**
@@ -600,6 +602,8 @@ function projectFxShard(s: SnapshotFx, src: SnapshotSource): void {
     s.solverProgress = sfx ? Math.min(1, sfx.elapsedMs / sfx.totalMs) : 0;
     s.solverCellCount = sfx ? sfx.count : 0;
     s.solverLandCount = sfx ? sfx.landCount : 0;
+    // `[WXG-T-1290 · spec §3.4]` 解环器点名道具种（仅 windowRestore / randomRestore 携；其余空串）。
+    s.solverPowerupKind = sfx && sfx.kind ? sfx.kind : '';
     for (let i = 0; i < s.solverCellRows.length; i++) {
         s.solverCellRows[i] = sfx ? sfx.cellRows[i]! : -1;
         s.solverCellCols[i] = sfx ? sfx.cellCols[i]! : -1;

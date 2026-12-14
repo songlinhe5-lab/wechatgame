@@ -101,6 +101,10 @@ export const PROMPTS = {
   sfx_iron_steam: { prompt: 'gentle steam hiss from an iron, soft, short, no music', seconds: 1.5 },
   sfx_color_complete: { prompt: 'arpeggio in G major 9, warm marimba, soft, short, no music', seconds: 1.5 },
   sfx_timeup: { prompt: 'three descending marimba notes D5 B4 G4, soft, short, no music', seconds: 1.2 },
+  sfx_tray_land: { prompt: 'warm wooden bead dropping into a walnut wood compartment tray, crisp short clack click, clearly audible, dry close recording, no music', seconds: 0.5 },
+  sfx_powerup_iron: { prompt: 'warm copper iron pressing gently onto wooden craft beads, soft brief steam whoosh followed by a tiny warm chime in G major, clearly audible, dry close recording, no music', seconds: 0.8 },
+  sfx_powerup_sieve: { prompt: 'small woven bamboo sieve shaking craft beads softly, crisp rattling beads settling into wood tray, clearly audible, dry close recording, no music', seconds: 0.8 },
+  sfx_powerup_brush: { prompt: 'soft straw bristle craft brush sweeping smoothly across wooden bead board ending with a gentle warm sparkle chime, clearly audible, dry close recording, no music', seconds: 0.8 },
 };
 
 const ids = flag('--all')

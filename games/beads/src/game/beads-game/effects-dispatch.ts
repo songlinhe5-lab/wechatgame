@@ -36,13 +36,14 @@ import {
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
   AUDIO_CLIP_PLACE,
-  AUDIO_CLIP_POWERUP,
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_SELECT,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_URGENT_BEAT,
+  // [WXG-T-1290 · v2.25] 三道具专属音分流纯函数（未知/旧类型兜底 `sfx_powerup`，K-053）。
+  powerupClipForType,
   AUDIO_NORMAL_COMBO_MILESTONE_RATE,
   AUDIO_NORMAL_COMBO_VOL_T1,
   AUDIO_NORMAL_COMBO_VOL_T2,
@@ -183,7 +184,8 @@ export function attachAudioCues(
     bus.on('powerup:used', (payload) => {
       const cells = (payload as { affectedCells?: readonly { row: number; col: number }[] }).affectedCells;
       if (!cells || cells.length === 0) return;
-      sfx(AUDIO_CLIP_POWERUP);
+      // [WXG-T-1290 · v2.25] 三道具各自发专属音（iron/sieve/brush），旧类型/未知兜底 `sfx_powerup`。
+      sfx(powerupClipForType((payload as { type?: unknown }).type));
     }),
     // A05-08：三档分流不串音；`tier=0`（未升档）零发声。
     // [WXG-T-1286 · v2.24] 普通关解除硬静音（[WXG-T-1171 · AV-05] 口径退役）：改柔和增益

@@ -147,6 +147,12 @@ export const FX_SHARD_FIELDS = [
     'comboToastCount', 'comboToastStreaks', 'comboToastTiers', 'comboToastRows',
     'comboToastCols', 'comboToastProgress',
     'comboPulseProgress', 'comboPulseTier', 'comboPulseRow', 'comboPulseCol',
+    // `[WXG-T-1290 · spec §3.4]` 三道具专属演出轻量标量（`FeedbackFx` 计时写出 ⇒ 特效片）：
+    // 演出种类/进度 + 烫熨窗口锚 + 扫豆刷起终点 + 解环器点名道具种（防串档）。
+    'powerupFxKind', 'powerupFxProgress',
+    'powerupIronRow', 'powerupIronCol', 'powerupIronRows', 'powerupIronCols',
+    'powerupBrushFromSlot', 'powerupBrushToRow', 'powerupBrushToCol',
+    'solverPowerupKind',
 ] as const;
 
 /** 五片清单登记处（覆盖体检与投影拆分的唯一索引）。 */

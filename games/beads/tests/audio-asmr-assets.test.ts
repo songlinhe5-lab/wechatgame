@@ -1,7 +1,7 @@
 /**
  * audio-asmr-assets.test.ts — WXG-T-1165 ASMR 音效资产机验（15 用例）
  *
- * 守卫 `gen-sfx.mjs` 的确定性、预算、时长上限、实录覆写轨、MP3 编码（全 22 条
+ * 守卫 `gen-sfx.mjs` 的确定性、预算、时长上限、实录覆写轨、MP3 编码（全 26 条
  * 帧头 + 非静音 + 全集确定性）、`audioAssets.ts` 三导出闭合。临时文件一律
  * `os.tmpdir()` + `try/finally` 清理；⛔ 不触发脚本主流程、不硬依赖私有目录。
  */
@@ -102,8 +102,8 @@ describe('S4 audioAssets.ts 三导出闭合', () => {
     expect(Object.keys(AUDIO_ASSET_DURATIONS_MS).sort()).toEqual(assetIds.sort());
   });
 
-  it('AUDIO_CLIP_TOTAL = 25（A05-24 账本：22 SFX + 3 BGM，v2.20 起 +`bgm_easy` +`bgm_hard` 三首难度映射，WXG-T-1201）', () => {
-    expect(AUDIO_CLIP_TOTAL).toBe(25);
+  it('AUDIO_CLIP_TOTAL = 29（A05-24 账本：26 SFX + 3 BGM，v2.20 起 +`bgm_easy` +`bgm_hard` 三首难度映射 WXG-T-1201；v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron/sieve/brush` 六方原子批 25→29，WXG-T-1290）', () => {
+    expect(AUDIO_CLIP_TOTAL).toBe(29);
   });
 });
 
@@ -149,9 +149,9 @@ describe('S5 实录覆写轨（WAV 解析 + 纯 JS 处理）', () => {
 });
 
 describe('S6 MP3 编码（lame CLI 优先，lamejs 兜底）', () => {
-  it('全部 22 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
+  it('全部 26 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
     const ids = Object.keys(AUDIO_ASSETS);
-    expect(ids.length).toBe(22);
+    expect(ids.length).toBe(26);
     for (const id of ids) {
       const uri = AUDIO_ASSETS[id];
       expect(uri.startsWith(B64_PREFIX), `${id} 缺 data URI 前缀`).toBe(true);
@@ -160,7 +160,7 @@ describe('S6 MP3 编码（lame CLI 优先，lamejs 兜底）', () => {
     }
   });
 
-  it('全部 22 条 renderClip 非静音（peak > 0，防 strike 配方退化漏网）+ 两遍逐字节一致（S1-① 全集）', () => {
+  it('全部 26 条 renderClip 非静音（peak > 0，防 strike 配方退化漏网）+ 两遍逐字节一致（S1-① 全集）', () => {
     for (const spec of SPECS) {
       const a = renderClip(spec);
       let peak = 0;
@@ -256,7 +256,7 @@ function bandRatios(samples: Int16Array): { mid: number; hi25: number; hi4: numb
   return { mid: eMid / eTotal, hi25: eHi25 / eTotal, hi4: eHi4 / eTotal };
 }
 
-const CORE_RITUAL = new Set(['sfx_place', 'sfx_select', 'sfx_ui_tap', 'sfx_powerup', 'sfx_star', 'sfx_clear', 'sfx_color_complete', 'sfx_timeup']);
+const CORE_RITUAL = new Set(['sfx_place', 'sfx_select', 'sfx_ui_tap', 'sfx_powerup', 'sfx_star', 'sfx_clear', 'sfx_color_complete', 'sfx_timeup', 'sfx_tray_land', 'sfx_powerup_iron', 'sfx_powerup_sieve', 'sfx_powerup_brush']);
 const REMINDER = new Set(['sfx_reject', 'sfx_urgent_beat', 'sfx_timeup']);
 
 describe('S8 声学硬门槛（[WXG-T-1194] spec §3.4 · K-250 小喇叭可闻）', () => {

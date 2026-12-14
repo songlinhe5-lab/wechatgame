@@ -20,15 +20,21 @@
 import type { ColorCueMode } from '../state.js';
 import type { SnapshotFx } from '../snapshot-shards.js';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx.js';
+import type { PowerupWindowRect } from '../../systems/powerups.js';
 import {
   advancePlaceScaleBase,
   AUDIO_PLACE_PENTATONIC_RATES,
+  AUDIO_TRAY_LAND_DUAL_MIN_COUNT,
+  AUDIO_TRAY_LAND_MIN_INTERVAL,
   COMBO_PULSE_MS,
   COMBO_TOAST_LV1_MS,
   COMBO_TOAST_LV2_MS,
   COMBO_TOAST_LV3_MS,
   COMBO_TOAST_POOL_MAX,
   NORMAL_AUDIO_CADENCE,
+  POWERUP_FX_BRUSH_MS,
+  POWERUP_FX_IRON_MS,
+  POWERUP_FX_SIEVE_MS,
   placeCadenceForBatch,
   samplePentatonicRate,
   COLOR_WAVE_MS,
@@ -74,6 +80,7 @@ import {
   LOCATE_PULSE_MS,
   TAP_HINT_MS,
   TRAY_FULL_ALERT_MS,
+  type PowerupType,
   WRONG_FX_MS,
   WRONG_FX_RESTART_GATE_MS,
 } from '../../config/tuning.js';
@@ -119,6 +126,13 @@ export interface FeedbackFxHost {
    * `_armPlaceActionBeat` 收到 `pushedFlight === false` 时已当帧点火）。
    */
   onPlaceBatchLanded?(batchId: number, row: number, col: number): void;
+  /**
+   * `[WXG-T-1290 · spec §3.3]` 取回（`BOARD_TO_TRAY`）**触槽拍**：珠跨过真实触底时刻那帧回调，
+   * 与落子音阶通道（`placeBeat`）完全隔离（⛔ 不共享游标）。`lastInBatch` = 本批末珠
+   * （调用方据此择首/末音高与限流：首颗 `0.98×` 允许 40ms 地板限流、末颗 `1.04×` 透传
+   * `minInterval: 0` 强放行）。1–2 颗仅末珠奏 1 声；≥3 颗首+末最多 2 声且间隔 ≥40ms。
+   */
+  trayLandBeat?(lastInBatch: boolean): void;
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
@@ -212,6 +226,11 @@ export class FeedbackFx {
   private _comboVfx: ComboFx | null = null;
   /** GAP-04/03/10 循环相位基准（ms，单调推进；告急 α / hint 呼吸 / 满槽脉冲 / 重启门时基）。 */
   private _pulseClock = 0;
+  /**
+   * `[WXG-T-1290 · spec §3.3]` 上一声取回触槽拍时刻（`_pulseClock` ms）；驱动批内 40ms 间隔地板。
+   * `-Infinity` = 无历史（首颗即允许）。与落子音阶 `_flightBeatAtMs` 通道完全独立（⛔ 不串游标）。
+   */
+  private _trayLandBeatAtMs = Number.NEGATIVE_INFINITY;
   /** §5 选中抬起斜坡计时（ms）。板锚组与托盘珠共用一个时钟；选中判定只读（`liftElapsedMs`）。 */
   private _liftElapsedMs = 0;
   /**
@@ -253,6 +272,21 @@ export class FeedbackFx {
   private _placeBatchAtMs = Number.NEGATIVE_INFINITY;
   /** G3 `vfx_powerup_sweep` 扫光：一个计时标量（`-1` = 未播放）。 */
   private _sweepElapsedMs = -1;
+  /**
+   * `[WXG-T-1290 · spec §3.4]` 三道具专属演出（包 C）标量（`-1` = 未播放；到点/换关全字段清零防串档）。
+   * `_powerupFxKind` = 当前演出道具种；`_powerupFxDurationMs` = 按 kind 选窗长。
+   * `*Iron*` = 烫熨压框窗口锚；`*Brush*` = 扫豆刷起槽→终点格。全标量零分配。
+   */
+  private _powerupFxKind: '' | PowerupType = '';
+  private _powerupFxElapsedMs = -1;
+  private _powerupFxDurationMs = 0;
+  private _powerupIronRow = -1;
+  private _powerupIronCol = -1;
+  private _powerupIronRows = 0;
+  private _powerupIronCols = 0;
+  private _powerupBrushFromSlot = -1;
+  private _powerupBrushToRow = -1;
+  private _powerupBrushToCol = -1;
   /** G6 `vfx_confetti` 结算彩带：一个计时标量（`-1` = 未播放）。 */
   private _confettiElapsedMs = -1;
   /**
@@ -683,6 +717,55 @@ export class FeedbackFx {
   }
 
   /**
+   * `[WXG-T-1290 · spec §3.4]` 三道具专属演出起播（`_applyPowerupUse` 与 `startSweep` 同帧）。
+   * 按 `kind` 选窗长（`POWERUP_FX_IRON_MS / SIEVE_MS / BRUSH_MS`），起播前**先全清旧锚点**
+   * ⇒ 连切道具不串档。`windowRestore` 取 `ironRect`，`trayRestore` 取 `brush*`，`randomRestore` 不传锚。
+   */
+  startPowerupFx(
+    kind: PowerupType,
+    params?: {
+      readonly ironRect?: PowerupWindowRect;
+      readonly brushFromSlot?: number;
+      readonly brushToRow?: number;
+      readonly brushToCol?: number;
+    },
+  ): void {
+    this._powerupFxKind = kind;
+    this._powerupFxElapsedMs = 0;
+    this._powerupFxDurationMs =
+      kind === 'windowRestore' ? POWERUP_FX_IRON_MS
+        : kind === 'randomRestore' ? POWERUP_FX_SIEVE_MS
+          : kind === 'trayRestore' ? POWERUP_FX_BRUSH_MS : 0;
+    // 先全清旧锚（防上一道具残留）。
+    this._powerupIronRow = -1;
+    this._powerupIronCol = -1;
+    this._powerupIronRows = 0;
+    this._powerupIronCols = 0;
+    this._powerupBrushFromSlot = -1;
+    this._powerupBrushToRow = -1;
+    this._powerupBrushToCol = -1;
+    if (kind === 'windowRestore' && params && params.ironRect) {
+      const rect = params.ironRect;
+      this._powerupIronRow = rect.row;
+      this._powerupIronCol = rect.col;
+      this._powerupIronRows = rect.rows;
+      this._powerupIronCols = rect.cols;
+    } else if (kind === 'trayRestore' && params) {
+      this._powerupBrushFromSlot = params.brushFromSlot ?? -1;
+      this._powerupBrushToRow = params.brushToRow ?? -1;
+      this._powerupBrushToCol = params.brushToCol ?? -1;
+    }
+  }
+
+  /**
+   * `[WXG-T-1290 · spec §3.4]` 单格轻冲击环（`tier = 0`）：供 `_solveMisplaced` 80ms 错峰落座补
+   * 冲击（不撞 `armPlace` 120ms 重启门，走 `_registerImpact` 池满回收最老槽同一机制）。
+   */
+  registerCellImpact(row: number, col: number, colorIdx: number): void {
+    this._registerImpact(row, col, colorIdx, 0);
+  }
+
+  /**
    * S7 连击特效起播：三档随倍率档触发，重叠时只播**最高档**。
    * `spec` 由调用方经 `comboVfxSpec(tier)` 取得（null 即无特效）。
    */
@@ -912,6 +995,9 @@ export class FeedbackFx {
         // `[WXG-T-1285 · spec §3.4]` 即时落座退化路径 = 真实触底帧 ⇒ 冲击环 / 批量脉冲 /
         // 邻珠涟漪与正常触底同口径登记（⛔ 不因池满丢手感）。
         this._registerFlightImpact(toRow, toCol, colorIdx, lastInBatch, n);
+      } else {
+        // `[WXG-T-1290 · spec §3.3]` 池满即时落座 = 取回真实触底帧 ⇒ 触槽拍（同口径，不因池满丢手感）。
+        this._fireTrayLandBeat(Math.max(0, order), Math.max(0, order) >= n - 1, n);
       }
       return false;
     }
@@ -1061,6 +1147,19 @@ export class FeedbackFx {
     //（⛔ 上一关的错峰与音阶不得渗进新关首拍）。
     this._trayLandFx = null;
     this._flightBeatAtMs = Number.NEGATIVE_INFINITY;
+    // `[WXG-T-1290 · spec §3.3]` 换关 / 重试 ⇒ 触槽拍间隔地板清零（⛔ 上一关末声渗进新关首颗）。
+    this._trayLandBeatAtMs = Number.NEGATIVE_INFINITY;
+    // `[WXG-T-1290 · spec §3.4]` 换关 / 重试 ⇒ 三道具演出全字段清零（防跨关串档）。
+    this._powerupFxKind = '';
+    this._powerupFxElapsedMs = -1;
+    this._powerupFxDurationMs = 0;
+    this._powerupIronRow = -1;
+    this._powerupIronCol = -1;
+    this._powerupIronRows = 0;
+    this._powerupIronCols = 0;
+    this._powerupBrushFromSlot = -1;
+    this._powerupBrushToRow = -1;
+    this._powerupBrushToCol = -1;
     this._placeScaleBase = 0;
     this._placeBatchAtMs = Number.NEGATIVE_INFINITY;
     // [WXG-T-1166 · TODO-AV-03] 批状态机与双槽游标彻底清零（⛔ 上一关批号/游标渗入新关）。
@@ -1183,6 +1282,7 @@ export class FeedbackFx {
     this._stepPlace(dt);
     this._stepDenied(dt);
     this._stepSweep(dt);
+    this._stepPowerupFx(dt);
     this._stepConfetti(dt);
     this._stepColorWave(dt, solverBusy);
     this._stepTapHint(dt);
@@ -1298,6 +1398,19 @@ export class FeedbackFx {
     s.waveProgress =
       this._waveElapsedMs < 0 ? 0 : Math.min(1, this._waveElapsedMs / this._waveTotalMs());
     s.ironFused = this._ironFused;
+    // `[WXG-T-1290 · spec §3.4]` 三道具演出（包 C）写面：种类 + 0–1 进度 + 锚点（solverPowerupKind 由 solverFx 侧投）。
+    s.powerupFxKind = this._powerupFxKind;
+    s.powerupFxProgress =
+      this._powerupFxElapsedMs < 0 || this._powerupFxDurationMs <= 0
+        ? 0
+        : Math.min(1, this._powerupFxElapsedMs / this._powerupFxDurationMs);
+    s.powerupIronRow = this._powerupIronRow;
+    s.powerupIronCol = this._powerupIronCol;
+    s.powerupIronRows = this._powerupIronRows;
+    s.powerupIronCols = this._powerupIronCols;
+    s.powerupBrushFromSlot = this._powerupBrushFromSlot;
+    s.powerupBrushToRow = this._powerupBrushToRow;
+    s.powerupBrushToCol = this._powerupBrushToCol;
     // [T-244 十六批] 单色对齐波浪：分母 = `_colorWaveTotalMs()`（与通道同长，见其头注）。
     s.colorWaveProgress =
       this._colorWaveElapsedMs < 0
@@ -1438,6 +1551,9 @@ export class FeedbackFx {
           // [WXG-T-1286 · spec §3.3] 末珠真实触底帧**同帧**引爆待点火动作拍连击
           //（`_fireFlightBeat` / `_registerFlightImpact` 之后同拍；K-052 触底时刻属玩法时序）。
           if (f.lastInBatch) this._host.onPlaceBatchLanded?.(f.batchId, f.toRow, f.toCol);
+        } else {
+          // `[WXG-T-1290 · spec §3.3]` 取回（`BOARD_TO_TRAY`）触底帧 ⇒ 触槽拍（与落子音阶硬隔离）。
+          this._fireTrayLandBeat(f.order, f.lastInBatch, f.batchSize);
         }
       }
       f.popMs = Math.max(0, localMs - f.durationMs);
@@ -1447,6 +1563,33 @@ export class FeedbackFx {
 
   private _fireFlightBeat(f: FlightSlot): void {
     this._fireFlightBeatAt(f.batchId, f.batchBase, f.order, f.lastInBatch, f.batchSize);
+  }
+
+  /**
+   * `[WXG-T-1290 · spec §3.3]` 取回触槽拍（`sfx_tray_land`）—— 与落子音阶通道**硬隔离**
+   *（⛔ 不读不写 `_beatCursor*` / `_placeScaleBase` / `_flightBeatAtMs` / `groupLanding` /
+   * `onPlaceBatchLanded`）：
+   *  · `batchSize < AUDIO_TRAY_LAND_DUAL_MIN_COUNT`（1–2 颗）⇒ 仅末珠奏 1 声 `trayLandBeat(true)`；
+   *  · `batchSize >= AUDIO_TRAY_LAND_DUAL_MIN_COUNT`（≥3 颗）⇒ 首颗 `trayLandBeat(false)` 记时基，
+   *    末颗仅当距首颗 ≥ `AUDIO_TRAY_LAND_MIN_INTERVAL` 时补 `trayLandBeat(true)`（`reduceMotion`
+   *    同帧齐落 ⇒ 40ms 地板自动去重为恰 1 声，零同帧双响）。
+   * 热路径零分配、零 `Math.random()`。
+   */
+  private _fireTrayLandBeat(order: number, lastInBatch: boolean, batchSize: number): void {
+    if (batchSize < AUDIO_TRAY_LAND_DUAL_MIN_COUNT) {
+      if (lastInBatch) this._host.trayLandBeat?.(true);
+      return;
+    }
+    const now = this._pulseClock;
+    if (order === 0 && !lastInBatch) {
+      this._host.trayLandBeat?.(false);
+      this._trayLandBeatAtMs = now;
+      return;
+    }
+    if (lastInBatch && now - this._trayLandBeatAtMs >= AUDIO_TRAY_LAND_MIN_INTERVAL * 1000) {
+      this._host.trayLandBeat?.(true);
+      this._trayLandBeatAtMs = now;
+    }
   }
 
   /**
@@ -1666,6 +1809,23 @@ export class FeedbackFx {
     if (this._sweepElapsedMs < 0) return;
     this._sweepElapsedMs += Math.max(0, dt) * 1000;
     if (this._sweepElapsedMs >= SWEEP_MS) this._sweepElapsedMs = -1;
+  }
+
+  /** `[WXG-T-1290 · spec §3.4]` 三道具演出定长标量推进，到点全字段清零（防跨道具串档）。 */
+  private _stepPowerupFx(dt: number): void {
+    if (this._powerupFxElapsedMs < 0) return;
+    this._powerupFxElapsedMs += Math.max(0, dt) * 1000;
+    if (this._powerupFxDurationMs > 0 && this._powerupFxElapsedMs < this._powerupFxDurationMs) return;
+    this._powerupFxKind = '';
+    this._powerupFxElapsedMs = -1;
+    this._powerupFxDurationMs = 0;
+    this._powerupIronRow = -1;
+    this._powerupIronCol = -1;
+    this._powerupIronRows = 0;
+    this._powerupIronCols = 0;
+    this._powerupBrushFromSlot = -1;
+    this._powerupBrushToRow = -1;
+    this._powerupBrushToCol = -1;
   }
 
   private _stepConfetti(dt: number): void {
