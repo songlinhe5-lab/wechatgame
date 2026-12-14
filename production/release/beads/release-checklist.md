@@ -144,7 +144,7 @@
 | # | 项 | 现状 | 上线前判据 / 动作 |
 |---|---|---|---|
 | P-1 | `[slotdbg]` 落珠/消除日志 | ✅ **已修**（WXG-T-1130）：挂 `debugInfo`，生产零 `console` 写入 | 无动作；回归由 `tests/grid-placement.test.ts` 的 `slotdbg` 用例守 |
-| P-2 | 每 600 帧（≈10s）`getPerformance()` 采样 | ⚠️ **无人消费**：`beads-shell.ts` 照常 `emit('system:perf-sample')`，全仓无监听者 | 二选一后收口：①接上报消费方；②同样纳入 `debugInfo` 门控。上线包内**不得留无人消费的常驻采样** |
+| P-2 | 每 600 帧（≈10s）`getPerformance()` 采样 | ✅ **已修**（WXG-T-1269，2026-12-14，方案 = 整删优于门控）：`system:perf-sample` 全仓零生产消费者（唯二引用 = framework 事件类型声明 + feature 自测），debug 覆层 `ShellPerfProbe` 已独立采样 ⇒ 整删 `features/perf-sample-feature.ts` 并移出 `features/index.ts` 装配（镜像孤儿件含 `.meta` 经 sync 自动清理）；P-4 线上上报若开工自带采样器，framework 事件类型声明保留作契约 | 无动作；beads 185 文件 2766 绿 + `framework:sync:check` 绿 |
 | P-3 | `readDrawCost()` 详细段（`绘` / `矢位文余` / `tick·引·空`） | ⚠️ **一次性锁存**（`compose/app.ts` `_drawCostWanted` 读一次永久开）+ 每命令两次 `now()` | ⛔ **禁止**接线上远端开关（打开关不回去，等于给每帧加固定税）；线上要详细段只能出 debug 包/体验版现抓 |
 | P-4 | 线上性能上报（若要做） | ❌ 未实现（仓内无 telemetry 模块） | 三前置齐了才开工：①request 合法域名；②《用户隐私保护指引》声明设备信息；③灰度比例 + 远端开关。口径：只报**已免费算出**的量（帧间隔 p50/p90、`clampedFrames`、`heapBytesUsed/Total`、关卡/结算事件、机型档），10s 聚合、结算/暂停等非游戏帧批量 POST、失败静默 |
 | P-5 | 线上大盘基线 | — | 上线后用「小游戏数据助手 · 性能分析」看全量 P50/P90（零代码、零隐私负担），作为 P-4 是否值得做的判据 |

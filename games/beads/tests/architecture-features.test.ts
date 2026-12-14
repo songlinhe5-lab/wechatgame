@@ -15,7 +15,6 @@ import {
   type EventMap,
   type GameServices,
   type HostLifecyclePort,
-  type PerformanceSnapshot,
   type Storage,
 } from '@wxgame/framework';
 import { NoopRewardedAdProvider } from '../../../packages/framework/src/platform/rewarded-ad.js';
@@ -84,21 +83,10 @@ function makeServices(overrides: Partial<GameServices> = {}): GameServices {
 }
 
 describe('Phase 1 architecture & features', () => {
-  it('wires AnalyticsFeature, OtaMemoryFeature, and PerfSampleFeature via FeatureRegistry', () => {
+  it('wires AnalyticsFeature and OtaMemoryFeature via FeatureRegistry', () => {
     const callbacks: { update?: () => void; memory?: () => void } = {};
     const track = vi.fn();
     const shrinkBakeCache = vi.fn();
-    let perfCalls = 0;
-    const samplePerf: PerformanceSnapshot = {
-      fps: 60,
-      heapBytesUsed: 1024,
-      heapBytesTotal: 2048,
-      clampedFrames: 0,
-      ticks: 601,
-      loopTimeSeconds: 10,
-      targetFps: 60,
-      frameBudgetMiss: false,
-    };
 
     const services = makeServices({
       capabilities: {
@@ -115,18 +103,12 @@ describe('Phase 1 architecture & features', () => {
           onError: () => () => {},
         },
       },
-      getPerformance: () => {
-        perfCalls += 1;
-        return samplePerf;
-      },
     });
 
     const onUpdateReadyEvt = vi.fn();
     const onMemWarnEvt = vi.fn();
-    const onPerfEvt = vi.fn();
     services.events.on('system:update-ready', onUpdateReadyEvt);
     services.events.on('system:memory-warning', onMemWarnEvt);
-    services.events.on('system:perf-sample', onPerfEvt);
 
     const registry = new FeatureRegistry<BeadsFeatureContext>();
     for (const f of createBeadsFeatures()) registry.register(f);
@@ -145,10 +127,6 @@ describe('Phase 1 architecture & features', () => {
     callbacks.memory?.();
     expect(shrinkBakeCache).toHaveBeenCalledTimes(1);
     expect(onMemWarnEvt).toHaveBeenCalledWith({ count: 1 });
-
-    for (let i = 0; i <= 600; i += 1) registry.updateAll(1 / 60);
-    expect(perfCalls).toBe(1);
-    expect(onPerfEvt).toHaveBeenCalledWith(samplePerf);
 
     registry.disposeAll();
     expect(callbacks.update).toBeUndefined();

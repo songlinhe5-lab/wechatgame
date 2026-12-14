@@ -16604,3 +16604,21 @@ tick 18.1  引 3.5  空 16.4 ms
 **验证**：定向 `platform.test.ts` + `ad-service.test.ts` **41/41 绿**；`framework:sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:tasks`、`pnpm run verify` 全量门禁结果见提交。
 
 **上传取证（2026-12-14）**：修复版经 `build:cocos`（release 基线档，K-260 双指标判真：`assets/main/index.js` mtime 刷新 + 构建日志 2.9 MB）后以**开发版 0.1.1** 上传（描述「拼豆 首发无广告形态（方案A）+ 激励广告空位守卫（WXG-T-1268）」）——固定 VPS 出口（SSH 隧道 `cn-akshare` → squid `127.0.0.1:3128`，白名单域 `TCP_TUNNEL/200` 取证）+ 开发者工具 CLI `upload` 实测 `HTTPS_PROXY` 透传可用；包体 主包 2314509 B / 总包 7134192 B ≤ 4 MB 红线；`check:size` 达标（主包 2293.1 KB，余量 1802.9 KB）。真机预览码 `temp/wxg-t-1268-preview-qr.png` 已生成，待真机确认首屏无 `no ad unit id` 噪音后本单闭环。
+
+## WXG-T-1269
+
+**标题**：P-2 无人消费性能采样收口（整删 perf-sample feature）
+
+**状态**：✅ **完成（2026-12-14，Trae · 执行轨）**
+
+**背景**：发布清单 §6.1 P-2（WXG-T-1129/1130 审计登记）：`features/perf-sample-feature.ts` 每 600 固定步（≈10s @60Hz）拉 `services.getPerformance?.()` 并 emit `system:perf-sample`，release 包常驻运行但**全仓零生产消费者**——唯二引用 = framework `system-events.ts` 的事件类型声明 + feature 自身单测。判据「上线包内不得留无人消费的常驻采样」。
+
+**裁定**：**整删优于 debugInfo 门控**（ponytail full 档）——门控后事件依然无人听，属死代码保留；debug 覆层的 `ShellPerfProbe`（`beads-shell.ts`，`debugInfo` 门控）已独立做帧耗时/堆采样，功能不损失；P-4 线上上报若未来开工，其自带聚合采样器，届时按需重立事件消费。
+
+**交付**：
+- 删 `games/beads/src/features/perf-sample-feature.ts`；`features/index.ts` 移除 import/export/装配三处。
+- `tests/architecture-features.test.ts` 首用例改「wires AnalyticsFeature and OtaMemoryFeature」并移除 perf 断言与 `PerformanceSnapshot` 死导入。
+- framework `system-events.ts` 的 `system:perf-sample` 类型声明**保留**（零运行时代价，作 P-4 未来契约锚）。
+- Cocos 镜像经 `sync-framework-to-cocos.mjs` 自动清理：镜像源件 + 孤儿 `.meta` 一并删除（脚本红线：永不触碰 `.meta` 生成，仅清无主件）。
+
+**验证**：beads 全套 **185 文件 2766 绿**（含改动用例）；`framework:sync:check` 绿；全量 `verify` 见提交。

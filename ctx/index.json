@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "aa1f385870887a569506f6ad314206a6aa5889ff76e66581fdbb7963f09ebe0e",
+      "sha256": "949acb0169d2ce5b862c996966821e5bb712e2db7de15fa398f6ae1e03a5b864",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 587703 16606 normal",
+          "summary": "1 production/TASKS-DETAIL.md 588193 16624 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "da17073950e3b5f85ca2511ad55f08d463217609e97f4a8df44f1caa45d383ad",
+      "sha256": "3828a6ab1814e8d1e5631ac6d595f9521bb8413494235385d8f9a7bfb76c5170",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 547 行 / 175567 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 548 行 / 175866 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+548 · §待排（backlog，无号，立项时领取…=518+31",
+          "summary": "§WXG 任务台账（SSOT）=1+549 · §待排（backlog，无号，立项时领取…=519+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16606 行 / 587703 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16624 行 / 588193 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16607 · §WXG-T-1257=16417+10 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16625 · §WXG-T-1258=16427+13 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81821,17 +81821,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 587703,
-      "lines": 16606,
-      "sha256": "817b356a5917d38def366d1c1dd2f72cf728c68a37fe200e6b15b988ed64f145",
+      "tokens": 588193,
+      "lines": 16624,
+      "sha256": "52d940700098c04b4de3046a1919afda5c5a14d3adb5da268b627f6d6b48a37a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16607,
-          "tokens": 587686,
+          "endLine": 16625,
+          "tokens": 588176,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102392,22 +102392,36 @@
             "WXG",
             "eager"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1269",
+          "level": 2,
+          "startLine": 16608,
+          "endLine": 16625,
+          "tokens": 487,
+          "summary": "标题：P-2 无人消费性能采样收口（整删 perf-sample feature）",
+          "keywords": [
+            "WXG",
+            "perf",
+            "sample",
+            "feature"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 175567,
-      "lines": 547,
-      "sha256": "4b77a5663bddcb2656316139eecbb2a9513de48b0f0dce779bb92a5622c9f62f",
+      "tokens": 175866,
+      "lines": 548,
+      "sha256": "15a192a00ab36976023fbdd2573f9932a960373b81871401c5fe0a642d09b699",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 548,
-          "tokens": 175558,
+          "endLine": 549,
+          "tokens": 175857,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102420,8 +102434,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 518,
-          "endLine": 548,
+          "startLine": 519,
+          "endLine": 549,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -119425,9 +119439,9 @@
     },
     {
       "path": "production/release/beads/release-checklist.md",
-      "tokens": 12425,
+      "tokens": 12511,
       "lines": 256,
-      "sha256": "76ad5448fadf058906d45c1ba75f34a047111f30806ceacfd0880bdce9fa8e3c",
+      "sha256": "eeb5c30af8059928b41a254d2bbb568d85d05e339d76224d854c43d8342420b5",
       "tier": "normal",
       "sections": [
         {
@@ -119435,7 +119449,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 257,
-          "tokens": 12406,
+          "tokens": 12492,
           "summary": "⚠ 称名沿革：本清单 2026-10 创建至 2026-11-05 期间标题为「拼豆小铺」；因该名称在微信注册页被判重 ",
           "keywords": [
             "Release",
@@ -119596,7 +119610,7 @@
           "level": 2,
           "startLine": 130,
           "endLine": 153,
-          "tokens": 648,
+          "tokens": 734,
           "summary": "☐ 错误监控 mp 后台运营数据 / 错误日志无致命崩溃 ENG",
           "keywords": [
             "ENG",
@@ -119609,7 +119623,7 @@
           "level": 3,
           "startLine": 140,
           "endLine": 153,
-          "tokens": 507,
+          "tokens": 593,
           "summary": "来源：WXG-T-1129/1130 的覆层与日志审计（2026-11-29）。此处只登记结论与判据，⛔ 不在本清单代裁",
           "keywords": [
             "WXG",
