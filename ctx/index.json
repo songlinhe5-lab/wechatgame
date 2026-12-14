@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "dfb820b5fe54de210055665b04d62d2fe2faab060c2e320e24d3eafd14f3c5fc",
+      "sha256": "7108100a59cf6dabc20e863e43ad75baea855fc67b7c335aec9da22fb88e8eb3",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 594065 16760 normal",
+          "summary": "1 production/TASKS-DETAIL.md 594346 16766 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "e39e3bad372ec4f5e6373f95ab36b461726fd3a6f63e1e849724fcb8da922183",
+      "sha256": "07bc43522f8fa7a3d1ec0ef9752a56ded5418d2c9fdc04ecdd68122c35b85a43",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 556 行 / 179523 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 557 行 / 179697 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+557 · §待排（backlog，无号，立项时领取…=527+31",
+          "summary": "§WXG 任务台账（SSOT）=1+558 · §待排（backlog，无号，立项时领取…=528+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16760 行 / 594065 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16766 行 / 594346 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16761 · §WXG-T-1263=16502+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16767 · §WXG-T-1263=16502+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81857,17 +81857,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 14028,
-      "lines": 71,
-      "sha256": "082f86bd4286ab39b420487e97b1d533b5785f38ac8cf38ea726c81937c9ef6d",
+      "tokens": 13479,
+      "lines": 67,
+      "sha256": "eb7bcc05dce00f97ff5338b8b37ddd267ae50285161c6c065a6a85a9aa5ca385",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 72,
-          "tokens": 14015,
+          "endLine": 68,
+          "tokens": 13467,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -81882,17 +81882,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 594065,
-      "lines": 16760,
-      "sha256": "f2682d16647ad8186ff38576bf63d94e38706e70a08d49fb2dd668237dce63a0",
+      "tokens": 594346,
+      "lines": 16766,
+      "sha256": "c6670ae96a6452b7a851275226261d7826f0016142b80867fc97e3d5724db3e2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16761,
-          "tokens": 594049,
+          "endLine": 16767,
+          "tokens": 594330,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102560,8 +102560,8 @@
           "anchor": "§WXG-T-1285",
           "level": 2,
           "startLine": 16749,
-          "endLine": 16761,
-          "tokens": 432,
+          "endLine": 16767,
+          "tokens": 713,
           "summary": "Feature：beads-phase2-impact-and-flight-feel · Base Commit：cc",
           "keywords": [
             "WXG",
@@ -102576,17 +102576,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 179523,
-      "lines": 556,
-      "sha256": "7d437f2e00b09f8b99e122875c07d175274c21a94bfac9de35a4370b15886ae2",
+      "tokens": 179697,
+      "lines": 557,
+      "sha256": "51338a85d96fb0cb63a1804f55d39a67330a8e11a30ddf8e82d3a0665206069c",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 557,
-          "tokens": 179514,
+          "endLine": 558,
+          "tokens": 179688,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102599,8 +102599,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 527,
-          "endLine": 557,
+          "startLine": 528,
+          "endLine": 558,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -105505,9 +105505,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-gameplay-juice-upgrade.md",
-      "tokens": 7501,
+      "tokens": 7614,
       "lines": 214,
-      "sha256": "6d5a715036e62d728a7d28ea8f1f9a20670c502b49272a1f76fd66c69699d47a",
+      "sha256": "2ddda753b21c50fed0fe11b0ef6849c12709e6127b55dd962ab02f23918b44d2",
       "tier": "normal",
       "sections": [
         {
@@ -105515,7 +105515,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 215,
-          "tokens": 7470,
+          "tokens": 7583,
           "summary": "项目：games/beads · 性质：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）",
           "keywords": [
             "§3",
@@ -105634,7 +105634,7 @@
           "level": 2,
           "startLine": 151,
           "endLine": 193,
-          "tokens": 1261,
+          "tokens": 1351,
           "summary": "编号采用 TODO-J* 体系，11 项新单（WXG-T-1274 ~ WXG-T-1284）已登记至 producti",
           "keywords": [
             "Track",
@@ -105650,7 +105650,7 @@
           "level": 3,
           "startLine": 155,
           "endLine": 162,
-          "tokens": 260,
+          "tokens": 322,
           "summary": "TODO-J1-1 WXG-T-1274 非均匀挤压回弹（scaleX/scaleY）+ 落座冲击环/高光闪 + 4 材",
           "keywords": [
             "Track",
@@ -105698,7 +105698,7 @@
           "level": 3,
           "startLine": 177,
           "endLine": 184,
-          "tokens": 253,
+          "tokens": 281,
           "summary": "TODO-J4-1 WXG-T-1280 飞行弧线透视缩放（1.00→1.12→1.00）与 3 节零分配微光尾迹 P1",
           "keywords": [
             "Track",
@@ -105729,7 +105729,7 @@
           "level": 2,
           "startLine": 194,
           "endLine": 204,
-          "tokens": 353,
+          "tokens": 376,
           "summary": "结合 2026-12-14-beads-phase1-launch-roadmap.md 阶段 2 当前进度（WXG-T",
           "keywords": [
             "beads",
@@ -105760,9 +105760,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 3965,
+      "tokens": 3942,
       "lines": 98,
-      "sha256": "11dd018d586190e315f8bb2c5cbbf2d5d8e47964e1c051ab9a35d5a7c80b6309",
+      "sha256": "307829b975d87b6ca28221d56c8ce0f6e38430d57a985a081ace352f91af89d2",
       "tier": "normal",
       "sections": [
         {
@@ -105770,7 +105770,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 3942,
+          "tokens": 3920,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105811,7 +105811,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 92,
-          "tokens": 2516,
+          "tokens": 2493,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105857,7 +105857,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 75,
-          "tokens": 1311,
+          "tokens": 1288,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -144477,17 +144477,17 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/checklist.md",
-      "tokens": 1171,
-      "lines": 33,
-      "sha256": "3e6e7d31ee99732575f5537c5a7e079009dec721cc0550404406606fd94ad4ed",
+      "tokens": 1412,
+      "lines": 37,
+      "sha256": "de660902179579c2ef3b29f861d884b47cec3011fbabd6c648bf13f6355d38e4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 阶段 2 感官升级包 A——核心打击与飞行手感",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 1150,
+          "endLine": 38,
+          "tokens": 1390,
           "summary": "关联：production/specs/beads-phase2-impact-and-flight-feel/spec",
           "keywords": [
             "Checklist",
@@ -144534,8 +144534,8 @@
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 17,
-          "endLine": 25,
-          "tokens": 289,
+          "endLine": 24,
+          "tokens": 236,
           "summary": "[x] tests/impact-and-flight-feel.test.ts 覆盖全部 Scenario 1–5（3",
           "keywords": [
             "tests",
@@ -144549,8 +144549,8 @@
         {
           "anchor": "§4 视觉基线与 Cocos 镜像",
           "level": 2,
-          "startLine": 26,
-          "endLine": 29,
+          "startLine": 25,
+          "endLine": 28,
           "tokens": 112,
           "summary": "[x] 静态默认帧零新增图元，未改动任何金样本或封箱夹具期望值（逐字节零漂移：ui-golden 13/13 + sea",
           "keywords": [
@@ -144564,10 +144564,10 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 30,
-          "endLine": 34,
-          "tokens": 115,
-          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 129,
+          "summary": "[x] production/TASKS.md、production/TASKS-DETAIL.md、productio",
           "keywords": [
             "PASS",
             "production",
@@ -144575,6 +144575,22 @@
             "DETAIL",
             "productio",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 独立盲审结案记录（2026-12-14 · Antigravity / Neon）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 38,
+          "tokens": 260,
+          "summary": "裁决：一轮盲审 PASS（零 P0 / 零 P1，3 条非阻断 P2 记注） · 审阅范围 99a67173..9a87",
+          "keywords": [
+            "Antigravity",
+            "Neon",
+            "PASS",
+            "a67173",
+            "a87",
+            "独立盲审结案"
           ]
         }
       ]

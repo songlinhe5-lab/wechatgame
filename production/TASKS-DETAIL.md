@@ -16748,9 +16748,10 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1285
 
-- **Feature**：`beads-phase2-impact-and-flight-feel` · **Base Commit**：`cc59597eb72492c38a9dad6c5b3acafec40393fc` · **状态**：🔄 规划就绪 / 待执行端施工（2026-12-14）
+- **Feature**：`beads-phase2-impact-and-flight-feel` · **Base Commit**：`cc59597eb72492c38a9dad6c5b3acafec40393fc` · **状态**：✅ **完成（2026-12-14 · 一轮盲审 PASS）**
 - **收编任务**：`WXG-T-1274`（`TODO-J1-1`）+ `WXG-T-1275`（`TODO-J1-2`）+ `WXG-T-243`（`TODO-J1-3`）+ `WXG-T-1280`（`TODO-J4-1`）
 - **交付交接包**：`production/specs/beads-phase2-impact-and-flight-feel/{spec,tasks,checklist}.md`
+- **提交链**：规划 `dd497a0a` + 施工 `9a87a56b`
 - **核心契约与边界**：
   - 严格遵守 J-D1（暖木「弹脆」档）与 `§3.8` 零位移震屏；`fillPopEnvelope` 原函数逐字节不动；
   - 复用 `builder.blit(tex,x,y,w,h)` 原生支持独立 `w/h`，在 `drawFilledBead` tint 臂接入 `scaleX/scaleY`（缺省为 1，静态默认帧 13 态金样与封箱 S3 逐字节零漂移）；
@@ -16758,3 +16759,8 @@ tick 18.1  引 3.5  空 16.4 ms
   - `FeedbackFx` 新增 16 槽预分配冲击环池、整盘轻缩脉冲与 1 圈已就位邻珠微涟漪（11 个只读字段全部登记进 `FX_SHARD_FIELDS`，热路径零分配）；`armWrong` 升级为同格 500ms 静默、跨格转调 `armDenied` 无闪烁轻压（收编 `WXG-T-243`）；
   - `drawFlights` 接入抛物线高度透视缩放 `flightArcScale` 与长距 3 节零分配微光尾迹；
   - 零新增 `games/beads/src/**/*.ts`、零改动 `.scene/.prefab/.meta`、零改动 `packages/framework/**`、零改动 `systems-index.md §3`。
+- **一轮独立盲审实测（2026-12-14 · Antigravity/Neon）**：
+  - **结论**：**PASS（零 P0 / 零 P1，3 条非阻断 P2 记注）**；
+  - **验证读数**：定向 12 套件 **246/246**（`impact-and-flight-feel` 30/30、`ui-golden` 13/13 零漂移、`bead-style-seal` 12/12、`bead-render` 39/39、`fill-pop` 14/14、`flight-fx` 23/23、`feedback-vfx` 26/26、`ux03-render-baseline` 22/22）、`framework:sync:check` OK、`pnpm run verify` **26/26 PASS / 0 WARN / 0 SKIP / 0 FAIL**；
+  - **知识沉淀**：`kb:sync --task=WXG-T-1285` 新增 0 / 修改 0 / 激活 0 / 归档 0；
+  - **非阻断 P2 记注**：① `play-page.ts:1595-1616` 涟漪 30ms 延迟窗内若同格叠加 `deniedP>0` 会短暂覆写 `deniedS`；② `scene-vfx.ts:624-639` 三段挤压暂用线性插值，待真机盲测 `JV-2` 细调缓动；③ 追认用户授权扩单 `seal-fixture.ts` 排空预算 `0.3→0.55s`（零改期望 sha/kinds/total）。

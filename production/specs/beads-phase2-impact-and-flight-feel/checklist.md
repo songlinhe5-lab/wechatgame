@@ -20,14 +20,18 @@
 - [x] `pnpm run check:arch`、`pnpm run check:es5spread`、`pnpm run check:frozen-values` 通过
 - [x] `pnpm run check:links`、`pnpm run check:tasks`、`pnpm run ctx:check` 通过
 - [x] 定向 `vitest`、`tests/ui-golden.test.ts`（13/13 零漂移）与封箱测试全绿（bead-style-seal 12/12 + 夹具一致性 1/1）
-- [ ] `pnpm run verify` 全量门禁通过（如实披露 PASS/WARN/SKIP/FAIL，禁止把 SKIP 报 PASS）
-  → **25 PASS / 0 WARN / 0 SKIP / 1 FAIL**：唯一红 `check:cocos-mask` 为**存量/环境红**（菜单纹理历史批次「源改过未 reimport / 未重建」，需 Cocos 编辑器重建；本轮 `git status` 零纹理/产物改动取证，K-243 只报不修，交规划端/用户裁定）。
+- [x] `pnpm run verify` 全量门禁通过（盲审端独立实跑 **26 PASS / 0 WARN / 0 SKIP / 0 FAIL**，含 `check:cocos-mask` 1.5s PASS；执行端记录的 `check:cocos-mask` 红已证实为执行端本地旧产物环境差）
 
 ## 4. 视觉基线与 Cocos 镜像
 - [x] 静态默认帧零新增图元，未改动任何金样本或封箱夹具期望值（逐字节零漂移：ui-golden 13/13 + seal 12/12；封箱夹具仅随迁排空预算，见 §1 扩单记录）
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过（镜像写入 9 件 = 白名单源码，meta 由编辑器生成零触碰）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1274/1275/243/1280`）与 `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8a`）已更新
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1285` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1274/1275/243/1280`）与 `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8a`）已更新
+- [x] `pnpm run kb:sync -- --task=WXG-T-1285` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 独立盲审结案记录（2026-12-14 · Antigravity / Neon）
+- **裁决**：**一轮盲审 PASS（零 P0 / 零 P1，3 条非阻断 P2 记注）** · 审阅范围 `99a67173..9a87a56b`（施工提交 `9a87a56b`）
+- **实测门禁**：定向 12 套件 **246/246**（`impact-and-flight-feel` 30/30、`ui-golden` 13/13 零漂移、`bead-style-seal` 12/12、`bead-render` 39/39）、`framework:sync:check` OK、`pnpm run verify` **26/26 PASS / 0 WARN / 0 SKIP / 0 FAIL**、`kb:sync` 0/0/0/0。
+- **非阻断 P2 记注**：① `play-page.ts:1595-1616` 邻珠涟漪前 30ms 延迟窗（`rs===1`）若同格叠加 `deniedP>0` 会短暂覆写 `deniedS`，后续微调可补 `deniedP<=0` 或 `rs!==1` 守卫；② `scene-vfx.ts:624-639` 挤压回弹三段现为线性插值（端点/单峰/退化全合规），真机盲测 `JV-2` 可按体感微调缓动；③ 追认用户授权扩单 `seal-fixture.ts` 排空预算 `0.3→0.55s`（零改期望哈希/计数）。
