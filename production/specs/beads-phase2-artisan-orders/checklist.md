@@ -29,4 +29,5 @@
 ## 5. 收尾闭环（盲审 PASS 后执行）
 - [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 2.7）与 `production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md`（回填 `WXG-T-1231`）已更新
 - [ ] `pnpm run kb:sync -- --task=WXG-T-1231` 已执行并记录沉淀统计
+- [ ] 【并发移交 · 2026-12-14，源自 `WXG-T-1285` Task 5 收尾，用户选③】随本单收尾清除 `check:cocos-mask` 环境红：本机 `games/beads/cocos/build/wechatgame` 产物停在今日 10:51，早于 `detail/` 8 张纹理源件 13:49 量化重出（BD-61 型「包旧源新」，故本机 `verify` 25 PASS / 1 FAIL，唯一红即此项）⇒ 收尾时跑 `pnpm run build:cocos`（release 基线档；本机 Creator 3.8.8 在位，产物目录 gitignore，CLI 构建 reimport、不伪造 `.meta`）→ 复跑 `check:cocos-mask` 应 35 件全绿 → `pnpm run verify` 应 26/26。⚠ 版本腿会将手头未提交的 `games/beads/package.json`（1.0.277）递增为 1.0.278（WXG-T-468 设计行为：每建必递增），随本单版本收口一并提交
 - [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证

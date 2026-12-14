@@ -143494,17 +143494,17 @@
     },
     {
       "path": "production/specs/beads-phase2-artisan-orders/checklist.md",
-      "tokens": 829,
-      "lines": 32,
-      "sha256": "8786a467fb840b7c592c3f8cb6266c659392ee315afb7942d6ee47f6c649c995",
+      "tokens": 1057,
+      "lines": 33,
+      "sha256": "b7127e781be23a71e0bf46a420bea16bf042648c0b7156d008f29253f4fb19dd",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 阶段 2 第三单——「匠人订单」满星后再玩约束与 207 关 Bot 可达性闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 33,
-          "tokens": 797,
+          "endLine": 34,
+          "tokens": 1024,
           "summary": "关联：production/specs/beads-phase2-artisan-orders/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -143583,8 +143583,8 @@
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
           "startLine": 29,
-          "endLine": 33,
-          "tokens": 123,
+          "endLine": 34,
+          "tokens": 350,
           "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
           "keywords": [
             "PASS",
@@ -144477,17 +144477,17 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/checklist.md",
-      "tokens": 1412,
-      "lines": 37,
-      "sha256": "de660902179579c2ef3b29f861d884b47cec3011fbabd6c648bf13f6355d38e4",
+      "tokens": 1571,
+      "lines": 38,
+      "sha256": "aad8a1ee5428dcfe8130ce3a358d50188d13c6b3e05a405a63a0be89f3d016f2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 阶段 2 感官升级包 A——核心打击与飞行手感",
           "level": 1,
           "startLine": 1,
-          "endLine": 38,
-          "tokens": 1390,
+          "endLine": 39,
+          "tokens": 1549,
           "summary": "关联：production/specs/beads-phase2-impact-and-flight-feel/spec",
           "keywords": [
             "Checklist",
@@ -144581,8 +144581,8 @@
           "anchor": "§6 独立盲审结案记录（2026-12-14 · Antigravity / Neon）",
           "level": 2,
           "startLine": 34,
-          "endLine": 38,
-          "tokens": 260,
+          "endLine": 39,
+          "tokens": 419,
           "summary": "裁决：一轮盲审 PASS（零 P0 / 零 P1，3 条非阻断 P2 记注） · 审阅范围 99a67173..9a87",
           "keywords": [
             "Antigravity",
