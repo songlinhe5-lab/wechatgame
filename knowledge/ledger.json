@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 262,
+  "nextId": 265,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4404,6 +4404,57 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-262",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-git.md",
+      "category": "工具链Git",
+      "title": "`git rebase --continue` 误报「您必须编辑所有的合并冲突」而 `git ls-files -u` 已空 ⇒ 手动 `git commit -C <pick 哈希>` 补上提交再 continue 收尾",
+      "contentHash": "dc234c223f15bb980e27b84de208b01a3177cfcd21f76ab727e0000b5638f4c6",
+      "sourceTask": "WXG-T-1272",
+      "addedDate": "2026-12-14",
+      "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-263",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-context.md",
+      "category": "工具链上下文",
+      "title": "rebase 撞 `ctx/` 生成件冲突（BUDGET/index.json UU）⇒ ⛔ 手工合或选边，跑 `ctx:build` 重建即解",
+      "contentHash": "eeea1457136dc85d778da6682c1c153339b018b83c6e8332423319573d16b578",
+      "sourceTask": "WXG-T-1272",
+      "addedDate": "2026-12-14",
+      "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-264",
+      "state": "active",
+      "file": "knowledge/lessons/engine-cocos-build.md",
+      "category": "工具链Cocos构建",
+      "title": "新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红",
+      "contentHash": "f4720457bb7d3dd60e56cf501d3f14e1f6718a8cc1c76c0c4c06540a4388e2e7",
+      "sourceTask": "WXG-T-1272",
+      "addedDate": "2026-12-14",
+      "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7093,6 +7144,17 @@
       "kind": "added",
       "ids": [
         "K-261"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-14",
+      "taskId": "WXG-T-1272",
+      "kind": "added",
+      "ids": [
+        "K-262",
+        "K-263",
+        "K-264"
       ],
       "note": null
     }

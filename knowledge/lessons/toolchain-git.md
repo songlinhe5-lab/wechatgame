@@ -42,3 +42,8 @@
   根因：台账是**追加型长行文档**，冲突解决没有「两边都保」的机械判据，一次 `--ours / --theirs` 就整块丢；而 `check:tasks` 的 C 项只判「主表行 → 详情节」方向，B 项判行连续、F 项判头注数字，**「行消失了」不在任何一项的判据面**。
   规避/做法：① 台账冲突一律「两边行都保、按号排序」，⛔ 不用整块 `--ours / --theirs`（WXG-T-412 的机械解冲突脚本是现成样板）；② 合并后立刻对近期号逐号核 `git show <merge>:production/TASKS.md | grep -c '^| WXG-T-<号>'` 并跑 `check:tasks`（本轮它是唯一报警器）；③ 确实丢了就用 `git show <原提交>:<文件>` **逐字节回灌**，⛔ 凭记忆重写。
   判例引用：K-045（共享工作树协作损伤谱系）、K-137（他人半成品只披露不代填）、K-046（领号认工作树）；正本 `production/TASKS-DETAIL.md` `## WXG-T-416` §1/§4/§7。
+
+- **[工具链Git][K-262] `git rebase --continue` 误报「您必须编辑所有的合并冲突」而 `git ls-files -u` 已空 ⇒ 手动 `git commit -C <pick 哈希>` 补上提交再 continue 收尾**（来源 WXG-T-1272 / commit `97af881b`，2026-12-14）
+  现象：解完 `ctx/` 冲突并 `git add` 后，`git status` 明示「所有冲突已解决：运行 git rebase --continue」，但 `--continue` 反复报「您必须编辑所有的合并冲突」；`git ls-files -u` 与 `git diff --diff-filter=U` 均为空，`git update-index --refresh` 亦无效。
+  根因：未完全确诊；表征是 sequencer 的冲突判定与索引实际状态脱钩（本仓 rebase 提交会触发 pre-commit 钩子重建 ctx 产物并重新暂存，疑与此改写索引时序有关）。
+  规避/做法：① 先自证索引干净：`git ls-files -u` 空 + `git diff --cached --stat` 有预期改动 ⇒ 冲突确已解完；② 绕过法 = **直接 `git commit -C <原 pick 哈希>`**（复用原信息、钩子照跑），随后 `git rebase --continue` 即识别 pick 完成并收尾；③ ⛔ 别 `rebase --abort` 重来——工作树里已解决的合成就没了；④ 收尾后照例 `git status -sb` + 推送双取证（K-142）。同域 K-182（台账合并判据）。

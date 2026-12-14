@@ -92,3 +92,8 @@
   并在台账写明产物真实时间戳，⛔ 默默拿旧产物冒充新构建；
   ④ 崩溃首诊先看 `temp/logs/project.log`（编辑器启动层错误在这里，不在 CLI stdout），再查沙箱受限文件清单，避免误归因「多实例冲突」等旁因。
   判例引用：K-030（产物新鲜度假绿）、K-111（构建档基线）、K-142（机械取证优先）。
+
+- **[工具链Cocos构建][K-264] 新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红**（来源 WXG-T-1272 / commit `97af881b`，2026-12-14）
+  现象：首屏 25 件（菜单 15 + mask 10）`git mv` 进新主包 Bundle `assets/mainres` 后重建，`check:cocos-mask` 绿但 `check:assets` 首跑报 **25 条「断链（登记了但源件缺失）」**——恰为移走的全部件。
+  根因：`check-assets.mjs::audit` 的「源件集」来自**硬编码** bundles 数组 `['textures','themes']`，而「装载登记集」从载体 `BITMAP_ASSETS`/`MASK_ASSETS` 正则解析（需求集真源）⇒ 目录一挪，登记在、扫描不到 ⇒ 差集必报断链；`check-cocos-mask.mjs` 的 `SHIPPED`（源↔产物等值腿）同为硬编码路径，需同迁。
+  规避/做法：① 拆/新增 Bundle 目录的随迁清单固定三处：**载体 bundle 键字面量 + `check-cocos-mask` 的 `SHIPPED` + `check-assets` 的 bundles 数组**（含头注与空扫描提示文案）；② 改完先单跑 `pnpm run check:assets` 定位（报错条数 = 移走件数即命中此坑），⛔ 直接跑全量 verify 等 26 项汇总；③ 产物级验收看 `game.json` 三读数：`subpackages` 不含新主包 Bundle、`parallelPreloadSubpackages` 按声明写入、`assets/<bundle>/native/` 有原图。同族 K-247（登记面与扫描面不同源 ⇒ 静默误报）。

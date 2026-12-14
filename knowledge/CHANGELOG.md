@@ -18,6 +18,10 @@
 
 - **新增**（added）：K-261「RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha 混染）⇒ 软阴影件走 pngquant、大面积二值 alpha 件走「octree + 调色板 alpha 吸附」」
 
+### WXG-T-1272
+
+- **新增**（added）：K-262「`git rebase --continue` 误报「您必须编辑所有的合并冲突」而 `git ls-files -u` 已空 ⇒ 手动 `git commit -C <pick 哈希>` 补上提交再 continue 收尾」、K-263「rebase 撞 `ctx/` 生成件冲突（BUDGET/index.json UU）⇒ ⛔ 手工合或选边，跑 `ctx:build` 重建即解」、K-264「新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红」
+
 ## 2026-12-12
 
 ### WXG-T-1259

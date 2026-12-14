@@ -368,4 +368,7 @@
 | K-259 | 环境 | environment | 微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudio 文件路线时，首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热 | WXG-T-1259 | 2026-12-12 | 0 | active |
 | K-260 | 引擎Cocos构建 | engine-cocos-build | Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量 | WXG-T-1264 | 2026-12-14 | 0 | active |
 | K-261 | 工具链图像 | toolchain-image | RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha 混染）⇒ 软阴影件走 pngquant、大面积二值 alpha 件走「octree + 调色板 alpha 吸附」 | WXG-T-1271 | 2026-12-14 | 0 | active |
+| K-262 | 工具链Git | toolchain-git | `git rebase --continue` 误报「您必须编辑所有的合并冲突」而 `git ls-files -u` 已空 ⇒ 手动 `git commit -C <pick 哈希>` 补上提交再 continue 收尾 | WXG-T-1272 | 2026-12-14 | 0 | active |
+| K-263 | 工具链上下文 | toolchain-context | rebase 撞 `ctx/` 生成件冲突（BUDGET/index.json UU）⇒ ⛔ 手工合或选边，跑 `ctx:build` 重建即解 | WXG-T-1272 | 2026-12-14 | 0 | active |
+| K-264 | 工具链Cocos构建 | engine-cocos-build | 新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红 | WXG-T-1272 | 2026-12-14 | 0 | active |
 <!-- kb:active:end -->
