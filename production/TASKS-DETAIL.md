@@ -16668,3 +16668,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **验证**：重建 release `v1.0.276`（18.6s，引擎分离）：产物 `game.json` subpackages=textures+audio、`parallelPreloadSubpackages=[{textures},{audio}]`、`assets/mainres/` 在主包 ✅。`check:size`：主包 **2734.3 KB / 111 文件**（红线余量 1361.7 KB）、textures 分包 **798.2 KB**（−440 KB）、audio 1407.7 KB、总包 4940.2 KB ✅。`check:cocos-mask` OK（mask 需求集齐张 + 菜单 35 件源↔产物等值）；`pnpm run verify` **26/26**。
 
 **待办 `[R]`**：真机弱网首屏（mainres 腿应无分包等待）、二级弹窗打开时位图腿切换观感、开发者工具核对 `parallelPreloadSubpackages` 生效（分包预取日志）。
+
+**知识沉淀**：`kb:sync --task=WXG-T-1272` 新增 3 / 修改 0 / 激活 0 / 归档 0 —— **K-262**（rebase --continue 误报冲突未解 = 手动 commit -C 绕过）、**K-263**（rebase 撞 ctx/ 生成件冲突 = ctx:build 重建即解）、**K-264**（新增主包 Bundle 三处隐性耦合点：载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组）。
