@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 260,
+  "nextId": 261,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4370,6 +4370,23 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-260",
+      "state": "active",
+      "file": "knowledge/lessons/engine-cocos-build.md",
+      "category": "引擎Cocos构建",
+      "title": "Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量",
+      "contentHash": "94c15d725409513b5f0af40e883d0619c1b8cff11cefae21c5508b6ba5cf410a",
+      "sourceTask": "WXG-T-1264",
+      "addedDate": "2026-12-14",
+      "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7032,6 +7049,24 @@
       "kind": "added",
       "ids": [
         "K-259"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-14",
+      "taskId": "WXG-T-1264",
+      "kind": "added",
+      "ids": [
+        "K-260"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-14",
+      "taskId": "WXG-T-1264",
+      "kind": "updated",
+      "ids": [
+        "K-260"
       ],
       "note": null
     }

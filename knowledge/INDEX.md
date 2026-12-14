@@ -366,4 +366,5 @@
 | K-257 | 流程对账 | process-audit | 金样对拍出现「帧内命令数大跌」时，先做同帧结构对齐定性「缺陷 or 漂移」，⛔ 直接重抓入库 | WXG-T-1220 | 2026-12-10 | 0 | active |
 | K-258 | 动效运行时 | motion-runtime | 热路径改「模块级预分配写槽」时，槽位类型必须与源类型同形；⛔ 只写部分字段再 `as` 强转回源类型交给消费者 | WXG-T-1220 | 2026-12-10 | 0 | active |
 | K-259 | 环境 | environment | 微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudio 文件路线时，首个 SFX start() 才是 WebAudio 侧第一次起流 ⇒ 解锁须静音预热 | WXG-T-1259 | 2026-12-12 | 0 | active |
+| K-260 | 引擎Cocos构建 | engine-cocos-build | Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量 | WXG-T-1264 | 2026-12-14 | 0 | active |
 <!-- kb:active:end -->

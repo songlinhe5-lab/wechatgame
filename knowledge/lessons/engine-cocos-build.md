@@ -78,3 +78,17 @@
   ④ 删后重建档位前先确认档别（同 K-111），并核对 `check:size` 与进包 JS 里**不再含**该资产 uuid。
   判例引用：K-108（产物级取证优先于源码 grep）、K-111（构建档）；代码锚：`tools/scripts/sync-framework-to-cocos.mjs`、
   `tools/scripts/check-framework-sync.mjs`；台账：`production/TASKS-DETAIL.md §WXG-T-259`。
+
+- **[引擎Cocos构建][K-260] Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量**（来源 WXG-T-1264 / commit 246993a4，2026-12-14）
+  现象：沙箱模式 `pnpm run build:cocos` 约 21 分钟后打印 `Done` 且注入件（`game.json` / `platform-config.js`）刷新到当前时刻，但引擎产物
+  （`game.js` / `assets/main/index.js` / `cocos-js/`）mtime 停在旧构建；`games/beads/cocos/temp/logs/project.log` 记
+  `(0, browser_1.init) is not a function`（编辑器启动层崩溃，从未进入构建），新 `cli-build-wechatgame-release.log` 仅 ~3 KB（真构建 ~2.9 MB）；
+  后台任务通知列出一批被限制写入的 `~/Library/Application Support/CocosCreator/**` 文件。
+  根因：CocosCreator 启动需写自身用户数据目录（Local Storage / sentry / Cookies 等），Agent 沙箱可写白名单不含该目录 ⇒ 进程崩在启动；
+  外层 `build-cocos.mjs` 只等编辑器进程退出就做 staging 注入并打 `Done`，不校验「本次是否真构建」⇒ 假绿（同族 K-030 产物新鲜度）。
+  规避/做法：① 凡会拉起 CocosCreator 的命令（`build:cocos` 等）在本机 Agent 侧一律直接申请沙箱外执行——这是**权限缺口**不是能力缺口，别按「环境做不到」登记；
+  ② 构建后判真两读数：`assets/main/index.js` mtime ≥ 本次启动时刻 **且** 当日 `cli-build-*.log` 体量 MB 级，⛔ 不信 `Done` / exit code；
+  ③ 确认假绿后若旧产物仍可用，须核对「上次真构建时刻」之后的源码提交序列（`git log --since` 对 `src/` 与镜像零改动 ⇒ 可采信旧产物），
+  并在台账写明产物真实时间戳，⛔ 默默拿旧产物冒充新构建；
+  ④ 崩溃首诊先看 `temp/logs/project.log`（编辑器启动层错误在这里，不在 CLI stdout），再查沙箱受限文件清单，避免误归因「多实例冲突」等旁因。
+  判例引用：K-030（产物新鲜度假绿）、K-111（构建档基线）、K-142（机械取证优先）。
