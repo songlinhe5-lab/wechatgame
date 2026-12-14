@@ -61,7 +61,11 @@ import {
     type PowerupType,
 } from '../config/tuning';
 import { ARC_OPEN_MAX, ARCS, OPEN_ARCS } from '../config/arcs';
-import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS } from '../config/ad-placements';
+import {
+    BEADS_AD_PLACEMENTS,
+    BEADS_INTERSTITIAL_PLACEMENTS,
+    isPlacementAdUsable,
+} from '../config/ad-placements';
 import {
   requestRewardedAd,
   fireShare,
@@ -1527,7 +1531,14 @@ export class BeadsShell implements Game {
     private _startLevel(index: number): boolean {
         if (!this.meta) return false;
         if (!this._debugInfiniteStamina && !this.meta.spendStamina(STAMINA_START_COST)) {
-            this._requestStaminaRefill();
+            if (isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.staminaRefill)) {
+                this._requestStaminaRefill();
+            } else {
+                // 空位（WXG-T-1268）⇒ 弹既有体力不足弹窗反馈（加心钮投影禁用态 + 等恢复），
+                // ⛔ 无假广告腿、⛔ 无声死点击；体力量足后照常进入。
+                this._phase.openModal('stamina-empty');
+                this._emitOverlay(true);
+            }
             return false;
         }
         this.play.unlockAcrossArc(index);
@@ -1588,6 +1599,8 @@ export class BeadsShell implements Game {
         const services = this._services;
         if (!services || !this.meta || this._refillPending) return;
         if (!this.meta.canWatchHeartAd) return; // 日限用尽 ⇒ 不拉广告（满心也可看，§3.14 v1.99）
+        // 未配位 ⇒ 零假请求零漏斗噪音（WXG-T-1268）；菜单反馈腿见 `_startLevel` 0 心分支。
+        if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.staminaRefill)) return;
         this._refillPending = true;
         emitIaaFunnel(services.events, 'click', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
         requestRewardedAd(services, BEADS_AD_PLACEMENTS.staminaRefill, {
@@ -1618,12 +1631,7 @@ export class BeadsShell implements Game {
      * `skin-confirm-trial` 点击门两处共用 ⇒ 无广告位不出假入口、不发假曝光。
      */
     private _materialTrialAdUsable(services: GameServices): boolean {
-        if (services.rewardedAdAvailable === false) return false;
-        return !(
-            services.platform.isMiniGame &&
-            services.capabilities?.ads &&
-            !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.materialTrial)
-        );
+        return isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.materialTrial);
     }
 
     /**
@@ -2626,10 +2634,13 @@ export class BeadsShell implements Game {
         v.nickname = m ? m.nickname : '';
         v.stamina = m ? m.stamina : 0;
         v.staminaMax = m ? m.staminaMax : 0;
-        v.heartAdsLeft = m ? m.heartAdsLeft : 0;
+        // `[WXG-T-1268]` 空位（未配 stamina-refill）⇒ 投影 0 ⇒ 弹窗加心钮走既有禁用腿（今日已领完档），
+        // 玩家见「体力恢复中」语义而非可点死钮；真位回填后自动恢复。
+        const heartAdUsable = isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.staminaRefill);
+        v.heartAdsLeft = m && heartAdUsable ? m.heartAdsLeft : 0;
         v.staminaNextRegenSec = m ? Math.ceil(m.nextHeartMs / 1000) : 0;
         // §3.14 v1.99：心条只出 `cur/max`（旧「未满心时追 ▶N 日限尾段」已废）；本字段仅留作只读快照。
-        v.heartAdsLeft = m ? m.heartAdsLeft : 0;
+        v.heartAdsLeft = m && heartAdUsable ? m.heartAdsLeft : 0;
         // `[WXG-T-1191]` 装扮馆试用钮投影（日限余量 + 现役试用珠面 ⇒ 禁用态判据，§3.4.2）。
         v.materialTrialAdsLeft = m ? m.materialTrialAdsLeft : 0;
         v.trialBeadStyle = this.play.trialBeadStyle;

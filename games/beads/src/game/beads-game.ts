@@ -57,7 +57,7 @@ import {
   type OpenDataProvider,
   type RankBoard,
 } from '@wxgame/framework';
-import { BEADS_AD_PLACEMENTS } from '../config/ad-placements.js';
+import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placements.js';
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
@@ -2288,11 +2288,7 @@ export class BeadsGame {
     const services = this._services;
     if (!services) return false;
     const placement = this._powerupAdPlacement(type);
-    if (
-      services.platform.isMiniGame &&
-      services.capabilities?.ads &&
-      !services.capabilities.ads.isPlacementEnabled(placement)
-    ) {
+    if (!isPlacementAdUsable(services, placement)) {
       this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
       return false;
     }
@@ -2579,11 +2575,9 @@ export class BeadsGame {
     if (debugAllowed && this._debugPlaytest) {
       return this.expandTray();
     }
-    if (
-      services.platform.isMiniGame &&
-      services.capabilities?.ads &&
-      !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.trayExpand)
-    ) {
+    if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.trayExpand)) {
+      // 未配位 ⇒ 与道具卡同款提示型降级（WXG-T-1268）：有反馈，不做无声死点击。
+      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
       return false;
     }
     this._adKind = 'trayExpand';
@@ -2820,7 +2814,9 @@ export class BeadsGame {
    */
   /** 激励入口可用态（WXG-T-470 · X-07 选 B）：宿主已配置真广告位。未声明语义的平台（web/node/harness）`?? true` 保旧演示语义。 */
   private _reviveAdUsable(): boolean {
-    return this._services?.rewardedAdAvailable ?? true;
+    // WXG-T-470 X-07「无广告位 ⇒ 只出重试钮」的真机生效版（WXG-T-1268）：
+    // 旧实现只查 API 存在（真机恒 true），未配位时复活钮仍显示 ⇒ 假入口。
+    return isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.failContinue);
   }
 
   /** 复活钮显隐真源：次数未用 && 广告位可用——无广告位 ⇒ 只出「重试」（无「点不出广告」的假入口）。 */
@@ -2874,16 +2870,9 @@ export class BeadsGame {
     if (!grant || grant.coins <= 0 || grant.capped) return false;
     if (this._clearDoubled) return false;
     if (this._canWatchDoubleCoinAd && !this._canWatchDoubleCoinAd()) return false;
-    if (!this._reviveAdUsable()) return false;
-    const services = this._services;
-    if (
-      services &&
-      services.platform.isMiniGame &&
-      services.capabilities?.ads &&
-      !services.capabilities.ads.isPlacementEnabled(BEADS_AD_PLACEMENTS.clearDoubleCoins)
-    ) {
-      return false;
-    }
+    // 位级守卫收拢（WXG-T-1268）：2× 用**自己的位**（clear-double-coins）查配置，
+    // ⛔ 不再借 `_reviveAdUsable`（那是 fail-continue 的位）。
+    if (!isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.clearDoubleCoins)) return false;
     return true;
   }
 
