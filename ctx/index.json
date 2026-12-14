@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "fb34beabdf1537f80467884ed3983e57f0409cb63101ebcd91a9599bb9daa971",
+      "sha256": "71a5677657160697ebaac5753637f8e33addc93013555e3681ca8757e00cfd17",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 592862 16727 normal",
+          "summary": "1 production/TASKS-DETAIL.md 593297 16740 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "a7bcb73fb59088aec4509e3639e03e0f280f022740e57397f4e78a1dff829a97",
+      "sha256": "2de57c1e2b23283f167e90047237d024bf69057eaa06d64b94a5a2efdb93bc6e",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 554 行 / 178687 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 555 行 / 179154 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+555 · §待排（backlog，无号，立项时领取…=525+31",
+          "summary": "§WXG 任务台账（SSOT）=1+556 · §待排（backlog，无号，立项时领取…=526+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16727 行 / 592862 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16740 行 / 593297 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16728 · §WXG-T-1262=16486+16 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16741 · §WXG-T-1263=16502+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81882,17 +81882,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 592862,
-      "lines": 16727,
-      "sha256": "899c478b58bc903a9ff243a3578f1828baccccff4d246a8af751480700dbfcc2",
+      "tokens": 593297,
+      "lines": 16740,
+      "sha256": "7f65914ca23d6dfe85bd4280f05fb0633c14c93356ac125e9aec3fba59ed51b0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16728,
-          "tokens": 592845,
+          "endLine": 16741,
+          "tokens": 593281,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102542,22 +102542,38 @@
             "§3.12",
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1285",
+          "level": 2,
+          "startLine": 16729,
+          "endLine": 16741,
+          "tokens": 432,
+          "summary": "Feature：beads-phase2-impact-and-flight-feel · Base Commit：cc",
+          "keywords": [
+            "WXG",
+            "Feature",
+            "beads",
+            "phase2",
+            "impact",
+            "and"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 178687,
-      "lines": 554,
-      "sha256": "c3d728e43a5ae1795c260a158571b8baa388db58f365268adad977a1844c2d80",
+      "tokens": 179154,
+      "lines": 555,
+      "sha256": "5d26d3f8764c7a27bd6ab3f8a06c64ec71c0e12edd560ff5ce68e69833f2df38",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 555,
-          "tokens": 178678,
+          "endLine": 556,
+          "tokens": 179145,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102570,8 +102586,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 525,
-          "endLine": 555,
+          "startLine": 526,
+          "endLine": 556,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -105476,9 +105492,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-gameplay-juice-upgrade.md",
-      "tokens": 7467,
+      "tokens": 7501,
       "lines": 214,
-      "sha256": "9256bbffd7a1ec19d7927dddab5ff3483a543fcee47da9bfdc3db9219bf5c5ef",
+      "sha256": "6d5a715036e62d728a7d28ea8f1f9a20670c502b49272a1f76fd66c69699d47a",
       "tier": "normal",
       "sections": [
         {
@@ -105486,7 +105502,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 215,
-          "tokens": 7435,
+          "tokens": 7470,
           "summary": "项目：games/beads · 性质：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）",
           "keywords": [
             "§3",
@@ -105700,7 +105716,7 @@
           "level": 2,
           "startLine": 194,
           "endLine": 204,
-          "tokens": 318,
+          "tokens": 353,
           "summary": "结合 2026-12-14-beads-phase1-launch-roadmap.md 阶段 2 当前进度（WXG-T",
           "keywords": [
             "beads",
@@ -105731,9 +105747,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 3860,
+      "tokens": 3895,
       "lines": 98,
-      "sha256": "4bbec54da65529626f9ec115f44a7e90cd0458c14fe25b98a3099f8c017b74e6",
+      "sha256": "b49b612d683c4dd99a1e510d9fb747b5c680881d1e812efef64d297bed00f7a0",
       "tier": "normal",
       "sections": [
         {
@@ -105741,7 +105757,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 3838,
+          "tokens": 3872,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105782,7 +105798,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 92,
-          "tokens": 2412,
+          "tokens": 2446,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105828,7 +105844,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 75,
-          "tokens": 1206,
+          "tokens": 1240,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -143933,6 +143949,506 @@
           "level": 2,
           "startLine": 101,
           "endLine": 104,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-impact-and-flight-feel/checklist.md",
+      "tokens": 959,
+      "lines": 32,
+      "sha256": "ba7f3d506e40280cdc7446c518d51c69ceccc93cf63753cc29b8503181fea3d4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 阶段 2 感官升级包 A——核心打击与飞行手感",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 937,
+          "summary": "关联：production/specs/beads-phase2-impact-and-flight-feel/spec",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "phase2",
+            "impact"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 191,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
+          "keywords": [
+            "§4",
+            "spec",
+            "games",
+            "beads",
+            "src",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 295,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 24,
+          "tokens": 172,
+          "summary": "[ ] tests/impact-and-flight-feel.test.ts 覆盖全部 Scenario 1–5，且",
+          "keywords": [
+            "tests",
+            "impact",
+            "and",
+            "flight",
+            "feel",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§4 视觉基线与 Cocos 镜像",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 57,
+          "summary": "[ ] 静态默认帧零新增图元，未改动任何金样本或封箱夹具（逐字节零漂移）",
+          "keywords": [
+            "Cocos",
+            "视觉基线与",
+            "镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 115,
+          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "productio",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-impact-and-flight-feel/spec.md",
+      "tokens": 6252,
+      "lines": 291,
+      "sha256": "fb42cda357cde4190950dc44941d2bd85e7fbcfbc2fceba43266604df213f826",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§阶段 2 感官升级包 A：核心打击与飞行手感 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 292,
+          "tokens": 6232,
+          "summary": "Feature: beads-phase2-impact-and-flight-feel",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "phase2",
+            "impact",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 29,
+          "tokens": 331,
+          "summary": "现役 games/beads/src/ 在生产 tint 位图臂下存在 4 个核心手感断点：",
+          "keywords": [
+            "Why",
+            "games",
+            "beads",
+            "src",
+            "tint"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 47,
+          "tokens": 719,
+          "summary": "表现层动效常量（games/beads/src/config/tuning/motion.ts）：新增 IMPACT_*",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 212,
+          "tokens": 2952,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 表现层常量（`games/beads/src/config/tuning/motion.ts`，经 `tuning.ts` 自动 `export *`）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 89,
+          "tokens": 443,
+          "summary": "",
+          "keywords": [
+            "tuning.ts",
+            "export *",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3.2 材质弹性档案与阶梯短震（`games/beads/src/config/bead-material-feedback.ts`）",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 113,
+          "tokens": 446,
+          "summary": "",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "bead",
+            "material"
+          ]
+        },
+        {
+          "anchor": "§3.3 纯函数包络（`games/beads/src/view/scene-vfx.ts`）",
+          "level": 3,
+          "startLine": 114,
+          "endLine": 162,
+          "tokens": 516,
+          "summary": "",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "scene",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.4 `BeadsSnapshot` 特效片、`FeedbackFx` 与 `BeadsGame` 契约",
+          "level": 3,
+          "startLine": 163,
+          "endLine": 192,
+          "tokens": 721,
+          "summary": "games/beads/src/game/state.ts & snapshot-shards.ts（全部进 FX_SH",
+          "keywords": [
+            "BeadsSnapshot",
+            "FeedbackFx",
+            "BeadsGame",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§3.5 双臂渲染契约（`bead-render.ts` & `play-page.ts`）",
+          "level": 3,
+          "startLine": 193,
+          "endLine": 212,
+          "tokens": 714,
+          "summary": "games/beads/src/view/bead-render.ts：",
+          "keywords": [
+            "bead-render.ts",
+            "play-page.ts",
+            "bead",
+            "render",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 213,
+          "endLine": 250,
+          "tokens": 541,
+          "summary": "严格执行零新增 games/beads/src//*.ts 文件，规避无编辑器 .ts.meta 债。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "games",
+            "beads",
+            "src",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 217,
+          "endLine": 219,
+          "tokens": 14,
+          "summary": "games/beads/tests/impact-and-flight-feel.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "impact",
+            "and",
+            "flight"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 220,
+          "endLine": 239,
+          "tokens": 289,
+          "summary": "beads 源码（8 件）：",
+          "keywords": [
+            "beads",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 240,
+          "endLine": 250,
+          "tokens": 191,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 251,
+          "endLine": 261,
+          "tokens": 200,
+          "summary": "❌ 连击计数重构、触底连击点火、三级星芒/暖晕/工艺飘字（留 包 B WXG-T-1276/1277）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "WXG",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 262,
+          "endLine": 292,
+          "tokens": 1022,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 非均匀挤压回弹、材质差异与 tint 臂接线（J1-1）",
+          "level": 3,
+          "startLine": 264,
+          "endLine": 267,
+          "tokens": 156,
+          "summary": "WHEN 珠子在 facet-4 / matte / jelly / pearl 四种材质下以 popProgress ",
+          "keywords": [
+            "Scenario",
+            "tint",
+            "WHEN",
+            "facet",
+            "matte",
+            "jelly"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 分级批量冲击、1 圈邻珠涟漪、零位移轻缩脉冲与阶梯短震（J1-2）",
+          "level": 3,
+          "startLine": 268,
+          "endLine": 275,
+          "tokens": 263,
+          "summary": "WHEN 通过真实落子飞行链（K-038）分别落座 2 颗（小批）、5 颗（中批）、10 颗（大批）",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "分级批量冲击",
+            "圈邻珠涟漪",
+            "零位移轻缩脉",
+            "冲与阶梯短震"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 放错跨格防吞与同格 500ms 门守卫（J1-3 / `WXG-T-243`）",
+          "level": 3,
+          "startLine": 276,
+          "endLine": 281,
+          "tokens": 152,
+          "summary": "WHEN 玩家先点错格 A (r1, c1) 触发 wrongFx，在 WRONG_FX_RESTART_GATE_MS",
+          "keywords": [
+            "WXG-T-243",
+            "Scenario",
+            "WXG",
+            "WHEN",
+            "wrongFx",
+            "WRONG_FX_RESTART_GATE_MS"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 飞行弧线透视缩放与 3 节零分配尾迹（J4-1）",
+          "level": 3,
+          "startLine": 282,
+          "endLine": 288,
+          "tokens": 151,
+          "summary": "WHEN 飞行珠以 progress = 0.5 飞越长距离（dist >= 2.5 * gridCell）与短距离（d",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "progress",
+            "dist",
+            "gridCell",
+            "飞行弧线透视"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 边界、越界、热路径零分配与静态金样零漂移",
+          "level": 3,
+          "startLine": 289,
+          "endLine": 292,
+          "tokens": 171,
+          "summary": "WHEN 传入 NaN / -1 / 99 进度、未知/原型链 materialId（'toString' / '__p",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "NaN",
+            "materialId",
+            "toString",
+            "边界"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-impact-and-flight-feel/tasks.md",
+      "tokens": 2753,
+      "lines": 100,
+      "sha256": "0031d681bddb035beaa654bd910f1f1b35b9bfccfe0bf3735ac1bcf9362397c4",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 阶段 2 感官升级包 A——核心打击与飞行手感",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 101,
+          "tokens": 2733,
+          "summary": "关联 Spec：production/specs/beads-phase2-impact-and-flight-feel",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "phase2"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 23,
+          "tokens": 444,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§SubTasks",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 91,
+          "tokens": 2104,
+          "summary": "[ ] Task 1：表现层常量与 4 材质弹性档案 / 阶梯短震（tuning/motion.ts + bead-ma",
+          "keywords": [
+            "SubTasks",
+            "Task",
+            "tuning",
+            "motion",
+            "bead"
+          ]
+        },
+        {
+          "anchor": "§Dependencies",
+          "level": 2,
+          "startLine": 92,
+          "endLine": 97,
+          "tokens": 29,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Dependencies",
+            "Task",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 98,
+          "endLine": 101,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

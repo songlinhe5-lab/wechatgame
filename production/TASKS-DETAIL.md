@@ -16725,3 +16725,16 @@ tick 18.1  引 3.5  空 16.4 ms
   - `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（协同边界 + §0 决策 #10 + 阶段 2 `2.8` 四包清单）
   - `production/BACKLOG.md`（`WXG-T-1274 ~ WXG-T-1284` + `WXG-T-243` 收编）
   - `production/TASKS.md` & `production/TASKS-DETAIL.md`（`WXG-T-1273` 登记与校准锚更新至 `WXG-T-1284`）
+
+## WXG-T-1285
+
+- **Feature**：`beads-phase2-impact-and-flight-feel` · **Base Commit**：`cc59597eb72492c38a9dad6c5b3acafec40393fc` · **状态**：🔄 规划就绪 / 待执行端施工（2026-12-14）
+- **收编任务**：`WXG-T-1274`（`TODO-J1-1`）+ `WXG-T-1275`（`TODO-J1-2`）+ `WXG-T-243`（`TODO-J1-3`）+ `WXG-T-1280`（`TODO-J4-1`）
+- **交付交接包**：`production/specs/beads-phase2-impact-and-flight-feel/{spec,tasks,checklist}.md`
+- **核心契约与边界**：
+  - 严格遵守 J-D1（暖木「弹脆」档）与 `§3.8` 零位移震屏；`fillPopEnvelope` 原函数逐字节不动；
+  - 复用 `builder.blit(tex,x,y,w,h)` 原生支持独立 `w/h`，在 `drawFilledBead` tint 臂接入 `scaleX/scaleY`（缺省为 1，静态默认帧 13 态金样与封箱 S3 逐字节零漂移）；
+  - `bead-material-feedback.ts` 追加可选 `impact?` 与 `hapticForBatchImpact`（大批末珠升格 `'medium'`，绝不触发 `'heavy'`）；
+  - `FeedbackFx` 新增 16 槽预分配冲击环池、整盘轻缩脉冲与 1 圈已就位邻珠微涟漪（11 个只读字段全部登记进 `FX_SHARD_FIELDS`，热路径零分配）；`armWrong` 升级为同格 500ms 静默、跨格转调 `armDenied` 无闪烁轻压（收编 `WXG-T-243`）；
+  - `drawFlights` 接入抛物线高度透视缩放 `flightArcScale` 与长距 3 节零分配微光尾迹；
+  - 零新增 `games/beads/src/**/*.ts`、零改动 `.scene/.prefab/.meta`、零改动 `packages/framework/**`、零改动 `systems-index.md §3`。
