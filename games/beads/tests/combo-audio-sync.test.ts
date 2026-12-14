@@ -18,8 +18,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   RenderModelBuilder,
+  polygonVertices,
   type BlitCommand,
   type DrawCommand,
+  type RenderModel,
   type TextCommand,
 } from '@wxgame/framework';
 import {
@@ -35,10 +37,12 @@ import {
   AUDIO_NORMAL_COMBO_VOL_T3,
   AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL,
   AUDIO_PLACE_PENTATONIC_RATES,
+  COMBO_PULSE_MS,
   COMBO_RETRIEVE_EXTEND_S,
   COMBO_TOAST_FLOAT_Y,
   COMBO_TOAST_OFFSET_Y,
   COMBO_WINDOW_S,
+  DEFAULT_TUNING,
   DENIED_PRESS_SCALE_TROUGH,
   DENIED_PRESS_TROUGH_MS,
   DESIGN_W,
@@ -54,8 +58,9 @@ import { neighborRippleScale } from '../src/view/scene-vfx.js';
 import { setBeadTintRuntime, type BeadTintRuntime } from '../src/view/bead-render.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
+import { FeedbackFx } from '../src/game/beads-game/feedback-fx.js';
 import { createBeadsHarness, placeColor, simpleTestLevel, type Harness } from './helpers.js';
-import type { BeadsSnapshot } from '../src/game/state.js';
+import { createSnapshot, type BeadsSnapshot } from '../src/game/state.js';
 
 const FRAME = 1 / 60;
 /** G7 轻压谷帧进度（40/120，denied-press 判例同值）。 */
@@ -148,19 +153,23 @@ function frameClock(h: Harness): {
 
 // ───────────────────────── 渲染半边 helper（denied-press 判例同款）
 
-function renderSnap(snap: BeadsSnapshot): readonly DrawCommand[] {
+function renderModel(snap: BeadsSnapshot): RenderModel {
   const builder = new RenderModelBuilder(DESIGN_W, 1334);
   builder.begin();
   buildBeadsFrame(builder, snap, DEFAULT_PALETTE, DEMO_BEAD_INKS);
-  return builder.end().commands;
+  return builder.end();
 }
+
+function renderSnap(snap: BeadsSnapshot): readonly DrawCommand[] {
+  return renderModel(snap).commands;
+}
+
+const countKind = (cmds: readonly DrawCommand[], kind: DrawCommand['kind']): number =>
+  cmds.filter((c) => c.kind === kind).length;
 
 /** 相对基帧的命令增量（combo 专属命令计数）。 */
 function deltaKind(snap: BeadsSnapshot, base: BeadsSnapshot, kind: DrawCommand['kind']): number {
-  return (
-    renderSnap(snap).filter((c) => c.kind === kind).length -
-    renderSnap(base).filter((c) => c.kind === kind).length
-  );
+  return countKind(renderSnap(snap), kind) - countKind(renderSnap(base), kind);
 }
 
 /** 活跃飘字槽按 streak 查找（`comboToastCount` 个活跃槽紧凑前置）。 */
@@ -196,6 +205,19 @@ function stubTintRuntime(): BeadTintRuntime {
       return `tex:${kind}:${gauge}:${styleId}`;
     },
   };
+}
+
+/** `FeedbackFx` 快照投影（impact-and-flight-feel `snapOf` 同款，T-Fix-01 回归用）。
+ *  ⚠ 默认快照两处需覆盖：① `phase: 'boot'` ⇒ buildBeadsView 相位路由跳过 combo 绘制；
+ *  ② `gridCell/gridPitch/...` 默认全 0 ⇒ 星芒半径 0 被 `drawGoldStar` 门跳过。
+ *  `geom` = 真实 harness 快照：**整份浅拷作底**（cells/beadStyle 等数组与行列天然一致，
+ *  渲染腿 drawGrid/drawBoardOutline 可直接消费），仅覆写 `phase` 并回写 fx 片字段；
+ *  不传则退回默认快照（纯 fx 片断言用，K-245 数组别名只读）。 */
+function fxSnapshot(fx: FeedbackFx, geom?: BeadsSnapshot): BeadsSnapshot {
+  const base = geom ?? createSnapshot(DEFAULT_TUNING);
+  const out = { ...base, phase: 'playing' } as BeadsSnapshot;
+  fx.writeSnapshot(out);
+  return out;
 }
 
 // ═════════════════════════ Scenario 1 · 动作拍连击 + 直填批 + 取回半窗续期
@@ -563,6 +585,48 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
       h2.game.snapshot.comboToastProgress,
     );
   });
+
+  it('[T-Fix-02 · 一轮盲审 P1] rot=π/4 菱形星芒几何不变量：对角线垂直且半长比 ≈ 1:0.55（非轴对齐扁平矩形）', () => {
+    const h = mk('wxgame.beads.test.cas-s5-diamond');
+    h.advance(FRAME);
+    const base = { ...h.game.snapshot };
+    // 微脉冲 4 枚微星：`drawGoldStar(..., Math.PI / 4)` 精确 rot=π/4、半径 `gridCell×0.14`。
+    const snap = { ...base, comboPulseProgress: 0.5, comboPulseTier: 2, comboPulseRow: 1, comboPulseCol: 1 } as BeadsSnapshot;
+    const model = renderModel(snap);
+    const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * 1;
+    const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * 1;
+    const d = snap.gridCell * 0.62 * 0.7071; // 微星四象限偏移（play-page 同式）
+    const r = snap.gridCell * 0.14;
+    const nearCenter = (px: number): boolean =>
+      Math.abs(px - (cx + d)) < 0.6 ||
+      Math.abs(px - (cx - d)) < 0.6; // x 侧 ±d；y 由下方联合判定
+    const stars = model.commands.filter((c) => {
+      if (c.kind !== 'polygon') return false;
+      const v = polygonVertices(model, c);
+      if (v.length !== 8) return false; // 4 点菱形
+      const mx = (v[0]! + v[2]! + v[4]! + v[6]!) / 4;
+      const my = (v[1]! + v[3]! + v[5]! + v[7]!) / 4;
+      return (
+        nearCenter(mx) &&
+        (Math.abs(my - (cy + d)) < 0.6 || Math.abs(my - (cy - d)) < 0.6)
+      );
+    });
+    expect(stars, '恰 4 枚微星菱形 polygon').toHaveLength(4);
+    for (const c of stars) {
+      if (c.kind !== 'polygon') continue;
+      const v = polygonVertices(model, c);
+      // 菱形顶点序 = v0..v3：对角线 = v0−v2 与 v1−v3。
+      const d1x = v[0]! - v[4]!;
+      const d1y = v[1]! - v[5]!;
+      const d2x = v[2]! - v[6]!;
+      const d2y = v[3]! - v[7]!;
+      expect(d1x * d2x + d1y * d2y, '两条对角线垂直（点积 = 0，旧实现 ≈ −0.7r² 必红）').toBeCloseTo(0, 4);
+      const l1 = Math.hypot(d1x, d1y);
+      const l2 = Math.hypot(d2x, d2y);
+      expect(l2 / l1, '半长比 ≈ 1 : 0.55（ry = rx × 0.55）').toBeCloseTo(0.55, 3);
+      expect(l1, '主对角线全长 = 2r').toBeCloseTo(2 * r, 6);
+    }
+  });
 });
 
 // ═════════════════════════ Scenario 6 · [P2-1] 防覆写回归 + 冲刺零回归冒烟
@@ -640,5 +704,52 @@ describe('S6 [P2-1] 同格 denied / 邻珠涟漪防覆写；冲刺模式零回�
     expect(up!.multiplier, '冲刺保留真实倍率语义（D6 只约束普通模式）').toBeGreaterThan(1);
     expect(h.game.snapshot.streak, 'HUD 计分通道归冲刺').toBe(2);
     expect(h.game.snapshot.comboVfxKind).toBe('particles');
+  });
+});
+
+// ═════════════════════════ 一轮盲审返工回归（T-Fix-01 · f6d4f077 Review Fix Queue）
+
+describe('S7 · T-Fix-01：高档微脉冲到期归零防串档 + 飘字尾槽清零', () => {
+  it('armComboPulse(3) 过期后再打 armComboPulse(2) ⇒ tier 归 2、零 Lv3 四边灯晕（串档根治）', () => {
+    const h = mk('wxgame.beads.test.cas-s7-pulse');
+    h.advance(FRAME); // 几何捐赠源（默认快照 gridCell = 0 ⇒ 星芒半径 0）
+    const geom = h.game.snapshot;
+    const fx = new FeedbackFx({ playing: true });
+    // 第 1 轮：Lv3 高档微脉冲（`Math.max` 只在活跃期有效）。
+    fx.armComboPulse(3, 1, 1);
+    expect(fxSnapshot(fx).comboPulseTier).toBe(3);
+    fx.stepPresentation(COMBO_PULSE_MS / 1000 + 1 / 60, false); // 推进过 200ms 到期
+    const expired = fxSnapshot(fx);
+    expect(expired.comboPulseProgress, '到期自清').toBe(0);
+    expect(expired.comboPulseTier, '到期同步归零 tier（旧实现残留 3）').toBe(0);
+    // 第 2 轮：断连后再打 Lv2 续连 ⇒ 未激活期直接赋值，不取 max。
+    fx.armComboPulse(2, 2, 2);
+    fx.stepPresentation(1 / 60, false); // 推 1 帧（arm 当帧 progress = 0）
+    const live = fxSnapshot(fx, geom);
+    expect(live.comboPulseTier, '再武装 tier = 2（旧实现 Math.max(3,2)=3 串档）').toBe(2);
+    expect(live.comboPulseProgress).toBeGreaterThan(0);
+    // tier 2 微脉冲 = 1 环 + 4 微星，⛔ 不绘 Lv3 四边灯晕（rect 计数与零脉冲帧相同）。
+    const zeroed = { ...live, comboPulseProgress: 0 } as BeadsSnapshot;
+    expect(countKind(renderSnap(live), 'rect')).toBe(countKind(renderSnap(zeroed), 'rect'));
+    expect(deltaKind(live, zeroed, 'polygon'), 'tier 2 微脉冲仍绘 4 枚微星').toBe(4);
+  });
+
+  it('comboToastCount 降 0 后尾槽全归 0/-1（K-245 数组别名防脏读，对齐 impactRows 零残留口径）', () => {
+    const fx = new FeedbackFx({ playing: true });
+    fx.armComboToast(2, 1, 0, 0);
+    const live = fxSnapshot(fx);
+    expect(live.comboToastCount).toBe(1);
+    expect(live.comboToastStreaks[0]).toBe(2);
+    expect(live.comboToastRows[0]).toBe(0);
+    fx.stepPresentation(0.55, false); // Lv1 飘字 500ms 播完
+    const done = fxSnapshot(fx);
+    expect(done.comboToastCount, '播完自清').toBe(0);
+    for (let i = 0; i < done.comboToastStreaks.length; i++) {
+      expect(done.comboToastStreaks[i], `槽 ${i} streak 归 0`).toBe(0);
+      expect(done.comboToastTiers[i], `槽 ${i} tier 归 0`).toBe(0);
+      expect(done.comboToastRows[i], `槽 ${i} row 归 -1`).toBe(-1);
+      expect(done.comboToastCols[i], `槽 ${i} col 归 -1`).toBe(-1);
+      expect(done.comboToastProgress[i], `槽 ${i} progress 归 0`).toBe(0);
+    }
   });
 });

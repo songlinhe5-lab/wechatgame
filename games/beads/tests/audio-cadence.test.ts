@@ -30,6 +30,7 @@ import {
   AUDIO_URGENT_MIN_INTERVAL,
   COMBO_WINDOW_S,
   NORMAL_AUDIO_CADENCE,
+  placeCadenceForBatch,
   placeVolumeForRate,
   samplePentatonicRate,
 } from '../src/config/tuning.js';
@@ -369,7 +370,7 @@ describe('S4 AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz 全周期红线、70ms 抽稀与 m
     }
   });
 
-  it('真实 BeadsGame 8 颗批量落子：42ms 地板 + 5 拍上限（placeCadenceForBatch(8)）⇒ 总拍数 ∈ [2,5]、窗长 ≤250ms、单帧发声 ≤6', () => {
+  it('真实 BeadsGame 8 颗批量落子：48ms 地板 + 4 拍上限（中批档 placeCadenceForBatch(8)，≥9 才进 42ms/5 拍大批）⇒ 总拍数 ∈ [2,4]、窗长 ≤250ms、单帧发声 ≤6', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [
@@ -406,18 +407,20 @@ describe('S4 AUDIO_HEARABLE_FLASH_HZ ≤ 3 Hz 全周期红线、70ms 抽稀与 m
       frame += 1;
     }
     const place = calls.filter((c) => c.id === AUDIO_CLIP_PLACE);
-    // ① 总拍数 ∈ [2, 5]（spec §3.3 v2.24 不变量：8 颗飞行批自适应 5 拍上限；
+    // ① 总拍数 ∈ [2, 4]（spec §3.3 v2.24 不变量：8 颗属**中批档** `placeCadenceForBatch(8)`
+    //    = 4 拍上限 + 48ms 地板（`4 ≤ 8 < 9`，≥9 才进 42ms/5 拍大批）；
     //    首拍必响 + 末拍槽永留给 lastInBatch ⇒ 至少 2 记）。
-    expect(place.length, '抽稀后总拍数 ∈ [2,5]').toBeGreaterThanOrEqual(2);
-    expect(place.length, '抽稀后总拍数 ∈ [2,5]').toBeLessThanOrEqual(AUDIO_PLACE_BATCH_MAX_BEATS);
-    // ② 相邻发声拍间隔 ≥ 42ms 地板的帧量化（3 帧 = 50.1ms ≥ 42ms）；
+    //    [T-Fix-03 · 一轮盲审 P2] 旧标题/断言误写「42ms + 5 拍上限」= 大批档口径串到中批。
+    expect(place.length, '抽稀后总拍数 ∈ [2,4]').toBeGreaterThanOrEqual(2);
+    expect(place.length, '抽稀后总拍数 ∈ [2,4]').toBeLessThanOrEqual(placeCadenceForBatch(8).maxBeats);
+    // ② 相邻发声拍间隔 ≥ 48ms 地板的帧量化（3 帧 = 50.1ms ≥ 48ms）；
     //    末拍（lastInBatch）强制放行豁免地板（v2.24 spec §3.3：minInterval=0 精确卡末珠触底帧）。
     for (let i = 1; i < place.length; i++) {
       const isLast = i === place.length - 1;
       expect(place[i]!.frame - place[i - 1]!.frame, `第 ${i} 拍帧距 ≥3 帧（末拍豁免）`)
         .toBeGreaterThanOrEqual(isLast ? 1 : 3);
     }
-    // ③ 批窗长 ≤ 250ms。
+    // ③ 批窗长 ≤ 250ms（中批 4 拍 × 48ms 帧量化后仍充裕）。
     expect((place[place.length - 1]!.frame - place[0]!.frame) * FRAME_MS, '触底拍窗长 ≤250ms').toBeLessThanOrEqual(250);
     // ④ 单帧全 clip 发声数 ≤ AUDIO_MAX_PER_FRAME（6）。
     const perFrame = new Map<number, number>();

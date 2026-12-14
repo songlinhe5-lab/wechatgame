@@ -144044,9 +144044,9 @@
     },
     {
       "path": "production/specs/beads-phase2-combo-audio-sync/checklist.md",
-      "tokens": 1168,
+      "tokens": 1218,
       "lines": 34,
-      "sha256": "99228b24017eaa7ba89b292bcd74907a870980a3df8421e9b50e7201ea27e5c5",
+      "sha256": "6ffc4bc0d04cb2194714517a911bc98b44734334f844233b39b2136a84d6e07e",
       "tier": "normal",
       "sections": [
         {
@@ -144054,7 +144054,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 1141,
+          "tokens": 1192,
           "summary": "关联：production/specs/beads-phase2-combo-audio-sync/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -144070,7 +144070,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 363,
+          "tokens": 413,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（13 源码 + 13 镜像 + 4 文档 + 6 随",
           "keywords": [
             "§4",
@@ -144363,7 +144363,7 @@
       "path": "production/specs/beads-phase2-combo-audio-sync/tasks.md",
       "tokens": 4198,
       "lines": 146,
-      "sha256": "2186c2cb399a68be39acf16895a1ae14208038e836c99b38d1a0799ea7aadcd9",
+      "sha256": "745024ad4ad8e556a752349e3af8188bb6924c40d72e4cfffc168e0535dc789f",
       "tier": "normal",
       "sections": [
         {
@@ -144507,7 +144507,7 @@
           "startLine": 110,
           "endLine": 121,
           "tokens": 429,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "T-Fix-01",
             "FeedbackFx",
@@ -144523,7 +144523,7 @@
           "startLine": 122,
           "endLine": 136,
           "tokens": 319,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "T-Fix-02",
             "play-page.ts::diamondVertsInto",
@@ -144539,7 +144539,7 @@
           "startLine": 137,
           "endLine": 147,
           "tokens": 290,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "T-Fix-03",
             "audio-cadence.test.ts",

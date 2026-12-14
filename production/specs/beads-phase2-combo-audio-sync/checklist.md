@@ -3,7 +3,7 @@
 > 关联：`production/specs/beads-phase2-combo-audio-sync/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1286`（收编 `WXG-T-1276` / `1277` / `1278` + `[P2-1]`）
 
 ## 1. 契约与白名单
-- [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（13 源码 + 13 镜像 + 4 文档 + 6 随迁测试 + 1 新增测试 + 2 交接单；零新增 `games/beads/src/**/*.ts`，未触碰 `ctx/savings-baseline.json`）。**[授权随迁 1 件 · 用户 2026-12-14]**：白名单外 `tests/bead-style-settings.test.ts` TC-STY-06 观察窗期望事件集加 `'combo:up'`（T-1286 触底延迟点火语义，改档零响应三腿零削弱，见 tasks.md Task 4 注 3）
+- [x] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（13 源码 + 13 镜像 + 4 文档 + 6 随迁测试 + 1 新增测试 + 2 交接单；零新增 `games/beads/src/**/*.ts`，未触碰 `ctx/savings-baseline.json`）。**[授权随迁 2 件成对留痕 · 用户 2026-12-14 授权，一轮盲审正式追认 · T-Fix-03]**：① `tests/seal-fixture.ts`（`clearComboPresentations()` 静态帧清池，⛔ 零改期望 sha/kinds/total/复评台账）；② `tests/bead-style-settings.test.ts` TC-STY-06 观察窗期望事件集加 `'combo:up'`（T-1286 触底延迟点火语义，改档零响应三腿零削弱，见 tasks.md Task 4 注 3）
 - [x] `systems-index.md` v2.24、`systems-index-changelog.md`、`audio-events.md`、`audio-spec.md` 与 `tuning/audio.ts` 同步更新（K-190），`check:frozen-values` A/B 面零漂移
 - [x] `placeCadenceForBatch`、`AUDIO_PLACE_PENTATONIC_RATES`（1.682×）、`placeVolumeForRate`（-6%）、`MATERIAL_PLACE_RATE_MAX`（1.85）、`sfx_place`（×0.92）、普通关柔和连击和弦（0.65/0.72/0.78 + 里程碑 1.06×）、动作拍连击/半窗续期/触底同步点火、5 个新 `combo-vfx.ts` 纯函数与 10 个快照特效片字段均与 `spec.md §3` 完全一致
 - [x] 未触碰 `spec.md §5` 任何 Out of Scope 事项（零改 `packages/framework/**`、`beads-game-types.ts`、`sprint.ts`、`ux-spec.md`、`assets/audio/**` 与金样本/封箱期望值）

@@ -108,7 +108,7 @@
 > 一轮盲审（2026-12-14 · Antigravity/Neon，审阅施工提交 `1809596c` + 合并态 `887a1145`）发现 **2 项 P1 实质缺陷 + 1 项顺带文档/断言对齐**，裁决 `FAIL（需返工）`。全部门禁（定向 14 套件 257/257、`verify` 26/26、`check:frozen-values`、`framework:sync:check`）已绿，返工仅限下列 3 项，严禁顺带扩大范围：
 
 ### `T-Fix-01` [P1] 修复 `FeedbackFx` 高档续连微脉冲 `_comboPulseTier` 到期未归零串档 Bug + 飘字尾槽清零
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/src/game/beads-game/feedback-fx.ts`（+ `pnpm run framework:sync` 同步对应 Cocos 镜像）
   - `games/beads/tests/combo-audio-sync.test.ts`
 - **具体修改要求**：
@@ -120,7 +120,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/combo-audio-sync.test.ts tests/feedback-vfx.test.ts tests/snapshot-shards.test.ts`
 
 ### `T-Fix-02` [P1] 修正 `play-page.ts::diamondVertsInto` 旋转矩阵退化为矩形的几何错误
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/src/view/play-page.ts`（+ `pnpm run framework:sync` 同步对应 Cocos 镜像）
   - `games/beads/tests/combo-audio-sync.test.ts`
 - **具体修改要求**：
@@ -135,7 +135,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/combo-audio-sync.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
 ### `T-Fix-03` [P2 · 顺带对齐] 补齐白名单扩单记录与 `audio-cadence.test.ts` 8 颗批文案
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `production/specs/beads-phase2-combo-audio-sync/checklist.md`
   - `games/beads/tests/audio-cadence.test.ts`
 - **具体修改要求**：

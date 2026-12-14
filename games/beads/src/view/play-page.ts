@@ -2607,19 +2607,21 @@ const COMBO_HALO_W = 14;
 /** Lv3 三层灯晕 α（由外向内递减，spec §3.4）。 */
 const COMBO_HALO_ALPHAS = [0.20, 0.12, 0.06] as const;
 
-/** 菱形 4 顶点写入 `out`（8 float；纵轴压扁 0.55，中心 `cx/cy`、半径 `r`、旋角 `rot`）。 */
+/** 菱形 4 顶点写入 `out`（8 float；纵轴压扁 0.55，中心 `cx/cy`、半径 `r`、旋角 `rot`）。
+ *  [T-Fix-02 · 一轮盲审 P1] 标准二维旋转：顶点 = `(±rx, 0)` 与 `(0, ±ry)` 各自整体旋 `rot`
+ *  （旧式误把 `rx/ry` 拆到不同轴向 ⇒ `rot = π/4` 时退化为扁平水平矩形，波及微星/双星/星芒）。 */
 function diamondVertsInto(out: number[], cx: number, cy: number, r: number, rot: number): void {
     const rx = r;
     const ry = r * 0.55;
     const c = Math.cos(rot);
     const s = Math.sin(rot);
     out[0] = cx + rx * c;
-    out[1] = cy + ry * s;
-    out[2] = cx - rx * s;
+    out[1] = cy + rx * s;
+    out[2] = cx - ry * s;
     out[3] = cy + ry * c;
     out[4] = cx - rx * c;
-    out[5] = cy - ry * s;
-    out[6] = cx + rx * s;
+    out[5] = cy - rx * s;
+    out[6] = cx + ry * s;
     out[7] = cy - ry * c;
 }
 

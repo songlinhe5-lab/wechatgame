@@ -543,10 +543,14 @@ export class FeedbackFx {
     target!.elapsedMs = 0;
   }
 
-  /** [WXG-T-1286 · spec §3.4] 武装高档续连微脉冲单槽（200ms；高档覆盖低档不降档）。 */
+  /** [WXG-T-1286 · spec §3.4] 武装高档续连微脉冲单槽（200ms；高档覆盖低档不降档）。
+   *  [T-Fix-01 · 一轮盲审 P1] 串档根治：仅在脉冲**活跃期**保高档（`Math.max`）；
+   *  已到期/未激活（`_comboPulseElapsedMs < 0`）⇒ 直接赋值——否则同局先达 Lv3 续连
+   *  过期后断连再打 Lv2 续连，会永久误绘 Lv3 四边灯晕（`_comboPulseTier` 到期未归零残留）。 */
   armComboPulse(tier: number, row: number, col: number): void {
+    const wasActive = this._comboPulseElapsedMs >= 0 && this._comboPulseTier > 0;
     this._comboPulseElapsedMs = 0;
-    this._comboPulseTier = Math.max(this._comboPulseTier, tier);
+    this._comboPulseTier = wasActive ? Math.max(this._comboPulseTier, tier) : tier;
     this._comboPulseRow = row;
     this._comboPulseCol = col;
   }
@@ -1353,6 +1357,15 @@ export class FeedbackFx {
         toastActive++;
       }
     }
+    // [T-Fix-01 · 一轮盲审 P1] 非活跃尾槽显式归零（对齐 `impactRows` 零残留口径）：
+    // 池紧凑前置后，尾槽残留上一轮 streak/row 读数会被 K-245 数组别名放大成脏数据。
+    for (let i = toastActive; i < this._comboToasts.length; i++) {
+      s.comboToastStreaks[i] = 0;
+      s.comboToastTiers[i] = 0;
+      s.comboToastRows[i] = -1;
+      s.comboToastCols[i] = -1;
+      s.comboToastProgress[i] = 0;
+    }
     s.comboToastCount = toastActive;
     // 高档续连微脉冲单槽（非激活期恒 0/0/-1/-1）。
     const pulseLive = this._comboPulseElapsedMs >= 0 && this._comboPulseElapsedMs < COMBO_PULSE_MS;
@@ -1635,11 +1648,18 @@ export class FeedbackFx {
     }
   }
 
-  /** [WXG-T-1286 · spec §3.4] 高档续连微脉冲推进：`COMBO_PULSE_MS` 到点自清（零残留）。 */
+  /** [WXG-T-1286 · spec §3.4] 高档续连微脉冲推进：`COMBO_PULSE_MS` 到点自清（零残留）。
+   *  [T-Fix-01 · 一轮盲审 P1] 到期同步归零 tier/row/col——否则 `armComboPulse` 的
+   *  活跃期判定与 `writeSnapshot` 的 pulseLive 读数会吃到上一轮档位残留（串档根源）。 */
   private _stepComboPulse(stepMs: number): void {
     if (this._comboPulseElapsedMs < 0 || stepMs <= 0) return;
     this._comboPulseElapsedMs += stepMs;
-    if (this._comboPulseElapsedMs >= COMBO_PULSE_MS) this._comboPulseElapsedMs = -1;
+    if (this._comboPulseElapsedMs >= COMBO_PULSE_MS) {
+      this._comboPulseElapsedMs = -1;
+      this._comboPulseTier = 0;
+      this._comboPulseRow = -1;
+      this._comboPulseCol = -1;
+    }
   }
 
   private _stepSweep(dt: number): void {
