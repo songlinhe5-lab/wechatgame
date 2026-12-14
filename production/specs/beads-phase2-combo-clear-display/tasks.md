@@ -22,7 +22,7 @@
 
 ## SubTasks
 
-- [ ] **Task 1：纯函数文案映射（`clear-panel.ts`）**
+- [x] **Task 1：纯函数文案映射（`clear-panel.ts`）**
   - **目标文件**：
     - `games/beads/src/systems/clear-panel.ts`
   - **具体改法**：
@@ -31,7 +31,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/clear-panel.test.ts`
 
-- [ ] **Task 2：`BeadsGame` 峰值追踪、`level:cleared` 事件钩子与崩溃快照保值**
+- [x] **Task 2：`BeadsGame` 峰值追踪、`level:cleared` 事件钩子与崩溃快照保值**
   - **目标文件**：
     - `games/beads/src/game/beads-game-types.ts`
     - `games/beads/src/game/beads-game.ts`
@@ -50,7 +50,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/in-level-snapshot.test.ts tests/revive.test.ts tests/powerup-price-and-calm-mode.test.ts`
 
-- [ ] **Task 3：只读快照分片投影与结算木牌第 4 行排他渲染**
+- [x] **Task 3：只读快照分片投影与结算木牌第 4 行排他渲染**
   - **目标文件**：
     - `games/beads/src/game/state.ts`
     - `games/beads/src/game/snapshot-shards.ts`
@@ -65,7 +65,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/clear-panel.test.ts tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts tests/dialog-content-play.test.ts`
 
-- [ ] **Task 4：专项单测全覆盖与 Cocos 镜像同步**
+- [x] **Task 4：专项单测全覆盖与 Cocos 镜像同步**
   - **目标文件**：
     - `games/beads/tests/combo-clear-display.test.ts`（新增）
     - `games/beads/tests/{clear-panel,snapshot-shards,snapshot-projection}.test.ts`（按需随迁）
@@ -76,7 +76,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/combo-clear-display.test.ts tests/clear-panel.test.ts tests/in-level-snapshot.test.ts tests/powerup-price-and-calm-mode.test.ts tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts && pnpm run framework:sync:check`
 
-- [ ] **Task 5：§12 登记、`clear` 金样本干净树官采重抓与全量门禁**
+- [x] **Task 5：§12 登记、`clear` 金样本干净树官采重抓与全量门禁**
   - **目标文件**：
     - `docs/architecture/ui-architecture-beads.md`（§12 追加 1 条日期戳登记行）
     - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（官采重抓）
