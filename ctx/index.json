@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "2a053512cbe41dbee7c922bb258569ee1ec5c56251e1554b652f486a07b0148a",
+      "sha256": "74afccf0ca8b1cdf296a2a23ebac0c6ca1bd8a5bea71321129b16253304a3679",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 598101 16826 normal",
+          "summary": "1 production/TASKS-DETAIL.md 598606 16837 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "0bad95dd6a9f5a65e73162efed17a0a91fa83727e6f653d93f9da03113ec9b9e",
+      "sha256": "9d47f7f2d6ee324d53d69616a94cb00b36f4ded5a52b7fef456378984f2ffc9f",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 561 行 / 181337 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 562 行 / 181863 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+562 · §待排（backlog，无号，立项时领取…=532+31",
+          "summary": "§WXG 任务台账（SSOT）=1+563 · §待排（backlog，无号，立项时领取…=533+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16826 行 / 598101 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16837 行 / 598606 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16827 · §WXG-T-1267=16571+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16838 · §WXG-T-1268=16591+17 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81882,17 +81882,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 598101,
-      "lines": 16826,
-      "sha256": "2d1cdc3e7c4123f4b66f53989b442e79cff2e6b7dc4878f623ed2e2f405be11f",
+      "tokens": 598606,
+      "lines": 16837,
+      "sha256": "5d6c3221ec6f83ca13420f50a1b7e0229e85f3887921a26c57e665e63aa6e58b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16827,
-          "tokens": 598085,
+          "endLine": 16838,
+          "tokens": 598589,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102621,22 +102621,34 @@
             "WXG",
             "Toast"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1290",
+          "level": 2,
+          "startLine": 16828,
+          "endLine": 16838,
+          "tokens": 501,
+          "summary": "名称：阶段2感官升级包C：4条手作真采样与三道具专属演出交接包 · 状态：🔄 规划就绪（2026-12-14，Base",
+          "keywords": [
+            "WXG",
+            "Base"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 181337,
-      "lines": 561,
-      "sha256": "f889f6178cfa4ada4699b800d1ee0fffaf34e9050ba3bcc843d2b73850dee6e9",
+      "tokens": 181863,
+      "lines": 562,
+      "sha256": "7bc45233e0ba17e36b70ef212886f26d3d816c40b6d2314677c251158836093d",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 562,
-          "tokens": 181328,
+          "endLine": 563,
+          "tokens": 181854,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102649,8 +102661,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 532,
-          "endLine": 562,
+          "startLine": 533,
+          "endLine": 563,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -105555,9 +105567,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-gameplay-juice-upgrade.md",
-      "tokens": 7769,
+      "tokens": 7809,
       "lines": 214,
-      "sha256": "e575af95a4705dbbef0ef0ea6ca81378dec64779369b19b7b2cbd5e84a1f1bc8",
+      "sha256": "6c84d55f34c9ab78c6a42bc9e6c141ce294567fdc254d5b4ffaeec007cfbe7f7",
       "tier": "normal",
       "sections": [
         {
@@ -105565,7 +105577,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 215,
-          "tokens": 7738,
+          "tokens": 7777,
           "summary": "项目：games/beads · 性质：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）",
           "keywords": [
             "§3",
@@ -105779,7 +105791,7 @@
           "level": 2,
           "startLine": 194,
           "endLine": 204,
-          "tokens": 450,
+          "tokens": 490,
           "summary": "结合 2026-12-14-beads-phase1-launch-roadmap.md 阶段 2 当前进度（WXG-T",
           "keywords": [
             "beads",
@@ -105810,9 +105822,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 3965,
+      "tokens": 4004,
       "lines": 98,
-      "sha256": "a198a95435571cfeac2483196ed25b0594dfdd94a40195fe1f3b3c44be822714",
+      "sha256": "415017e0ad8077dc81c56c62abeeb6e428a7cd877b2225e2842d37e194e9f928",
       "tier": "normal",
       "sections": [
         {
@@ -105820,7 +105832,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 3943,
+          "tokens": 3982,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105861,7 +105873,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 92,
-          "tokens": 2517,
+          "tokens": 2556,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105907,7 +105919,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 75,
-          "tokens": 1311,
+          "tokens": 1350,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -145055,6 +145067,484 @@
           "endLine": 104,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-craft-audio-and-powerup-vfx/checklist.md",
+      "tokens": 1259,
+      "lines": 37,
+      "sha256": "140c0b2c15e942011af87ce7d0d7fffd68febc121a1295a0d14661178f656a78",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 阶段 2 感官升级包 C——4 条手作真采样与三道具专属演出",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 38,
+          "tokens": 1232,
+          "summary": "关联：production/specs/beads-phase2-craft-audio-and-powerup-vfx",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "phase2",
+            "craft"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 306,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（5 新增 + 5 规范文档 + 4 音频脚本/审计件",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、§3.8 与声学预算）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 20,
+          "tokens": 356,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "keywords": [
+            "§3.8",
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与声学预算"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 28,
+          "tokens": 164,
+          "summary": "[ ] tests/craft-audio-and-powerup-vfx.test.ts 覆盖全部 Scenario ",
+          "keywords": [
+            "tests",
+            "craft",
+            "audio",
+            "and",
+            "powerup",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§4 视觉基线、Cocos 镜像与真机人工门 `[R]`",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 154,
+          "summary": "[ ] 静态默认帧零新增图元，未修改任何金样本/封箱夹具期望值",
+          "keywords": [
+            "[R]",
+            "Cocos",
+            "视觉基线",
+            "镜像与真机人",
+            "工门"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 38,
+          "tokens": 132,
+          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "productio",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-craft-audio-and-powerup-vfx/spec.md",
+      "tokens": 7660,
+      "lines": 223,
+      "sha256": "226070a308bd67ede4ebd09b6d7ec0ad95bf8fa013884adf070a591a5f4f71fa",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: 阶段 2 感官升级包 C——4 条手作真采样与三道具专属演出",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 224,
+          "tokens": 7634,
+          "summary": "Feature: beads-phase2-craft-audio-and-powerup-vfx",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "phase2",
+            "craft",
+            "audio"
+          ]
+        },
+        {
+          "anchor": "§1 背景与已拍板口径（2026-12-14 用户全量确认 Q1–Q4 = A）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 29,
+          "tokens": 643,
+          "summary": "现役音频与道具反馈存在两处核心手作感断点：① 盘→托取回落进木槽全程静音（feedback-fx.ts 对 FLIGHT",
+          "keywords": [
+            "feedback",
+            "FLIGHT",
+            "背景与已拍板",
+            "口径",
+            "用户全量确认"
+          ]
+        },
+        {
+          "anchor": "§2 架构与工程红线",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 376,
+          "summary": "1. 零新增 games/beads/src//*.ts、零改 packages/framework/、零改 beads",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "packages",
+            "framework",
+            "架构与工程红"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 137,
+          "tokens": 4025,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 六方原子批文档对齐（`AUDIO_CLIP_TOTAL 25 → 29` · v2.25）",
+          "level": 3,
+          "startLine": 41,
+          "endLine": 55,
+          "tokens": 591,
+          "summary": "同批更新 5 份规范文档（守 K-190 / A05-24，保证 check:frozen-values A/B 面全绿",
+          "keywords": [
+            "AUDIO_CLIP_TOTAL 25 → 29",
+            "AUDIO_CLIP_TOTAL",
+            "A05",
+            "check",
+            "frozen",
+            "values"
+          ]
+        },
+        {
+          "anchor": "§3.2 音频生成管线与素材入库（`J3-2` · Q2 = A）",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 77,
+          "tokens": 853,
+          "summary": "1. my-skills/wxgame-audio-gen/scripts/gen-sfx.mjs：",
+          "keywords": [
+            "J3-2",
+            "skills",
+            "wxgame",
+            "audio",
+            "gen",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§3.3 运行时音频配置、限流与派发（`J3-2` · Q4 = A）",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 104,
+          "tokens": 971,
+          "summary": "1. games/beads/src/config/tuning/audio.ts：",
+          "keywords": [
+            "J3-2",
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning"
+          ]
+        },
+        {
+          "anchor": "§3.4 三道具专属手作演出（`J4-2` · Q3 = A）",
+          "level": 3,
+          "startLine": 105,
+          "endLine": 137,
+          "tokens": 1530,
+          "summary": "1. games/beads/src/systems/powerups.ts：",
+          "keywords": [
+            "J4-2",
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "powerups"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 138,
+          "endLine": 194,
+          "tokens": 834,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增（5 件）",
+          "level": 3,
+          "startLine": 140,
+          "endLine": 146,
+          "tokens": 81,
+          "summary": "games/beads/audio/sfx-raw/sfx_tray_land.mp3",
+          "keywords": [
+            "games",
+            "beads",
+            "audio",
+            "sfx",
+            "raw",
+            "sfx_tray_land"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 184,
+          "tokens": 538,
+          "summary": "1. 六方原子批规范文档（5 件）：",
+          "keywords": [
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§严格禁止触碰",
+          "level": 3,
+          "startLine": 185,
+          "endLine": 194,
+          "tokens": 194,
+          "summary": "⛔ packages/framework/、games/breakout/、games/beads/src/game/b",
+          "keywords": [
+            "packages",
+            "framework",
+            "games",
+            "breakout",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（本单明确不做）",
+          "level": 2,
+          "startLine": 195,
+          "endLine": 203,
+          "tokens": 130,
+          "summary": "清色奖秒 +Xs 飞钟弹跳、取消选中缓落、托盘扩容抽屉展开、结算星屑/豆数滚动（属包 D WXG-T-1282）。",
+          "keywords": [
+            "Out",
+            "Scope",
+            "WXG",
+            "本单明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 204,
+          "endLine": 224,
+          "tokens": 1026,
+          "summary": "1. Scenario 1（六方原子批 25→29 与 S8/S9/预算硬门）：",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "Scenario",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-craft-audio-and-powerup-vfx/tasks.md",
+      "tokens": 3464,
+      "lines": 129,
+      "sha256": "de2bdf847db3a20e1ac605c266afa018027c11e9e662bc10f63dbc6201602c94",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 阶段 2 感官升级包 C——4 条手作真采样与三道具专属演出",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 130,
+          "tokens": 3437,
+          "summary": "关联 Spec：production/specs/beads-phase2-craft-audio-and-poweru",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "phase2"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（直接复制粘贴给 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 24,
+          "tokens": 568,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "直接复制粘贴"
+          ]
+        },
+        {
+          "anchor": "§原子任务列表（按依赖拓扑顺序）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 126,
+          "tokens": 2731,
+          "summary": "",
+          "keywords": [
+            "原子任务列表",
+            "按依赖拓扑顺"
+          ]
+        },
+        {
+          "anchor": "§Task 1 · 六方原子批规范文档同步（`AUDIO_CLIP_TOTAL 25 → 29` · v2.25）",
+          "level": 3,
+          "startLine": 27,
+          "endLine": 41,
+          "tokens": 322,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "AUDIO_CLIP_TOTAL 25 → 29",
+            "Task",
+            "AUDIO_CLIP_TOTAL",
+            "六方原子批规",
+            "范文档同步"
+          ]
+        },
+        {
+          "anchor": "§Task 2 · 4 条手作音效生成、DSP 配方补齐与烧入打包（`J3-2`）",
+          "level": 3,
+          "startLine": 42,
+          "endLine": 61,
+          "tokens": 489,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "J3-2",
+            "Task",
+            "DSP",
+            "条手作音效生",
+            "配方补齐与烧",
+            "入打包"
+          ]
+        },
+        {
+          "anchor": "§Task 3 · 运行时音频常量、限流、三道具分流与 `sfx_tray_land` 触槽拍（`J3-2`）",
+          "level": 3,
+          "startLine": 62,
+          "endLine": 79,
+          "tokens": 463,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "sfx_tray_land",
+            "J3-2",
+            "Task",
+            "运行时音频常",
+            "限流",
+            "三道具分流与"
+          ]
+        },
+        {
+          "anchor": "§Task 4 · 三道具专属演出数据投影与纯包络/渲染落地（`J4-2`）",
+          "level": 3,
+          "startLine": 80,
+          "endLine": 100,
+          "tokens": 663,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "J4-2",
+            "Task",
+            "三道具专属演",
+            "出数据投影与",
+            "纯包络",
+            "渲染落地"
+          ]
+        },
+        {
+          "anchor": "§Task 5 · 既有单测口径随迁（3 件）与包 C 专项单测新增（1 件）",
+          "level": 3,
+          "startLine": 101,
+          "endLine": 112,
+          "tokens": 390,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "Task",
+            "既有单测口径",
+            "随迁",
+            "与包",
+            "专项单测新增"
+          ]
+        },
+        {
+          "anchor": "§Task 6 · Cocos 镜像同步与全量门禁自验",
+          "level": 3,
+          "startLine": 113,
+          "endLine": 126,
+          "tokens": 252,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "Task",
+            "Cocos",
+            "镜像同步与全",
+            "量门禁自验"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 127,
+          "endLine": 130,
+          "tokens": 44,
+          "summary": "（占位节：由独立盲审端 wxgame-handoff-review 在发现 P0/P1 缺陷时追加 T-Fix-01..",
           "keywords": [
             "Review",
             "Fix",

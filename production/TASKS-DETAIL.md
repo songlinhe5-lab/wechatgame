@@ -16824,3 +16824,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - **Figma 设计**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新增 `通用提示 · Toast 规范`（`791:71`，组件集 `791:94`），按方案 D 暖木作坊风设计深胡桃木渐变胶囊 + 语义角标（`Warning` / `Info` / `Success` / `Error`），悬浮于 `y_up=236` 避让底部安全区与道具带。
 - **工程落地**：新增 `wood-palette.ts::WOOD_TOAST_INK` 与 `view/toast-view.ts::drawToast()`；`UiHost`/`UiRoot` 新增独立置顶 `toast` 容器；`BeadsGame` 与 `BeadsShell` 统一输出淡入/淡出状态；移除 `play-page.ts` 原 `y=24` 裸文本；将 `trayExpand`、`powerupAdUsable`/`buyConfirmAdUsable`、`assistAdUsable` 全部收口至 `isPlacementAdUsable` UI 屏蔽门控，首包未配位时隐藏/退化入口。
 - **验证**：`tsc --noEmit` 0 错、`check:arch` 0 违例、`framework:sync` 同步、定向 11 套件 201/201 绿（含 `toast-view.test.ts` 5/5）。
+
+## WXG-T-1290
+
+- **名称**：阶段2感官升级包C：4条手作真采样与三道具专属演出交接包 · **状态**：🔄 规划就绪（2026-12-14，Base `7a6dec68`）
+- **收编范围**：`WXG-T-1279`（`TODO-J3-2`：`AUDIO_CLIP_TOTAL 25→29` 六方原子批，新增 `sfx_tray_land` + 三道具专属音 `sfx_powerup_iron/sieve/brush`）+ `WXG-T-1281`（`TODO-J4-2`：三道具纯程序化手作专属演出）。前置包 B `WXG-T-1286` 已于 `7a6dec68` 二轮盲审 PASS 收口，本单直承 `7a6dec68` 开箱施工。
+- **用户拍板（2026-12-14 Q1–Q4 = A）**：
+  - Q1=A：顺延 `systems-index.md` 至 **v2.25**（`AUDIO_CLIP_TOTAL = 29`）；
+  - Q2=A：授权调用 ElevenLabs Sound Effects API 生 4 条新采样并经 `gen-sfx.mjs --raw-lowpass --kbps 32` 烧入，同时补齐 4 条确定性 DSP 配方过 S8 `CORE_RITUAL` 门（若执行端无外网/API 不可达允许先以 22.05kHz DSP 落盘过 S9 并显式标红 `[R/音频待补采]`）；
+  - Q3=A：按三道具分流取代旧全屏白扫（熨贴片 6×6 暖铜压框 + 45° 热波 + 5 枚蒸汽微粒 / 抖豆筛 Phase A 局格 `±2px` 微晃 + Phase B 高拱跳落与微星屑 / 扫豆刷 3 束托盘→盘面暖金流线弧），快照 `powerupFxKind === ''` 保留原 3 层 `drawSweep` 兼容 `scene-vfx.test.ts`；
+  - Q4=A：`sfx_tray_land` 1–2 颗取回响 1 声（末珠）、≥3 颗首+末最多 2 声（间隔 ≥40ms），L2 轻木档 `SFX×0.72` 随材质微调，与落子音阶游标/`groupLanding` 硬隔离。
+- **规划交付**：`production/specs/beads-phase2-craft-audio-and-powerup-vfx/{spec,tasks,checklist}.md`（零业务代码改动，待执行端按 `wxgame-handoff-exec` 施工与独立盲审）。
