@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3e35ba7e9530baf54e42de2267c217189ec42c0cd8f0f9006d61da322fde44a3",
+      "sha256": "99f5e6736e3c93b6907c26f5ec4a3303d7199b40d5b8e8e8dbb219b52633c6cb",
       "tier": "normal",
       "sections": [
         {
@@ -144982,9 +144982,9 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/checklist.md",
-      "tokens": 1571,
+      "tokens": 1718,
       "lines": 38,
-      "sha256": "aad8a1ee5428dcfe8130ce3a358d50188d13c6b3e05a405a63a0be89f3d016f2",
+      "sha256": "a559604535b73c402c720d8a5d25ffa802bed3f0cea5a0bbd5bde18c53448bc9",
       "tier": "normal",
       "sections": [
         {
@@ -144992,7 +144992,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 39,
-          "tokens": 1549,
+          "tokens": 1697,
           "summary": "关联：production/specs/beads-phase2-impact-and-flight-feel/spec",
           "keywords": [
             "Checklist",
@@ -145087,7 +145087,7 @@
           "level": 2,
           "startLine": 34,
           "endLine": 39,
-          "tokens": 419,
+          "tokens": 566,
           "summary": "裁决：一轮盲审 PASS（零 P0 / 零 P1，3 条非阻断 P2 记注） · 审阅范围 99a67173..9a87",
           "keywords": [
             "Antigravity",
@@ -145415,9 +145415,9 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/tasks.md",
-      "tokens": 2945,
+      "tokens": 3035,
       "lines": 101,
-      "sha256": "3dce5207e4ca31da5ffb773bb6e7ea128848af087443abeaef8c1e8084fc5655",
+      "sha256": "8a3e51886910a5b8550e63ab7f46ffdbd2984696ec1aa8b35647fc4df7c1329a",
       "tier": "normal",
       "sections": [
         {
@@ -145425,7 +145425,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 102,
-          "tokens": 2925,
+          "tokens": 3014,
           "summary": "关联 Spec：production/specs/beads-phase2-impact-and-flight-feel",
           "keywords": [
             "Tasks",
@@ -145457,7 +145457,7 @@
           "level": 2,
           "startLine": 24,
           "endLine": 92,
-          "tokens": 2296,
+          "tokens": 2386,
           "summary": "[x] Task 1：表现层常量与 4 材质弹性档案 / 阶梯短震（tuning/motion.ts + bead-ma",
           "keywords": [
             "SubTasks",

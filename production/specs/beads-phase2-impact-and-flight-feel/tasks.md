@@ -75,7 +75,7 @@
     - `pnpm --filter @wxgame/beads exec vitest run tests/bead-render.test.ts tests/fill-pop.test.ts tests/flight-fx.test.ts tests/ui-golden.test.ts tests/ux03-render-baseline.test.ts`
 
 - [x] **Task 5：专项单测全覆盖、Cocos 镜像同步与全量门禁**
-  > 执行记录（2026-12-14 执行端）：专项测试 30/30、定向全组 142/142、typecheck / check:es5spread / check:arch / check:frozen-values / check:links / check:tasks / ctx:check 全 PASS；`pnpm run verify` 25 PASS / 0 SKIP / 1 FAIL —— 唯一红 `check:cocos-mask` 为**存量/环境红**（菜单纹理历史批次「源改过未 reimport」，需 Cocos 编辑器重建；本轮 `git status` 零纹理/产物改动取证，K-243 只报不修）。封箱随迁：`seal-fixture.ts` 排空预算 0.3→0.55s（冲击环 335ms > 旧 300ms 预算），**用户授权扩单**，期望 sha/kinds/total/复评台账零改动，spec §4 已补记。
+  > 执行记录（2026-12-14 执行端）：专项测试 30/30、定向全组 142/142、typecheck / check:es5spread / check:arch / check:frozen-values / check:links / check:tasks / ctx:check 全 PASS；`pnpm run verify` 25 PASS / 0 SKIP / 1 FAIL —— 唯一红 `check:cocos-mask` 为**存量/环境红**（菜单纹理历史批次「源改过未 reimport」，需 Cocos 编辑器重建；本轮 `git status` 零纹理/产物改动取证，K-243 只报不修）。封箱随迁：`seal-fixture.ts` 排空预算 0.3→0.55s（冲击环 335ms > 旧 300ms 预算），**用户授权扩单**，期望 sha/kinds/total/复评台账零改动，spec §4 已补记。 → 收尾后清除：上述 `check:cocos-mask` 环境红已随 `WXG-T-1231` 收尾全量重建清红（2026-12-14，移交与处置记录见 `production/specs/beads-phase2-artisan-orders/checklist.md` §5），执行端复核 `pnpm run verify` **26/26 PASS / 0 WARN / 0 SKIP / 0 FAIL**，Task 5 全绿腿闭环。
   - **目标文件**：
     - `games/beads/tests/impact-and-flight-feel.test.ts`（新增）
     - `games/beads/tests/snapshot-shards.test.ts` / `games/beads/tests/ux03-render-baseline.test.ts`（按需补新预分配字段零分配断言）
