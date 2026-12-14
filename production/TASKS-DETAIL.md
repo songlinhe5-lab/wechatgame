@@ -16635,3 +16635,18 @@ tick 18.1  引 3.5  空 16.4 ms
 - 一期上线总控路线图：`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（阶段 0–4 共 19 项可勾选总账与 7 项拍板锁死）。
 - 拍板回写与台账清洗：`production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md` §7/§8、`production/BACKLOG.md`、`production/TASKS.md`（结案包 D `1210/1213`、纠偏 `1194`、清理 `1229` 重复行）。
 - 跨 IDE 交接三件套：`production/specs/beads-phase2-powerup-price-and-calm-mode/{spec,tasks,checklist}.md`（零改 L0/框架与存档版本、零新增 `src/*.ts` 防 `.ts.meta` 债、`ui-golden` 默认 11 态零漂移、6 个新冻结常量全部标量化纳入 `check:frozen-values` A/B 面硬守）。
+
+---
+
+## WXG-T-1271
+
+**背景**：主包/分包规划分析（2026-12-14）实测 textures 分包 3.9 MB，其中 `ui_dialog_bg_short`（1015 KB）、`ui_dialog_bg_short_compact`（774 KB）、`ui_content_box_9s`（181 KB）等 13 件为**原始 RGBA 未量化 PNG**，违反 WXG-T-280「全部入库为调色板量化 PNG」约定（2026-11-21 后新增件漏走量化工序）。首屏关键路径 = 主包 2.64 MB + textures 整包 3.9 MB（`warmup` await 全量 `BITMAP_ASSETS`），弹窗件与首屏无关却占分包 46%。
+
+**处置（混合量化，经三轮方法实验定型）**：投放件 13 张（`games/beads/cocos/assets/textures/`）+ 正本 12 张（`design/art/final/assets/`，`ui_menu_arrow_bg` 无正本仅投放）；**像素尺寸与几何零改动**，`.meta` 原样有效（同文件名内容替换，构建 reimport 自动生效）；`bead-*-tint-mask` 10 件（运行时逐像素采样源）与已 P 模式件不动。
+- 两张大底图（`ui_dialog_bg_short`/`compact`）= PIL FASTOCTREE 256 色 + **调色板 alpha 吸附二值**（≥128→255 / <128→0，与现役参照 `ui_dialog_bg_tall.png` P 模式 `transparency=255` 同语义）→ 75/61 KB。
+- 其余 11 件（含软阴影的 btn/arrow/card/tray 族）= **pngquant 3.0.3** `--quality=65-95 --speed 1`（逐索引 alpha，软阴影渐变保留）。
+- 方法排除记录：PIL FASTOCTREE 直出 = 调色板 alpha 混染（1.3M 像素半透化，不可用）；PIL 仅量 RGB 重组 RGBA = 无压缩收益（1904 KB）；pngquant 对大底图最优档仍 176/120 KB（不如二值腿 75/61 KB）。
+
+**验证**：投放合计 2278→**215 KB（−91%）**；重建 release 基线 `v1.0.275` 后 `check:size` = 主包 **2292.2 KB / 33 文件**、textures 分包 **1238.5 KB / 226 文件**、audio 分包 1407.7 KB、总包 4948.4 KB ✅ 达标。首屏下载量 6.5 MB → ≈3.5 MB（−46%），拆分包方案（原方案 A）降级为备选。
+
+**留档与待办**：原图备份 + 13 张并排对照图 = `temp/tex-quant-backup-20261214/`（gitignored，含 `report.json` 逐件前后表）；`[R]` 目检对照图（左原图右量化）与真机首屏/弹窗抽查待复验。pngquant 已 `brew install` 落位 `/opt/homebrew/bin/pngquant`（本机工具，非仓依赖）。
