@@ -29,6 +29,22 @@
 - [ ] `[R]` 真机听检（不阻塞代码盲审）：复听本单 `sfx_place ×0.92` / 2–5 拍流珠 / 普通关柔和连击和弦，并同批复听尾单 `WXG-T-1185`（`sfx_timeup`）与 `WXG-T-1188`（组内换锚静默）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1276/1277/1278`）、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8b`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1286` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1276/1277/1278`）、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8b`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
+- [x] `pnpm run kb:sync -- --task=WXG-T-1286` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 独立盲审结案记录（2026-12-14 · 二轮复审 PASS）
+- **审查范围**：Base Commit `7413fed7` → 一轮施工 `1809596c`（并入 `887a1145`）→ 一轮盲审 `FAIL` 追 `T-Fix-01..03`（`f6d4f077`）→ 二轮返工 `ed27df18`。
+- **裁决**：✅ **PASS**（零 P0 / 零 P1，1 条非阻断 P2 测试日志记注）。
+- **T-Fix 复核结论**：
+  - `T-Fix-01`（P1，已闭环）：`FeedbackFx.armComboPulse` 补活性守卫 `wasActive = _comboPulseElapsedMs >= 0 && _comboPulseTier > 0`，`_stepComboPulse` 到期清零全部 4 个脉冲标量；`writeSnapshot` 显式清零未使用尾槽 `toastActive..length-1`；`combo-audio-sync.test.ts` S7 新增 2 条回归单测锁死。
+  - `T-Fix-02`（P1，已闭环）：`play-page.ts::diamondVertsInto` 修正为标准 2D 旋转矩阵 `(cx ± rx*c, cy ± rx*s)` / `(cx ∓ ry*s, cy ± ry*c)`；`combo-audio-sync.test.ts` S5 增补 `rot = π/4` 对角线正交（`|dot| < 1e-6`）、轴比 `0.55` 与主轴 `2r` 几何断言。
+  - `T-Fix-03`（P2，已闭环）：`checklist.md §1` 成对登记 2 件用户授权随迁测试（`tests/seal-fixture.ts` + `tests/bead-style-settings.test.ts`）；`tests/audio-cadence.test.ts:372` 8 颗批测试标题与上界对齐中档 `placeCadenceForBatch(8)`（48ms / 4 拍）。
+- **验证门禁（二轮全绿）**：
+  - 定向 14 套件 Vitest：**14 / 14 文件，260 / 260 PASS**（含 `combo-audio-sync.test.ts` 11/11、`ui-golden.test.ts` 13/13 零漂移、`bead-style-seal.test.ts` 12/12 零漂移）。
+  - `node tools/scripts/sync-framework-to-cocos.mjs --check`：**OK**（beads framework 128 + game 171）。
+  - `node tools/scripts/check-frozen-values.mjs`：**STATUS: OK**（beads §3 88 可比 ｜ A 面 77 ｜ B 面 119，零漂移）。
+  - `pnpm run verify`：**PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（58s，逐项无短路）。
+  - `node tools/scripts/kb-sync.mjs --task=WXG-T-1286`：**新增 0 / 修改 0 / 激活 0 / 归档 0**（活跃库 263 条，无文件变更）。
+- **非阻断 P2 记注**：`games/beads/tests/combo-audio-sync.test.ts:225-230`（S1 夹具在 `noAssemble` 下手动调 `grid.fill`/`setBead` 未更新 `conservation.mark()`，`tryDirectFill` 期间打印 1 行良性 stderr 守恒告警；仅属测试夹具日志噪音，非生产缺陷）。
+- **真机人工门 `[R]`（不阻断代码结案）**：§4 真机复听 `sfx_place ×0.92` / 2–5 拍流珠 / 普通关柔和连击和弦，并同批复听尾单 `WXG-T-1185`（`sfx_timeup`）与 `WXG-T-1188`（组内换锚静默）。

@@ -16782,7 +16782,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1286
 
-- **Feature**：`beads-phase2-combo-audio-sync` · **Base Commit**：`7413fed743f385ab05a5252425815ebb8338fb1c` · **状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14）**
+- **Feature**：`beads-phase2-combo-audio-sync` · **Base Commit**：`7413fed743f385ab05a5252425815ebb8338fb1c` · **状态**：✅ **完成（2026-12-14 · 二轮独立盲审 PASS）**
 - **收编任务**：`WXG-T-1276`（`TODO-J2-1`）+ `WXG-T-1277`（`TODO-J2-2`）+ `WXG-T-1278`（`TODO-J3-1`），顺带收编包 A 非阻断 `[P2-1]` 并挂载 `WXG-T-1185`/`1188` 真机复听 `[R]` 人工门
 - **交付交接包**：`production/specs/beads-phase2-combo-audio-sync/{spec,tasks,checklist}.md`
 - **已拍板口径（2026-12-14 · Q1–Q4 = A）**：
@@ -16790,7 +16790,14 @@ tick 18.1  引 3.5  空 16.4 ms
   - **Q2=A**：走 `systems-index.md §3.12` v2.24 变更单三件套（`AUDIO_PLACE_BEAT_MIN_INTERVAL` `0.070→0.060s`、`AUDIO_PLACE_BATCH_MAX_BEATS` `3→5`），新增 `placeCadenceForBatch` 零分配自适应 2–5 拍表、8 档音阶拓宽至 `1.682×`、`MATERIAL_PLACE_RATE_MAX = 1.85`、`placeVolumeForRate` `-18%→-6%`、`sfx_place ×0.80→×0.92`、解除普通关 `combo:up` 静音改播柔和和弦（`0.65/0.72/0.78`，Lv3 `+3` 里程碑 `@1.06×`）；
   - **Q3=A**：保持 `ux-spec.md §5` 三档时长（200/150/350ms）与 `COMBO_PARTICLE_COUNT=4`、`comboPseudoShake` 签名兼容；升级三档绘制为暖金菱形星芒/双环/柔焦四边暖琥珀灯晕/45° 金辉斜扫（淘汰旧灰横条与 12px 硬色块），并新增独立零分配 4 槽短瞬工艺飘字池（`×N` / `一气呵成 ×N` / `行云流水 ×N`，500/650/750ms，守 D6 零分数/零倍率/零常驻 HUD）与高档续连微光脉冲槽（200ms）；
   - **Q4=A**：顺带在 `play-page.ts:1605-1616` 补 `deniedP <= 0 && rs !== 1` 守卫收编 `[P2-1]`，并在 `checklist.md` 挂载 `1185/1188` 真机复听位。
-- **硬边界**：白名单 13 源码 + 13 镜像 + 4 文档 + 6 随迁测试 + 1 新增专项测试 + 2 交接单；零新增 `games/beads/src/**/*.ts`、零改 `packages/framework/**` / `beads-game-types.ts` / `sprint.ts` / `.scene/.prefab/.meta` / 金样与封箱期望值。
+- **硬边界**：白名单 13 源码 + 13 镜像 + 4 文档 + 6 随迁测试 + 1 新增专项测试 + 2 交接单（另追认用户授权 2 件随迁测试 `tests/seal-fixture.ts` + `tests/bead-style-settings.test.ts`）；零新增 `games/beads/src/**/*.ts`、零改 `packages/framework/**` / `beads-game-types.ts` / `sprint.ts` / `.scene/.prefab/.meta` / 金样与封箱期望值。
+- **独立盲审与返工结案（2026-12-14）**：
+  - **提交链路**：规划 `2463205b` → 一轮施工 `1809596c`（并入 `887a1145`）→ 一轮盲审 `FAIL` 追 `T-Fix-01..03`（`f6d4f077`）→ 二轮返工 `ed27df18`（9 文件严守白名单）→ 二轮独立盲审 **PASS**。
+  - **T-Fix 复核**：① `T-Fix-01`（P1）：`FeedbackFx.armComboPulse` 增活性守卫 `_comboPulseElapsedMs >= 0 && _comboPulseTier > 0`、`_stepComboPulse` 到期清零全字段、`writeSnapshot` 清零飘字未使用尾槽，S7 补 2 条回归锁死；② `T-Fix-02`（P1）：`play-page.ts::diamondVertsInto` 修正标准 2D 旋转矩阵，S5 补 `rot=π/4` 正交对角线与轴比几何断言；③ `T-Fix-03`（P2）：`checklist.md §1` 成对留痕 2 件授权随迁测试，`audio-cadence.test.ts:372` 8 颗批文案与断言上界对齐中档 4 拍/48ms。
+  - **验证数据**：定向 14 套件 **260/260 PASS**（`combo-audio-sync` 11/11、`ui-golden` 13/13 零漂移、`bead-style-seal` 12/12 零漂移）；`check:frozen-values` **OK**（§3 88 可比 ｜ A 面 77 ｜ B 面 119）；`framework:sync:check` **OK**；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**。
+  - **知识沉淀**：`kb:sync --task=WXG-T-1286` **新增 0 / 修改 0 / 激活 0 / 归档 0**。
+  - **非阻断 P2 记注**：`combo-audio-sync.test.ts:225-230`（S1 `noAssemble` 手动改格未调 `conservation.mark()`，打印 1 行良性 stderr 告警，属测试日志噪音非生产问题）。
+  - **真机人工门 `[R]`**：`sfx_place ×0.92` / 2–5 拍流珠 / 普通关柔和连击和弦，同批复听 `WXG-T-1185`/`WXG-T-1188`。
 
 ## WXG-T-1287
 
