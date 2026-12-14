@@ -274,7 +274,13 @@ if (SUBPACKAGE_BUNDLES.length) {
 }
 const run = spawnSync(
   COCOS_APP,
-  ['--project', cocosDir, '--build', buildConfig],
+  [
+    // `[WXG-T-1231 收尾 · 2026-12-14]` 无 GUI / 受限会话（CI、agent 终端）下 Electron Chromium
+    // sandbox 初始化失败（"Operation not permitted" → GPU process 反复崩溃 → FATAL）⇒
+    // `COCOS_NO_SANDBOX=1` 显式追加 `--no-sandbox`（Electron 标准 headless 参数；默认不传零影响）。
+    ...(process.env.COCOS_NO_SANDBOX === '1' ? ['--no-sandbox'] : []),
+    '--project', cocosDir, '--build', buildConfig,
+  ],
   { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
 );
 const secs = ((Date.now() - started) / 1000).toFixed(1);

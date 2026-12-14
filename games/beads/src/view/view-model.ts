@@ -34,6 +34,7 @@ import {
   CLEAR_PANEL_TITLE,
   DAILY_CLEAR_PANEL_TITLE,
   ZEN_CLEAR_PANEL_TITLE,
+  clearArtisanOrderLabel,
   clearComboLabel,
   clearPanelLabel,
   clearPanelLayout,
@@ -603,7 +604,8 @@ let _sprintLayout: ReturnType<typeof sprintSettleLayout> | null = null;
 // ── [WXG-T-1247] 包 2 对局侧内容区暖木色（单源 = wood-palette；模块级预派生 ⇒ 热路径零分配）。
 const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 /** `[WXG-T-1270]` 从容一局结算说明行（星级封顶摘要；替代「再快N秒」差距提示，模块级常量 ⇒ 零分配）。 */
-const CALM_SETTLE_HINT = '从容一局 · 封顶1★';
+/** `[WXG-T-1270]` 从容一局结算提示行（`§3.5 v2.23`；导出供专项测试对拍，⛔ 测试外只读）。 */
+export const CALM_SETTLE_HINT = '从容一局 · 封顶1★';
 const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 const WALNUT_INSET_BORDER = WOOD_CONTROL_INK.walnutInsetBorder;
@@ -991,10 +993,21 @@ function drawClearContent(
     });
     // 只在「未满 3★」时提示差距；续时局不印（星级与用时无关）。
     // `[WXG-T-1270]` 从容一局：星级封顶 1★ ⇒ 差距提示无意义，改印规则摘要行（同锚同色）。
-    // `[WXG-T-1230]` 第 4 行 `hintY` 三级**排他**：从容提示 > 差距提示（`gap > 0`）> 连击小字
+    // `[WXG-T-1230]` 第 4 行 `hintY` 排他序：从容提示 > 差距提示（`gap > 0`）> 连击小字
     //（`gap === 0` / 3★ 满星 / 续时通关让位给连击；`clearComboLabel` 空 ⇒ 零命令）。
+    // `[WXG-T-1231]` 匠人订单行插入「从容」之后、「差距」之前（spec §3.4 四级排他）：
+    // 从容局本身不达成订单（准入门含 calmMode）⇒ 两臂天然互斥；达成局压过差距提示
+    //（复刷未满 3★ 但满足订单约束时，优先展示订单文案）。
     if (snap.calmMode) {
       b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
+        fill: GOLD_ACCENT,
+        font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+      });
+    } else if (snap.clearArtisanOrderTitle !== '') {
+      b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), clearArtisanOrderLabel(snap.clearArtisanOrderTitle, snap.clearArtisanOrderFirst), {
         fill: GOLD_ACCENT,
         font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
         align: 'center',

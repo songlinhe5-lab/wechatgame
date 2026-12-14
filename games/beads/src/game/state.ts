@@ -387,6 +387,14 @@ export interface BeadsSnapshot {
    * 非 normal 模式投影恒 0。
    */
   clearMaxCombo: number;
+  /**
+   * `[WXG-T-1231]` 结算木牌第 4 行匠人订单行的数据源：本局达成订单的标题（`''` = 未达成）。
+   * 仅登记于 `PANEL_SHARD_FIELDS`（⛔ 不进 play 片）⇒ 局内 HUD 结构性拿不到（守 D6）；
+   * 非 normal 模式投影恒 `''`。
+   */
+  clearArtisanOrderTitle: string;
+  /** `[WXG-T-1231]` 本局匠人订单是否**首次**落账（`true` ⇒ 印「匠人订单达成」，复达印「匠人徽记」）。 */
+  clearArtisanOrderFirst: boolean;
   /** 结算发豆（§3.14 v1.81）：本次到手豆数 / 是否被日上限降档（原因句已随 T-509 精简退场）。 */
   clearCoins: number;
   clearCoinsCapped: boolean;
@@ -797,6 +805,8 @@ function createPanelShard(): SnapshotPanel {
     clearStarPopScale: 1,
     clearElapsed: 0,
     clearMaxCombo: 0, // [WXG-T-1230] 连击小字数据源初值 0（< 4 ⇒ 零命令，默认态零漂移）。
+    clearArtisanOrderTitle: '', // [WXG-T-1231] 匠人订单行数据源初值 ''（零命令，默认态零漂移）。
+    clearArtisanOrderFirst: false,
     clearCoins: 0,
     clearCoinsCapped: false,
     clearDoubleAvailable: false,

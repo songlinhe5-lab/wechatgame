@@ -13,9 +13,10 @@
  */
 
 import { BEAD_GAP, LEVEL_DETAIL_GEO, LEVEL_DETAIL_TEXTURES, POWERUP_ICON_SCALE, POWERUP_RESTORE_BASE_TILE, POWERUP_TILE_TEXTURES, POWERUP_TYPES } from '../config/tuning.js';
+import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { type RenderModelBuilder } from '@wxgame/framework';
 import { POWERUP_LABELS } from '../systems/powerups.js';
-import { type BeadsPalette } from './palette.js';
+import { withAlpha, type BeadsPalette } from './palette.js';
 import { UI_FONT } from './ui-theme.js';
 import { drawBeadFace } from './menu-signage.js';
 import { STAR_LABELS, isPressed, label, menuBitmapReady } from './meta-widgets.js';
@@ -185,6 +186,35 @@ function drawDetailContentLeg(builder: RenderModelBuilder, _content: DialogBox, 
         align: 'center',
         baseline: 'middle',
     });
+
+    // `[WXG-T-1231]` 匠人订单胶囊（只读、**零热区**）：仅当该关已 3★（shell 投影
+    // `detailArtisanOrder`）时画；未满 3★ / 关闭详情恒 undefined ⇒ 零图元、金样本零漂移。
+    // 几何：`orderCy = showcaseY + 193` = `infoCy(152)+11` 与 `trayY(223)` 净空带正中
+    //（上下各 ≥13px）；宽 396（半宽 198 ≤ 211 玻璃橱窗内腔）、高 34、圆角 17，
+    // 全量 `frame*` 换算（K-186：缩放帧不得漏裸常量）。烫金 = 已达成 / 暖木 = 未达成。
+    const order = data.detailArtisanOrder;
+    if (order !== undefined) {
+        const orderW = 396;
+        const orderH = 34;
+        const orderCy = band.showcaseY + 193;
+        const completed = order.completed === true;
+        const ox = frameX(geo, band.cx - orderW / 2);
+        const oy = frameY(geo, orderCy - orderH / 2);
+        const ow = frameLen(geo, orderW);
+        const oh = frameLen(geo, orderH);
+        builder.rect(ox, oy, ow, oh, {
+            fill: completed ? withAlpha(WOOD_CONTROL_INK.goldAccent, 0.22) : withAlpha(palette.woodEdge, 0.16),
+            stroke: completed ? WOOD_CONTROL_INK.goldAccent : withAlpha(palette.woodEdge, 0.55),
+            lineWidth: frameLen(geo, 1.5),
+            radius: frameLen(geo, 17),
+        });
+        builder.text(ox + ow / 2, oy + oh / 2, completed ? `✦ 匠人徽记 · ${order.title}` : `匠人订单 · ${order.title}（${order.desc}）`, {
+            fill: palette.plateTitleInk,
+            font: frameFont(geo, UI_FONT.cell),
+            align: 'center',
+            baseline: 'middle',
+        });
+    }
 
     // `[WXG-T-1179]` 橱窗说明行「N色·M豆」：两字段齐才画（shell 投影，⛔ 视图自查关表）；
     // 中心 = 橱窗轴（band.cx），⛔ 不读 largeText（同 §13 双标签判例）。

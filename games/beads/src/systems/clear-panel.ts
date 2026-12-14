@@ -25,13 +25,16 @@
 import {
   CLEAR_CONTENT_BAND,
   CLEAR_STAR_STEP_MS,
+  COMBO_STREAK_TIERS,
   liveDesignHeight,
+  tierSecondsFor,
 } from '../config/tuning.js';
 import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog.js';
 import type { GameMode } from '../game/state.js';
 import { rectContains, type PanelRect } from './pause-panel.js';
 import { ResultPanelClock } from './result-panel.js';
 import { tierForStreak } from './sprint.js';
+import { fnv1a32 } from './daily-challenge.js';
 import type { ModalPhase } from '@wxgame/framework';
 
 /**
@@ -109,6 +112,138 @@ export function clearComboLabel(maxCombo: number): string {
   if (tier < CLEAR_COMBO_MIN_TIER) return '';
   const prefix = tier >= 3 ? CLEAR_COMBO_TIER3_PREFIX : CLEAR_COMBO_TIER2_PREFIX;
   return `${prefix} ×${n}`;
+}
+
+// ───────────────────────── [WXG-T-1231] 匠人订单（阶段 2 第三单 · D-5 只给印章与徽记）
+//
+// 满 3★ 后重玩普通关的**被动零摩擦**附加约束：每关按 `uid` 确定性派生恰好 1 条订单，
+// 满足即记 `MetaState.artisanOrderUids` 徽记（⛔ 绝不发豆 / 道具，见 `production/plans/
+// 2026-12-10-beads-phase1-gameplay-gap-and-strategy.md` §8 D-5）。派单零 RNG（L4）：
+// `fnv1a32('artisan:' + levelId)` 同关恒定；`speed-master` / `combo-flow` 在不可达 /
+// 小盘关被确定性剔除（`tools/scripts/verify-artisan-orders.mjs` 全池实证）。
+
+/** 四类订单（`spec.md §3.1` 冻结枚举；只增不改既有值）。 */
+export type ArtisanOrderKind = 'no-powerup' | 'no-expand' | 'speed-master' | 'combo-flow';
+
+export const ARTISAN_ORDER_KINDS: readonly ArtisanOrderKind[] = Object.freeze([
+  'no-powerup',
+  'no-expand',
+  'speed-master',
+  'combo-flow',
+]);
+
+/** 「慢工细活」目标用时 = `max(ARTISAN_SPEED_MIN_SEC, round(T₃ × ARTISAN_SPEED_RATIO))`。 */
+export const ARTISAN_SPEED_RATIO = 0.8;
+export const ARTISAN_SPEED_MIN_SEC = 10;
+
+/**
+ * 经 `tools/scripts/verify-artisan-orders.mjs` 全池 207 关 Bot 实测无法在
+ * `0.80 × T₃`（BotDriver 生产步频）内达成的关卡 uid 集合；命中则排除
+ * `'speed-master'` 从其余可达项确定性派生，保证 0 条不可达订单上线。
+ * 实测记录（2026-12-14 · `greedy-acb` 450ms 步频）：**207/207 全可达（0 unreachable）**
+ * ⇒ 集合留空；复跑如出现不可达 speed-master 关，按 spec §6 Scenario 2 回填 uid。
+ */
+export const ARTISAN_SPEED_EXEMPT_UIDS: ReadonlySet<string> = new Set<string>([
+  // Task 2 实测回填（若全可达则留空）
+]);
+
+/** 单条订单的展示与判定载荷（`speedTargetSec` 仅 `speed-master` 携带）。 */
+export interface ArtisanOrderSpec {
+  readonly kind: ArtisanOrderKind;
+  readonly title: string;
+  readonly desc: string;
+  /** 仅 `kind === 'speed-master'` 时存在（单位：秒）。 */
+  readonly speedTargetSec?: number;
+}
+
+/** 一局通关瞬间的判定上下文（`level-clear` 普通关分支由 `BeadsGame` 组装）。 */
+export interface ArtisanOrderRunContext {
+  readonly mode: GameMode;
+  readonly prevStars: number;
+  readonly calmMode: boolean;
+  readonly revived: boolean;
+  readonly powerupsUsed: number;
+  readonly trayExpanded: boolean;
+  readonly clearElapsed: number;
+  readonly maxPlaceCombo: number;
+}
+
+/** 「慢工细活」目标秒：3★ 线的 80%（按档地板链钳制后），再抬到 10 s 地板。 */
+export function artisanSpeedTargetSec(levelTime: number, starTierK?: readonly number[]): number {
+  return Math.max(
+    ARTISAN_SPEED_MIN_SEC,
+    Math.round(tierSecondsFor(levelTime, 3, starTierK) * ARTISAN_SPEED_RATIO),
+  );
+}
+
+/** 非 `speed-master` 订单的固定文案（`spec.md §3.1` 逐字）。 */
+const ARTISAN_ORDER_COPY: Readonly<Record<'no-powerup' | 'no-expand' | 'combo-flow', { title: string; desc: string }>> = {
+  'no-powerup': { title: '空手成画', desc: '不用道具通关' },
+  'no-expand': { title: '小盘巧手', desc: '托盘不扩容通关' },
+  'combo-flow': { title: '行云流水', desc: '单局连击达7次' },
+};
+
+/**
+ * 按关卡确定性派单（同关恒定，零 `Math.random`）：
+ * - `speed-master` 在 `ARTISAN_SPEED_EXEMPT_UIDS` 命中关被剔除；
+ * - `combo-flow` 在 `fillableTotal < COMBO_STREAK_TIERS[2]`（= 7，连击不可能达档）时剔除；
+ * - 候选恒非空（`no-powerup` / `no-expand` 永不剔除）。
+ */
+export function artisanOrderForLevel(
+  levelId: string,
+  levelTime: number,
+  starTierK?: readonly number[],
+  fillableTotal?: number,
+): ArtisanOrderSpec {
+  const candidates: ArtisanOrderKind[] = [];
+  for (let i = 0; i < ARTISAN_ORDER_KINDS.length; i++) {
+    const kind = ARTISAN_ORDER_KINDS[i]!;
+    if (kind === 'speed-master' && ARTISAN_SPEED_EXEMPT_UIDS.has(levelId)) continue;
+    if (
+      kind === 'combo-flow' &&
+      fillableTotal !== undefined &&
+      fillableTotal < COMBO_STREAK_TIERS[2]!
+    ) {
+      continue;
+    }
+    candidates.push(kind);
+  }
+  const kind = candidates[fnv1a32('artisan:' + levelId) % candidates.length]!;
+  if (kind === 'speed-master') {
+    const targetSec = artisanSpeedTargetSec(levelTime, starTierK);
+    return { kind, title: '慢工细活', desc: `${targetSec}秒内通关`, speedTargetSec: targetSec };
+  }
+  const copy = ARTISAN_ORDER_COPY[kind];
+  return { kind, title: copy.title, desc: copy.desc };
+}
+
+/**
+ * 订单达成判定。准入门先行：仅**普通模式**且**进场前已 3★**、非从容、非续时的通关局
+ * 才参与（首通 / 从容 / 续时 / 非 normal 一律 `false`）。
+ */
+export function evaluateArtisanOrder(order: ArtisanOrderSpec, ctx: ArtisanOrderRunContext): boolean {
+  if (ctx.mode !== 'normal' || ctx.prevStars < 3 || ctx.calmMode || ctx.revived) return false;
+  if (order.kind === 'no-powerup') return ctx.powerupsUsed === 0;
+  if (order.kind === 'no-expand') return !ctx.trayExpanded;
+  if (order.kind === 'speed-master') {
+    return (
+      order.speedTargetSec !== undefined &&
+      Number.isFinite(ctx.clearElapsed) &&
+      ctx.clearElapsed <= order.speedTargetSec
+    );
+  }
+  return tierForStreak(ctx.maxPlaceCombo) >= 3;
+}
+
+/**
+ * 结算木牌第 4 行文案（`spec.md §3.1` 排他行）：空标题 ⇒ `''`（零命令）；
+ * 首次达成 ⇒「✦ 匠人订单达成」，复达（幂等已记录）⇒「✦ 匠人徽记」。
+ */
+export function clearArtisanOrderLabel(title: string, firstComplete: boolean): string {
+  if (title === '') return '';
+  return firstComplete
+    ? `✦ 匠人订单达成 · ${title}`
+    : `✦ 匠人徽记 · ${title}`;
 }
 
 function rect(x: number, y: number, w: number, h: number): PanelRect {

@@ -81,7 +81,7 @@ import {
     MenuProjection,
 } from './beads-game/menu-projection';
 import { BeadsGame, type BeadsGameOptions } from './beads-game';
-import { LEVELS } from '../config/levels';
+import { LEVELS, levelIdOf } from '../config/levels';
 import type { BeadsLevelRaw } from '../config/levels-data';
 // 2026-10-10 #2：墙序改配置文件顺序（恒等），本文件不再按 DI 排序。
 // `[WXG-T-1135]` 详情「双标签」只取 label：difficultyOf 不参与排序 / 分带。
@@ -97,12 +97,14 @@ import {
 import { PLAYER_NICKNAME_MAX_LEN, sanitizeNickname } from './meta-save-schema';
 import type { AnnouncementEntry } from '../config/announcements';
 import type {
+    DetailArtisanOrderView,
     MetaAction,
     MetaBossState,
     MetaButton,
     MetaOverlay,
     MetaViewData,
 } from '../view/meta-types';
+import { artisanOrderForLevel } from '../systems/clear-panel';
 import type { RankPanelAction, RankPanelView } from '../systems/rank-panel';
 import { DEFAULT_SKIN_ID } from '../config/skins/registry';
 import { isRegisteredStyleId, skinHallStyleIds } from '../config/bead-styles/registry';
@@ -464,6 +466,8 @@ export class BeadsShell implements Game {
         /** `[WXG-T-1179]` 详情橱窗说明行的精确色数/总豆数（`difficultyOf().c/.n`，同批投影）。 */
         detailColorCount: undefined as number | undefined,
         detailBeadCount: undefined as number | undefined,
+        // `[WXG-T-1231]` 详情木牌匠人订单胶囊（仅该关已 3★ 时投影；零热区只读）。
+        detailArtisanOrder: undefined as DetailArtisanOrderView | undefined,
         /** 三道具可用数（熨/筛/扫；shell 从免费额度三布尔派生，预分配 8 档常量表）。 */
         powerupStocks: POWERUP_STOCKS_TABLES[0] as readonly number[],
         /** `[ux v1.57]` 装扮馆二次确认弹窗目标下标与模式。 */
@@ -664,6 +668,9 @@ export class BeadsShell implements Game {
             // 返回的原因整句直接上结算面板「星级下方一行」——⛔ 面板侧不另行拼文案。
             onClearCoins: (stars, isBoss, prevStars) =>
                 this.meta?.grantClearCoins(stars, isBoss, prevStars),
+            // `[WXG-T-1231]` 匠人徽记落账（D-5：只记 `artisanOrderUids`，⛔ 零发豆零道具）；
+            // 返回 true = 首次达成（结算木牌「匠人订单达成」vs「匠人徽记」文案分档）。
+            onArtisanOrderComplete: (levelId) => this.meta?.recordArtisanOrder(levelId) ?? false,
             // `[WXG-T-1190 · TODO-MT-04]` 每日通关落账（spec §3.5）：`recordDailyClear` 写档 +
             // 发豆；当日新高才单键上报 `daily` 好友榜（ADR-0035 Q4=A，取法同 play 侧
             // `capabilities.social.submitRankScore` 调用点）；同日复刷 `0` 豆 ⇒ 返 `null` 不上奖励行。
@@ -1848,6 +1855,24 @@ export class BeadsShell implements Game {
                 this._viewData.detailTierLabel = diff?.label;
                 this._viewData.detailColorCount = diff?.c;
                 this._viewData.detailBeadCount = diff?.n;
+                // `[WXG-T-1231]` 匠人订单胶囊：仅该关**已 3★** 时投影（未满 3★ 恒 undefined ⇒ 零图元、
+                // 金样本零漂移）。派单走生产 `artisanOrderForLevel`（同关恒定），完成态读 meta 徽记真源。
+                if ((this.play.starsByLevel[levelIdx] ?? 0) >= 3 && this._viewData.detailLevel) {
+                    const uid = levelIdOf(this._viewData.detailLevel);
+                    const order = artisanOrderForLevel(
+                        uid,
+                        this._viewData.detailLevel.time,
+                        this._viewData.detailLevel.starTierK,
+                        diff?.n,
+                    );
+                    this._viewData.detailArtisanOrder = {
+                        title: order.title,
+                        desc: order.desc,
+                        completed: this.meta?.hasArtisanOrder(uid) ?? false,
+                    };
+                } else {
+                    this._viewData.detailArtisanOrder = undefined;
+                }
                 this._phase.openModal('level-detail');
                 this._emitOverlay(true);
                 this._beginMenuEnter();
@@ -2304,6 +2329,7 @@ export class BeadsShell implements Game {
         this._viewData.detailTierLabel = undefined;
         this._viewData.detailColorCount = undefined;
         this._viewData.detailBeadCount = undefined;
+        this._viewData.detailArtisanOrder = undefined; // [WXG-T-1231] 关详情 ⇒ 订单胶囊一并清
     }
 
     /** `[ux v1.57]` 清装扮馆二次确认态。 */

@@ -13,6 +13,7 @@
 import type { BeadsTuning, PowerupType, StageParams } from '../config/tuning';
 import type { BeadsLevelRaw } from '../config/levels';
 import type { ClearCoinGrant } from './meta-state';
+import type { ArtisanOrderKind } from '../systems/clear-panel';
 import type { BeadsPalette } from '../view/palette';
 import type { HapticKind } from '../../framework/index';
 
@@ -70,6 +71,13 @@ export interface BeadsEvents extends Record<string, unknown> {
         levelId: string; remaining: number; ratio: number; stars: number;
         elapsedMs: number; taps: number; actions: number; timeTotal: number; firstClear: boolean;
         maxCombo: number; maxComboTier: number;
+        /**
+         * `[WXG-T-1231]` 只增不改既有键的只读钩子（阶段 3 印章册 `WXG-T-1236` 订阅契约）：
+         * 仅当本次普通关通关**达成**匠人订单时携带（首通/复达都带 `artisanOrderKind`，
+         * `artisanOrderFirstComplete` = 是否首次落账）；未达成 / 非普通关恒 `undefined`。
+         */
+        artisanOrderKind?: ArtisanOrderKind;
+        artisanOrderFirstComplete?: boolean;
     };
     /** `[WXG-T-1180]` 失败 = 截尾样本（无 firstClear），四字段同 cleared 口径。 */
     'level:failed': { levelId: string; elapsedMs: number; taps: number; actions: number; timeTotal: number };
@@ -185,6 +193,12 @@ export interface BeadsGameOptions {
      * - 缺省（无 shell 的独立 `BeadsGame`）⇒ 不发豆、面板不显示该行（后向兼容）。
      */
     readonly onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
+    /**
+     * `[WXG-T-1231]` 匠人徽记落账回调（D-5：只记 `MetaState.artisanOrderUids`，⛔ 零发豆）。
+     * `level-clear` 普通关分支达成订单时调用；返回 `true` = **首次**达成（结算木牌文案分档）。
+     * 缺省（无 shell 的独立 `BeadsGame` / 既有单测）⇒ 恒 `false` = 展示为复达（后向兼容）。
+     */
+    readonly onArtisanOrderComplete?: (levelId: string, kind: ArtisanOrderKind) => boolean;
     /**
      * `[WXG-T-1190 · TODO-MT-04]` 每日挑战通关回调（spec §3.4）：`level-clear` 的
      * `daily` 独占分支调用。`dateKey` = 开局日期快照；shell 侧走

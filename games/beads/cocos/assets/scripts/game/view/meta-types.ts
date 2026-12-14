@@ -43,6 +43,16 @@ export type MetaOverlay =
  */
 export type SkinConfirmMode = 'buy' | 'equip';
 
+/**
+ * `[WXG-T-1231]` 关卡详情木牌**只读**匠人订单胶囊的数据（shell 开详情时按当关派单投影）。
+ * `completed` = 该关徽记是否已记（`MetaState.hasArtisanOrder`）⇒ 烫金「匠人徽记」vs 暖木「匠人订单」双态。
+ */
+export interface DetailArtisanOrderView {
+    readonly title: string;
+    readonly desc: string;
+    readonly completed: boolean;
+}
+
 /** Everything the meta screens draw, assembled read-only by the shell. */
 export interface MetaViewData {
     readonly stamina: number;
@@ -302,6 +312,11 @@ export interface MetaViewData {
     readonly detailLevelIndex?: number;
     readonly detailLevel?: BeadsLevelRaw;
     readonly powerupStocks?: readonly number[];
+    /**
+     * `[WXG-T-1231]` 详情木牌匠人订单胶囊（**零热区**只读展示）：仅当该关**已 3★** 时由
+     * shell 投影；未满 3★ / 关闭详情恒 `undefined` ⇒ 零图元、金样本零漂移。
+     */
+    readonly detailArtisanOrder?: DetailArtisanOrderView;
     /** `[ux v1.57]` 装扮馆二次确认弹窗（`skin-confirm`）：目标皮肤下标与确认模式（购买解锁 / 切换穿戴）。 */
     readonly skinConfirmIndex?: number;
     readonly skinConfirmMode?: SkinConfirmMode;

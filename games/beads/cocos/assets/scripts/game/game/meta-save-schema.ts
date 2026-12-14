@@ -132,6 +132,12 @@ export interface BeadsMeta extends SaveDocument {
      * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `''`。
      */
     nickname: string;
+    /**
+     * `[WXG-T-1231]` 已达成匠人订单的关卡 uid 集（D-5：**只记徽记，⛔ 零发豆 / 零道具**）。
+     * 扁平追加、**不升 `META_SAVE_VERSION`**：老档缺省由 `normalizeBeadsMeta` 回落 `[]`；
+     * CRDT 云合并走 `unionStringLists` 单调并集（`cloud-sync.ts`，跨设备永不丢失）。
+     */
+    artisanOrderUids: string[];
 }
 
 /** 昵称最大字符数（`[WXG-T-1265]` spec §3.1；按字符截断，不拆代理对）。 */
@@ -209,6 +215,7 @@ export function defaultBeadsMeta(): BeadsMeta {
         assistAdToday: 0,
         assistAdDate: '',
         nickname: '',
+        artisanOrderUids: [],
     };
 }
 
@@ -230,6 +237,25 @@ function str(value: unknown, fallback: string): string {
 /** 布尔兜底（非布尔一律 `false` = 「免费额度未用」的安全侧）。 */
 function flag(value: unknown): boolean {
     return typeof value === 'boolean' ? value : false;
+}
+
+/**
+ * `[WXG-T-1231]` 徽记 uid 清洗：非字符串 / trim 后为空 ⇒ 丢弃；按出现序去重保序
+ * （老档缺失 / 脏档 `[123, '', '  ', 'L00001', 'L00001']` ⇒ `[]` / `['L00001']`）。
+ * 仅在载入时跑（非热路径），⛔ 不得放进 `update` / `buildRenderModel`。
+ */
+function cleanUidList(value: unknown): string[] {
+    if (!Array.isArray(value)) return [];
+    const seen = new Set<string>();
+    const out: string[] = [];
+    for (const v of value) {
+        if (typeof v !== 'string') continue;
+        const s = v.trim();
+        if (s === '' || seen.has(s)) continue;
+        seen.add(s);
+        out.push(s);
+    }
+    return out;
 }
 
 /**
@@ -320,6 +346,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         assistAdDate,
         // `[WXG-T-1265]` 老档缺省 / 非字符串 / 含控制符 / 超长一律经清洗器安全修复。
         nickname: sanitizeNickname(raw['nickname']),
+        // `[WXG-T-1231]` 徽记清单：老档缺失回落 `[]`，脏项清洗去重（不丢其他字段）。
+        artisanOrderUids: cleanUidList(raw['artisanOrderUids']),
     };
 
     const changed =
@@ -348,7 +376,8 @@ export function normalizeBeadsMeta(raw: unknown): MetaNormalizeResult {
         raw['materialTrialAdDate'] !== meta.materialTrialAdDate ||
         raw['assistAdToday'] !== meta.assistAdToday ||
         raw['assistAdDate'] !== meta.assistAdDate ||
-        raw['nickname'] !== meta.nickname;
+        raw['nickname'] !== meta.nickname ||
+        !sameIds(raw['artisanOrderUids'], meta.artisanOrderUids);
 
     return { meta, changed };
 }

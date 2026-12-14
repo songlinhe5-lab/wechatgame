@@ -96,6 +96,9 @@ import { SprintSettlePanel, } from '../systems/sprint-settle.js';
 import { comboVfxSpec, type ComboVfxKind } from '../systems/combo-vfx.js';
 import {
   ClearPanel,
+  artisanOrderForLevel,
+  evaluateArtisanOrder,
+  type ArtisanOrderKind,
 } from '../systems/clear-panel.js';
 import { judgeRetrieve } from '../systems/retrieve.js';
 import { judgePlacement, planGroupFill } from '../systems/placement.js';
@@ -679,6 +682,8 @@ export class BeadsGame {
   private readonly _onClearCoins?: (stars: number, isBoss: boolean, prevStars: number) => ClearCoinGrant | undefined;
   /** `[WXG-T-1190]` 每日首通/复刷回调（shell 落账 + 高分上报；返回奖励行供面板显示）。 */
   private readonly _onDailyClear?: (dateKey: string, settleScore: number, stars: number) => ClearCoinGrant | null | undefined;
+  /** `[WXG-T-1231]` 匠人徽记落账回调（shell 转 `MetaState.recordArtisanOrder`；返回 true = 首通）。 */
+  private readonly _onArtisanOrderComplete?: (levelId: string, kind: ArtisanOrderKind) => boolean;
   /**
    * 跨章推进闸门（options.canAdvanceAcrossArc；无 shell 时 undefined ⇒ 不设门、行为逐字不变）。
    * S-4：只在**章界那一刻**参与解锁位推进（I7 棘轮），⛔ 参与门票归约本体。
@@ -805,6 +810,7 @@ export class BeadsGame {
     this._onPowerupFreeSpent = options.onPowerupFreeSpent;
     this._onClearCoins = options.onClearCoins;
     this._onDailyClear = options.onDailyClear;
+    this._onArtisanOrderComplete = options.onArtisanOrderComplete;
     this._canAdvanceAcrossArc = options.canAdvanceAcrossArc;
     this._ownsSkin = options.ownsSkin;
     this._onSaveWritten = options.onSaveWritten;
@@ -874,6 +880,9 @@ export class BeadsGame {
       get clearDoubled() { return self._clearDoubled; },
       get activeBeadStyle() { return self.activeBeadStyle; },
       get clearElapsed() { return self._clearElapsed; },
+      // `[WXG-T-1231]` 匠人订单结算态投影源（真源字段回指本类，⛔ 第二份状态）。
+      get clearArtisanOrderTitle() { return self._clearArtisanOrderTitle; },
+      get clearArtisanOrderFirst() { return self._clearArtisanOrderFirst; },
       get lastStars() { return self._lastStars; },
       get pressedButton() { return self._pressedButton; },
       get sprintBestScore() { return self._sprintBestScore; },
@@ -3418,6 +3427,31 @@ export class BeadsGame {
           // §3.14 v1.90：`prevStars` 必须在**写星之前**取（下面写星是 `Math.max`，写后就恒 ≥1）。
           const li = game._levelIndex;
           const prevStars = game._starsByLevel[li] ?? 0;
+          // `[WXG-T-1231]` 匠人订单被动判定（D-5：只记徽记，⛔ 零发豆）：普通关、非回放沙箱、
+          // 进场前已 3★（此刻 `prevStars` 仍为写星前历史星）才判；从容/续时准入门在
+          // `evaluateArtisanOrder` 内。判定上下文为**一次性结算量**（非热路径，允许分配）。
+          let artisanKind: ArtisanOrderKind | undefined;
+          let artisanFirst = false;
+          if (game._mode === 'normal' && !game._replaySandbox && prevStars >= 3) {
+            const order = artisanOrderForLevel(levelId, level.time, level.starTierK, game._grid.fillableTotal);
+            const used = game._powerups.usedThisLevel;
+            const orderMet = evaluateArtisanOrder(order, {
+              mode: game._mode,
+              prevStars,
+              calmMode: game._calmMode,
+              revived: game.revived,
+              powerupsUsed: used.windowRestore + used.randomRestore + used.trayRestore,
+              trayExpanded: game._tray.expanded,
+              clearElapsed: game._clearElapsed,
+              maxPlaceCombo: game._maxPlaceCombo,
+            });
+            if (orderMet) {
+              artisanKind = order.kind;
+              artisanFirst = game._onArtisanOrderComplete?.(levelId, order.kind) ?? false;
+              game._clearArtisanOrderTitle = order.title;
+              game._clearArtisanOrderFirst = artisanFirst;
+            }
+          }
           game._lastStars = stars;
           // 结算发豆：首通/升星按档累进（每档各发一次）/ 复刷走日上限（经济全在 shell+meta，本类只透传）。
           game._clearCoins = game._onClearCoins?.(stars, isBossLevelId(level.id), prevStars) ?? null;
@@ -3471,7 +3505,7 @@ export class BeadsGame {
           }
           // `[WXG-T-1180]` t_act 样本通道：只增不改既有键；`elapsedPlayingMs` 比 `T−remaining`
           // 更权威（不含暂停/后台）；`firstClear` 用写星前的 `prevStars`（§3.14 同口径）。
-          game._emit('level:cleared', {
+          const clearedPayload: BeadsEvents['level:cleared'] = {
             levelId,
             remaining,
             ratio,
@@ -3484,7 +3518,13 @@ export class BeadsGame {
             // `[WXG-T-1230]` 只读钩子（只增不改既有键）：峰值 + 档位（复用 `tierForStreak`）。
             maxCombo: game._maxPlaceCombo,
             maxComboTier: tierForStreak(game._maxPlaceCombo),
-          });
+          };
+          // `[WXG-T-1231]` 印章册订阅钩子（WXG-T-1236）：仅达成时携带，未达成零键（零破坏既有监听）。
+          if (artisanKind !== undefined) {
+            clearedPayload.artisanOrderKind = artisanKind;
+            clearedPayload.artisanOrderFirstComplete = artisanFirst;
+          }
+          game._emit('level:cleared', clearedPayload);
           game._persistProgress();
           game._crashIO.clear(); // D-03（提案 §3）：过关即删，避免残局覆盖下次启动
           // 结算面板开：`ux-spec §4` 要求 LEVEL_CLEAR **等按钮**（下一关 / 去冲刺）。
@@ -3683,6 +3723,8 @@ export class BeadsGame {
     this._finishEndIndex = -1; // 装配新关 ⇒ 总览口径退回全表，直到下次章末结算
     this._input.resetTapCount(); // 换关/重试/新局共用复位点（同 F3 甲裁「装配即复位」）
     this._resetPlaceCombo(); // [WXG-T-434] 换关/重试/新局 ⇒ 归位连击清零（不跨局携带）
+    this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 换关/重试 ⇒ 匠人订单结算态随局复位
+    this._clearArtisanOrderFirst = false;
     this._resetIdleHint(); // [WXG-T-1173] 换关/重试/新局 ⇒ 闲置提示全清（复位点同上）
     this._resetSelectedIdle(true); // [T-Fix-02 · spec §3.6] 换关 ⇒ 选中停顿态连键一并清
     this._locateCooldownMs = 0; // [WXG-T-1206] 换关/重试 ⇒ 寻珠冷却归零
@@ -3748,6 +3790,8 @@ export class BeadsGame {
   private _setupSprintRun(): void {
     this._calmMode = false; // §3.5 v2.23：冲刺恒非从容局（`startSprintRun` / 冲刺重开共用复位点）
     this._resetPlaceCombo(); // `[WXG-T-1230]` 开冲刺 = 离普通局 ⇒ 归位连击与峰值一并清零（`_startSprintRun` / 冲刺重开共用复位点，防跨模式残留）
+    this._clearArtisanOrderTitle = ''; // [WXG-T-1231] 开冲刺 = 离普通局 ⇒ 匠人订单结算态一并清零
+    this._clearArtisanOrderFirst = false;
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._sprintCap = this.tuning.sprintTime;
@@ -5146,10 +5190,27 @@ export class BeadsGame {
    * = 本局时钟（`timer.total`，含 2★/3★ 档缩放）+ 续时加时 − 剩余；结算面板只读它。
    */
   private _clearElapsed = 0;
+  /**
+   * `[WXG-T-1231]` 本局（普通关）匠人订单结算态：达成时为订单标题，否则 `''`
+   * （快照 `clearArtisanOrderTitle` 的真源；`_setupLevel` / `_setupSprintRun` 复位）。
+   */
+  private _clearArtisanOrderTitle = '';
+  /** `[WXG-T-1231]` 本局匠人订单是否**首次**落账（`true` ⇒ 结算印「匠人订单达成」，复达印「匠人徽记」）。 */
+  private _clearArtisanOrderFirst = false;
 
   /** Last normal-mode clear's stars (view convenience). */
   get lastStars(): number {
     return this._lastStars;
+  }
+
+  /** `[WXG-T-1231]` 本局达成匠人订单的标题（`''` = 未达成，结算木牌零命令）。 */
+  get clearArtisanOrderTitle(): string {
+    return this._clearArtisanOrderTitle;
+  }
+
+  /** `[WXG-T-1231]` 本局匠人订单是否首次落账（`clearArtisanOrderTitle === ''` 时无意义）。 */
+  get clearArtisanOrderFirst(): boolean {
+    return this._clearArtisanOrderFirst;
   }
 
   /** 本关 C7 结算分（局内不显示；排行/段位与测试读它，§8-2）。 */

@@ -74,6 +74,9 @@ export const PANEL_SHARD_FIELDS = [
     'clearElapsed',
     // `[WXG-T-1230]` 结算连击小字数据源（紧接 clearElapsed 登记；⛔ 不进 play 片 ⇒ 局内 HUD 拿不到，守 D6）。
     'clearMaxCombo',
+    // `[WXG-T-1231]` 结算匠人订单行数据源（真源 = `BeadsGame._clearArtisanOrder*` ⇒ 面板片；
+    // ⛔ 不进 play 片 ⇒ 局内 HUD 拿不到，守 D6）。
+    'clearArtisanOrderTitle', 'clearArtisanOrderFirst',
     'clearCoins', 'clearCoinsCapped', 'clearLastLevel',
     // `[WXG-T-1191]` 结算 2× 领豆投影（真源 = `BeadsGame` 结算态 ⇒ panel 片）。
     'clearDoubleAvailable', 'clearDoubled',

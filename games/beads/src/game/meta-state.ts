@@ -138,6 +138,8 @@ export class MetaState {
     private _ownedSkins: Set<string>;
     /** 已买断/初始拥有的珠面风格（真源 = `BeadsMeta.ownedBeadStyleIds`）。 */
     private _ownedBeadStyles: Set<string>;
+    /** `[WXG-T-1231]` 已达成匠人订单的关卡 uid（真源 = `BeadsMeta.artisanOrderUids`；D-5 零发豆）。 */
+    private _artisanOrderUids: Set<string>;
 
     constructor(options: MetaStateOptions) {
         this._clock = options.clock;
@@ -180,6 +182,7 @@ export class MetaState {
         this._nickname = d.nickname;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
+        this._artisanOrderUids = new Set(d.artisanOrderUids);
         // 首次装载（anchor=0）以当前时刻起步，避免把「出厂到现在」误算成离线恢复。
         if (this._anchor === 0) this._anchor = this._clock();
     }
@@ -217,6 +220,7 @@ export class MetaState {
         this._nickname = d.nickname;
         this._ownedSkins = new Set(d.ownedSkinIds);
         this._ownedBeadStyles = new Set(d.ownedBeadStyleIds);
+        this._artisanOrderUids = new Set(d.artisanOrderUids);
         this._emit('wallet:changed', { coins: this._coins });
         this._emit('stamina:changed', { cur: this._cur, max: STAMINA_MAX });
     }
@@ -345,6 +349,33 @@ export class MetaState {
     beadStylePrice(id: string): number | null {
         const price = BEAD_STYLE_PRICES_COINS[id];
         return price === undefined ? null : price;
+    }
+
+    // ─────────────────────────────── artisan orders（WXG-T-1231 · D-5 只记徽记零发豆）
+
+    /** 该关的匠人徽记是否已记（详情木牌「已达成」态的读数）。 */
+    hasArtisanOrder(uid: string): boolean {
+        return this._artisanOrderUids.has(uid);
+    }
+
+    /** 已达成匠人订单的关卡 uid（真源 = `BeadsMeta.artisanOrderUids`，每帧只读引用）。 */
+    get artisanOrderUids(): readonly string[] {
+        return this._save.data.artisanOrderUids;
+    }
+
+    /**
+     * 匠人徽记落账（幂等）：空白 `uid` / 已记录 ⇒ `false` 且**零写档**；
+     * 首次达成 ⇒ 入集合 + 写盘 + 触发云同步钩子，返回 `true`（= 首通，结算木牌文案据此分档）。
+     * ⛔ **D-5 铁律：严禁在此增加 `coins` 或任何道具额度**——只给印章与徽记。
+     */
+    recordArtisanOrder(uid: string): boolean {
+        const key = uid.trim();
+        if (key === '') return false;
+        if (this._artisanOrderUids.has(key)) return false;
+        this._artisanOrderUids.add(key);
+        this._save.patch({ artisanOrderUids: Array.from(this._artisanOrderUids) });
+        this._saveAndNotify();
+        return true;
     }
 
     // ────────────────────────────────────────── daily challenge read-only (WXG-T-1190)

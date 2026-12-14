@@ -155,6 +155,9 @@ export interface SnapshotSource {
     readonly calmMode: boolean;
     /** `[WXG-T-1230]` 普通关归位连击峰值（真源 = `BeadsGame._maxPlaceCombo`；panel 片按模式收口写 `clearMaxCombo`）。 */
     readonly maxPlaceCombo: number;
+    /** `[WXG-T-1231]` 本局匠人订单结算态（真源 = `BeadsGame._clearArtisanOrder*`；panel 片按模式收口）。 */
+    readonly clearArtisanOrderTitle: string;
+    readonly clearArtisanOrderFirst: boolean;
     /** `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable`，判据在主类）。 */
     readonly calmOfferAvailable: boolean;
     /** `[WXG-T-1248]` 今日托管激励余量（真源 = `BeadsGame.assistAdsLeft`）。 */
@@ -472,6 +475,9 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.clearElapsed = src.clearElapsed;
     // `[WXG-T-1230]` 结算连击小字数据源：仅普通关携带峰值（zen/daily/sprint 恒 0，守 D6 模式隔离）。
     s.clearMaxCombo = src.mode === 'normal' ? src.maxPlaceCombo : 0;
+    // `[WXG-T-1231]` 结算匠人订单行：仅普通关携带达成态（非 normal 恒 `''` / `false`，守 D6 模式隔离）。
+    s.clearArtisanOrderTitle = src.mode === 'normal' ? src.clearArtisanOrderTitle : '';
+    s.clearArtisanOrderFirst = src.mode === 'normal' ? src.clearArtisanOrderFirst : false;
     // P0-1（core-loop §8-8）：章末关 ⇒ 结算面板按「本章收尾」呈现（旧全局末关口徑保留为无 boss 关表的回归）。
     s.clearLastLevel = src.isArcFinalLevel || src.levelIndex >= src.levels.length - 1;
 

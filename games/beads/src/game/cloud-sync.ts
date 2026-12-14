@@ -306,6 +306,8 @@ export function mergeBeadsMeta(
     replayCoinsDate: replayCoins.date,
     ownedSkinIds: unionStringLists(local.ownedSkinIds, remote.ownedSkinIds),
     ownedBeadStyleIds: unionStringLists(local.ownedBeadStyleIds, remote.ownedBeadStyleIds),
+    // `[WXG-T-1231]` 匠人徽记 CRDT：单调并集（跨设备永不丢失；D-5 只记徽记）。
+    artisanOrderUids: unionStringLists(local.artisanOrderUids, remote.artisanOrderUids),
     powerupFreeUsedWindow: local.powerupFreeUsedWindow || remote.powerupFreeUsedWindow,
     powerupFreeUsedRandom: local.powerupFreeUsedRandom || remote.powerupFreeUsedRandom,
     powerupFreeUsedTray: local.powerupFreeUsedTray || remote.powerupFreeUsedTray,
