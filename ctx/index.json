@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "247329fda18348afbb8988af57f6a1c6b335576252d6cc16f23ed5edcdf7a413",
+      "sha256": "2ba0eaa63b7c25fd452bbbd175e63f6377b84c9072e318d1f3171324c55de19d",
       "tier": "normal",
       "sections": [
         {
@@ -144361,17 +144361,17 @@
     },
     {
       "path": "production/specs/beads-phase2-combo-audio-sync/tasks.md",
-      "tokens": 2988,
-      "lines": 108,
-      "sha256": "3bafd04ae533a3ed2826bbc0a172d27e18b9d5ff371348dd9a6ab6cbbb4aaae2",
+      "tokens": 4198,
+      "lines": 146,
+      "sha256": "2186c2cb399a68be39acf16895a1ae14208038e836c99b38d1a0799ea7aadcd9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 阶段 2 感官升级包 B——动作拍连击重做与触底声画同拍",
           "level": 1,
           "startLine": 1,
-          "endLine": 109,
-          "tokens": 2962,
+          "endLine": 147,
+          "tokens": 4172,
           "summary": "关联 Spec：production/specs/beads-phase2-combo-audio-sync/spec.",
           "keywords": [
             "Tasks",
@@ -144490,16 +144490,63 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 106,
-          "endLine": 109,
-          "tokens": 39,
-          "summary": "供盲审端（wxgame-handoff-review）发现 P0/P1 缺陷时追加 T-Fix-01..N；规划与初轮施",
+          "endLine": 147,
+          "tokens": 1250,
+          "summary": "一轮盲审（2026-12-14 · Antigravity/Neon，审阅施工提交 1809596c + 合并态 887",
           "keywords": [
             "Review",
             "Fix",
             "Queue",
-            "wxgame",
-            "handoff",
-            "review"
+            "Antigravity",
+            "Neon"
+          ]
+        },
+        {
+          "anchor": "§`T-Fix-01` [P1] 修复 `FeedbackFx` 高档续连微脉冲 `_comboPulseTier` 到期未归零串档 Bug + 飘字尾槽清零",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 121,
+          "tokens": 429,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "T-Fix-01",
+            "FeedbackFx",
+            "_comboPulseTier",
+            "Fix",
+            "comboPulseTier",
+            "Bug"
+          ]
+        },
+        {
+          "anchor": "§`T-Fix-02` [P1] 修正 `play-page.ts::diamondVertsInto` 旋转矩阵退化为矩形的几何错误",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 136,
+          "tokens": 319,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "T-Fix-02",
+            "play-page.ts::diamondVertsInto",
+            "Fix",
+            "play",
+            "page",
+            "diamondVertsInto"
+          ]
+        },
+        {
+          "anchor": "§`T-Fix-03` [P2 · 顺带对齐] 补齐白名单扩单记录与 `audio-cadence.test.ts` 8 颗批文案",
+          "level": 3,
+          "startLine": 137,
+          "endLine": 147,
+          "tokens": 290,
+          "summary": "[ ] 目标文件：",
+          "keywords": [
+            "T-Fix-03",
+            "audio-cadence.test.ts",
+            "Fix",
+            "audio",
+            "cadence",
+            "test"
           ]
         }
       ]

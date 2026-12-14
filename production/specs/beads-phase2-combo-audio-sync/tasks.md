@@ -105,4 +105,42 @@
 
 ## Review Fix Queue
 
-> 供盲审端（`wxgame-handoff-review`）发现 P0/P1 缺陷时追加 `T-Fix-01..N`；规划与初轮施工期保持为空。
+> 一轮盲审（2026-12-14 · Antigravity/Neon，审阅施工提交 `1809596c` + 合并态 `887a1145`）发现 **2 项 P1 实质缺陷 + 1 项顺带文档/断言对齐**，裁决 `FAIL（需返工）`。全部门禁（定向 14 套件 257/257、`verify` 26/26、`check:frozen-values`、`framework:sync:check`）已绿，返工仅限下列 3 项，严禁顺带扩大范围：
+
+### `T-Fix-01` [P1] 修复 `FeedbackFx` 高档续连微脉冲 `_comboPulseTier` 到期未归零串档 Bug + 飘字尾槽清零
+- [ ] **目标文件**：
+  - `games/beads/src/game/beads-game/feedback-fx.ts`（+ `pnpm run framework:sync` 同步对应 Cocos 镜像）
+  - `games/beads/tests/combo-audio-sync.test.ts`
+- **具体修改要求**：
+  1. `feedback-fx.ts::_stepComboPulse`（约 L1639-1643）：脉冲到期将 `_comboPulseElapsedMs = -1` 时，**同步重置 `this._comboPulseTier = 0`、`this._comboPulseRow = -1`、`this._comboPulseCol = -1`**。
+  2. `feedback-fx.ts::armComboPulse`（约 L547-552）：仅当脉冲当前**活跃**（`this._comboPulseElapsedMs >= 0`）时取 `Math.max(this._comboPulseTier, tier)`；若已到期/未激活，直接赋值 `this._comboPulseTier = tier`（根治同局先达 Lv3 续连过期后、断连再打 Lv2 续连仍永久误绘 Lv3 四边灯晕的串档 Bug）。
+  3. `feedback-fx.ts::writeSnapshot`（约 L1342-1356）：对 `toastActive .. this._comboToasts.length - 1` 的非活跃尾槽显式归零（`comboToastStreaks[i] = 0` / `Tiers = 0` / `Rows = -1` / `Cols = -1` / `Progress = 0`），对齐上方 `impactRows` 零残留口径。
+  4. `combo-audio-sync.test.ts`：补充回归用例——同局触发 `armComboPulse(3, ...)` → 推进过 `COMBO_PULSE_MS` 到期 → 再次 `armComboPulse(2, ...)` ⇒ 断言 `snap.comboPulseTier === 2` 且 `drawComboVfx` 不再绘 Lv3 四边灯晕；同时验证 `comboToastCount` 降为 0 后尾槽全归 `0/-1`。
+- **验证命令**：
+  - `pnpm --filter @wxgame/beads exec vitest run tests/combo-audio-sync.test.ts tests/feedback-vfx.test.ts tests/snapshot-shards.test.ts`
+
+### `T-Fix-02` [P1] 修正 `play-page.ts::diamondVertsInto` 旋转矩阵退化为矩形的几何错误
+- [ ] **目标文件**：
+  - `games/beads/src/view/play-page.ts`（+ `pnpm run framework:sync` 同步对应 Cocos 镜像）
+  - `games/beads/tests/combo-audio-sync.test.ts`
+- **具体修改要求**：
+  1. `play-page.ts::diamondVertsInto`（约 L2611-2624）：将 `(rx, 0)` 与 `(0, ry)` 绕中心旋转 `rot` 的标准 2D 旋转公式修正为：
+     - `out[0] = cx + rx * c; out[1] = cy + rx * s;`
+     - `out[2] = cx - ry * s; out[3] = cy + ry * c;`
+     - `out[4] = cx - rx * c; out[5] = cy - rx * s;`
+     - `out[6] = cx + ry * s; out[7] = cy - ry * c;`
+     （原式误把 `rx/ry` 拆到不同轴向，导致 `rot = π/4` 时退化为 `(±0.707r, ±0.389r)` 的扁平水平矩形，影响全部续连微星、Lv3 飘字双星与 `p=0` 放射星芒）。
+  2. `combo-audio-sync.test.ts` S5：补充 1 条几何不变量断言——取 `rot = π/4` 下绘制的菱形星芒 `polygon` 顶点，验证两条对角线垂直且半长比 `≈ 1 : 0.55`（非轴对齐矩形）。
+- **验证命令**：
+  - `pnpm --filter @wxgame/beads exec vitest run tests/combo-audio-sync.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
+
+### `T-Fix-03` [P2 · 顺带对齐] 补齐白名单扩单记录与 `audio-cadence.test.ts` 8 颗批文案
+- [ ] **目标文件**：
+  - `production/specs/beads-phase2-combo-audio-sync/checklist.md`
+  - `games/beads/tests/audio-cadence.test.ts`
+- **具体修改要求**：
+  1. `checklist.md §1`：在已登记的 `[授权随迁]` 说明中补列 `tests/seal-fixture.ts`（`clearComboPresentations()` 静态帧清池，零改期望 sha/kinds/total）与 `tests/bead-style-settings.test.ts` 成对留痕（两项白名单外随迁均已在盲审中正式追认）。
+  2. `audio-cadence.test.ts`（约 L372 及相邻注释）：`placeCadenceForBatch(8)` 属中批（`4..8` 颗 = `48ms / 4 拍`，`≥9` 才进 `42ms / 5 拍` 大批），将误写为 `42ms 地板 + 5 拍上限` 的用例标题与注释更正为 `48ms 地板 + 4 拍上限（中批档 placeCadenceForBatch(8)）`，断言上限同步对齐 `placeCadenceForBatch(8).maxBeats`（4）。
+- **验证命令**：
+  - `pnpm --filter @wxgame/beads exec vitest run tests/audio-cadence.test.ts`
+  - `pnpm run framework:sync && pnpm run framework:sync:check && pnpm run verify`
