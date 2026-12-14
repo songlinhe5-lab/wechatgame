@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "d5e14275837b345f3a7a407d87611b3ba1722d6e05e6c2d98150e933a5d69803",
+      "sha256": "c20aa34d4a0738139579220f0e9c42c3d57540e61cc94a411dbbde7ac2c6987b",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 589441 16654 normal",
+          "summary": "1 production/TASKS-DETAIL.md 589541 16656 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "6dd3241465950e352b4220133566a31ef6ba7ed321c9db54fcec26a72b3116f5",
+      "sha256": "2863a65bd25275ea53440524401f3076573115f8c39c9b42d6d5ecebaaa92f56",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16654 行 / 589441 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16656 行 / 589541 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16655 · §WXG-T-1260=16450+14 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16657 · §WXG-T-1260=16450+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81837,17 +81837,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 589441,
-      "lines": 16654,
-      "sha256": "055f9088e2d359edee70820c6a5e9ecb1c9ce67840d5a505226b561b95b9bb27",
+      "tokens": 589541,
+      "lines": 16656,
+      "sha256": "8328524fcbd8438743751a32daac7caee08cf9be7bf182aec5031c2db3437d13",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16655,
-          "tokens": 589425,
+          "endLine": 16657,
+          "tokens": 589525,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102438,8 +102438,8 @@
           "anchor": "§WXG-T-1271",
           "level": 2,
           "startLine": 16641,
-          "endLine": 16655,
-          "tokens": 777,
+          "endLine": 16657,
+          "tokens": 877,
           "summary": "背景：主包/分包规划分析（2026-12-14）实测 textures 分包 3.9 MB，其中 ui_dialog_b",
           "keywords": [
             "WXG",

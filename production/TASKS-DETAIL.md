@@ -16651,4 +16651,6 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **留档与待办**：原图备份 + 13 张并排对照图 = `temp/tex-quant-backup-20261214/`（gitignored，含 `report.json` 逐件前后表）；对照图目检（左原图右量化）**13 张全过**（用户 2026-12-14 确认）；余 `[R]` 真机首屏/弹窗抽查待复验。pngquant 已 `brew install` 落位 `/opt/homebrew/bin/pngquant`（本机工具，非仓依赖）。
 
+**分包结构裁定（用户 2026-12-14）**：一期**维持双分包**（textures + audio）发版，textures 并回主包方案（原方案乙）否决；`bgm_menu` 留 audio 分包不进主包——首屏由合成回退腿兜底、分包到达接管，避免冷启动多下 472 KB 且复用 T-1201 已验真机腿。
+
 **知识沉淀**：`kb:sync --task=WXG-T-1271` 新增 1 / 修改 0 / 激活 0 / 归档 0 —— **K-261**（RGBA UI 件量化 ⛔ PIL FASTOCTREE 直出：软阴影件走 pngquant、二值 alpha 大件走 octree + 调色板 alpha 吸附，附验证判据）入 `knowledge/lessons/toolchain-image.md`；`kb:audit` 无归档相似命中。
