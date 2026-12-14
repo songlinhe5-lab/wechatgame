@@ -160,10 +160,10 @@ describe('S1 材质表完整性、深冻结、安全防线与纯数据可扩展�
       expect(Number.isInteger(p.hapticBeatStride), `${id} 步幅整数`).toBe(true);
       expect(p.hapticBeatStride, `${id} 步幅 ≥1`).toBeGreaterThanOrEqual(1);
     }
-    expect(MATERIAL_PLACE_RATE_MAX).toBe(1.75);
-    // jelly 顶档闭式验算（K-241）：1.498 × 1.06 = 1.58788 ≤ 1.75。
+    expect(MATERIAL_PLACE_RATE_MAX).toBe(1.85);
+    // jelly 顶档闭式验算（K-241）：1.682 × 1.06 = 1.78292 ≤ 1.85。
     const jellyPeak = BEAD_MATERIAL_FEEDBACK_TABLE[JELLY_STYLE_ID]!.place.rateMul * maxRate;
-    expect(jellyPeak).toBeCloseTo(1.58788, 4);
+    expect(jellyPeak).toBeCloseTo(1.78292, 4);
   });
 
   it('④ 未知 id / 空串 / 池外旧 id / 原型链键全回落 `DEFAULT_BEAD_MATERIAL_FEEDBACK`', () => {
@@ -206,7 +206,7 @@ describe('S1 材质表完整性、深冻结、安全防线与纯数据可扩展�
     expect(applyMaterialAudioRate(1.5, 0)).toBe(1.5);
     expect(applyMaterialAudioRate(1.5, -1)).toBe(1.5);
     // 正常路径：钳位生效。
-    expect(applyMaterialAudioRate(1, 2.5)).toBe(1.75); // 超上限钳 1.75（[WXG-T-1194]）
+    expect(applyMaterialAudioRate(1, 2.5)).toBe(1.85); // 超上限钳 1.85（[WXG-T-1286 · v2.24]）
     expect(applyMaterialAudioRate(1, 0.5)).toBe(0.75); // 低下限钳 0.75
     expect(applyMaterialAudioRate(1, 1.5)).toBeCloseTo(1.5, 10);
     // applyMaterialVolume：异常输入回恒等 1。
@@ -317,7 +317,7 @@ describe('S3 端到端真实 BeadsGame 运行时切换材质即时生效', () =>
       [JELLY_STYLE_ID, jelly],
       [PEARL_STYLE_ID, pearl],
     ] as const) {
-      expect(r.beats.length, `${id} 触底拍 = 2（70ms 地板 + 3 拍上限抽稀后）`).toBe(2);
+      expect(r.beats.length, `${id} 触底拍 = 3（48ms 地板 + 4 拍上限帧量化后：首 + 地板放行中记 + 末拍强制）`).toBe(3);
       expect(r.places.length, `${id} 每拍恰一次 sfx_place`).toBe(r.beats.length);
       expect(r.beats[r.beats.length - 1]!.lastInBatch, `${id} 末拍旗`).toBe(true);
       // 首拍 = 首批 base 0 ⇒ rate = 1.0 × place.rateMul（钳位内）。

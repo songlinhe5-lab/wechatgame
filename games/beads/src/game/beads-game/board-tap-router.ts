@@ -63,8 +63,13 @@ export interface BoardTapRouterHost {
   armDirectFillHintForColor(color: number, row: number, col: number): void;
   /** [WXG-T-1151 · TODO-FLOW-05 DEC-1 2C] 满槽呼吸告警（`TRAY_FULL_ALERT_MS` 计时 + `tray:full` 音效）。 */
   triggerTrayFullAlert(): void;
-  /** [WXG-T-1153 · TODO-FLOW-06] 盘内直填确认落盘且守恒核验通过 ⇒ 回调宿主（引导退场门）。 */
-  onDirectFillCompleted(placedCount: number): void;
+  /**
+   * [WXG-T-1153 · TODO-FLOW-06] 盘内直填确认落盘且守恒核验通过 ⇒ 回调宿主（引导退场门）。
+   * [WXG-T-1286 · spec §3.3] 扩展 3 个可选参（向后兼容）：`lastRow/lastCol` = 本批最后
+   * 成功落格坐标（动作拍连击飘字锚点）、`pushedFlight` = 本批是否至少一颗成功登记
+   * 盘→盘飞行（真 ⇒ 动作拍待末珠触底帧引爆；假 = 池满退化无飞行 ⇒ 宿主当帧立即点火）。
+   */
+  onDirectFillCompleted(placedCount: number, lastRow?: number, lastCol?: number, pushedFlight?: boolean): void;
 }
 
 export class BoardTapRouter {
@@ -241,6 +246,10 @@ export class BoardTapRouter {
     const ac = anchor.anchorCol;
     let placedAny = false;
     let used = 0;
+    // [WXG-T-1286 · spec §3.3] 动作拍锚点：记录最后成功落格与「是否至少一颗登记了飞行」。
+    let lastRow = -1;
+    let lastCol = -1;
+    let pushedAnyFlight = false;
     for (const t of targets) {
       const cell = this._host.grid.cell(t.row, t.col);
       if (!cell || cell.state !== 'empty' || cell.colorIdx !== anchor.color) continue; // 复核（被点格外均为 BFS 收集的同色空格）
@@ -257,7 +266,11 @@ export class BoardTapRouter {
       // [T-244] 表现层登记：step = 落珠序（targets[0] = 被点格 ⇒ 「从当前点击的槽开始」）。
       // [T-244 修正四批] step = **落珠序号**（同托盘路径口径）
       this._host.fx.pushGroupLand(t.row, t.col, used - 1);
-      this._host.fx.pushBoardToBoard(src.row, src.col, t.row, t.col, bead, used - 1, targets.length);
+      if (this._host.fx.pushBoardToBoard(src.row, src.col, t.row, t.col, bead, used - 1, targets.length)) {
+        pushedAnyFlight = true;
+      }
+      lastRow = t.row;
+      lastCol = t.col;
       this._host.emit('bead:placed', { row: t.row, col: t.col, colorIdx: bead }); // 盘内移动不经托盘 ⇒ 无 slot
       placedAny = true;
       if (used >= consumption.length) break;
@@ -265,7 +278,8 @@ export class BoardTapRouter {
     if (!placedAny) return false;
     this._host.checkConservation('盘内直填 directFill'); // 在过关/换 stage 转换**之前**核（转换会重建棋盘）
     // [WXG-T-1153 · TODO-FLOW-06] 落盘 + 守恒通过后上报本批实际落格数（引导退场门消费，零状态写于此）。
-    this._host.onDirectFillCompleted(used);
+    // [WXG-T-1286 · spec §3.3] 同批回传动作拍锚点（末落格坐标 + 是否有飞行在途）。
+    this._host.onDirectFillCompleted(used, lastRow, lastCol, pushedAnyFlight);
 
     // 锚更新：组空 ⇒ 清；否则**头珠**（row/col，展示用）改指剩余组首（消费序），
     // 选豆点 anchorRow/Col 恒不变（用户裁定 2026-09-20）。

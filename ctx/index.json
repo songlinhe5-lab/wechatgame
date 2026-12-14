@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "bd8d6f53adbab24c6692d80103a2f11f4ee4867de0cc64b808ba57ec6c77adbe",
+      "sha256": "79db44e13b9b6a6d6665fd7c64268d8999d82e18ca274c1e0ceae295d46fd002",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "47ae18db11e873e044e0cdae33c6a3fdba49c2807031c6bd2d76e257d69eff84",
+      "sha256": "e96977611305bb16b96407f347a9b71617c392a81c97f6f162c1fcdaacc0dff8",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 403 行 / 56828 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 403 行 / 57615 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -28581,9 +28581,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-events.md",
-      "tokens": 14208,
+      "tokens": 14731,
       "lines": 229,
-      "sha256": "10a3c2b7478df71a8612513ef30157c5ec44e4999027bfec5288497bd81759ad",
+      "sha256": "4754bf2e949711745707a68090eac541d544ef2a06b8564e011c26b318b25b82",
       "tier": "normal",
       "sections": [
         {
@@ -28591,7 +28591,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 230,
-          "tokens": 14194,
+          "tokens": 14717,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判",
           "keywords": [
             "§4",
@@ -28623,7 +28623,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 82,
-          "tokens": 3791,
+          "tokens": 3906,
           "summary": "✅ §5 行数变更（WXG-T-128，2026-09-16 裁定；2026-09-17 WXG-T-152 已原子落码",
           "keywords": [
             "§5",
@@ -28655,7 +28655,7 @@
           "level": 2,
           "startLine": 83,
           "endLine": 126,
-          "tokens": 1487,
+          "tokens": 1535,
           "summary": "",
           "keywords": [
             "覆盖对账",
@@ -28669,7 +28669,7 @@
           "level": 3,
           "startLine": 85,
           "endLine": 118,
-          "tokens": 1199,
+          "tokens": 1247,
           "summary": "1 珠子落座 sfx_place 1:1",
           "keywords": [
             "§5",
@@ -28700,7 +28700,7 @@
           "level": 2,
           "startLine": 127,
           "endLine": 161,
-          "tokens": 2441,
+          "tokens": 2754,
           "summary": "",
           "keywords": [
             "混音属性表",
@@ -28730,7 +28730,7 @@
           "level": 3,
           "startLine": 143,
           "endLine": 161,
-          "tokens": 1551,
+          "tokens": 1864,
           "summary": "⚠️ 现状缺陷（必须修）：beads-game.ts L1484 的 _sfx() 对所有 clip 统一传 minIn",
           "keywords": [
             "AudioPlayOptions.minInterval",
@@ -28746,7 +28746,7 @@
           "level": 2,
           "startLine": 162,
           "endLine": 201,
-          "tokens": 3349,
+          "tokens": 3396,
           "summary": "判据以事件 ID 为键（SKILL §6：不另立体系）。道次标记见 §0。所有 [N] 判据今天即可写进 vitest（",
           "keywords": [
             "§6",
@@ -28776,9 +28776,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-spec.md",
-      "tokens": 19197,
+      "tokens": 19236,
       "lines": 419,
-      "sha256": "5a28d20188bacbd3cefc1d082ce484e4c8e8f277b9604d52f5414a9140472f41",
+      "sha256": "509df4dae4124558fc8be8dcc1daef36334ade9e7b51681405872030648ba8ec",
       "tier": "normal",
       "sections": [
         {
@@ -28786,7 +28786,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 420,
-          "tokens": 19185,
+          "tokens": 19225,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.6 · 任务号 WXG-T-1212（v1.6 = 2026",
           "keywords": [
             "Audio",
@@ -28817,7 +28817,7 @@
           "level": 2,
           "startLine": 27,
           "endLine": 81,
-          "tokens": 2308,
+          "tokens": 2347,
           "summary": "",
           "keywords": [
             "Mix",
@@ -28845,7 +28845,7 @@
           "level": 3,
           "startLine": 41,
           "endLine": 53,
-          "tokens": 499,
+          "tokens": 539,
           "summary": "基准关系（定性、可执行）：SFX ≥ UI > Music——玩法 SFX 永远在 BGM 之上可辨；UI 音略低于玩法",
           "keywords": [
             "[v1.2 · WXG-T-1194]",
@@ -33322,17 +33322,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 63875,
-      "lines": 132,
-      "sha256": "d66ef66481684a0bbfc484015ab8772e30da91028cb3134295865889644a51e7",
+      "tokens": 64889,
+      "lines": 133,
+      "sha256": "accc60895b92e372bc115405a0ccdaee320a1b6d7e6d74f2d86158da4c285fb4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 133,
-          "tokens": 63857,
+          "endLine": 134,
+          "tokens": 64871,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33347,8 +33347,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 133,
-          "tokens": 63699,
+          "endLine": 134,
+          "tokens": 64713,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33360,9 +33360,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 56828,
+      "tokens": 57615,
       "lines": 403,
-      "sha256": "8b6c699dab83e8275e14df8de74e8bb78905da8dfeb78d1b6724b4731744f978",
+      "sha256": "2faf0a831bf96c069062fc82382ed24b10fdd2d541772bdf6babe26065a2681f",
       "tier": "hot",
       "sections": [
         {
@@ -33370,8 +33370,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 404,
-          "tokens": 56811,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.23 · 任务号 WXG-T-1270（v2.23 = §3",
+          "tokens": 57598,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.24 · 任务号 WXG-T-1286（v2.24 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -33413,7 +33413,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 350,
-          "tokens": 37761,
+          "tokens": 38056,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33558,7 +33558,7 @@
           "level": 3,
           "startLine": 221,
           "endLine": 237,
-          "tokens": 908,
+          "tokens": 1100,
           "summary": "SPRINT_TIME_DEFAULT 120 s 冲刺单局时长；合法区间 [90, 120]，越界回退默认（C1）",
           "keywords": [
             "Sprint",
@@ -33605,7 +33605,7 @@
           "level": 3,
           "startLine": 272,
           "endLine": 288,
-          "tokens": 2772,
+          "tokens": 2874,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
             "Audio",
@@ -144010,9 +144010,9 @@
     },
     {
       "path": "production/specs/beads-phase2-combo-audio-sync/checklist.md",
-      "tokens": 1095,
+      "tokens": 1168,
       "lines": 34,
-      "sha256": "536a22cbf28968e91d028bb5b8036a870cfee5d4b35b8122ec5fe0eb97f98170",
+      "sha256": "99228b24017eaa7ba89b292bcd74907a870980a3df8421e9b50e7201ea27e5c5",
       "tier": "normal",
       "sections": [
         {
@@ -144020,7 +144020,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 1068,
+          "tokens": 1141,
           "summary": "关联：production/specs/beads-phase2-combo-audio-sync/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -144036,8 +144036,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 10,
-          "tokens": 289,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（13 源码 + 13 镜像 + 4 文档 + 6 随",
+          "tokens": 363,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（13 源码 + 13 镜像 + 4 文档 + 6 随",
           "keywords": [
             "§4",
             "spec",
@@ -144050,7 +144050,7 @@
           "startLine": 11,
           "endLine": 17,
           "tokens": 260,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
           "keywords": [
             "§3.8",
             "scene",
@@ -144065,7 +144065,7 @@
           "startLine": 18,
           "endLine": 25,
           "tokens": 146,
-          "summary": "[ ] tests/combo-audio-sync.test.ts 覆盖全部 Scenario 1–6，6 份随迁测试",
+          "summary": "[x] tests/combo-audio-sync.test.ts 覆盖全部 Scenario 1–6，6 份随迁测试",
           "keywords": [
             "tests",
             "combo",
@@ -144081,7 +144081,7 @@
           "startLine": 26,
           "endLine": 30,
           "tokens": 134,
-          "summary": "[ ] 静态默认帧零新增图元，未修改任何金样本/封箱夹具期望值",
+          "summary": "[x] 静态默认帧零新增图元，未修改任何金样本/封箱夹具期望值",
           "keywords": [
             "[R]",
             "Cocos",
@@ -144327,17 +144327,17 @@
     },
     {
       "path": "production/specs/beads-phase2-combo-audio-sync/tasks.md",
-      "tokens": 2862,
-      "lines": 107,
-      "sha256": "8329964f46f4a0fffb7137302ff62eb6b3d4d8c389ff039b69fafca2777364ad",
+      "tokens": 2988,
+      "lines": 108,
+      "sha256": "3bafd04ae533a3ed2826bbc0a172d27e18b9d5ff371348dd9a6ab6cbbb4aaae2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 阶段 2 感官升级包 B——动作拍连击重做与触底声画同拍",
           "level": 1,
           "startLine": 1,
-          "endLine": 108,
-          "tokens": 2836,
+          "endLine": 109,
+          "tokens": 2962,
           "summary": "关联 Spec：production/specs/beads-phase2-combo-audio-sync/spec.",
           "keywords": [
             "Tasks",
@@ -144368,8 +144368,8 @@
           "anchor": "§原子任务列表（按依赖拓扑顺序）",
           "level": 2,
           "startLine": 24,
-          "endLine": 104,
-          "tokens": 2320,
+          "endLine": 105,
+          "tokens": 2446,
           "summary": "",
           "keywords": [
             "原子任务列表",
@@ -144382,7 +144382,7 @@
           "startLine": 26,
           "endLine": 44,
           "tokens": 497,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "J3-1",
             "§3.12",
@@ -144398,7 +144398,7 @@
           "startLine": 45,
           "endLine": 62,
           "tokens": 641,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "J2-1",
             "Task",
@@ -144413,7 +144413,7 @@
           "startLine": 63,
           "endLine": 75,
           "tokens": 421,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "[P2-1]",
             "J2-2",
@@ -144427,9 +144427,9 @@
           "anchor": "§Task 4 · 既有单测口径随迁（6 件）与包 B 专项单测新增（1 件）",
           "level": 3,
           "startLine": 76,
-          "endLine": 90,
-          "tokens": 394,
-          "summary": "[ ] 目标文件：",
+          "endLine": 91,
+          "tokens": 519,
+          "summary": "[x] 目标文件：",
           "keywords": [
             "Task",
             "既有单测口径",
@@ -144441,10 +144441,10 @@
         {
           "anchor": "§Task 5 · Cocos 镜像同步与全量门禁自验",
           "level": 3,
-          "startLine": 91,
-          "endLine": 104,
+          "startLine": 92,
+          "endLine": 105,
           "tokens": 241,
-          "summary": "[ ] 目标文件：",
+          "summary": "[x] 目标文件：",
           "keywords": [
             "Task",
             "Cocos",
@@ -144455,8 +144455,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 105,
-          "endLine": 108,
+          "startLine": 106,
+          "endLine": 109,
           "tokens": 39,
           "summary": "供盲审端（wxgame-handoff-review）发现 P0/P1 缺陷时追加 T-Fix-01..N；规划与初轮施",
           "keywords": [

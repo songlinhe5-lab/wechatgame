@@ -43,6 +43,11 @@ import {
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_URGENT_BEAT,
+  AUDIO_NORMAL_COMBO_MILESTONE_RATE,
+  AUDIO_NORMAL_COMBO_VOL_T1,
+  AUDIO_NORMAL_COMBO_VOL_T2,
+  AUDIO_NORMAL_COMBO_VOL_T3,
+  COMBO_STREAK_TIERS,
   TIMER_URGENT_T,
   SHARE_IMAGE_REL,
 } from '../../config/tuning';
@@ -181,11 +186,25 @@ export function attachAudioCues(
       sfx(AUDIO_CLIP_POWERUP);
     }),
     // A05-08：三档分流不串音；`tier=0`（未升档）零发声。
-    // [WXG-T-1171 · AV-05] 普通关 `combo:up` **零连击 clip**：升调只走落座音高阶梯
-    //         （`playbackRate` 路径在触底拍，不在本函数）；冲刺逐字不变。medium 触觉照旧。
+    // [WXG-T-1286 · v2.24] 普通关解除硬静音（[WXG-T-1171 · AV-05] 口径退役）：改柔和增益
+    //         `AUDIO_NORMAL_COMBO_VOL_T1/T2/T3`；Lv3 `+3` 里程碑（`streak > COMBO_STREAK_TIERS[2]`）
+    //         叠 `rate = AUDIO_NORMAL_COMBO_MILESTONE_RATE`（1.06）。冲刺逐字不变。medium 触觉照旧。
     bus.on('combo:up', (payload) => {
-      if (isNormalMode()) return;
       const tier = (payload as { tier: number }).tier;
+      if (isNormalMode()) {
+        const streak = (payload as { streak?: number }).streak;
+        if (tier === 3) {
+          const milestone = typeof streak === 'number' && streak > COMBO_STREAK_TIERS[2];
+          sfx(
+            AUDIO_CLIP_COMBO_T3,
+            milestone
+              ? { volume: AUDIO_NORMAL_COMBO_VOL_T3, rate: AUDIO_NORMAL_COMBO_MILESTONE_RATE }
+              : { volume: AUDIO_NORMAL_COMBO_VOL_T3 },
+          );
+        } else if (tier === 2) sfx(AUDIO_CLIP_COMBO_T2, { volume: AUDIO_NORMAL_COMBO_VOL_T2 });
+        else if (tier === 1) sfx(AUDIO_CLIP_COMBO_T1, { volume: AUDIO_NORMAL_COMBO_VOL_T1 });
+        return;
+      }
       if (tier === 3) sfx(AUDIO_CLIP_COMBO_T3);
       else if (tier === 2) sfx(AUDIO_CLIP_COMBO_T2);
       else if (tier === 1) sfx(AUDIO_CLIP_COMBO_T1);

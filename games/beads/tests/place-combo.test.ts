@@ -12,7 +12,7 @@
  * 三层不混：本文件只证 **game 层**事件与快照（`[Node]`）；观感与真机档分别留 `[B]`/`[R]`。
  */
 import { describe, it, expect } from 'vitest';
-import { COMBO_STREAK_TIERS, COMBO_WINDOW_S } from '../src/config/tuning.js';
+import { COMBO_MILESTONE_STEP, COMBO_STREAK_TIERS, COMBO_WINDOW_S } from '../src/config/tuning.js';
 import { createBeadsHarness, placeColor, simpleTestLevel } from './helpers.js';
 
 /**
@@ -31,12 +31,14 @@ function mk(saveKey: string) {
 
 /**
  * 逐格投放**正确**珠（`placeColor` 走 `giveTrayBead` 死路径 + `selectTraySlot` + `tapGridCell`）。
- * ⚠ 每颗后推进 1 帧 = **真人节奏**：归位连击有「同帧只响一次」守卫（防同帧批量落子挤占
- * `AudioScheduler.maxPerFrame`），同帧连放多颗会被合并成一次。
+ * ⚠ 每颗后推进 0.17s = **真人节奏 + 过触底帧**：[WXG-T-1286 · v2.24] 动作拍连击严格在
+ * **末珠触底帧**点火（spec §3.3，飞行 ≈155ms）⇒ 推进过触底帧后本颗 `combo:up` / 飘字即时可查；
+ * 若只推 1 帧/颗（超人工节奏），待点火槽（4 槽、满槽覆写最旧）会被后续拍积压覆写，
+ * 早期 tierUp 事件按 K-249 判例被顶掉——那是夹具节奏失真，不是实现缺陷。
  */
 function placeCorrect(h: ReturnType<typeof mk>, row: number, col: number): boolean {
   const ok = placeColor(h.game, h.game.grid.requiredColor(row, col), row, col);
-  h.advance(1 / 60);
+  h.advance(0.17);
   return ok;
 }
 
@@ -52,20 +54,28 @@ function fillableCells(h: ReturnType<typeof mk>): { row: number; col: number }[]
 }
 
 describe('归位连击（普通模式 · 纯感官）', () => {
-  it('档位 = COMBO_STREAK_TIERS 且 multiplier 恒 1（⛔ 不乘倍率）', () => {
+  it('档位 = COMBO_STREAK_TIERS 且 multiplier 恒 1（⛔ 不乘倍率）；+3 里程碑 streak = 门槛 + 3k', () => {
     const h = mk('combo-tiers');
     const cells = fillableCells(h);
     const tiers: number[] = [];
+    let seen = 0;
 
     for (let i = 0; i < cells.length; i++) {
       const { row, col } = cells[i]!;
       expect(placeCorrect(h, row, col), `第 ${i + 1} 颗落子失败`).toBe(true);
       const ups = h.all<{ streak: number; multiplier: number; tier: number }>('combo:up');
-      if (ups.length > tiers.length) {
-        const last = ups[ups.length - 1]!;
-        tiers.push(last.tier);
-        expect(last.multiplier, '普通模式无倍率语义').toBe(1);
-        expect(last.streak).toBe(COMBO_STREAK_TIERS[last.tier - 1]);
+      for (; seen < ups.length; seen++) {
+        const up = ups[seen]!;
+        expect(up.multiplier, '普通模式无倍率语义').toBe(1);
+        const gate = COMBO_STREAK_TIERS[up.tier - 1]!;
+        if (up.streak === gate) {
+          tiers.push(up.tier); // 升档事件：streak 恰为门槛值。
+        } else {
+          // [WXG-T-1286 · v2.24] `+3` 里程碑（kind2）：只在高档、streak = Lv3 门槛 + 3k。
+          expect(up.tier, '里程碑只在高档').toBe(3);
+          expect(up.streak, '里程碑越过 Lv3 门槛').toBeGreaterThan(COMBO_STREAK_TIERS[2]!);
+          expect((up.streak - COMBO_STREAK_TIERS[2]!) % COMBO_MILESTONE_STEP, '里程碑步进恰 +3').toBe(0);
+        }
       }
     }
 

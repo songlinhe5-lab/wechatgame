@@ -27,10 +27,15 @@
 import {
   COMBO_PARTICLE_COUNT,
   COMBO_SHAKE_SCALE_MAX,
+  COMBO_STAR_COUNT_LV1,
+  COMBO_STAR_COUNT_LV2,
+  COMBO_STAR_COUNT_LV3,
+  COMBO_TOAST_FLOAT_Y,
   COMBO_VFX_LV1_MS,
   COMBO_VFX_LV2_MS,
   COMBO_VFX_LV3_MS,
 } from '../config/tuning.js';
+import { CLEAR_COMBO_TIER2_PREFIX, CLEAR_COMBO_TIER3_PREFIX } from './clear-panel.js';
 
 /** 三档特效的形态类别（与 `score-combo §2.5` 一一对应）。 */
 export type ComboVfxKind = 'particles' | 'pseudoShake' | 'burst';
@@ -104,4 +109,113 @@ export function comboBurst(progress: number): ComboBurst {
   const p = Math.max(0, Math.min(1, progress));
   const bump = p <= 0.5 ? p / 0.5 : (1 - p) / 0.5;
   return { radial: bump, wave: p };
+}
+
+// ───────────────── [WXG-T-1286 · spec §3.4] 三级视觉重做 + 工艺飘字（5 个零分配纯函数）
+
+/** 暖金菱形星芒采样（视图按它逐枚绘制；`into` 尾写法 ⇒ 零分配）。 */
+export interface ComboStarSample {
+  /** 相对格心的偏移（design px，y 向上）。 */
+  x: number;
+  y: number;
+  /** 星芒半径（design px）。 */
+  radius: number;
+  /** 透明度 0..1。 */
+  alpha: number;
+  /** 旋转角（rad）。 */
+  rot: number;
+}
+
+/** 工艺飘字包络采样（视图按它绘制暖白/暖金文案；`into` 尾写法 ⇒ 零分配）。 */
+export interface ComboToastSample {
+  /** 相对锚点的 y 偏移（design px，向上为正）。 */
+  dy: number;
+  /** 弹入缩放（0..1+）。 */
+  scale: number;
+  /** 透明度 0..1。 */
+  alpha: number;
+}
+
+/** 星芒枚数派生：Lv1 → 6、Lv2 → 8、Lv3 → 8、其余 0（spec §3.4 Q3=A）。 */
+export function comboStarCount(tier: number): number {
+  if (tier === 1) return COMBO_STAR_COUNT_LV1;
+  if (tier === 2) return COMBO_STAR_COUNT_LV2;
+  if (tier === 3) return COMBO_STAR_COUNT_LV3;
+  return 0;
+}
+
+/**
+ * 第 `index` 枚星芒的采样（写进 `out`，零分配）：
+ * 由内向外放射（半径 18 → 58）、星芒体由大缩微（11 → 5）、α 1 → 0 单峰 0 往复；
+ * 均布 + 随进度整体微旋（确定性，无 RNG）。`count <= 0` 或 `index` 越界 ⇒ 全 0 采样。
+ */
+export function comboStarInto(index: number, count: number, progress: number, out: ComboStarSample): void {
+  const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  if (!Number.isFinite(count) || count <= 0 || !Number.isInteger(index) || index < 0 || index >= count) {
+    out.x = 0;
+    out.y = 0;
+    out.radius = 0;
+    out.alpha = 0;
+    out.rot = 0;
+    return;
+  }
+  const angle = (Math.PI * 2 * index) / count + Math.PI / 4 + 0.5 * p;
+  const orbit = 18 + 40 * p; // 18 → 58（design px，由内向外）
+  out.x = Math.cos(angle) * orbit;
+  out.y = Math.sin(angle) * orbit;
+  out.radius = 11 - 6 * p; // 11 → 5（由大缩微）
+  out.alpha = 1 - p; // 1 → 0（整体淡出）
+  out.rot = angle;
+}
+
+/**
+ * 工艺飘字文案（**结算连击同文真源** = `clear-panel.ts` 前缀常量；D6 红线：
+ * 只允许 `×N` / `一气呵成 ×N` / `行云流水 ×N`，⛔ 零分数/零倍率字样）。
+ * `streak < 2` 或非有限 ⇒ `''`（不弹）；`tier <= 1` ⇒ `×N`；`tier === 2` ⇒ 一气呵成；`tier >= 3` ⇒ 行云流水。
+ */
+export function comboToastText(streak: number, tier: number): string {
+  if (!Number.isFinite(streak) || streak < 2) return '';
+  if (tier <= 1) return `×${streak}`;
+  if (tier === 2) return `${CLEAR_COMBO_TIER2_PREFIX} ×${streak}`;
+  return `${CLEAR_COMBO_TIER3_PREFIX} ×${streak}`;
+}
+
+/** easeOutBack（前 20% 弹入；标准过冲系数，确定性）。 */
+function easeOutBack(t: number): number {
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  const x = Math.max(0, Math.min(1, t));
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+/**
+ * 工艺飘字包络（写进 `out`，零分配）：
+ *  · `reduceMotion`（D1 优雅退化）：`dy = 0`、`scale = 1`，仅淡入（前 20%）淡出（后 35%）；
+ *  · 正常态：前 20% `easeOutBack` 弹入、全程平滑上浮 `COMBO_TOAST_FLOAT_Y`（线性，单峰零往复）、
+ *    后 35% 柔和淡出。
+ */
+export function comboToastEnvelopeInto(progress: number, tier: number, reduceMotion: boolean, out: ComboToastSample): void {
+  // `tier` 保留形参（调用点三档文案/配色差异化绘制用）；包络本身只随 `progress` 走。
+  void tier;
+  const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  const alpha = p < 0.2 ? p / 0.2 : p > 0.65 ? Math.max(0, 1 - (p - 0.65) / 0.35) : 1;
+  if (reduceMotion) {
+    out.dy = 0;
+    out.scale = 1;
+    out.alpha = alpha;
+    return;
+  }
+  out.dy = COMBO_TOAST_FLOAT_Y * p;
+  out.scale = p <= 0.2 ? easeOutBack(p / 0.2) : 1;
+  out.alpha = alpha;
+}
+
+/**
+ * 高档续连微脉冲包络（0 → 峰值 → 0 单峰，≤3Hz 红线内）：
+ * `reduceMotion`（D1）减半**不形变**（只降强度，不改时相）。
+ */
+export function comboPulseEnvelope(progress: number, reduceMotion: boolean): number {
+  const p = Math.max(0, Math.min(1, Number.isFinite(progress) ? progress : 0));
+  const bump = p <= 0.5 ? p / 0.5 : (1 - p) / 0.5;
+  return reduceMotion ? bump * 0.5 : bump;
 }

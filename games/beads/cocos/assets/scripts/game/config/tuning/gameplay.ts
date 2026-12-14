@@ -712,6 +712,13 @@ export const SPRINT_TIME_MAX = 120;
 export const COMBO_WINDOW_S = 5.0;
 /** streak thresholds → ×2/×3/×5; multiplier cap ×5 (C3). */
 export const COMBO_STREAK_TIERS = [2, 4, 7] as const;
+/**
+ * [WXG-T-1286 · v2.24] 普通关盘→托取回活跃期续窗量（**派生** = `COMBO_WINDOW_S / 2` = 2.5s，
+ * 封顶 `COMBO_WINDOW_S`；零增 streak。⛔ 不进 §3，K-174 派生不二次登记）。
+ */
+export const COMBO_RETRIEVE_EXTEND_S = COMBO_WINDOW_S / 2;
+/** [WXG-T-1286 · v2.24] Lv3 `+3` 里程碑步进（`streak > COMBO_STREAK_TIERS[2]` 后每 +3 触发一次）。 */
+export const COMBO_MILESTONE_STEP = 3;
 export const COMBO_TIER_MULTIPLIERS = [2, 3, 5] as const;
 export const COMBO_MULT_MAX = 5;
 /** Base score per correct placement, before the multiplier (C4). */

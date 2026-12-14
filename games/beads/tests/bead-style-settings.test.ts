@@ -593,7 +593,13 @@ describe('TC-STY-06 · ux §4：玩法态直改风格/豆径 ⇒ 零响应（无
         // 点按当场零事件（⛔ 不得把下列 advance 的计时心跳算到点按头上）。
         expect(harness.emitted.length).toBe(eventsBefore);
         harness.advance(1);
-        expect(new Set(harness.emitted.slice(eventsBefore).map((e) => e.type))).toEqual(new Set(['timer:tick']));
+        // [WXG-T-1286 · spec §3.3 授权随迁 · 用户 2026-12-14] 动作拍连击改为**末珠触底帧**点火
+        //（K-052：触底时刻属玩法时序）⇒ 上方 `fillRow(13)` 的升档拍不再当帧同步发完，
+        // 而是落入本次 advance 观察窗（基线 T-434 同步点火时它发生在 eventsBefore 之前）。
+        // 该 combo:up 与「改档意图」无关；改档零响应三腿（零写入/零落盘/点按当场零事件）不受影响。
+        expect(new Set(harness.emitted.slice(eventsBefore).map((e) => e.type))).toEqual(
+            new Set(['timer:tick', 'combo:up']),
+        );
         // 阳性对照（K-060）：同夹具的**落子链**确实会产生事件 ⇒ 上面「零事件」是门禁而非链路坏死。
         expect(harness.emitted.filter((e) => e.type === 'bead:placed').length).toBeGreaterThan(0);
     });

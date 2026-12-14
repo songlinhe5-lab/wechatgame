@@ -137,19 +137,19 @@ function bgmPhrase(): AudioVoice['notes'] {
 
 /** §4.3 结构列 → 本表逐条落点；时长列 = `ux-spec §5` 硬上限。
  *  [WXG-T-1194 · v2.17] 四阶响度：全 23 条 gain **派生自 `AUDIO_BUS_GAIN_BGM/SFX/UI`**（零魔法数，K-174）——
- *  BGM = BGM；L1 耳语微反馈（ui_tap/denied/select/panel）= 总线 × 0.48–0.72；L2 温润核心手感（place）= SFX × 0.80；
+ *  BGM = BGM；L1 耳语微反馈（ui_tap/denied/select/panel）= 总线 × 0.48–0.72；L2 温润核心手感（place）= SFX × 0.92（[WXG-T-1286 · v2.24] 0.80 → 0.92）；
  *  L3 清晰温和提醒（reject/urgent/timeup/tray_full/combo_break）= SFX × 0.78–0.95；
  *  L4 仪式感释放（color_complete/powerup/clear/revive_ok = SFX × 1.00，iron_steam × 0.72，star = UI × 1.00，combo/stage/dissolve = SFX × 0.80）。
  *  层级不变式 L1 < L2 < L3 ≤ L4 由 `audio-dispatch.test.ts` 机验。 */
 const VOICE_TABLE: Record<string, AudioVoice> = {
-  // §5「珠子落座 120ms｜软『嗒』」：膜质 = 低频正弦下滑 + 极低通。L2 = SFX × 0.80。
+  // §5「珠子落座 120ms｜软『嗒』」：膜质 = 低频正弦下滑 + 极低通。L2 = SFX × 0.92（0.386，[WXG-T-1286 · v2.24] 基准 0.80 → 0.92，仍 < L4 0.420）。
   [AUDIO_CLIP_PLACE]: {
     bus: 'sfx',
     durationMs: 120,
     wave: 'sine',
     freq: 190,
     glideTo: 118,
-    gain: AUDIO_BUS_GAIN_SFX * 0.8,
+    gain: AUDIO_BUS_GAIN_SFX * 0.92,
     attackMs: 4,
     filter: 'lowpass',
     filterFreq: 900,

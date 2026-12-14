@@ -18,6 +18,30 @@ export const COMBO_SHAKE_SCALE_MAX = 1.015;
 /** Lv1 粒子枚数（§2.5 给的是 3–5 区间；本模块无 RNG ⇒ 取中值，确定性可测）。 */
 export const COMBO_PARTICLE_COUNT = 4;
 
+// ───────────────────── [WXG-T-1286 · v2.24] 三级连击视觉重做 + 工艺飘字池（spec §3.4，非 §3 冻结面）
+/** Lv1 星芒枚数（暖金菱形，替代旧 4 枚 3px 白点）。 */
+export const COMBO_STAR_COUNT_LV1 = 6;
+/** Lv2 落点星芒枚数（+ 双层暖金细环）。 */
+export const COMBO_STAR_COUNT_LV2 = 8;
+/** Lv3 落点星芒枚数。 */
+export const COMBO_STAR_COUNT_LV3 = 8;
+/** 工艺飘字池槽位上限（构造期预分配定长数组，满槽逐出 `elapsedMs` 最大者）。 */
+export const COMBO_TOAST_POOL_MAX = 4;
+/** 飘字时长：Lv1（`tier <= 1`，纯 `×N`）。 */
+export const COMBO_TOAST_LV1_MS = 500;
+/** 飘字时长：Lv2（`一气呵成 ×N`）。 */
+export const COMBO_TOAST_LV2_MS = 650;
+/** 飘字时长：Lv3（`行云流水 ×N`）。 */
+export const COMBO_TOAST_LV3_MS = 750;
+/** 飘字锚点相对落点的 y 上偏（px，design 坐标）。 */
+export const COMBO_TOAST_OFFSET_Y = 36;
+/** 飘字全程平滑上浮总行程（px）。 */
+export const COMBO_TOAST_FLOAT_Y = 24;
+/** 高档续连微脉冲时长（Lv2/Lv3 续连不重发 `combo:up`，只弹轻量光环 + 飘字）。 */
+export const COMBO_PULSE_MS = 200;
+/** Lv3 45° 暖金斜扫 α 峰值（单峰 0 往复，≤3Hz 红线内）。 */
+export const COMBO_SWEEP_ALPHA_MAX = 0.24;
+
 // ──────────────────────────────────────── presentation timings (非冻结真源)
 /**
  * ~~`LEVEL_CLEAR_DELAY_S`（过关横幅自动推进延迟）~~ —— **WXG-T-063 退休**：

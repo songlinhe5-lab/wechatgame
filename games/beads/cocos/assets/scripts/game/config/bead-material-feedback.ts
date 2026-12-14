@@ -22,8 +22,8 @@ import { IMPACT_TIER_BIG_MIN } from './tuning/motion';
 /** WeChat `vibrateShort` 安全子集（`light`/`medium` 之外的 kind 会退化 `vibrateLong`）。 */
 export type MaterialShortHapticKind = Extract<HapticKind, 'light' | 'medium'>;
 
-/** 材质叠乘后的倍频硬上限（[WXG-T-1194] `jelly` 顶档 1.498 × 1.06 = 1.5879 ≤ 1.75，K-241 闭式验算）。 */
-export const MATERIAL_PLACE_RATE_MAX = 1.75;
+/** 材质叠乘后的倍频硬上限（[WXG-T-1286 · v2.24] `jelly` 顶档 1.682 × 1.06 = 1.78292 ≤ 1.85，K-241 闭式验算。历史：v2.17 = 1.75）。 */
+export const MATERIAL_PLACE_RATE_MAX = 1.85;
 /** 倍频硬下限（防异常表项把音高压成哑声）。 */
 export const MATERIAL_RATE_MIN = 0.75;
 /** 音量钳位下界。 */

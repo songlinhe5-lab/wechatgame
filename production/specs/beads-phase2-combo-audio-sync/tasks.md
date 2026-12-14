@@ -24,7 +24,7 @@
 ## 原子任务列表（按依赖拓扑顺序）
 
 ### Task 1 · §3.12 v2.24 文档三件套与音频调参/材质/派发落码（`J3-1`）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/design/gdd/systems-index.md`
   - `games/beads/design/gdd/systems-index-changelog.md`
   - `games/beads/design/audio/audio-events.md`
@@ -43,7 +43,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/effects-dispatch.test.ts tests/bead-material-feedback.test.ts`
 
 ### Task 2 · 动作拍连击、半窗续期与末珠触底同步点火（`J2-1`）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/src/config/tuning/gameplay.ts`
   - `games/beads/src/config/tuning/motion.ts`
   - `games/beads/src/game/state.ts`
@@ -61,7 +61,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/combo-clear-display.test.ts tests/flight-fx.test.ts`
 
 ### Task 3 · 连击纯函数、三级视觉重做、短瞬工艺飘字与 `[P2-1]`（`J2-2`）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/src/systems/combo-vfx.ts`
   - `games/beads/src/view/play-page.ts`
 - **具体改法**：
@@ -74,7 +74,7 @@
   - `pnpm --filter @wxgame/beads exec vitest run tests/combo-vfx.test.ts tests/combo-shake.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
 ### Task 4 · 既有单测口径随迁（6 件）与包 B 专项单测新增（1 件）
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/tests/place-combo.test.ts`
   - `games/beads/tests/audio-cadence.test.ts`
   - `games/beads/tests/audio-dispatch.test.ts`
@@ -85,11 +85,12 @@
 - **具体改法**：
   1. 随迁更新 6 份既有单测里受本单已拍板契约影响的断言（动作拍触底点火、0.060s/5 拍自适应、1.682× 音阶、-6% 减益、`sfx_place ×0.92`、`MATERIAL_PLACE_RATE_MAX = 1.85`、普通关柔和连击和弦），⛔ 禁止删除覆盖或弱化不变量。
   2. 新建 `games/beads/tests/combo-audio-sync.test.ts`，完整覆盖 `spec.md §6` Scenario 1–6（含 K-038 真输入链、K-245 多帧快照隔离、D6 负臂无分数/倍率文本、静态默认帧零新增图元、`reduceMotion` 退化、P2-1 防覆写回归）。
+  3. **[授权随迁 · 用户 2026-12-14]** `bead-style-settings.test.ts`（白名单外，TC-STY-06）：动作拍改为触底帧点火后，`fillRow(13)` 的升档 `combo:up` 落入该用例 advance(1) 观察窗（基线 T-434 同步点火时发生在窗前）⇒ 窗口期望事件集加 `'combo:up'` 一处并注明语义；改档零响应三腿（零写入/零落盘/点按当场零事件）零削弱。
 - **验证命令**：
   - `pnpm --filter @wxgame/beads exec vitest run tests/combo-audio-sync.test.ts tests/place-combo.test.ts tests/audio-cadence.test.ts tests/audio-dispatch.test.ts tests/effects-dispatch.test.ts tests/bead-material-feedback.test.ts tests/flow-audit-regressions.test.ts tests/combo-vfx.test.ts tests/combo-shake.test.ts tests/combo-clear-display.test.ts tests/impact-and-flight-feel.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
 ### Task 5 · Cocos 镜像同步与全量门禁自验
-- [ ] **目标文件**：
+- [x] **目标文件**：
   - `games/beads/cocos/assets/scripts/game/**`（自动同步 13 件）
   - `production/specs/beads-phase2-combo-audio-sync/{tasks,checklist}.md`
 - **具体改法**：

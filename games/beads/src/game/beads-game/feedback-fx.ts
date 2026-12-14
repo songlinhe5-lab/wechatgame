@@ -22,10 +22,14 @@ import type { SnapshotFx } from '../snapshot-shards.js';
 import { comboVfxProgress, type ComboVfxKind, type ComboVfxSpec } from '../../systems/combo-vfx.js';
 import {
   advancePlaceScaleBase,
-  AUDIO_PLACE_BATCH_MAX_BEATS,
-  AUDIO_PLACE_BEAT_MIN_INTERVAL,
   AUDIO_PLACE_PENTATONIC_RATES,
+  COMBO_PULSE_MS,
+  COMBO_TOAST_LV1_MS,
+  COMBO_TOAST_LV2_MS,
+  COMBO_TOAST_LV3_MS,
+  COMBO_TOAST_POOL_MAX,
   NORMAL_AUDIO_CADENCE,
+  placeCadenceForBatch,
   samplePentatonicRate,
   COLOR_WAVE_MS,
   COLOR_WAVE_SWEEP_MS,
@@ -106,6 +110,15 @@ export interface FeedbackFxHost {
   onIronSteam?(): void;
   /** 段2 终点（`IRON_STAGE2_END_MS`）/ 快进 / 到点保底：清脆"叮" + success 震动一次。 */
   onIronDing?(): void;
+  /**
+   * [WXG-T-1286 · spec §3.3] **末珠真实触底帧**同拍回调（动作拍连击引爆门）：
+   * 落子飞行（`kind !== BOARD_TO_TRAY`）末珠（`lastInBatch`）触底的那一帧，
+   * 在 `_fireFlightBeat` / `_registerFlightImpact` 之后同帧触发。
+   * `batchId` = 本批批号（宿主 `_pendingCombos` 按它配对引爆）、`row/col` = 末珠落格
+   * （飘字 / VFX 锚点）。池满即时落座退化路径不走本回调（宿主在
+   * `_armPlaceActionBeat` 收到 `pushedFlight === false` 时已当帧点火）。
+   */
+  onPlaceBatchLanded?(batchId: number, row: number, col: number): void;
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
@@ -179,6 +192,18 @@ type TapHintFx = {
   row: number;
   col: number;
   anchor: 'cell' | 'expand';
+  elapsedMs: number;
+};
+/**
+ * [WXG-T-1286 · spec §3.4] 工艺飘字定长池槽（构造期一次分配，逐帧只写值，K-258 同形）。
+ * `tier` 派生时长（≤1 → LV1 / 2 → LV2 / ≥3 → LV3）；`active = false` 或播完 ⇒ 空槽可复用。
+ */
+type ComboToastSlot = {
+  active: boolean;
+  streak: number;
+  tier: number;
+  row: number;
+  col: number;
   elapsedMs: number;
 };
 
@@ -356,6 +381,24 @@ export class FeedbackFx {
   /** `[WXG-T-1285 · spec §3.4 / WXG-T-243]` 最近一次 `wrong` 起播格（跨格防吞判定用；`-1` = 无）。 */
   private _lastWrongRow = -1;
   private _lastWrongCol = -1;
+  /**
+   * [WXG-T-1286 · spec §3.4] 短瞬工艺飘字定长池（`COMBO_TOAST_POOL_MAX` = 4，构造期一次
+   * 分配，热路径零分配）：满槽覆写 `elapsedMs` 最大者（最老槽，判例 = `_registerImpact`）。
+   * 时长由 `tier` 派生（500/650/750ms）；换关 / 重试全部复位。
+   */
+  private readonly _comboToasts: ComboToastSlot[] = Array.from({ length: COMBO_TOAST_POOL_MAX }, () => ({
+    active: false,
+    streak: 0,
+    tier: 0,
+    row: -1,
+    col: -1,
+    elapsedMs: 0,
+  }));
+  /** [WXG-T-1286 · spec §3.4] 高档续连微脉冲单槽：`-1` = 未播放（200ms 单峰光环）。 */
+  private _comboPulseElapsedMs = -1;
+  private _comboPulseTier = 0;
+  private _comboPulseRow = -1;
+  private _comboPulseCol = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {}
 
@@ -460,6 +503,72 @@ export class FeedbackFx {
     this._locatePulseRow = -1;
     this._locatePulseCol = -1;
     this._locatePulseColorIdx = 0;
+  }
+
+  /** [WXG-T-1286 · spec §3.3] 当前落子批号（宿主 `_pendingCombos` 配对键；只读零分配）。 */
+  get activeBatchId(): number {
+    return this._activeBatchId;
+  }
+
+  /**
+   * [WXG-T-1286 · spec §3.4] 武装短瞬工艺飘字（零分配）：空槽优先；满槽覆写
+   * `elapsedMs` 最大者（最老槽，判例 = `_registerImpact`，K-249 池满回收已播槽）。
+   * 时长由 `tier` 派生（`≤1` → 500ms / `2` → 650ms / `≥3` → 750ms），文案在 view 侧
+   * 经 `comboToastText(streak, tier)` 推导（D6：零分数/零倍率）。
+   */
+  armComboToast(streak: number, tier: number, row: number, col: number): void {
+    let target: ComboToastSlot | null = null;
+    for (let i = 0; i < this._comboToasts.length; i++) {
+      const s = this._comboToasts[i]!;
+      if (!s.active) {
+        target = s;
+        break;
+      }
+    }
+    if (!target) {
+      let oldestMs = -1;
+      for (let i = 0; i < this._comboToasts.length; i++) {
+        const s = this._comboToasts[i]!;
+        if (s.elapsedMs > oldestMs) {
+          oldestMs = s.elapsedMs;
+          target = s;
+        }
+      }
+    }
+    target!.active = true;
+    target!.streak = streak;
+    target!.tier = tier;
+    target!.row = row;
+    target!.col = col;
+    target!.elapsedMs = 0;
+  }
+
+  /** [WXG-T-1286 · spec §3.4] 武装高档续连微脉冲单槽（200ms；高档覆盖低档不降档）。 */
+  armComboPulse(tier: number, row: number, col: number): void {
+    this._comboPulseElapsedMs = 0;
+    this._comboPulseTier = Math.max(this._comboPulseTier, tier);
+    this._comboPulseRow = row;
+    this._comboPulseCol = col;
+  }
+
+  /**
+   * [WXG-T-1286 · 用户 2026-12-14 授权随迁] 排空**本单新增的连击表现池**（工艺飘字 + 续连微脉冲）。
+   * 封箱夹具（`seal-fixture.ts`）专用：飘字 500/650/750ms > 550ms 排空预算，而预算推进时长
+   * 本身绑定基线 sha（推进更久会跨 HUD 时钟读数 / idle 提示淡入相位 ⇒ sha 漂移且计数不变，
+   * 实测 advance 0.8/1.0 同 sha、≠ 0.55 基线）⇒ 固定预算排空后**显式清池**，静态帧回归
+   * 「comboToastCount=0」零漂移前提。升档 VFX（≤350ms）与既有池在预算内自然过期，不清。
+   */
+  clearComboPresentations(): void {
+    for (let i = 0; i < this._comboToasts.length; i++) this._comboToasts[i]!.active = false;
+    this._comboPulseElapsedMs = -1;
+    this._comboPulseTier = 0;
+    this._comboPulseRow = -1;
+    this._comboPulseCol = -1;
+  }
+
+  /** 飘字时长派生单一真源（spec §3.4 三档；`tier` 异常按 Lv1 回落）。 */
+  private _comboToastTotalMs(tier: number): number {
+    return tier <= 1 ? COMBO_TOAST_LV1_MS : tier === 2 ? COMBO_TOAST_LV2_MS : COMBO_TOAST_LV3_MS;
   }
 
   /**
@@ -979,6 +1088,12 @@ export class FeedbackFx {
     this._rippleCenterCol = -1;
     this._lastWrongRow = -1;
     this._lastWrongCol = -1;
+    // [WXG-T-1286 · spec §3.4] 换关 / 重试 ⇒ 工艺飘字池与续连微脉冲全部清零（旧格坐标失效）。
+    for (let i = 0; i < this._comboToasts.length; i++) this._comboToasts[i]!.active = false;
+    this._comboPulseElapsedMs = -1;
+    this._comboPulseTier = 0;
+    this._comboPulseRow = -1;
+    this._comboPulseCol = -1;
   }
 
   /**
@@ -1005,6 +1120,8 @@ export class FeedbackFx {
         // 本批已发拍数 ≥ `AUDIO_PLACE_BATCH_MAX_BEATS - 1` ⇒ 跳过（末拍强制放行）；
         // 实际发声时刻写 `_flightBeatAtMs`（全局一地板，与 scheduler 限流双保险）。
         const maxOrder = glfx.count - 1;
+        // [WXG-T-1286 · v2.24] 抽稀门同 flight 路径改自适应档（批大小 = 队列登记颗数）。
+        const cadence = placeCadenceForBatch(glfx.count);
         while (glfx.beats < glfx.count && glfx.elapsedMs >= this._groupLandBeatMs(glfx.beats, maxOrder)) {
           const i = glfx.beats++;
           // [WXG-T-1149] 只抑制**该目标**已由飞行池接管的旧拍；并发飞行不得吞掉其他旧队列目标。
@@ -1012,8 +1129,8 @@ export class FeedbackFx {
             const last = i === maxOrder;
             if (
               last ||
-              (this._pulseClock - this._flightBeatAtMs >= AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000 &&
-                i < AUDIO_PLACE_BATCH_MAX_BEATS - 1)
+              (this._pulseClock - this._flightBeatAtMs >= cadence.minIntervalSec * 1000 &&
+                i < cadence.maxBeats - 1)
             ) {
               this._flightBeatAtMs = this._pulseClock;
               this._host.placeBeat?.(this._placeBeatRate(i), i % 2 === 0 || i === maxOrder, last, i);
@@ -1091,6 +1208,9 @@ export class FeedbackFx {
     this._stepImpacts(impactStepMs);
     this._stepBatchPulse(impactStepMs);
     this._stepRipple(impactStepMs);
+    // [WXG-T-1286 · spec §3.4] 工艺飘字池 / 续连微脉冲：定长槽推进，到点自清（零残留）。
+    this._stepComboToasts(impactStepMs);
+    this._stepComboPulse(impactStepMs);
   }
 
   /**
@@ -1219,6 +1339,27 @@ export class FeedbackFx {
     s.rippleCenterRow = this._rippleElapsedMs >= 0 ? this._rippleCenterRow : -1;
     s.rippleCenterCol = this._rippleElapsedMs >= 0 ? this._rippleCenterCol : -1;
     s.rippleElapsedMs = this._rippleElapsedMs;
+    // [WXG-T-1286 · spec §3.4] 工艺飘字池：活跃槽紧凑前置写入（播完自清 ⇒ 静态默认帧零漂移）。
+    let toastActive = 0;
+    for (let i = 0; i < this._comboToasts.length; i++) {
+      const t = this._comboToasts[i]!;
+      const live = t.active && t.elapsedMs < this._comboToastTotalMs(t.tier);
+      if (live) {
+        s.comboToastStreaks[toastActive] = t.streak;
+        s.comboToastTiers[toastActive] = t.tier;
+        s.comboToastRows[toastActive] = t.row;
+        s.comboToastCols[toastActive] = t.col;
+        s.comboToastProgress[toastActive] = Math.min(1, t.elapsedMs / this._comboToastTotalMs(t.tier));
+        toastActive++;
+      }
+    }
+    s.comboToastCount = toastActive;
+    // 高档续连微脉冲单槽（非激活期恒 0/0/-1/-1）。
+    const pulseLive = this._comboPulseElapsedMs >= 0 && this._comboPulseElapsedMs < COMBO_PULSE_MS;
+    s.comboPulseProgress = pulseLive ? Math.min(1, this._comboPulseElapsedMs / COMBO_PULSE_MS) : 0;
+    s.comboPulseTier = pulseLive ? this._comboPulseTier : 0;
+    s.comboPulseRow = pulseLive ? this._comboPulseRow : -1;
+    s.comboPulseCol = pulseLive ? this._comboPulseCol : -1;
   }
 
   // ─────────────────────────────────────────────── 推进（私有）
@@ -1281,6 +1422,9 @@ export class FeedbackFx {
           this._fireFlightBeat(f);
           // `[WXG-T-1285 · spec §3.4]` 触底帧登记冲击环 + 按批规模分档驱动整盘脉冲/邻珠涟漪。
           this._registerFlightImpact(f.toRow, f.toCol, f.colorIdx, f.lastInBatch, f.batchSize);
+          // [WXG-T-1286 · spec §3.3] 末珠真实触底帧**同帧**引爆待点火动作拍连击
+          //（`_fireFlightBeat` / `_registerFlightImpact` 之后同拍；K-052 触底时刻属玩法时序）。
+          if (f.lastInBatch) this._host.onPlaceBatchLanded?.(f.batchId, f.toRow, f.toCol);
         }
       }
       f.popMs = Math.max(0, localMs - f.durationMs);
@@ -1330,11 +1474,14 @@ export class FeedbackFx {
         this._beatCount1 = fired;
       }
     }
-    // [WXG-T-1194] 抽稀门：70ms 地板 ∨ 本批已发 2 拍 ⇒ 非末拍跳过（留末拍槽给 lastInBatch）。
+    // [WXG-T-1286 · v2.24] 抽稀门改**自适应**档（`placeCadenceForBatch` 预分配冻结对象）：
+    // 非末拍按 `cadence.minIntervalSec` 地板 ∨ 本批已发拍数 `>= cadence.maxBeats - 1` ⇒ 跳过；
+    // `lastInBatch` 末珠拍仍强制放行（`minInterval = 0` 精确卡末珠触底帧）。
+    const cadence = placeCadenceForBatch(batchSize);
     if (
       !lastInBatch &&
-      (now - this._flightBeatAtMs < AUDIO_PLACE_BEAT_MIN_INTERVAL * 1000 ||
-        fired >= AUDIO_PLACE_BATCH_MAX_BEATS - 1)
+      (now - this._flightBeatAtMs < cadence.minIntervalSec * 1000 ||
+        fired >= cadence.maxBeats - 1)
     ) {
       return;
     }
@@ -1475,6 +1622,24 @@ export class FeedbackFx {
       this._rippleCenterRow = -1;
       this._rippleCenterCol = -1;
     }
+  }
+
+  /** [WXG-T-1286 · spec §3.4] 工艺飘字池推进：各槽独立计时，按 tier 派生时长到点自清。 */
+  private _stepComboToasts(stepMs: number): void {
+    if (stepMs <= 0) return;
+    for (let i = 0; i < this._comboToasts.length; i++) {
+      const t = this._comboToasts[i]!;
+      if (!t.active) continue;
+      t.elapsedMs += stepMs;
+      if (t.elapsedMs >= this._comboToastTotalMs(t.tier)) t.active = false;
+    }
+  }
+
+  /** [WXG-T-1286 · spec §3.4] 高档续连微脉冲推进：`COMBO_PULSE_MS` 到点自清（零残留）。 */
+  private _stepComboPulse(stepMs: number): void {
+    if (this._comboPulseElapsedMs < 0 || stepMs <= 0) return;
+    this._comboPulseElapsedMs += stepMs;
+    if (this._comboPulseElapsedMs >= COMBO_PULSE_MS) this._comboPulseElapsedMs = -1;
   }
 
   private _stepSweep(dt: number): void {

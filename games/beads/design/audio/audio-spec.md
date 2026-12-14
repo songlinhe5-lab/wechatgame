@@ -45,10 +45,10 @@
 - **四阶响度分层**（有效增益 = 总线 × voice 系数）：
   1. **BGM**：`bgm_main = 0.30`；
   2. **L1 耳语微反馈**：`sfx_ui_tap` = UI×0.72（0.202）、`sfx_denied` = SFX×0.48（0.202）、`sfx_select` = SFX×0.62（0.260）、`sfx_panel_in/out` = UI×0.65（0.182）；
-  3. **L2 温润核心手感**：`sfx_place` = SFX×0.80（0.336，高于 BGM 约 +3 dB，且随高音再微降 `placeVolumeForRate`）；
+  3. **L2 温润核心手感**：`sfx_place` = SFX×0.92（0.386，**[WXG-T-1286 · v2.24]** 基准 ×0.80 → ×0.92，仍 < L4 0.420；高于 BGM 约 +6 dB，且随高音再微降 `placeVolumeForRate`）；
   4. **L3 清晰温和提醒**：`sfx_reject` = SFX×0.92（0.386）、`sfx_urgent_beat` = SFX×0.86（0.361）、`sfx_timeup` = SFX×0.95（0.399）、`sfx_tray_full`/`sfx_combo_break` = SFX×0.78（0.328）；
   5. **L4 仪式感释放**：`sfx_color_complete`/`sfx_powerup`/`sfx_clear`/`sfx_revive_ok` = SFX×1.00（0.420）、`sfx_iron_steam` = SFX×0.72（0.302）、`sfx_star` = UI×1.00（0.280）、`sfx_combo_t1/t2/t3`/`sfx_stage`/`sfx_dissolve` = SFX×0.80（0.336）。
-  不变式 `L1 < L2 < L3 ≤ L4` 由 `audio-dispatch.test.ts` 机验。
+  不变式 `L1 < L2 ≤ L3 ≤ L4`（**[WXG-T-1286 · v2.24]** 数值核对 `0.260 < 0.386 ≤ 0.399 ≤ 0.420`）由 `audio-dispatch.test.ts` 机验。
 - **MVP 无玩家音量滑杆**：S9 §2.3 只有 `bgmMuted`/`sfxMuted` 两个布尔 ⇒ 相对响度是**设计常量**而非用户设置；若未来加滑杆须新增 S8 存档字段并进版本矩阵（`[TODO]`，本轮不做）。
 
 ### 2.3 同时发声上限

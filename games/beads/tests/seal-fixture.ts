@@ -48,7 +48,13 @@ export function sealHalfBoardHarness(saveKey: string): { harness: Harness; fille
     //（飞行 155ms）+ `IMPACT_RING_MS` 180ms = 335ms > 旧 300ms 预算 ⇒ frame78 残留 16 条
     // tier=0 冲击环（Δ16 circle）。排空预算随迁 300ms → 550ms 让**全部表现池**自然过期；
     // ⛔ 不改期望 sha/kinds/total/复评台账（静态帧回归「impactCount=0」零漂移前提）。
+    // [WXG-T-1286 · 用户 2026-12-14 授权随迁] 工艺飘字（500/650/750ms）> 550ms 预算，而预算
+    // 推进时长本身绑定基线 sha（推进更久跨 HUD 时钟读数 / idle 提示淡入相位 ⇒ sha 漂移且计数
+    // 不变，实测 advance 0.8/1.0 同 sha、≠ 0.55 基线）⇒ 固定预算排空后**显式清空本单新增
+    // 连击表现池**（飘字 + 微脉冲；升档 VFX ≤350ms 已自然过期），静态帧回归
+    // 「comboToastCount=0」零漂移前提。⛔ 不改期望 sha/kinds/total/复评台账。
     harness.advance(0.55);
+    harness.game.clearComboPresentations();
     const flightCount = harness.game.snapshot.flightCount;
     if (flightCount !== 0) {
         throw new Error(

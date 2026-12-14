@@ -1,4 +1,6 @@
 import { TIMER_TICK } from './gameplay.js';
+// [WXG-T-1286 · v2.24] 自适应流珠档位判据（单向无环：motion.ts 不回引本模块）。
+import { IMPACT_TIER_BIG_MIN, IMPACT_TIER_MED_MIN } from './motion.js';
 
 // ───────────── 音频 clip id（真源：`design/audio/audio-events.md §1`，共 23 条）
 // A05-24：本导出集 **≡ §1 表**（双向无孤儿）；新增音效必须先改 §1 再改这里。
@@ -48,23 +50,58 @@ export const AUDIO_CLIP_TIMEUP = 'sfx_timeup';
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
 export const AUDIO_SFX_MIN_INTERVAL = 0.05;
 /**
- * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」抽稀地板（§3.12 冻结镜像，**v2.17 收紧**）：
- * 0.035 → **0.070 s**（用户拍板 Q2-A，WXG-T-1194）：0.2s 连轰 4–6 拍 = 机关枪感，
- * 70ms 地板抽稀 + `AUDIO_PLACE_BATCH_MAX_BEATS = 3` 单批 3 拍上限（首 + 中 + 末，末拍保底）。
+ * [WXG-T-1147 · TODO-FLOW-02] 批量落子「触底拍」抽稀地板（§3.12 冻结镜像，**v2.24 自适应**）：
+ * 0.070 → **0.060 s**（用户拍板 Q2=A，WXG-T-1286）：**小批**（`< 4` 颗）默认抽稀地板；
+ * 中/大批走 `placeCadenceForBatch` 48ms/42ms。历史：0.035 → 0.070（v2.17 收紧沉静克制）。
  */
-export const AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.070;
+export const AUDIO_PLACE_BEAT_MIN_INTERVAL = 0.060;
 /**
- * [WXG-T-1194 · v2.17] 单批触底拍上限：3（首拍 + 中段拍 + 末拍）。超出 3 拍的非末拍
- * 全部抑制，且**末拍槽永留给 `lastInBatch`**（§3.12 冻结镜像；落地面 = `feedback-fx.ts`）。
+ * [WXG-T-1286 · v2.24] 单批触底拍总上限：3 → **5**（自适应：小批 3 / 中批 4 / 大批 5，
+ * 末拍 `lastInBatch` 强制放行；§3.12 冻结镜像；落地面 = `feedback-fx.ts`）。
+ * 历史：v2.17（WXG-T-1194）钉 3。
  */
-export const AUDIO_PLACE_BATCH_MAX_BEATS = 3;
+export const AUDIO_PLACE_BATCH_MAX_BEATS = 5;
 /**
- * [WXG-T-1194 · v2.17] 五声音阶倍频表收窄（温和音域，纯五度封顶 ≤ 1.498）：
- * 旧 8 档飙至 2.245×（果冻 2.38×）把塑料瞬态推上 4.7–8.1kHz 刮耳区。
- * 8 档等分表 `[1.0 … 1.498]`；`AUDIO_PLACE_SCALE_BASE_MAX = 4` 不变（顶部仍留 3 档爬升）。
+ * [WXG-T-1286 · v2.24] 自适应流珠档位（返回预分配深冻结对象，零分配；纯查表）：
+ * `< IMPACT_TIER_MED_MIN`（4）⇒ 小批；`< IMPACT_TIER_BIG_MIN`（9）⇒ 中批；其余大批。
+ */
+export interface BatchAudioCadence {
+  readonly maxBeats: number;
+  readonly minIntervalSec: number;
+}
+export const AUDIO_PLACE_CADENCE_SMALL_MAX_BEATS = 3;
+export const AUDIO_PLACE_CADENCE_SMALL_MIN_INTERVAL = AUDIO_PLACE_BEAT_MIN_INTERVAL;
+export const AUDIO_PLACE_CADENCE_MED_MAX_BEATS = 4;
+export const AUDIO_PLACE_CADENCE_MED_MIN_INTERVAL = 0.048;
+export const AUDIO_PLACE_CADENCE_BIG_MAX_BEATS = AUDIO_PLACE_BATCH_MAX_BEATS;
+export const AUDIO_PLACE_CADENCE_BIG_MIN_INTERVAL = 0.042;
+/** [WXG-T-1286 · v2.24] 大批（`batchSize >= IMPACT_TIER_BIG_MIN`）末拍重音叠乘；经 `applyMaterialVolume` 钳 `[0.5, 1.0]` 防爆音。 */
+export const AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL = 1.12;
+const CADENCE_SMALL: BatchAudioCadence = Object.freeze({
+  maxBeats: AUDIO_PLACE_CADENCE_SMALL_MAX_BEATS,
+  minIntervalSec: AUDIO_PLACE_CADENCE_SMALL_MIN_INTERVAL,
+});
+const CADENCE_MED: BatchAudioCadence = Object.freeze({
+  maxBeats: AUDIO_PLACE_CADENCE_MED_MAX_BEATS,
+  minIntervalSec: AUDIO_PLACE_CADENCE_MED_MIN_INTERVAL,
+});
+const CADENCE_BIG: BatchAudioCadence = Object.freeze({
+  maxBeats: AUDIO_PLACE_CADENCE_BIG_MAX_BEATS,
+  minIntervalSec: AUDIO_PLACE_CADENCE_BIG_MIN_INTERVAL,
+});
+/** [WXG-T-1286 · v2.24] 批大小 → 触底拍档（零分配纯函数；异常输入按小批档回落）。 */
+export function placeCadenceForBatch(batchSize: number): BatchAudioCadence {
+  if (!Number.isFinite(batchSize) || batchSize < IMPACT_TIER_MED_MIN) return CADENCE_SMALL;
+  if (batchSize < IMPACT_TIER_BIG_MIN) return CADENCE_MED;
+  return CADENCE_BIG;
+}
+/**
+ * [WXG-T-1286 · v2.24] 五声音阶拓宽（8 档严格单调，尾档 **1.682**）：
+ * 历史：v2.17 收窄 `[1.0 … 1.498]`（纯五度封顶）；本批按拍板 Q2=A 拓宽至 `1.682`
+ * （高音反降 18% → 减益 -6%，见 `placeVolumeForRate`）。`AUDIO_PLACE_SCALE_BASE_MAX = 4` 不变。
  */
 export const AUDIO_PLACE_PENTATONIC_RATES: readonly number[] = Object.freeze([
-  1.0, 1.059, 1.122, 1.189, 1.26, 1.335, 1.414, 1.498,
+  1.0, 1.059, 1.122, 1.26, 1.335, 1.498, 1.587, 1.682,
 ]);
 /** [WXG-T-1147] 音阶顺延连续窗（ms）：断窗 >2.5s ⇒ **静默**回落基准（不播 combo_break）。 */
 export const AUDIO_PLACE_SCALE_WINDOW_MS = 2500;
@@ -226,15 +263,26 @@ export function samplePentatonicRate(
 }
 
 /**
- * [WXG-T-1194 · v2.17] 高音等响度微减益（零分配纯函数，`beads-game.ts` placeBeat 共调）：
+ * [WXG-T-1194 · v2.17] 高音等响度微减益（零分配纯函数，`beads-game.ts` placeBeat 共调）；
+ * **[WXG-T-1286 · v2.24]** 减益斜率 **-18% → -6%**、封顶 **0.82 → 0.94**（音阶同步拓宽至 1.682）：
  * ① 非有限或 `rate ≤ 1` ⇒ 1.0（低音不减、异常确定性回退）；
- * ② `rate ∈ (1, 1.5]` 线性衰减至 0.82（`1 - 0.18 × min(1, (rate-1)/0.5)`）；
- * ③ `rate > 1.5` 钳位 0.82。
+ * ② `rate ∈ (1, 1.682]` 线性衰减至 0.94（`1 - 0.06 × min(1, (rate-1)/0.682)`）；
+ * ③ `rate > 1.682` 钳位 0.94（单调不增）。
  * 接入：`placeBeat` 将 `profile.place.volumeMul × placeVolumeForRate(finalRate)`
  * 经 `applyMaterialVolume` 透传 `_sfx(AUDIO_CLIP_PLACE, ...)`（随 rate 升高 volume 单调不增）。
  */
 export function placeVolumeForRate(rate: number): number {
   if (!Number.isFinite(rate) || rate <= 1) return 1;
-  if (rate <= 1.5) return 1 - 0.18 * Math.min(1, (rate - 1) / 0.5);
-  return 0.82;
+  if (rate <= 1.682) return 1 - 0.06 * Math.min(1, (rate - 1) / 0.682);
+  return 0.94;
 }
+
+// ─────────── [WXG-T-1286 · v2.24] 普通关柔和连击和弦（spec §3.2；派发面 = effects-dispatch.ts）
+/** Lv1 柔和增益（`combo:up` tier=1；旧 v2.17 普通关硬静音 → 恢复柔和和弦）。 */
+export const AUDIO_NORMAL_COMBO_VOL_T1 = 0.65;
+/** Lv2 柔和增益。 */
+export const AUDIO_NORMAL_COMBO_VOL_T2 = 0.72;
+/** Lv3 柔和增益（`+3` 里程碑另行叠 `rate = AUDIO_NORMAL_COMBO_MILESTONE_RATE`）。 */
+export const AUDIO_NORMAL_COMBO_VOL_T3 = 0.78;
+/** Lv3 `+3` 里程碑（`streak > COMBO_STREAK_TIERS[2]`）倍频 = 1.06（对齐 jelly 材质顶档倍率口径）。 */
+export const AUDIO_NORMAL_COMBO_MILESTONE_RATE = 1.06;

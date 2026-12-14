@@ -117,6 +117,11 @@ import {
     WRONG_FX_MS,
     WRONG_HOLD_MS,
     WRONG_SHAKE_PX,
+    // [WXG-T-1286] 连击三档重做 / 工艺飘字：45° 斜扫 α 上限、飘字锚上移量、可视带钳制。
+    COMBO_SWEEP_ALPHA_MAX,
+    COMBO_TOAST_OFFSET_Y,
+    HUD_BAND,
+    TRAY_BAND,
     colorWaveColDelayMs,
     expandButtonLayout,
     powerupCardRects,
@@ -166,7 +171,7 @@ import {
     type BeadsPalette,
 } from './palette';
 import { POWERUP_LABELS } from '../systems/powerups';
-import { comboBurst, comboParticleOffsets, comboPseudoShake } from '../systems/combo-vfx';
+import { comboBurst, comboPseudoShake, comboPulseEnvelope, comboStarCount, comboStarInto, comboToastEnvelopeInto, comboToastText, type ComboStarSample, type ComboToastSample } from '../systems/combo-vfx';
 import {
     batchPulseScale,
     flightArcScale,
@@ -278,7 +283,7 @@ export function drawPlayPage(
         // [WXG-T-1189] 禅意局隐藏道具带（Q2=A：禁用 + 不画，防误触额度/豆）。
         if ((dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
-        drawComboVfx(builder, snap, palette);
+        drawComboVfx(builder, snap);
         if ((dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
@@ -1602,17 +1607,22 @@ function drawGrid(
             }
             // `[WXG-T-1285 · spec §3.5]` J1-2 邻珠 1 圈轻弹：大批末珠触底 ⇒ 车比雪夫距 1 圈
             // **已就位同色珠**单峰轻弹（错位珠 / 空格 / 落座格 / 波浪格不参与；零位移零额外图元）。
+            // `[WXG-T-1286 · P2-1]` 补 `deniedP <= 0` 且仅 `rs !== 1` 才写：30ms 延迟窗内
+            // `rs === 1` 会把同格 G7 轻压的 `deniedS` 覆写回 1（短暂抹平轻压）⇒ 涟漪让位。
             if (
                 snap.rippleElapsedMs >= 0 &&
                 !snap.reduceMotion &&
                 popProgress <= 0 &&
                 !isWave &&
+                deniedP <= 0 &&
                 cell.beadColorIdx === cell.colorIdx &&
                 Math.max(Math.abs(i - snap.rippleCenterRow), Math.abs(j - snap.rippleCenterCol)) === 1
             ) {
                 const rs = neighborRippleScale(snap.rippleElapsedMs, false);
-                draft.scaleX = rs;
-                draft.scaleY = rs;
+                if (rs !== 1) {
+                    draft.scaleX = rs;
+                    draft.scaleY = rs;
+                }
             }
             // `[WXG-T-1164]` 逐格融合进度（静态门 `ironOn = false` ⇒ `fuseP = 0` ⇒ 下游零分叉）。
             const fuseP = ironOn
@@ -2576,54 +2586,294 @@ function drawExpandButton(
     }
 }
 
-// ──────────────────────────────────────── S7 combo VFX (score-combo §2.5)
+// ────────────────────── S7 combo VFX（score-combo §2.5 · WXG-T-1286 spec §3.4 重做）──────────────────────
+
+// ── scratch（K-258：槽位与源类型同形，模块级预分配复用；`polygon()` 建令当刻拷贝值语义）──
+const comboStarSample: ComboStarSample = { x: 0, y: 0, radius: 0, alpha: 0, rot: 0 };
+const comboToastSample: ComboToastSample = { dy: 0, scale: 0, alpha: 0 };
+/** 菱形星芒 4 顶点 = 8 float。 */
+const comboStarVerts: number[] = new Array(8).fill(0);
+/** Lv3 45° 斜扫平行四边形 4 顶点 = 8 float。 */
+const comboSweepVerts: number[] = new Array(8).fill(0);
+/** 盘面矩形 [x0, yBottom, x1, yTop]（y-up）。 */
+const comboBoardRect: number[] = new Array(4).fill(0);
+
+/** 飘字横向钳制边距（spec §3.4：x ∈ [90, DESIGN_W − 90]）。 */
+const COMBO_TOAST_X_MARGIN = 90;
+/** 飘字字号基准（design px；弹入 scale 经字号呈现，`formatTime` 建串判例）。 */
+const COMBO_TOAST_FONT_BASE = 34;
+/** 四边灯晕单层厚（spec §3.4 T=14）。 */
+const COMBO_HALO_W = 14;
+/** Lv3 三层灯晕 α（由外向内递减，spec §3.4）。 */
+const COMBO_HALO_ALPHAS = [0.20, 0.12, 0.06] as const;
+
+/** 菱形 4 顶点写入 `out`（8 float；纵轴压扁 0.55，中心 `cx/cy`、半径 `r`、旋角 `rot`）。 */
+function diamondVertsInto(out: number[], cx: number, cy: number, r: number, rot: number): void {
+    const rx = r;
+    const ry = r * 0.55;
+    const c = Math.cos(rot);
+    const s = Math.sin(rot);
+    out[0] = cx + rx * c;
+    out[1] = cy + ry * s;
+    out[2] = cx - rx * s;
+    out[3] = cy + ry * c;
+    out[4] = cx - rx * c;
+    out[5] = cy - ry * s;
+    out[6] = cx + rx * s;
+    out[7] = cy - ry * c;
+}
+
+/** 单枚暖金星芒：暖白芯 + `goldAccent` 金边（fill+stroke 单令；F6：暖橙仅珠子本体）。 */
+function drawGoldStar(
+    builder: RenderModelBuilder,
+    cx: number,
+    cy: number,
+    radius: number,
+    alpha: number,
+    rot: number,
+): void {
+    if (alpha <= 0 || radius <= 0) return;
+    diamondVertsInto(comboStarVerts, cx, cy, radius, rot);
+    builder.polygon(comboStarVerts, {
+        fill: withAlpha(BEAD_HIGHLIGHT_HEX, alpha),
+        stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.85 * alpha),
+        lineWidth: 2,
+    });
+}
+
+/** 格心 x（design 空间，与棋盘命中/绘制同源公式）。 */
+function comboCellCenterX(snap: BeadsSnapshot, col: number): number {
+    return snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
+}
+
+/** 格心 y（y-up：row 0 最高）。 */
+function comboCellCenterY(snap: BeadsSnapshot, row: number): number {
+    return snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
+}
+
+/** 盘面矩形写入 `out`（[x0, yBottom, x1, yTop]，y-up；由快照网格几何推导）。 */
+function comboBoardRectInto(snap: BeadsSnapshot, out: number[]): void {
+    out[0] = snap.gridLeft;
+    out[1] = snap.gridTop - snap.gridPitch * (snap.gridRows - 1) - snap.gridCell;
+    out[2] = snap.gridLeft + snap.gridPitch * (snap.gridCols - 1) + snap.gridCell;
+    out[3] = snap.gridTop;
+}
 
 /**
- * 连击特效三档的**可见部分**：Lv1 粒子（从落子格心散开）与 Lv3 全屏爆发（边缘径向光 + 波浪）。
- *
- * **Lv2（伪震屏）不在本函数画**：它的呈现量是**整屏 scale**，由 `drawPlayPage` 头部经
- * 框架全局变换通道下发（`WXG-T-132` 案 B 已落地；历史缺口 `WXG-T-074` 就此收口）。
- * 快照里 `comboVfxProgress` 照常推进，本函数对其**零图元**（变换不增命令，§7.3.5）。
- * 红线：三档都是**单次循环**，本函数无任何周期量 ⇒
- * 无 >3Hz 闪烁来源（`§3.8`）。
+ * 盘面四边暖金灯晕：外沿 `outset` 处起一条厚 `w` 的条带（四条 rect，角由横带覆盖）。
+ * Lv3 三层（`outset` = 层号 × 14，α 由外向内递减）与高档微脉冲单层（α ≤ 0.14）共用。
  */
-function drawComboVfx(
+function drawBoardHalo(
     builder: RenderModelBuilder,
     snap: BeadsSnapshot,
-    palette: BeadsPalette,
+    alpha: number,
+    outset: number,
+    w: number,
 ): void {
-    if (!snap.comboVfxKind || snap.comboVfxProgress <= 0) return;
-    const p = snap.comboVfxProgress;
+    if (alpha <= 0) return;
+    comboBoardRectInto(snap, comboBoardRect);
+    const x0 = comboBoardRect[0]! - outset - w;
+    const x1 = comboBoardRect[2]! + outset;
+    const yB = comboBoardRect[1]! - outset;
+    const yT = comboBoardRect[3]! + outset;
+    const fill = withAlpha(WOOD_CONTROL_INK.goldAccent, alpha);
+    builder.rect(x0, yB - w, (x1 - x0) + w, w, { fill }); // 下（板外）
+    builder.rect(x0, yT, (x1 - x0) + w, w, { fill }); // 上（板外）
+    builder.rect(x0, yB, w, yT - yB, { fill }); // 左
+    builder.rect(x1, yB, w, yT - yB, { fill }); // 右
+}
 
-    if (snap.comboVfxKind === 'particles' && snap.comboVfxRow >= 0 && snap.comboVfxCol >= 0) {
-        const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * snap.comboVfxCol;
-        const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * snap.comboVfxRow;
-        for (const { x, y } of comboParticleOffsets(p)) {
-            builder.circle(cx + x, cy + y, 3 + snap.gridCell * 0.1 * (1 - p), {
-                fill: withAlpha(BEAD_HIGHLIGHT_HEX, 1 - p), // F6：连击光 → 白（§3.5 暖橙仅珠子本体）。
+/**
+ * 连击三档 + 高档续连微脉冲 + 短瞬工艺飘字的**可见部分**（WXG-T-1286 §3.4 重做）：
+ *  · Lv1 `particles`：落点 6 枚暖金菱形星芒（`D1` 减半原地淡出）；
+ *  · Lv2 `pseudoShake`：整屏 scale 仍由 `drawPlayPage` 头部经框架全局变换通道下发
+ *    （`WXG-T-132` 案 B，本函数零变换）；**仅当 `comboVfxRow/Col >= 0 && !D1`** 时叠绘
+ *    8 星芒 + 双层暖金细环 —— `row/col = -1`（如 `combo-shake.test.ts::shake-h`）时
+ *    本函数对 pseudoShake 保持 **0 命令**，护栏「仅动 comboVfx 字段 ⇒ commands 逐字节
+ *    相等」逐字成立；
+ *  · Lv3 `burst`：落点 8 星芒 + 盘面四边 3 层柔焦暖琥珀灯晕（D1 减半仍画）+ 45° 暖金
+ *    斜扫（!D1，单峰 α ≤ `COMBO_SWEEP_ALPHA_MAX`）——旧 12px 硬条与 `palette.panel`
+ *    灰横条就此淘汰；
+ *  · 微脉冲（`comboPulseProgress > 0`）：落点单峰光环 + 4 枚微星（tier ≥ 3 加四边微晕
+ *    α ≤ 0.14；D1 仅保留落点轻圆）；
+ *  · 工艺飘字（`comboToastCount > 0`）：文案真源 `comboToastText`（D6：零分数/零倍率），
+ *    坐标钳在可视棋盘带（x ±90、y ∈ [托盘上沿, HUD 下沿]），暖焦糖浅影 + 暖白（Lv1）/
+ *    暖金（Lv2+）主体，Lv3 伴 2 枚菱形小星。
+ * 红线：全部单次循环单峰包络 ⇒ 无 >3Hz 闪烁来源（`§3.8`）；热路径零分配（星芒/飘字
+ * 采样与顶点 scratch 模块级复用）；静态默认帧三段全 0 命令（金样本 / 封箱零漂移）。
+ */
+function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+    const rm = snap.reduceMotion;
+    // ① 三档主特效（同帧互斥单档；kind 空或未播 ⇒ 0 命令）。
+    if (snap.comboVfxKind && snap.comboVfxProgress > 0) {
+        const p = snap.comboVfxProgress;
+        const anchored = snap.comboVfxRow >= 0 && snap.comboVfxCol >= 0;
+        if (snap.comboVfxKind === 'particles' && anchored) {
+            // Lv1：常态随 p 由内向外放射；D1 = p 0 采样位（原地）+ 减半淡出。
+            const cx = comboCellCenterX(snap, snap.comboVfxCol);
+            const cy = comboCellCenterY(snap, snap.comboVfxRow);
+            const count = comboStarCount(1);
+            const amul = rm ? 0.5 : 1;
+            const fade = 1 - p;
+            for (let i = 0; i < count; i++) {
+                comboStarInto(i, count, rm ? 0 : p, comboStarSample);
+                drawGoldStar(
+                    builder,
+                    cx + comboStarSample.x,
+                    cy + comboStarSample.y,
+                    comboStarSample.radius,
+                    amul * fade,
+                    comboStarSample.rot,
+                );
+            }
+        } else if (snap.comboVfxKind === 'pseudoShake' && anchored && !rm) {
+            // Lv2 叠绘（护栏：row/col = -1 或 D1 时不进本分支 ⇒ 0 命令，shake-h 逐字节不变）。
+            const cx = comboCellCenterX(snap, snap.comboVfxCol);
+            const cy = comboCellCenterY(snap, snap.comboVfxRow);
+            const count = comboStarCount(2);
+            for (let i = 0; i < count; i++) {
+                comboStarInto(i, count, p, comboStarSample);
+                drawGoldStar(
+                    builder,
+                    cx + comboStarSample.x,
+                    cy + comboStarSample.y,
+                    comboStarSample.radius,
+                    comboStarSample.alpha,
+                    comboStarSample.rot,
+                );
+            }
+            // 双层暖金细环：半径随 p 扩张，α 单峰（0 → 峰 → 0）。
+            const bump = p <= 0.5 ? p * 2 : (1 - p) * 2;
+            builder.circle(cx, cy, (0.7 + 0.5 * p) * snap.gridCell, {
+                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.4 * bump),
+                lineWidth: 2,
             });
+            builder.circle(cx, cy, (1.05 + 0.5 * p) * snap.gridCell, {
+                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.24 * bump),
+                lineWidth: 2,
+            });
+        } else if (snap.comboVfxKind === 'burst') {
+            // Lv3：星芒 / 灯晕 / 斜扫三件套；D1 灯晕减半仍画，星芒与斜扫关停（无形变）。
+            const burst = comboBurst(p);
+            for (let layer = COMBO_HALO_ALPHAS.length - 1; layer >= 0; layer--) { // 外→内
+                drawBoardHalo(
+                    builder,
+                    snap,
+                    COMBO_HALO_ALPHAS[layer]! * burst.radial * (rm ? 0.5 : 1),
+                    layer * COMBO_HALO_W,
+                    COMBO_HALO_W,
+                );
+            }
+            if (anchored && !rm) {
+                const cx = comboCellCenterX(snap, snap.comboVfxCol);
+                const cy = comboCellCenterY(snap, snap.comboVfxRow);
+                const count = comboStarCount(3);
+                for (let i = 0; i < count; i++) {
+                    comboStarInto(i, count, p, comboStarSample);
+                    drawGoldStar(
+                        builder,
+                        cx + comboStarSample.x,
+                        cy + comboStarSample.y,
+                        comboStarSample.radius,
+                        comboStarSample.alpha,
+                        comboStarSample.rot,
+                    );
+                }
+            }
+            if (!rm) {
+                // 45° 暖金珠面斜扫：G3 `sweepQuad` 同族平行四边形（边斜率 1 = 45°），
+                // 带自左向右扫过盘面、y 向贴板不越界；α 单峰 ≤ COMBO_SWEEP_ALPHA_MAX。
+                const glow = 1 - Math.abs(burst.wave - 0.5) * 2; // 中段最亮
+                comboBoardRectInto(snap, comboBoardRect);
+                const half = 48; // 带半宽（x 向）⇒ 全带宽 96，与旧波浪带同量级
+                const yB = comboBoardRect[1]!;
+                const yT = comboBoardRect[3]!;
+                const cx = comboBoardRect[0]! - half + burst.wave * ((comboBoardRect[2]! - comboBoardRect[0]!) + 2 * half);
+                const rise = yT - yB;
+                comboSweepVerts[0] = cx - half;
+                comboSweepVerts[1] = yB;
+                comboSweepVerts[2] = cx + half;
+                comboSweepVerts[3] = yB;
+                comboSweepVerts[4] = cx + half + rise;
+                comboSweepVerts[5] = yT;
+                comboSweepVerts[6] = cx - half + rise;
+                comboSweepVerts[7] = yT;
+                builder.polygon(comboSweepVerts, {
+                    fill: withAlpha(WOOD_CONTROL_INK.goldAccent, COMBO_SWEEP_ALPHA_MAX * glow),
+                });
+            }
         }
-        return;
     }
-
-    if (snap.comboVfxKind === 'burst') {
-        const { radial, wave } = comboBurst(p);
-        // 边缘径向光：四边各一条随 radial 亮起的色条（程序化，零外部资产）。
-        builder.rect(0, 0, DESIGN_W, 12, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.55 * radial) });
-        const H = builder.height; // 动态高：四边光/波浪跟实际屏高
-        builder.rect(0, H - 12, DESIGN_W, 12, { fill: withAlpha(BEAD_HIGHLIGHT_HEX, 0.55 * radial) });
-        builder.rect(0, 0, 12, H, { fill: withAlpha(palette.adBadge, 0.5 * radial) });
-        builder.rect(DESIGN_W - 12, 0, 12, H, { fill: withAlpha(palette.adBadge, 0.5 * radial) });
-        // 珠面波浪：一条自下而上扫过的浅色带（相位 = wave）。
-        const sweepY = wave * H;
-        const glow = 1 - Math.abs(wave - 0.5) * 2; // 中段最亮
-        builder.rect(0, sweepY - 48, DESIGN_W, 96, {
-            fill: withAlpha(palette.panel, 0.22 * glow),
-        });
-        return;
+    // ② 高档续连微脉冲（升档外的续拍轻光；D1 仅保留落点轻圆）。
+    if (snap.comboPulseProgress > 0) {
+        const pe = comboPulseEnvelope(snap.comboPulseProgress, rm);
+        const anchored = snap.comboPulseRow >= 0 && snap.comboPulseCol >= 0;
+        if (anchored) {
+            const cx = comboCellCenterX(snap, snap.comboPulseCol);
+            const cy = comboCellCenterY(snap, snap.comboPulseRow);
+            builder.circle(cx, cy, (0.55 + 0.45 * snap.comboPulseProgress) * snap.gridCell, {
+                stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.35 * pe),
+                lineWidth: 2,
+            });
+            if (!rm) {
+                // 4 枚微星：四象限固定偏移（星距 = 0.62·cell）。
+                const d = snap.gridCell * 0.62 * 0.7071;
+                const r = snap.gridCell * 0.14;
+                drawGoldStar(builder, cx + d, cy + d, r, pe, Math.PI / 4);
+                drawGoldStar(builder, cx - d, cy + d, r, pe, Math.PI / 4);
+                drawGoldStar(builder, cx + d, cy - d, r, pe, Math.PI / 4);
+                drawGoldStar(builder, cx - d, cy - d, r, pe, Math.PI / 4);
+            }
+        }
+        if (snap.comboPulseTier >= 3 && !rm) {
+            drawBoardHalo(builder, snap, 0.14 * pe, 0, COMBO_HALO_W);
+        }
     }
-
-    // 'pseudoShake'：零图元——整屏 scale 已由 `drawPlayPage` 头部的全局变换通道呈现（T-132）。
+    // ③ 短瞬工艺飘字（D6：文案真源 `comboToastText`，零分数/零倍率/零常驻 HUD）。
+    if (snap.comboToastCount > 0) {
+        const yLo = TRAY_BAND.yMax + COMBO_TOAST_OFFSET_Y;
+        const yHi = HUD_BAND.yMin - COMBO_TOAST_OFFSET_Y;
+        for (let i = 0; i < snap.comboToastCount; i++) {
+            const tier = snap.comboToastTiers[i]!;
+            const label = comboToastText(snap.comboToastStreaks[i]!, tier);
+            if (!label) continue;
+            comboToastEnvelopeInto(snap.comboToastProgress[i]!, tier, rm, comboToastSample);
+            const a = comboToastSample.alpha;
+            if (a <= 0) continue;
+            // 锚 = 落格上方；row/col 越界防御（理论不可达 -1）回退盘面中心。
+            const trow = snap.comboToastRows[i]!;
+            const tcol = snap.comboToastCols[i]!;
+            const ax = tcol >= 0
+                ? comboCellCenterX(snap, tcol)
+                : comboCellCenterX(snap, (snap.gridCols - 1) / 2);
+            const ay = trow >= 0
+                ? comboCellCenterY(snap, trow)
+                : comboCellCenterY(snap, (snap.gridRows - 1) / 2);
+            const tx = Math.min(DESIGN_W - COMBO_TOAST_X_MARGIN, Math.max(COMBO_TOAST_X_MARGIN, ax));
+            const ty = Math.min(yHi, Math.max(yLo, ay + COMBO_TOAST_OFFSET_Y + comboToastSample.dy));
+            const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
+            // 暖焦糖浅影（y−1）+ 主体（Lv1 暖白 / Lv2+ 暖金）。
+            builder.text(tx, ty - 1, label, {
+                fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a),
+                font,
+                align: 'center',
+                baseline: 'middle',
+            });
+            const ink = tier >= 2 ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.contentText;
+            builder.text(tx, ty, label, {
+                fill: withAlpha(ink, a),
+                font,
+                align: 'center',
+                baseline: 'middle',
+            });
+            if (tier >= 3 && !rm) {
+                // Lv3 伴 2 枚菱形小星（左右 44px，随弹入 scale 微缩）。
+                const sr = 7 * Math.min(1, comboToastSample.scale);
+                drawGoldStar(builder, tx - 44, ty, sr, a, Math.PI / 4);
+                drawGoldStar(builder, tx + 44, ty, sr, a, Math.PI / 4);
+            }
+        }
+    }
 }
 
 // ───────────────────────────── G3 道具生效扫光（assets-spec §1.6.3 · WXG-T-146）

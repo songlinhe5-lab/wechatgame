@@ -155,14 +155,18 @@ describe('attachAudioCues · 事件 → clip 派发契约（audio-events §1 触
     expect(zero.played).toEqual([]);
   });
 
-  it('[WXG-T-1171 · A05-08 改判] combo:up 普通模式 ⇒ tier 1/2/3 零连击 clip（升调只走落座音高）', () => {
+  it('[WXG-T-1286 · A05-08 v2.24 复判] combo:up 普通模式 ⇒ 三档各播柔和连击和弦（t1/t2/t3 同序）', () => {
     const normal = recordingSink();
     const bus = new EventBus<EventMap>();
     attachAudioCues(bus, normal.sfx, () => false, () => true);
     for (const tier of [1, 2, 3]) {
       bus.emit('combo:up', { streak: tier + 1, multiplier: tier, tier });
     }
-    expect(normal.played, '普通模式三档均零 clip').toEqual([]);
+    expect(normal.played, '普通模式三档柔和和弦同序').toEqual([
+      AUDIO_CLIP_COMBO_T1,
+      AUDIO_CLIP_COMBO_T2,
+      AUDIO_CLIP_COMBO_T3,
+    ]);
   });
 
   it('告急心跳：timer:urgent 边沿发一拍；timer:tick 仅 remaining ≤ 阈值发拍', () => {

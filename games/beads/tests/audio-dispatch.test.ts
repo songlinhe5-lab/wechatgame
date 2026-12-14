@@ -288,13 +288,13 @@ describe('bgm_main 曲谱不变式（Track 1 · F 大调 ♩=72 · 6 小节）',
     }
   });
 
-  it('电平关系：旋律有效峰低于 `sfx_place`（SFX 总线 0.42 × voice 0.80 = 0.336）；总线 gain 0.30 未改', () => {
+  it('电平关系：旋律有效峰低于 `sfx_place`（SFX 总线 0.42 × voice 0.92 = 0.386）；总线 gain 0.30 未改', () => {
     const SFX_PLACE_PEAK = (BEADS_AUDIO_VOICES[AUDIO_CLIP_PLACE]!.gain ?? 0) * 1; // note gain 1
     const bgmPeak = Math.max(...notes.map((n) => n.gain ?? 0)) * (bgm.gain ?? 0);
     expect(bgmPeak).toBeLessThan(SFX_PLACE_PEAK); // SFX ≥ Music
     expect(bgmPeak).toBeGreaterThan(0.15); // 不再“听不见”（上一有峰仅 0.039）
     expect(bgm.gain).toBe(AUDIO_BUS_GAIN_BGM); // [WXG-T-1194] music 总线 0.28 → 0.30
-    expect(BEADS_AUDIO_VOICES[AUDIO_CLIP_PLACE]!.gain).toBeCloseTo(AUDIO_BUS_GAIN_SFX * 0.8, 10); // 0.336
+    expect(BEADS_AUDIO_VOICES[AUDIO_CLIP_PLACE]!.gain).toBeCloseTo(AUDIO_BUS_GAIN_SFX * 0.92, 10); // 0.386（v2.24）
     expect(bgm.wave).toBe('triangle'); // 拨弦需要泛音，纯 sine 在小喇叭上只剩“嘟”
     expect(bgm.bus).toBe('music');
   });
@@ -372,7 +372,7 @@ describe('A05-01/02 · 同帧到达（一帧内入队并派发）', () => {
  * 框架 `audio.test.ts`（rate 通道）与本文件 A05-01 真链道。
  */
 describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => {
-  it('批量 4 颗：70ms 地板 + 3 拍上限抽稀 ⇒ 首/末 2 记，末拍强制放行', () => {
+  it('批量 4 颗：48ms 地板 + 4 拍上限（v2.24 自适应档）⇒ 首/末 2 记，末拍强制放行', () => {
     const beats: Array<{ rate: number; vibrate: boolean }> = [];
     const fx = new FeedbackFx({
       playing: true,
@@ -383,10 +383,10 @@ describe('WXG-T-1147 · 触底拍与单色引爆（FeedbackFx 单元）', () => 
     fx.stepLandings(0.05); // 50ms：未及第一颗
     expect(beats).toHaveLength(0);
     for (let f = 0; f < 10; f++) fx.stepLandings(FRAME); // 累计 ≈217ms
-    // [WXG-T-1194] 抽稀：i=1 撞 70ms 地板（单测道 `_pulseClock` 冻结 ⇒ 首拍后地板恒假）、
-    // i=2 撞 3 拍上限；均不发声。末拍强制放行 ⇒ 恰首/末 2 记（rate 按落位序 i 取音阶表）。
+    // [WXG-T-1286 · v2.24] 抽稀：单测道 `_pulseClock` 冻结 ⇒ 首拍后地板恒假（i=1/i=2 被抽）；
+    // 末拍强制放行 ⇒ 恰首/末 2 记（rate 按落位环号 i 直取音阶表：表[0]=1.0 / 表[3]=1.26）。
     expect(beats).toHaveLength(2);
-    expect(beats.map((b) => b.rate)).toEqual([1.0, 1.189]);
+    expect(beats.map((b) => b.rate)).toEqual([1.0, 1.26]);
     expect(beats.map((b) => b.vibrate)).toEqual([true, true]);
   });
 
@@ -487,20 +487,24 @@ describe('A05-07/08/10/14 · 事件→clip 映射（同帧分层 / 三档分流 
     expect(h.audio.played).toEqual([]);
   });
 
-  it('[WXG-T-1171 · A05-08 改判] 普通模式 combo:up 零连击 clip；冲刺按 tier 分流不串音；tier=0 零发声', () => {
+  it('[WXG-T-1286 · A05-08 v2.24 复判] 普通模式 combo:up 播柔和连击和弦（0.65/0.72/0.78）；冲刺按 tier 分流不串音；tier=0 零发声', () => {
     const byTier: Record<number, string> = {
       1: AUDIO_CLIP_COMBO_T1,
       2: AUDIO_CLIP_COMBO_T2,
       3: AUDIO_CLIP_COMBO_T3,
     };
-    // 普通模式（makeHarness 默认）⇒ 三档均零 clip（升调只走落座音高）。
+    // 普通模式（makeHarness 默认）⇒ 三档各发对应柔和和弦 clip（v2.24 解除硬静音）。
     const normal = makeHarness();
     clearPlayed(normal);
     for (const tier of [1, 2, 3]) {
       normal.events.emit('combo:up', { streak: tier + 1, multiplier: tier, tier });
     }
     normal.services.audio.flush(FRAME);
-    expect(normal.audio.played, '普通模式三档零 clip').toEqual([]);
+    expect(normal.audio.played, '普通模式三档柔和和弦同序').toEqual([
+      AUDIO_CLIP_COMBO_T1,
+      AUDIO_CLIP_COMBO_T2,
+      AUDIO_CLIP_COMBO_T3,
+    ]);
     // 冲刺模式 ⇒ tier 1/2/3 分别且仅派发 t1/t2/t3（逐例独立 harness，隔离 per-clip 限流）。
     for (const tier of [1, 2, 3]) {
       const h = makeHarness();

@@ -142,6 +142,11 @@ export const FX_SHARD_FIELDS = [
     'impactCount', 'impactRows', 'impactCols', 'impactColors', 'impactProgress', 'impactTiers',
     'batchPulseProgress', 'batchPulseTier',
     'rippleCenterRow', 'rippleCenterCol', 'rippleElapsedMs',
+    // `[WXG-T-1286 · beads-phase2-combo-audio-sync spec §3.4]` 短瞬工艺飘字池（4 槽）与
+    // 高档续连微脉冲单槽（`FeedbackFx` 计时写出 ⇒ 特效片）。
+    'comboToastCount', 'comboToastStreaks', 'comboToastTiers', 'comboToastRows',
+    'comboToastCols', 'comboToastProgress',
+    'comboPulseProgress', 'comboPulseTier', 'comboPulseRow', 'comboPulseCol',
 ] as const;
 
 /** 五片清单登记处（覆盖体检与投影拆分的唯一索引）。 */

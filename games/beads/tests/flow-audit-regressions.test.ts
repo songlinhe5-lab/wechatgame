@@ -272,7 +272,7 @@ describe('S2 托盘微光点严格右上角、仅组首槽；位掩码越界防�
 describe('S4 端到端触底拍：抽稀后首/末记递增五声音阶、末音钉在末珠触底帧、跨批顺延半档', () => {
   const table = AUDIO_PLACE_PENTATONIC_RATES;
 
-  it('真实 BeadsGame 4 颗托盘归位：70ms 抽稀后恰 2 记 rate ∈ 音阶表严格递增，末记 minInterval=0', () => {
+  it('真实 BeadsGame 4 颗托盘归位：48ms 地板 + 4 拍上限（v2.24 自适应档）后恰 3 记 rate ∈ 音阶表严格递增，末记 minInterval=0', () => {
     const h = harness('s4-four', batchLevel());
     fillBoardExceptRow0Run(h);
     for (let i = 0; i < 4; i++) h.game.giveTrayBead(1);
@@ -282,7 +282,7 @@ describe('S4 端到端触底拍：抽稀后首/末记递增五声音阶、末音
     for (let f = 0; f < 40; f++) clock.tick();
     clock.restore();
     const place = clock.calls.filter((c) => c.id === AUDIO_CLIP_PLACE);
-    expect(place.length, '恰 2 记触底拍（[WXG-T-1194] 70ms 地板 + 3 拍上限抽稀后）').toBe(2);
+    expect(place.length, '恰 3 记触底拍（[WXG-T-1286 · v2.24] 48ms 地板 + 4 拍上限帧量化后：首 + 地板放行中记 + 末拍强制）').toBe(3);
     for (let i = 1; i < place.length; i++) {
       expect(place[i]!.rate!, '音阶严格递增').toBeGreaterThan(place[i - 1]!.rate!);
       expect(table.includes(place[i]!.rate!), `rate=${place[i]!.rate} 必须是音阶表点`).toBe(true);
@@ -329,7 +329,7 @@ describe('S4 端到端触底拍：抽稀后首/末记递增五声音阶、末音
     for (let f = 0; f < 30; f++) stepFx(fx, FRAME);
     expect(fired[0]).toBeCloseTo(1.0, 6);
     const n1 = fired.length;
-    expect(n1, '首批 4 颗飞行批 = 首/末 2 记（[WXG-T-1194] 抽稀后）').toBe(2);
+    expect(n1, '首批 4 颗飞行批 = 首/中/末 3 记（[WXG-T-1286 · v2.24] 48ms 地板 + 4 拍上限）').toBe(3);
     // 窗内（≈0.5s < 2.5s）再批 ⇒ pushGroupLand 建批基 = 0.5 档 ⇒ 起音 = 相邻倍频插值。
     fx.pushGroupLand(1, 0, 1);
     for (let i = 0; i < 4; i++) fx.pushTrayToBoard(i, 1, i, 1, i, 4);

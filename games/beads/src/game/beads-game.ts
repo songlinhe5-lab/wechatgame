@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BEAT_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, COMBO_MILESTONE_STEP, COMBO_RETRIEVE_EXTEND_S, COMBO_STREAK_TIERS, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -599,14 +599,30 @@ export class BeadsGame {
   /** 归位连击当前档位（0 = 无）；只在**升档**那一颗触发特效（与冲刺 `tierUp` 同门）。 */
   private _placeTier = 0;
   /**
-   * 本批落子待发的**最高档**（0 = 无）。
-   * ⛔ 不在 `_armPlaceCombo` 里直接 emit：组填充一次可连升多档，同帧 3 个 combo clip 会
-   * 挤占 `AudioScheduler.maxPerFrame`（6）而把同帧的 `sfx_panel_in` 挤出预算
-   * （A05-18 实测：过关面板音丢失）。同批只发最高档 —— 与冲刺「重叠时只播最高档」同口径。
+   * [WXG-T-1286 · spec §3.3] **定长 4 槽待点火连击队列**（构造期预分配，热路径零分配）：
+   * 动作拍判定后若本批有飞行在途 ⇒ 写入本队列，待 `onPlaceBatchLanded(batchId, row, col)`
+   * 末珠**真实触底帧**同拍引爆（点击第 0 帧不再抢跑，spec §1 ①）。
+   * `kind`：1 = tierUp（升档 VFX + `combo:up`）、2 = milestone（Lv3 `+3` 同 tierUp + 飘字）、
+   * 3 = pulse（高档续连微脉冲 + 飘字，不发 `combo:up`）、4 = toastOnly（仅飘字）。
+   * `_breakPlaceCombo` / `_resetPlaceCombo` 全槽作废（断连 / 换关绝不迟发过时连击）。
    */
-  private _placePendingTier = 0;
-  private _placePendingRow = 0;
-  private _placePendingCol = 0;
+  private readonly _pendingCombos: {
+    active: boolean;
+    batchId: number;
+    streak: number;
+    tier: number;
+    kind: number;
+    row: number;
+    col: number;
+  }[] = Array.from({ length: 4 }, () => ({
+    active: false,
+    batchId: -1,
+    streak: 0,
+    tier: 0,
+    kind: 0,
+    row: -1,
+    col: -1,
+  }));
   /**
    * **[WXG-T-1230] 本局（普通关）最高归位连击峰值** — 结算木牌连击小字与 `level:cleared`
    * `maxCombo` 钩子的真源。`_armPlaceCombo` 推进后只增不减；`_breakPlaceCombo` 断连**不清**
@@ -945,11 +961,19 @@ export class BeadsGame {
         const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
         // [WXG-T-1194 · v2.17] 高音等响度微减益：随 rate 升高 volume 单调不增
         // （`placeVolumeForRate(finalRate)`），材质音量乘子叠乘后经 `applyMaterialVolume` 钳位。
+        // [WXG-T-1286 · v2.24] 大批末拍叠 `AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL`（1.12）重音，
+        // 经 `applyMaterialVolume` 钳 `[0.5, 1.0]` 防爆音；抽稀地板改自适应
+        // `placeCadenceForBatch(batchSize).minIntervalSec`（末拍仍 `0` 强制放行）。
         const finalRate = applyMaterialAudioRate(rate, profile.place.rateMul);
+        const size = batchSize ?? 1;
+        const lastAccent =
+          lastInBatch === true && size >= IMPACT_TIER_BIG_MIN ? AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL : 1;
         self._sfx(AUDIO_CLIP_PLACE, {
           rate: finalRate,
-          minInterval: lastInBatch ? 0 : AUDIO_PLACE_BEAT_MIN_INTERVAL,
-          volume: applyMaterialVolume(profile.place.volumeMul * placeVolumeForRate(finalRate)),
+          minInterval: lastInBatch ? 0 : placeCadenceForBatch(size).minIntervalSec,
+          volume: applyMaterialVolume(
+            profile.place.volumeMul * placeVolumeForRate(finalRate) * lastAccent,
+          ),
         });
         const kind = hapticForBatchImpact(order ?? 0, lastInBatch === true, batchSize ?? 1, profile);
         if (kind !== null) self._emit('haptic:trigger', { kind });
@@ -973,6 +997,10 @@ export class BeadsGame {
       onIronDing() {
         self._sfx(AUDIO_CLIP_CLEAR);
         self._emit('haptic:trigger', { kind: 'success' });
+      },
+      // [WXG-T-1286 · spec §3.3] 末珠真实触底帧引爆待点火动作拍连击（与触底拍/冲击环同帧）。
+      onPlaceBatchLanded(batchId, row, col) {
+        self._onPlaceBatchLanded(batchId, row, col);
       },
     });
     this._board = new BoardCameraController({
@@ -1037,7 +1065,13 @@ export class BeadsGame {
       },
       triggerTrayFullAlert() { self._triggerTrayFullAlert(); },
       // `[WXG-T-1153 · TODO-FLOW-06]` 盘内直填退场门（直填 = 首次「体验盘内整片直填」完成）。
-      onDirectFillCompleted(placedCount: number) { self._onOnboardingDirectFill(placedCount); },
+      // [WXG-T-1286 · spec §3.3] 同批回传动作拍锚点（末落格坐标 + 是否有飞行在途）。
+      onDirectFillCompleted(placedCount: number, lastRow?: number, lastCol?: number, pushedFlight?: boolean) {
+        self._onOnboardingDirectFill(placedCount);
+        if (placedCount > 0 && self._mode === 'normal' && lastRow !== undefined && lastCol !== undefined) {
+          self._armPlaceActionBeat(lastRow, lastCol, self._fx.activeBatchId, pushedFlight === true);
+        }
+      },
     });
     this._controls = new ControlMap({
       get phase() { return self._machine.current; },
@@ -2020,6 +2054,17 @@ export class BeadsGame {
       this._fx.pushTrayLand(verdict.slot);
       this._fx.pushBoardToTray(row, col, verdict.slot, verdict.colorIdx, flightOrder, flightCount);
       this._clockArmed = true; // [WXG-T-1084] 取回生效（盘面减少 = 走了一步）⇒ 起跑
+      // [WXG-T-1286 · spec §3.3 Q1=A] 盘→托取回在**活跃连击期**内续半窗：首颗（单颗取回
+      // 与整组取回 `flightOrder === 0`；整组只续一次）且普通模式有活跃 streak ⇒
+      // `_placeWindow = min(COMBO_WINDOW_S, +COMBO_RETRIEVE_EXTEND_S)`。零增 streak、零发事件。
+      if (
+        flightOrder === 0 &&
+        this._mode === 'normal' &&
+        this._placeStreak > 0 &&
+        this._placeWindow > 0
+      ) {
+        this._placeWindow = Math.min(COMBO_WINDOW_S, this._placeWindow + COMBO_RETRIEVE_EXTEND_S);
+      }
       this._emit('tray:stored', {
         slot: verdict.slot,
         colorIdx: verdict.colorIdx,
@@ -3834,43 +3879,96 @@ export class BeadsGame {
   }
 
   /**
-   * **[WXG-T-434] 归位连击：一次正确落子推进 streak / 重置窗口 / 升档即播特效。**
+   * **[WXG-T-1286 · spec §3.3] 归位连击动作拍：一批有效落子（含托盘批量落子与盘内直填）= `+1`。**
    *
-   * 纯感官：⛔ 不算分、不乘倍率、⛔ 不上 HUD。档位阈值 = §3.10 C3 `COMBO_STREAK_TIERS`
-   * （经 `tierForStreak` 复用）、窗口 = C2 `COMBO_WINDOW_S` ⇒ **零新常量**。
-   * `combo:up.multiplier` 在普通模式**恒发 1**（无倍率语义；⛔ 不改 §4 字段集合）。
+   * 替代旧 `[WXG-T-434]` 逐颗 `_armPlaceCombo` + 批末 `_flushPlaceCombo`（Q1=A 拍板）：
+   * 第 0 帧只**判定动作拍类型**并写入待点火队列（或无飞行退化时当帧点火），
+   * 连击特效 / 工艺飘字 / `combo:up` 严格在**末珠真实触底帧**同步点火（K-052：触底时刻属玩法时序）。
+   * 纯感官：⛔ 不算分、不乘倍率、⛔ 不上 HUD（`combo:up.multiplier` 恒发 1，D6）；
+   * 峰值 `_maxPlaceCombo` 第 0 帧即得真实值（`level:cleared` / `clearMaxCombo` / 崩溃快照直读）。
+   * 仅普通模式（冲刺按颗计分零改动，走 `_sprint.onPlaced()` 原腿）。
    */
-  private _armPlaceCombo(row: number, col: number): void {
+  private _armPlaceActionBeat(row: number, col: number, batchId: number, pushedFlight: boolean): void {
+    if (this._mode !== 'normal') return;
     this._placeWindow = COMBO_WINDOW_S;
     this._placeStreak += 1;
     // `[WXG-T-1230]` 峰值只增不减（断连 / 清 streak 都不动它，见 `_breakPlaceCombo`）。
     if (this._placeStreak > this._maxPlaceCombo) this._maxPlaceCombo = this._placeStreak;
+    // 判定动作拍类型（Q1=A）：升档 > `+3` 里程碑 > 高档续连脉冲 > Lv1 仅飘字 > streak 1 不入队。
     const tier = tierForStreak(this._placeStreak);
+    let kind = 0;
     if (tier > this._placeTier) {
       this._placeTier = tier;
-      // 只记账，不 emit：见 `_placePendingTier` 注释（同帧音频预算）。
-      if (tier > this._placePendingTier) {
-        this._placePendingTier = tier;
-        this._placePendingRow = row;
-        this._placePendingCol = col;
+      kind = 1; // tierUp
+    } else if (
+      tier >= 3 &&
+      this._placeStreak > COMBO_STREAK_TIERS[2] &&
+      (this._placeStreak - COMBO_STREAK_TIERS[2]) % COMBO_MILESTONE_STEP === 0
+    ) {
+      kind = 2; // milestone（×10/13/16…）
+    } else if (tier >= 2) {
+      kind = 3; // pulse（Lv2/Lv3 续连微光 + 飘字，不重发 combo:up）
+    } else if (tier === 1) {
+      kind = 4; // toastOnly（如 `×3` 仅弹飘字）
+    }
+    if (kind <= 0 || this._machine.current !== 'playing') return;
+    if (pushedFlight) {
+      // 写入待点火队列（末珠触底帧引爆）：空槽优先；满槽（理论上单帧多批并发才可能）
+      // 覆写 0 号槽（保守最旧，K-249 判例同型）。
+      let slot = this._pendingCombos[0]!;
+      for (let i = 0; i < this._pendingCombos.length; i++) {
+        const s = this._pendingCombos[i]!;
+        if (!s.active) {
+          slot = s;
+          break;
+        }
       }
+      slot.active = true;
+      slot.batchId = batchId;
+      slot.streak = this._placeStreak;
+      slot.tier = tier;
+      slot.kind = kind;
+      slot.row = row;
+      slot.col = col;
+    } else {
+      // 池满退化无飞行（`pushedFlight === false`）⇒ 当帧立即点火。
+      this._fireComboBeat(kind, this._placeStreak, tier, row, col);
     }
   }
 
   /**
-   * **[WXG-T-434] 把本批最高档的归位连击真正发出去**（特效 + `combo:up`）。
-   * 调用点 = `_placeSelected` 组填充循环**之后**（一批落子 = 一次连击升级）。
+   * **[WXG-T-1286 · spec §3.3] 触底帧点火**（`onPlaceBatchLanded` / 无飞行退化共调）：
+   * 必调工艺飘字；tierUp / milestone 加三档 VFX + 同帧防重的 `combo:up`；pulse 只弹微脉冲。
    */
-  private _flushPlaceCombo(): void {
-    const tier = this._placePendingTier;
-    if (tier <= 0) return;
-    this._placePendingTier = 0;
-    // 同帧只响一次（`fillBoard` 式的同帧批量落子会连升三档 ⇒ 挤掉同帧面板音）。
-    if (this._placeUpFrame === this._frameSeq) return;
-    this._placeUpFrame = this._frameSeq;
-    const spec = comboVfxSpec(tier);
-    if (spec) this._fx.armCombo(spec, this._placePendingRow, this._placePendingCol);
-    this._emit('combo:up', { streak: this._placeStreak, multiplier: 1, tier });
+  private _fireComboBeat(kind: number, streak: number, tier: number, row: number, col: number): void {
+    this._fx.armComboToast(streak, tier, row, col);
+    if (kind === 1 || kind === 2) {
+      const spec = comboVfxSpec(tier);
+      if (spec) this._fx.armCombo(spec, row, col);
+      // 同帧只响一次（`_placeUpFrame` 判例沿用：A05-18 同帧音频预算）。
+      if (this._placeUpFrame !== this._frameSeq) {
+        this._placeUpFrame = this._frameSeq;
+        this._emit('combo:up', { streak, multiplier: 1, tier });
+      }
+    } else if (kind === 3) {
+      this._fx.armComboPulse(tier, row, col);
+    }
+    // kind === 4：仅飘字（toastOnly）。
+  }
+
+  /**
+   * **[WXG-T-1286 · spec §3.3] 末珠真实触底帧引爆**（`FeedbackFxHost.onPlaceBatchLanded`）：
+   * 按 `batchId` 配对取出待点火槽并作废；非 `playing`（过关 / 失败 / 换关同帧竞态）直接丢弃
+   * ⛔ 不补发过时连击。
+   */
+  private _onPlaceBatchLanded(batchId: number, row: number, col: number): void {
+    for (let i = 0; i < this._pendingCombos.length; i++) {
+      const slot = this._pendingCombos[i]!;
+      if (!slot.active || slot.batchId !== batchId) continue;
+      slot.active = false;
+      if (this._machine.current !== 'playing') continue;
+      this._fireComboBeat(slot.kind, slot.streak, slot.tier, row, col);
+    }
   }
 
   /**
@@ -3882,7 +3980,8 @@ export class BeadsGame {
     this._placeStreak = 0;
     this._placeWindow = 0;
     this._placeTier = 0;
-    this._placePendingTier = 0;
+    // [WXG-T-1286 · spec §3.3] 断连 ⇒ 待点火队列全槽作废（绝不迟发过时连击）。
+    for (let i = 0; i < this._pendingCombos.length; i++) this._pendingCombos[i]!.active = false;
     if (live) this._emit('combo:break', { reason });
   }
 
@@ -3894,7 +3993,8 @@ export class BeadsGame {
     this._placeStreak = 0;
     this._placeWindow = 0;
     this._placeTier = 0;
-    this._placePendingTier = 0;
+    // [WXG-T-1286 · spec §3.3] 换关 ⇒ 待点火队列全槽作废（旧盘连击不得渗入新盘）。
+    for (let i = 0; i < this._pendingCombos.length; i++) this._pendingCombos[i]!.active = false;
     // `[WXG-T-1230]` 峰值属**单局**：换关 / 重开 / 开冲刺整体归零（断连不清，唯此处清）。
     this._maxPlaceCombo = 0;
   }
@@ -4744,6 +4844,10 @@ export class BeadsGame {
         }
         // [WXG-T-1153 · TODO-FLOW-06] 本批实际落格数（自主退场门计数口径）。
         let placedCount = 0;
+        // [WXG-T-1286 · spec §3.3] 动作拍锚点：整批结束只判一次（末落格 + 是否有飞行在途）。
+        let lastRow = -1;
+        let lastCol = -1;
+        let pushedAnyFlight = false;
         for (let i = 0; i < cells.length; i++) {
           const c = cells[i]!;
           // 逐颗：从组块尾部取珠（块尾离格 ⇒ 紧凑不变式保持）。
@@ -4771,12 +4875,13 @@ export class BeadsGame {
           // ⛔ 撤销修正二批的「环号 + 同环同时」：用户明确改口径为**按落珠顺序**逐颗延迟。
           // 「由近及远」仍成立 —— `planGroupFill` 的填充序本身 = 被点格 + BFS 由近及远。
           this._fx.pushGroupLand(c.row, c.col, i);
-          this._fx.pushTrayToBoard(slot, c.row, c.col, colorIdx, i, cells.length);
+          if (this._fx.pushTrayToBoard(slot, c.row, c.col, colorIdx, i, cells.length)) {
+            pushedAnyFlight = true;
+          }
+          lastRow = c.row;
+          lastCol = c.col;
           this._emit('bead:placed', { row: c.row, col: c.col, colorIdx, slot });
           placedCount++;
-
-          // [WXG-T-434] 归位连击（普通模式 · 纯感官）：与冲刺腿并列、互不干扰。
-          if (this._mode === 'normal') this._armPlaceCombo(c.row, c.col);
 
           if (this._mode === 'sprint') {
             const score = this._sprint.onPlaced();
@@ -4825,8 +4930,11 @@ export class BeadsGame {
           const last = cells[cells.length - 1]!;
           this._armSmartSelect(1, last.row, last.col, -1);
         }
-        // [WXG-T-434] 本批落子结束 ⇒ 发一次最高档归位连击（组填充同批只响一次）。
-        this._flushPlaceCombo();
+        // [WXG-T-1286 · spec §3.3] 整批结束判一次动作拍（替代旧逐颗 `_armPlaceCombo` +
+        // `_flushPlaceCombo`）：待末珠触底帧引爆；池满退化（无飞行）当帧立即点火。
+        if (placedCount > 0 && this._mode === 'normal') {
+          this._armPlaceActionBeat(lastRow, lastCol, this._fx.activeBatchId, pushedAnyFlight);
+        }
         this._conservation.check('托盘落子 place'); // 每填一格必少一珠，混色重排写坏即报
         return true;
       }
@@ -5236,6 +5344,14 @@ export class BeadsGame {
   /** S7 连击特效状态（暴露给测试；只读）。`null` = 当前无特效。 */
   get comboVfx(): { kind: ComboVfxKind; tier: number; elapsedMs: number } | null {
     return this._fx.comboVfx;
+  }
+
+  /**
+   * [WXG-T-1286 · 用户授权随迁] 排空本单新增连击表现池（工艺飘字 + 续连微脉冲）——
+   * 封箱夹具静态帧回归零漂移前提，见 `FeedbackFx.clearComboPresentations` 头注。
+   */
+  clearComboPresentations(): void {
+    this._fx.clearComboPresentations();
   }
 
   /**

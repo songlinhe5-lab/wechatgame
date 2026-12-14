@@ -22,6 +22,7 @@ import {
   FACET4_STYLE_ID,
   FLIGHT_POOL_MAX,
   IMPACT_POOL_MAX,
+  COMBO_TOAST_POOL_MAX,
   POWERUP_FREE_USES,
   GROUP_LAND_MAX,
   SOLVER_MAX_CELLS,
@@ -666,6 +667,27 @@ export interface BeadsSnapshot {
   rippleCenterCol: number;
   rippleElapsedMs: number;
   /**
+   * [WXG-T-1286 · beads-phase2-combo-audio-sync spec §3.4] 短瞬工艺飘字定长池
+   * （`COMBO_TOAST_POOL_MAX` = 4 槽，真源 = `FeedbackFx` 计时 ⇒ FX 分片）。
+   * 槽序 = 池内活跃序（`comboToastCount` 个活跃槽连续前置）；`progress` 0..1、
+   * 播完自清；`streak/tier` 供文案取数（`comboToastText`，D6：零分数/零倍率）。
+   * 静态默认帧 `comboToastCount = 0` ⇒ 零图元零漂移。
+   */
+  comboToastCount: number;
+  comboToastStreaks: number[];
+  comboToastTiers: number[];
+  comboToastRows: number[];
+  comboToastCols: number[];
+  comboToastProgress: number[];
+  /**
+   * [WXG-T-1286 · spec §3.4] 高档续连微脉冲单槽（Lv2/Lv3 续连轻量光环，200ms）。
+   * `-1` = 非激活；静态默认帧 `progress = 0` ⇒ 零图元零漂移。
+   */
+  comboPulseProgress: number;
+  comboPulseTier: number;
+  comboPulseRow: number;
+  comboPulseCol: number;
+  /**
    * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
    * 真源 = `BeadsGame._locateCooldownMs` / `LOCATE_HINT_COOLDOWN_MS` ⇒ play 片）。
    * 非 playing 恒 0；视图只读（L5）。
@@ -967,6 +989,17 @@ function createFxShard(): SnapshotFx {
     rippleCenterRow: -1,
     rippleCenterCol: -1,
     rippleElapsedMs: -1,
+    // [WXG-T-1286 · spec §3.4] 工艺飘字池（定长 4 槽预分配）+ 续连微脉冲单槽（初始全空）。
+    comboToastCount: 0,
+    comboToastStreaks: new Array<number>(COMBO_TOAST_POOL_MAX).fill(0),
+    comboToastTiers: new Array<number>(COMBO_TOAST_POOL_MAX).fill(0),
+    comboToastRows: new Array<number>(COMBO_TOAST_POOL_MAX).fill(-1),
+    comboToastCols: new Array<number>(COMBO_TOAST_POOL_MAX).fill(-1),
+    comboToastProgress: new Array<number>(COMBO_TOAST_POOL_MAX).fill(0),
+    comboPulseProgress: 0,
+    comboPulseTier: 0,
+    comboPulseRow: -1,
+    comboPulseCol: -1,
   };
 }
 
