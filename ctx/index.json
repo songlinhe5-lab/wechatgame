@@ -119830,17 +119830,17 @@
     },
     {
       "path": "production/release/beads/self-audit-report-draft.md",
-      "tokens": 1779,
-      "lines": 89,
-      "sha256": "ff75bcbc674c6bc3714a5758fe0216994f25d31a93e8089cc2c8f50127305c37",
+      "tokens": 2256,
+      "lines": 96,
+      "sha256": "8901c2142261daf92109d4685628b998debcc849e9c37fa0c317f6ac13d8cf13",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《游戏自审自查报告》草稿（千面拼豆）",
           "level": 1,
           "startLine": 1,
-          "endLine": 90,
-          "tokens": 1760,
+          "endLine": 97,
+          "tokens": 2237,
           "summary": "用途：微信小游戏提审所需资质文件之一（个人主体须交《计算机软件著作权登记证书》+ 本报告）。",
           "keywords": [
             "游戏自审自查",
@@ -119853,8 +119853,8 @@
           "anchor": "§报告正文（打印这一段）",
           "level": 2,
           "startLine": 11,
-          "endLine": 76,
-          "tokens": 1139,
+          "endLine": 78,
+          "tokens": 1315,
           "summary": "游戏自审自查报告",
           "keywords": [
             "报告正文",
@@ -119864,14 +119864,14 @@
         {
           "anchor": "§事实项的仓库核查依据（不必打印）",
           "level": 2,
-          "startLine": 77,
-          "endLine": 90,
-          "tokens": 354,
-          "summary": "不调用登录与用户信息接口 全仓搜 wx.login / getUserInfo / getUserProfile / g",
+          "startLine": 79,
+          "endLine": 97,
+          "tokens": 654,
+          "summary": "不调用登录与用户信息接口 全仓搜 wx.login / getUserProfile / getUserInfo / g",
           "keywords": [
             "login",
-            "getUserInfo",
             "getUserProfile",
+            "getUserInfo",
             "事实项的仓库",
             "核查依据",
             "不必打印"
