@@ -3,7 +3,7 @@
  * 宿主（微信/抖音等）通过 `PlatformConfig.adUnitIds` 把这些逻辑名映射为真实 adUnitId。
  */
 
-import type { PlatformConfig } from '../../framework/index';
+import type { GameServices, PlatformConfig } from '../../framework/index';
 export const BEADS_AD_PLACEMENTS = {
   failContinue: 'fail-continue',
   trayExpand: 'tray-expand',
@@ -20,6 +20,27 @@ export const BEADS_AD_PLACEMENTS = {
 } as const;
 
 export type BeadsAdPlacement = (typeof BEADS_AD_PLACEMENTS)[keyof typeof BEADS_AD_PLACEMENTS];
+
+/**
+ * 位级广告可用守卫（WXG-T-1268 真机裁定 A「无死入口」单源）：
+ * - 宿主显式声明无激励 API（`rewardedAdAvailable === false`）⇒ 不可用；
+ * - 真小游戏宿主按位查 `capabilities.ads.isPlacementEnabled`（空 `adUnitId` ⇒ false）；
+ * - 非小游戏宿主 / 能力未声明 ⇒ 放行（消费端 `?? true` 保 Node/Web 演示语义，既有判例同口径）。
+ * 各入口的显隐与点击门共用本谓词 ⇒ 口径变更只动这里（原 `_materialTrialAdUsable` /
+ * `trayExpand` / `powerup` / `clearDouble` 各自内联版收拢）。
+ */
+export function isPlacementAdUsable(
+  services: GameServices | null | undefined,
+  placement: string,
+): boolean {
+  if (!services) return true;
+  if (services.rewardedAdAvailable === false) return false;
+  return !(
+    services.platform.isMiniGame &&
+    services.capabilities?.ads &&
+    !services.capabilities.ads.isPlacementEnabled(placement)
+  );
+}
 
 /** 插屏位（§3.11 v2.16 温和自然断点，受 `INTERSTITIAL_*` 三闸频控）。 */
 export const BEADS_INTERSTITIAL_PLACEMENTS = {
