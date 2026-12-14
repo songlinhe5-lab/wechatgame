@@ -180,11 +180,15 @@ export class WeappPlatform extends MiniGamePlatform {
     if (typeof create !== 'function') {
       return new NoopRewardedAdProvider();
     }
+    // `[WXG-T-1268]` 空位守卫：未配 adUnitId ⇒ 不 eager 建实例。否则组装期即调
+    // `wx.createRewardedVideoAd()`（无 id），真机首屏触发库级
+    // `onError: no ad unit id` 噪音（2026-12-14 真机 [wxapplib] 日志实证）。
+    const adUnitId = this._adUnitId;
+    if (typeof adUnitId !== 'string' || adUnitId === '') {
+      return new NoopRewardedAdProvider();
+    }
     try {
-      return new WxgRewardedAdProvider(
-        (opts) => create.call(this._wx, opts),
-        this._adUnitId,
-      );
+      return new WxgRewardedAdProvider((opts) => create.call(this._wx, opts), adUnitId);
     } catch (e) {
       this.log('warn', `[ad] createRewardedVideoAd 抛错：${e}`);
       return new NoopRewardedAdProvider();

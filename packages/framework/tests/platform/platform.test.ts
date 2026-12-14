@@ -221,6 +221,30 @@ describe('WeappPlatform', () => {
     expect(platform.getScreenSize()).toEqual({ width: 390, height: 844, pixelRatio: 3 });
   });
 
+  it('[WXG-T-1268] 空 adUnitId ⇒ createRewardedAdProvider 不建实例返 Noop；配位后照常带 id 创建', () => {
+    const wx = fakeWx() as unknown as Record<string, unknown>;
+    const created: Array<{ adUnitId?: string } | undefined> = [];
+    wx['createRewardedVideoAd'] = (opts?: { adUnitId?: string }) => {
+      created.push(opts);
+      return {
+        onLoad: () => undefined,
+        onError: () => undefined,
+        onClose: () => undefined,
+        load: () => Promise.resolve(),
+        show: () => Promise.resolve(),
+        destroy: () => undefined,
+      };
+    };
+    const bare = new WeappPlatform(wx as never);
+    const noopProvider = bare.createRewardedAdProvider();
+    expect(created).toHaveLength(0); // 修复前：组装期 eager createAd(undefined) ⇒ 库级 onError 噪音
+    expect(noopProvider.isReady()).toBe(false);
+
+    const configured = new WeappPlatform(wx as never, { adUnitId: 'adunit-reward-1' });
+    configured.createRewardedAdProvider();
+    expect(created).toEqual([{ adUnitId: 'adunit-reward-1' }]);
+  });
+
   /**
    * `[WXG-T-447]` 底 inset 基准 = **窗口底**（与 `Viewport` / `menuAnchors` 排版同源）。
    * 旧式 `screenHeight − safeArea.bottom` 只在「窗口贴屏幕底」时才对：窗口一旦止于

@@ -192,11 +192,15 @@ describe('WxgRewardedAdProvider (WXG-T-402)', () => {
     expect(provider).toBeInstanceOf(NoopRewardedAdProvider);
   });
 
-  it('factory returns WxgRewardedAdProvider when API is present', () => {
+  it('[WXG-T-1268] factory 空位返 Noop（不 eager 建实例，防库级 no ad unit id 噪音）；配位仍返 WxgRewardedAdProvider', () => {
     const mock = mockWxVideoAd();
     const wx = { createRewardedVideoAd: () => mock } as any;
-    const provider = new WeappPlatform(wx).createRewardedAdProvider();
-    expect(provider).toBeInstanceOf(WxgRewardedAdProvider);
+    expect(new WeappPlatform(wx).createRewardedAdProvider()).not.toBeInstanceOf(
+      WxgRewardedAdProvider,
+    );
+    expect(new WeappPlatform(wx, { adUnitId: 'ad-0' }).createRewardedAdProvider()).toBeInstanceOf(
+      WxgRewardedAdProvider,
+    );
   });
 
   it('factory passes adUnitId through to createRewardedVideoAd', () => {

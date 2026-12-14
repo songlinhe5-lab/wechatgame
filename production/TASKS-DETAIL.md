@@ -16587,3 +16587,18 @@ tick 18.1  引 3.5  空 16.4 ms
 - `pnpm run verify`：**PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`pnpm run ctx:check` 全绿；
 - `pnpm run kb:sync -- --task=WXG-T-1267` 沉淀统计：**新增 0 / 修改 0 / 激活 0 / 归档 0**；
 - **留档提醒**：`dist/cloud-gateway/game-gateway/` 已更新，线上生效前须按 `cloud/gateway/README.md` 经微信开发者工具 GUI「上传并部署：云端安装依赖」更新 `game-gateway`。
+
+## WXG-T-1268
+
+**标题**：空位广告实例 eager 创建噪音修复
+
+**状态**：✅ **完成（2026-12-14，Trae · 执行轨）**
+
+**背景**：0.1.0 无广告开发版真机（鸿蒙 / 基础库 3.18.2）验收时，`[wxapplib]` 日志出现 `Wehot AdCommon … 触发开发者 onError, instance=ad, errMsg=no ad unit id`。排查确认主路径 `DefaultAdService` 有守卫（`_ensureEntry` 空位返 null，不建实例），噪音源自 `compose/app.ts:215` 组装期无条件调用 `WeappPlatform.createRewardedAdProvider()`——旧实现在 `adUnitId` 缺省时仍 eager 调 `wx.createRewardedVideoAd()`（无 id 参数），触发库级 `onError`。行为无害（fail-closed），但污染真机日志且每次启动必现。
+
+**交付**：
+- `packages/framework/src/platform/weapp.ts`：`createRewardedAdProvider()` 增空位守卫——`_adUnitId` 非非空字符串 ⇒ 直接返 `NoopRewardedAdProvider`，⛔ 不再调 `createRewardedVideoAd`；配位路径行为不变（带 `{ adUnitId }` 创建）。
+- `packages/framework/tests/platform/platform.test.ts`：新增回归用例——空位 ⇒ `createRewardedVideoAd` 零调用且 provider `isReady()=false`；配位 ⇒ 恰 1 次且携带正确 `adUnitId`（正向腿防误修）。
+- Cocos 镜像经 `pnpm run framework:sync` 同步。
+
+**验证**：定向 `platform.test.ts` + `ad-service.test.ts` **41/41 绿**；`framework:sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:tasks`、`pnpm run verify` 全量门禁结果见提交。
