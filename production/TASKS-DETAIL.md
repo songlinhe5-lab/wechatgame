@@ -16647,7 +16647,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：beads·匠人订单：3★后可选约束与bot可达性验证
 
-**状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14，Base `99a67173`，建议排在 `WXG-T-1285` 合入后施工）**
+**状态**：✅ **完成（2026-12-14，执行端施工 `ed68ef5a`，待盲审）**
 
 **背景与拍板（2026-12-14 D-5 + 3/3 契约锁定）**：
 - 阶段 2 路线图 `2.7`（`TODO-P1-S4`），在满星（3★）通关后提供确定性高阶挑战与长期收集目标。
@@ -16657,6 +16657,16 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **交付（规划端）**：
 - 跨 IDE 交接三件套：`production/specs/beads-phase2-artisan-orders/{spec,tasks,checklist}.md`。
+
+**交付（执行端 `ed68ef5a`，2026-12-14 · Task 1-6）**：
+- Task 1：`clear-panel.ts` 11 导出——`artisanOrderForLevel`（`fnv1a32('artisan:' + levelId)` 确定性派单；combo-flow 剔除 `fillableTotal < 7`、speed-master 剔除豁免集，候选恒非空）、`evaluateArtisanOrder`（准入门 prevStars≥3 / 非 calm / 非续时 / normal + 四类约束，非有限数安全）、`artisanSpeedTargetSec = max(10, round(T₃×0.80))`、`clearArtisanOrderLabel`（空标题零命令 / 首通「订单达成」/ 复达「徽记」）；零 `Math.random` 零对象 spread。
+- Task 2：`tools/scripts/verify-artisan-orders.mjs`（生产 `BeadsGame` + `greedy-acb`，dt=150ms、生产 450ms 步频与 `BotDriver` 同口径）全池 **207/207 PASS（0 unreachable）**，四类分布 no-powerup 51 / no-expand 52 / speed-master 53 / combo-flow 51 ⇒ `ARTISAN_SPEED_EXEMPT_UIDS` 实测留空（2026-12-14 结论留档代码注释）。
+- Task 3：`BeadsMeta.artisanOrderUids: string[]` 扁平不升 `META_SAVE_VERSION = 3`；`normalizeBeadsMeta` 清洗（非字符串/空白丢弃、保序去重）纳入 `changed`；`MetaState.recordArtisanOrder` 幂等（首次写盘、零发豆）；`mergeBeadsMeta` 走 `unionStringLists` 并集。
+- Task 4：`BeadsGame` level-clear 普通关（`prevStars >= 3`、非从容、非续时、非回放沙盒）判定落账 + `level:cleared` 可选 `artisanOrderKind/artisanOrderFirstComplete`；快照 `PANEL_SHARD_FIELDS` 增两字段（非 normal 恒投影 `''/false`）；`BeadsShell` 详情投影 `detailArtisanOrder`（仅 stars≥3，派单 fillableTotal = `difficultyOf().n`）。
+- Task 5：详情木牌 396×34 只读胶囊（`orderCy = showcaseY + 193` 净空带，未达成暖木 / 已达成烫金，零热区、K-186 全量 `frame*`）；结算第 4 行四级排他（从容 > 匠人订单 > 再快N秒 > 连击小字，同锚 `GOLD_ACCENT`）。
+- Task 6：`tests/artisan-orders.test.ts` 23/23（Scenario 1–5 全覆盖，判据全走生产原语零复制）；定向 6 文件 + `ui-golden` 13/13 零漂移；`framework:sync`（13 文件）+ typecheck + `check:es5spread`（313 文件）+ **verify 26/26**（0 WARN / 0 SKIP / 0 FAIL）。
+- 环境红清除（checklist §5 并发移交，用户 2026-12-14 选③）：实测定位两处环境事实——① Cocos 增量构建不重出 `subpackages/textures`（首跑「完成」但产物分包 mtime 仍 10:51）⇒ 删 gitignore 产物目录强制全量重建；② 无 GUI 会话 Electron Chromium sandbox 初始化失败（GPU process 崩溃 FATAL）⇒ `build-cocos.mjs` 新增 `COCOS_NO_SANDBOX=1` 开关追加 headless 标准 `--no-sandbox`（默认零影响）⇒ `check:cocos-mask` 35 件全绿、verify 26/26；版本腿 1.0.277→**1.0.279**（两次发布档构建）。
+- **知识沉淀**：`kb:sync --task=WXG-T-1231` **新增 0 / 修改 0 / 激活 0 / 归档 0**。沉淀候选（自判，系统细节级）：① 无 GUI 会话 Cocos CLI 构建需 `--no-sandbox`；② 增量构建可能不重出分包纹理（BD-61 变体：产物目录存在即跳过重写）。两则均已留档脚本注释与本节，是否立 K 由盲审后裁定。
 
 ---
 

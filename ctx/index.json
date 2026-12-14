@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "fb3a752e58ec9ef03befd0574b8b012a8f2c625840d865fece1aa74557faef13",
+      "sha256": "442096e0e2f9b122e9c543e986a35414ec51b765a9397314b1979ac7556ca0f8",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 595029 16778 normal",
+          "summary": "1 production/TASKS-DETAIL.md 595930 16788 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "e8214eeba1c5d2d7eacb1221adc73bbd0ed0c7aef9ea6f2fc1d69bf5b201694d",
+      "sha256": "c4e33dfbe892173fdd1528640bd17bcb2c933a4221d96067b32733e16dd3c547",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 558 行 / 180157 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 558 行 / 180222 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16778 行 / 595029 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16788 行 / 595930 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16779 · §WXG-T-1264=16514+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16789 · §WXG-T-1264=16514+21 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81882,17 +81882,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 595029,
-      "lines": 16778,
-      "sha256": "82b6906886508f03db49cb7b1206cc9162bf83c59acb801a5190988147a64ae0",
+      "tokens": 595930,
+      "lines": 16788,
+      "sha256": "63b09ef982ef1856a600fad0a07728e841c3587ffda73ccede66254c90d5d335",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16779,
-          "tokens": 595012,
+          "endLine": 16789,
+          "tokens": 595913,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102484,8 +102484,8 @@
           "anchor": "§WXG-T-1231",
           "level": 2,
           "startLine": 16646,
-          "endLine": 16662,
-          "tokens": 506,
+          "endLine": 16672,
+          "tokens": 1407,
           "summary": "标题：beads·匠人订单：3★后可选约束与bot可达性验证",
           "keywords": [
             "WXG",
@@ -102496,8 +102496,8 @@
         {
           "anchor": "§WXG-T-1232",
           "level": 2,
-          "startLine": 16663,
-          "endLine": 16672,
+          "startLine": 16673,
+          "endLine": 16682,
           "tokens": 120,
           "summary": "标题：beads·从容一局：连败2次1★时钟+20%封顶与§3.5/3.7变更",
           "keywords": [
@@ -102509,8 +102509,8 @@
         {
           "anchor": "§WXG-T-1270",
           "level": 2,
-          "startLine": 16673,
-          "endLine": 16693,
+          "startLine": 16683,
+          "endLine": 16703,
           "tokens": 1111,
           "summary": "标题：阶段2首单：道具价格梯度落码(150/80/60)与从容一局交接包",
           "keywords": [
@@ -102520,8 +102520,8 @@
         {
           "anchor": "§WXG-T-1271",
           "level": 2,
-          "startLine": 16694,
-          "endLine": 16710,
+          "startLine": 16704,
+          "endLine": 16720,
           "tokens": 877,
           "summary": "背景：主包/分包规划分析（2026-12-14）实测 textures 分包 3.9 MB，其中 ui_dialog_b",
           "keywords": [
@@ -102533,8 +102533,8 @@
         {
           "anchor": "§WXG-T-1272",
           "level": 2,
-          "startLine": 16711,
-          "endLine": 16730,
+          "startLine": 16721,
+          "endLine": 16740,
           "tokens": 1275,
           "summary": "背景：WXG-T-1271 量化后基线（v1.0.275）= 主包 2292.2 KB + textures 分包 12",
           "keywords": [
@@ -102545,8 +102545,8 @@
         {
           "anchor": "§WXG-T-1273",
           "level": 2,
-          "startLine": 16731,
-          "endLine": 16748,
+          "startLine": 16741,
+          "endLine": 16758,
           "tokens": 833,
           "summary": "性质：纯规划与拍板记录（零代码改动、零 L0/§3 冻结常量直接改动；后续 §3.10 / §3.12 变更走对应工程交",
           "keywords": [
@@ -102559,8 +102559,8 @@
         {
           "anchor": "§WXG-T-1285",
           "level": 2,
-          "startLine": 16749,
-          "endLine": 16767,
+          "startLine": 16759,
+          "endLine": 16777,
           "tokens": 713,
           "summary": "Feature：beads-phase2-impact-and-flight-feel · Base Commit：cc",
           "keywords": [
@@ -102575,8 +102575,8 @@
         {
           "anchor": "§WXG-T-1286",
           "level": 2,
-          "startLine": 16768,
-          "endLine": 16779,
+          "startLine": 16778,
+          "endLine": 16789,
           "tokens": 679,
           "summary": "Feature：beads-phase2-combo-audio-sync · Base Commit：7413fed7",
           "keywords": [
@@ -102592,9 +102592,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 180157,
+      "tokens": 180222,
       "lines": 558,
-      "sha256": "4e82013ac52eaa25f8e17ea4080bfb2da1146a662b1517b0ea980c2fa7f8dc49",
+      "sha256": "d4151c3a22d5ca22cd8884b4a3b077614e2ef14acdf2adee5eb165e3f7145e62",
       "tier": "hot",
       "sections": [
         {
@@ -102602,7 +102602,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 559,
-          "tokens": 180148,
+          "tokens": 180213,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -104927,9 +104927,9 @@
     },
     {
       "path": "production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md",
-      "tokens": 9163,
+      "tokens": 9185,
       "lines": 357,
-      "sha256": "c77e7c1e1b91bc255d379d0aa8cd150fd8c771a61beeed95a2d0c1a6c735dc2f",
+      "sha256": "46611c4ffb492ab857d960cb4f52356de3c2be370de1fb65f246778f114480c5",
       "tier": "normal",
       "sections": [
         {
@@ -104937,7 +104937,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 358,
-          "tokens": 9141,
+          "tokens": 9164,
           "summary": "项目：games/beads · 性质：一期规划与拍板记录（§3 冻结常量仍须走变更单） · 日期：2026-12-10",
           "keywords": [
             "§3",
@@ -105236,7 +105236,7 @@
           "level": 2,
           "startLine": 270,
           "endLine": 324,
-          "tokens": 1942,
+          "tokens": 1965,
           "summary": "编号采用 TODO-P1-*（与 2026-12-01 规划同风格），并已一一对应登记至 production/BACK",
           "keywords": [
             "TODO",
@@ -105264,7 +105264,7 @@
           "level": 3,
           "startLine": 284,
           "endLine": 293,
-          "tokens": 659,
+          "tokens": 681,
           "summary": "TODO-P1-S1 WXG-T-1228 道具价格梯度：bot 复跑 powerups-v2 §5.3 逐关「不赚豆」",
           "keywords": [
             "§5.3",
@@ -105776,9 +105776,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 3942,
+      "tokens": 3953,
       "lines": 98,
-      "sha256": "307829b975d87b6ca28221d56c8ce0f6e38430d57a985a081ace352f91af89d2",
+      "sha256": "3138bff9ffc330ac7d17b00c2dc019be65e0465efacf87485878b1c7ae271359",
       "tier": "normal",
       "sections": [
         {
@@ -105786,7 +105786,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 99,
-          "tokens": 3920,
+          "tokens": 3930,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105827,7 +105827,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 92,
-          "tokens": 2493,
+          "tokens": 2504,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105873,7 +105873,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 75,
-          "tokens": 1288,
+          "tokens": 1298,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -143510,17 +143510,17 @@
     },
     {
       "path": "production/specs/beads-phase2-artisan-orders/checklist.md",
-      "tokens": 1057,
-      "lines": 33,
-      "sha256": "b7127e781be23a71e0bf46a420bea16bf042648c0b7156d008f29253f4fb19dd",
+      "tokens": 1368,
+      "lines": 35,
+      "sha256": "5a39f7126ab69b7c20bdbca270330a6be673ee08e365d16ab10d60ffc1789212",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 阶段 2 第三单——「匠人订单」满星后再玩约束与 207 关 Bot 可达性闭环",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 1024,
+          "endLine": 36,
+          "tokens": 1335,
           "summary": "关联：production/specs/beads-phase2-artisan-orders/spec.md ｜ ta",
           "keywords": [
             "Checklist",
@@ -143537,7 +143537,7 @@
           "startLine": 5,
           "endLine": 10,
           "tokens": 219,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
           "keywords": [
             "§4",
             "spec",
@@ -143553,7 +143553,7 @@
           "startLine": 11,
           "endLine": 16,
           "tokens": 152,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -143567,9 +143567,9 @@
           "anchor": "§3 207 关 Bot 可达性、测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 17,
-          "endLine": 25,
-          "tokens": 187,
-          "summary": "[ ] tools/scripts/verify-artisan-orders.mjs 已实跑全库 207 关并输出 2",
+          "endLine": 27,
+          "tokens": 273,
+          "summary": "[x] tools/scripts/verify-artisan-orders.mjs 已实跑全库 207 关并输出 2",
           "keywords": [
             "Bot",
             "tools",
@@ -143582,10 +143582,10 @@
         {
           "anchor": "§4 Cocos 镜像",
           "level": 2,
-          "startLine": 26,
-          "endLine": 28,
+          "startLine": 28,
+          "endLine": 30,
           "tokens": 23,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "Cocos",
             "pnpm",
@@ -143598,10 +143598,10 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 34,
-          "tokens": 350,
-          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "startLine": 31,
+          "endLine": 36,
+          "tokens": 575,
+          "summary": "[x] production/TASKS.md、production/TASKS-DETAIL.md、productio",
           "keywords": [
             "PASS",
             "production",
@@ -143912,7 +143912,7 @@
       "path": "production/specs/beads-phase2-artisan-orders/tasks.md",
       "tokens": 2765,
       "lines": 112,
-      "sha256": "515a68879b567e5de834e6b309f55443cfc201096c02db8f4f3690defdba5898",
+      "sha256": "fe4fde423eed896b24000ef3b41c5ba4e4fce65ad8102501de17fc2729686b98",
       "tier": "normal",
       "sections": [
         {
@@ -143953,7 +143953,7 @@
           "startLine": 24,
           "endLine": 103,
           "tokens": 2061,
-          "summary": "[ ] Task 1：纯逻辑订单池、确定性派单与判定引擎（clear-panel.ts）",
+          "summary": "[x] Task 1：纯逻辑订单池、确定性派单与判定引擎（clear-panel.ts）",
           "keywords": [
             "SubTasks",
             "Task",

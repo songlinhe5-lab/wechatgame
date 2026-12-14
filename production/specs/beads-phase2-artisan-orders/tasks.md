@@ -23,7 +23,7 @@
 
 ## SubTasks
 
-- [ ] **Task 1：纯逻辑订单池、确定性派单与判定引擎（`clear-panel.ts`）**
+- [x] **Task 1：纯逻辑订单池、确定性派单与判定引擎（`clear-panel.ts`）**
   - **目标文件**：
     - `games/beads/src/systems/clear-panel.ts`
   - **具体改法**：
@@ -33,7 +33,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/clear-panel.test.ts`
 
-- [ ] **Task 2：207 关全池 Bot 可达性核验脚本与 `ARTISAN_SPEED_EXEMPT_UIDS` 实证回填**
+- [x] **Task 2：207 关全池 Bot 可达性核验脚本与 `ARTISAN_SPEED_EXEMPT_UIDS` 实证回填**
   - **目标文件**：
     - `tools/scripts/verify-artisan-orders.mjs`（新增）
     - `games/beads/src/systems/clear-panel.ts`（按实测回填 `ARTISAN_SPEED_EXEMPT_UIDS`）
@@ -47,7 +47,7 @@
   - **验证命令**：
     - `node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs tools/scripts/verify-artisan-orders.mjs`
 
-- [ ] **Task 3：`BeadsMeta` 徽记持久化、`MetaState` 零发豆记账与 CRDT 并集云合并**
+- [x] **Task 3：`BeadsMeta` 徽记持久化、`MetaState` 零发豆记账与 CRDT 并集云合并**
   - **目标文件**：
     - `games/beads/src/game/meta-save-schema.ts`
     - `games/beads/src/game/meta-state.ts`
@@ -59,7 +59,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/meta-state.test.ts tests/cloud-sync.test.ts`
 
-- [ ] **Task 4：`BeadsGame` 通关判定、事件钩子、快照投影与 `BeadsShell` 接线**
+- [x] **Task 4：`BeadsGame` 通关判定、事件钩子、快照投影与 `BeadsShell` 接线**
   - **目标文件**：
     - `games/beads/src/game/beads-game-types.ts`
     - `games/beads/src/game/beads-game.ts`
@@ -75,7 +75,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts tests/combo-clear-display.test.ts`
 
-- [ ] **Task 5：详情木牌与结算木牌只读呈现（K-186 缩放 + 零金样漂移）**
+- [x] **Task 5：详情木牌与结算木牌只读呈现（K-186 缩放 + 零金样漂移）**
   - **目标文件**：
     - `games/beads/src/view/meta-types.ts`
     - `games/beads/src/view/meta-level-detail-page.ts`
@@ -87,7 +87,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/meta-level-detail.test.ts tests/detail-pause-assist.test.ts tests/clear-panel.test.ts tests/ui-golden.test.ts`
 
-- [ ] **Task 6：专项单测全覆盖、Cocos 镜像同步与全量门禁**
+- [x] **Task 6：专项单测全覆盖、Cocos 镜像同步与全量门禁**
   - **目标文件**：
     - `games/beads/tests/artisan-orders.test.ts`（新增）
     - `games/beads/tests/{meta-state,cloud-sync,snapshot-shards,snapshot-projection,meta-level-detail}.test.ts`（按需随迁）
