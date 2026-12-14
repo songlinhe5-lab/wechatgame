@@ -16707,3 +16707,34 @@ tick 18.1  引 3.5  空 16.4 ms
 **真机 [R] 复验（用户 2026-12-14，鸿蒙 HL1CHZM + 弱网，vConsole 截图为证）**：① 弱网首屏——`mask 装载腿 = bundle mainres` → `静态位图（主包 mainres）15/15 已装载 → 落 UI blit 层` → `masks=4/4 carrier=on`，首屏腿独立闭合不等分包 ✅；② 位图腿切换——`位图装载腿 = bundle textures` 在 mainres 腿之后发起，`（分包 textures）50/50 已登记 → 二级弹窗/HUD 元素到位图腿`，目检弹窗程序化→9s 位图（木框/纸钮）切换无闪烁错位 ✅；③ 分包预取——弱网下 textures 50/50 于点开弹窗前已齐，与 `parallelPreloadSubpackages` 后台预取一致（旁证；Network 面板直接抓包未做，可选补）✅。无关 WARN 两条如实登记：`cacheList.json no such file`（首启无缓存，正常）、`directAdHostInvoke WeixinJSBridge.on unavailable`（预览版无广告位，已知环境项）。
 
 **[R]③ 补充抓证（模拟器 Network，2026-12-14）**：`subpackages/audio/game.js`（200 / 4.3 kB / Time 2 ms）出现于启动批次（早于 mainres png 组）——但**分辨力弱不作唯一归因**：① 框架 `minigame-platform.ts` 建音频后端时本就 fire-and-forget `loadSubpackage(audio)`（同为启动段）；② 模拟器分包 = 本地 127.0.0.1 读取恒 ≈2 ms，无「预取 vs 按需」时间差。⇒ ③ 维持旁证结案（真机弱网 textures 50/50 先于弹窗 + 产物 game.json 声明已验）；如需直接证据，将来在真机 vConsole Network 页抓 servicewechat 分包请求时序即可。
+
+## WXG-T-1273
+
+- **性质**：纯规划与拍板记录（零代码改动、零 L0/§3 冻结常量直接改动；后续 §3.10 / §3.12 变更走对应工程交接包变更单）
+- **日期**：2026-12-14 · **基线**：`4dabe9ef`
+- **背景与体检发现**：
+  - 现役 `games/beads/src/` 已跑通核心心流与 1400ms 烫熨收尾，但局内四大感官存在明显断点：① 打击感仅等比缩放且 3+ 颗批落窗压缩至 70ms（4 帧），零冲击环/高光闪/邻珠涟漪，且 `WXG-T-243` 放错单槽门吞跨格连点；② 连击 `_flushPlaceCombo` 在点击第 0 帧抢跑（早于飞珠触底 155–175ms）、按颗数累加 1 批满 Lv3 后永久静默、Lv1/Lv3 视觉贫弱且普通关 `combo:up` 音效被静音；③ `WXG-T-1194` 沉静收紧后批落上限 3 拍/70ms、音阶封顶 `1.498×` 且高音反降 18% 音量，`sfx_place` 偏弱，盘→托入木槽零落豆声，三道具共用单条 `sfx_powerup`（当前 base64 ~85–89.5 KB / 120 KB，留 ~30 KB 空间）；④ 飞行珠全程 `scale=1` 无透视缩放与尾迹、S2 清色加秒无 `+Xs` 飞钟反馈、三道具共用单白光斜扫、取消选中/托盘扩容/结算星豆缺微动效。
+- **用户拍板（2026-12-14）**：
+  - **J-D1**：暖木「弹脆」档（严守 §3.8 零位移震屏，靠非均匀挤压回弹 + 冲击环 + 邻珠涟漪 + 轻缩脉冲 + 阶梯短震；复用 `builder.blit(tex,x,y,w,h)` 零改框架）。
+  - **J-D2**：动作拍连击 + 取回半窗续期 + 末珠触底同步点火 + 高档持续脉冲 + 短瞬手作工艺飘字（`×N` / 一气呵成 / 行云流水 `600ms` 轻弹淡出，无分数/倍率/常驻 HUD，守 D6 核心）。
+  - **J-D3**：调参恢复爽感（自适应 2–5 拍流珠、五声音阶拓宽至 `1.682×`、抬升 `sfx_place`、恢复普通关柔和连击和弦）+ 利用 ~30 KB 预算新增 4 条手作真采样（`sfx_tray_land` + 三道具专属音，`AUDIO_CLIP_TOTAL 25→29` 六方原子批）。
+  - **J-D4**：独立落盘 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md`，同步挂接 `2026-12-10` 原规划、`2026-12-14` 上线总控路线图阶段 2（`2.8` 四个交接包）与 `production/BACKLOG.md`（新增 `WXG-T-1274 ~ WXG-T-1284` 共 11 项，并收编既有 `WXG-T-243` 为 `TODO-J1-3`）。
+- **产物**：
+  - `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md`
+  - `production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md`（增量衔接指针）
+  - `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（协同边界 + §0 决策 #10 + 阶段 2 `2.8` 四包清单）
+  - `production/BACKLOG.md`（`WXG-T-1274 ~ WXG-T-1284` + `WXG-T-243` 收编）
+  - `production/TASKS.md` & `production/TASKS-DETAIL.md`（`WXG-T-1273` 登记与校准锚更新至 `WXG-T-1284`）
+
+## WXG-T-1285
+
+- **Feature**：`beads-phase2-impact-and-flight-feel` · **Base Commit**：`cc59597eb72492c38a9dad6c5b3acafec40393fc` · **状态**：🔄 规划就绪 / 待执行端施工（2026-12-14）
+- **收编任务**：`WXG-T-1274`（`TODO-J1-1`）+ `WXG-T-1275`（`TODO-J1-2`）+ `WXG-T-243`（`TODO-J1-3`）+ `WXG-T-1280`（`TODO-J4-1`）
+- **交付交接包**：`production/specs/beads-phase2-impact-and-flight-feel/{spec,tasks,checklist}.md`
+- **核心契约与边界**：
+  - 严格遵守 J-D1（暖木「弹脆」档）与 `§3.8` 零位移震屏；`fillPopEnvelope` 原函数逐字节不动；
+  - 复用 `builder.blit(tex,x,y,w,h)` 原生支持独立 `w/h`，在 `drawFilledBead` tint 臂接入 `scaleX/scaleY`（缺省为 1，静态默认帧 13 态金样与封箱 S3 逐字节零漂移）；
+  - `bead-material-feedback.ts` 追加可选 `impact?` 与 `hapticForBatchImpact`（大批末珠升格 `'medium'`，绝不触发 `'heavy'`）；
+  - `FeedbackFx` 新增 16 槽预分配冲击环池、整盘轻缩脉冲与 1 圈已就位邻珠微涟漪（11 个只读字段全部登记进 `FX_SHARD_FIELDS`，热路径零分配）；`armWrong` 升级为同格 500ms 静默、跨格转调 `armDenied` 无闪烁轻压（收编 `WXG-T-243`）；
+  - `drawFlights` 接入抛物线高度透视缩放 `flightArcScale` 与长距 3 节零分配微光尾迹；
+  - 零新增 `games/beads/src/**/*.ts`、零改动 `.scene/.prefab/.meta`、零改动 `packages/framework/**`、零改动 `systems-index.md §3`。
