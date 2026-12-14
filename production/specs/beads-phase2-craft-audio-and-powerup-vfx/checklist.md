@@ -32,6 +32,19 @@
 - [ ] `[R]` 真机听感与目检（不阻塞代码盲审）：复听 4 条新采样（`sfx_tray_land` 进木槽清脆度与三道具专属音小喇叭可闻度），目检熨贴片 6×6 铜框热波 / 抖豆筛微晃跳落 / 扫豆刷金流线弧的声画同拍与暖木调性
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行）
-- [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1279` / `WXG-T-1281`）、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8c`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1290` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1279` / `WXG-T-1281`）、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8c`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
+- [x] `pnpm run kb:sync -- --task=WXG-T-1290` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 规划/盲审端复核记录
+- **复核轮次与结论**：2026-12-15 一轮独立盲审 **PASS**（审计区间 `525ae631..fd7a344d`，零 P0 / 零 P1，3 条 P2 非阻断记注）。
+- **独立取证摘要**：
+  - 音源真伪复核：`file` + `md5` 核验 4 条新增 raw MP3 均为 ElevenLabs 云端真实采样（44.1 kHz Stereo 128 kbps MPEG-1 L3、4 枚互异 MD5，非 DSP 兜底）；烧入 22050 Hz / 32 kbps 过 S9 截伤门，base64 = `111.4 KB / 120 KB`，估算 PCM = `845.5 KB / 1228.8 KB`。
+  - 定向单测与基线：13 套件 266/266 PASS（含专项 `craft-audio-and-powerup-vfx.test.ts` 19/19、金样 `ui-golden.test.ts` 13/13 零漂移、封箱 `bead-style-seal.test.ts` 12/12 零漂移）；含子进程套件 `powerups-account.test.ts` 于全量 `pnpm run verify` 内同绿（`packages/framework` 69/69 = 797、`games/breakout` 12/12 = 239、`games/beads` 192/192 = 2886 passed | 7 skipped）。
+  - 全量门禁：`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（56s，`check:frozen-values` §3 88 / A 面 77 / B 面 119 零漂移，`check:contracts` 7 文件 116 符号 OK，`framework:sync:check` 与 `cocos:check` OK，`check:es5spread` 314 件 0 违例）。
+  - `kb:sync`：`node tools/scripts/kb-sync.mjs --task=WXG-T-1290` → 活跃 263 / 归档 0 / nextId 267（新增 0 / 修改 0 / 激活 0 / 归档 0）。
+- **P2 非阻断记注与白名单追认**：
+  1. **白名单外既有版本腿追认（K-045）**：`fd7a344d` 带入 `games/beads/package.json`（`1.0.283 → 1.0.284` 共 1 行，与拉取前本机既有构建自增 blob `e2903f99` 逐字节一致），无功能影响，比照 `WXG-T-1231` 追认放行。
+  2. **DSP 兜底配方尾音截断微瑕**：`audio-voices.ts` 中 `sfx_powerup_iron`（480ms）/ `sfx_powerup_brush`（420ms）的纯合成兜底第二音 `startMs=360, durMs=150` 延至 510ms 按总长截尾（不影响 ElevenLabs 真采样主链），留后续微调。
+  3. **材质差分断言深化建议**：`beads-game.ts:1024-1030` 已将 `sfx_tray_land` 完整接入 `resolveBeadMaterialFeedback` 音高/音量调制，后续可在 `craft-audio-and-powerup-vfx.test.ts` 顺手补一条跨材质（`facet-4` vs `jelly`）对比回归断言。
+  4. **真机人工门 `[R]` 保留未勾**：待微信开发者工具/真机实测听感与视觉层次后人工勾销 §4 `[R]`。

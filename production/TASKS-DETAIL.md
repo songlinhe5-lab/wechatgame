@@ -16827,11 +16827,17 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1290
 
-- **名称**：阶段2感官升级包C：4条手作真采样与三道具专属演出交接包 · **状态**：🔄 规划就绪（2026-12-14，Base `7a6dec68`）
+- **名称**：阶段2感官升级包C：4条手作真采样与三道具专属演出交接包 · **状态**：✅ **完成（2026-12-15 · 一轮盲审 PASS）**（Base `7a6dec68` ｜ 规划 `525ae631` ｜ 施工 `fd7a344d`）
 - **收编范围**：`WXG-T-1279`（`TODO-J3-2`：`AUDIO_CLIP_TOTAL 25→29` 六方原子批，新增 `sfx_tray_land` + 三道具专属音 `sfx_powerup_iron/sieve/brush`）+ `WXG-T-1281`（`TODO-J4-2`：三道具纯程序化手作专属演出）。前置包 B `WXG-T-1286` 已于 `7a6dec68` 二轮盲审 PASS 收口，本单直承 `7a6dec68` 开箱施工。
 - **用户拍板（2026-12-14 Q1–Q4 = A）**：
   - Q1=A：顺延 `systems-index.md` 至 **v2.25**（`AUDIO_CLIP_TOTAL = 29`）；
   - Q2=A：授权调用 ElevenLabs Sound Effects API 生 4 条新采样并经 `gen-sfx.mjs --raw-lowpass --kbps 32` 烧入，同时补齐 4 条确定性 DSP 配方过 S8 `CORE_RITUAL` 门（若执行端无外网/API 不可达允许先以 22.05kHz DSP 落盘过 S9 并显式标红 `[R/音频待补采]`）；
   - Q3=A：按三道具分流取代旧全屏白扫（熨贴片 6×6 暖铜压框 + 45° 热波 + 5 枚蒸汽微粒 / 抖豆筛 Phase A 局格 `±2px` 微晃 + Phase B 高拱跳落与微星屑 / 扫豆刷 3 束托盘→盘面暖金流线弧），快照 `powerupFxKind === ''` 保留原 3 层 `drawSweep` 兼容 `scene-vfx.test.ts`；
   - Q4=A：`sfx_tray_land` 1–2 颗取回响 1 声（末珠）、≥3 颗首+末最多 2 声（间隔 ≥40ms），L2 轻木档 `SFX×0.72` 随材质微调，与落子音阶游标/`groupLanding` 硬隔离。
-- **规划交付**：`production/specs/beads-phase2-craft-audio-and-powerup-vfx/{spec,tasks,checklist}.md`（零业务代码改动，待执行端按 `wxgame-handoff-exec` 施工与独立盲审）。
+- **规划交付**：`production/specs/beads-phase2-craft-audio-and-powerup-vfx/{spec,tasks,checklist}.md`。
+- **一轮盲审与收口（2026-12-15 · PASS）**：
+  - 独立审计 `525ae631..fd7a344d` 全量改动：零 P0 / 零 P1；追认 K-045 既有工作树版本腿 `games/beads/package.json`（`1.0.283→1.0.284`）；3 条 P2 非阻断记注见 `checklist.md §6`。
+  - 音源与预算复核：4 条新增 `sfx-raw/*.mp3` 经 `file` + `md5` 核验均为 ElevenLabs 云端真实采样（44.1kHz Stereo 128kbps，4 枚互异 MD5）；烧入 22050Hz/32kbps 过 S9 截伤门，base64 = `111.4 KB / 120 KB`，估算 PCM = `845.5 KB / 1228.8 KB`。
+  - 自动化门禁：定向 13 套件 266/266（含专项 `craft-audio-and-powerup-vfx.test.ts` 19/19、金样 13/13 零漂移、封箱 12/12 零漂移）；`check:frozen-values` OK（§3 88 / A 面 77 / B 面 119 零漂移）；`framework:sync:check` / `cocos:check` / `check:arch` / `check:es5spread` / `check:contracts` 全绿；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（`packages/framework` 797、`games/breakout` 239、`games/beads` 2886 passed | 7 skipped）。
+  - 知识库沉淀：`node tools/scripts/kb-sync.mjs --task=WXG-T-1290` → 活跃 263 / 归档 0 / nextId 267（新增 0 / 修改 0 / 激活 0 / 归档 0）。
+  - 台账核销：已同步核销 `BACKLOG.md` 中 `WXG-T-1279` 与 `WXG-T-1281`，并勾选路线图 `2.8c` 与感官升级规划包 C；`checklist.md §4 [R]` 真机听感/目检保留未勾待真机实测。

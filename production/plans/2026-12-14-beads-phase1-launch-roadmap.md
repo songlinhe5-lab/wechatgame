@@ -70,7 +70,7 @@
 - [ ] **2.8 Track J · 局内感官与爽感升级 v2（`WXG-T-1273`，详见 `2026-12-14-beads-gameplay-juice-upgrade.md`）** 〔P0–P1 · `L` · 工程+音频+QA〕按 4 个垂直交接包推进（打击 / 连击 / 声音 / 动画）：
   - [x] **2.8a 包 A · 核心打击与飞行手感**（`WXG-T-1285` ✅ **完成 2026-12-14 · 一轮盲审 PASS `9a87a56b`**，收编 `WXG-T-1274` `J1-1` / `WXG-T-1275` `J1-2` / `WXG-T-243` `J1-3` / `WXG-T-1280` `J4-1`；定向 12 套件 246/246、金样 13/13 零漂移、`verify` 26/26；交接包 `production/specs/beads-phase2-impact-and-flight-feel/`）〔P0 · `M`〕
   - [x] **2.8b 包 B · 动作拍连击重做与触底声画同拍**（`WXG-T-1286` ✅ **完成 2026-12-14 · 二轮盲审 PASS `ed27df18`**，收编 `WXG-T-1276` `J2-1` / `WXG-T-1277` `J2-2` / `WXG-T-1278` `J3-1` + 包 A `[P2-1]`；定向 14 套件 260/260、金样 13/13 零漂移、`verify` 26/26，`[R]` 真机复听同批验 `1185/1188`；交接包 `production/specs/beads-phase2-combo-audio-sync/`）〔P0 · `M`〕
-  - [ ] **2.8c 包 C · 4 条手作真采样与三道具专属演出**（`WXG-T-1290` 🔄 **规划就绪 2026-12-14 · Base `7a6dec68`**，收编 `WXG-T-1279` `J3-2` `AUDIO_CLIP_TOTAL 25→29` 新增托盘落豆+三道具专属真采样 / `WXG-T-1281` `J4-2` 熨贴片 6×6 铜框热波+抖豆筛弹跳+扫豆刷流线；交接包 `production/specs/beads-phase2-craft-audio-and-powerup-vfx/`）〔P0–P1 · `M`〕
+  - [x] **2.8c 包 C · 4 条手作真采样与三道具专属演出**（`WXG-T-1290` ✅ **完成 2026-12-15 · 一轮盲审 PASS `fd7a344d`**，收编 `WXG-T-1279` `J3-2` `AUDIO_CLIP_TOTAL 25→29` 4 条 ElevenLabs 真采样 base64 111.4KB/120KB、PCM 845.5KB/1228.8KB 过 S8/S9 / `WXG-T-1281` `J4-2` 熨贴片 6×6 铜框热波+抖豆筛微晃跳落+扫豆刷 3 束流线弧；定向 13 套件 266/266、金样 13/13 零漂移、`verify` 26/26，`[R]` 真机听检/目检待实测；交接包 `production/specs/beads-phase2-craft-audio-and-powerup-vfx/`）〔P0–P1 · `M`〕
   - [ ] **2.8d 包 D · 清色奖秒飞钟、界面微动效与感官收口**（`WXG-T-1282` `J4-3` S2 `+Xs` 飞钟弹跳+取消缓落+扩容抽屉+结算星屑/豆数滚动 / `WXG-T-1283` `JV-1` 48×48 零分配性能与频闪守卫 / `WXG-T-1284` `JV-2` 真机体感盲测与五问护栏验收）〔P0–P1 · `S`–`M`〕
 
 ### 阶段 3 · 一期留存与经济闭环（1.5–2 周）
