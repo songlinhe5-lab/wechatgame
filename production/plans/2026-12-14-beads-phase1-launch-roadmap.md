@@ -4,6 +4,7 @@
 - **当前工程基线**：`games/beads` `v1.0.271`（开发版 `0.1.1` = `v1.0.270` 已 via 固定 VPS 代理上传；主包 `2.29 MB / 4 MB`，余量 `1.80 MB`；总包 `7.13 MB / 20 MB`；`pnpm run verify` 26/26 全绿；23 大关 / 207 关；方案 A 无广告首发形态）。
 - **协同边界（防重账）**：
   - 玩法缺口与核心策略详情见 [2026-12-10-beads-phase1-gameplay-gap-and-strategy.md](2026-12-10-beads-phase1-gameplay-gap-and-strategy.md)；
+  - 玩法感官与爽感升级 v2（打击 / 连击 / 声音 / 动画）详情见 [2026-12-14-beads-gameplay-juice-upgrade.md](2026-12-14-beads-gameplay-juice-upgrade.md)（`WXG-T-1273`，Track J 12 项）；
   - 微信平台能力与真机性能接账见 [2026-12-01-minigame-platform-capabilities-plan.md](2026-12-01-minigame-platform-capabilities-plan.md)；
   - 云开发省配额与演进路线见 [2026-12-13-wechat-cloud-architecture-plan.md](2026-12-13-wechat-cloud-architecture-plan.md)；
   - 真机实测唯一回填正本为 [wechat-device-acceptance-runbook.md](../release/beads/wechat-device-acceptance-runbook.md) 与 [2026-12-14/execution-card.md](../qa/beads/device/2026-12-14/execution-card.md)。
@@ -23,6 +24,7 @@
 | 7 | **包 D 标题纹理字体** | **正式放弃**（已由全量统一木牌模版 `drawDialogTemplate` 取代） | `WXG-T-1210` / `1213` 已结案 |
 | 8 | **首发变现形态（前序）** | **方案 A 无广告首发**（待上线达流量主门槛后再回填 `adUnitId` 发 1.1） | `TODO-PRE-04` / `AD-06` |
 | 9 | **云端架构策略（前序）** | 首版轻量化（本地先行 + CRDT + 服务端校时 + `boot.sync` 省配额） | `WCA-08..19` 延后 |
+| 10 | **J-D1..J-D4 感官爽感升级 v2** | **暖木「弹脆」档**（守 §3.8 零位移）+ **动作拍连击/触底点火/短瞬工艺飘字**（守 D6 零计分）+ **动态 2–5 拍流珠与 4 条手作真采样**（clip 25→29）+ **独立规划入阶段 2** | `WXG-T-1273` / `1274..1284` + `243` |
 
 ---
 
@@ -65,6 +67,11 @@
 - [ ] **2.5 `TODO-DEV-03` (`LV-04`)** 〔P0 · `M` · USER+策划/工程〕**全池倒计时二次校准定案**：采真机/外部玩家首通 `t_act` 样本，校准 207 关节奏曲线，定案普通关 600s / Boss 1200s 分档顶（规格包 `production/specs/beads-lv04-timing-recalib-gate/`）。
 - [ ] **2.6 `WXG-T-1230` (`TODO-P1-S3`)** 〔P1 · `S` · 工程〕**「一气呵成」连击进结算展示**：单局最高连击档写入结算木牌第 4 行排他展示（4–6「一气呵成 ×N」/ ≥7「行云流水 ×N」，不计分不破 D6；`CrashSnapshot` 保值 + `level:cleared` 预留 `maxCombo/maxComboTier` 印章钩子；`clear` 金样本 §12 登记后重抓）。*🔄 交接包已落盘 `production/specs/beads-phase2-combo-clear-display/`（Base `aaf2264b`）*。
 - [ ] **2.7 `WXG-T-1231` (`TODO-P1-S4`)** 〔P1 · `M` · 策划+工程〕**「匠人订单」满星后再玩约束**：已 3★ 关开放可选挑战（空手成画/小盘巧手/慢工细活/单色匠心），Bot 全关验可达，**只给印章与徽记**（D-5），与阶段 3 印章册联动。
+- [ ] **2.8 Track J · 局内感官与爽感升级 v2（`WXG-T-1273`，详见 `2026-12-14-beads-gameplay-juice-upgrade.md`）** 〔P0–P1 · `L` · 工程+音频+QA〕按 4 个垂直交接包推进（打击 / 连击 / 声音 / 动画）：
+  - [ ] **2.8a 包 A · 核心打击与飞行手感**（`WXG-T-1274` `J1-1` 非均匀挤压回弹+冲击环+4材质弹性 / `WXG-T-1275` `J1-2` 分级批量冲击+邻珠微涟漪+阶梯短震 / `WXG-T-243` `J1-3` 放错跨格防吞 / `WXG-T-1280` `J4-1` 飞行透视缩放+3节微光尾迹）〔P0 · `M`〕
+  - [ ] **2.8b 包 B · 动作拍连击重做与触底声画同拍**（`WXG-T-1276` `J2-1` 动作拍连击+取回半窗续期+触底点火+高档持续脉冲 / `WXG-T-1277` `J2-2` 三级星芒暖晕重做+短瞬工艺飘字 / `WXG-T-1278` `J3-1` 自适应 2–5 拍流珠+音阶 1.682×+抬升落豆音+普通关柔和连击和弦，依 `2.6 WXG-T-1230`）〔P0 · `M`〕
+  - [ ] **2.8c 包 C · 4 条手作真采样与三道具专属演出**（`WXG-T-1279` `J3-2` `AUDIO_CLIP_TOTAL 25→29` 新增托盘落豆+三道具专属真采样 / `WXG-T-1281` `J4-2` 熨贴片 6×6 铜框热波+抖豆筛弹跳+扫豆刷流线）〔P0–P1 · `M`〕
+  - [ ] **2.8d 包 D · 清色奖秒飞钟、界面微动效与感官收口**（`WXG-T-1282` `J4-3` S2 `+Xs` 飞钟弹跳+取消缓落+扩容抽屉+结算星屑/豆数滚动 / `WXG-T-1283` `JV-1` 48×48 零分配性能与频闪守卫 / `WXG-T-1284` `JV-2` 真机体感盲测与五问护栏验收）〔P0–P1 · `S`–`M`〕
 
 ### 阶段 3 · 一期留存与经济闭环（1.5–2 周）
 

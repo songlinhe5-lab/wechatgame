@@ -339,6 +339,8 @@ stateDiagram-v2
 
 **2026-12-14 全部 10 项决策已拍板完毕**；一期统一跟进总控单见 `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`。首轮阶段 2 核心玩法打磨交接包 **`WXG-T-1270`**（`production/specs/beads-phase2-powerup-price-and-calm-mode/`，覆盖 `WXG-T-1228` 道具价格梯度工程落码 + `WXG-T-1232` 从容一局完整落码）已于 2026-12-14 经二轮盲审 **PASS** 结案（`336be08b` / `b86e7a28`，`verify` 26/26）。
 
+> **v2 增量延续（2026-12-14 · `WXG-T-1273`）**：针对局内「**打击效果 / 连击效果 / 声音效果 / 动画效果**」四大爽感维度的增量优化规划已独立落盘至 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md`（Track J 12 项子任务：`WXG-T-1274 ~ WXG-T-1284` + 收编 `WXG-T-243`，并已挂载至 `2026-12-14-beads-phase1-launch-roadmap.md` 阶段 2 `2.8` 与 `production/BACKLOG.md`）。
+
 ---
 
 ## 9. 红线自查
