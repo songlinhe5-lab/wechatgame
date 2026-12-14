@@ -16647,7 +16647,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：beads·匠人订单：3★后可选约束与bot可达性验证
 
-**状态**：✅ **完成（2026-12-14，执行端施工 `ed68ef5a`，待盲审）**
+**状态**：✅ **完成（2026-12-14 · 一轮盲审 PASS）**
 
 **背景与拍板（2026-12-14 D-5 + 3/3 契约锁定）**：
 - 阶段 2 路线图 `2.7`（`TODO-P1-S4`），在满星（3★）通关后提供确定性高阶挑战与长期收集目标。
@@ -16667,6 +16667,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - Task 6：`tests/artisan-orders.test.ts` 23/23（Scenario 1–5 全覆盖，判据全走生产原语零复制）；定向 6 文件 + `ui-golden` 13/13 零漂移；`framework:sync`（13 文件）+ typecheck + `check:es5spread`（313 文件）+ **verify 26/26**（0 WARN / 0 SKIP / 0 FAIL）。
 - 环境红清除（checklist §5 并发移交，用户 2026-12-14 选③）：实测定位两处环境事实——① Cocos 增量构建不重出 `subpackages/textures`（首跑「完成」但产物分包 mtime 仍 10:51）⇒ 删 gitignore 产物目录强制全量重建；② 无 GUI 会话 Electron Chromium sandbox 初始化失败（GPU process 崩溃 FATAL）⇒ `build-cocos.mjs` 新增 `COCOS_NO_SANDBOX=1` 开关追加 headless 标准 `--no-sandbox`（默认零影响）⇒ `check:cocos-mask` 35 件全绿、verify 26/26；版本腿 1.0.277→**1.0.279**（两次发布档构建）。
 - **知识沉淀**：`kb:sync --task=WXG-T-1231` **新增 0 / 修改 0 / 激活 0 / 归档 0**。沉淀候选（自判，系统细节级）：① 无 GUI 会话 Cocos CLI 构建需 `--no-sandbox`；② 增量构建可能不重出分包纹理（BD-61 变体：产物目录存在即跳过重写）。两则均已留档脚本注释与本节，是否立 K 由盲审后裁定。
+
+**一轮盲审收口（2026-12-14，Antigravity / Neon）**：
+- 裁定：**一轮盲审 PASS（零 P0 / 零 P1，2 条非阻断 P2 记注）**。全量 13 份 beads 源码与 13 份 Cocos 镜像逐行核验符合 `spec.md §3/§4` 与 L1–L5/D-5/K-186 铁律，207 关 Bot 实跑、CRDT 合并与四级排他渲染均无缺陷。
+- P2 记注：① 追认 `tools/scripts/build-cocos.mjs` 新增 6 行 `COCOS_NO_SANDBOX=1` opt-in 开关（源自 `c2d5e34b` 移交授权，默认关闭零影响）；② 提醒执行端后续施工提交保留 `checklist §5` 及台账/路线图转正动作交由盲审端在 PASS 后统一落盘。
+- 复核实测：定向 10 套件 **158/158**（`artisan-orders` 23/23、`ui-golden` 13/13 零漂移）、`verify-artisan-orders.mjs` **207/207 PASS (0 unreachable)**、`framework:sync:check` / `check:frozen-values` OK、`pnpm run verify` **26/26 PASS | 0 WARN | 0 SKIP | 0 FAIL**、`kb:sync --task=WXG-T-1231` **新增 0 / 修改 0 / 激活 0 / 归档 0**（两条构建侧候选待后续统一复评是否升 K，本单不增新 K）。
 
 ---
 

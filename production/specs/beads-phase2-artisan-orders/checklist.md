@@ -33,3 +33,16 @@
 - [x] `pnpm run kb:sync -- --task=WXG-T-1231` 已执行并记录沉淀统计（`0/0/0/0`，无新条目；沉淀候选见 TASKS-DETAIL 施工交付段）
 - [x] 【并发移交 · 2026-12-14，源自 `WXG-T-1285` Task 5 收尾，用户选③】随本单收尾清除 `check:cocos-mask` 环境红：本机 `games/beads/cocos/build/wechatgame` 产物停在今日 10:51，早于 `detail/` 8 张纹理源件 13:49 量化重出（BD-61 型「包旧源新」，故本机 `verify` 25 PASS / 1 FAIL，唯一红即此项）⇒ 收尾时跑 `pnpm run build:cocos`（release 基线档；本机 Creator 3.8.8 在位，产物目录 gitignore，CLI 构建 reimport、不伪造 `.meta`）→ 复跑 `check:cocos-mask` 应 35 件全绿 → `pnpm run verify` 应 26/26。⚠ 版本腿会将手头未提交的 `games/beads/package.json`（1.0.277）递增为 1.0.278（WXG-T-468 设计行为：每建必递增），随本单版本收口一并提交——**已清除（2026-12-14 施工 `ed68ef5a`）**：实测发现两处环境事实并如实处置——① Cocos 增量构建不重出 `subpackages/textures`（首跑 10.8s「完成」但产物分包 mtime 仍 10:51）⇒ 删 gitignore 产物目录强制全量重建；② 无 GUI/受限会话下 Electron Chromium sandbox 初始化失败（GPU process 崩溃）⇒ `build-cocos.mjs` 新增 `COCOS_NO_SANDBOX=1` 开关追加 headless 标准 `--no-sandbox`（默认零影响）；复跑 `check:cocos-mask` **35 件全绿**、`pnpm run verify` **26/26**（0 WARN / 0 SKIP / 0 FAIL）；版本腿实际递增 1.0.277 → **1.0.279**（两次发布档构建，预告 1.0.278 为单次口径）
 - [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 规划/盲审端复核记录（2026-12-14，Antigravity / Neon）
+- **审查范围**：`ed68ef5a`（施工 Task 1-6，30 文件）+ `260e561b`（施工收口台账，9 文件）；`c2d5e34b` 移交项追认核验；Base `2463205b` → `260e561b`。
+- **裁定**：**一轮盲审 PASS（零 P0 / 零 P1，2 条非阻断 P2 记注）**。
+- **P2 记注（不阻断，随本单留档追认）**：
+  1. `tools/scripts/build-cocos.mjs` 新增 6 行 `COCOS_NO_SANDBOX=1` opt-in 无头开关（默认关闭零行为影响，源自用户 `c2d5e34b` 移交的 `build:cocos` 清红授权，属合理环境适配，予以追认；`games/beads/package.json` 版本腿 `1.0.276→1.0.279` 亦为 `c2d5e34b` 预授权行为）。
+  2. 执行端在 `260e561b` 预先改写 `TASKS.md` / `TASKS-DETAIL.md` / 路线图并勾选 `checklist §5`（标「待盲审」）；提醒后续施工提交保留 §5 留给盲审 PASS 后由盲审端统一转正。
+- **独立复核实跑结果**：
+  - 定向 10 套件 `vitest`：**158/158 PASS**（`artisan-orders.test.ts` **23/23**、`ui-golden.test.ts` **13/13** 零漂移且夹具零改动、`clear-panel` 16/16、`combo-clear-display` 9/9、`meta-level-detail` 9/9、`detail-pause-assist` 25/25、`meta-state` 27/27、`cloud-sync` 13/13、`snapshot-shards` 9/9、`snapshot-projection` 14/14）
+  - 207 关 Bot 实跑 `verify-artisan-orders.mjs`：**207/207 PASS（0 unreachable）**（`no-powerup: 51 / no-expand: 52 / speed-master: 53 / combo-flow: 51`，`exemptListed: []`）
+  - `framework:sync:check` ✅ OK ｜ `check:frozen-values --game=beads` ✅ OK（88 / A 77 / B 119）
+  - 全量 `pnpm run verify`：**26 PASS ｜ 0 WARN ｜ 0 SKIP ｜ 0 FAIL**（`check:cocos-mask` 35/35 全绿，`test` 29.0s 全绿）
+  - 知识沉淀：`kb:sync --task=WXG-T-1231` **新增 0 / 修改 0 / 激活 0 / 归档 0**（263 活跃，nextId 267）
