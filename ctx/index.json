@@ -104496,9 +104496,9 @@
     },
     {
       "path": "production/plans/2026-12-01-minigame-platform-capabilities-plan.md",
-      "tokens": 5439,
+      "tokens": 5497,
       "lines": 116,
-      "sha256": "24a1f96f05be76b6d0edd4417badb118613374b40c5afd7eece2463324e824ef",
+      "sha256": "f6b52c2d797adf6bd4b355afdb7303846374b02aebec5ce3c788813dcec55afb",
       "tier": "normal",
       "sections": [
         {
@@ -104506,7 +104506,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 117,
-          "tokens": 5412,
+          "tokens": 5470,
           "summary": "创建日期：2026-12-01",
           "keywords": [
             "TODO",
@@ -104706,7 +104706,7 @@
           "level": 2,
           "startLine": 107,
           "endLine": 117,
-          "tokens": 922,
+          "tokens": 981,
           "summary": "2026-12-01 初版建档：汇总微信/抖音/支付宝/快手云服务调研与官方入口，盘点仓内云服务、开放数据域、广告底座现",
           "keywords": [
             "变更与跟进记"
