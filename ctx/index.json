@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "202abc6ce3dac3a5a8dc66512d483e4dcce98fb392ffcba4380bd50f82dc8193",
+      "sha256": "8bf397f78dcc0de36177f56bc03587de59b0cb9a728cef68b35dfe85e3e7d0b6",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 588659 16637 normal",
+          "summary": "1 production/TASKS-DETAIL.md 589541 16656 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "f3863c88c4c9f9fe896bf1c76e8e2753f31ae78c4e829923700c051fa4e38e5c",
+      "sha256": "6a837a8776d7707a3cf277b535b0981bd8bd10fe9c6c9cfb9f63a8d3e2a9d1f5",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 549 行 / 176308 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 550 行 / 176757 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+550 · §待排（backlog，无号，立项时领取…=520+31",
+          "summary": "§WXG 任务台账（SSOT）=1+551 · §待排（backlog，无号，立项时领取…=521+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1120,12 +1120,12 @@
           ]
         },
         {
-          "anchor": "§`knowledge/INDEX.md` — 370 行 / 18842 tok",
+          "anchor": "§`knowledge/INDEX.md` — 371 行 / 18915 tok",
           "level": 2,
           "startLine": 111,
           "endLine": 115,
           "tokens": 120,
-          "summary": "§knowledge/ — 工作室知识库…=1+371 · §1 读取协议（开发前期）=7+10 · §2 写入协议（任",
+          "summary": "§knowledge/ — 工作室知识库…=1+372 · §1 读取协议（开发前期）=7+10 · §2 写入协议（任",
           "keywords": [
             "knowledge/INDEX.md",
             "§1",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16637 行 / 588659 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16656 行 / 589541 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16638 · §WXG-T-1259=16440+10 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16657 · §WXG-T-1260=16450+14 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -50367,17 +50367,17 @@
     },
     {
       "path": "knowledge/CHANGELOG.md",
-      "tokens": 15295,
-      "lines": 478,
-      "sha256": "9baa0f765229aa848f87ed286c37002196611a729944245ea33b54b1d25389b2",
+      "tokens": 15361,
+      "lines": 482,
+      "sha256": "a7bdae8006a4febbe68090da763d2badb2895457854f6852f5ccff628ec9465e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/CHANGELOG.md — 知识库变更日志",
           "level": 1,
           "startLine": 1,
-          "endLine": 479,
-          "tokens": 15281,
+          "endLine": 483,
+          "tokens": 15347,
           "summary": "本文件由 pnpm run kb:sync 生成，请勿手改（手改会被下次 sync 覆盖）。",
           "keywords": [
             "knowledge",
@@ -50392,8 +50392,8 @@
           "anchor": "§2026-12-14",
           "level": 2,
           "startLine": 10,
-          "endLine": 16,
-          "tokens": 141,
+          "endLine": 20,
+          "tokens": 207,
           "summary": "",
           "keywords": []
         },
@@ -50414,10 +50414,26 @@
           ]
         },
         {
+          "anchor": "§WXG-T-1271",
+          "level": 3,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 62,
+          "summary": "新增（added）：K-261「RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha ",
+          "keywords": [
+            "WXG",
+            "added",
+            "RGBA",
+            "PIL",
+            "FASTOCTREE",
+            "alpha"
+          ]
+        },
+        {
           "anchor": "§2026-12-12",
           "level": 2,
-          "startLine": 17,
-          "endLine": 22,
+          "startLine": 21,
+          "endLine": 26,
           "tokens": 68,
           "summary": "",
           "keywords": []
@@ -50425,8 +50441,8 @@
         {
           "anchor": "§WXG-T-1259",
           "level": 3,
-          "startLine": 19,
-          "endLine": 22,
+          "startLine": 23,
+          "endLine": 26,
           "tokens": 64,
           "summary": "新增（added）：K-259「微信小游戏 WebAudioContext「首响冷启动」：BGM 走 InnerAudi",
           "keywords": [
@@ -50440,8 +50456,8 @@
         {
           "anchor": "§2026-12-10",
           "level": 2,
-          "startLine": 23,
-          "endLine": 33,
+          "startLine": 27,
+          "endLine": 37,
           "tokens": 249,
           "summary": "",
           "keywords": []
@@ -50449,8 +50465,8 @@
         {
           "anchor": "§（无任务号）",
           "level": 3,
-          "startLine": 25,
-          "endLine": 28,
+          "startLine": 29,
+          "endLine": 32,
           "tokens": 70,
           "summary": "修改（updated）：K-246「隔离工作树里把主仓 node_modules 整目录软链进来 ⇒ bare spec",
           "keywords": [
@@ -50464,8 +50480,8 @@
         {
           "anchor": "§WXG-T-1220",
           "level": 3,
-          "startLine": 29,
-          "endLine": 33,
+          "startLine": 33,
+          "endLine": 37,
           "tokens": 168,
           "summary": "新增（added）：K-257「金样对拍出现「帧内命令数大跌」时，先做同帧结构对齐定性「缺陷 or 漂移」，⛔ 直接重抓",
           "keywords": [
@@ -50476,8 +50492,8 @@
         {
           "anchor": "§2026-12-09",
           "level": 2,
-          "startLine": 34,
-          "endLine": 39,
+          "startLine": 38,
+          "endLine": 43,
           "tokens": 57,
           "summary": "",
           "keywords": []
@@ -50485,8 +50501,8 @@
         {
           "anchor": "§WXG-T-1216",
           "level": 3,
-          "startLine": 36,
-          "endLine": 39,
+          "startLine": 40,
+          "endLine": 43,
           "tokens": 53,
           "summary": "新增（added）：K-256「「帧尾只收本帧活跃集」的池回收 × 条件兜底门 × 脏帧门 = 弃用层永久残留（弹窗关闭",
           "keywords": [
@@ -50497,8 +50513,8 @@
         {
           "anchor": "§2026-12-08",
           "level": 2,
-          "startLine": 40,
-          "endLine": 46,
+          "startLine": 44,
+          "endLine": 50,
           "tokens": 266,
           "summary": "",
           "keywords": []
@@ -50506,8 +50522,8 @@
         {
           "anchor": "§WXG-T-1210",
           "level": 3,
-          "startLine": 42,
-          "endLine": 46,
+          "startLine": 46,
+          "endLine": 50,
           "tokens": 262,
           "summary": "新增（added）：K-253「官采金样 rig 不注位图 resolver ⇒ 纹理腿恒不入命令流；「投放资产 = 金",
           "keywords": [
@@ -50520,8 +50536,8 @@
         {
           "anchor": "§2026-12-06",
           "level": 2,
-          "startLine": 47,
-          "endLine": 60,
+          "startLine": 51,
+          "endLine": 64,
           "tokens": 613,
           "summary": "",
           "keywords": []
@@ -50529,8 +50545,8 @@
         {
           "anchor": "§WXG-T-1179",
           "level": 3,
-          "startLine": 49,
-          "endLine": 60,
+          "startLine": 53,
+          "endLine": 64,
           "tokens": 609,
           "summary": "新增（added）：K-250「真机小喇叭辐射下限 ~180–250Hz ⇒「音乐让位 ≥170Hz 给心跳」让了个空位",
           "keywords": [
@@ -50541,8 +50557,8 @@
         {
           "anchor": "§2026-12-05",
           "level": 2,
-          "startLine": 61,
-          "endLine": 78,
+          "startLine": 65,
+          "endLine": 82,
           "tokens": 1037,
           "summary": "",
           "keywords": []
@@ -50550,8 +50566,8 @@
         {
           "anchor": "§WXG-T-1145",
           "level": 3,
-          "startLine": 63,
-          "endLine": 69,
+          "startLine": 67,
+          "endLine": 73,
           "tokens": 733,
           "summary": "新增（added）：K-246「隔离工作树里把主仓 node_modules 整目录软链进来 ⇒ bare specif",
           "keywords": [
@@ -50565,8 +50581,8 @@
         {
           "anchor": "§WXG-T-1149",
           "level": 3,
-          "startLine": 70,
-          "endLine": 74,
+          "startLine": 74,
+          "endLine": 78,
           "tokens": 152,
           "summary": "新增（added）：K-249「固定槽位动效池的「完成后的装饰性占用段」会把占用窗撑到远大于可视窗；池满兜底必须优先回收",
           "keywords": [
@@ -50577,8 +50593,8 @@
         {
           "anchor": "§WXG-T-1174",
           "level": 3,
-          "startLine": 75,
-          "endLine": 78,
+          "startLine": 79,
+          "endLine": 82,
           "tokens": 141,
           "summary": "新增（added）：K-244「盲审合取门先推状态机互斥性：A && B 中两态若互斥（进入其一必清另一）则分支永不生效",
           "keywords": [
@@ -50589,8 +50605,8 @@
         {
           "anchor": "§2026-12-03",
           "level": 2,
-          "startLine": 79,
-          "endLine": 84,
+          "startLine": 83,
+          "endLine": 88,
           "tokens": 172,
           "summary": "",
           "keywords": []
@@ -50598,8 +50614,8 @@
         {
           "anchor": "§WXG-T-1161",
           "level": 3,
-          "startLine": 81,
-          "endLine": 84,
+          "startLine": 85,
+          "endLine": 88,
           "tokens": 168,
           "summary": "新增（added）：K-240「走盘生成器从 readdirSync 升级 git ls-files 时必须叠加磁盘软链",
           "keywords": [
@@ -50613,8 +50629,8 @@
         {
           "anchor": "§2026-11-30",
           "level": 2,
-          "startLine": 85,
-          "endLine": 99,
+          "startLine": 89,
+          "endLine": 103,
           "tokens": 884,
           "summary": "",
           "keywords": []
@@ -50622,8 +50638,8 @@
         {
           "anchor": "§（无任务号） (2)",
           "level": 3,
-          "startLine": 87,
-          "endLine": 91,
+          "startLine": 91,
+          "endLine": 95,
           "tokens": 508,
           "summary": "新增（added）：K-238「生图返回的「纯黑 mask 底」并非 #000000（实测 [1,1,0] 附近杂值）⇒",
           "keywords": [
@@ -50635,8 +50651,8 @@
         {
           "anchor": "§WXG-T-1136",
           "level": 3,
-          "startLine": 92,
-          "endLine": 99,
+          "startLine": 96,
+          "endLine": 103,
           "tokens": 365,
           "summary": "新增（added）：K-231「紧裁的 bbox ⛔ 不能按「非零 alpha」取：边缘 AA 光晕散点会把框撑满整图」",
           "keywords": [
@@ -50649,8 +50665,8 @@
         {
           "anchor": "§2026-11-28",
           "level": 2,
-          "startLine": 100,
-          "endLine": 106,
+          "startLine": 104,
+          "endLine": 110,
           "tokens": 85,
           "summary": "",
           "keywords": []
@@ -50658,8 +50674,8 @@
         {
           "anchor": "§WXG-T-1122",
           "level": 3,
-          "startLine": 102,
-          "endLine": 106,
+          "startLine": 106,
+          "endLine": 110,
           "tokens": 81,
           "summary": "新增（added）：K-230「修 Cocos 层序不要逐帧钉全量兄弟位：建独立父节点把层级一次固定」",
           "keywords": [
@@ -50671,8 +50687,8 @@
         {
           "anchor": "§2026-11-26",
           "level": 2,
-          "startLine": 107,
-          "endLine": 112,
+          "startLine": 111,
+          "endLine": 116,
           "tokens": 109,
           "summary": "",
           "keywords": []
@@ -50680,8 +50696,8 @@
         {
           "anchor": "§WXG-T-1060",
           "level": 3,
-          "startLine": 109,
-          "endLine": 112,
+          "startLine": 113,
+          "endLine": 116,
           "tokens": 105,
           "summary": "新增（added）：K-227「档位卡边关（D 距档界 < 0.2）只准拆色，靠补珠凑色数必跨档」、K-228「stud",
           "keywords": [
@@ -50693,8 +50709,8 @@
         {
           "anchor": "§2026-11-25",
           "level": 2,
-          "startLine": 113,
-          "endLine": 136,
+          "startLine": 117,
+          "endLine": 140,
           "tokens": 446,
           "summary": "",
           "keywords": []
@@ -50702,8 +50718,8 @@
         {
           "anchor": "§WXG-T-1065",
           "level": 3,
-          "startLine": 115,
-          "endLine": 118,
+          "startLine": 119,
+          "endLine": 122,
           "tokens": 160,
           "summary": "新增（added）：K-219「NEAREST 统缩会悄悄破掉上一步做好的强制镜像；收尾镜次的轴必须取画布中心，⛔ 用 ",
           "keywords": [
@@ -50715,8 +50731,8 @@
         {
           "anchor": "§WXG-T-1068",
           "level": 3,
-          "startLine": 119,
-          "endLine": 123,
+          "startLine": 123,
+          "endLine": 127,
           "tokens": 109,
           "summary": "新增（added）：K-222「关卡 pattern 与 misplaced 不能各自做镜像收尾：游戏侧「珠色守恒」校验",
           "keywords": [
@@ -50729,8 +50745,8 @@
         {
           "anchor": "§WXG-T-1069",
           "level": 3,
-          "startLine": 124,
-          "endLine": 128,
+          "startLine": 128,
+          "endLine": 132,
           "tokens": 48,
           "summary": "新增（added）：K-223「人工实测时长回流定价要锚」",
           "keywords": [
@@ -50741,8 +50757,8 @@
         {
           "anchor": "§WXG-T-1076",
           "level": 3,
-          "startLine": 129,
-          "endLine": 132,
+          "startLine": 133,
+          "endLine": 136,
           "tokens": 55,
           "summary": "新增（added）：K-225「性能面板「帧耗时稳定」不能证伪卡顿——耗时量的是每帧成本，卡顿感来自位移在时间轴上的分布",
           "keywords": [
@@ -50753,8 +50769,8 @@
         {
           "anchor": "§WXG-T-1077",
           "level": 3,
-          "startLine": 133,
-          "endLine": 136,
+          "startLine": 137,
+          "endLine": 140,
           "tokens": 56,
           "summary": "新增（added）：K-226「在嵌入式/后台浏览器里跑帧节奏类取样，拿不到读数不是「仪表坏了」——hidden 页面的",
           "keywords": [
@@ -50766,8 +50782,8 @@
         {
           "anchor": "§2026-11-16",
           "level": 2,
-          "startLine": 137,
-          "endLine": 143,
+          "startLine": 141,
+          "endLine": 147,
           "tokens": 145,
           "summary": "",
           "keywords": []
@@ -50775,8 +50791,8 @@
         {
           "anchor": "§WXG-T-964",
           "level": 3,
-          "startLine": 139,
-          "endLine": 143,
+          "startLine": 143,
+          "endLine": 147,
           "tokens": 141,
           "summary": "新增（added）：K-218「门禁脚本用 execFileSync / spawnSync 捕获 stdout 时必须",
           "keywords": [
@@ -50790,8 +50806,8 @@
         {
           "anchor": "§2026-11-12",
           "level": 2,
-          "startLine": 144,
-          "endLine": 157,
+          "startLine": 148,
+          "endLine": 161,
           "tokens": 238,
           "summary": "",
           "keywords": []
@@ -50799,8 +50815,8 @@
         {
           "anchor": "§WXG-T-615",
           "level": 3,
-          "startLine": 146,
-          "endLine": 149,
+          "startLine": 150,
+          "endLine": 153,
           "tokens": 66,
           "summary": "修改（updated）：K-215「IDE 内置浏览器视图处于 hidden 时，位图腿永远加载不完、截图接口直接报无可",
           "keywords": [
@@ -50813,8 +50829,8 @@
         {
           "anchor": "§WXG-T-617",
           "level": 3,
-          "startLine": 150,
-          "endLine": 153,
+          "startLine": 154,
+          "endLine": 157,
           "tokens": 103,
           "summary": "新增（added）：K-216「宿主腿静默回退回归只能靠宿主腿控制台守卫抓：harness 腿自预烘对引擎腿死分支结构性",
           "keywords": [
@@ -50826,8 +50842,8 @@
         {
           "anchor": "§WXG-T-618",
           "level": 3,
-          "startLine": 154,
-          "endLine": 157,
+          "startLine": 158,
+          "endLine": 161,
           "tokens": 58,
           "summary": "修改（updated）：K-137「拆分件写好的「待主理人批准后粘贴」不会自动落地：五批代码已入库，主表与 Epic 宿",
           "keywords": [
@@ -50839,8 +50855,8 @@
         {
           "anchor": "§2026-11-11",
           "level": 2,
-          "startLine": 158,
-          "endLine": 164,
+          "startLine": 162,
+          "endLine": 168,
           "tokens": 219,
           "summary": "",
           "keywords": []
@@ -50848,8 +50864,8 @@
         {
           "anchor": "§WXG-T-614",
           "level": 3,
-          "startLine": 160,
-          "endLine": 164,
+          "startLine": 164,
+          "endLine": 168,
           "tokens": 216,
           "summary": "新增（added）：K-213「量化脚本 docstring 里的「⛔ 不再作为产出」有批次射程：跨批沿用前先查它防的是",
           "keywords": [
@@ -50861,8 +50877,8 @@
         {
           "anchor": "§2026-11-03",
           "level": 2,
-          "startLine": 165,
-          "endLine": 170,
+          "startLine": 169,
+          "endLine": 174,
           "tokens": 185,
           "summary": "",
           "keywords": []
@@ -50870,8 +50886,8 @@
         {
           "anchor": "§WXG-T-569",
           "level": 3,
-          "startLine": 167,
-          "endLine": 170,
+          "startLine": 171,
+          "endLine": 174,
           "tokens": 182,
           "summary": "新增（added）：K-209「\"逐字节复刻\"类文件（mask-field.ts 等）不能一步拆分 835 行——必须逐",
           "keywords": [
@@ -50884,8 +50900,8 @@
         {
           "anchor": "§2026-11-02",
           "level": 2,
-          "startLine": 171,
-          "endLine": 176,
+          "startLine": 175,
+          "endLine": 180,
           "tokens": 95,
           "summary": "",
           "keywords": []
@@ -50893,8 +50909,8 @@
         {
           "anchor": "§WXG-T-537",
           "level": 3,
-          "startLine": 173,
-          "endLine": 176,
+          "startLine": 177,
+          "endLine": 180,
           "tokens": 91,
           "summary": "新增（added）：K-207「参考 UI 件的立体感可能来自方向光而非描边 ⇒ 加深色描边前先比「环均值 vs 面均值",
           "keywords": [
@@ -50905,8 +50921,8 @@
         {
           "anchor": "§2026-11-01",
           "level": 2,
-          "startLine": 177,
-          "endLine": 182,
+          "startLine": 181,
+          "endLine": 186,
           "tokens": 78,
           "summary": "",
           "keywords": []
@@ -50914,8 +50930,8 @@
         {
           "anchor": "§WXG-T-535",
           "level": 3,
-          "startLine": 179,
-          "endLine": 182,
+          "startLine": 183,
+          "endLine": 186,
           "tokens": 74,
           "summary": "新增（added）：K-205「inpainting 的成败由 mask 是否「刚好覆盖」决定，膨胀没有统一安全值」、K",
           "keywords": [
@@ -50928,8 +50944,8 @@
         {
           "anchor": "§2026-10-28",
           "level": 2,
-          "startLine": 183,
-          "endLine": 197,
+          "startLine": 187,
+          "endLine": 201,
           "tokens": 572,
           "summary": "",
           "keywords": []
@@ -50937,8 +50953,8 @@
         {
           "anchor": "§WXG-T-434",
           "level": 3,
-          "startLine": 185,
-          "endLine": 192,
+          "startLine": 189,
+          "endLine": 196,
           "tokens": 406,
           "summary": "修改（updated）：K-197「宿主替身全绿 ≠ 真宿主能落盘：框架与 DOM 同名类型互相遮蔽，再加吞异常，一条存",
           "keywords": [
@@ -50950,8 +50966,8 @@
         {
           "anchor": "§WXG-T-461",
           "level": 3,
-          "startLine": 193,
-          "endLine": 197,
+          "startLine": 197,
+          "endLine": 201,
           "tokens": 159,
           "summary": "新增（added）：K-198「「三浏览器全干净」不等于真机干净：降级臂开关由资产齐不齐决定，浏览器可能从未走过真机路径",
           "keywords": [
@@ -50962,8 +50978,8 @@
         {
           "anchor": "§2026-10-27",
           "level": 2,
-          "startLine": 198,
-          "endLine": 224,
+          "startLine": 202,
+          "endLine": 228,
           "tokens": 1216,
           "summary": "",
           "keywords": []
@@ -50971,8 +50987,8 @@
         {
           "anchor": "§WXG-T-434 (2)",
           "level": 3,
-          "startLine": 200,
-          "endLine": 210,
+          "startLine": 204,
+          "endLine": 214,
           "tokens": 672,
           "summary": "新增（added）：K-193「截图工具回显「Saved」不等于我读过它；凭上一轮印象描述本轮画面 = 臆述」、K-19",
           "keywords": [
@@ -50984,8 +51000,8 @@
         {
           "anchor": "§WXG-T-443",
           "level": 3,
-          "startLine": 211,
-          "endLine": 216,
+          "startLine": 215,
+          "endLine": 220,
           "tokens": 233,
           "summary": "新增（added）：K-185「触摸「按下→抬起同点」必须带抬起容差，且只许扩在已登记的那颗钮上」、K-186「「整体缩",
           "keywords": [
@@ -50996,8 +51012,8 @@
         {
           "anchor": "§WXG-T-456",
           "level": 3,
-          "startLine": 217,
-          "endLine": 220,
+          "startLine": 221,
+          "endLine": 224,
           "tokens": 154,
           "summary": "新增（added）：K-187「新守卫门上线第一件事是跑「裸读数」定档：存量只有「当场核销」或「SKIP 列出」两种归宿",
           "keywords": [
@@ -51009,8 +51025,8 @@
         {
           "anchor": "§WXG-T-457",
           "level": 3,
-          "startLine": 221,
-          "endLine": 224,
+          "startLine": 225,
+          "endLine": 228,
           "tokens": 143,
           "summary": "新增（added）：K-190「冻结表改值必须「§3 行 + changelog + 落码」同批三件套：只落码不回写 §",
           "keywords": [
@@ -51023,8 +51039,8 @@
         {
           "anchor": "§2026-10-26",
           "level": 2,
-          "startLine": 225,
-          "endLine": 268,
+          "startLine": 229,
+          "endLine": 272,
           "tokens": 1101,
           "summary": "",
           "keywords": []
@@ -51032,8 +51048,8 @@
         {
           "anchor": "§WXG-T-400",
           "level": 3,
-          "startLine": 227,
-          "endLine": 230,
+          "startLine": 231,
+          "endLine": 234,
           "tokens": 98,
           "summary": "修改（updated）：K-089「守卫脚本硬编码的目标值与冻结真源脱钩 ⇒ 断言永不触发（假绿守卫）；投放重物前要先实",
           "keywords": [
@@ -51044,8 +51060,8 @@
         {
           "anchor": "§WXG-T-404",
           "level": 3,
-          "startLine": 231,
-          "endLine": 234,
+          "startLine": 235,
+          "endLine": 238,
           "tokens": 47,
           "summary": "修改（updated）：K-045「同一台账文件被并发会话同时写时，git add <整文件> 会把别人的 WIP 捎进",
           "keywords": [
@@ -51059,8 +51075,8 @@
         {
           "anchor": "§WXG-T-405",
           "level": 3,
-          "startLine": 235,
-          "endLine": 239,
+          "startLine": 239,
+          "endLine": 243,
           "tokens": 154,
           "summary": "修改（updated）：K-137「拆分件写好的「待主理人批准后粘贴」不会自动落地：五批代码已入库，主表与 Epic 宿",
           "keywords": [
@@ -51072,8 +51088,8 @@
         {
           "anchor": "§WXG-T-407",
           "level": 3,
-          "startLine": 240,
-          "endLine": 243,
+          "startLine": 244,
+          "endLine": 247,
           "tokens": 97,
           "summary": "修改（updated）：K-045「同一台账文件被并发会话同时写时，git add <整文件> 会把别人的 WIP 捎进",
           "keywords": [
@@ -51087,8 +51103,8 @@
         {
           "anchor": "§WXG-T-409",
           "level": 3,
-          "startLine": 244,
-          "endLine": 247,
+          "startLine": 248,
+          "endLine": 251,
           "tokens": 100,
           "summary": "修改（updated）：K-045「同一台账文件被并发会话同时写时，git add <整文件> 会把别人的 WIP 捎进",
           "keywords": [
@@ -51102,8 +51118,8 @@
         {
           "anchor": "§WXG-T-412",
           "level": 3,
-          "startLine": 248,
-          "endLine": 254,
+          "startLine": 252,
+          "endLine": 258,
           "tokens": 239,
           "summary": "新增（added）：K-178「.gitignore 的目录型规则（带尾斜杠）不匹配同名软链 ⇒ 隔离工作树里软链的 n",
           "keywords": [
@@ -51115,8 +51131,8 @@
         {
           "anchor": "§WXG-T-415",
           "level": 3,
-          "startLine": 255,
-          "endLine": 259,
+          "startLine": 259,
+          "endLine": 263,
           "tokens": 99,
           "summary": "新增（added）：K-181「裸 --selftest 模式没有 package.json 入口时，就落在自测完整性守",
           "keywords": [
@@ -51130,8 +51146,8 @@
         {
           "anchor": "§WXG-T-416",
           "level": 3,
-          "startLine": 260,
-          "endLine": 264,
+          "startLine": 264,
+          "endLine": 268,
           "tokens": 126,
           "summary": "新增（added）：K-182「合并时按「保留一侧」整块解台账 ⇒ 已入库的主表行与详情节一起消失，头注却留着；门禁只在",
           "keywords": [
@@ -51142,8 +51158,8 @@
         {
           "anchor": "§WXG-T-420",
           "level": 3,
-          "startLine": 265,
-          "endLine": 268,
+          "startLine": 269,
+          "endLine": 272,
           "tokens": 111,
           "summary": "新增（added）：K-183「抽取型重构 = 复制：并发批改到同一函数时先集成基线再按最新原件重抽，抽后 grep 指",
           "keywords": [
@@ -51155,8 +51171,8 @@
         {
           "anchor": "§2026-10-25",
           "level": 2,
-          "startLine": 269,
-          "endLine": 321,
+          "startLine": 273,
+          "endLine": 325,
           "tokens": 1660,
           "summary": "",
           "keywords": []
@@ -51164,8 +51180,8 @@
         {
           "anchor": "§WXG-T-378",
           "level": 3,
-          "startLine": 271,
-          "endLine": 276,
+          "startLine": 275,
+          "endLine": 280,
           "tokens": 331,
           "summary": "新增（added）：K-169「check:tasks 按裸竖线切主表行：行内写管道或命令即被判「列数 N ≠ 5」」、",
           "keywords": [
@@ -51178,8 +51194,8 @@
         {
           "anchor": "§WXG-T-380",
           "level": 3,
-          "startLine": 277,
-          "endLine": 281,
+          "startLine": 281,
+          "endLine": 285,
           "tokens": 106,
           "summary": "新增（added）：K-171「预算型生成物「恒贴上限」是填充线造成的，不是素材过多：余量小先查填充逻辑，别先砍池」",
           "keywords": [
@@ -51190,8 +51206,8 @@
         {
           "anchor": "§WXG-T-381",
           "level": 3,
-          "startLine": 282,
-          "endLine": 286,
+          "startLine": 286,
+          "endLine": 290,
           "tokens": 91,
           "summary": "新增（added）：K-172「TASKS-DETAIL 节标题必须裸写 ## WXG-T-NNN：带副标题会被 par",
           "keywords": [
@@ -51206,8 +51222,8 @@
         {
           "anchor": "§WXG-T-382",
           "level": 3,
-          "startLine": 287,
-          "endLine": 291,
+          "startLine": 291,
+          "endLine": 295,
           "tokens": 525,
           "summary": "修改（updated）：K-003「常驻上下文预算阈值必须与 token 估算公式同口径」、K-004「改过被索引的 .",
           "keywords": [
@@ -51219,8 +51235,8 @@
         {
           "anchor": "§WXG-T-384",
           "level": 3,
-          "startLine": 292,
-          "endLine": 295,
+          "startLine": 296,
+          "endLine": 299,
           "tokens": 52,
           "summary": "新增（added）：K-174「同一份映射登记在两处且无机械校验，必然漂移：能派生就派生，不能派生就上「三向」门」",
           "keywords": [
@@ -51231,8 +51247,8 @@
         {
           "anchor": "§WXG-T-385",
           "level": 3,
-          "startLine": 296,
-          "endLine": 299,
+          "startLine": 300,
+          "endLine": 303,
           "tokens": 51,
           "summary": "新增（added）：K-175「给某个状态加门之前，先让生产该状态的工具满足它：否则第一个合法操作就会把门打红」",
           "keywords": [
@@ -51243,8 +51259,8 @@
         {
           "anchor": "§WXG-T-393",
           "level": 3,
-          "startLine": 300,
-          "endLine": 303,
+          "startLine": 304,
+          "endLine": 307,
           "tokens": 50,
           "summary": "新增（added）：K-176「工具回显会把「斜杠分隔的数字日期」渲染成连字符形态，符号形态的取证只能读字节」",
           "keywords": [
@@ -51255,8 +51271,8 @@
         {
           "anchor": "§WXG-T-395",
           "level": 3,
-          "startLine": 304,
-          "endLine": 307,
+          "startLine": 308,
+          "endLine": 311,
           "tokens": 53,
           "summary": "新增（added）：K-177「日期存在性判据不能只看 Date.parse 是否 NaN：日越位会静默滚到次日，必须按",
           "keywords": [
@@ -51270,8 +51286,8 @@
         {
           "anchor": "§WXG-T-396",
           "level": 3,
-          "startLine": 308,
-          "endLine": 312,
+          "startLine": 312,
+          "endLine": 316,
           "tokens": 139,
           "summary": "修改（updated）：K-009「派单范围表述必须对照冻结真源复核」、K-045「同一台账文件被并发会话同时写时，gi",
           "keywords": [
@@ -51282,8 +51298,8 @@
         {
           "anchor": "§WXG-T-397",
           "level": 3,
-          "startLine": 313,
-          "endLine": 317,
+          "startLine": 317,
+          "endLine": 321,
           "tokens": 135,
           "summary": "修改（updated）：K-176「工具回显会把「斜杠分隔的数字日期」渲染成连字符形态，符号形态的取证只能读字节」 ——",
           "keywords": [
@@ -51294,8 +51310,8 @@
         {
           "anchor": "§WXG-T-399",
           "level": 3,
-          "startLine": 318,
-          "endLine": 321,
+          "startLine": 322,
+          "endLine": 325,
           "tokens": 89,
           "summary": "修改（updated）：K-089「守卫脚本硬编码的目标值与冻结真源脱钩 ⇒ 断言永不触发（假绿守卫）；投放重物前要先实",
           "keywords": [
@@ -51306,8 +51322,8 @@
         {
           "anchor": "§2026-10-24",
           "level": 2,
-          "startLine": 322,
-          "endLine": 344,
+          "startLine": 326,
+          "endLine": 348,
           "tokens": 962,
           "summary": "",
           "keywords": []
@@ -51315,8 +51331,8 @@
         {
           "anchor": "§（无任务号） (3)",
           "level": 3,
-          "startLine": 324,
-          "endLine": 329,
+          "startLine": 328,
+          "endLine": 333,
           "tokens": 200,
           "summary": "修改（updated）：K-139「交付格式的判据是「目标运行时能不能解码」，压缩率不构成选型依据；带「未验证前提」的格",
           "keywords": [
@@ -51327,8 +51343,8 @@
         {
           "anchor": "§WXG-T-364",
           "level": 3,
-          "startLine": 330,
-          "endLine": 337,
+          "startLine": 334,
+          "endLine": 341,
           "tokens": 482,
           "summary": "新增（added）：K-166「章内「末位 = boss」的落位必须 append，boss 标记收尾统一设」",
           "keywords": [
@@ -51341,8 +51357,8 @@
         {
           "anchor": "§WXG-T-375",
           "level": 3,
-          "startLine": 338,
-          "endLine": 344,
+          "startLine": 342,
+          "endLine": 348,
           "tokens": 265,
           "summary": "新增（added）：K-167「金样本漂移归因必须做「单变量回退实验」：total/kinds 腿与 sha 腿可以来自",
           "keywords": [
@@ -51356,8 +51372,8 @@
         {
           "anchor": "§2026-10-23",
           "level": 2,
-          "startLine": 345,
-          "endLine": 368,
+          "startLine": 349,
+          "endLine": 372,
           "tokens": 599,
           "summary": "",
           "keywords": []
@@ -51365,8 +51381,8 @@
         {
           "anchor": "§WXG-T-351",
           "level": 3,
-          "startLine": 347,
-          "endLine": 353,
+          "startLine": 351,
+          "endLine": 357,
           "tokens": 211,
           "summary": "新增（added）：K-163「dev/harness/.smoke/ 残留累积到 500+ 条目后，harness 冒",
           "keywords": [
@@ -51380,8 +51396,8 @@
         {
           "anchor": "§WXG-T-355",
           "level": 3,
-          "startLine": 354,
-          "endLine": 358,
+          "startLine": 358,
+          "endLine": 362,
           "tokens": 99,
           "summary": "新增（added）：K-162「向 Markdown 表格追加行时拿「半截行」当追加锚 ⇒ 把相邻整行吞掉且工具不报警」",
           "keywords": [
@@ -51393,8 +51409,8 @@
         {
           "anchor": "§WXG-T-357",
           "level": 3,
-          "startLine": 359,
-          "endLine": 362,
+          "startLine": 363,
+          "endLine": 366,
           "tokens": 48,
           "summary": "修改（updated）：K-163「dev/harness/.smoke/ 残留累积到 500+ 条目后，harness",
           "keywords": [
@@ -51408,8 +51424,8 @@
         {
           "anchor": "§WXG-T-359",
           "level": 3,
-          "startLine": 363,
-          "endLine": 368,
+          "startLine": 367,
+          "endLine": 372,
           "tokens": 226,
           "summary": "新增（added）：K-165「改判一条冻结规则前，先取证它到底有没有落码：从未实现的纸面规则改了是零返工，已落码的改了",
           "keywords": [
@@ -51420,8 +51436,8 @@
         {
           "anchor": "§2026-10-22",
           "level": 2,
-          "startLine": 369,
-          "endLine": 411,
+          "startLine": 373,
+          "endLine": 415,
           "tokens": 1143,
           "summary": "",
           "keywords": []
@@ -51429,8 +51445,8 @@
         {
           "anchor": "§WXG-T-343",
           "level": 3,
-          "startLine": 371,
-          "endLine": 375,
+          "startLine": 375,
+          "endLine": 379,
           "tokens": 166,
           "summary": "新增（added）：K-153「双轨并行 spawn 会在同一工作树上制造「预设冲突」——汇编时必须逐条追问「这条结论在",
           "keywords": [
@@ -51442,8 +51458,8 @@
         {
           "anchor": "§WXG-T-344",
           "level": 3,
-          "startLine": 376,
-          "endLine": 379,
+          "startLine": 380,
+          "endLine": 383,
           "tokens": 87,
           "summary": "新增（added）：K-155「同一份决策文里「决策条文」与「施工清单」各写各的 ⇒ 执行者照清单交付无过、决策却未兑现",
           "keywords": [
@@ -51454,8 +51470,8 @@
         {
           "anchor": "§WXG-T-345",
           "level": 3,
-          "startLine": 380,
-          "endLine": 383,
+          "startLine": 384,
+          "endLine": 387,
           "tokens": 113,
           "summary": "新增（added）：K-156「度量「已有构建产物」的读数（包体、快照、生成物校验）必须先核对产物时间戳，否则读到的是上",
           "keywords": [
@@ -51466,8 +51482,8 @@
         {
           "anchor": "§WXG-T-346",
           "level": 3,
-          "startLine": 384,
-          "endLine": 388,
+          "startLine": 388,
+          "endLine": 392,
           "tokens": 191,
           "summary": "新增（added）：K-158「跨会话「只披露不代填」是双向通道：对方会话会读头注并照做，判归属要用 mtime 而不是",
           "keywords": [
@@ -51479,8 +51495,8 @@
         {
           "anchor": "§WXG-T-349",
           "level": 3,
-          "startLine": 389,
-          "endLine": 394,
+          "startLine": 393,
+          "endLine": 398,
           "tokens": 222,
           "summary": "新增（added）：K-159「git commit / git push 的输出接 head、tail 会被 SIGP",
           "keywords": [
@@ -51495,8 +51511,8 @@
         {
           "anchor": "§WXG-T-350",
           "level": 3,
-          "startLine": 395,
-          "endLine": 399,
+          "startLine": 399,
+          "endLine": 403,
           "tokens": 115,
           "summary": "新增（added）：K-160「终端按列宽折行后的输出抄进编辑工具会夹入「词内假空格」；中文正文改完必做一次空格复核」",
           "keywords": [
@@ -51507,8 +51523,8 @@
         {
           "anchor": "§WXG-T-352",
           "level": 3,
-          "startLine": 400,
-          "endLine": 403,
+          "startLine": 404,
+          "endLine": 407,
           "tokens": 62,
           "summary": "修改（updated）：K-161「「文档值 ≠ 代码值」只是不等，不自动等于「文档落后」；判漂移方向前必须先列该标识的",
           "keywords": [
@@ -51519,8 +51535,8 @@
         {
           "anchor": "§WXG-T-353",
           "level": 3,
-          "startLine": 404,
-          "endLine": 407,
+          "startLine": 408,
+          "endLine": 411,
           "tokens": 47,
           "summary": "修改（updated）：K-045「同一台账文件被并发会话同时写时，git add <整文件> 会把别人的 WIP 捎进",
           "keywords": [
@@ -51534,8 +51550,8 @@
         {
           "anchor": "§WXG-T-354",
           "level": 3,
-          "startLine": 408,
-          "endLine": 411,
+          "startLine": 412,
+          "endLine": 415,
           "tokens": 109,
           "summary": "修改（updated）：K-160「终端按列宽折行后的输出抄进编辑工具会夹入「词内假空格」；中文正文改完必做一次空格复核",
           "keywords": [
@@ -51546,8 +51562,8 @@
         {
           "anchor": "§2026-10-21",
           "level": 2,
-          "startLine": 412,
-          "endLine": 437,
+          "startLine": 416,
+          "endLine": 441,
           "tokens": 1558,
           "summary": "",
           "keywords": []
@@ -51555,8 +51571,8 @@
         {
           "anchor": "§WXG-T-331",
           "level": 3,
-          "startLine": 414,
-          "endLine": 417,
+          "startLine": 418,
+          "endLine": 421,
           "tokens": 101,
           "summary": "新增（added）：K-145「验源时 curl raw.githubusercontent.com 失败 ≠ 仓库/上",
           "keywords": [
@@ -51571,8 +51587,8 @@
         {
           "anchor": "§WXG-T-332",
           "level": 3,
-          "startLine": 418,
-          "endLine": 421,
+          "startLine": 422,
+          "endLine": 425,
           "tokens": 63,
           "summary": "新增（added）：K-147「接本地代理/改道类工具前先查「宿主能否自定义模型端点」；闭源 GUI IDE 上这类能力",
           "keywords": [
@@ -51585,8 +51601,8 @@
         {
           "anchor": "§WXG-T-341",
           "level": 3,
-          "startLine": 422,
-          "endLine": 433,
+          "startLine": 426,
+          "endLine": 437,
           "tokens": 1320,
           "summary": "新增（added）：K-148「章节内容双轴模型：展示轴靠章文件 levels[]，id 轴靠 manifest ord",
           "keywords": [
@@ -51600,8 +51616,8 @@
         {
           "anchor": "§WXG-T-342",
           "level": 3,
-          "startLine": 434,
-          "endLine": 437,
+          "startLine": 438,
+          "endLine": 441,
           "tokens": 60,
           "summary": "修改（updated）：K-151「关卡「扩池」是破坏性存档变更：关表长度即 DEMO_LEVEL_COUNT，降级矩阵",
           "keywords": [
@@ -51613,8 +51629,8 @@
         {
           "anchor": "§2026-10-19",
           "level": 2,
-          "startLine": 438,
-          "endLine": 448,
+          "startLine": 442,
+          "endLine": 452,
           "tokens": 165,
           "summary": "",
           "keywords": []
@@ -51622,8 +51638,8 @@
         {
           "anchor": "§WXG-T-294",
           "level": 3,
-          "startLine": 440,
-          "endLine": 443,
+          "startLine": 444,
+          "endLine": 447,
           "tokens": 58,
           "summary": "修改（updated）：K-142「「不擅自 push」的纪律会被 IDE 自动同步静默绕过；推送状态只能靠 ls-re",
           "keywords": [
@@ -51636,8 +51652,8 @@
         {
           "anchor": "§WXG-T-295",
           "level": 3,
-          "startLine": 444,
-          "endLine": 448,
+          "startLine": 448,
+          "endLine": 452,
           "tokens": 100,
           "summary": "新增（added）：K-144「同一个「零响应」结论由两条不同机制各自达成时，只写一例 ⇒ 变异只能拆掉一条，另一条恒绿",
           "keywords": [
@@ -51648,8 +51664,8 @@
         {
           "anchor": "§2026-10-18",
           "level": 2,
-          "startLine": 449,
-          "endLine": 466,
+          "startLine": 453,
+          "endLine": 470,
           "tokens": 541,
           "summary": "",
           "keywords": []
@@ -51657,8 +51673,8 @@
         {
           "anchor": "§（无任务号） (4)",
           "level": 3,
-          "startLine": 451,
-          "endLine": 455,
+          "startLine": 455,
+          "endLine": 459,
           "tokens": 158,
           "summary": "新增（added）：K-138「i2i 的 denoise 是「风格 ↔ 结构」单调权衡，且不承载离散状态语义 ⇒ 状态",
           "keywords": [
@@ -51671,8 +51687,8 @@
         {
           "anchor": "§WXG-T-292",
           "level": 3,
-          "startLine": 456,
-          "endLine": 462,
+          "startLine": 460,
+          "endLine": 466,
           "tokens": 309,
           "summary": "修改（updated）：K-089「守卫脚本硬编码的目标值与冻结真源脱钩 ⇒ 断言永不触发（假绿守卫）；投放重物前要先实",
           "keywords": [
@@ -51683,8 +51699,8 @@
         {
           "anchor": "§WXG-T-293",
           "level": 3,
-          "startLine": 463,
-          "endLine": 466,
+          "startLine": 467,
+          "endLine": 470,
           "tokens": 59,
           "summary": "新增（added）：K-143「同一个「引用集」被生成器与门禁各写一份解析正则 ⇒ 一侧的「无条件保留」例外永不触发，规",
           "keywords": [
@@ -51695,8 +51711,8 @@
         {
           "anchor": "§2026-10-17",
           "level": 2,
-          "startLine": 467,
-          "endLine": 473,
+          "startLine": 471,
+          "endLine": 477,
           "tokens": 161,
           "summary": "",
           "keywords": []
@@ -51704,8 +51720,8 @@
         {
           "anchor": "§WXG-T-289",
           "level": 3,
-          "startLine": 469,
-          "endLine": 473,
+          "startLine": 473,
+          "endLine": 477,
           "tokens": 157,
           "summary": "新增（added）：K-136「文档批「本地门全绿」可以是假绿：ctx:check 默认校验 HEAD，暂存态超限只有 ",
           "keywords": [
@@ -51719,8 +51735,8 @@
         {
           "anchor": "§2026-10-15",
           "level": 2,
-          "startLine": 474,
-          "endLine": 479,
+          "startLine": 478,
+          "endLine": 483,
           "tokens": 234,
           "summary": "",
           "keywords": []
@@ -51728,8 +51744,8 @@
         {
           "anchor": "§（无任务号） (5)",
           "level": 3,
-          "startLine": 476,
-          "endLine": 479,
+          "startLine": 480,
+          "endLine": 483,
           "tokens": 226,
           "summary": "修改（updated）：K-126「同一张美术在不同像素网格下量出的「设计 px」并不相同 ⇒ 跨批复用实测值前先对齐网",
           "keywords": [
@@ -51741,17 +51757,17 @@
     },
     {
       "path": "knowledge/INDEX.md",
-      "tokens": 18842,
-      "lines": 370,
-      "sha256": "3f617033adf5dd31f49814d30a23e7dc380f295f875086fcf50c0460fb55205a",
+      "tokens": 18915,
+      "lines": 371,
+      "sha256": "e13b58d92e2c8361f2a0ba702f9a665399dfce1aff723f420a2df8822fda900b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/ — 工作室知识库（WXG-T-023）",
           "level": 1,
           "startLine": 1,
-          "endLine": 371,
-          "tokens": 18827,
+          "endLine": 372,
+          "tokens": 18901,
           "summary": "本目录是跨任务、跨会话、跨 IDE 的长期知识沉淀层：教训、模式、平台坑。",
           "keywords": [
             "knowledge",
@@ -51886,8 +51902,8 @@
           "anchor": "§6 活跃条目（自动生成）",
           "level": 2,
           "startLine": 108,
-          "endLine": 371,
-          "tokens": 15230,
+          "endLine": 372,
+          "tokens": 15304,
           "summary": "<!-- kb:active:start（由 pnpm run kb:sync 生成，勿手改）-->",
           "keywords": [
             "active",
@@ -52828,17 +52844,17 @@
     },
     {
       "path": "knowledge/lessons/toolchain-image.md",
-      "tokens": 4570,
-      "lines": 62,
-      "sha256": "729f774debfece9180e35928d5e741b860148807e726773ebb1eb01a9cd7135b",
+      "tokens": 5002,
+      "lines": 67,
+      "sha256": "1f619f05f1bf7bbb96896e994c2f9eec99474967ce28d7ee84c68f51bce42ded",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§lessons · `toolchain-image` 分片（标签 `工具链图像`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 63,
-          "tokens": 4550,
+          "endLine": 68,
+          "tokens": 4982,
           "summary": "工具链 片越 ctx B 门（8000 tok，2026-10-15 提交批 8133）⇒ 按 knowledge/IN",
           "keywords": [
             "toolchain-image",
@@ -52853,8 +52869,8 @@
           "anchor": "§工具链图像",
           "level": 2,
           "startLine": 10,
-          "endLine": 63,
-          "tokens": 4337,
+          "endLine": 68,
+          "tokens": 4770,
           "summary": "[工具链图像][K-127] PIL ImageDraw.floodfill 在 L 模式图上静默不灌（0 像素变化、不",
           "keywords": [
             "PIL",
@@ -81837,17 +81853,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 588659,
-      "lines": 16637,
-      "sha256": "cda9d986279a454e1ddcbde7ba9302b7d3b4dae4e8636ada5bbfc8d06fd3e36f",
+      "tokens": 589541,
+      "lines": 16656,
+      "sha256": "8328524fcbd8438743751a32daac7caee08cf9be7bf182aec5031c2db3437d13",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16638,
-          "tokens": 588643,
+          "endLine": 16657,
+          "tokens": 589525,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102427,28 +102443,41 @@
           "anchor": "§WXG-T-1270",
           "level": 2,
           "startLine": 16626,
-          "endLine": 16638,
-          "tokens": 463,
+          "endLine": 16640,
+          "tokens": 465,
           "summary": "标题：阶段2首单：道具价格梯度落码(150/80/60)与从容一局交接包",
           "keywords": [
             "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1271",
+          "level": 2,
+          "startLine": 16641,
+          "endLine": 16657,
+          "tokens": 877,
+          "summary": "背景：主包/分包规划分析（2026-12-14）实测 textures 分包 3.9 MB，其中 ui_dialog_b",
+          "keywords": [
+            "WXG",
+            "textures",
+            "ui_dialog_b"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 176308,
-      "lines": 549,
-      "sha256": "5e4d872c6cb9cd0ecb36a368a1a3603bafae5364c419e89b610e04dd2237bcca",
+      "tokens": 176757,
+      "lines": 550,
+      "sha256": "8111479cd13ee3ff0dac23853069ea3311b0f5dcd51ba46602630b7b0b3eb9fa",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 550,
-          "tokens": 176299,
+          "endLine": 551,
+          "tokens": 176749,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102461,8 +102490,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 520,
-          "endLine": 550,
+          "startLine": 521,
+          "endLine": 551,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

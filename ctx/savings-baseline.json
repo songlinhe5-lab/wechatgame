@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "taskId": "WXG-T-211",
-  "reason": "S5 合流树（213/247/c7d157d/S5 多批并行，索引覆盖大幅扩展）",
+  "taskId": "WXG-T-1270",
+  "reason": "WXG-T-1270 rebase 合并 WXG-T-1271 会话读事件记账：ctx 统计混入两会话读入，比率类指标被稀释，非本单行为退化",
   "est": true,
   "scope": "window",
   "sampleWindow": {
