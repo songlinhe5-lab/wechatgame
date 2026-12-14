@@ -8,7 +8,7 @@
  * （WXG-T-578 / 581 / 587），本门把那条扫描固化。
  *
  * 硬判据（任一命中 ⇒ FAIL）：
- *   ① 孤儿：`cocos/assets/{textures,themes}/**` 里的图片，没有对应的运行时装载路径。
+ *   ① 孤儿：`cocos/assets/{mainres,textures,themes}/**` 里的图片，没有对应的运行时装载路径。
  *   ② 断链：登记了装载路径，但源目录里没有该文件。
  *   ③ 死登记：`BITMAP_ASSETS` 里 `[XXX.key]` 字面条的 key，在源码/测试/镜像里零消费
  *      ⇒ 说明 blit 腿已删但登记忘了删，warmup 仍会白预装载。
@@ -75,7 +75,8 @@ function selfTest() {
 
 function audit(game) {
     const gameDir = join(GAMES_DIR, game);
-    const bundles = ['textures', 'themes'].map((b) => join(gameDir, 'cocos/assets', b));
+    // `[WXG-T-1272]` `mainres` = 首屏件 + mask 的主包 Bundle（从 `textures` 拆出）。
+    const bundles = ['mainres', 'textures', 'themes'].map((b) => join(gameDir, 'cocos/assets', b));
     if (!bundles.some(existsSync)) return null;
 
     const have = new Set();
@@ -131,7 +132,7 @@ const main = () => {
         .filter((e) => e.isDirectory()).map((e) => e.name) : [];
     const results = games.map(audit).filter(Boolean);
     if (results.length === 0) {
-        console.log('未发现 games/*/cocos/assets/{textures,themes} ⇒ 无入包位图可查');
+        console.log('未发现 games/*/cocos/assets/{mainres,textures,themes} ⇒ 无入包位图可查');
         console.log('STATUS: OK');
         return;
     }

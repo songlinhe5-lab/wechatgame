@@ -146,11 +146,12 @@ const ids = requiredIds(pin, MASK_TABLE);
 console.log(`档位宏 TINT_MASK_GAUGE_PIN = ${pin === null ? 'null（按档位取）' : `'${pin}'`}${PIN_ARGV !== undefined ? '（--pin 覆盖）' : ''} ⇒ 需求集 ${ids.length} 张：${ids.join('、')}`);
 
 // ── 资产漂移腿（`[WXG-T-257]`，⛔ 与产物无关 ⇒ 无产物也要跑）────────────────
-// 动因：harness 读定稿正本 `tools/mask-preview/cocos-assets/`，Cocos 读 `cocos/assets/textures/`
-// 的手抄件 ⇒ 2026-10-05 实测两张 `*-hole` 已漂（旧档 B 通道恒 255 ⇒ 格外不透明）。
+// 动因：harness 读定稿正本 `tools/mask-preview/cocos-assets/`，Cocos 读投放目录的手抄件
+// ⇒ 2026-10-05 实测两张 `*-hole` 已漂（旧档 B 通道恒 255 ⇒ 格外不透明）。
 // 两端不同源 = 违 ADR-0030 DEC-3，且上面那腿（只验「在包里」）根本拦不住。
+// `[WXG-T-1272]` 投放目录 = `assets/mainres`（首屏件 + mask 移主包 Bundle；原 `assets/textures`）。
 const CANON = 'tools/mask-preview/cocos-assets';
-const SHIPPED = 'games/beads/cocos/assets/textures';
+const SHIPPED = 'games/beads/cocos/assets/mainres';
 let drift = false;
 /** 解码后像素 md5（png；2026-10-17 用户裁定：交付格式统一 PNG，小程序不支持 WebP）。 */
 const PIXEL_MD5_PY =
@@ -177,7 +178,7 @@ function pixelMd5Batch(paths) {
     }
 }
 if (existsSync(join(ROOT, CANON))) {
-    console.log('\n定稿等值（cocos/assets/textures ≡ tools/mask-preview/cocos-assets，像素级）：');
+    console.log(`\n定稿等值（${SHIPPED} ≡ ${CANON}，像素级）：`);
     for (const f of readdirSync(join(ROOT, CANON)).filter((n) => n.endsWith('tint-128-mask.png')).sort()) {
         const a = join(ROOT, CANON, f);
         const b = join(ROOT, SHIPPED, f);

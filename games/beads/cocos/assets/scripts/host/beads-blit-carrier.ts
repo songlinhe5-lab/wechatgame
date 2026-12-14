@@ -163,9 +163,9 @@ const TILE_INNER_PX = maskTileInnerPx(BEAD_PITCH + TILE_BLEED * 2);
  * `[WXG-T-255]` 本表是**四张完整目录**（两档全量）⇒ 档位宏（`TINT_MASK_GAUGE_PIN`）无论钉哪一档本文件
  * **零改动**；实际装载哪几张由下面的需求集定（在册 = `null` ⇒ 四张全要，产物已验 4/4）。
  *
- * ⚠ `assets/textures` **已配成 Bundle**（2026-10-05 编辑器落地）⇒ 产物实测：两张 `holeless` **只在**
- * `assets/textures/native/`（两张 `holed` 因被 `.mtl` 引用而另有一份在 `main/`）⇒ 装载腿走
- * `assetManager.loadBundle(MASK_BUNDLE)`。两条腿哪条生效会在 warmup 里打一行日志（⛔ 不许静默）。
+ * `[WXG-T-1272]` mask 十张已从 `textures`（微信分包）挪进**主包 Bundle 目录 `assets/mainres`**
+ * （编辑器配 Bundle，2026-12-14）⇒ 装载腿走 `assetManager.loadBundle(MASK_BUNDLE)` +
+ * `loadAny({bundle, path})`，uuid 回退腿不变。哪条生效会在 warmup 里打日志（⛔ 不许静默）。
  * 产物级校验收在 `pnpm run check:cocos-mask`。
  */
 const MASK_ASSETS: Readonly<Record<string, { uuid: string; path: string }>> = {
@@ -195,8 +195,11 @@ const MASK_IDS: readonly string[] = requiredTintMaskIds();
 /**
  * `[WXG-T-271 / ADR-0031]` 静态位图表（`textureId` → bundle 内路径）。
  *
- * 菜单 UI 走现成 `textures`（已合并进主包）。大关橱窗图走 `OPEN_ARCS`（本版开放的前 N 个）。
+ * `[WXG-T-1272]` 拆包口径：**首屏件（菜单 15 + mask）走主包 Bundle `mainres`**（微信规则：主包只留
+ * 首屏依赖；`textures` 已配成微信分包，首帧 ⛔ 不得等它下载），二级弹窗 / HUD / 结算件留 `textures`
+ * 分包（缺省 bundle 键）。大关橱窗图走 `OPEN_ARCS`（本版开放的前 N 个）。
  * 以 `loadAny({bundle, path})` 按路径取，**不依赖 uuid**。path 无扩展名。
+ * ⚠ `bundle` 值必须写**字符串字面量**（`check-cocos-mask.mjs` 的解析正则只认字面量）。
  * 装载失败 / 资产未导 ⇒ 不登记 ⇒ 该元素回退程序化（不 gate `_ready`）。
  */
 const ARC_TEXTURE_IDS: ReadonlySet<string> = new Set(
@@ -221,34 +224,35 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     // 不再登记 ⇒ `BOSS_THUMB_TEXTURES` 命中但 `_bitmaps` 无键 ⇒ resolver 返 undefined
     // ⇒ 橱窗 / boss 格走在册程序化缩略臂（ADR-0031 绿线锚）。未来换稿零代码接回：
     // 恢复本派生行 + 投放 themes 副本（ARCS.showcase 与母版 `design/levels/assets/` 均未动）。
-    // `[WXG-T-280]` 主菜单位图 16 件（正本 = `design/art/final/assets/menu/`，拷入现成 `textures` Bundle；
-    // ⛔ 不新分包）。全部入库为调色板量化 PNG（微信包内白名单不含 webp，见代码包文档）；
+    // `[WXG-T-280]` 主菜单位图 15 件（正本 = `design/art/final/assets/menu/`；`[WXG-T-1272]` 起投放
+    // 在**主包 Bundle `assets/mainres`**，首屏不再等 textures 分包）。全部入库为调色板量化 PNG
+    //（微信包内白名单不含 webp，见代码包文档）；
     // 未导入/解不出 ⇒ 不登记 ⇒ 该元素程序化腿（同 boss 缩略语义，不 gate `_ready`）。
-    [MENU_TEXTURES.btnCircle]: { path: 'ui_btn_circle_normal' },
-    [MENU_TEXTURES.iconSettings]: { path: 'ui_icon_settings' },
+    [MENU_TEXTURES.btnCircle]: { path: 'ui_btn_circle_normal', bundle: 'mainres' },
+    [MENU_TEXTURES.iconSettings]: { path: 'ui_icon_settings', bundle: 'mainres' },
     // `[WXG-T-1013]` iconSound 件出包：tuning 键保留为「公告条目图标」候选件 + 旧文案债留档，
     // 但 WXG-T-493 起零画法消费 ⇒ 不再预装载（原 `ui_icon_sound.png` 2.9 KB 已删）。
     // `[WXG-T-581]` iconMail / woodFrame 两件零消费者已删键出包（日志登记过期，见 tuning 注）。
-    [MENU_TEXTURES.iconCalendar]: { path: 'ui_icon_calendar' },
-    [MENU_TEXTURES.iconRank]: { path: 'ui_icon_rank' },
-    [MENU_TEXTURES.iconSkins]: { path: 'ui_icon_skin' },
+    [MENU_TEXTURES.iconCalendar]: { path: 'ui_icon_calendar', bundle: 'mainres' },
+    [MENU_TEXTURES.iconRank]: { path: 'ui_icon_rank', bundle: 'mainres' },
+    [MENU_TEXTURES.iconSkins]: { path: 'ui_icon_skin', bundle: 'mainres' },
     // WXG-T-577：path 仍为 Cocos 扁平原名（投放件未改名），键按语义改名；未导入 ⇒ 走程序化腿。
     // WXG-T-578：旧 `frame`（沙漏圆牌）/ `seal`（通关飘带）两条映射随件退场 —— 两件已出包。
-    [MENU_TEXTURES.lock]: { path: 'ui_menu_badge_locked' },
+    [MENU_TEXTURES.lock]: { path: 'ui_menu_badge_locked', bundle: 'mainres' },
     // `[WXG-T-579]` 满星态珠圈框（正本 854² → 投放 518² pal-256，1x；@2x 需 158 KB 超出主包余量）。
-    [MENU_TEXTURES.arcRing]: { path: 'ui_menu_arc_ring' },
-    [MENU_TEXTURES.beam]: { path: 'ui_menu_beam' },
+    [MENU_TEXTURES.arcRing]: { path: 'ui_menu_arc_ring', bundle: 'mainres' },
+    [MENU_TEXTURES.beam]: { path: 'ui_menu_beam', bundle: 'mainres' },
     // `[WXG-T-585]` 甲案整张扩图（750×1750，JPEG）：单图通吃全部机型；未导入时自动回退程序化底。
-    [MENU_TEXTURES.backdropFull]: { path: 'ui_menu_backdrop_expanded' },
+    [MENU_TEXTURES.backdropFull]: { path: 'ui_menu_backdrop_expanded', bundle: 'mainres' },
     // `[WXG-T-585]` 2026-11-07 宿主接入批：v2 件**独立 key**（v1 腿仍用上面的老件，⛔ 不许换 key 共用）。
     // 招牌 1098×722（绳 118）；开始钮整枚 378×179（「开始」已烘进图，源 756×358）；按下态走程序化。
-    [MENU_TEXTURES.signboard]: { path: 'ui_menu_signboard' },
-    [MENU_TEXTURES.ctaV2]: { path: 'ui_menu_cta' },
+    [MENU_TEXTURES.signboard]: { path: 'ui_menu_signboard', bundle: 'mainres' },
+    [MENU_TEXTURES.ctaV2]: { path: 'ui_menu_cta', bundle: 'mainres' },
     // 翻页钮共享去箭头圆木底板 + 左右抠图箭头（高亮态由 normal 图程序化实现）+ 通关章。
-    [MENU_TEXTURES.arrowBg]: { path: 'ui_menu_arrow_bg' },
-    [MENU_TEXTURES.arrowIconLeft]: { path: 'ui_menu_icon_arrow_left' },
-    [MENU_TEXTURES.arrowIconRight]: { path: 'ui_menu_icon_arrow_right' },
-    [MENU_TEXTURES.seal]: { path: 'ui_menu_seal' },
+    [MENU_TEXTURES.arrowBg]: { path: 'ui_menu_arrow_bg', bundle: 'mainres' },
+    [MENU_TEXTURES.arrowIconLeft]: { path: 'ui_menu_icon_arrow_left', bundle: 'mainres' },
+    [MENU_TEXTURES.arrowIconRight]: { path: 'ui_menu_icon_arrow_right', bundle: 'mainres' },
+    [MENU_TEXTURES.seal]: { path: 'ui_menu_seal', bundle: 'mainres' },
 
     // `[WXG-T-601]` 关卡详情道具行框图（336² @4x）。`[WXG-T-1019]` 用户裁定「拆分共背景」：
     // 三件 tile 环带逐像素同源 ⇒ 背景件 + 三件道具件（两段 blit）。投放件未导入 `textures`
@@ -636,20 +640,33 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         );
         // `[WXG-T-271 / ADR-0031 DEC=C′]` boss 缩略位图（**可选臂**，不 gate `_ready`）：装载成功即登记，
         // 缺资产 / 失败 ⇒ 该关回退程序化缩略（与未注入等价）。资产未导入时本腿自然空转（先写码、暂不 import）。
-        await Promise.all(
-            Object.entries(BITMAP_ASSETS).map(async ([texId, a]) => {
-                const sf = await loadBitmapSpriteFrame(a.path, a.bundle);
-                if (sf) {
-                    this._bitmaps.set(texId, sf);
-                    const img = await loadBitmapImage(a.path, a.bundle);
-                    if (img) this._bitmapImages.set(texId, img);
-                }
-                else console.warn(`[BeadsBlitCarrier] 静态位图 \`${texId}\`（${a.bundle ?? 'textures'}/${a.path}）未就绪 ⇒ 该元素走程序化回退`);
-            }),
-        );
+        // `[WXG-T-1272]` 双腿拆分：主包件（`mainres`）await 阻塞首帧（本地产物、无下载）；
+        // 分包件（`textures`）⛔ 不 await —— 弱网首屏不得被分包下载拖住，这正是本批拆包的目的。
+        // 分包件到齐即登记 ⇒ 二级弹窗 / HUD 元素从程序化回退腿切到位图腿
+        //（逐元素可用性 = 在册 resolver 语义，无半程 pop 问题：缺件只退该元素）。
+        const loadEntry = async (texId: string, a: { path: string; bundle?: string }): Promise<boolean> => {
+            const sf = await loadBitmapSpriteFrame(a.path, a.bundle);
+            if (!sf) {
+                console.warn(`[BeadsBlitCarrier] 静态位图 \`${texId}\`（${a.bundle ?? SUB_BUNDLE}/${a.path}）未就绪 ⇒ 该元素走程序化回退`);
+                return false;
+            }
+            this._bitmaps.set(texId, sf);
+            const img = await loadBitmapImage(a.path, a.bundle);
+            if (img) this._bitmapImages.set(texId, img);
+            return true;
+        };
+        const allEntries = Object.entries(BITMAP_ASSETS);
+        const mainLeg = allEntries.filter(([, a]) => (a.bundle ?? SUB_BUNDLE) === MASK_BUNDLE);
+        const subLeg = allEntries.filter(([, a]) => (a.bundle ?? SUB_BUNDLE) !== MASK_BUNDLE);
+        const mainOk = (await Promise.all(mainLeg.map(([texId, a]) => loadEntry(texId, a)))).filter(Boolean).length;
         // 装载成功也要嚷：只靠「无 warn」反推「已上屏」本批已被实测证伪（ADR-0031 §6）。
-        if (Object.keys(BITMAP_ASSETS).length > 0) {
-            console.log(`[BeadsBlitCarrier] 静态位图 ${this._bitmaps.size}/${Object.keys(BITMAP_ASSETS).length} 已装载 ⇒ 落 UI blit 层`);
+        if (mainLeg.length > 0) {
+            console.log(`[BeadsBlitCarrier] 静态位图（主包 ${MASK_BUNDLE}）${mainOk}/${mainLeg.length} 已装载 ⇒ 落 UI blit 层`);
+        }
+        if (subLeg.length > 0) {
+            void Promise.all(subLeg.map(([texId, a]) => loadEntry(texId, a))).then((rs) => {
+                console.log(`[BeadsBlitCarrier] 静态位图（分包 ${SUB_BUNDLE}）${rs.filter(Boolean).length}/${subLeg.length} 已登记 ⇒ 二级弹窗/HUD 元素到位图腿`);
+            });
         }
         // 注入位图缩略可用性查询（宿主侧唯一知资产在哪）；未命中关 ⇒ resolver 返 undefined ⇒ 程序化。
         setLevelThumbBitmapResolver((level) => {
@@ -1556,10 +1573,13 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
 }
 
 /**
- * mask 资产所在的 **Cocos bundle**（WXG-T-255 用户裁定 = 把 `assets/textures` 配置为 Bundle、合并进主包）。
+ * mask / 首屏菜单位图所在的**主包 Bundle**（`[WXG-T-1272]`：`assets/mainres` 目录，编辑器配
+ * 「配置为 Bundle」签发目录 `.meta`；首屏件不再等 `textures` 分包下载）。
  * ⛔ 不得用内置名 `main` / `internal` / `resources` / `start-scene`；编辑器里改了 Bundle 名称就改这一处。
  */
-const MASK_BUNDLE = 'textures';
+const MASK_BUNDLE = 'mainres';
+/** `[WXG-T-1272]` 二级弹窗 / HUD / 结算位图所在的**微信分包 Bundle**（产物侧装配挪进 `subpackages/`）。 */
+const SUB_BUNDLE = 'textures';
 
 type MaskBundle = AssetManager.Bundle;
 
@@ -1574,7 +1594,7 @@ let _maskBundlePromise: Promise<MaskBundle | null> | null = null;
 
 const _extraBundlePromises = new Map<string, Promise<MaskBundle | null>>();
 
-/** 菜单位图走 `textures`；大关关卡原图走各自的包（现在只有 `themes`）。 */
+/** 菜单位图按条目 `bundle` 键分流（首屏 = `mainres`，缺省 = `textures` 分包）；大关关卡原图走各自的包（现无）。 */
 function ensureNamedBundle(name: string): Promise<MaskBundle | null> {
     if (name === MASK_BUNDLE) return ensureMaskBundle();
     const hit = _extraBundlePromises.get(name);
@@ -1654,7 +1674,7 @@ async function loadImageAsset(entry: { uuid: string; path: string }): Promise<ob
  * 帧矩形跟着变成 0，程序化回退又被「已装载」关掉，图就空了。
  * 改取 `${path}/spriteFrame`（导入时已经写好像素矩形）。尺寸仍是 0 则不登记，让该元素回程序化。
  */
-async function loadBitmapSpriteFrame(path: string, bundleName: string = MASK_BUNDLE): Promise<SpriteFrame | undefined> {
+async function loadBitmapSpriteFrame(path: string, bundleName: string = SUB_BUNDLE): Promise<SpriteFrame | undefined> {
     const bundle = await ensureNamedBundle(bundleName);
     if (!bundle) return undefined;
     const sf = await new Promise<SpriteFrame | null>((resolve) =>
@@ -1679,7 +1699,7 @@ async function loadBitmapSpriteFrame(path: string, bundleName: string = MASK_BUN
  * 真机 / 模拟器上 `SpriteFrame.texture.image` 可能拿不到像素（gray / wipe / frost 预烘会失败），
  * 故装载时另存一份 `ImageAsset.data`。
  */
-async function loadBitmapImage(path: string, bundleName: string = MASK_BUNDLE): Promise<object | undefined> {
+async function loadBitmapImage(path: string, bundleName: string = SUB_BUNDLE): Promise<object | undefined> {
     const bundle = await ensureNamedBundle(bundleName);
     if (!bundle) return undefined;
     const asset = await new Promise<ImageAsset | null>((resolve) =>

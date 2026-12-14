@@ -285,9 +285,7 @@ try {
 }
 
 const built = entry ? existsSync(join(productDir, entry)) : existsSync(productDir);
-console.log(built ? `  ✅ 构建完成（${secs}s）` : `  ❌ 构建未产出预期入口（${entry ?? '产物目录'}，${secs}s）`);
-
-if (!built) {
+console.log(built ? `  ✅ 构建完成（${secs}s）` : `  ❌ 构建未产出预期入口（${entry ?? '产物目录'}，${secs}s）`);if (!built) {
   console.error('');
   console.error('构建失败的常见原因（按概率）：');
   console.error('  1. AppID 未填 / 无效（platform=wechatgame 必需；先试 --platform=web-mobile 排除平台因素）');
@@ -306,6 +304,8 @@ stageShareAssets({ gameDir, productDir });
 // T-Fix-02：仅微信小游戏平台注入（web 预览不消费 globalThis 配置）。
 if (platform === 'wechatgame' || platform === 'wechat-mini-game') {
   stagePlatformConfig({ productDir, env: process.env });
+  // [WXG-T-1272] 首屏并行预取分包（cocosRelease.parallelPreload 声明 ⇒ game.json 键）。
+  declareParallelPreload(productDir, RELEASE_PROFILE.parallelPreload);
 }
 // ADR-0035 §5.2 S-5b：有 opendata 子域的游戏，打包单文件并声明 openDataContext。
 if (await bundleOpenData({ gameDir, productDir })) {
@@ -581,6 +581,35 @@ function declareSubpackages(productDir, stagedRels) {
   cfg.subpackages = list;
   writeFileSync(cfgPath, JSON.stringify(cfg, null, 4));
   console.log(`  📦 game.json 分包声明：${[...roots.keys()].join('、')}（运行时需 wx.loadSubpackage，见 framework/platform/weapp.ts）`);
+}
+
+/**
+ * 首屏**并行预取分包**声明（WXG-T-1272，微信官方最佳实践）：`game.json` 写
+ * `parallelPreloadSubpackages: [{ name }, …]` ⇒ 小游戏启动时并行下载列出的分包
+ * （而非等首帧后再按需串行拉），弱网下省 0.5–2 s 到位时间。
+ * 名单 = `cocosRelease.parallelPreload`（per-game 声明，同 subpackages 数据驱动口径）；
+ * 只登记已在 `subpackages[]` 里声明的分包（未声明的微信直接报错），全空 ⇒ 零产物变化。
+ */
+function declareParallelPreload(productDir, names) {
+  if (!Array.isArray(names) || names.length === 0) return;
+  const cfgPath = join(productDir, 'game.json');
+  let cfg = {};
+  try {
+    if (existsSync(cfgPath)) cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
+  } catch {
+    console.log('  ❌ game.json 解析失败 ⇒ 未写入 parallelPreloadSubpackages');
+    return;
+  }
+  const declared = new Set((Array.isArray(cfg.subpackages) ? cfg.subpackages : []).map((s) => s?.name));
+  const picked = names.filter((n) => typeof n === 'string' && declared.has(n));
+  const skipped = names.filter((n) => !picked.includes(n));
+  if (skipped.length) {
+    console.log(`  ⚠️ 并行预取跳过（未在 subpackages 声明）：${skipped.join('、')}`);
+  }
+  if (picked.length === 0) return;
+  cfg.parallelPreloadSubpackages = picked.map((name) => ({ name }));
+  writeFileSync(cfgPath, JSON.stringify(cfg, null, 4));
+  console.log(`  🚀 game.json 并行预取：parallelPreloadSubpackages = ${picked.join('、')}`);
 }
 
 // ─────────────────────────────────────────────────────────── 报告 ───────────

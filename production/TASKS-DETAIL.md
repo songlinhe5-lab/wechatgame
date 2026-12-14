@@ -16654,3 +16654,17 @@ tick 18.1  引 3.5  空 16.4 ms
 **分包结构裁定（用户 2026-12-14）**：一期**维持双分包**（textures + audio）发版，textures 并回主包方案（原方案乙）否决；`bgm_menu` 留 audio 分包不进主包——首屏由合成回退腿兜底、分包到达接管，避免冷启动多下 472 KB 且复用 T-1201 已验真机腿。
 
 **知识沉淀**：`kb:sync --task=WXG-T-1271` 新增 1 / 修改 0 / 激活 0 / 归档 0 —— **K-261**（RGBA UI 件量化 ⛔ PIL FASTOCTREE 直出：软阴影件走 pngquant、二值 alpha 大件走 octree + 调色板 alpha 吸附，附验证判据）入 `knowledge/lessons/toolchain-image.md`；`kb:audit` 无归档相似命中。
+
+## WXG-T-1272
+
+**背景**：WXG-T-1271 量化后基线（`v1.0.275`）= 主包 2292.2 KB + textures 分包 1238.5 KB + audio 分包 1407.7 KB。微信规则「主包只留首屏依赖」且首帧 ⛔ 不得等分包下载：旧结构下首屏必需件（菜单 15 + tint mask 10）全在 `textures` 分包 ⇒ `warmup` 必须 await 整包，弱网首屏位图缺位回退程序化。用户拍板（2026-12-14）：首屏件移主包 Bundle，二级弹窗/HUD 留分包 + `parallelPreloadSubpackages` 并行预取。
+
+**处置**：
+- 资产：25 件（png+meta）`git mv` 至 `games/beads/cocos/assets/mainres/`（uuid 不变）；编辑器 GUI 配 `mainres.meta` `userData.isBundle=true`（bundleName 缺省=目录名，L1 合规——`.meta` 由编辑器签发）。`textures` 剩 detail/ 族 + powerup 4 + 结算/设置件。
+- 载体 `beads-blit-carrier.ts`：`BITMAP_ASSETS` 菜单 15 条目加 `bundle: 'mainres'` 字面量；`MASK_BUNDLE='mainres'`、`SUB_BUNDLE='textures'`（装载默认参）；`warmup` 拆双腿——mainLeg `await`（阻塞首帧）、subLeg `void Promise.all(...).then(log)`（不阻塞，到位后位图腿切换，失败静默回程序化并打日志）。
+- 构建 `build-cocos.mjs`：新增 `declareParallelPreload(productDir, RELEASE_PROFILE.parallelPreload)`（仅 release+wechatgame），写 `game.json.parallelPreloadSubpackages`；`games/beads/package.json` `cocosRelease` 声明 `"parallelPreload": ["textures","audio"]`（数据驱动，⛔ 不硬编码游戏名）。
+- 门禁随迁：`check-cocos-mask.mjs` `SHIPPED` 指 `assets/mainres`；`check-assets.mjs` bundle 扫描数组加 `mainres`（首跑报 25 断链即此漏，修后绿）。harness/serve-harness 走 design 目录路由，零改动。
+
+**验证**：重建 release `v1.0.276`（18.6s，引擎分离）：产物 `game.json` subpackages=textures+audio、`parallelPreloadSubpackages=[{textures},{audio}]`、`assets/mainres/` 在主包 ✅。`check:size`：主包 **2734.3 KB / 111 文件**（红线余量 1361.7 KB）、textures 分包 **798.2 KB**（−440 KB）、audio 1407.7 KB、总包 4940.2 KB ✅。`check:cocos-mask` OK（mask 需求集齐张 + 菜单 35 件源↔产物等值）；`pnpm run verify` **26/26**。
+
+**待办 `[R]`**：真机弱网首屏（mainres 腿应无分包等待）、二级弹窗打开时位图腿切换观感、开发者工具核对 `parallelPreloadSubpackages` 生效（分包预取日志）。
