@@ -166,8 +166,8 @@ import {
 import {
   applyMaterialAudioRate,
   applyMaterialVolume,
+  hapticForBatchImpact,
   resolveBeadMaterialFeedback,
-  shouldVibrateOnPlaceBeat,
 } from '../config/bead-material-feedback.js';
 import { projectSnapshot, type SnapshotSource } from './beads-game/snapshot-projection.js';
 
@@ -929,9 +929,10 @@ export class BeadsGame {
       // 触觉跟节拍（首拍 / 每 2 颗 / 末拍 light）。
       // `[WXG-T-1154 · P0-3]` 末珠拍 `minInterval: 0` 强制放行 ⇒ 末音严格卡在末珠触底帧。
       // `[WXG-T-1167 · TODO-AV-04]` 实时读 `beadStyle`：倍频/音量按材质表调制（同局切换
-      // 下一拍即生效）；触觉改由 `shouldVibrateOnPlaceBeat` 按材质步幅与末拍档驱动
-      // （`facet-4` 恒等 ⇒ 逐字等价旧 `vibrate` 节拍，S4①）。⛔ 禁对象 spread 构造 opts（check:es5spread）。
-      placeBeat(rate, _vibrate, lastInBatch, order) {
+      // 下一拍即生效）；触觉改由 `hapticForBatchImpact` 按批规模阶梯升格（大批末拍 `medium`，
+      // ⛔ 绝不 `heavy`）与材质步幅驱动（`facet-4` 小/中批 ⇒ 逐字等价旧 `vibrate` 节拍，S4①）。
+      // ⛔ 禁对象 spread 构造 opts（check:es5spread）。
+      placeBeat(rate, _vibrate, lastInBatch, order, batchSize) {
         const profile = resolveBeadMaterialFeedback(self._settings.values.beadStyle);
         // [WXG-T-1194 · v2.17] 高音等响度微减益：随 rate 升高 volume 单调不增
         // （`placeVolumeForRate(finalRate)`），材质音量乘子叠乘后经 `applyMaterialVolume` 钳位。
@@ -941,7 +942,7 @@ export class BeadsGame {
           minInterval: lastInBatch ? 0 : AUDIO_PLACE_BEAT_MIN_INTERVAL,
           volume: applyMaterialVolume(profile.place.volumeMul * placeVolumeForRate(finalRate)),
         });
-        const kind = shouldVibrateOnPlaceBeat(order ?? 0, lastInBatch === true, profile);
+        const kind = hapticForBatchImpact(order ?? 0, lastInBatch === true, batchSize ?? 1, profile);
         if (kind !== null) self._emit('haptic:trigger', { kind });
       },
       // [WXG-T-1165 · TODO-AV-02] 单色齐备引爆帧：专属 `sfx_color_complete`（Fmaj9 马林巴，

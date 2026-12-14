@@ -231,6 +231,7 @@ export function flightArcScale(
 - **既有测试随迁（仅在确实需要适配新字段时，禁止削弱任何既有断言）**：
   - `games/beads/tests/snapshot-shards.test.ts`
   - `games/beads/tests/ux03-render-baseline.test.ts`（如需把新预分配数组加入零分配引用稳定断言）
+  - `games/beads/tests/seal-fixture.ts`（**[WXG-T-1285 执行期补记 · 用户 2026-12-14 授权扩单]** 仅限 `sealHalfBoardHarness` 的表现池排空预算随迁：落座冲击环寿命 = 触底 155ms + `IMPACT_RING_MS` 180ms = 335ms > 原 `advance(0.3)` 预算 ⇒ `advance(0.3)` → `advance(0.55)` 让全部表现池自然过期。⛔ 不改期望 sha/kinds/total/复评台账，非重抓非手改金样本）
 - **Cocos 镜像**（仅限 `pnpm run framework:sync` 自动同步与上述 9 份源码对应的 `.ts` 镜像）：
   - `games/beads/cocos/assets/scripts/game/**`
 - **交接跟踪件**：

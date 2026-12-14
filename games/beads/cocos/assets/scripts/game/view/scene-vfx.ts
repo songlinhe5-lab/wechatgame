@@ -12,6 +12,8 @@
  */
 
 import {
+    BATCH_PULSE_BIG_SCALE,
+    BATCH_PULSE_MED_SCALE,
     CONFETTI_FALL_FACTOR,
     CONFETTI_FADE_START,
     CONFETTI_GOLDEN_ANGLE,
@@ -28,6 +30,16 @@ import {
     DENIED_PRESS_TROUGH_MS,
     DESIGN_H,
     DESIGN_W,
+    FLIGHT_ARC_SCALE_PEAK,
+    IMPACT_FLASH_ALPHA_MAX,
+    IMPACT_RING_ALPHA_MAX,
+    IMPACT_RING_RADIUS_END,
+    IMPACT_RING_RADIUS_START,
+    IMPACT_SQUASH_PRESS_RATIO,
+    IMPACT_SQUASH_REBOUND_RATIO,
+    NEIGHBOR_RIPPLE_DELAY_MS,
+    NEIGHBOR_RIPPLE_MS,
+    NEIGHBOR_RIPPLE_SCALE_PEAK,
     SOLVER_HINT_MS,
     GROUP_LAND_MIN_GAP_MS,
     GROUP_LAND_SPREAD_MS,
@@ -58,6 +70,7 @@ import {
     WAVE_SCALE_PEAK,
     WAVE_WINDOW_MIN_MS,
 } from '../config/tuning';
+import { resolveBeadMaterialImpact } from '../config/bead-material-feedback';
 
 /** 规格只写通用名 `easeInOut(p)`（§1.6.3 未钉具体曲线）⇒ 实现取 **smoothstep**（首末速度 0）。 */
 function easeInOut(p: number): number {
@@ -514,4 +527,147 @@ export function confettiQuad(
     out[off + 6] = cx - hw * c + hh * s;
     out[off + 7] = cy - hw * s - hh * c;
     return out;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// [WXG-T-1285 · beads-phase2-impact-and-flight-feel spec §3.3] 核心打击与飞行手感包络。
+// 全部纯函数：单峰 0 往复（≤3Hz 红线）、零分配写 `out` 槽（或纯标量返回）、
+// 非法/越界输入安全钳位、`reduceMotion` 干净退化。`fillPopEnvelope`（bead-render.ts）
+// 原函数逐字节不动（spec §5 Out of Scope）。
+// ──────────────────────────────────────────────────────────────────────
+
+/** J1-1 触底挤压包络输出槽（`impactSquashEnvelope` 原地写值，零分配）。 */
+export interface ImpactSquashState {
+  scaleX: number;
+  scaleY: number;
+  flashAlpha: number;
+}
+
+/** J1-1 冲击环包络输出槽（`impactRingEnvelope` 原地写值，零分配）。 */
+export interface ImpactRingState {
+  radiusRatio: number;
+  alpha: number;
+}
+
+/** 高光闪窗（正常/退化共口径）：`flashAlpha` 在 `[0, 0.75]` 单峰 `sin`，`> 0.75` 恒 `0`。 */
+const IMPACT_FLASH_WINDOW_RATIO = 0.75;
+
+/**
+ * J1-1 触底挤压回弹 + 暖白高光闪（材质差异化）。
+ *
+ * · 非法/越界（`!isFinite(p) || p <= 0 || p >= 1`）⇒ `(1, 1, 0)`（零残留）；
+ * · `reduceMotion` ⇒ 形变归零（`scaleX ≡ scaleY ≡ 1`），仅留单峰微高光
+ *   （峰值 ≤ `IMPACT_FLASH_ALPHA_MAX × 0.65 × flashMul`）；
+ * · 正常态三段：`[0, 0.32]` 压实至 `(squashX, squashY)`、`(0.32, 0.72]` 回弹至
+ *   `(reboundX, reboundY)`、`(0.72, 1]` 收定 `(1, 1)`；α 峰值 ≤ `IMPACT_FLASH_ALPHA_MAX × flashMul`。
+ */
+export function impactSquashEnvelope(
+  popProgress: number,
+  materialId: string | undefined,
+  reduceMotion: boolean,
+  out: ImpactSquashState,
+): ImpactSquashState {
+  const p = popProgress;
+  if (!Number.isFinite(p) || p <= 0 || p >= 1) {
+    out.scaleX = 1;
+    out.scaleY = 1;
+    out.flashAlpha = 0;
+    return out;
+  }
+  const impact = resolveBeadMaterialImpact(materialId);
+  const flashShape = p <= IMPACT_FLASH_WINDOW_RATIO
+    ? Math.sin((Math.PI * p) / IMPACT_FLASH_WINDOW_RATIO)
+    : 0;
+  if (reduceMotion) {
+    out.scaleX = 1;
+    out.scaleY = 1;
+    out.flashAlpha = flashShape * IMPACT_FLASH_ALPHA_MAX * 0.65 * impact.flashMul;
+    return out;
+  }
+  if (p <= IMPACT_SQUASH_PRESS_RATIO) {
+    // 压实段：1 → (squashX, squashY)
+    const t = p / IMPACT_SQUASH_PRESS_RATIO;
+    out.scaleX = 1 + (impact.squashX - 1) * t;
+    out.scaleY = 1 + (impact.squashY - 1) * t;
+  } else if (p <= IMPACT_SQUASH_REBOUND_RATIO) {
+    // 回弹段：(squashX, squashY) → (reboundX, reboundY)
+    const t = (p - IMPACT_SQUASH_PRESS_RATIO) / (IMPACT_SQUASH_REBOUND_RATIO - IMPACT_SQUASH_PRESS_RATIO);
+    out.scaleX = impact.squashX + (impact.reboundX - impact.squashX) * t;
+    out.scaleY = impact.squashY + (impact.reboundY - impact.squashY) * t;
+  } else {
+    // 收定段：(reboundX, reboundY) → (1, 1)
+    const t = (p - IMPACT_SQUASH_REBOUND_RATIO) / (1 - IMPACT_SQUASH_REBOUND_RATIO);
+    out.scaleX = impact.reboundX + (1 - impact.reboundX) * t;
+    out.scaleY = impact.reboundY + (1 - impact.reboundY) * t;
+  }
+  out.flashAlpha = flashShape * IMPACT_FLASH_ALPHA_MAX * impact.flashMul;
+  return out;
+}
+
+/**
+ * J1-1 冲击环扩散包络（零往复：半径单调外扩、α 单调衰减到 0）。
+ * `reduceMotion` 或越界 ⇒ `(0, 0)`（零图元）。
+ */
+export function impactRingEnvelope(
+  progress: number,
+  reduceMotion: boolean,
+  out: ImpactRingState,
+): ImpactRingState {
+  const p = progress;
+  if (reduceMotion || !Number.isFinite(p) || p <= 0 || p >= 1) {
+    out.radiusRatio = 0;
+    out.alpha = 0;
+    return out;
+  }
+  out.radiusRatio = IMPACT_RING_RADIUS_START + (IMPACT_RING_RADIUS_END - IMPACT_RING_RADIUS_START) * p;
+  out.alpha = IMPACT_RING_ALPHA_MAX * (1 - p);
+  return out;
+}
+
+/**
+ * J1-2 整盘轻缩脉冲（**仅 scale 返回值，结构性无 dx/dy** ⇒ §3.8 零位移震屏）：
+ * 三角单峰 `1 → peak → 1`（`tier >= 2` 峰值 `BATCH_PULSE_BIG_SCALE`、`tier === 1`
+ * 峰值 `BATCH_PULSE_MED_SCALE`、`tier <= 0` 恒 `1`）；两端与 `reduceMotion` 恒 `1`。
+ */
+export function batchPulseScale(
+  progress: number,
+  tier: number,
+  reduceMotion: boolean,
+): number {
+  const p = progress;
+  if (reduceMotion || !Number.isFinite(p) || p <= 0 || p >= 1) return 1;
+  const peak = tier >= 2 ? BATCH_PULSE_BIG_SCALE : tier === 1 ? BATCH_PULSE_MED_SCALE : 1;
+  if (peak === 1) return 1;
+  const t = p < 0.5 ? p / 0.5 : (1 - p) / 0.5;
+  return 1 + (peak - 1) * t;
+}
+
+/**
+ * J1-2 邻珠 1 圈涟漪（仅 scale、零位移）：`elapsedMs <= NEIGHBOR_RIPPLE_DELAY_MS`
+ * 或 `>= NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS` 或 `reduceMotion` 恒 `1`；
+ * 窗内单峰 `1 + NEIGHBOR_RIPPLE_SCALE_PEAK 增量 × sin(πp)`（0 往复）。
+ */
+export function neighborRippleScale(
+  elapsedMs: number,
+  reduceMotion: boolean,
+): number {
+  if (reduceMotion || !Number.isFinite(elapsedMs) || elapsedMs <= NEIGHBOR_RIPPLE_DELAY_MS) return 1;
+  const end = NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS;
+  if (elapsedMs >= end) return 1;
+  const p = (elapsedMs - NEIGHBOR_RIPPLE_DELAY_MS) / NEIGHBOR_RIPPLE_MS;
+  return 1 + (NEIGHBOR_RIPPLE_SCALE_PEAK - 1) * Math.sin(Math.PI * p);
+}
+
+/**
+ * J4-1 飞行弧线高度透视缩放：`(0, 1)` 内 `1 + FLIGHT_ARC_SCALE_PEAK × sin(πp)`
+ * （峰 ≈ 1.12×）；非法/越界/`reduceMotion` 恒 `1`。只乘尺寸，中心坐标逐像素不变
+ * （兼容既有飞行几何断言）。
+ */
+export function flightArcScale(
+  progress: number,
+  reduceMotion: boolean,
+): number {
+  const p = progress;
+  if (reduceMotion || !Number.isFinite(p) || p <= 0 || p >= 1) return 1;
+  return 1 + FLIGHT_ARC_SCALE_PEAK * Math.sin(Math.PI * p);
 }

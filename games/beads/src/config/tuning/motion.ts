@@ -760,3 +760,67 @@ export const LOCATE_PULSE_MS = 700;
 
 /** 免费「寻珠指路」钮冷却时长（[WXG-T-1206 · beads-flow-hint-ui §3.1]；只决定钮何时恢复可点，非玩法提交时序 ⇒ 不进 §3）。 */
 export const LOCATE_HINT_COOLDOWN_MS = 4000;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1285 · beads-phase2-impact-and-flight-feel] 阶段 2 感官升级包 A 表现层动效常量
+ * （spec §3.1）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：这组毫秒只决定
+ * **表现反馈何时出现**，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，
+ * ⛔ 不进 `systems-index §3`（§3 只承载玩法数值；改冻结常量须走变更单）。
+ * ⛔ 不改既有 `FILL_POP_*` / `WRONG_FX_*` / `FLIGHT_*`（本块零覆写，纯追加）。
+ */
+
+/* J1-1 挤压回弹与冲击环池（不改 FILL_POP_MS = 120） */
+/** 冲击环定长池容量（spec §3.4 预分配；溢出覆写最老槽）。 */
+export const IMPACT_POOL_MAX = 16;
+/** 冲击环扩散时长（单峰 0 往复，≤3Hz 红线内）。 */
+export const IMPACT_RING_MS = 180;
+/** 暖白高光闪 α 峰值上限（材质 `flashMul` 叠乘后仍钳在此档）。 */
+export const IMPACT_FLASH_ALPHA_MAX = 0.32;
+/** 冲击环 α 峰值（随 progress 单调衰减到 0）。 */
+export const IMPACT_RING_ALPHA_MAX = 0.55;
+/** 冲击环起始半径比（× `gridCell`）。 */
+export const IMPACT_RING_RADIUS_START = 0.55;
+/** 冲击环终止半径比（× `gridCell`；单峰不越格心外接圈）。 */
+export const IMPACT_RING_RADIUS_END = 0.98;
+/** 挤压段占包络进度的比例（`[0, 0.32]` 压至 `(squashX, squashY)`）。 */
+export const IMPACT_SQUASH_PRESS_RATIO = 0.32;
+/** 回弹段结束比例（`(0.32, 0.72]` 弹至 `(reboundX, reboundY)`，`(0.72, 1]` 收定）。 */
+export const IMPACT_SQUASH_REBOUND_RATIO = 0.72;
+
+/* J1-2 分级批量冲击、零位移轻缩脉冲与 1 圈邻珠涟漪 */
+/** 中批门槛（≥ 颗 ⇒ 整盘轻缩脉冲 + 4 枚微星屑）。 */
+export const IMPACT_TIER_MED_MIN = 4;
+/** 大批门槛（≥ 颗 ⇒ 高档脉冲 + 6 枚微星屑 + 邻珠涟漪 + `medium` 短震）。 */
+export const IMPACT_TIER_BIG_MIN = 9;
+/** 中批微星屑枚数（黄金角确定性布点，零 RNG）。 */
+export const IMPACT_SPARK_MED_COUNT = 4;
+/** 大批微星屑枚数。 */
+export const IMPACT_SPARK_BIG_COUNT = 6;
+/** 中批整盘轻缩脉冲峰值（零 dx/dy，§3.8 零位移震屏）。 */
+export const BATCH_PULSE_MED_SCALE = 1.008;
+/** 中批脉冲时长（单峰三角 1→peak→1）。 */
+export const BATCH_PULSE_MED_MS = 110;
+/** 大批整盘轻缩脉冲峰值。 */
+export const BATCH_PULSE_BIG_SCALE = 1.016;
+/** 大批脉冲时长。 */
+export const BATCH_PULSE_BIG_MS = 140;
+/** 邻珠涟漪起弹延迟（末珠触底后缓一拍再弹邻珠）。 */
+export const NEIGHBOR_RIPPLE_DELAY_MS = 30;
+/** 邻珠涟漪时长（单峰 `1 + 0.05·sin(πp)`）。 */
+export const NEIGHBOR_RIPPLE_MS = 160;
+/** 邻珠涟漪峰值放大比。 */
+export const NEIGHBOR_RIPPLE_SCALE_PEAK = 1.05;
+
+/* J4-1 飞行透视缩放与定长光尾 */
+/** 飞行弧线高度透视缩放峰值（`1 + 0.12·sin(πp)`，中心坐标逐像素不变）。 */
+export const FLIGHT_ARC_SCALE_PEAK = 0.12;
+/** 中长距飞行光尾节数。 */
+export const FLIGHT_TRAIL_STEPS = 3;
+/** 光尾相邻节的时间滞后步长（progress 域）。 */
+export const FLIGHT_TRAIL_LAG_STEP = 0.06;
+/** 光尾可见的最小飞行距离（× `gridCell`；短距零尾迹）。 */
+export const FLIGHT_TRAIL_MIN_DIST_CELLS = 2.5;
+/** 光尾 3 节半径比（由近及远递减）。 */
+export const FLIGHT_TRAIL_RADIUS_RATIOS: readonly number[] = Object.freeze([0.32, 0.22, 0.14]);
+/** 光尾 3 节 α（由近及远递减）。 */
+export const FLIGHT_TRAIL_ALPHAS: readonly number[] = Object.freeze([0.28, 0.16, 0.08]);

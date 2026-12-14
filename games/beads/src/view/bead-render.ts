@@ -317,6 +317,14 @@ export interface FilledBeadOptions {
    */
   readonly scale?: number;
   /**
+   * [WXG-T-1285 · spec §3.5] J1-1 **非均匀**挤压回弹（tint 臂专用）：X 轴缩比。
+   * 缺省 1 ⇒ blit 尺寸与旧码逐字节一致；与 `scale` 正交（`scale` 仍只走矢量臂珠体，
+   * tint 臂 blit 尺寸 = `tintOuter × scaleX/scaleY`）。⛔ 不改乘 `outer`（垫不参与，§1.6.1）。
+   */
+  readonly scaleX?: number;
+  /** [WXG-T-1285 · spec §3.5] J1-1 非均匀挤压回弹 Y 轴缩比（同上，缺省 1）。 */
+  readonly scaleY?: number;
+  /**
    * G1：L0a 接触阴影 α 覆写（静息 = `BEAD_CONTACT_SHADOW_ALPHA`）。
    * ⚠ **S3 后无承载体**（四棱层集 0 真 α）⇒  legacy-ten 专用通道，同上注。
    */
@@ -932,7 +940,13 @@ export function drawFilledBead(
         : focusDimFx(beadColorOf(inks, colorIdx), options.dimMix);
       // `[WXG-T-1122]` 抬起放大补回位图臂：mask 有透明留白，整帧放 4% 才等于珠面放 4%。
       // ⛔ 只吃 `liftT` 通道；`options.scale`（pop/wave/denied）仍不入 blit（旧口径不变）。
+      // `[WXG-T-1285 · spec §3.5]` J1-1 非均匀挤压：`scaleX/scaleY` 直乘 blit 宽高
+      //（`w = tintOuter × scaleX, h = tintOuter × scaleY`，居中）；双双缺省 1 时
+      // `tintW === tintH === tintOuter` ⇒ 与旧码逐字节一致（静态帧零漂移）。
+      // ⚠ 矢量臂**不消费**本字段（spec 明文「矢量臂不动」）。
       const tintOuter = outer * (1 + BEAD_CARD.liftScaleGain * liftT);
+      const tintW = tintOuter * (options.scaleX ?? 1);
+      const tintH = tintOuter * (options.scaleY ?? 1);
       // [WXG-T-1177] 孔渐缩双 blit α 交叉淡变：仅 hideHole + holeless + 0<melt<1 窗内；
       // 窗外出数与今日逐字节相同（图集键零新增，holed/holeless 均既有定稿 mask）。
       const meltT = options.melt ?? 0;
@@ -942,15 +956,15 @@ export function drawFilledBead(
         if (holedId !== undefined) {
           // fx 同值（演出期 dimMix=0）；holed 先垫底、holeless 后覆盖，α 和恒 1。
           tintBlitOpts.alpha = 1 - meltT;
-          builder.blit(holedId, x - tintOuter / 2, y - tintOuter / 2, tintOuter, tintOuter, tintBlitOpts);
+          builder.blit(holedId, x - tintW / 2, y - tintH / 2, tintW, tintH, tintBlitOpts);
           tintBlitOpts.alpha = meltT;
-          builder.blit(maskId, x - tintOuter / 2, y - tintOuter / 2, tintOuter, tintOuter, tintBlitOpts);
+          builder.blit(maskId, x - tintW / 2, y - tintH / 2, tintW, tintH, tintBlitOpts);
           tintBlitOpts.alpha = undefined; // 复用槽严格复位，⛔ 跨格泄漏
           return;
         }
         // holed mask 缺失 ⇒ 优雅降级今日单 holeless blit（继续走下方原路径）。
       }
-      builder.blit(maskId, x - tintOuter / 2, y - tintOuter / 2, tintOuter, tintOuter, tintBlitOpts);
+      builder.blit(maskId, x - tintW / 2, y - tintH / 2, tintW, tintH, tintBlitOpts);
       tintBlitOpts.alpha = undefined; // 复用槽严格复位，⛔ 跨格泄漏
       /**
        * **DEC-2 · 孔底口径（孔区真透）**：tint 臂下默认**不画 live `pit` circle / 孔环**

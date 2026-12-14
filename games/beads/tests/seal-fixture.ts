@@ -44,7 +44,11 @@ export function sealHalfBoardHarness(saveKey: string): { harness: Harness; fille
         }
     }
     // [WXG-T-1149] 飞行 155ms + fillPop 120ms ⇒ 推进 300ms 回收；⛔ 不重抓、不改期望 sha/kind/total。
-    harness.advance(0.3);
+    // [WXG-T-1285 · 用户 2026-12-14 授权扩单随迁] 落座冲击环池（spec §3.4）寿命 = 触底
+    //（飞行 155ms）+ `IMPACT_RING_MS` 180ms = 335ms > 旧 300ms 预算 ⇒ frame78 残留 16 条
+    // tier=0 冲击环（Δ16 circle）。排空预算随迁 300ms → 550ms 让**全部表现池**自然过期；
+    // ⛔ 不改期望 sha/kinds/total/复评台账（静态帧回归「impactCount=0」零漂移前提）。
+    harness.advance(0.55);
     const flightCount = harness.game.snapshot.flightCount;
     if (flightCount !== 0) {
         throw new Error(

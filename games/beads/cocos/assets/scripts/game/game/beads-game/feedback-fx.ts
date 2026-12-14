@@ -51,6 +51,14 @@ import {
   GROUP_LAND_MIN_GAP_MS,
   GROUP_LAND_SPREAD_MS,
   GROUP_LAND_TOTAL_MS,
+  BATCH_PULSE_BIG_MS,
+  BATCH_PULSE_MED_MS,
+  IMPACT_POOL_MAX,
+  IMPACT_RING_MS,
+  IMPACT_TIER_BIG_MIN,
+  IMPACT_TIER_MED_MIN,
+  NEIGHBOR_RIPPLE_DELAY_MS,
+  NEIGHBOR_RIPPLE_MS,
   DIRECT_FILL_FLASH_MS,
   SELECT_LIFT_MS,
   SWEEP_MS,
@@ -80,8 +88,10 @@ export interface FeedbackFxHost {
    * 透传 scheduler，保证末音不被同窗吞掉、严格卡在末珠触底帧。
    * `[WXG-T-1167 · TODO-AV-04]` `order` = 本拍在批内的原始序号（未抽稀前），供调用方按
    * 材质 `hapticBeatStride` 判定触觉稀疏度（`vibrate` 的通用节拍仍向后兼容）。
+   * `[WXG-T-1285 · spec §3.4]` `batchSize` = 本批总颗数（可选第 5 参，向后兼容旧宿主；
+   * 旧 groupLand 队列不传 ⇒ 调用方按 `?? 1` 小批口径处理）。
    */
-  placeBeat?(rate: number, vibrate: boolean, lastInBatch?: boolean, order?: number): void;
+  placeBeat?(rate: number, vibrate: boolean, lastInBatch?: boolean, order?: number, batchSize?: number): void;
   /**
    * [WXG-T-1147] 单色齐备**引爆帧**：让位门释放（末珠触底、落位通道全空）那一帧回调，
    * 调用方播和弦音 + medium 触觉（哑巴修复③：声与光同在门释放帧，不在落子帧）。
@@ -139,6 +149,11 @@ type FlightSlot = {
    */
   batchId: number;
   batchBase: number;
+  /**
+   * `[WXG-T-1285 · spec §3.4]` 本批总颗数（`_pushFlight` 写入 `n`）：
+   * 触底帧按它分档冲击（0/1/2）、整盘脉冲（≥4）与邻珠涟漪（≥9）。
+   */
+  batchSize: number;
 };
 /**
  * 无进珠动画时写进快照的共享空数组（WXG-T-420 T8）：view 只读到 `trayLandCount` 为止，
@@ -147,6 +162,18 @@ type FlightSlot = {
 const NO_TRAY_LAND_SLOTS: number[] = [];
 const NO_TRAY_LAND_STEPS: number[] = [];
 type CellFx = { row: number; col: number; elapsedMs: number };
+/**
+ * [WXG-T-1285 · spec §3.4] 冲击环定长池槽（构造期一次分配，逐帧只写值）。
+ * `active = false` 或 `elapsedMs >= IMPACT_RING_MS` ⇒ 空槽可复用。
+ */
+type ImpactSlot = {
+  active: boolean;
+  row: number;
+  col: number;
+  colorIdx: number;
+  tier: number;
+  elapsedMs: number;
+};
 type TapHintFx = {
   text: string;
   row: number;
@@ -248,6 +275,7 @@ export class FeedbackFx {
     beatFired: false,
     batchId: -1,
     batchBase: 0,
+    batchSize: 1,
   }));
   /**
    * `[WXG-T-1166 · TODO-AV-03]` 触底拍**批游标双槽**（最近 2 批并发落子各占一槽，
@@ -305,6 +333,29 @@ export class FeedbackFx {
   private _locatePulseRow = -1;
   private _locatePulseCol = -1;
   private _locatePulseColorIdx = 0;
+  /**
+   * `[WXG-T-1285 · spec §3.4]` 冲击环定长池（`IMPACT_POOL_MAX` = 16，构造期一次分配）：
+   * 落子飞行触底帧登记（含池满即时落座退化路径）；槽满覆写 `elapsedMs` 最大者（最老槽）。
+   * `armPlace(colorIdx > 0)` 同步落 1 条 `tier=0` 环。换关 / 重置全部复位。
+   */
+  private readonly _impacts: ImpactSlot[] = Array.from({ length: IMPACT_POOL_MAX }, () => ({
+    active: false,
+    row: -1,
+    col: -1,
+    colorIdx: 0,
+    tier: 0,
+    elapsedMs: 0,
+  }));
+  /** `[WXG-T-1285]` 整盘零位移轻缩脉冲：`-1` = 未播放；`tier` 1/2 分档（高档覆盖低档不降档）。 */
+  private _batchPulseElapsedMs = -1;
+  private _batchPulseTier = 0;
+  /** `[WXG-T-1285]` 邻珠 1 圈涟漪：`-1` = 未播放；中心格 = 末珠触底格。 */
+  private _rippleElapsedMs = -1;
+  private _rippleCenterRow = -1;
+  private _rippleCenterCol = -1;
+  /** `[WXG-T-1285 · spec §3.4 / WXG-T-243]` 最近一次 `wrong` 起播格（跨格防吞判定用；`-1` = 无）。 */
+  private _lastWrongRow = -1;
+  private _lastWrongCol = -1;
 
   constructor(private readonly _host: FeedbackFxHost) {}
 
@@ -532,21 +583,36 @@ export class FeedbackFx {
    * GAP-04 `wrong` 态起播（WXG-T-102 / BD-29）。连续拒绝受 **500ms 重启门**约束
    * （`ux-spec §5:180`）：门内不重启，门内且已自然结束 ⇒ 本次不给视觉反馈。
    * 按 `systems-index §3.8` 从严：门禁**整个 wrong-fx 事件**（抖动与描边同进同退）。
+   *
+   * `[WXG-T-1285 · spec §3.4 / WXG-T-243 TODO-J1-3]` 门内升级为「跨格防吞」：
+   *  · 门内**同格** ⇒ 直接 `return`（静默，既有行为逐字节不变）；
+   *  · 门内**跨格** ⇒ ⛔ 不重启 `_wrongFx` 红框闪烁（守 §3.8 ≤2 次/秒），改调
+   *    `armDenied(row, col)` 给新目标一次无闪烁弹性轻压反馈；
+   *  · 门外 ⇒ 正常起播并记录 `_lastWrongRow/Col`。
    */
   armWrong(row: number, col: number): void {
-    if (this._pulseClock - this._wrongFxArmedAtMs < WRONG_FX_RESTART_GATE_MS) return;
+    if (this._pulseClock - this._wrongFxArmedAtMs < WRONG_FX_RESTART_GATE_MS) {
+      if (row === this._lastWrongRow && col === this._lastWrongCol) return;
+      this.armDenied(row, col);
+      return;
+    }
     this._wrongFx = { row, col, elapsedMs: 0 };
+    this._lastWrongRow = row;
+    this._lastWrongCol = col;
     this._wrongFxArmedAtMs = this._pulseClock;
   }
 
   /**
    * G1 落座回弹起播（WXG-T-128）。120ms 重启门，只管手动连点；解环器逐颗落位走独立队列
    * （`_solverFx`，见 BeadsGame），不经本方法。
+   * `[WXG-T-1285 · spec §3.4]` 第 3 参 `colorIdx`（可选，向后兼容）：通过门且 `> 0` 时
+   * 同步写 1 条 `tier = 0` 冲击环（落座即有触底冲击反馈；`<= 0` 零新增，调用点逐字兼容）。
    */
-  armPlace(row: number, col: number): void {
+  armPlace(row: number, col: number, colorIdx = 0): void {
     if (this._pulseClock - this._placeFxArmedAtMs < FILL_POP_RESTART_GATE_MS) return;
     this._placeFx = { row, col, elapsedMs: 0 };
     this._placeFxArmedAtMs = this._pulseClock;
+    if (colorIdx > 0) this._registerImpact(row, col, colorIdx, 0);
   }
 
   /**
@@ -728,7 +794,11 @@ export class FeedbackFx {
       this._cancelLegacyForImmediateLanding(kind, toRow, toCol, slot);
       // `[WXG-T-1154 · P0-3]` 取回（`BOARD_TO_TRAY`）⛔ 不落子音/音阶游标。
       if (kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
-        this._fireFlightBeatAt(this._curFlightBatchId, this._curFlightBatchBase, Math.max(0, order), Math.max(0, order) >= n - 1);
+        const lastInBatch = Math.max(0, order) >= n - 1;
+        this._fireFlightBeatAt(this._curFlightBatchId, this._curFlightBatchBase, Math.max(0, order), lastInBatch, n);
+        // `[WXG-T-1285 · spec §3.4]` 即时落座退化路径 = 真实触底帧 ⇒ 冲击环 / 批量脉冲 /
+        // 邻珠涟漪与正常触底同口径登记（⛔ 不因池满丢手感）。
+        this._registerFlightImpact(toRow, toCol, colorIdx, lastInBatch, n);
       }
       return false;
     }
@@ -753,6 +823,8 @@ export class FeedbackFx {
     // [WXG-T-1166] 批归属快照：order>0 后续颗沿用最近 order===0 领用的批（同调用栈串行推送）。
     target.batchId = kind === FLIGHT_KIND_BOARD_TO_TRAY ? -1 : this._curFlightBatchId;
     target.batchBase = kind === FLIGHT_KIND_BOARD_TO_TRAY ? 0 : this._curFlightBatchBase;
+    // `[WXG-T-1285 · spec §3.4]` 本批总颗数入槽：触底帧据此分档冲击/脉冲/涟漪。
+    target.batchSize = n;
     this._markGroupLandFlightOwned(kind, toRow, toCol);
     return true;
   }
@@ -897,6 +969,16 @@ export class FeedbackFx {
     this._directFillCol = -1;
     // [WXG-T-1205] 换关 / 重试 ⇒ 定位脉冲同判例清空（旧格坐标失效）。
     this.clearLocatePulse();
+    // `[WXG-T-1285 · spec §3.4]` 换关 / 重试 ⇒ 冲击环池 / 批量脉冲 / 邻珠涟漪 /
+    // `lastWrong` 记忆全部清零（旧格坐标失效，⛔ 渗入新盘）。
+    for (let i = 0; i < this._impacts.length; i++) this._impacts[i]!.active = false;
+    this._batchPulseElapsedMs = -1;
+    this._batchPulseTier = 0;
+    this._rippleElapsedMs = -1;
+    this._rippleCenterRow = -1;
+    this._rippleCenterCol = -1;
+    this._lastWrongRow = -1;
+    this._lastWrongCol = -1;
   }
 
   /**
@@ -1003,6 +1085,12 @@ export class FeedbackFx {
       this._locatePulseElapsedMs += Math.max(0, dt) * 1000;
       if (this._locatePulseElapsedMs >= LOCATE_PULSE_MS) this.clearLocatePulse();
     }
+    // `[WXG-T-1285 · spec §3.4]` 冲击环池 / 批量脉冲 / 邻珠涟漪：与 wrong/place/denied
+    // 同判例的定长标量推进，到点自清（零残留）。
+    const impactStepMs = Math.max(0, dt) * 1000;
+    this._stepImpacts(impactStepMs);
+    this._stepBatchPulse(impactStepMs);
+    this._stepRipple(impactStepMs);
   }
 
   /**
@@ -1109,6 +1197,28 @@ export class FeedbackFx {
     s.locatePulseCol = lpActive ? this._locatePulseCol : -1;
     s.locatePulseColorIdx = lpActive ? this._locatePulseColorIdx : 0;
     s.locatePulseProgress = lpActive ? Math.min(1, this._locatePulseElapsedMs / LOCATE_PULSE_MS) : 0;
+    // `[WXG-T-1285 · spec §3.4]` 冲击环池逐槽写值（定长 16；空槽 -1/0 ⇒ 静态默认帧零漂移）。
+    let impactActive = 0;
+    for (let i = 0; i < this._impacts.length; i++) {
+      const slot = this._impacts[i]!;
+      const live = slot.active && slot.elapsedMs < IMPACT_RING_MS;
+      s.impactRows[i] = live ? slot.row : -1;
+      s.impactCols[i] = live ? slot.col : -1;
+      s.impactColors[i] = live ? slot.colorIdx : 0;
+      s.impactProgress[i] = live ? Math.min(1, slot.elapsedMs / IMPACT_RING_MS) : 0;
+      s.impactTiers[i] = live ? slot.tier : 0;
+      if (live) impactActive++;
+    }
+    s.impactCount = impactActive;
+    // 整盘零位移轻缩脉冲（非激活期恒 0/0）。
+    const pulseActive = this._batchPulseElapsedMs >= 0;
+    const pulseTotal = this._batchPulseTier >= 2 ? BATCH_PULSE_BIG_MS : BATCH_PULSE_MED_MS;
+    s.batchPulseProgress = pulseActive ? Math.min(1, this._batchPulseElapsedMs / pulseTotal) : 0;
+    s.batchPulseTier = pulseActive ? this._batchPulseTier : 0;
+    // 邻珠 1 圈涟漪（非激活期恒 -1/-1/-1）。
+    s.rippleCenterRow = this._rippleElapsedMs >= 0 ? this._rippleCenterRow : -1;
+    s.rippleCenterCol = this._rippleElapsedMs >= 0 ? this._rippleCenterCol : -1;
+    s.rippleElapsedMs = this._rippleElapsedMs;
   }
 
   // ─────────────────────────────────────────────── 推进（私有）
@@ -1167,7 +1277,11 @@ export class FeedbackFx {
       if (!f.beatFired) {
         f.beatFired = true;
         // `[WXG-T-1154 · P0-3]` 仅落子路径发触底拍；取回（`BOARD_TO_TRAY`）⛔ 零 `placeBeat`。
-        if (f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) this._fireFlightBeat(f);
+        if (f.kind !== FLIGHT_KIND_BOARD_TO_TRAY) {
+          this._fireFlightBeat(f);
+          // `[WXG-T-1285 · spec §3.4]` 触底帧登记冲击环 + 按批规模分档驱动整盘脉冲/邻珠涟漪。
+          this._registerFlightImpact(f.toRow, f.toCol, f.colorIdx, f.lastInBatch, f.batchSize);
+        }
       }
       f.popMs = Math.max(0, localMs - f.durationMs);
       if (f.popMs >= FILL_POP_MS) f.active = false;
@@ -1175,7 +1289,7 @@ export class FeedbackFx {
   }
 
   private _fireFlightBeat(f: FlightSlot): void {
-    this._fireFlightBeatAt(f.batchId, f.batchBase, f.order, f.lastInBatch);
+    this._fireFlightBeatAt(f.batchId, f.batchBase, f.order, f.lastInBatch, f.batchSize);
   }
 
   /**
@@ -1189,8 +1303,10 @@ export class FeedbackFx {
    *    **或** 本批已发拍数 `>= AUDIO_PLACE_BATCH_MAX_BEATS - 1`（=2）抽稀跳过——被抽稀的拍
    *    不推进音阶游标、不发 `placeBeat`（地板基准 = 上一记**实际发声**，全局一地板）；
    *  · `lastInBatch === true` 末珠拍**强制放行**（整批 ≤3 记且末音钉在末珠触底帧）。
+   * `[WXG-T-1285 · spec §3.4]` `batchSize` 第 5 参（缺省 1 = 小批口径，兼容旧调用点）：
+   * 透传 `_host.placeBeat`，由宿主 `hapticForBatchImpact` 驱动阶梯短震。
    */
-  private _fireFlightBeatAt(batchId: number, batchBase: number, order: number, lastInBatch: boolean): void {
+  private _fireFlightBeatAt(batchId: number, batchBase: number, order: number, lastInBatch: boolean, batchSize = 1): void {
     const now = this._pulseClock;
     // 双槽游标定位：命中 ⇒ 沿槽步进；未命中 ⇒ 以本批 base 起步并覆盖较旧槽（id 小者）。
     let ord: number;
@@ -1232,7 +1348,7 @@ export class FeedbackFx {
       this._beatCount1 = fired + 1;
     }
     this._flightBeatAtMs = now;
-    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch, order);
+    this._host.placeBeat?.(rate, order === 0 || order % 2 === 0 || lastInBatch, lastInBatch, order, batchSize);
   }
 
   private _stepCombo(dt: number): void {
@@ -1264,6 +1380,100 @@ export class FeedbackFx {
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i]!;
       if (s.row >= 0 && s.elapsedMs < DENIED_PRESS_MS) s.elapsedMs += step;
+    }
+  }
+
+  // ───────────────────────────── [WXG-T-1285 · spec §3.4] 冲击池 / 脉冲 / 涟漪 ─────────────────────────────
+
+  /**
+   * 冲击环登记（零分配）：优先取空槽；全槽在播 ⇒ 覆写 `elapsedMs` 最大者（最老槽，
+   * spec §6 Scenario 5「覆盖最老槽不越界」）。
+   */
+  private _registerImpact(row: number, col: number, colorIdx: number, tier: number): void {
+    let target: ImpactSlot | null = null;
+    for (let i = 0; i < this._impacts.length; i++) {
+      const s = this._impacts[i]!;
+      if (!s.active) {
+        target = s;
+        break;
+      }
+    }
+    if (!target) {
+      let oldestMs = -1;
+      let oldestIdx = 0;
+      for (let i = 0; i < this._impacts.length; i++) {
+        const s = this._impacts[i]!;
+        if (s.elapsedMs > oldestMs) {
+          oldestMs = s.elapsedMs;
+          oldestIdx = i;
+        }
+      }
+      target = this._impacts[oldestIdx]!;
+    }
+    target.active = true;
+    target.row = row;
+    target.col = col;
+    target.colorIdx = colorIdx;
+    target.tier = tier;
+    target.elapsedMs = 0;
+  }
+
+  /**
+   * 落子飞行触底统一登记口（正常触底与池满即时落座退化路径共用）：
+   * `tier = lastInBatch ? (batchSize >= 9 ? 2 : batchSize >= 4 ? 1 : 0) : 0`；
+   * 末珠 `≥ IMPACT_TIER_MED_MIN` ⇒ 整盘轻缩脉冲（高档覆盖低档，不降档）；
+   * 末珠 `≥ IMPACT_TIER_BIG_MIN` ⇒ 邻珠 1 圈涟漪（中心 = 末珠触底格）。
+   * 取回（`BOARD_TO_TRAY`）路径由调用方短路，⛔ 不进本方法。
+   */
+  private _registerFlightImpact(row: number, col: number, colorIdx: number, lastInBatch: boolean, batchSize: number): void {
+    const n = Number.isFinite(batchSize) ? Math.max(1, batchSize) : 1;
+    const tier = lastInBatch ? (n >= IMPACT_TIER_BIG_MIN ? 2 : n >= IMPACT_TIER_MED_MIN ? 1 : 0) : 0;
+    this._registerImpact(row, col, colorIdx, tier);
+    if (lastInBatch && n >= IMPACT_TIER_MED_MIN) this._armBatchPulse(tier);
+    if (lastInBatch && n >= IMPACT_TIER_BIG_MIN) this._armNeighborRipple(row, col);
+  }
+
+  /** 整盘轻缩脉冲起播：在播高档不被低档/同档覆盖（spec §3.4「高档覆盖低档，不降档」）。 */
+  private _armBatchPulse(tier: number): void {
+    if (this._batchPulseElapsedMs >= 0 && tier <= this._batchPulseTier) return;
+    this._batchPulseElapsedMs = 0;
+    this._batchPulseTier = tier;
+  }
+
+  /** 邻珠 1 圈涟漪起播：中心 = 末珠触底格、`elapsedMs = 0`（渲染侧 30ms 延迟窗后单峰轻弹）。 */
+  private _armNeighborRipple(row: number, col: number): void {
+    this._rippleElapsedMs = 0;
+    this._rippleCenterRow = row;
+    this._rippleCenterCol = col;
+  }
+
+  private _stepImpacts(stepMs: number): void {
+    if (stepMs <= 0) return;
+    for (let i = 0; i < this._impacts.length; i++) {
+      const s = this._impacts[i]!;
+      if (!s.active) continue;
+      s.elapsedMs += stepMs;
+      if (s.elapsedMs >= IMPACT_RING_MS) s.active = false;
+    }
+  }
+
+  private _stepBatchPulse(stepMs: number): void {
+    if (this._batchPulseElapsedMs < 0 || stepMs <= 0) return;
+    this._batchPulseElapsedMs += stepMs;
+    const total = this._batchPulseTier >= 2 ? BATCH_PULSE_BIG_MS : BATCH_PULSE_MED_MS;
+    if (this._batchPulseElapsedMs >= total) {
+      this._batchPulseElapsedMs = -1;
+      this._batchPulseTier = 0;
+    }
+  }
+
+  private _stepRipple(stepMs: number): void {
+    if (this._rippleElapsedMs < 0 || stepMs <= 0) return;
+    this._rippleElapsedMs += stepMs;
+    if (this._rippleElapsedMs >= NEIGHBOR_RIPPLE_DELAY_MS + NEIGHBOR_RIPPLE_MS) {
+      this._rippleElapsedMs = -1;
+      this._rippleCenterRow = -1;
+      this._rippleCenterCol = -1;
     }
   }
 

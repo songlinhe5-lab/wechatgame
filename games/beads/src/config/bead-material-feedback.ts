@@ -17,6 +17,7 @@
 import type { HapticKind } from '@wxgame/framework';
 import { FACET4_STYLE_ID, JELLY_STYLE_ID, MATTE_STYLE_ID, PEARL_STYLE_ID } from './tuning/bead-style.js';
 import type { AudioPlaceModulation, AudioPlaceModulator } from './tuning/audio.js';
+import { IMPACT_TIER_BIG_MIN } from './tuning/motion.js';
 
 /** WeChat `vibrateShort` 安全子集（`light`/`medium` 之外的 kind 会退化 `vibrateLong`）。 */
 export type MaterialShortHapticKind = Extract<HapticKind, 'light' | 'medium'>;
@@ -30,6 +31,25 @@ export const MATERIAL_VOLUME_MIN = 0.5;
 /** 音量钳位上界（材质只可减弱，⛔ 不得越过基准响度）。 */
 export const MATERIAL_VOLUME_MAX = 1.0;
 
+/**
+ * [WXG-T-1285 · spec §3.2] 单款珠面的**落座物理弹性档案**（J1-1）：非均匀挤压回弹
+ * 与高光/冲击环着色档。`resolveBeadMaterialImpact` 之外不可变；未知/缺档回落 `facet-4`。
+ */
+export interface BeadMaterialImpactProfile {
+  /** 触底挤压段 X 放大比（>1 = 横向压扁外扩）。 */
+  readonly squashX: number;
+  /** 触底挤压段 Y 缩比（<1 = 纵向压扁）。 */
+  readonly squashY: number;
+  /** 回弹段 X 反弹比（<1 = 过冲回调）。 */
+  readonly reboundX: number;
+  /** 回弹段 Y 反弹比（>1 = 纵向弹起）。 */
+  readonly reboundY: number;
+  /** 暖白高光闪 α 乘子（叠乘 `IMPACT_FLASH_ALPHA_MAX`）。 */
+  readonly flashMul: number;
+  /** 冲击环是否走暖金墨（`WOOD_CONTROL_INK.goldAccent`）；`false` = 珠色 `lit` 端点。 */
+  readonly ringGoldTint: boolean;
+}
+
 /** 单款珠面的音画反馈档案：落子/选珠两路调制 + 落子节拍触觉三量。 */
 export interface BeadMaterialFeedbackProfile {
   readonly id: string;
@@ -41,6 +61,11 @@ export interface BeadMaterialFeedbackProfile {
   readonly lastBeatHaptic: MaterialShortHapticKind | null;
   /** 过程拍稀疏步幅：`order % stride === 0` 才震（≥1 整数）。 */
   readonly hapticBeatStride: number;
+  /**
+   * [WXG-T-1285 · spec §3.2] 落座物理弹性档（**可选** ⇒ 既有测试自建 profile 不报编译错）；
+   * 缺省/未知材质由 `resolveBeadMaterialImpact` 回落 `facet-4` 恒等基准。
+   */
+  readonly impact?: Readonly<BeadMaterialImpactProfile>;
 }
 
 const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
@@ -50,6 +75,7 @@ const FACET4: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 2,
+  impact: Object.freeze({ squashX: 1.14, squashY: 0.86, reboundX: 0.96, reboundY: 1.05, flashMul: 1.0, ringGoldTint: false }),
 });
 const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   id: MATTE_STYLE_ID,
@@ -58,6 +84,7 @@ const MATTE: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 3,
+  impact: Object.freeze({ squashX: 1.08, squashY: 0.92, reboundX: 0.98, reboundY: 1.02, flashMul: 0.72, ringGoldTint: false }),
 });
 const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   id: JELLY_STYLE_ID,
@@ -66,6 +93,7 @@ const JELLY: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'light',
   hapticBeatStride: 1,
+  impact: Object.freeze({ squashX: 1.18, squashY: 0.82, reboundX: 0.94, reboundY: 1.07, flashMul: 1.05, ringGoldTint: false }),
 });
 const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   id: PEARL_STYLE_ID,
@@ -74,6 +102,7 @@ const PEARL: BeadMaterialFeedbackProfile = Object.freeze({
   placeHaptic: 'light',
   lastBeatHaptic: 'medium',
   hapticBeatStride: 2,
+  impact: Object.freeze({ squashX: 1.12, squashY: 0.88, reboundX: 0.97, reboundY: 1.04, flashMul: 1.0, ringGoldTint: true }),
 });
 
 /** 材质反馈唯一真源表（深冻结；新增材质 = 只加表项）。 */
@@ -140,4 +169,47 @@ export function shouldVibrateOnPlaceBeat(
       ? Math.floor(profile.hapticBeatStride)
       : 2;
   return order <= 0 || order % stride === 0 ? profile.placeHaptic : null;
+}
+
+/**
+ * [WXG-T-1285 · spec §3.2] 弹性档案查表解析（零分配）：未知 / 缺 `impact` /
+ * 原型链键（`toString` / `__proto__` / `constructor`）一律回落 `facet-4` 的
+ * 恒等基准档（S1④ 判例同 `resolveBeadMaterialFeedback`）。
+ */
+export function resolveBeadMaterialImpact(
+  materialId?: string,
+  table: Readonly<Record<string, BeadMaterialFeedbackProfile>> = BEAD_MATERIAL_FEEDBACK_TABLE,
+): Readonly<BeadMaterialImpactProfile> {
+  if (
+    typeof materialId === 'string' &&
+    materialId.length > 0 &&
+    Object.prototype.hasOwnProperty.call(table, materialId)
+  ) {
+    const impact = table[materialId]!.impact;
+    if (impact !== undefined) return impact;
+  }
+  return DEFAULT_BEAD_MATERIAL_FEEDBACK.impact!;
+}
+
+/**
+ * [WXG-T-1285 · spec §3.2] 批量落座**阶梯短震**判定（零分配）：
+ * 大批（`batchSize >= IMPACT_TIER_BIG_MIN`）末拍在 `profile.lastBeatHaptic !== null`
+ * 时升格 `'medium'`（严守 `MaterialShortHapticKind`，⛔ 绝不输出 `heavy`）；
+ * 其余（小/中批与全部过程拍）委托 `shouldVibrateOnPlaceBeat` ⇒ 与现网 100% 恒等。
+ */
+export function hapticForBatchImpact(
+  order: number,
+  lastInBatch: boolean,
+  batchSize: number,
+  profile: BeadMaterialFeedbackProfile,
+): MaterialShortHapticKind | null {
+  if (
+    lastInBatch &&
+    Number.isFinite(batchSize) &&
+    batchSize >= IMPACT_TIER_BIG_MIN &&
+    profile.lastBeatHaptic !== null
+  ) {
+    return 'medium';
+  }
+  return shouldVibrateOnPlaceBeat(order, lastInBatch, profile);
 }

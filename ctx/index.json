@@ -143980,17 +143980,17 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/checklist.md",
-      "tokens": 959,
-      "lines": 32,
-      "sha256": "ba7f3d506e40280cdc7446c518d51c69ceccc93cf63753cc29b8503181fea3d4",
+      "tokens": 1171,
+      "lines": 33,
+      "sha256": "3e6e7d31ee99732575f5537c5a7e079009dec721cc0550404406606fd94ad4ed",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 阶段 2 感官升级包 A——核心打击与飞行手感",
           "level": 1,
           "startLine": 1,
-          "endLine": 33,
-          "tokens": 937,
+          "endLine": 34,
+          "tokens": 1150,
           "summary": "关联：production/specs/beads-phase2-impact-and-flight-feel/spec",
           "keywords": [
             "Checklist",
@@ -144006,8 +144006,8 @@
           "level": 2,
           "startLine": 5,
           "endLine": 9,
-          "tokens": 191,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
+          "tokens": 232,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
           "keywords": [
             "§4",
             "spec",
@@ -144023,7 +144023,7 @@
           "startLine": 10,
           "endLine": 16,
           "tokens": 295,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -144037,9 +144037,9 @@
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
           "startLine": 17,
-          "endLine": 24,
-          "tokens": 172,
-          "summary": "[ ] tests/impact-and-flight-feel.test.ts 覆盖全部 Scenario 1–5，且",
+          "endLine": 25,
+          "tokens": 289,
+          "summary": "[x] tests/impact-and-flight-feel.test.ts 覆盖全部 Scenario 1–5（3",
           "keywords": [
             "tests",
             "impact",
@@ -144052,12 +144052,14 @@
         {
           "anchor": "§4 视觉基线与 Cocos 镜像",
           "level": 2,
-          "startLine": 25,
-          "endLine": 28,
-          "tokens": 57,
-          "summary": "[ ] 静态默认帧零新增图元，未改动任何金样本或封箱夹具（逐字节零漂移）",
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 112,
+          "summary": "[x] 静态默认帧零新增图元，未改动任何金样本或封箱夹具期望值（逐字节零漂移：ui-golden 13/13 + sea",
           "keywords": [
             "Cocos",
+            "golden",
+            "sea",
             "视觉基线与",
             "镜像"
           ]
@@ -144065,8 +144067,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 33,
+          "startLine": 30,
+          "endLine": 34,
           "tokens": 115,
           "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
           "keywords": [
@@ -144082,17 +144084,17 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/spec.md",
-      "tokens": 6252,
-      "lines": 291,
-      "sha256": "fb42cda357cde4190950dc44941d2bd85e7fbcfbc2fceba43266604df213f826",
+      "tokens": 6373,
+      "lines": 292,
+      "sha256": "19423ada48a0b3792cc2ed9be9900443dab5dcdbc7e9afb2e33717fa4965a54d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§阶段 2 感官升级包 A：核心打击与飞行手感 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 292,
-          "tokens": 6232,
+          "endLine": 293,
+          "tokens": 6353,
           "summary": "Feature: beads-phase2-impact-and-flight-feel",
           "keywords": [
             "Spec",
@@ -144230,8 +144232,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 213,
-          "endLine": 250,
-          "tokens": 541,
+          "endLine": 251,
+          "tokens": 662,
           "summary": "严格执行零新增 games/beads/src//*.ts 文件，规避无编辑器 .ts.meta 债。",
           "keywords": [
             "Hard",
@@ -144262,8 +144264,8 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 220,
-          "endLine": 239,
-          "tokens": 289,
+          "endLine": 240,
+          "tokens": 410,
           "summary": "beads 源码（8 件）：",
           "keywords": [
             "beads",
@@ -144273,8 +144275,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 240,
-          "endLine": 250,
+          "startLine": 241,
+          "endLine": 251,
           "tokens": 191,
           "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
           "keywords": [
@@ -144287,8 +144289,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 251,
-          "endLine": 261,
+          "startLine": 252,
+          "endLine": 262,
           "tokens": 200,
           "summary": "❌ 连击计数重构、触底连击点火、三级星芒/暖晕/工艺飘字（留 包 B WXG-T-1276/1277）",
           "keywords": [
@@ -144301,8 +144303,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 262,
-          "endLine": 292,
+          "startLine": 263,
+          "endLine": 293,
           "tokens": 1022,
           "summary": "",
           "keywords": [
@@ -144314,8 +144316,8 @@
         {
           "anchor": "§Scenario 1: 非均匀挤压回弹、材质差异与 tint 臂接线（J1-1）",
           "level": 3,
-          "startLine": 264,
-          "endLine": 267,
+          "startLine": 265,
+          "endLine": 268,
           "tokens": 156,
           "summary": "WHEN 珠子在 facet-4 / matte / jelly / pearl 四种材质下以 popProgress ",
           "keywords": [
@@ -144330,8 +144332,8 @@
         {
           "anchor": "§Scenario 2: 分级批量冲击、1 圈邻珠涟漪、零位移轻缩脉冲与阶梯短震（J1-2）",
           "level": 3,
-          "startLine": 268,
-          "endLine": 275,
+          "startLine": 269,
+          "endLine": 276,
           "tokens": 263,
           "summary": "WHEN 通过真实落子飞行链（K-038）分别落座 2 颗（小批）、5 颗（中批）、10 颗（大批）",
           "keywords": [
@@ -144346,8 +144348,8 @@
         {
           "anchor": "§Scenario 3: 放错跨格防吞与同格 500ms 门守卫（J1-3 / `WXG-T-243`）",
           "level": 3,
-          "startLine": 276,
-          "endLine": 281,
+          "startLine": 277,
+          "endLine": 282,
           "tokens": 152,
           "summary": "WHEN 玩家先点错格 A (r1, c1) 触发 wrongFx，在 WRONG_FX_RESTART_GATE_MS",
           "keywords": [
@@ -144362,8 +144364,8 @@
         {
           "anchor": "§Scenario 4: 飞行弧线透视缩放与 3 节零分配尾迹（J4-1）",
           "level": 3,
-          "startLine": 282,
-          "endLine": 288,
+          "startLine": 283,
+          "endLine": 289,
           "tokens": 151,
           "summary": "WHEN 飞行珠以 progress = 0.5 飞越长距离（dist >= 2.5 * gridCell）与短距离（d",
           "keywords": [
@@ -144378,8 +144380,8 @@
         {
           "anchor": "§Scenario 5: 边界、越界、热路径零分配与静态金样零漂移",
           "level": 3,
-          "startLine": 289,
-          "endLine": 292,
+          "startLine": 290,
+          "endLine": 293,
           "tokens": 171,
           "summary": "WHEN 传入 NaN / -1 / 99 进度、未知/原型链 materialId（'toString' / '__p",
           "keywords": [
@@ -144395,17 +144397,17 @@
     },
     {
       "path": "production/specs/beads-phase2-impact-and-flight-feel/tasks.md",
-      "tokens": 2753,
-      "lines": 100,
-      "sha256": "0031d681bddb035beaa654bd910f1f1b35b9bfccfe0bf3735ac1bcf9362397c4",
+      "tokens": 2945,
+      "lines": 101,
+      "sha256": "3dce5207e4ca31da5ffb773bb6e7ea128848af087443abeaef8c1e8084fc5655",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 阶段 2 感官升级包 A——核心打击与飞行手感",
           "level": 1,
           "startLine": 1,
-          "endLine": 101,
-          "tokens": 2733,
+          "endLine": 102,
+          "tokens": 2925,
           "summary": "关联 Spec：production/specs/beads-phase2-impact-and-flight-feel",
           "keywords": [
             "Tasks",
@@ -144436,9 +144438,9 @@
           "anchor": "§SubTasks",
           "level": 2,
           "startLine": 24,
-          "endLine": 91,
-          "tokens": 2104,
-          "summary": "[ ] Task 1：表现层常量与 4 材质弹性档案 / 阶梯短震（tuning/motion.ts + bead-ma",
+          "endLine": 92,
+          "tokens": 2296,
+          "summary": "[x] Task 1：表现层常量与 4 材质弹性档案 / 阶梯短震（tuning/motion.ts + bead-ma",
           "keywords": [
             "SubTasks",
             "Task",
@@ -144450,8 +144452,8 @@
         {
           "anchor": "§Dependencies",
           "level": 2,
-          "startLine": 92,
-          "endLine": 97,
+          "startLine": 93,
+          "endLine": 98,
           "tokens": 29,
           "summary": "Task 2 depends on Task 1",
           "keywords": [
@@ -144463,8 +144465,8 @@
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 98,
-          "endLine": 101,
+          "startLine": 99,
+          "endLine": 102,
           "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [

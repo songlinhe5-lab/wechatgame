@@ -134,6 +134,11 @@ export const FX_SHARD_FIELDS = [
     'trayFullAlertProgress',
     // `[WXG-T-1205 · beads-flow-hint-core]` 单次定位收拢脉冲（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'locatePulseRow', 'locatePulseCol', 'locatePulseColorIdx', 'locatePulseProgress',
+    // `[WXG-T-1285 · beads-phase2-impact-and-flight-feel spec §3.4]` 冲击环池（16 槽）、
+    // 整盘零位移轻缩脉冲与邻珠 1 圈涟漪（`FeedbackFx` 计时写出 ⇒ 特效片）。
+    'impactCount', 'impactRows', 'impactCols', 'impactColors', 'impactProgress', 'impactTiers',
+    'batchPulseProgress', 'batchPulseTier',
+    'rippleCenterRow', 'rippleCenterCol', 'rippleElapsedMs',
 ] as const;
 
 /** 五片清单登记处（覆盖体检与投影拆分的唯一索引）。 */

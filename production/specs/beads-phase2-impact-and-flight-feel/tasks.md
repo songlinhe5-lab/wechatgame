@@ -23,7 +23,7 @@
 
 ## SubTasks
 
-- [ ] **Task 1：表现层常量与 4 材质弹性档案 / 阶梯短震（`tuning/motion.ts` + `bead-material-feedback.ts`）**
+- [x] **Task 1：表现层常量与 4 材质弹性档案 / 阶梯短震（`tuning/motion.ts` + `bead-material-feedback.ts`）**
   - **目标文件**：
     - `games/beads/src/config/tuning/motion.ts`
     - `games/beads/src/config/bead-material-feedback.ts`
@@ -33,7 +33,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/bead-material-feedback.test.ts tests/fill-pop.test.ts`
 
-- [ ] **Task 2：纯函数包络集合（`view/scene-vfx.ts`）**
+- [x] **Task 2：纯函数包络集合（`view/scene-vfx.ts`）**
   - **目标文件**：
     - `games/beads/src/view/scene-vfx.ts`
   - **具体改法**：
@@ -42,7 +42,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/scene-vfx.test.ts tests/combo-vfx.test.ts`
 
-- [ ] **Task 3：特效片快照、`FeedbackFx` 冲击池/涟漪/跨格防吞与 `BeadsGame` 短震接线**
+- [x] **Task 3：特效片快照、`FeedbackFx` 冲击池/涟漪/跨格防吞与 `BeadsGame` 短震接线**
   - **目标文件**：
     - `games/beads/src/game/state.ts`
     - `games/beads/src/game/snapshot-shards.ts`
@@ -60,7 +60,7 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/snapshot-shards.test.ts tests/flight-fx.test.ts tests/feedback-vfx.test.ts tests/denied-press.test.ts tests/bead-material-feedback.test.ts`
 
-- [ ] **Task 4：tint 臂非均匀缩放、冲击环/邻珠涟漪/星屑与飞行透视尾迹（`bead-render.ts` + `play-page.ts`）**
+- [x] **Task 4：tint 臂非均匀缩放、冲击环/邻珠涟漪/星屑与飞行透视尾迹（`bead-render.ts` + `play-page.ts`）**
   - **目标文件**：
     - `games/beads/src/view/bead-render.ts`
     - `games/beads/src/view/play-page.ts`
@@ -74,7 +74,8 @@
   - **验证命令**：
     - `pnpm --filter @wxgame/beads exec vitest run tests/bead-render.test.ts tests/fill-pop.test.ts tests/flight-fx.test.ts tests/ui-golden.test.ts tests/ux03-render-baseline.test.ts`
 
-- [ ] **Task 5：专项单测全覆盖、Cocos 镜像同步与全量门禁**
+- [x] **Task 5：专项单测全覆盖、Cocos 镜像同步与全量门禁**
+  > 执行记录（2026-12-14 执行端）：专项测试 30/30、定向全组 142/142、typecheck / check:es5spread / check:arch / check:frozen-values / check:links / check:tasks / ctx:check 全 PASS；`pnpm run verify` 25 PASS / 0 SKIP / 1 FAIL —— 唯一红 `check:cocos-mask` 为**存量/环境红**（菜单纹理历史批次「源改过未 reimport」，需 Cocos 编辑器重建；本轮 `git status` 零纹理/产物改动取证，K-243 只报不修）。封箱随迁：`seal-fixture.ts` 排空预算 0.3→0.55s（冲击环 335ms > 旧 300ms 预算），**用户授权扩单**，期望 sha/kinds/total/复评台账零改动，spec §4 已补记。
   - **目标文件**：
     - `games/beads/tests/impact-and-flight-feel.test.ts`（新增）
     - `games/beads/tests/snapshot-shards.test.ts` / `games/beads/tests/ux03-render-baseline.test.ts`（按需补新预分配字段零分配断言）

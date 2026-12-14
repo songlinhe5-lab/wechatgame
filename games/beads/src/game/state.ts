@@ -21,6 +21,7 @@ import {
   DENIED_MAX_CELLS,
   FACET4_STYLE_ID,
   FLIGHT_POOL_MAX,
+  IMPACT_POOL_MAX,
   POWERUP_FREE_USES,
   GROUP_LAND_MAX,
   SOLVER_MAX_CELLS,
@@ -630,6 +631,33 @@ export interface BeadsSnapshot {
   locatePulseColorIdx: number;
   locatePulseProgress: number;
   /**
+   * [WXG-T-1285 · beads-phase2 spec §3.4] 冲击环定长池（`IMPACT_POOL_MAX` = 16 槽，
+   * 真源 = `FeedbackFx` 计时 ⇒ FX 分片）。落子飞行触底帧登记（含池满即时落座退化路径），
+   * `row/col = -1` = 空槽、`progress` 0..1 单调、`tier` 0/1/2 分档（0 小批 / 1 中批 /
+   * 2 大批 ⇒ 渲染层画 4/6 枚黄金角微星屑）。静态默认帧 `impactCount = 0` ⇒ 零图元零漂移。
+   */
+  impactCount: number;
+  impactRows: number[];
+  impactCols: number[];
+  impactColors: number[];
+  impactProgress: number[];
+  impactTiers: number[];
+  /**
+   * [WXG-T-1285 · spec §3.4] 整盘**零位移**轻缩脉冲（§3.8：仅 scale、无 dx/dy）。
+   * `progress` 0..1（`>= 4` 颗批末珠触底起播；高档覆盖低档不降档）、`tier` 0/1/2。
+   * 静态默认帧 `progress = 0` ⇒ 渲染层 `batchPulseScale` 恒 1 ⇒ 命令流零漂移。
+   */
+  batchPulseProgress: number;
+  batchPulseTier: number;
+  /**
+   * [WXG-T-1285 · spec §3.4] 邻珠 1 圈涟漪中心（`>= 9` 颗批末珠触底；`-1` = 非激活）。
+   * `elapsedMs` 自触底起算（渲染侧走 `neighborRippleScale` 单峰窗）；非激活期恒 `-1`
+   * ⇒ 静态默认帧零漂移。
+   */
+  rippleCenterRow: number;
+  rippleCenterCol: number;
+  rippleElapsedMs: number;
+  /**
    * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
    * 真源 = `BeadsGame._locateCooldownMs` / `LOCATE_HINT_COOLDOWN_MS` ⇒ play 片）。
    * 非 playing 恒 0；视图只读（L5）。
@@ -915,6 +943,20 @@ function createFxShard(): SnapshotFx {
     locatePulseCol: -1,
     locatePulseColorIdx: 0,
     locatePulseProgress: 0,
+    // [WXG-T-1285 · beads-phase2 spec §3.4] 冲击环池 + 批量脉冲 + 邻珠涟漪：
+    // 构造期一次性预分配（16 槽定长数组）⇒ 逐帧只写值零分配；标量初值全为 0 / -1
+    // ⇒ 静态默认帧零图元零漂移。
+    impactCount: 0,
+    impactRows: new Array<number>(IMPACT_POOL_MAX).fill(-1),
+    impactCols: new Array<number>(IMPACT_POOL_MAX).fill(-1),
+    impactColors: new Array<number>(IMPACT_POOL_MAX).fill(0),
+    impactProgress: new Array<number>(IMPACT_POOL_MAX).fill(0),
+    impactTiers: new Array<number>(IMPACT_POOL_MAX).fill(0),
+    batchPulseProgress: 0,
+    batchPulseTier: 0,
+    rippleCenterRow: -1,
+    rippleCenterCol: -1,
+    rippleElapsedMs: -1,
   };
 }
 

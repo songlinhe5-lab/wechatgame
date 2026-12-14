@@ -92,6 +92,13 @@ import {
     UI_CONTAINER,
     WAVE_BEAD_LOD_LAYERS,
     CONFETTI_GOLDEN_ANGLE,
+    FLIGHT_TRAIL_ALPHAS,
+    FLIGHT_TRAIL_LAG_STEP,
+    FLIGHT_TRAIL_MIN_DIST_CELLS,
+    FLIGHT_TRAIL_RADIUS_RATIOS,
+    FLIGHT_TRAIL_STEPS,
+    IMPACT_SPARK_BIG_COUNT,
+    IMPACT_SPARK_MED_COUNT,
     CONFETTI_W,
     IRON_BULGE_PX,
     IRON_PAPER_BASE_ALPHA,
@@ -161,13 +168,20 @@ import {
 import { POWERUP_LABELS } from '../systems/powerups.js';
 import { comboBurst, comboParticleOffsets, comboPseudoShake } from '../systems/combo-vfx.js';
 import {
+    batchPulseScale,
+    flightArcScale,
     groupLandDropDy,
     groupLandOffsetMs,
     groupLandPerBeadMs,
     colorWavePulse,
     deniedPressScale,
+    impactRingEnvelope,
+    impactSquashEnvelope,
     ironCellFuseProgress,
     ironFinaleEnvelope,
+    type ImpactRingState,
+    type ImpactSquashState,
+    neighborRippleScale,
     type IronFinaleState,
     liftEase,
     liftStaggerPhase,
@@ -197,6 +211,7 @@ import { arcPoints, starPoints, starPointsInto } from './shape-utils.js';
 import { menuBitmapReady } from './meta-widgets.js';
 import { DIALOG_CONTENT_TEXTURES } from '../config/tuning/dialog.js';
 import { PLAY_PLAN_D_TOKENS, WOOD_CONTROL_INK } from '../config/wood-palette.js';
+import { resolveBeadMaterialImpact } from '../config/bead-material-feedback.js';
 
 /**
  * 对局页基础场景一帧。
@@ -216,10 +231,15 @@ export function drawPlayPage(
     // 全局变换通道，锚点 = 设计中心（=屏幕中心，letterbox/居中换算下恒重合）。
     // D1 整条关停；三角波两端 screenScale 恰为 1 ⇒ builder 不产变换位，静帧零开销。
     // 背景层**参与**变换（前置验证结论，ADR-0014 §1）⇒ 无需外扩补边。
-    if (snap.comboVfxKind === 'pseudoShake' && snap.comboVfxProgress > 0 && !snap.reduceMotion) {
-        const s = comboPseudoShake(snap.comboVfxProgress).screenScale;
-        if (s !== 1) builder.setTransform(s, DESIGN_W / 2, builder.height / 2);
-    }
+    // `[WXG-T-1285 · spec §3.5]` J1-2 整盘**零位移**轻缩脉冲合并进同一变换槽：
+    // `batchPulseScale` 只产 scale（结构性无 dx/dy，§3.8 零位移震屏），与伪震屏取
+    // 较大者发**单次** setTransform（并发帧不叠乘、不闪烁）。静态帧两源恒 1 ⇒ 零漂移。
+    const comboS = snap.comboVfxKind === 'pseudoShake' && snap.comboVfxProgress > 0 && !snap.reduceMotion
+        ? comboPseudoShake(snap.comboVfxProgress).screenScale
+        : 1;
+    const batchS = batchPulseScale(snap.batchPulseProgress, snap.batchPulseTier, snap.reduceMotion);
+    const shakeS = Math.max(comboS, batchS);
+    if (shakeS !== 1) builder.setTransform(shakeS, DESIGN_W / 2, builder.height / 2);
     // [WXG-T-256] 统一底色：只发一个 token，由**宿主**铺满屏（canvas2d `fillRect`；Cocos 走珠下的
     // 第二块 Graphics）。视图层不再画背景层／容器板 ⇒ 「珠下」零图元，层序冲突消解。
     builder.setBackground(palette.background);
@@ -284,6 +304,10 @@ const ironStateScratch: IronFinaleState = {
     liftScale: 1,
     sparkleProgress: 0,
 };
+// `[WXG-T-1285 · spec §3.5]` J1-1 冲击包络 scratch（模块级复用，⛔ 不进 drawGrid 每帧新建）；
+// `impactSquashEnvelope` / `impactRingEnvelope` 每次调用全字段覆写 ⇒ 无跨帧残值（T-Fix-03 判例）。
+const impactScratch: ImpactSquashState = { scaleX: 1, scaleY: 1, flashAlpha: 0 };
+const impactRingScratch: ImpactRingState = { radiusRatio: 0, alpha: 0 };
 
 /** 半平面 `x − y ≥ c`（`ge = false` 取 `≤`）裁剪凸多边形，写 `out` 返回顶点数（Sutherland–Hodgman）。 */
 function clipXmY(src: number[], n: number, out: number[], c: number, ge: boolean): number {
@@ -1047,8 +1071,12 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     const dy = toY - fromY;
     const arc = Math.max(FLIGHT_ARC_MIN_PX, Math.min(FLIGHT_ARC_MAX_PX, Math.hypot(dx, dy) * FLIGHT_ARC_DIST_RATIO));
     const size = fromSize + (toSize - fromSize) * eased;
+    // `[WXG-T-1285 · spec §3.5]` J4-1 高度透视缩放：只乘尺寸（`flightDraft.size`），
+    // 抛物线中心 `(x, y + arcSign × sin(πp) × arc)` 逐像素不变 ⇒ 兼容既有飞行几何断言；
+    // `reduceMotion` 已在函数头早退 ⇒ 包络恒 1 分支结构性不可达（防御零成本）。
+    const arcS = flightArcScale(progress, snap.reduceMotion);
     flightDraft.targetColorIdx = colorIdx;
-    flightDraft.size = size;
+    flightDraft.size = size * arcS;
     flightDraft.inks = inks;
     flightDraft.styleId = snap.beadStyle;
     flightDraft.drawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
@@ -1058,6 +1086,24 @@ function drawFlights(builder: RenderModelBuilder, snap: BeadsSnapshot, inks: Bea
     flightDraft.lift = 0;
     flightDraft.liftX = 0;
     flightDraft.scale = 1;
+    // `[WXG-T-1285 · spec §3.5]` J4-1 中长距 3 节零分配微光尾迹（`drawFilledBead` 之前 ⇒
+    // 主珠压尾迹之上）：`t = progress − (step + 1) × FLIGHT_TRAIL_LAG_STEP`，同式 eased 弧线
+    // 回放；短距（`< FLIGHT_TRAIL_MIN_DIST_CELLS × gridCell`）零尾迹圆点。墨 = 珠色
+    // `lit` 端点（⛔ 零裸 hex）；`reduceMotion` 期本函数头部已整路早退 ⇒ 条件恒可满足。
+    if (Math.hypot(dx, dy) >= FLIGHT_TRAIL_MIN_DIST_CELLS * snap.gridCell) {
+        const trailInk = endpointOf(inks, colorIdx).lit;
+        for (let st = 0; st < FLIGHT_TRAIL_STEPS; st++) {
+            const t = progress - (st + 1) * FLIGHT_TRAIL_LAG_STEP;
+            if (t <= 0) continue;
+            const te = 1 - (1 - t) * (1 - t);
+            builder.circle(
+                fromX + dx * te,
+                fromY + dy * te + arcSign * Math.sin(Math.PI * t) * arc,
+                size * FLIGHT_TRAIL_RADIUS_RATIOS[st]!,
+                { fill: withAlpha(trailInk, FLIGHT_TRAIL_ALPHAS[st]!) },
+            );
+        }
+    }
     drawFilledBead(builder, x, y + arcSign * Math.sin(Math.PI * progress) * arc, colorIdx, flightDraft);
   }
   if (toTray) builder.endContainer();
@@ -1132,6 +1178,9 @@ function drawGrid(
     // 风格 id 与内缩基准/孔开关均在本函数下发。
     const sizeSmall = snap.beadSize === BEAD_SIZE_SMALL;
     const beadDrawInset = sizeSmall ? BEAD_DRAW_INSET_SMALL : BEAD_DRAW_INSET;
+    // `[WXG-T-1285 · spec §3.5]` 材质弹性档（循环外一次派生，热路径零分配）：
+    // `pearl` 冲击环走 `WOOD_CONTROL_INK.goldAccent` 暖金墨，其余珠面走珠色 `lit` 端点。
+    const impactRingGold = resolveBeadMaterialImpact(snap.beadStyle).ringGoldTint;
     /**
      * `[WXG-T-254 / ADR-0030 S5′-2]` **L0 底 tile** 开关（盘面族专用；托盘槽 ⛔ 不传）。
      *
@@ -1472,6 +1521,10 @@ function drawGrid(
             draft.lift = undefined;
             draft.liftX = undefined;
             draft.scale = undefined;
+            // `[WXG-T-1285 · spec §3.5]` J1-1 非均匀缩放通道逐格显式复位（K-245 防跨格串漏）；
+            // `undefined` 经值判定等效 1 ⇒ 静态帧与旧码逐字节一致。
+            draft.scaleX = undefined;
+            draft.scaleY = undefined;
             // [WXG-T-1177] 熔度通道逐格复位（⛔ 跨格/跨关串漏，S4-④）。
             draft.melt = undefined;
             draft.contactAlpha = undefined;
@@ -1508,6 +1561,18 @@ function drawGrid(
                 draft.shadowAlpha = pop.shadowAlpha;
                 draft.shadowDy = pop.shadowDy;
             }
+            // `[WXG-T-1285 · spec §3.5]` J1-1 触底挤压回弹（材质差异化非均匀 (scaleX, scaleY)，
+            // tint 臂生效；`reduceMotion` ⇒ 包络自身归 1 零形变仅留微高光）。高光 α 暂存
+            // `impactFlashA`，`drawFilledBead` 之后叠绘（`> 0.005` 才画 ⇒ 静态帧零图元）。
+            let impactFlashA = 0;
+            if (popProgress > 0) {
+                impactSquashEnvelope(popProgress, snap.beadStyle, snap.reduceMotion, impactScratch);
+                if (impactScratch.scaleX !== 1 || impactScratch.scaleY !== 1) {
+                    draft.scaleX = impactScratch.scaleX;
+                    draft.scaleY = impactScratch.scaleY;
+                }
+                impactFlashA = impactScratch.flashAlpha;
+            }
             // ADR-0017 甲案 · zoom 自适应 LOD：珠屏幕径低于阈值时走降层集（game 侧已带
             // 滞回算好，视图只读）⇒ fit 档大盘每帧命令从 ~2900 降到 ~1900。
             if (snap.beadLodLayers > 0) draft.lodLayers = snap.beadLodLayers;
@@ -1528,7 +1593,26 @@ function drawGrid(
             //（G1 同通道，⛔ 不乘 outer ⇒ L11 垫不参与，§1.6.1 层序死结论）；D1 退环无 scale。
             const deniedP = popProgress <= 0 && !isWave ? deniedProgressAt(snap, i, j) : 0;
             if (deniedP > 0 && !snap.reduceMotion) {
-                draft.scale = deniedPressScale(deniedP);
+                const deniedS = deniedPressScale(deniedP);
+                draft.scale = deniedS;
+                // `[WXG-T-1285 · spec §3.5]` G7 tint 臂轻压**可见化**：生产 tint 臂不吃
+                // `draft.scale`（既有口径）⇒ 非均匀通道同步缩放（矢量臂 scale 语义不变）。
+                draft.scaleX = deniedS;
+                draft.scaleY = deniedS;
+            }
+            // `[WXG-T-1285 · spec §3.5]` J1-2 邻珠 1 圈轻弹：大批末珠触底 ⇒ 车比雪夫距 1 圈
+            // **已就位同色珠**单峰轻弹（错位珠 / 空格 / 落座格 / 波浪格不参与；零位移零额外图元）。
+            if (
+                snap.rippleElapsedMs >= 0 &&
+                !snap.reduceMotion &&
+                popProgress <= 0 &&
+                !isWave &&
+                cell.beadColorIdx === cell.colorIdx &&
+                Math.max(Math.abs(i - snap.rippleCenterRow), Math.abs(j - snap.rippleCenterCol)) === 1
+            ) {
+                const rs = neighborRippleScale(snap.rippleElapsedMs, false);
+                draft.scaleX = rs;
+                draft.scaleY = rs;
             }
             // `[WXG-T-1164]` 逐格融合进度（静态门 `ironOn = false` ⇒ `fuseP = 0` ⇒ 下游零分叉）。
             const fuseP = ironOn
@@ -1617,6 +1701,16 @@ function drawGrid(
             if (!glHidden && !flightHidden && !hideBeads) {
                 if (fuseP < 1) {
                     drawFilledBead(builder, sx, sy, beadColor, opts);
+                    // `[WXG-T-1285 · spec §3.5]` J1-1 触底暖白高光闪（单峰 0 往复；墨复用
+                    // `BEAD_HIGHLIGHT_HEX` 既有色档，⛔ 零裸 hex）。`<= 0.005` 不画 ⇒
+                    // 静态默认帧零新增图元（封箱零漂移红线）。
+                    if (impactFlashA > 0.005) {
+                        const flashHalf = (opts.size ?? snap.gridCell) * 0.35;
+                        builder.rect(sx - flashHalf, sy - flashHalf, flashHalf * 2, flashHalf * 2, {
+                            fill: withAlpha(BEAD_HIGHLIGHT_HEX, impactFlashA),
+                            radius: flashHalf * 0.8,
+                        });
+                    }
                 }
                 if (fuseP > 0) {
                     // 真实拼豆熨烫定型：珠粒融化后成为无单珠轮廓/孔洞/高光的平整一体色面
@@ -1807,6 +1901,62 @@ function drawGrid(
                 const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * j;
                 const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * i;
                 drawDebugCellOutline(builder, cx, cy, snap.gridCell);
+            }
+        }
+    }
+    // `[WXG-T-1285 · spec §3.5]` J1-1/J1-2 冲击环与黄金角微星屑（格循环外 O(池) 一次）：
+    // `impactCount <= 0 || reduceMotion` 早退 ⇒ 静态默认帧零新增图元（封箱零漂移红线）。
+    drawImpactEffects(builder, snap, inks, impactRingGold);
+}
+
+/**
+ * `[WXG-T-1285 · spec §3.5]` 冲击特效绘制（`drawGrid` 末尾调用）：
+ *  · 每条活跃槽 1 枚扩散圆环（`impactRingEnvelope`：半径单调外扩、α 单调衰减，零往复）；
+ *    `ringGoldTint`（pearl 材质）走 `WOOD_CONTROL_INK.goldAccent`，其余走珠色 `lit` 端点
+ *    （⛔ 零裸 hex，全部复用既有色源）；
+ *  · `tier >= 1` 按黄金角 `idx × CONFETTI_GOLDEN_ANGLE × π/180 + p × 0.4` 确定性散出
+ *    `IMPACT_SPARK_MED_COUNT (4)` / `IMPACT_SPARK_BIG_COUNT (6)` 枚外散淡出微星屑
+ *    （零 RNG、零数组分配；α 随 progress 单调衰减到 0）。
+ *  · 空槽（`row < 0`）与越界进度（`p <= 0 || p >= 1`）跳过 ⇒ 无效槽零图元。
+ */
+function drawImpactEffects(
+    builder: RenderModelBuilder,
+    snap: BeadsSnapshot,
+    inks: BeadInks,
+    ringGoldTint: boolean,
+): void {
+    if (snap.impactCount <= 0 || snap.reduceMotion) return;
+    for (let k = 0; k < snap.impactRows.length; k++) {
+        const p = snap.impactProgress[k]!;
+        if (p <= 0 || p >= 1) continue;
+        const row = snap.impactRows[k]!;
+        const col = snap.impactCols[k]!;
+        if (row < 0 || col < 0) continue;
+        const cx = snap.gridLeft + snap.gridCell / 2 + snap.gridPitch * col;
+        const cy = snap.gridTop - snap.gridCell / 2 - snap.gridPitch * row;
+        impactRingEnvelope(p, false, impactRingScratch);
+        const ringR = snap.gridCell * impactRingScratch.radiusRatio;
+        const colorIdx = snap.impactColors[k]!;
+        if (ringR > 0.5) {
+            const ringInk = ringGoldTint ? WOOD_CONTROL_INK.goldAccent : endpointOf(inks, colorIdx).lit;
+            builder.circle(cx, cy, ringR, {
+                stroke: withAlpha(ringInk, impactRingScratch.alpha),
+                lineWidth: 2,
+            });
+        }
+        const tier = snap.impactTiers[k]!;
+        if (tier >= 1) {
+            const sparkCount = tier >= 2 ? IMPACT_SPARK_BIG_COUNT : IMPACT_SPARK_MED_COUNT;
+            const sparkInk = endpointOf(inks, colorIdx).lit;
+            for (let s = 0; s < sparkCount; s++) {
+                const ang = (s * CONFETTI_GOLDEN_ANGLE * Math.PI) / 180 + p * 0.4;
+                const dist = snap.gridCell * (0.55 + 0.45 * p);
+                builder.circle(
+                    cx + Math.cos(ang) * dist,
+                    cy + Math.sin(ang) * dist,
+                    snap.gridCell * 0.07,
+                    { fill: withAlpha(sparkInk, (1 - p) * 0.5) },
+                );
             }
         }
     }
