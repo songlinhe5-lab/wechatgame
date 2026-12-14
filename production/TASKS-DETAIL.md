@@ -16643,6 +16643,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ---
 
+## WXG-T-1231
+
+**标题**：beads·匠人订单：3★后可选约束与bot可达性验证
+
+**状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14，Base `99a67173`，建议排在 `WXG-T-1285` 合入后施工）**
+
+**背景与拍板（2026-12-14 D-5 + 3/3 契约锁定）**：
+- 阶段 2 路线图 `2.7`（`TODO-P1-S4`），在满星（3★）通关后提供确定性高阶挑战与长期收集目标。
+- 四类订单池（`fnv1a32('artisan:' + levelId)` 确定性派单，零 `Math.random`）：`空手成画`（0 道具通关）、`小盘巧手`（托盘不扩容通关）、`慢工细活`（`≤ max(10, round(T₃×0.80))`，经 `tools/scripts/verify-artisan-orders.mjs` 全库 207 关 Bot 实测不可达关自动筛入 `ARTISAN_SPEED_EXEMPT_UIDS` 回落）、`行云流水`（复用 `WXG-T-1230` 单局连击峰值 ≥ 7，即 `maxComboTier ≥ 3`）。
+- 交互与奖励：被动零摩擦触发（已 3★ 普通关重玩、非从容/非续时自动判定）；严守 D-5 **只给印章钩子与徽记、零发豆零免费道具**；`BeadsMeta` 扁平追加 `artisanOrderUids: string[]`（不升 `META_SAVE_VERSION = 3`）并走 `mergeBeadsMeta` CRDT 并集云同步；`level:cleared` 增可选 `artisanOrderKind` / `artisanOrderFirstComplete` 供阶段 3 印章册（`WXG-T-1236`）订阅。
+- UI 与零漂移：详情木牌仅在 `stars >= 3` 时于橱窗 `orderCy = band.showcaseY + 193` 净空带画只读胶囊；结算木牌仅在当局限达成时复用第 4 行 `layout.hintY` 排他展示；11 态 UI 金样本**零漂移**、零新增 `src/*.ts`。
+
+**交付（规划端）**：
+- 跨 IDE 交接三件套：`production/specs/beads-phase2-artisan-orders/{spec,tasks,checklist}.md`。
+
+---
+
 ## WXG-T-1232
 
 **标题**：beads·从容一局：连败2次1★时钟+20%封顶与§3.5/3.7变更
