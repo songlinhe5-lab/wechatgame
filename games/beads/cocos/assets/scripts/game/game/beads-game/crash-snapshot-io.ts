@@ -41,6 +41,8 @@ export interface CrashSnapshotHost {
   levelIndex: number;
   /** §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：capture 读 / apply 写回（接线 `BeadsGame._calmMode`）。 */
   calmMode: boolean;
+  /** `[WXG-T-1230]` 连击峰值保值：capture 读 / apply 置 `setupLevel` 后写回（接线 `BeadsGame._maxPlaceCombo`）。 */
+  maxPlaceCombo: number;
   pauseIntent: 'manual' | 'system' | null;
   reviveCount: number;
   reviveBonusSec: number;
@@ -184,6 +186,8 @@ export class CrashSnapshotIO {
       reviveBonusSec: h.reviveBonusSec,
       // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：从容标入快照防杀进程恢复绕过 1★ 封顶。
       calmMode: h.calmMode,
+      // `[WXG-T-1230]` 连击峰值入快照，防杀进程恢复后结算连击小字丢失（纯展示量）。
+      maxPlaceCombo: h.maxPlaceCombo,
       sprint:
         h.mode === 'sprint'
           ? {
@@ -279,6 +283,9 @@ export class CrashSnapshotIO {
     // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：写回置于 `setupLevel`/`loadStage` **之后**
     //（装配会复位 `_calmMode = false`，先写必被覆盖）；老快照缺字段 ⇒ 降级 false。
     h.calmMode = snapshot.calmMode === true;
+    // `[WXG-T-1230]` 连击峰值同 `calmMode` 判例：写回置于 `setupLevel`/`loadStage` **之后**
+    //（装配经 `_resetPlaceCombo()` 清零，先写必被覆盖）；老快照缺字段 ⇒ 降级 0。
+    h.maxPlaceCombo = snapshot.maxPlaceCombo ?? 0;
     h.isNewBest = false;
     return true;
   }

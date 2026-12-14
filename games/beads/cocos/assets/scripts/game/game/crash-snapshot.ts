@@ -97,6 +97,12 @@ export interface CrashSnapshot {
    * 杀进程恢复后 `_calmMode` 归零，极快通关会**绕过 1★ 硬封顶**（存它 = 遵守 §3.7 的前提）。
    */
   readonly calmMode?: boolean;
+  /**
+   * `[WXG-T-1230]` 本局（普通关）最高归位连击峰值。**可选字段**——缺省 / 非法值一律降级
+   * `0`（老 v1 快照兼容，⛔ 不升 `CRASH_VERSION`）；不存则杀进程恢复后峰值归零，通关结算
+   * 连击小字丢失。纯展示量，不值得为它丢整份快照（同 `bestStreak` 判例）。
+   */
+  readonly maxPlaceCombo?: number;
   readonly sprint: CrashSprintState | null;
 }
 
@@ -308,6 +314,8 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
     const reviveBonusSec = reviveBonusSecRaw !== null && reviveBonusSecRaw >= 0 ? reviveBonusSecRaw : 0;
     // v2.23 从容一局（WXG-T-1270）：缺省 / 非布尔非法值一律降级 false（老快照兼容，不升版本）。
     const calmMode = raw['calmMode'] === true;
+    // `[WXG-T-1230]` 连击峰值：缺省 / 负值 / 小数 / 字符串 / NaN 一律降级 0（不丢整份快照）。
+    const maxPlaceCombo = nonNegInt(raw['maxPlaceCombo']) ?? 0;
 
     return {
       snapshot: {
@@ -329,6 +337,7 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
         reviveCount,
         reviveBonusSec,
         calmMode,
+        maxPlaceCombo,
         sprint,
       },
       reason: '',

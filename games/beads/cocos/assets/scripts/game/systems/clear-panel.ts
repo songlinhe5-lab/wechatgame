@@ -31,6 +31,7 @@ import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
 import type { GameMode } from '../game/state';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
+import { tierForStreak } from './sprint';
 import type { ModalPhase } from '../../framework/index';
 
 /**
@@ -87,6 +88,28 @@ export const ZEN_CLEAR_PANEL_TITLE = '禅意完工';
 
 /** `[WXG-T-1190 · TODO-MT-04]` 每日通关面板标题（Q1=A：星 + 品质分 + 奖励行 + 三钮）。 */
 export const DAILY_CLEAR_PANEL_TITLE = '每日通关';
+
+/** `[WXG-T-1230]` 结算木牌展示连击小字的最低档位（tier 2 ⇒ streak ≥ `COMBO_STREAK_TIERS[1]` = 4）。 */
+export const CLEAR_COMBO_MIN_TIER = 2;
+/** `[WXG-T-1230]` tier 2（streak 4..6）连击小字前缀（手艺册「一气呵成」印章同文，TODO-P1-S3）。 */
+export const CLEAR_COMBO_TIER2_PREFIX = '一气呵成';
+/** `[WXG-T-1230]` tier 3（streak ≥ 7）连击小字前缀（手艺册「行云流水」印章同文）。 */
+export const CLEAR_COMBO_TIER3_PREFIX = '行云流水';
+
+/**
+ * `[WXG-T-1230 · TODO-P1-S3]` 普通关结算木牌连击小字（不计分、不乘倍率、守 D6）：
+ * - `< 4`（tier < 2）或非有限数 ⇒ `''`（不绘制，零命令）；
+ * - `4..6`（tier === 2）⇒ `一气呵成 ×N`；
+ * - `≥ 7`（tier >= 3）⇒ `行云流水 ×N`。
+ */
+export function clearComboLabel(maxCombo: number): string {
+  if (!Number.isFinite(maxCombo)) return '';
+  const n = Math.floor(maxCombo);
+  const tier = tierForStreak(n);
+  if (tier < CLEAR_COMBO_MIN_TIER) return '';
+  const prefix = tier >= 3 ? CLEAR_COMBO_TIER3_PREFIX : CLEAR_COMBO_TIER2_PREFIX;
+  return `${prefix} ×${n}`;
+}
 
 function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };

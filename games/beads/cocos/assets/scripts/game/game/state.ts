@@ -380,6 +380,12 @@ export interface BeadsSnapshot {
    * 续时局还会漏掉加时。
    */
   clearElapsed: number;
+  /**
+   * `[WXG-T-1230]` 结算木牌第 4 行连击小字的数据源：本局（普通关）最高归位连击峰值。
+   * 仅登记于 `PANEL_SHARD_FIELDS`（⛔ 不进 play 片）⇒ 局内 HUD 结构性拿不到（守 D6）；
+   * 非 normal 模式投影恒 0。
+   */
+  clearMaxCombo: number;
   /** 结算发豆（§3.14 v1.81）：本次到手豆数 / 是否被日上限降档（原因句已随 T-509 精简退场）。 */
   clearCoins: number;
   clearCoinsCapped: boolean;
@@ -762,6 +768,7 @@ function createPanelShard(): SnapshotPanel {
     clearStarsShown: 0,
     clearStarPopScale: 1,
     clearElapsed: 0,
+    clearMaxCombo: 0, // [WXG-T-1230] 连击小字数据源初值 0（< 4 ⇒ 零命令，默认态零漂移）。
     clearCoins: 0,
     clearCoinsCapped: false,
     clearDoubleAvailable: false,

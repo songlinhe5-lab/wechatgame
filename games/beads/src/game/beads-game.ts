@@ -605,6 +605,12 @@ export class BeadsGame {
   private _placePendingRow = 0;
   private _placePendingCol = 0;
   /**
+   * **[WXG-T-1230] 本局（普通关）最高归位连击峰值** — 结算木牌连击小字与 `level:cleared`
+   * `maxCombo` 钩子的真源。`_armPlaceCombo` 推进后只增不减；`_breakPlaceCombo` 断连**不清**
+   *（峰值属整局），仅 `_resetPlaceCombo()`（换关/重开/开冲刺）归零；续时（revive）同局保留。
+   */
+  private _maxPlaceCombo = 0;
+  /**
    * 帧序号（`update()` 每次 ++）。归位连击用它做**同帧只响一次**的守卫：
    * 一帧内连升 3 档对听觉无意义，却会各占一个 `AudioScheduler` 名额（`maxPerFrame` = 6）
    * ⇒ 把同帧的 `sfx_panel_in` 挤出预算（A05-18 判据实测）。
@@ -830,6 +836,8 @@ export class BeadsGame {
       get mode() { return self._mode; },
       // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：本局从容标 + 失败面板资格门（只读投影源）。
       get calmMode() { return self._calmMode; },
+      // `[WXG-T-1230]` 归位连击峰值（只读投影源；panel 片按模式收口后写 `clearMaxCombo`）。
+      get maxPlaceCombo() { return self._maxPlaceCombo; },
       get calmOfferAvailable() { return self.calmOfferAvailable; },
       get assist() { return self._assist; },
       // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
@@ -1109,6 +1117,9 @@ export class BeadsGame {
       // §3.5/§3.7 v2.23（从容一局，WXG-T-1270）：崩溃快照保真（capture 写 / apply 置 `setupLevel` 后写回）。
       get calmMode() { return self._calmMode; },
       set calmMode(v: boolean) { self._calmMode = v; },
+      // `[WXG-T-1230]` 连击峰值崩溃保值：capture 读 / apply 置 `setupLevel` 后写回（同 `calmMode` 判例）。
+      get maxPlaceCombo() { return self._maxPlaceCombo; },
+      set maxPlaceCombo(v: number) { self._maxPlaceCombo = v; },
       get levelIndex() { return self._levelIndex; },
       set levelIndex(v: number) { self._levelIndex = v; },
       get pauseIntent() { return self._pauseIntent; },
@@ -1138,6 +1149,14 @@ export class BeadsGame {
    */
   get pauseIntent(): 'manual' | 'system' | null {
     return this._pauseIntent;
+  }
+
+  /**
+   * **[WXG-T-1230]** 本局（普通关）最高归位连击峰值（只读）。断连不清零、续时保留；
+   * 换关 / 重开 / 开冲刺经 `_resetPlaceCombo()` 归零。崩溃快照保值经宿主接线直读本字段。
+   */
+  get maxPlaceCombo(): number {
+    return this._maxPlaceCombo;
   }
 
   /** True after a successful fail-page revive this attempt. */
@@ -3461,6 +3480,9 @@ export class BeadsGame {
             actions: game.actionsThisLevel,
             timeTotal: level.time,
             firstClear: prevStars === 0,
+            // `[WXG-T-1230]` 只读钩子（只增不改既有键）：峰值 + 档位（复用 `tierForStreak`）。
+            maxCombo: game._maxPlaceCombo,
+            maxComboTier: tierForStreak(game._maxPlaceCombo),
           });
           game._persistProgress();
           game._crashIO.clear(); // D-03（提案 §3）：过关即删，避免残局覆盖下次启动
@@ -3724,6 +3746,7 @@ export class BeadsGame {
   /** Fresh sprint run: stage 0 + full countdown. */
   private _setupSprintRun(): void {
     this._calmMode = false; // §3.5 v2.23：冲刺恒非从容局（`startSprintRun` / 冲刺重开共用复位点）
+    this._resetPlaceCombo(); // `[WXG-T-1230]` 开冲刺 = 离普通局 ⇒ 归位连击与峰值一并清零（`_startSprintRun` / 冲刺重开共用复位点，防跨模式残留）
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._sprintCap = this.tuning.sprintTime;
@@ -3775,6 +3798,8 @@ export class BeadsGame {
   private _armPlaceCombo(row: number, col: number): void {
     this._placeWindow = COMBO_WINDOW_S;
     this._placeStreak += 1;
+    // `[WXG-T-1230]` 峰值只增不减（断连 / 清 streak 都不动它，见 `_breakPlaceCombo`）。
+    if (this._placeStreak > this._maxPlaceCombo) this._maxPlaceCombo = this._placeStreak;
     const tier = tierForStreak(this._placeStreak);
     if (tier > this._placeTier) {
       this._placeTier = tier;
@@ -3825,6 +3850,8 @@ export class BeadsGame {
     this._placeWindow = 0;
     this._placeTier = 0;
     this._placePendingTier = 0;
+    // `[WXG-T-1230]` 峰值属**单局**：换关 / 重开 / 开冲刺整体归零（断连不清，唯此处清）。
+    this._maxPlaceCombo = 0;
   }
 
   /** One PLAYING frame: combo window → countdown (input is read in `update()`). The feed segment is dead (v2.0). */

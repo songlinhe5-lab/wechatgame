@@ -34,6 +34,7 @@ import {
   CLEAR_PANEL_TITLE,
   DAILY_CLEAR_PANEL_TITLE,
   ZEN_CLEAR_PANEL_TITLE,
+  clearComboLabel,
   clearPanelLabel,
   clearPanelLayout,
 } from '../systems/clear-panel.js';
@@ -990,6 +991,8 @@ function drawClearContent(
     });
     // 只在「未满 3★」时提示差距；续时局不印（星级与用时无关）。
     // `[WXG-T-1270]` 从容一局：星级封顶 1★ ⇒ 差距提示无意义，改印规则摘要行（同锚同色）。
+    // `[WXG-T-1230]` 第 4 行 `hintY` 三级**排他**：从容提示 > 差距提示（`gap > 0`）> 连击小字
+    //（`gap === 0` / 3★ 满星 / 续时通关让位给连击；`clearComboLabel` 空 ⇒ 零命令）。
     if (snap.calmMode) {
       b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
         fill: GOLD_ACCENT,
@@ -1006,6 +1009,30 @@ function drawClearContent(
         b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `再快${formatDurationCn(gap)}可得${nextTier}★`, {
           fill: GOLD_ACCENT,
           // `[WXG-T-946]` 说明行接 E2 大字号（28 → 35）；数字 / 标题 / 按钮不随开关缩放。
+          font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+          align: 'center',
+          baseline: 'middle',
+          shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+        });
+      } else {
+        // `[WXG-T-1230]` 已踩线 / 差 0 秒 ⇒ 无提示语义，行让位连击小字（同锚同源样式）。
+        const comboText = clearComboLabel(snap.clearMaxCombo);
+        if (comboText !== '') {
+          b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), comboText, {
+            fill: GOLD_ACCENT,
+            font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+          });
+        }
+      }
+    } else {
+      // `[WXG-T-1230]` 3★ 满星 / 续时通关（revived）：第 4 行空闲 ⇒ 峰值达 tier ≥ 2（≥4 连）印连击小字。
+      const comboText = clearComboLabel(snap.clearMaxCombo);
+      if (comboText !== '') {
+        b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), comboText, {
+          fill: GOLD_ACCENT,
           font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
           align: 'center',
           baseline: 'middle',

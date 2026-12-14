@@ -153,6 +153,8 @@ export interface SnapshotSource {
     readonly watchingAd: boolean;
     /** `[WXG-T-1270]` 从容一局进行中标记（真源 = `BeadsGame._calmMode`，投影只抄）。 */
     readonly calmMode: boolean;
+    /** `[WXG-T-1230]` 普通关归位连击峰值（真源 = `BeadsGame._maxPlaceCombo`；panel 片按模式收口写 `clearMaxCombo`）。 */
+    readonly maxPlaceCombo: number;
     /** `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable`，判据在主类）。 */
     readonly calmOfferAvailable: boolean;
     /** `[WXG-T-1248]` 今日托管激励余量（真源 = `BeadsGame.assistAdsLeft`）。 */
@@ -468,6 +470,8 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.clearStarPopScale = shown > 0 ? src.clearPanel.starScale(shown - 1) : 1;
     // `[WXG-T-945]` 实际用时在 `level-clear` 当刻冻结（本局时钟 + 续时加时 − 剩余）。
     s.clearElapsed = src.clearElapsed;
+    // `[WXG-T-1230]` 结算连击小字数据源：仅普通关携带峰值（zen/daily/sprint 恒 0，守 D6 模式隔离）。
+    s.clearMaxCombo = src.mode === 'normal' ? src.maxPlaceCombo : 0;
     // P0-1（core-loop §8-8）：章末关 ⇒ 结算面板按「本章收尾」呈现（旧全局末关口徑保留为无 boss 关表的回归）。
     s.clearLastLevel = src.isArcFinalLevel || src.levelIndex >= src.levels.length - 1;
 

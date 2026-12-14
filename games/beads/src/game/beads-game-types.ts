@@ -63,10 +63,13 @@ export interface BeadsEvents extends Record<string, unknown> {
     /**
      * `[WXG-T-1180 / TODO-LV-04]` 只增不改既有键：后五字段 = t_act 校准样本通道
      *（`elapsedMs` = 有效对局毫秒不含暂停/后台；`firstClear` = 写星前 `prevStars === 0`）。
+     * `[WXG-T-1230]` 末尾增量追加只读钩子两键：`maxCombo` = 本局最高归位连击峰值、
+     * `maxComboTier` = `tierForStreak(maxCombo)`（阶段 3 印章册 / 备料单的订阅数据契约）。
      */
     'level:cleared': {
         levelId: string; remaining: number; ratio: number; stars: number;
         elapsedMs: number; taps: number; actions: number; timeTotal: number; firstClear: boolean;
+        maxCombo: number; maxComboTier: number;
     };
     /** `[WXG-T-1180]` 失败 = 截尾样本（无 firstClear），四字段同 cleared 口径。 */
     'level:failed': { levelId: string; elapsedMs: number; taps: number; actions: number; timeTotal: number };
