@@ -16627,7 +16627,7 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **标题**：beads·一气呵成：最高连击档进结算木牌与印章钩子
 
-**状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14，Base `aaf2264b`）**
+**状态**：✅ **完成（2026-12-14 · 一轮盲审 PASS，Base `aaf2264b`）**
 
 **背景与拍板（2026-12-14 4/4 锁定）**：
 - 阶段 2 核心玩法打磨第二单（路线图 `2.6` / `TODO-P1-S3`），接续已 PASS 收口的 `WXG-T-1270`。
@@ -16635,8 +16635,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - 排版：结算木牌复用第 4 行 `layout.hintY` 三级排他（从容一局 > 再快X可得N★ > 连击小字，仅普通关 3★/续时/`gap === 0` 时展示），不改 `CLEAR_CONTENT_BAND` 间距；`clear` 金样本走 `ui-architecture-beads.md §12` 先登记后干净隔离树官采重抓（仅 `clear` 1 态 `+1 text`，其余 10 态零漂移）。
 - 钩子与保值：复用 `_placeStreak` 峰值 `_maxPlaceCombo`（断连不抹峰、续时保留、切关/重开/切冲刺清零）；`CrashSnapshot` 增可选 `maxPlaceCombo?: number`（不升 `CRASH_VERSION`）；`level:cleared` 增 `maxCombo` / `maxComboTier` 供后续 `WXG-T-1236` 印章册与 `WXG-T-1237` 备料单订阅（不改 `SAVE_VERSION`）。
 
-**交付（规划端）**：
-- 跨 IDE 交接三件套：`production/specs/beads-phase2-combo-clear-display/{spec,tasks,checklist}.md`。
+**交付与一轮盲审收口**：
+- 规划交接（`4dabe9ef`）：`production/specs/beads-phase2-combo-clear-display/{spec,tasks,checklist}.md`。
+- 执行施工（`d8d87bc3` + `fe94c7c5` + `4ae99886` + `0e662849`）：9 份 beads 源码 + 9 份对应 Cocos 镜像 + 专项测试 `tests/combo-clear-display.test.ts`（9 例覆盖 S1–S5）+ `docs/architecture/ui-architecture-beads.md §12` 日期戳登记行 + 干净隔离树官采重抓 `wxg-t-298-ui-golden.json`（仅 `clear` 态 `total 499→500 / kinds.text 21→22 = 行云流水 ×30`，其余 10 态零漂移）。
+- 一轮盲审（裁定 **`PASS 零 P0/P1/P2`**）：25 件变更严格落在白名单内；复核实测定向 11 套件 **162/162**（`combo-clear-display` **9/9**、`ui-golden` **13/13**、`daily-challenge` 27/27、`zen-mode` 8/8）、`framework:sync:check` OK、`check:frozen-values` OK、`pnpm run verify` **26/26 PASS | 0 WARN | 0 SKIP | 0 FAIL**。
+- **知识沉淀**：`kb:sync --task=WXG-T-1230` **新增 0 / 修改 0 / 激活 0 / 归档 0**（无新系统细节级条目）。
 
 ---
 

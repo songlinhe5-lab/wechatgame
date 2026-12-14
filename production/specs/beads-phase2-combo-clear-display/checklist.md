@@ -26,6 +26,12 @@
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 2.6）与 `production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md`（回填 `WXG-T-1230`）已更新
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1230` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 2.6）与 `production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md`（回填 `WXG-T-1230`）已更新
+- [x] `pnpm run kb:sync -- --task=WXG-T-1230` 已执行并记录沉淀统计（新增 0 / 修改 0 / 激活 0 / 归档 0）
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 规划/盲审端复核记录（2026-12-14，Antigravity / Neon）
+- **一轮盲审**（`d8d87bc3..0e662849`，合并 `4ae99886`）：裁定 **`PASS（零 P0 / 零 P1 / 零 P2）`**。
+  - 白名单硬核验：25 件全部命中 `spec.md §4`（9 份 beads 源码 + 9 份对应 Cocos 镜像 + 1 份专项测试 + `ui-architecture-beads.md` §12 日期戳登记行 + `wxg-t-298-ui-golden.json` 仅 `clear` 1 态 `total 499→500 / text 21→22`，余 10 态零漂移 + `tasks/checklist` + pre-commit `ctx` 产物）；零 `.meta`/L0/§3/存档/`play-page`/`ctx/savings-baseline.json` 越界改动。
+  - 逐行复核：`clearComboLabel` 复用 `tierForStreak`（零魔法阈值、非有限数守卫）、`_maxPlaceCombo` 断连保留/续时保留/换关与开冲刺归零、`CrashSnapshot` 可选保值不升 `CRASH_VERSION`、`clearMaxCombo` 仅进 `PANEL_SHARD_FIELDS` 守 D6、`drawClearContent` 三级排他与 K-186 换算全部吻合契约。
+  - 实测门禁：定向 11 套件 **162/162**（含 `combo-clear-display.test.ts` **9/9**、`ui-golden.test.ts` **13/13**、`daily-challenge` 27/27、`zen-mode` 8/8）、`framework:sync:check` OK、`check:frozen-values` OK、`pnpm run verify` **26/26 PASS | 0 WARN | 0 SKIP | 0 FAIL**；`kb:sync --task=WXG-T-1230` 新增 0 / 修改 0 / 激活 0 / 归档 0。
