@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "425fc44fd1b9b92d856b5586c568d9bae8837e0f76640afc01e479a2b552cef1",
+      "sha256": "aa1f385870887a569506f6ad314206a6aa5889ff76e66581fdbb7963f09ebe0e",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 587485 16604 normal",
+          "summary": "1 production/TASKS-DETAIL.md 587703 16606 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "d5a12a5fd8865ca7eecf23be8edf723ba137dce4295ded588e21ecde04e64e0d",
+      "sha256": "da17073950e3b5f85ca2511ad55f08d463217609e97f4a8df44f1caa45d383ad",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16604 行 / 587485 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16606 行 / 587703 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16605 · §WXG-T-1257=16417+10 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16607 · §WXG-T-1257=16417+10 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81821,17 +81821,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 587485,
-      "lines": 16604,
-      "sha256": "fcf5609572e3100d752c200902c4a6dab6714c590d278dd3ad6b8d70f9faf7b3",
+      "tokens": 587703,
+      "lines": 16606,
+      "sha256": "817b356a5917d38def366d1c1dd2f72cf728c68a37fe200e6b15b988ed64f145",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16605,
-          "tokens": 587468,
+          "endLine": 16607,
+          "tokens": 587686,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102385,8 +102385,8 @@
           "anchor": "§WXG-T-1268",
           "level": 2,
           "startLine": 16591,
-          "endLine": 16605,
-          "tokens": 434,
+          "endLine": 16607,
+          "tokens": 651,
           "summary": "标题：空位广告实例 eager 创建噪音修复",
           "keywords": [
             "WXG",

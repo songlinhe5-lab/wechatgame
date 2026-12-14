@@ -16602,3 +16602,5 @@ tick 18.1  引 3.5  空 16.4 ms
 - Cocos 镜像经 `pnpm run framework:sync` 同步。
 
 **验证**：定向 `platform.test.ts` + `ad-service.test.ts` **41/41 绿**；`framework:sync:check`、`typecheck`、`check:arch`、`check:es5spread`、`check:tasks`、`pnpm run verify` 全量门禁结果见提交。
+
+**上传取证（2026-12-14）**：修复版经 `build:cocos`（release 基线档，K-260 双指标判真：`assets/main/index.js` mtime 刷新 + 构建日志 2.9 MB）后以**开发版 0.1.1** 上传（描述「拼豆 首发无广告形态（方案A）+ 激励广告空位守卫（WXG-T-1268）」）——固定 VPS 出口（SSH 隧道 `cn-akshare` → squid `127.0.0.1:3128`，白名单域 `TCP_TUNNEL/200` 取证）+ 开发者工具 CLI `upload` 实测 `HTTPS_PROXY` 透传可用；包体 主包 2314509 B / 总包 7134192 B ≤ 4 MB 红线；`check:size` 达标（主包 2293.1 KB，余量 1802.9 KB）。真机预览码 `temp/wxg-t-1268-preview-qr.png` 已生成，待真机确认首屏无 `no ad unit id` 噪音后本单闭环。
