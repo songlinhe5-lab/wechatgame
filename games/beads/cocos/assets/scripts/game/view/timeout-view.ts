@@ -90,7 +90,9 @@ function drawTimeoutButton(
     const big = primary || calm;
     const anchor = big ? GEO.continueBtn : GEO.retryBtn;
     const font = frameFont(geo, big ? UI_FONT.timeoutAction : UI_FONT.timeoutRetry);
-    const anchorScale = calm ? h / GEO.continueBtn.h : 1;
+    // K-186：锚比例用设计高（未乘 geo.scale），缩放统一由 frameLen 施加，防 opening 期二次缩放。
+    const designH = r.yMax - r.yMin;
+    const anchorScale = calm ? designH / GEO.continueBtn.h : 1;
     const titleY = y + h - frameLen(geo, anchor.titleCyDown * anchorScale);
 
     // EP12-S4 禁用态（广告在播）：面 `woodFaceDisabled` + 字 `woodText`@60%，无描边无投影

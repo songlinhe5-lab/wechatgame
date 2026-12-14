@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
-import { RenderModelBuilder } from '@wxgame/framework';
+import { MockRewardedAdProvider, RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import {
   CALM_MODE_FAIL_STREAK,
   CALM_MODE_STAR_CAP,
@@ -27,6 +27,7 @@ import {
   POWERUP_BUY_PRICE_TRAY,
   POWERUP_BUY_PRICE_WINDOW,
   POWERUP_BUY_PRICES,
+  STAMINA_REFILL_PLACEMENT,
   TOUCH_MIN,
   calmSecondsFor,
   computeClearStars,
@@ -44,10 +45,15 @@ import { pausePanelLayout, rectsOverlap } from '../src/systems/pause-panel.js';
 import { buyConfirmLayout } from '../src/systems/buy-confirm-panel.js';
 import { MetaState } from '../src/game/meta-state.js';
 import { CRASH_KEY, parseCrashSnapshot, type CrashContext } from '../src/game/crash-snapshot.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { LEVELS } from '../src/config/levels.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
+import type { BeadsSnapshot } from '../src/game/state.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
+import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
+import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
+import { drawTimeoutView } from '../src/view/timeout-view.js';
 import {
   advancePastClearWave,
   createBeadsHarness,
@@ -95,6 +101,35 @@ function frameTexts(game: BeadsGame): string[] {
     if (c.kind === 'text') texts.push(c.text);
   }
   return texts;
+}
+
+/** 失败面板渲染流（参照 timeout-view.test.ts 的 frame 工厂；T-Fix-02 opening 缩放态断言用）。 */
+function timeoutFrame(s: BeadsSnapshot): readonly DrawCommand[] {
+  setMenuBitmapResolver(() => false);
+  try {
+    const vm = createTimeoutViewModel();
+    updateTimeoutViewModel(vm, s);
+    const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+    b.begin();
+    drawTimeoutView(b, vm, DEFAULT_PALETTE);
+    return b.end().commands;
+  } finally {
+    setMenuBitmapResolver(undefined);
+  }
+}
+
+/** 缺图腿下双大钮档唯一 hintBlue 面 = calm 大钮（revive 回退 success、底双钮为模版木面）。 */
+function hintBlueRects(cmds: readonly DrawCommand[]) {
+  return cmds.filter(
+    (c): c is Extract<DrawCommand, { kind: 'rect' }> => c.kind === 'rect' && c.fill === DEFAULT_PALETTE.hintBlue,
+  );
+}
+
+/** 指定文案的描边面字（四向垫底无 shadow，面字带 shadow ⇒ 过滤唯一）。 */
+function calmFaceText(cmds: readonly DrawCommand[], label: string) {
+  return cmds.filter(
+    (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text' && c.text === label && c.shadow !== undefined,
+  );
 }
 
 /** 暂停面板「继续」钮心（崩溃恢复后走真链回 playing，参照 in-level-snapshot.test.ts）。 */
@@ -290,6 +325,15 @@ describe('§6-2 从容一局触发条件、面板钮与真输入链开启', () =
     expect(Math.min(calm.rect.xMax - calm.rect.xMin, calm.rect.yMax - calm.rect.yMin), 'calm 热区 ≥ TOUCH_MIN')
       .toBeGreaterThanOrEqual(TOUCH_MIN);
     expect(rectsOverlap(calm.rect, revive.rect), 'calm × revive 零重叠').toBe(false);
+    // T-Fix-01（y-up 方位）：revive 在上（yMin 更大）、calm 随其下；两钮严格落于 medium 内容区。
+    expect(revive.rect.yMin).toBeGreaterThan(calm.rect.yMax);
+    const content = computeDialogLayout('medium', 2, false).content;
+    for (const r of [revive.rect, calm.rect]) {
+      expect(r.yMin).toBeGreaterThan(content.y);
+      expect(r.yMax).toBeLessThan(content.y + content.h);
+      expect(r.xMin).toBeGreaterThanOrEqual(content.x);
+      expect(r.xMax).toBeLessThanOrEqual(content.x + content.w);
+    }
     for (const b of both.buttons) {
       if (b.id !== 'calm-retry' && b.id !== 'revive') {
         expect(rectsOverlap(calm.rect, b.rect), `calm × ${b.id} 零重叠`).toBe(false);
@@ -329,6 +373,43 @@ describe('§6-2 从容一局触发条件、面板钮与真输入链开启', () =
     // 顶栏关标后缀（play-page 渲染流）。
     const texts = frameTexts(harness.game);
     expect(texts.some((t) => t.includes('从容一局')), '关标含「从容一局」').toBe(true);
+    expect(gateCalls, 'gate 恰 2 次：1 普通重开 + 1 从容重开').toBe(2);
+  });
+
+  it('0 心阻断从容重开 → 停 game-over 看广告；补心续体重放仍进从容局（gate 透传 calmMode）', () => {
+    const level = simpleTestLevel();
+    let gateAllow = true;
+    let gateCalls = 0;
+    const harness = createBeadsHarness({
+      noAssemble: true,
+      levels: [level],
+      saveKey: 'test.calm.s2.gate',
+      canStartRun: () => {
+        gateCalls += 1;
+        return gateAllow;
+      },
+      onStaminaRefill: () => {
+        gateAllow = true;
+      },
+    });
+    expire(harness); // 连败 1
+    expect(tapFail(harness.game, 'retry'), '普通重开过闸').toBe(true);
+    expect(harness.game.phase).toBe('playing');
+    expect(gateCalls).toBe(1);
+    expire(harness); // 连败 2 ⇒ 从容资格达成
+    expect(harness.game.calmOfferAvailable).toBe(true);
+    gateAllow = false; // 0 心：闸关死
+    expect(tapFail(harness.game, 'calm-retry'), 'tap consumed, retry gated').toBe(true);
+    expect(harness.game.phase).toBe('game-over');
+    expect(harness.game.calmMode, '⛔ 阻断期不得进从容局').toBe(false);
+    expect(harness.game.watchingAd).toBe(true);
+    const ad = harness.services.rewardedAd as MockRewardedAdProvider;
+    expect(ad.placement).toBe(STAMINA_REFILL_PLACEMENT);
+    ad.settle('complete'); // 补心发奖 → 重放挂起的 retryLevel(calmMode)
+    expect(harness.game.phase, '续体进局').toBe('playing');
+    expect(harness.game.calmMode, '从容意图跨 gate/广告保留').toBe(true);
+    expect(harness.game.remaining).toBe(calmSecondsFor(level.time, level.starTierK));
+    expect(gateCalls, '1 普通重开 + 1 被闸 + 1 续体重放').toBe(3);
   });
 
   it('普通重开（连败 1 次后）关标无后缀：calmMode=false 指令流零漂移', () => {
@@ -337,6 +418,51 @@ describe('§6-2 从容一局触发条件、面板钮与真输入链开启', () =
     tapFail(harness.game, 'retry');
     expect(harness.game.calmMode).toBe(false);
     expect(frameTexts(harness.game).some((t) => t.includes('从容一局')), '普通局无从容后缀').toBe(false);
+  });
+
+  it('T-Fix-02 opening 缩放态：calm 钮文字随框同比缩放居中（⛔ anchorScale 不吃 geo.scale 二次缩放）', () => {
+    const harness = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'test.calm.s2.render' });
+    expire(harness);
+    const steady: BeadsSnapshot = {
+      ...harness.game.snapshot,
+      reviveAvailable: true,
+      calmOfferAvailable: true,
+      failModalState: 'open',
+      failProgress: 1,
+    };
+    const opening: BeadsSnapshot = { ...steady, failModalState: 'opening', failProgress: 0.5 };
+    const steadyCmds = timeoutFrame(steady);
+    const openingCmds = timeoutFrame(opening);
+    const rectS = hintBlueRects(steadyCmds);
+    const rectO = hintBlueRects(openingCmds);
+    expect(rectS, '稳态 calm 面').toHaveLength(1);
+    expect(rectO, 'opening calm 面').toHaveLength(1);
+    const scale = rectO[0]!.h / rectS[0]!.h;
+    expect(scale, 'opening p=0.5 须真缩放（否则测试失效）').not.toBe(1);
+    const titleS = calmFaceText(steadyCmds, FAIL_CALM_BTN_LABEL);
+    const titleO = calmFaceText(openingCmds, FAIL_CALM_BTN_LABEL);
+    const hintS = calmFaceText(steadyCmds, FAIL_CALM_BTN_HINT);
+    const hintO = calmFaceText(openingCmds, FAIL_CALM_BTN_HINT);
+    expect(titleS).toHaveLength(1);
+    expect(titleO).toHaveLength(1);
+    expect(hintS).toHaveLength(1);
+    expect(hintO).toHaveLength(1);
+    // 修复前：anchorScale = h(已缩放)/稿高 ⇒ frameLen 再乘 scale = 二次缩放（dy × scale²）；
+    // 修复后：designH 锚比例 ⇒ 文字 dy 随框严格同比（dy × scale）。精度 0.005 足以区分两种路径。
+    const dyS = rectS[0]!.y + rectS[0]!.h - titleS[0]!.y;
+    const dyO = rectO[0]!.y + rectO[0]!.h - titleO[0]!.y;
+    expect(dyO).toBeCloseTo(dyS * scale, 2);
+    const dhS = rectS[0]!.y + rectS[0]!.h - hintS[0]!.y;
+    const dhO = rectO[0]!.y + rectO[0]!.h - hintO[0]!.y;
+    expect(dhO).toBeCloseTo(dhS * scale, 2);
+    // 主/副行文字 y 严格位于缩放后钮框内部。
+    expect(titleO[0]!.y).toBeGreaterThan(rectO[0]!.y);
+    expect(titleO[0]!.y).toBeLessThan(rectO[0]!.y + rectO[0]!.h);
+    expect(hintO[0]!.y).toBeGreaterThan(rectO[0]!.y);
+    expect(hintO[0]!.y).toBeLessThan(rectO[0]!.y + rectO[0]!.h);
+    // 回退腿文字回钮心（水平居中，⛔ 不留位图腿左偏）。
+    expect(titleO[0]!.x).toBeCloseTo(rectO[0]!.x + rectO[0]!.w / 2, 6);
+    expect(hintO[0]!.x).toBeCloseTo(rectO[0]!.x + rectO[0]!.w / 2, 6);
   });
 });
 
