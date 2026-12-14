@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "baabf6bccf9aaf999cbfef249af278155250cb1741aaee666aa4044de075b024",
+      "sha256": "542c47290c1268acbd161b630b3c70ebdf93948321f0e4cfa57d8c0b27eb0057",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 596677 16802 normal",
+          "summary": "1 production/TASKS-DETAIL.md 597198 16811 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -747,9 +747,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5223,
+      "tokens": 5222,
       "lines": 159,
-      "sha256": "99f5e6736e3c93b6907c26f5ec4a3303d7199b40d5b8e8e8dbb219b52633c6cb",
+      "sha256": "cc1e2cdf349b4320a5d685fea232d399ca7ab60eece4725745f17d9e0615823b",
       "tier": "normal",
       "sections": [
         {
@@ -757,7 +757,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5195,
+          "tokens": 5194,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 559 行 / 180583 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 560 行 / 180907 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+560 · §待排（backlog，无号，立项时领取…=530+31",
+          "summary": "§WXG 任务台账（SSOT）=1+561 · §待排（backlog，无号，立项时领取…=531+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16802 行 / 596677 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16811 行 / 597198 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16803 · §WXG-T-1265=16535+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16812 · §WXG-T-1266=16555+16 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81882,17 +81882,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 596677,
-      "lines": 16802,
-      "sha256": "81b431c1546de53295c3b5ee0fc15f5c59706756775691e70581c74eac161c01",
+      "tokens": 597198,
+      "lines": 16811,
+      "sha256": "202528715bfb9b30681f7c5d868f3050109825f45fe6d768cc269fe37b912103",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16803,
-          "tokens": 596660,
+          "endLine": 16812,
+          "tokens": 597182,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102598,22 +102598,33 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1288",
+          "level": 2,
+          "startLine": 16804,
+          "endLine": 16812,
+          "tokens": 518,
+          "summary": "名称：主菜单「开始游戏」目标改「解锁范围内第一个 0 星关」· 状态：✅ 完成（2026-12-14）",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 180583,
-      "lines": 559,
-      "sha256": "a4980fcd45c43d2d71c9853ac5e0dbf545a8c65311ebb08e9d913df12255fa3a",
+      "tokens": 180907,
+      "lines": 560,
+      "sha256": "32a7cda3f2024e3318f8470c801e569d58c0be4bd2113fcb3117db1b1b8207fa",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 560,
-          "tokens": 180574,
+          "endLine": 561,
+          "tokens": 180898,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102626,8 +102637,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 530,
-          "endLine": 560,
+          "startLine": 531,
+          "endLine": 561,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

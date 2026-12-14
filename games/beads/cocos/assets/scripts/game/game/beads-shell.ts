@@ -1516,14 +1516,41 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * 主菜单主钮「开始游戏」：**开续玩位关**（`lastPlayedIndex`——最近一次进关意图：
-     * 过关由 `_persistProgress` 推进到新解锁关 [真机反馈 2026-12-14：直推推关卡]；
-     * 墙格/详情改关由 `_startLevel` 棘轮跟随 [EP12-S6 §5.4 口径①]），扣 1 心。
+     * 主菜单主钮「开始游戏」：`[WXG-T-1288]` 用户令「不是开始最新的没有通关的小关，而是当前
+     * 打过的进度，这个不对」⇒ 目标改取 {@link _nextStartIndex}（续玩位未通关 ⇒ 续玩；已通关 ⇒
+     * 推进到**解锁范围内第一个 0 星关**，与 T-912 选关高亮 / T-913 陈列关同口径），⛔ 不再无条件
+     * 直读 `lastPlayedIndex`——墙格/详情回放旧关会把续玩位棘轮回**已通关**的旧关，主钮即卡在打过的进度上。
+     * 过关由 `_persistProgress` 推进续玩位、`_startLevel` 内 `unlockAcrossArc` 仍棘轮跟随。
      * 真机反馈裁定（WXG-T-165）——「回主菜单」弃本局棋盘、关卡解锁进度留。
      * @returns true 当且仅当已进入玩法（0 心 ⇒ false，留在菜单走广告加心激励位）。
      */
     startGame(): boolean {
-        return this._startLevel(this.play.lastPlayedIndex);
+        return this._startLevel(this._nextStartIndex());
+    }
+
+    /**
+     * `[WXG-T-1288]` 主钮目标关（星账只读引用、整数比较，零分配）：
+     * ① 续玩位本身 **0 星（未通关）⇒ 续玩该关**（半局语义，EP12-S6 §5.4 口径①保持）；
+     * ② 续玩位已通关 ⇒ 推进到**解锁范围内第一个 0 星关**（T-912 高亮 / T-913 陈列同口径；
+     *    真实档「前沿之前必有星」⇒ 即最新未通关小关）；
+     * ③ 全推到前沿且下一章门票成立（T-920 `unlockedFrontier` 同判据）⇒ 取下一章章首；
+     * ④ 全通到顶 / 无下一章 ⇒ 回落续玩位（重玩最后一关，⛔ 不越界）。
+     */
+    private _nextStartIndex(): number {
+        const stars = this.play.starsByLevelRaw;
+        const count = this.play.levelCount;
+        const lp = Math.max(0, Math.min(this.play.lastPlayedIndex, count - 1));
+        if ((stars[lp] ?? 0) === 0) return lp;
+        const max = Math.max(0, Math.min(this.play.maxUnlockedLevel, count));
+        for (let i = 0; i < max; i += 1) {
+            if ((stars[i] ?? 0) === 0) return i;
+        }
+        const arc = arcIndexOfLevel(max - 1);
+        if (arc >= 0) {
+            const f = this._proj.unlockedFrontier(arc + 1);
+            if (f > max && f <= count) return f - 1;
+        }
+        return lp;
     }
 
     /**

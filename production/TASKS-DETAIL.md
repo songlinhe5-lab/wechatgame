@@ -16800,3 +16800,12 @@ tick 18.1  引 3.5  空 16.4 ms
 - **镜像**：`games/beads/cocos/assets/scripts/game/config/tuning/level-detail.ts` 同步（与正本逐字节一致）。
 - **文档**：`design/ux/level-detail-spec.md §12` 追加 `[2026-12-14 · WXG-T-1287]` 改档条目（三裁段后）。
 - **判据**：`tests/level-detail-showcase.test.ts` 五例全绿（槽几何动态取 `thumbFit`，与绘制同源）；宽盘底缘贴台面 / 轮廓压台面线 / 满框高断言随档成立。
+
+## WXG-T-1288
+
+- **名称**：主菜单「开始游戏」目标改「解锁范围内第一个 0 星关」· **状态**：✅ 完成（2026-12-14）
+- **缘由**：用户报「主菜单点开始按钮，不是开始最新的没有通关的小关，而是当前打过的进度，这个不对」。根因：`startGame()` 直读 `lastPlayedIndex`（续玩位 = 最近一次进关意图），而墙格/详情回放旧关会把续玩位棘轮回已通关关（EP12-S6 §5.4 口径①），主钮即卡在打过的进度上。
+- **变更**：`beads-shell.ts` 新增 `_nextStartIndex()`——① 续玩位 0 星 ⇒ 续玩该关（半局语义，EP12-S6 §5.4 口径①保持）；② 续玩位已通关 ⇒ 扫 `[0, maxUnlockedLevel)` 取第一个 0 星关（与 T-912 选关高亮 / T-913 陈列关同口径）；③ 全推到前沿且下一章门票成立 ⇒ 下一章章首（T-920 `unlockedFrontier` 同判据）；④ 全通到顶 ⇒ 回落续玩位（钳位不越界）。`startGame()` 改走该方法，扣心/棘轮/切屏链路零改动。
+- **镜像**：`cocos/assets/scripts/game/game/beads-shell.ts` 同批同步（仅 import 后缀差异，正文逐字节一致）。
+- **判据**：`menu-start-resume.test.ts`——新增「回放旧关（lastPlayed=L1 已通关）⇒ startGame 进前沿 0 星关 L3」用例；原「通关→直推新解锁关」用例补真实星账前缀后仍绿；`daily-challenge.test.ts` Scenario 4 合成档补 L1–L4 星账（前沿之前必有星 = 真实档不变量），普通腿落位 L5 原语义保持，27/27 绿。
+- **回归**：`beads-shell` 32 例、`positive-iaa` 25 例、`detail-pause-assist` 25 例、`poster-share` 22 例全绿；`verify` 全量见台账提交记录。
