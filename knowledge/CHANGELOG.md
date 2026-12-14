@@ -14,6 +14,10 @@
 - **新增**（added）：K-260「Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量」
 - **修改**（updated）：K-260「Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量」
 
+### WXG-T-1270
+
+- **新增**（added）：K-265「远端 develop 被并行会话快进后直接 push 退化全量包（~3.5GB / 36min 仅 19%）：先 `git fetch` 再 push = 增量 9s；被杀 push 留 `tmp_pack_*` 直接 rm」、K-266「`ctx/index.json` 每提交重建 ⇒ 全历史体积大头（单文件 1980 版 / 6.18GB 原始累计）：用户 2026-12-14 裁定保持现状，纪律 = push 前先 fetch」
+
 ### WXG-T-1271
 
 - **新增**（added）：K-261「RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha 混染）⇒ 软阴影件走 pngquant、大面积二值 alpha 件走「octree + 调色板 alpha 吸附」」

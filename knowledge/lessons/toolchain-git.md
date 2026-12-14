@@ -47,3 +47,8 @@
   现象：解完 `ctx/` 冲突并 `git add` 后，`git status` 明示「所有冲突已解决：运行 git rebase --continue」，但 `--continue` 反复报「您必须编辑所有的合并冲突」；`git ls-files -u` 与 `git diff --diff-filter=U` 均为空，`git update-index --refresh` 亦无效。
   根因：未完全确诊；表征是 sequencer 的冲突判定与索引实际状态脱钩（本仓 rebase 提交会触发 pre-commit 钩子重建 ctx 产物并重新暂存，疑与此改写索引时序有关）。
   规避/做法：① 先自证索引干净：`git ls-files -u` 空 + `git diff --cached --stat` 有预期改动 ⇒ 冲突确已解完；② 绕过法 = **直接 `git commit -C <原 pick 哈希>`**（复用原信息、钩子照跑），随后 `git rebase --continue` 即识别 pick 完成并收尾；③ ⛔ 别 `rebase --abort` 重来——工作树里已解决的合成就没了；④ 收尾后照例 `git status -sb` + 推送双取证（K-142）。同域 K-182（台账合并判据）。
+
+- **[工具链Git][K-265] 远端 develop 被并行会话快进后直接 push 退化全量包（~3.5GB / 36min 仅 19%）：先 `git fetch` 再 push = 增量 9s；被杀 push 留 `tmp_pack_*` 直接 rm**（来源 WXG-T-1270，2026-12-14）
+  现象：worktree 返工分支（远端 tip 后仅 1 提交）push 时上传 20367 对象（36 分钟 Writing objects 19% 未完成，远端始终无该分支）；`git ls-remote origin develop` 实测远端 develop 已被并行会话快进 4 提交（`a192a5d0`），而本地 `refs/remotes/origin/develop` 仍停在旧 tip（`a375cea6`）。
+  根因：push 协商需要本地**持有**远端 advertisement 各 ref 的 tip 对象才能发有效 have 建 thin-pack 基线；本地认知落后（未 fetch）⇒ have 全部落空 ⇒ git 退化为重传全部可达对象（2 万+），叠加本仓全历史体积大头（同批 `工具链上下文` 片条目：`ctx/index.json` 1980 版），全量包 ≈3.5GB。被杀的 push 进程会在 `.git/objects/pack/` 留半成品 `tmp_pack_*`（无主，`git count-objects -v` 的 `garbage` 字段可见）。
+  规避/做法：① push 前对账：`git ls-remote origin develop` 与本地 `refs/remotes/origin/develop` 不一致 ⇒ 先 `git fetch` 再 push（实测同分支重推 9s 完成）；② 被杀 push 残留直接 `rm .git/objects/pack/tmp_pack_*`，⛔ 不用 `git gc` 全量 repack（仅为清垃圾不值）；③ git 2.44 会把空的 `.git/worktrees/<id>/refs/` 目录误标 garbage（2.45+ per-worktree ref 特性才合法），空目录 `rmdir` 消警即可，⛔ 误当成对象库损坏。同域 K-142（推送取证双口径）、K-262（rebase 绕过法）。

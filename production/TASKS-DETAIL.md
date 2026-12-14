@@ -16667,7 +16667,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - 一轮施工（`cf03814b` + `b6d7bf8c`）：完成 `systems-index.md` v2.23 / `systems-index-changelog.md` / `powerups-v2.md` §5.3-h / 变更单状态同步、道具价格梯度（150/80/60）全链落码、从容一局连败追踪/失败双档布局/崩溃快照防绕过/顶栏与结算提示、15 份 Cocos 镜像同步与专项单测。
 - 一轮盲审（`a375cea6`，裁定 `FAIL（需返工）`）：拦截 3 条 P1——`T-Fix-01`（`fail-panel.ts` 双大钮档 y-up 颠倒）、`T-Fix-02`（`timeout-view.ts` `anchorScale` 用已缩放 `h` 致 opening 期二次缩放，违 K-186）、`T-Fix-03`（`beads-game.ts` `_gateRunStart` 补心回调丢失 `calmMode` 且 `gateCalls` 未断言）；另登记非阻断 P2（`b6d7bf8c` 顺带修改 `ctx/savings-baseline.json` 2 行元数据，已追认）。
 - 二轮返工与盲审（`336be08b` / 合并 `b86e7a28`，裁定 **`PASS 零 P0/P1`**）：三项 P1 全量修复且新增方位/opening 缩放/0 心阻断+补心续体回归测试（专项 17→19 测），白名单零越界；复核实测定向 9 套件 **130/130**（`powerup-price-and-calm-mode` **19/19**、`ui-golden` **13/13** 零漂移）、`check:frozen-values` OK（beads A 面 77 项，6 新常量全纳）、`framework:sync:check` OK、`pnpm run verify` **26/26 PASS | 0 WARN | 0 SKIP | 0 FAIL**。
-- **知识沉淀**：`kb:sync --task=WXG-T-1270` **新增 0 / 修改 0 / 激活 0 / 归档 0**（返工根因均属既有规范/K-186 复用，无新系统细节级条目）。
+- **知识沉淀**：`kb:sync --task=WXG-T-1270` **新增 0 / 修改 0 / 激活 0 / 归档 0**（返工根因均属既有规范/K-186 复用，无新系统细节级条目）；**二审通过收尾追加批（2026-12-14，执行端返工收尾，3 候选合并 2 条目入册）**：`kb:sync --task=WXG-T-1270` **新增 2** —— **K-265**（远端 develop 被并行会话快进后直接 push 退化全量包 ~3.5GB/36min：先 fetch 再 push 增量 9s；被杀 push 留 `tmp_pack_*` 直接 rm、git 2.44 误标空 `worktrees/<id>/refs` 为 garbage）入 `toolchain-git` 片、**K-266**（`ctx/index.json` 每提交重建 ~4MB ⇒ 全历史体积大头 1980 版/6.18GB：用户 2026-12-14 裁定保持现状，纪律 = push 前先 fetch）入 `toolchain-context` 片；`kb:audit` 归档相似零命中，`kb:check` 口径随 `verify` 门守。
 
 ---
 

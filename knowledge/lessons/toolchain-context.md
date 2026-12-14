@@ -98,3 +98,8 @@
   现象：本会话拆包批 rebase 到远端（对方含 `chore(ctx)` 重建索引提交）时 `ctx/BUDGET.md`、`ctx/index.json` 双双 UU，diff 面大且逐行无语义。
   根因：这批文件是 `ctx:build` 的**派生产物**（描述 HEAD 内容的行号/预算表），两侧各自重建 ⇒ 冲突是「两次生成的先后」不是「两个意图的矛盾」，任何选边都错。
   规避/做法：① 标准解 = 冲突态下直接 `pnpm run ctx:build`（按当前工作树重建）→ `git add ctx/BUDGET.md ctx/index.json ctx/hot-files.md memory/INDEX.md` → 继续 rebase；② 判据：`grep -c '<<<<<<<' ctx/index.json` 归零即净；③ pre-commit 钩子对 .md 提交本就会「重建索引并重新暂存」，手工解冲突与钩子产物二选一会互相覆盖，重建一次对齐即可。承接 K-247（ctx 产物口径）、K-030（索引描述 HEAD 非工作树）。
+
+- **[工具链上下文][K-266] `ctx/index.json` 每提交重建 ⇒ 全历史体积大头（单文件 1980 版 / 6.18GB 原始累计）：用户 2026-12-14 裁定保持现状，纪律 = push 前先 fetch**（来源 WXG-T-1270，2026-12-14）
+  现象：`git count-objects` 实测 pack 1.63GiB / 64k 对象；按扩展名聚合可达 blob 历史版本：`.json` 6.26GB（5939 版）——其中 **`ctx/index.json` 单文件 6.18GB / 1980 版**（每版 ~4MB 全量快照）> `.md` 1.66GB（10173 版）> `.png` 1.53GB（2717 版）> `.ts` 0.3GB（8299 版）；代码反而不是体积主体。
+  根因：pre-commit 钩子每提交自动重建该索引（WXG-T-032 `--staged-blobs` 设计），**每笔提交产生一个 ~4MB 全量 blob**；该文件每版大面积变化 ⇒ git delta 压缩收效差 ⇒ 对象库以索引历史版本为主。push 协商失败退化为全量传输时（见 `工具链Git` 片同批条目），它就是那 3.5GB 的主体。
+  规避/做法：① 2026-12-14 用户拍板**保持现状**（「索引随提交入库、各 IDE 共享」协议不动），配套纪律 = push 前先 fetch（增量秒传，不触发全量）；② 排障口径：仓「为什么这么大」先跑 `git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objectname) %(objectsize) %(rest)'` 按扩展名/路径聚合，再定位单文件版本数，⛔ 凭感觉猜是美术图；③ 生成产物冲突标准解 = `ctx:build` 重建（K-263），⛔ 手工合或选边。同族 K-030（索引描述 HEAD）、K-247（ctx 产物口径）。

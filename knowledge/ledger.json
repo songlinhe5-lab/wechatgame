@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 265,
+  "nextId": 267,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4455,6 +4455,40 @@
       "archivedDate": null,
       "archiveReason": null,
       "reactivatedDate": null
+    },
+    {
+      "id": "K-265",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-git.md",
+      "category": "工具链Git",
+      "title": "远端 develop 被并行会话快进后直接 push 退化全量包（~3.5GB / 36min 仅 19%）：先 `git fetch` 再 push = 增量 9s；被杀 push 留 `tmp_pack_*` 直接 rm",
+      "contentHash": "cbc908f65b62b63459a8f6f445f261f48c90f5dc1ada2b4ea04f97f4ec528fb1",
+      "sourceTask": "WXG-T-1270",
+      "addedDate": "2026-12-14",
+      "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-266",
+      "state": "active",
+      "file": "knowledge/lessons/toolchain-context.md",
+      "category": "工具链上下文",
+      "title": "`ctx/index.json` 每提交重建 ⇒ 全历史体积大头（单文件 1980 版 / 6.18GB 原始累计）：用户 2026-12-14 裁定保持现状，纪律 = push 前先 fetch",
+      "contentHash": "349525929d89aaae7dc331ebf3255627786b5a4c9cb7f09b0fd9ad4bcfe543ca",
+      "sourceTask": "WXG-T-1270",
+      "addedDate": "2026-12-14",
+      "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
     }
   ],
   "events": [
@@ -7155,6 +7189,16 @@
         "K-262",
         "K-263",
         "K-264"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-14",
+      "taskId": "WXG-T-1270",
+      "kind": "added",
+      "ids": [
+        "K-265",
+        "K-266"
       ],
       "note": null
     }
