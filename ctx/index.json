@@ -106996,6 +106996,143 @@
       ]
     },
     {
+      "path": "production/qa/beads/device/2026-12-14/execution-card.md",
+      "tokens": 1736,
+      "lines": 89,
+      "sha256": "8e80b76286f323b907c5e8efdeb785d17ac95453d74ef9c57895202ae4aa6e9a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§beads 真机执行卡 · 2026-12-14（0.1.1 无广告首发形态 · 方案A 精简卡）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 90,
+          "tokens": 1708,
+          "summary": "用途：把首发提审前的真机验证打包成一次可照着点完的精简走查卡（B1 收口件，随 WXG-T-1268/1269 预检批产",
+          "keywords": [
+            "beads",
+            "WXG",
+            "真机执行卡",
+            "无广告首发形",
+            "方案",
+            "精简卡"
+          ]
+        },
+        {
+          "anchor": "§0 先过四关（任一不过不开测）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 17,
+          "tokens": 330,
+          "summary": "☐ G1–G3 已过 pnpm run verify 全绿 ✅ 2026-12-14：PASS 26 / FAIL 0 ",
+          "keywords": [
+            "pnpm",
+            "run",
+            "verify",
+            "PASS",
+            "FAIL",
+            "先过四关"
+          ]
+        },
+        {
+          "anchor": "§1 环境记录（开测先填）",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 29,
+          "tokens": 112,
+          "summary": "日期 / 执行人",
+          "keywords": [
+            "环境记录",
+            "开测先填"
+          ]
+        },
+        {
+          "anchor": "§2 三分钟冒烟（任一 FAIL 即停）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 38,
+          "tokens": 146,
+          "summary": "☐ 冷启动 停在主菜单；logo / 橱窗 / CTA 位图不空白；首屏渲染即 v2 样式（无旧样式闪屏）",
+          "keywords": [
+            "FAIL",
+            "logo",
+            "CTA",
+            "三分钟冒烟",
+            "任一",
+            "即停"
+          ]
+        },
+        {
+          "anchor": "§3 A · 云同步与网关（本卡主检 ①）",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 49,
+          "tokens": 231,
+          "summary": "真源：cloud/gateway（WXG-T-1264/1265/1267）。0.1.0 已验过两项，本卡复验 + 补降",
+          "keywords": [
+            "cloud",
+            "gateway",
+            "WXG",
+            "云同步与网关",
+            "本卡主检"
+          ]
+        },
+        {
+          "anchor": "§4 B · 广告空位降级（本卡主检 ②，T-1268 闭环判据）",
+          "level": 2,
+          "startLine": 50,
+          "endLine": 59,
+          "tokens": 189,
+          "summary": "方案A = 无广告形态：platform-config 注入「激励位 0 个、插屏 0 个」。",
+          "keywords": [
+            "platform",
+            "config",
+            "广告空位降级",
+            "本卡主检",
+            "闭环判据"
+          ]
+        },
+        {
+          "anchor": "§5 C · 分包真机加载（本卡主检 ③，D-78 判据落点）",
+          "level": 2,
+          "startLine": 60,
+          "endLine": 67,
+          "tokens": 155,
+          "summary": "D-103 textures 分包 主菜单/选关位图正常显示（ textures 分包加载成功）；若位图晚到，程序化腿先",
+          "keywords": [
+            "textures",
+            "分包真机加载",
+            "本卡主检",
+            "判据落点"
+          ]
+        },
+        {
+          "anchor": "§6 判定汇总与缺陷登记",
+          "level": 2,
+          "startLine": 68,
+          "endLine": 84,
+          "tokens": 176,
+          "summary": "冒烟 §2",
+          "keywords": [
+            "§2",
+            "判定汇总与缺",
+            "陷登记"
+          ]
+        },
+        {
+          "anchor": "§7 变更记录",
+          "level": 2,
+          "startLine": 85,
+          "endLine": 90,
+          "tokens": 72,
+          "summary": "v1.0 2026-12-14 初稿（B1 收口件，随 0.1.1 无广告首发形态预检批产出）：A 云同步 / B 广告",
+          "keywords": [
+            "变更记录"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/qa/beads/evidence/arc-cell-pressed-evidence.md",
       "tokens": 943,
       "lines": 41,
