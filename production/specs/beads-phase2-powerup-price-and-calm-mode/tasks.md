@@ -78,3 +78,18 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
+
+- [ ] `T-Fix-01` **[P1]** `games/beads/src/systems/fail-panel.ts:120-124` — 双大钮档（`reviveAvailable && calmOfferAvailable`）y-up 坐标系颠倒，导致「继续本关（revive）」落到内容区底部、「从容一局（calm-retry）」反落到顶部，与 `spec.md §3.3` 及同文件第 108 行注释相反
+  - **目标文件**：`games/beads/src/systems/fail-panel.ts`（+ 同步 Cocos 镜像 `games/beads/cocos/assets/scripts/game/systems/fail-panel.ts`）、`games/beads/tests/powerup-price-and-calm-mode.test.ts`
+  - **修改要求**：`buildCalmLayout(true)` 改按 y-up（`content.y` 为下缘、`content.y + content.h` 为上缘）计算：`const reviveY = content.y + content.h - CALM_BTN_TOP - g.continueBtn.h;`、`const calmY = reviveY - CALM_BTN_GAP - CALM_BTN_H;`；并在 `tests/powerup-price-and-calm-mode.test.ts` 场景 2 补强方位断言（`expect(revive.rect.yMin).toBeGreaterThan(calm.rect.yMax)` 且两钮均严格落于 `computeDialogLayout('medium', 2, false).content` 范围内）。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-price-and-calm-mode.test.ts tests/revive.test.ts tests/dialog-center.test.ts tests/ui-golden.test.ts`
+
+- [ ] `T-Fix-02` **[P1]** `games/beads/src/view/timeout-view.ts:93-94, 137` — `calm-retry` 按钮文字锚 `anchorScale = h / GEO.continueBtn.h` 使用已缩放的 `h`，随后又传入 `frameLen(geo, ... * anchorScale)`，在 Q 弹入场动画（`geo.scale ≠ 1`）期间二次乘以 `geo.scale`（违反 `K-186`），导致主副文案偏离按钮中心
+  - **目标文件**：`games/beads/src/view/timeout-view.ts`（+ 同步 Cocos 镜像 `games/beads/cocos/assets/scripts/game/view/timeout-view.ts`）、`games/beads/tests/powerup-price-and-calm-mode.test.ts`
+  - **修改要求**：改为用未缩放设计高计算比例 `const designH = r.yMax - r.yMin; const anchorScale = calm ? designH / GEO.continueBtn.h : 1;`；并在 `tests/powerup-price-and-calm-mode.test.ts` 新增一条在 `modalState = 'opening'`、`progress = 0.5`（`scale ≠ 1`）下渲染 `calm-retry` 按钮（含 `reviveAvailable=true` 96px 高档）的断言，验证主行与副行文字 y 坐标严格位于缩放后按钮矩形 `[y, y + h]` 内部且同比居中。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-price-and-calm-mode.test.ts tests/ui-golden.test.ts`
+
+- [ ] `T-Fix-03` **[P1]** `games/beads/src/game/beads-game.ts:2784` & `games/beads/tests/powerup-price-and-calm-mode.test.ts:406-424` — 扣心单测声明了 `gateCalls` 却从未断言（虚假覆盖），且 0 心时点「从容一局」经 `_gateRunStart(() => this.retryLevel())` 补心回调丢失 `calmMode` 参数
+  - **目标文件**：`games/beads/src/game/beads-game.ts`（+ 同步 Cocos 镜像 `games/beads/cocos/assets/scripts/game/game/beads-game.ts`）、`games/beads/tests/powerup-price-and-calm-mode.test.ts`
+  - **修改要求**：① `beads-game.ts:2784` 改为 `this._gateRunStart(() => this.retryLevel(calmMode))`（同步更新紧邻注释；回调执行时仍经 `calmMode && this.calmOfferAvailable` 重验）；② 场景 2 补齐 `expect(gateCalls).toBe(2)`（1 次普通重开 + 1 次从容重开），并补测 `canStartRun` 返回 `false` 时阻断进局（停在 `game-over`、`calmMode === false`）与 0 心补心后回调仍正确进入从容一局。
+  - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/powerup-price-and-calm-mode.test.ts tests/revive.test.ts && pnpm run framework:sync:check`
