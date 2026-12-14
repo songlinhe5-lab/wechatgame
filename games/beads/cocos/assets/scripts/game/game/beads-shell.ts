@@ -1505,29 +1505,32 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * 主菜单主钮「开始游戏」：**开当前关**，扣 1 心。真机反馈裁定（WXG-T-165）
-     * ——「回主菜单」弃本局棋盘、关卡解锁进度留。
+     * 主菜单主钮「开始游戏」：**开续玩位关**（`lastPlayedIndex`——最近一次进关意图：
+     * 过关由 `_persistProgress` 推进到新解锁关 [真机反馈 2026-12-14：直推推关卡]；
+     * 墙格/详情改关由 `_startLevel` 棘轮跟随 [EP12-S6 §5.4 口径①]），扣 1 心。
+     * 真机反馈裁定（WXG-T-165）——「回主菜单」弃本局棋盘、关卡解锁进度留。
      * @returns true 当且仅当已进入玩法（0 心 ⇒ false，留在菜单走广告加心激励位）。
      */
     startGame(): boolean {
-        return this._startLevel(this.play.levelIndex);
+        return this._startLevel(this.play.lastPlayedIndex);
     }
 
     /**
-     * 进玩法统一下入口：扣心→切屏→`goToLevel(index)` 装配该局。0 心不切屏：
+     * 进玩法统一下入口：扣心→推续玩位→切屏→`goToLevel(index)` 装配该局。0 心不切屏：
      * 留本页 + 拉起**既有**广告加心激励位（EP13-S3 · `tls §4-R7`，零新数值）。
      *
-     * `acrossArc = true`（S-4）= 门票授权的跨章首格入口：**扣心之后**才把既有两根进度指针
-     * 推到该关（{@link BeadsGame.unlockAcrossArc}）——「已进入过」的事实就落在推进位上（I7），
-     * ⛔ 新增布尔、⛔ 在 0 心被拒的腿上写档。
+     * 扣心**之后**恒调 `unlockAcrossArc(index)` 把两根进度指针棘轮到该关——三条入口同源：
+     * 主钮重进续玩位（幂等早退零写盘）、墙格改关跟随（EP12-S6 §5.4 口径①）、
+     * 门票放行的章首关棘轮到章首；试玩全开在其内部早退不污染存档。
+     * （真机反馈 2026-12-14：过关回菜单后主钮直推新解锁关。）
      */
-    private _startLevel(index: number, acrossArc = false): boolean {
+    private _startLevel(index: number): boolean {
         if (!this.meta) return false;
         if (!this._debugInfiniteStamina && !this.meta.spendStamina(STAMINA_START_COST)) {
             this._requestStaminaRefill();
             return false;
         }
-        if (acrossArc) this.play.unlockAcrossArc(index);
+        this.play.unlockAcrossArc(index);
         this._zenReturnToGallery = false; // [WXG-T-1189] 普通进关 ⇒ 禅意回展厅标志复位
         this._phase.resetTo('play');
         this._cancelPageFx();
@@ -1844,8 +1847,8 @@ export class BeadsShell implements Game {
             }
             // `[WXG-T-601]` 关卡详情「开始」CTA：复核闸门（与 `pick-level` 同一 `_unlockedFrontier` 判据
             // ⇒ 详情停留期间进度推进不会越权开锁），然后走原直进腿。
-            // 第二参只看**存档推进位**（不是解锁前沿）：门票放行的章首关仍需 `unlockAcrossArc`
-            // 把推进位棘轮到章首（`[WXG-T-920]` 判据收拢后这条分工不变）。
+            // 续玩位棘轮已收拢进 `_startLevel`（恒调 `unlockAcrossArc`）：门票放行的章首关
+            // 同样在扣心后把推进位棘轮到章首（`[WXG-T-920]` 判据收拢后口径不变）。
             case 'start-detail': {
                 const levelIdx = this._viewData.detailLevelIndex;
                 if (levelIdx < 0) return false;
@@ -1857,11 +1860,7 @@ export class BeadsShell implements Game {
                     return true;
                 }
                 this._clearDetailLevel();
-                if (this._debugUnlockAll || levelIdx + 1 <= this.play.maxUnlockedLevel) {
-                    this._startLevel(levelIdx);
-                    return true;
-                }
-                this._startLevel(levelIdx, true);
+                this._startLevel(levelIdx);
                 return true;
             }
             case 'studio-import':

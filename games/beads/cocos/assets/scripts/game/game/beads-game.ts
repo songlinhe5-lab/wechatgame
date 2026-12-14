@@ -1128,6 +1128,16 @@ export class BeadsGame {
   }
 
   /**
+   * 续玩位（0-based，存档 `lastPlayedKey` 的内存镜像）：过关 `_persistProgress` /
+   * 跨章 `unlockAcrossArc` 推进，开机装配源（`_boot`）。与 {@link levelIndex}（**载入关**，
+   * `goToLevel` 才动）区分——回放旧关 / 禅意每日游标漂移只影响后者。
+   * 主钮「开始游戏」消费本指针（真机反馈 2026-12-14：过关回菜单直推新解锁关）。
+   */
+  get lastPlayedIndex(): number {
+    return this._lastPlayedIndex;
+  }
+
+  /**
    * 当前关卡原始数据（WXG-T-420 T9：渲染门面所需的珠色墨水组由**组装层**按本 getter
    * 解析 ⇒ Game 只出数据，不再知道「怎么画」）。构造期即定（`_levels` 非空），热路径零分配。
    */
