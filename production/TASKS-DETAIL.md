@@ -16650,3 +16650,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **验证**：投放合计 2278→**215 KB（−91%）**；重建 release 基线 `v1.0.275` 后 `check:size` = 主包 **2292.2 KB / 33 文件**、textures 分包 **1238.5 KB / 226 文件**、audio 分包 1407.7 KB、总包 4948.4 KB ✅ 达标。首屏下载量 6.5 MB → ≈3.5 MB（−46%），拆分包方案（原方案 A）降级为备选。
 
 **留档与待办**：原图备份 + 13 张并排对照图 = `temp/tex-quant-backup-20261214/`（gitignored，含 `report.json` 逐件前后表）；`[R]` 目检对照图（左原图右量化）与真机首屏/弹窗抽查待复验。pngquant 已 `brew install` 落位 `/opt/homebrew/bin/pngquant`（本机工具，非仓依赖）。
+
+**知识沉淀**：`kb:sync --task=WXG-T-1271` 新增 1 / 修改 0 / 激活 0 / 归档 0 —— **K-261**（RGBA UI 件量化 ⛔ PIL FASTOCTREE 直出：软阴影件走 pngquant、二值 alpha 大件走 octree + 调色板 alpha 吸附，附验证判据）入 `knowledge/lessons/toolchain-image.md`；`kb:audit` 无归档相似命中。

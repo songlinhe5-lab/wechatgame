@@ -14,6 +14,10 @@
 - **新增**（added）：K-260「Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量」
 - **修改**（updated）：K-260「Agent 沙箱内跑 `build:cocos`：编辑器写自身用户数据目录 EACCES 崩在启动层，外层脚本照常打 Done 假绿；判真 = 产物 mtime + 当日构建日志体量」
 
+### WXG-T-1271
+
+- **新增**（added）：K-261「RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha 混染）⇒ 软阴影件走 pngquant、大面积二值 alpha 件走「octree + 调色板 alpha 吸附」」
+
 ## 2026-12-12
 
 ### WXG-T-1259

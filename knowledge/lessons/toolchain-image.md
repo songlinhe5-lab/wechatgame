@@ -60,3 +60,8 @@
   根因：⑦ 统缩用 `Image.NEAREST` + 取整平移，宽高缩放因子不相等时对应格不是同一格号 ⇒ 前一次镜像被缩放取整破坏；且重镜时若以**当次 bbox 中心**为轴，该轴与 16/32 列网格中线不同（本例偏 4 px），**单像素偏移就能穿破格对称**。
   规避/做法：① 把「再镜一次」放在缩放之后当收尾步，轴固定取**画布中心**（= `W//2`，与量化网格中线同源），先抹右侧再写 `out[:, C:C+halfw] = out[:, C-halfw:C][:, ::-1]`；② 过门判据只用**格化镜像差 = 0**（按 CELL 聚合成 32×32 布尔/色层格后逐格比），像素级 ≤ 2 % 不能当门（本例像素级 2.43 % 而格化仍差 4）；③ 同批另一坑：黑底 RGB 件 snap 后必须按 mask **落 alpha**（`a[:,:,3] = where(fg,255,0)`），否则背景黑混进后续判据会报「色值越板」；连通域标签必须在改 alpha 后**重算**。
   证据锚：`games/beads/design/art/proposals/levels-20arcs-selection-20261117/A01-P01-daisy/fix-a01p01-v7.py`（⑦.5 段注释）、同批 `generation-record.txt`「v7 对称化重做」段；关联 K-139（同为图像施工腿的坑）。
+
+- **[工具链图像][K-261] RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha 混染）⇒ 软阴影件走 pngquant、大面积二值 alpha 件走「octree + 调色板 alpha 吸附」**（来源 WXG-T-1271 / commit `26e8be76`，2026-12-14）
+  现象：`ui_dialog_bg_short`（1015 KB RGBA）用 `quantize(colors=256, method=FASTOCTREE)` 直出 75 KB，但 reload 后 alpha 直方图 = 1.3M 像素半透化（原图仅 33K 半透）⇒ 整图变鬼影；改 `dither=NONE` 依旧。
+  根因：PIL FASTOCTREE 把 alpha 当第四维与色一起聚类， opaque 主区被映射到中间 alpha 的调色板项；PIL 无 pngquant 式「alpha 优先」量化路径。
+  规避/做法：① 首选 **pngquant**（`--quality=65-95 --speed 1`，逐索引 tRNS，软阴影渐变保留；`brew install pngquant`，注意 quality 语法是 `min-max` 横杠）；② 对二值 alpha 大件（木纹整板类，参照现役 `ui_dialog_bg_tall.png` = P 模式 transparency 单索引）可用「FASTOCTREE 量化后**调色板 alpha 吸附**（≥128→255 / <128→0）」，压缩率远优于 pngquant（75 vs 176 KB）；③ 量化后必验 alpha 直方图 `semi` 计数与预期一致（二值腿应 = 0、软阴影腿应 ≈ 原图量级），并防 Floyd 抖动在透明边造噪 ⇒ 触发 Cocos 自动裁切改 trim rect（`.meta` 由编辑器 reimport 重签，非手造）；④ 仅量 RGB 再重组 RGBA = 无压缩收益（PNG 存不回调色板）。
