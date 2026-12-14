@@ -16623,6 +16623,23 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **验证**：beads 全套 **185 文件 2766 绿**（含改动用例）；`framework:sync:check` 绿；全量 `verify` 见提交。
 
+## WXG-T-1230
+
+**标题**：beads·一气呵成：最高连击档进结算木牌与印章钩子
+
+**状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14，Base `aaf2264b`）**
+
+**背景与拍板（2026-12-14 4/4 锁定）**：
+- 阶段 2 核心玩法打磨第二单（路线图 `2.6` / `TODO-P1-S3`），接续已 PASS 收口的 `WXG-T-1270`。
+- 门槛与文案：复用 §3.10 `COMBO_STREAK_TIERS = [2, 4, 7]` 与 `tierForStreak`（零新冻结常量），普通关单局峰值 ≥ 4 展示：`4–6` 印「一气呵成 ×N」、`≥ 7` 印「行云流水 ×N」（零分数/倍率、守 D6）。
+- 排版：结算木牌复用第 4 行 `layout.hintY` 三级排他（从容一局 > 再快X可得N★ > 连击小字，仅普通关 3★/续时/`gap === 0` 时展示），不改 `CLEAR_CONTENT_BAND` 间距；`clear` 金样本走 `ui-architecture-beads.md §12` 先登记后干净隔离树官采重抓（仅 `clear` 1 态 `+1 text`，其余 10 态零漂移）。
+- 钩子与保值：复用 `_placeStreak` 峰值 `_maxPlaceCombo`（断连不抹峰、续时保留、切关/重开/切冲刺清零）；`CrashSnapshot` 增可选 `maxPlaceCombo?: number`（不升 `CRASH_VERSION`）；`level:cleared` 增 `maxCombo` / `maxComboTier` 供后续 `WXG-T-1236` 印章册与 `WXG-T-1237` 备料单订阅（不改 `SAVE_VERSION`）。
+
+**交付（规划端）**：
+- 跨 IDE 交接三件套：`production/specs/beads-phase2-combo-clear-display/{spec,tasks,checklist}.md`。
+
+---
+
 ## WXG-T-1232
 
 **标题**：beads·从容一局：连败2次1★时钟+20%封顶与§3.5/3.7变更

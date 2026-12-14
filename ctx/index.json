@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "21198e5d578897915271e47ee421067e8ab5cb30bcddb08ffbf933b4b1c13a89",
+      "sha256": "a054e7d6ffccd77bb82f071bd577cb8fde5b856de92ae4b811b1e4d552a154e7",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 591395 16692 normal",
+          "summary": "1 production/TASKS-DETAIL.md 591831 16709 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "73d0d7512858754b31dfc83b2bad3963f2b4ef4f198c49f7075f3cdbcf3144b1",
+      "sha256": "85277c34fd6d0b71a43896a786bb1c267d319e310929f5dd50af91fcea9d69b0",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 552 行 / 177773 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 553 行 / 178016 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+553 · §待排（backlog，无号，立项时领取…=523+31",
+          "summary": "§WXG 任务台账（SSOT）=1+554 · §待排（backlog，无号，立项时领取…=524+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16692 行 / 591395 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16709 行 / 591831 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16693 · §WXG-T-1261=16464+22 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16710 · §WXG-T-1261=16464+22 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81843,17 +81843,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 13216,
-      "lines": 62,
-      "sha256": "016fb67a7fba9bb5bd417f32583fe5b42b8365ea6210f7922f5a9bfdc9a48bbc",
+      "tokens": 13139,
+      "lines": 61,
+      "sha256": "f9cdbf3ba1225a3e17af1470f3a86f05409199fcc837ce40abfb9016fc4db524",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 63,
-          "tokens": 13203,
+          "endLine": 62,
+          "tokens": 13127,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -81868,17 +81868,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 591395,
-      "lines": 16692,
-      "sha256": "a8e1ed99ffd8b6987cc6054b15333d938fd6eecbc641dae0f2e34e736777f042",
+      "tokens": 591831,
+      "lines": 16709,
+      "sha256": "ae1130463412078648dee3a30857c60db5c8b305165f211daec4503abf18fdd2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16693,
-          "tokens": 591378,
+          "endLine": 16710,
+          "tokens": 591814,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102455,10 +102455,22 @@
           ]
         },
         {
-          "anchor": "§WXG-T-1232",
+          "anchor": "§WXG-T-1230",
           "level": 2,
           "startLine": 16626,
-          "endLine": 16635,
+          "endLine": 16642,
+          "tokens": 433,
+          "summary": "标题：beads·一气呵成：最高连击档进结算木牌与印章钩子",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1232",
+          "level": 2,
+          "startLine": 16643,
+          "endLine": 16652,
           "tokens": 120,
           "summary": "标题：beads·从容一局：连败2次1★时钟+20%封顶与§3.5/3.7变更",
           "keywords": [
@@ -102470,8 +102482,8 @@
         {
           "anchor": "§WXG-T-1270",
           "level": 2,
-          "startLine": 16636,
-          "endLine": 16656,
+          "startLine": 16653,
+          "endLine": 16673,
           "tokens": 917,
           "summary": "标题：阶段2首单：道具价格梯度落码(150/80/60)与从容一局交接包",
           "keywords": [
@@ -102481,8 +102493,8 @@
         {
           "anchor": "§WXG-T-1271",
           "level": 2,
-          "startLine": 16657,
-          "endLine": 16673,
+          "startLine": 16674,
+          "endLine": 16690,
           "tokens": 877,
           "summary": "背景：主包/分包规划分析（2026-12-14）实测 textures 分包 3.9 MB，其中 ui_dialog_b",
           "keywords": [
@@ -102494,8 +102506,8 @@
         {
           "anchor": "§WXG-T-1272",
           "level": 2,
-          "startLine": 16674,
-          "endLine": 16693,
+          "startLine": 16691,
+          "endLine": 16710,
           "tokens": 1275,
           "summary": "背景：WXG-T-1271 量化后基线（v1.0.275）= 主包 2292.2 KB + textures 分包 12",
           "keywords": [
@@ -102507,17 +102519,17 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 177773,
-      "lines": 552,
-      "sha256": "0d5f1b3b268c51bd4dd2e4bf43ad9bf56722cf4ca144b42d2a40dd18aa0c7610",
+      "tokens": 178016,
+      "lines": 553,
+      "sha256": "b49483aee327417869d486d18a2bc50353cd95bec66bb8ebcc84612070e0a689",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 553,
-          "tokens": 177764,
+          "endLine": 554,
+          "tokens": 178008,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102530,8 +102542,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 523,
-          "endLine": 553,
+          "startLine": 524,
+          "endLine": 554,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -104842,9 +104854,9 @@
     },
     {
       "path": "production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md",
-      "tokens": 8875,
+      "tokens": 8954,
       "lines": 355,
-      "sha256": "2fce239bac5e25a8d4e37dc5a16395a635931d7ea61237693036e637e2a2cdba",
+      "sha256": "a3e98faa7aaa8a4849510721d1acf2639bb5d1d48b2076cf38d0a93659187dbd",
       "tier": "normal",
       "sections": [
         {
@@ -104852,7 +104864,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 356,
-          "tokens": 8853,
+          "tokens": 8932,
           "summary": "项目：games/beads · 性质：一期规划与拍板记录（§3 冻结常量仍须走变更单） · 日期：2026-12-10",
           "keywords": [
             "§3",
@@ -105151,7 +105163,7 @@
           "level": 2,
           "startLine": 270,
           "endLine": 324,
-          "tokens": 1782,
+          "tokens": 1861,
           "summary": "编号采用 TODO-P1-*（与 2026-12-01 规划同风格），并已一一对应登记至 production/BACK",
           "keywords": [
             "TODO",
@@ -105179,7 +105191,7 @@
           "level": 3,
           "startLine": 284,
           "endLine": 293,
-          "tokens": 498,
+          "tokens": 577,
           "summary": "TODO-P1-S1 WXG-T-1228 道具价格梯度：bot 复跑 powerups-v2 §5.3 逐关「不赚豆」",
           "keywords": [
             "§5.3",
@@ -105436,9 +105448,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 3180,
+      "tokens": 3258,
       "lines": 91,
-      "sha256": "448d45cef576ccf889dd5588f404bc4315a286fd081d85ff8b3918cd42d6264c",
+      "sha256": "9735f81d65e2c16fd94b3181ca32f858e549e0d76755564aeff30e678f9610f4",
       "tier": "normal",
       "sections": [
         {
@@ -105446,7 +105458,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 92,
-          "tokens": 3158,
+          "tokens": 3236,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105487,7 +105499,7 @@
           "level": 2,
           "startLine": 45,
           "endLine": 85,
-          "tokens": 1883,
+          "tokens": 1961,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105533,7 +105545,7 @@
           "level": 3,
           "startLine": 59,
           "endLine": 68,
-          "tokens": 678,
+          "tokens": 756,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -143156,6 +143168,489 @@
           "startLine": 107,
           "endLine": 143,
           "tokens": 1611,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-combo-clear-display/checklist.md",
+      "tokens": 858,
+      "lines": 31,
+      "sha256": "ad380559d0af754a651643c8d87df59c52847c44409a86481f8a7b4f12631887",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 阶段 2 第二单——「一气呵成」连击进结算展示与印章事件钩子",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 828,
+          "summary": "关联：production/specs/beads-phase2-combo-clear-display/spec.md",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "phase2",
+            "combo"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 176,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
+          "keywords": [
+            "§4",
+            "spec",
+            "games",
+            "beads",
+            "src",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L6 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 143,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 23,
+          "tokens": 212,
+          "summary": "[ ] tests/combo-clear-display.test.ts 覆盖全部 Scenario 1–5（纯函数边",
+          "keywords": [
+            "tests",
+            "combo",
+            "clear",
+            "display",
+            "test",
+            "Scenario"
+          ]
+        },
+        {
+          "anchor": "§4 视觉基线与 Cocos 镜像",
+          "level": 2,
+          "startLine": 24,
+          "endLine": 27,
+          "tokens": 83,
+          "summary": "[ ] docs/architecture/ui-architecture-beads.md §12 已先新增日期戳登记",
+          "keywords": [
+            "§12",
+            "Cocos",
+            "docs",
+            "architecture",
+            "beads",
+            "视觉基线与"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 32,
+          "tokens": 123,
+          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "productio",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-combo-clear-display/spec.md",
+      "tokens": 4828,
+      "lines": 227,
+      "sha256": "e4f19a3bd13afc691b76fdc1763532b2c3f976ab30d750d33cf277f2ba28ac9f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§阶段 2 第二单：「一气呵成」连击进结算展示与印章事件钩子 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 228,
+          "tokens": 4799,
+          "summary": "Feature: beads-phase2-combo-clear-display",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "phase2",
+            "combo",
+            "clear"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 28,
+          "tokens": 278,
+          "summary": "当前普通模式的归位连击（WXG-T-434）只有局内纯感官渐强（粒子/伪震/音效），过关后玩家无从回顾自己打出的最高连击",
+          "keywords": [
+            "Why",
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 53,
+          "tokens": 886,
+          "summary": "纯逻辑文案与阈值映射（games/beads/src/systems/clear-panel.ts）：",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "systems"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 139,
+          "tokens": 1437,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 数值与文案契约（零新增 `§3` 冻结常量）",
+          "level": 3,
+          "startLine": 56,
+          "endLine": 82,
+          "tokens": 322,
+          "summary": "完全复用 games/beads/src/config/tuning/gameplay.ts §3.10 既有常量 CO",
+          "keywords": [
+            "§3",
+            "§3.10",
+            "games",
+            "beads",
+            "src",
+            "config"
+          ]
+        },
+        {
+          "anchor": "§3.2 `BeadsGame`、`BeadsEvents` 与崩溃快照契约",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 109,
+          "tokens": 576,
+          "summary": "games/beads/src/game/beads-game.ts:",
+          "keywords": [
+            "BeadsGame",
+            "BeadsEvents",
+            "games",
+            "beads",
+            "src",
+            "game"
+          ]
+        },
+        {
+          "anchor": "§3.3 快照分片与结算面板渲染契约",
+          "level": 3,
+          "startLine": 110,
+          "endLine": 139,
+          "tokens": 487,
+          "summary": "games/beads/src/game/state.ts & snapshot-shards.ts & beads-g",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "state",
+            "snapshot"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 140,
+          "endLine": 182,
+          "tokens": 620,
+          "summary": "严格执行零新增 games/beads/src//*.ts 文件，规避无编辑器 .ts.meta 债。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "games",
+            "beads",
+            "src",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 144,
+          "endLine": 146,
+          "tokens": 13,
+          "summary": "games/beads/tests/combo-clear-display.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "combo",
+            "clear",
+            "display"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 147,
+          "endLine": 170,
+          "tokens": 384,
+          "summary": "beads 源码：",
+          "keywords": [
+            "beads",
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 171,
+          "endLine": 182,
+          "tokens": 176,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 183,
+          "endLine": 192,
+          "tokens": 159,
+          "summary": "❌ 不实现 WXG-T-1236 工坊手艺印章册的持久化/UI/红点（本单只提供 level:cleared 的 max",
+          "keywords": [
+            "Out",
+            "Scope",
+            "WXG",
+            "level",
+            "cleared",
+            "max"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 193,
+          "endLine": 228,
+          "tokens": 991,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 纯函数档位映射与非法入参防线",
+          "level": 3,
+          "startLine": 195,
+          "endLine": 198,
+          "tokens": 106,
+          "summary": "WHEN 以 -1、0、1、2、3、4、6、7、30、4.9、NaN、Infinity 调用 clearComboLab",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "NaN",
+            "Infinity",
+            "clearComboLab",
+            "纯函数档位映"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 真输入链峰值追踪、断连保留与跨局/跨模式隔离",
+          "level": 3,
+          "startLine": 199,
+          "endLine": 204,
+          "tokens": 211,
+          "summary": "WHEN 普通关经真输入链连续归位 5 颗（峰值 5），随后故意错色落子或等待超 COMBO_WINDOW_S 断连（当",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "COMBO_WINDOW_S",
+            "真输入链峰值",
+            "追踪",
+            "断连保留与跨"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 结算木牌第 4 行排他优先级与缩放/大字号保真",
+          "level": 3,
+          "startLine": 205,
+          "endLine": 214,
+          "tokens": 224,
+          "summary": "WHEN 普通关达到 clearMaxCombo = 8（行云流水 ×8），分别处于：",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "clearMaxCombo",
+            "结算木牌第",
+            "行排他优先级",
+            "与缩放"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 崩溃恢复保值与老快照兼容",
+          "level": 3,
+          "startLine": 215,
+          "endLine": 220,
+          "tokens": 152,
+          "summary": "WHEN 普通关连续归位 6 颗（maxPlaceCombo === 6）后触发 onPause 写崩溃快照，重启恢复并",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "maxPlaceCombo",
+            "onPause",
+            "崩溃恢复保值",
+            "与老快照兼容"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 续时同局保值",
+          "level": 3,
+          "startLine": 221,
+          "endLine": 224,
+          "tokens": 78,
+          "summary": "WHEN 普通关先打出 7 连击后超时，点「继续本关」续时并慢放通关",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "续时同局保值"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 金样本 §12 登记重抓与全量门禁",
+          "level": 3,
+          "startLine": 225,
+          "endLine": 228,
+          "tokens": 108,
+          "summary": "WHEN 按 §12 先登记后在干净隔离树经 ui-golden-capture.ts 官采重抓并跑 ui-golden",
+          "keywords": [
+            "§12",
+            "Scenario",
+            "WHEN",
+            "golden",
+            "capture",
+            "金样本"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-combo-clear-display/tasks.md",
+      "tokens": 2430,
+      "lines": 103,
+      "sha256": "61a372ad0acb882c4c89246873e8df9cdf18c0bd092f2973752a2bdb24f2f86d",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 阶段 2 第二单——「一气呵成」连击进结算展示与印章事件钩子",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 104,
+          "tokens": 2401,
+          "summary": "关联 Spec：production/specs/beads-phase2-combo-clear-display/sp",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "phase2"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 7,
+          "endLine": 22,
+          "tokens": 379,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§SubTasks",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 94,
+          "tokens": 1840,
+          "summary": "[ ] Task 1：纯函数文案映射（clear-panel.ts）",
+          "keywords": [
+            "SubTasks",
+            "Task",
+            "clear",
+            "panel"
+          ]
+        },
+        {
+          "anchor": "§Dependencies",
+          "level": 2,
+          "startLine": 95,
+          "endLine": 100,
+          "tokens": 42,
+          "summary": "Task 2 depends on Task 1（共用 tierForStreak / 文案语义）",
+          "keywords": [
+            "Dependencies",
+            "Task",
+            "depends",
+            "tierForStreak"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 101,
+          "endLine": 104,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
