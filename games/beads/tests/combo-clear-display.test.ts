@@ -27,7 +27,7 @@ import { failPanelLayout, type FailPanelAction } from '../src/systems/fail-panel
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { CRASH_KEY, parseCrashSnapshot } from '../src/game/crash-snapshot.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
-import { UI_FONT, bodyFont } from '../src/view/ui-theme.js';
+import { bodyFont } from '../src/view/ui-theme.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import {
   advancePastClearWave,
@@ -367,7 +367,6 @@ describe('S3 · 结算木牌第 4 行排他优先级与缩放 / 大字号保真�
     const s = animPlate.w / idlePlate.w;
     // ⛔ 不钉内部缓动（K-186 判例）：opening 中点可为过冲（Q 弹 > 1）或收缩，只钉「同比」。
     expect(s).toBeGreaterThan(0);
-    const cx = idlePlate.x + idlePlate.w / 2;
     const cy = idlePlate.y + idlePlate.h / 2;
     const a = textCmd(anim, '行云流水 ×8');
     expect(Math.abs(a.y - (cy + (bLarge.y - cy) * s))).toBeLessThanOrEqual(2);
