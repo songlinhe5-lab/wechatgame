@@ -16670,3 +16670,5 @@ tick 18.1  引 3.5  空 16.4 ms
 **待办 `[R]`**：真机弱网首屏（mainres 腿应无分包等待）、二级弹窗打开时位图腿切换观感、开发者工具核对 `parallelPreloadSubpackages` 生效（分包预取日志）。
 
 **知识沉淀**：`kb:sync --task=WXG-T-1272` 新增 3 / 修改 0 / 激活 0 / 归档 0 —— **K-262**（rebase --continue 误报冲突未解 = 手动 commit -C 绕过）、**K-263**（rebase 撞 ctx/ 生成件冲突 = ctx:build 重建即解）、**K-264**（新增主包 Bundle 三处隐性耦合点：载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组）。
+
+**真机 [R] 复验（用户 2026-12-14，鸿蒙 HL1CHZM + 弱网，vConsole 截图为证）**：① 弱网首屏——`mask 装载腿 = bundle mainres` → `静态位图（主包 mainres）15/15 已装载 → 落 UI blit 层` → `masks=4/4 carrier=on`，首屏腿独立闭合不等分包 ✅；② 位图腿切换——`位图装载腿 = bundle textures` 在 mainres 腿之后发起，`（分包 textures）50/50 已登记 → 二级弹窗/HUD 元素到位图腿`，目检弹窗程序化→9s 位图（木框/纸钮）切换无闪烁错位 ✅；③ 分包预取——弱网下 textures 50/50 于点开弹窗前已齐，与 `parallelPreloadSubpackages` 后台预取一致（旁证；Network 面板直接抓包未做，可选补）✅。无关 WARN 两条如实登记：`cacheList.json no such file`（首启无缓存，正常）、`directAdHostInvoke WeixinJSBridge.on unavailable`（预览版无广告位，已知环境项）。
