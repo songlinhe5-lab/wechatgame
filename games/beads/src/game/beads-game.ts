@@ -145,7 +145,8 @@ import { DBG_CAP_30, DBG_CHIP_BITS } from '../config/debug-flags.js'; // `[WXG-T
 // **EP12-S8**：整套皮肤的注册真源（注册序即循环序；`DEFAULT_SKIN_ID` = 默认肤，⛔ 不另写字面量）。
 import { DEFAULT_SKIN, DEFAULT_SKIN_ID, skinById } from '../config/skins/registry.js';
 import { isRegisteredStyleId } from '../config/bead-styles/registry.js'; // `[WXG-T-1191]` 试用珠面合法性校验（同 normalizeSettings 门）
-import type { UiDebugState } from '../ui/ui-host.js';
+import type { UiDebugState, UiToastState } from '../ui/ui-host.js';
+import type { ToastTone } from '../view/toast-view.js';
 import type { BeadsEvents, BeadsGameOptions, ReplayCommandArgs, ReplayCommandType } from './beads-game-types.js';
 import type { ClearCoinGrant } from './meta-state.js';
 import { BeadConservation } from './beads-game/bead-conservation.js';
@@ -308,6 +309,9 @@ export class BeadsGame {
    */
   private _powerupHint = '';
   private _hintTtlMs = 0;
+  private _hintTone: ToastTone = 'info';
+  private _hintElapsedMs = 0;
+  private _hintTotalMs = 0;
   /**
    * 待确认的豆子购买（`ux-spec §3.7`，§3.6 v1.80 出口）：非 null ⇒ 确认弹窗打开，
    * 期间**全控件不响应**（模态）；确定才扣豆，取消/板外/换关/重试即清。
@@ -864,6 +868,7 @@ export class BeadsGame {
       get assist() { return self._assist; },
       // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
       get assistAdsLeft() { return self.assistAdsLeft; },
+      get assistAdUsable() { return self._assistAdHandlers === null || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
       get lastSettleScore() { return self._lastSettleScore; }, // [WXG-T-1190] daily 品质分投影源
       get reviveAdUsable() { return self._reviveAdUsable(); },
@@ -876,9 +881,16 @@ export class BeadsGame {
       get layout() { return self._layout; },
       get board() { return self._board; },
       get tray() { return self._tray; },
+      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand && (self._debugPlaytest || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.trayExpand)); },
       get powerups() { return self._powerups; },
+      get powerupAdUsable() {
+        return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupWindow)
+          || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupRandom)
+          || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupTray);
+      },
       get powerupHint() { return self._powerupHint; },
       get pendingBuy() { return self._pendingBuy; },
+      get buyConfirmAdUsable() { return self._pendingBuy !== null && isPlacementAdUsable(self._services, self._powerupAdPlacement(self._pendingBuy)); },
       get powerupBalance() { return self._getPowerupBalance?.() ?? 0; },
       get clearPanel() { return self._clearPanel; },
       get finishPanel() { return self._finishPanel; },
@@ -1025,8 +1037,8 @@ export class BeadsGame {
       get hudDy() { return self._hudDy(); },
       get mode() { return self._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
       get trayExpanded() { return self._tray.expanded; },
-      // [WXG-T-1189] 禅意锁 12 槽 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
-      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand; },
+      // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
+      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand && (self._debugPlaytest || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.trayExpand)); },
       sfx(clipId: string) { self._sfx(clipId); },
       pauseManual() { self._requestPause('manual'); },
       takeOverFromBot() { return self.takeOverFromBot(); },
@@ -1080,8 +1092,8 @@ export class BeadsGame {
       get board() { return self._board; },
       get hudDy() { return self._hudDy(); },
       get trayExpanded() { return self._tray.expanded; },
-      // [WXG-T-1189] 同 HudRouter 口径：禅意下扩槽钮热区与显隐一并失效。
-      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand; },
+      // [WXG-T-1189] 同 HudRouter 口径：禅意或未配广告位下扩槽钮热区与显隐一并失效。
+      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand && (self._debugPlaytest || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.trayExpand)); },
       get reviveAvailable() { return self._reviveAvailable(); },
       // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板「从容一局」钮命中门（与视图同源）。
       get calmOfferAvailable() { return self.calmOfferAvailable; },
@@ -1097,6 +1109,7 @@ export class BeadsGame {
       get finishPanel() { return self._finishPanel; },
       get sprintSettle() { return self._sprintSettle; },
       get buyConfirmOpen() { return self._pendingBuy !== null; },
+      get buyConfirmAdUsable() { return self._pendingBuy !== null && isPlacementAdUsable(self._services, self._powerupAdPlacement(self._pendingBuy)); },
       // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
       get failConfirming() { return self._failConfirming; },
     });
@@ -1626,9 +1639,16 @@ export class BeadsGame {
     this._buyConfirmModal.update(dt * 1000); // `[WXG-T-1222]` 包 3：购买确认 Q 弹时钟（表现层）
     this._fx.stepPresentation(dt, this._solverFx !== null); // 连击 / 脉冲 / 抬起 / 反馈计时（表现层，不冻结）
     // `[WXG-T-994]` 轻提示 TTL（表现层，不冻结；0 = 常驻提示，等待既有清点）。
+    if (this._powerupHint !== '') {
+      this._hintElapsedMs += dt * 1000;
+    }
     if (this._hintTtlMs > 0) {
       this._hintTtlMs = Math.max(0, this._hintTtlMs - dt * 1000);
-      if (this._hintTtlMs === 0) this._powerupHint = '';
+      if (this._hintTtlMs === 0) {
+        this._powerupHint = '';
+        this._hintElapsedMs = 0;
+        this._hintTotalMs = 0;
+      }
     }
     // `[WXG-T-1151 · TODO-FLOW-05 DEC-2]` 智能续选延迟腿：待本批飞行/落座收尾后软切入；
     // 离开 playing ⇒ 立即清空挂起槽（spec §3.4 取消护栏）。
@@ -1744,6 +1764,26 @@ export class BeadsGame {
     this._dbgSegmented = out.enabled && out.drawMs > 0
       && out.breakdown.vectorMs + out.breakdown.blitMs + out.breakdown.textMs + out.breakdown.scopeMs > 0;
     this._dbgProbed = out.enabled && (out.tickMs > 0 || out.engineDrawMs > 0);
+    return out;
+  }
+
+  /**
+   * 通用悬浮提示投影（`UiRoot` 置顶容器消费）：写入调用方复用写槽，零分配。
+   */
+  toastState(out: UiToastState): UiToastState {
+    out.text = this._powerupHint;
+    out.tone = this._hintTone;
+    out.largeText = this._settings.values.largeText;
+    if (this._powerupHint === '') {
+      out.alpha = 0;
+      out.dy = 0;
+      return out;
+    }
+    const reduce = this._settings.values.reduceMotion;
+    const enterT = this._hintElapsedMs >= 180 ? 1 : this._hintElapsedMs / 180;
+    const exitT = this._hintTotalMs > 0 && this._hintTtlMs < 220 ? Math.max(0, this._hintTtlMs / 220) : 1;
+    out.alpha = enterT < exitT ? enterT : exitT;
+    out.dy = reduce ? 0 : -6 * (1 - enterT) * (1 - enterT);
     return out;
   }
 
@@ -2316,7 +2356,7 @@ export class BeadsGame {
       // 免费次数用尽 ⇒ **豆子购买**（§3.6 v1.80 唯一出口）：先弹确认（`ux-spec §3.7`），
       // 此刻**零扣豆、零事件**；确定才走 {@link confirmPowerupBuy}。
       if (pool.length === 0 || !this._powerups.canPurchase(type)) {
-        this._showHint(POWERUP_BUY_DENIED_HINT);
+        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
         return false;
       }
       this._clearHint();
@@ -2356,12 +2396,12 @@ export class BeadsGame {
     const pool = this._misplacedBeads();
     if (pool.length === 0 || !this._powerups.canPurchase(type) || !this._onPowerupPurchase) {
       this.cancelPowerupBuy();
-      this._showHint(POWERUP_BUY_DENIED_HINT);
+      this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
       return false;
     }
     if (!this._onPowerupPurchase(type)) {
       // `[WXG-T-1262]` 余额不足 ⇒ ⛔ 不关窗（双通道出口仍在，玩家可改点「看视频」）。
-      this._showHint(POWERUP_BUY_DENIED_HINT);
+      this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
       return false;
     }
     this._pendingBuy = null;
@@ -2392,14 +2432,14 @@ export class BeadsGame {
     const pool = this._misplacedBeads();
     if (pool.length === 0 || !this._powerups.canPurchase(type)) {
       this.cancelPowerupBuy();
-      this._showHint(POWERUP_BUY_DENIED_HINT);
+      this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
       return false;
     }
     const services = this._services;
     if (!services) return false;
     const placement = this._powerupAdPlacement(type);
     if (!isPlacementAdUsable(services, placement)) {
-      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
+      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
       return false;
     }
     this._adKind = 'powerup';
@@ -2687,7 +2727,7 @@ export class BeadsGame {
     }
     if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.trayExpand)) {
       // 未配位 ⇒ 与道具卡同款提示型降级（WXG-T-1268）：有反馈，不做无声死点击。
-      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
+      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
       return false;
     }
     this._adKind = 'trayExpand';
@@ -2790,14 +2830,20 @@ export class BeadsGame {
     this._requestPause('system');
   }
 
-  private _showHint(text: string, ttlMs = 0): void {
+  private _showHint(text: string, ttlMs = 0, tone: ToastTone = 'info'): void {
     this._powerupHint = text;
     this._hintTtlMs = ttlMs;
+    this._hintTone = tone;
+    this._hintElapsedMs = 0;
+    this._hintTotalMs = ttlMs;
   }
 
   private _clearHint(): void {
     this._powerupHint = '';
     this._hintTtlMs = 0;
+    this._hintTone = 'info';
+    this._hintElapsedMs = 0;
+    this._hintTotalMs = 0;
   }
 
   private _actionsPlaying = 0;
@@ -3297,11 +3343,12 @@ export class BeadsGame {
       return;
     }
     if (handlers.getAdsLeft() <= 0) {
-      this._showHint(ASSIST_AD_EXHAUSTED_HINT, AD_UNAVAILABLE_HINT_MS);
+      this._showHint(ASSIST_AD_EXHAUSTED_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
       return;
     }
     const services = this._services;
     if (!services || this._watchingAd) return;
+    if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.botAssist)) return;
     this._adKind = 'bot-assist';
     this._watchingAd = true;
     this._emit('iaa:click', { placement: BEADS_AD_PLACEMENTS.botAssist }); // 漏斗
@@ -4203,7 +4250,8 @@ export class BeadsGame {
     // 看视频 / 豆子购买 / 右上叉取消，点板外零副作用关窗。
     if (this._pendingBuy) {
       this._consumedTap = true;
-      const act = hitBuyConfirm(x, y);
+      const adUsable = isPlacementAdUsable(this._services, this._powerupAdPlacement(this._pendingBuy));
+      const act = hitBuyConfirm(x, y, adUsable);
       if (act === 'buy-ad') this.watchPowerupAd();
       else if (act === 'buy-confirm') this.confirmPowerupBuy();
       else this.cancelPowerupBuy();
@@ -4676,7 +4724,7 @@ export class BeadsGame {
     if (placement !== null) {
       this._emit('iaa:error', { placement });
       // [WXG-T-1202 · TODO-AD-01] 局内激励失败统一友好轻提示（四激励位共用本收口；skipped 不弹）。
-      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS);
+      this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
     }
   }
 
@@ -4697,7 +4745,7 @@ export class BeadsGame {
       if (!type || this._abandoned || this._machine.current !== 'playing' || this._mode === 'zen') return;
       const pool = this._misplacedBeads();
       if (pool.length === 0 || !this._powerups.canPurchase(type)) {
-        this._showHint(POWERUP_BUY_DENIED_HINT);
+        this._showHint(POWERUP_BUY_DENIED_HINT, 0, 'warning');
         return;
       }
       const outcome = this._powerups.purchase(type, pool, this._powerupInputs());
@@ -4738,7 +4786,7 @@ export class BeadsGame {
         this.setAssist('bot');
         if (this._machine.current === 'paused') this._machine.transition('playing');
       } else {
-        this._showHint(ASSIST_AD_EXHAUSTED_HINT, AD_UNAVAILABLE_HINT_MS);
+        this._showHint(ASSIST_AD_EXHAUSTED_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
       }
       return;
     }

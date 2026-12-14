@@ -78,9 +78,24 @@ function rig(saveOverrides: Record<string, unknown> = {}, opts: RigOpts = {}) {
   return { shell, storage: services.storage, services, shareCalls };
 }
 
-describe('主钮续玩位（真机反馈 2026-12-14）：过关回菜单后「开始游戏」直推新解锁关', () => {
-  it('通关 index 1 → 回主菜单 → startGame 进入续玩位 index 2，而非重进已通关', () => {
-    const r = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] });
+describe('主钮目标关（WXG-T-1288 口径：解锁范围内第一个 0 星关）', () => {
+  it('回放旧关把续玩位棘轮回已通关关 → startGame 仍进前沿 0 星关，而非打过的进度', () => {
+    // 真实档：L0/L1 已通关（1/2 星）、L2 已解锁未打；玩家回放 L0 ⇒ 续玩位落回 0。
+    const r = rig({
+      maxUnlockedKey: KEYS[2],
+      lastPlayedKey: KEYS[0],
+      starsByUid: { [KEYS[0]]: 1, [KEYS[1]]: 2 },
+    });
+    expect(r.shell.startGame()).toBe(true);
+    // 修复前：`lastPlayedIndex` = 0 ⇒ 重进已通关旧关；修复后：前沿 = 第一个 0 星关 index 2
+    expect(r.shell.play.levelIndex).toBe(2);
+  });
+
+  it('通关 index 1 → 回主菜单 → startGame 进入新解锁前沿 index 2，而非重进已通关', () => {
+    const r = rig({
+      maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1],
+      starsByUid: { [KEYS[0]]: 2 },
+    });
     const { shell } = r;
     expect(shell.startGame()).toBe(true);
     expect(shell.play.levelIndex).toBe(1);

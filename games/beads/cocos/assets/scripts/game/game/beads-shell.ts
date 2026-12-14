@@ -57,6 +57,8 @@ import {
     powerupBuyPrice,
     setLiveDesignHeight,
     AUDIO_CLIP_BGM,
+    AD_UNAVAILABLE_HINT,
+    AD_UNAVAILABLE_HINT_MS,
     type MenuAnchors,
     type PowerupType,
 } from '../config/tuning';
@@ -113,7 +115,8 @@ import type { BeadsPalette } from '../view/palette';
 import type { PausePanelAction } from '../systems/pause-panel';
 import { importLatest, type HttpGet } from './level-import';
 import { UiRoot } from '../ui/ui-root';
-import type { UiDebugState } from '../ui/ui-host';
+import type { UiDebugState, UiToastState } from '../ui/ui-host';
+import type { ToastTone } from '../view/toast-view';
 import type { PlayPanelName } from '../view/view-model';
 import type { BeadsPhase } from './state';
 import { PhaseRouteBinder, type PhaseModal, type ShellScreen } from '../ui/phase-route-binder';
@@ -574,6 +577,12 @@ export class BeadsShell implements Game {
     private readonly _eventOffs: Array<() => void> = [];
     /** UI-25：UiRoot 的调试投影复用对象（与 `BeadsGame.debugState` 同口径）。 */
     private readonly _uiDebug: UiDebugState = { enabled: false, frameMs: 0, drawMs: 0, paintCalls: 0, commands: 0, phase: '', level: '', detail: '', tickMs: 0, engineDrawMs: 0, idleMs: 0, expanded: false, debugFlags: 0, breakdown: { vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0, vectorCalls: 0, blitCalls: 0, textCalls: 0 } };
+    private readonly _uiToast: UiToastState = { text: '', tone: 'info', alpha: 0, dy: 0, largeText: false };
+    private _shellToastText = '';
+    private _shellToastTone: ToastTone = 'info';
+    private _shellToastTtlMs = 0;
+    private _shellToastElapsedMs = 0;
+    private _shellToastTotalMs = 0;
     /**
      * `[WXG-T-1108]` 上一渲染帧的壁钟（ms）。`0` = 尚无基准（首帧不采样）。
      * 只在 `buildRenderModel` 里推进 —— 那里每个渲染 tick 恰好被调一次。
@@ -716,6 +725,7 @@ export class BeadsShell implements Game {
                 }
                 return this._uiDebug;
             },
+            toastState: () => this._readToastState(),
         });
         // UI-50：路由栈与 UiRoot 共用同一 Navigator，栈即绘制源 —— 基础页路由的 `draw`
         // 闭包绑到两个视图入口（菜单腿消费 `play.palette`，换肤后两屏同帧一致）。
@@ -974,6 +984,7 @@ export class BeadsShell implements Game {
                 if (!this._refillPending) return;
                 this._refillPending = false;
                 emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
+                this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
             }),
         );
         // WXG-T-403 触觉反馈：订阅 game 衍生的 haptic:trigger 意图，gated by vibrateOn setting。
@@ -1172,6 +1183,17 @@ export class BeadsShell implements Game {
         }
         // UI-50：路由栈是唯一导航真源，每帧推进栈顶。
         this._uiRoot.update(dt);
+        if (this._shellToastText !== '') {
+            this._shellToastElapsedMs += dt * 1000;
+            if (this._shellToastTtlMs > 0) {
+                this._shellToastTtlMs = Math.max(0, this._shellToastTtlMs - dt * 1000);
+                if (this._shellToastTtlMs === 0) {
+                    this._shellToastText = '';
+                    this._shellToastElapsedMs = 0;
+                    this._shellToastTotalMs = 0;
+                }
+            }
+        }
         if (this._phase.screen === 'replay') {
             // EP15-S4：回放腿 —— 只推进影子时钟与传输带输入；play 冻结。
             this._replayPlayer?.tick(dt * 1000);
@@ -1516,14 +1538,41 @@ export class BeadsShell implements Game {
     }
 
     /**
-     * 主菜单主钮「开始游戏」：**开续玩位关**（`lastPlayedIndex`——最近一次进关意图：
-     * 过关由 `_persistProgress` 推进到新解锁关 [真机反馈 2026-12-14：直推推关卡]；
-     * 墙格/详情改关由 `_startLevel` 棘轮跟随 [EP12-S6 §5.4 口径①]），扣 1 心。
+     * 主菜单主钮「开始游戏」：`[WXG-T-1288]` 用户令「不是开始最新的没有通关的小关，而是当前
+     * 打过的进度，这个不对」⇒ 目标改取 {@link _nextStartIndex}（续玩位未通关 ⇒ 续玩；已通关 ⇒
+     * 推进到**解锁范围内第一个 0 星关**，与 T-912 选关高亮 / T-913 陈列关同口径），⛔ 不再无条件
+     * 直读 `lastPlayedIndex`——墙格/详情回放旧关会把续玩位棘轮回**已通关**的旧关，主钮即卡在打过的进度上。
+     * 过关由 `_persistProgress` 推进续玩位、`_startLevel` 内 `unlockAcrossArc` 仍棘轮跟随。
      * 真机反馈裁定（WXG-T-165）——「回主菜单」弃本局棋盘、关卡解锁进度留。
      * @returns true 当且仅当已进入玩法（0 心 ⇒ false，留在菜单走广告加心激励位）。
      */
     startGame(): boolean {
-        return this._startLevel(this.play.lastPlayedIndex);
+        return this._startLevel(this._nextStartIndex());
+    }
+
+    /**
+     * `[WXG-T-1288]` 主钮目标关（星账只读引用、整数比较，零分配）：
+     * ① 续玩位本身 **0 星（未通关）⇒ 续玩该关**（半局语义，EP12-S6 §5.4 口径①保持）；
+     * ② 续玩位已通关 ⇒ 推进到**解锁范围内第一个 0 星关**（T-912 高亮 / T-913 陈列同口径；
+     *    真实档「前沿之前必有星」⇒ 即最新未通关小关）；
+     * ③ 全推到前沿且下一章门票成立（T-920 `unlockedFrontier` 同判据）⇒ 取下一章章首；
+     * ④ 全通到顶 / 无下一章 ⇒ 回落续玩位（重玩最后一关，⛔ 不越界）。
+     */
+    private _nextStartIndex(): number {
+        const stars = this.play.starsByLevelRaw;
+        const count = this.play.levelCount;
+        const lp = Math.max(0, Math.min(this.play.lastPlayedIndex, count - 1));
+        if ((stars[lp] ?? 0) === 0) return lp;
+        const max = Math.max(0, Math.min(this.play.maxUnlockedLevel, count));
+        for (let i = 0; i < max; i += 1) {
+            if ((stars[i] ?? 0) === 0) return i;
+        }
+        const arc = arcIndexOfLevel(max - 1);
+        if (arc >= 0) {
+            const f = this._proj.unlockedFrontier(arc + 1);
+            if (f > max && f <= count) return f - 1;
+        }
+        return lp;
     }
 
     /**
@@ -1687,6 +1736,32 @@ export class BeadsShell implements Game {
         if (services && styleId !== null) {
             emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
         }
+        this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
+    }
+
+    private _showShellToast(text: string, ttlMs: number, tone: ToastTone = 'info'): void {
+        this._shellToastText = text;
+        this._shellToastTone = tone;
+        this._shellToastTtlMs = ttlMs;
+        this._shellToastElapsedMs = 0;
+        this._shellToastTotalMs = ttlMs;
+    }
+
+    private _readToastState(): UiToastState {
+        if (this._shellToastText !== '') {
+            const out = this._uiToast;
+            out.text = this._shellToastText;
+            out.tone = this._shellToastTone;
+            out.largeText = this.play.largeText;
+            const enterT = this._shellToastElapsedMs >= 180 ? 1 : this._shellToastElapsedMs / 180;
+            const exitT = this._shellToastTotalMs > 0 && this._shellToastTtlMs < 220
+                ? Math.max(0, this._shellToastTtlMs / 220)
+                : 1;
+            out.alpha = enterT < exitT ? enterT : exitT;
+            out.dy = this.play.reduceMotion ? 0 : -6 * (1 - enterT) * (1 - enterT);
+            return out;
+        }
+        return this.play.toastState(this._uiToast);
     }
 
     /** 道具超限购买扣款（§3.6 v1.80）：豆子够则扣并放行，否则 false（play 侧只落轻提示）。 */

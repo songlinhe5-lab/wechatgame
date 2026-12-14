@@ -74,8 +74,10 @@ export interface ControlMapHost {
   readonly clearPanel: ClearPanel;
   readonly finishPanel: FinishPanel;
   readonly sprintSettle: SprintSettlePanel;
-  /** 购买确认弹窗是否打开（模态：打开时只有它自己的两颗钮可点，ux-spec §3.7）。 */
+  /** 购买确认弹窗是否打开（模态：打开时只有它自己的钮可点，ux-spec §3.7）。 */
   readonly buyConfirmOpen: boolean;
+  /** 购买确认弹窗「看视频」按钮是否可用。 */
+  readonly buyConfirmAdUsable: boolean;
   /** `[WXG-T-1222]` 包 3：放弃确认态（confirm dialog 叠显 ⇒ hitUi/pressedButton 走 hitFailConfirm）。 */
   readonly failConfirming: boolean;
 }
@@ -96,7 +98,7 @@ export class ControlMap {
    */
   hitUi(x: number, y: number): string {
     // 购买确认弹窗模态：其余控件一律让位（`ux-spec §3.7`，与 `_routeTap` 顶部同序）。
-    if (this._host.buyConfirmOpen) return hitBuyConfirm(x, y) ?? '';
+    if (this._host.buyConfirmOpen) return hitBuyConfirm(x, y, this._host.buyConfirmAdUsable) ?? '';
     const phase = this._host.phase;
     if (phase === 'playing') {
       const nav = this._host.board.navigationHit(x, y);
@@ -162,7 +164,7 @@ export class ControlMap {
     // `[WXG-T-1222]` 包 3：购买确认模态（与 `hitUi` 同序）——右上叉独立报 `'buy-close'`，
     // 双钮报各自 id；其余落点零按下态。
     if (this._host.buyConfirmOpen) {
-      const layout = buyConfirmLayout();
+      const layout = buyConfirmLayout(this._host.buyConfirmAdUsable);
       if (rectContainsBuy(layout.closeRect, x, y)) return 'buy-close';
       for (const b of layout.buttons) if (rectContainsBuy(b.rect, x, y)) return b.id;
       return null;

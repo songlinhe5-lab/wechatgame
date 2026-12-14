@@ -318,6 +318,8 @@ export interface BeadsSnapshot {
    * ← shell 注入的 `MetaState` 日计数。未注入句柄 = `ASSIST_AD_DAILY_LIMIT` 兼容档）。
    */
   assistAdsLeft: number;
+  /** 托管广告位是否可用（未配位 / 无激励 API ⇒ false）。 */
+  assistAdUsable: boolean;
   /** One-shot copy under the fail panel (e.g. Noop 「即将开放」). */
   failHint: string;
   /** True when the fail-panel "dismiss" confirm dialog is showing. */
@@ -339,6 +341,8 @@ export interface BeadsSnapshot {
    * 那里给恢复档，两者互为 `POWERUP_FREE_USES − x`。
    */
   powerupFreeUses: Record<PowerupType, number>;
+  /** 道具广告位是否可用（未配位 / 无激励 API ⇒ false ⇒ 隐藏道具视频角标）。 */
+  powerupAdUsable: boolean;
   /** One-shot light hint under the powerup band (over-limit tap only, §2.6). */
   powerupHint: string;
   /**
@@ -351,6 +355,8 @@ export interface BeadsSnapshot {
    * 弹窗打开时为 `MetaState.coins` 投影，关闭 = 0。**只读**（L5：余额住在 shell 侧）。
    */
   buyConfirmBalance: number;
+  /** 购买确认弹窗「看视频」入口是否可用（未配位 / 无激励 API ⇒ false ⇒ 仅保留豆子购买钮）。 */
+  buyConfirmAdUsable: boolean;
   /**
    * `[WXG-T-1222]` 包 3：购买确认弹窗开合相位 + 进度（模版动效单源投影）。
    * 安全默认值 `'closed'` / `0` ⇒ 旧单测构造快照零破坏。
@@ -791,6 +797,7 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
       randomRestore: POWERUP_FREE_USES,
       trayRestore: POWERUP_FREE_USES,
     },
+    powerupAdUsable: true,
     powerupHint: '',
     score: 0,
     multiplier: 1,
@@ -817,6 +824,7 @@ function createPanelShard(): SnapshotPanel {
     panelModalState: 'closed',
     buyConfirmPrice: 0,
     buyConfirmBalance: 0,
+    buyConfirmAdUsable: true,
     buyConfirmModalState: 'closed',
     buyConfirmProgress: 0,
     clearPanelVisible: false,
@@ -859,6 +867,7 @@ function createPanelShard(): SnapshotPanel {
     revived: false,
     watchingAd: false,
     assistAdsLeft: ASSIST_AD_DAILY_LIMIT,
+    assistAdUsable: true,
     failHint: '',
     failConfirming: false,
     failOverlayActive: false,

@@ -16791,3 +16791,29 @@ tick 18.1  引 3.5  空 16.4 ms
   - **Q3=A**：保持 `ux-spec.md §5` 三档时长（200/150/350ms）与 `COMBO_PARTICLE_COUNT=4`、`comboPseudoShake` 签名兼容；升级三档绘制为暖金菱形星芒/双环/柔焦四边暖琥珀灯晕/45° 金辉斜扫（淘汰旧灰横条与 12px 硬色块），并新增独立零分配 4 槽短瞬工艺飘字池（`×N` / `一气呵成 ×N` / `行云流水 ×N`，500/650/750ms，守 D6 零分数/零倍率/零常驻 HUD）与高档续连微光脉冲槽（200ms）；
   - **Q4=A**：顺带在 `play-page.ts:1605-1616` 补 `deniedP <= 0 && rs !== 1` 守卫收编 `[P2-1]`，并在 `checklist.md` 挂载 `1185/1188` 真机复听位。
 - **硬边界**：白名单 13 源码 + 13 镜像 + 4 文档 + 6 随迁测试 + 1 新增专项测试 + 2 交接单；零新增 `games/beads/src/**/*.ts`、零改 `packages/framework/**` / `beads-game-types.ts` / `sprint.ts` / `.scene/.prefab/.meta` / 金样与封箱期望值。
+
+## WXG-T-1287
+
+- **名称**：关卡详情橱窗珠面框加高（360×300 → 360×360，对齐主菜单橱窗比例）· **状态**：✅ 完成（2026-12-14）
+- **缘由**：用户令「关卡详情页豆面缩略图偏小，请参考主界面缩略图在橱窗里的比例」。主菜单橱窗豆面有效框 ≈390×368（`showcaseFrameBox` 390×374 减 `MENU_SHOWCASE_BREATH`×2），详情宽占比 360/422 = 85.3% 已与主页 390/457 同档，但高 300/406（穹顶→台面净空）只有 74% ⇒ 高盘（rows > cols，如 42×48 BOSS）被高度卡小。
+- **变更**：`LEVEL_DETAIL_GEO.thumbFit.h 300→360`（宽不动、底锚台面与橱窗轴不动）；`ui_detail_showcase@2x` 复核（PIL 逐行扫）：玻璃顶缘 ≈ 资产 y 76、射灯亮椭圆 76..124、台面接触线 ≈ 851 ⇒ 现档顶缘公式 `1276 − (223 + h) × 1.9073`，h=360 ⇒ 顶 ≈ 164（椭圆整颗露出 + 间隙 ≈21 设计px）；同参上限 **h ≤ 380**（旧 spec「h ≤ 313」系 T-1220 前 580/190/2.2 旧参口径，划线留档）。
+- **镜像**：`games/beads/cocos/assets/scripts/game/config/tuning/level-detail.ts` 同步（与正本逐字节一致）。
+- **文档**：`design/ux/level-detail-spec.md §12` 追加 `[2026-12-14 · WXG-T-1287]` 改档条目（三裁段后）。
+- **判据**：`tests/level-detail-showcase.test.ts` 五例全绿（槽几何动态取 `thumbFit`，与绘制同源）；宽盘底缘贴台面 / 轮廓压台面线 / 满框高断言随档成立。
+
+## WXG-T-1288
+
+- **名称**：主菜单「开始游戏」目标改「解锁范围内第一个 0 星关」· **状态**：✅ 完成（2026-12-14）
+- **缘由**：用户报「主菜单点开始按钮，不是开始最新的没有通关的小关，而是当前打过的进度，这个不对」。根因：`startGame()` 直读 `lastPlayedIndex`（续玩位 = 最近一次进关意图），而墙格/详情回放旧关会把续玩位棘轮回已通关关（EP12-S6 §5.4 口径①），主钮即卡在打过的进度上。
+- **变更**：`beads-shell.ts` 新增 `_nextStartIndex()`——① 续玩位 0 星 ⇒ 续玩该关（半局语义，EP12-S6 §5.4 口径①保持）；② 续玩位已通关 ⇒ 扫 `[0, maxUnlockedLevel)` 取第一个 0 星关（与 T-912 选关高亮 / T-913 陈列关同口径）；③ 全推到前沿且下一章门票成立 ⇒ 下一章章首（T-920 `unlockedFrontier` 同判据）；④ 全通到顶 ⇒ 回落续玩位（钳位不越界）。`startGame()` 改走该方法，扣心/棘轮/切屏链路零改动。
+- **镜像**：`cocos/assets/scripts/game/game/beads-shell.ts` 同批同步（仅 import 后缀差异，正文逐字节一致）。
+- **判据**：`menu-start-resume.test.ts`——新增「回放旧关（lastPlayed=L1 已通关）⇒ startGame 进前沿 0 星关 L3」用例；原「通关→直推新解锁关」用例补真实星账前缀后仍绿；`daily-challenge.test.ts` Scenario 4 合成档补 L1–L4 星账（前沿之前必有星 = 真实档不变量），普通腿落位 L5 原语义保持，27/27 绿。
+- **回归**：`beads-shell` 32 例、`positive-iaa` 25 例、`detail-pause-assist` 25 例、`poster-share` 22 例全绿；`verify` 全量见台账提交记录。
+
+## WXG-T-1289
+
+- **名称**：暖木风通用悬浮提示 Toast 设计落地与无广告位 UI 统一收口 · **状态**：✅ 完成（2026-12-14）
+- **缘由**：原点击广告失败提示 `AD_UNAVAILABLE_HINT` 仅在 `play-page.ts` 底部 `y=24` 绘制裸文本（侵入 `SAFE_BOTTOM_H=68` 且菜单/弹窗不可见）；同时首包未配 `adUnitId` 时，托盘「扩展」与道具「看视频」仍暴露入口导致点击弹出暂不可用提示。
+- **Figma 设计**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新增 `通用提示 · Toast 规范`（`791:71`，组件集 `791:94`），按方案 D 暖木作坊风设计深胡桃木渐变胶囊 + 语义角标（`Warning` / `Info` / `Success` / `Error`），悬浮于 `y_up=236` 避让底部安全区与道具带。
+- **工程落地**：新增 `wood-palette.ts::WOOD_TOAST_INK` 与 `view/toast-view.ts::drawToast()`；`UiHost`/`UiRoot` 新增独立置顶 `toast` 容器；`BeadsGame` 与 `BeadsShell` 统一输出淡入/淡出状态；移除 `play-page.ts` 原 `y=24` 裸文本；将 `trayExpand`、`powerupAdUsable`/`buyConfirmAdUsable`、`assistAdUsable` 全部收口至 `isPlacementAdUsable` UI 屏蔽门控，首包未配位时隐藏/退化入口。
+- **验证**：`tsc --noEmit` 0 错、`check:arch` 0 违例、`framework:sync` 同步、定向 11 套件 201/201 绿（含 `toast-view.test.ts` 5/5）。

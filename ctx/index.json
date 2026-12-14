@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "79db44e13b9b6a6d6665fd7c64268d8999d82e18ca274c1e0ceae295d46fd002",
+      "sha256": "1994be3848e99953a2c54cc9a525de5f748745b4d97eb24c6535d9d6d5bab345",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 596236 16793 normal",
+          "summary": "1 production/TASKS-DETAIL.md 597599 16819 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -747,9 +747,9 @@
     },
     {
       "path": "ctx/hot-files.md",
-      "tokens": 5223,
+      "tokens": 5222,
       "lines": 159,
-      "sha256": "e96977611305bb16b96407f347a9b71617c392a81c97f6f162c1fcdaacc0dff8",
+      "sha256": "247329fda18348afbb8988af57f6a1c6b335576252d6cc16f23ed5edcdf7a413",
       "tier": "normal",
       "sections": [
         {
@@ -757,7 +757,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 160,
-          "tokens": 5195,
+          "tokens": 5194,
           "summary": "协议第二跳：ctx/ROUTES.md 给「意图 → 文件#锚点」，本表把锚点换算成可直接用的 offset / lim",
           "keywords": [
             "pnpm run ctx:build",
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 558 行 / 180275 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 561 行 / 181257 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+559 · §待排（backlog，无号，立项时领取…=529+31",
+          "summary": "§WXG 任务台账（SSOT）=1+562 · §待排（backlog，无号，立项时领取…=532+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16793 行 / 596236 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16819 行 / 597599 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16794 · §WXG-T-1264=16514+21 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16820 · §WXG-T-1267=16571+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -45395,17 +45395,17 @@
     },
     {
       "path": "games/beads/design/ux/level-detail-spec.md",
-      "tokens": 7245,
-      "lines": 235,
-      "sha256": "5c7e16f1470ae5ed5670bcb3ff15561eaf7511babcf27b837b976b0412c73459",
+      "tokens": 7466,
+      "lines": 236,
+      "sha256": "9bbffe499d08d7580d8a8fe9f259393b1ca0572f43c41f698c4722d20bd27895",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§UX 规格 · 关卡详情弹窗（Level Detail Dialog）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 236,
-          "tokens": 7226,
+          "endLine": 237,
+          "tokens": 7447,
           "summary": "项目：games/beads · 版本 v1.1（2026-11-29 · WXG-T-1135）：补 §13 双标签（",
           "keywords": [
             "§13",
@@ -45602,8 +45602,8 @@
           "anchor": "§12 橱窗图案落盘口径（WXG-T-918 · 2026-11-12 用户令）",
           "level": 2,
           "startLine": 164,
-          "endLine": 179,
-          "tokens": 1783,
+          "endLine": 180,
+          "tokens": 2005,
           "summary": "用户令「图案需要落在托盘上，而且图案要居中显示」。旧腿把稿面内容框 123:3（295×285）内垂直居中：宽盘 / 高",
           "keywords": [
             "WXG",
@@ -45615,8 +45615,8 @@
         {
           "anchor": "§13 双标签：难度（色数档）+ 时长（WXG-T-1135 · 2026-11-29）",
           "level": 2,
-          "startLine": 180,
-          "endLine": 228,
+          "startLine": 181,
+          "endLine": 229,
           "tokens": 887,
           "summary": "用户裁「双标签」：档位只回答「要分辨几种颜色」，工作量用时长表达；落点 = 本详情页（选关格空间不足，不入射程）。本条只",
           "keywords": [
@@ -45630,8 +45630,8 @@
         {
           "anchor": "§13.1 口径",
           "level": 3,
-          "startLine": 184,
-          "endLine": 193,
+          "startLine": 185,
+          "endLine": 194,
           "tokens": 173,
           "summary": "难度 difficultyOf(level).label（色数口径） 难度：简单 / 中等 / 难 / 超难 DIFFI",
           "keywords": [
@@ -45645,8 +45645,8 @@
         {
           "anchor": "§13.2 版式（帧内 y 向下；实现 y 向上，偏移相对牌下缘）",
           "level": 3,
-          "startLine": 194,
-          "endLine": 205,
+          "startLine": 195,
+          "endLine": 206,
           "tokens": 236,
           "summary": "难度标签 左锚 x=160，中线 y=889 UI_FONT.cell(22) / palette.plateTitle",
           "keywords": [
@@ -45661,8 +45661,8 @@
         {
           "anchor": "§13.3 数据契约",
           "level": 3,
-          "startLine": 206,
-          "endLine": 215,
+          "startLine": 207,
+          "endLine": 216,
           "tokens": 128,
           "summary": "detailTierLabel shell 投影 difficultyOf(level).label 缺省 ⇒ 不画难度",
           "keywords": [
@@ -45677,8 +45677,8 @@
         {
           "anchor": "§13.4 验收",
           "level": 3,
-          "startLine": 216,
-          "endLine": 223,
+          "startLine": 217,
+          "endLine": 224,
           "tokens": 138,
           "summary": "1. 三件同排不重叠：难度 160..270、星 279..471、时长 482..，含 largeText 档。",
           "keywords": [
@@ -45689,8 +45689,8 @@
         {
           "anchor": "§13.5 偏差与不在射程",
           "level": 3,
-          "startLine": 224,
-          "endLine": 228,
+          "startLine": 225,
+          "endLine": 229,
           "tokens": 94,
           "summary": "详情页不再显示精确 时限：mm:ss，改 约 X 分钟；精确值仍在 level.time 与开局档位。若 3★ 规划需要",
           "keywords": [
@@ -45702,8 +45702,8 @@
         {
           "anchor": "§14 橱窗说明行「N 色 · M 豆」（WXG-T-1179 · 2026-12-05 用户拍板）",
           "level": 2,
-          "startLine": 229,
-          "endLine": 236,
+          "startLine": 230,
+          "endLine": 237,
           "tokens": 340,
           "summary": "动机：§13 双标签只给档名与约时长，缺精确期望（用户 TODO-LV-03「详情页看不到这关要几色几豆」）。副标题追加",
           "keywords": [
@@ -81882,17 +81882,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 596236,
-      "lines": 16793,
-      "sha256": "dab4989fd249c3e85b1181fb812cc7437f8313f1f378a648f9af615dc52bc39e",
+      "tokens": 597599,
+      "lines": 16819,
+      "sha256": "b7df9166869fd62a745de44c40198b7a134584eaa7b4155d0aee92038a10893a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16794,
-          "tokens": 596219,
+          "endLine": 16820,
+          "tokens": 597583,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102587,22 +102587,56 @@
             "combo",
             "audio"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1287",
+          "level": 2,
+          "startLine": 16795,
+          "endLine": 16803,
+          "tokens": 438,
+          "summary": "名称：关卡详情橱窗珠面框加高（360×300 → 360×360，对齐主菜单橱窗比例）· 状态：✅ 完成（2026-12",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1288",
+          "level": 2,
+          "startLine": 16804,
+          "endLine": 16812,
+          "tokens": 518,
+          "summary": "名称：主菜单「开始游戏」目标改「解锁范围内第一个 0 星关」· 状态：✅ 完成（2026-12-14）",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1289",
+          "level": 2,
+          "startLine": 16813,
+          "endLine": 16820,
+          "tokens": 398,
+          "summary": "名称：暖木风通用悬浮提示 Toast 设计落地与无广告位 UI 统一收口 · 状态：✅ 完成（2026-12-14）",
+          "keywords": [
+            "WXG",
+            "Toast"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 180275,
-      "lines": 558,
-      "sha256": "bea63bf4a8ca829fb7fa38ec2bc3e01d4a1670495bc05ab72f72d2e344292a58",
+      "tokens": 181257,
+      "lines": 561,
+      "sha256": "6cd61f5281367e16fca4b7bcb9979b66823c8e634eaf9c0807305265488857b4",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 559,
-          "tokens": 180266,
+          "endLine": 562,
+          "tokens": 181248,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102615,8 +102649,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 529,
-          "endLine": 559,
+          "startLine": 532,
+          "endLine": 562,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

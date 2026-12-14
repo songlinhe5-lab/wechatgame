@@ -613,7 +613,10 @@ describe('WXG-T-1190 Scenario 3 · 主菜单「每日」纸钮、红点与 0 心
 describe('WXG-T-1190 Scenario 4 · 公平 1★ 时钟、1400ms 烫熨与零主线污染', () => {
   it('通关腿：tier=1 恒 1.00× 时钟、烫熨面板、仅当日新高上报；星/分/首通/录像/崩溃快照/存档逐字节不变', () => {
     const r = dailyRig({
-      starsByUid: { [DK[4]!]: 3, [DK[DAILY_IDX]!]: 3 },
+      // `[WXG-T-1288]` 主钮改「解锁范围内第一个 0 星关」⇒ 档需真实：前沿之前各关必有星
+      // （旧档只给 L5 星、L1–L4 空 ⇒ 前沿误落 L1）。L5 星账撤下 ⇒ 普通腿通关 L5 = 前沿关，
+      // 与原判据「进入 lastPlayed=L5」同落位；基线均在普通腿之后捕获，逐字节对拍不受影响。
+      starsByUid: { [DK[0]!]: 3, [DK[1]!]: 3, [DK[2]!]: 3, [DK[3]!]: 3, [DK[DAILY_IDX]!]: 3 },
       firstClearByUid: { [DK[4]!]: { elapsedMs: 84320, stars: 3, clearedAtMs: DAY_NOON } },
       settleBestByUid: { [DK[4]!]: 500 },
     }, { metaOverrides: { staminaCur: 8, coins: 100 } });
