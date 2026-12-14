@@ -16622,3 +16622,16 @@ tick 18.1  引 3.5  空 16.4 ms
 - Cocos 镜像经 `sync-framework-to-cocos.mjs` 自动清理：镜像源件 + 孤儿 `.meta` 一并删除（脚本红线：永不触碰 `.meta` 生成，仅清无主件）。
 
 **验证**：beads 全套 **185 文件 2766 绿**（含改动用例）；`framework:sync:check` 绿；全量 `verify` 见提交。
+
+## WXG-T-1270
+
+**标题**：阶段2首单：道具价格梯度落码(150/80/60)与从容一局交接包
+
+**状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14，Base `c20f4e25`）**
+
+**背景**：用户于 2026-12-14 完成《千面拼豆》一期上线全部 7 项拍板（方案 B 完整一期上线、店猫定名「咪豆」+ 首摸 5 豆、匠人订单仅给印章与徽记、印章册 16 枚精简版、备料单广告换任务开位级守卫、季节包上线后推、包 D 正式放弃），并启动阶段 2 核心玩法打磨首单。源码实证 `WXG-T-1228` 道具价格梯度（150/80/60）仅落变更单未落码（`tuning/gameplay.ts` 仍为 100），故与已拍板的 `WXG-T-1232` 从容一局（连败 2 次给 1★ 时钟 +20%、封顶 1★）合并为单交接包集中落码。
+
+**交付（规划端）**：
+- 一期上线总控路线图：`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（阶段 0–4 共 19 项可勾选总账与 7 项拍板锁死）。
+- 拍板回写与台账清洗：`production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md` §7/§8、`production/BACKLOG.md`、`production/TASKS.md`（结案包 D `1210/1213`、纠偏 `1194`、清理 `1229` 重复行）。
+- 跨 IDE 交接三件套：`production/specs/beads-phase2-powerup-price-and-calm-mode/{spec,tasks,checklist}.md`（零改 L0/框架与存档版本、零新增 `src/*.ts` 防 `.ts.meta` 债、`ui-golden` 默认 11 态零漂移、6 个新冻结常量全部标量化纳入 `check:frozen-values` A/B 面硬守）。

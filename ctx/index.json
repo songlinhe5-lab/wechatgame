@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "949acb0169d2ce5b862c996966821e5bb712e2db7de15fa398f6ae1e03a5b864",
+      "sha256": "2fbe16cd397d08b874124d08e5ca02e6aa077534356d3d7a15f272cc15b9b001",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 588193 16624 normal",
+          "summary": "1 production/TASKS-DETAIL.md 588659 16637 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5223,
       "lines": 159,
-      "sha256": "3828a6ab1814e8d1e5631ac6d595f9521bb8413494235385d8f9a7bfb76c5170",
+      "sha256": "b27c24494a4e1c884f6bd06c6ca7ed79e63de6a0c54464012657b0d4dbb8cdc0",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 548 行 / 175866 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 549 行 / 176308 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+549 · §待排（backlog，无号，立项时领取…=519+31",
+          "summary": "§WXG 任务台账（SSOT）=1+550 · §待排（backlog，无号，立项时领取…=520+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16624 行 / 588193 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16637 行 / 588659 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16625 · §WXG-T-1258=16427+13 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16638 · §WXG-T-1259=16440+10 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81796,17 +81796,17 @@
     },
     {
       "path": "production/BACKLOG.md",
-      "tokens": 13413,
-      "lines": 64,
-      "sha256": "69a66a3eb2a931e028379294ce8e3d53ebb55f5bc23d5c55e06bcd8679e74e46",
+      "tokens": 13308,
+      "lines": 63,
+      "sha256": "f9ecabfa078a28ab1a8263a93417792097d3d9403d8a8f333732309d4ac3cf83",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§未排期提案与留档（BACKLOG）",
           "level": 1,
           "startLine": 1,
-          "endLine": 65,
-          "tokens": 13400,
+          "endLine": 64,
+          "tokens": 13295,
           "summary": "从 production/TASKS.md 拆出（WXG-T-407，2026-10-26 用户裁「拆 BACKLOG ",
           "keywords": [
             "BACKLOG",
@@ -81821,17 +81821,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 588193,
-      "lines": 16624,
-      "sha256": "52d940700098c04b4de3046a1919afda5c5a14d3adb5da268b627f6d6b48a37a",
+      "tokens": 588659,
+      "lines": 16637,
+      "sha256": "cda9d986279a454e1ddcbde7ba9302b7d3b4dae4e8636ada5bbfc8d06fd3e36f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16625,
-          "tokens": 588176,
+          "endLine": 16638,
+          "tokens": 588643,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102406,22 +102406,33 @@
             "sample",
             "feature"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1270",
+          "level": 2,
+          "startLine": 16626,
+          "endLine": 16638,
+          "tokens": 463,
+          "summary": "标题：阶段2首单：道具价格梯度落码(150/80/60)与从容一局交接包",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 175866,
-      "lines": 548,
-      "sha256": "15a192a00ab36976023fbdd2573f9932a960373b81871401c5fe0a642d09b699",
+      "tokens": 176308,
+      "lines": 549,
+      "sha256": "5e4d872c6cb9cd0ecb36a368a1a3603bafae5364c419e89b610e04dd2237bcca",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 549,
-          "tokens": 175857,
+          "endLine": 550,
+          "tokens": 176299,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102434,8 +102445,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 519,
-          "endLine": 549,
+          "startLine": 520,
+          "endLine": 550,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -104746,9 +104757,9 @@
     },
     {
       "path": "production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md",
-      "tokens": 8561,
+      "tokens": 8810,
       "lines": 355,
-      "sha256": "de6e0c39f9d2274e7a12f91158076008ac2f64b38d27eb7e7596220ebdf9bc61",
+      "sha256": "111ab3116517d6a43fcd41fa66b322a90d184041eb61a658bf9e0f343672193d",
       "tier": "normal",
       "sections": [
         {
@@ -104756,7 +104767,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 356,
-          "tokens": 8539,
+          "tokens": 8789,
           "summary": "项目：games/beads · 性质：一期规划与拍板记录（§3 冻结常量仍须走变更单） · 日期：2026-12-10",
           "keywords": [
             "§3",
@@ -105055,7 +105066,7 @@
           "level": 2,
           "startLine": 270,
           "endLine": 324,
-          "tokens": 1588,
+          "tokens": 1738,
           "summary": "编号采用 TODO-P1-*（与 2026-12-01 规划同风格），并已一一对应登记至 production/BACK",
           "keywords": [
             "TODO",
@@ -105069,7 +105080,7 @@
           "level": 3,
           "startLine": 275,
           "endLine": 283,
-          "tokens": 263,
+          "tokens": 274,
           "summary": "TODO-P1-W1 WXG-T-1224 店猫美术规格：6 姿态 × 帧数 / 锚点 / 配饰挂点 / 分包预算（wx",
           "keywords": [
             "Track",
@@ -105083,7 +105094,7 @@
           "level": 3,
           "startLine": 284,
           "endLine": 293,
-          "tokens": 404,
+          "tokens": 454,
           "summary": "TODO-P1-S1 WXG-T-1228 道具价格梯度：bot 复跑 powerups-v2 §5.3 逐关「不赚豆」",
           "keywords": [
             "§5.3",
@@ -105099,7 +105110,7 @@
           "level": 3,
           "startLine": 294,
           "endLine": 304,
-          "tokens": 374,
+          "tokens": 415,
           "summary": "TODO-P1-E1 WXG-T-1233 经济再平衡提案落盘（本文 §5 → star-economy §17）+ 出",
           "keywords": [
             "§5",
@@ -105111,18 +105122,19 @@
           ]
         },
         {
-          "anchor": "§Track L · 活动节奏",
+          "anchor": "§Track L · 活动节奏（2026-12-14 拍板 D-10：上线后推）",
           "level": 3,
           "startLine": 305,
           "endLine": 312,
-          "tokens": 141,
+          "tokens": 176,
           "summary": "TODO-P1-L1 WXG-T-1239 季节包数据结构 season.ts（窗景 / 配饰 / 限定珠面 / 台垫 ",
           "keywords": [
             "Track",
             "TODO",
             "WXG",
             "season",
-            "活动节奏"
+            "活动节奏",
+            "拍板"
           ]
         },
         {
@@ -105145,8 +105157,8 @@
           "level": 2,
           "startLine": 325,
           "endLine": 343,
-          "tokens": 614,
-          "summary": "D-1 店猫正式爱称 豆花 / 橘团 / 咪豆 / 暂不命名（只叫「店猫」） ⏳ 待拍（推荐：豆花）",
+          "tokens": 713,
+          "summary": "D-1 店猫正式爱称 豆花 / 橘团 / 咪豆 / 暂不命名（只叫「店猫」） ✅ 已拍板（2026-12-14）：定名 ",
           "keywords": [
             "拍板状态清单"
           ]
@@ -105333,6 +105345,165 @@
             "WXG",
             "ADR",
             "变更记录"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
+      "tokens": 3163,
+      "lines": 91,
+      "sha256": "642c7b727f24ad06a3222d6f1b3d98c0f1d8815b004ebff8127df773b4671a91",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》1 期上线总控路线图（Master Launch Roadmap）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 92,
+          "tokens": 3141,
+          "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
+          "keywords": [
+            "Master",
+            "Launch",
+            "Roadmap",
+            "WXG",
+            "千面拼豆",
+            "期上线总控路"
+          ]
+        },
+        {
+          "anchor": "§0 已锁定核心拍板（2026-12-14 全量定案）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 28,
+          "tokens": 420,
+          "summary": "1 1 期目标口径 方案 B（完整一期首发）：走完阶段 1–4（真机摸底 → 核心玩法深度打磨 → 店猫/经济出口/16",
+          "keywords": [
+            "已锁定核心拍",
+            "全量定案"
+          ]
+        },
+        {
+          "anchor": "§1 阶段推进总览（把「核心玩法打磨」置于黄金窗口）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 44,
+          "tokens": 237,
+          "summary": "",
+          "keywords": [
+            "阶段推进总览",
+            "核心玩法打磨",
+            "置于黄金窗口"
+          ]
+        },
+        {
+          "anchor": "§2 可勾选执行清单（按阶段 → 重要性 → 任务量排序）",
+          "level": 2,
+          "startLine": 45,
+          "endLine": 85,
+          "tokens": 1866,
+          "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
+          "keywords": [
+            "可勾选执行清",
+            "按阶段",
+            "重要性",
+            "任务量排序"
+          ]
+        },
+        {
+          "anchor": "§阶段 0 · 外部资质并行线（立刻启动）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 52,
+          "tokens": 103,
+          "summary": "[ ] 0.1 TODO-PRE-01 〔P0 · 外部 · USER〕核销软著（全称 千面拼豆游戏软件 V1.0、简称",
+          "keywords": [
+            "TODO",
+            "PRE",
+            "USER",
+            "阶段",
+            "外部资质并行",
+            "立刻启动"
+          ]
+        },
+        {
+          "anchor": "§阶段 1 · 真机摸底与云环境保底（1–2 天）",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 58,
+          "tokens": 259,
+          "summary": "[ ] 1.1 WCA-01 + 云函数部署 〔P0 · S · USER〕① 经微信开发者工具 GUI 部署最新 ga",
+          "keywords": [
+            "WCA",
+            "USER",
+            "GUI",
+            "阶段",
+            "真机摸底与云",
+            "环境保底"
+          ]
+        },
+        {
+          "anchor": "§阶段 2 · ★ 核心玩法深度打磨（1–1.5 周，重中之重）",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 68,
+          "tokens": 661,
+          "summary": "[ ] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
+          "keywords": [
+            "WXG",
+            "Part",
+            "阶段",
+            "核心玩法深度",
+            "打磨",
+            "重中之重"
+          ]
+        },
+        {
+          "anchor": "§阶段 3 · 一期留存与经济闭环（1.5–2 周）",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 77,
+          "tokens": 475,
+          "summary": "[ ] 3.1 WXG-T-1234 (TODO-P1-E2) 〔P0 · M · 美术+工程〕装扮馆第二页签「台面垫」",
+          "keywords": [
+            "WXG",
+            "TODO",
+            "阶段",
+            "一期留存与经",
+            "济闭环"
+          ]
+        },
+        {
+          "anchor": "§阶段 4 · 首发封版、合规与提审上线（3–5 天）",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 85,
+          "tokens": 234,
+          "summary": "[ ] 4.1 TODO-SOC-06 + 全量真机回归 〔P0 · M · USER+QA〕正式号 + 真实同玩好友实",
+          "keywords": [
+            "TODO",
+            "SOC",
+            "USER",
+            "阶段",
+            "首发封版",
+            "合规与提审上"
+          ]
+        },
+        {
+          "anchor": "§3 明确剥离至「上线后 / 二期」的池子（不阻塞 1 期）",
+          "level": 2,
+          "startLine": 86,
+          "endLine": 92,
+          "tokens": 233,
+          "summary": "流量主广告全位接入：TODO-PRE-04 + TODO-AD-06（9 激励 + 1 插屏，达流量主门槛后回填 adU",
+          "keywords": [
+            "TODO",
+            "PRE",
+            "adU",
+            "明确剥离至",
+            "上线后",
+            "二期"
           ]
         }
       ]
@@ -142900,6 +143071,484 @@
           "startLine": 107,
           "endLine": 143,
           "tokens": 1611,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-powerup-price-and-calm-mode/checklist.md",
+      "tokens": 783,
+      "lines": 32,
+      "sha256": "f1a85d2fdd426ac3d185392c53ec66607639b3fde96d31c65800553b50e4e7a1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 阶段 2 首单——道具价格梯度落码（150/80/60）与从容一局",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 756,
+          "summary": "关联：production/specs/beads-phase2-powerup-price-and-calm-mode",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "phase2",
+            "powerup"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 10,
+          "tokens": 181,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零新增 games/beads/src//*.ts，",
+          "keywords": [
+            "§4",
+            "spec",
+            "games",
+            "beads",
+            "src",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L6 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 16,
+          "tokens": 147,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 25,
+          "tokens": 205,
+          "summary": "[ ] tests/powerup-price-and-calm-mode.test.ts 真输入链（K-038）覆盖全",
+          "keywords": [
+            "tests",
+            "powerup",
+            "price",
+            "and",
+            "calm",
+            "mode"
+          ]
+        },
+        {
+          "anchor": "§4 Cocos 镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 28,
+          "tokens": 23,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "Cocos",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 112,
+          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "productio",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-powerup-price-and-calm-mode/spec.md",
+      "tokens": 5442,
+      "lines": 209,
+      "sha256": "9ddbdea447d5a9a6db17b91e2040bae06404d5a721e39907e3d3340c95032f17",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§阶段 2 首单：道具价格梯度落码（150/80/60）与从容一局 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 210,
+          "tokens": 5417,
+          "summary": "Feature: beads-phase2-powerup-price-and-calm-mode",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "phase2",
+            "powerup",
+            "price"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 248,
+          "summary": "将 2026-12-10 已获用户拍板且经 207 关 Bot 仿真通过的两项核心玩法打磨落到生产代码：",
+          "keywords": [
+            "Why",
+            "Bot"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 47,
+          "tokens": 814,
+          "summary": "文档先行（AGENTS.md §4 + K-190）：",
+          "keywords": [
+            "§4",
+            "What",
+            "Changes",
+            "AGENTS"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 117,
+          "tokens": 2076,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 冻结常量（全部标量化，纳入 `check:frozen-values` A/B 面硬守）",
+          "level": 3,
+          "startLine": 50,
+          "endLine": 64,
+          "tokens": 269,
+          "summary": "均落点于 games/beads/src/config/tuning/gameplay.ts（经 config/tuni",
+          "keywords": [
+            "check:frozen-values",
+            "check",
+            "frozen",
+            "values",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 纯函数与核心逻辑契约",
+          "level": 3,
+          "startLine": 65,
+          "endLine": 90,
+          "tokens": 860,
+          "summary": "games/beads/src/config/tuning/gameplay.ts:",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "tuning",
+            "gameplay"
+          ]
+        },
+        {
+          "anchor": "§3.3 失败面板与视图契约（同源几何 + 金样零漂移）",
+          "level": 3,
+          "startLine": 91,
+          "endLine": 117,
+          "tokens": 886,
+          "summary": "games/beads/src/systems/fail-panel.ts:",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "systems",
+            "fail",
+            "panel"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 118,
+          "endLine": 168,
+          "tokens": 679,
+          "summary": "严格执行零新增 games/beads/src//*.ts 文件，规避无编辑器 .ts.meta 债。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "games",
+            "beads",
+            "src",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 122,
+          "endLine": 124,
+          "tokens": 15,
+          "summary": "games/beads/tests/powerup-price-and-calm-mode.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "powerup",
+            "price",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 125,
+          "endLine": 158,
+          "tokens": 479,
+          "summary": "文档与冻结真源：",
+          "keywords": [
+            "允许修改"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 159,
+          "endLine": 168,
+          "tokens": 139,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1）",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "明确禁止触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 169,
+          "endLine": 178,
+          "tokens": 213,
+          "summary": "❌ 不做菜单详情页/主界面入口的从容模式切换开关（仅在同关连败 2 次后的失败弹窗提供，减少菜单复杂度）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 179,
+          "endLine": 210,
+          "tokens": 947,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario 1: 道具价格梯度全链扣款与边界（Part A）",
+          "level": 3,
+          "startLine": 181,
+          "endLine": 184,
+          "tokens": 132,
+          "summary": "WHEN 玩家账号级永久免费次数已用尽，分别尝试购买 windowRestore / randomRestore / t",
+          "keywords": [
+            "Scenario",
+            "Part",
+            "WHEN",
+            "windowRestore",
+            "randomRestore",
+            "道具价格梯度"
+          ]
+        },
+        {
+          "anchor": "§Scenario 2: 从容一局触发条件与普通重开隔离（Part B 主路径）",
+          "level": 3,
+          "startLine": 185,
+          "endLine": 192,
+          "tokens": 224,
+          "summary": "WHEN 同一普通关第 1 次超时失败",
+          "keywords": [
+            "Scenario",
+            "Part",
+            "WHEN",
+            "从容一局触发",
+            "条件与普通重",
+            "开隔离"
+          ]
+        },
+        {
+          "anchor": "§Scenario 3: 从容一局 1★ 硬封顶与零额外奖励",
+          "level": 3,
+          "startLine": 193,
+          "endLine": 196,
+          "tokens": 123,
+          "summary": "WHEN 玩家在从容一局中以极快速度（实际用时远小于 3★ 线）通关",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "从容一局",
+            "硬封顶与零额",
+            "外奖励"
+          ]
+        },
+        {
+          "anchor": "§Scenario 4: 边界、模式隔离与结构硬顶",
+          "level": 3,
+          "startLine": 197,
+          "endLine": 202,
+          "tokens": 183,
+          "summary": "WHEN 关卡 time = 1100（如超长测试关）开启从容一局",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "time",
+            "边界",
+            "模式隔离与结",
+            "构硬顶"
+          ]
+        },
+        {
+          "anchor": "§Scenario 5: 崩溃恢复防绕过与老快照兼容",
+          "level": 3,
+          "startLine": 203,
+          "endLine": 206,
+          "tokens": 92,
+          "summary": "WHEN 玩家在从容一局中途触发 onPause 写崩溃快照并重启恢复，再以极快速度通关",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "onPause",
+            "崩溃恢复防绕",
+            "过与老快照兼"
+          ]
+        },
+        {
+          "anchor": "§Scenario 6: 金样零漂移与机械门全绿",
+          "level": 3,
+          "startLine": 207,
+          "endLine": 210,
+          "tokens": 79,
+          "summary": "WHEN 运行全量 ui-golden.test.ts、check:frozen-values、framework:sy",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "golden",
+            "test",
+            "check",
+            "frozen"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-powerup-price-and-calm-mode/tasks.md",
+      "tokens": 2826,
+      "lines": 80,
+      "sha256": "c04c3417a6fda664075ae56b9917dab965b3ef24b945bb27ed8dc7d53fdb2caf",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 阶段 2 首单——道具价格梯度落码（150/80/60）与从容一局",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 81,
+          "tokens": 2800,
+          "summary": "关联 Spec：production/specs/beads-phase2-powerup-price-and-calm",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "phase2"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 375,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 70,
+          "tokens": 2293,
+          "summary": "[ ] Task 1: 文档先行——同步 §3.5 / §3.6 / §3.7 冻结真源与变更单（v2.23）",
+          "keywords": [
+            "§3.5",
+            "§3.6",
+            "§3.7",
+            "Tasks",
+            "Task"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 77,
+          "tokens": 32,
+          "summary": "Task 2 depends on Task 1",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 78,
+          "endLine": 81,
+          "tokens": 38,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
