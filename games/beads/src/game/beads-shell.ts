@@ -57,6 +57,8 @@ import {
     powerupBuyPrice,
     setLiveDesignHeight,
     AUDIO_CLIP_BGM,
+    AD_UNAVAILABLE_HINT,
+    AD_UNAVAILABLE_HINT_MS,
     type MenuAnchors,
     type PowerupType,
 } from '../config/tuning.js';
@@ -113,7 +115,8 @@ import type { BeadsPalette } from '../view/palette.js';
 import type { PausePanelAction } from '../systems/pause-panel.js';
 import { importLatest, type HttpGet } from './level-import.js';
 import { UiRoot } from '../ui/ui-root.js';
-import type { UiDebugState } from '../ui/ui-host.js';
+import type { UiDebugState, UiToastState } from '../ui/ui-host.js';
+import type { ToastTone } from '../view/toast-view.js';
 import type { PlayPanelName } from '../view/view-model.js';
 import type { BeadsPhase } from './state.js';
 import { PhaseRouteBinder, type PhaseModal, type ShellScreen } from '../ui/phase-route-binder.js';
@@ -574,6 +577,12 @@ export class BeadsShell implements Game {
     private readonly _eventOffs: Array<() => void> = [];
     /** UI-25：UiRoot 的调试投影复用对象（与 `BeadsGame.debugState` 同口径）。 */
     private readonly _uiDebug: UiDebugState = { enabled: false, frameMs: 0, drawMs: 0, paintCalls: 0, commands: 0, phase: '', level: '', detail: '', tickMs: 0, engineDrawMs: 0, idleMs: 0, expanded: false, debugFlags: 0, breakdown: { vectorMs: 0, blitMs: 0, textMs: 0, scopeMs: 0, vectorCalls: 0, blitCalls: 0, textCalls: 0 } };
+    private readonly _uiToast: UiToastState = { text: '', tone: 'info', alpha: 0, dy: 0, largeText: false };
+    private _shellToastText = '';
+    private _shellToastTone: ToastTone = 'info';
+    private _shellToastTtlMs = 0;
+    private _shellToastElapsedMs = 0;
+    private _shellToastTotalMs = 0;
     /**
      * `[WXG-T-1108]` 上一渲染帧的壁钟（ms）。`0` = 尚无基准（首帧不采样）。
      * 只在 `buildRenderModel` 里推进 —— 那里每个渲染 tick 恰好被调一次。
@@ -716,6 +725,7 @@ export class BeadsShell implements Game {
                 }
                 return this._uiDebug;
             },
+            toastState: () => this._readToastState(),
         });
         // UI-50：路由栈与 UiRoot 共用同一 Navigator，栈即绘制源 —— 基础页路由的 `draw`
         // 闭包绑到两个视图入口（菜单腿消费 `play.palette`，换肤后两屏同帧一致）。
@@ -974,6 +984,7 @@ export class BeadsShell implements Game {
                 if (!this._refillPending) return;
                 this._refillPending = false;
                 emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.staminaRefill });
+                this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
             }),
         );
         // WXG-T-403 触觉反馈：订阅 game 衍生的 haptic:trigger 意图，gated by vibrateOn setting。
@@ -1172,6 +1183,17 @@ export class BeadsShell implements Game {
         }
         // UI-50：路由栈是唯一导航真源，每帧推进栈顶。
         this._uiRoot.update(dt);
+        if (this._shellToastText !== '') {
+            this._shellToastElapsedMs += dt * 1000;
+            if (this._shellToastTtlMs > 0) {
+                this._shellToastTtlMs = Math.max(0, this._shellToastTtlMs - dt * 1000);
+                if (this._shellToastTtlMs === 0) {
+                    this._shellToastText = '';
+                    this._shellToastElapsedMs = 0;
+                    this._shellToastTotalMs = 0;
+                }
+            }
+        }
         if (this._phase.screen === 'replay') {
             // EP15-S4：回放腿 —— 只推进影子时钟与传输带输入；play 冻结。
             this._replayPlayer?.tick(dt * 1000);
@@ -1714,6 +1736,32 @@ export class BeadsShell implements Game {
         if (services && styleId !== null) {
             emitIaaFunnel(services.events, 'error', { placement: BEADS_AD_PLACEMENTS.materialTrial, styleId });
         }
+        this._showShellToast(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
+    }
+
+    private _showShellToast(text: string, ttlMs: number, tone: ToastTone = 'info'): void {
+        this._shellToastText = text;
+        this._shellToastTone = tone;
+        this._shellToastTtlMs = ttlMs;
+        this._shellToastElapsedMs = 0;
+        this._shellToastTotalMs = ttlMs;
+    }
+
+    private _readToastState(): UiToastState {
+        if (this._shellToastText !== '') {
+            const out = this._uiToast;
+            out.text = this._shellToastText;
+            out.tone = this._shellToastTone;
+            out.largeText = this.play.largeText;
+            const enterT = this._shellToastElapsedMs >= 180 ? 1 : this._shellToastElapsedMs / 180;
+            const exitT = this._shellToastTotalMs > 0 && this._shellToastTtlMs < 220
+                ? Math.max(0, this._shellToastTtlMs / 220)
+                : 1;
+            out.alpha = enterT < exitT ? enterT : exitT;
+            out.dy = this.play.reduceMotion ? 0 : -6 * (1 - enterT) * (1 - enterT);
+            return out;
+        }
+        return this.play.toastState(this._uiToast);
     }
 
     /** 道具超限购买扣款（§3.6 v1.80）：豆子够则扣并放行，否则 false（play 侧只落轻提示）。 */

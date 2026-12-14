@@ -53,7 +53,7 @@ export const PLAY_SHARD_FIELDS = [
     'showLocateHint',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
-    'powerupFreeUses', 'powerupHint',
+    'powerupFreeUses', 'powerupAdUsable', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
     'onboarding', 'onboardingStep', 'hintRow', 'hintCol', 'guideSlot',
     // 契约内嵌的只读 tuning 引用（各片共用，投影 ⛔ 不重写，仅构造期注入）。
@@ -68,7 +68,7 @@ export const PANEL_SHARD_FIELDS = [
     'finishPanelModalState', 'sprintSettleModalState',
     'failModalState', 'failProgress',
     'buyConfirmModalState', 'buyConfirmProgress',
-    'buyConfirmPrice', 'buyConfirmBalance',
+    'buyConfirmPrice', 'buyConfirmBalance', 'buyConfirmAdUsable',
     'clearPanelVisible',
     'clearStars', 'clearStarsShown', 'clearStarPopScale',
     'clearElapsed',
@@ -90,7 +90,7 @@ export const PANEL_SHARD_FIELDS = [
     // `[WXG-T-1270]` 失败面板「从容一局」钮可见门（真源 = `BeadsGame.calmOfferAvailable` ⇒ 面板片）。
     'calmOfferAvailable',
     // `[WXG-T-1248]` 托管激励日限余量（真源 = `BeadsGame.assistAdsLeft` ⇒ 面板片：暂停钮副文案消费）。
-    'assistAdsLeft',
+    'assistAdsLeft', 'assistAdUsable',
     // `[WXG-T-432]` S-3 好友榜面板只读视图（真源 = `RankPanel.view()`）⇒ 面板侧。
     'rankPanel',
 ] as const;

@@ -109,3 +109,26 @@ export const PLAY_PLAN_D_TOKENS = {
     /** 未解锁预览行渐变蒙版基色（深胡桃，与 `trayInnerBg` 同族更深一档）。 */
     previewMask: '#261306',
 } as const;
+
+/**
+ * 通用悬浮提示（Toast）暖木作坊风色单源（Figma `PBIK3RbfGlfzFsAnd97ZsP` 页「通用提示 · Toast 规范」`791:94`）。
+ * 落 `config/` 而非 `view/palette.ts`：同 `WOOD_CONTROL_INK` 的理由——色表锁冻结 `palette.ts`。
+ */
+export const WOOD_TOAST_INK = {
+    bgTop: '#5E3619',
+    bgMid: '#4B2810',
+    bgBot: '#3A1D0A',
+    borderDefault: '#D9A24E',
+    borderSuccess: '#74D688',
+    borderError: '#FF7C6B',
+    highlightTop: '#F2C78F',
+    shadow: '#1F0D03',
+    text: '#FFFAED',
+    textShadow: '#3B1F08',
+    badgeWarningBg: '#FFD65A',
+    badgeInfoBg: '#E6CFA8',
+    badgeSuccessBg: '#4CC366',
+    badgeErrorBg: '#FF7C6B',
+    badgeDarkGlyph: '#3B1F08',
+    badgeLightGlyph: '#FFFAED',
+} as const;

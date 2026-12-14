@@ -12,6 +12,7 @@ import { Navigator, UI_DEBUG_SCOPE_ID, clamp01, type Route } from '@wxgame/frame
 import type { RenderModelBuilder } from '@wxgame/framework';
 import { DESIGN_W, liveDesignHeight } from '../config/tuning.js';
 import { drawPerfOverlay } from '../view/debug-layer.js';
+import { drawToast } from '../view/toast-view.js';
 import { UI_SCRIM, scrimFill, type UiScrimRgb } from '../view/ui-theme.js';
 import type { BeadsPalette } from '../view/palette.js';
 import type { UiHost } from './ui-host.js';
@@ -129,6 +130,12 @@ export class UiRoot {
             } else {
                 route.draw(builder);
             }
+        }
+        const toast = this._host.toastState?.();
+        if (toast !== undefined && toast.text !== '' && toast.alpha > 0.01) {
+            builder.beginContainer('toast');
+            drawToast(builder, toast.text, toast.tone, toast.alpha, toast.dy, toast.largeText);
+            builder.endContainer();
         }
         const d = this._host.debugState();
         // `[ADR-0033 §S1]` 调试层走**恒置顶容器**（`bindings.ts` 把它登记为 `topMost`）⇒

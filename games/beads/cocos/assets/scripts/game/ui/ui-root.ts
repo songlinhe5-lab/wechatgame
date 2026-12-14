@@ -12,6 +12,7 @@ import { Navigator, UI_DEBUG_SCOPE_ID, clamp01, type Route } from '../../framewo
 import type { RenderModelBuilder } from '../../framework/index';
 import { DESIGN_W, liveDesignHeight } from '../config/tuning';
 import { drawPerfOverlay } from '../view/debug-layer';
+import { drawToast } from '../view/toast-view';
 import { UI_SCRIM, scrimFill, type UiScrimRgb } from '../view/ui-theme';
 import type { BeadsPalette } from '../view/palette';
 import type { UiHost } from './ui-host';
@@ -129,6 +130,12 @@ export class UiRoot {
             } else {
                 route.draw(builder);
             }
+        }
+        const toast = this._host.toastState?.();
+        if (toast !== undefined && toast.text !== '' && toast.alpha > 0.01) {
+            builder.beginContainer('toast');
+            drawToast(builder, toast.text, toast.tone, toast.alpha, toast.dy, toast.largeText);
+            builder.endContainer();
         }
         const d = this._host.debugState();
         // `[ADR-0033 §S1]` 调试层走**恒置顶容器**（`bindings.ts` 把它登记为 `topMost`）⇒

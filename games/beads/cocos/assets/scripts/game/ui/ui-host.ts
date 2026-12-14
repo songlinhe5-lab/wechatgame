@@ -7,6 +7,16 @@
  */
 
 import type { DrawCostBreakdown } from '../../framework/index';
+import type { ToastTone } from '../view/toast-view';
+
+/** 通用悬浮提示（Toast）的宿主投影；复用同一写槽，热路径零分配。 */
+export interface UiToastState {
+    text: string;
+    tone: ToastTone;
+    alpha: number;
+    dy: number;
+    largeText: boolean;
+}
 
 /** 调试投影里可逐字段覆写的分段槽（来源只读，写入的是本对象自己的副本，零分配）。 */
 export type DebugDrawBreakdown = { -readonly [K in keyof DrawCostBreakdown]: DrawCostBreakdown[K] };
@@ -75,4 +85,6 @@ export interface UiHost {
      * UI 根只读不回写。
      */
     debugState(): UiDebugState;
+    /** 可选：当前通用悬浮提示投影（缺省不画）。实现方复用同一写槽，零分配。 */
+    toastState?(): UiToastState;
 }

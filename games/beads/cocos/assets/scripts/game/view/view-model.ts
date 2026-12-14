@@ -371,7 +371,7 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
       // 方案 A 托管钮：位图腿 = `pauseAssistBg`（456×112；余 0 且未托管 α0.55 弱化）；
       // 缺图腿 = 奶油枫木金边药丸（`WOOD_CONTROL_INK.linenBg` + `amberTabBorder` 2.5px）。
       const tex = DIALOG_CONTENT_TEXTURES.pauseAssistBg;
-      const dim = snap.assistAdsLeft <= 0 && snap.assist !== 'bot';
+      const dim = (!snap.assistAdUsable || snap.assistAdsLeft <= 0) && snap.assist !== 'bot';
       if (menuBitmapReady(tex)) {
         b.blit(tex, bx, by, bw, bh, dim ? { alpha: 0.55 } : undefined);
       } else {
@@ -409,7 +409,7 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
         align: 'left',
         baseline: 'middle',
       });
-      b.text(textX, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), pauseAssistSubLabel(snap.assist, snap.assistAdsLeft), {
+      b.text(textX, by + bh - frameLen(geo, PAUSE_BTN.assist.subCyDown), !snap.assistAdUsable && snap.assist !== 'bot' ? '暂未开放' : pauseAssistSubLabel(snap.assist, snap.assistAdsLeft), {
         fill: palette.pauseAssistSubInk,
         font: frameFont(geo, UI_FONT.plateSub),
         align: 'left',
@@ -521,6 +521,10 @@ const BUY_ROW_BTNS: MutableDialogButtonSpec[] = [
   { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
+/** 无广告位时仅保留单钮「豆子购买」。 */
+const BUY_ROW_1_BTN: MutableDialogButtonSpec[] = [
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+];
 /** `T-Fix-02`：内容腿槽位（价格 / 余额数字同帧消费）。 */
 let _buyPrice = 0;
 /** `[WXG-T-1262]` 余额读数槽位（`snap.buyConfirmBalance` 同帧抄写，热路径零分配）。 */
@@ -548,21 +552,30 @@ function drawBuyConfirmContent(b: RenderModelBuilder, content: DialogBox, geo: M
 function drawBuyConfirm(builder: RenderModelBuilder, snap: BeadsSnapshot, palette: BeadsPalette): void {
   const price = snap.buyConfirmPrice;
   if (price <= 0) return;
-  BUY_ROW_BTNS[0]!.label = COPY_TOKENS.btn_watch_ad_label;
-  BUY_ROW_BTNS[0]!.pressed = snap.pressedButton === 'buy-ad';
-  BUY_ROW_BTNS[1]!.label = COPY_TOKENS.btn_buy_coins_label;
-  BUY_ROW_BTNS[1]!.pressed = snap.pressedButton === 'buy-confirm';
+  const adUsable = snap.buyConfirmAdUsable;
+  let btns: MutableDialogButtonSpec[];
+  if (adUsable) {
+    BUY_ROW_BTNS[0]!.label = COPY_TOKENS.btn_watch_ad_label;
+    BUY_ROW_BTNS[0]!.pressed = snap.pressedButton === 'buy-ad';
+    BUY_ROW_BTNS[1]!.label = COPY_TOKENS.btn_buy_coins_label;
+    BUY_ROW_BTNS[1]!.pressed = snap.pressedButton === 'buy-confirm';
+    btns = BUY_ROW_BTNS;
+  } else {
+    BUY_ROW_1_BTN[0]!.label = COPY_TOKENS.btn_buy_coins_label;
+    BUY_ROW_1_BTN[0]!.pressed = snap.pressedButton === 'buy-confirm';
+    btns = BUY_ROW_1_BTN;
+  }
   _buyPrice = price;
   _buyBalance = snap.buyConfirmBalance;
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('short', 2, true),
+    computeDialogLayout('short', adUsable ? 2 : 1, true),
     {
       titleKey: 'buyConfirm',
       title: COPY_TOKENS.powerup_buy_confirm_title,
       closePressed: snap.pressedButton === 'buy-close',
-      buttons: BUY_ROW_BTNS,
+      buttons: btns,
       contentFrame: true,
       clipContent: true,
       modalState: snap.buyConfirmModalState,

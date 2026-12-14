@@ -16809,3 +16809,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **镜像**：`cocos/assets/scripts/game/game/beads-shell.ts` 同批同步（仅 import 后缀差异，正文逐字节一致）。
 - **判据**：`menu-start-resume.test.ts`——新增「回放旧关（lastPlayed=L1 已通关）⇒ startGame 进前沿 0 星关 L3」用例；原「通关→直推新解锁关」用例补真实星账前缀后仍绿；`daily-challenge.test.ts` Scenario 4 合成档补 L1–L4 星账（前沿之前必有星 = 真实档不变量），普通腿落位 L5 原语义保持，27/27 绿。
 - **回归**：`beads-shell` 32 例、`positive-iaa` 25 例、`detail-pause-assist` 25 例、`poster-share` 22 例全绿；`verify` 全量见台账提交记录。
+
+## WXG-T-1289
+
+- **名称**：暖木风通用悬浮提示 Toast 设计落地与无广告位 UI 统一收口 · **状态**：✅ 完成（2026-12-14）
+- **缘由**：原点击广告失败提示 `AD_UNAVAILABLE_HINT` 仅在 `play-page.ts` 底部 `y=24` 绘制裸文本（侵入 `SAFE_BOTTOM_H=68` 且菜单/弹窗不可见）；同时首包未配 `adUnitId` 时，托盘「扩展」与道具「看视频」仍暴露入口导致点击弹出暂不可用提示。
+- **Figma 设计**：在 `PBIK3RbfGlfzFsAnd97ZsP` 新增 `通用提示 · Toast 规范`（`791:71`，组件集 `791:94`），按方案 D 暖木作坊风设计深胡桃木渐变胶囊 + 语义角标（`Warning` / `Info` / `Success` / `Error`），悬浮于 `y_up=236` 避让底部安全区与道具带。
+- **工程落地**：新增 `wood-palette.ts::WOOD_TOAST_INK` 与 `view/toast-view.ts::drawToast()`；`UiHost`/`UiRoot` 新增独立置顶 `toast` 容器；`BeadsGame` 与 `BeadsShell` 统一输出淡入/淡出状态；移除 `play-page.ts` 原 `y=24` 裸文本；将 `trayExpand`、`powerupAdUsable`/`buyConfirmAdUsable`、`assistAdUsable` 全部收口至 `isPlacementAdUsable` UI 屏蔽门控，首包未配位时隐藏/退化入口。
+- **验证**：`tsc --noEmit` 0 错、`check:arch` 0 违例、`framework:sync` 同步、定向 11 套件 201/201 绿（含 `toast-view.test.ts` 5/5）。

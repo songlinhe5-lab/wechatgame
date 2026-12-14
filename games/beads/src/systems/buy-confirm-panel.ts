@@ -59,34 +59,52 @@ export function rectContains(r: BuyConfirmRect, x: number, y: number): boolean {
   return x >= r.xMin && x <= r.xMax && y >= r.yMin && y <= r.yMax;
 }
 
-let _layout: BuyConfirmLayout | null = null;
-let _layoutH = -1;
+let _layout2: BuyConfirmLayout | null = null;
+let _layout2H = -1;
+let _layout1: BuyConfirmLayout | null = null;
+let _layout1H = -1;
 
 /**
- * 静态几何（按 `liveDesignHeight()` 缓存失效 ⇒ 热路径零分配）。
+ * 静态几何（按 `liveDesignHeight()` + `adUsable` 缓存失效 ⇒ 热路径零分配）。
  */
-export function buyConfirmLayout(): BuyConfirmLayout {
+export function buyConfirmLayout(adUsable = true): BuyConfirmLayout {
   const h = liveDesignHeight();
-  if (_layout && _layoutH === h) return _layout;
-  const dlg = computeDialogLayout('short', 2, true);
+  if (adUsable) {
+    if (_layout2 && _layout2H === h) return _layout2;
+    const dlg = computeDialogLayout('short', 2, true);
+    const content = dlg.content;
+    _layout2 = {
+      panel: boxToRect(dlg.plate),
+      buttons: [
+        { id: 'buy-ad', rect: boxToRect(dlg.buttons[0]!.hit) },
+        { id: 'buy-confirm', rect: boxToRect(dlg.buttons[1]!.hit) },
+      ],
+      titleY: dlg.titleCenter.cy,
+      priceY: content.y + content.h / 2,
+      closeRect: boxToRect(dlg.closeHit!),
+    };
+    _layout2H = h;
+    return _layout2;
+  }
+  if (_layout1 && _layout1H === h) return _layout1;
+  const dlg = computeDialogLayout('short', 1, true);
   const content = dlg.content;
-  _layout = {
+  _layout1 = {
     panel: boxToRect(dlg.plate),
     buttons: [
-      { id: 'buy-ad', rect: boxToRect(dlg.buttons[0]!.hit) },
-      { id: 'buy-confirm', rect: boxToRect(dlg.buttons[1]!.hit) },
+      { id: 'buy-confirm', rect: boxToRect(dlg.buttons[0]!.hit) },
     ],
     titleY: dlg.titleCenter.cy,
     priceY: content.y + content.h / 2,
     closeRect: boxToRect(dlg.closeHit!),
   };
-  _layoutH = h;
-  return _layout;
+  _layout1H = h;
+  return _layout1;
 }
 
-/** 命中（模态：底双钮分别为看视频/豆子购买，右上叉为取消；板外返回 null）。 */
-export function hitBuyConfirm(x: number, y: number): BuyConfirmAction | null {
-  const layout = buyConfirmLayout();
+/** 命中（模态：底双钮/单钮，右上叉为取消；板外返回 null）。 */
+export function hitBuyConfirm(x: number, y: number, adUsable = true): BuyConfirmAction | null {
+  const layout = buyConfirmLayout(adUsable);
   if (rectContains(layout.closeRect, x, y)) return 'buy-cancel';
   for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;

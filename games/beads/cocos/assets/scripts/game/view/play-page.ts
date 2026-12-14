@@ -2724,34 +2724,27 @@ function drawPowerupBand(
                 baseline: 'middle',
             });
             builder.endContainer();
-        } else if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
-            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, badgeSize, badgeSize);
-        } else {
-            builder.rect(badgeX, badgeY, badgeSize, badgeSize, {
-                fill: palette.adBadge,
-                radius: POWERUP_BADGE_RADIUS + 2,
-            });
-            const bx = badgeX + badgeSize / 2;
-            const by = badgeY + badgeSize / 2;
-            const edge = POWERUP_BADGE_GLYPH_EDGE;
-            builder.polygon(
-                [bx - edge / 2, by - edge / 2, bx - edge / 2, by + edge / 2, bx + edge / 2, by],
-                { fill: POWERUP_BADGE_GLYPH },
-            );
+        } else if (snap.powerupAdUsable) {
+            if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+                builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, badgeX, badgeY, badgeSize, badgeSize);
+            } else {
+                builder.rect(badgeX, badgeY, badgeSize, badgeSize, {
+                    fill: palette.adBadge,
+                    radius: POWERUP_BADGE_RADIUS + 2,
+                });
+                const bx = badgeX + badgeSize / 2;
+                const by = badgeY + badgeSize / 2;
+                const edge = POWERUP_BADGE_GLYPH_EDGE;
+                builder.polygon(
+                    [bx - edge / 2, by - edge / 2, bx - edge / 2, by + edge / 2, bx + edge / 2, by],
+                    { fill: POWERUP_BADGE_GLYPH },
+                );
+            }
         }
 
         // 卡下方标签：深胡桃木色 linenText。
         builder.text(x + w / 2, powerupLabelY(), POWERUP_LABELS[type], {
             fill: withAlpha(WOOD_CONTROL_INK.linenText, free ? 1 : 0.75),
-            font: bodyFont(snap.largeText, 'sub'),
-            align: 'center',
-            baseline: 'middle',
-        });
-    }
-    if (snap.powerupHint) {
-        // 占位轻提示（§2.6）：置于道具带最下方，不遮挡标签。
-        builder.text(DESIGN_W / 2, 24, snap.powerupHint, {
-            fill: withAlpha(palette.text, 0.75),
             font: bodyFont(snap.largeText, 'sub'),
             align: 'center',
             baseline: 'middle',

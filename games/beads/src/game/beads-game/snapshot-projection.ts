@@ -102,9 +102,12 @@ export interface SnapshotSource {
     readonly layout: GridLayout;
     readonly board: BoardCameraController;
     readonly tray: Tray;
+    readonly trayCanExpand: boolean;
     readonly powerups: PowerupSystem;
+    readonly powerupAdUsable: boolean;
     readonly powerupHint: string;
     readonly pendingBuy: PowerupType | null;
+    readonly buyConfirmAdUsable: boolean;
     /** `[WXG-T-1262]` 购买确认弹窗余额读数（真源 = shell 注入的 `getPowerupBalance`）。 */
     readonly powerupBalance: number;
     readonly clearPanel: ClearPanel;
@@ -162,6 +165,7 @@ export interface SnapshotSource {
     readonly calmOfferAvailable: boolean;
     /** `[WXG-T-1248]` 今日托管激励余量（真源 = `BeadsGame.assistAdsLeft`）。 */
     readonly assistAdsLeft: number;
+    readonly assistAdUsable: boolean;
     readonly failHint: string;
     readonly failConfirming: boolean;
     readonly beadLod: boolean;
@@ -333,6 +337,7 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.powerupFreeUses.windowRestore = src.powerups.freeUses('windowRestore');
     s.powerupFreeUses.randomRestore = src.powerups.freeUses('randomRestore');
     s.powerupFreeUses.trayRestore = src.powerups.freeUses('trayRestore');
+    s.powerupAdUsable = src.powerupAdUsable;
     s.powerupHint = src.powerupHint;
 
     // Tray slots (rebuild on capacity change, i.e. expansion).
@@ -351,8 +356,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         if (slot.state !== 'free' && slot.colorIdx > 0) trayColorMask |= 1 << slot.colorIdx;
     }
     s.trayExpanded = src.tray.expanded;
-    // [WXG-T-1189] 禅意锁 12 槽 ⇒ 扩槽钮不画不可点。
-    s.trayCanExpand = src.mode === 'zen' ? false : src.tray.canExpand;
+    // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不画不可点。
+    s.trayCanExpand = src.trayCanExpand;
     s.traySelected = src.tray.selectedSlot;
     // v2.0 统一选择锚 · board 侧（E2）：E6 据此画错位珠高亮；-1 = 无。
     // 与 traySelected 三值互斥（input-control §2.1），至多一侧 ≥ 0。
@@ -457,6 +462,7 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.buyConfirmPrice = src.pendingBuy ? powerupBuyPrice(src.pendingBuy) : 0;
     // `[WXG-T-1262]` 余额读数同门控（`powerups-v2 §2.6`：面板须显示单价与余额）。
     s.buyConfirmBalance = src.pendingBuy ? src.powerupBalance : 0;
+    s.buyConfirmAdUsable = src.buyConfirmAdUsable;
 
     // S7 结算·过关面板（ux-spec §3.4 v1.41）：数据进快照，视图只读。
     // `[WXG-T-947]` 面板 = 静态卡 ⇒ 进度 / 可点 / 品质分 / 剩余/道具/动作 / 发豆原因
@@ -539,6 +545,7 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.watchingAd = src.watchingAd;
     // `[WXG-T-1248]` 托管激励日限余量（暂停面板副文案真源；未注入句柄 = 满额兼容档）。
     s.assistAdsLeft = src.assistAdsLeft;
+    s.assistAdUsable = src.assistAdUsable;
     s.failHint = src.failHint;
     s.failConfirming = src.failConfirming;
     s.failOverlayActive = src.machine.current === 'game-over' && src.mode === 'normal';
