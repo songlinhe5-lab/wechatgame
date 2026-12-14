@@ -73,6 +73,21 @@ pnpm run build:cocos
 | 3.9 | `bot-assist` | 暂停页托管启动 | [待实测] |
 | 3.10 | `natural-break`（插屏） | 自然断点频控三闸 | [待实测] |
 
+### §3-A 方案 A 空位降级预期（WXG-T-1268 真机裁定 A，2026-12-14 代码审计收口）
+
+真机空位形态（`adUnitId` 全空）逐位预期。单源守卫 = `games/beads/src/config/ad-placements.ts::isPlacementAdUsable`
+（位级查 `capabilities.ads.isPlacementEnabled`；API 存在 ≠ 位可用）。预期 ≠ 实测，实测读数仍按 §5 回填：
+
+| 逻辑位 | 未配位预期（实现口径） | 死入口验收 |
+|---|---|---|
+| `fail-continue` | 复活钮**不渲染**、只出「重试」（WXG-T-470 X-07 真机生效版）；「即将开放」提示仅在已配位但拉取失败时可达 | 屏上无复活钮 |
+| `clear-double-coins` | 结算 2× 钮**不渲染**（自有位守卫收拢） | 结算页无 2× 钮 |
+| `stamina-refill` | 0 心点「开始」⇒ 弹体力不足弹窗（加心钮禁用档 + 等恢复），无假广告请求零漏斗噪音 | 点开始有弹窗反馈 |
+| `tray-expand` / `powerup-*` | 入口保留，点击 = 「广告暂不可用」轻提示（提示型降级，有反馈非死钮） | 点击出提示 |
+| `material-trial` | 试用曝光与确认钮**不渲染**（既有守卫，WXG-T-1191 T-Fix-04） | 装扮馆无试用入口 |
+| `bot-assist` | 托管钮保留，点击 = 错误腿统一轻提示 | 点击出提示 |
+| `natural-break`（插屏） | 自动触发 no-op（方案 A 裁定实测口径不变） | 断点无弹插屏 |
+
 ## §4 Pass 4 · 真机性能与倒计时校准（TODO-DEV-01..03）
 
 | # | 验收项 | 判据来源 | 结果 |

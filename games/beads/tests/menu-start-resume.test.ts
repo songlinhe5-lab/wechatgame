@@ -10,6 +10,7 @@ import { BeadsGame } from '../src/game/beads-game.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { LEVELS, levelIdentityKeys } from '../src/config/levels.js';
+import { isPlacementAdUsable } from '../src/config/ad-placements.js';
 
 const SAVE = 'test.startresume.save';
 const META = 'test.startresume.meta';
@@ -35,7 +36,13 @@ function fillBoard(game: BeadsGame): void {
   }
 }
 
-function rig(saveOverrides: Record<string, unknown> = {}) {
+interface RigOpts {
+  /** 真机空位形态：isMiniGame + 能力位声明齐但 `isPlacementEnabled` 恒 false（方案 A）。 */
+  readonly emptyMiniGameAds?: boolean;
+  readonly staminaCur?: number;
+}
+
+function rig(saveOverrides: Record<string, unknown> = {}, opts: RigOpts = {}) {
   const platform = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
   const shareCalls: ShareOptions[] = [];
   const rewardedAd: RewardedAdProvider = {
@@ -43,25 +50,32 @@ function rig(saveOverrides: Record<string, unknown> = {}) {
     onRewarded() { return () => {}; }, onClose() { return () => {}; },
     onError() { return () => {}; }, destroy() {},
   };
-  const services: GameServices = {
+  const services = {
     events: new EventBus<EventMap>(), input: new InputManager(),
     storage: platform.createStorage(),
     audio: new AudioScheduler(new NullAudioBackend()),
     rng: createRng('start-resume-test'), viewport: new Viewport(750, 1334),
-    assets: new NullAssetProvider(), platform: platform.info,
+    assets: new NullAssetProvider(),
+    platform: opts.emptyMiniGameAds ? { ...platform.info, isMiniGame: true } : platform.info,
     rewardedAd,
     share: (o?: ShareOptions) => { shareCalls.push(o ?? {}); },
-  };
+    // 空位桩：位级守卫（isPlacementEnabled）全 false；其余方法不在被测路径上。
+    ...(opts.emptyMiniGameAds
+      ? { capabilities: { ads: { isPlacementEnabled: () => false } } }
+      : {}),
+  } as unknown as GameServices;
   services.storage.set(SAVE, JSON.stringify({
     ...defaultBeadsSave(), runs: 4, onboarded: true, ...saveOverrides,
   }));
-  services.storage.set(META, JSON.stringify({ ...defaultBeadsMeta(), staminaCur: 8 }));
+  services.storage.set(META, JSON.stringify({
+    ...defaultBeadsMeta(), staminaCur: opts.staminaCur ?? 8,
+  }));
   const shell = new BeadsShell({
     clock: () => NOW, initialScreen: 'menu', metaKey: META,
     play: { saveKey: SAVE, noBootAssembly: true },
   });
   shell.init(services);
-  return { shell, storage: services.storage, shareCalls };
+  return { shell, storage: services.storage, services, shareCalls };
 }
 
 describe('主钮续玩位（真机反馈 2026-12-14）：过关回菜单后「开始游戏」直推新解锁关', () => {
@@ -79,5 +93,46 @@ describe('主钮续玩位（真机反馈 2026-12-14）：过关回菜单后「�
     shell.startGame();
     // 修复前：重进已通关（载入关 `_levelIndex` 停在 1）；修复后：直推续玩位 2
     expect(shell.play.levelIndex).toBe(2);
+  });
+});
+
+function metaView(shell: BeadsShell): Record<string, unknown> {
+  return (shell as unknown as { _metaViewData(): Record<string, unknown> })._metaViewData();
+}
+
+describe('WXG-T-1268 · 方案 A 空位降级（真机裁定 A「无死入口」）', () => {
+  const emptyAds = {
+    platform: { isMiniGame: true },
+    rewardedAdAvailable: true,
+    capabilities: { ads: { isPlacementEnabled: () => false } },
+  } as never;
+
+  it('位级守卫单源：空位 / 显式无 API ⇒ false；未声明能力（Node/Web）与无宿主 ⇒ true', () => {
+    const miniEmpty = { platform: { isMiniGame: true }, capabilities: { ads: { isPlacementEnabled: () => false } } };
+    const miniConfigured = { platform: { isMiniGame: true }, capabilities: { ads: { isPlacementEnabled: () => true } } };
+    const explicitNone = { rewardedAdAvailable: false };
+    const nodeHost = { platform: { isMiniGame: false } };
+    expect(isPlacementAdUsable(miniEmpty as never, 'x')).toBe(false);
+    expect(isPlacementAdUsable(miniConfigured as never, 'x')).toBe(true);
+    expect(isPlacementAdUsable(explicitNone as never, 'x')).toBe(false);
+    expect(isPlacementAdUsable(nodeHost as never, 'x')).toBe(true);
+    expect(isPlacementAdUsable(null, 'x')).toBe(true);
+    expect(isPlacementAdUsable(emptyAds, 'x')).toBe(false); // rewardedAdAvailable=true 但位级空 ⇒ 仍 false
+  });
+
+  it('真机空位：0 心点「开始」弹体力不足弹窗（禁用加心钮投影），不拉假广告', () => {
+    const r = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] }, { emptyMiniGameAds: true, staminaCur: 0 });
+    expect(r.shell.startGame()).toBe(false);
+    expect(r.shell.overlay, '0 心 + 空位 ⇒ 体力不足弹窗反馈，而非无声死点击').toBe('stamina-empty');
+    expect(r.shell.play.levelIndex).toBe(1); // 未进关
+    expect(metaView(r.shell).heartAdsLeft, '空位 ⇒ 投影 0 ⇒ 加心钮走既有禁用腿').toBe(0);
+  });
+
+  it('真机空位：扩槽点击 = 提示型降级（false + 无异常），已配位宿主不弹体力窗直接拉广告腿', () => {
+    const r = rig({}, { emptyMiniGameAds: true });
+    expect(r.shell.play.requestTrayExpand()).toBe(false);
+    const r2 = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] }, { staminaCur: 0 });
+    expect(r2.shell.startGame()).toBe(false);
+    expect(r2.shell.overlay, 'Node/未声明能力宿主保演示语义（直接广播腿，无弹窗）').toBe('none');
   });
 });

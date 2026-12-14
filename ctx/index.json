@@ -119730,17 +119730,17 @@
     },
     {
       "path": "production/release/beads/wechat-device-acceptance-runbook.md",
-      "tokens": 2492,
-      "lines": 104,
-      "sha256": "b1da7186383bb84555b664b83908c40d42c0563a705484009985e5b1084790a1",
+      "tokens": 2918,
+      "lines": 119,
+      "sha256": "e607ab8a3b6ae9f8e6de80f7d8c7ef0b5b2a80541d5b91691d238bad6a716c6a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§微信真机验收总控单（beads · `WXG-T-1264`）",
           "level": 1,
           "startLine": 1,
-          "endLine": 105,
-          "tokens": 2475,
+          "endLine": 120,
+          "tokens": 2901,
           "summary": "统一收口 production/plans/2026-12-01-minigame-platform-capabilit",
           "keywords": [
             "WXG-T-1264",
@@ -119803,8 +119803,8 @@
           "anchor": "§3 Pass 3 · 广告全位验收（TODO-AD-06 · 9 激励 + 1 插屏）",
           "level": 2,
           "startLine": 59,
-          "endLine": 75,
-          "tokens": 234,
+          "endLine": 90,
+          "tokens": 660,
           "summary": "逐位验证：音频暂停/恢复成对、仅 isEnded === true 发奖、日上限/频控生效、adUnitId 注入正确。",
           "keywords": [
             "§3",
@@ -119816,10 +119816,26 @@
           ]
         },
         {
+          "anchor": "§3-A 方案 A 空位降级预期（WXG-T-1268 真机裁定 A，2026-12-14 代码审计收口）",
+          "level": 3,
+          "startLine": 76,
+          "endLine": 90,
+          "tokens": 396,
+          "summary": "真机空位形态（adUnitId 全空）逐位预期。单源守卫 = games/beads/src/config/ad-pla",
+          "keywords": [
+            "§3",
+            "WXG",
+            "adUnitId",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
           "anchor": "§4 Pass 4 · 真机性能与倒计时校准（TODO-DEV-01..03）",
           "level": 2,
-          "startLine": 76,
-          "endLine": 83,
+          "startLine": 91,
+          "endLine": 98,
           "tokens": 165,
           "summary": "4.1 DEV-01 帧率实测 + tint V-8 三读数（T2' wx composite / T3' 命令带宽 /",
           "keywords": [
@@ -119834,8 +119850,8 @@
         {
           "anchor": "§5 真机实测回填表",
           "level": 2,
-          "startLine": 84,
-          "endLine": 105,
+          "startLine": 99,
+          "endLine": 120,
           "tokens": 674,
           "summary": "执行时逐行回填：日期 / 机型 / 微信版本 / 读数 / 截图或日志证据路径。⛔ 空表状态不得对外宣称任何真机项通过。",
           "keywords": [
