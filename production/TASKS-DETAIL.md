@@ -16764,3 +16764,15 @@ tick 18.1  引 3.5  空 16.4 ms
   - **验证读数**：定向 12 套件 **246/246**（`impact-and-flight-feel` 30/30、`ui-golden` 13/13 零漂移、`bead-style-seal` 12/12、`bead-render` 39/39、`fill-pop` 14/14、`flight-fx` 23/23、`feedback-vfx` 26/26、`ux03-render-baseline` 22/22）、`framework:sync:check` OK、`pnpm run verify` **26/26 PASS / 0 WARN / 0 SKIP / 0 FAIL**；
   - **知识沉淀**：`kb:sync --task=WXG-T-1285` 新增 0 / 修改 0 / 激活 0 / 归档 0；
   - **非阻断 P2 记注**：① `play-page.ts:1595-1616` 涟漪 30ms 延迟窗内若同格叠加 `deniedP>0` 会短暂覆写 `deniedS`；② `scene-vfx.ts:624-639` 三段挤压暂用线性插值，待真机盲测 `JV-2` 细调缓动；③ 追认用户授权扩单 `seal-fixture.ts` 排空预算 `0.3→0.55s`（零改期望 sha/kinds/total）。
+
+## WXG-T-1286
+
+- **Feature**：`beads-phase2-combo-audio-sync` · **Base Commit**：`7413fed743f385ab05a5252425815ebb8338fb1c` · **状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14）**
+- **收编任务**：`WXG-T-1276`（`TODO-J2-1`）+ `WXG-T-1277`（`TODO-J2-2`）+ `WXG-T-1278`（`TODO-J3-1`），顺带收编包 A 非阻断 `[P2-1]` 并挂载 `WXG-T-1185`/`1188` 真机复听 `[R]` 人工门
+- **交付交接包**：`production/specs/beads-phase2-combo-audio-sync/{spec,tasks,checklist}.md`
+- **已拍板口径（2026-12-14 · Q1–Q4 = A）**：
+  - **Q1=A**：普通关托盘批量落子与盘内直填均按 1 批 = `+1` 动作拍计连击（冲刺模式按颗计分零改动）；盘→托取回仅在活跃连击期续半窗 `+2.5s`（封顶 `5.0s`、整组只续一次、不增 streak）；连击特效、工艺飘字与 `combo:up` 严格在末珠触底帧同步点火；断连/换关清空待点火队列防滞后泄漏；
+  - **Q2=A**：走 `systems-index.md §3.12` v2.24 变更单三件套（`AUDIO_PLACE_BEAT_MIN_INTERVAL` `0.070→0.060s`、`AUDIO_PLACE_BATCH_MAX_BEATS` `3→5`），新增 `placeCadenceForBatch` 零分配自适应 2–5 拍表、8 档音阶拓宽至 `1.682×`、`MATERIAL_PLACE_RATE_MAX = 1.85`、`placeVolumeForRate` `-18%→-6%`、`sfx_place ×0.80→×0.92`、解除普通关 `combo:up` 静音改播柔和和弦（`0.65/0.72/0.78`，Lv3 `+3` 里程碑 `@1.06×`）；
+  - **Q3=A**：保持 `ux-spec.md §5` 三档时长（200/150/350ms）与 `COMBO_PARTICLE_COUNT=4`、`comboPseudoShake` 签名兼容；升级三档绘制为暖金菱形星芒/双环/柔焦四边暖琥珀灯晕/45° 金辉斜扫（淘汰旧灰横条与 12px 硬色块），并新增独立零分配 4 槽短瞬工艺飘字池（`×N` / `一气呵成 ×N` / `行云流水 ×N`，500/650/750ms，守 D6 零分数/零倍率/零常驻 HUD）与高档续连微光脉冲槽（200ms）；
+  - **Q4=A**：顺带在 `play-page.ts:1605-1616` 补 `deniedP <= 0 && rs !== 1` 守卫收编 `[P2-1]`，并在 `checklist.md` 挂载 `1185/1188` 真机复听位。
+- **硬边界**：白名单 13 源码 + 13 镜像 + 4 文档 + 6 随迁测试 + 1 新增专项测试 + 2 交接单；零新增 `games/beads/src/**/*.ts`、零改 `packages/framework/**` / `beads-game-types.ts` / `sprint.ts` / `.scene/.prefab/.meta` / 金样与封箱期望值。
