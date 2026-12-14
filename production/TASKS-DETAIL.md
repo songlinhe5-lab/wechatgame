@@ -16623,18 +16623,34 @@ tick 18.1  引 3.5  空 16.4 ms
 
 **验证**：beads 全套 **185 文件 2766 绿**（含改动用例）；`framework:sync:check` 绿；全量 `verify` 见提交。
 
+## WXG-T-1232
+
+**标题**：beads·从容一局：连败2次1★时钟+20%封顶与§3.5/3.7变更
+
+**状态**：✅ **完成（2026-12-14，随 `WXG-T-1270` 收编落码并二轮盲审 PASS）**
+
+从 `production/BACKLOG.md` 搬回主表结案；详细设计契约、实现提交、两轮盲审记录与全量门禁证据统一见 `## WXG-T-1270` 与 `production/specs/beads-phase2-powerup-price-and-calm-mode/`。
+
+---
+
 ## WXG-T-1270
 
 **标题**：阶段2首单：道具价格梯度落码(150/80/60)与从容一局交接包
 
-**状态**：🔄 **规划就绪 / 待执行端施工（2026-12-14，Base `c20f4e25`）**
+**状态**：✅ **完成（2026-12-14 · 二轮盲审 PASS，Base `c20f4e25`）**
 
 **背景**：用户于 2026-12-14 完成《千面拼豆》一期上线全部 7 项拍板（方案 B 完整一期上线、店猫定名「咪豆」+ 首摸 5 豆、匠人订单仅给印章与徽记、印章册 16 枚精简版、备料单广告换任务开位级守卫、季节包上线后推、包 D 正式放弃），并启动阶段 2 核心玩法打磨首单。源码实证 `WXG-T-1228` 道具价格梯度（150/80/60）仅落变更单未落码（`tuning/gameplay.ts` 仍为 100），故与已拍板的 `WXG-T-1232` 从容一局（连败 2 次给 1★ 时钟 +20%、封顶 1★）合并为单交接包集中落码。
 
-**交付（规划端）**：
+**交付（规划端 `8479de8b`）**：
 - 一期上线总控路线图：`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（阶段 0–4 共 19 项可勾选总账与 7 项拍板锁死）。
 - 拍板回写与台账清洗：`production/plans/2026-12-10-beads-phase1-gameplay-gap-and-strategy.md` §7/§8、`production/BACKLOG.md`、`production/TASKS.md`（结案包 D `1210/1213`、纠偏 `1194`、清理 `1229` 重复行）。
 - 跨 IDE 交接三件套：`production/specs/beads-phase2-powerup-price-and-calm-mode/{spec,tasks,checklist}.md`（零改 L0/框架与存档版本、零新增 `src/*.ts` 防 `.ts.meta` 债、`ui-golden` 默认 11 态零漂移、6 个新冻结常量全部标量化纳入 `check:frozen-values` A/B 面硬守）。
+
+**施工与两轮盲审收口**：
+- 一轮施工（`cf03814b` + `b6d7bf8c`）：完成 `systems-index.md` v2.23 / `systems-index-changelog.md` / `powerups-v2.md` §5.3-h / 变更单状态同步、道具价格梯度（150/80/60）全链落码、从容一局连败追踪/失败双档布局/崩溃快照防绕过/顶栏与结算提示、15 份 Cocos 镜像同步与专项单测。
+- 一轮盲审（`a375cea6`，裁定 `FAIL（需返工）`）：拦截 3 条 P1——`T-Fix-01`（`fail-panel.ts` 双大钮档 y-up 颠倒）、`T-Fix-02`（`timeout-view.ts` `anchorScale` 用已缩放 `h` 致 opening 期二次缩放，违 K-186）、`T-Fix-03`（`beads-game.ts` `_gateRunStart` 补心回调丢失 `calmMode` 且 `gateCalls` 未断言）；另登记非阻断 P2（`b6d7bf8c` 顺带修改 `ctx/savings-baseline.json` 2 行元数据，已追认）。
+- 二轮返工与盲审（`336be08b` / 合并 `b86e7a28`，裁定 **`PASS 零 P0/P1`**）：三项 P1 全量修复且新增方位/opening 缩放/0 心阻断+补心续体回归测试（专项 17→19 测），白名单零越界；复核实测定向 9 套件 **130/130**（`powerup-price-and-calm-mode` **19/19**、`ui-golden` **13/13** 零漂移）、`check:frozen-values` OK（beads A 面 77 项，6 新常量全纳）、`framework:sync:check` OK、`pnpm run verify` **26/26 PASS | 0 WARN | 0 SKIP | 0 FAIL**。
+- **知识沉淀**：`kb:sync --task=WXG-T-1270` **新增 0 / 修改 0 / 激活 0 / 归档 0**（返工根因均属既有规范/K-186 复用，无新系统细节级条目）。
 
 ---
 
