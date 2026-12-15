@@ -924,7 +924,7 @@ function drawClearPanel(
       titleKey: snap.mode === 'zen' ? 'clearZen' : snap.mode === 'daily' ? 'clearDaily' : 'clear',
       title: snap.mode === 'zen' ? ZEN_CLEAR_PANEL_TITLE : snap.mode === 'daily' ? DAILY_CLEAR_PANEL_TITLE : CLEAR_PANEL_TITLE,
       // `[WXG-T-1247]`（spec §3.2-1）：9s 暗胡桃木聚光内容框开框；`clipContent: false` 保持
-      //（不裁切牌框右上 `replay` 钮与星级弹跳）。
+      //（不裁切回放钮与星级弹跳）。
       contentFrame: true,
       clipContent: false,
       modalState: snap.clearPanelModalState,
@@ -939,7 +939,7 @@ function drawClearPanel(
 
 /**
  * 过关面板内容腿（模版回调）：星 / 禅意·每日·普通三档文案行 / 发豆 /
- * 临时回放钮（牌框右上）/ `2×` 领豆胶囊（右齐 content）。全部坐标与字号经
+ * 临时回放钮（内容框右下角）/ `2×` 领豆胶囊（右齐 content）。全部坐标与字号经
  * `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。
  */
 function drawClearContent(
@@ -950,6 +950,9 @@ function drawClearContent(
   geo: ModalFrameGeometry,
 ): void {
   const band = CLEAR_CONTENT_BAND;
+  // 回放钮落内容框右下角时，提示行改在「内容框左缘 → 回放钮左缘 − 净距」区间居中，避免长提示被钮压住。
+  const replayReserve = snap.clearReplayAvailable ? band.replayRightInset + band.replayW + band.replayHintGap : 0;
+  const hintCx = replayReserve > 0 ? (layout.content.xMin + layout.content.xMax - replayReserve) / 2 : DESIGN_W / 2;
   // 星级：金星位图 76 直径档（逐颗入场 + 弹跳缩放）；缺图 ⇒ 程序化五角星（旧腿）。
   // `[WXG-T-1247]` 拱形三星（spec §3.2-1）：中星（`i === 1`）中心上抬 `archLift 10` 且尺寸
   // 微放大 `×archScale 1.08`（y-up ⇒ 上抬 = +y），左右两星保持基准高度与尺寸。
@@ -1028,7 +1031,7 @@ function drawClearContent(
       baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
     });
-    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `品质分 ${snap.score}`, {
+    b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), `品质分 ${snap.score}`, {
       fill: GOLD_ACCENT,
       font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
       align: 'center',
@@ -1093,7 +1096,7 @@ function drawClearContent(
     // 第三层级（弱化辅助行）：暖奶油副色 WARM_CREAM_SUB + 24px（大字号 30px）。
     const helperFont = frameFont(geo, snap.largeText ? CLEAR_HELPER_LARGE_FONT : CLEAR_HELPER_FONT);
     if (snap.calmMode) {
-      b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
+      b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
         fill: WARM_CREAM_SUB,
         font: helperFont,
         align: 'center',
@@ -1101,7 +1104,7 @@ function drawClearContent(
         shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
       });
     } else if (snap.clearArtisanOrderTitle !== '') {
-      b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), clearArtisanOrderLabel(snap.clearArtisanOrderTitle, snap.clearArtisanOrderFirst), {
+      b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), clearArtisanOrderLabel(snap.clearArtisanOrderTitle, snap.clearArtisanOrderFirst), {
         fill: WARM_CREAM_SUB,
         font: helperFont,
         align: 'center',
@@ -1113,7 +1116,7 @@ function drawClearContent(
       const need = tierSecondsFor(critLevel.time, nextTier, critLevel.starTierK);
       const gap = Math.max(0, Math.ceil(elapsedRaw - need));
       if (gap > 0) {
-        b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `再快${formatDurationCn(gap)}可得${nextTier}★`, {
+        b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), `再快${formatDurationCn(gap)}可得${nextTier}★`, {
           fill: WARM_CREAM_SUB,
           font: helperFont,
           align: 'center',
@@ -1123,7 +1126,7 @@ function drawClearContent(
       } else {
         const comboText = clearComboLabel(snap.clearMaxCombo);
         if (comboText !== '') {
-          b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), comboText, {
+          b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), comboText, {
             fill: WARM_CREAM_SUB,
             font: helperFont,
             align: 'center',
@@ -1135,7 +1138,7 @@ function drawClearContent(
     } else {
       const comboText = clearComboLabel(snap.clearMaxCombo);
       if (comboText !== '') {
-        b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), comboText, {
+        b.text(frameX(geo, hintCx), frameY(geo, layout.hintY), comboText, {
           fill: WARM_CREAM_SUB,
           font: helperFont,
           align: 'center',

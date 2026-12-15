@@ -17033,3 +17033,13 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/game/beads-game.ts`：`calmOfferAvailable` 固定返回 `false`（用户 2026-12-15 裁定下掉「从容一局」入口，时间到无广告时仅留「重玩本关 / 回主菜单」，并避免反复刷高星时连败误弹 1★ 封顶按钮）。
   - `games/beads/tests/powerup-price-and-calm-mode.test.ts`：更新 §6-2/§6-3/§6-4 用例，验证即使同一关连败 ≥ 2 次 `calmOfferAvailable` 仍恒为 `false`、`failPanelLayout(false, false)` 仅含 `['retry', 'menu']` 且 `retryLevel(true)` 不再开启 `calmMode`。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 1 件 Cocos 镜像；4 套件（`powerup-price-and-calm-mode` / `revive` / `timeout-view` / `ui-golden`）**54/54** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿（金样零漂移）。
+
+## WXG-T-1311
+
+- **名称**：过关面板回放按钮移至内容框右下角 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/config/tuning/menu.ts`：`CLEAR_CONTENT_BAND` 的 `replay` 锚位由牌框相对（`replayRightInset: 126` / `replayTopDown: 68`）改为内容框右下角相对（`replayRightInset: 14` / `replayBottomInset: 8`），并增 `replayHintGap: 8`。
+  - `games/beads/src/systems/clear-panel.ts`：`replay` 热区锚定 `content.x + content.w - replayRightInset - replayW`、`content.y + replayBottomInset`，尺寸保持 112×54。
+  - `games/beads/src/view/view-model.ts`：回放钮可见时提示行改在「内容框左缘 → 回放钮左缘 − 净距」区间居中，避免长提示被钮压住；其余无回放态保持原中心/零漂移。
+  - `games/beads/tests/clear-panel.test.ts`、`games/beads/tests/replay-page.test.ts`：更新回放钮几何断言（内容框右下角 + 112×54）。
+- **同步与验证**：`framework:sync` 同步 4 件 Cocos 镜像；`clear-panel` / `replay-page` / `dialog-template-play` / `p3-pressed-shelf` / `positive-iaa` 5 套件 86/86 绿、`tsc --noEmit` 通过（`combo-clear-display.test.ts` 的辅助行字号断言为 `WXG-T-1303` 引入的既有失败，与本次改动无关）。

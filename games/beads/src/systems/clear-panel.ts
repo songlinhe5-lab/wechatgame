@@ -10,7 +10,7 @@
  * 现役版面（`[WXG-T-1222]` 包 3 spec §3.2-4，前版 `ux-spec §3.4` v1.58 `[WXG-T-949]`）：
  *  - 布局：模版 `medium` 木牌 **549×586**（`computeDialogLayout('medium', 3, false)`，隐叉）；
  *    内容带 `456×256`（星 76×3 间距 16 / 用时 / `+N 豆`+可选 `2×` 胶囊 176×56 / 差距提示）；
- *    底三钮 = 模版钮行 `next`/`retry`/`menu`（146×76，热区 88）；临时 `replay` 钮挂牌框右上。
+ *    底三钮 = 模版钮行 `next`/`retry`/`menu`（146×76，热区 88）；临时 `replay` 钮落内容框右下角。
  *  - 动画：星入场逐颗 150ms（`CLEAR_STAR_STEP_MS`）；面板 Q 弹动效走
  *    `clearPanelModalState/Progress`（模版动效单源）。
  *
@@ -297,7 +297,7 @@ export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
  * `[WXG-T-1222]` 包 3（spec §3.2-4）：布局单源切 {@link clearDialogFrame}（`medium` / 3 钮 / 不等宽
  * `[178, 106, 154]`）；底三钮 `next`/`retry`/`menu` 直取 `dlg.buttons[0..2].hit`（热区高 88）；
  * 星 / 用时 / 豆+`2×`胶囊 / 差距提示严格落于 `456×292` 内容带（`CLEAR_CONTENT_BAND`）；
- * 临时 `replay` 钮随牌框锚位（右缘内缩 170 / 顶缘下 108，随 `dialogShiftY()` 同源）。
+ * 临时 `replay` 钮落内容框右下角（右缘内缩 14、底缘内缩 8，随内容框同源）。
  */
 function build(): ClearPanelLayout {
   const band = CLEAR_CONTENT_BAND;
@@ -311,12 +311,12 @@ function build(): ClearPanelLayout {
     // `[WXG-T-226]` 重玩本关（走体力闸门）。
     { id: 'retry', rect: boxToRect(dlg.buttons[1]!.hit) },
     { id: 'menu', rect: boxToRect(dlg.buttons[2]!.hit) },
-    // `EP15-S4`：独立回放钮（临时触发入口；无录像时由调用方过滤掉）。
+    // `EP15-S4`：独立回放钮（内容框右下角；无录像时由调用方过滤掉）。
     {
       id: 'replay',
       rect: rect(
-        plate.xMax - band.replayRightInset,
-        plate.yMax - band.replayTopDown,
+        content.x + content.w - band.replayRightInset - band.replayW,
+        content.y + band.replayBottomInset,
         band.replayW,
         band.replayH,
       ),

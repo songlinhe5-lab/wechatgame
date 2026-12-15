@@ -174,11 +174,13 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   doubleW: 176,
   doubleVisualH: 56,
   doubleHitH: 88,
-  /** 弱化「回放」胶囊 112×54（相对牌框：右缘内缩 126、顶缘下 68，温和收拢不抢视线）。 */
+  /** 弱化「回放」胶囊 112×54（落内容框右下角：右缘内缩 14、底缘内缩 8，与 `2×` 热区零重叠）。 */
   replayW: 112,
   replayH: 54,
-  replayRightInset: 126,
-  replayTopDown: 68,
+  replayRightInset: 14,
+  replayBottomInset: 8,
+  /** 回放钮可见时，提示行居中区与回放钮左缘的最小净距。 */
+  replayHintGap: 8,
 } as const);
 
 /** 过关底三钮宽（对应 `['next', 'retry', 'menu']`）：重玩 106 最窄 < 回主界面 154 < 下一关 178（总宽 178+106+154+2×14 = 466）。 */

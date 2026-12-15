@@ -102,7 +102,7 @@ describe('结算页背板（2026-11-21 v2 → [WXG-T-1222] 包 3 模版统一）
 });
 
 describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）', () => {
-  it('模版 medium 木牌居中；内容带四锚（44/114/176/232）；底三钮直取模版钮行热区；2× 胶囊右齐；replay 挂牌框右上', () => {
+  it('模版 medium 木牌居中；内容带四锚（44/114/176/232）；底三钮直取模版钮行热区；2× 胶囊右齐；replay 落内容框右下角', () => {
     const layout = clearPanelLayout(NORMAL);
     const band = CLEAR_CONTENT_BAND;
     const dlg = clearDialogFrame();
@@ -135,12 +135,12 @@ describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）',
     expect(dbl.rect.yMax - dbl.rect.yMin).toBe(band.doubleHitH);
     expect(dbl.rect.xMax).toBe(dlg.content.x + dlg.content.w);
     expect((dbl.rect.yMin + dbl.rect.yMax) / 2).toBe(layout.rewardY);
-    // EP15-S4 回放小钮：160×96 挂牌框右上（右缘内缩 170 / 顶缘下 108 ⇒ 顶缘净空 12）。
+    // EP15-S4 回放小钮：112×54 落内容框右下角（右缘内缩 14、底缘内缩 8）。
     const replay = layout.buttons.find((b) => b.id === 'replay')!;
     expect(replay.rect.xMax - replay.rect.xMin).toBe(band.replayW);
     expect(replay.rect.yMax - replay.rect.yMin).toBe(band.replayH);
-    expect(replay.rect.xMin).toBe(plate.xMax - band.replayRightInset);
-    expect(plate.yMax - replay.rect.yMax).toBe(band.replayTopDown - band.replayH);
+    expect(replay.rect.xMax).toBe(dlg.content.x + dlg.content.w - band.replayRightInset);
+    expect(replay.rect.yMin).toBe(dlg.content.y + band.replayBottomInset);
     // 行序与板内约束 + 宽度阶梯（重玩 < 回主界面 < 下一关）。
     expect(next.rect.xMax).toBeLessThan(retry.rect.xMin);
     expect(retry.rect.xMax).toBeLessThan(menu.rect.xMin);

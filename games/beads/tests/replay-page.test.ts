@@ -4,7 +4,7 @@
  * 判据（`gdd/bot-replay.md §8` / `ux/bot-replay-spec.md §3.1–§3.3`）：
  * - §8-4/7 入口显隐与「上一局」一致；无录像 / 非法 ⇒ 不可进、不崩；
  * - §8-9 播放 / 暂停 / 倍速 / 进度定位 / 播完结束条 / 退出返回；
- * - 结算面板回放钮 160×96 独立小钮（用户裁定：不动原双钮）；
+ * - 结算面板回放钮 112×54 独立小钮（落内容框右下角）；
  * - 回放页命中域与几何同源（播放 96×96 / 倍速 112×88 / 进度 424×88 / 退出 88×88）。
  */
 
@@ -40,12 +40,12 @@ const centre = (r: { x: number; bottom: number; w: number; h: number }): { x: nu
 });
 
 describe('EP15-S4 · 结算面板回放入口（§3.1）', () => {
-  it('独立 160×96 小钮：有录像可点、无录像零响应；文案 = 回放', () => {
+  it('独立 112×54 小钮：有录像可点、无录像零响应；文案 = 回放', () => {
     const layout = clearPanelLayout({ lastLevel: false, showReplay: true });
     const replay = layout.buttons.find((b) => b.id === 'replay')!;
     expect(replay).toBeTruthy();
-    expect(replay.rect.xMax - replay.rect.xMin).toBe(160);
-    expect(replay.rect.yMax - replay.rect.yMin).toBe(96);
+    expect(replay.rect.xMax - replay.rect.xMin).toBe(112);
+    expect(replay.rect.yMax - replay.rect.yMin).toBe(54);
     expect(clearPanelLabel('replay', false)).toBe('回放');
     const hitX = (replay.rect.xMin + replay.rect.xMax) / 2;
     const hitY = (replay.rect.yMin + replay.rect.yMax) / 2;

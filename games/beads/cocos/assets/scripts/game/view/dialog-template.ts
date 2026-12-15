@@ -102,7 +102,7 @@ export interface MutableDialogButtonSpec {
 }
 /**
  * `[WXG-T-1222 后续 · §20-1 收口]` **特化钮**写槽 = 与底钮行同款通用木面钮，但位置不走
- * `computeDialogLayout` 的等分槽（如结算的「回放」居牌框右上、「2× 领豆」右齐内容带）。
+ * `computeDialogLayout` 的等分槽（如结算的「回放」居内容框右下角、「2× 领豆」右齐内容带）。
  * 坐标为**设计空间**矩形（y-up 下缘锚），由 kit 统一 `frame*` 换算 ⇒ 页面侧 ⛔ 不再直调
  * 四件套（§20-1）；`visible = false` ⇒ 整条不绘（热区侧由 systems 同门自守）。
  */
