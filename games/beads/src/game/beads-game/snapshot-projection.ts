@@ -416,8 +416,8 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         src.machine.current === 'playing'
             ? Math.min(1, Math.max(0, src.locateHintCooldownMs) / LOCATE_HINT_COOLDOWN_MS)
             : 0;
-    // `[WXG-T-1206]` 寻珠钮可见门：相位判断收在投影（守则 §20-3，口径同 `showZoomControl`）。
-    s.showLocateHint = src.machine.current === 'playing';
+    // `[WXG-T-1309]` 左侧独立「寻珠指路」钮已退场：常量关闭避免渲染。
+    s.showLocateHint = false;
 
     // GAP-03 首屏引导（[WXG-T-1153 · TODO-FLOW-06] 重做）：仅**首关**（`onboardingLevelEligible`
     // = levelIndex 0 且 id 1）、普通模式 PLAYING、未退场时激活；测试关（id 90/91）零受扰。

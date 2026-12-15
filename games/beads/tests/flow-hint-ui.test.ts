@@ -186,8 +186,9 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         const selBefore = game.tray.selectedSlot;
         const selectedEventsBefore = h.count('tray:selected');
 
-        // 冷却期内点击热区中心：吞掉、不透传、零状态写。
-        expect(game.tapDesign(BTN_CENTER.x, BTN_CENTER.y)).toBe(true); // 消费（吞掉）
+        // 冷却期内点击原热区中心（按钮已退场 ⇒ 不拦截，空地返回 false）；API 层仍受冷却门控。
+        expect(game.tapDesign(BTN_CENTER.x, BTN_CENTER.y)).toBe(false);
+        expect(game.triggerLocateHint()).toBe(false);
         expect(game.tray.selectedSlot).toBe(selBefore); // 锚不动
         expect(h.count('tray:selected')).toBe(selectedEventsBefore); // 零新事件
         expect(game.snapshot.locateHintCooldown).toBeGreaterThan(0); // 仍在冷却
@@ -197,7 +198,7 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(game.triggerLocateHint()).toBe(true); // 恢复可点
     });
 
-    it('④ 禅意模式寻珠钮可用（全模式口径；不进禅意让位段）', () => {
+    it('④ 禅意模式寻珠钮已退场（路由放行，不再占用左下角点击）', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc1-d');
         const game = h.game;
         game.startZenLevel(0); // 禅意 playing
@@ -207,13 +208,13 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         expect(game.retrieveBead(0, 3)).toBe(true);
         game.giveTrayBead(1);
 
-        // 路由腿：mode = zen ⇒ HudRouter 不让位（locateHint 在禅意放行行之前），一次点击全链路生效。
-        expect(internalsOf(game)._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('consumed');
-        expect(game.tray.selectedSlot).toBe(firstTraySlotOfColor(game, 1)); // 软选组首槽
-        expect(game.snapshot.locateHintCooldown).toBe(1); // 冷却进入
+        expect(game.snapshot.showLocateHint).toBe(false);
+        expect(internalsOf(game)._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
+        expect(game.tray.selectedSlot).toBe(-1);
+        expect(game.snapshot.locateHintCooldown).toBe(0);
     });
 
-    it('⑤ 托管中点击仅退出托管（swallowed，不触发寻珠）', () => {
+    it('⑤ 托管中点击左下原寻珠位不再截停（按钮已退场）', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc1-e');
         const game = h.game;
         fillBoardInPlace(game);
@@ -222,10 +223,9 @@ describe('WXG-T-1206 · spec §6-1：寻珠指路免费按钮全链路', () => {
         game.giveTrayBead(1);
         (game as unknown as { _assist: string })._assist = 'bot';
 
-        game.tapDesign(BTN_CENTER.x, BTN_CENTER.y); // swallowed ⇒ `_consumedTap` 不置位（路由三态口径），返回值不钉
-        expect(game.snapshot.assist).toBe('off'); // 仅接管
-        expect(game.tray.selectedSlot).toBe(-1); // ⛔ 未软选
-        expect(game.snapshot.locateHintCooldown).toBe(0); // 未进冷却
+        expect(internalsOf(game)._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
+        expect(game.tray.selectedSlot).toBe(-1);
+        expect(game.snapshot.locateHintCooldown).toBe(0);
     });
 
     it('⑥ 无解（盘满 + 托盘空）⇒ false 且不进冷却（零副作用）', () => {
@@ -263,12 +263,11 @@ describe('WXG-T-1206 · spec §6-2：寻珠钮热区几何与路由同源', () =
         expect(hitLocateHintButton(BTN_CENTER.x, r.y - 1)).toBe(false);
     });
 
-    it('ControlMap.hitUi 与 HudRouter.route 命中同源（locateHint / consumed）', () => {
+    it('ControlMap.hitUi 仍保底标定，但 HudRouter.route 对左下角已退场按钮返回 pass', () => {
         const h = mkHarness('wxgame.beads.test.fh-ui-sc2-route');
         const g = internalsOf(h.game);
         expect(g._controls.hitUi(BTN_CENTER.x, BTN_CENTER.y)).toBe('locateHint');
-        expect(g._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('consumed');
-        // 相位门：非 playing 不吞（ControlMap 面板腿 / HudRouter pass）。
+        expect(g._hud.route('playing', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
         expect(g._hud.route('paused', BTN_CENTER.x, BTN_CENTER.y)).toBe('pass');
     });
 

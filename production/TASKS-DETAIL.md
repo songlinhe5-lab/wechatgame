@@ -17012,3 +17012,15 @@ tick 18.1  引 3.5  空 16.4 ms
   - `docs/architecture/ui-architecture-beads.md` §12：登记本次视觉变更。
   - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`：重抓对局 6 态与 `s3.frame0/frame78` 基准。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 1 件 Cocos 镜像；4 套件（`dialog-content-play` / `play-page` / `ui-golden` / `bead-style-seal`）**66/66** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+
+## WXG-T-1309
+
+- **名称**：取消左侧寻珠提示钮并切换右侧全景钮为纹理图 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/view/play-page.ts`：移除 `drawLocateHintButton` 及调用；`drawCameraNavigation` 右侧「全景/返回」按钮优先使用 `MENU_TEXTURES.btnCancel9s`（`nineSliceFx(48, 36)`）与 `MENU_TEXTURES.btnPaper`（`nineSliceFx(24, 24)`）9-slice 纹理图绘制，保留 `drawButton` 无图兜底。
+  - `games/beads/src/game/beads-game/snapshot-projection.ts`：`s.showLocateHint` 置为 `false`。
+  - `games/beads/src/game/beads-game/hud-router.ts`：移除 `hitLocateHintButton` 路由截停。
+  - `games/beads/tests/flow-hint-ui.test.ts`、`games/beads/tests/play-page.test.ts`、`games/beads/tests/bead-style-seal.test.ts`：更新左下按钮退场路由断言、补充全景纹理图 blit 断言并登记封箱台账 `recheck-29-locate-hint-retire`（两帧各 `-6`）。
+  - `docs/architecture/ui-architecture-beads.md` §12、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`：登记视觉变更并重抓基准。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 3 件 Cocos 镜像；4 套件（`play-page` / `flow-hint-ui` / `ui-golden` / `bead-style-seal`）**58/58** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

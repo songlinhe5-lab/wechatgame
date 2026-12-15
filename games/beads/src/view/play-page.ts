@@ -61,7 +61,6 @@ import {
     GROUP_LAND_DROP_PX,
     HINT_PULSE_MS,
     IDLE_HINT_ALPHA,
-    LOCATE_HINT_RECT,
     MENU_PLACEMENT,
     MENU_TEXTURES,
     MENU_TOPBAR_ICON_D,
@@ -308,7 +307,6 @@ export function drawPlayPage(
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
         drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
-        drawLocateHintButton(builder, snap, palette); // [WXG-T-1206] 免费「寻珠指路」左胶囊（同层最上，0 文字）
     }
     // `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘轻转场：最末层盖过盘面与 HUD（仅进行中且非 reduceMotion 才绘制）。
     drawLevelEnterCurtain(builder, snap);
@@ -462,8 +460,30 @@ function drawCameraNavigation(
     if (snap.panoramaMode === 0 && !snap.offscreenArrowVisible) return;
     if (snap.panoramaMode !== 0) {
         const r = PANORAMA_RECT;
-        drawButton(builder, palette, r.x, r.y, r.w, r.h, 'paper', 16,
-            snap.panoramaMode === 2 ? '返回' : '全景', UI_FONT.hudSmall);
+        const label = snap.panoramaMode === 2 ? '返回' : '全景';
+        if (menuBitmapReady(MENU_TEXTURES.btnCancel9s)) {
+            builder.blit(MENU_TEXTURES.btnCancel9s, r.x - 2, r.y - 2, r.w + 4, r.h + 4, {
+                fx: nineSliceFx(48, 36),
+            });
+            builder.text(r.x + r.w / 2, r.y + r.h / 2 + 2, label, {
+                fill: WOOD_CONTROL_INK.cancelText,
+                font: UI_FONT.hudSmall,
+                align: 'center',
+                baseline: 'middle',
+            });
+        } else if (menuBitmapReady(MENU_TEXTURES.btnPaper)) {
+            builder.blit(MENU_TEXTURES.btnPaper, r.x, r.y, r.w, r.h, {
+                fx: nineSliceFx(24, 24),
+            });
+            builder.text(r.x + r.w / 2, r.y + r.h / 2, label, {
+                fill: WOOD_CONTROL_INK.cancelText,
+                font: UI_FONT.hudSmall,
+                align: 'center',
+                baseline: 'middle',
+            });
+        } else {
+            drawButton(builder, palette, r.x, r.y, r.w, r.h, 'paper', 16, label, UI_FONT.hudSmall);
+        }
     }
     if (!snap.offscreenArrowVisible) return;
     const a = snap.offscreenArrowAngle;
@@ -480,42 +500,6 @@ function drawCameraNavigation(
     pts[4] = snap.offscreenArrowX - back * cos + half * sin;
     pts[5] = snap.offscreenArrowY - back * sin - half * cos;
     builder.polygon(pts, { fill: endpointOf(inks, snap.offscreenArrowColorIdx).lit }, 6);
-}
-
-/**
- * `[WXG-T-1206 · beads-flow-hint-ui §3.4-1]` 免费「寻珠指路」左胶囊：纸质底 + 纯矢量
- * 准星（1 圆 + 4 短刻度线，`palette.hintBlue`，**0 文字**）。冷却期（`locateHintCooldown > 0`）
- * 图元 α 降至 0.4 并在胶囊底部绘 3px 进度条（宽 = `w × (1 − cd)`，`withAlpha(hintBlue, 0.7)`）；
- * `reduceMotion` 同口径（本图元零自主动画 ⇒ D1 与常态一致）。几何与命中同源
- * `LOCATE_HINT_RECT`（⛔ 第二套坐标）。可见门 = 投影布尔 `showLocateHint`（仅 playing；相位
- * 判断收在投影层，守则 §20-3 口径同 `showZoomControl`），另避烫熨演出期（面板期 scrim
- * 口径同既有控件；非 playing 零图元 ⇒ 金样默认帧零漂移）。
- */
-function drawLocateHintButton(
-    builder: RenderModelBuilder,
-    snap: BeadsSnapshot,
-    palette: BeadsPalette,
-): void {
-    if (!snap.showLocateHint) return;
-    if (snap.waveProgress > 0 || snap.ironFused) return; // 烫熨演出期让位（同 drawGrid `ironOn` 门）
-    const r = LOCATE_HINT_RECT;
-    drawButton(builder, palette, r.x, r.y, r.w, r.h, 'paper', 16, '', UI_FONT.hudSmall);
-    const cd = Math.max(0, Math.min(1, snap.locateHintCooldown));
-    const a = cd > 0 ? 0.4 : 1;
-    const cx = r.x + r.w / 2;
-    const cy = r.y + r.h / 2;
-    const rad = 10;
-    const g0 = rad + 3; // 刻度线内端（距圆心）
-    const tick = 5; // 刻度线长
-    builder.circle(cx, cy, rad, { stroke: withAlpha(palette.hintBlue, a), lineWidth: 2 });
-    // 4 短刻度线（上下左右；Y 向上 ⇒ 上刻度在 +y）。细 rect 即细线，零分配。
-    builder.rect(cx - 1.5, cy + g0, 3, tick, { fill: withAlpha(palette.hintBlue, a) });
-    builder.rect(cx - 1.5, cy - g0 - tick, 3, tick, { fill: withAlpha(palette.hintBlue, a) });
-    builder.rect(cx - g0 - tick, cy - 1.5, tick, 3, { fill: withAlpha(palette.hintBlue, a) });
-    builder.rect(cx + g0, cy - 1.5, tick, 3, { fill: withAlpha(palette.hintBlue, a) });
-    if (cd > 0) {
-        builder.rect(r.x, r.y, r.w * (1 - cd), 3, { fill: withAlpha(palette.hintBlue, 0.7) });
-    }
 }
 
 // ───────────── 棋盘缩放控件（盘面下方净空带 · `zoomControlLayout` 与命中同源）

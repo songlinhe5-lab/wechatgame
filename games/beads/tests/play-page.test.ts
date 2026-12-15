@@ -18,6 +18,7 @@ import {
     DESIGN_H,
     DESIGN_W,
     HUD_BAND,
+    MENU_TEXTURES,
     POWERUP_TYPES,
     TRAY_BASE_SLOTS,
     TRAY_BAND,
@@ -30,6 +31,7 @@ import { hitExpandButton, hitGear, hitPowerupCard, hitTraySlot } from '../src/ga
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS, endpointOf } from '../src/view/palette.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import { setBeadTintRuntime } from '../src/view/bead-render.js';
+import { setMenuBitmapResolver } from '../src/view/bitmap-ready.js';
 import { drawPlayPage } from '../src/view/play-page.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { createBeadsHarness, pinIdentityCamera, simpleTestLevel, type Harness } from './helpers.js';
@@ -435,5 +437,29 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         expect(timer.y + 32).toBe(designH - safeTop - 12);
         const gearCy = DESIGN_H + hudDy - 12 - 44;
         expect(timer.y).toBeGreaterThan(gearCy);
+    });
+
+    it('右侧「全景/返回」按钮走纹理图 blit（不走纯矢量底），左侧提示钮已退场（showLocateHint=false）', () => {
+        const h = harness();
+        expect(h.game.snapshot.showLocateHint).toBe(false);
+        setMenuBitmapResolver(() => true);
+        try {
+            const m = modelOf((b) =>
+                drawPlayPage(
+                    b,
+                    { ...h.game.snapshot, panoramaMode: 1 },
+                    DEFAULT_PALETTE,
+                    DEMO_BEAD_INKS,
+                    true,
+                ),
+            );
+            const hasPanoramaTex = m.commands.some(
+                (c) => c.kind === 'blit' && (c.textureId === MENU_TEXTURES.btnCancel9s || c.textureId === MENU_TEXTURES.btnPaper),
+            );
+            expect(hasPanoramaTex).toBe(true);
+            expect(m.commands.some((c) => c.kind === 'text' && c.text === '全景')).toBe(true);
+        } finally {
+            setMenuBitmapResolver(() => false);
+        }
     });
 });
