@@ -16941,3 +16941,10 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/config/tuning/motion.ts`：新增 `LEVEL_ENTER_CURTAIN_HOLD_MS = 120` 与 `LEVEL_ENTER_CURTAIN_STEP_CAP_MS = 50`（`LEVEL_ENTER_CURTAIN_MS = 300` 不变）。
   - `games/beads/src/game/beads-game/feedback-fx.ts`：`_curtainElapsedMs` 每步增量钳位至 `LEVEL_ENTER_CURTAIN_STEP_CAP_MS`；`0 <= _curtainElapsedMs <= LEVEL_ENTER_CURTAIN_HOLD_MS` 期间 `s.curtainProgress = 1e-4`，保证首帧及闭幕驻留期立即绘制完全合拢的幕布，驻留期满后再按 `LEVEL_ENTER_CURTAIN_MS` 对开。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；更新 `games/beads/tests/phase2-transition-polish-and-perf.test.ts`（含首帧闭幕与 200ms 单帧尖峰防跳过用例）；`phase2-transition-polish-and-perf` + `ui-golden` **32/32** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1301
+
+- **名称**：道具用尽卡面明确显示「已用完」/「0」角标与购买弹窗分流 · **状态**：✅ **完成（2026-12-15）**
+- **现状与改动**：`usePowerup` → `drawBuyConfirm` 已按 `buyConfirmAdUsable` 分流「看视频 + 豆子购买」（有广告）与「豆子购买」（无广告），但道具卡面 `play-page.ts::drawPowerupBand` 在无免费次数且无广告位时不绘任何角标、有广告位时仅绘 `adIcon` 缺少用尽提示。
+  - `games/beads/src/view/play-page.ts::drawPowerupBand`：当 `free === false` 时统一将图标降至 `0.35` 透明并在卡底绘制「已用完」胶囊；右上角有广告位维持 `adIcon`（兼容既有契约），无广告位绘制置灰「0」角标。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`games/beads/tests/dialog-content-play.test.ts` 新增 3 条用例验证无广告/有广告用尽卡面与购买弹窗分流；3 套件（`dialog-content-play` / `powerup-price-and-calm-mode` / `ui-golden`）**58/58** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

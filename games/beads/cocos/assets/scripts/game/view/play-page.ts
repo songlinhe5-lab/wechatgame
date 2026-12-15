@@ -3562,13 +3562,32 @@ function drawPowerupBand(
                 bottom + h / 2 + 6 - POWERUP_ICON_BLIT_SIZE / 2,
                 POWERUP_ICON_BLIT_SIZE,
                 POWERUP_ICON_BLIT_SIZE,
-                { alpha: free ? 1 : 0.55 },
+                { alpha: dim },
             );
         } else {
             drawPowerupGlyph(builder, i, x + w / 2, bottom + h / 2 + 6, dim);
         }
 
-        // 右上角角标：有道具时放进独立容器画深棕金边数字角标（防被卡片 blit 遮挡），无道具时显示广告图标。
+        // 无免费次数时在卡底居中叠「已用完」胶囊，明确告知玩家道具已用完（有/无广告位均可见）。
+        if (!free) {
+            const emptyW = 80;
+            const emptyH = 22;
+            const emptyX = x + (w - emptyW) / 2;
+            const emptyY = bottom + 8;
+            builder.rect(emptyX, emptyY, emptyW, emptyH, {
+                fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.85),
+                radius: emptyH / 2,
+            });
+            builder.text(x + w / 2, emptyY + emptyH / 2, '已用完', {
+                fill: WOOD_CONTROL_INK.warmCreamSub,
+                font: 'bold 18px sans-serif',
+                align: 'center',
+                baseline: 'middle',
+            });
+        }
+
+        // 右上角角标：有道具时放进独立容器画深棕金边数字角标（防被卡片 blit 遮挡），
+        // 无道具且有广告位时显示广告图标；无道具且无广告位时显示置灰「0」角标。
         const badgeSize = POWERUP_BADGE_SIZE + 2;
         const badgeX = x + w - POWERUP_BADGE_INSET - badgeSize - 4;
         const badgeY = bottom + h - POWERUP_BADGE_INSET - badgeSize - 4;
@@ -3603,6 +3622,21 @@ function drawPowerupBand(
                     { fill: POWERUP_BADGE_GLYPH },
                 );
             }
+        } else {
+            builder.beginContainer('powerupBadge');
+            builder.rect(badgeX, badgeY, badgeSize, badgeSize, {
+                fill: palette.woodFaceDisabled,
+                stroke: WOOD_CONTROL_INK.linenBorder,
+                lineWidth: 2,
+                radius: POWERUP_BADGE_RADIUS + 2,
+            });
+            builder.text(badgeX + badgeSize / 2, badgeY + badgeSize / 2, '0', {
+                fill: WOOD_CONTROL_INK.warmCreamSub,
+                font: UI_FONT.cell,
+                align: 'center',
+                baseline: 'middle',
+            });
+            builder.endContainer();
         }
 
         // 卡下方标签：深胡桃木色 linenText。
