@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "39e4506bffeaf5739ed3183628904c03d3b09a2fabb26a9925450040d1056d9f",
+      "sha256": "ab5ca61b11be4974bac9d9c6d04346c9a6c28cd5f2d337cc3bcb4b82b347f6d2",
       "tier": "normal",
       "sections": [
         {
@@ -106013,9 +106013,9 @@
     },
     {
       "path": "production/qa/asset-provenance.md",
-      "tokens": 17879,
+      "tokens": 17938,
       "lines": 407,
-      "sha256": "404a7d1201185891331861166401d57802669ec79e1e33a65a5d68841992f2a5",
+      "sha256": "a7466d936d29db388c4a3f01d1c8cec2151328920dbf2cb5b321532e9feebee4",
       "tier": "normal",
       "sections": [
         {
@@ -106023,7 +106023,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 408,
-          "tokens": 17865,
+          "tokens": 17925,
           "summary": "本件是「每张进 final/ 的图从哪来」的唯一正本。 建件 = 用户 2026-11-01 令「统一使用图片生成文档，",
           "keywords": [
             "Asset",
@@ -106510,7 +106510,7 @@
           "level": 2,
           "startLine": 398,
           "endLine": 408,
-          "tokens": 452,
+          "tokens": 512,
           "summary": "final/assets/play/ui_combo_plaque_wood_9s.png → cocos-ready/",
           "keywords": [
             "WXG",

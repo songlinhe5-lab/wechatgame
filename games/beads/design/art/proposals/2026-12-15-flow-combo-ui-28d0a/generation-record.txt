@@ -1,32 +1,29 @@
 # Generation Record — 2.8d-0A 心流与结算暖木 UI 切图批（WXG-T-1292）
 
 - 日期：2026-12-15
-- 通道：Figma MCP `generate_image`（Model: `gpt-image-2.5-sunburst`，File: `PBIK3RbfGlfzFsAnd97ZsP`，Page: `心流与结算切图 · 2.8d-0A` `793:71`）
-- 调用与成图：4 次调用 / 4 张成图 / 0 浪费 / 4 张全部留档
+- 通道：Figma MCP `generate_image`（Model: `gpt-image-2.5-sunburst`，File: `PBIK3RbfGlfzFsAnd97ZsP`）
+- 版本状态：**现役 = 版本 B（v2 暖蜜 Q 版工坊风，节点 `794:71..74`，用户 2026-12-15 A/B 对比选定）**；版本 A（v1 典雅胡桃雕花风，节点 `793:72..75`）完整归档于同目录 `v1-archive/{raw,final,cocos-ready}/` 随时可回切。
+- 调用与成图：v1 4 次调用 + v2 4 次调用 = 8 次调用 / 8 张成图 / 0 浪费 / 双版全留档
 - 后处理脚本：`games/beads/design/ai-workflows/cutout-flow-combo-28d0a.py`（外域泛洪白底去背 + K-208 `#47260D` 深胡桃去白边 + 紧致裁切 + Lanczos 缩放 + `pngquant --quality=75-95` pal-256 量化 / 全幅亚麻帘 JPEG q=84）
 
-## 逐件清单
+## 现役逐件清单（版本 B · 暖蜜 Q 版工坊风）
 
 1. `ui_combo_plaque_wood_9s.png`
-   - Figma Node：`793:72`（raw `1536×864` → 正本/投放 `320×113` @2x，透明占比 1.2%，投放 15.5 KB）
-   - Prompt：Orthographic front-facing 2D casual craft mobile game UI 9-slice horizontal rounded wooden plaque frame... (#6B3D1B/#4B2810/#BD7D40/#9C612B/#F2C78F/#47260D/#D9A24E, zero text)
+   - Figma Node：`794:71`（raw `1536×864` → 正本/投放 `320×102` @2x，透明占比 5.0%，投放 **15.4 KB**；v1 `793:72` 归档于 `v1-archive/`）
    - 正本：`games/beads/design/art/final/assets/play/ui_combo_plaque_wood_9s.png`
    - 投放就绪：`games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/ui_combo_plaque_wood_9s.png`
 
 2. `ui_combo_plaque_gold_9s.png`
-   - Figma Node：`793:73`（raw `1536×864` → 正本/投放 `360×115` @2x，透明占比 15.0%，投放 23.0 KB）
-   - Prompt：Orthographic front-facing 2D casual craft mobile game UI 9-slice horizontal ornate hammered-gold and warm-wood prestige banner plaque... (#FFD65A/#E5A62E/#B4691E/#47260D/#6B3D1B/#F5C759, zero text)
+   - Figma Node：`794:72`（raw `1536×864` → 正本/投放 `360×107` @2x，透明占比 11.3%，投放 **15.7 KB**；v1 `793:73` 归档于 `v1-archive/`）
    - 正本：`games/beads/design/art/final/assets/play/ui_combo_plaque_gold_9s.png`
    - 投放就绪：`games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/ui_combo_plaque_gold_9s.png`
 
 3. `ui_badge_new_best.png`
-   - Figma Node：`793:74`（raw `1536×864` → 正本/投放 `288×103` @2x，透明占比 31.6%，投放 12.4 KB）
-   - Prompt：Orthographic front-facing 2D casual craft mobile game UI horizontal golden seal ribbon badge frame for a New Best record stamp... (#FFF5C7/#E5A62E/#FACC57/#B4691E/#47260D, zero text)
+   - Figma Node：`794:73`（raw `1536×864` → 正本/投放 `286×112` @2x，透明占比 33.2%，投放 **11.6 KB**；v1 `793:74` 归档于 `v1-archive/`）
    - 正本：`games/beads/design/art/final/assets/play/ui_badge_new_best.png`
    - 投放就绪：`games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/ui_badge_new_best.png`
 
 4. `ui_curtain_linen.jpg`（正本 `.png` / 投放 `.jpg`）
-   - Figma Node：`793:75`（raw `864×1536` → 正本/投放 `375×667` @1x，全幅不透明，投放 ~45 KB）
-   - Prompt：Full-bleed edge-to-edge orthographic 2D casual craft mobile game UI vertical linen workshop curtain panel (left half of a pair of sliding curtains)... (#EFE2C9/#E5D3B3/#D5BE98/#9C612B/#6B3D1B/#D9A24E, zero text)
+   - Figma Node：`794:74`（raw `864×1536` → 正本/投放 `375×667` @1x，全幅不透明，投放 **49.2 KB**；v1 `793:75` 归档于 `v1-archive/`）
    - 正本：`games/beads/design/art/final/assets/play/ui_curtain_linen.png`
    - 投放就绪：`games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/ui_curtain_linen.jpg`

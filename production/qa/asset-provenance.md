@@ -399,9 +399,9 @@ python3 games/beads/design/ai-workflows/trace-figma-icons.py
 
 | 入库件（正本 / 投放就绪） | 尺寸 / 量化体积 | 生成方式与脚本 | Figma 节点与留档 | 关联 |
 |---|---|---|---|---|
-| `final/assets/play/ui_combo_plaque_wood_9s.png` → `cocos-ready/ui_combo_plaque_wood_9s.png` | `320×113` RGBA / 45.9→**15.5 KB**（α0 1.2%） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（外域泛洪去白+K-208 `#47260D` 去白边+`pngquant` pal-256） | `PBIK3RbfGlfzFsAnd97ZsP` 页 `793:71` 节点 `793:72`；原图与 `generation-record.txt` 落 `proposals/2026-12-15-flow-combo-ui-28d0a/` | WXG-T-1292 → WXG-T-1291（包 D1） |
-| `final/assets/play/ui_combo_plaque_gold_9s.png` → `cocos-ready/ui_combo_plaque_gold_9s.png` | `360×115` RGBA / 64.0→**23.0 KB**（α0 15.0%） | 同上 | 节点 `793:73`；同批留档 | WXG-T-1292 → WXG-T-1291（包 D1） |
-| `final/assets/play/ui_badge_new_best.png` → `cocos-ready/ui_badge_new_best.png` | `288×103` RGBA / 37.0→**12.4 KB**（α0 31.6%） | 同上 | 节点 `793:74`；同批留档 | WXG-T-1292 → WXG-T-1291（包 D1） |
-| `final/assets/play/ui_curtain_linen.png` → `cocos-ready/ui_curtain_linen.jpg` | `375×667` RGB / 423.8→**45.3 KB**（JPEG q=84） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（全幅 Lanczos + JPEG q=84） | 节点 `793:75`；同批留档 | WXG-T-1292 → 包 D2 进关轻转场 |
+| `final/assets/play/ui_combo_plaque_wood_9s.png` → `cocos-ready/ui_combo_plaque_wood_9s.png` | `320×102` RGBA / 41.6→**15.4 KB**（α0 5.0%） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（外域泛洪去白+K-208 `#47260D` 去白边+`pngquant` pal-256） | 现役 v2 节点 `794:71`（v1 `793:72` 归档于 `v1-archive/`）；`PBIK3RbfGlfzFsAnd97ZsP` | WXG-T-1292 → WXG-T-1291（包 D1） |
+| `final/assets/play/ui_combo_plaque_gold_9s.png` → `cocos-ready/ui_combo_plaque_gold_9s.png` | `360×107` RGBA / 45.6→**15.7 KB**（α0 11.3%） | 同上 | 现役 v2 节点 `794:72`（v1 `793:73` 归档于 `v1-archive/`） | WXG-T-1292 → WXG-T-1291（包 D1） |
+| `final/assets/play/ui_badge_new_best.png` → `cocos-ready/ui_badge_new_best.png` | `286×112` RGBA / 35.8→**11.6 KB**（α0 33.2%） | 同上 | 现役 v2 节点 `794:73`（v1 `793:74` 归档于 `v1-archive/`） | WXG-T-1292 → WXG-T-1291（包 D1） |
+| `final/assets/play/ui_curtain_linen.png` → `cocos-ready/ui_curtain_linen.jpg` | `375×667` RGB / 432.8→**49.2 KB**（JPEG q=84） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（全幅 Lanczos + JPEG q=84） | 现役 v2 节点 `794:74`（v1 `793:75` 归档于 `v1-archive/`） | WXG-T-1292 → 包 D2 进关轻转场 |
 
-> **说明**：4 件共 4 次 Figma AI 调用、0 浪费；投放件暂驻 `cocos-ready/`，由 `WXG-T-1291`（前 3 件）与包 D2（卷帘）随 `BITMAP_ASSETS` 代码接线同步拷入 `cocos/assets/textures/`，守 `check:assets` 零孤儿门。
+> **说明**：v1（4 次调用）与 v2（4 次调用）均 0 浪费；用户 2026-12-15 A/B 对比拍板先用 **版本 B（v2 暖蜜 Q 版工坊风，合计 91.9 KB）**，版本 A 完整保留于 `proposals/2026-12-15-flow-combo-ui-28d0a/v1-archive/` 随时可回切；投放件暂驻 `cocos-ready/`，待包 D1 / 包 D2 随 `BITMAP_ASSETS` 接线同步拷入 `cocos/assets/textures/`。
