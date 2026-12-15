@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "7ff55e1bee28221ac369241973e22c37218fd54ca7f385c6fec89dce7d3ffd3a",
+      "sha256": "0648599ae2fcb1e69552f8142624d8da12d97603e0317cc23e2847d352eb6db5",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 97547,
-      "lines": 572,
-      "sha256": "dc0984fb054be1bfc4e45759dcfb01c7094d027d5873db4f3a6f589bb1a9d059",
+      "tokens": 98042,
+      "lines": 574,
+      "sha256": "bfa48ccf420a83de04443cdc26303680f329953439c00f3550e6e128eb3c419a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 573,
-          "tokens": 97528,
+          "endLine": 575,
+          "tokens": 98023,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 569,
-          "tokens": 91756,
+          "endLine": 571,
+          "tokens": 92251,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 570,
-          "endLine": 573,
+          "startLine": 572,
+          "endLine": 575,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -145638,7 +145638,7 @@
       "path": "production/specs/beads-phase2-flow-combo-score-and-tray-fix/checklist.md",
       "tokens": 1226,
       "lines": 37,
-      "sha256": "6cc3d9bea71c7ddbf970aa0b58e49429ec63e98a6a2f3780232a692090a2c6c1",
+      "sha256": "57a088bcdf05a9bbf2dc6b5a3669ce0213328726d6a48a1ed689e03da5217467",
       "tier": "normal",
       "sections": [
         {
@@ -145663,7 +145663,7 @@
           "startLine": 5,
           "endLine": 12,
           "tokens": 373,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（1 新增测试 + 3 张拷入 UI 切图 + 4 规",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（1 新增测试 + 3 张拷入 UI 切图 + 4 规",
           "keywords": [
             "§4",
             "spec",
@@ -145676,7 +145676,7 @@
           "startLine": 13,
           "endLine": 20,
           "tokens": 250,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta",
           "keywords": [
             "§3.8",
             "scene",
@@ -145692,7 +145692,7 @@
           "startLine": 21,
           "endLine": 28,
           "tokens": 166,
-          "summary": "[ ] tests/flow-combo-score-and-tray-fix.test.ts 覆盖全部 Scenari",
+          "summary": "[x] tests/flow-combo-score-and-tray-fix.test.ts 覆盖全部 Scenari",
           "keywords": [
             "tests",
             "flow",
@@ -145708,7 +145708,7 @@
           "startLine": 29,
           "endLine": 33,
           "tokens": 181,
-          "summary": "[ ] 静态默认对局帧零新增图元；clear 单态金样经干净 detached worktree 两遍确定性自证重抓并完",
+          "summary": "[x] 静态默认对局帧零新增图元；clear 单态金样经干净 detached worktree 两遍确定性自证重抓并完",
           "keywords": [
             "[R]",
             "Cocos",
@@ -145968,7 +145968,7 @@
       "path": "production/specs/beads-phase2-flow-combo-score-and-tray-fix/tasks.md",
       "tokens": 2956,
       "lines": 72,
-      "sha256": "eb72291ea07e83d67562cd2986fb7f9879747e467a2582369a84c72fda3069e9",
+      "sha256": "dfe2ab48dfd7c3b24cf06f7dd3e0655a08d36707cebb9e2220c435658f78fa0a",
       "tier": "normal",
       "sections": [
         {
@@ -145993,7 +145993,7 @@
           "startLine": 10,
           "endLine": 18,
           "tokens": 425,
-          "summary": "[ ] T1.1 · 修复真机无广告/禅意托盘 12 槽点不中（Q1-B）",
+          "summary": "[x] T1.1 · 修复真机无广告/禅意托盘 12 槽点不中（Q1-B）",
           "keywords": [
             "Task",
             "真机",
@@ -146009,7 +146009,7 @@
           "startLine": 19,
           "endLine": 30,
           "tokens": 484,
-          "summary": "[ ] T2.1 · 冻结常量与纯函数落码",
+          "summary": "[x] T2.1 · 冻结常量与纯函数落码",
           "keywords": [
             "Task",
             "心流四阶递减",
@@ -146025,7 +146025,7 @@
           "startLine": 31,
           "endLine": 42,
           "tokens": 551,
-          "summary": "[ ] T3.1 · FeedbackFx 扩展通用飞钟池、计时弹跳与飘字跳分",
+          "summary": "[x] T3.1 · FeedbackFx 扩展通用飞钟池、计时弹跳与飘字跳分",
           "keywords": [
             "Task",
             "FeedbackFx",
@@ -146041,7 +146041,7 @@
           "startLine": 43,
           "endLine": 51,
           "tokens": 388,
-          "summary": "[ ] T4.1 · 对局页 play-page.ts",
+          "summary": "[x] T4.1 · 对局页 play-page.ts",
           "keywords": [
             "Task",
             "Fever",
@@ -146057,7 +146057,7 @@
           "startLine": 52,
           "endLine": 60,
           "tokens": 345,
-          "summary": "[ ] T5.1 · 编写专项回归套件",
+          "summary": "[x] T5.1 · 编写专项回归套件",
           "keywords": [
             "clear",
             "Task",
@@ -146073,7 +146073,7 @@
           "startLine": 61,
           "endLine": 64,
           "tokens": 136,
-          "summary": "[ ] T6.1 · 同步镜像：运行 pnpm run framework:sync 并确认 pnpm run fram",
+          "summary": "[x] T6.1 · 同步镜像：运行 pnpm run framework:sync 并确认 pnpm run fram",
           "keywords": [
             "Task",
             "Cocos",
@@ -146089,7 +146089,7 @@
           "startLine": 65,
           "endLine": 70,
           "tokens": 120,
-          "summary": "[ ] 勾选本文件 Task 1–6 与 checklist.md §1–§4（保留 §4 [R] 真机听感/目检与 §",
+          "summary": "[x] 勾选本文件 Task 1–6 与 checklist.md §1–§4（保留 §4 [R] 真机听感/目检与 §",
           "keywords": [
             "§1",
             "§4",
