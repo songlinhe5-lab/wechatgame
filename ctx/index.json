@@ -144066,9 +144066,9 @@
     },
     {
       "path": "production/specs/beads-phase2-combo-audio-sync/checklist.md",
-      "tokens": 1960,
+      "tokens": 2013,
       "lines": 50,
-      "sha256": "d39d2934478a0468e966286b18fe92261aa8c22cd3e5884f51344f88c25ba596",
+      "sha256": "4fc09ac5a3481bf8ed9c9d3eb29c841fd3f7d1e64d1c0bbcad2a9901a72efb42",
       "tier": "normal",
       "sections": [
         {
@@ -144076,7 +144076,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 51,
-          "tokens": 1933,
+          "tokens": 1987,
           "summary": "关联：production/specs/beads-phase2-combo-audio-sync/spec.md ｜ ",
           "keywords": [
             "Checklist",
@@ -144136,7 +144136,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 30,
-          "tokens": 134,
+          "tokens": 187,
           "summary": "[x] 静态默认帧零新增图元，未修改任何金样本/封箱夹具期望值",
           "keywords": [
             "[R]",
