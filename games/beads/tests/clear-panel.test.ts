@@ -160,13 +160,13 @@ describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）',
     expect(l.starsY).toBeGreaterThan(l.timeY);
     expect(l.timeY).toBeGreaterThan(l.rewardY);
     expect(l.rewardY).toBeGreaterThan(l.hintY);
-    // `[WXG-T-1291]` 普通关关卡总分行位于 hintY 之下的内容带底部净空区；印章胶囊全在带内。
-    expect(l.hintY).toBeGreaterThan(l.scoreY);
+    // 达到 3★ 时核心评价行（scoreY === timeY）显示得分与右侧「新纪录」印章，均在内容带内。
+    expect(l.scoreY).toBe(l.timeY);
     expect(l.scoreY).toBeGreaterThan(l.content.yMin);
     expect(l.newBestBadge.xMin).toBeGreaterThanOrEqual(l.content.xMin);
     expect(l.newBestBadge.xMax).toBeLessThanOrEqual(l.content.xMax);
     expect(l.newBestBadge.yMin).toBeGreaterThan(l.content.yMin);
-    expect(l.newBestBadge.yMax).toBeLessThanOrEqual(l.hintY);
+    expect(l.newBestBadge.yMax).toBeLessThanOrEqual(l.content.yMax);
     expect((l.newBestBadge.yMin + l.newBestBadge.yMax) / 2).toBe(l.scoreY);
     // spec §3.2-4：提示行居内容带底段（top−232），仍高于模版底钮行上沿（y-up）。
     expect(l.hintY).toBeGreaterThan(l.buttons[0]!.rect.yMax);
@@ -223,14 +223,16 @@ describe('S7 结算面板 · 时长文案（[WXG-T-509]）', () => {
     });
     fillBoard(h);
     advancePastClearWave(h);
-    // 注入：本关用时 = 41 秒（`[WXG-T-945]` 面板只读快照的实际用时）⇒ 不依赖帧数。
-    const cmds = render(h, { clearElapsed: 41 });
+    // 未达 3★：以「用时41秒」为主（不含 mm:ss 与浮点尾数）；已达 3★：以「得分 ...」为主。
+    const cmds = render(h, { clearStars: 2, clearStarsShown: 2, clearElapsed: 41 });
     const time = cmds.find((c) => c.kind === 'text' && c.text.startsWith('用时')) as
       | Extract<DrawCommand, { kind: 'text' }>
       | undefined;
     expect(time?.text).toBe('用时41秒');
     expect(time!.text).not.toContain(':');
     expect(time!.text).not.toContain('.');
+    const cmds3 = render(h, { clearStars: 3, clearStarsShown: 3, clearScore: 14949, clearPanelAgeMs: CLEAR_ROLL_MS });
+    expect(cmds3.some((c) => c.kind === 'text' && c.text === '得分 14,949')).toBe(true);
   });
 
   it('满 3★：不画差距提示；2★：给出「再快N秒可得3★」；续时局不画', () => {
@@ -277,7 +279,7 @@ describe('S7 结算面板 · 时长文案（[WXG-T-509]）', () => {
     expect(texts).toContain('再快45秒可得3★');
   });
 
-  it('`[WXG-T-946]` 大字号（E2）放大说明行：提示 28→35，数字 / 标题不缩放', () => {
+  it('`[WXG-T-946]` 大字号（E2）放大辅助行：提示 24→30，数字 / 标题不缩放', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel({ id: 97 })],
@@ -291,11 +293,11 @@ describe('S7 结算面板 · 时长文案（[WXG-T-509]）', () => {
     const hint = cmds.find((c) => c.kind === 'text' && c.text.startsWith('再快')) as
       | Extract<DrawCommand, { kind: 'text' }>
       | undefined;
-    expect(hint?.font).toContain('35px');
+    expect(hint?.font).toContain('30px');
     const time = cmds.find((c) => c.kind === 'text' && c.text.startsWith('用时')) as
       | Extract<DrawCommand, { kind: 'text' }>
       | undefined;
-    expect(time?.font).not.toContain('35px');
+    expect(time?.font).not.toContain('30px');
   });
 });
 
@@ -308,13 +310,13 @@ describe('S7 结算面板 · 内容精简（[WXG-T-509]）', () => {
     });
     fillBoard(h);
     advancePastClearWave(h);
-    const cmds = render(h, { clearCoins: 45 });
+    const cmds = render(h, { clearCoins: 45, clearScore: 1234, clearPanelAgeMs: CLEAR_ROLL_MS });
 
     const texts = cmds.filter((c) => c.kind === 'text').map((c) => String((c as { text?: string }).text ?? ''));
     expect(texts).toContain('过关');
-    expect(texts.some((t) => t.startsWith('用时'))).toBe(true);
+    expect(texts.some((t) => t.startsWith('得分'))).toBe(true);
     expect(texts).toContain('+45 豆');
-    for (const banned of ['品质分', '剩余', '动作', '好友', '这关榜', '3★ 用时']) {
+    for (const banned of ['品质分', '剩余', '动作', '好友', '这关榜', '3★ 用时', '难度×']) {
       expect(texts.some((t) => t.includes(banned)), `不应再画「${banned}」`).toBe(false);
     }
   });

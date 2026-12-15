@@ -160,25 +160,25 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   /** `[WXG-T-1247]` 拱形三星：中星（`i === 1`）中心上抬 10、尺寸 ×1.08（左右两星基准位）。 */
   archLift: 10,
   archScale: 1.08,
-  /** 三段行中心距 content 顶：星 58（留出中星 archLift+10 与 archScale×1.08 顶缘净空）/ 用时 124 / 奖励 176 / 差距提示·品质分 232。 */
+  /** 四段行中心距 content 顶：星 58 / 核心评价 126 / 奖励 186 / 辅助提示 248。 */
   starsFromTop: 58,
-  timeFromTop: 124,
-  rewardFromTop: 176,
-  hintFromTop: 232,
-  /** `[WXG-T-1247]` 奖励行金豆币 36² 与图文缝 10；缺图腿暖金双环小圆豆币外 / 内半径。 */
-  coinSize: 36,
-  coinGap: 10,
-  coinFallbackR: 18,
-  coinFallbackInnerR: 11,
+  timeFromTop: 126,
+  rewardFromTop: 186,
+  hintFromTop: 248,
+  /** `[WXG-T-1247]` 奖励行金豆币 32² 与图文缝 8；缺图腿暖金双环小圆豆币外 / 内半径。 */
+  coinSize: 32,
+  coinGap: 8,
+  coinFallbackR: 16,
+  coinFallbackInnerR: 10,
   /** `▶ 2× 领豆` 胶囊：视觉 176×56、热区 176×88（右齐 content 右缘，中心 = 奖例行）。 */
   doubleW: 176,
   doubleVisualH: 56,
   doubleHitH: 88,
-  /** 临时「回放」钮 160×96（相对牌框：右缘内缩 170、顶缘下 108）。 */
-  replayW: 160,
-  replayH: 96,
-  replayRightInset: 170,
-  replayTopDown: 108,
+  /** 弱化「回放」胶囊 112×54（相对牌框：右缘内缩 126、顶缘下 68，温和收拢不抢视线）。 */
+  replayW: 112,
+  replayH: 54,
+  replayRightInset: 126,
+  replayTopDown: 68,
 } as const);
 
 /** 过关底三钮宽（对应 `['next', 'retry', 'menu']`）：重玩 106 最窄 < 回主界面 154 < 下一关 178（总宽 178+106+154+2×14 = 466）。 */

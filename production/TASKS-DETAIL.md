@@ -16956,3 +16956,13 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/view/play-page.ts::drawTray`：内框缩边 `innerPadX / innerPadTop / innerPadBot` 由 `24 / 22 / 22` 收窄为 `10 / 10 / 10`（对齐道具卡 10px 边框，外框 `666` 内净宽 `646`，仅露四角铆钉）。
   - `games/beads/src/config/tuning/board.ts` 与 `games/beads/design/gdd/systems-index.md §3`：`TRAY_SLOT` 由 `42` 扩至 `48`、`TRAY_PANEL_PAD` 由 `24` 调至 `12`，12 列槽行宽 `TRAY_ROW_WIDTH = 642` 对齐 `646` 内框左右缘；1–4 行 `panelH`（72/126/180/234）均落入 `TRAY_BAND 234`。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`ui-architecture-beads.md §12` 登记并由 `ui-golden-capture.ts` / `bead-style-seal-recapture.ts` 官采重抓；`bead-style-seal` / `ui-golden` / `tuning` / `phase2-transition-polish-and-perf` / `seal-fixture-consistency` **5 套件 70/70** 绿、`check-frozen-values.mjs`、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1303
+
+- **名称**：过关对话框内容区三层级重构（核心评价/收益/辅助与弱化回放） · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/config/tuning/menu.ts`（`CLEAR_CONTENT_BAND`）：`timeFromTop=126`、`rewardFromTop=186`、`hintFromTop=248`、`coinSize=32`、`replayW/H=112/54`（`replayRightInset=126`、`replayTopDown=68`）。
+  - `games/beads/src/view/ui-theme.ts`：`UI_FONT.clearReward` 由 `bold 56px` 收敛至 `bold 38px`。
+  - `games/beads/src/systems/clear-panel.ts`：`scoreY = timeY`，3★ 新纪录印章对齐核心评价行右侧，释放底部空间。
+  - `games/beads/src/view/view-model.ts`：第一焦点 <3★ 主显「用时」、≥3★ 主显奶油白「得分 14,949」+「新纪录」印章并移除 `难度×N.NN`；第三层级辅助行改 `WARM_CREAM_SUB` 24px（`largeText` 30px）；回放钮字体改 `UI_FONT.cell`。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`ui-architecture-beads.md §12` 登记并用 `tests/ui-golden-capture.ts` 重抓 `clear` 金样（余 10 态零漂移）；更新 `clear-panel.test.ts`；5 套件（`clear-panel` / `flow-combo-score-and-tray-fix` / `dialog-content-play` / `dialog-template-play` / `ui-golden`）**90/90** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

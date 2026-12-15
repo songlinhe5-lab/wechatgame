@@ -798,8 +798,9 @@ const CLEAR_STAR_POINTS: number[] = new Array(20).fill(0);
 /** `[WXG-T-1291]` 结算星屑 4 角星点列 scratch（4 角 × 2 = 8 点；建令拷贝 ⇒ 可连续复用）。 */
 const CLEAR_SPARK_POINTS: number[] = new Array(8).fill(0);
 /** `[WXG-T-1291 · spec §3.5-6]` 普通关关卡总分 / 难度倍率副行 / 新纪录印章字体与文案。 */
-const CLEAR_SCORE_FONT = 'bold 26px sans-serif';
-const CLEAR_SCORE_SUB_FONT = '20px sans-serif';
+/** 第三层级辅助提示字号（24px 温和弱化，largeText 时升至 30px）。 */
+const CLEAR_HELPER_FONT = '24px sans-serif';
+const CLEAR_HELPER_LARGE_FONT = '30px sans-serif';
 const CLEAR_NEW_BEST_FONT = 'bold 17px sans-serif';
 const CLEAR_NEW_BEST_LABEL = '新纪录';
 /** 新纪录切图内缎带区中心相对整图宽度的比例（左侧红章约占 36%，缎带 36%..100%）。 */
@@ -845,7 +846,7 @@ const CLEAR_ROW_IDS = ['next', 'retry', 'menu'] as const;
  * kit 的 `extraButtons`，⛔ 页面侧不再直调 `drawDialogActionButton`（热路径零分配）。
  */
 const CLEAR_EXTRA_BUF: DialogExtraButtonSpec[] = [
-  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.clearMenu, x: 0, y: 0, w: 0, h: 0, visible: false },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.cell, x: 0, y: 0, w: 0, h: 0, visible: false },
   { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.label, x: 0, y: 0, w: 0, h: 0, visible: false },
 ];
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 版面经模块级槽位**同帧**消费（gallery-view 模具）。 */
@@ -1034,35 +1035,74 @@ function drawClearContent(
       shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
     });
   } else if (critLevel) {
-    // `[WXG-T-945]` 用时只读 `clearElapsed`（本局时钟 + 续时加时 − 剩余）；⛔ 不用 1★ 时钟减剩余。
+    // 第一焦点（核心评价）：未达 3★ 以「用时 1分12秒」为主；已达 3★（普通关且有分）以「得分 14,949」为主 + 右侧「新纪录」印章。
     const elapsedRaw = Math.max(0, snap.clearElapsed);
     const elapsed = Math.floor(elapsedRaw);
-    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), `用时${formatDurationCn(elapsed)}`, {
-      fill: WOOD_CONTENT_TEXT,
-      font: frameFont(geo, UI_FONT.clearTime),
-      align: 'center',
-      baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
-    });
-    // 只在「未满 3★」时提示差距；续时局不印（星级与用时无关）。
-    // `[WXG-T-1270]` 从容一局：星级封顶 1★ ⇒ 差距提示无意义，改印规则摘要行（同锚同色）。
-    // `[WXG-T-1230]` 第 4 行 `hintY` 排他序：从容提示 > 差距提示（`gap > 0`）> 连击小字
-    //（`gap === 0` / 3★ 满星 / 续时通关让位给连击；`clearComboLabel` 空 ⇒ 零命令）。
-    // `[WXG-T-1231]` 匠人订单行插入「从容」之后、「差距」之前（spec §3.4 四级排他）：
-    // 从容局本身不达成订单（准入门含 calmMode）⇒ 两臂天然互斥；达成局压过差距提示
-    //（复刷未满 3★ 但满足订单约束时，优先展示订单文案）。
+    const showScorePrimary = snap.mode === 'normal' && snap.clearStars >= 3 && snap.clearScore > 0;
+    if (showScorePrimary) {
+      const rolledScore = rollDisplayInt(snap.clearScore, snap.clearPanelAgeMs, CLEAR_ROLL_MS, snap.reduceMotion);
+      const scoreCx = snap.clearIsNewBest
+        ? layout.content.xMin + (layout.newBestBadge.xMin - layout.content.xMin) / 2
+        : DESIGN_W / 2;
+      b.text(frameX(geo, scoreCx), frameY(geo, layout.timeY), `得分 ${formatScore(rolledScore)}`, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.clearTime),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
+      });
+      if (snap.clearIsNewBest) {
+        const badge = layout.newBestBadge;
+        const bx = frameX(geo, badge.xMin);
+        const by = frameY(geo, badge.yMin);
+        const bw = frameLen(geo, badge.xMax - badge.xMin);
+        const bh = frameLen(geo, badge.yMax - badge.yMin);
+        if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.newBestBadge)) {
+          b.blit(DIALOG_CONTENT_TEXTURES.newBestBadge, bx, by, bw, bh);
+          b.text(bx + bw * CLEAR_NEW_BEST_RIBBON_CENTER_RATIO, by + bh / 2, CLEAR_NEW_BEST_LABEL, {
+            fill: WOOD_CONTROL_INK.walnutInset,
+            font: frameFont(geo, CLEAR_NEW_BEST_FONT),
+            align: 'center',
+            baseline: 'middle',
+          });
+        } else {
+          b.rect(bx, by, bw, bh, { fill: AMBER_TAB_TOP, radius: bh / 2 });
+          b.rect(bx, by, bw, bh, {
+            stroke: GOLD_ACCENT,
+            lineWidth: frameLen(geo, 2),
+            radius: bh / 2,
+          });
+          b.text(bx + bw / 2, by + bh / 2, CLEAR_NEW_BEST_LABEL, {
+            fill: WOOD_CONTENT_TEXT,
+            font: frameFont(geo, CLEAR_NEW_BEST_FONT),
+            align: 'center',
+            baseline: 'middle',
+          });
+        }
+      }
+    } else {
+      b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.timeY), `用时${formatDurationCn(elapsed)}`, {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.clearTime),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 2), offsetY: frameLen(geo, -3), blur: frameLen(geo, 2) },
+      });
+    }
+    // 第三层级（弱化辅助行）：暖奶油副色 WARM_CREAM_SUB + 24px（大字号 30px）。
+    const helperFont = frameFont(geo, snap.largeText ? CLEAR_HELPER_LARGE_FONT : CLEAR_HELPER_FONT);
     if (snap.calmMode) {
       b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), CALM_SETTLE_HINT, {
-        fill: GOLD_ACCENT,
-        font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+        fill: WARM_CREAM_SUB,
+        font: helperFont,
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
       });
     } else if (snap.clearArtisanOrderTitle !== '') {
       b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), clearArtisanOrderLabel(snap.clearArtisanOrderTitle, snap.clearArtisanOrderFirst), {
-        fill: GOLD_ACCENT,
-        font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+        fill: WARM_CREAM_SUB,
+        font: helperFont,
         align: 'center',
         baseline: 'middle',
         shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
@@ -1073,20 +1113,18 @@ function drawClearContent(
       const gap = Math.max(0, Math.ceil(elapsedRaw - need));
       if (gap > 0) {
         b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), `再快${formatDurationCn(gap)}可得${nextTier}★`, {
-          fill: GOLD_ACCENT,
-          // `[WXG-T-946]` 说明行接 E2 大字号（28 → 35）；数字 / 标题 / 按钮不随开关缩放。
-          font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+          fill: WARM_CREAM_SUB,
+          font: helperFont,
           align: 'center',
           baseline: 'middle',
           shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
         });
       } else {
-        // `[WXG-T-1230]` 已踩线 / 差 0 秒 ⇒ 无提示语义，行让位连击小字（同锚同源样式）。
         const comboText = clearComboLabel(snap.clearMaxCombo);
         if (comboText !== '') {
           b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), comboText, {
-            fill: GOLD_ACCENT,
-            font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+            fill: WARM_CREAM_SUB,
+            font: helperFont,
             align: 'center',
             baseline: 'middle',
             shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
@@ -1094,12 +1132,11 @@ function drawClearContent(
         }
       }
     } else {
-      // `[WXG-T-1230]` 3★ 满星 / 续时通关（revived）：第 4 行空闲 ⇒ 峰值达 tier ≥ 2（≥4 连）印连击小字。
       const comboText = clearComboLabel(snap.clearMaxCombo);
       if (comboText !== '') {
         b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.hintY), comboText, {
-          fill: GOLD_ACCENT,
-          font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+          fill: WARM_CREAM_SUB,
+          font: helperFont,
           align: 'center',
           baseline: 'middle',
           shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
@@ -1151,61 +1188,6 @@ function drawClearContent(
     });
   }
 
-  // `[WXG-T-1291 · spec §3.5-6]` 普通关关卡总分行 + 难度×选档副行 + 「新纪录」印章：
-  // 总分 `rollDisplayInt(clearScore, clearPanelAgeMs, CLEAR_ROLL_MS, reduceMotion)` 带千分位
-  // 暖金居中；副行左侧 `难度×N.NN` 暖奶油小字；`clearIsNewBest` 时右侧盖锻金印章（K-253 双腿：
-  // `newBestBadge` 位图 + 缎带叠字 / 缺图程序化锻金胶囊）。全部坐标经 frame* 换算且落在内容带内。
-  if (snap.mode === 'normal' && snap.clearScore > 0) {
-    const rolledScore = rollDisplayInt(snap.clearScore, snap.clearPanelAgeMs, CLEAR_ROLL_MS, snap.reduceMotion);
-    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.scoreY), formatScore(rolledScore), {
-      fill: GOLD_ACCENT,
-      font: frameFont(geo, CLEAR_SCORE_FONT),
-      align: 'center',
-      baseline: 'middle',
-      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 2) },
-    });
-    b.text(
-      frameX(geo, layout.content.xMin + 12),
-      frameY(geo, layout.scoreY),
-      `难度×${formatDifficultyMul(snap.clearDifficultyMul)}`,
-      {
-        fill: WARM_CREAM_SUB,
-        font: frameFont(geo, CLEAR_SCORE_SUB_FONT),
-        align: 'left',
-        baseline: 'middle',
-      },
-    );
-    if (snap.clearIsNewBest) {
-      const badge = layout.newBestBadge;
-      const bx = frameX(geo, badge.xMin);
-      const by = frameY(geo, badge.yMin);
-      const bw = frameLen(geo, badge.xMax - badge.xMin);
-      const bh = frameLen(geo, badge.yMax - badge.yMin);
-      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.newBestBadge)) {
-        b.blit(DIALOG_CONTENT_TEXTURES.newBestBadge, bx, by, bw, bh);
-        b.text(bx + bw * CLEAR_NEW_BEST_RIBBON_CENTER_RATIO, by + bh / 2, CLEAR_NEW_BEST_LABEL, {
-          fill: WOOD_CONTROL_INK.walnutInset,
-          font: frameFont(geo, CLEAR_NEW_BEST_FONT),
-          align: 'center',
-          baseline: 'middle',
-        });
-      } else {
-        b.rect(bx, by, bw, bh, { fill: AMBER_TAB_TOP, radius: bh / 2 });
-        b.rect(bx, by, bw, bh, {
-          stroke: GOLD_ACCENT,
-          lineWidth: frameLen(geo, 2),
-          radius: bh / 2,
-        });
-        b.text(bx + bw / 2, by + bh / 2, CLEAR_NEW_BEST_LABEL, {
-          fill: WOOD_CONTENT_TEXT,
-          font: frameFont(geo, CLEAR_NEW_BEST_FONT),
-          align: 'center',
-          baseline: 'middle',
-        });
-      }
-    }
-  }
-
   // 特化钮（回放 / 2× 领豆）已于 `[WXG-T-1222 后续 · §20-1 收口]` 改由 kit 的
   // `drawDialogTemplate({ extraButtons })` 绘制（时序不变 = 内容腿之后、底钮行之前）。
 }
@@ -1234,15 +1216,6 @@ function drawClearStarSparks(
     b.polygon(CLEAR_SPARK_POINTS, { fill: withAlpha(STAR_GOLD, alpha) });
   }
 }
-
-/** `[WXG-T-1291 · spec §3.5-6]` 结算难度×选档综合倍率展示（1 位或 2 位小数，整数补 .0）。 */
-function formatDifficultyMul(mul: number): string {
-  if (!Number.isFinite(mul) || mul <= 0) return '1.0';
-  const rounded = Math.round(mul * 100) / 100;
-  const text = String(rounded);
-  return text.includes('.') ? text : `${text}.0`;
-}
-
 
 // ───────────────────────────── G6 结算彩带（assets-spec §1.6.6 · WXG-T-153）
 

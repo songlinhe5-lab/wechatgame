@@ -261,7 +261,6 @@ function rect(x: number, y: number, w: number, h: number): PanelRect {
 }
 
 /** `[WXG-T-1291 · spec §3.5-6]` 结算总分行 / 新纪录印章几何（内容带底部净空区）。 */
-const CLEAR_SCORE_BOTTOM_OFFSET = 24;
 const CLEAR_NEW_BEST_BADGE_W = 87;
 const CLEAR_NEW_BEST_BADGE_H = 34;
 const CLEAR_NEW_BEST_RIGHT_INSET = 12;
@@ -329,9 +328,8 @@ function build(): ClearPanelLayout {
   const timeY = top - band.timeFromTop;
   const rewardY = top - band.rewardFromTop;
   const hintY = top - band.hintFromTop;
-  // `[WXG-T-1291 · spec §3.5-6]` 普通关关卡总分行锚在内容带底部净空区（hintY 之下、
-  // content 底缘之上 24px）；「新纪录」印章胶囊右齐 content 右缘内缩 12、中心 = scoreY。
-  const scoreY = content.y + CLEAR_SCORE_BOTTOM_OFFSET;
+  // 达到 3★ 时核心评价行（timeY）主显「得分 14,949」+ 右侧「新纪录」印章。
+  const scoreY = timeY;
   const newBestBadge = rect(
     content.x + content.w - CLEAR_NEW_BEST_RIGHT_INSET - CLEAR_NEW_BEST_BADGE_W,
     scoreY - CLEAR_NEW_BEST_BADGE_H / 2,
