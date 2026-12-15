@@ -120605,17 +120605,17 @@
     },
     {
       "path": "production/release/beads/release-checklist.md",
-      "tokens": 12511,
-      "lines": 256,
-      "sha256": "eeb5c30af8059928b41a254d2bbb568d85d05e339d76224d854c43d8342420b5",
+      "tokens": 12961,
+      "lines": 267,
+      "sha256": "7d8269403425f6e5e9f817f9d53105315cf03c150c1b4e042c0e0d4c5a5d1080",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§发布清单（Release Checklist）· beads「千面拼豆」",
           "level": 1,
           "startLine": 1,
-          "endLine": 257,
-          "tokens": 12492,
+          "endLine": 268,
+          "tokens": 12942,
           "summary": "⚠ 称名沿革：本清单 2026-10 创建至 2026-11-05 期间标题为「拼豆小铺」；因该名称在微信注册页被判重 ",
           "keywords": [
             "Release",
@@ -120775,8 +120775,8 @@
           "anchor": "§6 阶段六：上线后观察",
           "level": 2,
           "startLine": 130,
-          "endLine": 153,
-          "tokens": 734,
+          "endLine": 164,
+          "tokens": 1184,
           "summary": "☐ 错误监控 mp 后台运营数据 / 错误日志无致命崩溃 ENG",
           "keywords": [
             "ENG",
@@ -120788,8 +120788,8 @@
           "anchor": "§6.1 上线前待收口 · 性能与遥测（**登记项，进收尾阶段再逐条清**，WXG-T-1131）",
           "level": 3,
           "startLine": 140,
-          "endLine": 153,
-          "tokens": 593,
+          "endLine": 151,
+          "tokens": 592,
           "summary": "来源：WXG-T-1129/1130 的覆层与日志审计（2026-11-29）。此处只登记结论与判据，⛔ 不在本清单代裁",
           "keywords": [
             "WXG",
@@ -120801,10 +120801,26 @@
           ]
         },
         {
+          "anchor": "§6.2 上线前待收口 · 云开发配额与容量评估（2026-12-15 登记）",
+          "level": 3,
+          "startLine": 152,
+          "endLine": 164,
+          "tokens": 426,
+          "summary": "架构基线：BeadsCloudSyncController（games/beads/src/game/cloud-syn",
+          "keywords": [
+            "BeadsCloudSyncController",
+            "games",
+            "beads",
+            "src",
+            "game",
+            "cloud"
+          ]
+        },
+        {
           "anchor": "§7 门控汇总（Go / No-Go）",
           "level": 2,
-          "startLine": 154,
-          "endLine": 170,
+          "startLine": 165,
+          "endLine": 181,
           "tokens": 712,
           "summary": "进入提审的硬门控（全绿才 go）：§1.1 版本一致 · §1.2 主包红线 + 总包红线 + 守卫有牙（内部目标已与红",
           "keywords": [
@@ -120816,8 +120832,8 @@
         {
           "anchor": "§8 分包 / 远程包选型（**发布批拍板，本清单不代裁**）",
           "level": 2,
-          "startLine": 171,
-          "endLine": 234,
+          "startLine": 182,
+          "endLine": 245,
           "tokens": 3533,
           "summary": "以 2026-10-18 release 重建实测（主包 3188.2 KB / 108 文件）为选型基线；23:29 ",
           "keywords": [
@@ -120831,8 +120847,8 @@
         {
           "anchor": "§8.1 决策点（v1.2 收口，给 USER 拍板用）",
           "level": 3,
-          "startLine": 213,
-          "endLine": 234,
+          "startLine": 224,
+          "endLine": 245,
           "tokens": 933,
           "summary": "包体已达标 ⇒ 本表只剩一个真问题：低端机首屏要下多少字节，愿意为它付多少复杂度。按「改动量 / 下载收益」排序：",
           "keywords": [
@@ -120845,8 +120861,8 @@
         {
           "anchor": "§9 变更记录",
           "level": 2,
-          "startLine": 235,
-          "endLine": 257,
+          "startLine": 246,
+          "endLine": 268,
           "tokens": 2732,
           "summary": "v1.0 2026-10-15 初稿（P4）：beads 六阶段清单 + 实测包体基线 + AppID / 产物现状 +",
           "keywords": [
