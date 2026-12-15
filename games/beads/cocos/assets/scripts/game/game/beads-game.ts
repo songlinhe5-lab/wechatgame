@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, colorClearBonusFor, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, colorClearBonusFor, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -923,6 +923,7 @@ export class BeadsGame {
       get board() { return self._board; },
       get tray() { return self._tray; },
       get trayCanExpand() { return self._trayCanExpand(); },
+      get trayExpandFree() { return self._trayExpandFree(); },
       get powerups() { return self._powerups; },
       get powerupAdUsable() {
         return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupWindow)
@@ -2879,9 +2880,9 @@ export class BeadsGame {
    * `btn_expand` 的完整语义（§3.4 v1.83）：本关内**每升一档看一次激励视频**，
    * 顶档（48）后按钮消失 ⇒ 本方法不再可达。
    *
-   * 降级口径（用户 2026-10-25 拍板「失败即免费给」）：weapp 宿主的激励位是 Noop
-   * （`show()` 必 onError）⇒ 失败分支必须**照发奖励**，否则真机永远拿不到扩容。
-   * 该分支是开发期手段，上线前随真广告接入一并删除。
+   * 降级口径（用户 2026-12-15 令「广告不能用时点击限免按钮直接开 24 槽，时间不动」）：
+   * 无广告位宿主下首档 12 → 24 由 `btn_expand` 限免直开（不拉广告、不改计时）；
+   * 24 → 48 仍按广告位门控。广告失败/跳过仍不发奖。
    * @returns 是否受理（顶档 / 已在飞广告 / 非 playing ⇒ false，按钮侧应已不可见）。
    */
   requestTrayExpand(): boolean {
@@ -2896,7 +2897,8 @@ export class BeadsGame {
       return this.expandTray();
     }
     if (!isPlacementAdUsable(services, BEADS_AD_PLACEMENTS.trayExpand)) {
-      // 未配位 ⇒ 与道具卡同款提示型降级（WXG-T-1268）：有反馈，不做无声死点击。
+      // 无广告位：首档 12 → 24 限免直开（24 槽为难度基准；不拉广告、不动计时）。
+      if (this._tray.capacity === TRAY_BASE_SLOTS) return this.expandTray();
       this._showHint(AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, 'warning');
       return false;
     }
@@ -5451,14 +5453,26 @@ export class BeadsGame {
    * 槽位随面板底板排布后，行数会位移槽心 ⇒ 命中 / 视图 / 测试必须共用本式，⛔ 不得各自推导。
    */
   /**
-   * `[WXG-T-1291 · spec §3.1]` 托盘可扩槽**单源门控**（真机无广告位 / 禅意模式锁 12 槽）：
+   * `[WXG-T-1291 · spec §3.1]` 托盘可扩槽**单源门控**（禅意模式锁 12 槽；无广告位时首档 12 → 24 限免可点，
+   * 24 → 48 仍仅在广告位可用时出现）：
    * 视图 `drawTray`、命中 `hitTraySlot`、`snapshotSource.trayCanExpand`、HudRouter / ControlMap 热区
    * 一律走本方法，根治 `rows=1` 渲染 vs `rows=2` 命中错位 48px 的 P1 缺陷。
    */
   private _trayCanExpand(): boolean {
+    if (this._mode === 'zen' || !this._tray.canExpand) return false;
+    if (this._debugPlaytest || isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.trayExpand)) {
+      return true;
+    }
+    // 无广告位：仅首档 12 → 24 保留限免入口；24 → 48 仍按广告位门控隐藏。
+    return this._tray.capacity === TRAY_BASE_SLOTS;
+  }
+
+  /** 限免扩槽态（无广告位且处于首档 12 → 24）：`drawExpandButton` 据此换「限免」文案/▶ 图标。 */
+  private _trayExpandFree(): boolean {
     return this._mode !== 'zen'
       && this._tray.canExpand
-      && (this._debugPlaytest || isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.trayExpand));
+      && this._tray.capacity === TRAY_BASE_SLOTS
+      && !isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.trayExpand);
   }
 
   private _trayDrawRows(): number {

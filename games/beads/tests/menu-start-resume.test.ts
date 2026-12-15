@@ -168,9 +168,10 @@ describe('WXG-T-1268 · 方案 A 空位降级（真机裁定 A「无死入口」
     expect(texts.some((t) => t.includes('距离下次恢复还剩'))).toBe(true);
   });
 
-  it('真机空位：扩槽点击 = 提示型降级（false + 无异常），已配位宿主不弹体力窗直接拉广告腿', () => {
+  it('真机空位：扩槽点击 = 首档限免直开 24 槽（true + 无异常），已配位宿主不弹体力窗直接拉广告腿', () => {
     const r = rig({}, { emptyMiniGameAds: true });
-    expect(r.shell.play.requestTrayExpand()).toBe(false);
+    expect(r.shell.play.requestTrayExpand()).toBe(true);
+    expect(r.shell.play.tray.capacity).toBe(24);
     const r2 = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] }, { staminaCur: 0 });
     expect(r2.shell.startGame()).toBe(false);
     expect(r2.shell.overlay, 'Node/未声明能力宿主保演示语义（直接广播腿，无弹窗）').toBe('none');

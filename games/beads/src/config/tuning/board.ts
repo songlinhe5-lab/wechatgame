@@ -312,6 +312,8 @@ export const EXPAND_BTN_GLYPH_GAP = 12;
 export const EXPAND_BTN_LABEL_W = 56;
 /** 按钮文字（§1.3：「扩展」28px 白字）。 */
 export const EXPAND_BTN_LABEL = '扩展';
+/** 无广告位时的限免扩槽按钮文字（12 → 24 槽免费直开，两字同宽沿用 `EXPAND_BTN_LABEL_W`）。 */
+export const EXPAND_FREE_BTN_LABEL = '限免';
 /** 占位文案：与道具超限同一语义（`powerups §2.6` 布局 A：本轮无路径）。 */
 export const AD_PLACEHOLDER_HINT_TEXT = '即将开放';
 /**

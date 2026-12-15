@@ -143,6 +143,11 @@ export interface BeadsSnapshot {
    * 视图据此决定 `btn_expand` 是否绘制、以及虚线预览行是否留位。
    */
   trayCanExpand: boolean;
+  /**
+   * 扩槽钮处于限免直开态（无广告位且仍在首档 12 → 24）：视图据此换「限免」文案与 ▶ 图标，
+   * 点击不拉广告、直接扩容，计时不动。
+   */
+  trayExpandFree: boolean;
   traySelected: number;
   /**
    * v2.0 统一选择锚 · board 侧（Epic T-133 E2）：选中的错位珠格坐标，E6 据此
@@ -854,6 +859,7 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     traySlots: [],
     trayExpanded: false,
     trayCanExpand: true,
+    trayExpandFree: false,
     traySelected: -1,
     boardSelectedRow: -1,
     boardSelectedCol: -1,

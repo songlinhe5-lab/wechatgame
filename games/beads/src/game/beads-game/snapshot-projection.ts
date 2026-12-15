@@ -105,6 +105,7 @@ export interface SnapshotSource {
     readonly board: BoardCameraController;
     readonly tray: Tray;
     readonly trayCanExpand: boolean;
+    readonly trayExpandFree: boolean;
     readonly powerups: PowerupSystem;
     readonly powerupAdUsable: boolean;
     readonly powerupHint: string;
@@ -370,6 +371,7 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.trayExpanded = src.tray.expanded;
     // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不画不可点。
     s.trayCanExpand = src.trayCanExpand;
+    s.trayExpandFree = src.trayExpandFree;
     s.traySelected = src.tray.selectedSlot;
     // v2.0 统一选择锚 · board 侧（E2）：E6 据此画错位珠高亮；-1 = 无。
     // 与 traySelected 三值互斥（input-control §2.1），至多一侧 ≥ 0。

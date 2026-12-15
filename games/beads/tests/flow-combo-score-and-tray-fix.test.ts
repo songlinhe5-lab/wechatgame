@@ -42,11 +42,13 @@ import {
   clockTierMultiplier,
   computeFlowBeatPoints,
   computeNormalLevelScore,
+  expandButtonLayout,
   flowComboMultiplierForTier,
   flowComboTierForStreak,
   flowComboWindowForTier,
   levelDifficultyMultiplier,
   trayLayout,
+  trayPreviewFits,
 } from '../src/config/tuning.js';
 import { DIALOG_CONTENT_TEXTURES } from '../src/config/tuning/dialog.js';
 import { hitTrayPanel, hitTraySlot } from '../src/game/beads-game/hit-test.js';
@@ -152,12 +154,13 @@ function wideLevel() {
 
 // ═════════════════════════ Scenario 1 · 托盘 12 槽命中与幽灵行透传
 
-describe('S1 真机 P1 托盘单源门控：无广告位 / 禅意 1 行 12 槽全命中、旧幽灵行不中并透传', () => {
+describe('S1 真机 P1 托盘单源门控：禅意 1 行 12 槽全命中、旧幽灵行不中并透传；无广告位 12 槽限免直开 24 槽', () => {
   function assertTray12Hit(h: Harness): void {
     const game = h.game;
     const width = game.tuning.width;
     expect(game.snapshot.traySlots).toHaveLength(12);
-    expect(game.snapshot.trayCanExpand, '不可扩容 ⇒ 1 行 12 槽').toBe(false);
+    expect(game.snapshot.trayCanExpand, '禅意锁 12 槽 ⇒ 不可扩容').toBe(false);
+    expect(game.snapshot.trayExpandFree).toBe(false);
     expect(game.snapshot.trayExpanded).toBe(false);
     const lay = trayLayout(1, width);
     for (let c = 0; c < 12; c++) {
@@ -182,7 +185,7 @@ describe('S1 真机 P1 托盘单源门控：无广告位 / 禅意 1 行 12 槽�
     expect(game.snapshot.traySelected).toBe(selected);
   }
 
-  it('无广告位（rewardedAdAvailable=false）普通关：渲染 1 行与命中同源，12 槽逐一点中', () => {
+  it('无广告位（rewardedAdAvailable=false）普通关：12 槽全命中 + 限免按钮直开 24 槽，计时不动', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel({ id: 95 })],
@@ -191,7 +194,36 @@ describe('S1 真机 P1 托盘单源门控：无广告位 / 禅意 1 行 12 槽�
     (h.services as { rewardedAdAvailable?: boolean }).rewardedAdAvailable = false;
     h.advance(FRAME);
     for (let c = 0; c < 12; c++) expect(h.game.giveTrayBead(c + 1)).toBeGreaterThanOrEqual(0);
-    assertTray12Hit(h);
+    const game = h.game;
+    const width = game.tuning.width;
+    expect(game.snapshot.traySlots).toHaveLength(12);
+    expect(game.snapshot.trayCanExpand, '无广告位 ⇒ 首档限免可扩').toBe(true);
+    expect(game.snapshot.trayExpandFree, '无广告位首档 ⇒ 限免按钮态').toBe(true);
+    expect(textsOf(renderSnap(game.snapshot))).toContain('限免');
+    // 渲染行与命中同源（含 1 行预览行）：12 槽位于真实槽行，预览行不命中。
+    const rows = 1 + (game.snapshot.trayCanExpand && trayPreviewFits(1) ? 1 : 0);
+    expect(rows).toBe(2);
+    const lay = trayLayout(rows, width);
+    for (let c = 0; c < 12; c++) {
+      expect(hitTraySlot(lay.slotCenterX(c), lay.slotCenterY(0), 12, width, rows), `槽位 ${c} 命中`).toBe(c);
+      const before = h.count('tray:selected');
+      game.tapDesign(lay.slotCenterX(c), lay.slotCenterY(0));
+      expect(h.count('tray:selected'), `点槽 ${c} 发 tray:selected`).toBe(before + 1);
+      expect(h.last<{ slot: number }>('tray:selected')?.slot).toBe(c);
+    }
+    expect(hitTraySlot(lay.slotCenterX(5), lay.slotCenterY(1), 12, width, rows), '预览行不中槽').toBe(-1);
+    // 点「限免」按钮中心 ⇒ 不拉广告直接 12 → 24，剩余时间不变。
+    const eb = expandButtonLayout();
+    const beforeRemain = game.remaining;
+    const beforeExpanded = h.count('tray:expanded');
+    expect(game.tapDesign(eb.hitX + eb.hitW / 2, eb.hitBottom + eb.hitH / 2), '限免钮命中').toBe(true);
+    expect(h.count('tray:expanded')).toBe(beforeExpanded + 1);
+    expect(game.tray.capacity).toBe(24);
+    expect(game.snapshot.traySlots).toHaveLength(24);
+    expect(game.snapshot.trayExpanded).toBe(true);
+    expect(game.remaining, '限免扩槽不动计时').toBe(beforeRemain);
+    expect(game.snapshot.trayCanExpand, '无广告位 24 → 48 仍按广告位门控隐藏').toBe(false);
+    expect(game.snapshot.trayExpandFree).toBe(false);
   });
 
   it('禅意模式：1 行 12 槽同样全命中，幽灵行不中且透传', () => {

@@ -17043,3 +17043,15 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/view/view-model.ts`：回放钮可见时提示行改在「内容框左缘 → 回放钮左缘 − 净距」区间居中，避免长提示被钮压住；其余无回放态保持原中心/零漂移。
   - `games/beads/tests/clear-panel.test.ts`、`games/beads/tests/replay-page.test.ts`：更新回放钮几何断言（内容框右下角 + 112×54）。
 - **同步与验证**：`framework:sync` 同步 4 件 Cocos 镜像；`clear-panel` / `replay-page` / `dialog-template-play` / `p3-pressed-shelf` / `positive-iaa` 5 套件 86/86 绿、`tsc --noEmit` 通过（`combo-clear-display.test.ts` 的辅助行字号断言为 `WXG-T-1303` 引入的既有失败，与本次改动无关）。
+
+## WXG-T-1312
+
+- **名称**：无广告位托盘扩展按钮改限免直开24槽 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/game/beads-game.ts`：`_trayCanExpand()` 在无广告位时保留首档（`capacity === TRAY_BASE_SLOTS`，12 槽）可扩入口，24→48 仍按 `isPlacementAdUsable(..., trayExpand)` 门控隐藏；`requestTrayExpand()` 无广告位且处于 12 槽时直接 `expandTray()`（免费升到 24 槽，不拉广告、不动计时、不发 iaa 漏斗），其余无广告位/广告失败仍不发奖；新增 `_trayExpandFree()` 单源（禅意/顶档/非首档为 false），快照宿主新增 `trayExpandFree` getter。
+  - `games/beads/src/config/tuning/board.ts`：新增 `EXPAND_FREE_BTN_LABEL = '限免'`。
+  - `games/beads/src/game/state.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/snapshot-projection.ts`：`BeadsSnapshot` play 片新增 `trayExpandFree: boolean`（默认 `false`，金样零漂移），投影只读。
+  - `games/beads/src/view/play-page.ts`：`drawExpandButton` 在 `snap.trayExpandFree` 时改绘 ▶ 图标 + `限免` 文案（不画广告图标），其余沿用广告/扩展样式。
+  - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`：S1 无广告位用例改判「12 槽全命中 + 预览行不中 + 点限免钮直开 24 槽且计时不变 + 24→48 仍隐藏」；禅意用例保留 12 槽/不可扩断言。
+  - `games/beads/tests/menu-start-resume.test.ts`：真机空位扩槽点击由「提示型降级 false」改为「限免直开 24 槽 true」。
+- **同步与验证**：`framework:sync` 同步 6 件 Cocos 镜像；定向 8 套件 **121/121** 绿；全量 beads vitest **190 文件 2935 通过（7 skipped）**，4 例失败（`combo-clear-display`、`ui-golden clear`、`meta-menu-wall`、`tray-panel-btn`）已在干净 HEAD 复现为既有失败；`tsc --noEmit`、`check-architecture.mjs`、`check-frozen-values.mjs`、`check-tasks.mjs`、`ctx:check` 全绿。

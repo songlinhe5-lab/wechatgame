@@ -36,6 +36,7 @@ import {
     EXPAND_BTN_GLYPH_EDGE,
     EXPAND_BTN_LABEL,
     EXPAND_BTN_LABEL_W,
+    EXPAND_FREE_BTN_LABEL,
     EXPAND_BTN_RADIUS,
     FOCUS_BLOCK_RING_ALPHA_MAX,
     FOCUS_BLOCK_RING_ALPHA_MIN,
@@ -2819,7 +2820,9 @@ function drawExpandButton(
     const iconGap = 8;
     const groupW = iconSize + iconGap + EXPAND_BTN_LABEL_W;
     const startX = btn.x + (btn.w - groupW) / 2;
-    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+    const free = snap.trayExpandFree;
+    // 限免直开（无广告位首档 12 → 24）不画广告图标，改画 ▶ 提示直接解锁。
+    if (!free && menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
         builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, startX, cy - iconSize / 2, iconSize, iconSize);
     } else {
         const gx = startX + iconSize / 2;
@@ -2829,7 +2832,7 @@ function drawExpandButton(
             { fill: EXPAND_BTN_TEXT },
         );
     }
-    builder.text(startX + iconSize + iconGap, cy, EXPAND_BTN_LABEL, {
+    builder.text(startX + iconSize + iconGap, cy, free ? EXPAND_FREE_BTN_LABEL : EXPAND_BTN_LABEL, {
         fill: WOOD_CONTROL_INK.confirmText,
         font: UI_FONT.sub,
         align: 'left',
