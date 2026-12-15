@@ -1603,6 +1603,7 @@ export class BeadsShell implements Game {
         this._cancelPageFx();
         this._emitOverlay(false);
         this.play.goToLevel(index); // 棋盘复位到该关初始（关卡指针/解锁进度不变）
+        this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
         return true;
     }
 
@@ -2317,6 +2318,7 @@ export class BeadsShell implements Game {
         this._phase.resetTo('play');
         this._emitOverlay(false);
         this.play.startDailyLevel(p.levelIndex, p.dateKey);
+        this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
         return true;
     }
 
@@ -2337,6 +2339,7 @@ export class BeadsShell implements Game {
         this._phase.resetTo('play');
         this._emitOverlay(false);
         this.play.startZenLevel(index);
+        this.play.armLevelEnterCurtain(); // `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场
         return true;
     }
 

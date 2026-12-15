@@ -67,6 +67,7 @@ function syncCocosMirror() {
  * - `/level-assets/*`  ⇒ `games/beads/design/levels/assets/*`（Boss 原图）
  * - `/powerup-assets/*` ⇒ `games/beads/design/art/final/assets/powerup/*`（道具框图 / 图标）
  * - `/detail-assets/*` ⇒ `games/beads/design/art/final/assets/detail/*`（关卡详情木牌 / 开始钮 / 星）
+ * - `/play-assets/*`   ⇒ `games/beads/design/art/final/assets/play/*`（`[WXG-T-1294]` 包 D1/D2 暖木演出 4 件）
  *
  * 存在的理由：harness 的静态服务**只服务 `dev/harness/`**（见 `resolveTarget` 的目录守卫），
  * 而产物真源在别处 ⇒ 不映射就 fetch 不到。⛔ 只读、只这条前缀、⛔ 不得用于任意目录
@@ -83,6 +84,8 @@ const ASSET_MAPS = [
   { prefix: '/powerup-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'powerup') },
   // `[WXG-T-602]` 关卡详情弹窗四件（木牌 / 开始钮 / 实心星 / 空心星）。
   { prefix: '/detail-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'detail') },
+  // `[WXG-T-1294 · spec §3.5 P2-1]` 包 D1/D2 暖木演出切图（心流牌 / 新纪录徽章 / 亚麻卷帘）。
+  { prefix: '/play-assets/', dir: join(ROOT, 'games', 'beads', 'design', 'art', 'final', 'assets', 'play') },
 ];
 const HOST = argValue('--host', '127.0.0.1');
 const SKIP_BUILD = hasFlag('--no-build');

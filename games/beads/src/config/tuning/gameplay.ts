@@ -735,12 +735,12 @@ export const SETTLE_RATIO_SCALE = 1000;
 export const SETTLE_POWERUP_PENALTY = 50;
 export const SETTLE_NO_EXPAND_BONUS = 200;
 /**
- * `[WXG-T-1291 · v2.26]` 抬升单关历史最高分钳制上界（旧值 4200 = C7 四项权重派生上限）。
+ * `[WXG-T-1291 · v2.27]` 抬升单关历史最高分钳制上界（旧值 4200 = C7 四项权重派生上限）。
  * 消费方：存档 `settleBestByUid` 的逐值钳制上界（兼容 0–4200 老档无损保留）。
  */
 export const SETTLE_SCORE_MAX = 999999;
 
-// ──────────────────────────────── [WXG-T-1291 · v2.26] 心流四阶递减连击 + 关卡工坊分（§3.10）
+// ──────────────────────────────── [WXG-T-1291 · v2.27] 心流四阶递减连击 + 关卡工坊分（§3.10）
 /** 普通关动作拍四阶阈值（Lv1 顺手 / Lv2 一气呵成 / Lv3 行云流水 / Lv4 匠心入微 Fever）。 */
 export const FLOW_COMBO_TIERS: readonly number[] = Object.freeze([3, 6, 10, 15]);
 /** 对应 Lv0..Lv4 衰减窗口（秒），越高级越难维持。 */
@@ -843,7 +843,7 @@ export interface NormalLevelScoreParams {
 }
 
 /**
- * `[WXG-T-1291 · v2.26]` 普通关新版 C7「关卡工坊分」：
+ * `[WXG-T-1291 · v2.27]` 普通关新版 C7「关卡工坊分」：
  * `round((连击落珠分 + 速度奖 + 技艺无瑕奖) × 难度系数 × 选档乘区)`，钳 `[0, SETTLE_SCORE_MAX]`。
  */
 export function computeNormalLevelScore(params: NormalLevelScoreParams): number {

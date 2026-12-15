@@ -22,7 +22,7 @@
  *   提案 §2 的其余字段**原样采用**；`writtenAtMs` 按提案默认**不设 TTL**。
  */
 
-import { POWERUP_FREE_USES, TRAY_BASE_SLOTS, TRAY_TIER_SLOTS } from '../config/tuning';
+import { POWERUP_FREE_USES, SETTLE_SCORE_MAX, TRAY_BASE_SLOTS, TRAY_TIER_SLOTS } from '../config/tuning';
 import type { Storage } from '../../framework/index';
 
 /** 另键（提案 §5 方案 A）。终稿归代码，此处为落码值。 */
@@ -103,6 +103,12 @@ export interface CrashSnapshot {
    * 连击小字丢失。纯展示量，不值得为它丢整份快照（同 `bestStreak` 判例）。
    */
   readonly maxPlaceCombo?: number;
+  /**
+   * `[WXG-T-1294 · spec §3.5 P2-2]` 局内心流落珠分累计（`BeadsGame._runFlowScore`）。
+   * **可选字段**——缺省 / 非法值一律降级 `0`（老 v1 快照兼容，⛔ 不升 `CRASH_VERSION`）；
+   * 有限数向下取整钳 `[0, SETTLE_SCORE_MAX]`。
+   */
+  readonly runFlowScore?: number;
   readonly sprint: CrashSprintState | null;
 }
 
@@ -316,6 +322,9 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
     const calmMode = raw['calmMode'] === true;
     // `[WXG-T-1230]` 连击峰值：缺省 / 负值 / 小数 / 字符串 / NaN 一律降级 0（不丢整份快照）。
     const maxPlaceCombo = nonNegInt(raw['maxPlaceCombo']) ?? 0;
+    // `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分：缺省 / 非法降级 0，有限数向下取整钳 [0, SETTLE_SCORE_MAX]。
+    const runFlowRaw = finiteNumber(raw['runFlowScore']);
+    const runFlowScore = runFlowRaw === null ? 0 : Math.max(0, Math.min(SETTLE_SCORE_MAX, Math.floor(runFlowRaw)));
 
     return {
       snapshot: {
@@ -338,6 +347,7 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
         reviveBonusSec,
         calmMode,
         maxPlaceCombo,
+        runFlowScore,
         sprint,
       },
       reason: '',

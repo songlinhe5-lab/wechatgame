@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "75f14e24687429a86f5a8d82e960ee15db38c362cf98328aad37f338bb322d27",
+      "sha256": "fbf8166a38f5863a4061b3490b2555be766a6af1b34febddea1fa184f3dbd403",
       "tier": "normal",
       "sections": [
         {
@@ -111983,6 +111983,319 @@
       ]
     },
     {
+      "path": "production/qa/beads/phase2-juice-device-acceptance.md",
+      "tokens": 6459,
+      "lines": 222,
+      "sha256": "4e8239f9427aecfb7718bcb41c3a79a87b99ce3de4555a6dcbc513507351ccca",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§`JV-2` 2.8 阶段 2 全阶段统一真机终验卡（包 A / B / C / D0 / D1 / D2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 223,
+          "tokens": 6433,
+          "summary": "任务：WXG-T-1284（JV-2）+ WXG-T-1294（2.8d-2 包 D2 收口）",
+          "keywords": [
+            "JV-2",
+            "WXG",
+            "阶段",
+            "全阶段统一真",
+            "机终验卡"
+          ]
+        },
+        {
+          "anchor": "§0 真机前前置（每台设备开始前逐条打勾）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 25,
+          "tokens": 370,
+          "summary": "[ ] 构建：pnpm run build:cocos（默认即 release 基线档，判例 K-111）；beads ",
+          "keywords": [
+            "pnpm",
+            "run",
+            "build",
+            "cocos",
+            "release",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§1 Cocos 新图导入与双宿主核对（包 D0 切图 + P2-1 收口）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 39,
+          "tokens": 364,
+          "summary": "连击暖木铜牌 textures/ui_combo_plaque_wood_9s.png design/art/final",
+          "keywords": [
+            "Cocos",
+            "textures",
+            "ui_combo_plaque_wood_9s",
+            "png",
+            "design",
+            "art"
+          ]
+        },
+        {
+          "anchor": "§2 7 条新 ElevenLabs 真采样听感表（包 C 4 条 + 包 D0 3 条）",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 58,
+          "tokens": 719,
+          "summary": "口径：真机小喇叭（非耳机）外放，默认音量、系统媒体音量 50%；每条至少听 2 次。判据 = 可辨、不破音/不啸叫、与世",
+          "keywords": [
+            "ElevenLabs",
+            "条新",
+            "真采样听感表"
+          ]
+        },
+        {
+          "anchor": "§3 分批复验表（逐项在三端勾选并记差异）",
+          "level": 2,
+          "startLine": 59,
+          "endLine": 123,
+          "tokens": 2055,
+          "summary": "每格填 PASS / CONCERNS / FAIL + 一句现象；无设备未测填 [待真机回填]。每项同时在 reduc",
+          "keywords": [
+            "PASS",
+            "CONCERNS",
+            "FAIL",
+            "reduc",
+            "分批复验表",
+            "逐项在三端勾"
+          ]
+        },
+        {
+          "anchor": "§3.1 包 A（`WXG-T-1285`）：打击 + 飞行",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 73,
+          "tokens": 372,
+          "summary": "A1 挤压回弹 单颗落豆：横向外扩/纵向压扁后回弹；分别用四棱/磨砂/果冻/珍珠珠面试（四档力度差异） [待真机回填] ",
+          "keywords": [
+            "WXG-T-1285",
+            "WXG",
+            "打击",
+            "飞行"
+          ]
+        },
+        {
+          "anchor": "§3.2 包 B（`WXG-T-1286`）：连击 + 音效",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 84,
+          "tokens": 378,
+          "summary": "B1 动作拍连击 一次批量落子记 1 拍（不按颗灌满）；[2,4,7] 升 Lv1/Lv2/Lv3；取回入盘冻结续期半窗",
+          "keywords": [
+            "WXG-T-1286",
+            "WXG",
+            "Lv1",
+            "Lv2",
+            "Lv3",
+            "连击"
+          ]
+        },
+        {
+          "anchor": "§3.3 包 C（`WXG-T-1290`）：四采样 + 三道具专属演出",
+          "level": 3,
+          "startLine": 85,
+          "endLine": 94,
+          "tokens": 269,
+          "summary": "C1 四采样接线 见 §2 第 1–4 条；取回入槽有木豆声且不与落子音叠糊 [待真机回填] [待真机回填] [待真机回",
+          "keywords": [
+            "WXG-T-1290",
+            "§2",
+            "WXG",
+            "四采样",
+            "三道具专属演"
+          ]
+        },
+        {
+          "anchor": "§3.4 包 D0（`WXG-T-1292` / `WXG-T-1293`）：前置资产批",
+          "level": 3,
+          "startLine": 95,
+          "endLine": 101,
+          "tokens": 125,
+          "summary": "D0-1 切图导入 §1 四图 .meta 导入成功、进包、双宿主真图显示无变形/无白边 [待真机回填] [待真机回填]",
+          "keywords": [
+            "WXG-T-1292",
+            "WXG-T-1293",
+            "§1",
+            "WXG",
+            "meta",
+            "前置资产批"
+          ]
+        },
+        {
+          "anchor": "§3.5 包 D1（`WXG-T-1291`）：心流四阶 / 关卡分 / 飞钟 / 结算升级",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 111,
+          "tokens": 334,
+          "summary": "D1-1 四阶心流 心流 Lv1–Lv4 递减窗口连续落珠升阶；仅高阶加时且不逃课（D-4）；Fever 盘缘 900m",
+          "keywords": [
+            "WXG-T-1291",
+            "WXG",
+            "Lv1",
+            "Lv4",
+            "Fever",
+            "心流四阶"
+          ]
+        },
+        {
+          "anchor": "§3.6 包 D2（`WXG-T-1294`）：380ms 卷帘 / 110ms 缓落 / 220ms 抽屉",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 123,
+          "tokens": 407,
+          "summary": "D2-1 进关卷帘 普通关 / 每日挑战 / 禅意重拼 / 下一关 / 重玩切入对局：380ms 左右对称亚麻卷帘对开 ",
+          "keywords": [
+            "WXG-T-1294",
+            "WXG",
+            "卷帘",
+            "缓落",
+            "抽屉"
+          ]
+        },
+        {
+          "anchor": "§4 专项人工门",
+          "level": 2,
+          "startLine": 124,
+          "endLine": 190,
+          "tokens": 1960,
+          "summary": "",
+          "keywords": [
+            "专项人工门"
+          ]
+        },
+        {
+          "anchor": "§4.1 短震舒适度（包 A 阶梯短震 + 全阶段短震）",
+          "level": 3,
+          "startLine": 126,
+          "endLine": 131,
+          "tokens": 150,
+          "summary": "操作：连续 10 秒高频批量落子/跨格点错，感受震动节奏与强度；对照设置页「震动」关掉后应零震动。",
+          "keywords": [
+            "短震舒适度",
+            "阶梯短震",
+            "全阶段短震"
+          ]
+        },
+        {
+          "anchor": "§4.2 无广告位 12 槽托盘点选（包 D1 真机热修回归）",
+          "level": 3,
+          "startLine": 132,
+          "endLine": 138,
+          "tokens": 183,
+          "summary": "前置：默认 12 槽托盘（未扩容）；模拟/真机无激励广告位（base 未配位或 isPlacementAdUsable=",
+          "keywords": [
+            "base",
+            "isPlacementAdUsable",
+            "无广告位",
+            "槽托盘点选",
+            "真机热修回归"
+          ]
+        },
+        {
+          "anchor": "§4.3 世界观「五问护栏」（`worldview-bible.md §8.2`）",
+          "level": 3,
+          "startLine": 139,
+          "endLine": 152,
+          "tokens": 517,
+          "summary": "对阶段 2 全部新增表现/采样/文案逐问自检（任一不过即停）：",
+          "keywords": [
+            "worldview-bible.md §8.2",
+            "§8.2",
+            "worldview",
+            "bible",
+            "世界观",
+            "五问护栏"
+          ]
+        },
+        {
+          "anchor": "§4.4 `reduceMotion` 全关停矩阵",
+          "level": 3,
+          "startLine": 153,
+          "endLine": 165,
+          "tokens": 346,
+          "summary": "进关卷帘（D2） 直接跳过，零图元零命令，不阻塞 [待真机回填] [待真机回填] [待真机回填]",
+          "keywords": [
+            "reduceMotion",
+            "全关停矩阵"
+          ]
+        },
+        {
+          "anchor": "§4.5 `JV-1` 压测基线摘录（本地 Node harness，`C4` 全感官满载）",
+          "level": 3,
+          "startLine": 166,
+          "endLine": 190,
+          "tokens": 666,
+          "summary": "测法：node --expose-gc --experimental-transform-types --import=",
+          "keywords": [
+            "JV-1",
+            "C4",
+            "Node",
+            "harness",
+            "node",
+            "expose"
+          ]
+        },
+        {
+          "anchor": "§5 真机结果回填与收口",
+          "level": 2,
+          "startLine": 191,
+          "endLine": 223,
+          "tokens": 550,
+          "summary": "",
+          "keywords": [
+            "真机结果回填",
+            "与收口"
+          ]
+        },
+        {
+          "anchor": "§5.1 设备与环境",
+          "level": 3,
+          "startLine": 193,
+          "endLine": 201,
+          "tokens": 125,
+          "summary": "机型 / 系统版本 [待真机回填] [待真机回填] [待真机回填]",
+          "keywords": [
+            "设备与环境"
+          ]
+        },
+        {
+          "anchor": "§5.2 分批总评（任一 `FAIL` 即阻断 2.8 发布）",
+          "level": 3,
+          "startLine": 202,
+          "endLine": 212,
+          "tokens": 227,
+          "summary": "包 A 打击 + 飞行 WXG-T-1285 [待真机回填] [待真机回填] [待真机回填]",
+          "keywords": [
+            "FAIL",
+            "WXG",
+            "分批总评",
+            "任一",
+            "即阻断",
+            "发布"
+          ]
+        },
+        {
+          "anchor": "§5.3 收口签字",
+          "level": 3,
+          "startLine": 213,
+          "endLine": 223,
+          "tokens": 166,
+          "summary": "[ ] 三端 × 六批全部填写（PASS / CONCERNS 记录完整，零 FAIL）",
+          "keywords": [
+            "PASS",
+            "CONCERNS",
+            "FAIL",
+            "收口签字"
+          ]
+        }
+      ]
+    },
+    {
       "path": "production/qa/beads/playtest-plan.md",
       "tokens": 8100,
       "lines": 238,
@@ -147173,7 +147486,7 @@
       "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/checklist.md",
       "tokens": 1050,
       "lines": 35,
-      "sha256": "65d464ee81ef5b7ae62c39506128bdc6d163ae8146f646df0bd9b5bd96e6a7b7",
+      "sha256": "35b65e29c3a343c70d047b06ce061792d930efb54887a3e4498cb5a96af72313",
       "tier": "normal",
       "sections": [
         {
@@ -147198,7 +147511,7 @@
           "startLine": 5,
           "endLine": 12,
           "tokens": 339,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（1 拷入贴图 + 1 新增专项测试 + 1 新增真机",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（1 拷入贴图 + 1 新增专项测试 + 1 新增真机",
           "keywords": [
             "§4",
             "spec",
@@ -147211,7 +147524,7 @@
           "startLine": 13,
           "endLine": 19,
           "tokens": 186,
-          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta；零新增 games/beads/s",
+          "summary": "[x] L1：未手工编辑或新增任何 .scene / .prefab / .meta；零新增 games/beads/s",
           "keywords": [
             "§3.8",
             "scene",
@@ -147227,7 +147540,7 @@
           "startLine": 20,
           "endLine": 27,
           "tokens": 159,
-          "summary": "[ ] tests/phase2-transition-polish-and-perf.test.ts 覆盖 S1–S5",
+          "summary": "[x] tests/phase2-transition-polish-and-perf.test.ts 覆盖 S1–S5",
           "keywords": [
             "tests",
             "phase2",
@@ -147243,7 +147556,7 @@
           "startLine": 28,
           "endLine": 31,
           "tokens": 96,
-          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "summary": "[x] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
           "keywords": [
             "[R]",
             "pnpm",
@@ -147506,7 +147819,7 @@
       "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/tasks.md",
       "tokens": 2396,
       "lines": 63,
-      "sha256": "562b7637bf710a53c519fe66892099980d31db6a778501fe27ee58beed1adcea",
+      "sha256": "5c68c50c08ee3354249c7416d10d901c14c6b08826b0f9302cff76af337e5879",
       "tier": "normal",
       "sections": [
         {
@@ -147531,7 +147844,7 @@
           "startLine": 10,
           "endLine": 18,
           "tokens": 447,
-          "summary": "[ ] T1.1 · 拷入 ui_curtain_linen.jpg 并完成 Cocos + Harness 4 键双登",
+          "summary": "[x] T1.1 · 拷入 ui_curtain_linen.jpg 并完成 Cocos + Harness 4 键双登",
           "keywords": [
             "Task",
             "ui_curtain_linen",
@@ -147547,7 +147860,7 @@
           "startLine": 19,
           "endLine": 27,
           "tokens": 284,
-          "summary": "[ ] T2.1 · 呈现层动效常量与 5 个纯函数",
+          "summary": "[x] T2.1 · 呈现层动效常量与 5 个纯函数",
           "keywords": [
             "Task",
             "呈现层常量",
@@ -147562,7 +147875,7 @@
           "startLine": 28,
           "endLine": 33,
           "tokens": 199,
-          "summary": "[ ] T3.1 · BeadsGame 与 BeadsShell 接线",
+          "summary": "[x] T3.1 · BeadsGame 与 BeadsShell 接线",
           "keywords": [
             "Task",
             "BeadsGame",
@@ -147578,7 +147891,7 @@
           "startLine": 34,
           "endLine": 39,
           "tokens": 192,
-          "summary": "[ ] T4.1 · play-page.ts 接入三项表现与 reduceMotion 退化",
+          "summary": "[x] T4.1 · play-page.ts 接入三项表现与 reduceMotion 退化",
           "keywords": [
             "Task",
             "play",
@@ -147594,7 +147907,7 @@
           "startLine": 40,
           "endLine": 48,
           "tokens": 413,
-          "summary": "[ ] T5.1 · 扩展 beads-ux03-bench.mjs C4 全感官满载通道并实跑取证",
+          "summary": "[x] T5.1 · 扩展 beads-ux03-bench.mjs C4 全感官满载通道并实跑取证",
           "keywords": [
             "JV-1",
             "Task",
@@ -147610,7 +147923,7 @@
           "startLine": 49,
           "endLine": 55,
           "tokens": 242,
-          "summary": "[ ] T6.1 · 落盘 JV-2（WXG-T-1284）2.8 统一真机终验卡",
+          "summary": "[x] T6.1 · 落盘 JV-2（WXG-T-1284）2.8 统一真机终验卡",
           "keywords": [
             "JV-2",
             "Task",

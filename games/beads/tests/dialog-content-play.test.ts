@@ -143,7 +143,8 @@ afterEach(() => setMenuBitmapResolver(undefined));
 
 describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记一一对应', () => {
   // `[WXG-T-1248]` 包 3 追加 3 暂停键（pauseResumeBg / pauseAssistBg / pausePlayIcon）⇒ 键集扩 11；
-  // `[WXG-T-1291]` 阶段 2 D1 追加 3 心流/结算键（textures/ 根投放件 + `play/` 母版）⇒ 键集扩 14。
+  // `[WXG-T-1291]` 阶段 2 D1 追加 3 心流/结算键（textures/ 根投放件 + `play/` 母版）⇒ 键集扩 14；
+  // `[WXG-T-1294]` 阶段 2 D2 追加亚麻卷帘键（curtainLinen，投放件 `.jpg` + `play/` 母版）⇒ 键集扩 15。
   const CASES: readonly {
     key: keyof typeof DIALOG_CONTENT_TEXTURES;
     file: string;
@@ -164,6 +165,7 @@ describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记
     { key: 'comboPlaqueWood', file: 'ui_combo_plaque_wood_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_wood_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_wood_9s.png' },
     { key: 'comboPlaqueGold', file: 'ui_combo_plaque_gold_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_gold_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_gold_9s.png' },
     { key: 'newBestBadge', file: 'ui_badge_new_best', cocosPath: '../cocos/assets/textures/ui_badge_new_best.png', masterPath: '../design/art/final/assets/play/ui_badge_new_best.png' },
+    { key: 'curtainLinen', file: 'ui_curtain_linen', cocosPath: '../cocos/assets/textures/ui_curtain_linen.jpg', masterPath: '../design/art/final/assets/play/ui_curtain_linen.png' },
   ];
   it('全部键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0）', () => {
     expect(Object.keys(DIALOG_CONTENT_TEXTURES).sort()).toEqual(CASES.map((c) => c.key).sort());
@@ -187,6 +189,18 @@ describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记
       expect(carrier.includes(`'detail/${file}'`), `carrier 缺登记 detail/${file}`).toBe(true);
       expect(harnessMain.includes(`/detail-assets/${file}@2x.png`), `harness 缺登记 ${file}@2x`).toBe(true);
     }
+  });
+
+  it('P2-1 4 键在双宿主与 /play-assets/ 静态前缀均登记在册（beads-blit-carrier + dev/harness + serve-harness）', () => {
+    const carrier = readFileSync(fileURLToPath(new URL('../cocos/assets/scripts/host/beads-blit-carrier.ts', import.meta.url)), 'utf8');
+    const harnessMain = readFileSync(fileURLToPath(new URL('../../../dev/harness/main.ts', import.meta.url)), 'utf8');
+    const serve = readFileSync(fileURLToPath(new URL('../../../tools/scripts/serve-harness.mjs', import.meta.url)), 'utf8');
+    for (const file of ['ui_combo_plaque_wood_9s', 'ui_combo_plaque_gold_9s', 'ui_badge_new_best', 'ui_curtain_linen']) {
+      expect(carrier.includes(`path: '${file}'`), `carrier 缺登记 ${file}`).toBe(true);
+      expect(harnessMain.includes(`/play-assets/${file}.png`), `harness 缺登记 /play-assets/${file}.png`).toBe(true);
+    }
+    expect(serve.includes("'/play-assets/'"), 'serve-harness 缺 /play-assets/ 前缀').toBe(true);
+    expect(serve.includes("'final', 'assets', 'play'"), 'serve-harness /play-assets/ 目录未指向 play 母版').toBe(true);
   });
 });
 

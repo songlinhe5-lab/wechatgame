@@ -34,7 +34,7 @@ import type { PhaseRouteBinder } from '../src/ui/phase-route-binder.js';
 import { defaultBeadsMeta } from '../src/game/meta-save-schema.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { metaLayout } from '../src/view/meta-view.js';
-import { CLEAR_PANEL_DELAY_MS, DESIGN_H, DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, PANEL_IN_MS, WALL_ROWS } from '../src/config/tuning.js';
+import { CLEAR_PANEL_DELAY_MS, DESIGN_H, DESIGN_W, GEAR_HIT_SIZE, HUD_BAND, LEVEL_ENTER_CURTAIN_MS, PANEL_IN_MS, WALL_ROWS } from '../src/config/tuning.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
 import { simpleTestLevel } from './helpers.js';
 
@@ -249,11 +249,12 @@ const STATES: readonly GoldenStateDef[] = [
     {
         id: 'play',
         unit: 'PlayPage',
-        note: '对局中：6×5 测试关，开局 0.2s（HUD/盘面/托盘静置态）',
+        note: '对局中：6×5 测试关，开局推进越过 380ms 进关卷帘后取静息帧（HUD/盘面/托盘静置态）',
         build: () => {
             const shell = rig({ levels: [simpleTestLevel()] });
             startGame(shell);
-            advance(shell, 0.2);
+            // `[WXG-T-1294]` 进关卷帘 `LEVEL_ENTER_CURTAIN_MS`：推到静息再取帧（终点 = 无转场帧，sha 零漂移）。
+            advance(shell, LEVEL_ENTER_CURTAIN_MS / 1000 + 0.2);
             requireScreen(shell, 'play', 'none', 'playing');
             return shell;
         },

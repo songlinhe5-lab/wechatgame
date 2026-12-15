@@ -460,4 +460,6 @@ export const DIALOG_CONTENT_TEXTURES = Object.freeze({
   comboPlaqueGold: 'bitmap__ui_combo_plaque_gold_9s',
   /** 结算木牌「新纪录」徽章底图（`ui_badge_new_best.png`，右侧缎带叠 `新纪录` 文字；缺图腿程序化锻金胶囊）。 */
   newBestBadge: 'bitmap__ui_badge_new_best',
+  /** `[WXG-T-1294 · spec §3.1]` 进关亚麻卷帘（`ui_curtain_linen.jpg`，375×667 全铺；缺图腿程序化暖燕麦亚麻）。 */
+  curtainLinen: 'bitmap__ui_curtain_linen',
 } as const);

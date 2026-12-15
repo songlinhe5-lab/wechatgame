@@ -199,6 +199,10 @@ import {
     type ImpactRingState,
     type ImpactSquashState,
     neighborRippleScale,
+    curtainOverlayAlpha,
+    curtainSlideFraction,
+    trayExpandDisplayHeight,
+    trayExpandRowAlpha,
     type IronFinaleState,
     liftEase,
     liftStaggerPhase,
@@ -305,6 +309,61 @@ export function drawPlayPage(
         }
         drawCameraNavigation(builder, snap, palette, inks); // 导航钮压在最上层，不被盘面珠遮住
         drawLocateHintButton(builder, snap, palette); // [WXG-T-1206] 免费「寻珠指路」左胶囊（同层最上，0 文字）
+    }
+    // `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘轻转场：最末层盖过盘面与 HUD（仅进行中且非 reduceMotion 才绘制）。
+    drawLevelEnterCurtain(builder, snap);
+}
+
+/**
+ * `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘 380ms 对开转场（最末层）。双帘按
+ * `curtainSlideFraction` 向两侧滑出、`curtainOverlayAlpha` 淡出；`BlitCommand` 无 `flipX`
+ * ⇒ 双腿位图就绪时双帘对称 blit + 程序化中缝金珠滚边条，缺图走程序化暖燕麦亚麻兜底，
+ * 零裸 hex、`reduceMotion` / 进度 0 零图元零命令。
+ */
+function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+    if (!(snap.curtainProgress > 0) || snap.reduceMotion) return;
+    const slide = curtainSlideFraction(snap.curtainProgress, snap.reduceMotion);
+    const alpha = curtainOverlayAlpha(snap.curtainProgress, snap.reduceMotion);
+    if (alpha <= 0) return;
+    const halfW = DESIGN_W / 2;
+    const fullH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
+    const offset = halfW * slide;
+    const leftX = -offset;
+    const rightX = halfW + offset;
+    if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.curtainLinen)) {
+        const blitOpts = alpha < 1 ? { alpha } : undefined;
+        builder.blit(DIALOG_CONTENT_TEXTURES.curtainLinen, leftX, 0, halfW, fullH, blitOpts);
+        builder.blit(DIALOG_CONTENT_TEXTURES.curtainLinen, rightX, 0, halfW, fullH, blitOpts);
+    } else {
+        const baseFill = withAlpha(WOOD_CONTROL_INK.linenBg, alpha);
+        builder.rect(leftX, 0, halfW, fullH, { fill: baseFill });
+        builder.rect(rightX, 0, halfW, fullH, { fill: baseFill });
+        // 垂褶淡纹（每半帘 3 道对称竖纹，零位移零往复）。
+        const foldLight = withAlpha(WOOD_CONTROL_INK.warmCreamSub, alpha * 0.55);
+        const foldInk = withAlpha(WOOD_CONTROL_INK.linenBorder, alpha * 0.45);
+        for (let k = 0; k < 3; k++) {
+            const fx = halfW * (0.22 + k * 0.24);
+            builder.rect(leftX + fx, 0, 10, fullH, { fill: foldLight });
+            builder.rect(leftX + fx + 10, 0, 4, fullH, { fill: foldInk });
+            const rx = halfW - fx - 14;
+            builder.rect(rightX + rx, 0, 10, fullH, { fill: foldLight });
+            builder.rect(rightX + rx + 10, 0, 4, fullH, { fill: foldInk });
+        }
+    }
+    // 中缝暖金滚边饰条（左右帘内缘对称收口；金珠滚边沿竖缝等距排列）。
+    const trimW = 10;
+    const trimLeft = halfW - offset - trimW;
+    const trimRight = halfW + offset;
+    const trimFill = withAlpha(WOOD_CONTROL_INK.goldAccent, alpha);
+    const trimEdge = withAlpha(WOOD_CONTROL_INK.amberTabBorder, alpha * 0.9);
+    const beadFill = withAlpha(WOOD_CONTROL_INK.confirmHighlight, alpha);
+    builder.rect(trimLeft, 0, trimW, fullH, { fill: trimFill });
+    builder.rect(trimRight, 0, trimW, fullH, { fill: trimFill });
+    builder.rect(trimLeft + 3, 0, 4, fullH, { fill: trimEdge });
+    builder.rect(trimRight + 3, 0, 4, fullH, { fill: trimEdge });
+    for (let y = 24; y < fullH; y += 48) {
+        builder.circle(halfW - offset - 5, y, 6, { fill: beadFill });
+        builder.circle(halfW + offset + 5, y, 6, { fill: beadFill });
     }
 }
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────
@@ -1684,6 +1743,21 @@ function drawGrid(
                 draft.liftX = -groupLift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180);
                 draft.shadowAlpha = SELECTED_SHADOW_ALPHA;
             }
+            // `[WXG-T-1294 · spec §3.4]` 取消选中 110ms 缓落（非当前选中格，单槽匹配）：复用抬起
+            // 位移/斜角/影通道，lift 已由 `FeedbackFx` 按 `(1-p)^2` 衰减；`reduceMotion` 恒 0。
+            const deselectBoard =
+                !inGroup &&
+                snap.deselectDropKind === 1 &&
+                snap.deselectDropRow === i &&
+                snap.deselectDropCol === j &&
+                snap.deselectDropLift > 0 &&
+                !snap.reduceMotion;
+            const dropLift = deselectBoard ? SELECT_LIFT_PX * liftScale * snap.deselectDropLift : 0;
+            if (deselectBoard) {
+                draft.lift = dropLift;
+                draft.liftX = -dropLift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180);
+                draft.shadowAlpha = SELECTED_SHADOW_ALPHA;
+            }
             // G2′ 相 A：点名格在预警窗口内**仍是错位珠**（裁定「甲」⇒ 动手延后），
             // 「动手目标」标识由相 A 状态环独占（下方 drawStateRing）。
             const named = solverN > 0 && solverHintA > 0 && solverIsNamed(snap, i, j);
@@ -1832,7 +1906,8 @@ function drawGrid(
                 drawEmptySocket(builder, sx, sy, palette, snap.gridCell, cell.colorIdx, inks, true, beadDrawInset, tileOpts);
             }
             // `[WXG-T-1119]` 隐珠：珠体与珠影（同一 blit 通道）一起跳过，⛔ 不动坑/环（那是盘的语义）。
-            if (groupLift > 0 && !hideBeads) {
+            const boardLift = groupLift > 0 ? groupLift : dropLift;
+            if (boardLift > 0 && !hideBeads) {
                 // [WXG-T-236 定标 · 用户裁「抬起态要影」+ 选型 C-3，后续裁「影跟珠轮廓」] 珠底投影。
                 // ⛔ 绘制序钉死：**坑底之后、珠之前** —— 在坑底后 ⇒ 影压在内阴影阶梯与 S4 受光亮线之上（物理正确）；
                 // 在珠前 ⇒ 珠体自然遮住影的上半，只露下弧 ⇒ 读作「圆珠投在槽里」而非「半个圆饼」。
@@ -1841,7 +1916,7 @@ function drawGrid(
                 // [T-244 十三批 · 用户裁「托盘直接用盘面的代码复用」] 影墨由 `cell.colorIdx`（格**目标色**）
                 // 改为**与下一行珠体逐字同参**（`beadColorIdx || colorIdx` = 珠色）⇒ 错位珠不再「灰珠投红影」。
                 // 物理口径：影由**投出它的物体**决定，与格面要求什么色无关（托盘侧本就是这个口径）。
-                drawLiftShadowOn(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, inks, snap.gridCell, beadDrawInset, groupLift);
+                drawLiftShadowOn(builder, bx, cy, cell.beadColorIdx || cell.colorIdx, inks, snap.gridCell, beadDrawInset, boardLift);
             }
             // [T-244] 组落座「出现」语义：相位未到 ⇒ 本格**不画珠**（B0/坑/状态环正常）⇒
             // 视觉 = 从被点格起逐颗浮现。数据同帧已在盘（规则读取不受表现影响）。
@@ -2234,6 +2309,18 @@ function drawTray(
     const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
     // 几何单一真源（§3.4 v1.20）：与 S2 命中测试共用 `trayLayout()`。
     const lay = trayLayout(rows);
+    // `[WXG-T-1294 · spec §3.4]` 托盘扩容 220ms 抽屉展开：仅非 reduceMotion 且旧行数 < 当前已解锁
+    // 行数时生效（静态帧 `trayExpandProgress === 0` ⇒ 逐字节走旧式零额外命令）。
+    const expandOn =
+        snap.trayExpandProgress > 0 &&
+        snap.trayExpandFromRows > 0 &&
+        snap.trayExpandFromRows < unlockedRows &&
+        !snap.reduceMotion;
+    const fromLay = expandOn ? trayLayout(snap.trayExpandFromRows) : lay;
+    const panelH = expandOn
+        ? trayExpandDisplayHeight(fromLay.panelH, lay.panelH, snap.trayExpandProgress, false)
+        : lay.panelH;
+    const panelBottom = lay.panelBottom; // 底缘锚定不动，高度向上展开
     // `[2026-11-17 用户报「豆子尺寸小巧时，托盘珠还是中空的」]` 托盘珠**随豆径档**（推翻旧 S5
     // 「恒满幅、恒有孔」口径）：内缩 / 无孔 / mask 档三参直接复用网格珠同一把尺
     // （`BEAD_DRAW_INSET_SMALL` + `hideHole` + `holeless`）⇒ 小豆档托盘珠同步缩小且不画孔。
@@ -2259,14 +2346,14 @@ function drawTray(
     // 方案 D：底槽外框 9s（实底暖木）+ 底槽内框 9s（纯色深胡桃凹槽 #5E3619），
     // 优先走 9-slice 位图 blit，缺图腿保留程序化矢量回退。
     if (menuBitmapReady(MENU_TEXTURES.trayOuter9s)) {
-        builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, lay.panelBottom, lay.panelW, lay.panelH, { fx: TRAY_OUTER_SLICE });
+        builder.blit(MENU_TEXTURES.trayOuter9s, lay.panelX, panelBottom, lay.panelW, panelH, { fx: TRAY_OUTER_SLICE });
     } else {
         drawWoodFrame9s(
             builder,
             lay.panelX,
-            lay.panelBottom,
+            panelBottom,
             lay.panelW,
-            lay.panelH,
+            panelH,
             UI_CONTAINER.radiusPanel,
             3,
             12,
@@ -2277,18 +2364,18 @@ function drawTray(
     const innerPadX = 24;
     const innerPadTop = 22;
     const innerPadBot = 22;
-    const innerH = Math.max(40, lay.panelH - innerPadTop - innerPadBot);
+    const innerH = Math.max(40, panelH - innerPadTop - innerPadBot);
     if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
         builder.blit(
             MENU_TEXTURES.trayInner9s,
             lay.panelX + innerPadX,
-            lay.panelBottom + innerPadBot,
+            panelBottom + innerPadBot,
             lay.panelW - innerPadX * 2,
             innerH,
             { fx: TRAY_INNER_SLICE },
         );
     } else {
-        builder.rect(lay.panelX + innerPadX, lay.panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
+        builder.rect(lay.panelX + innerPadX, panelBottom + innerPadBot, lay.panelW - innerPadX * 2, innerH, {
             fill: PLAN_D_TRAY_INNER_BG,
             stroke: WOOD_CONTROL_INK.confirmShadow,
             lineWidth: 2,
@@ -2313,17 +2400,34 @@ function drawTray(
     if (tintArm) {
         for (let idx = 0; idx < snap.traySlots.length; idx++) {
             const slot = snap.traySlots[idx]!;
+            const row = Math.floor(idx / TRAY_COLS);
+            const col = idx % TRAY_COLS;
+            const rowAlpha = expandOn
+                ? trayExpandRowAlpha(row, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
+                : 1;
+            if (rowAlpha < 0.02) continue;
+            if (rowAlpha < 1) builder.setAlpha(rowAlpha);
             if (slot.state === 'free') {
-                if (Math.floor(idx / TRAY_COLS) >= unlockedRows) continue;
-                drawSocketTintBase(builder, lay.slotCenterX(idx % TRAY_COLS), lay.slotCenterY(Math.floor(idx / TRAY_COLS)), TRAY_SLOT, palette.traySlot);
+                if (row >= unlockedRows) {
+                    if (rowAlpha < 1) builder.resetAlpha();
+                    continue;
+                }
+                drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), TRAY_SLOT, palette.traySlot);
             } else {
-                drawSocketTintBase(builder, lay.slotCenterX(idx % TRAY_COLS), lay.slotCenterY(Math.floor(idx / TRAY_COLS)), socketFace, palette.traySlot);
+                drawSocketTintBase(builder, lay.slotCenterX(col), lay.slotCenterY(row), socketFace, palette.traySlot);
             }
+            if (rowAlpha < 1) builder.resetAlpha();
         }
         if (rows > unlockedRows) {
             const previewCy = lay.slotCenterY(unlockedRows);
             for (let col = 0; col < TRAY_COLS; col++) {
+                const previewA = expandOn
+                    ? trayExpandRowAlpha(unlockedRows, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
+                    : 1;
+                if (previewA < 0.02) continue;
+                if (previewA < 1) builder.setAlpha(previewA);
                 drawSocketTintBase(builder, lay.slotCenterX(col), previewCy, TRAY_SLOT, palette.traySlot);
+                if (previewA < 1) builder.resetAlpha();
             }
         }
     }
@@ -2368,6 +2472,13 @@ function drawTray(
         const slot = snap.traySlots[idx]!;
         const row = Math.floor(idx / TRAY_COLS);
         const col = idx % TRAY_COLS;
+        // `[WXG-T-1294 · spec §3.4]` 扩容新增行槽位/珠子按列左→右错峰淡入（`alpha < 0.02` 跳过）。
+        const rowAlpha = expandOn
+            ? trayExpandRowAlpha(row, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
+            : 1;
+        if (rowAlpha < 0.02) continue;
+        const rowFaded = rowAlpha < 1;
+        if (rowFaded) builder.setAlpha(rowAlpha);
         const cx = lay.slotCenterX(col);
         const cy = lay.slotCenterY(row);
         const slotBottom = cy - TRAY_SLOT / 2;
@@ -2406,6 +2517,7 @@ function drawTray(
             if (!dashed && snap.onboarding && idx === snap.guideSlot) {
                 drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
             }
+            if (rowFaded) builder.resetAlpha();
             continue;
         }
 
@@ -2426,12 +2538,21 @@ function drawTray(
         //   （放大档 12dp、fit 档抬得更少）⇒ 抬起量与盘面**同值不同尺**（同 `SELECT_LIFT_PX`），
         //   依旧同源的部分不变：缓动 / 时钟 / 影函数 / 影墨 / 斜上角。理据见 `selectLiftScale` 注。
         // 曲线与板上同源（ease-in-out + 回弹）；托盘无组 ⇒ 不参错峰。
+        // `[WXG-T-1294 · spec §3.4]` 取消选中 110ms 缓落（非当前选中槽，单槽匹配）：衰减抬起量同走
+        // `SELECT_LIFT_PX` / 斜上 15° / 分离影通道（`lift` 已由 `FeedbackFx` 按 `(1-p)^2` 衰减）。
+        const deselectTray =
+            !selected &&
+            snap.deselectDropKind === 2 &&
+            snap.deselectDropSlot === idx &&
+            snap.deselectDropLift > 0 &&
+            !snap.reduceMotion;
+        const dropLift = deselectTray ? SELECT_LIFT_PX * snap.deselectDropLift : 0;
         const lift = selected
             ? SELECT_LIFT_PX *
             (snap.reduceMotion ? 1 : liftEase(snap.liftProgress))
-            : 0;
+            : dropLift;
         // §5 斜上 15°（2026-09-27 用户拍板）：托盘珠同步斜上，与板上同口径。
-        const liftX = selected ? -lift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180) : 0;
+        const liftX = (selected || deselectTray) ? -lift * Math.tan((SELECT_LIFT_ANGLE * Math.PI) / 180) : 0;
         // [WXG-T-240 · 2026-10-04 用户报「点击珠子选择时候，下面的槽没有显示」]
         //
         // 病因：上方 `if (slot.state === 'free')` 才画槽 ⇒ **有珠的槽从不画坑**。静息时珠正好盖住坑，
@@ -2561,7 +2682,7 @@ function drawTray(
             tb.scale = tlScale;
             tb.inks = inks;
             tb.styleId = snap.beadStyle;
-            tb.shadowAlpha = selected ? SELECTED_SHADOW_ALPHA : undefined;
+            tb.shadowAlpha = selected || deselectTray ? SELECTED_SHADOW_ALPHA : undefined;
             drawFilledBead(builder, cx, cy, slot.colorIdx, tb);
         }
         // 方案 D：深胡桃内槽底上不再绘制浅灰 slotBorder 外圈白边，保留珠子自然嵌入式观感。
@@ -2615,10 +2736,16 @@ function drawTray(
                 });
             }
         }
+        if (rowFaded) builder.resetAlpha();
     }
     if (rows > unlockedRows) {
         const previewCy = lay.slotCenterY(unlockedRows);
         for (let col = 0; col < TRAY_COLS; col++) {
+            const previewA = expandOn
+                ? trayExpandRowAlpha(unlockedRows, snap.trayExpandFromRows, col, snap.trayExpandProgress, false)
+                : 1;
+            if (previewA < 0.02) continue;
+            if (previewA < 1) builder.setAlpha(previewA);
             drawEmptySocket(
                 builder,
                 lay.slotCenterX(col),
@@ -2631,6 +2758,7 @@ function drawTray(
                 trayInset,
                 trayEmptySocketOpts,
             );
+            if (previewA < 1) builder.resetAlpha();
         }
         // 未解锁预览行：在正常底槽之上叠加自上而下的透明度渐变蒙版，示意未解锁。
         const maskX = lay.panelX + innerPadX + 2;
@@ -2660,7 +2788,7 @@ function drawTray(
     if (snap.traySlots.length > 0 && (freeSlots === 0 || alert > 0)) {
         const base = freeSlots === 0 ? trayFullAlpha(snap.pulseClock, snap.reduceMotion) : 0;
         const pulse = alert > 0 ? (snap.reduceMotion ? 1 : Math.sin(alert * Math.PI)) : 0;
-        builder.rect(lay.panelX, lay.panelBottom, lay.panelW, lay.panelH, {
+        builder.rect(lay.panelX, panelBottom, lay.panelW, panelH, {
             stroke: palette.danger,
             lineWidth: 2,
             radius: UI_CONTAINER.radiusPanel,

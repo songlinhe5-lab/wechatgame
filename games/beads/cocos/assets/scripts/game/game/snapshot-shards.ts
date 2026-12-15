@@ -161,6 +161,10 @@ export const FX_SHARD_FIELDS = [
     'powerupIronRow', 'powerupIronCol', 'powerupIronRows', 'powerupIronCols',
     'powerupBrushFromSlot', 'powerupBrushToRow', 'powerupBrushToCol',
     'solverPowerupKind',
+    // `[WXG-T-1294 · spec §3.3]` 包 D2 进关卷帘 / 取消选中缓落 / 托盘抽屉展开（`FeedbackFx` ⇒ fx 片）。
+    'curtainProgress',
+    'deselectDropKind', 'deselectDropRow', 'deselectDropCol', 'deselectDropSlot', 'deselectDropLift',
+    'trayExpandProgress', 'trayExpandFromRows',
 ] as const;
 
 /** 五片清单登记处（覆盖体检与投影拆分的唯一索引）。 */

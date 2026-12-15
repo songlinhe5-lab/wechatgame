@@ -150,7 +150,7 @@ export interface BeadsSave extends SaveDocument {
    */
   settleBestByUid: Record<string, number>;
   /**
-   * `[WXG-T-1291 · v2.26]` 每关历史最高连击拍（可选稀疏账，单值钳 `[0, 9999]`）。
+   * `[WXG-T-1291 · v2.27]` 每关历史最高连击拍（可选稀疏账，单值钳 `[0, 9999]`）。
    * - 键 = 关卡稳定身份 token（同 `settleBestByUid` 轴）；值 = 该关历史最高动作拍连击。
    * - 缺省归 `{}`（老档无损兼容）；`SAVE_VERSION` 维持 `7`（只加可选字段不升版）。
    */
@@ -267,7 +267,7 @@ export function defaultBeadsSave(): BeadsSave {
     starsByUid: {},
     // v6 品质分最佳账：出厂/未通关 = 空映射（稀疏账，⛔ 不稠密补 0）。
     settleBestByUid: {},
-    // `[WXG-T-1291 · v2.26]` 每关历史最高连击稀疏账：出厂为空映射（不升 SAVE_VERSION）。
+    // `[WXG-T-1291 · v2.27]` 每关历史最高连击稀疏账：出厂为空映射（不升 SAVE_VERSION）。
     bestComboByUid: {},
     // v7：首通纪念账出厂为空（稀疏，⛔ 不稠密补 0 / 不伪造老档首通）。
     firstClearByUid: {},
@@ -556,7 +556,7 @@ function normalizeSettleBestLedger(
   return { scores: out, changed };
 }
 
-/** `[WXG-T-1291 · v2.26]` 每关历史最高连击稀疏账逐条归一（同品质分账判例）。 */
+/** `[WXG-T-1291 · v2.27]` 每关历史最高连击稀疏账逐条归一（同品质分账判例）。 */
 function normalizeBestComboLedger(
   raw: Record<string, unknown>,
   levelKeys: readonly string[],
@@ -768,7 +768,7 @@ export function normalizeBeadsSave(
     ledger.changed ||
     // 品质分账（v6）：同族口径 —— 孤儿 / 钳正 / 非记录形态任一即需写回一次。
     settleLedger.changed ||
-    // 最高连击账（v2.26）：同族口径（老档缺字段 ⇒ 补写回一次）。
+    // 最高连击账（v2.27）：同族口径（老档缺字段 ⇒ 补写回一次）。
     bestComboLedger.changed ||
     firstClearLedger.changed ||
     staleKeys.length > 0 ||

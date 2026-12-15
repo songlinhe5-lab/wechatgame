@@ -260,7 +260,7 @@ export interface BeadsSnapshot {
   sprintBestScore: number;
   isNewBest: boolean;
   /**
-   * `[WXG-T-1291 · v2.26 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame`
+   * `[WXG-T-1291 · v2.27 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame`
    * 归位连击字段 ⇒ play 片，由 `projectPlayShard` 写出）。非 normal 模式恒 `0 / 0 / 1 / 0`。
    * - `flowComboStreak`：当前活跃连击拍；`flowComboTier`：`0..4`；
    * - `flowComboMultiplier`：`1..5`；`flowComboWindowRatio`：剩余窗 / 当前档满窗（`0..1`）。
@@ -400,7 +400,7 @@ export interface BeadsSnapshot {
    */
   clearElapsed: number;
   /**
-   * `[WXG-T-1291 · v2.26 · spec §3.4]` 结算面板新版关卡工件分投影（面板片）：
+   * `[WXG-T-1291 · v2.27 · spec §3.4]` 结算面板新版关卡工件分投影（面板片）：
    * `clearScore` = 本局关卡总分（普通/每日结算投影）；`clearIsNewBest` = 是否刷新本关纪录
    * （仅 normal）；`clearDifficultyMul` = 难度 × 选档综合倍率（仅 normal，其余 1）；
    * `clearPanelAgeMs` = 结算面板打开后经过 ms（驱动 360ms 数字滚动与星屑，静态默认帧 0）。
@@ -724,7 +724,7 @@ export interface BeadsSnapshot {
   comboToastCols: number[];
   comboToastProgress: number[];
   /**
-   * `[WXG-T-1291 · v2.26 · spec §3.4]` 飘字本拍心流跳分（与 `comboToast*` 并列，定长
+   * `[WXG-T-1291 · v2.27 · spec §3.4]` 飘字本拍心流跳分（与 `comboToast*` 并列，定长
    * `COMBO_TOAST_POOL_MAX`，尾槽归 0 ⇒ 静态默认帧零漂移；真源 = `FeedbackFx`）。
    */
   comboToastPoints: number[];
@@ -737,7 +737,7 @@ export interface BeadsSnapshot {
   comboPulseRow: number;
   comboPulseCol: number;
   /**
-   * `[WXG-T-1291 · v2.26 · spec §3.4]` 通用 `+Xs` 飞钟定长池（`TIME_FLY_POOL_MAX = 4`，
+   * `[WXG-T-1291 · v2.27 · spec §3.4]` 通用 `+Xs` 飞钟定长池（`TIME_FLY_POOL_MAX = 4`，
    * 真源 = `FeedbackFx` ⇒ FX 分片）。活跃槽紧凑前置，尾槽 `seconds = 0 / reason = 0 /
    * rows = -1 / cols = -1 / progress = 0`（静态默认帧零图元零漂移）。
    * `reason`：0 = 清色奖秒、1 = 心流连击加时（view 依此叠外环区分）。
@@ -749,10 +749,30 @@ export interface BeadsSnapshot {
   timeFlyCols: number[];
   timeFlyProgress: number[];
   /**
-   * `[WXG-T-1291 · v2.26 · spec §3.4]` 倒计时胶囊弹跳进度（`0..1`，0 = 未弹跳；
+   * `[WXG-T-1291 · v2.27 · spec §3.4]` 倒计时胶囊弹跳进度（`0..1`，0 = 未弹跳；
    * 飞钟到点触发，`TIMER_BOUNCE_MS` 到点归零；view 侧 `timerBounceScale` 单峰缩放）。
    */
   timerBounceProgress: number;
+  /**
+   * `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘进度（`0..1`，0 = 未播 / 已结束；真源 =
+   * `FeedbackFx` ⇒ FX 分片）。静态默认帧 0 ⇒ 零图元零漂移。
+   */
+  curtainProgress: number;
+  /**
+   * `[WXG-T-1294 · spec §3.3]` 取消选中缓落（单槽）：`deselectDropKind` 0 = none / 1 = board /
+   * 2 = tray；行列与槽位默认 `-1`，抬起比默认 `0`。真源 = `FeedbackFx` ⇒ FX 分片。
+   */
+  deselectDropKind: number;
+  deselectDropRow: number;
+  deselectDropCol: number;
+  deselectDropSlot: number;
+  deselectDropLift: number;
+  /**
+   * `[WXG-T-1294 · spec §3.3]` 托盘扩容抽屉展开进度（`0..1`，0 = 未播 / 已结束）与展开前旧行数
+   * （默认 0；真源 = `FeedbackFx` ⇒ FX 分片）。静态默认帧 0 ⇒ 零图元零漂移。
+   */
+  trayExpandProgress: number;
+  trayExpandFromRows: number;
   /**
    * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
    * 真源 = `BeadsGame._locateCooldownMs` / `LOCATE_HINT_COOLDOWN_MS` ⇒ play 片）。
@@ -1099,6 +1119,15 @@ function createFxShard(): SnapshotFx {
     timeFlyCols: new Array<number>(TIME_FLY_POOL_MAX).fill(-1),
     timeFlyProgress: new Array<number>(TIME_FLY_POOL_MAX).fill(0),
     timerBounceProgress: 0,
+    // `[WXG-T-1294 · spec §3.3]` 包 D2 进关卷帘 / 取消选中缓落 / 托盘抽屉展开（初始中性）。
+    curtainProgress: 0,
+    deselectDropKind: 0,
+    deselectDropRow: -1,
+    deselectDropCol: -1,
+    deselectDropSlot: -1,
+    deselectDropLift: 0,
+    trayExpandProgress: 0,
+    trayExpandFromRows: 0,
   };
 }
 

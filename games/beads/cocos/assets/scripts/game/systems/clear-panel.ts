@@ -103,7 +103,7 @@ export const CLEAR_COMBO_MIN_TIER = 2;
 export const CLEAR_COMBO_TIER2_PREFIX = '一气呵成';
 /** `[WXG-T-1230]` tier 3（streak 10..14）连击小字前缀（手艺册「行云流水」印章同文）。 */
 export const CLEAR_COMBO_TIER3_PREFIX = '行云流水';
-/** `[WXG-T-1291 · v2.26]` tier 4（streak ≥ 15）连击小字前缀（匠心入微 Fever）。 */
+/** `[WXG-T-1291 · v2.27]` tier 4（streak ≥ 15）连击小字前缀（匠心入微 Fever）。 */
 export const CLEAR_COMBO_TIER4_PREFIX = '匠心入微';
 
 /**

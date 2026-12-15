@@ -326,6 +326,11 @@ const MENU_FILE: Readonly<Record<string, string>> = {
   [DIALOG_CONTENT_TEXTURES.pauseResumeBg]: '/detail-assets/ui_pause_resume_bg@2x.png',
   [DIALOG_CONTENT_TEXTURES.pauseAssistBg]: '/detail-assets/ui_pause_assist_bg@2x.png',
   [DIALOG_CONTENT_TEXTURES.pausePlayIcon]: '/detail-assets/ui_pause_play_icon@2x.png',
+  // `[WXG-T-1294 · spec §3.5 P2-1]` 包 D1/D2 暖木演出 4 件（母版 = final/assets/play/）。
+  [DIALOG_CONTENT_TEXTURES.comboPlaqueWood]: '/play-assets/ui_combo_plaque_wood_9s.png',
+  [DIALOG_CONTENT_TEXTURES.comboPlaqueGold]: '/play-assets/ui_combo_plaque_gold_9s.png',
+  [DIALOG_CONTENT_TEXTURES.newBestBadge]: '/play-assets/ui_badge_new_best.png',
+  [DIALOG_CONTENT_TEXTURES.curtainLinen]: '/play-assets/ui_curtain_linen.png',
   // 方案 D 对局页暖木作坊纹理（Figma 321:36）。
   [MENU_TEXTURES.trayOuter9s]: '/detail-assets/ui_tray_outer_9s@2x.png',
   [MENU_TEXTURES.trayInner9s]: '/detail-assets/ui_tray_inner_9s@2x.png',

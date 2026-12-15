@@ -869,3 +869,82 @@ export function rollDisplayInt(
   const eased = 1 - (1 - t) * (1 - t) * (1 - t);
   return Math.round(target * eased);
 }
+
+// ──────────────────────────────────────────────────────────────────────
+// `[WXG-T-1294 · spec §3.2]` 包 D2：进关亚麻卷帘 / 取消选中缓落 / 托盘抽屉展开
+// —— 零分配纯函数，零 `Math.random()`（L4），`reduceMotion` 优雅退化。
+// ──────────────────────────────────────────────────────────────────────
+
+/**
+ * 进关亚麻卷帘对开进度：`reduceMotion` 或越界（`<=0` / `>=1`）返 `1`（已完全打开）；
+ * 窗内 ease-out cubic `1 − (1 − p)³`（单峰零往复）。
+ */
+export function curtainSlideFraction(progress: number, reduceMotion: boolean): number {
+  if (reduceMotion || !Number.isFinite(progress) || progress <= 0 || progress >= 1) return 1;
+  const u = 1 - progress;
+  return 1 - u * u * u;
+}
+
+/**
+ * 进关卷帘遮罩 α：`reduceMotion` 或越界返 `0`；`p < 0.75` 满档 `1`；
+ * `0.75..1` 线性淡出至 `0`（单峰 0 往复）。
+ */
+export function curtainOverlayAlpha(progress: number, reduceMotion: boolean): number {
+  if (reduceMotion || !Number.isFinite(progress) || progress <= 0 || progress >= 1) return 0;
+  if (progress < 0.75) return 1;
+  return clamp01((1 - progress) / 0.25);
+}
+
+/**
+ * 取消选中缓落抬起比：`reduceMotion` 或越界或 `startLiftRatio <= 0` 返 `0`；
+ * 窗内 `clamp01(startLiftRatio) × (1 − p)²`（ease-out 归位）。
+ */
+export function deselectDropLiftRatio(progress: number, startLiftRatio: number, reduceMotion: boolean): number {
+  if (reduceMotion || !Number.isFinite(progress) || progress <= 0 || progress >= 1 || !(startLiftRatio > 0)) return 0;
+  const u = 1 - clamp01(progress);
+  return clamp01(startLiftRatio) * u * u;
+}
+
+/**
+ * 托盘扩容抽屉展开显示高度：`reduceMotion` 或越界返 `toH`；窗内以柔和 easeOutBack
+ * （`c1 = 1.1`）从 `fromH` 插值至 `toH`，结果钳不低于 `min(fromH, toH)`。
+ */
+export function trayExpandDisplayHeight(fromH: number, toH: number, progress: number, reduceMotion: boolean): number {
+  if (reduceMotion || !Number.isFinite(progress) || progress <= 0 || progress >= 1) return toH;
+  if (!Number.isFinite(fromH) || !Number.isFinite(toH)) return toH;
+  const c1 = 1.1;
+  const c3 = c1 + 1;
+  const u = clamp01(progress) - 1;
+  const eased = 1 + c3 * u * u * u + c1 * u * u;
+  const h = fromH + (toH - fromH) * eased;
+  const minH = fromH < toH ? fromH : toH;
+  return h < minH ? minH : h;
+}
+
+/**
+ * 托盘扩容新增行槽位/珠子 α：`reduceMotion` 或越界或 `fromRows <= 0` 或既有行（`row < fromRows`）
+ * 返 `1`；新增行按列左→右错峰（`delay = clamp01(col / 12) × 0.35`）在剩余窗口内 `0→1` 线性淡入。
+ */
+export function trayExpandRowAlpha(
+  row: number,
+  fromRows: number,
+  col: number,
+  progress: number,
+  reduceMotion: boolean,
+): number {
+  if (
+    reduceMotion ||
+    !Number.isFinite(progress) ||
+    progress <= 0 ||
+    progress >= 1 ||
+    !(fromRows > 0) ||
+    row < fromRows
+  ) {
+    return 1;
+  }
+  const delay = clamp01(col / 12) * 0.35;
+  const window = 1 - delay;
+  if (window <= 0) return 1;
+  if (progress <= delay) return 0;
+  return clamp01((progress - delay) / window);
+}

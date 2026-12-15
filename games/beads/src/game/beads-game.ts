@@ -1238,6 +1238,9 @@ export class BeadsGame {
       // `[WXG-T-1230]` 连击峰值崩溃保值：capture 读 / apply 置 `setupLevel` 后写回（同 `calmMode` 判例）。
       get maxPlaceCombo() { return self._maxPlaceCombo; },
       set maxPlaceCombo(v: number) { self._maxPlaceCombo = v; },
+      // `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分崩溃保值：capture 读 / apply 置 `setupLevel` 后写回。
+      get runFlowScore() { return self._runFlowScore; },
+      set runFlowScore(v: number) { self._runFlowScore = v; },
       get levelIndex() { return self._levelIndex; },
       set levelIndex(v: number) { self._levelIndex = v; },
       get pauseIntent() { return self._pauseIntent; },
@@ -1924,6 +1927,7 @@ export class BeadsGame {
    */
   selectTraySlot(slot: number, soft = false): boolean {
     if (this._machine.current !== 'playing') return false;
+    const prevSlot = this._tray.selectedSlot;
     const result = this._tray.select(slot);
     if (result === 'invalid') return false;
     // [WXG-T-1151 · spec §3.4] 手动选槽 ⇒ 立即清空智能续选挂起槽（软选腿自身不清）。
@@ -1937,6 +1941,17 @@ export class BeadsGame {
     if (result === 'deselected') {
       if (!soft) this._reportCommand('selectTraySlot', { slot });
       return this._countAction(true); // 兜底：select 已不再产生该值
+    }
+    // `[WXG-T-1294 · spec §3.3]` 换选前旧锚取消缓落：盘面/托盘旧选中各自按其当前抬起量起播。
+    const prevLift = this._fx.liftElapsedMs;
+    if (!this._settings.values.reduceMotion) {
+      const prevBoard = this._boardSelected;
+      if (prevBoard !== null && prevLift > 0) {
+        this._fx.armDeselectDrop(1, prevBoard.row, prevBoard.col, Math.min(1, prevLift / SELECT_LIFT_MS));
+      }
+      if (prevSlot >= 0 && prevSlot !== slot && prevLift > 0) {
+        this._fx.armDeselectDrop(2, prevSlot, -1, Math.min(1, prevLift / SELECT_LIFT_MS));
+      }
     }
     this._boardSelected = null; // 互斥换选：tray 锚建立 ⇒ board 锚清除（零事件）
     const color = this._tray.slot(slot)!.colorIdx;
@@ -2084,8 +2099,13 @@ export class BeadsGame {
       this._fx.liftElapsedMs >= SELECT_LIFT_MS
       && prev !== null
       && cells.some((c) => c.row === prev.row && c.col === prev.col);
-    if (!stillRaised) this._fx.resetLift(); // §5：新锚建起 => 抬起斜坡重来（组内珠一同从底面抬起来）
+    // `[WXG-T-1294 · spec §3.3]` 盘面锚取消/换选（未伴随取回/直填消费）⇒ 旧锚按当前抬起量缓落。
+    const liftRatio = Math.min(1, this._fx.liftElapsedMs / SELECT_LIFT_MS);
+    if (!stillRaised && prev !== null && liftRatio > 0 && !this._settings.values.reduceMotion) {
+      this._fx.armDeselectDrop(1, prev.row, prev.col, liftRatio);
+    }
     this._clearTraySelection(); // 互斥换选：board 锚建立 => tray 锚清除
+    if (!stillRaised) this._fx.resetLift(); // §5：新锚建起 => 抬起斜坡重来（组内珠一同从底面抬起来）
     const order = planConsumeOrder(this._grid, row, col, cells);
     this._boardSelected = {
       row,
@@ -2114,6 +2134,11 @@ export class BeadsGame {
    * 收拢）。`selected → holding` 零事件；S6 镜像无反向通知需求不变。
    */
   private _clearTraySelection(): void {
+    const prevSlot = this._tray.selectedSlot;
+    if (prevSlot >= 0 && !this._settings.values.reduceMotion) {
+      const liftRatio = Math.min(1, this._fx.liftElapsedMs / SELECT_LIFT_MS);
+      if (liftRatio > 0) this._fx.armDeselectDrop(2, prevSlot, -1, liftRatio);
+    }
     this._tray.deselectAll();
   }
 
@@ -2806,9 +2831,13 @@ export class BeadsGame {
    * 升一档托盘容量（12 → 24 → 48，§3.4 v1.83）。**纯机制**：不发广告、不判相位，
    * 供广告发奖 / 崩溃恢复 / 测试直调。顶档后再调 ⇒ `false`。
    */
-  expandTray(): boolean {
+  expandTray(animate = true): boolean {
     if (this._mode === 'zen') return false; // [WXG-T-1189] 禅意锁 12 槽（Q2=A 双保险 API 腿）
+    const prevRows = Math.ceil(this._tray.capacity / TRAY_COLS);
     if (!this._tray.expand()) return false;
+    // `[WXG-T-1294 · spec §3.3]` 抽屉展开：非恢复直调且非 reduceMotion 时起播 220ms 展开
+    //（`CrashSnapshotIO.apply()` 走 `tray.expand()` 旧路径，不触发动画）。
+    if (animate && !this._settings.values.reduceMotion) this._fx.armTrayExpand(prevRows);
     this._emit('tray:expanded', {});
     this._reportCommand('expandTray', {});
     return true;
@@ -3015,6 +3044,14 @@ export class BeadsGame {
    * `_calmMode = false`。0 心走广告加心续体路径时从容意图保留：gate 回调透传 `calmMode`，
    * 续体重放仍经 `calmMode && calmOfferAvailable` 重验。
    */
+  /**
+   * `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘轻转场起播（`reduceMotion` 跳过；供 `BeadsShell`
+   * 三入口与 `retryLevel()` / 下一关装配后调用；`init()` 与裸 `goToLevel()` 不触发）。
+   */
+  armLevelEnterCurtain(): void {
+    if (!this._settings.values.reduceMotion) this._fx.armLevelEnterCurtain();
+  }
+
   retryLevel(calmMode = false): boolean {
     if (this._machine.current !== 'game-over' && this._machine.current !== 'level-clear') return false;
     // §3.14：普通局重开 = 新局开局，扣 1 心；0 心 → 看广告加心再重试（冲刺消耗不冻结，不设门）。
@@ -3047,6 +3084,7 @@ export class BeadsGame {
       }
     }
     this._machine.transition('playing');
+    this.armLevelEnterCurtain();
     return true;
   }
 
@@ -4855,6 +4893,7 @@ export class BeadsGame {
     this._levelIndex++;
     this._setupLevel(this._levelIndex);
     this._machine.transition('playing');
+    this.armLevelEnterCurtain();
     this._onAfterClearAdvance?.(); // [WXG-T-1191] 推进腿自然断点（先切态后评估，⛔ 阻断流转）
   }
 

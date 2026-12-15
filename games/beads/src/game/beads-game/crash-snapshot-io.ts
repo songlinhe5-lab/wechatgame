@@ -43,6 +43,8 @@ export interface CrashSnapshotHost {
   calmMode: boolean;
   /** `[WXG-T-1230]` 连击峰值保值：capture 读 / apply 置 `setupLevel` 后写回（接线 `BeadsGame._maxPlaceCombo`）。 */
   maxPlaceCombo: number;
+  /** `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分保值：capture 读 / apply 置 `setupLevel` 后写回（接线 `BeadsGame._runFlowScore`）。 */
+  runFlowScore: number;
   pauseIntent: 'manual' | 'system' | null;
   reviveCount: number;
   reviveBonusSec: number;
@@ -188,6 +190,8 @@ export class CrashSnapshotIO {
       calmMode: h.calmMode,
       // `[WXG-T-1230]` 连击峰值入快照，防杀进程恢复后结算连击小字丢失（纯展示量）。
       maxPlaceCombo: h.maxPlaceCombo,
+      // `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分入快照，防杀进程恢复丢失已累计流分。
+      runFlowScore: h.runFlowScore,
       sprint:
         h.mode === 'sprint'
           ? {
@@ -286,6 +290,8 @@ export class CrashSnapshotIO {
     // `[WXG-T-1230]` 连击峰值同 `calmMode` 判例：写回置于 `setupLevel`/`loadStage` **之后**
     //（装配经 `_resetPlaceCombo()` 清零，先写必被覆盖）；老快照缺字段 ⇒ 降级 0。
     h.maxPlaceCombo = snapshot.maxPlaceCombo ?? 0;
+    // `[WXG-T-1294 · spec §3.5 P2-2]` 心流落珠分同 `maxPlaceCombo` 判例（置于装配之后）；老快照缺失 ⇒ 降级 0。
+    h.runFlowScore = snapshot.runFlowScore ?? 0;
     h.isNewBest = false;
     return true;
   }

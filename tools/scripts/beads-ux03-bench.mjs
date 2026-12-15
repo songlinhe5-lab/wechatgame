@@ -3,8 +3,8 @@
  * beads-ux03-bench.mjs — WXG-T-1162 / TODO-UX-03 **32×32~48×48 大盘渲染耗时基线**测量脚本。
  *
  * 覆盖 = 4 盘面（真关 `L00016` 32×32、真关 `L00029` 48×48、全满合成 `SYN-32x32`、
- * 全满合成 `SYN-48x48`（48 槽满托盘））× 5 通道状态（C0 静态 / C1 Focus Dim 满档 /
- * C2a 32 槽盘→托 / C2b 32 槽落盘混合 / C3 三通道全开极限），均注入确定性 tint runtime
+ * 全满合成 `SYN-48x48`（48 槽满托盘））× 6 通道状态（C0 静态 / C1 Focus Dim 满档 /
+ * C2a 32 槽盘→托 / C2b 32 槽落盘混合 / C3 三通道全开极限 / C4 全感官满载），均注入确定性 tint runtime
  * （`createWhitelistBeadTintRuntime(id => id)`）使 `drawTargetTile` / `drawFilledBead`
  * 命中真实 Blit 调制臂（`spec.md §3.3`）。
  *
@@ -83,7 +83,7 @@ const BOARDS = [
 ];
 // 真关索引 = 按 uid 查表（T-Fix-01.3：⛔ 硬编码 13/26）。
 for (const b of BOARDS) if (b.real) b.levelIdx = LEVELS.findIndex((l) => l.uid === b.uid);
-const CHANNELS = ['C0', 'C1', 'C2a', 'C2b', 'C3'];
+const CHANNELS = ['C0', 'C1', 'C2a', 'C2b', 'C3', 'C4'];
 
 function makeGame(board) {
     const platform = new NodePlatform({ width: DESIGN_W, height: DESIGN_H, pixelRatio: 2 });
@@ -131,6 +131,8 @@ function tick(services, game, frames) {
  */
 function injectChannel(snap, ch, board) {
     const cells = snap.cells;
+    // `[WXG-T-1294 · spec §3.5 JV-1]` C4 = C3 基础 + 全感官满载叠加。
+    const c3 = ch === 'C3' || ch === 'C4';
     if (!board.real) {
         // 合成盘全通道满盘（含 C0）。
         for (let k = 0; k < cells.length; k++) {
@@ -145,7 +147,7 @@ function injectChannel(snap, ch, board) {
             snap.traySlots[k].state = 'holding';
             snap.traySlots[k].colorIdx = (k % 6) + 1;
         }
-        if (ch === 'C1' || ch === 'C3') {
+        if (ch === 'C1' || c3) {
             snap.traySlots[0].state = 'selected';
             snap.liftProgress = 1;
         }
@@ -163,13 +165,13 @@ function injectChannel(snap, ch, board) {
     snap.focusDimProgress = 0;
     snap.trayActionableMask = 0;
     const trayN = snap.traySlots.length;
-    if (ch === 'C1' || ch === 'C3') {
+    if (ch === 'C1' || c3) {
         snap.activeColorIdx = 1;
         snap.focusDimProgress = 1;
     }
-    if (ch === 'C2a' || ch === 'C3') {
+    if (ch === 'C2a' || c3) {
         // 32 槽盘→托：起点绕盘面散布，落槽绕托盘散布。
-        const n = ch === 'C3' ? 16 : FLIGHT_POOL_MAX;
+        const n = c3 ? 16 : FLIGHT_POOL_MAX;
         for (let i = 0; i < n; i++) {
             snap.flightKinds[i] = FLIGHT_KIND_BOARD_TO_TRAY;
             snap.flightFromRows[i] = (i * 7) % snap.gridRows;
@@ -180,9 +182,9 @@ function injectChannel(snap, ch, board) {
         }
         snap.flightCount = n;
     }
-    if (ch === 'C2b' || ch === 'C3') {
-        const base = ch === 'C3' ? 16 : 0;
-        const half = ch === 'C3' ? 8 : 16;
+    if (ch === 'C2b' || c3) {
+        const base = c3 ? 16 : 0;
+        const half = c3 ? 8 : 16;
         for (let i = 0; i < half; i++) {
             const k = base + i;
             snap.flightKinds[k] = FLIGHT_KIND_TRAY_TO_BOARD;
@@ -202,16 +204,84 @@ function injectChannel(snap, ch, board) {
             snap.flightColors[k] = 1 + (k % 6);
             snap.flightProgress[k] = (1 + (k % 8)) / 9;
         }
-        snap.flightCount = ch === 'C3' ? 32 : FLIGHT_POOL_MAX;
+        snap.flightCount = c3 ? 32 : FLIGHT_POOL_MAX;
     }
-    if (ch === 'C3') {
+    if (c3) {
         snap.trayActionableMask = 0b111110; // 色 1..5 可直清（合成位图，视图只读位）
+    }
+    if (ch === 'C4') {
+        // 16 槽冲击环
+        for (let i = 0; i < 16; i++) {
+            snap.impactRows[i] = (i * 5) % snap.gridRows;
+            snap.impactCols[i] = (i * 7) % snap.gridCols;
+            snap.impactColors[i] = 1 + (i % 6);
+            snap.impactProgress[i] = 0.2 + (i % 7) * 0.1;
+            snap.impactTiers[i] = i % 3;
+        }
+        snap.impactCount = 16;
+        // 4 槽 Lv4 飘字
+        for (let i = 0; i < 4; i++) {
+            snap.comboToastStreaks[i] = 15 + i;
+            snap.comboToastTiers[i] = 4;
+            snap.comboToastRows[i] = (i * 3) % snap.gridRows;
+            snap.comboToastCols[i] = (i * 5) % snap.gridCols;
+            snap.comboToastProgress[i] = 0.2 + i * 0.12;
+            snap.comboToastPoints[i] = 30 + i * 10;
+        }
+        snap.comboToastCount = 4;
+        // Lv4 Fever 盘缘 + 心流胶囊
+        snap.flowComboTier = 4;
+        snap.flowComboMultiplier = 5;
+        snap.flowComboWindowRatio = 1;
+        snap.flowComboStreak = 20;
+        snap.phaseElapsed = 0.35;
+        // 4 槽飞钟
+        for (let i = 0; i < 4; i++) {
+            snap.timeFlySeconds[i] = 3 + i;
+            snap.timeFlyReason[i] = i % 2;
+            snap.timeFlyRows[i] = (i * 4) % snap.gridRows;
+            snap.timeFlyCols[i] = (i * 6) % snap.gridCols;
+            snap.timeFlyProgress[i] = 0.25 + i * 0.12;
+        }
+        snap.timeFlyCount = 4;
+        // 计时胶囊弹跳中点
+        snap.timerBounceProgress = 0.5;
+        // 托盘抽屉展开中点（≥2 解锁行盘面才可激活；1 行档保持中性）
+        const unlockedRows = Math.ceil(snap.traySlots.length / 12);
+        if (unlockedRows > 1) {
+            snap.trayExpandFromRows = unlockedRows - 1;
+            snap.trayExpandProgress = 0.5;
+        } else {
+            snap.trayExpandFromRows = 0;
+            snap.trayExpandProgress = 0;
+        }
+        // 取消选中缓落（取首个已填充格；无则退化 0,0）
+        let dr = 0;
+        let dc = 0;
+        outer: for (let r = 0; r < snap.gridRows; r++) {
+            for (let c = 0; c < snap.gridCols; c++) {
+                const cell = cells[r * snap.gridCols + c];
+                if (cell && cell.state === 'filled') {
+                    dr = r;
+                    dc = c;
+                    break outer;
+                }
+            }
+        }
+        snap.deselectDropKind = 1;
+        snap.deselectDropRow = dr;
+        snap.deselectDropCol = dc;
+        snap.deselectDropSlot = -1;
+        snap.deselectDropLift = 0.5;
+        // 进关亚麻卷帘中点
+        snap.curtainProgress = 0.5;
+        snap.reduceMotion = false;
     }
 }
 
 /** 逻辑层夹具：真 `FeedbackFx` 推池（C2 通道），其余通道 = 常规步进。 */
 function logicStep(services, game, ch) {
-    if (ch === 'C2a' || ch === 'C2b' || ch === 'C3') {
+    if (ch === 'C2a' || ch === 'C2b' || ch === 'C3' || ch === 'C4') {
         const fx = game._fx;
         const snap = game.snapshot;
         const trayN = snap.traySlots.length;

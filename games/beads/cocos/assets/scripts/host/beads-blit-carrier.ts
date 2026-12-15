@@ -328,6 +328,9 @@ const BITMAP_ASSETS: Readonly<Record<string, { path: string; bundle?: string }>>
     [DIALOG_CONTENT_TEXTURES.comboPlaqueWood]: { path: 'ui_combo_plaque_wood_9s' },
     [DIALOG_CONTENT_TEXTURES.comboPlaqueGold]: { path: 'ui_combo_plaque_gold_9s' },
     [DIALOG_CONTENT_TEXTURES.newBestBadge]: { path: 'ui_badge_new_best' },
+    // `[WXG-T-1294 · spec §3.5 P2-1]` 进关亚麻卷帘（投放件 = `WXG-T-1292` `cocos-ready/` 原件，49.2 KB）。
+    // ⚠ `.meta` 由 Cocos 编辑器 asset-db 签发（L1 禁手造）；未签发 ⇒ 走程序化暖燕麦亚麻降级（K-253）。
+    [DIALOG_CONTENT_TEXTURES.curtainLinen]: { path: 'ui_curtain_linen' },
     // 方案 D 对局页暖木作坊纹理（母版 = design/art/final/assets/detail/，待编辑器导入生成 .meta）。
     [MENU_TEXTURES.trayOuter9s]: { path: 'detail/ui_tray_outer_9s' },
     [MENU_TEXTURES.trayInner9s]: { path: 'detail/ui_tray_inner_9s' },

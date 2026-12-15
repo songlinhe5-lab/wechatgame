@@ -71,8 +71,11 @@ import {
   NEIGHBOR_RIPPLE_DELAY_MS,
   NEIGHBOR_RIPPLE_MS,
   DIRECT_FILL_FLASH_MS,
+  DESELECT_DROP_MS,
+  LEVEL_ENTER_CURTAIN_MS,
   SELECT_LIFT_MS,
   SWEEP_MS,
+  TRAY_EXPAND_MS,
   IRON_FINALE_MS,
   IRON_REDUCE_MOTION_MS,
   IRON_SKIP_UNLOCK_MS,
@@ -467,6 +470,18 @@ export class FeedbackFx {
   }));
   /** 倒计时胶囊弹跳计时（`-1` = 空闲；飞行到点置 `0`，推进 `TIMER_BOUNCE_MS` 到点归 `-1`）。 */
   private _timerBounceElapsedMs = -1;
+  /** `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘计时（`-1` = 空闲；推进至 `LEVEL_ENTER_CURTAIN_MS` 归 `-1`）。 */
+  private _curtainElapsedMs = -1;
+  /** `[WXG-T-1294 · spec §3.3]` 取消选中缓落单槽（`-1` = 空闲；kind: 1 = board / 2 = tray）。 */
+  private _deselectDropElapsedMs = -1;
+  private _deselectDropKind = 0;
+  private _deselectDropRow = -1;
+  private _deselectDropCol = -1;
+  private _deselectDropSlot = -1;
+  private _deselectDropStartLift = 0;
+  /** `[WXG-T-1294 · spec §3.3]` 托盘扩容抽屉展开计时与展开前旧行数（`-1` = 空闲）。 */
+  private _trayExpandElapsedMs = -1;
+  private _trayExpandFromRows = 0;
   /** [WXG-T-1286 · spec §3.4] 高档续连微脉冲单槽：`-1` = 未播放（200ms 单峰光环）。 */
   private _comboPulseElapsedMs = -1;
   private _comboPulseTier = 0;
@@ -662,6 +677,44 @@ export class FeedbackFx {
     this._comboPulseCol = col;
   }
 
+  /** `[WXG-T-1294 · spec §3.3]` 进关亚麻卷帘起播（`LEVEL_ENTER_CURTAIN_MS` 到点归 `-1`）。 */
+  armLevelEnterCurtain(): void {
+    this._curtainElapsedMs = 0;
+  }
+
+  /**
+   * `[WXG-T-1294 · spec §3.3]` 取消选中缓落单槽起播（单槽覆写；`startLiftRatio <= 0` 不激活；
+   * `DESELECT_DROP_MS` 到点归 `-1`）。`kind` 1 = 盘面（`rowOrSlot` = row），2 = 托盘（`rowOrSlot` = slot）。
+   */
+  armDeselectDrop(kind: 1 | 2, rowOrSlot: number, col: number, startLiftRatio: number): void {
+    if (!(startLiftRatio > 0)) return;
+    this._deselectDropKind = kind;
+    this._deselectDropRow = kind === 1 ? rowOrSlot : -1;
+    this._deselectDropCol = kind === 1 ? col : -1;
+    this._deselectDropSlot = kind === 2 ? rowOrSlot : -1;
+    this._deselectDropStartLift = startLiftRatio;
+    this._deselectDropElapsedMs = 0;
+  }
+
+  /** `[WXG-T-1294 · spec §3.3]` 托盘扩容抽屉展开起播（记录展开前旧行数；`TRAY_EXPAND_MS` 到点归 `-1`）。 */
+  armTrayExpand(fromRows: number): void {
+    this._trayExpandFromRows = fromRows;
+    this._trayExpandElapsedMs = 0;
+  }
+
+  /** `[WXG-T-1294 · spec §3.3]` 包 D2 三项呈现字段完整复位（零跨关 / 零封箱残留）。 */
+  private _resetTransitionPolish(): void {
+    this._curtainElapsedMs = -1;
+    this._deselectDropElapsedMs = -1;
+    this._deselectDropKind = 0;
+    this._deselectDropRow = -1;
+    this._deselectDropCol = -1;
+    this._deselectDropSlot = -1;
+    this._deselectDropStartLift = 0;
+    this._trayExpandElapsedMs = -1;
+    this._trayExpandFromRows = 0;
+  }
+
   /**
    * [WXG-T-1286 · 用户 2026-12-14 授权随迁] 排空**本单新增的连击表现池**（工艺飘字 + 续连微脉冲）。
    * 封箱夹具（`seal-fixture.ts`）专用：飘字 500/650/750ms > 550ms 排空预算，而预算推进时长
@@ -678,6 +731,7 @@ export class FeedbackFx {
     // `[WXG-T-1291]` 飞钟池与胶囊弹跳同属本单新增表现池，封箱排空一并清零。
     for (let i = 0; i < this._timeFlies.length; i++) this._timeFlies[i]!.active = false;
     this._timerBounceElapsedMs = -1;
+    this._resetTransitionPolish();
   }
 
   /** 飘字时长派生单一真源（spec §3.4 四档；`tier` 异常按 Lv1 回落）。 */
@@ -1276,6 +1330,8 @@ export class FeedbackFx {
     // `[WXG-T-1291 · spec §3.4]` 飞钟池与胶囊弹跳随换关 / 重试清零（旧格坐标与旧加时不得渗入新盘）。
     for (let i = 0; i < this._timeFlies.length; i++) this._timeFlies[i]!.active = false;
     this._timerBounceElapsedMs = -1;
+    // `[WXG-T-1294 · spec §3.3]` 进关卷帘 / 取消缓落 / 托盘抽屉展开随换关 / 重试清零。
+    this._resetTransitionPolish();
   }
 
   /**
@@ -1397,6 +1453,29 @@ export class FeedbackFx {
     // `[WXG-T-1291 · spec §3.4]` 通用 +Xs 飞钟池 → 到点触发倒计时胶囊弹跳（定长标量，到点自清）。
     this._stepTimeFlies(impactStepMs);
     this._stepTimerBounce(impactStepMs);
+    // `[WXG-T-1294 · spec §3.3]` 包 D2 三项呈现计时（进关卷帘 / 取消缓落 / 托盘抽屉）：到点归 -1 自清。
+    if (this._curtainElapsedMs >= 0) {
+      this._curtainElapsedMs += impactStepMs;
+      if (this._curtainElapsedMs >= LEVEL_ENTER_CURTAIN_MS) this._curtainElapsedMs = -1;
+    }
+    if (this._deselectDropElapsedMs >= 0) {
+      this._deselectDropElapsedMs += impactStepMs;
+      if (this._deselectDropElapsedMs >= DESELECT_DROP_MS) {
+        this._deselectDropElapsedMs = -1;
+        this._deselectDropKind = 0;
+        this._deselectDropRow = -1;
+        this._deselectDropCol = -1;
+        this._deselectDropSlot = -1;
+        this._deselectDropStartLift = 0;
+      }
+    }
+    if (this._trayExpandElapsedMs >= 0) {
+      this._trayExpandElapsedMs += impactStepMs;
+      if (this._trayExpandElapsedMs >= TRAY_EXPAND_MS) {
+        this._trayExpandElapsedMs = -1;
+        this._trayExpandFromRows = 0;
+      }
+    }
   }
 
   /**
@@ -1595,6 +1674,34 @@ export class FeedbackFx {
     // 倒计时胶囊弹跳进度（0 = 未弹跳 ⇒ 静态默认帧零形变；到点归 -1）。
     s.timerBounceProgress =
       this._timerBounceElapsedMs < 0 ? 0 : Math.min(1, this._timerBounceElapsedMs / TIMER_BOUNCE_MS);
+    // `[WXG-T-1294 · spec §3.3]` 包 D2 三项呈现投影（非激活期中性值 ⇒ 静态默认帧零图元零漂移；
+    // 曲线与几何在 view 侧推导，L5；`reduceMotion` 直接退化归 0）。
+    const reduceMotion = this._host.reduceMotion === true;
+    s.curtainProgress =
+      reduceMotion || this._curtainElapsedMs < 0
+        ? 0
+        : Math.min(1, this._curtainElapsedMs / LEVEL_ENTER_CURTAIN_MS);
+    const dropLive =
+      !reduceMotion && this._deselectDropElapsedMs >= 0 && this._deselectDropElapsedMs < DESELECT_DROP_MS;
+    s.deselectDropKind = dropLive ? this._deselectDropKind : 0;
+    s.deselectDropRow = dropLive && this._deselectDropKind === 1 ? this._deselectDropRow : -1;
+    s.deselectDropCol = dropLive && this._deselectDropKind === 1 ? this._deselectDropCol : -1;
+    s.deselectDropSlot = dropLive && this._deselectDropKind === 2 ? this._deselectDropSlot : -1;
+    let dropLift = 0;
+    if (dropLive && this._deselectDropStartLift > 0) {
+      const t = Math.min(1, this._deselectDropElapsedMs / DESELECT_DROP_MS);
+      const start =
+        this._deselectDropStartLift < 0 ? 0 : this._deselectDropStartLift > 1 ? 1 : this._deselectDropStartLift;
+      const u = 1 - t;
+      dropLift = start * u * u;
+    }
+    s.deselectDropLift = dropLift;
+    s.trayExpandProgress =
+      reduceMotion || this._trayExpandElapsedMs < 0
+        ? 0
+        : Math.min(1, this._trayExpandElapsedMs / TRAY_EXPAND_MS);
+    s.trayExpandFromRows =
+      reduceMotion || this._trayExpandElapsedMs < 0 ? 0 : this._trayExpandFromRows;
   }
 
   // ─────────────────────────────────────────────── 推进（私有）
