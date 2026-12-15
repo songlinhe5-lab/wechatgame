@@ -16841,3 +16841,15 @@ tick 18.1  引 3.5  空 16.4 ms
   - 自动化门禁：定向 13 套件 266/266（含专项 `craft-audio-and-powerup-vfx.test.ts` 19/19、金样 13/13 零漂移、封箱 12/12 零漂移）；`check:frozen-values` OK（§3 88 / A 面 77 / B 面 119 零漂移）；`framework:sync:check` / `cocos:check` / `check:arch` / `check:es5spread` / `check:contracts` 全绿；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（`packages/framework` 797、`games/breakout` 239、`games/beads` 2886 passed | 7 skipped）。
   - 知识库沉淀：`node tools/scripts/kb-sync.mjs --task=WXG-T-1290` → 活跃 263 / 归档 0 / nextId 267（新增 0 / 修改 0 / 激活 0 / 归档 0）。
   - 台账核销：已同步核销 `BACKLOG.md` 中 `WXG-T-1279` 与 `WXG-T-1281`，并勾选路线图 `2.8c` 与感官升级规划包 C；`checklist.md §4 [R]` 真机听感/目检保留未勾待真机实测。
+
+
+## WXG-T-1291
+
+- **名称**：阶段2感官升级包D1：真机托盘热修、心流四阶连击、关卡分与通用飞钟结算 · **状态**：🔄 规划就绪（2026-12-15，Base `82862fb8`）
+- **背景与拆包裁定**：承接 ABC 包真机实测反馈，用户拍板 `Q1-B / Q2-A / Q3-A / Q4-A` 并确认对原 `2.8d 包 D` 做局部优化拆分——**包 D1（本单，优先）**先解堵真机 P1 托盘点不中 Bug、一次性建成通用 `+Xs` 飞钟通道与 `ClearPanel` 新版关卡分结算版面（免二次返工与重复抓金样），**包 D2（后续）**收口 380ms 暖木进关轻转场、取消缓落/扩容抽屉及 `JV-1` 48×48 满载压测与 `JV-2` 真机终验。
+- **用户拍板与锁定契约**：
+  - `Q1-B`：将真机 P1 托盘 12 槽点不中（`beads-game.ts::_trayDrawRows()` 漏接 `isPlacementAdUsable` 与 `mode !== 'zen'` 导致命中比渲染上移 48px）合入本单首位修复，并顺带对齐 `play-page.ts::drawBrushPowerupFx` 预览行。
+  - `Q2-A`：局内不设常驻实时总分 HUD，仅连击激活时在闹钟下滑出**暖木心流胶囊**（倍率徽章 + 实时收缩熔金条）与落点飘字跳分，总分于结算页 `360ms` 滚动揭晓并盖锻金「新纪录」印章。
+  - `Q3-A`（源码实证堵死 1★ 逃课漏洞）：全星级进场档统一采用四阶递减窗口 `[3.2, 3.0, 2.4, 1.9, 1.5]s`、门槛 `[3, 6, 10, 15]`、倍率 `[×1.0, ×1.5, ×2.5, ×4.0, ×5.0]`、取回限续 1 次 40%、直填 `×1.2`，仅 Lv3(`+4s`) / Lv4(`+6s`, 每+5拍 `+3s` 限 6 次) 奖励时间并按 D-4 累计到账补偿保护判星公平性；星级差异落入关卡分「选档挑战乘区」（`1★=1.00× / 2★=1.15× / 3★=1.30×`）叠关卡难度系数（`1.00..1.90× / Boss 2.20×`）。冲刺 C2/C3/C4 与匠人订单 `combo-flow` 保持零回归。
+  - `Q4-A`：沿用 `settleBestByUid` 单源（`SETTLE_SCORE_MAX = 999999`，老档 0–4200 无损保留，微信总榜 `settleTotalOf` 无缝续接），新增可选稀疏账 `bestComboByUid`（缺省 `{}`、`SAVE_VERSION` 保持 `7`、云端 CRDT `Math.max`）。
+- **规划交付**：`production/specs/beads-phase2-flow-combo-score-and-tray-fix/{spec,tasks,checklist}.md`（零业务代码改动，待执行端按 `wxgame-handoff-exec` 施工与独立盲审）。
