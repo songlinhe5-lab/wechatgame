@@ -78,6 +78,8 @@ export const PANEL_SHARD_FIELDS = [
     'clearScore', 'clearIsNewBest', 'clearDifficultyMul', 'clearPanelAgeMs',
     // `[WXG-T-1230]` 结算连击小字数据源（紧接 clearElapsed 登记；⛔ 不进 play 片 ⇒ 局内 HUD 拿不到，守 D6）。
     'clearMaxCombo',
+    // `[WXG-T-1315]` 结算连击奖励总加时（实际到账秒数；⛔ 不进 play 片 ⇒ 局内 HUD 拿不到，守 D6）。
+    'clearComboBonusSec',
     // `[WXG-T-1231]` 结算匠人订单行数据源（真源 = `BeadsGame._clearArtisanOrder*` ⇒ 面板片；
     // ⛔ 不进 play 片 ⇒ 局内 HUD 拿不到，守 D6）。
     'clearArtisanOrderTitle', 'clearArtisanOrderFirst',

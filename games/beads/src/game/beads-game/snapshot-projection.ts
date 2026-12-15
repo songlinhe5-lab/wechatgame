@@ -161,6 +161,8 @@ export interface SnapshotSource {
     readonly calmMode: boolean;
     /** `[WXG-T-1230]` 普通关归位连击峰值（真源 = `BeadsGame._maxPlaceCombo`；panel 片按模式收口写 `clearMaxCombo`）。 */
     readonly maxPlaceCombo: number;
+    /** `[WXG-T-1315]` 本局连击奖励实际到账总加时秒数（真源 = `BeadsGame._comboBonusSec`；panel 片按模式收口）。 */
+    readonly comboBonusSec: number;
     /** `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击投影源（真源 = `BeadsGame` 归位连击字段）。 */
     readonly flowComboStreak: number;
     readonly flowComboTier: number;
@@ -509,6 +511,8 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.clearPanelAgeMs = src.clearPanelAgeMs;
     // `[WXG-T-1230]` 结算连击小字数据源：仅普通关携带峰值（zen/daily/sprint 恒 0，守 D6 模式隔离）。
     s.clearMaxCombo = src.mode === 'normal' ? src.maxPlaceCombo : 0;
+    // `[WXG-T-1315]` 结算连击奖励总加时：仅普通关携带实际到账秒数（非 normal 恒 0，守 D6 模式隔离）。
+    s.clearComboBonusSec = src.mode === 'normal' ? src.comboBonusSec : 0;
     // `[WXG-T-1231]` 结算匠人订单行：仅普通关携带达成态（非 normal 恒 `''` / `false`，守 D6 模式隔离）。
     s.clearArtisanOrderTitle = src.mode === 'normal' ? src.clearArtisanOrderTitle : '';
     s.clearArtisanOrderFirst = src.mode === 'normal' ? src.clearArtisanOrderFirst : false;

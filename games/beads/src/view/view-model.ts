@@ -38,6 +38,7 @@ import {
   DAILY_CLEAR_PANEL_TITLE,
   ZEN_CLEAR_PANEL_TITLE,
   clearArtisanOrderLabel,
+  clearComboBonusLabel,
   clearComboLabel,
   clearPanelLabel,
   clearDialogFrame,
@@ -802,6 +803,9 @@ const CLEAR_SPARK_POINTS: number[] = new Array(8).fill(0);
 /** 第三层级辅助提示字号（24px 温和弱化，largeText 时升至 30px）。 */
 const CLEAR_HELPER_FONT = '24px sans-serif';
 const CLEAR_HELPER_LARGE_FONT = '30px sans-serif';
+/** `[WXG-T-1315]` 连击奖励总加时页脚行字号（22px，largeText 时 27px；落在 hint 行之下）。 */
+const CLEAR_COMBO_BONUS_FONT = '22px sans-serif';
+const CLEAR_COMBO_BONUS_LARGE_FONT = '27px sans-serif';
 const CLEAR_NEW_BEST_FONT = 'bold 17px sans-serif';
 const CLEAR_NEW_BEST_LABEL = '新纪录';
 /** 新纪录切图内缎带区中心相对整图宽度的比例（左侧红章约占 36%，缎带 36%..100%）。 */
@@ -1147,6 +1151,19 @@ function drawClearContent(
         });
       }
     }
+  }
+
+  // `[WXG-T-1315]` 连击奖励总加时页脚行：仅实际到账 > 0 时绘制（默认值 0 ⇒ 零命令，金样零漂移）；
+  // 居中口径同提示行（回放钮可见时落在左侧安全区，不压回放钮）。
+  const comboBonusText = clearComboBonusLabel(snap.clearComboBonusSec);
+  if (comboBonusText !== '') {
+    b.text(frameX(geo, hintCx), frameY(geo, layout.comboBonusY), comboBonusText, {
+      fill: GOLD_ACCENT,
+      font: frameFont(geo, snap.largeText ? CLEAR_COMBO_BONUS_LARGE_FONT : CLEAR_COMBO_BONUS_FONT),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 1) },
+    });
   }
 
   // 发豆（原因句不再占版面；封顶时降到主文奶油白，仍可读）。

@@ -421,6 +421,11 @@ export interface BeadsSnapshot {
    */
   clearMaxCombo: number;
   /**
+   * `[WXG-T-1315]` 结算木牌连击奖励总加时数据源：本局实际到账的连击加时秒数（D-4 同源）。
+   * 仅登记于 `PANEL_SHARD_FIELDS`（⛔ 不进 play 片 ⇒ 局内 HUD 结构性拿不到）；非 normal 恒 0。
+   */
+  clearComboBonusSec: number;
+  /**
    * `[WXG-T-1231]` 结算木牌第 4 行匠人订单行的数据源：本局达成订单的标题（`''` = 未达成）。
    * 仅登记于 `PANEL_SHARD_FIELDS`（⛔ 不进 play 片）⇒ 局内 HUD 结构性拿不到（守 D6）；
    * 非 normal 模式投影恒 `''`。
@@ -931,6 +936,7 @@ function createPanelShard(): SnapshotPanel {
     clearDifficultyMul: 1,
     clearPanelAgeMs: 0,
     clearMaxCombo: 0, // [WXG-T-1230] 连击小字数据源初值 0（< 4 ⇒ 零命令，默认态零漂移）。
+    clearComboBonusSec: 0, // [WXG-T-1315] 连击加时汇总初值 0（默认态零命令，零漂移）。
     clearArtisanOrderTitle: '', // [WXG-T-1231] 匠人订单行数据源初值 ''（零命令，默认态零漂移）。
     clearArtisanOrderFirst: false,
     clearCoins: 0,

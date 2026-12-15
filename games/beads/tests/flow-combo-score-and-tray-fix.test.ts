@@ -55,7 +55,7 @@ import { hitTrayPanel, hitTraySlot } from '../src/game/beads-game/hit-test.js';
 import { difficultyOf } from '../src/game/difficulty.js';
 import { defaultBeadsSave } from '../src/game/save-schema.js';
 import { mergeBeadsSave } from '../src/game/cloud-sync.js';
-import { CLEAR_COMBO_TIER4_PREFIX, clearComboLabel } from '../src/systems/clear-panel.js';
+import { CLEAR_COMBO_TIER4_PREFIX, clearComboBonusLabel, clearComboLabel, clearPanelLayout } from '../src/systems/clear-panel.js';
 import { comboStarCount, comboToastText, comboVfxSpec } from '../src/systems/combo-vfx.js';
 import { rollDisplayInt, timeFlyPointInto, timerBounceScale } from '../src/view/scene-vfx.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
@@ -80,6 +80,7 @@ type PrivGame = {
   _normalColorBonusSec: number;
   _comboBonusTimeGivenMask: number;
   _comboBonusMilestoneCount: number;
+  _comboBonusSec: number;
   _tierThisLevel: number;
   _timer: { addTime(seconds: number, cap: number): number };
 };
@@ -449,6 +450,7 @@ describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账
       FLOW_COMBO_MILESTONE_BONUS_SEC * (6);
     const actualSum = arrivals.reduce((s, v) => s + v, 0);
     expect(priv._normalColorBonusSec).toBeCloseTo(actualSum, 9);
+    expect(priv._comboBonusSec).toBeCloseTo(actualSum, 9);
     expect(priv._normalColorBonusSec).toBeLessThanOrEqual(ticketSum);
     expect(priv._normalColorBonusSec).toBeGreaterThan(0);
   });
@@ -906,5 +908,114 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     } finally {
       setMenuBitmapResolver();
     }
+  });
+});
+
+// ═════════════════════════ WXG-T-1315 结算面板连击奖励总加时
+describe('WXG-T-1315 结算面板连击奖励总加时（页脚汇总行 + 快照投影 + 跨局/模式隔离）', () => {
+  it('纯函数 clearComboBonusLabel：非法/非正 ⇒ ""；有效秒数四舍五入为「连击加时 +N秒」', () => {
+    expect(clearComboBonusLabel(0)).toBe('');
+    expect(clearComboBonusLabel(-3)).toBe('');
+    expect(clearComboBonusLabel(Number.NaN)).toBe('');
+    expect(clearComboBonusLabel(Number.POSITIVE_INFINITY)).toBe('');
+    expect(clearComboBonusLabel(0.4), '四舍五入不足 1 秒 ⇒ 不绘制').toBe('');
+    expect(clearComboBonusLabel(4)).toBe('连击加时 +4秒');
+    expect(clearComboBonusLabel(13.6)).toBe('连击加时 +14秒');
+  });
+
+  it('普通关 10 连（+4s 实际到账）→ 结算快照 clearComboBonusSec=4、面板页脚绘制且位于 hint 行之下；跨局/禅意/冲刺归零', () => {
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [colorLevel(), simpleTestLevel({ id: 96 })],
+      saveKey: 'wxgame.beads.test.t1315-normal',
+    });
+    const cells = fillableCells(h);
+    h.advance(10); // 先走掉一段，避开满钟 cap 吸收（否则 +4s 只到账 1.5s）
+    for (let i = 0; i < 10; i++) {
+      expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 拍`).toBe(true);
+    }
+    expect(privOf(h.game)._comboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
+    expect(h.game.snapshot.clearComboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
+    h.advance(6, 0.5); // 超窗断连（峰值保留 10，后续慢放不再抬高峰值）
+
+    // 慢放填完剩余格（每颗间隔 6s 超窗断连，不触发新的连击加时）。
+    for (let i = 10; i < cells.length; i++) {
+      expect(placeColor(h.game, h.game.grid.requiredColor(cells[i]!.row, cells[i]!.col), cells[i]!.row, cells[i]!.col)).toBe(true);
+      h.advance(6, 0.5);
+    }
+    expect(h.game.phase).toBe('level-clear');
+    advancePastClearWave(h);
+    expect(h.game.snapshot.clearMaxCombo).toBe(10);
+    expect(h.game.snapshot.clearComboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
+
+    const layout = clearPanelLayout({ lastLevel: false });
+    expect(layout.comboBonusY).toBeLessThan(layout.hintY);
+    expect(layout.comboBonusY).toBeGreaterThan(layout.content.yMin);
+    const snap = {
+      ...h.game.snapshot,
+      clearPanelModalState: 'open' as const,
+      clearPanelProgress: 1,
+    };
+    const cmds = renderSnap(snap);
+    const footer = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> =>
+        c.kind === 'text' && c.text === `连击加时 +${FLOW_COMBO_BONUS_SEC_LV3}秒`,
+    );
+    expect(footer, '结算面板绘制连击加时汇总').toBeDefined();
+    expect(footer!.y).toBe(layout.comboBonusY);
+
+    // 2★ 差距提示与连击加时汇总行可同时存在（回放钮避让区同提示行居中）。
+    const gapSnap = {
+      ...snap,
+      mode: 'normal' as const,
+      calmMode: false,
+      revived: false,
+      clearArtisanOrderTitle: '',
+      clearArtisanOrderFirst: false,
+      clearStars: 2,
+      clearStarsShown: 2,
+      clearElapsed: 250,
+      clearMaxCombo: 10,
+      clearComboBonusSec: 13,
+      finishLevels: [colorLevel()],
+      levelIndex: 0,
+    };
+    const gapTexts = textsOf(renderSnap(gapSnap));
+    expect(gapTexts.some((t) => t.startsWith('再快') && t.includes('可得3★')), '差距提示在位').toBe(true);
+    expect(gapTexts).toContain('连击加时 +13秒');
+    // 默认值 0 ⇒ 零页脚命令（金样零漂移）。
+    expect(textsOf(renderSnap({ ...gapSnap, clearComboBonusSec: 0 })).some((t) => t.includes('连击加时'))).toBe(false);
+
+    // 下一关：换关 = 新局 ⇒ 累计归零。
+    const next = layout.buttons.find((b) => b.id === 'next')!.rect;
+    expect(h.game.tapDesign((next.xMin + next.xMax) / 2, (next.yMin + next.yMax) / 2)).toBe(true);
+    expect(h.game.phase).toBe('playing');
+    expect(privOf(h.game)._comboBonusSec).toBe(0);
+    expect(h.game.snapshot.clearComboBonusSec).toBe(0);
+
+    // 跨模式隔离：禅意 / 冲刺投影恒 0。
+    h.game.startZenLevel(0);
+    expect(h.game.mode).toBe('zen');
+    expect(h.game.snapshot.clearComboBonusSec).toBe(0);
+    h.game.startSprint();
+    expect(h.game.mode).toBe('sprint');
+    expect(h.game.snapshot.clearComboBonusSec).toBe(0);
+  });
+
+  it('Boss 关连击加时同样计入汇总（实际到账），但不计入普通关清色补偿账 _normalColorBonusSec', () => {
+    const bossWide = { ...wideLevel(), id: 9, uid: 'L00009' };
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [bossWide],
+      saveKey: 'wxgame.beads.test.t1315-boss',
+    });
+    const cells = fillableCells(h);
+    h.advance(10); // 先走掉一段，避开满钟 cap 吸收
+    for (let i = 0; i < 10; i++) {
+      expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 拍`).toBe(true);
+    }
+    expect(privOf(h.game)._comboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
+    expect(privOf(h.game)._normalColorBonusSec, 'Boss 腿 D-4 现役口径不动').toBe(0);
+    expect(h.game.snapshot.clearComboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
   });
 });

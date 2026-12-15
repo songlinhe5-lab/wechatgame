@@ -17072,3 +17072,15 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/tests/fail-confirm.test.ts`：普通结算面板回主界面用例改判直报（`menuCalls=1`、`failConfirming=false`）。
   - `games/beads/tests/daily-challenge.test.ts`：每日挑战结算回主界面用例移除确认框步骤，改判直接回菜单且 `failConfirming=false`。
 - **同步与验证**：`framework:sync` 同步 1 件 Cocos 镜像；定向 5 套件（`fail-confirm` / `daily-challenge` / `zen-mode` / `clear-panel` / `positive-iaa`）**90/90** 绿、`tsc --noEmit` 全绿。
+
+## WXG-T-1315
+
+- **名称**：结算面板统计连击奖励总加时 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/game/beads-game.ts`：新增 `_comboBonusSec` 累计本局连击加时实际到账秒数（`after − before`，含 Boss 关；`_resetPlaceCombo()` 换关/重试清零）；快照宿主新增只读 `comboBonusSec` getter；`_normalColorBonusSec` 的 D-4 补偿口径保持不动。
+  - `games/beads/src/game/state.ts`、`snapshot-shards.ts`、`snapshot-projection.ts`：`BeadsSnapshot` panel 片新增 `clearComboBonusSec: number`（初值 0；仅普通关投影实际到账值，zen/daily/sprint 恒 0）。
+  - `games/beads/src/config/tuning/menu.ts`：`CLEAR_CONTENT_BAND` 新增 `comboBonusFromTop: 278` 页脚行锚点（content 底净空内、hint 行之下）。
+  - `games/beads/src/systems/clear-panel.ts`：新增纯函数 `clearComboBonusLabel()`（四舍五入 ≤ 0 或非有限 ⇒ `''`，否则 `连击加时 +N秒`）；`ClearPanelLayout` 新增 `comboBonusY` 单源几何。
+  - `games/beads/src/view/view-model.ts`：结算内容腿在提示行下方绘制连击加时页脚小字（22px / 大字号 27px，金强调色；居中同提示行，回放钮可见时避让左侧）；仅 `clearComboBonusSec` 四舍五入 ≥ 1 时绘制，默认 0 零命令/金样零漂移；与从容/订单/差距提示行可并存。
+  - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`：新增 S3 `_comboBonusSec` 实际到账断言与 WXG-T-1315 三用例（纯函数边界；普通关 10 连 +4s → 结算快照/页脚位置/2★ 差距并存/默认零页脚/换关·禅意·冲刺归零；Boss 关计入汇总但不进 `_normalColorBonusSec`）。
+- **同步与验证**：`framework:sync` 同步 7 件 Cocos 镜像；定向 7 套件 **95/95** 绿；全量 beads **2938 通过（7 skipped）**，4 例既有失败（`combo-clear-display` / `ui-golden clear` / `meta-menu-wall` / `tray-panel-btn`）复现于干净 HEAD 且本次 clear 金样 actual 流无新增文案；`tsc --noEmit`、`check:links`、`check:frozen-values`、`framework:sync:check`、`check-architecture.mjs`、`check:tasks`、`check:assets` 全绿。

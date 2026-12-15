@@ -65,6 +65,8 @@ export interface ClearPanelLayout {
   readonly rewardY: number;
   /** 差距提示 / 每日品质分行中心 y（content 顶下 232；仅未满 3★ / 每日档画）。 */
   readonly hintY: number;
+  /** `[WXG-T-1315]` 连击奖励总加时页脚行中心 y（content 底部净空；仅实际到账 > 0 画）。 */
+  readonly comboBonusY: number;
   /** `[WXG-T-1291]` 普通关关卡总分行中心 y（内容带底部净空区，hintY 之下）。 */
   readonly scoreY: number;
   /** `[WXG-T-1291]` 锻金「新纪录」印章胶囊矩形（右齐 content 右缘内缩 12，中心 = scoreY）。 */
@@ -122,6 +124,17 @@ export function clearComboLabel(maxCombo: number): string {
   const prefix =
     tier >= 4 ? CLEAR_COMBO_TIER4_PREFIX : tier === 3 ? CLEAR_COMBO_TIER3_PREFIX : CLEAR_COMBO_TIER2_PREFIX;
   return `${prefix} ×${n}`;
+}
+
+/**
+ * `[WXG-T-1315]` 结算木牌连击奖励总加时页脚文案：
+ * 非有限数或四舍五入后 ≤ 0 ⇒ `''`（不绘制，零命令）；否则 `连击加时 +N秒`。
+ */
+export function clearComboBonusLabel(comboBonusSec: number): string {
+  if (!Number.isFinite(comboBonusSec)) return '';
+  const seconds = Math.round(comboBonusSec);
+  if (seconds <= 0) return '';
+  return `连击加时 +${seconds}秒`;
 }
 
 // ───────────────────────── [WXG-T-1231] 匠人订单（阶段 2 第三单 · D-5 只给印章与徽记）
@@ -328,6 +341,7 @@ function build(): ClearPanelLayout {
   const timeY = top - band.timeFromTop;
   const rewardY = top - band.rewardFromTop;
   const hintY = top - band.hintFromTop;
+  const comboBonusY = top - band.comboBonusFromTop;
   // 达到 3★ 时核心评价行（timeY）主显「得分 14,949」+ 右侧「新纪录」印章。
   const scoreY = timeY;
   const newBestBadge = rect(
@@ -346,7 +360,7 @@ function build(): ClearPanelLayout {
   const starsTotal = band.starSize * 3 + band.starGap * 2;
   const firstStar = cx - starsTotal / 2 + band.starSize / 2;
   const starX = [0, 1, 2].map((i) => firstStar + i * (band.starSize + band.starGap));
-  return { panel: plate, buttons, titleY, starsY, timeY, rewardY, hintY, scoreY, newBestBadge, content: contentRect, starX };
+  return { panel: plate, buttons, titleY, starsY, timeY, rewardY, hintY, comboBonusY, scoreY, newBestBadge, content: contentRect, starX };
 }
 
 /** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项；`[WXG-T-1189]` 禅意走完工三钮文案表）。 */

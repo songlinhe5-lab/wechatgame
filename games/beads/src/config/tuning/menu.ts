@@ -165,6 +165,8 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   timeFromTop: 126,
   rewardFromTop: 186,
   hintFromTop: 248,
+  /** `[WXG-T-1315]` 连击加时汇总页脚行中心距 content 顶（hint 行之下、content 底净空内）。 */
+  comboBonusFromTop: 278,
   /** `[WXG-T-1247]` 奖励行金豆币 32² 与图文缝 8；缺图腿暖金双环小圆豆币外 / 内半径。 */
   coinSize: 32,
   coinGap: 8,

@@ -621,6 +621,8 @@ export class BeadsGame {
   private _comboBonusTimeGivenMask = 0;
   /** `[WXG-T-1291 · spec §3.4]` Lv4 里程碑加时已发次数（每关上限 6）。 */
   private _comboBonusMilestoneCount = 0;
+  /** `[WXG-T-1315]` 本局连击奖励实际到账总加时秒数（`after − before` 累计；换关/重试清零；结算只读）。 */
+  private _comboBonusSec = 0;
   /** 归位连击当前档位（0 = 无）；只在**升档**那一颗触发特效（与冲刺 `tierUp` 同门）。 */
   private _placeTier = 0;
   /**
@@ -889,6 +891,8 @@ export class BeadsGame {
       get calmMode() { return self._calmMode; },
       // `[WXG-T-1230]` 归位连击峰值（只读投影源；panel 片按模式收口后写 `clearMaxCombo`）。
       get maxPlaceCombo() { return self._maxPlaceCombo; },
+      // `[WXG-T-1315]` 连击奖励总加时（只读投影源；panel 片按模式收口后写 `clearComboBonusSec`）。
+      get comboBonusSec() { return self._comboBonusSec; },
       get calmOfferAvailable() { return self.calmOfferAvailable; },
       get assist() { return self._assist; },
       // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
@@ -4189,6 +4193,8 @@ export class BeadsGame {
       const boss = level !== undefined && isBossLevelId(level.id);
       const before = this._timer.remaining;
       const after = this._timer.addTime(bonusSec, this._timer.total);
+      // `[WXG-T-1315]` 结算汇总只认实际到账（与 D-4 同口径；Boss 腿同样计入面板展示）。
+      this._comboBonusSec += after - before;
       if (!boss) this._normalColorBonusSec += after - before;
     }
     // 判定动作拍类型（Q1=A）：升档 > 四阶后每 +5 拍里程碑 > 高档续连脉冲 > Lv1 仅飘字 > streak 1/2 不入队。
@@ -4320,6 +4326,7 @@ export class BeadsGame {
     this._runFlowScore = 0;
     this._comboBonusTimeGivenMask = 0;
     this._comboBonusMilestoneCount = 0;
+    this._comboBonusSec = 0;
     this._clearIsNewBest = false;
     this._clearScorePrevBest = 0;
     this._clearDifficultyMul = 1;
