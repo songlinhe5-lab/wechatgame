@@ -53,9 +53,9 @@ describe('[WXG-T-1073] 托盘面板 ⇄ 扩展按钮邻接', () => {
         }
     });
 
-    it('预览行判据对齐方案 D 三档：1 行与 2 行档均留虚线预览，3 行及以上不留', () => {
-        expect(trayPreviewFits(1), '1 行档留预览（666×138）').toBe(true);
-        expect(trayPreviewFits(2), '2 行档留预览（666×186）').toBe(true);
+    it('预览行判据对齐 §3 v2.22：仅 1 行档留虚线预览，2 行及以上不留（WXG-T-1302 槽扩至 48 后 2 行 panelBottom 282 < btnTop 284）', () => {
+        expect(trayPreviewFits(1), '1 行档留预览（加预览行后末行槽底 288 ≥ 284）').toBe(true);
+        expect(trayPreviewFits(2), '2 行档不留预览（加预览行后末行槽底 282 < 284）').toBe(false);
         expect(trayPreviewFits(3), '3 行档不留预览').toBe(false);
     });
 

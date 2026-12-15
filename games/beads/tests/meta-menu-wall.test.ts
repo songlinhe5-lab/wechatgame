@@ -438,7 +438,7 @@ describe('EP12-S6 Deliverable 2 · 陈列序 = 配置文件恒等序（#2 反转
 });
 
 describe('EP12-S6 Deliverable 3 · 三条硬口径（§5.4）+ 未解锁零热区（验收⑥）', () => {
-    it('口径①：主钮 = **当前关**（与墙格解耦，点格改关后主钮跟随该关）', () => {
+    it('口径①：主钮 = **第一个 0 星关**（WXG-T-1288 起与墙格解耦，不受 lastPlayedIndex 影响）', () => {
         const r = rig({ maxUnlocked: LEVELS.length });
         openLevels(r.shell); // 墙下移 `levels` overlay ⇒ 格在选关页可点
         const cell = wallCells()[2]!; // 槽 2 = L3 = 索引 2（恒等配置序）
@@ -453,7 +453,8 @@ describe('EP12-S6 Deliverable 3 · 三条硬口径（§5.4）+ 未解锁零热�
         const sc = centerOf(start.box);
         expect(r.shell.tapMeta(sc.x, sc.y)).toBe(true);
         expect(r.shell.screen).toBe('play');
-        expect(r.shell.play.levelIndex, '主钮开的是**当前关**（2），不是槽位号、也不是首关').toBe(2);
+        // `[WXG-T-1288]` 主钮目标改「星账推最前未通关」，所有星=0 ⇒ 目标 = 索引 0，与墙格 lastPlayedIndex 无关。
+        expect(r.shell.play.levelIndex, '主钮开的是**第一个 0 星关**（0），不是最远访问的槽位 2').toBe(0);
     });
 
     it('口径②：墙格 = **指定关**（点槽 8 → 详情 → 开始 = L9）', () => {

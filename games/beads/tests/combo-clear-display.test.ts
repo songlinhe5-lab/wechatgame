@@ -29,7 +29,6 @@ import { failPanelLayout, type FailPanelAction } from '../src/systems/fail-panel
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { CRASH_KEY, parseCrashSnapshot } from '../src/game/crash-snapshot.js';
 import { DEFAULT_PALETTE, DEMO_BEAD_INKS } from '../src/view/palette.js';
-import { bodyFont } from '../src/view/ui-theme.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import {
   advancePastClearWave,
@@ -340,13 +339,13 @@ describe('S3 · 结算木牌第 4 行排他优先级与缩放 / 大字号保真�
     const h = clearedHarness(`${SAVE_KEY}-s3-k186`);
     const draw = (patch: Patch): readonly DrawCommand[] => render(h, { clearMaxCombo: 10, ...patch });
 
-    // scale === 1（K-186「返原引用」）：字号 = bodyFont 字面档；锚 y = layout.hintY。
+    // scale === 1（K-186「返原引用」）：字号 = CLEAR_HELPER 字面档（WXG-T-1303 第三层级重设计）；锚 y = layout.hintY。
     const idleNormal = draw({ largeText: false });
     const idleLarge = draw({ largeText: true });
     const bNormal = textCmd(idleNormal, '行云流水 ×10');
     const bLarge = textCmd(idleLarge, '行云流水 ×10');
-    expect(bNormal.font).toBe(bodyFont(false, 'sub'));
-    expect(bLarge.font).toBe(bodyFont(true, 'sub'));
+    expect(bNormal.font).toBe('24px sans-serif');
+    expect(bLarge.font).toBe('30px sans-serif');
     expect(fontSizeOf(bLarge.font)).toBeGreaterThan(fontSizeOf(bNormal.font));
     const layout = clearPanelLayout({ lastLevel: false });
     expect(bNormal.y).toBe(layout.hintY);

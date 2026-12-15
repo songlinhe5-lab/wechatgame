@@ -258,4 +258,28 @@ describe('WXG-T-1316 图集复用格清像素（静态门）', () => {
         expect((src.match(/drawImage\(sprite, dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE\)/g) ?? []).length).toBe(1);
         expect(src).toContain('this._cells.clear();\n            this._cellCount = 0;');
     });
+
+    /**
+     * `[WXG-T-1316 同类排查收口]` 病灶只在「长驻画布 + 复用写入」这一组合上。载体全量核对结论：
+     * 长驻离屏**只有图集一枚**（唯一写入点 = 已修的 `_cell`）；`_frostFrame` / `_bakeGrayFrame` /
+     * `TintSpriteCache` 一律每次 `_createOffscreen` 现取现用（新建画布天然全透明 ⇒ 无残留），
+     * 与 Canvas2D 侧 `bake-surface-impl` / `tint-blit-resolver` 同源。子域 `sharedCanvas` 宿主只
+     * `uploadData` 不写像素，清屏由 `renderRank` 首笔全幅不透明底铺满保证（`opendata/render.test.ts`）。
+     * 本门 = tripwire：将来若把某条腿改成复用 scratch 画布（托盘 / 金样缓存一类），必红。
+     */
+    it('长驻离屏只允许图集一枚，其余烘图腿一律每次新建画布（⛔ 复用不清的写法不得入场）', () => {
+        expect(
+            src.match(/private _\w*[Cc]anvas\w*:/g) ?? [],
+            '新增长驻画布字段 ⇒ 该画布的每次写入都必须先按目标矩形 clearRect',
+        ).toEqual(['private _atlasCanvas:']);
+        // 两条烘图腿：缓存未命中才进来，画布现取现用。
+        const frost = src.slice(src.indexOf('private _frostFrame('), src.indexOf('private _bakeGrayFrame('));
+        const gray = src.slice(src.indexOf('private _bakeGrayFrame('), src.indexOf('private _ensureSliceBorder('));
+        expect(frost).toContain('this._createOffscreen(');
+        expect(gray).toContain('this._createOffscreen(');
+        // `_createOffscreen` 必须是直通宿主新建（⛔ 内部尺寸缓存 / 池化 = 把 1316 病灶搬回框架腿）。
+        expect(src).toContain(
+            'private _createOffscreen(w: number, h: number): TintCanvasLike | null {\n        return createOffscreen(w, h, this._hostEnv);\n    }',
+        );
+    });
 });
