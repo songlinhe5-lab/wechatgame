@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "0648599ae2fcb1e69552f8142624d8da12d97603e0317cc23e2847d352eb6db5",
+      "sha256": "41147ae506d53318bcaaf9dbcfd5be3ee00e9321d6d4ce69b0e884f90ae55461",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 600629 16877 normal",
+          "summary": "1 production/TASKS-DETAIL.md 600913 16880 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "7dc5af1e555cff85f66b087ce8e8d7daf6f981703b269421db94badf15850f6c",
+      "sha256": "1c5e3a543053a4ba6477623850aa93d51b0b87f9c050515ce35573a65ccce48b",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 565 行 / 182966 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 565 行 / 182944 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16877 行 / 600629 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16880 行 / 600913 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16878 · §WXG-T-1271=16709+17 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16881 · §WXG-T-1271=16709+17 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81897,17 +81897,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 600629,
-      "lines": 16877,
-      "sha256": "8e93a93f9d4c3da522553205b162616521a43003fda0e7abb6f5b30366851520",
+      "tokens": 600913,
+      "lines": 16880,
+      "sha256": "2e3e86546901954ee6b5ffe477e228a2635c773fe95622e8a36d67f1256b41e7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16878,
-          "tokens": 600612,
+          "endLine": 16881,
+          "tokens": 600897,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102652,9 +102652,9 @@
           "anchor": "§WXG-T-1291",
           "level": 2,
           "startLine": 16846,
-          "endLine": 16857,
-          "tokens": 689,
-          "summary": "名称：阶段2感官升级包D1：真机托盘热修、心流四阶连击、关卡分与通用飞钟结算 · 状态：🔄 规划就绪（2026-12-",
+          "endLine": 16860,
+          "tokens": 974,
+          "summary": "名称：阶段2感官升级包D1：真机托盘热修、心流四阶连击、关卡分与通用飞钟结算 · 状态：✅ 完成（2026-12-15 ",
           "keywords": [
             "WXG"
           ]
@@ -102662,8 +102662,8 @@
         {
           "anchor": "§WXG-T-1292",
           "level": 2,
-          "startLine": 16858,
-          "endLine": 16868,
+          "startLine": 16861,
+          "endLine": 16871,
           "tokens": 473,
           "summary": "名称：阶段2前置美术批2.8d-0A：心流铜牌/锻金匾/新纪录章/亚麻帘4件 · 状态：✅ 完成（2026-12-15 ",
           "keywords": [
@@ -102673,8 +102673,8 @@
         {
           "anchor": "§WXG-T-1293",
           "level": 2,
-          "startLine": 16869,
-          "endLine": 16878,
+          "startLine": 16872,
+          "endLine": 16881,
           "tokens": 459,
           "summary": "名称：阶段2前置音频批2.8d-0B：心流巅峰/飞钟/新纪录3条真采样 · 状态：✅ 完成（2026-12-15 · 定",
           "keywords": [
@@ -102685,9 +102685,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 182966,
+      "tokens": 182944,
       "lines": 565,
-      "sha256": "5cfeb03ce63cdb16024e9ab723c9e842b17c0edebd794af1c94bf5f304076c0c",
+      "sha256": "dc7aa298cc8942816c450708105c81ea9d1775ee910c456450a564e3be250950",
       "tier": "hot",
       "sections": [
         {
@@ -102695,7 +102695,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 566,
-          "tokens": 182957,
+          "tokens": 182936,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105614,9 +105614,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-gameplay-juice-upgrade.md",
-      "tokens": 8357,
+      "tokens": 8342,
       "lines": 216,
-      "sha256": "64d228a487562b45911d0f43ff01bf06886e11b919119ebc16f68267276c4620",
+      "sha256": "9a5f1f5d5131f49caf8eb924910adc381f6855346a54a65ac5bd87c0b210b5fc",
       "tier": "normal",
       "sections": [
         {
@@ -105624,7 +105624,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 217,
-          "tokens": 8326,
+          "tokens": 8311,
           "summary": "项目：games/beads · 性质：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）",
           "keywords": [
             "§3",
@@ -105838,7 +105838,7 @@
           "level": 2,
           "startLine": 194,
           "endLine": 206,
-          "tokens": 902,
+          "tokens": 887,
           "summary": "结合 2026-12-14-beads-phase1-launch-roadmap.md 阶段 2 当前进度（WXG-T",
           "keywords": [
             "beads",
@@ -105869,9 +105869,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 4467,
+      "tokens": 4457,
       "lines": 101,
-      "sha256": "c404657fd97e8e02fee9d429b947fe75a48dfc617324acef3a8c39c4390f6b03",
+      "sha256": "9c3f3eccaa78e40df38f0ae9e6380b57ccbad2de6a41ad66d6675061ae3204e0",
       "tier": "normal",
       "sections": [
         {
@@ -105879,7 +105879,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 102,
-          "tokens": 4444,
+          "tokens": 4434,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105920,7 +105920,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 95,
-          "tokens": 3018,
+          "tokens": 3008,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105966,7 +105966,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 78,
-          "tokens": 1812,
+          "tokens": 1803,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -145636,17 +145636,17 @@
     },
     {
       "path": "production/specs/beads-phase2-flow-combo-score-and-tray-fix/checklist.md",
-      "tokens": 1226,
-      "lines": 37,
-      "sha256": "57a088bcdf05a9bbf2dc6b5a3669ce0213328726d6a48a1ed689e03da5217467",
+      "tokens": 1649,
+      "lines": 45,
+      "sha256": "61148036fa3ab004b4e1195ee707e785b8f42a49d72c1578886d468dabc53498",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 阶段 2 感官升级包 D1——真机托盘热修、心流四阶连击、关卡分与通用飞钟结算",
           "level": 1,
           "startLine": 1,
-          "endLine": 38,
-          "tokens": 1189,
+          "endLine": 46,
+          "tokens": 1612,
           "summary": "关联：production/specs/beads-phase2-flow-combo-score-and-tray-f",
           "keywords": [
             "Checklist",
@@ -145724,7 +145724,7 @@
           "startLine": 34,
           "endLine": 38,
           "tokens": 115,
-          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "summary": "[x] production/TASKS.md、production/TASKS-DETAIL.md、productio",
           "keywords": [
             "PASS",
             "production",
@@ -145732,6 +145732,22 @@
             "DETAIL",
             "productio",
             "收尾闭环"
+          ]
+        },
+        {
+          "anchor": "§6 一轮盲审收口记录（2026-12-15 · Antigravity/Neon）",
+          "level": 2,
+          "startLine": 39,
+          "endLine": 46,
+          "tokens": 404,
+          "summary": "审阅范围：3c0942a6..60a2e9f9（施工 06e0bc3f + 金样重抓与 §12 登记 60a2e9f9）",
+          "keywords": [
+            "§12",
+            "Antigravity",
+            "Neon",
+            "c0942a6",
+            "a2e9f9",
+            "e0bc3f"
           ]
         }
       ]

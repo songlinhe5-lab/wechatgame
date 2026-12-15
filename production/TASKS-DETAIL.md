@@ -16845,14 +16845,17 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1291
 
-- **名称**：阶段2感官升级包D1：真机托盘热修、心流四阶连击、关卡分与通用飞钟结算 · **状态**：🔄 规划就绪（2026-12-15，Base `82862fb8`）
+- **名称**：阶段2感官升级包D1：真机托盘热修、心流四阶连击、关卡分与通用飞钟结算 · **状态**：✅ **完成（2026-12-15 · 一轮盲审 PASS）**（Base `3c0942a6` ｜ 施工 `06e0bc3f` ｜ 金样重抓 `60a2e9f9`）
 - **背景与拆包裁定**：承接 ABC 包真机实测反馈，用户拍板 `Q1-B / Q2-A / Q3-A / Q4-A` 并确认对原 `2.8d 包 D` 做局部优化拆分——**包 D1（本单，优先）**先解堵真机 P1 托盘点不中 Bug、一次性建成通用 `+Xs` 飞钟通道与 `ClearPanel` 新版关卡分结算版面（免二次返工与重复抓金样），**包 D2（后续）**收口 380ms 暖木进关轻转场、取消缓落/扩容抽屉及 `JV-1` 48×48 满载压测与 `JV-2` 真机终验。
 - **用户拍板与锁定契约**：
   - `Q1-B`：将真机 P1 托盘 12 槽点不中（`beads-game.ts::_trayDrawRows()` 漏接 `isPlacementAdUsable` 与 `mode !== 'zen'` 导致命中比渲染上移 48px）合入本单首位修复，并顺带对齐 `play-page.ts::drawBrushPowerupFx` 预览行。
   - `Q2-A`：局内不设常驻实时总分 HUD，仅连击激活时在闹钟下滑出**暖木心流胶囊**（倍率徽章 + 实时收缩熔金条）与落点飘字跳分，总分于结算页 `360ms` 滚动揭晓并盖锻金「新纪录」印章。
   - `Q3-A`（源码实证堵死 1★ 逃课漏洞）：全星级进场档统一采用四阶递减窗口 `[3.2, 3.0, 2.4, 1.9, 1.5]s`、门槛 `[3, 6, 10, 15]`、倍率 `[×1.0, ×1.5, ×2.5, ×4.0, ×5.0]`、取回限续 1 次 40%、直填 `×1.2`，仅 Lv3(`+4s`) / Lv4(`+6s`, 每+5拍 `+3s` 限 6 次) 奖励时间并按 D-4 累计到账补偿保护判星公平性；星级差异落入关卡分「选档挑战乘区」（`1★=1.00× / 2★=1.15× / 3★=1.30×`）叠关卡难度系数（`1.00..1.90× / Boss 2.20×`）。冲刺 C2/C3/C4 与匠人订单 `combo-flow` 保持零回归。
   - `Q4-A`：沿用 `settleBestByUid` 单源（`SETTLE_SCORE_MAX = 999999`，老档 0–4200 无损保留，微信总榜 `settleTotalOf` 无缝续接），新增可选稀疏账 `bestComboByUid`（缺省 `{}`、`SAVE_VERSION` 保持 `7`、云端 CRDT `Math.max`）。
-- **规划交付**：`production/specs/beads-phase2-flow-combo-score-and-tray-fix/{spec,tasks,checklist}.md`（零业务代码改动，待执行端按 `wxgame-handoff-exec` 施工与独立盲审）。
+- **一轮盲审与收口（2026-12-15 · PASS）**：
+  - 独立逐行审计 `3c0942a6..60a2e9f9` 全量变更：零 P0 / 零 P1；追认白名单路径勘误（`BITMAP_ASSETS` 实驻 `cocos/assets/scripts/host/beads-blit-carrier.ts`）；3 张拷入 PNG 与 `WXG-T-1292` 方案 B SHA256 逐字节一致；3 条 `WXG-T-1293` v3 真采样接线完整；L1–L5、§3.8（Fever 900ms = 1.11Hz ≤ 1.5Hz）、热路径零分配与零裸 hex 全绿；3 条非阻断 P2 记注见 `checklist.md §6`（harness 3 键位图映射与 `CrashSnapshot._runFlowScore` 顺归包 D2）。
+  - 自动化门禁：定向 12 套件 **222/222 PASS**（含专项 `flow-combo-score-and-tray-fix.test.ts` 13/13、`ui-golden.test.ts` 13/13 仅 `clear` 1 态更新、`bead-style-seal.test.ts` 12/12）；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（`check:assets` 77/77，0 孤儿 0 断链 0 死登记；`check:frozen-values` OK）。
+  - 知识库同步：`kb:sync --task=WXG-T-1291` → 活跃 263 / 归档 0 / 新增 0 / 修订 0 / 激活 0 / 归档 0；`checklist.md §4 [R]` 真机实测项保留未勾待真机验证。
 
 
 ## WXG-T-1292

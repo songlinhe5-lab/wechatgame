@@ -32,6 +32,14 @@
 - [ ] `[R]` 真机实测（不阻塞代码盲审）：验证无广告位下托盘 12 槽全可点选、四阶递减窗口手感与紧迫感、暖木心流胶囊与铜牌/锻金光晕飘字层次、Lv3/Lv4 与清色 `+Xs` 飞钟弹跳、结算总分滚动与新纪录印章
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行）
-- [ ] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8d-1`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1291` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+- [x] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8d-1`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
+- [x] `pnpm run kb:sync -- --task=WXG-T-1291` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/develop` 取证
+
+## 6. 一轮盲审收口记录（2026-12-15 · Antigravity/Neon）
+- **审阅范围**：`3c0942a6..60a2e9f9`（施工 `06e0bc3f` + 金样重抓与 §12 登记 `60a2e9f9`）+ 工作树（排除 K-045 本机 `information.json`）。
+- **结论**：**PASS（零 P0 / 零 P1，3 条非阻断 P2 记注）**。
+  - 自动化门禁：定向 12 套件 **222/222 PASS**（含专项 `flow-combo-score-and-tray-fix.test.ts` 13/13、`ui-golden.test.ts` 13/13 仅 `clear` 1 态更新、`bead-style-seal.test.ts` 12/12）；`pnpm run verify` **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（`check:assets` 77/77，0 孤儿 0 断链 0 死登记；`check:frozen-values` OK；3 张拷贝 PNG 与方案 B SHA256 逐字节一致）。
+  - `[P2-1]` 白名单路径勘误追认：`spec.md §4` 原误写 `src/config/bitmap-assets.ts`，执行端正确改写实际真源 `cocos/assets/scripts/host/beads-blit-carrier.ts`，予以追认；`dev/harness/main.ts` 未在白名单内，浏览器 harness 暂走程序化兜底腿，留包 D2 顺带补 3 行映射。
+  - `[P2-2]` `CrashSnapshot` 未持久化 `_runFlowScore`（`crash-snapshot*.ts` 不在白名单内，执行端未越界修改），强杀重进时仅丢失崩溃前已累计连击落珠分，留包 D2 顺补 1 字段。
+  - `[P2-3]` `gameplay.ts` / `save-schema.ts` / `state.ts` / `clear-panel.ts` 若干新增注释误标 `v2.26`（实际 `systems-index.md` 与 `changelog` 已正确写 `v2.27`），零运行影响。
