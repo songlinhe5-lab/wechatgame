@@ -1692,7 +1692,7 @@
     },
     "frame0": {
       "total": 1414,
-      "sha": "ca9b7f21eddb7590f2904ddf6a33d8f3b964b414f2d8a0391071b1fac6956a78"
+      "sha": "a51ef810177c4135df57914e882a8e8dff031e06c7729fb2b67d261c5e7c6861"
     },
     "frame78": {
       "total": 1960,
@@ -1705,7 +1705,7 @@
         "containerEnd": 5,
         "text": 13
       },
-      "sha": "2793a4f2267cbcfd7f55174cba7a1f4b3d8d3010c1d583b0e4e290cf3c3fb4bf",
+      "sha": "5a4aac9f53e17f33ad9740c2c6ef209e3a5d40baddceed3852abcdedb342212f",
       "filled": 78,
       "fillableTotal": 156,
       "flow": [
@@ -3601,7 +3601,7 @@
         "{\"kind\":\"rect\",\"x\":185,\"y\":156,\"w\":30,\"h\":30,\"fill\":\"#4B2810\",\"stroke\":\"#F5C759\",\"lineWidth\":2,\"radius\":10}",
         "{\"kind\":\"text\",\"x\":200,\"y\":171,\"text\":\"1\",\"fill\":\"#FFFAED\",\"font\":\"22px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
         "{\"kind\":\"containerEnd\"}",
-        "{\"kind\":\"text\",\"x\":139,\"y\":64,\"text\":\"熨贴片\",\"fill\":\"rgba(90,52,22,1)\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":139,\"y\":64,\"text\":\"熨贴片\",\"fill\":\"#5A3416\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
         "{\"kind\":\"rect\",\"x\":287,\"y\":79,\"w\":176,\"h\":116,\"fill\":\"rgba(31,13,3,0.3)\",\"radius\":20}",
         "{\"kind\":\"rect\",\"x\":287,\"y\":82,\"w\":176,\"h\":116,\"fill\":\"#9C612B\",\"stroke\":\"#47260D\",\"lineWidth\":2.5,\"radius\":20}",
         "{\"kind\":\"rect\",\"x\":301,\"y\":191,\"w\":148,\"h\":3,\"fill\":\"rgba(242,199,143,0.55)\",\"radius\":1.5}",
@@ -3619,7 +3619,7 @@
         "{\"kind\":\"rect\",\"x\":421,\"y\":156,\"w\":30,\"h\":30,\"fill\":\"#4B2810\",\"stroke\":\"#F5C759\",\"lineWidth\":2,\"radius\":10}",
         "{\"kind\":\"text\",\"x\":436,\"y\":171,\"text\":\"1\",\"fill\":\"#FFFAED\",\"font\":\"22px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
         "{\"kind\":\"containerEnd\"}",
-        "{\"kind\":\"text\",\"x\":375,\"y\":64,\"text\":\"抖豆筛\",\"fill\":\"rgba(90,52,22,1)\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":375,\"y\":64,\"text\":\"抖豆筛\",\"fill\":\"#5A3416\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
         "{\"kind\":\"rect\",\"x\":523,\"y\":79,\"w\":176,\"h\":116,\"fill\":\"rgba(31,13,3,0.3)\",\"radius\":20}",
         "{\"kind\":\"rect\",\"x\":523,\"y\":82,\"w\":176,\"h\":116,\"fill\":\"#9C612B\",\"stroke\":\"#47260D\",\"lineWidth\":2.5,\"radius\":20}",
         "{\"kind\":\"rect\",\"x\":537,\"y\":191,\"w\":148,\"h\":3,\"fill\":\"rgba(242,199,143,0.55)\",\"radius\":1.5}",
@@ -3635,7 +3635,7 @@
         "{\"kind\":\"rect\",\"x\":657,\"y\":156,\"w\":30,\"h\":30,\"fill\":\"#4B2810\",\"stroke\":\"#F5C759\",\"lineWidth\":2,\"radius\":10}",
         "{\"kind\":\"text\",\"x\":672,\"y\":171,\"text\":\"1\",\"fill\":\"#FFFAED\",\"font\":\"22px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
         "{\"kind\":\"containerEnd\"}",
-        "{\"kind\":\"text\",\"x\":611,\"y\":64,\"text\":\"扫豆刷\",\"fill\":\"rgba(90,52,22,1)\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
+        "{\"kind\":\"text\",\"x\":611,\"y\":64,\"text\":\"扫豆刷\",\"fill\":\"#5A3416\",\"font\":\"28px sans-serif\",\"align\":\"center\",\"baseline\":\"middle\"}",
         "{\"kind\":\"rect\",\"x\":265,\"y\":1244,\"w\":220,\"h\":64,\"fill\":\"rgba(31,13,3,0.38)\",\"radius\":32}",
         "{\"kind\":\"rect\",\"x\":265,\"y\":1246,\"w\":220,\"h\":64,\"fill\":\"#9C612B\",\"stroke\":\"#47260D\",\"lineWidth\":2.5,\"radius\":32}",
         "{\"kind\":\"rect\",\"x\":283,\"y\":1304,\"w\":184,\"h\":3,\"fill\":\"rgba(242,199,143,0.6)\",\"radius\":1.5}",

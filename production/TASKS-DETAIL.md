@@ -17001,3 +17001,14 @@ tick 18.1  引 3.5  空 16.4 ms
   - `docs/architecture/ui-architecture-beads.md` §12：登记本次视觉变更，说明仅颜色值变化（`total` 与逐 kind 计数全等）。
   - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`：分别由 `ui-golden-capture.ts` 与 `bead-style-seal-recapture.ts` 重抓对局 6 态与 `s3.frame0/frame78` 基准。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 2 件 Cocos 镜像；4 套件（`play-page` / `view-model` / `ui-golden` / `bead-style-seal`）**51/51** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+
+## WXG-T-1308
+
+- **名称**：道具用尽态取消置灰与卡底「已用完」重复胶囊 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/view/play-page.ts`：`drawPowerupBand` 在 `!free` 时保持图标与下方标签原色不透明（不再置灰），移除卡底「已用完」胶囊（避免遮挡图标且不再与右上角「0」角标重复）；无广告能力时右上角「0」角标改用 `palette.danger` 底 + `WOOD_CONTROL_INK.confirmText` 白字，醒目提示余量为 0（点击仍弹豆子购买框）。
+  - `games/beads/tests/dialog-content-play.test.ts`：更新道具用尽（有/无广告能力）两项用例断言，验证零「已用完」胶囊且无广告时右上角渲染朱红「0」角标。
+  - `docs/architecture/ui-architecture-beads.md` §12：登记本次视觉变更。
+  - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`：重抓对局 6 态与 `s3.frame0/frame78` 基准。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 1 件 Cocos 镜像；4 套件（`dialog-content-play` / `play-page` / `ui-golden` / `bead-style-seal`）**66/66** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

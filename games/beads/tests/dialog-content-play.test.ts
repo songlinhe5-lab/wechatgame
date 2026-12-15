@@ -593,21 +593,25 @@ describe('WXG-T-1247 T-Fix-04② · play 页 adIcon 广告标双腿（WXG-T-1261
     expect(glyphs.length, '角标内 ▶ 播放图元在册').toBeGreaterThanOrEqual(3);
   });
 
-  it('道具用尽（无广告能力）：卡底显示「已用完」+ 右上角「0」角标，零 adIcon', () => {
+  it('道具用尽（无广告能力）：不置灰图标、不重复显示「已用完」，仅右上角醒目「0」角标（零 adIcon）', () => {
     const h = playHarness('wxgame.beads.test.dcp-play-empty-no-ad');
     setMenuBitmapResolver(() => true);
     const cmds = render(h, { ...PRICE_TIER, powerupAdUsable: false });
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon)).toHaveLength(0);
-    expect(texts(cmds).filter((t) => t.text === '已用完')).toHaveLength(3);
+    expect(texts(cmds).filter((t) => t.text === '已用完')).toHaveLength(0);
     expect(texts(cmds).filter((t) => t.text === '0')).toHaveLength(3);
+    const zeroBadges = rects(cmds).filter(
+      (c) => c.fill === DEFAULT_PALETTE.danger && c.w === CARD_BADGE && c.h === CARD_BADGE,
+    );
+    expect(zeroBadges).toHaveLength(3);
   });
 
-  it('道具用尽（有广告能力）：卡底显示「已用完」+ 右上角 adIcon', () => {
+  it('道具用尽（有广告能力）：不置灰图标、不叠「已用完」，仅右上角 adIcon', () => {
     const h = playHarness('wxgame.beads.test.dcp-play-empty-with-ad');
     setMenuBitmapResolver(() => true);
     const cmds = render(h, { ...PRICE_TIER, powerupAdUsable: true });
     expect(blits(cmds, DIALOG_CONTENT_TEXTURES.adIcon).length).toBeGreaterThanOrEqual(3);
-    expect(texts(cmds).filter((t) => t.text === '已用完')).toHaveLength(3);
+    expect(texts(cmds).filter((t) => t.text === '已用完')).toHaveLength(0);
   });
 
   it('道具用尽点击弹出购买框：有广告出「看视频 + 豆子购买」，无广告只出「豆子购买」', () => {
