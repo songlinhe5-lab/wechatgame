@@ -17084,3 +17084,12 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/view/view-model.ts`：结算内容腿在提示行下方绘制连击加时页脚小字（22px / 大字号 27px，金强调色；居中同提示行，回放钮可见时避让左侧）；仅 `clearComboBonusSec` 四舍五入 ≥ 1 时绘制，默认 0 零命令/金样零漂移；与从容/订单/差距提示行可并存。
   - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`：新增 S3 `_comboBonusSec` 实际到账断言与 WXG-T-1315 三用例（纯函数边界；普通关 10 连 +4s → 结算快照/页脚位置/2★ 差距并存/默认零页脚/换关·禅意·冲刺归零；Boss 关计入汇总但不进 `_normalColorBonusSec`）。
 - **同步与验证**：`framework:sync` 同步 7 件 Cocos 镜像；定向 7 套件 **95/95** 绿；全量 beads **2938 通过（7 skipped）**，4 例既有失败（`combo-clear-display` / `ui-golden clear` / `meta-menu-wall` / `tray-panel-btn`）复现于干净 HEAD 且本次 clear 金样 actual 流无新增文案；`tsc --noEmit`、`check:links`、`check:frozen-values`、`framework:sync:check`、`check-architecture.mjs`、`check:tasks`、`check:assets` 全绿。
+## WXG-T-1316
+
+- **名称**：Cocos 图集复用格未清像素致豆面不透明/托盘槽串色 · **状态**：✅ **完成（2026-12-15）**
+- **现象**：WeChat 端连续游玩数关后（截图 = 第2-5关 花间集 三叶草）全盘豆子都变成不透明纹理（无珠孔），托盘有珠槽底整片串成珠色、空槽也异常。
+- **根因**：`games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts` 的 8×12 图集自愈（WXG-T-1204）在 `beginFrame()` 只执行 `_cells.clear()` + `_cellCount = 0`，没有清空图集画布上的旧像素；`_cell()` 复用格号时直接 `ctx.drawImage(sprite, dx, dy, 128, 128)`（source-over 合成）。mask 带真透区（`bead__*__holed` 的珠孔、`grid__*` 槽心/圆角），透明区透出上一位住客 ⇒ 豆子无孔发亮、槽底透出旧色块；跨关累计键数触达 96 格后必然触发。
+- **改动**：
+  - `games/beads/cocos/assets/scripts/host/beads-blit-carrier.ts`：新增 `AtlasContext2DLike extends TintContext2DLike`（补 `clearRect`）并用于 `_atlasCtx`；`_cell()` 在 `drawImage` 前按同一格矩形 `ctx.clearRect(dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE)` 清掉旧内容（仅未命中/烘新格路径，零热路径开销）。
+  - `games/beads/tests/blit-carrier-reuse.test.ts`：新增 WXG-T-1316 静态门（`AtlasContext2DLike` 定义、`_cell` 内 `clearRect` 先于 `drawImage` 且同格矩形、全文件仅此一处贴新格、自愈清键路径仍在）。
+- **同步与验证**：框架/游戏源码零改动（仅 Cocos host 载体 + 测试）；`framework:sync:check` 一致；定向 `blit-carrier-reuse` 17/17；`tsc --noEmit -p games/beads/tsconfig.json`、`check-architecture.mjs`、`check:assets`、`check:frozen-values`、`check:tasks`、`ctx:check` 绿。

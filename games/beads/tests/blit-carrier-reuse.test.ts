@@ -232,3 +232,30 @@ describe('WXG-T-1257 棋盘世界腿（静态门）', () => {
         expect(src).toContain('if (!sp) return false;');
     });
 });
+
+/**
+ * `[WXG-T-1316]` 图集复用格清像素（静态门）。
+ *
+ * 病灶：溢出自愈 `beginFrame` 清空 `_cells` 并把 `_cellCount` 归零后，格号从 0 复用，而
+ * `_cell` 只 `drawImage`（source-over）不先清格 ⇒ 新 sprite 的真透区（珠孔 / 槽心 / 圆角）
+ * 透出上一轮旧像素 ⇒ 玩几关后「豆子全变不透明、底槽纹理串色」。
+ */
+describe('WXG-T-1316 图集复用格清像素（静态门）', () => {
+    const src = readFileSync(HOST, 'utf8');
+    const cell = src.slice(
+        src.indexOf('private _cell(maskId: string'),
+        src.indexOf('private _grayFrame('),
+    );
+
+    it('_cell 贴新 sprite 前必须按格清像素（clearRect 先于 drawImage，且用同一格矩形）', () => {
+        expect(src).toContain('interface AtlasContext2DLike extends TintContext2DLike {');
+        expect(src).toContain('clearRect(x: number, y: number, w: number, h: number): void;');
+        expect(cell).toContain(
+            'ctx.clearRect(dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);\n        ctx.drawImage(sprite, dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);',
+        );
+        expect(cell.indexOf('ctx.clearRect(')).toBeLessThan(cell.indexOf('ctx.drawImage(sprite'));
+        // 图集只此一处贴新格；自愈清键路径仍在（清键 + 复用格清像素成对）。
+        expect((src.match(/drawImage\(sprite, dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE\)/g) ?? []).length).toBe(1);
+        expect(src).toContain('this._cells.clear();\n            this._cellCount = 0;');
+    });
+});

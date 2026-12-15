@@ -139,6 +139,17 @@ _dbgHost.__BLITDBG = (on?: boolean): boolean => {
  *    ≤ ~31 键恒 < 96 ⇒ 自愈收敛；代价 = 溢出后首帧一次重烘 + 当帧该 blit 丢一帧。
  * ⛔ 不要为此把 grid 原图从图集里剔掉 —— 它是 wrong 抖动格的回退路径。
  */
+/**
+ * `[WXG-T-1316]` 图集 2D 上下文最小扩展：在框架 `TintContext2DLike` 之外补 `clearRect`。
+ *
+ * 图集格会跨轮复用（`beginFrame` 溢出自愈清空 `_cells` 后 `_cellCount` 归零，新键从格 0 重烘），
+ * 而 mask 带真透区（珠孔 / 格槽中心 / 圆角）。`drawImage` 是 source-over 合成 ⇒ 必须先把旧格
+ * 像素清掉，否则透明区会透出上一位住客（用户报「玩几关后豆子全变不透明、底槽纹理发花」）。
+ */
+interface AtlasContext2DLike extends TintContext2DLike {
+    clearRect(x: number, y: number, w: number, h: number): void;
+}
+
 const ATLAS_COLS = 8;
 const ATLAS_ROWS = 12;
 
@@ -567,7 +578,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
     private _overflowPending = false;
 
     private _atlasCanvas: TintCanvasLike | null = null;
-    private _atlasCtx: TintContext2DLike | null = null;
+    private _atlasCtx: AtlasContext2DLike | null = null;
     private _atlasTex: Texture2D | null = null;
     /**
      * `[WXG-T-951 修订 · 烘焙上传合批]` 本帧有新烘格 ⇒ 帧末 `endFrame()` 传**一次**整张图集。
@@ -1322,6 +1333,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const idx = this._cellCount;
         const dx = (idx % ATLAS_COLS) * MASK_CANONICAL_SIZE;
         const dy = Math.floor(idx / ATLAS_COLS) * MASK_CANONICAL_SIZE;
+        // `[WXG-T-1316]` 复用格先清像素：自愈清键后格号从头复用，mask 的真透区（珠孔 / 槽心 /
+        // 圆角）在 source-over 下会透出上一轮旧 sprite ⇒ 豆子读作不透明、底槽整片串色。
+        ctx.clearRect(dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);
         ctx.drawImage(sprite, dx, dy, MASK_CANONICAL_SIZE, MASK_CANONICAL_SIZE);
         // 上传推迟到 `endFrame()`（同 tick、引擎渲染前）合批一次，见 `_atlasDirty` 注。
         this._atlasDirty = true;
@@ -1575,7 +1589,7 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const w = ATLAS_COLS * MASK_CANONICAL_SIZE;
         const h = ATLAS_ROWS * MASK_CANONICAL_SIZE;
         const canvas = this._createOffscreen(w, h) as TintCanvasLike | null;
-        const ctx = canvas ? (canvas.getContext('2d') as TintContext2DLike) : null;
+        const ctx = canvas ? (canvas.getContext('2d') as AtlasContext2DLike | null) : null;
         if (!canvas || !ctx) return false;
         const tex = new Texture2D();
         tex.reset({ width: w, height: h });
