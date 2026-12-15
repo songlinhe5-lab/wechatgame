@@ -2816,34 +2816,49 @@ function drawExpandButton(
         drawButton(builder, palette, btn.x, btnBottom, btn.w, btn.h, 'wood', EXPAND_BTN_RADIUS, undefined, undefined, false, false, false);
     }
 
-    const iconSize = 24;
-    const iconGap = 8;
-    const groupW = iconSize + iconGap + EXPAND_BTN_LABEL_W;
-    const startX = btn.x + (btn.w - groupW) / 2;
     const free = snap.trayExpandFree;
-    // 限免直开（无广告位首档 12 → 24）不画广告图标，改画 ▶ 提示直接解锁。
-    if (!free && menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
-        builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, startX, cy - iconSize / 2, iconSize, iconSize);
+    if (free) {
+        // 限免直开（无广告位首档 12 → 24）：「限免」两字在按钮内上下左右居中，并加深色字影提辨识度。
+        builder.text(btn.x + btn.w / 2, cy, EXPAND_FREE_BTN_LABEL, {
+            fill: WOOD_CONTROL_INK.confirmText,
+            font: UI_FONT.sub,
+            align: 'center',
+            baseline: 'middle',
+            shadow: {
+                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.95),
+                offsetX: 0,
+                offsetY: -3,
+                blur: 4,
+            },
+        });
     } else {
-        const gx = startX + iconSize / 2;
-        const edge = EXPAND_BTN_GLYPH_EDGE;
-        builder.polygon(
-            [gx - edge / 2, cy - edge / 2, gx - edge / 2, cy + edge / 2, gx + edge / 2, cy],
-            { fill: EXPAND_BTN_TEXT },
-        );
+        const iconSize = 24;
+        const iconGap = 8;
+        const groupW = iconSize + iconGap + EXPAND_BTN_LABEL_W;
+        const startX = btn.x + (btn.w - groupW) / 2;
+        if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.adIcon)) {
+            builder.blit(DIALOG_CONTENT_TEXTURES.adIcon, startX, cy - iconSize / 2, iconSize, iconSize);
+        } else {
+            const gx = startX + iconSize / 2;
+            const edge = EXPAND_BTN_GLYPH_EDGE;
+            builder.polygon(
+                [gx - edge / 2, cy - edge / 2, gx - edge / 2, cy + edge / 2, gx + edge / 2, cy],
+                { fill: EXPAND_BTN_TEXT },
+            );
+        }
+        builder.text(startX + iconSize + iconGap, cy, EXPAND_BTN_LABEL, {
+            fill: WOOD_CONTROL_INK.confirmText,
+            font: UI_FONT.sub,
+            align: 'left',
+            baseline: 'middle',
+            shadow: {
+                color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
+                offsetX: 0,
+                offsetY: -2,
+                blur: 2,
+            },
+        });
     }
-    builder.text(startX + iconSize + iconGap, cy, free ? EXPAND_FREE_BTN_LABEL : EXPAND_BTN_LABEL, {
-        fill: WOOD_CONTROL_INK.confirmText,
-        font: UI_FONT.sub,
-        align: 'left',
-        baseline: 'middle',
-        shadow: {
-            color: withAlpha(WOOD_CONTROL_INK.confirmTextShadow, 0.75),
-            offsetX: 0,
-            offsetY: -2,
-            blur: 2,
-        },
-    });
 
     // BD-15（WXG-T-097）占位轻提示：同一轻提示通道，落在按钮正下方的空白带隙。
     if (snap.tapHintText && snap.tapHintAnchor === 'expand') {

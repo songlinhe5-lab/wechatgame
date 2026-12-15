@@ -199,7 +199,20 @@ describe('S1 真机 P1 托盘单源门控：禅意 1 行 12 槽全命中、旧�
     expect(game.snapshot.traySlots).toHaveLength(12);
     expect(game.snapshot.trayCanExpand, '无广告位 ⇒ 首档限免可扩').toBe(true);
     expect(game.snapshot.trayExpandFree, '无广告位首档 ⇒ 限免按钮态').toBe(true);
-    expect(textsOf(renderSnap(game.snapshot))).toContain('限免');
+    const cmds = renderSnap(game.snapshot);
+    expect(textsOf(cmds)).toContain('限免');
+    const eb = expandButtonLayout();
+    const freeText = cmds.find(
+      (c): c is Extract<DrawCommand, { kind: 'text' }> => c.kind === 'text' && c.text === '限免',
+    );
+    expect(freeText, '限免文字在册').toBeDefined();
+    expect(freeText!.x, '限免文字水平居中').toBeCloseTo(eb.x + eb.w / 2, 6);
+    expect(freeText!.y, '限免文字垂直居中').toBeCloseTo(eb.bottom + eb.h / 2, 6);
+    expect(freeText!.align).toBe('center');
+    expect(freeText!.baseline).toBe('middle');
+    expect(freeText!.shadow, '限免文字带阴影').toBeDefined();
+    expect(freeText!.shadow!.color).toBeTruthy();
+    expect(freeText!.shadow!.blur).toBeGreaterThan(0);
     // 渲染行与命中同源（含 1 行预览行）：12 槽位于真实槽行，预览行不命中。
     const rows = 1 + (game.snapshot.trayCanExpand && trayPreviewFits(1) ? 1 : 0);
     expect(rows).toBe(2);
@@ -213,7 +226,6 @@ describe('S1 真机 P1 托盘单源门控：禅意 1 行 12 槽全命中、旧�
     }
     expect(hitTraySlot(lay.slotCenterX(5), lay.slotCenterY(1), 12, width, rows), '预览行不中槽').toBe(-1);
     // 点「限免」按钮中心 ⇒ 不拉广告直接 12 → 24，剩余时间不变。
-    const eb = expandButtonLayout();
     const beforeRemain = game.remaining;
     const beforeExpanded = h.count('tray:expanded');
     expect(game.tapDesign(eb.hitX + eb.hitW / 2, eb.hitBottom + eb.hitH / 2), '限免钮命中').toBe(true);

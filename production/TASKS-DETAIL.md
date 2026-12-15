@@ -17055,3 +17055,11 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`：S1 无广告位用例改判「12 槽全命中 + 预览行不中 + 点限免钮直开 24 槽且计时不变 + 24→48 仍隐藏」；禅意用例保留 12 槽/不可扩断言。
   - `games/beads/tests/menu-start-resume.test.ts`：真机空位扩槽点击由「提示型降级 false」改为「限免直开 24 槽 true」。
 - **同步与验证**：`framework:sync` 同步 6 件 Cocos 镜像；定向 8 套件 **121/121** 绿；全量 beads vitest **190 文件 2935 通过（7 skipped）**，4 例失败（`combo-clear-display`、`ui-golden clear`、`meta-menu-wall`、`tray-panel-btn`）已在干净 HEAD 复现为既有失败；`tsc --noEmit`、`check-architecture.mjs`、`check-frozen-values.mjs`、`check-tasks.mjs`、`ctx:check` 全绿。
+
+## WXG-T-1313
+
+- **名称**：限免扩槽按钮文字居中并加深阴影 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/view/play-page.ts`：`drawExpandButton` 限免态（`snap.trayExpandFree`）不再绘制 ▶ 图标，改为「限免」文字以 `btn.x + btn.w / 2` / `cy` 为中心、`align:'center'` / `baseline:'middle'` 上下左右居中绘制；文字阴影增强为 `confirmTextShadow` α0.95 / `offsetY:-3` / `blur:4`。广告态分支（图标 + 左对齐「扩展」+ 原阴影）保持不变。
+  - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`：S1 无广告位用例补充限免文字居中几何（x/y/align/baseline）与阴影断言。
+- **同步与验证**：`framework:sync` 同步 1 件 Cocos 镜像；定向 4 套件（`flow-combo-score-and-tray-fix` / `feedback-vfx` / `play-page` / `menu-start-resume`）**65/65** 绿、`tsc --noEmit` 全绿。
