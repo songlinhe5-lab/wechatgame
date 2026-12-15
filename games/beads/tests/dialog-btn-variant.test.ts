@@ -280,7 +280,7 @@ describe('§8-⑧ 底钮档位 · D 不可用态腿（`stamina-empty` 不在十�
     expect(okBtnInk(2, `▶ 领 ${HEART_AD_GAIN} 体力`), '可领态字墨').toBe(WOOD_CONTROL_INK.confirmText);
   });
 
-  it('今日已领完：降浅面（⛔ 不得回金面，也不得吃高亮渐变组）', () => {
-    expect(okBtnInk(0, '今日已领完'), '不可用态字墨').toBe(WOOD_CONTROL_INK.cancelText);
+  it('今日已领完：走灰度置灰字墨（⛔ 不得回金面，也不得吃高亮渐变组）', () => {
+    expect(okBtnInk(0, '今日已领完'), '不可用态字墨').toBe(WOOD_CONTROL_INK.confirmDisabledText);
   });
 });

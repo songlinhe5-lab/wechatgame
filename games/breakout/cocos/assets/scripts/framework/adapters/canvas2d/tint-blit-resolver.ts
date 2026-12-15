@@ -271,6 +271,12 @@ export function createTintBlitResolver(
             if (ns !== undefined) {
                 const src = registry.get(cmd.textureId) as Source | undefined;
                 if (src === undefined || createCanvas === undefined) return undefined;
+                const nsGray = grayFxRead(cmd.fx);
+                if (nsGray !== undefined && nsGray > 0) {
+                    const graySrc = bakeGray(cmd.textureId, src, nsGray, createCanvas);
+                    if (graySrc === undefined) return undefined;
+                    return bakeNineSlice(`${cmd.textureId}|gray:${nsGray}`, graySrc, cmd.w, cmd.h, ns.capX, ns.capY, createCanvas);
+                }
                 return bakeNineSlice(cmd.textureId, src, cmd.w, cmd.h, ns.capX, ns.capY, createCanvas);
             }
             const base = tintFxBase(cmd.fx);

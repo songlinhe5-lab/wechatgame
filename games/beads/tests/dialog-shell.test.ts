@@ -158,12 +158,16 @@ describe('Scenario 3 —— drawDialogActionButton 零行为差', () => {
     expect(stream(a.calls)).toBe(stream(b.calls));
   });
 
-  it('`confirm` + `disabled` 命令流 ≡ `cancel` Normal（弱化零新色 · 零像素差）', () => {
+  it('`confirm` + `disabled` 走独立灰度命令流（不复用 `cancel` Normal，也不吃高亮）', () => {
     const a = recorder();
-    drawWoodActionButton(a.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'confirm', false, false, false, true);
+    drawWoodActionButton(a.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'confirm', true, true, false, true);
     const b = recorder();
-    drawWoodActionButton(b.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'cancel', false, false, false, false);
+    drawWoodActionButton(b.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'confirm', false, false, false, true);
+    const c = recorder();
+    drawWoodActionButton(c.builder, 100, 200, 240, 88, '今日已领完', 'bold 32px sans-serif', 'cancel', false, false, false, false);
+    // disabled 屏蔽 highlighted/pressed，且与 cancel Normal 区分（各自走灰度态）
     expect(stream(a.calls)).toBe(stream(b.calls));
+    expect(stream(b.calls)).not.toBe(stream(c.calls));
   });
 });
 

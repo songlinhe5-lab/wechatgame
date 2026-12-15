@@ -5,7 +5,7 @@
  * 位图未注册时的程序化回退（⛔ 不另起一套版式）：同几何、同色、同字。
  * 纯绘制、无状态、零分配（模块级常量）。
  */
-import { nineSliceFx, type RenderModelBuilder } from '@wxgame/framework';
+import { nineSliceFx, nineSliceGrayFx, type RenderModelBuilder } from '@wxgame/framework';
 import { MENU_TEXTURES, UI_CONTAINER } from '../config/tuning.js';
 import { WOOD_CONTROL_INK } from '../config/wood-palette.js';
 import { menuBitmapReady } from './bitmap-ready.js';
@@ -63,6 +63,30 @@ const BTN_CANCEL_HI_GLOW = withAlpha(WOOD_CONTROL_INK.cancelHiGlow, 0.45);
 /** 黄色 Highlight 叠加层（今日格 / 穿戴中 / 按下态共用）。 */
 export const BTN_YELLOW_HIGHLIGHT_FILL = WOOD_CONTROL_INK.yellowFill;
 export const BTN_YELLOW_HIGHLIGHT_STROKE = WOOD_CONTROL_INK.yellowStroke;
+
+/** 通用按钮九宫格端帽（热路径零分配预构）。 */
+const WOOD_BTN_NINE_SLICE = nineSliceFx(48, 36);
+const WOOD_BTN_NINE_SLICE_GRAY = nineSliceGrayFx(48, 36, 1);
+/** 按钮本体圆角（实测 456×160 @2x 源图 = 16dp）与台面中心相对逻辑框中心的 y-up 偏移（避开底部 8dp 阴影 + 5dp 厚度）。 */
+const BTN_BODY_RADIUS = 16;
+const BTN_DECK_CENTER_DY = 4.5;
+
+const BTN_CONFIRM_DISABLED_TOP = WOOD_CONTROL_INK.confirmDisabledTop;
+const BTN_CONFIRM_DISABLED_BG = WOOD_CONTROL_INK.confirmDisabledBg;
+const BTN_CONFIRM_DISABLED_BOT = WOOD_CONTROL_INK.confirmDisabledBot;
+const BTN_CONFIRM_DISABLED_HIGHLIGHT = withAlpha(WOOD_CONTROL_INK.confirmDisabledHighlight, 0.92);
+const BTN_CONFIRM_DISABLED_SHADOW = withAlpha(WOOD_CONTROL_INK.confirmDisabledShadow, 0.90);
+const BTN_CONFIRM_DISABLED_STROKE = WOOD_CONTROL_INK.confirmDisabledStroke;
+const BTN_CONFIRM_DISABLED_TEXT = WOOD_CONTROL_INK.confirmDisabledText;
+const BTN_CONFIRM_DISABLED_TEXT_SHADOW = withAlpha(WOOD_CONTROL_INK.confirmDisabledTextShadow, 0.65);
+
+const BTN_CANCEL_DISABLED_TOP = WOOD_CONTROL_INK.cancelDisabledTop;
+const BTN_CANCEL_DISABLED_BG = WOOD_CONTROL_INK.cancelDisabledBg;
+const BTN_CANCEL_DISABLED_BOT = WOOD_CONTROL_INK.cancelDisabledBot;
+const BTN_CANCEL_DISABLED_HIGHLIGHT = withAlpha(WOOD_CONTROL_INK.cancelDisabledHighlight, 0.95);
+const BTN_CANCEL_DISABLED_SHADOW = withAlpha(WOOD_CONTROL_INK.cancelDisabledShadow, 0.80);
+const BTN_CANCEL_DISABLED_STROKE = WOOD_CONTROL_INK.cancelDisabledStroke;
+const BTN_CANCEL_DISABLED_TEXT = WOOD_CONTROL_INK.cancelDisabledText;
 
 /** [WXG-T-1246] 前置图标缺省边长（调用方显式传 `leadingIconSize` 时不生效；设计 px）。 */
 export const LEADING_ICON_DEFAULT_SIZE = 28;
@@ -223,7 +247,7 @@ export function drawWoodActionButton(
     leadingIcon?: string,
     leadingIconSize?: number,
 ): void {
-    const by = y + pressOffset(pressed, reduceMotion);
+    const by = y + pressOffset(pressed && !disabled, reduceMotion);
     // [WXG-T-1246 / T-Fix-02] 前置图标就绪判定（与按钮自身位图腿无关；未就绪 ⇒ shift=0 逐字节等价）。
     // 图标 + 缝 + 文字整组居中：图标左缘 = `cx − (iconSize + iconGap + textW) / 2`，组宽溢出按钮
     // 时 `Math.max` 钉在 `x + iconGap` 防越左缘；`iconGap` 随 `iconSize` 同比派生（K-186）。
@@ -236,47 +260,74 @@ export function drawWoodActionButton(
         const totalW = iconSize + iconGap + estimateLabelWidth(text, font);
         iconLeft = Math.max(x + iconGap, x + w / 2 - totalW / 2);
     }
-    // `disabled` 顶档：不可用 ⇒ 一律浅面族且 ⛔ 不吃高亮渐变组（金面 / 外发光 / 加粗描边）。
-    const isCancel = variant === 'cancel' || disabled;
+    // `disabled` 走各自灰度态（confirm/cancel 均去饱和，⛔ 不吃高亮外发光）。
+    const isCancel = variant === 'cancel';
     const isHi = !disabled && (highlighted || pressed);
     const r = h < BTN_RADIUS * 2 ? h / 2 : BTN_RADIUS;
     const innerR = r > 2 ? r - 2 : 0;
 
-    const topGrad = isHi ? (isCancel ? BTN_CANCEL_HI_TOP : BTN_CONFIRM_HI_TOP) : (isCancel ? BTN_CANCEL_TOP : BTN_CONFIRM_TOP);
-    const midGrad = isHi ? (isCancel ? BTN_CANCEL_HI_MID : BTN_CONFIRM_HI_MID) : (isCancel ? BTN_CANCEL_BG : BTN_CONFIRM_BG);
-    const botGrad = isHi ? (isCancel ? BTN_CANCEL_HI_BOT : BTN_CONFIRM_HI_BOT) : (isCancel ? BTN_CANCEL_BOT : BTN_CONFIRM_BOT);
-    const topLight = isHi ? (isCancel ? BTN_CANCEL_HI_LIGHT : BTN_CONFIRM_HI_LIGHT) : (isCancel ? BTN_CANCEL_HIGHLIGHT : BTN_CONFIRM_HIGHLIGHT);
-    const botShadow = isHi ? (isCancel ? BTN_CANCEL_HI_SHADOW : BTN_CONFIRM_HI_SHADOW) : (isCancel ? BTN_CANCEL_SHADOW : BTN_CONFIRM_SHADOW);
-    const stroke = isHi ? (isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE) : (isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE);
-    const txtColor = isCancel || isHi ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT;
+    const topGrad = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_TOP : BTN_CONFIRM_DISABLED_TOP)
+        : isHi ? (isCancel ? BTN_CANCEL_HI_TOP : BTN_CONFIRM_HI_TOP) : (isCancel ? BTN_CANCEL_TOP : BTN_CONFIRM_TOP);
+    const midGrad = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_BG : BTN_CONFIRM_DISABLED_BG)
+        : isHi ? (isCancel ? BTN_CANCEL_HI_MID : BTN_CONFIRM_HI_MID) : (isCancel ? BTN_CANCEL_BG : BTN_CONFIRM_BG);
+    const botGrad = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_BOT : BTN_CONFIRM_DISABLED_BOT)
+        : isHi ? (isCancel ? BTN_CANCEL_HI_BOT : BTN_CONFIRM_HI_BOT) : (isCancel ? BTN_CANCEL_BOT : BTN_CONFIRM_BOT);
+    const topLight = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_HIGHLIGHT : BTN_CONFIRM_DISABLED_HIGHLIGHT)
+        : isHi ? (isCancel ? BTN_CANCEL_HI_LIGHT : BTN_CONFIRM_HI_LIGHT) : (isCancel ? BTN_CANCEL_HIGHLIGHT : BTN_CONFIRM_HIGHLIGHT);
+    const botShadow = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_SHADOW : BTN_CONFIRM_DISABLED_SHADOW)
+        : isHi ? (isCancel ? BTN_CANCEL_HI_SHADOW : BTN_CONFIRM_HI_SHADOW) : (isCancel ? BTN_CANCEL_SHADOW : BTN_CONFIRM_SHADOW);
+    const stroke = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_STROKE : BTN_CONFIRM_DISABLED_STROKE)
+        : isHi ? (isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE) : (isCancel ? BTN_CANCEL_STROKE : BTN_CONFIRM_STROKE);
+    const txtColor = disabled
+        ? (isCancel ? BTN_CANCEL_DISABLED_TEXT : BTN_CONFIRM_DISABLED_TEXT)
+        : (isCancel || isHi ? BTN_CANCEL_TEXT : BTN_CONFIRM_TEXT);
+    const txtShadow = disabled
+        ? (isCancel ? undefined : { color: BTN_CONFIRM_DISABLED_TEXT_SHADOW, offsetX: 0, offsetY: -2, blur: 2 })
+        : (isCancel || isHi ? undefined : { color: BTN_TEXT_SHADOW, offsetX: 0, offsetY: -2, blur: 2 });
 
     const tex = isCancel ? MENU_TEXTURES.btnCancel9s : MENU_TEXTURES.btnConfirm9s;
     if (menuBitmapReady(tex)) {
-        // 434:36/39 = 456×160（220×72 @2x 含 4px 阴影留白）；高亮态由 Normal 图 + 程序化金边外发光/提亮罩合成。
+        // 434:36/39 = 456×160（220×72 @2x 含阴影留白）；按钮本体位于 (x+2, by+6, w-4, h-4)，r=16。
+        const bx = x + 2;
+        const byBody = by + 6;
+        const bw = w - 4;
+        const bh = h - 4;
         if (isHi) {
-            builder.rect(x - 3, by - 3, w + 6, h + 6, {
+            builder.rect(bx - 2, byBody - 2, bw + 4, bh + 4, {
                 fill: isCancel ? BTN_CANCEL_HI_GLOW : BTN_CONFIRM_HI_GLOW,
+                radius: BTN_BODY_RADIUS + 2,
+            });
+        }
+        builder.blit(tex, x - 2, by - 2, w + 4, h + 4, {
+            fx: disabled ? WOOD_BTN_NINE_SLICE_GRAY : WOOD_BTN_NINE_SLICE,
+        });
+        if (isHi) {
+            builder.rect(bx + 2, byBody + 2, bw - 4, bh - 4, {
+                fill: withAlpha(BTN_YELLOW_HIGHLIGHT_FILL, 0.25),
+                radius: BTN_BODY_RADIUS - 2,
+            });
+            builder.rect(bx - 1, byBody - 1, bw + 2, bh + 2, {
                 stroke: isCancel ? BTN_CANCEL_HI_STROKE : BTN_CONFIRM_HI_STROKE,
                 lineWidth: 2,
-                radius: BTN_RADIUS + 3,
+                radius: BTN_BODY_RADIUS + 1,
             });
         }
-        builder.blit(tex, x - 2, by - 2, w + 4, h + 4, { fx: nineSliceFx(48, 36) });
-        if (isHi) {
-            builder.rect(x + 2, by + 2, w - 4, h - 4, {
-                fill: withAlpha(BTN_YELLOW_HIGHLIGHT_FILL, 0.25),
-                radius: BTN_RADIUS - 2,
-            });
-        }
+        const deckCy = by + h / 2 + BTN_DECK_CENTER_DY;
         if (leadingIcon !== undefined && iconShift > 0) {
-            builder.blit(leadingIcon, iconLeft, by + h / 2 - iconSize / 2, iconSize, iconSize);
+            builder.blit(leadingIcon, iconLeft, deckCy - iconSize / 2, iconSize, iconSize);
         }
-        builder.text(x + w / 2 + iconShift, by + h / 2, text, {
+        builder.text(x + w / 2 + iconShift, deckCy, text, {
             fill: txtColor,
             font,
             align: 'center',
             baseline: 'middle',
-            shadow: isCancel || isHi ? undefined : { color: BTN_TEXT_SHADOW, offsetX: 0, offsetY: -2, blur: 2 },
+            shadow: txtShadow,
         });
         return;
     }
@@ -322,6 +373,6 @@ export function drawWoodActionButton(
         font,
         align: 'center',
         baseline: 'middle',
-        shadow: isCancel || isHi ? undefined : { color: BTN_TEXT_SHADOW, offsetX: 0, offsetY: -2, blur: 2 },
+        shadow: txtShadow,
     });
 }

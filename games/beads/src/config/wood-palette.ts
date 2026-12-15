@@ -48,6 +48,22 @@ export const WOOD_CONTROL_INK = {
     cancelHiGlow: '#F5C752',
     yellowFill: '#FFD640',
     yellowStroke: '#FFE880',
+    // 置灰态（灰度去饱和）
+    confirmDisabledTop: '#8C8C8C',
+    confirmDisabledBg: '#6F6F6F',
+    confirmDisabledBot: '#535353',
+    confirmDisabledHighlight: '#C9C9C9',
+    confirmDisabledShadow: '#2A2A2A',
+    confirmDisabledStroke: '#2E2E2E',
+    confirmDisabledText: '#E8E8E8',
+    confirmDisabledTextShadow: '#2B2B2B',
+    cancelDisabledTop: '#F5F5F5',
+    cancelDisabledBg: '#EEEEEE',
+    cancelDisabledBot: '#DFDFDF',
+    cancelDisabledHighlight: '#FFFFFF',
+    cancelDisabledShadow: '#C2C2C2',
+    cancelDisabledStroke: '#666666',
+    cancelDisabledText: '#6E6E6E',
     // ── [WXG-T-1246] 对话框中间内容区暖木色 token（spec `beads-dialog-content-menu §3.1`；包 1 + 包 2 共用）。
     // 仅控件专用色，⛔ 不进 `view/palette.ts` 主色表（色表锁冻结 hex 条数与指纹）。
     /** 拼豆装裱暖亚麻内衬底（展厅 / 纪念卡 / 每日挑战画芯）。 */

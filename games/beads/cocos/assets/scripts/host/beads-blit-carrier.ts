@@ -921,9 +921,9 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         // SpriteFrame border，同纹恒一值 ⇒ 一次算定）。canvas2d 腿是预烘单张，这里零离屏成本。
         const ns = base === undefined ? nineSliceFxRead(cmd.fx) : undefined;
         const tint = base === undefined ? undefined : base;
-        // `[WXG-T-566]` 三态灰度：`gray` fx 走 CPU 预烘变体（与 tint/nineSlice 同属总责语义）；
-        // 推关态走 `grayWipe`（按行烘竖向揭彩，见 `_wipeFrame`）。
-        const gray = base === undefined && ns === undefined ? grayFxRead(cmd.fx) : undefined;
+        // `[WXG-T-566]` 三态灰度：`gray` fx 走 CPU 预烘变体（与 tint 同属总责语义）；
+        // 支持与 `nineSlice` 组合（如置灰通用按钮），推关态走 `grayWipe`。
+        const gray = base === undefined ? grayFxRead(cmd.fx) : undefined;
         const wipe = base === undefined && ns === undefined && gray === undefined
             ? grayWipeRead(cmd.fx)
             : undefined;
@@ -940,7 +940,11 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
         const dynamic = this._dynamic.get(cmd.textureId);
         if (dynamic !== undefined) frame = this._dynamicFrame(dynamic);
         else if (tint !== undefined) frame = this._cell(cmd.textureId, tint);
-        else if (ns !== undefined) frame = this._bitmaps.get(cmd.textureId); // nineSlice = 静态位图 + 引擎 SLICED（border 由 _ensureSliceBorder 首见写入）
+        else if (ns !== undefined) {
+            frame = gray !== undefined && gray > 0
+                ? this._grayFrame(cmd.textureId, gray)
+                : this._bitmaps.get(cmd.textureId); // nineSlice = 静态位图 + 引擎 SLICED（border 由 _ensureSliceBorder 首见写入）
+        }
         // `[WXG-T-617]` 回归修复：T-567 效果管线重构误把本支写成 frame=undefined，
         // 随即被下方空帧守卫 _bail ⇒ 所有九宫格位图（木牌/托盘）在 Cocos 腿静默回退。
         // 判据 = cocos-fail-shot.mjs 控制台「丢弃 blit」零告警 + 实帧目视。
@@ -965,7 +969,10 @@ class BeadsBlitCarrier implements CocosBlitCarrierLike {
                 cmd,
             );
         }
-        if (ns !== undefined) this._ensureSliceBorder(cmd.textureId, frame, ns.capX, ns.capY);
+        if (ns !== undefined) {
+            const sliceKey = gray !== undefined && gray > 0 ? `${cmd.textureId}|gray:${gray}` : cmd.textureId;
+            this._ensureSliceBorder(sliceKey, frame, ns.capX, ns.capY);
+        }
         // `[WXG-T-1257]` 棋盘世界腿分流（**先于 `_borrow()`**：世界 blit 不借常规池）。
         // 条件 = 世界激活 && 未裁切 && tint 图集腿（tile/珠）&& 未容器化（根作用域，与
         // `below` 腿同判）；容器内 blit / above 位图 / fx 特效腿保持原路径逐字节不变
