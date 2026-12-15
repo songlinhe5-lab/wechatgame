@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "nextId": 267,
+  "nextId": 269,
   "thresholds": {
     "archiveIdleDays": 90,
     "archiveMaxAccess": 1,
@@ -4443,9 +4443,9 @@
       "id": "K-264",
       "state": "active",
       "file": "knowledge/lessons/engine-cocos-build.md",
-      "category": "工具链Cocos构建",
+      "category": "引擎Cocos构建",
       "title": "新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红",
-      "contentHash": "f4720457bb7d3dd60e56cf501d3f14e1f6718a8cc1c76c0c4c06540a4388e2e7",
+      "contentHash": "e02965bd72f6dcc9755a475e2861b8f0bbe996be764d5298d4ff33e2efef42da",
       "sourceTask": "WXG-T-1272",
       "addedDate": "2026-12-14",
       "lastAccess": "2026-12-14",
@@ -4483,6 +4483,40 @@
       "sourceTask": "WXG-T-1270",
       "addedDate": "2026-12-14",
       "lastAccess": "2026-12-14",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-267",
+      "state": "active",
+      "file": "knowledge/lessons/testing-change.md",
+      "category": "测试变更",
+      "title": "重抓金样夹具只治\"当前那条判据\"，钉死旧读数的兄弟判据会滞后到下一次全量才集中暴红",
+      "contentHash": "083f5c32ed069ddc5921440dd37ec78590ffdee2692f18216c6a8310d1de6f86",
+      "sourceTask": "WXG-T-1302",
+      "addedDate": "2026-12-15",
+      "lastAccess": "2026-12-15",
+      "accessCount": 0,
+      "accessSources": [],
+      "seen": [],
+      "archivedDate": null,
+      "archiveReason": null,
+      "reactivatedDate": null
+    },
+    {
+      "id": "K-268",
+      "state": "active",
+      "file": "knowledge/lessons/engine-cocos.md",
+      "category": "引擎Cocos",
+      "title": "长驻离屏画布复用格未清像素 ⇒ source-over 透出旧图（图集溢出自愈后串色）",
+      "contentHash": "53e6c7f1a5cee00b63c6e2f611604a235495cf1b21193ee01eada9815fa284fc",
+      "sourceTask": "WXG-T-1316",
+      "addedDate": "2026-12-15",
+      "lastAccess": "2026-12-15",
       "accessCount": 0,
       "accessSources": [],
       "seen": [],
@@ -7199,6 +7233,25 @@
       "ids": [
         "K-265",
         "K-266"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-15",
+      "taskId": "WXG-T-1316",
+      "kind": "added",
+      "ids": [
+        "K-267",
+        "K-268"
+      ],
+      "note": null
+    },
+    {
+      "date": "2026-12-15",
+      "taskId": "WXG-T-1316",
+      "kind": "updated",
+      "ids": [
+        "K-264"
       ],
       "note": null
     }

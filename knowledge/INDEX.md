@@ -370,7 +370,9 @@
 | K-261 | 工具链图像 | toolchain-image | RGBA UI 件量化 ⛔ 用 PIL FASTOCTREE 直出（调色板 alpha 混染）⇒ 软阴影件走 pngquant、大面积二值 alpha 件走「octree + 调色板 alpha 吸附」 | WXG-T-1271 | 2026-12-14 | 0 | active |
 | K-262 | 工具链Git | toolchain-git | `git rebase --continue` 误报「您必须编辑所有的合并冲突」而 `git ls-files -u` 已空 ⇒ 手动 `git commit -C <pick 哈希>` 补上提交再 continue 收尾 | WXG-T-1272 | 2026-12-14 | 0 | active |
 | K-263 | 工具链上下文 | toolchain-context | rebase 撞 `ctx/` 生成件冲突（BUDGET/index.json UU）⇒ ⛔ 手工合或选边，跑 `ctx:build` 重建即解 | WXG-T-1272 | 2026-12-14 | 0 | active |
-| K-264 | 工具链Cocos构建 | engine-cocos-build | 新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红 | WXG-T-1272 | 2026-12-14 | 0 | active |
+| K-264 | 引擎Cocos构建 | engine-cocos-build | 新增主包 Bundle 目录有三处隐性耦合点（载体装载表 / check-cocos-mask SHIPPED / check-assets bundles 数组），漏一处首跑门禁必红 | WXG-T-1272 | 2026-12-14 | 0 | active |
 | K-265 | 工具链Git | toolchain-git | 远端 develop 被并行会话快进后直接 push 退化全量包（~3.5GB / 36min 仅 19%）：先 `git fetch` 再 push = 增量 9s；被杀 push 留 `tmp_pack_*` 直接 rm | WXG-T-1270 | 2026-12-14 | 0 | active |
 | K-266 | 工具链上下文 | toolchain-context | `ctx/index.json` 每提交重建 ⇒ 全历史体积大头（单文件 1980 版 / 6.18GB 原始累计）：用户 2026-12-14 裁定保持现状，纪律 = push 前先 fetch | WXG-T-1270 | 2026-12-14 | 0 | active |
+| K-267 | 测试变更 | testing-change | 重抓金样夹具只治"当前那条判据"，钉死旧读数的兄弟判据会滞后到下一次全量才集中暴红 | WXG-T-1302 | 2026-12-15 | 0 | active |
+| K-268 | 引擎Cocos | engine-cocos | 长驻离屏画布复用格未清像素 ⇒ source-over 透出旧图（图集溢出自愈后串色） | WXG-T-1316 | 2026-12-15 | 0 | active |
 <!-- kb:active:end -->
