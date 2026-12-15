@@ -42,6 +42,7 @@ export interface PanelRouterHost {
   startSprintRun(): void;
   restartRun(): void;
   openMenu(): void;
+  confirmExit?(): void;
   closeFinish(): boolean;
   /** EP15-S4：结算面板「回放」钮（壳层接管：进入回放页 / 无录像时零事件）。 */
   openReplay(): void;
@@ -172,8 +173,9 @@ export class PanelRouter {
     const confirmAct = hitFailConfirm(x, y);
     if (confirmAct === 'confirm-yes') {
       h.sfx(AUDIO_CLIP_UI_TAP);
+      if (h.confirmExit) h.confirmExit();
+      else h.openMenu();
       h.setFailConfirming(false);
-      h.openMenu();
       return true;
     }
     if (confirmAct === 'confirm-no') {

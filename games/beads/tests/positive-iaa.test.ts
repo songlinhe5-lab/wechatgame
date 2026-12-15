@@ -37,6 +37,7 @@ import { InterstitialPacer } from '../src/game/beads-game/effects-dispatch.js';
 import { AnalyticsFeature } from '../src/features/analytics-feature.js';
 import { clearPanelLayout, hitClearPanel, type ClearPanelAction } from '../src/systems/clear-panel.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
+import { failConfirmLayout } from '../src/systems/fail-panel.js';
 import { metaLayout } from '../src/view/meta-view.js';
 import { BEADS_AD_PLACEMENTS, BEADS_INTERSTITIAL_PLACEMENTS } from '../src/config/ad-placements.js';
 import { DEFAULT_BEAD_STYLE_ID, skinHallStyleIds } from '../src/config/bead-styles/registry.js';
@@ -709,6 +710,12 @@ describe('Scenario 2 · 高阶材质单局免费试用与零存档污染（spec 
     expect(
       r.shell.play.tapDesign((rp.rect.xMin + rp.rect.xMax) / 2, (rp.rect.yMin + rp.rect.yMax) / 2),
       '暂停面板 restart 命中',
+    ).toBe(true);
+    expect(r.shell.play.snapshot.failConfirming).toBe(true);
+    const yesRect = failConfirmLayout().buttons.find((b) => b.id === 'confirm-yes')!.rect;
+    expect(
+      r.shell.play.tapDesign((yesRect.xMin + yesRect.xMax) / 2, (yesRect.yMin + yesRect.yMax) / 2),
+      '确认重玩命中',
     ).toBe(true);
     expect(r.shell.play.phase).toBe('playing');
     const snapD = r.shell.play.snapshot; // K-245 检查点重取

@@ -16982,3 +16982,11 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/view/view-model.ts`：`drawPausePanel` 传入 `snap.assistAdUsable`，`drawPauseContentLeg` 按 `layout.buttons` 渲染。
   - `games/beads/src/game/beads-game/panel-router.ts`、`control-map.ts`、`beads-game.ts`：统一传入 `assistAdUsable`（并收口 `beads-game.ts::assistAdUsable` 为 `isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist)` 单源，确保无广告能力时绘制与命中同步隐藏托管按钮）。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 5 件 Cocos 镜像；`games/beads/tests/detail-pause-assist.test.ts` 新增未开广告能力暂停页用例（不显托管、继续居中、旧热区零响应）；4 套件（`detail-pause-assist` / `pause-settings` / `pause-modal` / `ui-golden`）**57/57** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1306
+
+- **名称**：暂停页「重玩本关」接入二次确认（防误触重复扣心） · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/game/beads-game.ts`：新增 `_confirmAction: 'menu' | 'restart' = 'menu'`；`_applyPanelAction` 中 `case 'restart'` 改为置 `_confirmAction = 'restart'` 并调 `_setFailConfirming(true)` 弹出统一放弃确认框（`_setFailConfirming(false)` 复位为 `'menu'`）；`_panelRouter` 宿主新增 `confirmExit()` 按 `_confirmAction` 分派 `_resetLevelForArtifact()` 或 `openMenu()`。
+  - `games/beads/src/game/beads-game/panel-router.ts`：`PanelRouterHost` 新增可选 `confirmExit?(): void`，`_routeConfirmTap` 命中 `confirm-yes` 时优先调用 `h.confirmExit()` 再关闭确认态。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 2 件 Cocos 镜像；更新 `pause-settings.test.ts`、`positive-iaa.test.ts` 并在 `fail-confirm.test.ts` 新增暂停重玩确认正负向用例；4 套件（`pause-settings` / `positive-iaa` / `fail-confirm` / `detail-pause-assist`）**80/80** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

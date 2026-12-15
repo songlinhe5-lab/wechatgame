@@ -541,6 +541,8 @@ export class BeadsGame {
   private _failHint = '';
   /** 退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框；离相位必清）。 */
   private _failConfirming = false;
+  /** 退出确认态确定后执行的动作：回主菜单 或 暂停重玩本关。 */
+  private _confirmAction: 'menu' | 'restart' = 'menu';
   /**
    * `[WXG-T-1222]` 包 3：fail 弹窗（时间到，放弃确认共用同一时钟）Q 弹动效生命周期
    * （进非冲刺 `game-over` 或切 `failConfirming` 时 open、离相位 reset；
@@ -1200,6 +1202,10 @@ export class BeadsGame {
       startSprintRun() { self._startSprintRun(); },
       restartRun() { self.restartRun(); },
       openMenu() { self._onMenuRequest?.(); }, // core-loop v2.3：go-menu 同通道（pause-settings §2.2 判例）
+      confirmExit() {
+        if (self._confirmAction === 'restart') self._resetLevelForArtifact();
+        else self._onMenuRequest?.();
+      },
       closeFinish() { return self.closeFinish(); },
       openReplay() { self._onReplayRequest?.(); }, // EP15-S4：结算「回放」钮 → 壳层回放页
       applyPanelAction(action: PausePanelAction) { self._applyPanelAction(action); },
@@ -2607,6 +2613,7 @@ export class BeadsGame {
   private _setFailConfirming(yes: boolean): void {
     this._failConfirming = yes;
     if (yes) this._openFailModal();
+    else this._confirmAction = 'menu';
   }
 
   /**
@@ -4782,7 +4789,9 @@ export class BeadsGame {
         this._machine.transition('playing');
         return;
       case 'restart':
-        this._resetLevelForArtifact();
+        // 重玩本关会重复扣心并丢失当前进度：先走统一二次确认态。
+        this._confirmAction = 'restart';
+        this._setFailConfirming(true);
         return;
       // 设置类动作：只写设置 + 经 snapshot 回显（不切相位、不推计时；toggle-vibrate 的真机
       // vibrateShort 属平台适配层，批0 不接）。与主菜单设置 overlay 共用 `GameSettings.apply`。
@@ -4808,6 +4817,7 @@ export class BeadsGame {
         return;
       case 'go-menu':
         // 回主菜单：先进入统一二次确认态，确认后才上报意图切屏（本局棋盘不保留）。
+        this._confirmAction = 'menu';
         this._setFailConfirming(true);
         return;
       case 'start-sprint':

@@ -322,4 +322,37 @@ describe('退出确认统一覆盖（暂停 / 结算回主菜单）', () => {
         expect(menuCalls).toBe(1);
         expect(h.game.snapshot.failConfirming).toBe(false);
     });
+
+    it('暂停面板 restart（重玩本关）先弹确认：取消保持暂停，确定放弃才重开本关', () => {
+        let menuCalls = 0;
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.exit-confirm.restart',
+            onMenuRequest: () => { menuCalls += 1; },
+        });
+        h.advance(10);
+        const beforeRem = h.game.remaining;
+        expect(beforeRem).toBeLessThan(300);
+        (h.game as unknown as { _requestPause(intent: 'manual'): void })._requestPause('manual');
+        expect(h.game.phase).toBe('paused');
+        const restartBtn = rectCenter(pausePanelLayout('normal').buttons.find((b) => b.id === 'restart')!.rect);
+        tapInFrame(h, restartBtn.x, restartBtn.y);
+        expect(h.game.phase).toBe('paused');
+        expect(h.game.snapshot.failConfirming).toBe(true);
+        const cl = failConfirmLayout();
+        const no = rectCenter(cl.buttons.find((v) => v.id === 'confirm-no')!.rect);
+        tapInFrame(h, no.x, no.y);
+        expect(h.game.snapshot.failConfirming).toBe(false);
+        expect(h.game.phase).toBe('paused');
+        expect(h.game.remaining).toBe(beforeRem);
+        tapInFrame(h, restartBtn.x, restartBtn.y);
+        expect(h.game.snapshot.failConfirming).toBe(true);
+        const yes = rectCenter(cl.buttons.find((v) => v.id === 'confirm-yes')!.rect);
+        tapInFrame(h, yes.x, yes.y);
+        expect(menuCalls).toBe(0);
+        expect(h.game.snapshot.failConfirming).toBe(false);
+        expect(h.game.phase).toBe('playing');
+        expect(h.game.remaining).toBeGreaterThan(299);
+    });
 });

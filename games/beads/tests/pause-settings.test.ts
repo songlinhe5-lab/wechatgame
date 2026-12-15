@@ -18,6 +18,7 @@ import {
   type Harness,
 } from './helpers.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
+import { failConfirmLayout } from '../src/systems/fail-panel.js';
 import {
   pausePanelLayout,
   rectContains,
@@ -276,6 +277,9 @@ describe('S9 pause & settings', () => {
     tapGear(game);
     const p = buttonPoint('restart');
     expect(tap(game, p.x, p.y)).toBe(true);
+    expect(game.snapshot.failConfirming).toBe(true);
+    const yesRect = failConfirmLayout().buttons.find((b) => b.id === 'confirm-yes')!.rect;
+    expect(tap(game, (yesRect.xMin + yesRect.xMax) / 2, (yesRect.yMin + yesRect.yMax) / 2)).toBe(true);
 
     // 1. countdown full · 2. pattern cleared …
     expect(game.phase).toBe('playing');
