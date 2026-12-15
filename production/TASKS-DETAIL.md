@@ -17063,3 +17063,12 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/view/play-page.ts`：`drawExpandButton` 限免态（`snap.trayExpandFree`）不再绘制 ▶ 图标，改为「限免」文字以 `btn.x + btn.w / 2` / `cy` 为中心、`align:'center'` / `baseline:'middle'` 上下左右居中绘制；文字阴影增强为 `confirmTextShadow` α0.95 / `offsetY:-3` / `blur:4`。广告态分支（图标 + 左对齐「扩展」+ 原阴影）保持不变。
   - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`：S1 无广告位用例补充限免文字居中几何（x/y/align/baseline）与阴影断言。
 - **同步与验证**：`framework:sync` 同步 1 件 Cocos 镜像；定向 4 套件（`flow-combo-score-and-tray-fix` / `feedback-vfx` / `play-page` / `menu-start-resume`）**65/65** 绿、`tsc --noEmit` 全绿。
+
+## WXG-T-1314
+
+- **名称**：过关对话框回主界面免确认弹窗 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/game/beads-game/panel-router.ts`：`level-clear` 相位的 `menu` 动作（普通关 / 禅意 / 每日挑战三分支）由 `setFailConfirming(true)` 改为直接 `h.openMenu()`，点击过关对话框「回主界面」立即回菜单、不弹二次确认框；暂停面板与通关（finish）面板的退出确认不变。
+  - `games/beads/tests/fail-confirm.test.ts`：普通结算面板回主界面用例改判直报（`menuCalls=1`、`failConfirming=false`）。
+  - `games/beads/tests/daily-challenge.test.ts`：每日挑战结算回主界面用例移除确认框步骤，改判直接回菜单且 `failConfirming=false`。
+- **同步与验证**：`framework:sync` 同步 1 件 Cocos 镜像；定向 5 套件（`fail-confirm` / `daily-challenge` / `zen-mode` / `clear-panel` / `positive-iaa`）**90/90** 绿、`tsc --noEmit` 全绿。

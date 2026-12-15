@@ -45,7 +45,6 @@ import { difficultyOf } from '../src/game/difficulty.js';
 import { metaLayout, hitTestMeta, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { anchoredGeo } from '../src/view/meta-layout.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
-import { failConfirmLayout } from '../src/systems/fail-panel.js';
 import { simpleTestLevel } from './helpers.js';
 
 const SAVE = 'test.dc.save';
@@ -721,14 +720,10 @@ describe('WXG-T-1190 Scenario 4 · 公平 1★ 时钟、1400ms 烫熨与零主�
     expect(shell.meta!.coins).toBe(coins + 30);
     expect(r.storage.get(SAVE)).toBe(saveRaw);
     expect(r.storage.get(CRASH_KEY)).toBe(crashRaw);
-    // 「回主界面」⇒ 先弹退出确认；取消保持结算，确定放弃后菜单 + mode 还原 + 主线游标 L5 + 日期键清空。
+    // 「回主界面」⇒ 直接回菜单不弹确认：mode 还原 + 主线游标 L5 + 日期键清空。
     const mb = clearPanelCenter('daily', 'menu');
     expect(game.tapDesign(mb.x, mb.y)).toBe(true);
-    expect(shell.screen).toBe('play');
-    expect(game.phase).toBe('level-clear');
-    expect(game.snapshot.failConfirming).toBe(true);
-    const yesRect = failConfirmLayout().buttons.find((b) => b.id === 'confirm-yes')!.rect;
-    expect(game.tapDesign((yesRect.xMin + yesRect.xMax) / 2, (yesRect.yMin + yesRect.yMax) / 2)).toBe(true);
+    expect(game.snapshot.failConfirming).toBe(false);
     expect(shell.screen).toBe('menu');
     expect(game.mode).toBe('normal');
     expect(game.levelIndex).toBe(4);

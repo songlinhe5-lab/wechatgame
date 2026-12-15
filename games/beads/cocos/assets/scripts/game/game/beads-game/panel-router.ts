@@ -67,7 +67,7 @@ export class PanelRouter {
    */
   route(phase: BeadsPhase, x: number, y: number): boolean {
     const h = this._host;
-    // 暂停 / 结算 / 通关面板的「回主菜单」统一走二次确认态（模态：只响应 confirm 按钮）。
+    // 暂停 / 通关面板的「回主菜单」统一走二次确认态（模态：只响应 confirm 按钮）；过关结算「回主界面」直回不弹确认。
     if (
       h.failConfirming
       && (phase === 'paused' || phase === 'level-clear' || phase === 'finish')
@@ -126,21 +126,21 @@ export class PanelRouter {
         if (h.mode === 'zen') {
           if (action === 'next') h.retryLevel();
           else if (action === 'retry') h.share();
-          else if (action === 'menu') h.setFailConfirming(true);
+          else if (action === 'menu') h.openMenu();
           return true;
         }
         // `[WXG-T-1190 · TODO-MT-04]` 每日三钮（Q1=A）：好友榜 / 冲高分（免体力 retry）/ 回主界面。
         if (h.mode === 'daily') {
           if (action === 'next') h.openDailyRank();
           else if (action === 'retry') h.retryLevel();
-          else if (action === 'menu') h.setFailConfirming(true);
+          else if (action === 'menu') h.openMenu();
           return true;
         }
         if (action === 'next') h.advanceAfterClear();
         else if (action === 'retry') h.retryLevel();
         else if (action === 'replay') h.openReplay();
         else if (action === 'double-coins') h.requestDoubleCoins();
-        else h.setFailConfirming(true);
+        else if (action === 'menu') h.openMenu();
         return true;
       }
       case 'finish': {

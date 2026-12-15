@@ -293,7 +293,7 @@ describe('退出确认统一覆盖（暂停 / 结算回主菜单）', () => {
         expect(h.game.snapshot.failConfirming).toBe(false);
     });
 
-    it('普通结算面板回主界面先弹确认：取消保持结算，确定放弃才上报', () => {
+    it('普通结算面板回主界面直接上报，不弹确认框（failConfirming 保持 false）', () => {
         let menuCalls = 0;
         const h = createBeadsHarness({
             noAssemble: true,
@@ -307,20 +307,9 @@ describe('退出确认统一覆盖（暂停 / 结算回主菜单）', () => {
         expect(h.game.snapshot.clearPanelVisible).toBe(true);
         const menu = rectCenter(clearPanelLayout({ lastLevel: false }).buttons.find((v) => v.id === 'menu')!.rect);
         tapInFrame(h, menu.x, menu.y);
-        expect(menuCalls).toBe(0);
-        expect(h.game.phase).toBe('level-clear');
-        expect(h.game.snapshot.failConfirming).toBe(true);
-        const cl = failConfirmLayout();
-        const no = rectCenter(cl.buttons.find((v) => v.id === 'confirm-no')!.rect);
-        tapInFrame(h, no.x, no.y);
-        expect(h.game.snapshot.failConfirming).toBe(false);
-        expect(h.game.phase).toBe('level-clear');
-        expect(menuCalls).toBe(0);
-        tapInFrame(h, menu.x, menu.y);
-        const yes = rectCenter(cl.buttons.find((v) => v.id === 'confirm-yes')!.rect);
-        tapInFrame(h, yes.x, yes.y);
         expect(menuCalls).toBe(1);
         expect(h.game.snapshot.failConfirming).toBe(false);
+        expect(h.game.phase).toBe('level-clear');
     });
 
     it('暂停面板 restart（重玩本关）先弹确认：取消保持暂停，确定放弃才重开本关', () => {
