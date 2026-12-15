@@ -16990,3 +16990,14 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/game/beads-game.ts`：新增 `_confirmAction: 'menu' | 'restart' = 'menu'`；`_applyPanelAction` 中 `case 'restart'` 改为置 `_confirmAction = 'restart'` 并调 `_setFailConfirming(true)` 弹出统一放弃确认框（`_setFailConfirming(false)` 复位为 `'menu'`）；`_panelRouter` 宿主新增 `confirmExit()` 按 `_confirmAction` 分派 `_resetLevelForArtifact()` 或 `openMenu()`。
   - `games/beads/src/game/beads-game/panel-router.ts`：`PanelRouterHost` 新增可选 `confirmExit?(): void`，`_routeConfirmTap` 命中 `confirm-yes` 时优先调用 `h.confirmExit()` 再关闭确认态。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 2 件 Cocos 镜像；更新 `pause-settings.test.ts`、`positive-iaa.test.ts` 并在 `fail-confirm.test.ts` 新增暂停重玩确认正负向用例；4 套件（`pause-settings` / `positive-iaa` / `fail-confirm` / `detail-pause-assist`）**80/80** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+
+## WXG-T-1307
+
+- **名称**：闹钟下镂空关标改暗色填充以提升辨识度 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/config/wood-palette.ts`：`PLAY_PLAN_D_TOKENS.hollowFill` 由 `#FFF7E6` 改为 `#5E3619`（深胡桃暗色填充），`hollowStroke` 由 `#5E3619` 改为 `#FFF7E6`（奶油高光外描边），避免镂空内区与 `#F1E8D8` 浅底背景混融模糊。
+  - `games/beads/src/view/play-page.ts`：更新 `drawHollowOutlinedText` 注释与令牌语义对齐。
+  - `docs/architecture/ui-architecture-beads.md` §12：登记本次视觉变更，说明仅颜色值变化（`total` 与逐 kind 计数全等）。
+  - `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`：分别由 `ui-golden-capture.ts` 与 `bead-style-seal-recapture.ts` 重抓对局 6 态与 `s3.frame0/frame78` 基准。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 2 件 Cocos 镜像；4 套件（`play-page` / `view-model` / `ui-golden` / `bead-style-seal`）**51/51** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

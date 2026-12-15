@@ -106,10 +106,10 @@ export const PLAY_PLAN_D_TOKENS = {
     brassRivet: '#D9A24E',
     /** 底槽内框凹槽实底（深胡桃）。 */
     trayInnerBg: '#5E3619',
-    /** 镂空描边文字的外描边（与 `trayInnerBg` 同值同族，语义各自独立）。 */
-    hollowStroke: '#5E3619',
-    /** 镂空描边文字的奶油金填充。 */
-    hollowFill: '#FFF7E6',
+    /** 镂空描边文字的外描边（奶油高光轮廓，衬托暗色填充与浅底分离）。 */
+    hollowStroke: '#FFF7E6',
+    /** 镂空描边文字的暗色填充（深胡桃，避免浅色填充与米白底混融模糊）。 */
+    hollowFill: '#5E3619',
     /** 告急态木牌底（红染）。 */
     urgentWoodBg: '#B82527',
     /** 告急态木牌顶高光（红染）。 */

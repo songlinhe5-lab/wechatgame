@@ -747,7 +747,7 @@ function drawWoodFrame9s(
     builder.circle(cxR, cyB, r, { fill: PLAN_D_BRASS_RIVET, stroke: WOOD_CONTROL_INK.confirmStroke, lineWidth: 1 });
 }
 
-/** 方案 D 镂空描边文字（无底板，深胡桃描边 + 奶油金填充）。 */
+/** 方案 D 镂空描边文字（无底板，奶油高光外描边 + 深胡桃暗色填充）。 */
 function drawHollowOutlinedText(
     builder: RenderModelBuilder,
     cx: number,
