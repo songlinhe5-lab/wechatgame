@@ -16925,3 +16925,10 @@ tick 18.1  引 3.5  空 16.4 ms
   2. 底三钮分级宽度（重玩最窄 < 回主界面 < 下一关最宽）：`games/beads/src/config/tuning/dialog.ts` 新增 `computeCustomRowDialogLayout`，`games/beads/src/config/tuning/menu.ts` 新增 `CLEAR_BUTTON_WIDTHS = [178, 106, 154]`（对应 `['next', 'retry', 'menu']`，总宽仍 `466`），`games/beads/src/systems/clear-panel.ts` 导出 `clearDialogFrame()` 供 `clearPanelLayout()` 与 `drawClearPanel()` 同源消费。
   3. 三颗星中星不顶边框：`CLEAR_CONTENT_BAND` 中 `starsFromTop` 由 `44` 调至 `58`、`timeFromTop` 由 `114` 调至 `124`，使中星（`archLift +10` / `archScale 1.08`）顶缘低于 `content.yMax` 约 `5.7px`。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`docs/architecture/ui-architecture-beads.md §12` 登记并用 `tests/ui-golden-capture.ts` 官采重抓 `clear` 金样（两遍确定性自证 PASS，余 10 态零漂移）；定向 6 套件（`clear-panel` / `dialog-template-play` / `dialog-content-play` / `dialog-center` / `dialog-template` / `ui-golden`）**116/116** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1299
+
+- **名称**：对话框中/短背景图恢复透明通道（pngquant 替代失透明量化） · **状态**：✅ **完成（2026-12-15）**
+- **根因**：核查 `WXG-T-1271` 纹理量化批（`26e8be76`）全量 13 张 PNG 的 alpha 通道，发现 `ui_dialog_bg_short.png`（medium 背板）与 `ui_dialog_bg_short_compact.png`（short 背板）经 PIL octree 量化后丢失了透明通道（`alpha_extrema=(255,255)`，四角像素为纯黑 `(0,0,0,255)`），导致对话框圆角外出现黑边。
+- **修复**：从 `26e8be76~1` 原始 RGBA 图像改用 `pngquant --quality=65-95` 重新量化，同时更新投放件（`games/beads/cocos/assets/textures/detail/ui_dialog_bg_short{,_compact}.png`）与正本（`games/beads/design/art/final/assets/detail/ui_dialog_bg_short{,_compact}@2x.png`）：两件均为 `mode=P`、`alpha=(0,255)`、四角透明 `alpha=0`（分别 421.6 KB / 303.4 KB）。
+- **验证**：`node tools/scripts/check-assets.mjs` 通过（78 件 / 1848.0 KB，0 孤儿 / 0 断链 / 0 死登记）；`node tools/scripts/check-tasks.mjs` 通过。
