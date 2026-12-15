@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "30ba1fb5a1b1370ad1666ad82862c5cf3ac4f560d5e9d8e4094d01535812901d",
+      "sha256": "2422a50ca3eb1190f8c2d660d0e184c74eb49081b4bc3af90984536aa25d1ae1",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 602317 16903 normal",
+          "summary": "1 production/TASKS-DETAIL.md 602358 16903 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "c9423d1b436c7072cd75b0e39afec394ae4d6bcfd7eaf3bca0d24ce5fa979706",
+      "sha256": "c74d7f2a8ba3e604b39fd4f6d6113b4882a6db10918138e55540b25385559e8d",
       "tier": "normal",
       "sections": [
         {
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16903 行 / 602317 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16903 行 / 602358 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -81897,9 +81897,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 602317,
+      "tokens": 602358,
       "lines": 16903,
-      "sha256": "e43302229ee8d490d7b4d98b257111d9f2bbb08ed206d1d7b32976fe20ffe528",
+      "sha256": "8ad9114993488fac7255bb8911e4c1b72e6141fd7f3d452948ecd462a189fa92",
       "tier": "normal",
       "sections": [
         {
@@ -81907,7 +81907,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 16904,
-          "tokens": 602300,
+          "tokens": 602342,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102697,7 +102697,7 @@
           "level": 2,
           "startLine": 16893,
           "endLine": 16904,
-          "tokens": 715,
+          "tokens": 756,
           "summary": "名称：beads 六项体验修复：首页刷新、退出确认、选关与卷帘 · 状态：✅ 完成（2026-12-15）",
           "keywords": [
             "WXG",
