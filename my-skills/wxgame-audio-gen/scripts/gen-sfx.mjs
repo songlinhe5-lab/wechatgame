@@ -113,9 +113,9 @@ export const SFX_TABLE = [
     { id: 'sfx_powerup_iron', capMs: 480, targetMs: 460, desc: '熨贴片暖铜轻压理顺「嚓—嗡」+ 末音轻「叮」' },
     { id: 'sfx_powerup_sieve', capMs: 450, targetMs: 430, desc: '竹圆筛轻摇撒豆灵动「沙沙-嗒嗒」' },
     { id: 'sfx_powerup_brush', capMs: 420, targetMs: 400, desc: '细密麦茬毛刷顺滑拂过木盘「唰—叮」' },
-    { id: 'sfx_combo_fever', capMs: 650, targetMs: 560, desc: '心流巅峰 Lv4 暖铜编钟与木琴共鸣和弦' },
-    { id: 'sfx_time_bonus', capMs: 420, targetMs: 360, desc: '+Xs 飞钟命中闹钟清脆黄铜小铃「叮-咔」' },
-    { id: 'sfx_new_best', capMs: 750, targetMs: 640, desc: '结算新纪录胡桃木盖印「咚」+ 亮金竖琴短琶音' },
+    { id: 'sfx_combo_fever', capMs: 750, targetMs: 725, desc: '心流巅峰 Lv4 暖木马林巴急速上行 + 亮金钢片琴风铃绽放（G 大调）' },
+    { id: 'sfx_time_bonus', capMs: 420, targetMs: 365, desc: '+Xs 飞钟命中闹钟清亮上行双音钢片琴「叮-叮」（D5→G5）' },
+    { id: 'sfx_new_best', capMs: 1100, targetMs: 1050, desc: '结算新纪录扎实木印章盖定 + 四音铝板琴/马林巴凯旋和弦（G 大调）' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */

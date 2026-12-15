@@ -16857,21 +16857,21 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1292
 
-- **名称**：阶段2前置美术批2.8d-0A：心流铜牌/锻金匾/新纪录章/亚麻帘4件 · **状态**：✅ **完成（2026-12-15）**
-- **通道与用量**：Figma MCP `figma_figma`（文件 `PBIK3RbfGlfzFsAnd97ZsP`，新建页 `心流与结算切图 · 2.8d-0A` `793:71`，模型 `gpt-image-2.5-sunburst`），4 次调用 / 4 张成图 / 0 浪费，全部消耗 Figma AI credits 并已归档。
-- **后处理与验收**：归档确定性脚本 `games/beads/design/ai-workflows/cutout-flow-combo-28d0a.py`（外域泛洪去白 + K-208 `#47260D` 深胡桃去白边 + 紧致裁切 + Lanczos 缩放 + `pngquant --quality=75-95` / 全幅亚麻帘 JPEG q=84）：
-  - `ui_combo_plaque_wood_9s.png`（`793:72`）：`320×113` RGBA，α0 = 1.2%，15.5 KB；
-  - `ui_combo_plaque_gold_9s.png`（`793:73`）：`360×115` RGBA，α0 = 15.0%，23.0 KB；
-  - `ui_badge_new_best.png`（`793:74`）：`288×103` RGBA，α0 = 31.6%，12.4 KB；
-  - `ui_curtain_linen.jpg`（`793:75`）：`375×667` RGB，全幅不透明，45.3 KB（左右镜像拼合无缝对齐）。
-- **落位与守门**：正本落 `games/beads/design/art/final/assets/play/`，投放就绪件落 `games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/`（总计 96.2 KB），已写 `generation-record.txt` 并登记 `production/qa/asset-provenance.md`；前 3 件由 `WXG-T-1291` 随 `BITMAP_ASSETS` 代码接线拷入 `cocos/assets/textures/`（守 `check:assets` 零孤儿门），亚麻帘留归包 D2。
+- **名称**：阶段2前置美术批2.8d-0A：心流铜牌/锻金匾/新纪录章/亚麻帘4件 · **状态**：✅ **完成（2026-12-15 · 现役 = 版本 B）**
+- **通道与用量**：Figma MCP `figma_figma`（文件 `PBIK3RbfGlfzFsAnd97ZsP`，模型 `gpt-image-2.5-sunburst`，v1 4 次调用 + v2 4 次调用 = 8 张 0 浪费，消耗 Figma AI credits 并双版归档）。用户 2026-12-15 A/B 对比拍板先用 **版本 B（v2 暖蜜 Q 版工坊风，节点 `794:71..74`）**，版本 A（`793:72..75`）完整留档于 `v1-archive/` 随时可回切。
+- **现役后处理与验收**（`cutout-flow-combo-28d0a.py`：外域泛洪去白 + K-208 `#47260D` 去白边 + 紧致裁切 + Lanczos + `pngquant --quality=75-95` / 全幅 JPEG q=84）：
+  - `ui_combo_plaque_wood_9s.png`（`794:71`）：`320×102` RGBA，α0 = 5.0%，15.4 KB；
+  - `ui_combo_plaque_gold_9s.png`（`794:72`）：`360×107` RGBA，α0 = 11.3%，15.7 KB；
+  - `ui_badge_new_best.png`（`794:73`）：`286×112` RGBA，α0 = 33.2%，11.6 KB（朱砂红封 + 金星奶金缎带，在暖木结算板上高反差）；
+  - `ui_curtain_linen.jpg`（`794:74`）：`375×667` RGB，全幅不透明，49.2 KB（燕麦麻帘 + 拼豆金珠滚边，左右镜像无缝对齐）。
+- **落位与守门**：正本落 `games/beads/design/art/final/assets/play/`，投放就绪件落 `games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/`（总计 91.9 KB），已写 `generation-record.txt` 并登记 `production/qa/asset-provenance.md`；前 3 件由 `WXG-T-1291` 随 `BITMAP_ASSETS` 接线拷入 `cocos/assets/textures/`，亚麻帘留归包 D2。
 
 ## WXG-T-1293
 
-- **名称**：阶段2前置音频批2.8d-0B：心流巅峰/飞钟/新纪录3条真采样 · **状态**：✅ **完成（2026-12-15）**
-- **通道与用量**：ElevenLabs Sound Effects API（`eleven_text_to_sound_v2`，`mp3_44100_128`，3 次调用 3/3 成功）+ `gen-sfx.mjs --raw-lowpass --kbps 24 --raw-trim "sfx_powerup_sieve=3.2"` 烧入 `audioAssets.ts` 与 `asset-audit.json`，同步补齐 3 条确定性 G 大调 DSP 兜底配方并扩充码率降级链至 `24kbps`。
-- **新增 3 条真采样（`AUDIO_CLIP_TOTAL 29 → 32`，`systems-index.md` v2.26 六方原子批）**：
-  - `sfx_combo_fever`（456.9ms / 2.1 KB b64 / 19.7 KB PCM）：Lv4 匠心入微暖铜编钟与木琴共鸣和弦；
-  - `sfx_time_bonus`（480.0ms / 2.3 KB b64 / 20.7 KB PCM）：`+Xs` 飞钟命中闹钟清脆黄铜小铃 + 轻发条声；
-  - `sfx_new_best`（600.0ms / 2.7 KB b64 / 25.8 KB PCM）：结算新纪录胡桃木盖印 + 亮金竖琴短琶音。
-- **预算与机验**：全 29 条 SFX 实录轨 100% 全长保留，实测 base64 = **`93.2 KB / 120 KB`**（余 26.8 KB）、估算解码 PCM = **`911.7 KB / 1228.8 KB`**（余 317.1 KB）；`framework:sync` 同步 3 件 Cocos 镜像、`check:frozen-values` OK、音频 4 套件 **109/109 PASS**（含 S8 `CORE_RITUAL` 与 S9 截伤门）；已同步更新 `WXG-T-1291` 包 D1 规格直接消费。
+- **名称**：阶段2前置音频批2.8d-0B：心流巅峰/飞钟/新纪录3条真采样 · **状态**：✅ **完成（2026-12-15 · 定稿 = 版本 C / v3）**
+- **通道与用量**：ElevenLabs Sound Effects API（`eleven_text_to_sound_v2`，`mp3_44100_128`，按真实场景自然长度 `0.9–1.5s` 生成后经 `ffmpeg` 按 `>-42 dBFS` 实声边界精裁 + `-16 dBFS / TP -1.5 dB` 归一，确保文件时长与实声一致，有效声占比 92–99%，零首尾空耗）+ `gen-sfx.mjs --raw-lowpass --kbps 24 --raw-trim "sfx_powerup_sieve=3.2"` 烧入 `audioAssets.ts` 与 `asset-audit.json`。
+- **定稿 3 条真采样（`AUDIO_CLIP_TOTAL 29 → 32`，`systems-index.md` v2.26 六方原子批，用户 2026-12-15 试听确认 v3）**：
+  - `sfx_combo_fever`（**725.0 ms** / 3.2 KB b64 / 31.2 KB PCM）：Lv4 暖木马林巴急速上行 + 亮金钢片琴/风铃绽放（G 大调）；
+  - `sfx_time_bonus`（**365.0 ms** / 1.8 KB b64 / 15.7 KB PCM）：`+Xs` 飞钟命中闹钟清亮上行双音钢片琴「叮-叮」（D5→G5）；
+  - `sfx_new_best`（**1020.2 ms** / 4.4 KB b64 / 43.9 KB PCM）：结算新纪录扎实木印章盖定 + 四音铝板琴/马林巴凯旋和弦（G 大调）。
+- **预算与机验**：全 29 条 SFX 实录轨 100% 全长保留，实测 base64 = **`95.6 KB / 120 KB`**（余 24.4 KB）、估算解码 PCM = **`936.4 KB / 1228.8 KB`**（余 292.4 KB）；`framework:sync` 同步 Cocos 镜像、`check:frozen-values` OK、音频 4 套件 **109/109 PASS**（含 S8 `CORE_RITUAL` 与 S9 截伤门）、全仓 `pnpm run verify` 26/26 全绿。

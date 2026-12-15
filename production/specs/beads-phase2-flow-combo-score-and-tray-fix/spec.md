@@ -9,7 +9,7 @@
   - `games/beads/design/gdd/systems-index.md` §3.10 / §3.11（本单顺延至 **v2.27**：修订 D6 结算展示关卡分、新增普通关 `FLOW_COMBO_*` 四阶递减连击与 `LEVEL_SCORE_*` 新版 C7 关卡分常量、抬升 `SETTLE_SCORE_MAX`；注：v2.26 `AUDIO_CLIP_TOTAL = 32` 已由前置声音批 `WXG-T-1293` 落地）
   - **前置已落库资产（直接消费，禁止再改生图/烧音）**：
     - `WXG-T-1292`（`2.8d-0A` Figma MCP 暖木 UI 切图）：`games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/{ui_combo_plaque_wood_9s.png,ui_combo_plaque_gold_9s.png,ui_badge_new_best.png}`（本单拷入 `games/beads/cocos/assets/textures/` 并接入 `DIALOG_CONTENT_TEXTURES` + `BITMAP_ASSETS` 走 `menuBitmapReady` 双腿；`ui_curtain_linen.jpg` 留归包 D2）
-    - `WXG-T-1293`（`2.8d-0B` ElevenLabs 真采样）：`AUDIO_CLIP_COMBO_FEVER`（`sfx_combo_fever`）、`AUDIO_CLIP_TIME_BONUS`（`sfx_time_bonus`）、`AUDIO_CLIP_NEW_BEST`（`sfx_new_best`）已于 `AUDIO_CLIP_TOTAL = 32` 烧入 `audioAssets.ts`（93.2 KB / 120 KB），本单直接接线派发！
+    - `WXG-T-1293`（`2.8d-0B` ElevenLabs 真采样 v3）：`AUDIO_CLIP_COMBO_FEVER`（`sfx_combo_fever`）、`AUDIO_CLIP_TIME_BONUS`（`sfx_time_bonus`）、`AUDIO_CLIP_NEW_BEST`（`sfx_new_best`）已于 `AUDIO_CLIP_TOTAL = 32` 烧入 `audioAssets.ts`（95.6 KB / 120 KB），本单直接接线派发！
   - `games/beads/design/gdd/score-combo.md`、`games/beads/design/ux/ux-spec.md` §3.4 / §5、`docs/architecture/ui-architecture-beads.md` §12（登记 `clear` 单态金样变更）
   - `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` & `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`
   - 知识库必读：`K-052`（动效时长影响事件帧即玩法时序）、`K-167`（干净 detached worktree 官采金样两遍自证）、`K-186`（整体缩放统一换算器）、`K-249`（固定槽位池满优先回收已到期槽）、`K-253`（金样 rig 位图可达性）

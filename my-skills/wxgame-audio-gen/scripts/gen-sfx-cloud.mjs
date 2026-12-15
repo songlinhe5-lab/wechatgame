@@ -105,9 +105,9 @@ export const PROMPTS = {
   sfx_powerup_iron: { prompt: 'warm copper iron pressing gently onto wooden craft beads, soft brief steam whoosh followed by a tiny warm chime in G major, clearly audible, dry close recording, no music', seconds: 0.8 },
   sfx_powerup_sieve: { prompt: 'small woven bamboo sieve shaking craft beads softly, crisp rattling beads settling into wood tray, clearly audible, dry close recording, no music', seconds: 0.8 },
   sfx_powerup_brush: { prompt: 'soft straw bristle craft brush sweeping smoothly across wooden bead board ending with a gentle warm sparkle chime, clearly audible, dry close recording, no music', seconds: 0.8 },
-  sfx_combo_fever: { prompt: 'warm bronze chime bell chord rising in G major with wooden marimba resonance, rich celebratory craft flourish, clearly audible, dry close recording, no music', seconds: 0.5 },
-  sfx_time_bonus: { prompt: 'crisp bright brass workshop bell ding followed by a tiny wooden clockwork click in G major, clearly audible, dry close recording, no music', seconds: 0.5 },
-  sfx_new_best: { prompt: 'solid warm wooden craft stamp thud followed immediately by a sparkling golden celesta harp arpeggio in G major, clearly audible, dry close recording, no music', seconds: 0.6 },
+  sfx_combo_fever: { prompt: 'energetic ascending four-note warm wooden marimba arpeggio building into a radiant golden celesta and sparkling wind chime flourish in G major, joyful game combo fever power-up burst, crisp attack, rich warm resonance, clearly audible, dry close studio recording, no background music', seconds: 1.2 },
+  sfx_time_bonus: { prompt: 'bright sparkling ascending two-note celesta bell chime ding-ding in G major rising from D5 to G5, joyful rewarding extra time gained mobile game UI pickup sound, clean musical chime resonance, clearly audible, dry close studio recording, no background music', seconds: 0.9 },
+  sfx_new_best: { prompt: 'satisfying crisp wooden stamp impact followed immediately by a joyous triumphant four-note ascending glockenspiel and warm marimba victory fanfare in G major ending on a bright sparkling chord, new high score celebration game sound effect, clearly audible, dry close studio recording, no background music', seconds: 1.5 },
 };
 
 const ids = flag('--all')

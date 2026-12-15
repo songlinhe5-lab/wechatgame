@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "ab5ca61b11be4974bac9d9c6d04346c9a6c28cd5f2d337cc3bcb4b82b347f6d2",
+      "sha256": "2f5e2944164290b6834425b9836d50f53f500eaa22a5ce6283f267f7effbf619",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 600515 16877 normal",
+          "summary": "1 production/TASKS-DETAIL.md 600629 16877 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "8e4731e7df9a1ad175b2f80891e203a169a65572262a99fc4420b3edc471d775",
+      "sha256": "51c940696f5ecebc5e57f9917f7260fa6825522dcbe6f4bc5979719b10ba9a3a",
       "tier": "normal",
       "sections": [
         {
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16877 行 / 600515 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16877 行 / 600629 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -28581,9 +28581,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-events.md",
-      "tokens": 15762,
+      "tokens": 15791,
       "lines": 237,
-      "sha256": "7d1274bc57f286e4be5eb5686242db9fab02d27f1847ceff8994ce8d7dd29416",
+      "sha256": "9d9d5b787d5e1a8d7aceb7c9b0acbf709ef5b89bfb3d229186f256bf5d6ea930",
       "tier": "normal",
       "sections": [
         {
@@ -28591,7 +28591,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 238,
-          "tokens": 15748,
+          "tokens": 15777,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.1 · 任务号 WXG-T-083（GAP-05）；§4 判",
           "keywords": [
             "§4",
@@ -28623,7 +28623,7 @@
           "level": 2,
           "startLine": 26,
           "endLine": 89,
-          "tokens": 4670,
+          "tokens": 4699,
           "summary": "✅ §5 行数变更（WXG-T-128，2026-09-16 裁定；2026-09-17 WXG-T-152 已原子落码",
           "keywords": [
             "§5",
@@ -28776,9 +28776,9 @@
     },
     {
       "path": "games/beads/design/audio/audio-spec.md",
-      "tokens": 19854,
+      "tokens": 19898,
       "lines": 426,
-      "sha256": "4a64a4cca3c8780eb8fba752bd467418c05da396be39938a21a34ea06dcb15a2",
+      "sha256": "434b7229bdd7ed82e93087477bdb6d3094f78f4134c185ed4c90da20fba4f037",
       "tier": "normal",
       "sections": [
         {
@@ -28786,7 +28786,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 427,
-          "tokens": 19842,
+          "tokens": 19886,
           "summary": "项目：games/beads（拼豆填色消除）· 版本 v1.6 · 任务号 WXG-T-1212（v1.6 = 2026",
           "keywords": [
             "Audio",
@@ -28979,7 +28979,7 @@
           "level": 2,
           "startLine": 146,
           "endLine": 300,
-          "tokens": 7927,
+          "tokens": 7971,
           "summary": "",
           "keywords": [
             "Implementation",
@@ -29023,7 +29023,7 @@
           "level": 3,
           "startLine": 233,
           "endLine": 273,
-          "tokens": 2564,
+          "tokens": 2608,
           "summary": "纪律：下表结构（波形候选/包络段/滤波类型）为规格裁决；所有数值（基频 Hz、attack/decay ms、增益、截止",
           "keywords": [
             "[TODO]",
@@ -81882,9 +81882,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 600515,
+      "tokens": 600629,
       "lines": 16877,
-      "sha256": "f094c48ac6fe97403a8d647f1e71c6a96705630d01f672b5abd5426a17ae5d1d",
+      "sha256": "8e93a93f9d4c3da522553205b162616521a43003fda0e7abb6f5b30366851520",
       "tier": "normal",
       "sections": [
         {
@@ -81892,7 +81892,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 16878,
-          "tokens": 600498,
+          "tokens": 600612,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102649,8 +102649,8 @@
           "level": 2,
           "startLine": 16858,
           "endLine": 16868,
-          "tokens": 427,
-          "summary": "名称：阶段2前置美术批2.8d-0A：心流铜牌/锻金匾/新纪录章/亚麻帘4件 · 状态：✅ 完成（2026-12-15）",
+          "tokens": 473,
+          "summary": "名称：阶段2前置美术批2.8d-0A：心流铜牌/锻金匾/新纪录章/亚麻帘4件 · 状态：✅ 完成（2026-12-15 ",
           "keywords": [
             "WXG"
           ]
@@ -102660,8 +102660,8 @@
           "level": 2,
           "startLine": 16869,
           "endLine": 16878,
-          "tokens": 390,
-          "summary": "名称：阶段2前置音频批2.8d-0B：心流巅峰/飞钟/新纪录3条真采样 · 状态：✅ 完成（2026-12-15）",
+          "tokens": 459,
+          "summary": "名称：阶段2前置音频批2.8d-0B：心流巅峰/飞钟/新纪录3条真采样 · 状态：✅ 完成（2026-12-15 · 定",
           "keywords": [
             "WXG"
           ]
@@ -145723,9 +145723,9 @@
     },
     {
       "path": "production/specs/beads-phase2-flow-combo-score-and-tray-fix/spec.md",
-      "tokens": 7577,
+      "tokens": 7578,
       "lines": 255,
-      "sha256": "f9ae5f704a32281f0ac2aee455cdb495e757df9ce32e476ce481953e9c2c327f",
+      "sha256": "b21e306477dd611f1fe3d4d9440384c9dfb17d1b12f8d19150128f9bb8a42450",
       "tier": "normal",
       "sections": [
         {
@@ -145733,7 +145733,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 256,
-          "tokens": 7541,
+          "tokens": 7542,
           "summary": "Feature: beads-phase2-flow-combo-score-and-tray-fix",
           "keywords": [
             "Spec",

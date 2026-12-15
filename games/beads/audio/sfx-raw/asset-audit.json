@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15 03:12:23",
+  "generatedAt": "2026-12-15 04:05:20",
   "assetSr": 22050,
   "kbps": 24,
   "clips": {
@@ -212,26 +212,26 @@
       "kbps": 24
     },
     "sfx_combo_fever": {
-      "srcMs": 456.9,
-      "outMs": 456.9,
-      "peak": 0.6591,
-      "rms": 0.1044,
+      "srcMs": 725,
+      "outMs": 725,
+      "peak": 0.595,
+      "rms": 0.1148,
       "sr": 22050,
       "kbps": 24
     },
     "sfx_time_bonus": {
-      "srcMs": 480,
-      "outMs": 480,
-      "peak": 0.1511,
-      "rms": 0.0211,
+      "srcMs": 365,
+      "outMs": 365,
+      "peak": 0.7066,
+      "rms": 0.1291,
       "sr": 22050,
       "kbps": 24
     },
     "sfx_new_best": {
-      "srcMs": 600,
-      "outMs": 600,
-      "peak": 0.4418,
-      "rms": 0.1305,
+      "srcMs": 1020.2,
+      "outMs": 1020.2,
+      "peak": 0.5541,
+      "rms": 0.0884,
       "sr": 22050,
       "kbps": 24
     }
