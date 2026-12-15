@@ -735,13 +735,136 @@ export const SETTLE_RATIO_SCALE = 1000;
 export const SETTLE_POWERUP_PENALTY = 50;
 export const SETTLE_NO_EXPAND_BONUS = 200;
 /**
- * C7 结算分（品质分）理论上限 = `STAR_MAX × SETTLE_STAR_WEIGHT + SETTLE_RATIO_SCALE
- * + SETTLE_NO_EXPAND_BONUS`（= 4200）。
- * 消费方：存档 `settleBestByUid` 的逐值钳制上界（ADR-0035 §3.2.1 ①「品质分单榜」）。
- * ⛔ 本值不写死 4200：权重任一变化必须同步跟上。
+ * `[WXG-T-1291 · v2.26]` 抬升单关历史最高分钳制上界（旧值 4200 = C7 四项权重派生上限）。
+ * 消费方：存档 `settleBestByUid` 的逐值钳制上界（兼容 0–4200 老档无损保留）。
  */
-export const SETTLE_SCORE_MAX =
-  STAR_MAX * SETTLE_STAR_WEIGHT + SETTLE_RATIO_SCALE + SETTLE_NO_EXPAND_BONUS;
+export const SETTLE_SCORE_MAX = 999999;
+
+// ──────────────────────────────── [WXG-T-1291 · v2.26] 心流四阶递减连击 + 关卡工坊分（§3.10）
+/** 普通关动作拍四阶阈值（Lv1 顺手 / Lv2 一气呵成 / Lv3 行云流水 / Lv4 匠心入微 Fever）。 */
+export const FLOW_COMBO_TIERS: readonly number[] = Object.freeze([3, 6, 10, 15]);
+/** 对应 Lv0..Lv4 衰减窗口（秒），越高级越难维持。 */
+export const FLOW_COMBO_WINDOWS_S: readonly number[] = Object.freeze([3.2, 3.0, 2.4, 1.9, 1.5]);
+/** 对应 Lv0..Lv4 关卡落珠分倍率（封顶 ×5.0）。 */
+export const FLOW_COMBO_MULTIPLIERS: readonly number[] = Object.freeze([1.0, 1.5, 2.5, 4.0, 5.0]);
+/** 盘→托取回在活跃连击期内至多续 1 次当前档窗口的 40%（封顶当前档窗口，零增 streak）。 */
+export const FLOW_COMBO_RETRIEVE_EXTEND_RATIO = 0.4;
+/** 盘内直填精准落子单拍得分加成。 */
+export const FLOW_COMBO_DIRECT_FILL_MUL = 1.2;
+/** Lv3 首次达成奖励时间（秒）。 */
+export const FLOW_COMBO_BONUS_SEC_LV3 = 4;
+/** Lv4 首次达成奖励时间（秒）。 */
+export const FLOW_COMBO_BONUS_SEC_LV4 = 6;
+/** Lv4 之后每 +5 拍触发里程碑（20 / 25 / 30…）。 */
+export const FLOW_COMBO_MILESTONE_STEP = 5;
+/** Lv4 里程碑奖励时间（秒）。 */
+export const FLOW_COMBO_MILESTONE_BONUS_SEC = 3;
+
+/** 普通关单颗归位基础分。 */
+export const LEVEL_SCORE_PER_BEAD = 100;
+/** 结算余时占比速度奖满额。 */
+export const LEVEL_SCORE_SPEED_SCALE = 1500;
+/** 3★ 满星技艺奖。 */
+export const LEVEL_SCORE_STAR3_BONUS = 1000;
+/** 零道具无瑕技艺奖。 */
+export const LEVEL_SCORE_NO_POWERUP_BONUS = 500;
+/** 未扩托盘技艺奖。 */
+export const LEVEL_SCORE_NO_EXPAND_BONUS = 300;
+/** 从容一局（1★ 封顶）关卡分系数。 */
+export const LEVEL_SCORE_CALM_MUL = 0.5;
+/** 关卡难度系数（`level.tier` 0=简单 / 1=中等 / 2=难 / 3=超难）。 */
+export const LEVEL_SCORE_TIER_MULS: readonly number[] = Object.freeze([1.0, 1.25, 1.55, 1.9]);
+/** Boss 关难度系数（覆盖 `tier` 系数）。 */
+export const LEVEL_SCORE_BOSS_MUL = 2.2;
+/** 进场选档挑战乘区（1★=1.0 / 2★=1.15 / 3★=1.3）。 */
+export const LEVEL_SCORE_CLOCK_MULS: readonly number[] = Object.freeze([1.0, 1.15, 1.3]);
+
+function clampIntRange(v: number, lo: number, hi: number): number {
+  if (!Number.isFinite(v)) return lo;
+  const n = Math.floor(v);
+  return n < lo ? lo : n > hi ? hi : n;
+}
+
+/** 动作拍 streak → 心流档位（0..4）：达到 `FLOW_COMBO_TIERS` 第 i 档 ⇒ i+1。 */
+export function flowComboTierForStreak(streak: number): number {
+  if (!Number.isFinite(streak)) return 0;
+  const n = Math.floor(streak);
+  let tier = 0;
+  for (let i = 0; i < FLOW_COMBO_TIERS.length; i++) {
+    if (n >= FLOW_COMBO_TIERS[i]!) tier = i + 1;
+  }
+  return tier;
+}
+
+/** 档位 → 当前窗口（秒）；`tier` 钳 `[0, 4]`。 */
+export function flowComboWindowForTier(tier: number): number {
+  const t = clampIntRange(tier, 0, FLOW_COMBO_WINDOWS_S.length - 1);
+  return FLOW_COMBO_WINDOWS_S[t]!;
+}
+
+/** 档位 → 落珠分倍率；`tier` 钳 `[0, 4]`。 */
+export function flowComboMultiplierForTier(tier: number): number {
+  const t = clampIntRange(tier, 0, FLOW_COMBO_MULTIPLIERS.length - 1);
+  return FLOW_COMBO_MULTIPLIERS[t]!;
+}
+
+/** 单拍心流落珠分（`placedCount × 100 × 倍率 ×（直填 ? 1.2 : 1）`，四舍五入）。 */
+export function computeFlowBeatPoints(placedCount: number, tier: number, isDirectFill: boolean): number {
+  const count = Number.isFinite(placedCount) ? Math.max(0, placedCount) : 0;
+  return Math.round(
+    count * LEVEL_SCORE_PER_BEAD * flowComboMultiplierForTier(tier) * (isDirectFill ? FLOW_COMBO_DIRECT_FILL_MUL : 1),
+  );
+}
+
+/** 关卡难度系数：Boss 覆盖 `LEVEL_SCORE_BOSS_MUL`，否则 `tier` 钳 `[0, 3]` 查表。 */
+export function levelDifficultyMultiplier(levelTier: number, isBoss: boolean): number {
+  if (isBoss) return LEVEL_SCORE_BOSS_MUL;
+  const t = clampIntRange(levelTier, 0, LEVEL_SCORE_TIER_MULS.length - 1);
+  return LEVEL_SCORE_TIER_MULS[t]!;
+}
+
+/** 进场选档挑战乘区：`entryTier` 钳 `[1, 3]` 查表。 */
+export function clockTierMultiplier(entryTier: number): number {
+  const t = clampIntRange(entryTier, 1, LEVEL_SCORE_CLOCK_MULS.length);
+  return LEVEL_SCORE_CLOCK_MULS[t - 1]!;
+}
+
+/** 普通关新版 C7「关卡工坊分」输入参数。 */
+export interface NormalLevelScoreParams {
+  readonly runPoints: number;
+  readonly stars: number;
+  readonly ratio: number;
+  readonly powerupsUsed: number;
+  readonly expandUsed: boolean;
+  readonly levelTier: number;
+  readonly isBoss: boolean;
+  readonly entryTier: number;
+  readonly calmMode: boolean;
+}
+
+/**
+ * `[WXG-T-1291 · v2.26]` 普通关新版 C7「关卡工坊分」：
+ * `round((连击落珠分 + 速度奖 + 技艺无瑕奖) × 难度系数 × 选档乘区)`，钳 `[0, SETTLE_SCORE_MAX]`。
+ */
+export function computeNormalLevelScore(params: NormalLevelScoreParams): number {
+  const runPoints = Number.isFinite(params.runPoints) ? Math.max(0, params.runPoints) : 0;
+  const ratio = Number.isFinite(params.ratio) ? Math.max(0, Math.min(1, params.ratio)) : 0;
+  const stars = Number.isFinite(params.stars) ? Math.max(0, params.stars) : 0;
+  const powerupsUsed =
+    Number.isFinite(params.powerupsUsed) && params.powerupsUsed > 0 ? Math.floor(params.powerupsUsed) : 0;
+  const raw =
+    runPoints +
+    Math.round(ratio * LEVEL_SCORE_SPEED_SCALE) +
+    (stars >= 3 ? LEVEL_SCORE_STAR3_BONUS : 0) +
+    (powerupsUsed <= 0 ? LEVEL_SCORE_NO_POWERUP_BONUS : 0) +
+    (!params.expandUsed ? LEVEL_SCORE_NO_EXPAND_BONUS : 0);
+  const mul =
+    levelDifficultyMultiplier(params.levelTier, params.isBoss) *
+    clockTierMultiplier(params.entryTier) *
+    (params.calmMode ? LEVEL_SCORE_CALM_MUL : 1);
+  const score = Math.round(raw * mul);
+  return score < 0 ? 0 : score > SETTLE_SCORE_MAX ? SETTLE_SCORE_MAX : score;
+}
 
 /** One sprint stage's mechanical parameters (C6 ladder rung). */
 export interface StageParams {

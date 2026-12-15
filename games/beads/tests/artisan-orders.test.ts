@@ -601,14 +601,15 @@ describe('[WXG-T-1231] Scenario 5（后半）· 结算木牌第 4 行四级排�
     expect(hintYText(cmds)).toBe('✦ 匠人徽记 · 行云流水');
   });
 
-  it('未达成订单（标题空）⇒ 既有三级排他逐字不变：从容 > 再快N秒 > 连击小字', () => {
-    const calm = renderClear({ mode: 'normal', calmMode: true, clearArtisanOrderTitle: '', clearStars: 1, clearMaxCombo: 5, revived: false });
+  it('未达成订单（标题空）⇒ 三级排他不变：从容 > 再快N秒 > 连击小字（心流阈值 6/10/15）', () => {
+    const calm = renderClear({ mode: 'normal', calmMode: true, clearArtisanOrderTitle: '', clearStars: 1, clearMaxCombo: 6, revived: false });
     expect(hintYText(calm)).toBe(CALM_SETTLE_HINT);
-    const gap = renderClear({ mode: 'normal', calmMode: false, clearArtisanOrderTitle: '', clearStars: 1, clearMaxCombo: 5, revived: false });
+    const gap = renderClear({ mode: 'normal', calmMode: false, clearArtisanOrderTitle: '', clearStars: 1, clearMaxCombo: 6, revived: false });
     expect(hintYText(gap)).toMatch(/^再快.+可得2★$/);
-    const combo = renderClear({ mode: 'normal', calmMode: false, clearArtisanOrderTitle: '', clearStars: 3, clearMaxCombo: 5, revived: false });
-    expect(hintYText(combo)).toBe('一气呵成 ×5');
-    const none = renderClear({ mode: 'normal', calmMode: false, clearArtisanOrderTitle: '', clearStars: 3, clearMaxCombo: 1, revived: false });
+    const combo = renderClear({ mode: 'normal', calmMode: false, clearArtisanOrderTitle: '', clearStars: 3, clearMaxCombo: 6, revived: false });
+    expect(hintYText(combo)).toBe('一气呵成 ×6');
+    // `[WXG-T-1291 · spec §3.3]` 新阈值 `< 6` ⇒ 零第 4 行连击字（低档 5 不再出字）。
+    const none = renderClear({ mode: 'normal', calmMode: false, clearArtisanOrderTitle: '', clearStars: 3, clearMaxCombo: 5, revived: false });
     expect(hintYText(none), '低档连击 ⇒ 零命令').toBe('');
   });
 });

@@ -149,6 +149,12 @@ export interface BeadsSave extends SaveDocument {
    * - v6 新增 ⇒ `SAVE_VERSION` 5→6 + `migrateV5ToV6`（只升版本、旧档透传）。
    */
   settleBestByUid: Record<string, number>;
+  /**
+   * `[WXG-T-1291 · v2.26]` 每关历史最高连击拍（可选稀疏账，单值钳 `[0, 9999]`）。
+   * - 键 = 关卡稳定身份 token（同 `settleBestByUid` 轴）；值 = 该关历史最高动作拍连击。
+   * - 缺省归 `{}`（老档无损兼容）；`SAVE_VERSION` 维持 `7`（只加可选字段不升版）。
+   */
+  bestComboByUid?: Record<string, number>;
   /** [WXG-T-1186] 首通纪念稀疏账；老档已通关关无条目 ⇒ 展示降级文案。 */
   firstClearByUid: Record<string, FirstClearRecord>;
   /** S9 audio toggles (save-progress §2.2; written on every switch). */
@@ -261,6 +267,8 @@ export function defaultBeadsSave(): BeadsSave {
     starsByUid: {},
     // v6 品质分最佳账：出厂/未通关 = 空映射（稀疏账，⛔ 不稠密补 0）。
     settleBestByUid: {},
+    // `[WXG-T-1291 · v2.26]` 每关历史最高连击稀疏账：出厂为空映射（不升 SAVE_VERSION）。
+    bestComboByUid: {},
     // v7：首通纪念账出厂为空（稀疏，⛔ 不稠密补 0 / 不伪造老档首通）。
     firstClearByUid: {},
     settings: {
@@ -414,6 +422,13 @@ function clampSettleScore(value: unknown): number {
   return Math.max(0, Math.min(SETTLE_SCORE_MAX, Math.floor(value)));
 }
 
+/** `[WXG-T-1291]` 最高连击单值钳：非有限数 → 0；小数向下取整；再钳 `[0, 9999]`。 */
+export const BEST_COMBO_MAX = 9999;
+function clampBestCombo(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
+  return Math.max(0, Math.min(BEST_COMBO_MAX, Math.floor(value)));
+}
+
 interface StarLedger {
   readonly stars: Record<string, number>;
   /** 档内**有条目**、当前关表对不上号 ⇒ 逐条作废的条数（= `I3`「可枚举」的丢弃维，DEC-9）。 */
@@ -535,6 +550,33 @@ function normalizeSettleBestLedger(
       continue;
     }
     const value = clampSettleScore(doc[key]);
+    if (value !== doc[key]) changed = true;
+    if (value > 0) out[key] = value;
+  }
+  return { scores: out, changed };
+}
+
+/** `[WXG-T-1291 · v2.26]` 每关历史最高连击稀疏账逐条归一（同品质分账判例）。 */
+function normalizeBestComboLedger(
+  raw: Record<string, unknown>,
+  levelKeys: readonly string[],
+): { readonly scores: Record<string, number>; readonly changed: boolean } {
+  const out: Record<string, number> = {};
+  const doc = raw['bestComboByUid'];
+  if (!isRecord(doc)) return { scores: out, changed: true };
+  const ids = new Set<string>();
+  for (let i = 0; i < levelKeys.length; i += 1) {
+    if (levelKeys[i] !== '') ids.add(levelKeys[i]);
+  }
+  let changed = false;
+  const keys = Object.keys(doc);
+  for (let i = 0; i < keys.length; i += 1) {
+    const key = keys[i];
+    if (!ids.has(key)) {
+      changed = true;
+      continue;
+    }
+    const value = clampBestCombo(doc[key]);
     if (value !== doc[key]) changed = true;
     if (value > 0) out[key] = value;
   }
@@ -672,6 +714,7 @@ export function normalizeBeadsSave(
 
   const ledger = normalizeStarLedger(raw, levelKeys);
   const settleLedger = normalizeSettleBestLedger(raw, levelKeys);
+  const bestComboLedger = normalizeBestComboLedger(raw, levelKeys);
   const firstClearLedger = normalizeFirstClearLedger(raw, levelKeys);
   // 旧位置型数组与**旧数值指针**都必须在写回时物理消失（DEC-1「⛔ 双轨」/ M-19）。
   const staleKeys: string[] = [];
@@ -708,6 +751,7 @@ export function normalizeBeadsSave(
     sprintBestStage: num(raw['sprintBestStage'], 0),
     starsByUid: ledger.stars,
     settleBestByUid: settleLedger.scores,
+    bestComboByUid: bestComboLedger.scores,
     firstClearByUid: firstClearLedger.records,
     settings: normalizeSettings(rawSettings),
   };
@@ -724,6 +768,8 @@ export function normalizeBeadsSave(
     ledger.changed ||
     // 品质分账（v6）：同族口径 —— 孤儿 / 钳正 / 非记录形态任一即需写回一次。
     settleLedger.changed ||
+    // 最高连击账（v2.26）：同族口径（老档缺字段 ⇒ 补写回一次）。
+    bestComboLedger.changed ||
     firstClearLedger.changed ||
     staleKeys.length > 0 ||
     rawSettings === undefined ||

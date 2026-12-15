@@ -12,7 +12,7 @@
  * 三层不混：本文件只证 **game 层**事件与快照（`[Node]`）；观感与真机档分别留 `[B]`/`[R]`。
  */
 import { describe, it, expect } from 'vitest';
-import { COMBO_MILESTONE_STEP, COMBO_STREAK_TIERS, COMBO_WINDOW_S } from '../src/config/tuning.js';
+import { FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS, FLOW_COMBO_WINDOWS_S } from '../src/config/tuning.js';
 import { createBeadsHarness, placeColor, simpleTestLevel } from './helpers.js';
 
 /**
@@ -54,7 +54,7 @@ function fillableCells(h: ReturnType<typeof mk>): { row: number; col: number }[]
 }
 
 describe('归位连击（普通模式 · 纯感官）', () => {
-  it('档位 = COMBO_STREAK_TIERS 且 multiplier 恒 1（⛔ 不乘倍率）；+3 里程碑 streak = 门槛 + 3k', () => {
+  it('档位 = FLOW_COMBO_TIERS 且 multiplier 恒 1（⛔ 不乘倍率）；Lv4 后 +5 里程碑 streak = 15 + 5k', () => {
     const h = mk('combo-tiers');
     const cells = fillableCells(h);
     const tiers: number[] = [];
@@ -67,20 +67,20 @@ describe('归位连击（普通模式 · 纯感官）', () => {
       for (; seen < ups.length; seen++) {
         const up = ups[seen]!;
         expect(up.multiplier, '普通模式无倍率语义').toBe(1);
-        const gate = COMBO_STREAK_TIERS[up.tier - 1]!;
+        const gate = FLOW_COMBO_TIERS[up.tier - 1]!;
         if (up.streak === gate) {
           tiers.push(up.tier); // 升档事件：streak 恰为门槛值。
         } else {
-          // [WXG-T-1286 · v2.24] `+3` 里程碑（kind2）：只在高档、streak = Lv3 门槛 + 3k。
-          expect(up.tier, '里程碑只在高档').toBe(3);
-          expect(up.streak, '里程碑越过 Lv3 门槛').toBeGreaterThan(COMBO_STREAK_TIERS[2]!);
-          expect((up.streak - COMBO_STREAK_TIERS[2]!) % COMBO_MILESTONE_STEP, '里程碑步进恰 +3').toBe(0);
+          // `[WXG-T-1291 · v2.26]` Lv4 后 `+5` 里程碑（kind2）：只在高档、streak = 15 + 5k。
+          expect(up.tier, '里程碑只在 Lv4').toBe(4);
+          expect(up.streak, '里程碑越过 Lv4 门槛').toBeGreaterThan(FLOW_COMBO_TIERS[3]!);
+          expect((up.streak - FLOW_COMBO_TIERS[3]!) % FLOW_COMBO_MILESTONE_STEP, '里程碑步进恰 +5').toBe(0);
         }
       }
     }
 
-    // 连续正确落子跨满三档（阈值 2 / 4 / 7），且全程不断连。
-    expect(tiers).toEqual([1, 2, 3]);
+    // 连续正确落子跨满四档（阈值 3 / 6 / 10 / 15），且全程不断连。
+    expect(tiers).toEqual([1, 2, 3, 4]);
     expect(h.count('combo:break')).toBe(0);
   });
 
@@ -125,11 +125,13 @@ describe('归位连击（普通模式 · 纯感官）', () => {
     const cells = fillableCells(h);
     placeCorrect(h, cells[0]!.row, cells[0]!.col);
 
-    // 未超窗前推进 ⇒ 不断连（留 0.5 s 余量：`placeCorrect` 自己已推了 1 帧）。
-    h.advance(COMBO_WINDOW_S - 0.5);
+    // 未超窗前推进 ⇒ 不断连（streak 1 属 Lv0，窗口 = `FLOW_COMBO_WINDOWS_S[0]` = 3.2s；
+    // `placeCorrect` 自己已推进 0.17s，留 0.5 s 余量 ⇒ 总 2.87s < 3.2s）。
+    const windowS = FLOW_COMBO_WINDOWS_S[0]!;
+    h.advance(windowS - 0.5);
     expect(h.count('combo:break')).toBe(0);
 
-    // 越窗 ⇒ timeout 断连恰一次（⛔ 不卡浮点边界：总推进 5.1 s > 窗口 5 s）。
+    // 越窗 ⇒ timeout 断连恰一次（⛔ 不卡浮点边界：总推进 3.47s > 窗口 3.2s）。
     h.advance(0.6);
     expect(h.count('combo:break')).toBe(1);
     expect(h.last<{ reason: string }>('combo:break')?.reason).toBe('timeout');
@@ -146,11 +148,12 @@ describe('归位连击（普通模式 · 纯感官）', () => {
     // ⛔ 不用 `retryLevel()`：它要求相位 = `game-over`，且 normal 模式下还要过体力闸门）。
     h.game.goToLevel(0);
     expect(h.count('combo:break')).toBe(breaks);
-    // 重开后从 streak 1 起算 ⇒ 第 2 颗才升 tier 1（第 1 颗不得发事件）。
+    // 重开后从 streak 1 起算 ⇒ 第 3 颗才升 tier 1（前 2 颗不得发事件）。
     const after = fillableCells(h);
     placeCorrect(h, after[0]!.row, after[0]!.col);
-    expect(h.count('combo:up')).toBe(ups);
     placeCorrect(h, after[1]!.row, after[1]!.col);
+    expect(h.count('combo:up')).toBe(ups);
+    placeCorrect(h, after[2]!.row, after[2]!.col);
     expect(h.count('combo:up')).toBe(ups + 1);
   });
 });

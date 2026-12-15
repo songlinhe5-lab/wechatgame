@@ -23,6 +23,7 @@ import {
   FLIGHT_POOL_MAX,
   IMPACT_POOL_MAX,
   COMBO_TOAST_POOL_MAX,
+  TIME_FLY_POOL_MAX,
   POWERUP_FREE_USES,
   GROUP_LAND_MAX,
   SOLVER_MAX_CELLS,
@@ -258,6 +259,16 @@ export interface BeadsSnapshot {
   stageIndex: number;
   sprintBestScore: number;
   isNewBest: boolean;
+  /**
+   * `[WXG-T-1291 · v2.26 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame`
+   * 归位连击字段 ⇒ play 片，由 `projectPlayShard` 写出）。非 normal 模式恒 `0 / 0 / 1 / 0`。
+   * - `flowComboStreak`：当前活跃连击拍；`flowComboTier`：`0..4`；
+   * - `flowComboMultiplier`：`1..5`；`flowComboWindowRatio`：剩余窗 / 当前档满窗（`0..1`）。
+   */
+  flowComboStreak: number;
+  flowComboTier: number;
+  flowComboMultiplier: number;
+  flowComboWindowRatio: number;
 
   /** Stage geometry for hit-testing-agnostic rendering (§3.3 derivation). */
   gridLeft: number;
@@ -388,6 +399,16 @@ export interface BeadsSnapshot {
    * 续时局还会漏掉加时。
    */
   clearElapsed: number;
+  /**
+   * `[WXG-T-1291 · v2.26 · spec §3.4]` 结算面板新版关卡工件分投影（面板片）：
+   * `clearScore` = 本局关卡总分（普通/每日结算投影）；`clearIsNewBest` = 是否刷新本关纪录
+   * （仅 normal）；`clearDifficultyMul` = 难度 × 选档综合倍率（仅 normal，其余 1）；
+   * `clearPanelAgeMs` = 结算面板打开后经过 ms（驱动 360ms 数字滚动与星屑，静态默认帧 0）。
+   */
+  clearScore: number;
+  clearIsNewBest: boolean;
+  clearDifficultyMul: number;
+  clearPanelAgeMs: number;
   /**
    * `[WXG-T-1230]` 结算木牌第 4 行连击小字的数据源：本局（普通关）最高归位连击峰值。
    * 仅登记于 `PANEL_SHARD_FIELDS`（⛔ 不进 play 片）⇒ 局内 HUD 结构性拿不到（守 D6）；
@@ -703,6 +724,11 @@ export interface BeadsSnapshot {
   comboToastCols: number[];
   comboToastProgress: number[];
   /**
+   * `[WXG-T-1291 · v2.26 · spec §3.4]` 飘字本拍心流跳分（与 `comboToast*` 并列，定长
+   * `COMBO_TOAST_POOL_MAX`，尾槽归 0 ⇒ 静态默认帧零漂移；真源 = `FeedbackFx`）。
+   */
+  comboToastPoints: number[];
+  /**
    * [WXG-T-1286 · spec §3.4] 高档续连微脉冲单槽（Lv2/Lv3 续连轻量光环，200ms）。
    * `-1` = 非激活；静态默认帧 `progress = 0` ⇒ 零图元零漂移。
    */
@@ -710,6 +736,23 @@ export interface BeadsSnapshot {
   comboPulseTier: number;
   comboPulseRow: number;
   comboPulseCol: number;
+  /**
+   * `[WXG-T-1291 · v2.26 · spec §3.4]` 通用 `+Xs` 飞钟定长池（`TIME_FLY_POOL_MAX = 4`，
+   * 真源 = `FeedbackFx` ⇒ FX 分片）。活跃槽紧凑前置，尾槽 `seconds = 0 / reason = 0 /
+   * rows = -1 / cols = -1 / progress = 0`（静态默认帧零图元零漂移）。
+   * `reason`：0 = 清色奖秒、1 = 心流连击加时（view 依此叠外环区分）。
+   */
+  timeFlyCount: number;
+  timeFlySeconds: number[];
+  timeFlyReason: number[];
+  timeFlyRows: number[];
+  timeFlyCols: number[];
+  timeFlyProgress: number[];
+  /**
+   * `[WXG-T-1291 · v2.26 · spec §3.4]` 倒计时胶囊弹跳进度（`0..1`，0 = 未弹跳；
+   * 飞钟到点触发，`TIMER_BOUNCE_MS` 到点归零；view 侧 `timerBounceScale` 单峰缩放）。
+   */
+  timerBounceProgress: number;
   /**
    * `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 免费「寻珠指路」钮冷却进度（0..1 归一，
    * 真源 = `BeadsGame._locateCooldownMs` / `LOCATE_HINT_COOLDOWN_MS` ⇒ play 片）。
@@ -822,6 +865,11 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     stageIndex: 0,
     sprintBestScore: 0,
     isNewBest: false,
+    // `[WXG-T-1291]` 心流连击投影初值（非激活 ⇒ 0/0/1/0，静态默认帧零图元）。
+    flowComboStreak: 0,
+    flowComboTier: 0,
+    flowComboMultiplier: 1,
+    flowComboWindowRatio: 0,
     onboarding: false,
     onboardingStep: -1,
     hintRow: -1,
@@ -851,6 +899,11 @@ function createPanelShard(): SnapshotPanel {
     clearStarsShown: 0,
     clearStarPopScale: 1,
     clearElapsed: 0,
+    // `[WXG-T-1291]` 结算关卡分 / 新纪录 / 难度倍率 / 面板年龄（默认帧全中性，零图元）。
+    clearScore: 0,
+    clearIsNewBest: false,
+    clearDifficultyMul: 1,
+    clearPanelAgeMs: 0,
     clearMaxCombo: 0, // [WXG-T-1230] 连击小字数据源初值 0（< 4 ⇒ 零命令，默认态零漂移）。
     clearArtisanOrderTitle: '', // [WXG-T-1231] 匠人订单行数据源初值 ''（零命令，默认态零漂移）。
     clearArtisanOrderFirst: false,
@@ -1033,10 +1086,19 @@ function createFxShard(): SnapshotFx {
     comboToastRows: new Array<number>(COMBO_TOAST_POOL_MAX).fill(-1),
     comboToastCols: new Array<number>(COMBO_TOAST_POOL_MAX).fill(-1),
     comboToastProgress: new Array<number>(COMBO_TOAST_POOL_MAX).fill(0),
+    comboToastPoints: new Array<number>(COMBO_TOAST_POOL_MAX).fill(0),
     comboPulseProgress: 0,
     comboPulseTier: 0,
     comboPulseRow: -1,
     comboPulseCol: -1,
+    // `[WXG-T-1291]` 通用 +Xs 飞钟池（定长 4 槽预分配）+ 胶囊弹跳（初始全空）。
+    timeFlyCount: 0,
+    timeFlySeconds: new Array<number>(TIME_FLY_POOL_MAX).fill(0),
+    timeFlyReason: new Array<number>(TIME_FLY_POOL_MAX).fill(0),
+    timeFlyRows: new Array<number>(TIME_FLY_POOL_MAX).fill(-1),
+    timeFlyCols: new Array<number>(TIME_FLY_POOL_MAX).fill(-1),
+    timeFlyProgress: new Array<number>(TIME_FLY_POOL_MAX).fill(0),
+    timerBounceProgress: 0,
   };
 }
 

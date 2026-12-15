@@ -18,6 +18,7 @@ import {
   COMBO_VFX_LV1_MS,
   COMBO_VFX_LV2_MS,
   COMBO_VFX_LV3_MS,
+  COMBO_VFX_LV4_MS,
 } from '../src/config/tuning.js';
 import {
   comboBurst,
@@ -48,14 +49,17 @@ describe('S7 连击特效三档（§2.5 / §5 / §8-9）', () => {
     expect(comboVfxSpec(1)).toEqual({ tier: 1, kind: 'particles', durationMs: COMBO_VFX_LV1_MS });
     expect(comboVfxSpec(2)).toEqual({ tier: 2, kind: 'pseudoShake', durationMs: COMBO_VFX_LV2_MS });
     expect(comboVfxSpec(3)).toEqual({ tier: 3, kind: 'burst', durationMs: COMBO_VFX_LV3_MS });
+    // `[WXG-T-1291 · spec §3.3]` 四阶扩档：Lv4（匠心入微 Fever）沿用 burst 形态 420ms。
+    expect(comboVfxSpec(4)).toEqual({ tier: 4, kind: 'burst', durationMs: COMBO_VFX_LV4_MS });
     // 越界 / 非法 tier → null（调用方零动作，不猜）。
     expect(comboVfxSpec(0)).toBeNull();
-    expect(comboVfxSpec(4)).toBeNull();
+    expect(comboVfxSpec(5)).toBeNull();
     expect(comboVfxSpec(Number.NaN)).toBeNull();
     // 时长就是 §5 的三行（镜像常量不许漂）。
     expect(COMBO_VFX_LV1_MS).toBe(200);
     expect(COMBO_VFX_LV2_MS).toBe(150);
     expect(COMBO_VFX_LV3_MS).toBe(350);
+    expect(COMBO_VFX_LV4_MS).toBe(420);
   });
 
   it('Lv2 red line is structural: the presentation has a scale and NO translation', () => {

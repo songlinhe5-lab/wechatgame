@@ -26,6 +26,7 @@ import {
 } from '@wxgame/framework';
 import {
   AUDIO_BUS_GAIN_SFX,
+  AUDIO_CLIP_COMBO_FEVER,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
@@ -38,14 +39,14 @@ import {
   AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL,
   AUDIO_PLACE_PENTATONIC_RATES,
   COMBO_PULSE_MS,
-  COMBO_RETRIEVE_EXTEND_S,
   COMBO_TOAST_FLOAT_Y,
   COMBO_TOAST_OFFSET_Y,
-  COMBO_WINDOW_S,
   DEFAULT_TUNING,
   DENIED_PRESS_SCALE_TROUGH,
   DENIED_PRESS_TROUGH_MS,
   DESIGN_W,
+  FLOW_COMBO_RETRIEVE_EXTEND_RATIO,
+  FLOW_COMBO_WINDOWS_S,
   HUD_BAND,
   TRAY_BAND,
   placeCadenceForBatch,
@@ -115,8 +116,20 @@ function fillableCells(h: Harness): { row: number; col: number }[] {
 }
 
 /** 玩法层私有连击面（S8 判例同款窥探，不为测试扩公开 API）。 */
-function comboPriv(game: Harness['game']): { _placeStreak: number; _placeWindow: number; _maxPlaceCombo: number } {
-  return game as unknown as { _placeStreak: number; _placeWindow: number; _maxPlaceCombo: number };
+function comboPriv(game: Harness['game']): {
+  _placeStreak: number;
+  _placeWindow: number;
+  _placeWindowMax: number;
+  _retrieveExtendedSincePlace: boolean;
+  _maxPlaceCombo: number;
+} {
+  return game as unknown as {
+    _placeStreak: number;
+    _placeWindow: number;
+    _placeWindowMax: number;
+    _retrieveExtendedSincePlace: boolean;
+    _maxPlaceCombo: number;
+  };
 }
 
 /** scheduler.play 侦听（flow-audit `frameClock` 同款 + volume 侧信道）。 */
@@ -222,8 +235,8 @@ function fxSnapshot(fx: FeedbackFx, geom?: BeadsSnapshot): BeadsSnapshot {
 
 // ═════════════════════════ Scenario 1 · 动作拍连击 + 直填批 + 取回半窗续期
 
-describe('S1 动作拍连击：批 = streak 单位、直填批升档、取回仅续半窗（spec §6-1）', () => {
-  it('7 颗托盘批计 streak 1 不发事件；直填 2 颗批计 streak 2 升 Lv1；t=4.0s 整组取回续窗恰一次至 3.5s 且 streak 维持；再落不断连；streak 0 取回零动作', () => {
+describe('S1 动作拍连击：批 = streak 单位、直填批升档、取回仅续当前档 40% 一次（spec §6-2，v2.27 心流四阶）', () => {
+  it('7 颗托盘批计 streak 1；直填 2 颗批计 streak 2（tier 0 无表现）；第 3 批升 Lv1；整组取回续 40% 恰一次且同间隙二次取回不再续；再落不断连；streak 0 取回零动作', () => {
     const h = mkS1('wxgame.beads.test.cas-s1');
     const game = h.game;
     const grid = game.grid;
@@ -238,12 +251,12 @@ describe('S1 动作拍连击：批 = streak 单位、直填批升档、取回仅
     expect(game.snapshot.comboToastCount).toBe(0);
     expect(h.count('combo:up')).toBe(0);
     h.advance(0.2); // 过末珠触底帧（160–180ms 飞行）
-    // streak 1：不入队不点火（升档下限 streak 2）。
+    // streak 1：不入队不点火（Lv1 阈值 streak 3）。
     expect(h.count('combo:up')).toBe(0);
     expect(priv._placeStreak).toBe(1);
     expect(priv._maxPlaceCombo).toBe(1);
 
-    // ── 第 2 批：盘内直填（2 颗错位组 → 2 个空色 1 格）计 streak 2 升 Lv1 ──
+    // ── 第 2 批：盘内直填（2 颗错位组 → 2 个空色 1 格）计 streak 2（tier 0）──
     grid.fill(1, 0, grid.requiredColor(1, 0));
     grid.setBead(1, 0, 1); // 底 2 / 珠 1 ⇒ 错位
     grid.fill(1, 1, grid.requiredColor(1, 1));
@@ -252,37 +265,70 @@ describe('S1 动作拍连击：批 = streak 单位、直填批升档、取回仅
     expect(game.tapGridCell(0, 7), '直填 2 颗（(0,7)(0,8) 空色 1）').toBe(true);
     // 盘→盘 2 颗错峰（40ms/颗）+ 160ms 飞行 = 末珠 200ms 触底 ⇒ 推 0.25s 过帧量化。
     h.advance(0.25);
-    const ups = h.all<{ streak: number; multiplier: number; tier: number }>('combo:up');
-    expect(ups, '第 2 批恰发一次 tierUp').toHaveLength(1);
-    expect(ups[0]).toMatchObject({ streak: 2, multiplier: 1, tier: 1 }); // D6：multiplier 恒 1
+    expect(h.count('combo:up'), 'streak 2 未达 Lv1 阈值（3）零事件').toBe(0);
     expect(priv._placeStreak).toBe(2);
-    expect(game.snapshot.comboVfxKind, '升档 VFX 已在播（200ms 内）').toBe('particles');
+    expect(game.snapshot.flowComboTier, 'streak 2 = tier 0').toBe(0);
+    expect(game.snapshot.comboToastCount, 'tier 0 不弹飘字').toBe(0);
 
-    // ── t = 4.0s（自 arm 起算）盘→托整组取回 5 颗：仅续一次半窗 ──
+    // ── 第 3 批：托盘 1 颗落 (1,0) 底 2 ⇒ streak 3 升 Lv1（sfx_combo_t1 / particles / ×3）──
+    const slot3 = game.giveTrayBead(2);
+    game.selectTraySlot(slot3);
+    expect(game.tapGridCell(1, 0), '第 3 批（(1,0) 空色 2）').toBe(true);
+    expect(game.comboVfx, '第 0 帧（在途）零表现').toBeNull();
+    h.advance(0.2);
+    const ups = h.all<{ streak: number; multiplier: number; tier: number }>('combo:up');
+    expect(ups, '第 3 批恰发一次 tierUp（Lv1）').toHaveLength(1);
+    expect(ups[0]).toMatchObject({ streak: 3, multiplier: 1, tier: 1 }); // D6：multiplier 恒 1
+    expect(priv._placeStreak).toBe(3);
+    expect(game.snapshot.flowComboTier).toBe(1);
+    expect(game.snapshot.flowComboWindowRatio).toBeGreaterThan(0);
+    expect(game.snapshot.comboVfxKind, '升档 VFX 已在播（200ms 内）').toBe('particles');
+    expect(toastFor(game.snapshot, 3), 'Lv1 飘字 ×3').toMatchObject({ tier: 1, text: '×3' });
+
+    // ── 盘→托整组取回 5 颗：仅续当前档（Lv1 窗 3.0s）40% 一次 ──
     for (const [r, c] of [[2, 0], [2, 1], [3, 0], [3, 1], [4, 0]] as const) {
       grid.fill(r, c, grid.requiredColor(r, c));
       grid.setBead(r, c, 2); // 底 ∈ {1,3} / 珠 2 ⇒ 5 颗错位同组
     }
-    h.advance(3.75); // 自第 2 批 arm 起总 4.0s（0.25 + 3.75），窗余 1.0s
+    const fullWindow = FLOW_COMBO_WINDOWS_S[1]!;
+    h.advance(1.3); // 自第 3 批 arm 起 1.5s（0.2 + 1.3）
+    const beforeExtend = priv._placeWindow;
+    expect(beforeExtend, '续窗前窗余为正且低于满窗').toBeGreaterThan(0);
+    expect(beforeExtend).toBeLessThan(fullWindow);
+    expect(priv._placeWindowMax, 'Lv1 满窗 = FLOW_COMBO_WINDOWS_S[1]').toBe(fullWindow);
     expect(game.selectBoardBead(2, 0)).toBe(true);
     expect(game.retrieveSelectedGroup(), '整组 5 颗收进托盘').toBe(true);
-    expect(priv._placeStreak, '取回零增 streak').toBe(2);
-    // `_placeWindow = min(5.0, 1.0 + 2.5) = 3.5`（`COMBO_RETRIEVE_EXTEND_S` 半窗恰一次）。
-    expect(priv._placeWindow).toBeCloseTo(COMBO_WINDOW_S - 4.0 + COMBO_RETRIEVE_EXTEND_S, 6);
+    expect(priv._placeStreak, '取回零增 streak').toBe(3);
+    expect(priv._placeWindow, '续窗 = min(满窗, 窗余 + 满窗 × 40%)').toBeCloseTo(
+      Math.min(fullWindow, beforeExtend + fullWindow * FLOW_COMBO_RETRIEVE_EXTEND_RATIO),
+      6,
+    );
+    expect(priv._retrieveExtendedSincePlace, '本间隙已续窗 1 次').toBe(true);
     expect(h.count('combo:up')).toBe(1);
     expect(h.count('combo:break')).toBe(0);
 
-    // ── 等 2.0s 后再落 1 批：总跨度 6.0s > 5.0s 窗仍不断连（续期生效）──
-    h.advance(2.0); // 窗余 1.5s
-    const slot3 = game.giveTrayBead(3);
-    game.selectTraySlot(slot3);
-    expect(game.tapGridCell(1, 1), '空格底 3 可落').toBe(true);
+    // ── 同一落子间隙内第二次取回：不再续窗（限 1 次），逐条强断言 ──
+    grid.fill(2, 2, grid.requiredColor(2, 2));
+    grid.setBead(2, 2, 1); // 底 3 / 珠 1 ⇒ 单颗错位锚
+    expect(game.selectBoardBead(2, 2)).toBe(true);
+    const beforeSecond = priv._placeWindow;
+    expect(game.retrieveSelectedGroup()).toBe(true);
+    expect(priv._placeWindow, '同间隙第二次取回零续窗').toBeCloseTo(beforeSecond, 6);
+    expect(priv._placeStreak).toBe(3);
+    expect(h.count('combo:up')).toBe(1);
+
+    // ── 再等 2.0s 后落 1 批：自第 3 批起总跨度 3.7s > 3.0s 原窗仍不断连（续期生效）──
+    h.advance(2.0);
+    const slot4 = game.giveTrayBead(3);
+    game.selectTraySlot(slot4);
+    expect(game.tapGridCell(1, 1), '空色 3 可落（续期后仍在窗内）').toBe(true);
     h.advance(0.2);
     expect(h.count('combo:break')).toBe(0);
-    expect(priv._placeStreak).toBe(3);
+    expect(priv._placeStreak).toBe(4);
+    expect(h.count('combo:up'), 'streak 4 仍属 Lv1（仅 toastOnly）').toBe(1);
 
     // ── 无活跃连击（streak 0）时取回：零动作（不续窗不发事件）──
-    h.advance(5.2); // 越窗 ⇒ timeout 断连恰一次
+    h.advance(3.5); // 越 Lv1 3.0s 窗 ⇒ timeout 断连恰一次
     expect(h.count('combo:break')).toBe(1);
     expect(h.last<{ reason: string }>('combo:break')).toMatchObject({ reason: 'timeout' });
     expect(priv._placeStreak).toBe(0);
@@ -298,18 +344,20 @@ describe('S1 动作拍连击：批 = streak 单位、直填批升档、取回仅
 
 // ═════════════════════════ Scenario 2 · 末珠触底同步点火 + 断连/换关作废
 
-describe('S2 触底帧四件套同帧同步；错色断连 / 换关作废待点火队列不补发（spec §6-2）', () => {
-  it('第 0 帧零表现零事件 → 末珠触底帧 combo:up + VFX + 飘字 ×2 + sfx_combo_t1 同帧 → 在途错色断连/重开不补发', () => {
+describe('S2 触底帧四件套同帧同步；错色断连 / 换关作废待点火队列不补发（spec §6-2，v2.27 Lv1@streak3 / Lv2@streak6）', () => {
+  it('第 0 帧零表现零事件 → 第 3 批末珠触底帧 combo:up + VFX + 飘字 ×3 + sfx_combo_t1 同帧 → 在途 streak 6 错色断连/重开不补发', () => {
     const h = mk('wxgame.beads.test.cas-s2');
     const game = h.game;
     const cells = fillableCells(h);
     const clock = frameClock(h);
 
-    // 批 1（streak 1，无事件）；批 2 跨入 Lv1。
+    // 批 1/2（streak 1/2，tier 0 无事件无表现）；第 3 批跨入 Lv1（阈值 3）。
     placeCorrect(h, cells[0]!.row, cells[0]!.col);
+    placeCorrect(h, cells[1]!.row, cells[1]!.col);
     const ups0 = h.count('combo:up');
-    expect(ups0).toBe(0);
-    expect(placeColor(game, game.grid.requiredColor(cells[1]!.row, cells[1]!.col), cells[1]!.row, cells[1]!.col)).toBe(true);
+    expect(ups0, 'streak 1/2 未达 Lv1 阈值零事件').toBe(0);
+    expect(game.snapshot.comboToastCount).toBe(0);
+    expect(placeColor(game, game.grid.requiredColor(cells[2]!.row, cells[2]!.col), cells[2]!.row, cells[2]!.col)).toBe(true);
 
     // 第 0 帧（飞行在途 t < 155ms）：comboVfx 空、飘字 0、零 combo:up。
     expect(game.comboVfx).toBeNull();
@@ -328,7 +376,7 @@ describe('S2 触底帧四件套同帧同步；错色断连 / 换关作废待点�
     expect(landed, '触底帧在 155ms 飞行窗内到达').toBeGreaterThan(0);
     expect(game.snapshot.comboVfxKind, '同帧 ① 升档 VFX（Lv1）').toBe('particles');
     expect(game.snapshot.comboToastCount, '同帧 ② 工艺飘字恰 1 槽').toBe(1);
-    expect(toastFor(game.snapshot, 2)?.text, '同帧 ② 文案 = ×2').toBe('×2');
+    expect(toastFor(game.snapshot, 3)?.text, '同帧 ② 文案 = ×3（Lv1 无前缀）').toBe('×3');
     const t1 = clock.calls.filter((c) => c.id === AUDIO_CLIP_COMBO_T1);
     expect(t1, '同帧 ③ sfx_combo_t1 恰 1 记').toHaveLength(1);
     // 同帧判据：spy 在 tick 内 advance 阶段记录（帧号未自增）⇒ 触底 tick = 记录帧 + 1。
@@ -336,40 +384,48 @@ describe('S2 触底帧四件套同帧同步；错色断连 / 换关作废待点�
     clock.restore();
 
     // ── 在途错色断连 ⇒ 待点火槽作废，末珠触底不补发过时连击 ──
-    placeCorrect(h, cells[2]!.row, cells[2]!.col); // streak 3（toastOnly 待点火）
-    const upsAfter3 = h.count('combo:up');
-    expect(placeColor(game, game.grid.requiredColor(cells[3]!.row, cells[3]!.col), cells[3]!.row, cells[3]!.col)).toBe(true);
-    h.advance(2 * FRAME); // ≈33ms：第 4 批飞行在途
-    const wrong = (game.grid.requiredColor(cells[4]!.row, cells[4]!.col) % 8) + 1;
+    placeCorrect(h, cells[3]!.row, cells[3]!.col); // streak 4（toastOnly）
+    placeCorrect(h, cells[4]!.row, cells[4]!.col); // streak 5（toastOnly）
+    const upsAfter5 = h.count('combo:up');
+    expect(upsAfter5, '中间拍不发 combo:up').toBe(1);
+    expect(placeColor(game, game.grid.requiredColor(cells[5]!.row, cells[5]!.col), cells[5]!.row, cells[5]!.col)).toBe(true);
+    h.advance(2 * FRAME); // ≈33ms：第 6 批（Lv2 tierUp）飞行在途
+    const wrong = (game.grid.requiredColor(cells[6]!.row, cells[6]!.col) % 8) + 1;
     const wrongSlot = game.giveTrayBead(wrong);
     game.selectTraySlot(wrongSlot);
-    game.tapGridCell(cells[4]!.row, cells[4]!.col);
+    game.tapGridCell(cells[6]!.row, cells[6]!.col);
     expect(h.count('combo:break')).toBe(1);
-    h.advance(0.2); // 第 4 批末珠触底
-    expect(h.count('combo:up'), '断连后触底零补发').toBe(upsAfter3);
+    h.advance(0.2); // 第 6 批末珠触底
+    expect(h.count('combo:up'), '断连后触底零补发').toBe(upsAfter5);
     const live: number[] = [];
     for (let i = 0; i < game.snapshot.comboToastCount; i++) live.push(game.snapshot.comboToastStreaks[i]!);
     // streak 3 的 ×3 飘字是第 3 批**自己合法落地点火**的（placeCorrect 已推过其触底帧）；
-    // 被断连作废的是第 4 批（streak 4 tierUp）⇒ 其 combo:up 与飘字都不得补发。
-    expect(live, '断连批（streak 4）的飘字不得补发').not.toContain(4);
+    // 被断连作废的是第 6 批（streak 6 Lv2 tierUp）⇒ 其 combo:up 与飘字都不得补发。
+    expect(live, '断连批（streak 6）的飘字不得补发').not.toContain(6);
 
     // ── 在途换关（重开不是断连）⇒ 队列作废，旧盘连击不渗入新盘 ──
-    placeCorrect(h, cells[5]!.row, cells[5]!.col); // streak 1
-    expect(placeColor(game, game.grid.requiredColor(cells[6]!.row, cells[6]!.col), cells[6]!.row, cells[6]!.col)).toBe(true);
-    h.advance(FRAME); // streak 2 待点火在队
+    placeCorrect(h, cells[7]!.row, cells[7]!.col); // streak 1
+    placeCorrect(h, cells[8]!.row, cells[8]!.col); // streak 2
+    expect(placeColor(game, game.grid.requiredColor(cells[9]!.row, cells[9]!.col), cells[9]!.row, cells[9]!.col)).toBe(true);
+    h.advance(FRAME); // streak 3 待点火在队（Lv1 tierUp）
     const upsBeforeReset = h.count('combo:up');
     const breaksBefore = h.count('combo:break');
     game.goToLevel(0);
     expect(h.count('combo:break'), '重开不发 combo:break').toBe(breaksBefore);
     h.advance(0.3);
     expect(h.count('combo:up'), '换关后触底零补发').toBe(upsBeforeReset);
+    let stale = false;
+    for (let i = 0; i < game.snapshot.comboToastCount; i++) {
+      if (game.snapshot.comboToastStreaks[i] === 3) stale = true;
+    }
+    expect(stale, '换关后旧盘 streak 3 飘字不得残留').toBe(false);
   });
 });
 
-// ═════════════════════════ Scenario 3 · 高档续连微脉冲 + Lv3 `+3` 里程碑
+// ═════════════════════════ Scenario 3 · 心流四阶升档 + Lv4 里程碑
 
-describe('S3 升档只在 4/7；5/6/8/9 仅微脉冲+飘字不重发；10 = 首个 +3 里程碑 @1.06×（spec §6-3）', () => {
-  it('streak 4→Lv2、7→Lv3 完整升档；10 里程碑 combo:up(tier 3) + sfx_combo_t3 rate 1.06；全程 multiplier 恒 1（D6）', () => {
+describe('S3 升档只在 3/6/10/15；中间拍仅微脉冲+飘字不重发；20 = Lv4 里程碑 sfx_combo_fever（spec §6-2/§6-3）', () => {
+  it('streak 3→Lv1、6→Lv2、10→Lv3、15→Lv4 完整升档；20 里程碑 combo:up(tier 4) + sfx_combo_fever；全程 multiplier 恒 1（D6）', () => {
     const h = mk('wxgame.beads.test.cas-s3');
     const cells = fillableCells(h);
     const clock = frameClock(h);
@@ -381,46 +437,62 @@ describe('S3 升档只在 4/7；5/6/8/9 仅微脉冲+飘字不重发；10 = 首�
       for (; seen < all.length; seen++) ups.push(all[seen]!);
     };
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 20; i++) {
       expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 颗`).toBe(true);
       collect();
       const streak = i + 1;
-      if (streak === 4) {
-        expect(ups.at(-1)).toMatchObject({ streak: 4, tier: 2, multiplier: 1 });
-      } else if (streak === 7) {
-        expect(ups.at(-1)).toMatchObject({ streak: 7, tier: 3, multiplier: 1 });
+      if (streak === 3) {
+        expect(ups.at(-1)).toMatchObject({ streak: 3, tier: 1, multiplier: 1 });
+      } else if (streak === 6) {
+        expect(ups.at(-1)).toMatchObject({ streak: 6, tier: 2, multiplier: 1 });
       } else if (streak === 10) {
         expect(ups.at(-1)).toMatchObject({ streak: 10, tier: 3, multiplier: 1 });
-      } else if (streak >= 5 && streak !== 7) {
-        // 5/6/8/9：高档续连 ⇒ 微脉冲 + 工艺飘字，⛔ 不重发 combo:up。
+      } else if (streak === 15) {
+        expect(ups.at(-1)).toMatchObject({ streak: 15, tier: 4, multiplier: 1 });
+      } else if (streak === 20) {
+        expect(ups.at(-1)).toMatchObject({ streak: 20, tier: 4, multiplier: 1 });
+      } else if (streak <= 2) {
+        // tier 0（未达 Lv1 阈值 3）：零事件、零飘字、零微脉冲。
+        expect(h.count('combo:up'), `streak ${streak} 未达阈值零事件`).toBe(0);
+        expect(h.game.snapshot.comboToastCount).toBe(0);
+        expect(h.game.snapshot.comboPulseProgress).toBe(0);
+      } else if (streak === 4 || streak === 5) {
+        // Lv1 中间拍：toastOnly（×N，无微脉冲、不重发 combo:up）。
+        expect(h.count('combo:up'), `streak ${streak} 不重发 combo:up`).toBe(ups.length);
+        const snap = h.game.snapshot;
+        expect(snap.comboPulseProgress, `streak ${streak} 非高档拍无微脉冲`).toBe(0);
+        const toast = toastFor(snap, streak);
+        expect(toast, `streak ${streak} 飘字在池`).not.toBeNull();
+        expect(toast!.text).toBe(`×${streak}`);
+      } else {
+        // Lv2..Lv4 中间拍：高档续连 ⇒ 微脉冲 + 工艺飘字，⛔ 不重发 combo:up。
         expect(h.count('combo:up'), `streak ${streak} 不重发 combo:up`).toBe(ups.length);
         const snap = h.game.snapshot;
         expect(snap.comboPulseProgress, `streak ${streak} 微脉冲在播（200ms > 0.17s 推进）`).toBeGreaterThan(0);
         const toast = toastFor(snap, streak);
         expect(toast, `streak ${streak} 飘字在池`).not.toBeNull();
-        const prefix = streak <= 6 ? '一气呵成' : '行云流水';
+        const prefix = streak <= 9 ? '一气呵成' : streak <= 14 ? '行云流水' : '匠心入微';
         expect(toast!.text).toBe(`${prefix} ×${streak}`);
       }
     }
     clock.restore();
 
-    // 升档全集 = {2→t1, 4→t2, 7→t3, 10→t3 里程碑}；5/6/8/9 零事件。
-    expect(ups.map((u) => [u.streak, u.tier])).toEqual([[2, 1], [4, 2], [7, 3], [10, 3]]);
+    // 升档全集 = {3→t1, 6→t2, 10→t3, 15→t4, 20→t4 里程碑}；其余 15 拍零事件。
+    expect(ups.map((u) => [u.streak, u.tier])).toEqual([[3, 1], [6, 2], [10, 3], [15, 4], [20, 4]]);
     for (const u of ups) expect(u.multiplier, 'D6：普通模式 multiplier 恒 1').toBe(1);
 
-    // 柔和和弦音量 + Lv3 里程碑倍频（A05-08 真链腿）。
+    // 柔和和弦音量 + Lv4 Fever 真采样（A05-08 / v2.26 真链腿）。
     const t1s = clock.calls.filter((c) => c.id === AUDIO_CLIP_COMBO_T1);
     const t2s = clock.calls.filter((c) => c.id === AUDIO_CLIP_COMBO_T2);
     const t3s = clock.calls.filter((c) => c.id === AUDIO_CLIP_COMBO_T3);
-    expect(t1s, 't1 恰 streak 2 一记').toHaveLength(1);
+    const fevers = clock.calls.filter((c) => c.id === AUDIO_CLIP_COMBO_FEVER);
+    expect(t1s, 't1 恰 streak 3 一记').toHaveLength(1);
     expect(t1s[0]!.volume).toBeCloseTo(AUDIO_NORMAL_COMBO_VOL_T1, 6);
-    expect(t2s, 't2 恰 streak 4 一记').toHaveLength(1);
+    expect(t2s, 't2 恰 streak 6 一记').toHaveLength(1);
     expect(t2s[0]!.volume).toBeCloseTo(AUDIO_NORMAL_COMBO_VOL_T2, 6);
-    expect(t3s, 't3 两记：streak 7 升档（原速）+ streak 10 里程碑（1.06×）').toHaveLength(2);
+    expect(t3s, 't3 恰 streak 10 一记（Lv3 首达）').toHaveLength(1);
     expect(t3s[0]!.volume).toBeCloseTo(AUDIO_NORMAL_COMBO_VOL_T3, 6);
-    expect(t3s[0]!.rate, '升档腿原速').toBeUndefined();
-    expect(t3s[1]!.volume).toBeCloseTo(AUDIO_NORMAL_COMBO_VOL_T3, 6);
-    expect(t3s[1]!.rate, '里程碑腿 1.06×').toBeCloseTo(AUDIO_NORMAL_COMBO_MILESTONE_RATE, 6);
+    expect(fevers, 'fever 两记：streak 15 升档 + streak 20 里程碑').toHaveLength(2);
   });
 });
 
@@ -508,20 +580,20 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
     expect(deltaKind(lv3rm, base, 'rect'), 'Lv3 D1 灯晕三层保留').toBe(12);
   });
 
-  it('D6 负臂：飘字文案只允许 ×N / 前缀 ×N，零分数/倍率字样；坐标钳制带内；Lv3 双星；K-245 浅拷隔离标量、数组仍别名', () => {
+  it('D6 负臂：飘字文案只允许 ×N / 前缀 ×N，零分数/倍率字样；坐标钳制带内；Lv3 拖尾 3 枚微星；K-245 浅拷隔离标量、数组仍别名', () => {
     // D6 负臂（纯函数真源）。
     expect(comboToastText(1, 1)).toBe(''); // streak < 2 不弹
     expect(comboToastText(NaN, 3)).toBe('');
     expect(comboToastText(2, 1)).toBe('×2');
-    for (const [s, t, prefix] of [[5, 2, '一气呵成'], [10, 3, '行云流水']] as const) {
+    for (const [s, t, prefix] of [[5, 2, '一气呵成'], [10, 3, '行云流水'], [15, 4, '匠心入微']] as const) {
       const label = comboToastText(s, t);
       expect(label).toBe(`${prefix} ×${s}`);
-      expect(label).toMatch(/^(×\d+|一气呵成 ×\d+|行云流水 ×\d+)$/);
+      expect(label).toMatch(/^(×\d+|一气呵成 ×\d+|行云流水 ×\d+|匠心入微 ×\d+)$/);
       expect(label).not.toContain('分');
       expect(label).not.toContain('倍');
     }
 
-    // 渲染腿：钳制 + 文案落命令 + Lv3 双星。
+    // 渲染腿：钳制 + 文案落命令 + Lv3 拖尾微星。
     const h = mk('wxgame.beads.test.cas-s5b');
     h.advance(FRAME);
     const base = { ...h.game.snapshot };
@@ -563,17 +635,18 @@ describe('S5 三档渲染命令数、D6 负臂文案、飘字钳制、reduceMoti
       '暖焦糖浅影在主体 y−1',
     ).toBe(true);
 
-    // Lv3 飘字伴 2 枚菱形小星。
+    // Lv3 飘字伴 3 枚菱形拖尾微星（spec §3.5-4）。
     const lv3Toast = mkToast(10, 3);
     (lv3Toast as { comboToastTiers: number[] }).comboToastTiers = [3, 0, 0, 0];
     expect(deltaKind(lv3Toast, base, 'text')).toBe(2);
-    expect(deltaKind(lv3Toast, base, 'polygon'), 'Lv3 双星').toBe(2);
+    expect(deltaKind(lv3Toast, base, 'polygon'), 'Lv3 拖尾 3 枚微星').toBe(3);
 
     // K-245：快照 = 共享对象原地复写 ⇒ 多帧对比必须浅拷标量；数组缓冲仍别名（读数组以 count 为界）。
     const h2 = mk('wxgame.beads.test.cas-s5-k245');
     const cells = fillableCells(h2);
     placeCorrect(h2, cells[0]!.row, cells[0]!.col);
-    placeCorrect(h2, cells[1]!.row, cells[1]!.col); // streak 2 → VFX 活跃
+    placeCorrect(h2, cells[1]!.row, cells[1]!.col);
+    placeCorrect(h2, cells[2]!.row, cells[2]!.col); // streak 3 → Lv1 VFX 活跃
     const live = h2.game.snapshot;
     const held = { ...live };
     expect(held.comboVfxKind).toBe('particles');

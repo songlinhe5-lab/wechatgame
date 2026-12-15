@@ -21,6 +21,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, polygonVertices, type DrawCommand, type RenderModel } from '@wxgame/framework';
 import {
   CLEAR_CONTENT_BAND,
+  CLEAR_ROLL_MS,
   DESIGN_H,
   DESIGN_W,
   FINISH_CONTENT_BAND,
@@ -61,6 +62,8 @@ function render(h: Harness, patch: Patch = {}): readonly DrawCommand[] {
     ...h.game.snapshot,
     clearPanelModalState: 'open',
     clearPanelProgress: 1,
+    // `[WXG-T-1291 · spec §3.4]` 金样/静态断言取 clear 滚动终值（`360ms` 分数/豆数滚动已走完）。
+    clearPanelAgeMs: CLEAR_ROLL_MS,
     sprintSettleModalState: 'open',
     sprintSettleProgress: 1,
     finishPanelModalState: 'open',
@@ -139,8 +142,14 @@ afterEach(() => setMenuBitmapResolver(undefined));
 // ────────────────────────────────── Scenario 1 · 纹理与资产门禁一致性
 
 describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记一一对应', () => {
-  // `[WXG-T-1248]` 包 3 追加 3 暂停键（pauseResumeBg / pauseAssistBg / pausePlayIcon）⇒ 键集扩 11。
-  const CASES: readonly { key: keyof typeof DIALOG_CONTENT_TEXTURES; file: string }[] = [
+  // `[WXG-T-1248]` 包 3 追加 3 暂停键（pauseResumeBg / pauseAssistBg / pausePlayIcon）⇒ 键集扩 11；
+  // `[WXG-T-1291]` 阶段 2 D1 追加 3 心流/结算键（textures/ 根投放件 + `play/` 母版）⇒ 键集扩 14。
+  const CASES: readonly {
+    key: keyof typeof DIALOG_CONTENT_TEXTURES;
+    file: string;
+    cocosPath?: string;
+    masterPath?: string;
+  }[] = [
     { key: 'memorialSeal', file: 'ui_memorial_seal' },
     { key: 'dailyPouch', file: 'ui_daily_pouch' },
     { key: 'staminaHeartEmpty', file: 'ui_stamina_heart_empty' },
@@ -152,18 +161,21 @@ describe('WXG-T-1247 Scenario 1 —— 纹理表与投放件/母版/宿主登记
     { key: 'pauseResumeBg', file: 'ui_pause_resume_bg' },
     { key: 'pauseAssistBg', file: 'ui_pause_assist_bg' },
     { key: 'pausePlayIcon', file: 'ui_pause_play_icon' },
+    { key: 'comboPlaqueWood', file: 'ui_combo_plaque_wood_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_wood_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_wood_9s.png' },
+    { key: 'comboPlaqueGold', file: 'ui_combo_plaque_gold_9s', cocosPath: '../cocos/assets/textures/ui_combo_plaque_gold_9s.png', masterPath: '../design/art/final/assets/play/ui_combo_plaque_gold_9s.png' },
+    { key: 'newBestBadge', file: 'ui_badge_new_best', cocosPath: '../cocos/assets/textures/ui_badge_new_best.png', masterPath: '../design/art/final/assets/play/ui_badge_new_best.png' },
   ];
   it('全部键 id = `bitmap__ui_<file>` 且 cocos 投放件与 @2x 母版均在库（孤儿/断链 0）', () => {
     expect(Object.keys(DIALOG_CONTENT_TEXTURES).sort()).toEqual(CASES.map((c) => c.key).sort());
-    for (const { key, file } of CASES) {
+    for (const { key, file, cocosPath, masterPath } of CASES) {
       expect(DIALOG_CONTENT_TEXTURES[key], key).toBe(`bitmap__${file}`);
       expect(
-        existsSync(fileURLToPath(new URL(`../cocos/assets/textures/detail/${file}.png`, import.meta.url))),
+        existsSync(fileURLToPath(new URL(cocosPath ?? `../cocos/assets/textures/detail/${file}.png`, import.meta.url))),
         `cocos 投放件缺失：${file}.png`,
       ).toBe(true);
       expect(
-        existsSync(fileURLToPath(new URL(`../design/art/final/assets/detail/${file}@2x.png`, import.meta.url))),
-        `design 母版缺失：${file}@2x.png`,
+        existsSync(fileURLToPath(new URL(masterPath ?? `../design/art/final/assets/detail/${file}@2x.png`, import.meta.url))),
+        `design 母版缺失：${file}${masterPath ? '' : '@2x'}.png`,
       ).toBe(true);
     }
   });

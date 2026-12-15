@@ -87,6 +87,8 @@ const validSave = () => ({
   starsByUid: starsLedger(STAR_HEAD),
   // v6：品质分最佳账（稀疏）——前两关有记录，其余无条目。
   settleBestByUid: { [KEYS[0]]: 3120, [KEYS[1]]: 2400 },
+  // `[WXG-T-1291]` 每关历史最高连击账（稀疏，缺省 `{}`）。
+  bestComboByUid: {},
   firstClearByUid: { [KEYS[0]]: { elapsedMs: 84320, stars: 2, clearedAtMs: 1796524800000 } },
   settings: { bgmMuted: true, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true, debugInfo: false, debugGuides: false, ghostSymbol: false, smartAutoSelect: true, beadStyle: 'facet-4', beadSize: 'full', skinId: 'warm-paper' },
 });
@@ -122,6 +124,8 @@ describe('beads save schema', () => {
       starsByUid: {},
       // v6：品质分最佳账出厂为空（稀疏，⛔ 稠密补 0）。
       settleBestByUid: {},
+      // `[WXG-T-1291]` 每关历史最高连击账出厂为空（稀疏，缺省 `{}`）。
+      bestComboByUid: {},
       firstClearByUid: {},
       settings: { bgmMuted: false, sfxMuted: false, reduceMotion: false, largeText: false, vibrate: true, debugInfo: false, ...SETTINGS_DEFAULTS },
     });
@@ -579,6 +583,62 @@ describe('v6 品质分最佳账 settleBestByUid', () => {
     expect(out['settleBestByUid'], '迁移体不造账（缺省由 defaults 补 {}）').toBeUndefined();
     expect(out['starsByUid']).toEqual(validSave().starsByUid);
     expect(out['runs']).toBe(3);
+  });
+});
+
+/* ═══════ [WXG-T-1291] 每关历史最高连击账 bestComboByUid（稀疏 / 钳 [0,9999] / 无损兼容 v7）═══════ */
+
+describe('WXG-T-1291 最高连击账 bestComboByUid（SAVE_VERSION 保持 7）', () => {
+  it('完好档稀疏账原样保留、不稠密补 0、幂等；SAVE_VERSION 保持 7', () => {
+    const doc = { ...validSave(), bestComboByUid: { [KEYS[0]]: 30 } };
+    const result = norm(doc);
+    expect(result.save.bestComboByUid).toEqual({ [KEYS[0]]: 30 });
+    expect(Object.keys(result.save.bestComboByUid!).length, '稀疏账 ⛔ 每关补 0').toBe(1);
+    expect(result.changed).toBe(false);
+    expect(SAVE_VERSION).toBe(7);
+    expect(result.save.version).toBe(7);
+  });
+
+  it('逐键钳 [0, 9999] + 向下取整；0 等价于无记录 ⇒ 不落键', () => {
+    const result = norm({
+      ...validSave(),
+      bestComboByUid: {
+        [KEYS[0]]: 99999,
+        [KEYS[1]]: 7.9,
+        [KEYS[2]]: Number.NaN,
+        [KEYS[3]]: 0,
+      },
+    });
+    expect(result.save.bestComboByUid).toEqual({
+      [KEYS[0]]: 9999,
+      [KEYS[1]]: 7,
+    });
+    expect(result.changed, '钳正 / 丢 0 值 ⇒ 写回恰一次').toBe(true);
+    expect(norm(result.save).changed, '收敛后二次读幂等').toBe(false);
+  });
+
+  it('老 v7 档缺 bestComboByUid ⇒ 归 {}；旧 settleBestByUid（0–4200 老档）无损保留', () => {
+    const old = jsonRoundTrip({ ...validSave(), settleBestByUid: { L00001: 3800 }, bestComboByUid: undefined });
+    const result = norm(old);
+    expect(result.save.bestComboByUid).toEqual({});
+    expect(result.save.settleBestByUid).toEqual({ L00001: 3800 });
+    expect(result.save.version).toBe(7);
+    expect(result.changed, '缺字段补 {} ⇒ 写回一次').toBe(true);
+  });
+
+  it('孤儿逐条作废、其余无损、⛔ 不弃整档；非记录形态 ⇒ 空账', () => {
+    const result = norm({
+      ...validSave(),
+      bestComboByUid: { [KEYS[0]]: 12, L00777: 88 },
+    });
+    expect(result.save.bestComboByUid).toEqual({ [KEYS[0]]: 12 });
+    expect(result.save.runs).toBe(3);
+    expect(result.changed).toBe(true);
+    for (const bad of [null, 3, 'combo', [], true]) {
+      const badResult = norm({ ...validSave(), bestComboByUid: bad });
+      expect(badResult.save.bestComboByUid).toEqual({});
+      expect(badResult.changed).toBe(true);
+    }
   });
 });
 

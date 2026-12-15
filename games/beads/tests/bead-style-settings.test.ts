@@ -1032,7 +1032,12 @@ describe('豆径档作用域 · §8-16 + S9 + 2026-11-17 用户裁：网格珠�
         //   实测口径：盘面带内 rect 宽度直方图 = {B0: pitch × rows×cols, 珠体, 凹槽×2, 其余: 与珠无关的带件}。
         const rectHist = (flow: readonly string[]): Map<number, number> => {
             const map = new Map<number, number>();
-            for (const w of rectWidths(flow, (c) => inPuzzle(c) && (c as unknown as { w: number }).w !== pitch)) {
+            for (const w of rectWidths(flow, (c) => {
+                const r = c as unknown as { w: number; h: number };
+                // 凹槽 4 层是正方形图元（w === h）；`[WXG-T-1291]` Lv4 心流 Fever 盘缘温光为
+                // 高瘦竖条（w=14 / h≈160–190）也落盘面带，按方形口径排除（正面口径不放松）。
+                return inPuzzle(c) && r.w !== pitch && r.w === r.h;
+            })) {
                 map.set(w, (map.get(w) ?? 0) + 1);
             }
             return map;

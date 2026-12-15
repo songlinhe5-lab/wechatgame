@@ -16,8 +16,10 @@ import { RenderModelBuilder, polygonVertices, type DrawCommand, type PolygonComm
 import {
     AUDIO_CLIP_CLEAR,
     AUDIO_CLIP_IRON_STEAM,
+    AUDIO_CLIP_NEW_BEST,
     AUDIO_CLIP_PANEL_IN,
     AUDIO_CLIP_STAR,
+    AUDIO_CLIP_TIME_BONUS,
     CONFETTI_COUNT,
     CONFETTI_FALL_FACTOR,
     CONFETTI_FADE_START,
@@ -351,6 +353,11 @@ describe('G6 彩带 · game 真链（arm = 延迟门开面板同帧 · 零事件
             AUDIO_CLIP_STAR,
             AUDIO_CLIP_IRON_STEAM,
             AUDIO_CLIP_CLEAR,
+            // `[WXG-T-1291 · spec §3.5-7]` 高阶连击加时飞钟到达 `sfx_time_bonus` 与
+            // 面板揭晓破纪录 `sfx_new_best` 均为冻结契约音（非彩带新增 clip）；
+            // 金样场景满盘连归触发 Lv3/Lv4 加时 + 首通新纪录 ⇒ 二者在臂窗内如实入流。
+            AUDIO_CLIP_TIME_BONUS,
+            AUDIO_CLIP_NEW_BEST,
         ]);
         expect(h.audio.played.filter((id) => !IRON_OK.has(id))).toEqual([]);
 

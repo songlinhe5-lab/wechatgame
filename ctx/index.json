@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "2f5e2944164290b6834425b9836d50f53f500eaa22a5ce6283f267f7effbf619",
+      "sha256": "7ff55e1bee28221ac369241973e22c37218fd54ca7f385c6fec89dce7d3ffd3a",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "51c940696f5ecebc5e57f9917f7260fa6825522dcbe6f4bc5979719b10ba9a3a",
+      "sha256": "7dc5af1e555cff85f66b087ce8e8d7daf6f981703b269421db94badf15850f6c",
       "tier": "normal",
       "sections": [
         {
@@ -801,12 +801,12 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 403 行 / 58620 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 422 行 / 59940 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
           "tokens": 287,
-          "summary": "§系统清单与依赖索引（Systems I…=1+404 · §1 系统清单=9+17 · §2 依赖排序（Depende",
+          "summary": "§系统清单与依赖索引（Systems I…=1+423 · §1 系统清单=9+17 · §2 依赖排序（Depende",
           "keywords": [
             "§1",
             "§2",
@@ -33012,25 +33012,25 @@
     },
     {
       "path": "games/beads/design/gdd/score-combo.md",
-      "tokens": 9285,
-      "lines": 239,
-      "sha256": "e1702615cbb8e12f8aed485e8798b5a355387543df45f2642f9e09562e8255c1",
+      "tokens": 10337,
+      "lines": 251,
+      "sha256": "c31ed1194e03e4243e560c085c74c58a757d3401e2f8f7158f4cc1028f25cfec",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · S7 计分连击（Score & Combo）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 240,
-          "tokens": 9270,
-          "summary": "项目：games/beads · 版本 v1.3 · 任务号 WXG-T-434（v1.3 = 补 §2.6 普通模式归",
+          "endLine": 252,
+          "tokens": 10322,
+          "summary": "项目：games/beads · 版本 v1.4 · 任务号 WXG-T-1291（v1.4 = 普通关心流四阶递减连击",
           "keywords": [
-            "§2.6",
             "GDD",
             "Score",
             "Combo",
             "beads",
-            "games"
+            "games",
+            "WXG"
           ]
         },
         {
@@ -33049,8 +33049,8 @@
           "anchor": "§2 机制",
           "level": 2,
           "startLine": 14,
-          "endLine": 127,
-          "tokens": 3999,
+          "endLine": 138,
+          "tokens": 4795,
           "summary": "",
           "keywords": [
             "机制"
@@ -33072,7 +33072,7 @@
           "level": 3,
           "startLine": 28,
           "endLine": 32,
-          "tokens": 405,
+          "tokens": 490,
           "summary": "星级 = 档内按实际用时判星（§3.7 v1.78 新制，用户 2026-10-17 拍板；正本 proposals/s",
           "keywords": [
             "§3.7",
@@ -33187,10 +33187,25 @@
           ]
         },
         {
-          "anchor": "§3 输入",
-          "level": 2,
+          "anchor": "§2.6.1 普通关心流四阶递减连击与关卡工坊分（**v1.4 新增 · WXG-T-1291**）",
+          "level": 3,
           "startLine": 128,
           "endLine": 138,
+          "tokens": 681,
+          "summary": "一句话：普通关连击从「纯感官」升级为四阶递减窗口心流 + 实时倍率落珠分 + 高阶限次加时；冲刺契约（C1–C4）与匠人",
+          "keywords": [
+            "WXG",
+            "普通关心流四",
+            "阶递减连击与",
+            "关卡工坊分",
+            "新增"
+          ]
+        },
+        {
+          "anchor": "§3 输入",
+          "level": 2,
+          "startLine": 139,
+          "endLine": 149,
           "tokens": 180,
           "summary": "S3 bead:placed / bead:rejected（连击唯一的计数进/断出）",
           "keywords": [
@@ -33203,8 +33218,8 @@
         {
           "anchor": "§4 输出与反馈",
           "level": 2,
-          "startLine": 139,
-          "endLine": 149,
+          "startLine": 150,
+          "endLine": 160,
           "tokens": 187,
           "summary": "level:cleared {levelId, remaining, ratio, stars} 普通模式过关（S1 发",
           "keywords": [
@@ -33219,8 +33234,8 @@
         {
           "anchor": "§5 数值",
           "level": 2,
-          "startLine": 150,
-          "endLine": 155,
+          "startLine": 161,
+          "endLine": 166,
           "tokens": 218,
           "summary": "冻结引用（星级时间链）：§3.5（SEC_PER_STEP、LEVEL_TIME_MIN/MAX、v0.5 两级 cei",
           "keywords": [
@@ -33235,8 +33250,8 @@
         {
           "anchor": "§6 边界条件",
           "level": 2,
-          "startLine": 156,
-          "endLine": 174,
+          "startLine": 167,
+          "endLine": 185,
           "tokens": 769,
           "summary": "极端值",
           "keywords": [
@@ -33246,8 +33261,8 @@
         {
           "anchor": "§7 依赖",
           "level": 2,
-          "startLine": 175,
-          "endLine": 180,
+          "startLine": 186,
+          "endLine": 191,
           "tokens": 186,
           "summary": "上游：S1（模式标志、状态门禁、cleared/failed）、S3（placed/rejected）、S5（sprin",
           "keywords": [
@@ -33262,8 +33277,8 @@
         {
           "anchor": "§8 验收标准（可测试硬判据，QA 直接造用例；附录 C1–C8 已于 2026-09-12 冻结（systems-index §3.10），全部判据可执行）",
           "level": 2,
-          "startLine": 181,
-          "endLine": 198,
+          "startLine": 192,
+          "endLine": 209,
           "tokens": 1117,
           "summary": "1. 普通模式局内全程零分数 HUD 元素；过关后 level:cleared payload 的 stars 与 §3",
           "keywords": [
@@ -33278,9 +33293,9 @@
         {
           "anchor": "§9 附录：冲刺模式新常量（❄️ 已冻结）",
           "level": 2,
-          "startLine": 199,
-          "endLine": 231,
-          "tokens": 1268,
+          "startLine": 210,
+          "endLine": 242,
+          "tokens": 1318,
           "summary": "冻结状态：2026-09-12 用户拍板（WXG-T-020），全部回写 systems-index §3.10（唯一真",
           "keywords": [
             "§3.10",
@@ -33294,8 +33309,8 @@
         {
           "anchor": "§C9 星级时间调参手册（体验后反馈闭环 · v1.2 新增）",
           "level": 3,
-          "startLine": 217,
-          "endLine": 231,
+          "startLine": 228,
+          "endLine": 242,
           "tokens": 465,
           "summary": "「后期体验后反馈调整」的唯一出口（用户 2026-10-25 令）：不改冻结值，只规定「观察 → 改哪个旋钮 → ⛔ 禁",
           "keywords": [
@@ -33308,9 +33323,9 @@
         {
           "anchor": "§10 变更记录",
           "level": 2,
-          "startLine": 232,
-          "endLine": 240,
-          "tokens": 807,
+          "startLine": 243,
+          "endLine": 252,
+          "tokens": 969,
           "summary": "v1.0 2026-09-12 建档（双模式 + 连击 + C1–C8 冻结回写 §3.10）；后续落码回写见 WXG-",
           "keywords": [
             "§3.10",
@@ -33322,17 +33337,17 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index-changelog.md",
-      "tokens": 66097,
-      "lines": 135,
-      "sha256": "6505dc0b09ffe9789bd52bf95a8212195bec39d94b281df0526c968d03a878f3",
+      "tokens": 66993,
+      "lines": 136,
+      "sha256": "108ce1d5f1f9069be71535f0ba9c5197059aa12e945056aabd63e4ddae9a6ed8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§GDD · systems-index §6 变更记录（拆分件）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 136,
-          "tokens": 66079,
+          "endLine": 137,
+          "tokens": 66975,
           "summary": "项目：games/beads · 归属：systems-index.md 的 §6 变更记录",
           "keywords": [
             "§6",
@@ -33347,8 +33362,8 @@
           "anchor": "§6 变更记录",
           "level": 2,
           "startLine": 7,
-          "endLine": 136,
-          "tokens": 65921,
+          "endLine": 137,
+          "tokens": 66817,
           "summary": "v1.0 2026-09-11 初版：9 系统清单 + 拓扑 + §3 冻结令（含 8 项 [待确认] 提案值） WXG",
           "keywords": [
             "§3",
@@ -33360,18 +33375,18 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 58620,
-      "lines": 403,
-      "sha256": "fb92970846626521049240468904e13eb533f8d020cbfbe13f3a11c62eaef7d9",
+      "tokens": 59940,
+      "lines": 422,
+      "sha256": "819ebecc7b244210665836f488728187af30fa447e70bf21b0f90ff6355e1203",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§系统清单与依赖索引（Systems Index）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 404,
-          "tokens": 58603,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.26 · 任务号 WXG-T-1293（v2.26 = §3",
+          "endLine": 423,
+          "tokens": 59923,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.27 · 任务号 WXG-T-1291（v2.27 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -33412,8 +33427,8 @@
           "anchor": "§3 全局数值基线（Global Constants）· ❄️ 冻结令",
           "level": 2,
           "startLine": 56,
-          "endLine": 350,
-          "tokens": 38424,
+          "endLine": 369,
+          "tokens": 39428,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33557,8 +33572,8 @@
           "anchor": "§3.10 冲刺模式（Sprint）· 2026-09-12 用户拍板冻结（WXG-T-020）",
           "level": 3,
           "startLine": 221,
-          "endLine": 237,
-          "tokens": 1100,
+          "endLine": 256,
+          "tokens": 2104,
           "summary": "SPRINT_TIME_DEFAULT 120 s 冲刺单局时长；合法区间 [90, 120]，越界回退默认（C1）",
           "keywords": [
             "Sprint",
@@ -33571,8 +33586,8 @@
         {
           "anchor": "§3.11 失败续时（Revive）· 2026-09-14 用户拍板冻结（WXG-T-057 / T-B）；v1.25 量级变更 60→180（WXG-T-149，用户 2026-09-17 拍板，对齐参考视频 ref-video §10.5 实测 +180s）",
           "level": 3,
-          "startLine": 238,
-          "endLine": 259,
+          "startLine": 257,
+          "endLine": 278,
           "tokens": 1493,
           "summary": "REVIVE_BONUS_SEC 180 s（无时长兜底；实算走缩放 clamp(round(T₁×0.35), 60,",
           "keywords": [
@@ -33587,8 +33602,8 @@
         {
           "anchor": "§3.14 体力与钱包（Stamina & Wallet）· v1.28 新增冻结（WXG-T-164，用户 2026-09-18 八项拍板；反转 meta-framework M5 与「三货币不做」禁令）",
           "level": 3,
-          "startLine": 260,
-          "endLine": 271,
+          "startLine": 279,
+          "endLine": 290,
           "tokens": 1812,
           "summary": "STAMINA_MAX 8 体力（心）上限（宽容包 B，用户拍板）",
           "keywords": [
@@ -33603,8 +33618,8 @@
         {
           "anchor": "§3.12 音频（Audio）· 2026-09-14 波次1建档（WXG-T-083 / 阮和鸣）· v2.17 沉静克制定档（WXG-T-1194）",
           "level": 3,
-          "startLine": 272,
-          "endLine": 288,
+          "startLine": 291,
+          "endLine": 307,
           "tokens": 3242,
           "summary": "AUDIO_SFX_MIN_INTERVAL 0.05 s 高频短音（sfx_place/sfx_select）per-",
           "keywords": [
@@ -33619,8 +33634,8 @@
         {
           "anchor": "§3.13 错位参数（Misplaced）· v1.22 新增冻结（WXG-T-130，用户 2026-09-16 裁定案 A）",
           "level": 3,
-          "startLine": 289,
-          "endLine": 302,
+          "startLine": 308,
+          "endLine": 321,
           "tokens": 2039,
           "summary": "MISPLACED_PAIRS_MIN 1 单关错位交换对数下限；0 = 无错位 = 无玩法 ⇒ 非法，BOOT 拒收",
           "keywords": [
@@ -33635,8 +33650,8 @@
         {
           "anchor": "§3.15 机器人玩家与过程回放（Bot & Replay）· v2.01 新增（WXG-T-983）",
           "level": 3,
-          "startLine": 303,
-          "endLine": 332,
+          "startLine": 322,
+          "endLine": 351,
           "tokens": 1132,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
@@ -33651,8 +33666,8 @@
         {
           "anchor": "§3.16 落子飞行反馈（Bead Flight Feedback）· v2.09 新增（WXG-T-1149 · TODO-FLOW-04）",
           "level": 3,
-          "startLine": 333,
-          "endLine": 350,
+          "startLine": 352,
+          "endLine": 369,
           "tokens": 673,
           "summary": "规格正本 = Task 4 brief（玩法优化计划 §3.7 / §3.4 / §3.6 / §3.8）。这些时长决定",
           "keywords": [
@@ -33667,8 +33682,8 @@
         {
           "anchor": "§4 事件总线约定（供程序落码参考）",
           "level": 2,
-          "startLine": 351,
-          "endLine": 389,
+          "startLine": 370,
+          "endLine": 408,
           "tokens": 1901,
           "summary": "沿用 breakout 的事件命名风格 <域>:<事件>，payload 一律带 levelId（v1.28 补注：局内",
           "keywords": [
@@ -33682,8 +33697,8 @@
         {
           "anchor": "§5 与框架层的接口假设",
           "level": 2,
-          "startLine": 390,
-          "endLine": 398,
+          "startLine": 409,
+          "endLine": 417,
           "tokens": 325,
           "summary": "引擎/平台：Cocos Creator 3.8 LTS + 微信小游戏（adapters/cocos + platfor",
           "keywords": [
@@ -33698,8 +33713,8 @@
         {
           "anchor": "§6 变更记录",
           "level": 2,
-          "startLine": 399,
-          "endLine": 404,
+          "startLine": 418,
+          "endLine": 423,
           "tokens": 200,
           "summary": "本节的全部内容已拆分为 systems-index-changelog.md（WXG-T-062，因本文累积超过 ctx",
           "keywords": [

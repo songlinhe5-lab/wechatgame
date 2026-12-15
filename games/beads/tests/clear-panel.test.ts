@@ -12,10 +12,10 @@ import { describe, expect, it } from 'vitest';
 import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import {
   CLEAR_CONTENT_BAND,
+  CLEAR_ROLL_MS,
   DESIGN_H,
   DESIGN_W,
   TIMEOUT_TEXTURES,
-  normalSettleScore,
 } from '../src/config/tuning.js';
 import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import {
@@ -42,6 +42,8 @@ function render(harness: Harness, patch: Partial<Harness['game']['snapshot']> = 
     ...harness.game.snapshot,
     clearPanelModalState: 'open',
     clearPanelProgress: 1,
+    // `[WXG-T-1291]` 静止终值帧：面板年龄越过 360ms 滚动窗（滚动中间态由专项单测覆盖）。
+    clearPanelAgeMs: CLEAR_ROLL_MS,
     ...patch,
   }, DEFAULT_PALETTE, DEMO_BEAD_INKS);
   return builder.end().commands;
@@ -152,6 +154,14 @@ describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）',
     expect(l.starsY).toBeGreaterThan(l.timeY);
     expect(l.timeY).toBeGreaterThan(l.rewardY);
     expect(l.rewardY).toBeGreaterThan(l.hintY);
+    // `[WXG-T-1291]` 普通关关卡总分行位于 hintY 之下的内容带底部净空区；印章胶囊全在带内。
+    expect(l.hintY).toBeGreaterThan(l.scoreY);
+    expect(l.scoreY).toBeGreaterThan(l.content.yMin);
+    expect(l.newBestBadge.xMin).toBeGreaterThanOrEqual(l.content.xMin);
+    expect(l.newBestBadge.xMax).toBeLessThanOrEqual(l.content.xMax);
+    expect(l.newBestBadge.yMin).toBeGreaterThan(l.content.yMin);
+    expect(l.newBestBadge.yMax).toBeLessThanOrEqual(l.hintY);
+    expect((l.newBestBadge.yMin + l.newBestBadge.yMax) / 2).toBe(l.scoreY);
     // spec §3.2-4：提示行居内容带底段（top−232），仍高于模版底钮行上沿（y-up）。
     expect(l.hintY).toBeGreaterThan(l.buttons[0]!.rect.yMax);
 
@@ -396,7 +406,7 @@ describe('S7 结算面板 · 时序与流转（不改）', () => {
     expect(h.game.levelIndex).toBe(0);
   });
 
-  it('assembles the settle data the panel shows (§8-2 C7 + stars)', () => {
+  it('assembles the settle data the panel shows (新版 C7 关卡工坊分 + stars + 新纪录)', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [simpleTestLevel()],
@@ -407,11 +417,15 @@ describe('S7 结算面板 · 时序与流转（不改）', () => {
     const cleared = h.last<{ ratio: number; stars: number }>('level:cleared')!;
     expect(cleared.stars).toBe(3);
     expect(cleared.ratio).toBeCloseTo(1, 6);
-    expect(h.game.lastSettleScore).toBe(
-      normalSettleScore(cleared.stars, cleared.ratio, 0, false),
-    );
-    expect(h.game.lastSettleScore).toBe(4200);
+    // `[WXG-T-1291 · spec §3.2]` 普通关切新版 C7「关卡工坊分」（默认测试关 id=90 为章末 Boss
+    // ⇒ 难度系数 ×2.2；连击落珠分 11650 + 速度奖 1500 + 满星 1000 + 零道具 500 + 未扩 300 = 14950
+    // × 2.2 = 32890）；旧 normalSettleScore(4200) 退为兼容腿。
+    expect(h.game.lastSettleScore).toBe(32890);
+    expect(h.game.lastSettleScore).not.toBe(4200);
     expect(h.game.snapshot.clearStars).toBe(3);
+    expect(h.game.snapshot.clearScore).toBe(32890);
+    expect(h.game.snapshot.clearIsNewBest).toBe(true);
+    expect(h.game.snapshot.clearDifficultyMul).toBeCloseTo(2.2, 6);
     expect(h.game.snapshot.clearLastLevel).toBe(true);
   });
 });

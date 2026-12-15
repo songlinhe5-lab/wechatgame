@@ -12,6 +12,9 @@
 import type { RenderModelBuilder } from '@wxgame/framework';
 import {
   CLEAR_CONTENT_BAND,
+  CLEAR_ROLL_MS,
+  CLEAR_STAR_SPARK_COUNT,
+  CLEAR_STAR_STEP_MS,
   DESIGN_W,
   FINISH_CONTENT_BAND,
   FINISH_STAR_SIZE,
@@ -50,6 +53,7 @@ import {
   SPRINT_SETTLE_NEW_BEST,
   SPRINT_SETTLE_SCORE_LABEL,
   SPRINT_SETTLE_TITLE,
+  formatScore,
   sprintSettleLabel,
   sprintSettleLayout,
   sprintSettleRows,
@@ -58,6 +62,7 @@ import {
   confettiFrame,
   confettiIsForeground,
   confettiQuad,
+  rollDisplayInt,
 } from './scene-vfx.js';
 import type { ConfettiBeadState } from './scene-vfx.js';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame.js';
@@ -774,6 +779,15 @@ function drawFailPanel(
  * `builder.polygon` 建令当刻即拷贝（ADR-0024）⇒ 同一块可连续复用于 4 层 / 3 颗星。
  */
 const CLEAR_STAR_POINTS: number[] = new Array(20).fill(0);
+/** `[WXG-T-1291]` 结算星屑 4 角星点列 scratch（4 角 × 2 = 8 点；建令拷贝 ⇒ 可连续复用）。 */
+const CLEAR_SPARK_POINTS: number[] = new Array(8).fill(0);
+/** `[WXG-T-1291 · spec §3.5-6]` 普通关关卡总分 / 难度倍率副行 / 新纪录印章字体与文案。 */
+const CLEAR_SCORE_FONT = 'bold 26px sans-serif';
+const CLEAR_SCORE_SUB_FONT = '20px sans-serif';
+const CLEAR_NEW_BEST_FONT = 'bold 17px sans-serif';
+const CLEAR_NEW_BEST_LABEL = '新纪录';
+/** 新纪录切图内缎带区中心相对整图宽度的比例（左侧红章约占 36%，缎带 36%..100%）。 */
+const CLEAR_NEW_BEST_RIBBON_CENTER_RATIO = 0.66;
 /** `[WXG-T-947]` 布局查询的两种选项（模块级常量 ⇒ 热路径不逐帧建对象）。 */
 const CLEAR_OPTS_NORMAL = { lastLevel: false } as const;
 const CLEAR_OPTS_LAST = { lastLevel: true } as const;
@@ -923,6 +937,13 @@ function drawClearContent(
   // 微放大 `×archScale 1.08`（y-up ⇒ 上抬 = +y），左右两星保持基准高度与尺寸。
   const hasStar = menuBitmapReady(MENU_TEXTURES.clearStar);
   const starR = (band.starSize / 2) * 0.92;
+  // `[WXG-T-1291 · spec §3.5-6]` 最新落地星的弹跳进度（与 `ResultPanelClock.popScale` 同式：
+  // 第 i 颗在 `i × CLEAR_STAR_STEP_MS` 入场，`CLEAR_STAR_STEP_MS` 内 0→1）。
+  const latestStar = snap.clearStarsShown - 1;
+  const starPopProgress =
+    latestStar >= 0 && snap.clearPanelAgeMs > 0
+      ? (snap.clearPanelAgeMs - latestStar * CLEAR_STAR_STEP_MS) / CLEAR_STAR_STEP_MS
+      : 0;
   for (let i = 0; i < snap.clearStarsShown; i++) {
     const scale =
       i === snap.clearStarsShown - 1 && !snap.reduceMotion ? snap.clearStarPopScale : 1;
@@ -930,6 +951,9 @@ function drawClearContent(
     const arch = i === 1 ? band.archScale : 1;
     const cx = layout.starX[i]!;
     const cy = layout.starsY + (i === 1 ? band.archLift : 0);
+    if (i === latestStar && starPopProgress > 0 && starPopProgress < 1 && !snap.reduceMotion) {
+      drawClearStarSparks(b, geo, cx, cy, band.starSize, starPopProgress);
+    }
     if (hasStar) {
       const w = band.starSize * arch * scale;
       const h = w * (99 / 96);
@@ -1074,6 +1098,7 @@ function drawClearContent(
   // blit / 缺图腿程序化暖金双环小圆豆币；「币 + 缝 + 文本」图文组在 `rewardCx` 水平居中
   //（命令级无测宽 ⇒ 复用包 1 `estimateLabelWidth` 零分配估宽）；`2×` 钮可见时仍整体左移避让
   // 右侧胶囊（spec §3.2-4：content.x + (content.w − 176)/2）。主文 `goldAccent` 金锚。
+  // `[WXG-T-1291 · spec §3.5-6]` 发豆数字同走 `rollDisplayInt`（360ms 滚动，reduceMotion 直出终值）。
   const dailyReason =
     snap.mode === 'daily' && snap.clearCoins > 0 ? dailyClearReasonText(snap.clearCoins) : '';
   if (snap.clearCoins > 0) {
@@ -1081,7 +1106,8 @@ function drawClearContent(
     const rewardCx = snap.clearDoubleAvailable
       ? layout.content.xMin + (cw - band.doubleW) / 2
       : DESIGN_W / 2;
-    const rewardText = dailyReason === '' ? `+${snap.clearCoins} 豆` : `+${snap.clearCoins} 豆 · ${dailyReason}`;
+    const rolledCoins = rollDisplayInt(snap.clearCoins, snap.clearPanelAgeMs, CLEAR_ROLL_MS, snap.reduceMotion);
+    const rewardText = dailyReason === '' ? `+${rolledCoins} 豆` : `+${rolledCoins} 豆 · ${dailyReason}`;
     const rewardFont = frameFont(geo, UI_FONT.clearReward);
     const textW = estimateLabelWidth(rewardText, rewardFont);
     const coinW = frameLen(geo, band.coinSize);
@@ -1109,8 +1135,96 @@ function drawClearContent(
     });
   }
 
+  // `[WXG-T-1291 · spec §3.5-6]` 普通关关卡总分行 + 难度×选档副行 + 「新纪录」印章：
+  // 总分 `rollDisplayInt(clearScore, clearPanelAgeMs, CLEAR_ROLL_MS, reduceMotion)` 带千分位
+  // 暖金居中；副行左侧 `难度×N.NN` 暖奶油小字；`clearIsNewBest` 时右侧盖锻金印章（K-253 双腿：
+  // `newBestBadge` 位图 + 缎带叠字 / 缺图程序化锻金胶囊）。全部坐标经 frame* 换算且落在内容带内。
+  if (snap.mode === 'normal' && snap.clearScore > 0) {
+    const rolledScore = rollDisplayInt(snap.clearScore, snap.clearPanelAgeMs, CLEAR_ROLL_MS, snap.reduceMotion);
+    b.text(frameX(geo, DESIGN_W / 2), frameY(geo, layout.scoreY), formatScore(rolledScore), {
+      fill: GOLD_ACCENT,
+      font: frameFont(geo, CLEAR_SCORE_FONT),
+      align: 'center',
+      baseline: 'middle',
+      shadow: { color: TEXT_SHADOW_DARK, offsetX: frameLen(geo, 1), offsetY: frameLen(geo, -2), blur: frameLen(geo, 2) },
+    });
+    b.text(
+      frameX(geo, layout.content.xMin + 12),
+      frameY(geo, layout.scoreY),
+      `难度×${formatDifficultyMul(snap.clearDifficultyMul)}`,
+      {
+        fill: WARM_CREAM_SUB,
+        font: frameFont(geo, CLEAR_SCORE_SUB_FONT),
+        align: 'left',
+        baseline: 'middle',
+      },
+    );
+    if (snap.clearIsNewBest) {
+      const badge = layout.newBestBadge;
+      const bx = frameX(geo, badge.xMin);
+      const by = frameY(geo, badge.yMin);
+      const bw = frameLen(geo, badge.xMax - badge.xMin);
+      const bh = frameLen(geo, badge.yMax - badge.yMin);
+      if (menuBitmapReady(DIALOG_CONTENT_TEXTURES.newBestBadge)) {
+        b.blit(DIALOG_CONTENT_TEXTURES.newBestBadge, bx, by, bw, bh);
+        b.text(bx + bw * CLEAR_NEW_BEST_RIBBON_CENTER_RATIO, by + bh / 2, CLEAR_NEW_BEST_LABEL, {
+          fill: WOOD_CONTROL_INK.walnutInset,
+          font: frameFont(geo, CLEAR_NEW_BEST_FONT),
+          align: 'center',
+          baseline: 'middle',
+        });
+      } else {
+        b.rect(bx, by, bw, bh, { fill: AMBER_TAB_TOP, radius: bh / 2 });
+        b.rect(bx, by, bw, bh, {
+          stroke: GOLD_ACCENT,
+          lineWidth: frameLen(geo, 2),
+          radius: bh / 2,
+        });
+        b.text(bx + bw / 2, by + bh / 2, CLEAR_NEW_BEST_LABEL, {
+          fill: WOOD_CONTENT_TEXT,
+          font: frameFont(geo, CLEAR_NEW_BEST_FONT),
+          align: 'center',
+          baseline: 'middle',
+        });
+      }
+    }
+  }
+
   // 特化钮（回放 / 2× 领豆）已于 `[WXG-T-1222 后续 · §20-1 收口]` 改由 kit 的
   // `drawDialogTemplate({ extraButtons })` 绘制（时序不变 = 内容腿之后、底钮行之前）。
+}
+
+/**
+ * `[WXG-T-1291 · spec §3.5-6]` 最新落地星的 6 枚放射暖金星屑（仅在星弹跳进度
+ * `(0,1)` 且非 `reduceMotion` 时调用；黄金角派生确定性布局，零 RNG、零分配）。
+ */
+function drawClearStarSparks(
+  b: RenderModelBuilder,
+  geo: ModalFrameGeometry,
+  cx: number,
+  cy: number,
+  starSize: number,
+  progress: number,
+): void {
+  const alpha = (1 - progress) * 0.95;
+  if (alpha <= 0) return;
+  const dist = starSize * (0.48 + 0.34 * progress);
+  const sparkR = starSize * 0.11 * (1 - 0.5 * progress);
+  for (let k = 0; k < CLEAR_STAR_SPARK_COUNT; k++) {
+    const ang = (k * Math.PI * 2) / CLEAR_STAR_SPARK_COUNT + 0.35;
+    const sx = cx + Math.cos(ang) * dist;
+    const sy = cy + Math.sin(ang) * dist;
+    starPointsInto(CLEAR_SPARK_POINTS, frameX(geo, sx), frameY(geo, sy), frameLen(geo, sparkR), 4, (ang * 180) / Math.PI);
+    b.polygon(CLEAR_SPARK_POINTS, { fill: withAlpha(STAR_GOLD, alpha) });
+  }
+}
+
+/** `[WXG-T-1291 · spec §3.5-6]` 结算难度×选档综合倍率展示（1 位或 2 位小数，整数补 .0）。 */
+function formatDifficultyMul(mul: number): string {
+  if (!Number.isFinite(mul) || mul <= 0) return '1.0';
+  const rounded = Math.round(mul * 100) / 100;
+  const text = String(rounded);
+  return text.includes('.') ? text : `${text}.0`;
 }
 
 

@@ -869,3 +869,31 @@ export const FLIGHT_TRAIL_MIN_DIST_CELLS = 2.5;
 export const FLIGHT_TRAIL_RADIUS_RATIOS: readonly number[] = Object.freeze([0.32, 0.22, 0.14]);
 /** 光尾 3 节 α（由近及远递减）。 */
 export const FLIGHT_TRAIL_ALPHAS: readonly number[] = Object.freeze([0.28, 0.16, 0.08]);
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1291 · spec §3.3] 阶段 2 包 D1 表现层动效常量（心流四阶 / 通用飞钟 / 结算滚动
+ * 与星屑 / Fever 盘缘）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：纯表现层参数，
+ * 落 `tuning`，⛔ 不进 `systems-index §3`（§3 只承载玩法数值）。
+ */
+/** Lv4 飘字时长（ms）。 */
+export const COMBO_TOAST_LV4_MS = 850;
+/** Lv4 落点星芒枚数。 */
+export const COMBO_STAR_COUNT_LV4 = 10;
+/** Lv4 特效时长（ms；形态沿用 `'burst'`）。 */
+export const COMBO_VFX_LV4_MS = 420;
+/** 通用 `+Xs` 飞钟定长池槽位上限（预分配）。 */
+export const TIME_FLY_POOL_MAX = 4;
+/** 飞钟弧飞时长（ms）。 */
+export const TIME_FLY_MS = 550;
+/** 倒计时胶囊弹跳时长（ms）。 */
+export const TIMER_BOUNCE_MS = 260;
+/** 倒计时胶囊弹跳峰值缩放。 */
+export const TIMER_BOUNCE_SCALE_MAX = 1.14;
+/** 结算总分 / 发豆数字滚动时长（ms）。 */
+export const CLEAR_ROLL_MS = 360;
+/** 结算逐星落定星屑枚数。 */
+export const CLEAR_STAR_SPARK_COUNT = 6;
+/** 结算逐星星屑时长（ms）。 */
+export const CLEAR_STAR_SPARK_MS = 360;
+/** Lv4 Fever 盘缘流动温光周期（ms；1.11Hz ≤ 1.5Hz < 3Hz 红线）。 */
+export const FLOW_FEVER_RIM_PERIOD_MS = 900;

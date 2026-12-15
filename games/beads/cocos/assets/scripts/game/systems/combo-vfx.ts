@@ -30,12 +30,18 @@ import {
   COMBO_STAR_COUNT_LV1,
   COMBO_STAR_COUNT_LV2,
   COMBO_STAR_COUNT_LV3,
+  COMBO_STAR_COUNT_LV4,
   COMBO_TOAST_FLOAT_Y,
   COMBO_VFX_LV1_MS,
   COMBO_VFX_LV2_MS,
   COMBO_VFX_LV3_MS,
+  COMBO_VFX_LV4_MS,
 } from '../config/tuning';
-import { CLEAR_COMBO_TIER2_PREFIX, CLEAR_COMBO_TIER3_PREFIX } from './clear-panel';
+import {
+  CLEAR_COMBO_TIER2_PREFIX,
+  CLEAR_COMBO_TIER3_PREFIX,
+  CLEAR_COMBO_TIER4_PREFIX,
+} from './clear-panel';
 
 /** 三档特效的形态类别（与 `score-combo §2.5` 一一对应）。 */
 export type ComboVfxKind = 'particles' | 'pseudoShake' | 'burst';
@@ -52,6 +58,8 @@ const SPECS: Readonly<Record<number, ComboVfxSpec>> = {
   1: { tier: 1, kind: 'particles', durationMs: COMBO_VFX_LV1_MS },
   2: { tier: 2, kind: 'pseudoShake', durationMs: COMBO_VFX_LV2_MS },
   3: { tier: 3, kind: 'burst', durationMs: COMBO_VFX_LV3_MS },
+  // `[WXG-T-1291 · spec §3.3]` Lv4（匠心入微 Fever）：沿用爆发形态，420ms。
+  4: { tier: 4, kind: 'burst', durationMs: COMBO_VFX_LV4_MS },
 };
 
 export function comboVfxSpec(tier: number): ComboVfxSpec | null {
@@ -136,11 +144,12 @@ export interface ComboToastSample {
   alpha: number;
 }
 
-/** 星芒枚数派生：Lv1 → 6、Lv2 → 8、Lv3 → 8、其余 0（spec §3.4 Q3=A）。 */
+/** 星芒枚数派生：Lv1 → 6、Lv2 → 8、Lv3 → 8、Lv4 → 10、其余 0（spec §3.4 Q3=A + §3.3 包 D1）。 */
 export function comboStarCount(tier: number): number {
   if (tier === 1) return COMBO_STAR_COUNT_LV1;
   if (tier === 2) return COMBO_STAR_COUNT_LV2;
   if (tier === 3) return COMBO_STAR_COUNT_LV3;
+  if (tier === 4) return COMBO_STAR_COUNT_LV4;
   return 0;
 }
 
@@ -170,14 +179,16 @@ export function comboStarInto(index: number, count: number, progress: number, ou
 
 /**
  * 工艺飘字文案（**结算连击同文真源** = `clear-panel.ts` 前缀常量；D6 红线：
- * 只允许 `×N` / `一气呵成 ×N` / `行云流水 ×N`，⛔ 零分数/零倍率字样）。
- * `streak < 2` 或非有限 ⇒ `''`（不弹）；`tier <= 1` ⇒ `×N`；`tier === 2` ⇒ 一气呵成；`tier >= 3` ⇒ 行云流水。
+ * 只允许 `×N` / `一气呵成 ×N` / `行云流水 ×N` / `匠心入微 ×N`，⛔ 零分数/零倍率字样）。
+ * `streak < 2` 或非有限 ⇒ `''`（不弹）；`tier <= 1` ⇒ `×N`；`tier === 2` ⇒ 一气呵成；
+ * `tier === 3` ⇒ 行云流水；`tier >= 4` ⇒ 匠心入微（Lv4 Fever）。
  */
 export function comboToastText(streak: number, tier: number): string {
   if (!Number.isFinite(streak) || streak < 2) return '';
   if (tier <= 1) return `×${streak}`;
   if (tier === 2) return `${CLEAR_COMBO_TIER2_PREFIX} ×${streak}`;
-  return `${CLEAR_COMBO_TIER3_PREFIX} ×${streak}`;
+  if (tier === 3) return `${CLEAR_COMBO_TIER3_PREFIX} ×${streak}`;
+  return `${CLEAR_COMBO_TIER4_PREFIX} ×${streak}`;
 }
 
 /** easeOutBack（前 20% 弹入；标准过冲系数，确定性）。 */

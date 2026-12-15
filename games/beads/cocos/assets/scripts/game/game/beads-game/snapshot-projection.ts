@@ -160,6 +160,15 @@ export interface SnapshotSource {
     readonly calmMode: boolean;
     /** `[WXG-T-1230]` 普通关归位连击峰值（真源 = `BeadsGame._maxPlaceCombo`；panel 片按模式收口写 `clearMaxCombo`）。 */
     readonly maxPlaceCombo: number;
+    /** `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击投影源（真源 = `BeadsGame` 归位连击字段）。 */
+    readonly flowComboStreak: number;
+    readonly flowComboTier: number;
+    readonly flowComboMultiplier: number;
+    readonly flowComboWindowRatio: number;
+    /** `[WXG-T-1291 · spec §3.4]` 结算面板关卡分 / 新纪录 / 难度倍率 / 面板年龄（真源 = `BeadsGame` 结算态）。 */
+    readonly clearIsNewBest: boolean;
+    readonly clearDifficultyMul: number;
+    readonly clearPanelAgeMs: number;
     /** `[WXG-T-1231]` 本局匠人订单结算态（真源 = `BeadsGame._clearArtisanOrder*`；panel 片按模式收口）。 */
     readonly clearArtisanOrderTitle: string;
     readonly clearArtisanOrderFirst: boolean;
@@ -391,6 +400,14 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
     s.stageIndex = src.stageIndex;
     s.sprintBestScore = src.sprintBestScore;
     s.isNewBest = src.isNewBest;
+    // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击（非 normal 或非 playing 恒中性值，
+    // 守 D6 模式隔离；结算/通关面板期间连击窗不推进 ⇒ 视作非活跃，心流胶囊/Fever 盘缘
+    // 不压到面板下层，保 `finish` 等既有金样态零漂移）。
+    const flowActive = src.mode === 'normal' && src.machine.current === 'playing';
+    s.flowComboStreak = flowActive ? src.flowComboStreak : 0;
+    s.flowComboTier = flowActive ? src.flowComboTier : 0;
+    s.flowComboMultiplier = flowActive ? src.flowComboMultiplier : 1;
+    s.flowComboWindowRatio = flowActive ? src.flowComboWindowRatio : 0;
     s.hudDy = src.hudDy; // 动态高 + 胶囊避让：HUD 带与齿轮热区同读（`hitGear`）
     s.showZoomControl = src.machine.current === 'playing';
     // `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却进度归一（0..1；非 playing 恒 0）。
@@ -481,6 +498,12 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     s.clearStarPopScale = shown > 0 ? src.clearPanel.starScale(shown - 1) : 1;
     // `[WXG-T-945]` 实际用时在 `level-clear` 当刻冻结（本局时钟 + 续时加时 − 剩余）。
     s.clearElapsed = src.clearElapsed;
+    // `[WXG-T-1291 · spec §3.4]` 结算关卡分（普通/每日投影；zen/sprint 归 0）、新纪录与综合倍率
+    // （真源 = `BeadsGame` 结算态，守 D6 模式隔离：非 normal 不吐新纪录/倍率）。
+    s.clearScore = src.mode === 'normal' || src.mode === 'daily' ? src.lastSettleScore : 0;
+    s.clearIsNewBest = src.mode === 'normal' ? src.clearIsNewBest : false;
+    s.clearDifficultyMul = src.mode === 'normal' ? src.clearDifficultyMul : 1;
+    s.clearPanelAgeMs = src.clearPanelAgeMs;
     // `[WXG-T-1230]` 结算连击小字数据源：仅普通关携带峰值（zen/daily/sprint 恒 0，守 D6 模式隔离）。
     s.clearMaxCombo = src.mode === 'normal' ? src.maxPlaceCombo : 0;
     // `[WXG-T-1231]` 结算匠人订单行：仅普通关携带达成态（非 normal 恒 `''` / `false`，守 D6 模式隔离）。

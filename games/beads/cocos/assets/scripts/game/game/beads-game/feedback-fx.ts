@@ -30,6 +30,7 @@ import {
   COMBO_TOAST_LV1_MS,
   COMBO_TOAST_LV2_MS,
   COMBO_TOAST_LV3_MS,
+  COMBO_TOAST_LV4_MS,
   COMBO_TOAST_POOL_MAX,
   NORMAL_AUDIO_CADENCE,
   POWERUP_FX_BRUSH_MS,
@@ -79,6 +80,9 @@ import {
   IRON_STAGE2_START_MS,
   LOCATE_PULSE_MS,
   TAP_HINT_MS,
+  TIME_FLY_MS,
+  TIME_FLY_POOL_MAX,
+  TIMER_BOUNCE_MS,
   TRAY_FULL_ALERT_MS,
   type PowerupType,
   WRONG_FX_MS,
@@ -133,6 +137,11 @@ export interface FeedbackFxHost {
    * `minInterval: 0` 强放行）。1–2 颗仅末珠奏 1 声；≥3 颗首+末最多 2 声且间隔 ≥40ms。
    */
   trayLandBeat?(lastInBatch: boolean): void;
+  /**
+   * `[WXG-T-1291 · spec §3.5-7]` 通用 `+Xs` 飞钟到达闹钟帧（`TIME_FLY_MS` 到点那一帧）回调：
+   * 宿主据此广播 `timer:bonus-arrived`（`sfx_time_bonus` + `light` 触觉同帧）。
+   */
+  onTimeBonusFlyArrived?(): void;
 }
 
 type ComboFx = { spec: ComboVfxSpec; elapsedMs: number; row: number; col: number };
@@ -216,6 +225,21 @@ type ComboToastSlot = {
   active: boolean;
   streak: number;
   tier: number;
+  row: number;
+  col: number;
+  elapsedMs: number;
+  /** `[WXG-T-1291 · spec §3.4]` 本拍心流跳分（飘字 `+N` 读数；0 = 不显示）。 */
+  points: number;
+};
+/**
+ * `[WXG-T-1291 · spec §3.4]` 通用 `+Xs` 飞钟定长池槽（`TIME_FLY_POOL_MAX = 4`，构造期
+ * 一次分配，热路径零分配）。`reason = 0` = S2 清色奖秒、`1` = 心流连击加时（view 依此区分
+ * 外环样式）；`active = false` 或播满 `TIME_FLY_MS` 即回收；到点触发倒计时胶囊弹跳。
+ */
+type TimeFlySlot = {
+  active: boolean;
+  seconds: number;
+  reason: number;
   row: number;
   col: number;
   elapsedMs: number;
@@ -427,7 +451,22 @@ export class FeedbackFx {
     row: -1,
     col: -1,
     elapsedMs: 0,
+    points: 0,
   }));
+  /**
+   * `[WXG-T-1291 · spec §3.4]` 通用 `+Xs` 飞钟定长池（`TIME_FLY_POOL_MAX` = 4，构造期一次
+   * 分配，热路径零分配）：空槽优先，满槽覆写 `elapsedMs` 最大者（最老槽，K-249 同判例）。
+   */
+  private readonly _timeFlies: TimeFlySlot[] = Array.from({ length: TIME_FLY_POOL_MAX }, () => ({
+    active: false,
+    seconds: 0,
+    reason: 0,
+    row: -1,
+    col: -1,
+    elapsedMs: 0,
+  }));
+  /** 倒计时胶囊弹跳计时（`-1` = 空闲；飞行到点置 `0`，推进 `TIMER_BOUNCE_MS` 到点归 `-1`）。 */
+  private _timerBounceElapsedMs = -1;
   /** [WXG-T-1286 · spec §3.4] 高档续连微脉冲单槽：`-1` = 未播放（200ms 单峰光环）。 */
   private _comboPulseElapsedMs = -1;
   private _comboPulseTier = 0;
@@ -550,7 +589,7 @@ export class FeedbackFx {
    * 时长由 `tier` 派生（`≤1` → 500ms / `2` → 650ms / `≥3` → 750ms），文案在 view 侧
    * 经 `comboToastText(streak, tier)` 推导（D6：零分数/零倍率）。
    */
-  armComboToast(streak: number, tier: number, row: number, col: number): void {
+  armComboToast(streak: number, tier: number, row: number, col: number, points = 0): void {
     let target: ComboToastSlot | null = null;
     for (let i = 0; i < this._comboToasts.length; i++) {
       const s = this._comboToasts[i]!;
@@ -572,6 +611,40 @@ export class FeedbackFx {
     target!.active = true;
     target!.streak = streak;
     target!.tier = tier;
+    target!.row = row;
+    target!.col = col;
+    target!.elapsedMs = 0;
+    target!.points = points;
+  }
+
+  /**
+   * `[WXG-T-1291 · spec §3.4]` 通用 `+Xs` 飞钟起播（零分配）：空槽优先；满槽覆写
+   * `elapsedMs` 最大者（最老槽，K-249 池满回收同判例）。`reasonKind`：0 = 清色奖秒、
+   * 1 = 心流连击加时。到点由 `_stepTimeFlies` 置 `_timerBounceElapsedMs = 0` 触发弹跳。
+   */
+  armTimeBonusFly(seconds: number, reasonKind: number, row: number, col: number): void {
+    if (!(seconds > 0)) return;
+    let target: TimeFlySlot | null = null;
+    for (let i = 0; i < this._timeFlies.length; i++) {
+      const s = this._timeFlies[i]!;
+      if (!s.active) {
+        target = s;
+        break;
+      }
+    }
+    if (!target) {
+      let oldestMs = -1;
+      for (let i = 0; i < this._timeFlies.length; i++) {
+        const s = this._timeFlies[i]!;
+        if (s.elapsedMs > oldestMs) {
+          oldestMs = s.elapsedMs;
+          target = s;
+        }
+      }
+    }
+    target!.active = true;
+    target!.seconds = seconds;
+    target!.reason = reasonKind;
     target!.row = row;
     target!.col = col;
     target!.elapsedMs = 0;
@@ -602,11 +675,14 @@ export class FeedbackFx {
     this._comboPulseTier = 0;
     this._comboPulseRow = -1;
     this._comboPulseCol = -1;
+    // `[WXG-T-1291]` 飞钟池与胶囊弹跳同属本单新增表现池，封箱排空一并清零。
+    for (let i = 0; i < this._timeFlies.length; i++) this._timeFlies[i]!.active = false;
+    this._timerBounceElapsedMs = -1;
   }
 
-  /** 飘字时长派生单一真源（spec §3.4 三档；`tier` 异常按 Lv1 回落）。 */
+  /** 飘字时长派生单一真源（spec §3.4 四档；`tier` 异常按 Lv1 回落）。 */
   private _comboToastTotalMs(tier: number): number {
-    return tier <= 1 ? COMBO_TOAST_LV1_MS : tier === 2 ? COMBO_TOAST_LV2_MS : COMBO_TOAST_LV3_MS;
+    return tier <= 1 ? COMBO_TOAST_LV1_MS : tier === 2 ? COMBO_TOAST_LV2_MS : tier === 3 ? COMBO_TOAST_LV3_MS : COMBO_TOAST_LV4_MS;
   }
 
   /**
@@ -1197,6 +1273,9 @@ export class FeedbackFx {
     this._comboPulseTier = 0;
     this._comboPulseRow = -1;
     this._comboPulseCol = -1;
+    // `[WXG-T-1291 · spec §3.4]` 飞钟池与胶囊弹跳随换关 / 重试清零（旧格坐标与旧加时不得渗入新盘）。
+    for (let i = 0; i < this._timeFlies.length; i++) this._timeFlies[i]!.active = false;
+    this._timerBounceElapsedMs = -1;
   }
 
   /**
@@ -1315,6 +1394,9 @@ export class FeedbackFx {
     // [WXG-T-1286 · spec §3.4] 工艺飘字池 / 续连微脉冲：定长槽推进，到点自清（零残留）。
     this._stepComboToasts(impactStepMs);
     this._stepComboPulse(impactStepMs);
+    // `[WXG-T-1291 · spec §3.4]` 通用 +Xs 飞钟池 → 到点触发倒计时胶囊弹跳（定长标量，到点自清）。
+    this._stepTimeFlies(impactStepMs);
+    this._stepTimerBounce(impactStepMs);
   }
 
   /**
@@ -1467,6 +1549,7 @@ export class FeedbackFx {
         s.comboToastRows[toastActive] = t.row;
         s.comboToastCols[toastActive] = t.col;
         s.comboToastProgress[toastActive] = Math.min(1, t.elapsedMs / this._comboToastTotalMs(t.tier));
+        s.comboToastPoints[toastActive] = t.points;
         toastActive++;
       }
     }
@@ -1478,6 +1561,7 @@ export class FeedbackFx {
       s.comboToastRows[i] = -1;
       s.comboToastCols[i] = -1;
       s.comboToastProgress[i] = 0;
+      s.comboToastPoints[i] = 0;
     }
     s.comboToastCount = toastActive;
     // 高档续连微脉冲单槽（非激活期恒 0/0/-1/-1）。
@@ -1486,6 +1570,31 @@ export class FeedbackFx {
     s.comboPulseTier = pulseLive ? this._comboPulseTier : 0;
     s.comboPulseRow = pulseLive ? this._comboPulseRow : -1;
     s.comboPulseCol = pulseLive ? this._comboPulseCol : -1;
+    // `[WXG-T-1291 · spec §3.4]` 通用 +Xs 飞钟池：活跃槽紧凑前置，尾槽归零（静态默认帧零漂移）。
+    let flyActive = 0;
+    for (let i = 0; i < this._timeFlies.length; i++) {
+      const f = this._timeFlies[i]!;
+      const live = f.active && f.elapsedMs < TIME_FLY_MS;
+      if (live) {
+        s.timeFlySeconds[flyActive] = f.seconds;
+        s.timeFlyReason[flyActive] = f.reason;
+        s.timeFlyRows[flyActive] = f.row;
+        s.timeFlyCols[flyActive] = f.col;
+        s.timeFlyProgress[flyActive] = Math.min(1, f.elapsedMs / TIME_FLY_MS);
+        flyActive++;
+      }
+    }
+    for (let i = flyActive; i < this._timeFlies.length; i++) {
+      s.timeFlySeconds[i] = 0;
+      s.timeFlyReason[i] = 0;
+      s.timeFlyRows[i] = -1;
+      s.timeFlyCols[i] = -1;
+      s.timeFlyProgress[i] = 0;
+    }
+    s.timeFlyCount = flyActive;
+    // 倒计时胶囊弹跳进度（0 = 未弹跳 ⇒ 静态默认帧零形变；到点归 -1）。
+    s.timerBounceProgress =
+      this._timerBounceElapsedMs < 0 ? 0 : Math.min(1, this._timerBounceElapsedMs / TIMER_BOUNCE_MS);
   }
 
   // ─────────────────────────────────────────────── 推进（私有）
@@ -1803,6 +1912,34 @@ export class FeedbackFx {
       this._comboPulseRow = -1;
       this._comboPulseCol = -1;
     }
+  }
+
+  /**
+   * `[WXG-T-1291 · spec §3.4]` 飞钟池推进：各槽独立计时，到点回收并触发倒计时胶囊弹跳
+   * （`_timerBounceElapsedMs = 0`，同帧即可见 `timerBounceProgress > 0`）。
+   */
+  private _stepTimeFlies(stepMs: number): void {
+    if (stepMs <= 0) return;
+    let arrived = false;
+    for (let i = 0; i < this._timeFlies.length; i++) {
+      const f = this._timeFlies[i]!;
+      if (!f.active) continue;
+      f.elapsedMs += stepMs;
+      if (f.elapsedMs >= TIME_FLY_MS) {
+        f.active = false;
+        this._timerBounceElapsedMs = 0;
+        arrived = true;
+      }
+    }
+    // 同帧多枚到达只广播一次（音频预算同帧守卫口径）。
+    if (arrived) this._host.onTimeBonusFlyArrived?.();
+  }
+
+  /** `[WXG-T-1291 · spec §3.4]` 计时胶囊弹跳推进：`TIMER_BOUNCE_MS` 到点归 `-1`（零残留）。 */
+  private _stepTimerBounce(stepMs: number): void {
+    if (this._timerBounceElapsedMs < 0 || stepMs <= 0) return;
+    this._timerBounceElapsedMs += stepMs;
+    if (this._timerBounceElapsedMs >= TIMER_BOUNCE_MS) this._timerBounceElapsedMs = -1;
   }
 
   private _stepSweep(dt: number): void {

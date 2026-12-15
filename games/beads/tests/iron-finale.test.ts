@@ -36,6 +36,7 @@ import {
     AUDIO_CLIP_CLEAR,
     AUDIO_CLIP_DISSOLVE,
     AUDIO_CLIP_IRON_STEAM,
+    AUDIO_CLIP_NEW_BEST,
     AUDIO_CLIP_PANEL_IN,
     BEAD_CELL,
     BEAD_PITCH,
@@ -741,6 +742,9 @@ describe('S2 300ms 快进 · 主钮坐标防穿透', () => {
     expect(h.game.clearPanel.visible).toBe(false); // S2-1
     expect(h.game.levelIndex).toBe(lvlBefore);
     h.advance(0.25); // 演出 ~400ms > 解锁点
+    // 测试夹具的 `advance` 不逐帧 flush 音频：先把填盘阶段排队的心跳/落子/飞钟等旧请求冲掉，
+    // 避免其占满 `AudioScheduler._maxPerFrame`（6 种 clip/帧）把快进开牌同帧的 `sfx_new_best` 挤丢。
+    h.services.audio.flush(0);
     h.game.tapDesign(nextCx, nextCy);
     expect(h.game.clearPanel.visible).toBe(true); // S2-2 跳至定型并开牌
     expect(h.game.phase).toBe('level-clear'); // ⛔ 不穿透触发 next
@@ -748,8 +752,10 @@ describe('S2 300ms 快进 · 主钮坐标防穿透', () => {
     expect(h.game.snapshot.ironFused).toBe(true);
     h.services.audio.flush(0);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1); // 补触发"叮"
-    // [WXG-T-1165 T-Fix-04②] 快进补发的段界叮与 success 震动成对恰 1（⛔ 双响不复现）。
-    expect(haptics.filter((k) => k === 'success').length).toBe(1);
+    // `[WXG-T-1291 · spec §3.5-7]` 首通刷新纪录：面板揭晓同帧补发 `sfx_new_best` + success；
+    // 此处与快进补发的段界叮同帧 ⇒ 叮 1 + 新纪录 1 = success ×2（⛔ 双响叮仍恰 1）。
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_NEW_BEST).length).toBe(1);
+    expect(haptics.filter((k) => k === 'success').length).toBe(2);
     h.advance(0.6); // 星级动画放行交互
     h.game.tapDesign(nextCx, nextCy);
     expect(h.game.phase).not.toBe('level-clear'); // S2-3 正常按钮命中
@@ -801,7 +807,9 @@ describe('S3 D1 退化 · 400ms 静态窗（相机 0ms 复位 / 无锋线星屑 
     // [WXG-T-1165 T-Fix-04③] D1 退化到点开牌：叮 + success 各恰 1，⛔ 蒸汽音不播（段 2 被跳过）。
     h.services.audio.flush(0);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_CLEAR).length).toBe(1);
-    expect(haptics.filter((k) => k === 'success').length).toBe(1);
+    // `[WXG-T-1291 · spec §3.5-7]` D1 首通新纪录同帧 `sfx_new_best` + success ⇒ success = 2。
+    expect(h.audio.played.filter((id) => id === AUDIO_CLIP_NEW_BEST).length).toBe(1);
+    expect(haptics.filter((k) => k === 'success').length).toBe(2);
     expect(h.audio.played.filter((id) => id === AUDIO_CLIP_IRON_STEAM).length).toBe(0);
   });
 });

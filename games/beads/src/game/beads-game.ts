@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning.js';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, COMBO_MILESTONE_STEP, COMBO_RETRIEVE_EXTEND_S, COMBO_STREAK_TIERS, COMBO_WINDOW_S, DEFAULT_TUNING, DESIGN_H, DESIGN_W, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, colorClearBonusFor, computeClearStars, gridLayoutFor, hitGridCell, isBossLevelId, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, CALM_MODE_FAIL_STREAK, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, colorClearBonusFor, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning.js';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices.js';
 import { difficultyOf } from './difficulty.js';
 import {
@@ -331,6 +331,14 @@ export class BeadsGame {
   private readonly _clearPanel = new ClearPanel();
   /** 本关结算分（C7，局内不显示；面板与测试读它）。 */
   private _lastSettleScore = 0;
+  /** `[WXG-T-1291 · spec §3.4]` 本次结算是否刷新本关纪录（首通有分亦标新纪录）。 */
+  private _clearIsNewBest = false;
+  /** `[WXG-T-1291 · spec §3.4]` 结算对比前本关最高分快照（诊断/测试读）。 */
+  private _clearScorePrevBest = 0;
+  /** `[WXG-T-1291 · spec §3.4]` 本局「难度 × 选档」综合倍率（结算副行展示）。 */
+  private _clearDifficultyMul = 1;
+  /** `[WXG-T-1291 · spec §3.4]` 结算面板打开后经过 ms（滚动 / 星屑驱动；换关清零）。 */
+  private _clearPanelAgeMs = 0;
   /** 已触发过入场音效的星数（每星一次，ux-spec §5）。 */
   private _clearStarsAnnounced = 0;
   /**
@@ -351,6 +359,8 @@ export class BeadsGame {
    * 键 = 关卡稳定身份 token（同一根 `_levelKeys` 轴）；稀疏 ⇒ 无条目 = 未通关。
    */
   private _settleBestByUid: Record<string, number> = {};
+  /** `[WXG-T-1291 · spec §3.4]` 每关历史最高连击账内存镜像（存档 `bestComboByUid`）。 */
+  private _bestComboByUid: Record<string, number> = {};
   /** [WXG-T-1186] 首通纪念账镜像；仅首通写一次，BOOT / 云合并时整体装载。 */
   private _firstClearByUid: Record<string, FirstClearRecord> = {};
   /** [WXG-T-1186] 墙钟注入；默认 Date.now。 */
@@ -602,6 +612,16 @@ export class BeadsGame {
   private _placeStreak = 0;
   /** 归位连击窗口剩余秒（0 = 无活跃 streak）。 */
   private _placeWindow = 0;
+  /** `[WXG-T-1291 · spec §3.4]` 当前档满窗（心流胶囊进度条分母；断连/换关归零）。 */
+  private _placeWindowMax = 0;
+  /** `[WXG-T-1291 · spec §3.4]` 本轮落子间隙是否已续过 1 次窗（有效落子复位 false）。 */
+  private _retrieveExtendedSincePlace = false;
+  /** `[WXG-T-1291 · spec §3.4]` 局内动作拍落珠分累计（换关/重试清零）。 */
+  private _runFlowScore = 0;
+  /** `[WXG-T-1291 · spec §3.4]` 高阶加时防重位图（bit0 = Lv3 首达 / bit1 = Lv4 首达）。 */
+  private _comboBonusTimeGivenMask = 0;
+  /** `[WXG-T-1291 · spec §3.4]` Lv4 里程碑加时已发次数（每关上限 6）。 */
+  private _comboBonusMilestoneCount = 0;
   /** 归位连击当前档位（0 = 无）；只在**升档**那一颗触发特效（与冲刺 `tierUp` 同门）。 */
   private _placeTier = 0;
   /**
@@ -620,6 +640,8 @@ export class BeadsGame {
     kind: number;
     row: number;
     col: number;
+    beatPoints: number;
+    bonusSec: number;
   }[] = Array.from({ length: 4 }, () => ({
     active: false,
     batchId: -1,
@@ -628,6 +650,8 @@ export class BeadsGame {
     kind: 0,
     row: -1,
     col: -1,
+    beatPoints: 0,
+    bonusSec: 0,
   }));
   /**
    * **[WXG-T-1230] 本局（普通关）最高归位连击峰值** — 结算木牌连击小字与 `level:cleared`
@@ -873,6 +897,22 @@ export class BeadsGame {
       get assistAdUsable() { return self._assistAdHandlers === null || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
       get lastSettleScore() { return self._lastSettleScore; }, // [WXG-T-1190] daily 品质分投影源
+      // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击（mode 收口投影源；非 normal 中性值）。
+      get flowComboStreak() { return self._mode === 'normal' ? self._placeStreak : 0; },
+      get flowComboTier() {
+        return self._mode === 'normal' ? flowComboTierForStreak(self._placeStreak) : 0;
+      },
+      get flowComboMultiplier() {
+        return self._mode === 'normal' ? flowComboMultiplierForTier(flowComboTierForStreak(self._placeStreak)) : 1;
+      },
+      get flowComboWindowRatio() {
+        return self._mode === 'normal' && self._placeWindowMax > 0
+          ? Math.max(0, Math.min(1, self._placeWindow / self._placeWindowMax))
+          : 0;
+      },
+      get clearIsNewBest() { return self._clearIsNewBest; },
+      get clearDifficultyMul() { return self._clearDifficultyMul; },
+      get clearPanelAgeMs() { return self._clearPanelAgeMs; },
       get reviveAdUsable() { return self._reviveAdUsable(); },
       get levelIndex() { return self._levelIndex; },
       get levels() { return self._levels; },
@@ -883,7 +923,7 @@ export class BeadsGame {
       get layout() { return self._layout; },
       get board() { return self._board; },
       get tray() { return self._tray; },
-      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand && (self._debugPlaytest || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.trayExpand)); },
+      get trayCanExpand() { return self._trayCanExpand(); },
       get powerups() { return self._powerups; },
       get powerupAdUsable() {
         return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.powerupWindow)
@@ -1031,6 +1071,10 @@ export class BeadsGame {
           minInterval: lastInBatch ? 0 : AUDIO_TRAY_LAND_MIN_INTERVAL,
         });
       },
+      // `[WXG-T-1291 · spec §3.5-7]` 飞钟到达闹钟帧：广播到达事件（effects-dispatch 派发真采样 + light 触觉）。
+      onTimeBonusFlyArrived() {
+        self._emit('timer:bonus-arrived', {});
+      },
     });
     this._board = new BoardCameraController({
       get grid() { return self._grid; },
@@ -1055,7 +1099,7 @@ export class BeadsGame {
       get mode() { return self._mode; }, // [WXG-T-1189] 禅意跳过道具卡/扩槽钮命中
       get trayExpanded() { return self._tray.expanded; },
       // [WXG-T-1189] 禅意锁 12 槽 / 未配扩槽广告位 ⇒ 扩槽钮不可见/不可点（Q2=A 双保险触摸腿）。
-      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand && (self._debugPlaytest || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.trayExpand)); },
+      get trayCanExpand() { return self._trayCanExpand(); },
       sfx(clipId: string) { self._sfx(clipId); },
       pauseManual() { self._requestPause('manual'); },
       takeOverFromBot() { return self.takeOverFromBot(); },
@@ -1098,7 +1142,7 @@ export class BeadsGame {
       onDirectFillCompleted(placedCount: number, lastRow?: number, lastCol?: number, pushedFlight?: boolean) {
         self._onOnboardingDirectFill(placedCount);
         if (placedCount > 0 && self._mode === 'normal' && lastRow !== undefined && lastCol !== undefined) {
-          self._armPlaceActionBeat(lastRow, lastCol, self._fx.activeBatchId, pushedFlight === true);
+          self._armPlaceActionBeat(lastRow, lastCol, self._fx.activeBatchId, pushedFlight === true, placedCount, true);
         }
       },
     });
@@ -1110,7 +1154,7 @@ export class BeadsGame {
       get hudDy() { return self._hudDy(); },
       get trayExpanded() { return self._tray.expanded; },
       // [WXG-T-1189] 同 HudRouter 口径：禅意或未配广告位下扩槽钮热区与显隐一并失效。
-      get trayCanExpand() { return self._mode !== 'zen' && self._tray.canExpand && (self._debugPlaytest || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.trayExpand)); },
+      get trayCanExpand() { return self._trayCanExpand(); },
       get reviveAvailable() { return self._reviveAvailable(); },
       // §3.5 v2.23（从容一局，WXG-T-1270）：失败面板「从容一局」钮命中门（与视图同源）。
       get calmOfferAvailable() { return self.calmOfferAvailable; },
@@ -1307,6 +1351,17 @@ export class BeadsGame {
     return key === undefined || key === '' ? 0 : this._settleBestByUid[key] ?? 0;
   }
 
+  /** `[WXG-T-1291 · spec §3.4]` 单关历史最高连击（内存镜像；未知关 = 0）。 */
+  bestComboForLevel(index: number): number {
+    const key = this._levelKeys[index];
+    return key === undefined || key === '' ? 0 : this._bestComboByUid[key] ?? 0;
+  }
+
+  /** `[WXG-T-1291 · spec §3.4]` 本次结算对比前本关最高分（诊断 / 测试只读）。 */
+  get clearScorePrevBest(): number {
+    return this._clearScorePrevBest;
+  }
+
   get stageIndex(): number {
     return this._stageIndex;
   }
@@ -1372,6 +1427,7 @@ export class BeadsGame {
     this._sprintBestStage = normalized.save.sprintBestStage;
     this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
     this._settleBestByUid = normalized.save.settleBestByUid;
+    this._bestComboByUid = normalized.save.bestComboByUid ?? {};
     this._firstClearByUid = normalized.save.firstClearByUid;
     this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
     this._maxUnlockedIndex = normalized.maxUnlockedIndex;
@@ -1610,6 +1666,7 @@ export class BeadsGame {
     this._starsByLevel = flattenStars(normalized.save.starsByUid, this._levelKeys);
     // v6 品质分最佳账：归一产物本身就是新对象（稀疏），直接作内存镜像（同星账边界）。
     this._settleBestByUid = normalized.save.settleBestByUid;
+    this._bestComboByUid = normalized.save.bestComboByUid ?? {};
     this._firstClearByUid = normalized.save.firstClearByUid;
     this._lastReportedRankTotal = settleTotalOf(this._settleBestByUid);
     // 两根进度指针的身份 → 下标镜像（S-2b：这是**唯一**换算处，DEC-3）。
@@ -2111,16 +2168,23 @@ export class BeadsGame {
       this._fx.pushTrayLand(verdict.slot);
       this._fx.pushBoardToTray(row, col, verdict.slot, verdict.colorIdx, flightOrder, flightCount);
       this._clockArmed = true; // [WXG-T-1084] 取回生效（盘面减少 = 走了一步）⇒ 起跑
-      // [WXG-T-1286 · spec §3.3 Q1=A] 盘→托取回在**活跃连击期**内续半窗：首颗（单颗取回
+      // `[WXG-T-1286 · spec §3.3 Q1=A]` 盘→托取回在**活跃连击期**内续窗：首颗（单颗取回
       // 与整组取回 `flightOrder === 0`；整组只续一次）且普通模式有活跃 streak ⇒
-      // `_placeWindow = min(COMBO_WINDOW_S, +COMBO_RETRIEVE_EXTEND_S)`。零增 streak、零发事件。
+      // `_placeWindow = min(当前档满窗, _placeWindow + 当前档满窗 × 0.4)`；同一落子间隙
+      // 仅续 1 次（`_retrieveExtendedSincePlace`），下次有效落子复位续窗权。零增 streak、零发事件。
       if (
         flightOrder === 0 &&
         this._mode === 'normal' &&
         this._placeStreak > 0 &&
-        this._placeWindow > 0
+        this._placeWindow > 0 &&
+        !this._retrieveExtendedSincePlace
       ) {
-        this._placeWindow = Math.min(COMBO_WINDOW_S, this._placeWindow + COMBO_RETRIEVE_EXTEND_S);
+        const fullWindow = flowComboWindowForTier(flowComboTierForStreak(this._placeStreak));
+        this._placeWindow = Math.min(
+          fullWindow,
+          this._placeWindow + fullWindow * FLOW_COMBO_RETRIEVE_EXTEND_RATIO,
+        );
+        this._retrieveExtendedSincePlace = true;
       }
       this._emit('tray:stored', {
         slot: verdict.slot,
@@ -3504,6 +3568,10 @@ export class BeadsGame {
             game._clearElapsed = Math.max(0, game.elapsedPlayingMs / 1000);
             game._lastStars = 0;
             game._clearCoins = null;
+            game._clearIsNewBest = false;
+            game._clearScorePrevBest = 0;
+            game._clearDifficultyMul = 1;
+            game._clearPanelAgeMs = 0;
             game._tray.deselectAll();
             game._boardSelected = null;
             game._clearStarsAnnounced = 0;
@@ -3534,6 +3602,10 @@ export class BeadsGame {
               game._powerups.usedCount,
               game._tray.expanded,
             );
+            game._clearIsNewBest = false;
+            game._clearScorePrevBest = 0;
+            game._clearDifficultyMul = 1;
+            game._clearPanelAgeMs = 0;
             game._clearCoins = game._onDailyClear?.(game._dailyDateKey, game._lastSettleScore, dClear.stars) ?? null;
             game._tray.deselectAll();
             game._boardSelected = null;
@@ -3602,16 +3674,30 @@ export class BeadsGame {
           }
           // 通关画面总览：取**历史最好**（重玩不降级，与 `maxUnlockedLevel` 同语义）。
           game._starsByLevel[li] = Math.max(game._starsByLevel[li] ?? 0, stars);
-          // C7 结算分（品质分；ADR-0035 Q1=B 品质分单榜）：四因子全在此刻可得。
-          game._lastSettleScore = normalSettleScore(
+          // `[WXG-T-1291 · v2.26]` 普通关新版 C7「关卡工坊分」：连击落珠分 + 速度奖 +
+          // 技艺无瑕奖，乘难度系数 × 进场选档乘区（从容一局另有 0.5 系数）。
+          const levelIsBoss = isBossLevelId(level.id);
+          const levelTierValue = difficultyOf(level).tier;
+          game._lastSettleScore = computeNormalLevelScore({
+            runPoints: game._runFlowScore,
             stars,
             ratio,
-            game._powerups.usedCount,
-            game._tray.expanded,
-          );
+            powerupsUsed: game._powerups.usedCount,
+            expandUsed: game._tray.expanded,
+            levelTier: levelTierValue,
+            isBoss: levelIsBoss,
+            entryTier: game._tierThisLevel,
+            calmMode: game._calmMode,
+          });
+          game._clearDifficultyMul =
+            levelDifficultyMultiplier(levelTierValue, levelIsBoss) * clockTierMultiplier(game._tierThisLevel);
+          game._clearPanelAgeMs = 0;
           // 每关历史最佳（max 在过关记分处取，⛔ 在存档层；同星账 §8-2 判例）。
           // 无身份槽（`''` = dev 导入草案）不入账，⛔ 不发明 token。
           const settleKey = game._levelKeys[li] ?? '';
+          const clearPrevBest = settleKey !== '' ? game._settleBestByUid[settleKey] ?? 0 : 0;
+          game._clearScorePrevBest = clearPrevBest;
+          game._clearIsNewBest = game._lastSettleScore > clearPrevBest;
           if (
             settleKey !== '' &&
             prevStars === 0 &&
@@ -3625,7 +3711,7 @@ export class BeadsGame {
             };
           }
           if (settleKey !== '') {
-            const prevBest = game._settleBestByUid[settleKey] ?? 0;
+            const prevBest = clearPrevBest;
             if (game._lastSettleScore > prevBest) {
               game._settleBestByUid[settleKey] = game._lastSettleScore;
               // 一期只上总榜（ADR-0035 §5.2，2026-12-01）：总分变化才写 1 个 KV。
@@ -3638,6 +3724,10 @@ export class BeadsGame {
                   total,
                 );
               }
+            }
+            const prevComboBest = game._bestComboByUid[settleKey] ?? 0;
+            if (game._maxPlaceCombo > prevComboBest) {
+              game._bestComboByUid[settleKey] = game._maxPlaceCombo;
             }
           }
           // `[WXG-T-1180]` t_act 样本通道：只增不改既有键；`elapsedPlayingMs` 比 `T−remaining`
@@ -3980,26 +4070,65 @@ export class BeadsGame {
    * 峰值 `_maxPlaceCombo` 第 0 帧即得真实值（`level:cleared` / `clearMaxCombo` / 崩溃快照直读）。
    * 仅普通模式（冲刺按颗计分零改动，走 `_sprint.onPlaced()` 原腿）。
    */
-  private _armPlaceActionBeat(row: number, col: number, batchId: number, pushedFlight: boolean): void {
+  private _armPlaceActionBeat(
+    row: number,
+    col: number,
+    batchId: number,
+    pushedFlight: boolean,
+    placedCount: number,
+    isDirectFill: boolean,
+  ): void {
     if (this._mode !== 'normal') return;
-    this._placeWindow = COMBO_WINDOW_S;
-    this._placeStreak += 1;
+    const nextStreak = this._placeStreak + 1;
+    const tier = flowComboTierForStreak(nextStreak);
+    const windowS = flowComboWindowForTier(tier);
+    this._placeStreak = nextStreak;
+    this._placeWindow = windowS;
+    this._placeWindowMax = windowS;
+    this._retrieveExtendedSincePlace = false;
     // `[WXG-T-1230]` 峰值只增不减（断连 / 清 streak 都不动它，见 `_breakPlaceCombo`）。
     if (this._placeStreak > this._maxPlaceCombo) this._maxPlaceCombo = this._placeStreak;
-    // 判定动作拍类型（Q1=A）：升档 > `+3` 里程碑 > 高档续连脉冲 > Lv1 仅飘字 > streak 1 不入队。
-    const tier = tierForStreak(this._placeStreak);
+    // `[WXG-T-1291 · spec §3.4]` 心流落珠分累计（直填 ×1.2 精准加成）。
+    const beatPoints = computeFlowBeatPoints(placedCount, tier, isDirectFill);
+    this._runFlowScore += beatPoints;
+    // `[WXG-T-1291 · spec §3.4]` 仅高阶奖励时间：Lv3 首达 +4s / Lv4 首达 +6s /
+    // Lv4 后每 +5 拍里程碑 +3s（每关封顶 6 次）；按 D-4 累计实际到账（非 Boss 关）。
+    let bonusSec = 0;
+    if (tier === 3 && (this._comboBonusTimeGivenMask & 1) === 0) {
+      this._comboBonusTimeGivenMask |= 1;
+      bonusSec += FLOW_COMBO_BONUS_SEC_LV3;
+    }
+    if (tier === 4 && (this._comboBonusTimeGivenMask & 2) === 0) {
+      this._comboBonusTimeGivenMask |= 2;
+      bonusSec += FLOW_COMBO_BONUS_SEC_LV4;
+    }
+    if (
+      nextStreak > FLOW_COMBO_TIERS[3]! &&
+      (nextStreak - FLOW_COMBO_TIERS[3]!) % FLOW_COMBO_MILESTONE_STEP === 0 &&
+      this._comboBonusMilestoneCount < 6
+    ) {
+      this._comboBonusMilestoneCount += 1;
+      bonusSec += FLOW_COMBO_MILESTONE_BONUS_SEC;
+    }
+    if (bonusSec > 0) {
+      const level = this._levels[this._levelIndex];
+      const boss = level !== undefined && isBossLevelId(level.id);
+      const before = this._timer.remaining;
+      const after = this._timer.addTime(bonusSec, this._timer.total);
+      if (!boss) this._normalColorBonusSec += after - before;
+    }
+    // 判定动作拍类型（Q1=A）：升档 > 四阶后每 +5 拍里程碑 > 高档续连脉冲 > Lv1 仅飘字 > streak 1/2 不入队。
     let kind = 0;
     if (tier > this._placeTier) {
       this._placeTier = tier;
       kind = 1; // tierUp
     } else if (
-      tier >= 3 &&
-      this._placeStreak > COMBO_STREAK_TIERS[2] &&
-      (this._placeStreak - COMBO_STREAK_TIERS[2]) % COMBO_MILESTONE_STEP === 0
+      nextStreak > FLOW_COMBO_TIERS[3]! &&
+      (nextStreak - FLOW_COMBO_TIERS[3]!) % FLOW_COMBO_MILESTONE_STEP === 0
     ) {
-      kind = 2; // milestone（×10/13/16…）
+      kind = 2; // milestone（每 Lv4 后 +5 拍）
     } else if (tier >= 2) {
-      kind = 3; // pulse（Lv2/Lv3 续连微光 + 飘字，不重发 combo:up）
+      kind = 3; // pulse（Lv2..Lv4 续连微光 + 飘字，不重发 combo:up）
     } else if (tier === 1) {
       kind = 4; // toastOnly（如 `×3` 仅弹飘字）
     }
@@ -4022,18 +4151,29 @@ export class BeadsGame {
       slot.kind = kind;
       slot.row = row;
       slot.col = col;
+      slot.beatPoints = beatPoints;
+      slot.bonusSec = bonusSec;
     } else {
       // 池满退化无飞行（`pushedFlight === false`）⇒ 当帧立即点火。
-      this._fireComboBeat(kind, this._placeStreak, tier, row, col);
+      this._fireComboBeat(kind, this._placeStreak, tier, row, col, beatPoints, bonusSec);
     }
   }
 
   /**
    * **[WXG-T-1286 · spec §3.3] 触底帧点火**（`onPlaceBatchLanded` / 无飞行退化共调）：
-   * 必调工艺飘字；tierUp / milestone 加三档 VFX + 同帧防重的 `combo:up`；pulse 只弹微脉冲。
+   * 必调工艺飘字（`[WXG-T-1291]` 带本拍跳分）；tierUp / milestone 加四档 VFX + 同帧防重的
+   * `combo:up`；pulse 只弹微脉冲；`[WXG-T-1291]` 高阶加时同帧飞钟 + `timer:bonus`。
    */
-  private _fireComboBeat(kind: number, streak: number, tier: number, row: number, col: number): void {
-    this._fx.armComboToast(streak, tier, row, col);
+  private _fireComboBeat(
+    kind: number,
+    streak: number,
+    tier: number,
+    row: number,
+    col: number,
+    beatPoints: number,
+    bonusSec: number,
+  ): void {
+    this._fx.armComboToast(streak, tier, row, col, beatPoints);
     if (kind === 1 || kind === 2) {
       const spec = comboVfxSpec(tier);
       if (spec) this._fx.armCombo(spec, row, col);
@@ -4046,6 +4186,15 @@ export class BeadsGame {
       this._fx.armComboPulse(tier, row, col);
     }
     // kind === 4：仅飘字（toastOnly）。
+    if (bonusSec > 0) {
+      this._fx.armTimeBonusFly(bonusSec, 1, row, col);
+      this._emit('timer:bonus', {
+        seconds: bonusSec,
+        reason: 'combo-bonus',
+        colorIdx: 0,
+        remaining: Math.ceil(this._timer.remaining - 1e-9),
+      });
+    }
   }
 
   /**
@@ -4059,7 +4208,7 @@ export class BeadsGame {
       if (!slot.active || slot.batchId !== batchId) continue;
       slot.active = false;
       if (this._machine.current !== 'playing') continue;
-      this._fireComboBeat(slot.kind, slot.streak, slot.tier, row, col);
+      this._fireComboBeat(slot.kind, slot.streak, slot.tier, row, col, slot.beatPoints, slot.bonusSec);
     }
   }
 
@@ -4071,6 +4220,8 @@ export class BeadsGame {
     const live = this._placeStreak > 0;
     this._placeStreak = 0;
     this._placeWindow = 0;
+    this._placeWindowMax = 0;
+    this._retrieveExtendedSincePlace = false;
     this._placeTier = 0;
     // [WXG-T-1286 · spec §3.3] 断连 ⇒ 待点火队列全槽作废（绝不迟发过时连击）。
     for (let i = 0; i < this._pendingCombos.length; i++) this._pendingCombos[i]!.active = false;
@@ -4084,11 +4235,21 @@ export class BeadsGame {
   private _resetPlaceCombo(): void {
     this._placeStreak = 0;
     this._placeWindow = 0;
+    this._placeWindowMax = 0;
+    this._retrieveExtendedSincePlace = false;
     this._placeTier = 0;
     // [WXG-T-1286 · spec §3.3] 换关 ⇒ 待点火队列全槽作废（旧盘连击不得渗入新盘）。
     for (let i = 0; i < this._pendingCombos.length; i++) this._pendingCombos[i]!.active = false;
     // `[WXG-T-1230]` 峰值属**单局**：换关 / 重开 / 开冲刺整体归零（断连不清，唯此处清）。
     this._maxPlaceCombo = 0;
+    // `[WXG-T-1291 · spec §3.4]` 换关/重试清零：局内流分、加时防重账、结算展示态。
+    this._runFlowScore = 0;
+    this._comboBonusTimeGivenMask = 0;
+    this._comboBonusMilestoneCount = 0;
+    this._clearIsNewBest = false;
+    this._clearScorePrevBest = 0;
+    this._clearDifficultyMul = 1;
+    this._clearPanelAgeMs = 0;
   }
 
   /** One PLAYING frame: combo window → countdown (input is read in `update()`). The feed segment is dead (v2.0). */
@@ -4362,7 +4523,7 @@ export class BeadsGame {
           if (this._fx.skipWave()) {
             this._board.snapFinale(); // 相机补间在途 ⇒ 即刻吸附 fit 目标
             this._clearPanelPending = false;
-            this._clearPanel.open();
+            this._openClearPanel();
             if (!this._settings.values.reduceMotion) this._fx.startConfetti();
             // [WXG-T-1171 · AV-05] 快进开门的抽屉音退出播放（防穿透 `_consumedTap` 语义不变）。
             this._consumedTap = true;
@@ -4593,6 +4754,16 @@ export class BeadsGame {
   }
 
   /**
+   * `[WXG-T-1291 · spec §3.5-7]` 结算面板揭晓单点（自然开门 / 跳过演出共用）：
+   * 面板 `open()` 后若刷新本关纪录（普通关 `clearIsNewBest`）同帧广播 `clear:new-best`
+   * （`effects-dispatch` 派发 `sfx_new_best` + `success` 触觉）。
+   */
+  private _openClearPanel(): void {
+    this._clearPanel.open();
+    if (this._clearIsNewBest) this._emit('clear:new-best', {});
+  }
+
+  /**
    * 结算面板每帧：只在**星级入场**时各触发一次音效（ux-spec §5「每星叮上行」）。
    * 面板自身的入/出动画在 `update()` 里跑（表示层不停表，与 S9 面板同判例）。
    */
@@ -4606,7 +4777,7 @@ export class BeadsGame {
       this._machine.current === 'level-clear'
     ) {
       this._clearPanelPending = false;
-      this._clearPanel.open();
+      this._openClearPanel();
       // G6 彩带与面板入场同帧启动；[WXG-T-1164] D1 = 整条关停（ux-spec §5 退化行）。
       if (!this._settings.values.reduceMotion) this._fx.startConfetti();
       // [WXG-T-1171 · AV-05] 结算面板自然开门的抽屉音退出播放（星"叮"循环在下方照常）。
@@ -4615,6 +4786,9 @@ export class BeadsGame {
     while (this._clearStarsAnnounced < shown) {
       this._clearStarsAnnounced++;
       this._sfx(AUDIO_CLIP_STAR);
+    }
+    if (this._clearPanel.visible) {
+      this._clearPanelAgeMs += Math.max(0, dt) * 1000;
     }
   }
 
@@ -4941,6 +5115,8 @@ export class BeadsGame {
         let lastRow = -1;
         let lastCol = -1;
         let pushedAnyFlight = false;
+        // [WXG-T-1291 · spec §3.4] 过关结算须在动作拍记账之后（末拍落珠分/加时进本局分）。
+        let levelCleared = false;
         for (let i = 0; i < cells.length; i++) {
           const c = cells[i]!;
           // 逐颗：从组块尾部取珠（块尾离格 ⇒ 紧凑不变式保持）。
@@ -4997,10 +5173,18 @@ export class BeadsGame {
           } else if (this._grid.isComplete()) {
             // Cleared-priority: the same frame can never also judge a failure —
             // the machine leaves PLAYING before the timer ticks again (S1 §8-5).
-            this._machine.transition('level-clear');
+            // `[WXG-T-1291 · spec §3.4]` 先记完成并在批尾动作拍记账后转相，避免末拍落珠分漏结算。
+            levelCleared = true;
             break; // 过关已判 ⇒ 不再续填（同帧口径与单珠版一致）
           }
         }
+        // [WXG-T-1286 · spec §3.3] 整批结束判一次动作拍（替代旧逐颗 `_armPlaceCombo` +
+        // `_flushPlaceCombo`）：待末珠触底帧引爆；池满退化（无飞行）当帧立即点火。
+        // `[WXG-T-1291 · spec §3.4]` 必须早于 `level-clear` 转相（结算读 `_runFlowScore` / D-4 账）。
+        if (placedCount > 0 && this._mode === 'normal') {
+          this._armPlaceActionBeat(lastRow, lastCol, this._fx.activeBatchId, pushedAnyFlight, placedCount, false);
+        }
+        if (levelCleared) this._machine.transition('level-clear');
         // [WXG-T-1153 · TODO-FLOW-06] 自主落子退场门（替代旧「首次单颗落子即写 onboarded」腿）：
         // 本组有实际落格 ⇒ 组数 +1、颗数 +placedCount；双门（≥3 组且 ≥6 颗）同满才落盘。
         // 计数不受首关触发门约束（老玩家在任何关自主玩够即视为已会，退场防反复写档）。
@@ -5023,11 +5207,7 @@ export class BeadsGame {
           const last = cells[cells.length - 1]!;
           this._armSmartSelect(1, last.row, last.col, -1);
         }
-        // [WXG-T-1286 · spec §3.3] 整批结束判一次动作拍（替代旧逐颗 `_armPlaceCombo` +
-        // `_flushPlaceCombo`）：待末珠触底帧引爆；池满退化（无飞行）当帧立即点火。
-        if (placedCount > 0 && this._mode === 'normal') {
-          this._armPlaceActionBeat(lastRow, lastCol, this._fx.activeBatchId, pushedAnyFlight);
-        }
+        // `[WXG-T-1291 · spec §3.4]` 动作拍已在本批落子后、转相前记账（见上）。
         this._conservation.check('托盘落子 place'); // 每填一格必少一珠，混色重排写坏即报
         return true;
       }
@@ -5154,6 +5334,8 @@ export class BeadsGame {
       starsByUid: collapseStars(this._starsByLevel, this._levelKeys),
       // v6 品质分最佳账：稀疏镜像的浅拷贝（⛔ 直接把可变态交给存档层 ⇒ 避免别名）。
       settleBestByUid: { ...this._settleBestByUid },
+      // `[WXG-T-1291]` 单关历史最高连击账（稀疏镜像浅拷贝；同批 patch / save 落盘）。
+      bestComboByUid: { ...this._bestComboByUid },
       // v7 首通账同次 patch / save 落盘（复刷不覆写；⛔ 不增加写盘次数）。
       firstClearByUid: { ...this._firstClearByUid },
       ...(completeOnboarding ? { onboarded: true } : {}),
@@ -5193,9 +5375,20 @@ export class BeadsGame {
    * `[WXG-T-1082]` 托盘**绘制行数**（含「预览虚线行」）—— 与 `drawTray` 同一口径。
    * 槽位随面板底板排布后，行数会位移槽心 ⇒ 命中 / 视图 / 测试必须共用本式，⛔ 不得各自推导。
    */
+  /**
+   * `[WXG-T-1291 · spec §3.1]` 托盘可扩槽**单源门控**（真机无广告位 / 禅意模式锁 12 槽）：
+   * 视图 `drawTray`、命中 `hitTraySlot`、`snapshotSource.trayCanExpand`、HudRouter / ControlMap 热区
+   * 一律走本方法，根治 `rows=1` 渲染 vs `rows=2` 命中错位 48px 的 P1 缺陷。
+   */
+  private _trayCanExpand(): boolean {
+    return this._mode !== 'zen'
+      && this._tray.canExpand
+      && (this._debugPlaytest || isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.trayExpand));
+  }
+
   private _trayDrawRows(): number {
     const unlocked = Math.ceil(this._tray.capacity / TRAY_COLS);
-    return unlocked + (this._tray.canExpand && trayPreviewFits(unlocked) ? 1 : 0);
+    return unlocked + (this._trayCanExpand() && trayPreviewFits(unlocked) ? 1 : 0);
   }
 
   /** `[WXG-T-1089]` 见 {@link InputRouterHost.hitBoardCellAt}：起手域扩展用。 */
@@ -5442,8 +5635,16 @@ export class BeadsGame {
   /**
    * [WXG-T-1286 · 用户授权随迁] 排空本单新增连击表现池（工艺飘字 + 续连微脉冲）——
    * 封箱夹具静态帧回归零漂移前提，见 `FeedbackFx.clearComboPresentations` 头注。
+   * `[WXG-T-1291 · K-253 随迁]` 心流胶囊 / Fever 盘缘随 `_placeStreak` 与窗口常驻（Lv4 窗
+   * 1.5s > 封箱 0.55s 固定预算），静态帧排空一并清零连击态；不动峰值 `_maxPlaceCombo`
+   * 与已到账加时账（⛔ 不改封箱夹具/期望 sha/kinds/total）。
    */
   clearComboPresentations(): void {
+    this._placeStreak = 0;
+    this._placeWindow = 0;
+    this._placeWindowMax = 0;
+    this._retrieveExtendedSincePlace = false;
+    this._placeTier = 0;
     this._fx.clearComboPresentations();
   }
 
@@ -5554,11 +5755,17 @@ export class BeadsGame {
   private _maybeColorCue(colorIdx: number): void {
     if (colorIdx <= 0 || this._grid.isComplete()) return;
     const grid = this._grid;
+    let sumRow = 0;
+    let sumCol = 0;
+    let alignedCount = 0;
     for (let i = 0; i < grid.rows; i++) {
       for (let j = 0; j < grid.cols; j++) {
         const cell = grid.cell(i, j);
         if (!cell || cell.void || cell.colorIdx !== colorIdx) continue;
         if (cell.state !== 'filled' || cell.beadColorIdx !== colorIdx) return; // 本格还缺 ⇒ 未齐
+        sumRow += i;
+        sumCol += j;
+        alignedCount += 1;
       }
     }
     this._fx.markColorAligned(colorIdx);
@@ -5588,6 +5795,10 @@ export class BeadsGame {
         colorIdx,
         remaining: Math.ceil(after - 1e-9),
       });
+      // `[WXG-T-1291 · spec §3.4]` S2 清色奖秒同帧飞钟：自该色已归位格重心飞向闹钟胶囊。
+      const centerRow = alignedCount > 0 ? Math.round(sumRow / alignedCount) : 0;
+      const centerCol = alignedCount > 0 ? Math.round(sumCol / alignedCount) : 0;
+      this._fx.armTimeBonusFly(seconds, 0, centerRow, centerCol);
     }
   }
 
@@ -5683,7 +5894,12 @@ export class BeadsGame {
     // `[WXG-T-1154 · P0-4]` 批量落子进行中：`bead:placed` 帧 0 重复震动改由触底拍统一
     // 按「首拍 / 每 2 颗 / 末拍」节奏触发 light（⛔ 帧 0 抢跑 ⇒ 首拍提前 ~140ms）。
     if (type === 'bead:placed' && this._fx.groupLanding) return;
-    const kind = hapticKindForMaterial(type as string, this._settings.values.beadStyle);
+    const kind = hapticKindForMaterial(
+      type as string,
+      this._settings.values.beadStyle,
+      payload,
+      this._mode === 'normal',
+    );
     if (kind !== undefined) {
       bus.emit('haptic:trigger', { kind });
     }

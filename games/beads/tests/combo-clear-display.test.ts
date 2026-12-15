@@ -20,9 +20,11 @@ import {
   CLEAR_COMBO_MIN_TIER,
   CLEAR_COMBO_TIER2_PREFIX,
   CLEAR_COMBO_TIER3_PREFIX,
+  CLEAR_COMBO_TIER4_PREFIX,
   clearComboLabel,
   clearPanelLayout,
 } from '../src/systems/clear-panel.js';
+import { FLOW_COMBO_TIERS } from '../src/config/tuning.js';
 import { failPanelLayout, type FailPanelAction } from '../src/systems/fail-panel.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { CRASH_KEY, parseCrashSnapshot } from '../src/game/crash-snapshot.js';
@@ -164,18 +166,20 @@ function placeViaRealChain(h: Harness, row: number, col: number): void {
 // ───────────────────────────────────────────────── Scenario 1 · 纯函数 ────
 
 describe('S1 · clearComboLabel 纯函数档位映射与非法入参防线（spec §6 S1）', () => {
-  it('12 组边界：< 4 与非有限数 ⇒ ""；4..6 ⇒ 一气呵成 ×N；≥ 7 ⇒ 行云流水 ×N', () => {
+  it('四阶边界：< 6 与非有限数 ⇒ ""；6..9 ⇒ 一气呵成 ×N；10..14 ⇒ 行云流水 ×N；≥ 15 ⇒ 匠心入微 ×N', () => {
     const cases: readonly [number, string][] = [
       [-1, ''],
       [0, ''],
       [1, ''],
       [2, ''],
-      [3, ''],
-      [4, `${CLEAR_COMBO_TIER2_PREFIX} ×4`],
+      [5, ''],
       [6, `${CLEAR_COMBO_TIER2_PREFIX} ×6`],
-      [7, `${CLEAR_COMBO_TIER3_PREFIX} ×7`],
-      [30, `${CLEAR_COMBO_TIER3_PREFIX} ×30`],
-      [4.9, `${CLEAR_COMBO_TIER2_PREFIX} ×4`],
+      [9, `${CLEAR_COMBO_TIER2_PREFIX} ×9`],
+      [10, `${CLEAR_COMBO_TIER3_PREFIX} ×10`],
+      [14, `${CLEAR_COMBO_TIER3_PREFIX} ×14`],
+      [15, `${CLEAR_COMBO_TIER4_PREFIX} ×15`],
+      [30, `${CLEAR_COMBO_TIER4_PREFIX} ×30`],
+      [6.9, `${CLEAR_COMBO_TIER2_PREFIX} ×6`],
       [Number.NaN, ''],
       [Number.POSITIVE_INFINITY, ''],
     ];
@@ -188,7 +192,9 @@ describe('S1 · clearComboLabel 纯函数档位映射与非法入参防线（spe
     expect(CLEAR_COMBO_MIN_TIER).toBe(2);
     expect(CLEAR_COMBO_TIER2_PREFIX).toBe('一气呵成');
     expect(CLEAR_COMBO_TIER3_PREFIX).toBe('行云流水');
-    for (const n of [4, 5, 6, 7, 8, 30, 999]) {
+    expect(CLEAR_COMBO_TIER4_PREFIX).toBe('匠心入微');
+    expect(FLOW_COMBO_TIERS).toEqual([3, 6, 10, 15]);
+    for (const n of [6, 9, 10, 14, 15, 30, 999]) {
       const label = clearComboLabel(n);
       expect(label).not.toContain('分');
       expect(label).not.toContain('倍');
@@ -200,7 +206,7 @@ describe('S1 · clearComboLabel 纯函数档位映射与非法入参防线（spe
 // ────────────────────────────── Scenario 2 · 真链峰值 / 断连保留 / 钩子 ────
 
 describe('S2 · 真输入链峰值追踪、断连保留与跨局 / 跨模式隔离（spec §6 S2）', () => {
-  it('真链连归 5 颗（峰值 5）→ 超窗断连不清峰值 → 慢放通关（3★）钩子 maxCombo 5 / tier 2 + 第 4 行小字', () => {
+  it('真链连归 6 颗（峰值 6）→ 超窗断连不清峰值 → 慢放通关（3★）钩子 maxCombo 6 / tier 2 + 第 4 行小字', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [smallLevel({ id: 90 }), simpleTestLevel({ id: 92 })],
@@ -209,43 +215,43 @@ describe('S2 · 真输入链峰值追踪、断连保留与跨局 / 跨模式隔�
     expect(h.game.phase).toBe('playing');
     expect(h.game.mode).toBe('normal');
 
-    // ① 真输入链连续归位 5 颗（K-038：关键交互必有一条真链用例）。
+    // ① 真输入链连续归位 6 颗（K-038：关键交互必有一条真链用例；`[WXG-T-1291]` 四阶下 streak 6 = Lv2）。
     const cells: { row: number; col: number }[] = [];
     outer: for (let r = 0; r < h.game.grid.rows; r++) {
       for (let c = 0; c < h.game.grid.cols; c++) {
         if (!h.game.grid.isFillable(r, c)) continue;
         cells.push({ row: r, col: c });
-        if (cells.length === 5) break outer;
+        if (cells.length === 6) break outer;
       }
     }
     for (const { row, col } of cells) placeViaRealChain(h, row, col);
-    expect(h.game.maxPlaceCombo).toBe(5);
+    expect(h.game.maxPlaceCombo).toBe(6);
 
     // ② 局内 HUD 零连击字样（D6 负臂：play-page 渲染流无「一气呵成 / 行云流水 / COMBO」）。
     const hudTexts = textOf(render(h));
     expect(hudTexts.some((t) => t.includes('一气呵成') || t.includes('行云流水') || t.includes('COMBO'))).toBe(false);
 
-    // ③ 等待超 COMBO_WINDOW_S 断连：`combo:break` 发出、当前 streak 归 0，**峰值保留 5**。
+    // ③ 等待超 Lv2 窗口断连：`combo:break` 发出、当前 streak 归 0，**峰值保留 6**。
     expect(h.count('combo:break')).toBe(0);
-    h.advance(6); // 窗口 5s（§3.10 C2）+ 余量 ⇒ timeout 断连
+    h.advance(6); // 窗口 3.0s（`FLOW_COMBO_WINDOWS_S[2]`）+ 余量 ⇒ timeout 断连
     expect(h.count('combo:break')).toBe(1);
-    expect(h.game.maxPlaceCombo).toBe(5);
+    expect(h.game.maxPlaceCombo).toBe(6);
 
-    // ④ 单颗慢放通关（每颗间隔 > 5s 超窗 ⇒ streak 恒 ≤ 1，峰值保留 5；不推进 ⇒ 3★）。
+    // ④ 单颗慢放通关（每颗间隔 > 3.2s 超窗 ⇒ streak 恒 ≤ 1，峰值保留 6；不推进 ⇒ 3★）。
     fillRemainingSlow(h);
     expect(h.game.phase).toBe('level-clear');
-    expect(h.game.maxPlaceCombo).toBe(5);
+    expect(h.game.maxPlaceCombo).toBe(6);
     advancePastClearWave(h);
     expect(h.game.lastStars).toBe(3);
-    expect(h.game.snapshot.clearMaxCombo).toBe(5);
+    expect(h.game.snapshot.clearMaxCombo).toBe(6);
 
     const payload = h.last<{ maxCombo: number; maxComboTier: number }>('level:cleared')!;
-    expect(payload.maxCombo).toBe(5);
+    expect(payload.maxCombo).toBe(6);
     expect(payload.maxComboTier).toBe(2);
 
     // ⑤ 结算木牌第 4 行（hintY）印连击小字。
     const cmds = render(h);
-    const combo = textCmd(cmds, '一气呵成 ×5');
+    const combo = textCmd(cmds, '一气呵成 ×6');
     const layout = clearPanelLayout({ lastLevel: false });
     expect(combo.y).toBe(layout.hintY);
   });
@@ -296,34 +302,34 @@ describe('S3 · 结算木牌第 4 行排他优先级与缩放 / 大字号保真�
     return h;
   }
 
-  it('四态排他：从容 > 差距（gap > 0）> 连击；gap === 0 / 3★ / 续时让位连击；峰值 < 4 零第 4 行', () => {
+  it('四态排他：从容 > 差距（gap > 0）> 连击；gap === 0 / 3★ / 续时让位连击；峰值 < 6 零第 4 行', () => {
     const h = clearedHarness(`${SAVE_KEY}-s3`);
     // ① calmMode（1★ 封顶）：只印从容，不印连击。
-    let texts = textOf(render(h, { calmMode: true, clearMaxCombo: 8 }));
+    let texts = textOf(render(h, { calmMode: true, clearMaxCombo: 10 }));
     expect(texts).toContain('从容一局 · 封顶1★');
     expect(texts.some((t) => t.includes('行云流水') || t.includes('一气呵成'))).toBe(false);
 
     // ② 未满 3★ 且 gap > 0：只印差距，不印连击。
-    texts = textOf(render(h, { calmMode: false, revived: false, clearStars: 2, clearElapsed: 250, clearMaxCombo: 8 }));
+    texts = textOf(render(h, { calmMode: false, revived: false, clearStars: 2, clearElapsed: 250, clearMaxCombo: 10 }));
     expect(texts.some((t) => t.includes('可得3★'))).toBe(true);
     expect(texts.some((t) => t.includes('行云流水') || t.includes('一气呵成'))).toBe(false);
 
     // ②' gap === 0（已踩线）：行让位连击小字。
-    texts = textOf(render(h, { calmMode: false, revived: false, clearStars: 2, clearElapsed: 0, clearMaxCombo: 8 }));
-    expect(texts).toContain('行云流水 ×8');
+    texts = textOf(render(h, { calmMode: false, revived: false, clearStars: 2, clearElapsed: 0, clearMaxCombo: 10 }));
+    expect(texts).toContain('行云流水 ×10');
 
     // ③ 续时通关（revived）：印连击小字。
-    texts = textOf(render(h, { calmMode: false, revived: true, clearStars: 1, clearMaxCombo: 8 }));
-    expect(texts).toContain('行云流水 ×8');
+    texts = textOf(render(h, { calmMode: false, revived: true, clearStars: 1, clearMaxCombo: 10 }));
+    expect(texts).toContain('行云流水 ×10');
 
     // ④ 3★ 满星：印连击小字。
-    texts = textOf(render(h, { calmMode: false, revived: false, clearStars: 3, clearMaxCombo: 8 }));
-    expect(texts).toContain('行云流水 ×8');
+    texts = textOf(render(h, { calmMode: false, revived: false, clearStars: 3, clearMaxCombo: 10 }));
+    expect(texts).toContain('行云流水 ×10');
 
-    // 峰值 3（tier < 2）：③④ 均不印第 4 行。
+    // 峰值 5（tier 1 < 2）：③④ 均不印第 4 行。
     for (const patch of [
-      { calmMode: false, revived: true, clearStars: 1, clearMaxCombo: 3 },
-      { calmMode: false, revived: false, clearStars: 3, clearMaxCombo: 3 },
+      { calmMode: false, revived: true, clearStars: 1, clearMaxCombo: 5 },
+      { calmMode: false, revived: false, clearStars: 3, clearMaxCombo: 5 },
     ]) {
       texts = textOf(render(h, patch));
       expect(texts.some((t) => t.includes('行云流水') || t.includes('一气呵成'))).toBe(false);
@@ -332,13 +338,13 @@ describe('S3 · 结算木牌第 4 行排他优先级与缩放 / 大字号保真�
 
   it('K-186：连击小字接 E2 大字号放大，opening 补间（scale ≠ 1）字号与坐标同比缩放', () => {
     const h = clearedHarness(`${SAVE_KEY}-s3-k186`);
-    const draw = (patch: Patch): readonly DrawCommand[] => render(h, { clearMaxCombo: 8, ...patch });
+    const draw = (patch: Patch): readonly DrawCommand[] => render(h, { clearMaxCombo: 10, ...patch });
 
     // scale === 1（K-186「返原引用」）：字号 = bodyFont 字面档；锚 y = layout.hintY。
     const idleNormal = draw({ largeText: false });
     const idleLarge = draw({ largeText: true });
-    const bNormal = textCmd(idleNormal, '行云流水 ×8');
-    const bLarge = textCmd(idleLarge, '行云流水 ×8');
+    const bNormal = textCmd(idleNormal, '行云流水 ×10');
+    const bLarge = textCmd(idleLarge, '行云流水 ×10');
     expect(bNormal.font).toBe(bodyFont(false, 'sub'));
     expect(bLarge.font).toBe(bodyFont(true, 'sub'));
     expect(fontSizeOf(bLarge.font)).toBeGreaterThan(fontSizeOf(bNormal.font));
@@ -368,7 +374,7 @@ describe('S3 · 结算木牌第 4 行排他优先级与缩放 / 大字号保真�
     // ⛔ 不钉内部缓动（K-186 判例）：opening 中点可为过冲（Q 弹 > 1）或收缩，只钉「同比」。
     expect(s).toBeGreaterThan(0);
     const cy = idlePlate.y + idlePlate.h / 2;
-    const a = textCmd(anim, '行云流水 ×8');
+    const a = textCmd(anim, '行云流水 ×10');
     expect(Math.abs(a.y - (cy + (bLarge.y - cy) * s))).toBeLessThanOrEqual(2);
     expect(Math.abs(fontSizeOf(a.font) - fontSizeOf(bLarge.font) * s)).toBeLessThanOrEqual(1.5);
   });
@@ -450,33 +456,33 @@ describe('S4 · 崩溃恢复保值与老快照兼容（spec §6 S4）', () => {
 // ───────────────────────────────────── Scenario 5 · 续时同局保值 ──────────
 
 describe('S5 · 续时（revive）同局保值（spec §6 S5）', () => {
-  it('7 连后超时 → 续时再通关：峰值保留、钩子 maxCombo 7 / tier 3、结算印 行云流水 ×7', () => {
+  it('10 连后超时 → 续时再通关：峰值保留、钩子 maxCombo 10 / tier 3、结算印 行云流水 ×10', () => {
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [smallLevel({ id: 90 })],
       saveKey: `${SAVE_KEY}-revive`,
     });
-    placeCorrect(h.game, 7);
-    expect(h.game.maxPlaceCombo).toBe(7);
+    placeCorrect(h.game, 10);
+    expect(h.game.maxPlaceCombo).toBe(10);
 
     // 超时进失败页（窗口断连不动峰值）。
     while (h.game.phase === 'playing') h.advance(0.5);
     expect(h.game.phase).toBe('game-over');
-    expect(h.game.maxPlaceCombo).toBe(7);
+    expect(h.game.maxPlaceCombo).toBe(10);
 
     // 点「继续本关」+ 广告结算 ⇒ 续时回 playing（同局延续；bonus = reviveBonusFor(300) = 105s）。
     expect(tapFail(h.game, 'revive')).toBe(true);
     (h.services.rewardedAd as MockRewardedAdProvider).settle('complete');
     expect(h.game.phase).toBe('playing');
-    expect(h.game.maxPlaceCombo).toBe(7);
+    expect(h.game.maxPlaceCombo).toBe(10);
 
     fillRemainingSlow(h);
     advancePastClearWave(h);
     expect(h.game.snapshot.revived).toBe(true);
     const payload = h.last<{ maxCombo: number; maxComboTier: number }>('level:cleared')!;
-    expect(payload.maxCombo).toBe(7);
+    expect(payload.maxCombo).toBe(10);
     expect(payload.maxComboTier).toBe(3);
-    expect(textOf(render(h))).toContain('行云流水 ×7');
+    expect(textOf(render(h))).toContain('行云流水 ×10');
   });
 });
 

@@ -18,6 +18,7 @@ import {
   COLOR_CLEAR_BONUS_SEC_MAX,
   COLOR_CLEAR_BONUS_SEC_MIN,
   COLOR_CLEAR_BONUS_T1_RATIO,
+  FLOW_COMBO_BONUS_SEC_LV3,
   colorClearBonusFor,
   tierSecondsFor,
 } from '../src/config/tuning.js';
@@ -83,8 +84,15 @@ describe('WXG-T-1229 §3.11 v2.21 普通关清色奖秒', () => {
     // 加秒生效且钳至本关初始总时长（`addTime` cap = timer.total，Boss 链路同款语义）。
     const after = h.game.snapshot.remaining;
     expect(after).toBeGreaterThan(before);
-    expect(after, '上限钳至本关初始总时长').toBeLessThanOrEqual(Math.min(before + expected, 300));
-    expect(after, '钳制前名义 +N').toBeGreaterThanOrEqual(before + expected - 1);
+    // `[WXG-T-1291]` 普通关心流四阶：首色连归 10 颗恰在 streak=10 首达 Lv3 ⇒ 同局额外 +4s
+    // （`FLOW_COMBO_BONUS_SEC_LV3`，D-4 同口径补偿）；上限仍钳本关初始总时长 300。
+    const comboBonus = FLOW_COMBO_BONUS_SEC_LV3;
+    expect(after, '上限钳至本关初始总时长').toBeLessThanOrEqual(
+      Math.min(before + expected + comboBonus, 300),
+    );
+    expect(after, '钳制前名义 +N（清色 + Lv3 心流首达）').toBeGreaterThanOrEqual(
+      before + expected + comboBonus - 1,
+    );
 
     // 同色重复落珠（已单调齐）不再触发；第二色独立触发、累计。
     fillColor(h, colorIds[1]!);

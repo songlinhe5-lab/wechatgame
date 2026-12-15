@@ -60,7 +60,17 @@ export interface BeadsEvents extends Record<string, unknown> {
     'timer:tick': { remaining: number };
     'timer:urgent': { remaining: number };
     /** Boss 关单色全部归位奖励加时（P2 · T8）。 */
-    'timer:bonus': { seconds: number; reason: 'color-clear'; colorIdx: number; remaining: number };
+    'timer:bonus': { seconds: number; reason: 'color-clear' | 'combo-bonus'; colorIdx: number; remaining: number };
+    /**
+     * `[WXG-T-1291 · spec §3.5-7]` 通用 `+Xs` 飞钟到达闹钟帧（清色奖秒 / 心流连击加时共用）：
+     * 真采样 `sfx_time_bonus` + `light` 触觉同帧派发；`timer:bonus` 仍在到账帧广播（时序不变）。
+     */
+    'timer:bonus-arrived': Record<string, never>;
+    /**
+     * `[WXG-T-1291 · spec §3.5-7]` 结算面板揭晓且刷新本关最高分（`clearIsNewBest === true`）：
+     * 真采样 `sfx_new_best` + `success` 触觉同帧派发。
+     */
+    'clear:new-best': Record<string, never>;
     /**
      * `[WXG-T-1180 / TODO-LV-04]` 只增不改既有键：后五字段 = t_act 校准样本通道
      *（`elapsedMs` = 有效对局毫秒不含暂停/后台；`firstClear` = 写星前 `prevStars === 0`）。

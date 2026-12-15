@@ -35,6 +35,9 @@ import {
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
+  AUDIO_CLIP_COMBO_FEVER,
+  AUDIO_CLIP_NEW_BEST,
+  AUDIO_CLIP_TIME_BONUS,
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_REJECT,
   AUDIO_CLIP_SELECT,
@@ -81,6 +84,9 @@ const HAPTIC_MAP: ReadonlyMap<string, HapticKind> = new Map<string, HapticKind>(
   ['combo:break', 'heavy'],
   ['level:failed', 'warning'],
   ['powerup:used', 'medium'],
+  // `[WXG-T-1291 · spec §3.5-7]` 飞钟到达闹钟帧 light / 结算破纪录盖印 success。
+  ['timer:bonus-arrived', 'light'],
+  ['clear:new-best', 'success'],
 ]);
 
 /**
@@ -95,9 +101,25 @@ export function hapticKindFor(type: string): HapticKind | undefined {
 /**
  * [WXG-T-1167 · TODO-AV-04] 材质感知触觉派生：`bead:placed` 按现役珠面解析 WeChat 安全
  * 短震（`light`/`medium`，`null` ⇒ 不派生）；其余事件逐字委托 `hapticKindFor`。
+ * `[WXG-T-1291 · v2.26 · spec §3.5]` 普通关 `combo:up` 四阶递进（Lv1 `light` / Lv2–3
+ * `medium` / Lv4+ `heavy`）；未传载荷 /
+ * 非普通模式逐字回落旧映射（冲刺与既有调用面零回归）。
  */
-export function hapticKindForMaterial(type: string, materialId?: string): HapticKind | undefined {
+export function hapticKindForMaterial(
+  type: string,
+  materialId?: string,
+  payload?: unknown,
+  isNormalMode = false,
+): HapticKind | undefined {
   if (type === 'bead:placed') return resolveBeadMaterialFeedback(materialId).placeHaptic ?? undefined;
+  if (isNormalMode && type === 'combo:up') {
+    const tier = (payload as { tier?: number } | undefined)?.tier;
+    if (typeof tier === 'number') {
+      if (tier >= 4) return 'heavy';
+      if (tier === 1) return 'light';
+      return 'medium';
+    }
+  }
   return hapticKindFor(type);
 }
 
@@ -195,7 +217,10 @@ export function attachAudioCues(
       const tier = (payload as { tier: number }).tier;
       if (isNormalMode()) {
         const streak = (payload as { streak?: number }).streak;
-        if (tier === 3) {
+        if (tier >= 4) {
+          // `[WXG-T-1291 · spec §3.5-7]` 心流 Lv4 Fever 达成 / 每 +5 拍里程碑：真采样 `sfx_combo_fever`。
+          sfx(AUDIO_CLIP_COMBO_FEVER);
+        } else if (tier === 3) {
           const milestone = typeof streak === 'number' && streak > COMBO_STREAK_TIERS[2];
           sfx(
             AUDIO_CLIP_COMBO_T3,
@@ -207,10 +232,15 @@ export function attachAudioCues(
         else if (tier === 1) sfx(AUDIO_CLIP_COMBO_T1, { volume: AUDIO_NORMAL_COMBO_VOL_T1 });
         return;
       }
-      if (tier === 3) sfx(AUDIO_CLIP_COMBO_T3);
+      if (tier >= 4) sfx(AUDIO_CLIP_COMBO_T3);
+      else if (tier === 3) sfx(AUDIO_CLIP_COMBO_T3);
       else if (tier === 2) sfx(AUDIO_CLIP_COMBO_T2);
       else if (tier === 1) sfx(AUDIO_CLIP_COMBO_T1);
     }),
+    // `[WXG-T-1291 · spec §3.5-7]` 飞钟到达闹钟帧（清色奖秒与心流连击加时共用）：真采样 `sfx_time_bonus`。
+    bus.on('timer:bonus-arrived', () => sfx(AUDIO_CLIP_TIME_BONUS)),
+    // `[WXG-T-1291 · spec §3.5-7]` 结算面板揭晓刷新本关纪录：真采样 `sfx_new_best`（触觉由 HAPTIC_MAP 派生 success）。
+    bus.on('clear:new-best', () => sfx(AUDIO_CLIP_NEW_BEST)),
     // [WXG-T-1171 · AV-05 改判 A05-10] `wrong` 断连**任意模式静默**（放错反馈只剩低"咚"
     //         + heavy 震动，原双音同帧糊）。[WXG-T-1166 · TODO-AV-03] 普通模式 `timeout`
     //         静默保留；冲刺 `timeout` 仍播。`combo:break → heavy` 触觉表逐字不动。

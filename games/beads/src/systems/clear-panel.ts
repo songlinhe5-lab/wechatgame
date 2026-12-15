@@ -26,6 +26,7 @@ import {
   CLEAR_CONTENT_BAND,
   CLEAR_STAR_STEP_MS,
   COMBO_STREAK_TIERS,
+  flowComboTierForStreak,
   liveDesignHeight,
   tierSecondsFor,
 } from '../config/tuning.js';
@@ -63,6 +64,10 @@ export interface ClearPanelLayout {
   readonly rewardY: number;
   /** 差距提示 / 每日品质分行中心 y（content 顶下 232；仅未满 3★ / 每日档画）。 */
   readonly hintY: number;
+  /** `[WXG-T-1291]` 普通关关卡总分行中心 y（内容带底部净空区，hintY 之下）。 */
+  readonly scoreY: number;
+  /** `[WXG-T-1291]` 锻金「新纪录」印章胶囊矩形（右齐 content 右缘内缩 12，中心 = scoreY）。 */
+  readonly newBestBadge: PanelRect;
   /** 模版内容带（`456×256`）：星 / 用时 / 豆 / 提示 / 特化钮锚定域。 */
   readonly content: PanelRect;
   /** 三颗星的中心 x（索引 0 = 最左）。 */
@@ -92,25 +97,29 @@ export const ZEN_CLEAR_PANEL_TITLE = '禅意完工';
 /** `[WXG-T-1190 · TODO-MT-04]` 每日通关面板标题（Q1=A：星 + 品质分 + 奖励行 + 三钮）。 */
 export const DAILY_CLEAR_PANEL_TITLE = '每日通关';
 
-/** `[WXG-T-1230]` 结算木牌展示连击小字的最低档位（tier 2 ⇒ streak ≥ `COMBO_STREAK_TIERS[1]` = 4）。 */
+/** `[WXG-T-1230]` 结算木牌展示连击小字的最低档位（tier 2 ⇒ `FLOW_COMBO_TIERS[1]` = 6）。 */
 export const CLEAR_COMBO_MIN_TIER = 2;
-/** `[WXG-T-1230]` tier 2（streak 4..6）连击小字前缀（手艺册「一气呵成」印章同文，TODO-P1-S3）。 */
+/** `[WXG-T-1230]` tier 2（streak 6..9）连击小字前缀（手艺册「一气呵成」印章同文，TODO-P1-S3）。 */
 export const CLEAR_COMBO_TIER2_PREFIX = '一气呵成';
-/** `[WXG-T-1230]` tier 3（streak ≥ 7）连击小字前缀（手艺册「行云流水」印章同文）。 */
+/** `[WXG-T-1230]` tier 3（streak 10..14）连击小字前缀（手艺册「行云流水」印章同文）。 */
 export const CLEAR_COMBO_TIER3_PREFIX = '行云流水';
+/** `[WXG-T-1291 · v2.26]` tier 4（streak ≥ 15）连击小字前缀（匠心入微 Fever）。 */
+export const CLEAR_COMBO_TIER4_PREFIX = '匠心入微';
 
 /**
- * `[WXG-T-1230 · TODO-P1-S3]` 普通关结算木牌连击小字（不计分、不乘倍率、守 D6）：
- * - `< 4`（tier < 2）或非有限数 ⇒ `''`（不绘制，零命令）；
- * - `4..6`（tier === 2）⇒ `一气呵成 ×N`；
- * - `≥ 7`（tier >= 3）⇒ `行云流水 ×N`。
+ * `[WXG-T-1230 · TODO-P1-S3]` 普通关结算木牌连击小字（`[WXG-T-1291]` 同步心流四阶阈值）：
+ * - `< 6`（tier < 2）或非有限数 ⇒ `''`（不绘制，零命令）；
+ * - `6..9`（tier === 2）⇒ `一气呵成 ×N`；
+ * - `10..14`（tier === 3）⇒ `行云流水 ×N`；
+ * - `≥ 15`（tier >= 4）⇒ `匠心入微 ×N`。
  */
 export function clearComboLabel(maxCombo: number): string {
   if (!Number.isFinite(maxCombo)) return '';
   const n = Math.floor(maxCombo);
-  const tier = tierForStreak(n);
+  const tier = flowComboTierForStreak(n);
   if (tier < CLEAR_COMBO_MIN_TIER) return '';
-  const prefix = tier >= 3 ? CLEAR_COMBO_TIER3_PREFIX : CLEAR_COMBO_TIER2_PREFIX;
+  const prefix =
+    tier >= 4 ? CLEAR_COMBO_TIER4_PREFIX : tier === 3 ? CLEAR_COMBO_TIER3_PREFIX : CLEAR_COMBO_TIER2_PREFIX;
   return `${prefix} ×${n}`;
 }
 
@@ -250,6 +259,12 @@ function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
 }
 
+/** `[WXG-T-1291 · spec §3.5-6]` 结算总分行 / 新纪录印章几何（内容带底部净空区）。 */
+const CLEAR_SCORE_BOTTOM_OFFSET = 24;
+const CLEAR_NEW_BEST_BADGE_W = 87;
+const CLEAR_NEW_BEST_BADGE_H = 34;
+const CLEAR_NEW_BEST_RIGHT_INSET = 12;
+
 /** `DialogBox`（y-up 下缘锚）→ `PanelRect`。 */
 function boxToRect(b: DialogBox): PanelRect {
   return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
@@ -302,6 +317,15 @@ function build(): ClearPanelLayout {
   const timeY = top - band.timeFromTop;
   const rewardY = top - band.rewardFromTop;
   const hintY = top - band.hintFromTop;
+  // `[WXG-T-1291 · spec §3.5-6]` 普通关关卡总分行锚在内容带底部净空区（hintY 之下、
+  // content 底缘之上 24px）；「新纪录」印章胶囊右齐 content 右缘内缩 12、中心 = scoreY。
+  const scoreY = content.y + CLEAR_SCORE_BOTTOM_OFFSET;
+  const newBestBadge = rect(
+    content.x + content.w - CLEAR_NEW_BEST_RIGHT_INSET - CLEAR_NEW_BEST_BADGE_W,
+    scoreY - CLEAR_NEW_BEST_BADGE_H / 2,
+    CLEAR_NEW_BEST_BADGE_W,
+    CLEAR_NEW_BEST_BADGE_H,
+  );
   // `[WXG-T-1191]` 2× 领豆钮：热区 176×88 右齐 content 右缘、垂直中心 = 奖例行。
   buttons.push({
     id: 'double-coins',
@@ -312,7 +336,7 @@ function build(): ClearPanelLayout {
   const starsTotal = band.starSize * 3 + band.starGap * 2;
   const firstStar = cx - starsTotal / 2 + band.starSize / 2;
   const starX = [0, 1, 2].map((i) => firstStar + i * (band.starSize + band.starGap));
-  return { panel: plate, buttons, titleY, starsY, timeY, rewardY, hintY, content: contentRect, starX };
+  return { panel: plate, buttons, titleY, starsY, timeY, rewardY, hintY, scoreY, newBestBadge, content: contentRect, starX };
 }
 
 /** 按钮文案（`ux-spec §3.4`；末关主钮文案为派生项；`[WXG-T-1189]` 禅意走完工三钮文案表）。 */

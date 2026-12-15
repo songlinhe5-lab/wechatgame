@@ -122,6 +122,8 @@ import {
     WRONG_FX_MS,
     WRONG_HOLD_MS,
     WRONG_SHAKE_PX,
+    FLOW_FEVER_RIM_PERIOD_MS,
+    TIMER_BOUNCE_SCALE_MAX,
     // [WXG-T-1286] 连击三档重做 / 工艺飘字：45° 斜扫 α 上限、飘字锚上移量、可视带钳制。
     COMBO_SWEEP_ALPHA_MAX,
     COMBO_TOAST_OFFSET_Y,
@@ -202,6 +204,9 @@ import {
     liftStaggerPhase,
     solverBeadProgress,
     solverHintAlpha,
+    timeFlyPointInto,
+    timerBounceScale,
+    type TimeFlyPoint,
     SWEEP_LAYER_COUNT,
     sweepCenterX,
     sweepQuad,
@@ -294,6 +299,7 @@ export function drawPlayPage(
         if ((dbg & DBG_HIDE_CARDS) === 0 && snap.mode !== 'zen') drawPowerupBand(builder, snap, palette);
         drawSweep(builder, snap); // G3 道具生效扫光（§1.6.3）：叠在珠面上、面板与 HUD 之下
         drawComboVfx(builder, snap);
+        drawTimeBonusFlies(builder, snap);
         if ((dbg & DBG_HIDE_TOPBAR) === 0) {
             drawHud(builder, snap, palette); // `[WXG-T-1086]` 常驻 UI 恒在最上层（压在盘面珠 / 特效之上）
         }
@@ -722,24 +728,38 @@ function drawHud(
     const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
     const timerCy = Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2);
 
-    const capLeft = DESIGN_W / 2 - TIMER_CAPSULE.w / 2;
-    const capBottom = timerCy - TIMER_CAPSULE.h / 2;
+    // `[WXG-T-1291 · spec §3.5-1]` 飞钟到点倒计时胶囊居中弹跳：progress 为 0 / reduceMotion
+    // ⇒ bs === 1，后续所有几何与旧式逐字节一致（静态 play 金样零漂移）。
+    const bs = timerBounceScale(snap.timerBounceProgress, snap.reduceMotion);
+    const capW = TIMER_CAPSULE.w * bs;
+    const capH = TIMER_CAPSULE.h * bs;
+    const capLeft = DESIGN_W / 2 - capW / 2;
+    const capBottom = timerCy - capH / 2;
+    const capRadius = TIMER_CAPSULE.radius * bs;
+    if (bs > 1) {
+      const bounceT = (bs - 1) / (TIMER_BOUNCE_SCALE_MAX - 1);
+      builder.rect(capLeft - 5 * bs, capBottom - 5 * bs, capW + 10 * bs, capH + 10 * bs, {
+        fill: withAlpha(WOOD_CONTROL_INK.goldAccent, 0.35 * Math.min(1, bounceT)),
+        radius: capRadius + 5,
+        back: true,
+      });
+    }
 
     if (snap.mode === 'zen') {
         if (menuBitmapReady(MENU_TEXTURES.hudTimerWood)) {
-            builder.blit(MENU_TEXTURES.hudTimerWood, capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h);
+            builder.blit(MENU_TEXTURES.hudTimerWood, capLeft, capBottom, capW, capH);
         } else {
-            builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+            builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, capW, capH, {
                 fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.35),
-                radius: TIMER_CAPSULE.radius,
+                radius: capRadius,
             });
-            builder.rect(capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+            builder.rect(capLeft, capBottom, capW, capH, {
                 fill: WOOD_CONTROL_INK.confirmBg,
                 stroke: WOOD_CONTROL_INK.confirmStroke,
                 lineWidth: 2.5,
-                radius: TIMER_CAPSULE.radius,
+                radius: capRadius,
             });
-            builder.rect(capLeft + 18, capBottom + TIMER_CAPSULE.h - 6, TIMER_CAPSULE.w - 36, 3, {
+            builder.rect(capLeft + 18 * bs, capBottom + capH - 6, capW - 36 * bs, 3, {
                 fill: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.6),
                 radius: 1.5,
             });
@@ -755,41 +775,41 @@ function drawHud(
         const timerTex = snap.urgent ? MENU_TEXTURES.hudTimerUrgent : MENU_TEXTURES.hudTimerWood;
         if (snap.urgent) {
             // 告急态：外圈珊瑚红警示光晕（back: true 沉到木牌位图之下，不盖住木牌）
-            builder.rect(capLeft - 5, capBottom - 5, TIMER_CAPSULE.w + 10, TIMER_CAPSULE.h + 10, {
+            builder.rect(capLeft - 5, capBottom - 5, capW + 10, capH + 10, {
                 fill: withAlpha(PLAN_D_URGENT_GLOW, 0.42 * a),
-                radius: TIMER_CAPSULE.radius + 5,
+                radius: capRadius + 5,
                 back: true,
             });
         }
         if (menuBitmapReady(timerTex)) {
-            builder.blit(timerTex, capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h);
+            builder.blit(timerTex, capLeft, capBottom, capW, capH);
         } else {
             if (!snap.urgent) {
-                builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+                builder.rect(capLeft, capBottom - TIMER_CAPSULE_SHADOW_DY, capW, capH, {
                     fill: withAlpha(WOOD_CONTROL_INK.btnDropShadow, 0.38),
-                    radius: TIMER_CAPSULE.radius,
+                    radius: capRadius,
                 });
             }
-            builder.rect(capLeft, capBottom, TIMER_CAPSULE.w, TIMER_CAPSULE.h, {
+            builder.rect(capLeft, capBottom, capW, capH, {
                 fill: snap.urgent ? PLAN_D_URGENT_WOOD_BG : WOOD_CONTROL_INK.confirmBg,
                 stroke: snap.urgent ? PLAN_D_URGENT_STROKE : WOOD_CONTROL_INK.confirmStroke,
                 lineWidth: 2.5,
-                radius: TIMER_CAPSULE.radius,
+                radius: capRadius,
             });
-            builder.rect(capLeft + 18, capBottom + TIMER_CAPSULE.h - 6, TIMER_CAPSULE.w - 36, 3, {
+            builder.rect(capLeft + 18 * bs, capBottom + capH - 6, capW - 36 * bs, 3, {
                 fill: withAlpha(snap.urgent ? PLAN_D_URGENT_HIGHLIGHT : WOOD_CONTROL_INK.confirmHighlight, snap.urgent ? 0.65 : 0.6),
                 radius: 1.5,
             });
             const rivetStroke = snap.urgent ? PLAN_D_URGENT_STROKE : WOOD_CONTROL_INK.confirmStroke;
-            builder.circle(capLeft + 14, timerCy, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
-            builder.circle(capLeft + TIMER_CAPSULE.w - 14, timerCy, 3.5, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
+            builder.circle(capLeft + 14 * bs, timerCy, 3.5 * bs, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
+            builder.circle(capLeft + capW - 14 * bs, timerCy, 3.5 * bs, { fill: PLAN_D_BRASS_RIVET, stroke: rivetStroke, lineWidth: 1 });
         }
 
         const timerColor = snap.urgent ? PLAN_D_URGENT_TIMER_TEXT : WOOD_CONTROL_INK.confirmText;
-        const icx = DESIGN_W / 2 - TIMER_CAPSULE.w / 2 + 44;
+        const icx = DESIGN_W / 2 - capW / 2 + 44 * bs;
         const iconFill = withAlpha(PLAN_D_CLOCK_ICON_FILL, a);
         const iconStroke = withAlpha(WOOD_CONTROL_INK.confirmTextShadow, a);
-        const iconR = 13;
+        const iconR = 13 * bs;
         // 时钟矢量放在独立容器内，确保容器 Graphics 排在木牌位图（BlitLayerUI）之上。
         builder.beginContainer('hudClock');
         builder.circle(icx, timerCy, iconR, { fill: iconFill, stroke: iconStroke, lineWidth: 2.5 });
@@ -797,7 +817,7 @@ function drawHud(
         builder.line(icx, timerCy, icx + iconR * 0.42, timerCy, iconStroke, 3);
         builder.endContainer();
 
-        builder.text(DESIGN_W / 2 + 20, timerCy, formatTime(snap.remaining), {
+        builder.text(DESIGN_W / 2 + 20 * bs, timerCy, formatTime(snap.remaining), {
             fill: timerColor,
             font: UI_FONT.stat,
             align: 'center',
@@ -870,6 +890,9 @@ function drawHud(
         }
     }
 
+    // `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊：仅普通关连击激活时滑出（锚在闹钟胶囊正下方 10px）。
+    drawFlowComboCapsule(builder, snap, timerCy);
+
     // EP15-S2：托管徽标（`ux/bot-replay §3.4`：132×56 顶部居中、非按钮、零热区）。
     if (snap.assist === 'bot') {
         const badge = ASSIST_BADGE;
@@ -898,6 +921,86 @@ function drawHud(
             Math.max(0, snap.capsuleBottom - SAFE_EDGE_MARGIN),
             snap.safeBottom,
         );
+    }
+}
+
+/** `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊几何（188×34，锚在闹钟胶囊正下方 10px 净空）。 */
+const FLOW_CAPSULE_W = 188;
+const FLOW_CAPSULE_H = 34;
+const FLOW_CAPSULE_GAP = 10;
+const FLOW_CAPSULE_BADGE_W = 54;
+const FLOW_CAPSULE_BAR_H = 5;
+const FLOW_CAPSULE_FONT = 'bold 18px sans-serif';
+const FLOW_CAPSULE_BADGE_FONT = 'bold 17px sans-serif';
+const FLOW_CAPSULE_BADGE_TEXT_X_OFFSET = 12;
+
+/**
+ * `[WXG-T-1291 · spec §3.5-2]` 暖木心流胶囊：暗胡桃木底 + 锻金描边 + 左侧倍率徽标
+ * （×1.5 / ×2.5 / ×4 / ×5）+ 右侧「连击 ×N」+ 底部 5px 实时收缩熔金进度条。
+ * 仅 `mode === 'normal' && flowComboTier >= 1 && flowComboWindowRatio > 0` 绘制，
+ * 其余（静态默认帧 / 冲刺 / 禅意 / 每日）**零图元**；`reduceMotion` 静态无闪动。
+ */
+function drawFlowComboCapsule(builder: RenderModelBuilder, snap: BeadsSnapshot, timerCy: number): void {
+    if (snap.mode !== 'normal' || snap.flowComboTier < 1 || snap.flowComboWindowRatio <= 0) return;
+    const ratio = Math.max(0, Math.min(1, snap.flowComboWindowRatio));
+    const x = DESIGN_W / 2 - FLOW_CAPSULE_W / 2;
+    const y = timerCy - TIMER_CAPSULE.h / 2 - FLOW_CAPSULE_GAP - FLOW_CAPSULE_H;
+    const cy = y + FLOW_CAPSULE_H / 2;
+    // 暗胡桃木底 + 锻金描边（`[WXG-T-1291 · spec §3.5-8]` K-253 双腿：Lv1–Lv2 暖木 9-slice /
+    // Lv3–Lv4 锻金 9-slice；缺图走程序化暗胡桃木圆角）。
+    const capsuleTex = snap.flowComboTier >= 3
+        ? DIALOG_CONTENT_TEXTURES.comboPlaqueGold
+        : DIALOG_CONTENT_TEXTURES.comboPlaqueWood;
+    if (menuBitmapReady(capsuleTex)) {
+        builder.blit(capsuleTex, x, y, FLOW_CAPSULE_W, FLOW_CAPSULE_H, {
+            fx: snap.flowComboTier >= 3 ? FLOW_PLAQUE_GOLD_SLICE : FLOW_PLAQUE_WOOD_SLICE,
+        });
+    } else {
+        builder.rect(x, y, FLOW_CAPSULE_W, FLOW_CAPSULE_H, {
+            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.94),
+            stroke: WOOD_CONTROL_INK.goldAccent,
+            lineWidth: 2,
+            radius: FLOW_CAPSULE_H / 2,
+        });
+    }
+    // 左侧倍率徽标（×1.5 / ×2.5 / ×4 / ×5，零字符串分配查档）。
+    const badgeX = x + 7;
+    const badgeY = y + (FLOW_CAPSULE_H - 22) / 2;
+    builder.rect(badgeX, badgeY, FLOW_CAPSULE_BADGE_W, 22, {
+        fill: WOOD_CONTROL_INK.confirmBg,
+        stroke: WOOD_CONTROL_INK.amberTabBorder,
+        lineWidth: 1.5,
+        radius: 11,
+    });
+    const mult = snap.flowComboMultiplier;
+    const multLabel = mult >= 5 ? '×5' : mult >= 4 ? '×4' : mult >= 2.5 ? '×2.5' : '×1.5';
+    builder.text(badgeX + FLOW_CAPSULE_BADGE_W / 2, cy, multLabel, {
+        fill: WOOD_CONTROL_INK.goldAccent,
+        font: FLOW_CAPSULE_BADGE_FONT,
+        align: 'center',
+        baseline: 'middle',
+    });
+    // 右侧「连击 ×N」。
+    builder.text(x + FLOW_CAPSULE_W - FLOW_CAPSULE_BADGE_TEXT_X_OFFSET, cy + 1, `连击 ×${snap.flowComboStreak}`, {
+        fill: WOOD_CONTROL_INK.contentText,
+        font: FLOW_CAPSULE_FONT,
+        align: 'right',
+        baseline: 'middle',
+    });
+    // 底部 5px 实时收缩熔金进度条（reduceMotion 静态同终值）。
+    const trackW = FLOW_CAPSULE_W - 20;
+    const trackX = x + 10;
+    const trackY = y + 4;
+    builder.rect(trackX, trackY, trackW, FLOW_CAPSULE_BAR_H, {
+        fill: withAlpha(WOOD_CONTROL_INK.walnutInsetBorder, 0.45),
+        radius: FLOW_CAPSULE_BAR_H / 2,
+    });
+    const fillW = trackW * ratio;
+    if (fillW > 0) {
+        builder.rect(trackX, trackY, fillW, FLOW_CAPSULE_BAR_H, {
+            fill: WOOD_CONTROL_INK.goldAccent,
+            radius: FLOW_CAPSULE_BAR_H / 2,
+        });
     }
 }
 
@@ -2637,6 +2740,28 @@ function drawExpandButton(
 // ── scratch（K-258：槽位与源类型同形，模块级预分配复用；`polygon()` 建令当刻拷贝值语义）──
 const comboStarSample: ComboStarSample = { x: 0, y: 0, radius: 0, alpha: 0, rot: 0 };
 const comboToastSample: ComboToastSample = { dy: 0, scale: 0, alpha: 0 };
+/** `[WXG-T-1291]` 飞钟弧线采样复用槽（零分配）。 */
+const timeFlyPoint: TimeFlyPoint = { x: 0, y: 0, alpha: 0 };
+/** `[WXG-T-1291]` Lv4 Fever 盘缘温光呼吸参数（900ms / ≤1.5Hz，§3.8）。 */
+const FLOW_FEVER_RIM_ALPHA_MID = 0.25;
+const FLOW_FEVER_RIM_ALPHA_AMP = 0.09;
+const FLOW_FEVER_RIM_ALPHA_STATIC = 0.24;
+/** `[WXG-T-1291]` 暖木铜牌 / 锻金宽匾规格（design px）。 */
+const FLOW_TOAST_PLATE_W_LV2 = 236;
+const FLOW_TOAST_PLATE_W_LV3 = 272;
+const FLOW_TOAST_PLATE_W_LV4 = 316;
+const FLOW_TOAST_PLATE_H = 78;
+const FLOW_TOAST_POINTS_FONT_SIZE = 20;
+/** `[WXG-T-1291]` 暖木飘字光晕叠层 α（Lv3 2 层 / Lv4 3 层 = 0.18 / 0.11 / 0.06）。 */
+const FLOW_TOAST_LV3_HALO_ALPHAS = [0.16, 0.09] as const;
+const FLOW_TOAST_LV4_HALO_ALPHAS = [0.18, 0.11, 0.06] as const;
+/** `[WXG-T-1291 · spec §3.5-8]` 3 张暖木铜牌 / 锻金匾 / 新纪录切图的九宫格端点帽（源纹 px）。 */
+const FLOW_PLAQUE_WOOD_SLICE = nineSliceFx(60, 50);
+const FLOW_PLAQUE_GOLD_SLICE = nineSliceFx(70, 53);
+/** `[WXG-T-1291]` 飞钟微牌与随行微星规格（design px）。 */
+const TIME_FLY_PLATE_W = 46;
+const TIME_FLY_PLATE_H = 26;
+const TIME_FLY_LABEL_FONT = 'bold 18px sans-serif';
 /** 菱形星芒 4 顶点 = 8 float。 */
 const comboStarVerts: number[] = new Array(8).fill(0);
 /** Lv3 45° 斜扫平行四边形 4 顶点 = 8 float。 */
@@ -2752,6 +2877,16 @@ function drawBoardHalo(
  */
 function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
     const rm = snap.reduceMotion;
+    // ⓪ `[WXG-T-1291 · spec §3.5-3]` Lv4 Fever 盘缘常驻流动熔金温光：900ms 呼吸（1.11Hz ≤ 1.5Hz，
+    // 守 §3.8），α ∈ [0.16, 0.34]；reduceMotion 恒定 0.24 静止框；静态默认帧零图元。
+    if (snap.flowComboTier >= 4 && snap.flowComboWindowRatio > 0) {
+        const feverAlpha = rm
+            ? FLOW_FEVER_RIM_ALPHA_STATIC
+            : FLOW_FEVER_RIM_ALPHA_MID
+              + FLOW_FEVER_RIM_ALPHA_AMP * Math.sin((snap.phaseElapsed * 1000 / FLOW_FEVER_RIM_PERIOD_MS) * Math.PI * 2);
+        drawBoardHalo(builder, snap, feverAlpha, 0, COMBO_HALO_W);
+        drawBoardHalo(builder, snap, feverAlpha * 0.6, COMBO_HALO_W + 2, COMBO_HALO_W);
+    }
     // ① 三档主特效（同帧互斥单档；kind 空或未播 ⇒ 0 命令）。
     if (snap.comboVfxKind && snap.comboVfxProgress > 0) {
         const p = snap.comboVfxProgress;
@@ -2877,7 +3012,9 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
             drawBoardHalo(builder, snap, 0.14 * pe, 0, COMBO_HALO_W);
         }
     }
-    // ③ 短瞬工艺飘字（D6：文案真源 `comboToastText`，零分数/零倍率/零常驻 HUD）。
+    // ③ 短瞬暖木飘字（`[WXG-T-1291 · spec §3.5-4]` 四阶升级：Lv1 暖金浮字 / Lv2 胡桃木铜牌 /
+    //    Lv3 锻金压花牌 + 2 层柔光晕 / Lv4 熔金宽匾 + 3 层柔光晕 0.18/0.11/0.06；均带 `+points`）。
+    //    文案真源仍 `comboToastText`（D6：零分数/零倍率），坐标钳在可视棋盘带内。
     if (snap.comboToastCount > 0) {
         const yLo = TRAY_BAND.yMax + COMBO_TOAST_OFFSET_Y;
         const yHi = HUD_BAND.yMin - COMBO_TOAST_OFFSET_Y;
@@ -2899,27 +3036,175 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
                 : comboCellCenterY(snap, (snap.gridRows - 1) / 2);
             const tx = Math.min(DESIGN_W - COMBO_TOAST_X_MARGIN, Math.max(COMBO_TOAST_X_MARGIN, ax));
             const ty = Math.min(yHi, Math.max(yLo, ay + COMBO_TOAST_OFFSET_Y + comboToastSample.dy));
+            const sc = Math.min(1, comboToastSample.scale > 0 ? comboToastSample.scale : 0);
+            const points = snap.comboToastPoints[i] ?? 0;
+            // ② 牌底与柔光晕（Lv2..Lv4）：零 blur 叠层 rect；reduceMotion 仍静态保留牌面。
+            if (tier >= 2 && sc > 0) {
+                const plateW = (tier >= 4 ? FLOW_TOAST_PLATE_W_LV4 : tier === 3 ? FLOW_TOAST_PLATE_W_LV3 : FLOW_TOAST_PLATE_W_LV2) * sc;
+                const plateH = FLOW_TOAST_PLATE_H * sc;
+                const plateX = tx - plateW / 2;
+                const plateY = ty - plateH / 2 - 6 * sc;
+                if (tier >= 4) {
+                    for (let l = FLOW_TOAST_LV4_HALO_ALPHAS.length - 1; l >= 0; l--) {
+                        const grow = (l + 1) * 9 * sc;
+                        builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
+                            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, FLOW_TOAST_LV4_HALO_ALPHAS[l]! * a),
+                            radius: 16 * sc + grow,
+                        });
+                    }
+                } else if (tier === 3) {
+                    for (let l = FLOW_TOAST_LV3_HALO_ALPHAS.length - 1; l >= 0; l--) {
+                        const grow = (l + 1) * 8 * sc;
+                        builder.rect(plateX - grow, plateY - grow, plateW + grow * 2, plateH + grow * 2, {
+                            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, FLOW_TOAST_LV3_HALO_ALPHAS[l]! * a),
+                            radius: 16 * sc + grow,
+                        });
+                    }
+                }
+                const plateTex = tier >= 3
+                    ? DIALOG_CONTENT_TEXTURES.comboPlaqueGold
+                    : DIALOG_CONTENT_TEXTURES.comboPlaqueWood;
+                const plateReady = menuBitmapReady(plateTex);
+                if (plateReady) {
+                    builder.blit(plateTex, plateX, plateY, plateW, plateH, {
+                        fx: tier >= 3 ? FLOW_PLAQUE_GOLD_SLICE : FLOW_PLAQUE_WOOD_SLICE,
+                        alpha: a,
+                    });
+                } else {
+                    builder.rect(plateX, plateY, plateW, plateH, {
+                        fill: withAlpha(tier >= 4 ? WOOD_CONTROL_INK.amberTabTop : WOOD_CONTROL_INK.walnutInset, 0.94 * a),
+                        stroke: withAlpha(
+                            tier >= 3 ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.amberTabBorder,
+                            a,
+                        ),
+                        lineWidth: tier >= 2 ? 2.5 : 2,
+                        radius: 16 * sc,
+                    });
+                    if (tier === 3) {
+                        // 锻金压花牌内压边（静态浮雕感，零模糊）。
+                        builder.rect(plateX + 4 * sc, plateY + 4 * sc, plateW - 8 * sc, plateH - 8 * sc, {
+                            stroke: withAlpha(WOOD_CONTROL_INK.confirmHighlight, 0.45 * a),
+                            lineWidth: 1,
+                            radius: 12 * sc,
+                        });
+                    }
+                }
+            }
+            // ③ 暖焦糖浅影（y−1）+ 暖金主体。
             const font = 'bold ' + Math.max(8, Math.round(COMBO_TOAST_FONT_BASE * comboToastSample.scale)) + 'px sans-serif';
-            // 暖焦糖浅影（y−1）+ 主体（Lv1 暖白 / Lv2+ 暖金）。
             builder.text(tx, ty - 1, label, {
                 fill: withAlpha(WOOD_CONTROL_INK.confirmTop, 0.55 * a),
                 font,
                 align: 'center',
                 baseline: 'middle',
             });
-            const ink = tier >= 2 ? WOOD_CONTROL_INK.goldAccent : WOOD_CONTROL_INK.contentText;
             builder.text(tx, ty, label, {
-                fill: withAlpha(ink, a),
+                fill: withAlpha(WOOD_CONTROL_INK.goldAccent, a),
                 font,
                 align: 'center',
                 baseline: 'middle',
             });
-            if (tier >= 3 && !rm) {
-                // Lv3 伴 2 枚菱形小星（左右 44px，随弹入 scale 微缩）。
-                const sr = 7 * Math.min(1, comboToastSample.scale);
-                drawGoldStar(builder, tx - 44, ty, sr, a, Math.PI / 4);
-                drawGoldStar(builder, tx + 44, ty, sr, a, Math.PI / 4);
+            // ④ 本拍跳分 `+points`（小号暖金，下行居中；points ≤ 0 不绘）。
+            if (points > 0) {
+                const ptsFont = 'bold ' + Math.max(8, Math.round(FLOW_TOAST_POINTS_FONT_SIZE * comboToastSample.scale)) + 'px sans-serif';
+                builder.text(tx, ty - 26 * sc, `+${points}`, {
+                    fill: withAlpha(WOOD_CONTROL_INK.confirmText, a),
+                    font: ptsFont,
+                    align: 'center',
+                    baseline: 'middle',
+                });
             }
+            // ⑤ 微星拖尾（reduceMotion 全退化 ⇒ 零星屑）。
+            if (!rm && sc > 0) {
+                const sr = 7 * sc;
+                if (tier === 2) {
+                    // Lv2 铜牌 4 枚微星。
+                    drawGoldStar(builder, tx - 92 * sc, ty + 8 * sc, sr * 0.8, a, Math.PI / 4);
+                    drawGoldStar(builder, tx + 92 * sc, ty + 8 * sc, sr * 0.8, a, Math.PI / 4);
+                    drawGoldStar(builder, tx - 70 * sc, ty - 34 * sc, sr * 0.7, a, Math.PI / 4);
+                    drawGoldStar(builder, tx + 70 * sc, ty - 34 * sc, sr * 0.7, a, Math.PI / 4);
+                } else if (tier === 3) {
+                    // Lv3 拖尾 3 枚微星。
+                    drawGoldStar(builder, tx - 70 * sc, ty - 30 * sc, sr, a, Math.PI / 4);
+                    drawGoldStar(builder, tx - 88 * sc, ty - 42 * sc, sr * 0.8, a, Math.PI / 4);
+                    drawGoldStar(builder, tx + 70 * sc, ty - 30 * sc, sr * 0.9, a, Math.PI / 4);
+                } else if (tier >= 4) {
+                    // Lv4 弧线流金星尾（5 枚沿弧线渐小）。
+                    for (let k = 0; k < 5; k++) {
+                        const u = (k + 1) / 5;
+                        const sx = tx - 110 * sc - u * 70 * sc;
+                        const sy = ty - 18 * sc - u * 32 * sc + u * u * 26 * sc;
+                        drawGoldStar(builder, sx, sy, sr * (1 - 0.12 * k), a * (1 - 0.12 * k), Math.PI / 4 + u * 0.6);
+                    }
+                    drawGoldStar(builder, tx + 118 * sc, ty - 8 * sc, sr, a, Math.PI / 4);
+                }
+            }
+        }
+    }
+}
+
+/**
+ * `[WXG-T-1291 · spec §3.5-5]` 通用 `+Xs` 飞钟通道：遍历 `snap.timeFlyCount`，自起格中心沿
+ * `timeFlyPointInto` 上弧飞向闹钟胶囊中心，绘暖金圆角微牌 `+Xs`（`reason === 1` 叠琥珀金外环
+ * 区分高阶连击加时）与 2 枚随行微星；`reduceMotion` 在起格上方原地淡出（无星屑/无位移弧）。
+ * 静态默认帧 `timeFlyCount = 0` ⇒ 零图元零漂移。
+ */
+function drawTimeBonusFlies(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
+    if (snap.timeFlyCount <= 0) return;
+    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
+    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
+    const targetX = DESIGN_W / 2;
+    const targetY = Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2);
+    const rm = snap.reduceMotion;
+    for (let i = 0; i < snap.timeFlyCount; i++) {
+        const sec = snap.timeFlySeconds[i]!;
+        if (!(sec > 0)) continue;
+        const reason = snap.timeFlyReason[i]!;
+        const row = snap.timeFlyRows[i]!;
+        const col = snap.timeFlyCols[i]!;
+        if (row < 0 || col < 0) continue;
+        const x0 = comboCellCenterX(snap, col);
+        const y0 = comboCellCenterY(snap, row);
+        const p = snap.timeFlyProgress[i]!;
+        let px = x0;
+        let py = y0 + 34;
+        let alpha = 1;
+        if (rm) {
+            alpha = Math.max(0, 1 - p);
+        } else {
+            timeFlyPointInto(p, x0, y0, targetX, targetY, timeFlyPoint);
+            px = timeFlyPoint.x;
+            py = timeFlyPoint.y;
+            alpha = timeFlyPoint.alpha;
+        }
+        if (alpha <= 0) continue;
+        const plateX = px - TIME_FLY_PLATE_W / 2;
+        const plateY = py - TIME_FLY_PLATE_H / 2;
+        if (reason === 1) {
+            builder.rect(plateX - 2, plateY - 2, TIME_FLY_PLATE_W + 4, TIME_FLY_PLATE_H + 4, {
+                stroke: withAlpha(WOOD_CONTROL_INK.amberTabBorder, alpha),
+                lineWidth: 2,
+                radius: TIME_FLY_PLATE_H / 2 + 2,
+            });
+        }
+        builder.rect(plateX, plateY, TIME_FLY_PLATE_W, TIME_FLY_PLATE_H, {
+            fill: withAlpha(WOOD_CONTROL_INK.walnutInset, 0.9 * alpha),
+            stroke: withAlpha(WOOD_CONTROL_INK.goldAccent, alpha),
+            lineWidth: 1.5,
+            radius: TIME_FLY_PLATE_H / 2,
+        });
+        builder.text(px, py, `+${Math.round(sec)}s`, {
+            fill: withAlpha(WOOD_CONTROL_INK.goldAccent, alpha),
+            font: TIME_FLY_LABEL_FONT,
+            align: 'center',
+            baseline: 'middle',
+        });
+        if (!rm) {
+            const ang = p * Math.PI * 2 + i * 1.3;
+            const off = 18;
+            drawGoldStar(builder, px + Math.cos(ang) * off, py + Math.sin(ang) * off, 4.5, alpha, Math.PI / 4 + ang);
+            drawGoldStar(builder, px - Math.cos(ang) * off, py - Math.sin(ang) * off, 3.5, alpha * 0.8, Math.PI / 4 - ang);
         }
     }
 }
@@ -3074,7 +3359,8 @@ function drawBrushPowerupFx(builder: RenderModelBuilder, snap: BeadsSnapshot, p:
         return;
     }
     const unlockedRows = Math.ceil(snap.traySlots.length / TRAY_COLS);
-    const lay = flightTrayLayoutFor(unlockedRows);
+    const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);
+    const lay = flightTrayLayoutFor(rows);
     const x0 = lay.slotCenterX(from % TRAY_COLS);
     const y0 = lay.slotCenterY(Math.floor(from / TRAY_COLS));
     const strands = POWERUP_BRUSH_STRANDS;

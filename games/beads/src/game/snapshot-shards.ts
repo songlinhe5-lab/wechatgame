@@ -55,6 +55,8 @@ export const PLAY_SHARD_FIELDS = [
     'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupAdUsable', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
+    // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame` ⇒ play 片）。
+    'flowComboStreak', 'flowComboTier', 'flowComboMultiplier', 'flowComboWindowRatio',
     'onboarding', 'onboardingStep', 'hintRow', 'hintCol', 'guideSlot',
     // 契约内嵌的只读 tuning 引用（各片共用，投影 ⛔ 不重写，仅构造期注入）。
     'tuning',
@@ -72,6 +74,8 @@ export const PANEL_SHARD_FIELDS = [
     'clearPanelVisible',
     'clearStars', 'clearStarsShown', 'clearStarPopScale',
     'clearElapsed',
+    // `[WXG-T-1291 · spec §3.4]` 结算关卡分 / 新纪录 / 难度倍率 / 面板年龄（真源 = `BeadsGame` ⇒ panel 片）。
+    'clearScore', 'clearIsNewBest', 'clearDifficultyMul', 'clearPanelAgeMs',
     // `[WXG-T-1230]` 结算连击小字数据源（紧接 clearElapsed 登记；⛔ 不进 play 片 ⇒ 局内 HUD 拿不到，守 D6）。
     'clearMaxCombo',
     // `[WXG-T-1231]` 结算匠人订单行数据源（真源 = `BeadsGame._clearArtisanOrder*` ⇒ 面板片；
@@ -146,6 +150,10 @@ export const FX_SHARD_FIELDS = [
     // 高档续连微脉冲单槽（`FeedbackFx` 计时写出 ⇒ 特效片）。
     'comboToastCount', 'comboToastStreaks', 'comboToastTiers', 'comboToastRows',
     'comboToastCols', 'comboToastProgress',
+    // `[WXG-T-1291 · spec §3.4]` 飘字跳分 + 通用 +Xs 飞钟池 + 计时胶囊弹跳（`FeedbackFx` ⇒ fx 片）。
+    'comboToastPoints',
+    'timeFlyCount', 'timeFlySeconds', 'timeFlyReason', 'timeFlyRows', 'timeFlyCols', 'timeFlyProgress',
+    'timerBounceProgress',
     'comboPulseProgress', 'comboPulseTier', 'comboPulseRow', 'comboPulseCol',
     // `[WXG-T-1290 · spec §3.4]` 三道具专属演出轻量标量（`FeedbackFx` 计时写出 ⇒ 特效片）：
     // 演出种类/进度 + 烫熨窗口锚 + 扫豆刷起终点 + 解环器点名道具种（防串档）。

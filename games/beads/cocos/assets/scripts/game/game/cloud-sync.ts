@@ -193,6 +193,20 @@ export function mergeBeadsSave(
     if (record) firstClearByUid[uid] = record;
   }
 
+  const bestComboKeys = unionStringLists(
+    Object.keys(local.bestComboByUid ?? {}),
+    Object.keys(remote.bestComboByUid ?? {}),
+  );
+  const bestComboByUid: Record<string, number> = {};
+  for (let i = 0; i < bestComboKeys.length; i += 1) {
+    const uid = bestComboKeys[i]!;
+    const best = Math.max(
+      (local.bestComboByUid ?? {})[uid] ?? 0,
+      (remote.bestComboByUid ?? {})[uid] ?? 0,
+    );
+    if (best > 0) bestComboByUid[uid] = best;
+  }
+
   const localMaxIdx = local.maxUnlockedKey ? levelKeys.indexOf(local.maxUnlockedKey) : -1;
   const remoteMaxIdx = remote.maxUnlockedKey ? levelKeys.indexOf(remote.maxUnlockedKey) : -1;
   const maxUnlockedKey =
@@ -216,6 +230,7 @@ export function mergeBeadsSave(
     sprintBestStage: Math.max(local.sprintBestStage, remote.sprintBestStage),
     starsByUid,
     settleBestByUid,
+    bestComboByUid,
     firstClearByUid,
     settings: remoteFresher ? { ...remote.settings } : { ...local.settings },
   };

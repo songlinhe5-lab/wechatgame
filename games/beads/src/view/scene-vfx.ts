@@ -72,6 +72,7 @@ import {
     SWEEP_X_TO,
     SWEEP_Y_MAX,
     SWEEP_Y_MIN,
+    TIMER_BOUNCE_SCALE_MAX,
     WAVE_COL_DELAY_MS,
     WAVE_LIFT_PX,
     WAVE_MS,
@@ -801,4 +802,70 @@ export function brushStreamlinePointInto(
   const inv = 1 - u;
   out.x = inv * inv * x0 + 2 * inv * u * cx + u * u * x1;
   out.y = inv * inv * y0 + 2 * inv * u * cy + u * u * y1;
+}
+
+// ──────────────────────────────────────────────────────────────────────
+// `[WXG-T-1291 · spec §3.3]` 通用飞钟弧线 / 倒计时胶囊弹跳 / 结算数字滚动
+// —— 零分配纯函数，零 `Math.random()`（L4），`reduceMotion` 优雅退化。
+// ──────────────────────────────────────────────────────────────────────
+
+/** 飞钟弧线中点偏移（design px，向左/上偏）。 */
+const TIME_FLY_ARC_OFFSET = 56;
+/** 飞钟采样输出槽（`timeFlyPointInto` 原地写值，零分配）。 */
+export interface TimeFlyPoint {
+  x: number;
+  y: number;
+  alpha: number;
+}
+
+/**
+ * `+Xs` 飞钟二次贝塞尔柔和上弧采样（写进 `out`，零分配）：
+ * 控制点 = 起终点中点向左/上各偏 `56px`；`alpha` 前 15% 淡入、末 20% 收拢。
+ */
+export function timeFlyPointInto(
+  progress: number,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  out: TimeFlyPoint,
+): void {
+  const p = clamp01(progress);
+  const cx = (x0 + x1) * 0.5 - TIME_FLY_ARC_OFFSET;
+  const cy = (y0 + y1) * 0.5 + TIME_FLY_ARC_OFFSET;
+  const inv = 1 - p;
+  out.x = inv * inv * x0 + 2 * inv * p * cx + p * p * x1;
+  out.y = inv * inv * y0 + 2 * inv * p * cy + p * p * y1;
+  const fadeIn = p < 0.15 ? p / 0.15 : 1;
+  const fadeOut = p > 0.8 ? Math.max(0, (1 - p) / 0.2) : 1;
+  out.alpha = fadeIn * fadeOut;
+}
+
+/**
+ * 倒计时胶囊弹跳缩放：`reduceMotion` 或越界 ⇒ `1`；窗内单峰
+ * `1 + (TIMER_BOUNCE_SCALE_MAX - 1) × sin(πp)`（0 往复）。纯函数、零分配。
+ */
+export function timerBounceScale(progress: number, reduceMotion: boolean): number {
+  if (reduceMotion || !Number.isFinite(progress) || progress <= 0 || progress >= 1) return 1;
+  return 1 + (TIMER_BOUNCE_SCALE_MAX - 1) * Math.sin(Math.PI * progress);
+}
+
+/**
+ * 结算数字滚动：`reduceMotion` 或 `elapsedMs >= durationMs`（或时长非法）⇒ 终值
+ * `Math.round(target)`；否则 ease-out cubic：`Math.round(target × (1 − (1 − t)³))`。
+ */
+export function rollDisplayInt(
+  target: number,
+  elapsedMs: number,
+  durationMs: number,
+  reduceMotion: boolean,
+): number {
+  if (!Number.isFinite(target)) return 0;
+  if (reduceMotion || !Number.isFinite(durationMs) || durationMs <= 0 || !Number.isFinite(elapsedMs)) {
+    return Math.round(target);
+  }
+  if (elapsedMs >= durationMs) return Math.round(target);
+  const t = clamp01(elapsedMs / durationMs);
+  const eased = 1 - (1 - t) * (1 - t) * (1 - t);
+  return Math.round(target * eased);
 }
