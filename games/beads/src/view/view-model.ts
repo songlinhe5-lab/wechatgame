@@ -301,7 +301,7 @@ function drawPausePanel(
   palette: BeadsPalette,
 ): void {
   if (!snap.panelVisible) return;
-  const layout = pausePanelLayout(snap.mode);
+  const layout = pausePanelLayout(snap.mode, snap.assistAdUsable);
   // 模版底双钮（`restart` / `go-menu`，与命中同源 `dlg.buttons[0..1]`）。
   for (let i = 0; i < 2; i += 1) {
     const b = PAUSE_ROW_BTNS[i]!;
@@ -338,8 +338,9 @@ function drawPauseContentLeg(b: RenderModelBuilder, _content: DialogBox, geo: Mo
   const palette = _pausePalette as BeadsPalette;
   const layout = _pauseLayout as ReturnType<typeof pausePanelLayout>;
   // 内容腿：`layout.buttons[0..1]` = resume / toggle-assist（方案 A 456×112 ×2，与底双钮同宽）。
-  for (let i = 0; i < 2; i += 1) {
+  for (let i = 0; i < layout.buttons.length; i += 1) {
     const button = layout.buttons[i]!;
+    if (button.id !== 'resume' && button.id !== 'toggle-assist') continue;
     const bw = frameLen(geo, button.rect.xMax - button.rect.xMin);
     const bh = frameLen(geo, button.rect.yMax - button.rect.yMin);
     const bx = frameX(geo, button.rect.xMin);

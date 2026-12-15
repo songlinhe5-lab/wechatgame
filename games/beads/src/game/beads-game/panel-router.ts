@@ -25,6 +25,7 @@ export interface PanelRouterHost {
   readonly calmOfferAvailable: boolean;
   /** 退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用 confirm dialog）。 */
   readonly failConfirming: boolean;
+  readonly assistAdUsable?: boolean;
   readonly levelCount: number;
   readonly panel: PausePanel;
   readonly clearPanel: ClearPanel;
@@ -155,7 +156,7 @@ export class PanelRouter {
       }
       case 'paused': {
         // PAUSED 只答复面板按钮 —— 遮罩吞掉其余一切（pause-settings §2.2 + §8-1）。
-        const action = h.panel.hitTest(x, y, h.mode);
+        const action = h.panel.hitTest(x, y, h.mode, h.assistAdUsable ?? true);
         if (!action) return false;
         h.applyPanelAction(action);
         return true;

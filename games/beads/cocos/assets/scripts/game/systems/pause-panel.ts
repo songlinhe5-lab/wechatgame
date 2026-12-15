@@ -106,67 +106,90 @@ function boxToRect(b: DialogBox): PanelRect {
  * Panel plate: centred in the design canvas (x∈[95,655], y∈[427,907]) — always
  * below `CAPSULE_AVOID` (y≥1214), so nothing can overlap the WeChat capsule.
  */
-export function pausePanelLayout(mode: GameMode): PausePanelLayout {
-  return mode === 'sprint' ? sprintLayout() : normalLayout();
+export function pausePanelLayout(mode: GameMode, assistVisible = true): PausePanelLayout {
+  return mode === 'sprint' ? sprintLayout(assistVisible) : normalLayout(assistVisible);
 }
 
 let _normal: PausePanelLayout | null = null;
+let _normalNoAssist: PausePanelLayout | null = null;
 let _normalH = -1;
 let _sprint: PausePanelLayout | null = null;
+let _sprintNoAssist: PausePanelLayout | null = null;
 let _sprintH = -1;
 
 /**
- * `[WXG-T-1222]` 包 3：暂停面板切 `tall` 模版（581×1044，2 钮 216×76 距 24 + 右上叉）。
- * 布局按 `liveDesignHeight()` 缓存失效（高屏自动居中，K-186 同源换算）：
- * `[WXG-T-1248]` 方案 A「继续」456×112 +「托管」456×112 间距 22 总高 246 **垂直居中**于模版内容区
- * （`246 ≤ 292`）；底双钮 `restart` / `go-menu` 直取 `dlg.buttons[0..1].hit`
- * （216×76 热区，与绘制同源）；右上叉 `closeRect = dlg.closeHit!`（56²）。
+ * `[WXG-T-1222]` 包 3：暂停面板切 `medium` 模版（549×586，2 钮 216×76 距 24）。
+ * `assistVisible = true`：「继续」456×112 +「托管」456×112 间距 22 总高 246 垂直居中于内容区；
+ * `assistVisible = false`（未开广告能力）：隐藏「托管」钮，「继续」456×112 单独垂直居中于内容区。
  */
-function normalLayout(): PausePanelLayout {
-  const h = liveDesignHeight();
-  if (_normal && _normalH === h) return _normal;
+function buildPauseLayout(assistVisible: boolean): PausePanelLayout {
   const dlg = computeDialogLayout('medium', 2, false);
   const content = dlg.content;
   const buttons: PanelButton[] = [];
-
-  // 上两特化大钮（稿 650:71 / 654:71；`[WXG-T-1248]` 方案 A = 456×112 ×2、间距 22，
-  // 总高 246 垂直居中于内容区 292（上/下各留 23），与底部双钮 456 同宽对齐）。
-  const gap = 22;
-  const totalH = PAUSE_BTN.resume.h + gap + PAUSE_BTN.assist.h;
-  const top = content.y + (content.h - totalH) / 2;
   const cx = content.x + content.w / 2;
-  buttons.push({
-    id: 'resume',
-    rect: rect(cx - PAUSE_BTN.resume.w / 2, top + PAUSE_BTN.assist.h + gap, PAUSE_BTN.resume.w, PAUSE_BTN.resume.h),
-  });
-  buttons.push({
-    id: 'toggle-assist',
-    rect: rect(cx - PAUSE_BTN.assist.w / 2, top, PAUSE_BTN.assist.w, PAUSE_BTN.assist.h),
-  });
+
+  if (assistVisible) {
+    const gap = 22;
+    const totalH = PAUSE_BTN.resume.h + gap + PAUSE_BTN.assist.h;
+    const top = content.y + (content.h - totalH) / 2;
+    buttons.push({
+      id: 'resume',
+      rect: rect(cx - PAUSE_BTN.resume.w / 2, top + PAUSE_BTN.assist.h + gap, PAUSE_BTN.resume.w, PAUSE_BTN.resume.h),
+    });
+    buttons.push({
+      id: 'toggle-assist',
+      rect: rect(cx - PAUSE_BTN.assist.w / 2, top, PAUSE_BTN.assist.w, PAUSE_BTN.assist.h),
+    });
+  } else {
+    const y = content.y + (content.h - PAUSE_BTN.resume.h) / 2;
+    buttons.push({
+      id: 'resume',
+      rect: rect(cx - PAUSE_BTN.resume.w / 2, y, PAUSE_BTN.resume.w, PAUSE_BTN.resume.h),
+    });
+  }
 
   // 底双钮：直取模版钮行（216×76 距 24；热区 216×76 与视觉同框）。
   const rowBtns = dlg.buttons;
   buttons.push({ id: 'restart', rect: boxToRect(rowBtns[0]!.hit) });
   buttons.push({ id: 'go-menu', rect: boxToRect(rowBtns[1]!.hit) });
 
-  _normal = {
+  return {
     panel: boxToRect(dlg.plate),
     buttons,
     titleY: dlg.titleCenter.cy,
     closeRect: rect(0, 0, 0, 0),
   };
-  _normalH = h;
-  return _normal;
+}
+
+function normalLayout(assistVisible: boolean): PausePanelLayout {
+  const h = liveDesignHeight();
+  if (_normalH !== h) {
+    _normal = null;
+    _normalNoAssist = null;
+    _normalH = h;
+  }
+  if (assistVisible) {
+    if (!_normal) _normal = buildPauseLayout(true);
+    return _normal;
+  }
+  if (!_normalNoAssist) _normalNoAssist = buildPauseLayout(false);
+  return _normalNoAssist;
 }
 
 /** 冲刺面板：与普通面板同构（`start-sprint` 入口仍隐藏，WXG-T-177）。 */
-function sprintLayout(): PausePanelLayout {
+function sprintLayout(assistVisible: boolean): PausePanelLayout {
   const h = liveDesignHeight();
-  if (_sprint && _sprintH === h) return _sprint;
-  const full = normalLayout();
-  _sprint = full;
-  _sprintH = h;
-  return _sprint;
+  if (_sprintH !== h) {
+    _sprint = null;
+    _sprintNoAssist = null;
+    _sprintH = h;
+  }
+  if (assistVisible) {
+    if (!_sprint) _sprint = normalLayout(true);
+    return _sprint;
+  }
+  if (!_sprintNoAssist) _sprintNoAssist = normalLayout(false);
+  return _sprintNoAssist;
 }
 
 /** `true` when `p` is inside `r` (inclusive edges). */
@@ -245,9 +268,9 @@ export class PausePanel {
    * including taps on the scrim, board, tray and powerup cards (§8-1: zero
    * response while PAUSED).
    */
-  hitTest(x: number, y: number, mode: GameMode): PausePanelAction | null {
+  hitTest(x: number, y: number, mode: GameMode, assistVisible = true): PausePanelAction | null {
     if (!this.interactive) return null;
-    const layout = pausePanelLayout(mode);
+    const layout = pausePanelLayout(mode, assistVisible);
     for (const button of layout.buttons) {
       if (rectContains(button.rect, x, y)) return button.id;
     }

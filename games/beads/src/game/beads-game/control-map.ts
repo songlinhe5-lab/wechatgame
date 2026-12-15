@@ -80,6 +80,7 @@ export interface ControlMapHost {
   readonly buyConfirmAdUsable: boolean;
   /** `[WXG-T-1222]` 包 3：退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框）。 */
   readonly failConfirming: boolean;
+  readonly assistAdUsable?: boolean;
 }
 
 export class ControlMap {
@@ -193,8 +194,8 @@ export class ControlMap {
     if (this._host.panel.visible) {
       // `[WXG-T-1222]` 包 3：暂停右上叉按下态独立报 `'pause-close'`
       // （防按下 ✕ 时误亮「继续」钮；`hitUi` 腿仍走 `panel.hitTest` 返 `'resume'`）。
-      if (rectContains(pausePanelLayout(this._host.mode).closeRect, x, y)) return 'pause-close';
-      for (const b of pausePanelLayout(this._host.mode).buttons) if (rectContains(b.rect, x, y)) return b.id;
+      if (rectContains(pausePanelLayout(this._host.mode, this._host.assistAdUsable ?? true).closeRect, x, y)) return 'pause-close';
+      for (const b of pausePanelLayout(this._host.mode, this._host.assistAdUsable ?? true).buttons) if (rectContains(b.rect, x, y)) return b.id;
       return null;
     }
     if (this._host.phase === 'game-over' && this._host.mode !== 'sprint') {

@@ -42,6 +42,7 @@ import { LEVELS } from '../src/config/levels.js';
 import { difficultyOf } from '../src/game/difficulty.js';
 import { DIFFICULTY_DX, TIME_DX } from '../src/view/meta-level-detail-page.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
+import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { pauseAssistSubLabel } from '../src/view/view-model.js';
 import { metaLayout, setMenuBitmapResolver } from '../src/view/meta-view.js';
 import { levelDetailBand } from '../src/view/meta-layout.js';
@@ -950,5 +951,32 @@ describe('T-Fix-02/03 ④ · P01 缩放帧 K-186 同比缩放 + 副文案右缘�
       maxX = Math.max(maxX, inCircle[0]![i]!);
     }
     expect(Math.abs((minX + maxX) / 2 - circle.x!), '三角视觉中线 = 圆心 x（修 7.8px 左偏）').toBeLessThanOrEqual(0.5);
+  });
+
+  it('未开广告能力（assistAdUsable=false）：不显示托管按钮，继续按钮在内容区上下居中，且旧托管热区零响应', () => {
+    const h = createBeadsHarness({
+      noAssemble: true,
+      levels: [simpleTestLevel()],
+      saveKey: 'wxgame.beads.test.pause-no-ad',
+    });
+    (h.services as { rewardedAdAvailable?: boolean }).rewardedAdAvailable = false;
+    const gear = gearPoint();
+    expect(h.game.tapDesign(gear.x, gear.y)).toBe(true);
+    h.advance(0.3);
+    expect(h.game.snapshot.assistAdUsable).toBe(false);
+
+    const layoutNoAssist = pausePanelLayout('normal', false);
+    expect(layoutNoAssist.buttons.map((b) => b.id)).toEqual(['resume', 'restart', 'go-menu']);
+    const dlg = computeDialogLayout('medium', 2, false);
+    const resumeRect = layoutNoAssist.buttons[0]!.rect;
+    expect((resumeRect.yMin + resumeRect.yMax) / 2).toBeCloseTo(dlg.content.y + dlg.content.h / 2, 5);
+
+    const { cmds } = fullPauseFrame(h.game);
+    expect(cmds.some((c) => c.kind === 'text' && c.text === '托管')).toBe(false);
+    expect(cmds.some((c) => c.kind === 'text' && c.text === '继续')).toBe(true);
+
+    // 点旧托管按钮位置不得触发托管（热区已移除）。
+    const oldAssist = pausePanelLayout('normal', true).buttons.find((b) => b.id === 'toggle-assist')!.rect;
+    expect(h.game.tapDesign((oldAssist.xMin + oldAssist.xMax) / 2, (oldAssist.yMin + oldAssist.yMax) / 2)).toBe(false);
   });
 });

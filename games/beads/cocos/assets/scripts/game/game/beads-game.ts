@@ -895,7 +895,7 @@ export class BeadsGame {
       get assist() { return self._assist; },
       // `[WXG-T-1248]` 托管激励日限余量（getter 惰性读，句柄注入后即生效）。
       get assistAdsLeft() { return self.assistAdsLeft; },
-      get assistAdUsable() { return self._assistAdHandlers === null || isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
+      get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
       get replayAvailable() { return self._isReplayAvailable?.() ?? false; },
       get lastSettleScore() { return self._lastSettleScore; }, // [WXG-T-1190] daily 品质分投影源
       // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击（mode 收口投影源；非 normal 中性值）。
@@ -1174,6 +1174,7 @@ export class BeadsGame {
       get buyConfirmAdUsable() { return self._pendingBuy !== null && isPlacementAdUsable(self._services, self._powerupAdPlacement(self._pendingBuy)); },
       // `[WXG-T-1222]` 包 3：放弃确认态（hitUi / pressedButton 走 hitFailConfirm 含右上叉）。
       get failConfirming() { return self._failConfirming; },
+      get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
     });
     this._panelRouter = new PanelRouter({
       get mode() { return self._mode; },
@@ -1182,6 +1183,7 @@ export class BeadsGame {
       get calmOfferAvailable() { return self.calmOfferAvailable; },
       retryLevelCalm() { self.retryLevel(true); },
       get failConfirming() { return self._failConfirming; },
+      get assistAdUsable() { return isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist); },
       get levelCount() { return self._levels.length; },
       // `[WXG-T-923]` 命中已不依赖布局（按钮固定几何）⇒ 本层不再需要 finish 范围字段。
       get panel() { return self._panel; },

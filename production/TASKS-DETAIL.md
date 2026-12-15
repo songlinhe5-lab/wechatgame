@@ -16973,3 +16973,12 @@ tick 18.1  引 3.5  空 16.4 ms
 - **根因**：`games/beads/src/view/play-page.ts` 中 `drawHud` 与 `drawTimeBonusFlies` 原先取 `Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2)`；由于真机 `capsuleBottom > safeTop`，`gearCy` 恒低于 `safeTopLimit`，导致居中的闹钟面板（不与右侧胶囊重叠）被强行拉低到与左侧设置按钮齐平的胶囊底下方。
 - **修复**：提取共用纯函数 `hudTimerCy(snap)`——当 `snap.safeTop > 0 || snap.capsuleBottom > 0` 时直接返回 `safeTopLimit - TIMER_CAPSULE.h / 2`（紧贴安全区域 `top` 下方 `MENU_PLACEMENT.safeGap` 12px）；静态无安全区基线（`safeTop === 0 && capsuleBottom === 0`）维持 `gearCy`（零金样漂移）。`drawHud` 与 `drawTimeBonusFlies` 共用同一函数。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`games/beads/tests/play-page.test.ts` 新增真机安全区定位用例；`play-page.test.ts` + `ui-golden.test.ts` **28/28** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1305
+
+- **名称**：暂停页未开广告能力时隐藏托管按钮并居中继续按钮 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/systems/pause-panel.ts`：`pausePanelLayout(mode, assistVisible = true)` 与 `PausePanel.hitTest(x, y, mode, assistVisible = true)` 新增 `assistVisible` 门控；当 `assistVisible === false` 时移除 `toggle-assist` 按钮，并将 `resume`（「继续」）按钮垂直居中于 `dlg.content`。
+  - `games/beads/src/view/view-model.ts`：`drawPausePanel` 传入 `snap.assistAdUsable`，`drawPauseContentLeg` 按 `layout.buttons` 渲染。
+  - `games/beads/src/game/beads-game/panel-router.ts`、`control-map.ts`、`beads-game.ts`：统一传入 `assistAdUsable`（并收口 `beads-game.ts::assistAdUsable` 为 `isPlacementAdUsable(self._services, BEADS_AD_PLACEMENTS.botAssist)` 单源，确保无广告能力时绘制与命中同步隐藏托管按钮）。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 5 件 Cocos 镜像；`games/beads/tests/detail-pause-assist.test.ts` 新增未开广告能力暂停页用例（不显托管、继续居中、旧热区零响应）；4 套件（`detail-pause-assist` / `pause-settings` / `pause-modal` / `ui-golden`）**57/57** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
