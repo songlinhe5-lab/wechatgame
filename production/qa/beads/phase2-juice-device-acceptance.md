@@ -3,7 +3,7 @@
 - **任务**：`WXG-T-1284`（`JV-2`）+ `WXG-T-1294`（`2.8d-2` 包 D2 收口）
 - **落位**：`production/qa/beads/phase2-juice-device-acceptance.md`
 - **日期**：2026-12-15
-- **覆盖批次**：包 A `WXG-T-1285`（打击 + 飞行）｜包 B `WXG-T-1286`（连击 + 音效）｜包 C `WXG-T-1290`（四采样 + 三道具专属演出）｜包 D0 `WXG-T-1292` / `WXG-T-1293`（前置切图 + 仪式真采样）｜包 D1 `WXG-T-1291`（心流四阶 + 关卡分 + 飞钟 + 结算升级）｜包 D2 `WXG-T-1294`（380ms 亚麻卷帘 + 110ms 缓落 + 220ms 托盘抽屉）
+- **覆盖批次**：包 A `WXG-T-1285`（打击 + 飞行）｜包 B `WXG-T-1286`（连击 + 音效）｜包 C `WXG-T-1290`（四采样 + 三道具专属演出）｜包 D0 `WXG-T-1292` / `WXG-T-1293`（前置切图 + 仪式真采样）｜包 D1 `WXG-T-1291`（心流四阶 + 关卡分 + 飞钟 + 结算升级）｜包 D2 `WXG-T-1294`（300ms 亚麻卷帘 + 110ms 缓落 + 220ms 托盘抽屉）
 - **状态**：**工程落码与本地自动化已就绪；真机终验 `[R]` 待执行**（无 AppID / 上传密钥 / 在手真机前 ⛔ 不得预填任何通过结论；K-036 未执行 ≠ 通过 / K-051 纸面推论须实测）。
 - **判据真源**：`games/beads/design/gdd/systems-index.md §3.8`（零位移屏震 / 闪烁 < 3Hz / `reduceMotion` 退化）、`§3.10` / `§3.12`、`games/beads/design/worldview-bible.md §8.2`（五问护栏）；本卡不自造新数值阈值。
 
@@ -30,7 +30,7 @@
 | 连击暖木铜牌 | `textures/ui_combo_plaque_wood_9s.png` | `design/art/final/assets/play/ui_combo_plaque_wood_9s.png` | 包 D1 连击飘字 Lv2/Lv3 木牌底 | 程序化暖木/铜牌 |
 | 心流锻金宽匾 | `textures/ui_combo_plaque_gold_9s.png` | `design/art/final/assets/play/ui_combo_plaque_gold_9s.png` | 包 D1 Lv4 心流/锻金飘字底 | 程序化锻金底 |
 | 新纪录印章 | `textures/ui_badge_new_best.png` | `design/art/final/assets/play/ui_badge_new_best.png` | 包 D1 结算「新纪录」印章 | 程序化暖金徽标 |
-| 亚麻卷帘 | `textures/ui_curtain_linen.jpg` | `design/art/final/assets/play/ui_curtain_linen.png` | 包 D2 进关 380ms 卷帘双帘 | 程序化暖燕麦亚麻 + 垂褶 + 中缝金珠 |
+| 亚麻卷帘 | `textures/ui_curtain_linen.jpg` | `design/art/final/assets/play/ui_curtain_linen.png` | 包 D2 进关 300ms 卷帘双帘 | 程序化暖燕麦亚麻 + 垂褶 + 中缝金珠 |
 
 - [ ] 双宿主登记核对：`beads-blit-carrier.ts`（4 键 `path`）与 `dev/harness/main.ts::MENU_FILE`（4 键 `/play-assets/*.png`）一致；`serve-harness.mjs` 已开放 `/play-assets/` 静态前缀（本地浏览器 harness 真图可见）。
 - [ ] `.meta` 导入后回归：4 张图在位时走位图腿，临时改名/缺图时走程序化腿且布局不塌、不压字。
@@ -109,11 +109,11 @@
 | D1-4 飞钟与胶囊弹跳 | 清色奖秒/高连击加时：`+Xs` 550ms 弧飞向顶栏；到达瞬间倒计时胶囊 `1.00→1.14→1.00` 弹跳 + `sfx_time_bonus` | [待真机回填] | [待真机回填] | [待真机回填] |
 | D1-5 12 槽托盘点选热修 | 见 §4.2（默认 12 槽、无广告位时逐槽点选准确） | [待真机回填] | [待真机回填] | [待真机回填] |
 
-### 3.6 包 D2（`WXG-T-1294`）：380ms 卷帘 / 110ms 缓落 / 220ms 抽屉
+### 3.6 包 D2（`WXG-T-1294`）：300ms 卷帘 / 110ms 缓落 / 220ms 抽屉
 
 | 项 | 操作与观察点 | iOS | Android | 鸿蒙 |
 |---|---|---|---|---|
-| D2-1 进关卷帘 | 普通关 / 每日挑战 / 禅意重拼 / 下一关 / 重玩切入对局：380ms 左右对称亚麻卷帘对开 + 淡出；不阻塞点击；`init` / 裸 `goToLevel` 不出卷帘 | [待真机回填] | [待真机回填] | [待真机回填] |
+| D2-1 进关卷帘 | 普通关 / 每日挑战 / 禅意重拼 / 下一关 / 重玩切入对局：300ms 左右对称亚麻卷帘从合拢平滑对开 + 淡出，逐机完整铺满全屏；不阻塞点击；`init` / 裸 `goToLevel` 不出卷帘 | [待真机回填] | [待真机回填] | [待真机回填] |
 | D2-2 卷帘双腿 | 4 图 `.meta` 在位走 `curtainLinen` 双帘 + 中缝金珠滚边；缺图走程序化暖亚麻，不白板/不报错 | [待真机回填] | [待真机回填] | [待真机回填] |
 | D2-3 取消选中缓落 | 棋盘/托盘选中抬起后取消/换锚：110ms ease-out 平滑归位无瞬切；落子/取回不播缓落 | [待真机回填] | [待真机回填] | [待真机回填] |
 | D2-4 托盘抽屉展开 | 激励扩容 12→24→48：220ms `easeOutBack` 底板向上展开 + 新增行左→右错峰淡入；无裁切/不压盘面；崩溃恢复直接就位不播动画 | [待真机回填] | [待真机回填] | [待真机回填] |

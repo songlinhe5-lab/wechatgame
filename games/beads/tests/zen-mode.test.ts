@@ -26,6 +26,7 @@ import {
 import { metaLayout, type MetaAction, type MetaOverlay } from '../src/view/meta-view.js';
 import { clearPanelLayout, ZEN_CLEAR_PANEL_TITLE } from '../src/systems/clear-panel.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
+import { failConfirmLayout } from '../src/systems/fail-panel.js';
 import {
   type OffscreenCanvasFactory, type OffscreenCanvasLike, type PosterExportResult,
 } from '../src/ui/poster-export.js';
@@ -413,12 +414,17 @@ describe('WXG-T-1189 Scenario 5 · 完工三钮闭环（分享 / 再拼一次 / 
     expect(game.levelIndex).toBe(0);
     expect(shell.meta!.stamina).toBe(0);
     expect(r.storage.get(CRASH_KEY)).toBe(crashPreset);
-    // ③ 暂停 → 「回展厅」⇒ 菜单 + 展厅 overlay + 保章 + 游标还原。
+    // ③ 暂停 → 「回展厅」⇒ 先弹退出确认，确定放弃后菜单 + 展厅 overlay + 保章 + 游标还原。
     shell.onPause();
     expect(game.phase).toBe('paused');
     advanceFrames(shell, 0.4);
     const gm = pausePanelLayout('zen').buttons.find((b) => b.id === 'go-menu')!;
     expect(game.tapDesign((gm.rect.xMin + gm.rect.xMax) / 2, (gm.rect.yMin + gm.rect.yMax) / 2)).toBe(true);
+    expect(shell.screen).toBe('play');
+    expect(game.phase).toBe('paused');
+    expect(game.snapshot.failConfirming).toBe(true);
+    const yesRect = failConfirmLayout().buttons.find((b) => b.id === 'confirm-yes')!.rect;
+    expect(game.tapDesign((yesRect.xMin + yesRect.xMax) / 2, (yesRect.yMin + yesRect.yMax) / 2)).toBe(true);
     expect(shell.screen).toBe('menu');
     expect(shell.overlay).toBe('gallery');
     expect(view(shell).galleryArcIndex).toBe(1);

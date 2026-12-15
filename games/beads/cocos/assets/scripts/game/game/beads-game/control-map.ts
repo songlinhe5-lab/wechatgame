@@ -78,7 +78,7 @@ export interface ControlMapHost {
   readonly buyConfirmOpen: boolean;
   /** 购买确认弹窗「看视频」按钮是否可用。 */
   readonly buyConfirmAdUsable: boolean;
-  /** `[WXG-T-1222]` 包 3：放弃确认态（confirm dialog 叠显 ⇒ hitUi/pressedButton 走 hitFailConfirm）。 */
+  /** `[WXG-T-1222]` 包 3：退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框）。 */
   readonly failConfirming: boolean;
 }
 
@@ -100,6 +100,15 @@ export class ControlMap {
     // 购买确认弹窗模态：其余控件一律让位（`ux-spec §3.7`，与 `_routeTap` 顶部同序）。
     if (this._host.buyConfirmOpen) return hitBuyConfirm(x, y, this._host.buyConfirmAdUsable) ?? '';
     const phase = this._host.phase;
+    // 暂停 / 结算 / 通关的退出确认态（模态：只认 confirm 两钮，暂停等面板让位）。
+    if (
+      this._host.failConfirming
+      && (phase === 'paused' || phase === 'level-clear' || phase === 'finish')
+    ) {
+      if (rectContains(failConfirmLayout().closeRect, x, y)) return 'confirm-close';
+      for (const b of failConfirmLayout().buttons) if (rectContains(b.rect, x, y)) return b.id;
+      return '';
+    }
     if (phase === 'playing') {
       const nav = this._host.board.navigationHit(x, y);
       if (nav) return nav;
@@ -167,6 +176,15 @@ export class ControlMap {
       const layout = buyConfirmLayout(this._host.buyConfirmAdUsable);
       if (rectContainsBuy(layout.closeRect, x, y)) return 'buy-close';
       for (const b of layout.buttons) if (rectContainsBuy(b.rect, x, y)) return b.id;
+      return null;
+    }
+    // 暂停 / 结算 / 通关的退出确认态优先于下层相位面板（同 hitUi）。
+    if (
+      this._host.failConfirming
+      && (this._host.phase === 'paused' || this._host.phase === 'level-clear' || this._host.phase === 'finish')
+    ) {
+      if (rectContains(failConfirmLayout().closeRect, x, y)) return 'confirm-close';
+      for (const b of failConfirmLayout().buttons) if (rectContains(b.rect, x, y)) return b.id;
       return null;
     }
     if (this._host.finishPanel.visible) return hitFinishPanel(x, y);

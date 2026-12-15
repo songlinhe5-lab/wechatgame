@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   AudioScheduler, EventBus, InputManager, NullAssetProvider, NullAudioBackend,
-  Viewport, createRng,
+  RenderModelBuilder, Viewport, createRng,
   type EventMap, type GameServices, type RewardedAdProvider, type ShareOptions,
 } from '@wxgame/framework';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
@@ -70,12 +70,13 @@ function rig(saveOverrides: Record<string, unknown> = {}, opts: RigOpts = {}) {
   services.storage.set(META, JSON.stringify({
     ...defaultBeadsMeta(), staminaCur: opts.staminaCur ?? 8,
   }));
+  let now = NOW;
   const shell = new BeadsShell({
-    clock: () => NOW, initialScreen: 'menu', metaKey: META,
+    clock: () => now, initialScreen: 'menu', metaKey: META,
     play: { saveKey: SAVE, noBootAssembly: true },
   });
   shell.init(services);
-  return { shell, storage: services.storage, services, shareCalls };
+  return { shell, storage: services.storage, services, shareCalls, setNow: (v: number) => { now = v; } };
 }
 
 describe('主钮目标关（WXG-T-1288 口径：解锁范围内第一个 0 星关）', () => {
@@ -109,6 +110,24 @@ describe('主钮目标关（WXG-T-1288 口径：解锁范围内第一个 0 星�
     // 修复前：重进已通关（载入关 `_levelIndex` 停在 1）；修复后：直推续玩位 2
     expect(shell.play.levelIndex).toBe(2);
   });
+
+  it('当前大关打通但下一章门票未达（差星）⇒ 主钮落本章第一个未满星小关，⛔ 不再开章末 boss', () => {
+    // 前 9 关全通关（≥1★）但 20★ < 24★ 门票门槛；续玩位 = 章末 boss L9（index 8）。
+    const stars: Record<string, number> = {};
+    const vals = [3, 3, 2, 2, 2, 2, 2, 2, 2];
+    for (let i = 0; i < vals.length; i += 1) stars[KEYS[i]!] = vals[i]!;
+    const r = rig({ maxUnlockedKey: KEYS[8], lastPlayedKey: KEYS[8], starsByUid: stars });
+    expect(r.shell.startGame()).toBe(true);
+    expect(r.shell.play.levelIndex, '应回补星：第一个未满星小关 index 2，而非 boss index 8').toBe(2);
+  });
+
+  it('当前大关打通且门票达成（27★ ≥ 24★）⇒ 仍按 ③ 推进到下一章章首（既有口径不回退）', () => {
+    const stars: Record<string, number> = {};
+    for (let i = 0; i < 9; i += 1) stars[KEYS[i]!] = 3;
+    const r = rig({ maxUnlockedKey: KEYS[8], lastPlayedKey: KEYS[8], starsByUid: stars });
+    expect(r.shell.startGame()).toBe(true);
+    expect(r.shell.play.levelIndex).toBe(9);
+  });
 });
 
 function metaView(shell: BeadsShell): Record<string, unknown> {
@@ -140,7 +159,13 @@ describe('WXG-T-1268 · 方案 A 空位降级（真机裁定 A「无死入口」
     expect(r.shell.startGame()).toBe(false);
     expect(r.shell.overlay, '0 心 + 空位 ⇒ 体力不足弹窗反馈，而非无声死点击').toBe('stamina-empty');
     expect(r.shell.play.levelIndex).toBe(1); // 未进关
-    expect(metaView(r.shell).heartAdsLeft, '空位 ⇒ 投影 0 ⇒ 加心钮走既有禁用腿').toBe(0);
+    expect(metaView(r.shell).heartAdsLeft, '空位 ⇒ 投影 0').toBe(0);
+    expect(metaView(r.shell).heartAdUsable, '空位 ⇒ 广告能力未开启').toBe(false);
+    const texts = menuTexts(r.shell);
+    expect(texts.some((t) => t.includes('今日视频领体力次数已用完'))).toBe(false);
+    expect(texts.some((t) => t.includes('今日已领完'))).toBe(false);
+    expect(texts).toContain('体力恢复中');
+    expect(texts.some((t) => t.includes('距离下次恢复还剩'))).toBe(true);
   });
 
   it('真机空位：扩槽点击 = 提示型降级（false + 无异常），已配位宿主不弹体力窗直接拉广告腿', () => {
@@ -149,5 +174,54 @@ describe('WXG-T-1268 · 方案 A 空位降级（真机裁定 A「无死入口」
     const r2 = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] }, { staminaCur: 0 });
     expect(r2.shell.startGame()).toBe(false);
     expect(r2.shell.overlay, 'Node/未声明能力宿主保演示语义（直接广播腿，无弹窗）').toBe('none');
+  });
+});
+
+
+function menuTexts(shell: BeadsShell): string[] {
+  const b = new RenderModelBuilder(750, 1334);
+  shell.buildRenderModel(b);
+  const model = b.end();
+  return model.commands
+    .filter((c) => c.kind === 'text')
+    .map((c) => (c as Extract<typeof c, { kind: 'text' }>).text);
+}
+
+describe('首页心/豆实时刷新（体力恢复与钱包变化当帧可见）', () => {
+  it('玩法期间壁钟推进 8 分钟 ⇒ 回首页首帧心数即由 1/8 变为 2/8（不依赖下一次 update）', () => {
+    const r = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] }, { staminaCur: 2 });
+    const { shell } = r;
+    expect(shell.startGame()).toBe(true); // 扣 1 心 ⇒ 1/8
+    expect(shell.meta!.stamina).toBe(1);
+    r.setNow(NOW + 8 * 60 * 1000);
+    advanceFrames(shell, 0.1);
+    shell.showMenu();
+    expect(menuTexts(shell)).toContain('2/8');
+  });
+
+  it('首页体力弹窗倒计时结束 ⇒ 弹窗心数当帧刷新', () => {
+    const r = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] }, { emptyMiniGameAds: true, staminaCur: 0 });
+    const { shell } = r;
+    expect(shell.startGame()).toBe(false);
+    expect(shell.overlay).toBe('stamina-empty');
+    expect(menuTexts(shell)).toContain('♥ 0 / 8');
+    r.setNow(NOW + 8 * 60 * 1000);
+    advanceFrames(shell, 1 / 60);
+    const after = menuTexts(shell);
+    expect(after).toContain('♥ 1 / 8');
+    expect(after).toContain('1/8');
+  });
+
+  it('钱包变化（发豆）⇒ 首页资源条豆数实时刷新', () => {
+    const r = rig({ maxUnlockedKey: KEYS[1], lastPlayedKey: KEYS[1] });
+    const { shell } = r;
+    const meta = shell.meta!;
+    const before = meta.coins;
+    if (shell.startGame()) {
+      meta.addCoins(50);
+      shell.showMenu();
+    }
+    const after = menuTexts(shell);
+    expect(after).toContain(String(before + 50));
   });
 });

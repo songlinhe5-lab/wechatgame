@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "e3ec59147e88f8b8355fa8800679e49da3f1ec63e3e209ff259a94324ca28530",
+      "sha256": "0d67fc6045fcdad9881f278d00ae66d61e6e6087edf61b59d0bd3c230e19c80b",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 601599 16891 normal",
+          "summary": "1 production/TASKS-DETAIL.md 602292 16903 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "9a92c08e0effc68e1d028c02a2a8e3cfe3aecbbdaab4feaf27eb838d99be53d6",
+      "sha256": "dafb4035e0e583ced27780d4c8c0f8575ddafd9a738d686ae6acda0deb40fcbe",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 566 行 / 183464 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 567 行 / 183789 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+567 · §待排（backlog，无号，立项时领取…=537+31",
+          "summary": "§WXG 任务台账（SSOT）=1+568 · §待排（backlog，无号，立项时领取…=538+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16891 行 / 601599 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16903 行 / 602292 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16892 · §WXG-T-1272=16726+20 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16904 · §WXG-T-1273=16746+18 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81897,17 +81897,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 601599,
-      "lines": 16891,
-      "sha256": "588dc4000224b8cec5774d3af942f091bf38997761cdb8838024970f3e7ddc93",
+      "tokens": 602292,
+      "lines": 16903,
+      "sha256": "012bab41f882e83ac5f1d5b980029f1e33bc2536f0f816e1c4165c81e2b44780",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16892,
-          "tokens": 601582,
+          "endLine": 16904,
+          "tokens": 602275,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102691,22 +102691,34 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1295",
+          "level": 2,
+          "startLine": 16893,
+          "endLine": 16904,
+          "tokens": 690,
+          "summary": "名称：beads 六项体验修复：首页刷新、退出确认、选关与卷帘 · 状态：✅ 完成（2026-12-15）",
+          "keywords": [
+            "WXG",
+            "beads"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 183464,
-      "lines": 566,
-      "sha256": "81f70d802c9b9774c21db6755a493ab89d33100e00fed1575a3bcc6e526ecaae",
+      "tokens": 183789,
+      "lines": 567,
+      "sha256": "786ebb690cf40176b6ba7224308ce986797d11817ad8fbfba514dbda8649edad",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 567,
-          "tokens": 183456,
+          "endLine": 568,
+          "tokens": 183781,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102719,8 +102731,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 537,
-          "endLine": 567,
+          "startLine": 538,
+          "endLine": 568,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -111984,9 +111996,9 @@
     },
     {
       "path": "production/qa/beads/phase2-juice-device-acceptance.md",
-      "tokens": 6459,
+      "tokens": 6473,
       "lines": 222,
-      "sha256": "4e8239f9427aecfb7718bcb41c3a79a87b99ce3de4555a6dcbc513507351ccca",
+      "sha256": "394853f77a601ff03b8332985b3fac093709d5bff072129cb168c6086c0f7037",
       "tier": "normal",
       "sections": [
         {
@@ -111994,7 +112006,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 223,
-          "tokens": 6433,
+          "tokens": 6447,
           "summary": "任务：WXG-T-1284（JV-2）+ WXG-T-1294（2.8d-2 包 D2 收口）",
           "keywords": [
             "JV-2",
@@ -112054,7 +112066,7 @@
           "level": 2,
           "startLine": 59,
           "endLine": 123,
-          "tokens": 2055,
+          "tokens": 2069,
           "summary": "每格填 PASS / CONCERNS / FAIL + 一句现象；无设备未测填 [待真机回填]。每项同时在 reduc",
           "keywords": [
             "PASS",
@@ -112143,12 +112155,12 @@
           ]
         },
         {
-          "anchor": "§3.6 包 D2（`WXG-T-1294`）：380ms 卷帘 / 110ms 缓落 / 220ms 抽屉",
+          "anchor": "§3.6 包 D2（`WXG-T-1294`）：300ms 卷帘 / 110ms 缓落 / 220ms 抽屉",
           "level": 3,
           "startLine": 112,
           "endLine": 123,
-          "tokens": 407,
-          "summary": "D2-1 进关卷帘 普通关 / 每日挑战 / 禅意重拼 / 下一关 / 重玩切入对局：380ms 左右对称亚麻卷帘对开 ",
+          "tokens": 421,
+          "summary": "D2-1 进关卷帘 普通关 / 每日挑战 / 禅意重拼 / 下一关 / 重玩切入对局：300ms 左右对称亚麻卷帘从合拢",
           "keywords": [
             "WXG-T-1294",
             "WXG",
@@ -147502,7 +147514,7 @@
       "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/checklist.md",
       "tokens": 1716,
       "lines": 49,
-      "sha256": "57af5f262b6eb657471766ceda9b165632af61de37fcb1ab86299e3c96263800",
+      "sha256": "5c3b9721bc7b28a4563524c2c6dc42fae4bbef7b16bea92770f408d6e76428a0",
       "tier": "normal",
       "sections": [
         {
@@ -147618,9 +147630,9 @@
     },
     {
       "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/spec.md",
-      "tokens": 5276,
+      "tokens": 5277,
       "lines": 182,
-      "sha256": "3760c920cd681fee08c2cc3439d11b609ded49d3b18c8bdfd47fc00b9f2929cb",
+      "sha256": "f319fafcd2b2e83884d247507d4c1a2fed04903a43123f1fbb46e1ad03178339",
       "tier": "normal",
       "sections": [
         {
@@ -147628,7 +147640,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 183,
-          "tokens": 5241,
+          "tokens": 5243,
           "summary": "Feature: beads-phase2-transition-polish-and-perf-verify",
           "keywords": [
             "Spec",
@@ -147644,7 +147656,7 @@
           "level": 2,
           "startLine": 16,
           "endLine": 30,
-          "tokens": 590,
+          "tokens": 596,
           "summary": "包 A（WXG-T-1285）、包 B（WXG-T-1286）、包 C（WXG-T-1290）、前置资产批（WXG-T-",
           "keywords": [
             "WXG",
@@ -147672,7 +147684,7 @@
           "level": 2,
           "startLine": 41,
           "endLine": 113,
-          "tokens": 2406,
+          "tokens": 2401,
           "summary": "",
           "keywords": [
             "接口",
@@ -147700,7 +147712,7 @@
           "level": 3,
           "startLine": 52,
           "endLine": 59,
-          "tokens": 346,
+          "tokens": 360,
           "summary": "1. curtainSlideFraction(progress: number, reduceMotion: bool",
           "keywords": [
             "games",
@@ -147732,7 +147744,7 @@
           "level": 3,
           "startLine": 84,
           "endLine": 98,
-          "tokens": 643,
+          "tokens": 624,
           "summary": "1. 进关亚麻卷帘 drawLevelEnterCurtain(builder, snap)：置于 drawPlayPa",
           "keywords": [
             "games",
@@ -147838,7 +147850,7 @@
           "startLine": 168,
           "endLine": 183,
           "tokens": 692,
-          "summary": "1. S1 · 380ms 暖木亚麻卷帘进关转场与双腿/退化：",
+          "summary": "1. S1 · 300ms 暖木亚麻卷帘进关转场与双腿/退化：",
           "keywords": [
             "WHEN",
             "THEN",
@@ -147851,7 +147863,7 @@
       "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/tasks.md",
       "tokens": 2396,
       "lines": 63,
-      "sha256": "5c68c50c08ee3354249c7416d10d901c14c6b08826b0f9302cff76af337e5879",
+      "sha256": "ea54638645464d0d865f82ce6ce7cc53d1d0809cb5adf05ca54573633dd7b269",
       "tier": "normal",
       "sections": [
         {

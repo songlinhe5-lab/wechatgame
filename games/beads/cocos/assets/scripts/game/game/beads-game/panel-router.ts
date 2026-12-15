@@ -23,7 +23,7 @@ export interface PanelRouterHost {
   readonly reviveAvailable: boolean;
   /** `[WXG-T-1270]` 失败面板是否出「从容一局」钮（连败 ≥2 门，真源 = `BeadsGame.calmOfferAvailable`）。 */
   readonly calmOfferAvailable: boolean;
-  /** Fail 弹窗放弃确认态（confirm dialog 叠显）。 */
+  /** 退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用 confirm dialog）。 */
   readonly failConfirming: boolean;
   readonly levelCount: number;
   readonly panel: PausePanel;
@@ -65,6 +65,13 @@ export class PanelRouter {
    */
   route(phase: BeadsPhase, x: number, y: number): boolean {
     const h = this._host;
+    // 暂停 / 结算 / 通关面板的「回主菜单」统一走二次确认态（模态：只响应 confirm 按钮）。
+    if (
+      h.failConfirming
+      && (phase === 'paused' || phase === 'level-clear' || phase === 'finish')
+    ) {
+      return this._routeConfirmTap(x, y);
+    }
     switch (phase) {
       case 'game-over': {
         if (h.mode === 'sprint') {
@@ -77,21 +84,7 @@ export class PanelRouter {
           return true;
         }
         // Fail 弹窗放弃确认态（模态：confirm dialog 叠在 Fail 之上，只响应 confirm 按钮）。
-        if (h.failConfirming) {
-          const confirmAct = hitFailConfirm(x, y);
-          if (confirmAct === 'confirm-yes') {
-            h.sfx(AUDIO_CLIP_UI_TAP);
-            h.setFailConfirming(false);
-            h.openMenu();
-            return true;
-          }
-          if (confirmAct === 'confirm-no') {
-            h.sfx(AUDIO_CLIP_UI_TAP);
-            h.setFailConfirming(false);
-            return true;
-          }
-          return false; // confirm 态吞掉板外点击
-        }
+        if (h.failConfirming) return this._routeConfirmTap(x, y);
         const action = hitFailPanel(x, y, h.reviveAvailable, h.calmOfferAvailable);
         if (action === 'revive') {
           h.sfx(AUDIO_CLIP_UI_TAP);
@@ -110,7 +103,7 @@ export class PanelRouter {
         }
         if (action === 'menu') {
           h.sfx(AUDIO_CLIP_UI_TAP);
-          h.openMenu();
+          h.setFailConfirming(true);
           return true;
         }
         if (action === 'dismiss') {
@@ -131,21 +124,21 @@ export class PanelRouter {
         if (h.mode === 'zen') {
           if (action === 'next') h.retryLevel();
           else if (action === 'retry') h.share();
-          else if (action === 'menu') h.openMenu();
+          else if (action === 'menu') h.setFailConfirming(true);
           return true;
         }
         // `[WXG-T-1190 · TODO-MT-04]` 每日三钮（Q1=A）：好友榜 / 冲高分（免体力 retry）/ 回主界面。
         if (h.mode === 'daily') {
           if (action === 'next') h.openDailyRank();
           else if (action === 'retry') h.retryLevel();
-          else if (action === 'menu') h.openMenu();
+          else if (action === 'menu') h.setFailConfirming(true);
           return true;
         }
         if (action === 'next') h.advanceAfterClear();
         else if (action === 'retry') h.retryLevel();
         else if (action === 'replay') h.openReplay();
         else if (action === 'double-coins') h.requestDoubleCoins();
-        else h.openMenu();
+        else h.setFailConfirming(true);
         return true;
       }
       case 'finish': {
@@ -155,7 +148,7 @@ export class PanelRouter {
         h.sfx(AUDIO_CLIP_UI_TAP);
         if (action === 'close') h.closeFinish();
         else if (action === 'replay') h.restartRun();
-        else if (action === 'menu') h.openMenu();
+        else if (action === 'menu') h.setFailConfirming(true);
         else if (action === 'share') h.share();
         else h.startSprintRun();
         return true;
@@ -170,5 +163,23 @@ export class PanelRouter {
       default:
         return false;
     }
+  }
+
+  /** 退出确认态（取消 / 确定放弃）的共用路由；未命中两钮 ⇒ false（吞掉板外点击）。 */
+  private _routeConfirmTap(x: number, y: number): boolean {
+    const h = this._host;
+    const confirmAct = hitFailConfirm(x, y);
+    if (confirmAct === 'confirm-yes') {
+      h.sfx(AUDIO_CLIP_UI_TAP);
+      h.setFailConfirming(false);
+      h.openMenu();
+      return true;
+    }
+    if (confirmAct === 'confirm-no') {
+      h.sfx(AUDIO_CLIP_UI_TAP);
+      h.setFailConfirming(false);
+      return true;
+    }
+    return false;
   }
 }

@@ -249,7 +249,7 @@ const STATES: readonly GoldenStateDef[] = [
     {
         id: 'play',
         unit: 'PlayPage',
-        note: '对局中：6×5 测试关，开局推进越过 380ms 进关卷帘后取静息帧（HUD/盘面/托盘静置态）',
+        note: '对局中：6×5 测试关，开局推进越过 300ms 进关卷帘后取静息帧（HUD/盘面/托盘静置态）',
         build: () => {
             const shell = rig({ levels: [simpleTestLevel()] });
             startGame(shell);

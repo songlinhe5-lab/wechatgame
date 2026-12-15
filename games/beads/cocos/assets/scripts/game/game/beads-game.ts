@@ -538,7 +538,7 @@ export class BeadsGame {
   private _watchingAd = false;
   /** Fail-panel hint (Noop / rejected show). Cleared on the next overlay action. */
   private _failHint = '';
-  /** Fail-panel "dismiss confirm" dialog showing. Cleared on retry/restore. */
+  /** 退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框；离相位必清）。 */
   private _failConfirming = false;
   /**
    * `[WXG-T-1222]` 包 3：fail 弹窗（时间到，放弃确认共用同一时钟）Q 弹动效生命周期
@@ -3568,12 +3568,10 @@ export class BeadsGame {
             game._fx.cancelWave();
             game._clearPanelPending = false;
           }
-          // `[WXG-T-1004]` 离开 game-over（retry / restore 等全部入口）必清放弃确认态，
-          // 否则确认弹窗残留到下一局（与 paused / level-clear 单点清理同构）。
-          if (from === 'game-over') {
-            game._failConfirming = false;
-            game._failModal.reset(); // `[WXG-T-1222]` 包 3：离相位硬复位 fail Q 弹时钟
-          }
+          // `[WXG-T-1004]` 离开面板相位（retry / restore / 下一关 / 恢复等全部入口）必清退出确认态，
+          // 否则确认弹窗残留到下一局（失败放弃 / 暂停·结算·通关回主菜单共用同一确认态）。
+          game._failConfirming = false;
+          game._failModal.reset(); // `[WXG-T-1222]` 包 3：离相位硬复位 fail Q 弹时钟
         },
         onUpdate: (game, dt) => {
           game._stepPlaying(dt);
@@ -3581,6 +3579,8 @@ export class BeadsGame {
       })
       .addState('paused', {
         onEnter: (game) => {
+          game._failConfirming = false;
+          game._failModal.reset();
           game._panel.open();
           // [WXG-T-1171 · AV-05] 面板入场抽屉音退出播放（开关视觉与 `game:paused` 照常）。
           game._emit('game:paused', {});
@@ -3588,6 +3588,8 @@ export class BeadsGame {
       })
       .addState('level-clear', {
         onEnter: (game) => {
+          game._failConfirming = false;
+          game._failModal.reset();
           if (game._finishReturnToClear) {
             game._finishReturnToClear = false;
             return;
@@ -3809,6 +3811,7 @@ export class BeadsGame {
       })
       .addState('game-over', {
         onEnter: (game) => {
+          game._failConfirming = false;
           // `[WXG-T-1190]` 每日超时独占分支（spec §3.4）：只播 `sfx_timeup` + warning 触觉，
           // ⛔ `level:failed`（LV-04 截尾样本零污染）、不清崩溃快照（普通关残局归普通关）。
           if (game._mode === 'daily') {
@@ -3847,6 +3850,8 @@ export class BeadsGame {
       })
       .addState('finish', {
         onEnter: (game) => {
+          game._failConfirming = false;
+          game._failModal.reset();
           game._finishRowsAnnounced = 0;
           // [WXG-T-1164] 离开 `level-clear` 即弃烫熨通道（含 `ironFused` 定型位）⇒
           // 通关画面盘底回到常规态（金样 finish 帧零漂移；旧契约波浪在此早已归零）。
@@ -4776,9 +4781,8 @@ export class BeadsGame {
         this._handleToggleAssist();
         return;
       case 'go-menu':
-        // 回主菜单（pause-settings v1.4 §8-11，WXG-T-165 真机反馈反转）：上报意图、
-        // 切屏归 shell（本局棋盘不保留，下次「开始游戏」由 shell.goToLevel 复位）。
-        this._onMenuRequest?.();
+        // 回主菜单：先进入统一二次确认态，确认后才上报意图切屏（本局棋盘不保留）。
+        this._setFailConfirming(true);
         return;
       case 'start-sprint':
         // U1 secondary entry: leave PAUSED straight into a fresh sprint run.

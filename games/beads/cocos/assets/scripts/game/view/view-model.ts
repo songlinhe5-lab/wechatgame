@@ -183,6 +183,11 @@ export function buildPhasePanel(
   palette: BeadsPalette,
   name: PlayPanelName,
 ): void {
+  // 暂停 / 结算 / 通关的退出确认态：只画共用确认对话框，不叠画下层相位面板与彩带。
+  if (snap.failConfirming && (name === 'pause' || name === 'clear' || name === 'finish')) {
+    drawExitConfirmPanel(builder, snap, palette);
+    return;
+  }
   switch (name) {
     case 'clear':
       drawClearPanel(builder, snap, palette);
@@ -767,6 +772,16 @@ function drawFailPanel(
   palette: BeadsPalette,
 ): void {
   if (!usesFailOverlay(snap)) return;
+  updateTimeoutViewModel(TIMEOUT_VM, snap);
+  drawTimeoutView(builder, TIMEOUT_VM, palette);
+}
+
+/** 暂停 / 结算 / 通关的退出确认态：复用同一张确认对话框 VM（`confirming` 只画确认层）。 */
+function drawExitConfirmPanel(
+  builder: RenderModelBuilder,
+  snap: BeadsSnapshot,
+  palette: BeadsPalette,
+): void {
   updateTimeoutViewModel(TIMEOUT_VM, snap);
   drawTimeoutView(builder, TIMEOUT_VM, palette);
 }

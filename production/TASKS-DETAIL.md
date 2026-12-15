@@ -16889,3 +16889,15 @@ tick 18.1  引 3.5  空 16.4 ms
   - 定向单测 **11 套件 / 200 用例 PASS**（含专项 `phase2-transition-polish-and-perf.test.ts` 19/19、`ui-golden` 13/13 零漂移、`bead-style-seal` 12/12 零漂移）；`beads-ux03-bench.mjs` `SYN-48x48 C4`（Apple M4）视图 `p50=0.532ms / p95=1.176ms`、逻辑 `p50=0.060ms`、命令 `5356`（较 `C3` 仅 `+286`）。
   - 全量 `pnpm run verify`：**PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`kb:sync --task=WXG-T-1294`：新增 0 / 修改 0 / 激活 0 / 归档 0。
   - `BACKLOG.md` 核销 `WXG-T-1282 / 1283 / 1284`；`§4 [R]` 2.8 全阶段统一真机终验保持未勾，待 Cocos Creator 导入第 4 张新图 `ui_curtain_linen.jpg` 后按 `production/qa/beads/phase2-juice-device-acceptance.md` 统一扫码验收。
+
+## WXG-T-1295
+
+- **名称**：beads 六项体验修复：首页刷新、退出确认、选关与卷帘 · **状态**：✅ **完成（2026-12-15）**
+- **六项修复**：
+  1. 进关卷帘不完整且偏重（`play-page.ts::drawLevelEnterCurtain` / `scene-vfx.ts::curtainSlideFraction` / `config/tuning/motion.ts`）：`fullH` 由 `DESIGN_H + hudDy + capsuleBottom` 改为 `builder.height`（逐机铺满）；缓动由 ease-out cubic 改 smoothstep `p²(3−2p)`（起势合拢、单峰零往复）；`LEVEL_ENTER_CURTAIN_MS` 380→300；程序化垂褶每半帘 3→2 道、中缝金珠步距 48→96、半径 6→5；同步 `phase2-transition-polish-and-perf.test.ts` 与阶段 2 规格/验收文档口径。
+  2. 首页心/豆数量不实时（`beads-shell.ts`）：`update()` 每步 `meta?.refresh()`，移除菜单分支重复刷新，`showMenu()` 重置后刷新；补 3 条刷新测试。
+  3. 游戏内退出必须二次确认（`panel-router.ts`、`control-map.ts`、`beads-game.ts`、`view-model.ts`、`state.ts`、`snapshot-projection.ts`）：暂停/结算（普通/每日/禅意）/通关/失败的 `menu` 统一进入 `failConfirming`，确认后 `openMenu()`；确认态只画放弃确认框并吞掉底层按钮；`playing` 等相位进入时清确认态；补/改相关测试。
+  4. 全章通关且下一章未开启时主界面开始按钮误开章末 boss（`beads-game.ts::_nextStartIndex`）：回章内首个未满星关补星，全满回章首；下一章门票成立仍推进下一章。
+  5. 体力不足弹框在广告能力未开启时仍提示看广告次数用尽（`meta-types.ts`、`beads-shell.ts`、`skins-content.ts`）：视图增 `heartAdUsable`，为 `false` 时屏蔽次数用尽/今日已领完文案，按钮显示「体力恢复中」，保留恢复倒计时。
+  6. 设置页版本信息文字被阴影覆盖（`packages/framework/src/adapters/cocos/cocos-renderer.ts`）：clip/post 作用域切换时重置 `_labelSeq`；`cocos-ui-scope.test.ts` 增独立标签池测试；`framework:sync` 同步各游戏镜像。
+- **验证**：`pnpm run framework:sync` 与 `framework:sync:check` 一致；`pnpm --filter @wxgame/beads exec vitest run` **194 文件 2930 通过（7 skipped）**；`pnpm run typecheck` 通过；`pnpm run check:links` OK；`pnpm run verify` **26/26 PASS（WARN 0 / SKIP 0 / FAIL 0）**。

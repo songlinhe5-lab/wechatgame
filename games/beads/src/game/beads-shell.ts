@@ -367,6 +367,7 @@ export class BeadsShell implements Game {
         stamina: 0,
         staminaMax: 0,
         heartAdsLeft: 0,
+        heartAdUsable: true,
         staminaNextRegenSec: 0,
         coins: 0,
         overlay: 'none' as MetaOverlay,
@@ -1176,6 +1177,9 @@ export class BeadsShell implements Game {
         // `[WXG-T-1109]` 每个固定步加一，`buildRenderModel` 读走并清零 ⇒ 得到「本渲染帧跑了几步」。
         this._stepsSinceDraw += 1;
         this._features.updateAll(dt);
+        // 体力自然恢复按壁钟推进：三种屏（菜单/玩法/回放）每步都刷新，⛔ 不只在菜单分支
+        // （否则玩法/回放期间心数停止恢复，回到首页首帧也非实时值）。
+        this.meta?.refresh();
         this._cloudSync?.tick(dt * 1000);
         // `[WXG-T-1129 / E4]` 覆层「堆」：覆层关 ⇒ 不创建探针（release 零开销）；开则每 60 固定步采一次。
         if (this.play.debugInfo) {
@@ -1214,8 +1218,6 @@ export class BeadsShell implements Game {
             return;
         }
         this.play.updateRank(dt); // 好友榜面板：菜单腿推进开合动画（play.update 在菜单不跑）
-        // 菜单：推进体力恢复（离线 f(Δt)）+ 读点击。play 冻结（不 update ⇒ 倒计时不走）。
-        this.meta?.refresh();
         this._stepPageFx(dt);
         this._readMenuInput();
         this._menu.step(this._clock());
@@ -1520,6 +1522,7 @@ export class BeadsShell implements Game {
         this.play.exitToMenu();
         this._replay.discard(); // EP15-S3：弃局 ⇒ 在录录像作废（已完成的「上一局」保留）
         this._phase.resetTo('menu');
+        this.meta?.refresh(); // 回首页首帧即读最新体力（本局期间自然恢复已按壁钟结算）
         this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 回主菜单 ⇒ 曲1 菜单主题曲
         this._cancelPageFx();
         // `[WXG-T-1190]` 回菜单强制刷一次每日投影（每日首通后红点 / 弹窗状态须即时消隐）。
@@ -1556,7 +1559,9 @@ export class BeadsShell implements Game {
      * ② 续玩位已通关 ⇒ 推进到**解锁范围内第一个 0 星关**（T-912 高亮 / T-913 陈列同口径；
      *    真实档「前沿之前必有星」⇒ 即最新未通关小关）；
      * ③ 全推到前沿且下一章门票成立（T-920 `unlockedFrontier` 同判据）⇒ 取下一章章首；
-     * ④ 全通到顶 / 无下一章 ⇒ 回落续玩位（重玩最后一关，⛔ 不越界）。
+     * ④ 本章全通但下一章未开（门票差星 / 敬请期待）⇒ 本章解锁范围内**第一个未满星小关**
+     *    （补星目标；⛔ 回落章末 boss＝最新解锁关），本章全满 ⇒ 章首重玩；
+     * ⑤ 无归属（dev 导入关等）⇒ 回落续玩位（钳位不越界）。
      */
     private _nextStartIndex(): number {
         const stars = this.play.starsByLevelRaw;
@@ -1571,6 +1576,19 @@ export class BeadsShell implements Game {
         if (arc >= 0) {
             const f = this._proj.unlockedFrontier(arc + 1);
             if (f > max && f <= count) return f - 1;
+            const refs = ARCS[arc]?.levelRefs;
+            if (refs !== undefined) {
+                for (let r = 0; r < refs.length; r += 1) {
+                    const [start, end] = refs[r]!;
+                    const lo = Math.max(start - 1, 0);
+                    const hi = Math.min(end, count, max);
+                    for (let i = lo; i < hi; i += 1) {
+                        if ((stars[i] ?? 0) < STAR_MAX) return i;
+                    }
+                }
+                const first = refs[0]?.[0];
+                if (first !== undefined) return Math.max(0, Math.min(first - 1, count - 1));
+            }
         }
         return lp;
     }
@@ -2738,13 +2756,13 @@ export class BeadsShell implements Game {
         v.nickname = m ? m.nickname : '';
         v.stamina = m ? m.stamina : 0;
         v.staminaMax = m ? m.staminaMax : 0;
-        // `[WXG-T-1268]` 空位（未配 stamina-refill）⇒ 投影 0 ⇒ 弹窗加心钮走既有禁用腿（今日已领完档），
-        // 玩家见「体力恢复中」语义而非可点死钮；真位回填后自动恢复。
+        // `[WXG-T-1268]` 空位（未配 stamina-refill）⇒ 弹窗屏蔽看视频提示与广告入口（`heartAdUsable=false`），
+        // 玩家只看到恢复倒计时；真位回填后自动恢复广告行与可领钮。
         const heartAdUsable = isPlacementAdUsable(this._services, BEADS_AD_PLACEMENTS.staminaRefill);
-        v.heartAdsLeft = m && heartAdUsable ? m.heartAdsLeft : 0;
-        v.staminaNextRegenSec = m ? Math.ceil(m.nextHeartMs / 1000) : 0;
+        v.heartAdUsable = heartAdUsable;
         // §3.14 v1.99：心条只出 `cur/max`（旧「未满心时追 ▶N 日限尾段」已废）；本字段仅留作只读快照。
         v.heartAdsLeft = m && heartAdUsable ? m.heartAdsLeft : 0;
+        v.staminaNextRegenSec = m ? Math.ceil(m.nextHeartMs / 1000) : 0;
         // `[WXG-T-1191]` 装扮馆试用钮投影（日限余量 + 现役试用珠面 ⇒ 禁用态判据，§3.4.2）。
         v.materialTrialAdsLeft = m ? m.materialTrialAdsLeft : 0;
         v.trialBeadStyle = this.play.trialBeadStyle;

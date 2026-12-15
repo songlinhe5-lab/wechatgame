@@ -315,10 +315,10 @@ export function drawPlayPage(
 }
 
 /**
- * `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘 380ms 对开转场（最末层）。双帘按
+ * `[WXG-T-1294 · spec §3.4]` 进关亚麻卷帘对开转场（最末层）。双帘按
  * `curtainSlideFraction` 向两侧滑出、`curtainOverlayAlpha` 淡出；`BlitCommand` 无 `flipX`
  * ⇒ 双腿位图就绪时双帘对称 blit + 程序化中缝金珠滚边条，缺图走程序化暖燕麦亚麻兜底，
- * 零裸 hex、`reduceMotion` / 进度 0 零图元零命令。
+ * 零裸 hex、`reduceMotion` / 进度 0 零图元零命令。高度直接取实际画布高（逐机完整铺满）。
  */
 function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
     if (!(snap.curtainProgress > 0) || snap.reduceMotion) return;
@@ -326,7 +326,7 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
     const alpha = curtainOverlayAlpha(snap.curtainProgress, snap.reduceMotion);
     if (alpha <= 0) return;
     const halfW = DESIGN_W / 2;
-    const fullH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
+    const fullH = builder.height;
     const offset = halfW * slide;
     const leftX = -offset;
     const rightX = halfW + offset;
@@ -338,11 +338,11 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
         const baseFill = withAlpha(WOOD_CONTROL_INK.linenBg, alpha);
         builder.rect(leftX, 0, halfW, fullH, { fill: baseFill });
         builder.rect(rightX, 0, halfW, fullH, { fill: baseFill });
-        // 垂褶淡纹（每半帘 3 道对称竖纹，零位移零往复）。
+        // 垂褶淡纹（每半帘 2 道对称竖纹，零位移零往复；轻量版）。
         const foldLight = withAlpha(WOOD_CONTROL_INK.warmCreamSub, alpha * 0.55);
         const foldInk = withAlpha(WOOD_CONTROL_INK.linenBorder, alpha * 0.45);
-        for (let k = 0; k < 3; k++) {
-            const fx = halfW * (0.22 + k * 0.24);
+        for (let k = 0; k < 2; k++) {
+            const fx = halfW * (0.28 + k * 0.34);
             builder.rect(leftX + fx, 0, 10, fullH, { fill: foldLight });
             builder.rect(leftX + fx + 10, 0, 4, fullH, { fill: foldInk });
             const rx = halfW - fx - 14;
@@ -350,7 +350,7 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
             builder.rect(rightX + rx + 10, 0, 4, fullH, { fill: foldInk });
         }
     }
-    // 中缝暖金滚边饰条（左右帘内缘对称收口；金珠滚边沿竖缝等距排列）。
+    // 中缝暖金滚边饰条（左右帘内缘对称收口；金珠滚边沿竖缝等距疏排，轻量不抢画面）。
     const trimW = 10;
     const trimLeft = halfW - offset - trimW;
     const trimRight = halfW + offset;
@@ -361,9 +361,9 @@ function drawLevelEnterCurtain(builder: RenderModelBuilder, snap: BeadsSnapshot)
     builder.rect(trimRight, 0, trimW, fullH, { fill: trimFill });
     builder.rect(trimLeft + 3, 0, 4, fullH, { fill: trimEdge });
     builder.rect(trimRight + 3, 0, 4, fullH, { fill: trimEdge });
-    for (let y = 24; y < fullH; y += 48) {
-        builder.circle(halfW - offset - 5, y, 6, { fill: beadFill });
-        builder.circle(halfW + offset + 5, y, 6, { fill: beadFill });
+    for (let y = 48; y < fullH; y += 96) {
+        builder.circle(halfW - offset - 5, y, 5, { fill: beadFill });
+        builder.circle(halfW + offset + 5, y, 5, { fill: beadFill });
     }
 }
 // ───────────── 烫熨扫光带 / 星屑顶点 scratch（WXG-T-1164）─────────────────────

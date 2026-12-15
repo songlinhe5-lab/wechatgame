@@ -17,7 +17,7 @@
 
 包 A（`WXG-T-1285`）、包 B（`WXG-T-1286`）、包 C（`WXG-T-1290`）、前置资产批（`WXG-T-1292/1293`）与包 D1（`WXG-T-1291`）均已盲审 PASS。本单作为阶段 2（`2.8`）最后一个工程包，补齐以下 5 项后即可进行 **2.8 全阶段统一真机验证**：
 
-1. **380ms 暖木亚麻卷帘进关轻转场**：消费 `WXG-T-1292` 方案 B `ui_curtain_linen.jpg`（燕麦麻帘 + 拼豆金珠滚边），左右镜像对开 `380ms` 单峰包络（`0→1` ease-out cubic，零往复、非阻塞输入、`reduceMotion` 立即跳过）；平滑遮盖真机切关首帧资源装配毛刺。
+1. **300ms 暖木亚麻卷帘进关轻转场**：消费 `WXG-T-1292` 方案 B `ui_curtain_linen.jpg`（燕麦麻帘 + 拼豆金珠滚边），左右镜像对开 `300ms` 单峰包络（`0→1` ease-in-out smoothstep，起势缓、零往复、非阻塞输入、`reduceMotion` 立即跳过）；平滑遮盖真机切关首帧资源装配毛刺。
 2. **取消选中 110ms 缓落归位（`J4-3` 余项①）**：棋盘或托盘已抬起珠取消选中（或静默清空选中且未发生落子/取回）时，复用 `FeedbackFx` 单个预分配落回槽做 `110ms` ease-out 平滑归位，消除瞬切归 0。
 3. **托盘扩容 220ms 抽屉展开（`J4-3` 余项②）**：激励扩容 `12→24→48` 时，底板高度经 `220ms` `easeOutBack` 平滑伸展 + 新增行槽位按列左→右错峰淡入弹现（崩溃恢复时跳过动画直接就位）。
 4. **顺收包 D1 遗留 P2-1 / P2-2 / P2-3**：
@@ -45,13 +45,13 @@
 - `games/beads/src/config/tuning/dialog.ts` — `DIALOG_CONTENT_TEXTURES` 新增 1 键（共 15 键）：
   - `curtainLinen: 'bitmap__ui_curtain_linen'`
 - `games/beads/src/config/tuning/motion.ts` 新增（经 `config/tuning.ts` 导出）：
-  - `LEVEL_ENTER_CURTAIN_MS = 380`（进关卷帘对开时长，ms）
+  - `LEVEL_ENTER_CURTAIN_MS = 300`（进关卷帘对开时长，ms）
   - `DESELECT_DROP_MS = 110`（取消选中缓落时长，ms）
   - `TRAY_EXPAND_MS = 220`（托盘扩容抽屉展开时长，ms）
 
 ### 3.2 零分配纯函数（`games/beads/src/view/scene-vfx.ts`）
 
-1. `curtainSlideFraction(progress: number, reduceMotion: boolean): number`：`reduceMotion` 或越界 `<= 0` / `>= 1` 返 `1`（已完全打开），窗内 `(0,1)` 返 ease-out cubic `1 - (1 - p)^3`。
+1. `curtainSlideFraction(progress: number, reduceMotion: boolean): number`：`reduceMotion` 或越界 `<= 0` / `>= 1` 返 `1`（已完全打开），窗内 `(0,1)` 返 ease-in-out smoothstep `p^2 * (3 - 2p)`（首帧近乎合拢，零往复）。
 2. `curtainOverlayAlpha(progress: number, reduceMotion: boolean): number`：`reduceMotion` 或 `progress <= 0 || progress >= 1` 返 `0`；`p < 0.75` 返 `1`；`0.75..1` 线性淡出到 `0`。
 3. `deselectDropLiftRatio(progress: number, startLiftRatio: number, reduceMotion: boolean): number`：`reduceMotion` 或 `progress <= 0 || progress >= 1` 或 `startLiftRatio <= 0` 返 `0`；窗内返 `clamp01(startLiftRatio) * (1 - p)^2`（ease-out 归位）。
 4. `trayExpandDisplayHeight(fromH: number, toH: number, progress: number, reduceMotion: boolean): number`：`reduceMotion` 或 `progress <= 0 || progress >= 1` 返 `toH`；窗内以柔和 `easeOutBack`（超调系数 `c1 = 1.1`、结果钳不低于 `min(fromH, toH)`）从 `fromH` 插值至 `toH`。
@@ -85,9 +85,9 @@
 
 1. **进关亚麻卷帘 `drawLevelEnterCurtain(builder, snap)`**：置于 `drawPlayPage` 最末层（盖过盘面与 HUD，仅 `snap.curtainProgress > 0 && !snap.reduceMotion` 时绘制）：
    - `slide = curtainSlideFraction(snap.curtainProgress, snap.reduceMotion)`，`alpha = curtainOverlayAlpha(...)`，`alpha <= 0` 早退；
-   - `halfW = DESIGN_W / 2`，`fullH = DESIGN_H + snap.hudDy + snap.capsuleBottom`，`offset = halfW * slide`；
-   - 左半帘 `x = -offset, w = halfW, h = fullH`；右半帘 `x = halfW + offset, w = halfW, h = fullH`（右帘通过水平镜像/程序化对称中缝饰条与左帘居中闭合）；
-   - 双腿渲染（K-253）：`menuBitmapReady(DIALOG_CONTENT_TEXTURES.curtainLinen)` 时左帘 `blit(curtainLinen, ...)`、右帘 `blit(curtainLinen, ..., flipX)`（若 `BlitCommand` 无 `flipX` 则对称绘制双帘 + 中缝金珠滚边条，⛔ 不改动 `framework` 渲染契约！）；缺图走程序化暖燕麦亚麻底 + 垂褶淡纹 + 中缝暖金饰条，零裸 hex。
+   - `halfW = DESIGN_W / 2`，`fullH = builder.height`（实际画布高，逐机完整铺满），`offset = halfW * slide`；
+   - 左半帘 `x = -offset, w = halfW, h = fullH`；右半帘 `x = halfW + offset, w = halfW, h = fullH`（右帘通过程序化对称中缝饰条与左帘居中闭合）；
+   - 双腿渲染（K-253）：`menuBitmapReady(DIALOG_CONTENT_TEXTURES.curtainLinen)` 时双帘对称 `blit(curtainLinen, ...)` + 轻量中缝金珠滚边条；缺图走程序化暖燕麦亚麻底 + 轻量垂褶淡纹 + 中缝暖金饰条，零裸 hex（⛔ 不改动 `framework` 渲染契约！）。
 2. **取消选中 110ms 缓落**：
    - 盘面珠绘制（`drawGrid`）：若该格非当前选中但满足 `snap.deselectDropKind === 1 && snap.deselectDropRow === r && snap.deselectDropCol === c && snap.deselectDropLift > 0 && !snap.reduceMotion`，对其应用衰减后的 `lift = SELECT_LIFT_PX * liftScale * snap.deselectDropLift` 与 `liftX`；
    - 托盘珠绘制（`drawTray`）：若该槽非当前选中但满足 `snap.deselectDropKind === 2 && snap.deselectDropSlot === idx && snap.deselectDropLift > 0 && !snap.reduceMotion`，对其应用衰减后的 `lift = SELECT_LIFT_PX * snap.deselectDropLift` 与 `liftX`。
@@ -107,7 +107,7 @@
 - **`JV-1`（`tools/scripts/beads-ux03-bench.mjs` 增 `C4` 全感官满载）**：
   - 在 `CHANNELS` 追加 `'C4'`，在 `C3` 基础上同时激活 16 槽冲击环 + 4 槽 Lv4 飘字 + Lv4 Fever 盘缘 + 4 槽飞钟 + 计时弹跳 + 托盘展开中点 + 取消缓落 + 卷帘中点，测量 `SYN-48x48` 120 帧耗时与命令数；专项单测验证 `C4` 帧渲染零抛错、命令数有界、`ShellPerfProbe` 60fps 稳态合约、所有振荡周期 ≤ `1.5Hz`。
 - **`JV-2`（`production/qa/beads/phase2-juice-device-acceptance.md`）**：
-  - 统一覆盖阶段 2 全部 6 批（包 A / B / C / D0 / D1 / D2）真机多端验收项：Cocos `.meta` 导入核对（4 张新图）、7 条新 ElevenLabs SFX 真机小喇叭听感、短震舒适度、无广告位 12 槽托盘点选、四阶递减心流与关卡分滚动、380ms 亚麻卷帘 / 110ms 缓落 / 220ms 抽屉展开、`reduceMotion` 全关停、世界观五问护栏。
+  - 统一覆盖阶段 2 全部 6 批（包 A / B / C / D0 / D1 / D2）真机多端验收项：Cocos `.meta` 导入核对（4 张新图）、7 条新 ElevenLabs SFX 真机小喇叭听感、短震舒适度、无广告位 12 槽托盘点选、四阶递减心流与关卡分滚动、300ms 亚麻卷帘 / 110ms 缓落 / 220ms 抽屉展开、`reduceMotion` 全关停、世界观五问护栏。
 
 ---
 
@@ -167,8 +167,8 @@
 
 ## 6. 验收场景（WHEN / THEN）
 
-1. **S1 · 380ms 暖木亚麻卷帘进关转场与双腿/退化**：
-   - WHEN 从 `BeadsShell` 进入普通/每日/禅意关，或通过 `nextLevel()` / `retryLevel()` 切关；THEN `curtainProgress` 在 `0..380ms` 内单峰推进至归 `0`，窗内渲染左右对称暖木亚麻卷帘（位图就绪走 `curtainLinen` blit，缺图走程序化暖亚麻），不阻塞对局点击，到点后 0 图元残留；`reduceMotion = true` 时跳过卷帘直接 0 图元。
+1. **S1 · 300ms 暖木亚麻卷帘进关转场与双腿/退化**：
+   - WHEN 从 `BeadsShell` 进入普通/每日/禅意关，或通过 `nextLevel()` / `retryLevel()` 切关；THEN `curtainProgress` 在 `0..300ms` 内单峰推进至归 `0`，窗内渲染左右对称暖木亚麻卷帘（位图就绪走 `curtainLinen` blit，缺图走程序化暖亚麻），不阻塞对局点击，到点后 0 图元残留；`reduceMotion = true` 时跳过卷帘直接 0 图元。
 2. **S2 · 110ms 取消选中缓落（棋盘 & 托盘）**：
    - WHEN 选中棋盘或托盘珠抬起后取消选中（未落子/未取回）；THEN `deselectDropKind` 置 `1` 或 `2`、`deselectDropLift` 在 `110ms` 内平滑由原抬起量衰减至 `0` 后归 `0`；落子成功清除选中不触发缓落；`reduceMotion = true` 直接归 0。
 3. **S3 · 220ms 托盘扩容抽屉展开**：

@@ -27,6 +27,9 @@ import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
 import { TEXT_SHADOW_DARK, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
 import { drawTimeoutView } from '../src/view/timeout-view.js';
+import { buildPhasePanel } from '../src/view/view-model.js';
+import { clearPanelLayout } from '../src/systems/clear-panel.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
 import { createBeadsHarness, simpleTestLevel, tapInFrame, type Harness } from './helpers.js';
 
@@ -221,5 +224,98 @@ describe('WXG-T-1004 真链路由（状态机 → 快照）', () => {
         expect(harness.game.retryLevel()).toBe(true);
         expect(harness.game.phase).toBe('playing');
         expect(harness.game.snapshot.failConfirming).toBe(false);
+    });
+});
+
+function fillBoard(h: Harness): void {
+    const grid = h.game.grid;
+    for (let r = 0; r < grid.rows; r += 1) {
+        for (let c = 0; c < grid.cols; c += 1) {
+            if (!grid.isFillable(r, c)) continue;
+            const slot = h.game.giveTrayBead(grid.requiredColor(r, c));
+            expect(slot).toBeGreaterThanOrEqual(0);
+            expect(h.game.selectTraySlot(slot)).toBe(true);
+            expect(h.game.tapGridCell(r, c)).toBe(true);
+        }
+    }
+}
+
+const rectCenter = (r: { xMin: number; yMin: number; xMax: number; yMax: number }) => ({
+    x: (r.xMin + r.xMax) / 2,
+    y: (r.yMin + r.yMax) / 2,
+});
+
+describe('退出确认统一覆盖（暂停 / 结算回主菜单）', () => {
+    it('暂停面板 go-menu 先弹确认：确认态只画确认框，取消回暂停、确定放弃才上报', () => {
+        let menuCalls = 0;
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.exit-confirm.pause',
+            onMenuRequest: () => { menuCalls += 1; },
+        });
+        (h.game as unknown as { _requestPause(intent: 'manual'): void })._requestPause('manual');
+        expect(h.game.phase).toBe('paused');
+        const gm = rectCenter(pausePanelLayout('normal').buttons.find((b) => b.id === 'go-menu')!.rect);
+        tapInFrame(h, gm.x, gm.y);
+        expect(menuCalls).toBe(0);
+        expect(h.game.phase).toBe('paused');
+        expect(h.game.snapshot.failConfirming).toBe(true);
+        // 确认态只画确认对话框，不叠画暂停面板内容。
+        const b = new RenderModelBuilder(DESIGN_W, DESIGN_H);
+        b.begin();
+        buildPhasePanel(b, h.game.snapshot, DEFAULT_PALETTE, 'pause');
+        const ts = texts(b.end().commands);
+        expect(ts.some((t) => t.text === FAIL_CONFIRM_TITLE)).toBe(true);
+        expect(ts.some((t) => t.text === '暂停')).toBe(false);
+        // 确认态吞掉下层暂停面板按钮（点「继续」不生效）。
+        const resume = rectCenter(pausePanelLayout('normal').buttons.find((v) => v.id === 'resume')!.rect);
+        tapInFrame(h, resume.x, resume.y);
+        expect(h.game.phase).toBe('paused');
+        expect(h.game.snapshot.failConfirming).toBe(true);
+        // 取消 → 回暂停面板。
+        const cl = failConfirmLayout();
+        const no = rectCenter(cl.buttons.find((v) => v.id === 'confirm-no')!.rect);
+        tapInFrame(h, no.x, no.y);
+        expect(h.game.snapshot.failConfirming).toBe(false);
+        expect(menuCalls).toBe(0);
+        expect(h.game.phase).toBe('paused');
+        // 再次 go-menu → 确定放弃 → 上报回菜单。
+        tapInFrame(h, gm.x, gm.y);
+        expect(h.game.snapshot.failConfirming).toBe(true);
+        const yes = rectCenter(cl.buttons.find((v) => v.id === 'confirm-yes')!.rect);
+        tapInFrame(h, yes.x, yes.y);
+        expect(menuCalls).toBe(1);
+        expect(h.game.snapshot.failConfirming).toBe(false);
+    });
+
+    it('普通结算面板回主界面先弹确认：取消保持结算，确定放弃才上报', () => {
+        let menuCalls = 0;
+        const h = createBeadsHarness({
+            noAssemble: true,
+            levels: [simpleTestLevel()],
+            saveKey: 'wxgame.beads.test.exit-confirm.clear',
+            onMenuRequest: () => { menuCalls += 1; },
+        });
+        fillBoard(h);
+        expect(h.game.phase).toBe('level-clear');
+        h.advance(3);
+        expect(h.game.snapshot.clearPanelVisible).toBe(true);
+        const menu = rectCenter(clearPanelLayout({ lastLevel: false }).buttons.find((v) => v.id === 'menu')!.rect);
+        tapInFrame(h, menu.x, menu.y);
+        expect(menuCalls).toBe(0);
+        expect(h.game.phase).toBe('level-clear');
+        expect(h.game.snapshot.failConfirming).toBe(true);
+        const cl = failConfirmLayout();
+        const no = rectCenter(cl.buttons.find((v) => v.id === 'confirm-no')!.rect);
+        tapInFrame(h, no.x, no.y);
+        expect(h.game.snapshot.failConfirming).toBe(false);
+        expect(h.game.phase).toBe('level-clear');
+        expect(menuCalls).toBe(0);
+        tapInFrame(h, menu.x, menu.y);
+        const yes = rectCenter(cl.buttons.find((v) => v.id === 'confirm-yes')!.rect);
+        tapInFrame(h, yes.x, yes.y);
+        expect(menuCalls).toBe(1);
+        expect(h.game.snapshot.failConfirming).toBe(false);
     });
 });

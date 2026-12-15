@@ -94,6 +94,8 @@ class FakeScopeHost implements CocosUiScopeHostLike {
   readonly sink: PaintSink = { texts: [], siblings: [] };
   private readonly _scopes = new Map<string, FakeScope>();
   private readonly _stack: string[] = [];
+  private _clipPhase: 'none' | 'clip' | 'post' = 'none';
+  private _clipFrame = '';
 
   constructor() {
     this.defaultScope = this._make('default');
@@ -107,10 +109,12 @@ class FakeScopeHost implements CocosUiScopeHostLike {
   private _enter(key: string): void {
     if (!this._scopes.has(key)) this._scopes.set(key, this._make(key));
     this._stack.push(key);
+    this._clipPhase = 'none';
   }
 
   beginFrame(): void {
     this._stack.length = 0;
+    this._clipPhase = 'none';
     this.sink.texts.length = 0;
     this.sink.siblings.length = 0;
     const all = [this.defaultScope, ...this._scopes.values()];
@@ -124,11 +128,29 @@ class FakeScopeHost implements CocosUiScopeHostLike {
   }
 
   /** 本假宿主把段当作嵌套层（与 `UiScopeTree` 的「段挂在容器下」同序），两种退出都是出栈。 */
-  exitSegment(): void { this._stack.pop(); }
+  exitSegment(): void { this._stack.pop(); this._clipPhase = 'none'; }
 
-  exitContainer(): void { this._stack.pop(); }
+  exitContainer(): void { this._stack.pop(); this._clipPhase = 'none'; }
+
+  /** 与 `UiScopeTree` 同口径：裁切切入独立 `·clip` 池，退出后切到独立 `·post` 池。 */
+  enterClip(): boolean {
+    const key = this._stack[this._stack.length - 1];
+    if (!key) return false;
+    this._clipFrame = key;
+    this._clipPhase = 'clip';
+    return true;
+  }
+
+  exitClip(): void { this._clipPhase = 'post'; }
+
+  private _ensure(key: string): FakeScope {
+    if (!this._scopes.has(key)) this._scopes.set(key, this._make(key));
+    return this._scopes.get(key)!;
+  }
 
   get current(): CocosUiScopeLike {
+    if (this._clipPhase === 'clip') return this._ensure(`${this._clipFrame}·clip`);
+    if (this._clipPhase === 'post') return this._ensure(`${this._clipFrame}·post`);
     const key = this._stack[this._stack.length - 1];
     return key ? this._scopes.get(key)! : this.defaultScope;
   }
@@ -251,6 +273,39 @@ describe('UI-60 P0 — Cocos 作用域映射', () => {
       'c:menu·modal:B',
       'c:menu·modal:C',
       'default:D',
+    ]);
+  });
+
+  it('逐容器裁切切到独立 clip/post 标签池时 sibling 序重新归零（带阴影正文不翻转）', () => {
+    const host = new FakeScopeHost();
+    const renderer = new CocosRenderModelRenderer(
+      fakeGraphics('ignored').g, fakeLabelPool('ignored', host.sink), colors, viewport(), { scopeHost: host },
+    );
+    const b = new RenderModelBuilder(200, 400);
+    b.begin();
+    b.beginContainer('panel');
+    b.text(10, 10, '页头');
+    b.clip(0, 0, 100, 100);
+    b.text(20, 20, '列表项');
+    b.unclip();
+    b.text(30, 30, '版本 1.0', {
+      font: 'bold 24px sans-serif',
+      shadow: { color: '#000000', offsetX: 2, offsetY: 2 },
+    });
+    b.endContainer();
+    renderer.draw(b.end());
+
+    expect(host.sink.siblings).toEqual([
+      'c:panel#0',
+      'c:panel·clip#0',
+      'c:panel·post#0',
+      'c:panel·post#1',
+    ]);
+    expect(host.sink.texts).toEqual([
+      'c:panel:页头',
+      'c:panel·clip:列表项',
+      'c:panel·post:版本 1.0',
+      'c:panel·post:版本 1.0',
     ]);
   });
 

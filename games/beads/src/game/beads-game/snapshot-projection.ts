@@ -178,6 +178,7 @@ export interface SnapshotSource {
     readonly assistAdsLeft: number;
     readonly assistAdUsable: boolean;
     readonly failHint: string;
+    /** 退出确认态（失败放弃 / 暂停·结算·通关回主菜单共用确认对话框）。 */
     readonly failConfirming: boolean;
     readonly beadLod: boolean;
     readonly onboardDone: boolean;

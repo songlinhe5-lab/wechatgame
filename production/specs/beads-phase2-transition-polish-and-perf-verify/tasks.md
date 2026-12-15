@@ -19,7 +19,7 @@
 ## Task 2：呈现层常量、零分配纯函数与快照/FX 槽位扩展
 - [x] **T2.1 · 呈现层动效常量与 5 个纯函数**
   - 目标：`games/beads/src/config/tuning/motion.ts`、`games/beads/src/view/scene-vfx.ts`
-  - 改法：新增 `LEVEL_ENTER_CURTAIN_MS = 380`、`DESELECT_DROP_MS = 110`、`TRAY_EXPAND_MS = 220`；在 `scene-vfx.ts` 实现零分配 `curtainSlideFraction`、`curtainOverlayAlpha`、`deselectDropLiftRatio`、`trayExpandDisplayHeight`、`trayExpandRowAlpha`。
+  - 改法：新增 `LEVEL_ENTER_CURTAIN_MS = 300`、`DESELECT_DROP_MS = 110`、`TRAY_EXPAND_MS = 220`；在 `scene-vfx.ts` 实现零分配 `curtainSlideFraction`、`curtainOverlayAlpha`、`deselectDropLiftRatio`、`trayExpandDisplayHeight`、`trayExpandRowAlpha`。
 - [x] **T2.2 · 快照 FX 分片与 `FeedbackFx` 预分配单槽**
   - 目标：`games/beads/src/game/state.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/feedback-fx.ts`
   - 改法：按 `spec.md §3.3` 在 `BeadsSnapshot` 与 `FX_SHARD_FIELDS` 新增 8 个标量字段；在 `FeedbackFx` 新增 `armLevelEnterCurtain`、`armDeselectDrop`、`armTrayExpand` 与推进/投影逻辑；`resetForLevel()` 与 `clearComboPresentations()` 全量清零。

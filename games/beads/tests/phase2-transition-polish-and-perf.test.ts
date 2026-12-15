@@ -2,7 +2,7 @@
  * `[WXG-T-1294]` 阶段 2 感官升级包 D2 定向回归（spec `beads-phase2-transition-polish-and-perf-verify §6`）。
  *
  * 判据只钉工程可证面：
- * - **S1** 380ms 暖木亚麻卷帘进关转场：普通/每日/禅意三入口 + 下一关/重玩起播、单峰推进到点归 0、
+ * - **S1** 300ms 暖木亚麻卷帘进关转场：普通/每日/禅意三入口 + 下一关/重玩起播、单峰推进到点归 0、
  *   左右对称双帘双腿（`curtainLinen` blit / 程序化暖亚麻）、`reduceMotion` 直接 0 图元、不阻塞输入；
  * - **S2** 110ms 取消选中缓落：棋盘/托盘取消与换锚起播、抬起量平滑衰减到 0、落子/取回不触发、`reduceMotion` 跳过；
  * - **S3** 220ms 托盘抽屉展开：进度推进与从行记录、新增行错峰淡入、到点归 0、崩溃恢复与 `reduceMotion` 跳过；
@@ -202,16 +202,18 @@ function tapMetaPoint(shell: BeadsShell, overlay: MetaOverlay, id: MetaAction, s
   expect(shell.tapMeta(btn.box.x + btn.box.w / 2, btn.box.y + btn.box.h / 2), `tap ${id}`).toBe(true);
 }
 
-// ══════════════════════════════════════════════════════════════ S1 · 380ms 进关卷帘
+// ══════════════════════════════════════════════════════════════ S1 · 300ms 进关卷帘
 
-describe('WXG-T-1294 S1 · 380ms 暖木亚麻卷帘进关转场', () => {
+describe('WXG-T-1294 S1 · 300ms 暖木亚麻卷帘进关转场', () => {
   it('纯函数：curtainSlideFraction / curtainOverlayAlpha 单峰、边界与 reduceMotion 退化', () => {
-    expect(LEVEL_ENTER_CURTAIN_MS).toBe(380);
+    expect(LEVEL_ENTER_CURTAIN_MS).toBe(300);
     expect(curtainSlideFraction(0, false)).toBe(1);
     expect(curtainSlideFraction(1, false)).toBe(1);
     expect(curtainSlideFraction(-0.2, false)).toBe(1);
     expect(curtainSlideFraction(1.2, false)).toBe(1);
-    expect(curtainSlideFraction(0.5, false)).toBeCloseTo(0.875, 6);
+    expect(curtainSlideFraction(0.5, false)).toBeCloseTo(0.5, 6);
+    // 起势缓：首帧附近仍近乎合拢（不得像旧 ease-out 那样首帧就露出大中缝）。
+    expect(curtainSlideFraction(0.05, false)).toBeLessThan(0.02);
     // 单峰 0 往复：样本严格递增。
     let prev = 0;
     for (let i = 1; i <= 20; i++) {
@@ -286,7 +288,7 @@ describe('WXG-T-1294 S1 · 380ms 暖木亚麻卷帘进关转场', () => {
     const mid: BeadsSnapshot = { ...base, curtainProgress: 0.5, reduceMotion: false };
 
     const halfW = DESIGN_W / 2;
-    const fullH = DESIGN_H + mid.hudDy + mid.capsuleBottom;
+    const fullH = DESIGN_H;
     const slide = curtainSlideFraction(0.5, false);
     const offset = halfW * slide;
 
@@ -301,6 +303,17 @@ describe('WXG-T-1294 S1 · 380ms 暖木亚麻卷帘进关转场', () => {
     for (const c of curtainBlits) {
       expect(c.y).toBe(0);
       expect(c.h).toBeCloseTo(fullH, 6);
+    }
+    // 高屏完整性：高度直取实际画布高，逐机铺满不依赖快照 hudDy / capsuleBottom 偏移。
+    const tallH = DESIGN_H + 291;
+    const tallBuilder = new RenderModelBuilder(DESIGN_W, tallH);
+    tallBuilder.begin();
+    drawPlayPage(tallBuilder, mid, DEFAULT_PALETTE, DEMO_BEAD_INKS, true);
+    const tallBlits = blitsOf(tallBuilder.end().commands, DIALOG_CONTENT_TEXTURES.curtainLinen);
+    expect(tallBlits).toHaveLength(2);
+    for (const c of tallBlits) {
+      expect(c.y).toBe(0);
+      expect(c.h).toBeCloseTo(tallH, 6);
     }
     // 淡出窗 α：progress 0.9 ⇒ (1-0.9)/0.25 = 0.4。
     const fadeSnap: BeadsSnapshot = { ...base, curtainProgress: 0.9, reduceMotion: false };
@@ -867,7 +880,7 @@ describe('WXG-T-1294 S4 · P2-1 双宿主 4 键齐全 & P2-2 runFlowScore 崩溃
 
 describe('WXG-T-1294 S5 · JV-1 48×48 全感官压测与 §3.8 守卫', () => {
   it('振荡周期 ≤ 1.5Hz；新增三项时长精确且为单峰包络（0 往复）', () => {
-    expect(LEVEL_ENTER_CURTAIN_MS).toBe(380);
+    expect(LEVEL_ENTER_CURTAIN_MS).toBe(300);
     expect(DESELECT_DROP_MS).toBe(110);
     expect(TRAY_EXPAND_MS).toBe(220);
     expect(FLOW_FEVER_RIM_PERIOD_MS).toBe(900);

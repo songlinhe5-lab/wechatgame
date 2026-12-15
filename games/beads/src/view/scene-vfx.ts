@@ -877,12 +877,12 @@ export function rollDisplayInt(
 
 /**
  * 进关亚麻卷帘对开进度：`reduceMotion` 或越界（`<=0` / `>=1`）返 `1`（已完全打开）；
- * 窗内 ease-out cubic `1 − (1 − p)³`（单峰零往复）。
+ * 窗内 ease-in-out smoothstep `p²(3 − 2p)`（单峰零往复；起势缓，首帧仍近乎合拢）。
  */
 export function curtainSlideFraction(progress: number, reduceMotion: boolean): number {
   if (reduceMotion || !Number.isFinite(progress) || progress <= 0 || progress >= 1) return 1;
-  const u = 1 - progress;
-  return 1 - u * u * u;
+  const p = clamp01(progress);
+  return p * p * (3 - 2 * p);
 }
 
 /**

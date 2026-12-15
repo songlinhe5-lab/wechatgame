@@ -333,7 +333,7 @@ export interface BeadsSnapshot {
   assistAdUsable: boolean;
   /** One-shot copy under the fail panel (e.g. Noop 「即将开放」). */
   failHint: string;
-  /** True when the fail-panel "dismiss" confirm dialog is showing. */
+  /** True when the exit confirm dialog is showing (fail dismiss / pause·clear·finish return-to-menu). */
   failConfirming: boolean;
   /** Whether the normal-mode fail overlay is active (game-side projection, L5/§20-3). */
   failOverlayActive: boolean;

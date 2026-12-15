@@ -466,18 +466,21 @@ function drawStaminaContentLeg(
     builder.line(content.x + frameLen(geo, STAMINA_DIVIDER_INSET), content.y + h * 0.44,
         content.x + content.w - frameLen(geo, STAMINA_DIVIDER_INSET), content.y + h * 0.44,
         WALNUT_DIVIDER_STRONG, frameLen(geo, 1));
-    // 下半说明带：广告恢复行（有余量 = `goldAccent`，用尽 = 奶油字）+ 恢复倒计时行（奶油字）。
+    // 下半说明带：广告恢复行（有余量 = `goldAccent`，用尽 = 奶油字；能力未开启 ⇒ 整行屏蔽）+ 恢复倒计时行（奶油字）。
+    const adReady = data.heartAdUsable !== false;
     const adsLeft = data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT;
-    const adText = adsLeft > 0
-        ? `看视频立即恢复 +${HEART_AD_GAIN} 体力（今日剩余 ${adsLeft}/${HEART_AD_DAILY_LIMIT} 次）`
-        : '今日视频领体力次数已用完';
-    builder.text(cx, content.y + h * 0.30, adText, {
-        fill: adsLeft > 0 ? GOLD_ACCENT : WARM_CREAM_SUB,
-        font: frameFont(geo, UI_FONT.label),
-        align: 'center',
-        baseline: 'middle',
-        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
-    });
+    if (adReady) {
+        const adText = adsLeft > 0
+            ? `看视频立即恢复 +${HEART_AD_GAIN} 体力（今日剩余 ${adsLeft}/${HEART_AD_DAILY_LIMIT} 次）`
+            : '今日视频领体力次数已用完';
+        builder.text(cx, content.y + h * 0.30, adText, {
+            fill: adsLeft > 0 ? GOLD_ACCENT : WARM_CREAM_SUB,
+            font: frameFont(geo, UI_FONT.label),
+            align: 'center',
+            baseline: 'middle',
+            shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+        });
+    }
     const regenSec = Math.max(0, data.staminaNextRegenSec ?? 0);
     const mm = String(Math.floor(regenSec / 60)).padStart(2, '0');
     const ss = String(regenSec % 60).padStart(2, '0');
@@ -501,7 +504,8 @@ export function drawStaminaEmptyPage(
     palette: BeadsPalette,
     layout: MetaLayout,
 ): void {
-    const adsLeft = data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT;
+    const adReady = data.heartAdUsable !== false;
+    const adsLeft = adReady ? (data.heartAdsLeft ?? HEART_AD_DAILY_LIMIT) : 0;
     setBtnSpec(_staminaBtns[0]!, '知道了', 'cancel', false, layout.buttons[0], data);
     // `[WXG-T-1220]` 旧实现把「今日已领完」的禁用标记直接传进 `highlighted` 位（`drawDialogActionButton`
     // 无 disabled 形参）⇒ 那批按原参数位逐字搬运，另案登记「是否换 cancel 弱化档」。
@@ -511,7 +515,7 @@ export function drawStaminaEmptyPage(
     // 金样十一态不含 `stamina-empty` ⇒ 零漂移（真帧腿见 `tests/dialog-btn-variant.test.ts` D 腿）。
     setBtnSpec(
         _staminaBtns[1]!,
-        adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : '今日已领完',
+        adsLeft > 0 ? `▶ 领 ${HEART_AD_GAIN} 体力` : (adReady ? '今日已领完' : '体力恢复中'),
         'confirm',
         false,
         layout.buttons[1],

@@ -62,6 +62,11 @@ export interface MetaViewData {
      * ⇒ 资源条只显示 `心 n/n`，⛔ 不显示次数。
      */
     readonly heartAdsLeft?: number;
+    /**
+     * 广告加心能力是否开启（`false` = 位级空位/未接线 ⇒ 体力不足弹窗屏蔽看视频提示与入口；
+     * 缺省 / `true` = 按原口径，兼容旧字面量与无能力宿主）。
+     */
+    readonly heartAdUsable?: boolean;
     /** 距离下次自然恢复 1 点体力的剩余秒数（缺省 = 0）。 */
     readonly staminaNextRegenSec?: number;
     readonly coins: number;

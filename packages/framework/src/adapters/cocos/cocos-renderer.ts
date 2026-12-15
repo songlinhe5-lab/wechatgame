@@ -674,6 +674,10 @@ export class CocosRenderModelRenderer implements Renderer {
         // ⇒ 回落全局 clipHost（菜单走马灯旧腿，行为不变）。
         if (this._scopeHost?.enterClip?.(cmd.x + ox, cmd.y + oy, cmd.w, cmd.h) === true) {
           this._scopedClip = true;
+          // 逐容器裁切会切到独立的 `·clip` 作用域（自带标签池）：
+          // sibling 序按作用域计数，此处必须归零（否则阴影副本与正文拿到越界 sibling
+          // 被宿主 clamp，后置层 `·post` 里的阴影/正文绘制顺序翻转）。
+          this._labelSeq = 0;
       if (clock) this._stamp(br, cat, at);
           continue;
         }
@@ -690,6 +694,8 @@ export class CocosRenderModelRenderer implements Renderer {
         if (this._scopedClip) {
           this._scopeHost?.exitClip?.();
           this._scopedClip = false;
+          // 退出裁切切到独立 `·post` 作用域（另一份标签池）⇒ sibling 序同样归零。
+          this._labelSeq = 0;
       if (clock) this._stamp(br, cat, at);
           continue;
         }

@@ -7,7 +7,7 @@
 - [x] `ui_curtain_linen.jpg`（方案 B 49.2 KB）已原样拷入 `cocos/assets/textures/` 并登记于 `DIALOG_CONTENT_TEXTURES`（15 键）与 `beads-blit-carrier.ts`，`check:assets` 0 孤儿 0 断链 0 死登记
 - [x] `P2-1` 已闭环：`serve-harness.mjs` 开放 `/play-assets/`，`dev/harness/main.ts` 登记 `comboPlaqueWood` / `comboPlaqueGold` / `newBestBadge` / `curtainLinen` 4 键
 - [x] `P2-2` 已闭环：`CrashSnapshot` 增可选 `runFlowScore?: number`（`CRASH_VERSION` 保持 `1`），崩溃恢复保值且兼容老快照
-- [x] 380ms 亚麻卷帘进关转场、110ms 取消选中缓落、220ms 托盘扩容抽屉展开签名与行为与 `spec.md §3` 完全一致
+- [x] 300ms 亚麻卷帘进关转场、110ms 取消选中缓落、220ms 托盘扩容抽屉展开签名与行为与 `spec.md §3` 完全一致
 - [x] `JV-1` `beads-ux03-bench.mjs` `C4` 全感官满载实跑取证完成，`JV-2` `production/qa/beads/phase2-juice-device-acceptance.md` 已落盘
 
 ## 2. 工程红线（L1–L5、§3.8 与性能）
