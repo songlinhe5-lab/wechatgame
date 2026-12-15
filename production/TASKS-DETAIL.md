@@ -16901,3 +16901,10 @@ tick 18.1  引 3.5  空 16.4 ms
   5. 体力不足弹框在广告能力未开启时仍提示看广告次数用尽（`meta-types.ts`、`beads-shell.ts`、`skins-content.ts`）：视图增 `heartAdUsable`，为 `false` 时屏蔽次数用尽/今日已领完文案，按钮显示「体力恢复中」，保留恢复倒计时。
   6. 设置页版本信息文字被阴影覆盖（`packages/framework/src/adapters/cocos/cocos-renderer.ts`）：clip/post 作用域切换时重置 `_labelSeq`；`cocos-ui-scope.test.ts` 增独立标签池测试；`framework:sync` 同步各游戏镜像。
 - **验证**：`pnpm run framework:sync` 与 `framework:sync:check` 一致；`pnpm --filter @wxgame/beads exec vitest run` **194 文件 2930 通过（7 skipped）**；`pnpm run typecheck` 通过；`pnpm run check:links` OK；`pnpm run verify` **26/26 PASS（WARN 0 / SKIP 0 / FAIL 0）**。
+
+## WXG-T-1296
+
+- **名称**：时间到对话框未开广告能力时不显示「本关已续时」 · **状态**：✅ **完成（2026-12-15）**
+- **根因**：`timeout-view-model.ts` 直接取 `failPanelLayout(snap.reviveAvailable, snap.calmOfferAvailable).subtitle`，而 `failPanelLayout(false)` 默认返回 `'本关已续时'`；当未开启广告能力（`reviveAvailable=false` 且 `revived=false`）时误显示「本关已续时」。
+- **修复**：`games/beads/src/view/timeout-view-model.ts` 中 `vm.subtitle = snap.revived ? layout.subtitle : ''`；`node tools/scripts/sync-framework-to-cocos.mjs` 同步至 `games/beads/cocos/assets/scripts/game/view/timeout-view-model.ts`；`games/beads/tests/timeout-view.test.ts` 补齐 `revived: true` 语义并新增「未开广告能力（`reviveAvailable=false` 且 `revived=false`）不显示『本关已续时』」用例。
+- **验证**：定向 4 套件（`timeout-view` / `revive` / `powerup-price-and-calm-mode` / `fail-confirm`）**56/56** 绿；`sync-framework-to-cocos.mjs --check`、`check-architecture.mjs`、`@wxgame/beads tsc --noEmit` 全绿。

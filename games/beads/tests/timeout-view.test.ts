@@ -123,8 +123,8 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         expect(label.shadow).toBeUndefined();
     });
 
-    it('仅重试档：牌高 404、说明行「本关已续时」、底部左右双钮（重试本关 / 回主菜单）', () => {
-        const s = snap({ reviveAvailable: false });
+    it('仅重试档（已续时）：牌高 404、说明行「本关已续时」、底部左右双钮（重试本关 / 回主菜单）', () => {
+        const s = snap({ reviveAvailable: false, revived: true });
         const cmds = frame(() => true, s);
         // 仅重试档 = 模版 short 档 ⇒ 底板纹理切短模版专用 id（`DIALOG_SHORT_TEXTURE`，无九宫格）。
         const plaque = blits(cmds, DIALOG_SHORT_TEXTURE)[0]!;
@@ -141,6 +141,16 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         expect(plaque.y + plaque.h / 2).toBe(DESIGN_H / 2);
     });
 
+    it('未开广告能力（reviveAvailable=false 且 revived=false）：不显示「本关已续时」', () => {
+        const s = snap({ reviveAvailable: false, revived: false });
+        const cmds = frame(() => true, s);
+        const plaque = blits(cmds, DIALOG_SHORT_TEXTURE)[0]!;
+        expect(plaque.h).toBe(TIMEOUT_GEO.plate.hRetryOnly);
+        expect(texts(cmds).some((t) => t.text === '本关已续时')).toBe(false);
+        expect(texts(cmds).some((t) => t.text === '重试本关')).toBe(true);
+        expect(texts(cmds).some((t) => t.text === '回主菜单')).toBe(true);
+    });
+
     it('F7⑤ 钮族固定档：largeText 只动说明行，⛔ 不动钮内主行/副行（WXG-T-617 无障碍批裁定守卫）', () => {
         const faceFont = (cmds: readonly DrawCommand[], label: string) =>
             texts(cmds).find((t) => t.text === label && t.shadow !== undefined)!.font;
@@ -153,8 +163,8 @@ describe('WXG-T-614 倒计时结束弹窗 View/ViewModel', () => {
         // 说明行属说明类 ⇒ 随 largeText（仅重试档才有）：28 → 35 两档必须不同。
         const subFont = (cmds: readonly DrawCommand[]) =>
             texts(cmds).find((t) => t.text === '本关已续时')!.font;
-        const subN = frame(() => true, snap({ reviveAvailable: false }));
-        const subL = frame(() => true, snap({ reviveAvailable: false, largeText: true }));
+        const subN = frame(() => true, snap({ reviveAvailable: false, revived: true }));
+        const subL = frame(() => true, snap({ reviveAvailable: false, revived: true, largeText: true }));
         expect(subFont(subL)).not.toBe(subFont(subN));
     });
 

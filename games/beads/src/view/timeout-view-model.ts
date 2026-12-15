@@ -136,7 +136,8 @@ export function updateTimeoutViewModel(vm: Mutable<TimeoutViewModel>, snap: Bead
     vm.modalProgress = snap.failProgress;
     vm.dismissPressed = snap.pressedButton === 'dismiss';
     vm.title = FAIL_PANEL_TITLE;
-    vm.subtitle = layout.subtitle;
+    // 「本关已续时」仅在确实续过时（revived=true）时显示；未开广告能力导致的不可续时不得误显。
+    vm.subtitle = snap.revived ? layout.subtitle : '';
     vm.subtitleY = layout.subtitleY;
     vm.hintY = layout.hintY;
     vm.hint = snap.failHint;
