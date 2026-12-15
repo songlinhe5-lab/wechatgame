@@ -26,7 +26,7 @@
 ## 4. 视觉基线、Cocos 镜像与真机人工门 `[R]`
 - [x] 静态默认帧零新增图元，未修改任何金样本/封箱夹具期望值
 - [x] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过（镜像写入 13 件 = 白名单源码）
-- [ ] `[R]` 真机听检（不阻塞代码盲审）：复听本单 `sfx_place ×0.92` / 2–5 拍流珠 / 普通关柔和连击和弦，并同批复听尾单 `WXG-T-1185`（`sfx_timeup`）与 `WXG-T-1188`（组内换锚静默）
+- [x] `[R]` 真机听检（2026-12-15 真机完成）：全链路可玩、`1185` `sfx_timeup` / `1188` 换锚静默未报异常；**听感反馈**——落珠音偏弱、连击 `×3`（Lv1）阶段视觉偏素（大效果在 Lv2/Lv3 未达档）。用户 6 条设计反馈（连击易达/挂钩通关/飘字美术/过场/托盘触控）已诊断待拍板，另立新单，不属本单缺陷
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
 - [x] `production/TASKS.md`、`production/TASKS-DETAIL.md`、`production/BACKLOG.md`（核销 `WXG-T-1276/1277/1278`）、`production/plans/2026-12-14-beads-phase1-launch-roadmap.md`（勾选 `2.8b`）与 `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` 已更新
