@@ -16881,7 +16881,11 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1294
 
-- **名称**：阶段2感官升级包D2：暖木卷帘进关转场、微动效与48×48终验 · **状态**：🔄 规划就绪（2026-12-15，Base `7764064d`）
+- **名称**：阶段2感官升级包D2：暖木卷帘进关转场、微动效与48×48终验 · **状态**：✅ **完成（2026-12-15 · 一轮盲审 PASS）**
 - **收编范围**：阶段 2（`2.8`）收官工程包，承接 `WXG-T-1291`（包 D1 一轮盲审 PASS）之后收编 `WXG-T-1282`（`J4-3` 余项：110ms 取消选中缓落 + 220ms 托盘扩容抽屉展开）+ 380ms 暖木亚麻卷帘进关轻转场（直接消费 `WXG-T-1292` 方案 B `ui_curtain_linen.jpg`）+ `WXG-T-1283`（`JV-1`：`beads-ux03-bench.mjs` 扩展 `C4` 全感官满载压测 + 专项频闪/性能守卫）+ `WXG-T-1284`（`JV-2`：`production/qa/beads/phase2-juice-device-acceptance.md` 2.8 全阶段统一真机终验卡）+ 顺收包 D1 `P2-1`（`serve-harness.mjs` `/play-assets/` + `dev/harness/main.ts` 4 键真图映射）、`P2-2`（`CrashSnapshot` 增可选 `runFlowScore?: number` 保值）与 `P2-3`（4 处注释 `v2.26→v2.27`）。
 - **核心红线**：零改动 `packages/framework/**`、零改动 `systems-index.md §3`、零新增 `games/beads/src/**/*.ts`、零手改 `.meta`、全部 11 态 UI 金样与 12 封箱零漂移（`ui-golden-scenes.ts` 仅 `play` 态沿 `WXG-T-314` 先例推过 `LEVEL_ENTER_CURTAIN_MS` 取静息帧）。
-- **规划交付**：`production/specs/beads-phase2-transition-polish-and-perf-verify/{spec,tasks,checklist}.md`，待执行端施工并经 `wxgame-handoff-review` 盲审 PASS 后统一开展 2.8 全阶段真机验证。
+- **一轮盲审与收口取证（`2c032968..3964d266`）**：
+  - 43 件变更 100% 命中 `spec.md §4` 白名单（+ pre-commit 重建 `ctx/{hot-files.md,index.json}`），零 P0 / 零 P1，3 条非阻断 P2 记注（见 `checklist.md §6`）；`ui_curtain_linen.jpg` SHA256 与 `cocos-ready` 原件逐字节一致；`check:assets` 78 件 / 1259.9 KB，0 孤儿 / 0 断链 / 0 死登记。
+  - 定向单测 **11 套件 / 200 用例 PASS**（含专项 `phase2-transition-polish-and-perf.test.ts` 19/19、`ui-golden` 13/13 零漂移、`bead-style-seal` 12/12 零漂移）；`beads-ux03-bench.mjs` `SYN-48x48 C4`（Apple M4）视图 `p50=0.532ms / p95=1.176ms`、逻辑 `p50=0.060ms`、命令 `5356`（较 `C3` 仅 `+286`）。
+  - 全量 `pnpm run verify`：**PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**；`kb:sync --task=WXG-T-1294`：新增 0 / 修改 0 / 激活 0 / 归档 0。
+  - `BACKLOG.md` 核销 `WXG-T-1282 / 1283 / 1284`；`§4 [R]` 2.8 全阶段统一真机终验保持未勾，待 Cocos Creator 导入第 4 张新图 `ui_curtain_linen.jpg` 后按 `production/qa/beads/phase2-juice-device-acceptance.md` 统一扫码验收。
