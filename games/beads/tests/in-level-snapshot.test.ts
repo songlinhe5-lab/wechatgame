@@ -659,13 +659,13 @@ describe('2026-12-15 漏洞修复与 BeadsShell 冷启续玩闭环', () => {
     expect(s2.screen).toBe('menu');
     expect(s2.overlay).toBe('resume-confirm');
 
-    // 点「继续上一局」（resume-ok）→ 不重复扣心、切回 play 且停在 paused
+    // 点「继续上一局」（resume-ok）→ 不重复扣心、切回 play 且直接进入 playing（不再二次弹暂停窗）
     const okBtn = metaLayout('resume-confirm').buttons.find((b) => b.id === 'resume-ok')!;
     const okCx = okBtn.box.x + okBtn.box.w / 2;
     const okCy = okBtn.box.y + okBtn.box.h / 2;
     s2.tapMeta(okCx, okCy);
     expect(s2.screen).toBe('play');
-    expect(s2.play.phase).toBe('paused');
+    expect(s2.play.phase).toBe('playing');
     expect(s2.meta!.stamina).toBe(staminaStart - 1);
 
     // 3. 若选「放弃」（resume-cancel）→ 清快照、关弹窗留在 menu、不退还体力

@@ -1905,10 +1905,15 @@ export class BeadsGame {
   }
 
   /**
-   * 壳层确认「继续上一局」：从崩溃快照装配局内态并停在 PAUSED（不重复扣心）。
+   * 壳层确认「继续上一局」：从崩溃快照装配局内态（不重复扣心）。
+   * `autoPlay = true` 时直接进入 `'playing'`（不再二次弹出暂停弹窗）；缺省 `false` 停在 `'paused'`。
    */
-  restoreCrashSnapshot(): boolean {
-    return this._crashIO.restore();
+  restoreCrashSnapshot(autoPlay = false): boolean {
+    const ok = this._crashIO.restore();
+    if (ok && autoPlay && this._machine.current === 'paused') {
+      this._machine.reset('playing');
+    }
+    return ok;
   }
 
   /**

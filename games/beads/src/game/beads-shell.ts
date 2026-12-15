@@ -2141,7 +2141,7 @@ export class BeadsShell implements Game {
                 this.meta?.claimSignin();
                 return true;
             case 'resume-ok':
-                this.play.restoreCrashSnapshot();
+                this.play.restoreCrashSnapshot(true);
                 this._zenReturnToGallery = false;
                 this._phase.resetTo('play');
                 this._cancelPageFx();
