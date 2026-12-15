@@ -412,4 +412,28 @@ describe('方案 D · 对局页暖木作坊 UI 与安全区规则', () => {
         );
         expect(noGradMasks.length).toBe(0);
     });
+
+    it('顶部闹钟胶囊在真机安全区下（紧贴 safeTop 下 12px），不再被胶囊下推到与左侧按钮齐平', () => {
+        const h = harness();
+        const safeTop = 88;
+        const capsuleBottom = 160;
+        const designH = 1625;
+        const hudDy = (designH - DESIGN_H) - capsuleBottom;
+        const m = modelOf((b) =>
+            drawPlayPage(
+                b,
+                { ...h.game.snapshot, hudDy, safeTop, capsuleBottom },
+                DEFAULT_PALETTE,
+                DEMO_BEAD_INKS,
+                true,
+            ),
+        );
+        const timer = (m.commands as unknown as TextCmd[]).find(
+            (c) => c.kind === 'text' && c.font === UI_FONT.stat,
+        )!;
+        // 顶缘 = screenH - safeTop - safeGap(12) = 1625 - 88 - 12 = 1525（明显高于左侧齿轮中心 1409）
+        expect(timer.y + 32).toBe(designH - safeTop - 12);
+        const gearCy = DESIGN_H + hudDy - 12 - 44;
+        expect(timer.y).toBeGreaterThan(gearCy);
+    });
 });

@@ -773,19 +773,25 @@ function drawHollowOutlinedText(
     });
 }
 
+/** 顶部闹钟胶囊垂直中心：小游戏真机有 safeTop/capsuleBottom 时紧贴安全区域 top 下方，静态基线回落齿轮同高。 */
+function hudTimerCy(snap: BeadsSnapshot): number {
+    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
+    if (!(snap.safeTop > 0 || snap.capsuleBottom > 0)) return gearCy;
+    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
+    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
+    return safeTopLimit - TIMER_CAPSULE.h / 2;
+}
+
 function drawHud(
     builder: RenderModelBuilder,
     snap: BeadsSnapshot,
     palette: BeadsPalette,
 ): void {
-    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
     // 左上角设置按钮与主界面位置规则一致：x = MENU_TOPBAR_X.settings + TOUCH_MIN/2 (58)，
     // 顶缘距胶囊底 MENU_PLACEMENT.safeGap (12)。
     const gearCx = MENU_TOPBAR_X.settings + TOUCH_MIN / 2;
     const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
-    // 闹钟面板与安全区域 top 保持 MENU_PLACEMENT.safeGap (12px) 距离。
-    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
-    const timerCy = Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2);
+    const timerCy = hudTimerCy(snap);
 
     // `[WXG-T-1291 · spec §3.5-1]` 飞钟到点倒计时胶囊居中弹跳：progress 为 0 / reduceMotion
     // ⇒ bs === 1，后续所有几何与旧式逐字节一致（静态 play 金样零漂移）。
@@ -3279,11 +3285,8 @@ function drawComboVfx(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
  */
 function drawTimeBonusFlies(builder: RenderModelBuilder, snap: BeadsSnapshot): void {
     if (snap.timeFlyCount <= 0) return;
-    const screenH = DESIGN_H + snap.hudDy + snap.capsuleBottom;
-    const gearCy = DESIGN_H + snap.hudDy - MENU_PLACEMENT.safeGap - TOUCH_MIN / 2;
-    const safeTopLimit = screenH - (snap.safeTop > 0 ? snap.safeTop : 0) - MENU_PLACEMENT.safeGap;
     const targetX = DESIGN_W / 2;
-    const targetY = Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2);
+    const targetY = hudTimerCy(snap);
     const rm = snap.reduceMotion;
     for (let i = 0; i < snap.timeFlyCount; i++) {
         const sec = snap.timeFlySeconds[i]!;

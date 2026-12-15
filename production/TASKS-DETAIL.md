@@ -16966,3 +16966,10 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/src/systems/clear-panel.ts`：`scoreY = timeY`，3★ 新纪录印章对齐核心评价行右侧，释放底部空间。
   - `games/beads/src/view/view-model.ts`：第一焦点 <3★ 主显「用时」、≥3★ 主显奶油白「得分 14,949」+「新纪录」印章并移除 `难度×N.NN`；第三层级辅助行改 `WARM_CREAM_SUB` 24px（`largeText` 30px）；回放钮字体改 `UI_FONT.cell`。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`ui-architecture-beads.md §12` 登记并用 `tests/ui-golden-capture.ts` 重抓 `clear` 金样（余 10 态零漂移）；更新 `clear-panel.test.ts`；5 套件（`clear-panel` / `flow-combo-score-and-tray-fix` / `dialog-content-play` / `dialog-template-play` / `ui-golden`）**90/90** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1304
+
+- **名称**：顶部闹钟面板锚在安全区域 top 下方（脱离胶囊底缘下压） · **状态**：✅ **完成（2026-12-15）**
+- **根因**：`games/beads/src/view/play-page.ts` 中 `drawHud` 与 `drawTimeBonusFlies` 原先取 `Math.min(gearCy, safeTopLimit - TIMER_CAPSULE.h / 2)`；由于真机 `capsuleBottom > safeTop`，`gearCy` 恒低于 `safeTopLimit`，导致居中的闹钟面板（不与右侧胶囊重叠）被强行拉低到与左侧设置按钮齐平的胶囊底下方。
+- **修复**：提取共用纯函数 `hudTimerCy(snap)`——当 `snap.safeTop > 0 || snap.capsuleBottom > 0` 时直接返回 `safeTopLimit - TIMER_CAPSULE.h / 2`（紧贴安全区域 `top` 下方 `MENU_PLACEMENT.safeGap` 12px）；静态无安全区基线（`safeTop === 0 && capsuleBottom === 0`）维持 `gearCy`（零金样漂移）。`drawHud` 与 `drawTimeBonusFlies` 共用同一函数。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`games/beads/tests/play-page.test.ts` 新增真机安全区定位用例；`play-page.test.ts` + `ui-golden.test.ts` **28/28** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
