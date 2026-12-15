@@ -34,7 +34,9 @@ export type MetaOverlay =
     /** `[WXG-T-1265]` 公告弹窗（tall 模版 / 1 钮「知道了」/ 右上 ✕ / 牌外关闭）。 */
     | 'announcements'
     /** `[WXG-T-1265]` 通用提示弹窗（short 模版 / 1 钮「知道了」/ 右上 ✕，昵称违规回落腿）。 */
-    | 'notice-alert';
+    | 'notice-alert'
+    /** `[2026-12-15]` 残局续玩确认弹窗（medium 模版 / B 类双钮：放弃 / 继续上一局）。 */
+    | 'resume-confirm';
 
 /**
  * `[WXG-T-1220 §3.2-6]` 装扮确认弹窗档位：`buy` = 三钮（取消 / 试用 / 确认购买）、
@@ -384,6 +386,10 @@ export interface MetaViewData {
      */
     readonly noticeAlertTitle?: string;
     readonly noticeAlertMessage?: string;
+    /** `[2026-12-15]` 残局续玩确认弹窗只读展示字段（由壳层冷启投影，L5）。 */
+    readonly resumeLevelName?: string;
+    readonly resumeRemainingSec?: number;
+    readonly resumeIsSprint?: boolean;
 }
 
 /** {@link MetaViewData.daily} 投影形状（字段由壳层就地覆写，引用恒定 ⇒ 每帧零分配）。 */
@@ -544,7 +550,10 @@ export type MetaAction =
     | 'edit-nickname'
     /** `[WXG-T-1265]` 通用提示弹窗关闭：「知道了」/ ✕（`close-notice-alert`）/ 牌外（`dismiss-notice-alert`）。 */
     | 'close-notice-alert'
-    | 'dismiss-notice-alert';
+    | 'dismiss-notice-alert'
+    /** `[2026-12-15]` 残局续玩确认：「放弃」（`resume-cancel`）/「继续上一局」（`resume-ok`）。 */
+    | 'resume-cancel'
+    | 'resume-ok';
 
 export interface Box {
     readonly x: number;

@@ -1265,7 +1265,7 @@ describe('设置态遮罩 α 分列 · ux §3.3「遮罩」条 + 工作项④：
         // `[WXG-T-1265]` 公告弹窗 / 通用提示弹窗同取 normal 0.5 档 ⇒ 入穷尽集（9→11）。
         expect(defaultAlphaPages).toEqual([
             'announcements', 'daily', 'gallery', 'gallery-card', 'level-detail', 'levels',
-            'notice-alert', 'signin', 'skin-confirm', 'skins', 'stamina-empty',
+            'notice-alert', 'resume-confirm', 'signin', 'skin-confirm', 'skins', 'stamina-empty',
         ]);
         // `[WXG-T-1222]` 包 3：对局 6 条相位面板路由全切 `dialogPhaseRoute`（深蓝灰
         // `DIALOG_SCRIM` × scrimAlphaMul 渐变；旧 `bitmapPhaseRoute` UI_SCRIM 常档退役）。

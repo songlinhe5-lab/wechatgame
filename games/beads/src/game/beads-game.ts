@@ -155,6 +155,7 @@ import { BoardCameraController } from './beads-game/board-camera-controller.js';
 import { MIN_VISIBLE_CELLS } from '../systems/board-camera.js';
 import { FeedbackFx } from './beads-game/feedback-fx.js';
 import { CrashSnapshotIO } from './beads-game/crash-snapshot-io.js';
+import type { CrashSnapshot } from './crash-snapshot.js';
 import { InputRouter } from './beads-game/input-router.js';
 import { PanelRouter } from './beads-game/panel-router.js';
 import { HudRouter } from './beads-game/hud-router.js';
@@ -1897,6 +1898,27 @@ export class BeadsGame {
   }
 
   /**
+   * 壳层冷启查询：是否存在有效局内崩溃快照（不装配、不改态；坏档/过期自动清）。
+   */
+  peekCrashSnapshot(): CrashSnapshot | null {
+    return this._crashIO.peek();
+  }
+
+  /**
+   * 壳层确认「继续上一局」：从崩溃快照装配局内态并停在 PAUSED（不重复扣心）。
+   */
+  restoreCrashSnapshot(): boolean {
+    return this._crashIO.restore();
+  }
+
+  /**
+   * 壳层选择「放弃残局」：清除崩溃快照。
+   */
+  discardCrashSnapshot(): void {
+    this._crashIO.clear();
+  }
+
+  /**
    * App returned to the foreground (WeChat `onShow`).
    *
    * Pause-settings §6: panel buttons are the **only** exit from PAUSED.
@@ -3113,14 +3135,11 @@ export class BeadsGame {
       this.clearTrialBeadStyle();
       this._trialArmedInRun = false;
     }
-    // `[WXG-T-1189]` 禅意退出 ⇒ 先还原模式与主线游标（主菜单「开始游戏」/走马灯零漂移）。
     if (this._mode === 'zen') {
       this._mode = 'normal';
       if (this._zenSavedLevelIndex !== null) this._levelIndex = this._zenSavedLevelIndex;
       this._zenSavedLevelIndex = null;
-    }
-    // `[WXG-T-1190]` 每日退出 ⇒ 还原主线游标与模式，清开局日期快照。
-    if (this._mode === 'daily') {
+    } else if (this._mode === 'daily') {
       this._mode = 'normal';
       if (this._dailySavedLevelIndex !== null) this._levelIndex = this._dailySavedLevelIndex;
       this._dailySavedLevelIndex = null;

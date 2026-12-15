@@ -359,6 +359,11 @@ function staminaEmptyLayout(): MetaLayout {
     return twoButtonConfirmLayout('stamina-refill-cancel', 'stamina-refill-ok', 'close-stamina-empty', 'dismiss-stamina-empty');
 }
 
+/** 残局续玩确认弹窗（`resume-confirm`）：B 类双钮确认，无 ✕ 无遮罩关闭。 */
+function resumeConfirmLayout(): MetaLayout {
+    return twoButtonConfirmLayout('resume-cancel', 'resume-ok', 'resume-cancel', 'resume-cancel');
+}
+
 /**
  * `[WXG-T-602 / T-604]` 关卡详情钮位：按 Figma `92:36` 原值 —— 「开始」326×154 @ x212 / y下1027；
  * 「关闭」是产品补钮（稿上无出口），落木牌右上角**刻入木板的浅槽 ✕**（中心 626 / y_up 1130）；另加「点牌外空白 = 关闭」四条遮罩带。
@@ -520,6 +525,7 @@ const LAYOUT_BUILDERS: Record<MetaOverlay, (rows: number, a: MenuAnchors, includ
     // `[WXG-T-1265]` 公告 / 通用提示弹窗（tall / short 单钮 + ✕ + 牌外）。
     announcements: () => announcementsLayout(),
     'notice-alert': () => noticeAlertLayout(),
+    'resume-confirm': () => resumeConfirmLayout(),
 };
 
 // ───────────────────────────────────────────────── [WXG-T-280] anchored menu

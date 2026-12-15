@@ -8,15 +8,29 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import type { Storage } from '@wxgame/framework';
+import {
+  AudioScheduler,
+  EventBus,
+  InputManager,
+  NullAssetProvider,
+  NullAudioBackend,
+  Viewport,
+  createRng,
+  type EventMap,
+  type GameServices,
+  type Storage,
+} from '@wxgame/framework';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
 import {
   CRASH_KEY,
+  CRASH_SNAPSHOT_TTL_MS,
   CrashSnapshotStore,
   decodeFilledBits,
   encodeFilledBits,
   parseCrashSnapshot,
 } from '../src/game/crash-snapshot.js';
+import { BeadsShell } from '../src/game/beads-shell.js';
+import { metaLayout } from '../src/view/meta-view.js';
 import { LEVELS } from '../src/config/levels.js';
 import { TRAY_BASE_SLOTS } from '../src/config/tuning.js';
 import { pausePanelLayout } from '../src/systems/pause-panel.js';
@@ -522,5 +536,153 @@ describe('崩溃档纯函数（位图与存储）', () => {
     expect(store.read({ levelCount: 0, fillableCountFor: () => 0 })).toBeNull();
     expect(inner.get(CRASH_KEY)).toBeNull();
     expect(store.write).toBeTypeOf('function');
+  });
+});
+
+describe('2026-12-15 漏洞修复与 BeadsShell 冷启续玩闭环', () => {
+  it('gridColors 保真：错位珠取走并归位正确色后，崩溃恢复不会退回初盘错位珠', () => {
+    const inner = newStorage();
+    // 真实装配（noAssemble: false ⇒ 棋盘初盘含错位珠）
+    const h1 = createBeadsHarness({
+      noAssemble: false,
+      levels: [LEVELS[0]!],
+      saveKey: SAVE_KEY,
+      storage: inner,
+    });
+
+    // 找一颗错位格，直接模拟将其改置为目标色（等价于取走错位珠后归位正确珠）
+    const gInternals = (h1.game as unknown as { _grid: { rows: number; cols: number; cell(r: number, c: number): { void: boolean; state: string; colorIdx: number; beadColorIdx: number } | undefined; clearCell(r: number, c: number): boolean; fill(r: number, c: number, cIdx?: number): boolean; misplacedCount: number } })._grid;
+    expect(gInternals.misplacedCount).toBeGreaterThan(0);
+    let targetR = -1;
+    let targetC = -1;
+    let targetColor = 0;
+    for (let r = 0; r < gInternals.rows && targetR < 0; r += 1) {
+      for (let c = 0; c < gInternals.cols; c += 1) {
+        const cell = gInternals.cell(r, c);
+        if (cell && !cell.void && cell.state === 'filled' && cell.beadColorIdx !== cell.colorIdx) {
+          targetR = r;
+          targetC = c;
+          targetColor = cell.colorIdx;
+          break;
+        }
+      }
+    }
+    expect(targetR).toBeGreaterThanOrEqual(0);
+    const beforeMisplaced = gInternals.misplacedCount;
+    gInternals.clearCell(targetR, targetC);
+    gInternals.fill(targetR, targetC, targetColor);
+    expect(gInternals.misplacedCount).toBe(beforeMisplaced - 1);
+
+    h1.game.onPause();
+
+    const h2 = createBeadsHarness({
+      noAssemble: false,
+      levels: [LEVELS[0]!],
+      saveKey: SAVE_KEY,
+      storage: inner,
+    });
+    const g2 = (h2.game as unknown as { _grid: typeof gInternals })._grid;
+    const restoredCell = g2.cell(targetR, targetC)!;
+    expect(restoredCell.state).toBe('filled');
+    expect(restoredCell.beadColorIdx).toBe(targetColor);
+    expect(g2.misplacedCount).toBe(beforeMisplaced - 1);
+  });
+
+  it('TTL 过期守卫：超过 24h 的快照被静默丢弃，24h 内正常恢复', () => {
+    const base = 1_700_000_000_000;
+    const ctxValid = { levelCount: 1, fillableCountFor: () => 30, nowMs: base + CRASH_SNAPSHOT_TTL_MS - 1000 };
+    const ctxExpired = { levelCount: 1, fillableCountFor: () => 30, nowMs: base + CRASH_SNAPSHOT_TTL_MS + 1000 };
+    const payload = {
+      version: 1,
+      writtenAtMs: base,
+      mode: 'normal',
+      levelIndex: 0,
+      gridFilled: '1'.repeat(30),
+      traySlots: Array.from({ length: TRAY_BASE_SLOTS }, () => ({ colorIdx: 0 })),
+      trayExpanded: false,
+      remaining: 100,
+      timeTotal: 300,
+      spawnAcc: 0,
+      spawnInterval: 4,
+    };
+    expect(parseCrashSnapshot(payload, ctxValid).snapshot).not.toBeNull();
+    expect(parseCrashSnapshot(payload, ctxExpired).snapshot).toBeNull();
+  });
+
+  it('BeadsShell 冷启续玩：杀进程重开弹 resume-confirm；继续不重复扣心；放弃清档不退心', () => {
+    const inner = newStorage();
+    const lv = simpleTestLevel();
+    const makeShell = (): BeadsShell => {
+      const plat = new NodePlatform({ width: 750, height: 1334, pixelRatio: 2 });
+      const services: GameServices = {
+        events: new EventBus<EventMap>(),
+        input: new InputManager(),
+        storage: inner,
+        audio: new AudioScheduler(new NullAudioBackend()),
+        rng: createRng('crash-shell-test'),
+        viewport: new Viewport(750, 1334),
+        assets: new NullAssetProvider(),
+        platform: plat.info,
+        rewardedAd: {
+          load() {},
+          isReady: () => false,
+          show() {},
+          onRewarded: () => () => {},
+          onClose: () => () => {},
+          onError: () => () => {},
+          destroy() {},
+        },
+      };
+      const shell = new BeadsShell({
+        clock: () => 1_700_000_000_000,
+        initialScreen: 'menu',
+        play: { levels: [lv], noBootAssembly: true, saveKey: SAVE_KEY },
+        metaKey: 'wxgame.beads.test.crash.meta',
+      });
+      shell.init(services);
+      return shell;
+    };
+
+    // 1. 首次启动进主菜单 → 点开始游戏（扣 1 心）→ 局中切后台写崩溃快照
+    const s1 = makeShell();
+    expect(s1.screen).toBe('menu');
+    const staminaStart = s1.meta!.stamina;
+    // 走私有一致性入口开始第 1 关
+    (s1 as unknown as { _startLevel(i: number): boolean })._startLevel(0);
+    expect(s1.screen).toBe('play');
+    expect(s1.meta!.stamina).toBe(staminaStart - 1);
+    s1.onPause();
+    expect(crashRaw(inner)).not.toBeNull();
+
+    // 2. 模拟杀进程重开：落主菜单并自动弹出 resume-confirm
+    const s2 = makeShell();
+    expect(s2.screen).toBe('menu');
+    expect(s2.overlay).toBe('resume-confirm');
+
+    // 点「继续上一局」（resume-ok）→ 不重复扣心、切回 play 且停在 paused
+    const okBtn = metaLayout('resume-confirm').buttons.find((b) => b.id === 'resume-ok')!;
+    const okCx = okBtn.box.x + okBtn.box.w / 2;
+    const okCy = okBtn.box.y + okBtn.box.h / 2;
+    s2.tapMeta(okCx, okCy);
+    expect(s2.screen).toBe('play');
+    expect(s2.play.phase).toBe('paused');
+    expect(s2.meta!.stamina).toBe(staminaStart - 1);
+
+    // 3. 若选「放弃」（resume-cancel）→ 清快照、关弹窗留在 menu、不退还体力
+    s2.onPause();
+    const s3 = makeShell();
+    expect(s3.overlay).toBe('resume-confirm');
+    const cancelBtn = metaLayout('resume-confirm').buttons.find((b) => b.id === 'resume-cancel')!;
+    const cCx = cancelBtn.box.x + cancelBtn.box.w / 2;
+    const cCy = cancelBtn.box.y + cancelBtn.box.h / 2;
+    s3.tapMeta(cCx, cCy);
+    expect(s3.screen).toBe('menu');
+    expect(s3.overlay).toBe('none');
+    expect(crashRaw(inner)).toBeNull();
+    expect(s3.meta!.stamina).toBe(staminaStart - 1);
+
+    // 4. 再次冷启不再弹出
+    const s4 = makeShell();
+    expect(s4.overlay).toBe('none');
   });
 });

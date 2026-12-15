@@ -38160,17 +38160,17 @@
     },
     {
       "path": "games/beads/design/proposals/in-level-snapshot.md",
-      "tokens": 5165,
-      "lines": 236,
-      "sha256": "dcf49846a093b8af7fd386aa09f81b3ab15d3f20de1a12287c00980f26fb0b12",
+      "tokens": 5374,
+      "lines": 237,
+      "sha256": "182de5d468690dc56d541f8c3ee7016ff8a8dbcbeaca99ab504f7c7ed39f7993",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§设计提案 · 局内崩溃恢复快照（In-level Snapshot）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 237,
-          "tokens": 5143,
+          "endLine": 238,
+          "tokens": 5352,
           "summary": "项目：games/beads · 版本 v0.1（全文未冻结） · 任务号 WXG-T-055（D-03）",
           "keywords": [
             "level",
@@ -38352,8 +38352,8 @@
           "anchor": "§9 变更记录",
           "level": 2,
           "startLine": 232,
-          "endLine": 237,
-          "tokens": 76,
+          "endLine": 238,
+          "tokens": 285,
           "summary": "v0.1 2026-09-14 初稿：字段语义、仅 onHide 写、BOOT 降级、另键 vs 同档子对象、6 条 [",
           "keywords": [
             "onHide",
@@ -45289,17 +45289,17 @@
     },
     {
       "path": "games/beads/design/ux/dialog-unified-spec.md",
-      "tokens": 2288,
-      "lines": 106,
-      "sha256": "a799475d2e2b10e9e9a3c4a8996cbd2bea01457cfd90958329ed997bc825e264",
+      "tokens": 2338,
+      "lines": 107,
+      "sha256": "8755f0f9280b319941d8e695535dd960300752605ee1143b05ef2b561c0c0f96",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§对话框统一规范（Dialog Unified Spec）· beads",
           "level": 1,
           "startLine": 1,
-          "endLine": 107,
-          "tokens": 2272,
+          "endLine": 108,
+          "tokens": 2322,
           "summary": "项目：games/beads（拼豆错位归位）",
           "keywords": [
             "Dialog",
@@ -45315,7 +45315,7 @@
           "level": 2,
           "startLine": 12,
           "endLine": 25,
-          "tokens": 437,
+          "tokens": 444,
           "summary": "所有对话框按交互性质分为三类，新建对话框必须先归类再定交互：",
           "keywords": [
             "✕",
@@ -45394,8 +45394,8 @@
           "anchor": "§6 现役对话框清单（Figma `672:93` 对齐表）",
           "level": 2,
           "startLine": 80,
-          "endLine": 107,
-          "tokens": 779,
+          "endLine": 108,
+          "tokens": 822,
           "summary": "M01 关卡详情 tall 原版主钮 有 允许 0.5 还原橱窗、星级/限时、道具槽+角标、橙色立体开始钮",
           "keywords": [
             "672:93",

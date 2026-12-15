@@ -40,7 +40,7 @@ import { UI_FONT } from './ui-theme.js';
 // `[WXG-T-1220 包 2 · Task 4.2]` 菜单侧好友榜遮罩前置到平级容器 `rank:scrim`（与 `{route.name}:scrim` 同族）。
 import { drawModalScrim } from './modal-frame.js';
 import { DIALOG_SCRIM, sampleDialogMotion, type MutableDialogMotionSample } from '../config/tuning/dialog.js';
-import { drawAnnouncementsPage, drawNoticeAlertPage, drawSigninPage } from './signin-content.js';
+import { drawAnnouncementsPage, drawNoticeAlertPage, drawResumeConfirmPage, drawSigninPage } from './signin-content.js';
 // WXG-T-363：装扮馆卡面画法单源 `skins-content`（卡热区仍进 `meta-layout` 的 `skinsLayout` ⇒ 画与撞同源）。
 import { drawSkinConfirmPage, drawSkinsPage, drawStaminaEmptyPage } from './skins-content.js';
 import {
@@ -166,6 +166,10 @@ const META_PAGES: Record<MetaOverlay, PageDraw> = {
     'notice-alert': (builder, data, palette, layout) => {
         drawNoticeAlertPage(builder, data, palette, layout);
     },
+    // `[2026-12-15]` 残局续玩确认弹窗（medium / B 类双钮：放弃 / 继续上一局）。
+    'resume-confirm': (builder, data, palette, layout) => {
+        drawResumeConfirmPage(builder, data, palette, layout);
+    },
 };
 
 /**
@@ -189,6 +193,7 @@ const BASE_PAGE: Record<MetaOverlay, MetaOverlay | null> = {
     // `[WXG-T-1265]` 公告 / 通用提示弹窗（叠主菜单 / 设置之上 ⇒ 底页主菜单）。
     announcements: null,
     'notice-alert': null,
+    'resume-confirm': null,
 };
 
 /**

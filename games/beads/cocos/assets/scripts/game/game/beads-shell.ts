@@ -408,6 +408,9 @@ export class BeadsShell implements Game {
         modalProgress: undefined as number | undefined,
         /** `[WXG-T-340]` 选关页空带大关名（每帧由 `_metaViewData` 按 `ARCS[页].title` 覆写）。 */
         chapterTitle: undefined as string | undefined,
+        resumeLevelName: undefined as string | undefined,
+        resumeRemainingSec: undefined as number | undefined,
+        resumeIsSprint: false,
         levelCount: 0,
         currentLevelIndex: 0,
         maxUnlockedLevel: 1,
@@ -1114,6 +1117,20 @@ export class BeadsShell implements Game {
                 this.play.switchBgmClip(AUDIO_CLIP_BGM); // [WXG-T-1201 · v2.20] 落菜单 ⇒ 曲1
             } else {
                 this.meta.spendStamina(STAMINA_START_COST); // 首局开局扣心（§3.14）
+            }
+        }
+        // `[2026-12-15]` 杀进程/掉线冷启残局承接：停留在主菜单时若检测到有效崩溃快照，
+        // 弹出 B 类确认窗「继续上一局 / 放弃」（不重复扣心；放弃则清档不退体力）。
+        if (this._phase.screen === 'menu') {
+            const pendingCrash = this.play.peekCrashSnapshot();
+            if (pendingCrash !== null) {
+                const v = this._viewData;
+                v.resumeIsSprint = pendingCrash.mode === 'sprint';
+                v.resumeRemainingSec = pendingCrash.remaining;
+                const lv = this._wallBaseLevels[pendingCrash.levelIndex];
+                v.resumeLevelName = lv?.name ?? `第 ${pendingCrash.levelIndex + 1} 关`;
+                this._phase.openModal('resume-confirm');
+                this._emitOverlay(true);
             }
         }
         // `[WXG-T-1163]` 真机压测抄录柄：仅调试许可环境挂载，线上包（debugAllowed=false）零挂载。
@@ -2122,6 +2139,18 @@ export class BeadsShell implements Game {
                 return true;
             case 'claim':
                 this.meta?.claimSignin();
+                return true;
+            case 'resume-ok':
+                this.play.restoreCrashSnapshot();
+                this._zenReturnToGallery = false;
+                this._phase.resetTo('play');
+                this._cancelPageFx();
+                this._emitOverlay(false);
+                return true;
+            case 'resume-cancel':
+                this.play.discardCrashSnapshot();
+                this._phase.close();
+                this._emitOverlay(false);
                 return true;
             default:
                 // toggle-* 与 PausePanelAction 同串值：复用 play 的设置 setter（两入口一致）。

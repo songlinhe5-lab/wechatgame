@@ -29,11 +29,11 @@ import type { UiRoute } from './ui-root';
 export type ShellScreen = 'play' | 'menu' | 'replay';
 
 /** 菜单侧覆盖层（与 `MetaOverlay` 的呈现侧取值一一对应）。 */
-export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty' | 'gallery' | 'gallery-card' | 'daily' | 'announcements' | 'notice-alert';
+export type MenuOverlay = 'levels' | 'signin' | 'settings' | 'skins' | 'skin-confirm' | 'level-detail' | 'stamina-empty' | 'gallery' | 'gallery-card' | 'daily' | 'announcements' | 'notice-alert' | 'resume-confirm';
 
 /** `[WXG-T-470/471/472]` 批 1：菜单侧覆盖层合法路由名（含 levels 页 + 弹窗；`[WXG-T-501]` 图鉴 / 本地榜下线）。 */
 const MENU_OVERLAY_NAMES: ReadonlySet<MetaOverlay> = new Set<MetaOverlay>([
-    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty', 'gallery', 'gallery-card', 'daily', 'announcements', 'notice-alert',
+    'none', 'levels', 'signin', 'settings', 'skins', 'skin-confirm', 'level-detail', 'stamina-empty', 'gallery', 'gallery-card', 'daily', 'announcements', 'notice-alert', 'resume-confirm',
 ]);
 
 /**
@@ -152,6 +152,8 @@ export class PhaseRouteBinder {
             announcements: { name: 'announcements', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'announcements') },
             // `[WXG-T-1265]` 通用提示弹窗（昵称违规回落「知道了」，叠设置弹窗之上）。
             'notice-alert': { name: 'notice-alert', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'notice-alert') },
+            /** 残局续玩确认弹窗（B 类：无 ✕、禁遮罩关闭，冷启检测到有效残局时弹出）。 */
+            'resume-confirm': { name: 'resume-confirm', kind: 'modal', ...dialogRouteScrim('normal', drawers.modalScrimProgress), draw: (b) => drawers.modal(b, 'resume-confirm') },
         };
         // `[WXG-T-440]` 相位面板路由（构造期一次建表；`draw` 与 `presenter` 同源，⛔ 两处真源）。
         const phaseRoute = (name: PhaseModal): UiRoute => ({

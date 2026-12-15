@@ -59,8 +59,8 @@ export type DialogTitleKey =
   | 'levelDetail' | 'levelSelect' | 'settings' | 'skins'
   | 'skinConfirmBuy' | 'skinConfirmEquip' | 'staminaEmpty'
   | 'signin' | 'gallery' | 'memorialCard' | 'dailyChallenge' | 'rank'
-  // `[WXG-T-1265]` 公告弹窗 / 通用提示弹窗（24 → 26 键）。
-  | 'announcements' | 'noticeAlert'
+  // `[WXG-T-1265]` 公告弹窗 / 通用提示弹窗 / 残局续玩确认（24 → 27 键）。
+  | 'announcements' | 'noticeAlert' | 'resumeConfirm'
   // 对局侧 6 弹窗 + 放弃确认子框 → 10 key（过关 / 全通关按档拆键）
   | 'pause' | 'failTimeout' | 'giveUpConfirm'
   | 'clear' | 'clearZen' | 'clearDaily'
@@ -82,7 +82,7 @@ export const DIALOG_TITLE_TEXTURES: Readonly<Record<DialogTitleKey, string>> = {
   levelDetail: '', levelSelect: '', settings: '', skins: '',
   skinConfirmBuy: '', skinConfirmEquip: '', staminaEmpty: '',
   signin: '', gallery: '', memorialCard: '', dailyChallenge: '', rank: '',
-  announcements: '', noticeAlert: '',
+  announcements: '', noticeAlert: '', resumeConfirm: '',
   pause: '', failTimeout: '', giveUpConfirm: '',
   clear: '', clearZen: '', clearDaily: '',
   finishAll: '', finishChapter: '',
@@ -103,7 +103,7 @@ export const DIALOG_TITLE_BOX: Readonly<Record<DialogTitleKey, { readonly w: num
   skinConfirmBuy: { w: 0, h: 0 }, skinConfirmEquip: { w: 0, h: 0 }, staminaEmpty: { w: 0, h: 0 },
   signin: { w: 0, h: 0 }, gallery: { w: 0, h: 0 }, memorialCard: { w: 0, h: 0 },
   dailyChallenge: { w: 0, h: 0 }, rank: { w: 0, h: 0 },
-  announcements: { w: 0, h: 0 }, noticeAlert: { w: 0, h: 0 },
+  announcements: { w: 0, h: 0 }, noticeAlert: { w: 0, h: 0 }, resumeConfirm: { w: 0, h: 0 },
   pause: { w: 0, h: 0 }, failTimeout: { w: 0, h: 0 }, giveUpConfirm: { w: 0, h: 0 },
   clear: { w: 0, h: 0 }, clearZen: { w: 0, h: 0 }, clearDaily: { w: 0, h: 0 },
   finishAll: { w: 0, h: 0 }, finishChapter: { w: 0, h: 0 },

@@ -22,7 +22,7 @@ import type { MetaLayout, MetaViewData } from './meta-types';
 import { label } from './meta-widgets';
 import { frameFont, frameLen, frameX, frameY, type ModalFrameGeometry } from './modal-frame';
 import type { BeadsPalette } from './palette';
-import { UI_FONT } from './ui-theme';
+import { formatTime, UI_FONT } from './ui-theme';
 import {
     BTN_YELLOW_HIGHLIGHT_FILL,
     BTN_YELLOW_HIGHLIGHT_STROKE,
@@ -364,4 +364,68 @@ export function drawNoticeAlertPage(
         progress: data.modalProgress,
         reduceMotion: data.reduceMotion,
     }, drawNoticeContentLeg);
+}
+
+// ───────────────────────────── `[2026-12-15]` 残局续玩确认弹窗（B 类双钮）
+
+let _resumeData: MetaViewData | null = null;
+const _resumeBtns: MutableDialogButtonSpec[] = [
+    { label: '放弃', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.button },
+    { label: '继续上一局', variant: 'confirm', highlighted: true, pressed: false, font: UI_FONT.button },
+];
+
+function drawResumeContentLeg(builder: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
+    const d = _resumeData as MetaViewData;
+    const cx = content.x + content.w / 2;
+    const cy = content.y + content.h / 2;
+    const modeLabel = d.resumeIsSprint
+        ? '冲刺模式'
+        : (d.resumeLevelName !== undefined && d.resumeLevelName !== '' ? d.resumeLevelName : '上一局');
+    const timeStr = d.resumeRemainingSec !== undefined ? `（剩余 ${formatTime(d.resumeRemainingSec)}）` : '';
+    builder.text(cx, cy + frameLen(geo, 30), '检测到未完成的对局，是否继续？', {
+        fill: WOOD_CONTENT_TEXT,
+        font: frameFont(geo, UI_FONT.label),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+    builder.text(cx, cy - frameLen(geo, 16), `${modeLabel}${timeStr}`, {
+        fill: ANN_BODY_INK,
+        font: frameFont(geo, UI_FONT.plateSub),
+        align: 'center',
+        baseline: 'middle',
+        shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
+    });
+    builder.text(cx, cy - frameLen(geo, 58), '继续无需重复消耗体力；放弃将清除残局', {
+        fill: ANN_BODY_INK,
+        font: frameFont(geo, UI_FONT.cell),
+        align: 'center',
+        baseline: 'middle',
+    });
+}
+
+/**
+ * 残局续玩确认弹窗整页（`resume-confirm`）：`medium` 模版 / B 类双钮（无 ✕、禁遮罩关闭）。
+ */
+export function drawResumeConfirmPage(
+    builder: RenderModelBuilder,
+    data: MetaViewData,
+    palette: BeadsPalette,
+    layout: MetaLayout,
+): void {
+    _resumeData = data;
+    const cancelBtn = layout.buttons[0];
+    const okBtn = layout.buttons[1];
+    _resumeBtns[0]!.pressed = cancelBtn !== undefined && data.pressed === cancelBtn;
+    _resumeBtns[1]!.pressed = okBtn !== undefined && data.pressed === okBtn;
+    drawDialogTemplate(builder, palette, computeDialogLayout('medium', 2, false), {
+        titleKey: 'resumeConfirm',
+        title: '继续游戏',
+        buttons: _resumeBtns,
+        contentFrame: true,
+        clipContent: true,
+        modalState: data.modalState,
+        progress: data.modalProgress,
+        reduceMotion: data.reduceMotion,
+    }, drawResumeContentLeg);
 }

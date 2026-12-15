@@ -28,6 +28,8 @@ import type { Storage } from '@wxgame/framework';
 /** 另键（提案 §5 方案 A）。终稿归代码，此处为落码值。 */
 export const CRASH_KEY = 'wxgame.beads.crash.v1';
 export const CRASH_VERSION = 1;
+/** 崩溃快照有效期（24 小时）：超时自动丢弃，防陈年残局打扰回流玩家。 */
+export const CRASH_SNAPSHOT_TTL_MS = 24 * 60 * 60 * 1000;
 
 export type CrashMode = 'normal' | 'sprint';
 export type CrashPauseIntent = 'manual' | 'system';
@@ -79,6 +81,12 @@ export interface CrashSnapshot {
   readonly pauseIntent: CrashPauseIntent;
   /** 只覆盖**可填格**的位串，行主序；`'0'` = empty，`'1'` = filled。 */
   readonly gridFilled: string;
+  /**
+   * `[2026-12-15]` 可填格实际珠色（行主序，`0` = empty，`>0` = `beadColorIdx`）。
+   * 修复仅靠 `gridFilled` 恢复时「玩家已归位珠子被初盘错位珠覆盖」的守恒漏洞；
+   * 缺省兼容老 v1 快照。
+   */
+  readonly gridColors?: readonly number[];
   readonly traySlots: readonly CrashTraySlot[];
   readonly trayExpanded: boolean;
   readonly traySelected: number;
@@ -128,6 +136,8 @@ export interface CrashContext {
     readonly levelIndex: number;
     readonly stageIndex: number;
   }) => number;
+  /** 可选当前时间戳（ms），供 TTL 过期判定与单测注入；缺省走 `Date.now()`。 */
+  readonly nowMs?: number;
 }
 
 /** 读档结果：`snapshot === null` 时 `reason` 说明丢弃原因（仅供 logger，玩家无感）。 */
@@ -311,6 +321,24 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
     }
 
     const writtenAtMs = finiteNumber(raw['writtenAtMs']) ?? 0;
+    const nowMs = ctx.nowMs ?? Date.now();
+    if (writtenAtMs > 0 && nowMs - writtenAtMs > CRASH_SNAPSHOT_TTL_MS) {
+      return bad(`快照已过期（age=${Math.floor((nowMs - writtenAtMs) / 1000)}s）`);
+    }
+
+    let gridColors: number[] | undefined;
+    if (raw['gridColors'] !== undefined) {
+      const rawColors = raw['gridColors'];
+      if (!Array.isArray(rawColors) || rawColors.length !== fillable) {
+        return bad(`gridColors 长度不符（应为 ${fillable}）`);
+      }
+      gridColors = [];
+      for (let i = 0; i < rawColors.length; i += 1) {
+        const c = nonNegInt(rawColors[i]);
+        if (c === null) return bad('gridColors 元素非非负整数');
+        gridColors.push(c);
+      }
+    }
     const pauseIntent = raw['pauseIntent'] === 'manual' ? 'manual' : 'system';
     const spawnFullReported = raw['spawnFullReported'] === true;
 
@@ -334,6 +362,7 @@ export function parseCrashSnapshot(raw: unknown, ctx: CrashContext): CrashReadRe
         levelIndex,
         pauseIntent,
         gridFilled: raw['gridFilled'] as string,
+        ...(gridColors !== undefined ? { gridColors } : {}),
         traySlots,
         trayExpanded,
         traySelected,

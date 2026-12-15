@@ -95,6 +95,19 @@ export class CrashSnapshotIO {
   }
 
   /**
+   * 仅读取并校验快照（不装配、不切态）；损坏或过期由 `store.read` 自动清除。
+   * 供主菜单壳层启动时判断是否弹出「继续上一局」确认窗。
+   */
+  peek(): CrashSnapshot | null {
+    const store = this._store;
+    if (!store) return null;
+    return store.read({
+      levelCount: this._host.levels.length,
+      fillableCountFor: (spec) => this.fillableCountFor(spec.mode, spec.levelIndex, spec.stageIndex),
+    });
+  }
+
+  /**
    * BOOT 恢复（提案 §4）：校验通过则装配局内态并**停在 PAUSED**，返回 true；
    * 否则返回 false，由 `BeadsGame._boot()` 走常规新局（坏档已被 `read()` 清掉）。
    */
@@ -142,12 +155,17 @@ export class CrashSnapshotIO {
     const tray = h.tray;
 
     // 只收**可填格**：`locked`（x）与 `.` void 由图案重建，禁止另存（防双真源）。
+    // `[2026-12-15]` 同步记录 `gridColors`（实际 `beadColorIdx`，0 = empty），
+    // 确保玩家已归位的珠子恢复后不会被初盘错位珠覆盖。
     const filled: boolean[] = [];
+    const gridColors: number[] = [];
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
         const cell = grid.cell(r, c);
         if (!cell || cell.void || cell.state === 'locked') continue;
-        filled.push(cell.state === 'filled');
+        const isFilled = cell.state === 'filled';
+        filled.push(isFilled);
+        gridColors.push(isFilled ? cell.beadColorIdx : 0);
       }
     }
 
@@ -173,6 +191,7 @@ export class CrashSnapshotIO {
       levelIndex: h.levelIndex,
       pauseIntent: h.pauseIntent ?? 'system',
       gridFilled: encodeFilledBits(filled),
+      gridColors,
       traySlots,
       trayExpanded: tray.expanded,
       traySelected: tray.selectedSlot,
@@ -245,13 +264,21 @@ export class CrashSnapshotIO {
     // 盘恒回初盘（中局进度重置；夹具因 `noAssemble` 空盘装配而从未暴露）。现补清腿：
     // `'0'` 走 `clearCell`（恢复专用无条件出边，初盘就位珠也合法清）⇒ 位图忠实盖回。
     const grid = h.grid;
+    const colors = snapshot.gridColors;
     let k = 0;
     for (let r = 0; r < grid.rows; r++) {
       for (let c = 0; c < grid.cols; c++) {
         const cell = grid.cell(r, c);
         if (!cell || cell.void || cell.state === 'locked') continue;
-        if (bits[k]) grid.fill(r, c);
-        else grid.clearCell(r, c);
+        if (colors !== undefined) {
+          const targetColor = colors[k]!;
+          if (targetColor === 0) grid.clearCell(r, c);
+          else if (cell.state === 'empty') grid.fill(r, c, targetColor);
+          else if (cell.beadColorIdx !== targetColor) grid.setBead(r, c, targetColor);
+        } else {
+          if (bits[k]) grid.fill(r, c);
+          else grid.clearCell(r, c);
+        }
         k += 1;
       }
     }
