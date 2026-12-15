@@ -16878,3 +16878,10 @@ tick 18.1  引 3.5  空 16.4 ms
   - `sfx_time_bonus`（**365.0 ms** / 1.8 KB b64 / 15.7 KB PCM）：`+Xs` 飞钟命中闹钟清亮上行双音钢片琴「叮-叮」（D5→G5）；
   - `sfx_new_best`（**1020.2 ms** / 4.4 KB b64 / 43.9 KB PCM）：结算新纪录扎实木印章盖定 + 四音铝板琴/马林巴凯旋和弦（G 大调）。
 - **预算与机验**：全 29 条 SFX 实录轨 100% 全长保留，实测 base64 = **`95.6 KB / 120 KB`**（余 24.4 KB）、估算解码 PCM = **`936.4 KB / 1228.8 KB`**（余 292.4 KB）；`framework:sync` 同步 Cocos 镜像、`check:frozen-values` OK、音频 4 套件 **109/109 PASS**（含 S8 `CORE_RITUAL` 与 S9 截伤门）、全仓 `pnpm run verify` 26/26 全绿。
+
+## WXG-T-1294
+
+- **名称**：阶段2感官升级包D2：暖木卷帘进关转场、微动效与48×48终验 · **状态**：🔄 规划就绪（2026-12-15，Base `7764064d`）
+- **收编范围**：阶段 2（`2.8`）收官工程包，承接 `WXG-T-1291`（包 D1 一轮盲审 PASS）之后收编 `WXG-T-1282`（`J4-3` 余项：110ms 取消选中缓落 + 220ms 托盘扩容抽屉展开）+ 380ms 暖木亚麻卷帘进关轻转场（直接消费 `WXG-T-1292` 方案 B `ui_curtain_linen.jpg`）+ `WXG-T-1283`（`JV-1`：`beads-ux03-bench.mjs` 扩展 `C4` 全感官满载压测 + 专项频闪/性能守卫）+ `WXG-T-1284`（`JV-2`：`production/qa/beads/phase2-juice-device-acceptance.md` 2.8 全阶段统一真机终验卡）+ 顺收包 D1 `P2-1`（`serve-harness.mjs` `/play-assets/` + `dev/harness/main.ts` 4 键真图映射）、`P2-2`（`CrashSnapshot` 增可选 `runFlowScore?: number` 保值）与 `P2-3`（4 处注释 `v2.26→v2.27`）。
+- **核心红线**：零改动 `packages/framework/**`、零改动 `systems-index.md §3`、零新增 `games/beads/src/**/*.ts`、零手改 `.meta`、全部 11 态 UI 金样与 12 封箱零漂移（`ui-golden-scenes.ts` 仅 `play` 态沿 `WXG-T-314` 先例推过 `LEVEL_ENTER_CURTAIN_MS` 取静息帧）。
+- **规划交付**：`production/specs/beads-phase2-transition-polish-and-perf-verify/{spec,tasks,checklist}.md`，待执行端施工并经 `wxgame-handoff-review` 盲审 PASS 后统一开展 2.8 全阶段真机验证。

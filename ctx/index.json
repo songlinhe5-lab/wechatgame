@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "41147ae506d53318bcaaf9dbcfd5be3ee00e9321d6d4ce69b0e884f90ae55461",
+      "sha256": "0df997469729a2dc866850be606a7a112e4709eda9734b1c75306f70d7b46bbd",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 600913 16880 normal",
+          "summary": "1 production/TASKS-DETAIL.md 601340 16887 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "1c5e3a543053a4ba6477623850aa93d51b0b87f9c050515ce35573a65ccce48b",
+      "sha256": "75f14e24687429a86f5a8d82e960ee15db38c362cf98328aad37f338bb322d27",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 565 行 / 182944 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 566 行 / 183337 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+566 · §待排（backlog，无号，立项时领取…=536+31",
+          "summary": "§WXG 任务台账（SSOT）=1+567 · §待排（backlog，无号，立项时领取…=537+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 16880 行 / 600913 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 16887 行 / 601340 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16881 · §WXG-T-1271=16709+17 · §WXG-",
+          "tokens": 129,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+16888 · §WXG-T-1272=16726+20 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81897,17 +81897,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 600913,
-      "lines": 16880,
-      "sha256": "2e3e86546901954ee6b5ffe477e228a2635c773fe95622e8a36d67f1256b41e7",
+      "tokens": 601340,
+      "lines": 16887,
+      "sha256": "5764cd8b2784ce94d06e4aef58b5b7dc55f5f84f7e8b3197e13661199f8475be",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 16881,
-          "tokens": 600897,
+          "endLine": 16888,
+          "tokens": 601323,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102680,22 +102680,33 @@
           "keywords": [
             "WXG"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1294",
+          "level": 2,
+          "startLine": 16882,
+          "endLine": 16888,
+          "tokens": 423,
+          "summary": "名称：阶段2感官升级包D2：暖木卷帘进关转场、微动效与48×48终验 · 状态：🔄 规划就绪（2026-12-15，B",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 182944,
-      "lines": 565,
-      "sha256": "dc7aa298cc8942816c450708105c81ea9d1775ee910c456450a564e3be250950",
+      "tokens": 183337,
+      "lines": 566,
+      "sha256": "1c04e0862169379a9626be2728403559bfc6390e5500f917d07a5f1fcc7441d4",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 566,
-          "tokens": 182936,
+          "endLine": 567,
+          "tokens": 183328,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102708,8 +102719,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 536,
-          "endLine": 566,
+          "startLine": 537,
+          "endLine": 567,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -105614,9 +105625,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-gameplay-juice-upgrade.md",
-      "tokens": 8342,
+      "tokens": 8390,
       "lines": 216,
-      "sha256": "9a5f1f5d5131f49caf8eb924910adc381f6855346a54a65ac5bd87c0b210b5fc",
+      "sha256": "7977f0182439aac88fd595b1329f9273f04f1de0797964781b99054c9f95bff1",
       "tier": "normal",
       "sections": [
         {
@@ -105624,7 +105635,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 217,
-          "tokens": 8311,
+          "tokens": 8359,
           "summary": "项目：games/beads · 性质：阶段 2 核心玩法打磨增量规划与已拍板口径正本（§3 冻结常量变更仍须走变更单）",
           "keywords": [
             "§3",
@@ -105838,7 +105849,7 @@
           "level": 2,
           "startLine": 194,
           "endLine": 206,
-          "tokens": 887,
+          "tokens": 935,
           "summary": "结合 2026-12-14-beads-phase1-launch-roadmap.md 阶段 2 当前进度（WXG-T",
           "keywords": [
             "beads",
@@ -105869,9 +105880,9 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 4457,
+      "tokens": 4511,
       "lines": 101,
-      "sha256": "9c3f3eccaa78e40df38f0ae9e6380b57ccbad2de6a41ad66d6675061ae3204e0",
+      "sha256": "bdd8f19f1dfd454886043c2e058d1e01b0130bd25d26bc5e6d2937f240268f6e",
       "tier": "normal",
       "sections": [
         {
@@ -105879,7 +105890,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 102,
-          "tokens": 4434,
+          "tokens": 4488,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -105920,7 +105931,7 @@
           "level": 2,
           "startLine": 47,
           "endLine": 95,
-          "tokens": 3008,
+          "tokens": 3062,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -105966,7 +105977,7 @@
           "level": 3,
           "startLine": 61,
           "endLine": 78,
-          "tokens": 1803,
+          "tokens": 1857,
           "summary": "[x] 2.1 WXG-T-1270（Part A · WXG-T-1228 落码批） 〔P0 · S · 工程〕道具价",
           "keywords": [
             "WXG",
@@ -147154,6 +147165,488 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/checklist.md",
+      "tokens": 1050,
+      "lines": 35,
+      "sha256": "65d464ee81ef5b7ae62c39506128bdc6d163ae8146f646df0bd9b5bd96e6a7b7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 阶段 2 感官升级包 D2——暖木卷帘进关轻转场、微动效收口与 48×48 全感官终验",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 36,
+          "tokens": 1014,
+          "summary": "关联：production/specs/beads-phase2-transition-polish-and-perf-",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "phase2",
+            "transition"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 12,
+          "tokens": 339,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（1 拷入贴图 + 1 新增专项测试 + 1 新增真机",
+          "keywords": [
+            "§4",
+            "spec",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5、§3.8 与性能）",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 19,
+          "tokens": 186,
+          "summary": "[ ] L1：未手工编辑或新增任何 .scene / .prefab / .meta；零新增 games/beads/s",
+          "keywords": [
+            "§3.8",
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 27,
+          "tokens": 159,
+          "summary": "[ ] tests/phase2-transition-polish-and-perf.test.ts 覆盖 S1–S5",
+          "keywords": [
+            "tests",
+            "phase2",
+            "transition",
+            "polish",
+            "and",
+            "perf"
+          ]
+        },
+        {
+          "anchor": "§4 镜像同步与 2.8 统一真机人工门 `[R]`",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 31,
+          "tokens": 96,
+          "summary": "[ ] 已执行 pnpm run framework:sync 且 pnpm run framework:sync:ch",
+          "keywords": [
+            "[R]",
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "镜像同步与"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后由盲审端执行）",
+          "level": 2,
+          "startLine": 32,
+          "endLine": 36,
+          "tokens": 131,
+          "summary": "[ ] production/TASKS.md、production/TASKS-DETAIL.md、productio",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "productio",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/spec.md",
+      "tokens": 5276,
+      "lines": 182,
+      "sha256": "3760c920cd681fee08c2cc3439d11b609ded49d3b18c8bdfd47fc00b9f2929cb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Spec: 阶段 2 感官升级包 D2——暖木卷帘进关轻转场、微动效收口与 48×48 全感官终验",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 183,
+          "tokens": 5241,
+          "summary": "Feature: beads-phase2-transition-polish-and-perf-verify",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "phase2",
+            "transition",
+            "polish"
+          ]
+        },
+        {
+          "anchor": "§1 背景与收口目标",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 30,
+          "tokens": 590,
+          "summary": "包 A（WXG-T-1285）、包 B（WXG-T-1286）、包 C（WXG-T-1290）、前置资产批（WXG-T-",
+          "keywords": [
+            "WXG",
+            "背景与收口目"
+          ]
+        },
+        {
+          "anchor": "§2 架构边界与铁律约束",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 40,
+          "tokens": 288,
+          "summary": "L1：零新增/编辑 .scene / .prefab / .meta（ui_curtain_linen.jpg 原样拷入",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "ui_curtain_linen",
+            "jpg",
+            "架构边界与铁"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 113,
+          "tokens": 2406,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 呈现层常量与纹理键（不进 `systems-index §3`）",
+          "level": 3,
+          "startLine": 43,
+          "endLine": 51,
+          "tokens": 124,
+          "summary": "games/beads/src/config/tuning/dialog.ts — DIALOG_CONTENT_TEX",
+          "keywords": [
+            "systems-index §3",
+            "§3",
+            "systems",
+            "index",
+            "games",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§3.2 零分配纯函数（`games/beads/src/view/scene-vfx.ts`）",
+          "level": 3,
+          "startLine": 52,
+          "endLine": 59,
+          "tokens": 346,
+          "summary": "1. curtainSlideFraction(progress: number, reduceMotion: bool",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "scene",
+            "vfx"
+          ]
+        },
+        {
+          "anchor": "§3.3 快照分片、FX 状态与触发契约",
+          "level": 3,
+          "startLine": 60,
+          "endLine": 83,
+          "tokens": 710,
+          "summary": "games/beads/src/game/state.ts & games/beads/src/game/snapsho",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "game",
+            "state",
+            "snapsho"
+          ]
+        },
+        {
+          "anchor": "§3.4 视图渲染契约（`games/beads/src/view/play-page.ts`）",
+          "level": 3,
+          "startLine": 84,
+          "endLine": 98,
+          "tokens": 643,
+          "summary": "1. 进关亚麻卷帘 drawLevelEnterCurtain(builder, snap)：置于 drawPlayPa",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "play",
+            "page"
+          ]
+        },
+        {
+          "anchor": "§3.5 P2-1 / P2-2 与 `JV-1` / `JV-2` 契约",
+          "level": 3,
+          "startLine": 99,
+          "endLine": 113,
+          "tokens": 498,
+          "summary": "P2-1（Cocos + Harness 双腿 4 键齐全）：",
+          "keywords": [
+            "JV-1",
+            "JV-2",
+            "Cocos",
+            "Harness",
+            "契约"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 114,
+          "endLine": 159,
+          "tokens": 655,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增（3 件，零新增 `games/beads/src/**/*.ts`，零新增 `.meta`）",
+          "level": 3,
+          "startLine": 116,
+          "endLine": 120,
+          "tokens": 78,
+          "summary": "games/beads/cocos/assets/textures/ui_curtain_linen.jpg（自 gam",
+          "keywords": [
+            "games/beads/src/**/*.ts",
+            ".meta",
+            "games",
+            "beads",
+            "src",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 121,
+          "endLine": 150,
+          "tokens": 422,
+          "summary": "源码（最多 14 件，由 pnpm run framework:sync 自动同步对应 Cocos 镜像，零新增 src",
+          "keywords": [
+            "pnpm",
+            "run",
+            "framework",
+            "sync",
+            "Cocos",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§⛔ 严禁触碰",
+          "level": 3,
+          "startLine": 151,
+          "endLine": 159,
+          "tokens": 120,
+          "summary": "packages/framework/",
+          "keywords": [
+            "packages",
+            "framework",
+            "严禁触碰"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope",
+          "level": 2,
+          "startLine": 160,
+          "endLine": 167,
+          "tokens": 124,
+          "summary": "不改动 packages/framework 的 BlitCommand 接口（右帘对称绘制用现有 blit/程序化饰条",
+          "keywords": [
+            "Out",
+            "Scope",
+            "packages",
+            "framework",
+            "BlitCommand",
+            "blit"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 168,
+          "endLine": 183,
+          "tokens": 692,
+          "summary": "1. S1 · 380ms 暖木亚麻卷帘进关转场与双腿/退化：",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase2-transition-polish-and-perf-verify/tasks.md",
+      "tokens": 2396,
+      "lines": 63,
+      "sha256": "562b7637bf710a53c519fe66892099980d31db6a778501fe27ee58beed1adcea",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 阶段 2 感官升级包 D2——暖木卷帘进关轻转场、微动效收口与 48×48 全感官终验",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 64,
+          "tokens": 2361,
+          "summary": "执行端启动指令（可直接复制给 Trae / Qoder / Cursor / CodeBuddy）：",
+          "keywords": [
+            "Tasks",
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "阶段"
+          ]
+        },
+        {
+          "anchor": "§Task 1：拷入亚麻卷帘贴图 + 补齐 P2-1/P2-2/P2-3（双宿主 4 键 + 崩溃流分保值）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 18,
+          "tokens": 447,
+          "summary": "[ ] T1.1 · 拷入 ui_curtain_linen.jpg 并完成 Cocos + Harness 4 键双登",
+          "keywords": [
+            "Task",
+            "ui_curtain_linen",
+            "jpg",
+            "Cocos",
+            "Harness",
+            "拷入亚麻卷帘"
+          ]
+        },
+        {
+          "anchor": "§Task 2：呈现层常量、零分配纯函数与快照/FX 槽位扩展",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 27,
+          "tokens": 284,
+          "summary": "[ ] T2.1 · 呈现层动效常量与 5 个纯函数",
+          "keywords": [
+            "Task",
+            "呈现层常量",
+            "零分配纯函数",
+            "与快照",
+            "槽位扩展"
+          ]
+        },
+        {
+          "anchor": "§Task 3：玩法与壳层触发接线（进关卷帘 / 取消缓落 / 托盘抽屉展开）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 33,
+          "tokens": 199,
+          "summary": "[ ] T3.1 · BeadsGame 与 BeadsShell 接线",
+          "keywords": [
+            "Task",
+            "BeadsGame",
+            "BeadsShell",
+            "玩法与壳层触",
+            "发接线",
+            "进关卷帘"
+          ]
+        },
+        {
+          "anchor": "§Task 4：对局视图渲染（亚麻卷帘 + 110ms 缓落 + 220ms 托盘抽屉）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 39,
+          "tokens": 192,
+          "summary": "[ ] T4.1 · play-page.ts 接入三项表现与 reduceMotion 退化",
+          "keywords": [
+            "Task",
+            "play",
+            "page",
+            "reduceMotion",
+            "对局视图渲染",
+            "亚麻卷帘"
+          ]
+        },
+        {
+          "anchor": "§Task 5：`JV-1` 48×48 全感官压测、专项单测与随迁同步",
+          "level": 2,
+          "startLine": 40,
+          "endLine": 48,
+          "tokens": 413,
+          "summary": "[ ] T5.1 · 扩展 beads-ux03-bench.mjs C4 全感官满载通道并实跑取证",
+          "keywords": [
+            "JV-1",
+            "Task",
+            "beads",
+            "ux03",
+            "bench",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§Task 6：编写 `JV-2` 2.8 全阶段统一真机终验卡 + 同步镜像与全仓门禁",
+          "level": 2,
+          "startLine": 49,
+          "endLine": 55,
+          "tokens": 242,
+          "summary": "[ ] T6.1 · 落盘 JV-2（WXG-T-1284）2.8 统一真机终验卡",
+          "keywords": [
+            "JV-2",
+            "Task",
+            "WXG",
+            "编写",
+            "全阶段统一真",
+            "机终验卡"
+          ]
+        },
+        {
+          "anchor": "§Task 7：勾选清单并提交推送",
+          "level": 2,
+          "startLine": 56,
+          "endLine": 61,
+          "tokens": 106,
+          "summary": "[ ] 勾选本文件 Task 1–6 与 checklist.md §1–§4（保留 §4 [R] 与 §5 盲审收口未",
+          "keywords": [
+            "§1",
+            "§4",
+            "§5",
+            "Task",
+            "checklist",
+            "勾选清单并提"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 62,
+          "endLine": 64,
+          "tokens": 22,
+          "summary": "(由盲审端在发现缺陷时追加 T-Fix-01..N，当前为空)*",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue"
           ]
         }
       ]
