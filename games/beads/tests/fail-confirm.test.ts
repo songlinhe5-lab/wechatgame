@@ -210,6 +210,10 @@ describe('WXG-T-1004 绘制契约', () => {
         expect(msg.y).toBe(cl.msgY);
         expect(ts.some((t) => t.text === FAIL_CONFIRM_YES)).toBe(true);
         expect(ts.some((t) => t.text === FAIL_CONFIRM_NO)).toBe(true);
+        const yesLabel = ts.find((t) => t.text === FAIL_CONFIRM_YES)!;
+        const noLabel = ts.find((t) => t.text === FAIL_CONFIRM_NO)!;
+        expect(yesLabel.font).toBe(UI_FONT.panelButton);
+        expect(noLabel.font).toBe(UI_FONT.panelButton);
         const plain = texts(frame({ ...snap, failModalState: 'open', failProgress: 1 }));
         expect(plain.some((t) => t.text === FAIL_CONFIRM_TITLE)).toBe(false);
     });

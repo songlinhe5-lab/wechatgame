@@ -157,8 +157,8 @@ function drawTimeoutButton(
  */
 /** 放弃确认底双钮复用写槽（`[0]` 取消 / `[1]` 确定放弃，与命中同源 `dlg.buttons[0..1]`）。 */
 const CONFIRM_BTN_BUF = [
-    { label: '', variant: 'cancel' as const, highlighted: false, pressed: false, font: UI_FONT.timeoutAction },
-    { label: '', variant: 'confirm' as const, highlighted: false, pressed: false, font: UI_FONT.timeoutAction },
+    { label: '', variant: 'cancel' as const, highlighted: false, pressed: false, font: UI_FONT.panelButton },
+    { label: '', variant: 'confirm' as const, highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _confirmVm: TimeoutViewModel | null = null;

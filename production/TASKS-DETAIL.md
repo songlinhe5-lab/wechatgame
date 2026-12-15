@@ -16908,3 +16908,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **根因**：`timeout-view-model.ts` 直接取 `failPanelLayout(snap.reviveAvailable, snap.calmOfferAvailable).subtitle`，而 `failPanelLayout(false)` 默认返回 `'本关已续时'`；当未开启广告能力（`reviveAvailable=false` 且 `revived=false`）时误显示「本关已续时」。
 - **修复**：`games/beads/src/view/timeout-view-model.ts` 中 `vm.subtitle = snap.revived ? layout.subtitle : ''`；`node tools/scripts/sync-framework-to-cocos.mjs` 同步至 `games/beads/cocos/assets/scripts/game/view/timeout-view-model.ts`；`games/beads/tests/timeout-view.test.ts` 补齐 `revived: true` 语义并新增「未开广告能力（`reviveAvailable=false` 且 `revived=false`）不显示『本关已续时』」用例。
 - **验证**：定向 4 套件（`timeout-view` / `revive` / `powerup-price-and-calm-mode` / `fail-confirm`）**56/56** 绿；`sync-framework-to-cocos.mjs --check`、`check-architecture.mjs`、`@wxgame/beads tsc --noEmit` 全绿。
+
+## WXG-T-1297
+
+- **名称**：时间到直回主菜单免确认 + 退出确认双钮走通用字号 · **状态**：✅ **完成（2026-12-15）**
+- **两项修复**：
+  1. 时间到弹窗（`game-over`）点击「回主菜单」不再弹二次确认框（一局已结束）：`games/beads/src/game/beads-game/panel-router.ts` `case 'game-over'` 中 `menu`/`dismiss` 分支改为直接调用 `h.openMenu()`（暂停/结算/通关仍保留二次确认）。
+  2. 退出确认对话框「取消 / 确定放弃」双钮字号走通用模版按钮样式：`games/beads/src/view/timeout-view.ts` `CONFIRM_BTN_BUF` 的 `font` 由 `UI_FONT.timeoutAction`（`bold 44px`）改为 `UI_FONT.panelButton`（`bold 30px`），与其他统一模版底双钮对齐。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步两件 Cocos 镜像；更新 `timeout-view.test.ts`（直回主菜单不弹确认）与 `fail-confirm.test.ts`（双钮 `UI_FONT.panelButton` 断言）；定向 5 套件（`timeout-view` / `fail-confirm` / `daily-challenge` / `zen-mode` / `dialog-template-play`）**81/81** 绿、`tsc --noEmit` 0 错、`check-architecture.mjs` 与 `sync-framework-to-cocos.mjs --check` 全绿。

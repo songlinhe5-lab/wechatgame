@@ -103,12 +103,12 @@ export class PanelRouter {
         }
         if (action === 'menu') {
           h.sfx(AUDIO_CLIP_UI_TAP);
-          h.setFailConfirming(true);
+          h.openMenu();
           return true;
         }
         if (action === 'dismiss') {
           h.sfx(AUDIO_CLIP_UI_TAP);
-          h.setFailConfirming(true);
+          h.openMenu();
           return true;
         }
         return false;

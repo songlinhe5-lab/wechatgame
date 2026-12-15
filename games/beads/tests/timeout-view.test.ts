@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { RenderModelBuilder, nineSliceFx, type DrawCommand } from '@wxgame/framework';
 import { DESIGN_H, DESIGN_W, REVIVE_BONUS_SEC, TIMEOUT_GEO, TIMEOUT_TEXTURES, reviveBonusFor } from '../src/config/tuning.js';
 import { DIALOG_SHORT_TEXTURE } from '../src/config/tuning/dialog.js';
-import { failConfirmLayout, failPanelHint, failPanelLayout } from '../src/systems/fail-panel.js';
+import { failPanelHint, failPanelLayout } from '../src/systems/fail-panel.js';
 import { DEFAULT_PALETTE } from '../src/view/palette.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { createTimeoutViewModel, updateTimeoutViewModel } from '../src/view/timeout-view-model.js';
@@ -184,7 +184,7 @@ describe('[WXG-T-1209] 包 C · C 类强决策时间到弹窗无关闭叉', () =
         expect(layout.dismissHitRect.xMax - layout.dismissHitRect.xMin).toBe(0);
     });
 
-    it.each([true, false])('reviveAvailable=%s：点击底部右钮「回主菜单」先弹确认，取消保持、确定放弃才触发 onMenuRequest', (revive) => {
+    it.each([true, false])('reviveAvailable=%s：点击底部右钮「回主菜单」直接触发 onMenuRequest（一局已结束，不弹确认框）', (revive) => {
         let menuCalls = 0;
         const harness = createBeadsHarness({
             noAssemble: true,
@@ -199,22 +199,6 @@ describe('[WXG-T-1209] 包 C · C 类强决策时间到弹窗无关闭叉', () =
         const cx = (menuBtn.rect.xMin + menuBtn.rect.xMax) / 2;
         const cy = (menuBtn.rect.yMin + menuBtn.rect.yMax) / 2;
         tapInFrame(harness, cx, cy);
-        expect(menuCalls).toBe(0);
-        expect(harness.game.snapshot.failConfirming).toBe(true);
-        const cl = failConfirmLayout();
-        const centerOf = (r: { xMin: number; yMin: number; xMax: number; yMax: number }) => ({
-            x: (r.xMin + r.xMax) / 2,
-            y: (r.yMin + r.yMax) / 2,
-        });
-        const no = centerOf(cl.buttons.find((b) => b.id === 'confirm-no')!.rect);
-        const yes = centerOf(cl.buttons.find((b) => b.id === 'confirm-yes')!.rect);
-        tapInFrame(harness, no.x, no.y);
-        expect(harness.game.snapshot.failConfirming).toBe(false);
-        expect(menuCalls).toBe(0);
-        expect(harness.game.phase).toBe('game-over');
-        tapInFrame(harness, cx, cy);
-        expect(harness.game.snapshot.failConfirming).toBe(true);
-        tapInFrame(harness, yes.x, yes.y);
         expect(menuCalls).toBe(1);
         expect(harness.game.snapshot.failConfirming).toBe(false);
     });
