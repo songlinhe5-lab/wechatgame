@@ -6,24 +6,24 @@
 - **Orchestration Mode**: 跨域编排子包（规划 / 玩法数值 / 动效呈现 / 存档与排行 / QA 基线，承接 `WXG-T-1273` 感官升级与 2026-12-15 真机反馈拍板）
 - **Base Commit**: `82862fb8`
 - **Authoritative Sources**:
-  - `games/beads/design/gdd/systems-index.md` §3.10 / §3.11（本单顺延至 **v2.26**：修订 D6 结算展示关卡分、新增普通关 `FLOW_COMBO_*` 四阶递减连击与 `LEVEL_SCORE_*` 新版 C7 关卡分常量、抬升 `SETTLE_SCORE_MAX`）
+  - `games/beads/design/gdd/systems-index.md` §3.10 / §3.11（本单顺延至 **v2.27**：修订 D6 结算展示关卡分、新增普通关 `FLOW_COMBO_*` 四阶递减连击与 `LEVEL_SCORE_*` 新版 C7 关卡分常量、抬升 `SETTLE_SCORE_MAX`；注：v2.26 `AUDIO_CLIP_TOTAL = 32` 已由前置声音批 `WXG-T-1293` 落地）
+  - **前置已落库资产（直接消费，禁止再改生图/烧音）**：
+    - `WXG-T-1292`（`2.8d-0A` Figma MCP 暖木 UI 切图）：`games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/{ui_combo_plaque_wood_9s.png,ui_combo_plaque_gold_9s.png,ui_badge_new_best.png}`（本单拷入 `games/beads/cocos/assets/textures/` 并接入 `DIALOG_CONTENT_TEXTURES` + `BITMAP_ASSETS` 走 `menuBitmapReady` 双腿；`ui_curtain_linen.jpg` 留归包 D2）
+    - `WXG-T-1293`（`2.8d-0B` ElevenLabs 真采样）：`AUDIO_CLIP_COMBO_FEVER`（`sfx_combo_fever`）、`AUDIO_CLIP_TIME_BONUS`（`sfx_time_bonus`）、`AUDIO_CLIP_NEW_BEST`（`sfx_new_best`）已于 `AUDIO_CLIP_TOTAL = 32` 烧入 `audioAssets.ts`（93.2 KB / 120 KB），本单直接接线派发！
   - `games/beads/design/gdd/score-combo.md`、`games/beads/design/ux/ux-spec.md` §3.4 / §5、`docs/architecture/ui-architecture-beads.md` §12（登记 `clear` 单态金样变更）
   - `production/plans/2026-12-14-beads-gameplay-juice-upgrade.md` & `production/plans/2026-12-14-beads-phase1-launch-roadmap.md`
   - 知识库必读：`K-052`（动效时长影响事件帧即玩法时序）、`K-167`（干净 detached worktree 官采金样两遍自证）、`K-186`（整体缩放统一换算器）、`K-249`（固定槽位池满优先回收已到期槽）、`K-253`（金样 rig 位图可达性）
 
 ---
 
-## 1. 背景与用户拍板（2026-12-15 真机反馈）
+## 1. 背景与用户拍板（2026-12-15）
 
-ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶颈，用户已拍板 `Q1-B / Q2-A / Q3-A / Q4-A` 并确认本拆包方案：
+ABC 包真机实测暴露 1 个 P1 Bug 与 4 项心流瓶颈，用户拍板 `Q1-B / Q2-A / Q3-A / Q4-A`：
 
-1. **真机 P1 Bug（合并本单首位修复，Q1-B）**：`WXG-T-1289` 将 `snap.trayCanExpand` 绑定无广告位门控 `isPlacementAdUsable` 后，`play-page.ts::drawTray` 在真机无广告位（及禅意模式）下画 `1` 行（12 槽），但 `beads-game.ts::_trayDrawRows()` 漏接该门控仍读裸 `this._tray.canExpand` 算成 `2` 行，导致 `hitTraySlot` 整排上移 `48px` 到头顶空白处，**真机 12 颗托盘珠 100% 点不中**；顺带同步 `play-page.ts::drawBrushPowerupFx` 的预览行计算。
-2. **心流四阶递减连击（Q3-A + D-4 防逃课）**：原 5.0s 固定窗口与 `[2,4,7]` 过松且无实质收益。改用行业最佳实践**递减衰减窗口** `[3.2, 3.0, 2.4, 1.9, 1.5]s`、四阶门槛 `[3, 6, 10, 15]`、倍率 `[×1.0, ×1.5, ×2.5, ×4.0, ×5.0]`、取回不加拍且落子间隙至多续 1 次 `40%` 窗、盘内直填 `×1.2` 精准加成；**仅高阶奖励时间**（Lv3 达成 `+4s`、Lv4 达成 `+6s`、Lv4 后每 `+5` 拍 `+3s`），且沿 D-4 同口径累计到账补偿（延长生存倒计时与余时比，绝不破坏 `computeClearStars` 绝对三线判星公平性）。冲刺模式（`SprintTracker`、`COMBO_WINDOW_S = 5.0`、`COMBO_STREAK_TIERS = [2,4,7]`）与匠人订单 `combo-flow`（≥7）**保持原契约零回归**。
-3. **关卡分与排行闭环（Q2-A + Q4-A）**：局内不设常驻大计分板，仅连击激活时滑出**暖木心流胶囊（倍率徽章 + 实时收缩熔金条）+ 落点飘字跳分**；普通关结算切换新版 C7「关卡工坊分」公式 `round((连击落珠分 + 速度奖 + 技艺无瑕奖) × 难度系数 × 选档乘区)`，沿用 `settleBestByUid`（`SETTLE_SCORE_MAX = 999999`，老档 0–4200 无损保留，重玩顺畅刷新「新纪录」并自动汇入微信好友总榜 `settleTotalOf`），同步新增可选稀疏字段 `bestComboByUid`（缺省 `{}`、`SAVE_VERSION` 维持 `7`、云端 CRDT 取 `Math.max`）。
-4. **强感官暖木演出与通用飞钟/结算升级（收编 `J4-3` 核心半）**：
-   - 统一 `+Xs` 飞钟通道：S2 清色奖秒与心流 Lv3/Lv4 加秒共用 `550ms` 暖金弧飞 → 倒计时胶囊 `1.00→1.14→1.00` 弹跳提亮；
-   - 飘字升格为暖木铜牌 / 锻金宽匾 + 3 层 α 叠层柔光晕（零 blur 开销）+ 微星拖尾 + 本拍跳分；Lv4 Fever 盘缘常驻流动熔金温光（≤1.5Hz 守 §3.8）；声振四阶递进（Lv4 启用 `heavy` 短震）；
-   - `ClearPanel` 一次定稿：逐星落定 6 枚暖金星屑 + `360ms` 通用数字滚动（关卡总分 + 发豆）+ 锻金「新纪录」印章，仅 `clear` 1 态重抓金样。
+1. **真机 P1 托盘点不中热修（Q1-B）**：`WXG-T-1289` 把 `snap.trayCanExpand` 绑定 `isPlacementAdUsable` 后，`play-page.ts::drawTray` 在无广告位/禅意下画 `1` 行，但 `beads-game.ts::_trayDrawRows()` 漏接门控仍算 `2` 行，导致命中区上移 `48px`，真机 12 槽 100% 点不中；顺带修 `drawBrushPowerupFx`。
+2. **心流四阶递减连击（Q3-A + D-4）**：改用递减窗 `[3.2,3.0,2.4,1.9,1.5]s`、四阶 `[3,6,10,15]`、倍率 `[1.0,1.5,2.5,4.0,5.0]`、取回限续 1 次 `40%` 窗、直填 `×1.2`；仅高阶奖时（Lv3 `+4s` / Lv4 `+6s` / Lv4 每 `+5` 拍 `+3s`）并按 D-4 累计补偿保判星公平。冲刺与匠人订单保持零回归。
+3. **关卡分与排行闭环（Q2-A + Q4-A）**：局内无常驻计分板，连击时滑出暖木心流胶囊 + 落点跳分；普通关结算切换新版 C7 关卡分，复用 `settleBestByUid`（上限 `999999`，无损兼容老档并续接 `settleTotalOf` 好友总榜），新增可选稀疏字段 `bestComboByUid`（`SAVE_VERSION` 保持 `7`）。
+4. **暖木演出 + 通用飞钟 + `ClearPanel` 定稿（收编 `J4-3` 核心半）**：S2 清色与高阶连击共用 `550ms` 暖金弧飞 + 闹钟弹跳；飘字升格为暖木铜牌/锻金宽匾 + 3 层 α 光晕 + 微星拖尾 + Lv4 盘缘温光（≤1.5Hz）；`ClearPanel` 一次定稿（星屑 + `360ms` 滚动 + 锻金新纪录印章），仅重抓 `clear` 1 态金样。
 
 ---
 
@@ -35,7 +35,8 @@ ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶�
 - **L5**：`buildRenderModel()` 只读；所有心流胶囊 / 飞钟 / 计时胶囊弹跳 / 结算滚动状态均由 `BeadsGame`/`FeedbackFx` 投影进 `BeadsSnapshot` 并登记于 `snapshot-shards.ts`。
 - **热路径零分配 & ES5 合规**：飞钟池（4 槽）、飘字池（4 槽）、星屑/胶囊顶点 scratch 均预分配复用；源码零对象 spread（`check:es5spread` 全绿）；零裸 hex（全走 `WOOD_CONTROL_INK` / `palette`）。
 - **§3.8 红线**：零位移屏震；Lv4 Fever 盘缘流动呼吸 ≤ `1.5Hz`（< 3Hz 红线）；所有单次包络 0 往复；`reduceMotion` 全链路优雅退化（静态终值/静态柔金框/无弹跳形变）。
-- **音频包体**：复用既有 clip（`sfx_combo_t1/t2/t3`、`sfx_star`），**零新增音频文件**，`AUDIO_CLIP_TOTAL = 29` 不动。
+- **音频包体**：直接消费 `WXG-T-1293` 已烧入的 3 条新 clip（`AUDIO_CLIP_COMBO_FEVER` / `AUDIO_CLIP_TIME_BONUS` / `AUDIO_CLIP_NEW_BEST`），本单**零新增音频文件**，`AUDIO_CLIP_TOTAL = 32` 不动。
+- **美术资产双腿（K-253）**：将 `WXG-T-1292` 产出之 3 张 `cocos-ready` PNG 拷入 `games/beads/cocos/assets/textures/` 并登记于 `DIALOG_CONTENT_TEXTURES`（`comboPlaqueWood` / `comboPlaqueGold` / `newBestBadge`）与 `BITMAP_ASSETS`；视图侧走 `menuBitmapReady(...) ? blit : 程序化暖木兜底` 双腿（保证 headless/单测/金样 rig 零缺图崩坏，`check:assets` 0 孤儿 0 死登记；`.png.meta` 留待用户本地开 Cocos Creator 自动生成，⛔ 严禁手造 `.meta`）。
 
 ---
 
@@ -54,11 +55,11 @@ ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶�
 - `_trayDrawRows()` 与全部 3 处 `trayCanExpand` getter（`snapshotSource` / `hud` / `controls`）**统一改调 `this._trayCanExpand()`**（根治渲染 `rows = 1` vs 命中 `rows = 2` 错位 `48px`）。
 - `play-page.ts::drawBrushPowerupFx` 同步改用 `const rows = unlockedRows + (snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0);` 后再调 `flightTrayLayoutFor(rows)`。
 
-### 3.2 心流四阶连击与关卡分冻结常量（`systems-index.md` v2.26 ↔ `config/tuning/gameplay.ts`）
+### 3.2 心流四阶连击与关卡分冻结常量（`systems-index.md` v2.27 ↔ `config/tuning/gameplay.ts`）
 
 > ⛔ `COMBO_WINDOW_S = 5.0`、`COMBO_STREAK_TIERS = [2, 4, 7]`、`COMBO_TIER_MULTIPLIERS = [2, 3, 5]`、`SCORE_PER_BEAD = 10` 及 `normalSettleScore()` 保持原值原签名（保障 `SprintTracker`、`daily` 与 `artisan-orders` 零回归）。
 
-在 `config/tuning/gameplay.ts` 新增并经 `config/tuning.ts` 导出（同步登记 `systems-index.md §3.10` v2.26，标量常量须逐一过 `check:frozen-values`）：
+在 `config/tuning/gameplay.ts` 新增并经 `config/tuning.ts` 导出（同步登记 `systems-index.md §3.10` v2.27，标量常量须逐一过 `check:frozen-values`）：
 
 | 常量名 | 值 | 语义 |
 |---|---:|---|
@@ -171,26 +172,36 @@ ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶�
    - 逐星入场时为最新落地星绘 `6` 枚放射暖金星屑（仅在 `0 < clearStarPopProgress < 1 && !reduceMotion` 时绘制）；
    - 普通关展示 `rollDisplayInt(snap.clearScore, snap.clearPanelAgeMs, CLEAR_ROLL_MS, snap.reduceMotion)` 暖金总分（带千分位）+ `clearIsNewBest` 时右侧盖锻金「新纪录」胶囊印章；发豆行 `+N 豆` 同走 `rollDisplayInt`；
    - 全部坐标严守 `CLEAR_CONTENT_BAND`（`456×256`）内零重叠，经 `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。
-7. **声振四阶升级（`effects-dispatch.ts`）**：
-   - 普通关 `combo:up`：`tier 1..3` 沿既有 `sfx_combo_t1/t2/t3` + 触觉 `light`/`medium`/`medium`；`tier >= 4` 播 `sfx_combo_t3`（`rate: 1.08, volume: 0.88`）+ 触觉 **`heavy`**；
-   - `timer:bonus`（`reason === 'combo-bonus'`）：播清脆 `sfx_star`（`rate: 1.12, volume: 0.68`）+ 触觉 `light`。
+7. **声振四阶升级与真采样接线（`effects-dispatch.ts` & `beads-game.ts`）**：
+   - 普通关 `combo:up`：`tier 1..3` 沿既有 `sfx_combo_t1/t2/t3` + 触觉 `light`/`medium`/`medium`；**`tier >= 4`（Lv4 Fever 达成与每 +5 拍里程碑）直接派发 `AUDIO_CLIP_COMBO_FEVER` + 触觉 `heavy`**；
+   - `timer:bonus`（`reason === 'combo-bonus'` 或 `'color-clear'` 飞钟到达闹钟帧）：直接派发 **`AUDIO_CLIP_TIME_BONUS`** + 触觉 `light`；
+   - 结算面板揭晓且 `clearIsNewBest === true` 时：派发 **`AUDIO_CLIP_NEW_BEST`** + 触觉 `success`。
+8. **3 张新暖木 UI 贴图双腿接线（`config/tuning/dialog.ts` / `config/bitmap-assets.ts` / `play-page.ts` / `view-model.ts`）**：
+   - `comboPlaqueWood`（`ui_combo_plaque_wood_9s.png`，9-slice `nineSliceFx`）→ Lv2 铜牌飘字 & Lv1–Lv2 心流胶囊底板（缺图走程序化暗胡桃木圆角底框）；
+   - `comboPlaqueGold`（`ui_combo_plaque_gold_9s.png`，9-slice `nineSliceFx`）→ Lv3/Lv4 锻金宽匾飘字 & Lv3–Lv4 心流胶囊底板（缺图走程序化锻金框 + 多层 α 光晕）；
+   - `newBestBadge`（`ui_badge_new_best.png`）→ 结算木牌「新纪录」徽章底图（右侧缎带叠清晰锐利 `新纪录` 文字；缺图走程序化锻金胶囊）。
 
 ---
 
 ## 4. 文件变更白名单（Hard Whitelist）
 
-### 允许新增（仅 1 份测试文件，零新增源码/资源）
+### 允许新增（1 份测试文件 + 3 张从 `WXG-T-1292` `cocos-ready/` 拷入的 UI 切图，零新增 `src/*.ts`、零新增 `.meta`）
 - `games/beads/tests/flow-combo-score-and-tray-fix.test.ts`
+- `games/beads/cocos/assets/textures/ui_combo_plaque_wood_9s.png`（自 `design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/` 原样拷入）
+- `games/beads/cocos/assets/textures/ui_combo_plaque_gold_9s.png`（同上）
+- `games/beads/cocos/assets/textures/ui_badge_new_best.png`（同上）
 
 ### 允许修改
 - **规范与变更单（4 件）**：
-  - `games/beads/design/gdd/systems-index.md`（v2.26：D6 修订注 + §3.10 `FLOW_COMBO_*` / `LEVEL_SCORE_*` / `SETTLE_SCORE_MAX`）
-  - `games/beads/design/gdd/systems-index-changelog.md`（追加 v2.26 行）
+  - `games/beads/design/gdd/systems-index.md`（v2.27：D6 修订注 + §3.10 `FLOW_COMBO_*` / `LEVEL_SCORE_*` / `SETTLE_SCORE_MAX`）
+  - `games/beads/design/gdd/systems-index-changelog.md`（追加 v2.27 行）
   - `games/beads/design/gdd/score-combo.md`（同步普通关四阶心流连击与新版 C7 关卡分）
   - `docs/architecture/ui-architecture-beads.md`（§12 登记 `clear` 单态金样变更）
-- **源码（14 件，同步生成 Cocos 镜像 14 件，零新增 `src/*.ts`）**：
+- **源码（18 件，同步生成 Cocos 镜像 18 件，零新增 `src/*.ts`）**：
   - `games/beads/src/config/tuning/gameplay.ts`
   - `games/beads/src/config/tuning/motion.ts`
+  - `games/beads/src/config/tuning/dialog.ts`（登记 `comboPlaqueWood` / `comboPlaqueGold` / `newBestBadge` 三键）
+  - `games/beads/src/config/bitmap-assets.ts`（登记 3 张新贴图路径，保证 `check:assets` 0 孤儿 0 死登记）
   - `games/beads/src/systems/combo-vfx.ts`
   - `games/beads/src/systems/clear-panel.ts`
   - `games/beads/src/game/beads-game-types.ts`
@@ -205,7 +216,7 @@ ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶�
   - `games/beads/src/view/scene-vfx.ts`
   - `games/beads/src/view/play-page.ts`
   - `games/beads/src/view/view-model.ts`
-  *(注：共 16 件源码 + 16 件对应 `games/beads/cocos/assets/scripts/game/**` 镜像，由 `pnpm run framework:sync` 自动写入)*
+  *(注：共 18 件源码 + 18 件对应 `games/beads/cocos/assets/scripts/game/**` 镜像，由 `pnpm run framework:sync` 自动写入)*
 - **随迁测试与金样（按需，不得削弱断言）**：
   - `games/beads/tests/combo-audio-sync.test.ts`
   - `games/beads/tests/clear-panel.test.ts`（或既有结算面板单测）
@@ -219,7 +230,7 @@ ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶�
 - `packages/framework/**`
 - 任何 `.scene` / `.prefab` / `.meta` 与 `games/beads/cocos/settings/**`
 - `games/beads/src/systems/sprint.ts`（冲刺契约不动）
-- 任何音频资产（`sfx-raw/*`、`audioAssets.ts`、`audio-voices.ts`）与美术贴图资产
+- 任何音频资产（`sfx-raw/*`、`audioAssets.ts`、`audio-voices.ts` —— 3 条新采样已由 `WXG-T-1293` 预烧入，本单只消费不重烧）与白名单外的美术贴图资产
 - `clear` 之外的任何 UI 金样夹具及 `bead-style-seal` 封箱夹具期望值
 
 ---
@@ -236,20 +247,9 @@ ABC 包合入后真机实测暴露 1 个 P1 阻断 Bug 与 4 项心流爽感瓶�
 
 ## 6. 验收场景（WHEN / THEN）
 
-1. **Scenario 1 · 真机无广告位 & 禅意模式托盘 12 槽 100% 可点选（P1 回归）**：
-   - WHEN `isPlacementAdUsable(..., trayExpand) === false`（或 `mode === 'zen'`），托盘为初始 12 槽（1 行）且槽 0..11 存有珠子，玩家点击渲染态 `trayLayout(1)` 给出的任意槽心 `(slotCenterX(c), slotCenterY(0))`；
-   - THEN `hitTraySlot` 精准返回 `c`、`selectTraySlot(c)` 选中该槽且发出 `tray:selected`；点击 `trayLayout(2)` 的旧幽灵行 `row 0`（托盘上方 48px）**不再**误中托盘且正常透传盘面格。
-2. **Scenario 2 · 心流四阶递减窗口与取回限续 1 次**：
-   - WHEN 普通关连续有效落子达成 `streak = 3 / 6 / 10 / 15`；
-   - THEN 档位依次升至 `Lv1 / Lv2 / Lv3 / Lv4`，当前窗口依次收紧为 `3.0s / 2.4s / 1.9s / 1.5s`，倍率依次为 `×1.5 / ×2.5 / ×4.0 / ×5.0`；在活跃连击期内首次盘→托取回续窗 `+40%`（封顶满窗、不增 streak），同间隙第二次取回**不再续窗**，直至下一次有效落子复位续窗权；超窗或错色落子立即断连归 0。
-3. **Scenario 3 · 仅高阶奖励时间 + 通用 `+Xs` 飞钟 + D-4 判星防逃课**：
-   - WHEN 普通关达 `Lv1 (3)` / `Lv2 (6)`；THEN **不**奖励时间、零 `timer:bonus`；
-   - WHEN 首次达 `Lv3 (10)` / `Lv4 (15)` / 后续里程碑 `20`；THEN 分别奖励 `+4s / +6s / +3s`（断连后再次达 Lv3/Lv4 不重复领首达奖，里程碑封顶 6 次），末珠触底帧发出 `timer:bonus(reason='combo-bonus')` 并触发 `timeFly` 飞向闹钟，到达后触发 `timerBounceProgress > 0`；同时实际到账秒数按 D-4 计入补偿，`computeClearStars` 不因连击加秒越线逃课。S2 清色奖秒同步复用同一飞钟通道。
-4. **Scenario 4 · 新版关卡分公式、选档乘区、存档兼容与总榜上报**：
-   - WHEN 以 1★ vs 3★ 进场档通关同一关（相同操作）；THEN 3★ 进场总分恰为 1★ 的 `1.30×`（四舍五入），且难关/Boss 关叠加难度系数 `1.25..2.2×`、直填叠加 `×1.2`、从容一局乘 `0.5×`；
-   - WHEN 加载含旧版 `settleBestByUid: { L00001: 3800 }` 的 v7 存档；THEN 旧值无损保留、`bestComboByUid` 缺省为空 `{}`，重玩打出 `8500` 后 `clearIsNewBest === true`、`settleBestByUid.L00001 === 8500` 且 `submitRankScore('settle-total', '', total)` 上报新总分；云端合并取 `Math.max`。
-5. **Scenario 5 · 暖木心流胶囊、四阶铜牌/光晕飘字、Fever 盘缘温光与 `reduceMotion`**：
-   - WHEN `flowComboTier === 0`（静态默认帧）；THEN 心流胶囊、飘字、Fever 盘缘、飞钟全部输出 **0 图元**（静态 `play` 金样零漂移）；
-   - WHEN 分别处于 `Lv1..Lv4`；THEN 心流胶囊显示对应倍率与实时进度条，飘字按档升级（Lv2 铜牌底框 / Lv3 2 层光晕 / Lv4 3 层光晕 + `+points`），Lv4 绘制流动盘缘温光（≤1.5Hz）；开启 `reduceMotion` 后全部退化为静态无缩放/无星屑形态，结算总分与豆数直接显示终值。
-6. **Scenario 6 · 结算木牌重抓与全仓基线守卫**：
-   - WHEN 干净 detached worktree 官采重抓 `clear` 金样；THEN 两次采集 sha 全等，仅 `clear` 1 态更新，其余 10 态金样与 `bead-style-seal` 12/12 零漂移，`pnpm run verify` 26/26 全绿。
+1. **S1 · 托盘 12 槽命中回归**：WHEN `isPlacementAdUsable(..., trayExpand) === false` 或 `mode === 'zen'`（1 行 12 槽）点击 `trayLayout(1)` 槽心 `c`；THEN `hitTraySlot` 返 `c`、`selectTraySlot(c)` 发 `tray:selected`；点击旧幽灵行（上方 48px）不中托盘并透传盘面。
+2. **S2 · 四阶递减窗与取回限续**：WHEN 普通关连击达 `3 / 6 / 10 / 15`；THEN 档位 `Lv1..Lv4`、窗口 `3.0/2.4/1.9/1.5s`、倍率 `×1.5/×2.5/×4.0/×5.0`；活跃期首次盘→托取回续窗 `+40%`（封顶满窗、零增 streak），同间隙第二次不再续窗直至下次有效落子；超窗/错色归 0。
+3. **S3 · 高阶奖时 + 飞钟 + D-4 防逃课**：WHEN 达 `Lv1/Lv2`；THEN 无奖时。WHEN 首达 `Lv3/Lv4` 或里程碑 `20`；THEN 奖 `+4s/+6s/+3s`（首达不重领、里程碑封顶 6 次），触底帧发 `timer:bonus(combo-bonus)` + `timeFly` 飞钟 → `timerBounceProgress > 0`；到账秒计入 D-4 补偿不破判星。S2 清色奖秒复用同通道。
+4. **S4 · 关卡分、存档兼容与总榜**：WHEN 1★ vs 3★ 同操作通关；THEN 3★ 分恰为 1★ 的 `1.30×`，叠加难度 `1.25..2.2×`、直填 `×1.2`、从容 `0.5×`。WHEN 载入旧 v7 `settleBestByUid: { L00001: 3800 }`；THEN 旧值保留、`bestComboByUid` 归 `{}`，新分 `8500` 置 `clearIsNewBest = true` 并上报 `settle-total`；云合并取 `Math.max`。
+5. **S5 · 视觉演出与 `reduceMotion`**：WHEN `flowComboTier === 0`；THEN 心流胶囊/飘字/Fever 盘缘/飞钟均 **0 图元**（`play` 金样零漂移）。WHEN `Lv1..Lv4`；THEN 依次展示胶囊、铜牌/宽匾/多层光晕/微星与 Lv4 盘缘温光（≤1.5Hz）；`reduceMotion` 退化静态且结算直出终值。
+6. **S6 · 官采重抓与门禁**：WHEN detached worktree 重抓 `clear` 金样；THEN 两遍 sha 全等，仅 `clear` 更新，其余 10 态与 `bead-style-seal` 12/12 零漂移，`pnpm run verify` 26/26 全绿。

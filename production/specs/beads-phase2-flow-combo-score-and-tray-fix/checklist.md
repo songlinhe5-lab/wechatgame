@@ -3,8 +3,9 @@
 > 关联：`production/specs/beads-phase2-flow-combo-score-and-tray-fix/spec.md` ｜ `tasks.md` ｜ Task ID：`WXG-T-1291`
 
 ## 1. 契约与白名单
-- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（1 新增测试 + 4 规范文档 + 16 源码 + 16 Cocos 镜像 + 随迁测试/`clear` 单态金样 + 2 交接单；零新增 `games/beads/src/**/*.ts`，未触碰 `packages/framework/**`、`.meta`、`sprint.ts`、音频/贴图资产与 `cocos/settings/**`）
-- [ ] `systems-index.md`（v2.26）、`systems-index-changelog.md`、`score-combo.md`、`ui-architecture-beads.md §12` 与 `config/tuning/gameplay.ts` 同步对齐，冲刺 C2/C3/C4 与匠人订单 `combo-flow` 零回归
+- [ ] 全部新增与修改文件严格落在 `spec.md §4` 白名单内（1 新增测试 + 3 张拷入 UI 切图 + 4 规范文档 + 18 源码 + 18 Cocos 镜像 + 随迁测试/`clear` 单态金样 + 2 交接单；零新增 `games/beads/src/**/*.ts`，未触碰 `packages/framework/**`、`.meta`、`sprint.ts`、音频资产与 `cocos/settings/**`）
+- [ ] `systems-index.md`（v2.27）、`systems-index-changelog.md`、`score-combo.md`、`ui-architecture-beads.md §12` 与 `config/tuning/gameplay.ts` 同步对齐，冲刺 C2/C3/C4 与匠人订单 `combo-flow` 零回归
+- [ ] 已接线 `WXG-T-1292` 3 张暖木切图（`menuBitmapReady` 双腿，`check:assets` 0 孤儿 0 死登记）与 `WXG-T-1293` 3 条真采样（`AUDIO_CLIP_COMBO_FEVER` / `AUDIO_CLIP_TIME_BONUS` / `AUDIO_CLIP_NEW_BEST`）
 - [ ] `_trayCanExpand()` 单源收口修复无广告/禅意托盘 12 槽点不中，`drawBrushPowerupFx` 同步预览行
 - [ ] `FLOW_COMBO_*`、`LEVEL_SCORE_*`、`computeNormalLevelScore`、通用 `+Xs` 飞钟、暖木心流胶囊、四阶铜牌/光晕飘字、Fever 盘缘与 `ClearPanel` 总分滚动/新纪录/星屑签名与行为与 `spec.md §3` 完全一致
 - [ ] 未触碰 `spec.md §5` Out of Scope 项（进关卷帘、取消缓落、扩容抽屉、`JV-1`/`JV-2` 留归包 D2）
@@ -27,7 +28,7 @@
 
 ## 4. 视觉基线、Cocos 镜像与真机人工门 `[R]`
 - [ ] 静态默认对局帧零新增图元；`clear` 单态金样经干净 detached worktree 两遍确定性自证重抓并完成 §12 登记
-- [ ] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 通过（镜像写入 16 件 = 白名单源码）
+- [ ] 已执行 `pnpm run framework:sync` 且 `pnpm run framework:sync:check` 与 `check:assets` 通过（镜像写入 18 件 = 白名单源码，0 孤儿 0 死登记）
 - [ ] `[R]` 真机实测（不阻塞代码盲审）：验证无广告位下托盘 12 槽全可点选、四阶递减窗口手感与紧迫感、暖木心流胶囊与铜牌/锻金光晕飘字层次、Lv3/Lv4 与清色 `+Xs` 飞钟弹跳、结算总分滚动与新纪录印章
 
 ## 5. 收尾闭环（盲审 PASS 后由盲审端执行）

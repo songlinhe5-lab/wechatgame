@@ -55,6 +55,14 @@ export const AUDIO_CLIP_POWERUP_IRON = 'sfx_powerup_iron';
 export const AUDIO_CLIP_POWERUP_SIEVE = 'sfx_powerup_sieve';
 /** 扫豆刷专属音（`powerup:used[trayRestore]`；420ms）。 */
 export const AUDIO_CLIP_POWERUP_BRUSH = 'sfx_powerup_brush';
+// [WXG-T-1293 · v2.26 · 2.8d-0B] 六方原子批（AUDIO_CLIP_TOTAL 29→32，A05-24 双向闭包）：
+// 3 条心流巅峰/飞钟加时/新纪录盖印仪式真采样，供包 D1（WXG-T-1291）直接接线消费。
+/** Lv4 匠心入微 Fever 爆发音（温润古铜编钟 + 木琴共鸣和弦；650ms）。 */
+export const AUDIO_CLIP_COMBO_FEVER = 'sfx_combo_fever';
+/** +Xs 飞钟命中闹钟清脆黄铜小铃音（清色奖秒 & 高连击加秒共用；420ms）。 */
+export const AUDIO_CLIP_TIME_BONUS = 'sfx_time_bonus';
+/** 结算「新纪录」胡桃木盖印 + 亮金竖琴短琶音（750ms）。 */
+export const AUDIO_CLIP_NEW_BEST = 'sfx_new_best';
 
 // ─────────── §3.12 冻结常量镜像（真源：`gdd/systems-index.md §3.12`，v1.18）
 /** 高频短音（`sfx_place`/`sfx_select`）per-clip 最小重触发间隔。 */
@@ -183,8 +191,10 @@ export const AUDIO_MAX_PER_FRAME = 6;
  *  SPEC_CLIPS、systems-index §3.12、audio-spec §3.1 同批——BGM 由 1 首 → 3 首难度映射，porch 退役）。
  *  v2.25：25→29（+`sfx_tray_land` +`sfx_powerup_iron` +`sfx_powerup_sieve` +`sfx_powerup_brush`，
  *  WXG-T-1290 六方原子批：§1 表行、id 常量、audio-voices、audioAssets、SFX_TABLE、SPEC_CLIPS、
- *  systems-index §3.12、ux-spec §5、audio-spec §2.2/§4.3 同批，A05-24 双向闭包，勿拆）。 */
-export const AUDIO_CLIP_TOTAL = 29;
+ *  systems-index §3.12、ux-spec §5、audio-spec §2.2/§4.3 同批，A05-24 双向闭包，勿拆）。
+ *  v2.26：29→32（+`sfx_combo_fever` +`sfx_time_bonus` +`sfx_new_best`，WXG-T-1293 / 2.8d-0B
+ *  前置声音采样批六方原子批，A05-24 双向闭包，供 WXG-T-1291 包 D1 直接消费）。 */
+export const AUDIO_CLIP_TOTAL = 32;
 
 /** [WXG-T-1201 · v2.20] tier→BGM clip 冻结映射（正本 = `production/specs/beads-bgm-remake/spec.md` §2
  *  v0.3；用户拍板「简单/中等关一首、难/超难关一首」，替代 audio-spec §3.1b rng 轮播）。

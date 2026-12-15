@@ -7,13 +7,13 @@
 
 ---
 
-## Task 1：真机 P1 托盘单源门控修复 + 冻结规范文档 v2.26
+## Task 1：真机 P1 托盘单源门控修复 + 冻结规范文档 v2.27 + 拷入 3 张新 UI 切图
 - [ ] **T1.1 · 修复真机无广告/禅意托盘 12 槽点不中（Q1-B）**
   - 目标：`games/beads/src/game/beads-game.ts`、`games/beads/src/view/play-page.ts`
   - 改法：`BeadsGame` 抽取 `_trayCanExpand()`（`mode !== 'zen' && _tray.canExpand && (_debugPlaytest || isPlacementAdUsable(...))`），将 `_trayDrawRows()` 与全部 3 处 `trayCanExpand` getter 统一指向它；`play-page.ts::drawBrushPowerupFx` 同步加 `snap.trayCanExpand && trayPreviewFits(unlockedRows) ? 1 : 0` 后调用 `flightTrayLayoutFor(rows)`。
-- [ ] **T1.2 · 同步规范与变更单 v2.26**
-  - 目标：`games/beads/design/gdd/systems-index.md`、`systems-index-changelog.md`、`games/beads/design/gdd/score-combo.md`、`docs/architecture/ui-architecture-beads.md`
-  - 改法：在 `systems-index.md` §3.10 登记 `FLOW_COMBO_*`、`LEVEL_SCORE_*`、`SETTLE_SCORE_MAX = 999999` 与 D6 修订注（局内无常驻总分，结算展示关卡分），保留冲刺 C2/C3/C4 原值；追加 v2.26 changelog；在 `ui-architecture-beads.md §12` 登记 `clear` 单态金样变更。
+- [ ] **T1.2 · 同步规范与变更单 v2.27 + 拷入 `WXG-T-1292` 3 张切图**
+  - 目标：`games/beads/design/gdd/systems-index.md`、`systems-index-changelog.md`、`games/beads/design/gdd/score-combo.md`、`docs/architecture/ui-architecture-beads.md`、`games/beads/src/config/tuning/dialog.ts`、`games/beads/src/config/bitmap-assets.ts`、`games/beads/cocos/assets/textures/{ui_combo_plaque_wood_9s.png,ui_combo_plaque_gold_9s.png,ui_badge_new_best.png}`
+  - 改法：在 `systems-index.md` §3.10 登记 `FLOW_COMBO_*`、`LEVEL_SCORE_*`、`SETTLE_SCORE_MAX = 999999` 与 D6 修订注，保留冲刺 C2/C3/C4 原值；追加 v2.27 changelog；在 `ui-architecture-beads.md §12` 登记 `clear` 单态金样变更；自 `design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/` 原样拷入 3 张 PNG 并登记于 `DIALOG_CONTENT_TEXTURES` + `BITMAP_ASSETS`（⛔ 禁止手造 `.meta`）。
 - 验证：`node tools/scripts/check-frozen-values.mjs --game=beads`（在 T2 写完常量后一并验证全绿）。
 
 ## Task 2：心流四阶递减连击与新版关卡分纯函数 + 存档/云合并扩展
@@ -35,18 +35,18 @@
 - [ ] **T3.2 · `BeadsGame` 心流连击、D-4 补偿加时与新版关卡分结算**
   - 目标：`games/beads/src/game/beads-game.ts`
   - 改法：更新 `_armPlaceActionBeat`（四阶递减窗口、累加 `_runFlowScore`、直填 `×1.2`、仅 Lv3 `+4s` / Lv4 `+6s` / 每+5拍 `+3s` 限 6 次且按 D-4 累计补偿进 `_normalColorBonusSec`、触底引爆飘字与飞钟）；更新取回续窗（最多续 1 次 `40%`，落子复位）；S2 `_maybeColorCue` 同接 `armTimeBonusFly`（该色重心格）；普通关结算切 `computeNormalLevelScore`，更新 `_clearIsNewBest` / `_settleBestByUid` / `_bestComboByUid` 并维持 `settleTotalOf` 总榜上报；`level-clear` 打开面板后在 `update` 推进 `_clearPanelAgeMs`（换关清零）。
-- [ ] **T3.3 · 快照分片投影与声振四阶升级**
+- [ ] **T3.3 · 快照分片投影与声振四阶升级（接入 `WXG-T-1293` 3 条新采样）**
   - 目标：`games/beads/src/game/state.ts`、`games/beads/src/game/snapshot-shards.ts`、`games/beads/src/game/beads-game/snapshot-projection.ts`、`games/beads/src/game/beads-game/effects-dispatch.ts`
-  - 改法：按 `spec.md §3.4` 补齐快照字段并登记 `snapshot-shards.ts`；`effects-dispatch.ts` 支持 `combo:up` Lv4 音高/音量抬升与 `heavy` 短震，及 `timer:bonus(combo-bonus)` 轻脆 `sfx_star` + `light` 短震。
+  - 改法：按 `spec.md §3.4` 补齐快照字段并登记 `snapshot-shards.ts`；`effects-dispatch.ts` 接入 `AUDIO_CLIP_COMBO_FEVER`（Lv4 Fever + `heavy` 短震）、`AUDIO_CLIP_TIME_BONUS`（飞钟加时 + `light` 短震）与 `AUDIO_CLIP_NEW_BEST`（结算破纪录 + `success` 短震）。
 - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/combo-audio-sync.test.ts tests/effects-dispatch.test.ts tests/snapshot-shards.test.ts tests/snapshot-projection.test.ts`
 
 ## Task 4：强感官暖木视图（心流胶囊 / 铜牌与锻金光晕飘字 / Fever 盘缘 / 飞钟弹跳 / 结算滚动与星屑）
 - [ ] **T4.1 · 对局页 `play-page.ts`**
   - 目标：`games/beads/src/view/play-page.ts`
-  - 改法：① `drawHud` 接入 `timerBounceScale` 胶囊弹跳；② 新增 `drawFlowComboCapsule`（仅 `flowComboTier >= 1 && flowComboWindowRatio > 0` 绘制，静态零图元）；③ `drawComboVfx` 新增 Lv4 Fever 流动盘缘温光（≤1.5Hz，守 §3.8）并将飘字升格为 Lv1 暖金浮字 / Lv2 胡桃木铜牌 / Lv3 锻金 2 层光晕 / Lv4 熔金宽匾 3 层 α 光晕 + 微星拖尾 + `+points` 跳分；④ 新增 `drawTimeBonusFlies` 弧飞微牌 + 随行微星；全部零裸 hex、热路径零分配、`reduceMotion` 退化完整。
+  - 改法：① `drawHud` 接入 `timerBounceScale` 胶囊弹跳；② 新增 `drawFlowComboCapsule`（仅 `flowComboTier >= 1 && flowComboWindowRatio > 0` 绘制，静态零图元；优先 `blit` `comboPlaqueWood`/`comboPlaqueGold` 9-slice，缺图走程序化暖木框）；③ `drawComboVfx` 新增 Lv4 Fever 流动盘缘温光（≤1.5Hz，守 §3.8）并将飘字升格为 Lv1 暖金浮字 / Lv2 胡桃木铜牌（`comboPlaqueWood` 双腿）/ Lv3 锻金 2 层光晕（`comboPlaqueGold` 双腿）/ Lv4 熔金宽匾 3 层 α 光晕 + 微星拖尾 + `+points` 跳分；④ 新增 `drawTimeBonusFlies` 弧飞微牌 + 随行微星；全部零裸 hex、热路径零分配、`reduceMotion` 退化完整。
 - [ ] **T4.2 · 结算页 `view-model.ts`**
   - 目标：`games/beads/src/view/view-model.ts`
-  - 改法：`drawClearContent` 接入逐星落定 `6` 枚暖金星屑、`360ms` `rollDisplayInt` 关卡总分滚动 + 锻金「新纪录」印章、`360ms` 豆数滚动；全部落在 `CLEAR_CONTENT_BAND` 内零重叠且经 `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。
+  - 改法：`drawClearContent` 接入逐星落定 `6` 枚暖金星屑、`360ms` `rollDisplayInt` 关卡总分滚动 + 锻金「新纪录」印章（`newBestBadge` 位图双腿，缺图程序化锻金胶囊）、`360ms` 豆数滚动；全部落在 `CLEAR_CONTENT_BAND` 内零重叠且经 `frameX/frameY/frameLen/frameFont` 同比换算（K-186）。
 - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/scene-vfx.test.ts tests/bead-style-seal.test.ts`
 
 ## Task 5：专项单测、随迁单测与 `clear` 单态金样官采重抓
@@ -59,7 +59,7 @@
 - 验证：`pnpm --filter @wxgame/beads exec vitest run tests/flow-combo-score-and-tray-fix.test.ts tests/combo-audio-sync.test.ts tests/ui-golden.test.ts tests/bead-style-seal.test.ts`
 
 ## Task 6：Cocos 镜像同步与全仓质量门自验
-- [ ] **T6.1 · 同步镜像**：运行 `pnpm run framework:sync` 并确认 `pnpm run framework:sync:check` 通过（16 件源码镜像一致，零新增 `.meta`）。
+- [ ] **T6.1 · 同步镜像**：运行 `pnpm run framework:sync` 并确认 `pnpm run framework:sync:check` 与 `node tools/scripts/check-assets.mjs` 通过（18 件源码镜像一致，0 孤儿 0 死登记，零新增 `.meta`）。
 - [ ] **T6.2 · 全量验证**：运行 `pnpm run typecheck`、`node tools/scripts/check-frozen-values.mjs --game=beads`、`pnpm run verify`，要求 **PASS 26 ｜ WARN 0 ｜ SKIP 0 ｜ FAIL 0**（如实披露读数，禁止把 SKIP 报 PASS）。
 
 ## Task 7：勾选交接清单与提交推送

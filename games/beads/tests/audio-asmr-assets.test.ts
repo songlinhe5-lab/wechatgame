@@ -102,8 +102,8 @@ describe('S4 audioAssets.ts 三导出闭合', () => {
     expect(Object.keys(AUDIO_ASSET_DURATIONS_MS).sort()).toEqual(assetIds.sort());
   });
 
-  it('AUDIO_CLIP_TOTAL = 29（A05-24 账本：26 SFX + 3 BGM，v2.20 起 +`bgm_easy` +`bgm_hard` 三首难度映射 WXG-T-1201；v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron/sieve/brush` 六方原子批 25→29，WXG-T-1290）', () => {
-    expect(AUDIO_CLIP_TOTAL).toBe(29);
+  it('AUDIO_CLIP_TOTAL = 32（A05-24 账本：29 SFX + 3 BGM；v2.26 起 +`sfx_combo_fever`/`sfx_time_bonus`/`sfx_new_best` 六方原子批 29→32，WXG-T-1293 / 2.8d-0B）', () => {
+    expect(AUDIO_CLIP_TOTAL).toBe(32);
   });
 });
 
@@ -149,9 +149,9 @@ describe('S5 实录覆写轨（WAV 解析 + 纯 JS 处理）', () => {
 });
 
 describe('S6 MP3 编码（lame CLI 优先，lamejs 兜底）', () => {
-  it('全部 26 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
+  it('全部 29 条 AUDIO_ASSETS = data URI + 合法 MPEG 帧（sync word / ID3 后 sync）', () => {
     const ids = Object.keys(AUDIO_ASSETS);
-    expect(ids.length).toBe(26);
+    expect(ids.length).toBe(29);
     for (const id of ids) {
       const uri = AUDIO_ASSETS[id];
       expect(uri.startsWith(B64_PREFIX), `${id} 缺 data URI 前缀`).toBe(true);
@@ -256,7 +256,7 @@ function bandRatios(samples: Int16Array): { mid: number; hi25: number; hi4: numb
   return { mid: eMid / eTotal, hi25: eHi25 / eTotal, hi4: eHi4 / eTotal };
 }
 
-const CORE_RITUAL = new Set(['sfx_place', 'sfx_select', 'sfx_ui_tap', 'sfx_powerup', 'sfx_star', 'sfx_clear', 'sfx_color_complete', 'sfx_timeup', 'sfx_tray_land', 'sfx_powerup_iron', 'sfx_powerup_sieve', 'sfx_powerup_brush']);
+const CORE_RITUAL = new Set(['sfx_place', 'sfx_select', 'sfx_ui_tap', 'sfx_powerup', 'sfx_star', 'sfx_clear', 'sfx_color_complete', 'sfx_timeup', 'sfx_tray_land', 'sfx_powerup_iron', 'sfx_powerup_sieve', 'sfx_powerup_brush', 'sfx_combo_fever', 'sfx_time_bonus', 'sfx_new_best']);
 const REMINDER = new Set(['sfx_reject', 'sfx_urgent_beat', 'sfx_timeup']);
 
 describe('S8 声学硬门槛（[WXG-T-1194] spec §3.4 · K-250 小喇叭可闻）', () => {

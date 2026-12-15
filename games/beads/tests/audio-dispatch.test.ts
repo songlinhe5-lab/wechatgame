@@ -21,6 +21,7 @@ import {
   AUDIO_CLIP_BGM,
   AUDIO_CLIP_CLEAR,
   AUDIO_CLIP_COMBO_BREAK,
+  AUDIO_CLIP_COMBO_FEVER,
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
@@ -28,6 +29,7 @@ import {
   AUDIO_CLIP_DENIED,
   AUDIO_CLIP_DISSOLVE,
   AUDIO_CLIP_IRON_STEAM,
+  AUDIO_CLIP_NEW_BEST,
   AUDIO_CLIP_PANEL_IN,
   AUDIO_CLIP_PANEL_OUT,
   AUDIO_CLIP_PLACE,
@@ -40,6 +42,7 @@ import {
   AUDIO_CLIP_SELECT,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_STAR,
+  AUDIO_CLIP_TIME_BONUS,
   AUDIO_CLIP_TIMEUP,
   AUDIO_CLIP_TOTAL,
   AUDIO_CLIP_TRAY_FULL,
@@ -95,9 +98,8 @@ function tapClearButton(harness: Harness, id: ClearPanelAction): boolean {
   );
 }
 
-/** §1 权威清单（29 条；v1.26 起 +`sfx_denied`，WXG-T-152 · v2.11 起 +`sfx_iron_steam`
- *  +`sfx_color_complete`，WXG-T-1165 · v2.14 起 +`sfx_timeup`，WXG-T-1185 · v2.25 起 +`sfx_tray_land`
- *  +`sfx_powerup_iron/sieve/brush` 六方原子批 25→29，WXG-T-1290）——A05-24 的双向对账基准。 */
+/** §1 权威清单（32 条；v2.25 起 25→29 WXG-T-1290；v2.26 起 +`sfx_combo_fever`
+ *  +`sfx_time_bonus` +`sfx_new_best` 六方原子批 29→32，WXG-T-1293 / 2.8d-0B）——A05-24 双向对账基准。 */
 const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_PLACE,
   AUDIO_CLIP_SELECT,
@@ -111,13 +113,16 @@ const SPEC_CLIPS: readonly string[] = [
   AUDIO_CLIP_COMBO_T1,
   AUDIO_CLIP_COMBO_T2,
   AUDIO_CLIP_COMBO_T3,
+  AUDIO_CLIP_COMBO_FEVER,
   AUDIO_CLIP_COMBO_BREAK,
   AUDIO_CLIP_URGENT_BEAT,
   AUDIO_CLIP_TIMEUP,
+  AUDIO_CLIP_TIME_BONUS,
   AUDIO_CLIP_TRAY_FULL,
   AUDIO_CLIP_TRAY_LAND,
   AUDIO_CLIP_STAGE,
   AUDIO_CLIP_CLEAR,
+  AUDIO_CLIP_NEW_BEST,
   AUDIO_CLIP_IRON_STEAM,
   AUDIO_CLIP_COLOR_COMPLETE,
   AUDIO_CLIP_STAR,
@@ -145,12 +150,15 @@ const DURATION_CAP_MS: Readonly<Record<string, number>> = {
   [AUDIO_CLIP_COMBO_T1]: 200,
   [AUDIO_CLIP_COMBO_T2]: 150,
   [AUDIO_CLIP_COMBO_T3]: 350,
+  [AUDIO_CLIP_COMBO_FEVER]: 650, // [WXG-T-1293 · 2.8d-0B] Lv4 匠心入微 Fever 编钟和弦
   [AUDIO_CLIP_COMBO_BREAK]: 150,
   [AUDIO_CLIP_URGENT_BEAT]: 1000, // §5「1000/循环」的单拍上限
   [AUDIO_CLIP_TIMEUP]: 400, // §5「时间到边界」行（Q2=A，§5 表头反馈红线现值复用，WXG-T-1185）
+  [AUDIO_CLIP_TIME_BONUS]: 420, // [WXG-T-1293 · 2.8d-0B] +Xs 飞钟命中闹钟清脆黄铜小铃
   [AUDIO_CLIP_TRAY_FULL]: 500,
   [AUDIO_CLIP_STAGE]: 500, // 250+250
   [AUDIO_CLIP_CLEAR]: 800,
+  [AUDIO_CLIP_NEW_BEST]: 750, // [WXG-T-1293 · 2.8d-0B] 结算新纪录胡桃木盖印 + 亮金竖琴短琶音
   [AUDIO_CLIP_IRON_STEAM]: 750, // §5「过关庆祝（段 2）」= IRON_STAGE2_END_MS − IRON_STAGE2_START_MS（WXG-T-1165）
   [AUDIO_CLIP_COLOR_COMPLETE]: 400, // §5「单色齐备提示」= COLOR_WAVE_MS 同窗（WXG-T-1165）
   [AUDIO_CLIP_STAR]: 150,
@@ -879,9 +887,9 @@ function fillBoard(harness: Harness): void {
 describe('v1.52 素材接线：asset 挂载闭合', () => {
   const ROOT = process.cwd().replace(/[/\\]games[/\\]beads$/, '');
 const ids = Object.keys(BEADS_AUDIO_VOICES);
-  it('26 条 SFX 全部带 asset（base64 mp3 data URI；WXG-T-1165 起 19→21 · v2.14 起 +`sfx_timeup` = 22 · v2.25 起 +`sfx_tray_land` +`sfx_powerup_iron/sieve/brush` = 26，WXG-T-1290）', () => {
+  it('29 条 SFX 全部带 asset（base64 mp3 data URI；v2.26 起 +`sfx_combo_fever`/`sfx_time_bonus`/`sfx_new_best` = 29，WXG-T-1293）', () => {
     const withAsset = ids.filter((id) => !id.startsWith('bgm_')); // [WXG-T-1201] BGM 三首走 assetFile 文件路线
-    expect(withAsset).toHaveLength(26);
+    expect(withAsset).toHaveLength(29);
     for (const id of withAsset) {
       const v = BEADS_AUDIO_VOICES[id]!;
       expect(typeof v.asset, id).toBe('string');

@@ -105,6 +105,9 @@ export const PROMPTS = {
   sfx_powerup_iron: { prompt: 'warm copper iron pressing gently onto wooden craft beads, soft brief steam whoosh followed by a tiny warm chime in G major, clearly audible, dry close recording, no music', seconds: 0.8 },
   sfx_powerup_sieve: { prompt: 'small woven bamboo sieve shaking craft beads softly, crisp rattling beads settling into wood tray, clearly audible, dry close recording, no music', seconds: 0.8 },
   sfx_powerup_brush: { prompt: 'soft straw bristle craft brush sweeping smoothly across wooden bead board ending with a gentle warm sparkle chime, clearly audible, dry close recording, no music', seconds: 0.8 },
+  sfx_combo_fever: { prompt: 'warm bronze chime bell chord rising in G major with wooden marimba resonance, rich celebratory craft flourish, clearly audible, dry close recording, no music', seconds: 0.5 },
+  sfx_time_bonus: { prompt: 'crisp bright brass workshop bell ding followed by a tiny wooden clockwork click in G major, clearly audible, dry close recording, no music', seconds: 0.5 },
+  sfx_new_best: { prompt: 'solid warm wooden craft stamp thud followed immediately by a sparkling golden celesta harp arpeggio in G major, clearly audible, dry close recording, no music', seconds: 0.6 },
 };
 
 const ids = flag('--all')

@@ -47,7 +47,7 @@
   2. **L1 耳语微反馈**：`sfx_ui_tap` = UI×0.72（0.202）、`sfx_denied` = SFX×0.48（0.202）、`sfx_select` = SFX×0.62（0.260）、`sfx_panel_in/out` = UI×0.65（0.182）；
   3. **L2 温润核心手感**：`sfx_place` = SFX×0.92（0.386，**[WXG-T-1286 · v2.24]** 基准 ×0.80 → ×0.92，仍 < L4 0.420；高于 BGM 约 +6 dB，且随高音再微降 `placeVolumeForRate`）、`sfx_tray_land` = SFX×0.72（0.302，**[WXG-T-1290 · v2.25 · Q4=A]** 盘→托落槽 L2 轻木档，随珠面材质微调制）；
   4. **L3 清晰温和提醒**：`sfx_reject` = SFX×0.92（0.386）、`sfx_urgent_beat` = SFX×0.86（0.361）、`sfx_timeup` = SFX×0.95（0.399）、`sfx_tray_full`/`sfx_combo_break` = SFX×0.78（0.328）；
-  5. **L4 仪式感释放**：`sfx_color_complete`/`sfx_powerup`/`sfx_clear`/`sfx_revive_ok` = SFX×1.00（0.420）、`sfx_powerup_iron`/`sfx_powerup_sieve`/`sfx_powerup_brush` = SFX×0.95（0.399，**[WXG-T-1290 · v2.25 · Q3=A]** 三道具专属仪式音）、`sfx_iron_steam` = SFX×0.72（0.302）、`sfx_star` = UI×1.00（0.280）、`sfx_combo_t1/t2/t3`/`sfx_stage`/`sfx_dissolve` = SFX×0.80（0.336）。
+  5. **L4 仪式感释放**：`sfx_color_complete`/`sfx_powerup`/`sfx_clear`/`sfx_revive_ok`/`sfx_combo_fever`/`sfx_new_best` = SFX×1.00（0.420）、`sfx_powerup_iron`/`sfx_powerup_sieve`/`sfx_powerup_brush` = SFX×0.95（0.399）、`sfx_time_bonus` = SFX×0.90（0.378，**[WXG-T-1293 · v2.26 · 2.8d-0B]** 飞钟黄铜小铃）、`sfx_iron_steam` = SFX×0.72（0.302）、`sfx_star` = UI×1.00（0.280）、`sfx_combo_t1/t2/t3`/`sfx_stage`/`sfx_dissolve` = SFX×0.80（0.336）。
   不变式 `L1 < L2 ≤ L3 ≤ L4`（**[WXG-T-1286 · v2.24]** 数值核对 `0.260 < 0.386 ≤ 0.399 ≤ 0.420`）由 `audio-dispatch.test.ts` 机验。
 - **MVP 无玩家音量滑杆**：S9 §2.3 只有 `bgmMuted`/`sfxMuted` 两个布尔 ⇒ 相对响度是**设计常量**而非用户设置；若未来加滑杆须新增 S8 存档字段并进版本矩阵（`[TODO]`，本轮不做）。
 
@@ -252,6 +252,9 @@ mean −20.9 dB ⇒ 整曲不可当循环体）⇒ 裁 40–100 s 段、96 kbps 
 | `sfx_powerup_sieve` | **[WXG-T-1290 · v2.25 · Q3=A]** 竹圆筛轻摇撒豆灵动「沙沙-嗒嗒」（多颗粒短木噪簇、确定性黄金角间隔） | 逐粒 A 极短 → D 快 | 低通 | 450 ms | `[TODO]` |
 | `sfx_powerup_brush` | **[WXG-T-1290 · v2.25 · Q3=A]** 细密麦茬毛刷顺滑拂过木盘「唰—叮」（带通粉噪扫频 + 末音暖金叮） | A 短 → S → 末音 A 极短 → D 中 | 带通扫频 | 420 ms | `[TODO]` |
 | `sfx_combo_t1/t2/t3` | 正弦/三角**上行音阶**（双音/三连/和弦） | 逐音 A 极短 → D 快 | 低通 | 200/150/350 ms | `[TODO]`（音程表 `[TODO]`） |
+| `sfx_combo_fever` | **[WXG-T-1293 · v2.26 · 2.8d-0B]** Lv4 匠心入微 Fever 暖铜编钟 + 暖木马林巴 G 大调共鸣和弦 | A 短 → D 长 | 柔低通 ≤ 3600 | 650 ms | `[TODO]`（DSP 正本 `gen-sfx.mjs`；S8/S9 门） |
+| `sfx_time_bonus` | **[WXG-T-1293 · v2.26 · 2.8d-0B]** `+Xs` 飞钟命中闹钟清脆黄铜小铃 + 轻发条上弦「叮-咔」 | A 极短 → D 中 | 柔低通 ≤ 3600 | 420 ms | `[TODO]` |
+| `sfx_new_best` | **[WXG-T-1293 · v2.26 · 2.8d-0B]** 结算新纪录胡桃木盖印「咚」+ 亮金竖琴短琶音 | A 极短 → 逐音 D 中 | 柔低通 ≤ 3600 | 750 ms | `[TODO]` |
 | `sfx_combo_break` | 正弦**下行单音** | A 短 → D 中 | 低通 | 150 ms | `[TODO]` |
 | `sfx_urgent_beat` | **[WXG-T-1183] 双层**：低频正弦 lub-dub（98/82Hz，g 0.35/0.28）+ 高频敲击层（330/300Hz partials [1,2]，g 0.22/0.18，decay ≤40ms）——原纯低频在真机小喇叭（辐射下限 ~180–250Hz，K-250）不可闻 | 两拍内包络 | 低通 1200（原 380 放宽以放行敲击层） | ≤1000（**周期窗口**，非单拍发声时长；周期 = §3.12 `AUDIO_URGENT_BEAT_PERIOD`） | 敲击层与落座音可区分（A4 听检 **PASS** 2026-12-06，§G.7） |
 | `sfx_tray_full` | 三角（轻提示，中性无威胁） | A 短 → D 短 | 低通 | ≤500（视觉呼吸窗口内 1 次；次数判据 A05-14） | `[TODO]` |

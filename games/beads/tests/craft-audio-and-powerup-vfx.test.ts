@@ -167,8 +167,8 @@ function armedBase(h: Harness): BeadsSnapshot {
 // ═══════════════════════════════ Scenario 1 · 六方原子批 25→29 闭合
 
 describe('Scenario 1 · 六方原子批 25→29 与音频账本闭合（K-190）', () => {
-  it('AUDIO_CLIP_TOTAL = 29；4 新 clip 常量互不相同且都在 voice 表有配方', () => {
-    expect(AUDIO_CLIP_TOTAL).toBe(29);
+  it('AUDIO_CLIP_TOTAL = 32（v2.26）；包 C 4 新 clip 常量互不相同且都在 voice 表有配方', () => {
+    expect(AUDIO_CLIP_TOTAL).toBe(32);
     const news = [AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_POWERUP_IRON, AUDIO_CLIP_POWERUP_SIEVE, AUDIO_CLIP_POWERUP_BRUSH];
     expect(new Set(news).size).toBe(4);
     for (const id of news) {

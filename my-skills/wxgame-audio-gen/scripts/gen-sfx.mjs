@@ -113,6 +113,9 @@ export const SFX_TABLE = [
     { id: 'sfx_powerup_iron', capMs: 480, targetMs: 460, desc: '熨贴片暖铜轻压理顺「嚓—嗡」+ 末音轻「叮」' },
     { id: 'sfx_powerup_sieve', capMs: 450, targetMs: 430, desc: '竹圆筛轻摇撒豆灵动「沙沙-嗒嗒」' },
     { id: 'sfx_powerup_brush', capMs: 420, targetMs: 400, desc: '细密麦茬毛刷顺滑拂过木盘「唰—叮」' },
+    { id: 'sfx_combo_fever', capMs: 650, targetMs: 560, desc: '心流巅峰 Lv4 暖铜编钟与木琴共鸣和弦' },
+    { id: 'sfx_time_bonus', capMs: 420, targetMs: 360, desc: '+Xs 飞钟命中闹钟清脆黄铜小铃「叮-咔」' },
+    { id: 'sfx_new_best', capMs: 750, targetMs: 640, desc: '结算新纪录胡桃木盖印「咚」+ 亮金竖琴短琶音' },
 ];
 
 /* ───────────────────────── 确定性噪声源（L4） ───────────────────────── */
@@ -480,6 +483,36 @@ const RECIPES = {
         strike(buf, sr, 360, G5, 150, 0.16, SOFT_CELESTA);
         runBiquad(buf, 'lowpass', 3400, null, 0.7, sr);
         earlyReflect(buf, sr, [[13, 0.05]]);
+    },
+    sfx_combo_fever(buf, rng, sr) {
+        // [WXG-T-1293] Lv4 匠心入微 Fever：G 大调温润古铜编钟 + 暖木马林巴共鸣和弦（G4/B4/D5/G5/B5）。
+        strike(buf, sr, 0, G4, 380, 0.30, SOFT_MARIMBA);
+        strike(buf, sr, 0, B4, 340, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 45, D5, 320, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 95, G5, 300, 0.26, SOFT_CELESTA);
+        strike(buf, sr, 150, B5, 280, 0.18, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
+        earlyReflect(buf, sr, [[14, 0.06], [28, 0.03]]);
+    },
+    sfx_time_bonus(buf, rng, sr) {
+        // [WXG-T-1293] +Xs 飞钟命中闹钟：短木发条「咔」+ G 大调清脆黄铜小铃 D5→G5 轻叮。
+        strike(buf, sr, 0, 720, 16, 0.22, WARM_WOOD);
+        strike(buf, sr, 45, D5, 160, 0.30, SOFT_CELESTA);
+        strike(buf, sr, 115, G5, 200, 0.32, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
+        earlyReflect(buf, sr, [[11, 0.05]]);
+    },
+    sfx_new_best(buf, rng, sr) {
+        // [WXG-T-1293] 结算新纪录：胡桃木印章沉实「咚」+ 亮金钢片琴上行短琶音 G4→B4→D5→G5→B5。
+        strike(buf, sr, 0, 240, 70, 0.36, WARM_WOOD);
+        strike(buf, sr, 0, 520, 36, 0.20, WARM_WOOD);
+        strike(buf, sr, 75, G4, 220, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 145, B4, 220, 0.24, SOFT_CELESTA);
+        strike(buf, sr, 215, D5, 240, 0.26, SOFT_CELESTA);
+        strike(buf, sr, 285, G5, 260, 0.28, SOFT_CELESTA);
+        strike(buf, sr, 360, B5, 240, 0.20, SOFT_CELESTA);
+        runBiquad(buf, 'lowpass', 3600, null, 0.7, sr);
+        earlyReflect(buf, sr, [[15, 0.06], [30, 0.03]]);
     },
 };
 
@@ -1029,8 +1062,8 @@ const totalPcm = Object.entries(durations).reduce((a, [id, ms]) => {
     return a + Math.ceil((ms / 1000) * sr) * 2;
 }, 0);
 console.log(`base64 总量（进 JS 源码，主包按此计）= ${totalB64} KB ｜ 预算 ${B64_BUDGET_KB} KB ｜ 估算解码 PCM = ${kb(totalPcm)} KB ｜ 预算 ${kb(1_258_291)} KB`);
-// [WXG-T-1198] 降级链 96→64→48→32（22.05kHz 全长素材 ≈21s 需 32kbps 才进 120KB base64 门）。
-for (const next of [64, 48, 32]) {
+// [WXG-T-1198 / WXG-T-1293] 降级链 96→64→48→32→24（22.05kHz 全长 29 条素材 24kbps 进 120KB base64 门）。
+for (const next of [64, 48, 32, 24]) {
     if (totalB64 <= B64_BUDGET_KB) break;
     if (KBPS <= next) break;
     console.log(`⚠ base64 超预算 ⇒ 自动降 ${KBPS}→${next} kbps 重编`);

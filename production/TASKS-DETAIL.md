@@ -16853,3 +16853,25 @@ tick 18.1  引 3.5  空 16.4 ms
   - `Q3-A`（源码实证堵死 1★ 逃课漏洞）：全星级进场档统一采用四阶递减窗口 `[3.2, 3.0, 2.4, 1.9, 1.5]s`、门槛 `[3, 6, 10, 15]`、倍率 `[×1.0, ×1.5, ×2.5, ×4.0, ×5.0]`、取回限续 1 次 40%、直填 `×1.2`，仅 Lv3(`+4s`) / Lv4(`+6s`, 每+5拍 `+3s` 限 6 次) 奖励时间并按 D-4 累计到账补偿保护判星公平性；星级差异落入关卡分「选档挑战乘区」（`1★=1.00× / 2★=1.15× / 3★=1.30×`）叠关卡难度系数（`1.00..1.90× / Boss 2.20×`）。冲刺 C2/C3/C4 与匠人订单 `combo-flow` 保持零回归。
   - `Q4-A`：沿用 `settleBestByUid` 单源（`SETTLE_SCORE_MAX = 999999`，老档 0–4200 无损保留，微信总榜 `settleTotalOf` 无缝续接），新增可选稀疏账 `bestComboByUid`（缺省 `{}`、`SAVE_VERSION` 保持 `7`、云端 CRDT `Math.max`）。
 - **规划交付**：`production/specs/beads-phase2-flow-combo-score-and-tray-fix/{spec,tasks,checklist}.md`（零业务代码改动，待执行端按 `wxgame-handoff-exec` 施工与独立盲审）。
+
+
+## WXG-T-1292
+
+- **名称**：阶段2前置美术批2.8d-0A：心流铜牌/锻金匾/新纪录章/亚麻帘4件 · **状态**：✅ **完成（2026-12-15）**
+- **通道与用量**：Figma MCP `figma_figma`（文件 `PBIK3RbfGlfzFsAnd97ZsP`，新建页 `心流与结算切图 · 2.8d-0A` `793:71`，模型 `gpt-image-2.5-sunburst`），4 次调用 / 4 张成图 / 0 浪费，全部消耗 Figma AI credits 并已归档。
+- **后处理与验收**：归档确定性脚本 `games/beads/design/ai-workflows/cutout-flow-combo-28d0a.py`（外域泛洪去白 + K-208 `#47260D` 深胡桃去白边 + 紧致裁切 + Lanczos 缩放 + `pngquant --quality=75-95` / 全幅亚麻帘 JPEG q=84）：
+  - `ui_combo_plaque_wood_9s.png`（`793:72`）：`320×113` RGBA，α0 = 1.2%，15.5 KB；
+  - `ui_combo_plaque_gold_9s.png`（`793:73`）：`360×115` RGBA，α0 = 15.0%，23.0 KB；
+  - `ui_badge_new_best.png`（`793:74`）：`288×103` RGBA，α0 = 31.6%，12.4 KB；
+  - `ui_curtain_linen.jpg`（`793:75`）：`375×667` RGB，全幅不透明，45.3 KB（左右镜像拼合无缝对齐）。
+- **落位与守门**：正本落 `games/beads/design/art/final/assets/play/`，投放就绪件落 `games/beads/design/art/proposals/2026-12-15-flow-combo-ui-28d0a/cocos-ready/`（总计 96.2 KB），已写 `generation-record.txt` 并登记 `production/qa/asset-provenance.md`；前 3 件由 `WXG-T-1291` 随 `BITMAP_ASSETS` 代码接线拷入 `cocos/assets/textures/`（守 `check:assets` 零孤儿门），亚麻帘留归包 D2。
+
+## WXG-T-1293
+
+- **名称**：阶段2前置音频批2.8d-0B：心流巅峰/飞钟/新纪录3条真采样 · **状态**：✅ **完成（2026-12-15）**
+- **通道与用量**：ElevenLabs Sound Effects API（`eleven_text_to_sound_v2`，`mp3_44100_128`，3 次调用 3/3 成功）+ `gen-sfx.mjs --raw-lowpass --kbps 24 --raw-trim "sfx_powerup_sieve=3.2"` 烧入 `audioAssets.ts` 与 `asset-audit.json`，同步补齐 3 条确定性 G 大调 DSP 兜底配方并扩充码率降级链至 `24kbps`。
+- **新增 3 条真采样（`AUDIO_CLIP_TOTAL 29 → 32`，`systems-index.md` v2.26 六方原子批）**：
+  - `sfx_combo_fever`（456.9ms / 2.1 KB b64 / 19.7 KB PCM）：Lv4 匠心入微暖铜编钟与木琴共鸣和弦；
+  - `sfx_time_bonus`（480.0ms / 2.3 KB b64 / 20.7 KB PCM）：`+Xs` 飞钟命中闹钟清脆黄铜小铃 + 轻发条声；
+  - `sfx_new_best`（600.0ms / 2.7 KB b64 / 25.8 KB PCM）：结算新纪录胡桃木盖印 + 亮金竖琴短琶音。
+- **预算与机验**：全 29 条 SFX 实录轨 100% 全长保留，实测 base64 = **`93.2 KB / 120 KB`**（余 26.8 KB）、估算解码 PCM = **`911.7 KB / 1228.8 KB`**（余 317.1 KB）；`framework:sync` 同步 3 件 Cocos 镜像、`check:frozen-values` OK、音频 4 套件 **109/109 PASS**（含 S8 `CORE_RITUAL` 与 S9 截伤门）；已同步更新 `WXG-T-1291` 包 D1 规格直接消费。

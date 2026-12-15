@@ -393,3 +393,15 @@ python3 games/beads/design/ai-workflows/trace-figma-icons.py
 | `powerup_window_restore_tile.png` | 35.7→8.3 | 113 / ≈21 | `design/art/final/assets/powerup/tiles/powerup_window_restore_tile.png` | 1007 |
 
 > **方式**：根层 sharp `png({palette:true,quality:80,effort:10,dither:1.0})`（pngquant 未装，用已装依赖）；合 325.2→66.4 KB（省 258.8），beads 主包 4222.4→3964.7 KB 回绿（用户裁定 A，1007 BLOCKED 解除）。尺寸不变、.meta uuid 稳定；双钮 .meta trim 重算为 CLI 编辑器重导入产物。五张灰底(128) 品红分隔对比图 `temp/t1009-compress/cmp-*.png`（gitignore，按上述参数可再生）目检可接受。母版与 harness 服务链不动。
+
+
+## 2.8d-0A 心流与结算暖木 UI 切图批（2026-12-15 · WXG-T-1292 · Figma MCP）
+
+| 入库件（正本 / 投放就绪） | 尺寸 / 量化体积 | 生成方式与脚本 | Figma 节点与留档 | 关联 |
+|---|---|---|---|---|
+| `final/assets/play/ui_combo_plaque_wood_9s.png` → `cocos-ready/ui_combo_plaque_wood_9s.png` | `320×113` RGBA / 45.9→**15.5 KB**（α0 1.2%） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（外域泛洪去白+K-208 `#47260D` 去白边+`pngquant` pal-256） | `PBIK3RbfGlfzFsAnd97ZsP` 页 `793:71` 节点 `793:72`；原图与 `generation-record.txt` 落 `proposals/2026-12-15-flow-combo-ui-28d0a/` | WXG-T-1292 → WXG-T-1291（包 D1） |
+| `final/assets/play/ui_combo_plaque_gold_9s.png` → `cocos-ready/ui_combo_plaque_gold_9s.png` | `360×115` RGBA / 64.0→**23.0 KB**（α0 15.0%） | 同上 | 节点 `793:73`；同批留档 | WXG-T-1292 → WXG-T-1291（包 D1） |
+| `final/assets/play/ui_badge_new_best.png` → `cocos-ready/ui_badge_new_best.png` | `288×103` RGBA / 37.0→**12.4 KB**（α0 31.6%） | 同上 | 节点 `793:74`；同批留档 | WXG-T-1292 → WXG-T-1291（包 D1） |
+| `final/assets/play/ui_curtain_linen.png` → `cocos-ready/ui_curtain_linen.jpg` | `375×667` RGB / 423.8→**45.3 KB**（JPEG q=84） | Figma MCP `generate_image` (`gpt-image-2.5-sunburst`) → `cutout-flow-combo-28d0a.py`（全幅 Lanczos + JPEG q=84） | 节点 `793:75`；同批留档 | WXG-T-1292 → 包 D2 进关轻转场 |
+
+> **说明**：4 件共 4 次 Figma AI 调用、0 浪费；投放件暂驻 `cocos-ready/`，由 `WXG-T-1291`（前 3 件）与包 D2（卷帘）随 `BITMAP_ASSETS` 代码接线同步拷入 `cocos/assets/textures/`，守 `check:assets` 零孤儿门。
