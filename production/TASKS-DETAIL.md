@@ -16948,3 +16948,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **现状与改动**：`usePowerup` → `drawBuyConfirm` 已按 `buyConfirmAdUsable` 分流「看视频 + 豆子购买」（有广告）与「豆子购买」（无广告），但道具卡面 `play-page.ts::drawPowerupBand` 在无免费次数且无广告位时不绘任何角标、有广告位时仅绘 `adIcon` 缺少用尽提示。
   - `games/beads/src/view/play-page.ts::drawPowerupBand`：当 `free === false` 时统一将图标降至 `0.35` 透明并在卡底绘制「已用完」胶囊；右上角有广告位维持 `adIcon`（兼容既有契约），无广告位绘制置灰「0」角标。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`games/beads/tests/dialog-content-play.test.ts` 新增 3 条用例验证无广告/有广告用尽卡面与购买弹窗分流；3 套件（`dialog-content-play` / `powerup-price-and-calm-mode` / `ui-golden`）**58/58** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+## WXG-T-1302
+
+- **名称**：托盘内框扩大至仅露四角钉子 + 豆槽扩大 42→48 对齐左右边 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/view/play-page.ts::drawTray`：内框缩边 `innerPadX / innerPadTop / innerPadBot` 由 `24 / 22 / 22` 收窄为 `10 / 10 / 10`（对齐道具卡 10px 边框，外框 `666` 内净宽 `646`，仅露四角铆钉）。
+  - `games/beads/src/config/tuning/board.ts` 与 `games/beads/design/gdd/systems-index.md §3`：`TRAY_SLOT` 由 `42` 扩至 `48`、`TRAY_PANEL_PAD` 由 `24` 调至 `12`，12 列槽行宽 `TRAY_ROW_WIDTH = 642` 对齐 `646` 内框左右缘；1–4 行 `panelH`（72/126/180/234）均落入 `TRAY_BAND 234`。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`ui-architecture-beads.md §12` 登记并由 `ui-golden-capture.ts` / `bead-style-seal-recapture.ts` 官采重抓；`bead-style-seal` / `ui-golden` / `tuning` / `phase2-transition-polish-and-perf` / `seal-fixture-consistency` **5 套件 70/70** 绿、`check-frozen-values.mjs`、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

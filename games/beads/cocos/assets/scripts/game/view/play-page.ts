@@ -2361,9 +2361,9 @@ function drawTray(
             0.35,
         );
     }
-    const innerPadX = 24;
-    const innerPadTop = 22;
-    const innerPadBot = 22;
+    const innerPadX = 10;
+    const innerPadTop = 10;
+    const innerPadBot = 10;
     const innerH = Math.max(40, panelH - innerPadTop - innerPadBot);
     if (menuBitmapReady(MENU_TEXTURES.trayInner9s)) {
         builder.blit(

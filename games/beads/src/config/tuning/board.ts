@@ -238,7 +238,7 @@ export const TRAY_COLS = 12;
  * `panelH 126` ⇒ 底 y=324 不碰。该重叠在 v1.x 旧尺下同样存在，属在册 **E2 `[待真机]`** 同族，
  * ⛔ 不作本批判据。`systems-index §3` 冻结表随之顶版（§6 变更记录同批登记）。
  */
-export const TRAY_SLOT = 42;
+export const TRAY_SLOT = 48;
 /**
  * 托盘珠绘制边长。**§3.4 v1.57（WXG-T-207-A）由 `view/bead-render.ts` 的私有绝对量升为
  * §3 派生常量**（K-012 补漏：它一直被 `view/view-model.ts` 与 `tests/bead-render.test.ts`
@@ -272,7 +272,7 @@ export const TRAY_GAP = 6;
  */
 export const TRAY_ROW_WIDTH = TRAY_COLS * (TRAY_SLOT + TRAY_GAP) - TRAY_GAP;
 /** 托盘面板竖向内边距（面板高 = rows×`pitch` − `TRAY_GAP` + 2×本值；**[v2.22]** pitch 48 / pad 24）。 */
-export const TRAY_PANEL_PAD = 24;
+export const TRAY_PANEL_PAD = 12;
 
 /**
  * `[WXG-T-1073]` 托盘面板下沿被 `btn_expand` 压住的重叠量（dp）。
