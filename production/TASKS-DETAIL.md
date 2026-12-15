@@ -16932,3 +16932,12 @@ tick 18.1  引 3.5  空 16.4 ms
 - **根因**：核查 `WXG-T-1271` 纹理量化批（`26e8be76`）全量 13 张 PNG 的 alpha 通道，发现 `ui_dialog_bg_short.png`（medium 背板）与 `ui_dialog_bg_short_compact.png`（short 背板）经 PIL octree 量化后丢失了透明通道（`alpha_extrema=(255,255)`，四角像素为纯黑 `(0,0,0,255)`），导致对话框圆角外出现黑边。
 - **修复**：从 `26e8be76~1` 原始 RGBA 图像改用 `pngquant --quality=65-95` 重新量化，同时更新投放件（`games/beads/cocos/assets/textures/detail/ui_dialog_bg_short{,_compact}.png`）与正本（`games/beads/design/art/final/assets/detail/ui_dialog_bg_short{,_compact}@2x.png`）：两件均为 `mode=P`、`alpha=(0,255)`、四角透明 `alpha=0`（分别 421.6 KB / 303.4 KB）。
 - **验证**：`node tools/scripts/check-assets.mjs` 通过（78 件 / 1848.0 KB，0 孤儿 / 0 断链 / 0 死登记）；`node tools/scripts/check-tasks.mjs` 通过。
+
+## WXG-T-1300
+
+- **名称**：进关卷帘过渡首帧闭幕驻留与单步上限防跳过 · **状态**：✅ **完成（2026-12-15）**
+- **根因**：`armLevelEnterCurtain()` 置 `_curtainElapsedMs = 0` 时 `s.curtainProgress = 0`，`drawLevelEnterCurtain` 直接跳过不画；且 `step(dt)` 推进未封顶，首帧切关耗时较大时直接跳进半开状态，导致玩家看不到完全关闭的幕布。
+- **修复**：
+  - `games/beads/src/config/tuning/motion.ts`：新增 `LEVEL_ENTER_CURTAIN_HOLD_MS = 120` 与 `LEVEL_ENTER_CURTAIN_STEP_CAP_MS = 50`（`LEVEL_ENTER_CURTAIN_MS = 300` 不变）。
+  - `games/beads/src/game/beads-game/feedback-fx.ts`：`_curtainElapsedMs` 每步增量钳位至 `LEVEL_ENTER_CURTAIN_STEP_CAP_MS`；`0 <= _curtainElapsedMs <= LEVEL_ENTER_CURTAIN_HOLD_MS` 期间 `s.curtainProgress = 1e-4`，保证首帧及闭幕驻留期立即绘制完全合拢的幕布，驻留期满后再按 `LEVEL_ENTER_CURTAIN_MS` 对开。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；更新 `games/beads/tests/phase2-transition-polish-and-perf.test.ts`（含首帧闭幕与 200ms 单帧尖峰防跳过用例）；`phase2-transition-polish-and-perf` + `ui-golden` **32/32** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

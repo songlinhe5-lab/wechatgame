@@ -72,7 +72,9 @@ import {
   NEIGHBOR_RIPPLE_MS,
   DIRECT_FILL_FLASH_MS,
   DESELECT_DROP_MS,
+  LEVEL_ENTER_CURTAIN_HOLD_MS,
   LEVEL_ENTER_CURTAIN_MS,
+  LEVEL_ENTER_CURTAIN_STEP_CAP_MS,
   SELECT_LIFT_MS,
   SWEEP_MS,
   TRAY_EXPAND_MS,
@@ -1455,8 +1457,9 @@ export class FeedbackFx {
     this._stepTimerBounce(impactStepMs);
     // `[WXG-T-1294 · spec §3.3]` 包 D2 三项呈现计时（进关卷帘 / 取消缓落 / 托盘抽屉）：到点归 -1 自清。
     if (this._curtainElapsedMs >= 0) {
-      this._curtainElapsedMs += impactStepMs;
-      if (this._curtainElapsedMs >= LEVEL_ENTER_CURTAIN_MS) this._curtainElapsedMs = -1;
+      const curtainStepMs = impactStepMs < LEVEL_ENTER_CURTAIN_STEP_CAP_MS ? impactStepMs : LEVEL_ENTER_CURTAIN_STEP_CAP_MS;
+      this._curtainElapsedMs += curtainStepMs;
+      if (this._curtainElapsedMs >= LEVEL_ENTER_CURTAIN_HOLD_MS + LEVEL_ENTER_CURTAIN_MS) this._curtainElapsedMs = -1;
     }
     if (this._deselectDropElapsedMs >= 0) {
       this._deselectDropElapsedMs += impactStepMs;
@@ -1677,10 +1680,15 @@ export class FeedbackFx {
     // `[WXG-T-1294 · spec §3.3]` 包 D2 三项呈现投影（非激活期中性值 ⇒ 静态默认帧零图元零漂移；
     // 曲线与几何在 view 侧推导，L5；`reduceMotion` 直接退化归 0）。
     const reduceMotion = this._host.reduceMotion === true;
-    s.curtainProgress =
-      reduceMotion || this._curtainElapsedMs < 0
-        ? 0
-        : Math.min(1, this._curtainElapsedMs / LEVEL_ENTER_CURTAIN_MS);
+    if (reduceMotion || this._curtainElapsedMs < 0) {
+      s.curtainProgress = 0;
+    } else if (this._curtainElapsedMs <= LEVEL_ENTER_CURTAIN_HOLD_MS) {
+      // 首帧及闭幕驻留期内保持极小正值，确保 drawLevelEnterCurtain 立即绘制完全合拢的幕布。
+      s.curtainProgress = 1e-4;
+    } else {
+      const openElapsed = this._curtainElapsedMs - LEVEL_ENTER_CURTAIN_HOLD_MS;
+      s.curtainProgress = Math.min(1, Math.max(1e-4, openElapsed / LEVEL_ENTER_CURTAIN_MS));
+    }
     const dropLive =
       !reduceMotion && this._deselectDropElapsedMs >= 0 && this._deselectDropElapsedMs < DESELECT_DROP_MS;
     s.deselectDropKind = dropLive ? this._deselectDropKind : 0;

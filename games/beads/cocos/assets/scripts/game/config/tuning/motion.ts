@@ -903,6 +903,10 @@ export const FLOW_FEVER_RIM_PERIOD_MS = 900;
  * 托盘扩容抽屉展开）。判例同 `WRONG_FX_MS` / `LOCATE_PULSE_MS`（K-052）：只决定表现反馈
  * 何时出现，不决定 `bead:placed` 在哪一帧 ⇒ 落 `tuning`，⛔ 不进 `systems-index §3`。
  */
+/** 进关亚麻卷帘闭幕驻留时长（ms，确保首帧及驻留期内完全合拢可见后再开启对开）。 */
+export const LEVEL_ENTER_CURTAIN_HOLD_MS = 120;
+/** 进关亚麻卷帘单步推进上限（ms，防首帧切关耗时尖峰直接跳过闭幕期）。 */
+export const LEVEL_ENTER_CURTAIN_STEP_CAP_MS = 50;
 /** 进关亚麻卷帘对开时长（ms，单峰 ease-in-out smoothstep，起势缓、零往复）。 */
 export const LEVEL_ENTER_CURTAIN_MS = 300;
 /** 取消选中缓落归位时长（ms，ease-out 衰减至 0）。 */

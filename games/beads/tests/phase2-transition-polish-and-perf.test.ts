@@ -47,6 +47,7 @@ import {
   FLIGHT_POOL_MAX,
   FLOW_FEVER_RIM_PERIOD_MS,
   FOCUS_RING_PERIOD_MS,
+  LEVEL_ENTER_CURTAIN_HOLD_MS,
   LEVEL_ENTER_CURTAIN_MS,
   SELECT_LIFT_MS,
   SETTLE_SCORE_MAX,
@@ -246,11 +247,20 @@ describe('WXG-T-1294 S1 · 300ms 暖木亚麻卷帘进关转场', () => {
     expect(game.snapshot.curtainProgress).toBe(0);
 
     game.armLevelEnterCurtain();
-    expect(game.snapshot.curtainProgress).toBe(0); // elapsed=0 ⇒ progress=0
-    h.advance(STEP);
+    // 首帧立即处于完全合拢幕布态（progress > 0 但滑移量 ≈ 0），不会跳过闭幕帧。
+    const pArm = game.snapshot.curtainProgress;
+    expect(pArm).toBeGreaterThan(0);
+    expect(curtainSlideFraction(pArm, false)).toBeLessThan(1e-5);
+
+    // 即使首帧遇到 200ms 切关耗时尖峰（单帧大 dt），受单步上限 + 闭幕驻留保护，依然完全看到合拢幕布。
+    game.update(0.2);
+    expect(curtainSlideFraction(game.snapshot.curtainProgress, false)).toBeLessThan(1e-5);
+
+    // 推过闭幕驻留期后开始对开。
+    const holdSteps = Math.ceil(LEVEL_ENTER_CURTAIN_HOLD_MS / (STEP * 1000));
+    for (let i = 0; i < holdSteps; i++) h.advance(STEP);
     const p0 = game.snapshot.curtainProgress;
-    expect(p0).toBeGreaterThan(0);
-    expect(p0).toBeCloseTo((STEP * 1000) / LEVEL_ENTER_CURTAIN_MS, 5);
+    expect(p0).toBeGreaterThan(1e-4);
 
     // 窗内不阻塞输入：卷帘进行中照样可选中托盘珠。
     const slot = game.giveTrayBead(1);
@@ -260,7 +270,7 @@ describe('WXG-T-1294 S1 · 300ms 暖木亚麻卷帘进关转场', () => {
 
     let prev = p0;
     let sawReset = false;
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 40; i++) {
       h.advance(STEP);
       const p = game.snapshot.curtainProgress;
       if (sawReset) {
