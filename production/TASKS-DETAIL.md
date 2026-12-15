@@ -16916,3 +16916,12 @@ tick 18.1  引 3.5  空 16.4 ms
   1. 时间到弹窗（`game-over`）点击「回主菜单」不再弹二次确认框（一局已结束）：`games/beads/src/game/beads-game/panel-router.ts` `case 'game-over'` 中 `menu`/`dismiss` 分支改为直接调用 `h.openMenu()`（暂停/结算/通关仍保留二次确认）。
   2. 退出确认对话框「取消 / 确定放弃」双钮字号走通用模版按钮样式：`games/beads/src/view/timeout-view.ts` `CONFIRM_BTN_BUF` 的 `font` 由 `UI_FONT.timeoutAction`（`bold 44px`）改为 `UI_FONT.panelButton`（`bold 30px`），与其他统一模版底双钮对齐。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步两件 Cocos 镜像；更新 `timeout-view.test.ts`（直回主菜单不弹确认）与 `fail-confirm.test.ts`（双钮 `UI_FONT.panelButton` 断言）；定向 5 套件（`timeout-view` / `fail-confirm` / `daily-challenge` / `zen-mode` / `dialog-template-play`）**81/81** 绿、`tsc --noEmit` 0 错、`check-architecture.mjs` 与 `sync-framework-to-cocos.mjs --check` 全绿。
+
+## WXG-T-1298
+
+- **名称**：过关对话框底三钮通用样式与分级宽 + 中星不顶边框 · **状态**：✅ **完成（2026-12-15）**
+- **三项修复**：
+  1. 过关底三钮通用按钮样式：`games/beads/src/view/view-model.ts` `CLEAR_BTN_BUF` 三钮字号由 `UI_FONT.clearNext`（44px）/ `UI_FONT.clearMenu`（34px）统一改为 `UI_FONT.panelButton`（`bold 30px sans-serif`）。
+  2. 底三钮分级宽度（重玩最窄 < 回主界面 < 下一关最宽）：`games/beads/src/config/tuning/dialog.ts` 新增 `computeCustomRowDialogLayout`，`games/beads/src/config/tuning/menu.ts` 新增 `CLEAR_BUTTON_WIDTHS = [178, 106, 154]`（对应 `['next', 'retry', 'menu']`，总宽仍 `466`），`games/beads/src/systems/clear-panel.ts` 导出 `clearDialogFrame()` 供 `clearPanelLayout()` 与 `drawClearPanel()` 同源消费。
+  3. 三颗星中星不顶边框：`CLEAR_CONTENT_BAND` 中 `starsFromTop` 由 `44` 调至 `58`、`timeFromTop` 由 `114` 调至 `124`，使中星（`archLift +10` / `archScale 1.08`）顶缘低于 `content.yMax` 约 `5.7px`。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 Cocos 镜像；`docs/architecture/ui-architecture-beads.md §12` 登记并用 `tests/ui-golden-capture.ts` 官采重抓 `clear` 金样（两遍确定性自证 PASS，余 10 态零漂移）；定向 6 套件（`clear-panel` / `dialog-template-play` / `dialog-content-play` / `dialog-center` / `dialog-template` / `ui-golden`）**116/116** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。

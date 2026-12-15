@@ -64,7 +64,7 @@ import type { BeadsGame } from '../src/game/beads-game.js';
 import { pausePanelLayout, type PanelRect } from '../src/systems/pause-panel.js';
 import { failConfirmLayout, failPanelLayout, hitFailConfirm } from '../src/systems/fail-panel.js';
 import { buyConfirmLayout, hitBuyConfirm } from '../src/systems/buy-confirm-panel.js';
-import { clearPanelLayout, hitClearPanel } from '../src/systems/clear-panel.js';
+import { clearDialogFrame, clearPanelLayout, hitClearPanel } from '../src/systems/clear-panel.js';
 import { hitSprintSettle, sprintSettleLayout } from '../src/systems/sprint-settle.js';
 import { finishPanelLayout, hitFinishPanel } from '../src/systems/finish-panel.js';
 import { hitReplayPage } from '../src/systems/replay-transport.js';
@@ -129,18 +129,20 @@ const ROWS: readonly {
   { name: 'timeout(retry-only)', dlg: () => computeDialogLayout('short', 2, true), layout: () => failPanelLayout(false), close: true },
   { name: 'giveUpConfirm', dlg: () => computeDialogLayout('short', 2, true), layout: () => { const l = failConfirmLayout(); return { panel: l.plate, buttons: l.buttons }; }, close: true },
   { name: 'buyConfirm', dlg: () => computeDialogLayout('short', 2, true), layout: () => buyConfirmLayout(), close: true },
-  { name: 'clear', dlg: () => computeDialogLayout('medium', 3, false), layout: () => clearPanelLayout({ lastLevel: false }), close: false },
+  { name: 'clear', dlg: () => clearDialogFrame(), layout: () => clearPanelLayout({ lastLevel: false }), close: false },
   { name: 'sprint-settle', dlg: () => computeDialogLayout('medium', 2, false), layout: () => sprintSettleLayout(), close: false },
   { name: 'finish', dlg: () => computeDialogLayout('tall', 2, true), layout: () => finishPanelLayout(9), close: true },
 ];
 
 /** 底钮行过滤：hit 框 = `216/146 × 88`（`DIALOG_BUTTON_ROW` 两档 × `hitMinH`），按 x 升序。 */
-function bottomRow(rects: readonly PanelRect[]): PanelRect[] {
+function bottomRow(rects: readonly PanelRect[], dlg?: ReturnType<typeof computeDialogLayout>): PanelRect[] {
   return rects
     .filter(
       (r) =>
         near(r.yMax - r.yMin, DIALOG_BUTTON_ROW.hitMinH) &&
-        (near(r.xMax - r.xMin, DIALOG_BUTTON_ROW.two.w) || near(r.xMax - r.xMin, DIALOG_BUTTON_ROW.three.w)),
+        (dlg
+          ? dlg.buttons.some((b) => near(r.xMax - r.xMin, b.hit.w))
+          : near(r.xMax - r.xMin, DIALOG_BUTTON_ROW.two.w) || near(r.xMax - r.xMin, DIALOG_BUTTON_ROW.three.w)),
     )
     .sort((a, b) => a.xMin - b.xMin);
 }
@@ -156,7 +158,7 @@ function expectTemplateAligned(row: (typeof ROWS)[number]): void {
   expect(Math.abs(pc.y - liveDesignHeight() / 2), `${row.name} plate 垂直居中`).toBeLessThanOrEqual(0.5);
   // ③ 底钮行 = 模版 hit 框同源（仅对有钮档逐框对拍；timeout 0 钮档底行由内容腿自由锚定）。
   if (dlg.buttons.length > 0) {
-    const bottom = bottomRow(L.buttons.map((b) => b.rect));
+    const bottom = bottomRow(L.buttons.map((b) => b.rect), dlg);
     expect(bottom, `${row.name} 底钮行数`).toHaveLength(dlg.buttons.length);
     for (let i = 0; i < dlg.buttons.length; i++) {
       expect(sameRect(bottom[i]!, boxToRect(dlg.buttons[i]!.hit)), `${row.name} 钮[${i}] hit ≡ dlg`).toBe(true);

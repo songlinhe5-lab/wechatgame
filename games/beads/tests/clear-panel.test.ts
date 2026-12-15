@@ -21,6 +21,7 @@ import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import {
   CLEAR_PANEL_TITLE,
   ClearPanel,
+  clearDialogFrame,
   clearPanelLabel,
   clearPanelLayout,
   hitClearPanel,
@@ -104,7 +105,7 @@ describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）',
   it('模版 medium 木牌居中；内容带四锚（44/114/176/232）；底三钮直取模版钮行热区；2× 胶囊右齐；replay 挂牌框右上', () => {
     const layout = clearPanelLayout(NORMAL);
     const band = CLEAR_CONTENT_BAND;
-    const dlg = computeDialogLayout('medium', 3, false);
+    const dlg = clearDialogFrame();
     const plate = layout.panel;
     expect(plate.xMax - plate.xMin).toBe(dlg.plate.w);
     expect(plate.yMax - plate.yMin).toBe(dlg.plate.h);
@@ -140,9 +141,14 @@ describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）',
     expect(replay.rect.yMax - replay.rect.yMin).toBe(band.replayH);
     expect(replay.rect.xMin).toBe(plate.xMax - band.replayRightInset);
     expect(plate.yMax - replay.rect.yMax).toBe(band.replayTopDown - band.replayH);
-    // 行序与板内约束。
+    // 行序与板内约束 + 宽度阶梯（重玩 < 回主界面 < 下一关）。
     expect(next.rect.xMax).toBeLessThan(retry.rect.xMin);
     expect(retry.rect.xMax).toBeLessThan(menu.rect.xMin);
+    const wRetry = retry.rect.xMax - retry.rect.xMin;
+    const wMenu = menu.rect.xMax - menu.rect.xMin;
+    const wNext = next.rect.xMax - next.rect.xMin;
+    expect(wRetry).toBeLessThan(wMenu);
+    expect(wMenu).toBeLessThan(wNext);
     expect(next.rect.xMin).toBeGreaterThan(plate.xMin);
     expect(menu.rect.xMax).toBeLessThan(plate.xMax);
   });
@@ -170,8 +176,9 @@ describe('S7 结算面板 · 模版几何（[WXG-T-1222] 包 3 spec §3.2-4）',
     const dlg = computeDialogLayout('medium', 3, false);
     expect(l.content.xMax - l.content.xMin).toBe(dlg.content.w);
     expect(l.content.yMax - l.content.yMin).toBe(dlg.content.h);
-    // 星（76 直径档，位图纵横 99/96）整颗在内容带内。
+    // 星（76 直径档，位图纵横 99/96，含中星 archLift + archScale）整颗在内容带内不顶边框。
     expect(l.starsY + (band.starSize * (99 / 96)) / 2).toBeLessThan(l.content.yMax);
+    expect(l.starsY + band.archLift + (band.starSize * band.archScale * (99 / 96)) / 2).toBeLessThan(l.content.yMax);
   });
 
   it('标题 = 「过关」；主钮 / 弱化次钮文案', () => {

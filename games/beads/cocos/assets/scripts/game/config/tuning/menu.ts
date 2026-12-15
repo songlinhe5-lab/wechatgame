@@ -160,9 +160,9 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   /** `[WXG-T-1247]` 拱形三星：中星（`i === 1`）中心上抬 10、尺寸 ×1.08（左右两星基准位）。 */
   archLift: 10,
   archScale: 1.08,
-  /** 三段行中心距 content 顶：星 44 / 用时 114 / 奖励 176 / 差距提示·品质分 232。 */
-  starsFromTop: 44,
-  timeFromTop: 114,
+  /** 三段行中心距 content 顶：星 58（留出中星 archLift+10 与 archScale×1.08 顶缘净空）/ 用时 124 / 奖励 176 / 差距提示·品质分 232。 */
+  starsFromTop: 58,
+  timeFromTop: 124,
   rewardFromTop: 176,
   hintFromTop: 232,
   /** `[WXG-T-1247]` 奖励行金豆币 36² 与图文缝 10；缺图腿暖金双环小圆豆币外 / 内半径。 */
@@ -180,6 +180,9 @@ export const CLEAR_CONTENT_BAND = Object.freeze({
   replayRightInset: 170,
   replayTopDown: 108,
 } as const);
+
+/** 过关底三钮宽（对应 `['next', 'retry', 'menu']`）：重玩 106 最窄 < 回主界面 154 < 下一关 178（总宽 178+106+154+2×14 = 466）。 */
+export const CLEAR_BUTTON_WIDTHS = Object.freeze([178, 106, 154] as const);
 
 // ── [WXG-T-1247] 包 2 spec §3.2-2：冲刺结算内容带几何（模版 medium 内容区，锚 = content 顶下推）。
 export const SPRINT_SETTLE_BAND = Object.freeze({

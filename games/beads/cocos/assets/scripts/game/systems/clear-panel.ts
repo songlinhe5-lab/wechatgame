@@ -23,6 +23,7 @@
  */
 
 import {
+  CLEAR_BUTTON_WIDTHS,
   CLEAR_CONTENT_BAND,
   CLEAR_STAR_STEP_MS,
   COMBO_STREAK_TIERS,
@@ -30,7 +31,7 @@ import {
   liveDesignHeight,
   tierSecondsFor,
 } from '../config/tuning';
-import { computeDialogLayout, type DialogBox } from '../config/tuning/dialog';
+import { computeCustomRowDialogLayout, type DialogBox, type DialogLayout } from '../config/tuning/dialog';
 import type { GameMode } from '../game/state';
 import { rectContains, type PanelRect } from './pause-panel';
 import { ResultPanelClock } from './result-panel';
@@ -271,7 +272,18 @@ function boxToRect(b: DialogBox): PanelRect {
 }
 
 let _layout: ClearPanelLayout | null = null;
+let _dlgLayout: DialogLayout | null = null;
 let _layoutH = -1;
+
+/** 过关弹窗底模版布局单源缓存（底三钮宽度 `[178, 106, 154]`：下一关 > 回主界面 > 重玩）。 */
+export function clearDialogFrame(): DialogLayout {
+  const h = liveDesignHeight();
+  if (_dlgLayout && _layoutH === h) return _dlgLayout;
+  _dlgLayout = computeCustomRowDialogLayout('medium', CLEAR_BUTTON_WIDTHS, false);
+  _layout = null;
+  _layoutH = h;
+  return _dlgLayout;
+}
 
 /** 模版单源缓存（按 `liveDesignHeight()` 失效；布局与 `lastLevel` 无关 ⇒ 不逐帧分配）。 */
 export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
@@ -283,14 +295,14 @@ export function clearPanelLayout(_opts: ClearPanelOptions): ClearPanelLayout {
 }
 
 /**
- * `[WXG-T-1222]` 包 3（spec §3.2-4）：布局单源切 `computeDialogLayout('medium', 3, false)` ——
- * 底三钮 `next`/`retry`/`menu` 直取 `dlg.buttons[0..2].hit`（146×76 行，热区 88）；
- * 星 / 用时 / 豆+`2×`胶囊 / 差距提示严格落于 `456×256` 内容带（`CLEAR_CONTENT_BAND`）；
+ * `[WXG-T-1222]` 包 3（spec §3.2-4）：布局单源切 {@link clearDialogFrame}（`medium` / 3 钮 / 不等宽
+ * `[178, 106, 154]`）；底三钮 `next`/`retry`/`menu` 直取 `dlg.buttons[0..2].hit`（热区高 88）；
+ * 星 / 用时 / 豆+`2×`胶囊 / 差距提示严格落于 `456×292` 内容带（`CLEAR_CONTENT_BAND`）；
  * 临时 `replay` 钮随牌框锚位（右缘内缩 170 / 顶缘下 108，随 `dialogShiftY()` 同源）。
  */
 function build(): ClearPanelLayout {
   const band = CLEAR_CONTENT_BAND;
-  const dlg = computeDialogLayout('medium', 3, false);
+  const dlg = clearDialogFrame();
   const content = dlg.content;
   const plate = boxToRect(dlg.plate);
   const top = content.y + content.h;

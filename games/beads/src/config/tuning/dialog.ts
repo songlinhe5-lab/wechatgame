@@ -243,7 +243,13 @@ function rowParams(buttonCount: DialogButtonCount): { w: number; gap: number; to
   return { w: 0, gap: 0, total: 0 };
 }
 
-function buildDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, showClose: boolean, heightOverride: number | undefined): DialogLayout {
+function buildDialogLayout(
+  size: DialogSize,
+  buttonCount: DialogButtonCount,
+  showClose: boolean,
+  heightOverride: number | undefined,
+  customWidths?: readonly number[],
+): DialogLayout {
   const preset = DIALOG_PRESETS[size];
   let h = preset.h;
   if (heightOverride !== undefined) { // 合法性已由 `computeDialogLayout` 归一（T-Fix-02）
@@ -266,15 +272,24 @@ function buildDialogLayout(size: DialogSize, buttonCount: DialogButtonCount, sho
   }
   const btnY = plate.y + preset.btnBottomInset;
   const row = rowParams(buttonCount);
+  const gap = customWidths ? (buttonCount === 3 ? DIALOG_BUTTON_ROW.three.gap : buttonCount === 2 ? DIALOG_BUTTON_ROW.two.gap : 0) : row.gap;
+  let total = row.total;
+  if (customWidths) {
+    total = gap * (buttonCount > 1 ? buttonCount - 1 : 0);
+    for (let i = 0; i < buttonCount; i += 1) total += customWidths[i] ?? row.w;
+  }
   const buttons: DialogButtonSlot[] = [];
+  let cursorX = plate.x + (w - total) / 2;
   for (let i = 0; i < buttonCount; i += 1) {
-    const vx = plate.x + (w - row.total) / 2 + i * (row.w + row.gap);
-    const hw = row.w > TOUCH_MIN ? row.w : TOUCH_MIN;
+    const bw = customWidths ? (customWidths[i] ?? row.w) : row.w;
+    const vx = cursorX;
+    cursorX += bw + gap;
+    const hw = bw > TOUCH_MIN ? bw : TOUCH_MIN;
     const hh = DIALOG_BUTTON_ROW.btnH > DIALOG_BUTTON_ROW.hitMinH ? DIALOG_BUTTON_ROW.btnH : DIALOG_BUTTON_ROW.hitMinH;
     buttons.push(Object.freeze({
       index: i,
-      visual: Object.freeze({ x: vx, y: btnY, w: row.w, h: DIALOG_BUTTON_ROW.btnH }),
-      hit: Object.freeze({ x: vx + (row.w - hw) / 2, y: btnY + (DIALOG_BUTTON_ROW.btnH - hh) / 2, w: hw, h: hh }),
+      visual: Object.freeze({ x: vx, y: btnY, w: bw, h: DIALOG_BUTTON_ROW.btnH }),
+      hit: Object.freeze({ x: vx + (bw - hw) / 2, y: btnY + (DIALOG_BUTTON_ROW.btnH - hh) / 2, w: hw, h: hh }),
     }));
   }
   const topY = plate.y + h - preset.contentTopInset;
@@ -322,6 +337,12 @@ export function computeDialogLayout(size: DialogSize, buttonCount: DialogButtonC
   _ovKey = key;
   _ovH = override;
   return built;
+}
+
+/** 定制不等宽底钮行布局（供过关三钮等差异化宽度弹窗单源使用，调用方自持缓存）。 */
+export function computeCustomRowDialogLayout(size: DialogSize, widths: readonly number[], showClose = true): DialogLayout {
+  const count = (widths.length <= 3 ? widths.length : 3) as DialogButtonCount;
+  return buildDialogLayout(size, count, showClose, undefined, widths);
 }
 
 const HIT_CLOSE: DialogTemplateHit = Object.freeze({ kind: 'close' });

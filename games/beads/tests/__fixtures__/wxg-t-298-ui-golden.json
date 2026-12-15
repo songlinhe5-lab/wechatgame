@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "06e0bc3f · 工作树（WXG-T-1291）",
+  "capturedFrom": "6e9fe9f5 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -152,7 +152,7 @@
     {
       "id": "play",
       "unit": "PlayPage",
-      "note": "对局中：6×5 测试关，开局 0.2s（HUD/盘面/托盘静置态）",
+      "note": "对局中：6×5 测试关，开局推进越过 300ms 进关卷帘后取静息帧（HUD/盘面/托盘静置态）",
       "proof": {
         "screen": "play",
         "overlay": "none",
@@ -216,7 +216,7 @@
         "containerEnd": 7,
         "text": 25
       },
-      "sha": "46f8ae24ff37c0e8741661506d4cd98b2c2f4f27c45d0560ac75914d2f9b9a08",
+      "sha": "b76003860e3bb5cbaca274b94a0db9db20c58a864c846f6ac76d5c2f113d6431",
       "background": "#F1E8D8",
       "transform": null
     },

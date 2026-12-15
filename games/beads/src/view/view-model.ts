@@ -40,6 +40,7 @@ import {
   clearArtisanOrderLabel,
   clearComboLabel,
   clearPanelLabel,
+  clearDialogFrame,
   clearPanelLayout,
 } from '../systems/clear-panel.js';
 import {
@@ -833,9 +834,9 @@ function dailyClearReasonText(coins: number): string {
 
 /** `[WXG-T-1222]` 包 3：过关底三钮复用写槽（`[0..2]` 与命中同源 `dlg.buttons[0..2]`）。 */
 const CLEAR_BTN_BUF: MutableDialogButtonSpec[] = [
-  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.clearNext },
-  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.clearMenu },
-  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.clearMenu },
+  { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
+  { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
 /** 底三钮 id 序（与 `CLEAR_BTN_BUF` 槽位一一对应）。 */
 const CLEAR_ROW_IDS = ['next', 'retry', 'menu'] as const;
@@ -915,7 +916,7 @@ function drawClearPanel(
   drawDialogTemplate(
     builder,
     palette,
-    computeDialogLayout('medium', 3, false),
+    clearDialogFrame(),
     {
       // [WXG-T-1189] 禅意完工态标题（Q3=A）；[WXG-T-1190] 每日通关态标题；普通/冲刺逐字不变。
       titleKey: snap.mode === 'zen' ? 'clearZen' : snap.mode === 'daily' ? 'clearDaily' : 'clear',
