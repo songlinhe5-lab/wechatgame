@@ -17024,3 +17024,12 @@ tick 18.1  引 3.5  空 16.4 ms
   - `games/beads/tests/flow-hint-ui.test.ts`、`games/beads/tests/play-page.test.ts`、`games/beads/tests/bead-style-seal.test.ts`：更新左下按钮退场路由断言、补充全景纹理图 blit 断言并登记封箱台账 `recheck-29-locate-hint-retire`（两帧各 `-6`）。
   - `docs/architecture/ui-architecture-beads.md` §12、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`games/beads/tests/__fixtures__/wxg-t-211-s3-seal.json`：登记视觉变更并重抓基准。
 - **同步与验证**：`sync-framework-to-cocos.mjs` 同步 3 件 Cocos 镜像；4 套件（`play-page` / `flow-hint-ui` / `ui-golden` / `bead-style-seal`）**58/58** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿。
+
+
+## WXG-T-1310
+
+- **名称**：下掉时间到弹窗「从容一局」入口 · **状态**：✅ **完成（2026-12-15）**
+- **改动**：
+  - `games/beads/src/game/beads-game.ts`：`calmOfferAvailable` 固定返回 `false`（用户 2026-12-15 裁定下掉「从容一局」入口，时间到无广告时仅留「重玩本关 / 回主菜单」，并避免反复刷高星时连败误弹 1★ 封顶按钮）。
+  - `games/beads/tests/powerup-price-and-calm-mode.test.ts`：更新 §6-2/§6-3/§6-4 用例，验证即使同一关连败 ≥ 2 次 `calmOfferAvailable` 仍恒为 `false`、`failPanelLayout(false, false)` 仅含 `['retry', 'menu']` 且 `retryLevel(true)` 不再开启 `calmMode`。
+- **同步与验证**：`sync-framework-to-cocos.mjs` 同步 1 件 Cocos 镜像；4 套件（`powerup-price-and-calm-mode` / `revive` / `timeout-view` / `ui-golden`）**54/54** 绿、`tsc --noEmit`、`check-architecture.mjs`、`sync-framework-to-cocos.mjs --check`、`check-tasks.mjs` 全绿（金样零漂移）。

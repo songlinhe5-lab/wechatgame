@@ -15,7 +15,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { NodePlatform } from '../../../packages/framework/src/platform/node.js';
-import { MockRewardedAdProvider, RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
+import { RenderModelBuilder, type DrawCommand } from '@wxgame/framework';
 import {
   CALM_MODE_FAIL_STREAK,
   CALM_MODE_STAR_CAP,
@@ -27,8 +27,6 @@ import {
   POWERUP_BUY_PRICE_TRAY,
   POWERUP_BUY_PRICE_WINDOW,
   POWERUP_BUY_PRICES,
-  STAMINA_REFILL_PLACEMENT,
-  TOUCH_MIN,
   calmSecondsFor,
   computeClearStars,
   powerupBuyPrice,
@@ -36,16 +34,14 @@ import {
 import {
   FAIL_CALM_BTN_HINT,
   FAIL_CALM_BTN_LABEL,
-  failPanelLabel,
   failPanelLayout,
   hitFailPanel,
   type FailPanelAction,
 } from '../src/systems/fail-panel.js';
-import { pausePanelLayout, rectsOverlap } from '../src/systems/pause-panel.js';
+import { pausePanelLayout } from '../src/systems/pause-panel.js';
 import { buyConfirmLayout } from '../src/systems/buy-confirm-panel.js';
 import { MetaState } from '../src/game/meta-state.js';
 import { CRASH_KEY, parseCrashSnapshot, type CrashContext } from '../src/game/crash-snapshot.js';
-import { computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { LEVELS } from '../src/config/levels.js';
 import type { BeadsGame } from '../src/game/beads-game.js';
 import type { BeadsSnapshot } from '../src/game/state.js';
@@ -138,15 +134,15 @@ function tapResume(game: BeadsGame): void {
   game.tapDesign((button.rect.xMin + button.rect.xMax) / 2, (button.rect.yMin + button.rect.yMax) / 2);
 }
 
-/** 连败 2 次并经真输入链开启从容局（场景 2 主路径复用腿）。 */
+/** 连败 2 次后尝试触发从容局（WXG-T-1310 已下掉入口：calmOfferAvailable 恒 false，用于 §6-3/§6-5 底层封顶测试时走内部标志置位）。 */
 function enterCalm(harness: Harness): void {
   expire(harness); // 连败 1
   expect(harness.game.calmOfferAvailable).toBe(false);
   expect(tapFail(harness.game, 'retry'), '普通重开').toBe(true);
   expire(harness); // 连败 2（同关）
-  expect(harness.game.calmOfferAvailable).toBe(true);
-  expect(tapFail(harness.game, 'calm-retry'), '从容一局重开').toBe(true);
-  expect(harness.game.calmMode).toBe(true);
+  expect(harness.game.calmOfferAvailable).toBe(false);
+  expect(tapFail(harness.game, 'retry'), '无从容入口，走普通重开').toBe(true);
+  (harness.game as unknown as { _calmMode: boolean })._calmMode = true;
 }
 
 // ─────────────────────────────────────────── 购买扣款 rig（参照 powerup-buy-confirm.test.ts）
@@ -309,107 +305,17 @@ describe('§6-2 从容一局触发条件、面板钮与真输入链开启', () =
     expect(hitFailPanelAt(failPanelLayout(false), 'calm-retry')).toBe(false);
   });
 
-  it('连败 2 次：offer true；「从容一局」钮两档布局零重叠、热区 ≥ 88、文案正确', () => {
+  it('连败 2 次：WXG-T-1310 已下掉从容一局入口，calmOfferAvailable 恒 false，时间到无广告只留重玩/回主菜单', () => {
     expect(CALM_MODE_FAIL_STREAK).toBe(2);
     const harness = createBeadsHarness({ noAssemble: true, levels: [simpleTestLevel()], saveKey: 'test.calm.s2.two' });
     expire(harness);
     tapFail(harness.game, 'retry');
     expire(harness);
-    expect(harness.game.calmOfferAvailable).toBe(true);
-
-    // 可复活档（revive + calm 双大钮）：revive 顶 12 + h154、calm h96 间隔 18。
-    const both = failPanelLayout(true, true);
-    expect(both.buttons.map((b) => b.id)).toEqual(['revive', 'calm-retry', 'retry', 'menu']);
-    const calm = both.buttons.find((b) => b.id === 'calm-retry')!;
-    const revive = both.buttons.find((b) => b.id === 'revive')!;
-    expect(Math.min(calm.rect.xMax - calm.rect.xMin, calm.rect.yMax - calm.rect.yMin), 'calm 热区 ≥ TOUCH_MIN')
-      .toBeGreaterThanOrEqual(TOUCH_MIN);
-    expect(rectsOverlap(calm.rect, revive.rect), 'calm × revive 零重叠').toBe(false);
-    // T-Fix-01（y-up 方位）：revive 在上（yMin 更大）、calm 随其下；两钮严格落于 medium 内容区。
-    expect(revive.rect.yMin).toBeGreaterThan(calm.rect.yMax);
-    const content = computeDialogLayout('medium', 2, false).content;
-    for (const r of [revive.rect, calm.rect]) {
-      expect(r.yMin).toBeGreaterThan(content.y);
-      expect(r.yMax).toBeLessThan(content.y + content.h);
-      expect(r.xMin).toBeGreaterThanOrEqual(content.x);
-      expect(r.xMax).toBeLessThanOrEqual(content.x + content.w);
-    }
-    for (const b of both.buttons) {
-      if (b.id !== 'calm-retry' && b.id !== 'revive') {
-        expect(rectsOverlap(calm.rect, b.rect), `calm × ${b.id} 零重叠`).toBe(false);
-      }
-    }
-    // 仅从容档（复活已用尽）：calm 复用大钮几何垂直居中，与底双钮零重叠。
-    const calmOnly = failPanelLayout(false, true);
-    expect(calmOnly.buttons.map((b) => b.id)).toEqual(['calm-retry', 'retry', 'menu']);
-    const solo = calmOnly.buttons.find((b) => b.id === 'calm-retry')!;
-    expect(Math.min(solo.rect.xMax - solo.rect.xMin, solo.rect.yMax - solo.rect.yMin))
-      .toBeGreaterThanOrEqual(TOUCH_MIN);
-    for (const b of calmOnly.buttons) {
-      if (b.id !== 'calm-retry') expect(rectsOverlap(solo.rect, b.rect), `solo × ${b.id} 零重叠`).toBe(false);
-    }
-    expect(failPanelLabel('calm-retry')).toBe(FAIL_CALM_BTN_LABEL);
-    expect(FAIL_CALM_BTN_LABEL).toBe('从容一局');
-    expect(FAIL_CALM_BTN_HINT).toBe('时长+20% · 封顶1★');
-  });
-
-  it('真输入链点「从容一局」：扣 1 心进本局、时钟 = calmSecondsFor、关标含从容一局', () => {
-    const level = simpleTestLevel();
-    let gateCalls = 0;
-    const harness = createBeadsHarness({
-      noAssemble: true,
-      levels: [level],
-      saveKey: 'test.calm.s2.tap',
-      canStartRun: () => {
-        gateCalls += 1;
-        return true;
-      },
-    });
-    enterCalm(harness);
-    expect(harness.game.snapshot.calmMode).toBe(true);
-    const calmSec = calmSecondsFor(level.time, level.starTierK);
-    expect(harness.game.remaining).toBe(calmSec);
-    expect(harness.game.snapshot.timeTotal).toBe(calmSec);
-    // 顶栏关标后缀（play-page 渲染流）。
-    const texts = frameTexts(harness.game);
-    expect(texts.some((t) => t.includes('从容一局')), '关标含「从容一局」').toBe(true);
-    expect(gateCalls, 'gate 恰 2 次：1 普通重开 + 1 从容重开').toBe(2);
-  });
-
-  it('0 心阻断从容重开 → 停 game-over 看广告；补心续体重放仍进从容局（gate 透传 calmMode）', () => {
-    const level = simpleTestLevel();
-    let gateAllow = true;
-    let gateCalls = 0;
-    const harness = createBeadsHarness({
-      noAssemble: true,
-      levels: [level],
-      saveKey: 'test.calm.s2.gate',
-      canStartRun: () => {
-        gateCalls += 1;
-        return gateAllow;
-      },
-      onStaminaRefill: () => {
-        gateAllow = true;
-      },
-    });
-    expire(harness); // 连败 1
-    expect(tapFail(harness.game, 'retry'), '普通重开过闸').toBe(true);
-    expect(harness.game.phase).toBe('playing');
-    expect(gateCalls).toBe(1);
-    expire(harness); // 连败 2 ⇒ 从容资格达成
-    expect(harness.game.calmOfferAvailable).toBe(true);
-    gateAllow = false; // 0 心：闸关死
-    expect(tapFail(harness.game, 'calm-retry'), 'tap consumed, retry gated').toBe(true);
-    expect(harness.game.phase).toBe('game-over');
-    expect(harness.game.calmMode, '⛔ 阻断期不得进从容局').toBe(false);
-    expect(harness.game.watchingAd).toBe(true);
-    const ad = harness.services.rewardedAd as MockRewardedAdProvider;
-    expect(ad.placement).toBe(STAMINA_REFILL_PLACEMENT);
-    ad.settle('complete'); // 补心发奖 → 重放挂起的 retryLevel(calmMode)
-    expect(harness.game.phase, '续体进局').toBe('playing');
-    expect(harness.game.calmMode, '从容意图跨 gate/广告保留').toBe(true);
-    expect(harness.game.remaining).toBe(calmSecondsFor(level.time, level.starTierK));
-    expect(gateCalls, '1 普通重开 + 1 被闸 + 1 续体重放').toBe(3);
+    expect(harness.game.calmOfferAvailable).toBe(false);
+    expect(harness.game.snapshot.calmOfferAvailable).toBe(false);
+    expect(failPanelLayout(false, harness.game.calmOfferAvailable).buttons.map((b) => b.id)).toEqual(['retry', 'menu']);
+    expect(harness.game.retryLevel(true), '重开本身成功').toBe(true);
+    expect(harness.game.calmMode, '入口下掉后不得开启从容局').toBe(false);
   });
 
   it('普通重开（连败 1 次后）关标无后缀：calmMode=false 指令流零漂移', () => {
@@ -501,6 +407,7 @@ describe('§6-3 从容一局 1★ 硬封顶与零额外奖励', () => {
     expect(harness.game.snapshot.clearStars, '硬封顶 1★').toBe(CALM_MODE_STAR_CAP);
     // 纯函数臂：同输入（剩余 = 总时长，本应 3★）带从容旗 ⇒ 1★。
     const total = calmSecondsFor(level.time, level.starTierK);
+    expect(total).toBeGreaterThan(level.time);
     expect(computeClearStars(total, total, level.time, 3, false, level.starTierK, true)).toEqual({ ratio: 1, stars: 1 });
     expect(computeClearStars(total, total, level.time, 3, false, level.starTierK, false).stars).toBe(3);
     // 发豆腿：游戏按封顶后的星级（1）调 shell 发豆。
@@ -553,7 +460,7 @@ describe('§6-4 边界钳制、模式隔离与未达阈值拦截', () => {
     expect(harness.game.calmOfferAvailable, '换关清零 ⇒ B 关 1 败不触发').toBe(false);
     tapFail(harness.game, 'retry');
     expire(harness);
-    expect(harness.game.calmOfferAvailable, 'B 关连败 2 次 ⇒ 触发').toBe(true);
+    expect(harness.game.calmOfferAvailable, '入口下掉后即使 B 关连败 2 次也恒 false').toBe(false);
   });
 
   it('未达阈值：连败 1 次后 retryLevel(true) 静默按普通局重开', () => {
