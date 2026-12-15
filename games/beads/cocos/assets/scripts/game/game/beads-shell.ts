@@ -1559,7 +1559,7 @@ export class BeadsShell implements Game {
      * ② 续玩位已通关 ⇒ 推进到**解锁范围内第一个 0 星关**（T-912 高亮 / T-913 陈列同口径；
      *    真实档「前沿之前必有星」⇒ 即最新未通关小关）；
      * ③ 全推到前沿且下一章门票成立（T-920 `unlockedFrontier` 同判据）⇒ 取下一章章首；
-     * ④ 本章全通但下一章未开（门票差星 / 敬请期待）⇒ 回落续玩位（即章末 boss＝最新解锁关）；
+     * ④ 本章全通但下一章未开（门票差星 / 敬请期待）⇒ 取本章章末 boss（`levelRefs` 末关＝最新解锁关）；
      * ⑤ 无归属（dev 导入关等）⇒ 回落续玩位（钳位不越界）。
      */
     private _nextStartIndex(): number {
@@ -1575,6 +1575,11 @@ export class BeadsShell implements Game {
         if (arc >= 0) {
             const f = this._proj.unlockedFrontier(arc + 1);
             if (f > max && f <= count) return f - 1;
+            const refs = ARCS[arc]?.levelRefs;
+            const lastRange = refs?.[refs.length - 1];
+            if (lastRange !== undefined) {
+                return Math.max(0, Math.min(lastRange[1] - 1, max - 1, count - 1));
+            }
         }
         return lp;
     }

@@ -111,14 +111,14 @@ describe('主钮目标关（WXG-T-1288 口径：解锁范围内第一个 0 星�
     expect(shell.play.levelIndex).toBe(2);
   });
 
-  it('当前大关打通但下一章门票未达（差星）⇒ 主钮落章末 boss（最新解锁关）', () => {
-    // 前 9 关全通关（≥1★）但 20★ < 24★ 门票门槛；续玩位 = 章末 boss L9（index 8）。
+  it('当前大关打通但下一章门票未达（差星）⇒ 主钮直开章末 boss（与续玩位无关）', () => {
+    // 前 9 关全通关（≥1★）但 20★ < 24★ 门票门槛；续玩位被中间旧关占住（如回放后停在 L6）。
     const stars: Record<string, number> = {};
     const vals = [3, 3, 2, 2, 2, 2, 2, 2, 2];
     for (let i = 0; i < vals.length; i += 1) stars[KEYS[i]!] = vals[i]!;
-    const r = rig({ maxUnlockedKey: KEYS[8], lastPlayedKey: KEYS[8], starsByUid: stars });
+    const r = rig({ maxUnlockedKey: KEYS[8], lastPlayedKey: KEYS[5], starsByUid: stars });
     expect(r.shell.startGame()).toBe(true);
-    expect(r.shell.play.levelIndex, '应开章末 boss index 8（续玩位），而非回补星小关 index 2').toBe(8);
+    expect(r.shell.play.levelIndex, '应直开章末 boss index 8，而非续玩位 index 5').toBe(8);
   });
 
   it('当前大关打通且门票达成（27★ ≥ 24★）⇒ 仍按 ③ 推进到下一章章首（既有口径不回退）', () => {
