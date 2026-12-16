@@ -120391,9 +120391,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 820,
-      "lines": 6,
-      "sha256": "c1ca88e02eb6e498c09e8eb835898d2b7688ef88890a29857a9b9385013c023b",
+      "tokens": 1064,
+      "lines": 8,
+      "sha256": "1b7cf5f4558ab59a3bd79167003765fa866aa2a45c5dd994549b791edf2e2712",
       "tier": "normal",
       "sections": []
     },
@@ -140269,17 +140269,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1617,
-      "lines": 67,
-      "sha256": "4cebf14785a4bbd4b787d7681c5feb9f9f69057c50cfe99b7624b308b32c04c3",
+      "tokens": 1914,
+      "lines": 72,
+      "sha256": "9dd20377e61255cdf23ae039d06ccd1c34a94353bf7920987caad0bdfb6adf40",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§tasks — 90 关豆面重新生图批次（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 68,
-          "tokens": 1600,
+          "endLine": 73,
+          "tokens": 1897,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140337,7 +140337,7 @@
           "level": 2,
           "startLine": 27,
           "endLine": 37,
-          "tokens": 225,
+          "tokens": 234,
           "summary": "[x] R3：L00018 / 21 / 22 / 24 / 27 / 35 / 36（A01–A03，7 关）",
           "keywords": [
             "L00018",
@@ -140397,8 +140397,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 57,
-          "endLine": 68,
-          "tokens": 558,
+          "endLine": 73,
+          "tokens": 846,
           "summary": "（用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：T-Fix-NN P级 uid 现象",
           "keywords": [
             "Review",
@@ -140423,6 +140423,22 @@
             "b39d21e2",
             "af79f8",
             "Fix"
+          ]
+        },
+        {
+          "anchor": "§二次盲审返工（2026-12-16 · wxgame-handoff-review，范围 a74b4a37e + 工作树 R4 批）",
+          "level": 3,
+          "startLine": 69,
+          "endLine": 73,
+          "tokens": 258,
+          "summary": "[x] T-Fix-04 ｜ P0 ｜ games/beads/tests/level-flow-quality.tes",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "a74b4a37e",
+            "Fix",
+            "games"
           ]
         }
       ]
