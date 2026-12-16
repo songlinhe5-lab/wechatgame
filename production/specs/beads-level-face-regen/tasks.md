@@ -32,8 +32,8 @@
 - [x] R6：L00087 / 88 / 94 / 97 / 99 / 100（A09–A10，6 关；L00088 必含十字架）
 - [x] R7：L00108 / 113 / 119 / 123 / 125 / 127（A11–A13，6 关；L00123 必含土星光环、L00127 必含人轮廓）
 - [x] R8：L00132 / 134 / 140 / 142 / 147 / 150 / 153 / 154（A14–A16，8 关；L00153 绑杆效果、L00154 无房屋背景）
-- [ ] R9：L00157 / 160 / 162 / 165 / 166 / 169 / 176 / 177 / 180 / 181 / 183 / 184 / 192 / 195 / 204 / 205 / 206（A17–A22，17 关，可拆两批；L00157 带绳、L00177 青花配色、L00195 带紫）
-- [ ] 各批尾门禁 + commit+push
+- [x] R9：L00157 / 160 / 162 / 165 / 166 / 169 / 176 / 177 / 180 / 181 / 183 / 184 / 192 / 195 / 204 / 205 / 206（A17–A22，17 关，可拆两批；L00157 带绳、L00177 青花配色、L00195 带紫）
+- [x] 各批尾门禁 + commit+push
 
 ## R10 · D 桶 4 关（用户明言重做）
 
@@ -47,10 +47,10 @@
 
 ## R12 · 收尾
 
-- [ ] `node tools/scripts/level-face-review.mjs` 重生成审阅页（issue 应 → 0、refined → 115）
-- [ ] `issue-triage.md` 各桶状态回写；`production/TASKS.md` / `TASKS-DETAIL.md` WXG-T-1325 置完成
-- [ ] `pnpm run verify` 27 全 PASS + `pnpm run check:links` → commit+push → `git ls-remote origin develop` 取证
-- [ ] 向用户回报：审阅页路径 + 台账分布 + Token 用量账（`production/qa/token-plan-usage-ledger.md` 追加行）
+- [x] `node tools/scripts/level-face-review.mjs` 重生成审阅页（issue 应 → 0、refined → 115）
+- [x] `issue-triage.md` 各桶状态回写；`production/TASKS.md` / `TASKS-DETAIL.md` WXG-T-1325 置完成
+- [x] `pnpm run verify` 27 全 PASS + `pnpm run check:links` → commit+push → `git ls-remote origin develop` 取证
+- [x] 向用户回报：审阅页路径 + 台账分布 + Token 用量账（`production/qa/token-plan-usage-ledger.md` 追加行）
 
 ---
 

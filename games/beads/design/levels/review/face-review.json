@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-16T11:45:21.000Z",
+  "updatedAt": "2026-12-16T16:19:00.940Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -774,9 +774,9 @@
       "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00157": {
-      "status": "issue",
-      "note": "缺少绳子拉动效果",
-      "updatedAt": "2026-12-16T06:10:17.562Z"
+      "status": "refined",
+      "note": "缺少绳子拉动效果 【生图 2026-12-17】R9 定稿选 B(重绘带绳)",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00158": {
       "status": "confirmed",
@@ -789,9 +789,9 @@
       "updatedAt": "2026-12-16T06:10:33.581Z"
     },
     "L00160": {
-      "status": "issue",
-      "note": "看不出来拨浪鼓",
-      "updatedAt": "2026-12-16T06:10:41.728Z"
+      "status": "refined",
+      "note": "看不出来拨浪鼓 【生图 2026-12-17】R9 定稿选 B",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00161": {
       "status": "confirmed",
@@ -799,9 +799,9 @@
       "updatedAt": "2026-12-16T06:10:50.728Z"
     },
     "L00162": {
-      "status": "issue",
-      "note": "轮廓不像滑梯",
-      "updatedAt": "2026-12-16T06:10:54.777Z"
+      "status": "refined",
+      "note": "轮廓不像滑梯 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00163": {
       "status": "refined",
@@ -814,14 +814,14 @@
       "updatedAt": "2026-12-16T08:41:11.542Z"
     },
     "L00165": {
-      "status": "issue",
-      "note": "托盘杯把要调整",
-      "updatedAt": "2026-12-16T06:12:00.281Z"
+      "status": "refined",
+      "note": "托盘杯把要调整 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00166": {
-      "status": "issue",
-      "note": "不太像沙发轮廓",
-      "updatedAt": "2026-12-16T06:12:25.917Z"
+      "status": "refined",
+      "note": "不太像沙发轮廓 【生图 2026-12-17】R9 定稿选 C",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00167": {
       "status": "refined",
@@ -834,9 +834,9 @@
       "updatedAt": "2026-12-16T06:13:23.292Z"
     },
     "L00169": {
-      "status": "issue",
-      "note": "不太像床的造型",
-      "updatedAt": "2026-12-16T06:13:27.764Z"
+      "status": "refined",
+      "note": "不太像床的造型 【生图 2026-12-17】R9 定稿选 C",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00170": {
       "status": "refined",
@@ -869,14 +869,14 @@
       "updatedAt": "2026-12-16T08:41:11.542Z"
     },
     "L00176": {
-      "status": "issue",
-      "note": "茶壶轮廓不像",
-      "updatedAt": "2026-12-16T06:14:46.631Z"
+      "status": "refined",
+      "note": "茶壶轮廓不像 【生图 2026-12-17】R9 定稿选 B",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00177": {
-      "status": "issue",
-      "note": "颜色要对得上青花瓶",
-      "updatedAt": "2026-12-16T06:14:59.648Z"
+      "status": "refined",
+      "note": "颜色要对得上青花瓶 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00178": {
       "status": "refined",
@@ -889,14 +889,14 @@
       "updatedAt": "2026-12-16T06:16:11.369Z"
     },
     "L00180": {
-      "status": "issue",
-      "note": "扇子中间图案调整下",
-      "updatedAt": "2026-12-16T06:15:52.683Z"
+      "status": "refined",
+      "note": "扇子中间图案调整下 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00181": {
-      "status": "issue",
-      "note": "古灯轮廓要清晰",
-      "updatedAt": "2026-12-16T06:16:33.778Z"
+      "status": "refined",
+      "note": "古灯轮廓要清晰 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00182": {
       "status": "confirmed",
@@ -904,14 +904,14 @@
       "updatedAt": "2026-12-16T06:16:49.891Z"
     },
     "L00183": {
-      "status": "issue",
-      "note": "这不像钻石",
-      "updatedAt": "2026-12-16T06:16:55.463Z"
+      "status": "refined",
+      "note": "这不像钻石 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00184": {
-      "status": "issue",
-      "note": "要有白菜的形状",
-      "updatedAt": "2026-12-16T06:17:13.302Z"
+      "status": "refined",
+      "note": "要有白菜的形状 【生图 2026-12-17】R9 定稿选 C",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00185": {
       "status": "confirmed",
@@ -949,9 +949,9 @@
       "updatedAt": "2026-12-16T06:18:05.158Z"
     },
     "L00192": {
-      "status": "issue",
-      "note": "不太像胡萝卜，中间太粗了",
-      "updatedAt": "2026-12-16T06:18:15.042Z"
+      "status": "refined",
+      "note": "不太像胡萝卜，中间太粗了 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00193": {
       "status": "confirmed",
@@ -964,9 +964,9 @@
       "updatedAt": "2026-12-16T08:48:38.355Z"
     },
     "L00195": {
-      "status": "issue",
-      "note": "洋葱最好有紫色",
-      "updatedAt": "2026-12-16T06:18:47.383Z"
+      "status": "refined",
+      "note": "洋葱最好有紫色 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00196": {
       "status": "confirmed",
@@ -1009,19 +1009,19 @@
       "updatedAt": "2026-12-16T08:48:38.356Z"
     },
     "L00204": {
-      "status": "issue",
-      "note": "看起来也不是个鸡腿轮廓",
-      "updatedAt": "2026-12-16T06:20:20.274Z"
+      "status": "refined",
+      "note": "看起来也不是个鸡腿轮廓 【生图 2026-12-17】R9 定稿选 C",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00205": {
-      "status": "issue",
-      "note": "不是包子样子",
-      "updatedAt": "2026-12-16T06:21:11.424Z"
+      "status": "refined",
+      "note": "不是包子样子 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00206": {
-      "status": "issue",
-      "note": "没有饺子形状",
-      "updatedAt": "2026-12-16T06:21:26.608Z"
+      "status": "refined",
+      "note": "没有饺子形状 【生图 2026-12-17】R9 定稿选 A",
+      "updatedAt": "2026-12-16T16:19:00.940Z"
     },
     "L00207": {
       "status": "refined",

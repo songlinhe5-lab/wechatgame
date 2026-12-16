@@ -17214,8 +17214,9 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1325
 
-- **名称**：90 关豆面重新生图批次（B13/C2 62/D4/E11）· **状态**：📦 **交接包就绪（2026-12-16，规划端 Trae）**
+- **名称**：90 关豆面重新生图批次（B13/C2 62/D4/E11）· **状态**：✅ **完成（2026-12-17，Cursor 执行端）**
 - **背景**：WXG-T-1324 C1 桶 25 关本地精修完成后，用户令「如需生图批次请规划任务，我需要在别的 IDE 处理」。剩余 90 关全部需重新生图（分诊见 `games/beads/design/levels/review/issue-triage.md`）。
 - **交接三件套**：`production/specs/beads-level-face-regen/{spec.md,tasks.md,checklist.md}`——执行端按 `wxgame-handoff-exec` 承接：spec §2 管线（`wxgame-bead-level-gen` 双通路 → 128×128 量化出豆 → derangeCell 甲档写回 + K-222 守恒 → T1–T7 全绿 → beads-bot 重定价 → 台账 refined）、§3 单关硬约束（base∈[10,64]、tier N 区间真源 `tuning/gameplay.ts`、门禁⑥⑫）、§3.3 mandala 5 关金样四步联动（L00002/4/6/7/8，含 L00004 系规划时新识别——其在 A00 前 9 关金样区）、§4 E 桶题材推荐表（每关 2–3 候选带首选，候用户 T0 拍板）、§5 分批表 R0–R12、§7 提交纪律、§8 白名单、§9 验收证据。
 - **判例登记**：14:30 用户导出的 `face-review.json` 早于批1 推送（16:09），25 关 note 为原文无新增——判定为精修前旧草稿，不作打回依据；用户确认将复核后重新导出，打回项走 tasks.md Review Fix Queue。
 - **验收**：R12 收尾后台账 issue=0 / refined=115，审阅页重生成交用户复核。
+- **交付（2026-12-17）**：R0–R12 全 90 关全部完成并入库（R9 批 A17–A22 17 关含 L00157 带绳、L00177 青花配色、L00195 带紫，均经 Figma `AI拼豆图库` 3 变体选定 + 精修写回 + `beads-bot --patch`；同步更新 `level-flow-quality.test.ts` T0/T1 计数 134→135、`powerup-price-and-calm-mode.test.ts` L00206 时长 537→449）。R12 重生成 `temp/level-face-review/index.html`（`total=207, confirmed=92, refined=115, issue=0, pending=0`），`issue-triage.md`、`TASKS.md`、`token-plan-usage-ledger.md` 均已回写，`verify` 27/27 PASS。

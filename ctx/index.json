@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "02a240cc42e458e94e7dcd85fc9861bd674d639423964f9c5bcc039fc914cc1f",
+      "sha256": "cc38e2d3a751ae0bd6105248532cc125a562103b3b871d9b240863386c6abf9f",
       "tier": "normal",
       "sections": [
         {
@@ -449,7 +449,7 @@
           "startLine": 1,
           "endLine": 149,
           "tokens": 4541,
-          "summary": "生成：2026-12-16 · 由 tools/scripts/build-context-index.mjs 自动生成",
+          "summary": "生成：2026-12-17 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
             "BUDGET",
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 620123 17221 normal",
+          "summary": "1 production/TASKS-DETAIL.md 620284 17222 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "040448969727820f83cb47737f2f20492fb6cb07de2cb1cefaa0a1e5be825c2d",
+      "sha256": "cb9761c17bef1e7e58d3ca6fc36beffade960704b836de86154b7c132dbdaba7",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 597 行 / 191175 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 597 行 / 191079 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17221 行 / 620123 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17222 行 / 620284 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17222 · §WXG-T-1314=17067+9 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17223 · §WXG-T-1314=17067+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -35199,17 +35199,17 @@
     },
     {
       "path": "games/beads/design/levels/review/issue-triage.md",
-      "tokens": 1948,
-      "lines": 132,
-      "sha256": "c6520cbfd4e92070eb0fd6582c85be3b240ab932c0bfec6b09d82f7639f2ce6a",
+      "tokens": 2182,
+      "lines": 143,
+      "sha256": "7f99b20c5b9b1bb7afd86762b97118d1febfc00b7c19c9b523a8fc920054370d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§115 issue 关分诊清单（2026-12-16）",
           "level": 1,
           "startLine": 1,
-          "endLine": 133,
-          "tokens": 1935,
+          "endLine": 144,
+          "tokens": 2169,
           "summary": "",
           "keywords": [
             "issue",
@@ -35279,13 +35279,27 @@
           "anchor": "§E 用户明言换物品（⇒ 需重新选材生图） — 11 关",
           "level": 2,
           "startLine": 119,
-          "endLine": 133,
-          "tokens": 233,
+          "endLine": 134,
+          "tokens": 234,
           "summary": "L00031 海马｜看不太清楚形状，考虑重新生成，或者替换不同物种",
           "keywords": [
             "L00031",
             "用户明言换物",
             "需重新选材生"
+          ]
+        },
+        {
+          "anchor": "§各桶完成状态（2026-12-17 · WXG-T-1324 + WXG-T-1325 收尾）",
+          "level": 2,
+          "startLine": 135,
+          "endLine": 144,
+          "tokens": 213,
+          "summary": "C1 桶（25 关，WXG-T-1324）：✅ 25/25 refined（批1–批5 本地几何重画精修完成）",
+          "keywords": [
+            "WXG",
+            "refined",
+            "各桶完成状态",
+            "收尾"
           ]
         }
       ]
@@ -82076,17 +82090,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 620123,
-      "lines": 17221,
-      "sha256": "8859872635501729dcf3ecd830847acb086edaed4671b96d38e9d3ecf23966de",
+      "tokens": 620284,
+      "lines": 17222,
+      "sha256": "9bb257a8eb97f76b035dca5d6eb7d783e66e7526286445aae9c5a2f9c232b1f2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17222,
-          "tokens": 620106,
+          "endLine": 17223,
+          "tokens": 620267,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103231,22 +103245,23 @@
           "anchor": "§WXG-T-1325",
           "level": 2,
           "startLine": 17215,
-          "endLine": 17222,
-          "tokens": 436,
-          "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：📦 交接包就绪（2026-12-16，规划",
+          "endLine": 17223,
+          "tokens": 597,
+          "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：✅ 完成（2026-12-17，Cursor",
           "keywords": [
             "WXG",
             "B13",
-            "E11"
+            "E11",
+            "Cursor"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 191175,
+      "tokens": 191079,
       "lines": 597,
-      "sha256": "567ea2d2cb38aaa7022b19a67020568703496f8d1b18add0d55a8f0485f3810f",
+      "sha256": "1e2313175b94a54bd768cc25ac77a5accdd2d4466676077c6b04614e7848bc18",
       "tier": "hot",
       "sections": [
         {
@@ -103254,7 +103269,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 598,
-          "tokens": 191166,
+          "tokens": 191071,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -120391,9 +120406,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 2070,
-      "lines": 16,
-      "sha256": "0a4035625c4d3a46f5c213457ec4022f74164a670408d5d4ed7ab9ec5326c603",
+      "tokens": 2461,
+      "lines": 18,
+      "sha256": "44e3bc07d2a5cef7f8d792995bccb991ce623a6233f72c679b63089d7243f25e",
       "tier": "normal",
       "sections": []
     },
@@ -140287,7 +140302,7 @@
       "path": "production/specs/beads-level-face-regen/tasks.md",
       "tokens": 1914,
       "lines": 72,
-      "sha256": "4886bc11e46b98b3913f424bffdc6852476bf4df7b8712ff3f185ea69c67e4dd",
+      "sha256": "6c8e509cf48758a999d17b7b8ce5ddaf2e1e1c093827958c30c5b1cf20a78a03",
       "tier": "normal",
       "sections": [
         {
@@ -140399,7 +140414,7 @@
           "startLine": 48,
           "endLine": 56,
           "tokens": 129,
-          "summary": "[ ] node tools/scripts/level-face-review.mjs 重生成审阅页（issue 应 ",
+          "summary": "[x] node tools/scripts/level-face-review.mjs 重生成审阅页（issue 应 ",
           "keywords": [
             "R12",
             "node",

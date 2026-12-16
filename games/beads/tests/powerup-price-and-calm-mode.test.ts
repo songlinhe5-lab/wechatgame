@@ -436,13 +436,13 @@ describe('§6-3 从容一局 1★ 硬封顶与零额外奖励', () => {
 // ─────────────────────────────────────────── 场景 4
 
 describe('§6-4 边界钳制、模式隔离与未达阈值拦截', () => {
-  it('calmSecondsFor：1100 → 1200 严格钳制；L00206(537) → 644 不截断', () => {
+  it('calmSecondsFor：1100 → 1200 严格钳制；L00206(449) → 539 不截断', () => {
     expect(calmSecondsFor(1100)).toBe(1200);
     expect(calmSecondsFor(1100)).toBeLessThanOrEqual(LEVEL_TIME_MAX);
     const l206 = LEVELS.find((l) => l.uid === 'L00206');
     expect(l206, 'L00206 在现行关表').toBeDefined();
-    expect(l206!.time).toBe(537);
-    expect(calmSecondsFor(l206!.time, l206!.starTierK)).toBe(644);
+    expect(l206!.time).toBe(449);
+    expect(calmSecondsFor(l206!.time, l206!.starTierK)).toBe(Math.round(l206!.time * CALM_MODE_TIME_MULTIPLIER));
     expect(calmSecondsFor(l206!.time, l206!.starTierK)).toBe(Math.round(calmSecondsFor(l206!.time, l206!.starTierK)));
     expect(CALM_MODE_TIME_MULTIPLIER).toBe(1.2);
   });
