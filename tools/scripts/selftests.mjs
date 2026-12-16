@@ -22,11 +22,15 @@
  *   1. **逐项执行、永不短路**（K-036：短路后的 ✅ 不构成证据），末尾按汇总定退出码。
  *   2. 打 `STATUS: OK|SKIP|FAIL` 机读行 —— 这样 `verify-all.mjs` 只需往 `STEPS` 加一项
  *      `selftest:fast` 即可接入，不必知道档位里有哪些件。
- *   3. **完整性守卫**（三类线索，缺一类就有漏网）：
+ *   3. **完整性守卫**（四类线索，缺一类就有漏网）：
  *      · `tools/scripts/*-selftest.sh` 文件名；
  *      · `package.json` 里 `*:selftest` 入口名；
  *      · 脚本内的 `--selftest` 模式（WXG-T-416）：前两类看不见它，`check-secrets.mjs` 的
  *        18 条腿因此数年零执行（判例 K-181）。
+ *      · **`verify` 步骤表 ⇔ `docs/agent/commands.md` 命令表**（WXG-T-1316 后续批）：步骤名从
+ *        `verify-all.mjs --list` 现场取（⛔ 不在本文件复制一份 STEPS，否则对账的是副本），命令表
+ *        里没有对应行的门禁项 ⇒ 红。动因同判例 K-264 那一族「协议写在文档、机械面无人守」：上一笔
+ *        往 `STEPS` 加 `kb:check` 全靠人记得同步补文档一行，而实测本表竟有 15 项门禁零登记。
  *      任一未入档 ⇒ 当场报红（防「下一件装置自测又漏挂」）；确实挂不上的须写进 `AWAITING`
  *      （入口名）或 `AWAITING_SCRIPTS`（脚本名）并给理由，由它降为 SKIP（**SKIP 不是通过，
  *      是没测** —— BD-18 口径），`--strict` 下判失败。
@@ -172,6 +176,33 @@ function guardCoverage() {
 }
 
 /**
+ * 第四类线索（WXG-T-1316 后续批）：`verify` 步骤表 ⇔ `docs/agent/commands.md` 命令表。
+ * 成员开工前读的是命令表，不是 `STEPS` 源码；一扇只在源码里存在的门等于没被登记（同 K-264
+ * 那一族）。步骤名靠 `verify-all.mjs --list` 现场取，避免本脚本养一份副本 STEPS。
+ * 口径：只认**表格行首格**（正文里的提及不算登记），内收 `pnpm run <名>` 与同行并列的
+ * 裸 `` `<名:…>` ``（现有体例如 `\`pnpm run harness:build\` / `harness:smoke\`）。捕获类**含大写**，
+ * 否则 `check:assetsX` 会被截成 `check:assets` 而「误当已登记」（变异自测撞出来的）。
+ */
+function guardDocCoverage() {
+    const proc = spawnSync('node', [`${S}/verify-all.mjs`, '--list'], { cwd: ROOT, encoding: 'utf8' });
+    if ((proc.status ?? -1) !== 0) {
+        return ['`verify-all.mjs --list` 未能取到步骤表 ⇒ 命令表无法对账'];
+    }
+    const steps = (proc.stdout ?? '').trim().split('\n').filter(Boolean);
+    const documented = new Set();
+    const doc = readFileSync(join(ROOT, 'docs/agent/commands.md'), 'utf8');
+    for (const line of doc.split('\n')) {
+        const cell = line.match(/^\|\s*([^|]+?)\s*\|/);
+        if (!cell) continue;
+        for (const m of cell[1].matchAll(/pnpm run ([A-Za-z0-9:_-]+)/g)) documented.add(m[1]);
+        for (const m of cell[1].matchAll(/`([A-Za-z0-9]+:[A-Za-z0-9:_-]+)`/g)) documented.add(m[1]);
+    }
+    return steps
+        .filter((s) => !documented.has(s))
+        .map((s) => `${s} 在 verify 步骤表里，但 commands.md 无对应命令行 ⇒ 补一行 | \`pnpm run ${s}\` | … |`);
+}
+
+/**
  * 本地覆盖缺口提示（不判红）：`verify` 的步骤表里还没有 `selftest:fast` 时，BD-39 的
  * 「本地半边」就未闭合 —— 挂不上多半是因为该文件正被别的单在飞改动，故**每次运行都点名**，
  * 免得又变成一件「只有 CI 跑、本地腐烂无人见」的事。
@@ -225,7 +256,7 @@ console.log(`装置自测汇总：PASS ${pass} ｜ FAIL ${fail} ｜ 共 ${total}
     ` ｜ 档位未覆盖（SKIP，不是通过）${skipped} 件：${Object.keys(AWAITING).join('、') || '—'}`);
 
 noteVerifyCoverage();
-const problems = guardCoverage();
+const problems = [...guardCoverage(), ...guardDocCoverage()];
 for (const p of problems) console.log(`  ❌ 完整性守卫：${p}`);
 if (problems.length > 0) fail += 1;
 

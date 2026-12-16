@@ -75,9 +75,9 @@
 
 §默认路由细节（docs/agent/r…=1+64 · §Hooks / 提交门禁 / Head…=7+5 · §Skill 优先级（冲突时高者胜）=12+6 · §Skill 正本与 IDE 链接（五 …=18+8 · §SubAgent IDE 路径（五 I…=26+5 · §跨域先交编排=31+8 · §规则件与 MEMORY 件的四 IDE…=39+26
 
-## `docs/agent/commands.md` — 34 行 / 3526 tok
+## `docs/agent/commands.md` — 49 行 / 5240 tok
 
-§验证与常用命令（docs/agent/…=1+35 · §验证与常用命令=6+30
+§验证与常用命令（docs/agent/…=1+50 · §验证与常用命令=6+45
 
 ## `production/qa/beads/test-cases-b-f.md` — 124 行 / 5359 tok
 
@@ -117,9 +117,9 @@
 
 §UX 规格变更记录与版本链（CHANG…=1+102 · §版本链（头注外移 · 逐字）=7+4 · §变更记录（文末外移 · 逐字）=11+92
 
-## `production/TASKS-DETAIL.md` — 17156 行 / 615132 tok
+## `production/TASKS-DETAIL.md` — 17161 行 / 615829 tok
 
-§WXG 任务台账 · 详情（标题制正文…=1+17157 · §WXG-T-1309=17017+12 · §WXG-T-1310=17029+8 · §WXG-T-1311=17037+10 · §WXG-T-1312=17047+12 · §WXG-T-1313=17059+8 · §WXG-T-1314=17067+9 · §WXG-T-1315=17076+11 · §WXG-T-1316=17087+19 · §WXG-T-1317=17106+23 · §WXG-T-1319=17129+11 · §WXG-T-1318=17140+10 · §WXG-T-1320=17150+8
+§WXG 任务台账 · 详情（标题制正文…=1+17162 · §WXG-T-1309=17017+12 · §WXG-T-1310=17029+8 · §WXG-T-1311=17037+10 · §WXG-T-1312=17047+12 · §WXG-T-1313=17059+8 · §WXG-T-1314=17067+9 · §WXG-T-1315=17076+11 · §WXG-T-1316=17087+24 · §WXG-T-1317=17111+23 · §WXG-T-1319=17134+11 · §WXG-T-1318=17145+10 · §WXG-T-1320=17155+8
 > 本表只列 13 / 1539 节：其余 1526 节 → ctx/index.json（按 path 取 `sections[].anchor` / `startLine`，勿整读）。
 
 ## `games/breakout/design/concept.md` — 143 行 / 3113 tok / 实测读 217 次

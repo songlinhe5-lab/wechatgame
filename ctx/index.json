@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "539df623969c7ba77ce052f5270476ded97739069b910fc17fad612fcaa18f25",
+      "sha256": "8493a4749de295454a9b8ce5be75b804278b8fcc0011269bd79a4ba388a96c28",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 615132 17156 normal",
+          "summary": "1 production/TASKS-DETAIL.md 615829 17161 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "72897aba6c74b97355dd903fdbbeab7add4476d7068878686ab1d0b4b5dcfc7d",
+      "sha256": "05608fbb47a3e93c737106f59a6440e872070b2919754f01babe4dea2cc6ad85",
       "tier": "normal",
       "sections": [
         {
@@ -1009,12 +1009,12 @@
           ]
         },
         {
-          "anchor": "§`docs/agent/commands.md` — 34 行 / 3526 tok",
+          "anchor": "§`docs/agent/commands.md` — 49 行 / 5240 tok",
           "level": 2,
           "startLine": 78,
           "endLine": 81,
           "tokens": 24,
-          "summary": "§验证与常用命令（docs/agent/…=1+35 · §验证与常用命令=6+30",
+          "summary": "§验证与常用命令（docs/agent/…=1+50 · §验证与常用命令=6+45",
           "keywords": [
             "docs/agent/commands.md",
             "docs",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17156 行 / 615132 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17161 行 / 615829 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17157 · §WXG-T-1309=17017+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17162 · §WXG-T-1309=17017+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -1943,17 +1943,17 @@
     },
     {
       "path": "docs/agent/commands.md",
-      "tokens": 3526,
-      "lines": 34,
-      "sha256": "7e77b2cac44d89dcd74d91e37f030bda1095e4432e23036548bc935bb15379a1",
+      "tokens": 5240,
+      "lines": 49,
+      "sha256": "76200dac870a7c80c039d12888163402773950f1e9649e485929bc790923b70f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§验证与常用命令（docs/agent/commands.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 35,
-          "tokens": 3510,
+          "endLine": 50,
+          "tokens": 5225,
           "summary": "来源：自 AGENTS.md §6「验证与常用命令」逐字迁出 · 日期 2026-09-13 · Task ID WXG",
           "keywords": [
             "§6",
@@ -1968,8 +1968,8 @@
           "anchor": "§验证与常用命令",
           "level": 2,
           "startLine": 6,
-          "endLine": 35,
-          "tokens": 3419,
+          "endLine": 50,
+          "tokens": 5133,
           "summary": "pnpm run verify 全量门禁 聚合器 tools/scripts/verify-all.mjs（WXG-T-",
           "keywords": [
             "pnpm",
@@ -81896,17 +81896,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 615132,
-      "lines": 17156,
-      "sha256": "b924790352a9df85c334b668208a9e8eb237d3b88a9e921775efe6db27adc2aa",
+      "tokens": 615829,
+      "lines": 17161,
+      "sha256": "e8c4d0ffc408d8a3e1f7a6b3e13d5d2ef73142469bd4510afe5e04e0ca478580",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17157,
-          "tokens": 615115,
+          "endLine": 17162,
+          "tokens": 615813,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102929,8 +102929,8 @@
           "anchor": "§WXG-T-1316",
           "level": 2,
           "startLine": 17087,
-          "endLine": 17105,
-          "tokens": 1711,
+          "endLine": 17110,
+          "tokens": 2409,
           "summary": "名称：Cocos 图集复用格未清像素致豆面不透明/托盘槽串色 · 状态：✅ 完成（2026-12-15）",
           "keywords": [
             "WXG",
@@ -102941,8 +102941,8 @@
           "anchor": "§1316 后续批（判据清理 + 同类排查收口 + 门禁加固）· 2026-12-15",
           "level": 3,
           "startLine": 17097,
-          "endLine": 17105,
-          "tokens": 1163,
+          "endLine": 17110,
+          "tokens": 1861,
           "summary": "4 项滞后判据（commit 8883643b）：combo-clear-display（WXG-T-1303 遗留 2",
           "keywords": [
             "commit",
@@ -102956,8 +102956,8 @@
         {
           "anchor": "§WXG-T-1317",
           "level": 2,
-          "startLine": 17106,
-          "endLine": 17128,
+          "startLine": 17111,
+          "endLine": 17133,
           "tokens": 1799,
           "summary": "名称：combo 逐颗计数提门槛删清色奖秒；全库珠面精修与关卡耗时遥测 · 状态：✅ 完成（2026-12-16）",
           "keywords": [
@@ -102968,8 +102968,8 @@
         {
           "anchor": "§WXG-T-1319",
           "level": 2,
-          "startLine": 17129,
-          "endLine": 17139,
+          "startLine": 17134,
+          "endLine": 17144,
           "tokens": 658,
           "summary": "背景：用户反馈闲置错豆提示大面积（α 0.85 粗蓝环）过强、易断心流；希望弱化提示，但玩家看不清哪里有错豆时仍有引导。",
           "keywords": [
@@ -102979,8 +102979,8 @@
         {
           "anchor": "§WXG-T-1318",
           "level": 2,
-          "startLine": 17140,
-          "endLine": 17149,
+          "startLine": 17145,
+          "endLine": 17154,
           "tokens": 541,
           "summary": "背景：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」",
           "keywords": [
@@ -102990,8 +102990,8 @@
         {
           "anchor": "§WXG-T-1320",
           "level": 2,
-          "startLine": 17150,
-          "endLine": 17157,
+          "startLine": 17155,
+          "endLine": 17162,
           "tokens": 541,
           "summary": "背景：用户反馈「本章通关」对话框的环心总星行「共 27 / 27 ★」太宽，压到月桂（稻穗）图案；同时要求总览行每行显示",
           "keywords": [
