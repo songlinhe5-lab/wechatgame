@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4594,
       "lines": 149,
-      "sha256": "e308a3c48e1c2969d6e6946dd0548924eef7e1d0be57e8706e5dc163331c69a7",
+      "sha256": "4e4f7d0c847fccbafe58ffed5e5bde015640185cf8b275f7af9eded92b6c46e5",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 618944 17203 normal",
+          "summary": "1 production/TASKS-DETAIL.md 619409 17212 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "eadd5adef06ce00b44575f0f4d5b084a0997813f4a29e4bb95069f5e5b7b55ac",
+      "sha256": "f72a41f81de24b99686bc66662c1333c4eb6ec25ae5ea345def1224820e69978",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 595 行 / 190471 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 596 行 / 190803 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+596 · §待排（backlog，无号，立项时领取…=566+31",
+          "summary": "§WXG 任务台账（SSOT）=1+597 · §待排（backlog，无号，立项时领取…=567+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17203 行 / 618944 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17212 行 / 619409 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17204 · §WXG-T-1312=17047+12 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17213 · §WXG-T-1313=17059+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 102161,
-      "lines": 596,
-      "sha256": "793d7c89d04ebce084f221ed34e90da39e68e542365c33d03e0ad49442af1f38",
+      "tokens": 102579,
+      "lines": 598,
+      "sha256": "41f5f1570f9482fe1db1affe0a73d1ee16b7578c245c3c0d73aeda541daa7430",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 597,
-          "tokens": 102142,
+          "endLine": 599,
+          "tokens": 102561,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 593,
-          "tokens": 96369,
+          "endLine": 595,
+          "tokens": 96788,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 594,
-          "endLine": 597,
+          "startLine": 596,
+          "endLine": 599,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -35193,6 +35193,99 @@
           "keywords": [
             "base",
             "分档构图模版"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/levels/review/issue-triage.md",
+      "tokens": 1948,
+      "lines": 132,
+      "sha256": "c6520cbfd4e92070eb0fd6582c85be3b240ab932c0bfec6b09d82f7639f2ce6a",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§115 issue 关分诊清单（2026-12-16）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 133,
+          "tokens": 1935,
+          "summary": "",
+          "keywords": [
+            "issue",
+            "关分诊清单"
+          ]
+        },
+        {
+          "anchor": "§C1 局部几何可修（对称/直线/圆弧/局部元素——可手工改 pattern，不生图） — 25 关",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 30,
+          "tokens": 403,
+          "summary": "L00003 星星｜应该是5个角图像对称，才表达一个五角星",
+          "keywords": [
+            "pattern",
+            "L00003",
+            "局部几何可修",
+            "对称",
+            "直线",
+            "圆弧"
+          ]
+        },
+        {
+          "anchor": "§B 盘太小需放大（换大盘重画 ⇒ 需重生成） — 13 关",
+          "level": 2,
+          "startLine": 31,
+          "endLine": 46,
+          "tokens": 216,
+          "summary": "L00002 小花｜盘面珠子数量够，base宽高小，显示效果不清晰",
+          "keywords": [
+            "L00002",
+            "base",
+            "盘太小需放大",
+            "换大盘重画",
+            "需重生成"
+          ]
+        },
+        {
+          "anchor": "§C2 整体不像/不清晰（重画 ⇒ 需重生成或换盘） — 62 关",
+          "level": 2,
+          "startLine": 47,
+          "endLine": 111,
+          "tokens": 900,
+          "summary": "L00004 太阳帽｜看不出来太阳帽的感觉",
+          "keywords": [
+            "L00004",
+            "整体不像",
+            "不清晰",
+            "重画",
+            "需重生成或换"
+          ]
+        },
+        {
+          "anchor": "§D 用户明言重做（⇒ 需重生成） — 4 关",
+          "level": 2,
+          "startLine": 112,
+          "endLine": 118,
+          "tokens": 65,
+          "summary": "L00093 灯笼｜灯笼样子对，需要重做",
+          "keywords": [
+            "L00093",
+            "用户明言重做",
+            "需重生成"
+          ]
+        },
+        {
+          "anchor": "§E 用户明言换物品（⇒ 需重新选材生图） — 11 关",
+          "level": 2,
+          "startLine": 119,
+          "endLine": 133,
+          "tokens": 233,
+          "summary": "L00031 海马｜看不太清楚形状，考虑重新生成，或者替换不同物种",
+          "keywords": [
+            "L00031",
+            "用户明言换物",
+            "需重新选材生"
           ]
         }
       ]
@@ -81983,17 +82076,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 618944,
-      "lines": 17203,
-      "sha256": "d1b1e10af41928217d131e55d472d4afec55d05a2ff2550fe63daf8e42a22b63",
+      "tokens": 619409,
+      "lines": 17212,
+      "sha256": "1d6ed0d69344299d18e40f1da29266197d939530b8d012479b19a2665e96ebb8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17204,
-          "tokens": 618927,
+          "endLine": 17213,
+          "tokens": 619393,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103121,22 +103214,34 @@
             "handoff",
             "plan"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1324",
+          "level": 2,
+          "startLine": 17205,
+          "endLine": 17213,
+          "tokens": 462,
+          "summary": "名称：115 issue 关单关精修批次（C1 桶 25 关本地修）· 状态：🔄 施工中（2026-12-16）",
+          "keywords": [
+            "WXG",
+            "issue"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 190471,
-      "lines": 595,
-      "sha256": "7031da20be20705b93adbd8b26af20f673933d19cb18668a0b7650463452b276",
+      "tokens": 190803,
+      "lines": 596,
+      "sha256": "565e46fc91032131691d1ff2aee227e036f2eb0662bba48a510815dc24d5a843",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 596,
-          "tokens": 190462,
+          "endLine": 597,
+          "tokens": 190794,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103149,8 +103254,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 566,
-          "endLine": 596,
+          "startLine": 567,
+          "endLine": 597,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [

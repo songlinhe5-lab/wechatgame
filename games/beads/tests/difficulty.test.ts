@@ -33,10 +33,11 @@ const MANIFEST = JSON.parse(readFileSync(at('../design/levels/manifest.json'), '
 const UID_BY_ORDER = new Map<number, string>(MANIFEST.entries.map((e) => [e.order, e.uid]));
 const withUid = <T extends { id: number }>(lv: T) => ({ ...lv, uid: UID_BY_ORDER.get(lv.id) });
 
-/** 方案 C 主序主键逐值（WXG-T-997 重锚，由 `difficultyOf` 真源实测）。
+/** 方案 C 主序主键逐值（WXG-T-997 重锚，由 `difficultyOf` 真源实测；
+ *  WXG-T-1324 C1 精修批 L3/L5 豆面重绘后按真源重录）。
  *  形态 = tier×1e12 + N×1e8 + C×1e4 + G(12)；⛔ 不是旧 DI 分数，不回改 §5.1 史证表。 */
 const EXPECT_DI: Record<number, number> = {
-    1: 10200030008, 2: 8800040011, 3: 10800030009, 4: 12200040012, 5: 12700040014,
+    1: 10200030008, 2: 8800040011, 3: 9000030009, 4: 12200040012, 5: 10300040012,
     6: 10200030011, 7: 2006000060014, 8: 11200030012, 9: 2044800060041,
 };
 interface PoolLevel {
@@ -84,9 +85,9 @@ describe('方案 C · 验收① 第一章 9 关主序逐值复现', () => {
         expect(drift).toEqual([]);
     });
 
-    it('主序升序序列 = L2→L1→L6→L3→L8→L4→L5→L7→L9（分析参照，非运行时墙序）', () => {
+    it('主序升序序列 = L2→L3→L1→L6→L5→L8→L4→L7→L9（分析参照，非运行时墙序；WXG-T-1324 L3/L5 重绘后重录）', () => {
         const order = [...pool].sort((a, b) => a.di - b.di || a.id - b.id).map((p) => p.id);
-        expect(order).toEqual([2, 1, 6, 3, 8, 4, 5, 7, 9]);
+        expect(order).toEqual([2, 3, 1, 6, 5, 8, 4, 7, 9]);
     });
 
     it('主序与 steps 脱钩：手改 steps 逐位不变，秩相关不得退化为同轴（⛔ 不改判据凑绿）', () => {

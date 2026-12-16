@@ -17201,3 +17201,12 @@ tick 18.1  引 3.5  空 16.4 ms
   - **盲审复审（`e0a6f6276..5e8c50562`）**：**PASS**（P2 非阻断：refined 态多一个「待确认」按钮、`--game` 非 beads 时品牌色板路径硬编码、非 ledger 读取失败文案统一）；复审中 `selftest:fast` 因并发任务 WXG-T-1323（`27cba52cd`）改 4 个被索引 `.md` 未重建 `ctx/index.json` 报红，已 `ctx:build` 修复后复跑 `verify` **27/27 PASS**。
   - **门禁实测**：`node --test tools/scripts/level-face-review.test.mjs` 9/9；`pnpm run verify` 27 PASS / 0 WARN / 0 SKIP / 0 FAIL；`check:links`、`check:tasks` PASS；`levels:check` PASS。
   - **未做（Out of Scope）**：未改任何关卡数据（`singles/*.json` 原样）、未做全池批修、未接 beads-studio；115 个 `issue` 关待用户逐批确认后按 `face-review.md` 单关精修。
+
+## WXG-T-1324
+
+- **名称**：115 issue 关单关精修批次（C1 桶 25 关本地修）· **状态**：🔄 **施工中（2026-12-16）**
+- **背景**：WXG-T-1322 交付审阅页后用户逐关反馈，台账 `levels/review/face-review.json` 落 confirmed 92 / issue 115；用户令「开 115 个 issue 关的单关精修批次，需重新生图必须明确告知」。
+- **分诊（已固化 `games/beads/design/levels/review/issue-triage.md`）**：C1 局部几何可修 **25 关**（本批本地手工改 pattern，⛔ 不生图）；B 盘太小需放大 13 关、C2 整体不像需重画 62 关、D 用户明言重做 4 关、E 用户明言换物品 11 关——共 **90 关需重新生图**（Figma REST 通路已验证可用；E 桶需用户先拍板新题材清单），本批不动，C1 完成后向用户汇报再启动。
+- **施工法（`face-review.md` 九步）**：逐关读 `singles/<uid>.json` → 按用户备注手工改 pattern 几何（对称/圆/弧/直线，字符集/行列/色数约束）→ 配平 misplaced 保每色珠数守恒 + 错位 ≥1（K-222）→ legibility 判读不劣化（T1–T7 门限不动，K-012）→ `beads-bot --patch` 重定价 → `levels:sync`/`levels:check`/`framework:sync`/`verify` → 台账该关置 refined（保留原 note 追加精修说明）。
+- **红线**：⛔ 改未反馈关、⛔ 手改 `levels-data.ts`、⛔ 调门限、swaps 保持 `[]`；每约 5 关 commit+push 一次。
+- **验收**：25 关全 refined 后重生成审阅页交用户复核（refined→confirmed 由用户裁定）。

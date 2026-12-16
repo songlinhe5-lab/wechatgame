@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "4519d1bf · 工作树（WXG-T-298）",
+  "capturedFrom": "dc2fde6c4 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,21 +54,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 5365,
+      "total": 5294,
       "kinds": {
-        "rect": 3623,
+        "rect": 3539,
         "line": 14,
         "circle": 289,
         "text": 31,
         "clip": 1,
-        "polygon": 1400,
+        "polygon": 1413,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "b3e7a373bfb8d75041a2859b12914293ec407a327e581cbe3ba20b1a6e1eb1ce",
+      "sha": "04182c359aa2e72f0042216c64dfef1bb3eb4aebe940c2e264d19d972559b1f5",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,21 +81,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 5365,
+      "total": 5294,
       "kinds": {
-        "rect": 3623,
+        "rect": 3539,
         "line": 14,
         "circle": 289,
         "text": 31,
         "clip": 1,
-        "polygon": 1400,
+        "polygon": 1413,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "d577afe939bbc39a283ff03b23ad2bf7b71fe5ae150b46e510a68bc7a16e2774",
+      "sha": "5e15356a70285a4fe062d770abdfd7e7eab2cd45f386f06603141bc0ac2affc2",
       "background": "#F1E8D8",
       "transform": null
     },
