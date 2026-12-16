@@ -50,6 +50,7 @@ import {
   FINISH_PANEL_TITLE_CHAPTER,
   finishPanelLabel,
   finishPanelLayout,
+  finishTotalStarsText,
 } from '../systems/finish-panel';
 import {
   SPRINT_SETTLE_NEW_BEST,
@@ -1286,14 +1287,12 @@ function drawConfetti(
 
 // ──────────────────────────────────────────── S7 finish screen (ux-spec §3.6)
 
-/** 通关底三钮复用写槽（`[0..2]` 与命中同源 `dlg.buttons[0..2]`：replay 主 / share 次 / menu 副）。
+/** 通关底双钮复用写槽（与命中同源 `dlg.buttons[0..1]`：主钮 = 门票档 `next-arc|menu` / 次 = share）。
  * `T-Fix-01`（spec §3.1 行 7）：share「炫耀一下」= 木面确认族 ⇒ variant `confirm`（金面）。 */
 const FINISH_BTN_BUF: MutableDialogButtonSpec[] = [
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
-/** 底双钮 id 序（与 `FINISH_BTN_BUF` 槽位一一对应）。 */
-const FINISH_ROW_IDS = ['close', 'share'] as const;
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 版面经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _finishSnap: BeadsSnapshot | null = null;
 let _finishPalette: BeadsPalette | null = null;
@@ -1326,9 +1325,10 @@ function drawFinishPanel(
   if (!snap.finishPanelVisible) return;
   const levelCount = snap.finishStars.length;
   if (levelCount === 0) return;
-  const layout = finishPanelLayout(levelCount, snap.finishFirstLevel);
-  for (let i = 0; i < FINISH_ROW_IDS.length; i += 1) {
-    const id = FINISH_ROW_IDS[i]!;
+  const layout = finishPanelLayout(levelCount, snap.finishFirstLevel, snap.finishNextArcOpen);
+  // `[WXG-T-1321]` 主钮 id 随门票档（`layout.buttons` 单源）—— 绘制与命中同参（§20-4）。
+  for (let i = 0; i < FINISH_BTN_BUF.length && i < layout.buttons.length; i += 1) {
+    const id = layout.buttons[i]!.id;
     FINISH_BTN_BUF[i]!.label = finishPanelLabel(id);
     FINISH_BTN_BUF[i]!.pressed = snap.pressedButton === id;
   }
@@ -1393,25 +1393,27 @@ function drawFinishContent(
     });
   }
 
-  // 环心总星行（`goldAccent` 粗体 + 深投影）+ 环带下轻字「本章荣耀总览」（`warmCreamSub`）。
+  // 环心总星行（`goldAccent` 粗体 + 深投影；`[WXG-T-1320]` 紧凑式 `共N/M★` + 20 档，免压稻穗纹）
+  // + 环带下轻字「本章荣耀总览」（`plateSub` 22 粗体档；措辞不动）。
   const total = snap.finishStars.reduce((a, c) => a + c, 0);
-  b.text(cx, laurelCyF, `共 ${total} / ${levelCount * FINISH_MAX_STARS_PER_LEVEL} ★`, {
+  b.text(cx, laurelCyF, finishTotalStarsText(total, levelCount * FINISH_MAX_STARS_PER_LEVEL), {
     fill: GOLD_ACCENT,
-    font: frameFont(geo, UI_FONT.clearTime),
+    font: frameFont(geo, UI_FONT.finishRing),
     align: 'center',
     baseline: 'middle',
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
   });
   b.text(cx, frameY(geo, top - band.laurelSubFromTop), '本章荣耀总览', {
     fill: WARM_CREAM_SUB,
-    font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+    font: frameFont(geo, UI_FONT.plateSub),
     align: 'center',
     baseline: 'middle',
   });
 
   // 星级总览：深浅交替暖胡桃木圆角条（奇数行 `walnutInset` / 偶数行 `walnutRowAlt`，
   // `walnutInsetBorder` 1px 描边 radius 10 —— 彻底消除原白纸 `palette.panel` 行底！）；
-  // 关名奶油白 + 深投影；得星 `STAR_GOLD` / 未得星 `walnutInsetBorder` @ α0.45。
+  // `[WXG-T-1320]` 行三区：小关名（`BeadsLevelRaw.name`，空名回退「第 n 关」，`levelCellName` 档）
+  // + 得星 + 得分列（`N 分` / 无记录 `—`，`finishRowScore` 档右对齐）。
   // 逐关入场（`finishRowsShown`）与弹跳缩放 100% 保留；D1 减弱动效 → 静态高亮。
   const rowLeft = content.x + (content.w - band.rowW) / 2;
   for (let i = 0; i < snap.finishRowsShown && i < layout.rows.length; i++) {
@@ -1424,9 +1426,10 @@ function drawFinishContent(
       lineWidth: frameLen(geo, 1),
       radius: frameLen(geo, 10),
     });
-    b.text(frameX(geo, row.labelX), frameY(geo, row.y), `第 ${row.level} 关`, {
+    const levelName = snap.finishLevels[row.level - 1]?.name || `第 ${row.level} 关`;
+    b.text(frameX(geo, row.labelX), frameY(geo, row.y), levelName, {
       fill: WOOD_CONTENT_TEXT,
-      font: frameFont(geo, bodyFont(snap.largeText, 'sub')),
+      font: frameFont(geo, UI_FONT.levelCellName),
       align: 'center',
       baseline: 'middle',
       shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
@@ -1438,6 +1441,13 @@ function drawFinishContent(
         fill: k < stars ? STAR_GOLD : UNEARNED_STAR_FILL,
       });
     }
+    const score = snap.finishScores[i] ?? 0;
+    b.text(frameX(geo, row.scoreX), frameY(geo, row.y), score > 0 ? `${score} 分` : '—', {
+      fill: WARM_CREAM_SUB,
+      font: frameFont(geo, UI_FONT.finishRowScore),
+      align: 'right',
+      baseline: 'middle',
+    });
   }
 
   // 底部 9 小关缩略图陈列架已取消（2026-12-11 用户裁定，同步 Figma P07 · 704:438）。

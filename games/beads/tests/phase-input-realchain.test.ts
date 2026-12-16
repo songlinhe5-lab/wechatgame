@@ -64,10 +64,9 @@ function clearButton(id: 'next' | 'sprint', lastLevel: boolean): { x: number; y:
   return centre(button.rect);
 }
 
-function finishButton(id: 'close' | 'share', levelCount: number): { x: number; y: number } {
-  const button = finishPanelLayout(levelCount).buttons.find((b) => b.id === id);
-  if (!button) throw new Error(`finish panel: no button "${id}"`);
-  return centre(button.rect);
+/** 右上 ✕（`[WXG-T-1321]` 起「关闭」退场，退回过关弹窗为叉专属）。 */
+function finishCloseX(levelCount: number): { x: number; y: number } {
+  return centre(finishPanelLayout(levelCount).closeRect);
 }
 
 function failButton(id: 'revive' | 'retry', reviveAvailable: boolean): { x: number; y: number } {
@@ -214,15 +213,15 @@ describe('面板四相位 · 真链输入触达（input-control §2.3 / §8-8|pa
     expect(real.game.levelIndex).toBe(bypass.game.levelIndex);
   });
 
-  // §2.3「FINISH：仅面板按钮」（方案 A：叠加在过关之上，点「关闭」退回 level-clear）。
-  it('finish：真链点「关闭」→ 退回 level-clear（与同坐标 tapDesign 一致）', () => {
+  // §2.3「FINISH：仅面板按钮」（方案 A：叠加在过关之上，点右上 ✕ 退回 level-clear）。
+  it('finish：真链点右上 ✕ → 退回 level-clear（与同坐标 tapDesign 一致）', () => {
     const levels = [simpleTestLevel()];
     const { real, bypass } = mkPair('wxgame.beads.test.rc-finish', levels);
     setupFinish(real);
     setupFinish(bypass);
     expect(real.game.phase).toBe(bypass.game.phase);
 
-    const close = finishButton('close', levels.length);
+    const close = finishCloseX(levels.length);
     tapInFrame(real, close.x, close.y);
     bypass.game.tapDesign(close.x, close.y);
 

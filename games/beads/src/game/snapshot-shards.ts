@@ -87,7 +87,7 @@ export const PANEL_SHARD_FIELDS = [
     // `[WXG-T-1191]` 结算 2× 领豆投影（真源 = `BeadsGame` 结算态 ⇒ panel 片）。
     'clearDoubleAvailable', 'clearDoubled',
     'finishPanelVisible', 'finishPanelProgress', 'finishPanelInteractive',
-    'finishStars', 'finishRowsShown', 'finishFirstLevel', 'finishAllClear', 'finishRowPopScale', 'finishLevels',
+    'finishStars', 'finishScores', 'finishRowsShown', 'finishFirstLevel', 'finishAllClear', 'finishNextArcOpen', 'finishRowPopScale', 'finishLevels',
     'pressedButton',
     'sprintSettleVisible', 'sprintSettleProgress', 'sprintSettleInteractive',
     'sprintRunBestStage', 'sprintRunBestStreak',

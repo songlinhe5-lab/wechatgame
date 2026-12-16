@@ -456,12 +456,20 @@ export interface BeadsSnapshot {
    * 取值口径 = 每关 max；**权威在存档**（S8 §2.2 `stars`，WXG-T-071 起跨重启保持）。
    */
   finishStars: number[];
+  /**
+   * `[WXG-T-1320]` 每关**历史最好得分**（与 `finishStars` 同序同长；`0` = 无记录）——
+   * 通关画面总览行得分列。真源 = 存档 `settleBestByUid`（经 `settleBestForLevel` 投影，
+   * ⛔ 零存档变更）。
+   */
+  finishScores: number[];
   /** 已入场的总览**关数**（`0..finishStars.length`，逐关 150ms）。 */
   finishRowsShown: number;
   /** `[WXG-T-923]` 总览首行关号（1-based）：章末 = 本章首关；全部通关 = 1。 */
   finishFirstLevel: number;
   /** `[WXG-T-923]` 本次 FINISH 是否 = 全部开放内容通关（标题「全部通关 / 本章通关」分档）。 */
   finishAllClear: boolean;
+  /** `[WXG-T-1321]` 下一章门票是否已开（真源 = `canAdvanceAcrossArc` 同一闸门）⇒ FINISH 主钮「进入下一章」/「去选关」分流。 */
+  finishNextArcOpen: boolean;
   /** 最新入场那一行的弹跳缩放（0→1.2→1；稳定 = 1）。 */
   finishRowPopScale: number;
   /**
@@ -952,9 +960,11 @@ function createPanelShard(): SnapshotPanel {
     finishPanelInteractive: false,
     finishPanelModalState: 'closed',
     finishStars: [],
+    finishScores: [],
     finishRowsShown: 0,
     finishFirstLevel: 1,
     finishAllClear: false,
+    finishNextArcOpen: false,
     finishRowPopScale: 1,
     finishLevels: [],
     pressedButton: null,

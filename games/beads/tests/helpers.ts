@@ -85,6 +85,12 @@ export interface HarnessOptions {
   getPowerupBalance?: () => number;
   /** 透传 `BeadsGameOptions.canWatchStaminaAd`（§3.14 v1.80 广告加心日限闸门）。 */
   canWatchStaminaAd?: () => boolean;
+  /**
+   * `[WXG-T-1321]` 透传 `BeadsGameOptions.canAdvanceAcrossArc`（跨章推进闸门，S-4）。
+   * 生产由 shell 注入门票闸门；harness **默认不设门**（= 无 shell 嵌入语义），要测门票分流
+   * 的用例显式传入（判例 = `arc-chapter-finish.test.ts::shellLikeGate`）。
+   */
+  canAdvanceAcrossArc?: (fromIndex: number, toIndex: number) => boolean;
   /** 透传 `BeadsGameOptions.onCommandApplied`（EP15-S3 录制钩子）。 */
   onCommandApplied?: (
     type: 'selectBoardBead' | 'retrieveSelectedGroup' | 'selectTraySlot' | 'tapGridCell' | 'usePowerup' | 'expandTray',
@@ -124,6 +130,7 @@ export function createBeadsHarness(options: HarnessOptions = {}): Harness {
     ...(options.onPowerupPurchase ? { onPowerupPurchase: options.onPowerupPurchase } : {}),
     ...(options.getPowerupBalance ? { getPowerupBalance: options.getPowerupBalance } : {}),
     ...(options.canWatchStaminaAd ? { canWatchStaminaAd: options.canWatchStaminaAd } : {}),
+    ...(options.canAdvanceAcrossArc ? { canAdvanceAcrossArc: options.canAdvanceAcrossArc } : {}),
     ...(options.onCommandApplied ? { onCommandApplied: options.onCommandApplied } : {}),
     ...(options.armClock !== false ? { armClockOnStart: true } : {}),
   });

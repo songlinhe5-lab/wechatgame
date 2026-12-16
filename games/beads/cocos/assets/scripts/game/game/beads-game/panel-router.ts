@@ -44,6 +44,8 @@ export interface PanelRouterHost {
   openMenu(): void;
   confirmExit?(): void;
   closeFinish(): boolean;
+  /** `[WXG-T-1321]` FINISH 主钮「进入下一章」（门票达成档；见 `BeadsGame.enterNextArc`）。 */
+  enterNextArc(): boolean;
   /** EP15-S4：结算面板「回放」钮（壳层接管：进入回放页 / 无录像时零事件）。 */
   openReplay(): void;
   applyPanelAction(action: PausePanelAction): void;
@@ -144,11 +146,12 @@ export class PanelRouter {
         return true;
       }
       case 'finish': {
-        // `ux-spec §4` 矩阵行 `FINISH | 去冲刺* / 重玩第 1 关`；面板外点击零响应。
+        // `ux-spec §4` 矩阵行 `FINISH | 进入下一章（门票开）/ 去选关 + 炫耀一下`（WXG-T-1321）；面板外点击零响应。
         const action: FinishPanelAction | null = h.finishPanel.hitTest(x, y);
         if (!action) return false;
         h.sfx(AUDIO_CLIP_UI_TAP);
         if (action === 'close') h.closeFinish();
+        else if (action === 'next-arc') h.enterNextArc(); // [WXG-T-1321] 门票达成档直达下一章首关
         else if (action === 'replay') h.restartRun();
         else if (action === 'menu') h.setFailConfirming(true);
         else if (action === 'share') h.share();

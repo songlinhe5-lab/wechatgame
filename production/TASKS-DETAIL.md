@@ -17102,6 +17102,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **沉淀统计（`kb:sync --task=WXG-T-1316`）**：新增 2 条 = **K-267**（测试变更 · 金样夹具只治当前判据、兄弟判据滞后到全量才暴红）/ **K-268**（引擎Cocos · 长驻离屏复用格未清像素 ⇒ source-over 透出旧图）；修改 1 条 = **K-264**（订正行内标签 `工具链Cocos构建` → `引擎Cocos构建`，`kb:check ⑨` 未分区红，属 WXG-T-1272 批遗留）；激活 0 / 归档 0；`kb:audit` ② 归档相似命中 = 无。
 - **验证**：`pnpm run verify` **26/26 PASS**（首跑 `framework:sync:check` 红一次系 Cocos 镜像腿未同步，`framework:sync` 传播后复跑全绿）；`kb:check` 十重校验 PASS；`ctx:check` 结构门 A/B/C/D/D2 + E3 PASS（⚠ `knowledge/lessons/engine-cocos.md` 现 **7999/8000 tok**，余 1 ⇒ 该标签再收一条必走 §4 子切，⛔ 不走豁免）。
 - **第三小批：`kb:check` 挂进 `verify`**（同属本后续批的遗留项 ①）：`tools/scripts/verify-all.mjs::STEPS` 尾部新增 `'kb:check'`（实测 0.4s、无产物依赖、不打 `STATUS:` 但退出码红 1 / 绿 0 ⇒ 聚合器按退出码判 FAIL，符合契约）。**变异自证**：临时把 K-267 行内标签改成未登记的 `测试变更X` ⇒ ⑨ 命中且退出码 1，还原后全绿。**联动同步**：`knowledge/INDEX.md` §2 新增「本库自洽已机械拦」条目（写清动因与 ⛔ 不手改 `ledger.json` 绕过）、`docs/agent/commands.md` 新增 `pnpm run kb:check` 行并把 `kb:selftest` 行里过时的「八重校验」订正为「十重」。步骤表 26 → 27 项（`--validate` 绿），`pnpm run verify` **27/27 PASS**、`ctx:check` / `check:links` 绿。⚠ 顺手发现但未动：`docs/agent/commands.md` 的 `selftest:fast` 行仍留「本轮 verify 步骤表尚未含 selftest:fast」的作废警告（WXG-T-160 收尾漏删；`verify-all.mjs::STEPS` 实际早已含该项）。
+- **第四小批：命令表补齐 + 「`verify` 步骤表 ⇔ 命令表」对账腿**（清掉上一小批登记的遗留项）：`docs/agent/commands.md` 补 **15 项此前只在 `STEPS` 源码里存在**的门禁行（`check:secrets` / `check:a11y` / `check:mcp` / `levels:check` / `palettes:check` / `typecheck` / `test` / `framework:sync:check` / `cocos:check` / `check:bead-style-pool` / `mask:diff` / `check:board-seam` / `check:assets` / `check:contracts` / `opendata:protocol:check`），逐行按脚本头注写「判据 + 动因」而非泛词；同批删 `selftest:fast` 行那句作废警告，并把该行硬编码的「11 件 / fast ≈6.7s / 六件 / 五件」改为「⛔ 不在文档抄，现场 `--list` / `--tier=<x>` 取真值」（与 `selftests.mjs` 头注 WXG-T-416 同一裁定：抄了必漂）。
+- **新腿落点**：`tools/scripts/selftests.mjs::guardDocCoverage()` —— 作为**第四类线索**与 `guardCoverage()` 同批合并报出（不新增 package.json 入口、不加 `verify` 步骤，fast 档本来就挂着）。步骤名从 `verify-all.mjs --list` 现场取（⛔ 不在本脚本养一份副本 STEPS，否则对账的是副本），文档侧只认**表格行首格**的 `` `pnpm run <名>` `` 与同行并列的裸 `` `<名:…>` ``（`harness:build` / `harness:smoke` 体例）。
+- **三腿变异自证**：① 首格改名 `check:assetsX` + `mask:diff2` ⇒ 双双报红；⚠ 首版捕获类只含小写，`check:assetsX` 被截成 `check:assets` 而**误判已登记**，据此把字符类改为 `[A-Za-z0-9:_-]` 并复测咬住；② 删 `check:size` 整行（其余行正文仍有 2 处提及）⇒ 仍报红，证明「正文提及不算登记」这条口径生效；③ 还原后 `selftest:fast` 19/19 绿、退出码 0。
+- **沉淀候选（本批判定不另立 K）**：该缺口与 **K-181**（裸 `--selftest` 落在守卫枚举面之外 ⇒ 装置自测长期零执行无人知）同族——「完整性守卫自己的线索集有盲区」。故只在门注释与命令表留痕，⛔ 不新增同族条目，本批未跑 `kb:sync`（沉淀统计：新增 0 / 修改 0）。
+- **验证**：`pnpm run verify` **27/27 PASS**（未短路，逐项读数见会话）· `ctx:check` PASS（`docs/agent/commands.md` 由 3526 → **5240 tok**，仍 < 8000 spec 门）· `check:links` PASS · `check:tasks` PASS。
 
 ## WXG-T-1317
 
@@ -17147,3 +17152,20 @@ tick 18.1  引 3.5  空 16.4 ms
 - **不动项**：选中态定位脉冲（WXG-T-1205）与智能续选树③末组旋转为卡壳救援/玩法必然，保持原样；「寻珠指路」钮已退场（WXG-T-1309）不涉及。
 - **测试**：`idle-hint.test.ts` 档②夹具改真交换对 + 新增「链不闭环不入档②」用例；`onboarding.test.ts` 新增「链不闭环降级 / 交换对入闭环」判别用例；定向 52 例全绿。
 - **验证**：`pnpm run verify` 26/26 PASS（含 check:arch、check:frozen-values、cocos:check 镜像一致、test 全量）。
+
+## WXG-T-1320
+
+- **背景**：用户反馈「本章通关」对话框的环心总星行「共 27 / 27 ★」太宽，压到月桂（稻穗）图案；同时要求总览行每行显示小关名 + 星级 + 分数，并调整「本章荣耀总览」与整行文字样式。
+- **根因**：环心文字用 `UI_FONT.clearTime`（bold 38px）+ 宽松 `共 N / M ★` 模板，而月桂内盘净空仅 ≈92–100px，38 档必压纹；总览行此前只有「第 n 关」标签（右齐星簇、无分数）。
+- **修复（零存档变更）**：① 环心改单源格式化器 `finishTotalStarsText`（`共N/M★` 紧凑式）+ 新字体槽 `UI_FONT.finishRing`（bold 20，WCAG 大字号 3:1 门可过），`SnapshotSource` 新增 `settleBestForLevel` 读面；② 副题「本章荣耀总览」字体切 `plateSub` 22 粗体档（措辞不动，`WARM_CREAM_SUB` 保持）；③ 行三区：`FinishRow` 加 `scoreX`（right−16）、`labelX` 改 left+110、星簇改行内居中；行名读 `snap.finishLevels[row.level - 1].name`（`levelCellName` 24 档 + `WOOD_CONTENT_TEXT` + 深投影），空名回退「第 n 关」；得分列 = `finishRowScore` 20 档右对齐，`>0` 显「N 分」否则「—」；新快照字段 `finishScores`（panel 片登记，缓冲策略镜像 `finishStars`：长度不变不重建）。
+- **测试**：`dialog-content-play.test.ts` 环心断言切紧凑式；行名断言改真关名（夹具「测试关」）；新增 `finishScores` 同长与得分列双态（`N 分`/`—`）断言。
+- **验证**：定向 5 套件 60/60；beads 全量 vitest 195 文件 2951 通过（7 skipped）；`tsc --noEmit` 通过；`framework:sync:check` 两树一致；金样经 `ui-golden-capture.ts` 官采重抓（十一帧确定性自证 PASS，finish 态更新、余 10 态零漂移）。
+
+
+## WXG-T-1321
+
+- **背景**：用户问「boss 关结算『查看结果』替代了『下一关』，是否需要加下一关按钮；未满 24★ 下一章打不开时『下一关』无意义，如何处理大章过渡使游戏顺畅」。四方案（甲 FINISH 出口分流 / 乙放宽门票 / 丙过渡仪式页 / 丁最小补丁）呈报后用户拍板**甲**。
+- **根因**：FINISH 底双钮主钮恒「关闭」，关闭后回过关弹窗（主钮又是「查看结果」）形成回环；门票达成时无「进入下一章」直达，未达成时无「去补星」引导（差星信息只在选关页木牌）。
+- **修复（文档先行，零 GDD 数值变更）**：① `ux-spec §3.6/§4` 与 `core-loop §4/§8-8` 改判 FINISH 出口；② `finish-panel.ts` 布局缓存键加 `nextArcOpen`，主钮 id 分流 `'next-arc'`（进入下一章）/ `'menu'`（去选关），副钮恒 `share`，**几何逐字节不变**；`hitFinishPanel` / `FinishPanel.setNextArcOpen` 命中与绘制同参（§20-4）；③ `BeadsGame` 进 FINISH 时按 `_canAdvanceAcrossArc`（S-4 同闸门，无 shell ⇒ 不设门）判 `_finishNextArcOpen` 并注入；新增 `enterNextArc()`（语义同「下一关」推进腿：不扣心、进门帘、试用回退、`_onAfterClearAdvance` 断点）；④ 快照 `finishNextArcOpen`（panel 片登记）；⑤ harness `HarnessOptions.canAdvanceAcrossArc` 透传（默认不设门，测门票分流的用例显式传 shell 同判据闸门 = `arc-ticket` 单源）。
+- **测试**：`finish-panel.test.ts`（id 序 / 命中同参 / 退回腿改叉 + 分流用例）、`arc-chapter-finish.test.ts`（退回腿改叉 + 门票开 / 未开 `enterNextArc` 两用例，9 关全通 3★ = 27 ≥ 24 达成档）、`phase-input-realchain.test.ts`（退回腿改叉）。
+- **验证**：定向 8 套件 107/107；beads 全量 vitest 2954 通过（7 skipped，1 例为金样重抓前对拍预期红）；`tsc --noEmit` 通过；`framework:sync:check` 一致；金样官采重抓（仅 finish 1 态 sha 漂移、total/kinds 全等）。
