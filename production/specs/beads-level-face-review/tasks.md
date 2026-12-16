@@ -63,7 +63,7 @@
 >   - **修改要求**：<具体修复要求>
 >   - **验证命令**：`<command>`
 
-- [ ] `T-Fix-01` **[P1]** `tools/scripts/level-face-review.mjs:212,217` — 嵌入式页面 localStorage 草稿防陈旧守卫失效：`PAGE_JS` 两处引用 `MODEL.ledger.generatedAt`，但 `FaceReviewLedger` 字段只有 `updatedAt`（无 `generatedAt`），运行期该值为 `undefined`。结果 `baseGeneratedAt` 序列化时被丢弃，刷新时 `undefined === undefined` 恒真 ⇒ 旧草稿永远覆盖新嵌入台账，违背 `spec.md §3.5`「仅当 baseGeneratedAt === 当前嵌入 ledger/generatedAt 才恢复草稿，否则丢弃旧草稿（防陈旧覆盖）」。
+- [x] `T-Fix-01` **[P1]** `tools/scripts/level-face-review.mjs:212,217` — 嵌入式页面 localStorage 草稿防陈旧守卫失效：`PAGE_JS` 两处引用 `MODEL.ledger.generatedAt`，但 `FaceReviewLedger` 字段只有 `updatedAt`（无 `generatedAt`），运行期该值为 `undefined`。结果 `baseGeneratedAt` 序列化时被丢弃，刷新时 `undefined === undefined` 恒真 ⇒ 旧草稿永远覆盖新嵌入台账，违背 `spec.md §3.5`「仅当 baseGeneratedAt === 当前嵌入 ledger/generatedAt 才恢复草稿，否则丢弃旧草稿（防陈旧覆盖）」。
   - **目标文件**：`tools/scripts/level-face-review.mjs`
   - **修改要求**：`PAGE_JS` 内 `save()` 与初始化恢复两处 `MODEL.ledger.generatedAt` 统一改为已存在的 `MODEL.generatedAt`（模型顶层字段，ISO 8601）；并在 `tools/scripts/level-face-review.test.mjs` 增一条断言：渲染出的 HTML 不含 `MODEL.ledger.generatedAt` 且含 `MODEL.generatedAt`（防回归）。
   - **验证命令**：`node --test tools/scripts/level-face-review.test.mjs && node tools/scripts/level-face-review.mjs --out=temp/level-face-review/index.html && node -e "const h=require('fs').readFileSync('temp/level-face-review/index.html','utf8'); if(h.includes('MODEL.ledger.generatedAt')) throw new Error('stale field'); if(!h.includes('MODEL.generatedAt')) throw new Error('missing baseGeneratedAt'); console.log('draft guard ok');"`

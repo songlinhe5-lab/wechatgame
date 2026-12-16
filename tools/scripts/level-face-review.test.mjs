@@ -35,6 +35,9 @@ test('正常生成 207 关 + HTML 结构完整且无外链', () => {
   assert.ok(html.includes('data-canvas="misplaced"'));
   assert.ok(html.includes('导出反馈 JSON') && html.includes('导入已有反馈'));
   assert.ok(html.includes('beads-level-face-review:v1'));
+  // T-Fix-01 防回归：草稿守卫必须引用模型顶层 generatedAt（ledger 无此字段）
+  assert.ok(!html.includes('MODEL.ledger.generatedAt'), 'stale field MODEL.ledger.generatedAt');
+  assert.ok(html.includes('MODEL.generatedAt'), 'missing baseGeneratedAt source MODEL.generatedAt');
   assert.ok(!/https?:\/\//.test(html), 'HTML 不应含外部 URL');
 });
 

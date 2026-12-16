@@ -12,6 +12,7 @@
   - `production/TASKS-DETAIL.md` `WXG-T-1317`（珠面精修批 + 单豆口径反转）
   - `knowledge/lessons/patterns.md` 命中 `K-222`（pattern↔misplaced 每色守恒）、`K-196`（不造把合法内容判红的弱门禁）
 - **修订（2026-12-16，用户授权执行端越白名单回改本件）**：§6 场景2 demo 关 L00001→L00102（L00001 实为 artkal-s 品牌关）；§3.2 明示 entries 含 `kind:'boss'` 23 关不过滤。
+- **修订2（2026-12-16，用户拍板方案 A）**：台账路径 `levels/face-review.json` → `levels/review/face-review.json`——原路径撞既有门禁不变量「levels 顶层仅 manifest+palette json」（`sync-levels-data.mjs --check` 与 `levels-dir-pipeline.test.ts` P1③），子目录不扫描、零门禁改动。
 
 ## 1. Why
 
@@ -28,7 +29,7 @@
 - `tools/scripts/level-face-review.mjs`（新增）：读取 manifest/chapters/singles/palette/品牌色板 + legibility 判定，生成自包含本地 HTML 豆面审阅页；CLI 默认输出 `temp/level-face-review/index.html`，stdout 一行 JSON 摘要。
 - `tools/scripts/level-face-review.test.mjs`（新增）：`node --test` 覆盖 §6 正常/边界/异常场景。
 - `games/beads/design/levels/face-review.md`（新增）：确认→反馈→单关精修→复核 SOP（含状态机、修法、命令、禁止项）。
-- `games/beads/design/levels/face-review.json`（可选新增）：反馈台账（`FaceReviewLedger`）；首次导出后落盘，未落盘时全部视为 `pending`。
+- `games/beads/design/levels/review/face-review.json`（可选新增）：反馈台账（`FaceReviewLedger`）；首次导出后落盘，未落盘时全部视为 `pending`。
 - `package.json`（修改）：根 `test` 脚本显式 `node --test` 追加 `tools/scripts/level-face-review.test.mjs`。
 - `production/TASKS.md` / `production/TASKS-DETAIL.md`（修改）：台账占位与收尾回填。
 
@@ -53,7 +54,7 @@ export interface FaceReviewLedger {
 }
 ```
 
-- 台账路径：`games/beads/design/levels/face-review.json`（缺文件合法 = 全部 `pending`）。
+- 台账路径：`games/beads/design/levels/review/face-review.json`（缺文件合法 = 全部 `pending`）。
 - 导出：页面按钮下载同名 JSON，`levels` 含全部在册 uid（按 uid 升序），2 空格缩进 + 末尾换行。
 - 未知 uid 忽略；`status` 非法或缺失 ⇒ 该关回退 `pending`、`note` 保留字符串化默认 `''`；JSON 解析失败 ⇒ CLI exit 2 + stderr 原因，不产出半坏 HTML。
 
@@ -65,7 +66,7 @@ export interface FaceReviewLedger {
 export function loadFaceReviewModel(opts?: {
   root?: string;        // 仓库根，默认脚本推导的 repo root
   game?: string;        // 默认 'beads'
-  ledgerPath?: string;  // 默认 <root>/games/<game>/design/levels/face-review.json
+  ledgerPath?: string;  // 默认 <root>/games/<game>/design/levels/review/face-review.json
 }): FaceReviewModel;
 
 export function renderReviewHtml(model: FaceReviewModel): string;
@@ -109,7 +110,7 @@ interface FaceReviewModel {
 ### 3.3 CLI
 
 ```bash
-node tools/scripts/level-face-review.mjs [--game=beads] [--out=temp/level-face-review/index.html] [--ledger=games/beads/design/levels/face-review.json]
+node tools/scripts/level-face-review.mjs [--game=beads] [--out=temp/level-face-review/index.html] [--ledger=games/beads/design/levels/review/face-review.json]
 ```
 
 - 默认 `--out` = `temp/level-face-review/index.html`（相对仓库根，自动建目录；`temp/` 属运行产物不提交）。
@@ -164,7 +165,7 @@ node tools/scripts/level-face-review.mjs [--game=beads] [--out=temp/level-face-r
 - `tools/scripts/level-face-review.mjs`
 - `tools/scripts/level-face-review.test.mjs`
 - `games/beads/design/levels/face-review.md`
-- `games/beads/design/levels/face-review.json`（可选；首次导出/初始化时落盘）
+- `games/beads/design/levels/review/face-review.json`（可选；首次导出/初始化时落盘）
 - `production/specs/beads-level-face-review/tasks.md`
 - `production/specs/beads-level-face-review/checklist.md`
 - 运行产物：`temp/level-face-review/index.html`（不入库）

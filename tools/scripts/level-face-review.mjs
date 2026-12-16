@@ -152,7 +152,7 @@ export function loadFaceReviewModel(opts = {}) {
 
   const ledgerPath = opts.ledgerPath
     ? resolve(opts.ledgerPath)
-    : join(levelsDir, 'face-review.json');
+    : join(levelsDir, 'review', 'face-review.json');
   let normalized;
   if (existsSync(ledgerPath)) {
     normalized = normalizeLedger(readFileSync(ledgerPath, 'utf8'), uidSet);
@@ -209,12 +209,12 @@ const KEY='beads-level-face-review:v1';
 let ledger=JSON.parse(JSON.stringify(MODEL.ledger));
 try{
   const d=JSON.parse(localStorage.getItem(KEY)||'null');
-  if(d&&d.baseGeneratedAt===MODEL.ledger.generatedAt&&d.ledger&&d.ledger.levels){
+  if(d&&d.baseGeneratedAt===MODEL.generatedAt&&d.ledger&&d.ledger.levels){
     for(const u of UIDS){const e=d.ledger.levels[u];if(e&&['pending','confirmed','issue','refined'].includes(e.status))ledger.levels[u]={status:e.status,note:typeof e.note==='string'?e.note:'',updatedAt:typeof e.updatedAt==='string'?e.updatedAt:''};}
   }
 }catch(e){}
 let filterStatus='all',filterChapter='all',query='';
-function save(){try{localStorage.setItem(KEY,JSON.stringify({baseGeneratedAt:MODEL.ledger.generatedAt,ledger}))}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({baseGeneratedAt:MODEL.generatedAt,ledger}))}catch(e){}}
 function counts(){const c={pending:0,confirmed:0,issue:0,refined:0};for(const u of UIDS)c[ledger.levels[u].status]++;return c}
 function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
 function idxOf(ch){if(ch>='1'&&ch<='9')return ch.charCodeAt(0)-48;if(ch>='A'&&ch<='Z')return ch.charCodeAt(0)-55;return null}
@@ -338,12 +338,12 @@ export function renderReviewHtml(model) {
 
 // ---------- CLI（spec §3.3）----------
 
-const USAGE = '用法: node tools/scripts/level-face-review.mjs [--game=beads] [--out=temp/level-face-review/index.html] [--ledger=games/beads/design/levels/face-review.json]';
+const USAGE = '用法: node tools/scripts/level-face-review.mjs [--game=beads] [--out=temp/level-face-review/index.html] [--ledger=games/beads/design/levels/review/face-review.json]';
 
 export function runFaceReviewCli(argv = process.argv.slice(2)) {
   let game = 'beads';
   let outRel = join('temp', 'level-face-review', 'index.html');
-  let ledgerRel = join('games', 'beads', 'design', 'levels', 'face-review.json');
+  let ledgerRel = join('games', 'beads', 'design', 'levels', 'review', 'face-review.json');
   for (const a of argv) {
     const m = /^--(game|out|ledger)=(.*)$/.exec(a);
     if (!m) {
