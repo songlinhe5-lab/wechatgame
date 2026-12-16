@@ -53,16 +53,18 @@ export interface FinishButton {
   readonly rect: PanelRect;
 }
 
-/** 星级总览的一行：关卡号 + 标签位 + 3 颗星的中心 x。 */
+/** 星级总览的一行：小关名 + 3 颗星（行内居中）+ 得分（右对齐）三区（`[WXG-T-1320]`）。 */
 export interface FinishRow {
-  /** 1-based 关卡号（文案「第 n 关」）。 */
+  /** 1-based 关卡号（行名取 `BeadsLevelRaw.name`，空名回退「第 n 关」）。 */
   readonly level: number;
   /** 行中心 y。 */
   readonly y: number;
-  /** 「第 n 关」标签的**中心** x（视图按 center 基线绘制，与按钮文案同口径）。 */
+  /** 小关名标签的**中心** x（视图按 center 基线绘制，与按钮文案同口径）。 */
   readonly labelX: number;
-  /** 3 颗星的中心 x（索引 0 = 最左）。 */
+  /** 3 颗星的中心 x（索引 0 = 最左；整簇居行中心）。 */
   readonly starX: readonly number[];
+  /** 得分列右缘 x（视图按 right 基线绘制，右内缩 16）。 */
+  readonly scoreX: number;
 }
 
 export interface FinishPanelLayout {
@@ -98,6 +100,15 @@ export const FINISH_PANEL_TITLE = '全部通关';
 export const FINISH_PANEL_TITLE_CHAPTER = '本章通关';
 /** 每关满星数 —— 与存档 `stars` 的钳制上界同一常量（`tuning.ts §3.7` 的 `STAR_MAX`）。 */
 export const FINISH_MAX_STARS_PER_LEVEL = STAR_MAX;
+
+/**
+ * `[WXG-T-1320]` 环心总星数**紧凑式**单源格式化器（用户 2026-12-16 令「共XX/XX星太宽，
+ * 压到稻穗图案了」）：旧 `共 N / M ★` 38 粗体必越内盘净空 ⇒ 去两侧空格改 `共N/M★`
+ * 并降 20 档。视图与单测共用本函数（⛔ 第二处模板字面）。
+ */
+export function finishTotalStarsText(total: number, max: number): string {
+  return `共${total}/${max}★`;
+}
 
 function rect(x: number, y: number, w: number, h: number): PanelRect {
   return { xMin: x, yMin: y, xMax: x + w, yMax: y + h };
@@ -138,7 +149,9 @@ function build(levelCount: number, firstLevel: number): FinishPanelLayout {
   const left = content.x + (content.w - band.rowW) / 2;
   const right = left + band.rowW;
   const starsW = FINISH_STAR_SIZE * 3 + FINISH_STAR_GAP * 2;
-  const firstStar = right - starsW + FINISH_STAR_SIZE / 2;
+  // `[WXG-T-1320]` 行三区改版：星簇**居行中心**（旧右齐簇退役）；小关名列左锚 center @ left+110；
+  // 得分列右对齐右缘内缩 16。纯展示几何（hitFinishPanel 只吃按钮 / 叉，行零热区）。
+  const firstStar = (left + right) / 2 - starsW / 2 + FINISH_STAR_SIZE / 2;
 
   // 末行下缘钉 `top − 486`（y-up），向前按 pitch = 48 逐行上排；`levelCount > 9` 仍全产
   //（视图 `clipContent: true` 裁切于内容区，几何仍在按钮之上，spec §3.2-6）。
@@ -147,8 +160,9 @@ function build(levelCount: number, firstLevel: number): FinishPanelLayout {
     rows.push({
       level: firstLevel + i,
       y: top - band.rowsBottomFromTop + band.rowH / 2 + (levelCount - 1 - i) * band.rowPitch,
-      labelX: left + 140,
+      labelX: left + 110,
       starX: [0, 1, 2].map((k) => firstStar + k * (FINISH_STAR_SIZE + FINISH_STAR_GAP)),
+      scoreX: right - 16,
     });
   }
 

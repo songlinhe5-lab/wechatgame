@@ -17146,3 +17146,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **不动项**：选中态定位脉冲（WXG-T-1205）与智能续选树③末组旋转为卡壳救援/玩法必然，保持原样；「寻珠指路」钮已退场（WXG-T-1309）不涉及。
 - **测试**：`idle-hint.test.ts` 档②夹具改真交换对 + 新增「链不闭环不入档②」用例；`onboarding.test.ts` 新增「链不闭环降级 / 交换对入闭环」判别用例；定向 52 例全绿。
 - **验证**：`pnpm run verify` 26/26 PASS（含 check:arch、check:frozen-values、cocos:check 镜像一致、test 全量）。
+
+## WXG-T-1320
+
+- **背景**：用户反馈「本章通关」对话框的环心总星行「共 27 / 27 ★」太宽，压到月桂（稻穗）图案；同时要求总览行每行显示小关名 + 星级 + 分数，并调整「本章荣耀总览」与整行文字样式。
+- **根因**：环心文字用 `UI_FONT.clearTime`（bold 38px）+ 宽松 `共 N / M ★` 模板，而月桂内盘净空仅 ≈92–100px，38 档必压纹；总览行此前只有「第 n 关」标签（右齐星簇、无分数）。
+- **修复（零存档变更）**：① 环心改单源格式化器 `finishTotalStarsText`（`共N/M★` 紧凑式）+ 新字体槽 `UI_FONT.finishRing`（bold 20，WCAG 大字号 3:1 门可过），`SnapshotSource` 新增 `settleBestForLevel` 读面；② 副题「本章荣耀总览」字体切 `plateSub` 22 粗体档（措辞不动，`WARM_CREAM_SUB` 保持）；③ 行三区：`FinishRow` 加 `scoreX`（right−16）、`labelX` 改 left+110、星簇改行内居中；行名读 `snap.finishLevels[row.level - 1].name`（`levelCellName` 24 档 + `WOOD_CONTENT_TEXT` + 深投影），空名回退「第 n 关」；得分列 = `finishRowScore` 20 档右对齐，`>0` 显「N 分」否则「—」；新快照字段 `finishScores`（panel 片登记，缓冲策略镜像 `finishStars`：长度不变不重建）。
+- **测试**：`dialog-content-play.test.ts` 环心断言切紧凑式；行名断言改真关名（夹具「测试关」）；新增 `finishScores` 同长与得分列双态（`N 分`/`—`）断言。
+- **验证**：定向 5 套件 60/60；beads 全量 vitest 195 文件 2951 通过（7 skipped）；`tsc --noEmit` 通过；`framework:sync:check` 两树一致；金样经 `ui-golden-capture.ts` 官采重抓（十一帧确定性自证 PASS，finish 态更新、余 10 态零漂移）。

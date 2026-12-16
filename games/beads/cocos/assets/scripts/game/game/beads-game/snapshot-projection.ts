@@ -99,6 +99,8 @@ export interface SnapshotSource {
     readonly levels: readonly BeadsLevelRaw[];
     readonly stageIndex: number;
     readonly starsByLevel: readonly number[];
+    /** `[WXG-T-1320]` 每关**历史最好得分**（存档 `settleBestByUid` 读面；0-based 关索引）。 */
+    settleBestForLevel(index: number): number;
     readonly timer: GameTimer;
     readonly grid: BeadGrid;
     readonly layout: GridLayout;
@@ -213,7 +215,7 @@ export interface SnapshotSource {
  * WXG-T-420 T8：投影体按**分片**拆成五个函数（契约见 `../snapshot-shards.ts`），每片形参
  * 取分片面 ⇒ **越片写字段是编译错误**，新增字段只需落到它所属的那一片。
  * 调用序 = 对局 → 面板 → 菜单 → 调试 → 特效，与 T6 的写出序在数据上等价：
- * 片内自读的缓冲（`cells` / `traySlots` / `finishStars` / `solverCellRows`）在同一片内
+ * 片内自读的缓冲（`cells` / `traySlots` / `finishStars` / `finishScores` / `solverCellRows`）在同一片内
  * 先写后用；原本跨块读 `s.phase` 的三处（banner / revive 门 / 引导门）改直读权威源
  * `src.machine.current`（`projectPlayShard` 已在本帧先写入同值 ⇒ 逐字节不变）。
  */
@@ -534,8 +536,13 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     if (s.finishStars.length !== finishLevelCount) {
         s.finishStars = new Array<number>(finishLevelCount).fill(0);
     }
+    if (s.finishScores.length !== finishLevelCount) {
+        s.finishScores = new Array<number>(finishLevelCount).fill(0);
+    }
     for (let i = 0; i < finishLevelCount; i++) {
         s.finishStars[i] = src.starsByLevel[finishFirstLevel - 1 + i] ?? 0;
+        // `[WXG-T-1320]` 得分列数据源 = 每关历史最好（存档 `settleBestByUid`，读接口直透）。
+        s.finishScores[i] = src.settleBestForLevel(finishFirstLevel - 1 + i);
     }
     s.finishFirstLevel = finishFirstLevel;
     s.finishAllClear = src.finishAllClear;

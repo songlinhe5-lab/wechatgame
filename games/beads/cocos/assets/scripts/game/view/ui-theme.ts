@@ -128,6 +128,14 @@ export const UI_FONT = {
     levelCellName: 'bold 24px sans-serif',
     /** `[2026-12-11 · 用户令「标题太小」]` 选关格顶牌关名 28 粗体（大字号档，门 3:1）。 */
     levelCellBrand: 'bold 28px sans-serif',
+    /**
+     * `[WXG-T-1320]` 通关画面·月桂环心总星数 20 粗体（紧凑式 `共N/M★`）。环心内盘净空
+     * 仅 ≈92–100px，旧 38 粗体（`clearTime`）必压稻穗纹 ⇒ 紧凑文案 + 降档；
+     * bold 20 仍属 WCAG 大字号（≥18.66 粗 ⇒ 门 3:1）。⛔ 不复用 `clearTime`（结算用时 38 档，语义不同）。
+     */
+    finishRing: 'bold 20px sans-serif',
+    /** `[WXG-T-1320]` 通关画面·总览行得分列 20 粗体（右对齐；与 `finishRing` 同小字档、分槽各调）。 */
+    finishRowScore: 'bold 20px sans-serif',
 } as const;
 
 /**

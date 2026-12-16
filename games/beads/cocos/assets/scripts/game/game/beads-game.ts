@@ -921,6 +921,8 @@ export class BeadsGame {
       get levels() { return self._levels; },
       get stageIndex() { return self._stageIndex; },
       get starsByLevel() { return self._starsByLevel; },
+      // `[WXG-T-1320]` 每关历史最好得分（通关画面得分列投影源；读存档 getter 直透）。
+      settleBestForLevel(index: number) { return self.settleBestForLevel(index); },
       get timer() { return self._timer; },
       get grid() { return self._grid; },
       get layout() { return self._layout; },

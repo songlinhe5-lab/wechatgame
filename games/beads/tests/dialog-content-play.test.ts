@@ -40,7 +40,7 @@ import {
   sprintSettleRows,
 } from '../src/systems/sprint-settle.js';
 import { clearPanelLayout } from '../src/systems/clear-panel.js';
-import { FINISH_MAX_STARS_PER_LEVEL, finishPanelLayout } from '../src/systems/finish-panel.js';
+import { FINISH_MAX_STARS_PER_LEVEL, finishPanelLayout, finishTotalStarsText } from '../src/systems/finish-panel.js';
 import { buildBeadsFrame } from '../src/view/view-model.js';
 import { setMenuBitmapResolver } from '../src/view/meta-widgets.js';
 import { renderReplayPage } from '../src/view/replay-page.js';
@@ -51,6 +51,7 @@ const GOLD_ACCENT = WOOD_CONTROL_INK.goldAccent;
 const AMBER_TAB_TOP = WOOD_CONTROL_INK.amberTabTop;
 const WALNUT_INSET = WOOD_CONTROL_INK.walnutInset;
 const WALNUT_ROW_ALT = WOOD_CONTROL_INK.walnutRowAlt;
+const WARM_CREAM_SUB = WOOD_CONTROL_INK.warmCreamSub;
 
 type Patch = Partial<Harness['game']['snapshot']>;
 
@@ -398,8 +399,8 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
     expect(laurel[0]!.h).toBe(FINISH_CONTENT_BAND.laurelH);
     const total = h.game.snapshot.finishStars.reduce((a, c) => a + c, 0);
     const max = h.game.snapshot.finishStars.length * FINISH_MAX_STARS_PER_LEVEL;
-    const head = texts(cmds).find((t) => t.text === `共 ${total} / ${max} ★`);
-    expect(head, '环心总星行在册').toBeDefined();
+    const head = texts(cmds).find((t) => t.text === finishTotalStarsText(total, max));
+    expect(head, '环心总星行在册（紧凑式）').toBeDefined();
     expect(head!.fill).toBe(GOLD_ACCENT);
     expect(texts(cmds).some((t) => t.text === '本章荣耀总览')).toBe(true);
   });
@@ -433,6 +434,8 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
     const layout = finishPanelLayout(2);
     // 旧行底（palette.panel 白纸矩形）彻底退场。
     expect(rects(cmds).some((c) => c.fill === DEFAULT_PALETTE.panel && c.x === rowLeft && Math.abs(c.h - band.rowH) < 1), '白纸行底残留').toBe(false);
+    const scores = h.game.snapshot.finishScores;
+    expect(scores, 'finishScores 与总览行同长').toHaveLength(2);
     for (let i = 0; i < 2; i++) {
       const row = layout.rows[i]!;
       const want = i % 2 === 0 ? WALNUT_INSET : WALNUT_ROW_ALT;
@@ -440,7 +443,11 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
         rects(cmds).some((c) => c.fill === want && c.stroke === WOOD_CONTROL_INK.walnutInsetBorder && c.x === rowLeft && Math.abs(c.h - band.rowH) < 1),
         `第 ${i} 行交替暖胡桃木条`,
       ).toBe(true);
-      expect(texts(cmds).some((t) => t.text === `第 ${row.level} 关` && t.fill === WOOD_CONTENT_TEXT)).toBe(true);
+      // `[WXG-T-1320]` 行名 = 关表真名（夹具 `simpleTestLevel` = 「测试关」），空名才回退「第 n 关」。
+      const levelName = h.game.snapshot.finishLevels[row.level - 1]?.name || `第 ${row.level} 关`;
+      expect(texts(cmds).some((t) => t.text === levelName && t.fill === WOOD_CONTENT_TEXT)).toBe(true);
+      const wantScore = (scores[i] ?? 0) > 0 ? `${scores[i]} 分` : '—';
+      expect(texts(cmds).some((t) => t.text === wantScore && t.fill === WARM_CREAM_SUB), `第 ${i} 行得分列`).toBe(true);
     }
   });
 
