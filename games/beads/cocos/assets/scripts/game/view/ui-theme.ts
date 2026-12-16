@@ -136,6 +136,13 @@ export const UI_FONT = {
     finishRing: 'bold 20px sans-serif',
     /** `[WXG-T-1320]` 通关画面·总览行得分列 20 粗体（右对齐；与 `finishRing` 同小字档、分槽各调）。 */
     finishRowScore: 'bold 20px sans-serif',
+    /**
+     * `[WXG-T-1323]` 通关画面·月桂环带下副题「本章荣耀总览」19px / 500 字重（用户 2026-12-16 令
+     * 「更收敛柔和」：旧 `plateSub` 22 粗体权重过高）。对齐 `settingsHint` 的 500/19 柔和提示先例；
+     * ⛔ 不复用 `settingsHint`（设置页提示档，两族要能各改各的——判例 `finishRing`/`clearTime`）。
+     * 非粗体且 <24px ⇒ 不属 WCAG 大字号，a11y 按 4.5:1 判（配色核算见 `view-model FINISH_SUB_INK`）。
+     */
+    finishLaurelSub: '500 19px sans-serif',
 } as const;
 
 /**

@@ -30,7 +30,7 @@ import {
 } from '../src/config/tuning.js';
 import { DIALOG_BUTTON_ROW, DIALOG_CONTENT_TEXTURES, DIALOG_PRESETS, computeDialogLayout } from '../src/config/tuning/dialog.js';
 import { WOOD_CONTROL_INK } from '../src/config/wood-palette.js';
-import { DEFAULT_PALETTE, DEMO_BEAD_INKS, POWERUP_BADGE_GLYPH, STAR_GOLD } from '../src/view/palette.js';
+import { DEFAULT_PALETTE, DEMO_BEAD_INKS, POWERUP_BADGE_GLYPH, STAR_GOLD, withAlpha } from '../src/view/palette.js';
 import { estimateLabelWidth, WOOD_CONTENT_BG, WOOD_CONTENT_TEXT } from '../src/view/wood-controls.js';
 import { UI_FONT } from '../src/view/ui-theme.js';
 import {
@@ -402,7 +402,11 @@ describe('WXG-T-1247 Scenario 2 · P07 通关画面', () => {
     const head = texts(cmds).find((t) => t.text === finishTotalStarsText(total, max));
     expect(head, '环心总星行在册（紧凑式）').toBeDefined();
     expect(head!.fill).toBe(GOLD_ACCENT);
-    expect(texts(cmds).some((t) => t.text === '本章荣耀总览')).toBe(true);
+    // `[WXG-T-1323]` 副题「本章荣耀总览」收敛柔和锁定：奶油 80% + finishLaurelSub 19/500（文案不动）。
+    const sub = texts(cmds).find((t) => t.text === '本章荣耀总览');
+    expect(sub, '环带下副题在册').toBeDefined();
+    expect(sub!.fill).toBe(withAlpha(WARM_CREAM_SUB, 0.8));
+    expect(sub!.font).toBe(UI_FONT.finishLaurelSub);
   });
 
   it('假腿：零月桂 blit；程序化暖金荣誉椭圆环标在册；撤三色横杠（顶带零 accentPrimary/adBadge 矩形）', () => {
