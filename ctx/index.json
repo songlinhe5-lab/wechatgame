@@ -139942,17 +139942,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/checklist.md",
-      "tokens": 706,
-      "lines": 40,
-      "sha256": "6cbf5d170fcec2d60bbbe223d93e47a0f293cae9059935092055453986ae5cce",
+      "tokens": 1094,
+      "lines": 48,
+      "sha256": "500d98563d210c74bac099a5c6364ed598b3f3a1d2cbd5c6aa35168545698fd3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 41,
-          "tokens": 691,
+          "endLine": 49,
+          "tokens": 1078,
           "summary": "",
           "keywords": [
             "checklist",
@@ -139982,7 +139982,7 @@
           "startLine": 14,
           "endLine": 20,
           "tokens": 106,
-          "summary": "[ ] difficulty.test.ts EXPECT_DI + 主序已重录",
+          "summary": "[x] difficulty.test.ts EXPECT_DI + 主序已重录",
           "keywords": [
             "L00002",
             "difficulty",
@@ -139998,7 +139998,7 @@
           "startLine": 21,
           "endLine": 27,
           "tokens": 108,
-          "summary": "[ ] pnpm run levels:sync && pnpm run levels:check 绿",
+          "summary": "[x] pnpm run levels:sync && pnpm run levels:check 绿",
           "keywords": [
             "pnpm",
             "run",
@@ -140038,6 +140038,22 @@
             "data",
             "chapters",
             "红线速查"
+          ]
+        },
+        {
+          "anchor": "§F. 盲审核验记录（wxgame-handoff-review）",
+          "level": 2,
+          "startLine": 42,
+          "endLine": 49,
+          "tokens": 373,
+          "summary": "2026-12-16 第一轮（范围 0b39d21e2..117af79f8）：FAIL → T-Fix-01..03（",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "b39d21e2",
+            "af79f8",
+            "FAIL"
           ]
         }
       ]

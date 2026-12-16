@@ -13,17 +13,17 @@
 
 ## B. R1 批附加（金样区 L00002/4/6/7/8）
 
-- [ ] `difficulty.test.ts` EXPECT_DI + 主序已重录
-- [ ] `beads-powerup-account.mjs --levels=18 --caps=12,24,48 --trials=2000` 重跑，DW_12/DW_CAP/DM_12 已按 ACCOUNT_JSON rows 更新（level=manifest 序）
-- [ ] ui-golden 官采重抓（`WXG298_SOURCE_REV=$(git rev-parse --short HEAD)` 命令见 spec §3.3）
-- [ ] `ui-architecture-beads.md` §12 登记行含「判据复核」
+- [x] `difficulty.test.ts` EXPECT_DI + 主序已重录
+- [x] `beads-powerup-account.mjs --levels=18 --caps=12,24,48 --trials=2000` 重跑，DW_12/DW_CAP/DM_12 已按 ACCOUNT_JSON rows 更新（level=manifest 序）
+- [x] ui-golden 官采重抓（`WXG298_SOURCE_REV=$(git rev-parse --short HEAD)` 命令见 spec §3.3）
+- [x] `ui-architecture-beads.md` §12 登记行含「判据复核」
 
 ## C. 批尾（每批一次）
 
-- [ ] `pnpm run levels:sync && pnpm run levels:check` 绿
-- [ ] `pnpm run framework:sync && pnpm run verify` **27 项全 PASS**
-- [ ] `git commit --only <白名单>`（⛔ 混入 `games/beads/package.json`、cocos `information.json` 等并发脏文件）；commitlint 过（scope ∈ 枚举、含 WXG-T-1325）
-- [ ] `git push origin develop` 后 `git ls-remote origin develop` 与本地 HEAD 一致
+- [x] `pnpm run levels:sync && pnpm run levels:check` 绿
+- [x] `pnpm run framework:sync && pnpm run verify` **27 项全 PASS**
+- [x] `git commit --only <白名单>`（⛔ 混入 `games/beads/package.json`、cocos `information.json` 等并发脏文件）；commitlint 过（scope ∈ 枚举、含 WXG-T-1325）
+- [x] `git push origin develop` 后 `git ls-remote origin develop` 与本地 HEAD 一致
 
 ## D. 收尾（R12）
 
@@ -38,3 +38,11 @@
 ⛔ 改 confirmed/refined 未打回关 · ⛔ 手改 `levels-data.ts`/`chapters/*.json` · ⛔ 调 T1–T7 门限（K-012）
 ⛔ 破坏 K-222 守恒 · ⛔ 手工编辑 `.scene/.prefab/.meta`（L1）· ⛔ `Math.random()`（L4）
 ⛔ 用旧 ts-js-resolve 命令跑 beads-bot（已过时）· ⛔ 全池批修
+
+## F. 盲审核验记录（wxgame-handoff-review）
+
+- **2026-12-16 第一轮**（范围 `0b39d21e2..117af79f8`）：FAIL → T-Fix-01..03（C=3 越界 ×3、Token 账读数漂移、批次计数 57→61）。已由 `a74b4a37e` 关闭。
+- **2026-12-16 第二轮**（范围 `3a37a0f21..a74b4a37e`）：PASS（R1/R2/R3/R10/R11 共 36 关逐关契约 + 金样四件套 + verify 27 全 PASS）。
+- **2026-12-16 第三轮**（R4 批 `2f8ba2867` 前）：FAIL → T-Fix-04（`level-flow-quality.test.ts:109` 钉值 `L00042:183` 未重锚，test 红）+ T-Fix-05（R4 先勾 `[x]` 后验绿纪律）。
+- **2026-12-16 第四轮（本轮）**（范围 `a74b4a37e..2f8ba2867`）：**PASS** —— 定向 `vitest run tests/level-flow-quality.test.ts` 9/9；`verify` 27 PASS / FAIL 0 / SKIP 0；R4 十关逐关审计违规 0（C/N/tier/守恒/fails=[]/pricing bot cleared/台账 refined+【生图】）；白名单 77 件全在范围内、⛔ 无 `.scene/.prefab/.meta`；台账分布 confirmed 92 / refined 71 / issue 44（= C1 25 + 生图 46，issue 余 44 = R5–R9）；T-Fix-04/05 已勾并注记「经 T-Fix-04 重锚后转绿」。
+- **覆盖声明**：A 节逐关卡判据已验核范围 = R1/R2/R3/R4/R10/R11 共 46 关；R5–R9（44 关）未施工，待续。校验官声明：B/C 勾选为本轮盲审实测确认，非替执行端自证。
