@@ -17170,3 +17170,20 @@ tick 18.1  引 3.5  空 16.4 ms
 - **修复（文档先行，零 GDD 数值变更）**：① `ux-spec §3.6/§4` 与 `core-loop §4/§8-8` 改判 FINISH 出口；② `finish-panel.ts` 布局缓存键加 `nextArcOpen`，主钮 id 分流 `'next-arc'`（进入下一章）/ `'menu'`（去选关），副钮恒 `share`，**几何逐字节不变**；`hitFinishPanel` / `FinishPanel.setNextArcOpen` 命中与绘制同参（§20-4）；③ `BeadsGame` 进 FINISH 时按 `_canAdvanceAcrossArc`（S-4 同闸门，无 shell ⇒ 不设门）判 `_finishNextArcOpen` 并注入；新增 `enterNextArc()`（语义同「下一关」推进腿：不扣心、进门帘、试用回退、`_onAfterClearAdvance` 断点）；④ 快照 `finishNextArcOpen`（panel 片登记）；⑤ harness `HarnessOptions.canAdvanceAcrossArc` 透传（默认不设门，测门票分流的用例显式传 shell 同判据闸门 = `arc-ticket` 单源）。
 - **测试**：`finish-panel.test.ts`（id 序 / 命中同参 / 退回腿改叉 + 分流用例）、`arc-chapter-finish.test.ts`（退回腿改叉 + 门票开 / 未开 `enterNextArc` 两用例，9 关全通 3★ = 27 ≥ 24 达成档）、`phase-input-realchain.test.ts`（退回腿改叉）。
 - **验证**：定向 8 套件 107/107；beads 全量 vitest 2954 通过（7 skipped，1 例为金样重抓前对拍预期红）；`tsc --noEmit` 通过；`framework:sync:check` 一致；金样官采重抓（仅 finish 1 态 sha 漂移、total/kinds 全等）。
+
+## WXG-T-1322
+
+- **名称**：关卡豆面确认审阅页与单关反馈精修流水线（规划轨，`wxgame-handoff-plan`）· **状态**：🔄 **规划就绪（2026-12-16）**
+- **Base Commit**：`f46f1bad6b7b79a84123f1e282a550d5690141f4`
+- **背景**：207 关（`design/levels/singles/L00001..L00207`）豆面效果需逐关人工确认；用户 2026-12-16 已裁定单豆（孤点）不再全库清零，改为体验后单关反馈调整。此前只有 CLI 指标报告与全库批修脚本，缺逐关审阅载体、反馈台账与单关精修 SOP。
+- **用户拍板（4 项）**：① 确认载体 = **本地 HTML 豆面审阅页**；② 展示 = **目标豆面 + 可展开开局错位盘**；③ 精修 = **单关反馈驱动精修**（不自动全池批修）；④ 范围 = **全池 207 关**。
+- **交接包**：`production/specs/beads-level-face-review/{spec,tasks,checklist}.md`（Orchestration Mode = 轻量单域；Target = `tools`）。
+- **交付契约摘要**：
+  - 新增 `tools/scripts/level-face-review.mjs`：`loadFaceReviewModel` / `renderReviewHtml` / `runFaceReviewCli`；CLI `node tools/scripts/level-face-review.mjs [--out=temp/level-face-review/index.html] [--ledger=games/beads/design/levels/face-review.json]`；单文件自包含 HTML；每关卡片 = 目标豆面 canvas + `<details>` 开局错位盘 canvas + 指标徽标 + 状态按钮（待确认/通过/有问题+备注）+ 筛选/搜索/进度；导出/导入 `FaceReviewLedger` JSON；localStorage 草稿按 `baseGeneratedAt` 判新旧。
+  - 台账 schema：`{ schemaVersion:1, gameId:'beads', updatedAt, levels:{ [uid]: { status: 'pending'|'confirmed'|'issue'|'refined', note, updatedAt } } }`；色值解析与游戏侧 `view/palette.ts::resolveInkHexes` 同口径（品牌 `art/specs/<slug>.json` 的 `paletteCodes`→hex、demo 回落 `palette.json`、缺失色号 `#33333D` 兜底）。
+  - 新增 `games/beads/design/levels/face-review.md`：确认→反馈→单关精修→复核 SOP（状态机 `pending→confirmed|issue`、`issue→refined`、`refined→confirmed|issue`；单豆从 `5970cbb16^` 仅还原被吞格并配平 misplaced + `pattern-legibility.md §7` 登记；`structure` 类单关 `repairLevel`；`sizing` 不自动改需用户确认；写回 `singles/<uid>.json` → `beads-bot --patch` 重定价 → `levels:sync`/`levels:check`/`framework:sync`/`verify`；重出审阅页复核）。
+  - 新增 `tools/scripts/level-face-review.test.mjs` 并接入根 `package.json` `test` 脚本。
+- **Out of Scope**：本单不修改任何现有 207 关的 `pattern`/`misplaced`/`time`/`pricing`；不做全池批修；不跑 harness/真机渲染截图；不接 beads-studio 服务端；不新增依赖/CDN；审阅页为工程工具页（非游戏 UI，不走 UI 金样）。
+- **白名单要点**：新增上列脚本/文档/可选台账；修改 `package.json`（仅 root `test` 脚本追加一条）+ `production/TASKS*.md` + 本交接包 `tasks.md`/`checklist.md`；⛔ 禁止触碰任何 `singles/*.json`/`chapters`/`manifest`/`games/beads/src/**`/Cocos 镜像/`.meta`/金样/`systems-index §3`。
+- **执行端启动指令**：见 `production/specs/beads-level-face-review/tasks.md` 文首（按 `wxgame-handoff-exec` SOP 执行；收尾 `node --test tools/scripts/level-face-review.test.mjs` + `pnpm run verify`）。
+- **下一步（等执行端/用户）**：① 执行端按交接包落码并生成 `temp/level-face-review/index.html`；② 用户逐关浏览确认/标注问题并导出反馈 JSON（落 `games/beads/design/levels/face-review.json`）；③ 按 `face-review.md` 对 `issue` 关单关精修并复核。

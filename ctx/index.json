@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4594,
       "lines": 149,
-      "sha256": "3969a8a4a2b194e9c335f5049fd35b013d5b515dc966f267775d69986f39b22c",
+      "sha256": "aab5f5ccd32b41d7e51cd24cffc8525f0a8549195e36b642d66ec7161c9063eb",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 616867 17172 normal",
+          "summary": "1 production/TASKS-DETAIL.md 617911 17189 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "aef1f9e6dcda0f2ae24b6851a5b250633590c64de7b225690f596c466f6bf06a",
+      "sha256": "f08afa480c818047d6a50dc8d58187baed73a7be6cd3cb8747f479f79542deed",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 593 行 / 189878 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 594 行 / 190117 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+594 · §待排（backlog，无号，立项时领取…=564+31",
+          "summary": "§WXG 任务台账（SSOT）=1+595 · §待排（backlog，无号，立项时领取…=565+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17172 行 / 616867 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17189 行 / 617911 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17173 · §WXG-T-1310=17029+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17190 · §WXG-T-1311=17037+10 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81894,17 +81894,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 616867,
-      "lines": 17172,
-      "sha256": "a70997dc12f9ab21335588b1135d1d9045893b74a57892dcde121508908ba63b",
+      "tokens": 617911,
+      "lines": 17189,
+      "sha256": "fa801f84f817525186378fc2051efbac1f73c0834e19bbf524f861f4dfaa373b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17173,
-          "tokens": 616851,
+          "endLine": 17190,
+          "tokens": 617894,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103007,22 +103007,36 @@
             "WXG",
             "boss"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1322",
+          "level": 2,
+          "startLine": 17174,
+          "endLine": 17190,
+          "tokens": 1040,
+          "summary": "名称：关卡豆面确认审阅页与单关反馈精修流水线（规划轨，wxgame-handoff-plan）· 状态：🔄 规划就绪（",
+          "keywords": [
+            "WXG",
+            "wxgame",
+            "handoff",
+            "plan"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 189878,
-      "lines": 593,
-      "sha256": "4422cfb819f5c8fd6e5e3308bdb5313849dc76a09c7c7de04228386f6600c6f5",
+      "tokens": 190117,
+      "lines": 594,
+      "sha256": "813795be09f28366d45a53b92c578087e97a2a42232dbf220a69b4b6ae7f8987",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 594,
-          "tokens": 189869,
+          "endLine": 595,
+          "tokens": 190108,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103035,8 +103049,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 564,
-          "endLine": 594,
+          "startLine": 565,
+          "endLine": 595,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -139812,6 +139826,534 @@
           "startLine": 60,
           "endLine": 67,
           "tokens": 94,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-review/checklist.md",
+      "tokens": 840,
+      "lines": 32,
+      "sha256": "8d91e6515a9c181d63fd60bd953e645bd22b87161fe6c02402b7820c8e20c13f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: 关卡豆面确认与单关精修流水线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 33,
+          "tokens": 823,
+          "summary": "关联：production/specs/beads-level-face-review/spec.md ｜ tasks.",
+          "keywords": [
+            "Checklist",
+            "production",
+            "specs",
+            "beads",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 233,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰任何关卡 JSON / 游戏源码 ",
+          "keywords": [
+            "§4",
+            "spec",
+            "JSON",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 122,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 181,
+          "summary": "[ ] 测试文件真实断言了正常路径（207 关/色值/台账预载）、边界（台账缺失、未知/缺失 uid、非法 status",
+          "keywords": [
+            "uid",
+            "status",
+            "测试覆盖与自",
+            "动化门禁"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像（如涉及）",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 28,
+          "tokens": 101,
+          "summary": "[ ] 本单为工程审阅工具，不改游戏 UI 几何/颜色/渲染流 ⇒ 无需 ui-golden-capture.ts / ",
+          "keywords": [
+            "golden",
+            "capture",
+            "视觉",
+            "金样本",
+            "框架镜像",
+            "如涉及"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 29,
+          "endLine": 33,
+          "tokens": 89,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-review/spec.md",
+      "tokens": 4696,
+      "lines": 223,
+      "sha256": "64dff8b004554859022877e074639b8fa8e5de4fb6e81767d1c4ba5443565670",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡豆面确认与单关精修流水线 Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 224,
+          "tokens": 4680,
+          "summary": "Feature: beads-level-face-review",
+          "keywords": [
+            "Spec",
+            "Feature",
+            "beads",
+            "level",
+            "face",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 24,
+          "tokens": 272,
+          "summary": "现池 207 关（games/beads/design/levels/singles/L00001..L00207）的豆",
+          "keywords": [
+            "Why",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 33,
+          "tokens": 265,
+          "summary": "tools/scripts/level-face-review.mjs（新增）：读取 manifest/chapters",
+          "keywords": [
+            "What",
+            "Changes",
+            "tools",
+            "scripts",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 159,
+          "tokens": 2645,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 反馈台账 schema（HTML 导出 JSON 与 `face-review.json` 同一形状）",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 58,
+          "tokens": 331,
+          "summary": "",
+          "keywords": [
+            "face-review.json",
+            "schema",
+            "HTML",
+            "JSON",
+            "face",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§3.2 生成器模块契约",
+          "level": 3,
+          "startLine": 59,
+          "endLine": 107,
+          "tokens": 519,
+          "summary": "tools/scripts/level-face-review.mjs（ESM，零第三方依赖；仅 Node 内置模块 +",
+          "keywords": [
+            "tools",
+            "scripts",
+            "level",
+            "face",
+            "review",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§3.3 CLI",
+          "level": 3,
+          "startLine": 108,
+          "endLine": 118,
+          "tokens": 168,
+          "summary": "",
+          "keywords": [
+            "CLI"
+          ]
+        },
+        {
+          "anchor": "§3.4 色值解析（必须与游戏侧 `view/palette.ts::resolveInkHexes` 同口径，页面不写游戏逻辑）",
+          "level": 3,
+          "startLine": 119,
+          "endLine": 126,
+          "tokens": 204,
+          "summary": "字符 → 色索引：.=空位、x=锁定格；1–9 = 1–9，A–Z = 10–35（大小写敏感，X=33）。",
+          "keywords": [
+            "view/palette.ts::resolveInkHexes",
+            "view",
+            "palette",
+            "resolveInkHexes",
+            "色值解析",
+            "必须与游戏侧"
+          ]
+        },
+        {
+          "anchor": "§3.5 HTML 审阅页行为契约",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 143,
+          "tokens": 684,
+          "summary": "单文件自包含（内联 CSS/JS/数据；零外部网络请求、无 CDN/外部字体；file:// 直接可开）。",
+          "keywords": [
+            "HTML",
+            "CSS",
+            "CDN",
+            "file",
+            "审阅页行为契"
+          ]
+        },
+        {
+          "anchor": "§3.6 单关精修 SOP 契约（`face-review.md` 必含条款）",
+          "level": 3,
+          "startLine": 144,
+          "endLine": 159,
+          "tokens": 637,
+          "summary": "状态机：pending → confirmed issue；issue → refined（工程师精修并验证后）；ref",
+          "keywords": [
+            "face-review.md",
+            "SOP",
+            "face",
+            "review",
+            "pending",
+            "confirmed"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 160,
+          "endLine": 183,
+          "tokens": 317,
+          "summary": "",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 162,
+          "endLine": 170,
+          "tokens": 107,
+          "summary": "tools/scripts/level-face-review.mjs",
+          "keywords": [
+            "tools",
+            "scripts",
+            "level",
+            "face",
+            "review",
+            "mjs"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 171,
+          "endLine": 175,
+          "tokens": 46,
+          "summary": "package.json（仅根 test 脚本追加 node --test 的 tools/scripts/level-",
+          "keywords": [
+            "package",
+            "json",
+            "test",
+            "node",
+            "tools",
+            "scripts"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 176,
+          "endLine": 183,
+          "tokens": 146,
+          "summary": "⛔ 任何 games/beads/design/levels/singles/*.json / chapters/*.j",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles",
+            "json"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 184,
+          "endLine": 192,
+          "tokens": 178,
+          "summary": "❌ 不修改现有 207 关的 pattern / misplaced / time / pricing（不还原单豆、不吞",
+          "keywords": [
+            "Out",
+            "Scope",
+            "pattern",
+            "misplaced",
+            "time",
+            "pricing"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 193,
+          "endLine": 224,
+          "tokens": 723,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常生成 207 关审阅页",
+          "level": 3,
+          "startLine": 195,
+          "endLine": 198,
+          "tokens": 131,
+          "summary": "WHEN 在仓库根执行 node tools/scripts/level-face-review.mjs --out=t",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "tools",
+            "scripts",
+            "level"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 豆面与错位盘渲染数据",
+          "level": 3,
+          "startLine": 199,
+          "endLine": 202,
+          "tokens": 125,
+          "summary": "WHEN 生成后检查 L00001（demo 色板）与 L00012（palette: 'artkal-s' + pal",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "L00001",
+            "demo",
+            "L00012",
+            "palette"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 台账预载与摘要",
+          "level": 3,
+          "startLine": 203,
+          "endLine": 206,
+          "tokens": 101,
+          "summary": "WHEN 传入 --ledger=<tmp>/face-review.json，其中 L00001 为 confirme",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "ledger",
+            "tmp",
+            "face",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
+          "level": 3,
+          "startLine": 207,
+          "endLine": 214,
+          "tokens": 145,
+          "summary": "WHEN 台账文件不存在",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "边界",
+            "空状态",
+            "越界输入"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常状态",
+          "level": 3,
+          "startLine": 215,
+          "endLine": 220,
+          "tokens": 70,
+          "summary": "WHEN 台账 JSON 语法非法或非对象",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "JSON",
+            "异常状态"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 测试与全量门禁",
+          "level": 3,
+          "startLine": 221,
+          "endLine": 224,
+          "tokens": 82,
+          "summary": "WHEN 执行 node --test tools/scripts/level-face-review.test.mjs",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "node",
+            "test",
+            "tools",
+            "scripts"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-review/tasks.md",
+      "tokens": 1971,
+      "lines": 64,
+      "sha256": "6bfb63bd8812b2f28a669938b110c6ee7a77609e0dad709a36d6884633482fe9",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: 关卡豆面确认与单关精修流水线",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 65,
+          "tokens": 1954,
+          "summary": "关联 Spec：production/specs/beads-level-face-review/spec.md ｜ T",
+          "keywords": [
+            "Tasks",
+            "Spec",
+            "production",
+            "specs",
+            "beads",
+            "level"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 268,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 50,
+          "tokens": 1472,
+          "summary": "[ ] Task 1: 生成器数据层 tools/scripts/level-face-review.mjs",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "tools",
+            "scripts",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 51,
+          "endLine": 56,
+          "tokens": 61,
+          "summary": "Task 1 依赖无（先做 1.1 → 1.2 → 1.3）",
+          "keywords": [
+            "Task",
+            "Dependencies"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 65,
+          "tokens": 95,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
