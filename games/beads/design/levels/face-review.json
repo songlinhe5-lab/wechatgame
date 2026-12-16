@@ -1,0 +1,1042 @@
+{
+  "schemaVersion": 1,
+  "gameId": "beads",
+  "updatedAt": "2026-12-16T06:30:57.793Z",
+  "levels": {
+    "L00001": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:24:59.216Z"
+    },
+    "L00002": {
+      "status": "issue",
+      "note": "盘面珠子数量够，base宽高小，显示效果不清晰",
+      "updatedAt": "2026-12-16T05:35:46.016Z"
+    },
+    "L00003": {
+      "status": "issue",
+      "note": "应该是5个角图像对称，才表达一个五角星\n",
+      "updatedAt": "2026-12-16T05:33:57.515Z"
+    },
+    "L00004": {
+      "status": "issue",
+      "note": "看不出来太阳帽的感觉",
+      "updatedAt": "2026-12-16T05:34:47.171Z"
+    },
+    "L00005": {
+      "status": "issue",
+      "note": "轮廓不够清晰，base宽高不够",
+      "updatedAt": "2026-12-16T05:35:09.408Z"
+    },
+    "L00006": {
+      "status": "issue",
+      "note": "base宽高不够",
+      "updatedAt": "2026-12-16T05:36:35.722Z"
+    },
+    "L00007": {
+      "status": "issue",
+      "note": "base宽高不够",
+      "updatedAt": "2026-12-16T05:37:09.671Z"
+    },
+    "L00008": {
+      "status": "issue",
+      "note": "base宽高不够",
+      "updatedAt": "2026-12-16T05:37:21.288Z"
+    },
+    "L00009": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:37:34.034Z"
+    },
+    "L00012": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:37:43.437Z"
+    },
+    "L00013": {
+      "status": "issue",
+      "note": "提高一些base宽高",
+      "updatedAt": "2026-12-16T05:38:04.888Z"
+    },
+    "L00014": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:40:16.791Z"
+    },
+    "L00015": {
+      "status": "issue",
+      "note": "看不出玫瑰效果，可以适当提升一些base",
+      "updatedAt": "2026-12-16T05:40:25.270Z"
+    },
+    "L00016": {
+      "status": "issue",
+      "note": "叶子形状不均匀",
+      "updatedAt": "2026-12-16T05:40:56.150Z"
+    },
+    "L00017": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:41:20.249Z"
+    },
+    "L00018": {
+      "status": "issue",
+      "note": "轮廓看不出来形状，可提升base看效果",
+      "updatedAt": "2026-12-16T05:41:26.322Z"
+    },
+    "L00019": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:42:15.268Z"
+    },
+    "L00020": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:42:19.564Z"
+    },
+    "L00021": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:42:26.603Z"
+    },
+    "L00022": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:42:44.203Z"
+    },
+    "L00023": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:43:15.234Z"
+    },
+    "L00024": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:42:48.189Z"
+    },
+    "L00025": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:42:57.730Z"
+    },
+    "L00026": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:43:23.182Z"
+    },
+    "L00027": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:43:01.615Z"
+    },
+    "L00028": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:43:19.998Z"
+    },
+    "L00029": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:43:28.466Z"
+    },
+    "L00030": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:43:31.493Z"
+    },
+    "L00031": {
+      "status": "issue",
+      "note": "看不太清楚形状，考虑重新生成，或者替换不同物种",
+      "updatedAt": "2026-12-16T05:43:36.765Z"
+    },
+    "L00032": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:44:09.348Z"
+    },
+    "L00033": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:44:06.599Z"
+    },
+    "L00034": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:44:12.491Z"
+    },
+    "L00035": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:44:31.834Z"
+    },
+    "L00036": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:44:17.264Z"
+    },
+    "L00037": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:44:25.753Z"
+    },
+    "L00038": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:44:39.865Z"
+    },
+    "L00039": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:46:18.085Z"
+    },
+    "L00040": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:46:21.197Z"
+    },
+    "L00041": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:46:30.366Z"
+    },
+    "L00042": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:45:08.937Z"
+    },
+    "L00043": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:46:23.770Z"
+    },
+    "L00044": {
+      "status": "issue",
+      "note": "形状不太像，脚蹼有点奇怪",
+      "updatedAt": "2026-12-16T05:46:36.807Z"
+    },
+    "L00045": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:46:27.476Z"
+    },
+    "L00046": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:46:32.965Z"
+    },
+    "L00047": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:47:00.399Z"
+    },
+    "L00048": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:47:05.481Z"
+    },
+    "L00049": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:47:09.967Z"
+    },
+    "L00050": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:47:55.318Z"
+    },
+    "L00051": {
+      "status": "issue",
+      "note": "形状不太像",
+      "updatedAt": "2026-12-16T05:47:13.645Z"
+    },
+    "L00052": {
+      "status": "issue",
+      "note": "看不太清楚形状，如果调整不合适，可以换物种",
+      "updatedAt": "2026-12-16T05:47:36.748Z"
+    },
+    "L00053": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:48:03.481Z"
+    },
+    "L00054": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:47:57.780Z"
+    },
+    "L00055": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:48:00.534Z"
+    },
+    "L00056": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:48:07.864Z"
+    },
+    "L00057": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:48:37.753Z"
+    },
+    "L00058": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:48:49.518Z"
+    },
+    "L00059": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:49:02.232Z"
+    },
+    "L00060": {
+      "status": "issue",
+      "note": "base有点低，看不太清楚形状",
+      "updatedAt": "2026-12-16T05:48:43.914Z"
+    },
+    "L00061": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:48:58.038Z"
+    },
+    "L00062": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:49:14.893Z"
+    },
+    "L00063": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:49:06.148Z"
+    },
+    "L00064": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:49:28.183Z"
+    },
+    "L00065": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:49:34.788Z"
+    },
+    "L00066": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:07.219Z"
+    },
+    "L00067": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:49:59.681Z"
+    },
+    "L00068": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:24.712Z"
+    },
+    "L00069": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:49:47.032Z"
+    },
+    "L00070": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:14.068Z"
+    },
+    "L00071": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:32.546Z"
+    },
+    "L00072": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:19.165Z"
+    },
+    "L00073": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:27.697Z"
+    },
+    "L00074": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:50:35.469Z"
+    },
+    "L00075": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:50:46.063Z"
+    },
+    "L00076": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:51:02.384Z"
+    },
+    "L00077": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:51:11.485Z"
+    },
+    "L00078": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:50:41.664Z"
+    },
+    "L00079": {
+      "status": "issue",
+      "note": "看不太清楚形状",
+      "updatedAt": "2026-12-16T05:51:07.314Z"
+    },
+    "L00080": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:51:16.149Z"
+    },
+    "L00081": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:51:20.215Z"
+    },
+    "L00082": {
+      "status": "issue",
+      "note": "地球仪中地球轮廓不是圆的",
+      "updatedAt": "2026-12-16T05:51:24.732Z"
+    },
+    "L00083": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:51:45.032Z"
+    },
+    "L00084": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:51:48.681Z"
+    },
+    "L00085": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:52:13.740Z"
+    },
+    "L00086": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:52:17.836Z"
+    },
+    "L00087": {
+      "status": "issue",
+      "note": "风车叶子有问题",
+      "updatedAt": "2026-12-16T05:51:55.647Z"
+    },
+    "L00088": {
+      "status": "issue",
+      "note": "教堂缺少十字架",
+      "updatedAt": "2026-12-16T05:52:44.096Z"
+    },
+    "L00089": {
+      "status": "issue",
+      "note": "蒙古包顶部不是半圆形",
+      "updatedAt": "2026-12-16T05:53:08.221Z"
+    },
+    "L00090": {
+      "status": "issue",
+      "note": "桥面不是弧形，可能base不够",
+      "updatedAt": "2026-12-16T05:52:27.464Z"
+    },
+    "L00091": {
+      "status": "issue",
+      "note": "钟楼时钟的分针秒针不够显著",
+      "updatedAt": "2026-12-16T05:53:38.837Z"
+    },
+    "L00092": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:54:11.126Z"
+    },
+    "L00093": {
+      "status": "issue",
+      "note": "灯笼样子对，需要重做",
+      "updatedAt": "2026-12-16T05:54:46.297Z"
+    },
+    "L00094": {
+      "status": "issue",
+      "note": "看起来不像圣诞树",
+      "updatedAt": "2026-12-16T05:54:34.152Z"
+    },
+    "L00095": {
+      "status": "issue",
+      "note": "难易描述红包形状，考虑换个物品",
+      "updatedAt": "2026-12-16T05:55:23.411Z"
+    },
+    "L00096": {
+      "status": "issue",
+      "note": "中国结特征不够明显，base可能不够",
+      "updatedAt": "2026-12-16T05:54:16.230Z"
+    },
+    "L00097": {
+      "status": "issue",
+      "note": "形状不像月饼",
+      "updatedAt": "2026-12-16T05:55:07.033Z"
+    },
+    "L00098": {
+      "status": "issue",
+      "note": "彩蛋样子不像，可以考虑换个物品",
+      "updatedAt": "2026-12-16T05:56:25.661Z"
+    },
+    "L00099": {
+      "status": "issue",
+      "note": "蝴蝶结形状有瑕疵",
+      "updatedAt": "2026-12-16T05:55:48.852Z"
+    },
+    "L00100": {
+      "status": "issue",
+      "note": "狮头样子不像",
+      "updatedAt": "2026-12-16T05:56:05.967Z"
+    },
+    "L00101": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:56:50.652Z"
+    },
+    "L00102": {
+      "status": "issue",
+      "note": "吉他轮廓不均匀",
+      "updatedAt": "2026-12-16T05:57:00.988Z"
+    },
+    "L00103": {
+      "status": "issue",
+      "note": "钢琴轮廓不均匀",
+      "updatedAt": "2026-12-16T05:57:21.221Z"
+    },
+    "L00104": {
+      "status": "issue",
+      "note": "木琴很难描述，可以考虑换个物品",
+      "updatedAt": "2026-12-16T05:57:39.266Z"
+    },
+    "L00105": {
+      "status": "issue",
+      "note": "样子有了，轮廓不够均匀",
+      "updatedAt": "2026-12-16T05:58:44.695Z"
+    },
+    "L00106": {
+      "status": "issue",
+      "note": "特征不明显，看不出来",
+      "updatedAt": "2026-12-16T05:58:19.063Z"
+    },
+    "L00107": {
+      "status": "issue",
+      "note": "看不出来是什么，特征不明显",
+      "updatedAt": "2026-12-16T05:58:03.282Z"
+    },
+    "L00108": {
+      "status": "issue",
+      "note": "看不出来是口琴",
+      "updatedAt": "2026-12-16T05:59:19.930Z"
+    },
+    "L00109": {
+      "status": "issue",
+      "note": "样子有了，轮廓不够均匀",
+      "updatedAt": "2026-12-16T05:59:01.230Z"
+    },
+    "L00110": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T05:59:37.295Z"
+    },
+    "L00111": {
+      "status": "issue",
+      "note": "样子态差了，可能base太低了",
+      "updatedAt": "2026-12-16T05:59:42.227Z"
+    },
+    "L00112": {
+      "status": "issue",
+      "note": "base太低了，绘制粗糙",
+      "updatedAt": "2026-12-16T06:00:09.100Z"
+    },
+    "L00113": {
+      "status": "issue",
+      "note": "有点像，但不够好",
+      "updatedAt": "2026-12-16T06:00:27.269Z"
+    },
+    "L00114": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:00:37.516Z"
+    },
+    "L00115": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:00:44.517Z"
+    },
+    "L00116": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:00:50.320Z"
+    },
+    "L00117": {
+      "status": "issue",
+      "note": "base不够，看起来很粗糙",
+      "updatedAt": "2026-12-16T06:00:58.798Z"
+    },
+    "L00118": {
+      "status": "issue",
+      "note": "base太低，轮廓太粗糙",
+      "updatedAt": "2026-12-16T06:01:14.639Z"
+    },
+    "L00119": {
+      "status": "issue",
+      "note": "没有表达出游轮多层的结构",
+      "updatedAt": "2026-12-16T06:01:41.847Z"
+    },
+    "L00120": {
+      "status": "issue",
+      "note": "星星轮廓粗糙",
+      "updatedAt": "2026-12-16T06:02:05.464Z"
+    },
+    "L00121": {
+      "status": "issue",
+      "note": "月亮星星轮廓不均匀",
+      "updatedAt": "2026-12-16T06:02:24.949Z"
+    },
+    "L00122": {
+      "status": "issue",
+      "note": "彗星头形状不够圆",
+      "updatedAt": "2026-12-16T06:02:43.482Z"
+    },
+    "L00123": {
+      "status": "issue",
+      "note": "需要表达出土星的光环",
+      "updatedAt": "2026-12-16T06:03:07.299Z"
+    },
+    "L00124": {
+      "status": "issue",
+      "note": "重新制作太阳，现在效果不行",
+      "updatedAt": "2026-12-16T06:03:42.512Z"
+    },
+    "L00125": {
+      "status": "issue",
+      "note": "有点像不够好",
+      "updatedAt": "2026-12-16T06:04:01.463Z"
+    },
+    "L00126": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:04:17.980Z"
+    },
+    "L00127": {
+      "status": "issue",
+      "note": "至少需要有人的轮廓",
+      "updatedAt": "2026-12-16T06:04:24.551Z"
+    },
+    "L00128": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:04:42.098Z"
+    },
+    "L00129": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:04:51.264Z"
+    },
+    "L00130": {
+      "status": "issue",
+      "note": "蛋的形状不均匀",
+      "updatedAt": "2026-12-16T06:04:56.365Z"
+    },
+    "L00131": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:05:17.712Z"
+    },
+    "L00132": {
+      "status": "issue",
+      "note": "三角龙头形状没表达出来",
+      "updatedAt": "2026-12-16T06:05:22.796Z"
+    },
+    "L00133": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:05:39.230Z"
+    },
+    "L00134": {
+      "status": "issue",
+      "note": "霸王龙头形状表达不清楚",
+      "updatedAt": "2026-12-16T06:05:43.444Z"
+    },
+    "L00135": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:05:59.529Z"
+    },
+    "L00136": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:06:03.511Z"
+    },
+    "L00137": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:06:07.376Z"
+    },
+    "L00138": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:06:12.694Z"
+    },
+    "L00139": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:06:18.627Z"
+    },
+    "L00140": {
+      "status": "issue",
+      "note": "马的轮廓不清楚",
+      "updatedAt": "2026-12-16T06:06:50.677Z"
+    },
+    "L00141": {
+      "status": "issue",
+      "note": "魔法杖物品太细，不太适合，可以考虑换个物品",
+      "updatedAt": "2026-12-16T06:06:25.795Z"
+    },
+    "L00142": {
+      "status": "issue",
+      "note": "提升base，提升轮廓清晰度",
+      "updatedAt": "2026-12-16T06:07:14.315Z"
+    },
+    "L00143": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:07:10.828Z"
+    },
+    "L00144": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:07:40.735Z"
+    },
+    "L00145": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:07:36.400Z"
+    },
+    "L00146": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:07:45.329Z"
+    },
+    "L00147": {
+      "status": "issue",
+      "note": "不太像玉米",
+      "updatedAt": "2026-12-16T06:07:57.234Z"
+    },
+    "L00148": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:08:08.779Z"
+    },
+    "L00149": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:08:11.545Z"
+    },
+    "L00150": {
+      "status": "issue",
+      "note": "麦穗效果没表达出来",
+      "updatedAt": "2026-12-16T06:08:16.293Z"
+    },
+    "L00151": {
+      "status": "issue",
+      "note": "不太好表达，换个物品",
+      "updatedAt": "2026-12-16T06:08:30.111Z"
+    },
+    "L00152": {
+      "status": "issue",
+      "note": "拖拉机外形不明显",
+      "updatedAt": "2026-12-16T06:08:44.697Z"
+    },
+    "L00153": {
+      "status": "issue",
+      "note": "需要表达绑在杆子上的效果",
+      "updatedAt": "2026-12-16T06:09:05.368Z"
+    },
+    "L00154": {
+      "status": "issue",
+      "note": "水井不要房子做背景，看不清楚水井轮廓",
+      "updatedAt": "2026-12-16T06:09:23.898Z"
+    },
+    "L00155": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:09:58.477Z"
+    },
+    "L00156": {
+      "status": "issue",
+      "note": "物品太普通，换个",
+      "updatedAt": "2026-12-16T06:10:08.060Z"
+    },
+    "L00157": {
+      "status": "issue",
+      "note": "缺少绳子拉动效果",
+      "updatedAt": "2026-12-16T06:10:17.562Z"
+    },
+    "L00158": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:10:30.662Z"
+    },
+    "L00159": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:10:33.581Z"
+    },
+    "L00160": {
+      "status": "issue",
+      "note": "看不出来拨浪鼓",
+      "updatedAt": "2026-12-16T06:10:41.728Z"
+    },
+    "L00161": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:10:50.728Z"
+    },
+    "L00162": {
+      "status": "issue",
+      "note": "轮廓不像滑梯",
+      "updatedAt": "2026-12-16T06:10:54.777Z"
+    },
+    "L00163": {
+      "status": "issue",
+      "note": "不太好描述，换个物品",
+      "updatedAt": "2026-12-16T06:11:11.363Z"
+    },
+    "L00164": {
+      "status": "issue",
+      "note": "摩天轮的圆要均匀，左右要对称",
+      "updatedAt": "2026-12-16T06:11:29.810Z"
+    },
+    "L00165": {
+      "status": "issue",
+      "note": "托盘杯把要调整",
+      "updatedAt": "2026-12-16T06:12:00.281Z"
+    },
+    "L00166": {
+      "status": "issue",
+      "note": "不太像沙发轮廓",
+      "updatedAt": "2026-12-16T06:12:25.917Z"
+    },
+    "L00167": {
+      "status": "issue",
+      "note": "钥匙中间杆子要直，看起来像个钥匙杆子",
+      "updatedAt": "2026-12-16T06:12:43.871Z"
+    },
+    "L00168": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:13:23.292Z"
+    },
+    "L00169": {
+      "status": "issue",
+      "note": "不太像床的造型",
+      "updatedAt": "2026-12-16T06:13:27.764Z"
+    },
+    "L00170": {
+      "status": "issue",
+      "note": "突出瓶子，花尺寸弄小点",
+      "updatedAt": "2026-12-16T06:13:47.391Z"
+    },
+    "L00171": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:14:03.012Z"
+    },
+    "L00172": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:14:07.460Z"
+    },
+    "L00173": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:14:12.778Z"
+    },
+    "L00174": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:14:17.474Z"
+    },
+    "L00175": {
+      "status": "issue",
+      "note": "折扇要半圆形，或者小半圆形",
+      "updatedAt": "2026-12-16T06:14:25.348Z"
+    },
+    "L00176": {
+      "status": "issue",
+      "note": "茶壶轮廓不像",
+      "updatedAt": "2026-12-16T06:14:46.631Z"
+    },
+    "L00177": {
+      "status": "issue",
+      "note": "颜色要对得上青花瓶",
+      "updatedAt": "2026-12-16T06:14:59.648Z"
+    },
+    "L00178": {
+      "status": "issue",
+      "note": "香炉上的香太小，不清楚",
+      "updatedAt": "2026-12-16T06:15:29.650Z"
+    },
+    "L00179": {
+      "status": "issue",
+      "note": "画卷中间图案再复杂点",
+      "updatedAt": "2026-12-16T06:16:11.369Z"
+    },
+    "L00180": {
+      "status": "issue",
+      "note": "扇子中间图案调整下",
+      "updatedAt": "2026-12-16T06:15:52.683Z"
+    },
+    "L00181": {
+      "status": "issue",
+      "note": "古灯轮廓要清晰",
+      "updatedAt": "2026-12-16T06:16:33.778Z"
+    },
+    "L00182": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:16:49.891Z"
+    },
+    "L00183": {
+      "status": "issue",
+      "note": "这不像钻石",
+      "updatedAt": "2026-12-16T06:16:55.463Z"
+    },
+    "L00184": {
+      "status": "issue",
+      "note": "要有白菜的形状",
+      "updatedAt": "2026-12-16T06:17:13.302Z"
+    },
+    "L00185": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:17:28.272Z"
+    },
+    "L00186": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:17:34.957Z"
+    },
+    "L00187": {
+      "status": "issue",
+      "note": "需要换个具体的物品",
+      "updatedAt": "2026-12-16T06:17:45.643Z"
+    },
+    "L00188": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:22:51.672Z"
+    },
+    "L00189": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:17:57.696Z"
+    },
+    "L00190": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:18:01.293Z"
+    },
+    "L00191": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:18:05.158Z"
+    },
+    "L00192": {
+      "status": "issue",
+      "note": "不太像胡萝卜，中间太粗了",
+      "updatedAt": "2026-12-16T06:18:15.042Z"
+    },
+    "L00193": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:22:45.240Z"
+    },
+    "L00194": {
+      "status": "issue",
+      "note": "不像是个蘑菇，形状不均匀",
+      "updatedAt": "2026-12-16T06:19:00.234Z"
+    },
+    "L00195": {
+      "status": "issue",
+      "note": "洋葱最好有紫色",
+      "updatedAt": "2026-12-16T06:18:47.383Z"
+    },
+    "L00196": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:19:15.008Z"
+    },
+    "L00197": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:19:37.106Z"
+    },
+    "L00198": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:19:18.583Z"
+    },
+    "L00199": {
+      "status": "issue",
+      "note": "轮廓不均匀",
+      "updatedAt": "2026-12-16T06:19:27.524Z"
+    },
+    "L00200": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:19:40.281Z"
+    },
+    "L00201": {
+      "status": "issue",
+      "note": "重做，不像三明治",
+      "updatedAt": "2026-12-16T06:19:47.875Z"
+    },
+    "L00202": {
+      "status": "issue",
+      "note": "顶部要是个弧形",
+      "updatedAt": "2026-12-16T06:20:06.223Z"
+    },
+    "L00203": {
+      "status": "issue",
+      "note": "汉堡轮廓需要均匀",
+      "updatedAt": "2026-12-16T06:20:35.815Z"
+    },
+    "L00204": {
+      "status": "issue",
+      "note": "看起来也不是个鸡腿轮廓",
+      "updatedAt": "2026-12-16T06:20:20.274Z"
+    },
+    "L00205": {
+      "status": "issue",
+      "note": "不是包子样子",
+      "updatedAt": "2026-12-16T06:21:11.424Z"
+    },
+    "L00206": {
+      "status": "issue",
+      "note": "没有饺子形状",
+      "updatedAt": "2026-12-16T06:21:26.608Z"
+    },
+    "L00207": {
+      "status": "issue",
+      "note": "看不出来寿司，可以尝试重做，不行的话换个物品",
+      "updatedAt": "2026-12-16T06:20:49.466Z"
+    },
+    "L00208": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:21:20.660Z"
+    },
+    "L00209": {
+      "status": "confirmed",
+      "note": "",
+      "updatedAt": "2026-12-16T06:21:39.807Z"
+    }
+  }
+}

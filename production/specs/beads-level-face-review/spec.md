@@ -11,6 +11,7 @@
   - `games/beads/design/levels/levels-spec.md §1 / §2`（`pattern` / `misplaced` / `swaps` / `palette` / `paletteCodes` 数据契约与色索引）
   - `production/TASKS-DETAIL.md` `WXG-T-1317`（珠面精修批 + 单豆口径反转）
   - `knowledge/lessons/patterns.md` 命中 `K-222`（pattern↔misplaced 每色守恒）、`K-196`（不造把合法内容判红的弱门禁）
+- **修订（2026-12-16，用户授权执行端越白名单回改本件）**：§6 场景2 demo 关 L00001→L00102（L00001 实为 artkal-s 品牌关）；§3.2 明示 entries 含 `kind:'boss'` 23 关不过滤。
 
 ## 1. Why
 
@@ -76,7 +77,7 @@ export function runFaceReviewCli(argv?: string[]): {
 };
 ```
 
-`FaceReviewModel` 锁定字段（供模板与测试消费）：
+`FaceReviewModel` 锁定字段（供模板与测试消费）。关卡全集 = `manifest.entries` **全量**（实测 `kind:'single'` 184 + `kind:'boss'` 23 = 207，均指向 `singles/*.json`；⛔ 不按 `kind` 过滤，「207 关」为硬判据）：
 
 ```ts
 interface ReviewLevel {
@@ -197,8 +198,8 @@ node tools/scripts/level-face-review.mjs [--game=beads] [--out=temp/level-face-r
 - **THEN** exit 0；stdout 最后一行为合法 JSON 摘要，`total === 207` 且 `pending+confirmed+issue+refined === 207`；HTML 存在且含全部 207 个 uid、每关卡片结构（`data-canvas="pattern"` 与 `<details>` 内 `data-canvas="misplaced"`）、状态按钮与筛选/进度/导出/导入控件；HTML 无外链脚本/样式/CDN。
 
 ### Scenario: 豆面与错位盘渲染数据
-- **WHEN** 生成后检查 L00001（demo 色板）与 L00012（`palette: 'artkal-s'` + `paletteCodes`）
-- **THEN** L00001 的 `hexes` 与 `games/beads/design/levels/palette.json` 的 `palette` 一致；L00012 的每个 `hexes[i]` 等于 `art/specs/artkal-s.json` 中 `palette[codes.indexOf(paletteCodes[i])]`；`misplacedCount === 0` 的关卡不显示错位标记、正常关卡至少 1 处错位标记；`.` / `x` 不当作颜色索引。
+- **WHEN** 生成后检查 L00102（demo 色板，无 `palette` slug；此类共 37 关）与 L00012（`palette: 'artkal-s'` + `paletteCodes`；注：L00001 实为 `artkal-s` 品牌关，非 demo）
+- **THEN** L00102 的 `hexes` 与 `games/beads/design/levels/palette.json` 的 `palette` 一致；L00012 的每个 `hexes[i]` 等于 `art/specs/artkal-s.json` 中 `palette[codes.indexOf(paletteCodes[i])]`；`misplacedCount === 0` 的关卡不显示错位标记、正常关卡至少 1 处错位标记；`.` / `x` 不当作颜色索引。
 
 ### Scenario: 台账预载与摘要
 - **WHEN** 传入 `--ledger=<tmp>/face-review.json`，其中 L00001 为 `confirmed`、L00002 为 `issue` 且 note「左耳单豆要保留」
