@@ -140372,17 +140372,17 @@
     },
     {
       "path": "production/specs/beads-level-face-review/tasks.md",
-      "tokens": 1971,
-      "lines": 64,
-      "sha256": "2de1c6846bde13385209e966348e61616f78b34f8d4bcad105c666e762c81839",
+      "tokens": 2367,
+      "lines": 69,
+      "sha256": "4ad44e97627fe9cc19ee191f2811a80fdc5b30bef309ae17c0660eeaf93c5c4c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 关卡豆面确认与单关精修流水线",
           "level": 1,
           "startLine": 1,
-          "endLine": 65,
-          "tokens": 1954,
+          "endLine": 70,
+          "tokens": 2350,
           "summary": "关联 Spec：production/specs/beads-level-face-review/spec.md ｜ T",
           "keywords": [
             "Tasks",
@@ -140441,8 +140441,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 57,
-          "endLine": 65,
-          "tokens": 95,
+          "endLine": 70,
+          "tokens": 491,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
