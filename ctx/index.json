@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "1c0b02e1e7b76c00ad33b1f57997210d879b29146494754b9ec8564e38fdf729",
+      "sha256": "d24cfe8f8c1ae3e636ad6dede82e4432411f89ebf9baf1bb788d092fe3f4db29",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 614588 17148 normal",
+          "summary": "1 production/TASKS-DETAIL.md 614733 17149 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "69191b77a089020f632e413dfd1617606285f47f075bfd08e90f708f810d4902",
+      "sha256": "459347e6fb294ddf76eaff5e42d0d5d62cdbfca7ee2906845c4d070db0216447",
       "tier": "normal",
       "sections": [
         {
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17148 行 / 614588 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17149 行 / 614733 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17149 · §WXG-T-1308=17006+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17150 · §WXG-T-1308=17006+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -34724,17 +34724,17 @@
     },
     {
       "path": "games/beads/design/levels/pattern-legibility.md",
-      "tokens": 3389,
-      "lines": 122,
-      "sha256": "4cad101aad7f42258fbf633912c213196a774c9ef1f47fcd4b3aff5f362e1068",
+      "tokens": 3685,
+      "lines": 125,
+      "sha256": "4e7f0e4f76959199c7226a7c31b48391f643f05b6ed6a2d013bcc6664309b75d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§豆面可读性（Pattern Legibility）· WXG-T-357",
           "level": 1,
           "startLine": 1,
-          "endLine": 123,
-          "tokens": 3373,
+          "endLine": 126,
+          "tokens": 3670,
           "summary": "一句话：DI（level-difficulty.md）管「难度排序与工量」，本文管「看不看得清」——",
           "keywords": [
             "Pattern",
@@ -34804,8 +34804,8 @@
           "anchor": "§5 studio：生成后二次优化修复（行为契约）",
           "level": 2,
           "startLine": 70,
-          "endLine": 87,
-          "tokens": 627,
+          "endLine": 89,
+          "tokens": 828,
           "summary": "落点 = apps/beads-studio/server.mjs::legibilityFix(pattern)，在新",
           "keywords": [
             "studio",
@@ -34819,8 +34819,8 @@
         {
           "anchor": "§6 门禁⑧ 使用",
           "level": 2,
-          "startLine": 88,
-          "endLine": 98,
+          "startLine": 90,
+          "endLine": 100,
           "tokens": 178,
           "summary": "",
           "keywords": [
@@ -34831,8 +34831,8 @@
         {
           "anchor": "§7 诚实登记（不软化）",
           "level": 2,
-          "startLine": 99,
-          "endLine": 114,
+          "startLine": 101,
+          "endLine": 116,
           "tokens": 515,
           "summary": "H-1：T1 = 9 与 T5 = 25 是像素艺术经验锚，未经 playtest 校准；校准前只当初筛，不当法律。",
           "keywords": [
@@ -34844,13 +34844,11 @@
         {
           "anchor": "§8 变更记录",
           "level": 2,
-          "startLine": 115,
-          "endLine": 123,
-          "tokens": 393,
-          "summary": "v1.3 2026-12-15 吞孤点加 hasMain 守恒护栏（WXG-T-1317）：孤点与细丝统一「该色另有主块",
+          "startLine": 117,
+          "endLine": 126,
+          "tokens": 488,
+          "summary": "v1.4 2026-12-16 单豆（孤点）不再全库清零（用户体验反馈裁定）：部分关需要单豆，改为体验后单关反馈调整；现",
           "keywords": [
-            "hasMain",
-            "WXG",
             "变更记录"
           ]
         }
@@ -81896,17 +81894,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 614588,
-      "lines": 17148,
-      "sha256": "c5d1c7ad88c12454c82f04e8c4ae1cbfd0b7457e88c67da1884e0e6763e4055e",
+      "tokens": 614733,
+      "lines": 17149,
+      "sha256": "91a444427aff47a86aed903bd1bb9d8813da74114518d03bc23408bf48e0764d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17149,
-          "tokens": 614571,
+          "endLine": 17150,
+          "tokens": 614716,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102957,8 +102955,8 @@
           "anchor": "§WXG-T-1317",
           "level": 2,
           "startLine": 17106,
-          "endLine": 17128,
-          "tokens": 1799,
+          "endLine": 17129,
+          "tokens": 1944,
           "summary": "名称：combo 逐颗计数提门槛删清色奖秒；全库珠面精修与关卡耗时遥测 · 状态：✅ 完成（2026-12-16）",
           "keywords": [
             "WXG",
@@ -102968,8 +102966,8 @@
         {
           "anchor": "§WXG-T-1319",
           "level": 2,
-          "startLine": 17129,
-          "endLine": 17139,
+          "startLine": 17130,
+          "endLine": 17140,
           "tokens": 658,
           "summary": "背景：用户反馈闲置错豆提示大面积（α 0.85 粗蓝环）过强、易断心流；希望弱化提示，但玩家看不清哪里有错豆时仍有引导。",
           "keywords": [
@@ -102979,8 +102977,8 @@
         {
           "anchor": "§WXG-T-1318",
           "level": 2,
-          "startLine": 17140,
-          "endLine": 17149,
+          "startLine": 17141,
+          "endLine": 17150,
           "tokens": 541,
           "summary": "背景：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」",
           "keywords": [
