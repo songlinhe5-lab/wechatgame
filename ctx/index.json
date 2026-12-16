@@ -120391,9 +120391,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 1554,
-      "lines": 12,
-      "sha256": "ada10fc8ad37ebc320319e76d281f3034f23a6194773c83d7ddde2500eb60673",
+      "tokens": 1801,
+      "lines": 14,
+      "sha256": "b176f04226e013a5f8015ffc6eabf8740863faf0bd39b29557ed8bb3acb1f133",
       "tier": "normal",
       "sections": []
     },
@@ -140287,7 +140287,7 @@
       "path": "production/specs/beads-level-face-regen/tasks.md",
       "tokens": 1914,
       "lines": 72,
-      "sha256": "e0e975838ae7c8eef81829b0ec953608042cf6d4a654fc8b051ab9f003f1992b",
+      "sha256": "41dd6cd577850f6ec66ce950003e8a2cfc8089ee91f7a49c2b414187198456b7",
       "tier": "normal",
       "sections": [
         {
