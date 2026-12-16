@@ -140030,17 +140030,17 @@
     },
     {
       "path": "production/specs/beads-level-face-review/spec.md",
-      "tokens": 4696,
-      "lines": 223,
-      "sha256": "64dff8b004554859022877e074639b8fa8e5de4fb6e81767d1c4ba5443565670",
+      "tokens": 4840,
+      "lines": 224,
+      "sha256": "ea653d2547ae2e4eab9095dd2befffde29219e82634c86a5033e852c2ab57020",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§关卡豆面确认与单关精修流水线 Spec",
           "level": 1,
           "startLine": 1,
-          "endLine": 224,
-          "tokens": 4680,
+          "endLine": 225,
+          "tokens": 4824,
           "summary": "Feature: beads-level-face-review",
           "keywords": [
             "Spec",
@@ -140054,8 +140054,8 @@
         {
           "anchor": "§1 Why",
           "level": 2,
-          "startLine": 15,
-          "endLine": 24,
+          "startLine": 16,
+          "endLine": 25,
           "tokens": 272,
           "summary": "现池 207 关（games/beads/design/levels/singles/L00001..L00207）的豆",
           "keywords": [
@@ -140070,8 +140070,8 @@
         {
           "anchor": "§2 What Changes",
           "level": 2,
-          "startLine": 25,
-          "endLine": 33,
+          "startLine": 26,
+          "endLine": 34,
           "tokens": 265,
           "summary": "tools/scripts/level-face-review.mjs（新增）：读取 manifest/chapters",
           "keywords": [
@@ -140086,9 +140086,9 @@
         {
           "anchor": "§3 接口、数据与数值契约",
           "level": 2,
-          "startLine": 34,
-          "endLine": 159,
-          "tokens": 2645,
+          "startLine": 35,
+          "endLine": 160,
+          "tokens": 2699,
           "summary": "",
           "keywords": [
             "接口",
@@ -140098,8 +140098,8 @@
         {
           "anchor": "§3.1 反馈台账 schema（HTML 导出 JSON 与 `face-review.json` 同一形状）",
           "level": 3,
-          "startLine": 36,
-          "endLine": 58,
+          "startLine": 37,
+          "endLine": 59,
           "tokens": 331,
           "summary": "",
           "keywords": [
@@ -140114,9 +140114,9 @@
         {
           "anchor": "§3.2 生成器模块契约",
           "level": 3,
-          "startLine": 59,
-          "endLine": 107,
-          "tokens": 519,
+          "startLine": 60,
+          "endLine": 108,
+          "tokens": 573,
           "summary": "tools/scripts/level-face-review.mjs（ESM，零第三方依赖；仅 Node 内置模块 +",
           "keywords": [
             "tools",
@@ -140130,8 +140130,8 @@
         {
           "anchor": "§3.3 CLI",
           "level": 3,
-          "startLine": 108,
-          "endLine": 118,
+          "startLine": 109,
+          "endLine": 119,
           "tokens": 168,
           "summary": "",
           "keywords": [
@@ -140141,8 +140141,8 @@
         {
           "anchor": "§3.4 色值解析（必须与游戏侧 `view/palette.ts::resolveInkHexes` 同口径，页面不写游戏逻辑）",
           "level": 3,
-          "startLine": 119,
-          "endLine": 126,
+          "startLine": 120,
+          "endLine": 127,
           "tokens": 204,
           "summary": "字符 → 色索引：.=空位、x=锁定格；1–9 = 1–9，A–Z = 10–35（大小写敏感，X=33）。",
           "keywords": [
@@ -140157,8 +140157,8 @@
         {
           "anchor": "§3.5 HTML 审阅页行为契约",
           "level": 3,
-          "startLine": 127,
-          "endLine": 143,
+          "startLine": 128,
+          "endLine": 144,
           "tokens": 684,
           "summary": "单文件自包含（内联 CSS/JS/数据；零外部网络请求、无 CDN/外部字体；file:// 直接可开）。",
           "keywords": [
@@ -140172,8 +140172,8 @@
         {
           "anchor": "§3.6 单关精修 SOP 契约（`face-review.md` 必含条款）",
           "level": 3,
-          "startLine": 144,
-          "endLine": 159,
+          "startLine": 145,
+          "endLine": 160,
           "tokens": 637,
           "summary": "状态机：pending → confirmed issue；issue → refined（工程师精修并验证后）；ref",
           "keywords": [
@@ -140188,8 +140188,8 @@
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 160,
-          "endLine": 183,
+          "startLine": 161,
+          "endLine": 184,
           "tokens": 317,
           "summary": "",
           "keywords": [
@@ -140201,8 +140201,8 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 162,
-          "endLine": 170,
+          "startLine": 163,
+          "endLine": 171,
           "tokens": 107,
           "summary": "tools/scripts/level-face-review.mjs",
           "keywords": [
@@ -140217,8 +140217,8 @@
         {
           "anchor": "§允许修改",
           "level": 3,
-          "startLine": 171,
-          "endLine": 175,
+          "startLine": 172,
+          "endLine": 176,
           "tokens": 46,
           "summary": "package.json（仅根 test 脚本追加 node --test 的 tools/scripts/level-",
           "keywords": [
@@ -140233,8 +140233,8 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 176,
-          "endLine": 183,
+          "startLine": 177,
+          "endLine": 184,
           "tokens": 146,
           "summary": "⛔ 任何 games/beads/design/levels/singles/*.json / chapters/*.j",
           "keywords": [
@@ -140249,8 +140249,8 @@
         {
           "anchor": "§5 Out of Scope（明确不做）",
           "level": 2,
-          "startLine": 184,
-          "endLine": 192,
+          "startLine": 185,
+          "endLine": 193,
           "tokens": 178,
           "summary": "❌ 不修改现有 207 关的 pattern / misplaced / time / pricing（不还原单豆、不吞",
           "keywords": [
@@ -140265,9 +140265,9 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 193,
-          "endLine": 224,
-          "tokens": 723,
+          "startLine": 194,
+          "endLine": 225,
+          "tokens": 751,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -140278,8 +140278,8 @@
         {
           "anchor": "§Scenario: 正常生成 207 关审阅页",
           "level": 3,
-          "startLine": 195,
-          "endLine": 198,
+          "startLine": 196,
+          "endLine": 199,
           "tokens": 131,
           "summary": "WHEN 在仓库根执行 node tools/scripts/level-face-review.mjs --out=t",
           "keywords": [
@@ -140294,24 +140294,24 @@
         {
           "anchor": "§Scenario: 豆面与错位盘渲染数据",
           "level": 3,
-          "startLine": 199,
-          "endLine": 202,
-          "tokens": 125,
-          "summary": "WHEN 生成后检查 L00001（demo 色板）与 L00012（palette: 'artkal-s' + pal",
+          "startLine": 200,
+          "endLine": 203,
+          "tokens": 153,
+          "summary": "WHEN 生成后检查 L00102（demo 色板，无 palette slug；此类共 37 关）与 L00012（p",
           "keywords": [
             "Scenario",
             "WHEN",
-            "L00001",
+            "L00102",
             "demo",
-            "L00012",
-            "palette"
+            "palette",
+            "slug"
           ]
         },
         {
           "anchor": "§Scenario: 台账预载与摘要",
           "level": 3,
-          "startLine": 203,
-          "endLine": 206,
+          "startLine": 204,
+          "endLine": 207,
           "tokens": 101,
           "summary": "WHEN 传入 --ledger=<tmp>/face-review.json，其中 L00001 为 confirme",
           "keywords": [
@@ -140326,8 +140326,8 @@
         {
           "anchor": "§Scenario: 边界 / 空状态 / 越界输入",
           "level": 3,
-          "startLine": 207,
-          "endLine": 214,
+          "startLine": 208,
+          "endLine": 215,
           "tokens": 145,
           "summary": "WHEN 台账文件不存在",
           "keywords": [
@@ -140341,8 +140341,8 @@
         {
           "anchor": "§Scenario: 异常状态",
           "level": 3,
-          "startLine": 215,
-          "endLine": 220,
+          "startLine": 216,
+          "endLine": 221,
           "tokens": 70,
           "summary": "WHEN 台账 JSON 语法非法或非对象",
           "keywords": [
@@ -140355,8 +140355,8 @@
         {
           "anchor": "§Scenario: 测试与全量门禁",
           "level": 3,
-          "startLine": 221,
-          "endLine": 224,
+          "startLine": 222,
+          "endLine": 225,
           "tokens": 82,
           "summary": "WHEN 执行 node --test tools/scripts/level-face-review.test.mjs",
           "keywords": [
