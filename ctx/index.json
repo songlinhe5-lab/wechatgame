@@ -34151,6 +34151,95 @@
       ]
     },
     {
+      "path": "games/beads/design/levels/face-review.md",
+      "tokens": 1096,
+      "lines": 56,
+      "sha256": "e5c07c1de0d0e157723b5219bb07e18673c8963060585c2c0b98205b2308127f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§关卡豆面确认 → 单关反馈精修 SOP（WXG-T-1322）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 57,
+          "tokens": 1077,
+          "summary": "背景裁定（2026-12-16，用户）：单豆（孤点）不再全库一刀切清除，改为逐关体验后单关反馈调整。",
+          "keywords": [
+            "SOP",
+            "WXG",
+            "关卡豆面确认",
+            "单关反馈精修"
+          ]
+        },
+        {
+          "anchor": "§1 生成审阅页与反馈闭环",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 17,
+          "tokens": 182,
+          "summary": "",
+          "keywords": [
+            "生成审阅页与",
+            "反馈闭环"
+          ]
+        },
+        {
+          "anchor": "§2 状态机",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 29,
+          "tokens": 127,
+          "summary": "",
+          "keywords": [
+            "状态机"
+          ]
+        },
+        {
+          "anchor": "§3 单关精修九步",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 45,
+          "tokens": 471,
+          "summary": "1. 判读：node tools/scripts/lib/pattern-legibility.mjs --report",
+          "keywords": [
+            "node",
+            "tools",
+            "scripts",
+            "lib",
+            "pattern",
+            "legibility"
+          ]
+        },
+        {
+          "anchor": "§4 禁止项",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 53,
+          "tokens": 131,
+          "summary": "⛔ 全池批量吞孤点 / 批量修复 / 自动精修（本单需求即由此反转）。",
+          "keywords": [
+            "禁止项"
+          ]
+        },
+        {
+          "anchor": "§5 台账 schema",
+          "level": 2,
+          "startLine": 54,
+          "endLine": 57,
+          "tokens": 49,
+          "summary": "见 production/specs/beads-level-face-review/spec.md §3.1（Face",
+          "keywords": [
+            "§3.1",
+            "schema",
+            "production",
+            "specs",
+            "beads",
+            "level"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/levels/levels-spec.md",
       "tokens": 46028,
       "lines": 1010,
@@ -139842,7 +139931,7 @@
       "path": "production/specs/beads-level-face-review/checklist.md",
       "tokens": 840,
       "lines": 32,
-      "sha256": "8d91e6515a9c181d63fd60bd953e645bd22b87161fe6c02402b7820c8e20c13f",
+      "sha256": "d2ecbc7cb56b8b0eae27891ebcc394ac55daf6f14d8104c0cf30b6abb5da7529",
       "tier": "normal",
       "sections": [
         {
@@ -139867,7 +139956,7 @@
           "startLine": 5,
           "endLine": 11,
           "tokens": 233,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰任何关卡 JSON / 游戏源码 ",
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（无越界修改、未触碰任何关卡 JSON / 游戏源码 ",
           "keywords": [
             "§4",
             "spec",
@@ -139881,7 +139970,7 @@
           "startLine": 12,
           "endLine": 17,
           "tokens": 122,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -139897,7 +139986,7 @@
           "startLine": 18,
           "endLine": 24,
           "tokens": 181,
-          "summary": "[ ] 测试文件真实断言了正常路径（207 关/色值/台账预载）、边界（台账缺失、未知/缺失 uid、非法 status",
+          "summary": "[x] 测试文件真实断言了正常路径（207 关/色值/台账预载）、边界（台账缺失、未知/缺失 uid、非法 status",
           "keywords": [
             "uid",
             "status",
@@ -139911,7 +140000,7 @@
           "startLine": 25,
           "endLine": 28,
           "tokens": 101,
-          "summary": "[ ] 本单为工程审阅工具，不改游戏 UI 几何/颜色/渲染流 ⇒ 无需 ui-golden-capture.ts / ",
+          "summary": "[x] 本单为工程审阅工具，不改游戏 UI 几何/颜色/渲染流 ⇒ 无需 ui-golden-capture.ts / ",
           "keywords": [
             "golden",
             "capture",
@@ -140285,7 +140374,7 @@
       "path": "production/specs/beads-level-face-review/tasks.md",
       "tokens": 1971,
       "lines": 64,
-      "sha256": "6bfb63bd8812b2f28a669938b110c6ee7a77609e0dad709a36d6884633482fe9",
+      "sha256": "2de1c6846bde13385209e966348e61616f78b34f8d4bcad105c666e762c81839",
       "tier": "normal",
       "sections": [
         {
@@ -140326,7 +140415,7 @@
           "startLine": 15,
           "endLine": 50,
           "tokens": 1472,
-          "summary": "[ ] Task 1: 生成器数据层 tools/scripts/level-face-review.mjs",
+          "summary": "[x] Task 1: 生成器数据层 tools/scripts/level-face-review.mjs",
           "keywords": [
             "Tasks",
             "Task",
