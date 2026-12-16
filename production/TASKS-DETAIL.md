@@ -17211,3 +17211,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **红线**：⛔ 改未反馈关、⛔ 手改 `levels-data.ts`、⛔ 调门限、swaps 保持 `[]`；每约 5 关 commit+push 一次。
 - **验收**：25 关全 refined 后重生成审阅页交用户复核（refined→confirmed 由用户裁定）。
 - **交付（2026-12-16）**：C1 25 关分 5 批全部精修完成并推送——批1 `773a34d98`（L00003/L00005/L00016/L00082/L00089）、批2 `573df5b67`（L00091/L00102/L00103/L00105/L00106/L00109）、批3 `82aa79389`（L00107/L00118/L00120/L00121/L00122）、批4 `13beeece6`（L00130/L00152/L00164/L00167/L00175）、批5 `63b472999`（L00194/L00199/L00202/L00203）。每关：参数化生成器重画几何 → `apply.mjs` 甲档配平（K-222 守恒自检）→ T1–T7 判读 fails=[] → `beads-bot --patch` 重定价 → 台账置 refined；批尾 `levels:sync`/`levels:check`/`framework:sync`/`verify` 27 项全 PASS（批4 中 L00167 触门禁⑩ tier1 N≥220 ⇒ 放大弓部至 224；批5 中 L00203 触门禁⑫ 对 L00204 跃迁 >2× ⇒ 整体缩档 N=284/t2=104）。审阅页已重生成（`temp/level-face-review/index.html`，refined 25 / issue 90）。**90 关生图批（B 13 / C2 62 / D 4 / E 11）待用户复核 C1 并拍板 E 桶题材后启动。**
+
+## WXG-T-1325
+
+- **名称**：90 关豆面重新生图批次（B13/C2 62/D4/E11）· **状态**：📦 **交接包就绪（2026-12-16，规划端 Trae）**
+- **背景**：WXG-T-1324 C1 桶 25 关本地精修完成后，用户令「如需生图批次请规划任务，我需要在别的 IDE 处理」。剩余 90 关全部需重新生图（分诊见 `games/beads/design/levels/review/issue-triage.md`）。
+- **交接三件套**：`production/specs/beads-level-face-regen/{spec.md,tasks.md,checklist.md}`——执行端按 `wxgame-handoff-exec` 承接：spec §2 管线（`wxgame-bead-level-gen` 双通路 → 128×128 量化出豆 → derangeCell 甲档写回 + K-222 守恒 → T1–T7 全绿 → beads-bot 重定价 → 台账 refined）、§3 单关硬约束（base∈[10,64]、tier N 区间真源 `tuning/gameplay.ts`、门禁⑥⑫）、§3.3 mandala 5 关金样四步联动（L00002/4/6/7/8，含 L00004 系规划时新识别——其在 A00 前 9 关金样区）、§4 E 桶题材推荐表（每关 2–3 候选带首选，候用户 T0 拍板）、§5 分批表 R0–R12、§7 提交纪律、§8 白名单、§9 验收证据。
+- **判例登记**：14:30 用户导出的 `face-review.json` 早于批1 推送（16:09），25 关 note 为原文无新增——判定为精修前旧草稿，不作打回依据；用户确认将复核后重新导出，打回项走 tasks.md Review Fix Queue。
+- **验收**：R12 收尾后台账 issue=0 / refined=115，审阅页重生成交用户复核。

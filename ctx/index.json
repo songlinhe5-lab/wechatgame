@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4594,
       "lines": 149,
-      "sha256": "b610deccc0d0eb6a9b0aa37184004f41b72939758976a1e11fc2318e70f31775",
+      "sha256": "f16ed099adf0db6a65f2021f6757ba950484d476e993362e3ddf57848fe68f16",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 619684 17213 normal",
+          "summary": "1 production/TASKS-DETAIL.md 620123 17221 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "38ce305a4d4350539c48b29c213af1f3a661701e3648743e925a6d409d6114d8",
+      "sha256": "ec954d97d4e9128e52655dc84aa8f4efa994962b781426e3aaba69434ee1f215",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 596 行 / 190842 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 597 行 / 191175 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+597 · §待排（backlog，无号，立项时领取…=567+31",
+          "summary": "§WXG 任务台账（SSOT）=1+598 · §待排（backlog，无号，立项时领取…=568+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17213 行 / 619684 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17221 行 / 620123 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17214 · §WXG-T-1313=17059+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17222 · §WXG-T-1314=17067+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -82076,17 +82076,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 619684,
-      "lines": 17213,
-      "sha256": "a9fb0c3472652f41bc0d828c22aed8d03ecd00b1a268b7e0290e8e32e9e574e6",
+      "tokens": 620123,
+      "lines": 17221,
+      "sha256": "8859872635501729dcf3ecd830847acb086edaed4671b96d38e9d3ecf23966de",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17214,
-          "tokens": 619667,
+          "endLine": 17222,
+          "tokens": 620106,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103226,22 +103226,35 @@
             "WXG",
             "issue"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1325",
+          "level": 2,
+          "startLine": 17215,
+          "endLine": 17222,
+          "tokens": 436,
+          "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：📦 交接包就绪（2026-12-16，规划",
+          "keywords": [
+            "WXG",
+            "B13",
+            "E11"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 190842,
-      "lines": 596,
-      "sha256": "bfdacc7d03c99ffcb719dd6bbfd91e7ead376e68826a040759ded97ffb09cfe0",
+      "tokens": 191175,
+      "lines": 597,
+      "sha256": "567ea2d2cb38aaa7022b19a67020568703496f8d1b18add0d55a8f0485f3810f",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 597,
-          "tokens": 190833,
+          "endLine": 598,
+          "tokens": 191166,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -103254,8 +103267,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 567,
-          "endLine": 597,
+          "startLine": 568,
+          "endLine": 598,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -140039,6 +140052,481 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-regen/checklist.md",
+      "tokens": 706,
+      "lines": 40,
+      "sha256": "6cbf5d170fcec2d60bbbe223d93e47a0f293cae9059935092055453986ae5cce",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 41,
+          "tokens": 691,
+          "summary": "",
+          "keywords": [
+            "checklist",
+            "WXG",
+            "关生图批验收"
+          ]
+        },
+        {
+          "anchor": "§A. 逐关卡（每关写回后必过，任一不过 ⛔ 不得进台账）",
+          "level": 2,
+          "startLine": 3,
+          "endLine": 13,
+          "tokens": 211,
+          "summary": "[ ] 盘形：rows === cols === base ∈ [10,64]；pattern 行数/行宽与字段一致",
+          "keywords": [
+            "rows",
+            "cols",
+            "base",
+            "pattern",
+            "逐关卡",
+            "每关写回后必"
+          ]
+        },
+        {
+          "anchor": "§B. R1 批附加（金样区 L00002/4/6/7/8）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 20,
+          "tokens": 106,
+          "summary": "[ ] difficulty.test.ts EXPECT_DI + 主序已重录",
+          "keywords": [
+            "L00002",
+            "difficulty",
+            "test",
+            "EXPECT_DI",
+            "批附加",
+            "金样区"
+          ]
+        },
+        {
+          "anchor": "§C. 批尾（每批一次）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 108,
+          "summary": "[ ] pnpm run levels:sync && pnpm run levels:check 绿",
+          "keywords": [
+            "pnpm",
+            "run",
+            "levels",
+            "sync",
+            "check",
+            "批尾"
+          ]
+        },
+        {
+          "anchor": "§D. 收尾（R12）",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 35,
+          "tokens": 119,
+          "summary": "[ ] 审阅页重生成：temp/level-face-review/index.html，台账分布 issue=0 / ",
+          "keywords": [
+            "R12",
+            "temp",
+            "level",
+            "face",
+            "review",
+            "index"
+          ]
+        },
+        {
+          "anchor": "§E. 红线速查",
+          "level": 2,
+          "startLine": 36,
+          "endLine": 41,
+          "tokens": 85,
+          "summary": "⛔ 改 confirmed/refined 未打回关 · ⛔ 手改 levels-data.ts/chapters/*.",
+          "keywords": [
+            "confirmed",
+            "refined",
+            "levels",
+            "data",
+            "chapters",
+            "红线速查"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-regen/spec.md",
+      "tokens": 2621,
+      "lines": 124,
+      "sha256": "a275e682145e5c83e1b4774e1ec7a2e53ee95501b3943825ab7cc78ab6466a1b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§spec — 90 关豆面重新生图批次（WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 125,
+          "tokens": 2604,
+          "summary": "交接包（wxgame-handoff-exec 执行端专用）。规划端：Trae（WXG-T-1324 收尾会话，2026",
+          "keywords": [
+            "spec",
+            "WXG",
+            "wxgame",
+            "handoff",
+            "exec",
+            "Trae"
+          ]
+        },
+        {
+          "anchor": "§1 背景与范围",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 19,
+          "tokens": 254,
+          "summary": "台账 games/beads/design/levels/review/face-review.json：confirm",
+          "keywords": [
+            "§1",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "review"
+          ]
+        },
+        {
+          "anchor": "§2 生图管线（逐关，正本 = skill `wxgame-bead-level-gen`）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 33,
+          "tokens": 415,
+          "summary": "1. 选材/提示词：按台账 note + 章节风格写生图提示词（E 桶用 §4 拍板后的新物品名）。",
+          "keywords": [
+            "wxgame-bead-level-gen",
+            "§2",
+            "§4",
+            "skill",
+            "wxgame",
+            "bead"
+          ]
+        },
+        {
+          "anchor": "§3 单关硬约束契约（每关写回前逐条核）",
+          "level": 2,
+          "startLine": 34,
+          "endLine": 64,
+          "tokens": 707,
+          "summary": "",
+          "keywords": [
+            "§3",
+            "单关硬约束契",
+            "每关写回前逐",
+            "条核"
+          ]
+        },
+        {
+          "anchor": "§3.1 盘与色",
+          "level": 3,
+          "startLine": 36,
+          "endLine": 43,
+          "tokens": 169,
+          "summary": "rows === cols === base（换盘后同步改 rows/cols 字段）；base ∈ [10, 64]（",
+          "keywords": [
+            "§3.1",
+            "rows",
+            "cols",
+            "base",
+            "盘与色"
+          ]
+        },
+        {
+          "anchor": "§3.2 门禁联动（levels:check 会拦）",
+          "level": 3,
+          "startLine": 44,
+          "endLine": 48,
+          "tokens": 113,
+          "summary": "⑥ G6：同类关 DI 严格递增——改后与同章同类关撞车时微调图案（±几颗）错开。",
+          "keywords": [
+            "§3.2",
+            "levels",
+            "check",
+            "门禁联动",
+            "会拦"
+          ]
+        },
+        {
+          "anchor": "§3.3 金样联动（mandala 前 9 关内 5 关触发：L00002/4/6/7/8，⚠️ 高危）",
+          "level": 3,
+          "startLine": 49,
+          "endLine": 56,
+          "tokens": 247,
+          "summary": "这 5 关在 A00 前 9 关金样区（L00002/6/7/8 属 B 桶、L00004 属 C2 桶）：改盘后必须",
+          "keywords": [
+            "§3.3",
+            "mandala",
+            "L00002",
+            "A00",
+            "L00004",
+            "金样联动"
+          ]
+        },
+        {
+          "anchor": "§3.4 B 桶放大基线（建议值，执行端可按判读微调）",
+          "level": 3,
+          "startLine": 57,
+          "endLine": 64,
+          "tokens": 109,
+          "summary": "L00002/L00006/L00007/L00008 13x10 / 11x14 / 8x14 / 12x11（N 6",
+          "keywords": [
+            "§3.4",
+            "L00002",
+            "L00006",
+            "L00007",
+            "L00008",
+            "x10"
+          ]
+        },
+        {
+          "anchor": "§4 E 桶题材推荐表（**[TODO-用户拍板]**，每关首选 ★）",
+          "level": 2,
+          "startLine": 65,
+          "endLine": 80,
+          "tokens": 340,
+          "summary": "L00031 A03 深海湾 海马 ★水母（伞盖+垂须）／河豚／海星",
+          "keywords": [
+            "§4",
+            "TODO",
+            "L00031",
+            "A03",
+            "桶题材推荐表",
+            "用户拍板"
+          ]
+        },
+        {
+          "anchor": "§5 分批表（每批 ≤10 关；批尾必跑 §6 门禁）",
+          "level": 2,
+          "startLine": 81,
+          "endLine": 92,
+          "tokens": 172,
+          "summary": "R0 E 桶题材拍板门（用户） 11 关物品名锁定",
+          "keywords": [
+            "§5",
+            "§6",
+            "分批表",
+            "每批",
+            "批尾必跑",
+            "门禁"
+          ]
+        },
+        {
+          "anchor": "§6 批尾与收尾门禁（每批一次）",
+          "level": 2,
+          "startLine": 93,
+          "endLine": 101,
+          "tokens": 71,
+          "summary": "",
+          "keywords": [
+            "§6",
+            "批尾与收尾门",
+            "每批一次"
+          ]
+        },
+        {
+          "anchor": "§7 提交纪律（每批 commit+push）",
+          "level": 2,
+          "startLine": 102,
+          "endLine": 107,
+          "tokens": 127,
+          "summary": "git commit --only <§3/§8 白名单路径>——工作树存在并发脏文件（games/beads/pack",
+          "keywords": [
+            "§7",
+            "§3",
+            "§8",
+            "commit",
+            "push",
+            "git"
+          ]
+        },
+        {
+          "anchor": "§8 文件白名单（执行端可写范围）",
+          "level": 2,
+          "startLine": 108,
+          "endLine": 117,
+          "tokens": 201,
+          "summary": "games/beads/design/levels/singles/<90 关 uid>.json",
+          "keywords": [
+            "§8",
+            "games",
+            "beads",
+            "design",
+            "levels",
+            "singles"
+          ]
+        },
+        {
+          "anchor": "§9 验收证据（每批回报必附）",
+          "level": 2,
+          "startLine": 118,
+          "endLine": 125,
+          "tokens": 93,
+          "summary": "1. 每关 legibility fails=[] 输出行 + N/C/tier/base 读数；",
+          "keywords": [
+            "§9",
+            "legibility",
+            "fails",
+            "tier",
+            "base",
+            "验收证据"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-level-face-regen/tasks.md",
+      "tokens": 1069,
+      "lines": 61,
+      "sha256": "f5e533fe333afa6c00a75cb23f808fe5b3c60c6e56da59ce9f8671766a41e356",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§tasks — 90 关豆面重新生图批次（WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 62,
+          "tokens": 1052,
+          "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
+          "keywords": [
+            "tasks",
+            "WXG",
+            "wxgame",
+            "handoff",
+            "exec",
+            "IDE"
+          ]
+        },
+        {
+          "anchor": "§前置",
+          "level": 2,
+          "startLine": 6,
+          "endLine": 9,
+          "tokens": 54,
+          "summary": "[ ] T0 · E 桶题材拍板门（用户）：向用户呈报 spec §4 推荐表，锁定 11 个新物品名。未拍板前 R11",
+          "keywords": [
+            "§4",
+            "spec",
+            "R11",
+            "前置"
+          ]
+        },
+        {
+          "anchor": "§R1 · mandala 金样区 5 关（⚠️ spec §3.3 四步联动必做）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 19,
+          "tokens": 147,
+          "summary": "[ ] L00002 小花｜B 放大盘（13x10→22x22）",
+          "keywords": [
+            "§3.3",
+            "mandala",
+            "spec",
+            "L00002",
+            "x10",
+            "x22"
+          ]
+        },
+        {
+          "anchor": "§R2 · B 桶其余 9 关（同题材放大盘）",
+          "level": 2,
+          "startLine": 20,
+          "endLine": 26,
+          "tokens": 118,
+          "summary": "[ ] L00013 向日葵（22→26）｜L00015 玫瑰（20→24）｜L00090 拱桥（26→30，桥面弧形）",
+          "keywords": [
+            "L00013",
+            "L00015",
+            "L00090",
+            "桶其余",
+            "同题材放大盘"
+          ]
+        },
+        {
+          "anchor": "§R3–R9 · C2 桶 57 关（同题材重画，按章分批，每批 ≤10）",
+          "level": 2,
+          "startLine": 27,
+          "endLine": 37,
+          "tokens": 225,
+          "summary": "[ ] R3：L00018 / 21 / 22 / 24 / 27 / 35 / 36（A01–A03，7 关）",
+          "keywords": [
+            "L00018",
+            "A01",
+            "A03",
+            "同题材重画",
+            "按章分批",
+            "每批"
+          ]
+        },
+        {
+          "anchor": "§R10 · D 桶 4 关（用户明言重做）",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 69,
+          "summary": "[ ] L00093 灯笼（样子对，重做提质感）｜L00124 太阳（现效果不行，全新）｜L00179 画卷（中间图案更",
+          "keywords": [
+            "R10",
+            "L00093",
+            "L00124",
+            "L00179",
+            "用户明言重做"
+          ]
+        },
+        {
+          "anchor": "§R11 · E 桶 11 关（T0 拍板后，按新题材生图）",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 47,
+          "tokens": 52,
+          "summary": "[ ] L00031 / 52 / 95 / 98 / 104 / 141 / 151 / 156 / 163 / 18",
+          "keywords": [
+            "R11",
+            "L00031",
+            "拍板后",
+            "按新题材生图"
+          ]
+        },
+        {
+          "anchor": "§R12 · 收尾",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 56,
+          "tokens": 129,
+          "summary": "[ ] node tools/scripts/level-face-review.mjs 重生成审阅页（issue 应 ",
+          "keywords": [
+            "R12",
+            "node",
+            "tools",
+            "scripts",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 57,
+          "endLine": 62,
+          "tokens": 77,
+          "summary": "（用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：T-Fix-NN P级 uid 现象",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "refined",
+            "WXG",
+            "uid"
           ]
         }
       ]
