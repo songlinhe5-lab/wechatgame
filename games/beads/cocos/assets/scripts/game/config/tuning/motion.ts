@@ -729,6 +729,22 @@ export const IDLE_HINT_REPEAT_MS = 20000;
 export const IDLE_HINT_MAX_COLORS = 3;
 /** 静止蓝环透明度（`reduceMotion` 用同一值，不另做呼吸）。 */
 export const IDLE_HINT_ALPHA = 0.85;
+/** 静止蓝环线宽（强档；与 `drawStateRing` 默认同值，显式成常量供弱档对比）。 */
+export const IDLE_HINT_LINEWIDTH = 2;
+
+/* ─────────────────────────────────────────────────────────────────────
+ * [WXG-T-1319] 闲置提示两级渐强：无选中累计 4s 先出**弱档**低α细环（弱化大面积
+ * 提示、防断心流，看不清错豆时仍是引导），到现役阈值（10s / 残局 3.5s）升**强档**
+ * （复用同一锁存 picks，⛔ 不重挑）。弱档只在默认 10s 档前生效：点空罚时 20s 档
+ * 不插弱环；残局 3.5s < 4s ⇒ 天然跳过弱档直出强。同 `IDLE_HINT_*` 判例（K-052）：
+ * 只决定环何时/以何形态出现 ⇒ 落 `tuning`，⛔ 不进 `systems-index §3`。
+ */
+/** 弱档触发时长（ms）。 */
+export const IDLE_HINT_WEAK_DELAY_MS = 4000;
+/** 弱档蓝环透明度（强档 `IDLE_HINT_ALPHA` 的弱化档）。 */
+export const IDLE_HINT_WEAK_ALPHA = 0.3;
+/** 弱档蓝环线宽（强档一半）。 */
+export const IDLE_HINT_WEAK_LINEWIDTH = 1;
 
 /* ─────────────────────────────────────────────────────────────────────
  * [WXG-T-1149 · TODO-FLOW-04] 非阻塞分路径轻抛微弧飞入。

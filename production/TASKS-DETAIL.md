@@ -17125,6 +17125,17 @@ tick 18.1  引 3.5  空 16.4 ms
 - **同步与验证**：`framework:sync` Cocos 镜像同步（写入 4 件）；`pnpm run verify` **26/26 PASS**；`tsc --noEmit`、beads vitest 全量、`levels:check`、`check:links`、`check:frozen-values`、`check-architecture`、`check:assets`、`check:tasks`、tools + studio node --test 全绿。
 - **上线前待办**：`TELEMETRY_ENDPOINT` 填 VPS 基址 + 微信后台 request 合法域名白名单加该 HTTPS 域名（已告知主理人，属发布配置项）。
 
+## WXG-T-1319
+
+- **背景**：用户反馈闲置错豆提示大面积（α 0.85 粗蓝环）过强、易断心流；希望弱化提示，但玩家看不清哪里有错豆时仍有引导。拍板：两级渐强——弱 4s 低α细蓝环 → 强沿用现役 10s/20s/残局 3.5s 阈值。
+- **实现（`_idleTier` 0/1/2，零分配标量）**：`_stepIdleHint` 无选中腿拆两档——累计越 `IDLE_HINT_WEAK_DELAY_MS`（4s，仅默认 10s 档）先 `pickIdleHints` 锁存 tier=1 并**继续累加**；越 `need`（10s / 残局 3.5s）tier=2，弱档已锁存 ⇒ **只升档不重挑**（S4 同判据）；tier=2 后不再累加（原锁存语义）。弱档无可提示组 ⇒ 不归零继续攒（不扰动强档时序）。残局 3.5s < 4s ⇒ 天然跳过弱档直出强；点空罚时 20s 档不插弱环（防骚扰）。选中 / 离开 playing / 点空结算 ⇒ `_idleTier` 随 `_resetIdleHint` / `_settleIdleTap` 归 0。
+- **常量（`tuning/motion.ts`，K-052 表现层判例，不进 §3）**：`IDLE_HINT_WEAK_DELAY_MS=4000`、`IDLE_HINT_WEAK_ALPHA=0.3`、`IDLE_HINT_WEAK_LINEWIDTH=1`、`IDLE_HINT_LINEWIDTH=2`（强档显式化，与 `drawStateRing` 默认同值）。
+- **快照链**：新增布尔 `idleHintStrong`（game getter `_idleTier===2` → projection src → `state.ts` 字段 + 默认 false → play 片 `snapshot-shards.ts`）；投影只在 `idleCount>0` 时置真（全出带 ⇒ 无图元）。默认帧零新增图元 ⇒ 金样零漂移（mask:diff PASS 佐证）。
+- **绘制**：`play-page.ts` `drawGrid` / `drawTray` 各帧两三元算 `idleA/idleLw`，盘面空格环、盘面珠环、托盘组首环三处按档位传 α/线宽（`drawStateRing` 既有 lineWidth 参，`DENIED_RING_LINEWIDTH` 判例）。
+- **测试**：`idle-hint.test.ts` S1 改两档断言（3.9s 无环 / 4.2s 弱环 α=0.3 且强环 0 / 10.1s 同 picks 升强）+ S1b 残局直强新例 + S2 罚时档 4.1s 不插弱环；`flow-hint-core.test.ts` 「>6 颗 10s 档」例适配两档语义（9.9s 弱锁存、10.1s 升强）。
+- **镜像**：`pnpm run framework:sync` 写入 6 件；`framework:sync:check` 绿。
+- **验证**：定向 73 例全绿；`pnpm run verify` 26/26 PASS（含 test 全量、check:tasks、cocos:check）。
+
 ## WXG-T-1318
 
 - **背景**：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」）不明确。

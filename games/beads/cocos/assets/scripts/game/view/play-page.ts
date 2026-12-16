@@ -62,6 +62,9 @@ import {
     GROUP_LAND_DROP_PX,
     HINT_PULSE_MS,
     IDLE_HINT_ALPHA,
+    IDLE_HINT_LINEWIDTH,
+    IDLE_HINT_WEAK_ALPHA,
+    IDLE_HINT_WEAK_LINEWIDTH,
     MENU_PLACEMENT,
     MENU_TEXTURES,
     MENU_TOPBAR_ICON_D,
@@ -1424,6 +1427,9 @@ function drawGrid(
     const blockRingA = blockCueOn ? focusBlockRingAlpha(snap.pulseClock, snap.reduceMotion) : 0;
     // [WXG-T-1173 · spec §3.5] 闲置锁存帧：蓝环与同色呼吸环不同时给（呼吸环优先）。
     const idleLatched = snap.idleHintCount > 0;
+    // [WXG-T-1319] 两级渐强：弱档低α细环（防断心流），强档现役 α/线宽。每帧两三元、零分配。
+    const idleA = snap.idleHintStrong ? IDLE_HINT_ALPHA : IDLE_HINT_WEAK_ALPHA;
+    const idleLw = snap.idleHintStrong ? IDLE_HINT_LINEWIDTH : IDLE_HINT_WEAK_LINEWIDTH;
     /**
      * 抬起量的等比因子（**盘面与托盘同一式**，T-244 十三批④）⇒ 理据与负面后果见
      * `selectLiftScale` 函数注（本行不再重列，⛔ 两处各写一遍就是本批要收掉的东西）。
@@ -1590,7 +1596,7 @@ function drawGrid(
                 }
                 // [WXG-T-1173 · spec §3.5] 闲置代表珠 = 空格（边缘情形）⇒ 同画静止蓝环。
                 if (idleBoard) {
-                    drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, IDLE_HINT_ALPHA);
+                    drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, idleA, idleLw);
                 }
                 // GAP-04 `wrong`：danger 描边**单次脉冲**（与抖动同格同帧，WXG-T-102/BD-29）。
                 if (isWrong) {
@@ -1992,10 +1998,10 @@ function drawGrid(
             if (snap.onboarding && i === snap.hintRow && j === snap.hintCol) {
                 drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, hintAlpha(snap.pulseClock, snap.reduceMotion));
             }
-            // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：静止蓝环（α 恒 `IDLE_HINT_ALPHA`，
-            // 不呼吸）叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
+            // [WXG-T-1173 · spec §3.5] 闲置代表珠（错位珠）：静止蓝环（强档 α 恒 `IDLE_HINT_ALPHA`，
+            // 不呼吸；[WXG-T-1319] 弱档 = 低α细环 `idleA/idleLw`）叠在珠体之上，与其余状态环同层；⛔ 不改 `dimMix` / `lift`。
             if (idleBoard) {
-                drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, IDLE_HINT_ALPHA);
+                drawStateRing(builder, bx, cy, snap.gridCell, palette.hintBlue, idleA, idleLw);
             }
         }
     }
@@ -2459,6 +2465,9 @@ function drawTray(
         forceVector: undefined,
     };
     builder.beginContainer(TRAY_SCOPE_ID);
+    // [WXG-T-1319] 闲置环两级渐强（与 `drawGrid` 同判据，每帧两三元、零分配）。
+    const idleA = snap.idleHintStrong ? IDLE_HINT_ALPHA : IDLE_HINT_WEAK_ALPHA;
+    const idleLw = snap.idleHintStrong ? IDLE_HINT_LINEWIDTH : IDLE_HINT_WEAK_LINEWIDTH;
     for (let idx = 0; idx < snap.traySlots.length; idx++) {
         const slot = snap.traySlots[idx]!;
         const row = Math.floor(idx / TRAY_COLS);
@@ -2695,7 +2704,7 @@ function drawTray(
         // [WXG-T-1173 · spec §3.5] 档① 代表 = 该色**组首槽**（有珠槽）⇒ 闲置静止蓝环，
         // 层序与引导环同位（珠与坑沿之上）。空槽分支不画：pick 只会指向持有珠的槽。
         if (idleTray) {
-            drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, IDLE_HINT_ALPHA);
+            drawStateRing(builder, cx, cy, TRAY_SLOT, palette.hintBlue, idleA, idleLw);
         }
         // [WXG-T-1146 §3.3] 可直清色的组首槽右上角暖白微光点（此刻点击即可落位清槽）；
         // 画在 rim / 珠之上（容器 Graphics 通道），相位未到（`tlHidden`）的珠不提前亮徽标。
