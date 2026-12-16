@@ -442,7 +442,7 @@ describe('§6-4 边界钳制、模式隔离与未达阈值拦截', () => {
     const l206 = LEVELS.find((l) => l.uid === 'L00206');
     expect(l206, 'L00206 在现行关表').toBeDefined();
     expect(l206!.time).toBe(449);
-    expect(calmSecondsFor(l206!.time, l206!.starTierK)).toBe(Math.round(l206!.time * CALM_MODE_TIME_MULTIPLIER));
+    expect(calmSecondsFor(l206!.time, l206!.starTierK)).toBe(539);
     expect(calmSecondsFor(l206!.time, l206!.starTierK)).toBe(Math.round(calmSecondsFor(l206!.time, l206!.starTierK)));
     expect(CALM_MODE_TIME_MULTIPLIER).toBe(1.2);
   });

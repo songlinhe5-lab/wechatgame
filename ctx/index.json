@@ -120406,9 +120406,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 2461,
+      "tokens": 2526,
       "lines": 18,
-      "sha256": "44e3bc07d2a5cef7f8d792995bccb991ce623a6233f72c679b63089d7243f25e",
+      "sha256": "9887295e138ab773ffa92c4cc008b2d8b84314a2404cff66d7c7841a508a969d",
       "tier": "normal",
       "sections": []
     },
@@ -140302,7 +140302,7 @@
       "path": "production/specs/beads-level-face-regen/tasks.md",
       "tokens": 2790,
       "lines": 79,
-      "sha256": "f57f7d9ca5efd1fef0d8bfb6176f3727f0fc84d8f804bb24efe7823bfdb8a472",
+      "sha256": "03558d1c8a2e6e71a2a6e7144439787043b9e9f7be332826412c3fadf7bc202a",
       "tier": "normal",
       "sections": [
         {
@@ -140478,7 +140478,7 @@
           "startLine": 74,
           "endLine": 80,
           "tokens": 845,
-          "summary": "[ ] T-Fix-06 ｜ P1 ｜ games/beads/design/levels/singles/L00181",
+          "summary": "[x] T-Fix-06 ｜ P1 ｜ games/beads/design/levels/singles/L00181",
           "keywords": [
             "wxgame",
             "handoff",

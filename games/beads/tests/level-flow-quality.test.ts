@@ -2,7 +2,7 @@
  * `[WXG-T-1168]` 全库心流质量常驻守卫（spec §6 S1–S3）。
  *
  * 三条腿：
- * ① **S1 近色红线**：T0/T1 全 134 关 `closePairs28 === 0`、全库新口径 198 关
+ * ① **S1 近色红线**：T0/T1 全 135 关 `closePairs28 === 0`、全库新口径 198 关
  *    `closePairs22 === 0` 且 `minDeltaE ≥ 22`；门禁⑪硬闸注入必 throw（即使 `strict:false`）；
  * ② **S2 碎点与守恒**：修复 4 关 `islandRatio ≤ islandCap`、`openingBlobs ≥ 2`、
  *    `validateBeadsLevel` 通过（pattern/misplaced 多重集守恒 K-222 的运行时证明）；
