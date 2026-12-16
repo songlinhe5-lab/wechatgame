@@ -17193,3 +17193,11 @@ tick 18.1  引 3.5  空 16.4 ms
 - **白名单要点**：新增上列脚本/文档/可选台账；修改 `package.json`（仅 root `test` 脚本追加一条）+ `production/TASKS*.md` + 本交接包 `tasks.md`/`checklist.md`；⛔ 禁止触碰任何 `singles/*.json`/`chapters`/`manifest`/`games/beads/src/**`/Cocos 镜像/`.meta`/金样/`systems-index §3`。
 - **执行端启动指令**：见 `production/specs/beads-level-face-review/tasks.md` 文首（按 `wxgame-handoff-exec` SOP 执行；收尾 `node --test tools/scripts/level-face-review.test.mjs` + `pnpm run verify`）。
 - **下一步（等执行端/用户）**：① 执行端按交接包落码并生成 `temp/level-face-review/index.html`；② 用户逐关浏览确认/标注问题并导出反馈 JSON（落 `games/beads/design/levels/review/face-review.json`）；③ 按 `face-review.md` 对 `issue` 关单关精修并复核。
+- **执行与复审结论（✅ 完成 2026-12-16）**：
+  - **交付**：`tools/scripts/level-face-review.mjs`（`loadFaceReviewModel` / `renderReviewHtml` / `runFaceReviewCli`；207 关单文件 HTML；色值同 `view/palette.ts::resolveInkHexes` 口径；T1–T7 复用 `pattern-legibility.mjs`）、`games/beads/design/levels/face-review.md`（SOP 九步 + 状态机 + 禁止项）、`tools/scripts/level-face-review.test.mjs`（node:test 9 例，覆盖 §6 正常/边界/异常）、根 `package.json` `test` 脚本追加一项。
+  - **反馈台账**：用户审阅导出落盘 `games/beads/design/levels/review/face-review.json`（schemaVersion 1，207 uid 升序；**confirmed 92 / issue 115 / pending 0 / refined 0**）。
+  - **盲审首轮**：FAIL（1×P1）——`PAGE_JS` 两处引用不存在的 `MODEL.ledger.generatedAt` 致草稿防陈旧守卫恒真 → 追加 `T-Fix-01`。
+  - **T-Fix-01 返工**：两处改 `MODEL.generatedAt` + 测试防回归断言；同时台账路径按用户拍板方案 A 由 `levels/face-review.json` 迁至 `levels/review/face-review.json`（原路径撞 `levels` 顶层仅 `manifest+palette` 门禁：`sync-levels-data.mjs --check` 与 `levels-dir-pipeline.test.ts` P1③），生成器默认路径/USAGE/spec/SOP/TASKS-DETAIL 同步。
+  - **盲审复审（`e0a6f6276..5e8c50562`）**：**PASS**（P2 非阻断：refined 态多一个「待确认」按钮、`--game` 非 beads 时品牌色板路径硬编码、非 ledger 读取失败文案统一）；复审中 `selftest:fast` 因并发任务 WXG-T-1323（`27cba52cd`）改 4 个被索引 `.md` 未重建 `ctx/index.json` 报红，已 `ctx:build` 修复后复跑 `verify` **27/27 PASS**。
+  - **门禁实测**：`node --test tools/scripts/level-face-review.test.mjs` 9/9；`pnpm run verify` 27 PASS / 0 WARN / 0 SKIP / 0 FAIL；`check:links`、`check:tasks` PASS；`levels:check` PASS。
+  - **未做（Out of Scope）**：未改任何关卡数据（`singles/*.json` 原样）、未做全池批修、未接 beads-studio；115 个 `issue` 关待用户逐批确认后按 `face-review.md` 单关精修。
