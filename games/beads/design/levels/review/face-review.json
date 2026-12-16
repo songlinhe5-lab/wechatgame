@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-16T08:48:38.356Z",
+  "updatedAt": "2026-12-16T11:24:47.000Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -54,9 +54,9 @@
       "updatedAt": "2026-12-16T05:37:43.437Z"
     },
     "L00013": {
-      "status": "issue",
-      "note": "提高一些base宽高",
-      "updatedAt": "2026-12-16T05:38:04.888Z"
+      "status": "refined",
+      "note": "提高一些base宽高；【生图 2026-12-16】Token Plan v2 放大 26×26，C=4 N=201 F=0 cleared=true（原色板重映射）",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00014": {
       "status": "confirmed",
@@ -64,9 +64,9 @@
       "updatedAt": "2026-12-16T05:40:16.791Z"
     },
     "L00015": {
-      "status": "issue",
-      "note": "看不出玫瑰效果，可以适当提升一些base",
-      "updatedAt": "2026-12-16T05:40:25.270Z"
+      "status": "refined",
+      "note": "看不出玫瑰效果，可以适当提升一些base；【生图 2026-12-16】Token Plan v1 放大 26×26（过门禁⑫），C=4 N=169 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00016": {
       "status": "refined",
@@ -439,9 +439,9 @@
       "updatedAt": "2026-12-16T08:01:59.847Z"
     },
     "L00090": {
-      "status": "issue",
-      "note": "桥面不是弧形，可能base不够",
-      "updatedAt": "2026-12-16T05:52:27.464Z"
+      "status": "refined",
+      "note": "桥面不是弧形，可能base不够；【生图 2026-12-16】Figma AI flare v2 放大 32×32，C=6 N=278 F=0 cleared=true（去近黑对）",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00091": {
       "status": "refined",
@@ -469,9 +469,9 @@
       "updatedAt": "2026-12-16T05:55:23.411Z"
     },
     "L00096": {
-      "status": "issue",
-      "note": "中国结特征不够明显，base可能不够",
-      "updatedAt": "2026-12-16T05:54:16.230Z"
+      "status": "refined",
+      "note": "中国结特征不够明显，base可能不够；【生图 2026-12-16】Figma AI flare v1 放大 26×26+结瓣平衡，C=4 N=156 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00097": {
       "status": "issue",
@@ -544,14 +544,14 @@
       "updatedAt": "2026-12-16T05:59:37.295Z"
     },
     "L00111": {
-      "status": "issue",
-      "note": "样子态差了，可能base太低了",
-      "updatedAt": "2026-12-16T05:59:42.227Z"
+      "status": "refined",
+      "note": "样子态差了，可能base太低了；【生图 2026-12-16】Figma AI flare v1 放大 26×26，C=5 N=183 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00112": {
-      "status": "issue",
-      "note": "base太低了，绘制粗糙",
-      "updatedAt": "2026-12-16T06:00:09.100Z"
+      "status": "refined",
+      "note": "base太低了，绘制粗糙；【生图 2026-12-16】Figma AI flare v1 放大 26×26，C=5 N=185 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00113": {
       "status": "issue",
@@ -574,9 +574,9 @@
       "updatedAt": "2026-12-16T06:00:50.320Z"
     },
     "L00117": {
-      "status": "issue",
-      "note": "base不够，看起来很粗糙",
-      "updatedAt": "2026-12-16T06:00:58.798Z"
+      "status": "refined",
+      "note": "base不够，看起来很粗糙；【生图 2026-12-16】Figma AI flare v1 放大 36×36+去近灰蓝对，C=9 N=402 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00118": {
       "status": "refined",
@@ -839,9 +839,9 @@
       "updatedAt": "2026-12-16T06:13:27.764Z"
     },
     "L00170": {
-      "status": "issue",
-      "note": "突出瓶子，花尺寸弄小点",
-      "updatedAt": "2026-12-16T06:13:47.391Z"
+      "status": "refined",
+      "note": "突出瓶子，花尺寸弄小点；【生图 2026-12-16】Figma AI flare v1 放大 40×40（过门禁⑫），C=9 N=466 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00171": {
       "status": "confirmed",
@@ -879,9 +879,9 @@
       "updatedAt": "2026-12-16T06:14:59.648Z"
     },
     "L00178": {
-      "status": "issue",
-      "note": "香炉上的香太小，不清楚",
-      "updatedAt": "2026-12-16T06:15:29.650Z"
+      "status": "refined",
+      "note": "香炉上的香太小，不清楚；【生图 2026-12-16】Figma AI flare v1 放大 34×34（粗香+去近色），C=6 N=342 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:24:47.000Z"
     },
     "L00179": {
       "status": "issue",

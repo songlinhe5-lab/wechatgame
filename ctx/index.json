@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4594,
       "lines": 149,
-      "sha256": "f16ed099adf0db6a65f2021f6757ba950484d476e993362e3ddf57848fe68f16",
+      "sha256": "b596cbc6450b73638c075e77751797583b12a24cc1dde131eacdecfd208e0509",
       "tier": "normal",
       "sections": [
         {
@@ -120391,17 +120391,17 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 33767,
-      "lines": 300,
-      "sha256": "2d2fcf275354dd92f79f9947fc6a932b2de83f4f023317ab710c5f5f35e0a193",
+      "tokens": 34209,
+      "lines": 301,
+      "sha256": "74ecd2366f7833a0abdc243229fe600f027dbe83426546b7eeb1696b10806be1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
           "level": 1,
           "startLine": 1,
-          "endLine": 301,
-          "tokens": 33751,
+          "endLine": 302,
+          "tokens": 34193,
           "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
           "keywords": [
             "Token",
@@ -120499,8 +120499,8 @@
           "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
           "level": 2,
           "startLine": 100,
-          "endLine": 301,
-          "tokens": 28242,
+          "endLine": 302,
+          "tokens": 28684,
           "summary": "清理前 3642 张 / temp 共 2.3 GB",
           "keywords": [
             "temp",
@@ -140386,9 +140386,9 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1069,
+      "tokens": 1078,
       "lines": 61,
-      "sha256": "f5e533fe333afa6c00a75cb23f808fe5b3c60c6e56da59ce9f8671766a41e356",
+      "sha256": "959fc2f083f3cac6d90143d148347ba1825b796dd4b89df65b11d043ae7c47cd",
       "tier": "normal",
       "sections": [
         {
@@ -140396,7 +140396,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 62,
-          "tokens": 1052,
+          "tokens": 1061,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140442,8 +140442,8 @@
           "level": 2,
           "startLine": 20,
           "endLine": 26,
-          "tokens": 118,
-          "summary": "[ ] L00013 向日葵（22→26）｜L00015 玫瑰（20→24）｜L00090 拱桥（26→30，桥面弧形）",
+          "tokens": 127,
+          "summary": "[x] L00013 向日葵（22→26）｜L00015 玫瑰（20→26，过门禁⑫）｜L00090 拱桥（26→32，",
           "keywords": [
             "L00013",
             "L00015",
