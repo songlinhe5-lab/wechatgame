@@ -438,17 +438,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4594,
-      "lines": 149,
-      "sha256": "b596cbc6450b73638c075e77751797583b12a24cc1dde131eacdecfd208e0509",
+      "tokens": 4554,
+      "lines": 148,
+      "sha256": "17cb93b11f308da2ddc1dc82032b9c324463fb900d0fa0e9b4f4fd67c0b0689c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 150,
-          "tokens": 4581,
+          "endLine": 149,
+          "tokens": 4541,
           "summary": "生成：2026-12-16 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -492,8 +492,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 124,
-          "tokens": 3088,
+          "endLine": 123,
+          "tokens": 3048,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -507,8 +507,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 125,
-          "endLine": 150,
+          "startLine": 124,
+          "endLine": 149,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "ec954d97d4e9128e52655dc84aa8f4efa994962b781426e3aaba69434ee1f215",
+      "sha256": "040448969727820f83cb47737f2f20492fb6cb07de2cb1cefaa0a1e5be825c2d",
       "tier": "normal",
       "sections": [
         {
@@ -120391,127 +120391,11 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 34209,
-      "lines": 301,
-      "sha256": "74ecd2366f7833a0abdc243229fe600f027dbe83426546b7eeb1696b10806be1",
+      "tokens": 256,
+      "lines": 2,
+      "sha256": "ff4a21b4024aaa81d22ae4525cc7b833a67dbd26de57533f727a4fe37c3d0cd3",
       "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§Token Plan 生图用量台账（建账 2026-11-01）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 302,
-          "tokens": 34193,
-          "summary": "本件只管「花了多少次、出了几张图、留在哪」，是追加型台账（按时间序加行，⛔ 不回改历史行）。",
-          "keywords": [
-            "Token",
-            "Plan",
-            "生图用量台账",
-            "建账"
-          ]
-        },
-        {
-          "anchor": "§1 三条口径（先统一，否则数字对不上）",
-          "level": 2,
-          "startLine": 9,
-          "endLine": 19,
-          "tokens": 232,
-          "summary": "调用次数 一次 HTTP 请求 = 一次 Credits 扣费（本仓一律 n=1，一次一张） 唯一能对账 Credits",
-          "keywords": [
-            "HTTP",
-            "Credits",
-            "三条口径",
-            "先统一",
-            "否则数字对不"
-          ]
-        },
-        {
-          "anchor": "§2 账目",
-          "level": 2,
-          "startLine": 20,
-          "endLine": 71,
-          "tokens": 4418,
-          "summary": "2026-11-07 关卡详情弹窗 V1 暖纸平台（风格作废） qwen-image-3.0-pro 1K 2 2 2 ",
-          "keywords": [
-            "qwen",
-            "image",
-            "pro",
-            "账目"
-          ]
-        },
-        {
-          "anchor": "§累计（截至 2026-11-01）",
-          "level": 3,
-          "startLine": 60,
-          "endLine": 71,
-          "tokens": 218,
-          "summary": "qwen-image-3.0-pro 11 11 7 11 × 0.25 = ≈2.75 元量级（1K 档价；2K 档另",
-          "keywords": [
-            "qwen",
-            "image",
-            "pro",
-            "累计",
-            "截至"
-          ]
-        },
-        {
-          "anchor": "§3 一处更正（建账时确诊，此前口径有误）",
-          "level": 2,
-          "startLine": 72,
-          "endLine": 77,
-          "tokens": 116,
-          "summary": "qwen-image-3.0-pro 的按量对照价应为 0.25 元/张（1K 档），此前口头报数时误取了 wan2.7",
-          "keywords": [
-            "qwen",
-            "image",
-            "pro",
-            "wan2",
-            "一处更正",
-            "建账时确诊"
-          ]
-        },
-        {
-          "anchor": "§4 追加规则（谁跑谁记，一轮一行）",
-          "level": 2,
-          "startLine": 78,
-          "endLine": 89,
-          "tokens": 327,
-          "summary": "1. 每批云图跑完，在本表追加一行（同批次多模型则多行），字段照表头，⛔ 不合并不同模型的行。",
-          "keywords": [
-            "追加规则",
-            "谁跑谁记",
-            "一轮一行"
-          ]
-        },
-        {
-          "anchor": "§5 复算方法（想自己核一遍时）",
-          "level": 2,
-          "startLine": 90,
-          "endLine": 99,
-          "tokens": 135,
-          "summary": "",
-          "keywords": [
-            "复算方法",
-            "想自己核一遍"
-          ]
-        },
-        {
-          "anchor": "§6 temp 生图存量（2026-11-01 清理一次，用户令「把 temp 里的生图都清理掉」）",
-          "level": 2,
-          "startLine": 100,
-          "endLine": 302,
-          "tokens": 28684,
-          "summary": "清理前 3642 张 / temp 共 2.3 GB",
-          "keywords": [
-            "temp",
-            "生图存量",
-            "清理一次",
-            "用户令",
-            "里的生图都清",
-            "理掉"
-          ]
-        }
-      ]
+      "sections": []
     },
     {
       "path": "production/qa/wan27-token-plan-20261101.md",
@@ -140385,9 +140269,9 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1089,
+      "tokens": 1121,
       "lines": 61,
-      "sha256": "32a617396e0fd3034b94799c0ad7ad92f29e4d1c778bc1e44837cc0500b84d55",
+      "sha256": "8fa660f97b331378ab9ec4ed15e26b6d90904aa137416c1ed850993c206681f7",
       "tier": "normal",
       "sections": [
         {
@@ -140395,7 +140279,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 62,
-          "tokens": 1072,
+          "tokens": 1104,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140484,8 +140368,8 @@
           "level": 2,
           "startLine": 43,
           "endLine": 47,
-          "tokens": 52,
-          "summary": "[ ] L00031 / 52 / 95 / 98 / 104 / 141 / 151 / 156 / 163 / 18",
+          "tokens": 84,
+          "summary": "[x] L00031 海星 / 52 瓢虫 / 95 鞭炮串 / 98 粽子 / 104 小号 / 141 魔法药水瓶 ",
           "keywords": [
             "R11",
             "L00031",

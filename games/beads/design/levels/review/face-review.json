@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-16T11:24:47.000Z",
+  "updatedAt": "2026-12-16T11:45:21.000Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -144,9 +144,9 @@
       "updatedAt": "2026-12-16T05:43:31.493Z"
     },
     "L00031": {
-      "status": "issue",
-      "note": "看不太清楚形状，考虑重新生成，或者替换不同物种",
-      "updatedAt": "2026-12-16T05:43:36.765Z"
+      "status": "refined",
+      "note": "看不太清楚形状，考虑重新生成，或者替换不同物种；【生图 2026-12-16】换物品海马→海星，Figma AI flare v1 24×24，C=4 N=187 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00032": {
       "status": "confirmed",
@@ -249,9 +249,9 @@
       "updatedAt": "2026-12-16T05:47:13.645Z"
     },
     "L00052": {
-      "status": "issue",
-      "note": "看不太清楚形状，如果调整不合适，可以换物种",
-      "updatedAt": "2026-12-16T05:47:36.748Z"
+      "status": "refined",
+      "note": "看不太清楚形状，如果调整不合适，可以换物种；【生图 2026-12-16】换物品蚂蚁→瓢虫，Figma AI flare v1 28×28，C=6 N=321 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00053": {
       "status": "confirmed",
@@ -464,9 +464,9 @@
       "updatedAt": "2026-12-16T05:54:34.152Z"
     },
     "L00095": {
-      "status": "issue",
-      "note": "难易描述红包形状，考虑换个物品",
-      "updatedAt": "2026-12-16T05:55:23.411Z"
+      "status": "refined",
+      "note": "难易描述红包形状，考虑换个物品；【生图 2026-12-16】换物品红包→鞭炮串，Figma AI flare v1 40×40，C=6 N=267 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00096": {
       "status": "refined",
@@ -479,9 +479,9 @@
       "updatedAt": "2026-12-16T05:55:07.033Z"
     },
     "L00098": {
-      "status": "issue",
-      "note": "彩蛋样子不像，可以考虑换个物品",
-      "updatedAt": "2026-12-16T05:56:25.661Z"
+      "status": "refined",
+      "note": "彩蛋样子不像，可以考虑换个物品；【生图 2026-12-16】换物品彩蛋→粽子，Figma AI flare v1 36×36，C=9 N=468 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00099": {
       "status": "issue",
@@ -509,9 +509,9 @@
       "updatedAt": "2026-12-16T08:19:21.983Z"
     },
     "L00104": {
-      "status": "issue",
-      "note": "木琴很难描述，可以考虑换个物品",
-      "updatedAt": "2026-12-16T05:57:39.266Z"
+      "status": "refined",
+      "note": "木琴很难描述，可以考虑换个物品；【生图 2026-12-16】换物品木琴→小号，Figma AI flare v1 24×24，C=5 N=167 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00105": {
       "status": "refined",
@@ -694,9 +694,9 @@
       "updatedAt": "2026-12-16T06:06:50.677Z"
     },
     "L00141": {
-      "status": "issue",
-      "note": "魔法杖物品太细，不太适合，可以考虑换个物品",
-      "updatedAt": "2026-12-16T06:06:25.795Z"
+      "status": "refined",
+      "note": "魔法杖物品太细，不太适合，可以考虑换个物品；【生图 2026-12-16】换物品魔法杖→魔法药水瓶，Figma AI flare v1 28×28，C=6 N=298 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00142": {
       "status": "issue",
@@ -744,9 +744,9 @@
       "updatedAt": "2026-12-16T06:08:16.293Z"
     },
     "L00151": {
-      "status": "issue",
-      "note": "不太好表达，换个物品",
-      "updatedAt": "2026-12-16T06:08:30.111Z"
+      "status": "refined",
+      "note": "不太好表达，换个物品；【生图 2026-12-16】换物品牛奶罐→洒水壶，Figma AI flare v1 28×28，C=6 N=309 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00152": {
       "status": "refined",
@@ -769,9 +769,9 @@
       "updatedAt": "2026-12-16T06:09:58.477Z"
     },
     "L00156": {
-      "status": "issue",
-      "note": "物品太普通，换个",
-      "updatedAt": "2026-12-16T06:10:08.060Z"
+      "status": "refined",
+      "note": "物品太普通，换个；【生图 2026-12-16】换物品皮球→棉花糖，Figma AI flare v1 24×24，C=5 N=181 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00157": {
       "status": "issue",
@@ -804,9 +804,9 @@
       "updatedAt": "2026-12-16T06:10:54.777Z"
     },
     "L00163": {
-      "status": "issue",
-      "note": "不太好描述，换个物品",
-      "updatedAt": "2026-12-16T06:11:11.363Z"
+      "status": "refined",
+      "note": "不太好描述，换个物品；【生图 2026-12-16】换物品碰碰车→陀螺，Figma AI flare v1 38×38（过门禁⑫），C=9 N=461 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00164": {
       "status": "refined",
@@ -924,9 +924,9 @@
       "updatedAt": "2026-12-16T06:17:34.957Z"
     },
     "L00187": {
-      "status": "issue",
-      "note": "需要换个具体的物品",
-      "updatedAt": "2026-12-16T06:17:45.643Z"
+      "status": "refined",
+      "note": "需要换个具体的物品；【生图 2026-12-16】换物品宝石→皇冠，Figma AI flare v1 28×28，C=7 N=313 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00188": {
       "status": "confirmed",
@@ -1024,9 +1024,9 @@
       "updatedAt": "2026-12-16T06:21:26.608Z"
     },
     "L00207": {
-      "status": "issue",
-      "note": "看不出来寿司，可以尝试重做，不行的话换个物品",
-      "updatedAt": "2026-12-16T06:20:49.466Z"
+      "status": "refined",
+      "note": "看不出来寿司，可以尝试重做，不行的话换个物品；【生图 2026-12-16】换物品寿司→面条碗，Figma AI flare v1 28×28，C=7 N=318 F=0 cleared=true",
+      "updatedAt": "2026-12-16T11:45:21.000Z"
     },
     "L00208": {
       "status": "confirmed",
