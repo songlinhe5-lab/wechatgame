@@ -736,6 +736,8 @@ export class BeadsGame {
    * S-4：只在**章界那一刻**参与解锁位推进（I7 棘轮），⛔ 参与门票归约本体。
    */
   private readonly _canAdvanceAcrossArc?: (fromIndex: number, toIndex: number) => boolean;
+  /** `[WXG-T-1321]` FINISH 主钮门票档（进 FINISH 时按 S-4 同闸门判定；快照 + `FinishPanel.setNextArcOpen` 双消费）。 */
+  private _finishNextArcOpen = false;
   /**
    * 皮肤买断拥有态（options.ownsSkin；WXG-T-363）：无 shell 时 `undefined` ⇒ **不设门**，
    * 穿/循腿行为逐字回到注入前。受理单点仍在 `GameSettings`（本类只负引用转交）。
@@ -923,6 +925,7 @@ export class BeadsGame {
       get starsByLevel() { return self._starsByLevel; },
       // `[WXG-T-1320]` 每关历史最好得分（通关画面得分列投影源；读存档 getter 直透）。
       settleBestForLevel(index: number) { return self.settleBestForLevel(index); },
+      get finishNextArcOpen() { return self._finishNextArcOpen; }, // [WXG-T-1321] FINISH 主钮门票档
       get timer() { return self._timer; },
       get grid() { return self._grid; },
       get layout() { return self._layout; },
@@ -1212,6 +1215,7 @@ export class BeadsGame {
         else self._onMenuRequest?.();
       },
       closeFinish() { return self.closeFinish(); },
+      enterNextArc() { return self.enterNextArc(); }, // [WXG-T-1321] FINISH 主钮「进入下一章」
       openReplay() { self._onReplayRequest?.(); }, // EP15-S4：结算「回放」钮 → 壳层回放页
       applyPanelAction(action: PausePanelAction) { self._applyPanelAction(action); },
       share() { self._share(); },
@@ -3313,6 +3317,29 @@ export class BeadsGame {
     return true;
   }
 
+  /**
+   * `[WXG-T-1321]` FINISH 主钮「进入下一章」（门票达成档，ux-spec §3.6 方案甲）：直达下一章首关。
+   * 语义同过关面板「下一关」推进腿（不扣心、进门帘），⛔ 不走 `_gateRunStart`（那是重玩腿）。
+   */
+  enterNextArc(): boolean {
+    if (this._machine.current !== 'finish' || !this._finishNextArcOpen) return false;
+    const next = this._levelIndex + 1;
+    if (next >= this._levels.length) return false;
+    // [WXG-T-1191] 进下一章 = 离本局 ⇒ 单局试用回退（§3.4.1，先清再装配防续臂）。
+    if (this._trialArmedInRun) {
+      this.clearTrialBeadStyle();
+      this._trialArmedInRun = false;
+    }
+    this._finishPanel.close();
+    this._clearPanel.close();
+    this._levelIndex = next;
+    this._setupLevel(next);
+    this._machine.transition('playing');
+    this.armLevelEnterCurtain();
+    this._onAfterClearAdvance?.(); // 进章自然断点（shell 评估，§3.5.3，与推进腿同律）
+    return true;
+  }
+
   /** From the FINISH screen: replay the whole normal campaign from level 1. */
   restartRun(): boolean {
     if (this._machine.current !== 'finish') return false;
@@ -4954,6 +4981,14 @@ export class BeadsGame {
       this._finishStartIndex = allClear || range === undefined ? 0 : range[0] - 1;
       this._finishEndIndex = allClear ? this._levels.length - 1 : this._levelIndex;
       this._finishAllClear = allClear;
+      // `[WXG-T-1321]` FINISH 主钮门票档（ux-spec §3.6 方案甲）：下一章存在且 S-4 闸门放行
+      //（= 上一章全通关且累计星达标，`menu-projection.canAdvanceAcrossArc` 同判据）⇒ 主钮
+      // 「进入下一章」；否则「去选关」。门票只在进 FINISH 这一刻判（I7 同律，运行期不回看）。
+      const hasNextLevel = this._levelIndex + 1 < this._levels.length;
+      this._finishNextArcOpen = hasNextLevel
+        && (this._canAdvanceAcrossArc === undefined
+          || this._canAdvanceAcrossArc(this._levelIndex, this._levelIndex + 1));
+      this._finishPanel.setNextArcOpen(this._finishNextArcOpen);
       // 方案 A：通关画面叠加在过关弹窗之上，保留 `_clearPanel` 不关（关闭通关画面即退回过关弹窗）。
       this._machine.transition('finish');
       this._onAfterClearAdvance?.(); // [WXG-T-1191] 通关腿自然断点（shell 评估，非阻断，§3.5.3）

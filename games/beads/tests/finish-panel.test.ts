@@ -55,10 +55,10 @@ function tapClear(h: Harness, id: 'next' | 'sprint'): boolean {
   return h.game.tapDesign((rect.xMin + rect.xMax) / 2, (rect.yMin + rect.yMax) / 2);
 }
 
-/** 点通关画面的按钮。 */
-function tapFinish(h: Harness, id: 'close' | 'share'): boolean {
+/** 点通关画面的按钮（`'close-x'` = 右上叉；`[WXG-T-1321]` 主钮位改门票分流，退回弹窗只走叉）。 */
+function tapFinish(h: Harness, id: 'close-x' | 'share'): boolean {
   const layout = finishPanelLayout(h.game.levelCount);
-  const rect = layout.buttons.find((b) => b.id === id)!.rect;
+  const rect = id === 'close-x' ? layout.closeRect : layout.buttons.find((b) => b.id === id)!.rect;
   return h.game.tapDesign((rect.xMin + rect.xMax) / 2, (rect.yMin + rect.yMax) / 2);
 }
 
@@ -92,8 +92,8 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     expect(layout.titleY).toBeGreaterThan(layout.totalY);
     expect(layout.totalY).toBeGreaterThan(layout.rows[0]!.y);
 
-    // 方案 A：叠加在过关弹窗之上，底双钮 close / share + 右上叉。
-    expect(layout.buttons.map((b) => b.id)).toEqual(['close', 'share']);
+    // 方案 A：叠加在过关弹窗之上，底双钮 主钮（门票档，未开默认 menu）/ share + 右上叉（WXG-T-1321）。
+    expect(layout.buttons.map((b) => b.id)).toEqual(['menu', 'share']);
     const lastRowY = layout.rows[layout.rows.length - 1]!.y;
     for (const button of layout.buttons) {
       expect(button.rect.yMax - button.rect.yMin).toBeGreaterThanOrEqual(TOUCH_MIN);
@@ -120,16 +120,16 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
 
   it('resolves hits inside the two buttons & closeRect only（区外零响应）', () => {
     const layout = finishPanelLayout(EIGHT.length);
-    const closeBtn = layout.buttons[0]!.rect;
+    const primaryBtn = layout.buttons[0]!.rect;
     const shareBtn = layout.buttons[1]!.rect;
     const centre = (r: { xMin: number; xMax: number; yMin: number; yMax: number }) =>
       [(r.xMin + r.xMax) / 2, (r.yMin + r.yMax) / 2] as const;
 
-    expect(hitFinishPanel(...centre(closeBtn))).toBe('close');
+    expect(hitFinishPanel(...centre(primaryBtn))).toBe('menu'); // 默认档（门票未开）主钮
     expect(hitFinishPanel(...centre(shareBtn))).toBe('share');
     expect(hitFinishPanel(...centre(layout.closeRect))).toBe('close');
     // 两钮间缝隙 + 总览行 + 屏幕死角：全部零命中（§2.3 面板外零响应）。
-    expect(hitFinishPanel(closeBtn.xMax + 5, closeBtn.yMin + 5)).toBeNull();
+    expect(hitFinishPanel(primaryBtn.xMax + 5, primaryBtn.yMin + 5)).toBeNull();
     expect(hitFinishPanel(DESIGN_W / 2, layout.rows[0]!.y)).toBeNull();
     expect(hitFinishPanel(0, 0)).toBeNull();
   });
@@ -235,7 +235,7 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     // 淡出期（close 后 150ms 内）点按钮也不生效。
     h.game.finishPanel.close();
     h.advance(0.05);
-    expect(tapFinish(h, 'close')).toBe(false);
+    expect(tapFinish(h, 'close-x')).toBe(false);
     expect(h.game.phase).toBe('finish');
   });
 
@@ -248,7 +248,7 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     h.game.goToLevel(0);
     reachFinish(h);
     expect(h.game.clearPanel.visible).toBe(true);
-    expect(tapFinish(h, 'close')).toBe(true);
+    expect(tapFinish(h, 'close-x')).toBe(true); // `[WXG-T-1321]` 退回弹窗走右上叉
     expect(h.game.phase).toBe('level-clear');
     expect(h.game.clearPanel.visible).toBe(true);
     h.advance(0.2);
@@ -328,5 +328,31 @@ describe('S7 通关画面（ux-spec §3.6 / core-loop §8-8）', () => {
     fillBoard(h);
     expect(h.game.lastStars).toBe(3); // 烧掉 98% 时钟仍在倒计时内 ⇒ 用时 176.4 ≤ 180 ⇒ 3★
     expect(h.game.starsByLevel[0]).toBe(3); // 总览取历史最好（不会因重玩而降）
+  });
+
+  it('`[WXG-T-1321]` 主钮门票分流：nextArcOpen 只切 id 不切几何；标签「进入下一章 / 去选关」', () => {
+    const shut = finishPanelLayout(9, 1, false);
+    const open = finishPanelLayout(9, 1, true);
+    expect(shut.buttons.map((b) => b.id)).toEqual(['menu', 'share']);
+    expect(open.buttons.map((b) => b.id)).toEqual(['next-arc', 'share']);
+    // 固定几何不变式（ux-spec §3.6 方案甲）：档位只换 id，rect 逐字节相同。
+    expect(open.buttons[0]!.rect).toEqual(shut.buttons[0]!.rect);
+    expect(open.buttons[1]!.rect).toEqual(shut.buttons[1]!.rect);
+    expect(finishPanelLabel('next-arc')).toBe('进入下一章');
+    expect(finishPanelLabel('menu')).toBe('去选关');
+    expect(finishPanelLabel('share')).toBe('炫耀一下');
+    // 命中与绘制同参（§20-4）：同坐标在不同档位返回不同主钮 id。
+    const r = open.buttons[0]!.rect;
+    const px = (r.xMin + r.xMax) / 2;
+    const py = (r.yMin + r.yMax) / 2;
+    expect(hitFinishPanel(px, py, true)).toBe('next-arc');
+    expect(hitFinishPanel(px, py, false)).toBe('menu');
+    // FinishPanel 实例档位注入（setNextArcOpen）与命中一致（入场即可点，UI-33）。
+    const panel = new FinishPanel();
+    panel.open();
+    panel.setNextArcOpen(true);
+    expect(panel.hitTest(px, py)).toBe('next-arc');
+    panel.setNextArcOpen(false);
+    expect(panel.hitTest(px, py)).toBe('menu');
   });
 });

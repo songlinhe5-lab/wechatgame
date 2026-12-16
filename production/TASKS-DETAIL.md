@@ -17159,3 +17159,12 @@ tick 18.1  引 3.5  空 16.4 ms
 - **修复（零存档变更）**：① 环心改单源格式化器 `finishTotalStarsText`（`共N/M★` 紧凑式）+ 新字体槽 `UI_FONT.finishRing`（bold 20，WCAG 大字号 3:1 门可过），`SnapshotSource` 新增 `settleBestForLevel` 读面；② 副题「本章荣耀总览」字体切 `plateSub` 22 粗体档（措辞不动，`WARM_CREAM_SUB` 保持）；③ 行三区：`FinishRow` 加 `scoreX`（right−16）、`labelX` 改 left+110、星簇改行内居中；行名读 `snap.finishLevels[row.level - 1].name`（`levelCellName` 24 档 + `WOOD_CONTENT_TEXT` + 深投影），空名回退「第 n 关」；得分列 = `finishRowScore` 20 档右对齐，`>0` 显「N 分」否则「—」；新快照字段 `finishScores`（panel 片登记，缓冲策略镜像 `finishStars`：长度不变不重建）。
 - **测试**：`dialog-content-play.test.ts` 环心断言切紧凑式；行名断言改真关名（夹具「测试关」）；新增 `finishScores` 同长与得分列双态（`N 分`/`—`）断言。
 - **验证**：定向 5 套件 60/60；beads 全量 vitest 195 文件 2951 通过（7 skipped）；`tsc --noEmit` 通过；`framework:sync:check` 两树一致；金样经 `ui-golden-capture.ts` 官采重抓（十一帧确定性自证 PASS，finish 态更新、余 10 态零漂移）。
+
+
+## WXG-T-1321
+
+- **背景**：用户问「boss 关结算『查看结果』替代了『下一关』，是否需要加下一关按钮；未满 24★ 下一章打不开时『下一关』无意义，如何处理大章过渡使游戏顺畅」。四方案（甲 FINISH 出口分流 / 乙放宽门票 / 丙过渡仪式页 / 丁最小补丁）呈报后用户拍板**甲**。
+- **根因**：FINISH 底双钮主钮恒「关闭」，关闭后回过关弹窗（主钮又是「查看结果」）形成回环；门票达成时无「进入下一章」直达，未达成时无「去补星」引导（差星信息只在选关页木牌）。
+- **修复（文档先行，零 GDD 数值变更）**：① `ux-spec §3.6/§4` 与 `core-loop §4/§8-8` 改判 FINISH 出口；② `finish-panel.ts` 布局缓存键加 `nextArcOpen`，主钮 id 分流 `'next-arc'`（进入下一章）/ `'menu'`（去选关），副钮恒 `share`，**几何逐字节不变**；`hitFinishPanel` / `FinishPanel.setNextArcOpen` 命中与绘制同参（§20-4）；③ `BeadsGame` 进 FINISH 时按 `_canAdvanceAcrossArc`（S-4 同闸门，无 shell ⇒ 不设门）判 `_finishNextArcOpen` 并注入；新增 `enterNextArc()`（语义同「下一关」推进腿：不扣心、进门帘、试用回退、`_onAfterClearAdvance` 断点）；④ 快照 `finishNextArcOpen`（panel 片登记）；⑤ harness `HarnessOptions.canAdvanceAcrossArc` 透传（默认不设门，测门票分流的用例显式传 shell 同判据闸门 = `arc-ticket` 单源）。
+- **测试**：`finish-panel.test.ts`（id 序 / 命中同参 / 退回腿改叉 + 分流用例）、`arc-chapter-finish.test.ts`（退回腿改叉 + 门票开 / 未开 `enterNextArc` 两用例，9 关全通 3★ = 27 ≥ 24 达成档）、`phase-input-realchain.test.ts`（退回腿改叉）。
+- **验证**：定向 8 套件 107/107；beads 全量 vitest 2954 通过（7 skipped，1 例为金样重抓前对拍预期红）；`tsc --noEmit` 通过；`framework:sync:check` 一致；金样官采重抓（仅 finish 1 态 sha 漂移、total/kinds 全等）。

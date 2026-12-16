@@ -468,6 +468,8 @@ export interface BeadsSnapshot {
   finishFirstLevel: number;
   /** `[WXG-T-923]` 本次 FINISH 是否 = 全部开放内容通关（标题「全部通关 / 本章通关」分档）。 */
   finishAllClear: boolean;
+  /** `[WXG-T-1321]` 下一章门票是否已开（真源 = `canAdvanceAcrossArc` 同一闸门）⇒ FINISH 主钮「进入下一章」/「去选关」分流。 */
+  finishNextArcOpen: boolean;
   /** 最新入场那一行的弹跳缩放（0→1.2→1；稳定 = 1）。 */
   finishRowPopScale: number;
   /**
@@ -962,6 +964,7 @@ function createPanelShard(): SnapshotPanel {
     finishRowsShown: 0,
     finishFirstLevel: 1,
     finishAllClear: false,
+    finishNextArcOpen: false,
     finishRowPopScale: 1,
     finishLevels: [],
     pressedButton: null,

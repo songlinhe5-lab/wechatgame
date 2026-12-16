@@ -101,6 +101,8 @@ export interface SnapshotSource {
     readonly starsByLevel: readonly number[];
     /** `[WXG-T-1320]` 每关**历史最好得分**（存档 `settleBestByUid` 读面；0-based 关索引）。 */
     settleBestForLevel(index: number): number;
+    /** `[WXG-T-1321]` 下一章门票档（进 FINISH 时判定；FINISH 主钮「进入下一章 / 去选关」分流）。 */
+    readonly finishNextArcOpen: boolean;
     readonly timer: GameTimer;
     readonly grid: BeadGrid;
     readonly layout: GridLayout;
@@ -546,6 +548,8 @@ function projectPanelShard(s: SnapshotPanel, src: SnapshotSource): void {
     }
     s.finishFirstLevel = finishFirstLevel;
     s.finishAllClear = src.finishAllClear;
+    // `[WXG-T-1321]` 主钮门票档（进 FINISH 时由 `BeadsGame` 按 S-4 同闸门判定并注入 FinishPanel）。
+    s.finishNextArcOpen = src.finishNextArcOpen;
     const finishRows = src.finishPanel.rowsShown(finishLevelCount);
     s.finishRowsShown = finishRows;
     s.finishRowPopScale = finishRows > 0 ? src.finishPanel.rowPopScale(finishRows - 1) : 1;

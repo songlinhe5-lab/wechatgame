@@ -45,8 +45,10 @@ import { rectContains, type PanelRect } from './pause-panel.js';
 import { ResultPanelClock } from './result-panel.js';
 import type { ModalPhase } from '@wxgame/framework';
 
-/** 通关画面能请求的四件事（动作由 `BeadsGame` 执行；分享属平台层，见 `beads-shell`）。 */
-export type FinishPanelAction = 'replay' | 'sprint' | 'menu' | 'share' | 'close';
+/** 通关画面能请求的动作（动作由 `BeadsGame` 执行；分享属平台层，见 `beads-shell`）。
+ *  `[WXG-T-1321]` 新增 `'next-arc'`（主钮门票分流的达成档，ux-spec §3.6 方案甲）；
+ *  `'replay'` / `'sprint'` 保留类型完备（现役双钮版面不再产出）。 */
+export type FinishPanelAction = 'replay' | 'sprint' | 'menu' | 'share' | 'close' | 'next-arc';
 
 export interface FinishButton {
   readonly id: FinishPanelAction;
@@ -119,27 +121,36 @@ function boxToRect(b: DialogBox): PanelRect {
   return { xMin: b.x, yMin: b.y, xMax: b.x + b.w, yMax: b.y + b.h };
 }
 
-let _cache: { levelCount: number; firstLevel: number; layout: FinishPanelLayout } | null = null;
+let _cache: { levelCount: number; firstLevel: number; nextArcOpen: boolean; layout: FinishPanelLayout } | null = null;
 let _cacheH = -1;
 
 /**
- * 静态几何，按（关数, 首行关号, 逐机高）缓存一份（布局运行时不变 ⇒ 不逐帧分配）。
+ * 静态几何，按（关数, 首行关号, 主钮门票档, 逐机高）缓存一份（布局运行时不变 ⇒ 不逐帧分配）。
  * `[WXG-T-923]` `firstLevel` = 总览首行**关号**（章末 = 本章首关；全部通关 = 1）。
- * `[WXG-T-1222]` 包 3（spec §3.2-6）：布局单源切 `computeDialogLayout('tall', 3, false)` ——
- * `panel` = 模版底板；三钮直取 `dlg.buttons[0..2].hit`；总星行 / 总览行 / 陈列条
+ * `[WXG-T-1321]` `nextArcOpen` = 下一章门票是否已开（真源 = `BeadsGame` 进 FINISH 时的
+ * `canAdvanceAcrossArc` 同一闸门，ADR-0034 S-4）⇒ 只切**主钮 id**（`'next-arc'` / `'menu'`），
+ * 几何逐字节不变（`ux-spec §3.6` 方案甲：底双钮固定几何）。
+ * `[WXG-T-1222]` 包 3（spec §3.2-6）：布局单源切 `computeDialogLayout('tall', 2, true)` ——
+ * `panel` = 模版底板；双钮直取 `dlg.buttons[0..1].hit`；总星行 / 总览行 / 陈列条
  * 紧凑锚定 `509×694` 内容带（`FINISH_CONTENT_BAND`）。
  */
-export function finishPanelLayout(levelCount: number, firstLevel = 1): FinishPanelLayout {
+export function finishPanelLayout(levelCount: number, firstLevel = 1, nextArcOpen = false): FinishPanelLayout {
   const h = liveDesignHeight();
-  if (_cache && _cache.levelCount === levelCount && _cache.firstLevel === firstLevel && _cacheH === h) {
+  if (
+    _cache
+    && _cache.levelCount === levelCount
+    && _cache.firstLevel === firstLevel
+    && _cache.nextArcOpen === nextArcOpen
+    && _cacheH === h
+  ) {
     return _cache.layout;
   }
-  _cache = { levelCount, firstLevel, layout: build(levelCount, firstLevel) };
+  _cache = { levelCount, firstLevel, nextArcOpen, layout: build(levelCount, firstLevel, nextArcOpen) };
   _cacheH = h;
   return _cache.layout;
 }
 
-function build(levelCount: number, firstLevel: number): FinishPanelLayout {
+function build(levelCount: number, firstLevel: number, nextArcOpen: boolean): FinishPanelLayout {
   const band = FINISH_CONTENT_BAND;
   const dlg = computeDialogLayout('tall', 2, true);
   const content = dlg.content;
@@ -166,9 +177,12 @@ function build(levelCount: number, firstLevel: number): FinishPanelLayout {
     });
   }
 
-  // 方案 A：叠加在过关弹窗之上，底双钮 close(cancel) / share(confirm) + 右上叉。
+  // `[WXG-T-1321]` 主钮按门票分流（ux-spec §3.6 方案甲）：下一章已开 ⇒「进入下一章」直达；
+  // 门票未开 / 无下一章（全部通关）⇒「去选关」（补星引导在选关页「下关差 X★」）。副钮恒「炫耀一下」。
+  const primaryId: FinishPanelAction = nextArcOpen ? 'next-arc' : 'menu';
+  // 方案 A：叠加在过关弹窗之上，底双钮 主(next-arc|menu) / share + 右上叉（叉 → 退回过关弹窗）。
   const buttons: FinishButton[] = [
-    { id: 'close', rect: boxToRect(dlg.buttons[0]!.hit) },
+    { id: primaryId, rect: boxToRect(dlg.buttons[0]!.hit) },
     { id: 'share', rect: boxToRect(dlg.buttons[1]!.hit) },
   ];
   return {
@@ -223,18 +237,24 @@ function buildShelf(
  * 定为本状态的推进出口之一），菜单钮按 v1.18 退为副钮，冲刺入口按 U1 保留分支。
  */
 export function finishPanelLabel(id: FinishPanelAction): string {
+  // `[WXG-T-1321]` 主钮按门票分流（ux-spec §3.6 方案甲）：达成档直达下一章首关；
+  // 未达成 / 无下一章 ⇒ 去选关（补星引导由选关页木牌「下关差 X★」承接）。
+  if (id === 'next-arc') return '进入下一章';
   if (id === 'close') return '关闭';
   if (id === 'sprint') return '▶ 去冲刺';
   if (id === 'share') return '炫耀一下';
-  if (id === 'menu') return '回主菜单';
+  if (id === 'menu') return '去选关';
   return '重玩第 1 关';
 }
 
-/** 命中测试（按钮外的任何点击 → null ⇒ 调用方零响应，`input-control §2.3`）。 */
-export function hitFinishPanel(x: number, y: number): FinishPanelAction | null {
-  // §20-4：命中与绘制同布局 —— 优先复用画笔刚建的缓存实例（按钮几何与关数 / 首行无关，
-  // 见 `FINISH_BUTTONS`）；冷启无缓存时按单行建一份，不让缓存来回顶。
-  const layout = _cache ? _cache.layout : finishPanelLayout(1);
+/** 命中测试（按钮外的任何点击 → null ⇒ 调用方零响应，`input-control §2.3`）。
+ *  `[WXG-T-1321]` `nextArcOpen` = 主钮门票档：与绘制同参才复用缓存（§20-4 命中与绘制同布局）。 */
+export function hitFinishPanel(x: number, y: number, nextArcOpen = false): FinishPanelAction | null {
+  // §20-4：命中与绘制同布局 —— 优先复用画笔刚建的缓存实例（主钮档一致才复用）；
+  // 冷启无缓存 / 档位不同时按单行建一份，不让缓存来回顶。
+  const layout = _cache && _cache.nextArcOpen === nextArcOpen
+    ? _cache.layout
+    : finishPanelLayout(1, 1, nextArcOpen);
   if (rectContains(layout.closeRect, x, y)) return 'close';
   for (const button of layout.buttons) {
     if (rectContains(button.rect, x, y)) return button.id;
@@ -248,6 +268,13 @@ export function hitFinishPanel(x: number, y: number): FinishPanelAction | null {
  */
 export class FinishPanel {
   private readonly _clock = new ResultPanelClock();
+  /** `[WXG-T-1321]` 主钮门票档（进 FINISH 时由 `BeadsGame` 注入；命中与绘制同参，§20-4）。 */
+  private _nextArcOpen = false;
+
+  /** 进 FINISH 前注入下一章门票档（`true` ⇒ 主钮「进入下一章」，否则「去选关」）。 */
+  setNextArcOpen(open: boolean): void {
+    this._nextArcOpen = open;
+  }
 
   open(): void {
     this._clock.open();
@@ -290,6 +317,6 @@ export class FinishPanel {
 
   hitTest(x: number, y: number): FinishPanelAction | null {
     if (!this.interactive) return null;
-    return hitFinishPanel(x, y);
+    return hitFinishPanel(x, y, this._nextArcOpen);
   }
 }

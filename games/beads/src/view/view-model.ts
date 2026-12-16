@@ -1287,14 +1287,12 @@ function drawConfetti(
 
 // ──────────────────────────────────────────── S7 finish screen (ux-spec §3.6)
 
-/** 通关底三钮复用写槽（`[0..2]` 与命中同源 `dlg.buttons[0..2]`：replay 主 / share 次 / menu 副）。
+/** 通关底双钮复用写槽（与命中同源 `dlg.buttons[0..1]`：主钮 = 门票档 `next-arc|menu` / 次 = share）。
  * `T-Fix-01`（spec §3.1 行 7）：share「炫耀一下」= 木面确认族 ⇒ variant `confirm`（金面）。 */
 const FINISH_BTN_BUF: MutableDialogButtonSpec[] = [
   { label: '', variant: 'cancel', highlighted: false, pressed: false, font: UI_FONT.panelButton },
   { label: '', variant: 'confirm', highlighted: false, pressed: false, font: UI_FONT.panelButton },
 ];
-/** 底双钮 id 序（与 `FINISH_BTN_BUF` 槽位一一对应）。 */
-const FINISH_ROW_IDS = ['close', 'share'] as const;
 /** `T-Fix-02`：内容腿为模块级函数 ⇒ 快照 / 版面经模块级槽位**同帧**消费（gallery-view 模具）。 */
 let _finishSnap: BeadsSnapshot | null = null;
 let _finishPalette: BeadsPalette | null = null;
@@ -1327,9 +1325,10 @@ function drawFinishPanel(
   if (!snap.finishPanelVisible) return;
   const levelCount = snap.finishStars.length;
   if (levelCount === 0) return;
-  const layout = finishPanelLayout(levelCount, snap.finishFirstLevel);
-  for (let i = 0; i < FINISH_ROW_IDS.length; i += 1) {
-    const id = FINISH_ROW_IDS[i]!;
+  const layout = finishPanelLayout(levelCount, snap.finishFirstLevel, snap.finishNextArcOpen);
+  // `[WXG-T-1321]` 主钮 id 随门票档（`layout.buttons` 单源）—— 绘制与命中同参（§20-4）。
+  for (let i = 0; i < FINISH_BTN_BUF.length && i < layout.buttons.length; i += 1) {
+    const id = layout.buttons[i]!.id;
     FINISH_BTN_BUF[i]!.label = finishPanelLabel(id);
     FINISH_BTN_BUF[i]!.pressed = snap.pressedButton === id;
   }
