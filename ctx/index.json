@@ -120391,9 +120391,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 459,
-      "lines": 4,
-      "sha256": "d481c8aa9dfc6b3bd4f85a21ca258bb106536cb6c38fe3a2e4f16ce387acbbbe",
+      "tokens": 647,
+      "lines": 6,
+      "sha256": "bc95ca9d9e64f20ac985d6842ea5bd4b2576dbc6fbccd461cdea93a9d4be8c65",
       "tier": "normal",
       "sections": []
     },
@@ -140271,7 +140271,7 @@
       "path": "production/specs/beads-level-face-regen/tasks.md",
       "tokens": 1121,
       "lines": 61,
-      "sha256": "dd35d7ff9a0a7ae4acf58e0a13d26d9767845b03448b1b1c76499b661ada5b2a",
+      "sha256": "b9e2b0a4692c7457e17f9936991710d465bbf16134f561249b3dfe1b77296e2e",
       "tier": "normal",
       "sections": [
         {
@@ -140354,7 +140354,7 @@
           "startLine": 38,
           "endLine": 42,
           "tokens": 69,
-          "summary": "[ ] L00093 灯笼（样子对，重做提质感）｜L00124 太阳（现效果不行，全新）｜L00179 画卷（中间图案更",
+          "summary": "[x] L00093 灯笼（样子对，重做提质感）｜L00124 太阳（现效果不行，全新）｜L00179 画卷（中间图案更",
           "keywords": [
             "R10",
             "L00093",
