@@ -140160,9 +140160,9 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/spec.md",
-      "tokens": 2621,
+      "tokens": 2465,
       "lines": 124,
-      "sha256": "a275e682145e5c83e1b4774e1ec7a2e53ee95501b3943825ab7cc78ab6466a1b",
+      "sha256": "5056856059dfd6f898b1a2d58f918a91801f8b20cd2d29626b58c9f362f3e049",
       "tier": "normal",
       "sections": [
         {
@@ -140170,7 +140170,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 125,
-          "tokens": 2604,
+          "tokens": 2448,
           "summary": "交接包（wxgame-handoff-exec 执行端专用）。规划端：Trae（WXG-T-1324 收尾会话，2026",
           "keywords": [
             "spec",
@@ -140290,19 +140290,18 @@
           ]
         },
         {
-          "anchor": "§4 E 桶题材推荐表（**[TODO-用户拍板]**，每关首选 ★）",
+          "anchor": "§4 E 桶题材推荐表（**已拍板锁定 2026-12-16**）",
           "level": 2,
           "startLine": 65,
           "endLine": 80,
-          "tokens": 340,
-          "summary": "L00031 A03 深海湾 海马 ★水母（伞盖+垂须）／河豚／海星",
+          "tokens": 188,
+          "summary": "L00031 A03 深海湾 海马 海星",
           "keywords": [
             "§4",
-            "TODO",
             "L00031",
             "A03",
             "桶题材推荐表",
-            "用户拍板"
+            "已拍板锁定"
           ]
         },
         {
@@ -140386,9 +140385,9 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1078,
+      "tokens": 1089,
       "lines": 61,
-      "sha256": "959fc2f083f3cac6d90143d148347ba1825b796dd4b89df65b11d043ae7c47cd",
+      "sha256": "32a617396e0fd3034b94799c0ad7ad92f29e4d1c778bc1e44837cc0500b84d55",
       "tier": "normal",
       "sections": [
         {
@@ -140396,7 +140395,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 62,
-          "tokens": 1061,
+          "tokens": 1072,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140412,12 +140411,9 @@
           "level": 2,
           "startLine": 6,
           "endLine": 9,
-          "tokens": 54,
-          "summary": "[ ] T0 · E 桶题材拍板门（用户）：向用户呈报 spec §4 推荐表，锁定 11 个新物品名。未拍板前 R11",
+          "tokens": 65,
+          "summary": "[x] T0 · E 桶题材拍板门（用户）：已锁定 11 个新物品名（海星/瓢虫/鞭炮串/粽子/小号/魔法药水瓶/洒水壶",
           "keywords": [
-            "§4",
-            "spec",
-            "R11",
             "前置"
           ]
         },
