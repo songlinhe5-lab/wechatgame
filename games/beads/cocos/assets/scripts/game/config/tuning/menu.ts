@@ -213,7 +213,7 @@ export const FINISH_CONTENT_BAND = Object.freeze({
   // T-Fix-01（P07）：锚距同源约束 —— center ≥ laurelH/2(68) 且 ≥ laurelFallbackR(64)，
   // 环整体落回 content 盒（旧 center 45 ⇒ 底缘 top+28 被 `clipContent: true` 硬裁）。
   laurelCenterFromTop: 72,
-  /** 环带下轻字「本章荣耀总览」中心距 content 顶 156（月桂下缘 140 与首行顶 180 之间）。 */
+  /** 环带下轻字「本章荣耀总览」中心距 content 顶 156（月桂下缘 140 与首行顶 180 之间）；样式 = 19px/500/奶油 80%（`[WXG-T-1323]`，档与墨真源 `ui-theme.finishLaurelSub` / `view-model FINISH_SUB_INK`）。 */
   laurelSubFromTop: 156,
   /** 程序化降级腿：暖金荣誉椭圆环外 / 内半径（≤ laurelCenterFromTop）。 */
   laurelFallbackR: 64,

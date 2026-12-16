@@ -17171,6 +17171,12 @@ tick 18.1  引 3.5  空 16.4 ms
 - **测试**：`finish-panel.test.ts`（id 序 / 命中同参 / 退回腿改叉 + 分流用例）、`arc-chapter-finish.test.ts`（退回腿改叉 + 门票开 / 未开 `enterNextArc` 两用例，9 关全通 3★ = 27 ≥ 24 达成档）、`phase-input-realchain.test.ts`（退回腿改叉）。
 - **验证**：定向 8 套件 107/107；beads 全量 vitest 2954 通过（7 skipped，1 例为金样重抓前对拍预期红）；`tsc --noEmit` 通过；`framework:sync:check` 一致；金样官采重抓（仅 finish 1 态 sha 漂移、total/kinds 全等）。
 
+## WXG-T-1323
+
+- **背景**：真机目检 1320/1321 两批 UI 的准备途中，用户令「副题文字字体样式颜色修改，内容不改」；经选项确认目标 = FINISH 弹窗月桂环带下副题「本章荣耀总览」，方向 = **更收敛柔和**。
+- **修复（文档先行，零文案/零几何变更）**：① `ux-spec §3.6` 范围分档首条登记副题样式口径；② `ui-theme.ts` 新槽 `finishLaurelSub`（`500 19px sans-serif`，对齐 `settingsHint` 柔和提示先例；⛔ 不复用——两族各改各的判例 `finishRing`/`clearTime`）；③ `view-model.ts` 副题 fill 切模块级预派生 `FINISH_SUB_INK = withAlpha(WARM_CREAM_SUB, 0.8)`（热路径零分配，判例 `LAUREL_INNER_FILL`；保守按 `walnutInset` 底核算 ≈6.1:1 ≥ 4.5 门，19px/500 非大字号档口径）；④ `tuning/menu.ts laurelSubFromTop` 注释补样式真源指引。文案与位置（156）一字未动。
+- **测试**：`dialog-content-play.test.ts` 真腿副题断言由「文本在册」升级为 fill + font 双锁（import 加 `withAlpha`）。
+- **验证**：`tsc --noEmit` 通过；定向 3 套件 44/44（dialog-content-play 26 + finish-panel 12 + arc-chapter-finish 6）；金样对拍重抓前仅 finish 1 态预期红（其余 12 态零漂移）、官采重抓两遍确定性自证 PASS 后 13/13 绿（`sha 5b7977c5→c52eb82b`、total 771 与逐 kind 全等，纯副题样式串变更）；§12 登记已补。
 ## WXG-T-1322
 
 - **名称**：关卡豆面确认审阅页与单关反馈精修流水线（规划轨，`wxgame-handoff-plan`）· **状态**：🔄 **规划就绪（2026-12-16）**

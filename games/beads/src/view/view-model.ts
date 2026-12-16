@@ -641,6 +641,12 @@ const AMBER_TAB_TOP = WOOD_CONTROL_INK.amberTabTop;
 // T-Fix-03：月桂内盘 / 未得星填充预派生（模块级 ⇒ 热路径零分配；派生值恒等 ⇒ 命令流字符串不变、金样零漂移）。
 const LAUREL_INNER_FILL = withAlpha(AMBER_TAB_TOP, 0.35);
 const UNEARNED_STAR_FILL = withAlpha(WALNUT_INSET_BORDER, 0.45);
+/**
+ * `[WXG-T-1323]` 月桂环带下副题「本章荣耀总览」收敛柔和墨（用户 2026-12-16 令）：奶油
+ * `warmCreamSub` 80% 透明度（`withAlpha` 模块级预派生 ⇒ 热路径零分配，判例 `LAUREL_INNER_FILL`）。
+ * 对比度保守按 `walnutInset #4B2810` 底核算 ≈6.1:1 ≥ 4.5（19px/500 非大字号档口径）。
+ */
+const FINISH_SUB_INK = withAlpha(WARM_CREAM_SUB, 0.8);
 
 /** 冲刺结算内容腿：`NEW BEST` 荣誉彩带 + 主分焦块 + 双列凹槽子卡（spec `beads-dialog-content-play §3.2-2`）。 */
 function drawSprintSettleContent(b: RenderModelBuilder, content: DialogBox, geo: ModalFrameGeometry): void {
@@ -1394,7 +1400,8 @@ function drawFinishContent(
   }
 
   // 环心总星行（`goldAccent` 粗体 + 深投影；`[WXG-T-1320]` 紧凑式 `共N/M★` + 20 档，免压稻穗纹）
-  // + 环带下轻字「本章荣耀总览」（`plateSub` 22 粗体档；措辞不动）。
+  // + 环带下轻字「本章荣耀总览」（`[WXG-T-1323]` 收敛柔和：`finishLaurelSub` 19/500 + `FINISH_SUB_INK`
+  // 奶油 80%；措辞与位置 156 不动）。
   const total = snap.finishStars.reduce((a, c) => a + c, 0);
   b.text(cx, laurelCyF, finishTotalStarsText(total, levelCount * FINISH_MAX_STARS_PER_LEVEL), {
     fill: GOLD_ACCENT,
@@ -1404,8 +1411,8 @@ function drawFinishContent(
     shadow: { color: TEXT_SHADOW_DARK, offsetX: 0, offsetY: -2, blur: 2 },
   });
   b.text(cx, frameY(geo, top - band.laurelSubFromTop), '本章荣耀总览', {
-    fill: WARM_CREAM_SUB,
-    font: frameFont(geo, UI_FONT.plateSub),
+    fill: FINISH_SUB_INK,
+    font: frameFont(geo, UI_FONT.finishLaurelSub),
     align: 'center',
     baseline: 'middle',
   });
