@@ -59,3 +59,9 @@
 （用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：`T-Fix-NN | P级 | uid | 现象 | 期望 | 白名单`）
 
 - [ ] （待用户复核 C1 25 关后填充；14:30 旧导出已判定为精修前草稿，不作打回依据）
+
+### 盲审返工（2026-12-16 · wxgame-handoff-review，范围 0b39d21e2..117af79f8）
+
+- [ ] **T-Fix-01 ｜ P1 ｜ L00052 瓢虫 / L00093 灯笼 / L00156 棉花糖** — 现盘有效色 C=3，违 spec §3.1「C∈[4,16]（legacy 豁免仅 L00001–9）」。要求：给该 3 关补第 4 色（瓢虫补绿茎叶/灯笼补穗色/棉花糖补纸筒色，从 `palette.json` artkal-s 取新码），重建 misplaced（derangeCell 甲档 + K-222 守恒自检）、`beads-bot --patch` 重定价、核门禁⑥⑫ 与邻关 DI/t2；若用户裁定接受 C=3 则改为回改 spec §3.1 并在 §12/台账登记裁定。验证：逐关 `pattern-legibility` `fails=[]` + `pnpm run levels:sync && pnpm run levels:check && pnpm run verify` 27 全 PASS。白名单：`singles/L00052.json`、`L00093.json`、`L00156.json`、`levels/review/face-review.json`、levels:sync 产物、`token-plan-usage-ledger.md`。
+- [ ] **T-Fix-02 ｜ P1 ｜ `production/qa/token-plan-usage-ledger.md`** — R11 行 L00052「C6·N321」/ L00156「C5·N181」、R10 行 L00124「C3·N475」与 `117af79f8` 重量化后现盘（C3·N292 / C3·N176 / C4·N320）不符。要求：按 T-Fix-01 修后终值一次性回改三处读数（追加「修正」注记，⛔ 删史）。验证：`node -e` 逐关重算 C/N 与 ledger 行一致。白名单：仅该 ledger 件。
+- [ ] **T-Fix-03 ｜ P2 ｜ `tasks.md:27`、`spec.md:88`** — R3–R9 标称「57 关」应为 61（7+10+7+6+6+8+17）；顺带 R3/R10 五关台账 note 补 `【生图 2026-12-16】` 前缀（保留现文）。验证：`pnpm run check:links` + `grep -c "57 关" tasks.md` = 0。白名单：交接三件套、`levels/review/face-review.json`。

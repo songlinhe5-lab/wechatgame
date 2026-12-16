@@ -140269,17 +140269,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1136,
-      "lines": 61,
-      "sha256": "12a27ba989b6c2cb69a2d9c40091fa4cabb71566069ba4f3b14cefcf78496064",
+      "tokens": 1617,
+      "lines": 67,
+      "sha256": "ec19130459e7cdf6ae6beb4b9418f8f5b3f4366a0e9f68f6eab6e820c29d66e8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§tasks — 90 关豆面重新生图批次（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 62,
-          "tokens": 1118,
+          "endLine": 68,
+          "tokens": 1600,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140397,8 +140397,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 57,
-          "endLine": 62,
-          "tokens": 77,
+          "endLine": 68,
+          "tokens": 558,
           "summary": "（用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：T-Fix-NN P级 uid 现象",
           "keywords": [
             "Review",
@@ -140407,6 +140407,22 @@
             "refined",
             "WXG",
             "uid"
+          ]
+        },
+        {
+          "anchor": "§盲审返工（2026-12-16 · wxgame-handoff-review，范围 0b39d21e2..117af79f8）",
+          "level": 3,
+          "startLine": 63,
+          "endLine": 68,
+          "tokens": 458,
+          "summary": "[ ] T-Fix-01 ｜ P1 ｜ L00052 瓢虫 / L00093 灯笼 / L00156 棉花糖 — 现盘有",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "b39d21e2",
+            "af79f8",
+            "Fix"
           ]
         }
       ]
