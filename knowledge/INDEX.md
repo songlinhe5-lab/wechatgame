@@ -38,6 +38,10 @@
 - **新增/修改条目后必跑三步**：① `pnpm run kb:sync --task=WXG-T-0xx`（分配 ID + 刷新活跃表 + **产出沉淀统计**）
   ② `pnpm run kb:audit` —— 若新条目与**归档**条目相似度 ≥ 0.34，按 §5.3 走「重新激活并合并」，避免同一坑沉淀两份
   ③ `pnpm run ctx:build`（`knowledge/*.md` 属被索引文件，改完须刷新索引面）。
+- **本库自洽已机械拦**：`kb:check`（十重校验）已挂进 `pnpm run verify` 步骤表（WXG-T-1316 后续批）。
+  动因：K-264 行内标签写成未登记的 `工具链Cocos构建`（落错片）却一路绿着入库——此前 §2 这三步只靠人工纪律，
+  而 `kb:check` 既不在 `verify` 也不在 pre-commit ⇒ 漂移无人拦。故新标签忘登 `TAG_TO_SHARD` 、条目落错片、
+  正文改了没重跑 sync，现在都会在全量门禁当场红（⛔ 不要为绕过它而手改 `ledger.json`）。
 - **沉淀统计是强制产物**：`kb:sync` 输出「**新增 / 修改 / 激活 / 归档**」四类各多少条（逐条给 ID + 标题），
   主理人须把它**摘入会话结论与台账**（`production/TASKS.md` 该 Task 的产出列），并在 `knowledge/CHANGELOG.md`（生成物）留档。
   —— 统计口径：「新增/修改」由 `contentHash` 对比现算；「激活/归档」由 `kb:reactivate` / `kb:archive` 写入 `events` 后汇总。

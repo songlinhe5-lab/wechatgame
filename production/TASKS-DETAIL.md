@@ -17101,6 +17101,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **门禁加固（本批）**：`check-golden-registration.mjs` 新增判据④——§12 新增登记行必含「**判据复核**」留痕字段（视觉变更同批须声明回查了哪些钉着该界面的兄弟判据），自测扩至 14 条合成腿；只核「写了没」，⛔ 不在 pre-commit 跑测试（钩子读工作树非索引 + `tuning.js` 被 164 测试直接 import ⇒ 「改源⇒受影响」退化为全量）。同步 `.githooks/pre-commit` 注释与 `docs/agent/commands.md`；给 WXG-T-1303 追认、WXG-T-1311 补写该字段。
 - **沉淀统计（`kb:sync --task=WXG-T-1316`）**：新增 2 条 = **K-267**（测试变更 · 金样夹具只治当前判据、兄弟判据滞后到全量才暴红）/ **K-268**（引擎Cocos · 长驻离屏复用格未清像素 ⇒ source-over 透出旧图）；修改 1 条 = **K-264**（订正行内标签 `工具链Cocos构建` → `引擎Cocos构建`，`kb:check ⑨` 未分区红，属 WXG-T-1272 批遗留）；激活 0 / 归档 0；`kb:audit` ② 归档相似命中 = 无。
 - **验证**：`pnpm run verify` **26/26 PASS**（首跑 `framework:sync:check` 红一次系 Cocos 镜像腿未同步，`framework:sync` 传播后复跑全绿）；`kb:check` 十重校验 PASS；`ctx:check` 结构门 A/B/C/D/D2 + E3 PASS（⚠ `knowledge/lessons/engine-cocos.md` 现 **7999/8000 tok**，余 1 ⇒ 该标签再收一条必走 §4 子切，⛔ 不走豁免）。
+- **第三小批：`kb:check` 挂进 `verify`**（同属本后续批的遗留项 ①）：`tools/scripts/verify-all.mjs::STEPS` 尾部新增 `'kb:check'`（实测 0.4s、无产物依赖、不打 `STATUS:` 但退出码红 1 / 绿 0 ⇒ 聚合器按退出码判 FAIL，符合契约）。**变异自证**：临时把 K-267 行内标签改成未登记的 `测试变更X` ⇒ ⑨ 命中且退出码 1，还原后全绿。**联动同步**：`knowledge/INDEX.md` §2 新增「本库自洽已机械拦」条目（写清动因与 ⛔ 不手改 `ledger.json` 绕过）、`docs/agent/commands.md` 新增 `pnpm run kb:check` 行并把 `kb:selftest` 行里过时的「八重校验」订正为「十重」。步骤表 26 → 27 项（`--validate` 绿），`pnpm run verify` **27/27 PASS**、`ctx:check` / `check:links` 绿。⚠ 顺手发现但未动：`docs/agent/commands.md` 的 `selftest:fast` 行仍留「本轮 verify 步骤表尚未含 selftest:fast」的作废警告（WXG-T-160 收尾漏删；`verify-all.mjs::STEPS` 实际早已含该项）。
 
 ## WXG-T-1317
 
