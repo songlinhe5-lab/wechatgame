@@ -112,7 +112,7 @@ node tools/scripts/level-face-review.mjs         # 收尾批重生成审阅页
 - `games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`（仅 levels:sync 产物）
 - `games/beads/design/levels/chapters/*.json`（仅 levels:sync 产物）
 - R1 批额外：`games/beads/tests/difficulty.test.ts`、`powerups-account.test.ts`、ui-golden 夹具、`docs/architecture/ui-architecture-beads.md` §12
-- 批间联动（必要联动件，仅许重锚硬编码计数/主序，⛔ 放宽断言）：`games/beads/tests/level-flow-quality.test.ts`（T0/T1 关数随重出改档漂移时同步重锚，先例：T-Fix-04 `expectN.L00042`、R8 `133→134`）
+- 批间联动（必要联动件，仅许重锚硬编码计数/主序，⛔ 放宽断言）：`games/beads/tests/level-flow-quality.test.ts`（T0/T1 关数随重出改档漂移时同步重锚，先例：T-Fix-04 `expectN.L00042`、R8 `133→134`、R9 `134→135`）、`games/beads/tests/powerup-price-and-calm-mode.test.ts`（L00206 重出后 `time` 读数重锚，断言须用字面值）
 - 生图中间产物：`temp/` 或 `games/beads/design/forensics/regen/<uid>/`（留档），Token 用量记 `production/qa/token-plan-usage-ledger.md`
 - 台账：`production/TASKS.md`、`production/TASKS-DETAIL.md`（WXG-T-1325 状态）
 

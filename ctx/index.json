@@ -139957,17 +139957,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/checklist.md",
-      "tokens": 2043,
-      "lines": 52,
-      "sha256": "e3a80402767d4bfc1c64f05c5e175ca32c8bc3d9971c4cb633f71daa88f65942",
+      "tokens": 2306,
+      "lines": 53,
+      "sha256": "c89fdbec2904236f0ba4e4627b0fa905827610cce8e7416c69db519f9b439f7f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 53,
-          "tokens": 2028,
+          "endLine": 54,
+          "tokens": 2290,
           "summary": "",
           "keywords": [
             "checklist",
@@ -140059,8 +140059,8 @@
           "anchor": "§F. 盲审核验记录（wxgame-handoff-review）",
           "level": 2,
           "startLine": 42,
-          "endLine": 53,
-          "tokens": 1323,
+          "endLine": 54,
+          "tokens": 1585,
           "summary": "2026-12-16 第一轮（范围 0b39d21e2..117af79f8）：FAIL → T-Fix-01..03（",
           "keywords": [
             "wxgame",
@@ -140075,9 +140075,9 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/spec.md",
-      "tokens": 2539,
+      "tokens": 2579,
       "lines": 125,
-      "sha256": "ab988a5c6e46a6b33fa4359aee4681700beb3266e54f79b37b1d5392471a6612",
+      "sha256": "44505fa8616ec88a51a13a79e9c78050c03bc8bd6e289623fedbbbb66658af78",
       "tier": "normal",
       "sections": [
         {
@@ -140085,7 +140085,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 126,
-          "tokens": 2522,
+          "tokens": 2562,
           "summary": "交接包（wxgame-handoff-exec 执行端专用）。规划端：Trae（WXG-T-1324 收尾会话，2026",
           "keywords": [
             "spec",
@@ -140269,7 +140269,7 @@
           "level": 2,
           "startLine": 108,
           "endLine": 118,
-          "tokens": 276,
+          "tokens": 315,
           "summary": "games/beads/design/levels/singles/<90 关 uid>.json",
           "keywords": [
             "§8",
@@ -140300,17 +140300,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1914,
-      "lines": 72,
-      "sha256": "6c8e509cf48758a999d17b7b8ce5ddaf2e1e1c093827958c30c5b1cf20a78a03",
+      "tokens": 2790,
+      "lines": 79,
+      "sha256": "f57f7d9ca5efd1fef0d8bfb6176f3727f0fc84d8f804bb24efe7823bfdb8a472",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§tasks — 90 关豆面重新生图批次（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 73,
-          "tokens": 1897,
+          "endLine": 80,
+          "tokens": 2773,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140428,8 +140428,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 57,
-          "endLine": 73,
-          "tokens": 846,
+          "endLine": 80,
+          "tokens": 1722,
           "summary": "（用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：T-Fix-NN P级 uid 现象",
           "keywords": [
             "Review",
@@ -140470,6 +140470,22 @@
             "a74b4a37e",
             "Fix",
             "games"
+          ]
+        },
+        {
+          "anchor": "§三次盲审返工（2026-12-17 · wxgame-handoff-review，范围 4af5caca0..cf2ed4f77，R9+R12 收尾）",
+          "level": 3,
+          "startLine": 74,
+          "endLine": 80,
+          "tokens": 845,
+          "summary": "[ ] T-Fix-06 ｜ P1 ｜ games/beads/design/levels/singles/L00181",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "af5caca0",
+            "cf2ed4f77",
+            "R12"
           ]
         }
       ]
