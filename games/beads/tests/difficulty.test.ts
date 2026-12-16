@@ -37,8 +37,8 @@ const withUid = <T extends { id: number }>(lv: T) => ({ ...lv, uid: UID_BY_ORDER
  *  WXG-T-1324 C1 精修批 L3/L5 豆面重绘后按真源重录）。
  *  形态 = tier×1e12 + N×1e8 + C×1e4 + G(12)；⛔ 不是旧 DI 分数，不回改 §5.1 史证表。 */
 const EXPECT_DI: Record<number, number> = {
-    1: 10200030008, 2: 8800040011, 3: 9000030009, 4: 12200040012, 5: 10300040012,
-    6: 10200030011, 7: 2006000060014, 8: 11200030012, 9: 2044800060041,
+    1: 10200030008, 2: 17100040016, 3: 9000030009, 4: 15800040007, 5: 10300040012,
+    6: 21600030019, 7: 13400040014, 8: 19600040017, 9: 2044800060041,
 };
 interface PoolLevel {
     id: number;
@@ -85,9 +85,9 @@ describe('方案 C · 验收① 第一章 9 关主序逐值复现', () => {
         expect(drift).toEqual([]);
     });
 
-    it('主序升序序列 = L2→L3→L1→L6→L5→L8→L4→L7→L9（分析参照，非运行时墙序；WXG-T-1324 L3/L5 重绘后重录）', () => {
+    it('主序升序序列 = L3→L1→L5→L7→L4→L2→L8→L6→L9（分析参照，非运行时墙序；WXG-T-1325 R1 重绘后重录）', () => {
         const order = [...pool].sort((a, b) => a.di - b.di || a.id - b.id).map((p) => p.id);
-        expect(order).toEqual([2, 3, 1, 6, 5, 8, 4, 7, 9]);
+        expect(order).toEqual([3, 1, 5, 7, 4, 2, 8, 6, 9]);
     });
 
     it('主序与 steps 脱钩：手改 steps 逐位不变，秩相关不得退化为同轴（⛔ 不改判据凑绿）', () => {
@@ -258,12 +258,13 @@ describe('全库统一色数硬定档 · A02 起', () => {
         }
     });
 
-    it('现池主序无并列：L00001 与 L00006 的 N/C 相同，靠 G(12) 消歧', () => {
+    it('现池主序无并列：L00001 与 L00006 色数相同，N 与 G(12) 严格区分', () => {
         expect(new Set(pool.map((p) => p.di)).size).toBe(pool.length);
         const l1 = pool.find((p) => p.id === 1)!;
         const l6 = pool.find((p) => p.id === 6)!;
-        expect([l1.res.n, l1.res.c]).toEqual([l6.res.n, l6.res.c]);
-        expect(l1.res.g[0]).not.toBe(l6.res.g[0]);
+        expect(l1.res.c).toBe(l6.res.c);
+        expect(l1.res.n).not.toBe(l6.res.n);
+        expect(l1.di).not.toBe(l6.di);
     });
 
     it('A07 果篮子九关实做色数落档：4/4/6/4/5/9/6/9/13 → 0/0/1/0/0/2/1/2/3', () => {

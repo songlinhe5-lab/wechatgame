@@ -9,13 +9,13 @@
 
 ## R1 · mandala 金样区 5 关（⚠️ spec §3.3 四步联动必做）
 
-- [ ] L00002 小花｜B 放大盘（13x10→22x22）
-- [ ] L00004 太阳帽｜C2 重画
-- [ ] L00006 蝴蝶｜B 放大盘（11x14→22x22）
-- [ ] L00007 彩虹｜B 放大盘（8x14→22x22）
-- [ ] L00008 小屋｜B 放大盘（12x11→22x22）
-- [ ] 金样四件套：difficulty.test.ts EXPECT_DI+主序 / beads-powerup-account 重跑更新 DW_12·DW_CAP·DM_12 / ui-golden 官采重抓 / ui-architecture-beads.md §12 登记（含判据复核）
-- [ ] 批尾：sync/check/framework:sync/verify 27 全 PASS → commit+push
+- [x] L00002 小花｜B 放大盘（13x10→22x22，定稿 C）
+- [x] L00004 太阳帽｜C2 重画（定稿 C）
+- [x] L00006 蝴蝶｜B 放大盘（11x14→22x22，定稿 C）
+- [x] L00007 彩虹｜B 放大盘（8x14→22x22，定稿 C）
+- [x] L00008 小屋｜B 放大盘（12x11→22x22，定稿 B）
+- [x] 金样四件套：difficulty.test.ts EXPECT_DI+主序 / beads-powerup-account 重跑更新 DW_12·DW_CAP·DM_12 / ui-golden 官采重抓 / ui-architecture-beads.md §12 登记（含判据复核）
+- [x] 批尾：sync/check/verify 27 全 PASS → commit+push
 
 ## R2 · B 桶其余 9 关（同题材放大盘）
 

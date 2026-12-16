@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "17cb93b11f308da2ddc1dc82032b9c324463fb900d0fa0e9b4f4fd67c0b0689c",
+      "sha256": "02a240cc42e458e94e7dcd85fc9861bd674d639423964f9c5bcc039fc914cc1f",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 102579,
-      "lines": 598,
-      "sha256": "41f5f1570f9482fe1db1affe0a73d1ee16b7578c245c3c0d73aeda541daa7430",
+      "tokens": 102871,
+      "lines": 600,
+      "sha256": "74393c8eb729b887b99476aed553cee10db88d15f9ea252efbe3bbe6d35ce05b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 599,
-          "tokens": 102561,
+          "endLine": 601,
+          "tokens": 102852,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 595,
-          "tokens": 96788,
+          "endLine": 597,
+          "tokens": 97080,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 596,
-          "endLine": 599,
+          "startLine": 598,
+          "endLine": 601,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -140269,9 +140269,9 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 1121,
+      "tokens": 1136,
       "lines": 61,
-      "sha256": "b9e2b0a4692c7457e17f9936991710d465bbf16134f561249b3dfe1b77296e2e",
+      "sha256": "12a27ba989b6c2cb69a2d9c40091fa4cabb71566069ba4f3b14cefcf78496064",
       "tier": "normal",
       "sections": [
         {
@@ -140279,7 +140279,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 62,
-          "tokens": 1104,
+          "tokens": 1118,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140306,8 +140306,8 @@
           "level": 2,
           "startLine": 10,
           "endLine": 19,
-          "tokens": 147,
-          "summary": "[ ] L00002 小花｜B 放大盘（13x10→22x22）",
+          "tokens": 162,
+          "summary": "[x] L00002 小花｜B 放大盘（13x10→22x22，定稿 C）",
           "keywords": [
             "§3.3",
             "mandala",
