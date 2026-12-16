@@ -17204,9 +17204,10 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1324
 
-- **名称**：115 issue 关单关精修批次（C1 桶 25 关本地修）· **状态**：🔄 **施工中（2026-12-16）**
+- **名称**：115 issue 关单关精修批次（C1 桶 25 关本地修）· **状态**：✅ **完成（2026-12-16）**
 - **背景**：WXG-T-1322 交付审阅页后用户逐关反馈，台账 `levels/review/face-review.json` 落 confirmed 92 / issue 115；用户令「开 115 个 issue 关的单关精修批次，需重新生图必须明确告知」。
 - **分诊（已固化 `games/beads/design/levels/review/issue-triage.md`）**：C1 局部几何可修 **25 关**（本批本地手工改 pattern，⛔ 不生图）；B 盘太小需放大 13 关、C2 整体不像需重画 62 关、D 用户明言重做 4 关、E 用户明言换物品 11 关——共 **90 关需重新生图**（Figma REST 通路已验证可用；E 桶需用户先拍板新题材清单），本批不动，C1 完成后向用户汇报再启动。
 - **施工法（`face-review.md` 九步）**：逐关读 `singles/<uid>.json` → 按用户备注手工改 pattern 几何（对称/圆/弧/直线，字符集/行列/色数约束）→ 配平 misplaced 保每色珠数守恒 + 错位 ≥1（K-222）→ legibility 判读不劣化（T1–T7 门限不动，K-012）→ `beads-bot --patch` 重定价 → `levels:sync`/`levels:check`/`framework:sync`/`verify` → 台账该关置 refined（保留原 note 追加精修说明）。
 - **红线**：⛔ 改未反馈关、⛔ 手改 `levels-data.ts`、⛔ 调门限、swaps 保持 `[]`；每约 5 关 commit+push 一次。
 - **验收**：25 关全 refined 后重生成审阅页交用户复核（refined→confirmed 由用户裁定）。
+- **交付（2026-12-16）**：C1 25 关分 5 批全部精修完成并推送——批1 `773a34d98`（L00003/L00005/L00016/L00082/L00089）、批2 `573df5b67`（L00091/L00102/L00103/L00105/L00106/L00109）、批3 `82aa79389`（L00107/L00118/L00120/L00121/L00122）、批4 `13beeece6`（L00130/L00152/L00164/L00167/L00175）、批5 `63b472999`（L00194/L00199/L00202/L00203）。每关：参数化生成器重画几何 → `apply.mjs` 甲档配平（K-222 守恒自检）→ T1–T7 判读 fails=[] → `beads-bot --patch` 重定价 → 台账置 refined；批尾 `levels:sync`/`levels:check`/`framework:sync`/`verify` 27 项全 PASS（批4 中 L00167 触门禁⑩ tier1 N≥220 ⇒ 放大弓部至 224；批5 中 L00203 触门禁⑫ 对 L00204 跃迁 >2× ⇒ 整体缩档 N=284/t2=104）。审阅页已重生成（`temp/level-face-review/index.html`，refined 25 / issue 90）。**90 关生图批（B 13 / C2 62 / D 4 / E 11）待用户复核 C1 并拍板 E 桶题材后启动。**
