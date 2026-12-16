@@ -62,11 +62,11 @@ function applySwaps(pattern, swaps) {
   return g.map((r) => r.join(''));
 }
 
-function resolveHexes(level, root, demoPalette, brandCache) {
+function resolveHexes(level, root, game, demoPalette, brandCache) {
   if (level.palette && Array.isArray(level.paletteCodes) && level.paletteCodes.length) {
     let spec = brandCache.get(level.palette);
     if (spec === undefined) {
-      const p = join(root, 'games', 'beads', 'design', 'art', 'specs', `${level.palette}.json`);
+      const p = join(root, 'games', game, 'design', 'art', 'specs', `${level.palette}.json`);
       spec = existsSync(p) ? readJson(p) : null;
       brandCache.set(level.palette, spec);
     }
@@ -136,7 +136,7 @@ export function loadFaceReviewModel(opts = {}) {
       pattern,
       misplaced,
       palette: j.palette || null,
-      hexes: resolveHexes(j, root, demoPalette, brandCache),
+      hexes: resolveHexes(j, root, game, demoPalette, brandCache),
       legibility: { ok: v.ok, hits: v.fails.map((f) => f.k) },
     };
   }
@@ -251,9 +251,12 @@ function card(lv){
     +'<div class="grid2"><div style="flex:1;min-width:240px"><canvas data-canvas="pattern" data-uid="'+lv.uid+'"></canvas></div></div>'
     +'<details><summary>开局错位盘（'+lv.misplacedCount+' 处错位）</summary><canvas data-canvas="misplaced" data-uid="'+lv.uid+'"></canvas></details>'
     +'<div class="acts"><label>状态：</label>'
-    +'<button data-act="pending" data-uid="'+lv.uid+'"'+(st==='pending'?' class="on"':'')+'>待确认</button>'
-    +'<button data-act="confirmed" data-uid="'+lv.uid+'"'+(st==='confirmed'?' class="on"':'')+'>通过</button>'
-    +'<button data-act="issue" data-uid="'+lv.uid+'"'+(st==='issue'||st==='refined'?' class="on"':'')+'>'+(st==='refined'?'仍有问题':'有问题')+'</button>'
+    +(st==='refined'
+      ?'<button data-act="confirmed" data-uid="'+lv.uid+'">通过</button>'
+      +'<button data-act="issue" data-uid="'+lv.uid+'">仍有问题</button>'
+      :'<button data-act="pending" data-uid="'+lv.uid+'"'+(st==='pending'?' class="on"':'')+'>待确认</button>'
+      +'<button data-act="confirmed" data-uid="'+lv.uid+'"'+(st==='confirmed'?' class="on"':'')+'>通过</button>'
+      +'<button data-act="issue" data-uid="'+lv.uid+'"'+(st==='issue'?' class="on"':'')+'>有问题</button>')
     +'</div>'+note+'</section>';
 }
 function visible(lv){
@@ -360,7 +363,8 @@ export function runFaceReviewCli(argv = process.argv.slice(2)) {
   try {
     model = loadFaceReviewModel({ game, ledgerPath });
   } catch (e) {
-    process.stderr.write(`[level-face-review] 台账解析失败: ${e.message}\n`);
+    const tag = e instanceof LedgerError ? '台账解析失败' : '生成失败';
+    process.stderr.write(`[level-face-review] ${tag}: ${e.message}\n`);
     return { exitCode: 2, outPath: '', summary: null };
   }
   mkdirSync(dirname(outPath), { recursive: true });

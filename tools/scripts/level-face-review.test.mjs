@@ -1,7 +1,7 @@
 // WXG-T-1322 审阅页生成器测试（spec §6 正常/边界/异常场景）
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync, cpSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
@@ -38,6 +38,8 @@ test('正常生成 207 关 + HTML 结构完整且无外链', () => {
   // T-Fix-01 防回归：草稿守卫必须引用模型顶层 generatedAt（ledger 无此字段）
   assert.ok(!html.includes('MODEL.ledger.generatedAt'), 'stale field MODEL.ledger.generatedAt');
   assert.ok(html.includes('MODEL.generatedAt'), 'missing baseGeneratedAt source MODEL.generatedAt');
+  // P2 防回归：refined 态只出「通过 / 仍有问题」两钮（spec §3.5）
+  assert.ok(html.includes("st==='refined'") && html.includes('仍有问题'), 'refined two-button branch');
   assert.ok(!/https?:\/\//.test(html), 'HTML 不应含外部 URL');
 });
 
@@ -156,9 +158,23 @@ test('品牌色号缺失 ⇒ #33333D 兜底；无 palette ⇒ demo 回落（合�
     assert.deepEqual(l2.hexes, ['#AA0000', '#00BB00', '#0000CC', '#DDDD00']);
     assert.equal(l2.misplacedCount, 6);
     assert.equal(l2.chapterTitle, '测试章');
+    // P2 防回归：品牌色板路径跟随 game 参数（复制同一小库到 games/zzz 仍能解析 hexes）
+    cpSync(join(dir, 'games', 'beads', 'design'), join(dir, 'games', 'zzz', 'design'), { recursive: true });
+    const z = loadFaceReviewModel({ root: dir, game: 'zzz' });
+    assert.deepEqual(z.levels.find((l) => l.uid === 'L00001').hexes, ['#111111', '#33333D', '#222222']);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test('异常：非台账类失败报「生成失败」不误报台账（P2 防回归）', (t) => {
+  const writes = [];
+  t.mock.method(process.stderr, 'write', (s) => { writes.push(String(s)); return true; });
+  const r = runFaceReviewCli(['--game=nosuchgame', `--out=${join(tmpdir(), 'face-rev-nope', 'x.html')}`]);
+  assert.equal(r.exitCode, 2);
+  const err = writes.join('');
+  assert.ok(err.includes('生成失败'), 'expect 生成失败 tag: ' + err);
+  assert.ok(!err.includes('台账解析失败'), 'must not mislabel as ledger error');
 });
 
 test('异常：台账非法 JSON ⇒ exit 2 且不写 HTML；未知参数 ⇒ exit 2', () => {
