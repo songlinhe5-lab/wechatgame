@@ -198,9 +198,12 @@ const majorOf = (list) => {
  * 生成后二次优化修复：三个原子操作反复扫描至稳定（上限 3 轮）。
  * ① 吞孤点（面积 1 → 邻色多数；四邻皆空则删为 `.`）· ② 并细丝（1 格宽且该色另有主块 →
  * 重涂为邻色多数）· ③ 填小孔（面积 ≤ 4 的内孔 → 邻色多数）。
+ * `noDelete`：不许删格（关卡级修复，删格改可填轮廓）；`noFill`：不许填孔
+ *（WXG-T-1317：填孔**新增珠格** ⇒ 可填轮廓逐格匹配 + 每色珠数守恒双破约，与 `noDelete`
+ * 同属关卡级禁区）。
  * ⛔ 不改盘尺寸、不引入新颜色、不碰 `x` 锁定格；返回 `log` 供 studio 回执。
  */
-export function repair(pattern, { maxPasses = 3, noDelete = false } = {}) {
+export function repair(pattern, { maxPasses = 3, noDelete = false, noFill = false } = {}) {
     const grid = pattern.map((r) => [...r]);
     const rows = grid.length;
     const cols = rows ? grid[0].length : 0;
@@ -217,17 +220,19 @@ export function repair(pattern, { maxPasses = 3, noDelete = false } = {}) {
     for (let pass = 0; pass < maxPasses; pass += 1) {
         let touched = 0;
 
-        // ③ 填小孔
-        const p0 = asPattern();
-        for (const hole of components(rows, cols, (i, j) => (isBead(p0[i][j]) ? null : 'bg'))) {
-            const touchesEdge = hole.some(([r, c]) => r === 0 || c === 0 || r === rows - 1 || c === cols - 1);
-            if (touchesEdge || hole.length > 4) continue;
-            const ring = hole.flatMap(([r, c]) => neighbors(p0, r, c));
-            const fill = majorOf(ring);
-            if (!fill) continue;
-            for (const [r, c] of hole) grid[r][c] = fill;
-            touched += hole.length;
-            log.push(`填孔 ${hole.length} 格→${fill}`);
+        // ③ 填小孔（`noFill`：关卡级修复不许增格 —— 填孔 = 新增珠色格，与守恒契约冲突）
+        if (!noFill) {
+            const p0 = asPattern();
+            for (const hole of components(rows, cols, (i, j) => (isBead(p0[i][j]) ? null : 'bg'))) {
+                const touchesEdge = hole.some(([r, c]) => r === 0 || c === 0 || r === rows - 1 || c === cols - 1);
+                if (touchesEdge || hole.length > 4) continue;
+                const ring = hole.flatMap(([r, c]) => neighbors(p0, r, c));
+                const fill = majorOf(ring);
+                if (!fill) continue;
+                for (const [r, c] of hole) grid[r][c] = fill;
+                touched += hole.length;
+                log.push(`填孔 ${hole.length} 格→${fill}`);
+            }
         }
 
         // ①② 孤点 / 细丝
@@ -239,22 +244,28 @@ export function repair(pattern, { maxPasses = 3, noDelete = false } = {}) {
             const isSpeck = b.area === 1;
             const isSilk = Math.min(b.h, b.w) === 1 && b.area >= 2;
             if (!isSpeck && !isSilk) continue;
-            const ring = b.cells.flatMap(([r, c]) => neighbors(p1, r, c)).filter((ch) => ch !== b.ch);
-            // 细丝只在「该色另有主块（≥ 9 格）」时并入邻色，否则保留（避免吃掉该色的唯一形体）
+            // 该色另有主块（≥ 9 格）才动它（吞 / 并 / 删），否则保留 —— 该色的形体就剩这些碎块时
+            // 吞掉 = 减一色（色数定档，门禁⑩ tier↔N 区间 + 调色板契约双双漂移；WXG-T-1317 收紧，
+            // 原先只护细丝不护孤点，L00065 型整色孤点被吞触发门禁⑩）。
+            // 剩余格数按已吞并**实时扣减**：轮首快照计数会让同色两条 ≥9 格细丝双双过闸而整色消失
+            //（L00065/L00110 型实证，WXG-T-1317）。
             const hasMain = (areaByCh.get(b.ch) ?? 0) - b.area >= LIMITS.beadsPerBlock;
-            if (isSilk && !hasMain) continue;
+            if (!hasMain) continue;
+            const ring = b.cells.flatMap(([r, c]) => neighbors(p1, r, c)).filter((ch) => ch !== b.ch);
             const to = majorOf(ring);
             if (!to) {
                 // `noDelete`：关卡级修复不许删珠（删格会改可填轮廓 ⇒ 与 misplaced 逐格匹配契约冲突）
                 if (isSpeck && !noDelete) {
                     const [r, c] = b.cells[0];
                     grid[r][c] = '.';
+                    areaByCh.set(b.ch, (areaByCh.get(b.ch) ?? 0) - b.area);
                     touched += 1;
                     log.push('删孤点 1 格（无邻珠）');
                 }
                 continue;
             }
             for (const [r, c] of b.cells) grid[r][c] = to;
+            areaByCh.set(b.ch, (areaByCh.get(b.ch) ?? 0) - b.area);
             touched += b.area;
             log.push(`${isSpeck ? '吞孤点' : '并细丝'} ${b.area} 格 ${b.ch}→${to}`);
         }
@@ -277,14 +288,15 @@ export function repair(pattern, { maxPasses = 3, noDelete = false } = {}) {
  * 关卡级修复（守恒配套）：`pattern` 改色后把 `misplaced` 的**每色珠数**重新配平到与 pattern 相等。
  *
  * 契约来自 `games/beads/src/config/levels-data.ts:56`：可填轮廓逐格匹配 + **每色珠数守恒** + 错位格 ≥1。
- * 所以仅修 `pattern` 必破约 —— 本函数只重涂颜色（`noDelete`，不增删格、不动位置），
+ * 所以仅修 `pattern` 必破约 —— 本函数只重涂颜色（`noDelete` + `noFill`，不增删格、不动位置；
+ * WXG-T-1317：填孔同样增格破约，关卡级一并禁），
  * `swaps` 型（无 `misplaced`）**拒修**并给原因；`ok:false` 时 pattern/misplaced 均为入参原值（拒绝写入）。
  */
 export function repairLevel(level, { maxPasses = 3 } = {}) {
     const { pattern, misplaced } = level;
     if (!Array.isArray(misplaced))
         return { ok: false, reason: 'swaps 型（无 misplaced）：改 pattern 必破每色守恒 ⇒ 须连 misplaced 一起重生成', pattern, misplaced, log: [], changed: false };
-    const fixed = repair(pattern, { maxPasses, noDelete: true });
+    const fixed = repair(pattern, { maxPasses, noDelete: true, noFill: true });
     if (!fixed.changed) return { ok: true, pattern, misplaced, log: [], changed: false };
 
     const tally = (rows) => {
@@ -328,7 +340,8 @@ export function repairLevel(level, { maxPasses = 3 } = {}) {
     const deranged = out.some((row, r) => [...row].some((ch, c) => isBead(ch) && ch !== fixed.pattern[r][c]));
     if (!balanced || !deranged)
         return { ok: false, reason: '配平后未满足「每色守恒 + 错位 ≥1」（拒绝写入）', pattern, misplaced, log: [], changed: false };
-    return { ok: true, pattern: fixed.pattern, misplaced: out, log: fixed.log, changed: true };
+    // 行串归一：`out` 内部用字符数组好改写，返给调用方必须与入参同形（行串数组，关卡 JSON 契约）。
+    return { ok: true, pattern: fixed.pattern, misplaced: out.map((r) => (Array.isArray(r) ? r.join('') : r)), log: fixed.log, changed: true };
 }
 
 // ─────────────────────────────────────────────────────────── CLI ────────────

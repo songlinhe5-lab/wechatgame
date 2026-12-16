@@ -427,12 +427,13 @@ describe('S7 结算面板 · 时序与流转（不改）', () => {
     expect(cleared.stars).toBe(3);
     expect(cleared.ratio).toBeCloseTo(1, 6);
     // `[WXG-T-1291 · spec §3.2]` 普通关切新版 C7「关卡工坊分」（默认测试关 id=90 为章末 Boss
-    // ⇒ 难度系数 ×2.2；连击落珠分 11650 + 速度奖 1500 + 满星 1000 + 零道具 500 + 未扩 300 = 14950
-    // × 2.2 = 32890）；旧 normalSettleScore(4200) 退为兼容腿。
-    expect(h.game.lastSettleScore).toBe(32890);
+    // ⇒ 难度系数 ×2.2；`[WXG-T-1317]` 逐颗计数门槛 15/32/55/85 下 30 颗连归落珠分 3800
+    // （前 14 颗 tier0 + 后 16 颗 tier1） + 速度奖 1500 + 满星 1000 + 零道具 500 + 未扩 300 = 7100
+    // × 2.2 = 15620）；旧 normalSettleScore(4200) 退为兼容腿。
+    expect(h.game.lastSettleScore).toBe(15620);
     expect(h.game.lastSettleScore).not.toBe(4200);
     expect(h.game.snapshot.clearStars).toBe(3);
-    expect(h.game.snapshot.clearScore).toBe(32890);
+    expect(h.game.snapshot.clearScore).toBe(15620);
     expect(h.game.snapshot.clearIsNewBest).toBe(true);
     expect(h.game.snapshot.clearDifficultyMul).toBeCloseTo(2.2, 6);
     expect(h.game.snapshot.clearLastLevel).toBe(true);

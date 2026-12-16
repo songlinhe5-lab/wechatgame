@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, BOSS_COLOR_CLEAR_BONUS_SEC, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, colorClearBonusFor, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -108,7 +108,7 @@ import { planConsumeOrder } from '../systems/consume-order';
 import { Spawner } from '../systems/spawner';
 import { computeFitZoom } from '../systems/board-camera';
 import { GameTimer } from '../systems/timer';
-import { SprintTracker, tierForStreak } from '../systems/sprint';
+import { SprintTracker } from '../systems/sprint';
 import { PausePanel, type PausePanelAction } from '../systems/pause-panel';
 import {
     RankPanel,
@@ -523,14 +523,12 @@ export class BeadsGame {
   private _reviveCount = 0;
   /** Seconds of fail-page bonus still attached to the playable clock. */
   private _reviveBonusSec = 0;
-  /** Boss 关单色清色奖秒已触发位图（bit = colorIdx & 31，每关/冲刺局清零）。 */
-  private _colorBonusMask = 0;
   /**
-   * 普通关（非 Boss）清色奖秒累计（§3.11 v2.21，WXG-T-1229）。D-4 拍板口径 =
-   * **只加倒计时、不动判星** ⇒ 结算 elapsed / computeClearStars 的 total 同步加回本值，
-   * 判星与「无奖秒局」恒等（Boss 腿不累计，维持现役语义）。每关/冲刺局清零。
+   * 心流 combo 加时实际到账累计（`[WXG-T-1317]`；清色奖秒已删除，本账只记 combo 加时）。
+   * D-4 口径 = **只加倒计时、不动判星** ⇒ 结算 elapsed / `computeClearStars` 的 total
+   * 同步加回本值，判星与「无加时局」恒等（Boss 关同口径计账）。每关/冲刺局清零。
    */
-  private _normalColorBonusSec = 0;
+  private _starJudgeBonusSec = 0;
   /** True while `rewardedAd.show()` for fail-continue is in flight. */
   private _watchingAd = false;
   /** Fail-panel hint (Noop / rejected show). Cleared on the next overlay action. */
@@ -3695,13 +3693,13 @@ export class BeadsGame {
           // `[WXG-T-945]` 实际用时 = 本局时钟 + 续时加时 − 剩余（当刻冻结）。
           // ⛔ 不用 `level.time − remaining`：2★/3★ 档的本局时钟是 `level.time × 0.85 / 0.70`，
           // 旧式会把面板「用时 / 再快N秒」一起算大（续时局还会漏掉加时）。
-          // `[WXG-T-1229 · §3.11 v2.21]` 普通关清色奖秒同口径补偿（D-4：只加倒计时不动判星
-          // ⇒ elapsed / 判星 total 同步加回 `_normalColorBonusSec`，与「无奖秒局」恒等；
-          // Boss 腿不累计 ⇒ 现役判星行为逐字节不动）。
-          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._normalColorBonusSec - remaining);
+          // `[WXG-T-1317]` 心流 combo 加时同口径补偿（D-4：只加倒计时不动判星
+          // ⇒ elapsed / 判星 total 同步加回 `_starJudgeBonusSec`，与「无加时局」恒等；
+          // Boss 关同口径补偿，消除旧 Boss 不补偿导致的判星放宽）。
+          game._clearElapsed = Math.max(0, game._timer.total + game._reviveBonusSec + game._starJudgeBonusSec - remaining);
           const { ratio, stars } = computeClearStars(
             remaining,
-            game._timer.total + game._normalColorBonusSec,
+            game._timer.total + game._starJudgeBonusSec,
             level.time,
             game._tierThisLevel,
             game.revived,
@@ -3817,9 +3815,9 @@ export class BeadsGame {
             actions: game.actionsThisLevel,
             timeTotal: level.time,
             firstClear: prevStars === 0,
-            // `[WXG-T-1230]` 只读钩子（只增不改既有键）：峰值 + 档位（复用 `tierForStreak`）。
+            // `[WXG-T-1230]` 只读钩子（只增不改既有键）：峰值 + 档位（心流四阶，与结算小字同源）。
             maxCombo: game._maxPlaceCombo,
-            maxComboTier: tierForStreak(game._maxPlaceCombo),
+            maxComboTier: flowComboTierForStreak(game._maxPlaceCombo),
           };
           // `[WXG-T-1231]` 印章册订阅钩子（WXG-T-1236）：仅达成时携带，未达成零键（零破坏既有监听）。
           if (artisanKind !== undefined) {
@@ -4074,8 +4072,7 @@ export class BeadsGame {
     this._clockArmed = this._armClockOnStart;
     this._sprint.reset();
     this._stageIndex = 0;
-    this._colorBonusMask = 0;
-    this._normalColorBonusSec = 0;
+    this._starJudgeBonusSec = 0;
     this._isNewBest = false;
     // [WXG-T-1153 · TODO-FLOW-06] 自主退场计数随开/切关复位（引导只数**本关**归位）。
     this._onboardPlacedGroups = 0;
@@ -4100,8 +4097,7 @@ export class BeadsGame {
     this._sprint.reset();
     this._settings.switchBgm(AUDIO_CLIP_BGM_HARD); // [WXG-T-1201 · v2.20] 冲刺 = 曲3 凝神推进（spec §2）
     this._sprintCap = this.tuning.sprintTime;
-    this._colorBonusMask = 0;
-    this._normalColorBonusSec = 0;
+    this._starJudgeBonusSec = 0;
     this._isNewBest = false;
     this._loadStage(0);
     this._timer.reset(this._sprintCap);
@@ -4139,9 +4135,9 @@ export class BeadsGame {
   }
 
   /**
-   * **[WXG-T-1286 · spec §3.3] 归位连击动作拍：一批有效落子（含托盘批量落子与盘内直填）= `+1`。**
+   * **[WXG-T-1286 · spec §3.3 / WXG-T-1317 计数改造] 归位连击动作拍：
+   * 一批有效落子（含托盘批量落子与盘内直填）= `+placedCount`（逐颗正确归位珠计数，不再按批 `+1`）。**
    *
-   * 替代旧 `[WXG-T-434]` 逐颗 `_armPlaceCombo` + 批末 `_flushPlaceCombo`（Q1=A 拍板）：
    * 第 0 帧只**判定动作拍类型**并写入待点火队列（或无飞行退化时当帧点火），
    * 连击特效 / 工艺飘字 / `combo:up` 严格在**末珠真实触底帧**同步点火（K-052：触底时刻属玩法时序）。
    * 纯感官：⛔ 不算分、不乘倍率、⛔ 不上 HUD（`combo:up.multiplier` 恒发 1，D6）；
@@ -4157,7 +4153,7 @@ export class BeadsGame {
     isDirectFill: boolean,
   ): void {
     if (this._mode !== 'normal') return;
-    const nextStreak = this._placeStreak + 1;
+    const nextStreak = this._placeStreak + Math.max(0, placedCount);
     const tier = flowComboTierForStreak(nextStreak);
     const windowS = flowComboWindowForTier(tier);
     this._placeStreak = nextStreak;
@@ -4169,8 +4165,9 @@ export class BeadsGame {
     // `[WXG-T-1291 · spec §3.4]` 心流落珠分累计（直填 ×1.2 精准加成）。
     const beatPoints = computeFlowBeatPoints(placedCount, tier, isDirectFill);
     this._runFlowScore += beatPoints;
-    // `[WXG-T-1291 · spec §3.4]` 仅高阶奖励时间：Lv3 首达 +4s / Lv4 首达 +6s /
-    // Lv4 后每 +5 拍里程碑 +3s（每关封顶 6 次）；按 D-4 累计实际到账（非 Boss 关）。
+    // `[WXG-T-1291 · spec §3.4 / WXG-T-1317 计数与判星口径]` 仅高阶奖励时间：
+    // Lv3 首达 +4s / Lv4 首达 +6s / Lv4 后每 +15 颗里程碑 +3s（每关封顶 6 次）；
+    // 按 D-4 累计实际到账（普通 + Boss 关同口径补偿判星）；清色奖秒已删除。
     let bonusSec = 0;
     if (tier === 3 && (this._comboBonusTimeGivenMask & 1) === 0) {
       this._comboBonusTimeGivenMask |= 1;
@@ -4189,13 +4186,11 @@ export class BeadsGame {
       bonusSec += FLOW_COMBO_MILESTONE_BONUS_SEC;
     }
     if (bonusSec > 0) {
-      const level = this._levels[this._levelIndex];
-      const boss = level !== undefined && isBossLevelId(level.id);
       const before = this._timer.remaining;
       const after = this._timer.addTime(bonusSec, this._timer.total);
-      // `[WXG-T-1315]` 结算汇总只认实际到账（与 D-4 同口径；Boss 腿同样计入面板展示）。
+      // `[WXG-T-1315]` 结算汇总只认实际到账；`[WXG-T-1317]` D-4 判星补偿同样只认实际到账。
       this._comboBonusSec += after - before;
-      if (!boss) this._normalColorBonusSec += after - before;
+      this._starJudgeBonusSec += after - before;
     }
     // 判定动作拍类型（Q1=A）：升档 > 四阶后每 +5 拍里程碑 > 高档续连脉冲 > Lv1 仅飘字 > streak 1/2 不入队。
     let kind = 0;
@@ -5851,51 +5846,16 @@ export class BeadsGame {
   private _maybeColorCue(colorIdx: number): void {
     if (colorIdx <= 0 || this._grid.isComplete()) return;
     const grid = this._grid;
-    let sumRow = 0;
-    let sumCol = 0;
-    let alignedCount = 0;
     for (let i = 0; i < grid.rows; i++) {
       for (let j = 0; j < grid.cols; j++) {
         const cell = grid.cell(i, j);
         if (!cell || cell.void || cell.colorIdx !== colorIdx) continue;
         if (cell.state !== 'filled' || cell.beadColorIdx !== colorIdx) return; // 本格还缺 ⇒ 未齐
-        sumRow += i;
-        sumCol += j;
-        alignedCount += 1;
       }
     }
+    // `[WXG-T-1317]` 清色奖秒（普通公式腿与 Boss 恒 8s）已删除 ⇒ 清齐仅保留视觉锁色表达；
+    // 加时唯一来源 = 心流 combo 高阶奖励（见 `_armPlaceActionBeat`）。
     this._fx.markColorAligned(colorIdx);
-    const bit = 1 << (colorIdx & 31);
-    const level = this._levels[this._levelIndex];
-    if (
-      this._mode === 'normal'
-      && level !== undefined
-      && (this._colorBonusMask & bit) === 0
-    ) {
-      // [WXG-T-1229 · §3.11 v2.21] 清色奖秒全关化（D-4/D-6 拍板）：Boss 恒 8s（现役语义
-      // 不动）；普通（非 Boss）关 = `clamp(round(T₁×0.03), 2, 6)`，T₁ = 1★ 档时钟。
-      this._colorBonusMask |= bit;
-      const boss = isBossLevelId(level.id);
-      const seconds = boss
-        ? BOSS_COLOR_CLEAR_BONUS_SEC
-        : colorClearBonusFor(tierSecondsFor(level.time, 1, level.starTierK));
-      const before = this._timer.remaining;
-      const after = this._timer.addTime(seconds, this._timer.total);
-      // D-4：只加倒计时不动判星 ⇒ 结算补偿**只累计实际到账**（`after − before`）：
-      // 票面额被 `total` cap 吸收的部分本就没有延长本局，若照票面补偿会虚增 elapsed /
-      // 破坏「与无奖秒局恒等」（金样 clear 帧已实测抓到该漂移）。Boss 腿不累计（现役判星行为不动）。
-      if (!boss) this._normalColorBonusSec += after - before;
-      this._emit('timer:bonus', {
-        seconds,
-        reason: 'color-clear',
-        colorIdx,
-        remaining: Math.ceil(after - 1e-9),
-      });
-      // `[WXG-T-1291 · spec §3.4]` S2 清色奖秒同帧飞钟：自该色已归位格重心飞向闹钟胶囊。
-      const centerRow = alignedCount > 0 ? Math.round(sumRow / alignedCount) : 0;
-      const centerCol = alignedCount > 0 ? Math.round(sumCol / alignedCount) : 0;
-      this._fx.armTimeBonusFly(seconds, 0, centerRow, centerCol);
-    }
   }
 
   /** 每关历史最好星级（`0` = 未通关）—— 通关画面总览的数据源（测试读它）。 */

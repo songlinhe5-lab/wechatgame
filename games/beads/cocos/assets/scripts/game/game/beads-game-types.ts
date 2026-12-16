@@ -75,7 +75,8 @@ export interface BeadsEvents extends Record<string, unknown> {
      * `[WXG-T-1180 / TODO-LV-04]` 只增不改既有键：后五字段 = t_act 校准样本通道
      *（`elapsedMs` = 有效对局毫秒不含暂停/后台；`firstClear` = 写星前 `prevStars === 0`）。
      * `[WXG-T-1230]` 末尾增量追加只读钩子两键：`maxCombo` = 本局最高归位连击峰值、
-     * `maxComboTier` = `tierForStreak(maxCombo)`（阶段 3 印章册 / 备料单的订阅数据契约）。
+     * `maxComboTier` = `flowComboTierForStreak(maxCombo)`（心流四阶，与结算连击小字同源；
+     * `[WXG-T-1317]` 逐颗计数改阈值后与冲刺 `tierForStreak` 脱钩，阶段 3 印章册 / 备料单订阅契约不变）。
      */
     'level:cleared': {
         levelId: string; remaining: number; ratio: number; stars: number;

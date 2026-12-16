@@ -17101,3 +17101,26 @@ tick 18.1  引 3.5  空 16.4 ms
 - **门禁加固（本批）**：`check-golden-registration.mjs` 新增判据④——§12 新增登记行必含「**判据复核**」留痕字段（视觉变更同批须声明回查了哪些钉着该界面的兄弟判据），自测扩至 14 条合成腿；只核「写了没」，⛔ 不在 pre-commit 跑测试（钩子读工作树非索引 + `tuning.js` 被 164 测试直接 import ⇒ 「改源⇒受影响」退化为全量）。同步 `.githooks/pre-commit` 注释与 `docs/agent/commands.md`；给 WXG-T-1303 追认、WXG-T-1311 补写该字段。
 - **沉淀统计（`kb:sync --task=WXG-T-1316`）**：新增 2 条 = **K-267**（测试变更 · 金样夹具只治当前判据、兄弟判据滞后到全量才暴红）/ **K-268**（引擎Cocos · 长驻离屏复用格未清像素 ⇒ source-over 透出旧图）；修改 1 条 = **K-264**（订正行内标签 `工具链Cocos构建` → `引擎Cocos构建`，`kb:check ⑨` 未分区红，属 WXG-T-1272 批遗留）；激活 0 / 归档 0；`kb:audit` ② 归档相似命中 = 无。
 - **验证**：`pnpm run verify` **26/26 PASS**（首跑 `framework:sync:check` 红一次系 Cocos 镜像腿未同步，`framework:sync` 传播后复跑全绿）；`kb:check` 十重校验 PASS；`ctx:check` 结构门 A/B/C/D/D2 + E3 PASS（⚠ `knowledge/lessons/engine-cocos.md` 现 **7999/8000 tok**，余 1 ⇒ 该标签再收一条必走 §4 子切，⛔ 不走豁免）。
+
+## WXG-T-1317
+
+- **名称**：combo 逐颗计数提门槛删清色奖秒；全库珠面精修与关卡耗时遥测 · **状态**：✅ **完成（2026-12-16）**
+- **改动**：
+  - **玩法批**（用户需求原话：删除普通关与 Boss 关的清色奖秒，只保留 combo 加时；combo 触发门槛提高，逐颗计数而非一颗正位即一次）：
+    - `games/beads/src/config/tuning/gameplay.ts`：删除清色奖秒四常量与 `colorClearBonusFor()`；`FLOW_COMBO_TIERS = [15,32,55,85]`、`MILESTONE_STEP = 15`（Lv4 后每 +15 颗里程碑 +3s，限 6 次，封顶 28s；Lv3@55 +4s / Lv4@85 +6s）；combo 窗口 `[3.2,3.0,2.4,1.9,1.5]` 不变；`systems-index` v2.28 §3 同步 + `score-combo.md` v1.5 §2.6.1 重写；新增 `TELEMETRY_ENDPOINT`（部署配置，默认空串，不进 §3）。
+    - `games/beads/src/game/beads-game.ts`：combo 加时收敛单一 `_starJudgeBonusSec`（普通 + Boss 同口径 D-4 补偿，不再 Boss 门控）；`_armPlaceActionBeat` 的 `nextStreak = +placedCount`（一批 N 颗 = +N，逐颗计数）；`maxComboTier` 由冲刺 `tierForStreak` 改 `flowComboTierForStreak`（与结算连击小字同源）。
+    - `games/beads/src/game/beads-game-types.ts`：`level:cleared` 契约注释同步（心流四阶脱钩冲刺档位）。
+    - 测试 10 件随语义转绿：color-clear-bonus（55 颗 Lv3 用 12×5 盘）、revive、place-combo、flow-combo-score-and-tray-fix（expected 55/85/100..175、飞钟 streak===55 分支、Boss 用 bigColorLevel）、combo-clear-display（总分 15620）、combo-audio-sync（S1 逐颗 7/9/10/14/15 + preCells + 第 15 颗 (1,6) + slot4 (1,7)、S5 K-245 落 15 颗）、artisan-orders、bead-style-settings（fillRow 15）、clear-panel。
+  - **珠面精修批**（用户需求原话：精修关卡珠面减少单珠碎豆）：
+    - `tools/scripts/lib/pattern-legibility.mjs`：`repair()` 增 `noFill`（填孔新增珠格 ⇒ 轮廓匹配 + 每色守恒双破约，关卡级禁区）；`repairLevel` 传 `noDelete+noFill` 并把 misplaced 行归一为字符串返回；**hasMain 色数守恒护栏**——孤点与细丝统一「该色另有主块 ≥9 格才吞/并/删」（色数 C 定档，掉色破门禁⑩ tier↔N 与调色板契约），且剩余格数按已吞并**实时扣减**（轮首快照计数会让同色两条 ≥9 格细丝双双过闸整色消失，L00065/L00110 实证后修复 + 回归单测）。
+    - `games/beads/design/levels/pattern-legibility.md`：§5 吞孤点规则 + 守恒配套段 + changelog v1.2（noFill）/ v1.3（hasMain + 实时扣减）。
+    - `tools/scripts/pattern-legibility.test.mjs`：重写至新语义——新增 `MIXED` 夹具（吞孤点/并细丝/填孔/锁定格/整色孤点保留同盘钉死）、同色双细丝只并其一回归、repairLevel 配平两测改「'2' 主块 + 孤点」，12/12 绿。
+    - 全库管线（`temp/repair-levels-batch2.mjs` 两遍应用振荡探针）：207 关扫描 → **122 关精修**（二遍 0 写入收敛）→ beads-bot `--patch` 重定价 **124 关全 patched=0 failed**（含还原前两关后复跑口径）→ 守恒校验（色集合 + 珠数 + pattern↔misplaced 配平）全 PASS → 孤点全库清零、失败关 106→47（2 sizing + 45 structure，WARN 档）；`levels:sync` / `levels:check` 门禁⑩（tier↔N）与⑫（章内跃迁 ≤2×）全绿。
+    - **拒修留档**：L00092（条纹盘并细丝振荡不自稳，两遍探针拒修）；L00025（HEAD 孤点=1/细丝=1，修复后实测 203→220s 触发 A02 跃迁 2.05×>2×）；L00109（HEAD 细丝=5，修复后 473→503s 触发 A11 跃迁 2.01×>2×）——后两关按硬闸优先还原 HEAD 珠面 + 定价一体，属「跃迁拒修」判例。
+  - **遥测两端批**（用户需求原话：统计某关某星实际耗时，给 VPS 上报数据统计实际玩的关卡数据）：
+    - `apps/beads-studio/server.mjs`：`POST /api/telemetry/level-clear` 收 HttpBatchSink 批量信封 `{sessionId,channel,records[]}`，白名单过滤 `level:cleared/failed`（stars 1–3 / fail=0、elapsedMs 非负整数封顶 2^31−1、sessionId/channel 白名单、records ≤200、body 64KB）⇒ 逐事件一行追加 `data/telemetry/level-timing.jsonl`（`data/telemetry/` 天然不进 `listResults`/`listPreviews`）；`GET /api/telemetry/level-timing[?levelId=L#####]` 聚合 count/mean/p50/p90/min/max；`STUDIO_DATA_DIR` 环境变量重定向数据根 + 导出 `{handle, server}` 供单测；**两端点不 501**——只写 data/ 零 games/ 依赖，容器/VPS 必须可用。
+    - 客户端**零新上报代码**：`games/beads/cocos/assets/scripts/BeadsBootstrap.ts` 传 `telemetryEndpoint: TELEMETRY_ENDPOINT`——EventTelemetryPlugin 已采两事件（`BEADS_TELEMETRY_EVENTS` 前两项）→ BeadsSinkWirePlugin 挂 HttpBatchSink → 平台 `httpPost`（微信 driver `wx.request` 包装，src 层零裸 `wx`）→ TelemetryPipeline flush try/catch + 离线 Storage 重试，**天然 fail-open**；端点空串（默认）⇒ 零 sink 零请求。
+    - 测试：`apps/beads-studio/server.telemetry.test.mjs` 3/3（信封白名单过滤 + JSONL 行字段、聚合数值 + 过滤、坏 JSON/空 records/越界/413/空聚合腿；挂进根 `test` 脚本）；`games/beads/tests/diagnostics-telemetry.test.ts` 4/4（BEADS_TELEMETRY_EVENTS 采齐、未配置零 sink、信封形状、headers 透传）。
+- **金样**：clear 态漂移重抓（total 503→502、text 23→22：「匠心入微 ×30」因 30<Lv2 32 随清色奖秒删除消失；得分文本 14,949→7,099、命令数不变、sha b52bf666…→1d39ad01…），官方复取器两遍确定性 PASS；§12 登记行含「判据复核」字段（pre-commit 判据④）。
+- **同步与验证**：`framework:sync` Cocos 镜像同步（写入 4 件）；`pnpm run verify` **26/26 PASS**；`tsc --noEmit`、beads vitest 全量、`levels:check`、`check:links`、`check:frozen-values`、`check-architecture`、`check:assets`、`check:tasks`、tools + studio node --test 全绿。
+- **上线前待办**：`TELEMETRY_ENDPOINT` 填 VPS 基址 + 微信后台 request 合法域名白名单加该 HTTPS 域名（已告知主理人，属发布配置项）。

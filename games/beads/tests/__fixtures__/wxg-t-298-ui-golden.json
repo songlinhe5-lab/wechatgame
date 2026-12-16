@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "cf89182d · 工作树（WXG-T-1311金样重抓）",
+  "capturedFrom": "31653373 · 工作树（WXG-T-1317 珠面精修 122 关 + 重定价 + misplaced 重建后 level-select 重锚）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -68,7 +68,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "68d5b6bc29e388aca52b54bdbd599d2594fcec4d4db0c5014dbbd32805a697a4",
+      "sha": "b3e7a373bfb8d75041a2859b12914293ec407a327e581cbe3ba20b1a6e1eb1ce",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -95,7 +95,7 @@
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "2a66859f1ee2e54f68c1178cbdb857a0d105f6be996833a10bce3575cb2619cc",
+      "sha": "d577afe939bbc39a283ff03b23ad2bf7b71fe5ae150b46e510a68bc7a16e2774",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -206,7 +206,7 @@
         "overlay": "none",
         "phase": "level-clear"
       },
-      "total": 503,
+      "total": 502,
       "kinds": {
         "polygon": 80,
         "rect": 300,
@@ -214,9 +214,9 @@
         "container": 7,
         "line": 62,
         "containerEnd": 7,
-        "text": 23
+        "text": 22
       },
-      "sha": "b52bf666fc98778ece70a982f11554f90b1ba67b05eff5972f8623740bfd72ff",
+      "sha": "1d39ad0137070a6cdfeb0458b64ae342c9e7699a2c5d4e348d3cc3b8da4d3406",
       "background": "#F1E8D8",
       "transform": null
     },

@@ -16,13 +16,13 @@ import { FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_TIERS, FLOW_COMBO_WINDOWS_S } fro
 import { createBeadsHarness, placeColor, simpleTestLevel } from './helpers.js';
 
 /**
- * 6×5 可填盘（`x` = 锁定、`.` = void）：够放 7 颗跨满三档而不触发过关。
+ * 12×10 可填盘（120 格）：够逐颗归位跨满四阶并触达 Lv4 后里程碑。
  * ⚠ 格数下限 = `[6, 32] × [5, 32]`（关卡校验拦截），3×3 会被拒进 PLAYING。
  */
 function mk(saveKey: string) {
   return createBeadsHarness({
     noAssemble: true,
-    levels: [simpleTestLevel({ pattern: ['x23123', '123123', '123123', '12312.', '231231'] })],
+    levels: [simpleTestLevel({ cols: 12, rows: 10, pattern: Array.from({ length: 10 }, () => '123123123123') })],
     saveKey,
     // 体力闸门放行：`retryLevel()` 在 normal 模式下会问 `canStartRun`（否则本判据腿走不到重开）。
     canStartRun: () => true,
@@ -54,7 +54,7 @@ function fillableCells(h: ReturnType<typeof mk>): { row: number; col: number }[]
 }
 
 describe('归位连击（普通模式 · 纯感官）', () => {
-  it('档位 = FLOW_COMBO_TIERS 且 multiplier 恒 1（⛔ 不乘倍率）；Lv4 后 +5 里程碑 streak = 15 + 5k', () => {
+  it('档位 = FLOW_COMBO_TIERS（逐颗计数）且 multiplier 恒 1（⛔ 不乘倍率）；Lv4 后 +15 里程碑 streak = 85 + 15k', () => {
     const h = mk('combo-tiers');
     const cells = fillableCells(h);
     const tiers: number[] = [];
@@ -79,7 +79,7 @@ describe('归位连击（普通模式 · 纯感官）', () => {
       }
     }
 
-    // 连续正确落子跨满四档（阈值 3 / 6 / 10 / 15），且全程不断连。
+    // 连续正确落子跨满四档（阈值 15 / 32 / 55 / 85），且全程不断连。
     expect(tiers).toEqual([1, 2, 3, 4]);
     expect(h.count('combo:break')).toBe(0);
   });
@@ -87,7 +87,7 @@ describe('归位连击（普通模式 · 纯感官）', () => {
   it('⛔ 零 HUD 数字：快照 multiplier 恒 1、streak 恒 0（计分通道仍归冲刺）', () => {
     const h = mk('combo-hud');
     const cells = fillableCells(h);
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 15; i++) {
       const { row, col } = cells[i]!;
       placeCorrect(h, row, col);
       expect(h.game.snapshot.multiplier).toBe(1);
@@ -148,12 +148,11 @@ describe('归位连击（普通模式 · 纯感官）', () => {
     // ⛔ 不用 `retryLevel()`：它要求相位 = `game-over`，且 normal 模式下还要过体力闸门）。
     h.game.goToLevel(0);
     expect(h.count('combo:break')).toBe(breaks);
-    // 重开后从 streak 1 起算 ⇒ 第 3 颗才升 tier 1（前 2 颗不得发事件）。
+    // 重开后从 streak 1 起算 ⇒ 第 15 颗才升 tier 1（前 14 颗不得发事件）。
     const after = fillableCells(h);
-    placeCorrect(h, after[0]!.row, after[0]!.col);
-    placeCorrect(h, after[1]!.row, after[1]!.col);
+    for (let i = 0; i < 14; i++) placeCorrect(h, after[i]!.row, after[i]!.col);
     expect(h.count('combo:up')).toBe(ups);
-    placeCorrect(h, after[2]!.row, after[2]!.col);
+    placeCorrect(h, after[14]!.row, after[14]!.col);
     expect(h.count('combo:up')).toBe(ups + 1);
   });
 });

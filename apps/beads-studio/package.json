@@ -5,6 +5,7 @@
     "version": "0.1.0",
     "description": "照片转拼豆在线生成器（WXG-T-179 续作）· 零第三方依赖",
     "scripts": {
-        "start": "node server.mjs"
+        "start": "node server.mjs",
+        "test": "node --test server.telemetry.test.mjs"
     }
 }

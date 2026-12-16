@@ -60,13 +60,18 @@
  *          回包 `meta.beadDp` = 生效珠面 dp，前端据此裁珠面 sprite（改珠面尺寸时不裁错）。
  *   DELETE /api/tint-variants → 清空 cocos-assets/_variants/（WXG-T-387）：只删该目录直接子项、
  *        不碰定稿四张；不可恢复 ⇒ 前端二次确认。回 `{ removed }`。
+ *   POST /api/telemetry/level-clear → 遥测批量信封（WXG-T-1317）：HttpBatchSink 形状
+ *        `{sessionId,channel,records[]}`，白名单过滤 `level:cleared/failed` ⇒ 逐事件一行追加
+ *        `data/telemetry/level-timing.jsonl`（容器/VPS 必须可用 —— 不 501，只写 data/ 零 games/ 依赖）
+ *   GET  /api/telemetry/level-timing[?levelId=L#####] → levelId×星级聚合 count/mean/p50/p90/min/max
+ *        （elapsedMs = 客户端 `level:cleared/failed` 的有效对局毫秒；stars=0 = 失败截尾样本）
  *   GET  /                    → 站点首页 = 大关/小关管理页 public/manage.html（生成页 /generate.html）
  *
  * 存储：data/<board>/<id>/result.json（归类 = 目录即盘面档位）。
  */
 import { createServer } from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, renameSync, existsSync, statSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, renameSync, existsSync, statSync, appendFileSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomBytes, createHash } from 'node:crypto';
@@ -91,7 +96,8 @@ const GEN = existsSync(join(REPO, 'tools/scripts/beads-gen.mjs'))
     : join(ROOT, 'vendor/beads-gen.mjs'); // 容器：beads-gen 拷到 vendor/（见 Dockerfile）
 // 子进程 cwd：容器 = /app（artkal 色板按 cwd/temp/ 解析，与 Dockerfile 布局对齐）；本地 = 仓根
 const SPAWN_CWD = existsSync(join(ROOT, 'vendor/beads-gen.mjs')) ? ROOT : REPO;
-const DATA = join(ROOT, 'data');
+// STUDIO_DATA_DIR：测试/部署可重定向数据根（默认 apps/beads-studio/data）
+const DATA = process.env.STUDIO_DATA_DIR || join(ROOT, 'data');
 const PUBLIC = join(ROOT, 'public');
 const PORT = parseInt(process.env.PORT || '8787', 10);
 const MAX_BODY = 4096 * 4096 * 4 * 1.5 + 1024; // RGBA 4096² + base64 膨胀余量（v1.5 不缩图，与前端解像上限对齐）
@@ -2365,11 +2371,141 @@ async function handleGenerate(req, res, url) {
     }
 }
 
+// ── 遥测（WXG-T-1317）────────────────────────────────────────────
+// 客户端链路：EventTelemetryPlugin（level:cleared/failed 已在 BEADS_TELEMETRY_EVENTS）
+// → BeadsSinkWirePlugin 按 telemetryEndpoint+httpPost 挂 HttpBatchSink（BeadsBootstrap 接线）
+// → 本端点收批量信封，白名单过滤后逐事件一行追加 JSONL。
+// data/telemetry/ 天然不进 listResults/listPreviews（两者只认 result.json/draft.json 布局）。
+
+const TELEMETRY_FILE = join(DATA, 'telemetry', 'level-timing.jsonl');
+const TELEMETRY_LEVEL_RE = /^L\d{5}$/;
+const TELEMETRY_SESSION_RE = /^[A-Za-z0-9_-]{1,64}$/;
+const TELEMETRY_MAX_RECORDS = 200;
+const TELEMETRY_BODY_MAX = 64 * 1024;
+/** 事件名 → outcome（服务端二次白名单：信封里只认这两条关卡事件，其余记 rejected）。 */
+const TELEMETRY_OUTCOME = { 'level:cleared': 'clear', 'level:failed': 'fail' };
+
+/** 非负整数（封顶 2^31-1）⇒ 原值；其余 null。 */
+function telemInt(v) {
+    return typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 2147483647 ? v : null;
+}
+
+/** 单条事件记录 → JSONL 行（白名单外字段丢弃 / 判废 ⇒ rejected）。 */
+function telemetryRecordToLine(record, sessionId, channel, receivedAt) {
+    if (!record || typeof record !== 'object' || record.kind !== 'event') return null;
+    const outcome = TELEMETRY_OUTCOME[record.name];
+    if (!outcome) return null;
+    const p = record.payload;
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return null;
+    if (typeof p.levelId !== 'string' || !TELEMETRY_LEVEL_RE.test(p.levelId)) return null;
+    const elapsedMs = telemInt(p.elapsedMs);
+    if (elapsedMs === null) return null;
+    const line = {
+        receivedAt,
+        clientTs: telemInt(record.ts) ?? receivedAt,
+        sessionId: typeof sessionId === 'string' && TELEMETRY_SESSION_RE.test(sessionId) ? sessionId : null,
+        channel: typeof channel === 'string' && TELEMETRY_SESSION_RE.test(channel) ? channel : null,
+        levelId: p.levelId,
+        outcome,
+        stars: outcome === 'fail' ? 0 : (p.stars === 1 || p.stars === 2 || p.stars === 3 ? p.stars : null),
+        elapsedMs,
+        taps: telemInt(p.taps),
+        actions: telemInt(p.actions),
+        timeTotal: telemInt(p.timeTotal),
+    };
+    if (outcome === 'clear') {
+        if (line.stars === null) return null; // cleared 事件 stars 1–3 必带
+        line.remaining = telemInt(p.remaining);
+        line.ratio = typeof p.ratio === 'number' && Number.isFinite(p.ratio) && p.ratio >= 0 && p.ratio <= 1 ? p.ratio : null;
+        line.firstClear = p.firstClear === true;
+        line.maxCombo = telemInt(p.maxCombo);
+        line.maxComboTier = telemInt(p.maxComboTier);
+    }
+    return line;
+}
+
+/** POST /api/telemetry/level-clear：HttpBatchSink 批量信封 → JSONL 追加。 */
+async function handleTelemetryPost(req, res) {
+    const raw = await readBody(req); // 全局 MAX_BODY 兜底断流；遥测另有 64KB 收口
+    if (raw.length > TELEMETRY_BODY_MAX) return sendJson(res, 413, { error: 'telemetry body too large' });
+    let body;
+    try {
+        body = JSON.parse(raw.toString('utf8'));
+    } catch {
+        return sendJson(res, 400, { error: 'bad json' });
+    }
+    const records = Array.isArray(body?.records) ? body.records : null;
+    if (!records || records.length === 0 || records.length > TELEMETRY_MAX_RECORDS)
+        return sendJson(res, 400, { error: `records 须为 1..${TELEMETRY_MAX_RECORDS} 数组（HttpBatchSink 批量信封）` });
+    const receivedAt = Date.now();
+    const lines = [];
+    let rejected = 0;
+    for (const r of records) {
+        const line = telemetryRecordToLine(r, body.sessionId, body.channel, receivedAt);
+        if (line) lines.push(JSON.stringify(line));
+        else rejected += 1;
+    }
+    if (lines.length) {
+        mkdirSync(join(DATA, 'telemetry'), { recursive: true });
+        appendFileSync(TELEMETRY_FILE, `${lines.join('\n')}\n`);
+    }
+    return sendJson(res, 200, { accepted: lines.length, rejected });
+}
+
+/** GET /api/telemetry/level-timing[?levelId=L#####]：levelId×星级聚合 elapsedMs（mean/p50/p90/min/max）。 */
+function handleTelemetryTiming(res, url) {
+    const filter = url.searchParams.get('levelId') || '';
+    if (filter && !TELEMETRY_LEVEL_RE.test(filter)) return sendJson(res, 400, { error: 'levelId 须形如 L00025' });
+    let rows = [];
+    try {
+        rows = readFileSync(TELEMETRY_FILE, 'utf8')
+            .split('\n')
+            .filter(Boolean)
+            .map((l) => {
+                try { return JSON.parse(l); } catch { return null; }
+            })
+            .filter((r) => r && typeof r.levelId === 'string' && TELEMETRY_LEVEL_RE.test(r.levelId) && typeof r.elapsedMs === 'number');
+    } catch { /* 无数据文件 ⇒ 空聚合 */ }
+    const byLevel = new Map();
+    let total = 0;
+    for (const r of rows) {
+        if (filter && r.levelId !== filter) continue;
+        total += 1;
+        let byStars = byLevel.get(r.levelId);
+        if (!byStars) byLevel.set(r.levelId, (byStars = new Map()));
+        const key = String(Number.isInteger(r.stars) && r.stars >= 0 && r.stars <= 3 ? r.stars : 0);
+        const arr = byStars.get(key);
+        if (arr) arr.push(r.elapsedMs);
+        else byStars.set(key, [r.elapsedMs]);
+    }
+    const pct = (sorted, q) => sorted[Math.min(sorted.length - 1, Math.floor(q * (sorted.length - 1)))];
+    const levels = [...byLevel.keys()].sort().map((levelId) => {
+        const buckets = {};
+        for (const [k, arr] of byLevel.get(levelId)) {
+            const sorted = arr.slice().sort((a, b) => a - b);
+            const n = sorted.length;
+            buckets[k] = {
+                count: n,
+                meanMs: Math.round(sorted.reduce((s, x) => s + x, 0) / n),
+                p50Ms: pct(sorted, 0.5),
+                p90Ms: pct(sorted, 0.9),
+                minMs: sorted[0],
+                maxMs: sorted[n - 1],
+            };
+        }
+        return { levelId, buckets };
+    });
+    return sendJson(res, 200, { totalRecords: total, levels });
+}
+
 async function handle(req, res) {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const path = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, '');
     try {
         if (req.method === 'OPTIONS') return send(res, 204, '');
+        // 遥测（WXG-T-1317）：批量信封落 JSONL + levelId×星级聚合；不 501（容器/VPS 必须可用）
+        if (req.method === 'POST' && path === '/api/telemetry/level-clear') return await handleTelemetryPost(req, res);
+        if (req.method === 'GET' && path === '/api/telemetry/level-timing') return handleTelemetryTiming(res, url);
         if (req.method === 'POST' && path === '/api/generate') return await handleGenerate(req, res, url);
         // 批量生成（B1）：N 张图 × 参数网格；202 立即回 batchId，进度走 GET /api/batch/:id
         if (req.method === 'POST' && path === '/api/batch/generate') return await handleBatchGenerate(req, res);
@@ -2554,6 +2690,10 @@ async function handle(req, res) {
     }
 }
 
-createServer(handle).listen(PORT, () => {
+const server = createServer(handle);
+server.listen(PORT, () => {
     console.log(`beads-studio → http://localhost:${PORT}（data: ${DATA}）`);
 });
+
+// 供单测以独立端口复用同一 handle 并关停模块监听（server.telemetry.test.mjs）
+export { handle, server };

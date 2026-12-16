@@ -3,35 +3,35 @@
   "name": "石巨人",
   "cols": 22,
   "rows": 22,
-  "time": 182,
+  "time": 157,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 50,
-    "stepsLB": 12,
+    "steps": 37,
+    "stepsLB": 11,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 76,
-      "24": 50,
-      "48": 47
+      "12": 66,
+      "24": 37,
+      "48": 33
     },
-    "taps": 152,
+    "taps": 131,
     "actionsSplit": {
-      "moves": 76,
-      "places": 24,
-      "directFills": 45,
-      "retrieves": 7
+      "moves": 66,
+      "places": 23,
+      "directFills": 34,
+      "retrieves": 9
     },
     "tier": 0,
     "secPerTap": 0.95,
+    "minSecPerBead": 0.62,
+    "beadCount": 230,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 34,
+    "trayFullHits12": 30,
     "cleared": true,
     "tierK": 0.8,
-    "clamped": false,
-    "minSecPerBead": 0.62,
-    "beadCount": 230
+    "clamped": false
   },
   "decoys": [],
   "pattern": [
@@ -54,7 +54,7 @@
     "....GGGGGGGGGGGGGGGG..",
     ".......GGGG..GGGG.....",
     ".......GGGG..GGGG.....",
-    ".....EEEEEEEEEEEEEE...",
+    ".....GGGGGGGGGGGGGG...",
     "......................",
     "......................"
   ],
@@ -62,12 +62,12 @@
   "misplaced": [
     "......................",
     "......................",
-    ".....DDDDDDDDEEEE.....",
     ".....EEEEEEEEEEEE.....",
+    ".....EEGGEEEEGGEE.....",
+    ".....EEGGEEEEGGEE.....",
     ".....EEEEEEEEEEEE.....",
-    ".....EEEEEEEEEEEE.....",
-    ".....EEEEEEEEEEEE.....",
-    ".....EEEEEEEEEEEE.....",
+    ".....EEEEGGGGGGGG.....",
+    ".....GGGGGGGGGGGG.....",
     "....GG1111111111GG....",
     "....GG1111111111GG....",
     "....11111GGGGG1111....",
@@ -79,7 +79,7 @@
     "....1111111111111AAA..",
     ".......AAAA..AAAA.....",
     ".......ADDD..DDDD.....",
-    ".....GGGGGGGGGGGGGG...",
+    ".....DDDDDDDDEEEEEE...",
     "......................",
     "......................"
   ],

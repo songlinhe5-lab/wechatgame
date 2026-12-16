@@ -517,32 +517,6 @@ export const REVIVE_BONUS_MIN_SEC = 60;
 export const REVIVE_BONUS_RATIO = 0.35;
 /** 续时加秒上限（防极端长盘/测试关溢出）。 */
 export const REVIVE_BONUS_MAX_SEC = 300;
-/** Boss 关单色全部归位时的即时奖励秒数（每色至多触发一次，上限钳至本关初始总时长）。 */
-export const BOSS_COLOR_CLEAR_BONUS_SEC = 8;
-/**
- * 普通关清色奖秒三常量（§3.11 v2.21，WXG-T-1229；用户 2026-12-10 拍板 D-4/D-6）：
- * 普通模式**非 Boss** 关单色首次全部归位 ⇒ 可玩钟 `+clamp(round(T₁ × 0.03), 2, 6)` s
- *（T₁ = 1★ 档时钟 `tierSecondsFor(level.time, 1)`，与本局档无关）。**只加倒计时、不动判星**
- *（D-4 口径：结算 elapsed 同步累计 `_normalColorBonusSec`，判星与「无奖秒局」恒等）。
- * 验收真源 = `production/qa/beads/phase1-p0-bot-sim-20261210.md` §2（207 关：超时 5% 挽救 100% /
- * 10% 挽救 75.5%，星级分布 0 漂移）。
- */
-/** 普通关清色奖秒占 1★ 档时钟（T₁）的目标比例。 */
-export const COLOR_CLEAR_BONUS_T1_RATIO = 0.03;
-/** 普通关清色奖秒下限（短关保底）。 */
-export const COLOR_CLEAR_BONUS_SEC_MIN = 2;
-/** 普通关清色奖秒上限（长关封顶）。 */
-export const COLOR_CLEAR_BONUS_SEC_MAX = 6;
-
-/** 普通关清色奖秒：`clamp(round(T₁ × 0.03), 2, 6)`（非法入参回落下限 2）。 */
-export function colorClearBonusFor(t1Sec: number): number {
-  if (!Number.isFinite(t1Sec) || t1Sec <= 0) return COLOR_CLEAR_BONUS_SEC_MIN;
-  return Math.min(
-    COLOR_CLEAR_BONUS_SEC_MAX,
-    Math.max(COLOR_CLEAR_BONUS_SEC_MIN, Math.round(t1Sec * COLOR_CLEAR_BONUS_T1_RATIO)),
-  );
-}
-
 /** 按本关总时长计算激励续时秒数：`clamp(round(levelTime × 0.35), 60, 300)`；非法入参回落 `REVIVE_BONUS_SEC`。 */
 export function reviveBonusFor(levelTime: number): number {
   if (!Number.isFinite(levelTime) || levelTime <= 0) return REVIVE_BONUS_SEC;
@@ -741,8 +715,12 @@ export const SETTLE_NO_EXPAND_BONUS = 200;
 export const SETTLE_SCORE_MAX = 999999;
 
 // ──────────────────────────────── [WXG-T-1291 · v2.27] 心流四阶递减连击 + 关卡工坊分（§3.10）
-/** 普通关动作拍四阶阈值（Lv1 顺手 / Lv2 一气呵成 / Lv3 行云流水 / Lv4 匠心入微 Fever）。 */
-export const FLOW_COMBO_TIERS: readonly number[] = Object.freeze([3, 6, 10, 15]);
+/**
+ * 普通关四阶连击阈值（Lv1 顺手 / Lv2 一气呵成 / Lv3 行云流水 / Lv4 匠心入微 Fever）。
+ * `[WXG-T-1317]` 计数口径 = **逐颗正确归位珠**（一批 N 颗 = +N，不再按动作拍 +1）；
+ * 门槛相应抬高并保持高阶加时总量（Lv3 4s + Lv4 6s + 里程碑 6×3s = 28s 封顶）。
+ */
+export const FLOW_COMBO_TIERS: readonly number[] = Object.freeze([15, 32, 55, 85]);
 /** 对应 Lv0..Lv4 衰减窗口（秒），越高级越难维持。 */
 export const FLOW_COMBO_WINDOWS_S: readonly number[] = Object.freeze([3.2, 3.0, 2.4, 1.9, 1.5]);
 /** 对应 Lv0..Lv4 关卡落珠分倍率（封顶 ×5.0）。 */
@@ -755,8 +733,8 @@ export const FLOW_COMBO_DIRECT_FILL_MUL = 1.2;
 export const FLOW_COMBO_BONUS_SEC_LV3 = 4;
 /** Lv4 首次达成奖励时间（秒）。 */
 export const FLOW_COMBO_BONUS_SEC_LV4 = 6;
-/** Lv4 之后每 +5 拍触发里程碑（20 / 25 / 30…）。 */
-export const FLOW_COMBO_MILESTONE_STEP = 5;
+/** Lv4 之后每 +15 颗（循逐颗计数口径）触发里程碑（`100 / 115 / 130…`）。 */
+export const FLOW_COMBO_MILESTONE_STEP = 15;
 /** Lv4 里程碑奖励时间（秒）。 */
 export const FLOW_COMBO_MILESTONE_BONUS_SEC = 3;
 
@@ -996,3 +974,12 @@ export const AD_UNAVAILABLE_HINT = '广告暂不可用，请稍后再试';
 export const AD_UNAVAILABLE_HINT_MS = 2200;
 /** `[WXG-T-1248]` 托管日限耗尽拒拉广告的轻提示文案（暂停面板点托管时弹）。 */
 export const ASSIST_AD_EXHAUSTED_HINT = '今日托管次数已用完';
+
+// ───────────────────────────────── [WXG-T-1317] 关卡耗时遥测端点
+/**
+ * beads-studio VPS `POST /api/telemetry/level-clear`（接收客户端 `HttpBatchSink` 批量信封）。
+ * **部署配置，非 §3 玩法数值**：空串（默认）⇒ `BeadsSinkWirePlugin` 不挂 `HttpBatchSink`，
+ * 零请求零行为；上线前填 VPS 基址，并在微信后台把该 HTTPS 域名加入 request 合法域名白名单
+ *（开发/体验版可勾「不校验合法域名」先跑通）。
+ */
+export const TELEMETRY_ENDPOINT = '';

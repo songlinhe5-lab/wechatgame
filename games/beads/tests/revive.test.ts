@@ -12,9 +12,7 @@ import {
   type DrawCommand,
 } from '@wxgame/framework';
 import {
-  BOSS_COLOR_CLEAR_BONUS_SEC,
   CAPSULE_AVOID,
-  COLOR_CLEAR_BONUS_SEC_MAX,
   DESIGN_H,
   DESIGN_W,
   REVIVE_BONUS_MAX_SEC,
@@ -329,7 +327,7 @@ describe('ordinary fail-page revive', () => {
   });
 });
 
-describe('P2 · T8 体量缩放续时与 Boss 关清色奖秒', () => {
+describe('P2 · T8 体量缩放续时与清色零奖秒（WXG-T-1317）', () => {
   it('reviveBonusFor 按本关总时长 0.35 倍缩放并受 [60, 300] 钳制，非法值兜底 180', () => {
     expect(REVIVE_BONUS_MIN_SEC).toBe(60);
     expect(REVIVE_BONUS_RATIO).toBe(0.35);
@@ -342,70 +340,22 @@ describe('P2 · T8 体量缩放续时与 Boss 关清色奖秒', () => {
     expect(reviveBonusFor(Number.NaN)).toBe(REVIVE_BONUS_SEC);
   });
 
-  it('Boss 关（id=9）单色首次全部归位且未通关 ⇒ 加 +8s 并广播 timer:bonus；普通关走公式腿（v2.21）', () => {
+  it('清色不再奖秒（WXG-T-1317）：Boss 关与普通关单色首次全部归位均不发 timer:bonus、remaining 不增', () => {
     const pattern = ['123412', '234234', '342342', '423423', '234234'];
-    const bossLevel = simpleTestLevel({
-      id: 9,
-      time: 300,
-      pattern,
-    });
-    const boss = createBeadsHarness({
-      noAssemble: true,
-      levels: [bossLevel],
-      saveKey: 'wxgame.beads.test.boss-color-clear',
-    });
-    boss.advance(20);
-    const before = boss.game.remaining;
-    placeColor(boss.game, 1, 0, 0);
-    expect(boss.count('timer:bonus')).toBe(0); // 仅归位半数，未齐
-    placeColor(boss.game, 1, 0, 4);
-    expect(boss.count('timer:bonus')).toBe(1);
-    const ev = boss.last<{ seconds: number; reason: string; colorIdx: number }>('timer:bonus')!;
-    expect(ev.seconds).toBe(BOSS_COLOR_CLEAR_BONUS_SEC);
-    expect(ev.reason).toBe('color-clear');
-    expect(ev.colorIdx).toBe(1);
-    expect(boss.game.remaining).toBeCloseTo(before + BOSS_COLOR_CLEAR_BONUS_SEC, 1);
-
-    // 同一颜色不再重复奖秒；未全部通关前填满 2/3 仍各发一次，最后第 4 色直接触发过关不再加时
-    for (let r = 0; r < pattern.length; r++) {
-      for (let c = 0; c < pattern[r]!.length; c++) {
-        const ch = pattern[r]![c]!;
-        if (ch === '2') placeColor(boss.game, 2, r, c);
-      }
-    }
-    expect(boss.count('timer:bonus')).toBe(2);
-    for (let r = 0; r < pattern.length; r++) {
-      for (let c = 0; c < pattern[r]!.length; c++) {
-        const ch = pattern[r]![c]!;
-        if (ch === '3') placeColor(boss.game, 3, r, c);
-      }
-    }
-    expect(boss.count('timer:bonus')).toBe(3);
-    for (let r = 0; r < pattern.length; r++) {
-      for (let c = 0; c < pattern[r]!.length; c++) {
-        const ch = pattern[r]![c]!;
-        if (ch === '4') placeColor(boss.game, 4, r, c);
-      }
-    }
-    expect(boss.game.phase).toBe('level-clear');
-    expect(boss.count('timer:bonus')).toBe(3);
-
-    // 普通非 Boss 关（id=1）v2.21 改走公式腿（WXG-T-1229）：T₁ = 300 ⇒ round(300×0.03)=9
-    // 钳至上限 6s（⛔ 不再是 Boss 的恒值 8，也非旧 v2.20 的零发奖）
-    const normal = createBeadsHarness({
-      noAssemble: true,
-      levels: [simpleTestLevel({ id: 1, time: 300, pattern })],
-      saveKey: 'wxgame.beads.test.normal-no-color-bonus',
-    });
-    normal.advance(20);
-    const normBefore = normal.game.remaining;
-    placeColor(normal.game, 1, 0, 0);
-    placeColor(normal.game, 1, 0, 4);
-    expect(normal.count('timer:bonus')).toBe(1);
-    const normEv = normal.last<{ seconds: number; reason: string }>('timer:bonus')!;
-    expect(normEv.seconds).toBe(COLOR_CLEAR_BONUS_SEC_MAX);
-    expect(normEv.reason).toBe('color-clear');
-    expect(normal.game.remaining).toBeCloseTo(normBefore + COLOR_CLEAR_BONUS_SEC_MAX, 1);
+    const playColor = (level: ReturnType<typeof simpleTestLevel>, saveKey: string) => {
+      const h = createBeadsHarness({ noAssemble: true, levels: [level], saveKey });
+      h.advance(20);
+      const before = h.game.remaining;
+      placeColor(h.game, 1, 0, 0);
+      placeColor(h.game, 1, 0, 4);
+      expect(h.count('timer:bonus'), '清色零奖秒').toBe(0);
+      expect(h.game.remaining, '清色不动倒计时（仅自然流逝）').toBeLessThanOrEqual(before);
+      return { h, before };
+    };
+    const boss = playColor(simpleTestLevel({ id: 9, time: 300, pattern }), 'wxgame.beads.test.boss-color-clear');
+    expect(boss.h.game.phase).toBe('playing');
+    const normal = playColor(simpleTestLevel({ id: 1, time: 300, pattern }), 'wxgame.beads.test.normal-no-color-bonus');
+    expect(normal.h.game.phase).toBe('playing');
   });
 });
 

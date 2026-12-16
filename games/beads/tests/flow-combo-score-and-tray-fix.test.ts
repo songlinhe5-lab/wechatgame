@@ -77,7 +77,7 @@ type PrivGame = {
   _placeWindowMax: number;
   _retrieveExtendedSincePlace: boolean;
   _runFlowScore: number;
-  _normalColorBonusSec: number;
+  _starJudgeBonusSec: number;
   _comboBonusTimeGivenMask: number;
   _comboBonusMilestoneCount: number;
   _comboBonusSec: number;
@@ -143,13 +143,33 @@ function colorLevel() {
   });
 }
 
-/** 三色 9×6 宽盘（54 格；末 4 格含三色 ⇒ 前 50 拍不触清色）。 */
-function wideLevel() {
+/** 三色 12×10 大盘（120 格）：够逐颗归位到 Lv4（85）与里程碑（100）。 */
+function bigColorLevel() {
   return simpleTestLevel({
     id: 95,
-    cols: 9,
-    rows: 6,
-    pattern: Array.from({ length: 6 }, () => '123123123'),
+    cols: 12,
+    rows: 10,
+    pattern: Array.from({ length: 10 }, () => '123123123123'),
+  });
+}
+
+/** 三色 12×5 中盘（60 格）：够逐颗归位到 Lv3（55）并留 5 格慢放收尾。 */
+function lv3ColorLevel() {
+  return simpleTestLevel({
+    id: 95,
+    cols: 12,
+    rows: 5,
+    pattern: Array.from({ length: 5 }, () => '123123123123'),
+  });
+}
+
+/** 三色 15×15 超大垫盘（225 格）：够验证满 6 次 Lv4 里程碑（最多 175 颗）。 */
+function hugeColorLevel() {
+  return simpleTestLevel({
+    id: 95,
+    cols: 15,
+    rows: 15,
+    pattern: Array.from({ length: 15 }, () => '123123123123123'),
   });
 }
 
@@ -255,13 +275,13 @@ describe('S1 真机 P1 托盘单源门控：禅意 1 行 12 槽全命中、旧�
 // ═════════════════════════ Scenario 2 · 四阶递减窗口 + 取回限续
 
 describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', () => {
-  it('纯函数：阈值 3/6/10/15、窗口 3.2..1.5、倍率 1..5、直填 ×1.2、越界钳制', () => {
-    expect(FLOW_COMBO_TIERS).toEqual([3, 6, 10, 15]);
+  it('纯函数：阈值 15/32/55/85（逐颗计数）、窗口 3.2..1.5、倍率 1..5、直填 ×1.2、越界钳制', () => {
+    expect(FLOW_COMBO_TIERS).toEqual([15, 32, 55, 85]);
     expect(FLOW_COMBO_WINDOWS_S).toEqual([3.2, 3.0, 2.4, 1.9, 1.5]);
     expect(FLOW_COMBO_MULTIPLIERS).toEqual([1.0, 1.5, 2.5, 4.0, 5.0]);
     const cases: Array<[number, number]> = [
-      [-3, 0], [0, 0], [1, 0], [2, 0], [3, 1], [5, 1], [6, 2], [9, 2],
-      [10, 3], [14, 3], [15, 4], [99, 4], [NaN, 0], [Infinity, 0],
+      [-3, 0], [0, 0], [1, 0], [14, 0], [15, 1], [31, 1], [32, 2], [54, 2],
+      [55, 3], [84, 3], [85, 4], [200, 4], [NaN, 0], [Infinity, 0],
     ];
     for (const [streak, tier] of cases) expect(flowComboTierForStreak(streak), `streak ${streak}`).toBe(tier);
     for (let t = 0; t <= 4; t++) {
@@ -281,10 +301,10 @@ describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', ()
     expect(computeFlowBeatPoints(NaN, 4, false)).toBe(0);
   });
 
-  it('运行态：3/6/10/15 升档对应窗口/倍率；取回续 40% 限一次（封顶满窗）；超窗与错色归零', () => {
+  it('运行态：15/32/55/85 升档对应窗口/倍率；取回续 40% 限一次（封顶满窗）；超窗与错色归零', () => {
     const h = createBeadsHarness({
       noAssemble: true,
-      levels: [colorLevel()],
+      levels: [bigColorLevel()],
       saveKey: 'wxgame.beads.test.fc-s2',
     });
     const game = h.game;
@@ -292,12 +312,12 @@ describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', ()
     const cells = fillableCells(h);
     const expectTier: Record<number, [number, number, number]> = {
       // streak: [tier, multiplier, window]
-      3: [1, 1.5, 3.0],
-      6: [2, 2.5, 2.4],
-      10: [3, 4.0, 1.9],
-      15: [4, 5.0, 1.5],
+      15: [1, 1.5, 3.0],
+      32: [2, 2.5, 2.4],
+      55: [3, 4.0, 1.9],
+      85: [4, 5.0, 1.5],
     };
-    for (let i = 0; i < 15; i++) {
+    for (let i = 0; i < 85; i++) {
       expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 拍`).toBe(true);
       const streak = i + 1;
       const snap = game.snapshot;
@@ -316,7 +336,7 @@ describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', ()
     }
 
     // Lv4 活跃期盘→托取回：续 40%（封顶 1.5s）恰一次。
-    const empty = cells.slice(15);
+    const empty = cells.slice(85);
     const anchor = empty[0]!;
     const anchorReq = game.grid.requiredColor(anchor.row, anchor.col);
     game.grid.fill(anchor.row, anchor.col, anchorReq);
@@ -326,7 +346,7 @@ describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', ()
     const fullWindow = FLOW_COMBO_WINDOWS_S[4]!;
     expect(beforeExtend).toBeGreaterThan(0);
     expect(game.retrieveSelectedGroup()).toBe(true);
-    expect(priv._placeStreak).toBe(15);
+    expect(priv._placeStreak).toBe(85);
     expect(priv._placeWindow).toBeCloseTo(
       Math.min(fullWindow, beforeExtend + fullWindow * FLOW_COMBO_RETRIEVE_EXTEND_RATIO),
       6,
@@ -343,7 +363,7 @@ describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', ()
     const beforeSecond = priv._placeWindow;
     expect(game.retrieveSelectedGroup()).toBe(true);
     expect(priv._placeWindow).toBeCloseTo(beforeSecond, 6);
-    expect(priv._placeStreak).toBe(15);
+    expect(priv._placeStreak).toBe(85);
 
     // 超窗 ⇒ timeout 断连并归零（投影同步中性值）。
     h.advance(1.8);
@@ -373,10 +393,10 @@ describe('S2 四阶递减窗与取回限续 40% 一次、超窗/错色归 0', ()
 // ═════════════════════════ Scenario 3 · 高阶奖时 + 飞钟 + D-4 + 首达不重领
 
 describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账 + 首达不重领', () => {
-  it('Lv1/Lv2 无奖时；10/15/20/25/30/35/40/45 发 +4/+6/6×+3；50 拍第 7 次里程碑不再发；D-4 账 = 实际 addTime 增量', () => {
+  it('Lv1/Lv2 无奖时；55/85/100/115/130/145/160/175 颗发 +4/+6/6×+3；190 颗第 7 次里程碑不再发；D-4 账 = 实际 addTime 增量', () => {
     const h = createBeadsHarness({
       noAssemble: true,
-      levels: [wideLevel()],
+      levels: [hugeColorLevel()],
       saveKey: 'wxgame.beads.test.fc-s3-timeline',
     });
     const game = h.game;
@@ -393,14 +413,14 @@ describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账
 
     const comboBonuses: { seconds: number; reason: string; colorIdx: number }[] = [];
     const expected: Record<number, number> = {
-      10: FLOW_COMBO_BONUS_SEC_LV3,
-      15: FLOW_COMBO_BONUS_SEC_LV4,
-      20: FLOW_COMBO_MILESTONE_BONUS_SEC,
-      25: FLOW_COMBO_MILESTONE_BONUS_SEC,
-      30: FLOW_COMBO_MILESTONE_BONUS_SEC,
-      35: FLOW_COMBO_MILESTONE_BONUS_SEC,
-      40: FLOW_COMBO_MILESTONE_BONUS_SEC,
-      45: FLOW_COMBO_MILESTONE_BONUS_SEC,
+      55: FLOW_COMBO_BONUS_SEC_LV3,
+      85: FLOW_COMBO_BONUS_SEC_LV4,
+      100: FLOW_COMBO_MILESTONE_BONUS_SEC,
+      115: FLOW_COMBO_MILESTONE_BONUS_SEC,
+      130: FLOW_COMBO_MILESTONE_BONUS_SEC,
+      145: FLOW_COMBO_MILESTONE_BONUS_SEC,
+      160: FLOW_COMBO_MILESTONE_BONUS_SEC,
+      175: FLOW_COMBO_MILESTONE_BONUS_SEC,
     };
     let sawBounce = false;
     let sawArrived = false;
@@ -409,7 +429,7 @@ describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账
       arrived++;
     });
 
-    for (let i = 0; i < 50; i++) {
+    for (let i = 0; i < 180; i++) {
       expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 拍`).toBe(true);
       const streak = i + 1;
       const all = h.all<{ seconds: number; reason: string; colorIdx: number }>('timer:bonus');
@@ -423,7 +443,7 @@ describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账
       if (expected[streak]) {
         expect(comboBonuses.at(-1)).toMatchObject({ seconds: expected[streak], reason: 'combo-bonus', colorIdx: 0 });
       }
-      if (streak === 10) {
+      if (streak === 55) {
         const snap = game.snapshot;
         expect(snap.timeFlyCount, 'Lv3 首达同帧飞钟在池').toBeGreaterThan(0);
         expect(snap.timeFlyReason[0]).toBe(1);
@@ -449,21 +469,21 @@ describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账
       FLOW_COMBO_BONUS_SEC_LV4 +
       FLOW_COMBO_MILESTONE_BONUS_SEC * (6);
     const actualSum = arrivals.reduce((s, v) => s + v, 0);
-    expect(priv._normalColorBonusSec).toBeCloseTo(actualSum, 9);
+    expect(priv._starJudgeBonusSec).toBeCloseTo(actualSum, 9);
     expect(priv._comboBonusSec).toBeCloseTo(actualSum, 9);
-    expect(priv._normalColorBonusSec).toBeLessThanOrEqual(ticketSum);
-    expect(priv._normalColorBonusSec).toBeGreaterThan(0);
+    expect(priv._starJudgeBonusSec).toBeLessThanOrEqual(ticketSum);
+    expect(priv._starJudgeBonusSec).toBeGreaterThan(0);
   });
 
   it('首达加时不重领：断连后重新达 Lv3 不再发 +4s', () => {
     const h = createBeadsHarness({
       noAssemble: true,
-      levels: [colorLevel()],
+      levels: [bigColorLevel()],
       saveKey: 'wxgame.beads.test.fc-s3-no-reaward',
     });
     const game = h.game;
     const cells = fillableCells(h);
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 55; i++) {
       expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `首轮第 ${i + 1} 拍`).toBe(true);
     }
     const firstBonuses = h.all<{ seconds: number; reason: string }>('timer:bonus').filter((b) => b.reason === 'combo-bonus');
@@ -471,8 +491,8 @@ describe('S3 仅 Lv3/Lv4/里程碑加时 + 飞钟弹跳 + D-4 累计实际到账
     expect(firstBonuses[0]!.seconds).toBe(FLOW_COMBO_BONUS_SEC_LV3);
     h.advance(2.0); // 越 Lv3 1.9s 窗 ⇒ 断连
     expect(h.last<{ reason: string }>('combo:break')).toMatchObject({ reason: 'timeout' });
-    for (let i = 10; i < 20; i++) {
-      expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `次轮第 ${i - 9} 拍`).toBe(true);
+    for (let i = 55; i < 110; i++) {
+      expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `次轮第 ${i - 54} 拍`).toBe(true);
     }
     const allBonuses = h.all<{ seconds: number; reason: string }>('timer:bonus').filter((b) => b.reason === 'combo-bonus');
     expect(allBonuses, '重新达 Lv3 不再发首达加时').toHaveLength(1);
@@ -547,10 +567,10 @@ describe('S4 新版 C7 关卡分、难度/选档/直填/从容、老档兼容、
     expect(comboStarCount(4)).toBeGreaterThan(0);
     expect(comboToastText(15, 4)).toBe(`${CLEAR_COMBO_TIER4_PREFIX} ×15`);
     expect(CLEAR_COMBO_TIER4_PREFIX).toBe('匠心入微');
-    expect(clearComboLabel(5)).toBe('');
-    expect(clearComboLabel(6)).toBe('一气呵成 ×6');
-    expect(clearComboLabel(10)).toBe('行云流水 ×10');
-    expect(clearComboLabel(15)).toBe('匠心入微 ×15');
+    expect(clearComboLabel(15)).toBe('');
+    expect(clearComboLabel(32)).toBe('一气呵成 ×32');
+    expect(clearComboLabel(55)).toBe('行云流水 ×55');
+    expect(clearComboLabel(85)).toBe('匠心入微 ×85');
   });
 
   it('老 v7 档（无 bestComboByUid）载入无损；通关新分破纪录置 clearIsNewBest、写 bestComboByUid 并上报 settle-total', async () => {
@@ -691,7 +711,7 @@ describe('S5 静态默认帧零新增图元、Lv1–Lv4 胶囊/飘字/盘缘/飞
     expect(1000 / FLOW_FEVER_RIM_PERIOD_MS).toBeLessThanOrEqual(1.5);
 
     expect(TIME_FLY_MS).toBe(550);
-    expect(FLOW_COMBO_MILESTONE_STEP).toBe(5);
+    expect(FLOW_COMBO_MILESTONE_STEP).toBe(15);
   });
 
   it('静态默认帧：flowComboTier 0 / 无飘字 / 无飞钟 / 无弹跳；渲染命令与中性快照逐字节一致且零新图元', () => {
@@ -923,29 +943,29 @@ describe('WXG-T-1315 结算面板连击奖励总加时（页脚汇总行 + 快�
     expect(clearComboBonusLabel(13.6)).toBe('连击加时 +14秒');
   });
 
-  it('普通关 10 连（+4s 实际到账）→ 结算快照 clearComboBonusSec=4、面板页脚绘制且位于 hint 行之下；跨局/禅意/冲刺归零', () => {
+  it('普通关 55 连（+4s 实际到账）→ 结算快照 clearComboBonusSec=4、面板页脚绘制且位于 hint 行之下；跨局/禅意/冲刺归零', () => {
     const h = createBeadsHarness({
       noAssemble: true,
-      levels: [colorLevel(), simpleTestLevel({ id: 96 })],
+      levels: [lv3ColorLevel(), simpleTestLevel({ id: 96 })],
       saveKey: 'wxgame.beads.test.t1315-normal',
     });
     const cells = fillableCells(h);
     h.advance(10); // 先走掉一段，避开满钟 cap 吸收（否则 +4s 只到账 1.5s）
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 55; i++) {
       expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 拍`).toBe(true);
     }
     expect(privOf(h.game)._comboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
     expect(h.game.snapshot.clearComboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
-    h.advance(6, 0.5); // 超窗断连（峰值保留 10，后续慢放不再抬高峰值）
+    h.advance(6, 0.5); // 超窗断连（峰值保留 55，后续慢放不再抬高峰值）
 
     // 慢放填完剩余格（每颗间隔 6s 超窗断连，不触发新的连击加时）。
-    for (let i = 10; i < cells.length; i++) {
+    for (let i = 55; i < cells.length; i++) {
       expect(placeColor(h.game, h.game.grid.requiredColor(cells[i]!.row, cells[i]!.col), cells[i]!.row, cells[i]!.col)).toBe(true);
       h.advance(6, 0.5);
     }
     expect(h.game.phase).toBe('level-clear');
     advancePastClearWave(h);
-    expect(h.game.snapshot.clearMaxCombo).toBe(10);
+    expect(h.game.snapshot.clearMaxCombo).toBe(55);
     expect(h.game.snapshot.clearComboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
 
     const layout = clearPanelLayout({ lastLevel: false });
@@ -1002,8 +1022,8 @@ describe('WXG-T-1315 结算面板连击奖励总加时（页脚汇总行 + 快�
     expect(h.game.snapshot.clearComboBonusSec).toBe(0);
   });
 
-  it('Boss 关连击加时同样计入汇总（实际到账），但不计入普通关清色补偿账 _normalColorBonusSec', () => {
-    const bossWide = { ...wideLevel(), id: 9, uid: 'L00009' };
+  it('Boss 关连击加时同样计入汇总（实际到账）且同口径计入 D-4 补偿账 _starJudgeBonusSec', () => {
+    const bossWide = { ...bigColorLevel(), id: 9, uid: 'L00009' };
     const h = createBeadsHarness({
       noAssemble: true,
       levels: [bossWide],
@@ -1011,11 +1031,11 @@ describe('WXG-T-1315 结算面板连击奖励总加时（页脚汇总行 + 快�
     });
     const cells = fillableCells(h);
     h.advance(10); // 先走掉一段，避开满钟 cap 吸收
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 55; i++) {
       expect(placeCorrect(h, cells[i]!.row, cells[i]!.col), `第 ${i + 1} 拍`).toBe(true);
     }
     expect(privOf(h.game)._comboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
-    expect(privOf(h.game)._normalColorBonusSec, 'Boss 腿 D-4 现役口径不动').toBe(0);
+    expect(privOf(h.game)._starJudgeBonusSec, 'Boss 关 D-4 同口径补偿').toBe(FLOW_COMBO_BONUS_SEC_LV3);
     expect(h.game.snapshot.clearComboBonusSec).toBe(FLOW_COMBO_BONUS_SEC_LV3);
   });
 });

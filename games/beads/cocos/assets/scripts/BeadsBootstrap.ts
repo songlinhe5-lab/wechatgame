@@ -26,6 +26,7 @@ import {
   resolveBeadsPlatformConfig,
   type RawPlatformRuntimeConfig,
 } from './game/config/ad-placements';
+import { TELEMETRY_ENDPOINT } from './game/config/tuning';
 import { createBeadsAppPlugins, createBeadsShell, type BeadsShell } from './game/index';
 import { RANK_OPEN_DATA_TEXTURE } from './game/systems/rank-panel';
 import { createShowcaseClip, maybeCreateBeadsBlitCarrier } from './host/beads-blit-carrier';
@@ -113,6 +114,9 @@ export class BeadsBootstrap extends Bootstrap {
   protected createPlugins(game: Game, hostEnv: EngineHostEnv): AppPlugin[] {
     return createBeadsAppPlugins(game as BeadsShell, {
       debugAllowed: hostEnv.debugAllowed,
+      // [WXG-T-1317] 关卡耗时遥测：端点走 tuning（默认空串 ⇒ 不挂 HttpBatchSink，零请求）；
+      // 上线前填 VPS 基址并加 HTTPS request 合法域名白名单。
+      telemetryEndpoint: TELEMETRY_ENDPOINT,
       httpPost: (url, body, headers) => hostEnv.httpPost(url, body, headers),
       autoStartMotion: true,
       motionAutoReportFrames: hostEnv.debugAllowed ? 420 : 0,
