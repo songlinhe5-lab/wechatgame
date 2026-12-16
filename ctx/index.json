@@ -120391,9 +120391,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 647,
+      "tokens": 820,
       "lines": 6,
-      "sha256": "bc95ca9d9e64f20ac985d6842ea5bd4b2576dbc6fbccd461cdea93a9d4be8c65",
+      "sha256": "c1ca88e02eb6e498c09e8eb835898d2b7688ef88890a29857a9b9385013c023b",
       "tier": "normal",
       "sections": []
     },
@@ -140046,7 +140046,7 @@
       "path": "production/specs/beads-level-face-regen/spec.md",
       "tokens": 2465,
       "lines": 124,
-      "sha256": "5056856059dfd6f898b1a2d58f918a91801f8b20cd2d29626b58c9f362f3e049",
+      "sha256": "7e481a22ec06ca7578dfb9acfff55eed3647869b96d99cec14cfce79b2b77da5",
       "tier": "normal",
       "sections": [
         {
@@ -140271,7 +140271,7 @@
       "path": "production/specs/beads-level-face-regen/tasks.md",
       "tokens": 1617,
       "lines": 67,
-      "sha256": "ec19130459e7cdf6ae6beb4b9418f8f5b3f4366a0e9f68f6eab6e820c29d66e8",
+      "sha256": "4cebf14785a4bbd4b787d7681c5feb9f9f69057c50cfe99b7624b308b32c04c3",
       "tier": "normal",
       "sections": [
         {
@@ -140333,7 +140333,7 @@
           ]
         },
         {
-          "anchor": "§R3–R9 · C2 桶 57 关（同题材重画，按章分批，每批 ≤10）",
+          "anchor": "§R3–R9 · C2 桶 61 关（同题材重画，按章分批，每批 ≤10）",
           "level": 2,
           "startLine": 27,
           "endLine": 37,
@@ -140415,7 +140415,7 @@
           "startLine": 63,
           "endLine": 68,
           "tokens": 458,
-          "summary": "[ ] T-Fix-01 ｜ P1 ｜ L00052 瓢虫 / L00093 灯笼 / L00156 棉花糖 — 现盘有",
+          "summary": "[x] T-Fix-01 ｜ P1 ｜ L00052 瓢虫 / L00093 灯笼 / L00156 棉花糖 — 现盘有",
           "keywords": [
             "wxgame",
             "handoff",
