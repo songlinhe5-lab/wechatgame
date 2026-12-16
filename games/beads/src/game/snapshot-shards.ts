@@ -52,7 +52,7 @@ export const PLAY_SHARD_FIELDS = [
     // `[WXG-T-1206]` 寻珠钮可见门（投影布尔：仅 playing；守则 §20-3 相位判断收在投影 ⇒ play 片）。
     'showLocateHint',
     // `[WXG-T-1173]` 闲置选珠提示（选锚区同源 ⇒ play 片）。
-    'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots', 'idleHintStrong',
+    'idleHintCount', 'idleHintRows', 'idleHintCols', 'idleHintSlots',
     'powerupFreeUses', 'powerupAdUsable', 'powerupHint',
     'score', 'multiplier', 'streak', 'stageIndex', 'sprintBestScore', 'isNewBest',
     // `[WXG-T-1291 · spec §3.4]` 普通关心流四阶连击只读投影（真源 = `BeadsGame` ⇒ play 片）。

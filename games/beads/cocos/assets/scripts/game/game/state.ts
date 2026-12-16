@@ -187,8 +187,6 @@ export interface BeadsSnapshot {
   idleHintRows: number[];
   idleHintCols: number[];
   idleHintSlots: number[];
-  /** `[WXG-T-1319]` 两级渐强档位旗：true = 强档（现役 α/线宽），false = 弱档（低α细环）。 */
-  idleHintStrong: boolean;
 
   /** S9 pause panel: visible = anything drawn (incl. the exit fade). */
   panelVisible: boolean;
@@ -893,7 +891,6 @@ function createPlayShard(tuning: BeadsTuning): SnapshotPlay {
     idleHintRows: [-1, -1, -1],
     idleHintCols: [-1, -1, -1],
     idleHintSlots: [-1, -1, -1],
-    idleHintStrong: false,
     powerupFreeUses: {
       windowRestore: POWERUP_FREE_USES,
       randomRestore: POWERUP_FREE_USES,

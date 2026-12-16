@@ -19,8 +19,6 @@ import {
   IDLE_HINT_DELAY_MS,
   IDLE_HINT_MAX_COLORS,
   IDLE_HINT_REPEAT_MS,
-  IDLE_HINT_WEAK_ALPHA,
-  IDLE_HINT_WEAK_DELAY_MS,
   PUZZLE_BAND,
   TRAY_BAND,
   TRAY_COLS,
@@ -234,7 +232,6 @@ interface IdleInternals {
   _idleNeedMs: number;
   _idleAvoidMask: number;
   _idleHintCount: number;
-  _idleTier: number;
   _idlePicks: IdleHintPick[];
   _onboardDone: boolean;
   // [WXG-T-1174 · P2-c] 冻结源现场（同 `_onboardDone` 直写先例）：扫光/烫熨各自计时器。
@@ -264,13 +261,12 @@ function render(h: Harness): RenderModel {
   return builder.end();
 }
 
-/** 闲置静止环图元 = `rect` + `hintBlue` + 常量 alpha（⛔ 不走 `hintAlpha` 呼吸）。
- *  `[WXG-T-1319]` alpha 参数化：默认强档，弱档传 `IDLE_HINT_WEAK_ALPHA`。 */
-function idleRings(model: RenderModel, alpha: number = IDLE_HINT_ALPHA) {
+/** 闲置静止环图元 = `rect` + `hintBlue` + 常量 alpha（⛔ 不走 `hintAlpha` 呼吸）。 */
+function idleRings(model: RenderModel) {
   return model.commands.filter(
     (c) => c.kind === 'rect'
       && c.stroke === DEFAULT_PALETTE.hintBlue
-      && c.alpha === alpha,
+      && c.alpha === IDLE_HINT_ALPHA,
   );
 }
 
@@ -296,41 +292,28 @@ function pickedColors(g: IdleInternals, n: number): number[] {
 }
 
 describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () => {
-  it('S1 十秒出异色静止环；点中后环清、该珠选中、下一轮回 10 秒档', () => {
+  it('S1 四秒出异色静止环；点中后环清、该珠选中、下一轮回默认档', () => {
     const h = gameHarness('idle-s1');
     const g = idleOf(h);
     h.game.grid.fill(0, 0, 2); // 底色 1 压珠色 2 ⇒ 档③ 色 2
     h.game.grid.fill(0, 1, 1); // 底色 2 压珠色 1 ⇒ 档③ 色 1
     // [WXG-T-1205 必要兼容 · spec §3.6] 残局加速（错位珠 ≤6 颗 ⇒ 首轮 3.5s）会吃掉本例
-    // 的 10s 首轮判据 ⇒ 垫 5 颗对挑选零影响的「隐形」错位珠（珠色 5..9 无同色洞 ⇒ 档③
+    // 的默认 4s 首轮判据 ⇒ 垫 5 颗对挑选零影响的「隐形」错位珠（珠色 5..9 无同色洞 ⇒ 档③
     // 不可见；所在格底色 3/4 不在错位珠色位图 ⇒ 档②不可见），盘面推回「> 6 颗 = 非残局」
-    // 档，10s/20s 断言原样保留（⛔ 不削弱）。注意 6×5 四色循环盘上底色 3/4 的格位固定。
+    // 档，4s/20s 断言原样保留（⛔ 不削弱）。注意 6×5 四色循环盘上底色 3/4 的格位固定。
     h.game.grid.fill(2, 0, 5);
     h.game.grid.fill(2, 1, 6);
     h.game.grid.fill(2, 4, 7);
     h.game.grid.fill(2, 5, 8);
     h.game.grid.fill(3, 0, 9);
-    h.advance(IDLE_HINT_WEAK_DELAY_MS / 1000 - 0.1); // 3.9s：两档均未到
+    h.advance(IDLE_HINT_DELAY_MS / 1000 - 0.1); // 3.9s：未到阈值
     expect(h.game.snapshot.idleHintCount).toBe(0);
     expect(idleRings(render(h))).toHaveLength(0);
-    expect(idleRings(render(h), IDLE_HINT_WEAK_ALPHA)).toHaveLength(0);
 
-    // [WXG-T-1319] 两级渐强：4.2s ⇒ 弱档细环（低α、不升强）
+    // [WXG-T-1319 修订] 4s 到点直接出强档静止蓝环（α 0.85）
     h.advance(0.3);
-    const weak = h.game.snapshot;
-    expect(weak.idleHintCount).toBe(2);
-    expect(weak.idleHintStrong).toBe(false);
-    expect(g._idleTier).toBe(1);
-    expect(idleRings(render(h), IDLE_HINT_WEAK_ALPHA)).toHaveLength(2);
-    expect(idleRings(render(h))).toHaveLength(0);
-    const weakColors = pickedColors(g, 2).join(',');
-
-    h.advance(5.9); // 10.1s ⇒ 升强档，复用同一 picks（⛔ 不重挑）
     const snap = h.game.snapshot;
     expect(snap.idleHintCount).toBe(2);
-    expect(snap.idleHintStrong).toBe(true);
-    expect(g._idleTier).toBe(2);
-    expect(pickedColors(g, 2).join(',')).toBe(weakColors);
     // 不抬起、不压暗：提示本身不产生选中，也不改 dimMix。
     expect(snap.boardSelectedRow).toBe(-1);
     expect(snap.traySelected).toBe(-1);
@@ -345,21 +328,18 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(after.idleHintCount).toBe(0);
     expect(idleRings(render(h))).toHaveLength(0);
     expect([after.boardSelectedRow, after.boardSelectedCol]).toEqual([0, 0]);
-    // 「再空闲时仍是 10 秒」= 选中那一帧把间隔与避开位图一并复位。
+    // 「再空闲时仍是默认 4 秒」= 选中那一帧把间隔与避开位图一并复位。
     expect(g._idleNeedMs).toBe(IDLE_HINT_DELAY_MS);
     expect(g._idleAvoidMask).toBe(0);
   });
 
-  it('S1b 残局 3.5s < 弱 4s ⇒ 跳过弱档直出强环（[WXG-T-1319]）', () => {
+  it('S1b 残局 3.5s 首轮加速仍生效，且直接出强档环', () => {
     const h = gameHarness('idle-s1b');
-    const g = idleOf(h);
+    idleOf(h);
     h.game.grid.fill(0, 0, 2); // 单颗错位珠 ⇒ 残局档（1..6）
     h.advance(3.6);
     const snap = h.game.snapshot;
     expect(snap.idleHintCount).toBeGreaterThan(0);
-    expect(snap.idleHintStrong).toBe(true);
-    expect(g._idleTier).toBe(2);
-    expect(idleRings(render(h), IDLE_HINT_WEAK_ALPHA)).toHaveLength(0);
     expect(idleRings(render(h)).length).toBe(snap.idleHintCount);
   });
 
@@ -367,7 +347,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     const h = gameHarness('idle-s2');
     const g = idleOf(h);
     for (const c of [1, 2, 3, 4]) h.game.giveTrayBead(c);
-    h.advance(10.1);
+    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
     const snap = h.game.snapshot;
     expect(snap.idleHintCount).toBe(IDLE_HINT_MAX_COLORS); // 凑满 3 色即停
     expect(pickedColors(g, snap.idleHintCount)).toEqual([1, 2, 3]);
@@ -381,10 +361,9 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(g._idleNeedMs).toBe(IDLE_HINT_REPEAT_MS);
     expect(g._idleAvoidMask).toBe((1 << 1) | (1 << 2) | (1 << 3));
 
-    h.advance(4.1);
-    expect(h.game.snapshot.idleHintCount).toBe(0); // [WXG-T-1319] 罚时 20s 档不插弱环
-    expect(g._idleTier).toBe(0);
-    h.advance(15.8);
+    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
+    expect(h.game.snapshot.idleHintCount).toBe(0); // 罚时 20s 档不因 4s 档提前出环
+    h.advance(IDLE_HINT_REPEAT_MS / 1000 - IDLE_HINT_DELAY_MS / 1000 - 0.2);
     expect(h.game.snapshot.idleHintCount).toBe(0); // 20 秒档没到
     h.advance(0.3);
     expect(h.game.snapshot.idleHintCount).toBe(1);
@@ -392,12 +371,12 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(idleRings(render(h))).toHaveLength(1);
   });
 
-  it('S3 自己选一颗没被点亮的珠：环清、正常选中、间隔回 10 秒且位图清零', () => {
+  it('S3 自己选一颗没被点亮的珠：环清、正常选中、间隔回默认档且位图清零', () => {
     const h = gameHarness('idle-s3');
     const g = idleOf(h);
     for (const c of [1, 2, 3]) h.game.giveTrayBead(c); // 档① 先占满 3 色
     h.game.grid.fill(4, 0, 4); // 未被点亮的错位珠
-    h.advance(10.1);
+    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
     const snap = h.game.snapshot;
     expect(snap.idleHintCount).toBe(3);
     expect(g._idlePicks.slice(0, 3).every((p) => p.slot >= 0)).toBe(true);
@@ -417,7 +396,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     const h = gameHarness('idle-s3b');
     const g = idleOf(h);
     for (const c of [1, 2, 3]) h.game.giveTrayBead(c);
-    h.advance(10.1);
+    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
     expect(h.game.snapshot.idleHintCount).toBe(3);
 
     const p = trayPoint(h, 5); // 空托盘槽
@@ -434,7 +413,7 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     const g = idleOf(h);
     h.game.grid.fill(0, 0, 2);
     h.game.grid.fill(0, 1, 1);
-    h.advance(10.1);
+    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
     expect(h.game.snapshot.idleHintCount).toBe(2);
     const before = pickedColors(g, g._idleHintCount).join(',');
 
@@ -460,11 +439,11 @@ describe('[WXG-T-1173 · spec §6] 闲置时钟与静止环（game 级）', () =
     expect(idleRings(render(h))).toHaveLength(2);
   });
 
-  it('S5 离开对局：环与累加器全清，回到 10 秒档', () => {
+  it('S5 离开对局：环与累加器全清，回到默认档', () => {
     const h = gameHarness('idle-s5');
     const g = idleOf(h);
     for (const c of [1, 2, 3]) h.game.giveTrayBead(c);
-    h.advance(10.1);
+    h.advance(IDLE_HINT_DELAY_MS / 1000 + 0.1);
     expect(h.game.snapshot.idleHintCount).toBe(3);
 
     h.game.pauseForAssistStop();

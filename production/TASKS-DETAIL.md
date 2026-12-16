@@ -17142,6 +17142,7 @@ tick 18.1  引 3.5  空 16.4 ms
 - **测试**：`idle-hint.test.ts` S1 改两档断言（3.9s 无环 / 4.2s 弱环 α=0.3 且强环 0 / 10.1s 同 picks 升强）+ S1b 残局直强新例 + S2 罚时档 4.1s 不插弱环；`flow-hint-core.test.ts` 「>6 颗 10s 档」例适配两档语义（9.9s 弱锁存、10.1s 升强）。
 - **镜像**：`pnpm run framework:sync` 写入 6 件；`framework:sync:check` 绿。
 - **验证**：定向 73 例全绿；`pnpm run verify` 26/26 PASS（含 test 全量、check:tasks、cocos:check）。
+- **修订（2026-12-16 用户拍板，最终形态）**：用户看 harness/widget 对比后判「弱档太淡、看不清」，裁定 **4s 到点直接出强档蓝环，取消 10s 阈值**。已撤销两级渐强实现：`IDLE_HINT_DELAY_MS` `10000 → 4000`（tuning/motion.ts）；删除 `IDLE_HINT_WEAK_*` / `IDLE_HINT_LINEWIDTH`、`_idleTier`、`idleHintStrong`（game/projection/state/shards）；`play-page` 三处闲置环恢复单档 `IDLE_HINT_ALPHA`（α 0.85、`drawStateRing` 默认线宽 2）；`_stepIdleHint` 恢复单阈值锁存（残局 3.5s 加速、点空罚时 20s 档沿用不变）。测试同步：S1 改 3.9s 无环 / 4.2s 出强环，S1b 残局直出强，S2 保 20s 罚时档，`flow-hint-core` 「>6 颗」改 4s 默认档；定向 73 例全绿、`verify` 27/27 PASS；Cocos 镜像已同步。`beads-idle-hint/spec.md` / `beads-flow-hint-core/spec.md` 阈值引用同步更新。
 
 ## WXG-T-1318
 

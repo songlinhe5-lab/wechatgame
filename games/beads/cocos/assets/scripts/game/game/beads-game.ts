@@ -61,7 +61,7 @@ import { BEADS_AD_PLACEMENTS, isPlacementAdUsable } from '../config/ad-placement
 // `[WXG-T-1222]` 包 3：fail / 购买确认弹窗 Q 弹入场时长（与面板族同源）。
 import { PANEL_IN_MS } from '../config/tuning';
 
-import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IDLE_HINT_WEAK_DELAY_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
+import { AD_UNAVAILABLE_HINT, AD_UNAVAILABLE_HINT_MS, ASSIST_AD_DAILY_LIMIT, ASSIST_AD_EXHAUSTED_HINT, ASSIST_STOPPED_HINT, ASSIST_STOPPED_HINT_MS, ASSIST_TAKEOVER_HINT, ASSIST_TAKEOVER_HINT_MS, AUDIO_CLIP_BGM_EASY, AUDIO_CLIP_BGM_HARD, AUDIO_CLIP_CLEAR, AUDIO_CLIP_COLOR_COMPLETE, AUDIO_CLIP_DENIED, AUDIO_CLIP_IRON_STEAM, AUDIO_CLIP_PLACE, AUDIO_CLIP_REJECT, AUDIO_CLIP_REVIVE_OK, AUDIO_CLIP_STAR, AUDIO_CLIP_TIMEUP, AUDIO_CLIP_TRAY_LAND, AUDIO_CLIP_UI_TAP, AUDIO_PLACE_BIG_LAST_BEAT_VOL_MUL, AUDIO_TRAY_LAND_FIRST_RATE, AUDIO_TRAY_LAND_LAST_RATE, AUDIO_TRAY_LAND_MIN_INTERVAL, DEFAULT_TUNING, DESIGN_H, DESIGN_W, FLOW_COMBO_BONUS_SEC_LV3, FLOW_COMBO_BONUS_SEC_LV4, FLOW_COMBO_MILESTONE_BONUS_SEC, FLOW_COMBO_MILESTONE_STEP, FLOW_COMBO_RETRIEVE_EXTEND_RATIO, FLOW_COMBO_TIERS, IDLE_HINT_DELAY_MS, IDLE_HINT_ENDGAME_DELAY_MS, IDLE_HINT_ENDGAME_MAX_MISPLACED, IDLE_HINT_SELECTED_DELAY_MS, IDLE_HINT_REPEAT_MS, IMPACT_TIER_BIG_MIN, IRON_STAGE1_MS, LOCATE_HINT_COOLDOWN_MS, PANORAMA_SHOW_DELTA, POWERUP_BUY_DENIED_HINT, PUZZLE_BAND, REVIVE_MAX_PER_LEVEL, SELECT_LIFT_MS, SMART_AUTO_SELECT_DELAY_MS, SOLVER_HINT_MS, SOLVER_MAX_CELLS, SOLVER_STAGGER_MS, STAGE_BONUS_TIME, TRAY_BASE_SLOTS, TRAY_COLS, trayLayout, arcRangeOfLevel, bgmClipForTier, calmSecondsFor, clockTierMultiplier, computeClearStars, computeFlowBeatPoints, computeNormalLevelScore, flowComboMultiplierForTier, flowComboTierForStreak, flowComboWindowForTier, gridLayoutFor, hitGridCell, isBossLevelId, levelDifficultyMultiplier, liveDesignHeight, menuAnchors, nextBeadLod, nextTierFor, normalSettleScore, placeCadenceForBatch, placeVolumeForRate, reviveBonusFor, solverSequenceMs, stageParamsFor, tierSecondsFor, trayPreviewFits, type BeadSizeKind, type BeadsTuning, type GridLayout, type PowerupType, validatedSprintTime } from '../config/tuning';
 import { BEADS_AUDIO_VOICES } from '../config/audio-voices';
 import { difficultyOf } from './difficulty';
 import {
@@ -495,8 +495,6 @@ export class BeadsGame {
   private _idleAvoidMask = 0;
   /** `[WXG-T-1173]` 锁存组在场数（0 = 无环；锁存期间不再累加）。 */
   private _idleHintCount = 0;
-  /** `[WXG-T-1319]` 两级渐强档位：0 = 无 / 1 = 弱（4s 细环，继续攒到强阈）/ 2 = 强（复用同一 picks）。 */
-  private _idleTier = 0;
   /** `[WXG-T-1173]` 锁存 1–3 组复用槽（定长 3，只有前 `_idleHintCount` 条有效；越阈值帧写入）。 */
   private readonly _idlePicks: IdleHintPick[] = [
     { row: -1, col: -1, slot: -1, colorIdx: 0 },
@@ -989,8 +987,6 @@ export class BeadsGame {
       // `[WXG-T-1173]` 闲置提示锁存只读面（持有在本类；投影逐帧只抄「在带」结果）。
       get idleHintCount() { return self._idleHintCount; },
       get idleHintPicks() { return self._idlePicks; },
-      // `[WXG-T-1319]` 强档旗（两级渐强）：弱档 = 有锁存但非强。
-      get idleHintStrong() { return self._idleTier === 2; },
       get onboardingEnabled() { return BeadsGame.ONBOARDING_ENABLED; },
       get finishLevelCount() { return self._finishRowCount(); },
       // `[WXG-T-923]` 通关画面范围分档：首行关号 + 是否全部通关（标题/总览口径同源）。
@@ -4418,12 +4414,11 @@ export class BeadsGame {
 
   /**
    * `[WXG-T-1173]` 闲置提示时钟步进（spec §3.2；只在 playing 被调）。
-   * 选中（含智能续选）⇒ 全清回 10 秒档；飞行/扫光/烫熨/首关引导 ⇒ 冻结不归零；
+   * 选中（含智能续选）⇒ 全清回 `IDLE_HINT_DELAY_MS` 档；飞行/扫光/烫熨/首关引导 ⇒ 冻结不归零；
    * 锁存期不再累加；越阈值帧调一次 `pickIdleHints` 并锁存（⛔ 平移不重跑）。
    * `[WXG-T-1205 · spec §3.6]` 选中态新增 4.5s 防卡壳兜底（单次定位脉冲，不推镜头/
    * 不发声）；无选中残局 ≤6 颗错位珠首轮 3.5s 加速（非罚时档）。
-   * `[WXG-T-1319]` 两级渐强：无选中默认档累计 4s 先锁存**弱档**细环（tier 1，继续累加），
-   * 越现役阈值升**强档**（tier 2，复用同一 picks ⛔ 不重挑）；罚时 20s 档不插弱档。
+   * `[WXG-T-1319 修订]` 取消两级渐强：默认档 4s 到点直接出强档蓝环（α 0.85）。
    */
   private _stepIdleHint(dt: number): void {
     if (this._boardSelected !== null || this._tray.selectedSlot >= 0) {
@@ -4476,9 +4471,9 @@ export class BeadsGame {
     ) {
       return; // 冻结：累加器与锁存组原样保留，结束后接着加。
     }
-    if (this._idleTier === 2) return; // 强档锁存期间不再累加，等本轮被点掉（弱档继续攒到强阈）。
+    if (this._idleHintCount > 0) return; // 锁存期间不再累加，等本轮被点掉。
     this._idleMs += Math.max(0, dt) * 1000;
-    // [WXG-T-1205 · spec §3.6] 残局加速：仅非罚时档（= 默认 10s 档）且全盘错位珠
+    // [WXG-T-1205 · spec §3.6] 残局加速：仅非罚时档（= 默认 `IDLE_HINT_DELAY_MS` 档）且全盘错位珠
     // `1..6` 颗 ⇒ 首轮阈值取 3.5s；点空罚时档仍严格走 `IDLE_HINT_REPEAT_MS`。
     const need =
       this._idleNeedMs === IDLE_HINT_DELAY_MS &&
@@ -4486,35 +4481,15 @@ export class BeadsGame {
       this._grid.misplacedCount <= IDLE_HINT_ENDGAME_MAX_MISPLACED
         ? IDLE_HINT_ENDGAME_DELAY_MS
         : this._idleNeedMs;
-    if (this._idleMs >= need) {
-      // 越过当前间隔帧：弱档已锁存 ⇒ 只升档 ⛔ 不重挑（S4 同判据）；无弱档现场调一次并锁存；
-      // 无可提示组 ⇒ 累加器归零按间隔重试（不逐帧连成组）。
-      if (this._idleTier === 0) {
-        this._idleHintCount = pickIdleHints(this._grid, this._tray, this._idleAvoidMask, this._idlePicks);
-        if (this._idleHintCount === 0) {
-          this._idleMs = 0;
-          return;
-        }
-      }
-      this._idleTier = 2;
-      return;
-    }
-    // [WXG-T-1319] 两级渐强：默认 10s 档累计 4s ⇒ 先锁存弱档细环（罚时 20s 档不插弱环；
-    // 残局 3.5s < 4s ⇒ 上面已越强阈，天然跳过弱档）。弱档无可提示组 ⇒ 不归零，继续攒到强阈。
-    if (
-      this._idleTier === 0 &&
-      this._idleNeedMs === IDLE_HINT_DELAY_MS &&
-      this._idleMs >= IDLE_HINT_WEAK_DELAY_MS
-    ) {
-      this._idleHintCount = pickIdleHints(this._grid, this._tray, this._idleAvoidMask, this._idlePicks);
-      if (this._idleHintCount > 0) this._idleTier = 1;
-    }
+    if (this._idleMs < need) return;
+    // 越过当前间隔帧：调一次并锁存；无可提示组 ⇒ 累加器归零按间隔重试（不逐帧连成组）。
+    this._idleHintCount = pickIdleHints(this._grid, this._tray, this._idleAvoidMask, this._idlePicks);
+    this._idleMs = 0;
   }
 
-  /** `[WXG-T-1173]` 全清（spec §3.2 离开 playing / 出现选中）：环清、累加归零、间隔回 10 秒、避开位图清零。 */
+  /** `[WXG-T-1173]` 全清（spec §3.2 离开 playing / 出现选中）：环清、累加归零、间隔回默认档、避开位图清零。 */
   private _resetIdleHint(): void {
     this._idleHintCount = 0;
-    this._idleTier = 0; // [WXG-T-1319] 档位随锁存一并清
     this._idleMs = 0;
     this._idleNeedMs = IDLE_HINT_DELAY_MS;
     this._idleAvoidMask = 0;
@@ -4547,7 +4522,6 @@ export class BeadsGame {
       if (c >= 1 && c <= 30) this._idleAvoidMask |= 1 << c;
     }
     this._idleHintCount = 0;
-    this._idleTier = 0; // [WXG-T-1319] 点空结算 ⇒ 弱/强档一并回 0
     this._idleMs = 0;
     this._idleNeedMs = IDLE_HINT_REPEAT_MS;
   }

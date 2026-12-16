@@ -435,7 +435,7 @@ describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs 20s 罚时档',
     expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 20s 整点亮
   });
 
-  it('错位珠 > 6 颗 ⇒ 仍保持 10000ms 首轮', () => {
+  it('错位珠 > 6 颗 ⇒ 仍走默认 4s 首轮（不享 3.5s 加速）', () => {
     const h = mkHarness('wxgame.beads.test.fh-sc5-wide');
     const game = h.game;
     fillBoardInPlace(game);
@@ -453,12 +453,9 @@ describe('WXG-T-1205 · spec §6-5：残局首轮 3.5s 加速 vs 20s 罚时档',
     expect(game.grid.misplacedCount).toBe(7);
 
     h.advance(IDLE_HINT_DELAY_MS / 1000 - 0.1);
-    // [WXG-T-1319] 9.9s 已锁存弱档细环（4s），但强档仍按 10s 档 ⇒ 未升强
-    expect(game.snapshot.idleHintCount).toBeGreaterThan(0);
-    expect(game.snapshot.idleHintStrong).toBe(false);
+    expect(game.snapshot.idleHintCount).toBe(0); // 3.9s 未到（非残局档不享 3.5s）
     h.advance(0.3);
-    expect(game.snapshot.idleHintCount).toBeGreaterThan(0);
-    expect(game.snapshot.idleHintStrong).toBe(true); // 10s 档保留（弱档复用 picks 升强）
+    expect(game.snapshot.idleHintCount).toBeGreaterThan(0); // 4s 到点亮环
   });
 });
 

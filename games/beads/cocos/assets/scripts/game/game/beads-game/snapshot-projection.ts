@@ -133,8 +133,6 @@ export interface SnapshotSource {
      *  投影只逐帧抄「在带」结果，⛔ 不重跑 `pickIdleHints`。 */
     readonly idleHintCount: number;
     readonly idleHintPicks: readonly IdleHintPick[];
-    /** `[WXG-T-1319]` 强档旗（两级渐强，真源 = `BeadsGame._idleTier === 2`）。 */
-    readonly idleHintStrong: boolean;
     /** `[WXG-T-1206 · beads-flow-hint-ui §3.3]` 寻珠钮冷却剩余 ms（真源 = `BeadsGame._locateCooldownMs`；投影归一 0..1）。 */
     readonly locateHintCooldownMs: number;
     /** 激励入口可用态（WXG-T-470）：宿主无真广告位 ⇒ false ⇒ 复活钮隐藏。 */
@@ -484,8 +482,6 @@ function projectPlayShard(s: SnapshotPlay, src: SnapshotSource, debugLog = false
         idleCount++;
     }
     s.idleHintCount = idleCount;
-    // [WXG-T-1319] 档位旗只在有环时有意义（全出带 ⇒ 无图元，false 即可）。
-    s.idleHintStrong = idleCount > 0 && src.idleHintStrong;
 }
 
 /** 片二 · 面板族：购买确认 / 结算 / 通关 / 冲刺结算 / 暂停 / 失败横幅。 */

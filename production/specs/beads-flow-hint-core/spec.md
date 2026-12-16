@@ -46,7 +46,7 @@
 | `SMART_URGENT_FREE_SLOTS` | `2` | 托盘剩余空槽 ≤ 本值时，多色续选优先可腾空槽数最多者 |
 | `IDLE_HINT_SELECTED_DELAY_MS` | `4500` | 已选中珠子但连续无有效落子/取回，达本时长触发单点定位脉冲 |
 | `IDLE_HINT_ENDGAME_MAX_MISPLACED` | `6` | 残局加速判据：全盘错位珠 `1..6` 颗时无选中首轮等待加速（不动 §3 `OFFSCREEN_ENDGAME_MAX_MISPLACED = 5`） |
-| `IDLE_HINT_ENDGAME_DELAY_MS` | `3500` | 残局无选中首轮闲置等待时长（替代 10000ms；点空罚时仍走 `IDLE_HINT_REPEAT_MS = 20000`） |
+| `IDLE_HINT_ENDGAME_DELAY_MS` | `3500` | 残局无选中首轮闲置等待时长（原替代 `IDLE_HINT_DELAY_MS`；该默认档 2026-12-16 已由 10000 改 4000ms；点空罚时仍走 `IDLE_HINT_REPEAT_MS = 20000`） |
 | `LOCATE_PULSE_MS` | `700` | 目标瞬时收拢脉冲单次时长（0→1 到点归零，非持续往复） |
 
 ### 3.2 `games/beads/src/systems/smart-select.ts`
@@ -228,7 +228,7 @@ export function pickBestNextHint(
 
 ### Scenario 5: 残局 ≤ 6 颗错位珠加速（非罚时档）
 - **WHEN** 全盘无选中且剩余 `≤ 6` 颗错位珠，经过 `3500ms`（远小于 10000ms）；对照点空后进入罚时档
-- **THEN** 首轮在 `3500ms` 即亮起闲置蓝环；若玩家点空未选中进入罚时档，下一轮仍严格等待 `IDLE_HINT_REPEAT_MS (20000ms)`；错位珠 `> 6` 颗时仍保持 `10000ms`。
+- **THEN** 首轮在 `3500ms` 即亮起闲置蓝环；若玩家点空未选中进入罚时档，下一轮仍严格等待 `IDLE_HINT_REPEAT_MS (20000ms)`；错位珠 `> 6` 颗时仍走默认 `IDLE_HINT_DELAY_MS` 档（2026-12-16 起为 `4000ms`）。
 
 ### Scenario 6: 放大态选中色 0 空格时屏外箭头指向挡路豆
 - **WHEN** 放大态（`zoom > fitZoom + PANORAMA_SHOW_DELTA`）下选中某色，该色在盘面 `0` 空格，且全部挡路豆都在可视盘面带外

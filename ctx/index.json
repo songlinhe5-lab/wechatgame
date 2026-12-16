@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4594,
       "lines": 149,
-      "sha256": "8a872d006ccc108933ac71ea476f8e58a8841415e7afa3fb0fbd95427ce9b687",
+      "sha256": "3969a8a4a2b194e9c335f5049fd35b013d5b515dc966f267775d69986f39b22c",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 616599 17171 normal",
+          "summary": "1 production/TASKS-DETAIL.md 616867 17172 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "906b698dfa1fde6019fe6e69ae78ae371e700447b1cb80f0bd08323ccc146bf7",
+      "sha256": "aef1f9e6dcda0f2ae24b6851a5b250633590c64de7b225690f596c466f6bf06a",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 593 行 / 189880 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 593 行 / 189878 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17171 行 / 616599 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17172 行 / 616867 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17172 · §WXG-T-1310=17029+8 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17173 · §WXG-T-1310=17029+8 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81894,17 +81894,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 616599,
-      "lines": 17171,
-      "sha256": "32450ddb76de7b0fd6a52a4121146c10b9fc3bfa448fb266f18dc554a9cfcef0",
+      "tokens": 616867,
+      "lines": 17172,
+      "sha256": "a70997dc12f9ab21335588b1135d1d9045893b74a57892dcde121508908ba63b",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17172,
-          "tokens": 616583,
+          "endLine": 17173,
+          "tokens": 616851,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102967,8 +102967,8 @@
           "anchor": "§WXG-T-1319",
           "level": 2,
           "startLine": 17135,
-          "endLine": 17145,
-          "tokens": 658,
+          "endLine": 17146,
+          "tokens": 926,
           "summary": "背景：用户反馈闲置错豆提示大面积（α 0.85 粗蓝环）过强、易断心流；希望弱化提示，但玩家看不清哪里有错豆时仍有引导。",
           "keywords": [
             "WXG"
@@ -102977,8 +102977,8 @@
         {
           "anchor": "§WXG-T-1318",
           "level": 2,
-          "startLine": 17146,
-          "endLine": 17155,
+          "startLine": 17147,
+          "endLine": 17156,
           "tokens": 541,
           "summary": "背景：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」",
           "keywords": [
@@ -102988,8 +102988,8 @@
         {
           "anchor": "§WXG-T-1320",
           "level": 2,
-          "startLine": 17156,
-          "endLine": 17164,
+          "startLine": 17157,
+          "endLine": 17165,
           "tokens": 541,
           "summary": "背景：用户反馈「本章通关」对话框的环心总星行「共 27 / 27 ★」太宽，压到月桂（稻穗）图案；同时要求总览行每行显示",
           "keywords": [
@@ -102999,8 +102999,8 @@
         {
           "anchor": "§WXG-T-1321",
           "level": 2,
-          "startLine": 17165,
-          "endLine": 17172,
+          "startLine": 17166,
+          "endLine": 17173,
           "tokens": 621,
           "summary": "背景：用户问「boss 关结算『查看结果』替代了『下一关』，是否需要加下一关按钮；未满 24★ 下一章打不开时『下一关』",
           "keywords": [
@@ -103012,9 +103012,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 189880,
+      "tokens": 189878,
       "lines": 593,
-      "sha256": "b7b568446c010058dd0d6917f242df405f6791f719c9d6e9260346a15ce5fe07",
+      "sha256": "4422cfb819f5c8fd6e5e3308bdb5313849dc76a09c7c7de04228386f6600c6f5",
       "tier": "hot",
       "sections": [
         {
@@ -103022,7 +103022,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 594,
-          "tokens": 189871,
+          "tokens": 189869,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -136903,9 +136903,9 @@
     },
     {
       "path": "production/specs/beads-flow-hint-core/spec.md",
-      "tokens": 5836,
+      "tokens": 5869,
       "lines": 239,
-      "sha256": "7b84f56acb5ad85d8794ab4a96d53d9fea66c00cca692ef2ece0b718978614b9",
+      "sha256": "c8065248ca8aa8dfaad8fc14b4abc60ec24817e00c324eceb21bd4811bab6220",
       "tier": "normal",
       "sections": [
         {
@@ -136913,7 +136913,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 240,
-          "tokens": 5805,
+          "tokens": 5838,
           "summary": "Feature: beads-flow-hint-core",
           "keywords": [
             "Spec",
@@ -136956,7 +136956,7 @@
           "level": 2,
           "startLine": 40,
           "endLine": 172,
-          "tokens": 2803,
+          "tokens": 2822,
           "summary": "",
           "keywords": [
             "接口",
@@ -136968,7 +136968,7 @@
           "level": 3,
           "startLine": 42,
           "endLine": 51,
-          "tokens": 216,
+          "tokens": 235,
           "summary": "SMART_URGENT_FREE_SLOTS 2 托盘剩余空槽 ≤ 本值时，多色续选优先可腾空槽数最多者",
           "keywords": [
             "systems-index.md §3",
@@ -137156,7 +137156,7 @@
           "level": 2,
           "startLine": 211,
           "endLine": 240,
-          "tokens": 973,
+          "tokens": 987,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -137229,7 +137229,7 @@
           "level": 3,
           "startLine": 229,
           "endLine": 232,
-          "tokens": 101,
+          "tokens": 115,
           "summary": "WHEN 全盘无选中且剩余 ≤ 6 颗错位珠，经过 3500ms（远小于 10000ms）；对照点空后进入罚时档",
           "keywords": [
             "Scenario",
@@ -138912,9 +138912,9 @@
     },
     {
       "path": "production/specs/beads-idle-hint/spec.md",
-      "tokens": 4594,
+      "tokens": 4615,
       "lines": 220,
-      "sha256": "e1c62aef87fba2e0036498bc5c2dff2a00c122a18061719508639318cd23beda",
+      "sha256": "e001828c1f2fed03749e536cf8dcf1fcf5e37c467d39d5b37fbf6c4dadbb7242",
       "tier": "normal",
       "sections": [
         {
@@ -138922,7 +138922,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 221,
-          "tokens": 4586,
+          "tokens": 4607,
           "summary": "Feature: beads-idle-hint",
           "keywords": [
             "Spec",
@@ -138965,7 +138965,7 @@
           "level": 2,
           "startLine": 40,
           "endLine": 130,
-          "tokens": 2061,
+          "tokens": 2083,
           "summary": "数值落 games/beads/src/config/tuning/motion.ts，不写入 systems-inde",
           "keywords": [
             "games",
