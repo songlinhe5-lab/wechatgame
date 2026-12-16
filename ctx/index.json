@@ -139942,17 +139942,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/checklist.md",
-      "tokens": 1494,
-      "lines": 50,
-      "sha256": "6cbbe3e1e3fee0f3e4fac851fc9d8bbe76c45ab74a36908333313d82c1453d14",
+      "tokens": 1726,
+      "lines": 51,
+      "sha256": "8d12aa92e8949785c948176cc2d7aa81352453a11569fcba8ba6398c56dd2927",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 51,
-          "tokens": 1479,
+          "endLine": 52,
+          "tokens": 1711,
           "summary": "",
           "keywords": [
             "checklist",
@@ -140044,8 +140044,8 @@
           "anchor": "§F. 盲审核验记录（wxgame-handoff-review）",
           "level": 2,
           "startLine": 42,
-          "endLine": 51,
-          "tokens": 773,
+          "endLine": 52,
+          "tokens": 1005,
           "summary": "2026-12-16 第一轮（范围 0b39d21e2..117af79f8）：FAIL → T-Fix-01..03（",
           "keywords": [
             "wxgame",
