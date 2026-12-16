@@ -7,8 +7,9 @@
  *
  * 候选按档取，凑满 3 色即停、同色只留一组（spec §3.1 逐字）：
  *  ① 托盘可放（托盘持有 且 盘面有同色洞；代表 = 该色组首槽，`row/col = -1`）；
- *  ② 拿开能露洞（错位珠底色也被别的错位珠持有，`onboarding.ts` Step 0 闭环候选
- *     同一判据；托盘 `freeCount === 0` 整档跳过；优先「整组颗数 ≤ 空槽数」，次组更小）；
+ *  ② 拿开能露洞（错位珠**自身可落**：珠色已有同色洞，或与另一颗错位珠构成双色交换环，
+ *     `[WXG-T-1318]` 自落位守卫，`onboarding.ts` Step 0 同判据；托盘 `freeCount === 0`
+ *     整档跳过；优先「整组颗数 ≤ 空槽数」，次组更小）；
  *  ③ 盘上同色洞可直接填（错位珠颜色已在洞色位图；代表珠规则同 ②）。
  *
  * 代表珠（②③档）= 组内格心离带中心 `(DESIGN_W/2, (yMin+yMax)/2)` 最近的一颗
@@ -43,6 +44,13 @@ export interface IdleHintPick {
 const TIER2_GROUP_SIZE = new Int16Array(32);
 
 /**
+ * `[WXG-T-1318]` 档②交换环掩码：`HINT_SWAP_TARGETS[u]` 的 bit `b` = 存在一颗珠色 `b`
+ * 的错位珠坐在目标色 `u` 的格上（仅阈值帧预扫填）。珠色 `b` 坐在目标色 `t` 的格上 ⇒
+ * 拿开后可互落 ⇔ `HINT_SWAP_TARGETS[b]` 含 `t`。
+ */
+const HINT_SWAP_TARGETS = new Uint32Array(32);
+
+/**
  * 选定 1–3 组写入 `out`（长度 `IDLE_HINT_MAX_COLORS` 的复用槽），返回写入个数 `0..3`。
  * `avoidColorMask` 里的颜色能跳则跳；跳后不足 1 组才允许复用（spec §3.1）。
  */
@@ -68,9 +76,9 @@ function pickPass(
   let n = 0;
   let usedMask = 0;
 
-  // 预扫（行主序、零分配）：洞色位图 + 错位珠色位图。
+  // 预扫（行主序、零分配）：洞色位图 + 交换环掩码（[WXG-T-1318] 档②自落位守卫用）。
   let emptyMask = 0;
-  let misplacedBeadMask = 0;
+  HINT_SWAP_TARGETS.fill(0);
   for (let row = 0; row < grid.rows; row++) {
     for (let col = 0; col < grid.cols; col++) {
       const cell = grid.cell(row, col);
@@ -80,7 +88,9 @@ function pickPass(
       }
       if (cell.state === 'filled' && cell.beadColorIdx !== cell.colorIdx) {
         const bead = cell.beadColorIdx;
-        if (bead >= 1 && bead <= 30) misplacedBeadMask |= 1 << bead;
+        if (bead >= 1 && bead <= 30 && cell.colorIdx >= 1 && cell.colorIdx <= 30) {
+          HINT_SWAP_TARGETS[cell.colorIdx]! |= 1 << bead;
+        }
       }
     }
   }
@@ -126,8 +136,12 @@ function pickPass(
           const bead = cell.beadColorIdx;
           if (bead === cell.colorIdx || !usable(bead)) continue;
           if (cell.colorIdx < 1 || cell.colorIdx > 30) continue;
-          // 闭环候选 = 底色也被别的错位珠持有（`onboarding.ts` Step 0 同判据）。
-          if ((misplacedBeadMask & (1 << cell.colorIdx)) === 0) continue;
+          // 自落位候选（[WXG-T-1318]，`onboarding.ts` Step 0 同判据）：珠色已有同色洞，
+          // 或存在双色交换对（对方错位珠珠色 = 本格底色，且对方格底色 = 本珠珠色）。
+          if (
+            (emptyMask & (1 << bead)) === 0
+            && (HINT_SWAP_TARGETS[bead]! & (1 << cell.colorIdx)) === 0
+          ) continue;
           if ((TIER2_GROUP_SIZE[bead] ?? -1) < 0) {
             TIER2_GROUP_SIZE[bead] = collectMisplacedGroup(grid, row, col).length;
           }

@@ -94,10 +94,10 @@ describe('pickIdleHints · 避开位图（spec §3.1）', () => {
   });
 });
 
-describe('pickIdleHints · 档② 拿开露洞（K-055 代表珠）', () => {
-  /** 5×1 竖组（珠色 3、底色 9）+ 闭环使能珠（珠色 9、底色 7）。 */
+describe('pickIdleHints · 档② 拿开露洞（K-055 代表珠 · [WXG-T-1318] 自落位守卫）', () => {
+  /** 5×1 竖组（珠色 3、底色 9）+ 交换对（珠色 9、底色 3）⇒ 双方拿开后可互落。 */
   function loopGrid(): BeadGrid {
-    const g = new BeadGrid(['9.', '9.', '9.', '9.', '97']);
+    const g = new BeadGrid(['9.', '9.', '9.', '9.', '93']);
     for (let r = 0; r < 5; r++) g.fill(r, 0, 3);
     g.fill(4, 1, 9);
     return g;
@@ -106,9 +106,20 @@ describe('pickIdleHints · 档② 拿开露洞（K-055 代表珠）', () => {
   it('代表珠 = 组内离带中心最近者，不是行主序第 0 颗', () => {
     const out = newOut();
     const n = pickIdleHints(loopGrid(), new Tray(12), 0, out);
-    expect(n).toBe(1);
-    // collectMisplacedGroup 行主序首颗是 (0,0)；默认帧下带中心对 5 行盘 ⇒ 中行 (2,0) 最近。
-    expect(out[0]).toEqual({ row: 2, col: 0, slot: -1, colorIdx: 3 });
+    expect(n).toBe(2);
+    // 交换对双方均自落位；小色组（色 9 单颗）先入选。色 3 大组：
+    // collectMisplacedGroup 行主序首颗是 (0,0)，默认帧下带中心对 5 行盘 ⇒ 中行 (2,0) 最近。
+    expect(out[0]).toEqual({ row: 4, col: 1, slot: -1, colorIdx: 9 });
+    expect(out[1]).toEqual({ row: 2, col: 0, slot: -1, colorIdx: 3 });
+  });
+
+  it('[WXG-T-1318] 链不闭环的建洞珠不再入档②（拿开者自身无家）', () => {
+    // 珠色 3 坐底色 9、使能珠 9 坐底色 7：旧判据色 3 是「露洞」候选，
+    // 但拿开色 3 后它自己无洞可落（无珠色 3 的交换对、无底色 3 的错位珠）⇒ 守卫排除。
+    const g = new BeadGrid(['9.', '7.']);
+    g.fill(0, 0, 3);
+    g.fill(1, 0, 9);
+    expect(pickIdleHints(g, new Tray(12), 0, newOut())).toBe(0);
   });
 
   it('托盘无空位整档跳过（freeCount === 0 ⇒ 档②不进）', () => {
@@ -119,24 +130,28 @@ describe('pickIdleHints · 档② 拿开露洞（K-055 代表珠）', () => {
   });
 
   it('跨色择优：整组 ≤ 空槽数优先于行主序在前的重组', () => {
+    // 色 3 组（5 颗，行主序在前，底色 9）+ 色 4 组（2 颗，底色 9）
+    // + 交换使能珠 9×2（(4,3) 底色 3、(4,4) 底色 4）⇒ 三色均自落位。
     const grid = new BeadGrid([
       '9..9..',
       '9..9..',
       '9..9..',
       '9..9..',
-      '9..7..',
+      '9..34.',
     ]);
     for (let r = 0; r < 5; r++) grid.fill(r, 0, 3); // 色 3 组（5 颗，行主序在前）
     grid.fill(0, 3, 4);
     grid.fill(1, 3, 4); // 色 4 组（2 颗）
-    grid.fill(4, 3, 9); // 闭环使能：底色 9 被错位珠持有
+    grid.fill(4, 3, 9);
+    grid.fill(4, 4, 9); // 交换对使能：色 9 组（2 颗）
     const out = newOut();
-    const n = pickIdleHints(grid, new Tray(3), 0, out); // 空槽 3 ⇒ 只有色 4 组放得下
+    const n = pickIdleHints(grid, new Tray(3), 0, out); // 空槽 3 ⇒ 色 3 重组放不进
     expect(n).toBe(3);
     expect(out[0]!.colorIdx).toBe(4);
     expect(out[0]!.row).toBe(1); // 组代表 = 更接近带中心的 (1,3)
-    expect(out[1]!.colorIdx).toBe(3);
-    expect(out[1]).toMatchObject({ row: 2, col: 0, slot: -1 });
+    expect(out[1]!.colorIdx).toBe(9); // 同 fits 小组次之
+    expect(out[2]!.colorIdx).toBe(3); // 放不下的重组垫底
+    expect(out[2]).toMatchObject({ row: 2, col: 0, slot: -1 });
   });
 });
 

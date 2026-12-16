@@ -2,7 +2,9 @@
  * `[WXG-T-1153 · TODO-FLOW-06]` 首关 15 秒零文字 3 步软引导**纯函数解析器**（spec §3）。
  *
  * 三步叙事（ux-spec §6.1 v1.5 / 计划 §3.5）：
- *  - **Step 0 建洞**：指向一颗「取回即露出可被其他错位珠直填的空洞」的盘面错位珠；
+ *  - **Step 0 建洞**：指向一颗「取回后自身可落」的盘面错位珠（`[WXG-T-1318]` 自落位守卫：
+ *    珠色已有同色空洞，或与另一颗错位珠构成双色交换环——判据由 WXG-T-1153 spec §3 的
+ *    「露出的洞可被其他错位珠直填」收紧，偏差已登记台账）；
  *  - **Step 1 取回露洞**：指向托盘最前空槽（点空槽收纳；2C 二次轻点同通道兼容）；
  *  - **Step 2 盘内直填**：先指同色空洞可直填的错位珠（2a），选中后指最近同色空洞（2b）。
  *
@@ -50,6 +52,13 @@ export interface OnboardingGuideInput {
 
 /** 各 `beadColorIdx`（1..31）的盘面错位珠总数（模块级复用，Pass 1 清零重算）。 */
 const MISPLACED_COLOR_COUNTS = new Int16Array(32);
+
+/**
+ * `[WXG-T-1318]` 交换环掩码：`SWAP_TARGETS[u]` 的 bit `b` = 存在一颗珠色 `b` 的错位珠
+ * 坐在目标色 `u` 的格上（模块级复用，Pass 1 清零重算）。珠色 `b` 坐在目标色 `t` 的格上 ⇒
+ * `b` 有落点 ⇔ 洞色位图含 `b` 或 `SWAP_TARGETS[b]` 含 `t`（拿开对方即互落）。
+ */
+const SWAP_TARGETS = new Uint32Array(32);
 
 /** 安全退化：四字段全归位（无目标可导 ⇒ 视图零图元）。 */
 function retire(out: OnboardingGuideResult): void {
@@ -124,25 +133,26 @@ export function resolveOnboardingGuide(input: OnboardingGuideInput, out: Onboard
     }
   }
 
-  // ── 优先级 ④ Step 0：开局态 ⇒ 优选「取回即露可闭环洞」的错位珠。
-  // Pass 1（单遍）：托盘空槽数、全盘错位珠色位图、各错位色总数。
+  // ── 优先级 ④ Step 0：开局态 ⇒ 优选「取回后自身可落」的错位珠（[WXG-T-1318] 自落位守卫）。
+  // Pass 1（单遍）：托盘空槽数、交换环掩码、各错位色总数。
   MISPLACED_COLOR_COUNTS.fill(0);
+  SWAP_TARGETS.fill(0);
   let freeSlots = 0;
   for (let i = 0; i < slots.length; i++) {
     if (slots[i]!.state === 'free') freeSlots++;
   }
-  let misplacedColorMask = 0;
   for (let i = 0; i < total; i++) {
     const c = cells[i]!;
     if (c.void || c.state !== 'filled') continue;
     const bead = c.beadColorIdx;
     if (bead <= 0 || bead === c.colorIdx || bead >= 32) continue;
-    misplacedColorMask |= 1 << bead;
     MISPLACED_COLOR_COUNTS[bead] = (MISPLACED_COLOR_COUNTS[bead] ?? 0) + 1;
+    if (c.colorIdx >= 0 && c.colorIdx < 32) SWAP_TARGETS[c.colorIdx] = (SWAP_TARGETS[c.colorIdx] ?? 0) | (1 << bead);
   }
-  // Pass 2（行主序）：闭环候选 = 底色色位图命中（取回即露可被其他错位珠直填的洞）；
+  // Pass 2（行主序）：自落位候选（`[WXG-T-1318]`）= 珠色已在洞色位图（取回立刻能填），
+  // 或存在双色交换对（对方错位珠的珠色 = 本格底色，且对方格底色 = 本珠珠色 ⇒ 互落）；
   // 同类中优先「整组可收纳」（count ≤ freeSlots）、再「组更小」（小块优先，15 秒内可完成）、
-  // 再行主序首格；全盘无闭环候选 ⇒ 降级取行主序首个错位格。
+  // 再行主序首格；全盘无自落位候选 ⇒ 降级取行主序首个错位格（教学不空转）。
   let loopRow = -1;
   let loopCol = -1;
   let loopFits = false;
@@ -160,7 +170,15 @@ export function resolveOnboardingGuide(input: OnboardingGuideInput, out: Onboard
       firstRow = r;
       firstCol = col;
     }
-    if (bead >= 32 || (misplacedColorMask & (1 << c.colorIdx)) === 0) continue;
+    if (bead >= 32) continue;
+    const tgt = c.colorIdx;
+    // [WXG-T-1318] 自落位守卫：珠色已有同色洞，或与某错位珠构成双色交换环。
+    if (
+      (mask & (1 << bead)) === 0
+      && (tgt < 0 || tgt >= 32 || (SWAP_TARGETS[bead]! & (1 << tgt)) === 0)
+    ) {
+      continue;
+    }
     const count = MISPLACED_COLOR_COUNTS[bead] ?? 0;
     const fits = count <= freeSlots;
     if (

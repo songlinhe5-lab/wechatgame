@@ -17124,3 +17124,13 @@ tick 18.1  引 3.5  空 16.4 ms
 - **金样**：clear 态漂移重抓（total 503→502、text 23→22：「匠心入微 ×30」因 30<Lv2 32 随清色奖秒删除消失；得分文本 14,949→7,099、命令数不变、sha b52bf666…→1d39ad01…），官方复取器两遍确定性 PASS；§12 登记行含「判据复核」字段（pre-commit 判据④）。
 - **同步与验证**：`framework:sync` Cocos 镜像同步（写入 4 件）；`pnpm run verify` **26/26 PASS**；`tsc --noEmit`、beads vitest 全量、`levels:check`、`check:links`、`check:frozen-values`、`check-architecture`、`check:assets`、`check:tasks`、tools + studio node --test 全绿。
 - **上线前待办**：`TELEMETRY_ENDPOINT` 填 VPS 基址 + 微信后台 request 合法域名白名单加该 HTTPS 域名（已告知主理人，属发布配置项）。
+
+## WXG-T-1318
+
+- **背景**：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」）不明确。
+- **根因**：`pickIdleHints` 档②与 `resolveOnboardingGuide` Step 0 共用「闭环候选 = 本格底色也被别的错位珠持有」判据——只保证**露出的洞**能被填，不保证**拿开的那颗自己**有落点；玩家跟随蓝环取回后珠子滞留托盘，须继续拿别的珠碰出落槽。
+- **修复（自落位守卫，用户拍板严格环）**：候选珠（珠色 b 坐底色 t 格）须满足 ① `emptyColorMask` 含 b（珠色已有同色洞，拿开立刻能填），或 ② 双色交换环：存在珠色 t 的错位珠坐在底色 b 的格上（互拿互落）。实现 = 两文件各加模块级 `Uint32Array(32)` 交换环掩码（Pass 1 / 预扫填充，零分配不破）；Step 0 保留「无候选降级行主序首错位格」教学兜底。
+- **WXG-T-1153 spec §3 偏差登记**：Step 0 判据由「取回即露可被其他错位珠直填的空洞」收紧为「取回后自身可落」，用户 2026-12-16 裁定同步施工。
+- **不动项**：选中态定位脉冲（WXG-T-1205）与智能续选树③末组旋转为卡壳救援/玩法必然，保持原样；「寻珠指路」钮已退场（WXG-T-1309）不涉及。
+- **测试**：`idle-hint.test.ts` 档②夹具改真交换对 + 新增「链不闭环不入档②」用例；`onboarding.test.ts` 新增「链不闭环降级 / 交换对入闭环」判别用例；定向 52 例全绿。
+- **验证**：`pnpm run verify` 26/26 PASS（含 check:arch、check:frozen-values、cocos:check 镜像一致、test 全量）。

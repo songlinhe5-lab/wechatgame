@@ -233,6 +233,22 @@ describe('WXG-T-1153 §6-2：Step 0 优选小块（可闭环 + 组小）vs 纯�
     expect(out.hintRow, '无小块 ⇒ 行主序首块落在行 1').toBe(1);
   });
 
+  it('[WXG-T-1318] 自落位守卫：链不闭环降级行主序，交换对入闭环优选', () => {
+    const out: OnboardingGuideResult = { step: -1, hintRow: -1, hintCol: -1, guideSlot: -1 };
+    // 链 3→9→7（(0,0) 底5珠7、(0,1) 底9珠3、(0,2) 底7珠9）：旧判据色 3/色 9 均「露洞」
+    // ⇒ 闭环首选 (0,1)；但拿开色 3 后它自己无家（无底色 3 的错位珠）⇒ 新判据全排除，
+    // 降级行主序首个错位格 (0,0)。
+    const chain = [filled(5, 7), filled(9, 3), filled(7, 9)];
+    resolveOnboardingGuide(guideInput(1, 3, chain, [freeSlot(), freeSlot()]), out);
+    expect(out.step).toBe(0);
+    expect([out.hintRow, out.hintCol], '链不闭环 ⇒ 降级首格而非 (0,1)').toEqual([0, 0]);
+    // (0,2) 改底色 3 ⇒ 色 3/色 9 成双色交换对（对方格底色 = 本珠珠色）⇒ 闭环优选 (0,1)。
+    const loop = [filled(5, 7), filled(9, 3), filled(3, 9)];
+    resolveOnboardingGuide(guideInput(1, 3, loop, [freeSlot(), freeSlot()]), out);
+    expect(out.step).toBe(0);
+    expect([out.hintRow, out.hintCol], '交换对 ⇒ 闭环候选').toEqual([0, 1]);
+  });
+
   it('真实 L00001：Step 0 落在有效错位珠，点空槽部分取回后稳定推进 Step 2', () => {
     const h = createBeadsHarness({ levels: LEVELS, saveKey: 'wxgame.beads.test.t1153-s2' });
     h.advance(1 / 60);

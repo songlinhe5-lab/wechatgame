@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "055754a74b480d0f0ef7d0983d75d62ebfb69bdc71cf1a3111eea53056847142",
+      "sha256": "9551f7efa50d831973535b545315eb9c508e8ddce66a101866fe665b943bdfe7",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 613074 17126 normal",
+          "summary": "1 production/TASKS-DETAIL.md 613618 17136 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "a991939c765325e663079f0a88fbe3da268d194cb4bbc03f403e13ae22b6ddaa",
+      "sha256": "b10691aeb87debe119851e6b2add9c51cdbc05ddd65df4268ceecd16a2f798e8",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 589 行 / 188811 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 590 行 / 188997 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+590 · §待排（backlog，无号，立项时领取…=560+31",
+          "summary": "§WXG 任务台账（SSOT）=1+591 · §待排（backlog，无号，立项时领取…=561+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17126 行 / 613074 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17136 行 / 613618 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17127 · §WXG-T-1306=16986+9 · §WXG-T",
+          "tokens": 130,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17137 · §WXG-T-1307=16995+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -81896,17 +81896,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 613074,
-      "lines": 17126,
-      "sha256": "883c8757216ea7a701db5f116181b7ba26b9ef5093cbbd1123ecd152ee68e98b",
+      "tokens": 613618,
+      "lines": 17136,
+      "sha256": "fac245e668ab65c7d0979b41824a86c57aecebc25aca6c8c25cc83210d30d970",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17127,
-          "tokens": 613057,
+          "endLine": 17137,
+          "tokens": 613601,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102964,22 +102964,33 @@
             "WXG",
             "combo"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1318",
+          "level": 2,
+          "startLine": 17128,
+          "endLine": 17137,
+          "tokens": 541,
+          "summary": "背景：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 188811,
-      "lines": 589,
-      "sha256": "cc930db87a5c102d87aef7b8041ced1a68cef10330b7c7df13aeb5deb6f439e0",
+      "tokens": 188997,
+      "lines": 590,
+      "sha256": "e4237f5b11bf70c83f2a4173d57fc576b81af475a04bbceec69941a92f8fd2ad",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 590,
-          "tokens": 188802,
+          "endLine": 591,
+          "tokens": 188989,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -102992,8 +103003,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 560,
-          "endLine": 590,
+          "startLine": 561,
+          "endLine": 591,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
