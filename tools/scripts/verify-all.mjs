@@ -96,6 +96,11 @@ const STEPS = Object.freeze([
   'check:contracts',
   // ADR-0035 §5.2 S-4：子域协议副本由 core 协议 + L0 契约生成，漂移即红。
   'opendata:protocol:check',
+  // `[WXG-T-1316 后续批]` 知识库台账十重校验（ID 唯一 / ledger↔md 双向 / INDEX 活跃块 /
+  // contentHash↔正文 / **标签↔分片映射** / 片内 ID 升序）。动因：K-264 的行内标签写成未登记的
+  // `工具链Cocos构建`（落错片）却一路绿着入库——因为本表此前没有 kb:check 这一项，而
+  // `knowledge/INDEX.md §2` 的「必跑三步」只靠人工纪律。实测 0.6s，恒跑无产物依赖。
+  'kb:check',
 ]);
 
 const STATUS_RE = /^STATUS:\s*(OK|WARN|SKIP|FAIL)\b/m;

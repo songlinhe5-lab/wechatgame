@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4593,
       "lines": 149,
-      "sha256": "27ca52d854756227e0f9cd8bc35d26a1b17b7cd8f78a19c7583cef637b47db51",
+      "sha256": "4cc7f17e874ac4fd059bce08029e5466927c222caec56e7cfd5b8a5d86405689",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 613618 17136 normal",
+          "summary": "1 production/TASKS-DETAIL.md 613926 17137 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "b10691aeb87debe119851e6b2add9c51cdbc05ddd65df4268ceecd16a2f798e8",
+      "sha256": "841fa1c89d8df8761165d67a3062fec06639f17d91e0a39baa92b2f5b6c90014",
       "tier": "normal",
       "sections": [
         {
@@ -1009,12 +1009,12 @@
           ]
         },
         {
-          "anchor": "§`docs/agent/commands.md` — 33 行 / 3317 tok",
+          "anchor": "§`docs/agent/commands.md` — 34 行 / 3526 tok",
           "level": 2,
           "startLine": 78,
           "endLine": 81,
           "tokens": 24,
-          "summary": "§验证与常用命令（docs/agent/…=1+34 · §验证与常用命令=6+29",
+          "summary": "§验证与常用命令（docs/agent/…=1+35 · §验证与常用命令=6+30",
           "keywords": [
             "docs/agent/commands.md",
             "docs",
@@ -1120,12 +1120,12 @@
           ]
         },
         {
-          "anchor": "§`knowledge/INDEX.md` — 378 行 / 19381 tok",
+          "anchor": "§`knowledge/INDEX.md` — 382 行 / 19547 tok",
           "level": 2,
           "startLine": 111,
           "endLine": 115,
           "tokens": 120,
-          "summary": "§knowledge/ — 工作室知识库…=1+379 · §1 读取协议（开发前期）=7+10 · §2 写入协议（任",
+          "summary": "§knowledge/ — 工作室知识库…=1+383 · §1 读取协议（开发前期）=7+10 · §2 写入协议（任",
           "keywords": [
             "knowledge/INDEX.md",
             "§1",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17136 行 / 613618 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17137 行 / 613926 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17137 · §WXG-T-1307=16995+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17138 · §WXG-T-1307=16995+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -1943,17 +1943,17 @@
     },
     {
       "path": "docs/agent/commands.md",
-      "tokens": 3317,
-      "lines": 33,
-      "sha256": "012115613811e414d3a280f8505bd798d9eaa81aa86fcea9c19bce9f848a868a",
+      "tokens": 3526,
+      "lines": 34,
+      "sha256": "7e77b2cac44d89dcd74d91e37f030bda1095e4432e23036548bc935bb15379a1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§验证与常用命令（docs/agent/commands.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 3302,
+          "endLine": 35,
+          "tokens": 3510,
           "summary": "来源：自 AGENTS.md §6「验证与常用命令」逐字迁出 · 日期 2026-09-13 · Task ID WXG",
           "keywords": [
             "§6",
@@ -1968,8 +1968,8 @@
           "anchor": "§验证与常用命令",
           "level": 2,
           "startLine": 6,
-          "endLine": 34,
-          "tokens": 3210,
+          "endLine": 35,
+          "tokens": 3419,
           "summary": "pnpm run verify 全量门禁 聚合器 tools/scripts/verify-all.mjs（WXG-T-",
           "keywords": [
             "pnpm",
@@ -51800,17 +51800,17 @@
     },
     {
       "path": "knowledge/INDEX.md",
-      "tokens": 19381,
-      "lines": 378,
-      "sha256": "3493ec425c7da20965fabade9ff5f1fa50303d2957d8a6296e0bbcc80174b2cf",
+      "tokens": 19547,
+      "lines": 382,
+      "sha256": "c5196c5b89a069392a5d7c24fd7f11e51a714e70f13959f5b7052d110d12d836",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§knowledge/ — 工作室知识库（WXG-T-023）",
           "level": 1,
           "startLine": 1,
-          "endLine": 379,
-          "tokens": 19367,
+          "endLine": 383,
+          "tokens": 19532,
           "summary": "本目录是跨任务、跨会话、跨 IDE 的长期知识沉淀层：教训、模式、平台坑。",
           "keywords": [
             "knowledge",
@@ -51836,8 +51836,8 @@
           "anchor": "§2 写入协议（任务收尾）",
           "level": 2,
           "startLine": 17,
-          "endLine": 44,
-          "tokens": 795,
+          "endLine": 48,
+          "tokens": 961,
           "summary": "每个 WXG 任务收尾时，执行者自判是否随交付回传沉淀候选（用户 2026-12-11 裁定：仅「对系统细节理解有持久帮",
           "keywords": [
             "WXG",
@@ -51848,8 +51848,8 @@
         {
           "anchor": "§3 文件分工",
           "level": 2,
-          "startLine": 45,
-          "endLine": 54,
+          "startLine": 49,
+          "endLine": 58,
           "tokens": 822,
           "summary": "lessons.md 指针页（不再放条目正文）：标签 → 分片文件表 + 引用口径",
           "keywords": [
@@ -51860,8 +51860,8 @@
         {
           "anchor": "§4 维护",
           "level": 2,
-          "startLine": 55,
-          "endLine": 66,
+          "startLine": 59,
+          "endLine": 70,
           "tokens": 345,
           "summary": "主理人负责汇编与去重；条目不删改只追加，废弃条目标 [已过时：原因]。",
           "keywords": [
@@ -51871,8 +51871,8 @@
         {
           "anchor": "§5 生命周期（访问记账 → 归档 → 重新激活）",
           "level": 2,
-          "startLine": 67,
-          "endLine": 107,
+          "startLine": 71,
+          "endLine": 111,
           "tokens": 1089,
           "summary": "",
           "keywords": [
@@ -51885,8 +51885,8 @@
         {
           "anchor": "§5.1 命令表",
           "level": 3,
-          "startLine": 69,
-          "endLine": 80,
+          "startLine": 73,
+          "endLine": 84,
           "tokens": 458,
           "summary": "pnpm run kb:sync 解析两个 md → 分配新条目 ID → 刷新 ledger.json 与下方活跃表（",
           "keywords": [
@@ -51901,8 +51901,8 @@
         {
           "anchor": "§5.2 归档阈值（用户 2026-09-12 裁定，存于 `ledger.json.thresholds`）",
           "level": 3,
-          "startLine": 81,
-          "endLine": 89,
+          "startLine": 85,
+          "endLine": 93,
           "tokens": 183,
           "summary": "闲置 90 天 且访问次数 ≤ 1 → 列入归档候选；必须人工确认后才移动。",
           "keywords": [
@@ -51917,8 +51917,8 @@
         {
           "anchor": "§5.3 重新激活与合并",
           "level": 3,
-          "startLine": 90,
-          "endLine": 96,
+          "startLine": 94,
+          "endLine": 100,
           "tokens": 138,
           "summary": "1. 新增条目后跑 pnpm run kb:audit，若命中归档条目（相似度 ≥ 0.34）：",
           "keywords": [
@@ -51931,8 +51931,8 @@
         {
           "anchor": "§5.4 `accessSources` 截断（R4，WXG-T-038）",
           "level": 3,
-          "startLine": 97,
-          "endLine": 107,
+          "startLine": 101,
+          "endLine": 111,
           "tokens": 257,
           "summary": "条目来源标签 accessSources 只保留最近 N=12 个（保留尾部最新、弃头部最旧）；截断在",
           "keywords": [
@@ -51944,8 +51944,8 @@
         {
           "anchor": "§6 活跃条目（自动生成）",
           "level": 2,
-          "startLine": 108,
-          "endLine": 379,
+          "startLine": 112,
+          "endLine": 383,
           "tokens": 15770,
           "summary": "<!-- kb:active:start（由 pnpm run kb:sync 生成，勿手改）-->",
           "keywords": [
@@ -81896,17 +81896,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 613618,
-      "lines": 17136,
-      "sha256": "fac245e668ab65c7d0979b41824a86c57aecebc25aca6c8c25cc83210d30d970",
+      "tokens": 613926,
+      "lines": 17137,
+      "sha256": "7fa3f53cbc08b9ec195167731ac6f553b42d337476f4eb96af92c61fb79158c9",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17137,
-          "tokens": 613601,
+          "endLine": 17138,
+          "tokens": 613910,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -102929,8 +102929,8 @@
           "anchor": "§WXG-T-1316",
           "level": 2,
           "startLine": 17087,
-          "endLine": 17104,
-          "tokens": 1403,
+          "endLine": 17105,
+          "tokens": 1711,
           "summary": "名称：Cocos 图集复用格未清像素致豆面不透明/托盘槽串色 · 状态：✅ 完成（2026-12-15）",
           "keywords": [
             "WXG",
@@ -102941,8 +102941,8 @@
           "anchor": "§1316 后续批（判据清理 + 同类排查收口 + 门禁加固）· 2026-12-15",
           "level": 3,
           "startLine": 17097,
-          "endLine": 17104,
-          "tokens": 855,
+          "endLine": 17105,
+          "tokens": 1163,
           "summary": "4 项滞后判据（commit 8883643b）：combo-clear-display（WXG-T-1303 遗留 2",
           "keywords": [
             "commit",
@@ -102956,8 +102956,8 @@
         {
           "anchor": "§WXG-T-1317",
           "level": 2,
-          "startLine": 17105,
-          "endLine": 17127,
+          "startLine": 17106,
+          "endLine": 17128,
           "tokens": 1799,
           "summary": "名称：combo 逐颗计数提门槛删清色奖秒；全库珠面精修与关卡耗时遥测 · 状态：✅ 完成（2026-12-16）",
           "keywords": [
@@ -102968,8 +102968,8 @@
         {
           "anchor": "§WXG-T-1318",
           "level": 2,
-          "startLine": 17128,
-          "endLine": 17137,
+          "startLine": 17129,
+          "endLine": 17138,
           "tokens": 541,
           "summary": "背景：用户反馈游戏中引导有时选中的豆子没有可落的槽，需反复引导才找到落槽；多个珠子同形蓝环的语义（「哪里还有可选的珠子」",
           "keywords": [
