@@ -120391,9 +120391,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 256,
-      "lines": 2,
-      "sha256": "ff4a21b4024aaa81d22ae4525cc7b833a67dbd26de57533f727a4fe37c3d0cd3",
+      "tokens": 459,
+      "lines": 4,
+      "sha256": "d481c8aa9dfc6b3bd4f85a21ca258bb106536cb6c38fe3a2e4f16ce387acbbbe",
       "tier": "normal",
       "sections": []
     },
@@ -140271,7 +140271,7 @@
       "path": "production/specs/beads-level-face-regen/tasks.md",
       "tokens": 1121,
       "lines": 61,
-      "sha256": "8fa660f97b331378ab9ec4ed15e26b6d90904aa137416c1ed850993c206681f7",
+      "sha256": "dd35d7ff9a0a7ae4acf58e0a13d26d9767845b03448b1b1c76499b661ada5b2a",
       "tier": "normal",
       "sections": [
         {
@@ -140338,7 +140338,7 @@
           "startLine": 27,
           "endLine": 37,
           "tokens": 225,
-          "summary": "[ ] R3：L00018 / 21 / 22 / 24 / 27 / 35 / 36（A01–A03，7 关）",
+          "summary": "[x] R3：L00018 / 21 / 22 / 24 / 27 / 35 / 36（A01–A03，7 关）",
           "keywords": [
             "L00018",
             "A01",
