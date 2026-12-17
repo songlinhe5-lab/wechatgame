@@ -142973,17 +142973,17 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 4000,
-      "lines": 111,
-      "sha256": "77fdbbeae4efc62e07cf7625876bb864655a3cf0de18b410062c4c135c9a3038",
+      "tokens": 5838,
+      "lines": 126,
+      "sha256": "debb2cb8f2a56ec94f8ce679daa775cefde17481a95897aa485b1a880c0b46c1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 112,
-          "tokens": 3977,
+          "endLine": 127,
+          "tokens": 5815,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -143035,8 +143035,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 94,
-          "endLine": 112,
-          "tokens": 1406,
+          "endLine": 127,
+          "tokens": 3244,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
