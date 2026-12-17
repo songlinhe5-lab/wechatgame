@@ -46,8 +46,8 @@ function draftOf(over: Partial<LevelDraft> = {}): LevelDraft {
 describe('WXG-T-179 · level-import 转换与定价', () => {
     it('measuredLevelTime：步数 × SEC_PER_STEP ÷ 2★系数（公式 v0.5）—— 锚值 / clamp / 非法输入', () => {
         // 锚：109 个批量动作 × 3.0s ⇒ need = ceil(327) = 327s ⇒ ÷0.80 再 ceil = **409s**（1★ 时钟）。
-        // difficulty 分母 = `LEVEL_TIME_MAX`（§3.5 v2.13 收敛 1200 ⇒ round(100×409/1200) = 34；旧 2500 档为 16，D 不可跨档比较）。
-        expect(measuredLevelTime(109)).toEqual({ time: 409, difficulty: 34, clamped: false });
+        // difficulty 分母 = `LEVEL_TIME_MAX`（§3.5 v2.13 收敛 1200 ⇒ round(100×409/900) = 45；旧 1200 档为 34、2500 档为 16，D 不可跨档比较）。
+        expect(measuredLevelTime(109)).toEqual({ time: 409, difficulty: 45, clamped: false });
         // `ceil` 的保证：2★ 档预算**恒 ≥** 定价步数（改 round 就会把边沿关判成「2★ 拿不到」）。
         expect(tierStepBudget(measuredLevelTime(109).time, 2)).toBeGreaterThanOrEqual(109);
         expect(tierStepBudget(546, 3)).toBe(109); // 全局 0.60 ⇒ 328s ⇒ 109 步
@@ -61,8 +61,8 @@ describe('WXG-T-179 · level-import 转换与定价', () => {
 
     it('measuredLevelTimeByTaps：点击数 × 难度档秒/点击 ÷ 2★系数 + 豆数保底（2026-12-02 第一稿）', () => {
         // 锚：taps=109、中等档 1.00 s/点击 ⇒ need = 109s ÷ 0.80 = 137s。
-        // difficulty 分母随 §3.5 v2.13 顶值 1200 ⇒ round(100×137/1200) = 11（旧 2500 档为 5）。
-        expect(measuredLevelTimeByTaps(109, 1)).toEqual({ time: 137, difficulty: 11, clamped: false });
+        // difficulty 分母随 §3.5 v2.13 顶值 900 ⇒ round(100×137/900) = 15（旧 1200 档为 11、2500 档为 5）。
+        expect(measuredLevelTimeByTaps(109, 1)).toEqual({ time: 137, difficulty: 15, clamped: false });
         // 简单档更紧、超难档更宽；传入大 beadCount 时按豆数保底托起（L00012 182 颗 × 0.62 = 113s）
         expect(measuredLevelTimeByTaps(109, 0).time).toBe(130); // ceil(103.55)=104 ÷ 0.80 = 130
         expect(measuredLevelTimeByTaps(109, 3).time).toBe(169); // ceil(134.07)=135 ÷ 0.80 = 169

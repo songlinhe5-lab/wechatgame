@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "54c5706c3 · 工作树（WXG-T-298）",
+  "capturedFrom": "fe66f828d · 2026-12-17 豆数区间调整批（180–300/300–450/450–660/660–960）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,21 +54,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 7833,
+      "total": 7990,
       "kinds": {
-        "rect": 5743,
+        "rect": 5889,
         "line": 14,
         "circle": 289,
         "text": 29,
         "clip": 1,
-        "polygon": 1750,
+        "polygon": 1761,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "f3897c1340b68960d2f9f8b9c1535b9c9050acda263f523df2b9b1c7dad2e830",
+      "sha": "61d2d54e849d8fcdbc1d683c7b60dc3bf562abb7b44287c8fa11e833ac9c881e",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,21 +81,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 7833,
+      "total": 7990,
       "kinds": {
-        "rect": 5743,
+        "rect": 5889,
         "line": 14,
         "circle": 289,
         "text": 29,
         "clip": 1,
-        "polygon": 1750,
+        "polygon": 1761,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "a4f0c89893ea732b55f4d71bbcdec5b0b76baf07f64fe7d4b22b33bb27dd9252",
+      "sha": "83e10b32a888fbde1dba9064485108ef75cfbcfd31888c83cc26fd8be545d7a5",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -252,11 +252,11 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 1681,
+      "total": 2053,
       "kinds": {
-        "polygon": 102,
-        "rect": 1094,
-        "line": 424,
+        "polygon": 110,
+        "rect": 1354,
+        "line": 528,
         "circle": 22,
         "container": 7,
         "containerEnd": 7,
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "5eb4d65decd961e10a1faccb9de1266c1aecd1714bed1063344865a171eb2c26",
+      "sha": "de34582cedb5ff7b8e9b7937252a1b7df58781ba0ae3bcc232473ca12b5ae570",
       "background": "#F1E8D8",
       "transform": null
     },

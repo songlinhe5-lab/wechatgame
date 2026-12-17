@@ -105,8 +105,8 @@ describe('S2 4 关孤立碎点清零与珠色守恒（WXG-T-1168）', () => {
             expect(validateBeadsLevel(r.lv as never), uid).toEqual([]);
         }
     });
-    it('修复 4 关 N/C/tier 落 N/C 区间（碎点改色未破坏定档：N 守恒）', () => {
-        const expectN: Record<string, number> = { L00042: 325, L00049: 185, L00129: 197, L00131: 318 };
+    it('修复 4 关 N/C/tier 落 N/C 区间（现行情 L00042 豆数区间调整后读数）', () => {
+        const expectN: Record<string, number> = { L00042: 286, L00049: 185, L00129: 197, L00131: 318 };
         for (const uid of ISLAND_FIXED) {
             const r = byUid.get(uid)!;
             expect(r.res.n, uid).toBe(expectN[uid]);

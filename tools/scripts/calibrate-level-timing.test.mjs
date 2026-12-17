@@ -181,10 +181,10 @@ test('parseActiveSlopes：fixture 形态 + tuning 真源可解', () => {
 
 // ── 结构硬顶同源（WXG-T-1184）───────────────────────────────────────────────
 
-test('parseLevelTimeMax：tuning 真源解到 1200；解不到回落 1200（⛔ 不再硬编码 2500）', () => {
+test('parseLevelTimeMax：tuning 真源解到 900；解不到回落 900（v2.29，⛔ 不再硬编码旧 1200/2500）', () => {
     const real = parseLevelTimeMax(readFileSync(join(HERE, '../../games/beads/src/config/tuning/gameplay.ts'), 'utf8'));
-    assert.equal(real, 1200);
-    assert.equal(parseLevelTimeMax('nothing here'), 1200);
+    assert.equal(real, 900);
+    assert.equal(parseLevelTimeMax('nothing here'), 900);
 });
 
 test('deriveProposedTimes：高 t2 场景 t1 精准上钳至 cap=1200，不再越过旧硬编码 2500', () => {

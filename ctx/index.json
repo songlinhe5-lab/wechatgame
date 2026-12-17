@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "734f1ee664256c7062892a9411085797f5a98ef6d6f1d59fe049aadef2003377",
+      "sha256": "46efce7ce1cca978561aad0424890ef2e4a51bcf2f674c246c7b091d2ea2a729",
       "tier": "normal",
       "sections": [
         {
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "819113f5d1e948771525e424df4fa7aae1c1335f39dae19092911dc32bf2fdba",
+      "sha256": "9e51c2bd2b0503ecc71eefe5b8a4e15e1eb39c409fd2b932dea6f3ac83da45c8",
       "tier": "normal",
       "sections": [
         {
@@ -801,7 +801,7 @@
           ]
         },
         {
-          "anchor": "§`games/beads/design/gdd/systems-index.md` — 422 行 / 60447 tok / 实测读 170 次",
+          "anchor": "§`games/beads/design/gdd/systems-index.md` — 422 行 / 60571 tok / 实测读 170 次",
           "level": 2,
           "startLine": 20,
           "endLine": 23,
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 104704,
-      "lines": 608,
-      "sha256": "db35350d3690837bb6477cc92e1c03104ff820cdffff6e43f4099722895763f8",
+      "tokens": 105108,
+      "lines": 610,
+      "sha256": "cf702bdfabd537995cafc0c2848b226ed99e1ee736da5899b220d27a0ed77fe3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 609,
-          "tokens": 104685,
+          "endLine": 611,
+          "tokens": 105090,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 605,
-          "tokens": 98913,
+          "endLine": 607,
+          "tokens": 99317,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 606,
-          "endLine": 609,
+          "startLine": 608,
+          "endLine": 611,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
@@ -33375,9 +33375,9 @@
     },
     {
       "path": "games/beads/design/gdd/systems-index.md",
-      "tokens": 60447,
+      "tokens": 60571,
       "lines": 422,
-      "sha256": "8bd63212108d9cd7f06950b0ffadaaa7517ffa8f85af186c48c7bbda6e5dff71",
+      "sha256": "d895132ba11601ae31176b8a5d08d53e4456755345e51b6d66d6fb0e3e8503a0",
       "tier": "hot",
       "sections": [
         {
@@ -33385,8 +33385,8 @@
           "level": 1,
           "startLine": 1,
           "endLine": 423,
-          "tokens": 60430,
-          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.28 · 任务号 WXG-T-1317（v2.28 = §3",
+          "tokens": 60554,
+          "summary": "项目：games/beads（拼豆错位归位）· 版本 v2.29 · 任务号 WXG-T-1322（v2.29 = §3",
           "keywords": [
             "§3",
             "Systems",
@@ -33428,7 +33428,7 @@
           "level": 2,
           "startLine": 56,
           "endLine": 369,
-          "tokens": 39701,
+          "tokens": 39668,
           "summary": "本项目唯一真源（Single Source of Truth）——适用范围：游戏数值与常量（分辨率 / 安全区 / 网格",
           "keywords": [
             "Global",
@@ -33503,7 +33503,7 @@
           "level": 3,
           "startLine": 134,
           "endLine": 149,
-          "tokens": 3517,
+          "tokens": 3483,
           "summary": "v1.86 现行定价（本表头牌） need = ceil(taps × SEC_PER_TAP_BY_TIER[tier",
           "keywords": [
             "need",
@@ -33652,7 +33652,7 @@
           "level": 3,
           "startLine": 322,
           "endLine": 351,
-          "tokens": 1132,
+          "tokens": 1133,
           "summary": "来源文档：gdd/bot-replay.md v1.0（系统契约）、ux/bot-replay-spec.md v1.0",
           "keywords": [
             "Bot",
@@ -34241,9 +34241,9 @@
     },
     {
       "path": "games/beads/design/levels/levels-spec.md",
-      "tokens": 46028,
+      "tokens": 46048,
       "lines": 1010,
-      "sha256": "5997a1adf5fcb63b4fd8cab355daf3c91cdec8323f13ad53b896180f7ffedaec",
+      "sha256": "f8acda50d4b4fe2fc99349eb788e745166f87c2266ca9a1c8ea030be44201bce",
       "tier": "normal",
       "sections": [
         {
@@ -34251,7 +34251,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 1011,
-          "tokens": 46014,
+          "tokens": 46034,
           "summary": "项目：games/beads（拼豆错位归位）· 版本 v1.24 · 任务号 WXG-T-975（v1.24 = B 全",
           "keywords": [
             "Levels",
@@ -34267,7 +34267,7 @@
           "level": 2,
           "startLine": 13,
           "endLine": 38,
-          "tokens": 1340,
+          "tokens": 1344,
           "summary": "",
           "keywords": [
             "文件结构总览"
@@ -34278,7 +34278,7 @@
           "level": 2,
           "startLine": 39,
           "endLine": 87,
-          "tokens": 3842,
+          "tokens": 3849,
           "summary": "尺寸 GRID_MIN_COLS(6) ≤ cols ≤ GRID_MAX_COLS(64)；GRID_MIN_ROWS",
           "keywords": [
             "§6",
@@ -34614,7 +34614,7 @@
           "level": 2,
           "startLine": 762,
           "endLine": 795,
-          "tokens": 1284,
+          "tokens": 1293,
           "summary": "1. 字符集限定 BEAD_CHARSET=\".x1-9A-Z\"（§3.2 v1.55 生效，旧值 .x1-9A），其余",
           "keywords": [
             "§3.2",
@@ -34629,7 +34629,7 @@
           "level": 3,
           "startLine": 773,
           "endLine": 795,
-          "tokens": 727,
+          "tokens": 735,
           "summary": "背景：WXG-T-1136 起档位只由色数 C 决定（game/difficulty.ts），旧「按总珠数 N 反选基数",
           "keywords": [
             "base",
@@ -112519,9 +112519,9 @@
     },
     {
       "path": "production/qa/beads/phase1-p0-bot-sim-20261210.md",
-      "tokens": 2982,
+      "tokens": 2997,
       "lines": 109,
-      "sha256": "5454dd4ecc52ddb92418fa972ab9fdfafc58e800cff1bc17b0d16e03779d6e67",
+      "sha256": "a522cbc8cdee91ab6d557fca8de96cb13a8d174da27c198549d3cee0fa1b09ba",
       "tier": "normal",
       "sections": [
         {
@@ -112529,7 +112529,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 110,
-          "tokens": 2953,
+          "tokens": 2967,
           "summary": "任务号：WXG-T-1242（TODO-P1-V1，前置支撑 WXG-T-1228 / WXG-T-1229 / WXG",
           "keywords": [
             "Bot",
@@ -112635,7 +112635,7 @@
           "level": 2,
           "startLine": 84,
           "endLine": 106,
-          "tokens": 565,
+          "tokens": 580,
           "summary": "规则：同一关连续失败 2 次后，下一次进场提供可选「从容一局」开关；开启后本局倒计时 T_calm = round(T₁",
           "keywords": [
             "WXG-T-1232",
@@ -112667,8 +112667,8 @@
           "level": 3,
           "startLine": 100,
           "endLine": 106,
-          "tokens": 171,
-          "summary": "结构硬顶 LEVEL_TIME_MAX = 1200 s：全池 0 关越界（BOSS 最高 864 × 1.20 = 1",
+          "tokens": 185,
+          "summary": "结构硬顶 LEVEL_TIME_MAX = 900 s（v2.29 由 1200 收敛）：全池 0 关越界（BOSS 最",
           "keywords": [
             "WXG-T-1232",
             "WXG",

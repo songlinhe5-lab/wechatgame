@@ -318,7 +318,7 @@ function fitCalibrationWeights(levels, tActByUid = A01_PLAYTEST_TACT) {
  */
 export function parseLevelTimeMax(src) {
     const m = src.match(/export const LEVEL_TIME_MAX\s*=\s*(\d+)/);
-    return m && Number.isFinite(Number(m[1])) ? Number(m[1]) : 1200;
+    return m && Number.isFinite(Number(m[1])) ? Number(m[1]) : 900;
 }
 
 export function deriveProposedTimes(m, w, t2Override = null, cap = 1200) {

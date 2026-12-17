@@ -7,7 +7,7 @@
  *   真输入链 `tapDesign` 命中开启从容局（K-038：与命中面同源取点）。
  * - 场景 3：从容局极快通关硬封顶 1★、发豆按 1★ 档（`onClearCoins` 捕获）、结算文案换
  *   「从容一局 · 封顶1★」、连败计数清零。
- * - 场景 4：`calmSecondsFor` 1200 钳制 + `L00206` 569→683 不截断；sprint/daily/zen 隔离、
+ * - 场景 4：`calmSecondsFor` 900 钳制 + `L00206` 569→683 不截断；sprint/daily/zen 隔离、
  *   跨关清零、未达阈值 `retryLevel(true)` 静默退回普通局。
  * - 场景 5：从容局崩溃快照恢复保留封顶；老 v1 快照缺 `calmMode` / 非布尔值安全降级（不丢档）。
  * - 场景 6（金样零漂移 + 机械门）：由 `tests/ui-golden.test.ts` 与 `check:frozen-values` 等命令承担，不在此重复。
@@ -436,8 +436,8 @@ describe('§6-3 从容一局 1★ 硬封顶与零额外奖励', () => {
 // ─────────────────────────────────────────── 场景 4
 
 describe('§6-4 边界钳制、模式隔离与未达阈值拦截', () => {
-  it('calmSecondsFor：1100 → 1200 严格钳制；L00206(449) → 539 不截断', () => {
-    expect(calmSecondsFor(1100)).toBe(1200);
+  it('calmSecondsFor：1100 → 900 严格钳制；L00206(449) → 539 不截断', () => {
+    expect(calmSecondsFor(1100)).toBe(900);
     expect(calmSecondsFor(1100)).toBeLessThanOrEqual(LEVEL_TIME_MAX);
     const l206 = LEVELS.find((l) => l.uid === 'L00206');
     expect(l206, 'L00206 在现行关表').toBeDefined();

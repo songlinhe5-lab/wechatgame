@@ -20,11 +20,10 @@ export const LEVEL_TIME_DEFAULT = 300;
  */
 export const LEVEL_TIME_MIN = 30;
 /**
- * Level time legal maximum (s) —— **§3.5 v2.13 结构硬顶收敛 2500 → 1200**（WXG-T-1184，用户
- * 2026-12-06 拍板「先行收敛批」；TODO-LV-04 定案批仍待真机样本，见
- * `design/proposals/sec3-5-level-time-cap-draft.md`）。现库 207 关最大 `time` 864s ⇒ 1200 留
- * **+39%** 余量、零越界；规模闸收至 `1200 ÷ 3.0 = 400` 批量动作；派生 `REPLAY_SEEK_MAX_MS`
- * 同批 2500000 → 1200000（`tuning/replay.ts`）。
+ * Level time legal maximum (s) —— **§3.5 v2.29 结构硬顶 1200 → 900**（WXG-T-1322，用户
+ * 2026-12-17 拍板「极限时间不超过人能忍受的一局」；普通关门禁另控 ≤600s / 2★≤480 / 3★≤360，
+ * BOSS ≤900s / 2★≤720 / 3★≤540）。现库 207 关最大 `time` 864s ⇒ 零越界、零钳位；规模闸收至
+ * `900 ÷ 3.0 = 300` 批量动作；派生 `REPLAY_SEEK_MAX_MS` 同批 1200000 → 900000（`tuning/replay.ts`）。
  *
  * 历史（v1.47 开发期放宽注留档）：**§3.5 v1.47 开发期临时放宽 420 → 2500**（用户 2026-09-22
  * 拍板「改成 2500，我先验证玩法，时间上线需要再调整」）。
@@ -34,15 +33,15 @@ export const LEVEL_TIME_MIN = 30;
  * ⇒ 全错位盘只能做到 ~178 颗珠。一张 31×31 大色块图（M=828、同色相邻率 0.843）实测 540 击
  * = 1944s 被拒 —— **闸在系统性误杀「大色块 + 全错位」这类真正成片的盘**。
  *
- * 旧 2500 的性质 = 开发期验证档，不是产品值；**v2.13 已按协议回调至 1200**（取证与回调协议
- * `levels-spec §5.0.1`）。ponytail: 未做分档预算（普通 600 / BOSS 1200）——分档顶需先定
+ * 旧 2500 的性质 = 开发期验证档，不是产品值；**v2.13 已按协议回调至 1200，v2.29 进一步收敛到 900**（取证与回调协议
+ * `levels-spec §5.0.1`）。ponytail: 未做分档预算（普通 600 / BOSS 900）——分档顶需先定
  * 「大盘 3★ 与失败页激励位怎么算」，属玩法裁定，留真机样本定案批（草案 §3 门槛）。
  *
  * **连带漂移（已登记 §6 v1.47）**：难度分 `D = round(100 × T / LEVEL_TIME_MAX)` 的分母是本值，
  * 改档后一切 D 读数缩水 ≈6×（旧 420s 顶格盘 D100 → D17）⇒ **D 不可跨档比较**，
  * 历史报告里的 D 值仅作当时档位记录。
  */
-export const LEVEL_TIME_MAX = 1200;
+export const LEVEL_TIME_MAX = 900;
 /**
  * 单位错位对的定价（s/对）——`LEVEL_TIME_OVERRIDE` 公式的系数（§3.5 v1.23 冻结）。
  * 8 关 k 曲线 [1,2,2,3,4,5,6,8] ⇒ 120/120/120/135/180/225/270/360 s。
@@ -221,8 +220,8 @@ export const MISPLACED_PAIRS_MAX = 8;
  */
 export const BASE_SIDE_MIN = 10;
 export const BASE_SIDE_MAX = 64;
-export const TIER_N_MIN = Object.freeze([120, 220, 260, 600] as const);
-export const TIER_N_MAX = Object.freeze([500, 550, 720, 1300] as const);
+export const TIER_N_MIN = Object.freeze([180, 300, 450, 660] as const);
+export const TIER_N_MAX = Object.freeze([300, 450, 660, 960] as const);
 
 /**
  * **心流难度分档基线目标**（P1 · T4，来源：`level-flow-calibration-report-20261130.md`）。
