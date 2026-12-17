@@ -48,7 +48,7 @@ export function normalizeLedger(raw, uidSet) {
   return out;
 }
 
-// 审阅问题标记：① 独豆（错豆盘面 8 邻同色孤点）；② 档位限制不符/心流偏离；③ 非全错豆/错豆比例<90%
+// 审阅问题标记：① 正位独豆（目标盘）/ 错豆独豆（错豆盘面 8 邻同色孤点）；② 档位限制不符/心流偏离；③ 非全错豆/错豆比例<95%
 const LEGACY_UIDS = new Set([]);
 const TIER_N_MIN = [180, 300, 450, 660];
 const TIER_N_MAX = [300, 450, 660, 960];
@@ -59,21 +59,26 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
   const cols = pattern[0] ? pattern[0].length : 0;
   const rows = pattern.length;
   const at = (g, r, c) => (r >= 0 && c >= 0 && r < rows && c < cols && charToIndex(g[r][c]) ? g[r][c] : null);
-  const solo = [];
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const ch = at(misplaced, r, c);
-      if (!ch) continue;
-      let same = false;
-      for (let dr = -1; dr <= 1 && !same; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (!dr && !dc) continue;
-          if (at(misplaced, r + dr, c + dc) === ch) { same = true; break; }
+  const findSolo = (g) => {
+    const out = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const ch = at(g, r, c);
+        if (!ch) continue;
+        let same = false;
+        for (let dr = -1; dr <= 1 && !same; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            if (!dr && !dc) continue;
+            if (at(g, r + dr, c + dc) === ch) { same = true; break; }
+          }
         }
+        if (!same) out.push([r + 1, c + 1, ch]);
       }
-      if (!same) solo.push([r + 1, c + 1, ch]);
     }
-  }
+    return out;
+  };
+  const solo = findSolo(misplaced);
+  const soloPattern = findSolo(pattern);
   const N = beadCount, C = colorCount, M = misplacedCount, F = N - M;
   const tier = legacy ? null : (C <= 5 ? 0 : C <= 8 ? 1 : C <= 11 ? 2 : 3);
   let tierViol = false, heartDev = false;
@@ -86,12 +91,13 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
   }
   return {
     solo,
+    soloPattern,
     tier,
     legacy,
     tierViol,
     heartDev,
     notFull: F > 0,
-    lowRatio: N > 0 && M / N < 0.9,
+    lowRatio: N > 0 && M / N < 0.95,
     ratio: N ? M / N : 0,
     fixedCount: F,
   };
@@ -277,6 +283,7 @@ let filterStatus='all',filterChapter='all',filterIssue='all',query='';
 function issueHit(lv){
   const m=lv.marks||{};
   if(filterIssue==='solo')return !!(m.solo&&m.solo.length);
+  if(filterIssue==='soloPattern')return !!(m.soloPattern&&m.soloPattern.length);
   if(filterIssue==='tierViol')return !!m.tierViol;
   if(filterIssue==='heartDev')return !!m.heartDev;
   if(filterIssue==='notFull')return !!m.notFull;
@@ -289,8 +296,7 @@ function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;',
 function idxOf(ch){if(ch>='1'&&ch<='9')return ch.charCodeAt(0)-48;if(ch>='A'&&ch<='Z')return ch.charCodeAt(0)-55;return null}
 function hexFor(lv,ch){if(ch==='x')return 'x';if(ch==='.')return '.';const i=idxOf(ch);return (i&&lv.hexes[i-1])||'#33333D'}
 function drawCell(ctx,x,y,s,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,s,s)}
-function drawSoloMarks(g,lv,s){
-  const marks=lv.marks&&lv.marks.solo;
+function drawSoloMarks(g,marks,s){
   if(!marks||!marks.length)return;
   g.strokeStyle='#d93025';g.lineWidth=2;
   for(const m of marks){const r=m[0]-1,c=m[1]-1;g.strokeRect(c*s+1,r*s+1,s-2,s-2);}
@@ -305,7 +311,7 @@ function drawPattern(cv,lv){
     g.fillStyle=hx;g.fillRect(x,y,s,s);
     g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,s-1,s-1);
   }
-  drawSoloMarks(g,lv,s);
+  drawSoloMarks(g,lv.marks&&lv.marks.soloPattern,s);
 }
 function drawMisplaced(cv,lv){
   const s=8,g=cv.getContext('2d');g.drawImage(document.querySelector('[data-canvas=pattern][data-uid='+JSON.stringify(lv.uid)+']'),0,0);
@@ -315,7 +321,7 @@ function drawMisplaced(cv,lv){
     g.fillStyle=hx;g.fillRect(x+1,y+1,s-2,s-2);
     if(lv.pattern[r][c]!==ch){g.strokeStyle='#ffffff';g.lineWidth=1;g.strokeRect(x+1.5,y+1.5,s-3,s-3);}
   }
-  drawSoloMarks(g,lv,s);
+  drawSoloMarks(g,lv.marks&&lv.marks.solo,s);
 }
 function card(lv){
   const st=ledger.levels[lv.uid].status;
@@ -323,13 +329,15 @@ function card(lv){
   const refined=st==='refined'?'<span class="badge refined">已精修·待复核</span>':'';
   const mk=lv.marks||{};
   let prob='';
-  if(mk.solo&&mk.solo.length)prob+='<span class="badge b1">①独豆×'+mk.solo.length+'</span>';
+  if(mk.soloPattern&&mk.soloPattern.length)prob+='<span class="badge b1">①正位独豆×'+mk.soloPattern.length+'</span>';
+  if(mk.solo&&mk.solo.length)prob+='<span class="badge b1">①错豆独豆×'+mk.solo.length+'</span>';
   if(mk.tierViol)prob+='<span class="badge b2">②档位不符</span>';
   if(mk.heartDev)prob+='<span class="badge b2">②心流偏离</span>';
   if(mk.notFull)prob+='<span class="badge b3">③非全错豆 F='+mk.fixedCount+'</span>';
-  if(mk.lowRatio)prob+='<span class="badge b3">③错豆&lt;90%</span>';
-  const hasProb=mk.solo&&mk.solo.length||mk.tierViol||mk.heartDev||mk.notFull||mk.lowRatio;
-  const soloNote=(mk.solo&&mk.solo.length)?'<div class="cellnote">①独豆位置(行,列,色)：'+mk.solo.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'';
+  if(mk.lowRatio)prob+='<span class="badge b3">③错豆&lt;95%</span>';
+  const hasProb=mk.soloPattern&&mk.soloPattern.length||mk.solo&&mk.solo.length||mk.tierViol||mk.heartDev||mk.notFull||mk.lowRatio;
+  const soloNote=(mk.soloPattern&&mk.soloPattern.length?'<div class="cellnote">①正位独豆位置(行,列,色)：'+mk.soloPattern.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'')
+    +((mk.solo&&mk.solo.length)?'<div class="cellnote">①错豆独豆位置(行,列,色)：'+mk.solo.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'');
   const extraNote='<div class="cellnote">档位：'+(mk.legacy?'legacy':'t'+(mk.tier+1))+' · 错豆 '+lv.misplacedCount+'/'+lv.beadCount+' ('+(mk.ratio*100).toFixed(1)+'%) · F='+mk.fixedCount+'</div>';
   const note=(st==='issue'||st==='refined')?'<textarea data-note="'+lv.uid+'" placeholder="写清哪格/什么问题/期望效果">'+esc(ledger.levels[lv.uid].note)+'</textarea>':'';
   return '<section class="card s-'+st+(hasProb?' problem':'')+'" data-uid="'+lv.uid+'">'
@@ -356,8 +364,9 @@ function visible(lv){
 }
 function render(){
   const c=counts();
-  let i1=0,i2v=0,i2h=0,i3f=0,i3r=0;
+  let i1p=0,i1=0,i2v=0,i2h=0,i3f=0,i3r=0;
   for(const lv of MODEL.levels){const m=lv.marks||{};
+    if(m.soloPattern&&m.soloPattern.length)i1p++;
     if(m.solo&&m.solo.length)i1++;
     if(m.tierViol)i2v++;
     if(m.heartDev)i2h++;
@@ -365,7 +374,7 @@ function render(){
     if(m.lowRatio)i3r++;
   }
   document.getElementById('stats').innerHTML='<span>总 '+UIDS.length+'</span><span>待确认 '+c.pending+'</span><span>已确认通过 '+c.confirmed+'</span><span>待精修 '+c.issue+'</span><span>已精修待复核 '+c.refined+'</span>'
-    +'<span>｜①独豆 '+i1+'</span><span>②档位不符 '+i2v+'</span><span>②心流偏离 '+i2h+'</span><span>③非全错豆 '+i3f+'</span><span>③错豆&lt;90% '+i3r+'</span>';
+    +'<span>｜①正位独豆 '+i1p+'</span><span>①错豆独豆 '+i1+'</span><span>②档位不符 '+i2v+'</span><span>②心流偏离 '+i2h+'</span><span>③非全错豆 '+i3f+'</span><span>③错豆&lt;95% '+i3r+'</span>';
   document.getElementById('cards').innerHTML=MODEL.levels.filter(visible).map(card).join('');
   for(const lv of MODEL.levels){
     const p=document.querySelector('canvas[data-canvas=pattern][data-uid="'+lv.uid+'"]');
@@ -429,11 +438,12 @@ export function renderReviewHtml(model) {
 <select id="chapterSel" aria-label="按章筛选">${opts.join('')}</select>
 <select id="issueSel" aria-label="按问题筛选">
 <option value="all">全部问题</option>
-<option value="solo">① 独豆（错豆盘面8邻同色孤点）</option>
+<option value="soloPattern">① 正位独豆（目标盘8邻同色孤点）</option>
+<option value="solo">① 错豆独豆（错豆盘面8邻同色孤点）</option>
 <option value="tierViol">② 档位不符</option>
 <option value="heartDev">② 心流档位偏离</option>
 <option value="notFull">③ 非全错豆</option>
-<option value="lowRatio">③ 错豆比例&lt;90%</option>
+<option value="lowRatio">③ 错豆比例&lt;95%</option>
 </select>
 <input type="search" id="search" placeholder="搜索 uid / 关卡名" aria-label="搜索">
 <button id="exportBtn">导出反馈 JSON</button>

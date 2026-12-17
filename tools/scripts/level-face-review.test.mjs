@@ -10,6 +10,7 @@ import {
   runFaceReviewCli,
   normalizeLedger,
   charToIndex,
+  buildReviewMarks,
 } from './level-face-review.mjs';
 
 const repoRoot = join(import.meta.dirname, '..', '..');
@@ -23,6 +24,20 @@ test('charToIndex 字符契约：`.`/`x` 非色，1-9 与 A-Z（X=33）', () => 
   assert.equal(charToIndex('A'), 10);
   assert.equal(charToIndex('X'), 33);
   assert.equal(charToIndex('Z'), 35);
+});
+
+test('正位独豆与错豆独豆分开检测；错豆比例阈值 <95%', () => {
+  const m = buildReviewMarks('L99999', ['121', '111'], ['111', '121'], 2, 5, 2, 0);
+  assert.deepEqual(m.soloPattern, [[1, 2, '2']]);
+  assert.deepEqual(m.solo, [[2, 2, '2']]);
+  const rows = (mismatchInLastRow) => {
+    const pat = Array.from({ length: 10 }, () => '1111111111');
+    const mis = Array.from({ length: 9 }, () => '2222222222');
+    mis.push('2'.repeat(mismatchInLastRow) + '1'.repeat(10 - mismatchInLastRow));
+    return buildReviewMarks('L99999', pat, mis, 2, 100, 90 + mismatchInLastRow, 0);
+  };
+  assert.equal(rows(4).lowRatio, true);
+  assert.equal(rows(5).lowRatio, false);
 });
 
 test('正常生成 207 关 + HTML 结构完整且无外链', () => {
