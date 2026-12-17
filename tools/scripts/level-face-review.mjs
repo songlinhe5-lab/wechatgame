@@ -48,11 +48,10 @@ export function normalizeLedger(raw, uidSet) {
   return out;
 }
 
-// 审阅问题标记：① 独豆（错豆盘面 8 邻同色孤点）；② 档位限制不符/临界/色带上沿/心流偏离；③ 非全错豆/错豆比例<90%
+// 审阅问题标记：① 独豆（错豆盘面 8 邻同色孤点）；② 档位限制不符/临界/心流偏离；③ 非全错豆/错豆比例<90%
 const LEGACY_UIDS = new Set([]);
 const TIER_N_MIN = [180, 300, 450, 660];
 const TIER_N_MAX = [300, 450, 660, 960];
-const TIER_COLOR_HI = [5, 8, 12, 16];
 const HEART_EXPECT_TIER = [0, 0, 1, 0, 1, 2, 1, 2, 3];
 
 export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount, misplacedCount, chapterPos) {
@@ -77,7 +76,7 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
   }
   const N = beadCount, C = colorCount, M = misplacedCount, F = N - M;
   const tier = legacy ? null : (C <= 5 ? 0 : C <= 8 ? 1 : C <= 12 ? 2 : 3);
-  let tierViol = false, tierNear = false, colorEdge = false, heartDev = false;
+  let tierViol = false, tierNear = false, heartDev = false;
   if (legacy) {
     tierViol = C < 4;
   } else {
@@ -87,7 +86,6 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
       (M >= lo && M - lo <= lo * 0.15) || (M <= hi && hi - M <= hi * 0.10) ||
       (N >= lo && N - lo <= lo * 0.10) || (N <= hi && hi - N <= hi * 0.10)
     );
-    colorEdge = C === TIER_COLOR_HI[tier];
     if (chapterPos >= 1 && chapterPos <= 9) heartDev = tier !== HEART_EXPECT_TIER[chapterPos - 1];
   }
   return {
@@ -96,7 +94,6 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
     legacy,
     tierViol,
     tierNear,
-    colorEdge,
     heartDev,
     notFull: F > 0,
     lowRatio: N > 0 && M / N < 0.9,
@@ -287,7 +284,6 @@ function issueHit(lv){
   if(filterIssue==='solo')return !!(m.solo&&m.solo.length);
   if(filterIssue==='tierViol')return !!m.tierViol;
   if(filterIssue==='tierNear')return !!m.tierNear;
-  if(filterIssue==='colorEdge')return !!m.colorEdge;
   if(filterIssue==='heartDev')return !!m.heartDev;
   if(filterIssue==='notFull')return !!m.notFull;
   if(filterIssue==='lowRatio')return !!m.lowRatio;
@@ -336,11 +332,10 @@ function card(lv){
   if(mk.solo&&mk.solo.length)prob+='<span class="badge b1">①独豆×'+mk.solo.length+'</span>';
   if(mk.tierViol)prob+='<span class="badge b2">②档位不符</span>';
   if(mk.tierNear)prob+='<span class="badge b2">②档位临界</span>';
-  if(mk.colorEdge)prob+='<span class="badge b2">②色带上沿</span>';
   if(mk.heartDev)prob+='<span class="badge b2">②心流偏离</span>';
   if(mk.notFull)prob+='<span class="badge b3">③非全错豆 F='+mk.fixedCount+'</span>';
   if(mk.lowRatio)prob+='<span class="badge b3">③错豆&lt;90%</span>';
-  const hasProb=mk.solo&&mk.solo.length||mk.tierViol||mk.tierNear||mk.colorEdge||mk.heartDev||mk.notFull||mk.lowRatio;
+  const hasProb=mk.solo&&mk.solo.length||mk.tierViol||mk.tierNear||mk.heartDev||mk.notFull||mk.lowRatio;
   const soloNote=(mk.solo&&mk.solo.length)?'<div class="cellnote">①独豆位置(行,列,色)：'+mk.solo.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'';
   const extraNote='<div class="cellnote">档位：'+(mk.legacy?'legacy':'t'+(mk.tier+1))+' · 错豆 '+lv.misplacedCount+'/'+lv.beadCount+' ('+(mk.ratio*100).toFixed(1)+'%) · F='+mk.fixedCount+'</div>';
   const note=(st==='issue'||st==='refined')?'<textarea data-note="'+lv.uid+'" placeholder="写清哪格/什么问题/期望效果">'+esc(ledger.levels[lv.uid].note)+'</textarea>':'';
@@ -368,18 +363,17 @@ function visible(lv){
 }
 function render(){
   const c=counts();
-  let i1=0,i2v=0,i2n=0,i2e=0,i2h=0,i3f=0,i3r=0;
+  let i1=0,i2v=0,i2n=0,i2h=0,i3f=0,i3r=0;
   for(const lv of MODEL.levels){const m=lv.marks||{};
     if(m.solo&&m.solo.length)i1++;
     if(m.tierViol)i2v++;
     if(m.tierNear)i2n++;
-    if(m.colorEdge)i2e++;
     if(m.heartDev)i2h++;
     if(m.notFull)i3f++;
     if(m.lowRatio)i3r++;
   }
   document.getElementById('stats').innerHTML='<span>总 '+UIDS.length+'</span><span>待确认 '+c.pending+'</span><span>已确认通过 '+c.confirmed+'</span><span>待精修 '+c.issue+'</span><span>已精修待复核 '+c.refined+'</span>'
-    +'<span>｜①独豆 '+i1+'</span><span>②档位不符 '+i2v+'</span><span>②档位临界 '+i2n+'</span><span>②色带上沿 '+i2e+'</span><span>②心流偏离 '+i2h+'</span><span>③非全错豆 '+i3f+'</span><span>③错豆&lt;90% '+i3r+'</span>';
+    +'<span>｜①独豆 '+i1+'</span><span>②档位不符 '+i2v+'</span><span>②档位临界 '+i2n+'</span><span>②心流偏离 '+i2h+'</span><span>③非全错豆 '+i3f+'</span><span>③错豆&lt;90% '+i3r+'</span>';
   document.getElementById('cards').innerHTML=MODEL.levels.filter(visible).map(card).join('');
   for(const lv of MODEL.levels){
     const p=document.querySelector('canvas[data-canvas=pattern][data-uid="'+lv.uid+'"]');
@@ -446,7 +440,6 @@ export function renderReviewHtml(model) {
 <option value="solo">① 独豆（错豆盘面8邻同色孤点）</option>
 <option value="tierViol">② 档位不符</option>
 <option value="tierNear">② 档位临界</option>
-<option value="colorEdge">② 色带上沿</option>
 <option value="heartDev">② 心流档位偏离</option>
 <option value="notFull">③ 非全错豆</option>
 <option value="lowRatio">③ 错豆比例&lt;90%</option>
