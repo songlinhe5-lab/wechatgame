@@ -139,3 +139,12 @@
   - **目标文件**：`production/specs/beads-level-full-derange/spec.md` §4、`production/specs/beads-level-full-derange/tasks.md`（T-Fix-07/09）、`production/specs/beads-level-full-derange/checklist.md:7`、`docs/architecture/ui-architecture-beads.md`（取决于裁定）
   - **修改要求**：由规划端/用户先二选一裁定并落文档，执行端再按裁定收口（⛔ 只用说明文字默认豁免、⛔ 用 `--no-verify` 绕钩子）：① 推荐——在 `spec.md §4` 为本单开唯一明文例外（仅允许 §12 与 `2092ceaaa` 同笔补一条 Stage B 复原登记行，以满足 `.githooks/pre-commit` 的 `check-golden-registration` 机械门），同步把 `T-Fix-07` 验证命令的 docs 范围改为「仅允许该登记行（`git diff c486fcef..HEAD -- docs/architecture/ui-architecture-beads.md` 只含该行）」并回填 `checklist.md:7`；② 若坚持该文件零改动，则由规划端给出不触发金样门且不合规绕钩的替代回滚方案后再回退登记行、重跑验证。
   - **验证命令**：按裁定后的 spec §4 白名单逐项比对 `git diff --name-status c486fcef..HEAD` 无未列项（方案①为仅该登记行例外；方案②为 `docs/architecture/ui-architecture-beads.md` 无输出）；`git show 2092ceaaa --stat` 中非白名单文件与豁免一致；`pnpm run check:tasks && pnpm run check:links && pnpm run verify`
+
+## Stage B Tasks（2026-12-18 用户拍板放行 · 仅 15 关采用项）
+
+- [x] **B1 拍板留档与范围锁定**：读取用户导出 `derange-review.json`（采用 15 / 待定 10 / 保持 0），留档 `temp/beads-full-derange-1326/user-decisions.json`；10 关待定 `singles` 零改动。
+- [x] **B2 7 关结构精修**：`L00075/L00096/L00134/L00147/L00150/L00176/L00202` 在写盘前以 `pattern-legibility` 为靶做结构精修（吞孤点/并细丝 + 同色碎块/块数合并），7/7 清空 `T1–T4`、`parts=1`、`solo=0`、C 不变；`L00134` 按均衡上限 0.24 重做（maxShare 25.05%、Ceff 7.03）。
+- [x] **B3 15 关写盘与全错豆**：8 关原样 / 7 关精修后写入 `singles`；`L00121` 按 demo 色板 16 编码（pattern 字符 `1/2/4/7`，不写 palette 字段）；15 关 `derangeCell full` 生成 `misplaced`，`M=N`、`F=0`、K-222 守恒、零固定点；`L00067` 减 1 珠消除 DI 并列；`L00134`/`L00166` 色码换码过 ΔE 硬闸。
+- [x] **B4 重定价与同步**：15 关 `beads-bot --patch` 全部 `cleared=true`、`blockers=[]`；`pnpm run levels:sync` 写出 `games/beads/src/config/levels-data.ts`；`pnpm run framework:sync` 同步 Cocos 镜像。
+- [x] **B5 台账与文档回填**：`face-review.json` 15 关置 `refined` 并追加 Stage B 备注；`README.md` 记录拍板结果与 Stage B 明细；本交接包与 `TASKS*.md` 回填。
+- [x] **B6 门禁自证**：`pnpm run levels:check` OK；`pnpm run typecheck` OK；`games/beads` 定向 vitest（difficulty/flow/powerups）51/51 PASS；`pnpm run verify` 27/27 PASS；软 WARN（`L00147` maxShare 50%、`L00150` 40.97%、`L00166` N=261 等）如实记录于 README/checklist。

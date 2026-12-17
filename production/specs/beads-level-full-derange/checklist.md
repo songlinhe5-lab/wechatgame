@@ -37,3 +37,20 @@
 - [x] `production/TASKS.md` / `TASKS-DETAIL.md` 已回填 `WXG-T-1326` 进度（仍为规划/预审阶段，不改业务状态）
 - [x] 输出工具调用清单 + 交付卡（contact-sheet 路径、达标/待决断清单）
 - [x] 明确提示用户「请拍板新图；确认后才开 Stage B 写盘/全错豆/bot/门禁/金样」，并等待用户指令
+
+## 6. Stage B（2026-12-18 用户拍板放行 · 仅 15 关采用项）
+
+> 用户拍板：采用新图 15 关 / 待定 10 关 / 保持原图 0 关，留档 `temp/beads-full-derange-1326/user-decisions.json`；随后用户令「仅对 15 关采用项启动 Stage B」并裁定 7 关带 `legFails` 候选「写盘前结构精修」。10 关待定 `singles` 未动。
+
+- [x] 范围：仅 `L00067 L00069 L00075 L00076 L00094 L00096 L00121 L00132 L00134 L00147 L00150 L00156 L00166 L00176 L00202` 写盘；`L00001 L00002 L00004 L00022 L00024 L00035 L00042 L00051 L00058 L00064` 零改动
+- [x] 7 关结构精修清空 `T1–T4`（`L00075/L00096/L00134/L00147/L00150/L00176/L00202`），且 `fails=[]`、`parts=1`、`solo=0`、C 不变；精修变更日志留在 `temp/beads-full-derange-1326/`
+- [x] 15 关全错豆写盘：`derangeCell full` → `misplaced`，`M=N=225/264/260/221/285/280/258/243/523/228/288/264/261/391/253`、`F=0`、K-222 守恒、零固定点
+- [x] 编码正确：`artkal-s` 带 `palette/paletteCodes`；`L00121` 走 demo 色板 16（无 `palette` 字段，字符 `1/2/4/7`）
+- [x] 门禁修正：`L00067` 225→224 减 1 珠（消 DI 与 L00103 并列）；`L00134` `S122→S143`、`L00166` `S139→SE05`（消 ΔE<22/<28 硬闸色对）；`L00134` 精修 Ceff 7.03、maxShare 25.05%（≤28%）
+- [x] `beads-bot --patch` 15/15 `cleared=true`、`blockers=[]`（日志 `temp/beads-full-derange-1326/stage-b-bot/`）
+- [x] `pnpm run levels:sync` + `pnpm run framework:sync` 生成 `levels-data.ts` 并同步 Cocos 镜像（`framework:sync:check` 通过）
+- [x] `face-review.json` 15 关置 `refined` 并追加 `【重绘 WXG-T-1326 Stage B 2026-12-18】` 备注；其余 192 关未改
+- [x] 已知软 WARN 如实记录：`L00147` 精修后 maxShare 50%（仍满足全错豆 F=0）；`L00150` 40.97%、`L00166` 41.38% 且 N=261>T0 软目标 240；门禁⑪ 存量 WARN 136 关与门禁⑧ 存量 WARN 33 关为仓库存量，非本次新增硬违规
+- [x] 工程红线：未改 `packages/framework/src/**`、`games/beads/src/**`（`levels-data.ts` 生成物除外）、测试、金样、工具、冻结常量；10 关待定与其余关卡未动
+- [x] 门禁：`levels:check` OK；定向 vitest（`difficulty/level-flow-quality/powerups-account`）51/51 PASS；`pnpm run verify` 27/27 PASS；`check:tasks` / `check:links` PASS
+- [ ] 用户复核新豆面：15 关已在 `face-review.json` 置 `refined` 待目视确认，确认后按 SOP 转 `confirmed`

@@ -135,3 +135,23 @@
 ### Scenario: 拍板门（禁止越权）
 - **WHEN** Stage A 自检完成。
 - **THEN** 执行端停下并输出交接卡与 contact-sheet 路径，等待用户拍板；不得自行把候选写入 `singles` 或启动 Stage B。
+
+---
+
+## 7. Stage B 放行与写盘契约（2026-12-18 用户拍板）
+
+- **授权**：用户在 `/temp/level-face-review/index.html` 导出 `derange-review.json`（留档 `temp/beads-full-derange-1326/user-decisions.json`）：采用新图 **15 关**、待定 **10 关**、保持原图 0 关；随后用户指令「仅对 15 关采用项启动 Stage B」，并裁定 7 关带 `legFails` 候选「写盘前结构精修」。
+- **范围**：
+  - 采用 15 关：`L00067 L00069 L00075 L00076 L00094 L00096 L00121 L00132 L00134 L00147 L00150 L00156 L00166 L00176 L00202`。
+  - 待定 10 关：`L00001 L00002 L00004 L00022 L00024 L00035 L00042 L00051 L00058 L00064`，**保持原 `singles` 零改动**。
+- **写盘管线**：
+  1. 8 关无 legFails（`L00067/L00069/L00076/L00094/L00121/L00132/L00156/L00166`）按候选 `stats.pattern` 写盘；7 关带 legFails（`L00075/L00096/L00134/L00147/L00150/L00176/L00202`）先做结构精修（以 `pattern-legibility` 判定为靶：吞孤点/并细丝 + 同色碎块与块数合并），清空 `T1–T4` 后写盘。
+  2. pattern 字符编码：`artkal-s` 用 `palette + paletteCodes`；demo 色板（`L00121`）不写 `palette` 字段，pattern 按 `stats.paletteCodes`（`1/2/4/7`）编码，禁止 `solvedToRowstrings` 重映射非连续色。
+  3. 全错豆：`rowstringsToSolved` → `derangeCell flat 'full'` → 按原字符集编码 `misplaced`；要求 `F=0`、`M=N`、K-222 守恒、零固定点。
+  4. `beads-bot.ts --patch` 重定价（15 关 `blockers=[]`、`cleared=true`）→ `pnpm run levels:sync` → `pnpm run framework:sync`（同步 Cocos 镜像）。
+  5. 门禁修正：`L00067` 减 1 珠（225→224，`5,3` 色 2）消除门禁⑥ DI 与 L00103 并列；`L00134` 色码 `S122→S143`、`L00166` `S139→SE05` 消除 `closeΔE<22/<28` 硬闸近色对；`L00134` 精修按 maxShare≤0.24 均衡上限保持 `Ceff≥7`。
+  6. 台账：`face-review.json` 15 关置 `refined` 并追加 `【重绘 WXG-T-1326 Stage B 2026-12-18】` 备注，等待用户复核确认。
+- **Stage B 文件白名单（仅此增量；仅覆盖 §4/§5 对以下路径的 Stage A 冻结）**：
+  - 允许修改：`games/beads/design/levels/singles/{15 adopted uids}.json`、`games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`、`games/beads/design/levels/review/face-review.json`、`games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md`、`production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`、`production/TASKS.md`、`production/TASKS-DETAIL.md`（及钩子自动生成的 `ctx/*`）。
+  - 仍禁止：10 关待定 `singles`、其余关卡、`chapters/`、`manifest.json`、测试、金样、工具、`games/beads/src/**`（`levels-data.ts` 生成物除外）、`packages/framework/src/**`、冻结常量；`docs/architecture/ui-architecture-beads.md` 保持仅 §12 既有登记行。
+- **验收**：`levels:check` OK；`pnpm run verify` 27/27 PASS；15 关 `M=N/F=0`、`legibility fails=[]`、`parts=1`、`solo=0`、C 不变；门禁⑪硬闸零新增；软 WARN 如实记录（如 `L00147` 精修后 maxShare 50%、`L00166` N=261 > T0 软目标 240）。

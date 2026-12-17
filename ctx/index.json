@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "a50aff5e78dd7bebafaf49dce2599ea11b51406a71f3075525e21ee07260c1e8",
+      "sha256": "5040fb0a1897b8039a4cde19fe89ee10f0c28698f14afc45041c948f25f90b9e",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 623954 17242 normal",
+          "summary": "1 production/TASKS-DETAIL.md 624281 17243 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "bcf2999a47ebca55d00be2dbd7fbb0fa1075ef5dafdc6394dbd754309409aad6",
+      "sha256": "e0b195315a25885a9efb75dbe05018266f8db24f4efb398386d629725f0a719a",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 598 行 / 191936 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 598 行 / 192024 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17242 行 / 623954 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17243 行 / 624281 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17243 · §WXG-T-1315=17076+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17244 · §WXG-T-1315=17076+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -20158,17 +20158,17 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md",
-      "tokens": 1527,
-      "lines": 44,
-      "sha256": "8f29329f060072a7a78fd316fca2d5db992aefa4ab3d6772a8e15f0b43146669",
+      "tokens": 2334,
+      "lines": 73,
+      "sha256": "d30d901d4139e0b02ff0899c5bbe829ccd7a058a05450b275cbd77930bef5a3d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG-T-1326 · 25 关纯色大面积重抽预审（Stage A · 实测汇总）",
           "level": 1,
           "startLine": 1,
-          "endLine": 45,
-          "tokens": 1503,
+          "endLine": 74,
+          "tokens": 2310,
           "summary": "Figma 画板：PBIK3RbfGlfzFsAnd97ZsP（AI拼豆图库）已完成 25 关 × 3 变体（75 张 ",
           "keywords": [
             "WXG",
@@ -20207,6 +20207,35 @@
             "json",
             "L00001",
             "mandala"
+          ]
+        },
+        {
+          "anchor": "§用户拍板（2026-12-18 · `derange-review.json`）",
+          "level": 2,
+          "startLine": 46,
+          "endLine": 52,
+          "tokens": 138,
+          "summary": "拍板页：/temp/level-face-review/index.html（导出留档 temp/beads-full-",
+          "keywords": [
+            "derange-review.json",
+            "derange",
+            "review",
+            "json",
+            "temp",
+            "level"
+          ]
+        },
+        {
+          "anchor": "§Stage B 写盘记录（15 关采用项 · 2026-12-18）",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 74,
+          "tokens": 636,
+          "summary": "范围仅上述 15 关。7 关带 T1–T4 的新候选按用户令先做结构精修（吞孤点/并细丝 + 同色碎块与块数合并，清空 ",
+          "keywords": [
+            "Stage",
+            "写盘记录",
+            "关采用项"
           ]
         }
       ]
@@ -83646,17 +83675,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 623954,
-      "lines": 17242,
-      "sha256": "b16c708130127d60401e2f915da3b4c16fa0b8fcf276c95c6676e90686656baa",
+      "tokens": 624281,
+      "lines": 17243,
+      "sha256": "1e0bf7ada4c9938f1c14d5909e1cb7262f8a769d3fd538646aec9c2726cedde2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17243,
-          "tokens": 623938,
+          "endLine": 17244,
+          "tokens": 624264,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -104814,9 +104843,9 @@
           "anchor": "§WXG-T-1326",
           "level": 2,
           "startLine": 17233,
-          "endLine": 17243,
-          "tokens": 952,
-          "summary": "名称：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· 状态：🔄 Stage A 预审待拍板",
+          "endLine": 17244,
+          "tokens": 1279,
+          "summary": "名称：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· 状态：🔄 Stage B 已写盘待用",
           "keywords": [
             "WXG",
             "Figma",
@@ -104827,9 +104856,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 191936,
+      "tokens": 192024,
       "lines": 598,
-      "sha256": "f987a155c2b8e9ff6bf76b3031e700fcca9de619611f9b2fe0d1cdb7b5fb3962",
+      "sha256": "d7e94520ede1b20a3d0ce8e03c311d5c454b14b35b2333f931dbd6228fef8d91",
       "tier": "hot",
       "sections": [
         {
@@ -104837,7 +104866,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 599,
-          "tokens": 191927,
+          "tokens": 192015,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -142604,17 +142633,17 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/checklist.md",
-      "tokens": 1148,
-      "lines": 39,
-      "sha256": "8cf1114c23e721740d61545f70d6debe53ab522a367d823cca485886198121ab",
+      "tokens": 1845,
+      "lines": 56,
+      "sha256": "40a9056d821ab6f18f8cd39671946614e6de1e2492ba7301a5a99b2bcafb10df",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 40,
-          "tokens": 1124,
+          "endLine": 57,
+          "tokens": 1821,
           "summary": "关联：production/specs/beads-level-full-derange/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -142697,22 +142726,38 @@
             "收尾闭环",
             "等待拍板"
           ]
+        },
+        {
+          "anchor": "§6 Stage B（2026-12-18 用户拍板放行 · 仅 15 关采用项）",
+          "level": 2,
+          "startLine": 41,
+          "endLine": 57,
+          "tokens": 677,
+          "summary": "用户拍板：采用新图 15 关 / 待定 10 关 / 保持原图 0 关，留档 temp/beads-full-deran",
+          "keywords": [
+            "Stage",
+            "temp",
+            "beads",
+            "full",
+            "deran",
+            "用户拍板放行"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-level-full-derange/spec.md",
-      "tokens": 3423,
-      "lines": 137,
-      "sha256": "3911d5987b53926a4171fd8d38a8c43b192e17b813acc9a47f0073ced47923ed",
+      "tokens": 4324,
+      "lines": 157,
+      "sha256": "dd7a4bfc8f45b8ba030bcad59ef59e9225c27a67ec9529a7a2b7b0716535c653",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§25 关非全错豆重新生图配色预审批 Spec（Figma AI 路线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 138,
-          "tokens": 3400,
+          "endLine": 158,
+          "tokens": 4301,
           "summary": "Feature: beads-level-full-derange",
           "keywords": [
             "Spec",
@@ -142906,8 +142951,8 @@
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
           "startLine": 121,
-          "endLine": 138,
-          "tokens": 415,
+          "endLine": 140,
+          "tokens": 417,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -142964,8 +143009,8 @@
           "anchor": "§Scenario: 拍板门（禁止越权）",
           "level": 3,
           "startLine": 135,
-          "endLine": 138,
-          "tokens": 57,
+          "endLine": 140,
+          "tokens": 58,
           "summary": "WHEN Stage A 自检完成。",
           "keywords": [
             "Scenario",
@@ -142974,22 +143019,38 @@
             "拍板门",
             "禁止越权"
           ]
+        },
+        {
+          "anchor": "§7 Stage B 放行与写盘契约（2026-12-18 用户拍板）",
+          "level": 2,
+          "startLine": 141,
+          "endLine": 158,
+          "tokens": 881,
+          "summary": "授权：用户在 /temp/level-face-review/index.html 导出 derange-review.",
+          "keywords": [
+            "Stage",
+            "temp",
+            "level",
+            "face",
+            "review",
+            "index"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 6997,
-      "lines": 141,
-      "sha256": "ba84400470fd0e7ce3bfca978fbedc1d6359a7ea24abbeebdab0e5c5a603e349",
+      "tokens": 7480,
+      "lines": 150,
+      "sha256": "a01b148ec995f93fb76ea4619ce77caa9eb6c517cbc07fbc4a3c321c48bae4c1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 142,
-          "tokens": 6974,
+          "endLine": 151,
+          "tokens": 7457,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -143051,6 +143112,22 @@
             "wxgame",
             "handoff",
             "review"
+          ]
+        },
+        {
+          "anchor": "§Stage B Tasks（2026-12-18 用户拍板放行 · 仅 15 关采用项）",
+          "level": 2,
+          "startLine": 143,
+          "endLine": 151,
+          "tokens": 461,
+          "summary": "[x] B1 拍板留档与范围锁定：读取用户导出 derange-review.json（采用 15 / 待定 10 / ",
+          "keywords": [
+            "Stage",
+            "Tasks",
+            "derange",
+            "review",
+            "json",
+            "用户拍板放行"
           ]
         }
       ]
