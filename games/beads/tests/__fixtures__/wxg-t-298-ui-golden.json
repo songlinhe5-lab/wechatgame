@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "fe66f828d · 2026-12-17 豆数区间调整批（180–300/300–450/450–660/660–960）",
+  "capturedFrom": "985a92500 · 2026-12-17 心流色数对齐批（44关色数落档+base缩放，A11/A15关序回设计波形）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -31,17 +31,17 @@
         "overlay": "none",
         "phase": "playing"
       },
-      "total": 2055,
+      "total": 2701,
       "kinds": {
-        "rect": 1058,
+        "rect": 1676,
         "line": 9,
         "circle": 289,
         "text": 9,
         "clip": 1,
-        "polygon": 688,
+        "polygon": 716,
         "unclip": 1
       },
-      "sha": "b172eb5f0a9d1281db3c44735b14c67d5d41d05a3432d1552a7898430433668a",
+      "sha": "3a207ac996a327627c199704ff5aa6217f8d34550f6ea24f2c40898490bfe8c9",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -54,21 +54,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 7990,
+      "total": 11510,
       "kinds": {
-        "rect": 5889,
+        "rect": 9184,
         "line": 14,
         "circle": 289,
-        "text": 29,
+        "text": 32,
         "clip": 1,
-        "polygon": 1761,
+        "polygon": 1983,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "61d2d54e849d8fcdbc1d683c7b60dc3bf562abb7b44287c8fa11e833ac9c881e",
+      "sha": "1f374979cfc6472d9c1a89402676a6fa62d3e98dbd7e16d8390c69debb7320f6",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,21 +81,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 7990,
+      "total": 11510,
       "kinds": {
-        "rect": 5889,
+        "rect": 9184,
         "line": 14,
         "circle": 289,
-        "text": 29,
+        "text": 32,
         "clip": 1,
-        "polygon": 1761,
+        "polygon": 1983,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "83e10b32a888fbde1dba9064485108ef75cfbcfd31888c83cc26fd8be545d7a5",
+      "sha": "68a0a88e46c4336c594b524cd0d7c649809226317b97795bd3e46316ab018d00",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -108,19 +108,19 @@
         "overlay": "settings",
         "phase": "playing"
       },
-      "total": 2109,
+      "total": 2755,
       "kinds": {
-        "rect": 1074,
+        "rect": 1692,
         "line": 24,
         "circle": 294,
         "text": 21,
         "clip": 2,
-        "polygon": 688,
+        "polygon": 716,
         "unclip": 2,
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "c7a208ff4ddc0824fb11600097b188f6d2b169a974927dd621f8b9ab59f3e606",
+      "sha": "d6833508b619bfbb27a0d08701e34c7064e47a1d0d54d54c4ee0c5738bfb5e4c",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -133,19 +133,19 @@
         "overlay": "signin",
         "phase": "playing"
       },
-      "total": 2116,
+      "total": 2762,
       "kinds": {
-        "rect": 1088,
+        "rect": 1706,
         "line": 14,
         "circle": 289,
         "text": 29,
         "clip": 2,
-        "polygon": 688,
+        "polygon": 716,
         "unclip": 2,
         "container": 2,
         "containerEnd": 2
       },
-      "sha": "290b6e3c1b7008e12a01632f44871e1eda0bbb0091f82ea9e73628688bee68da",
+      "sha": "8310aae78d4eb9dbb9e0c0d3c9575ad9d1bd2dc4da1191b65c41cabab44c5ddc",
       "background": "#F1E8D8",
       "transform": null
     },
