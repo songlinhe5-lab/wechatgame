@@ -100,13 +100,14 @@
 - `temp/beads-full-derange-1326/**`（临时 Figma 导出/迭代稿，不入库）
 
 ### 允许修改
-- `production/specs/beads-level-full-derange/tasks.md`、`checklist.md`
+- `production/specs/beads-level-full-derange/spec.md`、`tasks.md`、`checklist.md`
 - `production/TASKS.md`、`production/TASKS-DETAIL.md`（仅 `WXG-T-1326` 进度/状态回填）
+- `docs/architecture/ui-architecture-beads.md`（**唯一明文例外**：仅允许 §12 与 Stage B 回滚提交 `2092ceaaa` 同笔保留一条金样复原登记行，以满足 `.githooks/pre-commit` 的 `check-golden-registration` 机械门；禁止改动该文件其它任何行）
 
 ### 明确禁止触碰
 - ⛔ `games/beads/design/levels/singles/*.json`、`chapters/*.json`、`manifest.json`、`review/face-review.json`
 - ⛔ `games/beads/src/**`（含 `levels-data.ts`）、`cocos/**`、`packages/framework/**`、`tools/scripts/**`
-- ⛔ 测试、金样夹具、`ui-architecture-beads.md`、`systems-index.md`、`levels-spec.md`、`prompt-tier-spec.md`、`pattern-legibility.md`、任何门限/冻结常量
+- ⛔ 测试、金样夹具、`ui-architecture-beads.md`（除 §12 上述唯一回滚复原登记行外）、`systems-index.md`、`levels-spec.md`、`prompt-tier-spec.md`、`pattern-legibility.md`、任何门限/冻结常量
 - ⛔ `games/breakout/**`、`.scene/.prefab/.meta`、Token Plan 台账（未走管线 A）
 - ⛔ `Math.random()`、外部生图 API、手工改 stats/假图充数
 

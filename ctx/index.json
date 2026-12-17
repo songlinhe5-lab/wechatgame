@@ -142604,9 +142604,9 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/checklist.md",
-      "tokens": 1161,
+      "tokens": 1148,
       "lines": 39,
-      "sha256": "10482314df1c6aa3f3ad2b98f53570d4fc3828309fa7d338993daf844ac7c5f6",
+      "sha256": "8cf1114c23e721740d61545f70d6debe53ab522a367d823cca485886198121ab",
       "tier": "normal",
       "sections": [
         {
@@ -142614,7 +142614,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 40,
-          "tokens": 1137,
+          "tokens": 1124,
           "summary": "关联：production/specs/beads-level-full-derange/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -142630,7 +142630,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 591,
+          "tokens": 577,
           "summary": "[x] 只新增提案目录 levels-full-derange-regen-20261217/ 与 temp/beads",
           "keywords": [
             "levels",
@@ -142702,17 +142702,17 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/spec.md",
-      "tokens": 3319,
-      "lines": 136,
-      "sha256": "b0cc7dc7fb89cc6fac697f38f212882d2f5d16258b767d4d84ef7672779895bc",
+      "tokens": 3423,
+      "lines": 137,
+      "sha256": "3911d5987b53926a4171fd8d38a8c43b192e17b813acc9a47f0073ced47923ed",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§25 关非全错豆重新生图配色预审批 Spec（Figma AI 路线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 137,
-          "tokens": 3296,
+          "endLine": 138,
+          "tokens": 3400,
           "summary": "Feature: beads-level-full-derange",
           "keywords": [
             "Spec",
@@ -142829,8 +142829,8 @@
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
           "startLine": 96,
-          "endLine": 112,
-          "tokens": 286,
+          "endLine": 113,
+          "tokens": 390,
           "summary": "",
           "keywords": [
             "Hard",
@@ -142858,9 +142858,9 @@
           "anchor": "§允许修改",
           "level": 3,
           "startLine": 102,
-          "endLine": 105,
-          "tokens": 45,
-          "summary": "production/specs/beads-level-full-derange/tasks.md、checklist",
+          "endLine": 106,
+          "tokens": 133,
+          "summary": "production/specs/beads-level-full-derange/spec.md、tasks.md、c",
           "keywords": [
             "production",
             "specs",
@@ -142873,9 +142873,9 @@
         {
           "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 106,
-          "endLine": 112,
-          "tokens": 154,
+          "startLine": 107,
+          "endLine": 113,
+          "tokens": 170,
           "summary": "⛔ games/beads/design/levels/singles/*.json、chapters/*.json、m",
           "keywords": [
             "games",
@@ -142889,8 +142889,8 @@
         {
           "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 113,
-          "endLine": 119,
+          "startLine": 114,
+          "endLine": 120,
           "tokens": 140,
           "summary": "❌ 本单不写任何关卡 JSON、不跑 levels:sync/beads-bot、不改台账/测试/金样。",
           "keywords": [
@@ -142905,8 +142905,8 @@
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 120,
-          "endLine": 137,
+          "startLine": 121,
+          "endLine": 138,
           "tokens": 415,
           "summary": "",
           "keywords": [
@@ -142918,8 +142918,8 @@
         {
           "anchor": "§Scenario: 正常主路径（25 关出图预审可拍板）",
           "level": 3,
-          "startLine": 122,
-          "endLine": 125,
+          "startLine": 123,
+          "endLine": 126,
           "tokens": 149,
           "summary": "WHEN 25 关 prompts、选定候选图、量化 stats、豆面预览与 contact-sheet 全部产出。",
           "keywords": [
@@ -142934,8 +142934,8 @@
         {
           "anchor": "§Scenario: 边界值",
           "level": 3,
-          "startLine": 126,
-          "endLine": 129,
+          "startLine": 127,
+          "endLine": 130,
           "tokens": 71,
           "summary": "WHEN 候选量化后主色占比恰好 45%，或 N 恰好落在档位上下界。",
           "keywords": [
@@ -142947,8 +142947,8 @@
         {
           "anchor": "§Scenario: 异常 / 不可解",
           "level": 3,
-          "startLine": 130,
-          "endLine": 133,
+          "startLine": 131,
+          "endLine": 134,
           "tokens": 90,
           "summary": "WHEN Cursor 中 Figma MCP 工具不可用，或某关连续多轮仍无法在可辨认前提下满足 maxShare≤4",
           "keywords": [
@@ -142963,8 +142963,8 @@
         {
           "anchor": "§Scenario: 拍板门（禁止越权）",
           "level": 3,
-          "startLine": 134,
-          "endLine": 137,
+          "startLine": 135,
+          "endLine": 138,
           "tokens": 57,
           "summary": "WHEN Stage A 自检完成。",
           "keywords": [
@@ -142979,9 +142979,9 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 6974,
+      "tokens": 6997,
       "lines": 141,
-      "sha256": "20676fdc7836d985b846ce8e3cba388dd9f8f554324bc2691b761376ad82a1ad",
+      "sha256": "ba84400470fd0e7ce3bfca978fbedc1d6359a7ea24abbeebdab0e5c5a603e349",
       "tier": "normal",
       "sections": [
         {
@@ -142989,7 +142989,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 142,
-          "tokens": 6951,
+          "tokens": 6974,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -143042,7 +143042,7 @@
           "level": 2,
           "startLine": 94,
           "endLine": 142,
-          "tokens": 4381,
+          "tokens": 4404,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

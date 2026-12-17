@@ -4,7 +4,7 @@
 
 ## 1. 契约与白名单
 - [x] 只新增提案目录 `levels-full-derange-regen-20261217/**` 与 `temp/beads-full-derange-1326/**`；仅改本交接包与台账
-- [x] `games/beads/design/levels/singles/*.json` 零改动；`chapters/manifest/face-review/levels-data/测试/金样/工具/源码` 全部零改动（Stage B 越界改动已随 `2092ceaaa` 独立回滚落库至 `c486fcef`；按用户 2026-12-18 拍板「选项 A」，仅 `docs/architecture/ui-architecture-beads.md` §12 保留一条金样复原登记以满足 `pre-commit` 机械门）
+- [x] `games/beads/design/levels/singles/*.json`、`chapters/manifest/face-review/levels-data/测试/金样/工具/源码` 全部零改动；`docs/architecture/ui-architecture-beads.md` 仅 §12 保留 `spec.md §4` 明文唯一例外的一条 `2092ceaaa` Stage B 复原登记行（满足 `pre-commit` 金样机械门，其余部分零改动）
 - [x] 25 关 Prompt 均含：题材不变、纯黑 `#000000` 背景与 76%×74% 留白、平涂无描边/无渐变/无高光/无透明、单色 15%–35%（主色≤35%）、C 色 HEX/色码（与 `stats.paletteCodes` 一一对应）、`prompt-tier-spec §4` 自检（25/25 审计脚本 PASS）
 - [x] 配色未引入新色板文件，保持该关当前色板体系与 C（25/25 `C === paletteCodes.length === refined_metrics.c === specC`，含 `L00121` 沿用 demo `16` 与 `L00150` 保 5 色）；T0/T1 近色对 ΔE≥28、全档≥22
 - [x] 25 关各有 1 份锁定候选 PNG + 豆面预览 PNG + `.stats.json`，stats 数值来自真实量化与 `pattern-legibility`（非手填）
