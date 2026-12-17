@@ -17193,3 +17193,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - **白名单要点**：新增上列脚本/文档/可选台账；修改 `package.json`（仅 root `test` 脚本追加一条）+ `production/TASKS*.md` + 本交接包 `tasks.md`/`checklist.md`；⛔ 禁止触碰任何 `singles/*.json`/`chapters`/`manifest`/`games/beads/src/**`/Cocos 镜像/`.meta`/金样/`systems-index §3`。
 - **执行端启动指令**：见 `production/specs/beads-level-face-review/tasks.md` 文首（按 `wxgame-handoff-exec` SOP 执行；收尾 `node --test tools/scripts/level-face-review.test.mjs` + `pnpm run verify`）。
 - **下一步（等执行端/用户）**：① 执行端按交接包落码并生成 `temp/level-face-review/index.html`；② 用户逐关浏览确认/标注问题并导出反馈 JSON（落 `games/beads/design/levels/face-review.json`）；③ 按 `face-review.md` 对 `issue` 关单关精修并复核。
+
+## WXG-T-1328
+
+- **背景**：用户令「集成 figma mcp，我需要修改 figma 资源」。读侧已有 `wxgame-figma`（PAT + REST）覆盖，**写画布**没有通道 —— Figma REST 对个人 token 只读。
+- **现场取证（2026-12-17 实测，非引用旧档）**：① `POST https://mcp.figma.com/mcp` 端点在（GET 405）；② AS 元数据齐全（`api.figma.com`，PKCE S256，scope `mcp:connect`）；③ 动态注册 `POST https://api.figma.com/v1/oauth/mcp/register` → **403**（与 `wxgame-figma` SKILL §0 那份 2026-11-03 记录同判，非一次性故障）⇒ `mcp-remote` 一类的 DCR 桥起不来；④ `/Applications/Figma.app` 未装 ⇒ 桌面版 local MCP（`127.0.0.1:3845`）无从监听，且官方「写入画布仅远程服务器支持」，本地臂即使装上也以读为主。结论 = **唯一可行路线 = IDE 内置 Figma OAuth 连接器 + 远程 http server**。
+- **撞既有红线 → 用户拍板窄化**：`check:mcp` 的 **C3** 把 `control-manifest §14`「HTTP 端点仅限本机回环」机械成「任何 http server 主机必须回环」⇒ `mcp.figma.com` 直接 FAIL。回读原文确认红线**本体是「无鉴权端点不得暴露到非回环」**，OAuth+TLS 的官方远程 MCP 不是同一风险面。四选项（窄化 C3 / 走第三方插件桥 stdio / 只装只读本地 MCP / 不接）呈报，用户选 **窄化 C3**。
+- **修复（政策与代码同批，⛔ 只放宽一半）**：① `build-mcp-configs.mjs` 新增 `ALLOWED_REMOTE_HOSTS`（现仅 `mcp.figma.com`），C3 改为两支 —— `http:` 明文主机仍必须回环，`https:` 远端主机须逐个显式登记（**不是凡 https 放行**，非 https 协议一律 FAIL）；② `--selftest` 加三条腿钉住新口径：白名单正例 / https 非白名单负例 / `ws://` 协议负例（连同原「http 非回环」负例共 9 腿）；③ `my-mcp/servers.json` 登记 `figma` → `pnpm run mcp:build` 同步三份产物（`.mcp.json` explicit / `.cursor/mcp.json` cursor / `.codebuddy/mcp.json` explicit，`type` 按方言自动差）。
+- **文档同批**：`control-manifest §14` 该条改题为「**无鉴权** HTTP 端点仅限本机回环」并补 https 白名单段；`my-mcp/README.md §6` 小节重写为两支口径 + 新增须与 §14 同批改；`docs/agent/commands.md` 的 `check:mcp` 行补 C3 网络红线一句；`wxgame-figma/SKILL.md` §0 表格加「远程 MCP 经 IDE 内置 OAuth 连接器」一行（含 DCR 403 复测读数）、§5 能力边界由「只读」改为「本 skill 只读、改稿走 `figma` MCP（需 Full 席位 + 文件编辑权限）」，并声明读侧仍以脚本为准（⛔ 两处取数口径漂移）。
+- **未闭合（须用户手点，环境做不到）**：`~/Library/Application Support/QoderCN/SharedClientCache/cache/mcp_oauth_tokens.json` 已有 `mcp.figma.com` 的 OAuth 槽，但 `access_token` 为空、`expires_at` = `0001-01-01` ⇒ **授权未完成**；IDE 侧 MCP 目录暂无 `figma`。解除条件 = 用户在 Qoder MCP 面板对 `figma` 点 Connect 走完 Figma 登录（脚本无法代填，DCR 403 亦排除了命令行代办）。
+- **遗留披露**：`.trae/mcp.json`（已入库，`WXG-T-618` 批次手写）含重复条目 `figma-remote` → 同一 URL，但 **不在 `my-mcp/servers.json` 正本内、也不由生成器产出**（Trae 方言未实现），且与 C5「存在但未登记」清单不重合 ⇒ 属另一族漂移，本单未动，待后续批裁定（补 Trae 方言 or 收编 C5 扫描面）。
+- **验证**：`node tools/scripts/build-mcp-configs.mjs --selftest` 9/9；`pnpm run mcp:build` + `check:mcp` 三产物与正本逐字节吻合；`pnpm run check:tasks` 经 C 项报错后补齐详情小节转绿；`pnpm run verify` 见本笔提交（全量步骤以 `--list` 为准，不在本注抄件数）。

@@ -23,8 +23,10 @@
  * 校验项（--check / --selftest 共用）：
  *   C1  正本存在且为合法 JSON
  *   C2  targets 非空、path 唯一、dialect 已实现
- *   C3  servers 语义合法（stdio→command+args / http→url），且 http **主机必须回环**
- *       （control-manifest.md §14 红线 2「HTTP 仅回环」的机械化）
+ *   C3  servers 语义合法（stdio→command+args / http→url），且：
+ *       · **http 明文主机必须回环**（control-manifest.md §14 红线「无鉴权 HTTP 仅回环」的机械化）
+ *       · **https 远端主机须在 ALLOWED_REMOTE_HOSTS 白名单**（带鉴权的官方远程 MCP，逐个显式登记；
+ *         2026-12-17 WXG-T-1328 由「http 一律限回环」窄化而来，接入 Figma 远程 MCP 时用）
  *   C4  每份产物内容 == 正本渲染结果（漂移 → FAIL）
  *   C5  已知 MCP 配置位置中「存在但未登记 targets」→ FAIL（防清单漏项静默失效，
  *       knowledge/lessons.md K-031）
@@ -77,6 +79,14 @@ const KNOWN_MCP_PATHS = [
 ];
 
 const LOOPBACK_HOSTS = new Set(['127.0.0.1', 'localhost', '::1']);
+/**
+ * **带鉴权的 HTTPS 远程 MCP 白名单**（WXG-T-1328）。
+ * `control-manifest.md §14` 那条红线的本体是「`127.0.0.1:3000/mcp` 这类**无鉴权**编辑器端点禁止暴露到非回环」，
+ * 而官方远程 MCP（OAuth + TLS）不是同一个风险面 ⇒ C3 由「http 一律限回环」窄化为
+ * 「**http 明文必须回环** + **https 远端逐个显式登记**」。⛔ 不是「凡 https 都放行」：
+ * 未列入本表的主机仍 FAIL，新增须与 `docs/architecture/control-manifest.md §14` 同批改（可审、可回溯）。
+ */
+const ALLOWED_REMOTE_HOSTS = new Set(['mcp.figma.com']);
 
 /** 渲染单个 target 的完整文件文本（含末尾换行；比对与生成共用，保证格式唯一） */
 export function renderTarget(source, target) {
@@ -151,15 +161,28 @@ export function checkAt(rootDir) {
         continue;
       }
       let host = null;
+      let scheme = null;
       try {
-        host = new URL(s.url).hostname.toLowerCase();
+        const u = new URL(s.url);
+        host = u.hostname.toLowerCase();
+        scheme = u.protocol;
       } catch {
         errors.push(`C3 ${name}: url 非法 → ${s.url}`);
       }
-      if (host && !LOOPBACK_HOSTS.has(host)) {
-        errors.push(
-          `C3 ${name}: url 主机 \`${host}\` 非回环 —— control-manifest §14 红线「HTTP 仅回环」`,
-        );
+      if (host) {
+        const loopback = LOOPBACK_HOSTS.has(host);
+        if (scheme !== 'http:' && scheme !== 'https:') {
+          errors.push(`C3 ${name}: url 协议 \`${scheme}\` 不支持（仅 http/https）`);
+        } else if (scheme === 'http:' && !loopback) {
+          // §14 原红线：无鉴权的本地编辑器端点不得暴露到非回环。
+          errors.push(
+            `C3 ${name}: http 明文主机 \`${host}\` 非回环 —— control-manifest §14 红线「无鉴权 HTTP 仅回环」`,
+          );
+        } else if (scheme === 'https:' && !loopback && !ALLOWED_REMOTE_HOSTS.has(host)) {
+          errors.push(
+            `C3 ${name}: https 远端主机 \`${host}\` 未登记白名单 ⇒ 须同时改 build-mcp-configs.mjs::ALLOWED_REMOTE_HOSTS 与 control-manifest §14（⛔ 只改一边即漂移）`,
+          );
+        }
       }
       continue;
     }
@@ -289,6 +312,31 @@ function selftest() {
     '反例：非回环 url 应失败（§14 红线）',
     makeRoot((s) => {
       s.servers['cocos-creator'].url = 'http://0.0.0.0:3000/mcp';
+      return s;
+    }),
+    false,
+  );
+  // C3 窄化后的新三条腿（WXG-T-1328）：白名单正例 + 两类负例。
+  run(
+    '正例：https 白名单主机放行（Figma 远程 MCP）',
+    makeRoot((s) => {
+      s.servers.figma = { transport: 'http', url: 'https://mcp.figma.com/mcp' };
+      return s;
+    }),
+    true,
+  );
+  run(
+    '反例：https 非白名单主机应失败（⛔ 不是凡 https 都放行）',
+    makeRoot((s) => {
+      s.servers.evil = { transport: 'http', url: 'https://mcp.example.com/mcp' };
+      return s;
+    }),
+    false,
+  );
+  run(
+    '反例：非 http/https 协议应失败',
+    makeRoot((s) => {
+      s.servers['cocos-creator'].url = 'ws://127.0.0.1:3000/mcp';
       return s;
     }),
     false,

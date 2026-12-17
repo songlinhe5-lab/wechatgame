@@ -58,9 +58,13 @@ Qoder 官方文档（docs.qoder.com/cli/mcp-reference）明确项目级支持读
 
 格式依据：Qoder CLI 参考的 `mcpServers` 字段表（`command`/`args`/`env`/`cwd` + 可选 `type`；http 用 `{"type":"http","url":...}`）。本机实证：`~/.qoder/mcp.json` 原为 `{"mcpServers":{}}` 空壳（IDE 级文件即此路径）。
 
-## 6. 红线：HTTP 仅回环（C3 机械化）
+## 6. 红线：无鉴权 HTTP 仅回环 + https 远端白名单（C3 机械化）
 
-`control-manifest.md §14` 红线 2「HTTP 仅回环」已由门禁 **C3** 机械执行：`transport:"http"` 的 `url` 主机非 `127.0.0.1` / `localhost` / `::1` 即 FAIL。改端口或改绑定会被拦。
+`control-manifest.md §14` 那条红线由门禁 **C3** 机械执行；2026-12-17（WXG-T-1328）把「凡 http 一律限回环」窄化为两支：
+
+- **http 明文**：主机必须是 `127.0.0.1` / `localhost` / `::1`，否则 FAIL —— 红线本体是「**无鉴权**端点不得暴露到非回环」，改端口 / 改绑定仍会被拦。
+- **https 远端**：主机须逐个登记 `tools/scripts/build-mcp-configs.mjs::ALLOWED_REMOTE_HOSTS`，未登记即 FAIL。⛔ **不是凡 https 即放行**。当前唯一条目 = `mcp.figma.com`（Figma 官方远程 MCP：OAuth + TLS，且官方明确「写入画布仅远程服务器支持」）。新增时须与 `§14` 同批改（只改一边由 `--selftest` 的「白名单正例 / 非白名单负例 / 非 http·https 协议负例」三条腿钉住）。
+
 
 ## 7. 本次已知未验证项（诚实记录）
 

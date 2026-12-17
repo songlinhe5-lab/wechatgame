@@ -13,6 +13,9 @@
     "cocos-creator": {
       "url": "http://127.0.0.1:3000/mcp"
     },
+    "figma": {
+      "url": "https://mcp.figma.com/mcp"
+    },
     "headroom": {
       "type": "stdio",
       "command": "headroom",
