@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "5a89030876065082c767d58f35306e41c71aee75cd9287e49c25f06ea8d55eed",
+      "sha256": "77f525839d6271f958dfc986d282a777ef46971fecb6e55be3dc0213acd174a3",
       "tier": "normal",
       "sections": [
         {
@@ -142973,17 +142973,17 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 2682,
-      "lines": 100,
-      "sha256": "6610b40e8d873ad472ace1b41810a9e80a7798a16bbc83bd78eb386dbca13c9d",
+      "tokens": 4000,
+      "lines": 111,
+      "sha256": "77fdbbeae4efc62e07cf7625876bb864655a3cf0de18b410062c4c135c9a3038",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 101,
-          "tokens": 2659,
+          "endLine": 112,
+          "tokens": 3977,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -143035,8 +143035,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 94,
-          "endLine": 101,
-          "tokens": 89,
+          "endLine": 112,
+          "tokens": 1406,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

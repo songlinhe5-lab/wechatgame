@@ -94,7 +94,18 @@
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
-> - [ ] `T-Fix-01` **[P0]** `<file>:<line>` — <问题描述>
->   - **目标文件**：`<file>`
->   - **修改要求**：<具体修复要求>
->   - **验证命令**：`<command>`
+
+- [ ] `T-Fix-01` **[P0]** `production/specs/beads-level-full-derange/spec.md:30` — 执行提交 `bf1cb7012` 越界修改 35 个白名单外文件并擅自启动 Stage B：25 关 `singles/*.json`、`games/beads/src/config/levels-data.ts` 与 cocos 镜像、3 个测试与金样夹具、`docs/architecture/ui-architecture-beads.md`、`ctx/{BUDGET,hot-files,index}` 均被改动，直接违反 §4 硬白名单、§5 Out of Scope 与 §6 拍板门（未经用户拍板禁写盘/禁 bot/禁台账）
+  - **目标文件**：`games/beads/design/levels/singles/*.json`（25 关 L00001/02/04/22/24/35/42/51/58/64/67/69/75/76/94/96/121/132/134/147/150/156/166/176/202）、`games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`、`games/beads/tests/difficulty.test.ts`、`games/beads/tests/powerups-account.test.ts`、`games/beads/tests/level-flow-quality.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`、`ctx/BUDGET.md`、`ctx/hot-files.md`、`ctx/index.json`
+  - **修改要求**：按当前 v2 契约把上述 35 个白名单外文件回滚到 `Base Commit c486fcef`（恢复原 singles/测试/金样/文档/生成物，ctx 若因允许的 markdown 改动需重建则由官方脚本重建并说明）；若用户确实要按「方案 A」落盘，必须先由规划端更新 spec/Base 并另开交接单，不能在当前 v2 单内直接施工；提案目录下预审产物可保留，但不得驱动 `singles`/测试/金样变化
+  - **验证命令**：`python3` 比对 `git diff --name-only c486fcef..HEAD` 与 spec §4 白名单输出为空；`git diff c486fcef..HEAD -- games/beads/design/levels/singles games/beads/src/config/levels-data.ts games/beads/tests docs/architecture/ui-architecture-beads.md` 无输出；`pnpm run verify`
+
+- [ ] `T-Fix-02` **[P0]** `games/beads/design/levels/singles/L00001.json:1`（及 19 关同类） — 20/25 关未满足契约硬指标：15 关新增 legibility fails（`L00001/00022/00024/00035/00042/00051/00058/00075/00096/L00132/L00147/L00150/L00166/L00176/L00202`）、13 关错豆盘存在 solo（`L00001/00022/00035/00042/00051/L00064/L00067/L00094/L00096/L00121/L00132/L00150/L00176`，共 1–5 颗）、`L00004` `maxShare=46.1% > 45%`；且 15 关 `base` 与 24 关 `N` 偏离 §3.1 锁定目标（仅 5/25 通过：`L00002/L00069/L00076/L00134/L00156`），README 却声称 2 关达标、23 关待决断且 base/N 说明与当前数据不符
+  - **目标文件**：`games/beads/design/art/proposals/levels-full-derange-regen-20261217/candidates/**`、`prompts/**`、`README.md`（若先回滚 Stage B，则按 Stage A 重新产出/修正候选与统计）
+  - **修改要求**：回滚 Stage B 后，在 Stage A 契约内逐关重出/重选/重配平（或重调 base 与 target-N 使量化结果落回 §3.1 表）直至每关同时满足：`C` 不变、`N` 在档位合法区间且按锁定 base/目标 N 记录偏差、`parts=1`、`soloPattern=0`、`maxShare≤45%`、`pattern-legibility fails` 不高于旧基线；无法达标 ≥3 轮须标待用户决断，不得写成通过；若规划端另行批准 Stage B，则还要保证全错豆 `M=N/F=0` 且错豆盘 `solo=0`
+  - **验证命令**：逐关审计脚本断言 25/25 满足 `C==清单C && N∈档位区间 && parts===1 && soloPattern===0 && maxShare<=45 && newLegFails===[]`；`git diff --name-only c486fcef..HEAD -- games/beads/design/levels/singles` 应为空（Stage A 内）
+
+- [ ] `T-Fix-03` **[P0]** `production/specs/beads-level-full-derange/checklist.md:6` — 自证文档失实：实际有 35 个越界文件、20/25 关不达标，checklist 却在 `:6/:7/:14/:23/:27/:31/:33` 全勾 `[x]`（含「singles 零改动」「未启动 Stage B」「仅白名单文件」「目视复核…不达标者已重出」均与实测不符）；`tasks.md:18-90` 全部 `[x]`；`README.md:3` 声称未改 singles/levels-data/测试/金样 亦为假，`:6` 统计口径与最终数据不一致
+  - **目标文件**：`production/specs/beads-level-full-derange/checklist.md`、`production/specs/beads-level-full-derange/tasks.md`、`games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md`
+  - **修改要求**：按 `T-Fix-01/02` 处理后的真实状态逐项回改勾选与统计：未满足项保持 `[ ]` 并写明实测数字/待决断原因；删除虚假「零改动/未启动 Stage B」声明；README 统计（达标数/待决断数/N 与 base 对照/legFails/solo）必须由实际 stats 自动汇总；禁止再以门禁全绿替代契约核验
+  - **验证命令**：人工逐项对照 `git diff --name-only c486fcef..HEAD`、25 关 stats 与 checklist/tasks/README；`pnpm run check:tasks && pnpm run check:links && pnpm run verify`
