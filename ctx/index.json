@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "3ec7759cb92b525097657603d2e1094f46e3f0ef0fb9e73f0f64eedbf3d9496e",
+      "sha256": "f37eabbb68096df362fec1f1e52fba9a45eed3f7d3d5112a6e2863283bff1ebb",
       "tier": "normal",
       "sections": [
         {
@@ -120479,9 +120479,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 2980,
-      "lines": 22,
-      "sha256": "2d03eefcc4cd2a82e5f49aec2d0701afa2c59db7ca0f50778c87468d23c96927",
+      "tokens": 3253,
+      "lines": 24,
+      "sha256": "11e86efea2f8f9121ba6507dbc29cc4444c8327a8179db31f63ec1c4c05b27a5",
       "tier": "normal",
       "sections": []
     },
