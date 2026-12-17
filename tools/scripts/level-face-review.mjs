@@ -48,6 +48,63 @@ export function normalizeLedger(raw, uidSet) {
   return out;
 }
 
+// 审阅问题标记：① 独豆（错豆盘面 8 邻同色孤点）；② 档位限制不符/临界/色带上沿/心流偏离；③ 非全错豆/错豆比例<90%
+const LEGACY_UIDS = new Set(['L00001', 'L00002', 'L00003', 'L00004', 'L00005', 'L00006', 'L00007', 'L00008', 'L00009']);
+const TIER_N_MIN = [120, 220, 260, 600];
+const TIER_N_MAX = [500, 550, 720, 1300];
+const TIER_COLOR_HI = [5, 8, 12, 16];
+const HEART_EXPECT_TIER = [0, 0, 1, 0, 1, 2, 1, 2, 3];
+
+export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount, misplacedCount, chapterPos) {
+  const legacy = LEGACY_UIDS.has(uid);
+  const cols = pattern[0] ? pattern[0].length : 0;
+  const rows = pattern.length;
+  const at = (g, r, c) => (r >= 0 && c >= 0 && r < rows && c < cols && charToIndex(g[r][c]) ? g[r][c] : null);
+  const solo = [];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const ch = at(misplaced, r, c);
+      if (!ch) continue;
+      let same = false;
+      for (let dr = -1; dr <= 1 && !same; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          if (at(misplaced, r + dr, c + dc) === ch) { same = true; break; }
+        }
+      }
+      if (!same) solo.push([r + 1, c + 1, ch]);
+    }
+  }
+  const N = beadCount, C = colorCount, M = misplacedCount, F = N - M;
+  const tier = legacy ? null : (C <= 5 ? 0 : C <= 8 ? 1 : C <= 12 ? 2 : 3);
+  let tierViol = false, tierNear = false, colorEdge = false, heartDev = false;
+  if (legacy) {
+    tierViol = C < 4;
+  } else {
+    const lo = TIER_N_MIN[tier], hi = TIER_N_MAX[tier];
+    tierViol = M < lo || M > hi || C < 4 || C > 16;
+    tierNear = !tierViol && (
+      (M >= lo && M - lo <= lo * 0.15) || (M <= hi && hi - M <= hi * 0.10) ||
+      (N >= lo && N - lo <= lo * 0.10) || (N <= hi && hi - N <= hi * 0.10)
+    );
+    colorEdge = C === TIER_COLOR_HI[tier];
+    if (chapterPos >= 1 && chapterPos <= 9) heartDev = tier !== HEART_EXPECT_TIER[chapterPos - 1];
+  }
+  return {
+    solo,
+    tier,
+    legacy,
+    tierViol,
+    tierNear,
+    colorEdge,
+    heartDev,
+    notFull: F > 0,
+    lowRatio: N > 0 && M / N < 0.9,
+    ratio: N ? M / N : 0,
+    fixedCount: F,
+  };
+}
+
 function applySwaps(pattern, swaps) {
   const g = pattern.map((row) => row.split(''));
   for (const [r1, c1, r2, c2] of swaps || []) {
@@ -100,6 +157,11 @@ export function loadFaceReviewModel(opts = {}) {
 
   const entries = manifest.entries;
   const uidSet = new Set(entries.map((e) => e.uid));
+  // 设计关序（章内按 uid 升序）→ P1..P9，用于心流档位核对
+  const chapterPosOf = new Map();
+  for (const c of chapters) {
+    c.levelUids.slice().sort().forEach((uid, i) => { if (!chapterPosOf.has(uid)) chapterPosOf.set(uid, i + 1); });
+  }
 
   const byOrder = {};
   for (const e of entries) {
@@ -138,6 +200,7 @@ export function loadFaceReviewModel(opts = {}) {
       palette: j.palette || null,
       hexes: resolveHexes(j, root, game, demoPalette, brandCache),
       legibility: { ok: v.ok, hits: v.fails.map((f) => f.k) },
+      marks: buildReviewMarks(e.uid, pattern, misplaced, colors.size, beads, misplacedCount, chapterPosOf.get(e.uid) || 0),
     };
   }
   // 排序 = 章顺序（章内按 manifest.order）+ 无章归属按 order 追加
@@ -192,6 +255,11 @@ main{max-width:1200px;margin:0 auto;padding:12px 16px 40px}
 .badge{font-size:12px;padding:1px 8px;border-radius:10px;background:#e6f4ea;color:#137333}
 .badge.warn{background:#fef7e0;color:#b06000}
 .badge.refined{background:#e8f0fe;color:#1967d2}
+.badge.b1{background:#fce8e6;color:#c5221f}
+.badge.b2{background:#feeaa8;color:#8a5a00}
+.badge.b3{background:#e0f2f1;color:#00695c}
+.cellnote{color:#5f6368;font-size:12px;margin:4px 0}
+.problem{border-left:4px solid #d93025}
 canvas{width:100%;image-rendering:pixelated;display:block;border:1px solid #dadce0;border-radius:6px;background:#eceff1;max-width:480px}
 details{margin:6px 0}
 summary{cursor:pointer;color:#1a73e8}
@@ -213,13 +281,30 @@ try{
     for(const u of UIDS){const e=d.ledger.levels[u];if(e&&['pending','confirmed','issue','refined'].includes(e.status))ledger.levels[u]={status:e.status,note:typeof e.note==='string'?e.note:'',updatedAt:typeof e.updatedAt==='string'?e.updatedAt:''};}
   }
 }catch(e){}
-let filterStatus='all',filterChapter='all',query='';
+let filterStatus='all',filterChapter='all',filterIssue='all',query='';
+function issueHit(lv){
+  const m=lv.marks||{};
+  if(filterIssue==='solo')return !!(m.solo&&m.solo.length);
+  if(filterIssue==='tierViol')return !!m.tierViol;
+  if(filterIssue==='tierNear')return !!m.tierNear;
+  if(filterIssue==='colorEdge')return !!m.colorEdge;
+  if(filterIssue==='heartDev')return !!m.heartDev;
+  if(filterIssue==='notFull')return !!m.notFull;
+  if(filterIssue==='lowRatio')return !!m.lowRatio;
+  return true;
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({baseGeneratedAt:MODEL.generatedAt,ledger}))}catch(e){}}
 function counts(){const c={pending:0,confirmed:0,issue:0,refined:0};for(const u of UIDS)c[ledger.levels[u].status]++;return c}
 function esc(s){return String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]))}
 function idxOf(ch){if(ch>='1'&&ch<='9')return ch.charCodeAt(0)-48;if(ch>='A'&&ch<='Z')return ch.charCodeAt(0)-55;return null}
 function hexFor(lv,ch){if(ch==='x')return 'x';if(ch==='.')return '.';const i=idxOf(ch);return (i&&lv.hexes[i-1])||'#33333D'}
 function drawCell(ctx,x,y,s,fill){ctx.fillStyle=fill;ctx.fillRect(x,y,s,s)}
+function drawSoloMarks(g,lv,s){
+  const marks=lv.marks&&lv.marks.solo;
+  if(!marks||!marks.length)return;
+  g.strokeStyle='#d93025';g.lineWidth=2;
+  for(const m of marks){const r=m[0]-1,c=m[1]-1;g.strokeRect(c*s+1,r*s+1,s-2,s-2);}
+}
 function drawPattern(cv,lv){
   const s=8,g=cv.getContext('2d');cv.width=lv.cols*s;cv.height=lv.rows*s;
   g.fillStyle='#eceff1';g.fillRect(0,0,cv.width,cv.height);
@@ -230,6 +315,7 @@ function drawPattern(cv,lv){
     g.fillStyle=hx;g.fillRect(x,y,s,s);
     g.strokeStyle='rgba(0,0,0,.18)';g.lineWidth=1;g.strokeRect(x+.5,y+.5,s-1,s-1);
   }
+  drawSoloMarks(g,lv,s);
 }
 function drawMisplaced(cv,lv){
   const s=8,g=cv.getContext('2d');g.drawImage(document.querySelector('[data-canvas=pattern][data-uid='+JSON.stringify(lv.uid)+']'),0,0);
@@ -239,15 +325,29 @@ function drawMisplaced(cv,lv){
     g.fillStyle=hx;g.fillRect(x+1,y+1,s-2,s-2);
     if(lv.pattern[r][c]!==ch){g.strokeStyle='#ffffff';g.lineWidth=1;g.strokeRect(x+1.5,y+1.5,s-3,s-3);}
   }
+  drawSoloMarks(g,lv,s);
 }
 function card(lv){
   const st=ledger.levels[lv.uid].status;
   const lg=lv.legibility.ok?'<span class="badge">豆面指标通过</span>':'<span class="badge warn">提示：'+lv.legibility.hits.join(',')+'</span>';
   const refined=st==='refined'?'<span class="badge refined">已精修·待复核</span>':'';
+  const mk=lv.marks||{};
+  let prob='';
+  if(mk.solo&&mk.solo.length)prob+='<span class="badge b1">①独豆×'+mk.solo.length+'</span>';
+  if(mk.tierViol)prob+='<span class="badge b2">②档位不符</span>';
+  if(mk.tierNear)prob+='<span class="badge b2">②档位临界</span>';
+  if(mk.colorEdge)prob+='<span class="badge b2">②色带上沿</span>';
+  if(mk.heartDev)prob+='<span class="badge b2">②心流偏离</span>';
+  if(mk.notFull)prob+='<span class="badge b3">③非全错豆 F='+mk.fixedCount+'</span>';
+  if(mk.lowRatio)prob+='<span class="badge b3">③错豆&lt;90%</span>';
+  const hasProb=mk.solo&&mk.solo.length||mk.tierViol||mk.tierNear||mk.colorEdge||mk.heartDev||mk.notFull||mk.lowRatio;
+  const soloNote=(mk.solo&&mk.solo.length)?'<div class="cellnote">①独豆位置(行,列,色)：'+mk.solo.map(m=>'('+m.join(',')+')').join(' ')+'</div>':'';
+  const extraNote='<div class="cellnote">档位：'+(mk.legacy?'legacy':'t'+(mk.tier+1))+' · 错豆 '+lv.misplacedCount+'/'+lv.beadCount+' ('+(mk.ratio*100).toFixed(1)+'%) · F='+mk.fixedCount+'</div>';
   const note=(st==='issue'||st==='refined')?'<textarea data-note="'+lv.uid+'" placeholder="写清哪格/什么问题/期望效果">'+esc(ledger.levels[lv.uid].note)+'</textarea>':'';
-  return '<section class="card s-'+st+'" data-uid="'+lv.uid+'">'
+  return '<section class="card s-'+st+(hasProb?' problem':'')+'" data-uid="'+lv.uid+'">'
     +'<div class="ttl"><b>'+lv.uid+'</b><span>'+esc(lv.name)+'</span>'
-    +'<span class="meta">'+esc(lv.chapterTitle||'无章')+' · '+lv.cols+'×'+lv.rows+' · '+lv.colorCount+' 色 · '+lv.beadCount+' 珠</span>'+lg+refined+'</div>'
+    +'<span class="meta">'+esc(lv.chapterTitle||'无章')+' · '+lv.cols+'×'+lv.rows+' · '+lv.colorCount+' 色 · '+lv.beadCount+' 珠</span>'+lg+refined+prob+'</div>'
+    +extraNote+soloNote
     +'<div class="grid2"><div style="flex:1;min-width:240px"><canvas data-canvas="pattern" data-uid="'+lv.uid+'"></canvas></div></div>'
     +'<details><summary>开局错位盘（'+lv.misplacedCount+' 处错位）</summary><canvas data-canvas="misplaced" data-uid="'+lv.uid+'"></canvas></details>'
     +'<div class="acts"><label>状态：</label>'
@@ -262,12 +362,24 @@ function card(lv){
 function visible(lv){
   if(filterStatus!=='all'&&ledger.levels[lv.uid].status!==filterStatus)return false;
   if(filterChapter!=='all'&&lv.chapterId!==filterChapter)return false;
+  if(filterIssue!=='all'&&!issueHit(lv))return false;
   if(query&&!(lv.uid.toLowerCase().includes(query)||lv.name.toLowerCase().includes(query)))return false;
   return true;
 }
 function render(){
   const c=counts();
-  document.getElementById('stats').innerHTML='<span>总 '+UIDS.length+'</span><span>待确认 '+c.pending+'</span><span>已确认通过 '+c.confirmed+'</span><span>待精修 '+c.issue+'</span><span>已精修待复核 '+c.refined+'</span>';
+  let i1=0,i2v=0,i2n=0,i2e=0,i2h=0,i3f=0,i3r=0;
+  for(const lv of MODEL.levels){const m=lv.marks||{};
+    if(m.solo&&m.solo.length)i1++;
+    if(m.tierViol)i2v++;
+    if(m.tierNear)i2n++;
+    if(m.colorEdge)i2e++;
+    if(m.heartDev)i2h++;
+    if(m.notFull)i3f++;
+    if(m.lowRatio)i3r++;
+  }
+  document.getElementById('stats').innerHTML='<span>总 '+UIDS.length+'</span><span>待确认 '+c.pending+'</span><span>已确认通过 '+c.confirmed+'</span><span>待精修 '+c.issue+'</span><span>已精修待复核 '+c.refined+'</span>'
+    +'<span>｜①独豆 '+i1+'</span><span>②档位不符 '+i2v+'</span><span>②档位临界 '+i2n+'</span><span>②色带上沿 '+i2e+'</span><span>②心流偏离 '+i2h+'</span><span>③非全错豆 '+i3f+'</span><span>③错豆&lt;90% '+i3r+'</span>';
   document.getElementById('cards').innerHTML=MODEL.levels.filter(visible).map(card).join('');
   for(const lv of MODEL.levels){
     const p=document.querySelector('canvas[data-canvas=pattern][data-uid="'+lv.uid+'"]');
@@ -279,6 +391,7 @@ function render(){
 }
 document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button[data-status]');if(!b)return;filterStatus=b.dataset.status;for(const x of document.querySelectorAll('#tabs button'))x.classList.toggle('on',x===b);render()});
 document.getElementById('chapterSel').addEventListener('change',e=>{filterChapter=e.target.value;render()});
+document.getElementById('issueSel').addEventListener('change',e=>{filterIssue=e.target.value;render()});
 document.getElementById('search').addEventListener('input',e=>{query=e.target.value.trim().toLowerCase();render()});
 document.getElementById('cards').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
@@ -328,6 +441,16 @@ export function renderReviewHtml(model) {
 <div class="bar"><div class="stats" id="stats"></div></div>
 <div class="bar"><div class="tabs" id="tabs">${tabs}</div>
 <select id="chapterSel" aria-label="按章筛选">${opts.join('')}</select>
+<select id="issueSel" aria-label="按问题筛选">
+<option value="all">全部问题</option>
+<option value="solo">① 独豆（错豆盘面8邻同色孤点）</option>
+<option value="tierViol">② 档位不符</option>
+<option value="tierNear">② 档位临界</option>
+<option value="colorEdge">② 色带上沿</option>
+<option value="heartDev">② 心流档位偏离</option>
+<option value="notFull">③ 非全错豆</option>
+<option value="lowRatio">③ 错豆比例&lt;90%</option>
+</select>
 <input type="search" id="search" placeholder="搜索 uid / 关卡名" aria-label="搜索">
 <button id="exportBtn">导出反馈 JSON</button>
 <label><input type="file" id="importFile" accept=".json">导入已有反馈</label><span class="err" id="importErr"></span></div>
