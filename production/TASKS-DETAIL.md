@@ -17228,3 +17228,14 @@ tick 18.1  引 3.5  空 16.4 ms
 - **R5 复核反馈入库 + 分诊（2026-12-17）**：用户导出 `~/Downloads/face-review.json` 入库（`aa2525784`）——17 关 refined 转 confirmed，打回 2 关（L00070「完全没有葡萄形状」、L00100「仍不像狮头」，第 4 次）。用户拍板：① L00070 我端手工重绘 → 6 珠扇贝串形 3-2-1（上紫下蓝渐变 + 珠间 V 缝 + 大叶深绿主脉 + 橙柄），24×24·C5·N219·tier0·甲档 M=219/219·判读 OK·steps 39（`f881492e5`）；② L00100 最后再出一次 → 交接单 `r5-regen-brief.md`（3 变体，仍无兽面感则回报换物品候选）。`verify` 27/27（补跑 `framework:sync` 后）、⑫ 零新增、审阅页重生成。台账分布 **confirmed 205 / refined 1 / issue 1**，待 R6 复核。记录见 checklist §F R5 节。
 - **R6 盲审收口（2026-12-17）**：执行端 `683696853` 写回 L00100 舞狮头（28×28·C6·N486·tier1·甲档 M=486/F=0·判读 OK·steps 76·time 326s·`swaps=[]`），白名单/守恒/门禁⑫ 零新增/`verify` 27/27 全过；`~/Downloads/face-review.json` md5 仍同 R5 入库版（`5b33535a…`），无新反馈，台账 confirmed 205 / refined 2 候用户目验导出。记录见 checklist §F R6 节。
 - **R7 复核反馈入库收口（2026-12-17）**：用户新导出 `~/Downloads/face-review.json`（`updatedAt 11:58:48Z`）入库——L00070 葡萄（手工重绘）与 L00100 狮头（生图重出）均转 confirmed，**台账终分布 confirmed 207 / refined 0 / issue 0**，审阅页重生成；WXG-T-1325 全部批次闭环。记录见 checklist §F R7 节。
+
+## WXG-T-1326
+
+- **名称**：25 关主色占比≤50%全错豆改造批 · **状态**：🔄 **规划就绪（2026-12-17）**
+- **背景**：用户 2026-12-17 拍板「所有无法全错豆的关卡重做目标图配色/降低主色占比到 ≤50%，改造为全错豆；制作成全错豆面后，错豆面避免独豆」。现池 25 关非全错豆（19 关错豆率<95%、6 关≥95%）均已等于当前配色下的理论最大错豆（M = N − (2m − N)），需通过本地改色把主色占比降到 ≤50% 才能全错豆。
+- **交接包**：`production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`（Orchestration Mode = 轻量单域；Target = beads；Base Commit `34eb756e36a242c318cf8cfb416b09196fe46ae4`）。
+- **范围与契约**：25 关 = L00001/02/04/22/24/35/42/51/58/64/67/69/75/76/94/96/121/132/134/147/150/156/166/176/202；保持 N/C/base/palette 不变，pattern 主导色 ≤50%，misplaced 每色守恒（K-222）+ 每格错（M=N/F=0）+ 错豆面零独豆；本地改色不生图；B1 批含 A00 金样联动（difficulty、powerups-account 108000 次、ui-golden 官采、§12 登记）；收尾审阅页统计 `notFull=0/lowRatio=0/soloPattern=15`，`verify` 27/27。
+- **白名单**：仅 25 关 `singles/*.json`、`levels/review/face-review.json`、levels:sync 产物、联动测试/金样/§12、本交接包与台账；⛔ 其他 182 关、冻结常量、tools/src 业务代码、`.meta`。
+- **执行端启动指令**：见 `production/specs/beads-level-full-derange/tasks.md` 文首（按 `wxgame-handoff-exec` SOP；若单关不可解立即停下上报用户决断）。
+- **下一步**：交执行端按 B1–B5 分批施工，盲审走 `wxgame-handoff-review`。
+
