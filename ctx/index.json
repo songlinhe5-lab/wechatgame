@@ -120463,9 +120463,9 @@
     },
     {
       "path": "production/qa/token-plan-usage-ledger.md",
-      "tokens": 2526,
-      "lines": 18,
-      "sha256": "9887295e138ab773ffa92c4cc008b2d8b84314a2404cff66d7c7841a508a969d",
+      "tokens": 2761,
+      "lines": 20,
+      "sha256": "4e1403ea49a907e2b72f96e5ae3e4651d4d142f2ba98ca57b03927c1d62f3f8d",
       "tier": "normal",
       "sections": []
     },
