@@ -4,7 +4,7 @@
   "unit": "UI-02",
   "spec": "docs/architecture/ui-architecture-beads.md §5 / §9.4 / §12",
   "codeBaseline": "bd964a0",
-  "capturedFrom": "985a92500 · 2026-12-17 心流色数对齐批（44关色数落档+base缩放，A11/A15关序回设计波形）",
+  "capturedFrom": "4aa35e781 · 工作树（WXG-T-298）",
   "fixture": {
     "viewport": {
       "width": 750,
@@ -54,21 +54,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 11510,
+      "total": 11511,
       "kinds": {
-        "rect": 9184,
+        "rect": 9058,
         "line": 14,
         "circle": 289,
         "text": 32,
         "clip": 1,
-        "polygon": 1983,
+        "polygon": 2110,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "1f374979cfc6472d9c1a89402676a6fa62d3e98dbd7e16d8390c69debb7320f6",
+      "sha": "8ab50038ceb5ab677a643a64d9e2b8a1b8cccd8e03a238c03df78b6046e30030",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -81,21 +81,21 @@
         "overlay": "levels",
         "phase": "playing"
       },
-      "total": 11510,
+      "total": 11511,
       "kinds": {
-        "rect": 9184,
+        "rect": 9058,
         "line": 14,
         "circle": 289,
         "text": 32,
         "clip": 1,
-        "polygon": 1983,
+        "polygon": 2110,
         "unclip": 1,
         "container": 2,
         "containerEnd": 2,
         "segment": 1,
         "segmentEnd": 1
       },
-      "sha": "68a0a88e46c4336c594b524cd0d7c649809226317b97795bd3e46316ab018d00",
+      "sha": "deff8b1ac899c6ec4779c02693ab46a5d00505bdd625a21d7de0917c03c250ee",
       "background": "#F1E8D8",
       "transform": null
     },
@@ -252,11 +252,11 @@
         "overlay": "none",
         "phase": "game-over"
       },
-      "total": 2053,
+      "total": 1769,
       "kinds": {
-        "polygon": 110,
-        "rect": 1354,
-        "line": 528,
+        "polygon": 120,
+        "rect": 1144,
+        "line": 444,
         "circle": 22,
         "container": 7,
         "containerEnd": 7,
@@ -264,7 +264,7 @@
         "clip": 1,
         "unclip": 1
       },
-      "sha": "de34582cedb5ff7b8e9b7937252a1b7df58781ba0ae3bcc232473ca12b5ae570",
+      "sha": "86b5f2e7f5bff0e7f9dbb0cbc5be3636bf33605c04a3366cf37f0ede9975f322",
       "background": "#F1E8D8",
       "transform": null
     },
