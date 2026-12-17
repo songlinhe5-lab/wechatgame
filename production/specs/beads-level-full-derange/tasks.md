@@ -1,101 +1,99 @@
-# Tasks: 25 关主色占比 ≤50% 全错豆改造
+# Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）
 
-> 关联 Spec：`production/specs/beads-level-full-derange/spec.md` ｜ Task ID：`WXG-T-1326`
+> 关联 Spec：`production/specs/beads-level-full-derange/spec.md` ｜ Task ID：`WXG-T-1326`（v2 修订）
 
-## 执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）
+## 执行端启动指令（复制到 Cursor）
 
 ```text
-请先读取 `my-skills/wxgame-handoff-exec/SKILL.md` 并严格按其 SOP 执行任务 `production/specs/beads-level-full-derange/`：
-1. 完整阅读 `production/specs/beads-level-full-derange/spec.md`、`tasks.md`、`checklist.md` 及 Spec 中列出的权威来源与 `K-012`/`K-051`/`K-053`/`K-222`。
-2. 优先检查文末 `## Review Fix Queue`：若存在未勾选的 `T-Fix-*`，先完成修复项再继续未完任务。
-3. 严守 `spec.md §4` 文件变更白名单与 `AGENTS.md §3`（L1–L5、禁止 Math.random()、色值/数值真源不动）；不得触碰 `§5 Out of Scope`；若必须改动白名单外文件或某关不可解，立即停下回报。
-4. 按依赖顺序逐项完成 `## Tasks`，每项跑通对应验证命令后再勾选 `[x]`；收尾运行 `pnpm run levels:sync`、定向 vitest 与 `pnpm run verify`，更新 `checklist.md` 并输出工具调用清单。
+请先读取 `my-skills/wxgame-handoff-exec/SKILL.md` 与 `production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`（Task ID WXG-T-1326 v2），严格按 SOP 在 Cursor 用 Figma AI 执行 Stage A：
+1. 本单只做「25 关重新生图 + 配色均匀化候选 + 对照预览」，不改任何 `games/beads/design/levels/singles/*.json`、不跑 bot/levels:sync、不改测试/金样/台账；若发现需要越白名单立即停下回报。
+2. 优先检查 `tasks.md` 末尾 `## Review Fix Queue`：有未勾选 `T-Fix-*` 先修。
+3. 先读权威来源：`prompt-tier-spec.md`、`figma-bead-pipeline.md`、`figma-to-bead.py`、`wxgame-bead-level-gen` 阶段 1/2/3B/4、`pattern-legibility.md`、`K-012/K-037/K-134/K-046/K-051/K-053/K-222`。
+4. 使用 Figma MCP 工具：`generate_vector_illustration` 生成矢量草图、`use_figma` 组织画板/色板、`get_screenshot` 导出 PNG；若工具不可用，立即停下记录阻塞，不伪造图片。
+5. 逐 Task 跑通验证命令后勾选 `[x]`；收尾更新 `checklist.md` 与台账，输出工具调用清单，交付 contact-sheet 路径并停下等待用户拍板（禁止启动 Stage B）。
 ```
 
 ## Tasks
 
-- [ ] Task 1: 基线侦察与验收脚本（只读 + `/tmp` 临时脚本）
-  - [ ] SubTask 1.1: 确认 `Base Commit=34eb756e36a242c318cf8cfb416b09196fe46ae4` 与工作树干净；读取 `spec.md §3.1` 25 关现状，备份 25 关原始 JSON 到 `/tmp`（便于逐关对比）；记录其余 182 关文件哈希基线
-    - **目标文件**：`games/beads/design/levels/singles/*.json`（只读）
-    - **具体改法**：写 `/tmp` 校验脚本，对单关断言：pattern 可填 N 与 C 不变、`2*max(pattern色计数) <= N`、`misplaced` 与 pattern 每色计数相等且每格不同（M=N/F=0）、错豆盘 8 邻无独豆、正位盘无独豆、`swaps=[]`
-    - **验证命令**：`node /tmp/<check-full-derange>.mjs games/beads/design/levels/singles/<uid>.json`
+- [ ] Task 1: 基线侦察与提案目录初始化
+  - [ ] SubTask 1.1: 读取 25 关现盘（`spec.md §3.1`）的 `pattern/palette/paletteCodes`、现主色占比、旧 `pattern-legibility` 状态；基准存档到 `/tmp`（只读）；创建 `games/beads/design/art/proposals/levels-full-derange-regen-20261217/{prompts,candidates}/` 与 `temp/beads-full-derange-1326/`
+    - **目标文件**：提案目录骨架；只读 25 关 `singles/*.json`
+    - **具体改法**：用只读脚本生成 `README.md` 初始表（uid/名称/章-位/base/C/N/现主色%/palette 模式/旧 leg 状态）；不修改任何 `singles`
+    - **验证命令**：`git diff --name-only` 确认未改 `games/beads/design/levels/singles/**`；`node --input-type=module -e "..."` 输出 25 行基线（以实际脚本为准）
 
-- [ ] Task 2: B1 批（mandala/A02，含 A00 金样联动）— L00001/L00002/L00004/L00022/L00024
-  - [ ] SubTask 2.1: 本地重排 5 关目标图颜色（仅既有色字符间改色，保持题材轮廓、N/C/base/palette 不变），使主色占比 ≤50% 且不新增正位独豆；逐关检查 `pattern-legibility` fails 不劣化
-    - **目标文件**：`games/beads/design/levels/singles/L00001.json`、`L00002.json`、`L00004.json`、`L00022.json`、`L00024.json`
-    - **具体改法**：按语义色块把主导色部分区域并入既有配色（优先保持边界一致、色块连通），pattern 仅改既有字符合法色；可读性失败集合不得大于改前
-    - **验证命令**：`/tmp` 校验脚本 + `node --test tools/scripts/level-face-review.test.mjs`
-  - [ ] SubTask 2.2: 按新 pattern 重建全错豆 `misplaced`（每色守恒、每格错、错豆面零独豆、`swaps=[]`）；逐关跑 bot 重定价
-    - **目标文件**：上述 5 个 singles JSON
-    - **具体改法**：用既有 `derangeCell` 甲档或 `/tmp` 搜解脚本生成确定性 misplaced（⛔ `Math.random()`），再执行 `--patch` 写回 time/pricing
-    - **验证命令**：`for u in L00001 L00002 L00004 L00022 L00024; do node --experimental-transform-types --import=./games/beads/design/forensics/g3/g3-hooks.mjs tools/scripts/beads-bot.ts games/beads/design/levels/singles/$u.json --patch; done`
-  - [ ] SubTask 2.3: A00 三关联动重锚与官采
-    - **目标文件**：`games/beads/tests/difficulty.test.ts`、`games/beads/tests/powerups-account.test.ts`、`games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`、`docs/architecture/ui-architecture-beads.md`
-    - **具体改法**：按实测重锚 `EXPECT_DI/主序`；运行 `node --experimental-transform-types --import=./games/beads/design/forensics/g3/g3-hooks.mjs tools/scripts/beads-powerup-account.mjs --levels=18 --caps=12,24,48 --trials=2000` 取 `ACCOUNT_JSON` 更新 `DW_12/DW_CAP/DM_12`；官采命令 `WXG298_SOURCE_REV=$(git rev-parse --short HEAD) WXG298_SOURCE_DESC="2026-12-17 全错豆目标图配色重做批" node --experimental-transform-types --import=./tools/scripts/lib/ts-js-resolve.mjs games/beads/tests/ui-golden-capture.ts` 重抓并两遍复验；§12 补视觉变更登记（sha/total 来自夹具）
-    - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/difficulty.test.ts tests/powerups-account.test.ts tests/ui-golden.test.ts`
-  - [ ] SubTask 2.4: 更新 ledger 5 关为 refined + 备注；同步产物与门禁
-    - **目标文件**：`games/beads/design/levels/review/face-review.json`、levels:sync 产物
-    - **具体改法**：note 追加 `【全错豆改造 2026-12-17】主色 a%→b%；M=N/F=0；错豆独豆 0；time A→Bs`；仅改此 5 关 ledger
-    - **验证命令**：`pnpm run levels:sync && pnpm run levels:check`
+- [ ] Task 2: B1 批重新生图预审 — L00001/L00002/L00004/L00022/L00024
+  - [ ] SubTask 2.1: 写 5 关 Prompt（`prompts/<uid>.md`）并锁定新配色
+    - **目标文件**：提案目录 `prompts/L00001.md`、`L00002.md`、`L00004.md`、`L00022.md`、`L00024.md`
+    - **具体改法**：按 `spec.md §3.2` 保持题材/C 不变；从当前调色板体系选 C 色并写 HEX/色码；提示词明确「单色 15%–35%（主色≤35%）」、粗厚互锁色块、`#000000` mask 中央 76%×74% 留白、无描边/渐变/高光；附 `prompt-tier-spec §4` 自检勾选
+    - **验证命令**：人工逐份检查 5 份 Prompt 含全部必备项；`rg -n "15%|35%|#000000|76%|74%" <提案>/prompts/L0000{1,2,4}.md ...`（抽查）
+  - [ ] SubTask 2.2: Figma AI 生图 + 量化预览 + 指标闭环
+    - **目标文件**：提案目录 `candidates/L00001-v1.png`、`L00002-v1.png`、`L00004-v1.png`、`L00022-v1.png`、`L00024-v1.png` 及对应 `-bead.png`、`.stats.json`；临时导出放 `temp/beads-full-derange-1326/`
+    - **具体改法**：在 Figma 草图页用 `generate_vector_illustration` 逐关生成；`get_screenshot` 导出画板 PNG；运行 `python3 games/beads/design/ai-workflows/figma-to-bead.py <export.png> --tier <0|1|2> --base <base> --colors <C> --target-n <N> --out-preview <candidates/uid-vN-bead.png> --out-json <candidates/uid-vN.stats.json>`（如脚本参数名不同以 `--help` 为准，保持语义一致）；补 stats：`colorCounts/maxShare/soloPattern/parts/legibility`（用 `pattern-legibility` 的 `analyze/judge` 真值，禁手造假数）；不达标（N 越档/C 变/parts>1/soloPattern>0/maxShare>45%/leg fails 新增）则改 Prompt 重出并把旧候选移入 `temp/` 或留 vN 递增
+    - **验证命令**：逐关跑 stats 不变量检查（`C==清单C`、`N` 在档位区间、`parts===1`、`soloPattern===0`、`maxShare<=0.45`、leg fails≤旧基线）；`git status --short` 确认 25 关未改
+  - [ ] SubTask 2.3: 更新 README 表 5 关候选与指标
+    - **目标文件**：提案目录 `README.md`；`production/specs/beads-level-full-derange/tasks.md`、`checklist.md`
+    - **具体改法**：填写候选文件名、`主色 前→后`、N/C/状态（达标/待决断）；勾选本批任务
+    - **验证命令**：人工核对 README 与 stats 一致
 
-- [ ] Task 3: B2 批 — L00035/L00042/L00051/L00058/L00064
-  - [ ] SubTask 3.1: 重排 5 关目标图配色至主色 ≤50%、不新增正位独豆；重建全错豆且错豆面零独豆；逐关 `beads-bot --patch` 重定价
-    - **目标文件**：`games/beads/design/levels/singles/L00035.json`、`L00042.json`、`L00051.json`、`L00058.json`、`L00064.json`
-    - **具体改法**：同 Task 2.1/2.2；L00035(C9/N555) 只微调主色占比 50.1%→≤50% 即可，优先最小改动
-    - **验证命令**：`/tmp` 校验脚本逐关；每条 bot `--patch` 输出 `cleared:true`
-  - [ ] SubTask 3.2: ledger 5 关 refined + 备注；levels:sync + 定向测试
-    - **目标文件**：`games/beads/design/levels/review/face-review.json` + levels:sync 产物
-    - **具体改法**：仅 5 关 ledger 更新
-    - **验证命令**：`pnpm run levels:sync && pnpm run levels:check`
+- [ ] Task 3: B2 批重新生图预审 — L00035/L00042/L00051/L00058/L00064
+  - [ ] SubTask 3.1: 写 Prompt + 配色（5 份）→ Figma AI 出图 → `figma-to-bead.py` 量化预览与 stats（同 Task 2 契约）
+    - **目标文件**：提案目录 `prompts/`、`candidates/` 对应 5 关文件
+    - **具体改法**：L00035(C9/N555) 与 L00064(C9/N499) 按 T2 难档 9 色均衡分区，避免主色超过 45%；其余 3 关 C4/5 按简单档粗块；不达标回炉
+    - **验证命令**：5 关 stats 不变量检查通过；`git status --short` 无 `singles` 改动
+  - [ ] SubTask 3.2: 更新 README 与任务勾选
+    - **目标文件**：`README.md`、`tasks.md`、`checklist.md`
+    - **验证命令**：人工核对
 
-- [ ] Task 4: B3 批 — L00067/L00069/L00075/L00076/L00094
-  - [ ] SubTask 4.1: 重排 5 关目标图配色/重建全错豆零独豆/重定价
-    - **目标文件**：`games/beads/design/levels/singles/L00067.json`、`L00069.json`、`L00075.json`、`L00076.json`、`L00094.json`
-    - **具体改法**：同 Task 2.1/2.2；L00076(C4/N217) 仅需主色 51.6%→≤50%
-    - **验证命令**：`/tmp` 校验脚本逐关 + bot `--patch`
-  - [ ] SubTask 4.2: ledger 5 关 refined + 备注；levels:sync + 定向测试
-    - **目标文件**：`games/beads/design/levels/review/face-review.json` + levels:sync 产物
-    - **验证命令**：`pnpm run levels:sync && pnpm run levels:check`
+- [ ] Task 4: B3 批重新生图预审 — L00067/L00069/L00075/L00076/L00094
+  - [ ] SubTask 4.1: 写 Prompt + 配色（5 份）→ Figma AI 出图 → 量化预览与 stats（同 Task 2 契约）
+    - **目标文件**：提案目录 `prompts/`、`candidates/` 对应 5 关文件
+    - **具体改法**：L00075(C5)/L00094(C5) 注意保留分隔主色层次并均衡面积；其余 C4 按粗块；不达标回炉
+    - **验证命令**：5 关 stats 不变量检查通过
+  - [ ] SubTask 4.2: 更新 README 与任务勾选
+    - **目标文件**：`README.md`、`tasks.md`、`checklist.md`
+    - **验证命令**：人工核对
 
-- [ ] Task 5: B4 批 — L00096/L00121/L00132/L00134/L00147
-  - [ ] SubTask 5.1: 重排 5 关目标图配色/重建全错豆零独豆/重定价
-    - **目标文件**：`games/beads/design/levels/singles/L00096.json`、`L00121.json`、`L00132.json`、`L00134.json`、`L00147.json`
-    - **具体改法**：同 Task 2.1/2.2；L00096(C4/N219) 仅需主色 50.2%→≤50%
-    - **验证命令**：`/tmp` 校验脚本逐关 + bot `--patch`
-  - [ ] SubTask 5.2: ledger 5 关 refined + 备注；levels:sync + 定向测试
-    - **目标文件**：`games/beads/design/levels/review/face-review.json` + levels:sync 产物
-    - **验证命令**：`pnpm run levels:sync && pnpm run levels:check`
+- [ ] Task 5: B4 批重新生图预审 — L00096/L00121/L00132/L00134/L00147
+  - [ ] SubTask 5.1: 写 Prompt + 配色（5 份）→ Figma AI 出图 → 量化预览与 stats（同 Task 2 契约）
+    - **目标文件**：提案目录 `prompts/`、`candidates/` 对应 5 关文件
+    - **具体改法**：L00134 C9 按 T2 9 色均衡分区；L00121 demo 调色板保持体系内选色；不达标回炉
+    - **验证命令**：5 关 stats 不变量检查通过
+  - [ ] SubTask 5.2: 更新 README 与任务勾选
+    - **目标文件**：`README.md`、`tasks.md`、`checklist.md`
+    - **验证命令**：人工核对
 
-- [ ] Task 6: B5 批 — L00150/L00156/L00166/L00176/L00202
-  - [ ] SubTask 6.1: 重排 5 关目标图配色/重建全错豆零独豆/重定价
-    - **目标文件**：`games/beads/design/levels/singles/L00150.json`、`L00156.json`、`L00166.json`、`L00176.json`、`L00202.json`
-    - **具体改法**：同 Task 2.1/2.2；L00176 为 C6 中等档，保持 C6/N399 不变
-    - **验证命令**：`/tmp` 校验脚本逐关 + bot `--patch`
-  - [ ] SubTask 6.2: ledger 5 关 refined + 备注；levels:sync + 定向测试
-    - **目标文件**：`games/beads/design/levels/review/face-review.json` + levels:sync 产物
-    - **验证命令**：`pnpm run levels:sync && pnpm run levels:check`
+- [ ] Task 6: B5 批重新生图预审 — L00150/L00156/L00166/L00176/L00202
+  - [ ] SubTask 6.1: 写 Prompt + 配色（5 份）→ Figma AI 出图 → 量化预览与 stats（同 Task 2 契约）
+    - **目标文件**：提案目录 `prompts/`、`candidates/` 对应 5 关文件
+    - **具体改法**：L00176 C6 中等档注意 6 色均衡；其余 C4 粗块；不达标回炉
+    - **验证命令**：5 关 stats 不变量检查通过
+  - [ ] SubTask 6.2: 更新 README 与任务勾选
+    - **目标文件**：`README.md`、`tasks.md`、`checklist.md`
+    - **验证命令**：人工核对
 
-- [ ] Task 7: 收尾全量验收与交付
-  - [ ] SubTask 7.1: 重生成审阅页并核对 25 关零 F/零独豆、其余 182 关未变
-    - **目标文件**：`temp/level-face-review/index.html`（交付物，不入库）
-    - **具体改法**：`node tools/scripts/level-face-review.mjs`；核对统计 `notFull=0、lowRatio=0、tierViol=0、heartDev=0、soloPattern=15`，且 25 关 `solo=0`；对其余 182 关做 git diff 确认未改
-    - **验证命令**：`node --test tools/scripts/level-face-review.test.mjs`
-  - [ ] SubTask 7.2: 全量门禁、镜像、提交与远端取证
-    - **目标文件**：按白名单提交
-    - **具体改法**：`pnpm run verify` 27/27；`git add` 仅白名单文件后 `commit` + `push origin develop`；`git ls-remote origin refs/heads/develop` 与 `git reflog show origin/develop -n 1` 取证
-    - **验证命令**：`pnpm run verify && pnpm run framework:sync:check`
+- [ ] Task 7: 汇总对照预览、自检与交付拍板
+  - [ ] SubTask 7.1: 生成 `contact-sheet.html`（自包含、离线可开）
+    - **目标文件**：提案目录 `contact-sheet.html`、`README.md`
+    - **具体改法**：内嵌/引用 25 关原目标盘图（只读导出）与新候选图/豆面预览；显示 `主色占比 前→后` 色条与徽章：`PASS(≤40%)` / `PASS(≤45%)` / `待决断(>45%或异常)`；可筛选状态；README 顶部给达标数、待决断清单与「待用户拍板」栏
+    - **验证命令**：浏览器/静态检查所有 25 行与图片路径存在；`rg -n "待用户拍板" <提案>/README.md`
+  - [ ] SubTask 7.2: 白名单与门禁自检、台账回填
+    - **目标文件**：`production/TASKS.md`、`production/TASKS-DETAIL.md`、`checklist.md`
+    - **具体改法**：确认 `git status` 仅白名单新增/修改，无 `singles`/代码/测试/金样改动；如存在不可解关在 README 待决断；回填台账 `WXG-T-1326` 状态与交付路径
+    - **验证命令**：`pnpm run check:tasks && pnpm run check:links && pnpm run verify`
+  - [ ] SubTask 7.3: 输出交接卡并停下等待拍板
+    - **目标文件**：无新增；输出工具调用清单
+    - **具体改法**：列出 25 关达标/待决断数量、contact-sheet 路径、候选目录、需要用户拍板的问题；⛔ 不启动 Stage B、不改 `singles`
+    - **验证命令**：人工确认输出含拍板门提示
 
 ## Task Dependencies
 
-- Task 2 depends on Task 1
-- Task 3, 4, 5, 6 依次依赖前一批完成（避免同章邻关同时变动导致门禁⑫交叉干扰；实际按列分批串行施工）
-- Task 7 depends on Task 2–6
-- 若某关不可解：立即停在对应批次并上报 `spec.md §6` 异常场景，不进入后续任务
+- Task 2–6 依次依赖 Task 1；每批之间不共享文件（可串行）
+- Task 7 依赖 Task 2–6
+- 任何关卡连续 ≥3 轮无法达到 `maxShare≤45%` 且保持主题可辨认：记录 `待用户决断` 并继续其余关；不得越权进入 Stage B
 
 ## Review Fix Queue
 
 > 仅由 `wxgame-handoff-review` 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。
-> 格式示例：
 > - [ ] `T-Fix-01` **[P0]** `<file>:<line>` — <问题描述>
 >   - **目标文件**：`<file>`
 >   - **修改要求**：<具体修复要求>

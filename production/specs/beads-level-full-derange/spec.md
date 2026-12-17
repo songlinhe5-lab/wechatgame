@@ -1,134 +1,136 @@
-# 25 关主色占比 ≤50% 全错豆改造 Spec
+# 25 关非全错豆重新生图配色预审批 Spec（Figma AI 路线）
 
 - **Feature**: `beads-level-full-derange`
-- **Task ID**: `WXG-T-1326`
+- **Task ID**: `WXG-T-1326`（v2 修订；v1 本地改色方案被用户否决，未提交施工已回滚）
 - **Target**: `beads`
-- **Orchestration Mode**: `轻量单域`
-- **Base Commit**: `34eb756e36a242c318cf8cfb416b09196fe46ae4`
+- **Orchestration Mode**: `轻量单域`（本单只产出 25 关重新生图候选与预览拍板，不改关卡数据/代码）
+- **Base Commit**: `c486fcefbfd2070fb67c6c1d60ec1cbff7bc5c9f`
+- **路径锁定**：执行端 = **Cursor + Figma AI（Figma MCP `generate_vector_illustration` / `use_figma` / `get_screenshot`）**；不调用 Token Plan
 - **Authoritative Sources**:
-  - `games/beads/design/gdd/systems-index.md §3`（`BEAD_COLOR_MAX=16`、色数硬定档、N/时长冻结常量；本单不改任何冻结常量）
-  - `games/beads/src/config/tuning/gameplay.ts`（`TIER_N_MIN=[180,300,450,660]`、`TIER_N_MAX=[300,450,660,960]` 以文件现值为准；`COLOR_TIER_MAX_C=[5,8,11]`）
-  - `games/beads/design/levels/levels-spec.md`、`games/beads/design/levels/pattern-legibility.md`（T1–T7）
-  - `games/beads/design/levels/face-review.md`（单关精修 SOP）、`docs/architecture/control-manifest.md`（L1–L5）
-  - `knowledge/lessons/criteria.md` / `process.md` / `testing-guard.md`（命中：`K-012`、`K-051`、`K-053`、`K-222`）
+  - `games/beads/design/levels/prompt-tier-spec.md` §0 选材、§1 档位矩阵、§4 提示词自检（只取造型/提示词纪律；N/色带以 `gameplay.ts` 现值为准）
+  - `games/beads/design/ai-workflows/figma-bead-pipeline.md` + `figma-to-bead.py` + `level-art-preflight.py`（Figma 矢量→量化→去碎点→预览）
+  - `.trae/skills/wxgame-bead-level-gen/SKILL.md`（阶段 1/2/3B/4；不经阶段 3A）
+  - `games/beads/design/gdd/systems-index.md §3`、`games/beads/src/config/tuning/gameplay.ts`（`BEAD_COLOR_MAX=16`、`COLOR_TIER_MAX_C=[5,8,11]`、`TIER_N_MIN/MAX=[180,300,450,660]/[300,450,660,960]`、`LEVEL_TIME_MAX=900`；本单不改冻结值）
+  - `games/beads/design/levels/pattern-legibility.md`（T1–T7；G12 主导色面积 ≤50% 可全错位，设计目标 ≤40%）
+  - `knowledge/lessons/`：`K-012`（不调门限）、`K-037`/`K-134`（生图选材与提示词）、`K-046`（领号防撞）、`K-051`/`K-053`（金样纪律；本单不触金样）、`K-222`（每色守恒）
 
-## 1. Why
+## 1. Why & 方案修订
 
-现池 207 关中有 **25 关非全错豆**（`F = N - M > 0`，其中 19 关错豆率 `<95%`）。逐关核算已确认：这 25 关当前 `M` 均已等于在“不改图案配色”前提下的理论最大值 `N - (2×主色数 - N)`，根因是单一主导色占可填格 `50.1%–68.2%`（>50%）。仅重排 `misplaced` 不可能再降 F。
+- 现池 25 关非全错豆（`F=N−M>0`，19 关错豆率 `<95%`），根因是单一主导色占比 `50.1%–68.2% > 50%`，仅靠重排 `misplaced` 无法全错豆。
+- v1 方案（保留原图，本地把主色边界扩张到其它色）在试施工中 B1 效果被用户否决：「几个图效果颜色都不行」。
+- 用户 2026-12-17 新拍板：**25 关全部重新生图、改变配色，从根源解决多色均匀度问题**；先在 Cursor 用 Figma AI 出图并给用户看效果拍板，**拍板前不得覆写 `singles` 或联动测试/台账**。
 
-用户 2026-12-17 拍板：**所有无法全错豆的关卡重做目标图配色 / 降低主色占比到 ≤50%，改造为全错豆；制作成全错豆面后，错豆面避免独豆；改图与配色后重跑 bot / 门禁 / 台账**。其余正位独豆保留（既有 15 关不动）。
+## 2. What Changes（仅 Stage A：出图预审）
 
-## 2. What Changes
+- 新增提案目录 `games/beads/design/art/proposals/levels-full-derange-regen-20261217/`：
+  - `README.md`：25 关清单、逐关目标（C/N/色比）、候选路径、量化指标、拍板状态（待拍板/待改）
+  - `prompts/<uid>.md`：逐关 Figma AI 提示词与锁定配色 HEX（现有 C 色，面积目标均衡）
+  - `candidates/<uid>-vN.png`：Figma 导出的最终候选矢量图（每关 1 张选定候选）
+  - `candidates/<uid>-vN.stats.json`：`figma-to-bead.py` 量化体检指标（N/C/parts/soloPattern/各色占比/legibility）
+  - `candidates/<uid>-vN-bead.png`：量化后豆面预览图
+  - `contact-sheet.html`：25 关原图 vs 新候选对照（含每色占比条与是否达标徽章）
+- 临时 Figma 导出/迭代稿放 `temp/beads-full-derange-1326/`（不入库）。
+- **不修改** 任何 `games/beads/design/levels/singles/*.json`、台账、`levels-data`、测试、金样、工具或源码。
 
-- `games/beads/design/levels/singles/<25 关 uid>.json`：本地重排目标图既有色块（不改题材、构图对象、N、C、base/palette），使主导色占比 ≤50%；按新 pattern 重建全错豆 `misplaced`（每格均错、每色守恒、错豆面零独豆）；`swaps` 保持 `[]`；重跑 `beads-bot --patch` 写回定价。
-- `games/beads/design/levels/review/face-review.json`：25 关 `status → refined` + 备注；其余 182 关语义不变。
-- `games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`：仅 `pnpm run levels:sync` 生成产物。
-- A00 金样区联动（仅 B1 批 L00001/L00002/L00004）：`games/beads/tests/difficulty.test.ts` 重锚 EXPECT_DI/主序；`powerups-account.test.ts` 108000 次重跑回填；`wxg-t-298-ui-golden.json` 官采重抓；`docs/architecture/ui-architecture-beads.md §12` 登记视觉变更。
-- 其余必要联动测试仅允许重锚硬编码数据，不得放宽断言：`level-flow-quality.test.ts`、`powerup-price-and-calm-mode.test.ts`。
+## 3. 接口、数据与数值契约（Stage A）
 
-## 3. 接口、数据与数值契约
+### 3.1 25 关固定清单（题材/章节/位次不变；C 与 palette 模式不变）
 
-### 3.1 25 关清单与现状（全部需改）
+| 批 | uid | 名称 | 章-位 | base | C | 目标 N（现 N） | 现主色占比 |
+|---|---|---|---|---:|---:|---:|---:|
+| B1 | L00001 | 爱心 | mandala P1 | 19 | 4 | 233 | 52.8% |
+| B1 | L00002 | 小花 | mandala P2 | 27 | 4 | 264 | 58.0% |
+| B1 | L00004 | 太阳帽 | mandala P4 | 30 | 4 | 295 | 60.0% |
+| B1 | L00022 | 棕熊 | A02 P2 | 22 | 4 | 276 | 62.3% |
+| B1 | L00024 | 兔子 | A02 P4 | 24 | 4 | 274 | 62.0% |
+| B2 | L00035 | 海龟 | A03 P6 | 40 | 9 | 555 | 50.1% |
+| B2 | L00042 | 孔雀 | A04 P4 | 25 | 4 | 286 | 68.2% |
+| B2 | L00051 | 蜻蜓 | A05 P4 | 27 | 4 | 275 | 59.6% |
+| B2 | L00058 | 甜甜圈 | A06 P2 | 25 | 5 | 267 | 62.9% |
+| B2 | L00064 | 曲奇 | A06 P8 | 34 | 9 | 499 | 51.5% |
+| B3 | L00067 | 香蕉 | A07 P2 | 28 | 4 | 236 | 61.4% |
+| B3 | L00069 | 草莓 | A07 P4 | 27 | 4 | 266 | 62.8% |
+| B3 | L00075 | 蜡笔盒 | A08 P1 | 26 | 5 | 248 | 58.1% |
+| B3 | L00076 | 橡皮 | A08 P2 | 30 | 4 | 217 | 51.6% |
+| B3 | L00094 | 圣诞树 | A10 P2 | 35 | 5 | 278 | 61.2% |
+| B4 | L00096 | 中国结 | A10 P4 | 31 | 4 | 219 | 50.2% |
+| B4 | L00121 | 月亮 | A13 P2 | 29 | 4 | 257 | 61.1% |
+| B4 | L00132 | 三角龙 | A14 P4 | 25 | 5 | 269 | 59.5% |
+| B4 | L00134 | 霸王龙 | A14 P6 | 42 | 9 | 520 | 51.3% |
+| B4 | L00147 | 玉米 | A16 P1 | 28 | 4 | 246 | 53.3% |
+| B5 | L00150 | 麦穗 | A16 P4 | 34 | 5 | 269 | 65.4% |
+| B5 | L00156 | 棉花糖 | A17 P1 | 26 | 4 | 264 | 62.1% |
+| B5 | L00166 | 沙发 | A18 P2 | 25 | 4 | 255 | 58.8% |
+| B5 | L00176 | 茶壶 | A19 P3 | 33 | 6 | 399 | 51.6% |
+| B5 | L00202 | 披萨 | A22 P2 | 24 | 4 | 278 | 61.5% |
 
-| 批 | uid | 名称 | 章/位 | base | C | N | 当前 F | 错豆率 | 当前主色占比 |
-|---|---|---|---|---:|---:|---:|---:|---:|---:|
-| B1 | L00001 | 爱心 | mandala P1 | 19 | 4 | 233 | 13 | 94.4% | 52.8% |
-| B1 | L00002 | 小花 | mandala P2 | 27 | 4 | 264 | 42 | 84.1% | 58.0% |
-| B1 | L00004 | 太阳帽 | mandala P4 | 30 | 4 | 295 | 59 | 80.0% | 60.0% |
-| B1 | L00022 | 棕熊 | A02 P2 | 22 | 4 | 276 | 68 | 75.4% | 62.3% |
-| B1 | L00024 | 兔子 | A02 P4 | 24 | 4 | 274 | 66 | 75.9% | 62.0% |
-| B2 | L00035 | 海龟 | A03 P6 | 40 | 9 | 555 | 1 | 99.8% | 50.1% |
-| B2 | L00042 | 孔雀 | A04 P4 | 25 | 4 | 286 | 104 | 63.6% | 68.2% |
-| B2 | L00051 | 蜻蜓 | A05 P4 | 27 | 4 | 275 | 53 | 80.7% | 59.6% |
-| B2 | L00058 | 甜甜圈 | A06 P2 | 25 | 5 | 267 | 69 | 74.2% | 62.9% |
-| B2 | L00064 | 曲奇 | A06 P8 | 34 | 9 | 499 | 15 | 97.0% | 51.5% |
-| B3 | L00067 | 香蕉 | A07 P2 | 28 | 4 | 236 | 54 | 77.1% | 61.4% |
-| B3 | L00069 | 草莓 | A07 P4 | 27 | 4 | 266 | 68 | 74.4% | 62.8% |
-| B3 | L00075 | 蜡笔盒 | A08 P1 | 26 | 5 | 248 | 40 | 83.9% | 58.1% |
-| B3 | L00076 | 橡皮 | A08 P2 | 30 | 4 | 217 | 7 | 96.8% | 51.6% |
-| B3 | L00094 | 圣诞树 | A10 P2 | 35 | 5 | 278 | 62 | 77.7% | 61.2% |
-| B4 | L00096 | 中国结 | A10 P4 | 31 | 4 | 219 | 1 | 99.5% | 50.2% |
-| B4 | L00121 | 月亮 | A13 P2 | 29 | 4 | 257 | 57 | 77.8% | 61.1% |
-| B4 | L00132 | 三角龙 | A14 P4 | 25 | 5 | 269 | 51 | 81.0% | 59.5% |
-| B4 | L00134 | 霸王龙 | A14 P6 | 42 | 9 | 520 | 14 | 97.3% | 51.3% |
-| B4 | L00147 | 玉米 | A16 P1 | 28 | 4 | 246 | 16 | 93.5% | 53.3% |
-| B5 | L00150 | 麦穗 | A16 P4 | 34 | 5 | 269 | 83 | 69.1% | 65.4% |
-| B5 | L00156 | 棉花糖 | A17 P1 | 26 | 4 | 264 | 64 | 75.8% | 62.1% |
-| B5 | L00166 | 沙发 | A18 P2 | 25 | 4 | 255 | 45 | 82.4% | 58.8% |
-| B5 | L00176 | 茶壶 | A19 P3 | 33 | 6 | 399 | 13 | 96.7% | 51.6% |
-| B5 | L00202 | 披萨 | A22 P2 | 24 | 4 | 278 | 64 | 77.0% | 61.5% |
+### 3.2 提示词与配色契约（逐关 `<uid>.md`）
 
-### 3.2 目标图（pattern）硬约束
+- **题材不变**：保留原关名/主题与章节风格；允许重新构图与**重新配色**，但必须是可辨认的实体扁平矢量插画。
+- **拓扑/画风**：单一 4 连通主体（`parts=1`）、无悬浮零件；纯平涂矢量为准：无描边、无渐变、无柔光/高光条、无透明/烟雾；特征用 ≥3 格厚实块面。
+- **背景**：纯黑 `#000000`，主体收在画面中央 `76%×74%`，四边留 ≥12% 黑边。
+- **色数与色板**：保持该关现有 `C` 不变（读取该关 `palette`/`paletteCodes` 或 demo 调色板）；从该关当前色板体系内选 C 个色并写明 HEX/色码；禁止新增色板定义/改 palette 文件；T0/T1 任两色 ΔE≥28、全档 ≥22（φ 近色检查口径）。
+- **均匀度硬写进提示词**：明确每个色块面积目标 **单色 15%–35%（主色 ≤35%）**；禁止任何单色超过 40% 设计占比；色块必须是相互嵌合的粗大致密分区（不是孤立小点）。
+- **提示词自检**：`prompt-tier-spec.md §4` 清单逐项列于 `<uid>.md` 末尾（可见实体结构/禁氛围词/拓扑贴合/特征数量厚度/部位绑定 HEX/黑底留白）。
 
-- **不改盘面与色数**：`cols/rows/base` 不变、可填珠数 `N` 不变、已用色字符集合及数量 `C` 不变、`palette` / `paletteCodes` 逐项不变；只允许在既有已用字符间重排颜色，禁止新增色码/新 hex/新色数。
-- **主色占比**：对 pattern 每个色统计可填格数 `count`，必须满足 `2 × max(count) ≤ N`（即主导色 ≤50%；奇数 N 取 `floor(N/2)`）。
-- **视觉可识别**：本地改色，⛔ 不调用外部生图；保持原题材轮廓与章节风格可辨认；改色后正位目标盘不得新增孤立同色 8 邻独豆（本 25 关目标盘正位独豆均应为 0；其余既有 15 关保留不动）。
-- **可读性**：`pattern-legibility` 的 fails 不得比改前新增（允许保持既有 warning；⛔ 调门限 `K-012`）。
+### 3.3 Figma AI + 量化预览契约（每关选定候选）
 
-### 3.3 错豆面（misplaced）硬约束
+1. 在 Figma 草图页用 `generate_vector_illustration` 按 `<uid>.md` 生成矢量草图；`get_screenshot` 导出 PNG（512px 以上）至 `temp/beads-full-derange-1326/`。
+2. 运行 `games/beads/design/ai-workflows/figma-to-bead.py` 量化（`--tier` 按 C 映射：C≤5→0 / 6–8→1 / 9–11→2；`--base <上表>`；`--colors <上表C>`；`--target-n <上表N>`；特征保留按需 `--keep-chars`），输出到提案目录 `candidates/`：
+   - 豆面预览 PNG：`<uid>-vN-bead.png`（供目视）
+   - 量化 JSON：`<uid>-vN.stats.json`（须含 `N/C/base/parts/soloPattern/colorCounts/maxShare/legibility`，可由脚本输出后补字段，但数值必须来自真实量化网格/`pattern-legibility` 的 `analyze/judge`）
+3. 选定候选须同时满足：
+   - `N ∈` 当前档位合法区间（T0 180–300 / T1 300–450 / T2 450–660，按 `gameplay.ts` 真源），且与目标 N 偏差记录在 stats；**`C` 与上表一致**；
+   - `parts === 1`；`soloPattern === 0`（目标盘无 8 邻同色孤点）；
+   - **主色占比 ≤45% 为放行线**（设计目标 ≤40%，提示词目标主色 ≤35%）；`>45%` 必须回 Prompt/改配色重出，不得带入拍板；
+   - `pattern-legibility` `fails` 不高于旧盘基线（能清零更好，允许保留既有 WARN；⛔ 不调门限）；
+   - 目视可辨认原主题、各色块连续厚实、不出现明显噪声/孤立杂点。
+4. 连续失败 ≥3 轮或无法在保持可辨认前提下做到 ≤45%：在 `README.md` 标 `待用户决断` 并写阻塞原因，不硬凑。
 
-- `swaps` 保持 `[]`；全盘 `misplaced` 由新 pattern 确定性构造（可用仓内既有 `derangeCell` 甲档或 `/tmp` 本地搜解脚本，不要求入库新工具）。
-- **全错豆**：每个可填格满足 `misplaced[r][c] !== pattern[r][c]` ⇒ `M = N`、`F = 0`、错豆率 100%。
-- **每色守恒（K-222）**：`misplaced` 每色珠数与 `pattern` 完全相同，`.x` 掩码逐格一致。
-- **错豆面零独豆**：错豆盘每颗可填珠在 8 邻域内至少有 1 颗同色珠；`level-face-review` 的 `marks.solo.length === 0`。
-- 必须可通关：`beads-bot` `cleared === true`。
+### 3.4 对照预览与交付
 
-### 3.4 生成产物与数值联动
-
-- 每关改后运行（⛔ 旧 ts-js-resolve 写法已过期）：
-  ```bash
-  node --experimental-transform-types --import=./games/beads/design/forensics/g3/g3-hooks.mjs \
-    tools/scripts/beads-bot.ts games/beads/design/levels/singles/<uid>.json --patch
-  ```
-- `C/N` 不变 ⇒ 档位与心流档不变；`levels:sync` 硬门禁（含 ⑥ 无并列、⑫ 章内跃迁）必须全过；既有 WARN 不升级为硬红。
-- 台账：25 关置 `refined`，note 追加 `【全错豆改造 2026-12-17】主色 a%→b%；M=N/F=0；错豆独豆 0；time A→Bs`；⛔ 改动其他 182 关记录。
-- B1 批 A00 金样联动：L00001/2/4 改色后按 §6 场景重锚 `difficulty.test.ts`、`powerups-account.test.ts`（108000 次同口径重跑）、`ui-golden` 官采重抓、`docs/architecture/ui-architecture-beads.md` 视觉变更登记（sha/total 必须来自官采，禁手改）。
+- `contact-sheet.html`（自包含、离线可开）逐关展示：原目标盘 vs 新候选图/豆面预览；标注 `uid/名称/章-位/C/N/主色占比 前→后/parts/soloPattern/legibility/状态`；支持按状态筛选（全部/达标/待决断）。
+- `README.md` 顶部汇总：25 关达标数、待决断清单、总览图路径、用户拍板栏位（待填）。
+- **硬门**：交付后必须停下请用户拍板；未经用户明确确认，不得进入写盘中关卡/生成全错豆/bot/台账/测试/金样（Stage B 另开单）。
 
 ## 4. 文件变更白名单（Hard Whitelist）
 
 ### 允许新增
-- `production/specs/beads-level-full-derange/` 下由执行端回填的审阅/证据文件（如需；临时脚本放 `/tmp` 不入库）
+- `games/beads/design/art/proposals/levels-full-derange-regen-20261217/**`（README、prompts、candidates 选定候选 PNG/JSON/豆面预览、contact-sheet.html）
+- `temp/beads-full-derange-1326/**`（临时 Figma 导出/迭代稿，不入库）
 
 ### 允许修改
-- `games/beads/design/levels/singles/L00001.json`、`L00002.json`、`L00004.json`、`L00022.json`、`L00024.json`、`L00035.json`、`L00042.json`、`L00051.json`、`L00058.json`、`L00064.json`、`L00067.json`、`L00069.json`、`L00075.json`、`L00076.json`、`L00094.json`、`L00096.json`、`L00121.json`、`L00132.json`、`L00134.json`、`L00147.json`、`L00150.json`、`L00156.json`、`L00166.json`、`L00176.json`、`L00202.json`（仅此 25 关）
-- `games/beads/design/levels/review/face-review.json`（仅上述 25 关 ledger 记录）
-- `games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`（仅 levels:sync 产物）
-- `games/beads/design/levels/chapters/*.json`（仅 levels:sync 自动写入时；预期无变化）
-- `games/beads/tests/difficulty.test.ts`、`powerups-account.test.ts`、`level-flow-quality.test.ts`、`powerup-price-and-calm-mode.test.ts`（仅重锚硬编码预期/计数，⛔ 放宽断言）
-- `games/beads/tests/__fixtures__/wxg-t-298-ui-golden.json`（仅官采重抓）
-- `docs/architecture/ui-architecture-beads.md`（仅 §12 视觉变更登记行）
 - `production/specs/beads-level-full-derange/tasks.md`、`checklist.md`
-- `production/TASKS.md`、`production/TASKS-DETAIL.md`（仅 `WXG-T-1326` 状态回填）
+- `production/TASKS.md`、`production/TASKS-DETAIL.md`（仅 `WXG-T-1326` 进度/状态回填）
 
 ### 明确禁止触碰
-- ⛔ 其他 182 关 `singles/*.json`（含其余既有正位独豆关、L00129）
-- ⛔ `systems-index.md §3` / 冻结常量 / `COLOR_TIER_MAX_C` / palette specs / 门禁阈值
-- ⛔ `tools/scripts/**` 新增或修改；`games/beads/src/**` 业务代码（除 levels:sync 生成物）；`packages/framework/**`
-- ⛔ 任何 `.scene` / `.prefab` / `.meta`
-- ⛔ `games/breakout/**`、`games/beads/cocos/settings/**` 等无关目录
-- ⛔ 手工编辑金样 sha、手改 `levels-data.ts`、`Math.random()`
+- ⛔ `games/beads/design/levels/singles/*.json`、`chapters/*.json`、`manifest.json`、`review/face-review.json`
+- ⛔ `games/beads/src/**`（含 `levels-data.ts`）、`cocos/**`、`packages/framework/**`、`tools/scripts/**`
+- ⛔ 测试、金样夹具、`ui-architecture-beads.md`、`systems-index.md`、`levels-spec.md`、`prompt-tier-spec.md`、`pattern-legibility.md`、任何门限/冻结常量
+- ⛔ `games/breakout/**`、`.scene/.prefab/.meta`、Token Plan 台账（未走管线 A）
+- ⛔ `Math.random()`、外部生图 API、手工改 stats/假图充数
 
-## 5. Out of Scope（明确不做）
+## 5. Out of Scope
 
-- ❌ 不修其余 15 关既有正位独豆；不改任何关的题材、构图对象、盘面尺寸、N、C、palette/base。
-- ❌ 不改档位/色带/时长/门禁阈值；不新增调色板 spec 或外部生图。
-- ❌ 不处理其他错豆盘独豆关卡（仅 25 关改造后错豆面要求零独豆）。
-- ❌ 不新增游戏功能/UI；不碰其他游戏与编辑器产物。
+- ❌ 本单不写任何关卡 JSON、不跑 `levels:sync`/`beads-bot`、不改台账/测试/金样。
+- ❌ 不做全错豆面生成、独豆修复、重定价、门禁与回归测试（待用户拍板新图后另开 Stage B 交接单）。
+- ❌ 不调整色带/档位/N 区间/时长上限/可读性门限；不改其他 182 关任何内容；不修其它既有正位独豆。
+- ❌ 不新增游戏功能、UI、音效或调色板 spec。
 
 ## 6. 验收场景（WHEN / THEN）
 
-### Scenario: 正常主路径（25 关全改造）
-- **WHEN** 25 关按 B1–B5 逐批完成改色、全错豆重建、bot 重定价、levels:sync 后。
-- **THEN** 每关 `2×maxColorCount ≤ N`、`M=N/F=0`、`misplaced` 每色守恒、`marks.solo.length=0`、`marks.soloPattern.length=0`、`cleared=true`；审阅页统计 `notFull=0`、`lowRatio=0`、`tierViol=0`、`heartDev=0`、`soloPattern=15`（其余 15 关保留）。
+### Scenario: 正常主路径（25 关出图预审可拍板）
+- **WHEN** 25 关 prompts、选定候选图、量化 stats、豆面预览与 contact-sheet 全部产出。
+- **THEN** 每关有 1 份 `prompts/<uid>.md`+候选 PNG+stats+豆面预览；25 关 `C` 与清单一致、`N` 在档位区间、`parts=1`、`soloPattern=0`、`maxShare≤45%`、`legibility fails` 不新增；contact-sheet 可离线查看且含全部指标与前后对照；工作树中 `singles/*.json`、测试、台账、`levels-data` 零改动；`README.md` 标注「待用户拍板」。
 
 ### Scenario: 边界值
-- **WHEN** 某关主色数恰好等于 `N/2`（或奇数 N 的 `floor(N/2)`）。
-- **THEN** 判为允许（`2×max ≤ N`）；仍须 M=N/F=0 且错豆面零独豆；不得把恰好 50% 误判为超限。
+- **WHEN** 候选量化后主色占比恰好 45%，或 N 恰好落在档位上下界。
+- **THEN** 45% 与合法边界均判通过并记录实测；45.1% 判不达标必须重出；N 越界必须重出不得放宽区间。
 
-### Scenario: 异常 / 不可解状态
-- **WHEN** 某关在保持轮廓识别/不增 legibility fail/不增硬门禁错误前提下，无法同时满足 `max≤50%`、全错豆与零独豆。
-- **THEN** 不写回半成品，台账该关标 `issue` 并写明阻塞原因，立即停下上报用户决断；不得放宽契约或偷偷跳过。
+### Scenario: 异常 / 不可解
+- **WHEN** Cursor 中 Figma MCP 工具不可用，或某关连续多轮仍无法在可辨认前提下满足 `maxShare≤45%`/`soloPattern=0`。
+- **THEN** 不伪造候选/指标，不修改白名单外文件；在 `README.md` 记录阻塞原因与已试版本，停止并回报用户决断。
 
-### Scenario: 联动不回归
-- **WHEN** B1 批 A00 三关改色后执行官方重锚/官采，最终执行全量门禁。
-- **THEN** `pnpm run levels:sync`（硬闸）与 `pnpm run verify` 27/27 PASS；B1 金样官采两遍确定；其他 182 关数据逐字节不变；其余测试仅重锚数据未削弱断言；`git ls-remote origin develop` 与目标提交一致。
+### Scenario: 拍板门（禁止越权）
+- **WHEN** Stage A 自检完成。
+- **THEN** 执行端停下并输出交接卡与 contact-sheet 路径，等待用户拍板；不得自行把候选写入 `singles` 或启动 Stage B。

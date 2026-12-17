@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "2790354e3d17c5053a447ae558a36ac422616a422549e54cc0cbb08535e0f120",
+      "sha256": "53ab380ba45caf7c665d586362298f1844f73b2fd264e4a9084164bdc8f95f50",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 623503 17241 normal",
+          "summary": "1 production/TASKS-DETAIL.md 623575 17240 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "e2de8a4cb877c8402e92e2c7a4db76df3e21d1f3bf453528decdf358dcecc1d4",
+      "sha256": "b4f36eeb74eef123ba342865a8f358bccec13c3732a2ddfbdf47bc281386ca5b",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 598 行 / 191859 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 598 行 / 191909 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17241 行 / 623503 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17240 行 / 623575 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17242 · §WXG-T-1315=17076+11 · §WXG-",
+          "tokens": 129,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17241 · §WXG-T-1315=17076+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -82241,17 +82241,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 623503,
-      "lines": 17241,
-      "sha256": "89eb9f4e0fb64f97aa62cb48bedc82d47e21db91730317a85376136b3b2057df",
+      "tokens": 623575,
+      "lines": 17240,
+      "sha256": "1e6a0b4659c4c6eb9308d0745a91016d9f819f7faab60ad95c7e0548a1928ff0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17242,
-          "tokens": 623486,
+          "endLine": 17241,
+          "tokens": 623558,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103396,8 +103396,8 @@
           "anchor": "§WXG-T-1325",
           "level": 2,
           "startLine": 17215,
-          "endLine": 17231,
-          "tokens": 3311,
+          "endLine": 17232,
+          "tokens": 3312,
           "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：🔄 待收尾（2026-12-17）——R0",
           "keywords": [
             "WXG",
@@ -103408,21 +103408,23 @@
         {
           "anchor": "§WXG-T-1326",
           "level": 2,
-          "startLine": 17232,
-          "endLine": 17242,
-          "tokens": 501,
-          "summary": "名称：25 关主色占比≤50%全错豆改造批 · 状态：🔄 规划就绪（2026-12-17）",
+          "startLine": 17233,
+          "endLine": 17241,
+          "tokens": 573,
+          "summary": "名称：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· 状态：🔄 规划就绪（v2 修订 20",
           "keywords": [
-            "WXG"
+            "WXG",
+            "Figma",
+            "Stage"
           ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 191859,
+      "tokens": 191909,
       "lines": 598,
-      "sha256": "499b0a749d499887e6197e41d8ed07393dfeb7007ad7cc3de5822aa565723229",
+      "sha256": "f3940bac101c9d830843ca250a3a0bbb46801f57a9b94431d3760b79d33b613a",
       "tier": "hot",
       "sections": [
         {
@@ -103430,7 +103432,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 599,
-          "tokens": 191851,
+          "tokens": 191900,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -141197,25 +141199,25 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/checklist.md",
-      "tokens": 819,
-      "lines": 40,
-      "sha256": "421510095a525c98300a7f8c4adf247bd52b11af436529d33df16224fbe7205c",
+      "tokens": 907,
+      "lines": 39,
+      "sha256": "920f3de34b11d5a2c5f315fc9c6105bb4118b1c5de5a007035a3fc7c3246b7c9",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§Checklist: 25 关主色占比 ≤50% 全错豆改造",
+          "anchor": "§Checklist: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 41,
-          "tokens": 803,
+          "endLine": 40,
+          "tokens": 883,
           "summary": "关联：production/specs/beads-level-full-derange/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
+            "Figma",
+            "Stage",
             "production",
             "specs",
-            "beads",
-            "level",
-            "full"
+            "beads"
           ]
         },
         {
@@ -141223,208 +141225,207 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 228,
-          "summary": "[ ] 仅修改 spec.md §4 白名单内 25 关 singles/*.json，其余 182 关逐字节未变",
+          "tokens": 365,
+          "summary": "[ ] 只新增提案目录 levels-full-derange-regen-20261217/ 与 temp/beads",
           "keywords": [
-            "§4",
-            "spec",
-            "singles",
-            "json",
-            "契约与白名单"
+            "levels",
+            "full",
+            "derange",
+            "regen",
+            "temp",
+            "beads"
           ]
         },
         {
-          "anchor": "§2 工程红线（L1–L5 与数据驱动）",
+          "anchor": "§2 工程红线（L1–L5）",
           "level": 2,
           "startLine": 16,
           "endLine": 21,
-          "tokens": 97,
+          "tokens": 76,
           "summary": "[ ] L1：未编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
             "meta",
-            "工程红线",
-            "与数据驱动"
+            "工程红线"
           ]
         },
         {
-          "anchor": "§3 测试覆盖与自动化门禁",
+          "anchor": "§3 自动化门禁与自检",
           "level": 2,
           "startLine": 22,
-          "endLine": 29,
-          "tokens": 155,
-          "summary": "[ ] pnpm run levels:sync 通过（硬门禁⑥/⑫等无新增；既有 WARN 不升级硬红）",
+          "endLine": 28,
+          "tokens": 89,
+          "summary": "[ ] 逐批 stats 不变量脚本检查通过（25/25 均有记录）",
           "keywords": [
-            "pnpm",
-            "run",
-            "levels",
-            "sync",
-            "WARN",
-            "测试覆盖与自"
+            "stats",
+            "自动化门禁与",
+            "自检"
           ]
         },
         {
-          "anchor": "§4 视觉 / 金样本 / 镜像",
+          "anchor": "§4 视觉 / 预览产物",
           "level": 2,
-          "startLine": 30,
-          "endLine": 35,
-          "tokens": 119,
-          "summary": "[ ] B1 批 A00 改色后已用官方脚本重抓 wxg-t-298-ui-golden.json（两遍确定性，禁手改 ",
+          "startLine": 29,
+          "endLine": 34,
+          "tokens": 139,
+          "summary": "[ ] contact-sheet.html 自包含离线可开，覆盖 25 关原图 vs 新候选 + 豆面预览 + 主色占",
           "keywords": [
-            "A00",
-            "wxg",
-            "golden",
-            "json",
+            "contact",
+            "sheet",
+            "html",
             "视觉",
-            "金样本"
+            "预览产物"
           ]
         },
         {
-          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "anchor": "§5 收尾闭环（Stage A，等待拍板）",
           "level": 2,
-          "startLine": 36,
-          "endLine": 41,
-          "tokens": 118,
-          "summary": "[ ] 审阅页重生成：notFull=0、lowRatio=0、tierViol=0、heartDev=0、soloPa",
+          "startLine": 35,
+          "endLine": 40,
+          "tokens": 132,
+          "summary": "[ ] 本交接包 tasks.md 已勾选完成项，checklist.md 已回填",
           "keywords": [
-            "PASS",
-            "notFull",
-            "lowRatio",
-            "tierViol",
-            "heartDev",
-            "soloPa"
+            "Stage",
+            "tasks",
+            "checklist",
+            "收尾闭环",
+            "等待拍板"
           ]
         }
       ]
     },
     {
       "path": "production/specs/beads-level-full-derange/spec.md",
-      "tokens": 3137,
-      "lines": 134,
-      "sha256": "9edb8364fcdc46199e1fa0a9f63fc3560907cc811ac082fe844a6852fdbbdca6",
+      "tokens": 3319,
+      "lines": 136,
+      "sha256": "b0cc7dc7fb89cc6fac697f38f212882d2f5d16258b767d4d84ef7672779895bc",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§25 关主色占比 ≤50% 全错豆改造 Spec",
+          "anchor": "§25 关非全错豆重新生图配色预审批 Spec（Figma AI 路线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 135,
-          "tokens": 3122,
+          "endLine": 137,
+          "tokens": 3296,
           "summary": "Feature: beads-level-full-derange",
           "keywords": [
             "Spec",
+            "Figma",
             "Feature",
             "beads",
             "level",
-            "full",
-            "derange"
+            "full"
           ]
         },
         {
-          "anchor": "§1 Why",
+          "anchor": "§1 Why & 方案修订",
           "level": 2,
-          "startLine": 15,
-          "endLine": 20,
-          "tokens": 200,
-          "summary": "现池 207 关中有 25 关非全错豆（F = N - M > 0，其中 19 关错豆率 <95%）。逐关核算已确认：这",
+          "startLine": 17,
+          "endLine": 22,
+          "tokens": 178,
+          "summary": "现池 25 关非全错豆（F=N−M>0，19 关错豆率 <95%），根因是单一主导色占比 50.1%–68.2% > 5",
           "keywords": [
-            "Why"
+            "Why",
+            "方案修订"
           ]
         },
         {
-          "anchor": "§2 What Changes",
+          "anchor": "§2 What Changes（仅 Stage A：出图预审）",
           "level": 2,
-          "startLine": 21,
-          "endLine": 28,
-          "tokens": 304,
-          "summary": "games/beads/design/levels/singles/<25 关 uid>.json：本地重排目标图既有色",
+          "startLine": 23,
+          "endLine": 34,
+          "tokens": 278,
+          "summary": "新增提案目录 games/beads/design/art/proposals/levels-full-derange-",
           "keywords": [
             "What",
             "Changes",
+            "Stage",
             "games",
             "beads",
-            "design",
-            "levels"
+            "design"
           ]
         },
         {
-          "anchor": "§3 接口、数据与数值契约",
+          "anchor": "§3 接口、数据与数值契约（Stage A）",
           "level": 2,
-          "startLine": 29,
-          "endLine": 86,
-          "tokens": 1238,
+          "startLine": 35,
+          "endLine": 95,
+          "tokens": 1490,
           "summary": "",
           "keywords": [
+            "Stage",
             "接口",
             "数据与数值契"
           ]
         },
         {
-          "anchor": "§3.1 25 关清单与现状（全部需改）",
+          "anchor": "§3.1 25 关固定清单（题材/章节/位次不变；C 与 palette 模式不变）",
           "level": 3,
-          "startLine": 31,
-          "endLine": 60,
-          "tokens": 500,
-          "summary": "B1 L00001 爱心 mandala P1 19 4 233 13 94.4% 52.8%",
+          "startLine": 37,
+          "endLine": 66,
+          "tokens": 415,
+          "summary": "B1 L00001 爱心 mandala P1 19 4 233 52.8%",
           "keywords": [
+            "palette",
             "L00001",
             "mandala",
-            "关清单与现状",
-            "全部需改"
+            "关固定清单",
+            "题材",
+            "章节"
           ]
         },
         {
-          "anchor": "§3.2 目标图（pattern）硬约束",
+          "anchor": "§3.2 提示词与配色契约（逐关 `<uid>.md`）",
           "level": 3,
-          "startLine": 61,
-          "endLine": 67,
-          "tokens": 252,
-          "summary": "不改盘面与色数：cols/rows/base 不变、可填珠数 N 不变、已用色字符集合及数量 C 不变、palette ",
-          "keywords": [
-            "pattern",
-            "cols",
-            "rows",
-            "base",
-            "palette",
-            "目标图"
-          ]
-        },
-        {
-          "anchor": "§3.3 错豆面（misplaced）硬约束",
-          "level": 3,
-          "startLine": 68,
+          "startLine": 67,
           "endLine": 75,
-          "tokens": 181,
-          "summary": "swaps 保持 []；全盘 misplaced 由新 pattern 确定性构造（可用仓内既有 derangeCell",
+          "tokens": 369,
+          "summary": "题材不变：保留原关名/主题与章节风格；允许重新构图与重新配色，但必须是可辨认的实体扁平矢量插画。",
           "keywords": [
-            "misplaced",
-            "swaps",
-            "pattern",
-            "derangeCell",
-            "错豆面",
-            "硬约束"
+            "<uid>.md",
+            "uid",
+            "提示词与配色",
+            "契约",
+            "逐关"
           ]
         },
         {
-          "anchor": "§3.4 生成产物与数值联动",
+          "anchor": "§3.3 Figma AI + 量化预览契约（每关选定候选）",
           "level": 3,
           "startLine": 76,
-          "endLine": 86,
-          "tokens": 254,
-          "summary": "每关改后运行（⛔ 旧 ts-js-resolve 写法已过期）：",
+          "endLine": 89,
+          "tokens": 460,
+          "summary": "1. 在 Figma 草图页用 generate_vector_illustration 按 <uid>.md 生成矢量",
           "keywords": [
-            "resolve",
-            "生成产物与数",
-            "值联动"
+            "Figma",
+            "generate_vector_illustration",
+            "uid",
+            "量化预览契约",
+            "每关选定候选"
+          ]
+        },
+        {
+          "anchor": "§3.4 对照预览与交付",
+          "level": 3,
+          "startLine": 90,
+          "endLine": 95,
+          "tokens": 174,
+          "summary": "contact-sheet.html（自包含、离线可开）逐关展示：原目标盘 vs 新候选图/豆面预览；标注 uid/名称",
+          "keywords": [
+            "contact",
+            "sheet",
+            "html",
+            "uid",
+            "对照预览与交"
           ]
         },
         {
           "anchor": "§4 文件变更白名单（Hard Whitelist）",
           "level": 2,
-          "startLine": 87,
-          "endLine": 110,
-          "tokens": 551,
+          "startLine": 96,
+          "endLine": 112,
+          "tokens": 286,
           "summary": "",
           "keywords": [
             "Hard",
@@ -141435,10 +141436,26 @@
         {
           "anchor": "§允许新增",
           "level": 3,
-          "startLine": 89,
-          "endLine": 91,
-          "tokens": 42,
-          "summary": "production/specs/beads-level-full-derange/ 下由执行端回填的审阅/证据文件（如",
+          "startLine": 98,
+          "endLine": 101,
+          "tokens": 69,
+          "summary": "games/beads/design/art/proposals/levels-full-derange-regen-2",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "proposals",
+            "levels"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 102,
+          "endLine": 105,
+          "tokens": 45,
+          "summary": "production/specs/beads-level-full-derange/tasks.md、checklist",
           "keywords": [
             "production",
             "specs",
@@ -141449,56 +141466,43 @@
           ]
         },
         {
-          "anchor": "§允许修改",
+          "anchor": "§明确禁止触碰",
           "level": 3,
-          "startLine": 92,
-          "endLine": 102,
-          "tokens": 351,
-          "summary": "games/beads/design/levels/singles/L00001.json、L00002.json、L0",
+          "startLine": 106,
+          "endLine": 112,
+          "tokens": 154,
+          "summary": "⛔ games/beads/design/levels/singles/*.json、chapters/*.json、m",
           "keywords": [
             "games",
             "beads",
             "design",
             "levels",
             "singles",
-            "L00001"
+            "json"
           ]
         },
         {
-          "anchor": "§明确禁止触碰",
-          "level": 3,
-          "startLine": 103,
-          "endLine": 110,
-          "tokens": 140,
-          "summary": "⛔ 其他 182 关 singles/*.json（含其余既有正位独豆关、L00129）",
-          "keywords": [
-            "singles",
-            "json",
-            "L00129",
-            "明确禁止触碰"
-          ]
-        },
-        {
-          "anchor": "§5 Out of Scope（明确不做）",
+          "anchor": "§5 Out of Scope",
           "level": 2,
-          "startLine": 111,
-          "endLine": 117,
-          "tokens": 123,
-          "summary": "❌ 不修其余 15 关既有正位独豆；不改任何关的题材、构图对象、盘面尺寸、N、C、palette/base。",
+          "startLine": 113,
+          "endLine": 119,
+          "tokens": 140,
+          "summary": "❌ 本单不写任何关卡 JSON、不跑 levels:sync/beads-bot、不改台账/测试/金样。",
           "keywords": [
             "Out",
             "Scope",
-            "palette",
-            "base",
-            "明确不做"
+            "JSON",
+            "levels",
+            "sync",
+            "beads"
           ]
         },
         {
           "anchor": "§6 验收场景（WHEN / THEN）",
           "level": 2,
-          "startLine": 118,
-          "endLine": 135,
-          "tokens": 412,
+          "startLine": 120,
+          "endLine": 137,
+          "tokens": 415,
           "summary": "",
           "keywords": [
             "WHEN",
@@ -141507,102 +141511,99 @@
           ]
         },
         {
-          "anchor": "§Scenario: 正常主路径（25 关全改造）",
+          "anchor": "§Scenario: 正常主路径（25 关出图预审可拍板）",
           "level": 3,
-          "startLine": 120,
-          "endLine": 123,
-          "tokens": 107,
-          "summary": "WHEN 25 关按 B1–B5 逐批完成改色、全错豆重建、bot 重定价、levels:sync 后。",
+          "startLine": 122,
+          "endLine": 125,
+          "tokens": 149,
+          "summary": "WHEN 25 关 prompts、选定候选图、量化 stats、豆面预览与 contact-sheet 全部产出。",
           "keywords": [
             "Scenario",
             "WHEN",
-            "bot",
-            "levels",
-            "sync",
-            "正常主路径"
+            "prompts",
+            "stats",
+            "contact",
+            "sheet"
           ]
         },
         {
           "anchor": "§Scenario: 边界值",
           "level": 3,
-          "startLine": 124,
-          "endLine": 127,
-          "tokens": 63,
-          "summary": "WHEN 某关主色数恰好等于 N/2（或奇数 N 的 floor(N/2)）。",
+          "startLine": 126,
+          "endLine": 129,
+          "tokens": 71,
+          "summary": "WHEN 候选量化后主色占比恰好 45%，或 N 恰好落在档位上下界。",
           "keywords": [
             "Scenario",
             "WHEN",
-            "floor",
             "边界值"
           ]
         },
         {
-          "anchor": "§Scenario: 异常 / 不可解状态",
+          "anchor": "§Scenario: 异常 / 不可解",
           "level": 3,
-          "startLine": 128,
-          "endLine": 131,
-          "tokens": 96,
-          "summary": "WHEN 某关在保持轮廓识别/不增 legibility fail/不增硬门禁错误前提下，无法同时满足 max≤50%、",
+          "startLine": 130,
+          "endLine": 133,
+          "tokens": 90,
+          "summary": "WHEN Cursor 中 Figma MCP 工具不可用，或某关连续多轮仍无法在可辨认前提下满足 maxShare≤4",
           "keywords": [
             "Scenario",
             "WHEN",
-            "legibility",
-            "fail",
-            "max",
-            "异常"
+            "Cursor",
+            "Figma",
+            "MCP",
+            "maxShare"
           ]
         },
         {
-          "anchor": "§Scenario: 联动不回归",
+          "anchor": "§Scenario: 拍板门（禁止越权）",
           "level": 3,
-          "startLine": 132,
-          "endLine": 135,
-          "tokens": 104,
-          "summary": "WHEN B1 批 A00 三关改色后执行官方重锚/官采，最终执行全量门禁。",
+          "startLine": 134,
+          "endLine": 137,
+          "tokens": 57,
+          "summary": "WHEN Stage A 自检完成。",
           "keywords": [
             "Scenario",
             "WHEN",
-            "A00",
-            "联动不回归"
+            "Stage",
+            "拍板门",
+            "禁止越权"
           ]
         }
       ]
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 2638,
-      "lines": 102,
-      "sha256": "40b62f11782646e20f8db028626ef88408783fcbc4479d3d6fc86f6df667a089",
+      "tokens": 2682,
+      "lines": 100,
+      "sha256": "ed7317f8918791bafc83410da4333bc5b69c817ce0a95974d19f00fd2531bb68",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§Tasks: 25 关主色占比 ≤50% 全错豆改造",
+          "anchor": "§Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 103,
-          "tokens": 2623,
+          "endLine": 101,
+          "tokens": 2659,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
+            "Figma",
+            "Stage",
             "Spec",
             "production",
-            "specs",
-            "beads",
-            "level"
+            "specs"
           ]
         },
         {
-          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "anchor": "§执行端启动指令（复制到 Cursor）",
           "level": 2,
           "startLine": 5,
-          "endLine": 14,
-          "tokens": 267,
+          "endLine": 15,
+          "tokens": 344,
           "summary": "",
           "keywords": [
-            "Trae",
-            "Qoder",
             "Cursor",
-            "CodeBuddy",
             "执行端启动指",
             "复制到"
           ]
@@ -141610,35 +141611,33 @@
         {
           "anchor": "§Tasks",
           "level": 2,
-          "startLine": 15,
+          "startLine": 16,
           "endLine": 87,
-          "tokens": 2107,
-          "summary": "[ ] Task 1: 基线侦察与验收脚本（只读 + /tmp 临时脚本）",
+          "tokens": 2089,
+          "summary": "[ ] Task 1: 基线侦察与提案目录初始化",
           "keywords": [
             "Tasks",
-            "Task",
-            "tmp"
+            "Task"
           ]
         },
         {
           "anchor": "§Task Dependencies",
           "level": 2,
           "startLine": 88,
-          "endLine": 94,
-          "tokens": 95,
-          "summary": "Task 2 depends on Task 1",
+          "endLine": 93,
+          "tokens": 81,
+          "summary": "Task 2–6 依次依赖 Task 1；每批之间不共享文件（可串行）",
           "keywords": [
             "Task",
-            "Dependencies",
-            "depends"
+            "Dependencies"
           ]
         },
         {
           "anchor": "§Review Fix Queue",
           "level": 2,
-          "startLine": 95,
-          "endLine": 103,
-          "tokens": 95,
+          "startLine": 94,
+          "endLine": 101,
+          "tokens": 89,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",
