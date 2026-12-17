@@ -35402,6 +35402,46 @@
       ]
     },
     {
+      "path": "games/beads/design/levels/review/r4-regen-brief2.md",
+      "tokens": 768,
+      "lines": 27,
+      "sha256": "479a86702b6117af666be82404728909292b0bb69b3abae92d8a4a292eca7bd1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R4 生图补充交接单（余 4 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 743,
+          "summary": "承接 r4-regen-brief.md（13 关批已完成 9 关，盲审第十二轮 CONCERNS 收口 53320ff",
+          "keywords": [
+            "WXG",
+            "regen",
+            "brief",
+            "CONCERNS",
+            "生图补充交接",
+            "用户"
+          ]
+        },
+        {
+          "anchor": "§联动提醒（执行端写回后）",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 28,
+          "tokens": 228,
+          "summary": "1. 四关均非 A00 金样关、均在 ui-golden 官采视口外（>L00018）⇒ 不触发四件套夹具重录；",
+          "keywords": [
+            "A00",
+            "golden",
+            "L00018",
+            "联动提醒",
+            "执行端写回后"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
