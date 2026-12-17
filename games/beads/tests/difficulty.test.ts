@@ -34,10 +34,11 @@ const UID_BY_ORDER = new Map<number, string>(MANIFEST.entries.map((e) => [e.orde
 const withUid = <T extends { id: number }>(lv: T) => ({ ...lv, uid: UID_BY_ORDER.get(lv.id) });
 
 /** 方案 C 主序主键逐值（WXG-T-997 重锚，由 `difficultyOf` 真源实测；
- *  WXG-T-1324 C1 精修批 L3/L5 豆面重绘后按真源重录）。
+ *  WXG-T-1324 C1 精修批 L3/L5 豆面重绘后按真源重录；
+ *  WXG-T-1325 R2 精修再绘（L3 对称五角星 104 珠 / L5 16×16 苹果 138 珠）后再按真源重录）。
  *  形态 = tier×1e12 + N×1e8 + C×1e4 + G(12)；⛔ 不是旧 DI 分数，不回改 §5.1 史证表。 */
 const EXPECT_DI: Record<number, number> = {
-    1: 10200030008, 2: 17100040016, 3: 9000030009, 4: 15800040007, 5: 10300040012,
+    1: 10200030008, 2: 17100040016, 3: 10400030010, 4: 15800040007, 5: 13800040011,
     6: 21600030019, 7: 13400040014, 8: 19600040017, 9: 2044800060041,
 };
 interface PoolLevel {
@@ -85,9 +86,9 @@ describe('方案 C · 验收① 第一章 9 关主序逐值复现', () => {
         expect(drift).toEqual([]);
     });
 
-    it('主序升序序列 = L3→L1→L5→L7→L4→L2→L8→L6→L9（分析参照，非运行时墙序；WXG-T-1325 R1 重绘后重录）', () => {
+    it('主序升序序列 = L1→L3→L7→L5→L4→L2→L8→L6→L9（分析参照，非运行时墙序；WXG-T-1325 R2 重绘后重录）', () => {
         const order = [...pool].sort((a, b) => a.di - b.di || a.id - b.id).map((p) => p.id);
-        expect(order).toEqual([3, 1, 5, 7, 4, 2, 8, 6, 9]);
+        expect(order).toEqual([1, 3, 7, 5, 4, 2, 8, 6, 9]);
     });
 
     it('主序与 steps 脱钩：手改 steps 逐位不变，秩相关不得退化为同轴（⛔ 不改判据凑绿）', () => {
