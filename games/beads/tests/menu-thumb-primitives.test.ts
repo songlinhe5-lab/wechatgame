@@ -438,8 +438,8 @@ describe('[T-613] 完整豆面档（盘面真实 rows×cols 逐珠，用户令�
         for (const c of blocks) {
             expect(c.w).toBeCloseTo(block, 6);
         }
-        // 常规关（pitch ≥ BEAD_GAP×2）恒走 BEAD_GAP 支路 ⇒ 块边不漂移（L3）
-        expect(fullGeo(LEVELS[2]!, SLOT_W, SLOT_H).block).toBeCloseTo(fullGeo(LEVELS[2]!, SLOT_W, SLOT_H).pitch - BEAD_GAP, 9);
+        // 常规关（pitch ≥ BEAD_GAP×2）恒走 BEAD_GAP 支路 ⇒ 块边不漂移（L3 换 22×22 后入压缩区，改 L1 守此腿；WXG-T-1325 R3）
+        expect(fullGeo(LEVELS[0]!, SLOT_W, SLOT_H).block).toBeCloseTo(fullGeo(LEVELS[0]!, SLOT_W, SLOT_H).pitch - BEAD_GAP, 9);
     });
 });
 
