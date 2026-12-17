@@ -35305,6 +35305,63 @@
       ]
     },
     {
+      "path": "games/beads/design/levels/review/r3-regen-brief.md",
+      "tokens": 854,
+      "lines": 28,
+      "sha256": "9db4415a54aee0671944ffd35265a5506a211da864276cf982e1791e1bdbd430",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R3 生图交接单（4 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 29,
+          "tokens": 833,
+          "summary": "执行端：用户在别的 IDE（Cursor 等）按 production/specs/beads-level-face-r",
+          "keywords": [
+            "WXG",
+            "IDE",
+            "Cursor",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§生图提示词要点（供 Figma `AI拼豆图库` 3 变体）",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 22,
+          "tokens": 207,
+          "summary": "L00066 桃子：正面一颗大桃，心形轮廓 + 顶部凹陷 + 中线沟纹，粉红渐变果身 + 深红阴影 + 一片绿叶短果柄；",
+          "keywords": [
+            "AI拼豆图库",
+            "Figma",
+            "L00066",
+            "生图提示词要",
+            "拼豆图库",
+            "变体"
+          ]
+        },
+        {
+          "anchor": "§联动提醒（执行端写回后）",
+          "level": 2,
+          "startLine": 23,
+          "endLine": 29,
+          "tokens": 160,
+          "summary": "1. L00066/L00107/L00111/L00120 均非 A00 金样关 ⇒ 不触发 difficulty/p",
+          "keywords": [
+            "L00066",
+            "L00107",
+            "L00111",
+            "L00120",
+            "A00",
+            "difficulty"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
