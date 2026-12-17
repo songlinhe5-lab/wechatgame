@@ -35362,6 +35362,46 @@
       ]
     },
     {
+      "path": "games/beads/design/levels/review/r4-regen-brief.md",
+      "tokens": 1233,
+      "lines": 31,
+      "sha256": "49c69c22c35dad3a206e33730e1781c9767f517d3e4f663a578a2b0e36a7e985",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R4 生图交接单（13 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 32,
+          "tokens": 1211,
+          "summary": "执行端：用户在别的 IDE（Cursor 等）按 production/specs/beads-level-face-r",
+          "keywords": [
+            "WXG",
+            "IDE",
+            "Cursor",
+            "production",
+            "specs",
+            "beads"
+          ]
+        },
+        {
+          "anchor": "§联动提醒（执行端写回后）",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 32,
+          "tokens": 178,
+          "summary": "1. 十三关均非 A00 金样关、且均在 ui-golden 官采视口外（>L00018）⇒ 不触发四件套夹具重录；若定",
+          "keywords": [
+            "A00",
+            "golden",
+            "L00018",
+            "联动提醒",
+            "执行端写回后"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
