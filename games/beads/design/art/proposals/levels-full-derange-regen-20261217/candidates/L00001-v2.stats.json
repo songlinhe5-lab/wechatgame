@@ -13,7 +13,7 @@
     "n": 191,
     "c": 4,
     "adj": 74.4,
-    "isl": 0.0,
+    "isl": 0,
     "comps": 1
   },
   "pattern": [
@@ -43,5 +43,56 @@
     "S66",
     "S88",
     "SE17"
-  ]
+  ],
+  "uid": "L00001",
+  "variant": "v2",
+  "tier": "T0",
+  "base": 19,
+  "specBase": 19,
+  "N": 191,
+  "specN": 233,
+  "nDelta": -42,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
+  "colorCounts": {
+    "1": 59,
+    "2": 53,
+    "3": 45,
+    "4": 34
+  },
+  "maxShare": 0.3089,
+  "legibility": {
+    "ok": false,
+    "fails": [
+      {
+        "k": "T2",
+        "label": "同色碎块",
+        "value": 4.5,
+        "limit": 2
+      },
+      {
+        "k": "T3",
+        "label": "孤点过多",
+        "value": 0.0262,
+        "limit": 0.01
+      },
+      {
+        "k": "T4",
+        "label": "细丝过多",
+        "value": 2,
+        "limit": 1
+      }
+    ],
+    "warns": []
+  },
+  "oldLegFails": [],
+  "newLegFails": [
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "status": "待用户决断",
+  "blockReason": "已试3轮变体(v1-v3)仍未全过：新增legFails=T2+T3+T4"
 }

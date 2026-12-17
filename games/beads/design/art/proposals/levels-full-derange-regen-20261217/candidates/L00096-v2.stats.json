@@ -56,6 +56,18 @@
     "S66",
     "SE1"
   ],
+  "uid": "L00096",
+  "variant": "v2",
+  "tier": "T0",
+  "base": 31,
+  "specBase": 31,
+  "N": 280,
+  "specN": 219,
+  "nDelta": 61,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
   "colorCounts": {
     "1": 74,
     "2": 63,
@@ -63,8 +75,6 @@
     "4": 52
   },
   "maxShare": 0.325,
-  "soloPattern": 0,
-  "parts": 1,
   "legibility": {
     "ok": false,
     "fails": [
@@ -92,5 +102,12 @@
         ]
       }
     ]
-  }
+  },
+  "oldLegFails": [],
+  "newLegFails": [
+    "T2",
+    "T4"
+  ],
+  "status": "待用户决断",
+  "blockReason": "已试3轮变体(v1-v3)仍未全过：新增legFails=T2+T4"
 }

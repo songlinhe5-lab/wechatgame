@@ -17232,8 +17232,8 @@ tick 18.1  引 3.5  空 16.4 ms
 
 ## WXG-T-1326
 
-- **名称**：25 关非全错豆重新生图配色预审与全错豆落盘（Figma AI · Stage A+B）· **状态**：✅ **完成（2026-12-18）**
-- **Stage B 落地闭环（2026-12-18，用户拍板方案 A）**：25 关按目标档位收敛 `base` 与颗粒数 `N`、确定性清零 `solo=0`（`parts=1`）、修复 4 关近色对（`L00035/L00121/L00134/L00150`）、`level-derange.mjs` 重建 100% 全错豆（25/25 `M=N, F=0`）、`beads-bot.ts --patch` 全量重定价、`pnpm run levels:sync` + `sync-framework-to-cocos.mjs` 同步，并联动重录 `difficulty.test.ts` / `level-flow-quality.test.ts` / `powerups-account.test.ts` 与 `wxg-t-298-ui-golden.json`，`pnpm run verify` 27/27 PASS。
+- **名称**：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· **状态**：🔄 **Stage A 预审待拍板（2026-12-18 · 返工核验）**
+- **Stage A 返工核验（2026-12-18 · `T-Fix-01..03`）**：已将 35 个白名单外文件回滚至 `Base Commit c486fcef`，并在 Stage A 契约内重跑 25 关量化与 `pattern-legibility` 实测；25/25 `C` 不变、`N∈档位区间`、`parts=1`、`soloPattern=0`，24/25 `maxShare≤45%`；**9/25 全量达标**，**16/25 已试 3 轮变体仍未全量达标**（`L00004` 主色 `45.7% > 45%` + `T2+T3`，其余 15 关新增 `legibility fails`），已如实标 `待用户决断`，等待用户拍板后再由规划端另开 Stage B 交接单。
 - **Stage A 交付进度（2026-12-17）**：已在 Figma `PBIK3RbfGlfzFsAnd97ZsP`（`AI拼豆图库`）完成 25 关 × 3 变体（75 张 `GPT Image 2.6 Flare` 1024×1024 出图并清理前 5 关旧矢量叠图），全部完成 `figma-to-bead.py` 量化与 `pattern-legibility` 审计，生成离线对比页 `games/beads/design/art/proposals/levels-full-derange-regen-20261217/contact-sheet.html` 与 `README.md`。25/25 单连通（`parts=1`）、24/25 主色占比 ≤43.6%（原盘 50.1%–68.2%）；2 关全量达标，23 关标「待用户决断」（主因沿用旧 `base` 满幅致 `N` 略超 T0 上限或含 1–9 颗边缘抗锯齿 `solo`）。`singles/*.json` 零改动，等待用户拍板后再开 Stage B。
 - **背景与修订**：现池 25 关非全错豆（19 关错豆率<95%）根因是单一主色占比 50.1%–68.2% > 50%；v1「保留原图本地改色」试施工 B1 后被用户以效果不佳否决，未提交施工已回滚（HEAD `c486fcefb` 干净）。用户新拍板：**25 关重新生图、改变配色，从根源解决多色均匀度**；先在 Cursor 用 Figma AI 出图给用户拍板，拍板前不得覆写 `singles`。
 - **交接包**：`production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`（Orchestration Mode = 轻量单域；Target = beads；Base Commit `c486fcefbfd2070fb67c6c1d60ec1cbff7bc5c9f`）。

@@ -52,15 +52,25 @@
     "S136",
     "S27"
   ],
+  "uid": "L00051",
+  "variant": "v1",
+  "tier": "T0",
+  "base": 27,
+  "specBase": 27,
+  "N": 287,
+  "specN": 275,
+  "nDelta": 12,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
   "colorCounts": {
     "1": 86,
     "2": 45,
     "3": 111,
     "4": 45
   },
-  "maxShare": 0.387,
-  "soloPattern": 0,
-  "parts": 1,
+  "maxShare": 0.3868,
   "legibility": {
     "ok": false,
     "fails": [
@@ -82,5 +92,11 @@
         ]
       }
     ]
-  }
+  },
+  "oldLegFails": [],
+  "newLegFails": [
+    "T2"
+  ],
+  "status": "待用户决断",
+  "blockReason": "已试3轮变体(v1-v3)仍未全过：新增legFails=T2"
 }

@@ -49,15 +49,25 @@
     "S78",
     "SE4"
   ],
+  "uid": "L00024",
+  "variant": "v2",
+  "tier": "T0",
+  "base": 24,
+  "specBase": 24,
+  "N": 280,
+  "specN": 274,
+  "nDelta": 6,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
   "colorCounts": {
     "1": 64,
     "2": 44,
     "3": 122,
     "4": 50
   },
-  "maxShare": 0.436,
-  "soloPattern": 0,
-  "parts": 1,
+  "maxShare": 0.4357,
   "legibility": {
     "ok": false,
     "fails": [
@@ -69,5 +79,11 @@
       }
     ],
     "warns": []
-  }
+  },
+  "oldLegFails": [],
+  "newLegFails": [
+    "T2"
+  ],
+  "status": "待用户决断",
+  "blockReason": "已试3轮变体(v1-v3)仍未全过：新增legFails=T2"
 }

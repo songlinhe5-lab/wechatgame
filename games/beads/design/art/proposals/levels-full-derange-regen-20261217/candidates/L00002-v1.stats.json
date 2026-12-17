@@ -1,5 +1,5 @@
 {
-  "scale": 1.0,
+  "scale": 1,
   "raw_metrics": {
     "base": 27,
     "n": 282,
@@ -13,7 +13,7 @@
     "n": 282,
     "c": 4,
     "adj": 93.8,
-    "isl": 0.0,
+    "isl": 0,
     "comps": 1
   },
   "pattern": [
@@ -51,5 +51,43 @@
     "S86",
     "S91",
     "SE01"
-  ]
+  ],
+  "uid": "L00002",
+  "variant": "v1",
+  "tier": "T0",
+  "base": 27,
+  "specBase": 27,
+  "N": 282,
+  "specN": 264,
+  "nDelta": 18,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
+  "colorCounts": {
+    "1": 72,
+    "2": 75,
+    "3": 57,
+    "4": 78
+  },
+  "maxShare": 0.2766,
+  "legibility": {
+    "ok": true,
+    "fails": [],
+    "warns": [
+      {
+        "k": "W1",
+        "label": "轮廓比周长出带",
+        "value": 11.79,
+        "band": [
+          4,
+          6.5
+        ]
+      }
+    ]
+  },
+  "oldLegFails": [],
+  "newLegFails": [],
+  "status": "PASS",
+  "blockReason": null
 }

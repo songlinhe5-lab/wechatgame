@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "9f48c26d6aa01b80a0bf438540587b88fef228a1356e699d471d497ef13f267a",
+      "sha256": "a50aff5e78dd7bebafaf49dce2599ea11b51406a71f3075525e21ee07260c1e8",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 623943 17242 normal",
+          "summary": "1 production/TASKS-DETAIL.md 623954 17242 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "77f525839d6271f958dfc986d282a777ef46971fecb6e55be3dc0213acd174a3",
+      "sha256": "bcf2999a47ebca55d00be2dbd7fbb0fa1075ef5dafdc6394dbd754309409aad6",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 598 行 / 191969 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 598 行 / 191936 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,7 +1152,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17242 行 / 623943 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17242 行 / 623954 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
@@ -20158,77 +20158,78 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md",
-      "tokens": 1303,
-      "lines": 43,
-      "sha256": "faaa7e19fa2d9dfdbaad15370fb5cc052cff86c6540f29232441b56181306ff0",
+      "tokens": 1527,
+      "lines": 44,
+      "sha256": "8f29329f060072a7a78fd316fca2d5db992aefa4ab3d6772a8e15f0b43146669",
       "tier": "normal",
       "sections": [
         {
-          "anchor": "§WXG-T-1326 · 25 关纯色大面积重抽预审（Stage A）",
+          "anchor": "§WXG-T-1326 · 25 关纯色大面积重抽预审（Stage A · 实测汇总）",
           "level": 1,
           "startLine": 1,
-          "endLine": 44,
-          "tokens": 1284,
-          "summary": "任务边界：Stage A 仅出图预审；未改动任何 games/beads/design/levels/singles/*",
+          "endLine": 45,
+          "tokens": 1503,
+          "summary": "Figma 画板：PBIK3RbfGlfzFsAnd97ZsP（AI拼豆图库）已完成 25 关 × 3 变体（75 张 ",
           "keywords": [
             "WXG",
             "Stage",
-            "games",
-            "beads",
-            "design",
-            "levels"
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "关纯色大面积",
+            "重抽预审"
           ]
         },
         {
-          "anchor": "§待用户拍板（Stage B 启动前必答）",
+          "anchor": "§待用户拍板（Stage A 预审阻塞项）",
           "level": 2,
-          "startLine": 8,
-          "endLine": 14,
-          "tokens": 269,
-          "summary": "1. 变体挑选：请在 Figma AI拼豆图库 或 contact-sheet.html 中确认各关选定变体（当前已按指",
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 268,
+          "summary": "1. 9 关已全量达标（L00002/00067/00069/00076/00094/00121/00132/00156",
           "keywords": [
             "Stage",
-            "Figma",
-            "contact",
-            "sheet",
-            "html",
-            "待用户拍板"
+            "L00002",
+            "待用户拍板",
+            "预审阻塞项"
           ]
         },
         {
-          "anchor": "§25 关推荐候选汇总",
+          "anchor": "§25 关实测明细（自动汇总自 `candidates/*.stats.json`）",
           "level": 2,
-          "startLine": 15,
-          "endLine": 44,
-          "tokens": 762,
-          "summary": "L00001 爱心 T0 52.8% → 30.9% 233 → 191 4→4 1 5 3 v2 ⚠️ 待用户决断",
+          "startLine": 16,
+          "endLine": 45,
+          "tokens": 929,
+          "summary": "L00001 爱心(mandala P1) T0 v2 19(19) 191(233,-42) 4(artkal-s) ",
           "keywords": [
+            "candidates/*.stats.json",
+            "candidates",
+            "stats",
+            "json",
             "L00001",
-            "关推荐候选汇"
+            "mandala"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00001.md",
-      "tokens": 673,
-      "lines": 25,
-      "sha256": "d7a6fd041372327e8fa17d7b082f7dab0809b37b413cedb424bfec11427da6d6",
+      "tokens": 623,
+      "lines": 22,
+      "sha256": "ce7e830f40a85cdb0b5e78a9435530a6cbbafb6641009859fbb5e0866099c0bb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00001 · 爱心（B1 · mandala P1 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 660,
-          "summary": "目标参数：base=19 · C=4 · 目标 N=233（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 610,
+          "summary": "目标参数：spec base=19 → 实测 base=19 · C=4 · spec 目标 N=233 → 实测 N=",
           "keywords": [
             "L00001",
             "mandala",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "爱心"
           ]
         },
@@ -20236,8 +20237,8 @@
           "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 19,
-          "tokens": 379,
+          "endLine": 16,
+          "tokens": 305,
           "summary": "平涂矢量插画风格，正面居中的双色拼块卡通爱心，中间系着厚实大蝴蝶结并托着底部对称彩带，所有部件边缘直接相接成一个单连通整",
           "keywords": [
             "Figma",
@@ -20249,9 +20250,9 @@
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 20,
-          "endLine": 26,
-          "tokens": 91,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
           "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
@@ -20266,45 +20267,46 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00002.md",
-      "tokens": 680,
-      "lines": 25,
-      "sha256": "71f051d568a37bc6ed0f8eb4bc689c7c111bd3db7755ad4b7cc44362ad9c01d6",
+      "tokens": 608,
+      "lines": 22,
+      "sha256": "bc39db1fa929792b176f1b0dc87ecb701fb890dd5b825c71ae1586f375737a22",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00002 · 小花（B1 · mandala P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 668,
-          "summary": "目标参数：base=27 · C=4 · 目标 N=264（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 595,
+          "summary": "目标参数：spec base=27 → 实测 base=27 · C=4 · spec 目标 N=264 → 实测 N=",
           "keywords": [
             "L00002",
             "mandala",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "小花"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 19,
-          "tokens": 395,
-          "summary": "平涂矢量插画风格，正面居中的卡通盆栽太阳花，上端为六瓣厚实大花朵，中间粗短花茎连接左右两片宽大叶片，底部直接坐在宽梯形小",
+          "endLine": 16,
+          "tokens": 290,
+          "summary": "平涂矢量插画风格，正面居中的正面盛开的六瓣卡通小花，圆润大花心下接粗短花茎与左右对称厚叶片，所有部件边缘直接相接成一个单",
           "keywords": [
             "Figma",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 20,
-          "endLine": 26,
-          "tokens": 90,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
           "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
@@ -20319,45 +20321,46 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00004.md",
-      "tokens": 690,
-      "lines": 25,
-      "sha256": "929b4967957355dd05ce32e7d35ce7a356a9e4441c9f6a95090ee750cd4cb7f2",
+      "tokens": 604,
+      "lines": 22,
+      "sha256": "851965237f546e56a17cd6704da6ff331f9ed7ec1a8fe17239c57e386bbaedd3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00004 · 太阳帽（B1 · mandala P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 676,
-          "summary": "目标参数：base=30 · C=4 · 目标 N=295（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 590,
+          "summary": "目标参数：spec base=30 → 实测 base=26 · C=4 · spec 目标 N=295 → 实测 N=",
           "keywords": [
             "L00004",
             "mandala",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "太阳帽"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 19,
-          "tokens": 411,
-          "summary": "平涂矢量插画风格，微俯视正面居中的宽檐草编太阳帽，圆润帽冠、宽大帽檐，帽腰缠绕厚实丝带并在右侧系一个大蝴蝶结，所有部件边",
+          "endLine": 16,
+          "tokens": 286,
+          "summary": "平涂矢量插画风格，正面居中的正面略斜的宽檐度假草帽，帽冠高挺并绕着撞色大丝带与帽檐双翼蝴蝶结，所有部件边缘直接相接成一个",
           "keywords": [
             "Figma",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 20,
-          "endLine": 26,
-          "tokens": 88,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
           "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
@@ -20372,45 +20375,46 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00022.md",
-      "tokens": 702,
-      "lines": 25,
-      "sha256": "552f3d2b1c547f54b73ac9be55a9b0e648b2df0f80b1171d267fc33a9d7d1d8a",
+      "tokens": 592,
+      "lines": 22,
+      "sha256": "0e7d9a9466bbc0877787f00c40d319c26dfd257c5c0f225bab0df05214ec8559",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00022 · 棕熊（B1 · A02 P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 690,
-          "summary": "目标参数：base=22 · C=4 · 目标 N=276（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 580,
+          "summary": "目标参数：spec base=22 → 实测 base=22 · C=4 · spec 目标 N=276 → 实测 N=",
           "keywords": [
             "L00022",
             "A02",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "棕熊"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 19,
-          "tokens": 417,
-          "summary": "平涂矢量插画风格，正面居中的卡通坐姿小棕熊，大圆头带一对半圆耳朵，圆滚身体配大圆肚皮，胸前穿着亮眼背心/大领结，双臂与双",
+          "endLine": 16,
+          "tokens": 276,
+          "summary": "平涂矢量插画风格，正面居中的正面坐姿卡通小熊，圆脸大双耳、大块面背带裤与胸前厚实领结/围兜，所有部件边缘直接相接成一个单",
           "keywords": [
             "Figma",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 20,
-          "endLine": 26,
-          "tokens": 91,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
           "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
@@ -20425,45 +20429,46 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00024.md",
-      "tokens": 696,
-      "lines": 25,
-      "sha256": "4c576cf1c6b3c5664d84f5c221b74f2acd48f45085d092433672ee4db973f485",
+      "tokens": 594,
+      "lines": 22,
+      "sha256": "6922761db1f4807fb2e25c209f9f7047bc2ba08f8667888702284dc46c9172eb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00024 · 兔子（B1 · A02 P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 26,
-          "tokens": 685,
-          "summary": "目标参数：base=24 · C=4 · 目标 N=274（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 582,
+          "summary": "目标参数：spec base=24 → 实测 base=24 · C=4 · spec 目标 N=274 → 实测 N=",
           "keywords": [
             "L00024",
             "A02",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "兔子"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 19,
-          "tokens": 405,
-          "summary": "平涂矢量插画风格，正面居中的卡通坐姿小兔子，大圆头顶着一对并拢直立的粗长兔耳，圆润身体穿着背带裤，胸前配大领结，双臂抱一",
+          "endLine": 16,
+          "tokens": 277,
+          "summary": "平涂矢量插画风格，正面居中的正面站姿卡通长耳兔，长竖双耳、大胡萝卜抱枕与拼色小马甲，所有部件边缘直接相接成一个单连通整体",
           "keywords": [
             "Figma",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 20,
-          "endLine": 26,
-          "tokens": 92,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
           "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
@@ -20478,46 +20483,46 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00035.md",
-      "tokens": 594,
-      "lines": 26,
-      "sha256": "6156dd954b3f762020db043ad3919d13e1c4dd4ae0d3dfbe01be6f49c5a622ee",
+      "tokens": 732,
+      "lines": 27,
+      "sha256": "129cfc6f3df60b6e10f958ca72c3439c0e9972f6ccaf04bd0ff6f4d02a640b96",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00035 · 海龟（B2 · A03 P6 · T2）",
           "level": 1,
           "startLine": 1,
-          "endLine": 27,
-          "tokens": 582,
-          "summary": "目标参数：base=40 · C=9 · 目标 N=555（T2 合法区间 450–660）· palette=artk",
+          "endLine": 28,
+          "tokens": 720,
+          "summary": "目标参数：spec base=40 → 实测 base=35 · C=9 · spec 目标 N=555 → 实测 N=",
           "keywords": [
             "L00035",
             "A03",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "海龟"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 15,
-          "endLine": 20,
-          "tokens": 223,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。俯视卡通大海龟，圆润大龟壳划分为大块拼色六边形色块",
+          "endLine": 21,
+          "tokens": 318,
+          "summary": "平涂矢量插画风格，正面居中的俯视卡通大海龟，龟壳采用九宫格/六边形多色拼接甲块，搭配粗壮四肢与圆润头部，所有部件边缘直接",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 21,
-          "endLine": 27,
-          "tokens": 82,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 107,
           "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
@@ -20532,586 +20537,587 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00042.md",
-      "tokens": 446,
-      "lines": 17,
-      "sha256": "5619c0426482349d70e29f62a553dba7cf235a3c2d6af971713fedfa7a70b801",
+      "tokens": 605,
+      "lines": 22,
+      "sha256": "c819ebd45a9658823a9a1b10a69fb654c0dbd0454d2f969beca0a708e48517e4",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00042 · 孔雀（B2 · A04 P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 434,
-          "summary": "目标参数：base=25 · C=4 · 目标 N=286（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 593,
+          "summary": "目标参数：spec base=25 → 实测 base=22 · C=4 · spec 目标 N=286 → 实测 N=",
           "keywords": [
             "L00042",
             "A04",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "孔雀"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 219,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。正面开屏小孔雀，圆润蓝身、头顶金冠，身后展开巨大扇",
+          "endLine": 16,
+          "tokens": 288,
+          "summary": "平涂矢量插画风格，正面居中的正面开屏卡通小孔雀，饱满扇形尾羽分成厚实撞色羽瓣，搭配圆润身躯与皇冠头羽，所有部件边缘直接相",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 15%–35%（min",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00051.md",
-      "tokens": 447,
-      "lines": 17,
-      "sha256": "743a516fa43dbfd63d7a18a974afb7686367d6d0c0bc0b03c202050f725af201",
+      "tokens": 597,
+      "lines": 22,
+      "sha256": "09fe9252eff080ec57ffcf749ea8d3d80c4b926c0607f56cd66ed6103cdb228a",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00051 · 蜻蜓（B2 · A05 P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 435,
-          "summary": "目标参数：base=27 · C=4 · 目标 N=275（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 586,
+          "summary": "目标参数：spec base=27 → 实测 base=27 · C=4 · spec 目标 N=275 → 实测 N=",
           "keywords": [
             "L00051",
             "A05",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "蜻蜓"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 225,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。俯视胖萌卡通大蜻蜓，大圆复眼头部、粗壮绿黄相间分段",
+          "endLine": 16,
+          "tokens": 281,
+          "summary": "平涂矢量插画风格，正面居中的俯视卡通大蜻蜓，粗壮分节身体连接四片厚实饱满的撞色大翅膀与大圆眼，所有部件边缘直接相接成一个",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 15%–35%（min",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00058.md",
-      "tokens": 478,
-      "lines": 18,
-      "sha256": "db4c893261c4e1dd83038df388cac40fb4bd9201d892a317b1c0d162488c5172",
+      "tokens": 623,
+      "lines": 23,
+      "sha256": "7473145fd6a648d516a9d125dda426c5fb48cb08382ab29e7e3672203ae40447",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00058 · 甜甜圈（B2 · A06 P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 19,
-          "tokens": 465,
-          "summary": "目标参数：base=25 · C=5 · 目标 N=267（T0 合法区间 180–300）· palette=artk",
+          "endLine": 24,
+          "tokens": 610,
+          "summary": "目标参数：spec base=25 → 实测 base=22 · C=5 · spec 目标 N=267 → 实测 N=",
           "keywords": [
             "L00058",
             "A06",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "甜甜圈"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 11,
-          "endLine": 16,
-          "tokens": 226,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。微俯视卡通大甜甜圈，圆润厚实面包圈顶部淋着双拼糖霜",
+          "endLine": 17,
+          "tokens": 289,
+          "summary": "平涂矢量插画风格，正面居中的正面饱满圆环甜甜圈，表面厚实糖霜分块浇淋并嵌着粗大彩色糖针与饼底，所有部件边缘直接相接成一个",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 17,
-          "endLine": 19,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 5 色 14%–28%（min",
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00064.md",
-      "tokens": 391,
-      "lines": 16,
-      "sha256": "1129af1e58a253084c5aee2fe20e3f05ed8efe13ccc17caf2966e6e60a148920",
+      "tokens": 722,
+      "lines": 27,
+      "sha256": "0817e44d3e00008fa1221508050d55b0f37f01d676c2eaf095b62cb34e019b50",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00064 · 曲奇（B2 · A06 P8 · T2）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17,
-          "tokens": 379,
-          "summary": "目标参数：base=34 · C=9 · 目标 N=499（T2 合法区间 450–660）· palette=artk",
+          "endLine": 28,
+          "tokens": 711,
+          "summary": "目标参数：spec base=34 → 实测 base=29 · C=9 · spec 目标 N=499 → 实测 N=",
           "keywords": [
             "L00064",
             "A06",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "曲奇"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
-          "startLine": 9,
-          "endLine": 14,
-          "tokens": 181,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。一组两块紧贴重叠的缤纷拼色大曲奇饼干（或拼盘九宫格",
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 309,
+          "summary": "平涂矢量插画风格，正面居中的正面大块手工拼色曲奇饼干，嵌着粗大巧克力豆、果酱块与拼色酥皮纹理，所有部件边缘直接相接成一个",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 15,
-          "endLine": 17,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 9 色均衡（min ΔE=34",
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00067.md",
-      "tokens": 450,
-      "lines": 17,
-      "sha256": "e755d1f8b76a4fa73557737547854bf35ecbf634b2966884fddb5dde11c673af",
+      "tokens": 596,
+      "lines": 22,
+      "sha256": "4eff5c2dbb8c6fcd31fd2a6cdab8abc554fb6123f7de317546aa21be9ad82b8f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00067 · 香蕉（B3 · A07 P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 438,
-          "summary": "目标参数：base=28 · C=4 · 目标 N=236（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 585,
+          "summary": "目标参数：spec base=28 → 实测 base=21 · C=4 · spec 目标 N=236 → 实测 N=",
           "keywords": [
             "L00067",
             "A07",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "香蕉"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 215,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。三根并排紧贴的大香蕉（其中一根半剥皮露出奶油白果肉",
+          "endLine": 16,
+          "tokens": 280,
+          "summary": "平涂矢量插画风格，正面居中的并排捆扎的双根卡通大香蕉，配有果蒂、半剥开果皮卷边与腰部装饰标签块，所有部件边缘直接相接成一",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 15%–35%（min",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00069.md",
-      "tokens": 460,
-      "lines": 17,
-      "sha256": "eccd5e57eed8fead2fc7264ed0741be2016361c4bbf6ffcad9a4c3ac3457e9e5",
+      "tokens": 597,
+      "lines": 22,
+      "sha256": "54428a0e517f55122b814712f4be83d16bed7ac96b734997a4867ce94b1ee2a6",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00069 · 草莓（B3 · A07 P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 449,
-          "summary": "目标参数：base=27 · C=4 · 目标 N=266（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 585,
+          "summary": "目标参数：spec base=27 → 实测 base=22 · C=4 · spec 目标 N=266 → 实测 N=",
           "keywords": [
             "L00069",
             "A07",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "草莓"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 221,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。左上一颗完整大草莓、右下紧贴一颗对半切开露出奶油白",
+          "endLine": 16,
+          "tokens": 281,
+          "summary": "平涂矢量插画风格，正面居中的正面饱满卡通大草莓，顶部厚实锯齿大绿叶萼片与果身双色大块面果肉/果籽块，所有部件边缘直接相接",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 15%–35%（min",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00075.md",
-      "tokens": 445,
-      "lines": 18,
-      "sha256": "d14c99cb472f48012f282d3bd5cd5e2499db0ec7b737a6d82d6a43f63314539f",
+      "tokens": 622,
+      "lines": 23,
+      "sha256": "4b7ef1750688defe781fe2157f0e47a63940ed3a35b92f5d3e87ead9eb4cc5c7",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00075 · 蜡笔盒（B3 · A08 P1 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 19,
-          "tokens": 432,
-          "summary": "目标参数：base=26 · C=5 · 目标 N=248（T0 合法区间 180–300）· palette=artk",
+          "endLine": 24,
+          "tokens": 609,
+          "summary": "目标参数：spec base=26 → 实测 base=24 · C=5 · spec 目标 N=248 → 实测 N=",
           "keywords": [
             "L00075",
             "A08",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "蜡笔盒"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 11,
-          "endLine": 16,
-          "tokens": 201,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。正面直立的卡通彩色蜡笔盒，敞开盒口露出一排四支粗壮",
+          "endLine": 17,
+          "tokens": 287,
+          "summary": "平涂矢量插画风格，正面居中的正面敞口直立的彩色蜡笔盒，盒身有撞色标签带，盒口并排露出数支粗大撞色蜡笔头，所有部件边缘直接",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 17,
-          "endLine": 19,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 5 色 15%–25%（min",
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00076.md",
-      "tokens": 421,
-      "lines": 17,
-      "sha256": "30c75297a0b729ad47d6b9767d3b6f6d1dbf2ac3723cf1d3a5b4eeab7da7d68b",
+      "tokens": 593,
+      "lines": 22,
+      "sha256": "bff84027ef87597c9c10514c5f070730dd04e4f38be6c94785d706cd1809eea2",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00076 · 橡皮（B3 · A08 P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 410,
-          "summary": "目标参数：base=30 · C=4 · 目标 N=217（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 582,
+          "summary": "目标参数：spec base=30 → 实测 base=25 · C=4 · spec 目标 N=217 → 实测 N=",
           "keywords": [
             "L00076",
             "A08",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "橡皮"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 188,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。斜放的双色卡通大块橡皮擦，包裹着明黄与蓝红拼色大纸",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 18%–32%（min",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00094.md",
-      "tokens": 455,
-      "lines": 18,
-      "sha256": "9e0a80e645c73e60e181739de4c40fbe97da7783590d438dd124e2eeebc431e5",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00094 · 圣诞树（B3 · A10 P2 · T0）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 19,
-          "tokens": 443,
-          "summary": "目标参数：base=35 · C=5 · 目标 N=278（T0 合法区间 180–300）· palette=artk",
-          "keywords": [
-            "L00094",
-            "A10",
-            "base",
-            "palette",
-            "artk",
-            "圣诞树"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 11,
           "endLine": 16,
-          "tokens": 205,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。正面卡通圣诞树，树顶有大金星、三层翠绿树冠挂着厚实",
+          "tokens": 277,
+          "summary": "平涂矢量插画风格，正面居中的斜向立体块状的双色橡皮擦，外包撞色纸套并带有粗大几何标签条，所有部件边缘直接相接成一个单连通",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
           "startLine": 17,
-          "endLine": 19,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 5 色 14%–28%（min",
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00094.md",
+      "tokens": 624,
+      "lines": 23,
+      "sha256": "f5465bcf7ca13d25d7a80de5d9523183ae1ae630e1f5234df09e55cf9ece0360",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00094 · 圣诞树（B3 · A10 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 611,
+          "summary": "目标参数：spec base=35 → 实测 base=29 · C=5 · spec 目标 N=278 → 实测 N=",
+          "keywords": [
+            "L00094",
+            "A10",
+            "spec",
+            "base",
+            "圣诞树"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 290,
+          "summary": "平涂矢量插画风格，正面居中的正面层叠三层三角冠的卡通圣诞树，挂着粗大彩球、斜绕粗缎带、顶星与厚实树干花盆，所有部件边缘直",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00096.md",
-      "tokens": 363,
-      "lines": 17,
-      "sha256": "55f48e982af483e9870c29aefc1d31d9c98b77d703016474585fca9f178cb5e7",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "5868394fc23eef5544f840e326f9fa8cc8ad01c3c2359c79c6a612942feb6ff0",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00096 · 中国结（B4 · A10 P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 350,
-          "summary": "目标参数：base=31 · C=4 · 目标 N=219（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 588,
+          "summary": "目标参数：spec base=31 → 实测 base=31 · C=4 · spec 目标 N=219 → 实测 N=",
           "keywords": [
             "L00096",
             "A10",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "中国结"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 149,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。正面中国结挂饰，红金编织菱形主体配四角大耳环，中间",
+          "endLine": 16,
+          "tokens": 284,
+          "summary": "平涂矢量插画风格，正面居中的正面对称吉祥中国结，粗壮盘结绳带、四角耳翼、撞色中心玉佩与下方厚实流苏块，所有部件边缘直接相",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 18%–32%（min",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00121.md",
-      "tokens": 395,
-      "lines": 17,
-      "sha256": "8b54d252249515281795d16c598f02dfad1735faaac3cd4196f3bd3036e7c90d",
+      "tokens": 602,
+      "lines": 22,
+      "sha256": "5d38d8af177cd3568410884bb04d8c2376161d0c71befdf83ce63b5712926f8e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00121 · 月亮（B4 · A13 P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 383,
-          "summary": "目标参数：base=29 · C=4 · 目标 N=257（T0 合法区间 180–300）· palette=16（1",
+          "endLine": 23,
+          "tokens": 590,
+          "summary": "目标参数：spec base=29 → 实测 base=25 · C=4 · spec 目标 N=257 → 实测 N=",
           "keywords": [
             "L00121",
             "A13",
+            "spec",
             "base",
-            "palette",
             "月亮"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 159,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。卡通弯弯月亮戴着天蓝睡帽并坐在蓬松奶油白大云朵上，",
+          "endLine": 16,
+          "tokens": 282,
+          "summary": "平涂矢量插画风格，正面居中的卡通弯弯月亮戴着厚实睡帽并坐在蓬松大云朵底座上，部件紧贴成单连通整体，所有部件边缘直接相接成",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 49,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 18%–32%（来自 ",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
@@ -21125,432 +21131,432 @@
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00132.md",
-      "tokens": 410,
-      "lines": 18,
-      "sha256": "72e96e3919e575d4d7cd5757a19f98775f4464507388caf0c1b53fef1993a8a9",
+      "tokens": 622,
+      "lines": 23,
+      "sha256": "0c3146d3f26aba957b413f788f8efcbc1dc199da08ef5b01585b3dc71d86fd97",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00132 · 三角龙（B4 · A14 P4 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 19,
-          "tokens": 397,
-          "summary": "目标参数：base=25 · C=5 · 目标 N=269（T0 合法区间 180–300）· palette=artk",
+          "endLine": 24,
+          "tokens": 609,
+          "summary": "目标参数：spec base=25 → 实测 base=24 · C=5 · spec 目标 N=269 → 实测 N=",
           "keywords": [
             "L00132",
             "A14",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "三角龙"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 11,
-          "endLine": 16,
-          "tokens": 164,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。侧面Q版胖萌三角龙，大头配象牙白三根粗角与橘橙色大",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 17,
-          "endLine": 19,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 5 色 14%–28%（min",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00134.md",
-      "tokens": 378,
-      "lines": 16,
-      "sha256": "2b77cff8c9319642bea72236da4d8376e0e85299a92f40bb7fa0f62d47f37b55",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00134 · 霸王龙（B4 · A14 P6 · T2）",
-          "level": 1,
-          "startLine": 1,
           "endLine": 17,
-          "tokens": 365,
-          "summary": "目标参数：base=42 · C=9 · 目标 N=520（T2 合法区间 450–660）· palette=artk",
-          "keywords": [
-            "L00134",
-            "A14",
-            "base",
-            "palette",
-            "artk",
-            "霸王龙"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 9,
-          "endLine": 14,
-          "tokens": 168,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。侧面Q版胖萌霸王龙站在草坡底座上，大头配象牙白大尖",
+          "tokens": 288,
+          "summary": "平涂矢量插画风格，正面居中的侧面站立的圆润卡通三角龙，头盾带有撞色斑块、粗壮双角、背脊斑块与厚实四肢，所有部件边缘直接相",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 15,
-          "endLine": 17,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 9 色均衡（min ΔE=30",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00147.md",
-      "tokens": 407,
-      "lines": 17,
-      "sha256": "34c42b3ef195725109c634a3e7371b5f12f2dfc83122cf14c48cee33bad78c2e",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00147 · 玉米（B4 · A16 P1 · T0）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 18,
-          "tokens": 395,
-          "summary": "目标参数：base=28 · C=4 · 目标 N=246（T0 合法区间 180–300）· palette=artk",
-          "keywords": [
-            "L00147",
-            "A16",
-            "base",
-            "palette",
-            "artk",
-            "玉米"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 10,
-          "endLine": 15,
-          "tokens": 174,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。一根饱满的双色甜玉米棒（金黄与奶油白大块相间籽粒）",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 18%–32%（min",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00150.md",
-      "tokens": 400,
-      "lines": 18,
-      "sha256": "da4ba32adb2cb850e023997e51752786cbb76e9df1249b23556ef6da31cafddf",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00150 · 麦穗（B5 · A16 P4 · T0）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 19,
-          "tokens": 389,
-          "summary": "目标参数：base=34 · C=5 · 目标 N=269（T0 合法区间 180–300）· palette=artk",
-          "keywords": [
-            "L00150",
-            "A16",
-            "base",
-            "palette",
-            "artk",
-            "麦穗"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 11,
-          "endLine": 16,
-          "tokens": 156,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。一束饱满的三叉金黄麦穗束，底部用大号珊瑚红与深酒红",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 17,
-          "endLine": 19,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 5 色 14%–28%（min",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00156.md",
-      "tokens": 397,
-      "lines": 17,
-      "sha256": "ee7bf8cfa930a7c0fb1d115f8e88ff7136b0bb6279c26684ee1ebffff4f4782f",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00156 · 棉花糖（B5 · A17 P1 · T0）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 18,
-          "tokens": 384,
-          "summary": "目标参数：base=26 · C=4 · 目标 N=264（T0 合法区间 180–300）· palette=artk",
-          "keywords": [
-            "L00156",
-            "A17",
-            "base",
-            "palette",
-            "artk",
-            "棉花糖"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 10,
-          "endLine": 15,
-          "tokens": 164,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。一支超大双拼蓬松棉花糖（左半樱花粉、右半晴空蓝），",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 16%–32%（min",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00166.md",
-      "tokens": 384,
-      "lines": 17,
-      "sha256": "99c13868f8410a89605e1f0c47ebce959aa7fe002c5ade43f3c62d9f001a1f65",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00166 · 沙发（B5 · A18 P2 · T0）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 18,
-          "tokens": 372,
-          "summary": "目标参数：base=25 · C=4 · 目标 N=255（T0 合法区间 180–300）· palette=artk",
-          "keywords": [
-            "L00166",
-            "A18",
-            "base",
-            "palette",
-            "artk",
-            "沙发"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 10,
-          "endLine": 15,
-          "tokens": 156,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。正面卡通双人小沙发，雾霾蓝厚靠背与扶手、明金黄大座",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
-          ]
-        },
-        {
-          "anchor": "§`prompt-tier-spec §4` 自检",
-          "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 18%–32%（min",
-          "keywords": [
-            "prompt-tier-spec §4",
-            "§4",
-            "prompt",
-            "tier",
-            "spec",
-            "min"
-          ]
-        }
-      ]
-    },
-    {
-      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00176.md",
-      "tokens": 450,
-      "lines": 19,
-      "sha256": "cec67ae44d72f407af7f80ba9a7ab20ae4d2dec943b04a462d63efaec2a75aac",
-      "tier": "normal",
-      "sections": [
-        {
-          "anchor": "§L00176 · 茶壶（B5 · A19 P3 · T1）",
-          "level": 1,
-          "startLine": 1,
-          "endLine": 20,
-          "tokens": 439,
-          "summary": "目标参数：base=33 · C=6 · 目标 N=399（T1 合法区间 300–450）· palette=artk",
-          "keywords": [
-            "L00176",
-            "A19",
-            "base",
-            "palette",
-            "artk",
-            "茶壶"
-          ]
-        },
-        {
-          "anchor": "§Figma AI 生图提示词",
-          "level": 2,
-          "startLine": 12,
-          "endLine": 17,
-          "tokens": 175,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。侧面圆润卡通彩绘大茶壶，天蓝与象牙白双拼圆壶腹配粗",
-          "keywords": [
-            "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
           "startLine": 18,
-          "endLine": 20,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 6 色 12%–24%（min",
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00134.md",
+      "tokens": 732,
+      "lines": 27,
+      "sha256": "745450019bb8f4338fbc7e85ecd33d413af452d46bc0389fb07d75935cf679fb",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00134 · 霸王龙（B4 · A14 P6 · T2）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 28,
+          "tokens": 720,
+          "summary": "目标参数：spec base=42 → 实测 base=36 · C=9 · spec 目标 N=520 → 实测 N=",
+          "keywords": [
+            "L00134",
+            "A14",
+            "spec",
+            "base",
+            "霸王龙"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 21,
+          "tokens": 317,
+          "summary": "平涂矢量插画风格，正面居中的侧面站立的卡通霸王龙，身体分布着大块多色迷彩拼块、粗壮背棘、大肚皮与厚实尾腿，所有部件边缘直",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 22,
+          "endLine": 28,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00147.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "23305f8f3f59c76f5535261e2bce5377cd23cf1e83e50f5c035136ff9af6821c",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00147 · 玉米（B4 · A16 P1 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 589,
+          "summary": "目标参数：spec base=28 → 实测 base=22 · C=4 · spec 目标 N=246 → 实测 N=",
+          "keywords": [
+            "L00147",
+            "A16",
+            "spec",
+            "base",
+            "玉米"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 284,
+          "summary": "平涂矢量插画风格，正面居中的正面半剥开外叶的饱满大玉米，玉米粒分成双色拼块，外包两片厚实对称苞叶与粗茎底，所有部件边缘直",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00150.md",
+      "tokens": 624,
+      "lines": 23,
+      "sha256": "948d9aa38bf91b1d85da7be832b44708673f58d4f4f94c71ff28ed3e61455534",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00150 · 麦穗（B5 · A16 P4 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 24,
+          "tokens": 612,
+          "summary": "目标参数：spec base=34 → 实测 base=25 · C=5 · spec 目标 N=269 → 实测 N=",
+          "keywords": [
+            "L00150",
+            "A16",
+            "spec",
+            "base",
+            "麦穗"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 11,
+          "endLine": 17,
+          "tokens": 290,
+          "summary": "平涂矢量插画风格，正面居中的正面捆扎在一起的饱满三叉麦穗束，底部用大号撞色蝴蝶结丝带扎紧成单连通整体，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 24,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00156.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "0fe543ab098b1ff8557b97da624f9297c2260cdb3a8be0df7cdebf07ae794ade",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00156 · 棉花糖（B5 · A17 P1 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 589,
+          "summary": "目标参数：spec base=26 → 实测 base=26 · C=4 · spec 目标 N=264 → 实测 N=",
+          "keywords": [
+            "L00156",
+            "A17",
+            "spec",
+            "base",
+            "棉花糖"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 285,
+          "summary": "平涂矢量插画风格，正面居中的正面插在粗木棒上的双层旋转螺旋大棉花糖，搭配顶部撞色糖冠与厚实蝴蝶结棒托，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00166.md",
+      "tokens": 601,
+      "lines": 22,
+      "sha256": "3e80995b2ec889e09a8da6f7faa1b870c8c461ad4ae3f7cbc9332d827cbde8a1",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00166 · 沙发（B5 · A18 P2 · T0）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 23,
+          "tokens": 589,
+          "summary": "目标参数：spec base=25 → 实测 base=23 · C=4 · spec 目标 N=255 → 实测 N=",
+          "keywords": [
+            "L00166",
+            "A18",
+            "spec",
+            "base",
+            "沙发"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 16,
+          "tokens": 284,
+          "summary": "平涂矢量插画风格，正面居中的正面厚实可爱的双人布艺小沙发，高靠背、宽扶手、撞色大坐垫与两个几何大抱枕，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00176.md",
+      "tokens": 642,
+      "lines": 24,
+      "sha256": "9d1b00fe056cb07928681a92f4909cb099326975052b2b3577f4131ab2119b6b",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§L00176 · 茶壶（B5 · A19 P3 · T1）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 630,
+          "summary": "目标参数：spec base=33 → 实测 base=29 · C=6 · spec 目标 N=399 → 实测 N=",
+          "keywords": [
+            "L00176",
+            "A19",
+            "spec",
+            "base",
+            "茶壶"
+          ]
+        },
+        {
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 18,
+          "tokens": 292,
+          "summary": "平涂矢量插画风格，正面居中的侧面圆润卡通大茶壶，壶身绘有对称几何大拼块、厚实壶盖纽、粗壶嘴与圆环壶把，所有部件边缘直接相",
+          "keywords": [
+            "Figma",
+            "生图提示词",
+            "变体共用",
+            "微调构图"
+          ]
+        },
+        {
+          "anchor": "§`prompt-tier-spec §4` 自检",
+          "level": 2,
+          "startLine": 19,
+          "endLine": 25,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
+          "keywords": [
+            "prompt-tier-spec §4",
+            "§4",
+            "prompt",
+            "tier",
+            "spec",
+            "自检"
           ]
         }
       ]
     },
     {
       "path": "games/beads/design/art/proposals/levels-full-derange-regen-20261217/prompts/L00202.md",
-      "tokens": 389,
-      "lines": 17,
-      "sha256": "04e335ca95f506bfb8d47d56cd8a548e974064325799ef2f87410248024758f7",
+      "tokens": 609,
+      "lines": 22,
+      "sha256": "fd3764b201251981f3585c9a5678db6c945071c084b8ba08cb6d5cf606cc2b2c",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§L00202 · 披萨（B5 · A22 P2 · T0）",
           "level": 1,
           "startLine": 1,
-          "endLine": 18,
-          "tokens": 377,
-          "summary": "目标参数：base=24 · C=4 · 目标 N=278（T0 合法区间 180–300）· palette=artk",
+          "endLine": 23,
+          "tokens": 598,
+          "summary": "目标参数：spec base=24 → 实测 base=24 · C=4 · spec 目标 N=278 → 实测 N=",
           "keywords": [
             "L00202",
             "A22",
+            "spec",
             "base",
-            "palette",
-            "artk",
             "披萨"
           ]
         },
         {
-          "anchor": "§Figma AI 生图提示词",
+          "anchor": "§Figma AI 生图提示词（3 变体共用，微调构图）",
           "level": 2,
           "startLine": 10,
-          "endLine": 15,
-          "tokens": 162,
-          "summary": "像素拼豆风格平涂插画，纯白 #FFFFFF 背景，居中占画面 78%。俯视一整张（或大片三角）卡通披萨，厚实焦糖烤饼边包",
+          "endLine": 16,
+          "tokens": 293,
+          "summary": "平涂矢量插画风格，正面居中的正面厚实三角形大披萨切片，底部粗壮饼边，芝士底上均匀分布着大块火腿、青椒与蘑菇配料块，所有部",
           "keywords": [
             "Figma",
-            "FFFFFF",
-            "生图提示词"
+            "生图提示词",
+            "变体共用",
+            "微调构图"
           ]
         },
         {
           "anchor": "§`prompt-tier-spec §4` 自检",
           "level": 2,
-          "startLine": 16,
-          "endLine": 18,
-          "tokens": 44,
-          "summary": "[x] 只写实体结构，无氛围词 · [x] 拓扑单连通 · [x] 特征厚实 · [x] 4 色 20%–28%（min",
+          "startLine": 17,
+          "endLine": 23,
+          "tokens": 107,
+          "summary": "[x] 只写实体结构，无氛围词",
           "keywords": [
             "prompt-tier-spec §4",
             "§4",
             "prompt",
             "tier",
             "spec",
-            "min"
+            "自检"
           ]
         }
       ]
@@ -83640,9 +83646,9 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 623943,
+      "tokens": 623954,
       "lines": 17242,
-      "sha256": "8ae852d748b3233337a87c49afe3d796ab9dbf6ecf944129f83ec7638847b4a4",
+      "sha256": "b16c708130127d60401e2f915da3b4c16fa0b8fcf276c95c6676e90686656baa",
       "tier": "normal",
       "sections": [
         {
@@ -83650,7 +83656,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 17243,
-          "tokens": 623927,
+          "tokens": 623938,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -104809,8 +104815,8 @@
           "level": 2,
           "startLine": 17233,
           "endLine": 17243,
-          "tokens": 941,
-          "summary": "名称：25 关非全错豆重新生图配色预审与全错豆落盘（Figma AI · Stage A+B）· 状态：✅ 完成（202",
+          "tokens": 952,
+          "summary": "名称：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· 状态：🔄 Stage A 预审待拍板",
           "keywords": [
             "WXG",
             "Figma",
@@ -104821,9 +104827,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 191969,
+      "tokens": 191936,
       "lines": 598,
-      "sha256": "734fab0f15a5bae5b58db8e6293b18f4463f71bed2f1a443011b531a6597987d",
+      "sha256": "f987a155c2b8e9ff6bf76b3031e700fcca9de619611f9b2fe0d1cdb7b5fb3962",
       "tier": "hot",
       "sections": [
         {
@@ -104831,7 +104837,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 599,
-          "tokens": 191960,
+          "tokens": 191927,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -142598,9 +142604,9 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/checklist.md",
-      "tokens": 950,
+      "tokens": 1161,
       "lines": 39,
-      "sha256": "3f144097ea0fa86ecf6d56e9caa041bc356f619f2a12d612b0e85bf91e3977ad",
+      "sha256": "10482314df1c6aa3f3ad2b98f53570d4fc3828309fa7d338993daf844ac7c5f6",
       "tier": "normal",
       "sections": [
         {
@@ -142608,7 +142614,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 40,
-          "tokens": 926,
+          "tokens": 1137,
           "summary": "关联：production/specs/beads-level-full-derange/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -142624,7 +142630,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 15,
-          "tokens": 407,
+          "tokens": 591,
           "summary": "[x] 只新增提案目录 levels-full-derange-regen-20261217/ 与 temp/beads",
           "keywords": [
             "levels",
@@ -142667,7 +142673,7 @@
           "level": 2,
           "startLine": 29,
           "endLine": 34,
-          "tokens": 139,
+          "tokens": 167,
           "summary": "[x] contact-sheet.html 自包含离线可开，覆盖 25 关原图 vs 新候选 + 豆面预览 + 主色占",
           "keywords": [
             "contact",
@@ -142973,9 +142979,9 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 6790,
+      "tokens": 6324,
       "lines": 136,
-      "sha256": "9e0cfae6f9e1bdbf505adc5d3e8840ed66f75224de7db24274a881620ae47a98",
+      "sha256": "e1e358867432558e4cc43a1ce1a96721192bbef85f83d90b55b6c70c615d7af5",
       "tier": "normal",
       "sections": [
         {
@@ -142983,7 +142989,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 137,
-          "tokens": 6767,
+          "tokens": 6301,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -143036,7 +143042,7 @@
           "level": 2,
           "startLine": 94,
           "endLine": 137,
-          "tokens": 4197,
+          "tokens": 3731,
           "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
           "keywords": [
             "Review",

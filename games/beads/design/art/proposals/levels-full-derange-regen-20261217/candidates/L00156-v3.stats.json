@@ -51,6 +51,18 @@
     "S44",
     "S64"
   ],
+  "uid": "L00156",
+  "variant": "v3",
+  "tier": "T0",
+  "base": 26,
+  "specBase": 26,
+  "N": 264,
+  "specN": 264,
+  "nDelta": 0,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
   "colorCounts": {
     "1": 16,
     "2": 113,
@@ -58,11 +70,13 @@
     "4": 22
   },
   "maxShare": 0.428,
-  "soloPattern": 0,
-  "parts": 1,
   "legibility": {
     "ok": true,
     "fails": [],
     "warns": []
-  }
+  },
+  "oldLegFails": [],
+  "newLegFails": [],
+  "status": "PASS",
+  "blockReason": null
 }

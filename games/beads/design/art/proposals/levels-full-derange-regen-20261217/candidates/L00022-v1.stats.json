@@ -47,15 +47,25 @@
     "S69",
     "SP8"
   ],
+  "uid": "L00022",
+  "variant": "v1",
+  "tier": "T0",
+  "base": 22,
+  "specBase": 22,
+  "N": 270,
+  "specN": 276,
+  "nDelta": -6,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
   "colorCounts": {
     "1": 107,
     "2": 63,
     "3": 46,
     "4": 54
   },
-  "maxShare": 0.396,
-  "soloPattern": 0,
-  "parts": 1,
+  "maxShare": 0.3963,
   "legibility": {
     "ok": false,
     "fails": [
@@ -73,5 +83,12 @@
       }
     ],
     "warns": []
-  }
+  },
+  "oldLegFails": [],
+  "newLegFails": [
+    "T2",
+    "T4"
+  ],
+  "status": "待用户决断",
+  "blockReason": "已试3轮变体(v1-v3)仍未全过：新增legFails=T2+T4"
 }

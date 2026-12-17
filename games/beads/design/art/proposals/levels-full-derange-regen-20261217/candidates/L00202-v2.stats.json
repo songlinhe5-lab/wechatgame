@@ -49,15 +49,25 @@
     "S51",
     "S66"
   ],
+  "uid": "L00202",
+  "variant": "v2",
+  "tier": "T0",
+  "base": 24,
+  "specBase": 24,
+  "N": 253,
+  "specN": 278,
+  "nDelta": -25,
+  "C": 4,
+  "specC": 4,
+  "parts": 1,
+  "soloPattern": 0,
   "colorCounts": {
     "1": 39,
     "2": 71,
     "3": 81,
     "4": 62
   },
-  "maxShare": 0.32,
-  "soloPattern": 4,
-  "parts": 1,
+  "maxShare": 0.3202,
   "legibility": {
     "ok": false,
     "fails": [
@@ -81,5 +91,13 @@
       }
     ],
     "warns": []
-  }
+  },
+  "oldLegFails": [],
+  "newLegFails": [
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "status": "待用户决断",
+  "blockReason": "已试3轮变体(v1-v3)仍未全过：新增legFails=T2+T3+T4"
 }
