@@ -35442,6 +35442,44 @@
       ]
     },
     {
+      "path": "games/beads/design/levels/review/r5-regen-brief.md",
+      "tokens": 458,
+      "lines": 17,
+      "sha256": "7912c84d6e4412b3dcfbf9054d24f51746baae4cbfc3245a375ecb37ed3ed2e6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§R5 生图交接单（1 关 · 用户 2026-12-17 拍板 · WXG-T-1325）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 18,
+          "tokens": 436,
+          "summary": "管线与单关硬约束完全沿用 production/specs/beads-level-face-regen/spec.md",
+          "keywords": [
+            "WXG",
+            "production",
+            "specs",
+            "beads",
+            "level",
+            "face"
+          ]
+        },
+        {
+          "anchor": "§联动提醒",
+          "level": 2,
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 99,
+          "summary": "1. 本关非金样、在官采视口外（>L00018）⇒ 不触发夹具链；⛔ 触碰 L00001–9。",
+          "keywords": [
+            "L00018",
+            "L00001",
+            "联动提醒"
+          ]
+        }
+      ]
+    },
+    {
       "path": "games/beads/design/proposals/ads-revive.md",
       "tokens": 6774,
       "lines": 362,
