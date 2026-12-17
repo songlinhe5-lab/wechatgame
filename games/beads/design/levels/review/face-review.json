@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "gameId": "beads",
-  "updatedAt": "2026-12-17T06:03:44.968Z",
+  "updatedAt": "2026-12-17T06:16:15.753Z",
   "levels": {
     "L00001": {
       "status": "confirmed",
@@ -320,8 +320,8 @@
     },
     "L00066": {
       "status": "refined",
-      "note": "前面那个苹果豆面用这个，这里重新换个水果重新生成\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 换主题「桃子」24×24（C4·N260·tier0，S19/S20/S87/S17）：心形果身+中线沟纹+绿叶棕柄，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
-      "updatedAt": "2026-12-17T06:03:44.968Z"
+      "note": "前面那个苹果豆面用这个，这里重新换个水果重新生成\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 换主题「桃子」24×24（C4·N260·tier0，S19/S20/S87/S17）：心形果身+中线沟纹+绿叶棕柄，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true\n【Figma定稿 2026-12-17】选定 AI拼豆图库 L00066-桃子-C（850:73），24×24·C5·N265·tier0（S130/S87/S20/S01/S17），derangeCell F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
+      "updatedAt": "2026-12-17T06:16:15.753Z"
     },
     "L00067": {
       "status": "refined",
@@ -525,8 +525,8 @@
     },
     "L00107": {
       "status": "refined",
-      "note": "看不出来是什么，特征不明显\n【精修 2026-12-17】R2 重绘成对双锥康加鼓 20×20（N=255）：左高右低鼓身+鼓面鼓沿箍带+共用底箍，特征清晰，判读 ok；重定价\n\n换个主题重新生图实现，看不出是什么\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 换主题「萨克斯」34×34（C4·N180·tier0，S149/S16/S86/S97）：J 形弯管+上翘喇叭口+深棕吹嘴，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
-      "updatedAt": "2026-12-17T06:03:44.968Z"
+      "note": "看不出来是什么，特征不明显\n【精修 2026-12-17】R2 重绘成对双锥康加鼓 20×20（N=255）：左高右低鼓身+鼓面鼓沿箍带+共用底箍，特征清晰，判读 ok；重定价\n\n换个主题重新生图实现，看不出是什么\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 换主题「萨克斯」34×34（C4·N180·tier0，S149/S16/S86/S97）：J 形弯管+上翘喇叭口+深棕吹嘴，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true\n【Figma定稿 2026-12-17】选定 AI拼豆图库 L00107-萨克斯-C（850:76），32×32·C4·N191·tier0（S86/S16/S51/S04），derangeCell F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
+      "updatedAt": "2026-12-17T06:16:15.753Z"
     },
     "L00108": {
       "status": "confirmed",
@@ -545,8 +545,8 @@
     },
     "L00111": {
       "status": "refined",
-      "note": "样子态差了，可能base太低了；【生图 2026-12-16】Figma AI flare v1 放大 26×26，C=5 N=183 F=0 cleared=true\n\n\n\nbase太低了，轮子不是很圆\n【精修 2026-12-17】R2 扩 32×32 小汽车（C5，N=356）：圆轮（黑胎+奶白轮辋+黄毂）、红车身、蓝双窗，抬高 base 并修正圆轮，判读 ok；重定价\n\n小汽车重新生图再做豆面\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 重出「小汽车」32×32（C6·N318·tier1，S01/S146/S66/S69/SE4/S14）：双正圆轮+红车身+双蓝窗+黄前灯，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
-      "updatedAt": "2026-12-17T06:03:44.968Z"
+      "note": "样子态差了，可能base太低了；【生图 2026-12-16】Figma AI flare v1 放大 26×26，C=5 N=183 F=0 cleared=true\n\n\n\nbase太低了，轮子不是很圆\n【精修 2026-12-17】R2 扩 32×32 小汽车（C5，N=356）：圆轮（黑胎+奶白轮辋+黄毂）、红车身、蓝双窗，抬高 base 并修正圆轮，判读 ok；重定价\n\n小汽车重新生图再做豆面\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 重出「小汽车」32×32（C6·N318·tier1，S01/S146/S66/S69/SE4/S14）：双正圆轮+红车身+双蓝窗+黄前灯，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true\n【Figma定稿 2026-12-17】选定 AI拼豆图库 L00111-小汽车-C（850:81），32×32·C6·N322·tier1（S14/S146/S66/S69/S01/SE4），derangeCell F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
+      "updatedAt": "2026-12-17T06:16:15.753Z"
     },
     "L00112": {
       "status": "refined",
@@ -590,8 +590,8 @@
     },
     "L00120": {
       "status": "refined",
-      "note": "星星轮廓粗糙\n【精修 2026-12-17】R2 重绘几何正五角星 22×22（N=170）：左右严格对称、星体/内芯/亮心/星心四层，消除粗糙锯齿，判读 ok；重定价\n\n把这个用在之前的星星，这里换个主题重新生图实现\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 换主题「人造卫星」30×30（C5·N184·tier0，S158/S78/S92/S143/S26）：银灰多面体舱+金箔+金天线+双蓝太阳能帆板，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
-      "updatedAt": "2026-12-17T06:03:44.968Z"
+      "note": "星星轮廓粗糙\n【精修 2026-12-17】R2 重绘几何正五角星 22×22（N=170）：左右严格对称、星体/内芯/亮心/星心四层，消除粗糙锯齿，判读 ok；重定价\n\n把这个用在之前的星星，这里换个主题重新生图实现\n【生图 2026-12-17】Token Plan qwen-image-3.0-pro 换主题「人造卫星」30×30（C5·N184·tier0，S158/S78/S92/S143/S26）：银灰多面体舱+金箔+金天线+双蓝太阳能帆板，derangeCell 甲档 F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true\n【Figma定稿 2026-12-17】选定 AI拼豆图库 L00120-人造卫星-B（850:79），30×30·C5·N199·tier0（S92/S143/S158/S26/S78），derangeCell F=0、K-222 守恒、fails=[]、beads-bot --patch cleared=true",
+      "updatedAt": "2026-12-17T06:16:15.753Z"
     },
     "L00121": {
       "status": "refined",
