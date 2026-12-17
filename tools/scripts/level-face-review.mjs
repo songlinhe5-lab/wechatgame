@@ -49,7 +49,7 @@ export function normalizeLedger(raw, uidSet) {
 }
 
 // 审阅问题标记：① 独豆（错豆盘面 8 邻同色孤点）；② 档位限制不符/临界/色带上沿/心流偏离；③ 非全错豆/错豆比例<90%
-const LEGACY_UIDS = new Set(['L00001', 'L00002', 'L00003', 'L00004', 'L00005', 'L00006', 'L00007', 'L00008', 'L00009']);
+const LEGACY_UIDS = new Set([]);
 const TIER_N_MIN = [120, 220, 260, 600];
 const TIER_N_MAX = [500, 550, 720, 1300];
 const TIER_COLOR_HI = [5, 8, 12, 16];

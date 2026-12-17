@@ -327,23 +327,10 @@ export function difficultyOf(level: DifficultyLevel): DifficultyResult {
     const t = DIFFICULTY_TIERS.T_REFS;
     const g: [number, number, number] = [gAt(sizes, t[0]), gAt(sizes, t[1]), gAt(sizes, t[2])];
 
-    const legacy = level.uid !== undefined && DIFFICULTY_TIERS.LEGACY_UIDS.includes(level.uid);
+    // ── 色数硬定档（全库统一，用户 2026-11-29；2026-12-17 取消 A00 legacy 豁免）──
+    // 简 4–5 / 中 6–8 / 难 9–12 / 超 13–16；N 不参与定档。
     let tier: number;
-    if (legacy) {
-        // ── 旧口径（仅 LEGACY_UIDS 冻结档）：N 档 150/300/700 + C≥6 升档 + G(12) 修正 ──
-        tier = n < DIFFICULTY_TIERS.N_SIMPLE ? 0
-            : n < DIFFICULTY_TIERS.N_HARD ? 1
-                : n < DIFFICULTY_TIERS.N_EXTREME ? 2 : 3;
-        if (c >= DIFFICULTY_TIERS.C_PROMOTE) tier += 1;
-
-        const gMin = Math.ceil(n / DIFFICULTY_TIERS.T_PRIMARY);
-        if (sizes.length > 0 && gMin > 0) {
-            const ratio = g[0] / gMin;
-            if (ratio > DIFFICULTY_TIERS.G_PROMOTE_RATIO) tier += 1;
-            else if (ratio < DIFFICULTY_TIERS.G_DEMOTE_RATIO) tier -= 1;
-        }
-    } else {
-        // ── 色数硬定档（A02 起与缺省 uid，用户 2026-11-29）：简 4–5 / 中 6–8 / 难 9–12 / 超 13–16 ──
+    {
         const [m1, m2, m3] = DIFFICULTY_TIERS.COLOR_TIER_MAX_C;
         tier = c <= m1 ? 0 : c <= m2 ? 1 : c <= m3 ? 2 : 3;
     }

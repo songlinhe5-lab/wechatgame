@@ -2,7 +2,7 @@
  * `[WXG-T-1168]` 全库心流质量常驻守卫（spec §6 S1–S3）。
  *
  * 三条腿：
- * ① **S1 近色红线**：T0/T1 全 135 关 `closePairs28 === 0`、全库新口径 198 关
+ * ① **S1 近色红线**：T0/T1 全 144 关 `closePairs28 === 0`、全库新口径 207 关
  *    `closePairs22 === 0` 且 `minDeltaE ≥ 22`；门禁⑪硬闸注入必 throw（即使 `strict:false`）；
  * ② **S2 碎点与守恒**：修复 4 关 `islandRatio ≤ islandCap`、`openingBlobs ≥ 2`、
  *    `validateBeadsLevel` 通过（pattern/misplaced 多重集守恒 K-222 的运行时证明）；
@@ -63,13 +63,13 @@ function flowRow(uid: string, over: Record<string, unknown> = {}) {
 
 describe('S1 近色红线全库清零与硬闸守卫（WXG-T-1168）', () => {
     const fresh = rows.filter((r) => !LEGACY.has(r.lv.uid));
-    it('T0/T1 全 135 关 closePairs28 === 0', () => {
+    it('T0/T1 全 144 关 closePairs28 === 0', () => {
         const t01 = fresh.filter((r) => r.res.tier <= 1);
-        expect(t01.length).toBe(135);
+        expect(t01.length).toBe(144);
         expect(t01.filter((r) => r.res.closePairs28 > 0).map((r) => r.lv.uid)).toEqual([]);
     });
-    it('全库新口径 198 关 closePairs22 === 0 且 minDeltaE ≥ 22', () => {
-        expect(fresh.length).toBe(198);
+    it('全库新口径 207 关 closePairs22 === 0 且 minDeltaE ≥ 22', () => {
+        expect(fresh.length).toBe(207);
         for (const r of fresh) {
             expect(r.res.closePairs22, r.lv.uid).toBe(0);
             expect(r.res.minDeltaE, r.lv.uid).toBeGreaterThanOrEqual(FLOW_CLOSE_DELTA_E_HARD_FLOOR);

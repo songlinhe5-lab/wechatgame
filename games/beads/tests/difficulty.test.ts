@@ -40,8 +40,8 @@ const withUid = <T extends { id: number }>(lv: T) => ({ ...lv, uid: UID_BY_ORDER
  *  WXG-T-1325 R4 金样星形五重对称重绘（L3 正五角 236 珠）后重录）。
  *  形态 = tier×1e12 + N×1e8 + C×1e4 + G(12)；⛔ 不是旧 DI 分数，不回改 §5.1 史证表。 */
 const EXPECT_DI: Record<number, number> = {
-    1: 10200030008, 2: 17100040016, 3: 23600040024, 4: 15800040007, 5: 1022300040024,
-    6: 21600030019, 7: 13400040014, 8: 19600040017, 9: 2044800060041,
+    1: 18100040018, 2: 20700040018, 3: 23600040024, 4: 39800040019, 5: 22300040024,
+    6: 21600040023, 7: 15100040016, 8: 27000040023, 9: 1044800060041,
 };
 interface PoolLevel {
     id: number;
@@ -88,9 +88,9 @@ describe('方案 C · 验收① 第一章 9 关主序逐值复现', () => {
         expect(drift).toEqual([]);
     });
 
-    it('主序升序序列 = L1→L7→L4→L2→L8→L6→L3→L5→L9（分析参照，非运行时墙序；WXG-T-1325 R3 金样挪用后重录）', () => {
+    it('主序升序序列 = L7→L1→L2→L6→L5→L3→L8→L4→L9（分析参照，非运行时墙序；取消 A00 legacy 豁免后重录）', () => {
         const order = [...pool].sort((a, b) => a.di - b.di || a.id - b.id).map((p) => p.id);
-        expect(order).toEqual([1, 7, 4, 2, 8, 6, 3, 5, 9]);
+        expect(order).toEqual([7, 1, 2, 6, 5, 3, 8, 4, 9]);
     });
 
     it('主序与 steps 脱钩：手改 steps 逐位不变，秩相关不得退化为同轴（⛔ 不改判据凑绿）', () => {
@@ -246,12 +246,17 @@ describe('全库统一色数硬定档 · A02 起', () => {
         expect(difficultyOf({ pattern: ['1234' + '1'.repeat(800)] }).tier).toBe(0);
     });
 
-    it('存量 uid 命中 LEGACY_UIDS ⇒ 沿用旧口径（A00 章末 boss 仍按 N 档 2）', () => {
+    it('A00 取消 legacy 豁免（2026-12-17）：全库走色数硬定档，LEGACY_UIDS 为空', () => {
         const boss = JSON.parse(readFileSync(join(SINGLES, 'L00009.json'), 'utf8'));
-        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(2);
-        expect(DIFFICULTY_TIERS.LEGACY_UIDS).not.toContain('L00030');
-        // A01 已于 2026-11-29 并入色数硬定档 ⇒ 其 boss 按 13 色落超难（不再靠旧口径）
-        expect(DIFFICULTY_TIERS.LEGACY_UIDS).not.toContain('L00020');
+        expect(DIFFICULTY_TIERS.LEGACY_UIDS).toEqual([]);
+        // L00009 用 6 色 ⇒ 按色数硬定档落中等（不再按旧 N 档 2）
+        expect(difficultyOf({ ...boss, uid: 'L00009' }).tier).toBe(1);
+        const a00 = ['L00001', 'L00002', 'L00003', 'L00004', 'L00005',
+            'L00006', 'L00007', 'L00008', 'L00009'].map((uid) => {
+            const lv = JSON.parse(readFileSync(join(SINGLES, `${uid}.json`), 'utf8'));
+            return difficultyOf({ ...lv, uid }).tier;
+        });
+        expect(a00).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 1]);
     });
 
     it('G(T) 对 12→24→48 槽单调不增（主序锁 12，后两档只作参考）', () => {

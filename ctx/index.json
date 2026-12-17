@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "9ade4649d73f4fc88889ff20ed40e152ae6a11faae8e194e60e9b95dd7a87d89",
+      "sha256": "734f1ee664256c7062892a9411085797f5a98ef6d6f1d59fe049aadef2003377",
       "tier": "normal",
       "sections": [
         {
@@ -15258,17 +15258,17 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 104204,
-      "lines": 606,
-      "sha256": "8dd083d37d357a894cd7c415e9599acc0bcf3a61e8d0078fea9f3d4a571943e3",
+      "tokens": 104704,
+      "lines": 608,
+      "sha256": "db35350d3690837bb6477cc92e1c03104ff820cdffff6e43f4099722895763f8",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§beads UI 架构（View / ViewModel / Presenter + 公共基础）",
           "level": 1,
           "startLine": 1,
-          "endLine": 607,
-          "tokens": 104186,
+          "endLine": 609,
+          "tokens": 104685,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15438,8 +15438,8 @@
           "anchor": "§12 TODO 拆分",
           "level": 2,
           "startLine": 138,
-          "endLine": 603,
-          "tokens": 98413,
+          "endLine": 605,
+          "tokens": 98913,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
@@ -15450,8 +15450,8 @@
         {
           "anchor": "§13 待你拍板",
           "level": 2,
-          "startLine": 604,
-          "endLine": 607,
+          "startLine": 606,
+          "endLine": 609,
           "tokens": 323,
           "summary": "D1–D5 均已裁定（见 [ADR-0032 §5](adr/ADR-0032-beads-ui-architectur",
           "keywords": [
