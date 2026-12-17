@@ -375,13 +375,15 @@ describe('EP12-S6 Deliverable 2 · 陈列序 = 配置文件恒等序（#2 反转
 
     it('**阳性对照**（K-060）：九关的 5×5 聚合表**两两不同** ⇒ 上一例的 oracle 反读不可能是“恒等空断言”', () => {
         // ⚠ 拿**归一化聚合表**（r,c,colorIdx 三元组）比，⛔ 拿屏上坐标比（坐标含格位 ⇒ 必然 81 个皆不同，断言无意义）。
+        // 互异域 = 首九关（oracle 反读只扫墙上前九格 ⇒ 只需九关签名互异）。全池 207 关⛔ 不作互异判据：
+        // WXG-T-1325 R3 金样挪用期 L00005←L00066 同面（5×5 桶多数色同）属预期过渡态，待 L00066 换桃子自然消解。
         const sigs = new Set<string>();
         for (const lv of LEVELS) {
             const cells = levelThumbCells(lv, THUMB_MATRIX_N);
             expect(cells.length, `L${lv.id} 缩略不得为空表（本池九关均有色块）`).toBeGreaterThan(0);
-            sigs.add(cells.join(','));
+            if (lv.id <= 9) sigs.add(cells.join(','));
         }
-        expect(sigs.size, '九关聚合表互异 ⇒ 错映射必失配').toBe(LEVELS.length);
+        expect(sigs.size, '九关聚合表互异 ⇒ 错映射必失配').toBe(9);
     });
 
     it('**反例锁**（反转）：⛔ 不得退回 EP12-S6「按 DI 升序重排」（基线 = 换盘前 oracle 序）', () => {
