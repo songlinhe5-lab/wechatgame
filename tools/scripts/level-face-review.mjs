@@ -75,7 +75,7 @@ export function buildReviewMarks(uid, pattern, misplaced, colorCount, beadCount,
     }
   }
   const N = beadCount, C = colorCount, M = misplacedCount, F = N - M;
-  const tier = legacy ? null : (C <= 5 ? 0 : C <= 8 ? 1 : C <= 12 ? 2 : 3);
+  const tier = legacy ? null : (C <= 5 ? 0 : C <= 8 ? 1 : C <= 11 ? 2 : 3);
   let tierViol = false, heartDev = false;
   if (legacy) {
     tierViol = C < 4;
