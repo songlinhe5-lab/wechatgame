@@ -634,9 +634,9 @@
       "updatedAt": "2026-12-17T14:49:08.538Z"
     },
     "L00129": {
-      "status": "confirmed",
-      "note": "",
-      "updatedAt": "2026-12-16T06:04:51.264Z"
+      "status": "refined",
+      "note": "【正位孤立单颗A色修复 2026-12-17】pattern(24,19) A→邻色E，misplaced(3,21) A→E 保持每色守恒与全错豆；色数 5→4 仍落简档，正位独豆清零，其余正位独豆保留",
+      "updatedAt": "2026-12-17T15:00:21.804Z"
     },
     "L00130": {
       "status": "confirmed",

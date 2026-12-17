@@ -11881,7 +11881,7 @@ export const LEVELS_DATA: LevelsData = {
       name: "长颈龙",
       cols: 26,
       rows: 26,
-      time: 125,
+      time: 123,
       cycleProfile: "long",
       decoys: [],
       pattern: [
@@ -11908,7 +11908,7 @@ export const LEVELS_DATA: LevelsData = {
         ".3333..EEEEE.EEEEE........",
         ".......EEEE..EEEEE........",
         ".......EEEEE.EEEEEE.......",
-        ".......EEE...EEEEEA.......",
+        ".......EEE...EEEEEE.......",
         "..........................",
         "..........................",
       ],
@@ -11916,7 +11916,7 @@ export const LEVELS_DATA: LevelsData = {
       misplaced: [
         "..........................",
         "..........................",
-        "....................AEEE..",
+        "....................EEEE..",
         "...................EEEEE..",
         "..................EE44EE..",
         "..................EE4.....",
