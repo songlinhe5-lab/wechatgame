@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "6a9ebc038cb7bb61733bae2e407a86ef1aaea9327ab1d38c64cf60b87ea12b8b",
+      "sha256": "71822e599a72c4a1913b76f181f82e4aa2fd430cd5d53242b625878512284107",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 622770 17228 normal",
+          "summary": "1 production/TASKS-DETAIL.md 622891 17229 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "20a6bb9ae19476569276f31a4ea010b2ed19ec641865b566e1b4f3d1c4d23993",
+      "sha256": "80a6dba1f58ced431dafa1855da9550af4a37314139e0dd16eba7b21cd66d8a7",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 597 行 / 191472 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 597 行 / 191497 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17228 行 / 622770 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17229 行 / 622891 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17229 · §WXG-T-1314=17067+9 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17230 · §WXG-T-1314=17067+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -82241,17 +82241,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 622770,
-      "lines": 17228,
-      "sha256": "1dc584fce7e02c8ea1944d82e6935c6f7daa28dc66f770d3054e1e6d267a6163",
+      "tokens": 622891,
+      "lines": 17229,
+      "sha256": "64f8d8c29ba7de707153f43742ec4ef75bc156789c487c521c8d329858dceb7f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17229,
-          "tokens": 622753,
+          "endLine": 17230,
+          "tokens": 622874,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103396,8 +103396,8 @@
           "anchor": "§WXG-T-1325",
           "level": 2,
           "startLine": 17215,
-          "endLine": 17229,
-          "tokens": 3083,
+          "endLine": 17230,
+          "tokens": 3204,
           "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：🔄 待收尾（2026-12-17）——R0",
           "keywords": [
             "WXG",
@@ -103409,9 +103409,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 191472,
+      "tokens": 191497,
       "lines": 597,
-      "sha256": "4250dc07a36c0ce7af7789da43f157984716e174e3aabd7c9fa69570ecda54af",
+      "sha256": "57cf9d40ebe48d82388eb34cad7e95708216072e3dca15e00dfae6920bbefbac",
       "tier": "hot",
       "sections": [
         {
@@ -103419,7 +103419,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 598,
-          "tokens": 191463,
+          "tokens": 191488,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -140107,17 +140107,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/checklist.md",
-      "tokens": 4521,
-      "lines": 59,
-      "sha256": "3e4d8b968c00edeec1e6e4454bd1b2766f1274211094f19383148adb5b4cafc7",
+      "tokens": 4814,
+      "lines": 60,
+      "sha256": "76d4aa0f98a679b0a6eeb423d25f670ba213e615f05b57df16934a299623430d",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 60,
-          "tokens": 4506,
+          "endLine": 61,
+          "tokens": 4799,
           "summary": "",
           "keywords": [
             "checklist",
@@ -140209,8 +140209,8 @@
           "anchor": "§F. 盲审核验记录（wxgame-handoff-review）",
           "level": 2,
           "startLine": 42,
-          "endLine": 60,
-          "tokens": 3800,
+          "endLine": 61,
+          "tokens": 4093,
           "summary": "2026-12-16 第一轮（范围 0b39d21e2..117af79f8）：FAIL → T-Fix-01..03（",
           "keywords": [
             "wxgame",
