@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "64f0b55ff1fe5dcde2ad889193fa991e1643ab291f038d43f642b100f40737f1",
+      "sha256": "9f48c26d6aa01b80a0bf438540587b88fef228a1356e699d471d497ef13f267a",
       "tier": "normal",
       "sections": [
         {
@@ -15258,9 +15258,9 @@
     },
     {
       "path": "docs/architecture/ui-architecture-beads.md",
-      "tokens": 105984,
+      "tokens": 105865,
       "lines": 614,
-      "sha256": "3a1f3e5490e796ad041a5d87ee25d4e62fa6af458349f5bbee8486db1e84e758",
+      "sha256": "6818357e7f7dcd0f2543598b96d57080a404d95d326f2a816c93faf54781bc89",
       "tier": "normal",
       "sections": [
         {
@@ -15268,7 +15268,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 615,
-          "tokens": 105965,
+          "tokens": 105846,
           "summary": "状态：Accepted（2026-10-20，[ADR-0032](adr/ADR-0032-beads-ui-arch",
           "keywords": [
             "beads",
@@ -15439,7 +15439,7 @@
           "level": 2,
           "startLine": 138,
           "endLine": 611,
-          "tokens": 100193,
+          "tokens": 100073,
           "summary": "编号 UI-NN 为本方案内部编号（尚未在台账领号，避免撞 WXG-T-）。规模：S ≤ 半天，M ≈ 1 天，L ≈ ",
           "keywords": [
             "TODO",
