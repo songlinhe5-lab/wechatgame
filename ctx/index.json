@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4554,
       "lines": 148,
-      "sha256": "ff37c54be97fd4fd2b0ef7de97ba80fe552d7386105d9654e9b65766185d4701",
+      "sha256": "059477c664b538e84ea4eeeee432a32105e66c666688fe446623daf7a1f7a6a0",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 622028 17225 normal",
+          "summary": "1 production/TASKS-DETAIL.md 622336 17226 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "a3327becd61edf2e40e9437ca2da295da2bedd241fc3682f6c4729f2f4cc650d",
+      "sha256": "b2e521b564b16967c46263fcd0f80d9c79433be04c73eed93797256c1dd64e91",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 597 行 / 191379 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 597 行 / 191425 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17225 行 / 622028 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17226 行 / 622336 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17226 · §WXG-T-1314=17067+9 · §WXG-T",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17227 · §WXG-T-1314=17067+9 · §WXG-T",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -82203,17 +82203,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 622028,
-      "lines": 17225,
-      "sha256": "ca45eb85c8bc609f6c06c4dd5d3b0c08ba3be21d8737146a1487b73bd9934723",
+      "tokens": 622336,
+      "lines": 17226,
+      "sha256": "13acfaae71ea4c8d3aec4bb67576c38551eba24a2526327e4636eec199e98a3e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17226,
-          "tokens": 622011,
+          "endLine": 17227,
+          "tokens": 622319,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -103358,8 +103358,8 @@
           "anchor": "§WXG-T-1325",
           "level": 2,
           "startLine": 17215,
-          "endLine": 17226,
-          "tokens": 2341,
+          "endLine": 17227,
+          "tokens": 2649,
           "summary": "名称：90 关豆面重新生图批次（B13/C2 62/D4/E11）· 状态：🔄 待收尾（2026-12-17）——R0",
           "keywords": [
             "WXG",
@@ -103371,9 +103371,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 191379,
+      "tokens": 191425,
       "lines": 597,
-      "sha256": "d754a990fb4f4d6e3b82bb16b891da94c2734c3503c2a3af6999eb62dab67771",
+      "sha256": "ae324a595eae509b19aa03ab1c97d1e1c5116144dab9d18c70a4d1614e04bc92",
       "tier": "hot",
       "sections": [
         {
@@ -103381,7 +103381,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 598,
-          "tokens": 191371,
+          "tokens": 191416,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -140069,17 +140069,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/checklist.md",
-      "tokens": 3561,
-      "lines": 56,
-      "sha256": "510862bbc83eebebe98844a88e613fb1c35ea0ed651a74edb501256bfdca8e0b",
+      "tokens": 3909,
+      "lines": 57,
+      "sha256": "af2519f73381c6549ec811144f533b399a1b3089fceb70312a05b4d3013d64fe",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§checklist — 90 关生图批验收（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 57,
-          "tokens": 3546,
+          "endLine": 58,
+          "tokens": 3893,
           "summary": "",
           "keywords": [
             "checklist",
@@ -140171,8 +140171,8 @@
           "anchor": "§F. 盲审核验记录（wxgame-handoff-review）",
           "level": 2,
           "startLine": 42,
-          "endLine": 57,
-          "tokens": 2840,
+          "endLine": 58,
+          "tokens": 3188,
           "summary": "2026-12-16 第一轮（范围 0b39d21e2..117af79f8）：FAIL → T-Fix-01..03（",
           "keywords": [
             "wxgame",
@@ -140412,17 +140412,17 @@
     },
     {
       "path": "production/specs/beads-level-face-regen/tasks.md",
-      "tokens": 2790,
-      "lines": 79,
-      "sha256": "03558d1c8a2e6e71a2a6e7144439787043b9e9f7be332826412c3fadf7bc202a",
+      "tokens": 3381,
+      "lines": 85,
+      "sha256": "7cec054d4e7f22cfa900b617eebbdebc1c1cfe3d85ea6c63929f4f080a1fc48e",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§tasks — 90 关豆面重新生图批次（WXG-T-1325）",
           "level": 1,
           "startLine": 1,
-          "endLine": 80,
-          "tokens": 2773,
+          "endLine": 86,
+          "tokens": 3364,
           "summary": "执行端：wxgame-handoff-exec（跨 IDE）。逐任务施工，契约见同目录 spec.md（§号引用），验收",
           "keywords": [
             "tasks",
@@ -140540,8 +140540,8 @@
           "anchor": "§Review Fix Queue",
           "level": 2,
           "startLine": 57,
-          "endLine": 80,
-          "tokens": 1722,
+          "endLine": 86,
+          "tokens": 2313,
           "summary": "（用户对 refined 关复核打回时追加，格式沿 WXG-T-1322/1324：T-Fix-NN P级 uid 现象",
           "keywords": [
             "Review",
@@ -140598,6 +140598,22 @@
             "af5caca0",
             "cf2ed4f77",
             "R12"
+          ]
+        },
+        {
+          "anchor": "§第十三轮盲审返工（2026-12-17 · wxgame-handoff-review，范围 37b2b3882..1687658b8，r4-regen-brief2 余 4 关）",
+          "level": 3,
+          "startLine": 81,
+          "endLine": 86,
+          "tokens": 555,
+          "summary": "[ ] T-Fix-10 ｜ P1 ｜ games/beads/design/levels/singles/L00066",
+          "keywords": [
+            "wxgame",
+            "handoff",
+            "review",
+            "b2b3882",
+            "regen",
+            "brief2"
           ]
         }
       ]
