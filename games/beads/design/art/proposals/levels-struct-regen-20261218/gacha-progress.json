@@ -1,6 +1,6 @@
 {
   "model": "gpt-image-2.5-flare",
-  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；已重绘7关纯物体无人物",
+  "modelNote": "锁定见 memory/MEMORY.md（便宜档 flare）；15关已全绿确认，10关大块面低占比重绘",
   "sessionId": "cab167dd-19e5-4d7d-85cc-b4bb8bbd9bd5",
   "fileKey": "PBIK3RbfGlfzFsAnd97ZsP",
   "figmaPage": "821:71",
@@ -66,55 +66,55 @@
     {
       "uid": "L00022",
       "slot": "A",
-      "nodeId": "897:80",
+      "nodeId": "900:72",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "B",
-      "nodeId": "897:81",
+      "nodeId": "900:71",
       "status": "figma_only"
     },
     {
       "uid": "L00022",
       "slot": "C",
-      "nodeId": "897:82",
-      "status": "selected"
+      "nodeId": "900:73",
+      "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "A",
-      "nodeId": "897:83",
-      "status": "selected"
+      "nodeId": "900:74",
+      "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "B",
-      "nodeId": "897:85",
+      "nodeId": "900:75",
       "status": "figma_only"
     },
     {
       "uid": "L00024",
       "slot": "C",
-      "nodeId": "897:84",
+      "nodeId": "900:76",
       "status": "figma_only"
     },
     {
       "uid": "L00035",
       "slot": "A",
-      "nodeId": "897:86",
+      "nodeId": "900:77",
       "status": "figma_only"
     },
     {
       "uid": "L00035",
       "slot": "B",
-      "nodeId": "897:87",
-      "status": "selected"
+      "nodeId": "900:78",
+      "status": "figma_only"
     },
     {
       "uid": "L00035",
       "slot": "C",
-      "nodeId": "897:88",
+      "nodeId": "900:79",
       "status": "figma_only"
     },
     {
@@ -156,37 +156,37 @@
     {
       "uid": "L00058",
       "slot": "A",
-      "nodeId": "899:75",
+      "nodeId": "900:80",
       "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "B",
-      "nodeId": "899:74",
-      "status": "selected"
+      "nodeId": "900:81",
+      "status": "figma_only"
     },
     {
       "uid": "L00058",
       "slot": "C",
-      "nodeId": "899:76",
+      "nodeId": "900:82",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "A",
-      "nodeId": "899:77",
+      "nodeId": "900:84",
       "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "B",
-      "nodeId": "899:78",
-      "status": "selected"
+      "nodeId": "900:83",
+      "status": "figma_only"
     },
     {
       "uid": "L00064",
       "slot": "C",
-      "nodeId": "899:79",
+      "nodeId": "900:85",
       "status": "figma_only"
     },
     {
@@ -228,19 +228,19 @@
     {
       "uid": "L00028",
       "slot": "A",
-      "nodeId": "897:106",
+      "nodeId": "900:86",
       "status": "figma_only"
     },
     {
       "uid": "L00028",
       "slot": "B",
-      "nodeId": "897:109",
-      "status": "selected"
+      "nodeId": "900:87",
+      "status": "figma_only"
     },
     {
       "uid": "L00028",
       "slot": "C",
-      "nodeId": "897:108",
+      "nodeId": "900:88",
       "status": "figma_only"
     },
     {
@@ -264,19 +264,19 @@
     {
       "uid": "L00033",
       "slot": "A",
-      "nodeId": "897:115",
+      "nodeId": "900:92",
       "status": "figma_only"
     },
     {
       "uid": "L00033",
       "slot": "B",
-      "nodeId": "897:113",
-      "status": "selected"
+      "nodeId": "900:89",
+      "status": "figma_only"
     },
     {
       "uid": "L00033",
       "slot": "C",
-      "nodeId": "897:114",
+      "nodeId": "900:91",
       "status": "figma_only"
     },
     {
@@ -318,19 +318,19 @@
     {
       "uid": "L00111",
       "slot": "A",
-      "nodeId": "897:122",
+      "nodeId": "900:90",
       "status": "figma_only"
     },
     {
       "uid": "L00111",
       "slot": "B",
-      "nodeId": "897:123",
-      "status": "selected"
+      "nodeId": "900:93",
+      "status": "figma_only"
     },
     {
       "uid": "L00111",
       "slot": "C",
-      "nodeId": "897:127",
+      "nodeId": "900:94",
       "status": "figma_only"
     },
     {
@@ -372,19 +372,19 @@
     {
       "uid": "L00133",
       "slot": "A",
-      "nodeId": "897:130",
-      "status": "selected"
+      "nodeId": "900:95",
+      "status": "figma_only"
     },
     {
       "uid": "L00133",
       "slot": "B",
-      "nodeId": "897:132",
+      "nodeId": "900:96",
       "status": "figma_only"
     },
     {
       "uid": "L00133",
       "slot": "C",
-      "nodeId": "897:134",
+      "nodeId": "900:97",
       "status": "figma_only"
     },
     {
@@ -444,19 +444,19 @@
     {
       "uid": "L00208",
       "slot": "A",
-      "nodeId": "899:89",
+      "nodeId": "900:98",
       "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "B",
-      "nodeId": "899:90",
-      "status": "selected"
+      "nodeId": "900:99",
+      "status": "figma_only"
     },
     {
       "uid": "L00208",
       "slot": "C",
-      "nodeId": "899:91",
+      "nodeId": "900:100",
       "status": "figma_only"
     }
   ]
