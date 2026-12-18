@@ -29257,9 +29257,9 @@
     },
     {
       "path": "games/beads/design/art/specs/shop-cat-spec.md",
-      "tokens": 1994,
+      "tokens": 2046,
       "lines": 97,
-      "sha256": "05d200f0ba91733b4b81a1e3c1971bf2264ede8a65cb31731fdfcff9876c07ba",
+      "sha256": "3f11799f6a7252589bf22699608e298a6f9d38444a49c3c0dd6ac0c8b0fb87cd",
       "tier": "normal",
       "sections": [
         {
@@ -29267,7 +29267,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 98,
-          "tokens": 1968,
+          "tokens": 2020,
           "summary": "项目：games/beads（《千面拼豆》）· 角色正式名：「咪豆」（2026-12-14 D-1 拍板）",
           "keywords": [
             "WXG-T-1329",
@@ -29291,17 +29291,19 @@
           ]
         },
         {
-          "anchor": "§2 六姿态序列帧规格（对应 `ShopCatPose`）",
+          "anchor": "§2 一期简化姿态规格与双套可切换资产（2026-12-18 定稿）",
           "level": 2,
           "startLine": 24,
           "endLine": 40,
-          "tokens": 344,
-          "summary": "画布统一 256×256 px（2× 设计分辨率对应 128×128 dp），居中底对齐脚垫接触线，透明底无白边（K-2",
+          "tokens": 388,
+          "summary": "首期裁定（2026-12-18 用户拍板）：二期再接 Spine/LoongBones 换装骨骼；首期采用 3 个核心姿",
           "keywords": [
-            "ShopCatPose",
-            "六姿态序列帧",
-            "规格",
-            "对应"
+            "Spine",
+            "LoongBones",
+            "一期简化姿态",
+            "规格与双套可",
+            "切换资产",
+            "定稿"
           ]
         },
         {
