@@ -68,3 +68,17 @@
 - [x] 夹具重录：`difficulty.test.ts` 第一章重锚 L1/L3/L8/L9；`powerups-account.test.ts` 同口径 108000 次重录 `DW_12`/`DW_CAP`/`DM_12`（首 18 关 10 关变读、8 关复现；三档 9.42/16.13/26.38 → 9.47/16.45/27.21）
 - [x] 台账与文档：`face-review.json` 107 关追加 Stage C 备注（状态保留），README/本交接包/TASKS 回填
 - [x] 门禁：`levels:check` OK；定向 vitest 51/51 PASS；`pnpm run verify` 27/27 PASS；`check:tasks` / `check:links` PASS；`pattern` 相对 HEAD 零改动（正位独豆保持原状）
+
+## 8. Stage D（2026-12-18 用户令 · 25 关重新生图生珠面计划）
+
+> 用户令「①错豆独豆 1 / ①正位独豆 15 / ③非全错豆 10 重新生图生珠面，提示词要设计避免正位独豆和非全错豆」。本轮交付 = 计划（spec §9 + 本清单），执行待拍板。
+
+- [x] 精修无效判定：非全错 10 关 `m/N=0.50–0.68` ⇒ 鸽笼原理全错不可达（M 已钉 `M_max`）；`L00035` 强制固定点迁移/借色/beam 均 0 解；正位独豆 15 关 24 颗为单珠点缀/细丝造型缺陷
+- [x] 清单锁定：并集 25 关（D1–D5 五批，`L00035` 双命中），主题/档位/章内位置保持
+- [x] 提示词硬约束成文：主色占比 ≤45%（防非全错）、零孤珠拓扑+点缀 ≥3 珠簇（防正位独豆）、沿用 `prompt-tier-spec.md` §4 既有自检
+- [x] preflight 机械断言成文：`pattern` 8邻独豆=0、`m ≤ floor(N/2)`、`derangeCell full` M=N/F=0、`misplaced` 独豆=0
+- [x] 管线与归档：Token Plan（Stage B 先例）；候选归档 `proposals/levels-struct-regen-20261218/`；调用记 `token-plan-usage-ledger.md`
+- [ ] D1–D5 批生图执行（待用户拍板开工）
+- [ ] contact-sheet 预审 + 用户拍板（⛔ 未拍板不覆盖 singles）
+- [ ] 写盘收口（bot 重定价 / DI / sync / 夹具重录 / 台账 refined）
+- [ ] 终验：全库三类清零 + `verify` 27/27 + commit/push 取证

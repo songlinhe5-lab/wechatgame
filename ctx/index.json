@@ -438,17 +438,17 @@
     },
     {
       "path": "ctx/BUDGET.md",
-      "tokens": 4554,
-      "lines": 148,
-      "sha256": "8e01e051d614ee4257a2db3cac0fd22b47c2850326aea63bca67a53ad9717e76",
+      "tokens": 4595,
+      "lines": 149,
+      "sha256": "4202a6f2b4e34e5525cfbaf6a74941a8a4c3233b205f3c911ea41d51303992c3",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§上下文预算报表（ctx/BUDGET.md）",
           "level": 1,
           "startLine": 1,
-          "endLine": 149,
-          "tokens": 4541,
+          "endLine": 150,
+          "tokens": 4582,
           "summary": "生成：2026-12-18 · 由 tools/scripts/build-context-index.mjs 自动生成",
           "keywords": [
             "ctx",
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 624636 17244 normal",
+          "summary": "1 production/TASKS-DETAIL.md 624904 17245 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -492,8 +492,8 @@
           "anchor": "§3 超限清单（超过所属类别上限）",
           "level": 2,
           "startLine": 46,
-          "endLine": 123,
-          "tokens": 3048,
+          "endLine": 124,
+          "tokens": 3089,
           "summary": "上限按文档类别分档（WXG-T-377）：spec 8000（判据/规格/提案/ADR/GDD/UX/skill，未放松",
           "keywords": [
             "WXG",
@@ -507,8 +507,8 @@
         {
           "anchor": "§4 真实最常用章节与分布加权节省率（估算）",
           "level": 2,
-          "startLine": 124,
-          "endLine": 149,
+          "startLine": 125,
+          "endLine": 150,
           "tokens": 612,
           "summary": "数据源：ctx/usage-distribution.json（真实读事件账本），样本 457 次读取 / 20 会话；",
           "keywords": [
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "01201946bc02f3946881a8c59eb747190b11c1ea590712b9a934a0f84b7bffd2",
+      "sha256": "75f1cce6adfa1c8b67053de663621c86709d7ed161abb0aed36d582ce777c1b3",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 598 行 / 192131 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 598 行 / 192352 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17244 行 / 624636 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17245 行 / 624904 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17245 · §WXG-T-1315=17076+11 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17246 · §WXG-T-1315=17076+11 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -83691,17 +83691,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 624636,
-      "lines": 17244,
-      "sha256": "e6c024d49537909a81f3834b2967d0fd8545aeb4126b9e593449311a041ac762",
+      "tokens": 624904,
+      "lines": 17245,
+      "sha256": "0b2a39f857fdc803c4e25de7cc92885fb5e4bb0afa9401673a5b07a591db5e38",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17245,
-          "tokens": 624619,
+          "endLine": 17246,
+          "tokens": 624888,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -104859,8 +104859,8 @@
           "anchor": "§WXG-T-1326",
           "level": 2,
           "startLine": 17233,
-          "endLine": 17245,
-          "tokens": 1634,
+          "endLine": 17246,
+          "tokens": 1902,
           "summary": "名称：25 关非全错豆重新生图配色预审（Figma AI · Stage A）· 状态：🔄 Stage C 错豆独豆全",
           "keywords": [
             "WXG",
@@ -104872,9 +104872,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 192131,
+      "tokens": 192352,
       "lines": 598,
-      "sha256": "c0faf7beeef9732cbf342faaac683e9e5ec6348e860e424e54c4ed6e7b1f88b1",
+      "sha256": "d6c5ec77655c2741a1966fa07787b99ffc0a18719df5d147552a6f48ea185611",
       "tier": "hot",
       "sections": [
         {
@@ -104882,7 +104882,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 599,
-          "tokens": 192122,
+          "tokens": 192344,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -142649,17 +142649,17 @@
     },
     {
       "path": "production/specs/beads-level-full-derange/checklist.md",
-      "tokens": 2390,
-      "lines": 70,
-      "sha256": "d89f2654b10ffcee9a9785ac099888315b238bf9ce088f6e13c0cb2c49558511",
+      "tokens": 2810,
+      "lines": 84,
+      "sha256": "eb1793f86f1e7562f0339b5e499ef6d7590ff9669b34c5e65d1e62622f12b1fb",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 71,
-          "tokens": 2366,
+          "endLine": 85,
+          "tokens": 2786,
           "summary": "关联：production/specs/beads-level-full-derange/spec.md ｜ tasks",
           "keywords": [
             "Checklist",
@@ -142773,22 +142773,36 @@
             "全库错豆独豆",
             "程序化修复"
           ]
+        },
+        {
+          "anchor": "§8 Stage D（2026-12-18 用户令 · 25 关重新生图生珠面计划）",
+          "level": 2,
+          "startLine": 72,
+          "endLine": 85,
+          "tokens": 397,
+          "summary": "用户令「①错豆独豆 1 / ①正位独豆 15 / ③非全错豆 10 重新生图生珠面，提示词要设计避免正位独豆和非全错豆」",
+          "keywords": [
+            "Stage",
+            "用户令",
+            "关重新生图生",
+            "珠面计划"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-level-full-derange/spec.md",
-      "tokens": 5108,
-      "lines": 172,
-      "sha256": "aa6a222159dba9b4f6db639f256c060b5ec46438ec2961efe056f20c98b8f7c5",
+      "tokens": 6465,
+      "lines": 202,
+      "sha256": "577209c794b24ac218e83365b20db753b62f7a2fc7d70f17dd84faa4e9a08c42",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§25 关非全错豆重新生图配色预审批 Spec（Figma AI 路线）",
           "level": 1,
           "startLine": 1,
-          "endLine": 173,
-          "tokens": 5085,
+          "endLine": 203,
+          "tokens": 6442,
           "summary": "Feature: beads-level-full-derange",
           "keywords": [
             "Spec",
@@ -143071,8 +143085,8 @@
           "anchor": "§8 Stage C 错豆独豆全库程序化修复（2026-12-18 用户令）",
           "level": 2,
           "startLine": 161,
-          "endLine": 173,
-          "tokens": 760,
+          "endLine": 175,
+          "tokens": 761,
           "summary": "授权：用户令「现在正位独豆都暂不处理，程序性修正错豆独豆」，并在范围确认中选择「全库 106 关一起修」。",
           "keywords": [
             "Stage",
@@ -143080,22 +143094,38 @@
             "程序化修复",
             "用户令"
           ]
+        },
+        {
+          "anchor": "§9 Stage D 重绘计划：25 关重新生图生珠面（2026-12-18 用户令 · 仅计划，待拍板执行）",
+          "level": 2,
+          "startLine": 176,
+          "endLine": 203,
+          "tokens": 1321,
+          "summary": "授权：用户令「①错豆独豆 1 / ①正位独豆 15 / ③非全错豆 10，这些关卡重新生图生珠面，提示词要设计避免正位独",
+          "keywords": [
+            "Stage",
+            "重绘计划",
+            "关重新生图生",
+            "珠面",
+            "用户令",
+            "仅计划"
+          ]
         }
       ]
     },
     {
       "path": "production/specs/beads-level-full-derange/tasks.md",
-      "tokens": 7989,
-      "lines": 159,
-      "sha256": "c2fefb2c025eeb4c4c00b464c2f8a68654c2ff09c5f69f17f75cf35d54c24fde",
+      "tokens": 8646,
+      "lines": 171,
+      "sha256": "7e20ff3f2fb8da88920f086d8df37ddfcd145e57ecc7373d5d4f1a3c5c2f9bee",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Tasks: 25 关非全错豆重新生图配色预审（Figma AI · Stage A）",
           "level": 1,
           "startLine": 1,
-          "endLine": 160,
-          "tokens": 7966,
+          "endLine": 172,
+          "tokens": 8623,
           "summary": "关联 Spec：production/specs/beads-level-full-derange/spec.md ｜ ",
           "keywords": [
             "Tasks",
@@ -143189,6 +143219,22 @@
             "用户令",
             "全库错豆独豆",
             "程序化修复"
+          ]
+        },
+        {
+          "anchor": "§Stage D Tasks（2026-12-18 用户令 · 25 关重新生图生珠面 —— 本轮只落计划，D2 起待拍板执行）",
+          "level": 2,
+          "startLine": 161,
+          "endLine": 172,
+          "tokens": 620,
+          "summary": "[x] D1 计划落盘：精修无效判定（非全错 10 关 m/N=0.50–0.68 鸽笼不可达；L00035 强制固定点",
+          "keywords": [
+            "Stage",
+            "Tasks",
+            "L00035",
+            "用户令",
+            "关重新生图生",
+            "珠面"
           ]
         }
       ]

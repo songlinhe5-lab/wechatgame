@@ -170,3 +170,33 @@
   - 夹具重录：`games/beads/tests/difficulty.test.ts` 第一章重锚 `L1/L3/L8/L9`（真源重录，非放宽断言）；`games/beads/tests/powerups-account.test.ts` 同口径重跑 108000 次重录 `DW_12`/`DW_CAP`/`DM_12` 并追加追补注记。
 - **Stage C 文件白名单（增量）**：`games/beads/design/levels/singles/*.json`（107 关改 `misplaced`）、`games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`、`games/beads/design/levels/review/face-review.json`、`games/beads/tests/difficulty.test.ts`、`games/beads/tests/powerups-account.test.ts`、`games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md`、`production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`、`production/TASKS.md`、`production/TASKS-DETAIL.md`（及钩子自动生成的 `ctx/*`）。仍禁止：`pattern` 改动、冻结常量、工具、framework/core。
 - **验收**：全库 207 关 `misplaced` 错豆独豆=0、`pattern` 零改动、K-222 全绿（仅 `L00035` 保留 1 颗正确位孤珠）；`levels:check` OK；定向 vitest 51/51；`pnpm run verify` 27/27 PASS；台账 107 关追加备注（状态保留，不改为 refined）。
+
+---
+
+## 9. Stage D 重绘计划：25 关重新生图生珠面（2026-12-18 用户令 · 仅计划，待拍板执行）
+
+- **授权**：用户令「①错豆独豆 1 / ①正位独豆 15 / ③非全错豆 10，这些关卡重新生图生珠面，提示词要设计避免正位独豆和非全错豆，规划生图计划」。本阶段**只落计划**；写盘仍须候选预审 + 用户拍板（skill 安全铁律：⛔ 未经拍板禁止覆盖 `singles/*.json`）。
+- **精修无效判定（计划前提，已实测）**：
+  - ③非全错豆 10 关：`pattern` 最大色频 `m/N = 0.50–0.68`（C=4–5，主体单色过大）。鸽笼原理 ⇒ 全错豆（M=N/F=0）**数学不可达**，当前 M 已钉在理论上界 `M_max=2(N−m)`；换色精修无法修复，只能重做豆面。
+  - ①错豆独豆 `L00035`：强制固定点 `(36,29)` 由 `m=278>N/2` 锁死；固定点迁移、邻位借色、深度 beam（≤6 层 wrong↔wrong）均**无解**（0 解）⇒ 归入重绘。
+  - ①正位独豆 15 关：`pattern` 上单颗点缀/1 珠细丝部件（共 24 颗），属造型结构缺陷，换色精修改不了目标盘 ⇒ 归入重绘。
+- **目标清单（并集 25 关，`L00035` 双命中）**：
+  - D1 非全错·前期小盘：`L00001 爱心(0.53) L00002 小花(0.58) L00004 太阳帽(0.60) L00022 棕熊(0.62) L00024 兔子(0.62)`
+  - D2 非全错·中大盘：`L00035 海龟(0.50+错豆独豆) L00042 孔雀(0.68) L00051 蜻蜓(0.60) L00058 甜甜圈(0.63) L00064 曲奇(0.52)`
+  - D3 正位独豆·第一章组：`L00003 星星×3 L00017 荷花×1 L00028 小狼×3 L00030 小鱼×1 L00033 章鱼×1`
+  - D4 正位独豆·中期组：`L00044 企鹅×1 L00062 马卡龙×2 L00111 小汽车×2 L00126 火箭×1 L00168 时钟×1`
+  - D5 正位独豆·恐龙/后期组：`L00133 翼龙×2 L00135 迅猛龙×1 L00144 小龙×1 L00188 琥珀×3 L00208 拉面×1`
+- **提示词新增硬约束（写入每条 Prompt，按 `prompt-tier-spec.md` §4 自检追加）**：
+  1. **主色占比封顶（防非全错）**：最大单色 ≤ **45%** 盘面（设计目标 30–40%）；主体过大必须用副色分区/条纹/甲片/花瓣带切分色区，禁止整块单色大饼。留 `m ≤ N/2` 的安全余量。
+  2. **零孤珠拓扑（防正位独豆）**：每颗珠 8 邻域内必须有同色珠——禁止单颗点缀、1 珠宽细丝、悬空单点；籽/斑/花纹等点缀一律写成 **≥3 珠成簇或 2×2 块**并紧贴母体。
+  3. **沿用既有自检**：单一 4 连通无浮豆、纯黑 `#000000` mask + 四边留白、ΔE≥28 避近色对、N/C/AR 落档、同章轮廓错峰。
+- **量化预检机械断言（preflight 后逐候选硬验，不过即重出/精修）**：
+  - `pattern` 8邻独豆数 = 0；
+  - 最大色频 `m ≤ floor(N/2)`；
+  - `derangeCell full` 成功 ⇒ `M=N`、`F=0`、K-222 守恒；
+  - `misplaced` 8邻独豆 = 0（Stage C 修复管线兜底，仍卡住则该候选判废重出）。
+- **管线与批次**：默认 **Token Plan 管线**（Stage B 先例：`dashscope-generate.py --profile token-plan` 2048×2048 → `level-art-preflight.py` 量化体检 → 候选归档 → contact-sheet 拍板）；逐批 D1→D5，每批 5 关；调用记 `production/qa/token-plan-usage-ledger.md`。候选归档目录：`games/beads/design/art/proposals/levels-struct-regen-20261218/`。
+- **编码注意**：`L00133/L00135/L00144` 为 demo 色板关（不写 `palette` 字段，pattern 用实际 demo 索引字符，Stage B `L00121` 先例）；其余 22 关 `palette:"artkal-s"` + `paletteCodes`。
+- **写盘后收口（每批拍板执行时）**：主题名/档位区间/章内位置不变；`beads-bot --patch` 重定价（过门禁⑫ 跃迁，必要时选候选控 `t2` 比值）；门禁⑥ DI 全池唯一；`levels:sync` + `framework:sync`；`difficulty`/`powerups-account` 夹具按新真源重录；台账置 `refined`；`pnpm run verify` 27/27。
+- **Stage D 文件白名单（增量，执行时生效）**：25 关 `singles/*.json`（pattern+misplaced+pricing/time）、`levels-data.ts`×2、`face-review.json`、新提案目录、夹具两件套、本交接包与 `production/TASKS*.md`（及钩子自动 `ctx/*`）。仍禁止：framework/core、冻结常量、伪造编辑器产物。
+- **验收（Stage D 完成定义）**：25 关新豆面全部满足 `pattern` 零独豆、`m ≤ floor(N/2)`、全错豆 `M=N/F=0`、`misplaced` 零独豆；全库 ①正位独豆=0、①错豆独豆=0、③非全错豆=0；`levels:check` 无新增硬红；`verify` 27/27 PASS。

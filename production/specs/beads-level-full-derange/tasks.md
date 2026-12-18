@@ -157,3 +157,15 @@
 - [x] **C4 重定价与同步**：107 关 `beads-bot --patch` 全部 `cleared=true/blockers=[]`；`pnpm run levels:sync` + `framework:sync`；`levels:sync` 软警告与既有 WARN 属实无新增硬违规。
 - [x] **C5 夹具重录与台账文档**：`difficulty.test.ts` 第一章重锚 `L1/L3/L8/L9`；`powerups-account.test.ts` 重跑 108000 次重录 `DW_12`/`DW_CAP`/`DM_12`；`face-review.json` 107 关追加 `【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】` 备注（状态保留）；README/本交接包/TASKS 回填。
 - [x] **C6 门禁自证**：`pnpm run levels:check` OK；定向 vitest 51/51 PASS；`pnpm run verify` 27/27 PASS；`check:tasks` / `check:links` PASS；全库 `misplaced` 错豆独豆=0（仅 `L00035` 保留 1 颗正确位孤珠）、`pattern` 相对 HEAD 零改动、`misplaced-assembler` 全过（含 `M_max` 守恒）。
+
+## Stage D Tasks（2026-12-18 用户令 · 25 关重新生图生珠面 —— 本轮只落计划，D2 起待拍板执行）
+
+- [x] **D1 计划落盘**：精修无效判定（非全错 10 关 `m/N=0.50–0.68` 鸽笼不可达；`L00035` 强制固定点 beam 无解；正位独豆 15 关为造型缺陷）+ 25 关清单（D1–D5 五批）+ 提示词硬约束（主色 ≤45%、零孤珠拓扑、点缀 ≥3 珠簇）+ preflight 机械断言，写入本交接包 `spec.md §9`。
+- [ ] **D2 D1 批生图**（非全错·前期小盘 `L00001/L00002/L00004/L00022/L00024`）：按 §9 提示词硬约束写 Prompt（主题/档位不变）→ `dashscope-generate.py --profile token-plan` 生图（记台账）→ `level-art-preflight.py` 量化 + 新断言（pattern 零独豆、`m ≤ floor(N/2)`）→ 候选归档 `proposals/levels-struct-regen-20261218/`。
+- [ ] **D3 D2 批生图**（非全错·中大盘 `L00035/L00042/L00051/L00058/L00064`）：同 D2；`L00035` 海龟重点拆主色（现 share=0.50 恰卡线）。
+- [ ] **D4 D3 批生图**（正位独豆·第一章组 `L00003/L00017/L00028/L00030/L00033`）：同 D2；点缀全部改 ≥3 珠簇/2×2 块。
+- [ ] **D5 D4 批生图**（正位独豆·中期组 `L00044/L00062/L00111/L00126/L00168`）：同 D2。
+- [ ] **D6 D5 批生图**（正位独豆·恐龙/后期组 `L00133/L00135/L00144/L00188/L00208`）：同 D2；`L00133/L00135/L00144` 为 demo 色板关（不写 `palette` 字段、pattern 用实际 demo 索引，`L00121` 先例）。
+- [ ] **D7 contact-sheet 预审与拍板**：汇总 25 关候选（逐关 N/C/share/独豆/断言结果）出预审页，同步 `/temp/level-face-review/index.html` 供用户整体拍板；未拍板 ⛔ 不覆盖 `singles`。
+- [ ] **D8 拍板后写盘收口**（逐批）：`derangeCell full`（M=N/F=0）→ `misplaced` 独豆 Stage C 管线清零 → `beads-bot --patch` 重定价（过门禁⑥/⑫，DI 全池唯一）→ `levels:sync` + `framework:sync` → `difficulty`/`powerups-account` 夹具按新真源重录 → 台账置 `refined`。
+- [ ] **D9 终验**：全库 ①正位独豆=0、①错豆独豆=0、③非全错豆=0；`levels:check` 无新增硬红；`pnpm run verify` 27/27 PASS；`check:tasks`/`check:links` PASS；commit + push 取证。
