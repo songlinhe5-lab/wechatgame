@@ -23,7 +23,7 @@
 - [x] Task 2: 落盘 5 款低饱和新台面垫数据包与买断价目表
   - [x] SubTask 2.1: 在皮肤注册表新增并冻结 5 款台面垫
     - **目标文件**：`games/beads/src/config/skins/registry.ts`
-    - **具体改法**：导出 `SKIN_SURFACE_TOKEN_KEYS`、`TABLE_MAT_MAX_HSV_SATURATION = 0.12`、`TABLE_MAT_MIN_HSV_VALUE = 0.80`；保留 `REGISTRY[0] = WARM_PAPER_SKIN` 与 `REGISTRY[1] = COOL_VIOLET_SKIN` 顺序不变，按 `spec.md §3.2` 定义并冻结 `SAKURA_LINEN_SKIN`、`CELADON_CLOTH_SKIN`、`WALNUT_LIGHT_SKIN`、`WINTER_FLEECE_SKIN`、`GINGHAM_LINEN_SKIN`（基于 `DEFAULT_PALETTE` 仅覆写 9 枚静底台面键，且对象与 `tokens` 均 `Object.freeze`）并按单价升序接入 `REGISTRY`
+    - **具体改法**：导出 `SKIN_SURFACE_TOKEN_KEYS`、`TABLE_MAT_MAX_HSV_SATURATION = 0.12`、`TABLE_MAT_MIN_HSV_VALUE = 0.78`（用户 2026-12-18 拍板，spec §3.3 已同步）；保留 `REGISTRY[0] = WARM_PAPER_SKIN` 与 `REGISTRY[1] = COOL_VIOLET_SKIN` 顺序不变，按 `spec.md §3.2` 定义并冻结 `SAKURA_LINEN_SKIN`、`CELADON_CLOTH_SKIN`、`WALNUT_LIGHT_SKIN`、`WINTER_FLEECE_SKIN`、`GINGHAM_LINEN_SKIN`（基于 `DEFAULT_PALETTE` 仅覆写 9 枚静底台面键，且对象与 `tokens` 均 `Object.freeze`）并按单价升序接入 `REGISTRY`
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/skin-system.test.ts`
   - [x] SubTask 2.2: 扩展 `SKIN_PRICES_COINS` 台面垫定价表
     - **目标文件**：`games/beads/src/config/tuning/menu.ts`
@@ -33,7 +33,7 @@
 - [x] Task 3: 新增门禁测试并完成全量自验
   - [x] SubTask 3.1: 编写 `table-mats.test.ts` 覆盖 `spec.md §6` 全部场景
     - **目标文件**：`games/beads/tests/table-mats.test.ts`
-    - **具体改法**：断言：① 全池 7 款皮肤 `Object.freeze` 与 keys 结构一致、`REGISTRY[0/1]` 锚定不变；② HSV 饱和度（≤ 0.12）与明度（≥ 0.80）机械门禁（覆盖新 5 款 + `cool-violet` 的全部 9 枚静底键、7 款 `background`、以及 `#FF88AA` 负样本拦截 K-060）；③ `SKIN_PRICES_COINS` 与非默认注册表 1:1 双向覆盖；④ 5 款台垫逐款买断（含恰等于售价、差 1 豆失败、重复买断幂等、默认/未注册拒买）、`normalizeSettings` 留存、`mergeCloudMeta` 并集保留
+    - **具体改法**：断言：① 全池 7 款皮肤 `Object.freeze` 与 keys 结构一致、`REGISTRY[0/1]` 锚定不变；② HSV 饱和度（≤ 0.12）与明度（≥ 0.78，用户 2026-12-18 拍板）机械门禁（覆盖新 5 款 + `cool-violet` 的全部 9 枚静底键、7 款 `background`、以及 `#FF88AA` 负样本拦截 K-060）；③ `SKIN_PRICES_COINS` 与非默认注册表 1:1 双向覆盖；④ 5 款台垫逐款买断（含恰等于售价、差 1 豆失败、重复买断幂等、默认/未注册拒买）、`normalizeSettings` 留存、`mergeCloudMeta` 并集保留
     - **验证命令**：`pnpm --filter @wxgame/beads exec vitest run tests/table-mats.test.ts tests/skin-system.test.ts tests/meta-state.test.ts tests/beads-shell.test.ts tests/cloud-sync.test.ts tests/ui-golden.test.ts`
   - [x] SubTask 3.2: 全仓门禁与检查（本单零框架改动、零金样本重抓）
     - **目标文件**：`production/specs/beads-phase3-contracts-and-table-mats/checklist.md`

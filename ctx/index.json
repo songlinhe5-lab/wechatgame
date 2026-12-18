@@ -152211,9 +152211,9 @@
     },
     {
       "path": "production/specs/beads-phase3-contracts-and-table-mats/checklist.md",
-      "tokens": 1053,
+      "tokens": 1061,
       "lines": 34,
-      "sha256": "9990a982943a422bf3fe539eefeaff24a7c30f25c7926026a781c6165efd89ab",
+      "sha256": "d1e6a8be27f2a406ceb18757c62c7296bfe4d7669677db068e99394f7aa30dd0",
       "tier": "normal",
       "sections": [
         {
@@ -152221,7 +152221,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 35,
-          "tokens": 1041,
+          "tokens": 1048,
           "summary": "关联：production/specs/beads-phase3-contracts-and-table-mats/sp",
           "keywords": [
             "Checklist",
@@ -152237,7 +152237,7 @@
           "level": 2,
           "startLine": 5,
           "endLine": 12,
-          "tokens": 242,
+          "tokens": 250,
           "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 views 渲染、beads-shell.t",
           "keywords": [
             "§4",
@@ -152253,7 +152253,7 @@
           "level": 2,
           "startLine": 13,
           "endLine": 18,
-          "tokens": 200,
+          "tokens": 199,
           "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
@@ -152562,9 +152562,9 @@
     },
     {
       "path": "production/specs/beads-phase3-contracts-and-table-mats/tasks.md",
-      "tokens": 1407,
+      "tokens": 1431,
       "lines": 50,
-      "sha256": "ffb00d548dc086bcc4325c3f1a33607078874efd80a666d16ebab4a75a4ebaa0",
+      "sha256": "b302cb9002aea9326bcadfb2dce95c36409eb959bc10c2b6dc2ba9b8650e8d34",
       "tier": "normal",
       "sections": [
         {
@@ -152572,7 +152572,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 51,
-          "tokens": 1395,
+          "tokens": 1419,
           "summary": "关联 Spec：production/specs/beads-phase3-contracts-and-table-ma",
           "keywords": [
             "Tasks",
@@ -152604,7 +152604,7 @@
           "level": 2,
           "startLine": 15,
           "endLine": 42,
-          "tokens": 923,
+          "tokens": 947,
           "summary": "[x] Task 1: 冻结阶段 3 四组只读 ViewModel 契约接口",
           "keywords": [
             "Tasks",

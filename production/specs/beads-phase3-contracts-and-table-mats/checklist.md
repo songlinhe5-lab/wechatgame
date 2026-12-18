@@ -8,13 +8,13 @@
 - [x] `meta-types.ts` 新增类型与 `spec.md §3.1` 逐字一致，未改 `MetaViewData` 必填字段
 - [x] 5 款新台面垫 ID、标签、色值、注册顺序（索引 2..6）与 `SKIN_PRICES_COINS` 定价同 `spec.md §3.2` 完全一致
 - [x] 未触碰 `spec.md §5` 列明的任何 Out of Scope 事项
-- [x] 白名单补记（用户 2026-12-18 授权）：3 个 Cocos 自动镜像 `.ts`（`games/beads/cocos/assets/scripts/game/config/skins/registry.ts`、`.../config/tuning/menu.ts`、`.../view/meta-types.ts`）由 `pnpm run framework:sync` 机械派生写入，无 `.meta` 改动
+- [x] 白名单补记（用户 2026-12-18 授权；已同步入 `spec.md §4`）：3 个 Cocos 自动镜像 `.ts`（`games/beads/cocos/assets/scripts/game/config/skins/registry.ts`、`.../config/tuning/menu.ts`、`.../view/meta-types.ts`）由 `pnpm run framework:sync` 机械派生写入，无 `.meta` 改动
 
 ## 2. 工程红线（L1–L5 与微信小游戏性能）
 - [x] L1：未手工编辑 `.scene` / `.prefab` / `.meta`
 - [x] L2/L3：`packages/framework/src/core/**` 无 `cc`/DOM/`wx`/`window`/`document`，`games/*/src` 无 `import 'cc'`
 - [x] L4/L5：未使用 `Math.random()`；5 款新台面垫实例、其 `tokens` 与 `cool-violet` tokens 均为模块级 `Object.freeze`（默认肤 tokens 直引 `DEFAULT_PALETTE` 身份不变）
-- [x] 饱和度门禁：5 款新台面垫与 `cool-violet` 的全部 9 枚静底键满足 `S_hsv <= 0.12` 且 `V >= 0.78`（用户 2026-12-18 拍板放宽 V 下限：`spec.md §3.2` 三枚 `slotDashed` 的 V 为 0.7882–0.7961，与 §3.3 原 0.80 冲突；hex 与饱和度红线均未改，`spec.md` 待规划端同步）
+- [x] 饱和度门禁：5 款新台面垫与 `cool-violet` 的全部 9 枚静底键满足 `S_hsv <= 0.12` 且 `V >= 0.78`（用户 2026-12-18 拍板放宽 V 下限：`spec.md §3.2` 三枚 `slotDashed` 的 V 为 0.7882–0.7961，与 §3.3 原 0.80 冲突；hex 与饱和度红线均未改，`spec.md` 已同步回写）
 
 ## 3. 测试覆盖与自动化门禁
 - [x] `tests/table-mats.test.ts` 真实断言正常路径、HSV 机械门禁（含负样本）、越界/余额不足/重复买断与云合并（未削弱既有断言）
