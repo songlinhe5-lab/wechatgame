@@ -3,23 +3,23 @@
   "name": "迅猛龙",
   "cols": 34,
   "rows": 34,
-  "time": 280,
+  "time": 272,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 84,
+    "steps": 95,
     "stepsLB": 22,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 112,
-      "24": 84,
-      "48": 78
+      "12": 102,
+      "24": 95,
+      "48": 84
     },
-    "taps": 224,
+    "taps": 204,
     "actionsSplit": {
-      "moves": 112,
-      "places": 32,
-      "directFills": 68,
+      "moves": 102,
+      "places": 33,
+      "directFills": 57,
       "retrieves": 12
     },
     "tier": 1,
@@ -28,7 +28,7 @@
     "beadCount": 405,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 54,
+    "trayFullHits12": 60,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false
@@ -97,8 +97,8 @@
     "...............99999..............",
     "...............99449..............",
     "..............999499..............",
-    "........CCCCCC994999CCCCC.........",
-    ".......CCCCCCCCCCCCCCGGGG.........",
+    "........CCCCCC99C999CCCCC.........",
+    ".......CCCCC4CCCCCCCCGGGG.........",
     "......GGGG1499911111111111........",
     "......111111999111111111111.......",
     "......111111133333333333333.......",

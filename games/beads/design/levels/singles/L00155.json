@@ -3,23 +3,23 @@
   "name": "农场风车",
   "cols": 40,
   "rows": 40,
-  "time": 739,
+  "time": 785,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 176,
-    "stepsLB": 49,
+    "steps": 194,
+    "stepsLB": 48,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 240,
-      "24": 176,
-      "48": 156
+      "12": 255,
+      "24": 194,
+      "48": 163
     },
-    "taps": 480,
+    "taps": 510,
     "actionsSplit": {
-      "moves": 240,
-      "places": 42,
-      "directFills": 190,
+      "moves": 255,
+      "places": 44,
+      "directFills": 203,
       "retrieves": 8
     },
     "tier": 3,
@@ -28,7 +28,7 @@
     "beadCount": 698,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 148,
+    "trayFullHits12": 142,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false
@@ -107,7 +107,7 @@
     ".......B8899999999111111DDDDDD7777......",
     ".......99111111199999999DDDDDD77777.....",
     ".......99177177199AAAAAADDDDDD757777....",
-    ".......AA1771771AAAAAAAA2DD22225571.....",
+    ".......AA1771771AAAAAAAADD222225571.....",
     ".......AA1781881AA11111333333333511.....",
     ".......AA1881881AA11233333333333552.....",
     ".....22AA1881881AA22234444444444452.....",

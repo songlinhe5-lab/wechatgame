@@ -148,3 +148,12 @@
 - [x] **B4 重定价与同步**：15 关 `beads-bot --patch` 全部 `cleared=true`、`blockers=[]`；`pnpm run levels:sync` 写出 `games/beads/src/config/levels-data.ts`；`pnpm run framework:sync` 同步 Cocos 镜像。
 - [x] **B5 台账与文档回填**：`face-review.json` 15 关置 `refined` 并追加 Stage B 备注；`README.md` 记录拍板结果与 Stage B 明细；本交接包与 `TASKS*.md` 回填。
 - [x] **B6 门禁自证**：`pnpm run levels:check` OK；`pnpm run typecheck` OK；`games/beads` 定向 vitest（difficulty/flow/powerups）51/51 PASS；`pnpm run verify` 27/27 PASS；软 WARN（`L00147` maxShare 50%、`L00150` 40.97%、`L00166` N=261 等）如实记录于 README/checklist。
+
+## Stage C Tasks（2026-12-18 用户令 · 全库错豆独豆程序化修复）
+
+- [x] **C1 全库扫描**：207 关 `misplaced` 8邻独豆扫描 → 106 关共 198 颗（错豆孤立 197 + `L00035` 正确位孤珠 1；全错豆 101 + 非全错豆 5）；目标 `pattern` 正位独豆**不处理**。
+- [x] **C2 程序化修复**：106 关错豆独豆清零（仅错位珠换色，0 新增固定点、K-222 守恒、mask/目标盘零改动）；`L00035` 仅修 1 颗错豆独豆，M 保持 554（保留 1 颗正确位孤珠=`M_max` 固定点约束，属正位独豆暂不处理）。
+- [x] **C3 门禁⑥/⑫ 修正**：4 组 DI 并列由 `L00030`/`L00028`/`L00067`/`L00099` 换色消除（G 21→22 / 49→50 / 22→23 / 37→38；`L00067` 原无独豆仅 DI 修正，共 107 关/364 格）；`L00176` 改候选换色使 `time=278`、`t2=222=111×2` 通过 A19 跃迁硬闸。
+- [x] **C4 重定价与同步**：107 关 `beads-bot --patch` 全部 `cleared=true/blockers=[]`；`pnpm run levels:sync` + `framework:sync`；`levels:sync` 软警告与既有 WARN 属实无新增硬违规。
+- [x] **C5 夹具重录与台账文档**：`difficulty.test.ts` 第一章重锚 `L1/L3/L8/L9`；`powerups-account.test.ts` 重跑 108000 次重录 `DW_12`/`DW_CAP`/`DM_12`；`face-review.json` 107 关追加 `【错豆独豆程序化修复 WXG-T-1326 Stage C 2026-12-18】` 备注（状态保留）；README/本交接包/TASKS 回填。
+- [x] **C6 门禁自证**：`pnpm run levels:check` OK；定向 vitest 51/51 PASS；`pnpm run verify` 27/27 PASS；`check:tasks` / `check:links` PASS；全库 `misplaced` 错豆独豆=0（仅 `L00035` 保留 1 颗正确位孤珠）、`pattern` 相对 HEAD 零改动、`misplaced-assembler` 全过（含 `M_max` 守恒）。

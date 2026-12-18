@@ -155,3 +155,18 @@
   - 允许修改：`games/beads/design/levels/singles/{15 adopted uids}.json`、`games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`、`games/beads/design/levels/review/face-review.json`、`games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md`、`production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`、`production/TASKS.md`、`production/TASKS-DETAIL.md`（及钩子自动生成的 `ctx/*`）。
   - 仍禁止：10 关待定 `singles`、其余关卡、`chapters/`、`manifest.json`、测试、金样、工具、`games/beads/src/**`（`levels-data.ts` 生成物除外）、`packages/framework/src/**`、冻结常量；`docs/architecture/ui-architecture-beads.md` 保持仅 §12 既有登记行。
 - **验收**：`levels:check` OK；`pnpm run verify` 27/27 PASS；15 关 `M=N/F=0`、`legibility fails=[]`、`parts=1`、`solo=0`、C 不变；门禁⑪硬闸零新增；软 WARN 如实记录（如 `L00147` 精修后 maxShare 50%、`L00166` N=261 > T0 软目标 240）。
+
+---
+
+## 8. Stage C 错豆独豆全库程序化修复（2026-12-18 用户令）
+
+- **授权**：用户令「现在正位独豆都暂不处理，程序性修正错豆独豆」，并在范围确认中选择「**全库 106 关一起修**」。
+- **范围与口径**：
+  - 目标 `pattern` 全库零改动（正位独豆不处理）；仅改 `misplaced` 错位盘颜色排列。
+  - 修复前全库 106 关 `misplaced` 8邻独豆共 198 颗（错豆孤立 197 颗 + `L00035` 正确位孤珠 1 颗；全错豆 101 关 + 非全错豆 5 关）；修复后全库**错豆孤立 = 0**，仅 `L00035` 保留 1 颗正确位孤珠（`M_max=554` 固定点约束，属正位独豆暂不处理）。
+  - 约束：仅允许在错误珠位置之间换色；保持错位标记（不新增固定点；全错豆 `M=N/F=0`）、K-222 色数守恒、珠位 mask 不变；非全错豆 M 保持 `M_max`；门禁⑧/⑪/⑫/⑥ 全部通过。
+  - 特例：`L00035`（非全错豆）仅修 1 颗错豆独豆，M 保持 554（保留 1 颗正确位孤珠，未改目标盘）；`L00176` 改用候选 `(8,18)↔(15,22)` 使 `time=278`、`t2=222=111×2` 过 A19 跃迁硬闸；`L00030`/`L00028`/`L00067`/`L00099` 额外换色消除门禁⑥ DI 并列（G 21→22 / 49→50 / 22→23 / 37→38），其中 `L00067` 原无独豆亦计入 Stage C 共 107 关、364 格。
+  - 重定价与同步：107 关 `beads-bot --patch` 全部 `cleared=true/blockers=[]`；`levels:sync` + `framework:sync`。
+  - 夹具重录：`games/beads/tests/difficulty.test.ts` 第一章重锚 `L1/L3/L8/L9`（真源重录，非放宽断言）；`games/beads/tests/powerups-account.test.ts` 同口径重跑 108000 次重录 `DW_12`/`DW_CAP`/`DM_12` 并追加追补注记。
+- **Stage C 文件白名单（增量）**：`games/beads/design/levels/singles/*.json`（107 关改 `misplaced`）、`games/beads/src/config/levels-data.ts`、`games/beads/cocos/assets/scripts/game/config/levels-data.ts`、`games/beads/design/levels/review/face-review.json`、`games/beads/tests/difficulty.test.ts`、`games/beads/tests/powerups-account.test.ts`、`games/beads/design/art/proposals/levels-full-derange-regen-20261217/README.md`、`production/specs/beads-level-full-derange/{spec,tasks,checklist}.md`、`production/TASKS.md`、`production/TASKS-DETAIL.md`（及钩子自动生成的 `ctx/*`）。仍禁止：`pattern` 改动、冻结常量、工具、framework/core。
+- **验收**：全库 207 关 `misplaced` 错豆独豆=0、`pattern` 零改动、K-222 全绿（仅 `L00035` 保留 1 颗正确位孤珠）；`levels:check` OK；定向 vitest 51/51；`pnpm run verify` 27/27 PASS；台账 107 关追加备注（状态保留，不改为 refined）。

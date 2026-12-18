@@ -7,19 +7,19 @@
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 54,
-    "stepsLB": 16,
+    "steps": 51,
+    "stepsLB": 14,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 55,
-      "24": 54,
-      "48": 42
+      "12": 62,
+      "24": 51,
+      "48": 45
     },
-    "taps": 110,
+    "taps": 124,
     "actionsSplit": {
-      "moves": 55,
-      "places": 18,
-      "directFills": 29,
+      "moves": 62,
+      "places": 22,
+      "directFills": 32,
       "retrieves": 8
     },
     "tier": 0,
@@ -28,7 +28,7 @@
     "beadCount": 247,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 30,
+    "trayFullHits12": 26,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false
@@ -83,7 +83,7 @@
     "...333555333333333555333...",
     "...335555533333335555533...",
     "...355555553334455555554...",
-    "...455141154444451141154...",
+    "...445151154444441151154...",
     "....5511155.....5511155....",
     ".....55555.......55555.....",
     "......555.........555......",

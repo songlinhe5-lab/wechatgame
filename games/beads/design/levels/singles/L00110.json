@@ -7,19 +7,19 @@
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 168,
-    "stepsLB": 24,
+    "steps": 161,
+    "stepsLB": 25,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 215,
-      "24": 168,
-      "48": 133
+      "12": 234,
+      "24": 161,
+      "48": 131
     },
-    "taps": 430,
+    "taps": 468,
     "actionsSplit": {
-      "moves": 215,
-      "places": 40,
-      "directFills": 164,
+      "moves": 234,
+      "places": 46,
+      "directFills": 177,
       "retrieves": 11
     },
     "tier": 3,
@@ -28,7 +28,7 @@
     "beadCount": 800,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 162,
+    "trayFullHits12": 164,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false
@@ -95,8 +95,8 @@
     ".....885555566668888888CCDD444......",
     ".....885555566668888888CCDD444......",
     ".....885555566668888888CCDD444......",
-    ".....885555566678888888DDDD444......",
-    ".AAAA885555577778888888DDDD44AAAA...",
+    ".....885555566678888888CDDD444......",
+    ".AAAA885555577778888888DD1D44AAAA...",
     ".AAAA989995999998888888DDD199AAAA...",
     ".AAAA999999999999999999999999BBBB...",
     ".BBBB9999999999999999999999AABBBB...",
@@ -105,8 +105,8 @@
     ".BBBBAAAAAAAAAAAAAAAAAAAAAAAACCCC...",
     ".CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC...",
     "..CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..",
-    "...CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..",
-    "...1111111122222222222222222222222..",
+    "...DCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC..",
+    "...D111111122222222222222222222222..",
     "...22222222222233333333333333333333.",
     "...33333333333333333334444444444444.",
     "...................................."

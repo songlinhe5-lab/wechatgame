@@ -3,23 +3,23 @@
   "name": "炸鸡腿",
   "cols": 28,
   "rows": 28,
-  "time": 129,
+  "time": 132,
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 34,
-    "stepsLB": 12,
+    "steps": 35,
+    "stepsLB": 11,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 54,
-      "24": 34,
-      "48": 35
+      "12": 55,
+      "24": 35,
+      "48": 30
     },
-    "taps": 108,
+    "taps": 110,
     "actionsSplit": {
-      "moves": 54,
+      "moves": 55,
       "places": 16,
-      "directFills": 32,
+      "directFills": 33,
       "retrieves": 6
     },
     "tier": 0,
@@ -28,7 +28,7 @@
     "beadCount": 208,
     "secPerStep": 3,
     "peakTrayUsed12": 12,
-    "trayFullHits12": 24,
+    "trayFullHits12": 34,
     "cleared": true,
     "tierK": 0.8,
     "clamped": false
@@ -73,7 +73,7 @@
     ".......2222333..............",
     "......444433333.............",
     "......4443333333............",
-    ".....344334444444...........",
+    ".....443334444444...........",
     ".....444444444444...........",
     ".....14111111114444.........",
     "...1114111111111111.........",

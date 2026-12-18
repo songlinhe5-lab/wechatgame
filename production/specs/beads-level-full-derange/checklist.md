@@ -54,3 +54,17 @@
 - [x] 工程红线：未改 `packages/framework/src/**`、`games/beads/src/**`（`levels-data.ts` 生成物除外）、测试、金样、工具、冻结常量；10 关待定与其余关卡未动
 - [x] 门禁：`levels:check` OK；定向 vitest（`difficulty/level-flow-quality/powerups-account`）51/51 PASS；`pnpm run verify` 27/27 PASS；`check:tasks` / `check:links` PASS
 - [ ] 用户复核新豆面：15 关已在 `face-review.json` 置 `refined` 待目视确认，确认后按 SOP 转 `confirmed`
+
+## 7. Stage C（2026-12-18 用户令 · 全库错豆独豆程序化修复）
+
+> 用户令「现在正位独豆都暂不处理，程序性修正错豆独豆」，范围确认选「全库 106 关一起修」。目标 `pattern` 零改动。
+
+- [x] 全库扫描：207 关 `misplaced` 8邻独豆 → 106 关共 198 颗（错豆孤立 197 + `L00035` 正确位孤珠 1；全错豆 101 + 非全错豆 5）
+- [x] 程序化修复：106 关错豆独豆清零（仅错位珠换色、K-222 守恒、mask/目标盘零改、全错豆 M=N/F=0 保持）；修复后全库错豆孤立=0，仅 `L00035` 保留 1 颗正确位孤珠（`M_max=554` 固定点约束，正位独豆暂不处理）
+- [x] 特例：`L00035` 仅修 1 颗错豆独豆，M 保持 554（保留 1 颗正确位孤珠）；`L00067` 原无独豆仅因 DI 并列修正换 2 格；合计 107 关、364 格换色；`misplaced-assembler` 全过（含 `M_max` 守恒）
+- [x] 门禁⑥ DI 并列：`L00030` G21→22、`L00028` G49→50、`L00067` G22→23、`L00099` G37→38，全库 DI 唯一
+- [x] 门禁⑫ 跃迁硬闸：`L00176` 采用候选 `(8,18)↔(15,22)`，bot `time=278`、`t2=222=111×2` 通过 A19（边界 2.00×）
+- [x] 重定价与同步：107 关 `beads-bot --patch` `cleared=true/blockers=[]`；`levels:sync` + `framework:sync`
+- [x] 夹具重录：`difficulty.test.ts` 第一章重锚 L1/L3/L8/L9；`powerups-account.test.ts` 同口径 108000 次重录 `DW_12`/`DW_CAP`/`DM_12`（首 18 关 10 关变读、8 关复现；三档 9.42/16.13/26.38 → 9.47/16.45/27.21）
+- [x] 台账与文档：`face-review.json` 107 关追加 Stage C 备注（状态保留），README/本交接包/TASKS 回填
+- [x] 门禁：`levels:check` OK；定向 vitest 51/51 PASS；`pnpm run verify` 27/27 PASS；`check:tasks` / `check:links` PASS；`pattern` 相对 HEAD 零改动（正位独豆保持原状）

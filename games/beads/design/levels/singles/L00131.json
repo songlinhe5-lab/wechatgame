@@ -7,19 +7,19 @@
   "cycleProfile": "long",
   "pricing": {
     "source": "bot",
-    "steps": 54,
+    "steps": 52,
     "stepsLB": 17,
     "baseCap": 24,
     "stepsByCap": {
-      "12": 73,
-      "24": 54,
+      "12": 75,
+      "24": 52,
       "48": 49
     },
-    "taps": 146,
+    "taps": 150,
     "actionsSplit": {
-      "moves": 73,
-      "places": 24,
-      "directFills": 39,
+      "moves": 75,
+      "places": 25,
+      "directFills": 40,
       "retrieves": 10
     },
     "tier": 1,
@@ -80,7 +80,7 @@
     ".....4443333333333333444.4..",
     "....44433333333338883344444.",
     "...4433333333333888883344444",
-    ".88833338834444EAAAAAAAA4444",
+    ".A8833338834444E8AAAAAAA4444",
     "AEEEEEEEEE4444EEEEEEEEEEE444",
     "EEEEEEEEEEEEEFFFEEEEE.......",
     ".E....EEEEE11111EEEEE.......",
