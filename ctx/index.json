@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "dd5937225e0704e6ceb8e8a70f685170ecc495cec6b46da7141c6a92706f2632",
+      "sha256": "f8dcf6d0278e59603abd8d3f67f2c62939ae8d214177d1d69942171ea8de3997",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 627479 17274 normal",
+          "summary": "1 production/TASKS-DETAIL.md 628109 17286 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5222,
       "lines": 159,
-      "sha256": "226fec6aa3ee89d090b608aa49d87f64c1dc1c888177fff396c3b230567a9f5f",
+      "sha256": "1f2071a64be8bb0445ae4a7c7a5db3db2bd74f52bb4ae791a209db504dfe65a8",
       "tier": "normal",
       "sections": [
         {
@@ -833,12 +833,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 600 行 / 193248 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 602 行 / 193677 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
           "tokens": 28,
-          "summary": "§WXG 任务台账（SSOT）=1+601 · §待排（backlog，无号，立项时领取…=571+31",
+          "summary": "§WXG 任务台账（SSOT）=1+603 · §待排（backlog，无号，立项时领取…=573+31",
           "keywords": [
             "production/TASKS.md",
             "production",
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17274 行 / 627479 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17286 行 / 628109 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
-          "tokens": 130,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17275 · §WXG-T-1317=17111+24 · §WXG-",
+          "tokens": 129,
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17287 · §WXG-T-1319=17135+12 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -83916,17 +83916,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 627479,
-      "lines": 17274,
-      "sha256": "6456fa64f26436b3d9076526170f277fdd2d2d8271e1626f38ae029b1ede625f",
+      "tokens": 628109,
+      "lines": 17286,
+      "sha256": "fd182108fa19521fd18a97bab3b86c46af77a837185c9db535be84d2907f0ff1",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17275,
-          "tokens": 627462,
+          "endLine": 17287,
+          "tokens": 628092,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105120,22 +105120,44 @@
             "wxgame",
             "PAT"
           ]
+        },
+        {
+          "anchor": "§WXG-T-1329",
+          "level": 2,
+          "startLine": 17276,
+          "endLine": 17281,
+          "tokens": 334,
+          "summary": "目标与范围：落实阶段 3「UI 设计与框架搭建 × 代码逻辑」三轨解耦规划（收编 WXG-T-1224..1227 / ",
+          "keywords": [
+            "WXG"
+          ]
+        },
+        {
+          "anchor": "§WXG-T-1330",
+          "level": 2,
+          "startLine": 17282,
+          "endLine": 17287,
+          "tokens": 289,
+          "summary": "目标与范围：阶段 3 轨 C 首包 P3-C1（收编 WXG-T-1234 逻辑与数据段），在零改动 UI 渲染、零重抓",
+          "keywords": [
+            "WXG"
+          ]
         }
       ]
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 193248,
-      "lines": 600,
-      "sha256": "f103d44f12b72b22469a54feffe5263b705cb28df2e14a5e370e59f120b78999",
+      "tokens": 193677,
+      "lines": 602,
+      "sha256": "be63beea3b4fb2122dd19eba6208756b1873940823b050dd57bd8a4189bedab8",
       "tier": "hot",
       "sections": [
         {
           "anchor": "§WXG 任务台账（SSOT）",
           "level": 1,
           "startLine": 1,
-          "endLine": 601,
-          "tokens": 193239,
+          "endLine": 603,
+          "tokens": 193668,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -105148,8 +105170,8 @@
         {
           "anchor": "§待排（backlog，无号，立项时领取）",
           "level": 2,
-          "startLine": 571,
-          "endLine": 601,
+          "startLine": 573,
+          "endLine": 603,
           "tokens": 1571,
           "summary": "纪律（WXG-T-076，由 check:tasks G 项机械强制）：结项即移除（不留删除线占位）；",
           "keywords": [
@@ -108309,17 +108331,17 @@
     },
     {
       "path": "production/plans/2026-12-14-beads-phase1-launch-roadmap.md",
-      "tokens": 4537,
-      "lines": 101,
-      "sha256": "0dd2aafa0fd901590dc1ba27cadf5afa79c11857003dd32f4e51c7bdf5f5aa8a",
+      "tokens": 4649,
+      "lines": 103,
+      "sha256": "0eaf406b8a6a2f5a9b122f4baf7d5d67f1d9bf22b41bc52f37e290b58de47542",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§《千面拼豆》1 期上线总控路线图（Master Launch Roadmap）",
           "level": 1,
           "startLine": 1,
-          "endLine": 102,
-          "tokens": 4514,
+          "endLine": 104,
+          "tokens": 4627,
           "summary": "创建日期：2026-12-14 · 关联任务号：WXG-T-1270",
           "keywords": [
             "Master",
@@ -108359,8 +108381,8 @@
           "anchor": "§2 可勾选执行清单（按阶段 → 重要性 → 任务量排序）",
           "level": 2,
           "startLine": 47,
-          "endLine": 95,
-          "tokens": 3088,
+          "endLine": 97,
+          "tokens": 3201,
           "summary": "任务量刻度：S（≤0.5 天）｜M（1–2 天）｜L（3–5 天）｜外部（平台/行政周期）",
           "keywords": [
             "可勾选执行清",
@@ -108421,12 +108443,12 @@
           "anchor": "§阶段 3 · 一期留存与经济闭环（1.5–2 周）",
           "level": 3,
           "startLine": 79,
-          "endLine": 87,
-          "tokens": 475,
-          "summary": "[ ] 3.1 WXG-T-1234 (TODO-P1-E2) 〔P0 · M · 美术+工程〕装扮馆第二页签「台面垫」",
+          "endLine": 89,
+          "tokens": 587,
+          "summary": "三轨解耦拆分与并行总控（2026-12-18 拍板 甲/甲/甲/甲）：详见 [2026-12-18-beads-phas",
           "keywords": [
-            "WXG",
-            "TODO",
+            "beads",
+            "phas",
             "阶段",
             "一期留存与经",
             "济闭环"
@@ -108435,8 +108457,8 @@
         {
           "anchor": "§阶段 4 · 首发封版、合规与提审上线（3–5 天）",
           "level": 3,
-          "startLine": 88,
-          "endLine": 95,
+          "startLine": 90,
+          "endLine": 97,
           "tokens": 234,
           "summary": "[ ] 4.1 TODO-SOC-06 + 全量真机回归 〔P0 · M · USER+QA〕正式号 + 真实同玩好友实",
           "keywords": [
@@ -108451,8 +108473,8 @@
         {
           "anchor": "§3 明确剥离至「上线后 / 二期」的池子（不阻塞 1 期）",
           "level": 2,
-          "startLine": 96,
-          "endLine": 102,
+          "startLine": 98,
+          "endLine": 104,
           "tokens": 233,
           "summary": "流量主广告全位接入：TODO-PRE-04 + TODO-AD-06（9 激励 + 1 插屏，达流量主门槛后回填 adU",
           "keywords": [
@@ -108462,6 +108484,85 @@
             "明确剥离至",
             "上线后",
             "二期"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
+      "tokens": 2103,
+      "lines": 67,
+      "sha256": "3942419efc064fd828d129f0978243558170133bb5fecb094b38fd4fa275894e",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§《千面拼豆》阶段 3 三轨解耦规划（UI/设计 × 视图框架 × 纯代码逻辑）",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 68,
+          "tokens": 2071,
+          "summary": "创建日期：2026-12-18 · 主规划单：WXG-T-1329（收编原规划 WXG-T-1224..1227、WXG",
+          "keywords": [
+            "WXG",
+            "千面拼豆",
+            "阶段",
+            "三轨解耦规划",
+            "设计",
+            "视图框架"
+          ]
+        },
+        {
+          "anchor": "§0 已拍板核心口径（2026-12-18 用户确认：`甲 / 甲 / 甲 / 甲`）",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 24,
+          "tokens": 359,
+          "summary": "Q1 主界面新入口落位 甲 · 复用双页签零增钮 「七日签到」弹窗升双页签（工坊日历 \\ 每日备料单）；「展厅」弹窗升双",
+          "keywords": [
+            "甲 / 甲 / 甲 / 甲",
+            "已拍板核心口",
+            "用户确认"
+          ]
+        },
+        {
+          "anchor": "§1 三轨硬白名单解耦架构",
+          "level": 2,
+          "startLine": 25,
+          "endLine": 36,
+          "tokens": 389,
+          "summary": "利用 MetaViewData 只读投影（工程铁律 L5），把阶段 3 拆为文件白名单互不重叠的三条并行轨：",
+          "keywords": [
+            "MetaViewData",
+            "三轨硬白名单",
+            "解耦架构"
+          ]
+        },
+        {
+          "anchor": "§2 阶段 3 完整 9 包拆分拓扑",
+          "level": 2,
+          "startLine": 37,
+          "endLine": 52,
+          "tokens": 647,
+          "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
+          "keywords": [
+            "WXG",
+            "Antigravity",
+            "Figma",
+            "阶段",
+            "完整",
+            "包拆分拓扑"
+          ]
+        },
+        {
+          "anchor": "§3 并行甘特路线与共通工程红线",
+          "level": 2,
+          "startLine": 53,
+          "endLine": 68,
+          "tokens": 392,
+          "summary": "",
+          "keywords": [
+            "并行甘特路线",
+            "与共通工程红"
           ]
         }
       ]
@@ -151976,6 +152077,841 @@
             "Review",
             "Fix",
             "Queue"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-contracts-and-table-mats/checklist.md",
+      "tokens": 681,
+      "lines": 33,
+      "sha256": "75355b948c134800db81242e8bbf37ddb016013c11584eda487c4f7d8fbffb22",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads Phase 3 Contracts & Table Mats",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 34,
+          "tokens": 669,
+          "summary": "关联：production/specs/beads-phase3-contracts-and-table-mats/sp",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "Phase",
+            "Contracts",
+            "Table",
+            "Mats"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 11,
+          "tokens": 163,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 views 渲染、beads-shell.t",
+          "keywords": [
+            "§4",
+            "spec",
+            "views",
+            "beads",
+            "shell",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
+          "level": 2,
+          "startLine": 12,
+          "endLine": 17,
+          "tokens": 115,
+          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "工程红线",
+            "与微信小游戏",
+            "性能"
+          ]
+        },
+        {
+          "anchor": "§3 测试覆盖与自动化门禁",
+          "level": 2,
+          "startLine": 18,
+          "endLine": 25,
+          "tokens": 148,
+          "summary": "[ ] tests/table-mats.test.ts 真实断言正常路径、HSV 机械门禁（含负样本）、越界/余额不足",
+          "keywords": [
+            "tests",
+            "table",
+            "mats",
+            "test",
+            "HSV",
+            "测试覆盖与自"
+          ]
+        },
+        {
+          "anchor": "§4 视觉 / 金样本 / 框架镜像",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 29,
+          "tokens": 49,
+          "summary": "[ ] ui-golden 13/13 零漂移（本单零视觉修改，未重抓金样本）",
+          "keywords": [
+            "golden",
+            "视觉",
+            "金样本",
+            "框架镜像"
+          ]
+        },
+        {
+          "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
+          "level": 2,
+          "startLine": 30,
+          "endLine": 34,
+          "tokens": 99,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-contracts-and-table-mats/spec.md",
+      "tokens": 2908,
+      "lines": 158,
+      "sha256": "085f61ba77e217edf0f21aa299141c89fec07399fb36f4fcc42ea5463ca4cdd7",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads Phase 3 Contracts & Table Mats Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 159,
+          "tokens": 2897,
+          "summary": "Feature: beads-phase3-contracts-and-table-mats",
+          "keywords": [
+            "Beads",
+            "Phase",
+            "Contracts",
+            "Table",
+            "Mats",
+            "Spec"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 109,
+          "summary": "当前装扮馆外观总出口仅 1050 豆，主流玩家第 5–6 天即买穿。本包在零改动 UI 渲染与零新增 src/*.ts ",
+          "keywords": [
+            "Why",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 27,
+          "tokens": 278,
+          "summary": "games/beads/src/view/meta-types.ts: 追加阶段 3 四组只读 ViewModel 类型",
+          "keywords": [
+            "What",
+            "Changes",
+            "games",
+            "beads",
+            "src",
+            "view"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 28,
+          "endLine": 119,
+          "tokens": 1367,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 阶段 3 四组只读 ViewModel 契约（追加至 `games/beads/src/view/meta-types.ts`）",
+          "level": 3,
+          "startLine": 30,
+          "endLine": 92,
+          "tokens": 402,
+          "summary": "",
+          "keywords": [
+            "ViewModel",
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta"
+          ]
+        },
+        {
+          "anchor": "§3.2 5 款低饱和台面垫数据包（写入 `games/beads/src/config/skins/registry.ts`）",
+          "level": 3,
+          "startLine": 93,
+          "endLine": 111,
+          "tokens": 717,
+          "summary": "⛔ L1 工程纪律：不得在 games/beads/src/ 下新建 .ts 文件（避免无编辑器环境下产生 .ts.me",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "config",
+            "skins",
+            "registry"
+          ]
+        },
+        {
+          "anchor": "§3.3 饱和度机械门禁口径",
+          "level": 3,
+          "startLine": 112,
+          "endLine": 119,
+          "tokens": 182,
+          "summary": "采用 HSV 饱和度与明度公式：S_hsv = max === 0 ? 0 : (max - min) / max、V ",
+          "keywords": [
+            "HSV",
+            "S_hsv",
+            "max",
+            "min",
+            "饱和度机械门",
+            "禁口径"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 120,
+          "endLine": 139,
+          "tokens": 259,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 124,
+          "endLine": 126,
+          "tokens": 11,
+          "summary": "games/beads/tests/table-mats.test.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "tests",
+            "table",
+            "mats",
+            "test"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 127,
+          "endLine": 133,
+          "tokens": 67,
+          "summary": "games/beads/src/view/meta-types.ts",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "view",
+            "meta",
+            "types"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 134,
+          "endLine": 139,
+          "tokens": 132,
+          "summary": "⛔ 任何 .scene / .prefab / .meta 文件（L1），且禁止在 games/beads/src/ 下",
+          "keywords": [
+            "scene",
+            "prefab",
+            "meta",
+            "games",
+            "beads",
+            "src"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 140,
+          "endLine": 145,
+          "tokens": 88,
+          "summary": "❌ 装扮馆「珠面 台面垫」双页签与翻页器 UI（归 P3-B1）",
+          "keywords": [
+            "Out",
+            "Scope",
+            "明确不做"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 146,
+          "endLine": 159,
+          "tokens": 430,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 正常主路径（注册表、买断、切肤与留存）",
+          "level": 3,
+          "startLine": 148,
+          "endLine": 151,
+          "tokens": 107,
+          "summary": "WHEN 玩家依次使用充足豆子调用 MetaState.buySkin(id) 买断 5 款新台面垫并切换 settin",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "MetaState",
+            "buySkin",
+            "settin",
+            "正常主路径"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 边界 / 空状态 / 越界输入（饱和度门禁与价格对齐）",
+          "level": 3,
+          "startLine": 152,
+          "endLine": 155,
+          "tokens": 121,
+          "summary": "WHEN 执行 HSV 饱和度机械门禁（含 #FF88AA 负样本）、核对 SKIN_PRICES_COINS 与非默认",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "HSV",
+            "FF88AA",
+            "SKIN_PRICES_COINS",
+            "边界"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 不兼容状态（余额不足、重复买断、云合并与零视觉漂移）",
+          "level": 3,
+          "startLine": 156,
+          "endLine": 159,
+          "tokens": 120,
+          "summary": "WHEN 余额差 1 豆尝试购买、重复买断已拥有台垫、尝试买默认肤或未注册 id、以及 mergeCloudMeta 合",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "mergeCloudMeta",
+            "异常",
+            "不兼容状态",
+            "余额不足"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-contracts-and-table-mats/tasks.md",
+      "tokens": 1407,
+      "lines": 50,
+      "sha256": "b72590164d62b98ea9b83a36af932fd85be8d11d5f14d14fdfdd1d35c4a08d0f",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads Phase 3 Contracts & Table Mats",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 51,
+          "tokens": 1395,
+          "summary": "关联 Spec：production/specs/beads-phase3-contracts-and-table-ma",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Phase",
+            "Contracts",
+            "Table",
+            "Mats"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（复制到 Trae / Qoder / Cursor / CodeBuddy）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 14,
+          "tokens": 329,
+          "summary": "",
+          "keywords": [
+            "Trae",
+            "Qoder",
+            "Cursor",
+            "CodeBuddy",
+            "执行端启动指",
+            "复制到"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 15,
+          "endLine": 42,
+          "tokens": 923,
+          "summary": "[ ] Task 1: 冻结阶段 3 四组只读 ViewModel 契约接口",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "ViewModel"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 47,
+          "tokens": 30,
+          "summary": "Task 2 depends on Task 1（先确保类型与基线编译无误）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 48,
+          "endLine": 51,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-ui-figma-and-cat-spec/checklist.md",
+      "tokens": 530,
+      "lines": 24,
+      "sha256": "0eeb4556263c16c02858a289d07371a521d7124da6a6bb67c6dba61ba6d075e6",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Checklist: Beads Phase 3 UI Figma & Shop Cat Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 25,
+          "tokens": 517,
+          "summary": "关联：production/specs/beads-phase3-ui-figma-and-cat-spec/spec.",
+          "keywords": [
+            "Checklist",
+            "Beads",
+            "Phase",
+            "Figma",
+            "Shop",
+            "Cat"
+          ]
+        },
+        {
+          "anchor": "§1 契约与白名单",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 9,
+          "tokens": 116,
+          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 src/ 与 .scene/.prefab/",
+          "keywords": [
+            "§4",
+            "spec",
+            "src",
+            "scene",
+            "prefab",
+            "契约与白名单"
+          ]
+        },
+        {
+          "anchor": "§2 美术规格与世界观红线",
+          "level": 2,
+          "startLine": 10,
+          "endLine": 15,
+          "tokens": 159,
+          "summary": "[ ] 严守 worldview-bible.md §3 四层材质宪法（焦糖木 / 低饱和静台面 / 彩豆 / 生机点缀",
+          "keywords": [
+            "§3",
+            "worldview",
+            "bible",
+            "美术规格与世",
+            "界观红线"
+          ]
+        },
+        {
+          "anchor": "§3 自动化门禁与截图证据",
+          "level": 2,
+          "startLine": 16,
+          "endLine": 20,
+          "tokens": 72,
+          "summary": "[ ] 已保留 Figma PBIK3RbfGlfzFsAnd97ZsP 页 阶段3-留存与经济UI规范 4 屏 get",
+          "keywords": [
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "get",
+            "自动化门禁与",
+            "截图证据"
+          ]
+        },
+        {
+          "anchor": "§4 收尾闭环（评审 PASS 后执行）",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 25,
+          "tokens": 94,
+          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "keywords": [
+            "PASS",
+            "production",
+            "TASKS",
+            "DETAIL",
+            "WXG",
+            "收尾闭环"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-ui-figma-and-cat-spec/spec.md",
+      "tokens": 2524,
+      "lines": 106,
+      "sha256": "ef82e9df55e1452b8fe68f2292ef541ad14e00ac452c9e1bc44dc1af414a8279",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Beads Phase 3 UI Figma & Shop Cat Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 107,
+          "tokens": 2514,
+          "summary": "Feature: beads-phase3-ui-figma-and-cat-spec",
+          "keywords": [
+            "Beads",
+            "Phase",
+            "Figma",
+            "Shop",
+            "Cat",
+            "Spec"
+          ]
+        },
+        {
+          "anchor": "§1 Why",
+          "level": 2,
+          "startLine": 17,
+          "endLine": 20,
+          "tokens": 112,
+          "summary": "阶段 3（台面垫页签、镇店三花猫「咪豆」、16 枚手艺印章册、每日备料单）与核心逻辑分轨并行，需要先在 Figma 锁定",
+          "keywords": [
+            "Why",
+            "Figma"
+          ]
+        },
+        {
+          "anchor": "§2 What Changes",
+          "level": 2,
+          "startLine": 21,
+          "endLine": 25,
+          "tokens": 119,
+          "summary": "Figma 远端文件 PBIK3RbfGlfzFsAnd97ZsP：新增页面 阶段3-留存与经济UI规范，落盘 4 屏 ",
+          "keywords": [
+            "What",
+            "Changes",
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP"
+          ]
+        },
+        {
+          "anchor": "§3 接口、数据与数值契约",
+          "level": 2,
+          "startLine": 26,
+          "endLine": 70,
+          "tokens": 1393,
+          "summary": "",
+          "keywords": [
+            "接口",
+            "数据与数值契"
+          ]
+        },
+        {
+          "anchor": "§3.1 Figma 四屏 UI 设计规范（文件 `PBIK3RbfGlfzFsAnd97ZsP`）",
+          "level": 3,
+          "startLine": 28,
+          "endLine": 52,
+          "tokens": 800,
+          "summary": "全部 750×1334 设计坐标，严守焦糖胡桃木（L1）/ 低饱和台面（L2）/ 彩豆（L3）/ 生机点缀（L4）四层宪",
+          "keywords": [
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "Figma",
+            "四屏",
+            "设计规范",
+            "文件"
+          ]
+        },
+        {
+          "anchor": "§3.2 `games/beads/design/art/specs/shop-cat-spec.md` 必含契约",
+          "level": 3,
+          "startLine": 53,
+          "endLine": 70,
+          "tokens": 554,
+          "summary": "正式定名与形象：「咪豆」（D-1 拍板），三花配色锁（暖橙 + 奶白 + 炭黑斑纹 + 粉耳尖，暖木绘本风，禁用硬黑描边",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "specs",
+            "shop"
+          ]
+        },
+        {
+          "anchor": "§4 文件变更白名单（Hard Whitelist）",
+          "level": 2,
+          "startLine": 71,
+          "endLine": 87,
+          "tokens": 182,
+          "summary": "执行端仅允许新增或修改以下列明路径；任何未列入文件均视为越界。",
+          "keywords": [
+            "Hard",
+            "Whitelist",
+            "文件变更白名"
+          ]
+        },
+        {
+          "anchor": "§允许新增",
+          "level": 3,
+          "startLine": 75,
+          "endLine": 77,
+          "tokens": 13,
+          "summary": "games/beads/design/art/specs/shop-cat-spec.md",
+          "keywords": [
+            "games",
+            "beads",
+            "design",
+            "art",
+            "specs",
+            "shop"
+          ]
+        },
+        {
+          "anchor": "§允许修改",
+          "level": 3,
+          "startLine": 78,
+          "endLine": 82,
+          "tokens": 64,
+          "summary": "production/specs/beads-phase3-ui-figma-and-cat-spec/tasks.md",
+          "keywords": [
+            "production",
+            "specs",
+            "beads",
+            "phase3",
+            "figma",
+            "and"
+          ]
+        },
+        {
+          "anchor": "§明确禁止触碰",
+          "level": 3,
+          "startLine": 83,
+          "endLine": 87,
+          "tokens": 55,
+          "summary": "⛔ 任何 games/beads/src/、packages/framework/、games/breakout/",
+          "keywords": [
+            "games",
+            "beads",
+            "src",
+            "packages",
+            "framework",
+            "breakout"
+          ]
+        },
+        {
+          "anchor": "§5 Out of Scope（明确不做）",
+          "level": 2,
+          "startLine": 88,
+          "endLine": 93,
+          "tokens": 69,
+          "summary": "❌ 执行正式 AI 抽卡导出 PNG 或写盘 cocos/assets/textures/（归 P3-A2 / P3-A",
+          "keywords": [
+            "Out",
+            "Scope",
+            "PNG",
+            "cocos",
+            "assets",
+            "textures"
+          ]
+        },
+        {
+          "anchor": "§6 验收场景（WHEN / THEN）",
+          "level": 2,
+          "startLine": 94,
+          "endLine": 107,
+          "tokens": 285,
+          "summary": "",
+          "keywords": [
+            "WHEN",
+            "THEN",
+            "验收场景"
+          ]
+        },
+        {
+          "anchor": "§Scenario: Figma 4 屏规范落盘且截图可读",
+          "level": 3,
+          "startLine": 96,
+          "endLine": 99,
+          "tokens": 90,
+          "summary": "WHEN 在 Figma PBIK3RbfGlfzFsAnd97ZsP 完成 4 屏设计并调用 get_screensh",
+          "keywords": [
+            "Scenario",
+            "Figma",
+            "WHEN",
+            "PBIK3RbfGlfzFsAnd97ZsP",
+            "get_screensh",
+            "屏规范落盘且"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 分包预算与五问护栏校验",
+          "level": 3,
+          "startLine": 100,
+          "endLine": 103,
+          "tokens": 76,
+          "summary": "WHEN 核对 shop-cat-spec.md 的帧数预算表与 worldview-bible.md §8.2 五问护",
+          "keywords": [
+            "§8.2",
+            "Scenario",
+            "WHEN",
+            "shop",
+            "cat",
+            "spec"
+          ]
+        },
+        {
+          "anchor": "§Scenario: 异常 / 缺失分包降级规范",
+          "level": 3,
+          "startLine": 104,
+          "endLine": 107,
+          "tokens": 73,
+          "summary": "WHEN 审查分包未加载或缺失贴图时的视图约定",
+          "keywords": [
+            "Scenario",
+            "WHEN",
+            "异常",
+            "缺失分包降级",
+            "规范"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "production/specs/beads-phase3-ui-figma-and-cat-spec/tasks.md",
+      "tokens": 1080,
+      "lines": 45,
+      "sha256": "4f2bc3a8b708d84355dd9d7ab2b8a26baa76d6d0f74a5b3b197bc86d3b8832d3",
+      "tier": "normal",
+      "sections": [
+        {
+          "anchor": "§Tasks: Beads Phase 3 UI Figma & Shop Cat Spec",
+          "level": 1,
+          "startLine": 1,
+          "endLine": 46,
+          "tokens": 1068,
+          "summary": "关联 Spec：production/specs/beads-phase3-ui-figma-and-cat-spec/",
+          "keywords": [
+            "Tasks",
+            "Beads",
+            "Phase",
+            "Figma",
+            "Shop",
+            "Cat"
+          ]
+        },
+        {
+          "anchor": "§执行端启动指令（Antigravity 独占 · 阶段 3 轨 A 首包）",
+          "level": 2,
+          "startLine": 5,
+          "endLine": 13,
+          "tokens": 248,
+          "summary": "",
+          "keywords": [
+            "Antigravity",
+            "执行端启动指",
+            "独占",
+            "阶段",
+            "首包"
+          ]
+        },
+        {
+          "anchor": "§Tasks",
+          "level": 2,
+          "startLine": 14,
+          "endLine": 37,
+          "tokens": 671,
+          "summary": "[ ] Task 1: 在 Figma PBIK3RbfGlfzFsAnd97ZsP 搭建阶段 3 UI 规范页",
+          "keywords": [
+            "Tasks",
+            "Task",
+            "Figma",
+            "PBIK3RbfGlfzFsAnd97ZsP"
+          ]
+        },
+        {
+          "anchor": "§Task Dependencies",
+          "level": 2,
+          "startLine": 38,
+          "endLine": 42,
+          "tokens": 41,
+          "summary": "Task 2 depends on Task 1（需锁定主界面及 3 个弹窗内的咪豆实际设计坐标锚点）",
+          "keywords": [
+            "Task",
+            "Dependencies",
+            "depends"
+          ]
+        },
+        {
+          "anchor": "§Review Fix Queue",
+          "level": 2,
+          "startLine": 43,
+          "endLine": 46,
+          "tokens": 38,
+          "summary": "仅由 wxgame-handoff-review 在发现 P0 / P1 问题时追加；执行端优先处理此队列中的未勾选项。",
+          "keywords": [
+            "Review",
+            "Fix",
+            "Queue",
+            "wxgame",
+            "handoff",
+            "review"
           ]
         }
       ]

@@ -17272,3 +17272,15 @@ tick 18.1  引 3.5  空 16.4 ms
 - **未闭合（须用户手点，环境做不到）**：`~/Library/Application Support/QoderCN/SharedClientCache/cache/mcp_oauth_tokens.json` 已有 `mcp.figma.com` 的 OAuth 槽，但 `access_token` 为空、`expires_at` = `0001-01-01` ⇒ **授权未完成**；IDE 侧 MCP 目录暂无 `figma`。解除条件 = 用户在 Qoder MCP 面板对 `figma` 点 Connect 走完 Figma 登录（脚本无法代填，DCR 403 亦排除了命令行代办）。
 - **遗留披露**：`.trae/mcp.json`（已入库，`WXG-T-618` 批次手写）含重复条目 `figma-remote` → 同一 URL，但 **不在 `my-mcp/servers.json` 正本内、也不由生成器产出**（Trae 方言未实现），且与 C5「存在但未登记」清单不重合 ⇒ 属另一族漂移，本单未动，待后续批裁定（补 Trae 方言 or 收编 C5 扫描面）。
 - **验证**：`node tools/scripts/build-mcp-configs.mjs --selftest` 9/9；`pnpm run mcp:build` + `check:mcp` 三产物与正本逐字节吻合；`pnpm run check:tasks` 经 C 项报错后补齐详情小节转绿；`pnpm run verify` 见本笔提交（全量步骤以 `--list` 为准，不在本注抄件数）。
+
+## WXG-T-1329
+
+- **目标与范围**：落实阶段 3「UI 设计与框架搭建 × 代码逻辑」三轨解耦规划（收编 `WXG-T-1224..1227` / `1234..1237` / `1243`），并落盘轨 A 首包 `P3-A1`（收编 `WXG-T-1224`），由 Antigravity 在 Figma `PBIK3RbfGlfzFsAnd97ZsP` 完成 4 屏规范设计并产出咪豆美术规格正本。
+- **用户拍板口径（2026-12-18 · `甲 / 甲 / 甲 / 甲`）**：Q1=主界面零增钮（「七日签到」升双页签含每日备料单、「展厅」升双页签含手艺印章，主界面仅增咪豆热区）；Q2=装扮馆顶部双页签（`珠面 | 台面垫`）+ 2×2 底部 `◀ 1/2 ▶` 分页；Q3=4 款匠艺珠面走 Figma AI `gpt-image-2.5-flare` 抽卡原画 + `bead-surface-gen.py --mode ai --src` 提取对齐四棱轮廓的 128×128 双档掩码；Q4=首轮并发落盘 `P3-A1` 与 `P3-C1` 两包及总控计划，其余包随上游定版滚动落盘。
+- **交接资产**：`production/plans/2026-12-18-beads-phase3-three-track-plan.md`、`production/specs/beads-phase3-ui-figma-and-cat-spec/{spec,tasks,checklist}.md`（Base `40816a601cc06bfa222007a97949b96d0cfb930b`）。
+
+## WXG-T-1330
+
+- **目标与范围**：阶段 3 轨 C 首包 `P3-C1`（收编 `WXG-T-1234` 逻辑与数据段），在零改动 UI 渲染、零重抓金样本与零新增 `games/beads/src/*.ts` 文件前提下，冻结阶段 3 四组只读 ViewModel 契约接口（`meta-types.ts`），并在 `config/skins/registry.ts` 与 `config/tuning/menu.ts` 落盘 5 款低饱和新台面垫（`sakura-linen` 250 / `celadon-cloth` 350 / `walnut-light` 450 / `winter-fleece` 500 / `gingham-linen` 600）。
+- **机械门禁**：新增 `games/beads/tests/table-mats.test.ts`，采用 HSV 饱和度（`S_hsv <= 0.12`）与明度（`V >= 0.80`）机械校验新 5 款与 `cool-violet` 全部 9 枚静底键（含 `#FF88AA` 负样本拦截，K-060），并验证 `SKIN_PRICES_COINS` 双向对齐、买断扣款/边界/幂等/CRDT 云合并与 `ui-golden` 13/13 零漂移。
+- **交接资产**：`production/specs/beads-phase3-contracts-and-table-mats/{spec,tasks,checklist}.md`（Base `40816a601cc06bfa222007a97949b96d0cfb930b`）。
