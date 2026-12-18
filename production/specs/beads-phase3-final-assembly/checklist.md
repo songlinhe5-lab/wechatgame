@@ -26,6 +26,6 @@
 - [x] `pnpm run framework:sync`（写入 13 / 未变 286 / 删除 0）与 `pnpm run framework:sync:check` 通过（无 `.meta` 变动）
 
 ## 5. 收尾闭环（盲审 PASS 后执行）
-- [ ] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1335` 完成状态与实测摘要（同步阶段 3 计划书总收口）
-- [ ] `pnpm run kb:sync -- --task=WXG-T-1335` 已执行并记录沉淀统计
-- [ ] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证
+- [x] `production/TASKS.md` 与 `production/TASKS-DETAIL.md` 已回填 `WXG-T-1335` 完成状态与实测摘要（同步阶段 3 计划书总收口）
+- [x] `pnpm run kb:sync -- --task=WXG-T-1335` 已执行并记录沉淀统计
+- [x] 已 `commit` + `push`（禁 `--no-verify` / 强推），并完成 `git ls-remote` + `git reflog show origin/<branch>` 取证

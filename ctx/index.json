@@ -440,7 +440,7 @@
       "path": "ctx/BUDGET.md",
       "tokens": 4595,
       "lines": 149,
-      "sha256": "014719d0d544070845a615fd27cfb3977836e26fe2a604d2175e447718472047",
+      "sha256": "413817c478f820a9c675b0d0f69a9c811eae3ae210f1a3724c884f5772269201",
       "tier": "normal",
       "sections": [
         {
@@ -478,7 +478,7 @@
           "startLine": 21,
           "endLine": 45,
           "tokens": 406,
-          "summary": "1 production/TASKS-DETAIL.md 632295 17322 normal",
+          "summary": "1 production/TASKS-DETAIL.md 632845 17323 normal",
           "keywords": [
             "Top",
             "tokens",
@@ -749,7 +749,7 @@
       "path": "ctx/hot-files.md",
       "tokens": 5221,
       "lines": 159,
-      "sha256": "915288640c3e6fa5be5a29a11d59fbb1e34379ed1d1a350f4941008cf8594418",
+      "sha256": "41a45dbd6e649abb7f56efdc7a3e15d60e0d7018f083c0f948adafb9943c608f",
       "tier": "normal",
       "sections": [
         {
@@ -833,7 +833,7 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS.md` — 607 行 / 195932 tok / 实测读 4 次",
+          "anchor": "§`production/TASKS.md` — 607 行 / 196223 tok / 实测读 4 次",
           "level": 2,
           "startLine": 28,
           "endLine": 31,
@@ -1152,12 +1152,12 @@
           ]
         },
         {
-          "anchor": "§`production/TASKS-DETAIL.md` — 17322 行 / 632295 tok",
+          "anchor": "§`production/TASKS-DETAIL.md` — 17323 行 / 632845 tok",
           "level": 2,
           "startLine": 120,
           "endLine": 124,
           "tokens": 129,
-          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17323 · §WXG-T-1324=17205+10 · §WXG-",
+          "summary": "§WXG 任务台账 · 详情（标题制正文…=1+17324 · §WXG-T-1324=17205+10 · §WXG-",
           "keywords": [
             "production/TASKS-DETAIL.md",
             "production",
@@ -84044,17 +84044,17 @@
     },
     {
       "path": "production/TASKS-DETAIL.md",
-      "tokens": 632295,
-      "lines": 17322,
-      "sha256": "734d636fc08fd73689fc02ef5e7420303bb80b85bcbaede0eb813e2b9a612a5f",
+      "tokens": 632845,
+      "lines": 17323,
+      "sha256": "0b37c1cac3fdaaf863db545dc0a5e52ac0a3721806fae246c8708c98e0fc348f",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§WXG 任务台账 · 详情（标题制正文侧）",
           "level": 1,
           "startLine": 1,
-          "endLine": 17323,
-          "tokens": 632278,
+          "endLine": 17324,
+          "tokens": 632828,
           "summary": "为什么拆开：production/TASKS.md 曾81% 的体积是任务行详情（16 行 ≈ 5334 tok，中位行",
           "keywords": [
             "WXG",
@@ -105323,8 +105323,8 @@
           "anchor": "§WXG-T-1335",
           "level": 2,
           "startLine": 17318,
-          "endLine": 17323,
-          "tokens": 445,
+          "endLine": 17324,
+          "tokens": 995,
           "summary": "目标与范围：阶段 3 第 9/9 包终装总收口 P3-C4（收编 WXG-T-1235 工程段与阶段 3 全系统接线），",
           "keywords": [
             "WXG"
@@ -105334,9 +105334,9 @@
     },
     {
       "path": "production/TASKS.md",
-      "tokens": 195932,
+      "tokens": 196223,
       "lines": 607,
-      "sha256": "fc2e6de170671425db91112bc4cd757fd70922e92a348e5253cb4362a76b4150",
+      "sha256": "3bc4e25dfda5ca6492dd4ea6125b50ad84092f091b979d2a0bf5fee792adb4f4",
       "tier": "hot",
       "sections": [
         {
@@ -105344,7 +105344,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 608,
-          "tokens": 195923,
+          "tokens": 196215,
           "summary": "格式（WXG-T-064 起）：标题制 + 详情分片。 本表只留标题（名称列 ≤ 60 字符，由 pnpm run ch",
           "keywords": [
             "WXG",
@@ -108677,9 +108677,9 @@
     },
     {
       "path": "production/plans/2026-12-18-beads-phase3-three-track-plan.md",
-      "tokens": 2221,
+      "tokens": 2231,
       "lines": 67,
-      "sha256": "1049b1be1636c23c6c5dba922c0eecd9b68804ff95537d84ca910fbba34a3efc",
+      "sha256": "32d9ad7a5165703fa6bc3f02020ca25682dee53c3238ab7b48bb225706df69c7",
       "tier": "normal",
       "sections": [
         {
@@ -108687,7 +108687,7 @@
           "level": 1,
           "startLine": 1,
           "endLine": 68,
-          "tokens": 2189,
+          "tokens": 2200,
           "summary": "创建日期：2026-12-18 · 主规划单：WXG-T-1329（收编原规划 WXG-T-1224..1227、WXG",
           "keywords": [
             "WXG",
@@ -108729,7 +108729,7 @@
           "level": 2,
           "startLine": 37,
           "endLine": 52,
-          "tokens": 765,
+          "tokens": 776,
           "summary": "P3-A1 WXG-T-1329 WXG-T-1224 轨 A · Antigravity Figma 阶段 3 UI ",
           "keywords": [
             "WXG",
@@ -153209,7 +153209,7 @@
       "path": "production/specs/beads-phase3-final-assembly/checklist.md",
       "tokens": 949,
       "lines": 31,
-      "sha256": "11e2d86dfccd8f3b9c6edce1dd7692a25607a1c6f0ef151a75a0121c7a1ccf6e",
+      "sha256": "a050ae4c71ca38c2f34b06a34e27c21cc668b04b1289d3efe73cf1dfdb3cd490",
       "tier": "normal",
       "sections": [
         {
@@ -153298,7 +153298,7 @@
           "startLine": 28,
           "endLine": 32,
           "tokens": 102,
-          "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
+          "summary": "[x] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
             "PASS",
             "production",
