@@ -22,7 +22,32 @@
  */
 import { COOL_VIOLET_SKIN } from './cool-violet.js';
 import { WARM_PAPER_SKIN } from './warm-paper.js';
-import type { BeadsPalette } from '../../view/palette.js';
+import { DEFAULT_PALETTE, type BeadsPalette } from '../../view/palette.js';
+
+/**
+ * `[WXG-T-1330]` 静底台面键白名单（`worldview-bible §4.2` 低饱和静底红线；饱和度机械门禁口径见 spec §3.3）。
+ * 新增台面垫只允许覆写本 9 枚键，其余 UI 令牌继承 {@link DEFAULT_PALETTE}。
+ */
+export const SKIN_SURFACE_TOKEN_KEYS = Object.freeze([
+    'background',
+    'panel',
+    'panelBorder',
+    'slot',
+    'slotBorder',
+    'slotDashed',
+    'cardPressed',
+    'cardDisabled',
+    'cardDisabledBorder',
+] as const);
+
+/** `[WXG-T-1330]` 台面垫静底 HSV 饱和度上限（`S_hsv <= 0.12`）。 */
+export const TABLE_MAT_MAX_HSV_SATURATION = 0.12;
+/**
+ * `[WXG-T-1330]` 台面垫静底 HSV 明度下限（`V >= 0.78`）。
+ * 用户 2026-12-18 拍板：spec.md §3.2 已锁定 hex 中三枚 `slotDashed` 的 V 为 0.7882–0.7961，
+ * 与 §3.3 原 `0.80` 冲突 ⇒ 放宽下限到 0.78（hex 与饱和度 ≤ 0.12 红线均不改；spec.md 待规划端同步）。
+ */
+export const TABLE_MAT_MIN_HSV_VALUE = 0.78;
 
 /**
  * 皮肤包数据结构（arch.md D1 字段表映射；本批只落地已裁字段——
@@ -38,8 +63,108 @@ export interface BeadsSkin {
     readonly tokens: BeadsPalette;
 }
 
-/** 注册序即池序即循环序；首位 = 默认肤（裁定 1：暖纸即默认）。 */
-const REGISTRY: readonly BeadsSkin[] = Object.freeze([WARM_PAPER_SKIN, COOL_VIOLET_SKIN]);
+// ─────────────── [WXG-T-1330] 5 款低饱和新台面垫（索引 2..6，按单价升序；仅覆写 9 枚静底键）───────────────
+
+const SAKURA_LINEN_TOKENS: BeadsPalette = Object.freeze({
+    ...DEFAULT_PALETTE,
+    background: '#F4EAEC',
+    panel: '#FCF7F8',
+    panelBorder: '#E6D8DB',
+    slot: '#F8F1F3',
+    slotBorder: '#DFD0D4',
+    slotDashed: '#D2C1C6',
+    cardPressed: '#F8F1F3',
+    cardDisabled: '#F8F1F3',
+    cardDisabledBorder: '#E6D8DB',
+});
+export const SAKURA_LINEN_SKIN: BeadsSkin = Object.freeze({
+    id: 'sakura-linen',
+    label: '浅樱亚麻',
+    tokens: SAKURA_LINEN_TOKENS,
+});
+
+const CELADON_CLOTH_TOKENS: BeadsPalette = Object.freeze({
+    ...DEFAULT_PALETTE,
+    background: '#E6EFEA',
+    panel: '#F5FAF7',
+    panelBorder: '#D2E0D9',
+    slot: '#EFF6F2',
+    slotBorder: '#C7D8D0',
+    slotDashed: '#B8CBC2',
+    cardPressed: '#EFF6F2',
+    cardDisabled: '#EFF6F2',
+    cardDisabledBorder: '#D2E0D9',
+});
+export const CELADON_CLOTH_SKIN: BeadsSkin = Object.freeze({
+    id: 'celadon-cloth',
+    label: '青瓷素布',
+    tokens: CELADON_CLOTH_TOKENS,
+});
+
+const WALNUT_LIGHT_TOKENS: BeadsPalette = Object.freeze({
+    ...DEFAULT_PALETTE,
+    background: '#EDE4D7',
+    panel: '#F9F4EC',
+    panelBorder: '#DED6CA',
+    slot: '#F4ECE2',
+    slotBorder: '#D6CDC0',
+    slotDashed: '#CCC2B5',
+    cardPressed: '#F4ECE2',
+    cardDisabled: '#F4ECE2',
+    cardDisabledBorder: '#DED6CA',
+});
+export const WALNUT_LIGHT_SKIN: BeadsSkin = Object.freeze({
+    id: 'walnut-light',
+    label: '胡桃浅木垫',
+    tokens: WALNUT_LIGHT_TOKENS,
+});
+
+const WINTER_FLEECE_TOKENS: BeadsPalette = Object.freeze({
+    ...DEFAULT_PALETTE,
+    background: '#E6E7EC',
+    panel: '#F5F6F9',
+    panelBorder: '#D4D6DF',
+    slot: '#EFEFF4',
+    slotBorder: '#C9CBD6',
+    slotDashed: '#BABDC9',
+    cardPressed: '#EFEFF4',
+    cardDisabled: '#EFEFF4',
+    cardDisabledBorder: '#D4D6DF',
+});
+export const WINTER_FLEECE_SKIN: BeadsSkin = Object.freeze({
+    id: 'winter-fleece',
+    label: '冬夜暖绒灰',
+    tokens: WINTER_FLEECE_TOKENS,
+});
+
+const GINGHAM_LINEN_TOKENS: BeadsPalette = Object.freeze({
+    ...DEFAULT_PALETTE,
+    background: '#F2EEE5',
+    panel: '#FAF8F2',
+    panelBorder: '#E3DDD0',
+    slot: '#F6F3EC',
+    slotBorder: '#D9D2C4',
+    slotDashed: '#CBC3B4',
+    cardPressed: '#F6F3EC',
+    cardDisabled: '#F6F3EC',
+    cardDisabledBorder: '#E3DDD0',
+});
+export const GINGHAM_LINEN_SKIN: BeadsSkin = Object.freeze({
+    id: 'gingham-linen',
+    label: '格纹棉麻浅垫',
+    tokens: GINGHAM_LINEN_TOKENS,
+});
+
+/** 注册序即池序即循环序；首位 = 默认肤（裁定 1：暖纸即默认；`REGISTRY[0/1]` 索引冻结不变）。 */
+const REGISTRY: readonly BeadsSkin[] = Object.freeze([
+    WARM_PAPER_SKIN,
+    COOL_VIOLET_SKIN,
+    SAKURA_LINEN_SKIN,
+    CELADON_CLOTH_SKIN,
+    WALNUT_LIGHT_SKIN,
+    WINTER_FLEECE_SKIN,
+    GINGHAM_LINEN_SKIN,
+]);
 
 const BY_ID: ReadonlyMap<string, BeadsSkin> = new Map(REGISTRY.map((s) => [s.id, s]));
 

@@ -587,3 +587,64 @@ export interface MetaLayout {
  */
 export type MetaBossState = 'locked' | 'pushing' | 'cleared' | 'fullstar';
 
+// ─────────────── [WXG-T-1330 · Beads Phase 3] 四组只读 ViewModel 契约 ───────────────
+
+export type SkinsTabKind = 'bead-style' | 'table-mat';
+export type SigninModalTab = 'calendar' | 'daily-prep';
+export type GalleryModalTab = 'wall' | 'stamps';
+
+export type ShopCatPose =
+    | 'sunbathe'
+    | 'nap'
+    | 'tilt_inspect'
+    | 'pounce_bead'
+    | 'celebrate'
+    | 'wait_door';
+
+export interface ShopCatViewData {
+    readonly visible: boolean;
+    readonly pose: ShopCatPose;
+    readonly frameIndex: number;
+    readonly accessoryId: string | null;
+    readonly bubbleText: string | null;
+    readonly canPetRewardToday: boolean;
+}
+
+export type StampCategory = 'progress' | 'collection' | 'craft' | 'companion';
+
+export interface StampItemView {
+    readonly id: string;
+    readonly category: StampCategory;
+    readonly title: string;
+    readonly desc: string;
+    readonly unlocked: boolean;
+    readonly isNew: boolean;
+    readonly rewardCoins: number;
+}
+
+export interface StampsViewData {
+    readonly items: readonly StampItemView[];
+    readonly unlockedCount: number;
+    readonly totalCount: number;
+    readonly hasUnread: boolean;
+}
+
+export interface DailyPrepTaskView {
+    readonly id: string;
+    readonly title: string;
+    readonly progress: number;
+    readonly target: number;
+    readonly rewardCoins: number;
+    readonly claimed: boolean;
+    readonly completed: boolean;
+}
+
+export interface DailyPrepViewData {
+    readonly dateKey: string;
+    readonly tasks: readonly DailyPrepTaskView[];
+    readonly weeklyChestStep: number;
+    readonly weeklyChestTarget: number;
+    readonly weeklyChestClaimable: boolean;
+    readonly canSwapTaskAd: boolean;
+}
+

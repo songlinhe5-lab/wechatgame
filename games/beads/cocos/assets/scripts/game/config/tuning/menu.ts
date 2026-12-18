@@ -337,9 +337,17 @@ export const HEART_PRICE_LADDER: readonly number[] = [50, 100, 200];
  * ⚠ 数值仍为 `[提案·Q3 待拍板]`，**不入 §3 冻结**（判例 `SPRINT_K_CURVE`：先落 tuning 可调参位）。
  * 150 = 提案 §4.1 首档（按 P1 稳态 ≈116🪙/天 = 约 1.3 天结余）；⚠ 但 P1 产出腿未落码，
  * 当下唯一产出 = 签到 ≈45.7🪙/天（§6.1）⇒ 实际到达第 3–4 天，需随首通币/每日任务一起看读数。
+ *
+ * `[WXG-T-1330]` 第 2–3 周台面垫 5 款买断价（`[非冻结·playtest 可调参位]`；正本 =
+ * `star-economy-and-retention.md §17.2`）：250 / 350 / 450 / 500 / 600，入序与注册表索引 2..6 对齐。
  */
 export const SKIN_PRICES_COINS: Readonly<Record<string, number>> = Object.freeze({
   'cool-violet': 150,
+  'sakura-linen': 250,
+  'celadon-cloth': 350,
+  'walnut-light': 450,
+  'winter-fleece': 500,
+  'gingham-linen': 600,
 });
 
 /**

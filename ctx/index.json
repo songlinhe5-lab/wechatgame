@@ -152211,17 +152211,17 @@
     },
     {
       "path": "production/specs/beads-phase3-contracts-and-table-mats/checklist.md",
-      "tokens": 681,
-      "lines": 33,
-      "sha256": "75355b948c134800db81242e8bbf37ddb016013c11584eda487c4f7d8fbffb22",
+      "tokens": 972,
+      "lines": 34,
+      "sha256": "74dd8e0cc17967cdae6894b827dbe427a7b9e21dcefbb00911a251ce74d47c17",
       "tier": "normal",
       "sections": [
         {
           "anchor": "§Checklist: Beads Phase 3 Contracts & Table Mats",
           "level": 1,
           "startLine": 1,
-          "endLine": 34,
-          "tokens": 669,
+          "endLine": 35,
+          "tokens": 959,
           "summary": "关联：production/specs/beads-phase3-contracts-and-table-mats/sp",
           "keywords": [
             "Checklist",
@@ -152236,9 +152236,9 @@
           "anchor": "§1 契约与白名单",
           "level": 2,
           "startLine": 5,
-          "endLine": 11,
-          "tokens": 163,
-          "summary": "[ ] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 views 渲染、beads-shell.t",
+          "endLine": 12,
+          "tokens": 242,
+          "summary": "[x] 全部新增与修改文件严格落在 spec.md §4 白名单内（零改动 views 渲染、beads-shell.t",
           "keywords": [
             "§4",
             "spec",
@@ -152251,10 +152251,10 @@
         {
           "anchor": "§2 工程红线（L1–L5 与微信小游戏性能）",
           "level": 2,
-          "startLine": 12,
-          "endLine": 17,
-          "tokens": 115,
-          "summary": "[ ] L1：未手工编辑 .scene / .prefab / .meta",
+          "startLine": 13,
+          "endLine": 18,
+          "tokens": 200,
+          "summary": "[x] L1：未手工编辑 .scene / .prefab / .meta",
           "keywords": [
             "scene",
             "prefab",
@@ -152267,10 +152267,10 @@
         {
           "anchor": "§3 测试覆盖与自动化门禁",
           "level": 2,
-          "startLine": 18,
-          "endLine": 25,
-          "tokens": 148,
-          "summary": "[ ] tests/table-mats.test.ts 真实断言正常路径、HSV 机械门禁（含负样本）、越界/余额不足",
+          "startLine": 19,
+          "endLine": 26,
+          "tokens": 255,
+          "summary": "[x] tests/table-mats.test.ts 真实断言正常路径、HSV 机械门禁（含负样本）、越界/余额不足",
           "keywords": [
             "tests",
             "table",
@@ -152283,10 +152283,10 @@
         {
           "anchor": "§4 视觉 / 金样本 / 框架镜像",
           "level": 2,
-          "startLine": 26,
-          "endLine": 29,
-          "tokens": 49,
-          "summary": "[ ] ui-golden 13/13 零漂移（本单零视觉修改，未重抓金样本）",
+          "startLine": 27,
+          "endLine": 30,
+          "tokens": 70,
+          "summary": "[x] ui-golden 13/13 零漂移（本单零视觉修改，未重抓金样本）",
           "keywords": [
             "golden",
             "视觉",
@@ -152297,8 +152297,8 @@
         {
           "anchor": "§5 收尾闭环（盲审 PASS 后执行）",
           "level": 2,
-          "startLine": 30,
-          "endLine": 34,
+          "startLine": 31,
+          "endLine": 35,
           "tokens": 99,
           "summary": "[ ] production/TASKS.md 与 production/TASKS-DETAIL.md 已回填 WXG",
           "keywords": [
@@ -152564,7 +152564,7 @@
       "path": "production/specs/beads-phase3-contracts-and-table-mats/tasks.md",
       "tokens": 1407,
       "lines": 50,
-      "sha256": "b72590164d62b98ea9b83a36af932fd85be8d11d5f14d14fdfdd1d35c4a08d0f",
+      "sha256": "ffb00d548dc086bcc4325c3f1a33607078874efd80a666d16ebab4a75a4ebaa0",
       "tier": "normal",
       "sections": [
         {
@@ -152605,7 +152605,7 @@
           "startLine": 15,
           "endLine": 42,
           "tokens": 923,
-          "summary": "[ ] Task 1: 冻结阶段 3 四组只读 ViewModel 契约接口",
+          "summary": "[x] Task 1: 冻结阶段 3 四组只读 ViewModel 契约接口",
           "keywords": [
             "Tasks",
             "Task",
